@@ -17,8 +17,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
 
 /**
  * OA项目应用服务
@@ -65,8 +67,8 @@ public class OaProjectAppService {
         List<ProjectItemDTO> items = new ArrayList<>();
         for (FeOaProjectPO po : pageResult.getRecords()) {
             ProjectItemDTO item = convertToItemDTO(po);
-            item.setMilestoneCount((int) milestoneMapper.countByProjectId(po.getId()));
-            item.setCompletedMilestoneCount((int) milestoneMapper.countCompletedByProjectId(po.getId()));
+            item.setMilestoneCount((int) milestoneMapper.countByProjectId(idOf(po.getId())));
+            item.setCompletedMilestoneCount((int) milestoneMapper.countCompletedByProjectId(idOf(po.getId())));
             items.add(item);
         }
         resp.setList(items);
@@ -76,7 +78,7 @@ public class OaProjectAppService {
     public ProjectDetailDTO getProjectDetail(String id) {
         log.info("获取项目详情: id={}", id);
         checkProjectViewAuth(id);
-        FeOaProjectPO po = projectMapper.selectProjectDetailById(id);
+        FeOaProjectPO po = projectMapper.selectProjectDetailById(SnowflakeIdUtils.parse(id));
         if (po == null) {
             log.warn("项目不存在: id={}", id);
             return null;
@@ -96,7 +98,7 @@ public class OaProjectAppService {
         log.info("创建项目: name={}", dto.getName());
 
         FeOaProjectPO po = new FeOaProjectPO();
-        po.setId(UUID.randomUUID().toString());
+        // 20261022-chenweihua：实表主键是 bigint + 雪花 ID，UUID 串写进去会直接报错，所以不再手工赋 id
         po.setProjectNo(generateProjectNo());
         po.setName(dto.getName());
         po.setTitle(dto.getName());
@@ -113,10 +115,10 @@ public class OaProjectAppService {
         po.setDelFlag("0");
 
         if (StringUtils.hasText(dto.getStartTime())) {
-            po.setBeginDate(parseDateTime(dto.getStartTime()));
+            po.setBeginDate(parseDate(dto.getStartTime()));
         }
         if (StringUtils.hasText(dto.getEndTime())) {
-            po.setEndDate(parseDateTime(dto.getEndTime()));
+            po.setEndDate(parseDate(dto.getEndTime()));
         }
         if (StringUtils.hasText(dto.getParentId())) {
             po.setParentId(dto.getParentId());
@@ -125,13 +127,13 @@ public class OaProjectAppService {
 
         projectMapper.insert(po);
         log.info("项目创建成功: id={}", po.getId());
-        return po.getId();
+        return idOf(po.getId());
     }
 
     public void updateProject(String id, ProjectCreateDTO dto) {
         log.info("更新项目: id={}", id);
 
-        FeOaProjectPO po = projectMapper.selectById(id);
+        FeOaProjectPO po = projectMapper.selectById(SnowflakeIdUtils.parse(id));
         if (po == null) {
             throw new ServiceException("项目不存在");
         }
@@ -157,10 +159,10 @@ public class OaProjectAppService {
             po.setLeaderId(dto.getPrincipal());
         }
         if (StringUtils.hasText(dto.getStartTime())) {
-            po.setBeginDate(parseDateTime(dto.getStartTime()));
+            po.setBeginDate(parseDate(dto.getStartTime()));
         }
         if (StringUtils.hasText(dto.getEndTime())) {
-            po.setEndDate(parseDateTime(dto.getEndTime()));
+            po.setEndDate(parseDate(dto.getEndTime()));
         }
         po.setUpdateBy("system");
         po.setUpdateTime(LocalDateTime.now());
@@ -172,13 +174,13 @@ public class OaProjectAppService {
     public void deleteProject(String id) {
         log.info("删除项目: id={}", id);
         checkProjectManageAuth(id);
-        projectMapper.deleteById(id);
+        projectMapper.deleteById(SnowflakeIdUtils.parse(id));
         log.info("项目删除成功: id={}", id);
     }
 
     public void startProject(String id) {
         log.info("启动项目: id={}", id);
-        FeOaProjectPO project = projectMapper.selectById(id);
+        FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(id));
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
@@ -186,13 +188,13 @@ public class OaProjectAppService {
         if (!STATUS_NOT_STARTED.equals(project.getStatus()) && !STATUS_SUSPENDED.equals(project.getStatus())) {
             throw new ServiceException("项目状态不允许启动");
         }
-        projectMapper.updateProjectStatus(id, STATUS_ONGOING, "system");
+        projectMapper.updateProjectStatus(SnowflakeIdUtils.parse(id), STATUS_ONGOING, "system");
         log.info("项目已启动: id={}", id);
     }
 
     public void suspendProject(String id) {
         log.info("暂停项目: id={}", id);
-        FeOaProjectPO project = projectMapper.selectById(id);
+        FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(id));
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
@@ -200,13 +202,13 @@ public class OaProjectAppService {
         if (!STATUS_ONGOING.equals(project.getStatus())) {
             throw new ServiceException("项目状态不允许暂停");
         }
-        projectMapper.updateProjectStatus(id, STATUS_SUSPENDED, "system");
+        projectMapper.updateProjectStatus(SnowflakeIdUtils.parse(id), STATUS_SUSPENDED, "system");
         log.info("项目已暂停: id={}", id);
     }
 
     public void resumeProject(String id) {
         log.info("恢复项目: id={}", id);
-        FeOaProjectPO project = projectMapper.selectById(id);
+        FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(id));
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
@@ -214,19 +216,19 @@ public class OaProjectAppService {
         if (!STATUS_SUSPENDED.equals(project.getStatus())) {
             throw new ServiceException("项目状态不允许恢复");
         }
-        projectMapper.updateProjectStatus(id, STATUS_ONGOING, "system");
+        projectMapper.updateProjectStatus(SnowflakeIdUtils.parse(id), STATUS_ONGOING, "system");
         log.info("项目已恢复: id={}", id);
     }
 
     public void completeProject(String id) {
         log.info("完成项目: id={}", id);
-        FeOaProjectPO project = projectMapper.selectById(id);
+        FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(id));
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
         checkProjectManageAuth(id);
-        projectMapper.updateProjectStatus(id, STATUS_COMPLETED, "system");
-        projectMapper.updateProjectProgress(id, 100, "system");
+        projectMapper.updateProjectStatus(SnowflakeIdUtils.parse(id), STATUS_COMPLETED, "system");
+        projectMapper.updateProjectProgress(SnowflakeIdUtils.parse(id), 100, "system");
         log.info("项目已完成: id={}", id);
     }
 
@@ -292,13 +294,13 @@ public class OaProjectAppService {
                 existMember.setUpdateBy("system");
                 existMember.setUpdateTime(LocalDateTime.now());
                 memberMapper.updateById(existMember);
-                return existMember.getId();
+                return idOf(existMember.getId());
             }
             throw new ServiceException("用户已是项目成员");
         }
 
         FeOaProjectMemberPO member = new FeOaProjectMemberPO();
-        member.setId(UUID.randomUUID().toString());
+        // 20261022-chenweihua：实表主键是 bigint + 雪花 ID，UUID 串写进去会直接报错，所以不再手工赋 id
         member.setProjectId(dto.getProjectId());
         member.setUserId(dto.getUserId());
         member.setUserName(dto.getUserName());
@@ -307,7 +309,7 @@ public class OaProjectAppService {
         member.setDeptName(dto.getDeptName());
         member.setRole(dto.getRole() != null ? dto.getRole() : ROLE_MEMBER);
         member.setRoleName(dto.getRoleName() != null ? dto.getRoleName() : "成员");
-        member.setJoinTime(LocalDateTime.now());
+        member.setJoinTime(LocalDate.now());
         member.setIsLeave("0");
         member.setSort(0);
         member.setCreateBy("system");
@@ -316,7 +318,7 @@ public class OaProjectAppService {
 
         memberMapper.insert(member);
         log.info("项目成员添加成功: id={}", member.getId());
-        return member.getId();
+        return idOf(member.getId());
     }
 
     public void removeProjectMember(String projectId, String userId) {
@@ -337,12 +339,12 @@ public class OaProjectAppService {
 
     public void favoriteProject(String id) {
         log.info("收藏项目: id={}", id);
-        projectMapper.updateProjectLockFlag(id, "1", "system");
+        projectMapper.updateProjectLockFlag(SnowflakeIdUtils.parse(id), "1", "system");
     }
 
     public void unfavoriteProject(String id) {
         log.info("取消收藏项目: id={}", id);
-        projectMapper.updateProjectLockFlag(id, "0", "system");
+        projectMapper.updateProjectLockFlag(SnowflakeIdUtils.parse(id), "0", "system");
     }
 
     public ProjectAnalysisDTO getAnalysisData() {
@@ -379,7 +381,7 @@ public class OaProjectAppService {
      * 项目负责人（leaderId == 当前用户）或持有 oa:project:member 权限（PMO/超管按菜单授权）。
      */
     private void checkProjectManageAuth(String projectId) {
-        FeOaProjectPO project = projectMapper.selectById(projectId);
+        FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(projectId));
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
@@ -406,7 +408,7 @@ public class OaProjectAppService {
      * 比 manage 多一档「成员」，其余一律拒绝（fail-closed）。</p>
      */
     private void checkProjectViewAuth(String projectId) {
-        FeOaProjectPO project = projectMapper.selectById(projectId);
+        FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(projectId));
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
@@ -434,19 +436,23 @@ public class OaProjectAppService {
         dict.add(item);
     }
 
-    private LocalDateTime parseDateTime(String dateStr) {
+    /** 20261022-chenweihua：实表主键是 bigint，对外 DTO 仍是 String，这里做一次显式转换 */
+    private static String idOf(Long id) {
+        return id == null ? null : String.valueOf(id);
+    }
+
+    // 20261022-chenweihua：实表 fe_oa_project.start_date/end_date 是 date 列，只取日期部分
+    private LocalDate parseDate(String dateStr) {
         if (dateStr == null || dateStr.isEmpty()) {
             return null;
         }
-        if (dateStr.contains("T")) {
-            return LocalDateTime.parse(dateStr);
-        }
-        return LocalDateTime.parse(dateStr.replace(" ", "T"));
+        String normalized = dateStr.contains("T") ? dateStr : dateStr.replace(' ', 'T');
+        return LocalDate.parse(normalized.substring(0, 10));
     }
 
     private ProjectItemDTO convertToItemDTO(FeOaProjectPO po) {
         ProjectItemDTO item = new ProjectItemDTO();
-        item.setId(po.getId());
+        item.setId(idOf(po.getId()));
         item.setProjectNo(po.getProjectNo());
         item.setName(po.getName());
         item.setType(po.getType());
@@ -473,7 +479,7 @@ public class OaProjectAppService {
 
     private ProjectDetailDTO convertToDetailDTO(FeOaProjectPO po) {
         ProjectDetailDTO detail = new ProjectDetailDTO();
-        detail.setId(po.getId());
+        detail.setId(idOf(po.getId()));
         detail.setProjectNo(po.getProjectNo());
         detail.setName(po.getName());
         detail.setType(po.getType());
@@ -500,14 +506,14 @@ public class OaProjectAppService {
         if (po.getUpdateTime() != null) {
             detail.setUpdateTime(po.getUpdateTime().toString());
         }
-        detail.setMilestoneCount((int) milestoneMapper.countByProjectId(po.getId()));
-        detail.setCompletedMilestoneCount((int) milestoneMapper.countCompletedByProjectId(po.getId()));
+        detail.setMilestoneCount((int) milestoneMapper.countByProjectId(idOf(po.getId())));
+        detail.setCompletedMilestoneCount((int) milestoneMapper.countCompletedByProjectId(idOf(po.getId())));
         return detail;
     }
 
     private ProjectMemberDTO convertToMemberDTO(FeOaProjectMemberPO po) {
         ProjectMemberDTO dto = new ProjectMemberDTO();
-        dto.setId(po.getId());
+        dto.setId(idOf(po.getId()));
         dto.setUserId(po.getUserId());
         dto.setUserName(po.getUserName());
         dto.setUserImage(po.getUserImage());

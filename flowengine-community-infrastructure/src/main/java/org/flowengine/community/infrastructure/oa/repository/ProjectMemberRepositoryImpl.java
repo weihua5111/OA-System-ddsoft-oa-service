@@ -1,6 +1,7 @@
 package org.flowengine.community.infrastructure.oa.repository;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.community.domain.repository.oa.ProjectMemberRepository;
 import org.flowengine.community.domain.model.oa.project.aggregate.ProjectMember;
 import org.flowengine.community.infrastructure.oa.mapper.FeOaProjectMemberMapper;
@@ -25,7 +26,7 @@ public class ProjectMemberRepositoryImpl implements ProjectMemberRepository {
 
     @Override
     public Optional<ProjectMember> findById(String id) {
-        FeOaProjectMemberPO po = memberMapper.selectById(id);
+        FeOaProjectMemberPO po = memberMapper.selectById(SnowflakeIdUtils.parse(id));
         return Optional.ofNullable(po).map(this::toDomain);
     }
 
@@ -91,7 +92,8 @@ public class ProjectMemberRepositoryImpl implements ProjectMemberRepository {
 
     private ProjectMember toDomain(FeOaProjectMemberPO po) {
         ProjectMember member = new ProjectMember();
-        member.setId(po.getId());
+        // 20261022-chenweihua：实表主键是 bigint，领域模型用 String 承载，这里做一次显式转换
+        member.setId(po.getId() == null ? null : String.valueOf(po.getId()));
         member.setProjectId(po.getProjectId());
         member.setUserId(Long.valueOf(po.getUserId()));
         member.setUserName(po.getUserName());
@@ -102,7 +104,8 @@ public class ProjectMemberRepositoryImpl implements ProjectMemberRepository {
         member.setRole(po.getRole());
         member.setStageId(po.getStageId() != null ? Long.valueOf(po.getStageId()) : null);
         member.setRoleName(po.getRoleName());
-        member.setJoinTime(po.getJoinTime());
+        // 20261022-chenweihua：实表 join_date 是 date 列，领域模型是 LocalDateTime，补成当天零点
+        member.setJoinTime(po.getJoinTime() != null ? po.getJoinTime().atStartOfDay() : null);
         member.setSort(po.getSort());
         member.setIsLeave("1".equals(po.getIsLeave()));
         member.setCreateBy(po.getCreateBy());
@@ -114,8 +117,9 @@ public class ProjectMemberRepositoryImpl implements ProjectMemberRepository {
 
     private FeOaProjectMemberPO toPO(ProjectMember member) {
         FeOaProjectMemberPO po = new FeOaProjectMemberPO();
+        // 20261022-chenweihua：实表主键是 bigint，领域模型的 String 主键要转成数字串形态的雪花 ID
         if (member.getId() != null) {
-            po.setId(String.valueOf(member.getId()));
+            po.setId(SnowflakeIdUtils.parse(member.getId()));
         }
         if (member.getProjectId() != null) {
             po.setProjectId(String.valueOf(member.getProjectId()));
@@ -135,7 +139,8 @@ public class ProjectMemberRepositoryImpl implements ProjectMemberRepository {
             po.setStageId(String.valueOf(member.getStageId()));
         }
         po.setRoleName(member.getRoleName());
-        po.setJoinTime(member.getJoinTime());
+        // 20261022-chenweihua：实表 join_date 是 date 列，领域模型是 LocalDateTime，取日期部分
+        po.setJoinTime(member.getJoinTime() != null ? member.getJoinTime().toLocalDate() : null);
         po.setSort(member.getSort());
         po.setIsLeave(member.getIsLeave() != null && member.getIsLeave() ? "1" : "0");
         po.setCreateBy(member.getCreateBy());

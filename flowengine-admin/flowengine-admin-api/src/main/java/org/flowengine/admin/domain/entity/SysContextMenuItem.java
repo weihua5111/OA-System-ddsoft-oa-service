@@ -51,8 +51,11 @@ public class SysContextMenuItem implements Serializable {
     private Integer status;
 
     /** 删除标记: 0-正常, 1-删除 */
+    // 20261022-chenweihua：实表的软删列名是 is_deleted（smallint），不是 del_flag；
+    // 字段类型随列类型改为 Integer，否则 MyBatis-Plus 写入时会因参数类型与列类型不符而报错。
     @TableLogic
-    private String delFlag;
+    @TableField("is_deleted")
+    private Integer delFlag;
 
     // ==================== 审计字段 ====================
 

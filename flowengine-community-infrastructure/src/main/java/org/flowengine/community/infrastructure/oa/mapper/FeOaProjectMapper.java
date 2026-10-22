@@ -28,8 +28,11 @@ public interface FeOaProjectMapper extends BaseMapper<FeOaProjectPO> {
 
     /**
      * 根据ID查询项目详情
+     * <p>
+     * 20261022-chenweihua：实表 fe_oa_project.id 是 bigint，参数必须是 Long，
+     * 绑 String 会让 PostgreSQL 报「bigint = character varying」。
      */
-    FeOaProjectPO selectProjectDetailById(@Param("id") String id);
+    FeOaProjectPO selectProjectDetailById(@Param("id") Long id);
 
     /**
      * 查询项目列表(不含分页)
@@ -40,17 +43,17 @@ public interface FeOaProjectMapper extends BaseMapper<FeOaProjectPO> {
     /**
      * 更新项目状态
      */
-    int updateProjectStatus(@Param("id") String id, @Param("status") String status, @Param("updateBy") String updateBy);
+    int updateProjectStatus(@Param("id") Long id, @Param("status") String status, @Param("updateBy") String updateBy);
 
     /**
      * 更新项目进度
      */
-    int updateProjectProgress(@Param("id") String id, @Param("progress") Integer progress, @Param("updateBy") String updateBy);
+    int updateProjectProgress(@Param("id") Long id, @Param("progress") Integer progress, @Param("updateBy") String updateBy);
 
     /**
      * 冻结/解冻项目
      */
-    int updateProjectLockFlag(@Param("id") String id, @Param("lockFlag") String lockFlag, @Param("updateBy") String updateBy);
+    int updateProjectLockFlag(@Param("id") Long id, @Param("lockFlag") String lockFlag, @Param("updateBy") String updateBy);
 
     /**
      * 统计项目总数

@@ -58,6 +58,9 @@ public class VotePO {
     /** 关联活动ID */
     private String activityId;
 
+    /** 当前参与人数 */
+    private Integer currentParticipants;
+
     /** 创建人 */
     @TableField(fill = FieldFill.INSERT)
     private String createBy;
@@ -199,6 +202,14 @@ public class VotePO {
 
     public void setActivityId(String activityId) {
         this.activityId = activityId;
+    }
+
+    public Integer getCurrentParticipants() {
+        return currentParticipants;
+    }
+
+    public void setCurrentParticipants(Integer currentParticipants) {
+        this.currentParticipants = currentParticipants;
     }
 
     public String getCreateBy() {

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
 
 /**
  * 项目成员应用服务
@@ -58,7 +59,8 @@ public class ProjectMemberService {
         }
 
         FeOaProjectMemberPO po = new FeOaProjectMemberPO();
-        po.setId(IdUtil.fastSimpleUUID());
+        // 20261022-chenweihua：实表主键是 bigint，UUID 串写不进去，改用雪花 ID
+        po.setId(IdUtil.getSnowflakeNextId());
         po.setProjectId(dto.projectId());
         po.setStageId(dto.stageId());
         po.setUserId(dto.userId());
@@ -78,7 +80,7 @@ public class ProjectMemberService {
         updateMemberCount(dto.projectId());
 
         log.info("Project member created, id={}, projectId={}, userId={}", po.getId(), dto.projectId(), dto.userId());
-        return po.getId();
+        return String.valueOf(po.getId());
     }
 
     /**
@@ -93,7 +95,7 @@ public class ProjectMemberService {
         List<FeOaProjectMemberPO> pos = members.stream()
             .map(dto -> {
                 FeOaProjectMemberPO po = new FeOaProjectMemberPO();
-                po.setId(IdUtil.fastSimpleUUID());
+                po.setId(IdUtil.getSnowflakeNextId());
                 po.setProjectId(projectId);
                 po.setStageId(dto.stageId());
                 po.setUserId(dto.userId());
@@ -119,7 +121,7 @@ public class ProjectMemberService {
      */
     @Transactional
     public void update(String id, ProjectMemberCreateDTO dto, String userId) {
-        FeOaProjectMemberPO po = memberMapper.selectById(id);
+        FeOaProjectMemberPO po = memberMapper.selectById(SnowflakeIdUtils.parse(id));
         if (po == null) {
             throw new IllegalArgumentException("成员不存在");
         }
@@ -139,7 +141,7 @@ public class ProjectMemberService {
      */
     @Transactional
     public void delete(String id, String userId) {
-        FeOaProjectMemberPO po = memberMapper.selectById(id);
+        FeOaProjectMemberPO po = memberMapper.selectById(SnowflakeIdUtils.parse(id));
         if (po == null) {
             throw new IllegalArgumentException("成员不存在");
         }
@@ -163,7 +165,7 @@ public class ProjectMemberService {
                 .eq(FeOaProjectMemberPO::getDelFlag, "0"))
             .size();
 
-        FeOaProjectPO project = projectMapper.selectById(projectId);
+        FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(projectId));
         if (project != null) {
             project.setMemberCount((int) count);
             project.setUpdateTime(LocalDateTime.now());
@@ -173,7 +175,7 @@ public class ProjectMemberService {
 
     private ProjectMemberVO toVO(FeOaProjectMemberPO po) {
         return new ProjectMemberVO(
-            po.getId(),
+            po.getId() == null ? null : String.valueOf(po.getId()),
             po.getProjectId(),
             po.getStageId(),
             po.getUserId(),

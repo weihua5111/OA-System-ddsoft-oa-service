@@ -65,27 +65,43 @@ public class SysRoleEntity implements Serializable {
     // ==================== 扩展字段（来自oa-jees… Role实体） ====================
 
     /** 归属机构ID */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Long officeId;
 
     /** 归属机构名称 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String officeName;
 
     /** 角色英文名称 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String roleEnname;
 
     /** 角色类型 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String roleType;
 
     /** 是否系统数据（Y=是，N=否） */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String sysData;
 
     /** 是否可用（Y=可用，N=不可用） */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String useable;
 
     /** 角色拥有的菜单ID列表 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private List<Long> menuIds;
 
     /** 角色拥有的部门ID列表 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private List<Long> deptIds;
 
     // ==================== 数据范围常量 ====================

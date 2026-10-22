@@ -1,18 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  20261022-修复：原 SQL 使用旧列名（photo / custom_list_url / url_type / url_content /
+  authority_management / authority_management_content / num），im_custom_list 表里并不存在这些列
+  （旧结构在 im_settings_custom_list 表），一调用即报「列不存在」。现改为表实际列。
+
+  注意：本文件两个 statement 目前在 ImCustomListMapper 接口中没有同名方法，属遗留死 SQL；
+  此处仅修正列名使其与表结构一致，不做删除。
+-->
 <mapper namespace="org.flowengine.infrastructure.im.mapper.ImCustomListMapper">
 
     <select id="selectAll" resultType="org.flowengine.infrastructure.im.po.ImCustomListPO">
-        SELECT custom_list_id, photo, list_name, custom_list_url, url_type, url_content, authority_management, authority_management_content, num, create_by, create_time, update_by, update_time, del_flag
+        SELECT custom_list_id, user_id, list_name, list_icon, list_color, list_order, is_public, allow_search,
+               max_members, member_count, create_by, create_time, update_by, update_time, del_flag, remark
         FROM im_custom_list
-        WHERE del_flag = 0
+        WHERE del_flag = '0'
         ORDER BY create_time DESC
     </select>
 
     <select id="selectById" resultType="org.flowengine.infrastructure.im.po.ImCustomListPO">
-        SELECT custom_list_id, photo, list_name, custom_list_url, url_type, url_content, authority_management, authority_management_content, num, create_by, create_time, update_by, update_time, del_flag
+        SELECT custom_list_id, user_id, list_name, list_icon, list_color, list_order, is_public, allow_search,
+               max_members, member_count, create_by, create_time, update_by, update_time, del_flag, remark
         FROM im_custom_list
-        WHERE custom_list_id = #{id} AND del_flag = 0
+        WHERE custom_list_id = #{id} AND del_flag = '0'
     </select>
 
 </mapper>

@@ -1,6 +1,7 @@
 package org.flowengine.community.infrastructure.oa.repository;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.community.domain.model.oa.project.value.PanelType;
 import org.flowengine.community.domain.model.oa.project.value.ProjectStatusEnum;
 import org.flowengine.community.domain.repository.oa.ProjectRepository;
@@ -26,7 +27,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 
     @Override
     public Optional<ProjectAggregate> findById(String id) {
-        FeOaProjectPO po = projectMapper.selectProjectDetailById(id);
+        FeOaProjectPO po = projectMapper.selectProjectDetailById(SnowflakeIdUtils.parse(id));
         return Optional.ofNullable(po).map(this::toDomain);
     }
 
@@ -60,7 +61,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     public List<ProjectAggregate> findList(String keyword, String status, String leaderId) {
         return projectMapper.selectProjectList(status, leaderId)
             .stream().filter(po -> keyword == null || keyword.isEmpty() ||
-                po.getName().contains(keyword) || (po.getTitle() != null && po.getTitle().contains(keyword)))
+                (po.getName() != null && po.getName().contains(keyword)))
             .map(this::toDomain)
             .toList();
     }
@@ -78,23 +79,24 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 
     @Override
     public void deleteById(String id) {
-        projectMapper.deleteById(id);
+        projectMapper.deleteById(SnowflakeIdUtils.parse(id));
     }
 
     @Override
     public void updateStatus(String id, String status) {
-        projectMapper.updateProjectStatus(id, status, null);
+        projectMapper.updateProjectStatus(SnowflakeIdUtils.parse(id), status, null);
     }
 
     @Override
     public void updateProgress(String id, Integer progress) {
-        projectMapper.updateProjectProgress(id, progress, null);
+        projectMapper.updateProjectProgress(SnowflakeIdUtils.parse(id), progress, null);
     }
 
     private ProjectAggregate toDomain(FeOaProjectPO po) {
         if (po == null) return null;
         ProjectAggregate project = new ProjectAggregate();
-        project.setId(po.getId());
+        // 20261022-chenweihua：实表主键是 bigint，领域模型用 String 承载，这里做一次显式转换
+        project.setId(po.getId() == null ? null : String.valueOf(po.getId()));
         project.setProjectName(po.getName());
         project.setProjectNo(po.getProjectNo());
         project.setDescription(po.getContent());
@@ -102,8 +104,8 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         project.setOwnerName(po.getLeaderName());
         project.setStatus(mapToStatus(po.getStatus()));
         project.setDefaultPanel(PanelType.BACKLOG);
-        project.setStartDate(po.getBeginDate() != null ? po.getBeginDate().toLocalDate() : null);
-        project.setEndDate(po.getEndDate() != null ? po.getEndDate().toLocalDate() : null);
+        project.setStartDate(po.getBeginDate());
+        project.setEndDate(po.getEndDate());
         project.setCreateBy(po.getCreateBy());
         project.setCreateTime(po.getCreateTime());
         project.setUpdateBy(po.getUpdateBy());
@@ -115,8 +117,9 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     private FeOaProjectPO toPO(ProjectAggregate project) {
         if (project == null) return null;
         FeOaProjectPO po = new FeOaProjectPO();
+        // 20261022-chenweihua：实表主键是 bigint，领域模型的 String 主键要转成雪花 ID 形态的数字串
         if (project.getId() != null) {
-            po.setId(String.valueOf(project.getId()));
+            po.setId(SnowflakeIdUtils.parse(project.getId()));
         }
         po.setName(project.getProjectName());
         po.setProjectNo(project.getProjectNo());
@@ -124,12 +127,8 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         po.setLeaderId(project.getOwnerId());
         po.setLeaderName(project.getOwnerName());
         po.setStatus(mapToStatusString(project.getStatus()));
-        if (project.getStartDate() != null) {
-            po.setBeginDate(project.getStartDate().atStartOfDay());
-        }
-        if (project.getEndDate() != null) {
-            po.setEndDate(project.getEndDate().atStartOfDay());
-        }
+        po.setBeginDate(project.getStartDate());
+        po.setEndDate(project.getEndDate());
         po.setCreateBy(project.getCreateBy());
         po.setCreateTime(project.getCreateTime());
         po.setUpdateBy(project.getUpdateBy());

@@ -25,7 +25,15 @@ public class ImTopLeftCornerPO extends BaseEntity implements Serializable {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** Left Corner ID (alias for id) */
+    /**
+     * 左上角配置 ID（{@code left_corner_id} 的旧别名，等价于 {@link #id}）
+     * <p>
+     * 20261022-修复：表 {@code im_top_left_corner} 无此列（旧别名只存在于
+     * {@code im_settings_corner} 表）。不加 {@code exist = false} 时 MyBatis-Plus 会把它
+     * 当成真实列拼进 SELECT，导致 {@code 错误: 字段 "left_corner_id" 不存在}。
+     * 与 {@link ImCustomListPO} 的同类旧字段处理方式一致。
+     */
+    @TableField(exist = false)
     private Long leftCornerId;
 
     /** Owner user ID */
@@ -51,9 +59,11 @@ public class ImTopLeftCornerPO extends BaseEntity implements Serializable {
     private String frontZone;
 
     /** Left Corner Position (alias for cornerPosition) */
+    @TableField(exist = false)
     private String leftCornerPosition;
 
-    /** Overall Arrangement */
+    /** Overall Arrangement（表无此列，仅领域扩展） */
+    @TableField(exist = false)
     private String overallArrangement;
 
     /** Corner type: LINK, MINIPROGRAM, H5, NATIVE */
@@ -63,6 +73,7 @@ public class ImTopLeftCornerPO extends BaseEntity implements Serializable {
     private String cornerUrl;
 
     /** Left Corner URL (alias for cornerUrl) */
+    @TableField(exist = false)
     private String leftCornerUrl;
 
     /** URL type: LINK, MINIPROGRAM, H5, NATIVE */
@@ -71,13 +82,16 @@ public class ImTopLeftCornerPO extends BaseEntity implements Serializable {
     /** Miniprogram original ID / H5 page path / etc */
     private String urlContent;
 
-    /** Authority Management */
+    /** Authority Management（表无此列，仅领域扩展） */
+    @TableField(exist = false)
     private String authorityManagement;
 
-    /** Authority Management Content */
+    /** Authority Management Content（表无此列，仅领域扩展） */
+    @TableField(exist = false)
     private String authorityManagementContent;
 
-    /** Num */
+    /** Num（表无此列，仅领域扩展） */
+    @TableField(exist = false)
     private String num;
 
     /** Display order */

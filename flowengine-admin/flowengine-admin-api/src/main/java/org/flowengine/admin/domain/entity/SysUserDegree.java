@@ -19,28 +19,34 @@ public class SysUserDegree implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId("degree_id")
+    @TableId("id")
     private Long degreeId;
 
     /** 用户ID */
     private Long userId;
 
     /** 开始日期 */
+    @com.baomidou.mybatisplus.annotation.TableField("entrance_date")
     private LocalDateTime startDate;
 
     /** 结束日期 */
+    @com.baomidou.mybatisplus.annotation.TableField("graduation_date")
     private LocalDateTime endDate;
 
     /** 学校 */
+    @com.baomidou.mybatisplus.annotation.TableField("school_name")
     private String school;
 
     /** 专业 */
+    @com.baomidou.mybatisplus.annotation.TableField("major")
     private String profession;
 
     /** 教育程度 */
+    @com.baomidou.mybatisplus.annotation.TableField("education")
     private String educationalLevel;
 
     /** 学历证书 */
+    @com.baomidou.mybatisplus.annotation.TableField("certificate_no")
     private String certificate;
 
     /** 备注 */

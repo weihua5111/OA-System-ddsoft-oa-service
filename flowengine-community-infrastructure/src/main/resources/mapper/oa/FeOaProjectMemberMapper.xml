@@ -2,43 +2,39 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.flowengine.community.infrastructure.oa.mapper.FeOaProjectMemberMapper">
 
+    <!--
+      20261022-chenweihua：实表 fe_oa_project_member 已重做（角色列是 role_type、入职列是 join_date、
+      成员状态列是 status），旧的 user_image/dept_id/role_name/sort/is_leave/stage_id 等列都不存在了。
+      这里改成显式 resultMap，避免 resultType 自动映射把改名列丢掉。
+    -->
     <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectMemberPO">
         <id column="id" property="id"/>
         <result column="project_id" property="projectId"/>
         <result column="user_id" property="userId"/>
         <result column="user_name" property="userName"/>
-        <result column="user_image" property="userImage"/>
-        <result column="user_photo" property="userPhoto"/>
-        <result column="dept_id" property="deptId"/>
-        <result column="dept_name" property="deptName"/>
-        <result column="role" property="role"/>
-        <result column="type" property="type"/>
-        <result column="stage_id" property="stageId"/>
-        <result column="role_name" property="roleName"/>
-        <result column="join_time" property="joinTime"/>
-        <result column="sort" property="sort"/>
-        <result column="is_leave" property="isLeave"/>
+        <result column="role_type" property="role"/>
+        <result column="join_date" property="joinTime"/>
+        <result column="status" property="isLeave"/>
         <result column="create_by" property="createBy"/>
         <result column="create_time" property="createTime"/>
         <result column="update_by" property="updateBy"/>
         <result column="update_time" property="updateTime"/>
         <result column="del_flag" property="delFlag"/>
-        <result column="remark" property="remark"/>
     </resultMap>
 
     <select id="selectByProjectId" resultMap="BaseResultMap">
         SELECT * FROM fe_oa_project_member
         WHERE project_id = #{projectId}
           AND del_flag = '0'
-          AND is_leave = '0'
-        ORDER BY sort ASC, create_time DESC
+          AND status = '0'
+        ORDER BY create_time DESC
     </select>
 
     <select id="countByUserId" resultType="long">
         SELECT COUNT(*) FROM fe_oa_project_member
         WHERE user_id = #{userId}
           AND del_flag = '0'
-          AND is_leave = '0'
+          AND status = '0'
     </select>
 
     <select id="selectByProjectAndUser" resultMap="BaseResultMap">
@@ -57,23 +53,27 @@
 
     <insert id="batchInsert" parameterType="java.util.List">
         INSERT INTO fe_oa_project_member
-        (id, project_id, user_id, user_name, user_image, dept_id, dept_name, role, role_name,
-         join_time, sort, is_leave, create_by, create_time, del_flag, remark)
+        (id, project_id, user_id, user_name, role_type, join_date, status,
+         create_by, create_time, del_flag)
         VALUES
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.projectId}, #{item.userId}, #{item.userName}, #{item.userImage},
-             #{item.deptId}, #{item.deptName}, #{item.role}, #{item.roleName},
-             #{item.joinTime}, #{item.sort}, #{item.isLeave}, #{item.createBy},
-             #{item.createTime}, #{item.delFlag}, #{item.remark})
+            (#{item.id}, #{item.projectId}, #{item.userId}, #{item.userName}, #{item.role},
+             #{item.joinTime}, #{item.isLeave}, #{item.createBy},
+             #{item.createTime}, #{item.delFlag})
         </foreach>
     </insert>
 
+    <!--
+      20261022-chenweihua：实表已无 stage_id 列（阶段概念在新表里没有落点）。
+      该语句目前只有社区应用层 ProjectMemberService 在用，而那个 Service 没有被任何 Controller 引用，
+      属于死代码路径；阶段功能若要保留，需要业务确认后补 stage_id 列，本轮不擅自改语义。
+    -->
     <select id="selectByStageId" resultMap="BaseResultMap">
         SELECT * FROM fe_oa_project_member
         WHERE stage_id = #{stageId}
           AND del_flag = '0'
-          AND is_leave = '0'
-        ORDER BY sort ASC, create_time DESC
+          AND status = '0'
+        ORDER BY create_time DESC
     </select>
 
     <select id="countByProjectIdAndUserId" resultType="long">
@@ -81,7 +81,7 @@
         WHERE project_id = #{projectId}
           AND user_id = #{userId}
           AND del_flag = '0'
-          AND is_leave = '0'
+          AND status = '0'
     </select>
 
 </mapper>

@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
 
 /**
  * OA项目任务应用服务
@@ -102,7 +103,7 @@ public class OaProjectTaskAppService {
     public String createTask(ProjectTaskCreateDTO dto, String username) {
         log.info("创建任务: name={}, projectId={}, username={}", dto.getName(), dto.getProjectId(), username);
 
-        FeOaProjectPO project = projectMapper.selectById(dto.getProjectId());
+        FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(dto.getProjectId()));
         if (project == null) {
             throw new ServiceException("项目不存在");
         }

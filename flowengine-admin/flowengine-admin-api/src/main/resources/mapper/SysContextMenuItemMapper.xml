@@ -14,7 +14,7 @@
         <result property="actionValue" column="action_value"/>
         <result property="sort" column="sort"/>
         <result property="status" column="status"/>
-        <result property="delFlag" column="del_flag"/>
+        <result property="delFlag" column="is_deleted"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateBy" column="update_by"/>
@@ -25,7 +25,7 @@
     <select id="selectByContextMenuId" resultMap="SysContextMenuItemResult">
         SELECT * FROM sys_context_menu_item
         WHERE context_menu_id = #{contextMenuId}
-        AND del_flag = '0'
+        AND is_deleted = 0
         ORDER BY sort ASC
     </select>
 
@@ -33,7 +33,7 @@
     <select id="selectEnabledByContextMenuId" resultMap="SysContextMenuItemResult">
         SELECT * FROM sys_context_menu_item
         WHERE context_menu_id = #{contextMenuId}
-        AND del_flag = '0'
+        AND is_deleted = 0
         AND status = 1
         ORDER BY sort ASC
     </select>
@@ -41,7 +41,7 @@
     <!-- 根据右键菜单ID删除菜单项 -->
     <delete id="deleteByContextMenuId">
         UPDATE sys_context_menu_item
-        SET del_flag = '1'
+        SET is_deleted = 1
         WHERE context_menu_id = #{contextMenuId}
     </delete>
 
@@ -52,7 +52,7 @@
         <foreach collection="contextMenuIds" item="contextMenuId" open="(" separator="," close=")">
             #{contextMenuId}
         </foreach>
-        AND del_flag = '0'
+        AND is_deleted = 0
         AND status = 1
         ORDER BY context_menu_id, sort ASC
     </select>

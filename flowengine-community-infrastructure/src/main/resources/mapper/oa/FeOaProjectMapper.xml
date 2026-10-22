@@ -2,39 +2,67 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.flowengine.community.infrastructure.oa.mapper.FeOaProjectMapper">
 
+    <!--
+      20261022-chenweihua：实表 fe_oa_project 已重做（项目名只有一个 project_name，负责人是 manager_id），
+      这里改成显式 resultMap：XML 走 resultType 自动映射时按「列名→属性名」匹配，
+      根本认不出 project_name→name、manager_id→leaderId 这类改名列，会静默丢字段。
+    -->
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectPO">
+        <id column="id" property="id"/>
+        <result column="project_no" property="projectNo"/>
+        <result column="project_name" property="name"/>
+        <result column="project_type" property="type"/>
+        <result column="status" property="status"/>
+        <result column="manager_id" property="leaderId"/>
+        <result column="start_date" property="beginDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="progress" property="progress"/>
+        <result column="description" property="content"/>
+        <result column="lock_flag" property="lockFlag"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="sort" property="sort"/>
+        <result column="target_result" property="projectTarget"/>
+        <result column="is_sub_project" property="childProjectFlag"/>
+        <result column="remark" property="remark"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
     <!-- 分页查询项目列表 -->
-    <select id="selectProjectPage" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectPO">
+    <select id="selectProjectPage" resultMap="BaseResultMap">
         SELECT p.* FROM fe_oa_project p
         WHERE p.del_flag = '0'
         <if test="keyword != null and keyword != ''">
-            AND (p.name LIKE CONCAT('%', #{keyword}, '%')
-                 OR p.title LIKE CONCAT('%', #{keyword}, '%')
+            AND (p.project_name LIKE CONCAT('%', #{keyword}, '%')
                  OR p.project_no LIKE CONCAT('%', #{keyword}, '%'))
         </if>
         <if test="status != null and status != ''">
             AND p.status = #{status}
         </if>
         <if test="leaderId != null and leaderId != ''">
-            AND p.leader_id = #{leaderId}
+            AND p.manager_id = #{leaderId}
         </if>
         ORDER BY p.sort ASC, p.create_time DESC
     </select>
 
     <!-- 根据ID查询项目详情 -->
-    <select id="selectProjectDetailById" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectPO">
+    <select id="selectProjectDetailById" resultMap="BaseResultMap">
         SELECT p.* FROM fe_oa_project p
         WHERE p.id = #{id} AND p.del_flag = '0'
     </select>
 
     <!-- 查询项目列表(不含分页) -->
-    <select id="selectProjectList" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectPO">
+    <select id="selectProjectList" resultMap="BaseResultMap">
         SELECT p.* FROM fe_oa_project p
         WHERE p.del_flag = '0'
         <if test="status != null and status != ''">
             AND p.status = #{status}
         </if>
         <if test="leaderId != null and leaderId != ''">
-            AND p.leader_id = #{leaderId}
+            AND p.manager_id = #{leaderId}
         </if>
         ORDER BY p.sort ASC, p.create_time DESC
     </select>

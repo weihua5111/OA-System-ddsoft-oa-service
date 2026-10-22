@@ -1,26 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  20261022-chenweihua：列名对齐实表 sys_user_extension。
+  实表已被重做为人事档案结构（id / birth_date / nation / political / marital_status / blood_type /
+  height / weight / id_card / native_place / id_card_address / live_address / emergency_contact /
+  emergency_phone / id_card_front / id_card_back / del_flag / 审计列），
+  原 SQL 里的 extension_id、address、home_address、birthday、religion、qq_id、wechat_id、
+  entry_date、regular_date、work_years、employee_status、leave_date、leave_reason、contract_*、
+  signature_url、photo_url 等列已不存在，一执行就报「列不存在」。
+
+  selectContractExpiring 已删除：它按 contract_end_date 过滤，而实表没有合同相关列；
+  且 SysUserExtensionMapper 接口从未声明该方法，这段 SQL 无法被调用，留在文件里只是一枚地雷。
+-->
 <mapper namespace="org.flowengine.admin.infrastructure.mapper.SysUserExtensionMapper">
 
+    <sql id="Base_Column_List">
+        id, user_id, birth_date, nation, political, marital_status, blood_type,
+        id_card, native_place, id_card_address, live_address, height, weight,
+        emergency_contact, emergency_phone,
+        del_flag, create_by, create_time, update_by, update_time, remark
+    </sql>
+
     <select id="selectByUserId" resultType="org.flowengine.admin.domain.entity.SysUserExtension">
-        SELECT extension_id, user_id, id_card, native_place, address, home_address, birthday, nation, political, marital_status, blood_type, religion, height, weight, qq_id, wechat_id, emergency_contact, emergency_phone, entry_date, regular_date, work_years, employee_status, leave_date, leave_reason, contract_type, contract_start_date, contract_end_date, contract_period, signature_url, photo_url, id_card_front_url, id_card_back_url, del_flag, create_by, create_time, update_by, update_time, remark
+        SELECT <include refid="Base_Column_List"/>
         FROM sys_user_extension
         WHERE user_id = #{userId} AND del_flag = '0'
     </select>
 
+    <!--
+      20261022-chenweihua：实表没有 employee_status 列——员工在离职状态的真源在 sys_user.status。
+      改为关联 sys_user 按其 status 过滤，保持「按员工状态查扩展信息」的原语义。
+    -->
     <select id="selectByEmployeeStatus" resultType="org.flowengine.admin.domain.entity.SysUserExtension">
-        SELECT extension_id, user_id, id_card, native_place, address, home_address, birthday, nation, political, marital_status, blood_type, religion, height, weight, qq_id, wechat_id, emergency_contact, emergency_phone, entry_date, regular_date, work_years, employee_status, leave_date, leave_reason, contract_type, contract_start_date, contract_end_date, contract_period, signature_url, photo_url, id_card_front_url, id_card_back_url, del_flag, create_by, create_time, update_by, update_time, remark
-        FROM sys_user_extension
-        WHERE employee_status = #{status} AND del_flag = '0'
-        ORDER BY entry_date DESC
-    </select>
-
-    <select id="selectContractExpiring" resultType="org.flowengine.admin.domain.entity.SysUserExtension">
-        SELECT extension_id, user_id, id_card, native_place, address, home_address, birthday, nation, political, marital_status, blood_type, religion, height, weight, qq_id, wechat_id, emergency_contact, emergency_phone, entry_date, regular_date, work_years, employee_status, leave_date, leave_reason, contract_type, contract_start_date, contract_end_date, contract_period, signature_url, photo_url, id_card_front_url, id_card_back_url, del_flag, create_by, create_time, update_by, update_time, remark
-        FROM sys_user_extension
-        WHERE contract_end_date BETWEEN #{startDate} AND #{endDate}
-        AND del_flag = '0'
-        ORDER BY contract_end_date ASC
+        SELECT e.id, e.user_id, e.birth_date, e.nation, e.political, e.marital_status, e.blood_type,
+               e.id_card, e.native_place, e.id_card_address, e.live_address, e.height, e.weight,
+               e.emergency_contact, e.emergency_phone,
+               e.del_flag, e.create_by, e.create_time, e.update_by, e.update_time, e.remark
+        FROM sys_user_extension e
+        INNER JOIN sys_user u ON u.user_id = e.user_id
+        WHERE u.status = #{status} AND e.del_flag = '0'
     </select>
 
 </mapper>

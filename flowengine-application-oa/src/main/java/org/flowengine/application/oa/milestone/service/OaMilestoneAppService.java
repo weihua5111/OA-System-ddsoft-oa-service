@@ -14,6 +14,7 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
 
 /**
  * OA里程碑应用服务
@@ -73,7 +74,7 @@ public class OaMilestoneAppService {
         for (FeOaProjectMilestonePO po : list) {
             MilestoneItemDTO item = convertToItemDTO(po);
             // 获取项目名称
-            FeOaProjectPO project = projectMapper.selectById(projectId);
+            FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(projectId));
             if (project != null) {
                 item.setProjectName(project.getName());
             }
@@ -264,7 +265,7 @@ public class OaMilestoneAppService {
         }
         // 获取项目信息
         if (po.getProjectId() != null) {
-            FeOaProjectPO project = projectMapper.selectById(po.getProjectId());
+            FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(po.getProjectId()));
             if (project != null) {
                 item.setProjectName(project.getName());
                 item.setPrincipal(project.getLeaderId());
@@ -303,7 +304,7 @@ public class OaMilestoneAppService {
         }
         // 获取项目信息
         if (po.getProjectId() != null) {
-            FeOaProjectPO project = projectMapper.selectById(po.getProjectId());
+            FeOaProjectPO project = projectMapper.selectById(SnowflakeIdUtils.parse(po.getProjectId()));
             if (project != null) {
                 detail.setProjectName(project.getName());
                 detail.setPrincipal(project.getLeaderId());

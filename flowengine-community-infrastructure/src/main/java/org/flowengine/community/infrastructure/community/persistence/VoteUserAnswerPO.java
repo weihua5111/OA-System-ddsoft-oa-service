@@ -34,6 +34,10 @@ public class VoteUserAnswerPO {
     /** 租户编码 */
     private String tenantCode;
 
+    /** 删除标志：0正常 1已删除 */
+    @TableLogic
+    private String delFlag;
+
     public Long getId() {
         return id;
     }
@@ -88,5 +92,13 @@ public class VoteUserAnswerPO {
 
     public void setTenantCode(String tenantCode) {
         this.tenantCode = tenantCode;
+    }
+
+    public String getDelFlag() {
+        return delFlag;
+    }
+
+    public void setDelFlag(String delFlag) {
+        this.delFlag = delFlag;
     }
 }

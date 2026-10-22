@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  20261022-chenweihua：列名对齐实表 fe_search_favorite。
+  实表结构是「收藏搜索条件」（id / user_id / keyword / name / search_type / filter_params /
+  remark / sort_order / create_time / update_time / tenant_id），
+  原 SQL 按「收藏搜索结果条目」（title / summary / source_module / source_id / access_url / tags）
+  取列，且用 del_flag 过滤——实表既没有这些列也没有 del_flag，一执行就报「列不存在」。
+  PO 侧已把字段映射到实列（title→name、summary→remark、sourceModule→search_type、
+  sourceId→keyword、accessUrl→filter_params），这里同步改成实列。
+-->
 <mapper namespace="org.flowengine.search.infrastructure.search.mapper.FeSearchFavoriteMapper">
 
     <select id="selectByUserId" resultType="org.flowengine.search.infrastructure.search.persistence.FeSearchFavoritePO">
-        SELECT id, user_id, title, summary, source_module, source_id, access_url, tags, create_time, update_time
+        SELECT id, user_id, keyword, name, search_type, filter_params, remark, sort_order, create_time, update_time
         FROM fe_search_favorite
-        WHERE del_flag = '0' AND user_id = #{userId}
+        WHERE user_id = #{userId}
         ORDER BY create_time DESC
         LIMIT #{limit}
     </select>
@@ -13,13 +22,13 @@
     <select id="countByUserId" resultType="int">
         SELECT COUNT(*)
         FROM fe_search_favorite
-        WHERE del_flag = '0' AND user_id = #{userId}
+        WHERE user_id = #{userId}
     </select>
 
     <select id="selectBySourceId" resultType="org.flowengine.search.infrastructure.search.persistence.FeSearchFavoritePO">
-        SELECT id, user_id, title, summary, source_module, source_id, access_url, tags, create_time, update_time
+        SELECT id, user_id, keyword, name, search_type, filter_params, remark, sort_order, create_time, update_time
         FROM fe_search_favorite
-        WHERE del_flag = '0' AND user_id = #{userId} AND source_id = #{sourceId}
+        WHERE user_id = #{userId} AND keyword = #{sourceId}
         LIMIT 1
     </select>
 

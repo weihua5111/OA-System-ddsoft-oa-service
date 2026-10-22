@@ -10,10 +10,11 @@
         <result column="user_name" property="userName"/>
         <result column="answer_date" property="answerDate"/>
         <result column="tenant_code" property="tenantCode"/>
+        <result column="del_flag" property="delFlag"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, vote_id, vote_list_id, user_id, user_name, answer_date, tenant_code
+        id, vote_id, vote_list_id, user_id, user_name, answer_date, tenant_code, del_flag
     </sql>
 
     <!-- 通过投票ID和用户ID查询投票答案 -->

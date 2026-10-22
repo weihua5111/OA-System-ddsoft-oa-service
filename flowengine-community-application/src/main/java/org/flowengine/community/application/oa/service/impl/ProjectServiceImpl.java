@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.community.application.oa.dto.*;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.community.application.oa.service.ProjectService;
 import org.flowengine.community.common.oa.OaConstants;
 import org.flowengine.community.domain.model.oa.project.aggregate.ProjectAggregate;
@@ -83,15 +84,17 @@ public class ProjectServiceImpl implements ProjectService {
 
     private FeOaProjectPO toPO(ProjectAggregate aggregate) {
         FeOaProjectPO po = new FeOaProjectPO();
-        po.setId(aggregate.getId());
+        // 20261022-chenweihua：实表主键是 bigint，领域模型用 String 承载，这里做一次显式转换
+        po.setId(SnowflakeIdUtils.parse(aggregate.getId()));
         po.setName(aggregate.getProjectName());
         po.setProjectNo(aggregate.getProjectNo());
         po.setContent(aggregate.getDescription());
         po.setLeaderId(aggregate.getOwnerId());
         po.setLeaderName(aggregate.getOwnerName());
         po.setStatus(aggregate.getStatus() != null ? aggregate.getStatus().getCode() : null);
-        po.setBeginDate(aggregate.getStartDate() != null ? aggregate.getStartDate().atStartOfDay() : null);
-        po.setEndDate(aggregate.getEndDate() != null ? aggregate.getEndDate().atStartOfDay() : null);
+        // 20261022-chenweihua：实表 start_date/end_date 是 date 列
+        po.setBeginDate(aggregate.getStartDate());
+        po.setEndDate(aggregate.getEndDate());
         po.setCreateBy(aggregate.getCreateBy());
         po.setCreateTime(aggregate.getCreateTime());
         po.setUpdateBy(aggregate.getUpdateBy());
@@ -179,7 +182,8 @@ public class ProjectServiceImpl implements ProjectService {
         long start = System.currentTimeMillis();
 
         ProjectAggregate project = new ProjectAggregate();
-        project.setId(IdUtil.fastSimpleUUID());
+        // 20261022-chenweihua：实表主键是 bigint，UUID 串写不进去，改用雪花 ID（与本仓主键约定一致）
+        project.setId(String.valueOf(IdUtil.getSnowflakeNextId()));
         project.setProjectNo(generateProjectNo());
         project.setProjectName(dto.name());
         project.setDescription(dto.content());
@@ -281,7 +285,8 @@ public class ProjectServiceImpl implements ProjectService {
     @Transactional
     public void addMember(String projectId, MemberDTO member, String userId) {
         ProjectMember pm = new ProjectMember();
-        pm.setId(IdUtil.fastSimpleUUID());
+        // 20261022-chenweihua：实表主键是 bigint，UUID 串写不进去，改用雪花 ID
+        pm.setId(String.valueOf(IdUtil.getSnowflakeNextId()));
         pm.setProjectId(projectId);
         pm.setUserId(member.userId() != null ? Long.parseLong(member.userId()) : null);
         pm.setUserName(member.userName());

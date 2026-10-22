@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
 
 /**
  * OA项目服务实现（Infrastructure Domain Service）
@@ -55,7 +56,7 @@ public class OaProjectDomainServiceImpl implements OaProjectDomainService {
         var cached = cacheService.getProjectDetailFromL1(id);
         if (cached != null) return cached;
 
-        var project = projectMapper.selectProjectDetailById(id);
+        var project = projectMapper.selectProjectDetailById(SnowflakeIdUtils.parse(id));
         if (project != null) {
             cacheService.setProjectDetailToL1(id, project);
         }

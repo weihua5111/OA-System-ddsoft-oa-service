@@ -25,6 +25,9 @@ public interface OaProjectMapper extends BaseMapper<OaProjectPO> {
 
     /**
      * 根据ID查询项目详情
+     * <p>
+     * 20261022-chenweihua：实表 oa_project.id 是 bigint，参数必须是 Long，
+     * 绑 String 会让 PostgreSQL 报「bigint = character varying」。
      */
-    OaProjectPO selectProjectDetailById(@Param("id") String id);
+    OaProjectPO selectProjectDetailById(@Param("id") Long id);
 }

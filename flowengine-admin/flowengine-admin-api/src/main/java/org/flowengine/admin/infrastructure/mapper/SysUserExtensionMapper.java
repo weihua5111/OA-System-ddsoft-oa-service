@@ -35,59 +35,53 @@ public interface SysUserExtensionMapper extends BaseMapper<SysUserExtension> {
 
     /**
      * 根据用户ID更新扩展信息（存在则更新，不存在则插入）
+     * <p>20261022-chenweihua：实表 sys_user_extension 已被重做为人事档案结构
+     * （id/birth_date/nation/political/marital_status/blood_type/height/weight/
+     * id_card/native_place/id_card_address/live_address/emergency_contact/emergency_phone/
+     * id_card_front/id_card_back…），原 SQL 里的 extension_id、address、home_address、birthday、
+     * religion、qq_id、wechat_id、entry_date、regular_date、work_years、employee_status、
+     * leave_date、leave_reason、contract_*、signature_url、photo_url 等列已不存在，
+     * 原写法一执行就报「列不存在」。
+     * <p>改为只写实表真实列；被摘掉的旧字段在 PO 侧是 {@code exist = false}，不再落库。
+     * <p>原 ON CONFLICT (user_id) 依赖 user_id 上的唯一索引，而实表只有普通索引
+     * idx_sys_user_extension_user_id，PG 会直接报「no unique or exclusion constraint
+     * matching the ON CONFLICT specification」。改用 CTE 写法实现「有则更新、无则插入」，
+     * 不依赖唯一索引，也不需要为此改表结构。
      */
     @Update("""
-        INSERT INTO sys_user_extension (
-            extension_id, user_id, id_card, native_place, address, home_address,
-            birthday, nation, political, marital_status, blood_type, religion,
-            height, weight, qq_id, wechat_id, emergency_contact, emergency_phone,
-            entry_date, regular_date, work_years, employee_status, leave_date, leave_reason,
-            contract_type, contract_start_date, contract_end_date, contract_period,
-            signature_url, photo_url, id_card_front_url, id_card_back_url,
-            del_flag, create_by, create_time, update_by, update_time, remark
-        ) VALUES (
-            #{extensionId}, #{userId}, #{idCard}, #{nativePlace}, #{address}, #{homeAddress},
-            #{birthday}, #{nation}, #{political}, #{maritalStatus}, #{bloodType}, #{religion},
-            #{height}, #{weight}, #{qqId}, #{wechatId}, #{emergencyContact}, #{emergencyPhone},
-            #{entryDate}, #{regularDate}, #{workYears}, #{employeeStatus}, #{leaveDate}, #{leaveReason},
-            #{contractType}, #{contractStartDate}, #{contractEndDate}, #{contractPeriod},
-            #{signatureUrl}, #{photoUrl}, #{idCardFrontUrl}, #{idCardBackUrl},
-            '0', #{createBy}, #{createTime}, #{updateBy}, #{updateTime}, #{remark}
+        WITH upd AS (
+            UPDATE sys_user_extension SET
+                birth_date = #{birthday},
+                nation = #{nation},
+                political = #{political},
+                marital_status = #{maritalStatus},
+                blood_type = #{bloodType},
+                id_card = #{idCard},
+                native_place = #{nativePlace},
+                id_card_address = #{homeAddress},
+                live_address = #{address},
+                height = #{height},
+                weight = #{weight},
+                emergency_contact = #{emergencyContact},
+                emergency_phone = #{emergencyPhone},
+                update_by = #{updateBy},
+                update_time = #{updateTime},
+                remark = #{remark}
+            WHERE user_id = #{userId} AND del_flag = '0'
+            RETURNING 1
         )
-        ON CONFLICT (user_id) DO UPDATE SET
-            id_card = EXCLUDED.id_card,
-            native_place = EXCLUDED.native_place,
-            address = EXCLUDED.address,
-            home_address = EXCLUDED.home_address,
-            birthday = EXCLUDED.birthday,
-            nation = EXCLUDED.nation,
-            political = EXCLUDED.political,
-            marital_status = EXCLUDED.marital_status,
-            blood_type = EXCLUDED.blood_type,
-            religion = EXCLUDED.religion,
-            height = EXCLUDED.height,
-            weight = EXCLUDED.weight,
-            qq_id = EXCLUDED.qq_id,
-            wechat_id = EXCLUDED.wechat_id,
-            emergency_contact = EXCLUDED.emergency_contact,
-            emergency_phone = EXCLUDED.emergency_phone,
-            entry_date = EXCLUDED.entry_date,
-            regular_date = EXCLUDED.regular_date,
-            work_years = EXCLUDED.work_years,
-            employee_status = EXCLUDED.employee_status,
-            leave_date = EXCLUDED.leave_date,
-            leave_reason = EXCLUDED.leave_reason,
-            contract_type = EXCLUDED.contract_type,
-            contract_start_date = EXCLUDED.contract_start_date,
-            contract_end_date = EXCLUDED.contract_end_date,
-            contract_period = EXCLUDED.contract_period,
-            signature_url = EXCLUDED.signature_url,
-            photo_url = EXCLUDED.photo_url,
-            id_card_front_url = EXCLUDED.id_card_front_url,
-            id_card_back_url = EXCLUDED.id_card_back_url,
-            update_by = EXCLUDED.update_by,
-            update_time = EXCLUDED.update_time,
-            remark = EXCLUDED.remark
+        INSERT INTO sys_user_extension (
+            user_id, birth_date, nation, political, marital_status, blood_type,
+            id_card, native_place, id_card_address, live_address, height, weight,
+            emergency_contact, emergency_phone,
+            del_flag, create_by, create_time, update_by, update_time, remark
+        )
+        SELECT
+            #{userId}, #{birthday}, #{nation}, #{political}, #{maritalStatus}, #{bloodType},
+            #{idCard}, #{nativePlace}, #{homeAddress}, #{address}, #{height}, #{weight},
+            #{emergencyContact}, #{emergencyPhone},
+            '0', #{createBy}, #{createTime}, #{updateBy}, #{updateTime}, #{remark}
+        WHERE NOT EXISTS (SELECT 1 FROM upd)
         """)
     int upsert(SysUserExtension extension);
 
@@ -110,14 +104,17 @@ public interface SysUserExtensionMapper extends BaseMapper<SysUserExtension> {
 
     /**
      * 根据扩展ID查询
+     * <p>20261022-chenweihua：实表主键列名是 id（没有 extension_id），原 WHERE 用 extension_id
+     * 会直接报「列不存在」。
      */
-    @Select("SELECT * FROM sys_user_extension WHERE extension_id = #{extensionId} AND del_flag = '0' LIMIT 1")
+    @Select("SELECT * FROM sys_user_extension WHERE id = #{extensionId} AND del_flag = '0' LIMIT 1")
     SysUserExtension selectByExtensionId(@Param("extensionId") Long extensionId);
 
     /**
      * 逻辑删除扩展信息
+     * <p>20261022-chenweihua：同上，主键列名是 id。
      */
-    @Update("UPDATE sys_user_extension SET del_flag = '1' WHERE extension_id = #{extensionId}")
+    @Update("UPDATE sys_user_extension SET del_flag = '1' WHERE id = #{extensionId}")
     int deleteByExtensionId(@Param("extensionId") Long extensionId);
 
     /**

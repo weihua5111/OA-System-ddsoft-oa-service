@@ -39,6 +39,8 @@ public class ProcOpinionPO {
     private String approverName;
 
     /** 办理人用户ID（兼容新字段） */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String userId;
 
     /** 办理人昵称（兼容新字段） */

@@ -19,19 +19,24 @@ public class SysUserContact implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId("contact_id")
+    @TableId("id")
     private Long contactId;
 
     /** 用户ID */
     private Long userId;
 
     /** 联系人姓名 */
+    @com.baomidou.mybatisplus.annotation.TableField("contact_name")
     private String name;
 
     /** 性别 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String sex;
 
     /** 年龄 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String age;
 
     /** 与用户关系 */
@@ -41,6 +46,8 @@ public class SysUserContact implements Serializable {
     private String phone;
 
     /** 通讯地址 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String address;
 
     /** 备注 */

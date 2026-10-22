@@ -45,6 +45,7 @@ public class StepDefinitionPO implements Serializable {
     private String definitionId;
 
     /** 流程ID（冗余字段，兼容历史系统） */
+    @TableField("model_id")
     private String procId;
 
     // ==================== 步骤基本信息 ====================
@@ -59,6 +60,8 @@ public class StepDefinitionPO implements Serializable {
     private String stepType;
 
     /** 步骤顺序 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private Integer stepOrder;
 
     // ==================== 办理人配置 ====================
@@ -67,6 +70,7 @@ public class StepDefinitionPO implements Serializable {
     private String assigneeType;
 
     /** 办理人值（JSON数组或具体值） */
+    @TableField("assignee_expression")
     private String assigneeValue;
 
     /** 候选用户（逗号分隔的用户ID，）*/
@@ -78,9 +82,13 @@ public class StepDefinitionPO implements Serializable {
     // ==================== 时限配置 ====================
 
     /** 时限（分钟） */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private Integer dueDate;
 
     /** 超时动作 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private String timeoutAction;
 
     /** 优先级: 1-低 2-中 3-高 4-紧急。注：旧代码注释说字符串枚举，实际表中是 INTEGER DEFAULT 50。 */
@@ -90,19 +98,25 @@ public class StepDefinitionPO implements Serializable {
     // ==================== 表单配置 ====================
 
     /** 表单ID */
+    @TableField("form_key")
     private String formId;
 
     /** 表单自定义路径*/
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private String formCustomPath;
 
     // ==================== 操作配置 ====================
 
     /** 操作按钮配置（JSON）*/
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private String actionConfigs;
 
     // ==================== 流转配置 ====================
 
     /** 条件表达式*/
+    @TableField("skip_expression")
     private String conditionExpression;
 
     /** 允许退回*/
@@ -115,33 +129,48 @@ public class StepDefinitionPO implements Serializable {
     private Boolean allowTransfer;
 
     /** 允许加签 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private Boolean allowAddSign;
 
     /** 允许减签 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private Boolean allowRemoveSign;
 
     // ==================== 会签配置 ====================
 
     /** 会签策略: ALL-全部通过, ONE-一人通过即通过, MAJORITY-多数通过 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private String signStrategy;
 
     /** 多实例子类型: NONE-非多实例, PARALLEL-并行, SEQUENTIAL-串行 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private String multiInstanceType;
 
     /** 会签完成条件表达式*/
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private String signCompleteCondition;
 
     // ==================== 监听器配置 ====================
 
     /** 执行监听器（JSON数组，）*/
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private String executionListeners;
 
     /** 扩展元素（JSON）*/
+    @TableField("extension")
     private String extensionElements;
 
     // ==================== 排序和状态 ====================
 
     /** 排序号*/
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private Integer sortOrder;
 
     /** 状态: DRAFT-草稿, ACTIVE-激活, DISABLED-禁用
@@ -168,5 +197,7 @@ public class StepDefinitionPO implements Serializable {
     private Integer delFlag;
 
     /** 备注 */
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @TableField(exist = false)
     private String remark;
 }

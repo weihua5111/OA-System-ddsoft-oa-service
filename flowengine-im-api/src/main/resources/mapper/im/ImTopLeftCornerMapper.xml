@@ -1,26 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  20261022-修复：原 SQL 使用旧列名（left_corner_id / left_corner_position / overall_arrangement /
+  left_corner_url / authority_management / authority_management_content / num），这些列只存在于
+  im_settings_corner 表，im_top_left_corner 表里并不存在，一调用即报
+  「字段 "left_corner_id" 不存在」。现改为表实际列（id / corner_position / corner_url …）。
+
+  注意：本文件三个 statement 目前在 ImTopLeftCornerMapper 接口中没有同名方法，属遗留死 SQL；
+  此处仅修正列名使其与表结构一致，不做删除。
+-->
 <mapper namespace="org.flowengine.infrastructure.im.mapper.ImTopLeftCornerMapper">
 
     <select id="selectByPosition" resultType="org.flowengine.infrastructure.im.po.ImTopLeftCornerPO">
-        SELECT left_corner_id, photo, left_corner_position, overall_arrangement, left_corner_url, url_type, url_content, authority_management, authority_management_content, num, create_by, create_time, update_by, update_time, del_flag
+        SELECT id, user_id, corner_name, photo, corner_position, corner_type, corner_url, url_type, url_content,
+               front_zone, corner_order, is_enabled, show_condition, start_time, end_time, click_count, show_count,
+               create_by, create_time, update_by, update_time, del_flag, remark
         FROM im_top_left_corner
-        WHERE del_flag = 0
-        AND left_corner_position = #{position}
+        WHERE del_flag = '0'
+        AND corner_position = #{position}
         ORDER BY create_time DESC
     </select>
 
     <select id="selectAll" resultType="org.flowengine.infrastructure.im.po.ImTopLeftCornerPO">
-        SELECT left_corner_id, photo, left_corner_position, overall_arrangement, left_corner_url, url_type, url_content, authority_management, authority_management_content, num, create_by, create_time, update_by, update_time, del_flag
+        SELECT id, user_id, corner_name, photo, corner_position, corner_type, corner_url, url_type, url_content,
+               front_zone, corner_order, is_enabled, show_condition, start_time, end_time, click_count, show_count,
+               create_by, create_time, update_by, update_time, del_flag, remark
         FROM im_top_left_corner
-        WHERE del_flag = 0
+        WHERE del_flag = '0'
         ORDER BY create_time DESC
     </select>
 
     <select id="selectById" resultType="org.flowengine.infrastructure.im.po.ImTopLeftCornerPO">
-        SELECT left_corner_id, photo, left_corner_position, overall_arrangement, left_corner_url, url_type, url_content, authority_management, authority_management_content, num, create_by, create_time, update_by, update_time, del_flag
+        SELECT id, user_id, corner_name, photo, corner_position, corner_type, corner_url, url_type, url_content,
+               front_zone, corner_order, is_enabled, show_condition, start_time, end_time, click_count, show_count,
+               create_by, create_time, update_by, update_time, del_flag, remark
         FROM im_top_left_corner
-        WHERE left_corner_id = #{id} AND del_flag = 0
+        WHERE id = #{id} AND del_flag = '0'
     </select>
 
 </mapper>

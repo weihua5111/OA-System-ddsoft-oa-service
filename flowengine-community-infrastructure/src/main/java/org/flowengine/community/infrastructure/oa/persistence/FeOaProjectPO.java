@@ -5,6 +5,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -17,106 +18,132 @@ public class FeOaProjectPO {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_UUID)
-    private String id;
+    // 20261022-chenweihua：实表主键是 bigint（序列 fe_oa_project_seq），不是 UUID 字符串；
+    // 改用雪花 ID 与本仓「主键雪花 ID」约定一致，也避免 UUID 串写进 bigint 列直接报错。
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
 
     @TableField("project_no")
     private String projectNo;
 
-    @TableField("name")
+    // 20261022-chenweihua：实表只有 project_name 一个名称列（旧的 name/title 双列已合并），
+    // 名称语义统一由 name 承载。
+    @TableField("project_name")
     private String name;
 
-    @TableField("title")
+    // 20261022-chenweihua：实表无此列（旧的 title 列已并入 project_name），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String title;
 
-    @TableField("type")
+    @com.baomidou.mybatisplus.annotation.TableField("project_type")
     private String type;
 
     @TableField("status")
     private String status;
 
-    @TableField("begin_date")
-    private LocalDateTime beginDate;
+    // 20261022-chenweihua：实表 start_date/end_date 是 date 类型，用 LocalDateTime 读会直接报
+    // 「Cannot convert the column of type DATE to requested type java.time.LocalDateTime」。
+    @com.baomidou.mybatisplus.annotation.TableField("start_date")
+    private LocalDate beginDate;
 
     @TableField("end_date")
-    private LocalDateTime endDate;
+    private LocalDate endDate;
 
-    @TableField("label")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String label;
 
-    @TableField("content")
+    @com.baomidou.mybatisplus.annotation.TableField("description")
     private String content;
 
-    @TableField("cover")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String cover;
 
     @TableField("progress")
     private Integer progress;
 
-    @TableField("color")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String color;
 
-    @TableField("emergency")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String emergency;
 
-    @TableField("stage_flag")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String stageFlag;
 
-    @TableField("use_stage_id")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String useStageId;
 
-    @TableField("child_project_flag")
+    @com.baomidou.mybatisplus.annotation.TableField("is_sub_project")
     private String childProjectFlag;
 
-    @TableField("child_task_flag")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String childTaskFlag;
 
-    @TableField("comment_flag")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String commentFlag;
 
-    @TableField("report_flag")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String reportFlag;
 
     @TableField("lock_flag")
     private String lockFlag;
 
-    @TableField("total_time")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private BigDecimal totalTime;
 
     @TableField("parent_id")
     private String parentId;
 
-    @TableField("parent_stage_id")
+    // 20261022-chenweihua：实表只有 parent_id 一个父级列（parent_id 与 parent_stage_id 已合并），
+    // 若两个字段都映射 parent_id，MP 生成的 SELECT 会重复出现同一列而报错。
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String parentStageId;
 
-    @TableField("leader_id")
+    @com.baomidou.mybatisplus.annotation.TableField("manager_id")
     private String leaderId;
 
-    @TableField("leader_name")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String leaderName;
 
-    @TableField("leader_photo")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String leaderPhoto;
 
-    @TableField("member_count")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Integer memberCount;
 
-    @TableField("task_count")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Integer taskCount;
 
     @TableField("sort")
     private Integer sort;
 
-    @TableField("project_target")
+    @com.baomidou.mybatisplus.annotation.TableField("target_result")
     private String projectTarget;
 
-    @TableField("okr_target")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String okrTarget;
 
-    @TableField("content_url")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String contentUrl;
 
-    @TableField("app_content_url")
+    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String appContentUrl;
 
     private String createBy;
