@@ -61,6 +61,10 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
                 vo.setAppUrl(app.getUrl());
                 vo.setAppIcon(app.getIcon());
                 vo.setSortNo(myApp.getSortNo());
+                // 20261020-chenweihua-带上 isTop：排序用的是 is_top DESC，
+                // 但 VO 里没有这个字段，客户端只能靠数组顺序反推置顶状态，
+                // 中间插一条就全乱。表里本来就有这一列，只是转换时漏了。
+                vo.setIsTop(myApp.getIsTop());
                 result.add(vo);
             }
         }

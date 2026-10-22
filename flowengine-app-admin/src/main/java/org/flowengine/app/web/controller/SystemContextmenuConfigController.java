@@ -98,4 +98,32 @@ public class SystemContextmenuConfigController {
             @RequestParam(required = false) String currentRole) {
         return R.ok(contextmenuConfigService.getMatched(currentUser, currentDepartment, currentRole));
     }
+
+    /**
+     * 保存或更新当前用户的右键菜单配置（个人覆盖）。
+     *
+     * 20261020-chenweihua-补齐本端点：service 层早有 saveOrUpdateForCurrentUser/getCurrent，
+     * 但 Controller 从未暴露，桌面端客户端因此没有「按用户写个人覆盖」的入口，
+     * 用户改右键菜单只落在本机 localStorage，换电脑即失效。
+     * 这里不加管理员门禁——写的是自己的那一行，归属由服务端按登录用户强制。
+     */
+    @SaCheckLogin
+    @PostMapping("/save-or-update")
+    @Operation(summary = "保存或更新当前用户的右键菜单配置")
+    public R<Void> saveOrUpdate(@RequestBody SystemContextmenuConfigBo bo) {
+        return contextmenuConfigService.saveOrUpdateForCurrentUser(bo) ? R.ok() : R.fail("保存失败");
+    }
+
+    /**
+     * 获取当前用户的右键菜单配置（个人覆盖）。
+     *
+     * 20261020-chenweihua-与 save-or-update 同口径选行（effective_user=登录用户 + enabled=1），
+     * 保证读写命中同一行，否则「保存到 A 行、读取 B 行」跨设备不同步。
+     */
+    @SaCheckLogin
+    @GetMapping("/get-current")
+    @Operation(summary = "获取当前用户的右键菜单配置")
+    public R<SystemContextmenuConfigVo> getCurrent() {
+        return R.ok(contextmenuConfigService.getCurrent());
+    }
 }

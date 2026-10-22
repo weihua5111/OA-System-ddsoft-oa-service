@@ -10,6 +10,7 @@ import org.flowengine.app.web.domain.bo.NewtabAppLayoutBo;
 import org.flowengine.app.web.domain.vo.NewtabAppLayoutAllVo;
 import org.flowengine.app.web.domain.vo.NewtabAppLayoutVo;
 import org.flowengine.app.web.service.INewtabAppLayoutService;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -110,14 +111,21 @@ public class NewtabAppLayoutController {
 
     /**
      * 获取当前登录用户ID
+     *
+     * 20261020-chenweihua-不再静默降级为 0L。
+     *
+     * 原实现在异常分支返回 0L，于是「令牌失效 / 租户上下文异常」这类故障会
+     * 变成一次成功的查询——读出 user_id=0 那行的布局，也就是**别人机器上的布局**
+     * 被当成自己的返回给前端。故障被伪装成了正常结果，比直接报错更难排查。
+     *
+     * 本接口带 @SaCheckLogin，正常路径下 LoginHelper.getUserId() 必然可用；
+     * 万一真取不到，宁可让请求失败，也不要返回一份来路不明的布局。
      */
     private Long getCurrentUserId() {
-        try {
-            Long userId = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
-            return userId != null ? userId : 0L;
-        } catch (Exception e) {
-            log.warn("获取当前用户ID失败: {}", e.getMessage());
+        Long userId = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
+        if (userId == null) {
+            throw new ServiceException("未获取到当前登录用户，无法读取应用布局");
         }
-        return 0L;
+        return userId;
     }
 }
