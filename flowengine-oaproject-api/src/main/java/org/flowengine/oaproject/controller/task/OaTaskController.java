@@ -83,6 +83,18 @@ public class OaTaskController extends OaTaskBaseController {
     }
 
     /**
+     * 查询直接子任务列表（任务分解 / 检查事项关联子任务下拉用）
+     *
+     * <p>20261023-chenweihua：只返回 parent_id = taskId 的一层子任务，
+     * 详情抽屉打开时按需拉取，不参与主列表分页，因此不加权限（与 detail 同级读权限）。
+     */
+    @GetMapping("/children/{taskId}")
+    @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
+    public R<?> getChildren(@PathVariable Long taskId) {
+        return R.ok(taskService.getChildren(taskId));
+    }
+
+    /**
      * 创建任务
      */
     @PostMapping("/create")
@@ -138,12 +150,16 @@ public class OaTaskController extends OaTaskBaseController {
 
     /**
      * 更新任务状态
+     *
+     * 20261023-chenweihua reason 可选：抽屉与监控台改状态时填写的原因此前被丢弃，
+     * 传下来由 service 并入日志 action_desc 留痕
      */
     @PutMapping("/status/{id}")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:task:edit")
-    public R<?> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
-        taskService.updateTaskStatus(id, status, getCurrentUserId(), getCurrentUserUserName());
+    public R<?> updateStatus(@PathVariable Long id, @RequestParam Integer status,
+                             @RequestParam(required = false) String reason) {
+        taskService.updateTaskStatus(id, status, reason, getCurrentUserId(), getCurrentUserUserName());
         return R.ok();
     }
 

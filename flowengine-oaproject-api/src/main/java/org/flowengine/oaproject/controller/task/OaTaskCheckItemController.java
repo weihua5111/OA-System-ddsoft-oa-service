@@ -116,14 +116,40 @@ public class OaTaskCheckItemController extends OaTaskBaseController {
     }
 
     /**
-     * 批量添加检查项
+     * 批量添加检查项（整批共用一个子任务）
+     *
+     * <p>20261023-chenweihua：新增必填 subTaskId，与单条新增保持同一条不变式。
      */
     @PostMapping("/batch/add/{taskId}")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:check-item:add")
-    public R<?> batchAddCheckItems(@PathVariable Long taskId, @RequestBody List<String> contents) {
-        checkItemService.batchAddCheckItems(taskId, contents, getCurrentUserId());
+    public R<?> batchAddCheckItems(@PathVariable Long taskId,
+                                   @RequestParam Long subTaskId,
+                                   @RequestBody List<String> contents) {
+        checkItemService.batchAddCheckItems(taskId, subTaskId, contents, getCurrentUserId());
         return R.ok();
+    }
+
+    /**
+     * 提交一次定时检查结果（追加记录 + 顺延下次检查日期）
+     */
+    @PostMapping("/record/add")
+    @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
+    @SaCheckPermission("task:check-item:edit")
+    public R<?> addCheckRecord(@RequestBody @Valid OaTaskCheckRecordCreateDTO dto) {
+        long start = System.currentTimeMillis();
+        Long id = checkItemService.addCheckRecord(dto, getCurrentUserId(), getCurrentUserUserName());
+        log.info("[Performance] CheckRecord added, id={}, cost={}ms", id, System.currentTimeMillis() - start);
+        return R.ok(id);
+    }
+
+    /**
+     * 查询检查事项的历史检查记录
+     */
+    @GetMapping("/record/list/{checkItemId}")
+    @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
+    public R<?> listCheckRecords(@PathVariable Long checkItemId) {
+        return R.ok(checkItemService.listCheckRecords(checkItemId));
     }
 
     }

@@ -102,6 +102,24 @@ public class OaTaskServiceImpl implements OaTaskService {
         return TaskConverter.toVO(po);
     }
 
+    /**
+     * 20261023-chenweihua：直接子任务查询。走 (parent_id) 单条件 + 与主表一致的排序，
+     * 分解面板需要「按 sortOrder 稳定展示」，故与 getTreeView 的 createTime 排序刻意不同。
+     */
+    @Override
+    public List<OaTaskVO> getChildren(Long taskId) {
+        if (taskId == null) {
+            return List.of();
+        }
+        return taskMapper.selectList(new LambdaQueryWrapper<CollabTaskPO>()
+                        .eq(CollabTaskPO::getParentId, taskId)
+                        .orderByAsc(CollabTaskPO::getSortOrder)
+                        .orderByAsc(CollabTaskPO::getId))
+                .stream()
+                .map(TaskConverter::toVO)
+                .collect(Collectors.toList());
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createTask(OaTaskCreateDTO dto, Long userId, String userName) {
@@ -301,6 +319,12 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateTaskStatus(Long id, Integer status, Long userId, String userName) {
+        updateTaskStatus(id, status, null, userId, userName);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateTaskStatus(Long id, Integer status, String reason, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
         if (!OaTaskStatus.canTransition(po.getStatus(), status)) {
             throw new ServiceException("非法状态流转: " + OaTaskStatus.nameOf(po.getStatus())
@@ -316,7 +340,19 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
         taskMapper.updateById(po);
-        writeLog(id, "status", "状态变更", OaTaskStatus.nameOf(before), OaTaskStatus.nameOf(status), userId, userName);
+        // 原因并入 action_desc：日志表没有独立的 reason 列，加列要动迁移脚本，而这里只需要留痕展示
+        String desc = (reason == null || reason.isBlank())
+                ? "状态变更"
+                : "状态变更：" + truncate(reason.trim(), 460);
+        writeLog(id, "status", desc, OaTaskStatus.nameOf(before), OaTaskStatus.nameOf(status), userId, userName);
+    }
+
+    /**
+     * 20261023-chenweihua action_desc 是 varchar(500)，用户手填的超长原因不截断会直接让
+     * 日志插入报错，并把已生效的状态变更一起回滚——「改状态失败」远比「原因显示不全」严重。
+     */
+    private String truncate(String text, int max) {
+        return text.length() <= max ? text : text.substring(0, max);
     }
 
     @Override

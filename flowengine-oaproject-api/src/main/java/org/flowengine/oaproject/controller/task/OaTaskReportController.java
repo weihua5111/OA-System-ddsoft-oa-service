@@ -158,12 +158,17 @@ public class OaTaskReportController extends OaTaskBaseController {
 
     /**
      * 批阅整改一键转为任务检查项（B-P1-05 闭环）
+     *
+     * <p>20261023-chenweihua：新增 subTaskId，检查事项必须关联本任务的直接子任务，
+     * 缺失时由服务层返回「请先在任务分解中新建子任务」。
      */
     @PostMapping("/convert/{reportId}/checklist")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_REPORT)
     @SaCheckPermission("task:report:convert")
-    public R<?> convertToChecklist(@PathVariable Long reportId, @RequestParam String content) {
-        Long itemId = reportService.convertToChecklist(reportId, content, getCurrentUserId());
+    public R<?> convertToChecklist(@PathVariable Long reportId,
+                                   @RequestParam String content,
+                                   @RequestParam Long subTaskId) {
+        Long itemId = reportService.convertToChecklist(reportId, content, subTaskId, getCurrentUserId());
         return R.ok(itemId);
     }
 
@@ -176,6 +181,31 @@ public class OaTaskReportController extends OaTaskBaseController {
                             @RequestParam(defaultValue = "100") int limit) {
         List<OaTaskTeamSummaryVO> summary = reportService.teamSummary(workDatePrefix, limit);
         return R.ok(summary);
+    }
+
+    /**
+     * 负责人结项汇报：汇报内容 + 逐条评价参与人汇报 + 标记整体完成，合一步提交
+     *
+     * <p>20261023-chenweihua：评价门槛在服务层校验（存在未评价的参与人汇报即拒绝），
+     * 通过后自动回写任务状态/进度，因此权限沿用 review。
+     */
+    @PostMapping("/closing")
+    @RateLimiter(name = OaTaskConstants.RATE_LIMIT_REPORT)
+    @SaCheckPermission("task:report:review")
+    public R<?> submitClosingReport(@RequestBody @Valid OaTaskClosingReportDTO dto) {
+        Long reportId = reportService.submitClosingReport(dto, getCurrentUserId(), getCurrentUserUserName());
+        return R.ok(reportId);
+    }
+
+    /**
+     * 参与人汇报统计：是否有汇报、汇报次数、是否完成、是否超时、未评价条数
+     *
+     * <p>20261023-chenweihua：只读聚合，任务详情的汇报面板据此渲染成员状态列。
+     */
+    @GetMapping("/stats/{taskId}")
+    @RateLimiter(name = OaTaskConstants.RATE_LIMIT_REPORT)
+    public R<?> getMemberReportStats(@PathVariable Long taskId) {
+        return R.ok(reportService.getMemberReportStats(taskId));
     }
 
     }

@@ -1,24 +1,51 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckItemCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckItemVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckProgressVO;
+import org.flowengine.oaproject.task.application.dto.OaTaskCheckRecordCreateDTO;
+import org.flowengine.oaproject.task.application.dto.OaTaskCheckRecordVO;
 import org.flowengine.oaproject.task.application.service.OaTaskCheckItemService;
+import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCheckRecordPO;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskChecklistPO;
+import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
+import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskCheckRecordMapper;
 import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskChecklistMapper;
+import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 任务检查事项服务实现（补齐空壳桩，真实持久化到 collab_task_checklist）。
+ * 任务检查事项服务实现（真实持久化到 collab_task_checklist / collab_task_check_record）。
  *
  * <p>接口参数以 content 承载检查项标题，持久化字段为 title；
  * checked：0未勾 1已勾；sortOrder 用于排序。
+ *
+ * <p>20261023-chenweihua：
+ * <ol>
+ *   <li>检查事项必须关联「直接子任务」（collab_task.parent_id = 任务 id），
+ *       否则拒绝新建 —— 这是用户明确要求的不变式，也是唯一能给出可读错误的位置
+ *       （DTO 上的 @NotNull 会返回 400 且无法说明原因，因为该 DTO 被 update/reorder 复用）。</li>
+ *   <li>检查事项带周期（ONCE/DAILY/WEEKLY/BIWEEKLY/MONTHLY）+ 下次检查日期，
+ *       每次填写检查结果只追加一条 collab_task_check_record 并顺延下次日期，
+ *       不依赖后端定时器：到期判定由前端按 next_check_date 与今天比较完成。</li>
+ * </ol>
  *
  * @author 陈伟华
  * @since JDK 25
@@ -27,20 +54,38 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
 
-    private final CollabTaskChecklistMapper checklistMapper;
+    /** 检查周期：一次性 */
+    private static final String CYCLE_ONCE = "ONCE";
+    /** 检查周期：每周（新建未指定时的默认值） */
+    private static final String CYCLE_WEEKLY = "WEEKLY";
+    private static final Set<String> CYCLES =
+            Set.of(CYCLE_ONCE, "DAILY", CYCLE_WEEKLY, "BIWEEKLY", "MONTHLY");
 
-    public OaTaskCheckItemServiceImpl(CollabTaskChecklistMapper checklistMapper) {
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter DATETIME_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private final CollabTaskChecklistMapper checklistMapper;
+    private final CollabTaskCheckRecordMapper recordMapper;
+    private final CollabTaskMapper taskMapper;
+
+    public OaTaskCheckItemServiceImpl(CollabTaskChecklistMapper checklistMapper,
+                                      CollabTaskCheckRecordMapper recordMapper,
+                                      CollabTaskMapper taskMapper) {
         this.checklistMapper = checklistMapper;
+        this.recordMapper = recordMapper;
+        this.taskMapper = taskMapper;
     }
 
     @Override
     public List<OaTaskCheckItemVO> getCheckList(Long taskId) {
-        return queryByTask(taskId).stream()
-                .map(po -> new OaTaskCheckItemVO(
-                        po.getId(),
-                        po.getTitle(),
-                        po.getChecked() != null && po.getChecked() == 1))
-                .collect(Collectors.toList());
+        List<CollabTaskChecklistPO> list = queryByTask(taskId);
+        if (list.isEmpty()) {
+            return Collections.emptyList();
+        }
+        // 一次批量取回子任务标题，避免逐行查询造成的 N+1
+        Map<Long, String> titleMap = loadSubTaskTitles(list);
+        return list.stream().map(po -> toVO(po, titleMap)).collect(Collectors.toList());
     }
 
     @Override
@@ -55,16 +100,21 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
 
     @Override
     public Long addCheckItem(OaTaskCheckItemCreateDTO dto, Long userId) {
+        assertSubTaskBelongsToTask(dto.taskId(), dto.subTaskId());
+
         CollabTaskChecklistPO po = new CollabTaskChecklistPO();
         po.setTaskId(dto.taskId());
         po.setTitle(dto.content());
         po.setChecked(0);
-        int maxSort = queryByTask(dto.taskId()).stream()
-                .map(CollabTaskChecklistPO::getSortOrder)
-                .filter(Objects::nonNull)
-                .mapToInt(Integer::intValue)
-                .max().orElse(0);
-        po.setSortOrder(maxSort + 1);
+        po.setSubTaskId(dto.subTaskId());
+        po.setCheckCycle(normalizeCycle(dto.checkCycle()));
+        // 未指定下次检查日就取今天：新建即到期，前端立刻能提示「待检查」，
+        // 否则事项会一直没有节奏感（周期字段存在却从不触发）
+        LocalDate next = parseDate(dto.nextCheckDate(), "下次检查日期");
+        po.setNextCheckDate(next == null ? LocalDate.now() : next);
+        po.setDueDate(parseDate(dto.dueDate(), "截止日期"));
+        po.setAssigneeId(dto.assigneeId());
+        po.setSortOrder(nextSortOrder(dto.taskId()));
         po.setCreateBy(userId);
         checklistMapper.insert(po);
         return po.getId();
@@ -72,20 +122,16 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
 
     @Override
     public void updateCheckItem(Long id, String content, Long userId) {
-        CollabTaskChecklistPO po = checklistMapper.selectById(id);
-        if (po == null) {
-            throw new org.flowengine.common.core.exception.ServiceException("检查项不存在: id=" + id);
-        }
+        CollabTaskChecklistPO po = requireItem(id);
         po.setTitle(content);
         checklistMapper.updateById(po);
     }
 
     @Override
     public void toggleCheckItem(Long id, boolean isChecked, Long userId, String userName) {
-        CollabTaskChecklistPO po = checklistMapper.selectById(id);
-        if (po == null) {
-            throw new org.flowengine.common.core.exception.ServiceException("检查项不存在: id=" + id);
-        }
+        CollabTaskChecklistPO po = requireItem(id);
+        // 手工勾选只改 checked，不动 next_check_date：到期提示由前端对已勾选项忽略即可，
+        // 在此改写计划日期会让「定时检查」的节奏被一次手工勾选打乱
         po.setChecked(isChecked ? 1 : 0);
         checklistMapper.updateById(po);
     }
@@ -111,30 +157,192 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     }
 
     @Override
-    public void batchAddCheckItems(Long taskId, List<String> contents, Long userId) {
+    @Transactional(rollbackFor = Exception.class)
+    public void batchAddCheckItems(Long taskId, Long subTaskId, List<String> contents, Long userId) {
         if (contents == null || contents.isEmpty()) {
             return;
         }
-        int maxSort = queryByTask(taskId).stream()
-                .map(CollabTaskChecklistPO::getSortOrder)
-                .filter(Objects::nonNull)
-                .mapToInt(Integer::intValue)
-                .max().orElse(0);
+        assertSubTaskBelongsToTask(taskId, subTaskId);
+        int sort = nextSortOrder(taskId);
+        LocalDate today = LocalDate.now();
         for (String content : contents) {
             CollabTaskChecklistPO po = new CollabTaskChecklistPO();
             po.setTaskId(taskId);
             po.setTitle(content);
             po.setChecked(0);
-            po.setSortOrder(++maxSort);
+            po.setSubTaskId(subTaskId);
+            po.setCheckCycle(CYCLE_WEEKLY);
+            // 批量创建不逐项指定周期，默认每周、下次检查日为今天，之后由检查记录顺延
+            po.setNextCheckDate(today);
+            po.setSortOrder(sort++);
             po.setCreateBy(userId);
             checklistMapper.insert(po);
         }
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long addCheckRecord(OaTaskCheckRecordCreateDTO dto, Long userId, String userName) {
+        CollabTaskChecklistPO item = requireItem(dto.checkItemId());
+        LocalDate checkDate = dto.checkDate() == null || dto.checkDate().isBlank()
+                ? LocalDate.now()
+                : parseDate(dto.checkDate(), "检查日期");
+        int finished = dto.finished() == null ? 0 : dto.finished();
+
+        CollabTaskCheckRecordPO record = new CollabTaskCheckRecordPO();
+        record.setCheckItemId(item.getId());
+        record.setTaskId(item.getTaskId());
+        record.setSubTaskId(item.getSubTaskId());
+        record.setCheckDate(checkDate);
+        record.setResult(dto.result());
+        record.setFinished(finished);
+        record.setCheckBy(userId);
+        record.setCheckByName(userName);
+        recordMapper.insert(record);
+
+        // 以本次检查日期为基准顺延，而不是以旧的 next_check_date 为基准：
+        // 补填历史检查记录时不会出现「下次日期仍然早于本次日期」的倒退
+        boolean once = CYCLE_ONCE.equals(item.getCheckCycle());
+        LocalDate next = once ? null : nextOccurrence(item.getCheckCycle(), checkDate);
+        checklistMapper.update(null, new LambdaUpdateWrapper<CollabTaskChecklistPO>()
+                .eq(CollabTaskChecklistPO::getId, item.getId())
+                .set(CollabTaskChecklistPO::getNextCheckDate, next)
+                // 20261023-chenweihua checked 只代表「该事项是否终结」，不能由一轮检查结果决定：
+                // checked 的前端语义是划线完成，而「检查结果」按钮与「今日待检查」提示都排斥已勾选项，
+                // 若周期项一次通过就置 1，下一轮到期时按钮会被永久禁用、再也无法填写；
+                // 因此只有 ONCE 项（填完即终结、next 已置空）才跟随本次结论改写 checked，
+                // 周期项保持原值，终结由用户手工勾选完成
+                .set(CollabTaskChecklistPO::getChecked, once ? (finished == 1 ? 1 : 0) : item.getChecked()));
+        return record.getId();
+    }
+
+    @Override
+    public List<OaTaskCheckRecordVO> listCheckRecords(Long checkItemId) {
+        return recordMapper.selectList(new LambdaQueryWrapper<CollabTaskCheckRecordPO>()
+                        .eq(CollabTaskCheckRecordPO::getCheckItemId, checkItemId)
+                        .orderByDesc(CollabTaskCheckRecordPO::getCheckDate)
+                        .orderByDesc(CollabTaskCheckRecordPO::getId))
+                .stream()
+                .map(po -> new OaTaskCheckRecordVO(
+                        po.getId(),
+                        po.getCheckItemId(),
+                        po.getTaskId(),
+                        po.getSubTaskId(),
+                        po.getCheckDate() == null ? null : po.getCheckDate().format(DATE_FORMAT),
+                        po.getResult(),
+                        po.getFinished(),
+                        po.getCheckBy(),
+                        po.getCheckByName(),
+                        formatDateTime(po.getCreateTime())))
+                .collect(Collectors.toList());
+    }
+
+    /** 按任务查全部检查事项（排序：sortOrder 优先，其次 id 保证稳定）。 */
     private List<CollabTaskChecklistPO> queryByTask(Long taskId) {
         return checklistMapper.selectList(new LambdaQueryWrapper<CollabTaskChecklistPO>()
                 .eq(CollabTaskChecklistPO::getTaskId, taskId)
                 .orderByAsc(CollabTaskChecklistPO::getSortOrder)
                 .orderByAsc(CollabTaskChecklistPO::getId));
+    }
+
+    private CollabTaskChecklistPO requireItem(Long id) {
+        CollabTaskChecklistPO po = checklistMapper.selectById(id);
+        if (po == null) {
+            throw new ServiceException("检查项不存在: id=" + id);
+        }
+        return po;
+    }
+
+    private int nextSortOrder(Long taskId) {
+        return queryByTask(taskId).stream()
+                .map(CollabTaskChecklistPO::getSortOrder)
+                .filter(Objects::nonNull)
+                .mapToInt(Integer::intValue)
+                .max().orElse(0) + 1;
+    }
+
+    /**
+     * 校验检查事项关联的是本任务的「直接子任务」。
+     *
+     * <p>只允许一层（parent_id 必须等于 taskId），与用户确认的口径一致：
+     * 孙任务不算，避免检查事项挂到不可见的层级上。
+     */
+    private void assertSubTaskBelongsToTask(Long taskId, Long subTaskId) {
+        if (subTaskId == null) {
+            throw new ServiceException("检查事项必须关联子任务，请先在「任务分解」中新建子任务");
+        }
+        CollabTaskPO subTask = taskMapper.selectById(subTaskId);
+        if (subTask == null) {
+            throw new ServiceException("关联的子任务不存在: id=" + subTaskId);
+        }
+        if (!Objects.equals(subTask.getParentId(), taskId)) {
+            throw new ServiceException("只能关联本任务的直接子任务：" + subTask.getTitle());
+        }
+    }
+
+    private Map<Long, String> loadSubTaskTitles(List<CollabTaskChecklistPO> list) {
+        Set<Long> ids = list.stream()
+                .map(CollabTaskChecklistPO::getSubTaskId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (ids.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, String> map = new HashMap<>();
+        taskMapper.selectBatchIds(ids).forEach(t -> map.put(t.getId(), t.getTitle()));
+        return map;
+    }
+
+    private OaTaskCheckItemVO toVO(CollabTaskChecklistPO po, Map<Long, String> titleMap) {
+        return new OaTaskCheckItemVO(
+                po.getId(),
+                po.getTitle(),
+                po.getChecked() != null && po.getChecked() == 1,
+                po.getTaskId(),
+                po.getTitle(),
+                po.getSortOrder(),
+                po.getSubTaskId(),
+                po.getSubTaskId() == null ? null : titleMap.get(po.getSubTaskId()),
+                po.getCheckCycle() == null ? CYCLE_WEEKLY : po.getCheckCycle(),
+                po.getNextCheckDate() == null ? null : po.getNextCheckDate().format(DATE_FORMAT),
+                po.getDueDate() == null ? null : po.getDueDate().format(DATE_FORMAT),
+                po.getAssigneeId());
+    }
+
+    /** 周期归一化：空默认每周；非法值直接报错，防止脏数据让下次日期算不出来。 */
+    private String normalizeCycle(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return CYCLE_WEEKLY;
+        }
+        String cycle = raw.trim().toUpperCase();
+        if (!CYCLES.contains(cycle)) {
+            throw new ServiceException("不支持的检查周期: " + raw + "，可选 " + CYCLES);
+        }
+        return cycle;
+    }
+
+    /** 按周期取下一次检查日（ONCE 由调用方置空，不会走到这里）。 */
+    private LocalDate nextOccurrence(String cycle, LocalDate from) {
+        return switch (cycle == null ? CYCLE_WEEKLY : cycle) {
+            case "DAILY" -> from.plusDays(1);
+            case "BIWEEKLY" -> from.plusDays(14);
+            case "MONTHLY" -> from.plusMonths(1);
+            default -> from.plusWeeks(1);
+        };
+    }
+
+    private LocalDate parseDate(String raw, String fieldLabel) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(raw.trim(), DATE_FORMAT);
+        } catch (DateTimeParseException e) {
+            throw new ServiceException(fieldLabel + "格式错误，应为 yyyy-MM-dd: " + raw);
+        }
+    }
+
+    private String formatDateTime(LocalDateTime time) {
+        return time == null ? null : time.format(DATETIME_FORMAT);
     }
 }
