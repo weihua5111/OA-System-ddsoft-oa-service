@@ -122,6 +122,13 @@ public interface FileManagerRepository {
     Integer selectRootFilesCount(String userId, String recycleFlag);
 
     /**
+     * 20261026-chenweihua：统计本人可见的全部文件数（跨目录，不含回收站），供侧栏「全部文件」计数。
+     * @param userId 用户ID
+     * @return 文件总数
+     */
+    Integer countVisibleFiles(String userId);
+
+    /**
      * 查询子目录文件
      * @param parentId 父目录ID
      * @param userId 用户ID
@@ -305,6 +312,29 @@ public interface FileManagerRepository {
      * @return 影响行数
      */
     int updateFileTop(Long fileId, String isTop, String userId);
+
+    /**
+     * 聚合当前用户文件上的标签及计数（标签为 tags 逗号串，无独立标签表）
+     * @param userId 用户ID
+     * @return [{tag, cnt}...]，按文件数降序
+     */
+    List<Map<String, Object>> selectTagsWithCount(String userId);
+
+    /**
+     * 定向更新文件标签列（单列更新，避免整行覆盖并发改 other 字段）
+     * @param fileId 文件ID
+     * @param tags 逗号分隔标签串
+     * @param userId 操作者ID
+     * @return 影响行数
+     */
+    int updateTags(Long fileId, String tags, String userId);
+
+    /**
+     * 覆盖保存后定向更新内容列（路径/大小/md5/版本号），不整行覆盖
+     * @return 影响行数
+     */
+    int updateContent(Long fileId, String fileHref, String filePath, Long fileSize,
+                      String fileMd5, Integer versionNum, String userId);
 
     /**
      * 增加下载次数

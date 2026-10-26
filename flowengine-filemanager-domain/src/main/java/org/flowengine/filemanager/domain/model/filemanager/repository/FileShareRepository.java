@@ -186,6 +186,22 @@ public interface FileShareRepository {
     long countUnReadToMeShare(String userId);
 
     /**
+     * 20261026-chenweihua-统计我发起的分享数（侧栏计数，与 selectMyShareList 同口径）
+     *
+     * @param createBy 创建人
+     * @return 分享数，无数据返回 0
+     */
+    long countMyShare(String createBy);
+
+    /**
+     * 20261026-chenweihua-统计发给我的分享数（侧栏计数，与 selectToMeShareList 同口径）
+     *
+     * @param userId 用户ID
+     * @return 分享数，无数据返回 0
+     */
+    long countToMeShare(String userId);
+
+    /**
      * 20260910-chenweihua-增加分享浏览次数
      *
      * @param shareCode 分享码

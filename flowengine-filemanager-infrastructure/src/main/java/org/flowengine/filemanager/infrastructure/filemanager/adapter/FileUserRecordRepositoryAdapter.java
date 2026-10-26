@@ -104,6 +104,19 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
         return userRecordMapper.selectCommonUseFileIdsByUserId(userId);
     }
 
+    @Override
+    public int incrementAccessCount(String userId, Long fileId, int type) {
+        return userRecordMapper.incrementAccessCount(userId, fileId, type);
+    }
+
+    @Override
+    public int countRecentWithMinAccess(String userId, int minAccessCount) {
+        // 20261026-chenweihua：COUNT 理论上不会返回 null，但 XML 用 LEFT JOIN，
+        // 保险起见对 null 兜 0，避免侧栏出现 null 计数
+        Integer count = userRecordMapper.countRecentByMinAccess(userId, minAccessCount);
+        return count == null ? 0 : count;
+    }
+
     /**
      * PO 转 领域模型
      * 
@@ -121,6 +134,7 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
                 .fileName(po.getFileName())
                 .fileType(po.getFileType())
                 .type(po.getType())
+                .accessCount(po.getAccessCount())
                 .createTime(po.getCreateTime())
                 .updateTime(po.getUpdateTime())
                 .build();
@@ -143,6 +157,8 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
         po.setFileName(record.getFileName());
         po.setFileType(record.getFileType());
         po.setType(record.getType());
+        // 20261026-chenweihua：计数必须随模型一起落库，否则 update 会把已有计数写丢
+        po.setAccessCount(record.getAccessCount());
         po.setCreateTime(record.getCreateTime());
         po.setUpdateTime(record.getUpdateTime());
         return po;

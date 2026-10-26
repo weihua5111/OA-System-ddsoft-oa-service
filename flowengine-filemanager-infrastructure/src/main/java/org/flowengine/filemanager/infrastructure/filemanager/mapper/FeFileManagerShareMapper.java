@@ -63,6 +63,18 @@ public interface FeFileManagerShareMapper {
     Long countUnReadToMeShare(@Param("userId") String userId);
 
     /**
+     * 20261026-chenweihua：侧栏计数——我发起的分享数（与 selectMyShareList 同口径）
+     */
+    Long countMyShare(@Param("createBy") String createBy);
+
+    /**
+     * 20261026-chenweihua：侧栏计数——发给我的分享数。
+     * COUNT(DISTINCT s.id)：与 selectToMeShareList 的 DISTINCT 对齐，
+     * 避免一人多条 share_user 记录把同一分享重复计数。
+     */
+    Long countToMeShare(@Param("userId") String userId);
+
+    /**
      * 20260328-陈伟华-查询分享的文件
      */
     List<Map<String, Object>> selectShareFiles(@Param("shareCode") String shareCode);

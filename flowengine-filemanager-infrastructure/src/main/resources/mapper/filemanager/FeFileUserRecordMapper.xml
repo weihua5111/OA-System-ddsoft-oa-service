@@ -100,13 +100,18 @@
 
     <!-- 插入记录 -->
     <insert id="insert" parameterType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO">
-        INSERT INTO fe_file_user_record (user_id, file_id, file_name, file_type, type, create_time, update_time)
-        VALUES (#{userId}, #{fileId}, #{fileName}, #{fileType}, #{type}, NOW(), NOW())
+        <!-- 20261026-chenweihua：access_count 参与插入。首次记录即第 1 次操作，
+             老调用方不传该字段时用 COALESCE 兜 0，避免 NOT NULL 列报错 -->
+        INSERT INTO fe_file_user_record (user_id, file_id, file_name, file_type, type, access_count, create_time, update_time)
+        VALUES (#{userId}, #{fileId}, #{fileName}, #{fileType}, #{type},
+                COALESCE(#{accessCount,jdbcType=INTEGER}, 0), NOW(), NOW())
     </insert>
 
     <!-- ==================== ✅ 20260604-100%对齐：新增查询（无分页） ==================== -->
 
     <!-- 查询用户所有最近访问记录（无分页，与旧系统一致） -->
+    <!-- 20261026-chenweihua：改为「累计操作次数达到阈值才收录」，并按次数倒序。
+         时间只作为同次数下的次级排序，避免同分文件顺序抖动。 -->
     <select id="selectAllRecentByUserId" resultType="map">
         SELECT
             r.id,
@@ -115,6 +120,7 @@
             r.file_name AS "fileName",
             r.file_type AS "fileType",
             r.type,
+            COALESCE(r.access_count, 0) AS "accessCount",
             r.create_time AS "createTime",
             r.update_time AS "updateTime",
             f.file_size AS "fileSize",
@@ -127,9 +133,60 @@
         LEFT JOIN fe_file_manager f ON r.file_id = f.id
         WHERE r.user_id = #{userId}
           AND r.type = 1  -- 最近访问
+          AND COALESCE(r.access_count, 0) >= #{minAccessCount}
           AND (f.del_flag = '0' OR f.del_flag IS NULL)
-        ORDER BY r.create_time DESC
+        ORDER BY COALESCE(r.access_count, 0) DESC, r.update_time DESC
     </select>
+
+    <!-- 20261026-chenweihua：达到收录阈值的最近使用（分页版，带文件详情） -->
+    <select id="selectRecentListWithMinAccess" resultType="map">
+        SELECT
+            r.id,
+            r.user_id AS "userId",
+            r.file_id AS "fileId",
+            r.file_name AS "fileName",
+            r.file_type AS "fileType",
+            r.type,
+            COALESCE(r.access_count, 0) AS "accessCount",
+            r.create_time AS "createTime",
+            r.update_time AS "updateTime",
+            f.file_size AS "fileSize",
+            f.file_suffix AS "fileSuffix",
+            f.file_href AS "fileHref",
+            f.file_path AS "filePath",
+            f.file_exists AS "file_exists",
+            f.file_exists_check_time AS "file_exists_check_time"
+        FROM fe_file_user_record r
+        LEFT JOIN fe_file_manager f ON r.file_id = f.id
+        WHERE r.user_id = #{userId}
+          AND r.type = 1  -- 最近访问
+          AND COALESCE(r.access_count, 0) >= #{minAccessCount}
+          AND (f.del_flag = '0' OR f.del_flag IS NULL)
+        ORDER BY COALESCE(r.access_count, 0) DESC, r.update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20261026-chenweihua：与 selectRecentListWithMinAccess 同口径的总数 -->
+    <select id="countRecentByMinAccess" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM fe_file_user_record r
+        LEFT JOIN fe_file_manager f ON r.file_id = f.id
+        WHERE r.user_id = #{userId}
+          AND r.type = 1
+          AND COALESCE(r.access_count, 0) >= #{minAccessCount}
+          AND (f.del_flag = '0' OR f.del_flag IS NULL)
+    </select>
+
+    <!-- 20261026-chenweihua：累计操作次数 +1（访问/编辑/分享/下载共用）。
+         同时刷新 update_time，保证「同次数按最近操作时间排序」这一层级可用。 -->
+    <update id="incrementAccessCount">
+        UPDATE fe_file_user_record
+        SET access_count = COALESCE(access_count, 0) + 1,
+            update_time = NOW()
+        WHERE user_id = #{userId}
+          AND file_id = #{fileId}
+          AND type = #{type}
+    </update>
 
     <!-- 查询用户所有常用文件（无分页，与旧系统一致） -->
     <select id="selectAllCommonUseByUserId" resultType="map">
@@ -191,10 +248,13 @@
 
     <!-- 20260909-批量插入用户文件记录 -->
     <insert id="insertBatch" parameterType="java.util.List">
-        INSERT INTO fe_file_user_record (user_id, file_id, file_name, file_type, type, create_time, update_time)
+        <!-- 20261026-chenweihua：access_count 同步参与批量插入。该列 NOT NULL，
+             调用方（常用/收藏批量添加）不传时兜 0，避免整批插入失败 -->
+        INSERT INTO fe_file_user_record (user_id, file_id, file_name, file_type, type, access_count, create_time, update_time)
         VALUES
         <foreach collection="list" item="item" separator=",">
-            (#{item.userId}, #{item.fileId}, #{item.fileName}, #{item.fileType}, #{item.type}, #{item.createTime}, #{item.updateTime})
+            (#{item.userId}, #{item.fileId}, #{item.fileName}, #{item.fileType}, #{item.type},
+             COALESCE(#{item.accessCount,jdbcType=INTEGER}, 0), #{item.createTime}, #{item.updateTime})
         </foreach>
     </insert>
 

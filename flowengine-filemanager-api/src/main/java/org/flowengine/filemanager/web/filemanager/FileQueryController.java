@@ -109,4 +109,19 @@ public class FileQueryController {
             return R.fail("查询失败: " + e.getMessage());
         }
     }
+
+    /**
+     * 20261026-chenweihua：侧栏入口计数（全部文件/最近使用/收藏/常用/我分享的/分享给我/回收站）。
+     * 独立接口而不是塞进列表响应：侧栏在切换目录、搜索、翻页时都不该重新拉计数。
+     */
+    @GetMapping("/sidebar-counts")
+    public R<?> getSidebarCounts() {
+        try {
+            String userId = LoginHelper.getUserIdStr();
+            return R.ok(queryService.findSidebarCounts(userId));
+        } catch (Exception e) {
+            log.error("查询侧栏计数失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
 }

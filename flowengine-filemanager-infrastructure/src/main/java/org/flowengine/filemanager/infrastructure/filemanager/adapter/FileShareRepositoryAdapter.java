@@ -152,6 +152,24 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
+     * 20261026-chenweihua-统计我发起的分享数（侧栏计数）
+     */
+    @Override
+    public long countMyShare(String createBy) {
+        Long count = shareMapper.countMyShare(createBy);
+        return count == null ? 0L : count;
+    }
+
+    /**
+     * 20261026-chenweihua-统计发给我的分享数（侧栏计数）
+     */
+    @Override
+    public long countToMeShare(String userId) {
+        Long count = shareMapper.countToMeShare(userId);
+        return count == null ? 0L : count;
+    }
+
+    /**
      * 20260910-chenweihua-增加分享浏览次数
      */
     @Override

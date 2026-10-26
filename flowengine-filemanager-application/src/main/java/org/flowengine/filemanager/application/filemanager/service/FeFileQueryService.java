@@ -1,8 +1,11 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -24,6 +27,9 @@ public class FeFileQueryService {
     private final FileManagerRepository fileManagerRepository;
     private final FileRecycleRepository recycleRepository;
     private final FeFileManagerCacheService cacheService;
+    // 20261026-chenweihua：侧栏计数需要「最近使用/收藏/常用」与「分享」的真实总数
+    private final FileUserRecordRepository userRecordRepository;
+    private final FileShareRepository shareRepository;
 
     /**
      * 20261005-陈伟华-P1-浏览计数节流窗口：同一文件在窗口内只递增一次浏览数，
@@ -47,10 +53,48 @@ public class FeFileQueryService {
 
     public FeFileQueryService(FileManagerRepository fileManagerRepository,
                              FileRecycleRepository recycleRepository,
-                             FeFileManagerCacheService cacheService) {
+                             FeFileManagerCacheService cacheService,
+                             FileUserRecordRepository userRecordRepository,
+                             FileShareRepository shareRepository) {
         this.fileManagerRepository = fileManagerRepository;
         this.recycleRepository = recycleRepository;
         this.cacheService = cacheService;
+        this.userRecordRepository = userRecordRepository;
+        this.shareRepository = shareRepository;
+    }
+
+    /**
+     * 20261026-chenweihua：侧栏各入口的数量（格式「全部文件(43)」）。
+     *
+     * <p>一次性返回 7 个计数而不是让前端逐项调用：侧栏在首屏就要渲染完，
+     * 7 个请求会明显拖慢首屏且容易闪烁；这些 count 都是带索引的轻量 COUNT，
+     * 合并成一个接口的代价远低于 7 次网络往返。</p>
+     *
+     * <p>口径说明：<br>
+     * · all    —— 本人可见的全部文件（跨目录，不含回收站），与根目录列表权限条件一致；<br>
+     * · recent —— 累计操作次数达到 {@link FileUserRecord#RECENT_MIN_ACCESS} 的文件数，
+     *               与列表接口同口径，不能直接用 type=1 的总记录数（那含未达阈值的流水）；<br>
+     * · recycle —— 回收站记录数。</p>
+     *
+     * @param userId 当前登录用户ID
+     * @return 各入口计数（key 与前端侧栏 key 一致）
+     */
+    public Map<String, Object> findSidebarCounts(String userId) {
+        if (userId == null || userId.isEmpty()) {
+            return Map.of();
+        }
+        Integer all = fileManagerRepository.countVisibleFiles(userId);
+        Integer recycle = recycleRepository.selectRecycleCount(userId);
+
+        Map<String, Object> counts = new HashMap<>();
+        counts.put("all", all == null ? 0 : all);
+        counts.put("recent", userRecordRepository.countRecentWithMinAccess(userId, FileUserRecord.RECENT_MIN_ACCESS));
+        counts.put("favorite", userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_FAVORITE));
+        counts.put("common", userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_COMMON));
+        counts.put("share-my", shareRepository.countMyShare(userId));
+        counts.put("share-to-me", shareRepository.countToMeShare(userId));
+        counts.put("recycle", recycle == null ? 0 : recycle);
+        return counts;
     }
 
     /**

@@ -26,6 +26,14 @@ public class FeFileUserRecordPO implements Serializable {
 
     private Integer type;
 
+    /**
+     * 20261026-chenweihua：本人对该文件的累计操作次数（访问/编辑/分享/下载）。
+     *
+     * <p>最近使用不再用「时间」收录，而是用「次数」——
+     * 只有反复在用的文件才值得出现在最近使用里，一次误点不算。</p>
+     */
+    private Integer accessCount;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
@@ -54,6 +62,9 @@ public class FeFileUserRecordPO implements Serializable {
     
     public Integer getType() { return type; }
     public void setType(Integer type) { this.type = type; }
+
+    public Integer getAccessCount() { return accessCount; }
+    public void setAccessCount(Integer accessCount) { this.accessCount = accessCount; }
     
     public LocalDateTime getCreateTime() { return createTime; }
     public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }

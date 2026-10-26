@@ -57,6 +57,12 @@ public class FeFileUserRecordService {
 
     /**
      * 20260904-记录文件访问（同步）
+     *
+     * 20261026-chenweihua：改为「累计操作次数」模型。
+     * 旧实现每次访问只刷新 update_time、不计数，导致侧栏【最近使用】只能按时间排序，
+     * 产品要求的「操作满 3 次才收录、按次数排序」无从实现。
+     * 现在：已存在 → 计数 +1（单条 UPDATE，避免并发的 find→set→update 丢计数）；
+     *       不存在 → 首次操作，计数记为 1。
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean recordAccess(String userId, Long fileId) {
@@ -72,33 +78,24 @@ public class FeFileUserRecordService {
 
         var fileLibrary = file.get();
 
-        // 检查是否已存在记录
-        boolean exists = userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_RECENT);
-
-        if (exists) {
-            // 更新访问时间
-            List<FileUserRecord> records = userRecordRepository.findByUserIdAndType(userId, FileUserRecord.TYPE_RECENT);
-            FileUserRecord record = records.stream()
-                    .filter(r -> r.getFileId().equals(fileId))
-                    .findFirst()
-                    .orElse(null);
-            if (record != null) {
-                record.setUpdateTime(LocalDateTime.now());
-                userRecordRepository.update(record);
-            }
-        } else {
-            // 新增记录
-            FileUserRecord record = FileUserRecord.builder()
-                    .userId(userId)
-                    .fileId(fileId)
-                    .fileName(fileLibrary.getFileName())
-                    .fileType(fileLibrary.getFileType())
-                    .type(FileUserRecord.TYPE_RECENT)
-                    .createTime(LocalDateTime.now())
-                    .updateTime(LocalDateTime.now())
-                    .build();
-            userRecordRepository.save(record);
+        // 已存在记录：直接自增。受影响行数为 0 才说明记录不存在，走新增
+        int updated = userRecordRepository.incrementAccessCount(userId, fileId, FileUserRecord.TYPE_RECENT);
+        if (updated > 0) {
+            return true;
         }
+
+        // 新增记录：首次操作计为 1 次
+        FileUserRecord record = FileUserRecord.builder()
+                .userId(userId)
+                .fileId(fileId)
+                .fileName(fileLibrary.getFileName())
+                .fileType(fileLibrary.getFileType())
+                .type(FileUserRecord.TYPE_RECENT)
+                .accessCount(1)
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .build();
+        userRecordRepository.save(record);
 
         return true;
     }
@@ -106,21 +103,26 @@ public class FeFileUserRecordService {
     /**
      * ✅ 20260604-100%对齐：查询最近访问文件（分页格式）
      * 返回结构：{list: [...], total: number, pageNo: number, pageSize: number}
+     *
+     * 20261026-chenweihua：只返回累计操作 >= RECENT_MIN_ACCESS 的文件，并按次数倒序
      */
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectRecentListWithFile(userId, offset, pageSize));
-        int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_RECENT);
+        List<Map<String, Object>> records = filterMissingFiles(
+                userRecordMapper.selectRecentListWithMinAccess(userId, offset, pageSize, FileUserRecord.RECENT_MIN_ACCESS));
+        int total = userRecordRepository.countRecentWithMinAccess(userId, FileUserRecord.RECENT_MIN_ACCESS);
         return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
      * ✅ 20260604-100%对齐：查询最近访问文件（rows格式，与j系统一致）
      * 返回结构：{rows: [...], total: number}
+     *
+     * 20261026-chenweihua：与分页版同口径（阈值 + 次数排序），否则两个接口给出的列表不一致
      */
     public Map<String, Object> findRecentFilesWithRows(String userId) {
-        // ✅ 20260604-100%对齐：XML中已定义，SQL中type=1（最近访问）
-        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectAllRecentByUserId(userId));
+        List<Map<String, Object>> records = filterMissingFiles(
+                userRecordMapper.selectAllRecentByUserId(userId, FileUserRecord.RECENT_MIN_ACCESS));
         int total = records.size();
         return Map.of("rows", records, "total", total);
     }

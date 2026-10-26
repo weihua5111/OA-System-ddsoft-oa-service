@@ -123,4 +123,28 @@ public interface FileUserRecordRepository {
      * @return 文件ID列表
      */
     List<Long> findCommonUseFileIdsByUserId(String userId);
+
+    /**
+     * 20261026-chenweihua：本人对某文件的累计操作次数 +1。
+     *
+     * 「最近使用」不再按「访问过一次」收录，而是累计访问/编辑/分享/下载满
+     * {@link FileUserRecord#RECENT_MIN_ACCESS} 次才上榜，否则列表会退化成操作流水。
+     * 计数与 update_time 在同一条 UPDATE 里完成，避免并发下的读改写丢失。
+     *
+     * @param userId 用户ID
+     * @param fileId 文件ID
+     * @param type   记录类型（最近访问固定为 1）
+     * @return 受影响行数；0 表示记录不存在，调用方需走新增
+     */
+    int incrementAccessCount(String userId, Long fileId, int type);
+
+    /**
+     * 20261026-chenweihua：统计达到收录阈值的最近使用数量。
+     * 与列表查询口径一致（排除已删除文件），仅供侧栏计数使用。
+     *
+     * @param userId         用户ID
+     * @param minAccessCount 收录阈值
+     * @return 记录数
+     */
+    int countRecentWithMinAccess(String userId, int minAccessCount);
 }

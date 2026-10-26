@@ -142,7 +142,8 @@
             file_exists_check_time AS "file_exists_check_time",
             description,
             create_by AS "createBy",
-            create_time AS "createTime"
+            create_time AS "createTime",
+            update_time AS "updateTime"
         FROM fe_file_manager
         WHERE del_flag = '0'
           AND recycle_flag = #{recycleFlag}
@@ -159,7 +160,12 @@
                     AND auth_obj_type = 'user'
               )
           )
-        ORDER BY file_type ASC, create_time DESC
+        <!-- 20261025-chenweihua：文件夹置顶、组内按创建时间倒序。
+             原按 file_type 字母序排，而 file_type 按后缀细分（word/excel/image/zip…），
+             新上传的文件类型排在已有类型之后，会被推到最后一页——用户上传完在当前页看不到自己的文件。
+             末尾补 id DESC 做唯一 tiebreaker：实测存在 29 行 create_time 完全相同，
+             没有 tiebreaker 时分页边界上的行会在翻页时重复/漏掉。 -->
+        ORDER BY CASE WHEN file_type IN ('dir', 'folder') THEN 0 ELSE 1 END ASC, create_time DESC, id DESC
     </select>
 
     <!-- 20260328-陈伟华-查询子目录文件（带权限过滤） -->
@@ -181,7 +187,8 @@
             file_exists_check_time AS "file_exists_check_time",
             description,
             create_by AS "createBy",
-            create_time AS "createTime"
+            create_time AS "createTime",
+            update_time AS "updateTime"
         FROM fe_file_manager
         WHERE del_flag = '0'
           AND recycle_flag = #{recycleFlag}
@@ -198,7 +205,8 @@
                     AND auth_obj_type = 'user'
               )
           )
-        ORDER BY file_type ASC, create_time DESC
+        <!-- 20261025-chenweihua：与 selectRootFiles 同序（文件夹置顶 + 创建时间倒序 + id 唯一 tiebreaker） -->
+        ORDER BY CASE WHEN file_type IN ('dir', 'folder') THEN 0 ELSE 1 END ASC, create_time DESC, id DESC
     </select>
 
     <!-- 20261005-陈伟华-P1-列表分页下沉SQL：根目录文件分页查询（ORDER BY 与 selectRootFiles 完全一致，保证顺序稳定） -->
@@ -220,7 +228,8 @@
             file_exists_check_time AS "file_exists_check_time",
             description,
             create_by AS "createBy",
-            create_time AS "createTime"
+            create_time AS "createTime",
+            update_time AS "updateTime"
         FROM fe_file_manager
         WHERE del_flag = '0'
           AND recycle_flag = #{recycleFlag}
@@ -237,7 +246,8 @@
                     AND auth_obj_type = 'user'
               )
           )
-        ORDER BY file_type ASC, create_time DESC
+        <!-- 20261025-chenweihua：与 selectRootFiles 同序（文件夹置顶 + 创建时间倒序 + id 唯一 tiebreaker） -->
+        ORDER BY CASE WHEN file_type IN ('dir', 'folder') THEN 0 ELSE 1 END ASC, create_time DESC, id DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
@@ -254,6 +264,25 @@
               -- 或者文件是公开的
               OR is_public = '1'
               -- 或者用户在权限表中有权限
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
+    </select>
+
+    <!-- 20261026-chenweihua：侧栏「全部文件」计数。
+         权限条件与 selectRootFilesCount 完全一致，只是不加 file_parent_id 限制：
+         侧栏数字要代表本人可见的全部文件，而不是根目录条目数。 -->
+    <select id="countVisibleFiles" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND (
+              create_by = #{userId}
+              OR is_public = '1'
               OR id IN (
                   SELECT file_id FROM fe_file_manager_auth
                   WHERE auth_obj_id = #{userId}
@@ -281,7 +310,8 @@
             file_exists_check_time AS "file_exists_check_time",
             description,
             create_by AS "createBy",
-            create_time AS "createTime"
+            create_time AS "createTime",
+            update_time AS "updateTime"
         FROM fe_file_manager
         WHERE del_flag = '0'
           AND recycle_flag = #{recycleFlag}
@@ -298,7 +328,8 @@
                     AND auth_obj_type = 'user'
               )
           )
-        ORDER BY file_type ASC, create_time DESC
+        <!-- 20261025-chenweihua：与 selectRootFiles 同序（文件夹置顶 + 创建时间倒序 + id 唯一 tiebreaker） -->
+        ORDER BY CASE WHEN file_type IN ('dir', 'folder') THEN 0 ELSE 1 END ASC, create_time DESC, id DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
 

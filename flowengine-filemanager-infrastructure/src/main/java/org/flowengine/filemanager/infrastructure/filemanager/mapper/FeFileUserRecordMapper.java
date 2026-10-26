@@ -69,8 +69,12 @@ public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
 
     /**
      * ✅ 20260604-100%对齐：查询用户所有最近访问记录（无分页，XML中type=1）
+     *
+     * 20261026-chenweihua：新增 minAccessCount —— 只有累计操作次数达到阈值的文件
+     * 才算「最近使用」，并按次数倒序（次数相同再比最近操作时间）。
      */
-    List<Map<String, Object>> selectAllRecentByUserId(@Param("userId") String userId);
+    List<Map<String, Object>> selectAllRecentByUserId(@Param("userId") String userId,
+                                                      @Param("minAccessCount") int minAccessCount);
 
     /**
      * ✅ 20260604-100%对齐：查询用户所有常用文件（无分页，XML中type=2）
@@ -104,4 +108,30 @@ public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
      * 优化：批量操作性能优化
      */
     int deleteByUserAndFileIdsAndType(@Param("userId") String userId, @Param("fileIds") List<Long> fileIds, @Param("type") int type);
+
+    // ==================== 20261026-chenweihua：访问计数 ====================
+
+    /**
+     * 20261026-chenweihua：本人对某文件的累计操作次数 +1（访问/编辑/分享/下载每发生一次调一次）。
+     * 只在「这条 user+file+type 记录已存在」时自增，配合 INSERT ... ON CONFLICT 使用。
+     *
+     * @return 更新的行数（0 表示记录不存在，由调用方决定改走插入）
+     */
+    int incrementAccessCount(@Param("userId") String userId, @Param("fileId") Long fileId, @Param("type") int type);
+
+    /**
+     * 20261026-chenweihua：分页查询达到收录阈值的最近使用（带文件详情）。
+     * 与 selectRecentListWithFile 的唯一区别就是「阈值过滤 + 次数排序」，故单独一条 SQL，
+     * 不去改旧查询的语义（旧查询仍被兼容接口使用）。
+     */
+    List<Map<String, Object>> selectRecentListWithMinAccess(@Param("userId") String userId,
+                                                            @Param("offset") int offset,
+                                                            @Param("limit") int limit,
+                                                            @Param("minAccessCount") int minAccessCount);
+
+    /**
+     * 20261026-chenweihua：统计达到收录阈值的最近使用条数（与列表同口径）。
+     */
+    Integer countRecentByMinAccess(@Param("userId") String userId,
+                                   @Param("minAccessCount") int minAccessCount);
 }

@@ -112,6 +112,22 @@
         WHERE r.user_id = #{userId} AND s.del_flag = '0' AND r.read_flag = '0'
     </select>
 
+    <!-- 20261026-chenweihua：侧栏计数——我发起的分享数（与 selectMyShareList 同 WHERE） -->
+    <select id="countMyShare" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM fe_file_manager_share s
+        WHERE s.create_by = #{createBy} AND s.del_flag = '0'
+    </select>
+
+    <!-- 20261026-chenweihua：侧栏计数——发给我的分享数。
+         COUNT(DISTINCT s.id) 与 selectToMeShareList 的 DISTINCT 对齐，防止同一分享被重复计数 -->
+    <select id="countToMeShare" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT s.id)
+        FROM fe_file_manager_share s
+        INNER JOIN fe_file_manager_share_user r ON s.id = r.share_id
+        WHERE r.user_id = #{userId} AND s.del_flag = '0'
+    </select>
+
     <!-- 20260328-陈伟华-查询分享的文件 -->
     <select id="selectShareFiles" resultType="java.util.Map">
         SELECT

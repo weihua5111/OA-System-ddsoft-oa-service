@@ -89,6 +89,12 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public Integer countVisibleFiles(String userId) {
+        Integer count = fileManagerMapper.countVisibleFiles(userId);
+        return count == null ? 0 : count;
+    }
+
+    @Override
     public List<Map<String, Object>> selectChildFiles(Long parentId, String userId, String recycleFlag) {
         return fileManagerMapper.selectChildFiles(parentId, userId, recycleFlag);
     }
@@ -202,6 +208,22 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     @Override
     public int updateFileTop(Long fileId, String isTop, String userId) {
         return fileManagerMapper.updateFileTop(fileId, isTop, userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectTagsWithCount(String userId) {
+        return fileManagerMapper.selectTagsWithCount(userId);
+    }
+
+    @Override
+    public int updateTags(Long fileId, String tags, String userId) {
+        return fileManagerMapper.updateTags(fileId, tags, userId);
+    }
+
+    @Override
+    public int updateContent(Long fileId, String fileHref, String filePath, Long fileSize,
+                             String fileMd5, Integer versionNum, String userId) {
+        return fileManagerMapper.updateContent(fileId, fileHref, filePath, fileSize, fileMd5, versionNum, userId);
     }
 
     @Override

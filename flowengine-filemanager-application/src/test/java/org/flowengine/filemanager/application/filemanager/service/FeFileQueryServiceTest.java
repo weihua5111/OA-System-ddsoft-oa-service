@@ -3,6 +3,8 @@ package org.flowengine.filemanager.application.filemanager.service;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -43,11 +45,19 @@ class FeFileQueryServiceTest {
     @Mock
     private FeFileManagerCacheService cacheService;
 
+    // 20261026-chenweihua：侧栏计数依赖的两个仓储，构造器新增参数后测试需补齐
+    @Mock
+    private FileUserRecordRepository userRecordRepository;
+
+    @Mock
+    private FileShareRepository shareRepository;
+
     private FeFileQueryService queryService;
 
     @BeforeEach
     void setUp() {
-        queryService = new FeFileQueryService(fileManagerRepository, recycleRepository, cacheService);
+        queryService = new FeFileQueryService(
+                fileManagerRepository, recycleRepository, cacheService, userRecordRepository, shareRepository);
     }
 
     /** 构造文件夹类型的文件记录（folder 类型不触发物理文件检测，仅测分页切片逻辑） */

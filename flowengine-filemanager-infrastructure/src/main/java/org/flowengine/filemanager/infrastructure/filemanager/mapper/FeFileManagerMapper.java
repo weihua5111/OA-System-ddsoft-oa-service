@@ -29,6 +29,25 @@ public interface FeFileManagerMapper {
     FeFileManagerPO selectLatestByFileHref(@Param("fileHref") String fileHref);
 
     /**
+     * 标签聚合：把逗号分隔的 tags 拆开后按用户统计每个标签的文件数。
+     * tags 是普通字符串列（无独立标签表），聚合只能在此展开；
+     * 行数受用户文件量约束，且外层 LIMIT 封顶，不会全表放大。
+     */
+    @org.apache.ibatis.annotations.Select("""
+        SELECT trim(t.tag) AS tag, count(*) AS cnt
+        FROM fe_file_manager m,
+             unnest(string_to_array(m.tags, ',')) AS t(tag)
+        WHERE m.del_flag = '0' AND m.recycle_flag = '0'
+          AND m.create_by = #{userId}
+          AND m.tags IS NOT NULL AND m.tags <> ''
+          AND trim(t.tag) <> ''
+        GROUP BY trim(t.tag)
+        ORDER BY count(*) DESC, trim(t.tag)
+        LIMIT 500
+        """)
+    List<Map<String, Object>> selectTagsWithCount(@Param("userId") String userId);
+
+    /**
      * 20261017-安全整改（F-03）：按物理路径反查文件中心记录，用于 Office 下载的归属校验。
      */
     @org.apache.ibatis.annotations.Select("""
@@ -85,6 +104,13 @@ public interface FeFileManagerMapper {
      */
     Integer selectRootFilesCount(@Param("userId") String userId,
                                  @Param("recycleFlag") String recycleFlag);
+
+    /**
+     * 20261026-chenweihua：侧栏「全部文件」计数。
+     * 权限条件与 selectRootFilesCount 相同，但跨所有目录（不加 file_parent_id 限制），
+     * 否则数字只等于根目录条目数，用户进入子目录后与直觉不符。
+     */
+    Integer countVisibleFiles(@Param("userId") String userId);
 
     /**
      * 20260328-陈伟华-查询子目录文件（使用 XML 定义）
@@ -259,6 +285,40 @@ public interface FeFileManagerMapper {
      * 20260428-增加文件下载次数（使用 XML 定义）
      */
     int incrementDownloadCount(@Param("fileId") Long fileId);
+
+    /**
+     * 定向更新标签列。
+     * 不走整行 update：覆盖保存/标签编辑并发时，整行更新会把另一路刚写的
+     * size、time 等字段冲回旧值，单列更新没有这个问题。
+     */
+    @org.apache.ibatis.annotations.Update("""
+        UPDATE fe_file_manager
+        SET tags = #{tags}, update_by = #{updateBy}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{fileId} AND del_flag = '0'
+        """)
+    int updateTags(@Param("fileId") Long fileId, @Param("tags") String tags, @Param("updateBy") String updateBy);
+
+    /**
+     * 覆盖保存后的内容列定向更新（路径/大小/md5/版本号）。
+     * 不走整行 updateById：那个语句不含 file_md5/file_exists 列，
+     * 且整行覆盖会把并发链路刚写的字段冲回旧值。
+     */
+    @org.apache.ibatis.annotations.Update("""
+        UPDATE fe_file_manager
+        SET file_href = #{fileHref},
+            file_path = #{filePath},
+            file_size = #{fileSize},
+            file_md5 = #{fileMd5},
+            version_num = #{versionNum},
+            file_exists = 1,
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{fileId} AND del_flag = '0'
+        """)
+    int updateContent(@Param("fileId") Long fileId, @Param("fileHref") String fileHref,
+                      @Param("filePath") String filePath, @Param("fileSize") Long fileSize,
+                      @Param("fileMd5") String fileMd5, @Param("versionNum") Integer versionNum,
+                      @Param("updateBy") String updateBy);
 
     /**
      * 20260428-更新文件版本号（使用 XML 定义）
