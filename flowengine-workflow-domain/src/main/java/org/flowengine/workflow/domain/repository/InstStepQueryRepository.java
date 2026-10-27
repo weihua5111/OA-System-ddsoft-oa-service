@@ -4,7 +4,9 @@ import org.flowengine.workflow.domain.model.instance.InstStep;
 import org.flowengine.workflow.domain.model.instance.InstStepBrief;
 import org.flowengine.workflow.domain.model.instance.InstStepDetail;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 流程实例步骤查询端口（读侧，DDD 端口）。
@@ -163,4 +165,20 @@ public interface InstStepQueryRepository {
      * @return 受影响行数
      */
     int updateById(InstStep step);
+
+    /**
+     * 20261026-chenweihua-新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
+     *
+     * <p>用途：日历视图要把流程实例画成一条有起止的时间条，起点是实例新建时间，
+     * 止点是审核结束时间。实例表没有 end_time 列，update_time 又只在改 status 时才刷新
+     * （退回/挂起路径下并不代表办结），唯一可信的止点口径是步骤表的 deal_time ——
+     * 最后一步被审掉的那一瞬间。
+     *
+     * <p>实现侧对应 {@code InstStepMapper.selectLatestDealTimesByInstIds}：
+     * {@code MAX(deal_time)} 分组，排除 deal_time 为空与软删除的步骤。
+     *
+     * @param instIds 实例ID列表，允许为 null 或空（此时返回空 Map，不下发 SQL）
+     * @return instId → 最后办理时间；没有已办理步骤的实例不会出现在结果里
+     */
+    Map<String, LocalDateTime> findLatestDealTimes(List<String> instIds);
 }

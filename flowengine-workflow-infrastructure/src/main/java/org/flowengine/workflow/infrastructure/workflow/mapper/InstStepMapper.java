@@ -2,6 +2,7 @@ package org.flowengine.workflow.infrastructure.workflow.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.*;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepEndTimePO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
 import java.util.List;
 
@@ -132,6 +133,28 @@ public interface InstStepMapper extends BaseMapper<InstStepPO> {
     @Select("SELECT step_instance_id, step_id, step_name, sort_no, receive_time, deal_time, deal_user " +
             "FROM fe_wf_inst_step WHERE inst_id = #{instId} AND del_flag = 0 ORDER BY sort_no ASC")
     List<InstStepPO> selectByInstIdActive(@Param("instId") String instId);
+
+    /**
+     * 20261026-chenweihua-新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
+     *
+     * <p>为什么不用 fe_wf_inst_info.update_time：实例表没有 end_time 列，update_time 只在
+     * updateStatus（改 status）时才会被刷成 CURRENT_TIMESTAMP，退回/挂起等路径并不等于办结时刻，
+     * 拿它当结束时间会给出偏早或偏晚的值。步骤表的 deal_time 才是「这一步被审掉了」的事实时间，
+     * 取 MAX 即该实例的审核结束时间。
+     *
+     * <p>过滤条件：deal_time IS NULL 的步骤还没被办理，不参与取最大值；
+     * del_flag 软删除的步骤同样不参与（与本 Mapper 其它查询口径一致）。
+     *
+     * @param instIds 流程实例ID列表
+     * @return 每个实例一行（inst_id → last_deal_time）
+     */
+    @Select("<script>" +
+            "SELECT inst_id AS inst_id, MAX(deal_time) AS last_deal_time " +
+            "FROM fe_wf_inst_step WHERE inst_id IN " +
+            "<foreach collection='instIds' item='instId' open='(' separator=',' close=')'>#{instId}</foreach> " +
+            "AND deal_time IS NOT NULL AND (del_flag = 0 OR del_flag IS NULL) GROUP BY inst_id" +
+            "</script>")
+    List<InstStepEndTimePO> selectLatestDealTimesByInstIds(@Param("instIds") List<String> instIds);
 
     /**
      * 20260731-新增：插入步骤流转记录（如 initNextStepSignUser 内部已用，不重复）

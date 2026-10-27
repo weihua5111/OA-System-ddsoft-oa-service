@@ -7,10 +7,14 @@ import org.flowengine.workflow.domain.model.instance.InstStepBrief;
 import org.flowengine.workflow.domain.model.instance.InstStepDetail;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepEndTimePO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -147,6 +151,30 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
         return instStepMapper.countTodoByDealUser(dealUser);
     }
 
+    /**
+     * 20261026-chenweihua-新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
+     *
+     * <p>转发 {@code InstStepMapper.selectLatestDealTimesByInstIds}（MAX(deal_time) 分组），
+     * 空列表不下发 SQL；未办理过任何步骤的实例不会出现在结果里。
+     */
+    @Override
+    public Map<String, LocalDateTime> findLatestDealTimes(List<String> instIds) {
+        if (instIds == null || instIds.isEmpty()) {
+            return Map.of();
+        }
+        List<InstStepEndTimePO> poList = instStepMapper.selectLatestDealTimesByInstIds(instIds);
+        if (poList == null || poList.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, LocalDateTime> result = new LinkedHashMap<>();
+        for (InstStepEndTimePO po : poList) {
+            if (po == null || po.getInstId() == null || po.getLastDealTime() == null) {
+                continue;
+            }
+            result.putIfAbsent(po.getInstId(), po.getLastDealTime());
+        }
+        return result;
+    }
     @Override
     public long countDoneByDealUser(String dealUser) {
         return instStepMapper.countDoneByDealUser(dealUser);

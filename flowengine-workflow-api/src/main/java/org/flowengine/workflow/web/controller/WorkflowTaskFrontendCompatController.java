@@ -24,6 +24,7 @@ import org.flowengine.workflow.application.workflow.service.WorkflowQuickOpinion
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
 import org.flowengine.workflow.application.workflow.service.FavoriteProcessApplicationService;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
+import org.flowengine.workflow.application.workflow.vo.FlowCalendarInstanceVO;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.workflow.application.workflow.service.OpinionApplicationService;
 import org.flowengine.workflow.domain.model.instance.InstCc;
@@ -31,6 +32,8 @@ import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +67,11 @@ public class WorkflowTaskFrontendCompatController {
      * 现已全部收敛到本服务，由它经 domain 端口访问数据。
      */
     private final TaskFrontendCompatQueryService taskFrontendCompatQueryService;
+    /**
+     * 20261026-chenweihua：流程实例日历数据（日/周/月视图要把流程实例画成时间条）。
+     * 见 FlowCalendarApplicationService —— 起点取实例新建时间，终点取最后办理时间。
+     */
+    private final org.flowengine.workflow.application.workflow.service.FlowCalendarApplicationService flowCalendarApplicationService;
     // 20260718-注入 Flowable 引擎服务用于通过 taskId 反查 instId/stepId（操作日志关联）
     private final org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService flowableEngineService;
     // 20260718-注入监控服务用于记录操作日志（转交/加签/委托/转发等）
@@ -387,6 +395,68 @@ public class WorkflowTaskFrontendCompatController {
         } catch (Exception e) {
             log.error("[全部] 失败: userId={}, err={}", resolvedUserId, e.getMessage(), e);
             return R.fail("获取全部任务失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 20261026-chenweihua-新增：流程实例日历数据。
+     *
+     * <p>日历视图（日 / 周 / 月）要画的是「流程实例的时间条」：
+     * <ul>
+     *   <li>起点 = 实例新建（发起）时间；</li>
+     *   <li>终点 = 审核结束时间（最后一步被办理掉的时间）；实例未办结时返回 {@code null}，
+     *       前端按「进行中」把色条延伸到当前时刻。</li>
+     * </ul>
+     *
+     * <p>可见范围与「流程审批」页的「全部」Tab 同口径：个人五路并集
+     * （待办 ∪ 已办 ∪ 我的申请 ∪ 抄送我的 ∪ 我抄送的）。
+     *
+     * <p>时间参数格式 {@code yyyy-MM-dd HH:mm:ss}，缺省时按「当前自然月」取。
+     */
+    @GetMapping("/calendar")
+    @Operation(summary = "获取流程实例日历数据(日/周/月视图用)")
+    public R<java.util.List<FlowCalendarInstanceVO>> calendar(
+            @RequestParam(required = false) String startTime,
+            @RequestParam(required = false) String endTime) {
+        String uid = CurrentUser.id(null);
+        LocalDateTime rangeStart = parseCalendarTime(startTime);
+        LocalDateTime rangeEnd = parseCalendarTime(endTime);
+        if (rangeStart == null && rangeEnd == null) {
+            // 两个都没传 → 按当前自然月取，避免一次请求把历史全量实例都拉出来
+            LocalDateTime now = LocalDateTime.now();
+            rangeStart = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
+            rangeEnd = now.toLocalDate().plusMonths(1).atStartOfDay().minusNanos(1);
+        }
+        try {
+            return R.ok(flowCalendarApplicationService.listInRange(uid, rangeStart, rangeEnd));
+        } catch (Exception e) {
+            log.error("[日历] 失败: userId={}, err={}", uid, e.getMessage(), e);
+            return R.fail("获取日历数据失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 解析日历接口的时间参数。
+     *
+     * <p>同时兼容 {@code yyyy-MM-dd HH:mm:ss} 与 ISO 的 {@code yyyy-MM-ddTHH:mm:ss}：
+     * 前者是对话框里最常见的写法，后者是 {@code LocalDateTime.toString()} 的默认形态，
+     * 两个都收下，省得调用方因为格式对不上而拿不到数据。
+     */
+    private static LocalDateTime parseCalendarTime(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String trimmed = value.trim();
+        try {
+            return LocalDateTime.parse(trimmed, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        } catch (Exception ignored) {
+            // 落到 ISO 解析
+        }
+        try {
+            return LocalDateTime.parse(trimmed);
+        } catch (Exception e) {
+            log.warn("[日历] 时间参数无法解析，按缺省处理: {}", trimmed);
+            return null;
         }
     }
 
