@@ -70,4 +70,15 @@ public class FlowCalendarInstanceVO {
 
     @Schema(description = "表单ID（用于跳转审批详情）")
     private String formId;
+
+    /**
+     * 流程键（对应 fe_wf_model.model_key）
+     *
+     * <p>20261027-chenweihua-补：前端「点击日历上的流程条 → 新窗口打开流程详情」要用它当
+     * {@code definitionId}。审批列表页的「查看详情」也是用
+     * {@code definitionId = procKey ?? procId} 拼 {@code /workflow/form-detail/{instId}/{definitionId}}，
+     * 这里必须给同一个值，否则详情页取不到表单定义。
+     */
+    @Schema(description = "流程键（跳转流程详情用，充当 definitionId）")
+    private String procKey;
 }

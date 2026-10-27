@@ -170,6 +170,9 @@ public class FlowCalendarApplicationService {
         vo.setEndTime(formatTime(endTime));
         vo.setTaskId(inst.getTaskid());
         vo.setFormId(inst.getFormId());
+        // 20261027-chenweihua-补：前端点日历上的流程条要在新窗口打开流程详情，
+        // 详情页 URL 的 definitionId 段用的就是流程键（与审批列表「查看详情」同口径）。
+        vo.setProcKey(inst.getProcKey());
         return vo;
     }
 
