@@ -16,6 +16,7 @@ import org.flowengine.infrastructure.studio.mapper.StudioCollabSnapshotMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioMemberMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioPageMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioShareMapper;
+import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.collab.CollabApplier;
 import org.flowengine.studio.domain.model.entity.StudioCollabOp;
 import org.flowengine.studio.domain.model.entity.StudioCollabSnapshot;
@@ -88,6 +89,11 @@ public class StudioCollabApplicationService {
     private final StudioMemberMapper memberMapper;
     private final StudioShareMapper shareMapper;
     private final StudioPageMapper pageMapper;
+    /**
+     * 20261027-chenweihua：压实直接写 studio_page.content，绕开了 Controller 上的 @CacheEvict，
+     * 写完必须自己把预览包缓存打掉，否则预览页在 TTL（5 分钟）内一直读旧内容。
+     */
+    private final StudioPreviewCacheInvalidator previewCacheInvalidator;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
     private final Map<String, Object> shareLocks = new ConcurrentHashMap<>();
@@ -888,6 +894,14 @@ public class StudioCollabApplicationService {
             writePageContents(pages);
         } catch (Exception error) {
             log.warn("[StudioCollab] 压实失败: {}", error.getMessage());
+        }
+        // 20261027-chenweihua：写库之后一律失效预览包缓存。
+        // 放在 catch 之外是有意的——即使上面部分页写失败，成功写进去的那几页也已经变了，
+        // 缓存若留着旧内容，预览会一直看到过期版本，比多一次回源更糟。
+        try {
+            previewCacheInvalidator.evictProject(projectId);
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 预览缓存失效失败: {}", error.getMessage());
         }
     }
 

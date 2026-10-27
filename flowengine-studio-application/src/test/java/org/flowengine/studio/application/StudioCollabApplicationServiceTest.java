@@ -9,6 +9,7 @@ import org.flowengine.infrastructure.studio.mapper.StudioCollabSnapshotMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioMemberMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioPageMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioShareMapper;
+import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.model.entity.StudioCollabOp;
 import org.flowengine.studio.domain.model.entity.StudioCollabSnapshot;
 import org.flowengine.studio.domain.model.entity.StudioMember;
@@ -54,6 +55,10 @@ class StudioCollabApplicationServiceTest {
 
     @Mock
     private StudioPageMapper pageMapper;
+
+    /** 20261027-chenweihua：压实写库后要失效预览包缓存，构造器多了一个依赖 */
+    @Mock
+    private StudioPreviewCacheInvalidator previewCacheInvalidator;
 
     @InjectMocks
     private StudioCollabApplicationService service;
