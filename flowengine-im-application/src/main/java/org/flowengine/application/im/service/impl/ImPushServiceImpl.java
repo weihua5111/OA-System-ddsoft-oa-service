@@ -5,6 +5,7 @@ import org.flowengine.application.im.dto.MessageDTO;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImPushService;
+import org.flowengine.application.im.service.ImRealtimePayloadBuilder;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.service.ImStreamProducerService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -83,7 +84,7 @@ public class ImPushServiceImpl implements ImPushService {
             }
         }
 
-        Map<String, Object> payload = buildRealtimePayload(message, toUserId);
+        Map<String, Object> payload = ImRealtimePayloadBuilder.build(message, toUserId);
         String type = message.getType();
         boolean group = "group".equalsIgnoreCase(type) || "GROUP".equalsIgnoreCase(type)
                 || "groupchat".equalsIgnoreCase(type);
@@ -109,7 +110,7 @@ public class ImPushServiceImpl implements ImPushService {
             // 20260911：同账号多端同步——发信方其它浏览器/Tab 也要立刻看到自己发出的消息。
             String fromId = message.getFromId();
             if (fromId != null && !fromId.isBlank() && !fromId.equals(toUserId)) {
-                Map<String, Object> senderPayload = buildRealtimePayload(message, toUserId);
+                Map<String, Object> senderPayload = ImRealtimePayloadBuilder.build(message, toUserId);
                 boolean senderDelivered;
                 try {
                     senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
@@ -157,7 +158,7 @@ public class ImPushServiceImpl implements ImPushService {
         // 发信方多端同步（群成员循环已排除自己）
         String fromId = message.getFromId();
         if (fromId != null && !fromId.isBlank()) {
-            Map<String, Object> senderPayload = buildRealtimePayload(message, groupId);
+            Map<String, Object> senderPayload = ImRealtimePayloadBuilder.build(message, groupId);
             boolean senderDelivered;
             try {
                 senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
@@ -191,67 +192,6 @@ public class ImPushServiceImpl implements ImPushService {
         copy.setFileSize(source.getFileSize());
         copy.setDuration(source.getDuration());
         return copy;
-    }
-
-    /** 与 ImWebSocketHandler / 离线补发字段对齐，前端可复用同一渲染链路。 */
-    private Map<String, Object> buildRealtimePayload(MessageDTO message, String toUserId) {
-        String fromId = message.getFromId() != null ? message.getFromId() : "";
-        String username = message.getFromUsername() != null ? message.getFromUsername()
-                : (message.getUsername() != null ? message.getUsername() : "用户" + fromId);
-        String avatar = message.getFromUserPhoto() != null ? message.getFromUserPhoto()
-                : (message.getAvatar() != null ? message.getAvatar() : "");
-        String content = message.getContent() != null ? message.getContent() : "";
-        String contentType = message.getContentType() != null ? message.getContentType() : "TEXT";
-        String msgId = message.getMsgId() != null ? message.getMsgId() : "";
-        long timestamp;
-        if (message.getSendTime() != null) {
-            timestamp = message.getSendTime().toInstant(java.time.ZoneOffset.ofHours(8)).toEpochMilli();
-        } else if (message.getTimestamp() != null) {
-            timestamp = message.getTimestamp();
-        } else {
-            timestamp = System.currentTimeMillis();
-        }
-
-        String type = message.getType();
-        boolean group = "group".equalsIgnoreCase(type) || "GROUP".equalsIgnoreCase(type)
-                || "groupchat".equalsIgnoreCase(type);
-
-        // 会话对端：单聊用消息真实 toUserId（聊天对象），群聊用 groupId。
-        // 注意：push 目标可能是发信方自己（多端同步），此时 toUserId 参数≠会话对端，
-        // 前端 mine=true 时靠 payload.toUserId / id 定位会话，必须写会话对端而非推送目标。
-        String conversationPeer;
-        String dtoTo = message.getToUserId();
-        if (group) {
-            conversationPeer = toUserId;
-        } else if (dtoTo != null && !dtoTo.isBlank()) {
-            conversationPeer = dtoTo;
-        } else {
-            conversationPeer = toUserId;
-        }
-
-        // 结构化实时协议：仅 camelCase（fromId/msgId）；duration 可选故用可变 Map
-        java.util.LinkedHashMap<String, Object> payload = new java.util.LinkedHashMap<>();
-        payload.put("type", group ? "group" : "friend");
-        payload.put("id", conversationPeer);
-        payload.put("groupId", group ? conversationPeer : "");
-        payload.put("toUserId", conversationPeer);
-        payload.put("msgId", msgId);
-        payload.put("fromId", fromId);
-        payload.put("fromName", username);
-        payload.put("username", username);
-        payload.put("fromAvatar", avatar);
-        payload.put("avatar", avatar);
-        payload.put("content", content);
-        payload.put("contentType", contentType);
-        payload.put("timestamp", timestamp);
-        payload.put("fileUrl", message.getFileUrl() != null ? message.getFileUrl() : content);
-        payload.put("url", message.getUrl() != null ? message.getUrl() : content);
-        payload.put("fileName", message.getFileName() != null ? message.getFileName() : "");
-        payload.put("fileSize", message.getFileSize() != null ? message.getFileSize() : 0L);
-        if (message.getDuration() != null && message.getDuration() > 0) {
-            payload.put("duration", message.getDuration());
-        }
-        return payload;
     }
 
     private List<String> resolveGroupMemberIds(String groupId) {

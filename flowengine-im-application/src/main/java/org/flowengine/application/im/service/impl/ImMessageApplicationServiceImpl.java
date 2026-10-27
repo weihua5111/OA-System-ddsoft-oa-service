@@ -16,11 +16,12 @@ import org.flowengine.application.im.service.ImSensitiveWordService;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.application.im.dto.MessageWithdrawDTO;
 import org.flowengine.application.im.service.ImOfflineQueueService;
+import org.flowengine.application.im.service.ImChatSessionWriter;
+import org.flowengine.application.im.event.ImMessageSentEvent;
 import org.flowengine.application.im.service.ImConversationReadCursorService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
-import org.flowengine.im.infrastructure.mapper.ImSessionMapper;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
 import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageSearchHistoryPO;
@@ -28,9 +29,8 @@ import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
-import org.flowengine.im.infrastructure.persistence.po.ImSessionPO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +51,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.LinkedHashMap;
-import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
 /**
@@ -82,7 +81,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImMessageCacheService messageCacheService;
     private final ImMessageMonitorService monitorService;
     private final ImSecurityUtil securityUtil;
-    private final ImSessionMapper sessionMapper;
+    /** 20261027-chenweihua：会话写入器（原生发送与 appfa 跨端桥接共用同一份 im_session 维护逻辑） */
+    private final ImChatSessionWriter chatSessionWriter;
     private final ImMessageMapper messageMapper;
     private final ImMessageEndpointService messageEndpointService;
     private final ImMessageStateService messageStateService;
@@ -96,7 +96,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     /** 20260902-新增：已读记录（谁在什么时候读了哪条消息） */
     private final ImReadRecordService readRecordService;
     private final ImGroupApplicationService groupApplicationService;
-    private final Executor imPushExecutor;
+    /** 20261027-chenweihua：事务提交后发布 ImMessageSentEvent，供 appfa 跨端桥接同步消息 */
+    private final ApplicationEventPublisher eventPublisher;
     /** 20260912-新增：敏感词过滤服务 */
     private final ImSensitiveWordService sensitiveWordService;
     /** 20260912-新增：消息审计日志服务 */
@@ -118,7 +119,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImMessageCacheService messageCacheService,
             ImMessageMonitorService monitorService,
             ImSecurityUtil securityUtil,
-            ImSessionMapper sessionMapper,
+            ImChatSessionWriter chatSessionWriter,
             ImMessageMapper messageMapper,
             ImMessageEndpointService messageEndpointService,
             ImMessageStateService messageStateService,
@@ -126,7 +127,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImRealtimePushService realtimePushService,
             ImReadRecordService readRecordService,
             @Lazy ImGroupApplicationService groupApplicationService,
-            @Qualifier("imPushExecutor") Executor imPushExecutor,
+            ApplicationEventPublisher eventPublisher,
             ImSensitiveWordService sensitiveWordService,
             ImMessageAuditLogService auditLogService,
             org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService,
@@ -138,7 +139,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
         this.securityUtil = securityUtil;
-        this.sessionMapper = sessionMapper;
+        this.chatSessionWriter = chatSessionWriter;
         this.messageMapper = messageMapper;
         this.messageEndpointService = messageEndpointService;
         this.messageStateService = messageStateService;
@@ -146,7 +147,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.realtimePushService = realtimePushService;
         this.readRecordService = readRecordService;
         this.groupApplicationService = groupApplicationService;
-        this.imPushExecutor = imPushExecutor;
+        this.eventPublisher = eventPublisher;
         this.sensitiveWordService = sensitiveWordService;
         this.auditLogService = auditLogService;
         this.groupMemberCacheService = groupMemberCacheService;
@@ -280,7 +281,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             msgId = message.getMsgId();
 
             // ========== 7. 更新会话（事务内） ==========
-            createOrUpdateChatSession(userId, toUserId, command.type(), message);
+            chatSessionWriter.writeSenderAndReceiver(userId, toUserId, command.type(), message);
 
             // ========== 8. 记录发送成功 ==========
             monitorService.recordSend(userId);
@@ -367,163 +368,15 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         }
 
         if ("group".equals(chatType) && message != null && toUserId != null && !toUserId.isBlank()) {
-            imPushExecutor.execute(() -> touchGroupMemberSessions(toUserId, fromUserId, message));
+            chatSessionWriter.touchGroupMembersAsync(toUserId, fromUserId, message);
         }
-    }
 
-    /**
-     * 群成员会话未读落库：除发信方外，批量 upsert 群会话并 +1 unread。
-     * 20260912：用 resolveMemberIds（无鉴权+缓存）+ 批量查/更，避免 N+1 与异步线程无登录态。
-     */
-    private void touchGroupMemberSessions(String groupId, String fromUserId, ImMessage message) {
+        // 20261027-chenweihua：发布跨端桥接事件，把该消息同步进 appfa 的 im_msg_content 并推 appfa 通道。
+        // 事件在事务提交后才发布，监听方读到的一定是已落库消息；异常不影响原生推送主链路。
         try {
-            List<String> memberIds = groupApplicationService.resolveMemberIds(groupId);
-            if (memberIds == null || memberIds.isEmpty()) {
-                log.warn("[Session] 群成员为空，跳过未读落库: groupId={}, msgId={}",
-                        groupId, message.getMsgId());
-                return;
-            }
-
-            List<String> targets = memberIds.stream()
-                    .filter(id -> id != null && !id.isBlank() && !id.equals(fromUserId))
-                    .distinct()
-                    .toList();
-            if (targets.isEmpty()) {
-                return;
-            }
-
-            String lastMsgType = message.getContentType() != null
-                    ? String.valueOf(message.getContentType()) : "0";
-            String lastContent = message.getContent();
-            String lastMsgId = message.getId();
-
-            // 一次查出已有群会话
-            List<ImSessionPO> existing = sessionMapper.selectGroupSessionsByOwners(groupId, targets);
-            Map<String, ImSessionPO> byOwner = new LinkedHashMap<>();
-            if (existing != null) {
-                for (ImSessionPO s : existing) {
-                    if (s.getOwnerId() != null) {
-                        byOwner.put(String.valueOf(s.getOwnerId()), s);
-                    }
-                }
-            }
-
-            List<String> existingIds = new ArrayList<>();
-            List<String> missingOwners = new ArrayList<>();
-            for (String memberId : targets) {
-                ImSessionPO s = byOwner.get(memberId);
-                if (s != null && s.getId() != null) {
-                    existingIds.add(s.getId());
-                } else {
-                    missingOwners.add(memberId);
-                }
-            }
-
-            if (!existingIds.isEmpty()) {
-                sessionMapper.batchUpdateLastMessage(existingIds, lastMsgId, lastContent, lastMsgType);
-                sessionMapper.batchIncrementUnreadCount(existingIds);
-            }
-
-            for (String memberId : missingOwners) {
-                try {
-                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, true);
-                } catch (Exception ex) {
-                    log.warn("[Session] 新建群成员会话失败: groupId={}, memberId={}, err={}",
-                            groupId, memberId, ex.getMessage());
-                }
-            }
-
-            log.info("[Session] 群成员未读批量落库完成: groupId={}, msgId={}, members={}, updated={}, created={}",
-                    groupId, message.getMsgId(), targets.size(), existingIds.size(), missingOwners.size());
+            eventPublisher.publishEvent(new ImMessageSentEvent(messageDTO, chatType));
         } catch (Exception e) {
-            log.error("[Session] 群成员未读落库异常: groupId={}, msgId={}, err={}",
-                    groupId, message.getMsgId(), e.getMessage(), e);
-        }
-    }
-
-    private void createOrUpdateChatSession(Long userId, String toUserId, String type, ImMessage message) {
-        try {
-            String ownerIdStr = String.valueOf(userId);
-            String chatType = normalizeChatType(type);
-            // 发送方：更新 lastMessage，未读不加
-            upsertSessionSide(ownerIdStr, userId, toUserId, chatType, message, false);
-
-            // 20260911-修复：私聊同时维护接收方会话，并增加未读；自聊(from==to)不再二次加未读
-            if (!"group".equals(chatType) && toUserId != null && !toUserId.isBlank()
-                    && !toUserId.equals(ownerIdStr)) {
-                Long peerOwnerId = parseLongSafe(toUserId);
-                upsertSessionSide(toUserId, peerOwnerId, ownerIdStr, chatType, message, true);
-            }
-            // 群成员未读在事务提交后异步 touchGroupMemberSessions，避免大群阻塞发信
-        } catch (Exception e) {
-            log.error("[Session] 创建/更新会话失败: userId={}, toUserId={}, error={}", userId, toUserId, e.getMessage(), e);
-        }
-    }
-
-    private void upsertSessionSide(String ownerIdStr, Long ownerId, String peerOrGroupId,
-                                   String chatType, ImMessage message, boolean incrementUnread) {
-        ImSessionPO existingSession = "group".equals(chatType)
-                ? sessionMapper.selectByOwnerAndTargetGroup(ownerIdStr, peerOrGroupId)
-                : sessionMapper.selectByOwnerAndTarget(ownerIdStr, peerOrGroupId);
-
-        if (existingSession != null) {
-            existingSession.setLastMessageId(message.getId());
-            existingSession.setLastMessageContent(message.getContent());
-            existingSession.setLastMessageType(message.getContentType() != null
-                    ? String.valueOf(message.getContentType()) : "0");
-            existingSession.setLastMessageTime(LocalDateTime.now());
-            sessionMapper.updateById(existingSession);
-            if (incrementUnread && existingSession.getId() != null) {
-                sessionMapper.incrementUnreadCount(existingSession.getId());
-            }
-            log.debug("[Session] 更新会话: sessionId={}, unread+={}", existingSession.getId(), incrementUnread);
-            return;
-        }
-
-        ImSessionPO newSession = new ImSessionPO();
-        newSession.setId(UUID.randomUUID().toString().replace("-", ""));
-        if (ownerId != null) {
-            newSession.setOwnerId(ownerId);
-        } else {
-            // owner_id 列若为字符串兼容，仍尽量写数字；解析失败时用 0 占位并打日志
-            Long parsed = parseLongSafe(ownerIdStr);
-            newSession.setOwnerId(parsed != null ? parsed : 0L);
-            if (parsed == null) {
-                log.warn("[Session] ownerId 非数字，写入 0 占位: ownerIdStr={}", ownerIdStr);
-            }
-        }
-        if ("group".equals(chatType)) {
-            newSession.setGroupId(peerOrGroupId);
-            newSession.setSessionName("群聊" + peerOrGroupId);
-            newSession.setSessionType("group");
-        } else {
-            newSession.setTargetUserId(peerOrGroupId);
-            newSession.setSessionName("用户" + peerOrGroupId);
-            newSession.setSessionType("single");
-        }
-        newSession.setLastMessageId(message.getId());
-        newSession.setLastMessageContent(message.getContent());
-        newSession.setLastMessageType(message.getContentType() != null
-                ? String.valueOf(message.getContentType()) : "0");
-        newSession.setLastMessageTime(LocalDateTime.now());
-        newSession.setUnreadCount(incrementUnread ? 1 : 0);
-        newSession.setIsTop("0");
-        newSession.setIsMuted("0");
-        newSession.setStatus("0");
-        newSession.setDelFlag("0");
-        newSession.setCreateBy(ownerIdStr);
-        newSession.setCreateTime(LocalDateTime.now());
-        int rows = sessionMapper.insert(newSession);
-        log.info("[Session] 创建会话: sessionId={}, owner={}, peer={}, unread={}, rows={}",
-                newSession.getId(), ownerIdStr, peerOrGroupId, newSession.getUnreadCount(), rows);
-    }
-
-    private Long parseLongSafe(String value) {
-        if (value == null || value.isBlank()) return null;
-        try {
-            return Long.parseLong(value);
-        } catch (NumberFormatException e) {
-            return null;
+            log.warn("[Message] 跨端桥接事件发布失败: msgId={}, err={}", messageDTO.getMsgId(), e.getMessage());
         }
     }
 

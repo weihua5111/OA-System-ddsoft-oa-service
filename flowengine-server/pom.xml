@@ -226,6 +226,24 @@
             <artifactId>flowengine-okr-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261026-chenweihua：CRM 客户关系管理中台（api 传递依赖 application，显式声明保证反应堆顺序） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-crm-api</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-crm-application</artifactId>
+            <type>jar</type>
+        </dependency>
+        <!-- 20261026-chenweihua：装配需要：Repository 实现在 infrastructure，
+             不引入则运行时 No qualifying bean of type 'FeCrmCustomerRepository' -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-crm-infrastructure</artifactId>
+            <type>jar</type>
+        </dependency>
         <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -267,7 +285,17 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-im-application</artifactId>
             <type>jar</type>
-            <optional>true</optional>
+            <!-- 20261025-chenweihua-修复可执行 jar 启动失败：
+                 原来这里写了 <optional>true</optional>，但 optional 依赖会被
+                 spring-boot-maven-plugin 的 repackage 阶段排除在 BOOT-INF/lib 之外。
+                 结果是打出来的 jar 里没有 flowengine-im-application，
+                 而本模块的 MqttStartupCheck 直接引用了它的 ImMqttService，
+                 一启动就抛：
+                   ClassNotFoundException: org.flowengine.application.im.service.ImMqttService
+                 表现为「IDEA 里跑得好好的，打成 jar 一启动就挂」。
+                 本模块是最终的可执行应用，没有下游消费者会再继承这个 optional，
+                 所以去掉 optional 才能让它被打进 fat jar。
+                 验证方式：解包 app.jar 看 BOOT-INF/lib 里有没有 flowengine-im-application-*.jar -->
             <!-- 仓储实现以 Spring Data Repository 接口提供 -->
         </dependency>
         <dependency>
@@ -278,6 +306,10 @@
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-app-admin</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-appfa-compat</artifactId>
         </dependency>
 
         <!-- ========== FlowEngine 市场模块 ========== -->
@@ -403,6 +435,21 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <!--
+            20261025-chenweihua-补：Spring Boot 4 把 Flyway 的自动配置拆到了独立 artifact。
+            【为什么】Spring Boot 4 的 BOM 只「管理版本」，不等于「提供自动配置」——
+              FlywayAutoConfiguration 所在的 spring-boot-flyway 必须显式引入。
+              只引 flyway-core + flyway-database-postgresql 时，
+              FlywayAutoConfiguration 不在 classpath 上 ⇒ 自动迁移静默不生效
+              （无任何启动日志，flyway_schema_history 永远停在接入当天的几条）。
+            实测（20261025，连 PostgreSQL 18.6）：本仓库 93 个迁移脚本中只有 5 个
+              曾被记录执行，其余 88 个从未在 live 库执行过。
+            版本由 spring-boot-dependencies BOM 管理（4.1.0），无需显式指定。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-flyway</artifactId>
         </dependency>
 
         <dependency>
