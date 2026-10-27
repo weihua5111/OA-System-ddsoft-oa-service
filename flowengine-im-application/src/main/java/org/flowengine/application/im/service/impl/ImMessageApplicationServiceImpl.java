@@ -17,7 +17,7 @@ import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.application.im.dto.MessageWithdrawDTO;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImChatSessionWriter;
-import org.flowengine.application.im.event.ImMessageSentEvent;
+import org.flowengine.application.im.port.ImAppfaPushPort;
 import org.flowengine.application.im.service.ImConversationReadCursorService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
@@ -30,7 +30,7 @@ import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,8 +96,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     /** 20260902-新增：已读记录（谁在什么时候读了哪条消息） */
     private final ImReadRecordService readRecordService;
     private final ImGroupApplicationService groupApplicationService;
-    /** 20261027-chenweihua：事务提交后发布 ImMessageSentEvent，供 appfa 跨端桥接同步消息 */
-    private final ApplicationEventPublisher eventPublisher;
+    /** 20261027-chenweihua：移动端 appfa 实时推送端口（两端共用原生表，只需额外推 SSE，不做写库桥接） */
+    private final ObjectProvider<ImAppfaPushPort> appfaPushPortProvider;
     /** 20260912-新增：敏感词过滤服务 */
     private final ImSensitiveWordService sensitiveWordService;
     /** 20260912-新增：消息审计日志服务 */
@@ -127,7 +127,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImRealtimePushService realtimePushService,
             ImReadRecordService readRecordService,
             @Lazy ImGroupApplicationService groupApplicationService,
-            ApplicationEventPublisher eventPublisher,
+            ObjectProvider<ImAppfaPushPort> appfaPushPortProvider,
             ImSensitiveWordService sensitiveWordService,
             ImMessageAuditLogService auditLogService,
             org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService,
@@ -147,7 +147,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.realtimePushService = realtimePushService;
         this.readRecordService = readRecordService;
         this.groupApplicationService = groupApplicationService;
-        this.eventPublisher = eventPublisher;
+        this.appfaPushPortProvider = appfaPushPortProvider;
         this.sensitiveWordService = sensitiveWordService;
         this.auditLogService = auditLogService;
         this.groupMemberCacheService = groupMemberCacheService;
@@ -371,12 +371,15 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             chatSessionWriter.touchGroupMembersAsync(toUserId, fromUserId, message);
         }
 
-        // 20261027-chenweihua：发布跨端桥接事件，把该消息同步进 appfa 的 im_msg_content 并推 appfa 通道。
-        // 事件在事务提交后才发布，监听方读到的一定是已落库消息；异常不影响原生推送主链路。
-        try {
-            eventPublisher.publishEvent(new ImMessageSentEvent(messageDTO, chatType));
-        } catch (Exception e) {
-            log.warn("[Message] 跨端桥接事件发布失败: msgId={}, err={}", messageDTO.getMsgId(), e.getMessage());
+        // 20261027-chenweihua：把同一条消息额外推给移动端（appfa）实时通道。
+        // 数据已统一在 im_message，这里只做推送、不写库，因此不存在回环与重复入库风险。
+        ImAppfaPushPort appfaPushPort = appfaPushPortProvider.getIfAvailable();
+        if (appfaPushPort != null) {
+            try {
+                appfaPushPort.push(messageDTO, chatType);
+            } catch (Exception e) {
+                log.warn("[Message] 移动端实时推送失败: msgId={}, err={}", messageDTO.getMsgId(), e.getMessage());
+            }
         }
     }
 

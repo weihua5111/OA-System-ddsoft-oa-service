@@ -40,6 +40,12 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-system</artifactId>
         </dependency>
+        <!-- 20261027-chenweihua：appfa 兼容层与 PC 原生 IM 共用同一套数据与服务，
+             直接复用 im-application 的仓储/会话写入/推送实现，避免两套表双写与桥接同步 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-im-application</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

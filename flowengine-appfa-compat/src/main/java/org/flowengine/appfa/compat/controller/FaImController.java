@@ -1,5 +1,6 @@
 package org.flowengine.appfa.compat.controller;
 
+import cn.hutool.core.util.IdUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -9,17 +10,20 @@ import org.flowengine.appfa.compat.service.FaImService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * 20261027-chenweihua-appfa IM 会话与历史（自 srjeeping LayimDataController 1:1 迁移）。
- * 响应字段名严格对齐旧实现（contact.vue / detail.vue 消费键：toUserId/toUserName/toUserPhoto/
- * unRead/type/message[]/groupname 等，历史消息 fromId+fromid 双键输出）。
+ * 20261027-chenweihua-appfa IM 会话与历史。
+ * <p>
+ * 对外报文与旧后台 srjeeping 完全一致（contact.vue / detail.vue 消费键：toUserId/toUserName/
+ * toUserPhoto/unRead/type/message[]/groupname，历史 fromId+fromid 双键），
+ * 但数据源已统一为 PC 原生 IM 表：im_session / im_message / im_group / im_group_member。
+ * 因此移动端与 PC 端看到的是同一份历史、同一份未读、同一份群成员，无需任何跨端同步。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -30,61 +34,68 @@ public class FaImController {
     private final JdbcTemplate jdbcTemplate;
     private final FaImService imService;
 
-    /** 会话列表：GET /fa/admin/mmLayIMData/findListLayimUser */
+    /** 会话列表：GET /fa/admin/mmLayIMData/findListLayimUser（数据源：im_session） */
     @GetMapping("/admin/mmLayIMData/findListLayimUser")
     public FaResult findListLayimUser(HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
         if (uid == null) {
             return FaResult.notLogin("用户未登录");
         }
+        // 会话行只存 id/未读/置顶；昵称头像按目标实时 join（私聊取用户，群聊取群），
+        // 避免原生建会话时写死的「用户123/群聊123」占位名出现在移动端列表上
         List<Map<String, Object>> sessions = jdbcTemplate.query(
-            "select id, to_user_id, to_user_name, to_user_photo, type, group_id, un_read, "
-            + "coalesce(toping_time is not null, false) as top, not_disturb, last_chat_time, last_msg_preview "
-            + "from layim_users where user_id = ?::varchar order by toping_time desc nulls last, last_chat_time desc nulls last",
+            "select s.session_type, s.target_user_id, s.group_id, s.unread_count, s.is_top, s.is_muted, "
+            + "case when s.session_type = 'group' then g.group_name else u.nick_name end as peer_name, "
+            + "case when s.session_type = 'group' then g.group_avatar else coalesce(p.photo, o.url) end as peer_photo "
+            + "from im_session s "
+            + "left join im_group g on g.group_id = s.group_id and g.del_flag = 0 "
+            + "left join sys_user u on cast(u.user_id as varchar) = s.target_user_id "
+            + "left join fa_user_profile p on p.user_id = s.target_user_id "
+            + "left join sys_oss o on o.oss_id = u.avatar "
+            + "where s.owner_id = ?::varchar and s.del_flag = '0' "
+            + "order by s.is_top desc, s.last_message_time desc nulls last",
             (rs, i) -> {
+                boolean isGroup = "group".equals(rs.getString("session_type"));
+                String peerId = isGroup ? rs.getString("group_id") : rs.getString("target_user_id");
                 Map<String, Object> m = new LinkedHashMap<>();
-                String peerId = rs.getString("to_user_id");
                 m.put("id", peerId);
                 m.put("toUserId", peerId);
-                m.put("toUserName", rs.getString("to_user_name"));
-                m.put("toUserPhoto", rs.getString("to_user_photo"));
-                String type = rs.getString("type");
-                m.put("type", type);
-                m.put("groupId", rs.getString("group_id"));
-                m.put("unRead", rs.getObject("un_read") == null ? 0 : rs.getObject("un_read"));
-                // 强制未读标记（setUnread readStatus=1 写入的轻量表）叠加到角标，旧口径一致
-                Integer forced = jdbcTemplate.queryForObject(
-                    "select count(*) from im_msg_content_read where user_id = ?::varchar and to_user_id = ? and unread = '1'",
-                    Integer.class, uid, peerId);
-                if (forced != null && forced > 0 && (Integer) m.get("unRead") == 0) {
-                    m.put("unRead", 1);
-                }
-                m.put("top", rs.getBoolean("top"));
-                m.put("notDisturb", rs.getString("not_disturb"));
+                m.put("toUserName", rs.getString("peer_name"));
+                m.put("toUserPhoto", rs.getString("peer_photo"));
+                m.put("type", isGroup ? "group" : "friend");
+                m.put("groupId", isGroup ? peerId : "");
+                m.put("unRead", rs.getObject("unread_count") == null ? 0 : rs.getObject("unread_count"));
+                m.put("top", "1".equals(rs.getString("is_top")));
+                m.put("notDisturb", rs.getString("is_muted"));
                 m.put("imUserId", peerId);
-                // 会话内最近 5 条消息（旧 findListLayimUser 每项带 message 数组，前端取最后一条做摘要）
-                List<Map<String, Object>> msgs = recentMessages(uid, peerId, type);
-                m.put("message", msgs);
+                // 会话最近 5 条（旧报文每项带 message 数组，前端取最后一条做摘要）
+                m.put("message", recentMessages(isGroup ? peerId : FaImService.buildSessionId(uid, peerId)));
                 return m;
             }, uid);
         return FaResult.ok(sessions);
     }
 
-    /** 群聊列表：GET /fa/admin/mmLayIMData/getGroupChatList */
+    /** 群聊列表：GET /fa/admin/mmLayIMData/getGroupChatList（im_group_member ∪ im_group_user） */
     @GetMapping("/admin/mmLayIMData/getGroupChatList")
     public FaResult getGroupChatList(HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
         if (uid == null) {
             return FaResult.notLogin("用户未登录");
         }
+        // 并集：新群成员在 im_group_member；历史 appfa 群成员只在 im_group_user，两者都算我的群
         List<Map<String, Object>> groups = jdbcTemplate.query(
             "select g.group_id, g.group_name, g.group_avatar, "
-            + "coalesce(l.toping_time is not null, false) as top "
-            + "from im_group_user gu "
-            + "join im_group g on g.group_id = gu.group_id and g.del_flag = 0 "
-            + "left join layim_users l on l.user_id = gu.user_id::varchar and l.to_user_id = gu.group_id and l.type = 'group' "
-            + "where cast(gu.user_id as varchar) = ? and gu.delete_type = '0' "
-            + "order by top desc nulls last, g.create_time desc",
+            + "coalesce(s.is_top = '1', false) as top "
+            + "from im_group g "
+            + "join ("
+            + "  select group_id from im_group_member where user_id = ?::bigint and del_flag = '0' "
+            + "  union "
+            + "  select group_id from im_group_user where cast(user_id as varchar) = ? and delete_type = '0'"
+            + ") mine on mine.group_id = g.group_id "
+            + "left join im_session s on s.group_id = g.group_id and s.session_type = 'group' "
+            + "  and s.owner_id = ?::varchar and s.del_flag = '0' "
+            + "where g.del_flag = 0 "
+            + "order by top desc, g.create_time desc",
             (rs, i) -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("id", rs.getString("group_id"));
@@ -94,11 +105,11 @@ public class FaImController {
                 m.put("type", "group");
                 m.put("top", rs.getBoolean("top"));
                 return m;
-            }, uid);
+            }, uid, uid, uid);
         return FaResult.ok(groups).page(1, groups.size(), groups.size());
     }
 
-    /** 历史消息：GET /fa/admin/mmLayIMData/getUserChatlogLimitNum?id=&type=&pageNo=&pageSize= */
+    /** 历史消息：GET /fa/admin/mmLayIMData/getUserChatlogLimitNum?id=&type=&pageNo=&pageSize=（数据源：im_message） */
     @GetMapping({"/admin/mmLayIMData/getUserChatlogLimitNum", "/mmLayIMData/getUserChatlogLimitNum",
         "/api/mmLayIMData/getUserChatlogLimitNum"})
     public FaResult getUserChatlogLimitNum(@RequestParam(required = false) String id,
@@ -116,77 +127,31 @@ public class FaImController {
         int pn = FaAuth.pageNo(pageNo);
         int ps = FaAuth.pageSize(pageSize, 20);
         boolean isGroup = "group".equals(type);
+        String sessionId = isGroup ? id : FaImService.buildSessionId(uid, id);
 
-        StringBuilder sql = new StringBuilder(
-            "select msg_id, from_id, to_user_id, msg_source_id, type, content, content_type, "
-            + "extract(epoch from \"timestamp\") * 1000 as ts_millis, read_state, extra_data "
-            + "from im_msg_content where is_show = '0' and ");
-        List<Object> args = new ArrayList<>();
-        if (isGroup) {
-            sql.append("type = 'group' and msg_source_id = ?");
-            args.add(id);
-        } else {
-            sql.append("type = 'friend' and ((from_id = ?::varchar and to_user_id = ?::varchar) or (from_id = ?::varchar and to_user_id = ?::varchar))");
-            args.add(uid);
-            args.add(id);
-            args.add(id);
-            args.add(uid);
-        }
         // 倒序取页再翻正（旧实现：limit num 取最近，前端 prepend）
-        sql.append(" order by \"timestamp\" desc limit ? offset ?");
-        args.add(ps);
-        args.add((long) (pn - 1) * ps);
-
-        List<Map<String, Object>> rows = new ArrayList<>(jdbcTemplate.query(sql.toString(), (rs, i) -> {
-            Map<String, Object> m = new LinkedHashMap<>();
-            String fromId = rs.getString("from_id");
-            Map<String, Object> sender = imService.userInfo(fromId);
-            String content = rs.getString("content");
-            String contentType = rs.getString("content_type");
-            // FILE 消息旧实现把文件名/大小拼进 content 文本；contenturl 存 extra_data
-            Map<String, Object> extra = parseExtra(rs.getString("extra_data"));
-            m.put("msgId", rs.getString("msg_id"));
-            m.put("id", rs.getString("msg_id"));
-            m.put("cid", extra.get("cid"));
-            m.put("fromId", fromId);
-            m.put("fromid", fromId);
-            m.put("toUserId", rs.getString("to_user_id"));
-            m.put("type", rs.getString("type"));
-            m.put("username", sender.get("name"));
-            m.put("userName", sender.get("name"));
-            m.put("avatar", sender.get("photo"));
-            m.put("content", content);
-            m.put("contentType", contentType == null ? "TEXT" : contentType);
-            long ts = ((Number) rs.getObject("ts_millis")).longValue();
-            m.put("timestamp", ts);
-            m.put("timesTamp", ts);
-            m.put("createTime", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-                .format(new java.util.Date(ts)));
-            m.put("date", m.get("createTime"));
-            m.put("readState", rs.getObject("read_state"));
-            m.put("contenturl", extra.get("contenturl"));
-            m.put("fileName", extra.get("fileName"));
-            m.put("fileSize", extra.get("fileSize"));
-            m.put("latitude", extra.get("latitude"));
-            m.put("longitude", extra.get("longitude"));
-            m.put("address", extra.get("address"));
-            return m;
-        }, args.toArray()));
+        List<Map<String, Object>> rows = new ArrayList<>(jdbcTemplate.query(
+            "select id, from_user_id, to_user_id, chat_type, content, content_type, is_read, client_msg_id, "
+            + "extract(epoch from send_time) * 1000 as ts_millis, ext_data "
+            + "from im_message where session_id = ? and del_flag = '0' "
+            + "order by send_time desc, conversation_seq desc nulls last limit ? offset ?",
+            (rs, i) -> toHistoryVO(rs.getString("id"), rs.getString("from_user_id"),
+                rs.getString("to_user_id"), rs.getString("chat_type"), rs.getString("content"),
+                rs.getString("content_type"), rs.getString("is_read"), rs.getString("client_msg_id"),
+                rs.getObject("ts_millis"), rs.getString("ext_data")),
+            sessionId, ps, (long) (pn - 1) * ps));
         java.util.Collections.reverse(rows);
 
-        Timestamp recently = jdbcTemplate.query(
-            "select max(\"timestamp\") from im_msg_content where is_show = '0' and "
-            + (isGroup ? "type = 'group' and msg_source_id = ?" : "type = 'friend' and ((from_id = ?::varchar and to_user_id = ?::varchar) or (from_id = ?::varchar and to_user_id = ?::varchar))"),
-            rs -> rs.next() ? rs.getTimestamp(1) : null,
-            isGroup ? new Object[]{id} : new Object[]{uid, id, id, uid});
-        // appfa detail.vue 直接 res.data.map()——data 必须是消息数组本体；
-        // dataSize/recentlyDate 平铺响应顶层（旧 LayimDataController 同款 Result.put 口径）
+        java.sql.Timestamp recently = jdbcTemplate.query(
+            "select max(send_time) from im_message where session_id = ? and del_flag = '0'",
+            rs -> rs.next() ? rs.getTimestamp(1) : null, sessionId);
+        // appfa detail.vue 直接 res.data.map()——data 必须是消息数组本体
         return FaResult.ok(rows)
             .field("dataSize", rows.size())
-            .field("recentlyDate", recently == null ? "" : new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(recently));
+            .field("recentlyDate", recently == null ? "" : new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(recently));
     }
 
-    /** 删除会话：GET /fa/admin/mmLayIMData/deleteLayimUser?id= */
+    /** 删除会话：GET /fa/admin/mmLayIMData/deleteLayimUser?id=（软删 im_session 行） */
     @GetMapping("/admin/mmLayIMData/deleteLayimUser")
     public FaResult deleteLayimUser(@RequestParam String id, HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
@@ -194,8 +159,9 @@ public class FaImController {
             return FaResult.notLogin("用户未登录");
         }
         int n = jdbcTemplate.update(
-            "delete from layim_users where user_id = ?::varchar and to_user_id = ?", uid, id);
-        // 用户口径：后端删 0 行不算成功
+            "update im_session set del_flag = '1', update_time = now() "
+            + "where owner_id = ?::varchar and del_flag = '0' and (target_user_id = ? or group_id = ?)",
+            uid, id, id);
         return n > 0 ? FaResult.ok().message("删除成功") : FaResult.fail("110000", "会话不存在");
     }
 
@@ -207,7 +173,8 @@ public class FaImController {
             return FaResult.notLogin("用户未登录");
         }
         jdbcTemplate.update(
-            "update layim_users set toping_time = now() where user_id = ?::varchar and to_user_id = ?", uid, id);
+            "update im_session set is_top = '1', update_time = now() "
+            + "where owner_id = ?::varchar and (target_user_id = ? or group_id = ?)", uid, id, id);
         return FaResult.ok().message("置顶成功");
     }
 
@@ -219,7 +186,8 @@ public class FaImController {
             return FaResult.notLogin("用户未登录");
         }
         jdbcTemplate.update(
-            "update layim_users set toping_time = null where user_id = ?::varchar and to_user_id = ?", uid, id);
+            "update im_session set is_top = '0', update_time = now() "
+            + "where owner_id = ?::varchar and (target_user_id = ? or group_id = ?)", uid, id, id);
         return FaResult.ok().message("已取消置顶");
     }
 
@@ -234,8 +202,9 @@ public class FaImController {
             return FaResult.notLogin("用户未登录");
         }
         jdbcTemplate.update(
-            "update layim_users set not_disturb = ? where user_id = ?::varchar and to_user_id = ?",
-            notDisturb, uid, id);
+            "update im_session set is_muted = ?, update_time = now() "
+            + "where owner_id = ?::varchar and (target_user_id = ? or group_id = ?)",
+            "1".equals(notDisturb) ? "1" : "0", uid, id, id);
         return FaResult.ok().message("设置成功");
     }
 
@@ -252,28 +221,48 @@ public class FaImController {
         if (toUserId == null || toUserId.isBlank()) {
             return FaResult.fail("110000", "参数缺失");
         }
+        // 判断该对端是群还是人：群会话的 group_id=toUserId，私聊会话的 target_user_id=toUserId
+        String sessionType = jdbcTemplate.query(
+            "select session_type from im_session where owner_id = ?::varchar and del_flag = '0' "
+            + "and (target_user_id = ? or group_id = ?) order by update_time desc nulls last limit 1",
+            rs -> rs.next() ? rs.getString(1) : null, uid, toUserId, toUserId);
+        boolean isGroup = "group".equals(sessionType);
+
         if ("0".equals(readStatus)) {
-            // 标已读：该对方发来的未读消息全部置读 + 清会话角标 + 撤强制未读标记
+            // 标已读：私聊把对端发来的未读消息逐条置读；群聊清会话与成员级未读（消息级群已读按成员维度统计）
+            if (!isGroup) {
+                jdbcTemplate.update(
+                    "update im_message set is_read = '1', read_time = now() "
+                    + "where to_user_id = ?::bigint and from_user_id = ?::bigint and is_read = '0' and del_flag = '0'",
+                    uid, toUserId);
+            } else {
+                jdbcTemplate.update(
+                    "update im_group_member set unread_count = 0 "
+                    + "where group_id = ? and user_id = ?::bigint and del_flag = '0'", toUserId, uid);
+            }
             jdbcTemplate.update(
-                "update im_msg_content set read_state = 0 where to_user_id = ?::varchar and from_id = ?::varchar and read_state = 1",
-                uid, toUserId);
-            jdbcTemplate.update(
-                "update layim_users set un_read = 0 where user_id = ?::varchar and to_user_id = ?",
-                uid, toUserId);
-            jdbcTemplate.update(
-                "delete from im_msg_content_read where user_id = ?::varchar and to_user_id = ?", uid, toUserId);
+                "update im_session set unread_count = 0, update_time = now() "
+                + "where owner_id = ?::varchar and (target_user_id = ? or group_id = ?)",
+                uid, toUserId, toUserId);
         } else {
-            // 强制未读：轻量标记表（旧 im_msg_content_read 语义）
-            jdbcTemplate.update(
-                "delete from im_msg_content_read where user_id = ?::varchar and to_user_id = ?", uid, toUserId);
-            jdbcTemplate.update(
-                "insert into im_msg_content_read (id, user_id, to_user_id, unread, create_date) values (?,?,?,?,now())",
-                cn.hutool.core.util.IdUtil.fastSimpleUUID(), uid, toUserId, "1");
+            // 强制未读：会话未读置 1；没有会话行时补建（旧实现写轻量标记表，这里等价保证角标=1）
+            int n = jdbcTemplate.update(
+                "update im_session set unread_count = 1, update_time = now() "
+                + "where owner_id = ?::varchar and (target_user_id = ? or group_id = ?)",
+                uid, toUserId, toUserId);
+            if (n == 0) {
+                jdbcTemplate.update(
+                    "insert into im_session (id, session_type, owner_id, target_user_id, group_id, "
+                    + "unread_count, is_top, is_muted, status, del_flag, create_by, create_time, update_time) "
+                    + "values (?,?,?,?,?, 1, '0', '0', '0', '0', ?, now(), now())",
+                    IdUtil.fastSimpleUUID(), isGroup ? "group" : "single", uid,
+                    isGroup ? null : toUserId, isGroup ? toUserId : null, uid);
+            }
         }
         return FaResult.ok().message("设置成功");
     }
 
-    /** 全部未读：GET /fa/admin/mmLayIMData/getAllUnread */
+    /** 全部未读：GET /fa/admin/mmLayIMData/getAllUnread（与旧实现一致，仅统计私聊未读） */
     @GetMapping("/admin/mmLayIMData/getAllUnread")
     public FaResult getAllUnread(HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
@@ -281,59 +270,59 @@ public class FaImController {
             return FaResult.notLogin("用户未登录");
         }
         List<Map<String, Object>> unread = jdbcTemplate.query(
-            "select msg_id, from_id, to_user_id, type, msg_source_id, content, content_type, "
-            + "extract(epoch from \"timestamp\") * 1000 as ts_millis "
-            + "from im_msg_content where to_user_id = ?::varchar and read_state = 1 and is_show = '0' "
-            + "order by \"timestamp\" asc limit 200",
+            "select id, from_user_id, to_user_id, chat_type, content, content_type, "
+            + "extract(epoch from send_time) * 1000 as ts_millis "
+            + "from im_message where to_user_id = ?::bigint and is_read = '0' and del_flag = '0' "
+            + "order by send_time asc limit 200",
             (rs, i) -> {
                 Map<String, Object> m = new LinkedHashMap<>();
-                m.put("msgId", rs.getString("msg_id"));
-                m.put("id", rs.getString("msg_id"));
-                m.put("fromId", rs.getString("from_id"));
-                m.put("fromid", rs.getString("from_id"));
-                m.put("type", rs.getString("type"));
+                String msgId = rs.getString("id");
+                m.put("msgId", msgId);
+                m.put("id", msgId);
+                m.put("fromId", rs.getString("from_user_id"));
+                m.put("fromid", rs.getString("from_user_id"));
+                m.put("type", "group".equals(rs.getString("chat_type")) ? "group" : "friend");
                 m.put("content", rs.getString("content"));
-                m.put("contentType", rs.getString("content_type"));
-                m.put("timestamp", ((Number) rs.getObject("ts_millis")).longValue());
+                m.put("contentType", FaImService.contentTypeText(rs.getString("content_type")));
+                m.put("timestamp", FaImService.parseTs(rs.getObject("ts_millis")));
                 return m;
             }, uid);
         return FaResult.ok(unread).page(1, unread.size(), unread.size());
     }
 
-    /** 群成员：GET /fa/admin/mmLayIMData/getGroupUserAll?id= —— data={list:[成员]} */
+    /** 群成员：GET /fa/admin/mmLayIMData/getGroupUserAll?id=（原生优先，旧表兜底） */
     @GetMapping("/admin/mmLayIMData/getGroupUserAll")
     public FaResult getGroupUserAll(@RequestParam String id, HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
         if (uid == null) {
             return FaResult.notLogin("用户未登录");
         }
-        List<Map<String, Object>> members = jdbcTemplate.query(
-            "select cast(gu.user_id as varchar) as user_id, gu.user_name, gu.user_avatar, gu.position "
-            + "from im_group_user gu where gu.group_id = ? and gu.delete_type = '0' order by gu.position desc, gu.create_date",
-            (rs, i) -> {
-                String memberId = rs.getString("user_id");
-                Map<String, Object> info = imService.userInfo(memberId);
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("id", memberId);
-                m.put("username", info.getOrDefault("name", rs.getString("user_name")));
-                m.put("name", info.getOrDefault("name", rs.getString("user_name")));
-                m.put("photo", info.get("photo") != null ? info.get("photo") : rs.getString("user_avatar"));
-                m.put("avatar", info.get("photo") != null ? info.get("photo") : rs.getString("user_avatar"));
-                m.put("position", rs.getString("position"));
-                return m;
-            }, id);
+        // 原生表：im_group_member（新群/PC 建的群）
+        List<Map<String, Object>> members = new ArrayList<>(jdbcTemplate.query(
+            "select cast(m.user_id as varchar) as user_id, m.user_name, m.avatar "
+            + "from im_group_member m where m.group_id = ? and m.del_flag = '0' "
+            + "order by m.join_time nulls last, m.create_time",
+            (rs, i) -> memberVO(rs.getString("user_id"), rs.getString("user_name"), rs.getString("avatar")),
+            id));
+        if (members.isEmpty()) {
+            // 旧表兜底：历史 appfa 群成员只存 im_group_user
+            members = new ArrayList<>(jdbcTemplate.query(
+                "select cast(gu.user_id as varchar) as user_id, gu.user_name, gu.user_avatar as avatar "
+                + "from im_group_user gu where gu.group_id = ? and gu.delete_type = '0' "
+                + "order by gu.position desc, gu.create_date",
+                (rs, i) -> memberVO(rs.getString("user_id"), rs.getString("user_name"), rs.getString("avatar")),
+                id));
+        }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("list", members);
         data.put("appListJson", "[]");
         data.put("apps", "");
         data.put("start", "");
-        // appfa 两个真实调用方（contact.vue 群头像、group-info.vue 成员数）都把 res.data 直接当数组
-        // （memberRes.data || [] 后取 .length/.members）——旧 {list:[...]} 包法会让 memberCount 恒 NaN；
-        // 1:1 旧形与可用形冲突时按前端消费为准，改回数组直出
+        // appfa 两个调用方都把 res.data 直接当数组，故数组直出（旧形 {list:[]} 会让成员数恒 NaN）
         return FaResult.ok(members).field("groupData", data);
     }
 
-    /** 群信息：GET /fa/admin/mmLayIMData/getGroupInfo?groupId=（旧无HTTP端点，按内部服务口径补齐） */
+    /** 群信息：GET /fa/admin/mmLayIMData/getGroupInfo?groupId= */
     @GetMapping("/admin/mmLayIMData/getGroupInfo")
     public FaResult getGroupInfo(@RequestParam(required = false) String groupId,
                                  @RequestParam(required = false) String id,
@@ -353,13 +342,19 @@ public class FaImController {
             return FaResult.fail("110000", "群不存在");
         }
         Long count = jdbcTemplate.queryForObject(
-            "select count(*) from im_group_user where group_id = ? and delete_type = '0'", Long.class, gid);
+            "select count(*) from im_group_member where group_id = ? and del_flag = '0'", Long.class, gid);
+        if (count == null || count == 0) {
+            // 旧表兜底：历史 appfa 群成员
+            count = jdbcTemplate.queryForObject(
+                "select count(*) from im_group_user where group_id = ? and delete_type = '0'", Long.class, gid);
+        }
         group.put("memberCount", count == null ? 0 : count);
         group.put("announcement", null);
         return FaResult.ok(group);
     }
 
-    /** 历史消息落库通道（旧 /api/layim/message/save）：POST body {fromId,toUserId,type,content,contentType,cid} */
+    /** 历史消息落库通道（旧 /api/layim/message/save）：POST body {fromId,toUserId,type,content,contentType,cid}
+     *  统一写入原生 im_message，与实时发送同一条路径 */
     @PostMapping("/api/layim/message/save")
     public FaResult saveMessage(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
@@ -378,50 +373,81 @@ public class FaImController {
 
     // ==================== 私有工具 ====================
 
-    /** 会话最近 5 条消息（列表摘要），字段对齐 detail.vue 消费 */
-    private List<Map<String, Object>> recentMessages(String uid, String peerId, String type) {
-        boolean isGroup = "group".equals(type);
-        StringBuilder sql = new StringBuilder(
-            "select msg_id, from_id, content, content_type, extract(epoch from \"timestamp\") * 1000 as ts_millis "
-            + "from im_msg_content where is_show = '0' and ");
-        List<Object> args = new ArrayList<>();
-        if (isGroup) {
-            sql.append("type = 'group' and msg_source_id = ?");
-            args.add(peerId);
-        } else {
-            sql.append("type = 'friend' and ((from_id = ?::varchar and to_user_id = ?::varchar) or (from_id = ?::varchar and to_user_id = ?::varchar))");
-            args.add(uid);
-            args.add(peerId);
-            args.add(peerId);
-            args.add(uid);
-        }
-        sql.append(" order by \"timestamp\" desc limit 5");
-        List<Map<String, Object>> msgs = new ArrayList<>(jdbcTemplate.query(sql.toString(), (rs, i) -> {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("msgId", rs.getString("msg_id"));
-            m.put("fromId", rs.getString("from_id"));
-            m.put("fromid", rs.getString("from_id"));
-            m.put("content", rs.getString("content"));
-            m.put("contentType", rs.getString("content_type"));
-            m.put("timestamp", ((Number) rs.getObject("ts_millis")).longValue());
-            m.put("date", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-                .format(new java.util.Date(((Number) rs.getObject("ts_millis")).longValue())));
-            return m;
-        }, args.toArray()));
+    /** 最近 5 条（会话摘要），字段对齐 contact.vue 摘要与 detail.vue 消费 */
+    private List<Map<String, Object>> recentMessages(String sessionId) {
+        List<Map<String, Object>> msgs = new ArrayList<>(jdbcTemplate.query(
+            "select id, from_user_id, content, content_type, "
+            + "extract(epoch from send_time) * 1000 as ts_millis, client_msg_id "
+            + "from im_message where session_id = ? and del_flag = '0' "
+            + "order by send_time desc, conversation_seq desc nulls last limit 5",
+            (rs, i) -> {
+                long ts = FaImService.parseTs(rs.getObject("ts_millis"));
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("msgId", rs.getString("id"));
+                m.put("id", rs.getString("id"));
+                m.put("fromId", rs.getString("from_user_id"));
+                m.put("fromid", rs.getString("from_user_id"));
+                m.put("cid", rs.getString("client_msg_id"));
+                m.put("content", rs.getString("content"));
+                m.put("contentType", FaImService.contentTypeText(rs.getString("content_type")));
+                m.put("timestamp", ts);
+                m.put("date", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date(ts)));
+                return m;
+            }, sessionId));
         java.util.Collections.reverse(msgs);
         return msgs;
     }
 
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> parseExtra(String json) {
-        if (json == null || json.isBlank()) {
-            return Map.of();
-        }
-        try {
-            return new com.fasterxml.jackson.databind.ObjectMapper().readValue(json, Map.class);
-        } catch (Exception e) {
-            return Map.of();
-        }
+    /** 原生消息行 → appfa 历史报文（字段名/读态语义与旧 im_msg_content 口径一致） */
+    private Map<String, Object> toHistoryVO(String msgId, String fromId, String toUserId, String chatType,
+                                            String content, String contentTypeCode, String isRead,
+                                            String clientMsgId, Object tsMillis, String extDataJson) {
+        long ts = FaImService.parseTs(tsMillis);
+        String createTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date(ts));
+        Map<String, Object> sender = imService.userInfo(fromId);
+        Map<String, Object> ext = imService.readExtData(extDataJson);
+        String contentType = FaImService.contentTypeText(contentTypeCode);
+        // 媒体 URL：原生 ext_data 存 fileUrl，旧报文消费键是 contenturl
+        Object mediaUrl = ext.get("fileUrl");
+
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("msgId", msgId);
+        m.put("id", msgId);
+        m.put("cid", clientMsgId != null ? clientMsgId : ext.get("cid"));
+        m.put("fromId", fromId);
+        m.put("fromid", fromId);
+        m.put("toUserId", toUserId);
+        m.put("type", "group".equals(chatType) ? "group" : "friend");
+        m.put("username", sender.get("name"));
+        m.put("userName", sender.get("name"));
+        m.put("avatar", sender.get("photo"));
+        m.put("content", content);
+        m.put("contentType", contentType);
+        m.put("timestamp", ts);
+        m.put("timesTamp", ts);
+        m.put("createTime", createTime);
+        m.put("date", createTime);
+        // 旧口径 read_state：1=未读，0=已读；原生 is_read 相反
+        m.put("readState", "1".equals(isRead) ? 0 : 1);
+        m.put("contenturl", mediaUrl != null ? mediaUrl : ext.get("contenturl"));
+        m.put("fileName", ext.get("fileName"));
+        m.put("fileSize", ext.get("fileSize"));
+        m.put("videoDuration", ext.get("videoDuration"));
+        m.put("latitude", ext.get("latitude"));
+        m.put("longitude", ext.get("longitude"));
+        m.put("address", ext.get("address"));
+        return m;
+    }
+
+    private Map<String, Object> memberVO(String memberId, String fallbackName, String fallbackAvatar) {
+        Map<String, Object> info = imService.userInfo(memberId);
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", memberId);
+        m.put("username", info.getOrDefault("name", fallbackName));
+        m.put("name", info.getOrDefault("name", fallbackName));
+        m.put("photo", info.get("photo") != null ? info.get("photo") : fallbackAvatar);
+        m.put("avatar", info.get("photo") != null ? info.get("photo") : fallbackAvatar);
+        return m;
     }
 
     private static String str(Object v) {
@@ -437,9 +463,5 @@ public class FaImController {
         m.put(k3, v3);
         m.put(k4, v4);
         return m;
-    }
-
-    private static String nullSafe(Object v) {
-        return v == null ? null : String.valueOf(v);
     }
 }
