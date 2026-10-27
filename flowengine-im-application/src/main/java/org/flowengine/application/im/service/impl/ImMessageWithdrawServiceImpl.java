@@ -3,12 +3,14 @@ package org.flowengine.application.im.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageWithdrawDTO;
+import org.flowengine.application.im.port.ImAppfaPushPort;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,11 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
     private final ImGroupMemberRepository groupMemberRepository;
     private final StringRedisTemplate stringRedisTemplate;
     private final ImRealtimePushService realtimePushService;
+    /**
+     * 20261027-chenweihua：移动端（appfa）实时推送出口。
+     * 用 ObjectProvider 延迟获取：appfa 兼容层未部署时无实现，撤回主链路照常工作（与发消息一致）。
+     */
+    private final ObjectProvider<ImAppfaPushPort> appfaPushPortProvider;
 
     /**
      * 默认撤回时间窗口：2分钟（120秒）
@@ -111,8 +118,9 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
             // 保存更新
             messageRepository.update(message);
 
-            // 推送撤回通知
-            pushWithdrawNotification(msgId, userId, message.getToUserId(), message.getType(), withdrawDTO.reason());
+            // 推送撤回通知（sessionId 用于群聊 to_user_id 缺失时兜底取群ID）
+            pushWithdrawNotification(msgId, userId, message.getToUserId(), message.getType(),
+                withdrawDTO.reason(), message.getSessionId());
 
             log.info("[MessageWithdraw] 消息撤回成功: msgId={}, userId={}, reason={}", 
                     msgId, userId, withdrawDTO.reason());
@@ -268,8 +276,14 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
 
     /**
      * 推送撤回通知
+     * <p>
+     * 20261027-chenweihua：除了 PC 原生实时通道，额外桥接一份到移动端（appfa）通道，
+     * 否则「PC 撤回、手机仍显示原文」只能靠人工刷新。
+     *
+     * @param sessionId 会话ID：群聊时等于群ID，用于 to_user_id 缺失时兜底取对端
      */
-    private void pushWithdrawNotification(String msgId, Long userId, String toUserId, String messageType, String reason) {
+    private void pushWithdrawNotification(String msgId, Long userId, String toUserId, String messageType,
+                                          String reason, String sessionId) {
         try {
             Map<String, Object> notification = Map.of(
                 "type", "message_withdraw",
@@ -281,10 +295,18 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
 
             // 判断是否为群聊消息
             boolean isGroupMessage = "group".equals(messageType) || "groupchat".equals(messageType);
+            // 会话对端：群聊=群ID（原生与兼容层都写进 to_user_id，个别历史数据缺失时回退 session_id），
+            // 私聊=接收者；撤回只允许发送者操作，故操作者永远是「发送方」，对端取 to_user_id 即可
+            String peerId = isGroupMessage
+                ? (toUserId != null && !toUserId.isBlank() ? toUserId : sessionId)
+                : toUserId;
+
+            // 移动端先推：与 PC 通道的推送相互独立，PC 侧异常不影响手机端就地撤回
+            pushToAppfa(msgId, userId, peerId, isGroupMessage);
 
             if (isGroupMessage) {
                 // 群聊：推送给所有群成员（包括发送方）
-                pushToGroupMembers(toUserId, notification);
+                pushToGroupMembers(peerId, notification);
             } else {
                 // 单聊：推送给接收方 + 发信方其它端
                 if (toUserId != null && !toUserId.isBlank()) {
@@ -303,6 +325,23 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
 
         } catch (Exception e) {
             log.error("[MessageWithdraw] 推送撤回通知失败: msgId={}, error={}", msgId, e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 20261027-chenweihua：撤回事件桥接到移动端（appfa）实时通道。
+     * 移动端按 msgId 就地替换原消息，无需重新拉历史；离线用户由轮询/历史接口按 withdraw_time 兜底。
+     */
+    private void pushToAppfa(String msgId, Long userId, String peerId, boolean isGroupMessage) {
+        try {
+            ImAppfaPushPort appfaPushPort = appfaPushPortProvider.getIfAvailable();
+            if (appfaPushPort == null) {
+                return;
+            }
+            appfaPushPort.pushWithdraw(msgId, String.valueOf(userId), peerId,
+                isGroupMessage ? "group" : "friend");
+        } catch (Exception e) {
+            log.warn("[MessageWithdraw] 撤回事件推送移动端失败（轮询兜底）: msgId={}, error={}", msgId, e.getMessage());
         }
     }
 

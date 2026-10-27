@@ -76,8 +76,10 @@ public class FaImTransportController {
         }
 
         Map<String, Object> extras = new LinkedHashMap<>();
-        for (String k : List.of("fileName", "fileSize", "videoDuration", "videoPoster",
-            "latitude", "longitude", "address")) {
+        // 白名单必须覆盖 appfa 全部扩展键：语音时长用 voiceDuration、视频用 videoDuration，
+        // 引用用 quotedMessage；漏一个就会被静默丢弃（曾导致 App 语音恒为 0"）
+        for (String k : List.of("fileName", "fileSize", "duration", "videoDuration", "voiceDuration",
+            "videoPoster", "latitude", "longitude", "address", "quotedMessage", "replyInfo")) {
             if (body.get(k) != null) {
                 extras.put(k, body.get(k));
             }
@@ -90,6 +92,15 @@ public class FaImTransportController {
                 url = content.substring(4, content.length() - 1);
             }
             extras.put("contenturl", url);
+        }
+
+        // 20261027-chenweihua：引用兜底——quotedMessage/replyInfo 已在白名单透传给 FaImService 归一落库；
+        // 个别旧包只带 replyCid（被引用消息ID），补一个只含锚点 id 的引用，至少保留点击定位能力。
+        if (body.get("quotedMessage") == null && body.get("replyInfo") == null) {
+            String replyCid = str(body.get("replyCid"));
+            if (replyCid != null && !replyCid.isBlank()) {
+                extras.put("quotedMessage", Map.of("id", replyCid));
+            }
         }
 
         // 统一写入：原生 im_message + im_session，提交后同时推 PC 与 appfa 实时通道
@@ -126,7 +137,7 @@ public class FaImTransportController {
         if (uid == null || sessionId == null || !sessionId.equals(uid)) {
             return FaResult.fail("040000", "未登录或sessionId不一致");
         }
-        return FaResult.ok(fetchUnread(uid, lastMessageId));
+        return FaResult.ok(fetchUnread(uid, resolveCursorTime(lastMessageId)));
     }
 
     /** 长轮询：GET /fa/api/im/transport/longpoll/messages?sessionId=&lastMessageId= —— 最长挂 25s */
@@ -139,11 +150,13 @@ public class FaImTransportController {
             return FaResult.fail("040000", "未登录或sessionId不一致");
         }
         long deadline = System.currentTimeMillis() + 25_000;
-        List<Map<String, Object>> rows = fetchUnread(uid, lastMessageId);
+        // 游标只解析一次：挂起期间每 2s 重查，反复按主键回查游标时间是纯浪费
+        java.sql.Timestamp cursorTime = resolveCursorTime(lastMessageId);
+        List<Map<String, Object>> rows = fetchUnread(uid, cursorTime);
         // 无消息时挂起轮询：超时返回空数组，appfa LongPollingTransport 拿到 success:true+data:[] 会立即重发起
         while (rows.isEmpty() && System.currentTimeMillis() < deadline) {
             Thread.sleep(2000);
-            rows = fetchUnread(uid, lastMessageId);
+            rows = fetchUnread(uid, cursorTime);
         }
         return FaResult.ok(rows);
     }
@@ -178,44 +191,60 @@ public class FaImTransportController {
     // ==================== 私有工具 ====================
 
     /**
+     * 解析轮询游标：appfa 传的 lastMessageId 是上一次收到的**消息ID**（im_message.id，UUID）。
+     * <p>返回 null 表示游标缺失或查不到（例如 App 升级前残留的会话ID、数字 0）。绝不能让
+     * null 进 WHERE —— 原写法 {@code send_time > (select send_time from im_message where id = ?)}
+     * 在游标非法时子查询为 NULL，整个谓词为 NULL，一条都不返，正是「另一端不立即显示」的根因。
+     */
+    private java.sql.Timestamp resolveCursorTime(String lastMessageId) {
+        if (lastMessageId == null || lastMessageId.isBlank()) {
+            return null;
+        }
+        List<java.sql.Timestamp> found = jdbcTemplate.query(
+            "select send_time from im_message where id = ?", (rs, i) -> rs.getTimestamp(1), lastMessageId);
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    /**
      * 拉取未读消息（数据源：im_message）。
      * 私聊：is_read='0' 的接收消息，拉走即置已读。
      * 群聊：原生按成员维度记录未读（im_group_member.unread_count），消息级没有 is_read，
-     * 因此按 lastMessageId 游标增量拉取；没有游标时不返回群消息（实时由 SSE 覆盖，避免把全部群历史当未读重放）。
+     * 因此按游标增量拉取；游标无效时不返回群消息（实时由 SSE 覆盖，避免把全部群历史当未读重放）。
+     * <p>已撤回的消息照常返回但标记 withdraw：不返回的话接收方拉不到就永远不会置读，
+     * 撤回前已产生的未读红点会一直挂着。
      */
-    private List<Map<String, Object>> fetchUnread(String uid, String lastMessageId) {
+    private List<Map<String, Object>> fetchUnread(String uid, java.sql.Timestamp cursorTime) {
+        // 游标无效时私聊不加时间条件：is_read='0' 本身已把范围收敛在未读消息内
         List<Map<String, Object>> rows = new ArrayList<>(jdbcTemplate.query(
             "select id, from_user_id, to_user_id, chat_type, content, content_type, client_msg_id, ext_data, "
-            + "extract(epoch from send_time) * 1000 as ts_millis "
+            + "withdraw_time, extract(epoch from send_time) * 1000 as ts_millis "
             + "from im_message where del_flag = '0' and chat_type = 'friend' "
             + "and to_user_id = ?::bigint and is_read = '0' "
-            + (lastMessageId != null && !lastMessageId.isBlank()
-                ? "and send_time > (select send_time from im_message where id = ?) " : "")
+            + (cursorTime == null ? "" : "and send_time > ? ")
             + "order by send_time asc limit 50",
             (rs, i) -> toRealtimeVO(rs.getString("id"), rs.getString("from_user_id"),
                 rs.getString("to_user_id"), rs.getString("chat_type"), rs.getString("content"),
                 rs.getString("content_type"), rs.getString("client_msg_id"), rs.getString("ext_data"),
-                rs.getObject("ts_millis")),
-            lastMessageId != null && !lastMessageId.isBlank()
-                ? new Object[]{uid, lastMessageId} : new Object[]{uid}));
+                rs.getObject("ts_millis"), rs.getTimestamp("withdraw_time")),
+            cursorTime == null ? new Object[]{uid} : new Object[]{uid, cursorTime}));
 
-        // 群聊增量（仅在有游标时）
-        if (lastMessageId != null && !lastMessageId.isBlank()) {
+        // 群聊增量（仅在有有效游标时）
+        if (cursorTime != null) {
             List<Map<String, Object>> groupRows = jdbcTemplate.query(
                 "select id, from_user_id, to_user_id, session_id, chat_type, content, content_type, client_msg_id, ext_data, "
-                + "extract(epoch from send_time) * 1000 as ts_millis "
+                + "withdraw_time, extract(epoch from send_time) * 1000 as ts_millis "
                 + "from im_message where del_flag = '0' and chat_type = 'group' "
                 + "and session_id in ("
                 + "  select group_id from im_group_member where user_id = ?::bigint and del_flag = '0' "
                 + "  union "
                 + "  select group_id from im_group_user where cast(user_id as varchar) = ? and delete_type = '0') "
-                + "and send_time > (select send_time from im_message where id = ?) "
+                + "and send_time > ? "
                 + "order by send_time asc limit 50",
                 (rs, i) -> toRealtimeVO(rs.getString("id"), rs.getString("from_user_id"),
                     rs.getString("session_id"), rs.getString("chat_type"), rs.getString("content"),
                     rs.getString("content_type"), rs.getString("client_msg_id"), rs.getString("ext_data"),
-                    rs.getObject("ts_millis")),
-                uid, uid, lastMessageId);
+                    rs.getObject("ts_millis"), rs.getTimestamp("withdraw_time")),
+                uid, uid, cursorTime);
             rows.addAll(groupRows);
         }
 
@@ -242,16 +271,23 @@ public class FaImTransportController {
         return rows;
     }
 
-    /** 原生消息行 → appfa 实时报文（id/toUserId 均为会话对端：私聊=发送者，群聊=groupId） */
+    /** 原生消息行 → appfa 实时报文（id/toUserId 均为会话对端：私聊=发送者，群聊=groupId）
+     *  <p>字段口径与 {@code FaImController#toHistoryVO} 一致：媒体走三级兜底、时长三键同出、引用转 quotedMessage，
+     *  保证「实时收到的」和「刷新后从历史读到的」长得一模一样。 */
     private Map<String, Object> toRealtimeVO(String msgId, String fromId, String toUserId, String chatType,
                                              String content, String contentTypeCode, String clientMsgId,
-                                             String extDataJson, Object tsMillis) {
+                                             String extDataJson, Object tsMillis,
+                                             java.sql.Timestamp withdrawTime) {
         boolean group = "group".equals(chatType);
         String peerId = group ? toUserId : fromId;
         long ts = FaImService.parseTs(tsMillis);
         Map<String, Object> sender = imService.userInfo(fromId);
         Map<String, Object> ext = imService.readExtData(extDataJson);
-        Object mediaUrl = ext.get("fileUrl");
+        // 20261027-chenweihua：撤回只打标不清空原文，撤回态必须外露——否则轮询兜底拉到的撤回消息
+        // 会照常渲染原文，表现为「PC 撤回了手机上还能看」。口径与 toHistoryVO 完全一致。
+        boolean withdrawn = withdrawTime != null;
+        String mediaUrl = withdrawn ? null : FaImService.extMediaUrl(ext, content);
+        Integer duration = withdrawn ? null : FaImService.extDuration(ext);
 
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("msgId", msgId);
@@ -267,15 +303,25 @@ public class FaImTransportController {
         m.put("fromName", sender.get("name"));
         m.put("avatar", sender.get("photo"));
         m.put("fromAvatar", sender.get("photo"));
-        m.put("content", content);
-        m.put("contentType", FaImService.contentTypeText(contentTypeCode));
+        m.put("content", withdrawn ? "[撤回消息]" : content);
+        m.put("contentType", withdrawn ? "withdraw" : FaImService.contentTypeText(contentTypeCode));
         m.put("timestamp", ts);
         m.put("createTime", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date(ts)));
         m.put("readState", 1);
-        m.put("contenturl", mediaUrl != null ? mediaUrl : ext.get("contenturl"));
+        m.put("isWithdrawn", withdrawn ? "1" : "0");
+        m.put("contenturl", mediaUrl);
         m.put("fileUrl", mediaUrl);
         m.put("fileName", ext.get("fileName"));
         m.put("fileSize", ext.get("fileSize"));
+        m.put("duration", duration);
+        m.put("voiceDuration", duration);
+        m.put("videoDuration", duration);
+        m.put("videoPoster", withdrawn ? null : ext.get("videoPoster"));
+        // 20261027-chenweihua：轮询/长轮询报文补引用块，与 SSE、历史三通道口径一致
+        m.put("quotedMessage", withdrawn ? null : FaImService.extQuotedMessage(ext));
+        m.put("latitude", withdrawn ? null : FaImService.extLat(ext));
+        m.put("longitude", withdrawn ? null : FaImService.extLng(ext));
+        m.put("address", withdrawn ? null : FaImService.extAddress(ext));
         return m;
     }
 

@@ -7,6 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.appfa.compat.common.FaAuth;
 import org.flowengine.appfa.compat.common.FaResult;
 import org.flowengine.appfa.compat.service.FaImService;
+import org.flowengine.application.im.dto.MessageWithdrawDTO;
+import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,6 +35,12 @@ public class FaImController {
 
     private final JdbcTemplate jdbcTemplate;
     private final FaImService imService;
+    /**
+     * 20261027-chenweihua：消息撤回复用原生服务。
+     * 权限（仅发送者）、时限（默认 2 分钟）、分布式锁、withdraw_time 落库、
+     * PC + 移动端双通道推送全部与 PC 端同一套实现，避免两端规则漂移。
+     */
+    private final ImMessageWithdrawService withdrawService;
 
     /** 会话列表：GET /fa/admin/mmLayIMData/findListLayimUser（数据源：im_session） */
     @GetMapping("/admin/mmLayIMData/findListLayimUser")
@@ -130,15 +138,18 @@ public class FaImController {
         String sessionId = isGroup ? id : FaImService.buildSessionId(uid, id);
 
         // 倒序取页再翻正（旧实现：limit num 取最近，前端 prepend）
+        // withdraw_time 必须取：撤回只打标不清空 content，不取就会把已撤回消息的原文显示出来。
+        // 注意 im_message 无 status 列，撤回的唯一判据就是 withdraw_time（见 ImMessagePO / V20261020_36）。
         List<Map<String, Object>> rows = new ArrayList<>(jdbcTemplate.query(
             "select id, from_user_id, to_user_id, chat_type, content, content_type, is_read, client_msg_id, "
-            + "extract(epoch from send_time) * 1000 as ts_millis, ext_data "
+            + "extract(epoch from send_time) * 1000 as ts_millis, ext_data, withdraw_time "
             + "from im_message where session_id = ? and del_flag = '0' "
             + "order by send_time desc, conversation_seq desc nulls last limit ? offset ?",
             (rs, i) -> toHistoryVO(rs.getString("id"), rs.getString("from_user_id"),
                 rs.getString("to_user_id"), rs.getString("chat_type"), rs.getString("content"),
                 rs.getString("content_type"), rs.getString("is_read"), rs.getString("client_msg_id"),
-                rs.getObject("ts_millis"), rs.getString("ext_data")),
+                rs.getObject("ts_millis"), rs.getString("ext_data"),
+                rs.getTimestamp("withdraw_time")),
             sessionId, ps, (long) (pn - 1) * ps));
         java.util.Collections.reverse(rows);
 
@@ -371,25 +382,65 @@ public class FaImController {
         return FaResult.ok(Map.of("msgId", msgId));
     }
 
+    /**
+     * 20261027-chenweihua：撤回消息：POST /fa/admin/mmLayIMData/withdrawMessage（body: msgId / reason）
+     * <p>
+     * 落库只打 withdraw_time 标（im_message 无 status 列），历史与轮询接口据此把消息渲染成撤回态；
+     * 实时侧由原生撤回服务经 ImAppfaPushPort 推 withdraw 事件，本端与对端都就地更新，不需重新拉历史。
+     */
+    @PostMapping("/admin/mmLayIMData/withdrawMessage")
+    public FaResult withdrawMessage(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        String uid = FaAuth.currentUserId(request);
+        if (uid == null) {
+            return FaResult.notLogin("用户未登录");
+        }
+        String msgId = str(body.get("msgId"));
+        if (msgId == null || msgId.isBlank()) {
+            return FaResult.fail("110000", "消息ID不能为空");
+        }
+        Long userId;
+        try {
+            userId = Long.valueOf(uid.trim());
+        } catch (NumberFormatException e) {
+            log.warn("[FaIm] 撤回用户ID非法: uid={}", uid);
+            return FaResult.notLogin("用户未登录");
+        }
+        boolean success = withdrawService.withdrawMessage(
+            new MessageWithdrawDTO(msgId.trim(), userId, str(body.get("reason")), null));
+        if (success) {
+            return FaResult.ok().message("撤回成功");
+        }
+        // 原生服务只返回布尔，失败时按判据反查一次给出与 PC 一致的提示
+        if (withdrawService.isWithdrawn(msgId)) {
+            return FaResult.fail("110000", "消息已撤回");
+        }
+        if (!withdrawService.isWithinWithdrawWindow(msgId)) {
+            return FaResult.fail("110000", "超过可撤回时间");
+        }
+        return FaResult.fail("110000", "只能撤回自己的消息");
+    }
+
     // ==================== 私有工具 ====================
 
-    /** 最近 5 条（会话摘要），字段对齐 contact.vue 摘要与 detail.vue 消费 */
+    /** 最近 5 条（会话摘要），字段对齐 contact.vue 摘要与 detail.vue 消费；已撤回的不外露原文 */
     private List<Map<String, Object>> recentMessages(String sessionId) {
         List<Map<String, Object>> msgs = new ArrayList<>(jdbcTemplate.query(
             "select id, from_user_id, content, content_type, "
-            + "extract(epoch from send_time) * 1000 as ts_millis, client_msg_id "
+            + "extract(epoch from send_time) * 1000 as ts_millis, client_msg_id, withdraw_time "
             + "from im_message where session_id = ? and del_flag = '0' "
             + "order by send_time desc, conversation_seq desc nulls last limit 5",
             (rs, i) -> {
                 long ts = FaImService.parseTs(rs.getObject("ts_millis"));
+                boolean withdrawn = rs.getTimestamp("withdraw_time") != null;
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("msgId", rs.getString("id"));
                 m.put("id", rs.getString("id"));
                 m.put("fromId", rs.getString("from_user_id"));
                 m.put("fromid", rs.getString("from_user_id"));
                 m.put("cid", rs.getString("client_msg_id"));
-                m.put("content", rs.getString("content"));
-                m.put("contentType", FaImService.contentTypeText(rs.getString("content_type")));
+                m.put("content", withdrawn ? "[撤回消息]" : rs.getString("content"));
+                m.put("contentType", withdrawn ? "withdraw"
+                    : FaImService.contentTypeText(rs.getString("content_type")));
                 m.put("timestamp", ts);
                 m.put("date", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date(ts)));
                 return m;
@@ -398,17 +449,21 @@ public class FaImController {
         return msgs;
     }
 
-    /** 原生消息行 → appfa 历史报文（字段名/读态语义与旧 im_msg_content 口径一致） */
+    /** 原生消息行 → appfa 历史报文（字段名/读态语义与旧 im_msg_content 口径一致）
+     *  <p>媒体、时长、引用一律走 {@link FaImService} 的多键兜底：PC 写 fileUrl/duration/replyInfo，
+     *  App 写 contenturl/voiceDuration/videoDuration，两端互看时不能因键名不同而丢字段。 */
     private Map<String, Object> toHistoryVO(String msgId, String fromId, String toUserId, String chatType,
                                             String content, String contentTypeCode, String isRead,
-                                            String clientMsgId, Object tsMillis, String extDataJson) {
+                                            String clientMsgId, Object tsMillis, String extDataJson,
+                                            java.sql.Timestamp withdrawTime) {
         long ts = FaImService.parseTs(tsMillis);
         String createTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date(ts));
         Map<String, Object> sender = imService.userInfo(fromId);
         Map<String, Object> ext = imService.readExtData(extDataJson);
-        String contentType = FaImService.contentTypeText(contentTypeCode);
-        // 媒体 URL：原生 ext_data 存 fileUrl，旧报文消费键是 contenturl
-        Object mediaUrl = ext.get("fileUrl");
+        boolean withdrawn = withdrawTime != null;
+        String contentType = withdrawn ? "withdraw" : FaImService.contentTypeText(contentTypeCode);
+        String mediaUrl = withdrawn ? null : FaImService.extMediaUrl(ext, content);
+        Integer duration = withdrawn ? null : FaImService.extDuration(ext);
 
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("msgId", msgId);
@@ -421,7 +476,8 @@ public class FaImController {
         m.put("username", sender.get("name"));
         m.put("userName", sender.get("name"));
         m.put("avatar", sender.get("photo"));
-        m.put("content", content);
+        // 撤回后正文不外露（appfa MessageItem 按 contentType=withdraw 渲染占位文案）
+        m.put("content", withdrawn ? "[撤回消息]" : content);
         m.put("contentType", contentType);
         m.put("timestamp", ts);
         m.put("timesTamp", ts);
@@ -429,13 +485,20 @@ public class FaImController {
         m.put("date", createTime);
         // 旧口径 read_state：1=未读，0=已读；原生 is_read 相反
         m.put("readState", "1".equals(isRead) ? 0 : 1);
-        m.put("contenturl", mediaUrl != null ? mediaUrl : ext.get("contenturl"));
+        m.put("isWithdrawn", withdrawn ? "1" : "0");
+        m.put("contenturl", mediaUrl);
+        m.put("fileUrl", mediaUrl);
         m.put("fileName", ext.get("fileName"));
         m.put("fileSize", ext.get("fileSize"));
-        m.put("videoDuration", ext.get("videoDuration"));
-        m.put("latitude", ext.get("latitude"));
-        m.put("longitude", ext.get("longitude"));
-        m.put("address", ext.get("address"));
+        // 时长三个键同出：appfa 语音读 voiceDuration、视频读 videoDuration，PC 用 duration
+        m.put("duration", duration);
+        m.put("voiceDuration", duration);
+        m.put("videoDuration", duration);
+        m.put("videoPoster", withdrawn ? null : ext.get("videoPoster"));
+        m.put("quotedMessage", withdrawn ? null : FaImService.extQuotedMessage(ext));
+        m.put("latitude", withdrawn ? null : FaImService.extLat(ext));
+        m.put("longitude", withdrawn ? null : FaImService.extLng(ext));
+        m.put("address", withdrawn ? null : FaImService.extAddress(ext));
         return m;
     }
 

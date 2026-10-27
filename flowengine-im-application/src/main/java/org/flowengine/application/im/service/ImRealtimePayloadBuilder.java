@@ -82,6 +82,15 @@ public final class ImRealtimePayloadBuilder {
         if (message.getDuration() != null && message.getDuration() > 0) {
             payload.put("duration", message.getDuration());
         }
+        // 20261027-chenweihua：引用回复字段透传。此前实时推送体（WS/SSE/轮询共用）丢引用信息，
+        // 接收端要刷新拉历史才显示引用块。嵌套 replyInfo 为主口径，扁平两键是老协议兜底。
+        if (message.getReplyInfo() != null) {
+            payload.put("replyInfo", message.getReplyInfo());
+        }
+        if (message.getReplyMsgId() != null && !message.getReplyMsgId().isBlank()) {
+            payload.put("replyMsgId", message.getReplyMsgId());
+            payload.put("replyContent", message.getReplyContent() != null ? message.getReplyContent() : "");
+        }
         return payload;
     }
 }

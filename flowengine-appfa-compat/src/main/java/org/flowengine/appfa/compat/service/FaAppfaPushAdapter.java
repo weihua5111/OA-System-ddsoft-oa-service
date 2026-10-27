@@ -39,10 +39,20 @@ public class FaAppfaPushAdapter implements ImAppfaPushPort {
                 extras.put("fileSize", message.getFileSize());
             }
             if (message.getDuration() != null && message.getDuration() > 0) {
-                extras.put("videoDuration", message.getDuration());
+                // 时长三键同值：App 语音读 voiceDuration、视频读 videoDuration，原生 PC 读 duration
+                int duration = message.getDuration();
+                extras.put("duration", duration);
+                extras.put("voiceDuration", duration);
+                extras.put("videoDuration", duration);
             }
             if (message.getFileUrl() != null && !message.getFileUrl().isBlank()) {
                 extras.put("contenturl", message.getFileUrl());
+            }
+            // 20261027-chenweihua：PC 的引用回复桥接到 appfa 时转成 quotedMessage 口径
+            // （键名映射 + 聊天记录摘要），否则移动端实时收到的 PC 回复消息没有引用块
+            Map<String, Object> quoted = FaImService.toQuotedMessage(message.getReplyInfo());
+            if (quoted != null) {
+                extras.put("quotedMessage", quoted);
             }
             publisher.publish(message.getFromId(), message.getToUserId(), type,
                 message.getContent(), message.getContentType(), message.getMsgId(),
@@ -50,6 +60,27 @@ public class FaAppfaPushAdapter implements ImAppfaPushPort {
         } catch (Exception e) {
             // 移动端推送失败不影响 PC 主链路（移动端轮询/长轮询兜底）
             log.warn("[FaAppfaPush] 推送失败: msgId={}, err={}", message.getMsgId(), e.getMessage());
+        }
+    }
+
+    @Override
+    public void pushWithdraw(String msgId, String operatorId, String peerId, String chatType) {
+        if (msgId == null || msgId.isBlank() || operatorId == null || operatorId.isBlank()
+            || peerId == null || peerId.isBlank()) {
+            return;
+        }
+        try {
+            String type = "group".equals(chatType) ? "group" : "friend";
+            // 撤回事件复用「发消息」的推送器：受众扇出（群推全员、私聊推双方）与普通消息完全一致，
+            // 差异只在报文本身——contentType 置 withdraw、正文换成占位文案，
+            // 移动端（im-payload.normalizeMessage）据此清空媒体/时长/引用并渲染撤回样式。
+            Map<String, Object> extras = new LinkedHashMap<>();
+            extras.put("isWithdrawn", "1");
+            publisher.publish(operatorId, peerId, type, "[撤回消息]", "withdraw", msgId, msgId,
+                extras, System.currentTimeMillis());
+        } catch (Exception e) {
+            // 同 push：移动端推送失败不影响撤回主流程，轮询/历史查询按 withdraw_time 兜底
+            log.warn("[FaAppfaPush] 撤回推送失败: msgId={}, err={}", msgId, e.getMessage());
         }
     }
 }

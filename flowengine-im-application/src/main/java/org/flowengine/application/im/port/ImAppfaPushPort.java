@@ -20,4 +20,18 @@ public interface ImAppfaPushPort {
      * @param chatType friend / group
      */
     void push(MessageDTO message, String chatType);
+
+    /**
+     * 20261027-chenweihua：推送一条「撤回事件」到移动端实时通道。
+     * <p>
+     * 移动端按 msgId 就地把原消息替换成撤回占位（不重新拉历史），因此撤回必须与发消息
+     * 走同一套受众扇出：私聊推「对方 + 操作者其它端」，群聊推「全体群成员」。
+     * 不在线用户静默跳过，由轮询/历史查询（withdraw_time）兜底。
+     *
+     * @param msgId      被撤回的消息 ID（im_message.id）
+     * @param operatorId 执行撤回的用户 ID（即撤回者视角下的 fromId）
+     * @param peerId     会话对端：私聊=接收者 userId，群聊=groupId
+     * @param chatType   friend / group
+     */
+    void pushWithdraw(String msgId, String operatorId, String peerId, String chatType);
 }

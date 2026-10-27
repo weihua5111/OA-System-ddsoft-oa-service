@@ -129,8 +129,17 @@ public class FaImService {
         message.setFileUrl(mediaUrl != null ? mediaUrl : str(safeExtras.get("contenturl")));
         message.setFileName(str(safeExtras.get("fileName")));
         message.setFileSize(toLong(safeExtras.get("fileSize")));
-        message.setDuration(toDuration(safeExtras.get("videoDuration")));
-        message.setExtendData(buildExtendData(cid, safeExtras));
+        // 时长三键兼容：PC 用 duration、App 语音用 voiceDuration、App 视频用 videoDuration
+        message.setDuration(toDuration(firstNonNull(
+            safeExtras.get("duration"), safeExtras.get("videoDuration"), safeExtras.get("voiceDuration"))));
+        // 20261027-chenweihua：引用回复归一为原生 replyInfo 口径，同时落 quote_id/quote_content 持久列，
+        // 与 PC 原生发送链路的数据结构完全一致（历史接口 replyMsgId/replyContent 取自这两列）。
+        Map<String, Object> replyInfo = normalizeReplyInfo(safeExtras);
+        if (replyInfo != null) {
+            message.setQuoteId(str(replyInfo.get("msgId")));
+            message.setQuoteContent(str(replyInfo.get("content")));
+        }
+        message.setExtendData(buildExtendData(cid, safeExtras, replyInfo));
         message.setCreateBy(fromId);
         message.setCreateTime(LocalDateTime.now());
         message.setConversationSeq(messageRepository.getNextConversationSeq(sessionId));
@@ -166,7 +175,14 @@ public class FaImService {
                                 ImMessage message, Map<String, Object> sender) {
         try {
             boolean group = "group".equals(chatType);
+            // 20261027-chenweihua：引用信息随 DTO 透传——PC 实时推送体（ImRealtimePayloadBuilder）
+            // 与 appfa SSE 都要带上，否则接收端实时消息没有引用块、刷新后才有。
+            Map<String, Object> ext = readExtData(message.getExtendData());
+            Object rawReplyInfo = ext.get("replyInfo");
             MessageDTO dto = MessageDTO.builder()
+                .replyMsgId(message.getQuoteId())
+                .replyContent(message.getQuoteContent())
+                .replyInfo(rawReplyInfo)
                 .msgId(msgId)
                 .conversationSeq(message.getConversationSeq())
                 .fromId(fromId)
@@ -197,8 +213,15 @@ public class FaImService {
             }
 
             // appfa 通道（SSE 在线即推，离线靠 poll/longpoll 兜底）
+            // 推送体的 quotedMessage 用摘要化后的版本（聊天记录只留标题），与轮询/历史口径一致
+            Map<String, Object> pubExtras = extras;
+            Map<String, Object> quoted = toQuotedMessage(rawReplyInfo);
+            if (quoted != null) {
+                pubExtras = new LinkedHashMap<>(extras);
+                pubExtras.put("quotedMessage", quoted);
+            }
             realtimePublisher.publish(fromId, peerId, chatType, content, contentType,
-                cid, msgId, extras, timestamp);
+                cid, msgId, pubExtras, timestamp);
         } catch (Exception e) {
             // 推送失败不影响已入库的消息（移动端有轮询兜底，PC 有离线补拉）
             log.warn("[FaIm] 双端实时推送失败: msgId={}, err={}", msgId, e.getMessage());
@@ -315,6 +338,104 @@ public class FaImService {
         }
     }
 
+    // ==================== 读取侧 ext_data 归一（历史/实时两个 VO 共用，杜绝键名漂移） ====================
+
+    /**
+     * 媒体 URL 三级兜底：原生 {@code fileUrl} →兼容层 {@code contenturl} → {@code content} 解包。
+     * App 自己发的消息只写了 contenturl、PC 发的写的是 fileUrl，任一端都必须能取到，否则裂图/文件打不开。
+     */
+    public static String extMediaUrl(Map<String, Object> ext, String content) {
+        Object url = firstNonNull(ext.get("fileUrl"), ext.get("contenturl"));
+        if (url != null && !String.valueOf(url).isBlank()) {
+            return String.valueOf(url);
+        }
+        return unwrapMedia(content);
+    }
+
+    /**
+     * 时长三键兜底：{@code duration}（PC/原生列）→ {@code videoDuration}（App 视频）→ {@code voiceDuration}（App 语音）。
+     * 返回 null 表示无时长信息，由前端按 0 处理。
+     */
+    public static Integer extDuration(Map<String, Object> ext) {
+        Object v = firstNonNull(ext.get("duration"), ext.get("videoDuration"), ext.get("voiceDuration"));
+        Long parsed = toLong(v);
+        return parsed == null ? null : parsed.intValue();
+    }
+
+    /**
+     * 引用信息 → appfa 消费口径 {@code quotedMessage}（id/fromName/content/contentType）。
+     * PC 写的是 replyInfo（msgId/username），故此处做一次键名映射，无引用返回 null。
+     */
+    public static Map<String, Object> extQuotedMessage(Map<String, Object> ext) {
+        return toQuotedMessage(ext.get("replyInfo"));
+    }
+
+    /** replyInfo（Map 或 null）→ appfa quotedMessage；聊天记录被引用时 content 只留标题摘要 */
+    public static Map<String, Object> toQuotedMessage(Object raw) {
+        if (!(raw instanceof Map<?, ?> map) || map.isEmpty()) {
+            return null;
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> info = (Map<String, Object>) map;
+        Object msgId = firstNonNull(info.get("msgId"), info.get("messageId"), info.get("cid"));
+        Object content = info.get("content");
+        if (msgId == null && content == null) {
+            return null;
+        }
+        Object contentType = firstNonNull(info.get("contentType"), "TEXT");
+        Map<String, Object> quoted = new LinkedHashMap<>();
+        quoted.put("id", msgId == null ? "" : String.valueOf(msgId));
+        quoted.put("content", digestQuotedContent(contentType, content));
+        quoted.put("contentType", contentType);
+        quoted.put("fromName", firstNonNull(info.get("username"), info.get("fromName"), ""));
+        return quoted;
+    }
+
+    /**
+     * 20261027-chenweihua：被引用的「多选转发」聊天记录 content 是合并转发大 JSON
+     * （{@code [MERGE_FORWARD]{...}} 或 {@code {"title":...}}），引用块直出整段报文会显示错乱，
+     * 这里只取标题做摘要；contentType 可能在旧数据里丢失（写死 TEXT），故同时按内容特征兜底识别。
+     */
+    public static String digestQuotedContent(Object contentType, Object content) {
+        String text = content == null ? "" : String.valueOf(content).trim();
+        String type = contentType == null ? "TEXT" : String.valueOf(contentType).toUpperCase();
+        boolean merge = "MERGE_FORWARD".equals(type) || "5".equals(type)
+            || text.startsWith("[MERGE_FORWARD]") || text.startsWith("{\"title\":");
+        if (!merge) {
+            return text;
+        }
+        String json = text.startsWith("[MERGE_FORWARD]") ? text.substring("[MERGE_FORWARD]".length()).trim() : text;
+        java.util.regex.Matcher m = MERGE_TITLE_PATTERN.matcher(json);
+        return m.find() ? m.group(1) : "[聊天记录]";
+    }
+
+    /** 合并转发 JSON 中的标题（title 字段总是最先序列化，正则取值免去为摘要引入 JSON 解析开销） */
+    private static final java.util.regex.Pattern MERGE_TITLE_PATTERN =
+        java.util.regex.Pattern.compile("\"title\"\\s*:\\s*\"([^\"]+)\"");
+
+    /** 经纬度兜底：原生写 lat/lng，兼容层写 latitude/longitude */
+    public static Object extLat(Map<String, Object> ext) {
+        return firstNonNull(ext.get("latitude"), ext.get("lat"));
+    }
+
+    public static Object extLng(Map<String, Object> ext) {
+        return firstNonNull(ext.get("longitude"), ext.get("lng"));
+    }
+
+    public static Object extAddress(Map<String, Object> ext) {
+        return firstNonNull(ext.get("address"), ext.get("locationName"));
+    }
+
+    /** 取第一个非 null 值 */
+    public static Object firstNonNull(Object... values) {
+        for (Object v : values) {
+            if (v != null) {
+                return v;
+            }
+        }
+        return null;
+    }
+
     // ==================== 私有工具 ====================
 
     /** 媒体消息 URL：优先 contenturl 扩展，其次 img[URL] 解包；非媒体返回 null */
@@ -323,24 +444,34 @@ public class FaImService {
         if (url != null && !String.valueOf(url).isBlank()) {
             return String.valueOf(url);
         }
+        return unwrapMedia(content);
+    }
+
+    /** {@code img[URL]} 包装文本解包为裸 URL；非包装格式原样返回 */
+    private static String unwrapMedia(String content) {
         if (content != null && content.startsWith("img[") && content.endsWith("]")) {
             return content.substring(4, content.length() - 1);
         }
         return null;
     }
 
-    /** 落扩展字段：cid 之外的业务扩展（文件信息/时长/经纬度）原样保留 */
-    private String buildExtendData(String cid, Map<String, Object> extras) {
+    /** 落扩展字段：cid 之外的业务扩展（文件信息/时长/经纬度/引用）原样保留。
+     *  引用统一成原生口径的 replyInfo（PC 写读同键），App 的 quotedMessage 在此转换，两端历史互相可见。
+     *  replyInfo 由调用方归一一次后传入（同一份数据还要写 quote_id/quote_content，不重复解析）。 */
+    private String buildExtendData(String cid, Map<String, Object> extras, Map<String, Object> replyInfo) {
         Map<String, Object> ext = new LinkedHashMap<>();
         if (cid != null && !cid.isBlank()) {
             ext.put("cid", cid);
         }
-        for (String key : List.of("fileName", "fileSize", "videoDuration", "videoPoster",
-            "latitude", "longitude", "address", "contenturl")) {
+        for (String key : List.of("fileName", "fileSize", "duration", "videoDuration", "voiceDuration",
+            "videoPoster", "latitude", "longitude", "address", "contenturl")) {
             Object v = extras.get(key);
             if (v != null) {
                 ext.put(key, v);
             }
+        }
+        if (replyInfo != null) {
+            ext.put("replyInfo", replyInfo);
         }
         if (ext.isEmpty()) {
             return null;
@@ -350,6 +481,36 @@ public class FaImService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * 引用信息归一为原生口径 {@code {msgId, content, contentType, username}}。
+     * 兼容两种入参：PC 直接给 replyInfo；App 给 quotedMessage（键名 id/fromName）。
+     * 二者都缺则返回 null（普通消息不写该键）。
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> normalizeReplyInfo(Map<String, Object> extras) {
+        Object raw = firstNonNull(extras.get("replyInfo"), extras.get("quotedMessage"));
+        if (!(raw instanceof Map<?, ?> map) || map.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> src = (Map<String, Object>) map;
+        Object msgId = firstNonNull(src.get("msgId"), src.get("messageId"), src.get("id"), src.get("cid"));
+        Object content = src.get("content");
+        if (msgId == null && content == null) {
+            return null;
+        }
+        Map<String, Object> info = new LinkedHashMap<>();
+        if (msgId != null) {
+            info.put("msgId", String.valueOf(msgId));
+        }
+        info.put("content", content == null ? "" : String.valueOf(content));
+        info.put("contentType", firstNonNull(src.get("contentType"), "TEXT"));
+        Object name = firstNonNull(src.get("username"), src.get("fromName"), src.get("userName"));
+        if (name != null) {
+            info.put("username", String.valueOf(name));
+        }
+        return info;
     }
 
     /** 事务提交后执行；无事务时直接执行 */
