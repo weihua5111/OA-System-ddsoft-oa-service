@@ -8,16 +8,20 @@ import org.flowengine.appfa.compat.common.FaAuth;
 import org.flowengine.appfa.compat.common.FaResult;
 import org.flowengine.appfa.compat.service.FaImService;
 import org.flowengine.application.im.dto.MessageWithdrawDTO;
+import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
+import org.flowengine.application.im.service.ImReadRecordService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 20261027-chenweihua-appfa IM 会话与历史。
@@ -41,6 +45,15 @@ public class FaImController {
      * PC + 移动端双通道推送全部与 PC 端同一套实现，避免两端规则漂移。
      */
     private final ImMessageWithdrawService withdrawService;
+    /**
+     * 20261027-chenweihua：已读复用原生服务（同撤回复用思路）。
+     * setUnread 标已读委托原生 markAsRead：消息置读 → 读游标 → Redis 未读清零 →
+     * 历史缓存失效 → 回执落库（im_message_read_receipt）→ PC/App 双通道推送，
+     * 一套实现两端语义一致，不再各自维护一份「只清角标不写回执」的残缺逻辑。
+     */
+    private final ImMessageApplicationService imMessageService;
+    /** 20261027-chenweihua：已读记录查询（App「已读详情/未读详情」弹框数据源） */
+    private final ImReadRecordService readRecordService;
 
     /** 会话列表：GET /fa/admin/mmLayIMData/findListLayimUser（数据源：im_session） */
     @GetMapping("/admin/mmLayIMData/findListLayimUser")
@@ -219,11 +232,12 @@ public class FaImController {
         return FaResult.ok().message("设置成功");
     }
 
-    /** 已读/未读标记：GET /fa/admin/mmLayIMData/setUnread?toUserId=&readStatus=&msgId= */
+    /** 已读/未读标记：GET /fa/admin/mmLayIMData/setUnread?toUserId=&readStatus=&msgId=&chatType= */
     @GetMapping("/admin/mmLayIMData/setUnread")
     public FaResult setUnread(@RequestParam(required = false) String toUserId,
                               @RequestParam(required = false, defaultValue = "0") String readStatus,
                               @RequestParam(required = false) String msgId,
+                              @RequestParam(required = false) String chatType,
                               HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
         if (uid == null) {
@@ -232,21 +246,28 @@ public class FaImController {
         if (toUserId == null || toUserId.isBlank()) {
             return FaResult.fail("110000", "参数缺失");
         }
-        // 判断该对端是群还是人：群会话的 group_id=toUserId，私聊会话的 target_user_id=toUserId
-        String sessionType = jdbcTemplate.query(
-            "select session_type from im_session where owner_id = ?::varchar and del_flag = '0' "
-            + "and (target_user_id = ? or group_id = ?) order by update_time desc nulls last limit 1",
-            rs -> rs.next() ? rs.getString(1) : null, uid, toUserId, toUserId);
-        boolean isGroup = "group".equals(sessionType);
+        // 判断该对端是群还是人：优先用入参 chatType（App 本就持有会话类型，省一次 DB 查询）；
+        // 缺省按旧报文回查 im_session：群会话 group_id=toUserId，私聊 target_user_id=toUserId
+        boolean isGroup;
+        if (chatType != null && !chatType.isBlank()) {
+            isGroup = "group".equals(chatType);
+        } else {
+            String sessionType = jdbcTemplate.query(
+                "select session_type from im_session where owner_id = ?::varchar and del_flag = '0' "
+                + "and (target_user_id = ? or group_id = ?) order by update_time desc nulls last limit 1",
+                rs -> rs.next() ? rs.getString(1) : null, uid, toUserId, toUserId);
+            isGroup = "group".equals(sessionType);
+        }
 
         if ("0".equals(readStatus)) {
-            // 标已读：私聊把对端发来的未读消息逐条置读；群聊清会话与成员级未读（消息级群已读按成员维度统计）
-            if (!isGroup) {
-                jdbcTemplate.update(
-                    "update im_message set is_read = '1', read_time = now() "
-                    + "where to_user_id = ?::bigint and from_user_id = ?::bigint and is_read = '0' and del_flag = '0'",
-                    uid, toUserId);
-            } else {
+            // 20261027-chenweihua：标已读委托原生 markAsRead（与 PC 同一实现）——
+            // 消息置读 → 读游标 → Redis 未读清零 → 历史缓存失效 → 回执落 im_message_read_receipt
+            // → 单点推送 msg_state 给发送方（PC SSE + App SSE 双通道），对方端上即时显示「已读」。
+            // 原「只清角标、不写回执、不推事件」的旧 SQL 分支废弃。
+            imMessageService.markAsRead(uid, toUserId, isGroup ? "group" : "friend");
+            // 角标必须继续落表：App 会话列表（findListLayimUser）读的是 im_session/im_group_member 的
+            // unread_count 列，原生 markAsRead 只清 Redis 缓存不写这两列，缺了会角标残留
+            if (isGroup) {
                 jdbcTemplate.update(
                     "update im_group_member set unread_count = 0 "
                     + "where group_id = ? and user_id = ?::bigint and del_flag = '0'", toUserId, uid);
@@ -308,22 +329,7 @@ public class FaImController {
         if (uid == null) {
             return FaResult.notLogin("用户未登录");
         }
-        // 原生表：im_group_member（新群/PC 建的群）
-        List<Map<String, Object>> members = new ArrayList<>(jdbcTemplate.query(
-            "select cast(m.user_id as varchar) as user_id, m.user_name, m.avatar "
-            + "from im_group_member m where m.group_id = ? and m.del_flag = '0' "
-            + "order by m.join_time nulls last, m.create_time",
-            (rs, i) -> memberVO(rs.getString("user_id"), rs.getString("user_name"), rs.getString("avatar")),
-            id));
-        if (members.isEmpty()) {
-            // 旧表兜底：历史 appfa 群成员只存 im_group_user
-            members = new ArrayList<>(jdbcTemplate.query(
-                "select cast(gu.user_id as varchar) as user_id, gu.user_name, gu.user_avatar as avatar "
-                + "from im_group_user gu where gu.group_id = ? and gu.delete_type = '0' "
-                + "order by gu.position desc, gu.create_date",
-                (rs, i) -> memberVO(rs.getString("user_id"), rs.getString("user_name"), rs.getString("avatar")),
-                id));
-        }
+        List<Map<String, Object>> members = groupMembers(id);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("list", members);
         data.put("appListJson", "[]");
@@ -420,7 +426,198 @@ public class FaImController {
         return FaResult.fail("110000", "只能撤回自己的消息");
     }
 
+    /**
+     * 20261027-chenweihua：批量已读计数：GET /fa/admin/mmLayIMData/getMsgReadStatus?ids=a,b,c
+     * <p>
+     * App 聊天气泡的「已读x/未读y」真实计数来源（替代旧版写死的 19 人假设）。
+     * 只统计「自己发出」的消息（已读态对发送者才有意义），与原生 getMsgReadInfo 同口径、
+     * 同 200 条上限；数据全部来自 im_message_read_receipt（setUnread 委托原生 markAsRead 后落库）。
+     * <p>
+     * 计数规则：
+     * 1. 私聊：对方读过即全读 → unread = readCount > 0 ? 0 : 1（总数恒为 1）；
+     * 2. 群聊：App 端没有群成员名册，未读数必须由后端算好 →
+     *    unread = max(0, 群成员总数 − 已读人数 − 1)，减 1 是排除发送者本人。
+     * 已读人数按读者去重（回执本身幂等），并防御性剔除发送者自己。
+     * <p>
+     * 返回 data = [{msgId, readCount, unreadCount}]，无回执/非本人消息不在结果里。
+     */
+    @GetMapping("/admin/mmLayIMData/getMsgReadStatus")
+    public FaResult getMsgReadStatus(@RequestParam(required = false) String ids, HttpServletRequest request) {
+        String uid = FaAuth.currentUserId(request);
+        if (uid == null) {
+            return FaResult.notLogin("用户未登录");
+        }
+        if (ids == null || ids.isBlank()) {
+            return FaResult.ok(List.of());
+        }
+        // 拆分 + 去重 + 限量（与原生 MAX_READ_INFO_BATCH 同上限，防止超大 IN 拖垮库）
+        List<String> msgIds = new ArrayList<>();
+        for (String raw : ids.split(",")) {
+            String id = raw.trim();
+            if (id.isEmpty() || msgIds.contains(id)) {
+                continue;
+            }
+            msgIds.add(id);
+            if (msgIds.size() >= 200) {
+                break;
+            }
+        }
+        if (msgIds.isEmpty()) {
+            return FaResult.ok(List.of());
+        }
+        // 只回自己发出的消息（from_user_id 入条件，越权查看他人消息回执在此直接隔绝）
+        String placeholders = String.join(",", java.util.Collections.nCopies(msgIds.size(), "?"));
+        List<Object> args = new ArrayList<>(msgIds.size() + 1);
+        args.add(uid);
+        args.addAll(msgIds);
+        List<Map<String, Object>> rows = jdbcTemplate.query(
+            "select id, chat_type, to_user_id from im_message "
+            + "where from_user_id = ?::bigint and del_flag = '0' and id in (" + placeholders + ")",
+            (rs, i) -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("msgId", rs.getString("id"));
+                m.put("chatType", "group".equals(rs.getString("chat_type")) ? "group" : "friend");
+                m.put("toUserId", rs.getString("to_user_id"));
+                return m;
+            }, args.toArray());
+        if (rows.isEmpty()) {
+            return FaResult.ok(List.of());
+        }
+
+        // 一次批量取全部回执（MGET/单条 SQL），逐条查会把本接口打成 N+1
+        List<String> foundIds = rows.stream().map(r -> (String) r.get("msgId")).toList();
+        Map<String, List<Map<String, Object>>> readersByMsg = readRecordService.listReadersBatch(foundIds);
+        // 群成员总数按 groupId 缓存：同群多条消息只查一次名册
+        Map<String, Integer> groupTotalCache = new LinkedHashMap<>();
+        List<Map<String, Object>> result = new ArrayList<>(rows.size());
+        for (Map<String, Object> row : rows) {
+            String msgId = (String) row.get("msgId");
+            List<Map<String, Object>> readers =
+                readersByMsg.getOrDefault(msgId, List.of());
+            int readCount = 0;
+            for (Map<String, Object> r : readers) {
+                String readerId = str(r.get("userId"));
+                if (readerId != null && !readerId.equals(uid)) {
+                    readCount++;
+                }
+            }
+            int unread;
+            if ("group".equals(row.get("chatType"))) {
+                String groupId = str(row.get("toUserId"));
+                int total = groupTotalCache.computeIfAbsent(groupId == null ? "" : groupId,
+                    k -> k.isEmpty() ? 0 : imService.groupMemberIds(k).size());
+                unread = Math.max(0, total - readCount - 1);
+            } else {
+                unread = readCount > 0 ? 0 : 1;
+            }
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("msgId", msgId);
+            item.put("readCount", readCount);
+            item.put("unreadCount", unread);
+            result.add(item);
+        }
+        return FaResult.ok(result);
+    }
+
+    /**
+     * 20261027-chenweihua：单条消息已读/未读明细：GET /fa/admin/mmLayIMData/getMsgReadDetail?msgId=
+     * <p>
+     * App 点击自己发出的气泡弹出的「已读/未读」名单数据源（替代旧版写死的假人名）。
+     * 仅消息发送者可查（from_user_id 条件即权限校验）；返回：
+     * data = {readList:[{id,name,avatar,readTime(yyyy-MM-dd HH:mm)}], unreadList:[{id,name,avatar}]}
+     * <p>
+     * 名单口径：
+     * 1. readList 来自 im_message_read_receipt（按阅读时间升序），人名/头像缺失时按用户表兜底；
+     * 2. 群聊 unreadList = 群名册 − 已读名单 − 发送者本人；
+     * 3. 私聊对方只有 1 人：未读则 unreadList=[对方]，已读则置空。
+     */
+    @GetMapping("/admin/mmLayIMData/getMsgReadDetail")
+    public FaResult getMsgReadDetail(@RequestParam(required = false) String msgId,
+                                     HttpServletRequest request) {
+        String uid = FaAuth.currentUserId(request);
+        if (uid == null) {
+            return FaResult.notLogin("用户未登录");
+        }
+        if (msgId == null || msgId.isBlank()) {
+            return FaResult.fail("110000", "消息ID不能为空");
+        }
+        // from_user_id 条件同时承担权限：看不了别人消息的回执明细
+        List<Map<String, Object>> rows = jdbcTemplate.query(
+            "select chat_type, to_user_id from im_message "
+            + "where id = ? and from_user_id = ?::bigint and del_flag = '0'",
+            (rs, i) -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("chatType", "group".equals(rs.getString("chat_type")) ? "group" : "friend");
+                m.put("toUserId", rs.getString("to_user_id"));
+                return m;
+            }, msgId.trim(), uid);
+        if (rows.isEmpty()) {
+            return FaResult.fail("110000", "消息不存在或只能查看自己发送的消息");
+        }
+        boolean isGroup = "group".equals(rows.get(0).get("chatType"));
+        String peerId = str(rows.get(0).get("toUserId"));
+
+        // 已读名单：剔除发送者自己（防御异常回执数据），id 用读者 userId（弹框 key/头像兜底都靠它）
+        SimpleDateFormat timeFmt = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+        List<Map<String, Object>> readList = new ArrayList<>();
+        Set<String> readerIds = new HashSet<>();
+        for (Map<String, Object> r : readRecordService.listReaders(msgId.trim())) {
+            String readerId = str(r.get("userId"));
+            if (readerId == null || readerId.equals(uid)) {
+                continue;
+            }
+            readerIds.add(readerId);
+            Map<String, Object> item = memberVO(readerId, str(r.get("userName")), str(r.get("userAvatar")));
+            Object ts = r.get("readTime");
+            long millis = ts instanceof Number n ? n.longValue() : 0L;
+            item.put("readTime", millis > 0 ? timeFmt.format(new Date(millis)) : "");
+            readList.add(item);
+        }
+
+        List<Map<String, Object>> unreadList = new ArrayList<>();
+        if (isGroup && peerId != null) {
+            // 群聊：名册 − 已读 − 自己（App 无成员名册，未读名单必须由后端给全量）
+            for (Map<String, Object> member : groupMembers(peerId)) {
+                String memberId = str(member.get("id"));
+                if (memberId == null || memberId.equals(uid) || readerIds.contains(memberId)) {
+                    continue;
+                }
+                unreadList.add(member);
+            }
+        } else if (!isGroup && readList.isEmpty() && peerId != null) {
+            // 私聊：对方仅 1 人，未读名单就是他自己
+            unreadList.add(memberVO(peerId, null, null));
+        }
+
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("readList", readList);
+        data.put("unreadList", unreadList);
+        return FaResult.ok(data);
+    }
+
     // ==================== 私有工具 ====================
+
+    /**
+     * 20261027-chenweihua：群成员名册（getGroupUserAll 与已读明细共用）。
+     * 原生表优先：im_group_member（新群/PC 建的群）；空则旧表兜底：im_group_user（历史 appfa 群）。
+     */
+    private List<Map<String, Object>> groupMembers(String groupId) {
+        List<Map<String, Object>> members = new ArrayList<>(jdbcTemplate.query(
+            "select cast(m.user_id as varchar) as user_id, m.user_name, m.avatar "
+            + "from im_group_member m where m.group_id = ? and m.del_flag = '0' "
+            + "order by m.join_time nulls last, m.create_time",
+            (rs, i) -> memberVO(rs.getString("user_id"), rs.getString("user_name"), rs.getString("avatar")),
+            groupId));
+        if (members.isEmpty()) {
+            members = new ArrayList<>(jdbcTemplate.query(
+                "select cast(gu.user_id as varchar) as user_id, gu.user_name, gu.user_avatar as avatar "
+                + "from im_group_user gu where gu.group_id = ? and gu.delete_type = '0' "
+                + "order by gu.position desc, gu.create_date",
+                (rs, i) -> memberVO(rs.getString("user_id"), rs.getString("user_name"), rs.getString("avatar")),
+                groupId));
+        }
+        return members;
+    }
 
     /** 最近 5 条（会话摘要），字段对齐 contact.vue 摘要与 detail.vue 消费；已撤回的不外露原文 */
     private List<Map<String, Object>> recentMessages(String sessionId) {
@@ -483,8 +680,9 @@ public class FaImController {
         m.put("timesTamp", ts);
         m.put("createTime", createTime);
         m.put("date", createTime);
-        // 旧口径 read_state：1=未读，0=已读；原生 is_read 相反
-        m.put("readState", "1".equals(isRead) ? 0 : 1);
+        // 20261027-chenweihua：readState 统一原生口径（is_read 与 readState 同向：1=已读、0=未读），
+        // 与 PC 历史接口、实时推送体三处一致；App 端「已读/未读」展示直接消费此值
+        m.put("readState", "1".equals(isRead) ? 1 : 0);
         m.put("isWithdrawn", withdrawn ? "1" : "0");
         m.put("contenturl", mediaUrl);
         m.put("fileUrl", mediaUrl);

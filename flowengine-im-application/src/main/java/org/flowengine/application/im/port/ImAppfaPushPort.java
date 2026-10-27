@@ -34,4 +34,21 @@ public interface ImAppfaPushPort {
      * @param chatType   friend / group
      */
     void pushWithdraw(String msgId, String operatorId, String peerId, String chatType);
+
+    /**
+     * 20261027-chenweihua：推送一条「已读回执事件」到移动端实时通道。
+     * <p>
+     * 与 PC 原生 pushReadReceipt 同口径：<b>只单点推给 receiptTarget 一人</b>（私聊=消息接收方即读者
+     * 的对端，群聊=该批消息最后一条的发送者），绝不能群推全员，否则无关成员会误标已读。
+     * 报文用 contentType='msg_state' 判别（compat 实时报文 type 键被会话类型 friend/group 占用，
+     * 不能像 PC 那样用 type='msg_state'），App 端据此把本地消息就地置为已读。
+     * 不在线用户静默跳过，由历史查询 readState 兜底。
+     *
+     * @param readerId      执行已读的用户 ID（回执事件里的 fromId，即「谁读了」）
+     * @param receiptTarget 回执接收人（单点推送目标）：私聊=对方 userId，群聊=末条消息发送者
+     * @param peerId        会话对端：私聊=对方 userId，群聊=groupId
+     * @param chatType      friend / group
+     * @param endMsgId      已读覆盖到的末条消息 ID（群聊按该时间点批量命中）
+     */
+    void pushReadReceipt(String readerId, String receiptTarget, String peerId, String chatType, String endMsgId);
 }

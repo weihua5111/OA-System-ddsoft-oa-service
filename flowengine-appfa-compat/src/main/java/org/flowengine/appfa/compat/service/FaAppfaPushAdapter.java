@@ -83,4 +83,28 @@ public class FaAppfaPushAdapter implements ImAppfaPushPort {
             log.warn("[FaAppfaPush] 撤回推送失败: msgId={}, err={}", msgId, e.getMessage());
         }
     }
+
+    @Override
+    public void pushReadReceipt(String readerId, String receiptTarget, String peerId,
+                                String chatType, String endMsgId) {
+        if (readerId == null || readerId.isBlank() || receiptTarget == null || receiptTarget.isBlank()
+            || peerId == null || peerId.isBlank() || endMsgId == null || endMsgId.isBlank()) {
+            return;
+        }
+        try {
+            boolean isGroup = "group".equals(chatType);
+            // 会话对端按「接收者视角」构造：群聊=groupId（App 端 groupHint 防串群），
+            // 私聊=读者 userId（接收方的对端即读者本人），与 resolveRealtimePeerId 匹配口径一致
+            String peerForPayload = isGroup ? peerId : readerId;
+            Map<String, Object> extras = new LinkedHashMap<>();
+            // endMsgId：已读覆盖到的末条消息，App 端群聊按该消息的时间点批量命中本地消息
+            extras.put("endMsgId", endMsgId);
+            publisher.publishState(readerId, receiptTarget, peerForPayload,
+                isGroup ? "group" : "friend", endMsgId, extras, System.currentTimeMillis());
+        } catch (Exception e) {
+            // 回执推送失败不影响已读主流程（PC/App 双端），接收方靠历史 readState 兜底
+            log.warn("[FaAppfaPush] 已读回执推送失败: readerId={}, endMsgId={}, err={}",
+                readerId, endMsgId, e.getMessage());
+        }
+    }
 }

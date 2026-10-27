@@ -609,8 +609,24 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
     @Override
     public void markAsRead(String fromUserId, String type) {
+        // PC 主链路：读者取 Sa-Token 登录上下文，逻辑统一收敛到 3 参重载（避免两套已读实现漂移）
         Long userId = getCurrentUserId();
         if (userId == null) return;
+        markAsRead(String.valueOf(userId), fromUserId, type);
+    }
+
+    @Override
+    public void markAsRead(String readerUserId, String fromUserId, String type) {
+        // 20261027-chenweihua：显式读者重载，供 /fa 兼容层（appfa 移动端）委托调用；
+        // 非数字读者 ID 直接跳过（防御式，不影响 PC 主链路）
+        if (readerUserId == null || readerUserId.isBlank()) return;
+        Long userId;
+        try {
+            userId = Long.parseLong(readerUserId.trim());
+        } catch (NumberFormatException e) {
+            log.warn("[Message] 标记已读跳过：readerUserId 非法 {}", readerUserId);
+            return;
+        }
         String userIdStr = String.valueOf(userId);
         String chatType = normalizeChatType(type);
         log.info("[Message] 标记已读: userId={}, fromUserId={}, type={}", userIdStr, fromUserId, chatType);
@@ -764,6 +780,13 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             boolean delivered = realtimePushService.pushToUser(receiptTarget, readStateMsg);
             log.info("[Message] 已读回执已推送: reader={}, target={}, endCid={}, online={}",
                     readerId, receiptTarget, endCid, delivered);
+
+            // 20261027-chenweihua：桥接移动端 appfa SSE 通道（同为单点推送，受众与 PC 回执一致），
+            // App 端收到 contentType=msg_state 事件即就地标记已读，无需重拉历史
+            ImAppfaPushPort appfaPort = appfaPushPortProvider.getIfAvailable();
+            if (appfaPort != null) {
+                appfaPort.pushReadReceipt(readerId, receiptTarget, peerId, chatType, endCid);
+            }
         } catch (Exception e) {
             log.warn("[Message] 已读回执推送失败（不影响已读主流程）: reader={}, peer={}, err={}",
                     readerId, peerId, e.getMessage());

@@ -29,6 +29,19 @@ public interface ImMessageApplicationService {
 
     void markAsRead(String fromUserId, String type);
 
+    /**
+     * 20261027-chenweihua：指定读者用户的已读重载（供 /fa 兼容层委托调用）。
+     * <p>
+     * 2 参版本从 Sa-Token 上下文取当前登录用户，PC 主链路可用；
+     * appfa-compat 的上下文口径不同，必须显式传入读者 ID 才能复用同一套
+     * 「消息置读 → 回执落库 → 双通道推送」逻辑，避免两套已读实现漂移。
+     *
+     * @param readerUserId 执行已读的用户 ID（读者）
+     * @param fromUserId   会话对端：私聊=对方 userId，群聊=groupId（与 2 参版本口径一致）
+     * @param type         friend / group
+     */
+    void markAsRead(String readerUserId, String fromUserId, String type);
+
     void withdrawMessage(String msgId);
 
     long getUnreadCount();
