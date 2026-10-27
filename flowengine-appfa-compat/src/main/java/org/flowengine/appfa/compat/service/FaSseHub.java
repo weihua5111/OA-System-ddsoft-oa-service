@@ -4,7 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,8 +65,13 @@ public class FaSseHub {
             // appfa SSETransport 对 type==='connected' 只刷新心跳不派发，首帧用它确认建连
             emitter.send(SseEmitter.event().name("message").data(
                 "{\"type\":\"connected\",\"sessionId\":\"" + sessionId + "\"}"));
-        } catch (IOException e) {
+        } catch (Exception e) {
+            // 20261027-chenweihua：首帧写失败不只有 IOException —— 客户端在握手后立刻断开时
+            // Spring 会抛 AsyncRequestNotUsableException，emitter 已被收尾时还会抛
+            // IllegalStateException("ResponseBodyEmitter has already completed")。
+            // 这些都属于「这条连接已不可用」，必须就地移除并吞掉，否则会冒到 MVC 层刷 ERROR 堆栈。
             remove.run();
+            log.debug("[FaSseHub] 建连首帧发送失败 sessionId={}: {}", sessionId, e.getMessage());
         }
         return emitter;
     }
