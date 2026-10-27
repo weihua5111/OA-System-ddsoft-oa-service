@@ -31,7 +31,17 @@ public class FaExceptionHandler {
 
     @ExceptionHandler(IllegalStateException.class)
     public FaResult handleIllegalState(IllegalStateException e) {
-        return FaResult.fail("110000", e.getMessage() == null ? "服务状态异常" : e.getMessage());
+        // 20261027-chenweihua：SSE 同一 sessionId 新连接顶掉旧连接时，旧 emitter 已被 complete()，
+        // Spring 在收尾该异步请求时会抛 ResponseBodyEmitter has already completed。
+        // 此时流式响应已提交、也无法再写 JSON 报文，返回 null（无响应体）并只留 DEBUG，
+        // 否则兜底 handler 二次写响应失败，反而刷出 "Failure in @ExceptionHandler" 错误堆栈。
+        String msg = e.getMessage();
+        if ((msg != null && msg.contains("ResponseBodyEmitter has already completed"))
+                || ClientDisconnectUtils.isClientDisconnect(e)) {
+            log.debug("[FaException] 流式响应已结束，忽略: {}", msg);
+            return null;
+        }
+        return FaResult.fail("110000", msg == null ? "服务状态异常" : msg);
     }
 
     @ExceptionHandler(Exception.class)

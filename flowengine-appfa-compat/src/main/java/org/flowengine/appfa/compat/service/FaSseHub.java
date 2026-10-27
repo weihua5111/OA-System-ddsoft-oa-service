@@ -5,17 +5,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 /**
  * 20261027-chenweihua-appfa SSE 消息推送中枢（自 srjeeping TransportController 的内存连接表迁移）。
  * 单实例内存态即可：appfa 轮询/长轮询/SSE 三通道共用同一注册表，消息入库后按 sessionId 推送。
  * 容量与超时对齐旧实现（最大 1000 连接、3 小时超时、15s 心跳——appfa SSETransport 心跳超时阈值 35s）。
+ *
+ * <p><b>同一 sessionId 允许多条连接</b>：用户可能同时开着多个浏览器标签页/多台设备，
+ * 旧实现「后来者顶掉前者」会让两个客户端每 3 秒互相踢下线（前端无限重连、日志刷屏、
+ * 且任一方都可能收不到推送）。现在同一 sessionId 注册一组 emitter，推送时广播给全部连接，
+ * 断开的连接各自在完成/超时/写失败时移除。</p>
  */
 @Slf4j
 @Service
@@ -24,8 +30,8 @@ public class FaSseHub {
     private static final int MAX_CONNECTIONS = 1000;
     private static final long SSE_TIMEOUT_MS = 3 * 60 * 60 * 1000L;
 
-    /** sessionId(=userId) → emitter；同端重连后者顶掉前者 */
-    private final Map<String, SseEmitter> emitters = new ConcurrentHashMap<>();
+    /** sessionId(=userId) → 该用户的全部在线连接（同一账号多标签/多设备并行） */
+    private final Map<String, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
     private final ScheduledExecutorService heartbeat =
         Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "fa-sse-heartbeat");
@@ -42,52 +48,68 @@ public class FaSseHub {
             throw new IllegalStateException("SSE连接数已达上限");
         }
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
-        SseEmitter old = emitters.put(sessionId, emitter);
-        if (old != null) {
-            try {
-                old.complete();
-            } catch (Exception ignored) {
-                // 旧连接收尾失败不影响顶替
+        List<SseEmitter> list = emitters.computeIfAbsent(sessionId, k -> new CopyOnWriteArrayList<>());
+        list.add(emitter);
+
+        // 连接结束时（正常完成/超时/异常）只移除自己这一条，不影响同账号其它连接
+        Runnable remove = () -> {
+            list.remove(emitter);
+            if (list.isEmpty()) {
+                emitters.remove(sessionId, list);
             }
-        }
-        emitter.onCompletion(() -> emitters.remove(sessionId, emitter));
-        emitter.onTimeout(() -> emitters.remove(sessionId, emitter));
-        emitter.onError(e -> emitters.remove(sessionId, emitter));
+        };
+        emitter.onCompletion(remove);
+        emitter.onTimeout(remove);
+        emitter.onError(e -> remove.run());
+
         try {
             // appfa SSETransport 对 type==='connected' 只刷新心跳不派发，首帧用它确认建连
             emitter.send(SseEmitter.event().name("message").data(
                 "{\"type\":\"connected\",\"sessionId\":\"" + sessionId + "\"}"));
         } catch (IOException e) {
-            emitters.remove(sessionId, emitter);
+            remove.run();
         }
         return emitter;
     }
 
     /** 向指定会话推送 JSON 文本；无连接静默跳过（轮询通道兜底） */
     public void push(String sessionId, String json) {
-        SseEmitter emitter = emitters.get(sessionId);
-        if (emitter == null) {
+        List<SseEmitter> list = emitters.get(sessionId);
+        if (list == null || list.isEmpty()) {
             return;
         }
-        try {
-            emitter.send(SseEmitter.event().name("message").data(json));
-        } catch (Exception e) {
-            emitters.remove(sessionId, emitter);
-            log.debug("[FaSseHub] 推送失败移除连接 sessionId={}: {}", sessionId, e.getMessage());
+        for (SseEmitter emitter : list) {
+            try {
+                emitter.send(SseEmitter.event().name("message").data(json));
+            } catch (Exception e) {
+                // 推送失败说明该连接已失效：移除它，其余连接继续
+                list.remove(emitter);
+                log.debug("[FaSseHub] 推送失败移除连接 sessionId={}: {}", sessionId, e.getMessage());
+            }
+        }
+        if (list.isEmpty()) {
+            emitters.remove(sessionId, list);
         }
     }
 
     public boolean isOnline(String sessionId) {
-        return emitters.containsKey(sessionId);
+        List<SseEmitter> list = emitters.get(sessionId);
+        return list != null && !list.isEmpty();
     }
 
     private void sendHeartbeat() {
-        emitters.forEach((sid, emitter) -> {
-            try {
-                emitter.send(SseEmitter.event().name("message")
-                    .data("{\"type\":\"heartbeat\",\"time\":" + System.currentTimeMillis() + "}"));
-            } catch (Exception e) {
-                emitters.remove(sid, emitter);
+        long now = System.currentTimeMillis();
+        String payload = "{\"type\":\"heartbeat\",\"time\":" + now + "}";
+        emitters.forEach((sid, list) -> {
+            for (SseEmitter emitter : list) {
+                try {
+                    emitter.send(SseEmitter.event().name("message").data(payload));
+                } catch (Exception e) {
+                    list.remove(emitter);
+                }
+            }
+            if (list.isEmpty()) {
+                emitters.remove(sid, list);
             }
         });
     }
