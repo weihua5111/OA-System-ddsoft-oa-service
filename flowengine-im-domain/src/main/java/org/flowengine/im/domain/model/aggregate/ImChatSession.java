@@ -100,9 +100,30 @@ public class ImChatSession implements Serializable {
     public String getDelFlag() { return delFlag; }
     public void setDelFlag(String delFlag) { this.delFlag = delFlag; }
     public String getIsTop() { return isTop; }
-    public void setIsTop(String isTop) { this.isTop = isTop; }
+
+    /**
+     * 20261028-陈伟华-修复置顶不回显：
+     * im_session 表落库的是字符标志位 is_top / is_muted，而 {@link #isTop()} / {@link #isNotDisturb()}
+     * 读的是整型状态位 topStatus / muteStatus，两条轨道此前互不同步——
+     * 仓储读库（convertToDomain）只灌字符串，导致状态位恒为 null，列表接口的 top 恒为 false，
+     * 库里明明已置顶也看不出来。
+     * 现以字符串标志位为唯一入库口径：赋值字符串的同时推导出状态位，
+     * 读库路径与新建会话路径（ImChatSessionWriter 直接 set "0"）自动收敛，无需改仓储与建会话代码。
+     */
+    public void setIsTop(String isTop) {
+        this.isTop = isTop;
+        this.topStatus = "1".equals(isTop) ? 1 : 0;
+    }
+
     public String getIsMuted() { return isMuted; }
-    public void setIsMuted(String isMuted) { this.isMuted = isMuted; }
+
+    /**
+     * 20261028-陈伟华-修复静音不回显：与 {@link #setIsTop(String)} 同理，同步推导 muteStatus。
+     */
+    public void setIsMuted(String isMuted) {
+        this.isMuted = isMuted;
+        this.muteStatus = "1".equals(isMuted) ? 1 : 0;
+    }
 
     public String getUserId() { return ownerId != null ? String.valueOf(ownerId) : null; }
     public String getToUserId() { return chatType != null && chatType == 1 ? null : sessionId; }
@@ -155,10 +176,22 @@ public class ImChatSession implements Serializable {
         this.showStatus = 0;
     }
 
+    /**
+     * 20261028-陈伟华-修复静音设置不生效：
+     * 此前只改状态位 muteStatus，而仓储 convertToPO 落库读的是 isMuted，
+     * 结果 setNotDisturb 后 updateById 写回的仍是读库时的旧值，im_session.is_muted 零变化。
+     * 现两个字段一并赋值，保证状态位与入库标志位一致。
+     */
     public void setNotDisturb(boolean enabled) {
         this.muteStatus = enabled ? 1 : 0;
+        this.isMuted = enabled ? "1" : "0";
     }
 
+    /**
+     * 20261028-陈伟华-置顶/取消置顶：状态位与入库标志位一并赋值（同 {@link #setNotDisturb(boolean)}）。
+     * topingTime 仅作内存排序语义保留——im_session 表无 toping_time 列，
+     * 列表排序由 ImSessionMapper.xml 的 ORDER BY is_top DESC, last_message_time DESC 保证，故不落库。
+     */
     public void setIsTop(boolean top) {
         this.topStatus = top ? 1 : 0;
         this.isTop = top ? "1" : "0";
