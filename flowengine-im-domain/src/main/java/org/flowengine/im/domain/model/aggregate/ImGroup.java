@@ -118,7 +118,7 @@ public class ImGroup {
 
     public boolean isMember(String userId) {
         return members.stream()
-            .anyMatch(m -> m.getUserId() != null && m.getUserId().equals(userId) && !m.isDeleteType());
+            .anyMatch(m -> m.isSameUser(userId) && !m.isDeleteType());
     }
 
     public boolean hasMember(String userId) {
@@ -135,17 +135,17 @@ public class ImGroup {
 
     public void addMember(ImGroupMember member) {
         if (member == null) return;
-        if (!hasMember(member.getUserId())) {
+        if (!hasMember(ImGroupMember.toUserIdText(member.getUserId()))) {
             this.members.add(member);
         }
     }
 
     public void removeMember(String userId) {
-        this.members.removeIf(m -> m.getUserId() != null && m.getUserId().equals(userId));
+        this.members.removeIf(m -> m.isSameUser(userId));
     }
 
     public ImGroupMember getMember(String userId) {
-        return members.stream().filter(m -> userId.equals(m.getUserId())).findFirst().orElse(null);
+        return members.stream().filter(m -> m.isSameUser(userId)).findFirst().orElse(null);
     }
 
     public List<ImGroupMember> getActiveMembers() {
@@ -157,7 +157,7 @@ public class ImGroup {
     }
 
     public boolean isAdmin(String userId) {
-        return members.stream().anyMatch(m -> userId.equals(m.getUserId()) && m.getPosition() == GroupPosition.ADMIN && !m.isDeleteType());
+        return members.stream().anyMatch(m -> m.isSameUser(userId) && m.getPosition() == GroupPosition.ADMIN && !m.isDeleteType());
     }
 
     public boolean isOwnerOrAdmin(String userId) {
@@ -165,23 +165,23 @@ public class ImGroup {
     }
 
     public void setAsAdmin(String userId) {
-        members.stream().filter(m -> userId.equals(m.getUserId())).findFirst().ifPresent(ImGroupMember::setAsAdmin);
+        members.stream().filter(m -> m.isSameUser(userId)).findFirst().ifPresent(ImGroupMember::setAsAdmin);
     }
 
     public void removeAdmin(String userId) {
-        members.stream().filter(m -> userId.equals(m.getUserId())).findFirst().ifPresent(m -> m.setPosition(GroupPosition.MEMBER));
+        members.stream().filter(m -> m.isSameUser(userId)).findFirst().ifPresent(m -> m.setPosition(GroupPosition.MEMBER));
     }
 
     public boolean isMuted(String userId) {
-        return members.stream().filter(m -> userId.equals(m.getUserId())).findFirst().map(ImGroupMember::isEstoppel).orElse(false);
+        return members.stream().filter(m -> m.isSameUser(userId)).findFirst().map(ImGroupMember::isEstoppel).orElse(false);
     }
 
     public void muteMember(String userId, LocalDateTime until) {
-        members.stream().filter(m -> userId.equals(m.getUserId())).findFirst().ifPresent(m -> m.mute(until));
+        members.stream().filter(m -> m.isSameUser(userId)).findFirst().ifPresent(m -> m.mute(until));
     }
 
     public void unmuteMember(String userId) {
-        members.stream().filter(m -> userId.equals(m.getUserId())).findFirst().ifPresent(ImGroupMember::unmute);
+        members.stream().filter(m -> m.isSameUser(userId)).findFirst().ifPresent(ImGroupMember::unmute);
     }
 
     public boolean hasApp(String appCode) {

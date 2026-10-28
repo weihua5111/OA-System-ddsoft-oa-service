@@ -21,7 +21,8 @@ public class ImGroupMemberConverterImpl implements ImGroupMemberConverter {
         ImGroupMember domain = new ImGroupMember();
         domain.setId(po.getId());
         domain.setGroupId(po.getGroupId());
-        domain.setUserId(po.getUserId() == null ? null : String.valueOf(po.getUserId()));
+        // 20261028-chenweihua：PO 与领域 userId 同为 Long（对齐 im_group_member.user_id bigint），直接赋值免转换。
+        domain.setUserId(po.getUserId());
         domain.setUserName(po.getUserName());
         domain.setAvatar(po.getAvatar());
         domain.setNickname(po.getNickname());
@@ -50,7 +51,7 @@ public class ImGroupMemberConverterImpl implements ImGroupMemberConverter {
         ImGroupMemberPO po = new ImGroupMemberPO();
         po.setId(domain.getId());
         po.setGroupId(domain.getGroupId());
-        po.setUserId(parseLong(domain.getUserId()));
+        po.setUserId(domain.getUserId());
         po.setUserName(domain.getUserName());
         po.setAvatar(domain.getAvatar());
         po.setNickname(domain.getNickname());
@@ -101,16 +102,5 @@ public class ImGroupMemberConverterImpl implements ImGroupMemberConverter {
             case "2" -> "admin";
             default -> "member";
         };
-    }
-
-    private Long parseLong(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        try {
-            return Long.valueOf(value);
-        } catch (NumberFormatException ignored) {
-            return null;
-        }
     }
 }

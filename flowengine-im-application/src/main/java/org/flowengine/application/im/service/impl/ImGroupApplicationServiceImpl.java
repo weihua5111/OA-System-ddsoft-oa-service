@@ -80,7 +80,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // 添加创建者为群主
         ImGroupMember owner = ImGroupMember.join(
             groupId,
-            String.valueOf(currentUserId),
+            currentUserId,
             getCurrentUsername(),
             null,
             GroupPosition.OWNER
@@ -97,12 +97,14 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         if (memberIds != null && !memberIds.trim().isEmpty()) {
             String[] ids = memberIds.split(",");
             for (String memberId : ids) {
-                String trimmedId = memberId.trim();
-                if (!trimmedId.isEmpty() && !trimmedId.equals(String.valueOf(currentUserId))) {
+                // 20261028-chenweihua：入参是逗号分隔的 ID 串，这里一次性解析成 Long；
+                // 解析失败（空串、非数字）返回 null 直接跳过，避免脏 ID 落库时再抛异常。
+                Long memberUserId = parseUserId(memberId);
+                if (memberUserId != null && !memberUserId.equals(currentUserId)) {
                     ImGroupMember member = ImGroupMember.join(
                         groupId,
-                        trimmedId,
-                        "用户" + trimmedId, // 实际应从用户服务获取
+                        memberUserId,
+                        "用户" + memberUserId, // 实际应从用户服务获取
                         null,
                         GroupPosition.MEMBER
                     );
@@ -116,7 +118,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
         // 预热成员缓存（创建后立刻可供推送/未读使用）
         Set<String> allMemberIds = groupRepository.findMembersByGroupId(groupId).stream()
-                .map(ImGroupMember::getUserId)
+                .map(m -> ImGroupMember.toUserIdText(m.getUserId()))
                 .filter(id -> id != null && !id.isBlank())
                 .collect(Collectors.toSet());
         groupMemberCacheService.cacheGroupMembers(groupId, allMemberIds);
@@ -143,7 +145,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             List<ImGroupMember> members = groupRepository.findMembersByGroupId(groupId);
             // 更新缓存
             Set<String> currentMemberIds = members.stream()
-                .map(ImGroupMember::getUserId)
+                .map(m -> ImGroupMember.toUserIdText(m.getUserId()))
+                .filter(id -> id != null && !id.isBlank())
                 .collect(Collectors.toSet());
             groupMemberCacheService.cacheGroupMembers(groupId, currentMemberIds);
             return members.stream()
@@ -154,7 +157,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // 缓存未命中，查询数据库并缓存
         List<ImGroupMember> members = groupRepository.findMembersByGroupId(groupId);
         Set<String> memberIds = members.stream()
-            .map(ImGroupMember::getUserId)
+            .map(m -> ImGroupMember.toUserIdText(m.getUserId()))
+            .filter(id -> id != null && !id.isBlank())
             .collect(Collectors.toSet());
         groupMemberCacheService.cacheGroupMembers(groupId, memberIds);
         
@@ -174,7 +178,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         }
         List<ImGroupMember> members = groupRepository.findMembersByGroupId(groupId);
         Set<String> ids = members.stream()
-                .map(ImGroupMember::getUserId)
+                // 20261028-chenweihua：成员 ID 内部口径为 Long，缓存/下游契约仍是字符串集合，统一走 toUserIdText 出口。
+                .map(m -> ImGroupMember.toUserIdText(m.getUserId()))
                 .filter(id -> id != null && !id.isBlank())
                 .collect(Collectors.toSet());
         if (!ids.isEmpty()) {
@@ -223,7 +228,13 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
         for (int i = 0; i < ids.length; i++) {
             String memberId = ids[i].trim();
-            if (memberId.isEmpty()) continue;
+            // 20261028-chenweihua：user_id 列是 bigint，先解析再走后续判断——
+            // 非法 ID（空串 / 非数字）直接跳过，省掉一次注定为假的 exists 查询。
+            Long memberUserId = parseUserId(memberId);
+            if (memberUserId == null) {
+                log.warn("[Group] 成员 ID 非法，跳过: groupId={}, memberId={}", groupId, memberId);
+                continue;
+            }
 
             // 检查是否已存在
             if (memberRepository.existsInGroup(groupId, memberId)) {
@@ -237,7 +248,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
             ImGroupMember member = ImGroupMember.join(
                 groupId,
-                memberId,
+                memberUserId,
                 memberName,
                 null,
                 GroupPosition.MEMBER
@@ -490,6 +501,28 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         }
     }
 
+    /**
+     * 把外部传入的用户 ID 文本解析成领域口径的 Long。
+     * 20261028-chenweihua：im_group_member.user_id 是 bigint，成员 ID 以逗号分隔串进来的
+     * （建群、加群成员）必须先解析再落库，否则 MyBatis-Plus 会用 StringTypeHandler 走 setString，
+     * PostgreSQL 直接报 SQLState 42804（varchar 表达式赋给 bigint，无隐式 cast）→ 接口 500。
+     * 与仓储层 parseLong 同口径：空串 / 非数字返回 null，调用方据此跳过脏 ID，避免注定失败的 SQL。
+     */
+    private Long parseUserId(String value) {
+        if (value == null) {
+            return null;
+        }
+        String text = value.trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     private GroupDTO toGroupDTO(ImGroup g) {
         return new GroupDTO(
             g.getGroupId(),
@@ -516,7 +549,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         if (groupId == null || groupId.isBlank()) return;
         try {
             List<String> memberIds = groupRepository.findMembersByGroupId(groupId).stream()
-                    .map(ImGroupMember::getUserId)
+                    // 20261028-chenweihua：SSE 白名单与集群广播按字符串用户 ID 传输，这里统一转换口径。
+                    .map(m -> ImGroupMember.toUserIdText(m.getUserId()))
                     .filter(id -> id != null && !id.isBlank())
                     .distinct()
                     .collect(Collectors.toList());
@@ -543,7 +577,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     private GroupDTO.GroupMemberDTO toGroupMemberDTO(ImGroupMember m) {
         return new GroupDTO.GroupMemberDTO(
             m.getGroupId(),
-            m.getUserId(),
+            // 20261028-chenweihua：GroupMemberDTO.userId 对外是字符串（前端 JSON 精度考虑），领域侧 Long 在此收口。
+            ImGroupMember.toUserIdText(m.getUserId()),
             m.getUserName(),
             m.getAvatar(),
             m.getPosition() != null ? m.getPosition().code() : "3",

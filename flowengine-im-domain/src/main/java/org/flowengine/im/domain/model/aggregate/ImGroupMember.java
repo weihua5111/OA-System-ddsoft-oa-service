@@ -22,7 +22,23 @@ public class ImGroupMember implements Serializable {
     @TableId
     private String id;
     private String groupId;
-    private String userId;
+    /**
+     * 成员用户 ID，落库到 {@code im_group_member.user_id}。
+     *
+     * <p>20261028-chenweihua：类型由 String 收敛为 Long，与库列 {@code bigint NOT NULL} 对齐。
+     * 本聚合自带 MyBatis-Plus 注解，并被 {@code BaseMapper<ImGroupMember>} 直接用于
+     * insert / updateById（见 {@code ImGroupMemberRepositoryImpl#save} 与
+     * {@code ImGroupRepositoryImpl#addMember}）。字段是 String 时 MP 选 StringTypeHandler
+     * 走 {@code setString}，PostgreSQL 不接受把 varchar 表达式赋给 bigint 列，
+     * 报 SQLState 42804，于是「建群 / 加群成员 / 改群角色」整条写路径必然 500；
+     * 而读路径走 resultMap 的 {@code getString} 一直能成功，所以线上表现为「查得到、写不进」。
+     *
+     * <p>对齐方向沿用 {@code ImGroupMemberMapper.xml} 里已确立的政策：出现类型不一致时改两边
+     * 让其对齐，而不是在 SQL 里 CAST（那会废掉 idx_group_member_user 索引）。
+     * 同仓库其余口径本来就是 Long（{@code ImGroupMemberPO.userId}、Mapper 自写方法入参、
+     * {@code ImMessagePO.fromUserId/toUserId}），本次是收敛最后一处 String 残留。
+     */
+    private Long userId;
     private String userName;
     private String avatar;
     private String nickname;
@@ -68,7 +84,7 @@ public class ImGroupMember implements Serializable {
 
     public ImGroupMember() {}
 
-    public static ImGroupMember join(String groupId, String userId, String userName, String userAvatar, GroupPosition position) {
+    public static ImGroupMember join(String groupId, Long userId, String userName, String userAvatar, GroupPosition position) {
         ImGroupMember member = new ImGroupMember();
         member.groupId = groupId;
         member.userId = userId;
@@ -81,11 +97,32 @@ public class ImGroupMember implements Serializable {
         return member;
     }
 
+    /**
+     * 用户 ID 的文本口径。
+     * <p>对外（DTO、Redis 成员缓存、SSE 白名单、前端 JSON）一律用字符串，避免 JS 精度丢失；
+     * 对内（数据库、领域比较）用 Long。转换只有这一个入口，null 原样透传。
+     */
+    public static String toUserIdText(Long userId) {
+        return userId == null ? null : String.valueOf(userId);
+    }
+
+    /**
+     * 判断本成员是否就是指定用户。
+     * <p>{@code userId} 是 Long，而调用方（HTTP 层、缓存、前端）普遍持 String。
+     * 跨口径直接写 {@code Long.equals(String)} / {@code String.equals(Long)} 是能编译的
+     * {@code Object.equals}，但结果恒为 false，会让 isMember / isAdmin / 禁言等权限判定
+     * 静默失效。所有「成员 ID 比较」必须走本方法。
+     */
+    public boolean isSameUser(String uid) {
+        String text = toUserIdText(userId);
+        return text != null && text.equals(uid);
+    }
+
     public boolean isDeleteType() {
         return "1".equals(delFlag) || "true".equalsIgnoreCase(delFlag);
     }
 
-    public String getUserId() { return userId; }
+    public Long getUserId() { return userId; }
     public String getUserName() { return userName; }
 
     /**
@@ -164,7 +201,7 @@ public class ImGroupMember implements Serializable {
 
     public void setId(String id) { this.id = id; }
     public void setGroupId(String groupId) { this.groupId = groupId; }
-    public void setUserId(String userId) { this.userId = userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
     public void setUserName(String userName) { this.userName = userName; }
     public void setAvatar(String avatar) { this.avatar = avatar; }
     public void setNickname(String nickname) { this.nickname = nickname; }

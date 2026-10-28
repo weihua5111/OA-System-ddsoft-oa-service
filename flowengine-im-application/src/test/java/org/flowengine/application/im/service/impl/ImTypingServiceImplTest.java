@@ -74,9 +74,10 @@ class ImTypingServiceImplTest {
         ImGroupMember m1 = mock(ImGroupMember.class);
         ImGroupMember m2 = mock(ImGroupMember.class);
         ImGroupMember m3 = mock(ImGroupMember.class);
-        when(m1.getUserId()).thenReturn("100");
-        when(m2.getUserId()).thenReturn("200");
-        when(m3.getUserId()).thenReturn("300");
+        // 20261028-chenweihua：ImGroupMember.userId 已对齐库列 bigint，改为 Long 口径 mock。
+        when(m1.getUserId()).thenReturn(100L);
+        when(m2.getUserId()).thenReturn(200L);
+        when(m3.getUserId()).thenReturn(300L);
         when(groupMemberRepository.findByGroupId("g1")).thenReturn(List.of(m1, m2, m3));
 
         typingService.startTyping("100", "g1", "group");

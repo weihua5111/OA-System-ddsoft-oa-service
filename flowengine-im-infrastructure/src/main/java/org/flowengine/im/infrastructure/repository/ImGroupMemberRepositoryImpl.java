@@ -34,7 +34,8 @@ public class ImGroupMemberRepositoryImpl implements ImGroupMemberRepository {
     @Override
     public List<String> findMemberIdsByGroupId(String groupId) {
         return memberMapper.selectByGroupId(groupId).stream()
-            .map(ImGroupMember::getUserId)
+            // 20261028-chenweihua：领域侧 userId 已对齐库列 bigint（Long），对外契约仍是字符串 ID，统一出口转换。
+            .map(m -> ImGroupMember.toUserIdText(m.getUserId()))
             .toList();
     }
 
