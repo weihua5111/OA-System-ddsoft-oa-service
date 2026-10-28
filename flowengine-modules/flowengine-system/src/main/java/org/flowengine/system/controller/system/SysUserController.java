@@ -147,7 +147,20 @@ public class SysUserController extends BaseController {
      * @param userId 用户ID
      */
     @SaCheckPermission("system:user:query")
-    @GetMapping(value = {"/", "/{userId}"})
+    // 20261022-chenweihua 修复：路径必须约束成纯数字（\\d+）。
+    //
+    // 原来的 @GetMapping({"/", "/{userId}"}) 里 userId 没有正则约束，Spring 会拿
+    // `/system/user/**` 下**任意**单段路径去匹配它。于是凡是前端调了一个后端
+    // 并不存在、但恰好挂在 /system/user/ 下的 GET 端点，就会掉进这个方法，
+    // 然后拿 "info" / "settings" 这种字符串去转 Long → MethodArgumentTypeMismatchException
+    // → GlobalExceptionHandler 打 ERROR「请求参数类型不匹配'/system/user/info'」。
+    //
+    // 现象上这非常误导：日志像是"后端接口参数有问题"，实际是**端点根本不存在**
+    // （oa-web 的 service/api/project.ts fetchUserInfo 调 GET /system/user/info?userid=x，
+    //   该端点后端从来没有；oa-web 自己用的是 /system/user/getInfo）。
+    // 约束成 \\d+ 之后，这类请求会正常走到 NoHandlerFound → 404（已是 INFO 级），
+    // 而不是伪装成 500 级参数错误，同时 /system/user/123 这类真实调用不受影响。
+    @GetMapping(value = {"/", "/{userId:\\d+}"})
     public R<SysUserInfoVo> getInfo(@PathVariable(value = "userId", required = false) Long userId) {
         SysUserInfoVo userInfoVo = new SysUserInfoVo();
         if (ObjectUtil.isNotNull(userId)) {
@@ -317,6 +330,47 @@ public class SysUserController extends BaseController {
     @GetMapping("/deptTree")
     public R<List<Tree<Long>>> deptTree(SysDeptBo dept) {
         return R.ok(deptService.selectDeptTreeList(dept));
+    }
+
+    /**
+     * 获取用户简要信息（前端 {@code GET /system/user/info} 的契约端点）
+     *
+     * <p>20261022-chenweihua 新增。前端 {@code oa-web/src/service/api/project.ts} 的
+     * {@code fetchUserInfo} 一直调用本端点并传 {@code ?userid=xxx}，但后端从未实现过，
+     * 请求被 {@link #getInfo} 的路径变量吞掉后报「请求参数类型不匹配」（详见该方法注释）。
+     * 路径收紧为 {@code \d+} 后必须补上本端点，否则前端调用只会变成 404。
+     *
+     * <p><b>参数名为什么是 {@code userid} 而不是 {@code userId}</b>：前端传的就是
+     * {@code params: { userid: userId }}（全小写），沿用同一拼写可免去改前端。
+     *
+     * <p><b>缺省行为</b>：不传 {@code userid} 时返回当前登录用户，
+     * 与 {@code GET /getInfo} 的语义一致（"我是谁"），而不是报错。
+     *
+     * <p><b>数据权限</b>：显式查他人时沿用 {@code checkUserDataScope}，
+     * 与 {@link #getInfo} 查指定用户的口径保持一致，避免这里开一个越权读的口子。
+     */
+    @GetMapping("/info")
+    public R<SysUserBriefVo> getUserBriefInfo(@RequestParam(required = false) Long userid) {
+        Long targetUserId = userid != null ? userid : LoginHelper.getUserId();
+        if (userid != null) {
+            userService.checkUserDataScope(targetUserId);
+        }
+
+        SysUserVo sysUser = userService.selectUserById(targetUserId);
+        if (ObjectUtil.isNull(sysUser)) {
+            return R.fail("用户不存在");
+        }
+
+        SysUserBriefVo vo = new SysUserBriefVo();
+        vo.setId(sysUser.getUserId());
+        vo.setName(sysUser.getNickName());
+        vo.setNickName(sysUser.getNickName());
+        vo.setAvatar(sysUser.getAvatar());
+        vo.setDeptName(sysUser.getDeptName());
+        vo.setPostName(userService.selectUserPostGroup(targetUserId));
+        vo.setPhone(sysUser.getPhonenumber());
+        vo.setEmail(sysUser.getEmail());
+        return R.ok(vo);
     }
 
     /**

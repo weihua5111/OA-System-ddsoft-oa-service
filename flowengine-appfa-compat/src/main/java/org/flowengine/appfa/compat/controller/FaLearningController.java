@@ -376,7 +376,13 @@ public class FaLearningController {
         return out;
     }
 
-    /** 家长评分提交：POST /fa/api/learning/rating/submit {studentName,ratingDate,rating,password} */
+    /**
+     * 家长评分提交：POST /fa/api/learning/rating/submit {studentName,ratingDate,rating,password}
+     * <p>
+     * 20261028-安全整改（BUG-004，审计 P0）：移除 skipPasswordCheck 跳过开关。
+     * 原实现客户端传 skipPasswordCheck=true 即可绕过 rating_password 校验直接写库，
+     * 属认证绕过后门；现一律按存储口令校验（未配置口令时保持旧匿名口径）。
+     */
     @PostMapping("/rating/submit")
     public Map<String, Object> submitRating(@RequestBody Map<String, Object> body) {
         Map<String, Object> out = new LinkedHashMap<>();
@@ -384,8 +390,7 @@ public class FaLearningController {
             String stored = jdbcTemplate.query(
                 "select config_value from fa_learning_system_config where config_key = 'rating_password'",
                 rs -> rs.next() ? rs.getString(1) : "123456");
-            if (!Boolean.TRUE.equals(body.get("skipPasswordCheck"))
-                && stored != null && !stored.equals(str(body.get("password")))) {
+            if (stored != null && !stored.equals(str(body.get("password")))) {
                 // 旧 ParentRatingServiceImpl 密码错走 submitRating=false → code 4006「提交失败」
                 out.put("code", 4006);
                 out.put("message", "提交失败");
@@ -437,7 +442,13 @@ public class FaLearningController {
         return out;
     }
 
-    /** 系统配置更新：POST /fa/api/learning/system/config/update {configKey,configValue,description,管理密码} */
+    /**
+     * 系统配置更新：POST /fa/api/learning/system/config/update {configKey,configValue,description,password(管理密码)}
+     * <p>
+     * 20261028-安全整改（BUG-004，审计 P0）：更新必须携带当前 management_password。
+     * 原实现无任何校验，匿名可覆写任意系统配置（含管理口令本身），已实测复现；
+     * 现按 verify-management 同口径比对（未初始化时默认 123456，与旧行为一致）。
+     */
     @PostMapping("/system/config/update")
     public Map<String, Object> updateSystemConfig(@RequestBody Map<String, Object> body) {
         Map<String, Object> out = new LinkedHashMap<>();
@@ -446,6 +457,14 @@ public class FaLearningController {
         if (key == null || value == null) {
             out.put("code", 5001);
             out.put("message", "configKey与configValue不能为空");
+            return out;
+        }
+        String stored = jdbcTemplate.query(
+            "select config_value from fa_learning_system_config where config_key = 'management_password'",
+            rs -> rs.next() ? rs.getString(1) : "123456");
+        if (stored == null || !stored.equals(str(body.get("password")))) {
+            out.put("code", 5003);
+            out.put("message", "管理密码错误");
             return out;
         }
         jdbcTemplate.update(
@@ -457,10 +476,19 @@ public class FaLearningController {
         return out;
     }
 
-    /** 系统配置查询：GET /fa/api/learning/system/config/query?configKey= */
+    /**
+     * 系统配置查询：GET /fa/api/learning/system/config/query?configKey=
+     * <p>
+     * 20261028-安全整改（BUG-004，审计 P0）：口令类配置不再返回明文。
+     * 原实现匿名即可读到 management_password 明文（已实测复现），直接撬开 verify-management
+     * 与系统配置更新两道闸；现对名称含 password/secret 的键一律屏蔽 configValue，仅返回是否存在。
+     */
     @GetMapping("/system/config/query")
     public Map<String, Object> querySystemConfig(@RequestParam String configKey) {
         Map<String, Object> out = new LinkedHashMap<>();
+        boolean sensitive = configKey != null
+            && configKey.toLowerCase(java.util.Locale.ROOT).contains("password")
+            || (configKey != null && configKey.toLowerCase(java.util.Locale.ROOT).contains("secret"));
         Map<String, Object> row = jdbcTemplate.query(
             "select config_key, config_value, description from fa_learning_system_config where config_key = ?",
             rs -> {
@@ -470,7 +498,7 @@ public class FaLearningController {
                 // LinkedHashMap：description 列可空，Map.of 对 null 值直接 NPE
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("configKey", rs.getString("config_key"));
-                m.put("configValue", rs.getString("config_value"));
+                m.put("configValue", sensitive ? null : rs.getString("config_value"));
                 m.put("description", rs.getString("description"));
                 return m;
             },

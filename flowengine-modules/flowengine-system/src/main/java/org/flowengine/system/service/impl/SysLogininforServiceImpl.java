@@ -2,7 +2,6 @@ package org.flowengine.system.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.http.useragent.UserAgent;
-import cn.hutool.http.useragent.UserAgentUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,6 +11,7 @@ import org.flowengine.common.core.constant.Constants;
 import org.flowengine.common.core.utils.MapstructUtils;
 import org.flowengine.common.core.utils.ServletUtils;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.core.utils.UserAgentUtils;
 import org.flowengine.common.core.utils.ip.AddressUtils;
 import org.flowengine.common.log.event.LogininforEvent;
 import org.flowengine.common.mybatis.core.page.PageQuery;
@@ -54,10 +54,11 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
     @EventListener
     public void recordLogininfor(LogininforEvent logininforEvent) {
         HttpServletRequest request = logininforEvent.getRequest();
-        final UserAgent userAgent = UserAgentUtil.parse(request.getHeader("User-Agent"));
-        final String ip = ServletUtils.getClientIP(request);
+        final UserAgent userAgent = UserAgentUtils.parse(request);
+        // 事件可能由非 Web 线程触发（request 为空），此时 IP 留空，由 AddressUtils 归为"未知"
+        final String ip = request == null ? null : ServletUtils.getClientIP(request);
         // 客户端信息
-        String clientId = request.getHeader(LoginHelper.CLIENT_KEY);
+        String clientId = request == null ? null : request.getHeader(LoginHelper.CLIENT_KEY);
         SysClientVo client = null;
         if (StringUtils.isNotBlank(clientId)) {
             client = clientService.queryByClientId(clientId);
@@ -72,10 +73,9 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
         s.append(getBlock(logininforEvent.getMessage()));
         // 打印信息到日志
         log.info(s.toString(), logininforEvent.getArgs());
-        // 获取客户端操作系统
-        String os = userAgent.getOs().getName();
-        // 获取客户端浏览器
-        String browser = userAgent.getBrowser().getName();
+        // 获取客户端操作系统与浏览器；UA 缺失时落 Unknown，不能让登录日志整体丢失
+        String os = UserAgentUtils.getOsName(userAgent);
+        String browser = UserAgentUtils.getBrowserName(userAgent);
         // 封装对象
         SysLogininforBo logininfor = new SysLogininforBo();
         logininfor.setTenantId(logininforEvent.getTenantId());
@@ -84,7 +84,7 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
             logininfor.setClientKey(client.getClientKey());
             logininfor.setDeviceType(client.getDeviceType());
         }
-        logininfor.setIpaddr(ip);
+        logininfor.setIpaddr(StringUtils.blankToDefault(ip, ""));
         logininfor.setLoginLocation(address);
         logininfor.setBrowser(browser);
         logininfor.setOs(os);

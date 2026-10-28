@@ -188,6 +188,63 @@ public class FeFileAuthShareService {
     }
 
     /**
+     * 20261025-chenweihua-新增：判断指定用户能否编辑该文件。
+     *
+     * <p>与 {@link #canDownload} 同构，区别是判定 edit 授权位。放行条件（任一满足即允许）：</p>
+     * <ol>
+     *   <li>文件所有者（fe_file_manager.create_by = 当前用户）；</li>
+     *   <li>该文件存在指向当前用户的授权，且 owner 授权位或 edit 授权位为 1。</li>
+     * </ol>
+     *
+     * <p><b>为什么分享链接不放行编辑</b>：分享（public / specific）授予的是「看」与「下载」，
+     * 不是「改」。若分享也能编辑，拿到链接的人就能改文档，等于把编辑权公开出去。
+     * 需要授权别人编辑时走显式授权（editAuth）。</p>
+     *
+     * <p><b>为什么不放行「读」权限位</b>：能读不等于能改，把 read 当编辑放行会让
+     * 一次「只读授权」变成「可改文件」，是权限提升。</p>
+     *
+     * @param fileId  文件 ID
+     * @param userId  当前用户 ID
+     * @param isAdmin 是否管理员（管理员放行，与既有 Office 打开接口口径一致）
+     * @return 允许编辑返回 true
+     */
+    public boolean canEdit(Long fileId, String userId, boolean isAdmin) {
+        if (isAdmin) {
+            return true;
+        }
+        if (fileId == null || userId == null || userId.isEmpty()) {
+            return false;
+        }
+
+        var fileOpt = fileManagerRepository.findById(fileId);
+        if (fileOpt.isEmpty()) {
+            return false;
+        }
+
+        // 1) 文件所有者
+        String fileOwner = String.valueOf(fileOpt.get().getCreateBy());
+        if (userId.equals(fileOwner)) {
+            return true;
+        }
+
+        // 2) 显式授权（owner 授权位 或 edit 授权位）
+        List<FileAuth> auths = authRepository.findByFileId(fileId);
+        for (FileAuth auth : auths) {
+            if (!userId.equals(auth.getAuthObjId())) {
+                continue;
+            }
+            if (FileAuth.AUTH_TYPE_OWNER.equals(auth.getAuthType()) && auth.isOwner()) {
+                return true;
+            }
+            if (FileAuth.AUTH_TYPE_USER.equals(auth.getAuthType()) && auth.hasEditAuth()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * 20260401-授权文件权限
      * ✅ 20260910-完善：使用FileAuth领域对象授权
      */

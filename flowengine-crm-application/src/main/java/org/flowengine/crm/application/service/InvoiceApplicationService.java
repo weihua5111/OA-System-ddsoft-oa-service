@@ -1,0 +1,218 @@
+package org.flowengine.crm.application.service;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.crm.application.cmd.InvoiceCmd;
+import org.flowengine.crm.application.support.FinanceUserSupport;
+import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmInvoice;
+import org.flowengine.crm.domain.enums.InvoiceStatusEnum;
+import org.flowengine.crm.domain.enums.InvoiceTypeEnum;
+import org.flowengine.crm.domain.query.InvoiceQuery;
+import org.flowengine.crm.domain.repository.FeCrmInvoiceRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 发票应用服务。
+ * 20261026-chenweihua：发票不参与审批流，只有「开具」与「作废」两态（契约 §3.7），
+ * 所以这里没有 submit/approve，只有唯一的写动作 void。
+ *
+ * <p><b>数据权限口径</b>：发票是 owner 类资源（契约 §2.2），列表默认收敛到当前登录人。
+ */
+@Slf4j
+/**
+ * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
+ */
+@Service("crmInvoiceApplicationService")
+@RequiredArgsConstructor
+public class InvoiceApplicationService {
+
+    private final FeCrmInvoiceRepository invoiceRepository;
+
+    private static final int MAX_PAGE_SIZE = 200;
+
+    private static final int DEFAULT_PAGE_SIZE = 10;
+
+    public PageResult<FeCrmInvoice> page(int pageNum, int pageSize, InvoiceQuery query) {
+        return invoiceRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize),
+                withOwnerScope(query));
+    }
+
+    public List<FeCrmInvoice> list(InvoiceQuery query) {
+        List<FeCrmInvoice> rows = invoiceRepository.selectList(withOwnerScope(query));
+        return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+    }
+
+    public FeCrmInvoice detail(Long id) {
+        return requireExists(id);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Long create(InvoiceCmd cmd) {
+        validateForCreate(cmd);
+        FeCrmInvoice invoice = new FeCrmInvoice();
+        invoice.setInvoiceNo(cmd.getInvoiceNo());
+        invoice.setInvoiceCode(cmd.getInvoiceCode());
+        invoice.setCustomerId(cmd.getCustomerId());
+        invoice.setCustomerName(cmd.getCustomerName());
+        invoice.setOrderId(cmd.getOrderId());
+        invoice.setOrderNo(cmd.getOrderNo());
+        invoice.setAmount(cmd.getAmount());
+        invoice.setTaxAmount(cmd.getTaxAmount() == null ? BigDecimal.ZERO : cmd.getTaxAmount());
+        invoice.setInvoiceType(StringUtils.isNotBlank(cmd.getInvoiceType())
+                ? cmd.getInvoiceType() : InvoiceTypeEnum.SPECIAL.getCode());
+        invoice.setInvoiceDate(cmd.getInvoiceDate());
+        invoice.setStatus(InvoiceStatusEnum.ISSUED.getCode());
+        invoice.setOwnerId(cmd.getOwnerId() != null ? cmd.getOwnerId() : FinanceUserSupport.currentUserId());
+        invoice.setOwnerName(StringUtils.isNotBlank(cmd.getOwnerName())
+                ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
+        invoice.setRemark(cmd.getRemark());
+        invoice.setDelFlag("0");
+        return invoiceRepository.insert(invoice);
+    }
+
+    /**
+     * 修改发票。
+     * 20261026-chenweihua：已作废的发票不允许再改 ——
+     * 作废是终态，允许继续编辑会让「作废票」重新变成有金额的有效票，统计口径失真。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void update(InvoiceCmd cmd) {
+        if (cmd == null || cmd.getId() == null) {
+            throw new ServiceException("发票 id 不能为空");
+        }
+        FeCrmInvoice exist = requireExists(cmd.getId());
+        if (InvoiceStatusEnum.VOIDED.getCode().equals(exist.getStatus())) {
+            throw new ServiceException("已作废的发票不允许修改");
+        }
+        if (StringUtils.isNotBlank(cmd.getInvoiceNo())) {
+            exist.setInvoiceNo(cmd.getInvoiceNo());
+        }
+        if (cmd.getInvoiceCode() != null) {
+            exist.setInvoiceCode(cmd.getInvoiceCode());
+        }
+        if (cmd.getCustomerId() != null) {
+            exist.setCustomerId(cmd.getCustomerId());
+        }
+        if (cmd.getCustomerName() != null) {
+            exist.setCustomerName(cmd.getCustomerName());
+        }
+        if (cmd.getOrderId() != null) {
+            exist.setOrderId(cmd.getOrderId());
+        }
+        if (cmd.getOrderNo() != null) {
+            exist.setOrderNo(cmd.getOrderNo());
+        }
+        if (cmd.getAmount() != null) {
+            exist.setAmount(cmd.getAmount());
+        }
+        if (cmd.getTaxAmount() != null) {
+            exist.setTaxAmount(cmd.getTaxAmount());
+        }
+        if (StringUtils.isNotBlank(cmd.getInvoiceType())) {
+            exist.setInvoiceType(cmd.getInvoiceType());
+        }
+        if (cmd.getInvoiceDate() != null) {
+            exist.setInvoiceDate(cmd.getInvoiceDate());
+        }
+        if (cmd.getOwnerId() != null) {
+            exist.setOwnerId(cmd.getOwnerId());
+        }
+        if (cmd.getOwnerName() != null) {
+            exist.setOwnerName(cmd.getOwnerName());
+        }
+        if (cmd.getRemark() != null) {
+            exist.setRemark(cmd.getRemark());
+        }
+        invoiceRepository.update(exist);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void remove(Long id) {
+        FeCrmInvoice exist = requireExists(id);
+        if (!InvoiceStatusEnum.ISSUED.getCode().equals(exist.getStatus())) {
+            throw new ServiceException("已作废的发票不允许删除");
+        }
+        invoiceRepository.deleteById(id);
+    }
+
+    /**
+     * 作废发票。
+     * 20261026-chenweihua：作废是状态流转而不是删除 ——
+     * 发票一旦开出就必须在账上留痕（税务要求），删除会让「开过票」这件事彻底消失。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void voidInvoice(Long id) {
+        FeCrmInvoice exist = requireExists(id);
+        if (InvoiceStatusEnum.VOIDED.getCode().equals(exist.getStatus())) {
+            throw new ServiceException("发票已作废，不能重复作废");
+        }
+        exist.setStatus(InvoiceStatusEnum.VOIDED.getCode());
+        invoiceRepository.update(exist);
+    }
+
+    /** 存在性校验：不存在抛业务异常 */
+    private FeCrmInvoice requireExists(Long id) {
+        if (id == null) {
+            throw new ServiceException("发票 id 不能为空");
+        }
+        FeCrmInvoice exist = invoiceRepository.selectById(id);
+        if (exist == null) {
+            throw new ServiceException("发票不存在或已删除");
+        }
+        return exist;
+    }
+
+    /** 新建校验：发票号、金额、开票日期必填，金额必须为正 */
+    private void validateForCreate(InvoiceCmd cmd) {
+        if (cmd == null) {
+            throw new ServiceException("发票信息不能为空");
+        }
+        if (StringUtils.isBlank(cmd.getInvoiceNo())) {
+            throw new ServiceException("发票号码不能为空");
+        }
+        if (cmd.getAmount() == null) {
+            throw new ServiceException("发票金额不能为空");
+        }
+        if (cmd.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ServiceException("发票金额必须大于 0");
+        }
+        if (cmd.getInvoiceDate() == null) {
+            throw new ServiceException("开票日期不能为空");
+        }
+        if (StringUtils.isNotBlank(cmd.getInvoiceType())
+                && InvoiceTypeEnum.ofCode(cmd.getInvoiceType()) == null) {
+            throw new ServiceException("发票类型取值非法：" + cmd.getInvoiceType());
+        }
+    }
+
+    /** owner 类资源的数据权限收敛 */
+    private InvoiceQuery withOwnerScope(InvoiceQuery query) {
+        InvoiceQuery effective = query == null ? new InvoiceQuery() : query;
+        if (effective.getOwnerId() == null && !FinanceUserSupport.isSuperAdmin()) {
+            Long userId = FinanceUserSupport.currentUserId();
+            if (userId != null) {
+                effective.setOwnerId(userId);
+            }
+        }
+        return effective;
+    }
+
+    private int normalizePageSize(int pageSize) {
+        if (pageSize <= 0) {
+            return DEFAULT_PAGE_SIZE;
+        }
+        return Math.min(pageSize, MAX_PAGE_SIZE);
+    }
+
+    private int normalizePageNum(int pageNum) {
+        return pageNum <= 0 ? 1 : pageNum;
+    }
+}

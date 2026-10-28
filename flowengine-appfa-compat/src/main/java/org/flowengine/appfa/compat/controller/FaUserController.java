@@ -51,6 +51,10 @@ public class FaUserController {
      * 人员列表：GET /fa/admin/userselector/list?id=&name=&pageNo=&pageSize=
      * id 前缀语义对齐旧实现：$often=常用联系人、$favorite=收藏、其余按部门ID过滤；
      * 不带 id 时全量按姓名搜索（contact.vue 搜索路径）。
+     * <p>
+     * 20261028-安全整改（BUG-010，审计 P1）：非本人手机/邮箱/地址脱敏。
+     * 原实现仅登录即可枚举全员完整联系方式（PII 批量泄露），现对非本人行脱敏，
+     * 保留姓名/部门/头像/职位等通讯录核心信息，堵批量 PII 收集。
      */
     @GetMapping("/admin/userselector/list")
     public FaResult list(@RequestParam(required = false) String id,
@@ -58,7 +62,12 @@ public class FaUserController {
                          @RequestParam(required = false) Integer pageNo,
                          @RequestParam(required = false) Integer pageSize,
                          @RequestParam(required = false) String keyword,
+                         @RequestParam(required = false) String officeId,
                          HttpServletRequest request) {
+        // 参数兼容：contact.vue 用 id 传部门、select.vue 用 officeId 传部门，两者等价
+        if ((id == null || id.isBlank()) && officeId != null && !officeId.isBlank()) {
+            id = officeId;
+        }
         String uid = FaAuth.currentUserId(request);
         int pn = FaAuth.pageNo(pageNo);
         int ps = FaAuth.pageSize(pageSize, 100);
@@ -113,13 +122,15 @@ public class FaUserController {
                 m.put("id", rs.getString("id"));
                 m.put("name", rs.getString("name"));
                 m.put("loginame", rs.getString("loginame"));
-                m.put("mobile", rs.getString("mobile"));
-                m.put("email", rs.getString("email"));
+                // 20261028-安全整改（BUG-010）：非本人联系方式脱敏
+                boolean self = uid != null && uid.equals(rs.getString("id"));
+                m.put("mobile", self ? rs.getString("mobile") : maskMobile(rs.getString("mobile")));
+                m.put("email", self ? rs.getString("email") : maskEmail(rs.getString("email")));
                 m.put("photo", rs.getString("photo"));
                 m.put("dept", rs.getString("dept"));
                 m.put("deptName", rs.getString("dept"));
                 m.put("position", rs.getString("position"));
-                m.put("address", rs.getString("address"));
+                m.put("address", self ? rs.getString("address") : maskAddress(rs.getString("address")));
                 m.put("jobno", rs.getString("jobno"));
                 m.put("isfav", rs.getString("isfav"));
                 m.put("sex", rs.getString("sex"));
@@ -242,12 +253,17 @@ public class FaUserController {
         return FaResult.ok(data);
     }
 
-    /** 用户详情：GET /fa/admin/api/user/getUser?id= */
+    /**
+     * 用户详情：GET /fa/admin/api/user/getUser?id=
+     * <p>
+     * 20261028-安全整改（BUG-010，审计 P1）：非本人手机/邮箱/地址脱敏，堵 PII 枚举。
+     */
     @GetMapping("/admin/api/user/getUser")
-    public FaResult getUser(@RequestParam String id) {
+    public FaResult getUser(@RequestParam String id, HttpServletRequest request) {
         if (!id.matches("\\d{1,19}")) {
             return FaResult.fail("110000", "用户ID非法");
         }
+        String uid = FaAuth.currentUserId(request);
         Map<String, Object> vo = jdbcTemplate.query(
             "select cast(u.user_id as varchar) as id, u.user_name as login_name, u.nick_name as name, "
             + "u.phonenumber as mobile, u.email, u.address, u.sex, u.employee_no as no, "
@@ -263,6 +279,12 @@ public class FaUserController {
         if (vo == null) {
             return FaResult.fail("110000", "用户不存在");
         }
+        // 20261028-安全整改（BUG-010）：非本人联系方式脱敏
+        if (uid == null || !uid.equals(vo.get("id"))) {
+            vo.put("mobile", maskMobile((String) vo.get("mobile")));
+            vo.put("email", maskEmail((String) vo.get("email")));
+            vo.put("address", maskAddress((String) vo.get("address")));
+        }
         Map<String, Object> office = new LinkedHashMap<>();
         office.put("name", vo.get("deptName"));
         vo.put("office", office);
@@ -277,6 +299,43 @@ public class FaUserController {
     }
 
     // ==================== 私有工具 ====================
+
+    /** 20261028-安全整改（BUG-010）：手机号脱敏（138****0001）；非 11 位手机形态按前3后2保留 */
+    private static String maskMobile(String v) {
+        if (v == null || v.isBlank()) {
+            return v;
+        }
+        v = v.trim();
+        if (v.length() == 11 && v.matches("1\\d{10}")) {
+            return v.substring(0, 3) + "****" + v.substring(7);
+        }
+        if (v.length() >= 7) {
+            return v.substring(0, 3) + "****" + v.substring(v.length() - 2);
+        }
+        return "****";
+    }
+
+    /** 20261028-安全整改（BUG-010）：邮箱脱敏（a***@domain） */
+    private static String maskEmail(String v) {
+        if (v == null || v.isBlank()) {
+            return v;
+        }
+        int at = v.indexOf('@');
+        if (at > 0) {
+            String name = v.substring(0, at);
+            String domain = v.substring(at);
+            return (name.length() > 1 ? name.substring(0, 1) + "***" : "***") + domain;
+        }
+        return v.length() >= 3 ? v.substring(0, 1) + "***" : "***";
+    }
+
+    /** 20261028-安全整改（BUG-010）：地址脱敏（前4字+***） */
+    private static String maskAddress(String v) {
+        if (v == null || v.isBlank()) {
+            return v;
+        }
+        return v.length() <= 4 ? "***" : v.substring(0, 4) + "***";
+    }
 
     private static List<Object> asList(Object v) {
         if (v instanceof List<?> l) {

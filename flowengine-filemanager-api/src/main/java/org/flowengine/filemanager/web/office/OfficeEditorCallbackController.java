@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.web.office;
 
+import cn.dev33.satoken.annotation.SaIgnore;
 import cn.hutool.core.util.StrUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import com.alibaba.fastjson2.JSONObject;
@@ -9,11 +10,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.HttpBodyUtils;
 import org.flowengine.common.core.utils.ServletUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeCallbackDTO;
 import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeService;
 import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeUtil;
-import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
-import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +26,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -42,21 +43,33 @@ public class OfficeEditorCallbackController {
 
     private final OnlyOfficeService onlyOfficeService;
     private final OnlyOfficeUtil onlyOfficeUtil;
-    private final FileRecordRepository fileRecordRepository;
+    /**
+     * 20261026-chenweihua-改：文件<b>主表</b>仓储（fe_file_manager）。
+     * 原先注入的是 {@code FileRecordRepository}（操作日志表 fe_file_record），
+     * 用文件 id 去查它必然查不到 ⇒ 版本号从未 +1。详见 {@link #updateFileVersion}。
+     */
+    private final FileManagerRepository fileManagerRepository;
     /** 20261005-chenweihua：文件存储端口，统一落盘/删除入口 */
     private final FileStorage fileStorage;
     /** 20261018-chenweihua-安全加固（M-11）：回调回源下载的字节上限 */
     private final int maxDownloadSize;
 
+    /**
+     * 20261026-chenweihua：回调侧写 {@code fe_file_manager.update_by} 时的兜底操作人标识。
+     * DS 回调是服务器到服务器请求，正常情况下能从 Redis 取到真实编辑者；
+     * 取不到时写这个明确的系统标识，而不是留空（留空会让「最后修改人」变成空白）。
+     */
+    private static final String SYSTEM_OPERATOR = "onlyoffice";
+
     public OfficeEditorCallbackController(OnlyOfficeService onlyOfficeService,
                                        OnlyOfficeUtil onlyOfficeUtil,
-                                       FileRecordRepository fileRecordRepository,
+                                       FileManagerRepository fileManagerRepository,
                                        FileStorage fileStorage,
                                        @Value("${flowengine.onlyoffice.max-callback-download-size:52428800}")
                                        int maxDownloadSize) {
         this.onlyOfficeService = onlyOfficeService;
         this.onlyOfficeUtil = onlyOfficeUtil;
-        this.fileRecordRepository = fileRecordRepository;
+        this.fileManagerRepository = fileManagerRepository;
         this.fileStorage = fileStorage;
         this.maxDownloadSize = maxDownloadSize;
     }
@@ -64,7 +77,19 @@ public class OfficeEditorCallbackController {
     /**
      * 20260405-回调处理(POST方式)
      * 20260907-chenweihua-安全加固：修复CODE-H5，删除重复的callback方法，保留现代的callbackPost方法
+     *
+     * <p><b>20261025-chenweihua-补 {@code @SaIgnore}</b>：这是 OnlyOffice Document Server
+     * 打过来的<b>服务器到服务器</b>回调，DS 不带 OA 的浏览器登录态。
+     * 而 {@code security.excludes} 按 F-01 安全整改已不再整段排除业务前缀，
+     * 全局 Sa-Token 拦截器会把这条回调挡在门外 ⇒ DS 收到框架级 401，
+     * 保存永远失败（文档改完存不回去），而且日志里只有一句「认证失败」，看不出是哪一层挡的。</p>
+     *
+     * <p><b>为什么 {@code @SaIgnore} 之后要自己把关</b>：放行不等于敞开。
+     * 方法体内补了一道与改造前<b>等强度</b>的闸：调用方必须满足
+     * 「① 回调体/请求头带合法 DS JWT」或「② 本身是已登录的 OA 用户」之一，
+     * 两个都不满足一律拒绝 —— 匿名攻击者拿不到的东西，改造前也拿不到。</p>
      */
+    @SaIgnore
     @PostMapping
     @Operation(summary = "OnlyOffice回调接口", description = "文档服务器保存文档时回调此接口")
     public Map<String, Object> callback(@RequestBody Map<String, Object> requestData,
@@ -113,19 +138,46 @@ public class OfficeEditorCallbackController {
                 result.put("message", "回调鉴权失败");
                 return result;
             }
-        } else if (onlyOfficeUtil.isTokenEnabled()) {
-            // 出站能签名、入站没开强制：这是可用的集成配置，但入站确实没有签名保护。
-            // 首次命中时打一条醒目日志，便于排查时一眼看出回调链路缺了哪一环。
-            log.warn("[OnlyOffice回调] 本端已配置 jwtSecret（出站签名已启用），"
-                            + "但 require-callback-token=false，入站回调不做 JWT 校验。"
-                            + "此时已登录用户可伪造回调触发回源下载落盘。"
-                            + "若需关闭该风险，请在 Document Server 侧用同一密钥开启 token 后，"
-                            + "将 ONLYOFFICE_REQUIRE_CALLBACK_TOKEN 设为 true。key={}, fileId={}",
-                    key, fileId);
+        } else {
+            // 20261025-chenweihua：@SaIgnore 之后自己把关，强度与改造前持平。
+            // 【为什么不能直接放行】改造前这条回调必须带 OA 登录态（Sa-Token 拦截器拦的），
+            //   匿名调用者是进不来的。@SaIgnore 把拦截器摘掉后若不补这道闸，
+            //   匿名者就能伪造 status=2 + url 触发回源下载落盘（SSRF → 任意文件写），
+            //   那比改造前更松，属于用「修 bug」换来一个更严重的安全洞。
+            // 【放行条件】① 回调体/Authorization 头带合法 DS JWT（DS 侧开了 token 时就是这个，
+            //   DS 用同一份 jwt-secret 签名，verifyToken 只验签名、不挑 claim）；
+            //   ② 调用方本身是已登录的 OA 用户（保持改造前「必须登录」这条底线）。
+            String callbackToken = extractCallbackToken(requestData);
+            boolean dsTokenValid = StrUtil.isNotBlank(callbackToken) && onlyOfficeUtil.verifyToken(callbackToken);
+            boolean callerLoggedIn = LoginHelper.isLogin();
+            if (!dsTokenValid && !callerLoggedIn) {
+                log.warn("[OnlyOffice回调] 既无有效 DS JWT 也未登录，拒绝处理: key={}, fileId={}, 是否带token={}",
+                        key, fileId, StrUtil.isNotBlank(callbackToken));
+                result.put("error", 1);
+                result.put("code", "1");
+                result.put("message", "回调鉴权失败");
+                return result;
+            }
+            if (onlyOfficeUtil.isTokenEnabled()) {
+                // 出站能签名、入站没开强制：这是可用的集成配置，但入站确实没有签名保护。
+                // 首次命中时打一条醒目日志，便于排查时一眼看出回调链路缺了哪一环。
+                log.warn("[OnlyOffice回调] 本端已配置 jwtSecret（出站签名已启用），"
+                                + "但 require-callback-token=false，入站回调不做 JWT 校验。"
+                                + "此时已登录用户可伪造回调触发回源下载落盘。"
+                                + "若需关闭该风险，请在 Document Server 侧用同一密钥开启 token 后，"
+                                + "将 ONLYOFFICE_REQUIRE_CALLBACK_TOKEN 设为 true。key={}, fileId={}",
+                        key, fileId);
+            }
         }
 
         try {
-            log.info("OnlyOffice POST回调请求: key={}, fileId={}", key, fileId);
+            // 20261026-chenweihua-补：把 status 一起打出来。
+            // 【为什么要打】DS 的回调有 1/2/4/6 四种状态，而这四种在下面走的是完全不同的分支
+            //   （1=编辑中、2=可保存（会话结束）、4=关闭无改动、6=强制保存（会话继续））。
+            //   之前这行只打 key 与 fileId，于是「回调进来了但什么都没发生 / 保存失败」这两种情况
+            //   在日志里长得一模一样 —— 排查时只能靠猜状态值是几。
+            log.info("OnlyOffice POST回调请求: key={}, fileId={}, status={}",
+                    key, fileId, requestData.get("status"));
 
             // 构建回调数据
             OfficeCallbackDTO callbackData = OfficeCallbackDTO.builder()
@@ -175,12 +227,12 @@ public class OfficeEditorCallbackController {
             switch (callbackData.getStatus()) {
                 case 1: // 正在编辑
                     return handleEditing(callbackData);
-                case 2: // 文档已准备好保存
-                    return handleReadyToSave(callbackData);
+                case 2: // 文档已准备好保存（会话就此结束）
+                    return handleReadyToSave(callbackData, true);
                 case 4: // 文档已关闭无修改
                     return handleClosedNoChange(callbackData);
-                case 6: // 文档正在编辑且已保存
-                    return handleEditingAndSaved(callbackData);
+                case 6: // 文档正在编辑且已保存（强制保存，会话继续）
+                    return handleReadyToSave(callbackData, false);
                 default:
                     return 0;
             }
@@ -192,10 +244,15 @@ public class OfficeEditorCallbackController {
 
     /**
      * 处理正在编辑状态
+     *
+     * <p>20261025-chenweihua：不再续期独占编辑锁。</p>
+     *
+     * <p>独占编辑取消后（改为 DS 官方默认的协同编辑），服务端不再登记编辑锁，
+     * 这里续期一个不存在的锁只是白白往 Redis 写一次。
+     * 保留这个方法的骨架与返回码，是为了不改动回调的分发结构。</p>
      */
     private int handleEditing(OfficeCallbackDTO callbackData) {
         if (StrUtil.isNotBlank(callbackData.getFileId())) {
-            onlyOfficeService.addFileEditSign(Long.parseLong(callbackData.getFileId()));
             log.info("文件开始编辑: fileId={}", callbackData.getFileId());
         }
         return 0;
@@ -203,8 +260,18 @@ public class OfficeEditorCallbackController {
 
     /**
      * 处理准备保存状态
+     *
+     * <p>20261026-chenweihua-改：区分「保存完是否清会话映射」。
+     * {@code status=2} 表示文档保存完毕、会话就此结束 ⇒ 可以清掉映射；
+     * {@code status=6} 是 DS 的<b>强制保存</b>，<b>会话还在继续</b>
+     * （用户可能接着改，DS 还会再发下一次强制保存）⇒ 这时把映射删掉，
+     * 下一次强制保存就会因为「文件URL缓存不存在」直接失败 ⇒ 表现为
+     * 「第一次改动存进去了，之后再改就再也存不进去」。</p>
+     *
+     * @param callbackData 回调数据
+     * @param cleanupSession 保存完成后是否清理会话映射（status=2 传 true，status=6 传 false）
      */
-    private int handleReadyToSave(OfficeCallbackDTO callbackData) throws Exception {
+    private int handleReadyToSave(OfficeCallbackDTO callbackData, boolean cleanupSession) throws Exception {
         if (StrUtil.isBlank(callbackData.getKey()) || StrUtil.isBlank(callbackData.getFileId())) {
             log.warn("回调参数不完整");
             return 1;
@@ -234,11 +301,13 @@ public class OfficeEditorCallbackController {
         // 按请求参数反射执行任意类任意方法，已随该方法一并删除。
         // 保存后的处理固定走下面两步，不接受外部指定实现类。
 
-        // 更新文件版本
-        updateFileVersion(callbackData.getFileId());
+        // 更新文件版本（落到文件主表 fe_file_manager.version_num）
+        updateFileVersion(callbackData.getFileId(), callbackData.getKey());
 
-        // 清理缓存
-        cleanupAfterSave(callbackData);
+        // 清理缓存（仅在会话结束时做；强制保存时不清，否则下一次强制保存会失败）
+        if (cleanupSession) {
+            cleanupAfterSave(callbackData);
+        }
 
         return 0;
     }
@@ -253,9 +322,12 @@ public class OfficeEditorCallbackController {
 
     /**
      * 处理编辑并保存状态
+     *
+     * <p>20261026-chenweihua-改：DS 的强制保存（status=6）会话并未结束，
+     * 因此走 {@code handleReadyToSave(callbackData, false)} —— 落盘照做，会话映射不清。</p>
      */
     private int handleEditingAndSaved(OfficeCallbackDTO callbackData) throws Exception {
-        return handleReadyToSave(callbackData);
+        return handleReadyToSave(callbackData, false);
     }
 
     /**
@@ -269,9 +341,16 @@ public class OfficeEditorCallbackController {
             // 20261018-chenweihua-安全加固（M-11）：downloadUrl 来自回调请求体，是不可信输入。
             // require-callback-token 默认为 false，此时任何登录用户都能伪造 status=2 +
             // 任意 url 让服务端回源下载并落盘。不校验主机就是把内网与云元数据一并敞开。
-            onlyOfficeUtil.assertCallbackDownloadAllowed(downloadUrl);
+            //
+            // 20261026-chenweihua-改：resolveCallbackDownloadUrl 做两件事 ——
+            //   ① 校验（主机/协议/锚点，api-url 没配时退回 SsrfGuard）；
+            //   ② 归位（同源代理部署下，DS 回传的地址带的是前端站点主机 + 代理前缀，
+            //      这里把 DS 缓存路径抠出来、主机换成已配置的 DS 地址）。
+            // 【为什么要归位而不是放行前端主机】放行就等于把「任意地址→回源→落盘」的 SSRF 原语
+            //   交出去；归位之后后端<b>永远只向配置的 DS 主机</b>发请求，安全边界比原来更紧。
+            String resolvedUrl = onlyOfficeUtil.resolveCallbackDownloadUrl(downloadUrl);
 
-            URL url = new URL(downloadUrl);
+            URL url = new URL(resolvedUrl);
             connection = (HttpURLConnection) url.openConnection();
             connection.setConnectTimeout(30000);
             connection.setReadTimeout(30000);
@@ -354,17 +433,54 @@ public class OfficeEditorCallbackController {
 
     /**
      * 更新文件版本号
+     *
+     * <p><b>20261026-chenweihua-修：这里原先查的是错的那张表。</b></p>
+     *
+     * <p><b>原实现</b>：{@code fileRecordRepository.findById(fileId)} ⇒ 拿 {@code FileRecord}
+     * 递增后 save。</p>
+     *
+     * <p><b>为什么是错的</b>：{@code FileRecord} 对应的 {@code fe_file_record} 是<b>操作日志表</b>
+     * （recordType / recordInfo / logFloor / 操作人 / 操作时间……），
+     * 而文件的版本号在<b>文件主表</b> {@code fe_file_manager.version_num}。
+     * 两者 id 空间也不一样 ⇒ 用文件 id 去查日志表<b>查不到</b>，
+     * 于是这段代码每次都是空转：<b>版本号从来没有 +1 过</b>。
+     * 更糟的是万一哪天 id 撞上了，它会去<b>改一条操作日志</b>。</p>
+     *
+     * <p><b>正确入口</b>：{@code FileManagerRepository.findById} ⇒ {@code FileLibrary}（文件主表实体）
+     * 读出当前 {@code version_num}，+1 后用
+     * {@code updateVersionNum(fileId, newVersion, operator)} 写回 {@code fe_file_manager}。</p>
+     *
+     * <p><b>操作人怎么来</b>：DS 的回调是服务器到服务器请求，浏览器登录态不在这条链路上，
+     * 所以 {@code update_by} 不能用当前登录人。打开会话时已把编辑者 userId 存进 Redis
+     * （见 {@code OnlyOfficeConfigBuilder#buildConfig}），这里按 documentKey 取回；
+     * 取不到时退到一个明确的系统标识，而不是写成空。</p>
+     *
+     * @param fileId      文件ID
+     * @param documentKey 文档会话Key（用于反查编辑者；可为空）
      */
-    private void updateFileVersion(String fileId) {
+    private void updateFileVersion(String fileId, String documentKey) {
         try {
-            Optional<FileRecord> fileOpt = fileRecordRepository.findById(Long.parseLong(fileId));
-            if (fileOpt.isPresent()) {
-                FileRecord fileRecord = fileOpt.get();
-                fileRecord.setVersionNum(fileRecord.getVersionNum() + 1);
-                fileRecord.setUpdateTime(LocalDateTime.now());
-                fileRecordRepository.save(fileRecord);
-                log.info("文件版本更新: fileId={}, newVersion={}", fileId, fileRecord.getVersionNum());
+            Long id = Long.parseLong(fileId);
+            Optional<FileLibrary> fileOpt = fileManagerRepository.findById(id);
+            if (fileOpt.isEmpty()) {
+                // 20261026-chenweihua：文件不存在（可能已被删除）时不要静默跳过，
+                // 记一条 warn —— 「保存成功但版本号没动」是最难查的一类问题。
+                log.warn("文件版本更新跳过: 文件不存在, fileId={}", fileId);
+                return;
             }
+            FileLibrary fileLibrary = fileOpt.get();
+            int currentVersion = fileLibrary.getVersionNum() != null ? fileLibrary.getVersionNum() : 0;
+            int newVersion = currentVersion + 1;
+
+            // 操作人：优先取本次会话的发起人；取不到则用系统标识（不写空字符串）
+            String operator = onlyOfficeService.getFileEditorUser(documentKey);
+            if (StrUtil.isBlank(operator)) {
+                operator = SYSTEM_OPERATOR;
+            }
+
+            int rows = fileManagerRepository.updateVersionNum(id, newVersion, operator);
+            log.info("文件版本更新: fileId={}, oldVersion={}, newVersion={}, operator={}, rows={}",
+                    fileId, currentVersion, newVersion, operator, rows);
         } catch (Exception e) {
             log.error("更新文件版本异常: fileId={}", fileId, e);
         }
@@ -379,6 +495,8 @@ public class OfficeEditorCallbackController {
             if (StrUtil.isNotBlank(callbackData.getKey())) {
                 onlyOfficeService.delFileUrl(callbackData.getKey());
                 onlyOfficeService.delTempFileUrl(callbackData.getKey());
+                // 20261026-chenweihua：会话结束，编辑者记录一并清理
+                onlyOfficeService.delFileEditorUser(callbackData.getKey());
             }
 
             // 删除编辑锁
@@ -411,8 +529,8 @@ public class OfficeEditorCallbackController {
             String fileId = params.get("fileId");
             log.info("文件保存回调触发: fileId={}", fileId);
 
-            // 更新文件版本
-            updateFileVersion(fileId);
+            // 更新文件版本（落到文件主表 fe_file_manager.version_num）
+            updateFileVersion(fileId, params.get("key"));
 
             result.put("code", "0");
             result.put("message", "成功");

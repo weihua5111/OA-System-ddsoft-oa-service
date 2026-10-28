@@ -28,6 +28,11 @@ import java.util.Set;
  * 存储目录复刻旧 userfiles 语义：{flowengine.file-root}/userfiles/{direName}/{yyyy-MM}/{uuid}.{ext}，
  * 相对URL /userfiles/... 由 FaWebMvcConfig 映射成静态资源直接可访（appfa vite 的 /userfiles 代理已存在）。
  * 与旧一致不写库——头像/附件路径由业务表列（fa_user_profile.photo / learning_record.*_urls）引用。
+ * <p>
+ * 20261028-安全整改（BUG-005，审计 P0）：扩展名由黑名单改为白名单。
+ * 原黑名单不含 html/htm/svg，匿名即可上传此类文件并被同源静态伺服（Content-Type: text/html）
+ * 原样渲染，形成存储型 XSS 通道（已实测复现）。白名单只允许确定安全的媒体/文档/压缩类型，
+ * 所有可能被浏览器直接执行的类型（html/svg/xhtml/js/css/xml/ttf 外的一切脚本载体）一律拒绝。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -40,6 +45,20 @@ public class FaUploadController {
 
     /** 旧 CommonFileUploadServlet 的拒绝扩展名清单，原样保留 */
     private static final Set<String> FORBIDDEN_EXT = Set.of("exe", "js", "bat", "cmd", "sh", "jsp", "jspx", "jar", "war", "dll", "so");
+
+    /**
+     * 20261028-安全整改（BUG-005）：允许上传的扩展名白名单。
+     * 覆盖图片/常见文档/音视频/压缩/安装包/字体，供业务各场景合法使用；
+     * 凡不在白名单（尤其 html/htm/xhtml/svg/svgz/xml/js/css 等可执行或可携带脚本的类型）一律拒绝。
+     */
+    private static final Set<String> ALLOWED_EXT = Set.of(
+        "jpg", "jpeg", "png", "gif", "webp", "bmp", "ico",
+        "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md",
+        "mp3", "wav", "ogg", "m4a", "aac", "flac",
+        "mp4", "mov", "avi", "mkv", "webm", "flv",
+        "zip", "rar", "7z", "gz", "tar",
+        "apk", "ipa",
+        "ttf", "otf", "woff", "woff2");
 
     // 复用 oa-service 全局文件根：flowengine-appfa-compat 与主程序同进程，直接读配置
     @Value("${file.upload.path:${FLOWENGINE_FILE_ROOT:}}")
@@ -69,7 +88,7 @@ public class FaUploadController {
         String original = f.getOriginalFilename() == null ? "file" : f.getOriginalFilename();
         String ext = original.contains(".")
             ? original.substring(original.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "bin";
-        if (FORBIDDEN_EXT.contains(ext)) {
+        if (FORBIDDEN_EXT.contains(ext) || !ALLOWED_EXT.contains(ext)) {
             return FaResult.fail("40040", "不允许的文件类型: " + ext);
         }
 
@@ -110,7 +129,7 @@ public class FaUploadController {
         String original = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
         String ext = original.contains(".")
             ? original.substring(original.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "bin";
-        if (FORBIDDEN_EXT.contains(ext)) {
+        if (FORBIDDEN_EXT.contains(ext) || !ALLOWED_EXT.contains(ext)) {
             return FaResult.fail("40040", "不允许的文件类型: " + ext);
         }
         String dir = (type != null && ALLOWED_DIRS.contains(type)) ? type
@@ -150,7 +169,7 @@ public class FaUploadController {
         String original = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
         String ext = original.contains(".")
             ? original.substring(original.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "bin";
-        if (FORBIDDEN_EXT.contains(ext)) {
+        if (FORBIDDEN_EXT.contains(ext) || !ALLOWED_EXT.contains(ext)) {
             out.put("code", 5002);
             out.put("message", "不允许的文件类型: " + ext);
             out.put("data", null);

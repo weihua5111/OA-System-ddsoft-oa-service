@@ -1,0 +1,51 @@
+package org.flowengine.crm.domain.query;
+
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+import java.time.LocalDate;
+
+/**
+ * 邮件群发查询条件。
+ * 20261026-chenweihua：与短信群发筛选项完全一致（两个渠道是同一套页面形状），
+ * 口径分叉会出现「短信能按状态筛、邮件不能」这种只有一个人记得的分叉。
+ *
+ * <p><b>ownerId 保留但不参与过滤</b>：群发表里存的是 creator_id 没有 owner_id，
+ * 拿 ownerId 去筛会落到一个不存在的列上；按人筛请用 creatorId。
+ *
+ * <p><b>日期区间落在创建时间上</b>：群发列表里绝大多数是还没发的任务（草稿、待审核），
+ * 这些任务没有 send_time；按发送时间筛会把没发过的任务全部筛掉，用户以为任务丢了。
+ */
+@Data
+@Accessors(chain = true)
+public class EmailTaskQuery {
+
+    /** 关键字：匹配任务编号 / 任务名称 */
+    private String keyword;
+
+    /** 归属人；群发表没有 owner_id 列，此字段保留只为与全模块 Query 形状一致，不参与过滤 */
+    private Long ownerId;
+
+    /** 归属部门 */
+    private Long deptId;
+
+    /** 创建时间起（含） */
+    private LocalDate dateStart;
+
+    /** 创建时间止（含） */
+    private LocalDate dateEnd;
+
+    /** 状态：draft / pending_audit / audit_failed / pending_send / sent */
+    private String status;
+
+    /**
+     * 审核状态筛选（群发审核页用）。
+     *
+     * 20261027-chenweihua：与短信群发同一口径 ——
+     * all（全部已提交审核的任务）/ pending / approved / rejected；留空则不过滤。
+     */
+    private String auditStatus;
+
+    /** 创建人 id（群发表用 creator_id 记创建人，且该列有索引） */
+    private Long creatorId;
+}

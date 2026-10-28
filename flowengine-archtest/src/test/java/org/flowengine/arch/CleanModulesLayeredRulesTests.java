@@ -56,6 +56,10 @@ class CleanModulesLayeredRulesTests {
     // (domain / infrastructure / application / api 四模块同根,与 reservation 同布局)
     private static final JavaClasses OKR = importAll("org.flowengine.okr..");
 
+    // 20261026-chenweihua：crm 全部代码在 org.flowengine.crm.* 下
+    // (domain / infrastructure / application / api 四模块同根,与 okr 同布局)
+    private static final JavaClasses CRM = importAll("org.flowengine.crm..");
+
     // 模式 B:application 在 org.flowengine.application.<domain>(或 org.flowengine.<domain>.application),
     // infrastructure 却落在 org.flowengine.infrastructure.<domain> —— 必须同时导入两边子树
     private static final JavaClasses CAROUSEL = importAll(
@@ -378,5 +382,28 @@ class CleanModulesLayeredRulesTests {
     @Tag("dev")
     void okr_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.okr.api..").check(OKR);
+    }
+
+    // 20261026-chenweihua：crm 域自建域起按端口/适配器分层 —— Application 只注入 domain 的 Repository 端口,
+    // 全部持久化落在 infrastructure。这四条规则从第一天就纳入强校验,避免事后整改。
+    @Test
+    @Tag("dev")
+    void crm_domain_should_be_pure() {
+        RulesCatalog.domainShallNotContainMapper().check(CRM);
+        RulesCatalog.domainShallNotContainPO().check(CRM);
+        RulesCatalog.domainShallNotDependOnMybatisPlus().check(CRM);
+    }
+
+    @Test
+    @Tag("dev")
+    void crm_application_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructure().check(CRM);
+    }
+
+    // crm 接口层只依赖 application 服务,不直连 infrastructure
+    @Test
+    @Tag("dev")
+    void crm_api_should_not_depend_on_infrastructure() {
+        RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.crm.api..").check(CRM);
     }
 }

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================
+  OA 后端构建用的 Maven 配置（容器内构建时使用）
+
+  【为什么需要单独一份】宿主机上的 %USERPROFILE%\.m2\settings.xml 里
+  带了本机私有仓库与凭据，容器里用不了、也不该带进去。
+  这份只含「公开镜像源」，不含任何账号密码，可安全进仓库。
+
+  【作用】把 central / 各依赖仓库统一指到国内镜像，
+  容器内首次构建下载依赖会快好几倍。
+  ============================================================
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
+                              https://maven.apache.org/xsd/settings-1.0.0.xsd">
+
+  <!--
+    mirrorOf 用 * 表示「所有仓库都走这个镜像」。
+    注意：jitpack 不能被镜像覆盖（国内镜像没有 jitpack 的包），
+    所以单独给它开一个只走自己的规则。
+  -->
+  <mirrors>
+    <mirror>
+      <id>aliyun-public</id>
+      <name>Aliyun Public Mirror</name>
+      <url>https://maven.aliyun.com/repository/public</url>
+      <mirrorOf>*,!jitpack</mirrorOf>
+    </mirror>
+  </mirrors>
+
+  <profiles>
+    <profile>
+      <id>oa-build</id>
+      <repositories>
+        <repository>
+          <id>central</id>
+          <url>https://repo.maven.apache.org/maven2/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+        <repository>
+          <id>huawei-public</id>
+          <url>https://mirrors.huaweicloud.com/repository/maven/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+        <repository>
+          <id>jitpack</id>
+          <url>https://jitpack.io</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>aliyun-plugins</id>
+          <url>https://maven.aliyun.com/repository/public</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+
+  <activeProfiles>
+    <activeProfile>oa-build</activeProfile>
+  </activeProfiles>
+
+</settings>

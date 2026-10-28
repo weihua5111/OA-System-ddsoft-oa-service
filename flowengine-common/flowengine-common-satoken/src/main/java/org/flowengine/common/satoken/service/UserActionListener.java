@@ -5,10 +5,11 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.http.useragent.UserAgent;
-import cn.hutool.http.useragent.UserAgentUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.core.utils.ServletUtils;
+import org.flowengine.common.core.utils.UserAgentUtils;
 import org.flowengine.common.core.constant.CacheConstants;
 import org.flowengine.common.core.constant.Constants;
 import org.flowengine.common.core.domain.dto.UserOnlineDTO;
@@ -35,14 +36,21 @@ public class UserActionListener implements SaTokenListener {
     @Override
     public void doLogin(String loginType, Object loginId, String tokenValue, SaLoginParameter loginModel) {
         try {
-            UserAgent userAgent = UserAgentUtil.parse(ServletUtils.getRequest().getHeader("User-Agent"));
-            String ip = ServletUtils.getClientIP();
+            HttpServletRequest request = ServletUtils.getRequest();
+            UserAgent userAgent = UserAgentUtils.parse(request);
+            if (userAgent == null) {
+                // 排查线索：UA 缺失无法判断来源，至少记下是哪个接口触发的登录
+                log.debug("[UserActionListener] 请求未携带 User-Agent，浏览器/系统记为 Unknown: userId={}, uri={}",
+                        loginId, request == null ? null : request.getRequestURI());
+            }
+            // 非 Web 线程拿不到 request 时 IP 记为空，AddressUtils 会返回"未知"
+            String ip = request == null ? null : ServletUtils.getClientIP(request);
             UserOnlineDTO dto = new UserOnlineDTO();
             dto.setUserId(Convert.toLong(loginModel.getExtra(LoginHelper.USER_KEY)));
             dto.setIpaddr(ip);
             dto.setLoginLocation(AddressUtils.getRealAddressByIP(ip));
-            dto.setBrowser(userAgent.getBrowser().getName());
-            dto.setOs(userAgent.getOs().getName());
+            dto.setBrowser(UserAgentUtils.getBrowserName(userAgent));
+            dto.setOs(UserAgentUtils.getOsName(userAgent));
             dto.setLoginTime(System.currentTimeMillis());
             dto.setTokenId(tokenValue);
             String username = Convert.toStr(loginModel.getExtra(LoginHelper.USER_NAME_KEY));
@@ -72,16 +80,21 @@ public class UserActionListener implements SaTokenListener {
                 cacheAction.run();
             }
 
-            // 发布登录日志事件
-            LogininforEvent logininforEvent = new LogininforEvent();
-            logininforEvent.setTenantId(tenantId);
-            logininforEvent.setUsername(username);
-            logininforEvent.setStatus(Constants.LOGIN_SUCCESS);
-            logininforEvent.setMessage(MessageUtils.message("user.login.success"));
-            logininforEvent.setRequest(ServletUtils.getRequest());
-            SpringUtils.context().publishEvent(logininforEvent);
+            // 续期只换发 token，不算一次新的登录：在线用户照常刷新，但不写审计日志
+            if (LoginHelper.isRenewal()) {
+                log.debug("user doRenew, userId:{}, username:{}", loginId, username);
+            } else {
+                // 发布登录日志事件
+                LogininforEvent logininforEvent = new LogininforEvent();
+                logininforEvent.setTenantId(tenantId);
+                logininforEvent.setUsername(username);
+                logininforEvent.setStatus(Constants.LOGIN_SUCCESS);
+                logininforEvent.setMessage(MessageUtils.message("user.login.success"));
+                logininforEvent.setRequest(request);
+                SpringUtils.context().publishEvent(logininforEvent);
 
-            log.debug("user doLogin, userId:{}, username:{}", loginId, username);
+                log.debug("user doLogin, userId:{}, username:{}", loginId, username);
+            }
         } catch (Exception e) {
             // 20260802-修复：应用关闭时 Redisson 已被销毁，但 Tomcat 还在重用线程处理
             //   残留请求（如刷页时登录过期触发的"重新登录"），此时会抛 RedissonShutdownException。

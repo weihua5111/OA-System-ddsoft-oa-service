@@ -1,0 +1,145 @@
+package org.flowengine.crm.infrastructure.repository.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmRefund;
+import org.flowengine.crm.domain.query.RefundQuery;
+import org.flowengine.crm.domain.repository.FeCrmRefundRepository;
+import org.flowengine.crm.infrastructure.mapper.FeCrmRefundMapper;
+import org.flowengine.crm.infrastructure.persistence.FeCrmRefundPO;
+import org.flowengine.crm.infrastructure.persistence.converter.FeCrmRefundConverter;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 退款单仓储实现。
+ * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
+ */
+@RequiredArgsConstructor
+@Repository
+public class FeCrmRefundRepositoryImpl implements FeCrmRefundRepository {
+
+    private final FeCrmRefundMapper mapper;
+
+    private static final String NOT_DELETED = "0";
+    private static final String DELETED = "1";
+
+    /** 列表查询的行数上限：/list 是给下拉框用的，不加上限会把整表拉进内存 */
+    private static final int LIST_LIMIT = 1000;
+
+    @Override
+    public FeCrmRefund selectById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        LambdaQueryWrapper<FeCrmRefundPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeCrmRefundPO::getId, id)
+                .eq(FeCrmRefundPO::getDelFlag, NOT_DELETED)
+                .last("LIMIT 1");
+        return FeCrmRefundConverter.toDomain(mapper.selectOne(wrapper));
+    }
+
+    @Override
+    public List<FeCrmRefund> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FeCrmRefundPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(FeCrmRefundPO::getId, ids)
+                .eq(FeCrmRefundPO::getDelFlag, NOT_DELETED);
+        Map<Long, FeCrmRefund> byId = new LinkedHashMap<>();
+        for (FeCrmRefundPO po : mapper.selectList(wrapper)) {
+            byId.put(po.getId(), FeCrmRefundConverter.toDomain(po));
+        }
+        List<FeCrmRefund> ordered = new ArrayList<>(ids.size());
+        for (Long id : ids) {
+            FeCrmRefund entity = byId.get(id);
+            if (entity != null) {
+                ordered.add(entity);
+            }
+        }
+        return ordered;
+    }
+
+    @Override
+    public PageResult<FeCrmRefund> selectPage(int pageNum, int pageSize, RefundQuery query) {
+        LambdaQueryWrapper<FeCrmRefundPO> wrapper = buildWrapper(query);
+        Page<FeCrmRefundPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(poPage.getRecords().stream().map(FeCrmRefundConverter::toDomain).toList(),
+                poPage.getTotal(), pageNum, pageSize);
+    }
+
+    @Override
+    public List<FeCrmRefund> selectList(RefundQuery query) {
+        LambdaQueryWrapper<FeCrmRefundPO> wrapper = buildWrapper(query);
+        wrapper.last("LIMIT " + LIST_LIMIT);
+        return mapper.selectList(wrapper).stream()
+                .map(FeCrmRefundConverter::toDomain)
+                .toList();
+    }
+
+    @Override
+    public Long insert(FeCrmRefund entity) {
+        FeCrmRefundPO po = FeCrmRefundConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
+        return entity.getId();
+    }
+
+    @Override
+    public int update(FeCrmRefund entity) {
+        return mapper.updateById(FeCrmRefundConverter.toPO(entity));
+    }
+
+    @Override
+    public int updateBatch(List<FeCrmRefund> entities) {
+        if (entities == null || entities.isEmpty()) {
+            return 0;
+        }
+        List<FeCrmRefundPO> poList = entities.stream()
+                .map(FeCrmRefundConverter::toPO)
+                .toList();
+        return com.baomidou.mybatisplus.extension.toolkit.Db.updateBatchById(poList) ? poList.size() : 0;
+    }
+
+    @Override
+    public int deleteById(Long id) {
+        LambdaUpdateWrapper<FeCrmRefundPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(FeCrmRefundPO::getId, id)
+                .eq(FeCrmRefundPO::getDelFlag, NOT_DELETED)
+                .set(FeCrmRefundPO::getDelFlag, DELETED)
+                .set(FeCrmRefundPO::getUpdateTime, LocalDateTime.now());
+        return mapper.update(null, wrapper);
+    }
+
+    /** 查询条件拼装：日期区间落在 refund_date 上 */
+    private LambdaQueryWrapper<FeCrmRefundPO> buildWrapper(RefundQuery query) {
+        LambdaQueryWrapper<FeCrmRefundPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeCrmRefundPO::getDelFlag, NOT_DELETED);
+        if (query == null) {
+            return wrapper.orderByDesc(FeCrmRefundPO::getRefundDate).orderByAsc(FeCrmRefundPO::getId);
+        }
+        wrapper.eq(query.getCustomerId() != null, FeCrmRefundPO::getCustomerId, query.getCustomerId())
+                .eq(query.getOrderId() != null, FeCrmRefundPO::getOrderId, query.getOrderId())
+                .eq(query.getOwnerId() != null, FeCrmRefundPO::getOwnerId, query.getOwnerId())
+                .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmRefundPO::getStatus, query.getStatus())
+                .ge(query.getDateStart() != null, FeCrmRefundPO::getRefundDate, query.getDateStart())
+                .le(query.getDateEnd() != null, FeCrmRefundPO::getRefundDate, query.getDateEnd());
+        if (StringUtils.isNotBlank(query.getKeyword())) {
+            String keyword = query.getKeyword();
+            wrapper.and(w -> w.like(FeCrmRefundPO::getRefundNo, keyword)
+                    .or().like(FeCrmRefundPO::getCustomerName, keyword)
+                    .or().like(FeCrmRefundPO::getOrderNo, keyword));
+        }
+        return wrapper.orderByDesc(FeCrmRefundPO::getRefundDate).orderByAsc(FeCrmRefundPO::getId);
+    }
+}

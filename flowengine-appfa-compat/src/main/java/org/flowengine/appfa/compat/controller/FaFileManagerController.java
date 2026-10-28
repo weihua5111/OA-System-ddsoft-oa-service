@@ -57,12 +57,21 @@ public class FaFileManagerController {
      * 按ID取目录内容：GET /fa/admin/file_manager/getFileInfoById?fileId=
      * 旧口径 data={files:[], curFile:{}, fileDatas:[]}；appfa 消费 data.fileDatas。
      * fileId='0' 表示根目录。
+     * <p>
+     * 20261028-安全整改（BUG-008，审计 P1）：企业文件库查询/预览端点统一要求登录。
+     * 原实现匿名即可读取全库文件目录与元数据；现所有文件管理端点先校验 Sa-Token 会话。
+     * 注：fe_file_manager 是全员共享语义（create_by 仅记创建者，无私有/共享字段），
+     * 登录用户仍可浏览全部企业文件——如需按人/部门隔离，属产品决策，需另行建模。
      */
     @GetMapping("/getFileInfoById")
     public FaResult getFileInfoById(@RequestParam String fileId,
                                     @RequestParam(required = false) Integer pageNo,
                                     @RequestParam(required = false) Integer pageSize,
                                     HttpServletRequest request) {
+        String loginUid = FaAuth.currentUserId(request);
+        if (loginUid == null) {
+            return FaResult.notLogin("用户未登录");
+        }
         int pn = FaAuth.pageNo(pageNo);
         int ps = FaAuth.pageSize(pageSize, 50);
         List<Map<String, Object>> rows;
@@ -88,7 +97,7 @@ public class FaFileManagerController {
                 (rs, i) -> FaSql.rowToCamelMap(rs), fileId, ps, (long) (pn - 1) * ps);
         }
 
-        String uid = FaAuth.currentUserId(request);
+        String uid = loginUid;
         List<Map<String, Object>> fileDatas = new ArrayList<>();
         for (Map<String, Object> row : rows) {
             fileDatas.add(toFaFileVo(row, uid));
@@ -109,6 +118,10 @@ public class FaFileManagerController {
                                        @RequestParam(required = false) Integer pageNo,
                                        @RequestParam(required = false) Integer pageSize,
                                        HttpServletRequest request) {
+        String loginUid = FaAuth.currentUserId(request);
+        if (loginUid == null) {
+            return FaResult.notLogin("用户未登录");
+        }
         int pn = FaAuth.pageNo(pageNo);
         int ps = FaAuth.pageSize(pageSize, 20);
         StringBuilder sql = new StringBuilder("select * from fe_file_manager where del_flag = '0' and recycle_flag = '0'");
@@ -124,7 +137,7 @@ public class FaFileManagerController {
         sql.append(" order by update_time desc nulls last limit ? offset ?");
         args.add(ps);
         args.add((long) (pn - 1) * ps);
-        String uid = FaAuth.currentUserId(request);
+        String uid = loginUid;
         List<Map<String, Object>> rows = jdbcTemplate.query(sql.toString(),
             (rs, i) -> FaSql.rowToCamelMap(rs), args.toArray());
         List<Map<String, Object>> out = new ArrayList<>();
@@ -202,7 +215,10 @@ public class FaFileManagerController {
 
     /** 文件夹树：GET /fa/admin/file_manager/getFolderTree（旧 findAllFolders：file_type='1'） */
     @GetMapping("/getFolderTree")
-    public FaResult getFolderTree() {
+    public FaResult getFolderTree(HttpServletRequest request) {
+        if (FaAuth.currentUserId(request) == null) {
+            return FaResult.notLogin("用户未登录");
+        }
         List<Map<String, Object>> all = jdbcTemplate.query(
             "select id, file_name, file_show_name, file_parent_id, file_floor from fe_file_manager "
             + "where del_flag = '0' and file_type = 'folder' and recycle_flag = '0' "
@@ -244,8 +260,15 @@ public class FaFileManagerController {
      * 按旧结构原样给出。previewUrl 直接指向静态映射路径（带签名参数防遍历）。
      */
     @PostMapping("/preview/generateToken")
-    public Map<String, Object> generatePreviewToken(@RequestBody Map<String, Object> body) {
+    public Map<String, Object> generatePreviewToken(@RequestBody Map<String, Object> body,
+                                                    HttpServletRequest request) {
         Map<String, Object> out = new LinkedHashMap<>();
+        if (FaAuth.currentUserId(request) == null) {
+            out.put("success", false);
+            out.put("errorCode", "040000");
+            out.put("msg", "用户未登录");
+            return out;
+        }
         String fileId = str(body.get("fileId"));
         if (fileId == null || !fileId.matches("\\d{1,19}")) {
             out.put("success", false);

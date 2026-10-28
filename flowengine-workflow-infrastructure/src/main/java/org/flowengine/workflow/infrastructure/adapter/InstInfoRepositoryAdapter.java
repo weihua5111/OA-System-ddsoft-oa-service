@@ -313,13 +313,31 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
 
     /**
      * 按条件组合统计（不含分页）。
+     *
+     * <p>20261022-chenweihua 修复：COUNT 查询**必须去掉 ORDER BY**。
+     * 原实现直接复用 {@link #buildCriteriaWrapper}，而它会按
+     * {@code orderByStartimeDesc} 追加 {@code orderByDesc(startime)}。
+     * {@code selectCount} 不像 {@code selectPage} 那样经过
+     * PaginationInnerInterceptor 的 JSqlParser 优化（后者会自动剔除 ORDER BY），
+     * 于是 wrapper 的 ORDER BY 被原样拼进 COUNT 语句：
+     * {@code SELECT COUNT(*) AS total FROM fe_wf_inst_info WHERE ... ORDER BY start_time DESC}。
+     *
+     * <p>MySQL 对 {@code SELECT COUNT(*) ... ORDER BY col} 是宽容的（直接忽略排序），
+     * 所以这个缺陷在 MySQL 期一直不暴露；PostgreSQL 把它当作聚合查询里
+     * 引用了非分组列，直接报 42P01 之外的 42803：
+     * 「字段 "fe_wf_inst_info.start_time" 必须出现在 GROUP BY 子句中或者在聚合函数中使用」。
+     * 监控列表 {@code GET /workflow/monitor/page} 每次分页都会打这条 count，
+     * 因此该接口在 PG 环境下 100% 失败（不是偶发）。
+     *
+     * <p>语义上也本就不该带排序：COUNT 不返回任何行，排序是纯粹的无效 SQL。
      */
     @Override
     public long countByCriteria(InstInfoQueryCriteria criteria) {
         if (criteria == null) {
             return 0;
         }
-        return instInfoMapper.selectCount(buildCriteriaWrapper(criteria));
+        // withOrder=false：见上方说明，COUNT 语句不允许携带 ORDER BY
+        return instInfoMapper.selectCount(buildCriteriaWrapper(criteria, false));
     }
 
     /**
@@ -660,8 +678,15 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
      * 逐字段对应迁移前 ProcessInstanceQueryService 各调用点的条件：
      * 字符串非空才追加；keyword 走 name/sn 的 OR 分组；起止时间原样下发；
      * 排序开关由 {@code orderByStartimeDesc} 控制。
+     *
+     * @param withOrder 是否附带 ORDER BY。列表查询传 true，COUNT 查询必须传 false
+     *                   （见 {@link #countByCriteria} 的说明：PG 会因聚合查询引用非分组列而报错）。
      */
     private LambdaQueryWrapper<InstInfoPO> buildCriteriaWrapper(InstInfoQueryCriteria c) {
+        return buildCriteriaWrapper(c, true);
+    }
+
+    private LambdaQueryWrapper<InstInfoPO> buildCriteriaWrapper(InstInfoQueryCriteria c, boolean withOrder) {
         LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
         if (c.getInstId() != null && !c.getInstId().isBlank()) {
             wrapper.eq(InstInfoPO::getInstId, c.getInstId());
@@ -715,7 +740,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         if (c.getStartimeTo() != null && !c.getStartimeTo().isBlank()) {
             wrapper.le(InstInfoPO::getStartime, c.getStartimeTo());
         }
-        if (c.isOrderByStartimeDesc()) {
+        if (withOrder && c.isOrderByStartimeDesc()) {
             wrapper.orderByDesc(InstInfoPO::getStartime);
         }
         return wrapper;

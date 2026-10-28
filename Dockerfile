@@ -1,0 +1,114 @@
+# syntax=docker/dockerfile:1
+# ============================================================
+# OA 后端（flowengine-server）容器镜像 —— 多阶段构建
+#
+# 【怎么用】（必须在仓库根目录 D:\dev\oa-service 下执行）
+#   docker build -t flowengine-server:latest .
+#
+# 【为什么用多阶段】
+#   构建阶段需要 JDK 25 + Maven，运行阶段只需要 JRE 25。
+#   分成两个阶段后：最终镜像里只有 JRE 和一个 jar，
+#   不带 Maven、不带源码、不带依赖缓存，体积比单阶段小一半以上。
+#
+# 【为什么用 JDK 25】根 pom.xml 里 <java.version>25</java.version>，
+#   用低版本 JDK 编译会直接报 "invalid target release: 25"。
+#
+# 【依赖下载加速】
+#   docker/maven-settings.xml 只含公开镜像源（阿里云），不含任何账号密码。
+#   配合 --mount=type=cache，第二次构建不会再重复下载依赖。
+# ============================================================
+
+
+# ------------------------------------------------------------
+# 阶段 1：编译打包
+# ------------------------------------------------------------
+FROM maven:3.9-eclipse-temurin-25 AS builder
+
+WORKDIR /build
+
+# 国内镜像源（公开，无凭据）。放在依赖安装之前，便于单独缓存这一层。
+COPY docker/maven-settings.xml /root/.m2/settings.xml
+
+# 【本地种子仓库】
+#   io.github.webtransport4j:webtransport4j:0.1.0-SNAPSHOT 是 IM 模块的硬依赖，
+#   但它是 SNAPSHOT 版本 —— Maven Central、阿里云、华为云都没有，
+#   只能在开发机上 `git clone https://github.com/webtransport4j/webtransport4j && mvn install` 之后
+#   从本地仓库取。容器里没有那个本地仓库，直接构建会报：
+#     Could not find artifact io.github.webtransport4j:webtransport4j:jar:0.1.0-SNAPSHOT
+#   所以把它的 jar + pom 随仓库一起提交（放在标准 Maven 仓库目录结构下），
+#   构建时先塞进 ~/.m2/repository，让构建可复现、不依赖开发机状态。
+#   整个目录只有 320KB。
+COPY docker/local-repo /opt/maven-seed
+
+# 源码。.dockerignore 已排除 .git / .codegraph / kkfileview / **/target 等大目录。
+COPY . .
+
+# --mount=type=cache：把 ~/.m2/repository 挂成构建缓存目录，
+#   依赖下载一次就留在缓存里，后续构建只重新编译变化的模块。
+#
+# -pl flowengine-server -am：只构建 flowengine-server 及其依赖的上游模块，
+#   跳过与本次无关的模块（省一大截时间）。
+#
+# -Dmaven.test.skip=true：跳过测试代码的编译与执行。
+#   打包镜像不需要跑单测，CI 里应该单独跑。
+RUN --mount=type=cache,target=/root/.m2/repository \
+    mkdir -p /root/.m2/repository \
+    && cp -a /opt/maven-seed/. /root/.m2/repository/ \
+    && mvn -B -pl flowengine-server -am package -Dmaven.test.skip=true \
+    && ls -lh flowengine-server/target/flowengine-server.jar
+
+
+# ------------------------------------------------------------
+# 阶段 2：运行时镜像
+# ------------------------------------------------------------
+FROM eclipse-temurin:25-jre
+
+LABEL maintainer="FlowEngine" \
+      app="flowengine-server" \
+      java.version="25"
+
+ENV TZ=Asia/Shanghai \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    # 应用端口：与 application.yml 的 server.port 一致，不要随意改。
+    # 改成别的端口时，DS 的回调地址也要跟着改，否则保存会失败。
+    SERVER_PORT=8083 \
+    # snail-job 客户端端口：配置里写的是 2${server.port}，即 28083。
+    SNAIL_PORT=28083 \
+    # 堆参数。生产按机器内存调整；默认值够单机跑。
+    JAVA_OPTS="-Xms512m -Xmx2048m -XX:MaxMetaspaceSize=512m"
+
+# 目录规划：
+#   /flowengine/server      应用工作目录（jar + 日志 + temp）
+#   /opt/flowengine/uploads 文件存储根目录，与 FileStorageUtils 的 Linux 默认值一致
+#     （配置解析优先级：file.upload.path > FLOWENGINE_FILE_ROOT > 按 OS 取默认值）
+#     挂成命名卷后，容器重建不会丢文件。
+RUN mkdir -p /flowengine/server/logs /flowengine/server/temp /opt/flowengine/uploads \
+    && useradd -r -u 10001 -g root -d /flowengine/server -s /sbin/nologin oa \
+    && chown -R oa:root /flowengine /opt/flowengine
+
+WORKDIR /flowengine/server
+
+COPY --from=builder --chown=oa:root /build/flowengine-server/target/flowengine-server.jar /flowengine/server/app.jar
+
+USER oa
+
+EXPOSE 8083 28083
+
+# 健康检查：只探测端口是否在监听，不依赖业务接口是否需要登录。
+# 用 bash 的 /dev/tcp（Ubuntu 的 sh 是 dash，不支持 /dev/tcp，所以显式调 bash）。
+HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=5 \
+  CMD bash -c 'exec 3<>/dev/tcp/127.0.0.1/${SERVER_PORT}' || exit 1
+
+SHELL ["/bin/bash", "-c"]
+
+# -Duser.timezone：让 JVM 用东八区，不依赖容器里有没有装 tzdata。
+# -XX:+HeapDumpOnOutOfMemoryError：OOM 时把堆转储到工作目录，便于事后分析。
+ENTRYPOINT java -Djava.security.egd=file:/dev/./urandom \
+           -Dserver.port=${SERVER_PORT} \
+           -Dsnail-job.port=${SNAIL_PORT} \
+           -Dfile.encoding=UTF-8 \
+           -Duser.timezone=Asia/Shanghai \
+           -XX:+HeapDumpOnOutOfMemoryError \
+           ${JAVA_OPTS} \
+           -jar /flowengine/server/app.jar

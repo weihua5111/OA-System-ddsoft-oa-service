@@ -27,10 +27,14 @@ import java.util.Map;
  * 返回体用 FaResult 复刻旧后台 {code:"0",data:{tokenValue...}}，与 PC 端 /api/login（SsoAuthController）互不干扰：
  * 那是 PC SSO 语义（返回 saToken/ssoToken），本端点是移动端语义（返回 tokenValue + 用户概要），共享同一套 sa-token 会话。
  * tokenValue 即 sa-token JWT 串，appfa 之后以 Authorization: Bearer <tokenValue> 回访，SecurityConfig 拦截器天然识别。
+ * <p>
+ * 20261028-安全整改（BUG-006，审计 P0）：取消类级 @SaIgnore，改为逐方法标注。
+ * 登录三入口（login/getLoginSms/smsLogin）本就命中 security.excludes 且必须匿名，标注 @SaIgnore 双保险；
+ * getUserInfo/refreshToken/saveUserInfoV2 保持方法级 @SaIgnore 仅为兼容旧后台 110104/040000 响应语义
+ * （appfa 拦截器对该码不清 token），安全边界改由方法内强校验承担：只能查询/修改当前登录用户本人。
  */
 @Slf4j
 @RequiredArgsConstructor
-@SaIgnore
 @RestController
 @RequestMapping("/fa")
 public class FaAuthController {
@@ -48,6 +52,7 @@ public class FaAuthController {
      * 密码登录：POST /fa/api/login，form 或 JSON 双兼容（旧 getParam 行为）。
      * appfa 用手机号或登录名作为 username 提交。
      */
+    @SaIgnore
     @PostMapping({"/api/login", "/admin/login"})
     public FaResult login(@RequestBody(required = false) Map<String, Object> jsonBody,
                           HttpServletRequest request) {
@@ -72,7 +77,8 @@ public class FaAuthController {
         return loginSuccess(user);
     }
 
-    /** 获取短信验证码：GET /fa/api/getLoginSms?mobile= */
+    /** 获取短信验证码：GET /fa/api/getLoginSms?mobile= （登录入口，保持匿名） */
+    @SaIgnore
     @GetMapping("/api/getLoginSms")
     public FaResult getLoginSms(@RequestParam(required = false) String mobile,
                                 HttpServletRequest request) {
@@ -82,14 +88,16 @@ public class FaAuthController {
         }
         String code = String.valueOf(cn.hutool.core.util.RandomUtil.randomInt(100000, 1000000));
         RedisUtils.setCacheObject(SMS_CODE_PREFIX + phone, code, SMS_CODE_TTL);
-        // 旧后台走阿里云短信直发；oa-service 的 sms4j 渠道当前未配置（无 sms4j.configs），
-        // 与旧环境等价的最小可用替代：开发模式把验证码随响应返回并记日志，保证短信登录链路可验证；
-        // 接入正式通道后（sms4j.configs 配置 + 发送实现），删除 debugCode 输出即可。
+        // 20261028-安全整改（BUG-001，审计 P0）：验证码不再随响应回显。
+        // 原实现把 debugCode 直接放进响应体，攻击者可匿名取码并用 smsLogin 接管任意已注册手机号（已实测复现）。
+        // oa-service 的 sms4j 渠道未配置时，开发/联调凭服务端日志中的验证码完成短信链路验证；
+        // 接入正式短信通道（sms4j.configs 配置 + 发送实现）后删除日志中的 code 输出即可。
         log.info("[FaAuth] 短信通道未接入，开发模式验证码 phone={} code={}", phone, code);
-        return FaResult.ok().message("验证码已发送").field("debugCode", code);
+        return FaResult.ok().message("验证码已发送");
     }
 
-    /** 短信验证码登录：GET /fa/api/smsLogin?mobile=&smsCode=（appfa 用 GET+query 调） */
+    /** 短信验证码登录：GET /fa/api/smsLogin?mobile=&smsCode=（appfa 用 GET+query 调，登录入口，保持匿名） */
+    @SaIgnore
     @GetMapping("/api/smsLogin")
     public FaResult smsLogin(@RequestParam(required = false) String mobile,
                              @RequestParam(required = false) String smsCode,
@@ -115,14 +123,22 @@ public class FaAuthController {
      * 获取当前用户信息：GET /fa/api/getUserInfo?userid=
      * 返回旧 User 实体口径（id/loginName/name/photo/mobile/email/office/realname/no…），
      * appfa 的 store/user.js 整体存 userInfo 并在各页消费这些键。
+     * <p>
+     * 20261028-安全整改（BUG-006，审计 P0）：本接口语义为「当前登录用户本人信息」，
+     * 只允许查询本人（userid 缺省或等于当前登录用户）；传他人 userid 一律拒绝，
+     * 堵住匿名/低权用户遍历读取全员 PII（已实测复现）。查看同事资料请走带脱敏的通讯录接口。
      */
+    @SaIgnore
     @GetMapping("/api/getUserInfo")
     public FaResult getUserInfo(@RequestParam(required = false) String userid,
                                 HttpServletRequest request) {
-        String userId = userid != null && !userid.isBlank() ? userid : FaAuth.currentUserId(request);
+        String userId = FaAuth.currentUserId(request);
         if (userId == null) {
             // 旧 getUserInfo 未登录返回 110104，appfa 拦截器对该码不清 token
             return FaResult.fail("110104", "用户未登录");
+        }
+        if (userid != null && !userid.isBlank() && !userid.equals(userId)) {
+            return FaResult.fail("110104", "无权查看该用户信息");
         }
         Map<String, Object> vo = selectUserVo(userId);
         if (vo == null) {
@@ -132,6 +148,7 @@ public class FaAuthController {
     }
 
     /** Token 续期：GET/POST /fa/api/refreshToken —— 有效则重置会话 TTL，对齐旧后台 30 天口径 */
+    @SaIgnore
     @RequestMapping(value = "/api/refreshToken", method = {RequestMethod.GET, RequestMethod.POST})
     public FaResult refreshToken(HttpServletRequest request) {
         String userId = FaAuth.currentUserId(request);
@@ -147,14 +164,23 @@ public class FaAuthController {
         return FaResult.ok().message("Token续期成功").field("tokenTime", MOBILE_TOKEN_TIMEOUT);
     }
 
-    /** saveUserInfo/v2：POST /fa/admin/sys/user/saveUserInfo/v2，body=完整 userInfo 对象透传 */
+    /**
+     * saveUserInfo/v2：POST /fa/admin/sys/user/saveUserInfo/v2，body=完整 userInfo 对象透传。
+     * 20261028-安全整改（BUG-006，审计 P0）：只能修改当前登录用户本人。
+     * 原实现 body.id 由客户端任意指定，匿名即可改任意用户资料（已实测复现）；
+     * 现强制以登录态为唯一身份源，body.id 必须与当前登录用户一致，否则拒绝。
+     */
+    @SaIgnore
     @PostMapping("/admin/sys/user/saveUserInfo/v2")
     public FaResult saveUserInfoV2(@RequestBody Map<String, Object> body,
                                    HttpServletRequest request) {
-        Object idVal = body.get("id");
-        String userId = idVal != null ? String.valueOf(idVal) : FaAuth.currentUserId(request);
+        String userId = FaAuth.currentUserId(request);
         if (userId == null || userId.isBlank()) {
             return FaResult.notLogin("用户未登录");
+        }
+        Object idVal = body.get("id");
+        if (idVal != null && !String.valueOf(idVal).isBlank() && !String.valueOf(idVal).equals(userId)) {
+            return FaResult.fail("110000", "只能修改本人资料");
         }
         long uid;
         try {

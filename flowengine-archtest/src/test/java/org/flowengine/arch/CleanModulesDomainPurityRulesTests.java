@@ -45,6 +45,13 @@ class CleanModulesDomainPurityRulesTests {
      */
     private static final JavaClasses RESERVATION = importAll("org.flowengine.reservation..");
 
+    /**
+     * 20261026-chenweihua：crm 域与 reservation/okr 同布局 ——
+     * domain 包名干净(实体为纯 POJO、持久化对象为 *PO 落在 infrastructure、
+     * 仓储实现在 infrastructure.repository.impl),故 R1/R2/R3 三条都能开。
+     */
+    private static final JavaClasses CRM = importAll("org.flowengine.crm..");
+
     @Test
     @Tag("dev")
     void home_domain_should_not_contain_Mapper_types() {
@@ -149,5 +156,25 @@ class CleanModulesDomainPurityRulesTests {
     @Tag("dev")
     void reservation_domain_should_not_depend_on_mybatis_plus() {
         RulesCatalog.domainShallNotDependOnMybatisPlus().check(RESERVATION);
+    }
+
+    // crm 域 20261026 建域起即按规范分层:实体为纯 POJO、*PO 落在 infrastructure、
+    // 领域层零 MyBatis-Plus 依赖。三条规则建域即开,不做事后整改。
+    @Test
+    @Tag("dev")
+    void crm_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(CRM);
+    }
+
+    @Test
+    @Tag("dev")
+    void crm_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(CRM);
+    }
+
+    @Test
+    @Tag("dev")
+    void crm_domain_should_not_depend_on_mybatis_plus() {
+        RulesCatalog.domainShallNotDependOnMybatisPlus().check(CRM);
     }
 }

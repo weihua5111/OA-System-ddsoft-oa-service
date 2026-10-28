@@ -1,0 +1,370 @@
+package org.flowengine.crm.application.service;
+
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.crm.application.cmd.OpportunityCmd;
+import org.flowengine.crm.application.cmd.OpportunityConvertCmd;
+import org.flowengine.crm.application.cmd.OpportunityTransferCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmOpportunity;
+import org.flowengine.crm.domain.enums.OpportunityStageEnum;
+import org.flowengine.crm.domain.enums.OpportunityStatusEnum;
+import org.flowengine.crm.domain.query.OpportunityQuery;
+import org.flowengine.crm.domain.repository.FeCrmOpportunityRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * 商机应用服务。
+ *
+ * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * （规范 R4：出现任何持久化实现字段即违规）。
+ *
+ * <p><b>商机转订单走订单应用服务</b>：订单号生成、订单默认值、订单落库规则只有一份，
+ * 放在订单服务里；商机服务只负责「这次转单要带什么」，避免两处各写一遍订单创建规则。
+ */
+@Slf4j
+/**
+ * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
+ */
+@Service("crmOpportunityApplicationService")
+@RequiredArgsConstructor
+public class OpportunityApplicationService {
+
+    private final FeCrmOpportunityRepository opportunityRepository;
+
+    private final OrderApplicationService orderApplicationService;
+
+    /** 分页上限：超过这个条数的翻页请求一律截断，避免一次拉爆内存 */
+    private static final int MAX_PAGE_SIZE = 200;
+
+    /** 未指定每页条数时的默认值 */
+    private static final int DEFAULT_PAGE_SIZE = 10;
+
+    /** 取不到登录人时的兜底负责人：恒不匹配任何真实用户 */
+    private static final long UNKNOWN_OWNER_ID = -1L;
+
+    /** 商机编号前缀，最终编号 = 前缀 + 雪花 id */
+    private static final String OPP_NO_PREFIX = "OPP";
+
+    /** 转移原因在备注里的留痕标记 */
+    private static final String TRANSFER_TRACE_PREFIX = "[转交] ";
+
+    /** 分页查商机 */
+    public PageResult<FeCrmOpportunity> page(int pageNum, int pageSize, OpportunityQuery query) {
+        applyOwnerScope(query);
+        int page = pageNum < 1 ? 1 : pageNum;
+        int size = pageSize <= 0 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
+        return opportunityRepository.selectPage(page, size, query);
+    }
+
+    /** 查商机列表（下拉选择用） */
+    public List<FeCrmOpportunity> list(OpportunityQuery query) {
+        applyOwnerScope(query);
+        return opportunityRepository.selectList(query);
+    }
+
+    /** 商机详情 */
+    public FeCrmOpportunity detail(Long id) {
+        return requireExists(id);
+    }
+
+    /**
+     * 新建商机。
+     * 20261026-chenweihua：商机编号由服务端按雪花 id 生成而不是让前端传 ——
+     * 前端传的编号会被并发提交撞号，且撞号后没法判断是哪条单。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long create(OpportunityCmd cmd) {
+        if (cmd == null) {
+            throw new ServiceException("商机信息不能为空");
+        }
+        if (StringUtils.isBlank(cmd.getOppName())) {
+            throw new ServiceException("商机名称不能为空");
+        }
+        if (cmd.getCustomerId() == null) {
+            throw new ServiceException("所属客户不能为空");
+        }
+        if (cmd.getOwnerId() == null) {
+            throw new ServiceException("负责人不能为空");
+        }
+        Long id = IdWorker.getId();
+        FeCrmOpportunity opportunity = new FeCrmOpportunity();
+        opportunity.setId(id);
+        opportunity.setOppNo(StringUtils.isBlank(cmd.getOppNo()) ? OPP_NO_PREFIX + id : cmd.getOppNo());
+        opportunity.setOppName(cmd.getOppName());
+        opportunity.setCustomerId(cmd.getCustomerId());
+        opportunity.setCustomerName(cmd.getCustomerName());
+        opportunity.setContactId(cmd.getContactId());
+        opportunity.setContactName(cmd.getContactName());
+        opportunity.setAmount(cmd.getAmount() == null ? BigDecimal.ZERO : cmd.getAmount());
+        opportunity.setStage(normalizeStage(cmd.getStage(), OpportunityStageEnum.INITIAL.getCode()));
+        opportunity.setProbability(cmd.getProbability() == null ? 0 : cmd.getProbability());
+        opportunity.setStatus(normalizeStatus(cmd.getStatus(), OpportunityStatusEnum.OPEN.getCode()));
+        opportunity.setProducts(toJsonText(cmd.getProducts(), "[]"));
+        opportunity.setExpectedCloseDate(cmd.getExpectedCloseDate());
+        opportunity.setActualCloseDate(cmd.getActualCloseDate());
+        opportunity.setLossReason(cmd.getLossReason());
+        opportunity.setOwnerId(cmd.getOwnerId());
+        opportunity.setOwnerName(cmd.getOwnerName());
+        opportunity.setDeptId(cmd.getDeptId());
+        opportunity.setTeam(toJsonText(cmd.getTeam(), "[]"));
+        opportunity.setRemark(cmd.getRemark());
+        fillAuditFields(opportunity);
+        opportunityRepository.insert(opportunity);
+        return opportunity.getId();
+    }
+
+    /**
+     * 修改商机。
+     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void update(OpportunityCmd cmd) {
+        if (cmd == null || cmd.getId() == null) {
+            throw new ServiceException("商机 id 不能为空");
+        }
+        FeCrmOpportunity opportunity = requireExists(cmd.getId());
+        if (StringUtils.isNotBlank(cmd.getOppName())) {
+            opportunity.setOppName(cmd.getOppName());
+        }
+        if (cmd.getCustomerId() != null) {
+            opportunity.setCustomerId(cmd.getCustomerId());
+        }
+        if (cmd.getCustomerName() != null) {
+            opportunity.setCustomerName(cmd.getCustomerName());
+        }
+        if (cmd.getContactId() != null) {
+            opportunity.setContactId(cmd.getContactId());
+        }
+        if (cmd.getContactName() != null) {
+            opportunity.setContactName(cmd.getContactName());
+        }
+        if (cmd.getAmount() != null) {
+            opportunity.setAmount(cmd.getAmount());
+        }
+        if (StringUtils.isNotBlank(cmd.getStage())) {
+            opportunity.setStage(normalizeStage(cmd.getStage(), opportunity.getStage()));
+        }
+        if (cmd.getProbability() != null) {
+            opportunity.setProbability(cmd.getProbability());
+        }
+        if (StringUtils.isNotBlank(cmd.getStatus())) {
+            opportunity.setStatus(normalizeStatus(cmd.getStatus(), opportunity.getStatus()));
+        }
+        if (cmd.getProducts() != null) {
+            opportunity.setProducts(toJsonText(cmd.getProducts(), opportunity.getProducts()));
+        }
+        if (cmd.getExpectedCloseDate() != null) {
+            opportunity.setExpectedCloseDate(cmd.getExpectedCloseDate());
+        }
+        if (cmd.getActualCloseDate() != null) {
+            opportunity.setActualCloseDate(cmd.getActualCloseDate());
+        }
+        if (cmd.getLossReason() != null) {
+            opportunity.setLossReason(cmd.getLossReason());
+        }
+        if (cmd.getOwnerId() != null) {
+            opportunity.setOwnerId(cmd.getOwnerId());
+        }
+        if (cmd.getOwnerName() != null) {
+            opportunity.setOwnerName(cmd.getOwnerName());
+        }
+        if (cmd.getDeptId() != null) {
+            opportunity.setDeptId(cmd.getDeptId());
+        }
+        if (cmd.getTeam() != null) {
+            opportunity.setTeam(toJsonText(cmd.getTeam(), opportunity.getTeam()));
+        }
+        if (cmd.getRemark() != null) {
+            opportunity.setRemark(cmd.getRemark());
+        }
+        opportunity.setUpdateBy(currentUserId());
+        opportunityRepository.update(opportunity);
+    }
+
+    /**
+     * 逻辑删除商机。
+     * 20261026-chenweihua：已转订单的商机不可删除 ——
+     * 订单落库后商机就是这笔营收的来源凭证，删掉商机，订单详情里的「来源商机」就成了一片空白。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void remove(Long id) {
+        FeCrmOpportunity opportunity = requireExists(id);
+        if (orderApplicationService.existsByOpportunity(opportunity.getId())) {
+            throw new ServiceException("该商机已转订单，不允许删除");
+        }
+        opportunityRepository.deleteById(id);
+    }
+
+    /**
+     * 转移商机。
+     * 20261026-chenweihua：转移原因落到备注里留痕。
+     * fe_crm_opportunity 没有「转交原因」列，也没有转交流水表，
+     * 直接丢掉原因就等于这次转移在事后无法追溯是谁因为什么把单子给了别人。
+     *
+     * @param id 商机 id
+     * @param cmd 转移信息
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void transfer(Long id, OpportunityTransferCmd cmd) {
+        if (cmd == null || cmd.getOwnerId() == null) {
+            throw new ServiceException("转移目标负责人不能为空");
+        }
+        FeCrmOpportunity opportunity = requireExists(id);
+        opportunity.setOwnerId(cmd.getOwnerId());
+        if (cmd.getOwnerName() != null) {
+            opportunity.setOwnerName(cmd.getOwnerName());
+        }
+        if (cmd.getDeptId() != null) {
+            opportunity.setDeptId(cmd.getDeptId());
+        }
+        if (StringUtils.isNotBlank(cmd.getReason())) {
+            opportunity.setRemark(appendTransferTrace(opportunity.getRemark(), cmd.getReason()));
+        }
+        opportunity.setUpdateBy(currentUserId());
+        opportunityRepository.update(opportunity);
+    }
+
+    /**
+     * 商机转订单。
+     * 20261026-chenweihua：建订单与把商机置赢单在同一个事务里 ——
+     * 只建订单不置状态，会留下一条赢单商机没有对应订单，只建商机不建订单则反之，
+     * 两边对不上时销售漏斗与订单金额都对不上账。
+     *
+     * @param id 商机 id
+     * @param cmd 转单补充信息，可为空
+     * @return 新订单 id
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long toOrder(Long id, OpportunityConvertCmd cmd) {
+        FeCrmOpportunity opportunity = requireExists(id);
+        OpportunityStatusEnum status = OpportunityStatusEnum.ofCode(opportunity.getStatus());
+        if (status != OpportunityStatusEnum.OPEN) {
+            throw new ServiceException("商机当前状态「" + (status == null ? opportunity.getStatus() : status.getLabel())
+                    + "」不允许转订单");
+        }
+        Long orderId = orderApplicationService.createFromOpportunity(opportunity, cmd);
+        opportunity.setStatus(OpportunityStatusEnum.WON.getCode());
+        opportunity.setStage(OpportunityStageEnum.WON.getCode());
+        opportunity.setActualCloseDate(LocalDate.now());
+        opportunity.setUpdateBy(currentUserId());
+        opportunityRepository.update(opportunity);
+        return orderId;
+    }
+
+    /** 按主键查，不存在抛业务异常 */
+    private FeCrmOpportunity requireExists(Long id) {
+        if (id == null) {
+            throw new ServiceException("商机 id 不能为空");
+        }
+        FeCrmOpportunity opportunity = opportunityRepository.selectById(id);
+        if (opportunity == null) {
+            throw new ServiceException("商机不存在或已删除");
+        }
+        return opportunity;
+    }
+
+    /** 销售阶段取值校验 */
+    private String normalizeStage(String value, String fallback) {
+        if (StringUtils.isBlank(value)) {
+            return fallback;
+        }
+        OpportunityStageEnum stage = OpportunityStageEnum.ofCode(value);
+        if (stage == null) {
+            throw new ServiceException("销售阶段取值非法：" + value);
+        }
+        return stage.getCode();
+    }
+
+    /** 商机状态取值校验 */
+    private String normalizeStatus(String value, String fallback) {
+        if (StringUtils.isBlank(value)) {
+            return fallback;
+        }
+        OpportunityStatusEnum status = OpportunityStatusEnum.ofCode(value);
+        if (status == null) {
+            throw new ServiceException("商机状态取值非法：" + value);
+        }
+        return status.getCode();
+    }
+
+    /**
+     * jsonb 值转库里的 JSON 文本。
+     * 20261026-chenweihua：前端可能提交数组也可能提交 JSON 文本，
+     * 这里统一成文本入库；提交不了结构化内容时直接报错，不要把半截内容静默存进去。
+     */
+    private String toJsonText(Object value, String defaultText) {
+        if (value == null) {
+            return defaultText;
+        }
+        if (value instanceof String text) {
+            return StringUtils.isBlank(text) ? defaultText : text;
+        }
+        try {
+            return JSONUtil.toJsonStr(value);
+        } catch (Exception e) {
+            log.warn("jsonb 内容序列化失败：{}", e.getMessage());
+            throw new ServiceException("明细内容格式不正确");
+        }
+    }
+
+    /** 转移原因追加到备注末尾 */
+    private String appendTransferTrace(String remark, String reason) {
+        String trace = TRANSFER_TRACE_PREFIX + reason;
+        return StringUtils.isBlank(remark) ? trace : remark + "\n" + trace;
+    }
+
+    /** 落库前的审计字段 */
+    private void fillAuditFields(FeCrmOpportunity opportunity) {
+        Long current = currentUserId();
+        opportunity.setCreateBy(current);
+        opportunity.setUpdateBy(current);
+        opportunity.setDelFlag("0");
+        opportunity.setVersion(0);
+    }
+
+    /** 当前登录人，取不到返回 null */
+    private Long currentUserId() {
+        try {
+            return LoginHelper.getUserId();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+        /**
+     * 列表数据权限收敛（契约 §2.2）。
+     *
+     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
+     * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
+     */
+    private void applyOwnerScope(OpportunityQuery query) {
+        if (query == null) {
+            return;
+        }
+        CrmDataScopeResolver.resolve(
+                query.getScope(),
+                query::getOwnerId,
+                query::setOwnerId,
+                query::getDeptId,
+                query::setDeptId,
+                null,
+                null,
+                true,
+                true);
+    }
+}

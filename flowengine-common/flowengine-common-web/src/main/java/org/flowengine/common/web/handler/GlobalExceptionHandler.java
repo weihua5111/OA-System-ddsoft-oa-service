@@ -295,8 +295,44 @@ public class GlobalExceptionHandler {
             log.debug("请求地址'{}',客户端已断开: {}", requestURI, e.getMessage());
             return null;
         }
+        // 20261025-chenweihua：请求体 JSON 非法被包装成 RuntimeException 时，按 400 处理。
+        // 【为什么要加这一段】JsonUtils.parseObject 用 `new RuntimeException(e)` 把 Jackson 的
+        //   JsonParseException 包了一层，而本类为 JsonParseException / HttpMessageNotReadableException
+        //   都注册了 400 的 handler —— 但真正抛出来的是外层 RuntimeException，两个 handler 都匹配不上，
+        //   于是「客户端把 body 写坏了」被当成「服务端未知异常」：HTTP 500 + 一整页堆栈。
+        //   排查方向被引向框架层/序列化，而实际根因只是请求体不是合法 JSON
+        //   （实测：curl 在 PowerShell 里被吃掉引号，body 变成 {username:admin,...}）。
+        // 【修法】沿 cause 链找一次：找到 JSON 解析类异常就按 400 返回，与「直接抛」的场景口径一致。
+        Throwable jsonCause = findJsonParseCause(e);
+        if (jsonCause != null) {
+            log.warn("请求地址'{}', 请求体 JSON 解析失败: {}", requestURI, jsonCause.getMessage());
+            return R.fail(HttpStatus.HTTP_BAD_REQUEST, "请求数据格式错误（JSON 解析失败）");
+        }
         log.error("请求地址'{}',发生未知异常.", requestURI, e);
         return R.fail(SYSTEM_ERROR_MESSAGE);
+    }
+
+    /**
+     * 20261025-chenweihua-新增：沿 cause 链找 JSON 解析类异常（最多 5 层）。
+     *
+     * <p><b>为什么要找</b>：本类对 {@code JsonParseException} / {@code HttpMessageNotReadableException}
+     * 都注册了「400 请求格式错误」的 handler，但工具类（{@code JsonUtils.parseObject}）
+     * 会把解析失败包成 {@code RuntimeException} 再抛 ⇒ handler 匹配不上，
+     * 请求体格式错误被降级成 500 未知异常。这里把被包住的根因捞出来，
+     * 让两类场景返回同样的结果。</p>
+     *
+     * @param throwable 原始异常
+     * @return 找到的 JSON 解析类异常；没有则返回 null
+     */
+    private Throwable findJsonParseCause(Throwable throwable) {
+        Throwable current = throwable;
+        for (int depth = 0; depth < 5 && current != null; depth++) {
+            if (current instanceof JsonParseException || current instanceof HttpMessageNotReadableException) {
+                return current;
+            }
+            current = current.getCause();
+        }
+        return null;
     }
 
     /**

@@ -16,6 +16,7 @@ import org.flowengine.common.core.constant.HttpStatus;
 import org.flowengine.common.core.utils.ServletUtils;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.satoken.service.UserPresenceService;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.satoken.whitelist.LoginEntryWhitelist;
 import org.flowengine.common.security.config.properties.SecurityProperties;
@@ -43,6 +44,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class SecurityConfig implements WebMvcConfigurer {
 
     private final SecurityProperties securityProperties;
+    /** 20261022-用户级统一空闲时钟：鉴权通过后校验并续签（见 UserPresenceService） */
+    private final UserPresenceService userPresenceService;
     @Value("${sse.path:/sse}")
     private String ssePath;
 
@@ -138,6 +141,15 @@ public class SecurityConfig implements WebMvcConfigurer {
                                     null);
                             }
                         }
+
+                        // 20261022-chenweihua-用户级统一空闲时钟：框架的 active-timeout 按 token
+                        // 各算各的，桌面/webview/浏览器各持一张 token，任一端的活跃操作不能续签
+                        // 另一端的空闲窗口，用户「一直在用却被判过期」。这里在鉴权通过后改由后台
+                        // 统一计算：同一账号所有设备共享一条活跃时间线，窗口由
+                        // flowengine.auth.idle-timeout 配置（默认 30 天；sa-token.active-timeout
+                        // 默认 -1 关闭框架侧计时）。异常按 NotLoginException 抛，与既有 401 →
+                        // 静默续期链路自然衔接。
+                        userPresenceService.checkAndRenew();
 
                     });
             })).addPathPatterns("/**")

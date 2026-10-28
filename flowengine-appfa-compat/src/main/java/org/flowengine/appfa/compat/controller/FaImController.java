@@ -104,9 +104,14 @@ public class FaImController {
             return FaResult.notLogin("用户未登录");
         }
         // 并集：新群成员在 im_group_member；历史 appfa 群成员只在 im_group_user，两者都算我的群
+        // memberCount：appfa select.vue 直接读该字段展示，旧口径无此列，用两表成员数并集补齐
         List<Map<String, Object>> groups = jdbcTemplate.query(
             "select g.group_id, g.group_name, g.group_avatar, "
-            + "coalesce(s.is_top = '1', false) as top "
+            + "coalesce(s.is_top = '1', false) as top, "
+            + "(select count(distinct mm.uid) from ("
+            + "   select cast(m.user_id as varchar) as uid from im_group_member m where m.group_id = g.group_id and m.del_flag = '0' "
+            + "   union select cast(gu.user_id as varchar) from im_group_user gu where gu.group_id = g.group_id and gu.delete_type = '0'"
+            + ") mm) as member_count "
             + "from im_group g "
             + "join ("
             + "  select group_id from im_group_member where user_id = ?::bigint and del_flag = '0' "
@@ -125,12 +130,19 @@ public class FaImController {
                 m.put("avatar", rs.getString("group_avatar"));
                 m.put("type", "group");
                 m.put("top", rs.getBoolean("top"));
+                m.put("memberCount", rs.getObject("member_count"));
                 return m;
             }, uid, uid, uid);
         return FaResult.ok(groups).page(1, groups.size(), groups.size());
     }
 
-    /** 历史消息：GET /fa/admin/mmLayIMData/getUserChatlogLimitNum?id=&type=&pageNo=&pageSize=（数据源：im_message） */
+    /**
+     * 历史消息：GET /fa/admin/mmLayIMData/getUserChatlogLimitNum?id=&type=&pageNo=&pageSize=（数据源：im_message）
+     * <p>
+     * 20261028-安全整改（BUG-009，审计 P1）：群聊历史增加群成员校验。
+     * 原实现群聊 sessionId 直接取客户端 groupId 且无成员校验，任何登录用户可读任意群历史；
+     * 现要求当前用户是该群成员（im_group_member ∪ im_group_user，与 getGroupChatList 同口径），否则拒绝。
+     */
     @GetMapping({"/admin/mmLayIMData/getUserChatlogLimitNum", "/mmLayIMData/getUserChatlogLimitNum",
         "/api/mmLayIMData/getUserChatlogLimitNum"})
     public FaResult getUserChatlogLimitNum(@RequestParam(required = false) String id,
@@ -148,6 +160,9 @@ public class FaImController {
         int pn = FaAuth.pageNo(pageNo);
         int ps = FaAuth.pageSize(pageSize, 20);
         boolean isGroup = "group".equals(type);
+        if (isGroup && !isGroupMember(uid, id)) {
+            return FaResult.fail("110000", "非群成员，无权查看群消息");
+        }
         String sessionId = isGroup ? id : FaImService.buildSessionId(uid, id);
 
         // 倒序取页再翻正（旧实现：limit num 取最近，前端 prepend）
@@ -322,14 +337,24 @@ public class FaImController {
         return FaResult.ok(unread).page(1, unread.size(), unread.size());
     }
 
-    /** 群成员：GET /fa/admin/mmLayIMData/getGroupUserAll?id=（原生优先，旧表兜底） */
+    /**
+     * 群成员：GET /fa/admin/mmLayIMData/getGroupUserAll?id=（原生优先，旧表兜底）
+     * 参数兼容：appfa 两个页面传的参数名不同——contact.vue 传 id、group-info.vue 传 groupId，
+     * 两者都接受，避免前端因参数名缺失直接 400。
+     */
     @GetMapping("/admin/mmLayIMData/getGroupUserAll")
-    public FaResult getGroupUserAll(@RequestParam String id, HttpServletRequest request) {
+    public FaResult getGroupUserAll(@RequestParam(required = false) String id,
+                                    @RequestParam(required = false) String groupId,
+                                    HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
         if (uid == null) {
             return FaResult.notLogin("用户未登录");
         }
-        List<Map<String, Object>> members = groupMembers(id);
+        String gid = id != null && !id.isBlank() ? id : groupId;
+        if (gid == null || gid.isBlank()) {
+            return FaResult.fail("110000", "群ID不能为空");
+        }
+        List<Map<String, Object>> members = groupMembers(gid);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("list", members);
         data.put("appListJson", "[]");
@@ -366,21 +391,33 @@ public class FaImController {
                 "select count(*) from im_group_user where group_id = ? and delete_type = '0'", Long.class, gid);
         }
         group.put("memberCount", count == null ? 0 : count);
+        // announcement 是后端口径；appfa group-info.vue 用的是 notice，两个都给，避免前端缺字段
         group.put("announcement", null);
+        group.put("notice", null);
+        // 群名别名：group-info.vue 读 name，contact.vue 读 groupname
+        group.put("name", group.get("groupname"));
         return FaResult.ok(group);
     }
 
-    /** 历史消息落库通道（旧 /api/layim/message/save）：POST body {fromId,toUserId,type,content,contentType,cid}
-     *  统一写入原生 im_message，与实时发送同一条路径 */
+    /**
+     * 历史消息落库通道（旧 /api/layim/message/save）：POST body {fromId,toUserId,type,content,contentType,cid}
+     * 统一写入原生 im_message，与实时发送同一条路径。
+     * <p>
+     * 20261028-安全整改（BUG-007 同类，审计 P0）：发送者身份强制取登录态，忽略请求体 fromId，
+     * 与实时发送通道同一口径，堵匿名/低权冒名落库。
+     */
     @PostMapping("/api/layim/message/save")
     public FaResult saveMessage(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         String uid = FaAuth.currentUserId(request);
-        String fromId = body.get("fromId") != null ? String.valueOf(body.get("fromId")) : uid;
+        if (uid == null) {
+            return FaResult.notLogin("用户未登录");
+        }
+        String fromId = uid;
         String toUserId = str(body.get("toUserId"));
         String type = body.get("type") == null ? "friend" : String.valueOf(body.get("type"));
         String content = str(body.get("content"));
         String contentType = body.get("contentType") == null ? "TEXT" : String.valueOf(body.get("contentType"));
-        if (fromId == null || toUserId == null || content == null) {
+        if (toUserId == null || content == null) {
             return FaResult.fail("110000", "消息参数不完整");
         }
         String msgId = imService.saveMessage(fromId, toUserId, type, content, contentType,
@@ -619,6 +656,23 @@ public class FaImController {
         return members;
     }
 
+    /**
+     * 20261028-安全整改（BUG-009）：当前用户是否为群成员。
+     * 判定口径与 getGroupChatList 完全一致：im_group_member（新群/PC 群）∪ im_group_user（历史 appfa 群）。
+     */
+    private boolean isGroupMember(String uid, String groupId) {
+        Long n = jdbcTemplate.queryForObject(
+            "select count(*) from im_group_member where group_id = ? and user_id = ?::bigint and del_flag = '0'",
+            Long.class, groupId, uid);
+        if (n != null && n > 0) {
+            return true;
+        }
+        n = jdbcTemplate.queryForObject(
+            "select count(*) from im_group_user where group_id = ? and cast(user_id as varchar) = ? and delete_type = '0'",
+            Long.class, groupId, uid);
+        return n != null && n > 0;
+    }
+
     /** 最近 5 条（会话摘要），字段对齐 contact.vue 摘要与 detail.vue 消费；已撤回的不外露原文 */
     private List<Map<String, Object>> recentMessages(String sessionId) {
         List<Map<String, Object>> msgs = new ArrayList<>(jdbcTemplate.query(
@@ -708,7 +762,23 @@ public class FaImController {
         m.put("name", info.getOrDefault("name", fallbackName));
         m.put("photo", info.get("photo") != null ? info.get("photo") : fallbackAvatar);
         m.put("avatar", info.get("photo") != null ? info.get("photo") : fallbackAvatar);
+        // 字段别名：group-info.vue 读 userId/realname，group-members 读 officeName/position，
+        // 不同页面写法不统一，这里把常见别名一并给出，避免前端各自改
+        m.put("userId", memberId);
+        m.put("realname", m.get("name"));
+        m.put("officeName", firstNonNull(info.get("deptName"), info.get("officeName")));
+        m.put("position", info.get("position"));
         return m;
+    }
+
+    /** 取第一个非空值（Map.of 不容 null，这里用可变 Map 组装） */
+    private static Object firstNonNull(Object... values) {
+        for (Object v : values) {
+            if (v != null) {
+                return v;
+            }
+        }
+        return null;
     }
 
     private static String str(Object v) {

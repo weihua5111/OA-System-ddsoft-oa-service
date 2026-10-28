@@ -22,6 +22,7 @@
     <modules>
         <module>../flowengine-admin</module>
         <module>../flowengine-app-admin</module>
+        <module>../flowengine-appfa-compat</module>
         <module>../flowengine-service</module>
     </modules>
 

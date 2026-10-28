@@ -45,6 +45,21 @@ const PGDATABASE = process.env.PGDATABASE || 'postgres';
 const PGUSER = process.env.PGUSER || 'postgres';
 
 const snake = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+
+/**
+ * 取注解里第一个字符串字面量的值。
+ * Java 字符串里可以写转义引号：`@TableField("\"type\"")` 表示列名就叫 `type`。
+ * 早期实现用 `"([^"]+)"` 取值，遇到转义引号会截成 `\`（把 `type` 列误判成缺列），
+ * 所以这里按 Java 字面量规则完整扫描再反转义。
+ */
+function annValue(ann, kind) {
+  const re = new RegExp(`@(?:[\\w.]+\\.)?${kind}\\(\\s*(?:value\\s*=\\s*)?("(?:[^"\\\\]|\\\\.)*")`);
+  const m = ann.match(re);
+  if (!m) return null;
+  const v = m[1].slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+  // PostgreSQL 里 `"type"` 就是列 type（带引号的标识符），比对时剥掉包裹引号
+  return v.replace(/^"(.*)"$/, '$1');
+}
 const skipDirs = new Set(['target', '.git', 'node_modules', 'build', 'out']);
 const REL = (f) => path.relative(repoRoot, f).replace(/\\/g, '/');
 
@@ -105,12 +120,10 @@ for (const file of walk(repoRoot).filter((f) => f.endsWith('.java'))) {
     // 注意前缀是**多段**（com.baomidou.mybatisplus.annotation.），单段 (\w+\.)? 匹配不到
     if (/@(?:[\w.]+\.)?TableField\(/.test(ann)) {
       if (/exist\s*=\s*false/.test(ann)) isColumn = false;
-      const v = ann.match(/@(?:[\w.]+\.)?TableField\(\s*(?:value\s*=\s*)?"([^"]+)"/);
-      if (v) col = v[1];
+      col = annValue(ann, 'TableField');
     }
     if (/@(?:[\w.]+\.)?TableId\(/.test(ann)) {
-      const v = ann.match(/@(?:[\w.]+\.)?TableId\(\s*(?:value\s*=\s*)?"([^"]+)"/);
-      if (v) col = v[1];
+      col = annValue(ann, 'TableId');
     }
     fields.push({ name, type, col: col || snake(name), isColumn });
   }
@@ -239,9 +252,9 @@ for (const c of classes.values()) {
 }
 
 // ---------------------------------------------------------------- 5. PO 列 vs 实表
-function poColumns(po) {
+function poColumns(po, includeExistFalse = false) {
   const cols = [];
-  for (const f of po.fields) if (f.isColumn) cols.push({ ...f });
+  for (const f of po.fields) if (includeExistFalse || f.isColumn) cols.push({ ...f });
   let parent = po.extends ? bySimple.get(po.extends) : null;
   const seen = new Set();
   while (parent && parent.length) {
@@ -249,7 +262,7 @@ function poColumns(po) {
     if (!p || seen.has(p.fqn)) break;
     seen.add(p.fqn);
     if (p.table) {
-      for (const f of p.fields) if (f.isColumn) cols.push({ ...f, from: p.fqn });
+      for (const f of p.fields) if (includeExistFalse || f.isColumn) cols.push({ ...f, from: p.fqn });
       break;
     }
     parent = p.extends ? bySimple.get(p.extends) : null;
@@ -263,6 +276,21 @@ const tierB = [];
 const tierC = [];
 const missingTables = [];
 
+/** 谁在用这个 PO：Mapper + 直接持有 PO 的类，并区分活/死 */
+function poUsers(po) {
+  const mappers = [];
+  for (const c of classes.values()) {
+    if (c.isMapper && c.baseMapperPoFqn === po.fqn) mappers.push(c);
+  }
+  const directUsers = [];
+  for (const c of classes.values()) {
+    if (c.fqn === po.fqn) continue;
+    if (c.fields.some((f) => resolveIn(c, f.type.replace(/<.*>/, '').trim()).includes(po.fqn))) directUsers.push(c);
+  }
+  const users = [...mappers, ...directUsers];
+  return { mappers, users, liveUsers: users.filter((u) => liveSet.has(u.fqn)) };
+}
+
 for (const po of classes.values()) {
   if (!po.table) continue;
   if (!dbCols.has(po.table)) {
@@ -274,17 +302,7 @@ for (const po of classes.values()) {
   if (!miss.length) continue;
 
   // 谁在用这个 PO
-  const mappers = [];
-  for (const c of classes.values()) {
-    if (c.isMapper && c.baseMapperPoFqn === po.fqn) mappers.push(c);
-  }
-  const directUsers = [];
-  for (const c of classes.values()) {
-    if (c.fqn === po.fqn) continue;
-    if (c.fields.some((f) => resolveIn(c, f.type.replace(/<.*>/, '').trim()).includes(po.fqn))) directUsers.push(c);
-  }
-  const users = [...mappers, ...directUsers];
-  const liveUsers = users.filter((u) => liveSet.has(u.fqn));
+  const { mappers, users, liveUsers } = poUsers(po);
   const autoCalled = mappers.some((mp) => (autoCallOfMapper.get(mp.fqn) || {}).autoCalled);
 
   const item = {
@@ -298,6 +316,47 @@ for (const po of classes.values()) {
   if (!liveUsers.length) tierC.push(item);
   else if (autoCalled) tierA.push(item);
   else tierB.push(item);
+}
+
+// ---------------------------------------------------------------- 5b. 补列候选
+/**
+ * 口径（20261022 用户确认）：**代码里有的字段，数据库一定要有**。
+ * 上面 A/B/C 分级回答的是「现在会不会炸」；这里回答的是「该补哪些列」——
+ * 把被 `@TableField(exist = false)` 摘掉、但活代码仍在读写的字段也算进来。
+ * 死代码 PO 的同类字段单列，避免把几百列历史遗留一次性灌进库。
+ */
+const backfill = [];
+const backfillDead = [];
+for (const po of classes.values()) {
+  if (!po.table || !dbCols.has(po.table)) continue;
+  const set = dbCols.get(po.table);
+  const miss = poColumns(po, true).filter((c) => !set.has(c.col));
+  if (!miss.length) continue;
+  const { liveUsers } = poUsers(po);
+  const item = {
+    table: po.table,
+    file: po.file,
+    po: po.fqn,
+    miss: miss.map((c) => `${c.name}(${c.type}) -> ${c.col}`),
+  };
+  if (!liveUsers.length) {
+    backfillDead.push(item);
+    continue;
+  }
+  // 哪些字段在活代码里真的被写（setter 调用）
+  const writes = [];
+  for (const c of miss) {
+    const setter = 'set' + c.name.charAt(0).toUpperCase() + c.name.slice(1);
+    const hits = [];
+    for (const u of liveUsers) {
+      const osrc = srcByFqn.get(u.fqn) || '';
+      if (new RegExp(`\\.${setter}\\s*\\(`).test(osrc)) hits.push(`${u.simple}.${setter}()`);
+    }
+    if (hits.length) writes.push(`${c.name}(${c.type}) -> ${c.col}   ← ${[...new Set(hits)].slice(0, 2).join(' , ')}`);
+  }
+  item.writes = writes;
+  item.usedBy = [...new Set(liveUsers.map((u) => u.simple))].slice(0, 4);
+  backfill.push(item);
 }
 
 // ---------------------------------------------------------------- 6. XML 手写 SQL（用数据库真相判定）
@@ -468,6 +527,23 @@ for (const it of xmlLive) {
 }
 
 if (SHOW_ALL) {
+  out();
+  out(`【补列候选 · 活代码】${backfill.length} 张表 —— 代码里有、实表没有的字段（补列后可恢复映射）`);
+  for (const it of backfill) {
+    out(`  ○ 表 ${it.table}   ${it.file}`);
+    for (const m of it.miss) out(`      ${m}`);
+    if (it.writes && it.writes.length) {
+      out(`      活代码在写：`);
+      for (const w of it.writes) out(`        ${w}`);
+    }
+    if (it.usedBy && it.usedBy.length) out(`      被用 ${it.usedBy.join(', ')}`);
+  }
+  out();
+  out(`【补列候选 · 死代码】${backfillDead.length} 张表 —— 无人调用，历史遗留，可放一靠`);
+  for (const it of backfillDead) {
+    out(`  ○ 表 ${it.table}   ${it.file}`);
+    out(`      缺失 ${it.miss.join(', ')}`);
+  }
   out();
   out(`【B 级 · 潜在】${tierB.length} 处 —— 活代码在用，但目前只走手写投影，改成 selectList 就会炸`);
   for (const it of tierB) {

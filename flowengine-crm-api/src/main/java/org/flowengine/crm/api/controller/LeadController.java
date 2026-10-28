@@ -1,0 +1,107 @@
+package org.flowengine.crm.api.controller;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.crm.api.vo.PageResultVO;
+import org.flowengine.crm.application.cmd.LeadCmd;
+import org.flowengine.crm.application.cmd.LeadTransferCmd;
+import org.flowengine.crm.application.service.LeadApplicationService;
+import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmLead;
+import org.flowengine.crm.domain.query.LeadQuery;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * 销售线索接口（契约 §4.2）。
+ * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
+ */
+@Slf4j
+@RestController("crmLeadController")
+@RequestMapping("/crm/lead")
+@RequiredArgsConstructor
+public class LeadController {
+
+    private final LeadApplicationService leadService;
+
+    /** 线索分页列表 */
+    @SaCheckPermission("crm:lead:list")
+    @GetMapping("/page")
+    public R<PageResultVO<FeCrmLead>> page(@RequestParam(defaultValue = "1") int pageNum,
+                                            @RequestParam(defaultValue = "10") int pageSize,
+                                            LeadQuery query) {
+        PageResult<FeCrmLead> result = leadService.page(pageNum, pageSize, query);
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
+    }
+
+    /** 线索列表（下拉选择用） */
+    @SaCheckPermission("crm:lead:list")
+    @GetMapping("/list")
+    public R<List<FeCrmLead>> list(LeadQuery query) {
+        return R.ok(leadService.list(query));
+    }
+
+    /** 线索详情 */
+    @SaCheckPermission("crm:lead:query")
+    @GetMapping("/{id}")
+    public R<FeCrmLead> detail(@PathVariable Long id) {
+        return R.ok(leadService.detail(id));
+    }
+
+    /** 新增线索 */
+    @SaCheckPermission("crm:lead:add")
+    @PostMapping
+    public R<String> create(@RequestBody LeadCmd cmd) {
+        // 必须用 R.ok("操作成功", String.valueOf(id))，不能用 R.ok(String.valueOf(id))：
+        // 后者会命中 R.ok(String msg) 重载，把 ID 塞进 msg、data 仍是 null。
+        return R.ok("操作成功", String.valueOf(leadService.create(cmd)));
+    }
+
+    /** 修改线索 */
+    @SaCheckPermission("crm:lead:edit")
+    @PostMapping("/update")
+    public R<Void> update(@RequestBody LeadCmd cmd) {
+        leadService.update(cmd);
+        return R.ok();
+    }
+
+    /** 删除线索 */
+    @SaCheckPermission("crm:lead:remove")
+    @PostMapping("/{id}/remove")
+    public R<Void> remove(@PathVariable Long id) {
+        leadService.remove(id);
+        return R.ok();
+    }
+
+    /** 线索转客户，返回新客户主键 */
+    @SaCheckPermission("crm:lead:convert")
+    @PostMapping("/{id}/convert")
+    public R<String> convert(@PathVariable Long id) {
+        return R.ok("操作成功", String.valueOf(leadService.convert(id)));
+    }
+
+    /** 领取公共线索 */
+    @SaCheckPermission("crm:lead:claim")
+    @PostMapping("/{id}/claim")
+    public R<Void> claim(@PathVariable Long id) {
+        leadService.claim(id);
+        return R.ok();
+    }
+
+    /** 转移线索归属 */
+    @SaCheckPermission("crm:lead:transfer")
+    @PostMapping("/{id}/transfer")
+    public R<Void> transfer(@PathVariable Long id, @RequestBody LeadTransferCmd cmd) {
+        leadService.transfer(id, cmd);
+        return R.ok();
+    }
+}

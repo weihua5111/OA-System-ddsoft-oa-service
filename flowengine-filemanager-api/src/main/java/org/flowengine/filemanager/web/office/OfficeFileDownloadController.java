@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.web.office;
 
+import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.PostConstruct;
@@ -10,26 +11,23 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.filemanager.application.filemanager.service.office.OfficeDocumentFileService;
+import org.flowengine.filemanager.application.filemanager.service.office.OfficeDownloadSigner;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
-import java.util.HexFormat;
-import java.util.Locale;
 
 /**
  * 20260405-Office 文件下载控制器
@@ -97,8 +95,25 @@ public class OfficeFileDownloadController {
 
     private final FeFileManagerMapper fileManagerMapper;
 
-    public OfficeFileDownloadController(FeFileManagerMapper fileManagerMapper) {
+    /**
+     * 20261025-chenweihua：文档回源读取服务（验签 + 定位物理文件）。
+     *
+     * <p>新增 {@code /document} 端点的实现方，替代原先「把物理路径当参数传」的做法：
+     * 路径是部署相关的（本地磁盘是绝对路径、对象存储是对象键），
+     * 拿路径当签名对象与请求参数，等于把部署形态泄漏进协议，
+     * 而且绝对路径还会被 {@link #sanitizeFilePath} 的根目录校验直接拒掉。</p>
+     */
+    private final OfficeDocumentFileService documentFileService;
+
+    /** 20261025-chenweihua：签名器，签发与校验共用同一实现。 */
+    private final OfficeDownloadSigner downloadSigner;
+
+    public OfficeFileDownloadController(FeFileManagerMapper fileManagerMapper,
+                                        OfficeDocumentFileService documentFileService,
+                                        OfficeDownloadSigner downloadSigner) {
         this.fileManagerMapper = fileManagerMapper;
+        this.documentFileService = documentFileService;
+        this.downloadSigner = downloadSigner;
     }
 
     /**
@@ -155,6 +170,72 @@ public class OfficeFileDownloadController {
 
         } catch (Exception e) {
             log.error("下载Office文件异常: filePath={}", filePath, e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
+     * 20261025-chenweihua-新增：按 fileId + 签名下载文档，供 OnlyOffice Document Server 回源。
+     *
+     * <p><b>为什么单独开一个端点，而不是复用上面按 filePath 的那个</b>：</p>
+     * <ol>
+     *   <li>DS 回调过来的是<b>服务器到服务器</b>的请求，不带浏览器登录态，
+     *       只能靠签名证明请求合法；</li>
+     *   <li>而 filePath 是部署相关的形态（本地磁盘是绝对路径、对象存储是对象键），
+     *       拿它当请求参数与签名对象，等于把部署形态写进了协议；</li>
+     *   <li>更直接的问题是 {@link #sanitizeFilePath} 会拒绝绝对路径
+     *       （未配 fileBasePath 时连含分隔符的相对路径也拒），
+     *       于是「把物理路径传回去」这条路根本走不通。</li>
+     * </ol>
+     * 改成传 fileId：文件 ID 是雪花 ID，天然不含路径分隔符、没有路径穿越面，
+     * 物理路径由服务端按文件元数据自行解析，两端不会解析出不同结果。</p>
+     *
+     * <p>鉴权：签名 subject 为 {@code fileId:&lt;id&gt;}，
+     * 与 {@code OfficeDocumentFileService} 的签发侧一致。</p>
+     *
+     * <p><b>20261025-chenweihua-补 {@code @SaIgnore}</b>：这个端点是<b>服务器到服务器</b>的通道
+     * —— DS 回源时带的是文件签名，不带浏览器登录态。而 {@code security.excludes}
+     * 按 F-01 安全整改的要求已经不再整段排除业务前缀，全局 Sa-Token 拦截器
+     * 会把这条请求挡在门外 ⇒ DS 拿到的是框架级的 401「认证失败，无法访问系统资源」，
+     * 而不是本控制器自己的校验结论。
+     * 表现是：编辑器窗口能打开，但文档内容永远加载不出来（DS 拉不到文件）。</p>
+     *
+     * <p>为什么可以放行：<b>签名本身就是这个端点的鉴权</b> ——
+     * {@code sign} 是服务端用密钥对 {@code fileId:expires} 做的 HMAC-SHA256，
+     * {@code expires} 限制有效期，验签不过或过期一律拒绝（见
+     * {@code OfficeDownloadSigner}）。所以这里不需要登录态，
+     * 也不需要把路径加进 {@code security.excludes}（按 F-01 的口径，
+     * 个别端点要匿名访问就逐方法标 {@code @SaIgnore} 并写清理由）。</p>
+     */
+    @SaIgnore
+    @GetMapping("/document")
+    @Operation(summary = "下载Office文档供DS回源", description = "按文件ID与签名下载Office文档，供OnlyOffice Document Server回源使用")
+    public ResponseEntity<Resource> downloadDocument(
+            @Parameter(description = "文件ID") @RequestParam Long fileId,
+            @Parameter(description = "签名") @RequestParam String sign,
+            @Parameter(description = "过期时间戳(秒)") @RequestParam Long expires) {
+
+        try {
+            String physicalPath = documentFileService.resolveDocumentPath(fileId, sign, expires);
+            File file = new File(physicalPath);
+            String fileName = file.getName();
+
+            Resource resource = new FileSystemResource(file);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(getMediaType(fileName));
+            headers.setContentDispositionFormData("attachment", fileName);
+            headers.setContentLength(file.length());
+
+            log.info("Office文档回源成功: fileId={}, size={}", fileId, file.length());
+            return ResponseEntity.ok().headers(headers).body(resource);
+
+        } catch (ServiceException e) {
+            // 签名无效 / 文件不存在属于「请求不成立」，返回 403 让 DS 明确知道拉不到，
+            // 而不是 500 让它以为是服务端故障反复重试。
+            log.warn("Office文档回源被拒绝: fileId={}, reason={}", fileId, e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (Exception e) {
+            log.error("Office文档回源异常: fileId={}", fileId, e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -229,26 +310,12 @@ public class OfficeFileDownloadController {
      * 验签：HMAC-SHA256(filePath + ":" + expires)，常量时间比较，附带过期校验。
      */
     private boolean verifySign(String safePath, String sign, Long expires) {
-        if (StrUtil.isBlank(signSecret)) {
-            log.error("flowengine.preview.token-secret 未配置，签名通道不可用");
-            return false;
-        }
-        if (expires != null && expires < System.currentTimeMillis() / 1000) {
-            log.warn("Office下载签名已过期: expires={}", expires);
-            return false;
-        }
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(signSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            byte[] digest = mac.doFinal((safePath + ":" + expires).getBytes(StandardCharsets.UTF_8));
-            String expected = HexFormat.of().formatHex(digest);
-            return MessageDigest.isEqual(
-                    expected.getBytes(StandardCharsets.UTF_8),
-                    sign.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            log.error("Office下载验签失败: {}", e.getMessage());
-            return false;
-        }
+        // 20261025-chenweihua：验签实现收敛到 OfficeDownloadSigner。
+        //
+        // 原来这里自己算一遍 HMAC，而签发方（构建 document.url 的地方）也算一遍 ——
+        // 两份实现只要有一处改了算法或拼接顺序，表现就是「文档打得开、下载永远 403」，
+        // 且没有任何报错线索指向签名。收敛到一处后只有一份实现可改。
+        return downloadSigner.verify(safePath, sign, expires);
     }
 
     /**

@@ -50,16 +50,20 @@ database:
 # 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
 # 使用方式：设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值
 snail-job:
-  enabled: true
+  # 20261025-chenweihua-Docker 部署：容器里连不到调度中心时用 SNAIL_JOB_ENABLED=false 关掉，
+  # 否则客户端会持续重连刷日志；本机没起 SnailJob 服务时也是同一个现象。
+  enabled: ${SNAIL_JOB_ENABLED:true}
   # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
   group: "flowengine_group"
   # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql `sj_group_config` 表
   token: ${SNAIL_JOB_TOKEN:SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT}
   server:
-    host: 127.0.0.1
+    # 20261025-chenweihua-Docker 部署：容器内的 localhost 指向容器自己，
+    #   连不到本机的 SnailJob 调度中心，地址改为可被环境变量覆盖。
+    host: ${SNAIL_JOB_SERVER_HOST:127.0.0.1}
     port: 17888
     # HTTP API 调用地址（包含 context-path）
-    http-url: http://127.0.0.1:17888
+    http-url: ${SNAIL_JOB_SERVER_HTTP_URL:http://127.0.0.1:17888}
   # 命名空间UUID 详见 script/sql/ry_job.sql `sj_namespace`表`unique_id`字段
   namespace: ${spring.profiles.active}
   # 随主应用端口漂移
@@ -100,7 +104,7 @@ spring:
           # useSSL / autoReconnect 均属 MySQL Connector/J，pgjdbc 不识别），改用 pgjdbc 真正认的
           # sslmode。本地库默认不开 TLS，故显式写 disable —— 这与原 useSSL=false 的**意图**一致，
           # 只是原参数是惰性的、从未真正生效。生产环境请见 application-prod.yml 的同名说明。
-          url: jdbc:postgresql://localhost:5432/postgres?sslmode=disable
+          url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=disable}
           username: postgres
           password: ${SPRING_DATASOURCE_PASSWORD:1258zaq}
 #        # 从库数据源
@@ -156,12 +160,20 @@ spring:
   data:
     redis:
       # 20261020-chenweihua-配置瘦身：password / timeout 与通用段完全同值，已删，由 application.yml 提供。
-      # host / port / database 刻意保留字面值：通用段这三项写成 ${SPRING_REDIS_HOST:localhost} 之类，
-      # 设了环境变量就会漂移；dev 固定连本机，避免别人残留的 SPRING_REDIS_* 把本地开发指到别处。
-      # 默认值与本文件一致，所以不设环境变量时两种写法生效值相同；要让 dev 也跟随环境变量，删掉这三行即可。
-      host: localhost
+      # 20261025-chenweihua-Docker 部署：host 改为可被 SPRING_REDIS_HOST 覆盖。
+      # 【为什么这一项必须放开】容器里 localhost 指向容器自己，连不到 Redis 容器；
+      #   打包部署时必须用 SPRING_REDIS_HOST=oa-redis 指向 Docker 网络里的服务名。
+      #   port / database 继续保留字面值：容器部署用的端口与库号与本机一致，不存在漂移。
+      # 默认值与本文件一致，所以不设环境变量时两种写法生效值相同。
+      host: ${SPRING_REDIS_HOST:localhost}
       port: 6379
-      database: 2
+      # 20261025-chenweihua-改为可被环境变量覆盖：
+      #   【为什么需要】Docker 部署的 oa-service 与本机 IDEA 的开发实例会连同一个 Redis。
+      #   共用同一个库号会互相顶掉登录态（同一账号在两边登录，后登录的会把先登录的踢下线），
+      #   编辑锁也会互相抢。给两边分配不同库号即可互不干扰（Redis 默认 16 个库，够用）。
+      #   【实测】Redisson 客户端也跟着 spring.data.redis.database 走，
+      #   所以改这一项 = Spring Data 与 Redisson 一起隔离，不用改第二处。
+      database: ${SPRING_REDIS_DATABASE:2}
       ssl:
         enabled: false
       # Spring Boot 4 连接池配置
@@ -183,7 +195,9 @@ redisson:
   # 单节点配置
   singleServerConfig:
     # Redis 连接地址
-    address: redis://127.0.0.1:6379
+    # 20261025-chenweihua-Docker 部署：容器内 localhost 指向容器自己，
+    #   Redis 在别的容器里时用 SPRING_REDIS_ADDRESS 指向服务名（如 redis://oa-redis:6379）。
+    address: ${SPRING_REDIS_ADDRESS:redis://127.0.0.1:6379}
     # Redis 密码（与上方 spring.data.redis.password 同一环境变量 SPRING_REDIS_PASSWORD 覆盖，两处须一致）
     password: ${SPRING_REDIS_PASSWORD:1258zaq}
     # 客户端名称 不能用中文
@@ -262,7 +276,9 @@ sms:
 --- # 三方授权
 justauth:
   # 前端外网访问地址
-  address: http://localhost:80
+  # 20261025-chenweihua-Docker 部署：容器内 localhost 指向容器自己，
+  #   打包部署时用 JUSTAUTH_ADDRESS 指向前端真实访问地址。
+  address: ${JUSTAUTH_ADDRESS:http://localhost:80}
   type:
     maxkey:
       # maxkey 服务器地址
@@ -274,7 +290,9 @@ justauth:
       redirect-uri: ${justauth.address}/social-callback?source=maxkey
     topiam:
       # topiam 服务器地址
-      server-url: http://127.0.0.1:1898/api/v1/authorize/y0q************spq***********8ol
+      # 20261025-chenweihua-Docker 部署：容器内 127.0.0.1 指向容器自己，
+      #   打包部署时用 TOPIAM_SERVER_URL 指向真实可达地址。
+      server-url: ${TOPIAM_SERVER_URL:http://127.0.0.1:1898/api/v1/authorize/y0q************spq***********8ol}
       client-id: 449c4*********937************759
       client-secret: ac7***********1e0************28d
       redirect-uri: ${justauth.address}/social-callback?source=topiam
@@ -385,7 +403,7 @@ flowengine:
     # 桌面端所有请求（含登录）都被判非法跨域 403，表现为「登录后后端服务不可用」。
     # null 来源只能触达无 Bearer 的公开接口（Sa-Token 走请求头不依赖 Cookie），
     # 放行它不等于开放匿名读写；主进程另有限定「自家渲染层→已配置后台」才补 CORS 头。
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530,null}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530,http://localhost:3000,http://127.0.0.1:3000,http://localhost:8083,null}
   im:
     webtransport:
       # 20261006-chenweihua-与 cors 同理按环境分置。WebTransport 握手由独立端口

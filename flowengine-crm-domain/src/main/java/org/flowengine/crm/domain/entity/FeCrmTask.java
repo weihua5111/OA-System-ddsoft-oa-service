@@ -1,0 +1,95 @@
+package org.flowengine.crm.domain.entity;
+
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+import org.flowengine.crm.domain.support.CrmNumberSerializer;
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * CRM 任务。
+ * 20261026-chenweihua：任务是「我要在某个时间前做完一件事」的待办，
+ * 与工单（别人交给我的单据）最大的差别是任务有明确的 owner 和截止时间，
+ * 因此任务列表按 owner 收敛，任务状态机也比工单多一个 doing 中间态。
+ *
+ * <p>biz_type / biz_id / biz_name 是「挂在哪个业务对象上」的三元组冗余：
+ * 任务列表要显示关联的单据名称，冗余一份比每次回查业务表便宜得多。
+ *
+ * <p>本实体是纯 POJO，不带任何 MyBatis 注解；表映射在 infrastructure 侧的 PO + Converter。
+ */
+@Data
+@Accessors(chain = true)
+public class FeCrmTask implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** 雪花 ID 超过 JS 安全整数，必须以字符串出参 */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long id;
+
+    /** 任务编号 */
+    private String taskNo;
+
+    /** 任务标题 */
+    private String title;
+
+    /** normal 普通任务 / followup 跟进任务 */
+    private String taskType;
+
+    /** 关联业务类型：customer / opportunity / order 等 */
+    private String bizType;
+
+    private Long bizId;
+
+    /** 冗余业务名称，列表直接读 */
+    private String bizName;
+
+    /** not_started 未开始 / doing 进行中 / cancelled 已取消 / timeout 已超时 / finished 已完成 / unfinished 未完成 */
+    private String status;
+
+    private LocalDateTime startTime;
+
+    /** 截止时间，任务列表按它排期 */
+    private LocalDateTime deadline;
+
+    /** 完成时间，完结时回填 */
+    private LocalDateTime finishTime;
+
+    private String content;
+
+    /** 任务结果，完结时回填 */
+    private String result;
+
+    private Long creatorId;
+
+    private String creatorName;
+
+    /** 任务负责人，列表按它收敛 */
+    private Long ownerId;
+
+    private String ownerName;
+
+    private Long deptId;
+
+    private String remark;
+
+    private String delFlag;
+
+    private String tenantId;
+
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private Integer version;
+
+    private Long createBy;
+
+    private LocalDateTime createTime;
+
+    private Long updateBy;
+
+    private LocalDateTime updateTime;
+}

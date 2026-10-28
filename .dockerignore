@@ -1,0 +1,54 @@
+# ============================================================
+# Docker 构建上下文排除清单
+#
+# 【为什么必须写这个文件】不加的话，`docker build .` 会把整个仓库
+# （实测 3.2GB）打包发给 Docker 守护进程，其中：
+#   - .git            1.0GB  历史记录，镜像完全不需要
+#   - .codegraph      0.7GB  代码索引缓存
+#   - kkfileview      0.9GB  kkFileView 发行包（Windows 版，容器里跑不了）
+#   - third-party     0.2GB  第三方压缩包
+#   - **/target       0.3GB  宿主机上的旧编译产物
+# 排除后上下文只剩几十万字节的 Java 源码，首次构建的上下文上传从几分钟降到几秒。
+#
+# 【注意】本文件只影响 `docker build` 的输入，不影响 Maven 本地构建，
+#   也不影响 IDEA 里跑代码。
+# ============================================================
+
+# ---- 版本控制 / IDE ----
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+*.ipr
+*.iws
+.codegraph
+.workbuddy
+
+# ---- 大体积的非源码目录 ----
+kkfileview
+third-party
+dev
+db
+logs
+**/logs
+docs
+certs
+script
+*.sql
+
+# ---- 依赖与构建产物 ----
+**/node_modules
+**/dist
+**/.nuxt
+**/.output
+**/target
+**/.flattened-pom.xml
+**/dependency-reduced-pom.xml
+
+# ---- 日志与临时文件 ----
+*.log
+*.tmp
+*.pid
+.DS_Store
+Thumbs.db

@@ -239,7 +239,8 @@ public class AuthController {
         SaLoginParameter model = new SaLoginParameter();
         model.setDeviceType(loginUser.getDeviceType());
         model.setTimeout(refreshTokenService.getAccessTimeout());
-        LoginHelper.login(loginUser, model);
+        // 续期不算新登录：走 renew 才不会每次都往 sys_logininfor 里写一条"登录成功"
+        LoginHelper.renew(loginUser, model);
 
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());

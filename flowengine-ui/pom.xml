@@ -28,6 +28,8 @@
         <module>../flowengine-reservation</module>
         <!-- 20261010-chenweihua：OKR 目标管理系统（四层聚合，8 表 12 模块） -->
         <module>../flowengine-okr</module>
+        <!-- 20261026-chenweihua：CRM 客户关系管理中台（四层聚合，27 表） -->
+        <module>../flowengine-crm</module>
     </modules>
 
 </project>

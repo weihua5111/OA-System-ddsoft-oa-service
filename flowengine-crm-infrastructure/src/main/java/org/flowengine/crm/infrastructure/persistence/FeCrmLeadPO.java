@@ -1,0 +1,79 @@
+package org.flowengine.crm.infrastructure.persistence;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+import java.time.LocalDateTime;
+
+/**
+ * 20261026-chenweihua
+ * CRM 销售线索持久化对象（fe_crm_lead）。
+ * 规范 §1.1：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
+ */
+@Data
+@Accessors(chain = true)
+@TableName("fe_crm_lead")
+public class FeCrmLeadPO {
+
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+
+    private String leadNo;
+
+    private String leadName;
+
+    private String customerName;
+
+    private String source;
+
+    private String status;
+
+    private Integer level;
+
+    private String contactName;
+
+    private String contactPhone;
+
+    private String contactEmail;
+
+    private String industry;
+
+    private String city;
+
+    private Long ownerId;
+
+    private String ownerName;
+
+    private Long deptId;
+
+    private String isPublic;
+
+    private Long convertedCustomerId;
+
+    private LocalDateTime convertTime;
+
+    private Integer followupCount;
+
+    private LocalDateTime lastFollowupTime;
+
+    private LocalDateTime nextFollowupTime;
+
+    private String remark;
+
+    private String delFlag;
+
+    private String tenantId;
+
+    private Integer version;
+
+    private Long createBy;
+
+    private LocalDateTime createTime;
+
+    private Long updateBy;
+
+    private LocalDateTime updateTime;
+}

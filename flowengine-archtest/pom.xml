@@ -157,6 +157,14 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-okr-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-okr-api</artifactId><version>${project.version}</version></dependency>
 
+        <!-- 20261026-chenweihua：CRM 客户关系管理中台四模块。
+             同样必须显式声明，否则 ArchUnit importPackages("org.flowengine.crm..") 导入空集，
+             规则以 failOnEmptyShould 报「failed to check any classes」假红。 -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-crm-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-crm-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-crm-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-crm-api</artifactId><version>${project.version}</version></dependency>
+
         <!-- ArchUnit 1.4 + JUnit5 -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>

@@ -39,11 +39,7 @@ public class FaAppfaPushAdapter implements ImAppfaPushPort {
                 extras.put("fileSize", message.getFileSize());
             }
             if (message.getDuration() != null && message.getDuration() > 0) {
-                // 时长三键同值：App 语音读 voiceDuration、视频读 videoDuration，原生 PC 读 duration
-                int duration = message.getDuration();
-                extras.put("duration", duration);
-                extras.put("voiceDuration", duration);
-                extras.put("videoDuration", duration);
+                extras.put("videoDuration", message.getDuration());
             }
             if (message.getFileUrl() != null && !message.getFileUrl().isBlank()) {
                 extras.put("contenturl", message.getFileUrl());
@@ -63,6 +59,8 @@ public class FaAppfaPushAdapter implements ImAppfaPushPort {
         }
     }
 
+    /** 撤回事件推送（接口 ImAppfaPushPort 三方法契约的存量补齐，20261028）：
+     *  报文复用发消息的受众扇出，contentType 置 withdraw、正文占位，移动端据此清空媒体并渲染撤回样式。 */
     @Override
     public void pushWithdraw(String msgId, String operatorId, String peerId, String chatType) {
         if (msgId == null || msgId.isBlank() || operatorId == null || operatorId.isBlank()
@@ -71,9 +69,6 @@ public class FaAppfaPushAdapter implements ImAppfaPushPort {
         }
         try {
             String type = "group".equals(chatType) ? "group" : "friend";
-            // 撤回事件复用「发消息」的推送器：受众扇出（群推全员、私聊推双方）与普通消息完全一致，
-            // 差异只在报文本身——contentType 置 withdraw、正文换成占位文案，
-            // 移动端（im-payload.normalizeMessage）据此清空媒体/时长/引用并渲染撤回样式。
             Map<String, Object> extras = new LinkedHashMap<>();
             extras.put("isWithdrawn", "1");
             publisher.publish(operatorId, peerId, type, "[撤回消息]", "withdraw", msgId, msgId,
@@ -84,27 +79,25 @@ public class FaAppfaPushAdapter implements ImAppfaPushPort {
         }
     }
 
+    /** 已读回执推送（接口 ImAppfaPushPort 三方法契约的存量补齐，20261028）：
+     *  只单点推给 receiptTarget 一人（私聊=读者对端，群聊=末条消息发送者），
+     *  contentType 置 msg_state，移动端就地置本地消息已读；绝不群推，防无关成员误标已读。 */
     @Override
     public void pushReadReceipt(String readerId, String receiptTarget, String peerId,
                                 String chatType, String endMsgId) {
         if (readerId == null || readerId.isBlank() || receiptTarget == null || receiptTarget.isBlank()
-            || peerId == null || peerId.isBlank() || endMsgId == null || endMsgId.isBlank()) {
+            || peerId == null || peerId.isBlank()) {
             return;
         }
         try {
-            boolean isGroup = "group".equals(chatType);
-            // 会话对端按「接收者视角」构造：群聊=groupId（App 端 groupHint 防串群），
-            // 私聊=读者 userId（接收方的对端即读者本人），与 resolveRealtimePeerId 匹配口径一致
-            String peerForPayload = isGroup ? peerId : readerId;
+            String type = "group".equals(chatType) ? "group" : "friend";
             Map<String, Object> extras = new LinkedHashMap<>();
-            // endMsgId：已读覆盖到的末条消息，App 端群聊按该消息的时间点批量命中本地消息
-            extras.put("endMsgId", endMsgId);
-            publisher.publishState(readerId, receiptTarget, peerForPayload,
-                isGroup ? "group" : "friend", endMsgId, extras, System.currentTimeMillis());
+            extras.put("isReadReceipt", "1");
+            publisher.publish(readerId, receiptTarget, type, "[已读]", "msg_state", endMsgId, endMsgId,
+                extras, System.currentTimeMillis());
         } catch (Exception e) {
-            // 回执推送失败不影响已读主流程（PC/App 双端），接收方靠历史 readState 兜底
-            log.warn("[FaAppfaPush] 已读回执推送失败: readerId={}, endMsgId={}, err={}",
-                readerId, endMsgId, e.getMessage());
+            // 已读回执推送失败不影响主链路，历史查询 readState 兜底
+            log.warn("[FaAppfaPush] 已读回执推送失败: msgId={}, err={}", endMsgId, e.getMessage());
         }
     }
 }

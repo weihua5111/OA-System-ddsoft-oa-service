@@ -281,7 +281,8 @@ public class AdminSsoAuthController {
             model.setExtra(LoginHelper.DEPT_ID_KEY, loginUser.getDeptId());
             model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
             model.setExtra(LoginHelper.CLIENT_KEY, "sso-app");
-            LoginHelper.login(loginUser, model);
+            // 刷新 Token 属于续期，不按新登录记审计日志
+            LoginHelper.renew(loginUser, model);
 
             Map<String, Object> result = new HashMap<>();
             result.put("token", StpUtil.getTokenValue());

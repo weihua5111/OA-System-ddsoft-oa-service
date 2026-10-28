@@ -55,6 +55,13 @@ public class LoginHelper {
     private static final String SESSION_KEY_PREFIX = "satoken:session:";
 
     /**
+     * 续期标记：当前线程的这次 login 只是换发 token，不算一次新的登录
+     * <p>用 ThreadLocal 而不是写进 token extra —— extra 会跟随 SaSession 复用，
+     * 一旦残留 true，同 token 上的下一次真登录也会被误判成续期，登录日志就会静默丢失。</p>
+     */
+    private static final ThreadLocal<Boolean> RENEWAL = new ThreadLocal<>();
+
+    /**
      * 登录系统 基于 设备类型
      * 针对相同用户体系不同设备
      * 20260507-陈伟华-修复：Mixin 模式下 Session 不持久化，改用 SaTokenDao 直接写 Redis
@@ -111,6 +118,34 @@ public class LoginHelper {
         );
         // 20260507-陈伟华-修复：Mixin 模式下 Session.set() 不持久化，直接写入 Redis
         cacheLoginUser(loginUser);
+    }
+
+    /**
+     * 续期登录：只换发新 token，不视为一次新的登录
+     * <p>
+     * 与 {@link #login(LoginUser, SaLoginParameter)} 的唯一差别是不触发登录日志。
+     * access token 到期后前端会静默调用 {@code /auth/refresh}，SSO 门户也会定时调
+     * {@code /fe/sso/admin/api/refresh}，若都按新登录处理，sys_logininfor 会被
+     * "登录成功"刷屏（实测同一分钟内 4 条），既淹没有效审计信息，也让登录次数统计失真。
+     * <p>
+     * 在线用户信息仍然刷新（token 值与 TTL 都会变，不写会让监控里看不到活跃会话），
+     * 只是不再重复记审计日志。
+     */
+    public static void renew(LoginUser loginUser, SaLoginParameter model) {
+        RENEWAL.set(Boolean.TRUE);
+        try {
+            login(loginUser, model);
+        } finally {
+            // Tomcat 线程是复用的，不清理会让该线程后续的真登录也被当成续期
+            RENEWAL.remove();
+        }
+    }
+
+    /**
+     * 当前线程的这次登录调用是否为续期
+     */
+    public static boolean isRenewal() {
+        return Boolean.TRUE.equals(RENEWAL.get());
     }
 
     /**
