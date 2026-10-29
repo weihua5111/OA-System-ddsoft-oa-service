@@ -13,35 +13,132 @@ import java.util.Map;
 @Mapper
 public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
 
-    @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
+    // ==================== 显式列清单（20261029-chenweihua 收敛为单一事实来源）====================
+
+    /**
+     * 小列集合：{@code fe_wf_inst_info} 除 7 个大文本列以外的<b>全部</b>被 PO 映射的列。
+     *
+     * <p><b>为什么要有这个常量</b>：本表所有查询原来各自手抄一份列清单，7 处清单彼此分叉，
+     * 与 {@code InstInfoPO} 的 42 个映射字段长期不一致。漏抄的列 MyBatis 填不进 PO，
+     * 而 {@code InstInfoRepositoryAdapter#toDomain} / {@code WorkflowPOConverter} 是
+     * 逐字段映射，于是领域对象/VO 里对应字段<b>恒为 null</b>——不报错、不告警，
+     * 只在页面上表现为「数据莫名缺失」。这类 bug 已实际发生三起：
+     * <ol>
+     *   <li>漏 {@code modelid}/{@code proc_version} ⇒ 详情页拿 modelKey 去查
+     *       {@code fe_wf_step_setting_legacy.model_id}（存的是数字模型 ID）恒 0 行；</li>
+     *   <li>漏 {@code form_id}/{@code frm_ver} ⇒ {@code ProcessInstanceRepositoryAdapter#convertToDomain}
+     *       读出的表单信息恒 null；</li>
+     *   <li>漏 {@code snapshot_step_settings} ⇒ {@code TaskNextStepService} 声称的
+     *       「唯一数据源＝实例启动快照」分支永远拿不到内容而静默降级。</li>
+     * </ol>
+     * 清单集中一处后，加列只需要改这一行，不会再出现「某个 query 单独漏一列」。</p>
+     *
+     * <p><b>20261029 相对原 28 列新增（全部为 varchar/int8，成本可忽略）</b>：
+     * {@code modelid}、{@code proc_version}（原 selectByInstId 已补，这里推广到所有查询）、
+     * {@code urgency_name}、{@code form_id}、{@code frm_ver}、
+     * {@code proc_definition_db_id}、{@code snapshot_hash}。
+     * 后两列虽只有审计/详情场景直接读，但都是定长小字段，
+     * 一并带上可让「任意查询转出的领域对象字段齐平」，避免再次出现分叉。</p>
+     *
+     * <p><b>不含的大列</b>（见 {@link #COLS_DETAIL}）：{@code bpmn_xml_snapshot} 与
+     * 6 个 {@code snapshot_*}（step_settings / form_config / button_config /
+     * participant_rules / timing_rules / guide_config）。列表/分页/批量路径不取，
+     * 一页 500 行时省掉的是 500 份整图 XML 与整份步骤配置 JSON。</p>
+     */
+    String COLS_BASE =
+            "id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
             "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
             "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
             "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
-            "update_time, del_flag, bpmn_xml_snapshot " +
-            "FROM fe_wf_inst_info WHERE inst_id = #{instId} AND (del_flag = 0 OR del_flag IS NULL)")
+            "update_time, del_flag, " +
+            "modelid, proc_version, urgency_name, form_id, frm_ver, proc_definition_db_id, snapshot_hash";
+
+    /**
+     * 明细列集合 = {@link #COLS_BASE} + 7 个大文本列，等于 {@code InstInfoPO} 的全部映射字段。
+     *
+     * <p>只给「单条取实例」的执行/详情链路用（{@link #selectByInstId(String)}）：
+     * 这些链路真的读大列——{@code TaskNextStepService} 读 {@code snapshot_step_settings}
+     * 决定下一步、{@code ProcessInstanceSnapshotService} 读 {@code snapshot_*}
+     * 做「启动快照只写一次」保护、{@code ProcessInstanceConfigService} 读
+     * {@code bpmn_xml_snapshot} 渲染流程图。</p>
+     *
+     * <p>因为字段齐平，用本清单与 {@code SELECT *} 的取数结果等价
+     * （{@code SELECT *} 多的 {@code bpmn_xml_snapshot_hash} 在 PO 上无映射字段，MyBatis 忽略），
+     * 所以 {@link #selectAll} 与 {@link #selectByModelKeyAndVersion} 保留 {@code SELECT *} 不动，
+     * 避免零收益的改动。</p>
+     */
+    String COLS_DETAIL = COLS_BASE +
+            ", bpmn_xml_snapshot, snapshot_step_settings, snapshot_form_config, " +
+            "snapshot_button_config, snapshot_participant_rules, snapshot_timing_rules, snapshot_guide_config";
+
+    /**
+     * 按实例 ID 单条查询（流程详情页 / 各业务链路取实例的主入口）。
+     *
+     * <p><b>20261029-chenweihua：列清单补上 {@code modelid} 与 {@code proc_version}。</b></p>
+     *
+     * <p>为什么必须补：这两列此前被显式列清单整个漏掉，MyBatis 填不进 PO，
+     * {@code InstInfoRepositoryAdapter#toDomain} 又逐字映射 {@code po.getModelid()} /
+     * {@code po.getProcVersion()}，于是领域对象里这两个字段<b>恒为 null</b>。后果是链式的：</p>
+     * <ol>
+     *   <li>{@code ProcessInstanceConfigService#resolveModelId} 的口径是
+     *       「优先 {@code instInfo.modelid}，取不到才从 {@code proc_id} 拆前缀」；
+     *       modelid 恒 null ⇒ 永远走兜底，返回的是 {@code proc_id} 冒号前的 <b>modelKey</b>
+     *       （形如 {@code model_1ae5c15f6d494001}）。</li>
+     *   <li>而 {@code fe_wf_step_setting_legacy.model_id} 存的是<b>业务模型数字 ID</b>
+     *       （形如 {@code 2082744405316296706}），两者语义不同、值也不同，
+     *       拿 modelKey 去查必然 0 行 ⇒ 详情页抛「该版本没有任何步骤配置行」，
+     *       而配置其实好好躺在库里 —— 页面表现为「配了也打不开」。</li>
+     *   <li>{@code proc_version} 同源漏失：{@code enrichProfileLayoutConfig} 里
+     *       「proc_id 解析版本 vs 实例 proc_version 交叉校验」那段因 recordedVersion 恒 null
+     *       而从未生效，脏数据无声存在。</li>
+     * </ol>
+     *
+     * <p><b>20261029-chenweihua：列清单由手写改为引用 {@link #COLS_DETAIL}</b>，
+     * 单条与批量共用同一定义，杜绝再次分叉。本方法是「取回一个实例去执行/渲染详情」的入口，
+     * 下游确实读大列（{@code snapshot_step_settings} 定下一步、{@code snapshot_*} 做
+     * 启动快照写一次保护、{@code bpmn_xml_snapshot} 渲染流程图），所以这里用含大列的
+     * DETAIL 清单；即便如此也不写 {@code SELECT *}——列清单是显式契约，
+     * 日后给表加大字段时不会自动把成本摊到这条主链路上。</p>
+     */
+    @Select("SELECT " + COLS_DETAIL + " FROM fe_wf_inst_info " +
+            "WHERE inst_id = #{instId} AND (del_flag = 0 OR del_flag IS NULL)")
     InstInfoPO selectByInstId(@Param("instId") String instId);
 
     /**
      * 按实例 ID 批量查询。列表接口原本逐个 selectByInstId 会产生 N+1，这里一次取回。
      * IN 项全部走 #{id} 预编译；调用方需自行把入参分批，避免 IN 列表过长撑爆 SQL。
+     *
+     * <p>消费方（全部已逐个核对，只读小列）：待办列表补全 {@code TaskQueryService}、
+     * 任务兼容列表 {@code TaskFrontendCompatQueryService#batchInstInfo}、
+     * 收藏列表 {@code WorkflowFavoriteApplicationService} / {@code InstFavoriteApplicationService}
+     * （转 {@code InstInfoVO}，该 VO 本身没有 bpmn/快照字段）、
+     * 孤儿实例巡检 {@code OrphanInstanceCleanupJob}。</p>
+     *
+     * <p><b>20261029-chenweihua：与 {@link #selectByInstId(String)} 有意不同一清单，
+     * 这里用 {@link #COLS_BASE}（不含大列）。</b>原因分两面：
+     * <ul>
+     *   <li><b>必须补</b>：小列里的 {@code modelid}/{@code proc_version}/{@code form_id}/
+     *       {@code frm_ver} 此前同样缺失，列表页「按实例跳转详情」依赖的 modelid、
+     *       列表行要展示的表单版本（{@code vo.setFrmVer(inst.getFrmVer())}）恒为 null；</li>
+     *   <li><b>必须减</b>：本方法原先带着 {@code bpmn_xml_snapshot}，一页 500 个实例
+     *       就是把 500 份整图 BPMN XML 搬进堆内存再逐行转对象，而上面四个消费方
+     *       没有一个读它。批量路径按页放大，是这张表最该收口大列的地方。</li>
+     * </ul>
+     * 因此「列集合一致」这条约束只对小列成立；大列的取舍按取数粒度决定，
+     * 两者都由常量集中定义，不再各抄一份。</p>
      */
     @Select("<script>" +
-            "SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
-            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
-            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
-            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
-            "update_time, del_flag, bpmn_xml_snapshot " +
+            "SELECT " + COLS_BASE + " " +
             "FROM fe_wf_inst_info WHERE inst_id IN " +
             "<foreach collection='instIds' item='id' open='(' separator=',' close=')'>#{id}</foreach> " +
             "AND (del_flag = 0 OR del_flag IS NULL)" +
             "</script>")
     List<InstInfoPO> selectByInstIds(@Param("instIds") List<String> instIds);
 
-    @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
-            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
-            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
-            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
-            "update_time, del_flag FROM fe_wf_inst_info WHERE proc_key = #{procKey} AND (del_flag = 0 OR del_flag IS NULL)")
+    // 20261029-chenweihua：改用 COLS_BASE（原手写清单漏 modelid/proc_version/form_id/frm_ver 等，
+    // 转出对象恒缺这些字段）；按 proc_key 取单条属查找类，不取大列
+    @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
+            "WHERE proc_key = #{procKey} AND (del_flag = 0 OR del_flag IS NULL)")
     InstInfoPO selectByProcKey(@Param("procKey") String procKey);
 
     List<InstInfoPO> selectByStarterAndStatus(@Param("starter") String starter,
@@ -66,13 +163,12 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
 
     /**
      * 根据发起人+关键字+流水号查询（SQL级别过滤）
+     *
+     * <p>20261029-chenweihua：改用 {@link #COLS_BASE}。分页列表只读标题/流水号/发起人/状态等小列，
+     * 原手写清单还漏了 {@code modelid} 与 {@code form_id}/{@code frm_ver}，这里一并归口。</p>
      */
     @Select("<script>" +
-            "SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
-            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
-            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
-            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
-            "update_time, del_flag FROM fe_wf_inst_info " +
+            "SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
             "WHERE starter = #{starter} AND (del_flag = 0 OR del_flag IS NULL) " +
             "<if test='keyword != null and keyword != \"\"'>" +
             " AND (process_name LIKE CONCAT('%', #{keyword}, '%') OR name LIKE CONCAT('%', #{keyword}, '%'))" +
@@ -116,12 +212,11 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
 
     /**
      * 根据流程ID分页查询实例
+     *
+     * <p>20261029-chenweihua：改用 {@link #COLS_BASE}（分页列表不取大列，同 {@code selectByStatus}）。</p>
      */
-    @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
-            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
-            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
-            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
-            "update_time, del_flag FROM fe_wf_inst_info WHERE proc_id = #{procId} ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
+    @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
+            "WHERE proc_id = #{procId} ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
     List<InstInfoPO> selectByProcIdWithPage(@Param("procId") String procId, @Param("offset") int offset, @Param("limit") int limit);
 
     /**
@@ -159,23 +254,26 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
 
     /**
      * 根据业务键查询流程实例
+     *
+     * <p>20261029-chenweihua：改用 {@link #COLS_BASE}。本方法是
+     * {@code ProcessInstanceRepositoryAdapter#findByBusinessKey} 的取数入口，
+     * 而 {@code convertToDomain} 会读 {@code po.getFormId()} / {@code po.getFrmVer()}——
+     * 原清单两列都没取，转出的领域对象表单信息恒 null，这里归口后一次补齐。</p>
      */
-    @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
-            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
-            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
-            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
-            "update_time, del_flag FROM fe_wf_inst_info WHERE business_key = #{businessKey} AND del_flag = 0")
+    @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
+            "WHERE business_key = #{businessKey} AND del_flag = 0")
     InstInfoPO selectByBusinessKey(@Param("businessKey") String businessKey);
 
     /**
      * 根据任务ID查询流程实例
      * 开发时间：2026-09-05
+     *
+     * <p>20261029-chenweihua：改用 {@link #COLS_BASE}，同 {@link #selectByBusinessKey(String)}：
+     * 本方法是 {@code ProcessInstanceRepositoryAdapter#findByTaskId} 的取数入口，
+     * 补齐原先缺失的 {@code form_id}/{@code frm_ver}/{@code modelid} 等小列。</p>
      */
-    @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
-            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
-            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
-            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
-            "update_time, del_flag FROM fe_wf_inst_info WHERE taskid = #{taskId} AND (del_flag = 0 OR del_flag IS NULL)")
+    @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
+            "WHERE taskid = #{taskId} AND (del_flag = 0 OR del_flag IS NULL)")
     InstInfoPO selectByTaskId(@Param("taskId") String taskId);
 
     @Select("SELECT COUNT(*) FROM fe_wf_inst_info WHERE proc_id = #{procId} AND (del_flag = 0 OR del_flag IS NULL)")
@@ -347,11 +445,8 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      */
     // 20261018-QA(14)：原 SELECT * 会把 bpmn_xml_snapshot 等大文本列一并取回，
     // 改为与 selectByProcIdWithPage 一致的显式列清单（分页列表不需要快照大字段）
-    @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
-            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
-            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
-            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
-            "update_time, del_flag FROM fe_wf_inst_info " +
+    // 20261029-chenweihua：两份各自手写的清单归口到 COLS_BASE，同时补上原清单漏掉的小列
+    @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
             "WHERE status = #{status} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
     List<InstInfoPO> selectByStatus(@Param("status") Integer status, @Param("offset") int offset, @Param("limit") int limit);
 

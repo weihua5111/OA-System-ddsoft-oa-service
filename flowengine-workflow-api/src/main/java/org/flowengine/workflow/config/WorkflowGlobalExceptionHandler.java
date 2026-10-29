@@ -3,7 +3,6 @@ package org.flowengine.workflow.config;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.R;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.common.exception.IdempotentException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
@@ -35,16 +34,11 @@ import java.util.stream.Collectors;
 @RestControllerAdvice(basePackages = "org.flowengine.workflow.web")
 public class WorkflowGlobalExceptionHandler {
 
-    /**
-     * 流程业务异常
-     */
-    @ExceptionHandler(WorkflowBusinessException.class)
-    @ResponseStatus(HttpStatus.OK)
-    public R<Void> handleWorkflowBusinessException(WorkflowBusinessException e, HttpServletRequest request) {
-        log.warn("[Workflow] 业务异常: URI={}, code={}, message={}",
-                request.getRequestURI(), e.getCode(), e.getMessage());
-        return R.fail(e.getCode(), e.getMessage());
-    }
+    // 20261029-chenweihua：原先此处有 @ExceptionHandler(WorkflowBusinessException.class)
+    // （domain 层那个），但与本类和公共 GlobalExceptionHandler 都无 @Order，
+    // 命中谁取决于 bean 注册顺序，实际上这段代码从未生效。
+    // 现已迁到带 @Order(100) 的 WorkflowDomainExceptionHandler 独占处理，
+    // 本类不再重复声明同一类型，避免「两个 advice 抢一个异常」的困惑。
 
     /**
      * 幂等性冲突异常。

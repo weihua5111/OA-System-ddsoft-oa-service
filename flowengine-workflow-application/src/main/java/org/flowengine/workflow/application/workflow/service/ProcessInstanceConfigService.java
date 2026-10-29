@@ -283,7 +283,8 @@ public class ProcessInstanceConfigService {
             int i = 0;
             List<Map<String, Object>> degraded = new ArrayList<>(runtimeByStepDefId.size());
             for (StepInstance si : runtimeByStepDefId.values()) {
-                degraded.add(toStepNode(si, si, si.getStepName(), i++, curStepId, instInfo.getInstId()));
+                degraded.add(toStepNode(si, si.getStepDefinitionId(), si.getStepName(), i++, curStepId,
+                        instInfo.getInstId()));
             }
             return degraded;
         }
@@ -292,13 +293,15 @@ public class ProcessInstanceConfigService {
         Set<String> matched = new HashSet<>();
         int idx = 0;
         for (BpmnUserTask task : bpmnTasks) {
+            // 实例未走到的节点在运行时表里没有行，runtime 为 null 是正常情况，
+            // 步骤身份只能用 BPMN 节点 id 顶替，不能再指望 runtime 提供
             StepInstance runtime = runtimeByStepDefId.get(task.id());
             matched.add(task.id());
             // 名称优先用 BPMN 上的——inst_step.step_name 可能是历史脏值
             String name = task.name() != null && !task.name().isBlank()
                     ? task.name()
                     : (runtime != null ? runtime.getStepName() : null);
-            steps.add(toStepNode(runtime, runtime, name, idx++, curStepId, instInfo.getInstId()));
+            steps.add(toStepNode(runtime, task.id(), name, idx++, curStepId, instInfo.getInstId()));
         }
 
         // BPMN 里没有、但运行时确实走过的步骤：保留，不静默丢弃
@@ -308,7 +311,7 @@ public class ProcessInstanceConfigService {
             }
             log.warn("实例步骤不在 BPMN 中，已追加到步骤条末尾: instId={}, stepId={}",
                     instInfo.getInstId(), entry.getKey());
-            steps.add(toStepNode(entry.getValue(), entry.getValue(), entry.getValue().getStepName(),
+            steps.add(toStepNode(entry.getValue(), entry.getKey(), entry.getValue().getStepName(),
                     idx++, curStepId, instInfo.getInstId()));
         }
         return steps;
@@ -363,24 +366,43 @@ public class ProcessInstanceConfigService {
     /**
      * 把「BPMN 节点 + 可选的运行时步骤行」组装成前端步骤对象。
      *
-     * @param source    取 id / stepDefinitionId 的来源：已到达的步骤传运行时行，未到达的传 null
-     * @param runtime   运行时步骤行；未到达的步骤为 null
-     * @param name      步骤显示名
-     * @param index     步骤条中的序号
-     * @param curStepId 实例当前所在步骤，用于判定 process 态
-     * @param instId    实例 ID，原样回传给前端
+     * <p>开发时间：2026-10-29；作者：chenweihua。</p>
+     *
+     * <p>修复背景：原实现在此处多带一个 {@code source} 形参专门取 id / stepDefinitionId，
+     * 而调用点对「BPMN 中存在、但实例还没走到」的步骤传的是 {@code null}
+     * （运行时表 {@code fe_wf_inst_step} 只记录已走过的步骤，未到达的节点没有对应行）。
+     * 于是未到达步骤在 {@code source.getId()} 处直接 NPE，
+     * 表现为 {@code GET /workflow/process/instance/profile} 报
+     * 「发生未知异常 java.lang.NullPointerException ... because "source" is null」，
+     * 整个流程详情页打不开——而「有步骤未到达」是进行中流程的常态，不是异常数据。</p>
+     *
+     * <p>修法：{@code source} 与 {@code runtime} 在三个调用点上恒为同一对象，属于冗余形参，
+     * 因此删掉 {@code source}，改由调用点显式传入步骤定义 ID（BPMN 节点 id 或运行时行的 key）。
+     * 步骤定义 ID 与步骤条渲染身份在两种来源下都成立：已到达步骤取运行时行的主键，
+     * 未到达步骤退化成 BPMN 节点 id（前端仅用它做 key / 点击时回传 activeStepId，
+     * 无运行时行时本来也没有实例级 ID 可给）。</p>
+     *
+     * @param runtime          运行时步骤行；实例尚未走到该步骤时为 null，本方法内所有字段读取均需判空
+     * @param stepDefinitionId 步骤定义 ID，来自 BPMN 节点 id 或运行时行的 stepDefinitionId，二者等值
+     * @param name             步骤显示名
+     * @param index            步骤条中的序号
+     * @param curStepId        实例当前所在步骤，用于判定 process 态
+     * @param instId           实例 ID，原样回传给前端
      */
-    private Map<String, Object> toStepNode(StepInstance source, StepInstance runtime, String name,
+    private Map<String, Object> toStepNode(StepInstance runtime, String stepDefinitionId, String name,
                                            int index, String curStepId, String instId) {
         boolean finished = runtime != null && runtime.getEndTime() != null;
+        // 只在有运行时行时才可能判为 process：与修复前口径完全一致，
+        // 避免「实例 currentStepId 指向一个查不到运行时的节点」时凭空多出进行中态
         boolean current = runtime != null
                 && runtime.getStepDefinitionId() != null
                 && runtime.getStepDefinitionId().equals(curStepId);
 
         Map<String, Object> step = new LinkedHashMap<>(16);
-        step.put("id", source.getId() != null ? source.getId() : source.getStepDefinitionId());
+        // 未到达步骤没有运行时行，自然没有实例级主键，退化成用步骤定义 ID 占位
+        step.put("id", runtime != null && runtime.getId() != null ? runtime.getId() : stepDefinitionId);
         step.put("instanceId", instId);
-        step.put("stepDefinitionId", source.getStepDefinitionId());
+        step.put("stepDefinitionId", stepDefinitionId);
         step.put("name", name);
         step.put("index", index);
         // status 口径：process=进行中 / finish=已办 / wait=未到达
