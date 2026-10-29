@@ -45,7 +45,7 @@ public class MiniOfficeController {
                                         @RequestParam(required = false) Long fileId,
                                         @RequestParam(required = false, defaultValue = "edit") String mode) {
         try {
-            return R.ok(miniOfficeService.route(type, fileId, mode));
+            return R.ok(miniOfficeService.route(type, fileId, mode, LoginHelper.getUserIdStr()));
         } catch (Exception e) {
             log.error("[MiniOffice] 引擎路由失败: type={}, fileId={}", type, fileId, e);
             return R.fail("路由查询失败: " + e.getMessage());

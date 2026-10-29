@@ -9,6 +9,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.LeadCmd;
 import org.flowengine.crm.application.cmd.LeadTransferCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.entity.FeCrmLead;
@@ -90,7 +91,11 @@ public class LeadApplicationService {
 
     /** 线索详情，不存在抛业务异常 */
     public FeCrmLead detail(Long id) {
-        return requireExists(id);
+        FeCrmLead exist = requireExists(id);
+        // 安全整改（SEC-29-05）：详情含联系人手机/邮箱，此前只校验存在性，
+        // 任意持 crm:lead:query 权限者可按 id 枚举读取他人线索
+        assertScope(exist);
+        return exist;
     }
 
     /**
@@ -164,6 +169,8 @@ public class LeadApplicationService {
         if (StringUtils.isBlank(cmd.getLeadName())) {
             throw new ServiceException("线索名称不能为空");
         }
+        // 安全整改（SEC-29-05）：编辑受数据范围约束，不能改写他人线索资料
+        assertScope(exist);
         assertLeadNameUnique(cmd.getLeadName(), cmd.getId());
         assertContactPhoneUnique(cmd.getContactPhone(), cmd.getId());
         assertContactEmailUnique(cmd.getContactEmail(), cmd.getId());
@@ -187,7 +194,10 @@ public class LeadApplicationService {
     /** 逻辑删除线索 */
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
-        requireExists(id);
+        FeCrmLead exist = requireExists(id);
+        // 安全整改（SEC-29-05）：此前删除连存在性之外什么都不校验——
+        // 任意登录用户可删任意 id 的线索（客户域的删除至少还要求超管）
+        assertScope(exist);
         leadRepository.deleteById(id);
     }
 
@@ -206,6 +216,8 @@ public class LeadApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long convert(Long id) {
         FeCrmLead lead = requireExists(id);
+        // 安全整改（SEC-29-05）：转客户会把他人线索的主体与跟进上下文迁走
+        assertScope(lead);
         if (LeadStatusEnum.CONVERTED.getCode().equals(lead.getStatus())) {
             throw new ServiceException("该线索已转客户，不能重复转换");
         }
@@ -278,6 +290,8 @@ public class LeadApplicationService {
             throw new ServiceException("新的归属人不能为空");
         }
         FeCrmLead lead = requireExists(id);
+        // 安全整改（SEC-29-05）：转移会把他人线索改到任意 ownerId 名下
+        assertScope(lead);
         lead.setOwnerId(cmd.getOwnerId());
         lead.setOwnerName(cmd.getOwnerName());
         lead.setDeptId(cmd.getDeptId());
@@ -362,6 +376,19 @@ public class LeadApplicationService {
                 query::setIsPublic,
                 true,
                 true);
+    }
+
+    /**
+     * 数据范围守卫：与客户域共用 {@link CrmScopeGuard} 一份口径。
+     * 线索无协作人（team）语义，teamGetter 传 null。
+     */
+    private void assertScope(FeCrmLead lead) {
+        CrmScopeGuard.assertScope(lead, "线索",
+                FeCrmLead::getId,
+                FeCrmLead::getOwnerId,
+                FeCrmLead::getDeptId,
+                FeCrmLead::getIsPublic,
+                null);
     }
 
     private FeCrmLead requireExists(Long id) {

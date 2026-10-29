@@ -11,6 +11,7 @@ import org.flowengine.crm.application.cmd.OpportunityCmd;
 import org.flowengine.crm.application.cmd.OpportunityConvertCmd;
 import org.flowengine.crm.application.cmd.OpportunityTransferCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmOpportunity;
 import org.flowengine.crm.domain.enums.OpportunityStageEnum;
@@ -77,7 +78,10 @@ public class OpportunityApplicationService {
 
     /** 商机详情 */
     public FeCrmOpportunity detail(Long id) {
-        return requireExists(id);
+        FeCrmOpportunity exist = requireExists(id);
+        // 安全整改（SEC-29-05）：详情含预计金额/客户信息，此前只校验存在性即可按 id 枚举读取
+        assertScope(exist);
+        return exist;
     }
 
     /**
@@ -137,6 +141,8 @@ public class OpportunityApplicationService {
             throw new ServiceException("商机 id 不能为空");
         }
         FeCrmOpportunity opportunity = requireExists(cmd.getId());
+        // 安全整改（SEC-29-05）：编辑受数据范围约束
+        assertScope(opportunity);
         if (StringUtils.isNotBlank(cmd.getOppName())) {
             opportunity.setOppName(cmd.getOppName());
         }
@@ -203,6 +209,8 @@ public class OpportunityApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
         FeCrmOpportunity opportunity = requireExists(id);
+        // 安全整改（SEC-29-05）：删除受数据范围约束，不能删他人商机
+        assertScope(opportunity);
         if (orderApplicationService.existsByOpportunity(opportunity.getId())) {
             throw new ServiceException("该商机已转订单，不允许删除");
         }
@@ -224,6 +232,8 @@ public class OpportunityApplicationService {
             throw new ServiceException("转移目标负责人不能为空");
         }
         FeCrmOpportunity opportunity = requireExists(id);
+        // 安全整改（SEC-29-05）：转移会把他人商机改到任意 ownerId 名下
+        assertScope(opportunity);
         opportunity.setOwnerId(cmd.getOwnerId());
         if (cmd.getOwnerName() != null) {
             opportunity.setOwnerName(cmd.getOwnerName());
@@ -251,6 +261,8 @@ public class OpportunityApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long toOrder(Long id, OpportunityConvertCmd cmd) {
         FeCrmOpportunity opportunity = requireExists(id);
+        // 安全整改（SEC-29-05）：转订单会生成营收凭证，不能替他人商机转单
+        assertScope(opportunity);
         OpportunityStatusEnum status = OpportunityStatusEnum.ofCode(opportunity.getStatus());
         if (status != OpportunityStatusEnum.OPEN) {
             throw new ServiceException("商机当前状态「" + (status == null ? opportunity.getStatus() : status.getLabel())
@@ -266,6 +278,19 @@ public class OpportunityApplicationService {
     }
 
     /** 按主键查，不存在抛业务异常 */
+    /**
+     * 数据范围守卫：与客户/线索域共用 {@link CrmScopeGuard} 一份口径。
+     * 商机无公海语义，isPublicGetter 传 null。
+     */
+    private void assertScope(FeCrmOpportunity opportunity) {
+        CrmScopeGuard.assertScope(opportunity, "商机",
+                FeCrmOpportunity::getId,
+                FeCrmOpportunity::getOwnerId,
+                FeCrmOpportunity::getDeptId,
+                null,
+                FeCrmOpportunity::getTeam);
+    }
+
     private FeCrmOpportunity requireExists(Long id) {
         if (id == null) {
             throw new ServiceException("商机 id 不能为空");

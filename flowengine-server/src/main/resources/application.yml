@@ -423,30 +423,27 @@ security:
     - /auth/login
     - /api/login
     - /fe/im/transport/sse/connect
-    # 20261027-chenweihua-appfa移动端兼容层登录入口（flowengine-appfa-compat，/fa前缀）：
-    # /fa/api/login 是移动端账密登录、/fa/api/getLoginSms 与 /fa/api/smsLogin 是短信链路，
-    # 均在建立登录态之前调用，必须匿名可达；控制器方法另标 @SaIgnore 双保险。
-    # /fa/api/im/transport/sse/stream 是 H5 EventSource 专用——EventSource 无法携带自定义头，
-    # 登录态改由 sessionId 参数校验（与 /fe/im/transport/sse/connect 同理，只放行该握手端点）。
-    - /fa/api/login
-    - /fa/api/getLoginSms
-    - /fa/api/smsLogin
-    # TabBar 底部导航配置：appfa 在 App.onLaunch（登录建立之前）就调用，与旧后台启动即可用口径一致。
-    # 只读公开配置数据，无用户信息泄露面。
-    - /fa/admin/config/findAppIcon
-    - /fa/api/im/transport/sse/stream
-    # 20261027-chenweihua-appfa兼容层：以下端点在旧后台 srjeeping 同为匿名（Shiro anon /api/**、/learning/**），
-    # 1:1 迁移保持鉴权语义一致；每条都是精确端点枚举，不给前缀通配（吸取 F-01 整改教训）。
-    # 通道类端点以 sessionId=userId 归因，学习系统为家庭账号场景（无登录体系）。
-    - /fa/api/im/message/send
-    - /fa/api/im/transport/poll/messages
-    - /fa/api/im/transport/longpoll/messages
-    - /fa/api/im/transport/emqx/health
-    - /fa/api/layim/message/save
-    - /fa/api/learning/**
-    # 聊天图片上传：旧 FileUploadServer 无登录校验且 appfa 聊天页 token 头口径不可靠（getStorage('TOKEN')），
-    # 放行到与旧一致的匿名口径；扩展名黑名单与落盘校验仍在控制器内执行。
-    - /fa/admin/FileUploadServer/uploadFile
+    # 20261029-安全审计整改（SEC-29-01）：删除全部 12 条 /fa/** 僵尸排除项。
+    # 背景：flowengine-appfa-compat 兼容层已于 20261028 整体拆除（见根 pom.xml 注释），
+    # appfa 移动端改为直连原生接口（/fe/**、/auth/**，见 appfa/vite.config.js 代理表）。
+    # 后端已无任何 /fa 前缀的控制器映射，这些排除项全部空转（请求 404）。
+    # 危害不在当下而在将来：这是「匿名可达」白名单，其中 /fa/api/learning/** 是前缀通配、
+    # /fa/admin/FileUploadServer/uploadFile 是上传语义 —— 日后任何人在 /fa 前缀下新增控制器
+    # 都会自动匿名放行，重蹈本文件 F-01（前缀排除导致整条 SaInterceptor 失效）的覆辙。
+    # 原规则（已删除，留痕）：
+    # - /fa/api/login
+    # - /fa/api/getLoginSms
+    # - /fa/api/smsLogin
+    # - /fa/admin/config/findAppIcon
+    # - /fa/api/im/transport/sse/stream
+    # - /fa/api/im/message/send
+    # - /fa/api/im/transport/poll/messages
+    # - /fa/api/im/transport/longpoll/messages
+    # - /fa/api/im/transport/emqx/health
+    # - /fa/api/layim/message/save
+    # - /fa/api/learning/**
+    # - /fa/admin/FileUploadServer/uploadFile
+    # 若未来重新引入 /fa 兼容层，按 F-01 教训逐端点精确枚举，并说明每条为何必须匿名。
     # 20261016-chenweihua-安全加固：删除此处的 /ws-redis/** 排除。
     # Redis WebSocket CLI 不再免认证，且默认不注册（flowengine.redis-console.enabled=false）。
     # 开发时间：2026-09-07
@@ -666,6 +663,22 @@ flowengine:
     refresh-timeout: ${FLOWENGINE_AUTH_REFRESH_TIMEOUT:604800}
     access-timeout: ${FLOWENGINE_AUTH_ACCESS_TIMEOUT:1800}
     idle-timeout: ${FLOWENGINE_AUTH_IDLE_TIMEOUT:2592000}
+  # ── 弱默认密钥自检 ──────────────────────────────────────────────────
+  # 20261029-安全加固：ProdSecretGuard 在启动期检查 5 项敏感配置（JWT 密钥 / 文件下载签名密钥 /
+  #   OSS 签名密钥 / 数据源口令 / Actuator 口令）是否仍是随源码分发的默认值，并在日志里汇总列出。
+  #
+  # 【默认行为 = 只告警，不影响启动】配置一律保持「有环境变量用环境变量、没有就用默认值」的
+  #   既有语义，自检结果不阻断任何环境的启动。这是刻意的取舍：部署可用性优先。
+  #
+  # 【strict-prod-secrets】true 时，prod profile 下若仍有默认密钥则拒绝启动（fail-closed）；
+  #   dev / local 永远只告警，本地开发体验不受影响。默认 false。
+  #   保留这个开关而不是删掉相关逻辑，是为了让「收紧」始终是一次配置变更，
+  #   而不是改代码 + 重新发版。对外网正式环境上线时建议置 true。
+  #
+  # ⚠️ 注意键前缀：这里是 flowengine.security.*，与顶层 security.excludes（SecurityProperties
+  #   绑定）无关。刻意分开，避免把安全自检开关误当成排除列表体系的一部分。
+  security:
+    strict-prod-secrets: ${SECURITY_STRICT_PROD_SECRETS:false}
   cors:
     # CORS 允许来源白名单，逗号分隔，四处共用：CorsSecurityConfig（MVC 全局 /**）、
     # WebMvcConfig（adapter 的 /** 映射）、ResourcesConfig.corsFilter（Servlet 层过滤器）、

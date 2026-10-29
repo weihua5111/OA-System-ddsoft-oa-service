@@ -1,9 +1,11 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.SsrfGuard;
 import org.flowengine.workflow.application.workflow.dto.LedgerColumnDTO;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataResponseDTO;
@@ -12,6 +14,8 @@ import org.flowengine.workflow.domain.repository.FlowLedgerConfigRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
@@ -194,7 +198,30 @@ public class FlowLedgerDataService {
         log.info("通过API查询台账数据: {}", apiUrl);
 
         try {
-            String response = HttpRequest.get(apiUrl).timeout(REMOTE_TIMEOUT_MS).execute().body();
+            // 安全整改（SEC-29-02）：apiUrl 取自 flow_ledger_config 表（流程设计者/管理员配置），
+            // 属「服务端发起出站 HTTP 且地址来自库内配置」——与本仓 StepFormDataSourceService、
+            // DataOperationApplicationService 是同一类信任边界，必须走同一套加固：
+            // ① SsrfGuard 拦内网/回环/云元数据地址（管理员账号被盗或配置表被写脏时不至于变成内网跳板）；
+            // ② 关闭自动重定向，否则一次合法请求可被 302 跳到内网绕过 ①；
+            // ③ 响应体有界读取，上游返回超大响应不能把堆打满。
+            SsrfGuard.assertUrlAllowed(apiUrl);
+
+            HttpResponse httpResponse = HttpRequest.get(apiUrl)
+                    .timeout(REMOTE_TIMEOUT_MS)
+                    .setFollowRedirects(false)
+                    .execute();
+
+            int status = httpResponse.getStatus();
+            if (status >= 300 && status < 400) {
+                log.warn("台账API返回重定向，已拒绝跟随: apiUrl={}, status={}", apiUrl, status);
+                return new ArrayList<>();
+            }
+            if (status < 200 || status >= 300) {
+                log.warn("台账API返回非成功状态: apiUrl={}, status={}", apiUrl, status);
+                return new ArrayList<>();
+            }
+
+            String response = readLimitedBody(httpResponse);
             if (response != null && !response.isEmpty()) {
                 JsonNode json = objectMapper.readTree(response);
                 if (json.has("list")) {
@@ -206,11 +233,36 @@ public class FlowLedgerDataService {
                     }
                 }
             }
+        } catch (SecurityException e) {
+            // SsrfGuard 拒绝时抛 SecurityException，单独降级为 WARN：
+            // 这是配置问题不是运行时故障，不该以 ERROR 淹没日志
+            log.warn("台账API地址未通过 SSRF 守卫，已拒绝请求: apiUrl={}, reason={}", apiUrl, e.getMessage());
         } catch (Exception e) {
             log.error("通过API查询台账数据失败: {}", e.getMessage());
         }
 
         return new ArrayList<>();
+    }
+
+    /** 响应体上限（1MB），与 StepFormDataSourceService.MAX_RESPONSE_BYTES 同量级 */
+    private static final int MAX_RESPONSE_BYTES = 1024 * 1024;
+
+    /**
+     * 有界读取响应体：超过 {@link #MAX_RESPONSE_BYTES} 直接丢弃，不装进堆。
+     */
+    private String readLimitedBody(HttpResponse response) throws java.io.IOException {
+        InputStream stream = response.bodyStream();
+        if (stream == null) {
+            return null;
+        }
+        try (InputStream in = stream) {
+            byte[] bytes = in.readNBytes(MAX_RESPONSE_BYTES + 1);
+            if (bytes.length > MAX_RESPONSE_BYTES) {
+                log.warn("台账API响应体超过 {} 字节，已丢弃", MAX_RESPONSE_BYTES);
+                return null;
+            }
+            return new String(bytes, StandardCharsets.UTF_8);
+        }
     }
 
     /**

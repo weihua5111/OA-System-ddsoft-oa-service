@@ -44,6 +44,12 @@ public class ExportController {
     private final ISqlEditorService sqlEditorService;
     private final DatabasePasswordEncryptor passwordEncryptor;
 
+    // 安全整改：Excel 导出与孪生端点 /csv（StreamingExportService 内已校验）走同一条只读校验。
+    // executeQuery → executeQueryPaged 内部不做校验（分页端点在 Controller 层自行卡），
+    // 本端点此前直接把 bo.getSql() 送进去，持有 database:export:excel 权限者可借导出通道
+    // 执行任意写 SQL。必须在进入执行前强制 validateReadOnly。
+    private final org.flowengine.database.security.SqlValidator sqlValidator;
+
     // 20261013-chenweihua: 流式导出引擎（F7.1）。
     // 🔴 原实现走 executeQuery 全量加载，导出 10 万行直接 OOM；
     //    实测旧实现在 256MB 堆下OutOfMemoryError。
@@ -62,14 +68,25 @@ public class ExportController {
     @PostMapping("/excel")
     public void exportExcel(@RequestBody ExportDataBo bo, HttpServletResponse response) {
         try {
+            // 安全整改：导出通道只允许只读 SQL，与 /database/sql/query、/query/paged、/csv 口径一致
+            var readOnlyCheck = sqlValidator.validateReadOnly(bo.getSql());
+            if (!readOnlyCheck.passed()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write(readOnlyCheck.message());
+                return;
+            }
+
             // 执行查询获取数据
+            // 安全整改：审计字段原先硬编码 userId=0L / userName="export" / ip="127.0.0.1"，
+            // 执行日志里查不到真实操作人，等于导出行为不可追溯（不可否认性缺失）。
+            // 改为取真实登录人与真实客户端 IP。
             var result = sqlEditorService.executeQuery(
                     bo.getConnectionId(),
                     bo.getSql(),
                     10000, // 限制最大导出行数
-                    0L,
-                    "export",
-                    "127.0.0.1"
+                    currentUserId(),
+                    currentUser(),
+                    currentClientIp()
             );
 
             if (result.getRows() == null || result.getRows().isEmpty()) {
@@ -170,6 +187,25 @@ public class ExportController {
         }
     }
 
+    /**
+     * 安全整改：取真实客户端 IP（审计用）。XFF 头客户端可伪造，仅第一段作参考值；
+     * 拿不到请求上下文时回落 "unknown"，不再硬编码 127.0.0.1 污染审计。
+     */
+    private String currentClientIp() {
+        try {
+            var attrs = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+            if (attrs instanceof org.springframework.web.context.request.ServletRequestAttributes sra) {
+                var ip = org.flowengine.common.core.utils.ServletUtils.getClientIP(sra.getRequest());
+                if (ip != null && !ip.isBlank()) {
+                    return ip;
+                }
+            }
+        } catch (Exception ignored) {
+            // 上下文不可用时按 unknown 记录，审计失真好过审计造假
+        }
+        return "unknown";
+    }
+
     // ==================== CSV 导入（F7.2）====================
 
     /**
@@ -241,6 +277,10 @@ public class ExportController {
             }
             return Long.parseLong(String.valueOf(loginId));
         } catch (Exception e) {
+            // 安全整改（F-4）：取不到登录态时回落 0L 会让执行日志里出现「系统用户导出了数据」
+            // 这种不存在的操作人，等于审计失真。0L 是既有契约（其它调用方已在用），
+            // 这里保留兼容但必须留痕，让审计缺口可见而不是静默。
+            log.warn("[数据库导出] 未取到登录态，审计人降级为 0L —— 请核查该请求为何绕过登录校验");
             return 0L;
         }
     }

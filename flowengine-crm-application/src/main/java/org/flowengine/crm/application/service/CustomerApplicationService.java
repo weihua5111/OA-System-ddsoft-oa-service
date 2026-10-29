@@ -13,6 +13,7 @@ import org.flowengine.crm.application.cmd.CustomerMergeCmd;
 import org.flowengine.crm.application.cmd.CustomerToPublicCmd;
 import org.flowengine.crm.application.cmd.CustomerTransferCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
@@ -104,7 +105,11 @@ public class CustomerApplicationService {
 
     /** 客户详情，不存在抛业务异常 */
     public FeCrmCustomer detail(Long id) {
-        return requireExists(id);
+        FeCrmCustomer exist = requireExists(id);
+        // 安全整改（SEC-29-05）：详情含 taxNo / bankAccount 等敏感字段，
+        // 此前只校验存在性，任意持 crm:customer:query 权限者可按 id 枚举读取他人客户
+        assertScope(exist);
+        return exist;
     }
 
     /**
@@ -186,6 +191,9 @@ public class CustomerApplicationService {
         if (StringUtils.isBlank(cmd.getCustomerName())) {
             throw new ServiceException("客户名称不能为空");
         }
+        // 安全整改（SEC-29-05）：编辑资料同样受数据范围约束——否则「编辑客户资料」
+        // 这条最普通的路径就能改写任意 id 的客户（类注释声明的归属状态机约束被绕过）
+        assertScope(exist);
         assertCustomerNameUnique(cmd.getCustomerName(), cmd.getId());
         exist.setCustomerNo(StringUtils.isBlank(cmd.getCustomerNo()) ? exist.getCustomerNo() : cmd.getCustomerNo());
         exist.setCustomerName(cmd.getCustomerName());
@@ -247,6 +255,9 @@ public class CustomerApplicationService {
             throw new ServiceException("新的归属人不能为空");
         }
         FeCrmCustomer exist = requireExists(id);
+        // 安全整改（SEC-29-05）：转移会把客户改到任意 ownerId 名下，
+        // 此前仅校验保护期，等于任意持 transfer 权限者可把他人客户转走
+        assertScope(exist);
         assertNotProtected(exist, "转移");
         exist.setOwnerId(cmd.getOwnerId());
         exist.setOwnerName(cmd.getOwnerName());
@@ -272,6 +283,8 @@ public class CustomerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void toPublic(Long id, CustomerToPublicCmd cmd) {
         FeCrmCustomer exist = requireExists(id);
+        // 安全整改（SEC-29-05）：移入公海会让客户可被任意人领取，等同剥夺原归属
+        assertScope(exist);
         assertNotProtected(exist, "移入公海");
         exist.setIsPublic(FLAG_ON);
         exist.setOwnerName(null);
@@ -318,6 +331,9 @@ public class CustomerApplicationService {
             throw new ServiceException("重点客户标记不能为空");
         }
         FeCrmCustomer exist = requireExists(id);
+        // 安全整改（SEC-29-05）：重点标记是列表页快捷动作，权限位与编辑解耦，
+        // 但数据范围仍需一致——不能改他人客户的标记
+        assertScope(exist);
         exist.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey()));
         customerRepository.update(exist);
     }
@@ -343,6 +359,9 @@ public class CustomerApplicationService {
             throw new ServiceException("目标客户不能同时是被合并的客户");
         }
         FeCrmCustomer target = requireExists(cmd.getTargetId());
+        // 安全整改（SEC-29-05）：合并会把联系人与跟进记录迁走并逻辑删除源客户，
+        // 目标与每个源都必须在当前人的数据范围内——否则可把任意他人客户合并进任意目标
+        assertScope(target);
         List<FeCrmContact> contactsToMove = new ArrayList<>();
         List<FeCrmFollowup> followupsToMove = new ArrayList<>();
         int mergedFollowupCount = 0;
@@ -353,6 +372,7 @@ public class CustomerApplicationService {
                 continue;
             }
             FeCrmCustomer source = requireExists(sourceId);
+            assertScope(source);
             assertNotProtected(source, "合并");
             for (FeCrmContact contact : contactRepository.selectByCustomerId(sourceId)) {
                 contact.setCustomerId(target.getId());
@@ -403,6 +423,9 @@ public class CustomerApplicationService {
         if (entities.isEmpty()) {
             throw new ServiceException("待编辑的客户不存在或已删除");
         }
+        // 安全整改（SEC-29-05）：批量编辑同样逐条校验数据范围，任一条越权即整体拒绝——
+        // 静默跳过越权项会让用户以为「全部改成功了」，实际部分未生效
+        assertScopeAll(entities);
         for (FeCrmCustomer entity : entities) {
             if (patch.getCustomerNo() != null) {
                 entity.setCustomerNo(patch.getCustomerNo());
@@ -578,6 +601,38 @@ public class CustomerApplicationService {
             throw new ServiceException("客户不存在或已删除");
         }
         return exist;
+    }
+
+    /**
+     * 数据范围守卫：单条操作前校验当前登录人对该客户是否有权限。
+     *
+     * <p>安全整改（SEC-29-05）：列表口径（{@link #applyOwnerScope} → {@link CrmDataScopeResolver}）
+     * 已按「我的 / 公海 / 本部门 / 超管全部」收敛，但收敛只发生在列表查询上；
+     * 所有按 id 的单条操作走 {@code selectById}，仓储层只过滤 id + del_flag，
+     * 不带任何归属条件，于是「列表看不到、直接按 id 打接口就能读能改」（水平越权 CWE-639）。
+     * 客户表带 taxNo / bankAccount 等敏感字段，detail 越权即敏感数据泄露。</p>
+     *
+     * <p>判定口径统一收在 {@link CrmScopeGuard}，与客户/线索/商机/订单共用一份实现 ——
+     * 各域各写一遍必然分叉（客户域收紧了、订单域没收紧），这正是本仓
+     * {@code CrmDataScopeResolver} 注释里已经踩过的坑。</p>
+     */
+    private void assertScope(FeCrmCustomer customer) {
+        CrmScopeGuard.assertScope(customer, "客户",
+                FeCrmCustomer::getId,
+                FeCrmCustomer::getOwnerId,
+                FeCrmCustomer::getDeptId,
+                FeCrmCustomer::getIsPublic,
+                FeCrmCustomer::getTeam);
+    }
+
+    /** 批量场景的范围守卫：逐条校验，任一条越权即整体拒绝（不做「跳过越权项」的静默降级） */
+    private void assertScopeAll(List<FeCrmCustomer> customers) {
+        if (customers == null) {
+            return;
+        }
+        for (FeCrmCustomer customer : customers) {
+            assertScope(customer);
+        }
     }
 
     /** 当前登录人主键；未登录返回 null（由调用方决定是拦截还是不过滤） */

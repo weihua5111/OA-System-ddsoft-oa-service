@@ -99,9 +99,14 @@ public class MiniOfficeService {
      * 配置要 onlyoffice 但 DS 不健康时也回退 mini-office（若其启用），
      * 保证「点文件永远有一个能用的引擎」，而不是报错。</p>
      */
-    public Map<String, Object> route(String type, Long fileId, String mode) {
+    public Map<String, Object> route(String type, Long fileId, String mode, String userId) {
         String suffix = normalizeSuffix(type);
         FileLibrary file = null;
+        // 安全加固：路由结果里的 fileName 会回显给调用方。原先对任意 fileId 都回显库中文件名，
+        // 任意登录用户可借此按 fileId 枚举探测他人文件名（信息泄露）。
+        // 现在文件行命中但当前用户无查看权限时，按「未命中」同一口径降级为仅按 type 答复，
+        // 不回显 fileName —— 与「查不到行不抛错」的既有语义一致，前端路由逻辑零改动。
+        boolean fileVisible = false;
         if (fileId != null) {
             file = fileManagerRepository.findById(fileId).orElse(null);
             if (file == null) {
@@ -112,8 +117,13 @@ public class MiniOfficeService {
                 // 一律按 type 参数（缺省 docx）给出路由结论；真打开文件时 readDocument
                 // 还会做严肃的存在性+权限校验，这里放行为不会导致错误编辑。
                 log.warn("[MiniOffice] 路由查询未命中文件行（按类型答复，不视为错误）: fileId={}, type={}", fileId, type);
-            } else if (suffix == null) {
-                suffix = normalizeSuffix(file.getFileSuffix());
+            } else {
+                fileVisible = hasViewPermission(fileId, userId);
+                if (!fileVisible) {
+                    log.warn("[MiniOffice] 路由请求的文件对当前用户不可见（按类型答复，不回显文件名）: fileId={}, userId={}", fileId, userId);
+                } else if (suffix == null) {
+                    suffix = normalizeSuffix(file.getFileSuffix());
+                }
             }
         }
         if (suffix == null) {
@@ -154,10 +164,10 @@ public class MiniOfficeService {
             }
             url.append("&mode=").append("view".equals(mode) ? "view" : "edit");
             result.put("url", url.toString());
-            result.put("fileName", file != null ? file.getFileName() : null);
+            result.put("fileName", fileVisible ? file.getFileName() : null);
         } else {
             result.put("url", null);
-            result.put("fileName", file != null ? file.getFileName() : null);
+            result.put("fileName", fileVisible ? file.getFileName() : null);
         }
         return result;
     }

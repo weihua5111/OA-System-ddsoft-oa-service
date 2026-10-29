@@ -262,10 +262,49 @@ public class AdminFileUploadController {
     @GetMapping("/download")
     public void download(@RequestParam String path, jakarta.servlet.http.HttpServletResponse response) {
         try {
-            // 安全加固（Semgrep CUSTOM_INJECTION-2）：路径归一化并校验必须位于存储根目录内，
-            // 阻断 ../、绝对路径等越权下载；兼容前端 fileHref 以 / 开头的相对路径格式。
-            String relPath = path.startsWith("/") || path.startsWith("\\") ? path.substring(1) : path;
-            String fullPath = SecurityPathUtils.resolveWithinRoot(fileStorage.basePath(), relPath);
+            // 安全整改（SEC-29-04）：补授权校验，并与 preview 端点完全对齐。
+            //
+            // 此前本方法只有路径根校验、没有归属校验，而同类 preview 在 C-03 整改时已加
+            // canDownload —— 两者的差别只是「inline 读」与「attachment 下载」，
+            // 没有理由后者反而更宽松。任何登录用户只要拿到（或从别处泄露得到）存储根内的
+            // 相对路径就能下载他人文件，属水平越权（IDOR）。物理名是 UUID 不可枚举，
+            // 那是缓解不是豁免。
+            //
+            // 另一个必须对齐的点：preview 先 URLDecoder.decode 再反查，本方法此前没有解码，
+            // 而 file_href 落库时是把空格替换成 %20 的（见上传处的 buildRelativePath），
+            // 不解码会让带空格的文件名查不到记录 —— 校验口径必须与入库口径一致，
+            // 否则修好越权却顺手把正常下载打成 404。
+            //
+            // 最后，实际吐出的文件改以数据库 file_path 为准（与 preview 同一做法）：
+            // 若仍按请求参数拼物理路径，就存在「校验的是记录 A、吐出的是路径 B」的
+            // 检查与使用不一致（TOCTOU 类）缺口。以库内路径为准，校验对象与服务对象必然同一个。
+            String decodedPath = java.net.URLDecoder.decode(path, java.nio.charset.StandardCharsets.UTF_8);
+            String relPath = decodedPath.startsWith("/") || decodedPath.startsWith("\\")
+                    ? decodedPath.substring(1) : decodedPath;
+
+            FeFileManagerPO fileRecord = fileManagerMapper.selectLatestByFileHref(decodedPath);
+            if (fileRecord == null) {
+                // 兼容前端两种口径（带前导 / 与不带）
+                fileRecord = fileManagerMapper.selectLatestByFileHref(relPath);
+            }
+            if (fileRecord == null || fileRecord.getFilePath() == null) {
+                log.warn("下载请求未匹配到文件记录，已拒绝: userId={}", LoginHelper.getUserIdStr());
+                response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+
+            String userId = LoginHelper.getUserIdStr();
+            if (!authShareService.canDownload(fileRecord.getId(), userId)) {
+                response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
+
+            // 以数据库记录的真实物理路径为准（运行目录可能随 IDE/部署方式变化，
+            // 不能用当前 user.dir 重新拼接）；仍过一遍 resolveWithinRoot 收口到存储根内做纵深防御
+            // ——该方法内部是 root.resolve(x).normalize() 后判 startsWith(root)，
+            // 传绝对路径同样会被根校验拦住，库内路径被写脏也出不了存储根。
+            String fullPath = SecurityPathUtils.resolveWithinRoot(fileStorage.basePath(),
+                    Paths.get(fileRecord.getFilePath()).toAbsolutePath().normalize().toString());
             if (!fileStorage.exists(fullPath)) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 return;

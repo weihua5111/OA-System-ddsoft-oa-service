@@ -11,6 +11,7 @@ import org.flowengine.crm.application.cmd.ApprovalActionCmd;
 import org.flowengine.crm.application.cmd.OpportunityConvertCmd;
 import org.flowengine.crm.application.cmd.OrderCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmApproval;
 import org.flowengine.crm.domain.entity.FeCrmOpportunity;
@@ -87,7 +88,10 @@ public class OrderApplicationService {
 
     /** 订单详情 */
     public FeCrmOrder detail(Long id) {
-        return requireExists(id);
+        FeCrmOrder exist = requireExists(id);
+        // 安全整改（SEC-29-05）：订单含金额/客户/产品明细，此前只校验存在性即可按 id 枚举读取
+        assertScope(exist);
+        return exist;
     }
 
     /**
@@ -204,6 +208,8 @@ public class OrderApplicationService {
             throw new ServiceException("订单 id 不能为空");
         }
         FeCrmOrder order = requireExists(cmd.getId());
+        // 安全整改（SEC-29-05）：编辑受数据范围约束
+        assertScope(order);
         if (StringUtils.isNotBlank(cmd.getOrderName())) {
             order.setOrderName(cmd.getOrderName());
         }
@@ -267,6 +273,8 @@ public class OrderApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
         FeCrmOrder order = requireExists(id);
+        // 安全整改（SEC-29-05）：删除受数据范围约束，不能删他人订单
+        assertScope(order);
         OrderStatusEnum current = OrderStatusEnum.ofCode(order.getOrderStatus());
         if (current == OrderStatusEnum.APPROVING || current == OrderStatusEnum.APPROVED) {
             throw new ServiceException("订单当前状态「"
@@ -287,6 +295,9 @@ public class OrderApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long submit(Long id) {
         FeCrmOrder order = requireExists(id);
+        // 安全整改（SEC-29-05）：提交审批会以订单归属人名义生成审批单（applicantId=ownerId），
+        // 不校验范围等于替他人发起审批流程
+        assertScope(order);
         OrderStatusEnum current = OrderStatusEnum.ofCode(order.getOrderStatus());
         if (current != OrderStatusEnum.UNSUBMITTED && current != OrderStatusEnum.RETURNED) {
             throw new ServiceException("订单当前状态「" + (current == null ? order.getOrderStatus() : current.getLabel())
@@ -336,6 +347,26 @@ public class OrderApplicationService {
         }
         ApprovalActionEnum action = requireAction(cmd);
         FeCrmApproval approval = findPendingApproval(order.getId());
+        // 安全整改（SEC-29-06）：审批人身份校验。
+        // 此前「谁能审批」只由 crm:order:approve 权限码决定，任何持该权限的人都能批任意订单，
+        // 包括批自己提交的订单（applicantId == 当前人）——四眼原则形同虚设。
+        //
+        // 采取「已配置则强制」而非「一律强制」：submit 当前并未写入 currentApproverId
+        // （审批单只有 applicantId/deptId），若直接要求等于把整条审批流全部堵死。
+        // 因此这里在字段有值时严格校验（防后续接入审批人指派后被绕过），
+        // 无值时放行但打 WARN —— 把「未指派审批人」这件事暴露到日志里，
+        // 而不是让它静默通过。指派审批人后本校验自动生效，无需再改这里。
+        if (approval != null && approval.getCurrentApproverId() != null) {
+            Long actorId = currentUserId();
+            if (!approval.getCurrentApproverId().equals(actorId)) {
+                log.warn("[CMR·订单] 非指派审批人尝试审批，已拒绝: orderId={}, approvalId={}, 指派人={}, 当前人={}",
+                        order.getId(), approval.getId(), approval.getCurrentApproverId(), actorId);
+                throw new ServiceException("该审批单不是指派给您审批的", 403);
+            }
+        } else if (approval != null) {
+            log.warn("[CMR·订单] 审批单未指派审批人，任何持 crm:order:approve 权限者均可审批: orderId={}, approvalId={}",
+                    order.getId(), approval.getId());
+        }
         if (approval == null) {
             throw new ServiceException("该订单没有待审批的审批单，请先提交审批");
         }
@@ -390,6 +421,19 @@ public class OrderApplicationService {
             throw new ServiceException("审批结果取值非法，只能是 approved / rejected / returned");
         }
         return action;
+    }
+
+    /**
+     * 数据范围守卫：与客户/线索/商机域共用 {@link CrmScopeGuard} 一份口径。
+     * 订单无公海语义，isPublicGetter 传 null。
+     */
+    private void assertScope(FeCrmOrder order) {
+        CrmScopeGuard.assertScope(order, "订单",
+                FeCrmOrder::getId,
+                FeCrmOrder::getOwnerId,
+                FeCrmOrder::getDeptId,
+                null,
+                FeCrmOrder::getTeam);
     }
 
     /** 按主键查，不存在抛业务异常 */

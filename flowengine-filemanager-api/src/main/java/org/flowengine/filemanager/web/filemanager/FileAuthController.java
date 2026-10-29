@@ -347,6 +347,16 @@ public class FileAuthController {
 
     /**
      * 20260401-获取用户最终权限（含继承）（兼容旧接口）
+     *
+     * <p>安全整改（SEC-29-13）：原实现 {@code userId != null ? userId : LoginHelper.getUserIdStr()}
+     * 直接采信客户端自报的 userId，等于任何人都能查「某个指定用户对某文件的最终权限」。
+     * 这既是水平越权（以他人身份做权限判定），也是一条权限探测通道：
+     * 遍历 userId × fileId 即可画出全租户的文件权限矩阵，为后续精准攻击选目标。
+     * 违反本仓 docs/README 的后端硬约束——身份一律取自登录态，不接受客户端自报。</p>
+     *
+     * <p>修法保留「代他人查询」这一合理场景（管理员排查权限问题时确实需要），
+     * 但只有管理员才能代查；非管理员传了别人的 userId 一律回落到自己，
+     * 而不是报错——传自己的 userId 是前端既有行为，结果完全一致，零回归。</p>
      */
     @GetMapping("/final-permissions")
     public R<?> getUserFinalPermissions(
@@ -355,7 +365,17 @@ public class FileAuthController {
             @RequestParam(required = false) String roleId,
             @RequestParam(required = false) String deptId) {
         try {
-            String currentUserId = userId != null ? userId : LoginHelper.getUserIdStr();
+            String loginUserId = LoginHelper.getUserIdStr();
+            String currentUserId = loginUserId;
+            if (userId != null && !userId.isBlank() && !userId.equals(loginUserId)) {
+                // 代他人查询：仅管理员放行，否则强制回落为本人
+                if (LoginHelper.isAdmin() || LoginHelper.isSuperAdmin()) {
+                    currentUserId = userId;
+                } else {
+                    log.warn("[文件权限] 非管理员尝试代他人查询最终权限，已回落为本人: 登录人={}, 请求查询={}, fileId={}",
+                            loginUserId, userId, fileId);
+                }
+            }
             Map<String, Boolean> permissions = fileAuthService.getUserFinalPermissions(fileId, currentUserId, roleId, deptId, null, null, null);
             return R.ok(permissions);
         } catch (Exception e) {

@@ -584,6 +584,15 @@ public class FlowEngineFileUploadUtils {
         if (FORBIDDEN_EXTENSIONS.contains(suffix)) {
             throw new ServiceException("禁止上传此类文件: " + suffix);
         }
+
+        // 安全加固：本工具类的落盘产物会被 WebMvcConfig 映射成匿名可读的静态资源，
+        // 而上面的黑名单只覆盖可执行/脚本类，不含 html/xml/svg 这类「能跑脚本」的后缀。
+        // 不叠加判定时，登录用户上传 x.html 到 /im 等目录后，匿名访问即可同源执行脚本（存储型 XSS）。
+        // 与 AdminFileUploadController 等 5 个已加固入口对齐，复用统一名单与统一后缀提取口径。
+        String normalizedSuffix = org.flowengine.common.core.security.FileSecurityValidator.extractSuffix(filename);
+        if (org.flowengine.common.core.security.FileSecurityValidator.XSS_CAPABLE_EXTENSIONS.contains(normalizedSuffix)) {
+            throw new ServiceException("禁止上传可执行脚本的网页类文件: ." + normalizedSuffix);
+        }
     }
 
     /**

@@ -7,6 +7,8 @@ import org.flowengine.admin.domain.model.business.entity.SysIcon;
 import org.flowengine.admin.domain.model.business.entity.SysIconCollection;
 import org.flowengine.admin.infrastructure.business.mapper.SysIconCollectionMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysIconMapper;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -107,15 +109,28 @@ public class SysIconServiceImpl implements SysIconService {
     @Override
     @Transactional
     public SysIcon uploadIcon(MultipartFile file, Long userId, String userName, String category) {
+        // 安全整改（SEC-29-03）：原实现没有任何扩展名校验——图标目录（avatar）在
+        // security.excludes 里是匿名可读的静态映射（/avatar/*/*.*），上传 x.html 即形成
+        // 同源存储型 XSS；后缀又直接取自原始文件名不做字符集校验（a.sh/p → 后缀 "sh/p"）。
+        // 现对齐其余上传入口：统一 FileSecurityValidator.validate（黑名单+魔数+内容特征）
+        // + extractSuffix（统一后缀提取口径）+ 图标场景的扩展名白名单（图片类，明确排除 svg——
+        // svg 可携带脚本，落在匿名目录同样是 XSS 载体）。
+        FileSecurityValidator.ValidationResult check = FileSecurityValidator.validate(file);
+        if (!check.isValid()) {
+            throw new ServiceException(check.getMessage());
+        }
+        String originalFilename = file.getOriginalFilename();
+        String suffix = FileSecurityValidator.extractSuffix(originalFilename);
+        if (!ICON_ALLOWED_EXTENSIONS.contains(suffix)) {
+            throw new ServiceException("图标仅支持图片格式: " + ICON_ALLOWED_EXTENSIONS + "，收到: ." + suffix);
+        }
+
         try {
             // 使用统一的文件存储工具类，按avatar模块+年月分类
-            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_AVATAR);
-            String originalFilename = file.getOriginalFilename();
-            String suffix = originalFilename != null && originalFilename.contains(".")
-                ? originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase()
-                : "";
             String savedName = UUID.randomUUID() + "." + suffix;
-            Path filePath = Paths.get(saveDir + savedName);
+            // buildFilePath 内含片段白名单校验（validateSegment），不再手拼 Paths.get(saveDir + name)
+            Path filePath = Paths.get(FileStorageUtils.buildFilePath(FileStorageUtils.MODULE_AVATAR, savedName));
+            Files.createDirectories(filePath.getParent());
             Files.write(filePath, file.getBytes());
 
             // 生成访问URL（使用相对路径）
@@ -137,4 +152,11 @@ public class SysIconServiceImpl implements SysIconService {
             throw new RuntimeException("保存图标文件失败", e);
         }
     }
+
+    /**
+     * 图标允许的扩展名白名单（图片类）。
+     * 明确不含 svg/xml/html——它们在匿名可读目录下是脚本载体。
+     */
+    private static final java.util.Set<String> ICON_ALLOWED_EXTENSIONS =
+            java.util.Set.of("png", "jpg", "jpeg", "gif", "webp", "bmp", "ico");
 }

@@ -13,6 +13,7 @@ import org.flowengine.database.domain.vo.SqlResultVo;
 import org.flowengine.database.domain.vo.TableInfoVo;
 import org.flowengine.database.mapper.SqlLogMapper;
 import org.flowengine.database.security.DynamicTableGuard;
+import org.flowengine.database.security.IdentifierValidator;
 import org.flowengine.database.security.SqlValidator;
 import org.flowengine.database.service.IDatabaseConnService;
 import org.flowengine.database.service.ISqlEditorService;
@@ -301,15 +302,23 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         List<Object> indexes = new ArrayList<>();
         JdbcTemplate jdbcTemplate = createJdbcTemplate(connectionId);
 
+        // 安全整改（F-3）：MYSQL / SQLSERVER 分支把 tableName 裸拼进 SQL 字符串，
+        // 标识符无法用占位符参数化，必须先过 IdentifierValidator 白名单再转义。
+        // validateExisting 而非 validate：这里是查询库里已存在的表（历史表名可能是保留字），
+        // 只校验格式、不拦保留字；校验失败直接抛异常，绝不带病拼进 SQL。
+        String safeTableName = IdentifierValidator.validateExisting(tableName, "表名");
+
         String sql = switch (conn.getConnectionType().toUpperCase()) {
-            case "MYSQL" -> "SHOW INDEX FROM `" + tableName + "`";
+            case "MYSQL" -> "SHOW INDEX FROM `" + safeTableName.replace("`", "") + "`";
             case "POSTGRESQL" -> "SELECT indexname, indexdef FROM pg_indexes WHERE tablename = ?";
-            case "SQLSERVER" -> "EXEC sp_helpindex '" + tableName + "'";
+            case "SQLSERVER" -> "EXEC sp_helpindex '" + safeTableName.replace("'", "") + "'";
             default -> null;
         };
 
         if (sql != null) {
-            List<Map<String, Object>> result = jdbcTemplate.queryForList(sql);
+            List<Map<String, Object>> result = "POSTGRESQL".equalsIgnoreCase(conn.getConnectionType())
+                    ? jdbcTemplate.queryForList(sql, safeTableName)
+                    : jdbcTemplate.queryForList(sql);
             indexes.addAll(result);
         }
 
@@ -326,8 +335,13 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         JdbcTemplate jdbcTemplate = createJdbcTemplate(connectionId);
         String ddl = null;
 
+        // 安全整改（F-3）：MYSQL 分支的 SHOW CREATE TABLE 裸拼 tableName，同 getIndexes，
+        // 先过标识符白名单再拼接（反引号内容仍做一次剥离，纵深防御）。
+        String safeTableName = IdentifierValidator.validateExisting(tableName, "表名");
+
         if ("MYSQL".equalsIgnoreCase(conn.getConnectionType())) {
-            List<Map<String, Object>> result = jdbcTemplate.queryForList("SHOW CREATE TABLE `" + tableName + "`");
+            List<Map<String, Object>> result = jdbcTemplate.queryForList(
+                    "SHOW CREATE TABLE `" + safeTableName.replace("`", "") + "`");
             if (!result.isEmpty()) {
                 Map<String, Object> row = result.get(0);
                 for (Object value : row.values()) {
@@ -808,6 +822,15 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         }
 
         JdbcTemplate jdbcTemplate = createJdbcTemplate(connectionId);
+
+        // 安全整改（F-1）：EXPLAIN 前强制只读校验。
+        // 原实现把用户 SQL 裸拼进 "EXPLAIN " + sql 直接执行，绕过 SqlValidator：
+        // PostgreSQL 驱动允许多语句，注入 "…; DELETE FROM …" 即可借 EXPLAIN 通道执行写操作，
+        // 且该路径不写执行日志（无审计）。与 /query、/query/paged、/csv 导出统一口径。
+        SqlValidator.ValidationResult readOnly = sqlValidator.validateReadOnly(sql);
+        if (!readOnly.passed()) {
+            return SqlResultVo.failure(readOnly.message(), System.currentTimeMillis() - startTime);
+        }
 
         // 构建EXPLAIN SQL
         String explainSql = switch (connection.getConnectionType().toUpperCase()) {
