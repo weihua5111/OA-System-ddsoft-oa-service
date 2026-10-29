@@ -34,8 +34,8 @@ logs
 **/logs
 docs
 certs
-script
-*.sql
+# 注意：script 目录（含 Flyway 迁移文件 script/ddl/postgresql/migrations，仅 0.86MB）
+# 必须打进镜像，否则 Flyway 找不到迁移 → 校验失败 → 后端启动失败循环。勿排除！
 
 # ---- 依赖与构建产物 ----
 **/node_modules

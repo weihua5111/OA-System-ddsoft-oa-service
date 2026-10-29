@@ -91,6 +91,31 @@ WORKDIR /flowengine/server
 
 COPY --from=builder --chown=oa:root /build/flowengine-server/target/flowengine-server.jar /flowengine/server/app.jar
 
+# 【Flyway 迁移脚本 —— 这一行不能省】
+# application.yml 里的 spring.flyway.locations 只有一项：
+#     filesystem:script/ddl/postgresql/migrations
+# 它是「相对工作目录」的路径，而本镜像 WORKDIR=/flowengine/server，所以脚本必须
+# 真实存在于 /flowengine/server/script/ddl/postgresql/migrations。
+#
+# 【漏掉这行会怎样】文件系统位置找不到时 Flyway 只打一条
+#     ERROR o.f.c.i.s.f.FileSystemScanner - Skipping filesystem location: ... (not found)
+# 然后继续跑，于是「本地解析到的迁移数 = 0」，而库里已应用 100+ 条，
+# validate-on-migrate 直接判定
+#     Validate failed: Detected applied migration not resolved locally: <版本号>
+# 表现为启动失败（flywayInitializer 建不出来 → auditJdbcTemplate 依赖链整片 UnsatisfiedDependency），
+# 启动要 100 多秒才失败，日志里那条 FileSystemScanner ERROR 才是真正线索。
+#
+# 【为什么不在 Maven 阶段把 .sql 打进 jar】那些脚本不属于任何模块的 resources，
+# 要么加 maven-resources-plugin 自定义 execution（IDEA 自带编译不执行插件 goal，
+# 本地跑就解析不到），要么用 <resources> 覆盖父 pom 的 application*.yml 占位符过滤，
+# 两者都会引入新问题。脚本留在原目录、按 WORKDIR 相对路径放好，是唯一不动其它逻辑的做法。
+#
+# 【为什么从 builder 阶段拷】阶段 1 的 `COPY . .` 已把整个仓库带进 /build，
+# .dockerignore 明确保留了 script 目录（0.86MB）。只拷这一个子目录，
+# 不把 docs/、其他 script 子目录带进运行镜像。
+# 权限沿用上面 jar 的 --chown=oa:root，与 USER oa 之前的目录归属保持一致。
+COPY --from=builder --chown=oa:root /build/script/ddl/postgresql/migrations /flowengine/server/script/ddl/postgresql/migrations
+
 USER oa
 
 EXPOSE 8083 28083
