@@ -93,13 +93,19 @@ public class UrgencyController {
      *
      * <p>20261015-chenweihua：身份只认认证上下文，不再接收 X-User-Id 形参。
      * 为什么：原实现让请求头优先于登录态，可冒用他人身份修改流程紧急程度，
-     * 并让紧急程度变更日志的变更人字段失真。未登录回退 admin 是既有行为，本次不动。</p>
+     * 并让紧急程度变更日志的变更人字段失真。</p>
+     *
+     * <p>20261029-S-7安全加固：去掉「未登录回退 admin」分支。紧急程度变更是有审计
+     * 要求的写操作，匿名请求回退 admin 等于未认证流量能以超管名义改流程属性，
+     * 变更日志的"变更人=admin"还伪装出合法操作痕迹。对齐 SubscriptionController
+     * 口径：未登录直接抛错终止（全局异常映射 401），消除伪成功路径。</p>
      */
     private String getCurrentUserId() {
         try {
             return StpUtil.getLoginIdAsString();
         } catch (Exception e) {
-            return "admin";
+            // 禁止匿名默认 admin 回退，避免未登录场景以超管名义伪成功写入业务数据。
+            throw new IllegalStateException("未登录或会话已失效");
         }
     }
 

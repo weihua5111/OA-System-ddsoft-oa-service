@@ -127,6 +127,10 @@ public class FeUserFollowController {
         try {
             String currentUserId = LoginHelper.getUserIdStr();
             // 如果没有指定userId，使用当前用户
+            // 20261029-S-7安全审计评估：这里 userId 入参是「查谁的关注统计」而非「以谁的身份」，
+            // 关注/粉丝数是社交平台公开展示的数据（j 系统对齐口径同样允许访客查看他人粉丝数），
+            // 不存在越权写路径；与 FileAuthController.final-permissions 的「以他人身份做权限判定」
+            // 本质不同，故保留入参、不做 LoginHelper 强制回落。若日后统计加入私密字段，需重新评估。
             String targetUserId = (userId != null && !userId.isEmpty()) ? userId : currentUserId;
             Map<String, Object> result = followService.getFollowStats(targetUserId, followId, followType);
             return R.ok(result);

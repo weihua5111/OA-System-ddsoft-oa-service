@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.admin.application.personnel.service.PersonnelService;
 import org.flowengine.admin.domain.model.personnel.entity.*;
 import org.flowengine.admin.web.personnel.dto.*;
@@ -223,12 +224,15 @@ public class PersonnelController {
     @Operation(summary = "发布薪资单")
     @SaCheckPermission("personnel:wage:publish")
     @PutMapping("/wage/{id}/publish")
-    public R<Void> publishWage(
-            @PathVariable String id,
-            @RequestHeader(value = "user_name", required = false) String userName,
-            @RequestHeader(value = "user_id", required = false) String userId) {
-        String publishBy = userId != null ? userId : "unknown";
-        String publishByName = userName != null ? userName : "未知用户";
+    public R<Void> publishWage(@PathVariable String id) {
+        // 20261029-S-7安全加固：发布人身份不再采信客户端自报的 user_id/user_name 请求头。
+        // 为什么：这两个 @RequestHeader(required=false) 参数可被任意登录用户伪造，
+        // 而端点本身已有 @SaCheckPermission 保证「已登录且具备发布权限」，
+        // 身份完全可以取自登录态——原写法等于让薪资发布记录的操作人可被写成任何人名，
+        // 审计不可信。登录后 LoginHelper 恒有值，"unknown"/"未知用户" 回退分支一并消除。
+        String publishBy = LoginHelper.getUserIdStr();
+        String publishByName = LoginHelper.getNickName() != null
+                ? LoginHelper.getNickName() : LoginHelper.getUsername();
         boolean ok = personnelService.publishWage(id, publishBy, publishByName);
         return ok ? R.ok() : R.fail("发布失败");
     }

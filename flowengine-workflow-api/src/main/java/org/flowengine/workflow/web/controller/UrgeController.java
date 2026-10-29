@@ -238,14 +238,21 @@ public class UrgeController {
      *
      * <p>20261015-chenweihua：身份只认认证上下文，不再接收 X-User-Id 形参。
      * 为什么：原实现让请求头优先于登录态，催办发起人完全由客户端决定，
-     * 可冒用他人身份批量发送催办，也让催办记录的发起人字段失去可信度。
-     * 未登录时回退 admin 是既有行为，本次只改身份来源、不动该分支。</p>
+     * 可冒用他人身份批量发送催办，也让催办记录的发起人字段失去可信度。</p>
+     *
+     * <p>20261029-S-7安全加固：去掉「未登录回退 admin」分支（注释原写"本次只改身份来源、
+     * 不动该分支"，本轮处理）。为什么现在必须动：催办是有业务副作用的写操作，
+     * 匿名请求回退成 admin 意味着未认证流量能以超管名义给他人发催办通知，
+     * 且催办记录归属失真后不可追溯。对齐 SubscriptionController 20261015 已确立的口径：
+     * 未登录直接抛错终止请求（SaToken 的 NotLoginException 由全局异常映射 401，
+     * 这里 try 包的是取不到登录态的兜底），不再存在伪成功路径。</p>
      */
     private String getCurrentUserId() {
         try {
             return StpUtil.getLoginIdAsString();
         } catch (Exception e) {
-            return "admin";
+            // 禁止匿名默认 admin 回退，避免未登录场景以超管名义伪成功写入业务数据。
+            throw new IllegalStateException("未登录或会话已失效");
         }
     }
 

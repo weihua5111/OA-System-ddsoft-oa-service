@@ -2,6 +2,7 @@ package org.flowengine.filemanager.web.filemanager;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthService;
 import org.springframework.web.bind.annotation.*;
@@ -357,6 +358,12 @@ public class FileAuthController {
      * <p>修法保留「代他人查询」这一合理场景（管理员排查权限问题时确实需要），
      * 但只有管理员才能代查；非管理员传了别人的 userId 一律回落到自己，
      * 而不是报错——传自己的 userId 是前端既有行为，结果完全一致，零回归。</p>
+     *
+     * <p>20261029-S-7安全加固（续）：userId 收口后 roleId/deptId 仍是客户端自报值，
+     * 同一条越权链还剩半扇门——普通用户传 roleId=超管角色ID，service 按 AUTH_TYPE_ROLE
+     * 分支匹配到管理员的权限位，回给自己的「最终权限」被抬高，前端据此渲染出
+     * 本不该出现的编辑/删除入口。修法与 userId 对称：非代查场景（即查的是自己）
+     * 一律以登录态的角色/部门覆盖入参；仅管理员代查他人时才采用其显式传入的值。</p>
      */
     @GetMapping("/final-permissions")
     public R<?> getUserFinalPermissions(
@@ -367,16 +374,30 @@ public class FileAuthController {
         try {
             String loginUserId = LoginHelper.getUserIdStr();
             String currentUserId = loginUserId;
+            boolean queryOnBehalf = false;
             if (userId != null && !userId.isBlank() && !userId.equals(loginUserId)) {
                 // 代他人查询：仅管理员放行，否则强制回落为本人
                 if (LoginHelper.isAdmin() || LoginHelper.isSuperAdmin()) {
                     currentUserId = userId;
+                    queryOnBehalf = true;
                 } else {
                     log.warn("[文件权限] 非管理员尝试代他人查询最终权限，已回落为本人: 登录人={}, 请求查询={}, fileId={}",
                             loginUserId, userId, fileId);
                 }
             }
-            Map<String, Boolean> permissions = fileAuthService.getUserFinalPermissions(fileId, currentUserId, roleId, deptId, null, null, null);
+            // 角色/部门与 userId 同口径：查本人时只认登录态；管理员代查时才用其传入值
+            String effectiveRoleId = roleId;
+            String effectiveDeptId = deptId;
+            if (!queryOnBehalf) {
+                LoginUser loginUser = LoginHelper.getLoginUser();
+                if (loginUser != null && loginUser.getRoleId() != null) {
+                    effectiveRoleId = String.valueOf(loginUser.getRoleId());
+                }
+                if (loginUser != null && loginUser.getDeptId() != null) {
+                    effectiveDeptId = String.valueOf(loginUser.getDeptId());
+                }
+            }
+            Map<String, Boolean> permissions = fileAuthService.getUserFinalPermissions(fileId, currentUserId, effectiveRoleId, effectiveDeptId, null, null, null);
             return R.ok(permissions);
         } catch (Exception e) {
             log.error("获取最终权限失败", e);
