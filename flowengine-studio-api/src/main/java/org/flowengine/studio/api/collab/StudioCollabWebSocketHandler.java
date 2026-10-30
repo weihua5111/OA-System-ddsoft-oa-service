@@ -22,7 +22,10 @@ import java.util.concurrent.Executors;
 
 /**
  * /studio/collab 文本帧：op 可靠转发，presence 可丢。
- * 20260920-chenweihua
+ *
+ * <p>页面独占相关的三种帧：claim（上行，抢占某页编辑权）、claimed（下行，抢占成功回执）、
+ * readonly（下行，本页归他人、你转只读）、unlocked（下行，广播本页已释放）。
+ * 20261030-chenweihua
  */
 @Slf4j
 @Component
@@ -72,6 +75,19 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
     private final ConcurrentHashMap<String, Set<WebSocketSession>> rooms = new ConcurrentHashMap<>();
     /** 房间级串行发送队列：op 帧 fan-out 经它保证房间内总序（见 G5-3）。20261001-chenweihua */
     private final ConcurrentHashMap<String, ExecutorService> roomSenders = new ConcurrentHashMap<>();
+    /**
+     * 各会话通过 claim 帧显式抢占到的页：sessionId → pageId 集合。
+     *
+     * <p>为什么要把「提权」记在这里，而不是直接看它是否持有页锁：op 路径是
+     * 先 {@code acquire} 占页、后 {@code submit} 校角色，若以「持有页锁」为准，
+     * 任何 viewer 只要发出一条内容 op 就能顺手拿到整页写权限 —— 那是绕过产品权限模型的提权。
+     * 记在显式的 claim 动作上，权限只在用户点了「抢占编辑权」之后才放开，且只放这一页。
+     * 20261030-chenweihua
+     *
+     * <p>键是会话 id（不是 userId）：与页锁同口径，同一用户两个标签页算两个人。
+     * 条目只随会话断开回收（见 afterConnectionClosed），被顶掉时该页即时摘除。
+     */
+    private final ConcurrentHashMap<String, Set<String>> claimedPages = new ConcurrentHashMap<>();
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
@@ -181,20 +197,21 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         // 它返回的是带 clientOpId 的 reject，客户端才知道该回退整体落库。20260929-chenweihua
         JsonNode root = objectMapper.readTree(message.getPayload());
         String type = root.path("t").asText("");
+        // 内容帧的页号嵌在 op 对象内、不在帧顶层。读错位置会取到空串，
+        // canWrite 会把它当「无页号的帧」直接放行，锁就形同虚设。20261006-chenweihua
+        // 20261030-chenweihua：提到方法级，因为下面 submit 那一支的提权判定（roleForWrite）也要用同一个页号。
+        String opPageId = root.path("op").path("pageId").asText("");
         // 页面级独占：改这一页的人必须是该页的持有者。拦截放在 submit 之前 ——
         // 让被拦的 op 根本不进房间，客户端收到 readonly 后自己回退本地改动。
         // 只拦写帧：presence / view 是展示态，多人各看各的，不该互斥。
         // 20261006-chenweihua
         if (WRITABLE_TYPES.contains(type)) {
-            // pageId 嵌在op 对象内，不在帧顶层。读错位置会取到空串，
-            // canWrite 会把它当「无页号的帧」直接放行，锁就形同虚设。20261006-chenweihua
             JsonNode op = root.path("op");
-            String pageId = op.path("pageId").asText("");
             // 只有改内容的 op 才占页。评论不进锁：留评论不覆盖对方的内容，
             // 若评论也占页，用户只是想批注却会把自己的页锁死。20261006-chenweihua
             boolean claimsPage = CLAIMING_KINDS.contains(op.path("kind").asText(""));
             if (claimsPage) {
-                CollabEditLock.Verdict verdict = editLock.canWrite(projectId, pageId, session.getId(), this::isSessionAlive);
+                CollabEditLock.Verdict verdict = editLock.canWrite(projectId, opPageId, session.getId(), this::isSessionAlive);
                 // 判定里清掉了陈旧锁（持有者已离线）→ 这一页当场可写。
                 // 必须广播解除：那些会话正是因此前收到 readonly 而卡在只读的，
                 // 不通知它们就等于让页面在无人编辑时也一直只读。20261006-chenweihua
@@ -202,18 +219,24 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
                     broadcastUnlocked(projectId, verdict.releasedPages());
                 }
                 if (!verdict.writable()) {
-                    send(session, readonlyFrame(session, projectId, pageId).toString());
+                    send(session, readonlyFrame(session, projectId, opPageId).toString());
                     return;
                 }
             }
             // 放行即占位：从这一帧起该页归这个会话，直到它断开。
             // 没占到也没拦住的情况只可能是并发抢锁的同一瞬间，那一帧按抢到的结果为准。
             if (claimsPage) {
-                editLock.acquire(projectId, pageId, session.getId());
+                editLock.acquire(projectId, opPageId, session.getId());
             }
         }
+        if ("claim".equals(type)) {
+            // 抢占帧的页号在帧顶层（与 presence / view 同位置），别和 op 的嵌层写法混用。
+            // 不做角色门槛：产品口径是「房间成员皆可抢」，身份已在握手 ticket 里核过。
+            claimEditLock(session, projectId, root.path("pageId").asText(""));
+            return;
+        }
         if ("op".equals(type)) {
-            ObjectNode out = collabService.submit(projectId, userId, role, root);
+            ObjectNode out = collabService.submit(projectId, userId, roleForWrite(session, opPageId, role), root);
             if ("op".equals(out.path("t").asText())) {
                 // G5-3：op fan-out 必须经房间级串行队列发送，否则并发提交下
                 // 不同 session 收到同一批 op 的顺序按 TCP 逐条保证、跨条不保证，
@@ -336,6 +359,8 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         // 而房间里还有别人在看着那一页。放在 if 外面，否则会漏掉这种常见情形。
         // 释放后必须广播解除帧：被解除的那些页面是靠 readonly 帧转只读的，
         // 只在「自己的写入被受理」时才解除，而它们写不了 —— 于是会永久卡在只读。20261006-chenweihua
+        // 提权记录与会话同生命周期：会话不会再回来，这里的集合留着就是泄漏。20261030-chenweihua
+        claimedPages.remove(session.getId());
         List<String> released = editLock.releaseAll(projectId, session.getId());
         broadcastUnlocked(projectId, released);
         ObjectNode leave = objectMapper.createObjectNode();
@@ -361,6 +386,82 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
             frame.put("pageId", pageId);
             broadcastOrdered(projectId, frame.toString(), null);
         }
+    }
+
+    /**
+     * 抢占某页编辑权：换主 → 通知被顶的人 → 给抢占者回执。
+     *
+     * <p>被顶的人只「定向」通知，不广播 readonly：那个帧的语义是「你写这一页被拒了」，
+     * 广播给全房间等于让所有人都以为自己被踢成了只读。
+     *
+     * <p>两条回帧都必须排进房间串行队列（见 {@link #sendOrderedTo}），不能就地直发：
+     * 抢占帧与它要越过的那些 op 来自不同连接，直发会插到对方已受理的 op 之前，
+     * 于是被抢者先收到「你已只读」、随后才收到自己那几条改动的 ack —— 这个顺序在本机
+     * 不可能出现，前端会拿着过期基线继续改。20261030-chenweihua
+     */
+    private void claimEditLock(WebSocketSession session, String projectId, String pageId) {
+        if (pageId.isEmpty()) {
+            // 没有页号就无从谈「抢哪一页」；回执也不能发 —— 前端等的是带页号的 claimed
+            return;
+        }
+        String evicted = editLock.forceAcquire(projectId, pageId, session.getId());
+        if (evicted != null) {
+            // 被顶的人要同时丢掉这页的提权记录，否则它后续的角色仍被放大成 editor
+            Set<String> lost = claimedPages.get(evicted);
+            if (lost != null) {
+                lost.remove(pageId);
+            }
+            // 此刻 owner 已是抢占者，复用 readonlyFrame 就能让对方看清「是谁把本页拿走的」
+            sendOrderedTo(projectId, readonlyFrame(session, projectId, pageId).toString(), evicted);
+        }
+        claimedPages.computeIfAbsent(session.getId(), key -> ConcurrentHashMap.newKeySet()).add(pageId);
+        ObjectNode ack = objectMapper.createObjectNode();
+        ack.put("t", "claimed");
+        ack.put("pageId", pageId);
+        sendOrderedTo(projectId, ack.toString(), session.getId());
+    }
+
+    /**
+     * 交给应用层判权限的角色：本会话显式抢占过这一页，就按 editor 判。
+     *
+     * <p>只在 submit 这一处放大，不改会话属性里的 role：那是成员表里的真实角色，
+     * 分享链接、成员名单、grant 判定都得照它来。放大的范围由 pageId 限定 ——
+     * 换一页、或者这一页再被别人抢走，立刻回到原角色。20261030-chenweihua
+     */
+    private String roleForWrite(WebSocketSession session, String pageId, String role) {
+        Set<String> pages = claimedPages.get(session.getId());
+        // claimedPages 从不存空串页号，所以无页号的帧天然走原角色
+        return pages != null && pages.contains(pageId) ? "editor" : role;
+    }
+
+    /**
+     * 定向发一帧，但仍排进房间串行队列。
+     *
+     * <p>给「只发给某一个人、却必须与在途 op 同序」的控制帧用。直接 send 会插到队列前面，
+     * 顺序语义就废了（见 {@link #claimEditLock}）。20261030-chenweihua
+     */
+    private void sendOrderedTo(String projectId, String json, String sessionId) {
+        // 先认人再取队列：房间已经空了时，不该为一条注定发不出去的帧重建发送线程（那线程无人回收）
+        WebSocketSession target = sessionOf(projectId, sessionId);
+        if (target == null) {
+            return;
+        }
+        TextMessage message = new TextMessage(json);
+        senderFor(projectId).execute(() -> send(target, message));
+    }
+
+    /** 按会话 id 找到房间里的连接；不在本房间（或已断开被摘掉）返回 null。 */
+    private WebSocketSession sessionOf(String projectId, String sessionId) {
+        Set<WebSocketSession> set = rooms.get(projectId);
+        if (set == null) {
+            return null;
+        }
+        for (WebSocketSession peer : set) {
+            if (peer.getId().equals(sessionId)) {
+                return peer;
+            }
+        }
+        return null;
     }
 
     /**

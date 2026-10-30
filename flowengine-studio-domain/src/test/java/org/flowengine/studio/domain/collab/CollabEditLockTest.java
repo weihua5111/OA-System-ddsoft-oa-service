@@ -134,4 +134,49 @@ class CollabEditLockTest {
         assertEquals("s2", lock.ownerOf(PROJECT, "page-2"));
         assertEquals(List.of("page"), lock.releaseAll(PROJECT, "s1"));
     }
+
+    @Test
+    void forceAcquireEvictsLiveOwnerAndReportsIt() {
+        lock.acquire(PROJECT, PAGE_A, "s1");
+        // 抢占的意义正在于「前任还在线、canWrite 必拒我」，这里直接换主
+        assertEquals("s1", lock.forceAcquire(PROJECT, PAGE_A, "s2"));
+        assertEquals("s2", lock.ownerOf(PROJECT, PAGE_A));
+        // 换主后 s1 再写就被拦住，s2 可写
+        assertFalse(lock.canWrite(PROJECT, PAGE_A, "s1", sessionId -> sessionId.equals("s2")).writable());
+        assertTrue(lock.canWrite(PROJECT, PAGE_A, "s2", sessionId -> sessionId.equals("s2")).writable());
+    }
+
+    @Test
+    void forceAcquireReportsNothingWhenNobodyOrSelfHeld() {
+        // 无人占用：抢到了，但没有要通知的人
+        assertNull(lock.forceAcquire(PROJECT, PAGE_A, "s1"));
+        // 本来就是自己：重复抢占不该把自己也「顶掉」一遍，否则前端会收到一条自相矛盾的只读帧
+        assertNull(lock.forceAcquire(PROJECT, PAGE_A, "s1"));
+        assertEquals("s1", lock.ownerOf(PROJECT, PAGE_A));
+    }
+
+    @Test
+    void forceAcquireChainsEvictionsUnderRace() {
+        // 并发抢占：后写入的 previous 恰是前一个抢占者，通知链闭合，不会出现「被顶了却没人告诉自己」
+        lock.acquire(PROJECT, PAGE_A, "s1");
+        assertEquals("s1", lock.forceAcquire(PROJECT, PAGE_A, "s2"));
+        assertEquals("s2", lock.forceAcquire(PROJECT, PAGE_A, "s3"));
+        assertEquals("s3", lock.ownerOf(PROJECT, PAGE_A));
+    }
+
+    @Test
+    void forceAcquireIgnoresEmptyAndNullPageId() {
+        assertNull(lock.forceAcquire(PROJECT, "", "s1"));
+        assertNull(lock.forceAcquire(PROJECT, null, "s1"));
+        assertTrue(lock.releaseAll(PROJECT, "s1").isEmpty());
+    }
+
+    @Test
+    void evictedSessionDisconnectDoesNotReleaseNewOwner() {
+        // s1 被顶掉后断开：它的清理不能把 s2 的锁删掉（remove 的键值双匹配）
+        lock.acquire(PROJECT, PAGE_A, "s1");
+        lock.forceAcquire(PROJECT, PAGE_A, "s2");
+        assertTrue(lock.releaseAll(PROJECT, "s1").isEmpty());
+        assertEquals("s2", lock.ownerOf(PROJECT, PAGE_A));
+    }
 }

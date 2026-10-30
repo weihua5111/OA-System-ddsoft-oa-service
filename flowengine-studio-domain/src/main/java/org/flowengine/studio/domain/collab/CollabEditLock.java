@@ -109,6 +109,33 @@ public class CollabEditLock {
     }
 
     /**
+     * 强制取得某页编辑权（抢占）：不管这一页现在归谁，直接换主。
+     *
+     * <p>与 {@link #acquire} 的区别就是这一句语义：acquire 是「先到先得、后到吃闭门羹」，
+     * 抢占是「后来者把前任顶下去」。前者用 putIfAbsent 保证并发下只有一人成功，
+     * 后者必须用 put —— ConcurrentHashMap 的 put 本身是原子的，并发两个抢占同时落地时，
+     * 写入顺序就是胜负顺序，而败者的 sessionId 会作为胜者的 {@code previous} 返回，
+     * 于是接口层仍能把「你已被顶掉」通知到败者，通知链不会因为并发而断掉。
+     *
+     * <p>返回被顶掉的会话而不是 boolean：接口层要据此做两件只有它知道的事 ——
+     * 向那一个会话定向下发只读帧，以及撤销它在本页的提权记录。漏掉通知，
+     * 被顶的人会继续以为自己还在编辑，写进来的 op 全部被拒，症状是「改了没反应」。
+     *
+     * <p>本类仍不做任何权限判定：谁能抢（口径是「房间成员皆可」）由接口层把关。
+     *
+     * @return 被顶掉的原持有者会话 id；原本无人占用、或持有者本来就是自己时返回 null
+     */
+    public String forceAcquire(String projectId, String pageId, String sessionId) {
+        if (pageId == null || pageId.isEmpty()) {
+            // 与 acquire 同口径：没有页号的帧不参与独占，也不能当键（空串键会留下永久占位）
+            return null;
+        }
+        String previous = ownersOf(projectId).put(pageId, sessionId);
+        // 本来就是自己：没有「被顶掉的人」要通知
+        return previous == null || previous.equals(sessionId) ? null : previous;
+    }
+
+    /**
      * 当前持有者。无人占用时返回 null。
      *
      * <p>放行判定一律走 {@link #canWrite}，不要拿本方法的返回值直接判 —— 两次调用之间
