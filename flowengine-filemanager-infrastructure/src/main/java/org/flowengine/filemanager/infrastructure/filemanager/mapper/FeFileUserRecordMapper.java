@@ -23,8 +23,13 @@ public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
 
     /**
      * 20260330-统计用户的文件记录数量
+     *
+     * 20261030-chenweihua：口径与列表对齐（SQL 实现移到 XML）。
+     * 原实现只 COUNT 记录表，既不 join fe_file_manager 也不看 del_flag / file_exists，
+     * 于是「文件被软删除」或「物理文件被手动删掉（file_exists 被回写为 0）」时，
+     * 列表已经不显示这条记录，侧栏【我的收藏】(1)/【常用文件】(6) 却仍计数 → 点进去空白。
+     * 现在按 {@code record_visible_file} 片段过滤，与 filterMissingFiles 的最终可见集合一致。
      */
-    @Select("SELECT COUNT(*) FROM fe_file_user_record WHERE user_id = #{userId} AND type = #{type}")
     int countByUserAndType(@Param("userId") String userId, @Param("type") int type);
 
     /**

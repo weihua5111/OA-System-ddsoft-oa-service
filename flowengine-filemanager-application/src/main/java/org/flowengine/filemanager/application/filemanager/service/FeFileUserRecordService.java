@@ -462,12 +462,20 @@ public class FeFileUserRecordService {
      * ✅ 20261001-陈伟华：过滤物理文件不存在的记录（最近/常用/收藏列表共用）。
      * 文件夹（fileType=dir/folder）跳过检查；其余记录 file_exists=0 或物理文件缺失时丢弃。
      * 仅在列表查询（读）时过滤，不删除记录表数据。
+     *
+     * 20261030-陈伟华：检测到物理缺失时回写 file_exists=0（自愈）。
+     * 原实现只在内存里丢弃、不落库，导致「手动删除磁盘文件」这一场景永远不收敛：
+     * 列表每次都要重新 stat 一次，而侧栏 COUNT 只看库里的标记，于是出现
+     * 「最近使用(5)、我的收藏(1)」点进去却是空列表。回写后计数与列表在同一次访问内一致
+     * （前端在记录视图加载完成后强制刷新计数，见 oa-web filemanager/index.vue）。
      */
     private List<Map<String, Object>> filterMissingFiles(List<Map<String, Object>> records) {
         if (records == null || records.isEmpty()) {
             return records;
         }
         List<Map<String, Object>> result = new ArrayList<>();
+        // 本轮检测到磁盘上已不存在的文件ID，循环结束后一次性批量回写，避免逐条 UPDATE
+        List<Long> missingFileIds = new ArrayList<>();
         for (Map<String, Object> file : records) {
             String fileType = FileExistsUtils.fieldValue(file, "fileType", "file_type");
             // 文件夹默认存在
@@ -489,12 +497,47 @@ public class FeFileUserRecordService {
             if (!fileExists) {
                 log.warn("物理文件不存在，过滤记录: fileId={}, fileName={}, filePath={}, fileHref={}",
                     file.get("fileId"), file.get("fileName"), filePath, fileHref);
+                // 注意：这里的 id 是记录主键，真实文件ID在 fileId（别名来自 r.file_id），回写必须用它
+                Object fileIdObj = file.get("fileId");
+                if (fileIdObj == null) {
+                    fileIdObj = file.get("file_id");
+                }
+                if (fileIdObj instanceof Number number) {
+                    missingFileIds.add(number.longValue());
+                }
                 continue;
             }
             file.put("fileExists", true);
             result.add(file);
         }
+        markFilesMissing(missingFileIds);
         return result;
+    }
+
+    /**
+     * 20261030-陈伟华：把「磁盘上已不存在」回写到 fe_file_manager.file_exists=0。
+     *
+     * <p>一条 UPDATE 批量完成（N 个文件 1 次往返），且只在真的检测到缺失时才执行，
+     * 正常路径零额外开销。失败只记日志、不影响列表主流程 —— 计数宁可暂时偏大，
+     * 也不能因为回写异常而让用户的列表打不开。</p>
+     *
+     * @param missingFileIds 检测到物理缺失的文件ID（可为空）
+     */
+    private void markFilesMissing(List<Long> missingFileIds) {
+        if (missingFileIds.isEmpty()) {
+            return;
+        }
+        try {
+            LocalDateTime now = LocalDateTime.now();
+            List<Map<String, Object>> updates = new ArrayList<>(missingFileIds.size());
+            for (Long fileId : missingFileIds) {
+                updates.add(Map.of("fileId", fileId, "fileExists", 0, "checkTime", now));
+            }
+            fileManagerRepository.batchUpdateFileExists(updates);
+            log.info("回写物理文件缺失标记: count={}, fileIds={}", missingFileIds.size(), missingFileIds);
+        } catch (Exception e) {
+            log.error("回写物理文件缺失标记失败: fileIds={}, error={}", missingFileIds, e.getMessage());
+        }
     }
 
     /**

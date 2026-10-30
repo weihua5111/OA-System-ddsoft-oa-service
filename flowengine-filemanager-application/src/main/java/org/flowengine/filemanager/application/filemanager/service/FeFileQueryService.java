@@ -76,6 +76,11 @@ public class FeFileQueryService {
      *               与列表接口同口径，不能直接用 type=1 的总记录数（那含未达阈值的流水）；<br>
      * · recycle —— 回收站记录数。</p>
      *
+     * <p>20261030-chenweihua：recent/favorite/common 三个计数与列表严格同口径 ——
+     * 底层 SQL 都带上了「软删除 + 物理缺失(file_exists=0) + 孤儿记录」过滤，
+     * 因此不会出现「侧栏写着 5、点进去列表空白」。物理缺失靠列表回写 file_exists 自愈，
+     * 见 {@code FeFileUserRecordService.filterMissingFiles}。</p>
+     *
      * @param userId 当前登录用户ID
      * @return 各入口计数（key 与前端侧栏 key 一致）
      */
