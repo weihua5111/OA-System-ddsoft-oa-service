@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -413,6 +414,40 @@ class StepSettingCommandApplicationServiceTest {
 
         verify(cacheService, times(1)).evict(MODEL, VER, "S_bad");
         verify(cacheService, times(1)).evict(MODEL, VER, "S_good");
+    }
+
+    // ==================== proc_id 归一（20261102）====================
+
+    /**
+     * proc_id 是「按 Tab 拆列」重构后保留的冗余列：本表所有读取谓词都是
+     * (model_id, proc_version, step_id)，没有任何 SQL 以 proc_id 过滤，其语义只剩「等价于 model_id」。
+     * 原实现让客户端顶层 procId 决定该列取值，等于把冗余列变成可控的脏数据来源
+     * （实测本地 dev 库 28 行里 7 行 proc_id IS NULL）。
+     * 现两条写路径统一 proc_id := modelId，此用例锁死该不变式，防止后续又被改回采信入参。
+     */
+    @Test
+    @DisplayName("proc_id：insert / update 两条写路径写入的 proc_id 都恒等于 modelId")
+    void save_procIdAlwaysEqualsModelId() {
+        when(repository.insertDraft(any())).thenReturn(1);
+        when(repository.updateById(any())).thenReturn(1);
+
+        StepPayload toInsert = payload("S_insert");
+        toInsert.setOpinionName("新增行");
+        StepPayload toUpdate = payload("S_update");
+        toUpdate.setId(91L);
+        toUpdate.setOpinionName("更新行");
+
+        service.save(request(toInsert, toUpdate), "*");
+
+        ArgumentCaptor<StepSetting> captor = ArgumentCaptor.forClass(StepSetting.class);
+        verify(repository, times(1)).insertDraft(captor.capture());
+        verify(repository, times(1)).updateById(captor.capture());
+        assertEquals(2, captor.getAllValues().size());
+        for (StepSetting po : captor.getAllValues()) {
+            assertEquals(MODEL, po.getModelId());
+            assertEquals(po.getModelId(), po.getProcId(),
+                    "proc_id 必须恒等于 model_id，不得来自客户端入参");
+        }
     }
 
     // ==================== 工具 ====================

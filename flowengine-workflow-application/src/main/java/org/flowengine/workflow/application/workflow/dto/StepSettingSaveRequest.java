@@ -46,8 +46,14 @@ public class StepSettingSaveRequest implements Serializable {
     @Schema(description = "业务版本号（必填；用于校验版本是否冻结）")
     private Integer procVersion;
 
-    @Schema(description = "流程定义 ID（冗余，可选；缺省等于 modelId）")
-    private String procId;
+    // 【20261102-chenweihua】删除顶层 procId 字段。
+    // 该字段原本只服务于 StepSettingCommandApplicationService 里
+    // `po.setProcId(request.getProcId() != null ? getProcId() : getModelId())`，
+    // 即让客户端决定 fe_wf_step_setting_legacy.proc_id 的值。而 proc_id 在本表没有任何读取依赖
+    // （mapper 全部 WHERE 走 model_id + proc_version + step_id），语义就是 PO 注释所写的
+    // 「冗余，等价于 model_id」，故服务端已统一改为 proc_id := model_id，客户端入参不再有去处。
+    // 老前端仍会在顶层带 procId：全局 Jackson 配置 FAIL_ON_UNKNOWN_PROPERTIES=false
+    // （见 flowengine-common-json JacksonConfig），未知键被静默丢弃，不会报错。
 
     @NotEmpty(message = "steps 不能为空")
     @Valid

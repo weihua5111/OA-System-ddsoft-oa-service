@@ -71,8 +71,8 @@ public class StepSettingCommandController {
             @RequestHeader(value = "If-Match", required = false) String ifMatch,
             @Valid @RequestBody StepSettingSaveRequest request) {
 
-        log.info("[StepSetting/save] >>> 接收到的原始请求: modelId={}, procVersion={}, procId={}, stepsCount={}, request={}",
-                request.getModelId(), request.getProcVersion(), request.getProcId(),
+        log.info("[StepSetting/save] >>> 接收到的原始请求: modelId={}, procVersion={}, stepsCount={}, request={}",
+                request.getModelId(), request.getProcVersion(),
                 request.getSteps() == null ? 0 : request.getSteps().size(),
                 request);
 

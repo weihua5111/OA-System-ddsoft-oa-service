@@ -270,7 +270,16 @@ public class StepSettingCommandApplicationService {
         // 四个维度缺一不可：payloadToPo 只写 stepId，model_id / proc_version 在此补齐，
         // 漏任何一个都会让谓词匹配不到行 → 每次保存都抛 STEP_SETTING_NOT_FOUND。
         po.setModelId(request.getModelId());
-        po.setProcId(request.getProcId() != null ? request.getProcId() : request.getModelId());
+        // 【20261102-chenweihua】proc_id 恒等于 model_id，不再采信客户端传来的顶层 procId。
+        // 原写法 request.getProcId() != null ? getProcId() : getModelId() 有两个问题：
+        //  1) 本表的读取路径全部按 (model_id, proc_version, step_id) 定位，mapper 里没有任何
+        //     WHERE 用到 proc_id，它的语义只剩 PO 注释写的「冗余，等价于 model_id」；
+        //     让客户端决定它的值，等于把一个冗余列变成可控的脏数据来源（与 model 的一致性无保障）。
+        //  2) 客户端传什么不可控（前端传的是路由里的 procId），proc_id 列宽 varchar(64)，
+        //     超长会直接被 PG 拒绝，再被统一异常处理盖成 500「数据访问异常」。
+        // 口径与另两条写路径一致：insertDraft 与 copyFromVersion 都是 proc_id := model_id。
+        // 存量 proc_id IS NULL / 不等的行由 db/migration/20261102_step_setting_legacy_proc_id_backfill.sql 归一。
+        po.setProcId(request.getModelId());
         po.setStepId(payload.getStepId());
         // 20260806-P1-fix (#12)：procVersion 为版本隔离权威字段。
         // 2026-10-16 起它同时是 UPDATE 的定位谓词，必须非空 —— payloadToPo 从不设置该字段，
@@ -323,7 +332,8 @@ public class StepSettingCommandApplicationService {
         }
         StepSetting po = payloadToPo(payload, operatorId, now);
         po.setModelId(request.getModelId());
-        po.setProcId(request.getProcId() != null ? request.getProcId() : request.getModelId());
+        // proc_id := model_id，与 updateOne 同一口径（理由见该处注释），不采信客户端顶层 procId。
+        po.setProcId(request.getModelId());
         Integer ver = request.getProcVersion() != null ? request.getProcVersion() : 1;
         // 20260806-P1-fix (#12)：version 与 procVersion 同步，procVersion 为权威字段（ON CONFLICT 唯一索引用）
         po.setVersion(ver);
