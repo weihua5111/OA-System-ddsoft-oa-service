@@ -6,9 +6,11 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
+import org.flowengine.studio.application.dto.StudioPreviewFingerprint;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioProject;
+import org.flowengine.studio.domain.repository.StudioPreviewFingerprintRepository;
 import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import org.flowengine.studio.domain.repository.StudioViewSessionRepository;
@@ -54,6 +56,8 @@ public class StudioProjectApplicationService {
     /** 20261002-chenweihua: 视口与项目级偏好原先不在级联范围，删项目会留孤儿 */
     private final StudioViewSessionRepository studioViewSessionRepository;
     private final StudioProjectPreferenceRepository studioProjectPreferenceRepository;
+    /** 20261028-chenweihua: 预览保鲜指纹的三表聚合查询（浏览器端缓存的协商依据） */
+    private final StudioPreviewFingerprintRepository studioPreviewFingerprintRepository;
 
     /** 新建项目时的默认画布尺寸，对齐 1440×900 的常见桌面稿纸比例 */
     private static final int DEFAULT_CANVAS_WIDTH = 1440;
@@ -103,6 +107,49 @@ public class StudioProjectApplicationService {
         Map<Long, Long> counts = studioProjectRepository.countPagesByProjectIds(ids);
         // 没有页面的项目不会出现在 GROUP BY 结果里，缺省补 0
         rows.forEach(row -> row.setPageCount(counts.getOrDefault(row.getId(), 0L)));
+    }
+
+    /**
+     * 预览保鲜指纹（20261028-chenweihua）。
+     * <p>
+     * 指纹 = md5(项目 revision | 项目内容长度 | 三表行集指纹)。
+     * 三表（页/画布/文件夹）的 revision/update_time 聚合成表指纹后，必须再叠加
+     * 项目级信息：项目属性（背景色、库配置 libraryJson 等）全部存在主表列上、
+     * 不进子表；其中 libraryJson 会随每次保存被重写成新 JSON，直接拼进字符串
+     * 会让指纹随「无实质变化的保存」抖动，所以取它的长度做低成本区分量。
+     * <p>
+     * 不加服务端缓存的理由见仓储实现类注释：指纹是「数据是否已变」的权威判定，
+     * 缓存窗口会让前端误判未变而渲染旧快照，恰违反其用途。
+     * <p>
+     * G4-4 归属校验与 selectById 同口径（匿名登录入口项目由守卫内部让位）。
+     */
+    public StudioPreviewFingerprint selectPreviewFingerprint(Long projectId) {
+        StudioProject project = studioAccessGuard.assertProjectAccessible(projectId);
+        if (project == null) {
+            throw new ServiceException("项目不存在或已被删除");
+        }
+        long projectRevision = project.getRevision() == null ? 0L : project.getRevision();
+        int libraryLen = project.getLibraryJson() == null ? 0 : project.getLibraryJson().length();
+        String tableFingerprint = studioPreviewFingerprintRepository.selectTableFingerprint(projectId);
+        String fingerprint = md5Hex(projectRevision + "|" + libraryLen + "|" + tableFingerprint);
+
+        StudioPreviewFingerprint dto = new StudioPreviewFingerprint();
+        dto.setProjectId(String.valueOf(projectId));
+        dto.setProjectRevision(projectRevision);
+        dto.setFingerprint(fingerprint);
+        return dto;
+    }
+
+    /** JDK 自带 MD5（与 PostgreSQL md5() 同为 RFC 1321，两端结果等价） */
+    private static String md5Hex(String raw) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("MD5")
+                    .digest(raw.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            // JDK 必带 MD5；异常时用 hashCode 兜底（保证每次可算、两端一致性退化为「永远重拉」，安全侧）
+            return Integer.toHexString(raw.hashCode());
+        }
     }
 
     /**

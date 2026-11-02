@@ -106,6 +106,12 @@ public class StudioLoginEntryWhitelist implements LoginEntryWhitelist {
         if (path.equals("/studio/project/" + projectId + "/preview-bundle")) {
             return true;
         }
+        // 项目级：预览保鲜指纹（20261028-chenweihua）——浏览器端缓存的协商接口，
+        // 只读且仅返回项目 revision 聚合散列，无内容泄露面；与 preview-bundle 同口径放行，
+        // 否则匿名访客的缓存命中路径会在指纹检查这一步被 401 打断。
+        if (path.equals("/studio/project/" + projectId + "/preview-fingerprint")) {
+            return true;
+        }
         // 项目级：全局变量
         if (path.equals("/studio/variable/" + projectId)) {
             return true;

@@ -5,12 +5,14 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.studio.application.StudioProjectApplicationService;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
+import org.flowengine.studio.application.dto.StudioPreviewFingerprint;
 import org.flowengine.studio.application.support.StudioPreviewBundleCache;
 import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -130,6 +132,30 @@ public class StudioProjectController {
             return ResponseEntity.badRequest().body(R.fail("项目ID格式错误"));
         }
         return ResponseEntity.ok(R.ok(studioPreviewBundleCache.loadPreviewBundle(longId)));
+    }
+
+    /**
+     * 预览保鲜指纹（20261028-chenweihua）。
+     * <p>
+     * 用途：预览页把 preview-bundle 缓存在浏览器 IndexedDB，每次进入先打这个
+     * 几百字节的接口比对指纹——一致直接渲染本地缓存，不一致（编辑器保存过）
+     * 才重拉完整 bundle。指纹实时聚合、服务端不缓存（口径见应用服务注释）。
+     * <p>
+     * 响应必须 no-store：指纹若被浏览器缓存，「保鲜检查」就退化成
+     * 「和缓存比缓存」，编辑后的变化永远探测不到。
+     */
+    @GetMapping("/{id}/preview-fingerprint")
+    public ResponseEntity<R<StudioPreviewFingerprint>> previewFingerprint(@PathVariable String id) {
+        Long longId = parseIdSafely(id);
+        if (longId == null) {
+            log.warn("[StudioProject] preview-fingerprint 无效项目ID: {}", id);
+            return ResponseEntity.badRequest()
+                    .cacheControl(CacheControl.noStore())
+                    .body(R.fail("项目ID格式错误"));
+        }
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(R.ok(studioProjectService.selectPreviewFingerprint(longId)));
     }
 
     /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失）
