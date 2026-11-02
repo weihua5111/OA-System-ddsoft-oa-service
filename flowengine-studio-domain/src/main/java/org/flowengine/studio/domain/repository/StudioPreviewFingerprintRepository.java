@@ -5,8 +5,6 @@ package org.flowengine.studio.domain.repository;
  * 20261028-chenweihua：预览页浏览器端缓存（IndexedDB）的保鲜判定用 ——
  * 前端每次进入预览先用几百字节的指纹比对本地缓存，一致则秒开，
  * 不一致才重拉完整 preview-bundle。
- *
- * @author chenweihua
  */
 public interface StudioPreviewFingerprintRepository {
 

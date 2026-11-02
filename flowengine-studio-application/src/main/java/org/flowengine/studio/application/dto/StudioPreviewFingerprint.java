@@ -14,8 +14,6 @@ import lombok.Data;
  *
  * <p>字段全部输出为字符串：19 位雪花 ID 与 MD5 都不允许经过
  * JavaScript Number（精度丢失），项目里 write-numbers-as-strings 同样口径。</p>
- *
- * @author chenweihua
  */
 @Data
 public class StudioPreviewFingerprint {

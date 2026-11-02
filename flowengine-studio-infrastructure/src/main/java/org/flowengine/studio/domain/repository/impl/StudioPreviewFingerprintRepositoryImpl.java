@@ -22,8 +22,6 @@ import java.util.HexFormat;
  * <p>【降级即失效】：数据库聚合万一返回 null（理论上 COALESCE 已兜底），
  * 这里再兜一层「当前时间戳散列」——指纹必然与任何历史值不同，
  * 前端因此走全量重拉。宁可多拉一次，不可错用旧缓存。</p>
- *
- * @author chenweihua
  */
 @Repository
 @RequiredArgsConstructor

@@ -7,8 +7,6 @@ import org.apache.ibatis.annotations.Select;
 /**
  * 预览数据指纹查询 Mapper（无实体，纯聚合查询）。
  * 20261028-chenweihua
- *
- * @author chenweihua
  */
 @Mapper
 public interface StudioPreviewFingerprintMapper {
