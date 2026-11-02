@@ -520,9 +520,34 @@ public class StepSettingCommandApplicationService {
      * 把 model 维度 etag 派生为可对照的字符串。
      * <p>20260805-P0-fix (#7)：原版用 {@code model.rev + model.updateTime}，但 step_setting 保存时
      * 不会更新 model 行 → etag 永远不变 → 乐观锁形同虚设。
-     * <p>新方案：基于 step 行 MAX(update_time) + 行数 + 全部 stepId 摘要派生。
+     * <p>新方案：基于 step 行 MAX(update_time) + 行数 + 全部字段内容摘要派生。
      * 保证任何 step_setting 写入后 etag 必然变化。
-     * <p>计算由查到的 step 行驱动：{@code ts + "-" + stepCount + "-" + sha256(stepIdsSorted)}。
+     * <p>计算由查到的 step 行驱动：{@code ts + "-" + stepCount + "-" + sha}。
+     *
+     * <p>【20261102-chenweihua】摘要段 sha 从「只覆盖 stepId 集合」改为「覆盖每行全部字段内容」：
+     * <ul>
+     *   <li>事实依据：原实现把排序后的 stepId 用逗号拼接后取摘要，因此同一版本内
+     *       「改字段值、不改节点增删」时 sha 段完全不变 —— 本窗口实测：往 15 个列写入
+     *       最长 50000 字符的内容后，newEtag 仍是 {@code 1793613366391-7-c2bbd51f0407f2a3}，
+     *       sha 段与历史值一字不差。</li>
+     *   <li>为什么会漏掉并发覆盖：etag 的 ts 段来自 MAX(update_time)，看似能兜住，但它被
+     *       {@code toEpochMilli()} 截到毫秒，而库里 update_time 是 {@code timestamp(6)}（微秒）；
+     *       同一 model 版本内两次保存在同一毫秒落地（连续快速保存、多 Tab 并发提交、脚本批量写）
+     *       时 ts 相同、行数相同、stepId 集合相同 → etag 完全相同，后一个写入方带着旧 etag 也能
+     *       通过 If-Match，把前一个写入的内容静默覆盖。任何不触碰 update_time 的写入
+     *       （迁移脚本 / DBA 手工 UPDATE / copyFromVersion 复用同一 now）同样不会改变 etag。</li>
+     *   <li>改法：行内容直接进入摘要，etag 的敏感性不再依赖时间戳精度与「谁更新了 update_time」。
+     *       只有当全表每行的每个字段都完全相同，两次计算才会得到同一个 etag —— 此时第二次写入
+     *       是无副作用的幂等覆盖，放行它不是漏判，而是正确语义。</li>
+     * </ul>
+     *
+     * <p>性能：本方法已经 {@code findByModelAndVersion} 全行载入（SELECT *），加列摘要只是在
+     * 已驻留内存的对象上做一遍 toString + SHA-256（单次保存调用两次：写前预检 + 写后重算），
+     * 相对一次全行查询可忽略。步骤数量与流程节点同量级（数十），配置文本为 KB~百KB 级。
+     *
+     * <p>兼容性：返回格式仍为 {@code "<ts>-<行数>-<16位hex>"}，前端只把它当不透明 token
+     * 回传，不解析内部结构。注意 sha 段算法变化会让「部署前已保存、部署后才提交」的旧 etag
+     * 判为不匹配（一次 412），前端 loadConfig 会把 etag 重置为 {@code *}，重载后即恢复。
      */
     private String computeModelEtag(String modelId, Integer procVersion) {
         try {
@@ -537,12 +562,23 @@ public class StepSettingCommandApplicationService {
                     maxUpdate = s.getUpdateTime();
                 }
             }
-            // stepId 升序拼 sha256
-            List<String> stepIds = new ArrayList<>();
-            for (StepSetting s : all) stepIds.add(s.getStepId());
-            java.util.Collections.sort(stepIds);
-            String stepIdsJoined = String.join(",", stepIds);
-            String sha = sha256Short(stepIdsJoined);
+            // 摘要：必须先按 stepId 定序 —— findByModelAndVersion 没有 ORDER BY，
+            // 依赖数据库返回顺序会让同一份数据算出不同 etag（进而产生无意义 412）。
+            // 复制一份再排序：Repository 返回的 List 在单测里是 List.of(...)（不可变），
+            // 就地 sort 会抛 UnsupportedOperationException。
+            List<StepSetting> ordered = new ArrayList<>(all);
+            ordered.sort(java.util.Comparator.comparing(StepSetting::getStepId,
+                    java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())));
+            // 逐行喂给同一个 MessageDigest（而不是先拼成巨串再一次性 digest）：
+            // 省掉一份与全表内容等长的临时字符串，行数再多也只有摘要这一份固定开销。
+            // StepSetting 是 @Data，toString 覆盖全部列 → 以后加列自动纳入摘要，无需改这里。
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            for (StepSetting s : ordered) {
+                md.update(s.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                // 行间分隔符：没有它，("ab","c") 与 ("a","bc") 会拼出相同字节流
+                md.update((byte) '|');
+            }
+            String sha = shortHex(md.digest());
             long ts = maxUpdate == null ? 0L : maxUpdate.toInstant(ZoneOffset.UTC).toEpochMilli();
             return "\"" + ts + "-" + all.size() + "-" + sha + "\"";
         } catch (Exception e) {
@@ -552,20 +588,19 @@ public class StepSettingCommandApplicationService {
     }
 
     /**
-     * 短的 SHA-256 摘要（16 hex 字符）—— 内置实现避免引 commons-codec，依赖 JDK 自带 MessageDigest。
+     * 取摘要前 8 字节转 16 位小写 hex —— 与原 {@code sha256Short(String)} 输出等长，
+     * 保持 etag 的对外形态不变。
+     * <p>16 个 hex 字符 = 64 bit 截断：etag 只需区分「同一 model 版本内的相邻两次状态」，
+     * 碰撞概率（数十个状态）远低于任何实际风险，且真碰撞的后果只是一次可恢复的 412/误判。
+     * <p>SHA-256 是 JDK 必选算法，取不到实例的情况交由调用方 {@code computeModelEtag} 的
+     * catch 统一降级，这里不再写本地兜底分支。
      */
-    private static String sha256Short(String s) {
-        try {
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder(16);
-            for (int i = 0; i < 8 && i < hash.length; i++) {
-                sb.append(String.format("%02x", hash[i]));
-            }
-            return sb.toString();
-        } catch (Exception e) {
-            return Integer.toHexString(s.hashCode());
+    private static String shortHex(byte[] hash) {
+        StringBuilder sb = new StringBuilder(16);
+        for (int i = 0; i < 8 && i < hash.length; i++) {
+            sb.append(String.format("%02x", hash[i]));
         }
+        return sb.toString();
     }
 
     /**

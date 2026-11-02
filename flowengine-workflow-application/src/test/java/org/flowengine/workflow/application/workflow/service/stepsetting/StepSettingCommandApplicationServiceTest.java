@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -48,6 +49,10 @@ import static org.mockito.Mockito.when;
  *       且用独立事务 helper 重新定位主键</li>
  *   <li><b>乐观锁</b>：{@code If-Match} 不匹配 → ETAG_MISMATCH（HTTP 412）；{@code *} 无条件通过</li>
  *   <li><b>版本校验</b>：model 不存在 / procVersion 不匹配 → PROC_VERSION_NOT_FOUND</li>
+ *   <li><b>proc_id 不变式（20261102）</b>：两条写路径写入的 proc_id 恒等于 modelId，
+ *       不再采信客户端入参（DTO 顶层 procId 字段已删除）</li>
+ *   <li><b>etag 覆盖内容（20261102）</b>：stepId 集合、行数、update_time 全不变而仅字段内容变化时，
+ *       etag 必须变化；内容全同则稳定；行的返回顺序不影响结果</li>
  *   <li><b>A0-2 端口穿透</b>：model 查询一律走领域端口 {@link WorkflowModelRepository}，
  *       三条分支各自锁定对应方法（{@code findById} / {@code findByModelKeyAndVersion} /
  *       {@code findLatestByModelKey}），换端口前后断言语义保持一致</li>
@@ -448,6 +453,53 @@ class StepSettingCommandApplicationServiceTest {
             assertEquals(po.getModelId(), po.getProcId(),
                     "proc_id 必须恒等于 model_id，不得来自客户端入参");
         }
+    }
+
+    // ==================== etag 摘要覆盖内容（20261102）====================
+
+    /**
+     * 原摘要只覆盖 stepId 集合：改字段值而节点不增删时 sha 段不变，etag 的唯一敏感项就剩
+     * MAX(update_time) 的毫秒值。库里 update_time 是 timestamp(6)，同一毫秒内落地两次保存
+     * （连续快速保存 / 多 Tab 并发 / 脚本批量写）时 etag 完全相同 → 后一个写入方带旧 etag
+     * 也能过 If-Match，静默覆盖前者的内容。本用例锁死「内容变则 etag 变」。
+     */
+    @Test
+    @DisplayName("etag：stepId 集合、行数、update_time 都不变，仅字段内容变化 → etag 必须变化")
+    void save_etagIsSensitiveToFieldContent() {
+        String e1 = etagOf(row("S1", "内容 A"));
+        String e2 = etagOf(row("S1", "内容 B"));
+
+        assertTrue(ETAG_PATTERN.matcher(e1).matches(), "etag 格式应保持 \"<ts>-<行数>-<sha>\"，实际=" + e1);
+        assertNotEquals(e1, e2, "仅字段内容不同（stepId 集合 / 行数 / update_time 全同）必须产生不同 etag");
+        assertEquals(e1, etagOf(row("S1", "内容 A")), "内容完全相同必须得到相同 etag（幂等覆盖应放行）");
+        // 摘要必须先按 stepId 定序：findByModelAndVersion 没有 ORDER BY，
+        // 若依赖数据库返回顺序，同一份数据会算出不同 etag → 无意义 412。
+        assertEquals(etagOf(row("S1", "a"), row("S2", "b")),
+                etagOf(row("S2", "b"), row("S1", "a")),
+                "同一批行的返回顺序不得影响 etag");
+    }
+
+    /**
+     * 以给定的一行/多行为「库中当前状态」走一次成功保存，返回后端算出的 etag。
+     * <p>save() 会在写前预检、写后重算各查一次库，故这里用 thenAnswer 返回同一个固定集合的副本
+     * （mock 的 insertDraft 不落库，库状态在两次查询之间保持不变）。
+     */
+    private String etagOf(StepSetting... rows) {
+        List<StepSetting> db = List.of(rows);
+        when(repository.findByModelAndVersion(MODEL, VER)).thenAnswer(inv -> new ArrayList<>(db));
+        when(repository.insertDraft(any())).thenReturn(1);
+        StepPayload p = payload(rows[0].getStepId());
+        p.setOpinionName("触发写入");
+        return service.save(request(p), "*").getNewEtag();
+    }
+
+    /** 库中一行：stepId 与 update_time 固定，只有内容不同。 */
+    private static StepSetting row(String stepId, String opinionName) {
+        StepSetting r = new StepSetting();
+        r.setStepId(stepId);
+        r.setOpinionName(opinionName);
+        r.setUpdateTime(LocalDateTime.of(2026, 10, 5, 6, 30, 0));
+        return r;
     }
 
     // ==================== 工具 ====================
