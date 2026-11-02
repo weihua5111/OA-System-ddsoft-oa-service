@@ -116,6 +116,13 @@ COPY --from=builder --chown=oa:root /build/flowengine-server/target/flowengine-s
 # 权限沿用上面 jar 的 --chown=oa:root，与 USER oa 之前的目录归属保持一致。
 COPY --from=builder --chown=oa:root /build/script/ddl/postgresql/migrations /flowengine/server/script/ddl/postgresql/migrations
 
+# 【启动脚本】负责把 bind mount 进来的宿主 jar / 迁移脚本先复制到容器本地磁盘
+# 再启动 JVM（Windows 宿主目录在 Linux VM 里是 9p，236MB fat jar 的类加载随机读
+# 实测比本地慢 72 倍，是冷启动慢的第一主因；细节见脚本头部注释）。
+# --chmod=755：构建上下文来自 Windows 目录，文件的可执行位不可靠，显式指定；
+# 脚本本身不需要写权限，保持 root 所有、所有人可读可执行即可（执行者是 USER oa）。
+COPY --chmod=755 docker/oa-entrypoint.sh /usr/local/bin/oa-entrypoint.sh
+
 USER oa
 
 EXPOSE 8083 28083
@@ -127,13 +134,12 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=5 \
 
 SHELL ["/bin/bash", "-c"]
 
-# -Duser.timezone：让 JVM 用东八区，不依赖容器里有没有装 tzdata。
-# -XX:+HeapDumpOnOutOfMemoryError：OOM 时把堆转储到工作目录，便于事后分析。
-ENTRYPOINT java -Djava.security.egd=file:/dev/./urandom \
-           -Dserver.port=${SERVER_PORT} \
-           -Dsnail-job.port=${SNAIL_PORT} \
-           -Dfile.encoding=UTF-8 \
-           -Duser.timezone=Asia/Shanghai \
-           -XX:+HeapDumpOnOutOfMemoryError \
-           ${JAVA_OPTS} \
-           -jar /flowengine/server/app.jar
+# 启动命令的全部 flag（-Duser.timezone 让 JVM 用东八区、不依赖容器里有没有 tzdata；
+# -XX:+HeapDumpOnOutOfMemoryError 让 OOM 时把堆转储到工作目录，便于事后分析；
+# 等等）原样搬进了 docker/oa-entrypoint.sh，一个字节都没改；
+# 搬的原因是启动前需要多做一步「把宿主 bind mount 的 jar 物化到容器本地磁盘」，
+# 直接写在 ENTRYPOINT 里会变成一条又长又难读的 shell 串。
+# 【为什么用 exec 形式】exec 形式让 PID 1 = 脚本自身，脚本内再 `exec java` 顶掉自己，
+# 于是 PID 1 仍是 java —— 与改造前的 shell 形式（bash -c 的最后一条命令会直接 exec）
+# 等效，docker stop 的 SIGTERM 依然直达 JVM，不会多一层 shell 吞信号。
+ENTRYPOINT ["/usr/local/bin/oa-entrypoint.sh"]

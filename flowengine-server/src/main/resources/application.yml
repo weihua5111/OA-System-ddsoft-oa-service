@@ -6,6 +6,27 @@ server:
   #   本机 IDEA 里的开发实例想同时跑就只能换端口。
   #   不设 SERVER_PORT 时仍然是 8083，本机开发行为一个字都没变。
   port: ${SERVER_PORT:8083}
+  # 20261102-chenweihua-开启优雅停机（修后端容器 Exited(137)）
+  # 【症状】oa-service 反复以 exit 137 退出。137 = 128 + 9(SIGKILL)，
+  #   而 docker inspect 里 State.OOMKilled=false，所以不是内存超限被 cgroup 杀，
+  #   是「停机超时被 Docker 强杀」。
+  # 【根因】本文件下方 spring.lifecycle.timeout-per-shutdown-phase 一直写着 30s，
+  #   但它有个生效前提：server.shutdown 必须是 graceful。Spring Boot 默认值是
+  #   immediate —— 即「立即关闭」，此时那段 30s 配置是死代码，一行都不起作用。
+  #   immediate 下收到 SIGTERM 会直接销毁 Bean（Hikari 连接池先关），
+  #   而 schedule-pool / async-* 这些线程池此时还在提交任务，于是日志里刷出成片
+  #   「CannotGetJdbcConnectionException: Failed to obtain JDBC Connection」
+  #   「Failed to validate connection ... This connection has been closed.」，
+  #   关闭流程被拖长，超过 Docker 默认 10s 宽限期 → SIGKILL → 137。
+  #   （2026-11-02 08:09 那一次停机就是这个现场，日志卷 sys-console.log 可查。）
+  # 【graceful 的行为】先停止接收新请求 → 等在途请求跑完（上限见
+  #   spring.lifecycle.timeout-per-shutdown-phase）→ 再按 Bean 依赖的逆序销毁。
+  #   连接池是在所有请求都收尾之后才关的，上面那片报错随之消失。
+  # 【为什么放在通用段而不是 dev 段】这是容器化部署的通用需求，
+  #   本机直跑（IDEA）收到 Ctrl+C 时同样受益，行为不劣化；
+  #   各环境不同的只是「宽限多久」，已由 dev 段把 timeout-per-shutdown-phase
+  #   覆盖为 15s（通用段 30s），这里不需要再分环境。
+  shutdown: graceful
   # 响应压缩
   # 开发时间：2026-09-29
   # 作者：chenweihua
@@ -268,6 +289,12 @@ spring:
   lifecycle:
     # 优雅停机超时时间（默认30秒）
     # 在此期间内，所有正在执行的请求将继续处理，但不再接受新请求
+    # 【生效前提】本项只在 server.shutdown=graceful 时起作用。
+    #   20261102 之前通用段只有这段、没有 server.shutdown，
+    #   等于一直是 Spring Boot 默认的 immediate，这 30s 从未生效过（已在 server 段补上）。
+    # 【与容器宽限期的关系】这里只是「应用内部」的收尾上限；Docker 侧还有一层
+    #   stop_grace_period（compose 里给 oa-service 设的），两者都要覆盖得到实际停机耗时，
+    #   否则应用还没关完就被 SIGKILL，又变回 exit 137。
     timeout-per-shutdown-phase: 30s
   # 资源信息
   messages:
