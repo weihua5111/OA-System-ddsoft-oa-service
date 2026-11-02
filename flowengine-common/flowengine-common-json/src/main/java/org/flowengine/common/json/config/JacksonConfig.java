@@ -2,9 +2,24 @@ package org.flowengine.common.json.config;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.BinaryNode;
+import com.fasterxml.jackson.databind.node.BooleanNode;
+import com.fasterxml.jackson.databind.node.DecimalNode;
+import com.fasterxml.jackson.databind.node.DoubleNode;
+import com.fasterxml.jackson.databind.node.FloatNode;
+import com.fasterxml.jackson.databind.node.IntNode;
+import com.fasterxml.jackson.databind.node.LongNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
+import com.fasterxml.jackson.databind.node.NullNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.ShortNode;
+import com.fasterxml.jackson.databind.node.TextNode;
+import com.fasterxml.jackson.databind.node.ValueNode;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
@@ -13,6 +28,7 @@ import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.json.serializer.JsonNodeAsRawSerializer;
 import org.flowengine.common.json.serializer.NumberAsStringSerializer;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
@@ -52,6 +68,34 @@ public class JacksonConfig {
     public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     /** 时间格式（仅时分秒）：HH:mm:ss */
     public static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
+
+    /**
+     * 需要交给 {@link JsonNodeAsRawSerializer} 处理的 Jackson 2 树节点类型。
+     *
+     * <p>逐个登记（而不是只登记 {@link JsonNode} 父类）的原因：Jackson 3 的 SimpleSerializers
+     * 对抽象父类的层级回溯匹配不可靠，只按父类注册时 {@code ObjectNode}/{@code NullNode} 等
+     * 具体实例仍会走默认的 Bean 反射序列化 —— 那正是本次要修的故障本身
+     * （{@code StepSettingVO} 的 JSON 列被输出成 {@code {"array":false,...,"nodeType":"NULL"}}）。
+     * 覆盖全部公开子类型 + 两个抽象中间类，一次性封死所有形态。
+     */
+    @SuppressWarnings("unchecked")
+    private static final Class<? extends JsonNode>[] JACKSON2_NODE_TYPES = new Class[] {
+            JsonNode.class,
+            ObjectNode.class,
+            ArrayNode.class,
+            ValueNode.class,
+            NullNode.class,
+            TextNode.class,
+            BooleanNode.class,
+            BinaryNode.class,
+            IntNode.class,
+            LongNode.class,
+            ShortNode.class,
+            DoubleNode.class,
+            FloatNode.class,
+            DecimalNode.class,
+            MissingNode.class
+    };
 
     /* ========================= Jackson 2（com.fasterxml）兼容模块 ========================= */
 
@@ -149,8 +193,17 @@ public class JacksonConfig {
             // 使用无 class 重载，Jackson 3 自动按 handledType()=Number.class 匹配所有 Number 子类型
             // （Long/Integer/BigInteger/BigDecimal/Double/Float 及对应 primitive），无需逐个注册
             module.addSerializer(new NumberAsStringSerializer());
+            // 全局注册 Jackson 2 JsonNode → 原始 JSON 序列化器（20261102-chenweihua）
+            // 背景：Jackson 3 不认识 com.fasterxml 的 JsonNode，会把 VO 里的 JSON 列
+            // 按 JavaBean 反射输出成 {"array":false,...,"nodeType":"NULL"} 的内省垃圾，
+            // 前端读到的是空配置，保存回去又会把库写坏（详见 JsonNodeAsRawSerializer 类注释）。
+            // 逐个具体类型登记，确保 ObjectNode / ArrayNode / NullNode 等全部命中。
+            JsonNodeAsRawSerializer jsonNodeSerializer = new JsonNodeAsRawSerializer();
+            for (Class<? extends JsonNode> nodeType : JACKSON2_NODE_TYPES) {
+                module.addSerializer(nodeType, jsonNodeSerializer);
+            }
             builder.addModule(module);
-            log.info("初始化 Jackson 3 全局 java.time + Number→String 序列化模块");
+            log.info("初始化 Jackson 3 全局 java.time + Number→String + Jackson2 JsonNode 序列化模块");
         };
     }
 
