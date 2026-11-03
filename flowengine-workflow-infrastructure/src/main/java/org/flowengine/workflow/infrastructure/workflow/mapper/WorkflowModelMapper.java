@@ -121,15 +121,32 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     /**
      * 20260730-best practice：原子抢号插入新部署版本行。
      * <p>
-     * 用 PG 特有的 INSERT ... ON CONFLICT ... DO NOTHING RETURNING id：
+     * 用 PG 特有的 INSERT ... ON CONFLICT ... DO NOTHING：
      *   - model_key + proc_version 的 partial unique index（仅对 is_draft=FALSE 生效）
      *     触发冲突时 → 不抛异常、不写行
-     *   - RETURNING id：插入成功返回新行 id，冲突则无返回（==null）
+     *   - 影响行数 1 = 抢到号，0 = 冲突未写行
      * <p>
-     * 调用方循环：拿到 null 就重读 MAX +1 再 INSERT，最多重试 N 次。
+     * 调用方循环：影响 0 行就重读 MAX +1 再 INSERT，最多重试 N 次。
      * 无需 @Transactional、无需 PG 行锁，跨实例、跨数据源都安全。
      * <p>
-     * 注：本 SQL 借助 MyBatis 注解的 provider + script 写法（PG 特性）。
+     * 20261103-chenweihua-bug-fix【不要加回 RETURNING id】：
+     * 本方法原先写成 "INSERT ... DO NOTHING RETURNING id" 且返回 Long，注释里假定
+     * MyBatis 会把 RETURNING 的那一列作为方法返回值。实际不会：
+     *   - @Insert 属于 SqlCommandType.INSERT，MyBatis 走 Executor.update()，
+     *     方法返回值恒等于 JDBC 的 update count，跟 RETURNING 结果集无关；
+     *   - PgJDBC 对"带 RETURNING 的语句"取 update count 得到 -1（结果集型语句没有行数），
+     *     于是抢号成功时返回值是 -1 而不是新行 id。
+     * 上层（FlowModelApplicationService.doDeployWithLock）按 "newId != null" 判定成功，
+     * 把 -1 当成真实主键回写进 newModelRow，进而：
+     *   1) copyFromVersion 把新版本的 7 行 fe_wf_step_setting_legacy 写成 model_id='-1'
+     *      （fe_wf_proc_info.modelid / proc_id 同样被写成 '-1'）；
+     *   2) clearLatestVersion(modelKey, -1) 把该 model_key 下所有行的 latest_version
+     *      全部置为 FALSE（没有 id=-1 的行可以豁免）。
+     * 直接后果：打开步骤配置页报 "modelId=xxx stepId=yyy 不存在任何 step 配置"(500)，
+     * 发布列表/发起流程按 latest_version 过滤时查不到任何版本。
+     * 正确做法：新行主键由 MyBatis-Plus 的雪花 ID 填充器在绑定参数时写入 po.id
+     * （SQL 里已经有 id 列 + #{po.id}），调用方从 po 读回，见
+     * {@code WorkflowModelRepositoryAdapter#insertNewVersionIfAbsent}。
      */
     @Insert(value = "INSERT INTO fe_wf_model (id, model_key, model_name, version, proc_version, " +
             "proc_definition_db_id, proc_deployment_id, parent_model_id, latest_version, is_draft, rev, " +
@@ -152,9 +169,8 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
             "#{po.boutique}, #{po.selectedMark}, #{po.useMost}, #{po.justIn}, #{po.dept}, " +
             "#{po.autoBeginNumber}, #{po.autoNumberLength}, #{po.workNameExpression}, #{po.maxNumber}) " +
             "ON CONFLICT (model_key, proc_version) WHERE is_draft = FALSE AND proc_version IS NOT NULL " +
-            "DO NOTHING " +
-            "RETURNING id")
-    Long insertNewVersionIfAbsent(@Param("po") WorkflowModelPO po);
+            "DO NOTHING")
+    int insertNewVersionIfAbsent(@Param("po") WorkflowModelPO po);
 
     /**
      * 20260730-best practice：BPMN XML 乐观锁写入。
@@ -403,6 +419,12 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     /**
      * v3.0：原子插入新版本并返回 id。
      * 用 PG 的 INSERT ... RETURNING id；触发器保证 proc_version 唯一（PG 主键序列）。
+     * <p>20261103-chenweihua-todo：这里的"返回 id"其实拿不到 —— MyBatis 对 @Insert 只返回
+     * JDBC update count（带 RETURNING 的语句在 PgJDBC 下恒为 -1），语义与
+     * {@link #insertNewVersionIfAbsent} 修掉的坑完全相同。当前唯一的调用方
+     * {@code ProcessPublisher} 没有任何在线入口（v3 控制器已下线），改它只能靠猜，
+     * 故暂不动；若哪天恢复发布接口，按 insertNewVersionIfAbsent 的方案改：
+     * 显式写 id 列 + 从 PO 读回主键。
      */
     @Insert("INSERT INTO fe_wf_model ("
           + "  model_key, name, bpmn_xml, category_id, form_id, icon, description, "

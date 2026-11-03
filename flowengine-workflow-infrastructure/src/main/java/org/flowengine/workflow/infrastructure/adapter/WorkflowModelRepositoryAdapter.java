@@ -116,10 +116,25 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
         return workflowModelMapper.updateBpmnXmlWithRev(id, rev, xml, hash, editorJson, svg, updateBy);
     }
 
+    /**
+     * 原子抢号插入新部署版本行，返回新行主键；冲突未写行返回 null。
+     *
+     * <p>20261103-chenweihua-bug-fix：主键必须从 po 读回，不能用 Mapper 的返回值。
+     * 原实现直接 return {@code workflowModelMapper.insertNewVersionIfAbsent(po)}，
+     * 而 Mapper 声明的是 "INSERT ... DO NOTHING RETURNING id" 返回 Long ——
+     * MyBatis 对 @Insert 只返回 JDBC update count，带 RETURNING 的语句在 PgJDBC 下
+     * update count 恒为 -1，于是"抢号成功"会被上层当成 id=-1 使用，
+     * 造成新版本 step 配置写成 model_id='-1'、latest_version 被全量清空。
+     * 详见 {@code WorkflowModelMapper#insertNewVersionIfAbsent} 的注释。
+     *
+     * <p>这里 id 列在 SQL 里显式取 {@code #{po.id}}，值为 null 时由 MyBatis-Plus
+     * 主键填充器在绑定参数阶段写入雪花 ID，因此执行后 po.getId() 即真实主键；
+     * 返回值语义改为影响行数（1=写行成功，0=唯一键冲突未写行），与原 null 判定一致。
+     */
     @Override
     public Long insertNewVersionIfAbsent(WorkflowModel model) {
         WorkflowModelPO po = toPO(model);
-        return workflowModelMapper.insertNewVersionIfAbsent(po);
+        return workflowModelMapper.insertNewVersionIfAbsent(po) > 0 ? po.getId() : null;
     }
 
     @Override
