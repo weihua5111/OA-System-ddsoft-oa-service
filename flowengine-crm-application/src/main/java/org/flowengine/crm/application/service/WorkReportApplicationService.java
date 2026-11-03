@@ -96,6 +96,10 @@ public class WorkReportApplicationService {
         entity.setWorkPlan(cmd.getWorkPlan());
         entity.setSubmitterId(cmd.getSubmitterId() != null ? cmd.getSubmitterId() : currentUserId());
         entity.setSubmitterName(cmd.getSubmitterName());
+        // 20261031-chenweihua（BP-13）：接收人必须在这里落库 ——
+        // 「提交给我的」这一档就是按它过滤的；不落库的话那一档永远查不出东西。
+        entity.setRecipientId(cmd.getRecipientId());
+        entity.setRecipientName(cmd.getRecipientName());
         entity.setDeptId(cmd.getDeptId());
         entity.setSubmitTime(cmd.getSubmitTime() != null ? cmd.getSubmitTime() : LocalDateTime.now());
         entity.setPeriodStart(cmd.getPeriodStart());
@@ -129,6 +133,10 @@ public class WorkReportApplicationService {
         exist.setWorkPlan(cmd.getWorkPlan());
         exist.setSubmitterId(cmd.getSubmitterId());
         exist.setSubmitterName(cmd.getSubmitterName());
+        // 20261031-chenweihua（BP-13）：接收人跟着一起改，
+        // 否则「标记已阅」整条回传时会把接收人清掉，那一档就再也筛不出这份报告了。
+        exist.setRecipientId(cmd.getRecipientId());
+        exist.setRecipientName(cmd.getRecipientName());
         exist.setDeptId(cmd.getDeptId());
         exist.setSubmitTime(cmd.getSubmitTime());
         exist.setPeriodStart(cmd.getPeriodStart());
@@ -191,6 +199,14 @@ public class WorkReportApplicationService {
      */
     private WorkReportQuery applyOwnerScope(WorkReportQuery query) {
         WorkReportQuery effective = query == null ? new WorkReportQuery() : query;
+        // 20261031-chenweihua（BP-13）：页签关系优先于通用数据范围收敛。
+        // 【为什么】三个页签（我提交的 / 提交给我的 / 我下属的）各自有固定口径，
+        // 而通用收敛默认把 ownerId 设成当前登录人 —— 也就是「我提交的」。
+        // 不让关系口径优先的话，「提交给我的」会被收敛成「我提交的」，
+        // 三个页签筛出来的东西完全一样，页签切了等于没切。
+        if (StringUtils.isNotBlank(effective.getRelation())) {
+            return applyRelation(effective);
+        }
         CrmDataScopeResolver.resolve(
                 effective.getScope(),
                 effective::getOwnerId,
@@ -202,6 +218,54 @@ public class WorkReportApplicationService {
                 true,
                 true);
         return effective;
+    }
+
+    /**
+     * 提交关系过滤（原型《报告统计》的三个页签）。
+     *
+     * <p>20261031-chenweihua（BP-13）：
+     * <ul>
+     *   <li>submitted 我提交的 → 提交人 = 当前登录人；</li>
+     *   <li>received 提交给我的 → 接收人 = 当前登录人；</li>
+     *   <li>subordinate 我下属的 → 部门 = 当前登录人所在部门，且提交人 ≠ 当前登录人
+     *       （自己不算自己的下属）。</li>
+     * </ul>
+     *
+     * <p>三个页签此前都跳同一个列表页，页签能切但筛不出东西 ——
+     * 这一段就是把它们真正分开的过滤条件。
+     */
+    private WorkReportQuery applyRelation(WorkReportQuery query) {
+        Long currentUserId = currentUserId();
+        String relation = query.getRelation();
+        if (relation == null) {
+            throw new ServiceException("提交关系取值不合法");
+        }
+        switch (relation) {
+            case "submitted" -> query.setOwnerId(currentUserId);
+            case "received" -> query.setRecipientId(currentUserId);
+            case "subordinate" -> {
+                // 20261031-chenweihua（BP-13）：用户显式筛了部门就按用户筛的来，
+                // 不然「提交部门」这个筛选位在这一档会完全不起作用（每次都被覆盖回本部门）。
+                if (query.getDeptId() == null) {
+                    query.setDeptId(currentDeptId());
+                }
+                query.setExcludeOwnerId(currentUserId);
+            }
+            default -> {
+                // 认不出来的关系不静默当成「我提交的」—— 那会让用户看到别人的报告
+                throw new ServiceException("提交关系取值不合法");
+            }
+        }
+        return query;
+    }
+
+    /** 当前登录人所属部门，取不到返回 null */
+    private Long currentDeptId() {
+        try {
+            return LoginHelper.getDeptId();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private FeCrmWorkReport requireExists(Long id) {

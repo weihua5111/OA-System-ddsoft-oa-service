@@ -63,6 +63,21 @@ public interface AttendanceApplicationService {
      */
     List<AttendanceDailySummary> getAttendanceSummary(Long userId, String startDate, String endDate);
 
+    /**
+     * 20261031-chenweihua 管理端全员考勤汇总（CRM「考勤统计」页用）。
+     *
+     * <p>与 {@link #getStatistics(Long, String, String)} / {@link #getDeptStatistics(Long, String, String)}
+     * 的区别：那两个是逐条累加口径，一天上下班两条都正常会被算成 2 个正常天；
+     * 本方法按天去重，一天只出一条，天数类字段才和页面上的色点对得上。</p>
+     *
+     * @param deptId 部门ID，为空表示全部部门
+     * @param userId 用户ID，为空表示全部人员
+     * @param startDate 开始日期 yyyy-MM-dd（含），为空表示不限
+     * @param endDate 结束日期 yyyy-MM-dd（含），为空表示不限
+     * @return 每人一条汇总，含每天的状态明细
+     */
+    List<AttendanceUserSummaryDTO> getUserSummaries(Long deptId, Long userId, String startDate, String endDate);
+
     // ==================== 考勤地点管理 ====================
 
     /**

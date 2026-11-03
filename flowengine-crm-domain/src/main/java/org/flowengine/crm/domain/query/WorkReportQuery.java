@@ -43,4 +43,19 @@ public class WorkReportQuery implements Serializable {
 
     /** 提交人显式过滤 */
     private Long submitterId;
+
+    /**
+     * 提交关系（原型《报告统计》的三个页签）。
+     *
+     * <p>20261031-chenweihua（BP-13）：submitted 我提交的 / received 提交给我的 /
+     * subordinate 我下属的。三个页签此前都跳同一个列表页，
+     * 页签能切但筛不出东西 —— 这一档就是那三个页签各自的过滤条件。
+     */
+    private String relation;
+
+    /** 接收人过滤（relation = received 时由应用层填当前登录人） */
+    private Long recipientId;
+
+    /** 排除的提交人（relation = subordinate 时排除自己 —— 自己不算自己的下属） */
+    private Long excludeOwnerId;
 }

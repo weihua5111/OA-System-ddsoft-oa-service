@@ -28,6 +28,15 @@ public class SmsTaskCmd {
     /** 发送内容 */
     private String content;
 
+    /**
+     * 引用的短信模板 id（BP-07）。
+     *
+     * <p>20261102-chenweihua：原型《新建群发》有「从短信模板库选择」入口，
+     * 选完把模板内容填进正文；这里额外记下用的是哪个模板，
+     * 事后才查得到「这单用的是哪个模板」。
+     */
+    private Long templateId;
+
     /** 目标类型：customer 按客户 / contact 按联系人 */
     private String targetType;
 

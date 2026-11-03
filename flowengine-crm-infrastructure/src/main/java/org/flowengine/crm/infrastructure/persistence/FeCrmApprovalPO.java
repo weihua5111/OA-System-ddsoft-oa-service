@@ -65,6 +65,65 @@ public class FeCrmApprovalPO {
     @TableField(value = "form_data", typeHandler = JsonbTypeHandler.class)
     private String formData;
 
+    /* ---------------------------------------------------------------------
+     * 办公申请单专有字段（BP-03）
+     *
+     * 20261103-chenweihua：对应迁移 V20261104_05__crm_apply_fields.sql。
+     * 这些列原先只存在于 form_data(jsonb) 里，导致原型的列头筛选与排序都做不了。
+     * 驼峰 → 下划线的映射由 MyBatis-Plus 默认开启，与本 PO 其它列同一套规则。
+     * --------------------------------------------------------------------- */
+
+    /** 申请单起止时间（请假 / 出差） */
+    private LocalDateTime startTime;
+
+    /** 申请单结束时间（请假 / 出差） */
+    private LocalDateTime endTime;
+
+    /** 紧急状态（借款 / 请示） */
+    private String urgency;
+
+    /** 请假类型 */
+    private String leaveType;
+
+    /** 请假天数 */
+    private BigDecimal leaveDays;
+
+    /** 请假原因 */
+    private String leaveReason;
+
+    /** 出差天数 */
+    private BigDecimal travelDays;
+
+    /** 出差原因 */
+    private String travelReason;
+
+    /** 出差地址 */
+    private String travelAddress;
+
+    /** 出差费用预算 */
+    private BigDecimal travelBudget;
+
+    /** 借款类型 */
+    private String loanType;
+
+    /** 借款金额 */
+    private BigDecimal loanAmount;
+
+    /** 借款原因 */
+    private String loanReason;
+
+    /** 请示内容 */
+    private String instructContent;
+
+    /** 拜访客户名称 */
+    private String visitCustomer;
+
+    /** 拜访事由 */
+    private String visitReason;
+
+    /** 拜访时间 */
+    private LocalDateTime visitTime;
+
     private String delFlag;
 
     private String tenantId;

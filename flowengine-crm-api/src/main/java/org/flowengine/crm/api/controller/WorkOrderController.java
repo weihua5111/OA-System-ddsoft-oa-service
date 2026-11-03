@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.WorkOrderCmd;
 import org.flowengine.crm.application.cmd.WorkOrderFinishCmd;
@@ -60,6 +61,17 @@ public class WorkOrderController {
     @GetMapping("/{id}")
     public R<FeCrmWorkOrder> detail(@PathVariable Long id) {
         return R.ok(workOrderService.detail(id));
+    }
+
+    /**
+     * 单据详情（BP-04）：工单主体 + 当前状态 + 可执行动作 + 操作轨迹。
+     *
+     * <p>20261104-chenweihua：工单没有审批单，轨迹段是操作流水（完结 / 退回 / 转办）。
+     */
+    @SaCheckPermission("crm:work-order:query")
+    @GetMapping("/{id}/detail")
+    public R<CrmDocDetailVO> docDetail(@PathVariable Long id) {
+        return R.ok(workOrderService.docDetail(id));
     }
 
     /** 新建工单 */

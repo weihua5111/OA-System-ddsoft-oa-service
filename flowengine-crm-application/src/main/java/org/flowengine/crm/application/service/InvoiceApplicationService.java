@@ -5,13 +5,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.crm.application.cmd.InvoiceCmd;
+import org.flowengine.crm.application.support.CrmFinanceSupport;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmInvoice;
+import org.flowengine.crm.domain.entity.FeCrmOrder;
 import org.flowengine.crm.domain.enums.InvoiceStatusEnum;
 import org.flowengine.crm.domain.enums.InvoiceTypeEnum;
 import org.flowengine.crm.domain.query.InvoiceQuery;
 import org.flowengine.crm.domain.repository.FeCrmInvoiceRepository;
+import org.flowengine.crm.domain.repository.FeCrmOrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,22 +39,42 @@ public class InvoiceApplicationService {
 
     private final FeCrmInvoiceRepository invoiceRepository;
 
+    /**
+     * 订单仓储（BP-11）。
+     * 20261030-chenweihua：发票的「订单归属人」「归属部门」都取自订单。
+     */
+    private final FeCrmOrderRepository orderRepository;
+
+    /**
+     * 财务聚合列回填（BP-11）。
+     * 20261030-chenweihua：订单归属人不在发票表里，按本页 order_id 一次性取回。
+     */
+    private final CrmFinanceSupport financeSupport;
+
     private static final int MAX_PAGE_SIZE = 200;
 
     private static final int DEFAULT_PAGE_SIZE = 10;
 
     public PageResult<FeCrmInvoice> page(int pageNum, int pageSize, InvoiceQuery query) {
-        return invoiceRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize),
-                withOwnerScope(query));
+        InvoiceQuery effective = prepareQuery(query);
+        PageResult<FeCrmInvoice> result = invoiceRepository.selectPage(normalizePageNum(pageNum),
+                normalizePageSize(pageSize), effective);
+        financeSupport.fillInvoiceAggregates(result.getRows());
+        return result;
     }
 
     public List<FeCrmInvoice> list(InvoiceQuery query) {
-        List<FeCrmInvoice> rows = invoiceRepository.selectList(withOwnerScope(query));
-        return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+        InvoiceQuery effective = prepareQuery(query);
+        List<FeCrmInvoice> rows = invoiceRepository.selectList(effective);
+        List<FeCrmInvoice> limited = rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+        financeSupport.fillInvoiceAggregates(limited);
+        return limited;
     }
 
     public FeCrmInvoice detail(Long id) {
-        return requireExists(id);
+        FeCrmInvoice exist = requireExists(id);
+        financeSupport.fillInvoiceAggregates(List.of(exist));
+        return exist;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -75,6 +98,11 @@ public class InvoiceApplicationService {
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         invoice.setRemark(cmd.getRemark());
         invoice.setDelFlag("0");
+        // 20261030-chenweihua（BP-11）：归属部门与订单归属人取自所属订单（与历史回填口径一致）
+        FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
+        invoice.setDeptId(order != null && order.getDeptId() != null
+                ? order.getDeptId() : FinanceUserSupport.currentDeptId());
+        invoice.setOrderOwnerId(order == null ? null : order.getOwnerId());
         return invoiceRepository.insert(invoice);
     }
 
@@ -193,16 +221,14 @@ public class InvoiceApplicationService {
         }
     }
 
-    /** owner 类资源的数据权限收敛 */
-    private InvoiceQuery withOwnerScope(InvoiceQuery query) {
-        InvoiceQuery effective = query == null ? new InvoiceQuery() : query;
-        if (effective.getOwnerId() == null && !FinanceUserSupport.isSuperAdmin()) {
-            Long userId = FinanceUserSupport.currentUserId();
-            if (userId != null) {
-                effective.setOwnerId(userId);
-            }
-        }
-        return effective;
+    /**
+     * 列表查询前的准备：数据权限收敛。
+     *
+     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * 应用服务与导出取数共用同一份。
+     */
+    private InvoiceQuery prepareQuery(InvoiceQuery query) {
+        return financeSupport.prepareInvoiceQuery(query);
     }
 
     private int normalizePageSize(int pageSize) {

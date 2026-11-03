@@ -7,9 +7,10 @@ import java.io.Serializable;
 
 /**
  * 综合数据统计的原始聚合结果。
- * 20261026-chenweihua：没有考勤字段 —— 数据模型里不存在考勤数据源，
+ * 20261031-chenweihua：考勤口径原先缺位 —— 当时数据模型里不存在考勤数据源，
  * 在这一层留一个恒为 null 的位置，等于把「查不出」伪装成「查到了 0」。
- * 考勤口径补齐（新增考勤明细表）后，再在这里加字段并同步补齐出参。
+ * BP-05 收尾后事实源确定在宿主 attendance 模块（CRM 域不重复建表），
+ * 考勤数改读打卡记录条数 —— 有记录就是条数，一条都没有才是 0（真事实）。
  */
 @Data
 public class CrmSummaryStat implements Serializable {
@@ -25,6 +26,9 @@ public class CrmSummaryStat implements Serializable {
 
     /** 工作报告总数 */
     private Long workReportCount;
+
+    /** 考勤打卡记录总数（事实源：宿主 attendance_checkin_record） */
+    private Long attendanceCount;
 
     /** 工单总数 */
     private Long workOrderCount;

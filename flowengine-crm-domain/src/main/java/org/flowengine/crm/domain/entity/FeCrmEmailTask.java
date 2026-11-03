@@ -44,6 +44,15 @@ public class FeCrmEmailTask implements Serializable {
     /** 邮件正文 */
     private String content;
 
+    /**
+     * 引用的邮件模板 id（BP-07）。
+     *
+     * <p>20261102-chenweihua：原型《新建群发》有「从邮件模板库选择」入口，
+     * 《群发详情》邮件档也有「邮件模板：」这一行 —— 不记 template_id 就查不出这单用了哪个模板。
+     */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long templateId;
+
     /** 目标类型：customer 按客户 / contact 按联系人（契约不设白名单，原样入库） */
     private String targetType;
 

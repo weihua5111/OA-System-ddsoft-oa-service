@@ -66,6 +66,32 @@ public class FeCrmContact implements Serializable {
 
     private String email;
 
+    /**
+     * 固定电话 / 传真号码 / QQ 号码 / 所在地区 / 详细地址。
+     *
+     * <p>20261102-chenweihua（BP-12）：原型《联系人详情》的概况信息列了 14 个字段，
+     * 这五个此前表上根本没有 —— 页面上只能画一排写死的「—」。
+     * 列定义见迁移 V20261102_01。
+     */
+    private String tel;
+
+    private String fax;
+
+    private String qq;
+
+    private String region;
+
+    private String address;
+
+    /**
+     * 下次跟进时间。
+     *
+     * <p>20261102-chenweihua（BP-12）：联系人卡片上要显示「下次跟进」，
+     * 此前这一位只能写死显示「—」。它由写跟进 / 编辑表单维护，
+     * **不是**从跟进记录统计出来的 —— 统计出来的是「最后跟进时间」，那是另一件事。
+     */
+    private LocalDateTime nextFollowupTime;
+
     @JsonSerialize(using = ToStringSerializer.class)
     private Long customerId;
 

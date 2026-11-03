@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 import java.time.LocalDateTime;
 
@@ -39,6 +40,28 @@ public class FeCrmImportRecordPO {
     private String status;
 
     private String errorMsg;
+
+    /**
+     * 导入模板键（BP-06）。
+     * 与 module 同值时是冗余，但两者语义不同：module 是「导进哪个业务域」，
+     * templateKey 是「按哪张模板解析」—— 将来同一业务域支持两套模板时（简版 / 完整版）
+     * 就要分开。
+     */
+    private String templateKey;
+
+    /**
+     * 解析后的行数据（BP-06，jsonb）。
+     * 预览与入库共用这一份，避免两边解析口径不一致。
+     */
+    @TableField(typeHandler = JsonbTypeHandler.class)
+    private String previewPayload;
+
+    /**
+     * 逐行错误（BP-06，jsonb）：[{row, field, message}]。
+     * errorMsg 留给文件级失败（格式不支持 / 超条数上限）。
+     */
+    @TableField(typeHandler = JsonbTypeHandler.class)
+    private String errorDetail;
 
     private Long creatorId;
 

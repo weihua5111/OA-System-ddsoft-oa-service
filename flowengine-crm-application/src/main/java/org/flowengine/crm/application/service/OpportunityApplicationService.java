@@ -120,6 +120,12 @@ public class OpportunityApplicationService {
         opportunity.setExpectedCloseDate(cmd.getExpectedCloseDate());
         opportunity.setActualCloseDate(cmd.getActualCloseDate());
         opportunity.setLossReason(cmd.getLossReason());
+        // 20261030-chenweihua（BP-09）：来源 / 分类 / 类型 / 最后跟进 / 下次跟进
+        opportunity.setSource(cmd.getSource());
+        opportunity.setCategory(cmd.getCategory());
+        opportunity.setOppType(cmd.getOppType());
+        opportunity.setLastFollowupTime(cmd.getLastFollowupTime());
+        opportunity.setNextFollowupTime(cmd.getNextFollowupTime());
         opportunity.setOwnerId(cmd.getOwnerId());
         opportunity.setOwnerName(cmd.getOwnerName());
         opportunity.setDeptId(cmd.getDeptId());
@@ -181,6 +187,22 @@ public class OpportunityApplicationService {
         }
         if (cmd.getLossReason() != null) {
             opportunity.setLossReason(cmd.getLossReason());
+        }
+        // 20261030-chenweihua（BP-09）：来源 / 分类 / 类型 / 最后跟进 / 下次跟进
+        if (cmd.getSource() != null) {
+            opportunity.setSource(cmd.getSource());
+        }
+        if (cmd.getCategory() != null) {
+            opportunity.setCategory(cmd.getCategory());
+        }
+        if (cmd.getOppType() != null) {
+            opportunity.setOppType(cmd.getOppType());
+        }
+        if (cmd.getLastFollowupTime() != null) {
+            opportunity.setLastFollowupTime(cmd.getLastFollowupTime());
+        }
+        if (cmd.getNextFollowupTime() != null) {
+            opportunity.setNextFollowupTime(cmd.getNextFollowupTime());
         }
         if (cmd.getOwnerId() != null) {
             opportunity.setOwnerId(cmd.getOwnerId());

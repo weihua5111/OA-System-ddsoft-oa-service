@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.TaskCmd;
 import org.flowengine.crm.application.cmd.TaskFinishCmd;
@@ -60,6 +61,17 @@ public class TaskController {
         return R.ok(taskService.detail(id));
     }
 
+    /**
+     * 单据详情（BP-04）：任务主体 + 当前状态 + 可执行动作 + 操作轨迹。
+     *
+     * <p>20261104-chenweihua：任务没有审批单，轨迹段是操作流水（完成 / 未完成 / 取消）。
+     */
+    @SaCheckPermission("crm:task:query")
+    @GetMapping("/{id}/detail")
+    public R<CrmDocDetailVO> docDetail(@PathVariable Long id) {
+        return R.ok(taskService.docDetail(id));
+    }
+
     /** 新建任务 */
     @SaCheckPermission("crm:task:add")
     @PostMapping
@@ -90,6 +102,34 @@ public class TaskController {
     @PostMapping("/{id}/cancel")
     public R<Void> cancel(@PathVariable Long id) {
         taskService.cancel(id);
+        return R.ok();
+    }
+
+    /**
+     * 开始处理任务。
+     *
+     * <p>20261104-chenweihua（BP-04）：状态机里 not_started → doing 是唯一一条正路，
+     * 此前后端没有这条路径的端点 —— 「未开始」的任务只能取消或删除，
+     * 永远进不了「进行中」。
+     */
+    @SaCheckPermission("crm:task:edit")
+    @PostMapping("/{id}/start")
+    public R<Void> start(@PathVariable Long id) {
+        taskService.start(id);
+        return R.ok();
+    }
+
+    /**
+     * 标记任务未完成。
+     *
+     * <p>20261104-chenweihua（BP-04）：独立端点，不复用 finish ——
+     * finish 只会把状态写成 finished，页面上的「未能完成」此前调的就是它，
+     * 于是用户点「未能完成」、页面提示「已标记为未完成」，库里记的却是**已完成**。
+     */
+    @SaCheckPermission("crm:task:edit")
+    @PostMapping("/{id}/unfinish")
+    public R<Void> unfinish(@PathVariable Long id, @RequestBody TaskFinishCmd cmd) {
+        taskService.unfinish(id, cmd);
         return R.ok();
     }
 

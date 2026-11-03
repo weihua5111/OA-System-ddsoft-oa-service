@@ -4,13 +4,21 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.crm.application.cmd.CrmApprovalFlowCmd;
+import org.flowengine.crm.application.cmd.CrmDocDetailCmd;
 import org.flowengine.crm.application.cmd.FinanceApproveCmd;
 import org.flowengine.crm.application.cmd.ReimbursementCmd;
+import org.flowengine.crm.application.support.CrmApprovalActorGuard;
+import org.flowengine.crm.application.support.CrmApproverResolver;
+import org.flowengine.crm.application.support.CrmFinanceSupport;
 import org.flowengine.crm.application.support.FinanceUserSupport;
+import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmApproval;
 import org.flowengine.crm.domain.entity.FeCrmExpense;
 import org.flowengine.crm.domain.entity.FeCrmReimbursement;
+import org.flowengine.crm.domain.enums.CrmDocDomainEnum;
+import org.flowengine.crm.domain.enums.CrmFlowActionEnum;
 import org.flowengine.crm.domain.enums.ExpenseStatusEnum;
 import org.flowengine.crm.domain.enums.FinanceApprovalStatusEnum;
 import org.flowengine.crm.domain.query.ReimbursementQuery;
@@ -49,6 +57,27 @@ public class ReimbursementApplicationService {
 
     private final FeCrmApprovalRepository approvalRepository;
 
+    /**
+     * 财务域公共支持（BP-11）。
+     * 20261030-chenweihua：数据权限口径收在这里，应用服务与导出取数共用同一份。
+     */
+    private final CrmFinanceSupport financeSupport;
+
+    /**
+     * 20261104-chenweihua（BP-04）：审批动作流水。
+     * 报销单详情页的动态区此前只有前端硬拼的两条（已提交 / 审批结果），现在由这里写的轨迹渲染。
+     */
+    private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
+
+    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 审批轨迹） */
+    private final CrmDocDetailApplicationService docDetailApplicationService;
+
+    /** 20261104-chenweihua（BP-04）：审批人指派（部门负责人 = 一级审批人） */
+    private final CrmApproverResolver approverResolver;
+
+    /** 20261104-chenweihua（BP-04）：审批越权守卫（已指派 ⇒ 必须是指派人） */
+    private final CrmApprovalActorGuard approvalActorGuard;
+
     /** 审批单的业务类型：报销 */
     private static final String BIZ_TYPE_REIMBURSEMENT = "reimbursement";
 
@@ -57,16 +86,49 @@ public class ReimbursementApplicationService {
     private static final int DEFAULT_PAGE_SIZE = 10;
 
     public PageResult<FeCrmReimbursement> page(int pageNum, int pageSize, ReimbursementQuery query) {
-        return reimbursementRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+        return reimbursementRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize),
+                prepareQuery(query));
     }
 
     public List<FeCrmReimbursement> list(ReimbursementQuery query) {
-        List<FeCrmReimbursement> rows = reimbursementRepository.selectList(query);
+        List<FeCrmReimbursement> rows = reimbursementRepository.selectList(prepareQuery(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
 
     public FeCrmReimbursement detail(Long id) {
         return requireExists(id);
+    }
+
+    /**
+     * 单据详情（BP-04）：单据主体 + 当前状态 + 可执行动作 + 审批轨迹。
+     *
+     * <p>20261104-chenweihua（BP-04）：原先页面要自己调「报销单 + 审批单 + 轨迹」三四个接口，
+     * 再在前端拼「现在能做什么」；这里一次给全，状态与动作的判定口径与服务端一致。
+     *
+     * @param id 报销单 id
+     * @return 详情
+     */
+    public CrmDocDetailVO docDetail(Long id) {
+        FeCrmReimbursement reimbursement = requireExists(id);
+        CrmDocDetailCmd cmd = new CrmDocDetailCmd();
+        cmd.setDomain(CrmDocDomainEnum.REIMBURSEMENT);
+        cmd.setDocId(reimbursement.getId());
+        cmd.setStatus(reimbursement.getStatus());
+        cmd.setDoc(reimbursement);
+        // 报销单没有 owner_id，归属人就是申请人（本人动作按申请人判定）
+        cmd.setOwnerId(reimbursement.getApplicantId());
+        cmd.setApprovalId(reimbursement.getApprovalId());
+        return docDetailApplicationService.build(cmd);
+    }
+
+    /**
+     * 列表查询前的准备：数据权限收敛。
+     *
+     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * 应用服务与导出取数共用同一份。
+     */
+    private ReimbursementQuery prepareQuery(ReimbursementQuery query) {
+        return financeSupport.prepareReimbursementQuery(query);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -159,11 +221,20 @@ public class ReimbursementApplicationService {
         approval.setDeptId(reimbursement.getDeptId());
         approval.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
         approval.setApplyTime(LocalDateTime.now());
+        // 20261104-chenweihua（BP-04）：指派一级审批人（申请人所在部门负责人）。
+        // 此前这一步整个缺位 —— 审批单不写 current_approver_id，
+        // 于是「谁能审批」只看权限码，任何持 crm:reimbursement:approve 的人都能批任意报销单。
+        assignApprover(approval, reimbursement.getApplicantId(), reimbursement.getDeptId());
         Long approvalId = approvalRepository.insert(approval);
 
         reimbursement.setApprovalId(approvalId);
         reimbursement.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
         reimbursementRepository.update(reimbursement);
+
+        // 20261104-chenweihua（BP-04）：写审批轨迹（报销单动态区的第一条）
+        // fromStatus 取提交前的真实状态：草稿是 unsubmitted，被否决/被驳回/被撤销后重提是 rejected/returned/revoked
+        recordFlow(reimbursement.getId(), approvalId, CrmFlowActionEnum.SUBMIT.getCode(),
+                docStatus.getCode(), FinanceApprovalStatusEnum.APPROVING.getCode(), null);
     }
 
     /**
@@ -178,6 +249,11 @@ public class ReimbursementApplicationService {
         if (!FinanceApprovalStatusEnum.APPROVING.getCode().equals(reimbursement.getStatus())) {
             throw new ServiceException("报销单不处于审批中状态，不能审批");
         }
+        // 20261104-chenweihua（BP-04）：审批人身份校验收敛到共享守卫。
+        // 财务域此前压根没有这一步，而提交时也不写 currentApproverId ——
+        // 「谁能审批」100% 只看权限码，任何持 crm:reimbursement:approve 的人都能批任意报销单。
+        FeCrmApproval approval = findApproval(reimbursement.getApprovalId());
+        approvalActorGuard.assertCanApprove(approval, FinanceUserSupport.currentUserId(), "报销单");
         reimbursement.setStatus(target.getCode());
         if (target == FinanceApprovalStatusEnum.APPROVED) {
             reimbursement.setApproveTime(LocalDateTime.now());
@@ -188,6 +264,10 @@ public class ReimbursementApplicationService {
         if (target == FinanceApprovalStatusEnum.APPROVED) {
             markExpensesReimbursed(reimbursement);
         }
+
+        // 20261104-chenweihua（BP-04）：写审批轨迹（报销单动态区）
+        recordFlow(reimbursement.getId(), reimbursement.getApprovalId(), toFlowAction(target),
+                FinanceApprovalStatusEnum.APPROVING.getCode(), target.getCode(), cmd.getRemark());
     }
 
     /**
@@ -266,6 +346,70 @@ public class ReimbursementApplicationService {
             }
             default -> throw new ServiceException("审批结果取值非法：" + result);
         }
+    }
+
+    /**
+     * 指派一级审批人（BP-04）。
+     *
+     * <p>20261104-chenweihua（BP-04）：按「申请人所在部门负责人」指派。
+     * 宿主 {@code sys_dept.leader} 就是这个来源，没有就不指派（退回旧口径并告警）。
+     */
+    private void assignApprover(FeCrmApproval approval, Long applicantId, Long deptId) {
+        Long approverId = approverResolver.resolveApproverId(applicantId, deptId);
+        if (approverId == null) {
+            return;
+        }
+        approval.setCurrentApproverId(approverId);
+        approval.setCurrentApproverName(approverResolver.resolveApproverName(approverId));
+    }
+
+    /**
+     * 写一条审批轨迹（BP-04）。
+     *
+     * <p>20261104-chenweihua（BP-04）：写轨迹失败不阻断主流程 ——
+     * 审批已经发生的事，不能因为记账失败被回滚。
+     */
+    private void recordFlow(Long docId, Long approvalId, String action, String fromStatus, String toStatus, String remark) {
+        CrmApprovalFlowCmd cmd = new CrmApprovalFlowCmd();
+        cmd.setApprovalId(approvalId);
+        cmd.setBizType(CrmDocDomainEnum.REIMBURSEMENT.getCode());
+        cmd.setBizId(docId);
+        cmd.setAction(action);
+        cmd.setFromStatus(fromStatus);
+        cmd.setToStatus(toStatus);
+        cmd.setRemark(remark);
+        approvalFlowApplicationService.record(cmd);
+    }
+
+    /**
+     * 审批结果 → 轨迹动作。
+     *
+     * <p>20261104-chenweihua（BP-04）：审批结果编码（approved / rejected / returned）
+     * 与轨迹动作编码（approve / reject / return）不是同一套词 ——
+     * 前者说「结果落在哪个状态」，后者说「发生了什么动作」。
+     *
+     * <p>动作按 {@code parseResult} 归一化后的枚举判定：前端按钮习惯用动词写法
+     * （approve / reject / return / revoke），归一化后才是同一套状态码。
+     */
+    private String toFlowAction(FinanceApprovalStatusEnum target) {
+        if (target == FinanceApprovalStatusEnum.APPROVED) {
+            return CrmFlowActionEnum.APPROVE.getCode();
+        }
+        if (target == FinanceApprovalStatusEnum.REJECTED) {
+            return CrmFlowActionEnum.REJECT.getCode();
+        }
+        if (target == FinanceApprovalStatusEnum.RETURNED) {
+            return CrmFlowActionEnum.RETURN.getCode();
+        }
+        return CrmFlowActionEnum.REVOKE.getCode();
+    }
+
+    /** 查审批单；没有 id 或单据不存在时返回 null */
+    private FeCrmApproval findApproval(Long approvalId) {
+        if (approvalId == null) {
+            return null;
+        }
+        return approvalRepository.selectById(approvalId);
     }
 
     /** 存在性校验：不存在抛业务异常 */

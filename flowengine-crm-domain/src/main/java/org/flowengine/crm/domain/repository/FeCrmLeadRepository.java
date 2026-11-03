@@ -51,6 +51,17 @@ public interface FeCrmLeadRepository {
     long countByLeadName(String leadName, Long excludeId);
 
     /**
+     * 按线索名称查线索（只查未删除）。
+     *
+     * <p>20261102-chenweihua（BP-06）：批量导入线索时用它判重 ——
+     * 线索的业务身份是线索名称，同名线索多半是同一来源重复提交。
+     *
+     * @param leadName 线索名称
+     * @return 命中的线索；没有则返回 null
+     */
+    FeCrmLead selectByLeadName(String leadName);
+
+    /**
      * 统计同手机号线索数（只算未删除记录）。
      * 20261026-chenweihua：手机号是业务方识别线索的主要凭据，重复会让跟进记录挂错主体。
      *
@@ -59,6 +70,17 @@ public interface FeCrmLeadRepository {
      * @return 未删除线索中手机号相同的条数
      */
     long countByContactPhone(String contactPhone, Long excludeId);
+
+    /**
+     * 按联系电话查线索（只查未删除）。
+     *
+     * <p>20261102-chenweihua（BP-06）：批量导入线索时用 ——
+     * 线索的业务身份是**线索名称**，联系电话是它的唯一约束之一。
+     *
+     * @param contactPhone 联系电话
+     * @return 命中的线索；没有则返回 null
+     */
+    FeCrmLead selectByContactPhone(String contactPhone);
 
     /**
      * 统计同邮箱线索数（只算未删除记录）。

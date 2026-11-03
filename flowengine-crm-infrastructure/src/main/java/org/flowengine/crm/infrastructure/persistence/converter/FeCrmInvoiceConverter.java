@@ -39,6 +39,9 @@ public final class FeCrmInvoiceConverter {
         entity.setCreateTime(po.getCreateTime());
         entity.setUpdateBy(po.getUpdateBy());
         entity.setUpdateTime(po.getUpdateTime());
+        entity.setRemarkInfo(po.getRemarkInfo());
+        entity.setOrderOwnerId(po.getOrderOwnerId());
+        entity.setDeptId(po.getDeptId());
         return entity;
     }
 
@@ -69,6 +72,9 @@ public final class FeCrmInvoiceConverter {
         po.setCreateTime(entity.getCreateTime());
         po.setUpdateBy(entity.getUpdateBy());
         po.setUpdateTime(entity.getUpdateTime());
+        po.setRemarkInfo(entity.getRemarkInfo());
+        po.setOrderOwnerId(entity.getOrderOwnerId());
+        po.setDeptId(entity.getDeptId());
         return po;
     }
 }

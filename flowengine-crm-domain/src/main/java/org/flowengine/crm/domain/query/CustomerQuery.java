@@ -2,6 +2,7 @@ package org.flowengine.crm.domain.query;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -51,6 +52,16 @@ public class CustomerQuery {
     /** 只看保护期客户 */
     private Boolean protectFlag;
 
+    /**
+     * 只看垃圾客户池成员。
+     *
+     * <p>20261103-chenweihua（BP-10）：垃圾客户页按这个标记过滤。
+     * 传 true 时不做归属收敛 —— 垃圾池是**共享池**
+     * （原型规则：「领取垃圾客户」是客户流入的一条正式路径），
+     * 收敛到当前登录人就没人能领走别人的垃圾客户了，口径与公海一致。
+     */
+    private Boolean isTrash;
+
     private String industry;
 
     private String city;
@@ -69,8 +80,19 @@ public class CustomerQuery {
      * 这跟 dateStart/dateEnd（按创建时间筛「这段时间新进来的客户」）是两件事，
      * 复用同一对字段会让「最近跟进的客户」筛成「最近新建的客户」，结果完全不是用户要的。
      */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lastFollowupStart;
 
     /** last_followup_time 上界（含），按最后跟进时间过滤 */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lastFollowupEnd;
+
+    /**
+     * 排序字段（BP-02）。
+     * 传的是「列引用白名单」里的 key，白名单外的字段会被忽略并回落到默认排序。
+     */
+    private String orderBy;
+
+    /** 排序方向：asc / desc，缺省按 asc 处理 */
+    private String orderDirection;
 }

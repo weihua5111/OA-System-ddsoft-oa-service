@@ -1,5 +1,7 @@
 package org.flowengine.crm.domain.entity;
 
+import org.flowengine.crm.domain.support.CrmNumberSerializer;
+import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
@@ -8,6 +10,7 @@ import lombok.experimental.Accessors;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -86,4 +89,44 @@ public class FeCrmPaymentPlan implements Serializable {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /** 回款期次（同订单内按计划回款日期先后，1 起） */
+    private Integer period;
+
+    /** 归属部门（财务域「下属」页签按此列收敛） */
+    private Long deptId;
+
+    /**
+     * 未回款金额。
+     *
+     * <p>20261030-chenweihua（BP-11）：计划金额 - 已回款金额，库里没有这一列（存下来会与两列不同步）。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal unreceivedAmount;
+
+    /**
+     * 逾期天数。
+     *
+     * <p>20261030-chenweihua（BP-11）：今天 - 计划回款日期，只对未完成的期次有意义（已回款的是 0）。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private Integer overdueDays;
+
+    /**
+     * 订单总金额。
+     *
+     * <p>20261030-chenweihua（BP-11）：按 order_id 汇总订单表，一次查询取回，不逐行回查。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal orderAmount;
+
+    /**
+     * 订单归属人（订单的负责人）。
+     *
+     * <p>20261030-chenweihua（BP-11）：原型《回款计划》的列是「订单归属人」——
+     * 说的是订单的负责人，不是计划的负责人，两者可能是不同的人。
+     * 派生字段，由应用层按 order_id 一次查回。
+     */
+    private String orderOwnerName;
+
 }

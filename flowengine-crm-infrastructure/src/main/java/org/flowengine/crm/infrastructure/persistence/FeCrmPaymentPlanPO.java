@@ -62,4 +62,11 @@ public class FeCrmPaymentPlanPO {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /** 回款期次（同订单内按计划回款日期先后，1 起） */
+    private Integer period;
+
+    /** 归属部门（财务域「下属」页签按此列收敛） */
+    private Long deptId;
+
 }

@@ -55,6 +55,22 @@ public class CampaignCmd {
     /** 活动小结 */
     private String summary;
 
+    /** 活动地址 */
+    private String address;
+
+    /** 预计收入 */
+    private BigDecimal expectedIncome;
+
+    /**
+     * 实际收入。
+     * 20261030-chenweihua：编辑表单里不出现这一列 —— 实际收入是「总结活动」时由负责人填的结论数据，
+     * 允许编辑表单随手改，会让总结信息跟活动日志里的复盘对不上。
+     */
+    private BigDecimal actualIncome;
+
+    /** 参与人员姓名，逗号分隔 */
+    private String participants;
+
     /** 负责人 id */
     private Long ownerId;
 

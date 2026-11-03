@@ -78,6 +78,14 @@ public class CustomerCmd implements Serializable {
 
     private Boolean protectFlag;
 
+    /**
+     * 保护期起始日。
+     *
+     * <p>20261103-chenweihua（BP-10）：客户端不传时由服务端按「开启保护的那天」补，
+     * 传了就以客户端为准（补录历史保护期时需要）。
+     */
+    private LocalDate protectStartDate;
+
     private LocalDate protectExpireDate;
 
     /** 系统维护：跟进次数，客户端入参被忽略 */

@@ -35,6 +35,15 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <!--
+          20261102-chenweihua（BP-06）：批量导入要读 xls/xlsx。
+          fastexcel（FastExcel）版本由根 pom 的 dependencyManagement 统一管理，这里不写版本号。
+          放在 infrastructure 而不是 domain —— Excel 解析是技术细节，领域层不该知道文件格式。
+        -->
+        <dependency>
+            <groupId>cn.idev.excel</groupId>
+            <artifactId>fastexcel</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

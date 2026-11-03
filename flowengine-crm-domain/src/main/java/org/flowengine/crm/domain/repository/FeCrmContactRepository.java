@@ -61,6 +61,18 @@ public interface FeCrmContactRepository {
     long countByPhone(String phone, Long excludeId);
 
     /**
+     * 按手机号查联系人（只查未删除）。
+     *
+     * <p>20261102-chenweihua（BP-06）：批量导入联系人时用 ——
+     * 联系人的业务身份是**手机号**（同名不同人太常见，按姓名判重会错并），
+     * 所以导入判重走「手机号命中已有联系人 ⇒ 更新那一条」。
+     *
+     * @param phone 手机号
+     * @return 命中的联系人；没有则返回 null
+     */
+    FeCrmContact selectByPhone(String phone);
+
+    /**
      * 统计同邮箱联系人数（只算未删除记录）。
      * 20261026-chenweihua：邮箱是跨客户识别同一自然人的唯一线索，重复即重复建档。
      *

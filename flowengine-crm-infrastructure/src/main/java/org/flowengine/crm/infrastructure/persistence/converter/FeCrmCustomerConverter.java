@@ -46,7 +46,10 @@ public final class FeCrmCustomerConverter {
         entity.setIsPublic(po.getIsPublic());
         entity.setIsKey(po.getIsKey());
         entity.setProtectFlag(po.getProtectFlag());
+        entity.setProtectStartDate(po.getProtectStartDate());
         entity.setProtectExpireDate(po.getProtectExpireDate());
+        entity.setIsTrash(po.getIsTrash());
+        entity.setLostTime(po.getLostTime());
         entity.setFirstContactName(po.getFirstContactName());
         entity.setFirstContactPhone(po.getFirstContactPhone());
         entity.setFollowupCount(po.getFollowupCount());
@@ -98,7 +101,10 @@ public final class FeCrmCustomerConverter {
         po.setIsPublic(entity.getIsPublic());
         po.setIsKey(entity.getIsKey());
         po.setProtectFlag(entity.getProtectFlag());
+        po.setProtectStartDate(entity.getProtectStartDate());
         po.setProtectExpireDate(entity.getProtectExpireDate());
+        po.setIsTrash(entity.getIsTrash());
+        po.setLostTime(entity.getLostTime());
         po.setFirstContactName(entity.getFirstContactName());
         po.setFirstContactPhone(entity.getFirstContactPhone());
         po.setFollowupCount(entity.getFollowupCount());

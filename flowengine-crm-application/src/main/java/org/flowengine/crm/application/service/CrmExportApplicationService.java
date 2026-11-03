@@ -274,7 +274,7 @@ public class CrmExportApplicationService {
     private List<String> rowValues(Object row, List<CrmExportColumn> columns) {
         List<String> values = new ArrayList<>(columns.size());
         for (CrmExportColumn column : columns) {
-            values.add(valueExtractor.extract(row, column.getKey()));
+            values.add(valueExtractor.extract(row, column.getKey(), column.getLabels()));
         }
         return values;
     }

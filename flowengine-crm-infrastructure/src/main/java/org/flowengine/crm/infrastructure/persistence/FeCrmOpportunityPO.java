@@ -65,6 +65,21 @@ public class FeCrmOpportunityPO {
 
     private String lossReason;
 
+    /** 商机来源：visit / phone / online / referral / exhibition / other（BP-09） */
+    private String source;
+
+    /** 商机分类：new_customer / old_customer / channel / inquiry（BP-09） */
+    private String category;
+
+    /** 商机类型：product / service / renew（BP-09） */
+    private String oppType;
+
+    /** 最后跟进时间（BP-09） */
+    private LocalDateTime lastFollowupTime;
+
+    /** 下次跟进时间（BP-09） */
+    private LocalDateTime nextFollowupTime;
+
     private Long ownerId;
 
     private String ownerName;

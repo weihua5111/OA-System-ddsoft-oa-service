@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
@@ -12,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmRefundRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmRefundMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmRefundPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmRefundConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -35,6 +37,19 @@ public class FeCrmRefundRepositoryImpl implements FeCrmRefundRepository {
 
     /** 列表查询的行数上限：/list 是给下拉框用的，不加上限会把整表拉进内存 */
     private static final int LIST_LIMIT = 1000;
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmRefundPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("refundNo", FeCrmRefundPO::getRefundNo),
+            Map.entry("refundDate", FeCrmRefundPO::getRefundDate),
+            Map.entry("amount", FeCrmRefundPO::getAmount),
+            Map.entry("status", FeCrmRefundPO::getStatus)
+    );
+
 
     @Override
     public FeCrmRefund selectById(Long id) {
@@ -73,6 +88,8 @@ public class FeCrmRefundRepositoryImpl implements FeCrmRefundRepository {
     @Override
     public PageResult<FeCrmRefund> selectPage(int pageNum, int pageSize, RefundQuery query) {
         LambdaQueryWrapper<FeCrmRefundPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmRefundPO::getId, FeCrmRefundPO::getRefundDate);
         Page<FeCrmRefundPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmRefundConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
@@ -81,6 +98,8 @@ public class FeCrmRefundRepositoryImpl implements FeCrmRefundRepository {
     @Override
     public List<FeCrmRefund> selectList(RefundQuery query) {
         LambdaQueryWrapper<FeCrmRefundPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmRefundPO::getId, FeCrmRefundPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream()
                 .map(FeCrmRefundConverter::toDomain)
@@ -126,13 +145,18 @@ public class FeCrmRefundRepositoryImpl implements FeCrmRefundRepository {
         LambdaQueryWrapper<FeCrmRefundPO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FeCrmRefundPO::getDelFlag, NOT_DELETED);
         if (query == null) {
-            return wrapper.orderByDesc(FeCrmRefundPO::getRefundDate).orderByAsc(FeCrmRefundPO::getId);
+            return wrapper;
         }
         wrapper.eq(query.getCustomerId() != null, FeCrmRefundPO::getCustomerId, query.getCustomerId())
                 .eq(query.getOrderId() != null, FeCrmRefundPO::getOrderId, query.getOrderId())
                 .eq(query.getOwnerId() != null, FeCrmRefundPO::getOwnerId, query.getOwnerId())
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmRefundPO::getStatus, query.getStatus())
                 .ge(query.getDateStart() != null, FeCrmRefundPO::getRefundDate, query.getDateStart())
+                // 20261030-chenweihua（BP-11）：部门（财务域「下属」页签）/ 退款方式 / 提交时间
+                .eq(query.getDeptId() != null, FeCrmRefundPO::getDeptId, query.getDeptId())
+                .eq(StringUtils.isNotBlank(query.getMethod()), FeCrmRefundPO::getMethod, query.getMethod())
+                .ge(query.getApplyTimeStart() != null, FeCrmRefundPO::getApplyTime, query.getApplyTimeStart())
+                .le(query.getApplyTimeEnd() != null, FeCrmRefundPO::getApplyTime, query.getApplyTimeEnd())
                 .le(query.getDateEnd() != null, FeCrmRefundPO::getRefundDate, query.getDateEnd());
         if (StringUtils.isNotBlank(query.getKeyword())) {
             String keyword = query.getKeyword();
@@ -140,6 +164,6 @@ public class FeCrmRefundRepositoryImpl implements FeCrmRefundRepository {
                     .or().like(FeCrmRefundPO::getCustomerName, keyword)
                     .or().like(FeCrmRefundPO::getOrderNo, keyword));
         }
-        return wrapper.orderByDesc(FeCrmRefundPO::getRefundDate).orderByAsc(FeCrmRefundPO::getId);
+        return wrapper;
     }
 }

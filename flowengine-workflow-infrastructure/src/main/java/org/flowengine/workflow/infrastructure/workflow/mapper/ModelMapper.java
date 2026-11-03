@@ -52,6 +52,57 @@ public interface ModelMapper extends BaseMapper<ModelPO> {
     int updateModelExternalUse(@Param("id") Long id, @Param("externalUse") String externalUse);
 
     /**
+     * 20261102-新增：按「模型引用」读外部使用开关（fe_wf_model.external_use，0-否 1-是，可能为 NULL）。
+     *
+     * 为什么单开一条只查一列的 SQL，而不是复用 selectByModelId：
+     *   1) ModelPO 没有映射 external_use 字段，加字段要动 resultMap / Base_Column_List，
+     *      会影响所有已有查询；
+     *   2) selectByModelId 是整行查询，会把 model_editor_json、bpmn_xml 等大文本一起拉回来，
+     *      而外部使用开关要在「匿名发起」这种对外免登录接口上读，只取一列更省。
+     * 入参兼容 proc_info.modelid 的两种历史写法（发布流程写主键数字串，老数据可能是 model_key）：
+     * 纯数字按主键查、否则按业务键查，路由规则与 ModelMapper.xml 的 selectByModelId 完全一致。
+     */
+    @Select("<script>" +
+            "SELECT external_use FROM fe_wf_model " +
+            "WHERE (del_flag = 0 OR del_flag IS NULL) AND " +
+            "<choose>" +
+            "<when test='modelRef != null and modelRef.toString().matches(\"^[0-9]+$\")'>" +
+            "id = CAST(#{modelRef} AS bigint)" +
+            "</when>" +
+            "<otherwise>model_key = CAST(#{modelRef} AS text)</otherwise>" +
+            "</choose> " +
+            "ORDER BY version DESC LIMIT 1" +
+            "</script>")
+    Integer selectExternalUseByModelRef(@Param("modelRef") String modelRef);
+
+    /**
+     * 20261102-新增：按主键取模型业务键（model_key），单列查询。
+     *
+     * 匿名发起链路上，前端新建流程 URL 带的是 fe_wf_model.id，而 proc_info 只认
+     * proc_id / modelid / key；要用它反查 proc_info，得先拿到同一模型的 model_key
+     * （proc_info.key 与 fe_wf_model.model_key 同值，发布链路即按此对齐）。
+     * 不复用 selectById：那条会连 model_editor_json、bpmn_xml、form_json 等大文本
+     * 一起拉回来，免登录接口上只为拿一个字符串不值得。
+     */
+    @Select("SELECT model_key FROM fe_wf_model " +
+            "WHERE id = #{id} AND (del_flag = 0 OR del_flag IS NULL) LIMIT 1")
+    String selectModelKeyById(@Param("id") long id);
+
+    /**
+     * 20261102-新增：按业务键取「优先模型行」的主键（单列查询）。
+     *
+     * 老数据的 proc_info.modelid 存的是哨兵 '-1'（见发布链路历史实现），既不能按主键查
+     * 也不能按 model_key 查，会让匿名发起在「流程模型不存在」上死掉。这里按业务键挑一行：
+     * 同一 model_key 下草稿与已发布并存，所以排序固定为
+     * latest_version DESC（当前生效版）→ version DESC → id DESC，
+     * 保证多次调用结果一致，不会像「WHERE model_key = ? LIMIT 1」那样随机命中草稿行。
+     */
+    @Select("SELECT id FROM fe_wf_model " +
+            "WHERE model_key = #{modelKey} AND (del_flag = 0 OR del_flag IS NULL) " +
+            "ORDER BY latest_version DESC NULLS LAST, version DESC, id DESC LIMIT 1")
+    Long selectPreferredIdByModelKey(@Param("modelKey") String modelKey);
+
+    /**
      * 更新流程实例属性（fe_wf_proc_info 表）
      */
     @Update("<script>" +

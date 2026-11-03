@@ -1,0 +1,7 @@
+run/local.json
+toolchains/local.json
+run/classes/
+**/*.tmp
+# 20261103-chenweihua：run/generated.json 是「全仓输入文件的 sha256 指纹清单」（1.18MB）——
+# 每次改任何一个被监视的文件它就整份重写，属机器生成的缓存，不该进版本库。
+run/generated.json

@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
@@ -12,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmOrderRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmOrderMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmOrderPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmOrderConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -43,6 +45,20 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
 
     /** 列表接口的条数上限，防止下拉框被十万条订单拖垮 */
     private static final int LIST_LIMIT = 200;
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmOrderPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("orderNo", FeCrmOrderPO::getOrderNo),
+            Map.entry("orderName", FeCrmOrderPO::getOrderName),
+            Map.entry("customerName", FeCrmOrderPO::getCustomerName),
+            Map.entry("amount", FeCrmOrderPO::getAmount),
+            Map.entry("orderDate", FeCrmOrderPO::getOrderDate)
+    );
+
 
     @Override
     public FeCrmOrder selectById(Long id) {
@@ -83,6 +99,8 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
     @Override
     public PageResult<FeCrmOrder> selectPage(int pageNum, int pageSize, OrderQuery query) {
         LambdaQueryWrapper<FeCrmOrderPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmOrderPO::getId, FeCrmOrderPO::getCreateTime);
         Page<FeCrmOrderPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmOrderConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
@@ -91,6 +109,8 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
     @Override
     public List<FeCrmOrder> selectList(OrderQuery query) {
         LambdaQueryWrapper<FeCrmOrderPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmOrderPO::getId, FeCrmOrderPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream().map(FeCrmOrderConverter::toDomain).toList();
     }
@@ -146,9 +166,7 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
                 .le(query.getDateEnd() != null, FeCrmOrderPO::getOrderDate, query.getDateEnd())
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w.like(FeCrmOrderPO::getOrderNo, query.getKeyword())
                         .or().like(FeCrmOrderPO::getOrderName, query.getKeyword())
-                        .or().like(FeCrmOrderPO::getCustomerName, query.getKeyword()))
-                .orderByDesc(FeCrmOrderPO::getCreateTime)
-                .orderByDesc(FeCrmOrderPO::getId);
+                        .or().like(FeCrmOrderPO::getCustomerName, query.getKeyword()));
         return wrapper;
     }
 }

@@ -27,6 +27,9 @@ public final class FeCrmImportRecordConverter {
         entity.setFailCount(po.getFailCount());
         entity.setStatus(po.getStatus());
         entity.setErrorMsg(po.getErrorMsg());
+        entity.setTemplateKey(po.getTemplateKey());
+        entity.setPreviewPayload(po.getPreviewPayload());
+        entity.setErrorDetail(po.getErrorDetail());
         entity.setCreatorId(po.getCreatorId());
         entity.setCreatorName(po.getCreatorName());
         entity.setDeptId(po.getDeptId());
@@ -54,6 +57,9 @@ public final class FeCrmImportRecordConverter {
         po.setFailCount(entity.getFailCount());
         po.setStatus(entity.getStatus());
         po.setErrorMsg(entity.getErrorMsg());
+        po.setTemplateKey(entity.getTemplateKey());
+        po.setPreviewPayload(entity.getPreviewPayload());
+        po.setErrorDetail(entity.getErrorDetail());
         po.setCreatorId(entity.getCreatorId());
         po.setCreatorName(entity.getCreatorName());
         po.setDeptId(entity.getDeptId());

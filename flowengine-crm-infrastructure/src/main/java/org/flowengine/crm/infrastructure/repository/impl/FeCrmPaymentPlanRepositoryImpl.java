@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
@@ -12,8 +13,10 @@ import org.flowengine.crm.domain.repository.FeCrmPaymentPlanRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmPaymentPlanMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmPaymentPlanPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmPaymentPlanConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -36,6 +39,20 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
 
     /** 列表查询的行数上限：/list 是给下拉框用的，不加上限会把整表拉进内存 */
     private static final int LIST_LIMIT = 1000;
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmPaymentPlanPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("planNo", FeCrmPaymentPlanPO::getPlanNo),
+            Map.entry("planDate", FeCrmPaymentPlanPO::getPlanDate),
+            Map.entry("planAmount", FeCrmPaymentPlanPO::getPlanAmount),
+            Map.entry("receivedAmount", FeCrmPaymentPlanPO::getReceivedAmount),
+            Map.entry("status", FeCrmPaymentPlanPO::getStatus)
+    );
+
 
     @Override
     public FeCrmPaymentPlan selectById(Long id) {
@@ -74,6 +91,8 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
     @Override
     public PageResult<FeCrmPaymentPlan> selectPage(int pageNum, int pageSize, PaymentPlanQuery query) {
         LambdaQueryWrapper<FeCrmPaymentPlanPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmPaymentPlanPO::getId, FeCrmPaymentPlanPO::getPlanDate);
         Page<FeCrmPaymentPlanPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmPaymentPlanConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
@@ -82,6 +101,8 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
     @Override
     public List<FeCrmPaymentPlan> selectList(PaymentPlanQuery query) {
         LambdaQueryWrapper<FeCrmPaymentPlanPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmPaymentPlanPO::getId, FeCrmPaymentPlanPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream()
                 .map(FeCrmPaymentPlanConverter::toDomain)
@@ -131,12 +152,18 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
         LambdaQueryWrapper<FeCrmPaymentPlanPO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FeCrmPaymentPlanPO::getDelFlag, NOT_DELETED);
         if (query == null) {
-            return wrapper.orderByDesc(FeCrmPaymentPlanPO::getPlanDate).orderByAsc(FeCrmPaymentPlanPO::getId);
+            return wrapper;
         }
         wrapper.eq(query.getCustomerId() != null, FeCrmPaymentPlanPO::getCustomerId, query.getCustomerId())
                 .eq(query.getOrderId() != null, FeCrmPaymentPlanPO::getOrderId, query.getOrderId())
+                // 20261030-chenweihua（BP-11）：按本页订单一次性取回款计划，算逾期天数用
+                .in(query.getOrderIds() != null && !query.getOrderIds().isEmpty(),
+                        FeCrmPaymentPlanPO::getOrderId, query.getOrderIds())
                 .eq(query.getOwnerId() != null, FeCrmPaymentPlanPO::getOwnerId, query.getOwnerId())
                 .ge(query.getDateStart() != null, FeCrmPaymentPlanPO::getPlanDate, query.getDateStart())
+                // 20261030-chenweihua（BP-11）：部门（财务域「下属」页签）与回款期次
+                .eq(query.getDeptId() != null, FeCrmPaymentPlanPO::getDeptId, query.getDeptId())
+                .eq(query.getPeriod() != null, FeCrmPaymentPlanPO::getPeriod, query.getPeriod())
                 .le(query.getDateEnd() != null, FeCrmPaymentPlanPO::getPlanDate, query.getDateEnd());
         if (query.getStatuses() != null && !query.getStatuses().isEmpty()) {
             List<String> statuses = new ArrayList<>(query.getStatuses());
@@ -147,12 +174,19 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
         } else if (StringUtils.isNotBlank(query.getStatus())) {
             wrapper.eq(FeCrmPaymentPlanPO::getStatus, query.getStatus());
         }
+
+        // 20261030-chenweihua（BP-11）：逾期筛选 —— 已过计划日且未收齐的期次。
+        // 「未收齐」包含部分回款：只回了一部分也是没回齐。
+        if (Boolean.TRUE.equals(query.getOverdueOnly())) {
+            wrapper.lt(FeCrmPaymentPlanPO::getPlanDate, LocalDate.now())
+                    .ne(FeCrmPaymentPlanPO::getStatus, "received");
+        }
         if (StringUtils.isNotBlank(query.getKeyword())) {
             String keyword = query.getKeyword();
             wrapper.and(w -> w.like(FeCrmPaymentPlanPO::getPlanNo, keyword)
                     .or().like(FeCrmPaymentPlanPO::getCustomerName, keyword)
                     .or().like(FeCrmPaymentPlanPO::getOrderNo, keyword));
         }
-        return wrapper.orderByDesc(FeCrmPaymentPlanPO::getPlanDate).orderByAsc(FeCrmPaymentPlanPO::getId);
+        return wrapper;
     }
 }

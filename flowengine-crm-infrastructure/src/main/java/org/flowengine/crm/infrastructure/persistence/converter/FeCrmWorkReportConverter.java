@@ -31,6 +31,8 @@ public final class FeCrmWorkReportConverter {
         entity.setSubmitterId(po.getSubmitterId());
         entity.setSubmitterName(po.getSubmitterName());
         entity.setDeptId(po.getDeptId());
+        entity.setRecipientId(po.getRecipientId());
+        entity.setRecipientName(po.getRecipientName());
         entity.setSubmitTime(po.getSubmitTime());
         entity.setPeriodStart(po.getPeriodStart());
         entity.setPeriodEnd(po.getPeriodEnd());
@@ -68,6 +70,8 @@ public final class FeCrmWorkReportConverter {
         po.setSubmitterId(entity.getSubmitterId());
         po.setSubmitterName(entity.getSubmitterName());
         po.setDeptId(entity.getDeptId());
+        po.setRecipientId(entity.getRecipientId());
+        po.setRecipientName(entity.getRecipientName());
         po.setSubmitTime(entity.getSubmitTime());
         po.setPeriodStart(entity.getPeriodStart());
         po.setPeriodEnd(entity.getPeriodEnd());

@@ -45,6 +45,12 @@ public class FeCrmWorkReportPO {
 
     private Long deptId;
 
+    /** 接收人 id（BP-13：报告统计「提交给我的」这一档要按它过滤） */
+    private Long recipientId;
+
+    /** 接收人姓名 */
+    private String recipientName;
+
     private LocalDateTime submitTime;
 
     private LocalDate periodStart;

@@ -1,5 +1,6 @@
 package org.flowengine.crm.application.service;
 
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
@@ -9,12 +10,18 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.ApprovalActionCmd;
 import org.flowengine.crm.application.cmd.ApprovalCmd;
+import org.flowengine.crm.application.cmd.CrmApprovalFlowCmd;
+import org.flowengine.crm.application.support.CrmApprovalActorGuard;
+import org.flowengine.crm.domain.apply.CrmApplyFields;
+import org.flowengine.crm.domain.apply.CrmApplyFormValidator;
+import org.flowengine.crm.domain.apply.CrmApplyValidationResult;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmApproval;
 import org.flowengine.crm.domain.entity.FeCrmOrder;
 import org.flowengine.crm.domain.enums.ApprovalActionEnum;
 import org.flowengine.crm.domain.enums.ApprovalBizTypeEnum;
 import org.flowengine.crm.domain.enums.ApprovalStatusEnum;
+import org.flowengine.crm.domain.enums.CrmFlowActionEnum;
 import org.flowengine.crm.domain.enums.OrderStatusEnum;
 import org.flowengine.crm.domain.query.ApprovalQuery;
 import org.flowengine.crm.domain.repository.FeCrmApprovalRepository;
@@ -23,7 +30,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 审批单应用服务。
@@ -47,6 +56,16 @@ public class ApprovalApplicationService {
     private final FeCrmApprovalRepository approvalRepository;
 
     private final FeCrmOrderRepository orderRepository;
+
+    /**
+     * 20261104-chenweihua（BP-04）：审批越权守卫。
+     * 此前本服务只校验「必须在审批中」，不校验「谁在批」——
+     * 于是任何持 crm:approval:approve 的人都能批任意审批单。
+     */
+    private final CrmApprovalActorGuard approvalActorGuard;
+
+    /** 20261104-chenweihua（BP-04）：审批动作轨迹（单据动态区的数据源） */
+    private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
 
     /** 分页上限：超过这个条数的翻页请求一律截断，避免一次拉爆内存 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -111,6 +130,9 @@ public class ApprovalApplicationService {
         approval.setApproveTime(cmd.getApproveTime());
         approval.setApproveRemark(cmd.getApproveRemark());
         approval.setFormData(toJsonText(cmd.getFormData(), "{}"));
+        // 20261103-chenweihua（BP-03）：办公申请单要做表单校验，并把专有字段落到真实列上 ——
+        // 此前是零校验透传，前端传什么存什么。
+        CrmApplyFields.apply(approval, validateForm(cmd.getBizType(), cmd.getFormData()).getFields());
         fillAuditFields(approval);
         approvalRepository.insert(approval);
         return approval.getId();
@@ -168,6 +190,10 @@ public class ApprovalApplicationService {
         }
         if (cmd.getFormData() != null) {
             approval.setFormData(toJsonText(cmd.getFormData(), approval.getFormData()));
+            // 20261103-chenweihua（BP-03）：表单变了就重新校验并重写申请单专有列 ——
+            // 只改表单快照不改列，列表上的「请假类型 / 请假天数」就与详情页对不上。
+            String bizType = StringUtils.isNotBlank(cmd.getBizType()) ? cmd.getBizType() : approval.getBizType();
+            CrmApplyFields.apply(approval, validateForm(bizType, cmd.getFormData()).getFields());
         }
         approval.setUpdateBy(currentUserId());
         approvalRepository.update(approval);
@@ -198,12 +224,16 @@ public class ApprovalApplicationService {
                     + "」不在审批中，不能审批");
         }
         ApprovalActionEnum action = requireAction(cmd);
+        // 20261104-chenweihua（BP-04）：审批人身份校验（此前这里完全没有）。
+        approvalActorGuard.assertCanApprove(approval, currentUserId(), "审批单");
         approval.setStatus(action.getCode());
         approval.setApproveTime(LocalDateTime.now());
         approval.setApproveRemark(cmd.getRemark());
         approval.setUpdateBy(currentUserId());
         approvalRepository.update(approval);
         syncLinkedOrder(approval, action.getCode());
+        // 20261104-chenweihua（BP-04）：写审批轨迹
+        recordFlow(approval, toFlowAction(action), ApprovalStatusEnum.APPROVING.getCode(), action.getCode(), cmd.getRemark());
     }
 
     /**
@@ -221,11 +251,54 @@ public class ApprovalApplicationService {
             throw new ServiceException("审批单当前状态「" + (current == null ? approval.getStatus() : current.getLabel())
                     + "」不在审批中，不能撤销");
         }
+        // 20261104-chenweihua（BP-04）：撤销是**申请人自己**的动作 ——
+        // 审批人无权替申请人撤回，否则「撤回」与「否决」在审计时分不开。
+        approvalActorGuard.assertCanRevoke(approval, currentUserId(), "审批单");
         approval.setStatus(ApprovalStatusEnum.REVOKED.getCode());
         approval.setApproveTime(LocalDateTime.now());
         approval.setUpdateBy(currentUserId());
         approvalRepository.update(approval);
         syncLinkedOrder(approval, ApprovalStatusEnum.REVOKED.getCode());
+        // 20261104-chenweihua（BP-04）：写审批轨迹
+        recordFlow(approval, CrmFlowActionEnum.REVOKE.getCode(),
+                ApprovalStatusEnum.APPROVING.getCode(), ApprovalStatusEnum.REVOKED.getCode(), null);
+    }
+
+    /**
+     * 写一条审批轨迹（BP-04）。
+     *
+     * <p>审批单的 biz_type 可能覆盖多个域，轨迹的 biz_type 直接沿用审批单的，
+     * 这样单据详情页按 (biz_type, biz_id) 取轨迹时能一次取全。
+     */
+    private void recordFlow(FeCrmApproval approval, String action, String fromStatus, String toStatus, String remark) {
+        if (approval.getBizId() == null) {
+            return;
+        }
+        CrmApprovalFlowCmd cmd = new CrmApprovalFlowCmd();
+        cmd.setApprovalId(approval.getId());
+        cmd.setBizType(approval.getBizType());
+        cmd.setBizId(approval.getBizId());
+        cmd.setAction(action);
+        cmd.setFromStatus(fromStatus);
+        cmd.setToStatus(toStatus);
+        cmd.setRemark(remark);
+        approvalFlowApplicationService.record(cmd);
+    }
+
+    /**
+     * 审批结果 → 轨迹动作（BP-04）。
+     *
+     * <p>approved / rejected / returned 是「结果落在哪个状态」，
+     * approve / reject / return 是「发生了什么动作」，两套词不能混用。
+     */
+    private String toFlowAction(ApprovalActionEnum action) {
+        if (action == ApprovalActionEnum.APPROVED) {
+            return CrmFlowActionEnum.APPROVE.getCode();
+        }
+        if (action == ApprovalActionEnum.REJECTED) {
+            return CrmFlowActionEnum.REJECT.getCode();
+        }
+        return CrmFlowActionEnum.RETURN.getCode();
     }
 
     /**
@@ -305,6 +378,55 @@ public class ApprovalApplicationService {
             log.warn("jsonb 内容序列化失败：{}", e.getMessage());
             throw new ServiceException("表单快照格式不正确");
         }
+    }
+
+    /**
+     * 办公申请单表单校验（BP-03）。
+     *
+     * <p>校验不通过时把错误清单合成一句话抛出去 —— 前端直接显示，
+     * 不用让人自己去猜「到底哪里填错了」。
+     */
+    private CrmApplyValidationResult validateForm(String bizType, Object formData) {
+        CrmApplyValidationResult result = CrmApplyFormValidator.validate(bizType, toFormMap(formData));
+        if (!result.valid()) {
+            throw new ServiceException(String.join("；", result.getErrors()));
+        }
+        return result;
+    }
+
+    /**
+     * 表单内容转成 Map。
+     *
+     * <p>20261103-chenweihua：前端按契约 §2.1 提交的是对象，
+     * 但历史数据里也可能已是 JSON 文本 —— 两种都认，都认不出就报错，
+     * 不把半截内容当空表单放过去（那等于放过了所有校验）。
+     */
+    private Map<String, Object> toFormMap(Object value) {
+        if (value == null) {
+            return Map.of();
+        }
+        if (value instanceof Map<?, ?> map) {
+            Map<String, Object> result = new LinkedHashMap<>();
+            map.forEach((key, item) -> result.put(String.valueOf(key), item));
+            return result;
+        }
+        if (value instanceof String text) {
+            if (StringUtils.isBlank(text)) {
+                return Map.of();
+            }
+            try {
+                JSONObject parsed = JSONUtil.parseObj(text);
+                Map<String, Object> result = new LinkedHashMap<>();
+                for (String key : parsed.keySet()) {
+                    result.put(key, parsed.get(key));
+                }
+                return result;
+            } catch (Exception e) {
+                log.warn("表单快照解析失败：{}", e.getMessage());
+                throw new ServiceException("表单快照格式不正确");
+            }
+        }
+        throw new ServiceException("表单快照格式不正确");
     }
 
     /** 落库前的审计字段 */

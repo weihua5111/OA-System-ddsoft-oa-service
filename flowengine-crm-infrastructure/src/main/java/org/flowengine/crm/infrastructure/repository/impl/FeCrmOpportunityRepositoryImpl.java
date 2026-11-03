@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
@@ -12,9 +13,11 @@ import org.flowengine.crm.domain.repository.FeCrmOpportunityRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmOpportunityMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmOpportunityPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmOpportunityConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -43,6 +46,20 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
 
     /** 列表接口的条数上限，防止下拉框被十万条商机拖垮 */
     private static final int LIST_LIMIT = 200;
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmOpportunityPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("oppName", FeCrmOpportunityPO::getOppName),
+            Map.entry("customerName", FeCrmOpportunityPO::getCustomerName),
+            Map.entry("amount", FeCrmOpportunityPO::getAmount),
+            Map.entry("lastFollowupTime", FeCrmOpportunityPO::getLastFollowupTime),
+            Map.entry("expectedCloseDate", FeCrmOpportunityPO::getExpectedCloseDate)
+    );
+
 
     @Override
     public FeCrmOpportunity selectById(Long id) {
@@ -83,6 +100,8 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
     @Override
     public PageResult<FeCrmOpportunity> selectPage(int pageNum, int pageSize, OpportunityQuery query) {
         LambdaQueryWrapper<FeCrmOpportunityPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmOpportunityPO::getId, FeCrmOpportunityPO::getCreateTime);
         Page<FeCrmOpportunityPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmOpportunityConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
@@ -91,6 +110,8 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
     @Override
     public List<FeCrmOpportunity> selectList(OpportunityQuery query) {
         LambdaQueryWrapper<FeCrmOpportunityPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmOpportunityPO::getId, FeCrmOpportunityPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream().map(FeCrmOpportunityConverter::toDomain).toList();
     }
@@ -141,15 +162,37 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
                 .eq(query.getCustomerId() != null, FeCrmOpportunityPO::getCustomerId, query.getCustomerId())
                 .eq(StringUtils.isNotBlank(query.getStage()), FeCrmOpportunityPO::getStage, query.getStage())
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmOpportunityPO::getStatus, query.getStatus())
-                .ge(query.getDateStart() != null, FeCrmOpportunityPO::getExpectedCloseDate, query.getDateStart())
-                .le(query.getDateEnd() != null, FeCrmOpportunityPO::getExpectedCloseDate, query.getDateEnd())
+                // 20261030-chenweihua（BP-09）：来源 / 分类 / 类型三列是原型主筛选位与高级搜索面板的必备项
+                .eq(StringUtils.isNotBlank(query.getSource()), FeCrmOpportunityPO::getSource, query.getSource())
+                .eq(StringUtils.isNotBlank(query.getCategory()), FeCrmOpportunityPO::getCategory, query.getCategory())
+                .eq(StringUtils.isNotBlank(query.getOppType()), FeCrmOpportunityPO::getOppType, query.getOppType())
+                // 20261030-chenweihua（BP-09）：获取日期落在 create_time，
+                // 预计签单日期落在 expected_close_date —— 两个日期位各落各的列，不能混用
+                .ge(query.getDateStart() != null, FeCrmOpportunityPO::getCreateTime,
+                        query.getDateStart() == null ? null : query.getDateStart().atStartOfDay())
+                .le(query.getDateEnd() != null, FeCrmOpportunityPO::getCreateTime,
+                        query.getDateEnd() == null ? null : LocalDateTime.of(query.getDateEnd(), LocalTime.MAX))
+                .ge(query.getExpectedCloseStart() != null, FeCrmOpportunityPO::getExpectedCloseDate,
+                        query.getExpectedCloseStart())
+                .le(query.getExpectedCloseEnd() != null, FeCrmOpportunityPO::getExpectedCloseDate,
+                        query.getExpectedCloseEnd())
                 .ge(query.getAmountMin() != null, FeCrmOpportunityPO::getAmount, query.getAmountMin())
                 .le(query.getAmountMax() != null, FeCrmOpportunityPO::getAmount, query.getAmountMax())
+                // 20261030-chenweihua（BP-09）：成交机率区间
+                .ge(query.getProbabilityMin() != null, FeCrmOpportunityPO::getProbability, query.getProbabilityMin())
+                .le(query.getProbabilityMax() != null, FeCrmOpportunityPO::getProbability, query.getProbabilityMax())
+                // 20261030-chenweihua（BP-09）：最后跟进 / 下次跟进区间
+                .ge(query.getLastFollowupStart() != null, FeCrmOpportunityPO::getLastFollowupTime,
+                        query.getLastFollowupStart())
+                .le(query.getLastFollowupEnd() != null, FeCrmOpportunityPO::getLastFollowupTime,
+                        query.getLastFollowupEnd())
+                .ge(query.getNextFollowupStart() != null, FeCrmOpportunityPO::getNextFollowupTime,
+                        query.getNextFollowupStart())
+                .le(query.getNextFollowupEnd() != null, FeCrmOpportunityPO::getNextFollowupTime,
+                        query.getNextFollowupEnd())
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w.like(FeCrmOpportunityPO::getOppNo, query.getKeyword())
                         .or().like(FeCrmOpportunityPO::getOppName, query.getKeyword())
-                        .or().like(FeCrmOpportunityPO::getCustomerName, query.getKeyword()))
-                .orderByDesc(FeCrmOpportunityPO::getCreateTime)
-                .orderByDesc(FeCrmOpportunityPO::getId);
+                        .or().like(FeCrmOpportunityPO::getCustomerName, query.getKeyword()));
         return wrapper;
     }
 }

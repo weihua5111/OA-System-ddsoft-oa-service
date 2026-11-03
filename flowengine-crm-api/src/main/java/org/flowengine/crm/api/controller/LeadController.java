@@ -9,8 +9,10 @@ import org.flowengine.crm.application.cmd.LeadCmd;
 import org.flowengine.crm.application.cmd.LeadTransferCmd;
 import org.flowengine.crm.application.service.LeadApplicationService;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmLead;
 import org.flowengine.crm.domain.query.LeadQuery;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -103,5 +106,30 @@ public class LeadController {
     public R<Void> transfer(@PathVariable Long id, @RequestBody LeadTransferCmd cmd) {
         leadService.transfer(id, cmd);
         return R.ok();
+    }
+
+    /**
+     * 线索操作日志（BP-12）。
+     *
+     * <p>原型《线索详情》的「操作日志」页签用这个接口。
+     * 权限沿用 {@code crm:lead:query} —— 能看线索详情就能看它的日志，
+     * 日志里没有比线索详情更多的敏感信息。
+     *
+     * @param id        线索主键
+     * @param pageNum   页码
+     * @param pageSize  每页条数
+     * @param timeStart 变更时间下界（含，yyyy-MM-dd HH:mm:ss），可空
+     * @param timeEnd   变更时间上界（含，yyyy-MM-dd HH:mm:ss），可空
+     */
+    @SaCheckPermission("crm:lead:query")
+    @GetMapping("/{id}/op-log")
+    public R<PageResultVO<FeCrmBizChangeLog>> opLog(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeStart,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeEnd) {
+        PageResult<FeCrmBizChangeLog> result = leadService.opLog(id, pageNum, pageSize, timeStart, timeEnd);
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
     }
 }

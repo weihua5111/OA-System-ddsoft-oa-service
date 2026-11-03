@@ -6,12 +6,17 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.crm.application.cmd.CrmApprovalFlowCmd;
+import org.flowengine.crm.application.cmd.CrmDocDetailCmd;
 import org.flowengine.crm.application.cmd.WorkOrderCmd;
 import org.flowengine.crm.application.cmd.WorkOrderFinishCmd;
 import org.flowengine.crm.application.cmd.WorkOrderReturnCmd;
 import org.flowengine.crm.application.cmd.WorkOrderTransferCmd;
+import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmWorkOrder;
+import org.flowengine.crm.domain.enums.CrmDocDomainEnum;
+import org.flowengine.crm.domain.enums.CrmFlowActionEnum;
 import org.flowengine.crm.domain.enums.WorkOrderPriorityEnum;
 import org.flowengine.crm.domain.enums.WorkOrderStatusEnum;
 import org.flowengine.crm.domain.enums.WorkOrderTypeEnum;
@@ -41,6 +46,15 @@ import java.util.List;
 public class WorkOrderApplicationService {
 
     private final FeCrmWorkOrderRepository workOrderRepository;
+
+    /**
+     * 20261104-chenweihua（BP-04）：工单操作流水。
+     * 工单详情页的动态区此前只能写死文案（「待后端补流水表后才能逐条还原」）。
+     */
+    private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
+
+    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 操作轨迹） */
+    private final CrmDocDetailApplicationService docDetailApplicationService;
 
     /** 分页上限：防止前端传 pageSize=100000 把整表拖出来 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -74,6 +88,23 @@ public class WorkOrderApplicationService {
     /** 工单详情，不存在抛业务异常 */
     public FeCrmWorkOrder detail(Long id) {
         return requireExists(id);
+    }
+
+    /**
+     * 单据详情（BP-04）：工单主体 + 状态 + 可执行动作 + 操作轨迹。
+     *
+     * <p>20261104-chenweihua：工单没有审批单，所以轨迹为空数组而不是 null；
+     * 可执行动作按工单状态机（pending / returned / finished）给出。
+     */
+    public CrmDocDetailVO docDetail(Long id) {
+        FeCrmWorkOrder workOrder = requireExists(id);
+        CrmDocDetailCmd cmd = new CrmDocDetailCmd();
+        cmd.setDomain(CrmDocDomainEnum.WORK_ORDER);
+        cmd.setDocId(workOrder.getId());
+        cmd.setStatus(workOrder.getStatus());
+        cmd.setDoc(workOrder);
+        cmd.setOwnerId(workOrder.getCreatorId());
+        return docDetailApplicationService.build(cmd);
     }
 
     /**
@@ -185,6 +216,10 @@ public class WorkOrderApplicationService {
         exist.setFinishTime(LocalDateTime.now());
         exist.setProcessResult(cmd == null ? null : cmd.getResult());
         workOrderRepository.update(exist);
+        // 20261104-chenweihua（BP-04）：记操作轨迹（工单动态区）
+        recordFlow(exist, CrmFlowActionEnum.FINISH.getCode(),
+                WorkOrderStatusEnum.PENDING.getCode(), WorkOrderStatusEnum.FINISHED.getCode(),
+                cmd == null ? null : cmd.getResult());
     }
 
     /**
@@ -200,6 +235,10 @@ public class WorkOrderApplicationService {
         exist.setStatus(WorkOrderStatusEnum.RETURNED.getCode());
         exist.setRemark(cmd == null ? null : cmd.getRemark());
         workOrderRepository.update(exist);
+        // 20261104-chenweihua（BP-04）：记操作轨迹（工单动态区）
+        recordFlow(exist, CrmFlowActionEnum.RETURN_ORDER.getCode(),
+                WorkOrderStatusEnum.PENDING.getCode(), WorkOrderStatusEnum.RETURNED.getCode(),
+                cmd == null ? null : cmd.getRemark());
     }
 
     /**
@@ -221,6 +260,26 @@ public class WorkOrderApplicationService {
         exist.setHandlerName(cmd.getHandlerName());
         exist.setRemark(appendRemark(exist.getRemark(), cmd.getRemark()));
         workOrderRepository.update(exist);
+        // 20261104-chenweihua（BP-04）：记操作轨迹（转办不改状态，前后状态相同）
+        recordFlow(exist, CrmFlowActionEnum.TRANSFER_HANDLER.getCode(),
+                current.getCode(), current.getCode(),
+                "转交给 " + cmd.getHandlerName() + (cmd.getRemark() == null ? "" : "：" + cmd.getRemark()));
+    }
+
+    /**
+     * 记一条工单操作轨迹（BP-04）。
+     *
+     * <p>工单没有审批单，所以 approvalId 留空；bizType 用 work_order。
+     */
+    private void recordFlow(FeCrmWorkOrder workOrder, String action, String fromStatus, String toStatus, String remark) {
+        CrmApprovalFlowCmd cmd = new CrmApprovalFlowCmd();
+        cmd.setBizType(CrmDocDomainEnum.WORK_ORDER.getCode());
+        cmd.setBizId(workOrder.getId());
+        cmd.setAction(action);
+        cmd.setFromStatus(fromStatus);
+        cmd.setToStatus(toStatus);
+        cmd.setRemark(remark);
+        approvalFlowApplicationService.record(cmd);
     }
 
     /** 状态流转合法性判定 */

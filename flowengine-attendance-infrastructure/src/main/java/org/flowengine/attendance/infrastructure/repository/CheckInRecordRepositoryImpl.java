@@ -1,5 +1,7 @@
 package org.flowengine.attendance.infrastructure.repository;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.attendance.domain.model.entity.CheckInRecord;
 import org.flowengine.attendance.domain.repository.CheckInRecordRepository;
@@ -51,6 +53,28 @@ public class CheckInRecordRepositoryImpl implements CheckInRecordRepository {
     @Override
     public List<CheckInRecord> findByDeptIdAndDateRange(Long deptId, String startDate, String endDate) {
         List<CheckInRecordPO> list = checkInMapper.findByDeptIdAndDateRange(deptId, startDate, endDate);
+        return list.stream().map(this::convertToEntity).toList();
+    }
+
+    @Override
+    public List<CheckInRecord> findByDateRangeForStatistics(Long deptId, Long userId, String startDate, String endDate,
+                                                             int limit) {
+        LambdaQueryWrapper<CheckInRecordPO> wrapper = new LambdaQueryWrapper<>();
+        // check_in_date 是 yyyy-MM-dd 的字符串列，字典序与时间序一致，直接做范围比较即可
+        wrapper.ge(startDate != null && !startDate.isBlank(), CheckInRecordPO::getCheckInDate, startDate)
+                .le(endDate != null && !endDate.isBlank(), CheckInRecordPO::getCheckInDate, endDate)
+                .eq(deptId != null, CheckInRecordPO::getDeptId, deptId)
+                .eq(userId != null, CheckInRecordPO::getUserId, userId)
+                // 排序键与日汇总查询保持一致（人员优先）：两边都用同一个行数上限截断时，
+                // 覆盖到的是同一批人，不会出现「有人有明细却缺日汇总」的半截数据
+                .orderByAsc(CheckInRecordPO::getUserId)
+                .orderByAsc(CheckInRecordPO::getCheckInDate)
+                .orderByAsc(CheckInRecordPO::getCheckInTime);
+        // 行数上限交给 Page 承载：LIMIT 由 MyBatis-Plus 的 PaginationInnerInterceptor 追加，
+        // 不写 @Select 也不拼裸 SQL；关掉 count 查询避免为了一次取数多打一条 COUNT
+        Page<CheckInRecordPO> page = new Page<>(1, Math.max(limit, 1));
+        page.setSearchCount(false);
+        List<CheckInRecordPO> list = checkInMapper.selectPage(page, wrapper).getRecords();
         return list.stream().map(this::convertToEntity).toList();
     }
 

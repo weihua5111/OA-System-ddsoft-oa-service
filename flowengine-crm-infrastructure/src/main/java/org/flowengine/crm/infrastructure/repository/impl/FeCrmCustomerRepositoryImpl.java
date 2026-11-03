@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.apache.ibatis.executor.BatchResult;
@@ -14,6 +15,7 @@ import org.flowengine.crm.domain.repository.FeCrmCustomerRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmCustomerMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmCustomerPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmCustomerConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -39,8 +41,26 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
     private static final String NOT_DELETED = "0";
     private static final String DELETED = "1";
 
+    /** 垃圾客户池标记：1 在垃圾池里 */
+    private static final String TRASH_FLAG_ON = "1";
+
     /** 列表查询的兜底上限：调用方应自行收敛条数，这里再兜一层防止全表拉取 */
     private static final int LIST_LIMIT = 1000;
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmCustomerPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("customerName", FeCrmCustomerPO::getCustomerName),
+            Map.entry("status", FeCrmCustomerPO::getStatus),
+            Map.entry("level", FeCrmCustomerPO::getLevel),
+            Map.entry("lastFollowupTime", FeCrmCustomerPO::getLastFollowupTime),
+            Map.entry("followupCount", FeCrmCustomerPO::getFollowupCount),
+            Map.entry("protectExpireDate", FeCrmCustomerPO::getProtectExpireDate)
+    );
+
 
     @Override
     public FeCrmCustomer selectById(Long id) {
@@ -80,8 +100,8 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
     @Override
     public PageResult<FeCrmCustomer> selectPage(int pageNum, int pageSize, CustomerQuery query) {
         LambdaQueryWrapper<FeCrmCustomerPO> wrapper = buildWrapper(query);
-        wrapper.orderByDesc(FeCrmCustomerPO::getCreateTime)
-                .orderByAsc(FeCrmCustomerPO::getId);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmCustomerPO::getId, FeCrmCustomerPO::getCreateTime);
         Page<FeCrmCustomerPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmCustomerConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
@@ -90,10 +110,24 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
     @Override
     public List<FeCrmCustomer> selectList(CustomerQuery query) {
         LambdaQueryWrapper<FeCrmCustomerPO> wrapper = buildWrapper(query);
-        wrapper.orderByDesc(FeCrmCustomerPO::getCreateTime)
-                .orderByAsc(FeCrmCustomerPO::getId)
-                .last("LIMIT " + LIST_LIMIT);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmCustomerPO::getId, FeCrmCustomerPO::getCreateTime);
+        wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream().map(FeCrmCustomerConverter::toDomain).toList();
+    }
+
+    @Override
+    public FeCrmCustomer selectByCustomerName(String customerName) {
+        if (StringUtils.isBlank(customerName)) {
+            return null;
+        }
+        LambdaQueryWrapper<FeCrmCustomerPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeCrmCustomerPO::getCustomerName, customerName.trim())
+                .eq(FeCrmCustomerPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FeCrmCustomerPO::getId)
+                .last("LIMIT 1");
+        FeCrmCustomerPO po = mapper.selectOne(wrapper);
+        return po == null ? null : FeCrmCustomerConverter.toDomain(po);
     }
 
     @Override
@@ -185,6 +219,11 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
                 .eq(query.getIsPublic() != null, FeCrmCustomerPO::getIsPublic, CrmFlagSupport.toFlag(query.getIsPublic()))
                 .eq(query.getIsKey() != null, FeCrmCustomerPO::getIsKey, CrmFlagSupport.toFlag(query.getIsKey()))
                 .eq(query.getProtectFlag() != null, FeCrmCustomerPO::getProtectFlag, CrmFlagSupport.toFlag(query.getProtectFlag()))
+                // 20261103-chenweihua（BP-10）：垃圾客户只出现在垃圾客户页 ——
+                // 不显式指定 isTrash 时一律排除，否则「我的客户」列表里会混进已作废的客户，
+                // 同一批客户在两个页签里各出现一次，条数还都对不上。
+                .eq(query.getIsTrash() != null, FeCrmCustomerPO::getIsTrash, CrmFlagSupport.toFlag(query.getIsTrash()))
+                .ne(query.getIsTrash() == null, FeCrmCustomerPO::getIsTrash, TRASH_FLAG_ON)
                 .eq(query.getOwnerId() != null, FeCrmCustomerPO::getOwnerId, query.getOwnerId())
                 .eq(query.getDeptId() != null, FeCrmCustomerPO::getDeptId, query.getDeptId())
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w

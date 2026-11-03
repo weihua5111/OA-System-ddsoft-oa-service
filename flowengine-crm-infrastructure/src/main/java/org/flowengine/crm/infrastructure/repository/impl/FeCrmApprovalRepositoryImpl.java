@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
@@ -12,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmApprovalRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmApprovalMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmApprovalPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmApprovalConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -44,6 +46,38 @@ public class FeCrmApprovalRepositoryImpl implements FeCrmApprovalRepository {
 
     /** 列表接口的条数上限，防止下拉框被十万条审批单拖垮 */
     private static final int LIST_LIMIT = 200;
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmApprovalPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("applyTime", FeCrmApprovalPO::getApplyTime),
+            Map.entry("approveTime", FeCrmApprovalPO::getApproveTime),
+            Map.entry("status", FeCrmApprovalPO::getStatus),
+            Map.entry("bizAmount", FeCrmApprovalPO::getBizAmount),
+            Map.entry("applicantName", FeCrmApprovalPO::getApplicantName),
+            // 20261103-chenweihua（BP-03）：办公申请单专有列也进排序白名单 ——
+            // 原型的每一列表头都能排序，这些列此前只存在于 jsonb 里，排序做不了。
+            Map.entry("leaveType", FeCrmApprovalPO::getLeaveType),
+            Map.entry("leaveDays", FeCrmApprovalPO::getLeaveDays),
+            Map.entry("leaveReason", FeCrmApprovalPO::getLeaveReason),
+            Map.entry("travelDays", FeCrmApprovalPO::getTravelDays),
+            Map.entry("travelReason", FeCrmApprovalPO::getTravelReason),
+            Map.entry("travelBudget", FeCrmApprovalPO::getTravelBudget),
+            Map.entry("loanType", FeCrmApprovalPO::getLoanType),
+            Map.entry("loanAmount", FeCrmApprovalPO::getLoanAmount),
+            Map.entry("loanReason", FeCrmApprovalPO::getLoanReason),
+            Map.entry("urgency", FeCrmApprovalPO::getUrgency),
+            Map.entry("instructContent", FeCrmApprovalPO::getInstructContent),
+            Map.entry("visitCustomer", FeCrmApprovalPO::getVisitCustomer),
+            Map.entry("visitReason", FeCrmApprovalPO::getVisitReason),
+            Map.entry("visitTime", FeCrmApprovalPO::getVisitTime),
+            Map.entry("startTime", FeCrmApprovalPO::getStartTime),
+            Map.entry("endTime", FeCrmApprovalPO::getEndTime)
+    );
+
 
     @Override
     public FeCrmApproval selectById(Long id) {
@@ -84,6 +118,8 @@ public class FeCrmApprovalRepositoryImpl implements FeCrmApprovalRepository {
     @Override
     public PageResult<FeCrmApproval> selectPage(int pageNum, int pageSize, ApprovalQuery query) {
         LambdaQueryWrapper<FeCrmApprovalPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmApprovalPO::getId, FeCrmApprovalPO::getApplyTime);
         Page<FeCrmApprovalPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmApprovalConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
@@ -92,6 +128,8 @@ public class FeCrmApprovalRepositoryImpl implements FeCrmApprovalRepository {
     @Override
     public List<FeCrmApproval> selectList(ApprovalQuery query) {
         LambdaQueryWrapper<FeCrmApprovalPO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmApprovalPO::getId, FeCrmApprovalPO::getApplyTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream().map(FeCrmApprovalConverter::toDomain).toList();
     }
@@ -147,10 +185,26 @@ public class FeCrmApprovalRepositoryImpl implements FeCrmApprovalRepository {
                         query.getDateStart() == null ? null : query.getDateStart().atStartOfDay())
                 .le(query.getDateEnd() != null, FeCrmApprovalPO::getApplyTime,
                         query.getDateEnd() == null ? null : query.getDateEnd().atTime(LocalTime.MAX))
+                // 20261103-chenweihua（BP-03）：审批时间区间（九张审批页都有这个筛选位）
+                .ge(query.getApproveDateStart() != null, FeCrmApprovalPO::getApproveTime,
+                        query.getApproveDateStart() == null ? null : query.getApproveDateStart().atStartOfDay())
+                .le(query.getApproveDateEnd() != null, FeCrmApprovalPO::getApproveTime,
+                        query.getApproveDateEnd() == null ? null : query.getApproveDateEnd().atTime(LocalTime.MAX))
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w.like(FeCrmApprovalPO::getSerialNo, query.getKeyword())
                         .or().like(FeCrmApprovalPO::getBizName, query.getKeyword()))
-                .orderByDesc(FeCrmApprovalPO::getApplyTime)
-                .orderByDesc(FeCrmApprovalPO::getId);
+                // 20261103-chenweihua（BP-03）：办公申请单专有筛选位。
+                // 等值位用 eq，文本位用 like —— 原型的筛选语义就是「等于」与「包含」。
+                .eq(StringUtils.isNotBlank(query.getLeaveType()), FeCrmApprovalPO::getLeaveType, query.getLeaveType())
+                .eq(query.getLeaveDays() != null, FeCrmApprovalPO::getLeaveDays, query.getLeaveDays())
+                .like(StringUtils.isNotBlank(query.getLeaveReason()), FeCrmApprovalPO::getLeaveReason, query.getLeaveReason())
+                .eq(query.getTravelDays() != null, FeCrmApprovalPO::getTravelDays, query.getTravelDays())
+                .like(StringUtils.isNotBlank(query.getTravelReason()), FeCrmApprovalPO::getTravelReason, query.getTravelReason())
+                .eq(StringUtils.isNotBlank(query.getLoanType()), FeCrmApprovalPO::getLoanType, query.getLoanType())
+                .eq(StringUtils.isNotBlank(query.getUrgency()), FeCrmApprovalPO::getUrgency, query.getUrgency())
+                .like(StringUtils.isNotBlank(query.getInstructContent()), FeCrmApprovalPO::getInstructContent,
+                        query.getInstructContent())
+                .like(StringUtils.isNotBlank(query.getVisitCustomer()), FeCrmApprovalPO::getVisitCustomer,
+                        query.getVisitCustomer());
         return wrapper;
     }
 }

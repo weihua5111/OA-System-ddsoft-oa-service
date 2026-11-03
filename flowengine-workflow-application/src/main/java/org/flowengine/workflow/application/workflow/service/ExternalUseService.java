@@ -38,6 +38,19 @@ public class ExternalUseService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ExternalUseService.class);
 
+    /**
+     * 20261102-新增：fe_wf_model.id 的形态判据（1~19 位纯数字）。
+     * 匿名入参既可能是 Flowable 定义 id（含冒号），也可能是模型主键，靠这个区分走哪条解析分支。
+     */
+    private static final java.util.regex.Pattern MODEL_ID_PATTERN =
+            java.util.regex.Pattern.compile("\\d{1,19}");
+
+    /**
+     * 20261102-新增：老数据里 proc_info.modelid 的哨兵值。
+     * 历史发布实现没有回填真实模型主键，统一写成 '-1'，导致按 modelid 查模型永远落空。
+     */
+    private static final String LEGACY_MODEL_ID = "-1";
+
     private final ProcInfoMapper procInfoMapper;
     private final ModelMapper modelMapper;
     private final ProcessApplicationService processApplicationService;
@@ -97,16 +110,10 @@ public class ExternalUseService {
         ExternalConfigPO config = validateApiKey(dto.getApiKey());
         validateProcAccess(config, dto.getProcId());
 
-        // 2. 验证流程存在
+        // 2. 验证流程存在（对接方传的就是 fe_wf_proc_info.proc_id，不做 modelId 兼容解析，保持原语义）
         ProcInfoPO procInfo = procInfoMapper.selectByProcId(dto.getProcId());
         if (procInfo == null) {
             throw new WorkflowBusinessException("流程不存在");
-        }
-
-        // 3. 验证模型存在
-        ModelPO model = modelMapper.selectByModelId(procInfo.getModelid());
-        if (model == null) {
-            throw new WorkflowBusinessException("流程模型不存在");
         }
 
         // 3. 使用游客身份或指定用户启动流程
@@ -115,11 +122,70 @@ public class ExternalUseService {
             loginName = "guest"; // 默认游客
         }
 
-        // 4. 构建流程变量
-        Map<String, Object> variables = dto.getVariables();
-        if (variables == null) {
-            variables = new HashMap<>();
+        // 4. 这条通道有 apiKey 鉴权，对接方自带的流程变量原样透传
+        return doStart(dto, procInfo, loginName, dto.getVariables());
+    }
+
+    /**
+     * 20261102-新增：外部**匿名**发起流程 —— 流程定义勾了「外部使用」后，
+     * 列表上展示的那条新建流程 URL 免登录就能提交本流程。
+     *
+     * 与 {@link #startProcess}（apiKey 对接通道）的三点差异就是这个接口的安全边界，改动时务必保持：
+     *   1. 不校验 apiKey，改为校验该流程的 fe_wf_model.external_use 开关，未开启一律拒绝；
+     *      Controller 侧靠 @SaIgnore 免登录放行，只开放本方法这一条路径。
+     *   2. 发起人固定 guest，忽略调用方传的 loginName，防止匿名冒充内部员工
+     *      （starter 还参与 flowStarter 类型的审批人解析，一旦被伪造就能把待办指向任意账号）。
+     *   3. 整体丢弃调用方的 variables，只接受 applicantName / applicantPhone 两个**固定键**：
+     *      流程变量能左右网关分支与审批人解析，对匿名访客放开等于把审批流交出去。
+     *      同理忽略外部传来的 businessKey（它会参与实例查询与 Flowable 业务键关联）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> startProcessAnonymous(ExternalStartDTO dto) {
+        log.info("外部匿名启动流程: procId={}", dto.getProcId());
+
+        ProcInfoPO procInfo = resolveProcInfo(dto.getProcId());
+        assertExternalUseEnabled(procInfo);
+
+        // 匿名提交的文本一律收敛长度：这些值要落 inst_info 与 Flowable 变量，
+        // 超长会直接被数据库打回成 500，对外页面不应该出现那种失败。
+        String title = clipText(dto.getTitle(), 200);
+        if (title == null) {
+            throw new WorkflowBusinessException("申请标题不能为空");
         }
+        dto.setTitle(title);
+        dto.setBusinessKey(null);
+
+        Map<String, Object> variables = new HashMap<>(2);
+        String applicantName = clipText(dto.getApplicantName(), 64);
+        String applicantPhone = clipText(dto.getApplicantPhone(), 32);
+        if (applicantName != null) {
+            variables.put("applicantName", applicantName);
+        }
+        if (applicantPhone != null) {
+            variables.put("applicantPhone", applicantPhone);
+        }
+
+        return doStart(dto, procInfo, "guest", variables);
+    }
+
+    /**
+     * 启动流程实例的公共实现（apiKey 对接通道与匿名发起通道共用）。
+     *
+     * @param procInfo  已解析并校验过的流程定义信息；落库与返回一律以它的 procId/procKey/modelid 为准，
+     *                  这样匿名通道传 model.id 时也不会把「查询用的 id」写进 inst_info.proc_id
+     * @param loginName 发起人账号（匿名通道固定 guest）
+     * @param extraVars 允许写入的流程变量；null 表示不接受任何外部变量
+     */
+    private Map<String, Object> doStart(ExternalStartDTO dto, ProcInfoPO procInfo,
+                                        String loginName, Map<String, Object> extraVars) {
+        // 验证模型存在
+        ModelPO model = modelMapper.selectByModelId(procInfo.getModelid());
+        if (model == null) {
+            throw new WorkflowBusinessException("流程模型不存在");
+        }
+
+        // 构建流程变量
+        Map<String, Object> variables = extraVars != null ? extraVars : new HashMap<>();
         // 设置发起人
         variables.put("starter", loginName);
         variables.put("businessKey", dto.getBusinessKey());
@@ -149,7 +215,7 @@ public class ExternalUseService {
         InstInfoPO instInfo = new InstInfoPO();
         instInfo.setInstId(processInstance != null ? processInstance.getId() : UUID.randomUUID().toString());
         instInfo.setName(dto.getTitle());
-        instInfo.setProcId(dto.getProcId());
+        instInfo.setProcId(procInfo.getProcId());
         instInfo.setProcKey(procInfo.getProcKey());
         instInfo.setModelid(procInfo.getModelid());
         instInfo.setStarter(loginName);
@@ -259,7 +325,7 @@ public class ExternalUseService {
         // 8. 返回结果
         Map<String, Object> result = new HashMap<>();
         result.put("instId", instInfo.getInstId());
-        result.put("procId", dto.getProcId());
+        result.put("procId", procInfo.getProcId());
         result.put("success", true);
         result.put("message", "流程启动成功");
         result.put("processInstanceId", processInstance != null ? processInstance.getId() : null);
@@ -282,26 +348,155 @@ public class ExternalUseService {
     public ExternalApplyDTO getApplyStep(String procId) {
         log.info("获取外部申请步骤: procId={}", procId);
 
-        // 1. 验证流程存在
+        // 验证流程存在（这里是登录态/apiKey 通道，入参就是 proc_id，不做 modelId 兼容解析）
         ProcInfoPO procInfo = procInfoMapper.selectByProcId(procId);
         if (procInfo == null) {
             throw new WorkflowBusinessException("流程不存在");
         }
+        return buildApplyStep(procInfo);
+    }
 
-        // 2. 获取模型
+    /**
+     * 20261102-新增：匿名发起页取申请步骤信息（免登录）。
+     *
+     * 与 {@link #getApplyStep} 只差两点：
+     *   1. 入参可以是 fe_wf_model.id —— 流程定义列表上「外部使用」生成的新建流程 URL 带的是它，
+     *      不是 Flowable 的 procId（key:版本:uuid），所以要走 {@link #resolveProcInfo} 兼容解析；
+     *   2. 必须先通过 external_use 开关校验，没勾「外部使用」的流程不对外可见。
+     * 返回内容与登录态接口一致，不额外泄露模型 JSON 等内部结构。
+     */
+    public ExternalApplyDTO getAnonApplyStep(String id) {
+        log.info("获取匿名申请步骤: id={}", id);
+
+        ProcInfoPO procInfo = resolveProcInfo(id);
+        assertExternalUseEnabled(procInfo);
+        return buildApplyStep(procInfo);
+    }
+
+    /**
+     * 20261102-新增：把前端传的「流程标识」解析成 fe_wf_proc_info 行。
+     * proc_info.proc_id 存的是 Flowable 定义 id（key:ver:uuid），而流程定义列表行的 id 是
+     * fe_wf_model.id，两者不同源；先按 proc_id 精确命中，未命中再按 modelid 取最新版本
+     * （发布时 proc_info.modelid 写的是 model.id 字符串，见 FlowModelApplicationService）。
+     *
+     * 第三级兜底（20261102-修）：老数据的 proc_info.modelid 是哨兵 '-1'，前两级都命中不了，
+     * 而列表勾选「外部使用」后生成的 URL 带的正是 fe_wf_model.id —— 不补这一级，
+     * 匿名发起在真实数据上恒返回「流程不存在」。补法是走两者唯一的公共列：
+     * proc_info.key = fe_wf_model.model_key（发布链路即按此对齐）。
+     * 命中后把 modelid 回填成调用方给的那个模型主键，理由有两条：
+     *   1. 后续 external_use 校验读的就是管理员真正勾选的那一行，不会串到同键的草稿版；
+     *   2. doStart / buildApplyStep 里的 selectByModelId 走主键分支，精确命中，
+     *      也不会再把 '-1' 写进 inst_info.modelid。
+     */
+    private ProcInfoPO resolveProcInfo(String id) {
+        if (id == null || id.isBlank()) {
+            throw new WorkflowBusinessException("流程ID不能为空");
+        }
+        ProcInfoPO procInfo = procInfoMapper.selectByProcId(id);
+        if (procInfo == null) {
+            procInfo = procInfoMapper.selectLatestByModelId(id);
+        }
+        if (procInfo == null) {
+            Long modelId = parseModelPrimaryKey(id);
+            String modelKey = modelId == null ? null : modelMapper.selectModelKeyById(modelId);
+            if (modelKey != null && !modelKey.isBlank()) {
+                procInfo = procInfoMapper.selectLatestByKey(modelKey);
+                if (procInfo == null) {
+                    // 模型存在但从未发布：proc_info 没有行，Flowable 侧也没有定义可启动
+                    throw new WorkflowBusinessException("该流程尚未发布，无法外部发起");
+                }
+                procInfo.setModelid(id);
+            }
+        }
+        if (procInfo == null) {
+            throw new WorkflowBusinessException("流程不存在");
+        }
+        normalizeLegacyModelid(procInfo);
+        return procInfo;
+    }
+
+    /**
+     * 20261102-新增：modelid 为空的归一化。
+     * 只在解析路径把哨兵 '-1' / 空值换成真实模型主键，让后续的模型读取与
+     * external_use 校验都能落到确定的一行上；已是正常值（主键数字串或 model_key）时原样返回，
+     * 不影响调用方传 proc_id 的既有行为。查不到任何模型行就直接拒绝，不放行。
+     */
+    private void normalizeLegacyModelid(ProcInfoPO procInfo) {
+        String modelid = procInfo.getModelid();
+        if (modelid != null && !modelid.isBlank() && !LEGACY_MODEL_ID.equals(modelid)) {
+            return;
+        }
+        Long preferredId = modelMapper.selectPreferredIdByModelKey(procInfo.getProcKey());
+        if (preferredId == null) {
+            throw new WorkflowBusinessException("流程模型不存在");
+        }
+        procInfo.setModelid(String.valueOf(preferredId));
+    }
+
+    /**
+     * 20261102-新增：把匿名入参里的「模型主键形态」转成 Long，不是该形态就返回 null。
+     * 判据是 1~19 位纯数字（Flowable 定义 id 一定含冒号，不会误判）；
+     * 19 位并不保证小于 Long.MAX_VALUE，所以 parseLong 仍要兜住——
+     * 免登录接口上溢出的脏参数应当按「查不到的流程」拒绝，而不是抛成 500。
+     * Pattern 预编译，避免每次请求都重新编译正则。
+     */
+    private Long parseModelPrimaryKey(String id) {
+        if (!MODEL_ID_PATTERN.matcher(id).matches()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(id);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * 20261102-新增：外部使用开关校验（免登录接口的唯一准入条件）。
+     * 读的是该流程定义对应模型行的 fe_wf_model.external_use，非 1（含 NULL）一律拒绝；
+     * 查询异常/模型行缺失同样按「未开启」处理，宁可拒绝不可放行。
+     */
+    private void assertExternalUseEnabled(ProcInfoPO procInfo) {
+        String modelRef = procInfo.getModelid();
+        Integer externalUse = (modelRef == null || modelRef.isBlank())
+                ? null : modelMapper.selectExternalUseByModelRef(modelRef);
+        if (externalUse == null || externalUse != 1) {
+            throw new WorkflowBusinessException("该流程未开启外部使用");
+        }
+    }
+
+    /**
+     * 20261102-新增：匿名提交的文本收敛 —— trim 后为空返回 null，超长截断到 maxLen。
+     */
+    private String clipText(String value, int maxLen) {
+        if (value == null) {
+            return null;
+        }
+        String v = value.trim();
+        if (v.isEmpty()) {
+            return null;
+        }
+        return v.length() > maxLen ? v.substring(0, maxLen) : v;
+    }
+
+    /**
+     * 由 proc_info 行组装申请步骤信息（getApplyStep / getAnonApplyStep 共用）。
+     */
+    private ExternalApplyDTO buildApplyStep(ProcInfoPO procInfo) {
+        // 1. 获取模型
         ModelPO model = modelMapper.selectByModelId(procInfo.getModelid());
         if (model == null) {
             throw new WorkflowBusinessException("流程模型不存在");
         }
 
-        // 3. 构建返回结果
+        // 2. 构建返回结果
         ExternalApplyDTO dto = new ExternalApplyDTO();
-        dto.setProcId(procId);
+        dto.setProcId(procInfo.getProcId());
         dto.setProcName(procInfo.getName());
         dto.setModelId(procInfo.getModelid());
         dto.setCategoryId(String.valueOf(procInfo.getCateid()));
 
-        // 4. 解析模型JSON获取第一个步骤信息
+        // 3. 解析模型JSON获取第一个步骤信息
         try {
             if (model.getModelEditorJson() != null && !model.getModelEditorJson().isEmpty()) {
                 Map<String, Object> modelJson = parseModelJson(model.getModelEditorJson());
@@ -354,7 +549,7 @@ public class ExternalUseService {
             log.warn("解析模型JSON失败: {}", e.getMessage());
         }
 
-        // 5. 如果解析失败，使用默认值
+        // 4. 如果解析失败，使用默认值
         if (dto.getFirstStepId() == null) {
             dto.setFirstStepId("start");
             dto.setFirstStepName("开始");

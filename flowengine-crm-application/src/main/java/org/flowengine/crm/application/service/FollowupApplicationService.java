@@ -5,14 +5,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.crm.application.cmd.BizChangeLogCmd;
 import org.flowengine.crm.application.cmd.FollowupCmd;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.entity.FeCrmFollowup;
 import org.flowengine.crm.domain.entity.FeCrmLead;
+import org.flowengine.crm.domain.enums.CrmChangeTypeEnum;
 import org.flowengine.crm.domain.enums.FollowBizTypeEnum;
 import org.flowengine.crm.domain.enums.FollowTypeEnum;
 import org.flowengine.crm.domain.query.FollowupQuery;
+import org.flowengine.crm.domain.repository.FeCrmContactRepository;
 import org.flowengine.crm.domain.repository.FeCrmCustomerRepository;
 import org.flowengine.crm.domain.repository.FeCrmFollowupRepository;
 import org.flowengine.crm.domain.repository.FeCrmLeadRepository;
@@ -45,6 +49,22 @@ public class FollowupApplicationService {
     private final FeCrmCustomerRepository customerRepository;
 
     private final FeCrmLeadRepository leadRepository;
+
+    /**
+     * 联系人仓储（20261102-chenweihua，BP-12）。
+     *
+     * <p>跟进可以直接挂在联系人名下（FollowBizTypeEnum.CONTACT），
+     * 冗余对象名称要按联系人档案回填。
+     */
+    private final FeCrmContactRepository contactRepository;
+
+    /**
+     * 业务变更流水（20261102-chenweihua，BP-12）。
+     *
+     * <p>写跟进要落一条「跟进」流水 —— 线索 / 联系人详情的「操作日志」页签
+     * 才能看到「谁在什么时候写了一条跟进」。
+     */
+    private final CrmBizChangeLogApplicationService bizChangeLogApplicationService;
 
     /** 分页上限：防止 pageSize 传成十万把整表拉进内存 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -117,6 +137,7 @@ public class FollowupApplicationService {
         fillBizName(entity);
         Long id = followupRepository.insert(entity);
         adjustCustomerCounter(entity, 1);
+        recordFollowup(entity);
         return id;
     }
 
@@ -200,6 +221,10 @@ public class FollowupApplicationService {
      * 回填冗余的跟进对象名称。
      * 20261026-chenweihua：只对客户与线索回填 —— 商机与订单的仓储端口不在本模块内，
      * 跨域引用会形成 application → 其他域 infrastructure 的反向依赖。
+     *
+     * <p>20261102-chenweihua（BP-12）：联系人也补上 ——
+     * 跟进可以直接挂在联系人名下（FollowBizTypeEnum.CONTACT），
+     * 不回填的话联系人动态里显示的是空名字。
      */
     private void fillBizName(FeCrmFollowup followup) {
         if (!StringUtils.isBlank(followup.getBizName()) || followup.getBizId() == null) {
@@ -217,7 +242,40 @@ public class FollowupApplicationService {
             if (lead != null) {
                 followup.setBizName(lead.getLeadName());
             }
+            return;
         }
+        if (FollowBizTypeEnum.CONTACT.getCode().equals(followup.getBizType())) {
+            FeCrmContact contact = contactRepository.selectById(followup.getBizId());
+            if (contact != null) {
+                followup.setBizName(contact.getContactName());
+            }
+        }
+    }
+
+    /**
+     * 写跟进落一条「跟进」流水。
+     *
+     * <p>20261102-chenweihua（BP-12）：流水挂在**被跟进的业务对象**上
+     * （线索的流水挂线索、联系人的流水挂联系人）——
+     * 挂在跟进记录自己身上，业务对象的「操作日志」页签就查不到了。
+     */
+    private void recordFollowup(FeCrmFollowup followup) {
+        if (followup.getBizId() == null || StringUtils.isBlank(followup.getBizType())) {
+            return;
+        }
+        BizChangeLogCmd cmd = new BizChangeLogCmd();
+        cmd.setBizType(followup.getBizType());
+        cmd.setBizId(followup.getBizId());
+        cmd.setBizName(followup.getBizName());
+        cmd.setChangeType(CrmChangeTypeEnum.FOLLOWUP.getCode());
+        cmd.setChangeField("followupContent");
+        cmd.setNewValue(followup.getContent());
+        cmd.setReason("写了一条跟进（" + followup.getFollowType() + "）");
+        cmd.setOperatorId(followup.getCreatorId());
+        cmd.setOperatorName(followup.getCreatorName());
+        cmd.setDeptId(followup.getDeptId());
+        cmd.setChangeTime(followup.getFollowTime());
+        bizChangeLogApplicationService.record(cmd);
     }
 
     /** 枚举取值白名单校验：写入前拦掉契约外的 code */

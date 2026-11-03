@@ -53,6 +53,20 @@ public class FeCrmCampaignPO {
 
     private String summary;
 
+    private String address;
+
+    private BigDecimal expectedIncome;
+
+    private BigDecimal actualIncome;
+
+    private String participants;
+
+    private Long summaryBy;
+
+    private String summaryByName;
+
+    private LocalDateTime summaryTime;
+
     private Long ownerId;
 
     private String ownerName;

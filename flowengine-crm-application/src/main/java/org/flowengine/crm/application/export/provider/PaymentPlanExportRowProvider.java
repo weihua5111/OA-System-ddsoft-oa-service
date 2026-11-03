@@ -1,31 +1,42 @@
 package org.flowengine.crm.application.export.provider;
 
 import org.flowengine.crm.application.export.AbstractCrmExportRowProvider;
-import org.flowengine.crm.application.service.PaymentPlanApplicationService;
-import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmFinanceSupport;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmPaymentPlan;
 import org.flowengine.crm.domain.query.PaymentPlanQuery;
+import org.flowengine.crm.domain.repository.FeCrmPaymentPlanRepository;
 import org.springframework.stereotype.Component;
 
 /**
  * 回款计划模块的全量导出取数。
  *
- * <p>20261026-chenweihua：走 PaymentPlanApplicationService.page 而不是直接查仓储 ——
- * 应用服务的 page 里已经做了数据权限收敛与分页上限，
- * 导出必须与用户在列表页看到的数据一致，直接查仓储会绕过归属收敛把别人的数据导出去。
+ * <p>20261026-chenweihua：走仓储分页查询，筛选条件映射成 PaymentPlanQuery。
+ *
+ * <p>20261030-chenweihua（BP-11）：改走仓储 + {@link CrmFinanceSupport}，不再经过应用服务的 page() ——
+ * 应用服务那层有分页上限（200），而导出每批取 1000 行，
+ * 走应用服务会让导出在第一批之后就判定「取完了」，静默截断成 200 行。
+ * 聚合列（未回款金额 / 逾期天数 / 订单总金额）与列表页共用同一份回填逻辑。
  */
 @Component("crmPaymentPlanExportRowProvider")
 public class PaymentPlanExportRowProvider extends AbstractCrmExportRowProvider<PaymentPlanQuery> {
 
-    private final PaymentPlanApplicationService applicationService;
+    private final FeCrmPaymentPlanRepository paymentPlanRepository;
 
-    public PaymentPlanExportRowProvider(PaymentPlanApplicationService applicationService) {
+    private final CrmFinanceSupport financeSupport;
+
+    public PaymentPlanExportRowProvider(FeCrmPaymentPlanRepository paymentPlanRepository,
+                                        CrmFinanceSupport financeSupport) {
         super("payment-plan", PaymentPlanQuery.class);
-        this.applicationService = applicationService;
+        this.paymentPlanRepository = paymentPlanRepository;
+        this.financeSupport = financeSupport;
     }
 
     @Override
     protected PageResult<?> loadPage(PaymentPlanQuery query, int pageNum, int pageSize) {
-        return applicationService.page(pageNum, pageSize, query);
+        PaymentPlanQuery effective = financeSupport.preparePaymentPlanQuery(query);
+        PageResult<FeCrmPaymentPlan> result = paymentPlanRepository.selectPage(pageNum, pageSize, effective);
+        financeSupport.fillPaymentPlanAggregates(result.getRows());
+        return result;
     }
 }

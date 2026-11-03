@@ -238,8 +238,13 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
 
     /**
      * 更新模型外部使用状态
+     *
+     * 20261102-修正：external_use 列是 integer（db/baseline/schema-baseline-20261018.sql:13389），
+     * 而调用方传的是 "0"/"1" 字符串；pgjdbc 默认把 setString 的参数按 varchar 下发，
+     * PG 又没有 varchar → integer 的隐式转换，直写 `external_use = #{externalUse}` 会报
+     * "operator does not exist: integer = character varying"，所以这里显式 CAST。
      */
-    @Update("UPDATE fe_wf_model SET external_use = #{externalUse}, update_time = CURRENT_TIMESTAMP WHERE id = #{modelId}")
+    @Update("UPDATE fe_wf_model SET external_use = CAST(#{externalUse} AS integer), update_time = CURRENT_TIMESTAMP WHERE id = #{modelId}")
     int updateModelExternalUse(@Param("modelId") Long modelId, @Param("externalUse") String externalUse);
 
     /**

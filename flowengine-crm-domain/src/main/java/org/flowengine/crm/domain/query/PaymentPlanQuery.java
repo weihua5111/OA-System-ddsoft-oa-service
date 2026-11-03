@@ -35,6 +35,14 @@ public class PaymentPlanQuery {
     /** 订单 id */
     private Long orderId;
 
+    /**
+     * 多个订单 id（批量汇总用）。
+     *
+     * <p>20261030-chenweihua（BP-11）：回款单的「逾期状态」与「逾期天数」是订单级属性，
+     * 要按本页回款单涉及的订单一次性把回款计划取回来算，而不是每行回查一次。
+     */
+    private List<Long> orderIds;
+
     /** 状态（单个） */
     private String status;
 
@@ -46,4 +54,20 @@ public class PaymentPlanQuery {
 
     /** 计划日期止（含） */
     private LocalDate dateEnd;
+
+    /**
+     * 排序字段（BP-02）。
+     * 传的是「列引用白名单」里的 key，白名单外的字段会被忽略并回落到默认排序。
+     */
+    private String orderBy;
+
+    /** 排序方向：asc / desc，缺省按 asc 处理 */
+    private String orderDirection;
+
+    /** 回款期次 */
+    private Integer period;
+
+    /** 只查已过计划日且未收齐的期次（逾期状态筛选用） */
+    private Boolean overdueOnly;
+
 }

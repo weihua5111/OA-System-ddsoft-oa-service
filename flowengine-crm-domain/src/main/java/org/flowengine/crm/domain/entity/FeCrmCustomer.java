@@ -106,8 +106,42 @@ public class FeCrmCustomer implements Serializable {
     @JsonSerialize(using = CrmFlagSerializer.class)
     private String protectFlag;
 
+    /**
+     * 保护期起始日。
+     *
+     * <p>20261103-chenweihua（BP-10）：归属记录页签要同时展示「保护起始 / 保护截止」，
+     * 而库里原本只有截止日。起始日不能拿「归属变更时间」冒充 ——
+     * 保护期是客户自己的属性，该有自己的列。
+     * 开启保护时写入（默认为当天），关闭保护时清空。
+     */
+    private LocalDate protectStartDate;
+
     /** 保护到期日；为空表示未设到期日 */
     private LocalDate protectExpireDate;
+
+    /**
+     * 1 垃圾客户池成员。
+     *
+     * <p>20261103-chenweihua（BP-10）：原型《业务规则》5「公海中超过 N 天未跟进客户
+     * 定时转垃圾客户」与《客户流转与保护核心模型》「领取垃圾客户」「删除（删除至垃圾客户池）」
+     * 都要求垃圾客户是一个**独立的池**，而不是「状态=已流失」的另一种说法 ——
+     * 已流失是业务状态，垃圾池是归属状态，两者可以同时存在
+     * （一个已流失的客户仍然躺在垃圾池里等人领取）。
+     *
+     * <p>与 is_public 并列：is_public='1' 是公海，is_trash='1' 是垃圾池，
+     * 两者互斥（进垃圾池前先清公海标记，从垃圾池取出时先清本标记）。
+     */
+    @JsonSerialize(using = CrmFlagSerializer.class)
+    private String isTrash;
+
+    /**
+     * 客户流失时间。
+     *
+     * <p>20261031-chenweihua：状态变成「已流失」的那一刻写入；
+     * 历史已流失的客户这一项保持 null —— 没有可靠来源的时间点就不写。
+     * 《客户成交率分析》的流失率按月算，缺这一列就只能拿 update_time 冒充。
+     */
+    private LocalDateTime lostTime;
 
     /**
      * 首联系人姓名（取最早创建的那个联系人）。
@@ -180,6 +214,7 @@ public class FeCrmCustomer implements Serializable {
      * 连创建时间都没有（理论上不可能）时返回 0 而不是 null，
      * 因为「未跟进天数」为空会让用户以为是数据缺失。
      */
+    @JsonSerialize(using = CrmNumberSerializer.class)
     public Integer getNoFollowupDays() {
         LocalDateTime since = lastFollowupTime != null ? lastFollowupTime : createTime;
         if (since == null) {

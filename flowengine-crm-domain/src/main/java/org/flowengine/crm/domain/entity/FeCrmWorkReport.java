@@ -57,6 +57,19 @@ public class FeCrmWorkReport implements Serializable {
 
     private Long deptId;
 
+    /**
+     * 接收人 id。
+     *
+     * <p>20261031-chenweihua（BP-13）：原型《报告统计》有「提交给我的」这一档，
+     * 要按「这份报告是提交给我的」过滤，就得有「接收人」这一列 ——
+     * 只有提交人、没有接收人，这一档永远查不出东西。
+     */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long recipientId;
+
+    /** 接收人姓名（冗余列，列表页直接读） */
+    private String recipientName;
+
     /** 提交时间 */
     private LocalDateTime submitTime;
 

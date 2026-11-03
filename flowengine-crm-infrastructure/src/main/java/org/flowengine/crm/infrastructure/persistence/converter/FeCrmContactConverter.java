@@ -28,6 +28,12 @@ public final class FeCrmContactConverter {
         entity.setPhone(po.getPhone());
         entity.setWechat(po.getWechat());
         entity.setEmail(po.getEmail());
+        entity.setTel(po.getTel());
+        entity.setFax(po.getFax());
+        entity.setQq(po.getQq());
+        entity.setRegion(po.getRegion());
+        entity.setAddress(po.getAddress());
+        entity.setNextFollowupTime(po.getNextFollowupTime());
         entity.setCustomerId(po.getCustomerId());
         entity.setCustomerName(po.getCustomerName());
         entity.setIsKey(po.getIsKey());
@@ -61,6 +67,12 @@ public final class FeCrmContactConverter {
         po.setPhone(entity.getPhone());
         po.setWechat(entity.getWechat());
         po.setEmail(entity.getEmail());
+        po.setTel(entity.getTel());
+        po.setFax(entity.getFax());
+        po.setQq(entity.getQq());
+        po.setRegion(entity.getRegion());
+        po.setAddress(entity.getAddress());
+        po.setNextFollowupTime(entity.getNextFollowupTime());
         po.setCustomerId(entity.getCustomerId());
         po.setCustomerName(entity.getCustomerName());
         po.setIsKey(entity.getIsKey());

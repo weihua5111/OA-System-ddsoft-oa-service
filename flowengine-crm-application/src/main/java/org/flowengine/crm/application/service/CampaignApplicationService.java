@@ -8,6 +8,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CampaignCmd;
 import org.flowengine.crm.application.cmd.CampaignStatusCmd;
+import org.flowengine.crm.application.cmd.CampaignSummaryCmd;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCampaign;
 import org.flowengine.crm.domain.enums.CampaignStatusEnum;
@@ -118,6 +119,12 @@ public class CampaignApplicationService {
         campaign.setActualCount(cmd.getActualCount() == null ? 0 : cmd.getActualCount());
         campaign.setContent(cmd.getContent());
         campaign.setSummary(cmd.getSummary());
+        // 20261030-chenweihua：详情页概况信息要展示的列，新建时不填也要落 0 / null，
+        // 否则库里的 NOT NULL 默认值与前端的空值判断会各说一套
+        campaign.setAddress(cmd.getAddress());
+        campaign.setExpectedIncome(cmd.getExpectedIncome() == null ? BigDecimal.ZERO : cmd.getExpectedIncome());
+        campaign.setActualIncome(cmd.getActualIncome() == null ? BigDecimal.ZERO : cmd.getActualIncome());
+        campaign.setParticipants(cmd.getParticipants());
         campaign.setOwnerId(cmd.getOwnerId());
         campaign.setOwnerName(cmd.getOwnerName());
         campaign.setDeptId(cmd.getDeptId());
@@ -169,6 +176,18 @@ public class CampaignApplicationService {
         if (cmd.getSummary() != null) {
             campaign.setSummary(cmd.getSummary());
         }
+        if (cmd.getAddress() != null) {
+            campaign.setAddress(cmd.getAddress());
+        }
+        if (cmd.getExpectedIncome() != null) {
+            campaign.setExpectedIncome(cmd.getExpectedIncome());
+        }
+        if (cmd.getActualIncome() != null) {
+            campaign.setActualIncome(cmd.getActualIncome());
+        }
+        if (cmd.getParticipants() != null) {
+            campaign.setParticipants(cmd.getParticipants());
+        }
         if (cmd.getOwnerId() != null) {
             campaign.setOwnerId(cmd.getOwnerId());
         }
@@ -183,6 +202,7 @@ public class CampaignApplicationService {
         }
         validateTimeRange(campaign.getStartTime(), campaign.getEndTime());
         validateAmount(campaign.getBudget(), campaign.getActualCost());
+        validateIncome(campaign.getExpectedIncome(), campaign.getActualIncome());
         campaign.setUpdateBy(currentUserId());
         campaignRepository.update(campaign);
     }
@@ -259,6 +279,49 @@ public class CampaignApplicationService {
         campaignRepository.update(campaign);
     }
 
+    /**
+     * 活动总结。
+     *
+     * <p>20261030-chenweihua：原型限定「仅活动负责人可总结」——
+     * 总结是负责人对这场投放的结论（实际成本 / 实际收入 / 复盘描述），
+     * 谁都能写就等于没有责任人，事后没人能解释这份结论代表谁的口径。
+     *
+     * <p>已作废的活动不允许总结：作废代表这场投放没有发生，
+     * 再给它挂一份实际收入会污染按状态取数的复盘报表。
+     *
+     * @param id  活动 id
+     * @param cmd 实际成本 / 实际收入 / 总结描述
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void summarize(Long id, CampaignSummaryCmd cmd) {
+        if (cmd == null) {
+            throw new ServiceException("总结信息不能为空");
+        }
+        FeCrmCampaign campaign = requireExists(id);
+        CampaignStatusEnum current = resolveStatus(campaign);
+        if (current == CampaignStatusEnum.VOID) {
+            throw new ServiceException("已作废的营销活动不允许总结");
+        }
+        Long operatorId = currentUserId();
+        if (!LoginHelper.isSuperAdmin() && operatorId != null && !operatorId.equals(campaign.getOwnerId())) {
+            throw new ServiceException("只有活动负责人可以总结活动");
+        }
+        validateNonNegative(cmd.getActualCost(), "实际成本");
+        validateNonNegative(cmd.getActualIncome(), "实际收入");
+        if (cmd.getActualCost() != null) {
+            campaign.setActualCost(cmd.getActualCost());
+        }
+        if (cmd.getActualIncome() != null) {
+            campaign.setActualIncome(cmd.getActualIncome());
+        }
+        campaign.setSummary(cmd.getSummary());
+        campaign.setSummaryBy(operatorId);
+        campaign.setSummaryByName(currentUserName());
+        campaign.setSummaryTime(LocalDateTime.now());
+        campaign.setUpdateBy(operatorId);
+        campaignRepository.update(campaign);
+    }
+
     /** 按主键查，不存在抛业务异常 */
     private FeCrmCampaign requireExists(Long id) {
         if (id == null) {
@@ -284,6 +347,7 @@ public class CampaignApplicationService {
         }
         validateTimeRange(cmd.getStartTime(), cmd.getEndTime());
         validateAmount(cmd.getBudget(), cmd.getActualCost());
+        validateIncome(cmd.getExpectedIncome(), cmd.getActualIncome());
     }
 
     /**
@@ -298,14 +362,37 @@ public class CampaignApplicationService {
         }
     }
 
-    /** 金额与人数校验：不能为负 */
+    /** 成本校验：预算与实际花费都不能为负 */
     private void validateAmount(BigDecimal budget, BigDecimal actualCost) {
-        if (budget != null && budget.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ServiceException("活动预算不能为负数");
+        validateNonNegative(budget, "活动预算");
+        validateNonNegative(actualCost, "实际花费");
+    }
+
+    /**
+     * 收入校验：不能为负。
+     * 20261030-chenweihua：收入的负值只可能来自误填 —— 退款走退款单，不在活动上冲减；
+     * 放过负收入会让实际回报率算出无意义的数字。
+     */
+    private void validateIncome(BigDecimal expectedIncome, BigDecimal actualIncome) {
+        validateNonNegative(expectedIncome, "预计收入");
+        validateNonNegative(actualIncome, "实际收入");
+    }
+
+    /**
+     * 非负校验（供上面两个方法复用）。
+     * 20261030-chenweihua：错误文案要指出具体是哪个金额 ——
+     * 「不能为负数」不带字段名时，用户在总结弹窗里填了三个金额根本不知道改哪个。
+     */
+    private void validateNonNegative(BigDecimal value, String label) {
+        if (value != null && value.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ServiceException(label + "不能为负数");
         }
-        if (actualCost != null && actualCost.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ServiceException("实际花费不能为负数");
-        }
+    }
+
+    /** 当前登录人姓名：优先昵称（详情页展示的是人名），没有昵称时退回账号 */
+    private String currentUserName() {
+        String nickname = LoginHelper.getNickName();
+        return StringUtils.isBlank(nickname) ? LoginHelper.getUsername() : nickname;
     }
 
     /**

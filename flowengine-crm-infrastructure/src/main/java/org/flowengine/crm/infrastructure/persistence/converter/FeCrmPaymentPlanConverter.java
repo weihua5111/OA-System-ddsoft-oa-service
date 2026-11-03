@@ -38,6 +38,8 @@ public final class FeCrmPaymentPlanConverter {
         entity.setCreateTime(po.getCreateTime());
         entity.setUpdateBy(po.getUpdateBy());
         entity.setUpdateTime(po.getUpdateTime());
+        entity.setPeriod(po.getPeriod());
+        entity.setDeptId(po.getDeptId());
         return entity;
     }
 
@@ -66,6 +68,8 @@ public final class FeCrmPaymentPlanConverter {
         po.setCreateTime(entity.getCreateTime());
         po.setUpdateBy(entity.getUpdateBy());
         po.setUpdateTime(entity.getUpdateTime());
+        po.setPeriod(entity.getPeriod());
+        po.setDeptId(entity.getDeptId());
         return po;
     }
 }

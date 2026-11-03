@@ -42,6 +42,19 @@ public class FeCrmContactPO {
 
     private String email;
 
+    /** 20261102-chenweihua（BP-12）：固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进 */
+    private String tel;
+
+    private String fax;
+
+    private String qq;
+
+    private String region;
+
+    private String address;
+
+    private LocalDateTime nextFollowupTime;
+
     private Long customerId;
 
     private String customerName;

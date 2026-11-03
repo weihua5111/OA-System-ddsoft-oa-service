@@ -9,6 +9,7 @@ import lombok.experimental.Accessors;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalDateTime;
 
 /**
  * 20261026-chenweihua
@@ -62,4 +63,20 @@ public class FeCrmRefundPO {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /** 退款方式：transfer 转账 / cash 现金 / check 支票 / other 其它 */
+    private String method;
+
+    /** 联系人姓名 */
+    private String contactName;
+
+    /** 退款描述（与 reason 退款原因并列） */
+    private String description;
+
+    /** 提交时间 */
+    private LocalDateTime applyTime;
+
+    /** 归属部门（财务域「下属」页签按此列收敛） */
+    private Long deptId;
+
 }

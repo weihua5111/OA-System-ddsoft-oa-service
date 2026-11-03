@@ -64,6 +64,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registerModule(registry, basePath, FileStorageUtils.MODULE_CMS);
         registerModule(registry, basePath, FileStorageUtils.MODULE_NOTE);
         registerModule(registry, basePath, FileStorageUtils.MODULE_COMMON);
+        // 20261028-兼容层拆除：flowengine-appfa-compat 已删除，其 FaWebMvcConfig 的
+        // /userfiles/** 静态映射随模块移除；存量 appfa 上传文件（旧 srjeeping 语义，
+        // 磁盘 {base}/userfiles/...）迁移到主配置，避免存量图片 404。
+        registerModule(registry, basePath, "userfiles", "userfiles");
     }
 
     private void registerModule(ResourceHandlerRegistry registry, String basePath, String module) {

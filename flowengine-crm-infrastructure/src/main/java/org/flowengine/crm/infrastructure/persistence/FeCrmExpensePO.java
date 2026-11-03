@@ -64,4 +64,14 @@ public class FeCrmExpensePO {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /** 费用名称（原型列表默认列） */
+    private String expenseName;
+
+    /** 费用描述（与 remark 备注并列） */
+    private String description;
+
+    /** 归属部门（财务域「下属」页签按此列收敛） */
+    private Long deptId;
+
 }

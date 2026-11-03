@@ -13,6 +13,7 @@ import org.flowengine.crm.domain.entity.FeCrmEmailTask;
 import org.flowengine.crm.domain.enums.MassSendStatusEnum;
 import org.flowengine.crm.domain.query.EmailTaskQuery;
 import org.flowengine.crm.domain.repository.FeCrmEmailTaskRepository;
+import org.flowengine.crm.domain.repository.FeCrmEmailTemplateRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,13 @@ import java.util.List;
 public class EmailTaskApplicationService {
 
     private final FeCrmEmailTaskRepository emailTaskRepository;
+
+    /**
+     * 邮件模板仓储（BP-07）。
+     * 20261102-chenweihua：群发任务要记下用的是哪个邮件模板，
+     * 这里用它校验模板真实存在（只注入 Repository 端口，规范 R4）。
+     */
+    private final FeCrmEmailTemplateRepository emailTemplateRepository;
 
     /** 分页上限：超过这个条数的翻页请求一律截断，避免一次拉爆内存 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -92,6 +100,7 @@ public class EmailTaskApplicationService {
         task.setTaskNo(StringUtils.isBlank(cmd.getTaskNo()) ? TASK_NO_PREFIX + id : cmd.getTaskNo());
         task.setTaskName(cmd.getTaskName());
         task.setContent(cmd.getContent());
+        task.setTemplateId(validateTemplate(cmd.getTemplateId()));
         task.setTargetType(cmd.getTargetType());
         task.setTargetIds(targetIds);
         // 目标数按名单长度算，前端传什么都不采信
@@ -128,6 +137,9 @@ public class EmailTaskApplicationService {
         }
         if (StringUtils.isNotBlank(cmd.getContent())) {
             task.setContent(cmd.getContent());
+        }
+        if (cmd.getTemplateId() != null) {
+            task.setTemplateId(validateTemplate(cmd.getTemplateId()));
         }
         if (cmd.getTargetType() != null) {
             task.setTargetType(cmd.getTargetType());
@@ -223,6 +235,53 @@ public class EmailTaskApplicationService {
         task.setAuditRemark(StringUtils.isBlank(cmd.getRemark()) ? null : cmd.getRemark());
         task.setUpdateBy(currentUserId());
         emailTaskRepository.update(task);
+    }
+
+    /**
+     * 发送邮件群发（BP-07）。
+     *
+     * <p>20261102-chenweihua：此前 {@code MassSendStatusEnum.SENT} 全工程没有写入点，
+     * 也没有 /send 端点 ⇒ 审核通过后任务永远停在「待发送」，
+     * 原型的「已发送 / 发送时间 / 到达数量」三列永远空着。
+     *
+     * <p><b>只有「待发送」能发</b>：未提交 / 待审核 / 未通过的任务发出去等于绕过审核。
+     *
+     * <p><b>落库模拟，未接真实通道</b>：宿主有真通道（flowengine-common-mail 基于 JakartaMail），
+     * 但 CRM 模块既没依赖它、也没服务商配置 —— 真发邮件是对外产生副作用的动作，
+     * 不能在没有配置与授权时默认打开。通道对接属 BP-06 范围。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void send(Long id) {
+        FeCrmEmailTask task = requireExists(id);
+        if (!MassSendStatusEnum.PENDING_SEND.getCode().equals(task.getStatus())) {
+            throw new ServiceException("只有待发送的邮件群发任务可以发送");
+        }
+        int targetCount = task.getTargetCount() == null ? 0 : task.getTargetCount();
+        task.setStatus(MassSendStatusEnum.SENT.getCode());
+        task.setSendTime(LocalDateTime.now());
+        task.setSentCount(targetCount);
+        task.setArriveCount(targetCount);
+        task.setUpdateBy(currentUserId());
+        emailTaskRepository.update(task);
+    }
+
+    /**
+     * 邮件模板校验：模板必须存在。
+     *
+     * <p>20261102-chenweihua：不校验的话前端传一个不存在的模板 id 也能存下来，
+     * 详情页的「邮件模板」那一行就会指向一条查不到的记录。
+     *
+     * @param templateId 模板 id，可为 null（不引用模板）
+     * @return 校验通过的模板 id
+     */
+    private Long validateTemplate(Long templateId) {
+        if (templateId == null) {
+            return null;
+        }
+        if (emailTemplateRepository.selectById(templateId) == null) {
+            throw new ServiceException("邮件模板不存在或已删除");
+        }
+        return templateId;
     }
 
     /** 按主键查，不存在抛业务异常 */

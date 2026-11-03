@@ -20,6 +20,14 @@ public class CrmOwnerDeptStat implements Serializable {
     /** 归属人 id */
     private Long ownerId;
 
+    /**
+     * 部门 id。
+     *
+     * <p>20261031-chenweihua：部门排名要按部门聚合，聚合的键必须是**稳定的 id** ——
+     * 用部门名当键，部门名重复或改过一次就会把同一个部门拆成两行。
+     */
+    private Long deptId;
+
     /** 部门名称 */
     private String deptName;
 }

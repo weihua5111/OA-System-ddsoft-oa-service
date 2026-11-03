@@ -43,6 +43,18 @@ public class AttendanceDailySummaryRepositoryImpl implements AttendanceDailySumm
     }
 
     @Override
+    public List<AttendanceDailySummary> findByDateRangeForStatistics(Long userId, String startDate, String endDate,
+                                                                    int limit) {
+        // 走 Mapper 的 SELECT * 版本而不是 LambdaQueryWrapper：
+        // LambdaQueryWrapper 会生成显式列清单，其中包含 absent 列，
+        // 而 absent 是 jsqlparser 5.2 的保留字 ⇒ 租户拦截器解析失败 ⇒ 接口 500。
+        // 细节见 AttendanceDailySummaryMapper#findByDateRangeForStatistics 的注释。
+        List<AttendanceDailySummaryPO> list = summaryMapper.findByDateRangeForStatistics(
+                userId, startDate, endDate, Math.max(limit, 1));
+        return list.stream().map(this::convertToEntity).toList();
+    }
+
+    @Override
     public void save(AttendanceDailySummary summary) {
         AttendanceDailySummaryPO po = convertToPO(summary);
         summaryMapper.insert(po);

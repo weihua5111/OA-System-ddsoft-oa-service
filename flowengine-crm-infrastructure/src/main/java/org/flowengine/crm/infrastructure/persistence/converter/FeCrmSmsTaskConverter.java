@@ -33,6 +33,7 @@ public final class FeCrmSmsTaskConverter {
         entity.setTaskNo(po.getTaskNo());
         entity.setTaskName(po.getTaskName());
         entity.setContent(po.getContent());
+        entity.setTemplateId(po.getTemplateId());
         entity.setTargetType(po.getTargetType());
         entity.setTargetIds(parseTargetIds(po.getTargetIds()));
         entity.setTargetCount(po.getTargetCount());
@@ -67,6 +68,7 @@ public final class FeCrmSmsTaskConverter {
         po.setTaskNo(entity.getTaskNo());
         po.setTaskName(entity.getTaskName());
         po.setContent(entity.getContent());
+        po.setTemplateId(entity.getTemplateId());
         po.setTargetType(entity.getTargetType());
         po.setTargetIds(entity.getTargetIds() == null ? "[]" : JSONUtil.toJsonStr(entity.getTargetIds()));
         po.setTargetCount(entity.getTargetCount());

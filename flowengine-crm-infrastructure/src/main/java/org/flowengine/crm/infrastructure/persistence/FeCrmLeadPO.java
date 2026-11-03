@@ -39,6 +39,21 @@ public class FeCrmLeadPO {
 
     private String contactEmail;
 
+    /** 20261102-chenweihua（BP-12）：尊称 / 角色 / 部门职务 / 固定电话 / 传真 / 微信 / QQ */
+    private String honorific;
+
+    private String role;
+
+    private String position;
+
+    private String tel;
+
+    private String fax;
+
+    private String wechat;
+
+    private String qq;
+
     private String industry;
 
     private String city;

@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
@@ -12,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmInvoiceRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmInvoiceMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmInvoicePO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmInvoiceConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -35,6 +37,19 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
 
     /** 列表查询的行数上限：/list 是给下拉框用的，不加上限会把整表拉进内存 */
     private static final int LIST_LIMIT = 1000;
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmInvoicePO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("invoiceNo", FeCrmInvoicePO::getInvoiceNo),
+            Map.entry("invoiceDate", FeCrmInvoicePO::getInvoiceDate),
+            Map.entry("amount", FeCrmInvoicePO::getAmount),
+            Map.entry("invoiceType", FeCrmInvoicePO::getInvoiceType)
+    );
+
 
     @Override
     public FeCrmInvoice selectById(Long id) {
@@ -73,6 +88,8 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
     @Override
     public PageResult<FeCrmInvoice> selectPage(int pageNum, int pageSize, InvoiceQuery query) {
         LambdaQueryWrapper<FeCrmInvoicePO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmInvoicePO::getId, FeCrmInvoicePO::getInvoiceDate);
         Page<FeCrmInvoicePO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmInvoiceConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
@@ -81,6 +98,8 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
     @Override
     public List<FeCrmInvoice> selectList(InvoiceQuery query) {
         LambdaQueryWrapper<FeCrmInvoicePO> wrapper = buildWrapper(query);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmInvoicePO::getId, FeCrmInvoicePO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream()
                 .map(FeCrmInvoiceConverter::toDomain)
@@ -126,14 +145,20 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
         LambdaQueryWrapper<FeCrmInvoicePO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FeCrmInvoicePO::getDelFlag, NOT_DELETED);
         if (query == null) {
-            return wrapper.orderByDesc(FeCrmInvoicePO::getInvoiceDate).orderByAsc(FeCrmInvoicePO::getId);
+            return wrapper;
         }
         wrapper.eq(query.getCustomerId() != null, FeCrmInvoicePO::getCustomerId, query.getCustomerId())
                 .eq(query.getOrderId() != null, FeCrmInvoicePO::getOrderId, query.getOrderId())
+                // 20261030-chenweihua（BP-09）：批量汇总「已开票金额」时按本页订单 id 一次查出来
+                .in(query.getOrderIds() != null && !query.getOrderIds().isEmpty(),
+                        FeCrmInvoicePO::getOrderId, query.getOrderIds())
                 .eq(query.getOwnerId() != null, FeCrmInvoicePO::getOwnerId, query.getOwnerId())
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmInvoicePO::getStatus, query.getStatus())
                 .eq(StringUtils.isNotBlank(query.getInvoiceType()), FeCrmInvoicePO::getInvoiceType, query.getInvoiceType())
                 .ge(query.getDateStart() != null, FeCrmInvoicePO::getInvoiceDate, query.getDateStart())
+                // 20261030-chenweihua（BP-11）：部门（财务域「下属」页签）与订单归属人
+                .eq(query.getDeptId() != null, FeCrmInvoicePO::getDeptId, query.getDeptId())
+                .eq(query.getOrderOwnerId() != null, FeCrmInvoicePO::getOrderOwnerId, query.getOrderOwnerId())
                 .le(query.getDateEnd() != null, FeCrmInvoicePO::getInvoiceDate, query.getDateEnd());
         if (StringUtils.isNotBlank(query.getKeyword())) {
             String keyword = query.getKeyword();
@@ -141,6 +166,6 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
                     .or().like(FeCrmInvoicePO::getInvoiceCode, keyword)
                     .or().like(FeCrmInvoicePO::getCustomerName, keyword));
         }
-        return wrapper.orderByDesc(FeCrmInvoicePO::getInvoiceDate).orderByAsc(FeCrmInvoicePO::getId);
+        return wrapper;
     }
 }

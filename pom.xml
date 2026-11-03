@@ -1324,11 +1324,7 @@
                 <artifactId>flowengine-app-admin</artifactId>
                 <version>6.0.0</version>
             </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-appfa-compat</artifactId>
-                <version>6.0.0</version>
-            </dependency>
+            <!-- 20261028-兼容层拆除：flowengine-appfa-compat 已删除，appfa 直连新后台原生接口 -->
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-form-application</artifactId>

@@ -46,6 +46,16 @@ public class FeCrmSmsTask implements Serializable {
     /** 发送内容 */
     private String content;
 
+    /**
+     * 引用的短信模板 id（BP-07）。
+     *
+     * <p>20261102-chenweihua：原型《新建群发》有「从短信模板库选择」入口，
+     * 《群发详情》也有「短信模板」这一行 —— 不记 template_id 就只能把模板内容抄进正文，
+     * 抄完之后「这单用的是哪个模板」就再也查不出来了。
+     */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long templateId;
+
     /** 目标类型：customer 按客户 / contact 按联系人（契约不设白名单，原样入库） */
     private String targetType;
 

@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * 联系人新增/修改入参。
@@ -34,6 +35,24 @@ public class ContactCmd implements Serializable {
     private String wechat;
 
     private String email;
+
+    /**
+     * 20261102-chenweihua（BP-12）：固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进。
+     *
+     * <p>「尊称」不在这儿 —— 它落在 gender 列上（先生→male / 女士→female），
+     * 另立一列会出现两个真值来源。
+     */
+    private String tel;
+
+    private String fax;
+
+    private String qq;
+
+    private String region;
+
+    private String address;
+
+    private LocalDateTime nextFollowupTime;
 
     private Long customerId;
 

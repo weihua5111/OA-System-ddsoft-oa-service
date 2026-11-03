@@ -209,6 +209,27 @@ public class MybatisPlusConfig {
             globalConfigMap.put(key, globalConfig);
         }
 
+        // 20261030-chenweihua：把 SqlSessionFactory 回填给 MP 的 GlobalConfig。
+        // MyBatis-Plus 原本是在自带的 MybatisSqlSessionFactoryBean 里做 globalConfig.setSqlSessionFactory(...)，
+        // 本项目为了接管 Mapper 命名冲突改用 MyBatis-Spring 的原生 SqlSessionFactoryBean 手工装配，
+        // 这一步就没人做了 —— GlobalConfig.sqlSessionFactory 始终为 null。
+        // 后果不是「批量写得慢一点」，而是所有走批量通道的写操作在运行期直接崩：
+        //   Db.updateBatchById / Db.saveBatch / Db.saveOrUpdateBatch
+        //   BaseMapperPlus.updateBatchById / insertBatch / insertOrUpdateBatch
+        //   BaseMapper.updateById(Collection)
+        // 它们最终都走 SqlHelper.sqlSession(entityClass) → GlobalConfigUtils.currentSessionFactory(entityClass)
+        // → factory 为 null → SqlSessionUtils.getSqlSession(null) → NPE（sessionFactory is null）。
+        // 编译期、启动期、单元测试全都发现不了，只有真的执行批量写才炸；
+        // 且炸的是「批量编辑客户」这类已在用的功能，不是新增代码。
+        //
+        // 为什么要放在 globalConfigMap.put 之后：GlobalConfigUtils.getGlobalConfig(cfg) 内部是 computeIfAbsent，
+        // 先调用会新建一份默认 GlobalConfig，随后上面的 put 会把它整个覆盖掉、回填就丢了。
+        // getGlobalConfig 的 key 是 Integer.toHexString(configuration.hashCode())；
+        // Configuration 没有覆写 hashCode（走身份哈希），同一实例的 key 稳定，能和上面的 put 命中同一份。
+        com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils
+                .getGlobalConfig(cfg)
+                .setSqlSessionFactory(sqlSessionFactory);
+
         return sqlSessionFactory;
     }
 

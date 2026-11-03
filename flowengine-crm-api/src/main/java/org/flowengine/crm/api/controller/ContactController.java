@@ -8,8 +8,10 @@ import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.ContactCmd;
 import org.flowengine.crm.application.service.ContactApplicationService;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.query.ContactQuery;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -82,5 +85,30 @@ public class ContactController {
     public R<Void> remove(@PathVariable Long id) {
         contactService.remove(id);
         return R.ok();
+    }
+
+    /**
+     * 联系人操作日志（BP-12）。
+     *
+     * <p>联系人详情的「联系人动态」要把跟进与资料变更混在一条时间线上，
+     * 这里就是资料变更那一半的数据源。
+     * 权限沿用 {@code crm:contact:query}。
+     *
+     * @param id        联系人主键
+     * @param pageNum   页码
+     * @param pageSize  每页条数
+     * @param timeStart 变更时间下界（含，yyyy-MM-dd HH:mm:ss），可空
+     * @param timeEnd   变更时间上界（含，yyyy-MM-dd HH:mm:ss），可空
+     */
+    @SaCheckPermission("crm:contact:query")
+    @GetMapping("/{id}/op-log")
+    public R<PageResultVO<FeCrmBizChangeLog>> opLog(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeStart,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeEnd) {
+        PageResult<FeCrmBizChangeLog> result = contactService.opLog(id, pageNum, pageSize, timeStart, timeEnd);
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
     }
 }

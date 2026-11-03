@@ -88,7 +88,16 @@ public class FeCrmCustomerPO {
 
     private String protectFlag;
 
+    /** 保护期起始日（开启保护时写入，关闭保护时清空） */
+    private LocalDate protectStartDate;
+
     private LocalDate protectExpireDate;
+
+    /** 1 垃圾客户池成员 */
+    private String isTrash;
+
+    /** 客户流失时间（状态变为 lost 的那一刻写入，历史未回填） */
+    private LocalDateTime lostTime;
 
     /**
      * 首联系人姓名（取最早创建的联系人）。

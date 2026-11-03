@@ -5,11 +5,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmOrder;
 import org.flowengine.crm.domain.entity.FeCrmPaymentPlan;
 import org.flowengine.crm.domain.enums.PaymentPlanStatusEnum;
 import org.flowengine.crm.domain.query.PaymentPlanQuery;
+import org.flowengine.crm.domain.repository.FeCrmOrderRepository;
 import org.flowengine.crm.domain.repository.FeCrmPaymentPlanRepository;
 import org.flowengine.crm.application.cmd.PaymentPlanCmd;
+import org.flowengine.crm.application.support.CrmFinanceSupport;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +40,19 @@ public class PaymentPlanApplicationService {
 
     private final FeCrmPaymentPlanRepository paymentPlanRepository;
 
+    /**
+     * 订单仓储（BP-11）。
+     * 20261030-chenweihua：回款计划的「订单总金额」「归属部门」「期次」都取自订单与同订单的其它计划。
+     */
+    private final FeCrmOrderRepository orderRepository;
+
+    /**
+     * 财务聚合列回填（BP-11）。
+     * 20261030-chenweihua：未回款金额 / 逾期天数 / 订单总金额不在回款计划表里，
+     * 按本页 order_id 一次性取回，不逐行回查。
+     */
+    private final CrmFinanceSupport financeSupport;
+
     /** 分页条数上限，超出会拖垮查询 */
     private static final int MAX_PAGE_SIZE = 200;
 
@@ -44,16 +60,23 @@ public class PaymentPlanApplicationService {
     private static final int DEFAULT_PAGE_SIZE = 10;
 
     public PageResult<FeCrmPaymentPlan> page(int pageNum, int pageSize, PaymentPlanQuery query) {
-        return paymentPlanRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+        PageResult<FeCrmPaymentPlan> result = paymentPlanRepository.selectPage(normalizePageNum(pageNum),
+                normalizePageSize(pageSize), query);
+        financeSupport.fillPaymentPlanAggregates(result.getRows());
+        return result;
     }
 
     public List<FeCrmPaymentPlan> list(PaymentPlanQuery query) {
         List<FeCrmPaymentPlan> rows = paymentPlanRepository.selectList(query);
-        return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+        List<FeCrmPaymentPlan> limited = rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+        financeSupport.fillPaymentPlanAggregates(limited);
+        return limited;
     }
 
     public FeCrmPaymentPlan detail(Long id) {
-        return requireExists(id);
+        FeCrmPaymentPlan exist = requireExists(id);
+        financeSupport.fillPaymentPlanAggregates(List.of(exist));
+        return exist;
     }
 
     /**
@@ -68,7 +91,9 @@ public class PaymentPlanApplicationService {
         // dateEnd 取昨天：dateEnd 是闭区间，「昨天」即等价于「计划日期 < 今天」
         query.setDateEnd(LocalDate.now().minusDays(1));
         List<FeCrmPaymentPlan> rows = paymentPlanRepository.selectList(query);
-        return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+        List<FeCrmPaymentPlan> limited = rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+        financeSupport.fillPaymentPlanAggregates(limited);
+        return limited;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -90,7 +115,35 @@ public class PaymentPlanApplicationService {
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         plan.setRemark(cmd.getRemark());
         plan.setDelFlag("0");
+        // 20261030-chenweihua（BP-11）：归属部门取所属订单的部门（与历史回填口径一致），
+        // 期次 = 同订单内的下一个期次序号
+        FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
+        plan.setDeptId(order != null && order.getDeptId() != null
+                ? order.getDeptId() : FinanceUserSupport.currentDeptId());
+        plan.setPeriod(nextPeriod(cmd.getOrderId()));
         return paymentPlanRepository.insert(plan);
+    }
+
+    /**
+     * 同订单内的下一个期次序号。
+     *
+     * <p>20261030-chenweihua（BP-11）：回款计划是「同一订单分几期还钱」，
+     * 期次序号取已有计划里的最大值 + 1（一个计划都没有时从 1 起）。
+     */
+    private Integer nextPeriod(Long orderId) {
+        if (orderId == null) {
+            return null;
+        }
+        PaymentPlanQuery query = new PaymentPlanQuery();
+        query.setOrderId(orderId);
+        List<FeCrmPaymentPlan> plans = paymentPlanRepository.selectList(query);
+        int max = 0;
+        for (FeCrmPaymentPlan plan : plans) {
+            if (plan.getPeriod() != null && plan.getPeriod() > max) {
+                max = plan.getPeriod();
+            }
+        }
+        return max + 1;
     }
 
     /**

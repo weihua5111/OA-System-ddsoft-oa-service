@@ -6,10 +6,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.CampaignCmd;
+import org.flowengine.crm.application.cmd.CampaignLogCmd;
 import org.flowengine.crm.application.cmd.CampaignStatusCmd;
+import org.flowengine.crm.application.cmd.CampaignSummaryCmd;
 import org.flowengine.crm.application.service.CampaignApplicationService;
+import org.flowengine.crm.application.service.CampaignLogApplicationService;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCampaign;
+import org.flowengine.crm.domain.entity.FeCrmCampaignLog;
+import org.flowengine.crm.domain.query.CampaignLogQuery;
 import org.flowengine.crm.domain.query.CampaignQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +37,8 @@ import java.util.List;
 public class CampaignController {
 
     private final CampaignApplicationService campaignService;
+
+    private final CampaignLogApplicationService logService;
 
     /** 营销活动分页列表 */
     @SaCheckPermission("crm:campaign:list")
@@ -87,6 +94,46 @@ public class CampaignController {
     @PostMapping("/{id}/status")
     public R<Void> changeStatus(@PathVariable Long id, @RequestBody CampaignStatusCmd cmd) {
         campaignService.changeStatus(id, cmd);
+        return R.ok();
+    }
+
+    /**
+     * 活动总结（实际成本 / 实际收入 / 总结描述）。
+     *
+     * <p>20261030-chenweihua：走独立端点而不是复用 /update ——
+     * 编辑与总结的权限与校验口径不同（只有负责人能总结），
+     * 混在一个端点里，前端只要隐藏按钮就等于没有约束。
+     */
+    @SaCheckPermission("crm:campaign:edit")
+    @PostMapping("/{id}/summary")
+    public R<Void> summarize(@PathVariable Long id, @RequestBody CampaignSummaryCmd cmd) {
+        campaignService.summarize(id, cmd);
+        return R.ok();
+    }
+
+    /** 活动日志分页（详情页「活动日志」页签） */
+    @SaCheckPermission("crm:campaign:query")
+    @GetMapping("/{id}/log/page")
+    public R<PageResultVO<FeCrmCampaignLog>> logPage(@PathVariable Long id,
+                                                     @RequestParam(defaultValue = "1") int pageNum,
+                                                     @RequestParam(defaultValue = "10") int pageSize) {
+        PageResult<FeCrmCampaignLog> result = logService.page(pageNum, pageSize, new CampaignLogQuery().setCampaignId(id));
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
+    }
+
+    /** 发布活动日志 */
+    @SaCheckPermission("crm:campaign:edit")
+    @PostMapping("/{id}/log")
+    public R<String> createLog(@PathVariable Long id, @RequestBody CampaignLogCmd cmd) {
+        cmd.setCampaignId(id);
+        return R.ok("操作成功", String.valueOf(logService.create(cmd)));
+    }
+
+    /** 删除活动日志 */
+    @SaCheckPermission("crm:campaign:edit")
+    @PostMapping("/log/{logId}/remove")
+    public R<Void> removeLog(@PathVariable Long logId) {
+        logService.remove(logId);
         return R.ok();
     }
 }

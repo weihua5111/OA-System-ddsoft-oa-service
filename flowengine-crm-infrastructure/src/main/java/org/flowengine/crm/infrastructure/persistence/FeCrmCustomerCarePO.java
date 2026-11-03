@@ -65,6 +65,18 @@ public class FeCrmCustomerCarePO {
 
     private String sendChannel;
 
+    /**
+     * 接收号码或邮件地址（BP-07）。
+     * 20261102-chenweihua：updateStrategy 用 ALWAYS —— 撤销处理要把这一列清空，
+     * 默认的 NOT_NULL 策略会把 null 跳过，于是「撤销了但还留着上次发到哪个地址」。
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String receiver;
+
+    /** 发送状态：sent 发送成功 / failed 发送失败；null 表示没有发送结果（同样需要能写 null） */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private String sendStatus;
+
     private String remark;
 
     private String delFlag;

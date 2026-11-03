@@ -64,4 +64,14 @@ public class FeCrmInvoicePO {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /** 备注信息（与 remark 票据内容并列） */
+    private String remarkInfo;
+
+    /** 订单归属人 id（原型「订单所属人员」列取订单的归属人） */
+    private Long orderOwnerId;
+
+    /** 归属部门（财务域「下属」页签按此列收敛） */
+    private Long deptId;
+
 }

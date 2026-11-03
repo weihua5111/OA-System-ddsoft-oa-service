@@ -104,4 +104,16 @@ public class EmailTaskController {
         emailTaskService.audit(id, cmd);
         return R.ok();
     }
+
+    /**
+     * 发送邮件群发（待发送 → 已发送）。
+     *
+     * <p>20261102-chenweihua：落库模拟，未接真实通道（BP-06 才对接通道）。
+     */
+    @SaCheckPermission("crm:email-task:send")
+    @PostMapping("/{id}/send")
+    public R<Void> send(@PathVariable Long id) {
+        emailTaskService.send(id);
+        return R.ok();
+    }
 }

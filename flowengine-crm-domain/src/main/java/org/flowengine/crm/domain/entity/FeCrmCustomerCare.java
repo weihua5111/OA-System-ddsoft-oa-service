@@ -71,6 +71,25 @@ public class FeCrmCustomerCare implements Serializable {
     /** 发送渠道 */
     private String sendChannel;
 
+    /**
+     * 接收号码或邮件地址（BP-07）。
+     *
+     * <p>20261102-chenweihua：原型《祝福记录》与《客户关怀》的「祝福发送记录」页签
+     * 都有一列「接收号码或邮件地址」，此前这张表没有对应列，前端只能恒显示「—」。
+     * 实际送出去用的是哪个号码 / 邮箱，必须落到行上 —— 否则事后客户说「没收到」，
+     * 翻记录只能看到「处理过了」，看不到发到哪儿了。
+     */
+    private String receiver;
+
+    /**
+     * 发送状态（BP-07）：sent 发送成功 / failed 发送失败。
+     *
+     * <p>20261102-chenweihua：<b>null 表示没有发送结果</b>（比如走电话渠道处理的，
+     * 或者只是标记了已处理但没人报结果）——
+     * 按项目的口径，缺数是 null，页面显示「—」，不能拿「成功」凑数。
+     */
+    private String sendStatus;
+
     /** 备注 */
     private String remark;
 

@@ -67,8 +67,36 @@ public class FeCrmCampaign implements Serializable {
     /** 活动内容 */
     private String content;
 
-    /** 活动小结 */
+    /** 活动小结（= 详情页「总结信息」里的总结描述） */
     private String summary;
+
+    /** 活动地址 */
+    private String address;
+
+    /** 预计收入 */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal expectedIncome;
+
+    /**
+     * 实际收入。
+     * 20261030-chenweihua：只有负责人做了「总结活动」才有值，未总结时为 0；
+     * 与实际花费一起算出实际回报率，页面上据此区分「还没总结」与「总结后收益为零」。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal actualIncome;
+
+    /** 参与人员姓名，逗号分隔（展示列，不参与筛选） */
+    private String participants;
+
+    /** 总结人 id */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long summaryBy;
+
+    /** 总结人姓名 */
+    private String summaryByName;
+
+    /** 总结时间；为空表示尚未总结 */
+    private LocalDateTime summaryTime;
 
     /** 负责人 id */
     @JsonSerialize(using = ToStringSerializer.class)

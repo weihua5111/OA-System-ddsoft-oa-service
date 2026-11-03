@@ -9,6 +9,7 @@ import lombok.experimental.Accessors;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalDateTime;
 
 /**
  * 20261026-chenweihua
@@ -62,4 +63,20 @@ public class FeCrmPaymentPO {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /** 回款期次（对应回款计划的第几期，1 起） */
+    private Integer period;
+
+    /** 回款类型：full 全款 / partial 部分回款 */
+    private String paymentType;
+
+    /** 提交时间（单据提交进入审批的时刻） */
+    private LocalDateTime applyTime;
+
+    /** 审批时间（审批通过或驳回的时刻） */
+    private LocalDateTime approveTime;
+
+    /** 归属部门（财务域「下属」页签按此列收敛） */
+    private Long deptId;
+
 }

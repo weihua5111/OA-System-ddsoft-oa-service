@@ -9,7 +9,7 @@ import java.time.LocalDate;
  * 统计接口的查询条件。
  * 20261026-chenweihua：七个统计端点共用一个条件对象 ——
  * 每个端点只认自己那几个筛选位，拆成七个类只会得到七个只带一两个字段的空壳。
- * 前端请求层也是按这几个参数名发的（src/service/api/cmrs.ts），改名字就对不上。
+ * 前端请求层也是按这几个参数名发的（src/service/api/crms.ts），改名字就对不上。
  *
  * <p><b>筛选位落在哪一列上，各端点不同</b>：
  * 漏斗与客户分析落在创建时间上，排名落在订单日期上，预测落在预计成交日期上，
@@ -46,8 +46,29 @@ public class CrmStatQuery {
 
     /**
      * 维度。
-     * 销售排名：amount（成交额，默认）/ count（订单数）/ customer（新增客户数）。
+     * 销售排名：amount（成交额，默认）/ count（订单数）/ customer（新增客户数），
+     * 以及 8 个指标集的 key（dealAmount / bizCount / dealOrder / payment / leadRate / profit / followup / call）。
      * 客户数据分析：source / status / type / level / industry / city / dept / owner，默认 source。
      */
     private String dimension;
+
+    /**
+     * 排行的分组维度：personal（按人）/ dept（按部门）。
+     *
+     * <p>20261031-chenweihua：原型《个人排名》与《部门排名》是两套图，
+     * 数据源一样、只是聚合的层级不同，所以做成入参而不是两个端点。
+     */
+    private String groupBy;
+
+    /**
+     * 排名的人员筛选（归属人 id，雪花 id）。
+     * 为空则不按人员过滤。
+     */
+    private Long ownerId;
+
+    /**
+     * 排名的部门筛选（部门 id）。
+     * 为空则不按部门过滤。
+     */
+    private Long deptId;
 }

@@ -1133,7 +1133,9 @@ import java.util.stream.Collectors;
                     normalized = normalized.substring(colonIdx + 1);
                 }
                 normalized = normalized.trim();
-                if (!normalized.isEmpty()) {
+                // 只收数字型 ID 进批量查询：mapper 端用 CAST(#{id} AS bigint)，
+                // 历史数据里的 create_by='system' 这类非数字值若混入会让整批查询报类型错误。
+                if (!normalized.isEmpty() && normalized.chars().allMatch(Character::isDigit)) {
                     normalizedToRaw.putIfAbsent(normalized, raw);
                 }
             }

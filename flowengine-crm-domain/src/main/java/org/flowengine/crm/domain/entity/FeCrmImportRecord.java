@@ -2,6 +2,7 @@ package org.flowengine.crm.domain.entity;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.crm.domain.common.JsonbTextSerializer;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
@@ -56,6 +57,29 @@ public class FeCrmImportRecord implements Serializable {
 
     /** 失败原因 */
     private String errorMsg;
+
+    /**
+     * 导入模板键（BP-06）。
+     * 20261102-chenweihua：与 module 分开 —— module 是「导进哪个业务域」，
+     * templateKey 是「按哪张模板解析」。今天两者同值，
+     * 但同一业务域支持两套模板时（简版 / 完整版）必须能分开。
+     */
+    private String templateKey;
+
+    /**
+     * 解析后的行数据（BP-06，JSON 文本）。
+     * 预览与入库共用这一份 —— 解析两次就有两次口径，
+     * 会出现「预览说没问题、入库却少一行」。
+     */
+    @JsonSerialize(using = JsonbTextSerializer.class)
+    private String previewPayload;
+
+    /**
+     * 逐行错误（BP-06，JSON 文本）：[{row, field, message}]。
+     * errorMsg 留给文件级失败（格式不支持 / 超条数上限 / 模板不匹配）。
+     */
+    @JsonSerialize(using = JsonbTextSerializer.class)
+    private String errorDetail;
 
     /** 导入人 id */
     @JsonSerialize(using = ToStringSerializer.class)

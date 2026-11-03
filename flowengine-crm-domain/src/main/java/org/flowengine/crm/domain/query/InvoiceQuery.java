@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * 发票查询条件。
@@ -30,6 +31,13 @@ public class InvoiceQuery {
     /** 订单 id */
     private Long orderId;
 
+    /**
+     * 多个订单 id（批量汇总用）。
+     * 20261030-chenweihua（BP-09）：订单列表要显示「已开票金额」，
+     * 一次把本页所有订单 id 传进来查一次，而不是每行查一次。
+     */
+    private List<Long> orderIds;
+
     /** 发票状态 */
     private String status;
 
@@ -41,4 +49,17 @@ public class InvoiceQuery {
 
     /** 开票日期止（含） */
     private LocalDate dateEnd;
+
+    /**
+     * 排序字段（BP-02）。
+     * 传的是「列引用白名单」里的 key，白名单外的字段会被忽略并回落到默认排序。
+     */
+    private String orderBy;
+
+    /** 排序方向：asc / desc，缺省按 asc 处理 */
+    private String orderDirection;
+
+    /** 订单归属人 */
+    private Long orderOwnerId;
+
 }

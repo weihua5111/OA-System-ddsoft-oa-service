@@ -24,6 +24,20 @@ public interface FeCrmCustomerRepository {
     /** 查列表（调用方必须自行限制条数上限） */
     List<FeCrmCustomer> selectList(CustomerQuery query);
 
+    /**
+     * 按客户名称**精确**查（只查未删除）。
+     *
+     * <p>20261102-chenweihua（BP-06）：批量导入遇到同名客户时要**更新**它，
+     * 更新就得先拿到它的主键 ——
+     * 而 {@code CustomerQuery.keyword} 是模糊匹配（命中名称或编号），
+     * 用它会把「深圳市亿恩科技」和「深圳市亿恩科技有限公司」当成同一个，
+     * 于是导入时报「已存在同名客户」却更新错了行。
+     *
+     * @param customerName 客户名称（精确相等）
+     * @return 命中的客户；没有则返回 null
+     */
+    FeCrmCustomer selectByCustomerName(String customerName);
+
     /** 新增，返回主键 */
     Long insert(FeCrmCustomer entity);
 

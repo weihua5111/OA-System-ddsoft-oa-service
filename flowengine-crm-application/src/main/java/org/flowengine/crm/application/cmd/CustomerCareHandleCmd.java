@@ -18,4 +18,22 @@ public class CustomerCareHandleCmd {
 
     /** 发送渠道 */
     private String sendChannel;
+
+    /**
+     * 接收号码或邮件地址（BP-07）。
+     *
+     * <p>20261102-chenweihua：留空时由服务端按发送渠道从联系人资料里取
+     * （短信取手机号 / 邮件取邮箱）—— 让前端回传的话，
+     * 这一列就只是「页面上抄了一遍联系人手机号」，没有信息量。
+     */
+    private String receiver;
+
+    /**
+     * 发送结果（BP-07）：sent 发送成功 / failed 发送失败。
+     *
+     * <p>20261102-chenweihua：留空表示「没有发送结果」——
+     * 比如走电话渠道处理的关怀，送没送成系统无从得知，
+     * 按项目口径缺数是 null，页面显示「—」，不能拿「成功」凑数。
+     */
+    private String sendStatus;
 }

@@ -9,7 +9,9 @@ import org.flowengine.application.im.dto.MessageDTO;
  * PC 发送后不需要任何写库桥接，只需要把同一条消息额外推给移动端的 SSE 通道。
  * 用「端口 + 实现」替代事件监听：发送主链路直接调用，链路清晰且无回环。
  * <p>
- * 实现方：flowengine-appfa-compat 的 FaAppfaPushAdapter（进程内无实现时自动跳过）。
+ * 实现方：20261028 兼容层拆除前为 flowengine-appfa-compat 的 FaAppfaPushAdapter；
+ * 拆除后进程内无实现，调用方（ObjectProvider.getIfAvailable）自动跳过，
+ * appfa 移动端已直连原生 /fe/im，撤回/已读回执由前端本地更新 + 轮询/历史查询兜底。
  */
 public interface ImAppfaPushPort {
 

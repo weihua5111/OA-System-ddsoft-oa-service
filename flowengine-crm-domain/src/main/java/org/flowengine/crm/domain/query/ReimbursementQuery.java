@@ -38,4 +38,13 @@ public class ReimbursementQuery {
 
     /** 申请时间止（含当天） */
     private LocalDate dateEnd;
+
+    /**
+     * 排序字段（BP-02）。
+     * 传的是「列引用白名单」里的 key，白名单外的字段会被忽略并回落到默认排序。
+     */
+    private String orderBy;
+
+    /** 排序方向：asc / desc，缺省按 asc 处理 */
+    private String orderDirection;
 }

@@ -6,11 +6,16 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.crm.application.cmd.CrmApprovalFlowCmd;
+import org.flowengine.crm.application.cmd.CrmDocDetailCmd;
 import org.flowengine.crm.application.cmd.TaskCmd;
 import org.flowengine.crm.application.cmd.TaskFinishCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmTask;
+import org.flowengine.crm.domain.enums.CrmDocDomainEnum;
+import org.flowengine.crm.domain.enums.CrmFlowActionEnum;
 import org.flowengine.crm.domain.enums.TaskStatusEnum;
 import org.flowengine.crm.domain.enums.TaskTypeEnum;
 import org.flowengine.crm.domain.query.TaskQuery;
@@ -40,6 +45,15 @@ import java.util.List;
 public class TaskApplicationService {
 
     private final FeCrmTaskRepository taskRepository;
+
+    /**
+     * 20261104-chenweihua（BP-04）：任务操作流水。
+     * 任务详情页的动态区此前只能写死文案（「处理中 / 未能完成 / 取消」的流水待后端补表）。
+     */
+    private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
+
+    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 操作轨迹） */
+    private final CrmDocDetailApplicationService docDetailApplicationService;
 
     /** 分页上限：防止前端传 pageSize=100000 把整表拖出来 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -73,6 +87,22 @@ public class TaskApplicationService {
     /** 任务详情，不存在抛业务异常 */
     public FeCrmTask detail(Long id) {
         return requireExists(id);
+    }
+
+    /**
+     * 单据详情（BP-04）：任务主体 + 状态 + 可执行动作 + 操作轨迹。
+     *
+     * <p>20261104-chenweihua：任务没有审批单，轨迹段是操作流水（完成 / 未完成 / 取消）。
+     */
+    public CrmDocDetailVO docDetail(Long id) {
+        FeCrmTask task = requireExists(id);
+        CrmDocDetailCmd cmd = new CrmDocDetailCmd();
+        cmd.setDomain(CrmDocDomainEnum.TASK);
+        cmd.setDocId(task.getId());
+        cmd.setStatus(task.getStatus());
+        cmd.setDoc(task);
+        cmd.setOwnerId(task.getOwnerId());
+        return docDetailApplicationService.build(cmd);
     }
 
     /**
@@ -179,6 +209,61 @@ public class TaskApplicationService {
         exist.setFinishTime(LocalDateTime.now());
         exist.setResult(cmd == null ? null : cmd.getResult());
         taskRepository.update(exist);
+        // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
+        recordFlow(exist, CrmFlowActionEnum.TASK_FINISH.getCode(),
+                current.getCode(), TaskStatusEnum.FINISHED.getCode(),
+                cmd == null ? null : cmd.getResult());
+    }
+
+    /**
+     * 开始处理任务：status=doing。
+     *
+     * <p>20261104-chenweihua（BP-04）：任务状态机里 not_started → doing 是唯一一条正路，
+     * 但后端此前**没有**这条路径的端点 —— 页面上「未开始」的任务只能取消或删除，
+     * 永远进不了「进行中」，而「处理任务 / 未能完成」两个动作都只在进行中才有意义。
+     * 状态机允许、端点缺位，就是一条断掉的链。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void start(Long id) {
+        FeCrmTask exist = requireExists(id);
+        TaskStatusEnum current = resolveStatus(exist.getStatus());
+        if (!current.canTransitionTo(TaskStatusEnum.DOING)) {
+            throw new ServiceException("任务当前状态为「" + current.getLabel() + "」，不允许开始处理");
+        }
+        exist.setStatus(TaskStatusEnum.DOING.getCode());
+        taskRepository.update(exist);
+        // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
+        recordFlow(exist, CrmFlowActionEnum.TASK_START.getCode(),
+                current.getCode(), TaskStatusEnum.DOING.getCode(), null);
+    }
+
+    /**
+     * 标记未完成：status=unfinished。
+     *
+     * <p>20261104-chenweihua（BP-04）：此前页面上「未能完成」按钮调的是 finish 接口 ——
+     * finish 只会把状态写成 finished，于是用户点「未能完成」、
+     * 页面提示「已标记为未完成」，库里记的却是**已完成**。数据在骗人。
+     * 任务状态机里本来就有 unfinished 这一态（doing / timeout / unfinished 都能回到 doing），
+     * 这里给它一个独立端点。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void unfinish(Long id, TaskFinishCmd cmd) {
+        FeCrmTask exist = requireExists(id);
+        TaskStatusEnum current = resolveStatus(exist.getStatus());
+        if (current.isFinal()) {
+            throw new ServiceException("任务当前状态为「" + current.getLabel() + "」，不允许标记未完成");
+        }
+        if (!current.canTransitionTo(TaskStatusEnum.UNFINISHED)) {
+            throw new ServiceException("任务状态不允许从「" + current.getLabel() + "」变更为「"
+                    + TaskStatusEnum.UNFINISHED.getLabel() + "」");
+        }
+        exist.setStatus(TaskStatusEnum.UNFINISHED.getCode());
+        exist.setResult(cmd == null ? null : cmd.getResult());
+        taskRepository.update(exist);
+        // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
+        recordFlow(exist, CrmFlowActionEnum.TASK_UNFINISH.getCode(),
+                current.getCode(), TaskStatusEnum.UNFINISHED.getCode(),
+                cmd == null ? null : cmd.getResult());
     }
 
     /**
@@ -193,6 +278,25 @@ public class TaskApplicationService {
         }
         exist.setStatus(TaskStatusEnum.CANCELLED.getCode());
         taskRepository.update(exist);
+        // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
+        recordFlow(exist, CrmFlowActionEnum.TASK_CANCEL.getCode(),
+                current.getCode(), TaskStatusEnum.CANCELLED.getCode(), null);
+    }
+
+    /**
+     * 记一条任务操作轨迹（BP-04）。
+     *
+     * <p>任务没有审批单，所以 approvalId 留空；bizType 用 task。
+     */
+    private void recordFlow(FeCrmTask task, String action, String fromStatus, String toStatus, String remark) {
+        CrmApprovalFlowCmd cmd = new CrmApprovalFlowCmd();
+        cmd.setBizType(CrmDocDomainEnum.TASK.getCode());
+        cmd.setBizId(task.getId());
+        cmd.setAction(action);
+        cmd.setFromStatus(fromStatus);
+        cmd.setToStatus(toStatus);
+        cmd.setRemark(remark);
+        approvalFlowApplicationService.record(cmd);
     }
 
     /** 状态流转合法性判定 */

@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 分页结果出参。
  * 20261026-chenweihua：字段名沿用 reservation 域已冻结的 rows/pageNum/pageSize/total，
- * 与前端 src/types/api/cmrs.ts 的 CrmPageResult 逐字段对应。
+ * 与前端 src/types/api/crms.ts 的 CrmPageResult 逐字段对应。
  *
  * <p>为什么放 domain 模块而非 api 模块：VO 是前后端契约定义，application 与 api 都要引用；
  * 若放 api 则 application 反向依赖 api，依赖方向倒转。

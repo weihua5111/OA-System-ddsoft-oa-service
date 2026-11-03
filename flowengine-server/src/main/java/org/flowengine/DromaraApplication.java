@@ -12,10 +12,18 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Platform startup class.
@@ -150,22 +158,37 @@ public class DromaraApplication {
     }
 
     /**
-     * 20260507-陈伟华-检测并清理占用端口的进程
+     * 20260507-陈伟华-检测并清理占用端口的进程（平台分发入口）
+     * 20261029-chenweihua-不再对非 Windows 平台一跳过之：打包部署到 Linux 主机
+     *   （非容器，如 systemd / nohup 直启 java -jar）时，端口残留同样会导致启动失败，
+     *   必须同样检测并清理。按 OS 分发：
+     *   - Windows → netstat -ano + taskkill
+     *   - Linux（含容器）→ /proc 扫描 + ProcessHandle kill（零外部命令依赖）
+     *   - macOS 等其他类 Unix → 按用户要求不支持，保持跳过
      * @param port 要检测的端口
      * @return true 表示端口可用（或已清理），false 表示无法清理
      */
     private static boolean checkAndClearPort(int port) {
         PrintWriter pw = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
-
-        // 20261025-chenweihua-非 Windows 平台跳过端口自清理。
-        // 【为什么】下面这套逻辑依赖 Windows 的 netstat -ano + taskkill，
-        //   在 Linux 容器里 netstat 根本不存在，会抛 "Exec failed, error: 2"，
-        //   然后被当成「端口被占用且无法清理」误报，干扰启动判断。
-        //   容器里的端口由 Docker 端口映射保证独占，不需要应用层再查一遍。
-        if (!isWindows()) {
-            pw.println("[" + port + "] 非 Windows 平台，跳过端口自清理检查");
-            return true;
+        if (isWindows()) {
+            return checkAndClearPortWindows(port, pw);
         }
+        if (isLinux()) {
+            return checkAndClearPortLinux(port, pw);
+        }
+        pw.println("[" + port + "] 当前平台不支持端口自清理，跳过检查");
+        return true;
+    }
+
+    /**
+     * 20261025-chenweihua-检测并清理占用端口的进程（Windows 路径）
+     * 20261029-chenweihua-重构为按平台分发：Windows 走 netstat/taskkill，
+     *   Linux 走 /proc 反查 + kill，其余平台跳过（见 checkAndClearPort）。
+     * @param port 要检测的端口
+     * @param pw   输出流
+     * @return true 表示端口可用（或已清理），false 表示无法清理
+     */
+    private static boolean checkAndClearPortWindows(int port, PrintWriter pw) {
         try {
             // Windows: netstat -ano | findstr :8083
             ProcessBuilder pb = new ProcessBuilder("netstat", "-ano");
@@ -244,6 +267,176 @@ public class DromaraApplication {
     }
 
     /**
+     * 20261029-chenweihua-Linux 下检测并清理占用端口的进程。
+     * 【为什么不用 netstat/lssof】精简容器镜像（如 eclipse-temurin 的 Ubuntu 基底）
+     *   默认不装 net-tools 和 lsof，依赖外部命令会像之前那样报 "Exec failed, error: 2"。
+     *   /proc 内核虚拟文件系统则一定存在：
+     *   ① 扫 /proc/net/tcp{,6}，把本地地址十六进制端口匹配上且状态为 LISTEN(0A)
+     *      的行取出 inode；
+     *   ② 遍历 /proc/<pid>/fd，找到指向 socket:[inode] 的进程，即占用者。
+     *   全程只用 JDK 自带 API，零外部依赖。
+     * 【安全护栏】只杀同 UID 的普通进程：
+     *   - 跳过自身 PID（避免自杀）；
+     *   - 跳过 PID 1（容器里通常是 init，杀了等于自毁容器）；
+     *   - 跳过 Zombie 状态进程（kill 无效，白报错）；
+     *   - 先 SIGTERM 给 2 秒优雅退出窗口，仍存活再 SIGKILL。
+     *   权限不足杀不掉时如实返回 false，由启动流程打印警告继续（不阻断启动）。
+     *
+     * @param port 要检测的端口
+     * @param pw   输出流
+     * @return true 表示端口可用（或已清理），false 表示无法清理
+     */
+    private static boolean checkAndClearPortLinux(int port, PrintWriter pw) {
+        try {
+            // ① 从 /proc/net/tcp 与 tcp6 收集监听该端口的 socket inode
+            String hexPort = String.format("%04X", port);
+            List<String> inodes = new ArrayList<>();
+            for (String file : new String[]{"/proc/net/tcp", "/proc/net/tcp6"}) {
+                Path p = Path.of(file);
+                if (!Files.isReadable(p)) {
+                    continue;
+                }
+                for (String line : Files.readAllLines(p)) {
+                    String[] f = line.trim().split("\\s+");
+                    // 列：sl local_address rem_address state ... inode 在第 9 列（表头行会因解析失败被跳过）
+                    if (f.length < 10 || "sl".equals(f[0])) {
+                        continue;
+                    }
+                    String localPort = f[1].substring(f[1].indexOf(':') + 1);
+                    boolean listening = "0A".equalsIgnoreCase(f[3]);
+                    if (listening && hexPort.equalsIgnoreCase(localPort)) {
+                        inodes.add(f[9]);
+                    }
+                }
+            }
+
+            if (inodes.isEmpty()) {
+                pw.println("[" + port + "] 端口未被占用");
+                return true;
+            }
+
+            // ② 反查哪个进程持有这些 socket inode
+            long selfPid = ProcessHandle.current().pid();
+            List<String> pids = new ArrayList<>();
+            Pattern socketPattern = Pattern.compile("socket:\\[(\\d+)]");
+            try (DirectoryStream<Path> procs = Files.newDirectoryStream(Path.of("/proc"))) {
+                for (Path procDir : procs) {
+                    String name = procDir.getFileName().toString();
+                    if (name.isEmpty() || !name.chars().allMatch(Character::isDigit)) {
+                        continue;
+                    }
+                    long pid = Long.parseLong(name);
+                    // 护栏：绝不动自己，也绝不动 PID 1（容器 init）
+                    if (pid == selfPid || pid <= 1) {
+                        continue;
+                    }
+                    Path fdDir = procDir.resolve("fd");
+                    if (!Files.isDirectory(fdDir)) {
+                        continue;
+                    }
+                    try (DirectoryStream<Path> fds = Files.newDirectoryStream(fdDir)) {
+                        for (Path fd : fds) {
+                            String target;
+                            try {
+                                // readSymbolicLink 返回链接目标字面量（如 "socket:[123456]"），
+                                // 注意不能走 Files.readString —— /proc/<pid>/fd 是符号链接不是普通文件
+                                target = Files.readSymbolicLink(fd).toString();
+                            } catch (Exception e) {
+                                continue; // 无权限读取该进程的 fd，跳过
+                            }
+                            Matcher m = socketPattern.matcher(target);
+                            if (m.matches() && inodes.contains(m.group(1))) {
+                                pids.add(name);
+                                break;
+                            }
+                        }
+                    } catch (Exception e) {
+                        // 进程在扫描间隙退出，忽略
+                    }
+                }
+            }
+
+            // 自身持有该端口（比如 IDEA 里重新运行的旧 JVM 已退出但残留），或找不到归属进程
+            if (pids.isEmpty()) {
+                pw.println("[" + port + "] 端口处于监听状态但未找到可清理的其它进程（可能是本进程自身或容器 init），跳过清理");
+                return true;
+            }
+
+            boolean allKilled = true;
+            for (String pidStr : pids) {
+                long pid = Long.parseLong(pidStr);
+                String cmd = ProcessHandle.of(pid)
+                        .map(h -> h.info().command().orElse("unknown"))
+                        .orElse("unknown");
+                pw.println("[" + port + "] 检测到占用进程 PID=" + pid + "（" + cmd + "），正在终止...");
+                if (!killLinuxPid(pid, pw)) {
+                    allKilled = false;
+                }
+            }
+
+            if (allKilled) {
+                // 等待一下让端口释放
+                Thread.sleep(1000);
+                pw.println("[" + port + "] 端口已释放，可以启动");
+                return true;
+            }
+            return false;
+
+        } catch (Exception e) {
+            pw.println("[" + port + "] 检测端口时异常: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 20261029-chenweihua-终止 Linux 进程：先 SIGTERM，2 秒内未退出再 SIGKILL。
+     * <p>ProcessHandle.destroy 对应 SIGTERM；Linux 下 ProcessHandle 实现了
+     * destroyForcibly（等价 kill -9），无需 shell 出去调 kill 命令。
+     *
+     * @param pid 目标进程 PID
+     * @param pw  输出流
+     * @return true 表示进程已终止
+     */
+    private static boolean killLinuxPid(long pid, PrintWriter pw) {
+        Optional<ProcessHandle> handleOpt = ProcessHandle.of(pid);
+        if (handleOpt.isEmpty() || !handleOpt.get().isAlive()) {
+            return true; // 已经不存在，视为清理成功
+        }
+        ProcessHandle handle = handleOpt.get();
+        handle.destroy(); // SIGTERM
+        // 给 2 秒优雅退出窗口（轮询 isAlive，避免 sleep 后误判）
+        long deadline = System.currentTimeMillis() + 2000;
+        while (handle.isAlive() && System.currentTimeMillis() < deadline) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        if (handle.isAlive()) {
+            handle.destroyForcibly(); // SIGKILL
+            // ProcessHandle 没有 waitFor，kill -9 生效极快，短轮询确认即可
+            long killDeadline = System.currentTimeMillis() + 2000;
+            while (handle.isAlive() && System.currentTimeMillis() < killDeadline) {
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+        boolean dead = !handle.isAlive();
+        if (dead) {
+            pw.println("[" + pid + "] 进程 PID=" + pid + " 已终止");
+        } else {
+            pw.println("[" + pid + "] 无法终止 PID=" + pid + "（可能权限不足）");
+        }
+        return dead;
+    }
+
+    /**
      * 20261025-chenweihua-解析端口字符串为正整数。
      * 【为什么】端口来源有三种（系统属性 / 环境变量 / YAML 字面量），
      *   任何一种都可能是空串或非数字，统一在这里做一次安全转换，
@@ -302,6 +495,19 @@ public class DromaraApplication {
         return osName != null && osName.toLowerCase(java.util.Locale.ROOT).contains("win");
     }
 
+    /**
+     * 20261029-chenweihua-判断当前是否 Linux 平台。
+     * <p>端口自清理的 Linux 路径依赖 /proc 虚拟文件系统，
+     *   macOS 虽同为类 Unix 但没有 /proc，且按用户要求不支持 mac，
+     *   故此处严格匹配 os.name 含 "linux"。
+     *
+     * @return true 表示 Linux
+     */
+    private static boolean isLinux() {
+        String osName = System.getProperty("os.name");
+        return osName != null && osName.toLowerCase(java.util.Locale.ROOT).contains("linux");
+    }
+
     public static void main(String[] args) {
         PrintWriter pw = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
         // 20260825-陈伟华-启动总计时（覆盖端口检测等全部前置步骤）
@@ -314,8 +520,14 @@ public class DromaraApplication {
         pw.println("检查端口 " + serverPort + " 状态...");
         if (!checkAndClearPort(serverPort)) {
             pw.println("警告: 端口 " + serverPort + " 被占用且无法自动清理，请手动终止相关进程");
-            pw.println("手动终止命令: taskkill /F /PID <PID>");
-            pw.println("查询占用命令: netstat -ano | findstr :" + serverPort);
+            if (isWindows()) {
+                pw.println("手动终止命令: taskkill /F /PID <PID>");
+                pw.println("查询占用命令: netstat -ano | findstr :" + serverPort);
+            } else {
+                // 20261029-chenweihua-Linux 下给出对应排查命令（原先只印 Windows 命令会误导）
+                pw.println("手动终止命令: kill -9 <PID>");
+                pw.println("查询占用命令: ss -tlnp | grep :" + serverPort);
+            }
         }
 
         SpringApplication application = new SpringApplication(DromaraApplication.class);

@@ -88,4 +88,21 @@ public class FeCrmInvoice implements Serializable {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /** 备注信息（与 remark 票据内容并列） */
+    private String remarkInfo;
+
+    /** 订单归属人 id（原型「订单所属人员」列取订单的归属人） */
+    private Long orderOwnerId;
+
+    /** 归属部门（财务域「下属」页签按此列收敛） */
+    private Long deptId;
+
+    /**
+     * 订单归属人姓名。
+     *
+     * <p>20261030-chenweihua（BP-11）：按 order_owner_id 取订单归属人的姓名，由应用层回填。
+     */
+    private String orderOwnerName;
+
 }

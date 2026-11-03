@@ -27,6 +27,13 @@ public final class FeCrmLeadConverter {
         entity.setContactName(po.getContactName());
         entity.setContactPhone(po.getContactPhone());
         entity.setContactEmail(po.getContactEmail());
+        entity.setHonorific(po.getHonorific());
+        entity.setRole(po.getRole());
+        entity.setPosition(po.getPosition());
+        entity.setTel(po.getTel());
+        entity.setFax(po.getFax());
+        entity.setWechat(po.getWechat());
+        entity.setQq(po.getQq());
         entity.setIndustry(po.getIndustry());
         entity.setCity(po.getCity());
         entity.setOwnerId(po.getOwnerId());
@@ -64,6 +71,13 @@ public final class FeCrmLeadConverter {
         po.setContactName(entity.getContactName());
         po.setContactPhone(entity.getContactPhone());
         po.setContactEmail(entity.getContactEmail());
+        po.setHonorific(entity.getHonorific());
+        po.setRole(entity.getRole());
+        po.setPosition(entity.getPosition());
+        po.setTel(entity.getTel());
+        po.setFax(entity.getFax());
+        po.setWechat(entity.getWechat());
+        po.setQq(entity.getQq());
         po.setIndustry(entity.getIndustry());
         po.setCity(entity.getCity());
         po.setOwnerId(entity.getOwnerId());

@@ -6,17 +6,21 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.crm.application.cmd.BizChangeLogCmd;
 import org.flowengine.crm.application.cmd.LeadCmd;
 import org.flowengine.crm.application.cmd.LeadTransferCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.entity.FeCrmLead;
+import org.flowengine.crm.domain.enums.CrmChangeTypeEnum;
 import org.flowengine.crm.domain.enums.CustomerLevelEnum;
 import org.flowengine.crm.domain.enums.CustomerStatusEnum;
 import org.flowengine.crm.domain.enums.CustomerTypeEnum;
 import org.flowengine.crm.domain.enums.LeadStatusEnum;
+import org.flowengine.crm.domain.query.BizChangeLogQuery;
 import org.flowengine.crm.domain.query.LeadQuery;
 import org.flowengine.crm.domain.repository.FeCrmCustomerRepository;
 import org.flowengine.crm.domain.repository.FeCrmLeadRepository;
@@ -25,7 +29,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 销售线索应用服务（契约 §4.2）。
@@ -49,6 +55,14 @@ public class LeadApplicationService {
 
     private final FeCrmCustomerRepository customerRepository;
 
+    /**
+     * 业务变更流水（20261102-chenweihua，BP-12）。
+     *
+     * <p>线索详情的「操作日志」页签要按 biz_type='lead' 查这张表；
+     * 转客户 / 领取 / 转移 / 改资料都要落一条流水。
+     */
+    private final CrmBizChangeLogApplicationService bizChangeLogApplicationService;
+
     /** 分页上限：防止 pageSize 传成十万把整表拉进内存 */
     private static final int MAX_PAGE_SIZE = 200;
 
@@ -69,6 +83,9 @@ public class LeadApplicationService {
 
     /** 协作人列表的初始值：空数组而不是 null，前端无需判空 */
     private static final String EMPTY_TEAM = "[]";
+
+    /** 业务变更流水里的业务对象类型（BP-12） */
+    private static final String BIZ_TYPE = "lead";
 
     /**
      * 线索分页。
@@ -96,6 +113,33 @@ public class LeadApplicationService {
         // 任意持 crm:lead:query 权限者可按 id 枚举读取他人线索
         assertScope(exist);
         return exist;
+    }
+
+    /**
+     * 线索操作日志（BP-12）。
+     *
+     * <p>原型《线索详情》的「操作日志」页签：操作时间 / 操作人员 / 操作类型 /
+     * 字段名 / 旧字段值 / 新字段值 / 备注，按时间倒序，支持时间区间筛。
+     *
+     * <p>数据权限与线索详情一致：能看到这条线索，才能看到它的操作日志。
+     *
+     * @param id        线索主键
+     * @param pageNum   页码
+     * @param pageSize  每页条数
+     * @param timeStart 变更时间下界（含），可空
+     * @param timeEnd   变更时间上界（含），可空
+     * @return 流水分页
+     */
+    public PageResult<FeCrmBizChangeLog> opLog(Long id, int pageNum, int pageSize,
+                                                LocalDateTime timeStart, LocalDateTime timeEnd) {
+        FeCrmLead lead = requireExists(id);
+        assertScope(lead);
+        BizChangeLogQuery query = new BizChangeLogQuery()
+                .setBizType(BIZ_TYPE)
+                .setBizId(id)
+                .setTimeStart(timeStart)
+                .setTimeEnd(timeEnd);
+        return bizChangeLogApplicationService.page(pageNum, pageSize, query);
     }
 
     /**
@@ -129,6 +173,14 @@ public class LeadApplicationService {
         entity.setContactName(cmd.getContactName());
         entity.setContactPhone(cmd.getContactPhone());
         entity.setContactEmail(cmd.getContactEmail());
+        // 20261102-chenweihua（BP-12）：联系人属性七件套，详见迁移 V20261102_01
+        entity.setHonorific(cmd.getHonorific());
+        entity.setRole(cmd.getRole());
+        entity.setPosition(cmd.getPosition());
+        entity.setTel(cmd.getTel());
+        entity.setFax(cmd.getFax());
+        entity.setWechat(cmd.getWechat());
+        entity.setQq(cmd.getQq());
         entity.setIndustry(cmd.getIndustry());
         entity.setCity(cmd.getCity());
         // 不选归属人即自动进公共线索：归属口径看的是「有没有指定归属人」，
@@ -152,7 +204,9 @@ public class LeadApplicationService {
             throw new ServiceException("线索归属人不能为空");
         }
         validateEnums(entity);
-        return leadRepository.insert(entity);
+        Long leadId = leadRepository.insert(entity);
+        recordCreate(entity);
+        return leadId;
     }
 
     /**
@@ -174,6 +228,8 @@ public class LeadApplicationService {
         assertLeadNameUnique(cmd.getLeadName(), cmd.getId());
         assertContactPhoneUnique(cmd.getContactPhone(), cmd.getId());
         assertContactEmailUnique(cmd.getContactEmail(), cmd.getId());
+        // 20261102-chenweihua（BP-12）：改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
+        Map<String, String> oldValues = leadSnapshot(exist);
         exist.setLeadNo(StringUtils.isBlank(cmd.getLeadNo()) ? exist.getLeadNo() : cmd.getLeadNo());
         exist.setLeadName(cmd.getLeadName());
         exist.setCustomerName(cmd.getCustomerName());
@@ -183,12 +239,21 @@ public class LeadApplicationService {
         exist.setContactName(cmd.getContactName());
         exist.setContactPhone(cmd.getContactPhone());
         exist.setContactEmail(cmd.getContactEmail());
+        exist.setHonorific(cmd.getHonorific());
+        exist.setRole(cmd.getRole());
+        exist.setPosition(cmd.getPosition());
+        exist.setTel(cmd.getTel());
+        exist.setFax(cmd.getFax());
+        exist.setWechat(cmd.getWechat());
+        exist.setQq(cmd.getQq());
         exist.setIndustry(cmd.getIndustry());
         exist.setCity(cmd.getCity());
         exist.setNextFollowupTime(cmd.getNextFollowupTime());
         exist.setRemark(cmd.getRemark());
         validateEnums(exist);
         leadRepository.update(exist);
+        bizChangeLogApplicationService.recordFieldChanges(
+                "lead", exist.getId(), exist.getLeadName(), oldValues, leadSnapshot(exist));
     }
 
     /** 逻辑删除线索 */
@@ -249,10 +314,12 @@ public class LeadApplicationService {
         }
         Long customerId = customerRepository.insert(customer);
 
+        String oldStatus = lead.getStatus();
         lead.setStatus(LeadStatusEnum.CONVERTED.getCode());
         lead.setConvertedCustomerId(customerId);
         lead.setConvertTime(LocalDateTime.now());
         leadRepository.update(lead);
+        recordConvert(lead, oldStatus, customerId);
         log.info("[CMR·线索] 线索转客户 leadId={}, customerId={}", id, customerId);
         return customerId;
     }
@@ -277,6 +344,7 @@ public class LeadApplicationService {
         lead.setDeptId(currentDeptId());
         lead.setIsPublic(FLAG_OFF);
         leadRepository.update(lead);
+        recordOwnerChange(lead, lead.getOwnerName(), "领取公共线索");
         log.info("[CMR·线索] 线索领取 leadId={}, ownerId={}", id, userId);
     }
 
@@ -292,13 +360,88 @@ public class LeadApplicationService {
         FeCrmLead lead = requireExists(id);
         // 安全整改（SEC-29-05）：转移会把他人线索改到任意 ownerId 名下
         assertScope(lead);
+        String oldOwnerName = lead.getOwnerName();
         lead.setOwnerId(cmd.getOwnerId());
         lead.setOwnerName(cmd.getOwnerName());
         lead.setDeptId(cmd.getDeptId());
         lead.setIsPublic(FLAG_OFF);
         leadRepository.update(lead);
+        recordOwnerChange(lead, oldOwnerName, cmd.getReason());
         log.info("[CMR·线索] 线索转移 leadId={}, to={}, reason={}",
                 id, cmd.getOwnerName(), cmd.getReason());
+    }
+
+    /* ---------------- 操作日志（BP-12） ---------------- */
+
+    /**
+     * 线索字段快照。
+     *
+     * <p>20261102-chenweihua（BP-12）：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
+     * 要先把改动前的值拍一份快照，改完再拍一份，两份一比就是改了哪几项。
+     */
+    private Map<String, String> leadSnapshot(FeCrmLead lead) {
+        Map<String, String> snapshot = new LinkedHashMap<>();
+        snapshot.put("leadName", lead.getLeadName());
+        snapshot.put("customerName", lead.getCustomerName());
+        snapshot.put("source", lead.getSource());
+        snapshot.put("status", lead.getStatus());
+        snapshot.put("level", lead.getLevel() == null ? null : String.valueOf(lead.getLevel()));
+        snapshot.put("contactName", lead.getContactName());
+        snapshot.put("contactPhone", lead.getContactPhone());
+        snapshot.put("contactEmail", lead.getContactEmail());
+        snapshot.put("honorific", lead.getHonorific());
+        snapshot.put("role", lead.getRole());
+        snapshot.put("position", lead.getPosition());
+        snapshot.put("tel", lead.getTel());
+        snapshot.put("fax", lead.getFax());
+        snapshot.put("wechat", lead.getWechat());
+        snapshot.put("qq", lead.getQq());
+        snapshot.put("industry", lead.getIndustry());
+        snapshot.put("city", lead.getCity());
+        snapshot.put("ownerName", lead.getOwnerName());
+        snapshot.put("nextFollowupTime",
+                lead.getNextFollowupTime() == null ? null : lead.getNextFollowupTime().toString());
+        snapshot.put("remark", lead.getRemark());
+        return snapshot;
+    }
+
+    /** 新建线索落一条「新建」流水 */
+    private void recordCreate(FeCrmLead lead) {
+        BizChangeLogCmd cmd = new BizChangeLogCmd();
+        cmd.setBizType(BIZ_TYPE);
+        cmd.setBizId(lead.getId());
+        cmd.setBizName(lead.getLeadName());
+        cmd.setChangeType(CrmChangeTypeEnum.CREATE.getCode());
+        cmd.setNewValue(lead.getLeadName());
+        bizChangeLogApplicationService.record(cmd);
+    }
+
+    /** 转客户落一条「转客户」流水 */
+    private void recordConvert(FeCrmLead lead, String oldStatus, Long customerId) {
+        BizChangeLogCmd cmd = new BizChangeLogCmd();
+        cmd.setBizType(BIZ_TYPE);
+        cmd.setBizId(lead.getId());
+        cmd.setBizName(lead.getLeadName());
+        cmd.setChangeType(CrmChangeTypeEnum.CONVERT.getCode());
+        cmd.setChangeField("status");
+        cmd.setOldValue(oldStatus);
+        cmd.setNewValue(LeadStatusEnum.CONVERTED.getCode());
+        cmd.setReason("已转为客户，客户 id = " + customerId);
+        bizChangeLogApplicationService.record(cmd);
+    }
+
+    /** 归属变更落一条「归属变更」流水 */
+    private void recordOwnerChange(FeCrmLead lead, String oldOwnerName, String reason) {
+        BizChangeLogCmd cmd = new BizChangeLogCmd();
+        cmd.setBizType(BIZ_TYPE);
+        cmd.setBizId(lead.getId());
+        cmd.setBizName(lead.getLeadName());
+        cmd.setChangeType(CrmChangeTypeEnum.OWNER_CHANGE.getCode());
+        cmd.setChangeField("ownerName");
+        cmd.setOldValue(oldOwnerName);
+        cmd.setNewValue(lead.getOwnerName());
+        cmd.setReason(reason);
+        bizChangeLogApplicationService.record(cmd);
     }
 
     /**

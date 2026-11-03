@@ -36,6 +36,8 @@ public final class FeCrmCustomerCareConverter {
         entity.setHandleUserName(po.getHandleUserName());
         entity.setWishContent(po.getWishContent());
         entity.setSendChannel(po.getSendChannel());
+        entity.setReceiver(po.getReceiver());
+        entity.setSendStatus(po.getSendStatus());
         entity.setRemark(po.getRemark());
         entity.setDelFlag(po.getDelFlag());
         entity.setTenantId(po.getTenantId());
@@ -65,6 +67,8 @@ public final class FeCrmCustomerCareConverter {
         po.setHandleUserName(entity.getHandleUserName());
         po.setWishContent(entity.getWishContent());
         po.setSendChannel(entity.getSendChannel());
+        po.setReceiver(entity.getReceiver());
+        po.setSendStatus(entity.getSendStatus());
         po.setRemark(entity.getRemark());
         po.setDelFlag(entity.getDelFlag());
         po.setTenantId(entity.getTenantId());

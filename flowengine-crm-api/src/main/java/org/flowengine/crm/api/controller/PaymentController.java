@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.FinanceApproveCmd;
 import org.flowengine.crm.application.cmd.PaymentCmd;
@@ -59,6 +60,15 @@ public class PaymentController {
     @GetMapping("/{id}")
     public R<FeCrmPayment> detail(@PathVariable Long id) {
         return R.ok(paymentService.detail(id));
+    }
+
+    /**
+     * 单据详情（BP-04）：单据主体 + 当前状态 + 可执行动作 + 审批轨迹。
+     */
+    @SaCheckPermission("crm:payment:query")
+    @GetMapping("/{id}/detail")
+    public R<CrmDocDetailVO> docDetail(@PathVariable Long id) {
+        return R.ok(paymentService.docDetail(id));
     }
 
     /** 新建回款单 */

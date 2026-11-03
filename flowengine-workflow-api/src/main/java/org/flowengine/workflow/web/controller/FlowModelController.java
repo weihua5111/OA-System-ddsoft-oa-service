@@ -332,6 +332,58 @@ public class FlowModelController {
     }
 
     /**
+     * 写入一条模型操作日志（流程定义页按钮审计埋点）
+     * <p>
+     * <b>为什么需要这个入口</b>：流程定义页（/workflow/workflow/definition）上的
+     * 引导、画流程图、属性、权限、名称、编号等按钮大多是纯前端交互（或只发 GET 详情），
+     * 后端没有任何业务方法可以被埋点，只有前端知道自己被点了。因此由前端在操作
+     * <b>成功之后</b> fire-and-forget 调用本接口补记一条日志。
+     * <p>
+     * <b>防伪造</b>：操作人与操作 IP 一律以服务端上下文为准（Sa-Token 登录态 +
+     * {@link #getClientIp}），前端传来的 operatorId / operatorName / operateIp /
+     * operateTime 全部忽略，避免审计日志被篡改时间或冒名。
+     * <p>
+     * <b>权限沿用 flow:model:query</b>：写日志与看日志属于同一可见性域，
+     * 能打开日志弹窗的人就应当能产生日志，不额外引入新权限码。
+     *
+     * @param body    前端提交的 modelId / modelKey / modelName / operation / remark
+     * @param request 用于取真实客户端 IP
+     * @return 空响应体
+     */
+    @PostMapping("/op-log")
+    @Operation(summary = "记录模型操作日志", description = "流程定义页按钮审计埋点，操作人/IP/时间由服务端取值")
+    @SaCheckPermission("flow:model:query")
+    public R<Void> addOpLog(@RequestBody ModelOpLogDTO body, HttpServletRequest request) {
+        if (body == null || body.getOperation() == null || body.getOperation().isBlank()) {
+            return R.fail("操作类型不能为空");
+        }
+        flowModelApplicationService.recordOpLog(
+                body.getModelId(),
+                // 字段长度与 fe_wf_model_op_log 列定义一致，超长直接截断，
+                // 否则 insert 报 22001 会被 recordOpLog 内部吞掉，日志静默丢失。
+                truncate(body.getModelKey(), 64),
+                truncate(body.getModelName(), 256),
+                truncate(body.getOperation().trim(), 32),
+                LoginHelper.getUserId(),
+                truncate(LoginHelper.getUsername(), 64),
+                truncate(getClientIp(request), 128),
+                truncate(body.getRemark(), 512));
+        return R.ok();
+    }
+
+    /**
+     * 安全截断：null 原样返回，超长截到 maxLen（与数据库列宽对齐）。
+     *
+     * @param value  原值
+     * @param maxLen 最大长度
+     * @return 截断后的值
+     */
+    private static String truncate(String value, int maxLen) {
+        if (value == null || value.length() <= maxLen) return value;
+        return value.substring(0, maxLen);
+    }
+
+    /**
      * 导出模型操作日志
      */
     @GetMapping("/op-log/export")

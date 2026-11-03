@@ -1,6 +1,7 @@
 package org.flowengine.crm.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -38,6 +39,9 @@ public class FeCrmSmsTaskPO {
 
     private String content;
 
+    /** 引用的短信模板 id（BP-07） */
+    private Long templateId;
+
     private String targetType;
 
     /** 目标名单 id 列表（jsonb，存 JSON 数组文本） */
@@ -48,18 +52,33 @@ public class FeCrmSmsTaskPO {
 
     private String status;
 
+    /**
+     * 审核四列与发送三列统一用 updateStrategy = ALWAYS。
+     *
+     * <p>20261102-chenweihua：全局 updateStrategy 是 NOT_NULL（common-mybatis.yml），
+     * null 字段直接不进 SET 子句 —— 「撤销」要把审核痕迹清空、
+     * 「发送」要把到达数写成 0，这两处都靠 null 表达，
+     * 不标 ALWAYS 的话撤回了却还挂着上一轮的审核人，页面上自相矛盾。
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Long auditUserId;
 
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String auditUserName;
 
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime auditTime;
 
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String auditRemark;
 
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime sendTime;
 
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer sentCount;
 
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer arriveCount;
 
     private Long creatorId;

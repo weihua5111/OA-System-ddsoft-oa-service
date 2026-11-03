@@ -11,6 +11,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.attendance.application.dto.AttendanceGroupRequestDTO;
 import org.flowengine.attendance.application.dto.AttendanceLocationRequestDTO;
 import org.flowengine.attendance.application.dto.AttendanceRuleRequestDTO;
+import org.flowengine.attendance.application.dto.AttendanceUserSummaryDTO;
 import org.flowengine.attendance.application.service.AttendanceApplicationService;
 import org.flowengine.attendance.application.service.AttendanceGroupApplicationService;
 import org.flowengine.attendance.domain.model.entity.AttendanceGroup;
@@ -324,6 +325,32 @@ public class AttendanceAdminController {
             return R.ok(list);
         } catch (Exception e) {
             log.error("获取考勤组规则失败", e);
+            return R.fail(e.getMessage());
+        }
+    }
+
+    // ==================== 全员考勤统计 ====================
+
+    /**
+     * 获取全员考勤汇总（按部门 / 日期区间）
+     *
+     * <p>20261031-chenweihua：CRM「考勤统计」页要一次拿到「每人每天的状态 + 每人的汇总」，
+     * 宿主考勤模块原先的端点全是「当前登录人」口径，这里补一个管理端全员读端点。</p>
+     *
+     * <p>读端点，刻意不加 {@code @SaCheckPermission}，沿用本类读端点口径（需登录即可读，写操作才收权限）。</p>
+     */
+    @GetMapping("/userSummaries")
+    @Operation(summary = "获取全员考勤汇总", description = "按部门与日期区间查询全员每天的考勤状态及每人汇总")
+    public R<List<AttendanceUserSummaryDTO>> getUserSummaries(
+            @Parameter(description = "部门ID，为空查全部部门") @RequestParam(required = false) Long deptId,
+            @Parameter(description = "用户ID，为空查全部人员") @RequestParam(required = false) Long userId,
+            @Parameter(description = "开始日期(yyyy-MM-dd)，为空不限") @RequestParam(required = false) String startDate,
+            @Parameter(description = "结束日期(yyyy-MM-dd)，为空不限") @RequestParam(required = false) String endDate) {
+        try {
+            List<AttendanceUserSummaryDTO> list = attendanceService.getUserSummaries(deptId, userId, startDate, endDate);
+            return R.ok(list);
+        } catch (Exception e) {
+            log.error("获取全员考勤汇总失败", e);
             return R.fail(e.getMessage());
         }
     }

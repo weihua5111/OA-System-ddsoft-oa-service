@@ -25,8 +25,10 @@ import org.flowengine.crm.domain.enums.OpportunityStatusEnum;
 import org.flowengine.crm.domain.enums.OrderDeliveryStatusEnum;
 import org.flowengine.crm.domain.enums.OrderPayStatusEnum;
 import org.flowengine.crm.domain.enums.OrderStatusEnum;
+import org.flowengine.crm.domain.enums.OverdueStatusEnum;
 import org.flowengine.crm.domain.enums.PaymentMethodEnum;
 import org.flowengine.crm.domain.enums.PaymentPlanStatusEnum;
+import org.flowengine.crm.domain.enums.PaymentTypeEnum;
 import org.flowengine.crm.domain.enums.RecordProcessStatusEnum;
 import org.flowengine.crm.domain.enums.ScheduleStatusEnum;
 import org.flowengine.crm.domain.enums.SmsRecordStatusEnum;
@@ -71,6 +73,9 @@ public class CrmExportLabelRegistry {
             OrderDeliveryStatusEnum.class,
             PaymentMethodEnum.class,
             PaymentPlanStatusEnum.class,
+            // 20261030-chenweihua（BP-11）：回款类型与逾期状态
+            PaymentTypeEnum.class,
+            OverdueStatusEnum.class,
             InvoiceStatusEnum.class,
             InvoiceTypeEnum.class,
             ExpenseStatusEnum.class,

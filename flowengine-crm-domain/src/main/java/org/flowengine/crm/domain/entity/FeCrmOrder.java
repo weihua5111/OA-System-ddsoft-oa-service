@@ -97,6 +97,27 @@ public class FeCrmOrder implements Serializable {
     /** 备注 */
     private String remark;
 
+    /**
+     * 已回款金额。
+     *
+     * <p>20261030-chenweihua（BP-09）：<b>不是订单表上的列</b> —— 订单表只存订单总金额，
+     * 回款单在 fe_crm_payment，两者不在一张表里。这个值由应用层按本页订单 id
+     * 一次性汇总回填（两次查询，不逐行回查）。
+     *
+     * <p>没有回款单时是 null 而不是 0：「还没回过款」与「回款 0 元」是两件事，
+     * 填 0 会让页面显示成「已回款 ¥0」，看着像已结清。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal paidAmount;
+
+    /**
+     * 已开票金额。
+     *
+     * <p>20261030-chenweihua（BP-09）：同 {@link #paidAmount}，由 fe_crm_invoice 汇总。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal invoicedAmount;
+
     /** 逻辑删除标记：0 有效 / 1 已删除 */
     private String delFlag;
 

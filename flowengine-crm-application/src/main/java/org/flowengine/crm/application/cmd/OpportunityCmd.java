@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * 商机命令对象。
@@ -62,6 +63,31 @@ public class OpportunityCmd {
 
     /** 输单原因 */
     private String lossReason;
+
+    /**
+     * 商机来源。
+     * 20261030-chenweihua（BP-09）：口径与线索 / 客户来源一致
+     * （visit / phone / online / referral / exhibition / other）。
+     */
+    private String source;
+
+    /**
+     * 商机分类。
+     * 20261030-chenweihua（BP-09）：new_customer / old_customer / channel / inquiry。
+     */
+    private String category;
+
+    /**
+     * 商机类型。
+     * 20261030-chenweihua（BP-09）：product / service / renew。
+     */
+    private String oppType;
+
+    /** 最后跟进时间（由写跟进回写，也可由表单显式指定） */
+    private LocalDateTime lastFollowupTime;
+
+    /** 下次跟进时间 */
+    private LocalDateTime nextFollowupTime;
 
     /** 负责人 */
     private Long ownerId;

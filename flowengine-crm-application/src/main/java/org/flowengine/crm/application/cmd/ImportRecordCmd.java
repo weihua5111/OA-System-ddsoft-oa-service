@@ -39,6 +39,23 @@ public class ImportRecordCmd {
     /** 失败原因 */
     private String errorMsg;
 
+    /**
+     * 导入模板键（BP-06）。
+     * 与 module 分开：module 是「导进哪个业务域」，templateKey 是「按哪张模板解析」。
+     */
+    private String templateKey;
+
+    /**
+     * 解析后的行数据（BP-06，JSON 文本）。
+     * 预览与入库共用这一份，避免两边解析口径不一致。
+     */
+    private String previewPayload;
+
+    /**
+     * 逐行错误（BP-06，JSON 文本）：[{row, field, message}]。
+     */
+    private String errorDetail;
+
     /** 导入人 id（新增时以登录人为准） */
     private Long creatorId;
 

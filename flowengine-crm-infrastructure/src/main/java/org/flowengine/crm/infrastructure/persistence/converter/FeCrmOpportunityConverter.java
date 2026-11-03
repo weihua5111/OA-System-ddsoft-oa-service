@@ -38,6 +38,11 @@ public final class FeCrmOpportunityConverter {
         entity.setExpectedCloseDate(po.getExpectedCloseDate());
         entity.setActualCloseDate(po.getActualCloseDate());
         entity.setLossReason(po.getLossReason());
+        entity.setSource(po.getSource());
+        entity.setCategory(po.getCategory());
+        entity.setOppType(po.getOppType());
+        entity.setLastFollowupTime(po.getLastFollowupTime());
+        entity.setNextFollowupTime(po.getNextFollowupTime());
         entity.setOwnerId(po.getOwnerId());
         entity.setOwnerName(po.getOwnerName());
         entity.setDeptId(po.getDeptId());
@@ -73,6 +78,11 @@ public final class FeCrmOpportunityConverter {
         po.setExpectedCloseDate(entity.getExpectedCloseDate());
         po.setActualCloseDate(entity.getActualCloseDate());
         po.setLossReason(entity.getLossReason());
+        po.setSource(entity.getSource());
+        po.setCategory(entity.getCategory());
+        po.setOppType(entity.getOppType());
+        po.setLastFollowupTime(entity.getLastFollowupTime());
+        po.setNextFollowupTime(entity.getNextFollowupTime());
         po.setOwnerId(entity.getOwnerId());
         po.setOwnerName(entity.getOwnerName());
         po.setDeptId(entity.getDeptId());

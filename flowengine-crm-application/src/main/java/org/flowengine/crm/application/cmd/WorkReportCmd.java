@@ -40,6 +40,12 @@ public class WorkReportCmd implements Serializable {
 
     private Long deptId;
 
+    /** 接收人 id（BP-13：「提交给我的」这一档要按它过滤） */
+    private Long recipientId;
+
+    /** 接收人姓名 */
+    private String recipientName;
+
     private LocalDateTime submitTime;
 
     private LocalDate periodStart;

@@ -1,6 +1,5 @@
 package org.flowengine.common.redis.diagnostics;
 
-import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.boot.diagnostics.AbstractFailureAnalyzer;
 import org.springframework.boot.diagnostics.FailureAnalysis;
 import org.springframework.core.env.Environment;
@@ -8,15 +7,21 @@ import org.springframework.core.env.Environment;
 /**
  * Redis 连接失败启动分析器
  * <p>
- * 兜底作用：项目里有多个 Redisson / RedisTemplate Bean，不可能逐个改造。
- * 这里注册成 Spring Boot 的 FailureAnalyzer，无论哪个 Redis Bean 创建失败，
- * 启动失败的最末尾都会追加一段「Description + Action」白话说明。
+ * 兜底作用：项目里有多个 Redisson / RedisTemplate / RedisMessageListenerContainer Bean，
+ * 不可能逐个改造。这里注册成 Spring Boot 的 FailureAnalyzer，无论哪个 Redis Bean
+ * 创建失败还是启动（afterPropertiesSet / lifecycle start）失败，启动失败的最末尾
+ * 都会追加一段「Description + Action」白话说明。
+ * <p>
+ * 之所以泛型用 {@link Throwable} 而不是 {@link org.springframework.beans.factory.BeanCreationException}，
+ * 是因为 {@code RedisMessageListenerContainer} 等 Bean 在 lifecycle start 阶段失败时，
+ * Spring 抛的是 {@link org.springframework.context.ApplicationContextException}（而非 BeanCreationException），
+ * 用 Throwable 兜底才能两种都兜住。
  * <p>
  * 注册位置：META-INF/spring.factories
  *
  * @author 陈伟华
  */
-public class RedisConnectionFailureAnalyzer extends AbstractFailureAnalyzer<BeanCreationException> {
+public class RedisConnectionFailureAnalyzer extends AbstractFailureAnalyzer<Throwable> {
 
     private final Environment environment;
 
@@ -25,8 +30,8 @@ public class RedisConnectionFailureAnalyzer extends AbstractFailureAnalyzer<Bean
     }
 
     @Override
-    protected FailureAnalysis analyze(Throwable rootFailure, BeanCreationException cause) {
-        Throwable redisFailure = RedisConnectionDiagnostics.findRedisFailure(cause);
+    protected FailureAnalysis analyze(Throwable rootFailure, Throwable cause) {
+        Throwable redisFailure = RedisConnectionDiagnostics.findRedisFailure(rootFailure);
         if (redisFailure == null) {
             return null;
         }

@@ -87,4 +87,16 @@ public class ProfileUserVo implements Serializable {
     @Translation(type = TransConstant.DEPT_ID_TO_NAME, mapper = "deptId")
     private String deptName;
 
+    /**
+     * 地址
+     * 20261028-兼容层拆除后补：appfa 个人资料读取（sys_user.address 原生字段）
+     */
+    private String address;
+
+    /**
+     * 微信号
+     * 20261028-兼容层拆除后补：appfa 个人资料读取（sys_user.wechat 原生字段）
+     */
+    private String wechat;
+
 }

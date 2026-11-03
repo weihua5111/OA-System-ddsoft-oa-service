@@ -6,23 +6,31 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.crm.application.cmd.BizChangeLogCmd;
 import org.flowengine.crm.application.cmd.CustomerBatchCmd;
 import org.flowengine.crm.application.cmd.CustomerCmd;
 import org.flowengine.crm.application.cmd.CustomerKeyCmd;
 import org.flowengine.crm.application.cmd.CustomerMergeCmd;
+import org.flowengine.crm.application.cmd.CustomerOwnershipCmd;
 import org.flowengine.crm.application.cmd.CustomerToPublicCmd;
 import org.flowengine.crm.application.cmd.CustomerTransferCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
+import org.flowengine.crm.domain.entity.FeCrmCustomerOwnership;
 import org.flowengine.crm.domain.entity.FeCrmFollowup;
+import org.flowengine.crm.domain.enums.CrmChangeTypeEnum;
+import org.flowengine.crm.domain.enums.CrmOwnershipActionEnum;
 import org.flowengine.crm.domain.enums.CustomerLevelEnum;
 import org.flowengine.crm.domain.enums.CustomerStatusEnum;
 import org.flowengine.crm.domain.enums.CustomerTypeEnum;
 import org.flowengine.crm.domain.enums.FollowBizTypeEnum;
 import org.flowengine.crm.domain.support.CrmFlagSupport;
+import org.flowengine.crm.domain.query.BizChangeLogQuery;
+import org.flowengine.crm.domain.query.CustomerOwnershipQuery;
 import org.flowengine.crm.domain.query.CustomerQuery;
 import org.flowengine.crm.domain.repository.FeCrmContactRepository;
 import org.flowengine.crm.domain.repository.FeCrmCustomerRepository;
@@ -34,7 +42,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 客户应用服务（契约 §4.1）。
@@ -64,6 +74,12 @@ public class CustomerApplicationService {
 
     private final FeCrmFollowupRepository followupRepository;
 
+    /** 业务变更流水（BP-10）：客户域的「操作日志」页签查它 */
+    private final CrmBizChangeLogApplicationService bizChangeLogApplicationService;
+
+    /** 客户归属变更流水（BP-10）：客户域的「归属记录」页签查它 */
+    private final CustomerOwnershipApplicationService customerOwnershipApplicationService;
+
     /** 分页上限：防止 pageSize 传成十万把整表拉进内存 */
     private static final int MAX_PAGE_SIZE = 200;
 
@@ -75,6 +91,9 @@ public class CustomerApplicationService {
 
     private static final String FLAG_ON = "1";
     private static final String FLAG_OFF = "0";
+
+    /** 变更流水里的业务对象类型：客户 */
+    private static final String BIZ_TYPE = "customer";
 
     /** 客户编号前缀 */
     private static final String CUSTOMER_NO_PREFIX = "KH";
@@ -110,6 +129,59 @@ public class CustomerApplicationService {
         // 此前只校验存在性，任意持 crm:customer:query 权限者可按 id 枚举读取他人客户
         assertScope(exist);
         return exist;
+    }
+
+    /**
+     * 客户归属记录（BP-10）。
+     *
+     * <p>原型《客户详情》的「归属记录」页签用这个接口 ——
+     * 列是「目前归属 / 原来归属 / 客户类型 / 客户状态 / 所属行业 / 保护起始 / 保护截止 /
+     * 操作方式 / 操作人 / 操作时间」。
+     *
+     * <p>权限沿用 {@code crm:customer:query} —— 能看客户详情就能看它的归属历史，
+     * 归属历史里没有比客户详情更多的敏感信息。
+     *
+     * @param id        客户主键
+     * @param pageNum   页码
+     * @param pageSize  每页条数
+     * @param timeStart 操作时间下界（含，yyyy-MM-dd HH:mm:ss），可空
+     * @param timeEnd   操作时间上界（含，yyyy-MM-dd HH:mm:ss），可空
+     * @return 归属记录分页
+     */
+    public PageResult<FeCrmCustomerOwnership> ownership(Long id, int pageNum, int pageSize,
+                                                         LocalDateTime timeStart, LocalDateTime timeEnd) {
+        FeCrmCustomer exist = requireExists(id);
+        assertScope(exist);
+        CustomerOwnershipQuery query = new CustomerOwnershipQuery()
+                .setCustomerId(id)
+                .setTimeStart(timeStart)
+                .setTimeEnd(timeEnd);
+        return customerOwnershipApplicationService.page(pageNum, pageSize, query);
+    }
+
+    /**
+     * 客户操作日志（BP-10）。
+     *
+     * <p>原型《客户详情》的「操作日志」页签用这个接口 ——
+     * 列是「操作时间 / 操作人员 / 操作类型 / 字段名 / 旧字段值 / 新字段值 / 备注」。
+     *
+     * @param id        客户主键
+     * @param pageNum   页码
+     * @param pageSize  每页条数
+     * @param timeStart 变更时间下界（含，yyyy-MM-dd HH:mm:ss），可空
+     * @param timeEnd   变更时间上界（含，yyyy-MM-dd HH:mm:ss），可空
+     * @return 流水分页
+     */
+    public PageResult<FeCrmBizChangeLog> changes(Long id, int pageNum, int pageSize,
+                                                  LocalDateTime timeStart, LocalDateTime timeEnd) {
+        FeCrmCustomer exist = requireExists(id);
+        assertScope(exist);
+        BizChangeLogQuery query = new BizChangeLogQuery()
+                .setBizType(BIZ_TYPE)
+                .setBizId(id)
+                .setTimeStart(timeStart)
+                .setTimeEnd(timeEnd);
+        return bizChangeLogApplicationService.page(pageNum, pageSize, query);
     }
 
     /**
@@ -154,7 +226,12 @@ public class CustomerApplicationService {
         entity.setIsPublic(CrmFlagSupport.toFlag(cmd.getIsPublic(), FLAG_OFF));
         entity.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey(), FLAG_OFF));
         entity.setProtectFlag(CrmFlagSupport.toFlag(cmd.getProtectFlag(), FLAG_OFF));
+        // 20261103-chenweihua（BP-10）：开启保护时保护期起始日默认为今天
+        entity.setProtectStartDate(resolveProtectStart(null, cmd.getProtectStartDate(),
+                FLAG_ON.equals(entity.getProtectFlag())));
         entity.setProtectExpireDate(cmd.getProtectExpireDate());
+        // 新建客户一律不是垃圾客户：垃圾池成员只能由「移入垃圾池」这个动作产生
+        entity.setIsTrash(FLAG_OFF);
         entity.setNextFollowupTime(cmd.getNextFollowupTime());
         entity.setRemark(cmd.getRemark());
         // 聚合值由系统维护：允许客户端写入等于允许伪造成交额
@@ -173,7 +250,12 @@ public class CustomerApplicationService {
             throw new ServiceException("客户归属人不能为空");
         }
         validateEnums(entity);
-        return customerRepository.insert(entity);
+        Long customerId = customerRepository.insert(entity);
+        // 20261103-chenweihua（BP-10）：建档即第一条归属流水 + 第一条操作日志
+        recordOwnership(entity, null, null, CrmOwnershipActionEnum.CREATE.getCode(), "客户建档");
+        recordChangeLog(entity, CrmChangeTypeEnum.CREATE.getCode(), "customerName", null,
+                entity.getCustomerName(), "客户建档");
+        return customerId;
     }
 
     /**
@@ -195,13 +277,20 @@ public class CustomerApplicationService {
         // 这条最普通的路径就能改写任意 id 的客户（类注释声明的归属状态机约束被绕过）
         assertScope(exist);
         assertCustomerNameUnique(cmd.getCustomerName(), cmd.getId());
+        // 20261103-chenweihua（BP-10）：改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
+        Map<String, String> oldValues = customerSnapshot(exist);
         exist.setCustomerNo(StringUtils.isBlank(cmd.getCustomerNo()) ? exist.getCustomerNo() : cmd.getCustomerNo());
         exist.setCustomerName(cmd.getCustomerName());
         exist.setCustomerType(StringUtils.isBlank(cmd.getCustomerType())
                 ? exist.getCustomerType() : cmd.getCustomerType());
         exist.setSource(cmd.getSource());
         exist.setLevel(cmd.getLevel() == null ? exist.getLevel() : cmd.getLevel());
+        String beforeStatus = exist.getStatus();
         exist.setStatus(StringUtils.isBlank(cmd.getStatus()) ? exist.getStatus() : cmd.getStatus());
+        // 20261031-chenweihua：状态变成「已流失」的那一刻记下流失时间 ——
+        // 《客户成交率分析》的流失率按月算，缺这一列就只能拿 update_time 冒充，
+        // 而资料改一次 update_time 就跟着变，客户会「在每个月流失一次」。
+        applyLostTime(exist, beforeStatus);
         exist.setIndustry(cmd.getIndustry());
         exist.setScale(cmd.getScale());
         exist.setProvince(cmd.getProvince());
@@ -217,12 +306,25 @@ public class CustomerApplicationService {
         exist.setBankAccount(cmd.getBankAccount());
         exist.setTeam(StringUtils.isBlank(cmd.getTeam()) ? exist.getTeam() : cmd.getTeam());
         exist.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey(), exist.getIsKey()));
+        String beforeProtectFlag = exist.getProtectFlag();
         exist.setProtectFlag(CrmFlagSupport.toFlag(cmd.getProtectFlag(), exist.getProtectFlag()));
+        // 20261103-chenweihua（BP-10）：保护期起始日随保护开关联动 ——
+        // 开保护时补今天（已在保护期内的沿用原起始日），关保护时清空。
+        exist.setProtectStartDate(resolveProtectStart(exist.getProtectStartDate(), cmd.getProtectStartDate(),
+                FLAG_ON.equals(exist.getProtectFlag())));
         exist.setProtectExpireDate(cmd.getProtectExpireDate());
         exist.setNextFollowupTime(cmd.getNextFollowupTime());
         exist.setRemark(cmd.getRemark());
         validateEnums(exist);
         customerRepository.update(exist);
+        // 20261103-chenweihua（BP-10）：资料变更落流水 —— 客户详情「操作日志」页签的数据源
+        bizChangeLogApplicationService.recordFieldChanges(
+                BIZ_TYPE, exist.getId(), exist.getCustomerName(), oldValues, customerSnapshot(exist));
+        // 保护开关本身也是一次「资料变更」，单独记一条，页面上才看得出客户被保护/解保护
+        if (!java.util.Objects.equals(beforeProtectFlag, exist.getProtectFlag())) {
+            recordChangeLog(exist, CrmChangeTypeEnum.FIELD_CHANGE.getCode(), "protectFlag",
+                    beforeProtectFlag, exist.getProtectFlag(), "客户保护开关变更");
+        }
     }
 
     /**
@@ -241,6 +343,10 @@ public class CustomerApplicationService {
         assertIsSuperAdminForDelete();
         assertNotProtected(exist, "删除");
         assertDeletableScope(exist);
+        // 20261103-chenweihua（BP-10）：删除前留一条流水 ——
+        // 客户被彻底删除后归属记录页签就再也查不到它了，这条流水是唯一的痕迹。
+        recordChangeLog(exist, CrmChangeTypeEnum.OTHER.getCode(), "customerName",
+                exist.getCustomerName(), null, "客户被删除");
         customerRepository.deleteById(id);
     }
 
@@ -259,14 +365,24 @@ public class CustomerApplicationService {
         // 此前仅校验保护期，等于任意持 transfer 权限者可把他人客户转走
         assertScope(exist);
         assertNotProtected(exist, "转移");
+        // 20261103-chenweihua（BP-10）：改动前记下原归属 ——
+        // 归属记录页签的「原来归属」列靠它
+        Long beforeOwnerId = exist.getOwnerId();
+        String beforeOwnerName = exist.getOwnerName();
         exist.setOwnerId(cmd.getOwnerId());
         exist.setOwnerName(cmd.getOwnerName());
         exist.setDeptId(cmd.getDeptId());
         exist.setDeptName(cmd.getDeptName());
         exist.setIsPublic(FLAG_OFF);
+        // 20261103-chenweihua（BP-10）：从垃圾池里转走的客户就不再是垃圾客户了
+        exist.setIsTrash(FLAG_OFF);
         customerRepository.update(exist);
+        recordOwnership(exist, beforeOwnerId, beforeOwnerName,
+                CrmOwnershipActionEnum.TRANSFER.getCode(), cmd.getReason());
+        recordChangeLog(exist, CrmChangeTypeEnum.TRANSFER.getCode(), "ownerName",
+                beforeOwnerName, exist.getOwnerName(), cmd.getReason());
         log.info("[CMR·客户] 客户转移 customerId={}, from={}, to={}, reason={}",
-                id, exist.getOwnerName(), cmd.getOwnerName(), cmd.getReason());
+                id, beforeOwnerName, cmd.getOwnerName(), cmd.getReason());
     }
 
     /**
@@ -286,13 +402,59 @@ public class CustomerApplicationService {
         // 安全整改（SEC-29-05）：移入公海会让客户可被任意人领取，等同剥夺原归属
         assertScope(exist);
         assertNotProtected(exist, "移入公海");
+        // 20261103-chenweihua（BP-10）：从垃圾池移回公海 —— 操作方式记「移出垃圾池」，
+        // 「移入公海」和「移出垃圾池」是两件事，归属记录页签要能分开看。
+        boolean fromTrash = FLAG_ON.equals(exist.getIsTrash());
+        Long beforeOwnerId = exist.getOwnerId();
+        String beforeOwnerName = exist.getOwnerName();
         exist.setIsPublic(FLAG_ON);
+        exist.setIsTrash(FLAG_OFF);
         exist.setOwnerName(null);
         exist.setDeptId(null);
         exist.setDeptName(null);
         exist.setTeam(EMPTY_TEAM);
         customerRepository.update(exist);
+        recordOwnership(exist, beforeOwnerId, beforeOwnerName,
+                fromTrash ? CrmOwnershipActionEnum.RESTORE.getCode() : CrmOwnershipActionEnum.TO_PUBLIC.getCode(),
+                cmd == null ? null : cmd.getReason());
+        recordChangeLog(exist, CrmChangeTypeEnum.OWNER_CHANGE.getCode(), "ownerName",
+                beforeOwnerName, null, cmd == null ? null : cmd.getReason());
         log.info("[CMR·客户] 客户移入公海 customerId={}, reason={}",
+                id, cmd == null ? null : cmd.getReason());
+    }
+
+    /**
+     * 移入垃圾客户池（BP-10）。
+     *
+     * <p>20261103-chenweihua（BP-10）：原型《客户流转与保护核心模型》
+     * 「删除（删除至垃圾客户池）」与《业务规则》5「公海中超过 N 天未跟进客户
+     * 定时转垃圾客户」都要求垃圾客户是一个独立的池。
+     *
+     * <p><b>归属保留</b>：客户进垃圾池后仍然记得它原来是谁的 ——
+     * 归属记录页签的「原来归属」列与垃圾客户页的「前归属人」列都靠这个值；
+     * 清掉归属就等于把「这条客户是怎么作废的」这条线索也一起扔了。
+     *
+     * <p>保护期内的客户不允许进垃圾池：保护期的语义是「这段时间内不准动它」。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void trash(Long id, CustomerToPublicCmd cmd) {
+        FeCrmCustomer exist = requireExists(id);
+        assertScope(exist);
+        assertNotProtected(exist, "移入垃圾池");
+        if (FLAG_ON.equals(exist.getIsTrash())) {
+            throw new ServiceException("该客户已在垃圾客户池中");
+        }
+        Long beforeOwnerId = exist.getOwnerId();
+        String beforeOwnerName = exist.getOwnerName();
+        exist.setIsTrash(FLAG_ON);
+        // 垃圾池与公海互斥：客户不能同时在两个池子里
+        exist.setIsPublic(FLAG_OFF);
+        customerRepository.update(exist);
+        recordOwnership(exist, beforeOwnerId, beforeOwnerName,
+                CrmOwnershipActionEnum.TRASH.getCode(), cmd == null ? null : cmd.getReason());
+        recordChangeLog(exist, CrmChangeTypeEnum.TRASH.getCode(), "isTrash",
+                FLAG_OFF, FLAG_ON, cmd == null ? "客户作废，移入垃圾客户池" : cmd.getReason());
+        log.info("[CMR·客户] 客户移入垃圾池 customerId={}, reason={}",
                 id, cmd == null ? null : cmd.getReason());
     }
 
@@ -304,20 +466,31 @@ public class CustomerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void claim(Long id) {
         FeCrmCustomer exist = requireExists(id);
-        if (!FLAG_ON.equals(exist.getIsPublic())) {
-            throw new ServiceException("该客户不在公海，无法领取");
+        // 20261103-chenweihua（BP-10）：垃圾池也能领取 ——
+        // 原型《客户流转与保护核心模型》把「领取垃圾客户」列为客户流入的一条正式路径。
+        boolean fromPublic = FLAG_ON.equals(exist.getIsPublic());
+        boolean fromTrash = FLAG_ON.equals(exist.getIsTrash());
+        if (!fromPublic && !fromTrash) {
+            throw new ServiceException("该客户不在公海或垃圾客户池中，无法领取");
         }
         Long userId = currentUserId();
         if (userId == null) {
             throw new ServiceException("未获取到当前登录用户，无法领取客户");
         }
+        Long beforeOwnerId = exist.getOwnerId();
+        String beforeOwnerName = exist.getOwnerName();
         exist.setOwnerId(userId);
         exist.setOwnerName(currentUserName());
         exist.setDeptId(currentDeptId());
         exist.setDeptName(currentDeptName());
         exist.setIsPublic(FLAG_OFF);
+        exist.setIsTrash(FLAG_OFF);
         customerRepository.update(exist);
-        log.info("[CMR·客户] 客户领取 customerId={}, ownerId={}", id, userId);
+        recordOwnership(exist, beforeOwnerId, beforeOwnerName,
+                CrmOwnershipActionEnum.CLAIM.getCode(), fromTrash ? "从垃圾客户池领取" : "从公海领取");
+        recordChangeLog(exist, CrmChangeTypeEnum.OWNER_CHANGE.getCode(), "ownerName",
+                beforeOwnerName, exist.getOwnerName(), fromTrash ? "从垃圾客户池领取" : "从公海领取");
+        log.info("[CMR·客户] 客户领取 customerId={}, ownerId={}, fromTrash={}", id, userId, fromTrash);
     }
 
     /**
@@ -334,8 +507,12 @@ public class CustomerApplicationService {
         // 安全整改（SEC-29-05）：重点标记是列表页快捷动作，权限位与编辑解耦，
         // 但数据范围仍需一致——不能改他人客户的标记
         assertScope(exist);
+        String beforeIsKey = exist.getIsKey();
         exist.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey()));
         customerRepository.update(exist);
+        // 20261103-chenweihua（BP-10）：重点标记也是一次资料变更，操作日志页签要能看到
+        recordChangeLog(exist, CrmChangeTypeEnum.FIELD_CHANGE.getCode(), "isKey",
+                beforeIsKey, exist.getIsKey(), "重点客户标记变更");
     }
 
     /**
@@ -388,6 +565,14 @@ public class CustomerApplicationService {
             mergedFollowupCount += source.getFollowupCount() == null ? 0 : source.getFollowupCount();
             mergedDealCount += source.getDealCount() == null ? 0 : source.getDealCount();
             mergedAmount = mergedAmount.add(source.getTotalAmount() == null ? BigDecimal.ZERO : source.getTotalAmount());
+            // 20261103-chenweihua（BP-10）：源客户被合并掉之前留一条归属流水 ——
+            // 源客户随后就被逻辑删除了，这条流水是它「去了哪里」的唯一记录。
+            recordOwnership(source, target.getOwnerId(), target.getOwnerName(),
+                    source.getOwnerId(), source.getOwnerName(),
+                    CrmOwnershipActionEnum.MERGE.getCode(), "已合并至客户「" + target.getCustomerName() + "」");
+            recordChangeLog(source, CrmChangeTypeEnum.OTHER.getCode(), "customerName",
+                    source.getCustomerName(), target.getCustomerName(),
+                    "已合并至客户「" + target.getCustomerName() + "」");
             customerRepository.deleteById(sourceId);
         }
         if (!contactsToMove.isEmpty()) {
@@ -401,6 +586,10 @@ public class CustomerApplicationService {
         target.setTotalAmount((target.getTotalAmount() == null ? BigDecimal.ZERO : target.getTotalAmount())
                 .add(mergedAmount));
         customerRepository.update(target);
+        // 20261103-chenweihua（BP-10）：目标客户这边也留一条，页面上要能看出它合并了谁
+        recordChangeLog(target, CrmChangeTypeEnum.OTHER.getCode(), "customerName",
+                target.getCustomerName(), target.getCustomerName(),
+                "合并了 " + cmd.getSourceIds().size() + " 个客户");
         log.info("[CMR·客户] 客户合并 targetId={}, sourceIds={}, contacts={}, followups={}",
                 cmd.getTargetId(), cmd.getSourceIds(), contactsToMove.size(), followupsToMove.size());
     }
@@ -426,6 +615,12 @@ public class CustomerApplicationService {
         // 安全整改（SEC-29-05）：批量编辑同样逐条校验数据范围，任一条越权即整体拒绝——
         // 静默跳过越权项会让用户以为「全部改成功了」，实际部分未生效
         assertScopeAll(entities);
+        // 20261103-chenweihua（BP-10）：批量编辑同样要落资料变更流水 ——
+        // 逐个客户先拍快照，改完再拍一份，两份一比就是改了哪几项。
+        Map<Long, Map<String, String>> snapshots = new LinkedHashMap<>();
+        for (FeCrmCustomer entity : entities) {
+            snapshots.put(entity.getId(), customerSnapshot(entity));
+        }
         for (FeCrmCustomer entity : entities) {
             if (patch.getCustomerNo() != null) {
                 entity.setCustomerNo(patch.getCustomerNo());
@@ -443,7 +638,10 @@ public class CustomerApplicationService {
                 entity.setLevel(patch.getLevel());
             }
             if (patch.getStatus() != null) {
+                String beforeStatus = entity.getStatus();
                 entity.setStatus(patch.getStatus());
+                // 20261031-chenweihua：与整单更新同口径 —— 状态变成「已流失」时记流失时间
+                applyLostTime(entity, beforeStatus);
             }
             if (patch.getIndustry() != null) {
                 entity.setIndustry(patch.getIndustry());
@@ -472,6 +670,121 @@ public class CustomerApplicationService {
             validateEnums(entity);
         }
         customerRepository.updateBatch(entities);
+        for (FeCrmCustomer entity : entities) {
+            bizChangeLogApplicationService.recordFieldChanges(
+                    BIZ_TYPE, entity.getId(), entity.getCustomerName(),
+                    snapshots.get(entity.getId()), customerSnapshot(entity));
+        }
+    }
+
+    /**
+     * 客户字段快照。
+     *
+     * <p>20261103-chenweihua（BP-10）：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
+     * 要先把改动前的值拍一份快照，改完再拍一份，两份一比就是改了哪几项。
+     *
+     * <p><b>不纳入 taxNo / bankAccount</b>：流水会被导出、会被复制到多处，
+     * 把税号与银行账号的「旧值 / 新值」写进流水等于把敏感信息复制到日志表里 ——
+     * 日志的可见范围通常比客户详情更宽（导出文件谁都能下载）。
+     * 客户详情里这两个字段照常显示，缺的只是「改过税号」这一条历史。
+     */
+    private Map<String, String> customerSnapshot(FeCrmCustomer customer) {
+        Map<String, String> snapshot = new LinkedHashMap<>();
+        snapshot.put("customerNo", customer.getCustomerNo());
+        snapshot.put("customerName", customer.getCustomerName());
+        snapshot.put("customerType", customer.getCustomerType());
+        snapshot.put("source", customer.getSource());
+        snapshot.put("level", customer.getLevel() == null ? null : String.valueOf(customer.getLevel()));
+        snapshot.put("status", customer.getStatus());
+        snapshot.put("industry", customer.getIndustry());
+        snapshot.put("scale", customer.getScale());
+        snapshot.put("province", customer.getProvince());
+        snapshot.put("city", customer.getCity());
+        snapshot.put("district", customer.getDistrict());
+        snapshot.put("address", customer.getAddress());
+        snapshot.put("website", customer.getWebsite());
+        snapshot.put("legalPerson", customer.getLegalPerson());
+        snapshot.put("registerCapital",
+                customer.getRegisterCapital() == null ? null : customer.getRegisterCapital().toPlainString());
+        snapshot.put("establishDate",
+                customer.getEstablishDate() == null ? null : customer.getEstablishDate().toString());
+        snapshot.put("isKey", customer.getIsKey());
+        snapshot.put("protectFlag", customer.getProtectFlag());
+        snapshot.put("protectExpireDate",
+                customer.getProtectExpireDate() == null ? null : customer.getProtectExpireDate().toString());
+        snapshot.put("nextFollowupTime",
+                customer.getNextFollowupTime() == null ? null : customer.getNextFollowupTime().toString());
+        snapshot.put("remark", customer.getRemark());
+        return snapshot;
+    }
+
+    /**
+     * 落一条归属变更流水。
+     *
+     * <p>20261103-chenweihua（BP-10）：归属记录页签的「目前归属 / 原来归属」两列
+     * 一次归属变更记一行 —— 拆成两行就成了「变更前 / 变更后」，读起来是另一张表。
+     */
+    private void recordOwnership(FeCrmCustomer customer, Long previousOwnerId, String previousOwnerName,
+                                 String actionType, String reason) {
+        recordOwnership(customer, customer.getOwnerId(), customer.getOwnerName(),
+                previousOwnerId, previousOwnerName, actionType, reason);
+    }
+
+    /** 落一条归属变更流水（归属人与原归属人显式指定，用于被合并的源客户） */
+    private void recordOwnership(FeCrmCustomer customer, Long ownerId, String ownerName,
+                                 Long previousOwnerId, String previousOwnerName,
+                                 String actionType, String reason) {
+        CustomerOwnershipCmd cmd = new CustomerOwnershipCmd();
+        cmd.setCustomerId(customer.getId());
+        cmd.setCustomerName(customer.getCustomerName());
+        cmd.setCustomerType(customer.getCustomerType());
+        cmd.setCustomerStatus(customer.getStatus());
+        cmd.setIndustry(customer.getIndustry());
+        cmd.setOwnerId(ownerId);
+        cmd.setOwnerName(ownerName);
+        cmd.setPreviousOwnerId(previousOwnerId);
+        cmd.setPreviousOwnerName(previousOwnerName);
+        cmd.setIsPublic(customer.getIsPublic());
+        cmd.setProtectStart(customer.getProtectStartDate());
+        cmd.setProtectEnd(customer.getProtectExpireDate());
+        cmd.setActionType(actionType);
+        cmd.setReason(reason);
+        customerOwnershipApplicationService.record(cmd);
+    }
+
+    /** 落一条操作日志流水（客户域的 biz_type 固定是 customer） */
+    private void recordChangeLog(FeCrmCustomer customer, String changeType, String field,
+                                 String oldValue, String newValue, String reason) {
+        BizChangeLogCmd cmd = new BizChangeLogCmd();
+        cmd.setBizType(BIZ_TYPE);
+        cmd.setBizId(customer.getId());
+        cmd.setBizName(customer.getCustomerName());
+        cmd.setChangeType(changeType);
+        cmd.setChangeField(field);
+        cmd.setOldValue(oldValue);
+        cmd.setNewValue(newValue);
+        cmd.setReason(reason);
+        bizChangeLogApplicationService.record(cmd);
+    }
+
+    /**
+     * 保护期起始日的落定口径。
+     *
+     * <p>20261103-chenweihua（BP-10）：
+     * <ul>
+     *   <li>关闭保护 → 清空（保护期没了，还留着起始日会让人以为保护期在进行中）；</li>
+     *   <li>开启保护且之前就在保护 → 沿用原起始日（保护期是连续的一段，不能每改一次资料就重新计时）；</li>
+     *   <li>开启保护且之前没保护 → 默认今天（客户端显式传了以客户端为准）。</li>
+     * </ul>
+     */
+    private LocalDate resolveProtectStart(LocalDate before, LocalDate requested, boolean protectOn) {
+        if (!protectOn) {
+            return null;
+        }
+        if (requested != null) {
+            return requested;
+        }
+        return before != null ? before : LocalDate.now();
     }
 
     /**
@@ -522,11 +835,18 @@ public class CustomerApplicationService {
 
     /**
      * 可删范围校验：管理员也只能清理垃圾客户。
-     * 20261026-chenweihua：公海中的客户还可能被他人领取，删掉等于替别人做了决定；
+     *
+     * <p>20261026-chenweihua：公海中的客户还可能被他人领取，删掉等于替别人做了决定；
      * 只有已流失的垃圾客户属于「没有主人、留着也没用」的存量。
+     *
+     * <p>20261103-chenweihua（BP-10）：垃圾客户的口径扩成两个来源 ——
+     * 「状态=已流失」（业务上已经没戏了）与「已移入垃圾客户池」（人为作废）。
+     * 两者都是「留着也没用」的存量；只有「活跃」的客户被删掉才会抹掉整条业务链。
      */
     private void assertDeletableScope(FeCrmCustomer customer) {
-        if (!CustomerStatusEnum.LOST.getCode().equals(customer.getStatus())) {
+        boolean lost = CustomerStatusEnum.LOST.getCode().equals(customer.getStatus());
+        boolean trashed = FLAG_ON.equals(customer.getIsTrash());
+        if (!lost && !trashed) {
             throw new ServiceException("只有垃圾客户可以删除，该客户当前状态为「"
                     + statusLabel(customer.getStatus()) + "」");
         }
@@ -544,9 +864,32 @@ public class CustomerApplicationService {
         return statusEnum == null ? status : statusEnum.getLabel();
     }
 
+    /**
+     * 维护流失时间。
+     *
+     * <p>20261031-chenweihua：状态变成「已流失」的那一刻记下流失时间；
+     * 从「已流失」改回其它状态时清掉 —— 客户已经回来了，留着旧时间会让统计继续把它算成流失。
+     *
+     * <p>历史已流失的客户这一项是 null（无可靠来源），统计时不算进任何月份的流失数。
+     *
+     * @param entity       客户实体（就地改写）
+     * @param beforeStatus 改状态之前的旧状态
+     */
+    private void applyLostTime(FeCrmCustomer entity, String beforeStatus) {
+        String status = entity.getStatus();
+        if (CustomerStatusEnum.LOST.getCode().equals(status)) {
+            if (!CustomerStatusEnum.LOST.getCode().equals(beforeStatus)) {
+                entity.setLostTime(LocalDateTime.now());
+            }
+            return;
+        }
+        if (CustomerStatusEnum.LOST.getCode().equals(beforeStatus)) {
+            entity.setLostTime(null);
+        }
+    }
+
     /** 枚举取值白名单校验：写入前拦掉契约外的 code，避免库里出现前端无法渲染的脏值 */
-    private void validateEnums(FeCrmCustomer entity) {
-        if (entity.getCustomerType() != null && CustomerTypeEnum.ofCode(entity.getCustomerType()) == null) {
+    private void validateEnums(FeCrmCustomer entity) {        if (entity.getCustomerType() != null && CustomerTypeEnum.ofCode(entity.getCustomerType()) == null) {
             throw new ServiceException("客户类型取值不合法");
         }
         if (entity.getStatus() != null && CustomerStatusEnum.ofCode(entity.getStatus()) == null) {
@@ -578,6 +921,12 @@ public class CustomerApplicationService {
      */
     private void applyOwnerScope(CustomerQuery query) {
         if (query == null) {
+            return;
+        }
+        // 20261103-chenweihua（BP-10）：垃圾客户页查的是**共享池**，
+        // 不做归属收敛 —— 与公海口径一致（公海客户的 owner_id 本就无意义）。
+        // 收敛了垃圾池，客户就没人领得走，原型里「领取垃圾客户」这条流入路径直接作废。
+        if (Boolean.TRUE.equals(query.getIsTrash())) {
             return;
         }
         CrmDataScopeResolver.resolve(
@@ -617,6 +966,13 @@ public class CustomerApplicationService {
      * {@code CrmDataScopeResolver} 注释里已经踩过的坑。</p>
      */
     private void assertScope(FeCrmCustomer customer) {
+        // 20261103-chenweihua（BP-10）：垃圾客户池是**共享池**，与公海一样对所有人可见可操作 ——
+        // 垃圾客户页查的是全池（applyOwnerScope 对 isTrash 不做归属收敛），
+        // 若这里还按归属拦，就会出现「列表里看得到、点进去 403」的口径分裂
+        // （这正是 CrmScopeGuard 注释里说的那个坑）。
+        if (customer != null && FLAG_ON.equals(customer.getIsTrash())) {
+            return;
+        }
         CrmScopeGuard.assertScope(customer, "客户",
                 FeCrmCustomer::getId,
                 FeCrmCustomer::getOwnerId,

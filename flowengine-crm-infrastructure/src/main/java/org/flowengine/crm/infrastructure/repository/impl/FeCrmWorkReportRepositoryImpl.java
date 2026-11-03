@@ -139,6 +139,11 @@ public class FeCrmWorkReportRepositoryImpl implements FeCrmWorkReportRepository 
         } else if (query.getSubmitterId() != null) {
             wrapper.eq(FeCrmWorkReportPO::getSubmitterId, query.getSubmitterId());
         }
+        // 20261031-chenweihua（BP-13）：报告统计三个页签各自的过滤条件
+        //   · recipient_id = 我 → 「提交给我的」
+        //   · submitter_id != 我 → 「我下属的」（自己不算自己的下属）
+        wrapper.eq(query.getRecipientId() != null, FeCrmWorkReportPO::getRecipientId, query.getRecipientId())
+                .ne(query.getExcludeOwnerId() != null, FeCrmWorkReportPO::getSubmitterId, query.getExcludeOwnerId());
         if (StringUtils.isNotBlank(query.getKeyword())) {
             String keyword = query.getKeyword();
             wrapper.and(w -> w.like(FeCrmWorkReportPO::getTitle, keyword)

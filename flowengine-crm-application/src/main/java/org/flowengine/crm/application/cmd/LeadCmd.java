@@ -35,6 +35,25 @@ public class LeadCmd implements Serializable {
 
     private String contactEmail;
 
+    /**
+     * 20261102-chenweihua（BP-12）：联系人属性七件套。
+     *
+     * <p>原型《线索详情》《添加线索》都要这七项，此前线索表没有这几列。
+     */
+    private String honorific;
+
+    private String role;
+
+    private String position;
+
+    private String tel;
+
+    private String fax;
+
+    private String wechat;
+
+    private String qq;
+
     private String industry;
 
     private String city;

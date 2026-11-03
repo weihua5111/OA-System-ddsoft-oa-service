@@ -148,6 +148,8 @@ public class FeCrmCustomerCareRepositoryImpl implements FeCrmCustomerCareReposit
                         FeCrmCustomerCarePO::getCareType, query.getCareType())
                 .eq(StringUtils.isNotBlank(query.getSendChannel()),
                         FeCrmCustomerCarePO::getSendChannel, query.getSendChannel())
+                .eq(StringUtils.isNotBlank(query.getSendStatus()),
+                        FeCrmCustomerCarePO::getSendStatus, query.getSendStatus())
                 .ge(query.getDateStart() != null, FeCrmCustomerCarePO::getBirthday, query.getDateStart())
                 .le(query.getDateEnd() != null, FeCrmCustomerCarePO::getBirthday, query.getDateEnd())
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w.like(FeCrmCustomerCarePO::getCustomerName, query.getKeyword())

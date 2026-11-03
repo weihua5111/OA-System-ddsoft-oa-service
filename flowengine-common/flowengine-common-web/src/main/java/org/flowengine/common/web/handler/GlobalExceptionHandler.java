@@ -241,12 +241,20 @@ public class GlobalExceptionHandler {
 
     /**
      * 请求参数类型不匹配
+     *
+     * <p>这是客户端的参数错误（如路径变量传了 "t211" 而接口要求 Long），不是服务端故障：
+     * 按 ERROR 打出来会让「前端发了脏 ID」被误当成后端异常去排查，而且一次页面点击就能刷出几十条。
+     * 故降为 WARN，并且只记录参数名/期望类型/实际值三个要素；返回码用 400 与
+     * 「请求体 JSON 解析失败」等同类客户端错误保持一致。</p>
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public R<Void> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
-        log.error("请求参数类型不匹配'{}',发生系统异常.", requestURI);
-        return R.fail(String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), e.getRequiredType().getName(), e.getValue()));
+        Class<?> requiredType = e.getRequiredType();
+        String requiredTypeName = requiredType == null ? "未知" : requiredType.getName();
+        log.warn("请求参数类型不匹配'{}',参数[{}]要求类型'{}',实际输入'{}'", requestURI, e.getName(), requiredTypeName, e.getValue());
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST,
+                String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), requiredTypeName, e.getValue()));
     }
 
     /**
@@ -360,23 +368,30 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 自定义验证异常
+     * 参数校验异常（@Validated 单参数校验）
+     *
+     * <p>同下面的 MethodArgumentNotValidException：校验不通过是调用方传错了参数，
+     * 用 WARN 记录摘要即可，堆栈级别的 ERROR 只会淹没真正的服务端故障。</p>
      */
     @ExceptionHandler(ConstraintViolationException.class)
     public R<Void> constraintViolationException(ConstraintViolationException e) {
-        log.error(e.getMessage());
         String message = StreamUtils.join(e.getConstraintViolations(), ConstraintViolation::getMessage, ", ");
-        return R.fail(message);
+        log.warn("请求参数校验失败: {}", message);
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST, message);
     }
 
     /**
      * 自定义验证异常
+     *
+     * <p>原先 log.error(e.getMessage()) 打的是 Spring 组装的长文本（含方法签名、目标类、
+     * 字段完整类型链），一次脏参数就是一大段 ERROR。这里只保留「哪个字段、为什么不合法」。
+     * 典型来源：前端把 Long 字段传成了 "u1"/"t211" 这类字符串主键。</p>
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public R<Void> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
-        log.error(e.getMessage());
         String message = StreamUtils.join(e.getBindingResult().getAllErrors(), DefaultMessageSourceResolvable::getDefaultMessage, ", ");
-        return R.fail(message);
+        log.warn("请求参数校验失败: {}", message);
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST, message);
     }
 
     /**
@@ -384,9 +399,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public R<Void> handlerMethodValidationException(HandlerMethodValidationException e) {
-        log.error(e.getMessage());
         String message = StreamUtils.join(e.getAllErrors(), MessageSourceResolvable::getDefaultMessage, ", ");
-        return R.fail(message);
+        log.warn("请求参数校验失败: {}", message);
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST, message);
     }
 
     /**

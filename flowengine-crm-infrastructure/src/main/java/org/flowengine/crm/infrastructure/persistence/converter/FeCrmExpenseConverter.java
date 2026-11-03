@@ -39,6 +39,9 @@ public final class FeCrmExpenseConverter {
         entity.setCreateTime(po.getCreateTime());
         entity.setUpdateBy(po.getUpdateBy());
         entity.setUpdateTime(po.getUpdateTime());
+        entity.setExpenseName(po.getExpenseName());
+        entity.setDescription(po.getDescription());
+        entity.setDeptId(po.getDeptId());
         return entity;
     }
 
@@ -69,6 +72,9 @@ public final class FeCrmExpenseConverter {
         po.setCreateTime(entity.getCreateTime());
         po.setUpdateBy(entity.getUpdateBy());
         po.setUpdateTime(entity.getUpdateTime());
+        po.setExpenseName(entity.getExpenseName());
+        po.setDescription(entity.getDescription());
+        po.setDeptId(entity.getDeptId());
         return po;
     }
 }

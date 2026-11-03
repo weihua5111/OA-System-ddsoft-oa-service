@@ -38,6 +38,11 @@ public final class FeCrmRefundConverter {
         entity.setCreateTime(po.getCreateTime());
         entity.setUpdateBy(po.getUpdateBy());
         entity.setUpdateTime(po.getUpdateTime());
+        entity.setMethod(po.getMethod());
+        entity.setContactName(po.getContactName());
+        entity.setDescription(po.getDescription());
+        entity.setApplyTime(po.getApplyTime());
+        entity.setDeptId(po.getDeptId());
         return entity;
     }
 
@@ -67,6 +72,11 @@ public final class FeCrmRefundConverter {
         po.setCreateTime(entity.getCreateTime());
         po.setUpdateBy(entity.getUpdateBy());
         po.setUpdateTime(entity.getUpdateTime());
+        po.setMethod(entity.getMethod());
+        po.setContactName(entity.getContactName());
+        po.setDescription(entity.getDescription());
+        po.setApplyTime(entity.getApplyTime());
+        po.setDeptId(entity.getDeptId());
         return po;
     }
 }

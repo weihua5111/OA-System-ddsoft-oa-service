@@ -53,6 +53,18 @@ public class CustomerCareQuery {
      */
     private String sendChannel;
 
+    /**
+     * 发送状态（BP-07）。
+     *
+     * <p>20261102-chenweihua：原型《祝福记录》有一档「发送状态」筛选，
+     * 此前 CustomerCareQuery 没有这个入参，筛选位只能禁用；
+     * 表上补了 send_status 列之后，这里把它开放成查询入参，
+     * 让筛选能真正下发到后端，而不是在前端对当前页做假过滤。
+     *
+     * <p>取值：sent 发送成功 / failed 发送失败。
+     */
+    private String sendStatus;
+
     /** 客户 id */
     private Long customerId;
 

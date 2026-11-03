@@ -1,22 +1,33 @@
 package org.flowengine.crm.application.service;
 
+import cn.hutool.json.JSONUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.crm.application.cmd.CrmApprovalFlowCmd;
+import org.flowengine.crm.application.cmd.CrmDocDetailCmd;
 import org.flowengine.crm.application.cmd.FinanceApproveCmd;
 import org.flowengine.crm.application.cmd.PaymentCmd;
+import org.flowengine.crm.application.support.CrmApprovalActorGuard;
+import org.flowengine.crm.application.support.CrmApproverResolver;
+import org.flowengine.crm.application.support.CrmFinanceSupport;
 import org.flowengine.crm.application.support.FinanceUserSupport;
+import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmApproval;
+import org.flowengine.crm.domain.entity.FeCrmOrder;
 import org.flowengine.crm.domain.entity.FeCrmPayment;
 import org.flowengine.crm.domain.entity.FeCrmPaymentPlan;
+import org.flowengine.crm.domain.enums.CrmDocDomainEnum;
+import org.flowengine.crm.domain.enums.CrmFlowActionEnum;
 import org.flowengine.crm.domain.enums.FinanceApprovalStatusEnum;
 import org.flowengine.crm.domain.enums.PaymentMethodEnum;
 import org.flowengine.crm.domain.enums.PaymentPlanStatusEnum;
 import org.flowengine.crm.domain.query.PaymentPlanQuery;
 import org.flowengine.crm.domain.query.PaymentQuery;
 import org.flowengine.crm.domain.repository.FeCrmApprovalRepository;
+import org.flowengine.crm.domain.repository.FeCrmOrderRepository;
 import org.flowengine.crm.domain.repository.FeCrmPaymentPlanRepository;
 import org.flowengine.crm.domain.repository.FeCrmPaymentRepository;
 import org.springframework.stereotype.Service;
@@ -51,25 +62,92 @@ public class PaymentApplicationService {
 
     private final FeCrmApprovalRepository approvalRepository;
 
+    /**
+     * 订单仓储（BP-11）。
+     * 20261030-chenweihua：回款单的「订单总金额」「归属部门」「回款类型」都取自订单，
+     * 应用层只注入 Repository 端口，不碰持久化实现。
+     */
+    private final FeCrmOrderRepository orderRepository;
+
+    /**
+     * 财务聚合列回填（BP-11）。
+     * 20261030-chenweihua：订单总金额 / 逾期状态 / 逾期天数不在回款单表里，
+     * 按本页 order_id 一次性取回，不逐行回查。
+     */
+    private final CrmFinanceSupport financeSupport;
+
+    /**
+     * 20261104-chenweihua（BP-04）：审批动作流水。
+     * 回款单详情页的动态区此前只有前端硬拼的两条（已提交 / 审批结果），现在由这里写的轨迹渲染。
+     */
+    private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
+
+    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 审批轨迹） */
+    private final CrmDocDetailApplicationService docDetailApplicationService;
+
+    /** 20261104-chenweihua（BP-04）：审批人指派（部门负责人 = 一级审批人） */
+    private final CrmApproverResolver approverResolver;
+
+    /** 20261104-chenweihua（BP-04）：审批越权守卫（已指派 ⇒ 必须是指派人） */
+    private final CrmApprovalActorGuard approvalActorGuard;
+
     /** 审批单的业务类型：回款 */
     private static final String BIZ_TYPE_PAYMENT = "payment";
+
+    /** 回款类型：全款回款 */
+    private static final String PAYMENT_TYPE_FULL = "full";
+
+    /** 回款类型：部分回款 */
+    private static final String PAYMENT_TYPE_PARTIAL = "partial";
 
     private static final int MAX_PAGE_SIZE = 200;
 
     private static final int DEFAULT_PAGE_SIZE = 10;
 
     public PageResult<FeCrmPayment> page(int pageNum, int pageSize, PaymentQuery query) {
-        return paymentRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize),
-                withOwnerScope(query));
+        PaymentQuery effective = prepareQuery(query);
+        PageResult<FeCrmPayment> result = paymentRepository.selectPage(normalizePageNum(pageNum),
+                normalizePageSize(pageSize), effective);
+        financeSupport.fillPaymentAggregates(result.getRows());
+        return result;
     }
 
     public List<FeCrmPayment> list(PaymentQuery query) {
-        List<FeCrmPayment> rows = paymentRepository.selectList(withOwnerScope(query));
-        return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+        PaymentQuery effective = prepareQuery(query);
+        List<FeCrmPayment> rows = paymentRepository.selectList(effective);
+        List<FeCrmPayment> limited = rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+        financeSupport.fillPaymentAggregates(limited);
+        return limited;
     }
 
     public FeCrmPayment detail(Long id) {
-        return requireExists(id);
+        FeCrmPayment exist = requireExists(id);
+        financeSupport.fillPaymentAggregates(List.of(exist));
+        return exist;
+    }
+
+    /**
+     * 单据详情（BP-04）：单据主体 + 当前状态 + 可执行动作 + 审批轨迹。
+     *
+     * <p>20261104-chenweihua（BP-04）：原先页面要自己调「回款单 + 审批单 + 轨迹」三四个接口，
+     * 再在前端拼「现在能做什么」；这里一次给全，状态与动作的判定口径与服务端一致。
+     *
+     * @param id 回款单 id
+     * @return 详情
+     */
+    public CrmDocDetailVO docDetail(Long id) {
+        FeCrmPayment payment = requireExists(id);
+        // 20261104-chenweihua（BP-04）：聚合列（逾期状态 / 逾期天数 / 订单金额）跟 detail() 一样要补 ——
+        // 页面改走详情端点取单据主体后，漏了这一步这些列就会空掉。
+        financeSupport.fillPaymentAggregates(List.of(payment));
+        CrmDocDetailCmd cmd = new CrmDocDetailCmd();
+        cmd.setDomain(CrmDocDomainEnum.PAYMENT);
+        cmd.setDocId(payment.getId());
+        cmd.setStatus(payment.getStatus());
+        cmd.setDoc(payment);
+        cmd.setOwnerId(payment.getOwnerId());
+        cmd.setApprovalId(payment.getApprovalId());
+        return docDetailApplicationService.build(cmd);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -92,6 +170,10 @@ public class PaymentApplicationService {
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         payment.setRemark(cmd.getRemark());
         payment.setDelFlag("0");
+        // 20261030-chenweihua（BP-11）：归属部门取所属订单的部门；回款类型按「本笔金额 vs 订单总金额」判定
+        FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
+        payment.setDeptId(resolveDeptId(order));
+        payment.setPaymentType(resolvePaymentType(order, cmd.getAmount()));
         return paymentRepository.insert(payment);
     }
 
@@ -184,16 +266,48 @@ public class PaymentApplicationService {
         approval.setBizId(payment.getId());
         approval.setBizName(payment.getCustomerName());
         approval.setBizAmount(payment.getAmount());
+        // 20261103-chenweihua（BP-03）：写表单快照 ——
+        // 审批列表《回款审批》页的「关联订单 / 回款日期 / 回款期次 / 付款方式」四列取自快照，
+        // 此前这里什么都不写，那四列在页面上永远是「—」。
+        approval.setFormData(buildPaymentFormData(payment));
         approval.setApplicantId(FinanceUserSupport.currentUserId());
         approval.setApplicantName(FinanceUserSupport.currentUserName());
         approval.setDeptId(FinanceUserSupport.currentDeptId());
         approval.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
         approval.setApplyTime(LocalDateTime.now());
+        // 20261104-chenweihua（BP-04）：指派一级审批人（申请人所在部门负责人）。
+        // 此前这一步整个缺位 —— 审批单不写 current_approver_id，
+        // 于是「谁能审批」只看权限码，任何持 crm:payment:approve 的人都能批任意回款单。
+        assignApprover(approval, FinanceUserSupport.currentUserId(), payment.getDeptId());
         Long approvalId = approvalRepository.insert(approval);
 
         payment.setApprovalId(approvalId);
         payment.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
+        // 20261030-chenweihua（BP-11）：提交时间 = 单据提交进入审批的时刻（不回填历史单据，没有就是没有）
+        payment.setApplyTime(LocalDateTime.now());
         paymentRepository.update(payment);
+
+        // 20261104-chenweihua（BP-04）：写审批轨迹（回款单动态区的第一条）
+        // fromStatus 取提交前的真实状态：草稿是 unsubmitted，被否决/被驳回/被撤销后重提是 rejected/returned/revoked
+        recordFlow(payment.getId(), approvalId, CrmFlowActionEnum.SUBMIT.getCode(),
+                docStatus.getCode(), FinanceApprovalStatusEnum.APPROVING.getCode(), null);
+    }
+
+    /**
+     * 回款单表单快照（BP-03）。
+     *
+     * <p>20261103-chenweihua：审批人看的是提交那一刻的回款单内容，不是回款表当前值。
+     * 键名与前端《回款审批》页的列定义一一对应（approvalMeta.ts）。
+     */
+    private String buildPaymentFormData(FeCrmPayment payment) {
+        var form = JSONUtil.createObj();
+        form.set("orderName", payment.getOrderNo());
+        form.set("customerName", payment.getCustomerName());
+        form.set("paymentDate", payment.getPaymentDate() == null ? null : payment.getPaymentDate().toString());
+        form.set("paymentTerm", payment.getPeriod());
+        form.set("payMethod", payment.getMethod());
+        form.set("amount", payment.getAmount());
+        return form.toString();
     }
 
     /**
@@ -208,13 +322,26 @@ public class PaymentApplicationService {
         if (!FinanceApprovalStatusEnum.APPROVING.getCode().equals(payment.getStatus())) {
             throw new ServiceException("回款单不处于审批中状态，不能审批");
         }
+        // 20261104-chenweihua（BP-04）：审批人身份校验收敛到共享守卫。
+        // 财务域此前压根没有这一步，而提交时也不写 currentApproverId ——
+        // 「谁能审批」100% 只看权限码，任何持 crm:payment:approve 的人都能批任意回款单。
+        FeCrmApproval approval = findApproval(payment.getApprovalId());
+        approvalActorGuard.assertCanApprove(approval, FinanceUserSupport.currentUserId(), "回款单");
         payment.setStatus(target.getCode());
+        // 20261030-chenweihua（BP-11）：审批时间 = 本次审批动作发生的时刻
+        payment.setApproveTime(LocalDateTime.now());
+        if (target == FinanceApprovalStatusEnum.APPROVED) {
+            // 先冲抵回款计划（顺带定出回款期次），再一次落库 ——
+            // 先落库再冲抵会让回款单的期次停在空值上，与计划对不上
+            applyToPaymentPlans(payment);
+        }
         paymentRepository.update(payment);
 
         syncApproval(payment.getApprovalId(), target.getCode(), cmd.getRemark());
-        if (target == FinanceApprovalStatusEnum.APPROVED) {
-            applyToPaymentPlans(payment);
-        }
+
+        // 20261104-chenweihua（BP-04）：写审批轨迹（回款单动态区）
+        recordFlow(payment.getId(), payment.getApprovalId(), toFlowAction(target),
+                FinanceApprovalStatusEnum.APPROVING.getCode(), target.getCode(), cmd.getRemark());
     }
 
     /**
@@ -257,6 +384,11 @@ public class PaymentApplicationService {
                     ? PaymentPlanStatusEnum.RECEIVED.getCode()
                     : PaymentPlanStatusEnum.PARTIAL.getCode());
             paymentPlanRepository.update(plan);
+            // 20261030-chenweihua（BP-11）：回款期次 = 本笔回款冲抵到的第一个期次的序号。
+            // 一笔回款可能冲抵多个期次，取最先冲抵的那个 —— 后面的期次是这笔钱的延续，不是它的期次。
+            if (payment.getPeriod() == null && plan.getPeriod() != null) {
+                payment.setPeriod(plan.getPeriod());
+            }
             remaining = remaining.subtract(add);
         }
     }
@@ -309,6 +441,70 @@ public class PaymentApplicationService {
         }
     }
 
+    /**
+     * 指派一级审批人（BP-04）。
+     *
+     * <p>20261104-chenweihua（BP-04）：按「申请人所在部门负责人」指派。
+     * 宿主 {@code sys_dept.leader} 就是这个来源，没有就不指派（退回旧口径并告警）。
+     */
+    private void assignApprover(FeCrmApproval approval, Long applicantId, Long deptId) {
+        Long approverId = approverResolver.resolveApproverId(applicantId, deptId);
+        if (approverId == null) {
+            return;
+        }
+        approval.setCurrentApproverId(approverId);
+        approval.setCurrentApproverName(approverResolver.resolveApproverName(approverId));
+    }
+
+    /**
+     * 写一条审批轨迹（BP-04）。
+     *
+     * <p>20261104-chenweihua（BP-04）：写轨迹失败不阻断主流程 ——
+     * 审批已经发生的事，不能因为记账失败被回滚。
+     */
+    private void recordFlow(Long docId, Long approvalId, String action, String fromStatus, String toStatus, String remark) {
+        CrmApprovalFlowCmd cmd = new CrmApprovalFlowCmd();
+        cmd.setApprovalId(approvalId);
+        cmd.setBizType(CrmDocDomainEnum.PAYMENT.getCode());
+        cmd.setBizId(docId);
+        cmd.setAction(action);
+        cmd.setFromStatus(fromStatus);
+        cmd.setToStatus(toStatus);
+        cmd.setRemark(remark);
+        approvalFlowApplicationService.record(cmd);
+    }
+
+    /**
+     * 审批结果 → 轨迹动作。
+     *
+     * <p>20261104-chenweihua（BP-04）：审批结果编码（approved / rejected / returned）
+     * 与轨迹动作编码（approve / reject / return）不是同一套词 ——
+     * 前者说「结果落在哪个状态」，后者说「发生了什么动作」。
+     *
+     * <p>动作按 {@code parseResult} 归一化后的枚举判定：前端按钮习惯用动词写法
+     * （approve / reject / return / revoke），归一化后才是同一套状态码。
+     */
+    private String toFlowAction(FinanceApprovalStatusEnum target) {
+        if (target == FinanceApprovalStatusEnum.APPROVED) {
+            return CrmFlowActionEnum.APPROVE.getCode();
+        }
+        if (target == FinanceApprovalStatusEnum.REJECTED) {
+            return CrmFlowActionEnum.REJECT.getCode();
+        }
+        if (target == FinanceApprovalStatusEnum.RETURNED) {
+            return CrmFlowActionEnum.RETURN.getCode();
+        }
+        return CrmFlowActionEnum.REVOKE.getCode();
+    }
+
+    /** 查审批单；没有 id 或单据不存在时返回 null */
+    private FeCrmApproval findApproval(Long approvalId) {
+        if (approvalId == null) {
+            return null;
+        }
+        return approvalRepository.selectById(approvalId);
+    }
+
     /** 存在性校验：不存在抛业务异常 */
     private FeCrmPayment requireExists(Long id) {
         if (id == null) {
@@ -341,19 +537,40 @@ public class PaymentApplicationService {
     }
 
     /**
-     * owner 类资源的数据权限收敛。
-     * 20261026-chenweihua：超管与「显式指定 ownerId」都放行 ——
-     * 管理员要看全量数据，前端显式传 ownerId 说明它知道自己在看谁。
+     * 列表查询前的准备：数据范围收敛 + 逾期状态的两步查询。
+     *
+     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * 应用服务与导出取数共用同一份 —— 口径分叉的表现是
+     * 「页面上筛出来的和导出来的不一样」，极难定位。
      */
-    private PaymentQuery withOwnerScope(PaymentQuery query) {
-        PaymentQuery effective = query == null ? new PaymentQuery() : query;
-        if (effective.getOwnerId() == null && !FinanceUserSupport.isSuperAdmin()) {
-            Long userId = FinanceUserSupport.currentUserId();
-            if (userId != null) {
-                effective.setOwnerId(userId);
-            }
+    private PaymentQuery prepareQuery(PaymentQuery query) {
+        return financeSupport.preparePaymentQuery(query);
+    }
+
+    /**
+     * 归属部门：所属订单的归属部门；没有订单时取当前登录人的部门。
+     *
+     * <p>20261030-chenweihua（BP-11）：口径与历史数据回填（迁移 14）一致，
+     * 否则新老单据在「下属」页签里会分属两个口径。
+     */
+    private Long resolveDeptId(FeCrmOrder order) {
+        if (order != null && order.getDeptId() != null) {
+            return order.getDeptId();
         }
-        return effective;
+        return FinanceUserSupport.currentDeptId();
+    }
+
+    /**
+     * 回款类型：本次回款金额 ≥ 订单总金额 记全款(full)，否则记部分(partial)。
+     *
+     * <p>20261030-chenweihua（BP-11）：口径与历史数据回填一致。
+     * 没挂订单的回款单判不出类型，留空由页面显示「—」—— 硬猜一个类型是谎报业务事实。
+     */
+    private String resolvePaymentType(FeCrmOrder order, BigDecimal amount) {
+        if (order == null || order.getAmount() == null || amount == null) {
+            return null;
+        }
+        return amount.compareTo(order.getAmount()) >= 0 ? PAYMENT_TYPE_FULL : PAYMENT_TYPE_PARTIAL;
     }
 
     private int normalizePageSize(int pageSize) {

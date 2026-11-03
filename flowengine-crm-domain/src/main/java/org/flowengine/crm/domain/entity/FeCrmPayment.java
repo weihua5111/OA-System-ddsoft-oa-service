@@ -87,4 +87,45 @@ public class FeCrmPayment implements Serializable {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /** 回款期次（对应回款计划的第几期，1 起） */
+    private Integer period;
+
+    /** 回款类型：full 全款 / partial 部分回款 */
+    private String paymentType;
+
+    /** 提交时间（单据提交进入审批的时刻） */
+    private LocalDateTime applyTime;
+
+    /** 审批时间（审批通过或驳回的时刻） */
+    private LocalDateTime approveTime;
+
+    /** 归属部门（财务域「下属」页签按此列收敛） */
+    private Long deptId;
+
+    /**
+     * 订单总金额。
+     *
+     * <p>20261030-chenweihua（BP-11）：<b>不是回款单表上的列</b> —— 订单总金额在 fe_crm_order，
+     * 回款单在 fe_crm_payment，两者不在一张表里。由应用层按本页 order_id 一次性汇总回填。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal orderAmount;
+
+    /**
+     * 逾期状态：normal 正常 / overdue 逾期。
+     *
+     * <p>20261030-chenweihua（BP-11）：按该订单的回款计划里「已过计划日且未收齐」的期次判定 ——
+     * 有这样的期次就是逾期，否则正常。没有回款计划的回款单按正常处理。
+     */
+    private String overdue;
+
+    /**
+     * 逾期天数。
+     *
+     * <p>20261030-chenweihua（BP-11）：该订单未收齐期次里最久的一档（今天 - 计划回款日期）。
+     * 没有逾期时是 0 —— 与「没填」不同，逾期天数是确定的量，不是缺失信息。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private Integer overdueDays;
 }

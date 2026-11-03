@@ -85,6 +85,10 @@ public class ImportRecordApplicationService {
         record.setFailCount(0);
         record.setStatus(normalizeStatus(cmd.getStatus()));
         record.setErrorMsg(cmd.getErrorMsg());
+        // 20261102-chenweihua（BP-06）：导入流程的中间态三个字段
+        record.setTemplateKey(cmd.getTemplateKey());
+        record.setPreviewPayload(cmd.getPreviewPayload());
+        record.setErrorDetail(cmd.getErrorDetail());
         // 导入人以登录人为准：这条导入是谁做的必须可信，不能由前端自报
         record.setCreatorId(cmd.getCreatorId() != null ? cmd.getCreatorId() : currentUserId());
         record.setCreatorName(cmd.getCreatorName());
@@ -126,6 +130,18 @@ public class ImportRecordApplicationService {
         }
         if (cmd.getErrorMsg() != null) {
             record.setErrorMsg(cmd.getErrorMsg());
+        }
+        // 20261102-chenweihua（BP-06）：导入流程的中间态三个字段。
+        // preview_payload 是 jsonb 列，落库时必须是 JSON 文本 —— 这里直接透传，
+        // 由调用方（CrmImportApplicationService）负责序列化成文本。
+        if (cmd.getTemplateKey() != null) {
+            record.setTemplateKey(cmd.getTemplateKey());
+        }
+        if (cmd.getPreviewPayload() != null) {
+            record.setPreviewPayload(cmd.getPreviewPayload());
+        }
+        if (cmd.getErrorDetail() != null) {
+            record.setErrorDetail(cmd.getErrorDetail());
         }
         if (cmd.getImportTime() != null) {
             record.setImportTime(cmd.getImportTime());

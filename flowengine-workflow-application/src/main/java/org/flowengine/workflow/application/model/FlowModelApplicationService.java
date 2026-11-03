@@ -1295,19 +1295,27 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
     /**
      * 记录操作日志
+     * <p>
+     * 2026-11-02 由 private 开放为 public：流程定义页（/workflow/workflow/definition）
+     * 的按钮审计埋点需要在 Controller 层调用（发布/取消发布/编辑/步骤/引导/权限/
+     * 名称/属性/编号/画流程图/外部使用等入口分散在 ModelController 与前端交互中，
+     * 只有 Controller 能同时拿到 HttpServletRequest 以取真实客户端 IP）。
+     * <p>
+     * 内部整体 try/catch 吞异常仅记 WARN —— 审计日志属于旁路能力，绝不允许因为
+     * 写日志失败而让用户的业务操作回滚或报错。
      *
      * @param modelId     模型ID
      * @param modelKey    模型Key
      * @param modelName   模型名称
-     * @param operation   操作类型: delete / restore / purge / deploy / undeploy
+     * @param operation   操作类型码，取值见 {@link #getOperationLabel(String)}
      * @param operatorId  操作人ID
      * @param operatorName 操作人姓名
      * @param operateIp   操作人IP
      * @param remark      备注
      */
-    private void recordOpLog(Long modelId, String modelKey, String modelName,
-                             String operation, Long operatorId, String operatorName,
-                             String operateIp, String remark) {
+    public void recordOpLog(Long modelId, String modelKey, String modelName,
+                            String operation, Long operatorId, String operatorName,
+                            String operateIp, String remark) {
         try {
             // 2026-09-04 DDD 分层整改：通过 Repository + 领域模型替代 Mapper + PO
             ModelOpLog opLog = ModelOpLog.builder()
@@ -1417,14 +1425,38 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         return dto;
     }
 
+    /**
+     * 操作类型码 → 中文标签。
+     * <p>
+     * 2026-11-02 扩展：流程定义页要做全量按钮审计，除原有 5 个码外补齐
+     * 新建/编辑/查看/步骤设置/引导配置/权限设置/名称表达式/属性设置/编号设置/
+     * 画流程图/外部使用等埋点码。
+     * <p>
+     * default 分支原样返回码值：新增埋点码若忘了在这里登记，前端仍能看到原始英文码，
+     * 而不是显示空白或被误标成「未知」，便于第一时间发现漏配。
+     *
+     * @param operation 操作类型码
+     * @return 中文标签
+     */
     private String getOperationLabel(String operation) {
         if (operation == null) return "未知";
         return switch (operation) {
+            case "create" -> "新建";
+            case "update" -> "编辑";
+            case "view" -> "查看";
             case "delete" -> "删除";
             case "restore" -> "恢复";
             case "purge" -> "彻底删除";
             case "deploy" -> "发布";
             case "undeploy" -> "取消发布";
+            case "steps" -> "步骤设置";
+            case "guide" -> "引导配置";
+            case "authority" -> "权限设置";
+            case "workName" -> "名称表达式";
+            case "property" -> "属性设置";
+            case "number" -> "编号设置";
+            case "bpmnEditor" -> "画流程图";
+            case "externalUse" -> "外部使用";
             default -> operation;
         };
     }

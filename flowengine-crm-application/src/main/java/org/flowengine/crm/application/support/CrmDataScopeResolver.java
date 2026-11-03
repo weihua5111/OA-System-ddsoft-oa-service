@@ -121,7 +121,15 @@ public final class CrmDataScopeResolver {
         // 全部：只有超管能真的看到全量，其余降级为「我的」
         if (SCOPE_ALL.equals(effective)) {
             if (isSuperAdmin()) {
-                clearOwnerAndDept(ownerSetter, deptSetter);
+                // 20261031-chenweihua（BP-11）：**显式传入的 owner_id / dept_id 不被口径清掉** ——
+                // 「全部 + 按部门筛」= 该部门的全部，不是全部。
+                // 口径自己收敛的条件要清，显式筛出来的要留着（与本类规则第一条一致）。
+                if (ownerId.get() == null) {
+                    ownerSetter.accept(null);
+                }
+                if (deptId.get() == null) {
+                    deptSetter.accept(null);
+                }
                 return;
             }
             log.info("[CMR·数据范围] scope=all 非超管不可用，降级为「我的」");

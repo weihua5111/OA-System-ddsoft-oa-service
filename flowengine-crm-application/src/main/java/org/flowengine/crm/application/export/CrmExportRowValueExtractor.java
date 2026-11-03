@@ -52,9 +52,10 @@ public class CrmExportRowValueExtractor {
      *
      * @param row     实体行
      * @param columnKey 列的字段 key
+     * @param labels  这一列自带的码 → 文案表；可空，为空时走全局状态码表
      * @return 单元格文本；取不到时是空串（不是 null）
      */
-    public String extract(Object row, String columnKey) {
+    public String extract(Object row, String columnKey, Map<String, String> labels) {
         if (row == null || StringUtils.isBlank(columnKey)) {
             return "";
         }
@@ -68,11 +69,11 @@ public class CrmExportRowValueExtractor {
         } catch (IllegalAccessException | InvocationTargetException e) {
             return "";
         }
-        return format(value);
+        return format(value, labels);
     }
 
     /** 值转字符串 */
-    private String format(Object value) {
+    private String format(Object value, Map<String, String> labels) {
         if (value == null) {
             return "";
         }
@@ -90,6 +91,14 @@ public class CrmExportRowValueExtractor {
             return flag ? "是" : "否";
         }
         if (value instanceof String text) {
+            // 20261103-chenweihua（BP-10）：列自带的文案表优先 ——
+            // 前端渲染这一列用的就是这张表，导出文件必须与屏幕一致。
+            if (labels != null) {
+                String label = labels.get(text);
+                if (label != null) {
+                    return label;
+                }
+            }
             return labelRegistry.labelOf(text);
         }
         return String.valueOf(value);

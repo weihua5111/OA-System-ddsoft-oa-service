@@ -5,19 +5,26 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.crm.application.cmd.BizChangeLogCmd;
 import org.flowengine.crm.application.cmd.ContactCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
+import org.flowengine.crm.domain.enums.CrmChangeTypeEnum;
 import org.flowengine.crm.domain.support.CrmFlagSupport;
+import org.flowengine.crm.domain.query.BizChangeLogQuery;
 import org.flowengine.crm.domain.query.ContactQuery;
 import org.flowengine.crm.domain.repository.FeCrmContactRepository;
 import org.flowengine.crm.domain.repository.FeCrmCustomerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 联系人应用服务（契约 §4.2）。
@@ -39,6 +46,17 @@ public class ContactApplicationService {
     private final FeCrmContactRepository contactRepository;
 
     private final FeCrmCustomerRepository customerRepository;
+
+    /**
+     * 业务变更流水（20261102-chenweihua，BP-12）。
+     *
+     * <p>联系人详情的「联系人动态」要能显示资料变更 / 归属变更，
+     * 与跟进混在一条时间线上。
+     */
+    private final CrmBizChangeLogApplicationService bizChangeLogApplicationService;
+
+    /** 业务变更流水里的业务对象类型（BP-12） */
+    private static final String BIZ_TYPE = "contact";
 
     /** 分页上限：防止 pageSize 传成十万把整表拉进内存 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -78,6 +96,30 @@ public class ContactApplicationService {
         return requireExists(id);
     }
 
+    /**
+     * 联系人操作日志（BP-12）。
+     *
+     * <p>联系人详情的「联系人动态」要把跟进与资料变更混在一条时间线上，
+     * 这里就是资料变更那一半的数据源。
+     *
+     * @param id        联系人主键
+     * @param pageNum   页码
+     * @param pageSize  每页条数
+     * @param timeStart 变更时间下界（含），可空
+     * @param timeEnd   变更时间上界（含），可空
+     * @return 流水分页
+     */
+    public PageResult<FeCrmBizChangeLog> opLog(Long id, int pageNum, int pageSize,
+                                                LocalDateTime timeStart, LocalDateTime timeEnd) {
+        requireExists(id);
+        BizChangeLogQuery query = new BizChangeLogQuery()
+                .setBizType(BIZ_TYPE)
+                .setBizId(id)
+                .setTimeStart(timeStart)
+                .setTimeEnd(timeEnd);
+        return bizChangeLogApplicationService.page(pageNum, pageSize, query);
+    }
+
     /** 新增联系人 */
     @Transactional(rollbackFor = Exception.class)
     public Long create(ContactCmd cmd) {
@@ -100,6 +142,13 @@ public class ContactApplicationService {
         entity.setPhone(cmd.getPhone());
         entity.setWechat(cmd.getWechat());
         entity.setEmail(cmd.getEmail());
+        // 20261102-chenweihua（BP-12）：固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进
+        entity.setTel(cmd.getTel());
+        entity.setFax(cmd.getFax());
+        entity.setQq(cmd.getQq());
+        entity.setRegion(cmd.getRegion());
+        entity.setAddress(cmd.getAddress());
+        entity.setNextFollowupTime(cmd.getNextFollowupTime());
         entity.setCustomerId(cmd.getCustomerId());
         entity.setCustomerName(cmd.getCustomerName());
         entity.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey(), FLAG_OFF));
@@ -114,7 +163,9 @@ public class ContactApplicationService {
             entity.setCustomerName(customer.getCustomerName());
         }
         validateFlags(entity);
-        return contactRepository.insert(entity);
+        Long contactId = contactRepository.insert(entity);
+        recordCreate(entity);
+        return contactId;
     }
 
     /** 修改联系人 */
@@ -130,6 +181,8 @@ public class ContactApplicationService {
         assertPhoneUnique(cmd.getPhone(), cmd.getId());
         assertEmailUnique(cmd.getEmail(), cmd.getId());
         assertWechatUnique(cmd.getWechat(), cmd.getId());
+        // 20261102-chenweihua（BP-12）：改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
+        Map<String, String> oldValues = contactSnapshot(exist);
         exist.setContactNo(cmd.getContactNo());
         exist.setContactName(cmd.getContactName());
         exist.setGender(cmd.getGender());
@@ -139,6 +192,12 @@ public class ContactApplicationService {
         exist.setPhone(cmd.getPhone());
         exist.setWechat(cmd.getWechat());
         exist.setEmail(cmd.getEmail());
+        exist.setTel(cmd.getTel());
+        exist.setFax(cmd.getFax());
+        exist.setQq(cmd.getQq());
+        exist.setRegion(cmd.getRegion());
+        exist.setAddress(cmd.getAddress());
+        exist.setNextFollowupTime(cmd.getNextFollowupTime());
         exist.setCustomerId(cmd.getCustomerId());
         exist.setCustomerName(cmd.getCustomerName());
         exist.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey(), exist.getIsKey()));
@@ -149,6 +208,8 @@ public class ContactApplicationService {
         }
         validateFlags(exist);
         contactRepository.update(exist);
+        bizChangeLogApplicationService.recordFieldChanges(
+                BIZ_TYPE, exist.getId(), exist.getContactName(), oldValues, contactSnapshot(exist));
     }
 
     /** 逻辑删除联系人 */
@@ -156,6 +217,46 @@ public class ContactApplicationService {
     public void remove(Long id) {
         requireExists(id);
         contactRepository.deleteById(id);
+    }
+
+    /**
+     * 联系人字段快照。
+     *
+     * <p>20261102-chenweihua（BP-12）：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
+     * 要先把改动前的值拍一份快照，改完再拍一份，两份一比就是改了哪几项。
+     */
+    private Map<String, String> contactSnapshot(FeCrmContact contact) {
+        Map<String, String> snapshot = new LinkedHashMap<>();
+        snapshot.put("contactName", contact.getContactName());
+        snapshot.put("gender", contact.getGender());
+        snapshot.put("birthday", contact.getBirthday() == null ? null : contact.getBirthday().toString());
+        snapshot.put("position", contact.getPosition());
+        snapshot.put("role", contact.getRole());
+        snapshot.put("phone", contact.getPhone());
+        snapshot.put("wechat", contact.getWechat());
+        snapshot.put("email", contact.getEmail());
+        snapshot.put("tel", contact.getTel());
+        snapshot.put("fax", contact.getFax());
+        snapshot.put("qq", contact.getQq());
+        snapshot.put("region", contact.getRegion());
+        snapshot.put("address", contact.getAddress());
+        snapshot.put("customerName", contact.getCustomerName());
+        snapshot.put("ownerName", contact.getOwnerName());
+        snapshot.put("nextFollowupTime",
+                contact.getNextFollowupTime() == null ? null : contact.getNextFollowupTime().toString());
+        snapshot.put("remark", contact.getRemark());
+        return snapshot;
+    }
+
+    /** 新建联系人落一条「新建」流水 */
+    private void recordCreate(FeCrmContact contact) {
+        BizChangeLogCmd cmd = new BizChangeLogCmd();
+        cmd.setBizType(BIZ_TYPE);
+        cmd.setBizId(contact.getId());
+        cmd.setBizName(contact.getContactName());
+        cmd.setChangeType(CrmChangeTypeEnum.CREATE.getCode());
+        cmd.setNewValue(contact.getContactName());
+        bizChangeLogApplicationService.record(cmd);
     }
 
     /**

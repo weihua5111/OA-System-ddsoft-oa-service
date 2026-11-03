@@ -86,6 +86,32 @@ public class FeCrmOpportunity implements Serializable {
     /** 输单原因 */
     private String lossReason;
 
+    /**
+     * 商机来源。
+     * 20261030-chenweihua（BP-09）：口径与线索 / 客户来源一致
+     * （visit / phone / online / referral / exhibition / other）——
+     * 原型《全部商机》的主筛选行与高级搜索面板都有这一位，此前库上没有对应列。
+     */
+    private String source;
+
+    /**
+     * 商机分类。
+     * 20261030-chenweihua（BP-09）：new_customer / old_customer / channel / inquiry。
+     */
+    private String category;
+
+    /**
+     * 商机类型。
+     * 20261030-chenweihua（BP-09）：product / service / renew。
+     */
+    private String oppType;
+
+    /** 最后跟进时间（由写跟进回写，不做统计回填） */
+    private LocalDateTime lastFollowupTime;
+
+    /** 下次跟进时间 */
+    private LocalDateTime nextFollowupTime;
+
     /** 负责人 */
     private Long ownerId;
 
@@ -116,4 +142,25 @@ public class FeCrmOpportunity implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    /**
+     * 未跟进天数。
+     *
+     * <p>20261030-chenweihua（BP-09）：原型的商机列表默认列里有「最后跟进」与「未跟进天数」，
+     * 它是「距上次跟进过了多少天」算出来的，不是库里的一列 ——
+     * 放在这里算，表格与导出文件里的数字必然一致。
+     *
+     * <p>口径与客户 / 线索一致：从未跟进过时以创建时间为起点算；
+     * 连创建时间都没有（理论上不可能）时返回 0 而不是 null，
+     * 因为「未跟进天数」为空会让用户以为是数据缺失。
+     */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    public Integer getNoFollowupDays() {
+        LocalDateTime since = lastFollowupTime != null ? lastFollowupTime : createTime;
+        if (since == null) {
+            return 0;
+        }
+        long days = java.time.Duration.between(since, LocalDateTime.now()).toDays();
+        return (int) Math.max(days, 0);
+    }
 }

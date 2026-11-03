@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
@@ -12,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmWorkOrderRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmWorkOrderMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmWorkOrderPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmWorkOrderConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -34,6 +36,24 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
 
     private static final String NOT_DELETED = "0";
     private static final String DELETED = "1";
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmWorkOrderPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("orderNo", FeCrmWorkOrderPO::getOrderNo),
+            Map.entry("title", FeCrmWorkOrderPO::getTitle),
+            Map.entry("orderType", FeCrmWorkOrderPO::getOrderType),
+            Map.entry("handlerName", FeCrmWorkOrderPO::getHandlerName),
+            Map.entry("createTime", FeCrmWorkOrderPO::getCreateTime),
+            Map.entry("status", FeCrmWorkOrderPO::getStatus),
+            Map.entry("priority", FeCrmWorkOrderPO::getPriority),
+            Map.entry("creatorName", FeCrmWorkOrderPO::getCreatorName),
+            Map.entry("finishTime", FeCrmWorkOrderPO::getFinishTime)
+    );
+
 
     @Override
     public FeCrmWorkOrder selectById(Long id) {
@@ -73,7 +93,8 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
     @Override
     public PageResult<FeCrmWorkOrder> selectPage(int pageNum, int pageSize, WorkOrderQuery query) {
         LambdaQueryWrapper<FeCrmWorkOrderPO> wrapper = buildWrapper(query);
-        wrapper.orderByDesc(FeCrmWorkOrderPO::getCreateTime).orderByDesc(FeCrmWorkOrderPO::getId);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmWorkOrderPO::getId, FeCrmWorkOrderPO::getCreateTime);
         Page<FeCrmWorkOrderPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(FeCrmWorkOrderConverter.toDomainList(poPage.getRecords()),
                 poPage.getTotal(), pageNum, pageSize);
@@ -82,7 +103,8 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
     @Override
     public List<FeCrmWorkOrder> selectList(WorkOrderQuery query) {
         LambdaQueryWrapper<FeCrmWorkOrderPO> wrapper = buildWrapper(query);
-        wrapper.orderByDesc(FeCrmWorkOrderPO::getCreateTime).orderByDesc(FeCrmWorkOrderPO::getId);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmWorkOrderPO::getId, FeCrmWorkOrderPO::getCreateTime);
         return FeCrmWorkOrderConverter.toDomainList(mapper.selectList(wrapper));
     }
 

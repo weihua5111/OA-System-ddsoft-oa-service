@@ -51,6 +51,27 @@ public class FeCrmLead implements Serializable {
 
     private String contactEmail;
 
+    /**
+     * 尊称 / 角色 / 部门职务 / 固定电话 / 传真 / 微信 / QQ。
+     *
+     * <p>20261102-chenweihua（BP-12）：原型《线索详情》的概况信息列了 13 个字段，
+     * 这七个此前表上根本没有 —— 页面上只能画一排写死的「—」。
+     * 列定义见迁移 V20261102_01。
+     */
+    private String honorific;
+
+    private String role;
+
+    private String position;
+
+    private String tel;
+
+    private String fax;
+
+    private String wechat;
+
+    private String qq;
+
     private String industry;
 
     private String city;
@@ -108,6 +129,7 @@ public class FeCrmLead implements Serializable {
      * <p>从未跟进过时以创建时间为起点算；连创建时间都没有时返回 0 而不是 null，
      * 因为「未跟进天数」为空会让用户以为是数据缺失。
      */
+    @JsonSerialize(using = CrmNumberSerializer.class)
     public Integer getNoFollowupDays() {
         LocalDateTime since = lastFollowupTime != null ? lastFollowupTime : createTime;
         if (since == null) {

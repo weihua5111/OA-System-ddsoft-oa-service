@@ -89,6 +89,76 @@ public class FeCrmApproval implements Serializable {
     @JsonSerialize(using = JsonbTextSerializer.class)
     private String formData;
 
+    /* ---------------------------------------------------------------------
+     * 办公申请单专有字段（BP-03）
+     *
+     * 20261103-chenweihua：这些字段原来是只放在 form_data(jsonb) 里的，
+     * 结果是原型的列头筛选一个都实现不了（jsonb 上筛要写 SQL 片段，
+     * 与 CRM 域「零裸 SQL」的规范冲突），排序也做不了（BP-02 的排序白名单走列引用）。
+     * 五种办公申请的字段是固定 schema、不是任意 JSON，所以提升成真实列。
+     *
+     * <p><b>form_data 仍然保留</b>：它是「提交那一刻的表单快照」，
+     * 列是为了能筛能排 —— 两者不是一回事。
+     *
+     * <p><b>只有五种办公申请单会写这些列</b>：订单 / 回款 / 退款 / 报销走各自的业务表，
+     * 它们的审批单填这些列只是噪音。
+     * --------------------------------------------------------------------- */
+
+    /** 申请单起止时间（请假 / 出差） */
+    private LocalDateTime startTime;
+
+    /** 申请单结束时间（请假 / 出差） */
+    private LocalDateTime endTime;
+
+    /** 紧急状态（借款 / 请示）：一般 / 紧急 / 非常紧急 */
+    private String urgency;
+
+    /** 请假类型：事假 / 病假 / 产假 / 年假 / 调休假 */
+    private String leaveType;
+
+    /** 请假天数 */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal leaveDays;
+
+    /** 请假原因 */
+    private String leaveReason;
+
+    /** 出差天数 */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal travelDays;
+
+    /** 出差原因 */
+    private String travelReason;
+
+    /** 出差地址 */
+    private String travelAddress;
+
+    /** 出差费用预算 */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal travelBudget;
+
+    /** 借款类型：个人借款 / 差旅借款 / 采购借款 / 备用金 */
+    private String loanType;
+
+    /** 借款金额 */
+    @JsonSerialize(using = CrmNumberSerializer.class)
+    private BigDecimal loanAmount;
+
+    /** 借款原因 */
+    private String loanReason;
+
+    /** 请示内容（biz_type = request） */
+    private String instructContent;
+
+    /** 拜访客户名称 */
+    private String visitCustomer;
+
+    /** 拜访事由 */
+    private String visitReason;
+
+    /** 拜访时间 */
+    private LocalDateTime visitTime;
+
     /** 逻辑删除标记：0 有效 / 1 已删除 */
     private String delFlag;
 

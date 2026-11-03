@@ -22,7 +22,7 @@
     <modules>
         <module>../flowengine-admin</module>
         <module>../flowengine-app-admin</module>
-        <module>../flowengine-appfa-compat</module>
+        <!-- 20261028-兼容层拆除：flowengine-appfa-compat 已删除，appfa 直连新后台原生接口 -->
         <module>../flowengine-service</module>
     </modules>
 

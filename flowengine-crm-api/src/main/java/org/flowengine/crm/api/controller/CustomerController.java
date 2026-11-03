@@ -13,8 +13,11 @@ import org.flowengine.crm.application.cmd.CustomerToPublicCmd;
 import org.flowengine.crm.application.cmd.CustomerTransferCmd;
 import org.flowengine.crm.application.service.CustomerApplicationService;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
+import org.flowengine.crm.domain.entity.FeCrmCustomerOwnership;
 import org.flowengine.crm.domain.query.CustomerQuery;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -134,6 +138,69 @@ public class CustomerController {
     @PostMapping("/batch")
     public R<Void> batch(@RequestBody CustomerBatchCmd cmd) {
         customerService.batchUpdate(cmd);
+        return R.ok();
+    }
+
+    /**
+     * 客户归属记录（BP-10）。
+     *
+     * <p>原型《客户详情》的「归属记录」页签用这个接口。
+     * 权限沿用 {@code crm:customer:query} —— 能看客户详情就能看它的归属历史。
+     *
+     * @param id        客户主键
+     * @param pageNum   页码
+     * @param pageSize  每页条数
+     * @param timeStart 操作时间下界（含，yyyy-MM-dd HH:mm:ss），可空
+     * @param timeEnd   操作时间上界（含，yyyy-MM-dd HH:mm:ss），可空
+     */
+    @SaCheckPermission("crm:customer:query")
+    @GetMapping("/{id}/ownership")
+    public R<PageResultVO<FeCrmCustomerOwnership>> ownership(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeStart,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeEnd) {
+        PageResult<FeCrmCustomerOwnership> result =
+                customerService.ownership(id, pageNum, pageSize, timeStart, timeEnd);
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
+    }
+
+    /**
+     * 客户操作日志（BP-10）。
+     *
+     * <p>原型《客户详情》的「操作日志」页签用这个接口。
+     * 权限沿用 {@code crm:customer:query}。
+     *
+     * @param id        客户主键
+     * @param pageNum   页码
+     * @param pageSize  每页条数
+     * @param timeStart 变更时间下界（含，yyyy-MM-dd HH:mm:ss），可空
+     * @param timeEnd   变更时间上界（含，yyyy-MM-dd HH:mm:ss），可空
+     */
+    @SaCheckPermission("crm:customer:query")
+    @GetMapping("/{id}/changes")
+    public R<PageResultVO<FeCrmBizChangeLog>> changes(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeStart,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime timeEnd) {
+        PageResult<FeCrmBizChangeLog> result =
+                customerService.changes(id, pageNum, pageSize, timeStart, timeEnd);
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
+    }
+
+    /**
+     * 移入垃圾客户池（BP-10）。
+     *
+     * <p>原型《客户流转与保护核心模型》「删除（删除至垃圾客户池）」。
+     * 权限沿用 {@code crm:customer:transfer} —— 改归属的动作权限与转交一致。
+     */
+    @SaCheckPermission("crm:customer:transfer")
+    @PostMapping("/{id}/trash")
+    public R<Void> trash(@PathVariable Long id, @RequestBody(required = false) CustomerToPublicCmd cmd) {
+        customerService.trash(id, cmd);
         return R.ok();
     }
 }

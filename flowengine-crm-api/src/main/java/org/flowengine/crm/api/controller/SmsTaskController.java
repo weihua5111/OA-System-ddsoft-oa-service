@@ -97,11 +97,23 @@ public class SmsTaskController {
         smsTaskService.revoke(id);
         return R.ok();
     }
-/** 审核短信群发（通过 / 驳回） */
+    /** 审核短信群发（通过 / 驳回） */
     @SaCheckPermission("crm:sms-task:audit")
     @PostMapping("/{id}/audit")
     public R<Void> audit(@PathVariable Long id, @RequestBody MassSendAuditCmd cmd) {
         smsTaskService.audit(id, cmd);
+        return R.ok();
+    }
+
+    /**
+     * 发送短信群发（待发送 → 已发送）。
+     *
+     * <p>20261102-chenweihua：落库模拟，未接真实通道（BP-06 才对接通道）。
+     */
+    @SaCheckPermission("crm:sms-task:send")
+    @PostMapping("/{id}/send")
+    public R<Void> send(@PathVariable Long id) {
+        smsTaskService.send(id);
         return R.ok();
     }
 }

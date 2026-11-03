@@ -33,6 +33,13 @@ public final class FeCrmCampaignConverter {
         entity.setActualCount(po.getActualCount());
         entity.setContent(po.getContent());
         entity.setSummary(po.getSummary());
+        entity.setAddress(po.getAddress());
+        entity.setExpectedIncome(po.getExpectedIncome());
+        entity.setActualIncome(po.getActualIncome());
+        entity.setParticipants(po.getParticipants());
+        entity.setSummaryBy(po.getSummaryBy());
+        entity.setSummaryByName(po.getSummaryByName());
+        entity.setSummaryTime(po.getSummaryTime());
         entity.setOwnerId(po.getOwnerId());
         entity.setOwnerName(po.getOwnerName());
         entity.setDeptId(po.getDeptId());
@@ -65,6 +72,13 @@ public final class FeCrmCampaignConverter {
         po.setActualCount(entity.getActualCount());
         po.setContent(entity.getContent());
         po.setSummary(entity.getSummary());
+        po.setAddress(entity.getAddress());
+        po.setExpectedIncome(entity.getExpectedIncome());
+        po.setActualIncome(entity.getActualIncome());
+        po.setParticipants(entity.getParticipants());
+        po.setSummaryBy(entity.getSummaryBy());
+        po.setSummaryByName(entity.getSummaryByName());
+        po.setSummaryTime(entity.getSummaryTime());
         po.setOwnerId(entity.getOwnerId());
         po.setOwnerName(entity.getOwnerName());
         po.setDeptId(entity.getDeptId());

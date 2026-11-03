@@ -8,10 +8,13 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CustomerCareCmd;
 import org.flowengine.crm.application.cmd.CustomerCareHandleCmd;
 import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.entity.FeCrmCustomerCare;
+import org.flowengine.crm.domain.enums.BlessingSendStatusEnum;
 import org.flowengine.crm.domain.enums.CustomerCareStatusEnum;
 import org.flowengine.crm.domain.enums.CustomerCareTypeEnum;
 import org.flowengine.crm.domain.query.CustomerCareQuery;
+import org.flowengine.crm.domain.repository.FeCrmContactRepository;
 import org.flowengine.crm.domain.repository.FeCrmCustomerCareRepository;
 import org.flowengine.crm.domain.support.CrmCareExpiry;
 import org.springframework.stereotype.Service;
@@ -49,6 +52,14 @@ import java.util.Set;
 public class CustomerCareApplicationService {
 
     private final FeCrmCustomerCareRepository customerCareRepository;
+
+    /**
+     * 联系人仓储（BP-07）。
+     * 20261102-chenweihua：处理关怀时要落「接收号码或邮件地址」，
+     * 地址从联系人资料里取（短信取手机号 / 邮件取邮箱），
+     * 只注入 Repository 端口（规范 R4）。
+     */
+    private final FeCrmContactRepository contactRepository;
 
     /** 分页上限：超过这个条数的翻页请求一律截断，避免一次拉爆内存 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -214,12 +225,82 @@ public class CustomerCareApplicationService {
         if (cmd.getWishContent() != null) {
             care.setWishContent(cmd.getWishContent());
         }
+        String channel = cmd.getSendChannel() != null ? cmd.getSendChannel() : care.getSendChannel();
         if (cmd.getSendChannel() != null) {
             care.setSendChannel(cmd.getSendChannel());
         }
+        applySendResult(care, target, channel, cmd);
         care.setStatus(target.getCode());
         care.setUpdateBy(currentUserId());
         customerCareRepository.update(care);
+    }
+
+    /**
+     * 落「接收号码或邮件地址」与「发送状态」两列（BP-07）。
+     *
+     * <p>20261102-chenweihua：这两列是原型《祝福记录》表头里的两列，
+     * 此前表上没有对应列，前端永远显示「—」。
+     *
+     * <p><b>只有「已处理」才写</b>：已忽略说明这次提醒明确不送，
+     * 撤销处理更是要把上一轮留下的发送痕迹一并清掉 ——
+     * 状态写着未处理、发送记录却还挂着，界面上自相矛盾。
+     *
+     * <p><b>发送状态留空就是留空</b>：走电话渠道处理的关怀没有「发送成功 / 失败」可言，
+     * 系统没拿到结果就是没拿到，不拿「成功」凑数（项目口径：缺数是 null，页面显示「—」）。
+     *
+     * @param care  关怀记录
+     * @param target 目标状态
+     * @param sendChannel 发送渠道
+     * @param cmd 处理结果
+     */
+    private void applySendResult(FeCrmCustomerCare care, CustomerCareStatusEnum target,
+                                 String sendChannel, CustomerCareHandleCmd cmd) {
+        if (target != CustomerCareStatusEnum.HANDLED) {
+            care.setReceiver(null);
+            care.setSendStatus(null);
+            return;
+        }
+        care.setReceiver(resolveReceiver(care.getContactId(), sendChannel, cmd.getReceiver()));
+        care.setSendStatus(normalizeSendStatus(cmd.getSendStatus()));
+    }
+
+    /**
+     * 接收地址取值：前端传了就用前端的，没传就按渠道从联系人资料里取。
+     *
+     * <p>20261102-chenweihua：短信取手机号（没有手机号再取座机），
+     * 邮件取邮箱；电话 / 微信 / 上门拜访这些渠道没有「地址」可言，留空。
+     * 一次只查一个联系人，不是 N+1。
+     */
+    private String resolveReceiver(Long contactId, String sendChannel, String cmdReceiver) {
+        if (StringUtils.isNotBlank(cmdReceiver)) {
+            return cmdReceiver.trim();
+        }
+        if (contactId == null || StringUtils.isBlank(sendChannel)) {
+            return null;
+        }
+        FeCrmContact contact = contactRepository.selectById(contactId);
+        if (contact == null) {
+            return null;
+        }
+        if (sendChannel.contains("短信")) {
+            return StringUtils.isNotBlank(contact.getPhone()) ? contact.getPhone() : contact.getTel();
+        }
+        if (sendChannel.contains("邮件")) {
+            return contact.getEmail();
+        }
+        return null;
+    }
+
+    /** 发送状态取值校验：留空表示没有发送结果 */
+    private String normalizeSendStatus(String sendStatus) {
+        if (StringUtils.isBlank(sendStatus)) {
+            return null;
+        }
+        BlessingSendStatusEnum status = BlessingSendStatusEnum.ofCode(sendStatus);
+        if (status == null) {
+            throw new ServiceException("发送状态取值非法：" + sendStatus);
+        }
+        return status.getCode();
     }
 
     /** 按主键查，不存在抛业务异常 */

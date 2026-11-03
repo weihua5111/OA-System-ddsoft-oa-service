@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.FinanceApproveCmd;
 import org.flowengine.crm.application.cmd.ReimbursementCmd;
@@ -59,6 +60,15 @@ public class ReimbursementController {
     @GetMapping("/{id}")
     public R<FeCrmReimbursement> detail(@PathVariable Long id) {
         return R.ok(reimbursementService.detail(id));
+    }
+
+    /**
+     * 单据详情（BP-04）：单据主体 + 当前状态 + 可执行动作 + 审批轨迹。
+     */
+    @SaCheckPermission("crm:reimbursement:query")
+    @GetMapping("/{id}/detail")
+    public R<CrmDocDetailVO> docDetail(@PathVariable Long id) {
+        return R.ok(reimbursementService.docDetail(id));
     }
 
     /** 新建报销单 */

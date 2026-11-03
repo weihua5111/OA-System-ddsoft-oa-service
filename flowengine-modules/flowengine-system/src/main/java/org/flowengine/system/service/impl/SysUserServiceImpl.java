@@ -452,6 +452,9 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
                 .set(SysUser::getPhonenumber, user.getPhonenumber())
                 .set(SysUser::getEmail, user.getEmail())
                 .set(SysUser::getSex, user.getSex())
+                // 20261028-兼容层拆除后补：个人资料同时放开地址/微信号更新（sys_user.address/wechat 原生字段）
+                .set(ObjectUtil.isNotNull(user.getAddress()), SysUser::getAddress, user.getAddress())
+                .set(ObjectUtil.isNotNull(user.getWechat()), SysUser::getWechat, user.getWechat())
                 .eq(SysUser::getUserId, user.getUserId()));
         if (rows > 0) {
             // 【2026-08-09 缓存一致】主动预热缓存

@@ -2,6 +2,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.apache.ibatis.executor.BatchResult;
@@ -14,6 +15,7 @@ import org.flowengine.crm.domain.repository.FeCrmLeadRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmLeadMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmLeadPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmLeadConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -41,6 +43,28 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
 
     /** 列表查询的兜底上限：调用方应自行收敛条数，这里再兜一层防止全表拉取 */
     private static final int LIST_LIMIT = 1000;
+
+    /**
+     * 可排序字段白名单（BP-02）。
+     * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
+     * 列名写错编译期就报「找不到符号」，且 orderBy 永远只当 Map 的 key，拼不进 SQL。
+     */
+    private static final Map<String, SFunction<FeCrmLeadPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("leadNo", FeCrmLeadPO::getLeadNo),
+            Map.entry("customerName", FeCrmLeadPO::getCustomerName),
+            Map.entry("source", FeCrmLeadPO::getSource),
+            Map.entry("status", FeCrmLeadPO::getStatus),
+            Map.entry("contactName", FeCrmLeadPO::getContactName),
+            Map.entry("contactPhone", FeCrmLeadPO::getContactPhone),
+            Map.entry("followupCount", FeCrmLeadPO::getFollowupCount),
+            Map.entry("lastFollowupTime", FeCrmLeadPO::getLastFollowupTime),
+            Map.entry("nextFollowupTime", FeCrmLeadPO::getNextFollowupTime),
+            Map.entry("remark", FeCrmLeadPO::getRemark),
+            Map.entry("deptId", FeCrmLeadPO::getDeptId),
+            Map.entry("createTime", FeCrmLeadPO::getCreateTime),
+            Map.entry("updateTime", FeCrmLeadPO::getUpdateTime)
+    );
+
 
     @Override
     public FeCrmLead selectById(Long id) {
@@ -80,8 +104,8 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
     @Override
     public PageResult<FeCrmLead> selectPage(int pageNum, int pageSize, LeadQuery query) {
         LambdaQueryWrapper<FeCrmLeadPO> wrapper = buildWrapper(query);
-        wrapper.orderByDesc(FeCrmLeadPO::getCreateTime)
-                .orderByAsc(FeCrmLeadPO::getId);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmLeadPO::getId, FeCrmLeadPO::getCreateTime);
         Page<FeCrmLeadPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmLeadConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
@@ -90,9 +114,9 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
     @Override
     public List<FeCrmLead> selectList(LeadQuery query) {
         LambdaQueryWrapper<FeCrmLeadPO> wrapper = buildWrapper(query);
-        wrapper.orderByDesc(FeCrmLeadPO::getCreateTime)
-                .orderByAsc(FeCrmLeadPO::getId)
-                .last("LIMIT " + LIST_LIMIT);
+        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+                FeCrmLeadPO::getId, FeCrmLeadPO::getCreateTime);
+        wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream().map(FeCrmLeadConverter::toDomain).toList();
     }
 
@@ -164,6 +188,25 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
     }
 
     /**
+     * 按线索名称查线索（只查未删除）。
+     * 20261102-chenweihua（BP-06）：批量导入线索时用它判重 ——
+     * 同名线索多半是同一来源重复提交，重复入库会让跟进工作量翻倍。
+     */
+    @Override
+    public FeCrmLead selectByLeadName(String leadName) {
+        if (StringUtils.isBlank(leadName)) {
+            return null;
+        }
+        LambdaQueryWrapper<FeCrmLeadPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeCrmLeadPO::getLeadName, leadName.trim())
+                .eq(FeCrmLeadPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FeCrmLeadPO::getId)
+                .last("LIMIT 1");
+        FeCrmLeadPO po = mapper.selectOne(wrapper);
+        return po == null ? null : FeCrmLeadConverter.toDomain(po);
+    }
+
+    /**
      * 统计同手机号线索数。
      * 20261026-chenweihua：只算 del_flag='0' 的记录，理由与客户同名统计一致。
      */
@@ -178,6 +221,25 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
                 .ne(excludeId != null, FeCrmLeadPO::getId, excludeId);
         Long count = mapper.selectCount(wrapper);
         return count == null ? 0L : count;
+    }
+
+    /**
+     * 按联系电话查线索（只查未删除）。
+     * 20261102-chenweihua（BP-06）：批量导入线索时用它判重 ——
+     * 同一个号码挂在两条线索上，等于把同一个自然人算成两个商机。
+     */
+    @Override
+    public FeCrmLead selectByContactPhone(String contactPhone) {
+        if (StringUtils.isBlank(contactPhone)) {
+            return null;
+        }
+        LambdaQueryWrapper<FeCrmLeadPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeCrmLeadPO::getContactPhone, contactPhone.trim())
+                .eq(FeCrmLeadPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FeCrmLeadPO::getId)
+                .last("LIMIT 1");
+        FeCrmLeadPO po = mapper.selectOne(wrapper);
+        return po == null ? null : FeCrmLeadConverter.toDomain(po);
     }
 
     /**
@@ -211,6 +273,10 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
                 .eq(StringUtils.isNotBlank(query.getSource()), FeCrmLeadPO::getSource, query.getSource())
                 .eq(query.getLevel() != null, FeCrmLeadPO::getLevel, query.getLevel())
                 .eq(query.getIsPublic() != null, FeCrmLeadPO::getIsPublic, CrmFlagSupport.toFlag(query.getIsPublic()))
+                // 20261102-chenweihua（BP-12）：角色 / 尊称是原型高级搜索面板里的两个筛选位，
+                // 此前因为线索表没有这两列而标灰；列补上后一并解禁
+                .eq(StringUtils.isNotBlank(query.getRole()), FeCrmLeadPO::getRole, query.getRole())
+                .eq(StringUtils.isNotBlank(query.getHonorific()), FeCrmLeadPO::getHonorific, query.getHonorific())
                 .eq(query.getOwnerId() != null, FeCrmLeadPO::getOwnerId, query.getOwnerId())
                 .eq(query.getDeptId() != null, FeCrmLeadPO::getDeptId, query.getDeptId())
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w

@@ -6,15 +6,18 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.crm.application.cmd.ExpenseCmd;
 import org.flowengine.crm.application.cmd.ExpenseReimburseCmd;
+import org.flowengine.crm.application.support.CrmFinanceSupport;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmExpense;
+import org.flowengine.crm.domain.entity.FeCrmOrder;
 import org.flowengine.crm.domain.entity.FeCrmReimbursement;
 import org.flowengine.crm.domain.enums.ExpenseStatusEnum;
 import org.flowengine.crm.domain.enums.ExpenseTypeEnum;
 import org.flowengine.crm.domain.enums.FinanceApprovalStatusEnum;
 import org.flowengine.crm.domain.query.ExpenseQuery;
 import org.flowengine.crm.domain.repository.FeCrmExpenseRepository;
+import org.flowengine.crm.domain.repository.FeCrmOrderRepository;
 import org.flowengine.crm.domain.repository.FeCrmReimbursementRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,17 +46,29 @@ public class ExpenseApplicationService {
 
     private final FeCrmReimbursementRepository reimbursementRepository;
 
+    /**
+     * 订单仓储（BP-11）。
+     * 20261030-chenweihua：费用的归属部门取自所属订单（与历史回填口径一致）。
+     */
+    private final FeCrmOrderRepository orderRepository;
+
+    /**
+     * 财务域公共支持（BP-11）。
+     * 20261030-chenweihua：数据权限口径收在这里，应用服务与导出取数共用同一份。
+     */
+    private final CrmFinanceSupport financeSupport;
+
     private static final int MAX_PAGE_SIZE = 200;
 
     private static final int DEFAULT_PAGE_SIZE = 10;
 
     public PageResult<FeCrmExpense> page(int pageNum, int pageSize, ExpenseQuery query) {
         return expenseRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize),
-                withOwnerScope(query));
+                prepareQuery(query));
     }
 
     public List<FeCrmExpense> list(ExpenseQuery query) {
-        List<FeCrmExpense> rows = expenseRepository.selectList(withOwnerScope(query));
+        List<FeCrmExpense> rows = expenseRepository.selectList(prepareQuery(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
 
@@ -81,6 +96,10 @@ public class ExpenseApplicationService {
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         expense.setRemark(cmd.getRemark());
         expense.setDelFlag("0");
+        // 20261030-chenweihua（BP-11）：归属部门取所属订单的部门（与历史回填口径一致）
+        FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
+        expense.setDeptId(order != null && order.getDeptId() != null
+                ? order.getDeptId() : FinanceUserSupport.currentDeptId());
         return expenseRepository.insert(expense);
     }
 
@@ -218,16 +237,14 @@ public class ExpenseApplicationService {
         }
     }
 
-    /** owner 类资源的数据权限收敛 */
-    private ExpenseQuery withOwnerScope(ExpenseQuery query) {
-        ExpenseQuery effective = query == null ? new ExpenseQuery() : query;
-        if (effective.getOwnerId() == null && !FinanceUserSupport.isSuperAdmin()) {
-            Long userId = FinanceUserSupport.currentUserId();
-            if (userId != null) {
-                effective.setOwnerId(userId);
-            }
-        }
-        return effective;
+    /**
+     * 列表查询前的准备：数据权限收敛。
+     *
+     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * 应用服务与导出取数共用同一份。
+     */
+    private ExpenseQuery prepareQuery(ExpenseQuery query) {
+        return financeSupport.prepareExpenseQuery(query);
     }
 
     private int normalizePageSize(int pageSize) {
