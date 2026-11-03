@@ -2,6 +2,8 @@ package org.flowengine.crm.api.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.flowengine.crm.domain.support.CrmNumberSerializer;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -27,7 +29,18 @@ public class PageResultVO<T> implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 总记录数。
+     *
+     * 20261103-chenweihua：必须显式挂 CrmNumberSerializer。
+     * 项目全局 Jackson 配置把所有 Number 序列化成字符串（存量模块的历史口径），
+     * 于是 total 回来是 "1" 而不是 1 —— 前端 NPagination 的 item-count 是 Number 类型，
+     * 控制台每次都报 "Expected Number with value 1, got String"，
+     * 而且分页页数是按字符串比大小算的，条数过 10 就会算错。
+     * CRM 契约要求金额 / 计数是 JSON number，这里把它摘出来（与 CrmReportVO.total 同一处置）。
+     */
     @Schema(description = "总记录数")
+    @JsonSerialize(using = CrmNumberSerializer.class)
     private Long total;
 
     @Schema(description = "当前页数据")
