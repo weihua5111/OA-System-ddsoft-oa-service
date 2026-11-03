@@ -1204,6 +1204,15 @@ xss:
     # 走 XssHttpServletRequestWrapper 会被 OWASP HTML Sanitizer entity 化成 &#34;，
     # 数据库存的是 &#34; 字面量而非原 "，编辑回显 JSON.parse 直接报错。整组接口跳过 XSS 过滤。
     - /system/servicePageConfig/**
+    # 20261104-chenweihua-流程使用帮助配置：basicInfo 是 Tiptap 富文本 HTML（<p>/<strong>/<img> 等），
+    # 走 XssHttpServletRequestWrapper 会对整段 JSON body 执行 HtmlUtil.cleanHtmlTag，
+    # 实测 <p>E2E富文本</p><p>第二段含<img …/></p> 被剥成「E2E富文本第二段含」，格式与图片永久丢失；
+    # title/tags 里的 < > 同样被吃掉。该接口只写入本页面自己渲染的配置内容，
+    # 读取侧预览页已用 sanitizeRichTextHtml 白名单过滤后再 v-html，故整组接口跳过 XSS 过滤。
+    # 同 /auth/** 与 /admin/formDesign/** 的写法，带 /dev-api 前缀的变体一并豁免
+    # （vite 代理会剥掉前缀，但直连 8083 或网关保留前缀的部署下 servletPath 含 /dev-api）。
+    - /workflow/definition/hall/config
+    - /dev-api/workflow/definition/hall/config
 
 --- # 分布式锁 lock4j 全局配置
 lock4j:
