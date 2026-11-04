@@ -57,6 +57,9 @@ public class AvueBindingService {
             return cached.orElse(null);
         }
         FeAvueBinding binding = bindingRepository.selectByConfigId(configId);
+        if (binding != null) {
+            normalizeFlowStep(binding);
+        }
         bindingCache.put(configId, Optional.ofNullable(binding));
         return binding;
     }
@@ -129,6 +132,14 @@ public class AvueBindingService {
             if (!stepExists(vo.getFlowId(), vo.getStepKey())) {
                 throw new ServiceException("流程步骤不存在：" + vo.getStepKey());
             }
+            // 20261104-chenweihua：流程表单隐含「发起流程」，这里把它做成服务端不变量而不是前端约定。
+            // 原先新建行为与列来源是两条独立的轴，能存出"流程表单 + 普通新增"这种不自洽组合：
+            // 列来自步骤表单，点新增却直接写业务表，流程根本没人发起。
+            // procKey 一律由 flowId 反查流程定义 key，不接受前端传值——否则界面上会出现
+            // 顶部选 A 流程做列来源、下面又另选 B 流程发起的错配。
+            vo.setAddBehavior("process");
+            behavior = "process";
+            vo.setProcKey(requiredProcKey(vo.getFlowId()));
         }
         // 自由流是"人传人"，没有流程模型可言，只能挂在常规表单上
         if (behavior.equals("freeflow") && !bindType.equals("form")) {
@@ -156,6 +167,50 @@ public class AvueBindingService {
                 "SELECT COUNT(*) FROM fe_wf_step_definition WHERE CAST(definition_id AS TEXT) = ? "
                         + "AND step_key = ? AND del_flag = 0", Integer.class, flowId, stepKey);
         return count != null && count > 0;
+    }
+
+    /**
+     * 20261104-chenweihua：读取侧归一化——历史存量里流程表单的 add_behavior 大多是 crud
+     * （当时两条轴互不关联），实时预览据此仍会渲染成普通新增。
+     * 在 resolve 这一处出口统一改写，运行时的 AvueDataService 与配置页的 toVO 走的是同一条链，
+     * 因此老配置不用重新保存、界面上的「发起流程」按钮和后端行为立即一致；
+     * 结果随 configId 缓存 30 分钟，不会每页查询都反查一次流程定义。
+     * <p>procKey 解析不到（流程定义已删）时保留原值：宁可沿用旧 key，也不能把它抹成空，
+     * 否则绑了流程的表格会直接发起不了。
+     */
+    private void normalizeFlowStep(FeAvueBinding binding) {
+        if (!"flow_step".equals(binding.getBindType())) {
+            return;
+        }
+        binding.setAddBehavior("process");
+        String procKey = procKeyOfDefinition(binding.getFlowId());
+        if (StringUtils.isNotBlank(procKey)) {
+            binding.setProcKey(procKey);
+        }
+    }
+
+    /** 保存用：解析不到流程 key 就是配置坏了，直接拒绝，避免发起时才报空 */
+    private String requiredProcKey(String flowId) {
+        String procKey = procKeyOfDefinition(flowId);
+        if (StringUtils.isBlank(procKey)) {
+            throw new ServiceException("流程表单无法解析流程定义 key，请重新选择流程");
+        }
+        return procKey;
+    }
+
+    /**
+     * definitionId → 流程定义 key（发起流程接口认的是 key，不是 definitionId）。
+     * <p>直接读 Flowable 的 act_re_procdef：配置页顶部那个流程下拉取的就是
+     * /workflow/definition/published，它也只读这张表，所以 id 与 key 必然同源，
+     * 不引入第二个数据源，省掉跨模块调用。
+     */
+    private String procKeyOfDefinition(String flowId) {
+        if (StringUtils.isBlank(flowId)) {
+            return null;
+        }
+        List<String> keys = jdbcTemplate.queryForList(
+                "SELECT key_ FROM act_re_procdef WHERE id_ = ?", String.class, flowId);
+        return keys.isEmpty() ? null : keys.get(0);
     }
 
     private void applyVO(FeAvueBinding entity, AvueBindingVO vo) {
