@@ -322,6 +322,15 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
         var wrapper = Wrappers.<SysContractChange>lambdaUpdate()
             .eq(SysContractChange::getId, id)
             .set(SysContractChange::getStatus, status);
+        // 20261105-chenweihua 补 applyTime：变更单的「申请时间」原本没人写 —— saveChange 只填
+        // applicantId/Name，本方法以前只在 approverId != null 时写 approveTime，于是 draft→pending
+        // 之后 apply_time 仍是 NULL，前端列表「申请时间」列恒为「-」。口径与结算单一致
+        // （见 updateSettlementStatus）：进入待审即视为正式申请，取当前时间。
+        // 只在切到 pending 时写，审批（approved/rejected）不得覆盖首次申请时间，否则审批页
+        // 看到的申请时间会被最后一次审批动作改写，与单据留痕的初衷相反。
+        if (SysContractChange.STATUS_PENDING.equals(status)) {
+            wrapper.set(SysContractChange::getApplyTime, LocalDateTime.now());
+        }
         if (approverId != null) {
             wrapper.set(SysContractChange::getApproverId, approverId)
                 .set(SysContractChange::getApproverName, approverName)
