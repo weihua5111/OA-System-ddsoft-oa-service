@@ -54,6 +54,21 @@
             <artifactId>flowengine-form-application</artifactId>
             <version>6.0.0</version>
         </dependency>
+        <!--
+          20261104-chenweihua：仅为了复用 BpmnStepNameResolver 这一个读取侧组件。
+          Avue 绑定面板的「流程 → 步骤」级联下拉要显示中文步骤名，而中文名权威源在
+          fe_wf_model.bpmn_xml；步骤定义表 fe_wf_step_definition.step_name 实测落的是节点 ID。
+          该解析器已把「BPMN + model_step_json」两级兜底和「只在名字缺失/等于 ID 时覆盖」
+          的判定规则实现好了，另写一份只会造成两套规则漂移。
+          方向是 avue-application → workflow-application 单向，workflow 侧不引用 avue 任何模块
+          （已核对 workflow-application 的依赖清单），故不会形成 Maven 环；
+          flowengine-server 本就同时装配两者，运行时类路径无新增。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-workflow-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
         <!-- 20261003-chenweihua：绑定解析结果本地缓存 -->
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>

@@ -9,6 +9,7 @@ import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
+import org.flowengine.workflow.application.step.BpmnStepNameResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -46,6 +47,11 @@ public class AvueMetaService {
     private final AvueTableMetaService tableMetaService;
     private final FormSchemaParser schemaParser;
     private final FormTableManagerService tableManager;
+    /**
+     * 20261104-chenweihua：步骤下拉的中文名回填器，只在读侧使用、不落库。
+     * 复用 workflow 的 BpmnStepNameResolver，避免与步骤设置页出现两套名称兜底规则。
+     */
+    private final BpmnStepNameResolver bpmnStepNameResolver;
 
     /**
      * 解析字段列表
@@ -72,10 +78,62 @@ public class AvueMetaService {
         if (flowId == null || flowId.isBlank()) {
             return List.of();
         }
-        return jdbcTemplate.queryForList(
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                 "SELECT step_id, step_key, step_name, form_key FROM fe_wf_step_definition "
                         + "WHERE CAST(definition_id AS TEXT) = ? AND del_flag = 0 ORDER BY id",
                 flowId);
+        backfillStepNames(flowId, rows);
+        return rows;
+    }
+
+    /**
+     * 20261104-chenweihua：把"其实是 BPMN 节点 ID"的 step_name 回填成用户在流程设计器里录入的步骤名。
+     * <p>根因：流程发布链路（{@code FlowModelApplicationService#doDeployWithLock}）只写 fe_wf_model
+     * 与 fe_wf_proc_info，压根不写 fe_wf_step_definition；该表的行全靠步骤设置页提交时带上 stepName，
+     * 前端没带时 MyBatis-Plus 的 NOT_NULL 策略直接把列省略 → step_name 为 NULL，
+     * 或历史数据里被写成节点 ID（Activity_xxx）。绑定面板据此渲染，用户就看到一串英文 ID。
+     * <p>这里只改读取返回值、不落库：存量数据立即生效，且不碰任何写入入口，影响面最小。
+     * 名称解析与"何时算需要回填"的判定完全交给 {@link BpmnStepNameResolver}，
+     * 与步骤设置页共用同一套规则，避免两处兜底漂移。
+     * <p>性能：先扫一遍有没有需要回填的行，名称本来就正常的流程一次模型查询也不发；
+     * resolveStepNames 内部已 try/catch 且永不返回 null，故此处无需再包异常。
+     */
+    private void backfillStepNames(String flowId, List<Map<String, Object>> rows) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        for (Map<String, Object> row : rows) {
+            String stepId = bpmnNodeId(row);
+            if (bpmnStepNameResolver.needsBackfill(stepId, str(row.get("step_name")))) {
+                Map<String, String> names = bpmnStepNameResolver.resolveStepNames(flowId);
+                if (names.isEmpty()) {
+                    return;
+                }
+                rows.forEach(r -> applyStepName(r, names));
+                return;
+            }
+        }
+    }
+
+    /** 单行回填：仍按 needsBackfill 判定，用户自定义过的名字一律保留 */
+    private void applyStepName(Map<String, Object> row, Map<String, String> names) {
+        String stepId = bpmnNodeId(row);
+        if (!bpmnStepNameResolver.needsBackfill(stepId, str(row.get("step_name")))) {
+            return;
+        }
+        String realName = names.get(stepId);
+        if (realName != null && !realName.isBlank()) {
+            row.put("step_name", realName);
+        }
+    }
+
+    /**
+     * BPMN 节点 ID 取法：优先 step_id，缺失时退 step_key。
+     * 与 {@code StepDefinitionApplicationService} 里的回填口径保持一致。
+     */
+    private String bpmnNodeId(Map<String, Object> row) {
+        String stepId = str(row.get("step_id"));
+        return stepId != null && !stepId.isBlank() ? stepId : str(row.get("step_key"));
     }
 
     private List<AvueFieldVO> resolveFlowStepFields(String flowId, String stepKey, Integer formVersion, boolean draft) {
