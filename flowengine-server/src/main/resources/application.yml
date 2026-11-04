@@ -524,6 +524,10 @@ security:
     - /library/*/*.*
     - /cms/*/*.*
     - /note/*/*.*
+    # 20261104-chenweihua 合同附件：与上面同一套口径，只放行 {module}/{yyyy-MM}/{file} 形态的
+    # 带扩展名文件路径。附件由 <a href> / window.open 直接打开，浏览器不会带 Authorization 头，
+    # 不登记就会 401；文件名是 UUID，不可枚举，危害面与既有 22 个模块一致。
+    - /contract/*/*.*
     # ✅ 20260909-新增：分片上传接口需要认证（不排除）
     # 原因：分片上传涉及文件上传操作，需要用户登录认证
     # - /admin/file_upload/**

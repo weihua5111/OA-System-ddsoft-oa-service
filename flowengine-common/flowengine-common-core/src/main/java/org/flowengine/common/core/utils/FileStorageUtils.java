@@ -52,6 +52,8 @@ public class FileStorageUtils {
     public static final String MODULE_ATTENDANCE = "attendance";    // 考勤
     public static final String MODULE_CMS = "cms";                  // CMS内容管理
     public static final String MODULE_NOTE = "note";                // 笔记
+    // 20261104-chenweihua 合同附件目录，前端上传时固定传 direName=contract
+    public static final String MODULE_CONTRACT = "contract";         // 合同附件
 
     // ==================== 通用模块 ====================
     public static final String MODULE_COMMON = "common";            // 通用/其他（未匹配到模块时使用）

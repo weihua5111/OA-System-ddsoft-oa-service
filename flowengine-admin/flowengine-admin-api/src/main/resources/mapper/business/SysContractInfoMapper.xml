@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.SysContractInfoMapper">
+
+    <!--
+      20261104-chenweihua 合同统计聚合
+      1. 全部显式 resultMap：聚合行的列名与 Java 字段名并不同形（如 contract_count -> contractCount），
+         不写 resultMap 就只能靠全局驼峰开关，开关一关就整片统计变 0。
+      2. del_flag 是 varchar(2)，一律与 '0' 比较，不能写 = 0（PostgreSQL 会报类型不匹配）。
+      3. 一条 SQL 用 COUNT(*) FILTER (...) / SUM(...) FILTER (...) 出多个口径，
+         替代按指标各跑一次的 6 次往返。
+    -->
+
+    <resultMap id="DashboardRowMap" type="org.flowengine.admin.infrastructure.business.mapper.SysContractAggRow$Dashboard">
+        <result column="my_create" property="myCreate"/>
+        <result column="caosong" property="caosong"/>
+        <result column="canyu" property="canyu"/>
+        <result column="expiring_soon" property="expiringSoon"/>
+        <result column="at_risk" property="atRisk"/>
+        <result column="archived" property="archived"/>
+    </resultMap>
+
+    <resultMap id="StatusAmountRowMap" type="org.flowengine.admin.infrastructure.business.mapper.SysContractAggRow$StatusAmount">
+        <result column="status" property="status"/>
+        <result column="contract_count" property="contractCount"/>
+        <result column="amount" property="amount"/>
+    </resultMap>
+
+    <resultMap id="PriceAmountRowMap" type="org.flowengine.admin.infrastructure.business.mapper.SysContractAggRow$PriceAmount">
+        <result column="daishou" property="daishou"/>
+        <result column="yishou" property="yishou"/>
+        <result column="yingfu" property="yingfu"/>
+        <result column="yifu" property="yifu"/>
+    </resultMap>
+
+    <resultMap id="MonthCountRowMap" type="org.flowengine.admin.infrastructure.business.mapper.SysContractAggRow$MonthCount">
+        <result column="month" property="month"/>
+        <result column="contract_count" property="contractCount"/>
+    </resultMap>
+
+    <resultMap id="PlanStatRowMap" type="org.flowengine.admin.infrastructure.business.mapper.SysContractAggRow$PlanStat">
+        <result column="payment_type" property="paymentType"/>
+        <result column="total" property="total"/>
+        <result column="paid" property="paid"/>
+        <result column="overdue" property="overdue"/>
+        <result column="amount" property="amount"/>
+        <result column="paid_amount" property="paidAmount"/>
+    </resultMap>
+
+    <resultMap id="ContractStatRowMap" type="org.flowengine.admin.infrastructure.business.mapper.SysContractAggRow$ContractStat">
+        <result column="total" property="total"/>
+        <result column="normal" property="normal"/>
+    </resultMap>
+
+    <!--
+      合同首页六张卡片：内层先把每份合同打上 6 个布尔标记，外层一次聚合出计数。
+      抄送/参与走 EXISTS，避免为了人数把成员表 join 进来把主表行数放大。
+      create_by 存的是 varchar，比较时把登录用户ID cast 成 varchar，别让 PostgreSQL 反过来把列转成数字。
+    -->
+    <select id="selectDashboardCounts" resultMap="DashboardRowMap">
+        SELECT
+            COUNT(*) FILTER (WHERE t.my_create)                                AS my_create,
+            COUNT(*) FILTER (WHERE t.is_cc)                                    AS caosong,
+            COUNT(*) FILTER (WHERE t.is_principal OR t.is_participant)         AS canyu,
+            COUNT(*) FILTER (WHERE t.status = '1'
+                AND t.end_time >= CURRENT_TIMESTAMP
+                AND t.end_time &lt;= CURRENT_TIMESTAMP + INTERVAL '30 day')     AS expiring_soon,
+            COUNT(*) FILTER (WHERE t.status = '2')                             AS at_risk,
+            COUNT(*) FILTER (WHERE t.status = '5')                             AS archived
+        FROM (
+            SELECT
+                c.create_by = CAST(#{userId} AS VARCHAR) AS my_create,
+                c.principal = #{userId}                  AS is_principal,
+                c.status                                 AS status,
+                c.end_time                               AS end_time,
+                EXISTS (
+                    SELECT 1 FROM sys_contract_member m
+                    WHERE m.contract_id = c.id AND m.del_flag = '0'
+                      AND m.member_type = '1' AND m.user_id = #{userId}
+                ) AS is_cc,
+                EXISTS (
+                    SELECT 1 FROM sys_contract_member m
+                    WHERE m.contract_id = c.id AND m.del_flag = '0'
+                      AND m.member_type = '0' AND m.user_id = #{userId}
+                ) AS is_participant
+            FROM sys_contract_info c
+            WHERE c.del_flag = '0'
+        ) t
+    </select>
+
+    <!-- 列表页状态卡片：按状态分组的合同数与合同金额合计 -->
+    <select id="selectStatusAmounts" resultMap="StatusAmountRowMap">
+        SELECT
+            c.status                       AS status,
+            COUNT(*)                       AS contract_count,
+            COALESCE(SUM(c.contract_money), 0) AS amount
+        FROM sys_contract_info c
+        WHERE c.del_flag = '0'
+        GROUP BY c.status
+        ORDER BY c.status
+    </select>
+
+    <!--
+      合同首页财务卡：本季度待收/已收/应付/已付。
+      归属季度按付款计划的计划日期 task_time 取，task_time 为空的计划无法归入任何季度，直接排除；
+      「已收/已付」以计划状态='2'（已结清）为准，其余都算未结。
+    -->
+    <select id="selectPriceAmounts" resultMap="PriceAmountRowMap">
+        SELECT
+            COALESCE(SUM(p.amount) FILTER (WHERE c.payment_type = '1' AND p.status &lt;&gt; '2'), 0) AS daishou,
+            COALESCE(SUM(p.amount) FILTER (WHERE c.payment_type = '1' AND p.status = '2'), 0)       AS yishou,
+            COALESCE(SUM(p.amount) FILTER (WHERE c.payment_type = '2' AND p.status &lt;&gt; '2'), 0) AS yingfu,
+            COALESCE(SUM(p.amount) FILTER (WHERE c.payment_type = '2' AND p.status = '2'), 0)       AS yifu
+        FROM sys_contract_plan p
+        INNER JOIN sys_contract_info c ON c.id = p.contract_id AND c.del_flag = '0'
+        WHERE p.del_flag = '0'
+          AND p.task_time IS NOT NULL
+          AND EXTRACT(YEAR FROM p.task_time) = EXTRACT(YEAR FROM CURRENT_DATE)
+          AND EXTRACT(QUARTER FROM p.task_time) = #{quarter}
+    </select>
+
+    <!-- 年度合同量柱状图：签约日期为空的按创建日期归月，缺月不返回由调用方补 0 -->
+    <select id="selectMonthCounts" resultMap="MonthCountRowMap">
+        SELECT
+            CAST(EXTRACT(MONTH FROM DATE_TRUNC('month', COALESCE(c.sign_time, c.create_time))) AS INT) AS month,
+            COUNT(*)                                                                                  AS contract_count
+        FROM sys_contract_info c
+        WHERE c.del_flag = '0'
+          AND EXTRACT(YEAR FROM COALESCE(c.sign_time, c.create_time)) = #{year}
+        GROUP BY 1
+        ORDER BY 1
+    </select>
+
+    <!--
+      健康度的收/付计划达成情况：
+      total=批次数，paid=已结清批次数，overdue=到期未结清批次数；
+      amount=计划金额合计，paid_amount=已结清金额合计（回款率用它，履约率用批次数比）。
+      批次没有计划日期时按合同的签约/创建日期归年，否则这类计划会年年统计不到。
+    -->
+    <select id="selectPlanStats" resultMap="PlanStatRowMap">
+        SELECT
+            c.payment_type                                                                       AS payment_type,
+            COUNT(*)                                                                             AS total,
+            COUNT(*) FILTER (WHERE p.status = '2')                                               AS paid,
+            COUNT(*) FILTER (WHERE p.status &lt;&gt; '2' AND p.task_time &lt; CURRENT_DATE)      AS overdue,
+            COALESCE(SUM(p.amount), 0)                                                           AS amount,
+            COALESCE(SUM(p.amount) FILTER (WHERE p.status = '2'), 0)                             AS paid_amount
+        FROM sys_contract_plan p
+        INNER JOIN sys_contract_info c ON c.id = p.contract_id AND c.del_flag = '0'
+        WHERE p.del_flag = '0'
+          AND c.payment_type IN ('1', '2')
+          AND EXTRACT(YEAR FROM COALESCE(p.task_time, c.sign_time, c.create_time)) = #{year}
+        GROUP BY c.payment_type
+    </select>
+
+    <!-- 采购合同健康度：type='1' 的合同中，履行中或已完成的算正常履约 -->
+    <select id="selectPurchaseStats" resultMap="ContractStatRowMap">
+        SELECT
+            COUNT(*)                                              AS total,
+            COUNT(*) FILTER (WHERE c.status IN ('1', '4'))        AS normal
+        FROM sys_contract_info c
+        WHERE c.del_flag = '0'
+          AND c.type = '1'
+          AND EXTRACT(YEAR FROM COALESCE(c.sign_time, c.create_time)) = #{year}
+    </select>
+
+</mapper>
