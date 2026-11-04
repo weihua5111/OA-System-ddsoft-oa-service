@@ -7,6 +7,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.api.vo.CrmTemplateCategoryVO;
 import org.flowengine.crm.application.cmd.TemplateCategoryCmd;
+import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmTemplateCategory;
 import org.flowengine.crm.domain.enums.TemplateCategoryTypeEnum;
 import org.flowengine.crm.domain.query.TemplateCategoryQuery;
@@ -55,10 +56,46 @@ public class TemplateCategoryApplicationService {
     /** 默认分类类型：短信 */
     private static final TemplateCategoryTypeEnum DEFAULT_TYPE = TemplateCategoryTypeEnum.SMS;
 
+    /** 分页每页条数上限：分类是主数据，条数有限；加上限挡住误查 */
+    private static final int PAGE_LIMIT = 200;
+
     /** 分类列表（分类管理面板用） */
     public List<CrmTemplateCategoryVO> list(TemplateCategoryQuery query) {
         List<FeCrmTemplateCategory> rows = categoryRepository.selectList(query);
         return toVoList(rows);
+    }
+
+    /**
+     * 分类分页。
+     *
+     * <p>20261104-chenweihua：契约 §4.9.2 约定了这个端点，此前没实现 ——
+     * 前端 createCrudApi 展开出来的 page 指向的是一个不存在的路径，
+     * 属于「契约写了、后端漏实现」的缺口。
+     *
+     * <p>{@code categoryType} 必传：短信与邮件的分类在同一张表里，
+     * 不带渠道过滤的分页会把两个渠道的分类混在一起（契约同节明确要求）。
+     */
+    public PageResult<CrmTemplateCategoryVO> page(int pageNum, int pageSize, TemplateCategoryQuery query) {
+        if (query == null || StringUtils.isBlank(query.getCategoryType())) {
+            throw new ServiceException("分类类型不能为空（短信分类传 sms，邮件分类传 email）");
+        }
+        int safePage = Math.max(pageNum, 1);
+        int safeSize = Math.min(Math.max(pageSize, 1), PAGE_LIMIT);
+        PageResult<FeCrmTemplateCategory> result = categoryRepository.selectPage(safePage, safeSize, query);
+        return PageResult.of(toVoList(result.getRows()), result.getTotal(), result.getPageNum(), result.getPageSize());
+    }
+
+    /** 分类详情（带模板数量与创建人员姓名） */
+    public CrmTemplateCategoryVO detail(Long id) {
+        FeCrmTemplateCategory existing = categoryRepository.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("模板分类不存在或已删除");
+        }
+        Map<Long, Long> counts = countTemplates(List.of(existing), List.of(id));
+        Map<Long, String> names = existing.getCreateBy() == null
+                ? Map.of()
+                : sysOrgRepository.selectUserNickNames(List.of(existing.getCreateBy()));
+        return toVo(existing, counts, names);
     }
 
     /** 新建分类 */
@@ -148,23 +185,34 @@ public class TemplateCategoryApplicationService {
                 : sysOrgRepository.selectUserNickNames(List.copyOf(creatorIds));
         List<CrmTemplateCategoryVO> result = new ArrayList<>();
         for (FeCrmTemplateCategory row : rows) {
-            CrmTemplateCategoryVO vo = new CrmTemplateCategoryVO();
-            vo.setId(row.getId());
-            vo.setCategoryName(row.getCategoryName());
-            vo.setCategoryType(row.getCategoryType());
-            TemplateCategoryTypeEnum type = TemplateCategoryTypeEnum.ofCode(row.getCategoryType());
-            vo.setCategoryTypeLabel(type == null ? null : type.getLabel());
-            vo.setEnabled(CrmFlagSupport.isOn(row.getEnabled()));
-            vo.setRemark(row.getRemark());
-            vo.setSortOrder(row.getSortOrder());
-            vo.setTemplateCount(counts.getOrDefault(row.getId(), 0L));
-            vo.setCreateBy(row.getCreateBy());
-            vo.setCreateByName(names.get(row.getCreateBy()));
-            vo.setCreateTime(row.getCreateTime());
-            vo.setUpdateTime(row.getUpdateTime());
-            result.add(vo);
+            result.add(toVo(row, counts, names));
         }
         return result;
+    }
+
+    /**
+     * 单行 → VO。
+     *
+     * <p>20261104-chenweihua：从 toVoList 里拆出来 —— 详情端点只有一行，
+     * 但模板数量与创建人员姓名这两列的回填口径必须和列表完全一致，
+     * 拆成两个地方写迟早会对不上。
+     */
+    private CrmTemplateCategoryVO toVo(FeCrmTemplateCategory row, Map<Long, Long> counts, Map<Long, String> names) {
+        CrmTemplateCategoryVO vo = new CrmTemplateCategoryVO();
+        vo.setId(row.getId());
+        vo.setCategoryName(row.getCategoryName());
+        vo.setCategoryType(row.getCategoryType());
+        TemplateCategoryTypeEnum type = TemplateCategoryTypeEnum.ofCode(row.getCategoryType());
+        vo.setCategoryTypeLabel(type == null ? null : type.getLabel());
+        vo.setEnabled(CrmFlagSupport.isOn(row.getEnabled()));
+        vo.setRemark(row.getRemark());
+        vo.setSortOrder(row.getSortOrder());
+        vo.setTemplateCount(counts.getOrDefault(row.getId(), 0L));
+        vo.setCreateBy(row.getCreateBy());
+        vo.setCreateByName(names.get(row.getCreateBy()));
+        vo.setCreateTime(row.getCreateTime());
+        vo.setUpdateTime(row.getUpdateTime());
+        return vo;
     }
 
     /**

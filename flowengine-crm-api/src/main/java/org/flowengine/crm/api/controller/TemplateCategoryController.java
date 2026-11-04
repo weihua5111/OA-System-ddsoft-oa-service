@@ -5,14 +5,17 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.CrmTemplateCategoryVO;
+import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.TemplateCategoryCmd;
 import org.flowengine.crm.application.service.TemplateCategoryApplicationService;
+import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.query.TemplateCategoryQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -34,6 +37,22 @@ public class TemplateCategoryController {
     private final TemplateCategoryApplicationService categoryService;
 
     /**
+     * 分类分页。
+     *
+     * <p>20261104-chenweihua：契约 §4.9.2 早就约定了这个端点，此前一直没实现 ——
+     * 前端 createCrudApi 展开出来的 page 打到这里会 404（业务 404）。
+     * {@code categoryType} 必传：短信与邮件的分类在同一张表里，不带渠道过滤会把两边混在一起。
+     */
+    @SaCheckPermission("crm:template-category:list")
+    @GetMapping("/page")
+    public R<PageResultVO<CrmTemplateCategoryVO>> page(@RequestParam(defaultValue = "1") int pageNum,
+                                                       @RequestParam(defaultValue = "10") int pageSize,
+                                                       TemplateCategoryQuery query) {
+        PageResult<CrmTemplateCategoryVO> result = categoryService.page(pageNum, pageSize, query);
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
+    }
+
+    /**
      * 分类列表。
      *
      * <p>20261102-chenweihua：不分页 —— 分类管理面板是弹窗里的表格，
@@ -43,6 +62,13 @@ public class TemplateCategoryController {
     @GetMapping("/list")
     public R<List<CrmTemplateCategoryVO>> list(TemplateCategoryQuery query) {
         return R.ok(categoryService.list(query));
+    }
+
+    /** 分类详情 */
+    @SaCheckPermission("crm:template-category:query")
+    @GetMapping("/{id}")
+    public R<CrmTemplateCategoryVO> detail(@PathVariable Long id) {
+        return R.ok(categoryService.detail(id));
     }
 
     /** 新建分类 */

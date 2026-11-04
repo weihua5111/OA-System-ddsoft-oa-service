@@ -1,5 +1,6 @@
 package org.flowengine.crm.domain.repository;
 
+import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmTemplateCategory;
 import org.flowengine.crm.domain.query.TemplateCategoryQuery;
 
@@ -20,6 +21,14 @@ public interface FeCrmTemplateCategoryRepository {
 
     /** 按分类名称 + 分类类型查（同一渠道内分类名不允许重复），不存在返回 null */
     FeCrmTemplateCategory selectByName(String categoryName, String categoryType);
+
+    /**
+     * 分页查，可按查询条件过滤。
+     *
+     * <p>20261104-chenweihua：契约 §4.9.2 约定了 {@code GET /crm/template-category/page}，
+     * 但这个端点此前一直没实现 —— 前端 createCrudApi 展开出来的 page 指向的是一个不存在的路径。
+     */
+    PageResult<FeCrmTemplateCategory> selectPage(int pageNum, int pageSize, TemplateCategoryQuery query);
 
     /** 查列表（调用方必须自行限制条数上限） */
     List<FeCrmTemplateCategory> selectList(TemplateCategoryQuery query);

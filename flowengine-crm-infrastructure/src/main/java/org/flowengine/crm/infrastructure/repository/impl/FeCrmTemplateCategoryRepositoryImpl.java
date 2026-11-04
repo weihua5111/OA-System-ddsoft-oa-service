@@ -2,8 +2,10 @@ package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmTemplateCategory;
 import org.flowengine.crm.domain.query.TemplateCategoryQuery;
 import org.flowengine.crm.domain.repository.FeCrmTemplateCategoryRepository;
@@ -62,6 +64,14 @@ public class FeCrmTemplateCategoryRepositoryImpl implements FeCrmTemplateCategor
                 .eq(FeCrmTemplateCategoryPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
         return FeCrmTemplateCategoryConverter.toDomain(mapper.selectOne(wrapper));
+    }
+
+    @Override
+    public PageResult<FeCrmTemplateCategory> selectPage(int pageNum, int pageSize, TemplateCategoryQuery query) {
+        LambdaQueryWrapper<FeCrmTemplateCategoryPO> wrapper = buildWrapper(query);
+        Page<FeCrmTemplateCategoryPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(poPage.getRecords().stream().map(FeCrmTemplateCategoryConverter::toDomain).toList(),
+                poPage.getTotal(), pageNum, pageSize);
     }
 
     @Override
