@@ -1,6 +1,7 @@
 package org.flowengine.crm.domain.entity;
 
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.crm.domain.common.JsonbTextSerializer;
 import org.flowengine.crm.domain.support.CrmFlagSerializer;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
@@ -91,7 +92,18 @@ public class FeCrmCustomer implements Serializable {
 
     private String deptName;
 
-    /** 协作人列表 JSON 文本 [{userId, name}] */
+    /**
+     * 协作人列表 JSON 文本 [{userId, name}]。
+     *
+     * <p>20261104-chenweihua：必须挂 {@link JsonbTextSerializer} ——
+     * 库里按 jsonb 文本存，但契约 §2.1 规定的对外形状是数组。
+     * 不挂的话出参是一段带引号的 JSON 文本，前端拿到 {@code "[{\"userId\":\"1\"}]"}
+     * 这种字符串再 {@code .map()}，直接抛「map is not a function」——
+     * 客户详情概况面板的协作人一行整块渲染失败，且控制台零业务报错。
+     * 全仓其它 jsonb 文本列（商机 / 订单的 products、team，审批的 formData）都挂了这个序列化器，
+     * 只有这里漏了。
+     */
+    @JsonSerialize(using = JsonbTextSerializer.class)
     private String team;
 
     /** 1 公海客户（owner_id 无意义） */

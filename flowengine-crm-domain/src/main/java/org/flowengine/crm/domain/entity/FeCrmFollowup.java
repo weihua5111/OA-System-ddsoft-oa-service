@@ -2,6 +2,7 @@ package org.flowengine.crm.domain.entity;
 
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
+import org.flowengine.crm.domain.common.JsonbTextSerializer;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -50,7 +51,17 @@ public class FeCrmFollowup implements Serializable {
 
     private String nextContent;
 
-    /** 附件列表 JSON 文本 [{id, name, url}] */
+    /**
+     * 附件列表 JSON 文本 [{id, name, url}]。
+     *
+     * <p>20261104-chenweihua：必须挂 {@link JsonbTextSerializer} ——
+     * 库里按 jsonb 文本存，但契约 §2.1 规定的对外形状是数组。
+     * 不挂的话出参是一段带引号的 JSON 文本，前端按数组用（渲染附件列表、
+     * 提交编辑时回传）会直接对字符串做数组操作而抛错。
+     * 全仓其它 jsonb 文本列（商机 / 订单的 products、team，审批的 formData）都挂了这个序列化器，
+     * 只有这里漏了。
+     */
+    @JsonSerialize(using = JsonbTextSerializer.class)
     private String attachments;
 
     @JsonSerialize(using = ToStringSerializer.class)
