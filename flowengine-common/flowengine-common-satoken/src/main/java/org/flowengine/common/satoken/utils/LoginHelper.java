@@ -39,6 +39,16 @@ public class LoginHelper {
     public static final String TENANT_KEY = "tenantId";
     public static final String USER_KEY = "userId";
     public static final String USER_NAME_KEY = "userName";
+    /**
+     * 用户昵称（中文名）在 token extra 里的键。
+     *
+     * <p>20261104-chenweihua：这个键此前只在读侧出现（{@link #getNickName()} 与
+     * {@code rebuildLoginUserFromExtra}），写侧的 {@link #login} 从未写入，
+     * 于是 {@code getNickName()} 对所有登录恒返回 null。合同任务评论人、工单申请人、
+     * 变更申请/审批人等 30 余处业务代码依赖它落库留痕，页面上就是一片空白。
+     * 常量在此钉死，读写共用一个键名，避免再次出现「读一个不存在的键」。</p>
+     */
+    public static final String NICK_NAME_KEY = "nickName";
     public static final String DEPT_KEY = "deptId";
     public static final String DEPT_NAME_KEY = "deptName";
     public static final String DEPT_CATEGORY_KEY = "deptCategory";
@@ -101,6 +111,9 @@ public class LoginHelper {
             model.setExtra(TENANT_KEY, loginUser.getTenantId())
                 .setExtra(USER_KEY, loginUser.getUserId())
                 .setExtra(USER_NAME_KEY, loginUser.getUsername())
+                // 20261104-chenweihua：昵称必须随 extra 写入，否则 getNickName() 恒为 null，
+                // 所有「谁操作的」留痕（合同评论人、工单申请人、变更审批人等）都会落库成空。
+                .setExtra(NICK_NAME_KEY, loginUser.getNickname())
                 .setExtra(DEPT_KEY, loginUser.getDeptId())
                 .setExtra(DEPT_NAME_KEY, loginUser.getDeptName())
                 .setExtra(DEPT_CATEGORY_KEY, loginUser.getDeptCategory())
@@ -278,7 +291,7 @@ public class LoginHelper {
             LoginUser loginUser = new LoginUser();
             loginUser.setUserId(userId);
             loginUser.setUsername(Convert.toStr(getExtra(USER_NAME_KEY)));
-            loginUser.setNickname(Convert.toStr(getExtra("nickName")));
+            loginUser.setNickname(Convert.toStr(getExtra(NICK_NAME_KEY)));
             loginUser.setDeptId(Convert.toLong(getExtra(DEPT_KEY)));
             loginUser.setDeptName(Convert.toStr(getExtra(DEPT_NAME_KEY)));
             loginUser.setDeptCategory(Convert.toStr(getExtra(DEPT_CATEGORY_KEY)));
@@ -413,8 +426,28 @@ public class LoginHelper {
     }
 
     // 20260507-陈伟华-兼容 flowengine 代码，nickname 字段名与 LoginUser.nickname 对应
+    // 20261104-chenweihua：补 Redis 兜底。本次修复之前签发的 token 里没有 nickName extra，
+    // 而前端仍带着旧 token 请求（重启后端不会换 token），只读 extra 会让这些会话写进业务的
+    // 操作人姓名继续是空。登录时 cacheLoginUser 已把含昵称的 LoginUser 存进 Redis，
+    // 取不到 extra 时按同一口径回读，与 getTenantId() 保持一致。
     public static String getNickName() {
-        return Convert.toStr(getExtra("nickName"));
+        String nickName = Convert.toStr(getExtra(NICK_NAME_KEY));
+        if (nickName != null && !nickName.isEmpty()) {
+            return nickName;
+        }
+        String token = StpUtil.getTokenValue();
+        if (token == null) {
+            return nickName;
+        }
+        try {
+            Object user = RedisUtils.getCacheObject(SESSION_KEY_PREFIX + token);
+            if (user instanceof LoginUser loginUser && loginUser.getNickname() != null) {
+                return loginUser.getNickname();
+            }
+        } catch (Exception ignored) {
+            // Redis 不可用时退回 extra 的值（可能为 null），不放大故障
+        }
+        return nickName;
     }
 
     /**

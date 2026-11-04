@@ -347,8 +347,12 @@ public class SysContractRepositoryAdapter implements SysContractRepository {
                     .or().like(SysContractInfo::getPartyA, keyword)
                     .or().like(SysContractInfo::getPartyB, keyword));
         }
-        wrapper.eq(notBlank(query.getName()), SysContractInfo::getName, query.getName())
-                .eq(notBlank(query.getNo()), SysContractInfo::getNo, query.getNo())
+        // 20261104-chenweihua 标题/编号改模糊：列表页这两个输入框是「搜索框」，
+        // 用户只记得合同名的几个字、编号只输入 HT2026 前缀，等值匹配必然搜不到，
+        // 表现就是「明明有数据却查出一张空表」。口径与下方 partyA/partyB 保持一致。
+        // type/status/paymentType 等仍走等值：那些是下拉选项，值来自字典，不存在半截值。
+        wrapper.like(notBlank(query.getName()), SysContractInfo::getName, query.getName())
+                .like(notBlank(query.getNo()), SysContractInfo::getNo, query.getNo())
                 .eq(notBlank(query.getType()), SysContractInfo::getType, query.getType())
                 .eq(notBlank(query.getStatus()), SysContractInfo::getStatus, query.getStatus())
                 .eq(notBlank(query.getPaymentType()), SysContractInfo::getPaymentType, query.getPaymentType())

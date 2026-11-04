@@ -115,6 +115,12 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
         // 20261002-chenweihua：补 username/nickname extra，使会话重建的字段完整度与 LoginHelper.login() 对齐
         model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
+        // 20261104-chenweihua：上面这条注释写了 nickname，实际只落了 username，昵称一直缺。
+        // LoginHelper.getNickName() 读的就是这个 extra，缺失时全站 30+ 处「操作人姓名」
+        // （合同任务评论人、工单申请人、变更申请/审批人等）都会写成空。
+        // 必须在 StpUtil.login 之前设置才会写进 token；Redis 会话缓存那条兜底路径
+        // 只在缓存还没过期时才有效，缓存失效后靠 extra 重建，两处都得给全。
+        model.setExtra(LoginHelper.NICK_NAME_KEY, loginUser.getNickname());
         model.setExtra(LoginHelper.DEPT_KEY, loginUser.getDeptId());
         model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
         StpUtil.login(loginUser.getLoginId(), model);

@@ -15,6 +15,7 @@ import org.flowengine.admin.domain.model.business.entity.SysContractMember;
 import org.flowengine.admin.domain.model.business.entity.SysContractPlan;
 import org.flowengine.admin.domain.model.business.query.SysContractQuery;
 import org.flowengine.admin.domain.model.business.repository.SysContractRepository;
+import org.flowengine.admin.domain.model.business.repository.SysContractSubRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
@@ -99,8 +100,13 @@ public class SysContractAppService {
 
     private final SysContractRepository contractRepository;
 
-    public SysContractAppService(SysContractRepository contractRepository) {
+    /** 仅为删除合同时级联清理八张子表，主表业务不借它做任何明细读写 */
+    private final SysContractSubRepository subRepository;
+
+    public SysContractAppService(SysContractRepository contractRepository,
+                                 SysContractSubRepository subRepository) {
         this.contractRepository = contractRepository;
+        this.subRepository = subRepository;
     }
 
     // ==================== 查询 ====================
@@ -490,6 +496,10 @@ public class SysContractAppService {
         contractRepository.deleteMembersByContractIds(validIds);
         contractRepository.deleteFilesByContractIds(validIds);
         contractRepository.deletePlansByContractIds(validIds);
+        // 20261104-chenweihua 六组子资源（发票/任务及评论/工单及差异/变更/结算/收付流水）一并级联：
+        // 漏掉这一步，合同删完这些行按 contract_id 再也查不到，却永久占着表，
+        // 而前端也没有任何入口能再删它们（列表接口都以合同为入口）。
+        subRepository.deleteAllByContractIds(validIds);
         contractRepository.deleteContractByIds(validIds);
     }
 
@@ -1086,7 +1096,7 @@ public class SysContractAppService {
             }
         }
         vo.setContractMember(participants);
-        vo.setCCpersonnel(carbonCopies);
+        vo.setCcpersonnel(carbonCopies);
 
         // 负责人存在主表的冗余列上，这里还原成前端表单需要的列表形状
         List<SysContractDetailVo.MemberVo> principals = new ArrayList<>(1);
