@@ -1229,8 +1229,14 @@ public class ModelApplicationService {
      * 获取模型的流程步骤
      * 对应旧接口：/model/steps
      * 返回格式：{ steps: [{key, label}], stepSets: [{stepId, stepSet, flowSet, ...}] }
+     *
+     * @param modelId         模型 ID（key 或数字 ID）
+     * @param includeStepSets 是否同时返回每个步骤的完整配置快照。
+     *                        调用方若已通过 /step/setting/batch-get 拿到同一批配置，
+     *                        传 false 可跳过 legacy 全量查询与逐条 JSON 序列化，
+     *                        避免返回体重复携带同一份配置数据。
      */
-    public Map<String, Object> getModelSteps(String modelId) {
+    public Map<String, Object> getModelSteps(String modelId, boolean includeStepSets) {
         log.info("获取模型步骤: modelId={}", modelId);
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -1262,6 +1268,9 @@ public class ModelApplicationService {
                 steps.addAll(parsedSteps);
 
             // 3. 为每个步骤创建 stepSet 条目（PR #5：v3 表已废弃，改走 legacy 表 fe_wf_step_setting）
+            // 20261104 性能：includeStepSets=false 时整段跳过 —— 调用方已用 batch-get 取到同样的配置，
+            // 这里再查一次 legacy 并逐步序列化属于重复劳动，返回体也会重复携带配置快照。
+            if (includeStepSets && !parsedSteps.isEmpty()) {
             // 2026-10-17 审计 R2：原先在循环里逐个 findLatest（每步一次 SELECT，即 N+1），
             // 且用 try/catch 把异常吞掉塞回 "{}"，使"读路径不再吞异常"的整改在这条路径上完全失效。
             // 改为一次批量查询，且口径与全链路统一为 model.getProcVersion()：
@@ -1305,6 +1314,7 @@ public class ModelApplicationService {
                 stepSets.add(stepSet);
                 }
             }
+            }
 
             log.info("获取模型步骤完成: modelId={}, stepsCount={}", modelId, steps.size());
         } catch (org.flowengine.workflow.domain.service.WorkflowBusinessException e) {
@@ -1320,7 +1330,10 @@ public class ModelApplicationService {
         }
 
         result.put("steps", steps);
-        result.put("stepSets", stepSets);
+        // 20261104 性能：不需要配置快照时不放入该字段，避免前端重复解析空数组
+        if (includeStepSets) {
+            result.put("stepSets", stepSets);
+        }
         return result;
     }
 

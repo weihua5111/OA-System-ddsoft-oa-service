@@ -372,13 +372,18 @@ public class ModelController {
 
     /**
      * 获取模型步骤列表（兼容旧端 /workflow/model/steps/{modelId}）
+     *
+     * @param includeStepSets 是否附带每个步骤的完整配置快照。
+     *                        步骤配置页已用 batch-get 获取配置，传 false 可去掉这份重复数据。
      */
     @GetMapping("/steps/{modelId}")
     @Operation(summary = "获取模型步骤列表(兼容)", description = "获取流程的所有步骤，用于步骤设置页面")
     public R<Map<String, Object>> getModelSteps(
-            @Parameter(description = "模型ID") @PathVariable String modelId) {
-        logger.info("获取模型步骤: modelId={}", modelId);
-        Map<String, Object> result = modelApplicationService.getModelSteps(modelId);
+            @Parameter(description = "模型ID") @PathVariable String modelId,
+            @Parameter(description = "是否返回步骤配置快照（默认 true，保持旧行为）")
+            @RequestParam(required = false, defaultValue = "true") boolean includeStepSets) {
+        logger.info("获取模型步骤: modelId={}, includeStepSets={}", modelId, includeStepSets);
+        Map<String, Object> result = modelApplicationService.getModelSteps(modelId, includeStepSets);
         return R.ok(result);
     }
 
