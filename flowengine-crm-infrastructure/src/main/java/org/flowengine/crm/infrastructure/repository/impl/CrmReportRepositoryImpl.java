@@ -368,7 +368,24 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
             if (entry.getKey().equals(mergeKey) || entry.getKey().equals("customerId")) {
                 continue;
             }
-            target.merge(entry.getKey(), entry.getValue(), CrmReportRepositoryImpl::sumValues);
+            Object value = entry.getValue();
+            if (value == null) {
+                // 20261104-chenweihua：HashMap.merge 在 value 为 null 时**直接抛 NPE**
+                // （HashMap.java:1364），压根不会调用 remapping 函数 —— 而 sumValues 本身
+                // 是能处理 null 的（文本保留先到的那个），所以问题出在 merge 的入参校验上。
+                //
+                // 实际踩中的场景：客户段的「所在部门」列是 MAX(dept_name)，
+                // 该分组下客户的 dept_name 全为空时它就是 null ⇒
+                // 「按创建人员汇总」「按负责人员汇总」两张报表直接 500「系统处理异常」，
+                // 整页报表打不开（实测 report=group-create-by / group-owner）。
+                //
+                // null 的语义按 SQL 的 SUM 口径处理：不参与合并（等价于 SUM 忽略 NULL），
+                // 但要在目标行补一个 null 占位，保证各行的列形状一致 ——
+                // 前端是按 key 取值的，缺键与 null 值都渲染成「—」，但缺键会让列整体错位。
+                target.putIfAbsent(entry.getKey(), null);
+                continue;
+            }
+            target.merge(entry.getKey(), value, CrmReportRepositoryImpl::sumValues);
         }
     }
 
