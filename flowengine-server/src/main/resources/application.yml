@@ -1213,6 +1213,22 @@ xss:
     # （vite 代理会剥掉前缀，但直连 8083 或网关保留前缀的部署下 servletPath 含 /dev-api）。
     - /workflow/definition/hall/config
     - /dev-api/workflow/definition/hall/config
+    # 20261104-chenweihua-CRM 整组豁免：
+    # XssFilter 对非 GET/DELETE 的 JSON body 整体执行 HtmlUtil.cleanHtmlTag(json)，
+    # 也就是说**请求体里的每一个 HTML 标签都会被静默剥掉**，且接口照样返回 200、无任何报错。
+    # CRM 里已经有两个富文本字段踩在这上面：
+    #   1. 节日祝福设置页的「邮件正文」（CrmBlessContentSection 用 RichTextEditor / Tiptap）；
+    #      实测写入 '<p>富文本测试 <strong>加粗</strong></p><p>第二段<img src="x" /></p>'
+    #      读回变成「富文本测试 加粗第二段」—— 段落、加粗、图片全丢，用户只看到内容凭空变短。
+    #   2. 邮件模板正文（现在是纯文本 textarea，将来接富文本编辑器后同样会被剥）。
+    # 逐个字段登记必然漏 —— 漏一次就是「内容被静默清空」这种极难定位的 bug，
+    # 所以按 CRM 整组豁免，与 /admin/formDesign/**、/flow/model/** 的既有做法一致。
+    # 安全口径：CRM 视图当前**零 v-html / 零 innerHTML**（已全量扫过 src/views/crms），
+    # 数据只经 Vue 默认插值输出，不会被当 HTML 执行；
+    # ⇒ 将来若 CRM 要用 v-html 渲染富文本，读侧必须过白名单清洗（参考 workflow 的 sanitizeRichTextHtml），
+    #   不能再依赖这个豁免兜底。
+    - /crm/**
+    - /dev-api/crm/**
 
 --- # 分布式锁 lock4j 全局配置
 lock4j:
