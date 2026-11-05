@@ -36,9 +36,20 @@ public class AppClassifyServiceImpl implements AppClassifyService {
         int pageNum = (dto.getPageNo() != null) ? dto.getPageNo() : dto.getPageNum();
         int pageSize = (dto.getPageSizeParam() != null) ? dto.getPageSizeParam() : dto.getPageSize();
         Page<AppClassifyEntity> page = new Page<>(pageNum, pageSize);
+        // 20261105-chenweihua：分页本身是通的（DTO 直接绑定 pageNum/pageSize，另有 pageNo/pageSizeParam 兼容字段，
+        // PaginationInnerInterceptor 已在 MybatisPlusConfig#sqlSessionFactory 的 setPlugins 上挂载，dialect 由连接自动识别）。
+        // 真正的问题是 DTO 声明了 type/parentId/status 三个条件却从未拼进 wrapper：调用方传了等于没传，
+        // 接口静默返回全量，前端按状态/父级筛选时看起来就是「筛选不生效」。这里把声明过的条件补齐。
         LambdaQueryWrapper<AppClassifyEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.hasText(dto.getClassifyName()), AppClassifyEntity::getClassifyName, dto.getClassifyName())
                .like(StringUtils.hasText(dto.getClassifyCode()), AppClassifyEntity::getClassifyCode, dto.getClassifyCode())
+               .eq(StringUtils.hasText(dto.getType()), AppClassifyEntity::getType, dto.getType())
+               .eq(dto.getStatus() != null, AppClassifyEntity::getStatus, dto.getStatus())
+               // 一级分类在现网数据里 parentId 有 0 和 NULL 两种写法（口径同 getTreeByBusinessType），
+               // 按 0 查一级时两者都要命中，否则历史数据会漏；按非 0 查子级时走普通等值
+               .and(dto.getParentId() != null && dto.getParentId() == 0L,
+                    w -> w.isNull(AppClassifyEntity::getParentId).or().eq(AppClassifyEntity::getParentId, 0L))
+               .eq(dto.getParentId() != null && dto.getParentId() != 0L, AppClassifyEntity::getParentId, dto.getParentId())
                .orderByAsc(AppClassifyEntity::getSort)
                .orderByDesc(AppClassifyEntity::getCreateTime);
         Page<AppClassifyEntity> result = appClassifyMapper.selectPage(page, wrapper);
@@ -278,8 +289,21 @@ public class AppClassifyServiceImpl implements AppClassifyService {
 
     @Override
     public boolean checkBusinessTypeUnique(String businessType, Long excludeId) {
-        // 禁用业务类型唯一性检查，允许多个分类使用相同的业务类型
-        return true;
+        // 20261105-chenweihua：恢复真实校验。
+        // 这里原先无条件 return true（注释写着「禁用业务类型唯一性检查」），接口永远返回「唯一」，
+        // 一级分类的业务类型重复根本拦不住（现网 9 条一级分类同为「表单」就是这么攒出来的）。
+        // 口径：只约束一级分类（parentId 为 NULL 或 0，与 getTreeByBusinessType 保持一致），
+        // 子分类允许与父级/兄弟同类型；excludeId 供编辑场景排除自身；
+        // 已逻辑删除的记录由 @TableLogic 自动过滤，不占用业务类型。
+        if (!StringUtils.hasText(businessType)) {
+            return true;
+        }
+        LambdaQueryWrapper<AppClassifyEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AppClassifyEntity::getBusinessType, businessType)
+               .and(w -> w.isNull(AppClassifyEntity::getParentId).or().eq(AppClassifyEntity::getParentId, 0L))
+               .ne(excludeId != null, AppClassifyEntity::getId, excludeId);
+        Long count = appClassifyMapper.selectCount(wrapper);
+        return count == null || count == 0L;
     }
 
     @Override
