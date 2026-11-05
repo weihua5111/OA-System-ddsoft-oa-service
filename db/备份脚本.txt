@@ -1,0 +1,1 @@
+schtasks /create /tn "PostgreSQL备份" /tr "powershell.exe -ExecutionPolicy Bypass -File D:\dev\oa-service\db\backup.ps1" /sc daily /st 02:00
