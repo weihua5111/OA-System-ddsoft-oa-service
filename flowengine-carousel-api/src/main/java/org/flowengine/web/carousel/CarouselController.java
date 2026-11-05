@@ -17,6 +17,10 @@ import java.util.Map;
 /**
  * 20260328-陈伟华-轮播图管理 Controller
  * 提供轮播图管理的 RESTful API 接口
+ *
+ * 写端点统一由 carousel:manage 权限码授权。原先叠加的「仅超管」硬守卫与权限码
+ * 双重校验冲突：已获授权的内容管理员仍会被业务层拒绝，授权数据形同虚设；
+ * 门户轮播页对登录用户可见，写权限由角色管理收口即可。
  */
 @Slf4j
 @RestController("flowEngineCarouselController")
@@ -69,9 +73,6 @@ public class CarouselController {
     @PostMapping("/add")
     public R<Map<String, String>> add(@Valid @RequestBody CarouselAddDTO dto) {
         try {
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权限：仅管理员可新建轮播图");
-            }
             String userId = LoginHelper.getUserIdStr();
             Long id = carouselService.add(dto, userId);
             Map<String, String> result = new HashMap<>();
@@ -91,9 +92,6 @@ public class CarouselController {
     @PutMapping("/update")
     public R<Void> update(@Valid @RequestBody CarouselUpdateDTO dto) {
         try {
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权限：仅管理员可更新轮播图");
-            }
             String userId = LoginHelper.getUserIdStr();
             boolean success = carouselService.update(dto, userId);
             if (!success) {
@@ -114,9 +112,6 @@ public class CarouselController {
     @DeleteMapping("/delete/{id}")
     public R<Void> delete(@PathVariable Long id) {
         try {
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权限：仅管理员可删除轮播图");
-            }
             boolean success = carouselService.deleteById(id);
             if (!success) {
                 return R.fail("轮播图不存在");
@@ -136,9 +131,6 @@ public class CarouselController {
     @PutMapping("/status")
     public R<Void> updateStatus(@RequestParam Long id, @RequestParam Integer status) {
         try {
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权限：仅管理员可上下架轮播图");
-            }
             boolean success = carouselService.updateStatus(id, status);
             if (!success) {
                 return R.fail("轮播图不存在");
@@ -158,9 +150,6 @@ public class CarouselController {
     @PostMapping("/image/add")
     public R<Map<String, String>> addImage(@Valid @RequestBody CarouselImageAddDTO dto) {
         try {
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权限：仅管理员可添加轮播图图片");
-            }
             String userId = LoginHelper.getUserIdStr();
             Long id = carouselService.addImage(dto, userId);
             Map<String, String> result = new HashMap<>();
@@ -180,9 +169,6 @@ public class CarouselController {
     @PutMapping("/image/update")
     public R<Void> updateImage(@Valid @RequestBody CarouselImageUpdateDTO dto) {
         try {
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权限：仅管理员可更新轮播图图片");
-            }
             String userId = LoginHelper.getUserIdStr();
             boolean success = carouselService.updateImage(dto, userId);
             if (!success) {
@@ -203,9 +189,6 @@ public class CarouselController {
     @DeleteMapping("/image/delete/{id}")
     public R<Void> deleteImage(@PathVariable Long id) {
         try {
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权限：仅管理员可删除轮播图图片");
-            }
             boolean success = carouselService.deleteImage(id);
             if (!success) {
                 return R.fail("图片不存在");
@@ -225,9 +208,6 @@ public class CarouselController {
     @PutMapping("/image/sort")
     public R<Void> sortImages(@RequestBody Map<String, Object> params) {
         try {
-            if (!LoginHelper.isAdmin()) {
-                return R.fail("无权限：仅管理员可调整轮播图排序");
-            }
             Long carouselId = Long.valueOf(params.get("carouselId").toString());
             Object imageIdsValue = params.get("imageIds");
             if (!(imageIdsValue instanceof List<?> rawImageIds)) {
