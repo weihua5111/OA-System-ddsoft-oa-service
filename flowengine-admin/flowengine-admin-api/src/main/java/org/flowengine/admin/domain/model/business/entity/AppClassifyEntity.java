@@ -93,7 +93,7 @@ public class AppClassifyEntity implements Serializable {
     private String roleIds;
 
     // ==================== 状态配置 ====================
-    /** 状态：0-禁用，1-启用 */
+    /** 状态：0-正常，1-停用（沿用 RuoYi 字典 sys_normal_disable 的取值） */
     private Integer status;
 
     /** 是否显示：0-隐藏，1-显示 */
@@ -138,8 +138,12 @@ public class AppClassifyEntity implements Serializable {
     private String delFlag;
 
     // ==================== 常量定义 ====================
-    public static final int STATUS_DISABLED = 0;
-    public static final int STATUS_ENABLED = 1;
+    // 20261105-chenweihua：本表状态取值沿用 RuoYi 字典 sys_normal_disable（0-正常，1-停用），
+    // 依据有三处一致：字典表 sys_dict_data、应用分类管理页的表单与列表渲染（新增默认 0=正常）、
+    // 现网数据（信息系统栏目 8 条全部 status=0 且功能正常）。
+    // 原先这两个常量取值写反（把 1 当启用），曾导致 listShow() 过滤 status=1 只查到已停用分类。
+    public static final int STATUS_ENABLED = 0;  // 正常
+    public static final int STATUS_DISABLED = 1; // 停用
     public static final int SHOW_FLAG_HIDE = 0;
     public static final int SHOW_FLAG_SHOW = 1;
 }

@@ -55,7 +55,9 @@ public class AppClassifyServiceImpl implements AppClassifyService {
     @Override
     public List<AppClassifyEntity> listShow() {
         LambdaQueryWrapper<AppClassifyEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AppClassifyEntity::getStatus, 1)
+        // 20261105-chenweihua：原先这里写的是 eq(status, 1)，误把 1 当成启用值，
+        // 实际 1=停用，导致「显示分类」只返回已停用的分类。统一改用常量，避免再被魔法值误导。
+        wrapper.eq(AppClassifyEntity::getStatus, AppClassifyEntity.STATUS_ENABLED)
                .orderByAsc(AppClassifyEntity::getSort);
         return appClassifyMapper.selectList(wrapper);
     }
@@ -245,9 +247,9 @@ public class AppClassifyServiceImpl implements AppClassifyService {
 
     @Override
     public List<AppClassifyTreeVO> getTreeByBusinessType(String businessType) {
-        // 先查询满足条件的顶级分类（status=0 正常 且 business_type 匹配）
+        // 先查询满足条件的顶级分类（状态正常 且 business_type 匹配）
         LambdaQueryWrapper<AppClassifyEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AppClassifyEntity::getStatus, 0)
+        wrapper.eq(AppClassifyEntity::getStatus, AppClassifyEntity.STATUS_ENABLED)
                .eq(org.springframework.util.StringUtils.hasText(businessType), AppClassifyEntity::getBusinessType, businessType)
                // 顶级分类：parentId 为 null 或 0
                .and(w -> w.isNull(AppClassifyEntity::getParentId).or().eq(AppClassifyEntity::getParentId, 0L))
@@ -258,9 +260,9 @@ public class AppClassifyServiceImpl implements AppClassifyService {
             return List.of();
         }
 
-        // 查询所有正常的分类（用于构建子树）
+        // 查询所有状态正常的分类（用于构建子树）
         LambdaQueryWrapper<AppClassifyEntity> allWrapper = new LambdaQueryWrapper<>();
-        allWrapper.eq(AppClassifyEntity::getStatus, 0)
+        allWrapper.eq(AppClassifyEntity::getStatus, AppClassifyEntity.STATUS_ENABLED)
                   .orderByAsc(AppClassifyEntity::getSort);
         List<AppClassifyEntity> allList = appClassifyMapper.selectList(allWrapper);
 

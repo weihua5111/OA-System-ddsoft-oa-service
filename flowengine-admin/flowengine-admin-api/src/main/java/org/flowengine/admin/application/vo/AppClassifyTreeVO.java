@@ -60,7 +60,7 @@ public class AppClassifyTreeVO implements Serializable {
     @Schema(description = "是否显示")
     private String isShow;
 
-    @Schema(description = "状态：0-禁用，1-启用")
+    @Schema(description = "状态：0-正常，1-停用")
     private Integer status;
 
     @Schema(description = "封面图片")

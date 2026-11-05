@@ -53,8 +53,10 @@ public class AppClassifySaveDTO implements Serializable {
     @Schema(description = "背景色")
     private String backgroundColor;
 
-    @Schema(description = "状态：0-禁用，1-启用")
-    private Integer status = 1;
+    // 20261105-chenweihua：状态取值为 0-正常、1-停用（RuoYi 字典 sys_normal_disable），
+    // 默认值原写 1，调用方不传 status 时会新建出「停用」的分类，故改为 0-正常。
+    @Schema(description = "状态：0-正常，1-停用")
+    private Integer status = 0;
 
     @Schema(description = "是否显示：0-隐藏，1-显示")
     private Integer showFlag = 1;
