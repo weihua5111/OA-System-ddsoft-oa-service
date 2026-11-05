@@ -8,6 +8,7 @@ import org.flowengine.admin.domain.model.business.entity.SysContractSettlement;
 import org.flowengine.admin.domain.model.business.entity.SysContractTask;
 import org.flowengine.admin.domain.model.business.entity.SysContractTaskComment;
 import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrder;
+import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrderReply;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -102,6 +103,21 @@ public interface SysContractSubRepository {
 
     int deleteWorkOrderById(Long id);
 
+    // ==================== 工单回复 ====================
+
+    /**
+     * 某工单的全部回复，按时间正序（最早的在最上面）。
+     *
+     * <p>排序口径与任务评论相反：评论是「谁最后说了什么」的流水，回复时间轴是工单的处理进展，
+     * 读的人要顺着「受理 → 处理 → 完成」的因果往下看，倒序会把结论摆在过程前面。</p>
+     */
+    List<SysContractWorkOrderReply> findWorkOrderReplies(Long workOrderId);
+
+    void insertWorkOrderReply(SysContractWorkOrderReply reply);
+
+    /** 删工单时连带清掉回复，否则留下按 work_order_id 永远查不到的孤儿行 */
+    int deleteWorkOrderRepliesByWorkOrderId(Long workOrderId);
+
     // ==================== 合同变更 ====================
 
     /** 某合同的全部变更单，按创建时间倒序 */
@@ -168,7 +184,7 @@ public interface SysContractSubRepository {
     // ==================== 级联清理 ====================
 
     /**
-     * 删除合同时一并逻辑删除八张子表。
+     * 删除合同时一并逻辑删除九张子表。
      *
      * <p>20261104-chenweihua 必须带 task_comment 与 change_diff：这两张没有 contract_id 的话
      * 就得先查任务ID/变更ID 再 IN 删除，合同多时会踩 IN 长度上限，也会留下孤儿行。</p>

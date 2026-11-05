@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.business;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.admin.application.business.dto.SysContractSubBo;
@@ -11,6 +12,7 @@ import org.flowengine.admin.domain.model.business.entity.SysContractSettlement;
 import org.flowengine.admin.domain.model.business.entity.SysContractTask;
 import org.flowengine.admin.domain.model.business.entity.SysContractTaskComment;
 import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrder;
+import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrderReply;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.validation.annotation.Validated;
@@ -19,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 合同子资源（发票 / 任务与评论 / 工单 / 变更 / 结算 / 收付款记录）
+ * 合同子资源（发票 / 任务与评论 / 工单与回复 / 变更 / 结算 / 收付款记录）
  *
  * <p>20261104-chenweihua 说明：</p>
  * <ul>
@@ -33,7 +35,9 @@ import java.util.List;
  *       匹配，不存在抢占；拆开是因为这两块代码的变更原因本就不同。</li>
  *   <li><b>权限串只用库里注册过的</b> {@code oa:contract:query|edit|remove|audit}。
  *       明细行的删除也归 edit（与主表附件删除同口径）：删一行发票不是删一份合同，
- *       挂 remove 会让只有编辑权的经办人在详情页点个删除就 403。</li>
+ *       挂 remove 会让只有编辑权的经办人在详情页点个删除就 403。
+ *       <b>唯一例外</b>是工单回复的两个接口，按需求「任何人都可以一直回复」改挂
+ *       {@code @SaCheckLogin}，见 {@code listWorkOrderReplies}。</li>
  *   <li><b>ID 路径一律加数字正则</b>，理由与主表控制器一致。</li>
  *   <li>这里只做绑定与包装：状态合法性、单号生成、派生字段、级联清理全在
  *       {@link SysContractSubAppService}，控制器不写第二遍业务。</li>
@@ -153,6 +157,33 @@ public class SysContractSubController {
     @PostMapping("/workOrder/{id:\\d+}/evaluate")
     public R<Void> evaluateWorkOrder(@PathVariable Long id, @RequestBody SysContractSubBo.EvaluateItem body) {
         subService.evaluateWorkOrder(id, body.getScore(), body.getComment());
+        return R.ok();
+    }
+
+    // ==================== 工单回复（处理进展时间轴） ====================
+
+    /**
+     * 某工单的全部回复，按时间正序（最早的在最上面）。
+     *
+     * <p>20261105-chenweihua：需求是「任何人都可以一直回复工单」，所以这两个接口只验登录
+     * （{@code @SaCheckLogin}），不挂 {@code oa:contract:query|edit}——挂了权限码的话，
+     * 没有合同编辑权的账号在工单下点提交只会拿到 403，而看回复也得跟着一起被拦。
+     * 这是本控制器里唯一两处不用权限码的入口，不是漏写。</p>
+     */
+    @SaCheckLogin
+    @GetMapping("/workOrder/{id:\\d+}/replies")
+    public R<List<SysContractWorkOrderReply>> listWorkOrderReplies(@PathVariable Long id) {
+        return R.ok(subService.listWorkOrderReplies(id));
+    }
+
+    /**
+     * 追加一条回复。工单ID以路径为准，请求体只取 content；
+     * 回复人与时间由服务端按登录态与自动填充写入，不采信前端传值。
+     */
+    @SaCheckLogin
+    @PostMapping("/workOrder/{id:\\d+}/reply")
+    public R<Void> addWorkOrderReply(@PathVariable Long id, @RequestBody SysContractWorkOrderReply reply) {
+        subService.addWorkOrderReply(id, reply.getContent());
         return R.ok();
     }
 

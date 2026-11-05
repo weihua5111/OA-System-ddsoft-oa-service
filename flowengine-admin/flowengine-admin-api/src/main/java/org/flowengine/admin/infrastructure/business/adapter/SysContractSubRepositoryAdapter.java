@@ -9,6 +9,7 @@ import org.flowengine.admin.domain.model.business.entity.SysContractSettlement;
 import org.flowengine.admin.domain.model.business.entity.SysContractTask;
 import org.flowengine.admin.domain.model.business.entity.SysContractTaskComment;
 import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrder;
+import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrderReply;
 import org.flowengine.admin.domain.model.business.repository.SysContractSubRepository;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractChangeDiffMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractChangeMapper;
@@ -18,6 +19,7 @@ import org.flowengine.admin.infrastructure.business.mapper.SysContractSettlement
 import org.flowengine.admin.infrastructure.business.mapper.SysContractTaskCommentMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractTaskMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractWorkOrderMapper;
+import org.flowengine.admin.infrastructure.business.mapper.SysContractWorkOrderReplyMapper;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.CollectionUtils;
 
@@ -57,6 +59,7 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
     private final SysContractTaskMapper taskMapper;
     private final SysContractTaskCommentMapper taskCommentMapper;
     private final SysContractWorkOrderMapper workOrderMapper;
+    private final SysContractWorkOrderReplyMapper workOrderReplyMapper;
     private final SysContractChangeMapper changeMapper;
     private final SysContractChangeDiffMapper changeDiffMapper;
     private final SysContractSettlementMapper settlementMapper;
@@ -66,6 +69,7 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
                                            SysContractTaskMapper taskMapper,
                                            SysContractTaskCommentMapper taskCommentMapper,
                                            SysContractWorkOrderMapper workOrderMapper,
+                                           SysContractWorkOrderReplyMapper workOrderReplyMapper,
                                            SysContractChangeMapper changeMapper,
                                            SysContractChangeDiffMapper changeDiffMapper,
                                            SysContractSettlementMapper settlementMapper,
@@ -74,6 +78,7 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
         this.taskMapper = taskMapper;
         this.taskCommentMapper = taskCommentMapper;
         this.workOrderMapper = workOrderMapper;
+        this.workOrderReplyMapper = workOrderReplyMapper;
         this.changeMapper = changeMapper;
         this.changeDiffMapper = changeDiffMapper;
         this.settlementMapper = settlementMapper;
@@ -275,6 +280,29 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
     @Override
     public int deleteWorkOrderById(Long id) {
         return workOrderMapper.deleteById(id);
+    }
+
+    // ==================== 工单回复 ====================
+
+    @Override
+    public List<SysContractWorkOrderReply> findWorkOrderReplies(Long workOrderId) {
+        return workOrderReplyMapper.selectList(Wrappers.<SysContractWorkOrderReply>lambdaQuery()
+            .eq(SysContractWorkOrderReply::getWorkOrderId, workOrderId)
+            // 正序：时间轴要「最早的处理进展在最上面」。createTime 是 MP 自动填充的，
+            // 同一毫秒内的多条靠雪花 id 兜底（id 本身随时间单调），保证翻页/刷新顺序稳定。
+            .orderByAsc(SysContractWorkOrderReply::getCreateTime)
+            .orderByAsc(SysContractWorkOrderReply::getId));
+    }
+
+    @Override
+    public void insertWorkOrderReply(SysContractWorkOrderReply reply) {
+        workOrderReplyMapper.insert(reply);
+    }
+
+    @Override
+    public int deleteWorkOrderRepliesByWorkOrderId(Long workOrderId) {
+        return workOrderReplyMapper.delete(Wrappers.<SysContractWorkOrderReply>lambdaQuery()
+            .eq(SysContractWorkOrderReply::getWorkOrderId, workOrderId));
     }
 
     // ==================== 合同变更 ====================
@@ -491,6 +519,10 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
             .in(SysContractTaskComment::getContractId, contractIds));
         taskMapper.delete(Wrappers.<SysContractTask>lambdaQuery()
             .in(SysContractTask::getContractId, contractIds));
+        // 回复排在工单之前清：工单一旦被逻辑删，它的 id 就再也不会出现在任何查询里，
+        // 这批行只能靠冗余的 contract_id 一条 UPDATE 带走。
+        workOrderReplyMapper.delete(Wrappers.<SysContractWorkOrderReply>lambdaQuery()
+            .in(SysContractWorkOrderReply::getContractId, contractIds));
         workOrderMapper.delete(Wrappers.<SysContractWorkOrder>lambdaQuery()
             .in(SysContractWorkOrder::getContractId, contractIds));
         changeDiffMapper.delete(Wrappers.<SysContractChangeDiff>lambdaQuery()

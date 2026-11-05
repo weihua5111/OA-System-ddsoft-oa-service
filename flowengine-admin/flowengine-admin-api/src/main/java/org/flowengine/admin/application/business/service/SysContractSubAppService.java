@@ -9,6 +9,7 @@ import org.flowengine.admin.domain.model.business.entity.SysContractSettlement;
 import org.flowengine.admin.domain.model.business.entity.SysContractTask;
 import org.flowengine.admin.domain.model.business.entity.SysContractTaskComment;
 import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrder;
+import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrderReply;
 import org.flowengine.admin.domain.model.business.repository.SysContractRepository;
 import org.flowengine.admin.domain.model.business.repository.SysContractSubRepository;
 import org.flowengine.common.core.exception.ServiceException;
@@ -291,7 +292,15 @@ public class SysContractSubAppService {
         subRepository.updateWorkOrderEvaluation(id, score, trimToNull(comment));
     }
 
+    /**
+     * 删除工单。
+     *
+     * <p>20261105-chenweihua 起要先清它的回复，否则工单没了、时间轴却留在库里：
+     * 回复只能按 work_order_id 查，工单一删就再也定位不到那批行（口径同 {@link #removeTask}）。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
     public void removeWorkOrder(Long id) {
+        subRepository.deleteWorkOrderRepliesByWorkOrderId(id);
         subRepository.deleteWorkOrderById(id);
     }
 
@@ -308,6 +317,47 @@ public class SysContractSubAppService {
         w.setSlaOverdue(w.getExpectTime() != null
             && w.getExpectTime().isBefore(now)
             && !in(WORK_ORDER_FINISHED, w.getStatus()));
+    }
+
+    // ==================================================================
+    // 工单回复（处理进展时间轴）
+    // ==================================================================
+
+    /** 某工单的全部回复，按时间正序（最早的在最上面），排序口径见适配器 */
+    public List<SysContractWorkOrderReply> listWorkOrderReplies(Long workOrderId) {
+        return subRepository.findWorkOrderReplies(workOrderId);
+    }
+
+    /**
+     * 追加一条回复。
+     *
+     * <p>20261105-chenweihua 需求「任何人都可以一直回复」：这里不校验合同可见性、不校验
+     * 是不是处理人、也不限条数与频次，所以调用方的 Controller 挂的是 {@code @SaCheckLogin}
+     * 而不是 {@code oa:contract:*} 权限码——挂权限码的话，销售、外包这类没有合同编辑权的
+     * 账号在工单下点提交只会拿到 403，需求当场就废了。剩下的校验只有两条硬约束：
+     * 正文不能空、工单得存在（否则回复挂在一个查不到的 id 上，永远不可见）。</p>
+     *
+     * <p>只由 {@code content} 一个入参驱动：id 交给雪花、contractId 从工单反查、
+     * userId/userName 取登录态。本模块的 POST 是整行覆盖语义，前端哪怕把整行 payload
+     * 原样提交，这些字段也不会被采信，因此既伪造不了作者，也挂不到别人的工单下。</p>
+     */
+    public void addWorkOrderReply(Long workOrderId, String content) {
+        if (isBlank(content)) {
+            throw new ServiceException("回复内容不能为空");
+        }
+        SysContractWorkOrder order = subRepository.findWorkOrderById(workOrderId);
+        if (order == null) {
+            throw new ServiceException("工单不存在");
+        }
+        SysContractWorkOrderReply reply = new SysContractWorkOrderReply()
+            .setWorkOrderId(workOrderId)
+            // contractId 从工单反查而不取前端：这个冗余列的唯一用途是删合同时按它级联清理，
+            // 采信前端就可能把回复挂到别的合同下，那行数据从此谁也清不掉。
+            .setContractId(order.getContractId())
+            .setContent(content.trim())
+            .setUserId(LoginHelper.getUserId())
+            .setUserName(LoginHelper.getNickName());
+        subRepository.insertWorkOrderReply(reply);
     }
 
     // ==================================================================
