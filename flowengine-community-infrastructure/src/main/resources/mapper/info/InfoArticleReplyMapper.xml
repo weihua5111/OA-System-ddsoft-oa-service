@@ -44,7 +44,11 @@
                  OR c.handler_reply_content LIKE CONCAT('%', #{params.keyword}, '%'))
         </if>
         ORDER BY r.top_flag DESC, r.elite_flag DESC, r.sort ASC, r.create_time ASC
-        OFFSET #{params.offset} LIMIT #{params.limit}
+        <!-- 20261104-chenweihua：必须按 LIMIT 在前 OFFSET 在后的标准语序书写。
+             租户/数据权限拦截器会用 JSqlParser 重排 SQL 并固定输出 "LIMIT ? OFFSET ?"，
+             若写成 "OFFSET ? LIMIT ?"，占位符位置被交换而参数列表仍按原序绑定，
+             实际执行变成 LIMIT offset OFFSET limit（首页即 LIMIT 0），行查询恒空而 count 正常。 -->
+        LIMIT #{params.limit} OFFSET #{params.offset}
     </select>
 
     <!-- 回复分页总数（条件与 selectReplyPage 保持一致） -->

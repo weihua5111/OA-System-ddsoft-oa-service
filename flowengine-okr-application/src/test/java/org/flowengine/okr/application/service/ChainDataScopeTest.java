@@ -287,6 +287,11 @@ class ChainDataScopeTest {
         public long countByCycleAndOwner(Long cycleId, Long ownerId) {
             return 0;
         }
+
+        @Override
+        public List<Long> selectDistinctDeptIds() {
+            return List.of();
+        }
     }
 
     private static final class KrStub implements FeOkrKeyResultRepository {

@@ -82,7 +82,11 @@
                  OR a.show_company_user LIKE CONCAT('%', #{params.currentUserId}, '%'))
         </if>
         ORDER BY a.top_flag DESC, a.create_time DESC
-        OFFSET #{params.offset} LIMIT #{params.limit}
+        <!-- 20261104-chenweihua：必须按 LIMIT 在前 OFFSET 在后的标准语序书写。
+             租户/数据权限拦截器会用 JSqlParser 重排 SQL 并固定输出 "LIMIT ? OFFSET ?"，
+             若写成 "OFFSET ? LIMIT ?"，占位符位置被交换而参数列表仍按原序绑定，
+             实际执行变成 LIMIT offset OFFSET limit（首页即 LIMIT 0），行查询恒空而 count 正常。 -->
+        LIMIT #{params.limit} OFFSET #{params.offset}
     </select>
 
     <!-- 文章分页总数（条件与 selectArticlePage 保持一致） -->
@@ -229,6 +233,36 @@
               #{id}
           </foreach>
         GROUP BY a.class_id
+    </select>
+
+    <!-- 统计：按栏目分组的文章数量 -->
+    <select id="countByColumn" resultType="java.util.Map">
+        SELECT c.name AS name, COUNT(a.id) AS value
+        FROM info_column c
+        LEFT JOIN info_article a ON a.column_id = c.id AND a.del_flag = '0'
+        WHERE c.del_flag = '0'
+        GROUP BY c.id, c.name
+        ORDER BY value DESC
+        LIMIT 10
+    </select>
+
+    <!-- 统计：按日期分组的发布数量（近7天） -->
+    <select id="countByDate" resultType="java.util.Map">
+        SELECT DATE(a.create_time) AS date, COUNT(a.id) AS value
+        FROM info_article a
+        WHERE a.del_flag = '0'
+          AND a.create_time >= CURRENT_DATE - INTERVAL '7 days'
+        GROUP BY DATE(a.create_time)
+        ORDER BY date ASC
+    </select>
+
+    <!-- 统计：按点赞数排序的热门文章 TopN -->
+    <select id="topByLikeCount" resultType="java.util.Map">
+        SELECT a.id, a.article_title AS title, a.like_count AS likeCount, a.read_count AS readCount
+        FROM info_article a
+        WHERE a.del_flag = '0'
+        ORDER BY a.like_count DESC, a.read_count DESC
+        LIMIT #{limit}
     </select>
 
 </mapper>

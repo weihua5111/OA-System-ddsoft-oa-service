@@ -289,6 +289,10 @@ class OkrDataScopeWiringTest {
         @Override public long countByCycleAndOwner(Long cycleId, Long ownerId) {
             return selectByCycleAndOwner(cycleId, ownerId).size();
         }
+
+        @Override public List<Long> selectDistinctDeptIds() {
+            return store.stream().map(FeOkrObjective::getDeptId).distinct().toList();
+        }
     }
 
     private static class KeyResultStub implements FeOkrKeyResultRepository {

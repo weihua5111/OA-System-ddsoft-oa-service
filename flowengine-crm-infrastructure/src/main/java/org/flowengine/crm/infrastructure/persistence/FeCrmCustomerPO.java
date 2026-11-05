@@ -133,4 +133,7 @@ public class FeCrmCustomerPO {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+    /** 1 置顶（BP-14：置顶的记录在列表里排最前） */
+    private String isTop;
+
 }

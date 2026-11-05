@@ -156,4 +156,18 @@ public class FeOkrObjectiveRepositoryImpl implements FeOkrObjectiveRepository {
         Long count = mapper.selectCount(wrapper);
         return count == null ? 0L : count;
     }
+
+    @Override
+    public List<Long> selectDistinctDeptIds() {
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(FeOkrObjectivePO::getDeptId)
+                .isNotNull(FeOkrObjectivePO::getDeptId)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED)
+                .groupBy(FeOkrObjectivePO::getDeptId);
+        return mapper.selectObjs(wrapper).stream()
+                .filter(java.util.Objects::nonNull)
+                .map(obj -> ((Number) obj).longValue())
+                .distinct()
+                .toList();
+    }
 }

@@ -63,4 +63,19 @@ public interface FeCrmCustomerRepository {
      * @return 未删除客户中同名记录的条数
      */
     long countByCustomerName(String customerName, Long excludeId);
+
+    /**
+     * 批量设置置顶标志（BP-14）。
+     *
+     * <p>20261105-chenweihua：置顶是列表页上的快捷动作，
+     * 一次可对多条记录生效（原型底栏「更多操作 → 置顶记录」要求「至少需选择1条数据」），
+     * 所以走批量更新，不在应用层循环单条 update（规范禁 N+1）。
+     *
+     * @param ids  记录主键集合
+     * @param flag '1' 置顶 / '0' 取消置顶
+     * @return 影响行数
+     */
+    int updateTopFlag(List<Long> ids, String flag);
+
+
 }

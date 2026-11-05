@@ -1,6 +1,7 @@
 package org.flowengine.crm.domain.entity;
 
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.crm.domain.support.CrmFlagSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import lombok.Data;
@@ -154,6 +155,17 @@ public class FeCrmOpportunity implements Serializable {
      * 连创建时间都没有（理论上不可能）时返回 0 而不是 null，
      * 因为「未跟进天数」为空会让用户以为是数据缺失。
      */
+    /**
+     * 1 置顶。
+     *
+     * <p>20261105-chenweihua（BP-14）：原型《客户列表》《销售线索》《公共线索》《全部商机》
+     * 《全部订单》《回款管理》《公海客户》《垃圾客户》的行内动作与底栏「更多操作」里都有
+     * 「置顶 / 置顶记录」，此前因库里没有对应字段只能如实提示「后端未接入」。
+     * 现在补上 is_top 标记列：置顶的记录在列表里排最前（与 is_key 重点客户同性质的标志位）。
+     */
+    @JsonSerialize(using = CrmFlagSerializer.class)
+    private String isTop;
+
     @JsonSerialize(using = CrmNumberSerializer.class)
     public Integer getNoFollowupDays() {
         LocalDateTime since = lastFollowupTime != null ? lastFollowupTime : createTime;

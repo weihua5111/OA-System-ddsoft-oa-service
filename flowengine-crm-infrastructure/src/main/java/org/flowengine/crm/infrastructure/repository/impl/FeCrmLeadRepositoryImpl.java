@@ -104,6 +104,9 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
     @Override
     public PageResult<FeCrmLead> selectPage(int pageNum, int pageSize, LeadQuery query) {
         LambdaQueryWrapper<FeCrmLeadPO> wrapper = buildWrapper(query);
+        wrapper.orderByDesc(FeCrmLeadPO::getIsTop);
+        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmLeadPO::getId, FeCrmLeadPO::getCreateTime);
         Page<FeCrmLeadPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
@@ -114,6 +117,9 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
     @Override
     public List<FeCrmLead> selectList(LeadQuery query) {
         LambdaQueryWrapper<FeCrmLeadPO> wrapper = buildWrapper(query);
+        wrapper.orderByDesc(FeCrmLeadPO::getIsTop);
+        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmLeadPO::getId, FeCrmLeadPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
@@ -292,4 +298,20 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
                 .le(query.getLastFollowupEnd() != null, FeCrmLeadPO::getLastFollowupTime, query.getLastFollowupEnd());
         return wrapper;
     }
+
+    @Override
+    public int updateTopFlag(List<Long> ids, String flag) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        // 20261105-chenweihua（BP-14）：只改 is_top 一列，不走整行 update ——
+        // 整行 update 会把调用方没带上的字段按旧值写回去，容易踩掉并发修改。
+        LambdaUpdateWrapper<FeCrmLeadPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.set(FeCrmLeadPO::getIsTop, flag)
+                .in(FeCrmLeadPO::getId, ids)
+                .eq(FeCrmLeadPO::getDelFlag, NOT_DELETED);
+        return mapper.update(null, wrapper);
+    }
+
+
 }

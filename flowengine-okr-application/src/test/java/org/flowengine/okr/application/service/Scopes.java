@@ -157,6 +157,15 @@ final class Scopes {
             public long countByCycleAndOwner(Long cycleId, Long ownerId) {
                 return 0;
             }
+
+            /**
+             * 部门从目标反推，本仓库不查库自然反推不出部门；
+             * 与 {@link #selectByIds} 一致返回空集，避免让「团队下拉」误以为存在任何部门。
+             */
+            @Override
+            public List<Long> selectDistinctDeptIds() {
+                return List.of();
+            }
         };
     }
 }

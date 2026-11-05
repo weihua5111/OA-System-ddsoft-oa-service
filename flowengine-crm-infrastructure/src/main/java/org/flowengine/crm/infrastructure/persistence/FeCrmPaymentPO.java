@@ -79,4 +79,7 @@ public class FeCrmPaymentPO {
     /** 归属部门（财务域「下属」页签按此列收敛） */
     private Long deptId;
 
+    /** 1 置顶（BP-14：置顶的记录在列表里排最前） */
+    private String isTop;
+
 }

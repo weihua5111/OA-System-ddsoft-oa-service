@@ -82,4 +82,9 @@ public interface InfoArticleService {
      * 分享计数+1
      */
     void share(Long id);
+
+    /**
+     * 统计数据（部门/栏目分布、近7天趋势、热门排行）
+     */
+    Map<String, Object> stat();
 }

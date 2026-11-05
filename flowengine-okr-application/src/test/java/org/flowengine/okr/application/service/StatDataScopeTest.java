@@ -282,6 +282,7 @@ class StatDataScopeTest {
             @Override public int update(FeOkrObjective o) { return 1; }
             @Override public int deleteById(Long id) { return 1; }
             @Override public long countByCycleAndOwner(Long c, Long o) { return 0; }
+            @Override public List<Long> selectDistinctDeptIds() { return List.of(); }
         }
 
         private static final class KeyResults implements FeOkrKeyResultRepository {

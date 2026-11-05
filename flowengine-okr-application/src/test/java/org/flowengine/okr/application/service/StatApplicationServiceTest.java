@@ -427,6 +427,7 @@ class StatApplicationServiceTest {
         @Override public int update(FeOkrObjective o) { byId.put(o.getId(), o); return 1; }
         @Override public int deleteById(Long id) { return byId.remove(id) != null ? 1 : 0; }
         @Override public long countByCycleAndOwner(Long c, Long o) { return 0; }
+        @Override public List<Long> selectDistinctDeptIds() { return List.of(); }
     }
 
     private static class StubKeyResultRepository implements FeOkrKeyResultRepository {

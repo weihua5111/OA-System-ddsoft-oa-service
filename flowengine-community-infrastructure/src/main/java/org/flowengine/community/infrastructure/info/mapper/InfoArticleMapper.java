@@ -83,4 +83,19 @@ public interface InfoArticleMapper extends BaseMapper<InfoArticlePO> {
     List<Map<String, Object>> selectClassCounts(@Param("ids") List<String> ids,
                                                  @Param("currentUserId") String currentUserId,
                                                  @Param("videoFlag") String videoFlag);
+
+    /**
+     * 统计：按栏目分组的文章数量（柱状图用）
+     */
+    List<Map<String, Object>> countByColumn();
+
+    /**
+     * 统计：按日期分组的发布数量（近7天趋势）
+     */
+    List<Map<String, Object>> countByDate();
+
+    /**
+     * 统计：按点赞数排序的热门文章 TopN
+     */
+    List<Map<String, Object>> topByLikeCount(@Param("limit") int limit);
 }

@@ -53,6 +53,17 @@ public class KeyResultController {
         return R.ok(keyResultService.listByObjective(objectiveId));
     }
 
+    /**
+     * 某目标下全部 KR（路径参数版本，对齐前端 by-objective 调用）。
+     * 20261104-chenweihua：与 {@link #list(Long)} 同口径，仅路径形状不同，
+     * 供前端 /okr/key-result/by-objective/{objectiveId} 直接对接。
+     */
+    @SaCheckPermission("okr:keyResult:list")
+    @GetMapping("/by-objective/{objectiveId}")
+    public R<List<FeOkrKeyResult>> listByObjective(@PathVariable Long objectiveId) {
+        return R.ok(keyResultService.listByObjective(objectiveId));
+    }
+
     /** KR 详情 */
     @SaCheckPermission("okr:keyResult:query")
     @GetMapping("/{id}")

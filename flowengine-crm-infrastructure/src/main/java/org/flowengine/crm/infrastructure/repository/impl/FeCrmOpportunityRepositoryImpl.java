@@ -100,6 +100,9 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
     @Override
     public PageResult<FeCrmOpportunity> selectPage(int pageNum, int pageSize, OpportunityQuery query) {
         LambdaQueryWrapper<FeCrmOpportunityPO> wrapper = buildWrapper(query);
+        wrapper.orderByDesc(FeCrmOpportunityPO::getIsTop);
+        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmOpportunityPO::getId, FeCrmOpportunityPO::getCreateTime);
         Page<FeCrmOpportunityPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
@@ -110,6 +113,9 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
     @Override
     public List<FeCrmOpportunity> selectList(OpportunityQuery query) {
         LambdaQueryWrapper<FeCrmOpportunityPO> wrapper = buildWrapper(query);
+        wrapper.orderByDesc(FeCrmOpportunityPO::getIsTop);
+        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmOpportunityPO::getId, FeCrmOpportunityPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
@@ -195,4 +201,20 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
                         .or().like(FeCrmOpportunityPO::getCustomerName, query.getKeyword()));
         return wrapper;
     }
+
+    @Override
+    public int updateTopFlag(List<Long> ids, String flag) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        // 20261105-chenweihua（BP-14）：只改 is_top 一列，不走整行 update ——
+        // 整行 update 会把调用方没带上的字段按旧值写回去，容易踩掉并发修改。
+        LambdaUpdateWrapper<FeCrmOpportunityPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.set(FeCrmOpportunityPO::getIsTop, flag)
+                .in(FeCrmOpportunityPO::getId, ids)
+                .eq(FeCrmOpportunityPO::getDelFlag, NOT_DELETED);
+        return mapper.update(null, wrapper);
+    }
+
+
 }

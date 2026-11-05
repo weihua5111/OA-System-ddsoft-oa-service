@@ -32,6 +32,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.flowengine.crm.domain.support.CrmFlagSupport;
 
 /**
  * 销售线索应用服务（契约 §4.2）。
@@ -559,4 +560,38 @@ public class LeadApplicationService {
     private Long currentDeptId() {
         return LoginHelper.getDeptId();
     }
+
+    /**
+     * 置顶 / 取消置顶（BP-14）。
+     *
+     * <p>20261105-chenweihua：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
+     * 此前库里没有置顶字段，前端只能如实提示「后端未接入」——
+     * 现在补上：置顶是列表位置标记，**置顶的记录在列表里排最前**（排序口径见迁移 V20261105_01）。
+     *
+     * <p>数据范围与该域其它写操作一致：置顶动作与「编辑资料」同样受可见范围约束，
+     * 不能改到看不见的记录上。
+     *
+     * @param ids 待置顶的记录主键
+     * @param top true 置顶 / false 取消置顶
+     * @return 影响行数
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int setTop(List<Long> ids, Boolean top) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请先选择要置顶的记录");
+        }
+        if (top == null) {
+            throw new ServiceException("置顶状态不能为空");
+        }
+        List<FeCrmLead> rows = leadRepository.selectByIds(ids);
+        if (rows.isEmpty()) {
+            throw new ServiceException("选中的记录不存在或已删除");
+        }
+        for (FeCrmLead row : rows) {
+            assertScope(row);
+        }
+        return leadRepository.updateTopFlag(ids, CrmFlagSupport.toFlag(top));
+    }
+
+
 }

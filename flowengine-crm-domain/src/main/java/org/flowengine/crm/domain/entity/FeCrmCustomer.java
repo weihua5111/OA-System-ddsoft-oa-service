@@ -207,6 +207,17 @@ public class FeCrmCustomer implements Serializable {
      *
      * <p>三段有空有空时按顺序拼，空段直接跳过，不留多余的分隔符。
      */
+    /**
+     * 1 置顶。
+     *
+     * <p>20261105-chenweihua（BP-14）：原型《客户列表》《销售线索》《公共线索》《全部商机》
+     * 《全部订单》《回款管理》《公海客户》《垃圾客户》的行内动作与底栏「更多操作」里都有
+     * 「置顶 / 置顶记录」，此前因库里没有对应字段只能如实提示「后端未接入」。
+     * 现在补上 is_top 标记列：置顶的记录在列表里排最前（与 is_key 重点客户同性质的标志位）。
+     */
+    @JsonSerialize(using = CrmFlagSerializer.class)
+    private String isTop;
+
     public String getRegion() {
         StringBuilder builder = new StringBuilder();
         appendRegionPart(builder, province);

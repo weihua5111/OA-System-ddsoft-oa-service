@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
+import org.flowengine.crm.application.cmd.CrmTopCmd;
 import org.flowengine.crm.application.cmd.CustomerBatchCmd;
 import org.flowengine.crm.application.cmd.CustomerCmd;
 import org.flowengine.crm.application.cmd.CustomerKeyCmd;
@@ -203,4 +204,17 @@ public class CustomerController {
         customerService.trash(id, cmd);
         return R.ok();
     }
+
+    /**
+     * 置顶 / 取消置顶（BP-14）。
+     *
+     * <p>20261105-chenweihua：权限位与「编辑资料」同一位（置顶只是列表位置的快捷标记），
+     * 数据范围由应用层按各域规则校验。
+     */
+    @SaCheckPermission("crm:customer:edit")
+    @PostMapping("/top")
+    public R<Integer> setTop(@RequestBody CrmTopCmd cmd) {
+        return R.ok(customerService.setTop(cmd.getIds(), cmd.getTop()));
+    }
+
 }

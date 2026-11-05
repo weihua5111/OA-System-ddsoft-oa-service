@@ -343,6 +343,7 @@ class KeyResultApplicationServiceTest {
         @Override public int update(FeOkrObjective o) { return 1; }
         @Override public int deleteById(Long id) { return 1; }
         @Override public long countByCycleAndOwner(Long cycleId, Long ownerId) { return 0; }
+        @Override public List<Long> selectDistinctDeptIds() { return List.of(); }
     }
 
     private static class StubCycleRepository implements FeOkrCycleRepository {

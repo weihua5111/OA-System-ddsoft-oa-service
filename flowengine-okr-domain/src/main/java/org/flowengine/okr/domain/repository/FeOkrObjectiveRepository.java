@@ -45,4 +45,10 @@ public interface FeOkrObjectiveRepository {
 
     /** 统计某周期目标数（用于「数量建议」校验） */
     long countByCycleAndOwner(Long cycleId, Long ownerId);
+
+    /**
+     * DISTINCT 全部目标中出现过的部门 id（20261104-chenweihua 联调补端点）。
+     * 用于团队下拉——OKR 模块不维护独立团队表，部门从目标反推。
+     */
+    List<Long> selectDistinctDeptIds();
 }

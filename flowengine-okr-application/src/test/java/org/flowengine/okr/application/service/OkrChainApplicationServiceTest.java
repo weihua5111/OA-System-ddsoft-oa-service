@@ -284,6 +284,11 @@ class OkrChainApplicationServiceTest {
                     .filter(o -> cycleId.equals(o.getCycleId()) && ownerId.equals(o.getOwnerId()))
                     .count();
         }
+
+        @Override
+        public List<Long> selectDistinctDeptIds() {
+            return byId.values().stream().map(FeOkrObjective::getDeptId).distinct().toList();
+        }
     }
 
     private static class StubKeyResultRepository implements FeOkrKeyResultRepository {

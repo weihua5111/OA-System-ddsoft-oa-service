@@ -78,6 +78,17 @@ public class StatController {
     }
 
     /**
+     * 看板汇总（20261104-chenweihua 联调补端点）。
+     * 返回目标数/KR 数/三档信心度/平均分，供 Dashboard 顶部一眼展示。
+     */
+    @SaCheckPermission("okr:stat:query")
+    @GetMapping("/summary")
+    public R<StatApplicationService.SummaryData> summary(@RequestParam Long cycleId,
+                                                        @RequestParam(required = false) Long deptId) {
+        return R.ok(statService.summary(cycleId, deptId));
+    }
+
+    /**
      * 评分表导出（方案 §4 M8「导出」）。
      *
      * <p>20261010-chenweihua：单独权限 {@code okr:stat:export}。

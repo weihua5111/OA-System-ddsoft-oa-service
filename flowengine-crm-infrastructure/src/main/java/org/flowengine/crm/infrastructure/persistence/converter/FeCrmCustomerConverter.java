@@ -65,6 +65,7 @@ public final class FeCrmCustomerConverter {
         entity.setCreateTime(po.getCreateTime());
         entity.setUpdateBy(po.getUpdateBy());
         entity.setUpdateTime(po.getUpdateTime());
+        entity.setIsTop(po.getIsTop());
         return entity;
     }
 

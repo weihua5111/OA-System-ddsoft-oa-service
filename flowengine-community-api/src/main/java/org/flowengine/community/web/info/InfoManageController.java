@@ -110,4 +110,12 @@ public class InfoManageController {
         articleService.setBanner(id, flag);
         return R.ok();
     }
+
+    /**
+     * 统计数据（部门分布、近7天趋势、热门排行）
+     */
+    @GetMapping("/stat")
+    public R<Map<String, Object>> stat() {
+        return R.ok(articleService.stat());
+    }
 }

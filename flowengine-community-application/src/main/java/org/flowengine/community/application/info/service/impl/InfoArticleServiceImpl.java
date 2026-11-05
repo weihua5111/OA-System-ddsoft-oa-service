@@ -269,6 +269,15 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         articleMapper.incrementShareCount(id);
     }
 
+    @Override
+    public Map<String, Object> stat() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("columnData", articleMapper.countByColumn());
+        result.put("trendData", articleMapper.countByDate());
+        result.put("topLike", articleMapper.topByLikeCount(5));
+        return result;
+    }
+
     // ==================== 私有辅助方法 ====================
 
     /** 行数据(Map) -> 展示VO（键为列名下划线命名，与 XML resultType=Map 对齐） */

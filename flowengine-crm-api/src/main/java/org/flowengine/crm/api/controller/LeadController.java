@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
+import org.flowengine.crm.application.cmd.CrmTopCmd;
 import org.flowengine.crm.application.cmd.LeadCmd;
 import org.flowengine.crm.application.cmd.LeadTransferCmd;
 import org.flowengine.crm.application.service.LeadApplicationService;
@@ -132,4 +133,17 @@ public class LeadController {
         PageResult<FeCrmBizChangeLog> result = leadService.opLog(id, pageNum, pageSize, timeStart, timeEnd);
         return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
     }
+
+    /**
+     * 置顶 / 取消置顶（BP-14）。
+     *
+     * <p>20261105-chenweihua：权限位与「编辑资料」同一位（置顶只是列表位置的快捷标记），
+     * 数据范围由应用层按各域规则校验。
+     */
+    @SaCheckPermission("crm:lead:edit")
+    @PostMapping("/top")
+    public R<Integer> setTop(@RequestBody CrmTopCmd cmd) {
+        return R.ok(leadService.setTop(cmd.getIds(), cmd.getTop()));
+    }
+
 }

@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
+import org.flowengine.crm.application.cmd.CrmTopCmd;
 import org.flowengine.crm.application.cmd.OpportunityCmd;
 import org.flowengine.crm.application.cmd.OpportunityConvertCmd;
 import org.flowengine.crm.application.cmd.OpportunityTransferCmd;
@@ -98,4 +99,17 @@ public class OpportunityController {
                              @RequestBody(required = false) OpportunityConvertCmd cmd) {
         return R.ok("操作成功", String.valueOf(opportunityService.toOrder(id, cmd)));
     }
+
+    /**
+     * 置顶 / 取消置顶（BP-14）。
+     *
+     * <p>20261105-chenweihua：权限位与「编辑资料」同一位（置顶只是列表位置的快捷标记），
+     * 数据范围由应用层按各域规则校验。
+     */
+    @SaCheckPermission("crm:opportunity:edit")
+    @PostMapping("/top")
+    public R<Integer> setTop(@RequestBody CrmTopCmd cmd) {
+        return R.ok(opportunityService.setTop(cmd.getIds(), cmd.getTop()));
+    }
+
 }

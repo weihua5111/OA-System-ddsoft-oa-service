@@ -407,6 +407,11 @@ class KrBlockerScoreDataScopeTest {
                     .filter(o -> cycleId.equals(o.getCycleId()) && ownerId.equals(o.getOwnerId()))
                     .count();
         }
+
+        @Override
+        public List<Long> selectDistinctDeptIds() {
+            return rows.stream().map(FeOkrObjective::getDeptId).distinct().toList();
+        }
     }
 
     private static final class KeyResultStub implements FeOkrKeyResultRepository {

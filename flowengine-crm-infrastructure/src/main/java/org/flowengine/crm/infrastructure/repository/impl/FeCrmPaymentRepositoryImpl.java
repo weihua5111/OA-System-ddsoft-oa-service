@@ -89,6 +89,9 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
     @Override
     public PageResult<FeCrmPayment> selectPage(int pageNum, int pageSize, PaymentQuery query) {
         LambdaQueryWrapper<FeCrmPaymentPO> wrapper = buildWrapper(query);
+        wrapper.orderByDesc(FeCrmPaymentPO::getIsTop);
+        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmPaymentPO::getId, FeCrmPaymentPO::getPaymentDate);
         Page<FeCrmPaymentPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
@@ -99,6 +102,9 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
     @Override
     public List<FeCrmPayment> selectList(PaymentQuery query) {
         LambdaQueryWrapper<FeCrmPaymentPO> wrapper = buildWrapper(query);
+        wrapper.orderByDesc(FeCrmPaymentPO::getIsTop);
+        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmPaymentPO::getId, FeCrmPaymentPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
@@ -185,4 +191,20 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
         }
         return wrapper;
     }
+
+    @Override
+    public int updateTopFlag(List<Long> ids, String flag) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        // 20261105-chenweihua（BP-14）：只改 is_top 一列，不走整行 update ——
+        // 整行 update 会把调用方没带上的字段按旧值写回去，容易踩掉并发修改。
+        LambdaUpdateWrapper<FeCrmPaymentPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.set(FeCrmPaymentPO::getIsTop, flag)
+                .in(FeCrmPaymentPO::getId, ids)
+                .eq(FeCrmPaymentPO::getDelFlag, NOT_DELETED);
+        return mapper.update(null, wrapper);
+    }
+
+
 }

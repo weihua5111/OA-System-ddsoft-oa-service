@@ -451,6 +451,69 @@ public class StatApplicationService {
     }
 
     /**
+     * 看板汇总（20261104-chenweihua 联调补端点）。
+     *
+     * <p>返回 Dashboard 顶部一眼可见的六个数字：目标总数、KR 总数、三档信心度计数、
+     * 平均得分。口径与 {@link #radar} / {@link #distribution} 一致——
+     * 复用 {@link #scopedKeyResults} 取 KR，避免同一周期出现两套数字。
+     *
+     * @param cycleId 周期 id（必填，与其他 stat 端点同口径）
+     * @param deptId  部门 id，null 为全量
+     */
+    public SummaryData summary(Long cycleId, Long deptId) {
+        requireCycle(cycleId);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            return new SummaryData(0, 0, 0, 0, 0, null);
+        }
+        // 目标数：与 alignmentTree 同口径，排除已放弃 + 按可见范围
+        List<FeOkrObjective> objectives = objectiveRepository.selectByCycleId(cycleId).stream()
+                .filter(o -> !isAbandoned(o))
+                .filter(o -> "1".equals(o.getIsPublic()) || scope.allowsDept(o.getDeptId()))
+                .toList();
+        List<FeOkrKeyResult> krs = scopedKeyResults(cycleId, deptId);
+
+        int onTrack = 0;
+        int atRisk = 0;
+        int offTrack = 0;
+        BigDecimal scoreSum = BigDecimal.ZERO;
+        int scoredCount = 0;
+        for (FeOkrKeyResult kr : krs) {
+            String c = kr.getConfidence();
+            if (ConfidenceEnum.ON_TRACK.getCode().equals(c)) {
+                onTrack++;
+            } else if ("at_risk".equals(c)) {
+                atRisk++;
+            } else if ("off_track".equals(c)) {
+                offTrack++;
+            }
+            if (kr.getScore() != null) {
+                scoreSum = scoreSum.add(kr.getScore());
+                scoredCount++;
+            }
+        }
+        BigDecimal avgScore = scoredCount == 0
+                ? null
+                : scoreSum.divide(BigDecimal.valueOf(scoredCount), 4, java.math.RoundingMode.HALF_UP);
+        return new SummaryData(objectives.size(), krs.size(), onTrack, atRisk, offTrack, avgScore);
+    }
+
+    /**
+     * 看板汇总数据（20261104-chenweihua）。
+     *
+     * @param objectiveCount 可见目标数（已排除放弃目标）
+     * @param krCount        可见 KR 数
+     * @param onTrackCount   信心度 on_track 的 KR 数
+     * @param atRiskCount    信心度 at_risk 的 KR 数
+     * @param offTrackCount  信心度 off_track 的 KR 数
+     * @param avgScore       KR 平均得分（0-1），无评分 KR 时为 null
+     */
+    public record SummaryData(int objectiveCount, int krCount,
+                              int onTrackCount, int atRiskCount, int offTrackCount,
+                              BigDecimal avgScore) {
+    }
+
+    /**
      * 雷达数据。
      *
      * @param dimensions   五维度取值，无数据的维度为 null
