@@ -96,8 +96,19 @@ public class StepSettingCommandApplicationService {
             throw WorkflowBusinessException.procVersionNotFound(parseModelId(request.getModelId()), request.getProcVersion());
         }
         // 1.5 校验 procVersion 匹配
+        // 20261105-chenweihua：编辑器切版本只改 procVersion，modelId 仍是最新版本那行的 ID，
+        // 按 ID 查到的模型行版本必然不匹配。改按 modelKey + 请求版本定位；历史版本的模型行
+        // 已被合并时，只要该版本确有步骤配置也允许编辑，仓储层会把物理归属归一到真实 model_id。
         if (request.getProcVersion() != null && !request.getProcVersion().equals(model.getProcVersion())) {
-            throw WorkflowBusinessException.procVersionNotFound(parseModelId(request.getModelId()), request.getProcVersion());
+            Optional<WorkflowModel> versionModel = workflowModelRepository
+                    .findByModelKeyAndVersion(model.getModelKey(), request.getProcVersion());
+            if (versionModel.isPresent()) {
+                model = versionModel.get();
+            } else if (stepSettingRepository
+                    .listByModelVersion(request.getModelId(), request.getProcVersion()).isEmpty()) {
+                throw WorkflowBusinessException.procVersionNotFound(
+                        parseModelId(request.getModelId()), request.getProcVersion());
+            }
         }
         // 2. 步骤配置独立于流程发布状态，任何版本都可编辑
         // 3. etag 校验（model 维度）
@@ -497,7 +508,7 @@ public class StepSettingCommandApplicationService {
         po.setIconImgurl(p.getIconImgurl());
         po.setIconImgurl2(p.getIconImgurl2());
         po.setIconImgurl3(p.getIconImgurl3());
-        po.setButtonConfig(p.getButtonConfig());
+        po.setButtonConfig(blankJsonToNull(p.getButtonConfig()));
         po.setUserConfig(p.getUserConfig());
         po.setDefaultForm(p.getDefaultForm());
         po.setDefaultVersion(p.getDefaultVersion());
@@ -514,6 +525,24 @@ public class StepSettingCommandApplicationService {
         // 【20261016】开始事件子配置整体透传
         po.setStartEventConfig(p.getStartEventConfig());
         return po;
+    }
+
+    /**
+     * 20261105-chenweihua：空 JSON 对象不等于"清空配置"。
+     *
+     * <p>编辑器在 Tab 尚未加载完时会把 buttonConfigs[stepKey] 初始化成 {} 并序列化成 "{}"，
+     * 而 updateById 用 COALESCE(#{po.buttonConfig}, button_config)，非空即覆盖，
+     * 一次全量保存就会把该步骤原有的按钮配置抹掉。空壳值改回 null，让 COALESCE 保留原值；
+     * 真正要清空按钮应走显式的删除语义，不靠空对象表达。
+     */
+    private static String blankJsonToNull(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        return trimmed.isEmpty() || "{}".equals(trimmed) || "[]".equals(trimmed) || "null".equals(trimmed)
+                ? null
+                : raw;
     }
 
     /**

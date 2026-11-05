@@ -68,6 +68,15 @@ public class ProcessInstanceConfigService {
      */
     private static final String SHARED_FORM_ID_PREFIX = "share_";
 
+    /** 20261105-chenweihua：编辑器按钮 Tab 保存的五个办理角色，与 ButtonConfigPanel 契约一致。 */
+    private static final List<String> BUTTON_ROLE_KEYS = List.of(
+            "sponsor", "signUser", "tempSignUser", "ccSignUser", "assignUser");
+
+    /** 20261105-chenweihua：同 Tab 的自定义按钮与操作按钮列表键。 */
+    private static final List<String> BUTTON_CUSTOM_LIST_KEYS = List.of(
+            "sponsorBtnList", "signBtnList", "tempSignBtnList", "ccSignBtnList", "assignBtnList",
+            "sponsorActionList", "signActionList", "tempSignActionList", "ccSignActionList", "assignActionList");
+
     private final InstInfoRepository instInfoRepository;
     private final StepSettingRepository stepSettingRepository;
     private final StepInstanceRepository stepInstanceRepository;
@@ -137,9 +146,9 @@ public class ProcessInstanceConfigService {
      * <p>配置加载规则（开发时间：2026-10-05 / 作者：chenweihua）：
      * <ol>
      *   <li><b>版本严格对应</b>：只应用与实例自身 procVersion 完全相同的步骤配置。
-     *       <b>版本解析不出、或该版本查不到任何配置，一律抛业务异常报错，
-     *       绝不回退默认布局、也绝不跨版本取最新</b>——宁可让用户看到明确报错，
-     *       也不能让它看到一套看起来正常、实则是别的版本或内置兜底的配置。</li>
+     *       <b>版本解析不出一律抛业务异常报错，绝不回退默认布局、也绝不跨版本取最新</b>
+     *       ——宁可让用户看到明确报错，也不能让它看到一套看起来正常、实则是别的版本
+     *       或内置兜底的配置。</li>
      *   <li><b>用户点了步骤条</b>（activeStepId 非空）→ 加载<b>所点步骤</b>的配置。</li>
      *   <li><b>已完成流程</b>（status ∈ {3,9,99}）→ 加载<b>最后一个任务步骤</b>的配置（排除结束节点）。</li>
      *   <li><b>进行中流程</b> → 加载<b>当前所在步骤</b>的配置。</li>
@@ -150,6 +159,10 @@ public class ProcessInstanceConfigService {
      * 原实现的危害：实例 V8 的配置缺失时页面照常渲染出一套内置默认值，
      * 用户会以为"配置已生效"，实际展示的是与配置无关的兜底数据，
      * 排查成本极高（本次实测即遇到该形态）。</p>
+     *
+     * <p>20261105-chenweihua：新建流程在步骤设置里一条配置都没保存过，实例详情会被
+     * 「版本无步骤配置 → 步骤无配置 → 步骤无按钮」三处硬报错连环打断。空态放行只针对
+     * 「按本实例版本查到 0 行」，不引入任何跨版本、默认布局或全局按钮的取值。</p>
      *
      * @param procId       流程定义ID
      * @param instId       实例ID
@@ -553,12 +566,15 @@ public class ProcessInstanceConfigService {
      *      现严格按 (实例版本, activeStepId) 读取。
      *
      * <p><b>版本严格对应（硬约束）</b>：只读「实例自身版本」的配置。版本解析不出、
-     * 该版本查不到任何配置、或目标步骤在该版本里没有配置，一律抛业务异常让用户看到报错，
+     * 或「有配置行却找不到目标步骤」，一律抛业务异常让用户看到报错，
      * 绝不回退默认布局、绝不跨版本取最新、绝不回退全局按钮表。
      *
      * <p>20261016-chenweihua：删除了原 try-catch 兜底与 modelId 为空时的默认布局。
      * 旧实现把任何异常吞掉后回填一套内置默认值，页面照常渲染，用户以为"配置生效了"，
      * 实际看到的是与配置无关的假数据。</p>
+     *
+     * <p>20261105-chenweihua：新建流程从未保存过步骤配置时该版本就是 0 行，这是空态而非
+     * 版本读错；归一成空列表继续走，与「有配置行但各字段全空」走同一条既有路径，不新增兜底取值。</p>
      *
      * @param profile      输出参数
      * @param instInfo     流程实例领域模型
@@ -586,14 +602,15 @@ public class ProcessInstanceConfigService {
                     "proc_id 不是 {modelKey}:{version}:{deploymentId} 形态，无法确定应加载哪个版本的配置");
         }
 
-        // 版本严格对应：只认该版本的配置，取不到即报错，不回退默认布局、不跨版本取最新
+        // 版本严格对应：只认该版本的配置，不回退默认布局、不跨版本取最新
         List<StepSetting> settings = resolveSettingsForInstance(instInfo, procVersion);
         if (settings == null || settings.isEmpty()) {
-            log.error("实例版本无步骤配置: instId={}, modelId={}, procVersion={}",
+            // 20261105-chenweihua：0 行配置是「从未配置过」的正常空态（insertOne 约定空配置
+            // 不落库），不是版本读错。归一成空列表后与「有行但字段全空」走同一条既有路径，
+            // 不引入跨版本、默认布局或全局按钮的任何取值；WARN 保留定位线索。
+            log.warn("实例版本无步骤配置，按空配置渲染: instId={}, modelId={}, procVersion={}",
                     instInfo.getInstId(), modelId, procVersion);
-            throw WorkflowBusinessException.instanceVersionConfigMissing(
-                    instInfo.getInstId(), modelId, procVersion,
-                    "该版本在 fe_wf_step_setting_legacy 下没有任何步骤配置行");
+            settings = Collections.emptyList();
         }
 
         // 版本号交叉校验（20261016-chenweihua 补齐 5.6）。
@@ -611,7 +628,7 @@ public class ProcessInstanceConfigService {
         }
 
         // 按当前步骤精准取配置：命中该 step 时只聚合该 step；
-        // 传了 activeStepId 却在该版本配置里找不到 → 报错（多半是传了别的版本的步骤 ID）
+        // 「有配置行却找不到该 step」→ 报错（多半是传了别的版本的步骤 ID）
         List<StepSetting> scoped = settings;
         if (activeStepId != null && !activeStepId.isBlank()) {
             boolean hit = false;
@@ -622,7 +639,8 @@ public class ProcessInstanceConfigService {
                     break;
                 }
             }
-            if (!hit) {
+            // 20261105-chenweihua：0 行配置时本就无从命中；只有「有行却找不到」才是传错 ID
+            if (!hit && !settings.isEmpty()) {
                 throw WorkflowBusinessException.instanceStepConfigMissing(
                         instInfo.getInstId(), procVersion, activeStepId);
             }
@@ -687,7 +705,7 @@ public class ProcessInstanceConfigService {
         // 构建表单配置
         profile.put("formConfig", buildFormConfig(scoped));
 
-        // 构建按钮列表（严格取该版本该步骤的 button_config，取不到即报错）
+        // 构建按钮列表（严格取该版本该步骤的 button_config，未配置按空列表）
         profile.put("funList", buildFunList(scoped, instInfo.getInstId(), procVersion));
     }
 
@@ -860,12 +878,17 @@ public class ProcessInstanceConfigService {
      *       本身不带版本与步骤维度，取它就是「串」；</li>
      *   <li>{@link #buildDefaultFunList()} 内置 13 个默认按钮 —— 与任何配置都无关的假数据。</li>
      * </ol>
-     * 现在只认 {@code step_setting_legacy.button_config}，取不到或解析失败一律报错。
+     * 现在只认 {@code step_setting_legacy.button_config}：解析失败（配置损坏）一律报错，
+     * 「未配置 / 没启用任何按钮」按空列表渲染。
+     *
+     * <p>20261105-chenweihua：新建流程的生效步骤本就没有 button_config，与「list 为空」
+     * 「角色结构全未启用」同属正常空态。此前一律抛异常把整个详情页打断；改为返回空列表后
+     * 仍不取任何默认按钮，页面上「这一步没按钮」是真实配置的结果，而非假数据。</p>
      *
      * @param settings    已按 (实例版本, 生效步骤) 过滤后的步骤配置
-     * @param instId      实例 ID，仅用于报错定位
-     * @param procVersion 实例版本号，仅用于报错定位
-     * @return 按钮列表
+     * @param instId      实例 ID，仅用于日志定位
+     * @param procVersion 实例版本号，仅用于日志定位
+     * @return 按钮列表；未配置时为空列表
      */
     private List<Map<String, Object>> buildFunList(List<StepSetting> settings, String instId, Integer procVersion) {
         for (StepSetting setting : settings) {
@@ -883,12 +906,20 @@ public class ProcessInstanceConfigService {
                 if (buttonConfig != null && buttonConfig.get("list") instanceof List) {
                     return parseButtonList((List<?>) buttonConfig.get("list"));
                 }
+                // 20261105-chenweihua：编辑器保存的是五角色结构，不含 list；只认 list 会让
+                // 每一份真实配置都被判成"没有按钮配置"，进而把详情页整体打断。
+                List<Map<String, Object>> roleButtons = parseRoleButtonConfig(buttonConfig);
+                if (!roleButtons.isEmpty()) {
+                    return roleButtons;
+                }
             }
         }
-        // 该版本该步骤压根没配 button_config —— 报错，不回退任何默认按钮
+        // 20261105-chenweihua：没配按钮是空态而非故障，返回空列表让详情页照常渲染（前端
+        // 已有 funList 为空的提示）；WARN 带配置行数，便于区分「0 行配置」与「配了但没启用按钮」。
         String stepId = settings.isEmpty() ? "(empty)" : settings.get(0).getStepId();
-        log.error("生效步骤无按钮配置: instId={}, procVersion={}, stepId={}", instId, procVersion, stepId);
-        throw WorkflowBusinessException.instanceStepButtonConfigMissing(instId, procVersion, stepId);
+        log.warn("生效步骤无可用按钮配置，按空按钮列表渲染: instId={}, procVersion={}, stepId={}, settingRows={}",
+                instId, procVersion, stepId, settings.size());
+        return Collections.emptyList();
     }
 
     /**
@@ -912,6 +943,61 @@ public class ProcessInstanceConfigService {
             }
         }
         return result;
+    }
+
+    /**
+     * 20261105-chenweihua：把编辑器的五角色按钮结构拍平成详情页 funList。
+     *
+     * <p>只收集 value=true 的已启用按钮，按 key 去重；角色待办/已办与自定义/操作按钮共用
+     * 同一套字段。返回空表示"这一步确实没启用任何按钮"，由调用方按空列表渲染，
+     * 不在此回退内置默认按钮，避免拿到与本步骤、本版本无关的配置。
+     */
+    private List<Map<String, Object>> parseRoleButtonConfig(Map<String, Object> config) {
+        if (config == null || config.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String role : BUTTON_ROLE_KEYS) {
+            if (!(config.get(role) instanceof Map<?, ?> roleMap)) {
+                continue;
+            }
+            collectEnabledButtons(roleMap.get("do"), result, seen);
+            collectEnabledButtons(roleMap.get("done"), result, seen);
+        }
+        for (String key : BUTTON_CUSTOM_LIST_KEYS) {
+            collectEnabledButtons(config.get(key), result, seen);
+        }
+        return result;
+    }
+
+    private void collectEnabledButtons(Object raw, List<Map<String, Object>> out, Set<String> seen) {
+        if (!(raw instanceof List<?> items)) {
+            return;
+        }
+        for (Object item : items) {
+            if (!(item instanceof Map<?, ?> button)) {
+                continue;
+            }
+            Object value = button.get("value");
+            boolean enabled = Boolean.TRUE.equals(value)
+                    || "true".equalsIgnoreCase(String.valueOf(value))
+                    || "1".equals(String.valueOf(value));
+            if (!enabled) {
+                continue;
+            }
+            Object key = button.get("key");
+            if (key == null || String.valueOf(key).isBlank() || !seen.add(String.valueOf(key))) {
+                continue;
+            }
+            Map<String, Object> btn = new HashMap<>();
+            btn.put("key", String.valueOf(key));
+            btn.put("label", button.get("label"));
+            btn.put("foldFlag", button.get("foldFlag"));
+            btn.put("position", button.get("position"));
+            btn.put("disabled", button.get("disabled"));
+            out.add(btn);
+        }
     }
 
     /**
@@ -1111,7 +1197,9 @@ public class ProcessInstanceConfigService {
      *
      * <p>现改为与 profile 走同一套解析：实例 → (modelId, procVersion) → 该版本该步骤的配置，
      * 顺带把 Controller 里的 JdbcTemplate 去掉（application/api 层不该直接发 SQL）。
-     * 取不到配置抛业务异常，与产品第 5 条「不许静默回退」一致。</p>
+     * 版本解析不出抛业务异常；0 行配置属「从未配置过」的空态，返回空列表，
+     * 绝不回退别的版本或默认拼接项。带 stepId 且未命中时会再按版本探测一次，
+     * 以免把传错的步骤 ID 当成空配置放过。</p>
      *
      * @param instId 流程实例ID
      * @param stepId 生效步骤 ID；为空表示该实例版本的全部步骤
@@ -1139,7 +1227,17 @@ public class ProcessInstanceConfigService {
 
         List<Map<String, Object>> result = new ArrayList<>();
         if (settings == null || settings.isEmpty()) {
-            throw WorkflowBusinessException.instanceStepConfigMissing(instId, procVersion, stepId);
+            // 20261105-chenweihua：拼接项是可选展示内容，但要区分「该版本 0 行配置」与
+            // 「有配置行、只是 stepId 没命中」。只对后者按版本补查一次 stepId 列表
+            // （只查 ID、不带大 JSON，且与首次查询共用归一后的版本口径），
+            // 命中说明传了别的版本或不存在的步骤 ID，仍按 profile 主链路口径报错。
+            if (stepId != null && !stepId.isBlank()
+                    && !stepSettingRepository.listActiveStepIds(modelId, procVersion).isEmpty()) {
+                throw WorkflowBusinessException.instanceStepConfigMissing(instId, procVersion, stepId);
+            }
+            log.warn("实例版本无步骤配置，按无拼接项渲染: instId={}, modelId={}, procVersion={}, stepId={}",
+                    instId, modelId, procVersion, stepId);
+            return result;
         }
         for (StepSetting setting : settings) {
             result.addAll(parseSplicingItems(setting));

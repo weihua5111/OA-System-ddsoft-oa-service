@@ -27,7 +27,7 @@ import java.util.Map;
  *
  * <p>端点清单：
  * <ul>
- *   <li>{@code GET  /get}            —— 单 step 配置（缺失 → 404）</li>
+ *   <li>{@code GET  /get}            —— 单 step 配置（缺失 → 空 VO）</li>
  *   <li>{@code POST /batch-get}      —— 批量加载（缺失 → 列入 emptyStepIds）</li>
  *   <li>{@code GET  /last-updated}   —— 轮询变更检测（毫秒时间戳）</li>
  *   <li>{@code GET  /active-step-ids} —— 列出已配置的 stepId（前端 diff 用）</li>
@@ -57,11 +57,12 @@ public class StepSettingQueryController {
      * 历史代码缺 procVersion 走 findLatest(modelId, stepId) 会跨版本"读错"——同一 stepId 在不同版本
      * 配置不一样时（如 v3 还没配置、v4 已配置），前端打开 v3 看到的是 v4 的数据，误覆盖丢失。
      *
-     * <p>未命中 → HTTP 404（{@code STEP_SETTING_NOT_FOUND}）；前端按"未配置"提示。
+     * <p>20261105-chenweihua：未命中返回 200 + 空 VO，与 batch-get 的 emptyStepIds 同口径；
+     * 「配置行不存在」是编辑器的正常初始态，不能让懒加载 Tab 因 404 中断。
      */
     @GetMapping("/get")
     @Operation(summary = "获取单个 step 配置",
-               description = "按 (modelId, procVersion, stepId) 三元组查询。未命中返回 404 STEP_SETTING_NOT_FOUND。")
+               description = "按 (modelId, procVersion, stepId) 三元组查询；未配置返回空 VO（HTTP 200）。")
     public R<StepSettingVO> getOne(
             @Parameter(description = "流程模型 ID", required = true)
             @RequestParam String modelId,

@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  *
  * <p>职责：
  * <ul>
- *   <li>单 step 查询（{@link #getOne}）：命中 → VO；未命中 → 抛 STEP_SETTING_NOT_FOUND</li>
+ *   <li>单 step 查询（{@link #getOne}）：命中 → VO；未命中 → 空 VO（未配置属正常空态，不报错）</li>
  *   <li>批量查询（{@link #getBatch}）：分"已配置 / 未配置"两组，未配置不报错（前端友好）</li>
  *   <li>最近更新时间（{@link #lastUpdated}）：跨 step 取 MAX(update_time)，毫秒时间戳</li>
  *   <li>PO → VO 转换 + etag 生成</li>
@@ -57,7 +57,7 @@ public class StepSettingQueryApplicationService {
     private final StepSettingCacheService stepSettingCacheService;
 
     /**
-     * 单 step 查询：未命中抛 {@code STEP_SETTING_NOT_FOUND}（HTTP 404）。
+     * 单 step 查询：未命中返回空 VO（HTTP 200）。
      *
      * <p>20260805-P0-fix：按 (modelId, procVersion, stepId) 三元组精确读取。
      * 原签名 {@code getOne(modelId, stepId)} 走 findLatest 会跨版本污染，
@@ -74,6 +74,11 @@ public class StepSettingQueryApplicationService {
     /**
      * 单 step 查询（支持 tab 投影）。
      * 开发时间：2026-09-11 — tab 非空时仅返回对应 Tab 大字段，减小首包。
+     *
+     * <p>20261105-chenweihua：未命中返回空 VO，不再抛 404。
+     * batch-get 已用 emptyStepIds 把「没有配置行」定义为前端友好的正常空态，保存侧
+     * insertOne 也会跳过无内容负载、不落库；唯独单条 get 把它当错误，导致编辑器对
+     * 新建模型（或新增节点）懒加载 Tab 时整页弹错。参数非法仍按 404 处理。
      */
     public StepSettingVO getOne(String modelId, Integer procVersion, String stepId, String tab) {
         if (modelId == null || modelId.isBlank() || procVersion == null || stepId == null || stepId.isBlank()) {
@@ -87,12 +92,27 @@ public class StepSettingQueryApplicationService {
         if (vo == null) {
             Optional<StepSetting> poOpt = repository.findOne(modelId, procVersion, stepId);
             if (poOpt.isEmpty()) {
-                throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
+                // 未配置是正常空态：返回可投影的空 VO，不写负缓存（配置随时可能被首次保存创建）。
+                return emptyVO(modelId, procVersion, stepId);
             }
             vo = toVO(poOpt.get());
             stepSettingCacheService.put(modelId, procVersion, stepId, vo);
         }
         return projectForTab(vo, tab);
+    }
+
+    /**
+     * 20261105-chenweihua：构造「该步骤尚未配置」的空 VO。
+     *
+     * <p>etag 刻意留空，前端据此走 insert 分支；只回填三元组标识，业务列保持 null，
+     * 让编辑器各子组件按自身默认值渲染，避免造出与真实配置无法区分的假数据。
+     */
+    private StepSettingVO emptyVO(String modelId, Integer procVersion, String stepId) {
+        StepSettingVO vo = new StepSettingVO();
+        vo.setModelId(modelId);
+        vo.setVersion(procVersion);
+        vo.setStepId(stepId);
+        return vo;
     }
 
     /**

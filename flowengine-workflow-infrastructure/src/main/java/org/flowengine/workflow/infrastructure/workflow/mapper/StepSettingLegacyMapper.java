@@ -150,6 +150,37 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
     Integer maxProcVersionByModelId(@Param("modelId") String modelId);
 
     /**
+     * 20261105-chenweihua：解析承载指定版本的模型行 ID。
+     *
+     * <p>步骤配置唯一键是 (model_id, proc_version, step_id)，而 fe_wf_model 每个已部署版本
+     * 是独立一行、各有雪花 ID。编辑器 URL 只带最新版本的 definitionId，版本下拉切换时只改
+     * procVersion，两者组合会指向一个根本不存在的物理行（如 V9 的 ID + V8 的版本号）。
+     * 这里按传入 ID 反查 modelKey，再取该 modelKey 下同版本号的模型行，供仓储层统一归一。
+     */
+    @Select("SELECT m2.id FROM fe_wf_model m1 "
+          + "JOIN fe_wf_model m2 ON m2.model_key = m1.model_key "
+          + "  AND m2.proc_version = #{procVersion} AND m2.is_draft = FALSE "
+          + "  AND (m2.del_flag = 0 OR m2.del_flag IS NULL) "
+          + "WHERE m1.id = #{modelId} LIMIT 1")
+    Long selectVersionModelId(@Param("modelId") Long modelId,
+                              @Param("procVersion") Integer procVersion);
+
+    /**
+     * 20261105-chenweihua：模型行已被合并/删除的历史版本，只能从步骤配置表反查真实归属。
+     *
+     * <p>V1/V2 在 fe_wf_model 里没有对应行，但配置挂在同 modelKey 的 V8 模型行下；
+     * 优先返回与传入 ID 一致的那一行，避免把已有配置搬去别的模型 ID。
+     */
+    @Select("SELECT s.model_id FROM fe_wf_step_setting_legacy s "
+          + "JOIN fe_wf_model m1 ON m1.id = #{modelId} "
+          + "JOIN fe_wf_model m2 ON CAST(m2.id AS varchar) = s.model_id AND m2.model_key = m1.model_key "
+          + "WHERE s.proc_version = #{procVersion} AND s.del_flag = 0 "
+          + "ORDER BY CASE WHEN s.model_id = CAST(#{modelId} AS varchar) THEN 0 ELSE 1 END, s.model_id "
+          + "LIMIT 1")
+    String selectVersionModelIdFromSettings(@Param("modelId") Long modelId,
+                                            @Param("procVersion") Integer procVersion);
+
+    /**
      * 插入草稿（PR #2）。
      * <p>用 {@code ON CONFLICT DO NOTHING} 兜底：若 (model_id, proc_version, step_id) 唯一索引上的活跃行已存在则跳过，
      * 避免前端并发保存时主键冲突导致 500。已存在场景由 Service 层转入"更新"分支。

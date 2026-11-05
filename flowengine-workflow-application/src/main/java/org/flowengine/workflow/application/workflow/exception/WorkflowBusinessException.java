@@ -192,11 +192,14 @@ public class WorkflowBusinessException extends RuntimeException {
     }
 
     /**
-     * 500 生效步骤配了，但没配操作按钮。
+     * 500 生效步骤的按钮配置不可用（当前仅用于 JSON 解析失败的配置损坏场景）。
      *
      * <p>20261016-chenweihua：与 {@link #instanceStepConfigMissing} 区分开。
      * 步骤配置行是存在的，缺的是 {@code button_config} 这一列——报错文案要说清是哪一项没配，
      * 否则用户按「没有步骤配置」去排查会走偏。</p>
+     *
+     * <p>20261105-chenweihua：「没配按钮」已改为按空列表渲染，本异常只剩配置损坏这一条路径，
+     * 避免把正常空态误报成服务端故障。</p>
      */
     public static WorkflowBusinessException instanceStepButtonConfigMissing(
             String instId, Integer procVersion, String stepId) {

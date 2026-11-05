@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -38,6 +39,73 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
 
     private final StepSettingLegacyMapper mapper;
 
+    /**
+     * 20261105-chenweihua：一次保存会逐 step 调用写方法，若每次都回表解析版本归属，
+     * 会把一次批量写放大成 N 次额外查询。模型行与版本号的映射在行创建后即固定，
+     * 短 TTL 足以覆盖"刚发布新版本"的窗口。
+     */
+    private static final long VERSION_RESOLVE_TTL_MS = 60_000L;
+    private final ConcurrentHashMap<String, ResolvedModelId> versionResolveCache = new ConcurrentHashMap<>();
+
+    private record ResolvedModelId(String value, long expireAt) {}
+
+    /**
+     * 20261105-chenweihua：把 (modelId, procVersion) 归一到真正承载该版本配置的模型行 ID。
+     *
+     * <p>编辑器切换版本时只改 procVersion，modelId 仍是最新版本那行的 ID；两者组合在
+     * fe_wf_step_setting_legacy 里没有任何行，读会 404、写会在错误的 model_id 下另起一份配置，
+     * 而运行实例始终按自己的 modelid 读，三端口径因此分裂。归一放在仓储层，应用层的
+     * etag / 缓存键 / SSE 事件仍沿用请求原始 modelId，无需改动任何调用方。
+     *
+     * <p>模型行已被合并或删除的历史版本，回退到步骤配置表反查真实归属。
+     */
+    private String resolveModelId(String modelId, Integer procVersion) {
+        if (isBlank(modelId) || procVersion == null || !modelId.chars().allMatch(Character::isDigit)) {
+            return modelId;
+        }
+        String cacheKey = modelId + ':' + procVersion;
+        long now = System.currentTimeMillis();
+        ResolvedModelId cached = versionResolveCache.get(cacheKey);
+        if (cached != null && cached.expireAt() > now) {
+            return cached.value();
+        }
+        long id = Long.parseLong(modelId);
+        Long versionRowId = mapper.selectVersionModelId(id, procVersion);
+        String resolved = versionRowId != null
+                ? String.valueOf(versionRowId)
+                : mapper.selectVersionModelIdFromSettings(id, procVersion);
+        if (isBlank(resolved)) {
+            resolved = modelId;
+        }
+        versionResolveCache.put(cacheKey, new ResolvedModelId(resolved, now + VERSION_RESOLVE_TTL_MS));
+        return resolved;
+    }
+
+    /** 20261105-chenweihua：写路径同步归一物理归属，proc_id 与 model_id 保持同口径。 */
+    private void applyResolvedModelId(StepSetting setting) {
+        if (setting == null || isBlank(setting.getModelId()) || setting.getProcVersion() == null) {
+            return;
+        }
+        String resolved = resolveModelId(setting.getModelId(), setting.getProcVersion());
+        if (!resolved.equals(setting.getModelId())) {
+            setting.setModelId(resolved);
+            setting.setProcId(resolved);
+        }
+    }
+
+    /**
+     * 20261105-chenweihua：复制源按「配置实际挂在哪个模型行」解析，不能套用目标侧的
+     * (modelKey, 版本) 归一 —— 草稿与发布行常共享 modelKey 和版本号，归一会把 src
+     * 折成 tgt，复制退化成自我复制，草稿阶段保存的配置永远带不过来。
+     */
+    private String resolveSourceModelId(String modelId, Integer procVersion) {
+        if (isBlank(modelId) || procVersion == null || !modelId.chars().allMatch(Character::isDigit)) {
+            return modelId;
+        }
+        String resolved = mapper.selectVersionModelIdFromSettings(Long.parseLong(modelId), procVersion);
+        return isBlank(resolved) ? modelId : resolved;
+    }
+
     // ============================================================
     // 单条查询
     // ============================================================
@@ -49,7 +117,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         }
         // 2026-10-16：读路径不再吞异常。返回 empty 只表示"该版本下没有这条步骤配置"，
         // SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
-        StepSettingPO po = mapper.selectByModelVersionAndStepId(modelId, procVersion, stepId);
+        StepSettingPO po = mapper.selectByModelVersionAndStepId(
+                resolveModelId(modelId, procVersion), procVersion, stepId);
         return Optional.ofNullable(toDomain(po));
     }
 
@@ -73,7 +142,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         if (isBlank(modelId) || procVersion == null) return Collections.emptyList();
         // 2026-10-16：读路径不再吞异常。空集合只表示"该版本没有配置任何步骤"，
         // SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
-        List<StepSettingPO> list = mapper.listByModelVersion(modelId, procVersion);
+        List<StepSettingPO> list = mapper.listByModelVersion(
+                resolveModelId(modelId, procVersion), procVersion);
         return toDomainList(list);
     }
 
@@ -89,7 +159,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     public List<StepSetting> listByModelVersionAndStepIds(String modelId, Integer procVersion, List<String> stepIds) {
         if (isBlank(modelId) || procVersion == null) return Collections.emptyList();
         // 2026-10-16：读路径不再吞异常（同 listByModelVersion）。
-        List<StepSettingPO> list = mapper.selectByModelVersionAndStepIds(modelId, procVersion, stepIds);
+        List<StepSettingPO> list = mapper.selectByModelVersionAndStepIds(
+                resolveModelId(modelId, procVersion), procVersion, stepIds);
         return toDomainList(list);
     }
 
@@ -108,7 +179,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     @Override
     public List<String> listActiveStepIds(String modelId, Integer procVersion) {
         if (isBlank(modelId) || procVersion == null) return Collections.emptyList();
-        List<String> list = mapper.listActiveStepIdsByVersion(modelId, procVersion);
+        List<String> list = mapper.listActiveStepIdsByVersion(
+                resolveModelId(modelId, procVersion), procVersion);
         return list == null ? Collections.emptyList() : list;
     }
 
@@ -118,7 +190,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
             return Collections.emptyList();
         }
         // 2026-10-16：读路径不再吞异常（同 listByModelVersion）。
-        List<StepSettingPO> list = mapper.listByModelVersion(modelId, procVersion);
+        List<StepSettingPO> list = mapper.listByModelVersion(
+                resolveModelId(modelId, procVersion), procVersion);
         return toDomainList(list);
     }
 
@@ -133,6 +206,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         if (stepSetting.getProcVersion() == null) stepSetting.setProcVersion(1);
         // 2026-10-13：写路径不再吞异常。返回值 0 只表示"ON CONFLICT DO NOTHING 未插入"
         //（即该 (model_id, proc_version, step_id) 已存在），这是 Service 转更新分支的唯一依据。
+        applyResolvedModelId(stepSetting);
         int n = mapper.insertDraft(toPO(stepSetting));
         log.debug("[StepSetting] insertDraft: modelId={}, procVersion={}, stepId={}, rows={}",
                 stepSetting.getModelId(), stepSetting.getProcVersion(), stepSetting.getStepId(), n);
@@ -144,6 +218,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         if (stepSetting == null || stepSetting.getId() == null) return 0;
         // 2026-10-13：同上，写路径 SQL 异常直接抛出，让 Service 能区分
         // "影响 0 行（并发删除）" 与 "SQL 本身失败"。
+        applyResolvedModelId(stepSetting);
         int n = mapper.updateById(toPO(stepSetting));
         log.debug("[StepSetting] updateById: id={}, stepId={}, rows={}",
                 stepSetting.getId(), stepSetting.getStepId(), n);
@@ -154,6 +229,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     public int batchUpsert(List<StepSetting> stepSettings) {
         if (stepSettings == null || stepSettings.isEmpty()) return 0;
         // 2026-10-13：写路径不再吞异常（与 insertDraft / updateById 一致）。
+        stepSettings.forEach(this::applyResolvedModelId);
         List<StepSettingPO> pos = stepSettings.stream().map(StepSettingRepositoryAdapter::toPO).collect(Collectors.toList());
         int n = mapper.batchUpsert(pos);
         log.debug("[StepSetting] batchUpsert: size={}, rows={}", stepSettings.size(), n);
@@ -165,7 +241,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         if (isBlank(modelId) || procVersion == null || isBlank(stepId)) return 0;
         // 2026-10-16：删路径不再吞异常（同 2026-10-13 写路径口径）。返回 0 只表示
         // "没有匹配到行"，SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
-        int n = mapper.softDelete(modelId, procVersion, stepId);
+        int n = mapper.softDelete(resolveModelId(modelId, procVersion), procVersion, stepId);
         log.debug("[StepSetting] softDelete: modelId={}, procVersion={}, stepId={}, rows={}",
                 modelId, procVersion, stepId, n);
         return n;
@@ -184,7 +260,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     public int hardDeleteByModelVersion(String modelId, Integer procVersion) {
         if (isBlank(modelId) || procVersion == null) return 0;
         // 2026-10-16：删路径不再吞异常（同 softDelete）。
-        int n = mapper.hardDeleteByModelVersion(modelId, procVersion);
+        int n = mapper.hardDeleteByModelVersion(resolveModelId(modelId, procVersion), procVersion);
         log.info("[StepSetting] hardDeleteByModelVersion: modelId={}, procVersion={}, rows={}",
                 modelId, procVersion, n);
         return n;
@@ -200,7 +276,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         }
         // 2026-10-16：复制路径不再吞异常（同软删除口径）。返回 0 只表示"源版本没有可复制的配置"，
         // SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
-        int n = mapper.copyFromVersion(srcModelId, srcProcVersion, targetModelId, targetProcVersion,
+        int n = mapper.copyFromVersion(resolveSourceModelId(srcModelId, srcProcVersion), srcProcVersion,
+                resolveModelId(targetModelId, targetProcVersion), targetProcVersion,
                 operatorId == null ? "system" : operatorId);
         log.info("[StepSetting] copyFromVersion: src=({},{}), tgt=({},{}), operator={}, rows={}",
                 srcModelId, srcProcVersion, targetModelId, targetProcVersion, operatorId, n);
@@ -236,7 +313,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
             return maxUpdateTime(modelId);
         }
         // 2026-10-16：读路径不再吞异常（同 maxProcVersion）。返回 null 只表示"没有配置过"。
-        return mapper.maxUpdateTimeByModelAndVersion(modelId, procVersion);
+        return mapper.maxUpdateTimeByModelAndVersion(
+                resolveModelId(modelId, procVersion), procVersion);
     }
 
     // ============================================================
