@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.SysContractRiskMapper">
+
+    <!--
+      风险统计七数：一次扫描出全部口径，COUNT(*) FILTER 与主表 SysContractInfoMapper.xml 同手法。
+      level/status 均为建表落库的服务端推导值（save 时重算），统计直接按列分组即可与列表逐行一致。
+    -->
+    <select id="selectRiskStats" resultType="org.flowengine.admin.infrastructure.business.mapper.SysContractRiskAggRow$Stats">
+        SELECT
+            COUNT(*)                                                          AS total_risks,
+            COUNT(*) FILTER (WHERE level = 'extreme')                         AS extreme_risks,
+            COUNT(*) FILTER (WHERE level = 'high')                            AS high_risks,
+            COUNT(*) FILTER (WHERE level = 'medium')                          AS medium_risks,
+            COUNT(*) FILTER (WHERE level = 'low')                             AS low_risks,
+            COUNT(*) FILTER (WHERE status = 'resolved')                       AS resolved_risks,
+            COUNT(*) FILTER (WHERE status = 'handling')                       AS handling_risks
+        FROM sys_contract_risk
+        WHERE contract_id = #{contractId}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 按类别分组的风险数；percentage 由调用方在内存按总数补齐，避免比例口径分布两处算 -->
+    <select id="selectDistribution" resultType="org.flowengine.admin.infrastructure.business.mapper.SysContractRiskAggRow$Distribution">
+        SELECT category, COUNT(*) AS count
+        FROM sys_contract_risk
+        WHERE contract_id = #{contractId}
+          AND del_flag = '0'
+        GROUP BY category
+        ORDER BY count DESC
+    </select>
+
+    <!--
+      近 12 月逐月新增/解决数：新增按 create_time、解决按 resolve_date（状态须为已解决），
+      两口径 UNION ALL 后由调用方按月份补 0 并累加 totalRisks。
+      month 取 'YYYY-MM' 与前端折线图横轴一致，跨年也不会排错。
+    -->
+    <select id="selectTrend" resultType="org.flowengine.admin.infrastructure.business.mapper.SysContractRiskAggRow$Trend">
+        SELECT month, SUM(new_count)   AS new_count,
+                      SUM(resolved_count) AS resolved_count
+        FROM (
+            SELECT to_char(create_time, 'YYYY-MM') AS month, 1 AS new_count, 0 AS resolved_count
+            FROM sys_contract_risk
+            WHERE contract_id = #{contractId} AND del_flag = '0' AND create_time &gt;= #{fromDate}
+            UNION ALL
+            SELECT to_char(resolve_date, 'YYYY-MM') AS month, 0 AS new_count, 1 AS resolved_count
+            FROM sys_contract_risk
+            WHERE contract_id = #{contractId} AND del_flag = '0'
+              AND status = 'resolved' AND resolve_date IS NOT NULL AND resolve_date &gt;= #{fromDate}
+        ) t
+        GROUP BY month
+        ORDER BY month
+    </select>
+
+</mapper>

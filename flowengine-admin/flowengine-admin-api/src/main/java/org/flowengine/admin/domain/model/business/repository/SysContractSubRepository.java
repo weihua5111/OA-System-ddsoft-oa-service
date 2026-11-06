@@ -184,7 +184,7 @@ public interface SysContractSubRepository {
     // ==================== 级联清理 ====================
 
     /**
-     * 删除合同时一并逻辑删除九张子表。
+     * 删除合同时一并逻辑删除十三张子表。
      *
      * <p>20261104-chenweihua 必须带 task_comment 与 change_diff：这两张没有 contract_id 的话
      * 就得先查任务ID/变更ID 再 IN 删除，合同多时会踩 IN 长度上限，也会留下孤儿行。</p>

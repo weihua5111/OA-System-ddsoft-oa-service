@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.SysContractDisputeMapper">
+
+    <!--
+      纠纷统计：一次扫描出全部口径，COUNT(*) FILTER 与主表/风险 Mapper 同手法。
+      case_status 为建表校验的码值，统计直接按列分组即可与列表逐行一致；
+      争议金额合计对空表取 0（COALESCE），避免前端渲染 null。
+    -->
+    <select id="selectDisputeStats" resultType="org.flowengine.admin.infrastructure.business.mapper.SysContractDisputeAggRow$Stats">
+        SELECT
+            COUNT(*)                                                          AS total_cases,
+            COUNT(*) FILTER (WHERE case_status = 'negotiating')               AS negotiating_count,
+            COUNT(*) FILTER (WHERE case_status = 'litigating')                AS litigating_count,
+            COUNT(*) FILTER (WHERE case_status = 'arbitrating')               AS arbitrating_count,
+            COUNT(*) FILTER (WHERE case_status = 'closed')                    AS closed_count,
+            COALESCE(SUM(dispute_amount), 0)                                  AS total_dispute_amount
+        FROM sys_contract_dispute
+        WHERE contract_id = #{contractId}
+          AND del_flag = '0'
+    </select>
+
+</mapper>

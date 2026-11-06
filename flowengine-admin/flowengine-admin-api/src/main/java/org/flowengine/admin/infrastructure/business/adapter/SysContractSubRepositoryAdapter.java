@@ -1,20 +1,28 @@
 package org.flowengine.admin.infrastructure.business.adapter;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.admin.domain.model.business.entity.SysContractCaseProgress;
 import org.flowengine.admin.domain.model.business.entity.SysContractChange;
 import org.flowengine.admin.domain.model.business.entity.SysContractChangeDiff;
+import org.flowengine.admin.domain.model.business.entity.SysContractDispute;
+import org.flowengine.admin.domain.model.business.entity.SysContractEvidence;
 import org.flowengine.admin.domain.model.business.entity.SysContractInvoice;
 import org.flowengine.admin.domain.model.business.entity.SysContractPaymentRecord;
+import org.flowengine.admin.domain.model.business.entity.SysContractRisk;
 import org.flowengine.admin.domain.model.business.entity.SysContractSettlement;
 import org.flowengine.admin.domain.model.business.entity.SysContractTask;
 import org.flowengine.admin.domain.model.business.entity.SysContractTaskComment;
 import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrder;
 import org.flowengine.admin.domain.model.business.entity.SysContractWorkOrderReply;
 import org.flowengine.admin.domain.model.business.repository.SysContractSubRepository;
+import org.flowengine.admin.infrastructure.business.mapper.SysContractCaseProgressMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractChangeDiffMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractChangeMapper;
+import org.flowengine.admin.infrastructure.business.mapper.SysContractDisputeMapper;
+import org.flowengine.admin.infrastructure.business.mapper.SysContractEvidenceMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractInvoiceMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractPaymentRecordMapper;
+import org.flowengine.admin.infrastructure.business.mapper.SysContractRiskMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractSettlementMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractTaskCommentMapper;
 import org.flowengine.admin.infrastructure.business.mapper.SysContractTaskMapper;
@@ -64,6 +72,12 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
     private final SysContractChangeDiffMapper changeDiffMapper;
     private final SysContractSettlementMapper settlementMapper;
     private final SysContractPaymentRecordMapper paymentRecordMapper;
+    /** 风险域：sys_contract_risk（Tab9） */
+    private final SysContractRiskMapper riskMapper;
+    /** 纠纷域：sys_contract_dispute / sys_contract_evidence / sys_contract_case_progress（Tab23） */
+    private final SysContractDisputeMapper disputeMapper;
+    private final SysContractEvidenceMapper evidenceMapper;
+    private final SysContractCaseProgressMapper caseProgressMapper;
 
     public SysContractSubRepositoryAdapter(SysContractInvoiceMapper invoiceMapper,
                                            SysContractTaskMapper taskMapper,
@@ -73,7 +87,11 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
                                            SysContractChangeMapper changeMapper,
                                            SysContractChangeDiffMapper changeDiffMapper,
                                            SysContractSettlementMapper settlementMapper,
-                                           SysContractPaymentRecordMapper paymentRecordMapper) {
+                                           SysContractPaymentRecordMapper paymentRecordMapper,
+                                           SysContractRiskMapper riskMapper,
+                                           SysContractDisputeMapper disputeMapper,
+                                           SysContractEvidenceMapper evidenceMapper,
+                                           SysContractCaseProgressMapper caseProgressMapper) {
         this.invoiceMapper = invoiceMapper;
         this.taskMapper = taskMapper;
         this.taskCommentMapper = taskCommentMapper;
@@ -83,6 +101,10 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
         this.changeDiffMapper = changeDiffMapper;
         this.settlementMapper = settlementMapper;
         this.paymentRecordMapper = paymentRecordMapper;
+        this.riskMapper = riskMapper;
+        this.disputeMapper = disputeMapper;
+        this.evidenceMapper = evidenceMapper;
+        this.caseProgressMapper = caseProgressMapper;
     }
 
     // ==================== 发票 ====================
@@ -533,5 +555,15 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
             .in(SysContractSettlement::getContractId, contractIds));
         paymentRecordMapper.delete(Wrappers.<SysContractPaymentRecord>lambdaQuery()
             .in(SysContractPaymentRecord::getContractId, contractIds));
+        // Tab9 风险：按合同ID直接清
+        riskMapper.delete(Wrappers.<SysContractRisk>lambdaQuery()
+            .in(SysContractRisk::getContractId, contractIds));
+        // Tab23 纠纷：证据/进度都冗余了 contract_id，一并带走
+        disputeMapper.delete(Wrappers.<SysContractDispute>lambdaQuery()
+            .in(SysContractDispute::getContractId, contractIds));
+        evidenceMapper.delete(Wrappers.<SysContractEvidence>lambdaQuery()
+            .in(SysContractEvidence::getContractId, contractIds));
+        caseProgressMapper.delete(Wrappers.<SysContractCaseProgress>lambdaQuery()
+            .in(SysContractCaseProgress::getContractId, contractIds));
     }
 }
