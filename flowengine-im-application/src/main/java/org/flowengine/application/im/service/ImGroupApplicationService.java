@@ -46,4 +46,11 @@ public interface ImGroupApplicationService {
     List<GroupDTO.GroupMemberDTO> getAppendGroupUser(String groupId);
 
     void leaveGroup(String groupId);
+
+    /**
+     * 20261106-chenweihua：@所有人权限判定（仅群主或管理员可@所有人）。
+     * 发送链路已有明确操作者 ID，故按显式 userId 判定，不依赖 Sa-Token 上下文，
+     * 便于异步/桥接路径复用同一口径。
+     */
+    boolean canMentionAll(String groupId, String userId);
 }

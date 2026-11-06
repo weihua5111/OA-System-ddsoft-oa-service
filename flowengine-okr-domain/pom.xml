@@ -29,6 +29,13 @@
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-annotations-jakarta</artifactId>
         </dependency>
+        <!-- 20261106-chenweihua：@Translation 展示字段（ownerName 等）需要翻译注解与 TransConstant。
+             经 flowengine-domain → flowengine-system 本已传递可用，但直接 import 就直接声明，
+             不依赖上游恰好传递（system 模块哪天不再依赖 translation，本模块会莫名编译不过）。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-translation</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

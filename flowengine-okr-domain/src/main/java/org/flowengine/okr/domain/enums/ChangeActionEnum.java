@@ -42,12 +42,19 @@ public enum ChangeActionEnum {
         return label;
     }
 
+    /**
+     * 按 code 取枚举，<b>取不到返回 null</b>。
+     *
+     * <p>20261106-chenweihua：原来兜底返回 UPDATE。留痕的动作是「这条记录属于哪一类」的
+     * 检索依据，把拼错的动作静默写成「修改」，复盘时按「放弃」筛就永远筛不到，
+     * 而且没人会发现——错误数据比缺失数据更难纠正。交由调用方在边界上明确拒绝。
+     */
     public static ChangeActionEnum ofCode(String code) {
         for (ChangeActionEnum item : values()) {
             if (item.code.equals(code)) {
                 return item;
             }
         }
-        return UPDATE;
+        return null;
     }
 }

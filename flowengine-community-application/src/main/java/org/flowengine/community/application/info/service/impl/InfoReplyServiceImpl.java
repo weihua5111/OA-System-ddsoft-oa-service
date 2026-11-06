@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.community.application.info.dto.InfoAuditDTO;
 import org.flowengine.community.application.info.dto.InfoReplySaveDTO;
 import org.flowengine.community.application.info.dto.InfoReplyVO;
@@ -15,6 +16,7 @@ import org.flowengine.community.infrastructure.info.mapper.InfoArticleMapper;
 import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyContentMapper;
 import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyMapper;
 import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyLikeMapper;
+import org.flowengine.community.infrastructure.info.persistence.InfoArticlePO;
 import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyLikePO;
 import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyContentPO;
 import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyPO;
@@ -44,11 +46,17 @@ public class InfoReplyServiceImpl implements InfoReplyService {
     private final InfoArticleMapper articleMapper;
     private final InfoArticleReplyLikeMapper replyLikeMapper;
 
+    /** 评论关闭标志（info_article.comment_switch：0开 1关） */
+    private static final String COMMENT_CLOSED = "1";
+
     /** 单页最大条数 */
     private static final int MAX_PAGE_SIZE = 100;
 
     /** 审核状态：0待审 1通过 2拒绝 */
     private static final String AUDIT_APPROVED = "1";
+
+    /** 单个一级回复挂载的二级子回复上限 */
+    private static final int MAX_CHILDREN_PER_REPLY = 500;
 
     @Override
     @Transactional(readOnly = true)
@@ -58,7 +66,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
 
         // 一级回复分页：replyId 传空串标识只查一级
         Map<String, Object> params = new HashMap<>();
-        params.put("articleId", articleId);
+        params.put("articleId", articleKey(articleId));
         params.put("replyId", "");
         params.put("auditStatus", AUDIT_APPROVED);
         params.put("currentUserId", StrUtil.blankToDefault(currentUserId, ""));
@@ -67,10 +75,17 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         List<Map<String, Object>> rows = replyMapper.selectReplyPage(params);
         long total = replyMapper.selectReplyPageCount(params);
 
-        // 组装一级回复并批量挂载其二级子回复（回复量有限，直接全查避免深分页）
+        // 一级回复挂子回复：整页的子回复一次查完再按父级分组。
+        // 原先每个一级回复各发一次查询，pageSize=20 就是 20 次数据库往返。
+        List<String> parentKeys = rows.stream()
+            .map(row -> toLong(row.get("id")))
+            .filter(Objects::nonNull)
+            .map(String::valueOf)
+            .toList();
+        Map<String, List<InfoReplyVO>> childrenByParent = findChildren(articleId, parentKeys, currentUserId);
         List<InfoReplyVO> list = rows.stream().map(row -> {
             InfoReplyVO vo = toVO(row);
-            vo.setReplyChildren(findChildren(articleId, vo.getId(), currentUserId));
+            vo.setReplyChildren(childrenByParent.getOrDefault(String.valueOf(vo.getId()), List.of()));
             return vo;
         }).collect(Collectors.toList());
 
@@ -101,6 +116,16 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         // 回复正文必填校验（纯文本与富文本二选一）
         if (StrUtil.isBlank(dto.getContent()) && StrUtil.isBlank(dto.getHandlerContent())) {
             throw new ServiceException("回复内容不能为空");
+        }
+        // 评论开关（0开 1关）原先只在发布表单里存，回复链路没读过：
+        // 文章作者关了评论，别人照样能发，且计数会一起涨上去，所以在这里收口。
+        // 顺带补齐文章存在性校验——原来对已删除文章也能插回复，comment_count 会被脏加。
+        InfoArticlePO article = articleMapper.selectById(dto.getArticleId());
+        if (article == null) {
+            throw new ServiceException("文章不存在或已删除");
+        }
+        if (COMMENT_CLOSED.equals(article.getCommentSwitch())) {
+            throw new ServiceException("该文章已关闭评论");
         }
         Long id = IdUtil.getSnowflakeNextId();
         InfoArticleReplyPO reply = new InfoArticleReplyPO();
@@ -178,11 +203,48 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         if (reply == null) {
             throw new ServiceException("回复不存在或已删除");
         }
+        if (!"0".equals(flag) && !"1".equals(flag)) {
+            throw new ServiceException("采纳标志只能为 1（采纳）或 0（取消采纳）");
+        }
+        // 采纳是「文章作者对自己文章下的回复做处置」，管理员可代为处置。
+        // 接口注释写着这条规则，Service 却一行没判，等于任何登录用户都能把别人文章的最佳回复改掉。
+        InfoArticlePO article = findArticleQuietly(reply.getArticleId());
+        boolean isAuthor = article != null && Objects.equals(article.getUserId(), operatorId);
+        if (!isAuthor && !isContentAdmin()) {
+            throw new ServiceException("只有文章作者可以采纳该回复");
+        }
         InfoArticleReplyPO update = new InfoArticleReplyPO();
         update.setId(id);
         update.setIsAcception(flag);
         fillUpdate(update, operatorId);
         replyMapper.updateById(update);
+    }
+
+    /**
+     * 按回复上的 article_id（varchar）回查文章。
+     * <p>历史脏值（非数字）不参与权限判定，交给调用方按「查不到文章」处理，
+     * 避免一条脏 article_id 让接口整条 500。</p>
+     */
+    private InfoArticlePO findArticleQuietly(String articleId) {
+        Long id = toLongId(articleId);
+        return id == null ? null : articleMapper.selectById(id);
+    }
+
+    /** varchar 主键值安全转 Long：空白与历史脏值返回 null */
+    private static Long toLongId(String rawId) {
+        if (StrUtil.isBlank(rawId)) {
+            return null;
+        }
+        try {
+            return Long.valueOf(rawId.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** 内容管理员判定，与 InfoArticleServiceImpl / InfoManageController 同一口径 */
+    private static boolean isContentAdmin() {
+        return LoginHelper.isLogin() && (LoginHelper.isAdmin() || LoginHelper.isTenantAdmin());
     }
 
     @Override
@@ -239,17 +301,39 @@ public class InfoReplyServiceImpl implements InfoReplyService {
 
     // ==================== 私有辅助方法 ====================
 
-    /** 查询某一级回复的二级子回复（按创建时间正序） */
-    private List<InfoReplyVO> findChildren(Long articleId, Long parentId, String currentUserId) {
+    /**
+     * 一次取回本页所有一级回复的子回复，按父级分组。
+     *
+     * @param parentKeys 一级回复 ID 的字符串形态（reply_id 列是 varchar，绑 Long 会让 PG 报 varchar = bigint）
+     */
+    private Map<String, List<InfoReplyVO>> findChildren(Long articleId, List<String> parentKeys, String currentUserId) {
+        if (parentKeys.isEmpty()) {
+            return Map.of();
+        }
         Map<String, Object> params = new HashMap<>();
-        params.put("articleId", articleId);
-        params.put("replyId", String.valueOf(parentId));
+        params.put("articleId", articleKey(articleId));
+        params.put("replyIds", parentKeys);
         params.put("auditStatus", AUDIT_APPROVED);
         params.put("currentUserId", StrUtil.blankToDefault(currentUserId, ""));
         params.put("offset", 0);
-        params.put("limit", 500);
-        List<Map<String, Object>> rows = replyMapper.selectReplyPage(params);
-        return rows.stream().map(this::toVO).collect(Collectors.toList());
+        // 口径与逐条查询时一致：每个父级最多 500 条，合并成一条 SQL 后按父级数放大总量
+        params.put("limit", parentKeys.size() * MAX_CHILDREN_PER_REPLY);
+        Map<String, List<InfoReplyVO>> grouped = new HashMap<>();
+        for (Map<String, Object> row : replyMapper.selectReplyPage(params)) {
+            Object rawParentId = row.get("reply_id");
+            String parentId = rawParentId == null ? "" : StrUtil.trimToEmpty(String.valueOf(rawParentId));
+            // 历史上 reply_id 允许写入非数字脏值：归不到任何父级就丢掉这一条，不该让整页评论 500
+            if (parentId.isEmpty() || !parentKeys.contains(parentId)) {
+                continue;
+            }
+            grouped.computeIfAbsent(parentId, key -> new ArrayList<>()).add(toVO(row));
+        }
+        return grouped;
+    }
+
+    /** info_article_reply.article_id 是 varchar，Long 直接进 Map 会让 PG 报「varchar = bigint」 */
+    private static String articleKey(Long articleId) {
+        return articleId == null ? "" : String.valueOf(articleId);
     }
 
     /** 行数据(Map) -> 展示VO（键为列名下划线命名） */
@@ -311,7 +395,11 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         return o == null ? 0 : Integer.valueOf(o.toString());
     }
 
+    /** PG 驱动对 timestamp 返回 java.sql.Timestamp，只认 LocalDateTime 会把评论时间静默丢成空 */
     private static LocalDateTime toLocalDateTime(Object o) {
-        return o instanceof LocalDateTime ? (LocalDateTime) o : null;
+        if (o instanceof LocalDateTime time) {
+            return time;
+        }
+        return o instanceof java.sql.Timestamp ts ? ts.toLocalDateTime() : null;
     }
 }

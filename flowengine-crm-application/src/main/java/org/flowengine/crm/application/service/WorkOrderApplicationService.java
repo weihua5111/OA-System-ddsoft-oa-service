@@ -7,6 +7,8 @@ import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CrmApprovalFlowCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.cmd.CrmDocDetailCmd;
 import org.flowengine.crm.application.cmd.WorkOrderCmd;
 import org.flowengine.crm.application.cmd.WorkOrderFinishCmd;
@@ -72,16 +74,20 @@ public class WorkOrderApplicationService {
      * 工单分页。
      * 20261026-chenweihua：pageSize 强制收敛到 200 —— 不设上限的话
      * 一次误操作就能把几十万行工单全查出来拖垮数据库。
+     * 20261106-chenweihua（审计 C-2 / M-4）：工单的归属在两个列上（发起人 creator_id、
+     * 受理人 handler_id），所以口径写进 visibleToId 由仓储拼成 (creator_id=? OR handler_id=?)；
+     * 前端三个页签走各自的显式列（我发起的→creatorId，我处理的→handlerId），
+     * 显式条件优先于口径，见 CrmDataScopeResolver 规则一。
      */
     public PageResult<FeCrmWorkOrder> page(int pageNum, int pageSize, WorkOrderQuery query) {
         int safePageNum = Math.max(pageNum, 1);
         int safePageSize = pageSize <= 0 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
-        return workOrderRepository.selectPage(safePageNum, safePageSize, query);
+        return workOrderRepository.selectPage(safePageNum, safePageSize, applyOwnerScope(query));
     }
 
     /** 工单列表（下拉选择用），条数上限 200 */
     public List<FeCrmWorkOrder> list(WorkOrderQuery query) {
-        List<FeCrmWorkOrder> list = workOrderRepository.selectList(query);
+        List<FeCrmWorkOrder> list = workOrderRepository.selectList(applyOwnerScope(query));
         return list.size() > MAX_LIST_SIZE ? list.subList(0, MAX_LIST_SIZE) : list;
     }
 
@@ -352,7 +358,39 @@ public class WorkOrderApplicationService {
         if (exist == null) {
             throw new ServiceException("工单不存在或已删除");
         }
+        // 20261106-chenweihua（审计 C-2）：受理人算第二归属位 —— 售后与发起部门常不在同一个部门，
+        // 只按发起人收口会把「接单→处理→完结」这条链路整个挡掉。
+        CrmScopeGuard.assertScope(exist, "工单",
+                FeCrmWorkOrder::getId, FeCrmWorkOrder::getCreatorId, FeCrmWorkOrder::getHandlerId,
+                FeCrmWorkOrder::getDeptId, null, null);
         return exist;
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）。
+     *
+     * <p>归属写进 visibleToId 而不是 ownerId：工单「算我的」有两个列（我发起的 / 我处理的），
+     * 单列槽表达不出来，此前那个 ownerId 名义上是归属、实现上偷偷映射到处理人，
+     * 于是「我发起的」根本筛不出来，未分配处理人的工单还会在收敛后直接消失。
+     *
+     * <p>页签或筛选里已经点名了某个发起人/受理人时按「显式条件优先」放行收敛 ——
+     * 主管要查下属处理的工单，本来就是数据权限之外的正常用法，不该被默认口径挡成空集。
+     */
+    private WorkOrderQuery applyOwnerScope(WorkOrderQuery query) {
+        WorkOrderQuery effective = query == null ? new WorkOrderQuery() : query;
+        boolean explicitPersonFilter = effective.getCreatorId() != null || effective.getHandlerId() != null;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getVisibleToId,
+                effective::setVisibleToId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true,
+                explicitPersonFilter);
+        return effective;
     }
 
     /** 当前登录人；定时任务 / 免登链路取不到时返回 null */

@@ -25,6 +25,28 @@ public class WorkOrderExportRowProvider extends AbstractCrmExportRowProvider<Wor
 
     @Override
     protected PageResult<?> loadPage(WorkOrderQuery query, int pageNum, int pageSize) {
+        applyOwnerScope(query);
         return workOrderRepository.selectPage(pageNum, pageSize, query);
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2），口径与工单应用服务一致。
+     *
+     * <p>20261106-chenweihua：页面上看不到的工单不能出现在导出文件里。
+     * 点名了发起人/受理人的筛选（页签或主管查下属）同样豁免，理由见应用服务。
+     */
+    private void applyOwnerScope(WorkOrderQuery query) {
+        boolean explicitPersonFilter = query.getCreatorId() != null || query.getHandlerId() != null;
+        CrmDataScopeResolver.resolve(
+                query.getScope(),
+                query::getVisibleToId,
+                query::setVisibleToId,
+                query::getDeptId,
+                query::setDeptId,
+                null,
+                null,
+                true,
+                true,
+                explicitPersonFilter);
     }
 }

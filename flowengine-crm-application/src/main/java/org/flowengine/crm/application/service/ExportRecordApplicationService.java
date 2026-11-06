@@ -9,6 +9,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.ExportRecordCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmExportRecord;
 import org.flowengine.crm.domain.enums.RecordProcessStatusEnum;
@@ -48,13 +49,36 @@ public class ExportRecordApplicationService {
 
     /** 分页查导出记录 */
     public PageResult<FeCrmExportRecord> page(int pageNum, int pageSize, ExportRecordQuery query) {
-        return exportRecordRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+        return exportRecordRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize),
+                applyOwnerScope(query));
     }
 
     /** 查导出记录列表（下拉选择用） */
     public List<FeCrmExportRecord> list(ExportRecordQuery query) {
-        List<FeCrmExportRecord> rows = exportRecordRepository.selectList(query);
+        List<FeCrmExportRecord> rows = exportRecordRepository.selectList(applyOwnerScope(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）：导出记录用 creator_id 记「谁发起的」，口径写进 creatorId。
+     *
+     * <p>20261106-chenweihua（审计 C-2）：只收列表，不给 update/detail 加行级守卫 ——
+     * 导出记录的进度、成功、失败是**异步导出任务**在回填的，那条线程不一定带得上登录态，
+     * 加了守卫会把正在跑的导出任务挡在自己的记录外面。
+     */
+    private ExportRecordQuery applyOwnerScope(ExportRecordQuery query) {
+        ExportRecordQuery effective = query == null ? new ExportRecordQuery() : query;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getCreatorId,
+                effective::setCreatorId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true);
+        return effective;
     }
 
     /** 导出记录详情 */

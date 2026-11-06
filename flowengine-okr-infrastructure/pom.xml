@@ -35,6 +35,26 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <!-- 20261106-chenweihua：补测试依赖。此前本模块零测试，
+             根 pom 的 surefire 配了 groups/excludedGroups，没有 JUnit 引擎时
+             直接报 "groups/excludedGroups require ... engine on classpath" 而构建失败。
+             与同域其余三个模块保持一致的写法（排除 vintage 引擎）。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

@@ -6,7 +6,9 @@ import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.repository.OkrDeptScopeRepository;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 测试用数据权限构造器。
@@ -87,7 +89,17 @@ final class Scopes {
     }
 
     /** 测试不查库，部门解析端口给个空实现 */
-    private static final OkrDeptScopeRepository NO_OP_DEPT_SCOPE = deptId -> List.of();
+    private static final OkrDeptScopeRepository NO_OP_DEPT_SCOPE = new OkrDeptScopeRepository() {
+        @Override
+        public List<Long> resolveDeptIds(Long deptId) {
+            return List.of();
+        }
+
+        @Override
+        public Map<Long, String> mapNames(Collection<Long> deptIds) {
+            return Map.of();
+        }
+    };
 
     /**
      * 空实现的目标仓库，供「本类不关心目标」的服务构造使用。

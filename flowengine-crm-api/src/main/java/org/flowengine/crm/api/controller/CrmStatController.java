@@ -14,6 +14,7 @@ import org.flowengine.crm.api.vo.CrmBizComprehensiveVO;
 import org.flowengine.crm.api.vo.CrmBizGrowthVO;
 import org.flowengine.crm.api.vo.CrmCommissionVO;
 import org.flowengine.crm.api.vo.CrmDealRateVO;
+import org.flowengine.crm.api.vo.CrmFinanceAnalysisVO;
 import org.flowengine.crm.api.vo.CrmRankVO;
 import org.flowengine.crm.api.vo.CrmReportVO;
 import org.flowengine.crm.api.vo.CrmSummaryVO;
@@ -175,6 +176,20 @@ public class CrmStatController {
                                                             @RequestParam(required = false) Long deptId,
                                                             @RequestParam(required = false) Long ownerId) {
         return R.ok(statService.bizComprehensive(metric, dateStart, dateEnd, deptId, ownerId));
+    }
+
+    /**
+     * 财务数据分析（按年 × 按月，成交金额 / 销售成本 / 销售利润三系列）。
+     *
+     * <p>20261106-chenweihua：原型《财务数据分析》此前是静态示例数据（BP-13 未覆盖），
+     * 口径与《业务综合统计》的三个金额指标同源。
+     */
+    @SaCheckPermission("crm:stat:view")
+    @GetMapping("/finance-analysis")
+    public R<List<CrmFinanceAnalysisVO>> financeAnalysis(@RequestParam(required = false) Integer year,
+                                                          @RequestParam(required = false) Long deptId,
+                                                          @RequestParam(required = false) Long ownerId) {
+        return R.ok(statService.financeAnalysis(year, deptId, ownerId));
     }
 
     /**

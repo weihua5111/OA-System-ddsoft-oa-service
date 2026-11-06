@@ -4,6 +4,7 @@ import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 
@@ -22,6 +23,8 @@ public interface ImMessageConverter {
     @Mapping(target = "extendData", source = "extData")
     @Mapping(target = "createTime", source = "sendTime")
     @Mapping(target = "status", source = "readStatus")
+    @Mapping(target = "atUserIds", source = "atUserIds", qualifiedByName = "splitAtUserIds")
+    @Mapping(target = "atAll", source = "atAll", qualifiedByName = "toAtAllFlag")
     ImMessage toEntity(ImMessagePO po);
 
     @Mapping(target = "fromUserName", source = "fromUsername")
@@ -30,9 +33,31 @@ public interface ImMessageConverter {
     @Mapping(target = "extData", source = "extendData")
     @Mapping(target = "sendTime", source = "createTime")
     @Mapping(target = "readStatus", source = "status")
+    @Mapping(target = "atUserIds", source = "atUserIds", qualifiedByName = "joinAtUserIds")
+    @Mapping(target = "atAll", source = "atAll", qualifiedByName = "toAtAllColumn")
     ImMessagePO toPO(ImMessage entity);
 
     List<ImMessage> toEntityList(List<ImMessagePO> poList);
 
     List<ImMessagePO> toPOList(List<ImMessage> entityList);
+
+    @Named("joinAtUserIds")
+    default String joinAtUserIds(List<String> atUserIds) {
+        return ImMessageAtFieldCodec.joinAtUserIds(atUserIds);
+    }
+
+    @Named("splitAtUserIds")
+    default List<String> splitAtUserIds(String atUserIds) {
+        return ImMessageAtFieldCodec.splitAtUserIds(atUserIds);
+    }
+
+    @Named("toAtAllFlag")
+    default boolean toAtAllFlag(Integer atAll) {
+        return ImMessageAtFieldCodec.toAtAllFlag(atAll);
+    }
+
+    @Named("toAtAllColumn")
+    default Integer toAtAllColumn(boolean atAll) {
+        return ImMessageAtFieldCodec.toAtAllColumn(atAll);
+    }
 }

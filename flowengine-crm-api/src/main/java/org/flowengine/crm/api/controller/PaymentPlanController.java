@@ -53,11 +53,15 @@ public class PaymentPlanController {
         return R.ok(paymentPlanService.list(query));
     }
 
-    /** 逾期计划：计划日期已过且仍是待回款/部分回款 */
+    /**
+     * 逾期计划：计划日期已过且仍是待回款/部分回款。
+     * 20261106-chenweihua（审计 B5）：接同一份可选筛选条件（scope/ownerId/deptId），
+     * 视图之间不能一个收敛一个不收敛 —— 契约 §2.2 要求所有列表接口都接受 scope。
+     */
     @SaCheckPermission("crm:payment-plan:list")
     @GetMapping("/overdue")
-    public R<List<FeCrmPaymentPlan>> overdue() {
-        return R.ok(paymentPlanService.overdue());
+    public R<List<FeCrmPaymentPlan>> overdue(PaymentPlanQuery query) {
+        return R.ok(paymentPlanService.overdue(query));
     }
 
     /** 回款计划详情 */

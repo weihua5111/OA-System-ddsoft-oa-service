@@ -9,6 +9,7 @@ import org.flowengine.crm.application.cmd.CustomerCareCmd;
 import org.flowengine.crm.application.cmd.CustomerCareHandleCmd;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmContact;
+import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.entity.FeCrmCustomerCare;
 import org.flowengine.crm.domain.enums.BlessingSendStatusEnum;
 import org.flowengine.crm.domain.enums.CustomerCareStatusEnum;
@@ -16,6 +17,9 @@ import org.flowengine.crm.domain.enums.CustomerCareTypeEnum;
 import org.flowengine.crm.domain.query.CustomerCareQuery;
 import org.flowengine.crm.domain.repository.FeCrmContactRepository;
 import org.flowengine.crm.domain.repository.FeCrmCustomerCareRepository;
+import org.flowengine.crm.domain.repository.FeCrmCustomerRepository;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.support.CrmCareExpiry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,9 +42,9 @@ import java.util.Set;
  * 「生日落在本月且今天已过生日」由仓储层翻译成过滤条件、由本层翻译成出参状态，
  * 两边用同一个判定口径（领域层的 CrmCareExpiry），否则会出现「筛出来的和显示的对不上」。
  *
- * <p><b>列表不按登录人收敛</b>：本表没有归属人列（见 CustomerCareQuery 的说明），
- * 无法按「谁负责这条关怀」过滤；按创建人收敛又会把别人录入、自己该处理的提醒藏掉，
- * 所以这里不过滤 —— 要真正按人收敛，得先给表补归属列。
+ * <p><b>列表按登录人收敛</b>（20261106-chenweihua 补）：本表原先没有归属列，
+ * 提醒「归谁」无列可筛，只能全量放出去；现在归属从关联客户冗余成 owner_id / dept_id 两列，
+ * 口径与客户域同一份实现（见 CrmDataScopeResolver），建单与改单时同步刷新。
  */
 @Slf4j
 /**
@@ -60,6 +64,13 @@ public class CustomerCareApplicationService {
      * 只注入 Repository 端口（规范 R4）。
      */
     private final FeCrmContactRepository contactRepository;
+
+    /**
+     * 客户仓储。
+     * 20261106-chenweihua（审计 C-2）：关怀的归属要从关联客户继承（客户归谁，提醒就归谁），
+     * 建单/改单时把 owner_id、dept_id 冗余进本表，查询期不再回表。
+     */
+    private final FeCrmCustomerRepository customerRepository;
 
     /** 分页上限：超过这个条数的翻页请求一律截断，避免一次拉爆内存 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -88,14 +99,14 @@ public class CustomerCareApplicationService {
     /** 分页查客户关怀 */
     public PageResult<FeCrmCustomerCare> page(int pageNum, int pageSize, CustomerCareQuery query) {
         PageResult<FeCrmCustomerCare> result = customerCareRepository.selectPage(
-                normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+                normalizePageNum(pageNum), normalizePageSize(pageSize), applyOwnerScope(query));
         markExpired(result.getRows());
         return result;
     }
 
     /** 查客户关怀列表（下拉选择用） */
     public List<FeCrmCustomerCare> list(CustomerCareQuery query) {
-        List<FeCrmCustomerCare> rows = customerCareRepository.selectList(query);
+        List<FeCrmCustomerCare> rows = customerCareRepository.selectList(applyOwnerScope(query));
         markExpired(rows);
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
@@ -132,6 +143,7 @@ public class CustomerCareApplicationService {
         care.setWishContent(cmd.getWishContent());
         care.setSendChannel(cmd.getSendChannel());
         care.setRemark(cmd.getRemark());
+        inheritOwnership(care);
         fillAuditFields(care);
         customerCareRepository.insert(care);
         return care.getId();
@@ -176,6 +188,7 @@ public class CustomerCareApplicationService {
             care.setRemark(cmd.getRemark());
         }
         care.setUpdateBy(currentUserId());
+        inheritOwnership(care);
         customerCareRepository.update(care);
     }
 
@@ -312,7 +325,47 @@ public class CustomerCareApplicationService {
         if (care == null) {
             throw new ServiceException("客户关怀不存在或已删除");
         }
+        // 20261106-chenweihua（审计 C-2）：列表收敛之后，按 id 的单条操作必须同样收口，
+        // 否则缝只是从「看得见改得动」挪到「看不见但照样改得动」。
+        CrmScopeGuard.assertScope(care, "客户关怀",
+                FeCrmCustomerCare::getId, FeCrmCustomerCare::getOwnerId, FeCrmCustomerCare::getDeptId,
+                null, null);
         return care;
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）。
+     *
+     * <p>20261106-chenweihua：本轮之前这里没有收敛，因为表里根本没有归属列；
+     * 列补上之后接入口径解析器，口径与客户/订单等域保持同一份实现。
+     */
+    private CustomerCareQuery applyOwnerScope(CustomerCareQuery query) {
+        CustomerCareQuery effective = query == null ? new CustomerCareQuery() : query;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getOwnerId,
+                effective::setOwnerId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true);
+        return effective;
+    }
+
+    /**
+     * 归属从关联客户继承。
+     *
+     * <p>20261106-chenweihua：客户被转移或释放到公海时这里会跟着刷新 ——
+     * 关怀提醒「归谁」本来就是「客户归谁」，两边长期不一致就会出现
+     * 「客户早不在我名下了，生日提醒还挂在我的待办里」。
+     * 公海客户没有归属人，两列一起清空，非超管自然看不到，这是预期行为。
+     */
+    private void inheritOwnership(FeCrmCustomerCare care) {
+        FeCrmCustomer customer = care.getCustomerId() == null ? null : customerRepository.selectById(care.getCustomerId());
+        care.setOwnerId(customer == null ? null : customer.getOwnerId());
+        care.setDeptId(customer == null ? null : customer.getDeptId());
     }
 
     /**

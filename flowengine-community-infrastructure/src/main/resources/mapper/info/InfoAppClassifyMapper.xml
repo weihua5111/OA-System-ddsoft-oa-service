@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.info.mapper.InfoAppClassifyMapper">
+
+    <!--
+      应用分类节点名称批量回查。
+      信息栏目的唯一口径是信息系统配置里的【新建文章栏目配置】，它存的就是这张表的节点 id，
+      文章表 column_id / class_id 因此也是这套 id；列是 varchar、节点 id 是 bigint，
+      所以调用方先把 id 转成 Long 再传进来（非数字的历史脏值由调用方过滤），
+      避免 PG 报「operator does not exist: bigint = character varying」。
+      ids 由调用方保证非空，空集合会拼出非法的 IN ()，故这里不做空集合分支。
+    -->
+    <select id="selectNamesByIds" resultType="java.util.Map">
+        SELECT id, name
+        FROM sys_app_classify
+        WHERE del_flag = '0'
+          AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+</mapper>

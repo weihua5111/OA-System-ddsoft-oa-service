@@ -25,6 +25,11 @@ public class ImChatSession implements Serializable {
     private String sessionName;
     private String avatar;
     private Integer unreadCount;
+    /**
+     * 20261106-chenweihua：本会话未读@我条数。
+     * 与 unreadCount 独立：前者是「有人@我」红点，后者是未读条数，两者的清零时机不同。
+     */
+    private Integer mentionUnread;
     private String lastMessageId;
     private String lastMessageContent;
     private String lastMessageType;
@@ -131,6 +136,8 @@ public class ImChatSession implements Serializable {
     public String getToUserPhoto() { return targetAvatar; }
     public String getGroupId() { return chatType != null && chatType == 1 ? sessionId : null; }
     public int getUnRead() { return unreadCount != null ? unreadCount : 0; }
+    public int getMentionUnread() { return mentionUnread != null ? mentionUnread : 0; }
+    public void setMentionUnread(Integer mentionUnread) { this.mentionUnread = mentionUnread; }
     public boolean isTop() { return topStatus != null && topStatus == 1; }
     public boolean isNotDisturb() { return muteStatus != null && muteStatus == 1; }
     public boolean isShow() { return showStatus == null || showStatus == 1; }

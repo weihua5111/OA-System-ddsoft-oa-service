@@ -7,10 +7,12 @@ import org.flowengine.okr.domain.entity.FeOkrBlocker;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.enums.BlockerStatusEnum;
+import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
@@ -32,6 +34,12 @@ import java.util.Set;
  * <p><b>为什么单独维护 escalated 列</b>：升级后可能被撤回，撤回时若靠 escalate_to 是否为空
  * 来推断「是否升级过」，这段历史就永久消失了。而「这个 KR 曾经升级过阻塞」正是复盘与
  * 复盘后追责时最该看到的信息，因此升级标记一旦置位就不再回落。
+ *
+ * <p><b>20261106-chenweihua（M7 自动留痕）</b>：阻塞的每个动作都留一行，且<b>按动作留痕而不是
+ * 按字段留痕</b>（升级 / 撤回 / 解决 / 关闭用 {@code record} 单字段，编辑类才用逐字段 diff）。
+ * 原因：一次升级会同时改 escalated / escalate_to / escalate_time 三列，逐字段 diff 会写成三行，
+ * 而「谁把它推给了谁」是一件事；解决与关闭的 change_reason 直接取业务填写的说明，
+ * 复盘时读到的就是当时的原话，而不是「status：open → resolved」这种没有信息量的描述。
  */
 @Slf4j
 @Service
@@ -45,6 +53,7 @@ public class BlockerApplicationService {
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrCycleRepository cycleRepository;
     private final OkrDataScopeResolver dataScopeResolver;
+    private final OkrChangeRecorder changeRecorder;
 
     /**
      * 登记阻塞项。
@@ -86,7 +95,9 @@ public class BlockerApplicationService {
             blocker.setSeverity("medium");
         }
         blocker.setDelFlag("0");
-        return blockerRepository.insert(blocker);
+        Long id = blockerRepository.insert(blocker);
+        changeRecorder.recordCreate(OkrChangeRecorder.TYPE_BLOCKER, id, blocker.getCycleId(), blocker, null);
+        return id;
     }
 
     /**
@@ -94,6 +105,10 @@ public class BlockerApplicationService {
      *
      * <p>20261010-chenweihua：已解决/已关闭的阻塞不允许升级——把一个已经了结的问题
      * 推给上级只会制造无效告警，且上级看到后无法处理（问题已经没了）。
+     *
+     * <p>20261106-chenweihua：补上归档只读守卫。本方法是五个写操作里唯一漏掉它的一个，
+     * 结果是已归档季度的阻塞仍能被推给上级；同时留痕需要的周期 id 也从这里顺带取到，
+     * 不必在写留痕时再查一次 KR。
      */
     @Transactional(rollbackFor = Exception.class)
     public void escalate(Long blockerId, Long escalateTo) {
@@ -101,6 +116,8 @@ public class BlockerApplicationService {
         if (escalateTo == null) {
             throw new ServiceException("升级对象不能为空");
         }
+        FeOkrCycle cycle = requireCycleOfBlocker(blocker);
+        assertCycleWritable(cycle);
         BlockerStatusEnum status = BlockerStatusEnum.ofCode(blocker.getStatus());
         if (status == BlockerStatusEnum.RESOLVED) {
             throw new ServiceException("阻塞项已解决，不能升级");
@@ -108,10 +125,14 @@ public class BlockerApplicationService {
         if (status == BlockerStatusEnum.CLOSED) {
             throw new ServiceException("阻塞项已关闭，不能升级");
         }
+        Long beforeEscalateTo = blocker.getEscalateTo();
         blocker.setEscalated("1");
         blocker.setEscalateTo(escalateTo);
         blocker.setEscalateTime(LocalDateTime.now());
         blockerRepository.update(blocker);
+        changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
+                ChangeActionEnum.UPDATE, "escalateTo",
+                changeRecorder.json(beforeEscalateTo), changeRecorder.json(escalateTo), "升级阻塞项至上级");
     }
 
     /**
@@ -123,10 +144,15 @@ public class BlockerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void withdrawEscalation(Long blockerId) {
         FeOkrBlocker blocker = requireExists(blockerId);
-        assertCycleWritable(requireCycleOfBlocker(blocker));
+        FeOkrCycle cycle = requireCycleOfBlocker(blocker);
+        assertCycleWritable(cycle);
+        Long beforeEscalateTo = blocker.getEscalateTo();
         blocker.setEscalateTo(null);
         blocker.setEscalateTime(null);
         blockerRepository.update(blocker);
+        changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
+                ChangeActionEnum.UPDATE, "escalateTo",
+                changeRecorder.json(beforeEscalateTo), null, "撤回升级");
     }
 
     /**
@@ -138,28 +164,39 @@ public class BlockerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void resolve(Long blockerId, String resolveDesc) {
         FeOkrBlocker blocker = requireExists(blockerId);
-        assertCycleWritable(requireCycleOfBlocker(blocker));
+        FeOkrCycle cycle = requireCycleOfBlocker(blocker);
+        assertCycleWritable(cycle);
         if (!StringUtils.hasText(resolveDesc)) {
             throw new ServiceException("解决阻塞项必须填写解决说明");
         }
         if (BlockerStatusEnum.CLOSED.getCode().equals(blocker.getStatus())) {
             throw new ServiceException("阻塞项已关闭，不能再解决");
         }
+        String beforeStatus = blocker.getStatus();
         blocker.setStatus(BlockerStatusEnum.RESOLVED.getCode());
         blocker.setResolveDesc(resolveDesc);
         blockerRepository.update(blocker);
+        changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
+                ChangeActionEnum.STATUS_CHANGE, "status",
+                changeRecorder.json(beforeStatus), changeRecorder.json(blocker.getStatus()), resolveDesc);
     }
 
     /** 标记处理中。20261010-chenweihua：单独方法而非通用 setStatus，避免绕过状态语义校验 */
     @Transactional(rollbackFor = Exception.class)
     public void markResolving(Long blockerId) {
         FeOkrBlocker blocker = requireExists(blockerId);
-        assertCycleWritable(requireCycleOfBlocker(blocker));
+        FeOkrCycle cycle = requireCycleOfBlocker(blocker);
+        assertCycleWritable(cycle);
         if (!BlockerStatusEnum.OPEN.getCode().equals(blocker.getStatus())) {
             throw new ServiceException("只有未解决的阻塞项可以标记为处理中");
         }
+        String beforeStatus = blocker.getStatus();
         blocker.setStatus(BlockerStatusEnum.RESOLVING.getCode());
         blockerRepository.update(blocker);
+        changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
+                ChangeActionEnum.STATUS_CHANGE, "status",
+                changeRecorder.json(beforeStatus), changeRecorder.json(blocker.getStatus()),
+                "标记为处理中");
     }
 
     /**
@@ -170,13 +207,18 @@ public class BlockerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void close(Long blockerId, String reason) {
         FeOkrBlocker blocker = requireExists(blockerId);
-        assertCycleWritable(requireCycleOfBlocker(blocker));
+        FeOkrCycle cycle = requireCycleOfBlocker(blocker);
+        assertCycleWritable(cycle);
         if (!StringUtils.hasText(reason)) {
             throw new ServiceException("关闭阻塞项必须填写原因");
         }
+        String beforeStatus = blocker.getStatus();
         blocker.setStatus(BlockerStatusEnum.CLOSED.getCode());
         blocker.setResolveDesc(reason);
         blockerRepository.update(blocker);
+        changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
+                ChangeActionEnum.STATUS_CHANGE, "status",
+                changeRecorder.json(beforeStatus), changeRecorder.json(blocker.getStatus()), reason);
     }
 
     /** 查某 KR 的阻塞项 */
@@ -195,8 +237,10 @@ public class BlockerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long blockerId) {
         FeOkrBlocker blocker = requireExists(blockerId);
-        assertCycleWritable(requireCycleOfBlocker(blocker));
+        FeOkrCycle cycle = requireCycleOfBlocker(blocker);
+        assertCycleWritable(cycle);
         blockerRepository.deleteById(blockerId);
+        changeRecorder.recordDelete(OkrChangeRecorder.TYPE_BLOCKER, blockerId, cycle.getId(), blocker, null);
     }
 
     /**

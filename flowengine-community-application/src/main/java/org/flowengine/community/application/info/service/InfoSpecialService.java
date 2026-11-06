@@ -17,9 +17,11 @@ public interface InfoSpecialService {
     /**
      * 专题分页列表（管理端，含停用；按 sort 排序）
      *
+     * @param status  启用状态筛选（1启用 0停用），空表示不限
+     * @param keyword 专题名称模糊筛选，空表示不限
      * @return {list, total, pageNo, pageSize}
      */
-    Map<String, Object> page(int pageNo, int pageSize);
+    Map<String, Object> page(int pageNo, int pageSize, String status, String keyword);
 
     /**
      * 门户可见专题列表（仅启用且显示的）

@@ -2,6 +2,7 @@ package org.flowengine.community.domain.repository.oa;
 
 import org.flowengine.community.domain.model.oa.calendar.CalendarEvent;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +19,30 @@ public interface CalendarEventRepository {
     List<CalendarEvent> findByUserId(String userId);
 
     List<CalendarEvent> findByDateRange(String userId, String startDate, String endDate);
+
+    /**
+     * 查询与指定时间区间有交集的单条事件（不含重复事件展开）。
+     *
+     * <p>判定口径是「区间重叠」而不是「开始时间落在区间内」：跨天事件（如 3 天出差）
+     * 的开始时间可能在查询窗口之前，只看 start_time 会让它整条消失。</p>
+     *
+     * @param userId 归属用户
+     * @param start  窗口起点（含）
+     * @param end    窗口终点（含）
+     */
+    List<CalendarEvent> findByUserIdAndRange(Long userId, LocalDateTime start, LocalDateTime end);
+
+    /**
+     * 查询某用户「序列起点早于窗口终点」的未删除重复事件（recurrence_rule 非空且非 NONE）。
+     *
+     * <p>重复事件的展开依赖序列起点，无法在 SQL 里按窗口完整过滤；
+     * 但起点晚于窗口终点的序列不可能在窗口内发生，可以先用 start_time 截掉，
+     * 避免长期使用后把全部历史序列拉进内存（应用层再按规则展开）。</p>
+     *
+     * @param userId 归属用户
+     * @param before 窗口终点（不含）
+     */
+    List<CalendarEvent> findRecurringByUserId(Long userId, LocalDateTime before);
 
     List<CalendarEvent> findByKeyword(String keyword, String userId);
 

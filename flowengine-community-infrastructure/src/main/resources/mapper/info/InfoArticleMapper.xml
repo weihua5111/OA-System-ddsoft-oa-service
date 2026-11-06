@@ -8,8 +8,87 @@
       所有动态条件均使用 #{params.xxx} 参数化绑定，杜绝 SQL 注入。
         排序规则：置顶优先 -> 创建时间倒序（与旧系统保持一致）。
     -->
+    <!--
+      文章发布可见范围（门户/我的等 C 端查询用；管理端不限）。
+      口径：三类白名单（指定人/指定部门/指定角色）全为空 = 全员可见；
+      任一非空时，命中「其中任意一个非空名单」即可见——不能写成「名单为空就放行」，
+      否则只勾了部门、没勾人员时会被 show_company_user 为空这一支整体放行（原实现正是这样漏的）。
+      作者本人始终可见自己发的文章。
+      名单是逗号分隔的 ID 串，原先用 LIKE '%uid%' 判断，雪花 ID 互为子串会误放行（如 19 位 ID
+      的前 10 位命中另一人），一律改成 string_to_array 后的精确成员判断。
+      行查询与总数查询共用本片段，两条 SQL 的条件必须一致，否则筛选后翻页会错位。
+    -->
+    <sql id="visibilityFilter">
+        AND (
+            a.user_id::text = #{params.currentUserId}
+            OR (COALESCE(a.show_company_user, '') = ''
+                AND COALESCE(a.show_company_dept, '') = ''
+                AND COALESCE(a.show_company_role, '') = '')
+            OR (COALESCE(a.show_company_user, '') &lt;&gt; ''
+                AND a.user_id::text = ANY (string_to_array(a.show_company_user, ',')))
+            OR (COALESCE(a.show_company_dept, '') &lt;&gt; ''
+                AND u.dept_id::text = ANY (string_to_array(a.show_company_dept, ',')))
+            OR (COALESCE(a.show_company_role, '') &lt;&gt; ''
+                AND EXISTS (SELECT 1 FROM sys_user_role sur
+                            WHERE sur.user_id = a.user_id::bigint
+                              AND sur.role_id::text = ANY (string_to_array(a.show_company_role, ','))))
+        )
+    </sql>
+
+    <!--
+      列表页顶部状态 tab 的三个过滤条件（未阅/已阅、收藏、过期），行查询与总数查询共用。
+      阅读与收藏是「相对当前登录用户」的状态，未登录（currentUserId 为空）时不参与过滤——
+      不能把空用户当成「谁都没读过」，那样未阅 tab 会把全部文章都算进来。
+      过期只看 end_date：为空表示长期有效，不算过期。
+    -->
+    <sql id="userStateFilter">
+        <if test="params.readFlag != null and params.readFlag != ''
+                  and params.currentUserId != null and params.currentUserId != ''">
+            <choose>
+                <when test='params.readFlag == "1"'>
+                    AND EXISTS (SELECT 1 FROM info_article_read rd
+                                WHERE rd.article_id = a.id::text
+                                  AND rd.user_id = #{params.currentUserId})
+                </when>
+                <otherwise>
+                    AND NOT EXISTS (SELECT 1 FROM info_article_read rd
+                                    WHERE rd.article_id = a.id::text
+                                      AND rd.user_id = #{params.currentUserId})
+                </otherwise>
+            </choose>
+        </if>
+        <if test="params.collectFlag != null and params.collectFlag != ''
+                  and params.currentUserId != null and params.currentUserId != ''">
+            <choose>
+                <when test='params.collectFlag == "1"'>
+                    AND EXISTS (SELECT 1 FROM info_article_collection cf
+                                WHERE cf.article_id = a.id::text
+                                  AND cf.user_id = #{params.currentUserId})
+                </when>
+                <otherwise>
+                    AND NOT EXISTS (SELECT 1 FROM info_article_collection cf
+                                    WHERE cf.article_id = a.id::text
+                                      AND cf.user_id = #{params.currentUserId})
+                </otherwise>
+            </choose>
+        </if>
+        <if test='params.expiredFlag == "1"'>
+            AND a.end_date IS NOT NULL AND a.end_date &lt; CURRENT_TIMESTAMP
+        </if>
+        <if test='params.expiredFlag == "0"'>
+            AND (a.end_date IS NULL OR a.end_date &gt;= CURRENT_TIMESTAMP)
+        </if>
+    </sql>
+
     <select id="selectArticlePage" resultType="java.util.Map">
-        SELECT a.id, a.article_title, a.article_content, a.module_id, a.column_id, a.class_id,
+        <!--
+          正文按列表用途截断：列表/首页/侧栏只需要前 120 个可见字的摘要，
+          原先整段 article_content（富文本单篇可达数百 KB）随每一行下发，
+          pageSize=20 时一次列表请求能带上几十 MB HTML，网络与前端解析都吃在这上面。
+          完整正文走 /article/detail 的 selectById，列表不参与。
+        -->
+        SELECT a.id, a.article_title, substring(a.article_content, 1, 1000) AS article_content,
+               a.module_id, a.column_id, a.class_id,
                a.user_id, a.user_name, a.user_photo,
                a.read_count, a.like_count, a.comment_count, a.share_count,
                a.top_flag, a.top_date, a.elite_flag, a.elite_date,
@@ -33,8 +112,86 @@
                -- 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）
                a.comment_switch, a.upload_works_flag, a.layout_style,
                a.selected_menu, a.new_video_type, a.new_video_type_content,
-               u.nick_name AS "createByName"
+               u.nick_name AS "createByName",
+               -- 当前登录用户是否读过本篇：列表页「阅读状态」列直接用，避免前端再逐篇查
+               <choose>
+                   <when test="params.currentUserId != null and params.currentUserId != ''">
+                       EXISTS (SELECT 1 FROM info_article_read rd
+                               WHERE rd.article_id = a.id::text
+                                 AND rd.user_id = #{params.currentUserId}) AS "readFlag"
+                   </when>
+                   <otherwise>false AS "readFlag"</otherwise>
+               </choose>,
+               d.dept_name AS "deptName"
         FROM info_article a
+        LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'
+        LEFT JOIN sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = '0'
+        WHERE a.del_flag = '0'
+        <if test="params.keyword != null and params.keyword != ''">
+            AND a.article_title LIKE CONCAT('%', #{params.keyword}, '%')
+        </if>
+        <if test="params.columnId != null and params.columnId != ''">
+            AND a.column_id = #{params.columnId}
+        </if>
+        <if test="params.classId != null and params.classId != ''">
+            AND a.class_id = #{params.classId}
+        </if>
+        <if test="params.userId != null and params.userId != ''">
+            AND a.user_id = #{params.userId}
+        </if>
+        <!-- 发布人姓名：管理端筛选栏的「发布人」输入框用，取 join 上的 sys_user.nick_name。
+             文章表的 user_name 只是发布那一刻的快照、早期数据为空，按实时姓名筛才与列表列一致。 -->
+        <if test="params.userName != null and params.userName != ''">
+            AND u.nick_name LIKE CONCAT('%', #{params.userName}, '%')
+        </if>
+        <if test="params.queryType == null or params.queryType == '' or params.queryType == 'portal'">
+            AND (a.audit_status = '1' OR a.need_audit = '0')
+        </if>
+        <if test="params.queryType == 'manage'">
+            <if test="params.auditStatus != null and params.auditStatus != ''">
+                AND a.audit_status = #{params.auditStatus}
+            </if>
+        </if>
+        <if test="params.topFlag != null and params.topFlag != ''">
+            AND a.top_flag = #{params.topFlag}
+        </if>
+        <if test="params.eliteFlag != null and params.eliteFlag != ''">
+            AND a.elite_flag = #{params.eliteFlag}
+        </if>
+        <if test="params.bannerFlag != null and params.bannerFlag != ''">
+            AND a.banner_flag = #{params.bannerFlag}
+        </if>
+        <!--
+          videoFlag 是字符串，OGNL 里单字符单引号字面量（如 1 加单引号）会被解析成 Character，
+          String 与 Character 比较恒为 false，视频/图文筛选会静默失效，故这里必须用双引号写字符串。
+        -->
+        <if test='params.videoFlag == "1"'>
+            AND a.video_type IS NOT NULL AND a.video_type != ''
+        </if>
+        <if test='params.videoFlag == "0"'>
+            AND (a.video_type IS NULL OR a.video_type = '')
+        </if>
+        <if test="params.special != null and params.special != ''">
+            AND a.special = #{params.special}
+        </if>
+        <include refid="userStateFilter"/>
+        <!-- 文章发布可见范围 -->
+        <if test="params.portalQuery != null and params.portalQuery">
+            <include refid="visibilityFilter"/>
+        </if>
+        ORDER BY a.top_flag DESC, a.create_time DESC
+        <!-- 20261104-chenweihua：必须按 LIMIT 在前 OFFSET 在后的标准语序书写。
+             租户/数据权限拦截器会用 JSqlParser 重排 SQL 并固定输出 "LIMIT ? OFFSET ?"，
+             若写成 "OFFSET ? LIMIT ?"，占位符位置被交换而参数列表仍按原序绑定，
+             实际执行变成 LIMIT offset OFFSET limit（首页即 LIMIT 0），行查询恒空而 count 正常。 -->
+        LIMIT #{params.limit} OFFSET #{params.offset}
+    </select>
+
+    <!-- 文章分页总数（条件与 selectArticlePage 保持一致） -->
+    <select id="selectArticlePageCount" resultType="long">
+        SELECT COUNT(1)
+        FROM info_article a
+        <!-- 可见范围里的部门维度要读发布人所属部门，与行查询保持同一个 join -->
         LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'
         WHERE a.del_flag = '0'
         <if test="params.keyword != null and params.keyword != ''">
@@ -49,6 +206,11 @@
         <if test="params.userId != null and params.userId != ''">
             AND a.user_id = #{params.userId}
         </if>
+        <!-- 发布人姓名：管理端筛选栏的「发布人」输入框用，取 join 上的 sys_user.nick_name。
+             文章表的 user_name 只是发布那一刻的快照、早期数据为空，按实时姓名筛才与列表列一致。 -->
+        <if test="params.userName != null and params.userName != ''">
+            AND u.nick_name LIKE CONCAT('%', #{params.userName}, '%')
+        </if>
         <if test="params.queryType == null or params.queryType == '' or params.queryType == 'portal'">
             AND (a.audit_status = '1' OR a.need_audit = '0')
         </if>
@@ -66,77 +228,50 @@
         <if test="params.bannerFlag != null and params.bannerFlag != ''">
             AND a.banner_flag = #{params.bannerFlag}
         </if>
-        <if test="params.videoFlag == '1'">
+        <if test='params.videoFlag == "1"'>
             AND a.video_type IS NOT NULL AND a.video_type != ''
         </if>
-        <if test="params.videoFlag == '0'">
+        <if test='params.videoFlag == "0"'>
             AND (a.video_type IS NULL OR a.video_type = '')
         </if>
         <if test="params.special != null and params.special != ''">
             AND a.special = #{params.special}
         </if>
-        <!-- 文章发布可见范围：白名单为空表示全员可见；否则发布用户本人或白名单内用户可见 -->
+        <include refid="userStateFilter"/>
         <if test="params.portalQuery != null and params.portalQuery">
-            AND (a.show_company_user IS NULL OR a.show_company_user = ''
-                 OR a.user_id = #{params.currentUserId}
-                 OR a.show_company_user LIKE CONCAT('%', #{params.currentUserId}, '%'))
+            <include refid="visibilityFilter"/>
         </if>
-        ORDER BY a.top_flag DESC, a.create_time DESC
-        <!-- 20261104-chenweihua：必须按 LIMIT 在前 OFFSET 在后的标准语序书写。
-             租户/数据权限拦截器会用 JSqlParser 重排 SQL 并固定输出 "LIMIT ? OFFSET ?"，
-             若写成 "OFFSET ? LIMIT ?"，占位符位置被交换而参数列表仍按原序绑定，
-             实际执行变成 LIMIT offset OFFSET limit（首页即 LIMIT 0），行查询恒空而 count 正常。 -->
-        LIMIT #{params.limit} OFFSET #{params.offset}
     </select>
 
-    <!-- 文章分页总数（条件与 selectArticlePage 保持一致） -->
-    <select id="selectArticlePageCount" resultType="long">
-        SELECT COUNT(1)
-        FROM info_article a
-        WHERE a.del_flag = '0'
-        <if test="params.keyword != null and params.keyword != ''">
-            AND a.article_title LIKE CONCAT('%', #{params.keyword}, '%')
-        </if>
-        <if test="params.columnId != null and params.columnId != ''">
-            AND a.column_id = #{params.columnId}
-        </if>
-        <if test="params.classId != null and params.classId != ''">
-            AND a.class_id = #{params.classId}
-        </if>
-        <if test="params.userId != null and params.userId != ''">
-            AND a.user_id = #{params.userId}
-        </if>
-        <if test="params.queryType == null or params.queryType == '' or params.queryType == 'portal'">
-            AND (a.audit_status = '1' OR a.need_audit = '0')
-        </if>
-        <if test="params.queryType == 'manage'">
-            <if test="params.auditStatus != null and params.auditStatus != ''">
-                AND a.audit_status = #{params.auditStatus}
-            </if>
-        </if>
-        <if test="params.topFlag != null and params.topFlag != ''">
-            AND a.top_flag = #{params.topFlag}
-        </if>
-        <if test="params.eliteFlag != null and params.eliteFlag != ''">
-            AND a.elite_flag = #{params.eliteFlag}
-        </if>
-        <if test="params.bannerFlag != null and params.bannerFlag != ''">
-            AND a.banner_flag = #{params.bannerFlag}
-        </if>
-        <if test="params.videoFlag == '1'">
-            AND a.video_type IS NOT NULL AND a.video_type != ''
-        </if>
-        <if test="params.videoFlag == '0'">
-            AND (a.video_type IS NULL OR a.video_type = '')
-        </if>
-        <if test="params.special != null and params.special != ''">
-            AND a.special = #{params.special}
-        </if>
-        <if test="params.portalQuery != null and params.portalQuery">
-            AND (a.show_company_user IS NULL OR a.show_company_user = ''
-                 OR a.user_id = #{params.currentUserId}
-                 OR a.show_company_user LIKE CONCAT('%', #{params.currentUserId}, '%'))
-        </if>
+    <!--
+      按发布人查其姓名与所属部门（详情页回填「发布人」「部门」用）。
+      文章表不存部门，user_name 也只是发布那一刻的快照（早期数据为空），
+      所以两者都按 user_id 回查 sys_user → sys_dept；
+      发布人为空、用户已注销或未挂部门时返回空集，调用方据此留空不展示。
+      一条 SQL 同时取两列，避免详情页为了回填两个展示字段查两次库。
+    -->
+    <select id="selectPublisherInfo" resultType="java.util.Map">
+        SELECT u.nick_name AS "nickName", d.dept_name AS "deptName"
+        FROM sys_user u
+        LEFT JOIN sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = '0'
+        WHERE u.user_id::bigint = #{userId}::bigint
+          AND u.del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <!--
+      一篇文章的阅读明细（谁在什么时间读过）
+      阅读表 article_id 是 varchar、主表 id 是 bigint，这里按 text 显式对齐，
+      否则 PG 报「operator does not exist: character varying = bigint」。
+    -->
+    <select id="selectArticleReaders" resultType="java.util.Map">
+        SELECT r.user_id AS "userId",
+               u.nick_name AS "userName",
+               r.read_time AS "readTime"
+        FROM info_article_read r
+        LEFT JOIN sys_user u ON u.user_id::bigint = r.user_id::bigint AND u.del_flag = '0'
+        WHERE r.article_id = #{articleId}::text
+        ORDER BY r.read_time DESC
     </select>
 
     <!-- 原子递增阅读数（防并发丢失更新） -->
@@ -176,26 +311,31 @@
 
     <!--
       按栏目分组统计文章总数(counts)和当前用户未读数(unRead)
-      未读 = 总数 - 已读（LEFT JOIN 阅读记录表，已登录用户按 article_id+user_id 匹配）
+      未读 = 当前用户没有该文章的任何阅读记录。
+      20261106：阅读明细改成「每次点开一条」后，一人多读会让 LEFT JOIN 把文章行数放大，
+      COUNT(1)-COUNT(r.article_id) 这套算法随之失真（total 也会虚高），故一律改成 EXISTS 判断；
+      顺带修掉未登录（currentUserId 为空）时 join 条件缺失、把所有用户的阅读记录都算进来的老问题。
       全部参数化绑定，防注入；ids 为空时返回空集
     -->
     <select id="selectColumnCounts" resultType="java.util.Map">
         SELECT a.column_id AS "columnId",
                COUNT(1) AS "counts",
-               COUNT(1) - COUNT(r.article_id) AS "unRead"
+               <choose>
+                   <when test="currentUserId != null and currentUserId != ''">
+                       SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM info_article_read r
+                                                 WHERE r.article_id = a.id::text
+                                                   AND r.user_id = #{currentUserId})
+                                THEN 1 ELSE 0 END) AS "unRead"
+                   </when>
+                   <otherwise>COUNT(1) AS "unRead"</otherwise>
+               </choose>
         FROM info_article a
-        LEFT JOIN info_article_read r
-               ON r.article_id = a.id::text
-               AND r.del_flag = '0'
-               <if test="currentUserId != null and currentUserId != ''">
-               AND r.user_id = #{currentUserId}
-               </if>
         WHERE a.del_flag = '0'
           AND (a.audit_status = '1' OR a.need_audit = '0')
-          <if test="videoFlag == '1'">
+          <if test='videoFlag == "1"'>
           AND a.video_type IS NOT NULL AND a.video_type != ''
           </if>
-          <if test="videoFlag == '0'">
+          <if test='videoFlag == "0"'>
           AND (a.video_type IS NULL OR a.video_type = '')
           </if>
           AND a.column_id IN
@@ -212,20 +352,22 @@
     <select id="selectClassCounts" resultType="java.util.Map">
         SELECT a.class_id AS "classId",
                COUNT(1) AS "counts",
-               COUNT(1) - COUNT(r.article_id) AS "unRead"
+               <choose>
+                   <when test="currentUserId != null and currentUserId != ''">
+                       SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM info_article_read r
+                                                 WHERE r.article_id = a.id::text
+                                                   AND r.user_id = #{currentUserId})
+                                THEN 1 ELSE 0 END) AS "unRead"
+                   </when>
+                   <otherwise>COUNT(1) AS "unRead"</otherwise>
+               </choose>
         FROM info_article a
-        LEFT JOIN info_article_read r
-               ON r.article_id = a.id::text
-               AND r.del_flag = '0'
-               <if test="currentUserId != null and currentUserId != ''">
-               AND r.user_id = #{currentUserId}
-               </if>
         WHERE a.del_flag = '0'
           AND (a.audit_status = '1' OR a.need_audit = '0')
-          <if test="videoFlag == '1'">
+          <if test='videoFlag == "1"'>
           AND a.video_type IS NOT NULL AND a.video_type != ''
           </if>
-          <if test="videoFlag == '0'">
+          <if test='videoFlag == "0"'>
           AND (a.video_type IS NULL OR a.video_type = '')
           </if>
           AND a.class_id IN
@@ -235,15 +377,17 @@
         GROUP BY a.class_id
     </select>
 
-    <!-- 统计：按栏目分组的文章数量 -->
-    <select id="countByColumn" resultType="java.util.Map">
-        SELECT c.name AS name, COUNT(a.id) AS value
-        FROM info_column c
-        LEFT JOIN info_article a ON a.column_id = c.id AND a.del_flag = '0'
-        WHERE c.del_flag = '0'
-        GROUP BY c.id, c.name
-        ORDER BY value DESC
-        LIMIT 10
+    <!-- 统计：按文章表的 column_id 分组计数
+         栏目名称不在此查询：发布栏目取自信息系统配置的【新建文章栏目配置】，由 Service 按配置映射。
+         原先 JOIN 遗留 info_column 的写法有两层问题：该表早已不是栏目数据源（只剩历史行），
+         且 column_id 是 varchar、info_column.id 是 bigint，比较还得额外强转。 -->
+    <select id="countGroupByColumnId" resultType="java.util.Map">
+        SELECT a.column_id AS "columnId", COUNT(1) AS "counts"
+        FROM info_article a
+        WHERE a.del_flag = '0'
+          AND a.column_id IS NOT NULL
+          AND a.column_id != ''
+        GROUP BY a.column_id
     </select>
 
     <!-- 统计：按日期分组的发布数量（近7天） -->
@@ -258,10 +402,41 @@
 
     <!-- 统计：按点赞数排序的热门文章 TopN -->
     <select id="topByLikeCount" resultType="java.util.Map">
-        SELECT a.id, a.article_title AS title, a.like_count AS likeCount, a.read_count AS readCount
+        <!-- 别名必须带双引号：PG 会把未加引号的标识符折叠成小写，resultType=Map 直接拿列标签当键，
+             写成 AS likeCount 前端取到的键是 likecount，排行图数值恒为 0 -->
+        SELECT a.id, a.article_title AS "title", a.like_count AS "likeCount", a.read_count AS "readCount"
         FROM info_article a
         WHERE a.del_flag = '0'
         ORDER BY a.like_count DESC, a.read_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <!--
+      统计：按分类分组的发布数量（信息类型分布饼图用）。
+      与 countGroupByColumnId 同一口径：只在文章表的 class_id 上分组，名称由 Service 按
+      【新建文章栏目配置】的栏目树映射，未配置的 id 不进图。
+    -->
+    <select id="countGroupByClassId" resultType="java.util.Map">
+        SELECT a.class_id AS "classId", COUNT(1) AS "counts"
+        FROM info_article a
+        WHERE a.del_flag = '0'
+          AND a.class_id IS NOT NULL
+          AND a.class_id != ''
+        GROUP BY a.class_id
+    </select>
+
+    <!--
+      收藏排行：文章表没有 collect_count 列，收藏数以 info_article_collection 现算。
+      该表只有 (article_id, user_id) 唯一键、没有逻辑删除列，取消收藏是物理删除，
+      所以直接计数即口径。
+    -->
+    <select id="topByCollectCount" resultType="java.util.Map">
+        SELECT a.id, a.article_title AS "title", a.like_count AS "likeCount", a.read_count AS "readCount",
+               (SELECT COUNT(1) FROM info_article_collection cf
+                 WHERE cf.article_id = a.id::text) AS "collectCount"
+        FROM info_article a
+        WHERE a.del_flag = '0'
+        ORDER BY "collectCount" DESC, a.read_count DESC
         LIMIT #{limit}
     </select>
 

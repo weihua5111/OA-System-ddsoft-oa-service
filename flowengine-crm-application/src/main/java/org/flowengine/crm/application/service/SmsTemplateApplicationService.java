@@ -32,6 +32,10 @@ import java.util.Set;
  *
  * <p><b>模板内容 65 字上限在服务端兜</b>：原型新建面板里写了这条限制，
  * 但前端字数计数只是提示 —— 只靠前端限制，改个请求就能塞超长内容进去。
+ *
+ * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：短信模板是公司级素材库
+ * （表里只有 template_content / category_id 与 create_by，没有任何归属列），
+ * 群发时所有发起人都要从同一批模板里选；按录入人收敛只会让人重复建同一条模板。
  */
 @Slf4j
 @Service("crmSmsTemplateApplicationService")

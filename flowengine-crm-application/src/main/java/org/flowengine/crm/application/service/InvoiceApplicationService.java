@@ -6,6 +6,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.crm.application.cmd.InvoiceCmd;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmInvoice;
@@ -186,7 +187,13 @@ public class InvoiceApplicationService {
         invoiceRepository.update(exist);
     }
 
-    /** 存在性校验：不存在抛业务异常 */
+    /**
+     * 存在性 + 数据范围校验：不存在抛业务异常，越权抛 403。
+     *
+     * <p>20261106-chenweihua（审计 B1，CWE-639）：列表按数据范围收敛，但 detail / update /
+     * remove / submit 全走这个 {@code selectById}，任何登录用户按 id 都能读改别人的发票。
+     * 守卫加在唯一入口上，口径与列表同为 {@link CrmScopeGuard}；发票无公海/协作人语义。
+     */
     private FeCrmInvoice requireExists(Long id) {
         if (id == null) {
             throw new ServiceException("发票 id 不能为空");
@@ -195,6 +202,12 @@ public class InvoiceApplicationService {
         if (exist == null) {
             throw new ServiceException("发票不存在或已删除");
         }
+        CrmScopeGuard.assertScope(exist, "发票",
+                FeCrmInvoice::getId,
+                FeCrmInvoice::getOwnerId,
+                FeCrmInvoice::getDeptId,
+                null,
+                null);
         return exist;
     }
 

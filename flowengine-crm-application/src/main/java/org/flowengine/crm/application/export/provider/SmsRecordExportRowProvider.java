@@ -2,7 +2,6 @@ package org.flowengine.crm.application.export.provider;
 
 import org.flowengine.crm.application.export.AbstractCrmExportRowProvider;
 import org.flowengine.crm.application.service.SmsRecordApplicationService;
-import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.query.SmsRecordQuery;
 import org.springframework.stereotype.Component;

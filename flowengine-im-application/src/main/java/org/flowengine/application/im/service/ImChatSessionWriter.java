@@ -98,6 +98,9 @@ public class ImChatSessionWriter {
             String lastContent = message.getContent();
             String lastMsgId = message.getId();
 
+            // 20261106-chenweihua：@提及未读与会话未读同处维护，避免"会话行还没建 → 提及计数丢失"
+            java.util.Set<String> mentionTargets = resolveMentionTargets(targets, message);
+
             // 一次查出已有群会话
             List<ImSessionPO> existing = sessionMapper.selectGroupSessionsByOwners(groupId, targets);
             Map<String, ImSessionPO> byOwner = new LinkedHashMap<>();
@@ -110,11 +113,15 @@ public class ImChatSessionWriter {
             }
 
             List<String> existingIds = new ArrayList<>();
+            List<String> existingMentionIds = new ArrayList<>();
             List<String> missingOwners = new ArrayList<>();
             for (String memberId : targets) {
                 ImSessionPO s = byOwner.get(memberId);
                 if (s != null && s.getId() != null) {
                     existingIds.add(s.getId());
+                    if (mentionTargets.contains(memberId)) {
+                        existingMentionIds.add(s.getId());
+                    }
                 } else {
                     missingOwners.add(memberId);
                 }
@@ -124,10 +131,14 @@ public class ImChatSessionWriter {
                 sessionMapper.batchUpdateLastMessage(existingIds, lastMsgId, lastContent, lastMsgType);
                 sessionMapper.batchIncrementUnreadCount(existingIds);
             }
+            if (!existingMentionIds.isEmpty()) {
+                sessionMapper.batchIncrementMentionUnread(existingMentionIds);
+            }
 
             for (String memberId : missingOwners) {
                 try {
-                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, true);
+                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, true,
+                            mentionTargets.contains(memberId));
                 } catch (Exception ex) {
                     log.warn("[Session] 新建群成员会话失败: groupId={}, memberId={}, err={}",
                             groupId, memberId, ex.getMessage());
@@ -145,6 +156,35 @@ public class ImChatSessionWriter {
     /** 单侧会话 upsert：存在则刷新最后一条消息（可选累未读），不存在则新建。 */
     private void upsertSessionSide(String ownerIdStr, Long ownerId, String peerOrGroupId,
                                    String chatType, ImMessage message, boolean incrementUnread) {
+        upsertSessionSide(ownerIdStr, ownerId, peerOrGroupId, chatType, message, incrementUnread, false);
+    }
+
+    /**
+     * 20261106-chenweihua：本条消息需要 +提及未读 的成员集合。
+     * {@code atAll=true} → 除发信方外全员（调用方已剔除发信方）；否则取与成员集合的交集，
+     * 非成员 ID 静默过滤（@候选本身就来自成员表，越界只可能来自脏客户端，不值得打断发送主链路）。
+     */
+    private java.util.Set<String> resolveMentionTargets(List<String> targets, ImMessage message) {
+        if (message == null || targets == null || targets.isEmpty()) {
+            return java.util.Set.of();
+        }
+        if (message.isAtAll()) {
+            return new java.util.HashSet<>(targets);
+        }
+        List<String> atUserIds = message.getAtUserIds();
+        if (atUserIds == null || atUserIds.isEmpty()) {
+            return java.util.Set.of();
+        }
+        java.util.Set<String> targetSet = new java.util.HashSet<>(targets);
+        return atUserIds.stream()
+                .filter(id -> id != null && targetSet.contains(id.trim()))
+                .map(String::trim)
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
+    private void upsertSessionSide(String ownerIdStr, Long ownerId, String peerOrGroupId,
+                                   String chatType, ImMessage message, boolean incrementUnread,
+                                   boolean incrementMention) {
         ImSessionPO existingSession = "group".equals(chatType)
                 ? sessionMapper.selectByOwnerAndTargetGroup(ownerIdStr, peerOrGroupId)
                 : sessionMapper.selectByOwnerAndTarget(ownerIdStr, peerOrGroupId);
@@ -158,6 +198,10 @@ public class ImChatSessionWriter {
             sessionMapper.updateById(existingSession);
             if (incrementUnread && existingSession.getId() != null) {
                 sessionMapper.incrementUnreadCount(existingSession.getId());
+            }
+            // 20261106-chenweihua：提及未读走独立语句，不进 update 全字段更新，避免被清零
+            if (incrementMention && existingSession.getId() != null) {
+                sessionMapper.incrementMentionUnread(existingSession.getId());
             }
             log.debug("[Session] 更新会话: sessionId={}, unread+={}", existingSession.getId(), incrementUnread);
             return;
@@ -199,6 +243,11 @@ public class ImChatSessionWriter {
         int rows = sessionMapper.insert(newSession);
         log.info("[Session] 创建会话: sessionId={}, owner={}, peer={}, unread={}, rows={}",
                 newSession.getId(), ownerIdStr, peerOrGroupId, newSession.getUnreadCount(), rows);
+        // 20261106-chenweihua：insert 语句不列 mention_unread（靠列默认 0），
+        // 新建会话需要提及计数时用独立自增语句，避免其它 insert 调用方传 null 撞非空约束。
+        if (incrementMention && newSession.getId() != null) {
+            sessionMapper.incrementMentionUnread(newSession.getId());
+        }
     }
 
     private Long parseLongSafe(String value) {

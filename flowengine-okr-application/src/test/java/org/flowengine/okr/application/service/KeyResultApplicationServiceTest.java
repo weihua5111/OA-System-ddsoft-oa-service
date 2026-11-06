@@ -1,6 +1,8 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.application.support.OkrTestChangeRecorder;
+import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
@@ -36,6 +38,7 @@ class KeyResultApplicationServiceTest {
     private StubKrRepository krRepository;
     private StubObjectiveRepository objectiveRepository;
     private StubCycleRepository cycleRepository;
+    private OkrTestChangeRecorder changeTrace;
     private KeyResultApplicationService service;
 
     @BeforeEach
@@ -45,11 +48,12 @@ class KeyResultApplicationServiceTest {
         cycleRepository = new StubCycleRepository();
         objectiveRepository.insert(newObjective(1L));
         cycleRepository.insert(newCycle(1L, "active"));
+        changeTrace = new OkrTestChangeRecorder();
         // 20261010-chenweihua：本类测的是 KR 写路径（进度三值推算、任务完成≠KR 达成），
         // 数据权限不该干扰它们，故注入 ALL 档位的 Resolver——相当于「有全公司权限的人」。
         // 数据权限自身的接线由 KeyResultDataScopeTest 单独覆盖。
         service = new KeyResultApplicationService(krRepository, objectiveRepository, cycleRepository,
-                Scopes.permissive());
+                Scopes.permissive(), changeTrace.recorder());
     }
 
     private FeOkrCycle newCycle(Long id, String status) {
@@ -281,6 +285,101 @@ class KeyResultApplicationServiceTest {
             assertThrows(ServiceException.class, () ->
                     service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100"))));
         }
+    }
+
+    @Nested
+    @DisplayName("自动留痕（M7）")
+    class ChangeTrace {
+
+        @Test
+        @DisplayName("新建 KR 留 create 一行")
+        void createTraced() {
+            Long id = service.create(newKr("营收达到 100 万", new BigDecimal("0"), new BigDecimal("100")));
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("key_result", id);
+            assertEquals(1, rows.size());
+            assertEquals("create", rows.getFirst().getAction());
+            assertEquals(1L, rows.getFirst().getCycleId().longValue());
+        }
+
+        @Test
+        @DisplayName("改目标值留 target_value 一行；连带重算的 progress 刻意不进留痕")
+        void targetChangeTracedWithoutProgress() {
+            Long id = service.create(newKr("KR1", new BigDecimal("0"), new BigDecimal("100")));
+            changeTrace.clear();
+
+            FeOkrKeyResult form = formOf(id);
+            form.setTargetValue(new BigDecimal("200"));
+            service.update(form);
+
+            assertEquals(List.of("targetValue"), changeTrace.fields("key_result", id),
+                    "progress 是派生三值，进留痕就等于承认有人能手改进度（红线）");
+        }
+
+        @Test
+        @DisplayName("数值 8500.0000 改成 8500 不算变更：按 equals 判会留一堆假改动")
+        void sameNumberIsNotAChange() {
+            Long id = service.create(newKr("KR1", new BigDecimal("0"), new BigDecimal("8500.0000")));
+            changeTrace.clear();
+
+            FeOkrKeyResult form = formOf(id);
+            form.setTargetValue(new BigDecimal("8500"));
+            service.update(form);
+
+            assertEquals(0, changeTrace.rowsFor("key_result", id).size());
+        }
+
+        @Test
+        @DisplayName("编辑类动作没有业务原因时，原因退化为字段级描述且绝不留空")
+        void autoReasonDescribesField() {
+            Long id = service.create(newKr("KR1", new BigDecimal("0"), new BigDecimal("100")));
+            changeTrace.clear();
+
+            FeOkrKeyResult form = formOf(id);
+            form.setStartValue(new BigDecimal("10"));
+            service.update(form);
+
+            assertTrue(changeTrace.rowsFor("key_result", id).getFirst().getChangeReason().contains("startValue"),
+                    "无业务原因时退化为字段级描述");
+        }
+
+        @Test
+        @DisplayName("删除 KR 留 delete 一行")
+        void deleteTraced() {
+            Long id = service.create(newKr("KR1", new BigDecimal("0"), new BigDecimal("100")));
+            changeTrace.clear();
+
+            service.remove(id);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("key_result", id);
+            assertEquals(1, rows.size());
+            assertEquals("delete", rows.getFirst().getAction());
+            assertNotNull(rows.getFirst().getBeforeValue());
+        }
+    }
+
+    /**
+     * 按更新入参契约拼一份「表单」实体。
+     *
+     * <p>20261106-chenweihua：不能直接改仓储取出的实例——替身仓储返回同一个对象，
+     * 改它等于把「改动前」一起改了，留痕 diff 永远为空，测试会假绿。
+     */
+    private FeOkrKeyResult formOf(Long id) {
+        FeOkrKeyResult exist = krRepository.selectById(id);
+        FeOkrKeyResult form = new FeOkrKeyResult();
+        form.setId(exist.getId());
+        form.setTitle(exist.getTitle());
+        form.setDescription(exist.getDescription());
+        form.setMetricType(exist.getMetricType());
+        form.setKrType(exist.getKrType());
+        form.setDirection(exist.getDirection());
+        form.setUnit(exist.getUnit());
+        form.setStartValue(exist.getStartValue());
+        form.setTargetValue(exist.getTargetValue());
+        form.setOwnerId(exist.getOwnerId());
+        form.setWeight(exist.getWeight());
+        form.setSortOrder(exist.getSortOrder());
+        return form;
     }
 
     // ---------------- 内存替身 ----------------

@@ -27,12 +27,25 @@
                ON c.id = r.id AND c.del_flag = '0'
         WHERE r.del_flag = '0'
           AND r.article_id = #{params.articleId}
-        <if test="params.replyId != null and params.replyId != ''">
-            AND r.reply_id = #{params.replyId}
-        </if>
-        <if test="params.replyId == null or params.replyId == ''">
-            AND (r.reply_id IS NULL OR r.reply_id = '')
-        </if>
+        <!--
+          父级定位三档：replyIds（一次取多个一级回复的子回复，列表页装配用）、
+          replyId（单个父级）、都不传（只取一级回复）。
+          原先列表页要为每个一级回复各发一次子查询，pageSize=20 就是 20 次往返。
+        -->
+        <choose>
+            <when test="params.replyIds != null and params.replyIds.size() > 0">
+                AND r.reply_id IN
+                <foreach collection="params.replyIds" item="pid" open="(" separator="," close=")">
+                    #{pid}
+                </foreach>
+            </when>
+            <when test="params.replyId != null and params.replyId != ''">
+                AND r.reply_id = #{params.replyId}
+            </when>
+            <otherwise>
+                AND (r.reply_id IS NULL OR r.reply_id = '')
+            </otherwise>
+        </choose>
         <if test="params.auditStatus != null and params.auditStatus != ''">
             AND r.audit_status = #{params.auditStatus}
         </if>

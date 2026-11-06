@@ -120,10 +120,12 @@ logging:
     org.springframework: warn
     org.mybatis.spring.mapper: error
     org.apache.fury: warn
-    # 【临时-权限链路排障】打印 process_authority 相关 mapper 的实际 SQL 参数和结果
-    org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper: DEBUG
-    org.flowengine.workflow.application.workflow.service.ProcessAuthorityService: DEBUG
-    org.flowengine.workflow.web.controller.ProcessAuthorityController: DEBUG
+# 【临时-权限链路排障】以下三项曾打印 process_authority 相关 mapper 的实际 SQL 参数和结果，
+    # 20261106-chenweihua-审计整改（BE-07）：已关闭 —— 生产无需排障时 DEBUG 级别会把
+    # SQL 参数与权限链路明细打进日志，属 BE-07 明令收敛项。需要重新排障时临时取消注释：
+    # org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper: DEBUG
+    # org.flowengine.workflow.application.workflow.service.ProcessAuthorityService: DEBUG
+    # org.flowengine.workflow.web.controller.ProcessAuthorityController: DEBUG
     # 【临时-发起流程链路排障】打印流程定义列表 SQL 和 service
     org.flowengine.workflow.application.workflow.service.ProcessDefinitionApplicationService: INFO
     org.flowengine.workflow.web.controller.ProcessDefinitionController: INFO
@@ -701,10 +703,12 @@ flowengine:
   # 【默认行为 = 只告警，不影响启动】配置一律保持「有环境变量用环境变量、没有就用默认值」的
   #   既有语义，自检结果不阻断任何环境的启动。这是刻意的取舍：部署可用性优先。
   #
-  # 【strict-prod-secrets】true 时，prod profile 下若仍有默认密钥则拒绝启动（fail-closed）；
-  #   dev / local 永远只告警，本地开发体验不受影响。默认 false。
-  #   保留这个开关而不是删掉相关逻辑，是为了让「收紧」始终是一次配置变更，
-  #   而不是改代码 + 重新发版。对外网正式环境上线时建议置 true。
+# 【strict-prod-secrets】true 时，prod profile 下若仍有默认密钥则拒绝启动（fail-closed）；
+  #   dev / local 永远只告警，本地开发体验不受影响。
+  #   20261106-chenweihua-审计整改（BE-02）：默认值由 false 改为 true ——
+  #   生产环境必须显式注入全部密钥环境变量才能启动，这是审计验收标准
+  #   「未设环境变量启动失败」的落地；本地开发仍只告警，不受影响。
+  #   需要在无密钥的生产/预发环境临时放行时，显式设 SECURITY_STRICT_PROD_SECRETS=false。
   #
   # ⚠️ 注意键前缀：这里是 flowengine.security.*，与顶层 security.excludes（SecurityProperties
   #   绑定）无关。刻意分开，避免把安全自检开关误当成排除列表体系的一部分。
@@ -1233,6 +1237,17 @@ xss:
     #   不能再依赖这个豁免兜底。
     - /crm/**
     - /dev-api/crm/**
+    # 20261106-chenweihua-信息平台文章发布/编辑：articleContent 是 TipTap（PC）与
+    # 段落拼装（appfa 手机端）产出的富文本 HTML，同样会被整段 cleanHtmlTag 剥光 ——
+    # appfa 的正文是 <p>转义文本</p> + <p><img src=…></p>，豁免前图片标签会连图一起丢，
+    # 用户只看到「发的图片没了」。与 /crm/**、/workflow/definition/hall/config 同一处置。
+    # 安全口径没有放松：标签白名单改在 InfoArticleServiceImpl#sanitizeRichText 落库前执行
+    # （XssSanitizer.sanitizeRichText，保留 p/img/strong/表格等排版标签，丢掉 script/iframe 执行体），
+    # 比过滤器那种「整段 JSON 一律去标签」更准确，也不会误伤正文里的合法尖括号。
+    - /fe/info-c/article/publish
+    - /fe/info-c/article/update
+    - /dev-api/fe/info-c/article/publish
+    - /dev-api/fe/info-c/article/update
 
 --- # 分布式锁 lock4j 全局配置
 lock4j:

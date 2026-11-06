@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 聊天消息响应 DTO（结构化实时协议，非 LayIM）
@@ -61,6 +62,14 @@ public class MessageDTO {
      * 是否已撤回
      */
     private String isWithdrawn;
+    /**
+     * 20261106-chenweihua：被@用户 ID 列表（仅群聊有值）。
+     * 「是否@到我」由接收端用自身 ID 比对得出，服务端不写 per-recipient 字段：
+     * 群消息推送体是一次构造、多端广播，无法在共享载荷里表达"对某个接收者的判定"。
+     */
+    private List<String> atUserIds;
+    /** 20261106-chenweihua：是否@所有人 */
+    private Boolean atAll;
 
     // ====== fromId 显式访问器（避免 Windows 下 Lombok 与 getFromid 冲突） ======
     public String getFromId() {

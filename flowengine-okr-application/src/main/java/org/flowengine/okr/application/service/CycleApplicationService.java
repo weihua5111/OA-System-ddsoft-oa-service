@@ -6,14 +6,17 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
+import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
+import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -30,6 +33,11 @@ import java.util.Objects;
  * 时间轴配置</b>，不是某个部门的数据——「2026 Q4」对所有部门是同一个周期。
  * 若按部门过滤周期列表，结果是<b>所有人都看不到任何周期</b>（周期本身没有 dept_id），
  * OKR 整体不可用。数据权限的正确边界是「谁的目标/KR/打卡」，而不是「有哪些周期」。
+ *
+ * <p><b>20261106-chenweihua（M7 自动留痕）</b>：周期的每次改动都进变更表。理由是周期的
+ * 影响面比单个目标更大——改起止日期会让<b>已打卡记录的「第几周」整体重排</b>（打卡日历、
+ * 漏填统计同时错位），状态流转决定<b>全员</b>能不能填卡。事后有人问「这季度的周次怎么和
+ * 日历对不上」，唯一的凭据就是这条留痕：谁在什么时候把开始日从几号改成了几号。
  */
 @Slf4j
 @Service
@@ -37,6 +45,7 @@ import java.util.Objects;
 public class CycleApplicationService {
 
     private final FeOkrCycleRepository cycleRepository;
+    private final OkrChangeRecorder changeRecorder;
 
     /** 一周天数，周次推算的分母 */
     private static final int DAYS_PER_WEEK = 7;
@@ -61,7 +70,9 @@ public class CycleApplicationService {
             cycle.setIsCurrent("0");
         }
         cycle.setDelFlag("0");
-        return cycleRepository.insert(cycle);
+        Long id = cycleRepository.insert(cycle);
+        changeRecorder.recordCreate(OkrChangeRecorder.TYPE_CYCLE, id, id, cycle, null);
+        return id;
     }
 
     /**
@@ -76,6 +87,7 @@ public class CycleApplicationService {
         }
         FeOkrCycle exist = requireExists(cycle.getId());
         assertNotArchived(exist);
+        Map<String, Object> before = changeRecorder.trace(exist);
         if (StringUtils.isBlank(cycle.getCycleName())) {
             throw new ServiceException("周期名称不能为空");
         }
@@ -93,6 +105,8 @@ public class CycleApplicationService {
         exist.setRemark(cycle.getRemark());
         exist.setDeptId(cycle.getDeptId());
         cycleRepository.update(exist);
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_CYCLE, exist.getId(), exist.getId(),
+                before, exist, null);
     }
 
     /**
@@ -113,6 +127,12 @@ public class CycleApplicationService {
         }
         exist.setStatus(target.getCode());
         cycleRepository.update(exist);
+        // 状态流转是「事件」而不是「字段编辑」，单独用 STATUS_CHANGE 归类：
+        // 复盘要筛「什么时候进入评分期」，混在 update 里筛不出来
+        changeRecorder.record(OkrChangeRecorder.TYPE_CYCLE, exist.getId(), exist.getId(),
+                ChangeActionEnum.STATUS_CHANGE, "status",
+                changeRecorder.json(current.getCode()), changeRecorder.json(target.getCode()),
+                "周期状态：" + current.getLabel() + " → " + target.getLabel());
     }
 
     /**
@@ -127,9 +147,12 @@ public class CycleApplicationService {
         if (CycleStatusEnum.ofCode(exist.getStatus()) == CycleStatusEnum.ARCHIVED) {
             throw new ServiceException("已归档的周期不能设为当前周期");
         }
+        Map<String, Object> before = changeRecorder.trace(exist);
         cycleRepository.clearCurrentExcept(id);
         exist.setIsCurrent("1");
         cycleRepository.update(exist);
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_CYCLE, exist.getId(), exist.getId(),
+                before, exist, "设为当前周期");
     }
 
     /** 查当前周期（「当前周期识别」）；无当前周期返回 null，不抛异常 */
@@ -164,6 +187,7 @@ public class CycleApplicationService {
         FeOkrCycle exist = requireExists(id);
         assertNotArchived(exist);
         cycleRepository.deleteById(id);
+        changeRecorder.recordDelete(OkrChangeRecorder.TYPE_CYCLE, id, id, exist, null);
     }
 
     /**

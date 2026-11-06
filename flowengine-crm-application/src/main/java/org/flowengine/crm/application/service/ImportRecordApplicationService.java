@@ -7,6 +7,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.ImportRecordCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmImportRecord;
 import org.flowengine.crm.domain.enums.RecordProcessStatusEnum;
@@ -47,12 +48,13 @@ public class ImportRecordApplicationService {
 
     /** 分页查导入记录 */
     public PageResult<FeCrmImportRecord> page(int pageNum, int pageSize, ImportRecordQuery query) {
-        return importRecordRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+        return importRecordRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize),
+                applyOwnerScope(query));
     }
 
     /** 查导入记录列表（下拉选择用） */
     public List<FeCrmImportRecord> list(ImportRecordQuery query) {
-        List<FeCrmImportRecord> rows = importRecordRepository.selectList(query);
+        List<FeCrmImportRecord> rows = importRecordRepository.selectList(applyOwnerScope(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
 
@@ -170,6 +172,27 @@ public class ImportRecordApplicationService {
             throw new ServiceException("导入记录不存在或已删除");
         }
         return record;
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）：导入记录用 creator_id 记「谁导的」，口径写进 creatorId。
+     *
+     * <p>20261106-chenweihua（审计 C-2）：这一页的「我的记录 / 下属记录」页签原先只在当前页过滤，
+     * 因为口径没接到查询上；接上之后由后端按登录人算，翻页后口径依然成立。
+     */
+    private ImportRecordQuery applyOwnerScope(ImportRecordQuery query) {
+        ImportRecordQuery effective = query == null ? new ImportRecordQuery() : query;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getCreatorId,
+                effective::setCreatorId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true);
+        return effective;
     }
 
     /** 处理状态取值校验：留空取处理中 */

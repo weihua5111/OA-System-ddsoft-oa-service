@@ -43,9 +43,28 @@ public class OkrDataScopeResolver {
         Long userId = currentUserId();
         return switch (effective) {
             case ALL -> OkrDataScopeFilter.all();
+            // SELF 不参与超管放行：「我的目标 / 我的待办」按身份收敛，与权限档位无关
             case SELF -> OkrDataScopeFilter.self(userId);
-            case DEPT -> OkrDataScopeFilter.dept(resolveDeptIds(currentDeptId()), userId);
+            case DEPT -> resolveDeptFilter(userId);
         };
+    }
+
+    /**
+     * DEPT 档位：超管显式放行，其余按本部门及下级。
+     *
+     * <p>20261106-chenweihua：与 reservation 域 {@code ReservationDataScopeResolver.resolveForAdminList}
+     * 同构补齐超管分支。此前缺这一分支，超管打开 OKR 台账会被自己所在部门再切一刀，
+     * 而验收/演示用的恰恰是超管账号，界面呈现成空列表，看起来像「数据丢了」。
+     *
+     * <p><b>放行只认 {@code isSuperAdmin()}，不给「拿不到部门」兜底成 ALL</b>：
+     * 那种 fail-open 会让任何缺部门归属的登录身份都看到全量数据，正是本类注释里点名的越权来源。
+     * 取不到部门时保持 DEPT + 空集合，由 {@link OkrDataScopeFilter#deniesAll()} 落成空结果。
+     */
+    private OkrDataScopeFilter resolveDeptFilter(Long userId) {
+        if (currentIsSuperAdmin()) {
+            return OkrDataScopeFilter.all();
+        }
+        return OkrDataScopeFilter.dept(resolveDeptIds(currentDeptId()), userId);
     }
 
     /**
@@ -112,6 +131,15 @@ public class OkrDataScopeResolver {
             return List.of();
         }
         return deptScopeRepository.resolveDeptIds(deptId);
+    }
+
+    private boolean currentIsSuperAdmin() {
+        try {
+            return LoginHelper.isSuperAdmin();
+        } catch (Exception e) {
+            // 免登 / 定时任务场景拿不到会话，按「不是超管」处理：宁可少放行，不可多放行
+            return false;
+        }
     }
 
     private Long currentUserId() {

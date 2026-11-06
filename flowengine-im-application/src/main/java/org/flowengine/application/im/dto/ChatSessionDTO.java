@@ -36,4 +36,9 @@ public class ChatSessionDTO {
     private boolean isShow;
     private String lastMessageContent;
     private String lastMessageType;
+    /**
+     * 20261106-chenweihua：本会话未读@我条数（「有人@我」红点），与 unRead 独立。
+     * 加在最后：本 DTO 有位置构造调用，追加在尾部把影响面限定在一处。
+     */
+    private int mentionUnread;
 }

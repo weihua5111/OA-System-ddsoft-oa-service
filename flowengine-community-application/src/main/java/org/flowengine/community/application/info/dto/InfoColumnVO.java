@@ -8,6 +8,8 @@ import java.util.List;
 
 /**
  * 信息栏目 VO（含栏目下的分类列表，首页/栏目树接口返回）
+ * <p>ID 字段是雪花ID，超出 JS 安全整数范围；全局 Jackson 已配
+ * write-numbers-as-strings，下发时即为字符串，前端按 string 处理。</p>
  *
  * @author flowengine
  * @since JDK 25

@@ -65,6 +65,9 @@ public class ProdSecretGuard {
             "flowengine-actuator-local-dev-only",
             "prod-monitor-password-change-in-production");
 
+    /** OnlyOffice 回调验签密钥在仓库中的默认值（application.yml flowengine.onlyoffice.jwt-secret） */
+    private static final String DEFAULT_ONLYOFFICE_JWT_SECRET = "flowengine-onlyoffice-jwt-default-secret";
+
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
 
@@ -82,6 +85,9 @@ public class ProdSecretGuard {
 
     @Value("${spring.boot.admin.client.password:}")
     private String actuatorPassword;
+
+    @Value("${flowengine.onlyoffice.jwt-secret:}")
+    private String onlyofficeJwtSecret;
 
     /**
      * 严格模式开关：true 时 prod 漏配拒绝启动，false（默认）时只告警。
@@ -117,11 +123,17 @@ public class ProdSecretGuard {
         collectIfDefault(violations, actuatorPassword, DEFAULT_ACTUATOR_PASSWORDS,
                 "spring.boot.admin.client.password", "ACTUATOR_BASIC_PASSWORD",
                 "Actuator BasicAuth 口令为源码内默认值");
+        // 20261106-chenweihua-审计整改（BE-02）：OnlyOffice 回调验签密钥默认值随源码公开。
+        // 入站回调 Sx 校验开启（require-callback-token=true）时，攻击者拿到该默认值即可对
+        // status=2 + url 的历史载荷重新签名，等价于"服务端信任的下载源"被接管，须纳入自检。
+        collectIfDefault(violations, onlyofficeJwtSecret, List.of(DEFAULT_ONLYOFFICE_JWT_SECRET),
+                "flowengine.onlyoffice.jwt-secret", "ONLYOFFICE_JWT_SECRET",
+                "OnlyOffice 回调验签密钥为源码内默认值");
 
         boolean prod = isProdProfile(activeProfiles);
 
         if (violations.isEmpty()) {
-            log.info("[安全自检] 密钥配置检查通过：jwt / preview-token / oss / datasource / actuator 均已注入非默认值");
+            log.info("[安全自检] 密钥配置检查通过：jwt / preview-token / oss / datasource / actuator / onlyoffice 均已注入非默认值");
             return;
         }
 

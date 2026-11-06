@@ -67,6 +67,27 @@ public final class CrmScopeGuard {
                                        Function<T, Long> deptIdGetter,
                                        Function<T, String> isPublicGetter,
                                        Function<T, String> teamGetter) {
+        assertScope(entity, resourceLabel, idGetter, ownerIdGetter, null, deptIdGetter, isPublicGetter, teamGetter);
+    }
+
+    /**
+     * 同上，多一个「受托人」放行位。
+     *
+     * <p>20261106-chenweihua：工单这类跨部门流转的对象，归属落在两个列上 ——
+     * 发起人 creator_id 与受理人 handler_id 都算「自己人」。
+     * 只认发起人会把受理人正常处理工单的链路挡掉，而受理人往往在另一个部门，
+     * 部门放行也兜不住他，所以这里给一个显式的第二归属位，不把语义藏进调用方。
+     *
+     * @param delegateGetter 受托人读取器，无受托语义的资源传 null
+     */
+    public static <T> void assertScope(T entity,
+                                       String resourceLabel,
+                                       Function<T, Long> idGetter,
+                                       Function<T, Long> ownerIdGetter,
+                                       Function<T, Long> delegateGetter,
+                                       Function<T, Long> deptIdGetter,
+                                       Function<T, String> isPublicGetter,
+                                       Function<T, String> teamGetter) {
         if (entity == null) {
             throw new ServiceException(resourceLabel + "不存在或已删除");
         }
@@ -86,6 +107,9 @@ public final class CrmScopeGuard {
         if (ownerIdGetter != null && userId.equals(ownerIdGetter.apply(entity))) {
             return;
         }
+        if (delegateGetter != null && userId.equals(delegateGetter.apply(entity))) {
+            return;
+        }
         Long deptId = currentDeptIdSafely();
         if (deptId != null && deptIdGetter != null && deptId.equals(deptIdGetter.apply(entity))) {
             return;
@@ -94,7 +118,7 @@ public final class CrmScopeGuard {
             return;
         }
         // 越权尝试必须留痕：这是审计证据，出事后要能回答「谁在什么时候试图动谁的数据」
-        log.warn("[CMR·数据范围] 越权操作被拒绝: resource={}, id={}, ownerId={}, deptId={}, 当前人={}",
+        log.warn("[CRM·数据范围] 越权操作被拒绝: resource={}, id={}, ownerId={}, deptId={}, 当前人={}",
                 resourceLabel,
                 idGetter == null ? null : idGetter.apply(entity),
                 ownerIdGetter == null ? null : ownerIdGetter.apply(entity),

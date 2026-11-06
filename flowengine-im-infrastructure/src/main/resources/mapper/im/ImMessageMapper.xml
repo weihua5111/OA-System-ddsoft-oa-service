@@ -26,6 +26,9 @@
         <result property="readCount" column="read_count"/>
         <result property="readUserIds" column="read_user_ids"/>
         <result property="lastReadTime" column="last_read_time"/>
+        <!-- 20261106-chenweihua：@提及两列，漏加会导致接口不报错但 atUserIds 恒为 null -->
+        <result property="atUserIds" column="at_user_ids"/>
+        <result property="atAll" column="at_all"/>
     </resultMap>
 
     <sql id="BaseColumns">
@@ -34,19 +37,47 @@
         content_type, ext_data, send_time, is_read, recall_days,
         create_by, create_time,
         withdraw_time, withdraw_user_id, withdraw_reason,
-        read_count, read_user_ids, last_read_time
+        read_count, read_user_ids, last_read_time,
+        at_user_ids, at_all
     </sql>
 
     <select id="selectById" resultMap="ImMessagePOResult">
         SELECT <include refid="BaseColumns"/>
-        FROM im_message WHERE id = #{msgId} AND del_flag = '0'
+        FROM im_message WHERE id = #{id} AND del_flag = '0'
     </select>
+
+    <!--
+        20261106-chenweihua：按用户「清空聊天记录」的水印过滤。
+        为什么不能软删消息行：一条消息在库里只有一行，私聊由收发双方共用、群聊由全群共用，
+        任何一个成员点「清空」都把别人的历史一起抹掉了（实测：C 清空后 A/B 的历史同样变空）。
+        现在的口径是「清空只影响清空者自己」：只在清空者的 im_session 行盖 clear_time，
+        这里按「查看者 owner_id + 这条消息所属会话」把水印之前的行剔除，别人的视图不受影响。
+        会话键两种形态：群聊 session_id = group_id；私聊 session_id = 双方 ID 的有序拼接，
+        顺序由 ID 比较决定，所以两种拼法都试一次。owner_id 是 varchar，直接按字符串比。
+    -->
+    <sql id="NotClearedByViewer">
+        <if test="viewerId != null and viewerId != ''">
+            AND NOT EXISTS (
+                SELECT 1 FROM im_session cs
+                WHERE cs.del_flag = '0'
+                  AND cs.clear_time IS NOT NULL
+                  AND cs.owner_id = #{viewerId}
+                  AND im_message.send_time &lt;= cs.clear_time
+                  AND (
+                        cs.group_id = im_message.session_id
+                     OR im_message.session_id = cs.owner_id || '_' || cs.target_user_id
+                     OR im_message.session_id = cs.target_user_id || '_' || cs.owner_id
+                  )
+            )
+        </if>
+    </sql>
 
     <select id="selectHistory" resultMap="ImMessagePOResult">
         SELECT <include refid="BaseColumns"/>
         FROM im_message
         WHERE session_id = #{sessionId}
         AND del_flag = '0'
+        <include refid="NotClearedByViewer"/>
         <if test="beforeMsgId != null and beforeMsgId != ''">
             AND id &lt; #{beforeMsgId}
         </if>
@@ -60,6 +91,7 @@
         FROM im_message
         WHERE session_id = #{sessionId}
           AND del_flag = '0'
+          <include refid="NotClearedByViewer"/>
           AND id &gt; #{afterMsgId}
         ORDER BY send_time ASC, id ASC
         LIMIT #{limit}
@@ -71,6 +103,7 @@
         WHERE to_user_id = #{userId}
         AND is_read = '0'
         AND del_flag = '0'
+        <include refid="NotClearedByViewer"/>
         ORDER BY send_time DESC
     </select>
 
@@ -79,6 +112,7 @@
         FROM im_message
         WHERE session_id = #{sessionId}
           AND del_flag = '0'
+          <include refid="NotClearedByViewer"/>
         ORDER BY send_time DESC
         LIMIT #{limit}
     </select>
@@ -97,6 +131,7 @@
         WHERE to_user_id = #{userId}
         AND is_read = '0'
         AND del_flag = '0'
+        <include refid="NotClearedByViewer"/>
     </select>
 
     <update id="updateReadState">
@@ -117,17 +152,24 @@
           AND withdraw_time IS NULL
     </update>
 
+    <!--
+        20261106-chenweihua：insert 必须带上 at_user_ids / at_all 两列。
+        原来漏了这两列，PO 上明明解析好了却落不进库：历史消息里的 @名单永远是空，
+        前端刷新后无法再现「有人@我 / @所有人」的高亮（推送体是一次性的，重进会话就丢）。
+    -->
     <insert id="insert">
         INSERT INTO im_message (id, session_id, client_msg_id, from_user_id, from_user_name,
             to_user_id, to_user_name, chat_type, message_type, content, content_type,
-            ext_data, send_time, is_read, recall_days, create_by, create_time)
+            ext_data, send_time, is_read, recall_days, create_by, create_time,
+            at_user_ids, at_all)
         VALUES (#{id}, #{sessionId}, #{clientMsgId},
             #{fromUserId},
             #{fromUserName},
             #{toUserId},
             #{toUserName},
             #{chatType}, #{messageType}, #{content}, #{contentType},
-            #{extData}, #{sendTime}, '0', #{recallDays}, #{createBy}, #{createTime})
+            #{extData}, #{sendTime}, '0', #{recallDays}, #{createBy}, #{createTime},
+            #{atUserIds}, #{atAll})
     </insert>
 
     <!-- 部分字段更新（撤回 / 已读统计）；勿只写 is_read 导致撤回丢失 -->
@@ -148,8 +190,15 @@
           AND del_flag = '0'
     </update>
 
+    <!--
+        20261106-chenweihua：本条 XML 覆盖了 MyBatis-Plus 注入的 deleteById，逻辑删除时框架传入的是
+        整个 ImMessagePO（不是裸主键），所以占位符必须写实体的主键属性 #{id}。
+        原来写成 #{msgId} —— PO 上没有该属性，删除消息直接抛
+        ReflectionException: There is no getter for property named 'msgId'，
+        表现为 /fe/im/message/delete 恒返回「删除消息失败」。
+    -->
     <delete id="deleteById">
-        UPDATE im_message SET del_flag = '1' WHERE id = #{msgId}
+        UPDATE im_message SET del_flag = '1' WHERE id = #{id}
     </delete>
 
     <update id="markAsRead">
@@ -205,6 +254,8 @@
           AND content IS NOT NULL
           AND strpos(lower(content), lower(#{keyword})) &gt; 0
         <include refid="SearchVisibility"/>
+        <!-- 搜索同样要尊重按用户清空的水印：清空过的会话里的旧消息不该再被搜出来 -->
+        <include refid="NotClearedByViewer"/>
         <if test="fromUserId != null and fromUserId != ''">
             AND CAST(from_user_id AS TEXT) = #{fromUserId}
         </if>
@@ -226,6 +277,7 @@
           AND content IS NOT NULL
           AND strpos(lower(content), lower(#{keyword})) &gt; 0
         <include refid="SearchVisibility"/>
+        <include refid="NotClearedByViewer"/>
         <if test="fromUserId != null and fromUserId != ''">
             AND CAST(from_user_id AS TEXT) = #{fromUserId}
         </if>

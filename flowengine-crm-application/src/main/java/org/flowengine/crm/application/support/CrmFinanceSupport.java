@@ -53,9 +53,14 @@ import java.util.Set;
  *   <li><b>订单总金额</b> = {@code fe_crm_order.amount}。</li>
  * </ul>
  *
- * <p><b>回款计划是例外</b>：它是公司级的收款计划表（契约 §2.2「部门/公司级不过滤」），
- * 列表不按归属收敛，故 {@link #preparePaymentPlanQuery} 什么也不做 ——
- * 强行收敛会把「全公司的应收计划」变成「只有我能看见的那几行」。
+ * <p><b>回款计划不是例外</b>：20261106-chenweihua（审计 B5）修正。原先这里写着
+ * 「公司级资源、列表不收敛」，于是同一个口径出现了两种做法 ——
+ * 回款单页收敛到「我的」，回款计划页给全量，两页对同一笔应收给出相反的数字；
+ * 而前端回款计划页一直在发 {@code scope=mine}（超管发 all），后端把这个参数直接丢掉，
+ * 属于「界面按配置取值、后端按另一套取值」的分叉。
+ * 契约 §2.2 的免收敛名单只有「目标、报表、审批单、部门级统计」，
+ * 回款计划带 owner_id（责任人）、挂在客户/订单下，不在名单里 ⇒ 与其余四张财务单据同一口径，
+ * 只在「按客户 / 按订单看这一份子资源」时豁免收敛（与联系人同一处理）。
  */
 @Slf4j
 @Component("crmFinanceSupport")
@@ -109,13 +114,33 @@ public class CrmFinanceSupport {
     }
 
     /**
-     * 回款计划查询口径：不过滤归属（公司级资源，见类注释）。
+     * 回款计划查询口径：数据权限收敛（与回款单 / 发票 / 费用 / 退款 / 报销同一份实现）。
      *
-     * @param query 调用方传入的查询条件
+     * <p>20261106-chenweihua（审计 B5）：这个方法此前「什么也不做」，而导出取数走的就是它、
+     * 列表却绕过它 —— 前端一直在发 {@code scope}，于是页面给全量、导出按口径，
+     * 同一份筛选条件的行数对不上。现在列表也走这里，两侧共用一份口径。
+     * 豁免只留给子资源视图（按客户 / 按订单看这一份计划，与联系人同一处理）。
+     *
+     * @param query 调用方传入的查询条件（原地改写）
      * @return 同一个查询条件
      */
     public PaymentPlanQuery preparePaymentPlanQuery(PaymentPlanQuery query) {
-        return query == null ? new PaymentPlanQuery() : query;
+        PaymentPlanQuery effective = query == null ? new PaymentPlanQuery() : query;
+        boolean subResourceView = effective.getCustomerId() != null
+                || effective.getOrderId() != null
+                || (effective.getOrderIds() != null && !effective.getOrderIds().isEmpty());
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getOwnerId,
+                effective::setOwnerId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true,
+                subResourceView);
+        return effective;
     }
 
     /** 发票查询口径：数据权限收敛 */

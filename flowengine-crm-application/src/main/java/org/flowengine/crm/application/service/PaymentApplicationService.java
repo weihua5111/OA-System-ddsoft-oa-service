@@ -12,6 +12,7 @@ import org.flowengine.crm.application.cmd.PaymentCmd;
 import org.flowengine.crm.application.support.CrmApprovalActorGuard;
 import org.flowengine.crm.application.support.CrmApproverResolver;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.domain.common.PageResult;
@@ -506,7 +507,20 @@ public class PaymentApplicationService {
         return approvalRepository.selectById(approvalId);
     }
 
-    /** 存在性校验：不存在抛业务异常 */
+    /**
+     * 存在性 + 数据范围校验：不存在抛业务异常，越权抛 403。
+     *
+     * <p>20261106-chenweihua（审计 B1，CWE-639）：这一句原本只做 {@code selectById}，
+     * 而 detail / update / remove / submit / approve / docDetail 全部经过这里 ——
+     * 列表按数据范围收敛了，按 id 的单条操作却任何登录用户都能读能改：
+     * 有 {@code crm:payment:edit} 权限的成员改别人的回款单，接口照返 200。
+     * 回款单金额、合同、开票信息属于敏感财务数据，读越权即泄露。
+     *
+     * <p>收敛在唯一入口上加守卫，而不是在六个方法里各加一遍：
+     * 后者一定会漏掉下一个新增的方法（客户/线索/商机/订单四个服务此前是逐方法加，
+     * 这里直接用最窄的那一层）。口径与列表由同一套 {@link CrmScopeGuard} 判定，
+     * 不会出现「列表点得进、详情 403」。回款单没有公海与协作人语义，两个 getter 传 null。
+     */
     private FeCrmPayment requireExists(Long id) {
         if (id == null) {
             throw new ServiceException("回款单 id 不能为空");
@@ -515,6 +529,12 @@ public class PaymentApplicationService {
         if (exist == null) {
             throw new ServiceException("回款单不存在或已删除");
         }
+        CrmScopeGuard.assertScope(exist, "回款单",
+                FeCrmPayment::getId,
+                FeCrmPayment::getOwnerId,
+                FeCrmPayment::getDeptId,
+                null,
+                null);
         return exist;
     }
 
@@ -611,6 +631,14 @@ public class PaymentApplicationService {
         if (rows.isEmpty()) {
             throw new ServiceException("选中的记录不存在或已删除");
         }
+        // 逐条校验，任一条越权即整体拒绝（不做「跳过越权项」的静默降级）：
+        // 上面的注释承诺「与编辑资料同样受可见范围约束」，批量这条路以前并没有真的约束
+        rows.forEach(row -> CrmScopeGuard.assertScope(row, "回款单",
+                FeCrmPayment::getId,
+                FeCrmPayment::getOwnerId,
+                FeCrmPayment::getDeptId,
+                null,
+                null));
         return paymentRepository.updateTopFlag(ids, CrmFlagSupport.toFlag(top));
     }
 

@@ -43,8 +43,10 @@ public class InfoSpecialController {
     @GetMapping("/page")
     @RateLimiter(name = "communityCommonLimiter")
     public R<?> page(@RequestParam(defaultValue = "1") int pageNo,
-                     @RequestParam(defaultValue = "20") int pageSize) {
-        return R.ok(specialService.page(pageNo, pageSize));
+                     @RequestParam(defaultValue = "20") int pageSize,
+                     @RequestParam(required = false) String status,
+                     @RequestParam(required = false) String keyword) {
+        return R.ok(specialService.page(pageNo, pageSize, status, keyword));
     }
 
     /**

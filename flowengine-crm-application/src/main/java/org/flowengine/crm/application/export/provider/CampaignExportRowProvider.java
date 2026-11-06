@@ -25,6 +25,29 @@ public class CampaignExportRowProvider extends AbstractCrmExportRowProvider<Camp
 
     @Override
     protected PageResult<?> loadPage(CampaignQuery query, int pageNum, int pageSize) {
+        applyOwnerScope(query);
         return campaignRepository.selectPage(pageNum, pageSize, query);
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2），口径与 {@code CampaignApplicationService} 一致。
+     *
+     * <p>20261106-chenweihua：这里原先只 import 了解析器却没调用 ——
+     * 导出是全量取数，页面收敛而导出不收敛，等于把别人名下的活动整份写进文件带走。
+     */
+    private void applyOwnerScope(CampaignQuery query) {
+        if (query == null) {
+            return;
+        }
+        CrmDataScopeResolver.resolve(
+                query.getScope(),
+                query::getOwnerId,
+                query::setOwnerId,
+                query::getDeptId,
+                query::setDeptId,
+                null,
+                null,
+                true,
+                true);
     }
 }

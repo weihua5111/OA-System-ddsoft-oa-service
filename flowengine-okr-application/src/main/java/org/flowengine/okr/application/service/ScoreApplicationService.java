@@ -6,10 +6,12 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrScore;
+import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.flowengine.okr.domain.enums.KrDirectionEnum;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrScoreRepository;
 import org.flowengine.okr.domain.service.ScoringEngine;
+import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
@@ -42,6 +44,11 @@ import java.util.Map;
  * {@code (current-0)/(0-0)} 计算会得到 NaN 或 Infinity，任何宽松处理都会把它变成满分或 0 分。
  * 两种结果都是错的，因此这里的正确做法是<b>不出分</b>（suggestScore 置空），
  * 由人来判断这种 KR 该如何评定。
+ *
+ * <p><b>20261106-chenweihua（M6「改分留因」+ M7 自动留痕）</b>：定稿分每次改动都写一条留痕，
+ * 原因取业务填写的 adjustReason。此前改分原因只存在评分行自身的 adjust_reason 列上，
+ * <b>下一次改分会覆盖上一次</b>——于是「这个 0.6 是怎么变成 0.8 的」在第二次改动之后永久无法回答，
+ * 而这恰恰是绩效申诉时唯一需要的问题。留痕表只追加，才撑得住申诉。
  */
 @Slf4j
 @Service
@@ -51,6 +58,7 @@ public class ScoreApplicationService {
     private final FeOkrScoreRepository scoreRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
     private final OkrDataScopeResolver dataScopeResolver;
+    private final OkrChangeRecorder changeRecorder;
 
     /**
      * 由引擎算出建议分（不落库，供预览）。
@@ -97,16 +105,22 @@ public class ScoreApplicationService {
         FeOkrScore computed = computeSuggest(keyResultId);
         FeOkrScore exist = scoreRepository.selectByKeyResultId(keyResultId);
         if (exist == null) {
-            return scoreRepository.insert(computed);
+            Long id = scoreRepository.insert(computed);
+            changeRecorder.recordCreate(OkrChangeRecorder.TYPE_SCORE, id, computed.getCycleId(),
+                    computed, "引擎计算建议分");
+            return id;
         }
         if ("1".equals(exist.getLockedFlag())) {
             throw new ServiceException("评分已锁定，不能重新计算");
         }
+        Map<String, Object> before = changeRecorder.trace(exist);
         exist.setSuggestScore(computed.getSuggestScore());
         exist.setScoreLevel(computed.getScoreLevel());
         exist.setScoreBasis(computed.getScoreBasis());
         exist.setLockedFlag("0");
         scoreRepository.update(exist);
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_SCORE, exist.getId(), exist.getCycleId(),
+                before, exist, "重新计算引擎建议分");
         return exist.getId();
     }
 
@@ -144,12 +158,19 @@ public class ScoreApplicationService {
         if (adjusted && !StringUtils.hasText(adjustReason)) {
             throw new ServiceException("定稿分与建议分不一致时必须填写改分原因");
         }
+        BigDecimal beforeFinalScore = score.getFinalScore();
         score.setFinalScore(finalScore);
         score.setScoreLevel(ScoringEngine.levelOf(finalScore));
         score.setAdjustReason(adjustReason);
         score.setScorerId(scorerId);
         score.setScoreTime(LocalDateTime.now());
         scoreRepository.update(score);
+        // 单字段留痕而不是逐字段 diff：定稿是一件事，写成 finalScore/scoreLevel/scorerId/scoreTime
+        // 四行会把「改成几分、为什么」这条主线拆碎，且后三行没有任何信息量
+        changeRecorder.record(OkrChangeRecorder.TYPE_SCORE, score.getId(), score.getCycleId(),
+                ChangeActionEnum.UPDATE, "finalScore",
+                changeRecorder.json(beforeFinalScore), changeRecorder.json(finalScore),
+                adjusted ? adjustReason : "人工定稿（与建议分一致）");
     }
 
     /**
@@ -172,6 +193,9 @@ public class ScoreApplicationService {
         score.setLockTime(LocalDateTime.now());
         score.setScorerId(scorerId);
         scoreRepository.update(score);
+        changeRecorder.record(OkrChangeRecorder.TYPE_SCORE, score.getId(), score.getCycleId(),
+                ChangeActionEnum.LOCK, "lockedFlag",
+                changeRecorder.json("0"), changeRecorder.json("1"), "评分锁定，考核结果上报归档");
     }
 
     /** 查某 KR 的评分 */
@@ -306,7 +330,8 @@ public class ScoreApplicationService {
                     k -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
             bucket[0] = bucket[0].add(row.effectiveScore().multiply(row.weight()));
             bucket[1] = bucket[1].add(row.weight());
-        }        Map<Long, BigDecimal> result = new LinkedHashMap<>();
+        }
+        Map<Long, BigDecimal> result = new LinkedHashMap<>();
         acc.forEach((objectiveId, bucket) -> {
             if (bucket[1].compareTo(BigDecimal.ZERO) > 0) {
                 result.put(objectiveId, bucket[0].divide(bucket[1], 4, RoundingMode.HALF_UP));

@@ -28,6 +28,10 @@ import java.util.Objects;
  * 不是业务动作本身。写流水报错时只记日志，不回滚订单转移 ——
  * 转移成功但没有流水，比转移失败但有流水更可接受：
  * 前者能靠日志补记，后者会让用户以为没转成而重复操作。
+ *
+ * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：流水按 biz_type + biz_id 取数，
+ * 是业务对象详情页的页签，可见性跟着业务对象走（对象列表已收敛）；
+ * 表里的 operator_id 是「谁做的这次变更」，按它过滤等于把别人的操作历史对当事人藏起来。
  */
 @Slf4j
 @Service("crmBizChangeLogApplicationService")
@@ -120,7 +124,7 @@ public class CrmBizChangeLogApplicationService {
                 cmd.setDeptId(LoginHelper.getDeptId());
             }
         } catch (Exception e) {
-            log.warn("[CMR·变更流水] 取当前登录人失败，操作人留空: {}", e.getMessage());
+            log.warn("[CRM·变更流水] 取当前登录人失败，操作人留空: {}", e.getMessage());
         }
     }
 
@@ -157,7 +161,7 @@ public class CrmBizChangeLogApplicationService {
             changeLogRepository.insert(log);
         } catch (Exception e) {
             // 流水写不进去不能让主业务回滚：记录下来，靠日志补记
-            log.warn("[CMR·变更流水] 写入失败: bizType={}, bizId={}, 原因={}",
+            log.warn("[CRM·变更流水] 写入失败: bizType={}, bizId={}, 原因={}",
                     cmd.getBizType(), cmd.getBizId(), e.getMessage());
         }
     }

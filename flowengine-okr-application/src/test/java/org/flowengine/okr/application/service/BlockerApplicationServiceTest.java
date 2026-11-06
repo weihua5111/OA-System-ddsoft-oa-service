@@ -1,7 +1,9 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.application.support.OkrTestChangeRecorder;
 import org.flowengine.okr.domain.entity.FeOkrBlocker;
+import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.enums.BlockerStatusEnum;
@@ -23,6 +25,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,6 +42,7 @@ class BlockerApplicationServiceTest {
     private StubBlockerRepository blockerRepo;
     private StubKeyResultRepository krRepo;
     private StubCycleRepository cycleRepo;
+    private OkrTestChangeRecorder changeTrace;
     private BlockerApplicationService service;
 
     @BeforeEach
@@ -46,9 +50,11 @@ class BlockerApplicationServiceTest {
         blockerRepo = new StubBlockerRepository();
         krRepo = new StubKeyResultRepository();
         cycleRepo = new StubCycleRepository();
+        changeTrace = new OkrTestChangeRecorder();
         // 20261010-chenweihua：本类测阻塞项状态流转与升级历史，数据权限不参与；
         // 注入 ALL 档位保持原有断言口径不变。
-        service = new BlockerApplicationService(blockerRepo, krRepo, cycleRepo, Scopes.permissive());
+        service = new BlockerApplicationService(blockerRepo, krRepo, cycleRepo, Scopes.permissive(),
+                changeTrace.recorder());
 
         krRepo.store(new FeOkrKeyResult().setId(200L)
                 .setObjectiveId(300L).setCycleId(100L).setOwnerId(1L)
@@ -282,6 +288,148 @@ class BlockerApplicationServiceTest {
             cycleRepo.byId.clear();
             assertThrows(ServiceException.class, () ->
                     service.raise(new FeOkrBlocker().setKeyResultId(200L).setTitle("新问题")));
+        }
+
+        /**
+         * 20261106-chenweihua：升级原先是七个写方法里唯一漏掉归档守卫的一个，
+         * 结果是已归档季度的阻塞还能被推给上级（上级看到也无法处理）。补守卫的同时补这条钉子。
+         */
+        @Test
+        @Tag("dev")
+        @DisplayName("归档周期下升级阻塞 → 拒绝")
+        void shouldRejectEscalateWhenArchived() {
+            blockerRepo.store(new FeOkrBlocker().setId(9L).setKeyResultId(200L).setCycleId(100L)
+                    .setStatus("open").setEscalated("0").setDelFlag("0"));
+            archiveCycle();
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.escalate(9L, 88L));
+            assertTrue(ex.getMessage().contains("归档"), "实际消息：" + ex.getMessage());
+        }
+    }
+
+    @Nested
+    @Tag("dev")
+    @DisplayName("自动留痕（M7）")
+    class ChangeTrace {
+
+        /** 预置一条未解决的阻塞项，返回其 id */
+        private Long openBlocker(long id) {
+            blockerRepo.store(new FeOkrBlocker().setId(id).setKeyResultId(200L).setCycleId(100L)
+                    .setTitle("联调环境未就绪").setStatus("open").setEscalated("0").setDelFlag("0"));
+            return id;
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("登记阻塞留 create 一行，cycle_id 由 KR 推导")
+        void raiseTraced() {
+            Long id = service.raise(new FeOkrBlocker().setKeyResultId(200L).setTitle("缺测试机"));
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("blocker", id);
+            assertEquals(1, rows.size());
+            assertEquals("create", rows.getFirst().getAction());
+            assertEquals(100L, rows.getFirst().getCycleId().longValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("升级只留 escalate_to 一行：升级是一件事，拆成三行反而看不出推给了谁")
+        void escalateTracedAsOneEvent() {
+            Long id = openBlocker(9L);
+            changeTrace.clear();
+
+            service.escalate(id, 88L);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("blocker", id);
+            assertEquals(1, rows.size());
+            assertEquals("escalateTo", rows.getFirst().getFieldName());
+            assertEquals("升级阻塞项至上级", rows.getFirst().getChangeReason());
+            assertEquals("88", rows.getFirst().getAfterValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("撤回升级留一行且后值为空：撤回的是一条挂着的升级，历史标记仍在数据里")
+        void withdrawTraced() {
+            Long id = openBlocker(9L);
+            service.escalate(id, 88L);
+            changeTrace.clear();
+
+            service.withdrawEscalation(id);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("blocker", id);
+            assertEquals(1, rows.size());
+            assertEquals("撤回升级", rows.getFirst().getChangeReason());
+            assertNull(rows.getFirst().getAfterValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("解决阻塞的状态行原因直接用解决说明：复盘读到的就是当时的原话")
+        void resolveTracedWithDescription() {
+            Long id = openBlocker(9L);
+            changeTrace.clear();
+
+            service.resolve(id, "借用其他项目组环境完成联调");
+
+            FeOkrChangeLog row = changeTrace.rowsFor("blocker", id).getFirst();
+            assertEquals("status_change", row.getAction());
+            assertEquals("借用其他项目组环境完成联调", row.getChangeReason());
+            assertEquals("\"resolved\"", row.getAfterValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("关闭阻塞留一行并带上「为什么不解决」的原因")
+        void closeTracedWithReason() {
+            Long id = openBlocker(9L);
+            changeTrace.clear();
+
+            service.close(id, "该依赖已随上游模块下线");
+
+            FeOkrChangeLog row = changeTrace.rowsFor("blocker", id).getFirst();
+            assertEquals("status_change", row.getAction());
+            assertEquals("该依赖已随上游模块下线", row.getChangeReason());
+            assertEquals("\"closed\"", row.getAfterValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("标为处理中留一行，原因是固定动作描述")
+        void markResolvingTraced() {
+            Long id = openBlocker(9L);
+            changeTrace.clear();
+
+            service.markResolving(id);
+
+            FeOkrChangeLog row = changeTrace.rowsFor("blocker", id).getFirst();
+            assertEquals("status_change", row.getAction());
+            assertEquals("标记为处理中", row.getChangeReason());
+            assertEquals("\"resolving\"", row.getAfterValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("删除阻塞留 delete 一行")
+        void removeTraced() {
+            Long id = openBlocker(9L);
+            changeTrace.clear();
+
+            service.remove(id);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("blocker", id);
+            assertEquals(1, rows.size());
+            assertEquals("delete", rows.getFirst().getAction());
+            assertNotNull(rows.getFirst().getBeforeValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("被拦下的登记不留痕")
+        void rejectedRaiseLeavesNoTrace() {
+            assertThrows(ServiceException.class, () ->
+                    service.raise(new FeOkrBlocker().setKeyResultId(999L).setTitle("挂在不存在的 KR")));
+
+            assertEquals(0, changeTrace.rows().size());
         }
     }
 

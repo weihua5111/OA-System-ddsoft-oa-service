@@ -7,6 +7,8 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.SmsRecordCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSmsRecord;
 import org.flowengine.crm.domain.enums.SmsRecordStatusEnum;
@@ -44,14 +46,18 @@ public class SmsRecordApplicationService {
     /** 未指定每页条数时的默认值 */
     private static final int DEFAULT_PAGE_SIZE = 10;
 
-    /** 分页查短信记录 */
+    /**
+     * 分页查短信记录。
+     * 20261106-chenweihua（审计 C-2）：归属列是 creator_id（谁发的），口径写进这个已有列；
+     * 带 bizId 的查询（业务对象详情页里的短信页签）豁免，否则会把同事发的短信藏掉。
+     */
     public PageResult<FeCrmSmsRecord> page(int pageNum, int pageSize, SmsRecordQuery query) {
-        return smsRecordRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+        return smsRecordRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), applyOwnerScope(query));
     }
 
     /** 查短信记录列表（下拉选择用） */
     public List<FeCrmSmsRecord> list(SmsRecordQuery query) {
-        List<FeCrmSmsRecord> rows = smsRecordRepository.selectList(query);
+        List<FeCrmSmsRecord> rows = smsRecordRepository.selectList(applyOwnerScope(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
 
@@ -151,7 +157,33 @@ public class SmsRecordApplicationService {
         if (record == null) {
             throw new ServiceException("短信记录不存在或已删除");
         }
+        // 20261106-chenweihua（审计 C-2）：列表收敛之后，按 id 的改/删必须同样收口，
+        // 否则缝只是从「看得见改得动」挪到「看不见但照样改得动」。
+        CrmScopeGuard.assertScope(record, "短信记录",
+                FeCrmSmsRecord::getId, FeCrmSmsRecord::getCreatorId, FeCrmSmsRecord::getDeptId,
+                null, null);
         return record;
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）：口径写进 creatorId，仓储已有该列过滤。
+     *
+     * <p>带 bizId 时豁免 —— 那是客户/商机详情页里的短信页签，看的是这个业务对象发过的全部短信。
+     */
+    private SmsRecordQuery applyOwnerScope(SmsRecordQuery query) {
+        SmsRecordQuery effective = query == null ? new SmsRecordQuery() : query;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getCreatorId,
+                effective::setCreatorId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true,
+                effective.getBizId() != null);
+        return effective;
     }
 
     /** 发送状态取值校验：留空取已发送 */

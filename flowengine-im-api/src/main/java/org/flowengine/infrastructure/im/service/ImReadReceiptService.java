@@ -303,8 +303,9 @@ public class ImReadReceiptService {
         }
 
         try {
-            // 统计数据库中该会话的未读消息数量
-            long actualUnreadCount = messageMapper.countUnread(userId);
+            // 统计数据库中该会话的未读消息数量（viewerId 同 userId：已清空会话的旧消息不计入）
+            // userId 落在 bigint 列，必须传数值；类型口径见 ImMessageMapper#countUnread
+            long actualUnreadCount = messageMapper.countUnread(Long.parseLong(userId), userId);
 
             // 更新会话表的未读计数
             ImSessionPO session = sessionMapper.selectById(sessionId);

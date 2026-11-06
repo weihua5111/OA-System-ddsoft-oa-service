@@ -12,10 +12,11 @@ import java.time.LocalDate;
  * <p>dateStart / dateEnd 落在生日上：关怀提醒本来就是按生日时间轴排的，
  * 筛在别的列上会出现「按生日筛不出那条记录」的现象。
  *
- * <p><b>ownerId / deptId 保留但不参与过滤</b>：本表没有归属人、归属部门两列，
- * 它们只是与其它实体保持同一查询形状而存在。
- * 归属口径要收敛到「谁负责这条关怀」，得先给表补归属列 ——
- * 这属于数据模型的缺口，不是查询条件能绕过去的。
+ * <p><b>ownerId / deptId 是本表自己的列</b>（20261106-chenweihua 补）：关怀提醒的归属
+ * 就是「这条提醒对应的客户归谁」，所以在生成提醒时从关联客户冗余一份 owner_id / dept_id，
+ * 查询期直接命中本表列，不用为了拿归属去 join 客户表 —— CRM 域有「零裸 SQL / 零 XML」红线，
+ * 而跨表 EXISTS 子查询在 LambdaQueryWrapper 里表达不出来。
+ * 公海客户（owner_id 为空）的提醒不属于任何人的待办，这是预期行为。
  */
 @Data
 @Accessors(chain = true)

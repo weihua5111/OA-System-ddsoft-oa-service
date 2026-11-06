@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageDTO;
+import org.flowengine.application.im.dto.MessageMentionPageDTO;
 import org.flowengine.application.im.dto.MessageSearchPageDTO;
 import org.flowengine.application.im.dto.OfflineMessageDTO;
 import org.flowengine.application.im.dto.SendMessageCommand;
@@ -182,6 +183,45 @@ public class ImMessageController {
     }
 
     /**
+     * 20261106-chenweihua：提及我的消息（分页）
+     */
+    @SaCheckLogin
+    @GetMapping("/mention/list")
+    @Operation(summary = "提及我的消息", description = "分页查询@我的消息；onlyUnread=true 只看未读")
+    public R<MessageMentionPageDTO> listMentions(
+            @Parameter(description = "是否只看未读提及") @RequestParam(required = false, defaultValue = "false") Boolean onlyUnread,
+            @Parameter(description = "页码，从 1 开始") @RequestParam(required = false, defaultValue = "1") Integer page,
+            @Parameter(description = "每页条数，上限 100") @RequestParam(required = false, defaultValue = "20") Integer pageSize) {
+        try {
+            return R.ok(messageService.listMentions(
+                    Boolean.TRUE.equals(onlyUnread),
+                    page == null ? 1 : page,
+                    pageSize == null ? 20 : pageSize));
+        } catch (Exception e) {
+            log.error("[Message] 查询提及列表失败: {}", e.getMessage(), e);
+            return R.fail("查询提及列表失败");
+        }
+    }
+
+    /**
+     * 20261106-chenweihua：清零某会话的「有人@我」（幂等）
+     */
+    @SaCheckLogin
+    @PostMapping("/mention/read")
+    @Operation(summary = "清零提及未读", description = "群聊传 groupId，私聊传对端 userId")
+    public R<Void> clearMentionUnread(
+            @Parameter(description = "目标用户ID/群ID") @RequestParam String toUserId,
+            @Parameter(description = "会话类型 friend|group") @RequestParam(required = false, defaultValue = "friend") String type) {
+        try {
+            messageService.clearMentionUnread(toUserId, type);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[Message] 清零提及未读失败: toUserId={}, err={}", toUserId, e.getMessage(), e);
+            return R.fail("清零提及未读失败");
+        }
+    }
+
+    /**
      * 获取聊天记录（旧接口兼容）
      */
     @SaCheckLogin
@@ -297,11 +337,11 @@ public class ImMessageController {
     }
 
     /**
-     * 删除消息（物理删除）
+     * 删除消息（逻辑删除，im_message 一条消息只有一行，故对收发双方同时生效）
      */
     @SaCheckLogin
     @DeleteMapping("/delete")
-    @Operation(summary = "删除消息", description = "物理删除指定消息（仅发送者可删除）")
+    @Operation(summary = "删除消息", description = "逻辑删除指定消息；一条消息只有一行、收发双方共用，删除对双方同时生效且无恢复入口。私聊限收发双方，群聊限群成员")
     public R<Void> deleteMessage(
             @Parameter(description = "消息ID") @RequestParam String msgId) {
         try {
@@ -354,15 +394,20 @@ public class ImMessageController {
     }
 
     /**
-     * 20260901-新增：清空指定会话的聊天记录（软删除，不物理删除，不删除会话本身）。
+     * 20260901-新增：清空指定会话的聊天记录（不物理删除，不删除会话本身）。
      * <p>
      * 前端 /wecom 与浮动 IM 在【清空聊天记录】时只希望把当前会话的消息清掉，但保留会话本身继续使用。
      * 老接口 /fe/im/session/delete 删除的是整个会话，不满足该语义；本接口对标微信/企微的"清空聊天记录"。
      * </p>
+     * <p>
+     * 20261106-chenweihua：语义修正为「只对调用者本人生效」。消息行在库里只有一行、
+     * 收发双方/全群共用，按行软删等于让一个人替所有人删掉了历史；现在改为在调用者自己的
+     * im_session 行盖 clear_time 水印，读取侧按查看者过滤，同会话的其他人不受任何影响。
+     * </p>
      */
     @SaCheckLogin
     @PostMapping("/clear")
-    @Operation(summary = "清空聊天记录（软删除）", description = "清空指定会话的所有消息（仅本人可见，不删会话本身、不影响对方）")
+    @Operation(summary = "清空聊天记录（仅对自己生效）", description = "给当前用户在该会话上盖时间水印：水印之前的消息对他自己不再可见，消息行本身保留，收发双方/全群其他成员的视图不受影响，也不影响新消息。会话本身保留（删除会话请用 /fe/im/session/delete）")
     public R<Void> clearChatHistory(
             @Parameter(description = "目标用户ID/群ID（用于定位会话）") @RequestParam String toUserId,
             @Parameter(description = "会话类型 friend/group") @RequestParam(required = false, defaultValue = "friend") String type) {

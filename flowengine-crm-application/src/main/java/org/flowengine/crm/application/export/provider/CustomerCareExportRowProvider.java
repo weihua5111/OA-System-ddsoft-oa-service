@@ -25,6 +25,27 @@ public class CustomerCareExportRowProvider extends AbstractCrmExportRowProvider<
 
     @Override
     protected PageResult<?> loadPage(CustomerCareQuery query, int pageNum, int pageSize) {
+        applyOwnerScope(query);
         return customerCareRepository.selectPage(pageNum, pageSize, query);
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）。
+     *
+     * <p>20261106-chenweihua：口径与客户关怀应用服务一致 ——
+     * 导出的范围必须与列表页看到的相同，否则页面上看不到的提醒会被导出文件带出去。
+     * 异步取数线程的身份由 CrmLoginContext 带过来，解析器会优先读它。
+     */
+    private void applyOwnerScope(CustomerCareQuery query) {
+        CrmDataScopeResolver.resolve(
+                query.getScope(),
+                query::getOwnerId,
+                query::setOwnerId,
+                query::getDeptId,
+                query::setDeptId,
+                null,
+                null,
+                true,
+                true);
     }
 }

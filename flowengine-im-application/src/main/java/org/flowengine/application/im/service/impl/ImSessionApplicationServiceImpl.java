@@ -55,6 +55,16 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
 
         Map<String, String[]> userInfoMap = queryUserInfoMapByIds(queryUserIds);
 
+        // 群会话的标题/头像在 im_session 里只是建会话时写的一次性快照（历史实现写成「群聊+群ID」占位），
+        // 群改名后不会自己更新；所以与单聊同理，读取时按 group_id 现取 im_group 的真实名称。
+        List<String> queryGroupIds = sessions.stream()
+            .filter(s -> "group".equals(s.getType()))
+            .map(ImChatSession::getGroupId)
+            .filter(id -> id != null && !id.isBlank())
+            .distinct()
+            .toList();
+        Map<String, String[]> groupInfoMap = queryGroupInfoMapByIds(queryGroupIds);
+
         List<ChatSessionDTO> result = new ArrayList<>();
         for (ImChatSession s : sessions) {
             ChatSessionDTO dto = toSessionDTO(s);
@@ -63,6 +73,16 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
                 String queryUserId = targetIdToQueryId.get(s.getToUserId());
                 if (queryUserId != null && userInfoMap.containsKey(queryUserId)) {
                     String[] info = userInfoMap.get(queryUserId);
+                    if (info[0] != null && !info[0].isBlank()) {
+                        dto.setToUserName(info[0]);
+                    }
+                    if (info[1] != null && !info[1].isBlank()) {
+                        dto.setToUserPhoto(info[1]);
+                    }
+                }
+            } else if ("group".equals(s.getType()) && s.getGroupId() != null) {
+                String[] info = groupInfoMap.get(s.getGroupId());
+                if (info != null) {
                     if (info[0] != null && !info[0].isBlank()) {
                         dto.setToUserName(info[0]);
                     }
@@ -141,7 +161,12 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
 
     @Override
     public List<ChatSessionDTO> getAllUnreadSessions(String userId) {
-        return new ArrayList<>();
+        // 复用 /list 的取数与富化（群名、对端昵称/头像都要现查），只在外层筛未读：
+        // 另写一条 SQL 会让两个接口的字段口径分叉，App 角标和会话列表就会出现「数字对不上」。
+        // 入参 userId 由控制器取当前登录用户，与 findListLayimUser 的内部口径一致。
+        return findListLayimUser().stream()
+            .filter(dto -> dto.getUnRead() > 0)
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -327,6 +352,31 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
         return userInfoMap;
     }
 
+    /** 会话列表的群标题/头像现取处：一次批量查 im_group，group_id 是 varchar 所以按字符串绑定。 */
+    private Map<String, String[]> queryGroupInfoMapByIds(List<String> groupIds) {
+        Map<String, String[]> groupInfoMap = new HashMap<>();
+        if (groupIds == null || groupIds.isEmpty()) {
+            return groupInfoMap;
+        }
+        String placeholders = groupIds.stream().map(id -> "?").collect(java.util.stream.Collectors.joining(","));
+        String sql = "SELECT group_id, group_name, group_avatar FROM im_group WHERE group_id IN (" + placeholders + ") AND del_flag = 0";
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, groupIds.toArray());
+            for (Map<String, Object> row : rows) {
+                String gid = row.get("group_id") != null ? String.valueOf(row.get("group_id")) : null;
+                if (gid == null) {
+                    continue;
+                }
+                String name = row.get("group_name") != null ? String.valueOf(row.get("group_name")) : null;
+                String avatar = row.get("group_avatar") != null ? String.valueOf(row.get("group_avatar")) : null;
+                groupInfoMap.put(gid, new String[]{ name, avatar });
+            }
+        } catch (Exception e) {
+            log.warn("批量查询群信息失败: {}", e.getMessage());
+        }
+        return groupInfoMap;
+    }
+
     /** 根据会话领域对象生成消息表 session_id，前端和历史消息查询统一以该值为准。 */
     private String buildMessageSessionId(ImChatSession s) {
         if (s == null) return null;
@@ -366,7 +416,8 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
             null,
             s.isShow(),
             s.getLastMessageContent(),
-            s.getLastMessageType()
+            s.getLastMessageType(),
+            s.getMentionUnread()
         );
     }
 

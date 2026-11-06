@@ -23,7 +23,7 @@ import java.util.Map;
  *
  * 为什么数组/对象型字段一律用 List<Map> 与 Map，而不是逐一定义值对象：
  * 这份配置后端只做「整体存取」，字段结构完全由前端 hall-config/config.ts 决定且仍在持续演进
- * （本次就陆续加过 faqs、consultUser、materialHeaders、footerButtons）。
+ * （陆续加过 faqs、consultUser、materialHeaders、footerButtons，以及 footerButtons 内的功能开关）。
  * 若在后端建成强类型值对象，前端新增一个键会被 Jackson 当未知属性丢弃，
  * 保存后再读回来该键就静默消失了 —— 这是最难被发现的一类数据丢失。
  * 用 Map 原样透传则新增字段无需改后端，也不存在丢键问题。
@@ -60,7 +60,7 @@ public class FlowHallConfig {
     /** 锚点导航数组：key/label/blockTitle/enabled */
     private List<Map<String, Object>> tabs;
 
-    /** 基本情况富文本 HTML */
+    /** 基本情况富文本 HTML；可含 span 内联字号/文字颜色样式（读侧由前端白名单清洗后渲染） */
     private String basicInfo;
 
     /** 办理流程步骤数组：id/index/name/desc */
@@ -105,7 +105,11 @@ public class FlowHallConfig {
     /** 常见问题数组：id/q/a */
     private List<Map<String, Object>> faqs;
 
-    /** 底部按钮文案对象：fav/share/consult/viewGuide/apply，每项含 label */
+    /**
+     * 底部按钮配置对象：fav/share/consult/viewGuide/apply 每项含 label。
+     * 另含两个功能开关：enabled（是否显示底部按钮，缺省 true）、helpEnabled（是否启用使用帮助引导）。
+     * 两者随本 Map 整份透传，新增键无需改 DTO / PO / 建表。
+     */
     private Map<String, Object> footerButtons;
 
     /** 咨询按钮绑定的用户ID，空串表示未绑定 */

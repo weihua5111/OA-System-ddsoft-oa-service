@@ -7,6 +7,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CampaignLogCmd;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCampaignLog;
 import org.flowengine.crm.domain.query.CampaignLogQuery;
@@ -22,6 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>日志发布前先确认活动存在：活动已被删除还允许往里写日志的话，
  * 这些日志永远没有入口被读到，等于把脏数据静默留在库里。
+ *
+ * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：日志是活动详情页的页签，
+ * 取数按 campaign_id —— 可见性跟着活动走（活动列表已收敛），
+ * 表里的 creator_id 是「谁写的这条日志」，按它过滤会把同事在同一活动下写的日志藏掉。
  */
 @Slf4j
 /**
@@ -86,6 +91,12 @@ public class CampaignLogApplicationService {
      * 删除一条日志。
      * 20261030-chenweihua：只有发布人自己能删 ——
      * 活动日志是复盘的原始记录，允许别人删会让「复盘结论为什么变了」无从追溯。
+     *
+     * <p>20261106-chenweihua（审计 C-2）：这段判定改走统一的 {@code CrmScopeGuard}。
+     * 此前是手写的「超管 或 creator_id == 我」，但写成 `current != null && ...`：
+     * 取不到登录人时整个条件为假，等于**没有身份依据也能删**。守卫的语义是拿不到身份就 403，
+     * 且越权尝试会留 warn 日志 —— 这两条都是这里本来就该有的。
+     * 部门放行位传 null：活动日志的归属只有发布人一个，同部门不能互删。
      */
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
@@ -93,13 +104,8 @@ public class CampaignLogApplicationService {
             throw new ServiceException("日志 id 不能为空");
         }
         FeCrmCampaignLog existing = logRepository.selectById(id);
-        if (existing == null) {
-            throw new ServiceException("活动日志不存在或已删除");
-        }
-        Long current = currentUserId();
-        if (!LoginHelper.isSuperAdmin() && current != null && !current.equals(existing.getCreatorId())) {
-            throw new ServiceException("只能删除自己发布的日志");
-        }
+        CrmScopeGuard.assertScope(existing, "活动日志",
+                FeCrmCampaignLog::getId, FeCrmCampaignLog::getCreatorId, null, null, null);
         int affected = logRepository.deleteById(id);
         if (affected == 0) {
             throw new ServiceException("活动日志不存在或已删除");

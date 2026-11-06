@@ -145,7 +145,7 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
     /**
      * 组装查询条件。
      * 20261026-chenweihua：所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
-     * ownerId 与 handlerId 落在同一列上，两者同时传时以 ownerId 为准（通用查询外壳优先）。
+     * 数据范围用 visibleToId（我发起的 或 我处理的），显式页签用 creatorId / handlerId 各命中一列。
      */
     private LambdaQueryWrapper<FeCrmWorkOrderPO> buildWrapper(WorkOrderQuery query) {
         LambdaQueryWrapper<FeCrmWorkOrderPO> wrapper = new LambdaQueryWrapper<>();
@@ -159,11 +159,15 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
                 .eq(query.getCustomerId() != null, FeCrmWorkOrderPO::getCustomerId, query.getCustomerId())
                 .eq(query.getCreatorId() != null, FeCrmWorkOrderPO::getCreatorId, query.getCreatorId())
                 .eq(query.getDeptId() != null, FeCrmWorkOrderPO::getDeptId, query.getDeptId());
-        if (query.getOwnerId() != null) {
-            wrapper.eq(FeCrmWorkOrderPO::getHandlerId, query.getOwnerId());
-        } else if (query.getHandlerId() != null) {
-            wrapper.eq(FeCrmWorkOrderPO::getHandlerId, query.getHandlerId());
+        // 20261106-chenweihua：口径与显式筛选拆开。visibleToId 是数据范围写进来的「我发起的 或 我处理的」，
+        // 用 OR 包住两个列，避免未分配处理人（handler_id 为空）的工单在收敛后直接消失；
+        // handlerId 是前端「我处理的」页签的显式筛选，精确命中一列，不再和口径抢同一个字段。
+        if (query.getVisibleToId() != null) {
+            Long visibleTo = query.getVisibleToId();
+            wrapper.and(w -> w.eq(FeCrmWorkOrderPO::getCreatorId, visibleTo)
+                    .or().eq(FeCrmWorkOrderPO::getHandlerId, visibleTo));
         }
+        wrapper.eq(query.getHandlerId() != null, FeCrmWorkOrderPO::getHandlerId, query.getHandlerId());
         if (StringUtils.isNotBlank(query.getKeyword())) {
             String keyword = query.getKeyword();
             wrapper.and(w -> w.like(FeCrmWorkOrderPO::getTitle, keyword)

@@ -18,6 +18,7 @@ import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.service.ProgressCalculator;
 import org.flowengine.okr.domain.service.ScoringEngine;
+import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 关键结果应用服务（方案 §4 M3，9 项：4 种指标类型、Committed/Aspirational、
@@ -44,6 +46,7 @@ public class KeyResultApplicationService {
     private final FeOkrObjectiveRepository objectiveRepository;
     private final FeOkrCycleRepository cycleRepository;
     private final OkrDataScopeResolver dataScopeResolver;
+    private final OkrChangeRecorder changeRecorder;
 
     /**
      * 创建 KR。
@@ -89,7 +92,10 @@ public class KeyResultApplicationService {
         kr.setDelFlag("0");
         // 进度由三值推算，忽略调用方传入值（外部赋值会让红线失守）
         kr.setProgress(computeProgress(kr));
-        return keyResultRepository.insert(kr);
+        Long id = keyResultRepository.insert(kr);
+        // M7 自动留痕：新建只有一侧有值，原因没给就记「新建」
+        changeRecorder.recordCreate(OkrChangeRecorder.TYPE_KEY_RESULT, id, kr.getCycleId(), kr, null);
+        return id;
     }
 
     /**
@@ -112,6 +118,8 @@ public class KeyResultApplicationService {
             throw new ServiceException("关键结果负责人不能为空");
         }
         validateMetricAndValues(kr);
+        // M7 自动留痕：改动前先取快照，改完逐字段比对（快照必须在覆盖之前取，取晚了一律相等）
+        Map<String, Object> before = changeRecorder.trace(exist);
         exist.setTitle(kr.getTitle());
         exist.setDescription(kr.getDescription());
         exist.setMetricType(kr.getMetricType());
@@ -126,6 +134,8 @@ public class KeyResultApplicationService {
         // 基线/目标变了，进度随之重算（但不改 currentValue，它是打卡的事实记录）
         exist.setProgress(computeProgress(exist));
         keyResultRepository.update(exist);
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_KEY_RESULT, exist.getId(),
+                exist.getCycleId(), before, exist, null);
     }
 
     /**
@@ -277,6 +287,7 @@ public class KeyResultApplicationService {
         FeOkrKeyResult exist = requireExists(id);
         assertCycleWritable(requireCycle(exist.getCycleId()));
         keyResultRepository.deleteById(id);
+        changeRecorder.recordDelete(OkrChangeRecorder.TYPE_KEY_RESULT, id, exist.getCycleId(), exist, null);
     }
 
     /**

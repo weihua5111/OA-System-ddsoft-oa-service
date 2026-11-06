@@ -10,12 +10,13 @@
 # 作者：chenweihua
 # 20261017-chenweihua-安全审计补充（P0-01）：取值规则是「设了环境变量就用环境变量，
 # 没设就用下面的默认值」，两种情况都能正常启动，开箱即用、无需额外配置。
-# 想要更强的密钥时，自行设置 SA_TOKEN_JWT_SECRET_KEY 覆盖即可
-# （生成方式见 docs/20261017-生产部署安全指南.md §1.1）。
-# 需知悉：默认值随源码库公开可读，拿到代码的人可用它伪造任意用户令牌。
-# 使用方式：设置环境变量 SA_TOKEN_JWT_SECRET_KEY 覆盖默认值
+# 20261106-chenweihua-审计整改（BE-02 fail-closed）：原默认值随源码公开可读，视为已泄露。
+# 现改为无默认占位符：prod 未显式注入 SA_TOKEN_JWT_SECRET_KEY 时 Spring 占位符解析失败、
+# 启动即中止（fail-closed），不再静默带上源码内默认值运行。
+# 密钥生成方式见 docs/20261017-生产部署安全指南.md §1.1。
+# 使用方式：设置环境变量 SA_TOKEN_JWT_SECRET_KEY 注入强随机值
 sa-token:
-  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:prod-jwt-secret-key-change-in-production}
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY}
 
 --- # 接口文档暴露面（SEC-17-06 / SEC-08-02）
 # 通用段 application.yml 里是 `${API_DOCS_ENABLED:true}` —— 默认**开启**，
@@ -64,14 +65,15 @@ knife4j:
 # 作者：chenweihua
 # 安全加固：SnailJob令牌支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
 # 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# 需要更强令牌时，自行设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值即可
-# 使用方式：设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值
+# 20261106-chenweihua-审计整改（BE-02 fail-closed）：原默认令牌随源码公开可读视为已泄露，
+# 改为无默认占位符，prod 未注入 SNAIL_JOB_TOKEN 时启动即中止。
+# 使用方式：设置环境变量 SNAIL_JOB_TOKEN 注入强随机值
 snail-job:
   enabled: true
   # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
   group: "flowengine_group"
   # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql `sj_group_config` 表
-  token: ${SNAIL_JOB_TOKEN:SJ_prod_token_change_in_production}
+  token: ${SNAIL_JOB_TOKEN}
   server:
     host: ${SNAIL_JOB_HOST:127.0.0.1}
     port: ${SNAIL_JOB_PORT:17888}
@@ -91,10 +93,19 @@ snail-job:
 --- # 数据源配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
-# 安全加固：数据库密码支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
-# 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# 需要更强密码时，自行设置环境变量 SPRING_DATASOURCE_PASSWORD 覆盖默认值即可
-# 使用方式：设置环境变量 SPRING_DATASOURCE_PASSWORD 覆盖默认值
+# 20261106-chenweihua-审计整改（BE-01 / BE-02 fail-closed）：
+#   原 username/password 均带随源码分发的默认值（postgres / prod-db-password-change-in-production），
+#   且默认连的是超级用户 postgres + 库 postgres —— 视为已泄露，现全部改为无默认占位符：
+#   prod 未注入任意一项环境变量时，Spring 占位符解析失败、启动即中止。
+#   生产应使用最小权限业务账号连接独立业务库（不授 SUPERUSER/CREATEDB/CREATEROLE）并启用 TLS：
+#   export SPRING_DATASOURCE_USERNAME='oa_rw'
+#   export SPRING_DATASOURCE_PASSWORD='<强随机口令>'
+#   export SPRING_DATASOURCE_URL='jdbc:postgresql://<host>:5432/oa_business?sslmode=verify-full'
+#   账号建库示例（需管理员执行）：
+#     CREATE ROLE oa_rw LOGIN PASSWORD '<强随机口令>';
+#     CREATE DATABASE oa_business OWNER oa_rw;
+#     REVOKE CREATE ON DATABASE oa_business FROM PUBLIC;
+#   （最小权限细节与验收标准见后端审计报告 BE-01 / 生产部署提示报告）
 spring:
   # 关闭启动 Banner，避免控制台 ASCII 艺术乱码
   main:
@@ -123,18 +134,12 @@ spring:
           # 即「能加密就加密、不能就明文」，配置注释里写的「prod 开 SSL / dev 关 SSL」
           # 从未生效过（SEC-22-02 的实质是"配置在说谎"，不是"缺加密"）。
           #
-          # 现显式写出 sslmode，默认值仍是 pgjdbc 本来就在用的 prefer —— **行为零变化**，
-          # 不会因为改成 require 而在服务端未启用 SSL 时直接起不来。
-          # 需要强制 TLS 时用环境变量覆盖整条 URL 即可，无需改代码：
-          #   export SPRING_DATASOURCE_URL='jdbc:postgresql://<host>:5432/postgres?sslmode=require'
-          # 刻意不写成嵌套占位符 ${SPRING_DATASOURCE_URL:...?sslmode=${X:prefer}}：
-          # 嵌套默认值虽然 Spring 支持，但在无法启动应用验证的场景下不引入没必要的解析结构，
-          # 运维也已有 SPRING_DATASOURCE_URL 这一个主开关可用。
-          # ⚠️ 风险如实说明：默认 prefer 仍是「机会性」的，服务端不支持时会回落到明文。
-          # 本项不强制升级，由部署方按数据库侧是否已启用 TLS 自行决定。
-          url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=prefer}
-          username: ${SPRING_DATASOURCE_USERNAME:postgres}
-          password: ${SPRING_DATASOURCE_PASSWORD:prod-db-password-change-in-production}
+          # 20261106-chenweihua-审计整改（BE-01）：prod 的 url 已改为无默认值，
+          # 由部署方在环境变量里显式写死 sslmode=verify-full（服务端需启用 TLS 并配根证书），
+          # 不再存在「机会性加密、可回落明文」的运行时分支。
+          url: ${SPRING_DATASOURCE_URL}
+          username: ${SPRING_DATASOURCE_USERNAME}
+          password: ${SPRING_DATASOURCE_PASSWORD}
       hikari:
         # 生产环境连接池配置优化
         # 最大连接池数量（根据服务器配置调整）

@@ -381,7 +381,7 @@ public class CustomerApplicationService {
                 CrmOwnershipActionEnum.TRANSFER.getCode(), cmd.getReason());
         recordChangeLog(exist, CrmChangeTypeEnum.TRANSFER.getCode(), "ownerName",
                 beforeOwnerName, exist.getOwnerName(), cmd.getReason());
-        log.info("[CMR·客户] 客户转移 customerId={}, from={}, to={}, reason={}",
+        log.info("[CRM·客户] 客户转移 customerId={}, from={}, to={}, reason={}",
                 id, beforeOwnerName, cmd.getOwnerName(), cmd.getReason());
     }
 
@@ -419,7 +419,7 @@ public class CustomerApplicationService {
                 cmd == null ? null : cmd.getReason());
         recordChangeLog(exist, CrmChangeTypeEnum.OWNER_CHANGE.getCode(), "ownerName",
                 beforeOwnerName, null, cmd == null ? null : cmd.getReason());
-        log.info("[CMR·客户] 客户移入公海 customerId={}, reason={}",
+        log.info("[CRM·客户] 客户移入公海 customerId={}, reason={}",
                 id, cmd == null ? null : cmd.getReason());
     }
 
@@ -454,7 +454,7 @@ public class CustomerApplicationService {
                 CrmOwnershipActionEnum.TRASH.getCode(), cmd == null ? null : cmd.getReason());
         recordChangeLog(exist, CrmChangeTypeEnum.TRASH.getCode(), "isTrash",
                 FLAG_OFF, FLAG_ON, cmd == null ? "客户作废，移入垃圾客户池" : cmd.getReason());
-        log.info("[CMR·客户] 客户移入垃圾池 customerId={}, reason={}",
+        log.info("[CRM·客户] 客户移入垃圾池 customerId={}, reason={}",
                 id, cmd == null ? null : cmd.getReason());
     }
 
@@ -490,7 +490,7 @@ public class CustomerApplicationService {
                 CrmOwnershipActionEnum.CLAIM.getCode(), fromTrash ? "从垃圾客户池领取" : "从公海领取");
         recordChangeLog(exist, CrmChangeTypeEnum.OWNER_CHANGE.getCode(), "ownerName",
                 beforeOwnerName, exist.getOwnerName(), fromTrash ? "从垃圾客户池领取" : "从公海领取");
-        log.info("[CMR·客户] 客户领取 customerId={}, ownerId={}, fromTrash={}", id, userId, fromTrash);
+        log.info("[CRM·客户] 客户领取 customerId={}, ownerId={}, fromTrash={}", id, userId, fromTrash);
     }
 
     /**
@@ -590,7 +590,7 @@ public class CustomerApplicationService {
         recordChangeLog(target, CrmChangeTypeEnum.OTHER.getCode(), "customerName",
                 target.getCustomerName(), target.getCustomerName(),
                 "合并了 " + cmd.getSourceIds().size() + " 个客户");
-        log.info("[CMR·客户] 客户合并 targetId={}, sourceIds={}, contacts={}, followups={}",
+        log.info("[CRM·客户] 客户合并 targetId={}, sourceIds={}, contacts={}, followups={}",
                 cmd.getTargetId(), cmd.getSourceIds(), contactsToMove.size(), followupsToMove.size());
     }
 

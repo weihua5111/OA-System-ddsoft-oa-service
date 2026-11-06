@@ -54,9 +54,6 @@ public class OpportunityApplicationService {
     /** 未指定每页条数时的默认值 */
     private static final int DEFAULT_PAGE_SIZE = 10;
 
-    /** 取不到登录人时的兜底负责人：恒不匹配任何真实用户 */
-    private static final long UNKNOWN_OWNER_ID = -1L;
-
     /** 商机编号前缀，最终编号 = 前缀 + 雪花 id */
     private static final String OPP_NO_PREFIX = "OPP";
 

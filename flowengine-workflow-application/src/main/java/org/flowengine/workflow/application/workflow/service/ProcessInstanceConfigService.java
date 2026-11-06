@@ -68,7 +68,7 @@ public class ProcessInstanceConfigService {
      */
     private static final String SHARED_FORM_ID_PREFIX = "share_";
 
-    /** 20261105-chenweihua：编辑器按钮 Tab 保存的五个办理角色，与 ButtonConfigPanel 契约一致。 */
+    /** 20261105-chenweihua：按钮配置面板（流程定义设置页的 ButtonConfigPanel）保存的五个办理角色，与其契约一致。 */
     private static final List<String> BUTTON_ROLE_KEYS = List.of(
             "sponsor", "signUser", "tempSignUser", "ccSignUser", "assignUser");
 
@@ -903,14 +903,18 @@ public class ProcessInstanceConfigService {
                     throw WorkflowBusinessException.instanceStepButtonConfigMissing(
                             instId, procVersion, setting.getStepId());
                 }
-                if (buttonConfig != null && buttonConfig.get("list") instanceof List) {
-                    return parseButtonList((List<?>) buttonConfig.get("list"));
-                }
-                // 20261105-chenweihua：编辑器保存的是五角色结构，不含 list；只认 list 会让
-                // 每一份真实配置都被判成"没有按钮配置"，进而把详情页整体打断。
+                // 20261105-chenweihua：五角色结构是按钮配置面板（ButtonConfigPanel）的唯一写入源，权威性高于 list。
+                // 旧实现「list 优先」有个致命后果：ButtonConfigPanel 保存时只写五角色结构、从不同步 list，
+                // 而前端是把整块 buttonConfig 原样回写，list 于是变成一份永远不更新的陈旧快照，
+                // 压过用户真实配置 ⇒ 步骤属性设置里勾了什么，详情页都显示另一批按钮。
+                // 现在改成「五角色优先，list 仅作兼容回退」：只有当五角色结构一个启用项都取不到时
+                // 才退回去读 list（老数据里存在只写了 list、没有角色结构的行）。
                 List<Map<String, Object>> roleButtons = parseRoleButtonConfig(buttonConfig);
                 if (!roleButtons.isEmpty()) {
                     return roleButtons;
+                }
+                if (buttonConfig.get("list") instanceof List) {
+                    return parseButtonList((List<?>) buttonConfig.get("list"));
                 }
             }
         }
@@ -946,7 +950,7 @@ public class ProcessInstanceConfigService {
     }
 
     /**
-     * 20261105-chenweihua：把编辑器的五角色按钮结构拍平成详情页 funList。
+     * 20261105-chenweihua：把按钮配置面板（ButtonConfigPanel）的五角色按钮结构拍平成详情页 funList。
      *
      * <p>只收集 value=true 的已启用按钮，按 key 去重；角色待办/已办与自定义/操作按钮共用
      * 同一套字段。返回空表示"这一步确实没启用任何按钮"，由调用方按空列表渲染，

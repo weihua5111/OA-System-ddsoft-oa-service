@@ -45,7 +45,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT * FROM fe_file_record WHERE file_id = #{fileId} AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if> " +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if> " +
             "ORDER BY create_time DESC" +
             "</script>")
     List<FeFileRecordPO> selectByFileIdAndType(@Param("fileId") Long fileId, @Param("logType") Integer logType);
@@ -61,7 +61,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT * FROM fe_file_record WHERE file_parent_id = #{fileId} AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if> " +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if> " +
             "ORDER BY create_time DESC" +
             "</script>")
     List<FeFileRecordPO> selectByFolderIdAndType(@Param("fileId") Long fileId, @Param("logType") Integer logType);
@@ -71,7 +71,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT * FROM fe_file_record WHERE file_parent_id = #{fileId} AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if> " +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if> " +
             "ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}" +
             "</script>")
     List<FeFileRecordPO> selectByFolderIdAndTypePage(@Param("fileId") Long fileId, @Param("logType") Integer logType,
@@ -82,7 +82,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT COUNT(*) FROM fe_file_record WHERE file_parent_id = #{fileId} AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if>" +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if>" +
             "</script>")
     long countByFolderId(@Param("fileId") Long fileId, @Param("logType") Integer logType);
 
@@ -91,7 +91,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT * FROM fe_file_record WHERE file_parent_id IS NULL AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if> " +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if> " +
             "ORDER BY create_time DESC" +
             "</script>")
     List<FeFileRecordPO> selectRootLogs(@Param("logType") Integer logType);
@@ -101,7 +101,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT * FROM fe_file_record WHERE file_parent_id IS NULL AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if> " +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if> " +
             "ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}" +
             "</script>")
     List<FeFileRecordPO> selectRootLogsPage(@Param("logType") Integer logType,
@@ -112,7 +112,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT COUNT(*) FROM fe_file_record WHERE file_parent_id IS NULL AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if>" +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if>" +
             "</script>")
     long countRootLogs(@Param("logType") Integer logType);
 
@@ -123,7 +123,7 @@ public interface FeFileRecordMapper {
             "SELECT COUNT(*) FROM fe_file_record WHERE file_parent_id IS NULL AND del_flag = '0' " +
             "<if test='startTime != null'> AND create_time &gt;= #{startTime}</if> " +
             "<if test='endTime != null'> AND create_time &lt;= #{endTime}</if> " +
-            "AND record_type = #{logType}" +
+            "AND record_type = CAST(#{logType} AS VARCHAR)" +
             "</script>")
     long countRootLogsByType(@Param("logType") Integer logType,
                              @Param("startTime") LocalDateTime startTime,
@@ -134,7 +134,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT * FROM fe_file_record WHERE file_id = #{fileId} AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if> " +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if> " +
             "ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}" +
             "</script>")
     List<FeFileRecordPO> selectPage(@Param("fileId") Long fileId, @Param("logType") Integer logType,
@@ -145,7 +145,7 @@ public interface FeFileRecordMapper {
      */
     @Select("<script>" +
             "SELECT COUNT(*) FROM fe_file_record WHERE file_id = #{fileId} AND del_flag = '0' " +
-            "<if test='logType != null'> AND record_type = #{logType}</if>" +
+            "<if test='logType != null'> AND record_type = CAST(#{logType} AS VARCHAR)</if>" +
             "</script>")
     long countByFileId(@Param("fileId") Long fileId, @Param("logType") Integer logType);
 
@@ -156,7 +156,7 @@ public interface FeFileRecordMapper {
             "SELECT COUNT(*) FROM fe_file_record WHERE file_id = #{fileId} AND del_flag = '0' " +
             "<if test='startTime != null'> AND create_time &gt;= #{startTime}</if> " +
             "<if test='endTime != null'> AND create_time &lt;= #{endTime}</if> " +
-            "AND record_type = #{logType}" +
+            "AND record_type = CAST(#{logType} AS VARCHAR)" +
             "</script>")
     long countByType(@Param("fileId") Long fileId, @Param("logType") Integer logType,
                     @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);

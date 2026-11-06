@@ -8,6 +8,7 @@ import org.flowengine.crm.api.vo.CrmBizGrowthVO;
 import org.flowengine.crm.api.vo.CrmCustomerStatVO;
 import org.flowengine.crm.api.vo.CrmDealRateVO;
 import org.flowengine.crm.api.vo.CrmDashboardVO;
+import org.flowengine.crm.api.vo.CrmFinanceAnalysisVO;
 import org.flowengine.crm.api.vo.CrmForecastVO;
 import org.flowengine.crm.api.vo.CrmFunnelVO;
 import org.flowengine.crm.api.vo.CrmPerformanceVO;
@@ -866,6 +867,44 @@ public class CrmStatApplicationService {
             default -> amountByMonth(
                     statRepository.selectMonthCustomerCounts(start, end, deptId, ownerId), true);
         };
+    }
+
+    /**
+     * 财务数据分析（原型《财务数据分析》：按年 × 按月，三个系列一行返回）。
+     *
+     * <p>20261106-chenweihua：口径与《业务综合统计》的成交金额 / 销售成本 / 销售利润完全一致
+     * （同一批月度聚合取数），利润 = 成交金额 − 销售成本。
+     * 当月没有数据按 0 算不按 null 算 —— 与 bizGrowth 的「当月是明确的 0，算不出来的是基数」同判据；
+     * 这里没有基数问题，所以 12 个月恒有行。
+     *
+     * @param year    年份（null 取当年）
+     * @param deptId  部门过滤
+     * @param ownerId 归属人过滤
+     * @return 12 行（yyyy-01 .. yyyy-12）
+     */
+    public List<CrmFinanceAnalysisVO> financeAnalysis(Integer year, Long deptId, Long ownerId) {
+        int targetYear = year == null ? LocalDate.now().getYear() : year;
+        LocalDate start = LocalDate.of(targetYear, 1, 1);
+        LocalDate end = LocalDate.of(targetYear, 12, 31);
+
+        Map<String, BigDecimal> deal = amountByMonth(
+                statRepository.selectMonthDealAmountStats(start, end, deptId, ownerId), false);
+        Map<String, BigDecimal> cost = amountByMonth(
+                statRepository.selectMonthCostStats(start, end, deptId, ownerId), false);
+
+        List<CrmFinanceAnalysisVO> rows = new ArrayList<>();
+        for (int month = 1; month <= 12; month += 1) {
+            String key = String.format("%04d-%02d", targetYear, month);
+            BigDecimal dealAmount = deal.getOrDefault(key, BigDecimal.ZERO);
+            BigDecimal costAmount = cost.getOrDefault(key, BigDecimal.ZERO);
+            CrmFinanceAnalysisVO vo = new CrmFinanceAnalysisVO();
+            vo.setPeriod(key);
+            vo.setDealAmount(dealAmount);
+            vo.setCostAmount(costAmount);
+            vo.setProfitAmount(dealAmount.subtract(costAmount));
+            rows.add(vo);
+        }
+        return rows;
     }
 
     /** 月度聚合 → 月份与计数的对应关系 */

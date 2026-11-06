@@ -79,4 +79,20 @@ public interface ImMessageApplicationService {
 
     /** P1-5：清空当前用户搜索历史 */
     void clearSearchHistory();
+
+    /**
+     * 20261106-chenweihua：「提及我的消息」分页（当前登录用户）。
+     *
+     * @param onlyUnread true=只看未读提及
+     */
+    org.flowengine.application.im.dto.MessageMentionPageDTO listMentions(
+            boolean onlyUnread, int page, int pageSize);
+
+    /**
+     * 20261106-chenweihua：清零某会话的「有人@我」。
+     *
+     * @param toUserId 群聊=groupId，私聊=对端 userId
+     * @param type     friend / group
+     */
+    void clearMentionUnread(String toUserId, String type);
 }

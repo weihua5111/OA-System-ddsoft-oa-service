@@ -6,9 +6,14 @@ import org.flowengine.okr.domain.repository.OkrDeptScopeRepository;
 import org.flowengine.okr.infrastructure.mapper.OkrDeptScopeMapper;
 import org.flowengine.okr.infrastructure.persistence.OkrDeptScopePO;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * 部门数据权限只读端口实现。
@@ -54,5 +59,33 @@ public class OkrDeptScopeRepositoryImpl implements OkrDeptScopeRepository {
             }
         }
         return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>20261106-chenweihua：入参规模天然有界——调用方给的是「OKR 数据里出现过的部门」去重结果，
+     * 数量级与部门表同阶而非与业务行数同阶，故不额外分页。
+     */
+    @Override
+    public Map<Long, String> mapNames(Collection<Long> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> ids = deptIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        LambdaQueryWrapper<OkrDeptScopePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(OkrDeptScopePO::getDeptId, OkrDeptScopePO::getDeptName)
+                .eq(OkrDeptScopePO::getDelFlag, DEL_FLAG_NORMAL)
+                .in(OkrDeptScopePO::getDeptId, ids);
+        Map<Long, String> names = new LinkedHashMap<>();
+        for (OkrDeptScopePO row : deptMapper.selectList(wrapper)) {
+            if (row.getDeptId() != null && StringUtils.hasText(row.getDeptName())) {
+                names.put(row.getDeptId(), row.getDeptName());
+            }
+        }
+        return names;
     }
 }

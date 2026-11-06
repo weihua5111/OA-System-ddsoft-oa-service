@@ -7,6 +7,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.MassSendAuditCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.cmd.SmsTaskCmd;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSmsTask;
@@ -61,14 +62,19 @@ public class SmsTaskApplicationService {
     /** 任务编号前缀，最终编号 = 前缀 + 雪花 id */
     private static final String TASK_NO_PREFIX = "SMS";
 
-    /** 分页查短信群发 */
+    /**
+     * 分页查短信群发。
+     * 20261106-chenweihua（审计 C-2）：群发记录的归属列是 creator_id（谁建的群发），
+     * 口径写进这个已有列；审核页签（带 auditStatus）豁免 —— 审核人看的本来就是别人提交的队列，
+     * 收敛到创建人会把待审核的单子全部藏掉，审核动作无从下手。
+     */
     public PageResult<FeCrmSmsTask> page(int pageNum, int pageSize, SmsTaskQuery query) {
-        return smsTaskRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+        return smsTaskRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), applyOwnerScope(query));
     }
 
     /** 查短信群发列表（下拉选择用） */
     public List<FeCrmSmsTask> list(SmsTaskQuery query) {
-        List<FeCrmSmsTask> rows = smsTaskRepository.selectList(query);
+        List<FeCrmSmsTask> rows = smsTaskRepository.selectList(applyOwnerScope(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
 
@@ -299,6 +305,30 @@ public class SmsTaskApplicationService {
             throw new ServiceException("短信群发任务不存在或已删除");
         }
         return task;
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）：口径写进 creatorId，仓储已有该列过滤。
+     *
+     * <p><b>带 auditStatus 时豁免</b>：审核页签看的是别人提交的队列，按创建人收敛会把待审核
+     * 单子全部挡掉，审核流程直接断线；这条链路的越权防线是审核动作上的
+     * {@code @SaCheckPermission}（岗位权限），不是数据归属 —— 所以这里也不给单条操作加归属守卫，
+     * 否则审核人连打开一条待审核任务都做不到。
+     */
+    private SmsTaskQuery applyOwnerScope(SmsTaskQuery query) {
+        SmsTaskQuery effective = query == null ? new SmsTaskQuery() : query;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getCreatorId,
+                effective::setCreatorId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true,
+                StringUtils.isNotBlank(effective.getAuditStatus()));
+        return effective;
     }
 
     /**

@@ -134,6 +134,8 @@ public class FeCrmCallRecordRepositoryImpl implements FeCrmCallRecordRepository 
      * 查询条件拼装：查询条件为 null 时只保留未删除条件。
      * 20261026-chenweihua：日期区间落在通话时间上 —— 这一列是通话记录的业务时刻且有索引，
      * 「某段时间内打了多少通电话」是这张表最主要的用法。
+     * 20261106-chenweihua：ownerId 命中 caller_id —— 主叫人就是这条通话的归属人，
+     * 不接这个条件，通话记录列表在任何口径下都是全量。
      */
     private LambdaQueryWrapper<FeCrmCallRecordPO> buildWrapper(CallRecordQuery query) {
         LambdaQueryWrapper<FeCrmCallRecordPO> wrapper = new LambdaQueryWrapper<>();
@@ -145,6 +147,7 @@ public class FeCrmCallRecordRepositoryImpl implements FeCrmCallRecordRepository 
                 .eq(query.getBizId() != null, FeCrmCallRecordPO::getBizId, query.getBizId())
                 .eq(StringUtils.isNotBlank(query.getDirection()), FeCrmCallRecordPO::getDirection, query.getDirection())
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmCallRecordPO::getStatus, query.getStatus())
+                .eq(query.getOwnerId() != null, FeCrmCallRecordPO::getCallerId, query.getOwnerId())
                 .eq(query.getDeptId() != null, FeCrmCallRecordPO::getDeptId, query.getDeptId())
                 .ge(query.getDateStart() != null, FeCrmCallRecordPO::getCallTime, query.getDateStart() == null ? null : query.getDateStart().atStartOfDay())
                 .lt(query.getDateEnd() != null, FeCrmCallRecordPO::getCallTime,

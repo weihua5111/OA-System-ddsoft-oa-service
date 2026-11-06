@@ -22,11 +22,6 @@ public class ApprovalQuery {
     /** 关键字：匹配审批单号 / 业务单据名称 */
     private String keyword;
 
-    /** 保留字段：审批单无负责人语义，不参与过滤（见类注释） */
-    private Long ownerId;
-    /** 数据范围预设视图：mine 我的 / subordinate 下属 / collaborated 我协作的 / public 公海；
-     * 不传时由应用层按默认口径（收敛到当前登录人）处理 */
-    private String scope;
     /** 申请部门 */
     private Long deptId;
 

@@ -48,8 +48,18 @@ public class InfoArticleVO {
     /** 发布用户头像URL */
     private String userPhoto;
 
+    /**
+     * 发布人所属部门名称。
+     * <p>文章表本身不存部门（info_article 只有 show_company_dept 可见范围），需按发布人
+     * 回查 sys_user.dept_id → sys_dept.dept_name；查不到时为 null，前端不展示该行。</p>
+     */
+    private String deptName;
+
     /** 阅读数 */
     private Integer readCount;
+
+    /** 当前登录用户是否已读（列表接口按 info_article_read 实时判定；未登录时为 false） */
+    private Boolean readFlag;
 
     /** 点赞数 */
     private Integer likeCount;
@@ -195,6 +205,19 @@ public class InfoArticleVO {
 
     /** 发布范围 */
     private String releaseScope;
+
+    /**
+     * 可见范围明细（逗号分隔的用户/部门/角色ID）。
+     * <p>发布表单按「指定人员/部门/角色」选择，编辑回显必须拿到这三串 id，
+     * 之前 VO 里没有，编辑弹框一打开可见范围就空了（保存时又会整串覆盖回去）。</p>
+     */
+    private String showCompanyUser;
+
+    /** 可见部门ID串（逗号分隔） */
+    private String showCompanyDept;
+
+    /** 可见角色ID串（逗号分隔） */
+    private String showCompanyRole;
 
     /** 封面背景类型 */
     private String coverBgType;

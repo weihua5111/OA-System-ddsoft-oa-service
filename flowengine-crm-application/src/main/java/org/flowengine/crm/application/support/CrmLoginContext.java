@@ -57,17 +57,17 @@ public final class CrmLoginContext {
         try {
             userId = LoginHelper.getUserId();
         } catch (Exception e) {
-            log.debug("[CMR·登录上下文] 取不到登录人 id");
+            log.debug("[CRM·登录上下文] 取不到登录人 id");
         }
         try {
             deptId = LoginHelper.getDeptId();
         } catch (Exception e) {
-            log.debug("[CMR·登录上下文] 取不到登录人部门 id");
+            log.debug("[CRM·登录上下文] 取不到登录人部门 id");
         }
         try {
             superAdmin = LoginHelper.isSuperAdmin();
         } catch (Exception e) {
-            log.debug("[CMR·登录上下文] 取不到超管标记");
+            log.debug("[CRM·登录上下文] 取不到超管标记");
         }
         return new CrmLoginContext(userId, deptId, superAdmin);
     }

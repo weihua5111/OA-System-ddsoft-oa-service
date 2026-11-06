@@ -118,9 +118,6 @@ public class OrderApplicationService {
     /** 未指定每页条数时的默认值 */
     private static final int DEFAULT_PAGE_SIZE = 10;
 
-    /** 取不到登录人时的兜底负责人：恒不匹配任何真实用户 */
-    private static final long UNKNOWN_OWNER_ID = -1L;
-
     /** 订单编号前缀，最终编号 = 前缀 + 雪花 id */
     private static final String ORDER_NO_PREFIX = "ORD";
 
@@ -656,7 +653,7 @@ public class OrderApplicationService {
                 ? null : "转办给 " + approval.getCurrentApproverName() + "：" + cmd.getReason();
         recordFlow(order.getId(), approval.getId(), CrmFlowActionEnum.TRANSFER.getCode(),
                 OrderStatusEnum.APPROVING.getCode(), OrderStatusEnum.APPROVING.getCode(), remark);
-        log.info("[CMR·订单] 审批转办：orderId={}, approvalId={}, 原审批人={}, 新审批人={}",
+        log.info("[CRM·订单] 审批转办：orderId={}, approvalId={}, 原审批人={}, 新审批人={}",
                 order.getId(), approval.getId(), previousApprover, cmd.getApproverId());
     }
 

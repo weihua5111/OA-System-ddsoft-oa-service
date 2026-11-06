@@ -44,7 +44,7 @@ public class CrmApprovalFlowApplicationService {
         try {
             if (StringUtils.isBlank(cmd.getBizType()) || cmd.getBizId() == null
                     || StringUtils.isBlank(cmd.getAction())) {
-                log.warn("[CMR·审批流水] 轨迹参数不全，跳过：bizType={}, bizId={}, action={}",
+                log.warn("[CRM·审批流水] 轨迹参数不全，跳过：bizType={}, bizId={}, action={}",
                         cmd.getBizType(), cmd.getBizId(), cmd.getAction());
                 return;
             }
@@ -66,7 +66,7 @@ public class CrmApprovalFlowApplicationService {
             flowRepository.insert(flow);
         } catch (Exception e) {
             // 写流水失败不影响主流程 —— 审批已经发生的事，不能因为记账失败被回滚。
-            log.warn("[CMR·审批流水] 记录轨迹失败（不影响主流程）：bizType={}, bizId={}, action={}, err={}",
+            log.warn("[CRM·审批流水] 记录轨迹失败（不影响主流程）：bizType={}, bizId={}, action={}, err={}",
                     cmd.getBizType(), cmd.getBizId(), cmd.getAction(), e.getMessage());
         }
     }

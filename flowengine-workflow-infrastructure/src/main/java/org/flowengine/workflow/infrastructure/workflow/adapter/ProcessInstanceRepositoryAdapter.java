@@ -9,8 +9,10 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -29,6 +31,50 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
     @Override
     public ProcessInstance save(ProcessInstance instance) {
         InstInfoPO po = convertToPO(instance);
+        if (po == null) {
+            return null;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        // fe_wf_inst_info 多数 NOT NULL 列有默认值，但 inst_id 默认是空串：
+        // 空串行能插进去，却会让后续按 inst_id 的详情、待办、启动快照全部查不到。
+        // proc_id / proc_key 由调用方传入（缺失时不能凭空造），其余字段在这里兜底，
+        // 保证任何调用方 save() 出来的都是一条可用实例，而不是靠 DB 默认值蒙混过关。
+        if (po.getInstId() == null || po.getInstId().isBlank()) {
+            po.setInstId(UUID.randomUUID().toString().replace("-", ""));
+        }
+        if (po.getProcessName() == null || po.getProcessName().isBlank()) {
+            po.setProcessName(po.getName());
+        }
+        if (po.getSn() == null || po.getSn().isBlank()) {
+            po.setSn("SN" + System.currentTimeMillis());
+        }
+        if (po.getNum() == null || po.getNum().isBlank()) {
+            po.setNum("NUM" + System.currentTimeMillis());
+        }
+        if (po.getStartime() == null) {
+            po.setStartime(now);
+        }
+        if (po.getCreateTime() == null) {
+            po.setCreateTime(now);
+        }
+        // 新建实例统一落「申请中」(1)：/task/* 的列表与角标口径精确按 status=1 统计，
+        // 而领域状态 RUNNING 经枚举映射是 2（执行中），直接入库会让刚发起的实例在列表里查不到。
+        // 这里只在 save 路径归一，update 路径仍按领域状态如实映射。
+        if (po.getStatus() == null || po.getStatus() == ProcessInstanceStatusEnum.RUNNING.getDbCode()) {
+            po.setStatus(ProcessInstanceStatusEnum.APPLY.getDbCode());
+        }
+        if (po.getHoldUpStatus() == null) {
+            po.setHoldUpStatus(0);
+        }
+        if (po.getTimeOutStatus() == null) {
+            po.setTimeOutStatus(0);
+        }
+        if (po.getDeleteStatus() == null) {
+            po.setDeleteStatus(0);
+        }
+        if (po.getDelFlag() == null) {
+            po.setDelFlag(0);
+        }
         instInfoMapper.insert(po);
         return convertToDomain(po);
     }
@@ -166,9 +212,21 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
         po.setStepFormInfo(instance.getStepFormInfo());
         po.setFormId(instance.getFormId());
         po.setFrmVer(instance.getFrmVer());
-        po.setTenantId(instance.getTenantId() != null ? Long.parseLong(instance.getTenantId()) : null);
+        po.setTenantId(parseTenantId(instance.getTenantId()));
         po.setStartime(instance.getStartime());
         po.setUpdateTime(instance.getUpdateTime());
         return po;
+    }
+
+    /** tenantId 在领域模型里是字符串，非数字时不能让 Long.parseLong 把整个发起流程打断 */
+    private Long parseTenantId(String tenantId) {
+        if (tenantId == null || tenantId.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(tenantId.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

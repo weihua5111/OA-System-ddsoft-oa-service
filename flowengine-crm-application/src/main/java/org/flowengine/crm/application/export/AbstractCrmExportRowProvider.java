@@ -2,6 +2,8 @@ package org.flowengine.crm.application.export;
 
 import org.flowengine.crm.domain.common.PageResult;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -50,4 +52,32 @@ public abstract class AbstractCrmExportRowProvider<Q> implements CrmExportRowPro
      * @return 分页结果（行 + 总条数）
      */
     protected abstract PageResult<?> loadPage(Q query, int pageNum, int pageSize);
+
+    /**
+     * 内存分页：全量行 + 批次号 → 该批的行与总数。
+     *
+     * <p>20261106-chenweihua（审计 B4）：原来两个内存分页的导出（业绩提成、员工绩效）
+     * 各写了一遍 {@code (pageNum - 1) * pageSize} —— 这两个都是 int，
+     * 前端传 {@code pageNum=30000000&pageSize=100} 时乘积溢出成负数，
+     * {@code subList(负数, …)} 直接抛 IndexOutOfBoundsException（HTTP 500）。
+     * 溢出路径由请求参数控制，属可稳定触发的异常。
+     *
+     * <p>现在按 long 计算再夹到 {@code [0, size]}：越界的批次是「这一批没有数据」，
+     * 不是「服务端出错」；负数入参同样按第一页处理，与列表接口的
+     * {@code normalizePageNum} 口径一致。
+     *
+     * @param all     全量行（已按模块口径取好）
+     * @param pageNum 第几批，从 1 开始
+     * @param pageSize 每批条数
+     * @param <T>     行类型
+     */
+    protected static <T> PageResult<T> pageFromList(List<T> all, int pageNum, int pageSize) {
+        List<T> rows = all == null ? Collections.emptyList() : all;
+        int size = rows.size();
+        int safeSize = pageSize <= 0 ? size : pageSize;
+        long offset = (long) (Math.max(pageNum, 1) - 1) * safeSize;
+        int from = (int) Math.min(Math.max(offset, 0L), size);
+        int to = (int) Math.min((long) from + safeSize, size);
+        return PageResult.of(rows.subList(from, to), size, pageNum, pageSize);
+    }
 }

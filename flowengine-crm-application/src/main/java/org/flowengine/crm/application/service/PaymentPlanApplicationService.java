@@ -13,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmOrderRepository;
 import org.flowengine.crm.domain.repository.FeCrmPaymentPlanRepository;
 import org.flowengine.crm.application.cmd.PaymentPlanCmd;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +27,12 @@ import java.util.List;
  * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （应用层红线：出现任何 *Mapper 字段即违规）。
  *
- * <p><b>数据权限口径</b>：回款计划是公司级的收款计划表（契约 §2.2「部门/公司级不过滤」），
- * 因此列表不做「只看自己」收敛；它带 owner_id 只是为了标记责任人。
+ * <p><b>数据权限口径</b>：20261106-chenweihua（审计 B5）修正 —— 此前写的是
+ * 「公司级收款计划表，列表不收敛」（契约 §2.2 的免收敛名单），但回款计划带 owner_id（责任人）、
+ * 挂在客户与订单下，不在「目标 / 报表 / 审批单 / 部门级统计」名单里；
+ * 更要紧的是回款单页收敛、回款计划页不收敛，同一笔应收在两页给出相反的数字。
+ * 现在列表 / 详情 / 逾期视图 / 导出统一走 {@link CrmFinanceSupport#preparePaymentPlanQuery}，
+ * 只在「按客户或按订单看这一份子资源」时豁免收敛。
  */
 @Slf4j
 /**
@@ -60,14 +65,16 @@ public class PaymentPlanApplicationService {
     private static final int DEFAULT_PAGE_SIZE = 10;
 
     public PageResult<FeCrmPaymentPlan> page(int pageNum, int pageSize, PaymentPlanQuery query) {
+        PaymentPlanQuery effective = financeSupport.preparePaymentPlanQuery(query);
         PageResult<FeCrmPaymentPlan> result = paymentPlanRepository.selectPage(normalizePageNum(pageNum),
-                normalizePageSize(pageSize), query);
+                normalizePageSize(pageSize), effective);
         financeSupport.fillPaymentPlanAggregates(result.getRows());
         return result;
     }
 
     public List<FeCrmPaymentPlan> list(PaymentPlanQuery query) {
-        List<FeCrmPaymentPlan> rows = paymentPlanRepository.selectList(query);
+        PaymentPlanQuery effective = financeSupport.preparePaymentPlanQuery(query);
+        List<FeCrmPaymentPlan> rows = paymentPlanRepository.selectList(effective);
         List<FeCrmPaymentPlan> limited = rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
         financeSupport.fillPaymentPlanAggregates(limited);
         return limited;
@@ -84,13 +91,22 @@ public class PaymentPlanApplicationService {
      * 20261026-chenweihua：逾期 = 计划日期已过 且 状态仍是待回款/部分回款。
      * 口径落在「日期 + 状态」两个条件上而不是给计划打一个 overdue 标记：
      * 标记需要定时任务每天扫一遍才准，而日期是客观事实，永远不会过期。
+     *
+     * <p>20261106-chenweihua（审计 B5）：逾期视图与列表视图是同一份资源，
+     * 必须共用同一份数据权限口径 —— 否则「列表只给本人的、逾期给全公司的」，
+     * 同一页两个数字对不上。逾期条件由本方法设定，覆盖调用方传来的状态与日期。
+     *
+     * @param query 调用方的筛选条件（含 scope / ownerId / deptId），原地改写
      */
-    public List<FeCrmPaymentPlan> overdue() {
-        PaymentPlanQuery query = new PaymentPlanQuery();
-        query.setStatuses(List.of(PaymentPlanStatusEnum.PENDING.getCode(), PaymentPlanStatusEnum.PARTIAL.getCode()));
+    public List<FeCrmPaymentPlan> overdue(PaymentPlanQuery query) {
+        PaymentPlanQuery effective = query == null ? new PaymentPlanQuery() : query;
+        effective.setStatuses(List.of(PaymentPlanStatusEnum.PENDING.getCode(), PaymentPlanStatusEnum.PARTIAL.getCode()));
         // dateEnd 取昨天：dateEnd 是闭区间，「昨天」即等价于「计划日期 < 今天」
-        query.setDateEnd(LocalDate.now().minusDays(1));
-        List<FeCrmPaymentPlan> rows = paymentPlanRepository.selectList(query);
+        effective.setDateEnd(LocalDate.now().minusDays(1));
+        // 用的是口径方法的返回值而不是原对象：helper 一旦改成返回收敛后的副本，
+        // 这里忽略返回值就等于又把 scope 丢掉（单测 PaymentPlanApplicationServiceScopeTest 钉住这点）
+        PaymentPlanQuery scoped = financeSupport.preparePaymentPlanQuery(effective);
+        List<FeCrmPaymentPlan> rows = paymentPlanRepository.selectList(scoped);
         List<FeCrmPaymentPlan> limited = rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
         financeSupport.fillPaymentPlanAggregates(limited);
         return limited;
@@ -209,7 +225,14 @@ public class PaymentPlanApplicationService {
         paymentPlanRepository.deleteById(id);
     }
 
-    /** 存在性校验：不存在抛业务异常 */
+    /**
+     * 存在性 + 数据范围校验：不存在抛业务异常，越权抛 403。
+     *
+     * <p>20261106-chenweihua（审计 B1/B5，CWE-639）：与其余四张财务单据同因同治 ——
+     * 列表口径这次补上收敛后，按 id 的单条操作若不加守卫，就会留下
+     * 「列表看不到、按 id 打接口能读能改」的缝；两边都由 {@link CrmScopeGuard}
+     * 判定，才不会「列表点得进、详情 403」。回款计划无公海与协作人语义。
+     */
     private FeCrmPaymentPlan requireExists(Long id) {
         if (id == null) {
             throw new ServiceException("回款计划 id 不能为空");
@@ -218,6 +241,12 @@ public class PaymentPlanApplicationService {
         if (exist == null) {
             throw new ServiceException("回款计划不存在或已删除");
         }
+        CrmScopeGuard.assertScope(exist, "回款计划",
+                FeCrmPaymentPlan::getId,
+                FeCrmPaymentPlan::getOwnerId,
+                FeCrmPaymentPlan::getDeptId,
+                null,
+                null);
         return exist;
     }
 

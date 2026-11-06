@@ -1,7 +1,8 @@
 package org.flowengine.community.infrastructure.info.persistence;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import org.flowengine.community.infrastructure.community.persistence.CommunityBasePO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +12,9 @@ import java.time.LocalDateTime;
  * 信息文章收藏表（对齐旧表 community_article_collection）
  * <p>
  * 幂等保护：同一用户对同一文章仅一条记录（唯一索引 uk_info_article_collection）。
+ * <p>
+ * 不继承 CommunityBasePO：本表只有 id / article_id / user_id / user_name / create_time，
+ * 没有 create_by、update_by、update_time、del_flag（口径同 InfoArticleLikePO）。
  *
  * @author flowengine
  * @since JDK 25
@@ -18,7 +22,10 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @TableName("info_article_collection")
-public class InfoArticleCollectionPO extends CommunityBasePO {
+public class InfoArticleCollectionPO {
+
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
 
     /** 文章ID */
     private String articleId;

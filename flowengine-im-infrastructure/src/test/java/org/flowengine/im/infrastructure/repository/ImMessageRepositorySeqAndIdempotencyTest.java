@@ -41,7 +41,6 @@ class ImMessageRepositorySeqAndIdempotencyTest {
     void setUp() {
         repository = new ImMessageRepositoryImpl(mapper);
         ReflectionTestUtils.setField(repository, "stringRedisTemplate", stringRedisTemplate);
-        when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
     }
 
     @Test
@@ -68,6 +67,7 @@ class ImMessageRepositorySeqAndIdempotencyTest {
 
     @Test
     void getNextConversationSeqUsesRedisIncr() {
+        when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
         when(stringRedisTemplate.hasKey("im:conv:seq:s1")).thenReturn(true);
         when(valueOperations.increment("im:conv:seq:s1")).thenReturn(42L);
 

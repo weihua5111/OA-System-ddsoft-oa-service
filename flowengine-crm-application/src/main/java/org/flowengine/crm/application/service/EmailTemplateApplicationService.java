@@ -31,6 +31,10 @@ import java.util.Set;
  * <p><b>只注入 Repository 端口</b>（规范 R4）。
  *
  * <p><b>标题 20 字上限在服务端兜</b>（原型：「请填写邮件标题，不能超过20个字」）。
+ *
+ * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：邮件模板是公司级素材库，
+ * 群发时要让所有发起人挑同一批模板；表里只有 create_by（录入人）而没有归属人 / 部门列，
+ * 按录入人过滤等于让后来的人看不到已有素材。
  */
 @Slf4j
 @Service("crmEmailTemplateApplicationService")

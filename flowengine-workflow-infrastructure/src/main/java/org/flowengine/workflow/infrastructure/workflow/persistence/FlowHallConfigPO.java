@@ -69,7 +69,7 @@ public class FlowHallConfigPO implements Serializable {
     @TableField(value = "tabs", typeHandler = JsonbTypeHandler.class)
     private String tabs;
 
-    /** 基本情况富文本 HTML */
+    /** 基本情况富文本 HTML；可含 span 内联字号/文字颜色样式 */
     @TableField("basic_info")
     private String basicInfo;
 
@@ -129,7 +129,7 @@ public class FlowHallConfigPO implements Serializable {
     @TableField(value = "faqs", typeHandler = JsonbTypeHandler.class)
     private String faqs;
 
-    /** 底部按钮文案对象（jsonb） */
+    /** 底部按钮配置对象（jsonb）：5 项文案 + enabled/helpEnabled 两个功能开关 */
     @TableField(value = "footer_buttons", typeHandler = JsonbTypeHandler.class)
     private String footerButtons;
 

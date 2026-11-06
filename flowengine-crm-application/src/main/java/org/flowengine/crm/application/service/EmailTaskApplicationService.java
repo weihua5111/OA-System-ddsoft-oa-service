@@ -7,6 +7,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.EmailTaskCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.cmd.MassSendAuditCmd;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmEmailTask;
@@ -60,14 +61,18 @@ public class EmailTaskApplicationService {
     /** 任务编号前缀，最终编号 = 前缀 + 雪花 id */
     private static final String TASK_NO_PREFIX = "EML";
 
-    /** 分页查邮件群发 */
+    /**
+     * 分页查邮件群发。
+     * 20261106-chenweihua（审计 C-2）：群发记录的归属列是 creator_id，口径写进这个已有列；
+     * 审核页签（带 auditStatus）豁免，理由同短信群发 —— 审核人看的是别人提交的队列。
+     */
     public PageResult<FeCrmEmailTask> page(int pageNum, int pageSize, EmailTaskQuery query) {
-        return emailTaskRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+        return emailTaskRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), applyOwnerScope(query));
     }
 
     /** 查邮件群发列表（下拉选择用） */
     public List<FeCrmEmailTask> list(EmailTaskQuery query) {
-        List<FeCrmEmailTask> rows = emailTaskRepository.selectList(query);
+        List<FeCrmEmailTask> rows = emailTaskRepository.selectList(applyOwnerScope(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
 
@@ -294,6 +299,29 @@ public class EmailTaskApplicationService {
             throw new ServiceException("邮件群发任务不存在或已删除");
         }
         return task;
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）：口径写进 creatorId，仓储已有该列过滤。
+     *
+     * <p><b>带 auditStatus 时豁免</b>：审核页签看的是别人提交的队列，按创建人收敛会把待审核
+     * 单子全部挡掉；这条链路的防线是审核动作上的岗位权限，不是数据归属，
+     * 所以单条操作同样不加归属守卫，否则审核人连打开一条待审核任务都做不到。
+     */
+    private EmailTaskQuery applyOwnerScope(EmailTaskQuery query) {
+        EmailTaskQuery effective = query == null ? new EmailTaskQuery() : query;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getCreatorId,
+                effective::setCreatorId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true,
+                StringUtils.isNotBlank(effective.getAuditStatus()));
+        return effective;
     }
 
     /**

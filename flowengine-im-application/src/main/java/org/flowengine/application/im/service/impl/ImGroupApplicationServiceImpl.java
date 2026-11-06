@@ -15,11 +15,13 @@ import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
 import org.flowengine.infrastructure.im.config.ImGroupMemberCacheService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +49,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     /** G2-42 新增：本地 SSE 群成员缓存同步 + 集群广播（收敛多实例 SSE 群广播白名单） */
     private final ImSseService sseService;
     private final ImClusterPushBridge clusterPushBridge;
+    /** 20261106-chenweihua：成员展示名取自 sys_user，不再落 "用户+ID" 占位名（口径同会话列表）。 */
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -96,23 +100,28 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // 添加其他成员
         if (memberIds != null && !memberIds.trim().isEmpty()) {
             String[] ids = memberIds.split(",");
+            List<Long> joinIds = new ArrayList<>();
             for (String memberId : ids) {
                 // 20261028-chenweihua：入参是逗号分隔的 ID 串，这里一次性解析成 Long；
                 // 解析失败（空串、非数字）返回 null 直接跳过，避免脏 ID 落库时再抛异常。
                 Long memberUserId = parseUserId(memberId);
                 if (memberUserId != null && !memberUserId.equals(currentUserId)) {
-                    ImGroupMember member = ImGroupMember.join(
-                        groupId,
-                        memberUserId,
-                        "用户" + memberUserId, // 实际应从用户服务获取
-                        null,
-                        GroupPosition.MEMBER
-                    );
-                    member.setId(UUID.randomUUID().toString().replace("-", ""));
-                    member.setCreateTime(LocalDateTime.now());
-                    member.setTenantId(TenantHelper.getTenantIdOrDefault());
-                    memberRepository.save(member);
+                    joinIds.add(memberUserId);
                 }
+            }
+            Map<Long, String> displayNames = queryDisplayNames(joinIds);
+            for (Long memberUserId : joinIds) {
+                ImGroupMember member = ImGroupMember.join(
+                    groupId,
+                    memberUserId,
+                    displayNames.getOrDefault(memberUserId, "用户" + memberUserId),
+                    null,
+                    GroupPosition.MEMBER
+                );
+                member.setId(UUID.randomUUID().toString().replace("-", ""));
+                member.setCreateTime(LocalDateTime.now());
+                member.setTenantId(TenantHelper.getTenantIdOrDefault());
+                memberRepository.save(member);
             }
         }
 
@@ -149,9 +158,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
                 .filter(id -> id != null && !id.isBlank())
                 .collect(Collectors.toSet());
             groupMemberCacheService.cacheGroupMembers(groupId, currentMemberIds);
-            return members.stream()
-                .map(this::toGroupMemberDTO)
-                .collect(Collectors.toList());
+            return toGroupMemberDTOList(members);
         }
 
         // 缓存未命中，查询数据库并缓存
@@ -161,10 +168,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             .filter(id -> id != null && !id.isBlank())
             .collect(Collectors.toSet());
         groupMemberCacheService.cacheGroupMembers(groupId, memberIds);
-        
-        return members.stream()
-            .map(this::toGroupMemberDTO)
-            .collect(Collectors.toList());
+
+        return toGroupMemberDTOList(members);
     }
 
     @Override
@@ -225,6 +230,15 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         String[] names = (addIdNames != null && !addIdNames.trim().isEmpty())
             ? addIdNames.split(",")
             : new String[ids.length];
+        // 调用方没带名字时用 sys_user 的真实展示名兜底，而不是落一串雪花 ID 的占位名
+        List<Long> parsedIds = new ArrayList<>();
+        for (String id : ids) {
+            Long parsed = parseUserId(id);
+            if (parsed != null) {
+                parsedIds.add(parsed);
+            }
+        }
+        Map<Long, String> displayNames = queryDisplayNames(parsedIds);
 
         for (int i = 0; i < ids.length; i++) {
             String memberId = ids[i].trim();
@@ -242,9 +256,13 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
                 continue;
             }
 
-            String memberName = (i < names.length && names[i] != null)
-                ? names[i].trim()
-                : "用户" + memberId;
+            String memberName = displayNames.get(memberUserId);
+            if (memberName == null && i < names.length && names[i] != null && !names[i].isBlank()) {
+                memberName = names[i].trim();
+            }
+            if (memberName == null) {
+                memberName = "用户" + memberId;
+            }
 
             ImGroupMember member = ImGroupMember.join(
                 groupId,
@@ -574,6 +592,63 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         }
     }
 
+    /**
+     * 20261106-chenweihua：成员列表的展示名以 sys_user 现取为准 —— im_group_member.user_name 只是入群时的快照，
+     * 用户改昵称后不会回写，历史数据里还有一批 "用户+雪花ID" 的占位名。这里读取时覆盖，不改写数据库。
+     */
+    private List<GroupDTO.GroupMemberDTO> toGroupMemberDTOList(List<ImGroupMember> members) {
+        if (members.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> userIds = members.stream()
+            .map(ImGroupMember::getUserId)
+            .filter(java.util.Objects::nonNull)
+            .distinct()
+            .toList();
+        Map<Long, String> displayNames = queryDisplayNames(userIds);
+        List<GroupDTO.GroupMemberDTO> result = new ArrayList<>(members.size());
+        for (ImGroupMember m : members) {
+            GroupDTO.GroupMemberDTO dto = toGroupMemberDTO(m);
+            String fresh = m.getUserId() == null ? null : displayNames.get(m.getUserId());
+            if (fresh != null && !fresh.isBlank()) {
+                dto.setUserName(fresh);
+            }
+            result.add(dto);
+        }
+        return result;
+    }
+
+    /**
+     * 批量取 sys_user 的展示名：nick_name 优先、user_name 兜底。
+     * 不在 sys_user 里的 ID（外部 IM 用户）不会出现在结果中，由调用方决定回落口径。
+     */
+    private Map<Long, String> queryDisplayNames(Collection<Long> userIds) {
+        Map<Long, String> displayNames = new HashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return displayNames;
+        }
+        String placeholders = userIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        String sql = "SELECT user_id, nick_name, user_name FROM sys_user WHERE user_id IN (" + placeholders + ") AND del_flag = '0'";
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, userIds.toArray());
+            for (Map<String, Object> row : rows) {
+                if (row.get("user_id") == null) {
+                    continue;
+                }
+                Long uid = ((Number) row.get("user_id")).longValue();
+                String nickName = row.get("nick_name") != null ? String.valueOf(row.get("nick_name")) : null;
+                String loginName = row.get("user_name") != null ? String.valueOf(row.get("user_name")) : null;
+                String displayName = (nickName != null && !nickName.isBlank()) ? nickName : loginName;
+                if (displayName != null && !displayName.isBlank()) {
+                    displayNames.put(uid, displayName);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[Group] 批量查询用户展示名失败: {}", e.getMessage());
+        }
+        return displayNames;
+    }
+
     private GroupDTO.GroupMemberDTO toGroupMemberDTO(ImGroupMember m) {
         return new GroupDTO.GroupMemberDTO(
             m.getGroupId(),
@@ -609,5 +684,26 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // G2-42：退群后全量同步本机 SSE 缓存 + 集群广播
         syncSseGroupMembers(groupId);
         log.info("[Group] 用户退出群聊: groupId={}, userId={}", groupId, currentUserId);
+    }
+
+    /**
+     * 20261106-chenweihua：@所有人权限——群主或管理员。
+     * 与 assertCurrentUserIsOwnerOrAdmin 同口径，差别只在操作者 ID 由调用方显式传入。
+     */
+    @Override
+    public boolean canMentionAll(String groupId, String userId) {
+        if (groupId == null || groupId.isBlank() || userId == null || userId.isBlank()) {
+            return false;
+        }
+        ImGroup group = groupRepository.findById(groupId).orElse(null);
+        if (group == null) {
+            return false;
+        }
+        if (group.isOwner(userId)) {
+            return true;
+        }
+        return memberRepository.findByGroupIdAndUserId(groupId, userId)
+                .map(member -> member.getPosition() == GroupPosition.ADMIN)
+                .orElse(false);
     }
 }

@@ -37,12 +37,12 @@ public class CrmApprovalActorGuard {
         }
         Long assigned = approval.getCurrentApproverId();
         if (assigned == null) {
-            log.warn("[CMR·审批] 审批单未指派审批人，任何持审批权限者均可审批：approvalId={}, bizType={}, bizId={}",
+            log.warn("[CRM·审批] 审批单未指派审批人，任何持审批权限者均可审批：approvalId={}, bizType={}, bizId={}",
                     approval.getId(), approval.getBizType(), approval.getBizId());
             return;
         }
         if (!assigned.equals(actorId)) {
-            log.warn("[CMR·审批] 非指派审批人尝试审批，已拒绝：approvalId={}, 指派人={}, 当前人={}",
+            log.warn("[CRM·审批] 非指派审批人尝试审批，已拒绝：approvalId={}, 指派人={}, 当前人={}",
                     approval.getId(), assigned, actorId);
             throw new ServiceException("该审批单不是指派给您审批的", 403);
         }
@@ -73,7 +73,7 @@ public class CrmApprovalActorGuard {
         if (approval.getCreateBy() != null && approval.getCreateBy().equals(actorId)) {
             return;
         }
-        log.warn("[CMR·审批] 非提交人尝试撤销审批，已拒绝：approvalId={}, 提交人={}, 当前人={}",
+        log.warn("[CRM·审批] 非提交人尝试撤销审批，已拒绝：approvalId={}, 提交人={}, 当前人={}",
                 approval.getId(), approval.getApplicantId(), actorId);
         throw new ServiceException("只有审批单的提交人可以撤销审批", 403);
     }

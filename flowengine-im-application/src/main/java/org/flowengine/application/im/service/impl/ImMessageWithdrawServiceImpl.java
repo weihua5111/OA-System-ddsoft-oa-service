@@ -7,6 +7,7 @@ import org.flowengine.application.im.port.ImAppfaPushPort;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.model.value.GroupPosition;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
@@ -218,9 +219,12 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
                 return true;
             }
 
-            // TODO: 检查是否为管理员权限
-            // 这里需要根据实际的权限系统来实现管理员检查
-            // 暂时只允许发送者撤回
+            // 20261106-chenweihua：群消息允许群主/管理员撤回他人消息（对标企微口径）；
+            // 私聊仍只有发送者可撤回。时间窗口不在此判，由调用方 canWithdrawInWindow 把关。
+            if (message.getChatType() != null && message.getChatType() == 1) {
+                String groupId = message.getToUserId() != null ? message.getToUserId() : message.getSessionId();
+                return isGroupOwnerOrAdmin(groupId, String.valueOf(userId));
+            }
 
             return false;
 
@@ -229,6 +233,19 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
                     msgId, userId, e.getMessage(), e);
             return false;
         }
+    }
+
+    /** 群主或管理员才有代撤回权限；非成员查不到成员记录，返回 false */
+    private boolean isGroupOwnerOrAdmin(String groupId, String userId) {
+        if (groupId == null || groupId.isBlank() || userId == null) {
+            return false;
+        }
+        return groupMemberRepository.findByGroupIdAndUserId(groupId, userId)
+                .map(member -> {
+                    GroupPosition position = member.getPosition();
+                    return position != null && (position.isOwner() || position.isAdmin());
+                })
+                .orElse(false);
     }
 
     @Override

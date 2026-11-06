@@ -28,7 +28,11 @@ public record SendMessageCommand(
     String fileUrl,
     String extendData,
     /** 语音/视频时长（秒）；持久化到 ext_data.duration */
-    Integer duration
+    Integer duration,
+    /** 20261106-chenweihua：被@的用户 ID 列表；仅群聊生效（私聊忽略，对端必然收到） */
+    java.util.List<String> atUserIds,
+    /** 20261106-chenweihua：是否@所有人；仅群主或管理员可用 */
+    Boolean atAll
 ) {
 
     /** 补齐 fromId，保留全部业务字段（含 replyInfo） */
@@ -49,7 +53,9 @@ public record SendMessageCommand(
                 fileSize,
                 fileUrl,
                 extendData,
-                duration
+                duration,
+                atUserIds,
+                atAll
         );
     }
 
@@ -57,7 +63,6 @@ public record SendMessageCommand(
     public String cid() {
         return clientMsgId;
     }
-
     /** 兼容旧调用：replyCid() 即 replyMsgId */
     public String replyCid() {
         return replyMsgId;
@@ -115,6 +120,8 @@ public record SendMessageCommand(
             null,
             null,
             null,
+            null,
+            null,
             null
         );
     }
@@ -165,6 +172,8 @@ public record SendMessageCommand(
             fileSize,
             fileUrl,
             extendData,
+            null,
+            null,
             null
         );
     }

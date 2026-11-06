@@ -8,6 +8,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.WorkReportCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmWorkReport;
 import org.flowengine.crm.domain.enums.WorkReportStatusEnum;
@@ -276,6 +277,12 @@ public class WorkReportApplicationService {
         if (exist == null) {
             throw new ServiceException("工作报告不存在或已删除");
         }
+        // 20261106-chenweihua（审计 C-2）：报告列表的三个页签分别是「提交人=我」「接收人=我」「本部门」，
+        // 守卫用同一组条件（提交人是归属位、接收人是受托位），否则批阅人打开自己该看的报告会 403，
+        // 而别人的报告又能靠直接猜 id 读走。
+        CrmScopeGuard.assertScope(exist, "工作报告",
+                FeCrmWorkReport::getId, FeCrmWorkReport::getSubmitterId, FeCrmWorkReport::getRecipientId,
+                FeCrmWorkReport::getDeptId, null, null);
         return exist;
     }
 

@@ -2,6 +2,7 @@ package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
+import org.flowengine.okr.application.support.OkrTestChangeRecorder;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
@@ -72,7 +73,7 @@ class OkrDataScopeWiringTest {
 
     private ObjectiveApplicationService build(OkrDataScopeResolver resolver) {
         return new ObjectiveApplicationService(objectiveRepository, new KeyResultStub(),
-                cycleRepository, resolver);
+                cycleRepository, resolver, new OkrTestChangeRecorder().recorder());
     }
 
     private FeOkrObjective objective(Long id, Long deptId, String isPublic, Long ownerId) {

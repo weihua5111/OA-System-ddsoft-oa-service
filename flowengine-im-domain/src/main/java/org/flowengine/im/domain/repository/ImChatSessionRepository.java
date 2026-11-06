@@ -43,4 +43,14 @@ public interface ImChatSessionRepository extends ChatSessionRepository {
      * 查询用户未读会话列表
      */
     List<ImChatSession> findUnreadSessions(String userId);
+
+    /**
+     * 20261106-chenweihua：按用户清空聊天记录 —— 给该用户在这一会话上的行盖时间水印。
+     * <p>
+     * 消息行是收发双方/全群共享的，不能因为一个人清空就去软删大家的记录，
+     * 所以这里只写 im_session.clear_time，由消息读取侧按查看者过滤。
+     *
+     * @return 会话行不存在时返回 false（此时该用户在这一会话里本来就没有可见记录）
+     */
+    boolean markCleared(String userId, String toUserId, ChatType type);
 }

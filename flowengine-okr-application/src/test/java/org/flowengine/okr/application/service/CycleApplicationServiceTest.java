@@ -1,6 +1,8 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.application.support.OkrTestChangeRecorder;
+import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
@@ -16,6 +18,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,19 +29,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * ① 周次推算的边界（跨年、单日周期、非整数周）；
  * ② 当前周期全局唯一（设 A 为当前必须自动把 B 置否）；
  * ③ 状态机单向不可逆（归档后不能改回进行中）；
- * ④ 归档只读（归档周期禁止编辑）。
+ * ④ 归档只读（归档周期禁止编辑）；
+ * ⑤ 20261106 起加验自动留痕：周期的每次写都必须在变更表里留下可检索的那一行。
  */
 @Tag("dev")
 @DisplayName("周期应用服务")
 class CycleApplicationServiceTest {
 
     private StubCycleRepository repository;
+    private OkrTestChangeRecorder changeTrace;
     private CycleApplicationService service;
 
     @BeforeEach
     void setUp() {
         repository = new StubCycleRepository();
-        service = new CycleApplicationService(repository);
+        changeTrace = new OkrTestChangeRecorder();
+        service = new CycleApplicationService(repository, changeTrace.recorder());
     }
 
     private FeOkrCycle newCycle(String name, LocalDate start, LocalDate end) {
@@ -167,6 +173,159 @@ class CycleApplicationServiceTest {
             ServiceException ex = assertThrows(ServiceException.class, () -> service.update(toEdit));
             assertTrue(ex.getMessage().contains("归档"), "提示应说明周期已归档，实际：" + ex.getMessage());
         }
+    }
+
+    @Nested
+    @DisplayName("自动留痕")
+    class ChangeTrace {
+
+        @Test
+        @DisplayName("新建周期留一行 create，前后值只有一侧有值")
+        void createTraced() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("cycle", id);
+            assertEquals(1, rows.size());
+            assertEquals("create", rows.getFirst().getAction());
+            assertNull(rows.getFirst().getBeforeValue());
+            assertTrue(rows.getFirst().getAfterValue().contains("2026Q1"), "快照应能还原当时的周期内容");
+            assertEquals(id, rows.getFirst().getCycleId(), "周期自身的变更，cycle_id 就是它自己");
+        }
+
+        @Test
+        @DisplayName("改名称只留被改的那个字段，不给整对象抄一份")
+        void updateTracesOnlyChangedField() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+            changeTrace.clear();
+
+            FeOkrCycle form = formOf(id);
+            form.setCycleName("2026 第一季度");
+            service.update(form);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("cycle", id);
+            assertEquals(List.of("cycleName"), changeTrace.fields("cycle", id));
+            assertEquals("update", rows.getFirst().getAction());
+            assertEquals("\"2026Q1\"", rows.getFirst().getBeforeValue(), "标量必须编码成合法 JSON 才能落 jsonb 列");
+            assertEquals("\"2026 第一季度\"", rows.getFirst().getAfterValue());
+        }
+
+        @Test
+        @DisplayName("改结束日期连带留 week_count：周次是打卡日历的分母，它变了必须看得见")
+        void dateChangeAlsoTracesWeekCount() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+            changeTrace.clear();
+
+            FeOkrCycle form = formOf(id);
+            form.setEndDate(LocalDate.of(2026, 4, 6));
+            service.update(form);
+
+            assertTrue(changeTrace.fields("cycle", id).containsAll(List.of("endDate", "weekCount")),
+                    "实际留痕字段：" + changeTrace.fields("cycle", id));
+            assertEquals(14, repository.selectById(id).getWeekCount());
+        }
+
+        @Test
+        @DisplayName("一个字没改的保存不留痕：审计里堆满假变更，真变更就找不到了")
+        void unchangedSaveLeavesNoTrace() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+            changeTrace.clear();
+
+            service.update(formOf(id));
+
+            assertEquals(0, changeTrace.rowsFor("cycle", id).size());
+        }
+
+        @Test
+        @DisplayName("状态流转单独归类为 status_change，且原因写成人类可读的「草稿 → 进行中」")
+        void statusChangeTracedAsEvent() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+            changeTrace.clear();
+
+            service.changeStatus(id, CycleStatusEnum.ACTIVE);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("cycle", id);
+            assertEquals(1, rows.size());
+            assertEquals("status_change", rows.getFirst().getAction());
+            assertEquals("\"draft\"", rows.getFirst().getBeforeValue());
+            assertEquals("\"active\"", rows.getFirst().getAfterValue());
+            assertEquals("周期状态：草稿 → 进行中", rows.getFirst().getChangeReason());
+        }
+
+        @Test
+        @DisplayName("设为当前周期留 is_current 一行，原因固定为「设为当前周期」")
+        void setCurrentTraced() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+            changeTrace.clear();
+
+            service.setCurrent(id);
+
+            assertEquals(List.of("isCurrent"), changeTrace.fields("cycle", id));
+            assertEquals("设为当前周期", changeTrace.rowsFor("cycle", id).getFirst().getChangeReason());
+        }
+
+        @Test
+        @DisplayName("已经是当前周期时重复设当前不产生留痕：没有变化就没有事实可记")
+        void repeatedSetCurrentLeavesNoTrace() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+            service.setCurrent(id);
+            changeTrace.clear();
+
+            service.setCurrent(id);
+
+            assertEquals(0, changeTrace.rowsFor("cycle", id).size());
+        }
+
+        @Test
+        @DisplayName("删除留一行 delete，且只保留改动前快照")
+        void deleteTraced() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+            changeTrace.clear();
+
+            service.remove(id);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("cycle", id);
+            assertEquals(1, rows.size());
+            assertEquals("delete", rows.getFirst().getAction());
+            assertNotNull(rows.getFirst().getBeforeValue());
+            assertNull(rows.getFirst().getAfterValue());
+        }
+
+        @Test
+        @DisplayName("归档被拦下的写操作不留痕：没发生的事不能进审计")
+        void rejectedWriteLeavesNoTrace() {
+            Long id = service.create(newCycle("2026Q1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)));
+            service.changeStatus(id, CycleStatusEnum.ACTIVE);
+            service.changeStatus(id, CycleStatusEnum.SCORING);
+            service.changeStatus(id, CycleStatusEnum.ARCHIVED);
+            changeTrace.clear();
+
+            FeOkrCycle form = formOf(id);
+            form.setCycleName("改名");
+            assertThrows(ServiceException.class, () -> service.update(form));
+
+            assertEquals(0, changeTrace.rowsFor("cycle", id).size());
+        }
+    }
+
+    /**
+     * 从库里当前值拼一份「表单」实体。
+     *
+     * <p>20261106-chenweihua：不能直接拿仓储里的实例改完再传回去——本测试的替身仓储返回的是
+     * <b>同一个对象</b>，改它就等于改了「改动前」的那份，留痕器取到的 before 快照已经是新值，
+     * diff 永远为空，留痕测试会假绿。真实仓储每次 select 都新建对象，所以必须按真实契约传副本。
+     */
+    private FeOkrCycle formOf(Long id) {
+        FeOkrCycle exist = repository.selectById(id);
+        FeOkrCycle form = new FeOkrCycle();
+        form.setId(exist.getId());
+        form.setCycleName(exist.getCycleName());
+        form.setCycleCode(exist.getCycleCode());
+        form.setCycleType(exist.getCycleType());
+        form.setStartDate(exist.getStartDate());
+        form.setEndDate(exist.getEndDate());
+        form.setDeptId(exist.getDeptId());
+        form.setRemark(exist.getRemark());
+        return form;
     }
 
     /**

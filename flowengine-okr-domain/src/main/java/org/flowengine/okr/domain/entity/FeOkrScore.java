@@ -3,6 +3,9 @@ package org.flowengine.okr.domain.entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import org.flowengine.common.translation.annotation.Translation;
+import org.flowengine.common.translation.constant.TransConstant;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -38,6 +41,10 @@ public class FeOkrScore implements Serializable {
     private String targetType;
 
     private Long ownerId;
+
+    /** 负责人姓名（展示字段，无表列，由 owner_id 翻译而来，口径见 FeOkrObjective#ownerName） */
+    @Translation(type = TransConstant.USER_ID_TO_NICKNAME, mapper = "ownerId")
+    private String ownerName;
 
     private Long deptId;
 

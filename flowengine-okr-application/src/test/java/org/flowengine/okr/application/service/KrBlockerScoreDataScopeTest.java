@@ -11,6 +11,8 @@ import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
+import org.flowengine.okr.application.support.OkrChangeRecorder;
+import org.flowengine.okr.application.support.OkrTestChangeRecorder;
 import org.flowengine.okr.domain.repository.FeOkrScoreRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -313,16 +315,21 @@ class KrBlockerScoreDataScopeTest {
             scoreRepo.store(s);
         }
 
+        /** 本类只验可见性过滤，留痕不参与断言，注入一个无人查看的留痕器即可 */
+        private static OkrChangeRecorder silentRecorder() {
+            return new OkrTestChangeRecorder().recorder();
+        }
+
         private KeyResultApplicationService krService() {
-            return new KeyResultApplicationService(krRepo, objectiveRepo, cycleRepo, resolver);
+            return new KeyResultApplicationService(krRepo, objectiveRepo, cycleRepo, resolver, silentRecorder());
         }
 
         private BlockerApplicationService blockerService() {
-            return new BlockerApplicationService(blockerRepo, krRepo, cycleRepo, resolver);
+            return new BlockerApplicationService(blockerRepo, krRepo, cycleRepo, resolver, silentRecorder());
         }
 
         private ScoreApplicationService scoreService() {
-            return new ScoreApplicationService(scoreRepo, krRepo, resolver);
+            return new ScoreApplicationService(scoreRepo, krRepo, resolver, silentRecorder());
         }
     }
 

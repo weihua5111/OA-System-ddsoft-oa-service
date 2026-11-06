@@ -9,7 +9,12 @@ import java.io.Serializable;
  *
  * <p>正常业务变更由各 ApplicationService 在写操作时自动 record()，
  * 本 Cmd 仅用于「目标放弃、阻塞升级」等非新建操作的<b>手动补记留痕</b>入口。
- * 不开放给前端自由伪造——权限码与自动留痕共用 {@code okr:cycle:query}。
+ *
+ * <p>20261106-chenweihua：入参里没有 operator 字段，是刻意的。
+ * 留痕的第一要义是「谁做的」，一旦允许客户端自报操作人，
+ * 这个字段就变成可伪造的签名——审计价值归零。操作人一律由 Controller 从登录态取。
+ * 权限同理独立成组：okr:changelog:add（写）／okr:changelog:list（读），
+ * 不再复用只读的 okr:cycle:query。
  */
 @Data
 public class ChangeLogCmd implements Serializable {
@@ -39,10 +44,4 @@ public class ChangeLogCmd implements Serializable {
 
     /** 变更原因（必填） */
     private String reason;
-
-    /** 操作人 id（可空，空则记为系统补记） */
-    private Long operatorId;
-
-    /** 操作人姓名（可空） */
-    private String operatorName;
 }

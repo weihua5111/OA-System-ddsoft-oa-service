@@ -37,15 +37,15 @@ public class TargetQuery {
     private LocalDate dateEnd;
 
     /**
-     * 数据范围：mine / subordinate / collaborated / public / all，与其它 CRM 资源同名同义。
-     * 20261026-chenweihua：原先这里放的是「目标范围」（member/dept/company），
-     * 与数据范围挤在同一个字段上 —— 前端传 scope=all 想看全量，
-     * 仓储层却拿它去等值匹配库里的 scope 列（member/dept/company），
-     * 结果一条都查不出来，而且没有任何报错。
+     * 目标范围：member / dept / company（业务口径）。
+     *
+     * <p>20261026-chenweihua：这里原先挤着两个不同义的东西 —— 「目标范围」与数据权限的
+     * 「数据范围」同名同字段，前端传 scope=all 想看全量，仓储却拿它去等值匹配库里的
+     * scope 列（member/dept/company），结果一条都查不出来而且不报错，所以拆成 targetScope。
+     * 20261106-chenweihua：数据范围那个 scope 字段本身删掉 —— 业绩目标本来就是
+     * 部门/公司级视图，契约 §2.2 把它列在不收敛清单里，留着一个没人读的字段只会让人以为能传。
+     * 按负责人看目标走 ownerId。
      */
-    private String scope;
-
-    /** 目标范围：member / dept / company（业务口径，与数据范围是两回事） */
     private String targetScope;
 
     /** 指标：amount / customer / opportunity / followup */

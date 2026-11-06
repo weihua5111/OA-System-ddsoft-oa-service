@@ -8,6 +8,7 @@ import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
 import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
@@ -15,6 +16,7 @@ import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.service.ProgressCalculator;
+import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
@@ -23,9 +25,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * 目标应用服务（方案 §4 M2，8 项：对齐树、权重校验、唯一 owner、数量建议、放弃必填原因）。
@@ -43,6 +48,7 @@ public class ObjectiveApplicationService {
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrCycleRepository cycleRepository;
     private final OkrDataScopeResolver dataScopeResolver;
+    private final OkrChangeRecorder changeRecorder;
 
     /** 单级权重合计上限 */
     private static final BigDecimal MAX_WEIGHT = new BigDecimal("100");
@@ -95,7 +101,10 @@ public class ObjectiveApplicationService {
         if (objective.getProgress() == null) {
             objective.setProgress(0);
         }
-        return objectiveRepository.insert(objective);
+        Long id = objectiveRepository.insert(objective);
+        changeRecorder.recordCreate(OkrChangeRecorder.TYPE_OBJECTIVE, id, objective.getCycleId(),
+                objective, null);
+        return id;
     }
 
     /**
@@ -119,6 +128,7 @@ public class ObjectiveApplicationService {
             throw new ServiceException("目标负责人不能为空");
         }
         validateWeight(exist.getCycleId(), exist.getParentId(), objective.getWeight(), exist.getId());
+        Map<String, Object> before = changeRecorder.trace(exist);
         exist.setTitle(objective.getTitle());
         exist.setDescription(objective.getDescription());
         exist.setOwnerId(objective.getOwnerId());
@@ -130,6 +140,8 @@ public class ObjectiveApplicationService {
         exist.setIsPublic(objective.getIsPublic());
         exist.setSortOrder(objective.getSortOrder());
         objectiveRepository.update(exist);
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
+                exist.getCycleId(), before, exist, null);
     }
 
     /**
@@ -145,9 +157,15 @@ public class ObjectiveApplicationService {
         if (StringUtils.isBlank(reason)) {
             throw new ServiceException("放弃目标必须填写原因");
         }
+        String beforeStatus = exist.getStatus();
         exist.setStatus(ObjectiveStatusEnum.ABANDONED.getCode());
         exist.setAbandonReason(reason);
         objectiveRepository.update(exist);
+        // 放弃是「不产生新行、也不会走 update()」的操作，M7 的手动补记端点原本就是为它开的；
+        // 服务内自动留痕之后，前端不再需要补记，留痕也不会漏
+        changeRecorder.record(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(), exist.getCycleId(),
+                ChangeActionEnum.ABANDON, "status",
+                changeRecorder.json(beforeStatus), changeRecorder.json(exist.getStatus()), reason);
     }
 
     /**
@@ -296,6 +314,133 @@ public class ObjectiveApplicationService {
             throw new ServiceException("该目标下还有 " + children.size() + " 条关键结果，请先处理后再删除");
         }
         objectiveRepository.deleteById(id);
+        changeRecorder.recordDelete(OkrChangeRecorder.TYPE_OBJECTIVE, id, exist.getCycleId(), exist, null);
+    }
+
+    /**
+     * 修改对齐（换父目标）。
+     *
+     * <p>20261106-chenweihua：对齐树的「解除对齐 / 改对齐」原先<b>没有任何落库入口</b>——
+     * {@link #update} 逐字段覆盖时刻意没带 parentId（前端传了也不生效），
+     * 于是页面上的「解除对齐」按钮点完只弹一句成功，树在下次刷新后原样回来。
+     * 补这个入口而不是把 update 改成顺带写 parentId，理由有两条：
+     * ①换父不是「改一个字段」，它要连带重算整棵子树的 level、按新同级校验权重、
+     * 还要防成环，塞进 update 会把一条普通编辑路径变成半条结构变更路径；
+     * ②结构变更应当是显式动作，留痕的 action 与字段名要能和「改了标题」区分开。
+     *
+     * <p>四条硬规则，缺一条就会留下后端自己都不认的树：
+     * <ol>
+     *   <li><b>同周期</b>：跨周期对齐会让一条 KR 同时属于两个周期的汇总口径；</li>
+     *   <li><b>不成环</b>：不能挂到自己或自己的下级下，否则下钻递归永不返回；</li>
+     *   <li><b>子树 level 全部重算</b>：level 是冗余落库列（组织下钻靠它免递归），
+     *       只改被移动节点的 parentId 而不动子树，下钻就会按旧层级漏掉整段分支；</li>
+     *   <li><b>按新同级校验权重</b>：移入的兄弟组可能因此超过 100，
+     *       不在这里拦住，加权汇总会系统性偏移，而且错误要到下次编辑才暴露。</li>
+     * </ol>
+     *
+     * @param id       被移动的目标
+     * @param parentId 新父目标；null 或 0 表示解除对齐（变顶层）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateParent(Long id, Long parentId) {
+        FeOkrObjective exist = requireExists(id);
+        assertCycleWritable(requireCycle(exist.getCycleId()));
+        if (ObjectiveStatusEnum.ofCode(exist.getStatus()) == ObjectiveStatusEnum.ABANDONED) {
+            throw new ServiceException("目标已放弃，不能再修改对齐");
+        }
+        long newParentId = parentId == null ? 0L : parentId;
+        long oldParentId = exist.getParentId() == null ? 0L : exist.getParentId();
+        if (newParentId == oldParentId) {
+            // 幂等：对齐没变就不写库也不留痕，否则时间线会被一堆「从 5 改成 5」的空记录填满
+            return;
+        }
+
+        int newLevel;
+        if (newParentId == 0L) {
+            newLevel = 1;
+        } else {
+            FeOkrObjective parent = objectiveRepository.selectById(newParentId);
+            if (parent == null) {
+                throw new ServiceException("父目标不存在或已删除");
+            }
+            if (!parent.getCycleId().equals(exist.getCycleId())) {
+                throw new ServiceException("父目标与当前目标不属于同一周期，不能建立对齐关系");
+            }
+            assertNotDescendant(exist.getId(), newParentId);
+            newLevel = parent.getLevel() == null ? 2 : parent.getLevel() + 1;
+        }
+        validateWeight(exist.getCycleId(), newParentId, exist.getWeight(), exist.getId());
+
+        Map<String, Object> before = changeRecorder.trace(exist);
+        exist.setParentId(newParentId);
+        // 🔴 被移动节点自己的 level 也要一起改：level 是冗余落库列，
+        // 只挪 parentId 不刷 level，树就出现「父在第 2 层、子也在第 2 层」的自欺结构
+        exist.setLevel(newLevel);
+        objectiveRepository.update(exist);
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
+                exist.getCycleId(), before, exist, newParentId == 0L ? "解除对齐" : "修改对齐");
+
+        // 子树层级跟着变：逐层下推，只更新 level 真的变了的行
+        relayoutSubtree(exist.getId(), newLevel);
+    }
+
+    /**
+     * 被移动节点的整棵子树重算 level。
+     *
+     * <p>20261106-chenweihua：用「当前层 + 直接子节点」的 BFS 而不是递归 CTE——
+     * OKR 的对齐树实际深度不超过 4 层，而每层的直接子节点走 {@code selectByParentId}
+     * 命中 (parent_id, del_flag) 索引，比一次性把整周期载入内存再装配更省。
+     * 每个被改动的节点单独留痕：变更页要能回答「这条子目标为什么从第 3 层变成第 4 层」。
+     */
+    private void relayoutSubtree(Long parentId, int parentLevel) {
+        List<FeOkrObjective> children = objectiveRepository.selectByParentId(parentId);
+        for (FeOkrObjective child : children) {
+            int childLevel = parentLevel + 1;
+            if (Objects.equals(child.getLevel(), childLevel)) {
+                // 层级没变（理论上只在数据本来就不自洽时出现），不写库也不留痕
+                relayoutSubtree(child.getId(), childLevel);
+                continue;
+            }
+            Map<String, Object> before = changeRecorder.trace(child);
+            child.setLevel(childLevel);
+            objectiveRepository.update(child);
+            changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, child.getId(),
+                    child.getCycleId(), before, child, "上级调整对齐，层级随之变化");
+            relayoutSubtree(child.getId(), childLevel);
+        }
+    }
+
+    /**
+     * 断言 candidate 不是 target 的后代（含 target 自身），否则换父会成环。
+     *
+     * <p>20261106-chenweihua：判据取「candidate 的祖先链里有没有 target」，
+     * 但沿祖先链往上要走 parent_id 的逐条查询且无法防住脏数据里已有的环，
+     * 因此改为自 target 向下做一次带 visited 的 BFS：向下扫一遍既是后代集合，
+     * 也天然对已存在的环免疫（visited 命中即停）。
+     */
+    private void assertNotDescendant(Long targetId, Long candidateParentId) {
+        if (targetId.equals(candidateParentId)) {
+            throw new ServiceException("不能把目标对齐到自己下面");
+        }
+        List<Long> frontier = new ArrayList<>();
+        frontier.add(targetId);
+        Set<Long> visited = new HashSet<>();
+        visited.add(targetId);
+        while (!frontier.isEmpty()) {
+            List<Long> next = new ArrayList<>();
+            for (Long node : frontier) {
+                for (FeOkrObjective child : objectiveRepository.selectByParentId(node)) {
+                    if (!visited.add(child.getId())) {
+                        continue;
+                    }
+                    if (child.getId().equals(candidateParentId)) {
+                        throw new ServiceException("不能把目标对齐到自己的下级，会形成环");
+                    }
+                    next.add(child.getId());
+                }
+            }
+            frontier = next;
+        }
     }
 
     /**

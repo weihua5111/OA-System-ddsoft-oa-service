@@ -7,6 +7,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.ScheduleCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSchedule;
 import org.flowengine.crm.domain.enums.ScheduleStatusEnum;
@@ -218,6 +219,13 @@ public class ScheduleApplicationService {
         if (exist == null) {
             throw new ServiceException("日程不存在或已删除");
         }
+        // 20261106-chenweihua（审计 C-2）：日程列表已按 owner_id 收敛，按 id 的读改删必须同口径，
+        // 否则缝只是从「看得见改得动」挪到「看不见但照样改得动」。
+        // 创建人是第二个归属位：我建了别人负责的日程，改和取消都得归我，
+        // 否则「建完就再也管不着」。
+        CrmScopeGuard.assertScope(exist, "日程",
+                FeCrmSchedule::getId, FeCrmSchedule::getOwnerId, FeCrmSchedule::getCreatorId,
+                FeCrmSchedule::getDeptId, null, null);
         return exist;
     }
 

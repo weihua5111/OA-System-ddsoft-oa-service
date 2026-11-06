@@ -4,6 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.GroupDTO;
 import org.flowengine.application.im.dto.MessageDTO;
 import org.flowengine.application.im.dto.MessageSearchPageDTO;
+import org.flowengine.application.im.dto.MessageMentionPageDTO;
+import org.flowengine.application.im.service.ImMessageMentionService;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
@@ -20,11 +22,14 @@ import org.flowengine.application.im.service.ImChatSessionWriter;
 import org.flowengine.application.im.port.ImAppfaPushPort;
 import org.flowengine.application.im.service.ImConversationReadCursorService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.model.value.ChatType;
+import org.flowengine.im.domain.repository.ImChatSessionRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
-import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
+import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
 import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageSearchHistoryPO;
+import org.flowengine.im.infrastructure.persistence.po.ImMessageMentionPO;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
@@ -83,7 +88,6 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImSecurityUtil securityUtil;
     /** 20261027-chenweihua：会话写入器（原生发送与 appfa 跨端桥接共用同一份 im_session 维护逻辑） */
     private final ImChatSessionWriter chatSessionWriter;
-    private final ImMessageMapper messageMapper;
     private final ImMessageEndpointService messageEndpointService;
     private final ImMessageStateService messageStateService;
     private final ImPushService pushService;
@@ -112,6 +116,13 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImMessageWithdrawService withdrawService;
     /** P1-5：搜索历史 */
     private final ImMessageSearchHistoryMapper searchHistoryMapper;
+    /** 20261106-chenweihua：@提及（权限校验、明细落库、未读清零） */
+    private final ImMessageMentionService mentionService;
+    /**
+     * 20261106-chenweihua：会话仓储 —— 清空聊天记录后要按库里口径把 im_session.unread_count 归零，
+     * 否则会话列表读的是存储列、消息表已经没有未读行了，刷新后红点还在（界面 ≠ 数据）。
+     */
+    private final ImChatSessionRepository chatSessionRepository;
 
     @Autowired
     public ImMessageApplicationServiceImpl(
@@ -120,7 +131,6 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImMessageMonitorService monitorService,
             ImSecurityUtil securityUtil,
             ImChatSessionWriter chatSessionWriter,
-            ImMessageMapper messageMapper,
             ImMessageEndpointService messageEndpointService,
             ImMessageStateService messageStateService,
             ImPushService pushService,
@@ -134,13 +144,14 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService,
             ImConversationReadCursorService conversationReadCursorService,
             ImMessageWithdrawService withdrawService,
-            ImMessageSearchHistoryMapper searchHistoryMapper) {
+            ImMessageSearchHistoryMapper searchHistoryMapper,
+            ImMessageMentionService mentionService,
+            ImChatSessionRepository chatSessionRepository) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
         this.securityUtil = securityUtil;
         this.chatSessionWriter = chatSessionWriter;
-        this.messageMapper = messageMapper;
         this.messageEndpointService = messageEndpointService;
         this.messageStateService = messageStateService;
         this.pushService = pushService;
@@ -155,6 +166,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.conversationReadCursorService = conversationReadCursorService;
         this.withdrawService = withdrawService;
         this.searchHistoryMapper = searchHistoryMapper;
+        this.mentionService = mentionService;
+        this.chatSessionRepository = chatSessionRepository;
     }
 
     /**
@@ -272,6 +285,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             message.setCreateBy(userIdStr);
             message.setCreateTime(LocalDateTime.now());
 
+            // ========== 4.5 20261106-chenweihua：@提及解析（权限校验 + 非成员过滤） ==========
+            // 必须在 save 之前：解析结果写进实体的 at_user_ids/at_all，与消息同一条 INSERT 落库。
+            mentionService.resolveForSend(message, chatType,
+                    command.atUserIds() == null ? List.of() : command.atUserIds(),
+                    Boolean.TRUE.equals(command.atAll()), userIdStr);
+
             // ========== 5. P2-17：生成会话级序列号 ==========
             Long conversationSeq = messageRepository.getNextConversationSeq(sessionId);
             message.setConversationSeq(conversationSeq);
@@ -279,6 +298,11 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // ========== 6. 核心落库（事务内） ==========
             messageRepository.save(message);
             msgId = message.getMsgId();
+
+            // ========== 6.5 20261106-chenweihua：提及明细落库（与消息同事务） ==========
+            // 会话行的 mention_unread 自增不在此处，由 ImChatSessionWriter 与会话 upsert 同批处理，
+            // 避免「会话行还没建出来 → 提及计数丢失」。
+            mentionService.persistMentions(message, chatType, fromUsername);
 
             // ========== 7. 更新会话（事务内） ==========
             chatSessionWriter.writeSenderAndReceiver(userId, toUserId, command.type(), message);
@@ -306,7 +330,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                     null,
                     message.getContent(),
                     message.getContentType().toString(),
-                    message.getChatType() != null && message.getChatType() == 2 ? "group" : "friend"
+                    message.getType()
             );
 
             log.info("[Message] 发送消息成功: from={}, to={}, sessionId={}, msgId={}, cost={}ms",
@@ -659,31 +683,37 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         log.debug("[Message] 清空 Redis 未读计数: userId={}, sessionId={}", userIdStr, sessionId);
 
         // is_read / readState 已变：历史缓存必须失效，否则 5 分钟内仍见旧 readState
-        invalidateHistoryCacheAfterRead(userIdStr, fromUserId, chatType);
+        invalidateHistoryCache(userIdStr, fromUserId, chatType);
+
+        // 20261106-chenweihua：进入会话即「有人@我」一并清零，与未读数同一口径收口，
+        // 否则会出现未读为 0 但红点还在的对不齐状态。
+        mentionService.clearMentions(userIdStr, sessionId, fromUserId, chatType);
 
         // 主动向消息发送方推送已读回执，并按消息写入 readRecord
         pushReadReceipt(userIdStr, fromUserId, chatType);
     }
 
     /**
-     * 已读后失效 history 缓存。
-     * 私聊：双方双向失效；群聊：失效读者 + 全体成员（markSessionAsRead 会改整会话 is_read）。
+     * 失效某会话的 history 缓存（改动消息侧数据后都必须调用，否则 TTL 内读到旧行）。
+     * <p>
+     * 私聊：双方双向失效；群聊：失效操作者 + 全体成员（消息行双方/全员共用，
+     * 已读与删除都是全局生效的，只失效一侧会让另一侧在 5 分钟内继续看到旧数据）。
      */
-    private void invalidateHistoryCacheAfterRead(String readerId, String peerId, String chatType) {
-        messageCacheService.invalidateChatHistory(readerId, peerId, chatType);
+    private void invalidateHistoryCache(String operatorId, String peerId, String chatType) {
+        messageCacheService.invalidateChatHistory(operatorId, peerId, chatType);
         if (!"group".equals(chatType)) {
-            messageCacheService.invalidateChatHistory(peerId, readerId, chatType);
+            messageCacheService.invalidateChatHistory(peerId, operatorId, chatType);
             return;
         }
         try {
             List<String> memberIds = groupApplicationService.resolveMemberIds(peerId);
             if (memberIds == null || memberIds.isEmpty()) {
                 // 成员解析失败时退化为近 50 条发信人
-                List<ImMessage> recent = messageRepository.findHistory(readerId, peerId, chatType, null, 50);
+                List<ImMessage> recent = messageRepository.findHistory(operatorId, peerId, chatType, null, 50);
                 Set<String> senders = new HashSet<>();
                 for (ImMessage m : recent) {
                     String from = m.getFromUserId();
-                    if (from != null && !from.isBlank() && !from.equals(readerId)) {
+                    if (from != null && !from.isBlank() && !from.equals(operatorId)) {
                         senders.add(from);
                     }
                 }
@@ -693,7 +723,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                 return;
             }
             for (String memberId : memberIds) {
-                if (memberId == null || memberId.isBlank() || memberId.equals(readerId)) continue;
+                if (memberId == null || memberId.isBlank() || memberId.equals(operatorId)) continue;
                 messageCacheService.invalidateChatHistory(memberId, peerId, chatType);
             }
         } catch (Exception e) {
@@ -805,8 +835,11 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         }
         ImMessage message = messageOpt.get();
         String uid = String.valueOf(userId);
-        if (message.getFromUserId() == null || !uid.equals(message.getFromUserId())) {
-            throw new IllegalArgumentException("只能撤回自己发送的消息");
+        // 20261106-chenweihua：原来这里硬写「发送者==本人」，把 withdrawService.hasWithdrawPermission
+        // 的群主/管理员代撤回判据挡在了外面（群消息永远撤不掉别人的）。
+        // 权限口径统一交给 withdrawService，本方法只保留「消息存在/时间窗口/是否已撤回」这些前置校验。
+        if (!withdrawService.hasWithdrawPermission(msgId, userId)) {
+            throw new IllegalArgumentException("只能撤回自己发送的消息（群聊允许群主与管理员代撤回）");
         }
         if (!withdrawService.isWithinWithdrawWindow(msgId)) {
             throw new IllegalArgumentException("已超过可撤回时间");
@@ -939,6 +972,26 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         }
         log.info("[Message] 删除消息: msgId={}, userId={}", msgId, userId);
         messageRepository.deleteById(msgId);
+
+        // 20261106-chenweihua：im_message 一条消息只有一行、收发双方共用，逻辑删除因此是全局生效的。
+        // 删完要把两处口径一起收口，否则最长 5 分钟内（history 缓存 TTL）对方刷新仍会看到这条消息，
+        // 且「有人@我」的红点会指向一条已被删除的消息：
+        //   1) 会话历史缓存 —— 双方（群聊为全员）都要失效；
+        //   2) 提及明细 + im_session.mention_unread —— 重算，红点才不会只加不减。
+        String chatType = message.getType();
+        invalidateHistoryCache(uid, sessionPeerOf(message, uid), chatType);
+        mentionService.removeMessageMentions(msgId);
+    }
+
+    /**
+     * 消息所属会话的「对端」：群聊取群 ID（to_user_id 为空时回落到 session_id），
+     * 私聊取收发双方中不等于自己的那一个 —— 历史缓存键是 (userId, toUserId, type)，必须按同一条规则拼。
+     */
+    private String sessionPeerOf(ImMessage message, String selfId) {
+        if ("group".equals(message.getType())) {
+            return message.getToUserId() != null ? message.getToUserId() : message.getSessionId();
+        }
+        return selfId.equals(message.getFromUserId()) ? message.getToUserId() : message.getFromUserId();
     }
 
     @Override
@@ -981,8 +1034,59 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         Long userId = getCurrentUserId();
         if (userId == null || sessionId == null || sessionId.isBlank()) return;
         String chatType = normalizeChatType(type);
-        int affected = messageMapper.softDeleteBySessionIdForUser(sessionId, userId, chatType);
-        log.info("[Message] 清空聊天记录(软删除): userId={}, sessionId={}, type={}, affected={}", userId, sessionId, chatType, affected);
+        String uid = String.valueOf(userId);
+
+        // 20261106-chenweihua：清空改成「只对清空者本人生效」，不再动消息行。
+        // 原实现是对 im_message 软删（del_flag='2'），而一条消息在库里只有一行、私聊由收发双方共用、
+        // 群聊由全群共用 —— 任何一个人点「清空」就把别人的聊天记录一起抹掉了，那是数据破坏。
+        // 现在只在自己这一行的 im_session.clear_time 上盖时间水印，消息读取侧（历史/补拉/未读/搜索）
+        // 按「查看者 + 该消息所属会话」过滤水印之前的行，别人的视图完全不受影响。
+        // 收口仍然四步，且每一步都只针对自己：
+        //   1) 盖水印：本会话对自己可见的历史归零；
+        //   2) 会话历史缓存：只失效自己的 key（原先全员失效，也是「别人被清空」的一部分成因）；
+        //   3) im_session.unread_count + 自己的 Redis 未读缓存：会话列表读的是存储列，清空即全量归零；
+        //   4) 自己的提及明细 + mention_unread：否则「有人@我」列表与红点会指向已被自己清掉的消息。
+        // 说明：单条删除只做 2) 与 4)，不做 3) —— 未读数需要按对端逐行减一，mapper 没有该能力，
+        // 且对端一旦进入会话就会走 markAsRead 整体归零，属自愈。
+        String peerId = resolveSessionPeerId(sessionId, uid, chatType);
+        if (peerId == null) {
+            // 解析不出对端（例如 sessionId 不是本会话成员）时不猜测键值，直接不动任何状态。
+            log.warn("[Message] 清空聊天记录：无法解析会话对端，未做任何变更: userId={}, sessionId={}, type={}",
+                userId, sessionId, chatType);
+            return;
+        }
+        boolean marked = chatSessionRepository.markCleared(uid, peerId, ChatType.fromCode(chatType));
+        if (!marked) {
+            log.warn("[Message] 清空聊天记录：该用户在此会话无会话行，水印无处可记（消息不会被隐藏）: "
+                + "userId={}, peerId={}, type={}", userId, peerId, chatType);
+        }
+        invalidateHistoryCache(uid, peerId, chatType);
+        chatSessionRepository.clearUnread(uid, peerId, ChatType.fromCode(chatType));
+        mentionService.clearMentions(uid, sessionId, peerId, chatType);
+        messageCacheService.cacheUnreadCount(uid, sessionId, 0);
+    }
+
+    /**
+     * 会话的「对端」ID：群聊即群 ID（也就是 sessionId）；
+     * 私聊 sessionId 是双方 ID 的有序拼接（见 {@code buildChatSessionId}），对端取不等于自己的那一段。
+     *
+     * @return 解析不出对端时返回 null（调用方据此跳过对端相关的收口，不猜测键值）
+     */
+    private String resolveSessionPeerId(String sessionId, String selfId, String chatType) {
+        if ("group".equals(chatType)) {
+            return sessionId;
+        }
+        int idx = sessionId.lastIndexOf('_');
+        if (idx <= 0 || idx >= sessionId.length() - 1) {
+            log.warn("[Message] 私聊会话 ID 无法拆分对端，跳过缓存/未读收口: sessionId={}, userId={}", sessionId, selfId);
+            return null;
+        }
+        String first = sessionId.substring(0, idx);
+        String second = sessionId.substring(idx + 1);
+        if (selfId.equals(first)) return second;
+        if (selfId.equals(second)) return first;
+        log.warn("[Message] 私聊会话 ID 不含当前用户，跳过缓存/未读收口: sessionId={}, userId={}", sessionId, selfId);
+        return null;
     }
 
     private Long getCurrentUserId() {
@@ -1065,6 +1169,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             .replyContent(withdrawn ? null : m.getQuoteContent())
             .replyInfo(replyInfo)
             .isWithdrawn(withdrawn ? "1" : "0")
+            // 20261106-chenweihua：@提及名单透传；是否@到由接收端比对自身 ID（推送体一次构造多端广播，
+            // 服务端无法在共享载荷里写 per-recipient 判定）。撤回后不再暴露提及名单。
+            .atUserIds(withdrawn ? List.of() : (m.getAtUserIds() == null ? List.of() : m.getAtUserIds()))
+            .atAll(!withdrawn && m.isAtAll())
             .build();
     }
 
@@ -1157,6 +1265,82 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             return;
         }
         searchHistoryMapper.deleteByUserId(String.valueOf(userId));
+    }
+
+    /**
+     * 20261106-chenweihua：「提及我的消息」分页。
+     * 消息本体复用 {@link #toMessageDTO}，不在提及服务里再拼一套渲染口径。
+     */
+    @Override
+    public MessageMentionPageDTO listMentions(boolean onlyUnread, int page, int pageSize) {
+        Long current = getCurrentUserId();
+        int safePage = Math.max(page, 1);
+        int safeSize = Math.min(Math.max(pageSize, 1), 100);
+        if (current == null) {
+            return emptyMentionPage(safePage, safeSize, onlyUnread);
+        }
+        String userIdStr = String.valueOf(current);
+        long total = mentionService.countMentions(userIdStr, onlyUnread);
+        if (total <= 0) {
+            return emptyMentionPage(safePage, safeSize, onlyUnread);
+        }
+        List<ImMessageMentionPO> rows =
+                mentionService.queryMentions(userIdStr, onlyUnread, (safePage - 1) * safeSize, safeSize);
+        if (rows.isEmpty()) {
+            return emptyMentionPage(safePage, safeSize, onlyUnread);
+        }
+        List<String> msgIds = rows.stream().map(ImMessageMentionPO::getMessageId).distinct().toList();
+        Map<String, ImMessage> messageById = new HashMap<>();
+        for (ImMessage message : messageRepository.findByIds(msgIds)) {
+            messageById.putIfAbsent(message.getId(), message);
+        }
+        List<MessageMentionPageDTO.MentionItemDTO> items = new ArrayList<>(rows.size());
+        for (ImMessageMentionPO row : rows) {
+            ImMessage message = messageById.get(row.getMessageId());
+            // 消息已删除或不可见：跳过条目但不虚报总数之外的数据，分页偏移仍稳定
+            if (message == null) {
+                continue;
+            }
+            items.add(MessageMentionPageDTO.MentionItemDTO.builder()
+                    .mentionId(row.getId())
+                    .mentionType(row.getMentionType())
+                    .readState(row.getIsRead())
+                    .mentionTime(row.getCreateTime())
+                    .sessionId(row.getSessionId())
+                    .groupId(row.getGroupId())
+                    .chatType(row.getChatType())
+                    .message(toMessageDTO(message, userIdStr))
+                    .build());
+        }
+        return MessageMentionPageDTO.builder()
+                .totalCount(total)
+                .page(safePage)
+                .pageSize(safeSize)
+                .onlyUnread(onlyUnread)
+                .results(items)
+                .build();
+    }
+
+    @Override
+    public void clearMentionUnread(String toUserId, String type) {
+        Long current = getCurrentUserId();
+        if (current == null) {
+            return;
+        }
+        String userIdStr = String.valueOf(current);
+        String chatType = normalizeChatType(type);
+        String sessionId = buildChatSessionId(userIdStr, toUserId, chatType);
+        mentionService.clearMentions(userIdStr, sessionId, toUserId, chatType);
+    }
+
+    private MessageMentionPageDTO emptyMentionPage(int page, int pageSize, boolean onlyUnread) {
+        return MessageMentionPageDTO.builder()
+                .totalCount(0)
+                .page(page)
+                .pageSize(pageSize)
+                .onlyUnread(onlyUnread)
+                .results(List.of())
+                .build();
     }
 
     private void recordSearchHistory(String userId, String keyword) {

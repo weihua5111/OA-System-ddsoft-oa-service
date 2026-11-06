@@ -7,6 +7,7 @@ import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.flowengine.okr.domain.repository.FeOkrChangeLogRepository;
+import org.flowengine.okr.application.support.OkrAuditJson;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -36,6 +37,10 @@ import java.util.Set;
  * {@code okr:cycle:query}（周期级配置权限），已把使用者限定在管理员范围；
  * ③方案 §4 M10 要求的是「业务数据可见性对齐」，留痕不属于业务数据。
  * 若将来把留痕开放给普通用户，必须在此处补上范围过滤，而不是靠接口权限兜底。
+ *
+ * <p>20261106-chenweihua：上面 ② 里的权限码已换成 {@code okr:changelog:list}（读）
+ * 与 {@code okr:changelog:add}（手动补记）。写端点原先复用只读的 okr:cycle:query，
+ * 等于「能看留痕的人就能伪造留痕」，故拆组；结论不变——本服务仍不做部门级裁剪。
  */
 @Slf4j
 @Service
@@ -48,6 +53,12 @@ public class ChangeLogApplicationService {
      * 自由字符串下「objective」「okr_objective」「O」三种写法会让查询必然漏数据。
      */
     private static final Set<String> TARGET_TYPES = Set.of("cycle", "objective", "key_result", "score", "blocker");
+
+    /** change_reason 列宽（varchar(512)），见 {@link #clamp} */
+    private static final int REASON_MAX_LENGTH = 512;
+
+    /** operator_name 列宽（varchar(128)） */
+    private static final int OPERATOR_NAME_MAX_LENGTH = 128;
 
     private final FeOkrChangeLogRepository changeLogRepository;
 
@@ -85,6 +96,12 @@ public class ChangeLogApplicationService {
             // 放弃类动作也必须解释：放弃是所有动作里最需要理由的一种
             throw new ServiceException("变更原因不能为空");
         }
+        // 手动补记接口把两侧快照当字符串收进来，而落库列是 jsonb：
+        // JsonbTypeHandler 只改绑定方式、不校验内容，非法 JSON 要等到写库那一刻才由
+        // PostgreSQL 报错，报错信息里既没有字段名也没有“哪里非法”。边界上先判，
+        // 让调用方收到一句能照着改的话。自动留痕链路走 OkrChangeRecorder，永远不会走到这里失败。
+        assertJsonOrEmpty(beforeValue, "变更前快照");
+        assertJsonOrEmpty(afterValue, "变更后快照");
 
         FeOkrChangeLog entry = new FeOkrChangeLog();
         entry.setTargetType(targetType);
@@ -94,9 +111,9 @@ public class ChangeLogApplicationService {
         entry.setFieldName(fieldName);
         entry.setBeforeValue(beforeValue);
         entry.setAfterValue(afterValue);
-        entry.setChangeReason(reason);
+        entry.setChangeReason(clamp(reason, REASON_MAX_LENGTH));
         entry.setOperatorId(operatorId);
-        entry.setOperatorName(operatorName);
+        entry.setOperatorName(clamp(operatorName, OPERATOR_NAME_MAX_LENGTH));
         entry.setDelFlag("0");
         entry.setCreateTime(LocalDateTime.now());
         changeLogRepository.insert(entry);
@@ -135,6 +152,39 @@ public class ChangeLogApplicationService {
         }
         if (!TARGET_TYPES.contains(targetType)) {
             throw new ServiceException("非法目标类型：" + targetType);
+        }
+    }
+
+    /**
+     * 按列宽截断。
+     *
+     * <p>留痕的 reason 有两种来源：人写的业务原因，和自动生成的「字段：旧 → 新」描述。
+     * 后者两侧可能是 varchar(500) 的标题（阻塞项的 resolve_desc 更是 text 无上限），
+     * 拼起来必然超过 change_reason 的 varchar(512)。
+     * 不截断的后果不是「留痕难看」而是<b>整条业务写操作被留痕反噬</b>：留痕与业务写同一个事务，
+     * 长度超限报错会把用户正常的「保存」一起回滚——一个审计字段不该有这种威力。
+     * 截断不丢信息：完整前后值始终在 before_value / after_value 两列的 jsonb 里。
+     */
+    private static String clamp(String text, int maxLength) {
+        if (text == null || text.length() <= maxLength) {
+            return text;
+        }
+        return text.substring(0, maxLength - 1) + "…";
+    }
+
+    /**
+     * 空串放行（新建/删除本来就只有一侧有值），非空则必须是合法 JSON。
+     *
+     * <p>20261106-chenweihua：放行纯空白以外的所有非法文本会带来一次数据库异常，
+     * 而 {@code Types.OTHER} 绑定下 PostgreSQL 的报错只说 "invalid input syntax for type json"，
+     * 不带字段名——调用方收到这句话无法定位是自己哪一侧传错。
+     */
+    private static void assertJsonOrEmpty(String text, String label) {
+        if (!StringUtils.hasText(text)) {
+            return;
+        }
+        if (!OkrAuditJson.isValid(text)) {
+            throw new ServiceException(label + "必须是合法 JSON（对象、数组或带引号的标量均可）：" + text);
         }
     }
 }

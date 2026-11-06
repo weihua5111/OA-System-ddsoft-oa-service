@@ -1,10 +1,11 @@
 package org.flowengine.community.infrastructure.oa.repository;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.community.domain.repository.oa.CalendarEventRepository;
 import org.flowengine.community.domain.model.oa.calendar.CalendarEvent;
+import org.flowengine.community.infrastructure.oa.mapper.CalendarEventMapper;
 import org.flowengine.community.infrastructure.oa.persistence.CalendarEventPO;
 import org.springframework.stereotype.Repository;
 
@@ -23,11 +24,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CalendarEventRepositoryImpl implements CalendarEventRepository {
 
-    private final BaseMapper<CalendarEventPO> eventMapper;
+    private final CalendarEventMapper eventMapper;
 
     @Override
     public Optional<CalendarEvent> findById(String id) {
-        CalendarEventPO po = eventMapper.selectById(id);
+        CalendarEventPO po = eventMapper.selectById(Long.valueOf(id));
         return Optional.ofNullable(po).map(this::toDomain);
     }
 
@@ -49,6 +50,33 @@ public class CalendarEventRepositoryImpl implements CalendarEventRepository {
         var wrapper = new LambdaQueryWrapper<CalendarEventPO>()
             .eq(CalendarEventPO::getUserId, userId != null ? Long.valueOf(userId) : null)
             .between(CalendarEventPO::getStartTime, start, end)
+            .orderByAsc(CalendarEventPO::getStartTime);
+        return eventMapper.selectList(wrapper).stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CalendarEvent> findByUserIdAndRange(Long userId, LocalDateTime start, LocalDateTime end) {
+        var wrapper = new LambdaQueryWrapper<CalendarEventPO>()
+            .eq(CalendarEventPO::getUserId, userId)
+            .lt(CalendarEventPO::getStartTime, end)
+            .and(inner -> inner.isNull(CalendarEventPO::getEndTime)
+                .or()
+                .ge(CalendarEventPO::getEndTime, start))
+            .orderByAsc(CalendarEventPO::getStartTime);
+        return eventMapper.selectList(wrapper).stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CalendarEvent> findRecurringByUserId(Long userId, LocalDateTime before) {
+        var wrapper = new LambdaQueryWrapper<CalendarEventPO>()
+            .eq(CalendarEventPO::getUserId, userId)
+            .lt(CalendarEventPO::getStartTime, before)
+            .isNotNull(CalendarEventPO::getRecurrenceRule)
+            .ne(CalendarEventPO::getRecurrenceRule, "NONE")
             .orderByAsc(CalendarEventPO::getStartTime);
         return eventMapper.selectList(wrapper).stream()
             .map(this::toDomain)
@@ -83,14 +111,31 @@ public class CalendarEventRepositoryImpl implements CalendarEventRepository {
         if (event.getId() == null) {
             eventMapper.insert(po);
         } else {
-            eventMapper.updateById(po);
+            // updateById 默认忽略 null 字段，编辑时清空结束时间/提醒/地点等将无法落库，
+            // 因此对可清空字段显式 set。
+            var wrapper = new LambdaUpdateWrapper<CalendarEventPO>()
+                .eq(CalendarEventPO::getId, po.getId())
+                .set(CalendarEventPO::getTitle, po.getTitle())
+                .set(CalendarEventPO::getStartTime, po.getStartTime())
+                .set(CalendarEventPO::getEndTime, po.getEndTime())
+                .set(CalendarEventPO::getEventType, po.getEventType())
+                .set(CalendarEventPO::getContent, po.getContent())
+                .set(CalendarEventPO::getRemindMinutes, po.getRemindMinutes())
+                .set(CalendarEventPO::getLocation, po.getLocation())
+                .set(CalendarEventPO::getColor, po.getColor())
+                .set(CalendarEventPO::getAllDay, po.getAllDay())
+                .set(CalendarEventPO::getRecurrenceRule, po.getRecurrenceRule())
+                .set(CalendarEventPO::getUpdateBy, po.getUpdateBy())
+                .set(CalendarEventPO::getUpdateTime, po.getUpdateTime());
+            eventMapper.update(null, wrapper);
         }
-        return toDomain(po);
+        CalendarEventPO saved = eventMapper.selectById(po.getId());
+        return toDomain(saved != null ? saved : po);
     }
 
     @Override
     public void deleteById(String id) {
-        eventMapper.deleteById(id);
+        eventMapper.deleteById(Long.valueOf(id));
     }
 
     @Override

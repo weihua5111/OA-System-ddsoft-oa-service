@@ -1,13 +1,10 @@
 package org.flowengine.crm.application.export.provider;
 
-import org.flowengine.crm.api.vo.CrmCommissionVO;
 import org.flowengine.crm.application.export.AbstractCrmExportRowProvider;
 import org.flowengine.crm.application.service.CrmCommissionApplicationService;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.query.CrmStatQuery;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * 业绩提成导出取数。
@@ -33,9 +30,6 @@ public class CommissionExportRowProvider extends AbstractCrmExportRowProvider<Cr
 
     @Override
     protected PageResult<?> loadPage(CrmStatQuery query, int pageNum, int pageSize) {
-        List<CrmCommissionVO> all = commissionService.commission(query);
-        int from = Math.min((pageNum - 1) * pageSize, all.size());
-        int to = Math.min(from + pageSize, all.size());
-        return PageResult.of(all.subList(from, to), all.size(), pageNum, pageSize);
+        return pageFromList(commissionService.commission(query), pageNum, pageSize);
     }
 }

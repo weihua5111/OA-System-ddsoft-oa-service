@@ -33,6 +33,16 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
+        <!-- 20261106-chenweihua：OkrAuditJson 自带一颗留痕专用 ObjectMapper（理由见该类注释），
+             直接 import 就直接声明，不依赖 common-core 恰好传递。 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-result</artifactId>

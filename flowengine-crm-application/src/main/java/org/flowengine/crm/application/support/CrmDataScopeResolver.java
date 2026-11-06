@@ -132,7 +132,7 @@ public final class CrmDataScopeResolver {
                 }
                 return;
             }
-            log.info("[CMR·数据范围] scope=all 非超管不可用，降级为「我的」");
+            log.info("[CRM·数据范围] scope=all 非超管不可用，降级为「我的」");
             effective = SCOPE_MINE;
         }
 
@@ -160,7 +160,7 @@ public final class CrmDataScopeResolver {
                 Long dept = currentDeptId();
                 deptSetter.accept(dept == null ? UNKNOWN_ID : dept);
             }
-            log.info("[CMR·数据范围] scope={} 降级为本部门可见（部门树端口与 jsonb 包含查询本轮未具备）", effective);
+            log.info("[CRM·数据范围] scope={} 降级为本部门可见（部门树端口与 jsonb 包含查询本轮未具备）", effective);
             return;
         }
 

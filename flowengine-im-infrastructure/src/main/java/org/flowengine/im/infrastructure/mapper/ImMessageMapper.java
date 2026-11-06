@@ -3,7 +3,6 @@ package org.flowengine.im.infrastructure.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
 
 import java.util.List;
@@ -53,49 +52,70 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     /**
      * 按 session_id 查询最近消息（使用 XML 定义）
      */
-    List<ImMessagePO> selectBySessionId(@Param("sessionId") String sessionId, @Param("limit") int limit);
+    List<ImMessagePO> selectBySessionId(@Param("sessionId") String sessionId,
+                                        @Param("limit") int limit,
+                                        @Param("viewerId") String viewerId);
 
     /**
      * 查询历史消息（beforeMsgId 之前，时间倒序）
      */
     List<ImMessagePO> selectHistory(@Param("sessionId") String sessionId,
                                    @Param("beforeMsgId") String beforeMsgId,
-                                   @Param("limit") int limit);
+                                   @Param("limit") int limit,
+                                   @Param("viewerId") String viewerId);
 
     /**
      * 缺口补拉：afterMsgId 之后的新消息（时间正序）
      */
     List<ImMessagePO> selectHistoryAfter(@Param("sessionId") String sessionId,
                                          @Param("afterMsgId") String afterMsgId,
-                                         @Param("limit") int limit);
+                                         @Param("limit") int limit,
+                                         @Param("viewerId") String viewerId);
 
     /** session_id 查不到时，使用系统数字用户 ID 按双方参与人兜底查询历史消息。 */
     @Select("""
-        SELECT * FROM im_message
-        WHERE del_flag = '0'
-          AND ((from_user_id = #{userId} AND to_user_id = #{toUserId})
-            OR (from_user_id = #{toUserId} AND to_user_id = #{userId}))
+        SELECT * FROM im_message m
+        WHERE m.del_flag = '0'
+          AND ((m.from_user_id = #{userId} AND m.to_user_id = #{toUserId})
+            OR (m.from_user_id = #{toUserId} AND m.to_user_id = #{userId}))
+          AND NOT EXISTS (
+                SELECT 1 FROM im_session cs
+                WHERE cs.del_flag = '0'
+                  AND cs.clear_time IS NOT NULL
+                  AND cs.owner_id = #{viewerId}
+                  AND m.send_time <= cs.clear_time
+                  AND (cs.group_id = m.session_id
+                       OR m.session_id = cs.owner_id || '_' || cs.target_user_id
+                       OR m.session_id = cs.target_user_id || '_' || cs.owner_id)
+            )
         ORDER BY send_time ASC, create_time ASC
         LIMIT #{limit}
         """)
     List<ImMessagePO> selectByParticipants(@Param("userId") Long userId,
                                            @Param("toUserId") Long toUserId,
-                                           @Param("limit") int limit);
+                                           @Param("limit") int limit,
+                                           @Param("viewerId") String viewerId);
 
     /**
      * 查询用户未读消息（使用 XML 定义）
+     * <p>
+     * 20261106-chenweihua：userId 必须是 Long。im_message.to_user_id 是 bigint，
+     * 按 String 绑定会让 PostgreSQL 报「operator does not exist: bigint = character varying」，
+     * 未读类接口因此整条 500（viewerId 不参与 bigint 比较，仍是 String）。
      */
-    List<ImMessagePO> selectUnreadByUserId(@Param("userId") String userId, @Param("limit") int limit);
+    List<ImMessagePO> selectUnreadByUserId(@Param("userId") Long userId,
+                                           @Param("limit") int limit,
+                                           @Param("viewerId") String viewerId);
 
     /**
-     * 统计未读消息数量（使用 XML 定义）
+     * 统计未读消息数量（使用 XML 定义），userId 类型要求同 selectUnreadByUserId
      */
-    long countUnread(@Param("userId") String userId);
+    long countUnread(@Param("userId") Long userId, @Param("viewerId") String viewerId);
 
     /**
-     * 更新已读状态（使用 XML 定义）
+     * 更新已读状态（使用 XML 定义），两个 id 的类型要求同 selectUnreadByUserId
      */
-    void updateReadState(@Param("toUserId") String toUserId, @Param("fromId") String fromId);
+    void updateReadState(@Param("toUserId") Long toUserId, @Param("fromId") Long fromId);
 
     /**
      * 撤回消息（使用 XML 定义）
@@ -114,21 +134,7 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
                           @Param("userId") Long userId,
                           @Param("chatType") String chatType);
 
-    /** 软删除某会话下当前用户可见的聊天记录（del_flag=2），不物理删除 */
-    @Update("""
-        UPDATE im_message
-        SET del_flag = '2', update_time = NOW()
-        WHERE session_id = #{sessionId}
-          AND del_flag = '0'
-          AND (
-            from_user_id = #{userId}
-            OR to_user_id = #{userId}
-            OR (#{chatType} = 'group' AND to_user_id IS NULL)
-          )
-        """)
-    int softDeleteBySessionIdForUser(@Param("sessionId") String sessionId,
-                                     @Param("userId") Long userId,
-                                     @Param("chatType") String chatType);
+
 
     /** P2-17新增：查询会话的最大序列号 */
     @Select("""
@@ -181,6 +187,7 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
      * keywordPattern 由调用方拼好，如 %foo%
      */
     List<ImMessagePO> selectSearch(@Param("userId") String userId,
+                                   @Param("viewerId") String viewerId,
                                    @Param("sessionId") String sessionId,
                                    @Param("keyword") String keyword,
                                    @Param("fromUserId") String fromUserId,
@@ -193,6 +200,7 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
      * P1-5：关键词搜索总数（与 selectSearch 同条件）
      */
     long countSearch(@Param("userId") String userId,
+                     @Param("viewerId") String viewerId,
                      @Param("sessionId") String sessionId,
                      @Param("keyword") String keyword,
                      @Param("fromUserId") String fromUserId,

@@ -1,6 +1,8 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.application.support.OkrTestChangeRecorder;
+import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.enums.KrDirectionEnum;
@@ -20,6 +22,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -37,6 +40,7 @@ class ObjectiveApplicationServiceTest {
     private StubObjectiveRepository objectiveRepository;
     private StubKeyResultRepository keyResultRepository;
     private StubCycleRepository cycleRepository;
+    private OkrTestChangeRecorder changeTrace;
     private ObjectiveApplicationService service;
 
     @BeforeEach
@@ -45,12 +49,13 @@ class ObjectiveApplicationServiceTest {
         keyResultRepository = new StubKeyResultRepository();
         cycleRepository = new StubCycleRepository();
         cycleRepository.insert(newCycle(1L));
+        changeTrace = new OkrTestChangeRecorder();
         // 20261010-chenweihua：本类测的是写路径（创建/权重/归档只读），
         // 数据权限不该干扰它们，故注入一个 ALL 档位的 Resolver——
         // 相当于「有全公司权限的人」，这是写路径的常规前提。
         // 数据权限自身的接线由 OkrDataScopeWiringTest 单独覆盖。
         service = new ObjectiveApplicationService(objectiveRepository, keyResultRepository,
-                cycleRepository, Scopes.permissive());
+                cycleRepository, Scopes.permissive(), changeTrace.recorder());
     }
 
     private org.flowengine.okr.domain.entity.FeOkrCycle newCycle(Long id) {
@@ -144,6 +149,153 @@ class ObjectiveApplicationServiceTest {
     }
 
     @Nested
+    @DisplayName("修改对齐（updateParent）")
+    class UpdateParent {
+
+        /** A(顶层) → B → C：三层链，用来验证子树层级跟着变 */
+        private Long[] chain() {
+            Long a = service.create(newObjective("A", 100L, 0L, new BigDecimal("50")));
+            Long b = service.create(newObjective("B", 101L, a, new BigDecimal("50")));
+            Long c = service.create(newObjective("C", 102L, b, new BigDecimal("100")));
+            return new Long[] {a, b, c};
+        }
+
+        @Test
+        @DisplayName("解除对齐 → 该目标变顶层，整棵子树的 level 一起降下来")
+        void unlinkRecomputesSubtreeLevel() {
+            Long[] ids = chain();
+            service.updateParent(ids[1], null);
+
+            FeOkrObjective b = objectiveRepository.selectById(ids[1]);
+            assertEquals(0L, b.getParentId().longValue());
+            assertEquals(1, b.getLevel());
+            assertEquals(2, objectiveRepository.selectById(ids[2]).getLevel(),
+                    "C 是 B 的下级，B 升为顶层后 C 必须是第 2 层，否则组织下钻按旧层级漏掉整段分支");
+        }
+
+        @Test
+        @DisplayName("挂到别的顶层 → parentId 与整棵子树 level 一起重算")
+        void reparentRecomputesSubtree() {
+            Long[] ids = chain();
+            Long d = service.create(newObjective("D", 103L, 0L, new BigDecimal("50")));
+            service.updateParent(ids[0], d);
+
+            assertEquals(d, objectiveRepository.selectById(ids[0]).getParentId());
+            assertEquals(2, objectiveRepository.selectById(ids[0]).getLevel());
+            assertEquals(3, objectiveRepository.selectById(ids[1]).getLevel());
+            assertEquals(4, objectiveRepository.selectById(ids[2]).getLevel());
+        }
+
+        @Test
+        @DisplayName("父目标不存在 → 拒绝且不动原父子关系")
+        void parentNotFound() {
+            Long[] ids = chain();
+            changeTrace.clear();
+
+            assertThrows(ServiceException.class, () -> service.updateParent(ids[2], 9_999L));
+            assertEquals(ids[1], objectiveRepository.selectById(ids[2]).getParentId());
+            assertEquals(0, changeTrace.rowsFor("objective", ids[2]).size(), "被拒的写操作不留痕");
+        }
+
+        @Test
+        @DisplayName("跨周期的父目标 → 拒绝（一条目标不能同时进两个周期的汇总口径）")
+        void parentMustBeSameCycle() {
+            cycleRepository.insert(newCycle(2L));
+            Long other = service.create(newObjective("别的周期", 100L, 0L, new BigDecimal("0")));
+            // 手工把这条挪到周期 2：helper 固定写周期 1，这里要的是「父在另一个周期」的前提
+            FeOkrObjective moved = objectiveRepository.selectById(other);
+            moved.setCycleId(2L);
+            objectiveRepository.update(moved);
+            Long[] ids = chain();
+
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> service.updateParent(ids[2], other));
+            assertTrue(ex.getMessage().contains("周期"), "提示应说明周期不一致，实际：" + ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("挂到自己下面 → 拒绝")
+        void cannotAlignToSelf() {
+            Long[] ids = chain();
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> service.updateParent(ids[0], ids[0]));
+            assertTrue(ex.getMessage().contains("自己"), "提示应说明不能挂到自己，实际：" + ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("挂到自己的下级 → 拒绝（成环，下钻递归永不返回）")
+        void cannotAlignToDescendant() {
+            Long[] ids = chain();
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> service.updateParent(ids[0], ids[2]));
+            assertTrue(ex.getMessage().contains("下级"), "提示应说明目标是自己的下级，实际：" + ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("移入后同级权重合计超 100 → 拒绝（换父也要守权重不变式）")
+        void weightStillValidatedOnNewSiblings() {
+            Long a = service.create(newObjective("A", 100L, 0L, new BigDecimal("60")));
+            service.create(newObjective("D", 103L, 0L, new BigDecimal("40")));
+            Long c = service.create(newObjective("C", 101L, a, new BigDecimal("100")));
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.updateParent(c, 0L));
+            assertTrue(ex.getMessage().contains("权重"), "提示应说明权重合计超限，实际：" + ex.getMessage());
+            assertEquals(a, objectiveRepository.selectById(c).getParentId(), "校验失败不能让目标挪了位置");
+        }
+
+        @Test
+        @DisplayName("已放弃的目标 → 拒绝改对齐（放弃是终态）")
+        void abandonedIsLocked() {
+            Long[] ids = chain();
+            service.abandon(ids[1], "方向取消");
+
+            assertThrows(ServiceException.class, () -> service.updateParent(ids[1], 0L));
+        }
+
+        @Test
+        @DisplayName("归档周期里的目标 → 拒绝（周期归档后整条只读）")
+        void archivedCycleIsReadOnly() {
+            org.flowengine.okr.domain.entity.FeOkrCycle archived = newCycle(3L);
+            archived.setStatus("archived");
+            cycleRepository.insert(archived);
+            FeOkrObjective objective = newObjective("归档周期里的目标", 100L, 0L, new BigDecimal("100"));
+            objective.setCycleId(3L);
+            Long id = objectiveRepository.insert(objective);
+
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> service.updateParent(id, 0L));
+            assertTrue(ex.getMessage().contains("归档"), "提示应说明周期已归档，实际：" + ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("父目标没变 → 幂等：不写库也不留痕")
+        void sameParentIsNoOp() {
+            Long[] ids = chain();
+            changeTrace.clear();
+
+            service.updateParent(ids[1], ids[0]);
+
+            assertEquals(0, changeTrace.rowsFor("objective", ids[1]).size(),
+                    "「从 A 改成 A」记进时间线就是噪音");
+        }
+
+        @Test
+        @DisplayName("解除对齐留 parentId + level 两行，下级各留一行 level")
+        void reparentIsTraced() {
+            Long[] ids = chain();
+            changeTrace.clear();
+
+            service.updateParent(ids[1], null);
+
+            assertEquals(List.of("parentId", "level"), changeTrace.fields("objective", ids[1]));
+            assertEquals(List.of("level"), changeTrace.fields("objective", ids[2]),
+                    "下级的层级是被动跟着变的，也要单独留一行，否则「这条为什么从第 3 层变成第 2 层」无据可查");
+            FeOkrChangeLog reason = changeTrace.rowsFor("objective", ids[1]).getFirst();
+            assertEquals("解除对齐", reason.getChangeReason());
+        }
+    }
+
+    @Nested
     @DisplayName("放弃必填原因")
     class Abandon {
 
@@ -190,6 +342,121 @@ class ObjectiveApplicationServiceTest {
             }
             assertTrue(service.countAdvice(1L, 100L).isEmpty());
         }
+    }
+
+    @Nested
+    @DisplayName("自动留痕（M7）")
+    class ChangeTrace {
+
+        @Test
+        @DisplayName("新建目标留 create 一行，cycle_id 带上便于周期级审计一次查全")
+        void createTraced() {
+            Long id = service.create(newObjective("提升营收", 100L, 0L, new BigDecimal("100")));
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("objective", id);
+            assertEquals(1, rows.size());
+            assertEquals("create", rows.getFirst().getAction());
+            assertEquals(1L, rows.getFirst().getCycleId().longValue());
+            assertTrue(rows.getFirst().getAfterValue().contains("提升营收"));
+        }
+
+        @Test
+        @DisplayName("改标题只留 title 一行，前后值都是合法 JSON")
+        void updateTracedPerField() {
+            Long id = service.create(newObjective("O1", 100L, 0L, new BigDecimal("100")));
+            changeTrace.clear();
+
+            FeOkrObjective form = formOf(id);
+            form.setTitle("O1 改成提升营收");
+            service.update(form);
+
+            assertEquals(List.of("title"), changeTrace.fields("objective", id));
+            FeOkrChangeLog row = changeTrace.rowsFor("objective", id).getFirst();
+            assertEquals("\"O1\"", row.getBeforeValue());
+            assertEquals("\"O1 改成提升营收\"", row.getAfterValue());
+            assertEquals("title：O1 → O1 改成提升营收", row.getChangeReason(),
+                    "没有业务原因时退化成字段级描述，绝不留空");
+        }
+
+        @Test
+        @DisplayName("换负责人同时留 owner_id 一行：谁在做这件事必须能追溯")
+        void ownerChangeTraced() {
+            Long id = service.create(newObjective("O1", 100L, 0L, new BigDecimal("100")));
+            changeTrace.clear();
+
+            FeOkrObjective form = formOf(id);
+            form.setOwnerId(200L);
+            service.update(form);
+
+            assertEquals(List.of("ownerId"), changeTrace.fields("objective", id));
+        }
+
+        @Test
+        @DisplayName("放弃留 abandon 一行并带上原因，动作不能混进 update")
+        void abandonTracedAsEvent() {
+            Long id = service.create(newObjective("O1", 100L, 0L, new BigDecimal("100")));
+            changeTrace.clear();
+
+            service.abandon(id, "业务方向调整");
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("objective", id);
+            assertEquals(1, rows.size());
+            assertEquals("abandon", rows.getFirst().getAction());
+            assertEquals("业务方向调整", rows.getFirst().getChangeReason());
+            assertEquals("\"abandoned\"", rows.getFirst().getAfterValue());
+        }
+
+        @Test
+        @DisplayName("删除留 delete 一行，只有改动前快照")
+        void deleteTraced() {
+            Long id = service.create(newObjective("O1", 100L, 0L, new BigDecimal("100")));
+            changeTrace.clear();
+
+            service.remove(id);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("objective", id);
+            assertEquals(1, rows.size());
+            assertEquals("delete", rows.getFirst().getAction());
+            assertNotNull(rows.getFirst().getBeforeValue());
+            assertNull(rows.getFirst().getAfterValue());
+        }
+
+        @Test
+        @DisplayName("被校验拦下（权重不合法）的写操作不留痕")
+        void rejectedWriteLeavesNoTrace() {
+            Long id = service.create(newObjective("O1", 100L, 0L, new BigDecimal("60")));
+            changeTrace.clear();
+
+            FeOkrObjective form = formOf(id);
+            form.setWeight(new BigDecimal("120"));
+            assertThrows(ServiceException.class, () -> service.update(form));
+
+            assertEquals(0, changeTrace.rowsFor("objective", id).size());
+        }
+    }
+
+    /**
+     * 按更新入参的契约拼一份「表单」实体。
+     *
+     * <p>20261106-chenweihua：不能直接改仓储里取出的实例——本测试的替身仓储返回同一个对象，
+     * 改它等于把「改动前」一起改了，留痕器的 diff 永远为空，留痕测试会假绿。
+     * 真实仓储每次 select 都新建对象，所以必须传副本。
+     */
+    private FeOkrObjective formOf(Long id) {
+        FeOkrObjective exist = objectiveRepository.selectById(id);
+        FeOkrObjective form = new FeOkrObjective();
+        form.setId(exist.getId());
+        form.setTitle(exist.getTitle());
+        form.setDescription(exist.getDescription());
+        form.setOwnerId(exist.getOwnerId());
+        form.setDeptId(exist.getDeptId());
+        form.setWeight(exist.getWeight());
+        form.setObjectiveType(exist.getObjectiveType());
+        form.setProjectId(exist.getProjectId());
+        form.setProjectNo(exist.getProjectNo());
+        form.setIsPublic(exist.getIsPublic());
+        form.setSortOrder(exist.getSortOrder());
+        return form;
     }
 
     // ---------------- 内存替身 ----------------

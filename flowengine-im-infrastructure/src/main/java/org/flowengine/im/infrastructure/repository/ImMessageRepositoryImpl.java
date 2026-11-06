@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.im.infrastructure.converter.ImMessageAtFieldCodec;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -111,6 +112,9 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         msg.setReadCount(po.getReadCount());
         msg.setReadUserIds(po.getReadUserIds());
         msg.setLastReadTime(po.getLastReadTime());
+        // 20261106-chenweihua：@提及两列回读
+        msg.setAtUserIds(ImMessageAtFieldCodec.splitAtUserIds(po.getAtUserIds()));
+        msg.setAtAll(ImMessageAtFieldCodec.toAtAllFlag(po.getAtAll()));
         return msg;
     }
 
@@ -125,13 +129,13 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         String sessionId = resolveSessionId(userId, toUserId, chatType);
         List<ImMessagePO> list;
         if (beforeMsgId != null && !beforeMsgId.isEmpty()) {
-            list = mapper.selectHistory(sessionId, beforeMsgId, limit);
+            list = mapper.selectHistory(sessionId, beforeMsgId, limit, userId);
         } else {
-            list = mapper.selectBySessionId(sessionId, limit);
+            list = mapper.selectBySessionId(sessionId, limit, userId);
         }
         // 旧数据可能没有按新 session_id 规则落库；双方都是系统数字 ID 时，按 from/to 参与人再兜底查一次。
         if (list.isEmpty() && !isGroupChat(chatType) && isNumeric(userId) && isNumeric(toUserId)) {
-            list = mapper.selectByParticipants(Long.parseLong(userId), Long.parseLong(toUserId), limit);
+            list = mapper.selectByParticipants(Long.parseLong(userId), Long.parseLong(toUserId), limit, userId);
         }
         log.info("[IM-Trace] 按sessionId查询历史消息: userId={}, requestId={}, chatType={}, sessionId={}, beforeMsgId={}, limit={}, count={}",
             userId, toUserId, chatType, sessionId, beforeMsgId, limit, list.size());
@@ -144,7 +148,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
             return findHistory(userId, toUserId, chatType, null, limit);
         }
         String sessionId = resolveSessionId(userId, toUserId, chatType);
-        List<ImMessagePO> list = mapper.selectHistoryAfter(sessionId, afterMsgId, limit);
+        List<ImMessagePO> list = mapper.selectHistoryAfter(sessionId, afterMsgId, limit, userId);
         log.info("[IM-Trace] 缺口补拉: userId={}, requestId={}, chatType={}, sessionId={}, afterMsgId={}, limit={}, count={}",
             userId, toUserId, chatType, sessionId, afterMsgId, limit, list.size());
         return list.stream().map(this::convertToDomain).toList();
@@ -203,7 +207,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
 
     @Override
     public List<ImMessage> findUnreadByUserId(String userId) {
-        return mapper.selectUnreadByUserId(userId, 100).stream()
+        // bigint 列只能绑数值参数，见 ImMessageMapper#selectUnreadByUserId 注释
+        return mapper.selectUnreadByUserId(toLongOrNull(userId), 100, userId).stream()
             .map(this::convertToDomain)
             .toList();
     }
@@ -241,6 +246,9 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setReadCount(message.getReadCount());
         po.setReadUserIds(message.getReadUserIds());
         po.setLastReadTime(message.getLastReadTime());
+        // 20261106-chenweihua：@提及两列（逗号串 ↔ List），明细行由 ImMessageMentionService 落
+        po.setAtUserIds(ImMessageAtFieldCodec.joinAtUserIds(message.getAtUserIds()));
+        po.setAtAll(ImMessageAtFieldCodec.toAtAllColumn(message.isAtAll()));
         mapper.insert(po);
         return message;
     }
@@ -273,6 +281,9 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setReadCount(0);
         po.setReadUserIds("[]");
         po.setLastReadTime(null);
+        // 20261106-chenweihua：@提及（Message 类型不承载提及，显式置空避免落库为 unknown 状态）
+        po.setAtUserIds(null);
+        po.setAtAll(0);
         mapper.insert(po);
         return message;
     }
@@ -288,7 +299,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
 
     @Override
     public void updateReadState(String toUserId, String fromId) {
-        mapper.updateReadState(toUserId, fromId);
+        mapper.updateReadState(toLongOrNull(toUserId), toLongOrNull(fromId));
     }
 
     @Override
@@ -297,13 +308,10 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     }
 
     @Override
-    public int softDeleteBySessionIdForUser(String sessionId, Long userId, String chatType) {
-        return mapper.softDeleteBySessionIdForUser(sessionId, userId, chatType);
-    }
-
-    @Override
     public long countUnread(String userId) {
-        return mapper.countUnread(userId);
+        // bigint 列只能绑数值参数：原来按 String 绑定，PG 直接报类型不匹配，
+        // /fe/im/message/unread 整条 500，未读徽标永远拿不到数（viewerId 走 varchar 列，保持 String）
+        return mapper.countUnread(toLongOrNull(userId), userId);
     }
 
     @Override
@@ -313,7 +321,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
 
     @Override
     public List<ImMessage> findBySessionId(String sessionId, String chatType) {
-        return mapper.selectBySessionId(sessionId, 50).stream()
+        // 无查看者的内部聚合查询（已读回执等），不带按用户清空的水印：viewerId 传 null 即不做过滤
+        return mapper.selectBySessionId(sessionId, 50, null).stream()
             .map(this::convertToDomain)
             .toList();
     }
@@ -558,7 +567,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         int safeLimit = Math.min(Math.max(limit, 1), 100);
         int safeOffset = Math.max(offset, 0);
         List<ImMessagePO> list = mapper.selectSearch(
-                userId, sessionId, keyword.trim(), fromUserId, startTime, endTime, safeLimit, safeOffset);
+                userId, userId, sessionId, keyword.trim(), fromUserId, startTime, endTime, safeLimit, safeOffset);
         if (list == null || list.isEmpty()) {
             return List.of();
         }
@@ -571,7 +580,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         if (keyword == null || keyword.isBlank()) {
             return 0L;
         }
-        Long n = mapper.countSearch(userId, sessionId, keyword.trim(), fromUserId, startTime, endTime);
+        Long n = mapper.countSearch(userId, userId, sessionId, keyword.trim(), fromUserId, startTime, endTime);
         return n == null ? 0L : n;
     }
 }

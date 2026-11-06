@@ -3,6 +3,9 @@ package org.flowengine.okr.domain.entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import org.flowengine.common.translation.annotation.Translation;
+import org.flowengine.common.translation.constant.TransConstant;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -45,6 +48,15 @@ public class FeOkrObjective implements Serializable {
 
     /** 唯一负责人，NOT NULL */
     private Long ownerId;
+
+    /**
+     * 负责人姓名（展示字段，<b>无对应表列</b>）。
+     * 20261106-chenweihua：库里只存 owner_id，前端 12 处要显示姓名。
+     * 走 @Translation 而不是在 SQL 里 join sys_user：翻译实现按 id 命中 Redis 用户缓存，
+     * 列表一页 50 条也只查缓存，不产生 N+1（规范 §3.1）；join 则要把 sys_user 拖进 OKR 的表边界。
+     */
+    @Translation(type = TransConstant.USER_ID_TO_NICKNAME, mapper = "ownerId")
+    private String ownerName;
 
     private Long deptId;
 

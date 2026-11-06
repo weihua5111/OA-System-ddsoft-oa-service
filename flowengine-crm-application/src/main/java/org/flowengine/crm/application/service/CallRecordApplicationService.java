@@ -7,6 +7,8 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CallRecordCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCallRecord;
 import org.flowengine.crm.domain.enums.CallRecordDirectionEnum;
@@ -48,14 +50,18 @@ public class CallRecordApplicationService {
     /** 通话编号前缀，最终编号 = 前缀 + 雪花 id */
     private static final String CALL_NO_PREFIX = "CALL";
 
-    /** 分页查通话记录 */
+    /**
+     * 分页查通话记录。
+     * 20261106-chenweihua（审计 C-2）：归属列是 caller_id（主叫人），口径此前整域没接，
+     * 带 bizId 的查询（业务对象详情页里的通话页签）豁免收敛，否则会把同事打的电话藏掉。
+     */
     public PageResult<FeCrmCallRecord> page(int pageNum, int pageSize, CallRecordQuery query) {
-        return callRecordRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), query);
+        return callRecordRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize), applyOwnerScope(query));
     }
 
     /** 查通话记录列表（下拉选择用） */
     public List<FeCrmCallRecord> list(CallRecordQuery query) {
-        List<FeCrmCallRecord> rows = callRecordRepository.selectList(query);
+        List<FeCrmCallRecord> rows = callRecordRepository.selectList(applyOwnerScope(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
 
@@ -166,7 +172,32 @@ public class CallRecordApplicationService {
         if (record == null) {
             throw new ServiceException("通话记录不存在或已删除");
         }
+        // 20261106-chenweihua（审计 C-2）：列表收敛之后，按 id 的单条操作必须同样收口
+        CrmScopeGuard.assertScope(record, "通话记录",
+                FeCrmCallRecord::getId, FeCrmCallRecord::getCallerId, FeCrmCallRecord::getDeptId,
+                null, null);
         return record;
+    }
+
+    /**
+     * 列表数据权限收敛（契约 §2.2）：口径写进 ownerId，仓储把它落到 caller_id。
+     *
+     * <p>带 bizId 时豁免 —— 通话页签看的是「这个业务对象的全部通话」，归属不在当前人身上。
+     */
+    private CallRecordQuery applyOwnerScope(CallRecordQuery query) {
+        CallRecordQuery effective = query == null ? new CallRecordQuery() : query;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getOwnerId,
+                effective::setOwnerId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true,
+                effective.getBizId() != null);
+        return effective;
     }
 
     /** 呼叫方向取值校验：留空取呼出 */

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  20261105-chenweihua：补齐 InstInfoMapper 缺失的 SQL statement。
+
+  【背景】InstInfoMapper 此前把全部 SQL 写在接口的 @Select/@Update 注解里，
+  但有 6 个方法只留了方法签名、既无注解也无 XML：
+    selectByStarterAndStatus / selectByStarter / updateByInstId
+    updateUrgency / updateWorkName / countBatchByStarters
+  MyBatis 启动时不报错（缺 statement 只在首次调用该方法时才解析），
+  一旦调用就抛：
+    org.apache.ibatis.binding.BindingException:
+    Invalid bound statement (not found): ...InstInfoMapper.updateByInstId
+  20261105 报错「流程详情选择紧急程度」即命中 updateByInstId 这条路径。
+
+  【为什么这 6 个用 XML 而不是注解】
+  - updateByInstId 是「按 inst_id 整行回写」，调用方（ProcessInstanceRepositoryAdapter
+    的 convertToPO / InstInfoRepositoryAdapter 的 toPO）只填了部分字段，
+    其余字段为 null。若按固定列全量 SET，会把调用方根本没碰的列
+    （快照列、modelid、proc_version 等）全部清成 NULL，属于数据损坏。
+    必须用 <set> + <if> 只 SET 非 null 字段，即 MyBatis-Plus 的 NOT_NULL 语义。
+  - 其余 5 个是单表简单查询/更新，XML 与注解两种写法都可以；
+    集中放 XML 是为了让「哪些方法没有 statement」在一处可见、可核对。
+
+  【列清单口径】与接口 COLS_BASE 保持一致（分页/列表不取大文本列）。
+-->
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper">
+
+    <resultMap id="InstInfoResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO">
+        <id property="id" column="id"/>
+        <result property="instId" column="inst_id"/>
+        <result property="name" column="name"/>
+        <result property="processName" column="process_name"/>
+        <result property="sn" column="sn"/>
+        <result property="startime" column="start_time"/>
+        <result property="starter" column="starter"/>
+        <result property="urgency" column="urgency"/>
+        <result property="urgencyName" column="urgency_name"/>
+        <result property="num" column="num"/>
+        <result property="workNameExpression" column="work_name_expression"/>
+        <result property="stepFormInfo" column="step_form_info"/>
+        <result property="bpmnXmlSnapshot" column="bpmn_xml_snapshot"/>
+        <result property="status" column="status"/>
+        <result property="holdUpStatus" column="hold_up_status"/>
+        <result property="timeOutStatus" column="time_out_status"/>
+        <result property="deleteStatus" column="delete_status"/>
+        <result property="excelTotalAddress" column="excel_total_address"/>
+        <result property="excelMonthAddress" column="excel_month_address"/>
+        <result property="procId" column="proc_id"/>
+        <result property="procKey" column="proc_key"/>
+        <result property="modelid" column="modelid"/>
+        <result property="currentStepId" column="current_step_id"/>
+        <result property="currentStepName" column="current_step_name"/>
+        <result property="taskid" column="taskid"/>
+        <result property="businessKey" column="business_key"/>
+        <result property="businessType" column="business_type"/>
+        <result property="formId" column="form_id"/>
+        <result property="frmVer" column="frm_ver"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="procVersion" column="proc_version"/>
+        <result property="procDefinitionDbId" column="proc_definition_db_id"/>
+        <result property="snapshotStepSettings" column="snapshot_step_settings"/>
+        <result property="snapshotFormConfig" column="snapshot_form_config"/>
+        <result property="snapshotButtonConfig" column="snapshot_button_config"/>
+        <result property="snapshotParticipantRules" column="snapshot_participant_rules"/>
+        <result property="snapshotTimingRules" column="snapshot_timing_rules"/>
+        <result property="snapshotGuideConfig" column="snapshot_guide_config"/>
+        <result property="snapshotHash" column="snapshot_hash"/>
+    </resultMap>
+
+    <!--
+      20261105-chenweihua：整行回写（按 inst_id 定位）。
+      只 SET 非 null 字段：调用方 toPO/convertToPO 只填了它关心的列，
+      固定列全量 SET 会清空快照列与 modelid/proc_version 等。
+      update_time 无条件刷新，与其它 update 语句口径一致。
+    -->
+    <update id="updateByInstId">
+        UPDATE fe_wf_inst_info
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="processName != null">process_name = #{processName},</if>
+            <if test="sn != null">sn = #{sn},</if>
+            <if test="startime != null">start_time = #{startime},</if>
+            <if test="starter != null">starter = #{starter},</if>
+            <if test="urgency != null">urgency = #{urgency},</if>
+            <if test="urgencyName != null">urgency_name = #{urgencyName},</if>
+            <if test="num != null">num = #{num},</if>
+            <if test="workNameExpression != null">work_name_expression = #{workNameExpression},</if>
+            <if test="stepFormInfo != null">step_form_info = #{stepFormInfo},</if>
+            <if test="bpmnXmlSnapshot != null">bpmn_xml_snapshot = #{bpmnXmlSnapshot},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="holdUpStatus != null">hold_up_status = #{holdUpStatus},</if>
+            <if test="timeOutStatus != null">time_out_status = #{timeOutStatus},</if>
+            <if test="deleteStatus != null">delete_status = #{deleteStatus},</if>
+            <if test="excelTotalAddress != null">excel_total_address = #{excelTotalAddress},</if>
+            <if test="excelMonthAddress != null">excel_month_address = #{excelMonthAddress},</if>
+            <if test="procId != null">proc_id = #{procId},</if>
+            <if test="procKey != null">proc_key = #{procKey},</if>
+            <if test="modelid != null">modelid = #{modelid},</if>
+            <if test="currentStepId != null">current_step_id = #{currentStepId},</if>
+            <if test="currentStepName != null">current_step_name = #{currentStepName},</if>
+            <if test="taskid != null">taskid = #{taskid},</if>
+            <if test="businessKey != null">business_key = #{businessKey},</if>
+            <if test="businessType != null">business_type = #{businessType},</if>
+            <if test="formId != null">form_id = #{formId},</if>
+            <if test="frmVer != null">frm_ver = #{frmVer},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="procVersion != null">proc_version = #{procVersion},</if>
+            <if test="procDefinitionDbId != null">proc_definition_db_id = #{procDefinitionDbId},</if>
+            <if test="snapshotStepSettings != null">snapshot_step_settings = #{snapshotStepSettings},</if>
+            <if test="snapshotFormConfig != null">snapshot_form_config = #{snapshotFormConfig},</if>
+            <if test="snapshotButtonConfig != null">snapshot_button_config = #{snapshotButtonConfig},</if>
+            <if test="snapshotParticipantRules != null">snapshot_participant_rules = #{snapshotParticipantRules},</if>
+            <if test="snapshotTimingRules != null">snapshot_timing_rules = #{snapshotTimingRules},</if>
+            <if test="snapshotGuideConfig != null">snapshot_guide_config = #{snapshotGuideConfig},</if>
+            <if test="snapshotHash != null">snapshot_hash = #{snapshotHash},</if>
+            update_time = COALESCE(#{updateTime}, CURRENT_TIMESTAMP),
+        </set>
+        WHERE inst_id = #{instId}
+    </update>
+
+    <!--
+      20261105-chenweihua：更新紧急程度。
+      单独一条语句而不是复用 updateByInstId：紧急程度是「流程详情」页的高频轻量操作，
+      走整行回写会把该行其余 40 多列全部纳入 SET 白名单的判断范围，
+      任何一次字段映射调整都可能连带影响它。
+    -->
+    <update id="updateUrgency">
+        UPDATE fe_wf_inst_info
+        SET urgency = #{urgency},
+            update_time = CURRENT_TIMESTAMP
+        WHERE inst_id = #{instId}
+    </update>
+
+    <!-- 20261105-chenweihua：更新工作名称（同 updateUrgency 的独立语句口径） -->
+    <update id="updateWorkName">
+        UPDATE fe_wf_inst_info
+        SET work_name_expression = #{workName},
+            update_time = CURRENT_TIMESTAMP
+        WHERE inst_id = #{instId}
+    </update>
+
+    <!-- 20261105-chenweihua：发起人 + 状态 分页查询（补齐缺失的 statement） -->
+    <select id="selectByStarterAndStatus" resultMap="InstInfoResultMap">
+        SELECT
+        id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression,
+        step_form_info, process_name, status, hold_up_status, time_out_status, delete_status,
+        excel_total_address, excel_month_address, proc_id, proc_key, current_step_id,
+        current_step_name, taskid, business_key, business_type, tenant_id, create_time,
+        update_time, del_flag, modelid, proc_version, urgency_name, form_id, frm_ver,
+        proc_definition_db_id, snapshot_hash
+        FROM fe_wf_inst_info
+        WHERE starter = #{starter}
+          AND status = #{status}
+          AND (del_flag = 0 OR del_flag IS NULL)
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20261105-chenweihua：发起人 分页查询（补齐缺失的 statement） -->
+    <select id="selectByStarter" resultMap="InstInfoResultMap">
+        SELECT
+        id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression,
+        step_form_info, process_name, status, hold_up_status, time_out_status, delete_status,
+        excel_total_address, excel_month_address, proc_id, proc_key, current_step_id,
+        current_step_name, taskid, business_key, business_type, tenant_id, create_time,
+        update_time, del_flag, modelid, proc_version, urgency_name, form_id, frm_ver,
+        proc_definition_db_id, snapshot_hash
+        FROM fe_wf_inst_info
+        WHERE starter = #{starter}
+          AND (del_flag = 0 OR del_flag IS NULL)
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!--
+      20261105-chenweihua：批量统计各发起人的实例数（补齐缺失的 statement）。
+      返回 Map 的键在 PostgreSQL 下不随 mapUnderscoreToCamelCase 转换，
+      因此别名统一写成驼峰（userId / count），与调用方取值口径一致。
+    -->
+    <select id="countBatchByStarters" resultType="java.util.LinkedHashMap">
+        SELECT starter AS "userId", COUNT(*) AS "count"
+        FROM fe_wf_inst_info
+        WHERE (del_flag = 0 OR del_flag IS NULL)
+          AND starter IN
+        <foreach collection="starters" item="s" open="(" separator="," close=")">
+            #{s}
+        </foreach>
+        GROUP BY starter
+    </select>
+
+</mapper>

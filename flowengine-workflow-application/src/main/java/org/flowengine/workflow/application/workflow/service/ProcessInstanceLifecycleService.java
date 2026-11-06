@@ -13,6 +13,8 @@ import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.service.WorkflowErrorCode;
+import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * 流程实例生命周期服务
@@ -42,28 +45,53 @@ public class ProcessInstanceLifecycleService {
     private final ProcessOperateLogService processOperateLogService;
     // 20261016-chenweihua：终止/取消时冻结运行时快照
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
+    /** 只传 procId 的旧链接按模型 ID 反查 model_key，避免 Flowable 拿到空 key */
+    private final WorkflowModelMapper workflowModelMapper;
 
     /**
      * 启动流程实例
-     * 
+     *
      * @param dto 启动参数
      * @param userId 发起人
      * @return 流程实例视图
      */
     @Transactional(rollbackFor = Exception.class)
     public ProcessInstanceVO start(ProcessInstanceCreateDTO dto, String userId) {
-        log.info("启动流程实例: procKey={}, procId={}, title={}, userId={}", 
-                dto.getProcKey(), dto.getProcId(), dto.getTitle(), userId);
+        // 引擎启动、首步初始化、启动快照都强依赖 procKey；缺 key 时引擎只会抛笼统异常，
+        // 不如在这里折算清楚并给出可诊断的提示。
+        String procKey = resolveProcKey(dto);
+        if (procKey == null || procKey.isBlank()) {
+            throw new WorkflowBusinessException("缺少流程定义Key（procKey），无法发起流程");
+        }
+        log.info("启动流程实例: procKey={}, procId={}, title={}, userId={}",
+                procKey, dto.getProcId(), dto.getTitle(), userId);
 
-        // 创建流程实例
+        LocalDateTime now = LocalDateTime.now();
+        String instId = UUID.randomUUID().toString().replace("-", "");
+
+        // 领域模型有两套同义字段：processDefinition* 给 VO 用，proc* 才是仓储入库读取的字段。
+        // 原先只设了前者且没生成 id，导致 inst_id 落空、proc_key/proc_id 落空串、
+        // delete_status 为 null 触发拆箱 NPE，发起接口必然 500。
         ProcessInstance instance = ProcessInstance.builder()
-                .processDefinitionKey(dto.getProcKey())
+                .id(instId)
+                .processDefinitionKey(procKey)
                 .processDefinitionId(dto.getProcId())
+                .procKey(procKey)
+                .procId(dto.getProcId())
                 .businessKey(dto.getBusinessKey())
+                .businessType(dto.getBusinessType())
                 .name(dto.getTitle())
                 .startUserId(userId)
+                .starter(userId)
+                .urgency(dto.getUrgency() != null ? dto.getUrgency() : "general")
                 .status(ProcessInstance.STATUS_RUNNING)
-                .startTime(LocalDateTime.now())
+                .startTime(now)
+                .startime(now)
+                .updateTime(now)
+                .sn("SN" + System.currentTimeMillis())
+                .holdUpStatus(0)
+                .timeOutStatus(0)
+                .deleteStatus(0)
                 .build();
 
         // 保存流程实例
@@ -74,8 +102,8 @@ public class ProcessInstanceLifecycleService {
             Map<String, Object> variables = dto.getVariables() != null ? dto.getVariables() : new HashMap<>();
             variables.put("instId", instance.getId());
             variables.put("starter", userId);
-            
-            flowableEngineGateway.startProcessInstance(dto.getProcKey(), instance.getId(), variables);
+
+            flowableEngineGateway.startProcessInstance(procKey, instance.getId(), variables);
         } catch (Exception e) {
             log.error("Flowable 流程实例启动失败: instId={}, error={}", instance.getId(), e.getMessage(), e);
             // 即使 Flowable 启动失败，业务实例已保存，通过定时任务清理
@@ -85,18 +113,18 @@ public class ProcessInstanceLifecycleService {
         // 初始化第一个步骤
         Set<String> assigneeUsers = new HashSet<>();
         try {
-            StartStepInitContext stepCtx = 
+            StartStepInitContext stepCtx =
                     StartStepInitContext.builder()
                             .instId(instance.getId())
                             .procId(dto.getProcId())
-                            .procKey(dto.getProcKey())
+                            .procKey(procKey)
                             .starterId(userId)
                             .startMode(StartMode.MANUAL_START)
                             .triggerScene(TriggerScene.FRONTEND_BUTTON)
                             .variables(dto.getVariables())
                             .build();
-            
-            WorkflowStartStepApplicationService.StartStepResult stepResult = 
+
+            WorkflowStartStepApplicationService.StartStepResult stepResult =
                     workflowStartStepApplicationService.initStartStep(stepCtx);
 
             // 20261015-chenweihua（P1-09）：首个步骤初始化失败时必须让本次启动失败。
@@ -131,7 +159,7 @@ public class ProcessInstanceLifecycleService {
             InstanceStartedEvent event = InstanceStartedEvent.builder()
                     .instId(instance.getId())
                     .procId(dto.getProcId())
-                    .procKey(dto.getProcKey())
+                    .procKey(procKey)
                     .starterId(userId)
                     .assigneeUsers(assigneeUsers)
                     .emittedAt(LocalDateTime.now())
@@ -147,35 +175,75 @@ public class ProcessInstanceLifecycleService {
                     instance.getId(), null, null,
                     "START_PROCESS",
                     userId, userId,
-                    "发起流程：" + (dto.getTitle() != null ? dto.getTitle() : dto.getProcKey()),
+                    "发起流程：" + (dto.getTitle() != null ? dto.getTitle() : procKey),
                     null, null, null,
-                    String.format("{\"procKey\":\"%s\",\"title\":\"%s\"}", 
-                            dto.getProcKey(), dto.getTitle()));
+                    String.format("{\"procKey\":\"%s\",\"title\":\"%s\"}",
+                            procKey, dto.getTitle()));
         } catch (Exception e) {
             log.warn("记录操作日志失败: instId={}, error={}", instance.getId(), e.getMessage());
         }
 
         log.info("启动流程实例成功: instId={}", instance.getId());
 
+        // save 返回的是由 PO 回转的领域对象，processDefinition*/startTime 这几项不会被回填，
+        // 所以 VO 用本次启动的本地值，避免返回 null 让前端误判失败。
         return new ProcessInstanceVO(
                 instance.getId(),
                 instance.getName(),
-                null, // sn
-                instance.getStartUserId(),
+                instance.getSn(),
+                userId,
                 null, // starterName
-                instance.getProcessDefinitionId(),
-                instance.getProcessDefinitionKey(),
+                dto.getProcId(),
+                procKey,
                 instance.getName(),
-                convertStatus(instance.getStatus()),
-                null, // holdUpStatus
-                null, // timeOutStatus
-                null, // urgency
+                convertStatus(ProcessInstance.STATUS_RUNNING),
+                instance.getHoldUpStatus(),
+                instance.getTimeOutStatus(),
+                instance.getUrgency(),
                 instance.getBusinessKey(),
-                null, // businessType
-                instance.getStartTime(),
-                instance.getEndTime(),
-                instance.getStartTime()
+                instance.getBusinessType(),
+                now,
+                null,
+                now
         );
+    }
+
+    /**
+     * 折算流程定义 key。
+     *
+     * 为什么：使用帮助详情页的旧链接只带 definitionId（模型数字 ID），不带 procKey；
+     * 直接把 null 交给引擎，用户看到的只会是一句笼统的 500。这里按三种输入统一兜底：
+     * ① 显式 procKey；② 旧格式 procId「key:version:deploymentId」取冒号前的 key；
+     * ③ 模型数字 ID 反查 fe_wf_model.model_key。
+     */
+    private String resolveProcKey(ProcessInstanceCreateDTO dto) {
+        String procKey = dto.getProcKey();
+        if (procKey != null && !procKey.isBlank()) {
+            return procKey.trim();
+        }
+        String procId = dto.getProcId();
+        if (procId == null || procId.isBlank()) {
+            return null;
+        }
+        String trimmed = procId.trim();
+        if (trimmed.contains(":")) {
+            String head = trimmed.split(":", 2)[0];
+            if (!head.isBlank()) {
+                return head;
+            }
+        }
+        try {
+            WorkflowModelPO model = workflowModelMapper.selectById(Long.parseLong(trimmed));
+            if (model != null && model.getModelKey() != null && !model.getModelKey().isBlank()) {
+                log.info("按模型ID反查 procKey: procId={}, procKey={}", trimmed, model.getModelKey());
+                return model.getModelKey();
+            }
+        } catch (NumberFormatException e) {
+            log.warn("procId 不是模型数字ID，无法反查 procKey: procId={}", trimmed);
+        } catch (Exception e) {
+            log.warn("按模型ID反查 procKey 失败: procId={}, err={}", trimmed, e.getMessage());
+        }
+        return null;
     }
 
     /**

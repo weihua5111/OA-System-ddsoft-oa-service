@@ -142,7 +142,9 @@ public class FeCrmCustomerCareRepositoryImpl implements FeCrmCustomerCareReposit
         if (query == null) {
             return wrapper.orderByAsc(FeCrmCustomerCarePO::getBirthday).orderByAsc(FeCrmCustomerCarePO::getId);
         }
-        wrapper.eq(query.getCustomerId() != null, FeCrmCustomerCarePO::getCustomerId, query.getCustomerId())
+        wrapper.eq(query.getOwnerId() != null, FeCrmCustomerCarePO::getOwnerId, query.getOwnerId())
+                .eq(query.getDeptId() != null, FeCrmCustomerCarePO::getDeptId, query.getDeptId())
+                .eq(query.getCustomerId() != null, FeCrmCustomerCarePO::getCustomerId, query.getCustomerId())
                 .eq(query.getContactId() != null, FeCrmCustomerCarePO::getContactId, query.getContactId())
                 .eq(StringUtils.isNotBlank(query.getCareType()),
                         FeCrmCustomerCarePO::getCareType, query.getCareType())

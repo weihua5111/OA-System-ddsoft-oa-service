@@ -50,7 +50,7 @@ public class FlowHallConfigDTO {
     @Schema(description = "锚点导航数组：key/label/blockTitle/enabled")
     private List<Map<String, Object>> tabs;
 
-    @Schema(description = "基本情况富文本 HTML")
+    @Schema(description = "基本情况富文本 HTML；可含 Tiptap 输出的 span 内联字号/文字颜色样式")
     private String basicInfo;
 
     @Schema(description = "办理流程步骤数组：id/index/name/desc")
@@ -95,7 +95,7 @@ public class FlowHallConfigDTO {
     @Schema(description = "常见问题数组：id/q/a")
     private List<Map<String, Object>> faqs;
 
-    @Schema(description = "底部按钮文案：fav/share/consult/viewGuide/apply，每项含 label")
+    @Schema(description = "底部按钮配置：fav/share/consult/viewGuide/apply 每项含 label；enabled 控制底部按钮是否显示，helpEnabled 控制是否启用使用帮助引导")
     private Map<String, Object> footerButtons;
 
     @Schema(description = "咨询按钮绑定的用户ID，空串表示未绑定")

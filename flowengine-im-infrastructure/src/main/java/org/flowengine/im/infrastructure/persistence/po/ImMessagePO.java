@@ -107,4 +107,12 @@ public class ImMessagePO {
     /** P0-1新增：最后已读时间 - 该消息最后一次被已读的时间 */
     @TableField("last_read_time")
     private LocalDateTime lastReadTime;
+
+    /** 20261106-chenweihua：被@用户ID，逗号分隔；仅群聊有值 */
+    @TableField("at_user_ids")
+    private String atUserIds;
+
+    /** 20261106-chenweihua：1=@所有人（仅群主/管理员可用） */
+    @TableField("at_all")
+    private Integer atAll;
 }

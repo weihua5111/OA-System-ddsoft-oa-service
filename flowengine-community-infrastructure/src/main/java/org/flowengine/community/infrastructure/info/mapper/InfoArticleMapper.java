@@ -45,6 +45,25 @@ public interface InfoArticleMapper extends BaseMapper<InfoArticlePO> {
      */
     long selectArticlePageCount(@Param("params") Map<String, Object> params);
 
+    /**
+     * 一篇文章的阅读明细（join sys_user 取阅读人姓名）
+     *
+     * @param articleId 文章ID
+     * @return [{userId, userName, readTime}]，按阅读时间倒序
+     */
+    List<Map<String, Object>> selectArticleReaders(@Param("articleId") Long articleId);
+
+    /**
+     * 按发布人ID查其姓名与所属部门。
+     * <p>文章表不存部门，user_name 也只是发布那一刻的快照（早期数据为空），
+     * 详情走的是 selectById（不带 join），所以单独提供这个查询供详情回填。
+     * 查不到（发布人为空、用户已注销）时返回 null。</p>
+     *
+     * @param userId 发布人用户ID
+     * @return {nickName, deptName}，无则 null
+     */
+    Map<String, Object> selectPublisherInfo(@Param("userId") String userId);
+
     /** 原子递增阅读数（防并发丢失更新） */
     int incrementReadCount(@Param("id") Long id);
 
@@ -85,9 +104,21 @@ public interface InfoArticleMapper extends BaseMapper<InfoArticlePO> {
                                                  @Param("videoFlag") String videoFlag);
 
     /**
-     * 统计：按栏目分组的文章数量（柱状图用）
+     * 统计：按文章表的 column_id 分组计数（柱状图/饼图用）
+     * <p>不 JOIN 栏目表：发布栏目口径在信息系统配置的【新建文章栏目配置】，
+     * 名称由 Service 按配置映射，遗留 info_column 表已不是数据源。</p>
+     *
+     * @return [{columnId, counts}]
      */
-    List<Map<String, Object>> countByColumn();
+    List<Map<String, Object>> countGroupByColumnId();
+
+    /**
+     * 统计：按文章表的 class_id 分组计数（信息类型分布饼图用）
+     * <p>与 countGroupByColumnId 同一口径，名称由 Service 按【新建文章栏目配置】的栏目树映射。</p>
+     *
+     * @return [{classId, counts}]
+     */
+    List<Map<String, Object>> countGroupByClassId();
 
     /**
      * 统计：按日期分组的发布数量（近7天趋势）
@@ -98,4 +129,11 @@ public interface InfoArticleMapper extends BaseMapper<InfoArticlePO> {
      * 统计：按点赞数排序的热门文章 TopN
      */
     List<Map<String, Object>> topByLikeCount(@Param("limit") int limit);
+
+    /**
+     * 统计：按收藏人数排序的热门文章 TopN（收藏数现算自 info_article_collection，文章表没有该列）
+     *
+     * @return [{id, title, likeCount, readCount, collectCount}]
+     */
+    List<Map<String, Object>> topByCollectCount(@Param("limit") int limit);
 }

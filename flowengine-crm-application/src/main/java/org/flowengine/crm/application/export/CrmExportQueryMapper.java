@@ -75,18 +75,18 @@ public final class CrmExportQueryMapper {
         Method setter = findSetter(query.getClass(), key);
         if (setter == null) {
             // 前端可能带 pageNum / pageSize 这类分页参数，或该模块没有这个筛选项 —— 忽略即可
-            log.debug("[CMR·导出] 忽略未识别的筛选条件 key={} type={}", key, query.getClass().getSimpleName());
+            log.debug("[CRM·导出] 忽略未识别的筛选条件 key={} type={}", key, query.getClass().getSimpleName());
             return;
         }
         Object converted = convert(value, setter.getParameterTypes()[0]);
         if (converted == null) {
-            log.debug("[CMR·导出] 筛选条件类型不匹配，跳过 key={} value={}", key, value);
+            log.debug("[CRM·导出] 筛选条件类型不匹配，跳过 key={} value={}", key, value);
             return;
         }
         try {
             setter.invoke(query, converted);
         } catch (IllegalAccessException | InvocationTargetException e) {
-            log.warn("[CMR·导出] 写入筛选条件失败 key={} type={}", key, query.getClass().getSimpleName(), e);
+            log.warn("[CRM·导出] 写入筛选条件失败 key={} type={}", key, query.getClass().getSimpleName(), e);
         }
     }
 

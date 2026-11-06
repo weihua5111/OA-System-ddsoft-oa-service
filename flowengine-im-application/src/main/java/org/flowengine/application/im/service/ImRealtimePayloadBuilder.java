@@ -4,6 +4,7 @@ import org.flowengine.application.im.dto.MessageDTO;
 
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -90,6 +91,12 @@ public final class ImRealtimePayloadBuilder {
         if (message.getReplyMsgId() != null && !message.getReplyMsgId().isBlank()) {
             payload.put("replyMsgId", message.getReplyMsgId());
             payload.put("replyContent", message.getReplyContent() != null ? message.getReplyContent() : "");
+        }
+        // 20261106-chenweihua：@提及名单透传。「是否@到我」由接收端用自身 ID 比对得出：
+        // 群消息推送体是一次构造、多端广播，服务端无法在共享载荷里写 per-recipient 判定。
+        if (group) {
+            payload.put("atUserIds", message.getAtUserIds() != null ? message.getAtUserIds() : List.of());
+            payload.put("atAll", Boolean.TRUE.equals(message.getAtAll()));
         }
         return payload;
     }

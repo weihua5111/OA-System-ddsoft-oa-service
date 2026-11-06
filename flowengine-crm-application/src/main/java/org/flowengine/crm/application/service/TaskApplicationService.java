@@ -11,6 +11,7 @@ import org.flowengine.crm.application.cmd.CrmDocDetailCmd;
 import org.flowengine.crm.application.cmd.TaskCmd;
 import org.flowengine.crm.application.cmd.TaskFinishCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmTask;
@@ -370,6 +371,11 @@ public class TaskApplicationService {
         if (exist == null) {
             throw new ServiceException("任务不存在或已删除");
         }
+        // 20261106-chenweihua（审计 C-2）：与日程同一处理 —— 列表按 owner_id（负责人）收敛，
+        // 单条操作按「负责人或创建人」放行；只认负责人会让派发任务的人改不动自己派出去的单子。
+        CrmScopeGuard.assertScope(exist, "任务",
+                FeCrmTask::getId, FeCrmTask::getOwnerId, FeCrmTask::getCreatorId,
+                FeCrmTask::getDeptId, null, null);
         return exist;
     }
 

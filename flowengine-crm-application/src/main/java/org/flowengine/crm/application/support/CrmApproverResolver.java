@@ -41,12 +41,12 @@ public class CrmApproverResolver {
             targetDept = sysOrgRepository.selectUserDeptId(applicantId);
         }
         if (targetDept == null) {
-            log.warn("[CMR·审批指派] 找不到申请人 {} 的部门，无法指派审批人", applicantId);
+            log.warn("[CRM·审批指派] 找不到申请人 {} 的部门，无法指派审批人", applicantId);
             return null;
         }
         Long leader = sysOrgRepository.selectDeptLeader(targetDept);
         if (leader == null) {
-            log.warn("[CMR·审批指派] 部门 {} 没有配置负责人（sys_dept.leader），该单据审批不指派审批人", targetDept);
+            log.warn("[CRM·审批指派] 部门 {} 没有配置负责人（sys_dept.leader），该单据审批不指派审批人", targetDept);
             return null;
         }
         return leader;

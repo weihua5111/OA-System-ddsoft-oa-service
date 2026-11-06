@@ -34,6 +34,8 @@ public class ImSessionRepositoryImpl implements ImChatSessionRepository {
         session.setSessionName(po.getSessionName());
         session.setAvatar(po.getAvatar());
         session.setUnreadCount(po.getUnreadCount());
+        // 20261106-chenweihua：@提及未读（会话列表「有人@我」），列默认 0
+        session.setMentionUnread(po.getMentionUnread() != null ? po.getMentionUnread() : 0);
         session.setLastMessageId(po.getLastMessageId());
         session.setLastMessageContent(po.getLastMessageContent());
         session.setLastMessageType(po.getLastMessageType());
@@ -87,6 +89,9 @@ public class ImSessionRepositoryImpl implements ImChatSessionRepository {
         } else {
             po.setTargetUserId(session.getSessionId());
         }
+        // 20261106-chenweihua：刻意不回写 mentionUnread——save() 走 updateById，
+        // PO 上留 null 让 MyBatis-Plus 跳过该列；若把聚合里的值写回，
+        // 一次普通的会话保存就会把「有人@我」计数按旧值覆盖（自增语句被吃掉）。
         return po;
     }
 
@@ -160,6 +165,17 @@ public class ImSessionRepositoryImpl implements ImChatSessionRepository {
             sessionMapper.resetUnreadCount(session.getId());
             log.debug("会话未读数已清零: sessionId={}", session.getId());
         });
+    }
+
+    @Override
+    public boolean markCleared(String userId, String toUserId, ChatType type) {
+        Optional<ImChatSession> session = findByUserAndTarget(userId, toUserId, type);
+        if (session.isEmpty()) {
+            return false;
+        }
+        sessionMapper.markCleared(session.get().getId());
+        log.info("[Session] 按用户清空聊天记录（盖水印）: ownerId={}, peer={}, type={}", userId, toUserId, type);
+        return true;
     }
 
     @Override

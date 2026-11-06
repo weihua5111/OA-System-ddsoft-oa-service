@@ -321,7 +321,7 @@ public class LeadApplicationService {
         lead.setConvertTime(LocalDateTime.now());
         leadRepository.update(lead);
         recordConvert(lead, oldStatus, customerId);
-        log.info("[CMR·线索] 线索转客户 leadId={}, customerId={}", id, customerId);
+        log.info("[CRM·线索] 线索转客户 leadId={}, customerId={}", id, customerId);
         return customerId;
     }
 
@@ -346,7 +346,7 @@ public class LeadApplicationService {
         lead.setIsPublic(FLAG_OFF);
         leadRepository.update(lead);
         recordOwnerChange(lead, lead.getOwnerName(), "领取公共线索");
-        log.info("[CMR·线索] 线索领取 leadId={}, ownerId={}", id, userId);
+        log.info("[CRM·线索] 线索领取 leadId={}, ownerId={}", id, userId);
     }
 
     /**
@@ -368,7 +368,7 @@ public class LeadApplicationService {
         lead.setIsPublic(FLAG_OFF);
         leadRepository.update(lead);
         recordOwnerChange(lead, oldOwnerName, cmd.getReason());
-        log.info("[CMR·线索] 线索转移 leadId={}, to={}, reason={}",
+        log.info("[CRM·线索] 线索转移 leadId={}, to={}, reason={}",
                 id, cmd.getOwnerName(), cmd.getReason());
     }
 

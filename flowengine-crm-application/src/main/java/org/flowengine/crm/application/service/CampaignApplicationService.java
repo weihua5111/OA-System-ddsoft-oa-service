@@ -9,6 +9,8 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CampaignCmd;
 import org.flowengine.crm.application.cmd.CampaignStatusCmd;
 import org.flowengine.crm.application.cmd.CampaignSummaryCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCampaign;
 import org.flowengine.crm.domain.enums.CampaignStatusEnum;
@@ -52,9 +54,6 @@ public class CampaignApplicationService {
     /** 未指定每页条数时的默认值 */
     private static final int DEFAULT_PAGE_SIZE = 10;
 
-    /** 取不到登录人时的兜底负责人：恒不匹配任何真实用户 */
-    private static final long UNKNOWN_OWNER_ID = -1L;
-
     /** 活动编号前缀，最终编号 = 前缀 + 雪花 id */
     private static final String CAMPAIGN_NO_PREFIX = "CMP";
 
@@ -81,12 +80,12 @@ public class CampaignApplicationService {
     /** 分页查营销活动 */
     public PageResult<FeCrmCampaign> page(int pageNum, int pageSize, CampaignQuery query) {
         return campaignRepository.selectPage(normalizePageNum(pageNum), normalizePageSize(pageSize),
-                withOwnerScope(query));
+                applyOwnerScope(query));
     }
 
     /** 查营销活动列表（下拉选择用） */
     public List<FeCrmCampaign> list(CampaignQuery query) {
-        List<FeCrmCampaign> rows = campaignRepository.selectList(withOwnerScope(query));
+        List<FeCrmCampaign> rows = campaignRepository.selectList(applyOwnerScope(query));
         return rows.size() > MAX_PAGE_SIZE ? rows.subList(0, MAX_PAGE_SIZE) : rows;
     }
 
@@ -331,6 +330,11 @@ public class CampaignApplicationService {
         if (campaign == null) {
             throw new ServiceException("营销活动不存在或已删除");
         }
+        // 20261106-chenweihua：列表收敛拦不住直接按 id 打详情/修改/删除接口，
+        // 单条操作必须自己判归属（口径与列表一致，见 CrmScopeGuard）
+        CrmScopeGuard.assertScope(campaign, "营销活动",
+                FeCrmCampaign::getId, FeCrmCampaign::getOwnerId, FeCrmCampaign::getDeptId,
+                null, null);
         return campaign;
     }
 
@@ -400,13 +404,21 @@ public class CampaignApplicationService {
      * 20261026-chenweihua：活动是归属类资源（契约 §3），列表默认收敛到当前登录人；
      * 调用方显式传了归属人就以传入值为准，超管看全量。
      */
-    private CampaignQuery withOwnerScope(CampaignQuery query) {
+    private CampaignQuery applyOwnerScope(CampaignQuery query) {
         CampaignQuery effective = query == null ? new CampaignQuery() : query;
-        if (effective.getOwnerId() != null || LoginHelper.isSuperAdmin()) {
-            return effective;
-        }
-        Long current = currentUserId();
-        effective.setOwnerId(current == null ? UNKNOWN_OWNER_ID : current);
+        // 20261106-chenweihua：原来是手写的「非超管就 ownerId=我」，完全不看 scope ——
+        // 公海/下属/全部这三档在活动列表上等于不存在，且与竞品、客户域的口径分叉。
+        // 活动表有 owner_id（负责人）与 dept_id，故两列都交给解析器收敛。
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getOwnerId,
+                effective::setOwnerId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true);
         return effective;
     }
 

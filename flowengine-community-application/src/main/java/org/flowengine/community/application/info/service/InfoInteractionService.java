@@ -1,6 +1,7 @@
 package org.flowengine.community.application.info.service;
 
 import org.flowengine.community.application.info.dto.InfoArticleVO;
+import org.flowengine.community.application.info.dto.InfoNoticeVO;
 import org.flowengine.community.infrastructure.info.persistence.InfoNoticePO;
 
 import java.util.List;
@@ -40,13 +41,17 @@ public interface InfoInteractionService {
 
     /**
      * 我的消息/公告列表（个人消息 + 全员公告，按创建时间倒序）
+     * <p>
+     * isRead/readTime 是当前用户视角：个人消息取本行状态，全员公告按人已读。
      *
-     * @param targetUserId 接收用户ID（为空查全员公告）
+     * @param currentUserId 当前登录用户ID（为空则全员公告一律未读）
      */
-    List<InfoNoticePO> listNotice(String targetUserId);
+    List<InfoNoticeVO> listNotice(String currentUserId);
 
     /**
      * 标记消息已读（管理端公告发布走此接口）
+     * <p>
+     * 全员公告按人插一条明细（重复标记幂等），个人消息直接置本行已读。
      */
     void markNoticeRead(Long noticeId, String targetUserId);
 
@@ -54,6 +59,21 @@ public interface InfoInteractionService {
      * 发布公告消息（管理端；targetUserId 为空表示全员）
      */
     Long publishNotice(InfoNoticePO notice);
+
+    /**
+     * 管理端公告分页（全员公告带已读人数，个人消息带接收人姓名）
+     *
+     * @param keyword 标题关键字（可空）
+     * @param type    消息类型（可空）
+     * @param scope   broadcast=仅全员公告，personal=仅个人消息，空=不限
+     * @return {list, total, pageNo, pageSize}
+     */
+    Map<String, Object> noticePage(String keyword, String type, String scope, int pageNo, int pageSize);
+
+    /**
+     * 撤回公告（管理端逻辑删除，接收人随即不再看到该条）
+     */
+    void removeNotice(Long noticeId);
 
     /**
      * 未读消息数（首页角标）

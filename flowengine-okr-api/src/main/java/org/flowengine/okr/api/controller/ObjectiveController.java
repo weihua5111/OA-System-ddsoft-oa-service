@@ -88,6 +88,19 @@ public class ObjectiveController {
         return R.ok();
     }
 
+    /**
+     * 修改对齐（换父目标）。
+     * 20261106-chenweihua：parentId 不传或传 0 = 解除对齐（变顶层）。
+     * 独立端点而不是并入 /update：换父要连带重算子树层级、按新同级校验权重、防成环，
+     * 与「改标题/改描述」不是一回事，见 {@code ObjectiveApplicationService#updateParent}。
+     */
+    @SaCheckPermission("okr:goal:edit")
+    @PostMapping("/{id}/parent")
+    public R<Void> updateParent(@PathVariable Long id, @RequestParam(required = false) Long parentId) {
+        objectiveService.updateParent(id, parentId);
+        return R.ok();
+    }
+
     /** 放弃目标（原因必填） */
     @SaCheckPermission("okr:goal:edit")
     @PostMapping("/{id}/abandon")

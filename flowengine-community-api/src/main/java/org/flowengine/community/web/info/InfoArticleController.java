@@ -4,10 +4,14 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.community.application.info.dto.InfoArticleLogVO;
 import org.flowengine.community.application.info.dto.InfoArticleQueryDTO;
+import org.flowengine.community.application.info.dto.InfoArticleReadVO;
 import org.flowengine.community.application.info.dto.InfoArticleSaveDTO;
 import org.flowengine.community.application.info.service.InfoArticleService;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 信息文章接口（门户浏览 + 作者发布/编辑/删除/分享）
@@ -29,7 +33,8 @@ public class InfoArticleController {
     }
 
     /**
-     * 文章分页列表（portal 门户 / manage 管理端 / all 不限，由 queryType 区分）
+     * 文章分页列表（门户浏览口径）
+     * <p>queryType 不作为授权依据：Service 会按当前用户重新判定，非管理员传 manage/all 一律降回门户口径。</p>
      */
     @GetMapping("/page")
     @RateLimiter(name = "communityArticleQueryLimiter")
@@ -80,7 +85,7 @@ public class InfoArticleController {
     @PostMapping("/update")
     @RateLimiter(name = "communityArticleCreateLimiter")
     public R<Void> update(@Valid @RequestBody InfoArticleSaveDTO dto) {
-        articleService.update(dto, LoginHelper.getUserIdStr());
+        articleService.update(dto, LoginHelper.getUserIdStr(), LoginHelper.getNickName());
         return R.ok();
     }
 
@@ -89,7 +94,7 @@ public class InfoArticleController {
      */
     @PostMapping("/delete/{id}")
     public R<Void> delete(@PathVariable Long id) {
-        articleService.delete(id, LoginHelper.getUserIdStr());
+        articleService.delete(id, LoginHelper.getUserIdStr(), LoginHelper.getNickName());
         return R.ok();
     }
 
@@ -100,5 +105,23 @@ public class InfoArticleController {
     public R<Void> share(@PathVariable Long id) {
         articleService.share(id);
         return R.ok();
+    }
+
+    /**
+     * 文章操作日志（新建/编辑/审核/删除逐条留痕，按操作时间倒序）
+     * <p>可见性：作者本人或内容管理员（日志里含审核意见），判定在 Service 层。</p>
+     */
+    @GetMapping("/logs/{id}")
+    public R<List<InfoArticleLogVO>> logs(@PathVariable Long id) {
+        return R.ok(articleService.listLogs(id, LoginHelper.getUserIdStr()));
+    }
+
+    /**
+     * 文章阅读明细（逐人阅读记录，按阅读时间倒序）
+     * <p>可见性：作者本人或内容管理员（属他人行为数据），判定在 Service 层。</p>
+     */
+    @GetMapping("/reads/{id}")
+    public R<List<InfoArticleReadVO>> reads(@PathVariable Long id) {
+        return R.ok(articleService.listReads(id, LoginHelper.getUserIdStr()));
     }
 }

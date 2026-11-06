@@ -7,6 +7,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.crm.application.cmd.ExpenseCmd;
 import org.flowengine.crm.application.cmd.ExpenseReimburseCmd;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmExpense;
@@ -202,7 +203,13 @@ public class ExpenseApplicationService {
         }
     }
 
-    /** 存在性校验：不存在抛业务异常 */
+    /**
+     * 存在性 + 数据范围校验：不存在抛业务异常，越权抛 403。
+     *
+     * <p>20261106-chenweihua（审计 B1，CWE-639）：与回款单/发票同一处缺陷 ——
+     * 列表按数据范围收敛，按 id 的单条操作（detail / update / remove / submit）不收敛。
+     * 口径与列表同为 {@link CrmScopeGuard}（费用的归属维度是 owner_id）。
+     */
     private FeCrmExpense requireExists(Long id) {
         if (id == null) {
             throw new ServiceException("费用 id 不能为空");
@@ -211,6 +218,12 @@ public class ExpenseApplicationService {
         if (exist == null) {
             throw new ServiceException("费用不存在或已删除");
         }
+        CrmScopeGuard.assertScope(exist, "费用",
+                FeCrmExpense::getId,
+                FeCrmExpense::getOwnerId,
+                FeCrmExpense::getDeptId,
+                null,
+                null);
         return exist;
     }
 

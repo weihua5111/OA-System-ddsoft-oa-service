@@ -12,6 +12,7 @@ import org.flowengine.crm.application.cmd.RefundCmd;
 import org.flowengine.crm.application.support.CrmApprovalActorGuard;
 import org.flowengine.crm.application.support.CrmApproverResolver;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.domain.common.PageResult;
@@ -393,6 +394,13 @@ public class RefundApplicationService {
         if (exist == null) {
             throw new ServiceException("退款单不存在或已删除");
         }
+        // 20261106-chenweihua（审计 B1，CWE-639）：与回款/发票/费用同因同治，口径见 CrmScopeGuard
+        CrmScopeGuard.assertScope(exist, "退款单",
+                FeCrmRefund::getId,
+                FeCrmRefund::getOwnerId,
+                FeCrmRefund::getDeptId,
+                null,
+                null);
         return exist;
     }
 

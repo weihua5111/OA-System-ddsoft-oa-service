@@ -38,6 +38,17 @@ public class FeCrmCustomerCarePO {
 
     private String contactName;
 
+    /**
+     * 归属人：冗余自关联客户的 owner_id。
+     * 20261106-chenweihua（审计 C-2）：关怀提醒的归属就是「这个客户归谁」，
+     * 本表原先没有这一列，列表想按人收敛也没有列可筛，只能全量放出去。
+     * 公海客户没有归属人，这里留空 —— 非超管看不到，是预期行为。
+     */
+    private Long ownerId;
+
+    /** 归属部门：同样冗余自客户，供「下属的」口径按部门收敛 */
+    private Long deptId;
+
     private LocalDate birthday;
 
     private String careType;

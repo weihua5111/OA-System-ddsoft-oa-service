@@ -254,7 +254,13 @@ public class ProcessInfoApplicationService {
         }
 
         // 迁移兼容：紧急程度为空时按普通等级收口，避免旧端未传值导致更新失败。
-        String normalizedUrgency = (urgency == null || urgency.isBlank()) ? "normal" : urgency.trim();
+        // 20261105-chenweihua：兜底值由 "normal" 改为 "general"。
+        // 流程实例的紧急程度词表是 general / urgent / very_urgent（前端 detail.vue 的
+        // CN_TO_EN 映射，以及库中现有数据都是 general），"normal" 不在其中：
+        // 一旦旧端漏传值，空值会被写成 normal，此后前端 toChineseUrgency 查不到映射、
+        // 一律回落成"一般"，而筛选/统计按 very_urgent/general 比较时又匹配不上，
+        // 表现为"改完紧急程度显示没变"。
+        String normalizedUrgency = (urgency == null || urgency.isBlank()) ? "general" : urgency.trim();
         int affected = instInfoMapper.updateUrgency(instId, normalizedUrgency);
         if (affected <= 0) {
             throw new IllegalStateException("更新紧急程度失败");

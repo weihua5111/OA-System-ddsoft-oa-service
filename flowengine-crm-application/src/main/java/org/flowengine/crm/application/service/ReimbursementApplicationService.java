@@ -11,6 +11,7 @@ import org.flowengine.crm.application.cmd.ReimbursementCmd;
 import org.flowengine.crm.application.support.CrmApprovalActorGuard;
 import org.flowengine.crm.application.support.CrmApproverResolver;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.domain.common.PageResult;
@@ -421,6 +422,15 @@ public class ReimbursementApplicationService {
         if (exist == null) {
             throw new ServiceException("报销单不存在或已删除");
         }
+        // 20261106-chenweihua（审计 B1，CWE-639）：归属位用 applicantId（申请人），
+        // 与 CrmFinanceSupport.prepareReimbursementQuery 的读取口径同一列 ——
+        // 换成 owner_id 就会「列表点得进、详情 403」（报销表里没有 owner_id）。
+        CrmScopeGuard.assertScope(exist, "报销单",
+                FeCrmReimbursement::getId,
+                FeCrmReimbursement::getApplicantId,
+                FeCrmReimbursement::getDeptId,
+                null,
+                null);
         return exist;
     }
 

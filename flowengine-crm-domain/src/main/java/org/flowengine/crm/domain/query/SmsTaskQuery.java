@@ -23,8 +23,10 @@ public class SmsTaskQuery {
     /** 关键字：匹配任务编号 / 任务名称 */
     private String keyword;
 
-    /** 归属人；群发表没有 owner_id 列，此字段保留只为与全模块 Query 形状一致，不参与过滤 */
-    private Long ownerId;
+    /** 数据范围口径：mine 我的 / subordinate 下属 / collaborated 我协作的 / all 全部（仅超管）；不传按 mine。
+     *  20261106-chenweihua：本表归属列是 creator_id（原 ownerId 是个没人读的死字段，已删），
+     *  应用层把口径写进 creatorId，与下面的显式 creatorId 筛选是同一个条件。 */
+    private String scope;
 
     /** 归属部门 */
     private Long deptId;

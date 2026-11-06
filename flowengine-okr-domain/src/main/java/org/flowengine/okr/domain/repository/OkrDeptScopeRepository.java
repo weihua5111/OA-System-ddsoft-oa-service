@@ -1,6 +1,8 @@
 package org.flowengine.okr.domain.repository;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 部门数据权限只读端口（方案 §4 M10「自建 sys_dept 数据权限」）。
@@ -22,4 +24,16 @@ public interface OkrDeptScopeRepository {
      * @return 本部门 + 全部下级的 ID；deptId 非空时结果至少含 deptId 自身
      */
     List<Long> resolveDeptIds(Long deptId);
+
+    /**
+     * 按部门 id 批量取部门名称（20261106-chenweihua）。
+     *
+     * <p>存在的部门才进结果；已撤销（{@code del_flag != '0'}）或 id 不存在的部门<b>不会</b>出现，
+     * 由调用方决定如何处理缺失项——本端口刻意不返回「部门 123」这类自造名称，
+     * 因为界面显示的文字必须等于 sys_dept 的配置口径。
+     *
+     * @param deptIds 部门 id 集合，为空或 null 返回空 Map
+     * @return deptId -&gt; sys_dept.dept_name
+     */
+    Map<Long, String> mapNames(Collection<Long> deptIds);
 }

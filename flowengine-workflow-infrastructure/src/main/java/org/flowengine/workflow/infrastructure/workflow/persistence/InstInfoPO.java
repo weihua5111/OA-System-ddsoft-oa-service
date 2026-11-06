@@ -200,8 +200,13 @@ public class InstInfoPO {
         return this.name;
     }
 
-    /** Setter for deleteStatus with int parameter type for service compatibility */
-    public void setDeleteStatus(int deleteStatus) {
+    /**
+     * 删除状态 setter 必须用包装类型 Integer。
+     * 为什么：@Data 只要检测到同名方法就不再生成 setDeleteStatus(Integer)，这里若写成 int，
+     * 调用方传 null（新建实例尚未赋值时）会走自动拆箱 Integer.intValue() 直接抛 NPE，
+     * 整个发起流程接口返回 500。同理 status 也必须用 Integer。
+     */
+    public void setDeleteStatus(Integer deleteStatus) {
         this.deleteStatus = deleteStatus;
     }
 
@@ -267,7 +272,8 @@ public class InstInfoPO {
         return status;
     }
 
-    public void setStatus(int status) {
+    /** 同 setDeleteStatus：状态映射返回值可能为 null，用 Integer 避免自动拆箱 NPE */
+    public void setStatus(Integer status) {
         this.status = status;
     }
 

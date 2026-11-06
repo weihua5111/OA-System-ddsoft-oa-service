@@ -66,6 +66,13 @@ public class ImMessage implements Serializable {
     private String createBy;
     private LocalDateTime updateTime;
     private String updateBy;
+    /**
+     * 20261106-chenweihua：被@用户 ID 列表（仅群聊有值）。
+     * 与 im_message.at_user_ids（逗号串）互为映射，明细行在 im_message_mention。
+     */
+    private java.util.List<String> atUserIds;
+    /** 20261106-chenweihua：是否@所有人 */
+    private boolean atAll;
 
     public ImMessage() {}
 
@@ -133,6 +140,10 @@ public class ImMessage implements Serializable {
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
     public String getUpdateBy() { return updateBy; }
     public void setUpdateBy(String updateBy) { this.updateBy = updateBy; }
+    public java.util.List<String> getAtUserIds() { return atUserIds; }
+    public void setAtUserIds(java.util.List<String> atUserIds) { this.atUserIds = atUserIds; }
+    public boolean isAtAll() { return atAll; }
+    public void setAtAll(boolean atAll) { this.atAll = atAll; }
 
     /** P0-1新增：撤回时间 getter/setter */
     public LocalDateTime getWithdrawTime() { return withdrawTime; }

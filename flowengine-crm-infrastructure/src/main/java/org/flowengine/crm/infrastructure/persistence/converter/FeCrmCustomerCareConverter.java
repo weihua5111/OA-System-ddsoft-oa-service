@@ -28,6 +28,8 @@ public final class FeCrmCustomerCareConverter {
         entity.setCustomerName(po.getCustomerName());
         entity.setContactId(po.getContactId());
         entity.setContactName(po.getContactName());
+        entity.setOwnerId(po.getOwnerId());
+        entity.setDeptId(po.getDeptId());
         entity.setBirthday(po.getBirthday());
         entity.setCareType(po.getCareType());
         entity.setStatus(po.getStatus());
@@ -59,6 +61,8 @@ public final class FeCrmCustomerCareConverter {
         po.setCustomerName(entity.getCustomerName());
         po.setContactId(entity.getContactId());
         po.setContactName(entity.getContactName());
+        po.setOwnerId(entity.getOwnerId());
+        po.setDeptId(entity.getDeptId());
         po.setBirthday(entity.getBirthday());
         po.setCareType(entity.getCareType());
         po.setStatus(entity.getStatus());

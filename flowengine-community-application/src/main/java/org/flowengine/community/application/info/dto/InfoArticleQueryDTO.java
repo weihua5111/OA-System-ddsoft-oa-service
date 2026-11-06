@@ -31,6 +31,14 @@ public class InfoArticleQueryDTO {
     @Schema(description = "发布用户ID")
     private String userId;
 
+    /**
+     * 发布人姓名（模糊匹配，管理端筛选用）。
+     * <p>管理页筛选栏里有「发布人」输入框，此前后端没有对应条件，填什么都不起作用；
+     * 姓名取 sys_user.nick_name，与列表列展示同一来源。</p>
+     */
+    @Schema(description = "发布人姓名（模糊）")
+    private String userName;
+
     /** 审核状态：0待审 1通过 2拒绝（queryType=manage 时生效） */
     @Schema(description = "审核状态")
     private String auditStatus;
@@ -54,6 +62,24 @@ public class InfoArticleQueryDTO {
     /** 专题ID（专题详情页文章列表） */
     @Schema(description = "专题ID")
     private String special;
+
+    /**
+     * 阅读状态过滤：1=当前用户已读 0=未读 空=不限。
+     * <p>列表页顶部「未阅/已阅」tab 用，按 info_article_read 判定，只作用于当前登录用户。</p>
+     */
+    @Schema(description = "阅读状态过滤：1已读 0未读")
+    private String readFlag;
+
+    /** 收藏过滤：1=当前用户已收藏 0=未收藏 空=不限（列表页「收藏」tab 用） */
+    @Schema(description = "收藏过滤：1已收藏 0未收藏")
+    private String collectFlag;
+
+    /**
+     * 生效期过滤：1=已过生效结束时间 0=未过期（含长期有效） 空=不限。
+     * <p>过期判据是 end_date 早于当前时间；end_date 为空表示长期有效，不算过期。</p>
+     */
+    @Schema(description = "生效期过滤：1已过期 0未过期")
+    private String expiredFlag;
 
     /**
      * 查询类型：portal=门户（默认，仅可见已通过文章，且过滤发布可见范围）、

@@ -26,6 +26,11 @@ import java.time.LocalDateTime;
  * 不是业务动作本身。写流水报错时只记日志，不回滚转移 ——
  * 转移成功但没有流水，比转移失败但有流水更可接受：
  * 前者能靠日志补记，后者会让用户以为没转成而重复操作。
+ *
+ * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：归属流水按 customer_id 取数，
+ * 是客户详情页「归属变更」页签的数据源，可见性跟着客户走（客户列表已收敛）；
+ * 表里同时有 operator_id（谁转的）与 owner_id（转到谁名下），
+ * 任选一列收敛都会把「客户的历史归属链条」切成两截 —— 而这条链的价值恰恰在于完整。
  */
 @Slf4j
 @Service("crmCustomerOwnershipApplicationService")
@@ -100,7 +105,7 @@ public class CustomerOwnershipApplicationService {
             ownershipRepository.insert(entity);
         } catch (Exception e) {
             // 流水写不进去不能让主业务回滚：记录下来，靠日志补记
-            log.warn("[CMR·客户归属] 写入失败: customerId={}, action={}, 原因={}",
+            log.warn("[CRM·客户归属] 写入失败: customerId={}, action={}, 原因={}",
                     cmd.getCustomerId(), cmd.getActionType(), e.getMessage());
         }
     }
@@ -127,7 +132,7 @@ public class CustomerOwnershipApplicationService {
                 cmd.setDeptId(LoginHelper.getDeptId());
             }
         } catch (Exception e) {
-            log.warn("[CMR·客户归属] 取当前登录人失败，操作人留空: {}", e.getMessage());
+            log.warn("[CRM·客户归属] 取当前登录人失败，操作人留空: {}", e.getMessage());
         }
     }
 

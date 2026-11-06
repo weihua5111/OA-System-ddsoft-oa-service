@@ -28,6 +28,7 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.SocketException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -381,34 +382,39 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     // ========== 消息处理 ==========
 
     /**
+     * 20261106-chenweihua：WS 帧 → 发送命令，整帧一次映射。
+     *
+     * 原来这里是逐字段取值（content/contentType/会话对象/reply 五项），其余字段被静默丢弃，
+     * 实测后果有三条：
+     * 1. atUserIds/atAll 丢失 —— 同一条群消息 HTTP 发出去有 @、WS 发出去没有，
+     *    而前端在通道已连时优先走 WS，等于 @提及 在实时链路上没实现；
+     * 2. clientMsgId 丢失 —— 幂等键为空，重发会落两条；
+     * 3. fileName/fileSize/fileUrl/duration/extendData 丢失 —— 走 WS 的图片/文件/语音只有正文没有附件。
+     * 逐字段映射与 SendMessageCommand 之间没有任何编译期约束，加字段必然再漏一次，
+     * 所以改成按命令对象的契约整体反序列化（record 上已有 @JsonAlias 兼容 cid/replyCid 旧键名）。
+     *
+     * 两条不能省的归一：
+     * - 会话类型取分发时的 type，不给客户端自报的余地（toUserId 是群 ID 还是用户 ID 由此决定）；
+     * - fromId 一律覆盖成服务端会话态，报文里客户端自报的身份不采信。
+     */
+    private SendMessageCommand buildCommand(String userId, Map<String, Object> data, String chatType) {
+        Map<String, Object> payload = new HashMap<>(data);
+        payload.put("type", chatType);
+        payload.putIfAbsent("contentType", "TEXT");
+        Object toUserId = payload.get("toUserId");
+        if ((toUserId == null || String.valueOf(toUserId).isBlank()) && payload.get("groupId") != null) {
+            // 兼容只写 groupId 的历史 WS 客户端：原生 HTTP 契约里群会话对象同样落在 toUserId
+            payload.put("toUserId", String.valueOf(payload.get("groupId")));
+        }
+        return objectMapper.convertValue(payload, SendMessageCommand.class).withFromId(userId);
+    }
+
+    /**
      * 处理私聊消息
      */
     private void handleFriendMessage(String userId, Map<String, Object> data, WebSocketSession session) {
         try {
-            String content = getString(data, "content");
-            String contentType = getString(data, "contentType");
-            String toUserId = getString(data, "toUserId");
-            String replyMsgId = firstString(data, "replyMsgId", "replyCid");
-            String replyContent = getString(data, "replyContent");
-            if ((replyMsgId == null || replyMsgId.isBlank()) && data.get("replyInfo") instanceof Map<?, ?> replyInfo) {
-                Object rid = replyInfo.get("msgId");
-                if (rid == null) rid = replyInfo.get("cid");
-                if (rid != null) replyMsgId = String.valueOf(rid);
-                if (replyContent == null || replyContent.isBlank()) {
-                    Object rc = replyInfo.get("content");
-                    if (rc != null) replyContent = String.valueOf(rc);
-                }
-            }
-
-            SendMessageCommand command = SendMessageCommand.friendText(
-                    userId,
-                    toUserId,
-                    content,
-                    contentType,
-                    1,
-                    replyMsgId,
-                    replyContent
-            );
+            SendMessageCommand command = buildCommand(userId, data, ImPushTypeConstants.FRIEND);
             var result = messageService.sendMessage(command);
 
             String cid = result.getMsgId();
@@ -425,7 +431,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             ));
             session.sendMessage(new TextMessage(ack));
 
-            log.debug("[WS] 私聊消息处理完成: from={}, to={}, msgId={}", userId, toUserId, cid);
+            log.debug("[WS] 私聊消息处理完成: from={}, to={}, msgId={}", userId, command.toUserId(), cid);
         } catch (Exception e) {
             log.error("[WS] 私聊消息处理失败: {}", e.getMessage());
             sendError(session, "发送失败");
@@ -441,30 +447,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
      */
     private void handleGroupMessage(String userId, Map<String, Object> data, WebSocketSession session) {
         try {
-            String content = getString(data, "content");
-            String contentType = getString(data, "contentType");
-            String groupId = getString(data, "groupId");
-            String replyMsgId = firstString(data, "replyMsgId", "replyCid");
-            String replyContent = getString(data, "replyContent");
-            if ((replyMsgId == null || replyMsgId.isBlank()) && data.get("replyInfo") instanceof Map<?, ?> replyInfo) {
-                Object rid = replyInfo.get("msgId");
-                if (rid == null) rid = replyInfo.get("cid");
-                if (rid != null) replyMsgId = String.valueOf(rid);
-                if (replyContent == null || replyContent.isBlank()) {
-                    Object rc = replyInfo.get("content");
-                    if (rc != null) replyContent = String.valueOf(rc);
-                }
-            }
-
-            SendMessageCommand command = SendMessageCommand.groupText(
-                    userId,
-                    groupId,
-                    content,
-                    contentType,
-                    1,
-                    replyMsgId,
-                    replyContent
-            );
+            SendMessageCommand command = buildCommand(userId, data, ImPushTypeConstants.GROUP);
             var result = messageService.sendMessage(command);
 
             String cid = result.getMsgId();
@@ -481,7 +464,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             ));
             session.sendMessage(new TextMessage(ack));
 
-            log.debug("[WS] 群聊消息处理完成: from={}, group={}, msgId={}", userId, groupId, cid);
+            log.debug("[WS] 群聊消息处理完成: from={}, group={}, msgId={}", userId, command.toUserId(), cid);
         } catch (Exception e) {
             log.error("[WS] 群聊消息处理失败: {}", e.getMessage());
             sendError(session, "发送失败");

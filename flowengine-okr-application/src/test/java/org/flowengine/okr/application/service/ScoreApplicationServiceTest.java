@@ -2,6 +2,8 @@ package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.okr.application.support.OkrTestChangeRecorder;
+import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrScore;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
@@ -39,15 +41,18 @@ class ScoreApplicationServiceTest {
 
     private StubScoreRepository scoreRepo;
     private StubKeyResultRepository krRepo;
+    private OkrTestChangeRecorder changeTrace;
     private ScoreApplicationService service;
 
     @BeforeEach
     void setUp() {
         scoreRepo = new StubScoreRepository();
         krRepo = new StubKeyResultRepository();
+        changeTrace = new OkrTestChangeRecorder();
         // 20261010-chenweihua：本类测评分算法（零基线、两阶段、锁定终态），
         // 数据权限自身由 ScoreDataScopeTest 覆盖；这里用 ALL 档位避免干扰。
-        service = new ScoreApplicationService(scoreRepo, krRepo, Scopes.permissive());
+        service = new ScoreApplicationService(scoreRepo, krRepo, Scopes.permissive(),
+                changeTrace.recorder());
     }
 
     private FeOkrKeyResult kr(String start, String target, String current) {
@@ -395,6 +400,128 @@ class ScoreApplicationServiceTest {
 
             assertEquals(0, new BigDecimal("0.9").compareTo(total),
                     "只有 0.9 那条有权重，总分应为 0.9，实际：" + total);
+        }
+    }
+
+    @Nested
+    @Tag("dev")
+    @DisplayName("自动留痕（M6 改分留因 + M7）")
+    class ChangeTrace {
+
+        @Test
+        @Tag("dev")
+        @DisplayName("首次计算建议分留 create 一行")
+        void firstComputeTracedAsCreate() {
+            kr("0", "100", "80");
+
+            Long id = service.saveSuggest(200L);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("score", id);
+            assertEquals(1, rows.size());
+            assertEquals("create", rows.getFirst().getAction());
+            assertEquals("引擎计算建议分", rows.getFirst().getChangeReason());
+            assertEquals(100L, rows.getFirst().getCycleId().longValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("重算建议分留 update 行，且不重复插一条：一个 KR 只能有一条有效评分")
+        void recomputeTracedAsUpdate() {
+            kr("0", "100", "80");
+            Long id = service.saveSuggest(200L);
+            changeTrace.clear();
+
+            krRepo.byId.get(200L).setCurrentValue(new BigDecimal("100"));
+            Long sameId = service.saveSuggest(200L);
+
+            assertEquals(id, sameId);
+            assertEquals(1, scoreRepo.rows.size(), "重算必须走更新而不是再插一条");
+            assertTrue(changeTrace.fields("score", id).contains("suggestScore"),
+                    "实际留痕字段：" + changeTrace.fields("score", id));
+            assertEquals("重新计算引擎建议分", changeTrace.rowsFor("score", id).getFirst().getChangeReason());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("定稿留一行 finalScore，原因取改分原因")
+        void finalizeTracedWithAdjustReason() {
+            kr("0", "100", "80");
+            Long id = service.saveSuggest(200L);
+            changeTrace.clear();
+
+            service.finalizeScore(id, new BigDecimal("0.90"), "考虑超额完成部分", 9L);
+
+            FeOkrChangeLog row = changeTrace.rowsFor("score", id).getFirst();
+            assertEquals("update", row.getAction());
+            assertEquals("finalScore", row.getFieldName());
+            assertEquals("考虑超额完成部分", row.getChangeReason());
+            assertEquals("0.90", row.getAfterValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("改两次分留两行：评分列上的原因会被下一次覆盖，历史只能靠留痕")
+        void everyAdjustmentKeepsItsOwnRow() {
+            kr("0", "100", "80");
+            Long id = service.saveSuggest(200L);
+            changeTrace.clear();
+
+            service.finalizeScore(id, new BigDecimal("0.90"), "第一次：超额完成", 9L);
+            service.finalizeScore(id, new BigDecimal("0.70"), "第二次：复核后下调", 9L);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("score", id);
+            assertEquals(2, rows.size());
+            assertEquals("第一次：超额完成", rows.get(0).getChangeReason());
+            assertEquals("第二次：复核后下调", rows.get(1).getChangeReason());
+            assertEquals("0.90", rows.get(0).getAfterValue());
+            assertEquals("0.90", rows.get(1).getBeforeValue(), "第二行的前值必须接上第一行的后值");
+            // 评分行自身只剩最后一次的 adjustReason——这正是必须留痕的理由
+            assertEquals("第二次：复核后下调", scoreRepo.rows.getFirst().getAdjustReason());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("定稿分与建议分一致时原因写「人工定稿」，不留空")
+        void finalizeEqualSuggestStillHasReason() {
+            kr("0", "100", "80");
+            Long id = service.saveSuggest(200L);
+            changeTrace.clear();
+
+            service.finalizeScore(id, new BigDecimal("0.80"), null, 9L);
+
+            assertEquals("人工定稿（与建议分一致）", changeTrace.rowsFor("score", id).getFirst().getChangeReason());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("锁定留 lock 一行：动作要和「有人改了分」区分开")
+        void lockTracedAsLockAction() {
+            kr("0", "100", "80");
+            Long id = service.saveSuggest(200L);
+            service.finalizeScore(id, new BigDecimal("0.80"), null, 9L);
+            changeTrace.clear();
+
+            service.lock(id, 9L);
+
+            List<FeOkrChangeLog> rows = changeTrace.rowsFor("score", id);
+            assertEquals(1, rows.size());
+            assertEquals("lock", rows.getFirst().getAction());
+            assertEquals("\"1\"", rows.getFirst().getAfterValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("被锁定拦下的重算不留痕")
+        void rejectedRecomputeLeavesNoTrace() {
+            kr("0", "100", "80");
+            Long id = service.saveSuggest(200L);
+            service.finalizeScore(id, new BigDecimal("0.80"), null, 9L);
+            service.lock(id, 9L);
+            changeTrace.clear();
+
+            assertThrows(ServiceException.class, () -> service.saveSuggest(200L));
+
+            assertEquals(0, changeTrace.rowsFor("score", id).size());
         }
     }
 

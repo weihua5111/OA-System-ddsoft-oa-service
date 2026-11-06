@@ -1,5 +1,7 @@
 package org.flowengine.okr.domain.enums;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 /**
  * 中期干预的三选一决策（方案 §4 M5 第 3 项「三选一强制决策」）。
  * 20261010-chenweihua：为什么强制「三选一」而不是允许「继续观察」——
@@ -31,6 +33,7 @@ public enum InterventionTypeEnum {
         this.label = label;
     }
 
+    @JsonValue
     public String getCode() {
         return code;
     }

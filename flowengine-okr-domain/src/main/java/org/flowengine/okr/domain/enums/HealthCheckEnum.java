@@ -1,5 +1,7 @@
 package org.flowengine.okr.domain.enums;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 /**
  * 第 6 周健康检查结论（方案 §4 M5 第 2 项）。
  * 20261010-chenweihua：三档而非打分——健康检查的出口是「要不要强制干预」，
@@ -11,6 +13,11 @@ package org.flowengine.okr.domain.enums;
  *   <li>{@link #ATTENTION} 轻微落后，或进度尚可但信心度有风险 —— 需关注，暂不强制</li>
  *   <li>{@link #CRITICAL} 明显落后，或进度与信心度双低 —— 触发三选一强制决策</li>
  * </ul>
+ *
+ * <p>20261106-chenweihua：{@code @JsonValue} 让 HTTP 出参写 code（{@code critical}）而非常量名
+ * （{@code CRITICAL}）。本枚举会随 {@code InterventionItem.health} 直接下发，
+ * 而同一条链路的入参（信心度、状态流转）收的都是小写 code —— 两边用两套词汇，
+ * 前端就得在响应里认常量名、在请求里拼 code，是最容易接错的地方。
  */
 public enum HealthCheckEnum {
 
@@ -29,6 +36,7 @@ public enum HealthCheckEnum {
         this.label = label;
     }
 
+    @JsonValue
     public String getCode() {
         return code;
     }

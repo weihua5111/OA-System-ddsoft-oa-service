@@ -118,4 +118,16 @@ public class InfoReplyController {
         replyService.setElite(id, flag);
         return R.ok();
     }
+
+    /**
+     * 采纳/取消采纳最佳回复（flag: 1采纳 0取消）
+     * <p>
+     * 权限判定留在 Service：只有文章作者本人或内容管理员可采纳。
+     * 这里不加 isAdminOperator 前置拦截，否则会误伤「文章作者采纳自己文章下的回复」。
+     */
+    @PostMapping("/accept/{id}")
+    public R<Void> accept(@PathVariable Long id, @RequestParam String flag) {
+        replyService.setAccept(id, flag, LoginHelper.getUserIdStr());
+        return R.ok();
+    }
 }

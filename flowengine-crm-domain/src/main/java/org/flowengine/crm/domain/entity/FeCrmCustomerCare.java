@@ -46,6 +46,14 @@ public class FeCrmCustomerCare implements Serializable {
     /** 联系人姓名（冗余列） */
     private String contactName;
 
+    /** 归属人：冗余自关联客户的 owner_id，公海客户为空 */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long ownerId;
+
+    /** 归属部门：冗余自关联客户的 dept_id */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long deptId;
+
     /** 生日（存出生年月日，过期判定只取月与日） */
     private LocalDate birthday;
 

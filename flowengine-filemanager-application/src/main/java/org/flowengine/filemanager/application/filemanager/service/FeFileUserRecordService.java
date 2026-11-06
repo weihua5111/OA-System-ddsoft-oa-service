@@ -468,6 +468,10 @@ public class FeFileUserRecordService {
      * 列表每次都要重新 stat 一次，而侧栏 COUNT 只看库里的标记，于是出现
      * 「最近使用(5)、我的收藏(1)」点进去却是空列表。回写后计数与列表在同一次访问内一致
      * （前端在记录视图加载完成后强制刷新计数，见 oa-web filemanager/index.vue）。
+     *
+     * 20261106-陈伟华：软删除 / 孤儿记录已由 FeFileUserRecordMapper.xml 的
+     * record_visible_file 片段在 SQL 层统一过滤（计数与列表 include 同一片段），
+     * 因此这里只剩物理文件检测与回写；文件夹仅豁免磁盘检测，不再豁免删除态判断。
      */
     private List<Map<String, Object>> filterMissingFiles(List<Map<String, Object>> records) {
         if (records == null || records.isEmpty()) {

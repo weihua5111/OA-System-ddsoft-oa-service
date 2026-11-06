@@ -109,11 +109,6 @@ public interface ImMessageRepository {
     void deleteById(String msgId);
 
     /**
-     * 按会话软删除当前用户可见消息（不物理删除）
-     */
-    int softDeleteBySessionIdForUser(String sessionId, Long userId, String chatType);
-
-    /**
      * 统计用户未读消息数量
      */
     long countUnread(String userId);

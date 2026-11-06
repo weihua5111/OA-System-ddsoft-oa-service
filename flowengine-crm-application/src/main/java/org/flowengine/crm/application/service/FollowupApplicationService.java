@@ -7,6 +7,8 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.BizChangeLogCmd;
 import org.flowengine.crm.application.cmd.FollowupCmd;
+import org.flowengine.crm.application.support.CrmDataScopeResolver;
+import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
@@ -81,19 +83,21 @@ public class FollowupApplicationService {
     /**
      * 跟进记录分页。
      *
-     * <p>20261026-chenweihua：跟进记录不做归属收敛 ——
-     * 跟进表没有 owner_id 字段，「谁做的跟进」由 creator_id 表达，
-     * 按部门/负责人硬套会把「本部门全部跟进」这类正常查询也挡掉。
+     * <p>20261106-chenweihua（审计 C-2）：本表归属列叫 creator_id（谁做的跟进），
+     * 此前因为「没有 owner_id 这个列名」而整域没接口径，列表页全量可见。
+     * 口径写进 creatorId，与前端「按跟进人筛」是同一个条件；
+     * 带 bizId 时豁免 —— 那是客户/商机详情页里的跟进页签，看的是这个业务对象的全部跟进，
+     * 收敛到人会把同事记的跟进一起藏掉。
      */
     public PageResult<FeCrmFollowup> page(int pageNum, int pageSize, FollowupQuery query) {
         int size = pageSize <= 0 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
         int num = pageNum <= 0 ? 1 : pageNum;
-        return followupRepository.selectPage(num, size, query);
+        return followupRepository.selectPage(num, size, applyOwnerScope(query));
     }
 
     /** 跟进记录列表，条数受上限约束 */
     public List<FeCrmFollowup> list(FollowupQuery query) {
-        List<FeCrmFollowup> result = followupRepository.selectList(query);
+        List<FeCrmFollowup> result = followupRepository.selectList(applyOwnerScope(query));
         return result.size() > MAX_LIST_SIZE ? result.subList(0, MAX_LIST_SIZE) : result;
     }
 
@@ -288,6 +292,28 @@ public class FollowupApplicationService {
         }
     }
 
+    /**
+     * 列表数据权限收敛（契约 §2.2）。
+     *
+     * <p>归属槽用 creatorId —— 跟进表的「归谁」就是「谁做的跟进」，列名不叫 owner_id 但语义相同，
+     * 所以把口径写进这个已有列，而不是给表凭空补一列。
+     */
+    private FollowupQuery applyOwnerScope(FollowupQuery query) {
+        FollowupQuery effective = query == null ? new FollowupQuery() : query;
+        CrmDataScopeResolver.resolve(
+                effective.getScope(),
+                effective::getCreatorId,
+                effective::setCreatorId,
+                effective::getDeptId,
+                effective::setDeptId,
+                null,
+                null,
+                true,
+                true,
+                effective.getBizId() != null);
+        return effective;
+    }
+
     private FeCrmFollowup requireExists(Long id) {
         if (id == null) {
             throw new ServiceException("跟进记录 id 不能为空");
@@ -296,6 +322,10 @@ public class FollowupApplicationService {
         if (exist == null) {
             throw new ServiceException("跟进记录不存在或已删除");
         }
+        // 20261106-chenweihua（审计 C-2）：列表收敛之后，按 id 的单条操作必须同样收口
+        CrmScopeGuard.assertScope(exist, "跟进记录",
+                FeCrmFollowup::getId, FeCrmFollowup::getCreatorId, FeCrmFollowup::getDeptId,
+                null, null);
         return exist;
     }
 
