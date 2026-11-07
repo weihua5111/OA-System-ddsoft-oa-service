@@ -34,6 +34,7 @@ public final class FeOkrObjectiveConverter {
         entity.setProjectId(po.getProjectId());
         entity.setProjectNo(po.getProjectNo());
         entity.setIsPublic(po.getIsPublic());
+        entity.setAttachJson(po.getAttachJson());
         entity.setAbandonReason(po.getAbandonReason());
         entity.setSortOrder(po.getSortOrder());
         entity.setDelFlag(po.getDelFlag());
@@ -67,6 +68,7 @@ public final class FeOkrObjectiveConverter {
         po.setProjectId(entity.getProjectId());
         po.setProjectNo(entity.getProjectNo());
         po.setIsPublic(entity.getIsPublic());
+        po.setAttachJson(entity.getAttachJson());
         po.setAbandonReason(entity.getAbandonReason());
         po.setSortOrder(entity.getSortOrder());
         po.setDelFlag(entity.getDelFlag());

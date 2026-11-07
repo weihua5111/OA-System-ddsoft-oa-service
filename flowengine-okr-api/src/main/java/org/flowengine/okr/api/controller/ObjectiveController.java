@@ -131,6 +131,7 @@ public class ObjectiveController {
         objective.setProjectId(cmd.getProjectId());
         objective.setProjectNo(cmd.getProjectNo());
         objective.setIsPublic(cmd.getIsPublic());
+        objective.setAttachJson(cmd.getAttachJson());
         objective.setSortOrder(cmd.getSortOrder());
         return objective;
     }

@@ -79,6 +79,12 @@ public class FeOkrObjective implements Serializable {
     /** 1 公开墙可见 */
     private String isPublic;
 
+    /**
+     * 目标附件 JSON 数组：[{"ossId":"..","name":"文件名","url":"访问路径"}]。
+     * 20261107-chenweihua：附件不可变、无按附件反查需求，用文本列存 JSON，不单独建附件表。
+     */
+    private String attachJson;
+
     /** 放弃原因，状态置 abandoned 时必填 */
     private String abandonReason;
 

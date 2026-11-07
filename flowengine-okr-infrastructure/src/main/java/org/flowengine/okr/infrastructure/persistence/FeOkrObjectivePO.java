@@ -55,6 +55,10 @@ public class FeOkrObjectivePO {
 
     private String isPublic;
 
+    /** 目标附件 JSON 数组，列名 attach_json（20261107-chenweihua 新增） */
+    @TableField("attach_json")
+    private String attachJson;
+
     private String abandonReason;
 
     private Integer sortOrder;

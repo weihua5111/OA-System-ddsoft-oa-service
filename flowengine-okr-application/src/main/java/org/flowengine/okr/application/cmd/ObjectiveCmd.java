@@ -40,6 +40,12 @@ public class ObjectiveCmd implements Serializable {
 
     private String isPublic;
 
+    /**
+     * 目标附件 JSON 数组：[{"ossId":"..","name":"文件名","url":"访问路径"}]。
+     * 20261107-chenweihua：null = 未传、不修改既有附件；"[]" = 显式清空。
+     */
+    private String attachJson;
+
     private Integer sortOrder;
 
     /** 放弃原因（放弃动作时必填） */

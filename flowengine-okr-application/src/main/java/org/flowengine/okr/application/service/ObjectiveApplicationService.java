@@ -138,6 +138,11 @@ public class ObjectiveApplicationService {
         exist.setProjectId(objective.getProjectId());
         exist.setProjectNo(objective.getProjectNo());
         exist.setIsPublic(objective.getIsPublic());
+        // 20261107-chenweihua：null = 旧客户端没带该字段，保持既有附件不动；
+        // 空串或 "[]" 才是用户把附件全部删掉的显式清空。
+        if (objective.getAttachJson() != null) {
+            exist.setAttachJson(objective.getAttachJson());
+        }
         exist.setSortOrder(objective.getSortOrder());
         objectiveRepository.update(exist);
         changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
