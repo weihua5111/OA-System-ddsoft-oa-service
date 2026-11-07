@@ -31,14 +31,16 @@ public class WorkflowSearchController {
      * 全局搜索接口
      */
     @GetMapping
-    @Operation(summary = "全局搜索", description = "在所有模块中搜索关键词")
+    @Operation(summary = "全局搜索", description = "在所有模块中搜索关键词，支持分页")
     public R<SearchResultDTO> globalSearch(
             @Parameter(description = "搜索关键词") @RequestParam String keyword,
-            @Parameter(description = "搜索类型：all=全部, workflow=工作流, document=文档, task=任务, meeting=会议, project=项目, file=文件, user=用户, form=表单, note=笔记, contract=合同, notice=公告, community=社区") @RequestParam(required = false, defaultValue = "all") String searchType,
-            @Parameter(description = "当前用户ID（忽略，取登录态）") @RequestParam(required = false) String userId) {
+            @Parameter(description = "搜索类型：all=全部, workflow=流程, document=文档, task=任务, meeting=会议, project=项目, objective=目标, schedule=日程, file=文件, user=用户, form=表单, note=笔记, contract=合同, notice=公告, community=社区") @RequestParam(required = false, defaultValue = "all") String searchType,
+            @Parameter(description = "当前用户ID（忽略，取登录态）") @RequestParam(required = false) String userId,
+            @Parameter(description = "页码，从 1 开始") @RequestParam(required = false, defaultValue = "1") int pageNum,
+            @Parameter(description = "每页条数，上限 100") @RequestParam(required = false, defaultValue = "20") int pageSize) {
         // 20261017-R2B(R2-048)：忽略客户端 userId，统一取登录态，防读取/写入他人搜索历史
         String currentUserId = LoginHelper.getUserIdStr();
-        SearchResultDTO result = searchService.globalSearch(keyword, searchType, currentUserId);
+        SearchResultDTO result = searchService.globalSearch(keyword, searchType, currentUserId, pageNum, pageSize);
         return R.ok(result);
     }
 
