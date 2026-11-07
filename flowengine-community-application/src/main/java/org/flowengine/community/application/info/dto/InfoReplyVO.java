@@ -68,6 +68,9 @@ public class InfoReplyVO {
     /** 当前用户是否已点赞(0否 1是) */
     private String isZan;
 
+    /** 回复附件（JSON 数组文本，前端解析后渲染；为空表示无附件） */
+    private String fileUrls;
+
     /** 二级回复列表（一级回复携带） */
     private List<InfoReplyVO> replyChildren;
 }

@@ -358,6 +358,8 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         // 回复点赞数和当前用户是否已点赞（子查询取回）
         vo.setLikeNum(toInt(row.get("like_num")));
         vo.setIsZan(StrUtil.blankToDefault((String) row.get("is_zan"), "0"));
+        // 评论附件：JSON 数组文本原样下发，解析与文件名兜底由前端处理
+        vo.setFileUrls((String) row.get("file_urls"));
         return vo;
     }
 

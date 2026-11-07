@@ -61,4 +61,10 @@ public class InfoArticleReplyPO extends CommunityBasePO {
 
     /** 排序号(同级回复内生效) */
     private Integer sort;
+
+    /**
+     * 回复附件（JSON 数组文本：[{"name":"文件名","url":"/filemanager/2026-11/xxx.pdf"}]）。
+     * 20261107-chenweihua：评论附件落库，原样下发给前端解析渲染。
+     */
+    private String fileUrls;
 }

@@ -12,7 +12,7 @@
     <select id="selectReplyPage" resultType="java.util.Map">
         SELECT r.id, r.article_id, r.reply_id, r.user_id, r.user_name, r.user_photo,
                r.top_flag, r.top_date, r.elite_flag, r.elite_date,
-               r.audit_status, r.is_acception, r.sort,
+               r.audit_status, r.is_acception, r.sort, r.file_urls,
                r.create_by, r.create_time, r.update_time, r.del_flag, r.tenant_code,
                c.handler_reply_content,
                (SELECT COUNT(1) FROM info_article_reply_like rl
@@ -94,7 +94,7 @@
     <select id="selectReplyContent" resultType="java.util.Map">
         SELECT r.id, r.article_id, r.reply_id, r.user_id, r.user_name, r.user_photo,
                r.top_flag, r.top_date, r.elite_flag, r.elite_date,
-               r.audit_status, r.is_acception, r.sort,
+               r.audit_status, r.is_acception, r.sort, r.file_urls,
                r.create_by, r.create_time, r.update_time, r.del_flag, r.tenant_code,
                c.handler_reply_content,
                (SELECT COUNT(1) FROM info_article_reply_like rl
