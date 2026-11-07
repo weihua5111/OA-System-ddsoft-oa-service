@@ -185,12 +185,23 @@
             <artifactId>flowengine-avue-api</artifactId>
             <type>jar</type>
         </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-avue-application</artifactId>
-            <type>jar</type>
-        </dependency>
-        <!-- 20261007-chenweihua：综合预约服务系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-avue-application</artifactId>
+                <type>jar</type>
+            </dependency>
+            <!-- 20261107-chenweihua：超级表单配置（api 传递依赖 application，显式声明保证反应堆顺序） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-super-form-api</artifactId>
+                <type>jar</type>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-super-form-application</artifactId>
+                <type>jar</type>
+            </dependency>
+            <!-- 20261007-chenweihua：综合预约服务系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-reservation-api</artifactId>
