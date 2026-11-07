@@ -59,6 +59,14 @@ public class FeOkrObjectivePO {
     @TableField("attach_json")
     private String attachJson;
 
+    /** 参与人 JSON 数组，列名 participant_json（20261107-chenweihua 新增） */
+    @TableField("participant_json")
+    private String participantJson;
+
+    /** 抄送人 JSON 数组，列名 cc_json（20261107-chenweihua 新增） */
+    @TableField("cc_json")
+    private String ccJson;
+
     private String abandonReason;
 
     private Integer sortOrder;

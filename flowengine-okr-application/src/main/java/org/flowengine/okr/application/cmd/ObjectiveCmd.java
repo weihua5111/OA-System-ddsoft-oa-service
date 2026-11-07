@@ -46,6 +46,18 @@ public class ObjectiveCmd implements Serializable {
      */
     private String attachJson;
 
+    /**
+     * 参与人 JSON 数组：[{"id":"..","name":".."}]。
+     * 20261107-chenweihua：null = 未传、不修改既有参与人；"[]" = 显式清空。
+     */
+    private String participantJson;
+
+    /**
+     * 抄送人 JSON 数组：[{"id":"..","name":".."}]。
+     * 20261107-chenweihua：null = 未传、不修改既有抄送人；"[]" = 显式清空。
+     */
+    private String ccJson;
+
     private Integer sortOrder;
 
     /** 放弃原因（放弃动作时必填） */

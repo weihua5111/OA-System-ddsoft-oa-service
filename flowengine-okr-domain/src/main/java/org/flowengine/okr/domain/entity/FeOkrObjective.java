@@ -85,6 +85,19 @@ public class FeOkrObjective implements Serializable {
      */
     private String attachJson;
 
+    /**
+     * 参与人 JSON 数组：[{"id":"用户id","name":"姓名"}]。
+     * 20261107-chenweihua：与附件同一形态的文本列。参与人可新建该目标下的 KR，
+     * 写权限判定在服务层解析本字段，不额外建关联表。
+     */
+    private String participantJson;
+
+    /**
+     * 抄送人 JSON 数组：[{"id":"用户id","name":"姓名"}]。
+     * 20261107-chenweihua：仅接收通知，不参与协作、不获得写权限。
+     */
+    private String ccJson;
+
     /** 放弃原因，状态置 abandoned 时必填 */
     private String abandonReason;
 

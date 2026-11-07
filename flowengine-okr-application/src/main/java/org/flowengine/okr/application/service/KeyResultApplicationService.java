@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
@@ -21,6 +22,7 @@ import org.flowengine.okr.domain.service.ScoringEngine;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
+import org.flowengine.okr.application.support.OkrPeopleJson;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,6 +75,9 @@ public class KeyResultApplicationService {
         if (objective == null) {
             throw new ServiceException("目标不存在或已删除");
         }
+        // 20261107-chenweihua：只有目标负责人或目标参与人可以新建 KR。
+        // 前端按同一口径隐藏入口，但前端隐藏不是权限——直接调接口也必须被这道闸门拦住。
+        assertCanCreateKr(objective);
         // 归档只读：KR 挂在目标上，目标挂在周期上，写之前必须一路问到周期状态
         assertCycleWritable(requireCycle(objective.getCycleId()));
         // 周期继承自目标，避免 KR 与 O 分属不同周期造成统计口径分裂
@@ -332,6 +337,25 @@ public class KeyResultApplicationService {
                 && kr.getTargetValue().compareTo(kr.getStartValue()) < 0) {
             throw new ServiceException("正向指标的目标值应大于基线值，请检查方向或数值");
         }
+    }
+
+    /**
+     * 新建 KR 的写权限：目标负责人，或目标参与人名单里的人。
+     *
+     * <p>20261107-chenweihua：抄送人不在放行范围内——抄送只负责通知，不承担写责任。
+     * 参与人名单存在目标表的 participant_json 文本列里，解析交给 {@link OkrPeopleJson}，
+     * 保证「列表隐藏入口」与「接口闸门」只有一处口径。
+     */
+    private void assertCanCreateKr(FeOkrObjective objective) {
+        Long currentUserId = LoginHelper.getUserId();
+        if (currentUserId == null) {
+            throw new ServiceException("未获取到登录用户，无法新建关键结果");
+        }
+        if (currentUserId.equals(objective.getOwnerId())
+                || OkrPeopleJson.containsUser(objective.getParticipantJson(), currentUserId)) {
+            return;
+        }
+        throw new ServiceException("仅目标负责人或参与人可以新建关键结果");
     }
 
     /** 按三值推算进度（内部调用，永不用外部传入的 progress） */

@@ -143,6 +143,14 @@ public class ObjectiveApplicationService {
         if (objective.getAttachJson() != null) {
             exist.setAttachJson(objective.getAttachJson());
         }
+        // 20261107-chenweihua：参与人/抄送人与附件同一覆盖语义——null 表示未传，
+        // "[]" 表示用户清空名单；直接置 null 会把编辑标题这类无关操作顺手清空名单。
+        if (objective.getParticipantJson() != null) {
+            exist.setParticipantJson(objective.getParticipantJson());
+        }
+        if (objective.getCcJson() != null) {
+            exist.setCcJson(objective.getCcJson());
+        }
         exist.setSortOrder(objective.getSortOrder());
         objectiveRepository.update(exist);
         changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
