@@ -262,7 +262,8 @@ class ChainDataScopeTest {
         @Override
         public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
                 int pageNum, int pageSize, Long cycleId, Long ownerId, Long deptId,
-                String status, String keyword) {
+                String status, String keyword,
+                Long scopeUserId, java.util.Collection<Long> collaboratorObjectiveIds) {
             return org.flowengine.okr.domain.common.PageResult.of(List.copyOf(rows),
                     (long) rows.size(), pageNum, pageSize);
         }

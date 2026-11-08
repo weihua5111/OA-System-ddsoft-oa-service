@@ -68,6 +68,25 @@ import java.util.stream.Collectors;
     @Value("${flowengine.workflow.start-authority.empty-policy:deny}")
     private String emptyAuthPolicy;
 
+    /**
+     * 20261107-chenweihua-单次扫描已部署定义的上限（条）。
+     *
+     * <p>为什么必须有上限：{@code latestVersion().list()} 是无界查询，流程定义随版本迭代
+     * 只增不减，最终会把整张 act_re_procdef 拉进内存再在应用层分页——列表接口的耗时和堆占用
+     * 随历史数据线性增长，且不影响单页 20 行的体验，属于典型的「今天没问题、明天忽然很慢」。
+     *
+     * <p>为什么不能直接改成 Flowable 分页（listPage(sum, size)）：本接口返回前要按
+     * fe_wf_model 反查过滤「孤儿 deployment」和「软删 model」，过滤后行数不等于 Flowable 的
+     * count，DB 层分页会让某些页空着、某些页少几条。要做到真正精确分页，必须把
+     * fe_wf_model 的关联下推到 SQL —— Flowable 的 ProcessDefinitionQuery 不支持 join，
+     * 那是接口层重构（新写一条 act_re_procdef ⋈ fe_wf_model 的分页查询），不在本次范围。
+     *
+     * <p>取值推导：单页 20 行、列表页最多翻到第 25 页（500 行）即可覆盖日常操作；
+     * 2000 条留 4 倍余量，同时把最坏情况的内存占用锁在可控量级。超过上限时按前 2000 条
+     * 分页并 WARN，行为可预期（有界但可能不全），而不是无界扫描。
+     */
+    private static final int MAX_PROC_DEF_SCAN = 2000;
+
     public List<ProcessDefinitionVO> getDefinitionList(Long cateid) {
         List<ProcInfoPO> list;
         if (cateid != null) {
@@ -341,8 +360,14 @@ import java.util.stream.Collectors;
                                                        Integer page, Integer size) {
         Set<String> deployedModelKeys = new HashSet<>();
         try {
+            // 20261107-chenweihua：这里只为拿「已部署 modelKey 集合」做排除，同样不能无界扫描
+            // （理由见 MAX_PROC_DEF_SCAN 注释）。超上限时集合不全，表现为少量本该被排除的
+            // 草稿行会在列表里多出现一次，属可接受的降级，由 WARN 留痕。
             List<ProcessDefinition> deployed = repositoryService.createProcessDefinitionQuery()
-                    .latestVersion().list();
+                    .latestVersion().listPage(0, MAX_PROC_DEF_SCAN);
+            if (deployed.size() >= MAX_PROC_DEF_SCAN) {
+                log.warn("[listDrafts] 已部署流程定义达到扫描上限 {} 条，草稿排除集合可能不全", MAX_PROC_DEF_SCAN);
+            }
             for (ProcessDefinition def : deployed) {
                 if (def.getKey() != null && !def.getKey().isBlank()) {
                     deployedModelKeys.add(def.getKey());
@@ -465,9 +490,6 @@ import java.util.stream.Collectors;
             } else {
                 dto.setStatus("draft");
             }
-            log.info("【buildDrafts 20260804-debug】model.id={}, modelKey={}, model.categoryId={}, hasCategory={}",
-                    model.getId(), model.getModelKey(), model.getCategoryId(),
-                    model.getCategoryId() != null && categoryByIdMap.containsKey(model.getCategoryId()));
             if (model.getCategoryId() != null) {
                 CategoryPO category = categoryByIdMap.get(model.getCategoryId());
                 if (category != null) {
@@ -744,7 +766,11 @@ import java.util.stream.Collectors;
         if (keyword != null && !keyword.isBlank()) {
             query.processDefinitionNameLike("%" + keyword + "%");
         }
-        List<ProcessDefinition> definitions = query.latestVersion().list();
+        // 20261107-chenweihua：有界扫描，理由与降级行为见 MAX_PROC_DEF_SCAN 注释。
+        List<ProcessDefinition> definitions = query.latestVersion().listPage(0, MAX_PROC_DEF_SCAN);
+        if (definitions.size() >= MAX_PROC_DEF_SCAN) {
+            log.warn("[listPublished] 已部署流程定义达到扫描上限 {} 条，列表可能不完整", MAX_PROC_DEF_SCAN);
+        }
         List<ProcessDefinitionDTO> all = buildPublished(definitions, categoryId);
         fillDeptFields(all);
         fillCreatorNames(all);

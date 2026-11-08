@@ -105,15 +105,31 @@ public class FeOkrObjectiveRepositoryImpl implements FeOkrObjectiveRepository {
 
     @Override
     public PageResult<FeOkrObjective> selectPage(int pageNum, int pageSize, Long cycleId, Long ownerId,
-                                                   Long deptId, String status, String keyword) {
+                                                   Long deptId, String status, String keyword,
+                                                   Long scopeUserId, Collection<Long> collaboratorObjectiveIds) {
+        boolean hasCollaborator = collaboratorObjectiveIds != null && !collaboratorObjectiveIds.isEmpty();
         LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED)
                 .eq(cycleId != null, FeOkrObjectivePO::getCycleId, cycleId)
                 .eq(ownerId != null, FeOkrObjectivePO::getOwnerId, ownerId)
-                .eq(deptId != null, FeOkrObjectivePO::getDeptId, deptId)
                 .eq(StringUtils.isNotBlank(status), FeOkrObjectivePO::getStatus, status)
-                .like(StringUtils.isNotBlank(keyword), FeOkrObjectivePO::getTitle, keyword)
-                .orderByAsc(FeOkrObjectivePO::getLevel)
+                .like(StringUtils.isNotBlank(keyword), FeOkrObjectivePO::getTitle, keyword);
+        // 20261107-chenweihua：SELF 档位按「本人负责 或 协作」收窄。
+        // 必须用 and(w -> ...) 把 OR 收在组内，否则 OR 会扩散到 cycleId 等其它条件上，
+        // 结果变成「跨周期 / 跨状态」全量命中——这是 MyBatis-Plus 条件构造最常见的坑。
+        // ⚠️ 部门过滤保持纯 eq 不参与 OR：用户显式筛选了部门，就不该把别的部门的协作目标混进来。
+        if (scopeUserId != null) {
+            wrapper.and(w -> {
+                w.eq(FeOkrObjectivePO::getOwnerId, scopeUserId);
+                if (hasCollaborator) {
+                    w.or().in(FeOkrObjectivePO::getId, collaboratorObjectiveIds);
+                }
+            });
+        }
+        if (deptId != null) {
+            wrapper.eq(FeOkrObjectivePO::getDeptId, deptId);
+        }
+        wrapper.orderByAsc(FeOkrObjectivePO::getLevel)
                 .orderByAsc(FeOkrObjectivePO::getSortOrder)
                 .orderByDesc(FeOkrObjectivePO::getId);
         Page<FeOkrObjectivePO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);

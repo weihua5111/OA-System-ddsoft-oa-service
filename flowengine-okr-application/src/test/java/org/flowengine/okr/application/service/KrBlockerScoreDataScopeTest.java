@@ -383,10 +383,16 @@ class KrBlockerScoreDataScopeTest {
 
         @Override
         public PageResult<FeOkrObjective> selectPage(int pageNum, int pageSize, Long cycleId, Long ownerId,
-                                                      Long deptId, String status, String keyword) {
+                                                      Long deptId, String status, String keyword,
+                                                      Long scopeUserId,
+                                                      java.util.Collection<Long> collaboratorObjectiveIds) {
             List<FeOkrObjective> f = rows.stream()
                     .filter(o -> cycleId == null || cycleId.equals(o.getCycleId()))
                     .filter(o -> ownerId == null || ownerId.equals(o.getOwnerId()))
+                    // 20261107-chenweihua：SELF 档位下 (owner = 我 OR id ∈ 我协作的目标)，
+                    // 少了这支 OR，「协作人可看」在本类里就是死代码
+                    .filter(o -> scopeUserId == null || scopeUserId.equals(o.getOwnerId())
+                            || (collaboratorObjectiveIds != null && collaboratorObjectiveIds.contains(o.getId())))
                     .filter(o -> deptId == null || deptId.equals(o.getDeptId()))
                     .toList();
             return PageResult.of(f, (long) f.size(), pageNum, pageSize);

@@ -22,6 +22,12 @@ public class CalendarEvent {
     private String color;
     private Boolean allDay;
     private String recurrenceRule;
+    /** 20261107 新增：日程内容（富文本 HTML，展示端需净化） */
+    private String richContent;
+    /** 20261107 新增：日程附件 JSON：[{"ossId","name","url"}] */
+    private String attachJson;
+    /** 20261107 新增：重复明细 JSON（每周星期/每月按日或第几周周几/每年按月日、周几、季度日） */
+    private String recurrenceDetail;
     private Long sourceId;
     private String sourceType;
     private String createBy;
@@ -82,6 +88,12 @@ public class CalendarEvent {
     public void setAllDay(Boolean allDay) { this.allDay = allDay; }
     public String getRecurrenceRule() { return recurrenceRule; }
     public void setRecurrenceRule(String recurrenceRule) { this.recurrenceRule = recurrenceRule; }
+    public String getRichContent() { return richContent; }
+    public void setRichContent(String richContent) { this.richContent = richContent; }
+    public String getAttachJson() { return attachJson; }
+    public void setAttachJson(String attachJson) { this.attachJson = attachJson; }
+    public String getRecurrenceDetail() { return recurrenceDetail; }
+    public void setRecurrenceDetail(String recurrenceDetail) { this.recurrenceDetail = recurrenceDetail; }
     public Long getSourceId() { return sourceId; }
     public void setSourceId(Long sourceId) { this.sourceId = sourceId; }
     public String getSourceType() { return sourceType; }

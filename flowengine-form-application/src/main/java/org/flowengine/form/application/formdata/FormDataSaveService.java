@@ -483,6 +483,25 @@ public class FormDataSaveService {
     @Transactional
     public SaveResult saveStandalone(String formKey, int version, Map<String, Object> formData,
                                      boolean isDraft, String operator) {
+        return saveStandalone(formKey, version, formData, isDraft, operator, null);
+    }
+
+    /**
+     * 脱离流程的表单数据写入（可指定业务键）。
+     *
+     * <p><b>20261108-chenweihua 新增重载</b>：超级表单实例的主表表单数据需要用
+     * <b>约定的固定 bizKey</b>（形如 {@code superform:{instanceId}}）落库——
+     * 实例表只存这一个 bizKey，之后靠它回读与更新这一行。原 5 参版本内部自己生成
+     * {@code standalone:{uuid}}，调用方拿不到"我要指定键"的能力。</p>
+     *
+     * <p>bizKey 为空时行为与原方法完全一致（生成 standalone 键），因此
+     * 原方法只是本方法的薄封装，两条路径共用同一份写入逻辑。</p>
+     *
+     * @param specifiedBizKey 业务键；为空则自动生成
+     */
+    @Transactional
+    public SaveResult saveStandalone(String formKey, int version, Map<String, Object> formData,
+                                     boolean isDraft, String operator, String specifiedBizKey) {
         SaveResult result = new SaveResult();
         result.formKey = formKey;
         result.formVersion = version;
@@ -530,7 +549,11 @@ public class FormDataSaveService {
 
         // ③ 系统列：⚠️ 绝不设置 inst_id / step_id / proc_id / task_id —— 保持 NULL，
         //    这正是"数据可脱离流程实例存在"的体现，也与 F4.4 放宽 NOT NULL 配套。
-        String bizKey = BizKeyGenerator.standalone();
+        //    20261108-chenweihua：调用方指定 bizKey 时用它，为空才生成 standalone 键
+        //    （超级表单实例靠约定的固定键回读这一行，见 saveStandalone 的重载说明）。
+        String bizKey = specifiedBizKey == null || specifiedBizKey.isBlank()
+                ? BizKeyGenerator.standalone()
+                : specifiedBizKey.trim();
         bizData.put("biz_key", bizKey);
         bizData.put("form_key", safeKey);
         bizData.put("form_version", version);

@@ -8,6 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.oa.project.dto.CalendarEventQueryDTO;
 import org.flowengine.admin.application.oa.project.dto.CalendarEventSaveRequest;
 import org.flowengine.admin.application.oa.project.dto.CalendarEventVO;
+import org.flowengine.admin.application.oa.project.dto.CalendarReplySaveRequest;
+import org.flowengine.admin.application.oa.project.dto.CalendarReplyVO;
 import org.flowengine.admin.application.oa.project.service.OaCalendarAppService;
 import org.flowengine.common.result.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
@@ -74,5 +76,21 @@ public class OaCalendarController {
             @Parameter(description = "事件ID") @PathVariable String id) {
         calendarAppService.deleteEvent(LoginHelper.getUserId(), id);
         return R.ok("删除成功");
+    }
+
+    @GetMapping("/events/{id}/replies")
+    @Operation(summary = "查询工作情况回复", description = "日程详情页时间轴；所有者与协同人可读，按时间正序")
+    public R<List<CalendarReplyVO>> listReplies(
+            @Parameter(description = "事件ID") @PathVariable String id) {
+        return R.ok(calendarAppService.listReplies(LoginHelper.getUserId(), id));
+    }
+
+    @PostMapping("/events/{id}/replies")
+    @Operation(summary = "新增工作情况回复",
+        description = "内容+状态+附件+@人员；被@人员自动成为协同人（等同时分享），仅所有者与协同人可回复")
+    public R<CalendarReplyVO> addReply(
+            @Parameter(description = "事件ID") @PathVariable String id,
+            @RequestBody CalendarReplySaveRequest request) {
+        return R.ok("回复成功", calendarAppService.addReply(LoginHelper.getUserId(), id, request));
     }
 }

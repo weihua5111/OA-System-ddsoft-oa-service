@@ -275,7 +275,9 @@ class StatDataScopeTest {
             @Override public List<FeOkrObjective> selectByCycleAndDept(Long c, Collection<Long> d) { return List.of(); }
             @Override public List<FeOkrObjective> selectByParentId(Long p) { return List.of(); }
             @Override public PageResult<FeOkrObjective> selectPage(int p, int s, Long c, Long ow,
-                                                                   Long d, String st, String kw) {
+                                                                   Long d, String st, String kw,
+                                                                   Long scopeUserId,
+                                                                   Collection<Long> collaboratorObjectiveIds) {
                 return PageResult.empty(p, s);
             }
             @Override public Long insert(FeOkrObjective o) { return o.getId(); }

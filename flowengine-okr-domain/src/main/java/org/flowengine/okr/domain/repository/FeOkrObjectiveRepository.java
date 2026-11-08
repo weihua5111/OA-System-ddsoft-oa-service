@@ -30,9 +30,19 @@ public interface FeOkrObjectiveRepository {
     /** 查直接子目标 */
     List<FeOkrObjective> selectByParentId(Long parentId);
 
-    /** 分页查询，可按周期/负责人/状态过滤 */
+    /**
+     * 分页查询，可按周期/负责人/状态过滤。
+     *
+     * <p>20261107-chenweihua 追加两个数据范围参数，用于「协作人可查看」：
+     * <ul>
+     *   <li>{@code scopeUserId}：非空表示 SELF 档位，按「本人负责 <b>或</b> 协作」收窄；</li>
+     *   <li>{@code collaboratorObjectiveIds}：调用方预先算好的协作目标集合，仅与
+     *       {@code scopeUserId} 组合成 OR；部门过滤保持纯 eq（用户显式筛部门时不应混入别的部门目标）。</li>
+     * </ul>
+     */
     PageResult<FeOkrObjective> selectPage(int pageNum, int pageSize, Long cycleId, Long ownerId,
-                                           Long deptId, String status, String keyword);
+                                           Long deptId, String status, String keyword,
+                                           Long scopeUserId, Collection<Long> collaboratorObjectiveIds);
 
     /** 新增，返回主键 */
     Long insert(FeOkrObjective objective);

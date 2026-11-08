@@ -14,6 +14,8 @@ import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
 import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.flowengine.okr.domain.repository.FeOkrObjectiveCollaboratorRepository;
+import org.flowengine.okr.domain.repository.FeOkrObjectiveReplyRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.service.ProgressCalculator;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -47,6 +50,12 @@ public class ObjectiveApplicationService {
     private final FeOkrObjectiveRepository objectiveRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrCycleRepository cycleRepository;
+    /**
+     * 20261107-chenweihua：协作人与回复都挂在目标上，但都不属于目标表本身，
+     * 因此在应用层组合维护（目标删除时级联软删），不把两张关联表塞进目标仓储。
+     */
+    private final FeOkrObjectiveCollaboratorRepository collaboratorRepository;
+    private final FeOkrObjectiveReplyRepository replyRepository;
     private final OkrDataScopeResolver dataScopeResolver;
     private final OkrChangeRecorder changeRecorder;
 
@@ -102,6 +111,11 @@ public class ObjectiveApplicationService {
             objective.setProgress(0);
         }
         Long id = objectiveRepository.insert(objective);
+        // 20261107-chenweihua：协作人是目标的附属关系，必须与目标在同一事务内落库；
+        // null 视为「未传、不设置」，空数组由前端显式提交以清空。
+        if (objective.getCollaboratorIds() != null) {
+            collaboratorRepository.replace(id, objective.getCollaboratorIds());
+        }
         changeRecorder.recordCreate(OkrChangeRecorder.TYPE_OBJECTIVE, id, objective.getCycleId(),
                 objective, null);
         return id;
@@ -153,6 +167,11 @@ public class ObjectiveApplicationService {
         }
         exist.setSortOrder(objective.getSortOrder());
         objectiveRepository.update(exist);
+        // 20261107-chenweihua：协作人全量覆盖（编辑弹框总是提交完整名单）；
+        // null 表示旧客户端未带该字段，保持既有协作人不动，避免「改标题顺手清空协作人」。
+        if (objective.getCollaboratorIds() != null) {
+            collaboratorRepository.replace(exist.getId(), objective.getCollaboratorIds());
+        }
         changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
                 exist.getCycleId(), before, exist, null);
     }
@@ -198,10 +217,14 @@ public class ObjectiveApplicationService {
         // 用户会看到一条点进去就报错的目标，且报错理由是「无权」——比看不到更令人困惑。
         boolean readable = isPublic(exist)
                 || scope.allowsDept(exist.getDeptId())
-                || scope.allowsOwner(exist.getOwnerId());
+                || scope.allowsOwner(exist.getOwnerId())
+                // 20261107-chenweihua：协作人是第四类可见对象——只读参与，不承担 owner 责任
+                || (scope.userId() != null && collaboratorRepository.exists(exist.getId(), scope.userId()));
         if (!readable) {
             throw new ServiceException("无权访问该目标：超出你的数据可见范围");
         }
+        // 协作人名单随详情一次返回，前端直接展示，不必再打第二个接口
+        exist.setCollaboratorIds(collaboratorRepository.selectUserIdsByObjectiveId(exist.getId()));
         return exist;
     }
 
@@ -222,10 +245,19 @@ public class ObjectiveApplicationService {
         }
         List<FeOkrObjective> all = objectiveRepository.selectByCycleId(cycleId);
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        // 20261107-chenweihua：可见性判定只认「当前用户是否在该目标的协作人名单里」，
+        // 不能用「该目标有没有协作人」——后者会让所有带协作人的目标对全公司可见。
+        // 展示用的协作人名单另用一次批量查询回填，避免逐条查询的 N+1。
+        Set<Long> myCollaboratorObjectiveIds = new HashSet<>(
+                scope.userId() == null ? List.of() : collaboratorRepository.selectObjectiveIdsByUserId(scope.userId()));
+        Map<Long, List<Long>> collaboratorMap = collaboratorRepository.selectUserIdsByObjectiveIds(
+                all.stream().map(FeOkrObjective::getId).toList());
         // 公开墙上的目标（is_public='1'）对全公司可见，这是方案 §4 M10 明确要求的例外，
         // 因此不能简单按部门一刀切——否则公开墙就永远看不到别的部门的目标
         return all.stream()
-                .filter(o -> isPublic(o) || scope.allowsDept(o.getDeptId()) || scope.allowsOwner(o.getOwnerId()))
+                .filter(o -> isPublic(o) || scope.allowsDept(o.getDeptId()) || scope.allowsOwner(o.getOwnerId())
+                        || myCollaboratorObjectiveIds.contains(o.getId()))
+                .peek(o -> o.setCollaboratorIds(collaboratorMap.getOrDefault(o.getId(), List.of())))
                 .toList();
     }
 
@@ -248,9 +280,15 @@ public class ObjectiveApplicationService {
             // 明确「查不到」而不是「不过滤」——这两者在 SQL 层只差一个 if，风险却相反
             return PageResult.empty(pageNum, pageSize);
         }
-        // SELF 档位：ownerId 强制成当前用户，否则调用方传别人的 id 就绕过了「仅本人」
+        // 20261107-chenweihua：SELF 档位不再把 ownerId 强制成当前用户后直接下推 SQL，
+        // 否则「我协作的目标」会被 owner_id 条件整条排除。改为传 scopeUserId，
+        // 由仓储构造 (owner_id = 我 OR id IN 我的协作目标) 的嵌套 OR 组。
+        Long scopeUserId = null;
+        List<Long> myCollaboratorObjectiveIds = List.of();
         if (scope.scope() == OkrDataScopeEnum.SELF && scope.userId() != null) {
-            ownerId = scope.userId();
+            scopeUserId = scope.userId();
+            ownerId = null;
+            myCollaboratorObjectiveIds = collaboratorRepository.selectObjectiveIdsByUserId(scope.userId());
         }
         // DEPT 档位：收窄部门。调用方没指定时用「我可见的全部部门」，
         // 这与「不传就不限」是两回事——后者会把跨部门数据一并返回
@@ -259,14 +297,34 @@ public class ObjectiveApplicationService {
             if (deptId == null) {
                 // 不传部门时无法用单个 deptId 表达「多个可见部门」，
                 // 退化为按可见部门白名单在内存里过滤（见 listByCycle 同口径）
-                return narrowPageByDepts(pageNum, pageSize, cycleId, ownerId, status, keyword, scope);
+                List<Long> collaboratorIds = scope.userId() == null
+                        ? List.of()
+                        : collaboratorRepository.selectObjectiveIdsByUserId(scope.userId());
+                return narrowPageByDepts(pageNum, pageSize, cycleId, ownerId, status, keyword, scope, collaboratorIds);
             }
             if (!scope.deptIds().contains(deptId)) {
                 return PageResult.empty(pageNum, pageSize);
             }
         }
-        return objectiveRepository.selectPage(pageNum, pageSize, cycleId, ownerId,
-                effectiveDeptId, status, keyword);
+        PageResult<FeOkrObjective> result = objectiveRepository.selectPage(pageNum, pageSize, cycleId, ownerId,
+                effectiveDeptId, status, keyword, scopeUserId, myCollaboratorObjectiveIds);
+        fillCollaborators(result.getRows());
+        return result;
+    }
+
+    /**
+     * 批量回填协作人名单（仅内存字段），列表渲染不再逐条查询。
+     * 20261107-chenweihua：分页 rows 通常几十条，一次 IN 查询即可。
+     */
+    private void fillCollaborators(List<FeOkrObjective> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return;
+        }
+        Map<Long, List<Long>> map = collaboratorRepository.selectUserIdsByObjectiveIds(
+                rows.stream().map(FeOkrObjective::getId).toList());
+        for (FeOkrObjective row : rows) {
+            row.setCollaboratorIds(map.getOrDefault(row.getId(), List.of()));
+        }
     }
 
     /**
@@ -279,11 +337,15 @@ public class ObjectiveApplicationService {
      */
     private PageResult<FeOkrObjective> narrowPageByDepts(int pageNum, int pageSize, Long cycleId,
                                                           Long ownerId, String status, String keyword,
-                                                          OkrDataScopeApplier scope) {
+                                                          OkrDataScopeApplier scope,
+                                                          Collection<Long> myCollaboratorObjectiveIds) {
         List<FeOkrObjective> visible = pageAllForScope(cycleId, ownerId, status, keyword).stream()
-                .filter(o -> scope.allowsDept(o.getDeptId()))
+                // 20261107-chenweihua：协作人与「可见部门」是并列关系，任一命中即可见
+                .filter(o -> scope.allowsDept(o.getDeptId()) || myCollaboratorObjectiveIds.contains(o.getId()))
                 .toList();
-        return slice(visible, pageNum, pageSize);
+        PageResult<FeOkrObjective> result = slice(visible, pageNum, pageSize);
+        fillCollaborators(result.getRows());
+        return result;
     }
 
     /** 取某周期内符合非部门条件的全部目标（供内存分页使用） */
@@ -327,6 +389,9 @@ public class ObjectiveApplicationService {
             throw new ServiceException("该目标下还有 " + children.size() + " 条关键结果，请先处理后再删除");
         }
         objectiveRepository.deleteById(id);
+        // 20261107-chenweihua：目标删除时级联软删两张附属表，避免留下指向已删目标的孤儿协作人/回复
+        collaboratorRepository.replace(id, List.of());
+        replyRepository.deleteByObjectiveId(id);
         changeRecorder.recordDelete(OkrChangeRecorder.TYPE_OBJECTIVE, id, exist.getCycleId(), exist, null);
     }
 

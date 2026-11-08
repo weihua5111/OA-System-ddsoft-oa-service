@@ -435,7 +435,8 @@ class KeyResultApplicationServiceTest {
         @Override public List<FeOkrObjective> selectByCycleAndDept(Long cycleId, java.util.Collection<Long> deptIds) { return List.of(); }
         @Override public List<FeOkrObjective> selectByParentId(Long parentId) { return List.of(); }
         @Override public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
-                int p, int s, Long c, Long ow, Long d, String st, String kw) {
+                int p, int s, Long c, Long ow, Long d, String st, String kw,
+                Long scopeUserId, java.util.Collection<Long> collaboratorObjectiveIds) {
             return org.flowengine.okr.domain.common.PageResult.empty(p, s);
         }
         @Override public Long insert(FeOkrObjective o) { store.add(o); return o.getId(); }

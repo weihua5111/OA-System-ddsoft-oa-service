@@ -65,7 +65,9 @@ public class SuperFormConfigController {
     @PostMapping
     public R<String> add(@RequestBody SuperFormConfig entity) {
         Long id = superFormConfigService.insert(entity);
-        return R.ok(String.valueOf(id));
+        // 20261108-chenweihua: 必须走双参重载。R 有 ok(String msg) 这个「只设 msg、data 留 null」
+        // 的重载，直接 R.ok(String.valueOf(id)) 会命中它 —— ID 被塞进 msg，前端从 data 取不到新配置 ID。
+        return R.ok("创建成功", String.valueOf(id));
     }
 
     /**

@@ -379,7 +379,9 @@ class CheckinTaskInterventionDataScopeTest {
         @Override
         public PageResult<FeOkrObjective> selectPage(int pageNum, int pageSize, Long cycleId,
                                                       Long ownerId, Long deptId, String status,
-                                                      String keyword) {
+                                                      String keyword,
+                                                      Long scopeUserId,
+                                                      java.util.Collection<Long> collaboratorObjectiveIds) {
             return PageResult.of(List.copyOf(rows), (long) rows.size(), pageNum, pageSize);
         }
 

@@ -3,6 +3,7 @@ package org.flowengine.community.domain.repository.oa;
 import org.flowengine.community.domain.model.oa.calendar.CalendarEvent;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +16,14 @@ import java.util.Optional;
 public interface CalendarEventRepository {
 
     Optional<CalendarEvent> findById(String id);
+
+    /**
+     * 按 id 集合批量查询未删除事件。
+     *
+     * <p>协同人可见性场景：先按 user_id 从协同人表反查 event_id 集合，
+     * 再一次性把日程装载出来（避免逐条 findById）。</p>
+     */
+    List<CalendarEvent> findByIds(Collection<Long> ids);
 
     List<CalendarEvent> findByUserId(String userId);
 

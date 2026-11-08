@@ -3,6 +3,7 @@ package org.flowengine.okr.application.service;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.application.support.OkrTestChangeRecorder;
+import org.flowengine.okr.application.support.OkrTestRelationRepos;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
@@ -72,8 +73,11 @@ class OkrDataScopeWiringTest {
     }
 
     private ObjectiveApplicationService build(OkrDataScopeResolver resolver) {
+        // 20261107-chenweihua：协作人与回复只在目标自身的协作链路有意义，
+        // 本组测的是「数据权限有没有接线」，注入空实现即可。
         return new ObjectiveApplicationService(objectiveRepository, new KeyResultStub(),
-                cycleRepository, resolver, new OkrTestChangeRecorder().recorder());
+                cycleRepository, OkrTestRelationRepos.emptyCollaborators(),
+                OkrTestRelationRepos.emptyReplies(), resolver, new OkrTestChangeRecorder().recorder());
     }
 
     private FeOkrObjective objective(Long id, Long deptId, String isPublic, Long ownerId) {
@@ -256,12 +260,18 @@ class OkrDataScopeWiringTest {
             return store.stream().filter(o -> parentId.equals(o.getParentId())).toList();
         }
         @Override public PageResult<FeOkrObjective> selectPage(int p, int s, Long c, Long ow,
-                                                               Long d, String st, String kw) {
+                                                               Long d, String st, String kw,
+                                                               Long scopeUserId,
+                                                               Collection<Long> collaboratorObjectiveIds) {
             // 桩必须复刻仓库的过滤语义，否则「分页收窄」这类用例会假绿：
             // 无论传什么 deptId 都返回全部，断言就看不出服务有没有真的把条件传下去。
+            // 20261107-chenweihua：SELF 档位改由 (owner = 我 OR id ∈ 我协作的目标) 表达，
+            // 这里省掉 OR 分支，「协作人可看」就永远不会被本组测试验证。
             List<FeOkrObjective> rows = store.stream()
                     .filter(o -> c == null || c.equals(o.getCycleId()))
                     .filter(o -> ow == null || ow.equals(o.getOwnerId()))
+                    .filter(o -> scopeUserId == null || scopeUserId.equals(o.getOwnerId())
+                            || (collaboratorObjectiveIds != null && collaboratorObjectiveIds.contains(o.getId())))
                     .filter(o -> d == null || d.equals(o.getDeptId()))
                     .filter(o -> st == null || st.equals(o.getStatus()))
                     .filter(o -> kw == null || (o.getTitle() != null && o.getTitle().contains(kw)))

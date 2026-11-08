@@ -2,6 +2,7 @@ package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.application.support.OkrTestChangeRecorder;
+import org.flowengine.okr.application.support.OkrTestRelationRepos;
 import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
@@ -54,8 +55,10 @@ class ObjectiveApplicationServiceTest {
         // 数据权限不该干扰它们，故注入一个 ALL 档位的 Resolver——
         // 相当于「有全公司权限的人」，这是写路径的常规前提。
         // 数据权限自身的接线由 OkrDataScopeWiringTest 单独覆盖。
+        // 20261107-chenweihua：写路径不涉及协作人与回复两张关联表，注入空实现即可。
         service = new ObjectiveApplicationService(objectiveRepository, keyResultRepository,
-                cycleRepository, Scopes.permissive(), changeTrace.recorder());
+                cycleRepository, OkrTestRelationRepos.emptyCollaborators(),
+                OkrTestRelationRepos.emptyReplies(), Scopes.permissive(), changeTrace.recorder());
     }
 
     private org.flowengine.okr.domain.entity.FeOkrCycle newCycle(Long id) {
@@ -484,7 +487,9 @@ class ObjectiveApplicationServiceTest {
             return store.stream().filter(o -> parentId.equals(o.getParentId())).toList();
         }
         @Override public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
-                int p, int s, Long c, Long ow, Long d, String st, String kw) {
+                int p, int s, Long c, Long ow, Long d, String st, String kw,
+                Long scopeUserId, java.util.Collection<Long> collaboratorObjectiveIds) {
+            // 本类只测写路径，分页不看过滤条件（与原实现一致），两个范围参数不参与计算
             return org.flowengine.okr.domain.common.PageResult.of(List.copyOf(store), store.size(), p, s);
         }
         @Override public Long insert(FeOkrObjective o) {

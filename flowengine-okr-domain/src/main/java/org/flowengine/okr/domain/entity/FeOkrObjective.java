@@ -10,6 +10,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * OKR 目标 O。
@@ -97,6 +98,13 @@ public class FeOkrObjective implements Serializable {
      * 20261107-chenweihua：仅接收通知，不参与协作、不获得写权限。
      */
     private String ccJson;
+
+    /**
+     * 协作人用户 id 列表（<b>仅内存</b>，无对应表列）。
+     * 20261107-chenweihua：入参从 ObjectiveCmd 带过来、出参由服务层按目标批量回填。
+     * 真实关联落在 fe_okr_objective_collaborator，本字段只用于一次请求内传递，不映射数据库列。
+     */
+    private transient List<Long> collaboratorIds;
 
     /** 放弃原因，状态置 abandoned 时必填 */
     private String abandonReason;

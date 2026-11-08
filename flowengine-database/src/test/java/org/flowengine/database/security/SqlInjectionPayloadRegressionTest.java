@@ -6,7 +6,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -45,12 +48,20 @@ class SqlInjectionPayloadRegressionTest {
             "'/\" onerror=\"alert(1)",
     };
 
+    /**
+     * 注解属性只能写编译期常量，String[] 变量不能直接放进 {@code @ValueSource}，
+     * 因此以方法供给的形式复用同一份审计 payload 清单。
+     */
+    static List<String> injectionIdentifiers() {
+        return List.of(INJECTION_IDENTIFIERS);
+    }
+
     @Nested
     @DisplayName("① 标识符入口（表名/列名）—— 注入串必须被拒绝而非放行")
     class IdentifierEntry {
 
         @ParameterizedTest(name = "拒绝 {0}")
-        @ValueSource(strings = INJECTION_IDENTIFIERS)
+        @MethodSource("org.flowengine.database.security.SqlInjectionPayloadRegressionTest#injectionIdentifiers")
         @DisplayName("🔴 审计点名的 ' OR 1=1-- 及变体全部拒绝")
         void injectionIdentifier_rejected(String payload) {
             assertThrows(ServiceException.class,

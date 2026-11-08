@@ -144,7 +144,9 @@ class TeamApplicationServiceTest {
 
         @Override
         public PageResult<FeOkrObjective> selectPage(int pageNum, int pageSize, Long cycleId, Long ownerId,
-                                                     Long deptId, String status, String keyword) {
+                                                     Long deptId, String status, String keyword,
+                                                     Long scopeUserId,
+                                                     java.util.Collection<Long> collaboratorObjectiveIds) {
             return PageResult.of(List.of(), 0L, pageNum, pageSize);
         }
 

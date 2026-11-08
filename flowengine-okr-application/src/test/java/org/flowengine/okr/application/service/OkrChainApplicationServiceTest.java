@@ -256,7 +256,8 @@ class OkrChainApplicationServiceTest {
         @Override
         public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
                 int pageNum, int pageSize, Long cycleId, Long ownerId,
-                Long deptId, String status, String keyword) {
+                Long deptId, String status, String keyword,
+                Long scopeUserId, java.util.Collection<Long> collaboratorObjectiveIds) {
             return org.flowengine.okr.domain.common.PageResult.of(
                     new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
         }

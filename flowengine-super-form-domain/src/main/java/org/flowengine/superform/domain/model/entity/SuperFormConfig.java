@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * <p>
  * 对应数据库表 super_form_config，用于把「主表表单(formDesign) + 选择表格(avue_config)」
  * 两个既有模块按业务语义组合成一个可复用的超级表单实例。
- * 配置项（主表表单 / 标题字段 / 折叠字段 / 选择表格 / 绑定业务）仅落库引用 ID、字段名与业务编码，
+ * 配置项（主表表单 / 标题字段 / 折叠字段 / 搜索字段 / 列表字段 / 选择表格 / 绑定业务）仅落库引用 ID、字段名与业务编码，
  * 展示层名称由前端用各自的下拉数据源反查，避免跨域仓储耦合。
  *
  * 20261107-chenweihua：本类为新增超级表单配置模块实体，表结构见
@@ -48,11 +48,62 @@ public class SuperFormConfig implements Serializable {
     /** 折叠字段：取自主表表单的字段名列表（多选，逗号分隔，/admin/formDesign/getFormFields） */
     private String collapseField;
 
+    /**
+     * 搜索字段：取自主表表单的控件标题列表（多选，逗号分隔）
+     * <p>
+     * 决定实例列表页除固定「标题」外还有哪些字段可搜；为空表示只支持标题搜索。
+     */
+    private String searchField;
+
+    /**
+     * 列表字段：取自主表表单的控件标题列表（多选，逗号分隔）
+     * <p>
+     * 决定实例列表页除固定「标题」外还展示哪些业务列；为空表示列表只有标题列。
+     */
+    private String listField;
+
     /** 选择表格：绑定的 avue_config 配置 ID 列表（多选，逗号分隔，/avue/config 列表） */
     private String tableId;
 
     /** 绑定业务：业务类型编码列表（多选，逗号分隔；task=任务 schedule=日程 goal=目标 info=信息文章） */
     private String bindBusiness;
+
+    /**
+     * 实例详情页顶部的标题栏是否显示（1显示 0不显示）。
+     * <p>
+     * 20261108-chenweihua：浏览器批注要求「标题栏是否显示」做成配置开关，
+     * 关掉时详情页不渲染标题那一行（表单、页签、评论区照常）。
+     */
+    private String showTitle;
+
+    /**
+     * 是否开启评论（1开启 0关闭）。
+     * <p>
+     * 20261108-chenweihua：关闭后实例详情页不渲染评论区，评论接口也应拒绝写入。
+     */
+    private String commentEnabled;
+
+    /**
+     * 评论标签（逗号分隔）：发表评论时的下拉选项。
+     * <p>
+     * 20261108-chenweihua：标签由配置维护，实例详情页评论区按它渲染下拉。
+     */
+    private String commentTags;
+
+    /**
+     * 默认协作人（用户 ID 逗号分隔）。
+     * <p>
+     * 20261108-chenweihua：新建实例时带入实例，之后可在实例上单独调整。
+     */
+    private String defaultCollaborator;
+
+    /**
+     * 默认负责人（用户 ID）。
+     * <p>
+     * 20261108-chenweihua：为空时新建实例的负责人就是创建人（默认新建人），
+     * 配置里指定了才用配置的人。
+     */
+    private String defaultOwner;
 
     /** 状态（0正常 1停用） */
     private String status;

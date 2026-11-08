@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * 目标创建/更新入参。
@@ -59,6 +60,13 @@ public class ObjectiveCmd implements Serializable {
     private String ccJson;
 
     private Integer sortOrder;
+
+    /**
+     * 协作人用户 id 列表。
+     * 20261107-chenweihua：null = 未传、不修改既有协作人；空数组 = 显式清空。
+     * 具体是「覆盖还是保留」由前端语义决定（编辑弹框总是提交完整名单，故传 null 的场景只有旧客户端）。
+     */
+    private List<Long> collaboratorIds;
 
     /** 放弃原因（放弃动作时必填） */
     private String abandonReason;

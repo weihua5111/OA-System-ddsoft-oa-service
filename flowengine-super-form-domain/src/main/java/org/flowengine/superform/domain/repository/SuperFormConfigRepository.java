@@ -20,6 +20,14 @@ public interface SuperFormConfigRepository {
     /** 根据ID查询 */
     SuperFormConfig selectById(Long id);
 
+    /**
+     * 批量根据ID查询
+     * <p>
+     * 列表页要回填每行所属配置名称，配置可能跨多个——一次批量取回，
+     * 不做逐行查询。
+     */
+    List<SuperFormConfig> selectByIds(List<Long> ids);
+
     /** 新增 */
     int insert(SuperFormConfig entity);
 

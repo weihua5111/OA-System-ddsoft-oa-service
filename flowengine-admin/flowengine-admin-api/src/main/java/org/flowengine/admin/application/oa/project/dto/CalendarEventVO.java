@@ -5,6 +5,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 20261106-chenweihua-个人日历事件视图
@@ -76,4 +77,20 @@ public class CalendarEventVO implements Serializable {
 
     @Schema(description = "更新时间")
     private String updateTime;
+
+    /** 20261107 新增：协同人（重复事件的每一次发生都会带同一份名单，前端按序列展示） */
+    @Schema(description = "协同人列表")
+    private List<CalendarCollaboratorRef> collaborators;
+
+    /** 20261107 新增：日程内容（富文本 HTML） */
+    @Schema(description = "日程内容（富文本HTML）")
+    private String richContent;
+
+    /** 20261107 新增：日程附件 */
+    @Schema(description = "日程附件列表")
+    private List<CalendarAttachmentDTO> attachments;
+
+    /** 20261107 新增：重复明细（对象结构，前端直接渲染联动项） */
+    @Schema(description = "重复明细")
+    private CalendarRecurrenceDetailDTO recurrenceDetail;
 }

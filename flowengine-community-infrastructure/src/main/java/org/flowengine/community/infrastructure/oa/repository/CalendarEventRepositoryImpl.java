@@ -10,6 +10,8 @@ import org.flowengine.community.infrastructure.oa.persistence.CalendarEventPO;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -30,6 +32,14 @@ public class CalendarEventRepositoryImpl implements CalendarEventRepository {
     public Optional<CalendarEvent> findById(String id) {
         CalendarEventPO po = eventMapper.selectById(Long.valueOf(id));
         return Optional.ofNullable(po).map(this::toDomain);
+    }
+
+    @Override
+    public List<CalendarEvent> findByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return eventMapper.selectBatchIds(ids).stream().map(this::toDomain).collect(Collectors.toList());
     }
 
     @Override
@@ -125,6 +135,9 @@ public class CalendarEventRepositoryImpl implements CalendarEventRepository {
                 .set(CalendarEventPO::getColor, po.getColor())
                 .set(CalendarEventPO::getAllDay, po.getAllDay())
                 .set(CalendarEventPO::getRecurrenceRule, po.getRecurrenceRule())
+                .set(CalendarEventPO::getRichContent, po.getRichContent())
+                .set(CalendarEventPO::getAttachJson, po.getAttachJson())
+                .set(CalendarEventPO::getRecurrenceDetail, po.getRecurrenceDetail())
                 .set(CalendarEventPO::getUpdateBy, po.getUpdateBy())
                 .set(CalendarEventPO::getUpdateTime, po.getUpdateTime());
             eventMapper.update(null, wrapper);
@@ -187,6 +200,9 @@ public class CalendarEventRepositoryImpl implements CalendarEventRepository {
         event.setColor(po.getColor());
         event.setAllDay(po.getAllDay());
         event.setRecurrenceRule(po.getRecurrenceRule());
+        event.setRichContent(po.getRichContent());
+        event.setAttachJson(po.getAttachJson());
+        event.setRecurrenceDetail(po.getRecurrenceDetail());
         event.setSourceId(po.getSourceId());
         event.setSourceType(po.getSourceType());
         event.setCreateBy(po.getCreateBy());
@@ -213,6 +229,9 @@ public class CalendarEventRepositoryImpl implements CalendarEventRepository {
         po.setColor(event.getColor());
         po.setAllDay(event.getAllDay());
         po.setRecurrenceRule(event.getRecurrenceRule());
+        po.setRichContent(event.getRichContent());
+        po.setAttachJson(event.getAttachJson());
+        po.setRecurrenceDetail(event.getRecurrenceDetail());
         po.setSourceId(event.getSourceId());
         po.setSourceType(event.getSourceType());
         po.setCreateBy(event.getCreateBy());

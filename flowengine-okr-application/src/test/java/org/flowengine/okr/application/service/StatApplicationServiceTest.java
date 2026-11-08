@@ -420,7 +420,9 @@ class StatApplicationServiceTest {
             return byId.values().stream().filter(o -> parentId.equals(o.getParentId())).toList();
         }
         @Override public PageResult<FeOkrObjective> selectPage(int p, int s, Long c, Long o, Long d,
-                                                               String st, String kw) {
+                                                               String st, String kw,
+                                                               Long scopeUserId,
+                                                               java.util.Collection<Long> collaboratorObjectiveIds) {
             return PageResult.empty(p, s);
         }
         @Override public Long insert(FeOkrObjective o) { byId.put(o.getId(), o); return o.getId(); }

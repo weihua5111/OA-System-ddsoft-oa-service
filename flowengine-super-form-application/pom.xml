@@ -33,6 +33,43 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
+        <!-- 20261108-chenweihua：超级表单实例跨域读写的业务域依赖。
+             只引各域的 application / domain 层，不引 infrastructure（ArchUnit R4）。 -->
+        <!-- 主表表单数据读写：复用 formDesign 的物理表与独立保存能力 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-form-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <!-- 超级表格的列定义来源：avue 配置 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-avue-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <!-- 任务 tab -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-oaproject-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <!-- 目标 tab -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-okr-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <!-- 信息文章 tab + 日程 tab（社区域提供文章服务与日程仓储） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-community-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-community-domain</artifactId>
+            <version>6.0.0</version>
+        </dependency>
         <!-- 统一响应格式 -->
         <dependency>
             <groupId>org.flowengine</groupId>

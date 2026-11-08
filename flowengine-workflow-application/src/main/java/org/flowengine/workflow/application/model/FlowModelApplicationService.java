@@ -311,7 +311,8 @@ public class FlowModelApplicationService {
             // 判断 content 是 BPMN XML 还是 Flowable 编辑器 JSON
             String trimmed = content.trim();
             if (trimmed.startsWith("<?xml") || trimmed.startsWith("<definitions") || trimmed.startsWith("<bpmn:definitions")) {
-                // 是 XML：写入 bpmn_xml 字段（部署源）
+                // 是 XML：先做良构性校验再写库（部署源一旦是坏 XML，两个编辑器都打不开）
+                assertWellFormedXml(trimmed, id);
                 xmlToWrite = content;
             } else {
                 // 是 Flowable 编辑器 JSON：写入 model_editor_json 字段（bpmn.js 渲染用）
@@ -1938,18 +1939,44 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
     }
 
     /**
+     * 保存前的 XML 良构性校验（真正的 SAX 解析，不是标签名配对）。
+     * <p>为什么要加：前端曾用 "<$1></$1>" 处理自闭合标签，而 $1 里连带属性一起捕获，
+     * 产出 {@code <bpmn:userTask id="A" name="B" ></bpmn:userTask id="A" name="B" >}
+     * 这种带属性的闭标签。语法非法但"标签名能配上"，粗粒度自检照样通过，
+     * 于是一路写进库，bpmn-js 与 Flowable 双双报 closing tag mismatch，
+     * 只能手工订正数据。宁可这次保存失败并给出具体行号，也不让坏 XML 落库。
+     */
+    private void assertWellFormedXml(String xml, Long modelId) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setNamespaceAware(true);
+            // 安全基线：与 extractFirstUserTaskIdFromXml 一致，禁止 DTD 与外部实体（防 XXE）
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            builder.parse(new org.xml.sax.InputSource(new StringReader(xml)));
+        } catch (Exception e) {
+            log.warn("[saveXml] BPMN XML 良构性校验失败，拒绝入库: modelId={}, err={}", modelId, e.getMessage());
+            throw new WorkflowBusinessException("BPMN XML 格式非法，已拒绝保存：" + e.getMessage());
+        }
+    }
+
+    /**
      * 将 BPMN XML 中所有自闭合的任务节点和 Flowable 扩展标签改为显式闭合。
      * bpmn-js 18.21.0 + moddle-xml 会将无子元素的 UserTask/ServiceTask 等序列化为
      * 自闭合标签 &lt;bpmn:userTask .../&gt;，但 Flowable XML parser 要求必须配对闭合。
      *
-     * <p>regex 关键：[^/]* 捕获属性（匹配到 / 为止），避免属性值中的 > 干扰。
-     * 正确: <(bpmn:userTask)([^/]*)/> → <$1$2></$1>  （属性不重复）
-     * 错误: <(bpmn:userTask ...)/>  → <$1></$1>    （属性跑到闭标签里，XML 损坏）
+     * <p>属性段必须用 {@code [^>]*}，不能用历史上的 {@code [^/]*}：
+     * {@code [^/]} 允许匹配 '&gt;' 与换行，正则会从 {@code <bpmn:process ...>} 一路吃穿到
+     * 下一个自闭合标签的 '/&gt;'，产出 {@code <bpmn:startEvent ...></bpmn:process>} 这种错配闭标签，
+     * bpmn-js 与 Flowable 都会报 closing tag mismatch（曾导致库里多条模型永久打不开）。
+     * 限定 {@code [^>]} 后只在单个标签内匹配，重复执行幂等。
      */
     private static String fixSelfClosingTags(String xml) {
         String result = xml
-                .replaceAll("<(bpmn:[a-zA-Z]+)([^/]*)/>", "<$1$2></$1>")
-                .replaceAll("<(flowable:[a-zA-Z]+)([^/]*)/>", "<$1$2></$1>");
+                .replaceAll("<(bpmn:[a-zA-Z]+)([^>]*)/>", "<$1$2></$1>")
+                .replaceAll("<(flowable:[a-zA-Z]+)([^>]*)/>", "<$1$2></$1>");
         return result;
     }
 

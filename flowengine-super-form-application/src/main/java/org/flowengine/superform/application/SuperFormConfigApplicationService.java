@@ -54,6 +54,13 @@ public class SuperFormConfigApplicationService {
         if (StringUtils.isBlank(entity.getStatus())) {
             entity.setStatus("0");
         }
+        // 20261108-chenweihua：标题栏显示与评论默认开启（浏览器批注要求默认开）
+        if (StringUtils.isBlank(entity.getShowTitle())) {
+            entity.setShowTitle("1");
+        }
+        if (StringUtils.isBlank(entity.getCommentEnabled())) {
+            entity.setCommentEnabled("1");
+        }
         superFormConfigRepository.insert(entity);
         return entity.getId();
     }
@@ -84,11 +91,34 @@ public class SuperFormConfigApplicationService {
         if (entity.getCollapseField() != null) {
             existing.setCollapseField(entity.getCollapseField());
         }
+        if (entity.getSearchField() != null) {
+            existing.setSearchField(entity.getSearchField());
+        }
+        if (entity.getListField() != null) {
+            existing.setListField(entity.getListField());
+        }
         if (entity.getTableId() != null) {
             existing.setTableId(entity.getTableId());
         }
         if (entity.getBindBusiness() != null) {
             existing.setBindBusiness(entity.getBindBusiness());
+        }
+        // 20261108-chenweihua：协作相关的开关与名单都允许「清空」，
+        //   所以按 null 判断而不是 isNotBlank —— 否则把评论标签清空后保存不掉。
+        if (entity.getShowTitle() != null) {
+            existing.setShowTitle(entity.getShowTitle());
+        }
+        if (entity.getCommentEnabled() != null) {
+            existing.setCommentEnabled(entity.getCommentEnabled());
+        }
+        if (entity.getCommentTags() != null) {
+            existing.setCommentTags(entity.getCommentTags());
+        }
+        if (entity.getDefaultCollaborator() != null) {
+            existing.setDefaultCollaborator(entity.getDefaultCollaborator());
+        }
+        if (entity.getDefaultOwner() != null) {
+            existing.setDefaultOwner(entity.getDefaultOwner());
         }
         if (StringUtils.isNotBlank(entity.getStatus())) {
             existing.setStatus(entity.getStatus());

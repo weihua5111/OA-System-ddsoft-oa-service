@@ -54,6 +54,18 @@ public class CalendarEventPO extends OaBasePO {
     @TableField("recurrence_rule")
     private String recurrenceRule;
 
+    /** 20261107 新增：日程内容（富文本 HTML，TEXT 列） */
+    @TableField("rich_content")
+    private String richContent;
+
+    /** 20261107 新增：日程附件 JSON 文本 [{"ossId","name","url"}] */
+    @TableField("attach_json")
+    private String attachJson;
+
+    /** 20261107 新增：重复明细 JSON 文本（每周/每月/每年联动选择结果） */
+    @TableField("recurrence_detail")
+    private String recurrenceDetail;
+
     @TableField("source_id")
     private Long sourceId;
 

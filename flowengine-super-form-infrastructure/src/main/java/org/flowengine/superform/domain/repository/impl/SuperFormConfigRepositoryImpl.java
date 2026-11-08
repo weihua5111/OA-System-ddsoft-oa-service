@@ -40,7 +40,8 @@ public class SuperFormConfigRepositoryImpl implements SuperFormConfigRepository 
         LambdaQueryWrapper<SuperFormConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.select(
                 SuperFormConfig::getId, SuperFormConfig::getConfigName, SuperFormConfig::getMainFormId,
-                SuperFormConfig::getTitleField, SuperFormConfig::getCollapseField, SuperFormConfig::getTableId,
+                SuperFormConfig::getTitleField, SuperFormConfig::getCollapseField,
+                SuperFormConfig::getSearchField, SuperFormConfig::getListField, SuperFormConfig::getTableId,
                 SuperFormConfig::getStatus, SuperFormConfig::getCreateBy, SuperFormConfig::getCreateTime,
                 SuperFormConfig::getUpdateBy, SuperFormConfig::getUpdateTime);
         // 仅查询未删除记录（防御性条件，即使 @TableLogic 未生效也能保证数据正确）
@@ -63,6 +64,17 @@ public class SuperFormConfigRepositoryImpl implements SuperFormConfigRepository 
         wrapper.eq(SuperFormConfig::getId, id)
                .eq(SuperFormConfig::getDelFlag, NOT_DELETED);
         return superFormConfigMapper.selectOne(wrapper);
+    }
+
+    @Override
+    public List<SuperFormConfig> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<SuperFormConfig> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(SuperFormConfig::getId, ids)
+               .eq(SuperFormConfig::getDelFlag, NOT_DELETED);
+        return superFormConfigMapper.selectList(wrapper);
     }
 
     @Override

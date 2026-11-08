@@ -1,0 +1,121 @@
+package org.flowengine.superform.application.form;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.utils.StringUtils;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 主表表单的字段索引（标题 → 字段 ID）
+ * <p>
+ * 超级表单配置里的「标题字段」「折叠字段」存的是**控件标题**（如「子表单」「日期」），
+ * 而不是 form-create 的字段 ID（形如 F4gims4mhg8vabc）：
+ * 配置页的字段下拉就是用 title 当 value 存下来的。
+ * <p>
+ * 因此这里把表单规则树展平，建立「标题 → 字段 ID」的映射：
+ * <ul>
+ *   <li>标题会重复（同一个表单里可以有两个「日期」），取**第一个**匹配项；</li>
+ *   <li>字段可能嵌套在 group 里（group 的 props.rule 是子规则数组），要递归展平；</li>
+ *   <li>配置里也允许直接写字段 ID，两种写法都认。</li>
+ * </ul>
+ *
+ * 20261108-chenweihua：新增主表表单字段索引。
+ */
+@Slf4j
+public final class SuperFormFieldIndex {
+
+    private SuperFormFieldIndex() {
+    }
+
+    /** 展平后的字段：字段 ID → 标题 */
+    private final Map<String, String> fieldTitleMap = new LinkedHashMap<>();
+
+    /**
+     * 解析 formContent（form-create 的 rule/options JSON 字符串）。
+     *
+     * @param formContent 表单内容 JSON；为空或解析失败时返回空索引
+     */
+    public static SuperFormFieldIndex parse(String formContent, ObjectMapper objectMapper) {
+        SuperFormFieldIndex index = new SuperFormFieldIndex();
+        if (StringUtils.isBlank(formContent)) {
+            return index;
+        }
+        try {
+            JsonNode root = objectMapper.readTree(formContent);
+            JsonNode rule = root == null ? null : root.get("rule");
+            if (rule != null && rule.isArray()) {
+                index.collect(rule);
+            }
+        } catch (Exception e) {
+            log.warn("[SuperFormFieldIndex] 表单内容解析失败，按空索引处理: {}", e.getMessage());
+        }
+        return index;
+    }
+
+    /** 递归收集规则项（group 的子规则在 props.rule 里） */
+    private void collect(JsonNode ruleArray) {
+        for (JsonNode item : ruleArray) {
+            if (item == null || !item.isObject()) {
+                continue;
+            }
+            JsonNode fieldNode = item.get("field");
+            JsonNode titleNode = item.get("title");
+            if (fieldNode != null && fieldNode.isTextual() && !fieldNode.asText().isBlank()) {
+                String field = fieldNode.asText();
+                String title = titleNode != null && titleNode.isTextual() ? titleNode.asText() : null;
+                // 同一标题可能出现多次（设计器允许），保留第一个出现的
+                fieldTitleMap.putIfAbsent(field, title);
+            }
+            JsonNode props = item.get("props");
+            if (props != null && props.isObject()) {
+                JsonNode children = props.get("rule");
+                if (children != null && children.isArray()) {
+                    collect(children);
+                }
+            }
+        }
+    }
+
+    /**
+     * 按标题或字段 ID 找字段 ID。
+     *
+     * @param titleOrField 配置里存的标题（也允许直接是字段 ID）
+     * @return 匹配到的字段 ID；没有匹配时返回 null
+     */
+    public String fieldOf(String titleOrField) {
+        if (StringUtils.isBlank(titleOrField)) {
+            return null;
+        }
+        String key = titleOrField.trim();
+        // ① 直接就是字段 ID
+        if (fieldTitleMap.containsKey(key)) {
+            return key;
+        }
+        // ② 按标题匹配（取第一个）
+        for (Map.Entry<String, String> entry : fieldTitleMap.entrySet()) {
+            if (entry.getValue() != null && entry.getValue().trim().equals(key)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    /** 取某字段的标题 */
+    public String titleOf(String field) {
+        return fieldTitleMap.get(field);
+    }
+
+    /** 索引里的全部字段（保持规则顺序） */
+    public List<String> allFields() {
+        return new ArrayList<>(fieldTitleMap.keySet());
+    }
+
+    public boolean isEmpty() {
+        return fieldTitleMap.isEmpty();
+    }
+}
