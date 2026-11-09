@@ -180,7 +180,7 @@ public class SuperFormInstanceApplicationService {
 
         Page<Map<String, Object>> result = new Page<>(safePageNum, safePageSize);
         result.setTotal(instancePage.getTotal());
-        result.setRecords(buildRows(instances, columns, rowValues, resolveConfigNames(instances, config)));
+        result.setRecords(buildRows(instances, columns, rowValues, resolveConfigs(instances, config)));
         return result;
     }
 
@@ -740,13 +740,18 @@ public class SuperFormInstanceApplicationService {
      */
     private List<Map<String, Object>> buildRows(List<SuperFormInstance> instances, List<Map<String, Object>> columns,
                                                 Map<String, Map<String, Object>> rowValues,
-                                                Map<Long, String> configNames) {
+                                                Map<Long, SuperFormConfig> configs) {
         List<Map<String, Object>> rows = new ArrayList<>(instances.size());
         for (SuperFormInstance instance : instances) {
-            Map<String, Object> row = new java.util.LinkedHashMap<>(6 + columns.size());
+            Map<String, Object> row = new java.util.LinkedHashMap<>(7 + columns.size());
             row.put("id", String.valueOf(instance.getId()));
             row.put("title", instance.getTitle());
-            row.put("configName", configNames.get(instance.getConfigId()));
+            SuperFormConfig config = configs.get(instance.getConfigId());
+            row.put("configName", config == null ? null : config.getConfigName());
+            // 主表单ID：超级表单只是把普通 formDesign 表单包了一层，流程「步骤设置」绑定超级表单后
+            // 需要按主表单ID 调 /admin/formDesign/getFormFields 拉字段列表（与常规表单完全一致）
+            row.put("mainFormId", config == null || config.getMainFormId() == null
+                    ? null : String.valueOf(config.getMainFormId()));
             row.put("createBy", instance.getCreateBy());
             row.put("createTime", instance.getCreateTime());
             row.put("updateTime", instance.getUpdateTime());
@@ -762,16 +767,17 @@ public class SuperFormInstanceApplicationService {
     }
 
     /**
-     * 行上的配置名称。
+     * 行上的配置信息（配置名 + 主表单ID）。
      * <p>
      * 指定了配置ID时直接用它；没指定时页面可能跨配置，按本页出现的配置ID批量取一次，
-     * 不逐行查（N+1）。
+     * 不逐行查（N+1）。除了配置名，还要带上主表单ID，供流程「步骤设置」绑定超级表单后
+     * 拉取主表单的字段列表（超级表单与常规表单字段定义完全一致）。
      */
-    private Map<Long, String> resolveConfigNames(List<SuperFormInstance> instances, SuperFormConfig config) {
-        Map<Long, String> names = new HashMap<>();
+    private Map<Long, SuperFormConfig> resolveConfigs(List<SuperFormInstance> instances, SuperFormConfig config) {
+        Map<Long, SuperFormConfig> configs = new HashMap<>();
         if (config != null) {
-            names.put(config.getId(), config.getConfigName());
-            return names;
+            configs.put(config.getId(), config);
+            return configs;
         }
         List<Long> configIds = instances.stream()
                 .map(SuperFormInstance::getConfigId)
@@ -779,12 +785,12 @@ public class SuperFormInstanceApplicationService {
                 .distinct()
                 .toList();
         if (configIds.isEmpty()) {
-            return names;
+            return configs;
         }
         for (SuperFormConfig item : superFormConfigRepository.selectByIds(configIds)) {
-            names.put(item.getId(), item.getConfigName());
+            configs.put(item.getId(), item);
         }
-        return names;
+        return configs;
     }
 
     /** 空结果页 */
