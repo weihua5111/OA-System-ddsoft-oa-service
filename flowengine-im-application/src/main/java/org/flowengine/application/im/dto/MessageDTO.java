@@ -26,6 +26,12 @@ public class MessageDTO {
     private String fromUserPhoto;
     private String toUserId;
     private String toUserName;
+    /**
+     * 20261109-chenweihua：群消息所属群ID（单聊为 null）。
+     * 群消息的 to_user_id 在库里为 NULL、会话ID即群ID；前端历史消息归一化只认 groupId，
+     * 缺这个字段时会退化成用发送人ID当群ID，进而请求群成员接口拿到「您不是该群成员」。
+     */
+    private String groupId;
     private String msgSourceId;
     private String type;
     private String content;

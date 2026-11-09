@@ -179,6 +179,8 @@ public class ImPushServiceImpl implements ImPushService {
         copy.setFromUsername(source.getFromUsername());
         copy.setFromUserPhoto(source.getFromUserPhoto());
         copy.setToUserId(toUserId);
+        // 20261109-chenweihua：群消息离线副本必须带上群ID，否则前端按发送人ID当群ID查名册
+        copy.setGroupId(source.getGroupId());
         copy.setType(source.getType());
         copy.setContent(source.getContent());
         copy.setContentType(source.getContentType());

@@ -1181,6 +1181,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             .fromUsername(m.getFromUsername())
             .fromUserPhoto(m.getFromUserAvatar())
             .toUserId(m.getToUserId())
+            // 20261109-chenweihua：群消息补发 groupId（= session_id）。群消息 to_user_id 为空，
+            // 前端缺群ID时会退化成用发送人ID查群成员/@名册，导致「您不是该群成员」与提及不高亮。
+            .groupId("group".equals(m.getType()) ? m.getSessionId() : null)
             .username(m.getFromUsername())
             .avatar(m.getFromUserAvatar())
             .type(m.getType())
