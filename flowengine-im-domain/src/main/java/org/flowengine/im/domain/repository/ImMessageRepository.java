@@ -170,6 +170,23 @@ public interface ImMessageRepository {
     List<ImMessage> findFileMessagesBySessionId(String sessionId);
 
     /**
+     * 20261109-chenweihua：分页查询群会话中的附件消息，供「未绑定群文件夹」的群直接展示群文件。
+     * <p>翻页在 SQL 侧完成，避免把整个群的历史消息拉进内存。
+     *
+     * @param sessionId 群会话ID（即群ID）
+     * @param keyword   文件名/地址关键字，为空表示不过滤
+     * @param offset    偏移量
+     * @param limit     每页条数
+     * @return 附件消息列表（按发送时间倒序）
+     */
+    List<ImMessage> findFileMessagesBySessionIdPage(String sessionId, String keyword, int offset, int limit);
+
+    /**
+     * 20261109-chenweihua：统计群会话中的附件消息总数（与分页查询同条件）。
+     */
+    long countFileMessagesBySessionId(String sessionId, String keyword);
+
+    /**
      * P0-1新增：查询指定时间之前的消息
      * @param cutoffTime 截止时间
      * @return 消息列表

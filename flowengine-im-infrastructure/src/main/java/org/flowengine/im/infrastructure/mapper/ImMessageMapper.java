@@ -198,6 +198,42 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     List<ImMessagePO> selectFileMessagesBySessionId(@Param("sessionId") String sessionId);
 
     /**
+     * 20261109-chenweihua：分页查询群附件消息（未绑定群文件夹的群直接以聊天记录充当群文件）。
+     * <p>keyword 匹配 ext_data（其中包含 fileName/fileUrl），为空表示不过滤；
+     * 排序用 send_time 倒序，最新文件排在最前，与文件管理列表口径一致。
+     */
+    @Select("""
+        SELECT * FROM im_message
+        WHERE session_id = #{sessionId}
+          AND del_flag = '0'
+          AND chat_type = 'group'
+          AND content_type IN ('1', '2', '4')
+          AND ext_data LIKE '%"fileUrl"%'
+          AND (#{keyword} IS NULL OR ext_data ILIKE ('%' || #{keyword} || '%'))
+        ORDER BY send_time DESC, create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+        """)
+    List<ImMessagePO> selectFileMessagesBySessionIdPage(@Param("sessionId") String sessionId,
+                                                        @Param("keyword") String keyword,
+                                                        @Param("offset") int offset,
+                                                        @Param("limit") int limit);
+
+    /**
+     * 20261109-chenweihua：群附件消息总数（与分页查询同条件）。
+     */
+    @Select("""
+        SELECT COUNT(*) FROM im_message
+        WHERE session_id = #{sessionId}
+          AND del_flag = '0'
+          AND chat_type = 'group'
+          AND content_type IN ('1', '2', '4')
+          AND ext_data LIKE '%"fileUrl"%'
+          AND (#{keyword} IS NULL OR ext_data ILIKE ('%' || #{keyword} || '%'))
+        """)
+    long countFileMessagesBySessionId(@Param("sessionId") String sessionId,
+                                      @Param("keyword") String keyword);
+
+    /**
      * P1-5：关键词搜索（文本类消息；ILIKE）
      * keywordPattern 由调用方拼好，如 %foo%
      */

@@ -22,6 +22,12 @@ import java.time.LocalDateTime;
 public class GroupFileDTO {
     /** 文件管理模块的文件 ID */
     private Long id;
+    /**
+     * 20261109-chenweihua：来源消息ID。
+     * 未绑定群文件夹的群直接用聊天记录充当群文件，此时没有文件管理ID，
+     * 前端用它作为列表 key，避免 id 为空导致节点复用错乱。
+     */
+    private String msgId;
     /** 文件名 */
     private String fileName;
     /** 文件大小（字节） */

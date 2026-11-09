@@ -503,6 +503,26 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     }
 
     @Override
+    public List<ImMessage> findFileMessagesBySessionIdPage(String sessionId, String keyword, int offset, int limit) {
+        // 20261109-chenweihua：未绑定群文件夹的群，直接用聊天记录里的附件充当群文件
+        List<ImMessagePO> pos = mapper.selectFileMessagesBySessionIdPage(sessionId, keyword, offset, limit);
+        List<ImMessage> result = new ArrayList<>(pos.size());
+        for (ImMessagePO po : pos) {
+            ImMessage msg = convertToDomain(po);
+            // 只保留真正带附件地址的记录，过滤 ext_data 形态异常的脏数据
+            if (msg != null && msg.getFileUrl() != null && !msg.getFileUrl().isBlank()) {
+                result.add(msg);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public long countFileMessagesBySessionId(String sessionId, String keyword) {
+        return mapper.countFileMessagesBySessionId(sessionId, keyword);
+    }
+
+    @Override
     public List<ImMessage> findBeforeTime(LocalDateTime cutoffTime) {
         // P0-1新增：查询指定时间之前的消息
         List<ImMessagePO> pos = mapper.selectBeforeTime(cutoffTime);

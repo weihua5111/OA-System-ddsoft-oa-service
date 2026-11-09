@@ -95,6 +95,8 @@ public class ImGroupFileService {
     /**
      * 查询群文件（分页）。
      * <p>先校验当前用户是群成员，再按建群时绑定的文件夹查询；不做单文件授权过滤。
+     * <p>20261109-chenweihua：群没有绑定文件夹时，不再返回空列表，而是直接用群聊记录里的
+     * 图片/视频/文件消息充当「群文件」，保证未配置文件夹的群也能看到聊天产生的文件。
      */
     public GroupFilePageDTO listFiles(String groupId, String keyword, int pageNo, int pageSize) {
         assertMember(groupId);
@@ -105,9 +107,7 @@ public class ImGroupFileService {
                 .orElseThrow(() -> new IllegalArgumentException("群不存在"));
         Long folderId = parseFolderId(group.getFolderId());
         if (folderId == null) {
-            // 群没有绑定文件夹时返回空页，而不是报错
-            return GroupFilePageDTO.builder()
-                    .list(List.of()).total(0).pageNo(safePageNo).pageSize(safePageSize).build();
+            return listFilesFromMessages(groupId, keyword, safePageNo, safePageSize);
         }
 
         Map<String, Object> result = fileQueryService.findGroupFolderFiles(
@@ -124,6 +124,58 @@ public class ImGroupFileService {
                 .pageNo(safePageNo)
                 .pageSize(safePageSize)
                 .build();
+    }
+
+    /**
+     * 20261109-chenweihua：未绑定群文件夹时，以聊天记录里的附件消息作为群文件。
+     * <p>只读、不改数据：翻页与关键字过滤都在 SQL 侧完成，避免全量加载历史消息。
+     */
+    private GroupFilePageDTO listFilesFromMessages(String groupId, String keyword, int pageNo, int pageSize) {
+        String trimmed = isBlank(keyword) ? null : keyword.trim();
+        long total = messageRepository.countFileMessagesBySessionId(groupId, trimmed);
+        if (total <= 0) {
+            return GroupFilePageDTO.builder()
+                    .list(List.of()).total(0).pageNo(pageNo).pageSize(pageSize).build();
+        }
+        int offset = (pageNo - 1) * pageSize;
+        List<ImMessage> messages = messageRepository.findFileMessagesBySessionIdPage(
+                groupId, trimmed, offset, pageSize);
+        List<GroupFileDTO> files = new ArrayList<>(messages.size());
+        for (ImMessage message : messages) {
+            String suffix = resolveSuffix(message.getFileUrl(), message.getFileName());
+            files.add(GroupFileDTO.builder()
+                    // 未登记到文件管理表，没有文件ID；用消息ID给前端做稳定 key
+                    .id(null)
+                    .msgId(message.getMsgId())
+                    .fileName(resolveMessageFileName(message, suffix))
+                    .fileSize(message.getFileSize() == null ? 0L : message.getFileSize())
+                    .fileType(resolveFileType(message.getContentType(), suffix))
+                    .fileSuffix(suffix)
+                    .fileHref(message.getFileUrl())
+                    .createBy(message.getFromUserId())
+                    .createTime(message.getCreateTime())
+                    .build());
+        }
+        return GroupFilePageDTO.builder()
+                .list(files).total((int) Math.min(total, Integer.MAX_VALUE))
+                .pageNo(pageNo).pageSize(pageSize).build();
+    }
+
+    /**
+     * 消息没有原始文件名时（图片/视频常见），退化为 URL 末段文件名，仍没有则按类型+时间生成。
+     */
+    private String resolveMessageFileName(ImMessage message, String suffix) {
+        if (!isBlank(message.getFileName())) {
+            return message.getFileName();
+        }
+        String url = message.getFileUrl();
+        int queryIndex = url.indexOf('?');
+        String path = queryIndex >= 0 ? url.substring(0, queryIndex) : url;
+        int slashIndex = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+        String lastSegment = slashIndex >= 0 ? path.substring(slashIndex + 1) : path;
+        return lastSegment.indexOf('.') > 0
+                ? lastSegment
+                : defaultFileName(message.getContentType(), suffix);
     }
 
     /**
