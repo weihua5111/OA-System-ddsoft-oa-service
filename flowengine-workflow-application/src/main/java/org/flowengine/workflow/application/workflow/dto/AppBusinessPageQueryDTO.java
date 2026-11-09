@@ -56,6 +56,13 @@ public class AppBusinessPageQueryDTO {
     /** 取数步骤 ID（动态表单物理表的 step_id 列） */
     private String stepId;
 
+    /**
+     * 步骤筛选（业务表格顶部步骤条点击的值）：
+     * 为空或 "null" 表示全部；"finish" 表示已办结（status = 3）；
+     * 其它值按 fe_wf_inst_info.current_step_id 精确匹配。
+     */
+    private String stepKey;
+
     /** 表格列配置（仅传需要的字段，未传则表格只有固定列） */
     private List<ColumnDef> columns;
 

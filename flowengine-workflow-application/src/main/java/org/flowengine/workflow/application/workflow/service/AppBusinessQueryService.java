@@ -99,10 +99,15 @@ public class AppBusinessQueryService {
         MapSqlParameterSource params = new MapSqlParameterSource();
         // 2. 公共 FROM/JOIN 与 WHERE（分页、计数、聚合完全复用，保证统计口径一致）
         String fromJoin = " FROM fe_wf_inst_info i" + buildFormJoin(meta, query.getStepId(), params);
-        String where = buildWhere(procKey, query, fieldColumns, params);
+        // baseWhere 不含步骤条筛选：各步骤实例数要按「不受步骤条影响」的口径统计
+        String baseWhere = buildWhere(procKey, query, fieldColumns, params);
+        String where = baseWhere + buildStepCondition(query, params);
 
-        // 3. 总数
+        // 3. 总数（受步骤条筛选影响）
         Long total = namedJdbc.queryForObject("SELECT COUNT(*)" + fromJoin + where, params, Long.class);
+
+        // 3.1 各步骤实例数（步骤条显示 "步骤名(数量)"），一次分组查询完成
+        Map<String, Long> stepCounts = queryStepCounts(fromJoin, baseWhere, params);
 
         // 4. 当前页数据
         StringBuilder select = new StringBuilder(
@@ -138,6 +143,7 @@ public class AppBusinessQueryService {
         result.put("total", total == null ? 0L : total);
         result.put("computedTotals", computedTotals);
         result.put("dynamicValues", dynamicValues);
+        result.put("stepCounts", stepCounts);
         return result;
     }
 
@@ -283,6 +289,62 @@ public class AppBusinessQueryService {
             }
         }
         return where.toString();
+    }
+
+    /**
+     * 步骤条筛选条件（追加在基础 WHERE 之后）：
+     * <ul>
+     *   <li>空 / "null"：不加条件（全部实例）；</li>
+     *   <li>"finish"：流程已办结（status = 3）；</li>
+     *   <li>其它：按当前步骤 ID 精确匹配。</li>
+     * </ul>
+     */
+    private String buildStepCondition(AppBusinessPageQueryDTO query, MapSqlParameterSource params) {
+        String stepKey = query.getStepKey();
+        if (!StringUtils.hasText(stepKey)) {
+            return "";
+        }
+        String key = stepKey.trim();
+        if ("null".equalsIgnoreCase(key)) {
+            return "";
+        }
+        if ("finish".equalsIgnoreCase(key)) {
+            return " AND i.status = 3";
+        }
+        params.addValue("stepKey", key);
+        return " AND i.current_step_id = :stepKey";
+    }
+
+    /**
+     * 统计各步骤实例数：按「当前步骤 + 状态」分组，一次查询返回。
+     * <p>在 Java 侧汇总成前端可直接使用的 map：
+     * 步骤 ID -> 数量、"null" -> 全部数量、"finish" -> 已办结数量。</p>
+     */
+    private Map<String, Long> queryStepCounts(String fromJoin, String where, MapSqlParameterSource params) {
+        List<Map<String, Object>> rows = namedJdbc.queryForList(
+                "SELECT i.current_step_id AS \"stepId\", i.status AS \"status\", COUNT(*) AS cnt"
+                        + fromJoin + where
+                        + " GROUP BY i.current_step_id, i.status",
+                params);
+        Map<String, Long> counts = new LinkedHashMap<>();
+        long all = 0L;
+        long finished = 0L;
+        for (Map<String, Object> row : rows) {
+            Long count = toLong(row.get("cnt"));
+            long value = count == null ? 0L : count;
+            all += value;
+            Long status = toLong(row.get("status"));
+            if (status != null && status == 3L) {
+                finished += value;
+            }
+            Object stepId = row.get("stepId");
+            if (stepId != null) {
+                counts.merge(String.valueOf(stepId), value, Long::sum);
+            }
+        }
+        counts.put("null", all);
+        counts.put("finish", finished);
+        return counts;
     }
 
     /**
