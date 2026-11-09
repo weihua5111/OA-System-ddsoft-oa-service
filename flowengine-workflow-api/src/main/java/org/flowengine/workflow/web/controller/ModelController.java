@@ -347,6 +347,36 @@ public class ModelController {
         return R.ok(kbSet);
     }
 
+    /**
+     * 获取流程定义级「应用配置」
+     * <p>
+     * 2026-11-09 chenweihua：原「应用看板」是步骤设置页的一个 Tab，按步骤各存一份；
+     * 现改为整条流程一份，入口移到流程定义列表「操作 → 更多 → 应用配置」，
+     * 配置读写 fe_wf_model.kb_set（字段沿用旧看板配置结构，避免前端结构迁移）。
+     */
+    @GetMapping("/app-config/{modelId}")
+    @Operation(summary = "获取流程应用配置", description = "读取流程定义级应用配置（fe_wf_model.kb_set）")
+    public R<Map<String, Object>> getAppConfig(
+            @Parameter(description = "模型ID（fe_wf_model 主键）") @PathVariable String modelId) {
+        logger.info("获取流程应用配置: modelId={}", modelId);
+        return R.ok(modelApplicationService.getkbSet(modelId));
+    }
+
+    /**
+     * 保存流程定义级「应用配置」
+     * <p>
+     * 2026-11-09 chenweihua：请求体就是看板配置 JSON，服务端整体覆盖 fe_wf_model.kb_set。
+     */
+    @PostMapping("/app-config/{modelId}")
+    @Operation(summary = "保存流程应用配置", description = "覆盖写入流程定义级应用配置（fe_wf_model.kb_set）")
+    public R<Void> saveAppConfig(
+            @Parameter(description = "模型ID（fe_wf_model 主键）") @PathVariable String modelId,
+            @RequestBody Map<String, Object> kbSet) {
+        logger.info("保存流程应用配置: modelId={}", modelId);
+        modelApplicationService.saveModelKbSet(modelId, kbSet);
+        return R.ok();
+    }
+
     @PostMapping("/saveDataSourceParamTest")
     @Operation(summary = "保存数据源参数测试", description = "测试保存步骤表单数据源配置")
     public R<Void> saveDataSourceParamTest(@RequestBody Map<String, Object> params) {

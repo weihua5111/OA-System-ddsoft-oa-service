@@ -318,9 +318,21 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
 
     /**
      * 获取流程知识库设置
+     * <p>
+     * 2026-11-09 chenweihua：显式 CAST 成 BIGINT —— PgJDBC 把 String 参数按 varchar 下发，
+     * 与 bigint 主键比较时 PostgreSQL 不会做隐式转换，会直接报 operator does not exist。
      */
-    @Select("SELECT kb_set FROM fe_wf_model WHERE id = #{modelid} AND (del_flag = 0 OR del_flag IS NULL)")
+    @Select("SELECT kb_set FROM fe_wf_model WHERE id = CAST(#{modelid} AS BIGINT) AND (del_flag = 0 OR del_flag IS NULL)")
     String getFlowKbSet(@Param("modelid") String modelid);
+
+    /**
+     * 保存流程知识库设置（流程定义级「应用配置」）
+     * <p>
+     * 2026-11-09 chenweihua：「应用配置」由步骤设置页的一步一配改为整条流程一份，
+     * 落库在 fe_wf_model.kb_set，因此这里按模型主键覆盖整列。
+     */
+    @Update("UPDATE fe_wf_model SET kb_set = #{kbSet} WHERE id = CAST(#{modelid} AS BIGINT) AND (del_flag = 0 OR del_flag IS NULL)")
+    int updateFlowKbSet(@Param("modelid") String modelid, @Param("kbSet") String kbSet);
 
     /**
      * 保存工作名称表达式（将自动编号相关字段写入 fe_wf_model 行）

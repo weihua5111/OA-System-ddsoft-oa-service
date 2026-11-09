@@ -1456,6 +1456,8 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
             case "workName" -> "名称表达式";
             case "property" -> "属性设置";
             case "number" -> "编号设置";
+            // 2026-11-09 chenweihua：「应用看板」从步骤设置页移到定义列表「更多」，更名「应用配置」
+            case "appConfig" -> "应用配置";
             case "bpmnEditor" -> "画流程图";
             case "externalUse" -> "外部使用";
             default -> operation;

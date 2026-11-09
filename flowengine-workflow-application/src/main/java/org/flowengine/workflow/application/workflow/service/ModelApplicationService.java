@@ -786,7 +786,8 @@ public class ModelApplicationService {
     public Map<String, Object> getkbSet(String modelId) {
         log.info("获取看板设置: modelId={}", modelId);
 
-        Map<String, Object> kbSet = new HashMap<>();
+        // 用 LinkedHashMap 保证返回字段顺序稳定，便于前端调试与日志比对
+        Map<String, Object> kbSet = new LinkedHashMap<>();
         kbSet.put("option", false);
         kbSet.put("statisticsFlag", false);
         kbSet.put("statistics", List.of());
@@ -794,18 +795,55 @@ public class ModelApplicationService {
         kbSet.put("listStep", Map.of("listStepIdList", List.of()));
 
         if (modelId != null && !modelId.isBlank()) {
-            String kbSetJson = workflowModelMapper  .getFlowKbSet(modelId);
+            String kbSetJson = workflowModelMapper.getFlowKbSet(modelId);
             if (kbSetJson != null && !kbSetJson.isBlank()) {
                 try {
-                    log.info("读取知识库配置: modelId={}, kbSetJson={}", modelId, kbSetJson);
+                    // 2026-11-09 chenweihua：原实现只把读到的 JSON 打日志、从不回填，
+                    // 保存成功后再次打开仍是默认值。这里改为真正反序列化并覆盖默认配置。
+                    Map<String, Object> stored = objectMapper.readValue(
+                            kbSetJson,
+                            new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+                    if (stored != null && !stored.isEmpty()) {
+                        kbSet.putAll(stored);
+                    }
                 } catch (Exception e) {
-                    log.warn("解析知识库配置失败: {}", e.getMessage());
+                    // 存量脏数据不能让接口不可用，解析失败降级返回默认配置
+                    log.warn("解析应用配置失败: modelId={}, error={}", modelId, e.getMessage());
                 }
             }
         }
 
         log.info("获取看板设置完成: modelId={}", modelId);
         return kbSet;
+    }
+
+    /**
+     * 保存流程定义级「应用配置」
+     * <p>
+     * 2026-11-09 chenweihua：「应用配置」原先挂在步骤设置页，按步骤各存一份；
+     * 业务上一整条流程只有一份配置，现在改为存 fe_wf_model.kb_set，因此按模型主键整体覆盖。
+     *
+     * @param modelId fe_wf_model 主键（雪花 ID 字符串）
+     * @param kbSet   应用配置 JSON 对象
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void saveModelKbSet(String modelId, Map<String, Object> kbSet) {
+        if (modelId == null || modelId.isBlank()) {
+            throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL);
+        }
+        try {
+            String json = objectMapper.writeValueAsString(kbSet == null ? Map.of() : kbSet);
+            // rows == 0 说明模型被删除或 ID 不存在，必须让前端感知，不能假装保存成功
+            int rows = workflowModelMapper.updateFlowKbSet(modelId, json);
+            if (rows == 0) {
+                throw new WorkflowBusinessException("流程不存在或已删除，无法保存应用配置");
+            }
+        } catch (WorkflowBusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("保存应用配置失败: modelId={}", modelId, e);
+            throw new WorkflowBusinessException("保存应用配置失败");
+        }
     }
 
     /**
