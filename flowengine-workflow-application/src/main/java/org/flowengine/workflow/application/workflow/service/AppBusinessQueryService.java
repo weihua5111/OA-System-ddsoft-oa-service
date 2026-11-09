@@ -49,8 +49,6 @@ import java.util.regex.Pattern;
 @CQRSQueryService(reason = "应用配置业务表格预览：跨流程实例表与动态表单物理表的分页/聚合查询，不适合拆成仓储端口")
 public class AppBusinessQueryService {
 
-    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AppBusinessQueryService.class);
-
     /** 表名/列名合法字符（PostgreSQL 标识符，杜绝 SQL 注入） */
     private static final Pattern SAFE_IDENTIFIER = Pattern.compile("^[A-Za-z0-9_]{1,64}$");
     /** 从 formId 末尾提取数字，例如 share_Activity_1t4e43w_2 -> 2 */
@@ -75,6 +73,8 @@ public class AppBusinessQueryService {
      */
     public Map<String, Object> queryPage(Long modelId, AppBusinessPageQueryDTO dto) {
         AppBusinessPageQueryDTO query = dto == null ? new AppBusinessPageQueryDTO() : dto;
+        // 0. 服务端兜底门禁：未勾选「是否启用」的流程不允许查业务数据（不能只靠前端拦截）
+        assertAppBusinessEnabled(modelId);
 
         WorkflowModelVO model = modelApplicationService.getModel(modelId);
         String procKey = model == null ? null : model.getModelKey();
@@ -101,13 +101,18 @@ public class AppBusinessQueryService {
         String fromJoin = " FROM fe_wf_inst_info i" + buildFormJoin(meta, query.getStepId(), params);
         // baseWhere 不含步骤条筛选：各步骤实例数要按「不受步骤条影响」的口径统计
         String baseWhere = buildWhere(procKey, query, fieldColumns, params);
-        String where = baseWhere + buildStepCondition(query, params);
+        String stepKey = normalizeStepKey(query.getStepKey());
+        String where = baseWhere + buildStepCondition(stepKey, params);
 
-        // 3. 总数（受步骤条筛选影响）
-        Long total = namedJdbc.queryForObject("SELECT COUNT(*)" + fromJoin + where, params, Long.class);
-
-        // 3.1 各步骤实例数（步骤条显示 "步骤名(数量)"），一次分组查询完成
-        Map<String, Long> stepCounts = queryStepCounts(fromJoin, baseWhere, params);
+        // 3. 各步骤实例数（步骤条显示 "步骤名(数量)"），一次分组查询完成。
+        //    没有表单字段搜索时 WHERE 不引用物理表别名 f，计数不需要关联表单物理表，
+        //    直接扫实例表即可（省掉每个实例一次 LATERAL 子查询）。
+        boolean needFormJoin = hasFieldFilter(query.getFieldFilters());
+        String countFrom = needFormJoin ? fromJoin : " FROM fe_wf_inst_info i";
+        Map<String, Long> stepCounts = queryStepCounts(countFrom, baseWhere, params);
+        // 3.1 当前步骤的实例总数直接从分组结果里取：步骤筛选恰好按 current_step_id/status 分区，
+        //     口径与原来单独 COUNT(*) 完全一致，因此省掉一次全表计数扫描。
+        long total = stepCounts.getOrDefault(stepKey, 0L);
 
         // 4. 当前页数据
         StringBuilder select = new StringBuilder(
@@ -140,7 +145,7 @@ public class AppBusinessQueryService {
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("rows", rows);
-        result.put("total", total == null ? 0L : total);
+        result.put("total", total);
         result.put("computedTotals", computedTotals);
         result.put("dynamicValues", dynamicValues);
         result.put("stepCounts", stepCounts);
@@ -153,6 +158,8 @@ public class AppBusinessQueryService {
      * <p>同时返回流程定义 key 与名称，前端「新建」按钮无需再查一次模型详情。</p>
      */
     public Map<String, Object> queryFilterOptions(Long modelId) {
+        // 与分页接口同一门禁：未启用业务表格的流程不返回任何业务数据
+        assertAppBusinessEnabled(modelId);
         WorkflowModelVO model = modelApplicationService.getModel(modelId);
         String procKey = model == null ? null : model.getModelKey();
         if (!StringUtils.hasText(procKey)) {
@@ -292,26 +299,63 @@ public class AppBusinessQueryService {
     }
 
     /**
+     * 应用配置「是否启用」门禁（fe_wf_model.kb_set.tabStep.tabFlag）。
+     * <p>前端虽有同样的拦截，但接口可以被直接调用，服务端必须再校验一次，
+     * 否则未启用的流程仍能通过 URL/接口拿到业务数据。</p>
+     */
+    private void assertAppBusinessEnabled(Long modelId) {
+        Map<String, Object> kbSet = modelApplicationService.getkbSet(String.valueOf(modelId));
+        Object tabStep = kbSet == null ? null : kbSet.get("tabStep");
+        boolean enabled = tabStep instanceof Map<?, ?> map && Boolean.TRUE.equals(map.get("tabFlag"));
+        if (!enabled) {
+            throw new ServiceException("该流程未启用业务表格，请先在应用配置中勾选「是否启用」并保存");
+        }
+    }
+
+    /**
+     * 步骤条参数归一化：统一成 "null" / "finish" / 步骤 ID 三种形态，
+     * 供筛选条件与步骤计数取值共用（避免两处各写一套大小写判断）。
+     */
+    private String normalizeStepKey(String stepKey) {
+        if (!StringUtils.hasText(stepKey)) {
+            return "null";
+        }
+        String key = stepKey.trim();
+        if ("null".equalsIgnoreCase(key)) {
+            return "null";
+        }
+        return "finish".equalsIgnoreCase(key) ? "finish" : key;
+    }
+
+    /** 是否存在有效的表单字段筛选（筛选条件只有它会引用物理表别名 f） */
+    private boolean hasFieldFilter(Map<String, String> filters) {
+        if (filters == null || filters.isEmpty()) {
+            return false;
+        }
+        for (String value : filters.values()) {
+            if (StringUtils.hasText(value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 步骤条筛选条件（追加在基础 WHERE 之后）：
      * <ul>
-     *   <li>空 / "null"：不加条件（全部实例）；</li>
+     *   <li>"null"：不加条件（全部实例）；</li>
      *   <li>"finish"：流程已办结（status = 3）；</li>
      *   <li>其它：按当前步骤 ID 精确匹配。</li>
      * </ul>
      */
-    private String buildStepCondition(AppBusinessPageQueryDTO query, MapSqlParameterSource params) {
-        String stepKey = query.getStepKey();
-        if (!StringUtils.hasText(stepKey)) {
+    private String buildStepCondition(String stepKey, MapSqlParameterSource params) {
+        if ("null".equals(stepKey)) {
             return "";
         }
-        String key = stepKey.trim();
-        if ("null".equalsIgnoreCase(key)) {
-            return "";
-        }
-        if ("finish".equalsIgnoreCase(key)) {
+        if ("finish".equals(stepKey)) {
             return " AND i.status = 3";
         }
-        params.addValue("stepKey", key);
+        params.addValue("stepKey", stepKey);
         return " AND i.current_step_id = :stepKey";
     }
 
@@ -365,7 +409,8 @@ public class AppBusinessQueryService {
         List<String> dynamicKeys = new ArrayList<>();
 
         for (FieldColumn field : fieldColumns) {
-            if (Boolean.TRUE.equals(field.def.getComputed())) {
+            // 计算列只在「展示」时才需要合计：隐藏列前端不渲染合计行，不产生无用聚合
+            if (Boolean.TRUE.equals(field.def.getShow()) && Boolean.TRUE.equals(field.def.getComputed())) {
                 String stat = normalizeStat(field.def.getComputeType(), "sum");
                 String alias = "c" + computedKeys.size();
                 selects.add(aggregateExpression(field, stat) + " AS " + alias);
