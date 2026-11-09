@@ -23,6 +23,14 @@
             <artifactId>flowengine-im-domain</artifactId>
         </dependency>
 
+        <!-- 20261109-chenweihua：群聊文件归档需要复用文件管理域的文件登记/授权能力。
+             文件管理域不依赖 IM，因此由 IM 单向依赖它，模块依赖无环。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-filemanager-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
         <!-- ========== Infrastructure 层（IM 模块 Mapper + PO + Cache 在 flowengine-im-api 中） ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>
