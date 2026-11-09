@@ -21,6 +21,9 @@ import java.util.Map;
  * <ul>
  *   <li>标题会重复（同一个表单里可以有两个「日期」），取**第一个**匹配项；</li>
  *   <li>字段可能嵌套在 group 里（group 的 props.rule 是子规则数组），要递归展平；</li>
+ *   <li>20261109：字段还可能被「布局组件」包着（表格布局 fcTable、卡片、折叠面板、标签页等），
+ *       这些容器自身不是业务字段，真实控件在它们的 children 数组（dynamic 则在 children.column）里，
+ *       必须一并展开，否则主表单用了表格布局时标题字段/折叠字段会解析不到；</li>
  *   <li>配置里也允许直接写字段 ID，两种写法都认。</li>
  * </ul>
  *
@@ -57,7 +60,7 @@ public final class SuperFormFieldIndex {
         return index;
     }
 
-    /** 递归收集规则项（group 的子规则在 props.rule 里） */
+    /** 递归收集规则项（group 的子规则在 props.rule 里，布局容器的子控件在 children 里） */
     private void collect(JsonNode ruleArray) {
         for (JsonNode item : ruleArray) {
             if (item == null || !item.isObject()) {
@@ -76,6 +79,20 @@ public final class SuperFormFieldIndex {
                 JsonNode children = props.get("rule");
                 if (children != null && children.isArray()) {
                     collect(children);
+                }
+            }
+            // 20261109：布局容器（表格布局 fcTable / 卡片 / 折叠面板 / 标签页等）自身没有 field/title，
+            // 真实控件放在 children 数组里；dynamic 的 children 是对象，控件在 children.column 里。
+            // 不展开这两处，主表单用了表格布局时标题字段/折叠字段会解析不到。
+            JsonNode childNodes = item.get("children");
+            if (childNodes != null) {
+                if (childNodes.isArray()) {
+                    collect(childNodes);
+                } else if (childNodes.isObject()) {
+                    JsonNode column = childNodes.get("column");
+                    if (column != null && column.isArray()) {
+                        collect(column);
+                    }
                 }
             }
         }
