@@ -8,8 +8,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.workflow.dto.AppBusinessPageQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelUpdateDTO;
+import org.flowengine.workflow.application.workflow.service.AppBusinessQueryService;
 import org.flowengine.workflow.application.workflow.service.ModelApplicationService;
 import org.flowengine.workflow.application.workflow.vo.WorkflowModelVO;
 import org.flowengine.workflow.web.support.CurrentUser;
@@ -37,6 +39,8 @@ public class ModelController {
 
     private final ModelApplicationService modelApplicationService;
     private final ModelIdResolver modelIdResolver;
+    /** 应用配置「预览业务表格」查询服务（跨实例表 + 表单物理表） */
+    private final AppBusinessQueryService appBusinessQueryService;
 
     private Long resolve(String id) {
         return modelIdResolver.resolve(id);
@@ -375,6 +379,34 @@ public class ModelController {
         logger.info("保存流程应用配置: modelId={}", modelId);
         modelApplicationService.saveModelKbSet(modelId, kbSet);
         return R.ok();
+    }
+
+    /**
+     * 应用配置「预览业务表格」分页查询
+     *
+     * <p>2026-11-09 chenweihua：按流程实例（fe_wf_inst_info）分页，
+     * 并按应用配置所选步骤关联动态表单物理表，返回表单字段值、计算列合计与动态数据统计值。</p>
+     */
+    @PostMapping("/app-config/{modelId}/business-page")
+    @Operation(summary = "应用配置-业务表格分页数据", description = "预览该流程的标准业务表格数据（分页 + 合计 + 动态数据）")
+    public R<Map<String, Object>> appBusinessPage(
+            @Parameter(description = "模型ID（fe_wf_model 主键）") @PathVariable String modelId,
+            @RequestBody AppBusinessPageQueryDTO query) {
+        Long resolvedId = resolveOrThrow(modelId);
+        return R.ok(appBusinessQueryService.queryPage(resolvedId, query));
+    }
+
+    /**
+     * 应用配置「预览业务表格」筛选选项
+     *
+     * <p>返回新建人 / 业务分类 / 当前步骤的去重下拉项，以及流程定义 key（「新建」按钮复用原发起逻辑用）。</p>
+     */
+    @GetMapping("/app-config/{modelId}/business-filters")
+    @Operation(summary = "应用配置-业务表格筛选选项", description = "新建人/分类/步骤下拉项 + 流程定义 key")
+    public R<Map<String, Object>> appBusinessFilters(
+            @Parameter(description = "模型ID（fe_wf_model 主键）") @PathVariable String modelId) {
+        Long resolvedId = resolveOrThrow(modelId);
+        return R.ok(appBusinessQueryService.queryFilterOptions(resolvedId));
     }
 
     @PostMapping("/saveDataSourceParamTest")
