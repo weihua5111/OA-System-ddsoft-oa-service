@@ -65,6 +65,8 @@ public class AppBusinessQueryService {
 
     private final NamedParameterJdbcTemplate namedJdbc;
     private final ModelApplicationService modelApplicationService;
+    /** 复用待办人解析（当前登录用户 ID 归一），用于判断行是否属于「我待办」 */
+    private final TaskSupportService taskSupportService;
 
     // ==================== 对外查询入口 ====================
 
@@ -81,6 +83,9 @@ public class AppBusinessQueryService {
         if (!StringUtils.hasText(procKey)) {
             throw new ServiceException("流程定义缺少 modelKey，无法查询业务数据");
         }
+
+        // 业务分类兜底：实例表 business_type 多数为空，展示/筛选用流程定义的分类名称
+        String modelCategory = resolveModelCategoryName(modelId);
 
         // 1. 定位表单物理表并读取列类型（后续用于拼接安全 SQL、判断数值列）
         FormTableMeta meta = resolveFormTableMeta(query);
@@ -100,7 +105,7 @@ public class AppBusinessQueryService {
         // 2. 公共 FROM/JOIN 与 WHERE（分页、计数、聚合完全复用，保证统计口径一致）
         String fromJoin = " FROM fe_wf_inst_info i" + buildFormJoin(meta, query.getStepId(), params);
         // baseWhere 不含步骤条筛选：各步骤实例数要按「不受步骤条影响」的口径统计
-        String baseWhere = buildWhere(procKey, query, fieldColumns, params);
+        String baseWhere = buildWhere(procKey, query, fieldColumns, params, modelCategory);
         String stepKey = normalizeStepKey(query.getStepKey());
         String where = baseWhere + buildStepCondition(stepKey, params);
 
@@ -135,9 +140,11 @@ public class AppBusinessQueryService {
 
         // 5. 新建人/部门批量回填（避免逐行查用户表）
         Map<Long, UserInfo> users = resolveUsers(extractStarters(rawRows));
+        // 5.1 当前用户在这批实例上的待办任务（有则前端显示【办理】，否则只显示【查看】）
+        Map<String, PendingTask> pendingTasks = queryMyPendingTasks(rawRows);
         List<Map<String, Object>> rows = new ArrayList<>(rawRows.size());
         for (Map<String, Object> raw : rawRows) {
-            rows.add(toRow(raw, showColumns, users));
+            rows.add(toRow(raw, showColumns, users, modelCategory, pendingTasks));
         }
 
         // 6. 计算列合计与动态数据卡片统计
@@ -203,10 +210,14 @@ public class AppBusinessQueryService {
         }
 
         List<String> businessTypes = queryStringList(
-                "SELECT DISTINCT i.business_type FROM fe_wf_inst_info i"
+                // 与表格列同口径：business_type 为空时用流程定义的分类名称兜底
+                "SELECT DISTINCT COALESCE(NULLIF(i.business_type, ''), :modelCategory) AS value"
+                        + " FROM fe_wf_inst_info i"
                         + " WHERE i.proc_key = :procKey AND COALESCE(i.del_flag, 0) = 0"
-                        + " AND i.business_type IS NOT NULL AND i.business_type <> ''"
-                        + " ORDER BY i.business_type", params);
+                        + " AND COALESCE(NULLIF(i.business_type, ''), :modelCategory) <> ''"
+                        + " ORDER BY value",
+                new MapSqlParameterSource("procKey", procKey)
+                        .addValue("modelCategory", nullToEmpty(resolveModelCategoryName(modelId))));
 
         List<String> stepNames = queryStringList(
                 "SELECT DISTINCT i.current_step_name FROM fe_wf_inst_info i"
@@ -243,7 +254,8 @@ public class AppBusinessQueryService {
      * 构建实例筛选条件。字段搜索依赖物理表别名 f，因此与聚合查询共用同一段 WHERE。
      */
     private String buildWhere(String procKey, AppBusinessPageQueryDTO query,
-                              List<FieldColumn> fieldColumns, MapSqlParameterSource params) {
+                              List<FieldColumn> fieldColumns, MapSqlParameterSource params,
+                              String modelCategory) {
         StringBuilder where = new StringBuilder(
                 " WHERE i.proc_key = :procKey AND COALESCE(i.del_flag, 0) = 0");
         params.addValue("procKey", procKey);
@@ -257,7 +269,9 @@ public class AppBusinessQueryService {
             params.addValue("starter", query.getStarter().trim());
         }
         if (StringUtils.hasText(query.getBusinessType())) {
-            where.append(" AND i.business_type = :businessType");
+            // 与展示口径一致：业务分类为空的行按流程定义分类参与筛选
+            where.append(" AND COALESCE(NULLIF(i.business_type, ''), :modelCategory) = :businessType");
+            params.addValue("modelCategory", nullToEmpty(modelCategory));
             params.addValue("businessType", query.getBusinessType().trim());
         }
         if (StringUtils.hasText(query.getCurrentStepName())) {
@@ -579,11 +593,18 @@ public class AppBusinessQueryService {
 
     /** 把物理表原始行转成前端需要的结构 */
     private Map<String, Object> toRow(Map<String, Object> raw, List<FieldColumn> showColumns,
-                                      Map<Long, UserInfo> users) {
+                                      Map<Long, UserInfo> users, String modelCategory,
+                                      Map<String, PendingTask> pendingTasks) {
         Object starterRaw = raw.get("starter");
         String starter = starterRaw == null ? "" : String.valueOf(starterRaw);
         Long userId = parseUserId(starterRaw);
         UserInfo user = userId == null ? null : users.get(userId);
+
+        // 业务分类：实例上的 business_type 为空时回退到流程定义分类名称，避免整列为空
+        String businessType = raw.get("businessType") == null ? "" : String.valueOf(raw.get("businessType"));
+        if (!StringUtils.hasText(businessType) && StringUtils.hasText(modelCategory)) {
+            businessType = modelCategory;
+        }
 
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("instId", raw.get("instId"));
@@ -592,10 +613,15 @@ public class AppBusinessQueryService {
         row.put("creatorName", user == null ? resolveStarterDisplay(starter) : user.name);
         row.put("deptName", user == null ? "" : user.deptName);
         row.put("startTime", formatTime(raw.get("startTime")));
-        row.put("businessType", raw.get("businessType") == null ? "" : String.valueOf(raw.get("businessType")));
+        row.put("businessType", businessType);
         row.put("status", raw.get("status"));
         row.put("statusText", statusText(raw.get("status")));
         row.put("currentStepName", raw.get("currentStepName") == null ? "" : String.valueOf(raw.get("currentStepName")));
+
+        // 我的待办：有任务 ID 时前端额外显示【办理】，为空只显示【查看】
+        PendingTask pending = pendingTasks.get(String.valueOf(raw.get("instId")));
+        row.put("myTaskId", pending == null ? "" : pending.taskId);
+        row.put("myStepId", pending == null ? "" : pending.stepId);
 
         Map<String, Object> formData = new LinkedHashMap<>();
         for (FieldColumn field : showColumns) {
@@ -639,6 +665,69 @@ public class AppBusinessQueryService {
             }
         }
         return ids;
+    }
+
+    /**
+     * 查询当前登录用户在当前页实例上的待办任务（inst_id -> 办理任务）。
+     *
+     * <p>数据来源 fe_wf_step_sign_user：deal_status=0 表示待办，task_id 即办理任务 ID；
+     * 同一实例可能有多条重复待办行，用 DISTINCT ON 取最新一条。
+     * 只认流程仍在进行中（status=1）的实例，避免已办结流程残留待办行时错误显示【办理】。</p>
+     */
+    private Map<String, PendingTask> queryMyPendingTasks(List<Map<String, Object>> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        String userId = taskSupportService.resolveLoginUserId();
+        if (!StringUtils.hasText(userId)) {
+            return Collections.emptyMap();
+        }
+        Set<String> instIds = new LinkedHashSet<>();
+        for (Map<String, Object> row : rows) {
+            Object instId = row.get("instId");
+            if (instId != null) {
+                instIds.add(String.valueOf(instId));
+            }
+        }
+        if (instIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        MapSqlParameterSource params = new MapSqlParameterSource("instIds", instIds);
+        params.addValue("uid", userId);
+        // user_id 历史数据有 sys_user:1 与 1 两种格式，两种都要兼容
+        List<Map<String, Object>> taskRows = namedJdbc.queryForList(
+                "SELECT DISTINCT ON (s.inst_id) s.inst_id AS \"instId\", s.task_id AS \"taskId\","
+                        + " s.step_id AS \"stepId\""
+                        + " FROM fe_wf_step_sign_user s"
+                        + " JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id"
+                        + " WHERE s.inst_id IN (:instIds) AND COALESCE(s.del_flag, 0) = 0"
+                        + " AND COALESCE(s.deal_status, 0) = 0 AND i.status = 1"
+                        + " AND s.task_id IS NOT NULL AND s.task_id <> ''"
+                        + " AND (s.user_id = :uid OR s.user_id = 'sys_user:' || :uid)"
+                        + " ORDER BY s.inst_id, s.id DESC",
+                params);
+
+        Map<String, PendingTask> tasks = new HashMap<>(taskRows.size());
+        for (Map<String, Object> row : taskRows) {
+            PendingTask task = new PendingTask();
+            task.taskId = String.valueOf(row.get("taskId"));
+            task.stepId = row.get("stepId") == null ? "" : String.valueOf(row.get("stepId"));
+            tasks.put(String.valueOf(row.get("instId")), task);
+        }
+        return tasks;
+    }
+
+    /**
+     * 流程定义的业务分类名称（fe_wf_model.category_id → sys_app_classify.name）。
+     * <p>实例表 business_type 多数为空，分类展示与筛选用这里兜底；分类被删/未配置时返回 null。</p>
+     */
+    private String resolveModelCategoryName(Long modelId) {
+        List<String> names = namedJdbc.queryForList(
+                "SELECT c.name FROM fe_wf_model m JOIN sys_app_classify c ON c.id = m.category_id"
+                        + " WHERE m.id = :modelId AND c.name IS NOT NULL AND c.name <> '' LIMIT 1",
+                new MapSqlParameterSource("modelId", modelId), String.class);
+        return names.isEmpty() ? null : names.get(0);
     }
 
     // ==================== 通用工具 ====================
@@ -823,6 +912,11 @@ public class AppBusinessQueryService {
         return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
+    /** null 归空串：SQL 里 COALESCE 的兜底值不能为 null，否则比较条件恒为 false */
+    private String nullToEmpty(String value) {
+        return value == null ? "" : value;
+    }
+
     /** 标识符加双引号（已通过 SAFE_IDENTIFIER 校验的表名/列名） */
     private String quote(String identifier) {
         return "\"" + identifier + "\"";
@@ -859,5 +953,11 @@ public class AppBusinessQueryService {
     private static class UserInfo {
         private String name;
         private String deptName;
+    }
+
+    /** 当前用户在某个实例上的待办任务 */
+    private static class PendingTask {
+        private String taskId;
+        private String stepId;
     }
 }
