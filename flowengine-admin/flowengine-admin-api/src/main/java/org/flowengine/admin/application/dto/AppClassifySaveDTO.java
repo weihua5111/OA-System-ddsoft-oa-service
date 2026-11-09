@@ -61,6 +61,10 @@ public class AppClassifySaveDTO implements Serializable {
     @Schema(description = "是否显示：0-隐藏，1-显示")
     private Integer showFlag = 1;
 
+    /** 不设默认值：null 表示本次不改动开关，避免状态/排序等局部保存把已开启的分类误关掉 */
+    @Schema(description = "是否在应用页面显示：0-不显示，1-显示；不传表示不修改")
+    private String showInApps;
+
     @Schema(description = "备注")
     private String remark;
 }

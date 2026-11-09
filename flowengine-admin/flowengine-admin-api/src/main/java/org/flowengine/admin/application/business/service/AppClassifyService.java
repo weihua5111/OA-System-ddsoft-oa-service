@@ -31,6 +31,11 @@ public interface AppClassifyService {
     List<AppClassifyEntity> listShow();
 
     /**
+     * 获取「在应用页面显示」开关已打开的分类（应用页面 /wecom/apps-standalone 专用）
+     */
+    List<AppClassifyEntity> listForAppPage();
+
+    /**
      * 获取分类树形结构
      */
     List<AppClassifyTreeVO> getTree();

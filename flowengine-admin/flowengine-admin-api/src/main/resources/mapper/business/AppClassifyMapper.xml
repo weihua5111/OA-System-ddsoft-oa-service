@@ -13,6 +13,7 @@
         <result column="path" property="path"/>
         <result column="level" property="level"/>
         <result column="is_show" property="showFlag"/>
+        <result column="show_in_apps" property="showInApps"/>
         <result column="sort" property="sort"/>
         <result column="background_color" property="backgroundColor"/>
         <result column="text_color" property="textColor"/>
@@ -39,7 +40,7 @@
 
     <sql id="Base_Column_List">
         id, name, code, type, business_type, icon, parent_id, path, level,
-        is_show, sort, background_color, text_color, border_color, border_radius,
+        is_show, show_in_apps, sort, background_color, text_color, border_color, border_radius,
         head, select_app, cover_image,
         user_ids, dept_ids, role_ids,
         extend1, extend2, extend3, remark, tenant_id, status,

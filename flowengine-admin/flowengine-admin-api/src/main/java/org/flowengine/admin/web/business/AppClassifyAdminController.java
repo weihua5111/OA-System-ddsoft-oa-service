@@ -77,6 +77,18 @@ public class AppClassifyAdminController {
     }
 
     /**
+     * 获取应用页面可见的分类列表
+     * 只返回应用分类表单里「在应用页面显示」开关打开的分类，供 /wecom/apps-standalone 使用；
+     * 分类不返回时其下应用也不会被前端拉取，从数据入口保证「分类不显示则应用不显示」。
+     */
+    @SaCheckLogin
+    @GetMapping("/listForAppPage")
+    @Operation(summary = "获取应用页面可见的分类列表")
+    public R<List<AppClassifyEntity>> listForAppPage() {
+        return R.ok(appClassifyService.listForAppPage());
+    }
+
+    /**
      * 获取分类树形结构
      * 参照旧：GET /sys/appClassify/getTree
      */

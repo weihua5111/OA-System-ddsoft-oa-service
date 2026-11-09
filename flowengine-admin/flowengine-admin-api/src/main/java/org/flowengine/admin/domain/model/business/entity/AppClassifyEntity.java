@@ -100,6 +100,10 @@ public class AppClassifyEntity implements Serializable {
     @TableField("is_show")
     private Integer showFlag;
 
+    /** 是否在应用页面显示：0-不显示（默认），1-显示，由应用分类表单的「在应用页面显示」开关维护 */
+    @TableField("show_in_apps")
+    private String showInApps;
+
     // ==================== 扩展配置 ====================
     /** 扩展字段1 */
     private String extend1;

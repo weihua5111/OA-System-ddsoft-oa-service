@@ -74,6 +74,16 @@ public class AppClassifyServiceImpl implements AppClassifyService {
     }
 
     @Override
+    public List<AppClassifyEntity> listForAppPage() {
+        LambdaQueryWrapper<AppClassifyEntity> wrapper = new LambdaQueryWrapper<>();
+        // 只按开关过滤，不再叠加 status：本表 status 默认值为 1 且存量多为 1，
+        // 按项目口径 1=停用，一旦叠加会把管理员刚开启的分类全部过滤掉。
+        wrapper.eq(AppClassifyEntity::getShowInApps, "1")
+               .orderByAsc(AppClassifyEntity::getSort);
+        return appClassifyMapper.selectList(wrapper);
+    }
+
+    @Override
     public List<AppClassifyTreeVO> getTree() {
         List<AppClassifyEntity> allList = listShow();
         return buildTree(allList, 0L);
@@ -165,6 +175,11 @@ public class AppClassifyServiceImpl implements AppClassifyService {
         entity.setBackgroundColor(saveDto.getBackgroundColor());
         entity.setStatus(saveDto.getStatus());
         entity.setShowFlag(saveDto.getShowFlag());
+        // 「在应用页面显示」不传时不动该列：编辑保留原值，新建由数据库默认值 0 兜底。
+        // 业务分类页做状态/排序等局部保存时不带此字段，若这里无条件 set(null) 会把开关清掉。
+        if (saveDto.getShowInApps() != null) {
+            entity.setShowInApps(saveDto.getShowInApps());
+        }
         entity.setRemark(saveDto.getRemark());
         if (!StringUtils.hasText(entity.getClassifyCode())) {
             entity.setClassifyCode(generateClassifyCode());
