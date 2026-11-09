@@ -88,7 +88,7 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 
 ### 核心特性
 
-- **模块化 DDD**：业务模块统一为「聚合 POM + `*-domain / *-infrastructure / *-application / *-api` 四件套平铺」布局（27 个业务模块已全部达标），包名遵循 `org.flowengine.{module}.{layer}` 规范
+- **模块化 DDD**：业务模块统一为「聚合 POM + `*-domain / *-infrastructure / *-application / *-api` 四件套平铺」布局（33 个业务模块已全部达标），包名遵循 `org.flowengine.{module}.{layer}` 规范
 - **CQRS 调度框架**：`flowengine-cqrs` 提供 Dispatcher、拦截器链、异步/批量/调度执行器与 Actuator 监控端点
 - **可插拔 AutoConfiguration**：业务模块通过 `@ConditionalOnProperty` + `AutoConfiguration.imports` 实现可选装配
 - **架构守护**：ArchUnit 架构测试强制依赖规则，防止分层腐化
@@ -143,7 +143,7 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 | OWASP Java HTML Sanitizer | 20240325.1 | XSS 防护 |
 | BouncyCastle | 1.83 | 加密算法 |
 | Testcontainers | 1.20.6 | 集成测试容器化 |
-| ArchUnit | 1.4.0 | 架构测试 |
+| ArchUnit | 1.5.0 | 架构测试 |
 | JUnit 5 / Mockito / Rest Assured | - | 测试框架 |
 
 ---
@@ -168,11 +168,12 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 
 ### OA 协同办公
 
-- 通知公告、即时通讯（IM 私聊 / 群聊 / 文件 / 消息已读）
-- 表单设计器（动态表单 + 业务表单）、在线表格文档
+- 通知公告、即时通讯（IM 私聊 / 群聊 / 文件 / 消息已读 / 群文件夹归档）
+- 表单设计器（动态表单 + 业务表单）、在线表格文档、Avue 风格动态表单
 - 知识库 / Wiki / 笔记、电子书 / 图书馆
 - 项目管理（项目、阶段、模板、成员）、任务管理、会议管理
 - 考勤管理、新闻采集、主页工作台（Panel 面板）
+- OKR 目标管理（目标 / 关键结果 / 对齐 / 参与人 / 抄送 / 统计 / 团队）、预约与日程、日历协作
 
 ### 业务中台
 
@@ -180,6 +181,7 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 - BI 商业智能报表、CMS 内容管理
 - 数据库管理（SQL 编辑器、动态数据源）
 - 文件管理、轮播图、投票、话题、问卷调查
+- CRM 客户关系（客户 / 商机 / 合同子域 / 报表 / 导入）、超级表单实例、低代码设计器（Studio）
 
 ### 社区与互动
 
@@ -214,7 +216,7 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 ├──────────────────────────────────────────────────────────────┤
 │ 管理端     flowengine-admin（聚合）· flowengine-app-admin       │
 ├──────────────────────────────────────────────────────────────┤
-│ 业务模块   标准四件套（27）/ 缺层（5）/ 单 jar（3）（见下表）      │
+│ 业务模块   标准四件套（33）/ 部分层（4）/ 单 jar（4）（见下表）      │
 ├──────────────────────────────────────────────────────────────┤
 │ 核心层     flowengine-common · domain · infrastructure ·       │
 │            application · application-oa · cqrs · adapter       │
@@ -240,9 +242,10 @@ flowengine-wiki-api/                  # Web/接口层：Controller + 对外 DTO
 ```
 
 - 包名 `org.flowengine.{name}.{layer}`，子模块 parent 直挂根 pom（`relativePath ../pom.xml`）
-- 符合标准的模块（**27 个**）：
+- 符合标准的模块（**33 个**）：
   - 基线 13 个：wiki / form / report / im / community / workflow / formanalysis / questionnaire / ebook / attendance / newscollect / note / filemanager
-  - 2026-08-25 四件套化完成（14 个）：market / notice / service / tool / formtabledocument / dynamic / configuration / carousel / topology / vote / search / topic / portal / oaproject
+  - 2026-08-25 四件套化完成（13 个，`topology` 已于后续版本移除）：market / notice / service / tool / formtabledocument / dynamic / configuration / carousel / vote / search / topic / portal / oaproject
+  - 2026-09 后新建 / 四件套化（7 个）：avue / crm / okr / reservation / studio / super-form / home（`home` 由三层升级为完整四件套）
 
 ### 项目结构
 
@@ -267,7 +270,7 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 ├── flowengine-cqrs/                    # CQRS 调度框架（Dispatcher + 8 拦截器 + 异常转译）
 ├── flowengine-adapter/                 # 六边形架构适配器层（Controller / RPC / MQ / 多级缓存）
 │
-│   # —— 业务模块：标准 DDD 四件套（聚合 pom + 四件套子模块平铺于根目录，27 个）——
+│   # —— 业务模块：标准 DDD 四件套（聚合 pom + 四件套子模块平铺于根目录，33 个）——
 │
 ├── flowengine-wiki/  +  -domain/-infrastructure/-application/-api    # Wiki 知识库（标准模板）
 ├── flowengine-form/  +  -domain/-infrastructure/-application/-api    # 表单设计
@@ -290,26 +293,31 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 ├── flowengine-dynamic/ + ...                                          # 动态数据/表单
 ├── flowengine-configuration/ + ...                                    # 系统配置
 ├── flowengine-carousel/ + ...                                         # 轮播图
-├── flowengine-topology/ + ...                                         # 拓扑
 ├── flowengine-vote/ + ...                                             # 投票
 ├── flowengine-search/ + ...                                           # 全文搜索
 ├── flowengine-topic/ + ...                                            # 话题
 ├── flowengine-portal/ + ...                                           # 门户扩展
 ├── flowengine-oaproject/ + ...                                        # OA 项目/任务/会议管理
+├── flowengine-avue/ + ...                                             # Avue 风格动态表单
+├── flowengine-crm/ + ...                                              # CRM 客户/商机/合同子域
+├── flowengine-okr/ + ...                                              # OKR 目标管理
+├── flowengine-reservation/ + ...                                      # 预约/日程
+├── flowengine-studio/ + ...                                           # 低代码设计器
+├── flowengine-super-form/ + ...                                       # 超级表单实例
 │
-│   # —— 业务模块：缺层（3 层制，业务迭代时补全四件套）——
+│   # —— 业务模块：部分层（业务迭代时补全四件套）——
 │
-├── flowengine-library/            # 知识库（domain/infrastructure/api）
-├── flowengine-home/               # 主页工作台（domain/application/api）
-├── flowengine-cms/                # 内容管理（domain/infrastructure）
+├── flowengine-library/            # 知识库（domain/infrastructure/api，缺 application）
+├── flowengine-cms/                # 内容管理（domain/infrastructure，缺 application/api）
 ├── flowengine-business/           # 商机管理（domain/infrastructure/application-business）
 ├── flowengine-monitor/            # 监控域（domain/infrastructure/application-monitor）
 │
 │   # —— 业务模块：单 jar ——
 │
-├── flowengine-panel/   # 工作台/仪表盘面板
-├── flowengine-database/ # 数据库管理（SQL 编辑器 + 动态数据源）
-├── flowengine-bi/       # BI 商业智能报表
+├── flowengine-panel/      # 工作台/仪表盘面板
+├── flowengine-database/   # 数据库管理（SQL 编辑器 + 动态数据源）
+├── flowengine-bi/         # BI 商业智能报表
+├── flowengine-app-admin/  # 应用管理（System*Config + Newtab*，单 jar）
 │
 ├── dev/                                # 开发工具（mvnd + 快捷构建脚本）
 ├── docs/ doc/                          # 项目文档（本地维护，未随仓库发布）
@@ -324,7 +332,7 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 
 ## 新模块准入检查清单
 
-> 新增业务模块 `flowengine-{name}` 在合并至 `main` / 发布前，须逐条自检并通过架构评审。本清单基于「标准模块模板」（以 `flowengine-wiki` 为基线），由 ArchUnit 架构测试兜底。存量业务模块已于 2026-08-25 全部完成四件套对齐（共 27 个标准模块）；**新模块一律从零达标，不允许「历史包袱」式例外**。
+> 新增业务模块 `flowengine-{name}` 在合并至 `main` / 发布前，须逐条自检并通过架构评审。本清单基于「标准模块模板」（以 `flowengine-wiki` 为基线），由 ArchUnit 架构测试兜底。存量业务模块已于 2026-08-25 起陆续完成四件套对齐（截至 2026-11-09 共 33 个标准模块）；**新模块一律从零达标，不允许「历史包袱」式例外**。
 
 ### A. 命名与结构（强制）
 
@@ -605,7 +613,7 @@ mvn -pl <module> -am install -DskipTests
 
 ---
 
-## 当前状态速览（2026-09-03 更新）
+## 当前状态速览（2026-11-09 更新）
 
 > 本节面向**接手开发者**，反映仓库当前的真实状态。
 > 上面"开源说明 / 使用须知 / 授权说明"段落是面向最终用户的法规性内容，保持稳定不变。
@@ -622,35 +630,35 @@ mvn -pl <module> -am install -DskipTests
 | 架构 | DDD 四层 + Clean/Hexagonal |
 | ArchUnit | 1.5.0（架构门禁） |
 | Spring Boot Admin | 4.1.2 |
+| Redisson | 4.0.0 |
+| PostgreSQL | 18（主库，推荐） |
 
-### 二、模块清单（仅列磁盘真实存在的业务模块）
+### 二、模块总览（2026-11-09 实况）
 
-> 根 pom 的 `<modules>` 段声明了 50+ 个顶层 module，但**很多是占位空壳**（仅有 pom.xml，无 src 目录）。
-> 启动 mvn install 前请以本表为准；空壳模块按"待规划"对待，不再因历史注释而长期排除。
+> 项目历经多轮版本迭代，早期"大量占位空壳"的局面已大幅改观：业务模块基本完成 DDD 四件套标准化。
+> 以下按形态分类，完整模块树见上方「项目结构与模块架构」。
 
-| 模块 | 类型 | 状态 |
+| 形态 | 数量 | 模块 |
 | --- | --- | --- |
-| `flowengine-common` | 聚合 | 启用（含 core / redis / security / job / log / satoken / mybatis / monitor / web / oss / tenant / translation 等） |
-| `flowengine-domain` | 聚合 | 启用 |
-| `flowengine-modules/flowengine-system` | 业务 | **启用**（传统 RuoYi 单层；2026-09-03 从长期误排除中恢复） |
-| `flowengine-home` | 业务（含 home-{domain,infrastructure,application,api} 四层） | 已完成 Plan B |
-| `flowengine-cqrs` | 业务（命令查询分离样例） | 启用 |
-| `flowengine-infrastructure` / `flowengine-application` / `flowengine-application-oa` | 基础 / 应用 | 启用 |
-| `flowengine-admin` | 后台聚合（含 api 子模块） | 启用 |
-| `flowengine-service` / `flowengine-notice` / `flowengine-market` / `flowengine-tool` / 其他* | 占位 | 仅 pom，无 src；按需规划 |
-| `flowengine-extend` | 聚合（旧调度器 / 代码生成器） | 占位，已废弃子模块名 |
-| `flowengine-monitor-domain` / `flowengine-monitor-infrastructure` / `flowengine-application-monitor` | 业务监控（DDD 四层） | 启用 |
-| `flowengine-monitor-admin` | **Spring Boot Admin Server（独立部署进程）** | 2026-09-03 新建，端口 8848 |
-| `flowengine-panel` / `flowengine-database` / `flowengine-bi` / `flowengine-adapter` / `flowengine-app-admin` | 业务 | 启用 |
-| `flowengine-server` | 启动入口 | 启用 |
-| `flowengine-archtest` | ArchUnit 门禁测试模块 | 启用（R1-R5 五规则全绿） |
+| 标准四件套（domain / infrastructure / application / api） | **33** | wiki、form、report、im、community、workflow、formanalysis、questionnaire、ebook、attendance、newscollect、note、filemanager、market、notice、service、tool、formtabledocument、dynamic、configuration、carousel、vote、search、topic、portal、oaproject、avue、crm、okr、reservation、studio、super-form、home |
+| 部分层（迭代中补全四件套） | 4 | library（3 层：domain/infrastructure/api）、cms（2 层：domain/infrastructure）、business（聚合 + 3 层）、monitor（3 层：domain/infrastructure/application-monitor） |
+| 单 jar | 4 | panel、database、bi、app-admin |
+| 核心层 / 聚合 | 多 | common、domain、infrastructure、application、application-oa、cqrs、adapter、modules、admin、server、application-business、application-monitor 等 |
+| 已移除 | 1 | topology（后续版本下线） |
 
-### 三、已下线/废弃模块（无需关注源码，仅供溯源）
+要点：
+
+- 标准四件套模块由 2026-08-25 的 **27 个增至 33 个**：新增 `avue` / `crm` / `okr` / `reservation` / `studio` / `super-form` 六个，`home` 由三层升级为完整四件套，`topology` 已移除。
+- 启动入口仍为 `flowengine-server`（端口 8083）；监控独立进程 `flowengine-monitor-admin`（端口 8848）。
+- 合同管理（contract）**不是独立模块**，而是 `flowengine-application-oa` 下的业务子域（同时 `flowengine-community-application` 也有引用），Calendar/日历协作属 OA 应用层与预约（reservation）范畴，均无独立模块。
+
+### 三、已下线 / 废弃 / 移除模块（仅供溯源）
 
 | 模块 | 处置 | 说明 |
 | --- | --- | --- |
-| 代码生成器模块 | 2026-09-03 废弃 | RuoYi 6.X 起能力已下线，磁盘无源码，无需重建 |
-| 定时任务调度模块 | 2026-09-03 废弃 | 定时任务统一由 SnailJob 接管（见 `flowengine-common-job`） |
+| 代码生成器模块 | 废弃 | RuoYi 6.X 起能力已下线，磁盘无源码，无需重建 |
+| 定时任务调度模块 | 废弃 | 定时任务统一由 SnailJob 接管（见 `flowengine-common-job`） |
+| `topology`（拓扑） | 移除 | 曾列入标准四件套清单，后续版本下线，目录已不存在 |
 
 > 详见 `docs/20260903-被排除模块诊断与处置报告.md` 决策归档。
 
@@ -678,15 +686,18 @@ java -jar flowengine-monitor-admin/target/flowengine-monitor-admin-6.0.0.jar
 业务进程启动后会自动向 Admin Server 注册（无需额外配置）；
 多实例场景下，所有 `flowengine-server` 都会显示在同一个 Admin UI 列表里。
 
+> 上述 Maven 路径为本机本地配置（`D:/apache-maven-3.9.14`），其他机器请替换为自身 Maven 路径，或直接使用仓库内置的 `dev/` 开发工具（mvnd + 快捷脚本）。
+
 ### 五、开发规范要点
 
-1. **DDD 四层结构**：每个已完成 Plan B 的业务模块按 `flowengine-XXX-{domain,infrastructure,application,api}` 四子模块切分，依赖方向 `api → application → domain ← infrastructure`，反向依赖由 ArchUnit 门禁拦截。
+1. **DDD 四层结构**：每个已完成标准化的业务模块按 `flowengine-XXX-{domain,infrastructure,application,api}` 四子模块切分，依赖方向 `api → application → domain ← infrastructure`，反向依赖由 ArchUnit 门禁拦截。
 2. **没有 AI 痕迹**：注释用中文说明"为什么这么写"，不含 `@author` / `@since` / `Generated by AI` 等开发流水标签。
 3. **遇到问题不排除模块**：根 pom 中被注释的 `<module>...</module>` 段不接受"暂不可用"作为长期状态——要么修好要么删除。
 4. **Maven 本地仓库约定**：使用 `D:/repositoryRuoYi`（由 `~/.m2/settings.xml` 默认指向，`D:/settings.xml` 为源）。不再使用 `~/.m2/repository`。
 5. **架构门禁**：`flowengine-archtest` 模块跑 R1-R5 五规则；新增模块后必须确认对应规则没有破坏，否则不通过编译门禁。
+6. **数据库变更走 Flyway**：新增建表 / 改表一律写 `script/ddl/postgresql/migrations` 迁移脚本，**已应用的迁移禁止修改内容**（Flyway 按全文 checksum 校验，改了会启动失败，需用 `repair` 或同步 `flyway_schema_history.checksum`）；新结构用新版本号。
 
-### 六、当前 Plan B 改造进度
+### 六、当前模块标准化进度
 
 | # | 模块 | 状态 | 备注 |
 | --- | --- | --- | --- |
@@ -694,8 +705,9 @@ java -jar flowengine-monitor-admin/target/flowengine-monitor-admin-6.0.0.jar
 | 2 | flowengine-system | 🟡 已启用未整改 | 当前是传统 RuoYi 单层结构，待 Plan B |
 | 3 | flowengine-monitor-admin | ✅ 完成 | Spring Boot Admin Server 独立部署 |
 | 4 | flowengine-archtest | ✅ 完成 | ArchUnit 1.5.0 五规则 5/5 全绿 |
+| 5 | avue / crm / okr / reservation / studio / super-form | ✅ 新建即四件套 | 2026-09 后新建模块，直接以标准四件套落地，无历史包袱 |
 
-> 历史改造详情见 `docs/` 目录下的 `20260903-*` 系列报告。
+> 历史改造详情见 `docs/` 目录下的 `20260903-*` 系列报告；模块架构全景见 `docs/20260825-模块架构说明书.md`。
 
 ---
 

@@ -564,6 +564,54 @@ public class FeFileManagerController {
         }
     }
 
+    /**
+     * 20261109-chenweihua-复制文件（另存一份独立副本）。
+     *
+     * <p>供流程步骤配置「在线文档→选择模板」使用：模板必须是原文件的<b>独立副本</b>，
+     * 这样原文件以后在文件管理里被删除，模板仍然可用；流程侧保存返回的新 fileId。</p>
+     *
+     * <p>权限口径：复制自己<b>有权访问</b>的文件即可，<b>不要求</b>调用者是原文件 owner
+     * （模板场景下用户可能选自己共享目录里的文件）；但必须校验文件存在、不是文件夹、物理文件可读。</p>
+     *
+     * @param fileId   源文件ID
+     * @param parentId 副本所在父目录ID（可空 = 根目录）
+     * @return 新建副本的文件ID
+     */
+    @PostMapping("/copy")
+    public R<?>  copyFile(@RequestParam Long fileId,
+                          @RequestParam(required = false) Long parentId) {
+        try {
+            String userId = LoginHelper.getUserIdStr();
+            String userName = LoginHelper.getUsername();
+            var fileOpt = fileManagerRepository.findById(fileId);
+            if (fileOpt.isEmpty()) {
+                return R.fail("文件不存在");
+            }
+            var file = fileOpt.get();
+            if ("folder".equals(file.getFileType())) {
+                return R.fail("文件夹不支持复制");
+            }
+            // 20261109-chenweihua：访问权校验——所有者 / 公开文件 / 该文件存在指向我的授权记录 /
+            // 有效分享，四者任一即放行；不要求调用者是原文件 owner（模板可来自共享目录）
+            boolean isOwner = userId.equals(String.valueOf(file.getCreateBy()));
+            boolean isPublic = "1".equals(String.valueOf(file.getIsPublic()));
+            boolean hasAuth = authShareService.findFileAuths(fileId).stream()
+                    .anyMatch(a -> userId.equals(String.valueOf(a.getAuthObjId()))
+                            && (a.getAuthObjType() == null || "user".equals(a.getAuthObjType())));
+            if (!isOwner && !isPublic && !hasAuth && !authShareService.canDownload(fileId, userId)) {
+                return R.fail("无权复制该文件");
+            }
+            Long newFileId = operationService.copyFile(fileId, parentId, userId, userName);
+            // ✅ 审计日志——复制落 MOVE 日志（旁路，失败不阻塞）
+            safeLog("复制文件", () -> logService.addLog(newFileId, LOG_TYPE_MOVE, userId, userName,
+                    LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "复制文件：" + file.getFileName()));
+            return R.ok(newFileId);
+        } catch (Exception e) {
+            log.error("复制文件失败: fileId={}", fileId, e);
+            return R.fail("复制失败: " + e.getMessage());
+        }
+    }
+
     // ==================== 文件下载 ====================
 
     /**

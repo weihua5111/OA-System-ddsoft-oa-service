@@ -1212,6 +1212,12 @@ xss:
     # 走 XssHttpServletRequestWrapper 会被 OWASP HTML Sanitizer entity 化成 &#34;，
     # 数据库存的是 &#34; 字面量而非原 "，编辑回显 JSON.parse 直接报错。整组接口跳过 XSS 过滤。
     - /system/servicePageConfig/**
+    # 20261109-chenweihua-企业微信服务页配置：serviceHtml 是 Tiptap 富文本 HTML，
+    # 走 XssHttpServletRequestWrapper 会被整段 cleanHtmlTag 剥成纯文本，段落/图片永久丢失。
+    # 安全口径不放宽：保存侧 WecomServicesConfigServiceImpl 已用 XssSanitizer.sanitizeRichText
+    # 做标签白名单清洗，读侧服务页再过 sanitizeRichTextHtml 才 v-html，与 hall/config、文章发布同一处置。
+    - /system/wecomServicesConfig/**
+    - /dev-api/system/wecomServicesConfig/**
     # 20261104-chenweihua-流程使用帮助配置：basicInfo 是 Tiptap 富文本 HTML（<p>/<strong>/<img> 等），
     # 走 XssHttpServletRequestWrapper 会对整段 JSON body 执行 HtmlUtil.cleanHtmlTag，
     # 实测 <p>E2E富文本</p><p>第二段含<img …/></p> 被剥成「E2E富文本第二段含」，格式与图片永久丢失；

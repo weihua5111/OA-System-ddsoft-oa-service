@@ -11,6 +11,8 @@ import org.flowengine.notice.domain.model.entity.SysNoticeOptions;
 import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
 import org.flowengine.notice.domain.repository.sys.SysModuleRepository;
 import org.flowengine.notice.domain.repository.sys.SysOptionsRepository;
+import org.flowengine.notice.domain.repository.sys.SysNoticeChannelRepository;
+import org.flowengine.notice.application.service.ImNoticeDispatcher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,9 +34,14 @@ import java.util.*;
 @RequiredArgsConstructor
 public class SysNoticeApplicationService {
 
+    /** 渠道键：IM 即时消息 */
+    private static final String CHANNEL_IM = "im";
+
     private final SysNoticeRepository noticeRepository;
     private final SysModuleRepository moduleRepository;
     private final SysOptionsRepository optionsRepository;
+    private final SysNoticeChannelRepository channelRepository;
+    private final ImNoticeDispatcher imNoticeDispatcher;
 
     // ==================== 模块管理 ====================
 
@@ -195,6 +202,57 @@ public class SysNoticeApplicationService {
         // 2. 实时推送（事务提交后执行，避免推送了但事务回滚）
         // 使用事务同步回调确保推送在持久化成功后执行
         pushNoticeToUser(n);
+
+        // 3. 20261109-chenweihua：站内信同步投一份到 IM。
+        // 为什么放在这里而不是各业务自己调：需求是「所有通知中心的消息都要在 IM 里实时发给用户」，
+        // 入口只有这一个（saveAndSendNotice），收口在这里才不会漏。
+        // 是否发由接收人的 IM 开关决定（/svc/basic → 通知）。
+        dispatchToIm(n, msg);
+    }
+
+    /**
+     * 20261109-chenweihua：只发 IM、不发站内信。
+     * <p>
+     * 用于「内部消息关、IM 开」的场景：接收人关了站内信，但仍应在 IM 里收到提醒。
+     */
+    public void sendImNotice(String title, String content, String contentUrl,
+                             String toUserId, String fromUserId) {
+        if (toUserId == null || toUserId.isBlank()) {
+            return;
+        }
+        if (!isChannelOn(toUserId, CHANNEL_IM)) {
+            return;
+        }
+        try {
+            imNoticeDispatcher.dispatch(title, content, contentUrl, toUserId, fromUserId);
+        } catch (Exception e) {
+            log.warn("[SysNotice] IM 消息投递失败: toUserId={}, err={}", toUserId, e.getMessage());
+        }
+    }
+
+    /** 20261109-chenweihua：把一条已落库的站内信同步投到 IM */
+    private void dispatchToIm(FlowEngineSysNotice notice, Map<String, Object> msg) {
+        String toUserId = notice.getToUserId();
+        if (toUserId == null || toUserId.isBlank() || "null".equals(toUserId)) {
+            return;
+        }
+        if (!isChannelOn(toUserId, CHANNEL_IM)) {
+            return;
+        }
+        Object titleObj = msg == null ? null : msg.get("title");
+        String title = titleObj == null ? "系统通知" : String.valueOf(titleObj);
+        try {
+            imNoticeDispatcher.dispatch(title, notice.getContent(), notice.getContentUrl(),
+                    toUserId, notice.getUserId());
+        } catch (Exception e) {
+            log.warn("[SysNotice] IM 消息投递失败: toUserId={}, err={}", toUserId, e.getMessage());
+        }
+    }
+
+    /** 20261109-chenweihua：渠道开关；没配过该渠道时按开启处理 */
+    private boolean isChannelOn(String userId, String channel) {
+        Boolean value = channelRepository.findChannelSwitches(userId).get(channel);
+        return value == null || value;
     }
 
     // ==================== 内部方法 ====================

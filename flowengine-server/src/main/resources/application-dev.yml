@@ -184,39 +184,22 @@ spring:
           max-active: 20
           max-wait: 100ms
 
-# redisson 配置
-redisson:
-  # redis key前缀
-  keyPrefix:
-  # 线程池数量（根据CPU核心数调整）
-  threads: 16
-  # Netty线程池数量（高并发场景需要更多线程）
-  nettyThreads: 32
-  # 单节点配置
-  singleServerConfig:
-    # Redis 连接地址
-    # 20261025-chenweihua-Docker 部署：容器内 localhost 指向容器自己，
-    #   Redis 在别的容器里时用 SPRING_REDIS_ADDRESS 指向服务名（如 redis://oa-redis:6379）。
-    address: ${SPRING_REDIS_ADDRESS:redis://127.0.0.1:6379}
-    # Redis 密码（与上方 spring.data.redis.password 同一环境变量 SPRING_REDIS_PASSWORD 覆盖，两处须一致）
-    password: ${SPRING_REDIS_PASSWORD:1258zaq}
-    # 客户端名称 不能用中文
-    clientName: FlowEngine
-    # 20260329-优化：高并发场景连接池配置提升
-    # 最小空闲连接数（预热连接）
-    connectionMinimumIdleSize: 16
-    # 连接池大小（建议值为CPU核心数*2）
-    connectionPoolSize: 64
-    # 连接空闲超时，单位：毫秒
-    idleConnectionTimeout: 10000
-    # 命令等待超时，单位：毫秒
-    timeout: 3000
-    # 发布和订阅连接池大小
-    subscriptionConnectionPoolSize: 50
-    # 20260329-新增：重试次数
-    retryAttempts: 3
-    # 20260329-新增：重试间隔（毫秒）
-    retryInterval: 1500
+--- # Redis 客户端调优（PING 心跳 / 空闲连接）
+# 真正运行的 Redisson 客户端由 OaProjectRedisConfig / SearchRedissonConfig 手工 new Config() 创建；
+# starter 的 redisson() 带 @ConditionalOnMissingBean(RedissonClient.class) 会被跳过，
+# 所以 spring.redis.redisson.* 与原先的 redisson.singleServerConfig.* 都读不到，属于死配置。
+# 下面这组属性由两个配置类用 @Value 显式读取，是唯一真正生效的调优入口。
+# 连接地址/库号/密码仍走 spring.data.redis.*，不受本段影响。
+flowengine:
+  redis:
+    # 开发机常与 IDE / 前端构建抢 CPU，JVM 停顿易让心跳定时器误判超时，命令超时放宽到 15s
+    # （生产保持 10000 以便快速失败，见 application-prod.yml）
+    timeout: 15000
+    connect-timeout: 10000
+    # 空闲连接默认 10s 会被反复回收重建，放大抖动
+    idle-connection-timeout: 60000
+    # 心跳默认 30s，放宽到 60s 降低误报，仍保留半开连接检测
+    ping-connection-interval: 60000
 
 --- # mail 邮件发送
 mail:

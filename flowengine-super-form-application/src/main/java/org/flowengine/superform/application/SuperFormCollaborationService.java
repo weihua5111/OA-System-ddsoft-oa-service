@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.notice.application.service.SysNoticeChannelService;
 import org.flowengine.superform.domain.model.entity.SuperFormComment;
 import org.flowengine.superform.domain.model.entity.SuperFormConfig;
 import org.flowengine.superform.domain.model.entity.SuperFormInstance;
@@ -57,11 +58,22 @@ public class SuperFormCollaborationService {
     /** 每页最大条数：分页必须有上限 */
     private static final int MAX_PAGE_SIZE = 200;
 
+    /**
+     * 20261109-chenweihua：站内信的通知模块/功能编码。
+     * <p>
+     * 取「9999 系统消息」这个已启用的模块（fe_oa_notice_module 中 option_type='1' 的行），
+     * 这样通知中心的「系统消息」页签能收到；function 同样用 9999，
+     * 列表 LEFT JOIN 模块表取名字，不额外注册模块行就不会多出页签。
+     */
+    private static final String NOTICE_MODULE_CODE = "9999";
+    private static final String NOTICE_FUNCTION_CODE = "9999";
+
     private final SuperFormInstanceRepository instanceRepository;
     private final SuperFormConfigRepository configRepository;
     private final SuperFormInstanceShareRepository shareRepository;
     private final SuperFormInstanceLogRepository logRepository;
     private final SuperFormCommentRepository commentRepository;
+    private final SysNoticeChannelService noticeChannelService;
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
 
@@ -199,6 +211,11 @@ public class SuperFormCollaborationService {
      * <p>
      * 20261108-chenweihua：已分享过的人不重复插入（表上有唯一约束，
      * 直接插会撞约束报错），这里先查再插。
+     * <p>
+     * 20261109-chenweihua：新增分享成功的人要发通知（站内信 + IM），
+     * 文案「张三把XXX分享给你，请查收。」，点击消息进实例详情页。
+     * 只有**本次真正新增**的分享对象才通知 —— 已经分享过的人重复分享不算新事件，
+     * 否则每次点「添加人员」都会把老同事再骚扰一遍。
      */
     @Transactional(rollbackFor = Exception.class)
     public void share(Long instanceId, List<String> userIds) {
@@ -208,6 +225,7 @@ public class SuperFormCollaborationService {
             throw new ServiceException("请选择要分享的人员");
         }
         String operator = LoginHelper.getUserIdStr();
+        List<String> newlyShared = new ArrayList<>(userIds.size());
         for (String rawUserId : userIds) {
             if (StringUtils.isBlank(rawUserId)) {
                 continue;
@@ -226,9 +244,38 @@ public class SuperFormCollaborationService {
                     .setCreateTime(LocalDateTime.now())
                     .setDelFlag("0");
             shareRepository.insert(share);
+            newlyShared.add(userId);
         }
         writeLog(instanceId, "share", "instance", String.valueOf(instanceId), instance.getTitle(),
                 "分享给：" + joinIds(userIds));
+        if (!newlyShared.isEmpty()) {
+            sendShareNotice(instance, newlyShared, operator);
+        }
+    }
+
+    /**
+     * 20261109-chenweihua：给新分享的人发通知。
+     * <p>
+     * 文案：{分享人姓名}把{超级表单名}分享给你，请查收。
+     * 点击跳实例详情页（contentUrl），前端用新窗口打开。
+     * 通知发不出去不能影响分享本身的结果，所以这里吞掉异常只记 warn。
+     */
+    private void sendShareNotice(SuperFormInstance instance, List<String> userIds, String operator) {
+        try {
+            SuperFormConfig config = configRepository.selectById(instance.getConfigId());
+            String configName = config != null && StringUtils.isNotBlank(config.getConfigName())
+                    ? config.getConfigName()
+                    : instance.getTitle();
+            String sharerName = operatorName();
+            String content = sharerName + "把" + configName + "分享给你，请查收。";
+            String contentUrl = "/super-form-instance/detail?id=" + instance.getId();
+            for (String userId : userIds) {
+                noticeChannelService.send(content, contentUrl, userId, operator,
+                        NOTICE_MODULE_CODE, NOTICE_FUNCTION_CODE, configName);
+            }
+        } catch (Exception e) {
+            log.warn("[SuperFormCollab] 分享通知发送失败, instanceId={}", instance.getId(), e);
+        }
     }
 
     /** 取消分享 */

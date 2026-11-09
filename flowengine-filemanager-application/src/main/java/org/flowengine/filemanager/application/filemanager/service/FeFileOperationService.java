@@ -38,6 +38,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.security.SecureRandom;
 
 /**
@@ -990,6 +991,131 @@ public class FeFileOperationService {
     private void copyAuthRecords(Long sourceFileId, Long newFileId) {
         // 这里可以实现从源文件复制权限到新文件的逻辑
         // 目前只给创建者添加权限，其他权限暂不复制
+    }
+
+    // ==================== 20261109 文件副本复制（流程表单模板场景） ====================
+
+    /**
+     * 20261109-chenweihua-流程表单模板副本描述固定文案。
+     * 副本由「在线文档→选择模板」场景产生，与普通上传文件的描述区分开，便于后续识别清理。
+     */
+    private static final String COPY_TEMPLATE_DESCRIPTION = "流程表单模板副本";
+
+    /**
+     * 20261109-chenweihua-复制文件为独立副本。
+     *
+     * <p>用途：流程步骤配置里「在线文档→选择模板」从文件管理选一个文件作为模板，
+     * 模板必须<b>另存一份独立副本</b>，这样原文件以后在文件管理里被删除，模板仍然可用；
+     * 流程侧保存副本的 fileId。</p>
+     *
+     * <p>与 {@link #copyFiles(CopyFileRequest, String, String)} 的区别：</p>
+     * <ul>
+     *   <li>本方法复制的是<b>真实字节</b>（读源物理文件 → 写新物理文件），不是共享同一份物理文件；</li>
+     *   <li>物理落点与 /upload 保持一致（文件管理模块目录 + UUID 物理文件名），
+     *       fileHref 由 FileStorage 统一生成，避免各处手工拼路径；</li>
+     *   <li>落库统一复用 {@link #saveFile(FeFileUploadDTO, String, String, String, String)}，
+     *       自动建 owner 权限、写缓存、预填 fileFloor/fileParentPath。</li>
+     * </ul>
+     *
+     * <p>权限口径：<b>不要求调用者是原文件 owner</b>（模板场景下用户可能选自己共享目录里的文件），
+     * 访问权校验由 Controller 侧按「所有者 / 公开 / 有读或下载授权」判定；本方法只负责
+     * 文件存在、非文件夹、物理文件可读等业务校验。</p>
+     *
+     * @param fileId         源文件ID
+     * @param targetParentId 副本所在父目录ID（null = 根目录）
+     * @param userId         操作者ID（副本归属人）
+     * @param userName       操作者姓名
+     * @return 副本的新文件ID
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long copyFile(Long fileId, Long targetParentId, String userId, String userName) {
+        if (fileId == null) {
+            throw new ServiceException("文件ID不能为空");
+        }
+        FileLibrary source = fileManagerRepository.findById(fileId)
+                .orElseThrow(() -> new ServiceException("源文件不存在"));
+        if ("folder".equals(source.getFileType())) {
+            throw new ServiceException("文件夹不支持复制");
+        }
+        // 解析源物理文件：filePath 优先，失效时按 fileHref 反推；解析不出即不可复制
+        String physicalSrc = fileStorage.resolvePhysicalPath(source.getFilePath(), source.getFileHref());
+        if (physicalSrc == null) {
+            physicalSrc = fileStorage.resolvePhysicalPath(null, source.getFileHref());
+        }
+        if (physicalSrc == null || !fileStorage.exists(physicalSrc)) {
+            throw new ServiceException("源文件物理文件不存在，无法复制");
+        }
+
+        String suffix = resolveCopySuffix(source);
+        String saveDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER);
+        String savedName = UUID.randomUUID() + "." + suffix;
+        String savePath = saveDir + savedName;
+        // 真正复制字节：源物理文件 → 新物理文件，副本与原文件互不影响
+        try (InputStream in = fileStorage.open(physicalSrc)) {
+            fileStorage.write(in, savePath);
+        } catch (Exception e) {
+            // 复制中断可能留下半截文件，一并清理
+            deleteCopyPhysicalFile(savePath);
+            log.error("[CopyFile] 复制物理文件失败: fileId={}, src={}", fileId, physicalSrc, e);
+            throw new ServiceException("复制物理文件失败: " + e.getMessage());
+        }
+
+        // 新记录的 fileHref 与 /upload 口径一致，由 FileStorage 统一生成
+        String fileHref = fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, savedName);
+        FeFileUploadDTO dto = new FeFileUploadDTO();
+        dto.setFileName(source.getFileName());
+        dto.setFileSize(source.getFileSize());
+        dto.setFileType(source.getFileType());
+        dto.setFileSuffix(suffix);
+        dto.setFileParentId(targetParentId);
+        dto.setIsPublic("0");
+        dto.setDescription(COPY_TEMPLATE_DESCRIPTION);
+        dto.setTags(null);
+
+        try {
+            Long newFileId = saveFile(dto, fileHref, savePath, userId, userName);
+            log.info("[CopyFile] 文件复制成功: sourceId={}, newId={}, fileName={}, parentId={}",
+                    fileId, newFileId, source.getFileName(), targetParentId);
+            return newFileId;
+        } catch (ServiceException se) {
+            // 落库失败：删除刚写入的物理文件，避免孤儿文件与磁盘泄漏
+            deleteCopyPhysicalFile(savePath);
+            log.error("[CopyFile] 复制文件失败: fileId={}", fileId, se);
+            throw se;
+        } catch (Exception e) {
+            deleteCopyPhysicalFile(savePath);
+            log.error("[CopyFile] 复制文件失败: fileId={}", fileId, e);
+            throw new ServiceException("复制失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20261109-chenweihua-副本落库失败时清理已写入的物理文件，失败仅告警不影响业务结果。
+     */
+    private void deleteCopyPhysicalFile(String savePath) {
+        try {
+            fileStorage.delete(savePath);
+        } catch (Exception cleanupEx) {
+            log.warn("[CopyFile] 清理失败文件 {} 异常: {}", savePath, cleanupEx.getMessage());
+        }
+    }
+
+    /**
+     * 20261109-chenweihua-推导副本物理文件后缀。
+     * 优先取原记录的 fileSuffix；为空时按原文件名推断；最终兜底为 tmp，
+     * 并过滤掉非字母数字字符，避免非法字符进入物理文件名。
+     */
+    private String resolveCopySuffix(FileLibrary source) {
+        String suffix = source.getFileSuffix();
+        if (suffix == null || suffix.trim().isEmpty()) {
+            String fileName = source.getFileName();
+            int dotIndex = fileName == null ? -1 : fileName.lastIndexOf('.');
+            suffix = dotIndex > 0 && dotIndex < fileName.length() - 1
+                    ? fileName.substring(dotIndex + 1)
+                    : "";
+        }
+        String cleaned = suffix.trim().toLowerCase().replaceAll("[^a-z0-9]", "");
+        return cleaned.isEmpty() ? "tmp" : cleaned;
     }
 
     private Map<String, Object> createRecycleRecord(Map<String, Object> f, String userId) {

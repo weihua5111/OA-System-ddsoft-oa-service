@@ -31,6 +31,19 @@ public class SearchRedissonConfig {
     @Value("${spring.data.redis.database:0}")
     private int database;
 
+    // 心跳与连接回收参数统一由 flowengine.redis.* 注入，避免各模块硬编码后与 dev/prod 配置脱节
+    @Value("${flowengine.redis.timeout:10000}")
+    private int timeout;
+
+    @Value("${flowengine.redis.connect-timeout:10000}")
+    private int connectTimeout;
+
+    @Value("${flowengine.redis.idle-connection-timeout:60000}")
+    private int idleConnectionTimeout;
+
+    @Value("${flowengine.redis.ping-connection-interval:60000}")
+    private int pingConnectionInterval;
+
     @Bean(name = "searchRedissonClient", destroyMethod = "shutdown")
     public RedissonClient redissonClient() {
         Config config = new Config();
@@ -41,8 +54,10 @@ public class SearchRedissonConfig {
                 .setDatabase(database)
                 .setConnectionMinimumIdleSize(5)
                 .setConnectionPoolSize(10)
-                .setConnectTimeout(10000)
-                .setTimeout(3000)
+                .setConnectTimeout(connectTimeout)
+                .setTimeout(timeout)
+                .setIdleConnectionTimeout(idleConnectionTimeout)
+                .setPingConnectionInterval(pingConnectionInterval)
                 .setRetryAttempts(3)
                 .setRetryInterval(1500);
 

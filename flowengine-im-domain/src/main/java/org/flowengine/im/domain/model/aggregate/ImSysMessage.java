@@ -54,6 +54,19 @@ public class ImSysMessage implements Serializable {
 
     public static ImSysMessage create(String msgId, String userId, String toUserId,
                                     String title, String content, String contentType) {
+        return create(msgId, userId, toUserId, title, content, contentType, null);
+    }
+
+    /**
+     * 20261109-chenweihua：带跳转地址的创建重载。
+     * <p>
+     * 为什么要有这个重载：系统消息需要「点击进详情页」（如超级表单详情页），
+     * contentUrl 字段本来就在表里，但旧的 create() 不接受它，
+     * 调用方只能先 create 再 setContentUrl —— 那样 save() 之前容易漏掉。
+     */
+    public static ImSysMessage create(String msgId, String userId, String toUserId,
+                                    String title, String content, String contentType,
+                                    String contentUrl) {
         ImSysMessage msg = new ImSysMessage();
         msg.msgId = msgId;
         msg.userId = userId;
@@ -61,6 +74,7 @@ public class ImSysMessage implements Serializable {
         msg.title = title;
         msg.content = content;
         msg.contentType = contentType;
+        msg.contentUrl = contentUrl;
         msg.timestamp = LocalDateTime.now();
         return msg;
     }

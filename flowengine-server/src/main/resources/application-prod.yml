@@ -202,3 +202,15 @@ flowengine:
       # 与 cors 同理：生产不预置任何来源。前后端同域时用不到 WebTransport 跨域；
       # 确实要跨域时按实际来源注入，且每个都要逐个列出（不支持通配）。
       allowed-origins: ${IM_WEBTRANSPORT_ALLOWED_ORIGINS:}
+
+--- # Redis 客户端调优（PING 心跳 / 空闲连接）
+# 与 application-dev.yml 同源：这组属性由 OaProjectRedisConfig / SearchRedissonConfig 用 @Value 读取，
+# 是唯一真正生效的调优入口（starter 主 Bean 因 @ConditionalOnMissingBean 被跳过）。
+# 生产保持 10000ms 命令超时以便快速失败，不放宽到 dev 的 15000ms；
+# 心跳放宽到 60s 只降低 Redis 短时阻塞的误报，仍保留半开连接检测能力。
+flowengine:
+  redis:
+    timeout: 10000
+    connect-timeout: 10000
+    idle-connection-timeout: 60000
+    ping-connection-interval: 60000

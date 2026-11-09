@@ -49,4 +49,13 @@ public final class ImPushTypeConstants {
 
     /** 错误回包 */
     public static final String ERROR = "error";
+
+    /**
+     * 20261109-chenweihua：系统消息（站内信同步到 IM 的那一条）
+     * <p>
+     * 之前 IM 推送只有聊天/状态类帧，没有「业务系统消息」这一类，
+     * 站内信实时投到 IM 时无处安放，只能退化成一个聊天帧，前端会把它当会话消息渲染。
+     * 单独一个 type，前端按系统消息渲染（不可回复、点击跳详情页）。
+     */
+    public static final String SYS_MESSAGE = "sys_message";
 }

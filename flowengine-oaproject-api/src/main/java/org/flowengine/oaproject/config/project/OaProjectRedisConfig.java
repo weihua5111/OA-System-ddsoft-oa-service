@@ -40,11 +40,24 @@ public class OaProjectRedisConfig {
     @Value("${spring.data.redis.port:6379}")
     private int redisPort;
 
-    @Value("${spring.data.redis.password:${redisson.singleServerConfig.password:}}")
+    @Value("${spring.data.redis.password:}")
     private String redisPassword;
 
     @Value("${spring.data.redis.database:0}")
     private int redisDatabase;
+
+    // 心跳与连接回收参数统一由 flowengine.redis.* 注入，避免各模块硬编码后与 dev/prod 配置脱节
+    @Value("${flowengine.redis.timeout:10000}")
+    private int timeout;
+
+    @Value("${flowengine.redis.connect-timeout:10000}")
+    private int connectTimeout;
+
+    @Value("${flowengine.redis.idle-connection-timeout:60000}")
+    private int idleConnectionTimeout;
+
+    @Value("${flowengine.redis.ping-connection-interval:60000}")
+    private int pingConnectionInterval;
 
     /** 项目管理模块缓存前缀 */
     public static final String CACHE_KEY_PREFIX = "oaproject:";
@@ -80,19 +93,17 @@ public class OaProjectRedisConfig {
     public RedissonClient oaprojectRedissonClient() {
         Config config = new Config();
         String address = "redis://" + redisHost + ":" + redisPort;
+        var serverConfig = config.useSingleServer()
+                .setAddress(address)
+                .setDatabase(redisDatabase)
+                .setConnectionPoolSize(10)
+                .setConnectionMinimumIdleSize(5)
+                .setConnectTimeout(connectTimeout)
+                .setTimeout(timeout)
+                .setIdleConnectionTimeout(idleConnectionTimeout)
+                .setPingConnectionInterval(pingConnectionInterval);
         if (redisPassword != null && !redisPassword.isEmpty()) {
-            config.useSingleServer()
-                    .setAddress(address)
-                    .setPassword(redisPassword)
-                    .setDatabase(redisDatabase)
-                    .setConnectionPoolSize(10)
-                    .setConnectionMinimumIdleSize(5);
-        } else {
-            config.useSingleServer()
-                    .setAddress(address)
-                    .setDatabase(redisDatabase)
-                    .setConnectionPoolSize(10)
-                    .setConnectionMinimumIdleSize(5);
+            serverConfig.setPassword(redisPassword);
         }
         log.info("[OaProject] Redisson客户端初始化，地址: {}", address);
         // 经工厂创建：连接失败时会额外输出一份白话诊断（原因 + 修复建议），原始异常仍作为 cause 保留
