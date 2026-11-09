@@ -8,6 +8,7 @@ import org.flowengine.superform.application.SuperFormCollaborationService;
 import org.flowengine.superform.application.SuperFormInstanceApplicationService;
 import org.flowengine.superform.application.record.SuperFormRecordQueryService;
 import org.flowengine.superform.application.record.SuperFormRecordWriteService;
+import org.flowengine.superform.domain.model.entity.SuperFormInstance;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -116,13 +117,15 @@ public class SuperFormInstanceRecordController {
         if (instanceIdValue == null) {
             return R.fail("实例ID格式错误");
         }
-        instanceService.requireInstance(instanceIdValue);
+        SuperFormInstance instance = instanceService.requireInstance(instanceIdValue);
         if (body == null) {
             return R.fail("请求体不能为空");
         }
         String bizType = str(body.get("bizType"));
         @SuppressWarnings("unchecked")
         Map<String, Object> data = (Map<String, Object>) body.get("data");
+        // 20261109-chenweihua：新建记录也要校验权限（之前只校验实例存在，等于谁都能往别人实例里挂数据）
+        collaborationService.requireRowCreatable(instance);
         String bizId = recordWriteService.create(instanceIdValue, bizType, data);
         // 双参重载：R.ok(String) 那个重载只设 msg，data 会是 null
         return R.ok("新增成功", bizId);
@@ -140,13 +143,18 @@ public class SuperFormInstanceRecordController {
         if (instanceIdValue == null) {
             return R.fail("实例ID格式错误");
         }
-        instanceService.requireInstance(instanceIdValue);
+        SuperFormInstance instance = instanceService.requireInstance(instanceIdValue);
         List<String> ids = Arrays.stream(bizIds.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .toList();
         if (ids.isEmpty()) {
             return R.fail("请选择要删除的记录");
+        }
+        // 20261109-chenweihua：解除关联前校验归属（协作人只能摘自己挂的记录）
+        for (String bizId : ids) {
+            collaborationService.requireRowWritable(instance,
+                    recordWriteService.creatorOf(instanceIdValue, bizType, bizId));
         }
         int deleted = recordWriteService.delete(instanceIdValue, bizType, ids);
         return R.ok(deleted);
@@ -164,7 +172,7 @@ public class SuperFormInstanceRecordController {
         if (instanceIdValue == null) {
             return R.fail("实例ID格式错误");
         }
-        instanceService.requireInstance(instanceIdValue);
+        SuperFormInstance instance = instanceService.requireInstance(instanceIdValue);
         if (body == null) {
             return R.fail("请求体不能为空");
         }
@@ -176,6 +184,8 @@ public class SuperFormInstanceRecordController {
         if (bizId == null || bizId.isBlank()) {
             return R.fail("业务记录ID不能为空");
         }
+        // 20261109-chenweihua：挂记录也要校验权限（与新建记录同一口径）
+        collaborationService.requireRowCreatable(instance);
         recordWriteService.link(instanceIdValue, bizType, bizId);
         return R.ok("关联成功", bizId);
     }

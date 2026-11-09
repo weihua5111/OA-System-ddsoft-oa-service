@@ -1002,6 +1002,15 @@ public class FeFileOperationService {
     private static final String COPY_TEMPLATE_DESCRIPTION = "流程表单模板副本";
 
     /**
+     * 20261109-chenweihua-副本文件名的固定标记。
+     *
+     * <p>为什么要加：副本会落在用户的文件目录里，而副本与原文件<b>同名</b>时，
+     * 用户在列表里看到两个一模一样的名字，根本分不清哪个是模板、哪个是原件，
+     * 很容易把模板那份删掉导致流程详情打不开。加一个可识别的后缀即可自证身份。</p>
+     */
+    private static final String COPY_TEMPLATE_NAME_SUFFIX = " (流程模板副本)";
+
+    /**
      * 20261109-chenweihua-复制文件为独立副本。
      *
      * <p>用途：流程步骤配置里「在线文档→选择模板」从文件管理选一个文件作为模板，
@@ -1018,7 +1027,7 @@ public class FeFileOperationService {
      * </ul>
      *
      * <p>权限口径：<b>不要求调用者是原文件 owner</b>（模板场景下用户可能选自己共享目录里的文件），
-     * 访问权校验由 Controller 侧按「所有者 / 公开 / 有读或下载授权」判定；本方法只负责
+     * 访问权校验由 Controller 侧按「公开 / 有下载权」判定；本方法只负责
      * 文件存在、非文件夹、物理文件可读等业务校验。</p>
      *
      * @param fileId         源文件ID
@@ -1034,7 +1043,7 @@ public class FeFileOperationService {
         }
         FileLibrary source = fileManagerRepository.findById(fileId)
                 .orElseThrow(() -> new ServiceException("源文件不存在"));
-        if ("folder".equals(source.getFileType())) {
+        if (isFolderFileType(source.getFileType())) {
             throw new ServiceException("文件夹不支持复制");
         }
         // 解析源物理文件：filePath 优先，失效时按 fileHref 反推；解析不出即不可复制
@@ -1063,8 +1072,12 @@ public class FeFileOperationService {
         // 新记录的 fileHref 与 /upload 口径一致，由 FileStorage 统一生成
         String fileHref = fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, savedName);
         FeFileUploadDTO dto = new FeFileUploadDTO();
-        dto.setFileName(source.getFileName());
-        dto.setFileSize(source.getFileSize());
+        // 副本逻辑文件名带固定标记并做重名消解，避免与原文件同名导致用户误删模板
+        dto.setFileName(resolveCopyFileName(targetParentId, source.getFileName(), userId));
+        // 20261109-chenweihua：文件大小取**副本的真实字节数**，不用源记录里的旧值。
+        // 源记录的 size 可能与物理文件对不上（历史数据、外部导入），
+        // 照抄会把错误的大小带到副本上，列表里显示的大小也是错的。
+        dto.setFileSize(fileStorage.size(savePath));
         dto.setFileType(source.getFileType());
         dto.setFileSuffix(suffix);
         dto.setFileParentId(targetParentId);
@@ -1075,7 +1088,7 @@ public class FeFileOperationService {
         try {
             Long newFileId = saveFile(dto, fileHref, savePath, userId, userName);
             log.info("[CopyFile] 文件复制成功: sourceId={}, newId={}, fileName={}, parentId={}",
-                    fileId, newFileId, source.getFileName(), targetParentId);
+                    fileId, newFileId, dto.getFileName(), targetParentId);
             return newFileId;
         } catch (ServiceException se) {
             // 落库失败：删除刚写入的物理文件，避免孤儿文件与磁盘泄漏
@@ -1087,6 +1100,59 @@ public class FeFileOperationService {
             log.error("[CopyFile] 复制文件失败: fileId={}", fileId, e);
             throw new ServiceException("复制失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 20261109-chenweihua-判定是否为文件夹。
+     *
+     * <p>为什么两种取值都要认：库里目录实际存的是 {@code folder}，但旧系统遗留数据存的是
+     * {@code dir}（前端 filemanager/index.vue 的 FOLDER_FILE_TYPES 也是这么兼容的）。
+     * 只认一种 ⇒ 另一种的目录会被当成普通文件，复制出一个"名为目录的文件"。</p>
+     */
+    private boolean isFolderFileType(String fileType) {
+        return "folder".equals(fileType) || "dir".equals(fileType);
+    }
+
+    /**
+     * 20261109-chenweihua-推导副本的逻辑文件名。
+     *
+     * <p>规则：原文件名 + " (流程模板副本)"；若目录里已存在同名副本，追加 " (1)"、" (2)" …。</p>
+     *
+     * <p><b>为什么自己查目录而不复用 {@link #resolveFileNameConflict}</b>：那个方法的
+     * {@code isFileNameExists} 传了 userId=null，SQL 里的 {@code create_by = null} 恒不成立，
+     * 查出来永远是空列表 ⇒ 重名检测形同虚设；而且 {@code selectChildFiles} 的
+     * {@code file_parent_id = #{parentId}} 在 parentId 为 null（根目录）时同样恒不成立。
+     * 这里按真实 userId、区分根目录/子目录分别查询，才是有效的重名检测。</p>
+     */
+    private String resolveCopyFileName(Long parentId, String originalName, String userId) {
+        String base = (originalName == null || originalName.trim().isEmpty() ? "未命名文件" : originalName.trim())
+                + COPY_TEMPLATE_NAME_SUFFIX;
+        List<Map<String, Object>> existing = parentId == null
+                ? fileManagerRepository.selectRootFiles(userId, "0")
+                : fileManagerRepository.selectChildFiles(parentId, userId, "0");
+        Set<String> names = new HashSet<>();
+        for (Map<String, Object> file : existing) {
+            Object name = file.get("fileName");
+            if (name == null) {
+                name = file.get("file_name");
+            }
+            if (name != null) {
+                names.add(String.valueOf(name));
+            }
+        }
+        if (!names.contains(base)) {
+            return base;
+        }
+        int dotIndex = base.lastIndexOf('.');
+        String namePart = dotIndex > 0 ? base.substring(0, dotIndex) : base;
+        String extPart = dotIndex > 0 ? base.substring(dotIndex) : "";
+        for (int i = 1; i <= 100; i++) {
+            String candidate = namePart + " (" + i + ")" + extPart;
+            if (!names.contains(candidate)) {
+                return candidate;
+            }
+        }
+        return namePart + "_" + System.currentTimeMillis() + extPart;
     }
 
     /**
@@ -1102,20 +1168,39 @@ public class FeFileOperationService {
 
     /**
      * 20261109-chenweihua-推导副本物理文件后缀。
-     * 优先取原记录的 fileSuffix；为空时按原文件名推断；最终兜底为 tmp，
-     * 并过滤掉非字母数字字符，避免非法字符进入物理文件名。
+     *
+     * <p>口径：优先取原记录的 fileSuffix；为空时按原文件名推断；<b>多段后缀只取最后一段</b>
+     * （"tar.gz" → "gz"）；最终过滤掉非字母数字字符，兜底为 "tmp"。</p>
+     *
+     * <p><b>为什么必须只取最后一段</b>：物理文件名固定是 {@code <uuid>.<suffix>}，
+     * 若 suffix 自身还带点（"doc.x"）会拼成 {@code uuid..docx}，多一个点；
+     * 若直接拼接 "tar.gz" 则是 {@code uuid.tar.gz}，下载时按后缀识别文件类型会认成 "gz"，
+     * 与原文件类型对不上。而原来那版 {@code replaceAll("[^a-z0-9]", "")} 是"删点不分段"，
+     * 会把 "tar.gz" 直接拼成 "targz" —— 扩展名失真。</p>
      */
     private String resolveCopySuffix(FileLibrary source) {
-        String suffix = source.getFileSuffix();
-        if (suffix == null || suffix.trim().isEmpty()) {
-            String fileName = source.getFileName();
-            int dotIndex = fileName == null ? -1 : fileName.lastIndexOf('.');
-            suffix = dotIndex > 0 && dotIndex < fileName.length() - 1
-                    ? fileName.substring(dotIndex + 1)
-                    : "";
+        String raw = source.getFileSuffix();
+        if (raw == null || raw.trim().isEmpty()) {
+            raw = extractExtensionFromName(source.getFileName());
         }
-        String cleaned = suffix.trim().toLowerCase().replaceAll("[^a-z0-9]", "");
+        // 只保留最后一段扩展名
+        int dotIndex = raw.lastIndexOf('.');
+        if (dotIndex >= 0) {
+            raw = raw.substring(dotIndex + 1);
+        }
+        String cleaned = raw.trim().toLowerCase().replaceAll("[^a-z0-9]", "");
         return cleaned.isEmpty() ? "tmp" : cleaned;
+    }
+
+    /**
+     * 20261109-chenweihua-从文件名里取扩展名（不含点），没有扩展名返回空串。
+     */
+    private String extractExtensionFromName(String fileName) {
+        if (fileName == null) {
+            return "";
+        }
+        int dotIndex = fileName.lastIndexOf('.');
+        return dotIndex > 0 && dotIndex < fileName.length() - 1 ? fileName.substring(dotIndex + 1) : "";
     }
 
     private Map<String, Object> createRecycleRecord(Map<String, Object> f, String userId) {

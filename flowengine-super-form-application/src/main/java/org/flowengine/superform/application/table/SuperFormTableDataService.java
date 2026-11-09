@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,50 @@ public class SuperFormTableDataService {
     public static final int MAX_LIMIT = 200;
 
     private final JdbcTemplate jdbcTemplate;
+
+    /**
+     * 读物理表行（主表表单的物理表用）。
+     * <p>
+     * 20261109-chenweihua：主表表单的物理表与超级表格的物理表都是「运行期动态表名 + 动态列」，
+     * 所以取数都归到本服务（动态表 SQL 的唯一出处），避免同一套拼串逻辑散落在两个服务里。
+     * <p>
+     * 列名只来自调用方给的白名单（已确认物理表里存在），值一律 ? 绑定；
+     * bizKeys 为空表示按搜索条件扫描（带上限，避免全表扫），非空表示按业务键批量取值。
+     *
+     * @param tableName  物理表名
+     * @param columnNames 列名白名单（不含业务键列，业务键列固定取）
+     * @param conditions 搜索条件（列名 → 值），列名必须来自白名单
+     * @param bizKeys    业务键集合；为空表示按条件扫描
+     * @param scanLimit  按条件扫描时的条数上限
+     */
+    public List<Map<String, Object>> queryRows(String tableName, List<String> columnNames,
+                                               Map<String, String> conditions, List<String> bizKeys, int scanLimit) {
+        StringBuilder sql = new StringBuilder("SELECT ").append(BIZ_KEY_COLUMN);
+        for (String column : columnNames) {
+            sql.append(", ").append(SuperFormTableSchemaService.quoteIdent(column));
+        }
+        sql.append(" FROM ").append(SuperFormTableSchemaService.quoteIdent(tableName))
+           .append(" WHERE del_flag = 0 ");
+        List<Object> args = new ArrayList<>();
+        for (Map.Entry<String, String> entry : conditions.entrySet()) {
+            // 动态列可能是数值/日期类型，ILIKE 只对文本有意义，统一转文本再比
+            sql.append(" AND ").append(SuperFormTableSchemaService.quoteIdent(entry.getKey()))
+               .append("::text ILIKE ? ESCAPE '\\'");
+            args.add("%" + escapeLike(entry.getValue()) + "%");
+        }
+        if (bizKeys != null && !bizKeys.isEmpty()) {
+            sql.append(" AND ").append(BIZ_KEY_COLUMN).append(" IN (")
+               .append(String.join(",", Collections.nCopies(bizKeys.size(), "?"))).append(")");
+            args.addAll(bizKeys);
+        } else {
+            // 按条件扫描：封顶防全表扫
+            sql.append(" LIMIT ").append(Math.max(1, scanLimit));
+        }
+        return jdbcTemplate.queryForList(sql.toString(), args.toArray());
+    }
+
+    /** 物理表业务键列（实例行与表单数据的关联键） */
+    private static final String BIZ_KEY_COLUMN = "biz_key";
 
     /**
      * 分页查询行。
@@ -178,7 +223,23 @@ public class SuperFormTableDataService {
         }
     }
 
-    /** 批量逻辑删除（限定实例维度） */
+    /**
+     * 取一行的创建人（权限判定用：协作人只能改自己创建的行）。
+     * <p>
+     * 20261109-chenweihua：行不存在返回 null，调用方按「无权限」处理，
+     * 不在这里抛异常 —— 表名、实例、行号都可能来自 URL，错误信息由调用方给更贴切。
+     */
+    public String creatorOf(String tableName, Long instanceId, Long rowId) {
+        List<String> creators = jdbcTemplate.queryForList(
+                "SELECT create_by FROM " + SuperFormTableSchemaService.quoteIdent(tableName)
+                        + " WHERE id = ? AND instance_id = ? AND del_flag = 0",
+                String.class, rowId, instanceId);
+        return creators.isEmpty() ? null : creators.get(0);
+    }
+
+    /**
+     * 批量逻辑删除（限定实例维度）
+     */
     public int delete(String tableName, Long instanceId, List<Long> rowIds) {
         if (rowIds == null || rowIds.isEmpty()) {
             throw new ServiceException("请选择要删除的数据");

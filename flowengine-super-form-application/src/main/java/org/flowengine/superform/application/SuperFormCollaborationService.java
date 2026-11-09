@@ -143,6 +143,43 @@ public class SuperFormCollaborationService {
         }
     }
 
+    /**
+     * 页签数据**新增**权限：创建人、负责人、协作人都可以新增。
+     * <p>
+     * 20261109-chenweihua：协作人新增的行归自己所有（create_by = 当前用户），
+     * 所以允许新增；被分享人只有只读权限，不能往实例里塞数据。
+     */
+    public void requireRowCreatable(SuperFormInstance instance) {
+        Map<String, Object> permissions = permissions(instance);
+        if (!Boolean.TRUE.equals(permissions.get("canEdit"))
+                && !Boolean.TRUE.equals(permissions.get("isCollaborator"))) {
+            throw new ServiceException("你没有该超级表单实例的数据操作权限");
+        }
+    }
+
+    /**
+     * 页签数据**修改/删除**权限。
+     * <p>
+     * 20261109-chenweihua：创建人与负责人可以改任意行；协作人只能改**自己创建**的行
+     * （与详情页「协作人只看自己的数据」口径一致）；其余角色（被分享人等）一律拒绝。
+     *
+     * @param rowCreatorId 目标行的创建人；新增场景传 null（此时只校验能不能新增）
+     */
+    public void requireRowWritable(SuperFormInstance instance, String rowCreatorId) {
+        Map<String, Object> permissions = permissions(instance);
+        if (Boolean.TRUE.equals(permissions.get("canEdit"))) {
+            return;
+        }
+        if (Boolean.TRUE.equals(permissions.get("isCollaborator"))) {
+            String userId = LoginHelper.getUserIdStr();
+            if (rowCreatorId != null && userId != null && userId.equals(rowCreatorId)) {
+                return;
+            }
+            throw new ServiceException("协作人只能修改自己创建的数据");
+        }
+        throw new ServiceException("你没有该超级表单实例的数据操作权限");
+    }
+
     /* ===================== 负责人 / 协作人 ===================== */
 
     /**

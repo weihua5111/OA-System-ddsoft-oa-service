@@ -8,6 +8,7 @@ import org.flowengine.superform.application.SuperFormCollaborationService;
 import org.flowengine.superform.application.SuperFormInstanceApplicationService;
 import org.flowengine.superform.application.table.SuperFormTableDataService;
 import org.flowengine.superform.application.table.SuperFormTableSchemaService;
+import org.flowengine.superform.domain.model.entity.SuperFormInstance;
 import org.flowengine.superform.domain.model.entity.SuperFormTableDef;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -102,10 +103,17 @@ public class SuperFormInstanceTableController {
         if (instanceIdValue == null) {
             return R.fail("实例ID格式错误");
         }
-        instanceService.requireInstance(instanceIdValue);
+        SuperFormInstance instance = instanceService.requireInstance(instanceIdValue);
         SuperFormTableDef def = tableDefOf(configId);
         List<SuperFormTableSchemaService.ColumnDef> columns =
                 tableSchemaService.readColumns(def.getColumnJson());
+        /**
+         * 20261109-chenweihua：新增行也要校验权限。
+         * <p>
+         * 之前只校验「实例存在」，等于任何登录用户都能往别人的实例里塞数据。
+         * 口径与详情页一致：创建人/负责人/协作人可新增，被分享人只读。
+         */
+        collaborationService.requireRowCreatable(instance);
         long rowId = tableDataService.add(def.getTableName(), columns, instanceIdValue, data);
         // 20261108-chenweihua：超级表格的行增删改也要进操作日志
         collaborationService.writeLog(instanceIdValue, "create", "table", String.valueOf(rowId),
@@ -125,10 +133,13 @@ public class SuperFormInstanceTableController {
         if (instanceIdValue == null || rowIdValue == null) {
             return R.fail("ID格式错误");
         }
-        instanceService.requireInstance(instanceIdValue);
+        SuperFormInstance instance = instanceService.requireInstance(instanceIdValue);
         SuperFormTableDef def = tableDefOf(configId);
         List<SuperFormTableSchemaService.ColumnDef> columns =
                 tableSchemaService.readColumns(def.getColumnJson());
+        // 20261109-chenweihua：编辑前校验行归属（创建人/负责人可改任意行，协作人只能改自己的）
+        collaborationService.requireRowWritable(instance,
+                tableDataService.creatorOf(def.getTableName(), instanceIdValue, rowIdValue));
         tableDataService.edit(def.getTableName(), columns, instanceIdValue, rowIdValue, data);
         collaborationService.writeLog(instanceIdValue, "update", "table", rowId,
                 def.getTableName(), "编辑表格行");
@@ -145,12 +156,17 @@ public class SuperFormInstanceTableController {
         if (instanceIdValue == null) {
             return R.fail("实例ID格式错误");
         }
-        instanceService.requireInstance(instanceIdValue);
+        SuperFormInstance instance = instanceService.requireInstance(instanceIdValue);
         List<Long> ids = parseIdListSafely(rowIds);
         if (ids.isEmpty()) {
             return R.fail("请选择要删除的数据");
         }
         SuperFormTableDef def = tableDefOf(configId);
+        // 20261109-chenweihua：批量删除要逐行校验归属：协作人不能删别人（或创建人）的行
+        for (Long rowId : ids) {
+            collaborationService.requireRowWritable(instance,
+                    tableDataService.creatorOf(def.getTableName(), instanceIdValue, rowId));
+        }
         int rows = tableDataService.delete(def.getTableName(), instanceIdValue, ids);
         collaborationService.writeLog(instanceIdValue, "delete", "table", String.join(",", ids.stream().map(String::valueOf).toList()),
                 def.getTableName(), "删除表格行 " + rows + " 条");

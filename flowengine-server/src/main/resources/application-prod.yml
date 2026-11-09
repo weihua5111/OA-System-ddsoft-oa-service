@@ -48,6 +48,12 @@ knife4j:
 # 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
 # 需要更强密码时，自行设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值即可
 # 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值
+#
+# ⚠️ 20261109-生产环境默认关闭 Spring Boot Admin client（以下配置全部注释）
+#   - 生产环境不要开启：Admin Server 会拉取所有业务服务的 env/heapdump/loggers 等敏感端点，
+#     一旦 Admin Server 被攻破，等于全系统内部状态裸奔（历史审计 N-54 风险项）
+#   - 如确需监控，请使用 Prometheus + Grafana 等标准监控栈，不要用 SBA
+#   - 演示站更不要开
 # spring.boot.admin.client:
 #   # 增加客户端开关
 #   enabled: true

@@ -1,5 +1,24 @@
 # Spring Boot Admin Server 独立部署配置
 # 20260903-创建：与业务进程（flowengine-server，端口 8083）故障域隔离
+#
+# ⚠️ 【默认关闭 / 演示站与生产不建议启用】
+# 20261109-补充说明：
+#   本模块（flowengine-monitor-admin）是一个独立的 Spring Boot Admin 监控控制台，
+#   启动后监听 8848 端口，可查看所有已注册业务服务的健康状态、线程栈、堆转储、
+#   环境变量、日志级别等敏感信息，甚至可以动态修改日志级别。
+#
+# 为什么默认不启用：
+#   1. 演示站 / 生产环境开启后，8848 端口一旦暴露公网，等同于把服务器内部状态
+#      完全开放，属于高危攻击面（历史审计 N-54 项已记录此风险）。
+#   2. 业务侧（flowengine-server）的 admin client 注册配置已全部注释掉，
+#      即使单独启动本模块，也不会有业务服务主动注册进来，等于空跑。
+#   3. flowengine-extend/pom.xml 构建时已排除本模块，默认打包不会包含它。
+#
+# 什么时候才需要启动本模块：
+#   - 本地开发排查问题时，手动 `java -jar flowengine-monitor-admin.jar` 启动，
+#     配合 server 端放开 admin client 注册配置使用。
+#   - 生产环境如需启用，必须：① 不暴露公网（只在内网/VPN 访问）；
+#     ② 用强密码覆盖默认 admin/flowengine123；③ 绑定到 127.0.0.1 或内网网卡。
 server:
   port: 8848
   servlet:

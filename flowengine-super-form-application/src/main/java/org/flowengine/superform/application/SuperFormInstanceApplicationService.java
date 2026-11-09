@@ -11,6 +11,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.form.application.formdata.FormDataSaveService;
 import org.flowengine.form.application.formdata.FormTableManagerService;
 import org.flowengine.superform.application.form.SuperFormFieldIndex;
+import org.flowengine.superform.application.table.SuperFormTableDataService;
 import org.flowengine.superform.application.table.SuperFormTableSchemaService;
 import org.flowengine.superform.domain.model.entity.SuperFormConfig;
 import org.flowengine.superform.domain.model.entity.SuperFormInstance;
@@ -27,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -89,6 +89,8 @@ public class SuperFormInstanceApplicationService {
     private final SuperFormInstanceShareRepository superFormInstanceShareRepository;
     private final SuperFormTableDefRepository superFormTableDefRepository;
     private final SuperFormTableSchemaService tableSchemaService;
+    /** 动态物理表的取数入口（超级表格行与主表表单行都在这里拼 SQL） */
+    private final SuperFormTableDataService superFormTableDataService;
     private final SuperFormCollaborationService collaborationService;
     private final FormDataSaveService formDataSaveService;
     /** 主表物理表名解析（物理表由 formDesign 域按 formKey + 版本维护） */
@@ -348,11 +350,17 @@ public class SuperFormInstanceApplicationService {
      * <p>
      * 只删实例与其关联记录；超级表格的行数据保留——物理表是按配置（表格）维度共享的，
      * 删实例时连带删行会误伤同一配置下的其它实例。
+     * <p>
+     * 20261109-chenweihua：删之前逐个校验删除权限（仅创建人或负责人）。
+     * 之前只校验「实例存在」，等于任何登录用户都能删掉别人的实例。
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的实例");
+        }
+        for (Long id : ids) {
+            collaborationService.requireManageable(requireInstance(id));
         }
         superFormInstanceRecordRepository.deleteByInstanceIds(ids);
         superFormInstanceRepository.deleteByIds(ids);
@@ -685,40 +693,19 @@ public class SuperFormInstanceApplicationService {
     /**
      * 读主表物理表。
      * <p>
-     * 列名只来自配置解析出的白名单，值一律 ? 绑定；
+     * 20261109-chenweihua：SQL 拼装下沉到 {@link SuperFormTableDataService} ——
+     * 动态表（表名、列名运行期确定）的取数逻辑是这个模块唯一的入口，
+     * 散在两个服务里迟早会改歪一边。
+     * <p>
      * bizKeys 为 null 表示按搜索条件扫描（带上限），非空表示按业务键批量取值。
      */
     private List<Map<String, Object>> queryMainFormRows(String tableName, List<Map<String, Object>> columns,
                                                         Map<String, String> conditions, List<String> bizKeys) {
-        StringBuilder sql = new StringBuilder("SELECT ").append(selectColumnList(columns))
-                .append(" FROM ").append(SuperFormTableSchemaService.quoteIdent(tableName))
-                .append(" WHERE del_flag = 0 ");
-        List<Object> args = new ArrayList<>();
-        for (Map.Entry<String, String> entry : conditions.entrySet()) {
-            // 动态列可能是数值/日期类型，ILIKE 只对文本有意义，统一转文本再比
-            sql.append(" AND ").append(SuperFormTableSchemaService.quoteIdent(entry.getKey()))
-               .append("::text ILIKE ? ESCAPE '\\'");
-            args.add("%" + escapeLike(entry.getValue()) + "%");
-        }
-        if (bizKeys != null && !bizKeys.isEmpty()) {
-            sql.append(" AND ").append(BIZ_KEY_COLUMN).append(" IN (")
-               .append(String.join(",", Collections.nCopies(bizKeys.size(), "?"))).append(")");
-            args.addAll(bizKeys);
-        }
-        if (bizKeys == null) {
-            // 按条件扫描：封顶防全表扫
-            sql.append(" LIMIT ").append(SEARCH_HIT_LIMIT);
-        }
-        return jdbcTemplate.queryForList(sql.toString(), args.toArray());
-    }
-
-    /** 显式列清单：禁 SELECT *，列只来自配置白名单 */
-    private String selectColumnList(List<Map<String, Object>> columns) {
-        StringBuilder sb = new StringBuilder(BIZ_KEY_COLUMN);
+        List<String> columnNames = new ArrayList<>(columns.size());
         for (Map<String, Object> column : columns) {
-            sb.append(", ").append(SuperFormTableSchemaService.quoteIdent((String) column.get("prop")));
+            columnNames.add((String) column.get("prop"));
         }
-        return sb.toString();
+        return superFormTableDataService.queryRows(tableName, columnNames, conditions, bizKeys, SEARCH_HIT_LIMIT);
     }
 
     /** 物理表行按业务键建索引，供实例行取值 */
@@ -803,11 +790,6 @@ public class SuperFormInstanceApplicationService {
 
     private String toText(Object value) {
         return value == null ? null : value.toString();
-    }
-
-    /** LIKE 通配符转义：用户搜 % / _ / \ 时按字面量匹配 */
-    private String escapeLike(String keyword) {
-        return keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     /** 解析绑定表格ID列表（逗号分隔） */

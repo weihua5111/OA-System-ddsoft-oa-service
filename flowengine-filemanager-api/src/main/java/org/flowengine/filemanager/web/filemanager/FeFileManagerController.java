@@ -570,8 +570,9 @@ public class FeFileManagerController {
      * <p>供流程步骤配置「在线文档→选择模板」使用：模板必须是原文件的<b>独立副本</b>，
      * 这样原文件以后在文件管理里被删除，模板仍然可用；流程侧保存返回的新 fileId。</p>
      *
-     * <p>权限口径：复制自己<b>有权访问</b>的文件即可，<b>不要求</b>调用者是原文件 owner
-     * （模板场景下用户可能选自己共享目录里的文件）；但必须校验文件存在、不是文件夹、物理文件可读。</p>
+     * <p>权限口径：复制自己<b>有权下载</b>的文件即可（公开文件 / owner / 授了 read 或 down 权限 /
+     * 有效分享），<b>不要求</b>调用者是原文件 owner（模板场景下用户可能选自己共享目录里的文件）；
+     * 但必须校验文件存在、不是文件夹、物理文件可读。</p>
      *
      * @param fileId   源文件ID
      * @param parentId 副本所在父目录ID（可空 = 根目录）
@@ -588,17 +589,30 @@ public class FeFileManagerController {
                 return R.fail("文件不存在");
             }
             var file = fileOpt.get();
-            if ("folder".equals(file.getFileType())) {
+            // 20261109-chenweihua：目录有两种历史取值 —— 现在存 'folder'，旧系统遗留数据存 'dir'，
+            // 只认一种的话另一种目录会被当成普通文件复制出去
+            String fileType = file.getFileType();
+            if ("folder".equals(fileType) || "dir".equals(fileType)) {
                 return R.fail("文件夹不支持复制");
             }
-            // 20261109-chenweihua：访问权校验——所有者 / 公开文件 / 该文件存在指向我的授权记录 /
-            // 有效分享，四者任一即放行；不要求调用者是原文件 owner（模板可来自共享目录）
-            boolean isOwner = userId.equals(String.valueOf(file.getCreateBy()));
+            // 20261109-chenweihua：回收站里 / 逻辑删除的文件不允许复制。
+            // 物理文件可能还留在磁盘上（回收站只是标记），复制出去等于绕过"删除"语义把内容复活。
+            if ("1".equals(String.valueOf(file.getRecycleFlag()))
+                    || "1".equals(String.valueOf(file.getDelFlag()))) {
+                return R.fail("文件已删除，无法复制");
+            }
+            // 20261109-chenweihua：访问权校验——公开文件 / 有下载权，四者任一即放行。
+            //
+            // 【为什么不再单独判断 findFileAuths 里"指向我"的记录】：
+            // 那一段只看 auth_obj_id 命中我，不看 read/down/owner 授权位，
+            // 等于"被授了权但一个权限位都没给"的记录也能复制文件 —— 越权。
+            // canDownload() 内部口径已经完整且更严：
+            //   ① owner（fe_file_manager.create_by = 我）
+            //   ② user 授权且 read/down 位为 1，或 owner 授权位为 1
+            //   ③ 未删除未过期的有效分享（public 直接放行 / specific 命中我）
+            // 复制本质等价于"把文件内容拿走一份"，用下载口径判定是恰当的。
             boolean isPublic = "1".equals(String.valueOf(file.getIsPublic()));
-            boolean hasAuth = authShareService.findFileAuths(fileId).stream()
-                    .anyMatch(a -> userId.equals(String.valueOf(a.getAuthObjId()))
-                            && (a.getAuthObjType() == null || "user".equals(a.getAuthObjType())));
-            if (!isOwner && !isPublic && !hasAuth && !authShareService.canDownload(fileId, userId)) {
+            if (!isPublic && !authShareService.canDownload(fileId, userId)) {
                 return R.fail("无权复制该文件");
             }
             Long newFileId = operationService.copyFile(fileId, parentId, userId, userName);

@@ -31,6 +31,11 @@ database:
 # 安全加固：监控中心密码支持环境变量配置，优先使用环境变量，否则使用开发环境默认值
 # 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
 # 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值
+#
+# ⚠️ 20261109-补充：Spring Boot Admin client 默认关闭（以下配置全部注释）
+#   - 演示站 / 生产环境不需要监控，开启后会向 Admin Server 注册并暴露内部状态
+#   - 如需本地排查问题，手动取消注释并启动 flowengine-monitor-admin 模块即可
+#   - 生产环境绝对不要开启，除非你确定 Admin Server 只在内网访问且用了强密码
 # spring.boot.admin.client:
 #   # 增加客户端开关
 #   enabled: true

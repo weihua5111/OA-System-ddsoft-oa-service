@@ -143,6 +143,24 @@ public class SuperFormRecordWriteService {
     }
 
     /**
+     * 取一条关联记录的创建人（权限判定用：协作人只能摘自己挂的记录）。
+     * <p>
+     * 20261109-chenweihua：关联记录没有单独的行主键对外暴露，
+     * 按「实例 + 业务类型 + 业务 ID」定位；找不到返回 null，由调用方按无权限处理。
+     */
+    public String creatorOf(Long instanceId, String bizType, String bizId) {
+        if (instanceId == null || bizType == null || bizId == null) {
+            return null;
+        }
+        for (SuperFormInstanceRecord record : recordRepository.selectByInstanceAndType(instanceId, bizType)) {
+            if (bizId.equals(record.getBizId())) {
+                return record.getCreateBy();
+            }
+        }
+        return null;
+    }
+
+    /**
      * 解除记录与实例的关联。
      * <p>
      * 只删关联，不动业务记录本身——业务记录是各域的真实数据，
