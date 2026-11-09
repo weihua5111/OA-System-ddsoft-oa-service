@@ -14,6 +14,8 @@
         <result property="apps" column="apps"/>
         <result property="folderId" column="folder_id"/>
         <result property="folderName" column="folder_name"/>
+        <!-- 20261109-chenweihua：全员禁言标记 -->
+        <result property="allMuted" column="all_muted"/>
         <result property="start" column="start"/>
         <result property="tenantId" column="tenant_id"/>
         <result property="delFlag" column="del_flag"/>
@@ -23,7 +25,7 @@
     <select id="selectByMemberUserId" resultMap="ImGroupResult">
         SELECT g.group_id, g.group_name, g.group_avatar, g.group_num, g.create_user,
                g.create_time, g.group_status, g.app_list_json, g.apps, g.folder_id, g.folder_name,
-               g.start, g.tenant_id, g.del_flag
+               g.all_muted, g.start, g.tenant_id, g.del_flag
         FROM im_group g
         INNER JOIN im_group_member gm ON g.group_id = gm.group_id
         WHERE gm.user_id = #{userId}

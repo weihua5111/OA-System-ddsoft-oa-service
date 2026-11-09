@@ -50,6 +50,15 @@ public interface ImGroupApplicationService {
      */
     void transferOwner(String groupId, String newOwnerId);
 
+    /**
+     * 20261109-chenweihua：开启/关闭全员禁言。
+     * <p>仅群主可操作；开启后普通成员不能发言，群主和管理员不受限制。
+     *
+     * @param groupId  群ID
+     * @param allMuted true 开启，false 关闭
+     */
+    void setAllMuted(String groupId, boolean allMuted);
+
     List<GroupDTO> getMyGroups();
 
     List<GroupDTO.GroupMemberDTO> getAddGroupUserList();

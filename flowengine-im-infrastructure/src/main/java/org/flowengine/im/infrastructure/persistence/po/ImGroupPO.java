@@ -34,6 +34,8 @@ public class ImGroupPO implements Serializable {
     private String folderId;
     /** 群文件夹名称 */
     private String folderName;
+    /** 是否全员禁言（true 时仅群主/管理员可发言） */
+    private Boolean allMuted;
     private String start;
     private String tenantId;
     private Integer delFlag;

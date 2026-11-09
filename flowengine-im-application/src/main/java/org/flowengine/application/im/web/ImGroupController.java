@@ -282,6 +282,26 @@ public class ImGroupController {
     }
 
     /**
+     * 20261109-chenweihua：开启/关闭全员禁言（仅群主）
+     */
+    @SaCheckLogin
+    @PostMapping("/allMute")
+    @Operation(summary = "全员禁言", description = "仅群主可操作；开启后普通成员不能发言，群主和管理员不受限制")
+    public R<Void> setAllMuted(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "是否全员禁言") @RequestParam boolean allMuted) {
+        try {
+            groupService.setAllMuted(groupId, allMuted);
+            return R.ok();
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 设置全员禁言失败: {}", e.getMessage());
+            return R.fail("设置全员禁言失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 设置群成员禁言
      */
     @SaCheckLogin

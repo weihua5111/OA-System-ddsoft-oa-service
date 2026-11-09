@@ -22,9 +22,11 @@ import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImChatSessionWriter;
 import org.flowengine.application.im.port.ImAppfaPushPort;
 import org.flowengine.application.im.service.ImConversationReadCursorService;
+import org.flowengine.im.domain.model.aggregate.ImGroup;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.model.value.ChatType;
+import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImChatSessionRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
@@ -109,6 +111,11 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      * 原实现调用 getGroupMembers() 全量拉取群成员并批量查 sys_user，群越大每条消息越慢。
      */
     private final ImGroupMemberRepository groupMemberRepository;
+
+    /**
+     * 20261109-chenweihua：群全员禁言校验需要读取群的全员禁言开关（仅开启时才产生这次主键查询）。
+     */
+    private final GroupRepository groupRepository;
     /** 20261027-chenweihua：移动端 appfa 实时推送端口（两端共用原生表，只需额外推 SSE，不做写库桥接） */
     private final ObjectProvider<ImAppfaPushPort> appfaPushPortProvider;
     /** 20260912-新增：敏感词过滤服务 */
@@ -163,7 +170,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImMessageMentionService mentionService,
             ImChatSessionRepository chatSessionRepository,
             ImGroupFileService groupFileService,
-            ImGroupMemberRepository groupMemberRepository) {
+            ImGroupMemberRepository groupMemberRepository,
+            GroupRepository groupRepository) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -187,6 +195,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.chatSessionRepository = chatSessionRepository;
         this.groupFileService = groupFileService;
         this.groupMemberRepository = groupMemberRepository;
+        this.groupRepository = groupRepository;
     }
 
     /**
@@ -534,6 +543,13 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // 检查是否被禁言（永久禁言与限时禁言都在 isEstoppel/禁言截止时间上体现）
             if (selfMember.isEstoppel()) {
                 throw new IllegalArgumentException("您已被禁言，无法发送消息");
+            }
+
+            // 20261109-chenweihua：全员禁言校验。仅当群开启全员禁言时才多查一次群主键，
+            // 普通情况不产生额外查询；群主/管理员不受限制。
+            ImGroup group = groupRepository.findById(groupId).orElse(null);
+            if (group != null && group.isAllMuted() && !group.canMemberSend(selfMember)) {
+                throw new IllegalArgumentException("群已开启全员禁言，仅群主和管理员可发言");
             }
         } catch (IllegalArgumentException e) {
             throw e;

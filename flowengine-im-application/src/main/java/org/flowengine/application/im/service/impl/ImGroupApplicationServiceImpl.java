@@ -437,6 +437,27 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void setAllMuted(String groupId, boolean allMuted) {
+        // 20261109-chenweihua：全员禁言是群级强管控，仅群主可开关（管理员可以单人禁言）
+        assertCurrentUserIsOwner(groupId);
+
+        ImGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("群不存在"));
+        if (group.isAllMuted() == allMuted) {
+            // 幂等：状态一致时直接返回，避免无意义的写库与推送
+            return;
+        }
+        group.setAllMuted(allMuted);
+        groupRepository.save(group);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("allMuted", allMuted);
+        notificationService.notifyGroupUpdate(groupId, "allMutedChanged", data);
+        log.info("[Group] 全员禁言状态已更新: groupId={}, allMuted={}", groupId, allMuted);
+    }
+
+    @Override
     public List<GroupDTO> getMyGroups() {
         // 20250515-陈伟华-获取我的群列表
         Long userId = getCurrentUserId();
@@ -637,6 +658,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             .apps(g.getApps())
             .folderId(g.getFolderId())
             .folderName(g.getFolderName())
+            .allMuted(g.isAllMuted())
             .members(null)
             .build();
     }

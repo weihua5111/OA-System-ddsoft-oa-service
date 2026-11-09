@@ -34,6 +34,8 @@ public class GroupDTO {
     private String folderId;
     /** 群文件夹名称（未配置为 null） */
     private String folderName;
+    /** 是否全员禁言（true 时仅群主/管理员可发言） */
+    private boolean allMuted;
     private List<GroupMemberDTO> members;
 
     @Data

@@ -35,6 +35,8 @@ public class ImGroup {
     private String folderId;
     /** 群文件夹名称（冗余存储，群信息接口直接返回，避免再查文件模块） */
     private String folderName;
+    /** 是否全员禁言（true 时仅群主/管理员可发言） */
+    private boolean allMuted = false;
     private boolean start = false;
     private String tenantId;
     @TableField(exist = false)
@@ -180,6 +182,33 @@ public class ImGroup {
         return members.stream().filter(m -> m.isSameUser(userId)).findFirst().map(ImGroupMember::isEstoppel).orElse(false);
     }
 
+    /**
+     * 20261109-chenweihua：判断某个成员当前能否在群里发言。
+     * <p>优先判断单人禁言（更严格），再判断全员禁言；群主和管理员不受全员禁言限制。
+     *
+     * @param member 成员记录（调用方已确认其在该群）
+     * @return true 表示可以发言
+     */
+    public boolean canMemberSend(ImGroupMember member) {
+        if (member == null) {
+            return false;
+        }
+        if (member.isEstoppel()) {
+            return false;
+        }
+        if (!allMuted) {
+            return true;
+        }
+        // 全员禁言时只有群主/管理员可发言
+        return isOwner(ImGroupMember.toUserIdText(member.getUserId()))
+            || GroupPosition.ADMIN.equals(member.getPosition());
+    }
+
+    /** 开启/关闭全员禁言 */
+    public void setAllMuted(boolean allMuted) {
+        this.allMuted = allMuted;
+    }
+
     public void muteMember(String userId, LocalDateTime until) {
         members.stream().filter(m -> m.isSameUser(userId)).findFirst().ifPresent(m -> m.mute(until));
     }
@@ -219,6 +248,7 @@ public class ImGroup {
     public String getApps() { return apps; }
     public String getFolderId() { return folderId; }
     public String getFolderName() { return folderName; }
+    public boolean isAllMuted() { return allMuted; }
     public boolean isStart() { return start; }
     public String getTenantId() { return tenantId; }
     public boolean isDeleted() { return deleted; }
