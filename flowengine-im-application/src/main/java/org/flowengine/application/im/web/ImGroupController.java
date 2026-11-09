@@ -218,6 +218,26 @@ public class ImGroupController {
     }
 
     /**
+     * 转让群主
+     */
+    @SaCheckLogin
+    @PostMapping("/transferOwner")
+    @Operation(summary = "转让群主", description = "仅群主可操作，新群主必须是群成员；转让后原群主降为普通成员")
+    public R<Void> transferOwner(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "新群主用户ID") @RequestParam String newOwnerId) {
+        try {
+            groupService.transferOwner(groupId, newOwnerId);
+            return R.ok();
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 转让群主失败: {}", e.getMessage());
+            return R.fail("转让群主失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 设置群成员禁言
      */
     @SaCheckLogin

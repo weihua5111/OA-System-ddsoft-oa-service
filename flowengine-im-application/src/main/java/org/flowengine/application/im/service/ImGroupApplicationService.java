@@ -40,6 +40,16 @@ public interface ImGroupApplicationService {
 
     void setGroupRole(String groupId, String userIds, String position);
 
+    /**
+     * 20261109-chenweihua：转让群主。
+     * <p>仅当前群主可操作；新群主必须是群成员。转让后新群主角色为群主，原群主降为普通成员，
+     * 保证一个群任何时刻只有一个群主（im_group.create_user 与 im_group_member.position 同时更新）。
+     *
+     * @param groupId    群ID
+     * @param newOwnerId 新群主用户ID
+     */
+    void transferOwner(String groupId, String newOwnerId);
+
     List<GroupDTO> getMyGroups();
 
     List<GroupDTO.GroupMemberDTO> getAddGroupUserList();

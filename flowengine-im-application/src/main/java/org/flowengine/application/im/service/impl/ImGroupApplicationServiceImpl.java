@@ -347,17 +347,30 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Transactional(rollbackFor = Exception.class)
     public void setGroupRole(String groupId, String userIds, String position) {
         assertCurrentUserIsOwner(groupId);
-        // 20250515-陈伟华-设置群成员角色（1-群主 2-管理员 3-成员）
+        // 20250515-陈伟华-设置群成员角色（2-管理员 3-成员）
         if (userIds == null || userIds.trim().isEmpty()) {
             return;
         }
 
         GroupPosition targetPosition = GroupPosition.fromCode(position);
+        // 20261109-chenweihua：群主必须唯一，只能走 transferOwner 转让，禁止这里直接设群主，
+        // 否则会出现多个 position=1 的成员、且 im_group.create_user 与实际群主不一致。
+        if (targetPosition == GroupPosition.OWNER) {
+            throw new IllegalArgumentException("请使用群主转让功能变更群主");
+        }
+
+        ImGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("群不存在"));
         String[] ids = userIds.split(",");
 
         for (String userId : ids) {
             String trimmedId = userId.trim();
             if (trimmedId.isEmpty()) continue;
+
+            // 群主的角色不允许通过普通角色接口修改，必须先转让群主
+            if (group.isOwner(trimmedId)) {
+                throw new IllegalArgumentException("不能修改群主角色，请先转让群主");
+            }
 
             Optional<ImGroupMember> memberOpt = memberRepository.findByGroupIdAndUserId(groupId, trimmedId);
             memberOpt.ifPresent(member -> {
@@ -366,6 +379,61 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
                 log.info("[Group] 角色已设置: groupId={}, userId={}, position={}", groupId, trimmedId, position);
             });
         }
+        // 角色变更会影响 @所有人、禁言等权限判定，同步失效成员缓存
+        groupMemberCacheService.invalidateGroupMembers(groupId);
+        syncSseGroupMembers(groupId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void transferOwner(String groupId, String newOwnerId) {
+        // 20261109-chenweihua：仅当前群主可转让，且必须是群成员，转让后保证群主唯一
+        assertCurrentUserIsOwner(groupId);
+
+        if (newOwnerId == null || newOwnerId.isBlank()) {
+            throw new IllegalArgumentException("新群主不能为空");
+        }
+        String targetId = newOwnerId.trim();
+        Long currentUserId = getCurrentUserId();
+        if (currentUserId == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+        String currentId = String.valueOf(currentUserId);
+        if (currentId.equals(targetId)) {
+            throw new IllegalArgumentException("新群主不能是当前群主");
+        }
+
+        ImGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("群不存在"));
+
+        ImGroupMember newOwner = memberRepository.findByGroupIdAndUserId(groupId, targetId)
+                .orElseThrow(() -> new IllegalArgumentException("新群主不是群成员"));
+        ImGroupMember oldOwner = memberRepository.findByGroupIdAndUserId(groupId, currentId).orElse(null);
+
+        // 先授予新群主，再降级原群主，避免中途出现“没有群主”的窗口（同一事务内原子生效）
+        newOwner.setPosition(GroupPosition.OWNER);
+        memberRepository.update(newOwner);
+        if (oldOwner != null) {
+            oldOwner.setPosition(GroupPosition.MEMBER);
+            memberRepository.update(oldOwner);
+        }
+
+        // 群主身份以 im_group.create_user 为准，必须与成员角色同时更新
+        group.setCreateUser(targetId);
+        String newOwnerName = newOwner.getUserName();
+        if (newOwnerName != null && !newOwnerName.isBlank()) {
+            group.setCreateUserName(newOwnerName);
+        }
+        groupRepository.save(group);
+
+        groupMemberCacheService.invalidateGroupMembers(groupId);
+        syncSseGroupMembers(groupId);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("newOwnerId", targetId);
+        data.put("oldOwnerId", currentId);
+        notificationService.notifyGroupUpdate(groupId, "ownerTransferred", data);
+        log.info("[Group] 群主已转让: groupId={}, oldOwnerId={}, newOwnerId={}", groupId, currentId, targetId);
     }
 
     @Override
