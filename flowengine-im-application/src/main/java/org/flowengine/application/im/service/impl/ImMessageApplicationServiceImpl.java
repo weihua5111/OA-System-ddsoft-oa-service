@@ -22,9 +22,11 @@ import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImChatSessionWriter;
 import org.flowengine.application.im.port.ImAppfaPushPort;
 import org.flowengine.application.im.service.ImConversationReadCursorService;
+import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.model.value.ChatType;
 import org.flowengine.im.domain.repository.ImChatSessionRepository;
+import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
 import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
@@ -101,6 +103,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     /** 20260902-新增：已读记录（谁在什么时候读了哪条消息） */
     private final ImReadRecordService readRecordService;
     private final ImGroupApplicationService groupApplicationService;
+
+    /**
+     * 20261109-chenweihua：群消息发送热路径只查当前发送人这一行成员记录。
+     * 原实现调用 getGroupMembers() 全量拉取群成员并批量查 sys_user，群越大每条消息越慢。
+     */
+    private final ImGroupMemberRepository groupMemberRepository;
     /** 20261027-chenweihua：移动端 appfa 实时推送端口（两端共用原生表，只需额外推 SSE，不做写库桥接） */
     private final ObjectProvider<ImAppfaPushPort> appfaPushPortProvider;
     /** 20260912-新增：敏感词过滤服务 */
@@ -154,7 +162,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImMessageSearchHistoryMapper searchHistoryMapper,
             ImMessageMentionService mentionService,
             ImChatSessionRepository chatSessionRepository,
-            ImGroupFileArchiveService groupFileArchiveService) {
+            ImGroupFileArchiveService groupFileArchiveService,
+            ImGroupMemberRepository groupMemberRepository) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -177,6 +186,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.mentionService = mentionService;
         this.chatSessionRepository = chatSessionRepository;
         this.groupFileArchiveService = groupFileArchiveService;
+        this.groupMemberRepository = groupMemberRepository;
     }
 
     /**
@@ -515,25 +525,14 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      */
     private void validateGroupMessagePermission(String userIdStr, String groupId) {
         try {
-            List<GroupDTO.GroupMemberDTO> members = groupApplicationService.getGroupMembers(groupId);
-            if (members == null || members.isEmpty()) {
-                throw new IllegalArgumentException("群不存在或无成员");
-            }
+            // 20261109-chenweihua：只查当前发送人的一行成员记录，避免每条群消息全量拉取成员。
+            // 群不存在、已退群/被踢都会查不到记录，统一按“不是群成员”处理。
+            ImGroupMember selfMember = groupMemberRepository
+                .findByGroupIdAndUserId(groupId, userIdStr)
+                .orElseThrow(() -> new IllegalArgumentException("您不是该群成员，无法发送消息"));
 
-            // 检查是否是群成员
-            boolean isMember = members.stream()
-                .anyMatch(member -> userIdStr.equals(String.valueOf(member.getUserId())));
-            if (!isMember) {
-                throw new IllegalArgumentException("您不是该群成员，无法发送消息");
-            }
-
-            // 检查是否被禁言
-            GroupDTO.GroupMemberDTO selfMember = members.stream()
-                .filter(member -> userIdStr.equals(String.valueOf(member.getUserId())))
-                .findFirst()
-                .orElse(null);
-            
-            if (selfMember != null && selfMember.isEstoppel()) {
+            // 检查是否被禁言（永久禁言与限时禁言都在 isEstoppel/禁言截止时间上体现）
+            if (selfMember.isEstoppel()) {
                 throw new IllegalArgumentException("您已被禁言，无法发送消息");
             }
         } catch (IllegalArgumentException e) {
