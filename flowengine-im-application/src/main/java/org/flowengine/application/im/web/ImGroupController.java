@@ -8,7 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.GroupDTO;
+import org.flowengine.application.im.dto.GroupFilePageDTO;
 import org.flowengine.application.im.service.ImGroupApplicationService;
+import org.flowengine.application.im.service.ImGroupFileService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
@@ -45,6 +47,7 @@ public class ImGroupController {
 
     private final ImGroupApplicationService groupService;
     private final ImSessionApplicationService sessionService;
+    private final ImGroupFileService groupFileService;
     private final ImSecurityUtil securityUtil;
 
     /**
@@ -234,6 +237,47 @@ public class ImGroupController {
         } catch (Exception e) {
             log.error("[Group] 转让群主失败: {}", e.getMessage());
             return R.fail("转让群主失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20261109-chenweihua：群文件列表（群成员可见，分页）
+     */
+    @SaCheckLogin
+    @GetMapping("/files")
+    @Operation(summary = "群文件列表", description = "仅群成员可查看；按建群时绑定的群文件夹查询")
+    public R<GroupFilePageDTO> listGroupFiles(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "文件名关键字") @RequestParam(required = false) String keyword,
+            @Parameter(description = "页码，从1开始") @RequestParam(defaultValue = "1") int pageNo,
+            @Parameter(description = "每页条数，最大100") @RequestParam(defaultValue = "50") int pageSize) {
+        try {
+            return R.ok(groupFileService.listFiles(groupId, keyword, pageNo, pageSize));
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 查询群文件失败: {}", e.getMessage());
+            return R.fail("查询群文件失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20261109-chenweihua：历史群文件回填（仅群主，幂等）
+     */
+    @SaCheckLogin
+    @PostMapping("/files/backfill")
+    @Operation(summary = "回填历史群文件", description = "把群聊天记录中的历史附件补登记到群文件夹，仅群主可操作")
+    public R<Map<String, Object>> backfillGroupFiles(@Parameter(description = "群ID") @RequestParam String groupId) {
+        try {
+            int archived = groupFileService.backfill(groupId);
+            Map<String, Object> data = new HashMap<>();
+            data.put("archived", archived);
+            return R.ok(data);
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 历史群文件回填失败: {}", e.getMessage());
+            return R.fail("历史群文件回填失败: " + e.getMessage());
         }
     }
 

@@ -354,6 +354,52 @@
           )
     </select>
 
+    <!-- 20261109-chenweihua：群文件列表；权限由 IM 侧群成员校验统一控制，这里不加单文件权限过滤 -->
+    <select id="selectGroupFolderFiles" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_exists AS "file_exists",
+            file_exists_check_time AS "file_exists_check_time",
+            create_by AS "createBy",
+            create_time AS "createTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_parent_id = #{parentId}
+          <if test="keyword != null and keyword != ''">
+              AND file_name ILIKE '%' || #{keyword} || '%'
+          </if>
+        ORDER BY create_time DESC, id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20261109-chenweihua：群文件总数，WHERE 与 selectGroupFolderFiles 保持一致 -->
+    <select id="selectGroupFolderFilesCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_parent_id = #{parentId}
+          <if test="keyword != null and keyword != ''">
+              AND file_name ILIKE '%' || #{keyword} || '%'
+          </if>
+    </select>
+
+    <!-- 20261109-chenweihua：目录下已有文件的访问地址，供历史群文件回填去重 -->
+    <select id="selectHrefsByParent" resultType="java.lang.String">
+        SELECT file_href
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_parent_id = #{parentId}
+          AND file_href IS NOT NULL
+    </select>
+
     <!-- 20260328-陈伟华-查询所有文件夹 -->
     <select id="selectAllFolders" resultType="java.util.Map">
         SELECT

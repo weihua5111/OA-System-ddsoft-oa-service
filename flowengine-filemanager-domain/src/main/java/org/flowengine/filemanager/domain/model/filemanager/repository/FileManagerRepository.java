@@ -158,6 +158,26 @@ public interface FileManagerRepository {
     Integer selectChildFilesCount(Long parentId, String userId, String recycleFlag);
 
     /**
+     * 20261109-chenweihua：群文件列表（不做单文件权限过滤，权限由 IM 群成员校验控制）。
+     * @param parentId 群文件夹目录ID
+     * @param keyword  文件名关键字（可空）
+     * @param offset   偏移量
+     * @param limit    每页条数
+     * @return 当前页文件
+     */
+    List<Map<String, Object>> selectGroupFolderFiles(Long parentId, String keyword, int offset, int limit);
+
+    /**
+     * 20261109-chenweihua：群文件总数（与 selectGroupFolderFiles 同 WHERE）。
+     */
+    Integer selectGroupFolderFilesCount(Long parentId, String keyword);
+
+    /**
+     * 20261109-chenweihua：目录下已有文件的访问地址，供历史群文件回填去重。
+     */
+    List<String> selectHrefsByParent(Long parentId);
+
+    /**
      * 查询所有文件夹
      * @param userId 用户ID
      * @return 文件夹列表

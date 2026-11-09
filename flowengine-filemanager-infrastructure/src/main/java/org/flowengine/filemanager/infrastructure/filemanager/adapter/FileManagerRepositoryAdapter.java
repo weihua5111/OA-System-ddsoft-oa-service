@@ -110,6 +110,21 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public List<Map<String, Object>> selectGroupFolderFiles(Long parentId, String keyword, int offset, int limit) {
+        return fileManagerMapper.selectGroupFolderFiles(parentId, keyword, offset, limit);
+    }
+
+    @Override
+    public Integer selectGroupFolderFilesCount(Long parentId, String keyword) {
+        return fileManagerMapper.selectGroupFolderFilesCount(parentId, keyword);
+    }
+
+    @Override
+    public List<String> selectHrefsByParent(Long parentId) {
+        return fileManagerMapper.selectHrefsByParent(parentId);
+    }
+
+    @Override
     public List<Map<String, Object>> selectAllFolders(String userId) {
         return fileManagerMapper.selectAllFolders(userId);
     }

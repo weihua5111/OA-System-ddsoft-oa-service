@@ -197,6 +197,28 @@ public class FeFileQueryService {
     }
 
     /**
+     * 20261109-chenweihua：群文件列表（分页）。
+     * <p>与普通文件列表不同，这里不做单个文件的权限过滤——群文件的可访问性由 IM 侧
+     * 「当前用户是否群成员」统一校验，否则新入群成员看不到历史文件、退群成员仍能访问。
+     * 物理文件缺失的记录仍按统一口径过滤。
+     */
+    public Map<String, Object> findGroupFolderFiles(Long parentId, String keyword, int pageNo, int pageSize) {
+        int offset = (pageNo - 1) * pageSize;
+        Integer total = fileManagerRepository.selectGroupFolderFilesCount(parentId, keyword);
+        List<Map<String, Object>> list = fileManagerRepository.selectGroupFolderFiles(
+                parentId, keyword, offset, pageSize);
+        List<Map<String, Object>> filteredList = addFileExistsStatusWithFilter(list, true);
+        return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+    }
+
+    /**
+     * 20261109-chenweihua：查询目录下已有文件的访问地址，供历史群文件回填去重。
+     */
+    public List<String> listFileHrefs(Long parentId) {
+        return fileManagerRepository.selectHrefsByParent(parentId);
+    }
+
+    /**
      * 20260401-根据文件ID查询
      * 20260603-增加浏览时自动计数
      * 20260909-chenweihua-增加缓存：先从缓存获取，缓存未命中再查询数据库

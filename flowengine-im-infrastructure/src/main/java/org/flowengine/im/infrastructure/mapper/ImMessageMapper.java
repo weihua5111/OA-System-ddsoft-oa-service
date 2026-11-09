@@ -183,6 +183,21 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     List<ImMessagePO> selectBySessionIdAll(@Param("sessionId") String sessionId);
 
     /**
+     * 20261109-chenweihua：查询群会话中的图片/视频/文件消息，供历史群文件回填。
+     * chat_type/group 与 content_type 走 im_message 现有索引；再用 ext_data LIKE 排除无附件地址的脏数据。
+     */
+    @Select("""
+        SELECT * FROM im_message
+        WHERE session_id = #{sessionId}
+          AND del_flag = '0'
+          AND chat_type = 'group'
+          AND content_type IN ('1', '2', '4')
+          AND ext_data LIKE '%"fileUrl"%'
+        ORDER BY send_time ASC, create_time ASC
+        """)
+    List<ImMessagePO> selectFileMessagesBySessionId(@Param("sessionId") String sessionId);
+
+    /**
      * P1-5：关键词搜索（文本类消息；ILIKE）
      * keywordPattern 由调用方拼好，如 %foo%
      */

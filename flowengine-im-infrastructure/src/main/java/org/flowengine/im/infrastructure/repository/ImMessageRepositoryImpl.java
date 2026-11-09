@@ -488,6 +488,21 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     }
 
     @Override
+    public List<ImMessage> findFileMessagesBySessionId(String sessionId) {
+        // 20261109-chenweihua：只取附件消息，供群文件历史回填；SQL 侧按 content_type 过滤并走索引
+        List<ImMessagePO> pos = mapper.selectFileMessagesBySessionId(sessionId);
+        List<ImMessage> result = new ArrayList<>(pos.size());
+        for (ImMessagePO po : pos) {
+            ImMessage msg = convertToDomain(po);
+            // 群会话没有 file_url 列的独立字段时，地址在 ext_data 中；统一在领域层转换后再使用
+            if (msg != null && msg.getFileUrl() != null && !msg.getFileUrl().isBlank()) {
+                result.add(msg);
+            }
+        }
+        return result;
+    }
+
+    @Override
     public List<ImMessage> findBeforeTime(LocalDateTime cutoffTime) {
         // P0-1新增：查询指定时间之前的消息
         List<ImMessagePO> pos = mapper.selectBeforeTime(cutoffTime);

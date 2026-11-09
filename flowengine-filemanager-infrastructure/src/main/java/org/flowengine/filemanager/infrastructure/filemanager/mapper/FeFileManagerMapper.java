@@ -136,6 +136,32 @@ public interface FeFileManagerMapper {
                                   @Param("recycleFlag") String recycleFlag);
 
     /**
+     * 20261109-chenweihua：群文件列表（不做单个文件的权限过滤）。
+     * <p>群文件的可访问性由 IM 侧「是否群成员」统一控制，这里只按目录 + 关键字查询。
+     *
+     * @param parentId 群文件夹目录ID
+     * @param keyword  文件名关键字（可空）
+     * @param offset   偏移量
+     * @param limit    每页条数
+     * @return 当前页文件
+     */
+    List<Map<String, Object>> selectGroupFolderFiles(@Param("parentId") Long parentId,
+                                                     @Param("keyword") String keyword,
+                                                     @Param("offset") int offset,
+                                                     @Param("limit") int limit);
+
+    /**
+     * 20261109-chenweihua：群文件总数（与列表同 WHERE）
+     */
+    Integer selectGroupFolderFilesCount(@Param("parentId") Long parentId,
+                                        @Param("keyword") String keyword);
+
+    /**
+     * 20261109-chenweihua：查询目录下已有文件的访问地址，供历史群文件回填去重。
+     */
+    List<String> selectHrefsByParent(@Param("parentId") Long parentId);
+
+    /**
      * 20260328-陈伟华-根据文件编号查询（使用 XML 定义）
      */
     FeFileManagerPO selectByFileNum(@Param("fileNum") String fileNum);

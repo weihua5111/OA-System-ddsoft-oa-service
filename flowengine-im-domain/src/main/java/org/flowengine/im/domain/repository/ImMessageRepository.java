@@ -161,6 +161,15 @@ public interface ImMessageRepository {
     List<ImMessage> findBySessionId(String sessionId);
 
     /**
+     * 20261109-chenweihua：查询群会话中的图片/视频/文件消息，供「历史群文件回填」使用。
+     * <p>群会话的 session_id 就是 groupId；只取带文件地址的附件消息，避免全量加载文本消息。
+     *
+     * @param sessionId 群会话ID（即群ID）
+     * @return 附件消息列表（按发送时间升序）
+     */
+    List<ImMessage> findFileMessagesBySessionId(String sessionId);
+
+    /**
      * P0-1新增：查询指定时间之前的消息
      * @param cutoffTime 截止时间
      * @return 消息列表

@@ -8,7 +8,7 @@ import org.flowengine.application.im.dto.MessageMentionPageDTO;
 import org.flowengine.application.im.service.ImMessageMentionService;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImGroupApplicationService;
-import org.flowengine.application.im.service.ImGroupFileArchiveService;
+import org.flowengine.application.im.service.ImGroupFileService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImMessageAuditLogService;
 import org.flowengine.application.im.service.ImMessageEndpointService;
@@ -137,7 +137,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      * 20261109-chenweihua：群聊附件归档到群文件夹。
      * 发送图片/视频/文件时，把同一份附件登记到建群时绑定的文件管理目录，形成「群文件」。
      */
-    private final ImGroupFileArchiveService groupFileArchiveService;
+    private final ImGroupFileService groupFileService;
 
     @Autowired
     public ImMessageApplicationServiceImpl(
@@ -162,7 +162,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImMessageSearchHistoryMapper searchHistoryMapper,
             ImMessageMentionService mentionService,
             ImChatSessionRepository chatSessionRepository,
-            ImGroupFileArchiveService groupFileArchiveService,
+            ImGroupFileService groupFileService,
             ImGroupMemberRepository groupMemberRepository) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
@@ -185,7 +185,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.searchHistoryMapper = searchHistoryMapper;
         this.mentionService = mentionService;
         this.chatSessionRepository = chatSessionRepository;
-        this.groupFileArchiveService = groupFileArchiveService;
+        this.groupFileService = groupFileService;
         this.groupMemberRepository = groupMemberRepository;
     }
 
@@ -327,7 +327,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // 图片/视频/文件消息在落库后，同时登记到建群时绑定的文件管理目录；
             // 归档内部已做异常兜底，失败只告警，不会回滚或阻断消息发送。
             if ("group".equals(chatType)) {
-                groupFileArchiveService.archive(message.getContentType(), toUserId,
+                groupFileService.archive(message.getContentType(), toUserId,
                         message.getFileName(), message.getFileUrl(), message.getFileSize(),
                         userIdStr, fromUsername);
             }
