@@ -30,6 +30,8 @@ public class ImGroupConverterImpl implements ImGroupConverter {
         domain.setGroupStatus(!"1".equals(po.getGroupStatus()));
         domain.setAppListJson(po.getAppListJson());
         domain.setApps(po.getApps());
+        domain.setFolderId(po.getFolderId());
+        domain.setFolderName(po.getFolderName());
         domain.setStart("1".equals(po.getStart()));
         domain.setTenantId(po.getTenantId());
         domain.setDelFlag(po.getDelFlag());
@@ -52,6 +54,8 @@ public class ImGroupConverterImpl implements ImGroupConverter {
         po.setGroupStatus(domain.isDissolved() ? "1" : "0");
         po.setAppListJson(domain.getAppListJson());
         po.setApps(domain.getApps());
+        po.setFolderId(domain.getFolderId());
+        po.setFolderName(domain.getFolderName());
         po.setStart(domain.isEnabled() ? "1" : "0");
         po.setTenantId(domain.getTenantId());
         po.setDelFlag(domain.getDelFlag());

@@ -56,9 +56,12 @@ public class ImGroupController {
     public R<Map<String, Object>> createGroup(
             @Parameter(description = "群名称") @RequestParam String groupName,
             @Parameter(description = "成员ID列表（逗号分隔）") @RequestParam(required = false) String memberIds,
-            @Parameter(description = "成员名称列表（逗号分隔）") @RequestParam(required = false) String memberNames) {
+            @Parameter(description = "成员名称列表（逗号分隔）") @RequestParam(required = false) String memberNames,
+            @Parameter(description = "群应用JSON（新建时选择的应用）") @RequestParam(required = false) String appListJson,
+            @Parameter(description = "群文件夹ID") @RequestParam(required = false) String folderId,
+            @Parameter(description = "群文件夹名称") @RequestParam(required = false) String folderName) {
         try {
-            String groupId = groupService.createGroup(groupName, memberIds);
+            String groupId = groupService.createGroup(groupName, memberIds, appListJson, folderId, folderName);
             Map<String, Object> result = new HashMap<>();
             result.put("groupId", groupId);
             return R.ok(result);

@@ -31,6 +31,10 @@ public class ImGroup {
     private boolean groupStatus = false;
     private String appListJson;
     private String apps;
+    /** 群文件夹ID（新建群时选择的文件管理目录，可为空） */
+    private String folderId;
+    /** 群文件夹名称（冗余存储，群信息接口直接返回，避免再查文件模块） */
+    private String folderName;
     private boolean start = false;
     private String tenantId;
     @TableField(exist = false)
@@ -213,6 +217,8 @@ public class ImGroup {
     public boolean isGroupStatus() { return groupStatus; }
     public String getAppListJson() { return appListJson; }
     public String getApps() { return apps; }
+    public String getFolderId() { return folderId; }
+    public String getFolderName() { return folderName; }
     public boolean isStart() { return start; }
     public String getTenantId() { return tenantId; }
     public boolean isDeleted() { return deleted; }
@@ -229,6 +235,8 @@ public class ImGroup {
     public void setGroupStatus(boolean groupStatus) { this.groupStatus = groupStatus; }
     public void setAppListJson(String appListJson) { this.appListJson = appListJson; }
     public void setApps(String apps) { this.apps = apps; }
+    public void setFolderId(String folderId) { this.folderId = folderId; }
+    public void setFolderName(String folderName) { this.folderName = folderName; }
     public void setStart(boolean start) { this.start = start; }
     public void setTenantId(String tenantId) { this.tenantId = tenantId; }
     public void setDeleted(boolean deleted) { this.deleted = deleted; }

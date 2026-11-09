@@ -12,7 +12,16 @@ import java.util.List;
  */
 public interface ImGroupApplicationService {
 
-    String createGroup(String groupName, String memberIds);
+    /**
+     * 创建群聊。
+     *
+     * @param groupName   群名称
+     * @param memberIds   成员ID（逗号分隔）
+     * @param appListJson 群应用JSON（新建群时选择的应用，可为空）
+     * @param folderId    群文件夹ID（可为空）
+     * @param folderName  群文件夹名称（可为空）
+     */
+    String createGroup(String groupName, String memberIds, String appListJson, String folderId, String folderName);
 
     GroupDTO getGroupInfo(String groupId);
 

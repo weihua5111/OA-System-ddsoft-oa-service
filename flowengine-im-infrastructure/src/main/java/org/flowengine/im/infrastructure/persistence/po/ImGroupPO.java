@@ -30,6 +30,10 @@ public class ImGroupPO implements Serializable {
     private String groupStatus;
     private String appListJson;
     private String apps;
+    /** 群文件夹ID（新建群时选择的文件管理目录） */
+    private String folderId;
+    /** 群文件夹名称 */
+    private String folderName;
     private String start;
     private String tenantId;
     private Integer delFlag;

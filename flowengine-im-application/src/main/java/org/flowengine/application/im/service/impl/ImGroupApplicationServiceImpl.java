@@ -54,7 +54,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public String createGroup(String groupName, String memberIds) {
+    public String createGroup(String groupName, String memberIds, String appListJson,
+                              String folderId, String folderName) {
         // 20250515-陈伟华-创建群聊：生成群ID、保存群信息、添加创建者和成员
         Long currentUserId = getCurrentUserId();
         if (currentUserId == null) {
@@ -76,6 +77,17 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         );
         group.setGroupId(groupId);
         group.enable();
+        // 20261109-chenweihua：保存新建群时选择的应用与群文件夹，供群信息面板展示。
+        // 空值不写入（保持 null），避免把空串落库后前端误判成「已配置」。
+        if (appListJson != null && !appListJson.isBlank()) {
+            group.setAppListJson(appListJson);
+        }
+        if (folderId != null && !folderId.isBlank()) {
+            group.setFolderId(folderId);
+        }
+        if (folderName != null && !folderName.isBlank()) {
+            group.setFolderName(folderName);
+        }
 
         // 保存群
         groupRepository.save(group);
@@ -542,17 +554,23 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     }
 
     private GroupDTO toGroupDTO(ImGroup g) {
-        return new GroupDTO(
-            g.getGroupId(),
-            g.getGroupName(),
-            g.getGroupAvatar(),
-            g.getGroupNum(),
-            g.getCreateUser(),
-            g.getCreateTime(),
-            g.isGroupDeleted() ? "deleted" : null,
-            g.isEnabled(),
-            null
-        );
+        // 20261109-chenweihua：改为 builder，补出群应用与群文件夹字段，
+        // 前端群信息面板据此渲染「新建群时选择的应用」，不再使用占位应用。
+        return GroupDTO.builder()
+            .groupId(g.getGroupId())
+            .groupName(g.getGroupName())
+            .groupAvatar(g.getGroupAvatar())
+            .groupNum(g.getGroupNum())
+            .createUser(g.getCreateUser())
+            .createTime(g.getCreateTime())
+            .groupStatus(g.isGroupDeleted() ? "deleted" : null)
+            .start(g.isEnabled())
+            .appListJson(g.getAppListJson())
+            .apps(g.getApps())
+            .folderId(g.getFolderId())
+            .folderName(g.getFolderName())
+            .members(null)
+            .build();
     }
 
     // ========== G2-42：SSE 群成员缓存同步 ==========
