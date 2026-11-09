@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.GroupDTO;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImGroupNotificationService;
+import org.flowengine.application.im.service.ImMessageAuditLogService;
 import org.flowengine.im.domain.model.aggregate.ImGroup;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.value.GroupPosition;
@@ -45,6 +46,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     private final ImGroupMemberRepository memberRepository;
     private final ImSecurityUtil securityUtil;
     private final ImGroupNotificationService notificationService;
+    /** 20261109-chenweihua：群管理操作审计（异步写库，异常不影响主流程） */
+    private final ImMessageAuditLogService auditLogService;
     private final ImGroupMemberCacheService groupMemberCacheService;
     /** G2-42 新增：本地 SSE 群成员缓存同步 + 集群广播（收敛多实例 SSE 群广播白名单） */
     private final ImSseService sseService;
@@ -147,6 +150,10 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // G2-42：同步本机 SSE 群成员缓存 + 集群广播
         syncSseGroupMembers(groupId);
 
+        // 20261109-chenweihua：建群审计
+        auditLogService.logGroupOperation(groupId, "GROUP_CREATE", String.valueOf(currentUserId),
+                getCurrentUsername(), null, null, groupName);
+
         return groupId;
     }
 
@@ -225,6 +232,10 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             
             if (!changes.isEmpty()) {
                 notificationService.notifyGroupUpdate(groupId, "info", changes);
+                // 20261109-chenweihua：群信息变更审计（只记被修改的字段名，不落头像地址等长内容）
+                auditLogService.logGroupOperation(groupId, "GROUP_UPDATE",
+                        String.valueOf(getCurrentUserId()), getCurrentUsername(),
+                        null, null, String.join(",", changes.keySet()));
             }
         });
     }
@@ -302,6 +313,11 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // G2-42：新增成员后全量同步本机 SSE 缓存 + 集群广播
         syncSseGroupMembers(groupId);
 
+        // 20261109-chenweihua：加人审计（多目标统一放 content，避免超出 to_user_id 长度）
+        auditLogService.logGroupOperation(groupId, "GROUP_MEMBER_ADD",
+                String.valueOf(getCurrentUserId()), getCurrentUsername(), null, null,
+                "userIds=" + addIds);
+
         return 0;
     }
 
@@ -339,6 +355,10 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
         // G2-42：移除成员后全量同步本机 SSE 缓存 + 集群广播（退群/被踢用户立即摘除白名单）
         syncSseGroupMembers(groupId);
+
+        // 20261109-chenweihua：踢人审计（单目标记到 toUser，便于按人追溯）
+        auditLogService.logGroupOperation(groupId, "GROUP_MEMBER_REMOVE",
+                String.valueOf(getCurrentUserId()), getCurrentUsername(), userId, userName, null);
 
         return 0;
     }
@@ -382,6 +402,11 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // 角色变更会影响 @所有人、禁言等权限判定，同步失效成员缓存
         groupMemberCacheService.invalidateGroupMembers(groupId);
         syncSseGroupMembers(groupId);
+
+        // 20261109-chenweihua：角色变更审计
+        auditLogService.logGroupOperation(groupId, "GROUP_ROLE_SET",
+                String.valueOf(getCurrentUserId()), getCurrentUsername(), null, null,
+                "userIds=" + userIds + ",position=" + position);
     }
 
     @Override
@@ -433,6 +458,10 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         data.put("newOwnerId", targetId);
         data.put("oldOwnerId", currentId);
         notificationService.notifyGroupUpdate(groupId, "ownerTransferred", data);
+        // 20261109-chenweihua：群主转让审计（新旧群主都要可追溯）
+        auditLogService.logGroupOperation(groupId, "GROUP_OWNER_TRANSFER",
+                currentId, getCurrentUsername(), targetId, newOwnerName,
+                "oldOwnerId=" + currentId);
         log.info("[Group] 群主已转让: groupId={}, oldOwnerId={}, newOwnerId={}", groupId, currentId, targetId);
     }
 
@@ -454,6 +483,10 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         Map<String, Object> data = new HashMap<>();
         data.put("allMuted", allMuted);
         notificationService.notifyGroupUpdate(groupId, "allMutedChanged", data);
+        // 20261109-chenweihua：全员禁言开关审计
+        auditLogService.logGroupOperation(groupId, "GROUP_ALL_MUTE",
+                String.valueOf(getCurrentUserId()), getCurrentUsername(), null, null,
+                "allMuted=" + allMuted);
         log.info("[Group] 全员禁言状态已更新: groupId={}, allMuted={}", groupId, allMuted);
     }
 
@@ -505,6 +538,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // 20250515-陈伟华-设置禁言状态
         LocalDateTime muteEndTime = mute ? LocalDateTime.now().plusYears(10) : null;
         memberRepository.updateMuteStatus(groupId, userId, muteEndTime);
+        // 20261109-chenweihua：单人禁言审计
+        auditLogService.logGroupOperation(groupId, mute ? "GROUP_MEMBER_MUTE" : "GROUP_MEMBER_UNMUTE",
+                String.valueOf(getCurrentUserId()), getCurrentUsername(), userId, null, null);
         log.info("[Group] 禁言状态已更新: groupId={}, userId={}, mute={}", groupId, userId, mute);
     }
 
@@ -517,6 +553,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         groupMemberCacheService.invalidateGroupMembers(groupId);
         // G2-42：解散后清空本机 SSE 缓存 + 集群广播空白名单
         clearSseGroupMembers(groupId);
+        // 20261109-chenweihua：解散审计
+        auditLogService.logGroupOperation(groupId, "GROUP_DISBAND",
+                String.valueOf(getCurrentUserId()), getCurrentUsername(), null, null, null);
         log.info("[Group] 群已解散: groupId={}", groupId);
     }
 
@@ -541,6 +580,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         groupMemberCacheService.invalidateGroupMembers(groupId);
         // G2-42：解散后清空本机 SSE 缓存 + 集群广播空白名单
         clearSseGroupMembers(groupId);
+        // 20261109-chenweihua：解散审计
+        auditLogService.logGroupOperation(groupId, "GROUP_DISBAND",
+                String.valueOf(userId), getCurrentUsername(), null, null, null);
         log.info("[Group] 群已删除: groupId={}, userId={}", groupId, userId);
     }
 
@@ -791,6 +833,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         groupMemberCacheService.invalidateGroupMembers(groupId);
         // G2-42：退群后全量同步本机 SSE 缓存 + 集群广播
         syncSseGroupMembers(groupId);
+        // 20261109-chenweihua：退群审计
+        auditLogService.logGroupOperation(groupId, "GROUP_LEAVE",
+                String.valueOf(currentUserId), getCurrentUsername(), null, null, null);
         log.info("[Group] 用户退出群聊: groupId={}, userId={}", groupId, currentUserId);
     }
 

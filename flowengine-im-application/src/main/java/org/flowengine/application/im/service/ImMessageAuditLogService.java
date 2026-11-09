@@ -135,6 +135,38 @@ public class ImMessageAuditLogService {
     }
 
     /**
+     * 20261109-chenweihua：记录群管理操作审计（复用消息审计表，operation 以 GROUP_ 前缀区分）。
+     * <p>异步写库，失败不影响群管理主流程。单目标操作（踢人/转让/禁言）把目标写入 toUserId/toUsername，
+     * 多目标或补充说明统一放 content（TEXT），避免超出 to_user_id 列长度。
+     *
+     * @param groupId    群ID
+     * @param operation  操作类型，如 GROUP_MEMBER_REMOVE
+     * @param operatorId 操作人ID
+     * @param operatorName 操作人姓名
+     * @param targetUserId 目标用户ID（无单目标时可为 null）
+     * @param targetUsername 目标用户姓名（无单目标时可为 null）
+     * @param detail     补充说明（可为 null）
+     */
+    public void logGroupOperation(String groupId, String operation, String operatorId, String operatorName,
+                                  String targetUserId, String targetUsername, String detail) {
+        ImMessageAuditLog auditLog = new ImMessageAuditLog();
+        auditLog.setOperation(operation);
+        auditLog.setSessionId(groupId);
+        auditLog.setFromUserId(operatorId);
+        auditLog.setFromUsername(operatorName);
+        auditLog.setToUserId(targetUserId);
+        auditLog.setToUsername(targetUsername);
+        auditLog.setContent(detail);
+        auditLog.setChatType("group");
+        auditLog.setStatus("SUCCESS");
+
+        // 在同步方法中获取请求信息
+        fillRequestInfo(auditLog);
+
+        auditLogWriter.write(auditLog);
+    }
+
+    /**
      * 查询审计日志
      */
     public java.util.List<ImMessageAuditLog> queryAuditLogs(String fromUserId, String toUserId,
