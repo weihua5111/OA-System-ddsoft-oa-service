@@ -27,6 +27,8 @@ import java.util.Map;
  *   <li>每个字段对象至少包含 {@code prop / label / type}，可选 {@code parentId / readonly / display / required}</li>
  *   <li>{@code dynamic} 类型字段会把 {@code children.column} 中的子字段"摊平"输出，
  *       子字段的 {@code parentId} 指向上级字段的 {@code prop}</li>
+ *   <li>布局型容器（表格布局 {@code fcTable} / 卡片 / 折叠面板 / 标签页等）自身不是业务字段，
+ *       会递归展开其 {@code children} 数组里的子控件（20261109 新增，修复布局组件内字段丢失）</li>
  *   <li>{@code font / title} 类型视为纯展示元素，跳过</li>
  *   <li>{@code prop} 或 {@code label} 缺失的字段跳过</li>
  * </ul>
@@ -167,7 +169,8 @@ public final class FormFieldParser {
     }
 
     /**
-     * 把 column 数组中的每个字段摊平：遇到 dynamic 时展开 children.column。
+     * 把 column 数组中的每个字段摊平：遇到 dynamic 时展开 children.column，
+     * 遇到布局型容器（fcTable 等）时递归展开 children 数组。
      */
     private static List<FormFieldVO> flatten(List<JsonNode> nodes, String labelPrefix) {
         List<FormFieldVO> out = new ArrayList<>();
@@ -180,10 +183,11 @@ public final class FormFieldParser {
                 out.add(vo);
                 continue;
             }
-            // toField 返回 null 通常意味着是 dynamic / font / title 之类的"容器"
-            // 仅 dynamic 需要继续下钻
-            if (node != null && node.isObject()
-                    && TYPE_DYNAMIC.equals(textOrEmpty(node, "type"))) {
+            // toField 返回 null 通常意味着是 dynamic / font / title / 布局容器之类的"容器"
+            if (node == null || !node.isObject()) {
+                continue;
+            }
+            if (TYPE_DYNAMIC.equals(textOrEmpty(node, "type"))) {
                 JsonNode children = node.get("children");
                 if (children != null && children.isObject()) {
                     JsonNode childColumns = children.get("column");
@@ -209,6 +213,14 @@ public final class FormFieldParser {
                         }
                     }
                 }
+                continue;
+            }
+            // 【布局组件】容器（表格布局 fcTable / 卡片 / 折叠面板 / 标签页等）自身没有 field/title，
+            // 真正录入的控件直接放在它的 children 数组里。20261109 修复：之前只处理 dynamic，
+            // 导致「表格布局」里的字段全部丢失（步骤设置里绑定该表单后字段列表为空）。
+            JsonNode childNodes = node.get("children");
+            if (childNodes != null && childNodes.isArray()) {
+                out.addAll(flatten(collectColumns(childNodes), labelPrefix));
             }
         }
         return out;
