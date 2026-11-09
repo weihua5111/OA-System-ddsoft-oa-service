@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS im_group_announcement (
     publisher_id   VARCHAR(64),
     publisher_name VARCHAR(100),
     publish_time   TIMESTAMP    NOT NULL DEFAULT now(),
-    deleted        BOOLEAN      NOT NULL DEFAULT FALSE,
+    deleted        SMALLINT      NOT NULL DEFAULT 0,
     tenant_id      VARCHAR(20)  NOT NULL DEFAULT '000000',
     CONSTRAINT pk_im_group_announcement PRIMARY KEY (id)
 );
@@ -28,4 +28,4 @@ COMMENT ON COLUMN im_group_announcement.tenant_id IS '租户编号';
 -- 对应 Repository.findByGroupId 的查询：租户 + 群 + 未删除，按发布时间倒序；部分索引避免把已删除行纳入。
 CREATE INDEX IF NOT EXISTS idx_im_group_announcement_group
     ON im_group_announcement (tenant_id, group_id, publish_time DESC)
-    WHERE deleted = FALSE;
+    WHERE deleted = 0;
