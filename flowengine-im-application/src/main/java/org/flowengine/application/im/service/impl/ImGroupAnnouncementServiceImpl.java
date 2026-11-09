@@ -9,15 +9,19 @@ import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.entity.ImGroupAnnouncement;
 import org.flowengine.im.domain.model.value.GroupPosition;
 import org.flowengine.im.domain.repository.ImGroupAnnouncementRepository;
+import org.flowengine.im.domain.repository.ImGroupAnnouncementReadRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -31,6 +35,7 @@ import java.util.stream.Collectors;
 public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementService {
 
     private final ImGroupAnnouncementRepository announcementRepository;
+    private final ImGroupAnnouncementReadRepository readRepository;
     private final ImGroupMemberRepository memberRepository;
     private final ImSecurityUtil securityUtil;
     private final ImGroupNotificationService notificationService;
@@ -60,6 +65,9 @@ public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementServic
         announcement.setPublishTime(LocalDateTime.now());
         
         announcementRepository.save(announcement);
+        // 发布者默认为已读，避免发布人自己看到「未读」且已读人数从 0 开始
+        readRepository.markRead(announcement.getId(), groupId, String.valueOf(userId),
+                TenantHelper.getTenantIdOrDefault());
         log.info("[Announcement] 发布成功: id={}, groupId={}", announcement.getId(), groupId);
         
         // WebSocket通知
@@ -75,9 +83,16 @@ public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementServic
     @Override
     public List<AnnouncementDTO> list(String groupId) {
         assertMember(groupId);
-        return announcementRepository.findByGroupId(groupId).stream()
-            .map(this::toDTO)
-            .collect(Collectors.toList());
+        Long userId = getCurrentUserId();
+        List<ImGroupAnnouncement> announcements = announcementRepository.findByGroupId(groupId);
+        // 两次批量查询（当前用户已读ID + 每个公告已读人数），避免按公告逐条判断产生 N+1
+        Set<String> readIds = new HashSet<>(
+                readRepository.findReadAnnouncementIds(groupId, String.valueOf(userId)));
+        Map<String, Long> readCounts = readRepository.countReadByGroupId(groupId);
+        return announcements.stream()
+                .map(a -> toDTO(a, readIds.contains(a.getId()),
+                        readCounts.getOrDefault(a.getId(), 0L)))
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -87,7 +102,30 @@ public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementServic
             throw new IllegalArgumentException("公告不存在");
         }
         assertMember(announcement.getGroupId());
-        return toDTO(announcement);
+        Long userId = getCurrentUserId();
+        boolean isRead = readRepository
+                .findReadAnnouncementIds(announcement.getGroupId(), String.valueOf(userId))
+                .contains(id);
+        return toDTO(announcement, isRead,
+                readRepository.countReadByGroupId(announcement.getGroupId()).getOrDefault(id, 0L));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void markRead(String groupId, String announcementId) {
+        Long userId = getCurrentUserId();
+        ImGroupAnnouncement announcement = announcementRepository.findById(announcementId);
+        // 公告必须存在、未删除且属于当前群，避免传入其他群的公告ID污染记录
+        if (announcement == null
+                || Boolean.TRUE.equals(announcement.getDeleted())
+                || !groupId.equals(announcement.getGroupId())) {
+            throw new IllegalArgumentException("公告不存在");
+        }
+        memberRepository.findByGroupIdAndUserId(groupId, String.valueOf(userId))
+                .orElseThrow(() -> new IllegalArgumentException("您不在该群中，无权查看群公告"));
+        // Repository 内部用 ON CONFLICT DO NOTHING 保证幂等
+        readRepository.markRead(announcementId, groupId, String.valueOf(userId),
+                TenantHelper.getTenantIdOrDefault());
     }
 
     /**
@@ -140,14 +178,16 @@ public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementServic
         }
     }
 
-    private AnnouncementDTO toDTO(ImGroupAnnouncement a) {
+    private AnnouncementDTO toDTO(ImGroupAnnouncement a, boolean isRead, long readCount) {
         return new AnnouncementDTO(
             a.getId(),
             a.getGroupId(),
             a.getContent(),
             a.getPublisherId(),
             a.getPublisherName(),
-            a.getPublishTime()
+            a.getPublishTime(),
+            isRead,
+            readCount
         );
     }
 }

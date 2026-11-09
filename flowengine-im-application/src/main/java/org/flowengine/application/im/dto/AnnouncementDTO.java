@@ -20,4 +20,8 @@ public class AnnouncementDTO {
     private String publisherId;
     private String publisherName;
     private LocalDateTime publishTime;
+    /** 20261109-chenweihua：当前用户是否已读（用包装类型，JSON 字段名保持 isRead） */
+    private Boolean isRead;
+    /** 已读人数 */
+    private Long readCount;
 }

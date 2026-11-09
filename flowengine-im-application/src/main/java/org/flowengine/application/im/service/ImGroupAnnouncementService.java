@@ -16,5 +16,13 @@ public interface ImGroupAnnouncementService {
 
     AnnouncementDTO detail(String id);
 
+    /**
+     * 20261109-chenweihua：标记当前用户已读某条公告（幂等）。
+     *
+     * @param groupId        群ID
+     * @param announcementId 公告ID
+     */
+    void markRead(String groupId, String announcementId);
+
     void delete(String id);
 }

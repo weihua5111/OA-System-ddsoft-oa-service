@@ -69,6 +69,24 @@ public class ImGroupAnnouncementController {
         }
     }
 
+    /**
+     * 20261109-chenweihua：标记公告已读（幂等）
+     */
+    @SaCheckLogin
+    @PostMapping("/read")
+    @Operation(summary = "标记公告已读", description = "群成员查看公告后标记已读，重复调用不会重复计数")
+    public R<Void> markRead(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "公告ID") @RequestParam String announcementId) {
+        try {
+            announcementService.markRead(groupId, announcementId);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[Announcement] 标记已读失败: {}", e.getMessage());
+            return R.fail(e.getMessage());
+        }
+    }
+
     @SaCheckLogin
     @DeleteMapping("/delete")
     @Operation(summary = "删除公告", description = "群主或管理员删除公告")
