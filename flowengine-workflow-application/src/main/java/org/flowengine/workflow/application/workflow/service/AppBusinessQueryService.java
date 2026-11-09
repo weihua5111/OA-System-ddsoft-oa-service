@@ -109,10 +109,12 @@ public class AppBusinessQueryService {
         //    直接扫实例表即可（省掉每个实例一次 LATERAL 子查询）。
         boolean needFormJoin = hasFieldFilter(query.getFieldFilters());
         String countFrom = needFormJoin ? fromJoin : " FROM fe_wf_inst_info i";
-        Map<String, Long> stepCounts = queryStepCounts(countFrom, baseWhere, params);
+        Map<String, Long> allStepCounts = queryStepCounts(countFrom, baseWhere, params);
         // 3.1 当前步骤的实例总数直接从分组结果里取：步骤筛选恰好按 current_step_id/status 分区，
         //     口径与原来单独 COUNT(*) 完全一致，因此省掉一次全表计数扫描。
-        long total = stepCounts.getOrDefault(stepKey, 0L);
+        long total = allStepCounts.getOrDefault(stepKey, 0L);
+        // 3.2 只下发步骤条上真正展示的步骤计数（其它步骤算了也不用，减少响应体）
+        Map<String, Long> stepCounts = trimStepCounts(allStepCounts, query.getStepKeys());
 
         // 4. 当前页数据
         StringBuilder select = new StringBuilder(
@@ -357,6 +359,25 @@ public class AppBusinessQueryService {
         }
         params.addValue("stepKey", stepKey);
         return " AND i.current_step_id = :stepKey";
+    }
+
+    /**
+     * 步骤计数裁剪：只保留「全部 / 已完成」与步骤条上勾选的步骤。
+     * 未传 stepKeys（老前端）时原样返回，保证兼容。
+     */
+    private Map<String, Long> trimStepCounts(Map<String, Long> counts, List<String> stepKeys) {
+        if (stepKeys == null || stepKeys.isEmpty()) {
+            return counts;
+        }
+        Map<String, Long> trimmed = new LinkedHashMap<>();
+        trimmed.put("null", counts.getOrDefault("null", 0L));
+        trimmed.put("finish", counts.getOrDefault("finish", 0L));
+        for (String key : stepKeys) {
+            if (StringUtils.hasText(key) && !trimmed.containsKey(key) && counts.containsKey(key)) {
+                trimmed.put(key, counts.get(key));
+            }
+        }
+        return trimmed;
     }
 
     /**

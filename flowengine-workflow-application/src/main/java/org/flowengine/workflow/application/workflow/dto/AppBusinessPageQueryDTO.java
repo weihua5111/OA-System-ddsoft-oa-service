@@ -63,6 +63,12 @@ public class AppBusinessPageQueryDTO {
      */
     private String stepKey;
 
+    /**
+     * 步骤条上展示的步骤 ID 列表（应用配置勾选项，不含 null / finish）。
+     * 传入时只返回这些步骤的实例数，避免把库里其它步骤的计数一并下发。
+     */
+    private List<String> stepKeys;
+
     /** 表格列配置（仅传需要的字段，未传则表格只有固定列） */
     private List<ColumnDef> columns;
 
