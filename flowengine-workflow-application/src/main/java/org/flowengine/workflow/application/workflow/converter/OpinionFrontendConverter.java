@@ -1,6 +1,6 @@
 package org.flowengine.workflow.application.workflow.converter;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.system.domain.vo.SysOssVo;
@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -180,11 +181,47 @@ public class OpinionFrontendConverter {
     private List<OpinionFrontendVO.FlowAttachmentVO> parseAttachments(String json) {
         if (json == null || json.isBlank()) return Collections.emptyList();
         try {
-            return OBJECT_MAPPER.readValue(json, new TypeReference<List<OpinionFrontendVO.FlowAttachmentVO>>() {});
+            // 20261111-chenweihua：改为手工按 JsonNode 取值。
+            // 原来直接 readValue 成 FlowAttachmentVO，只认 @JsonProperty 的名字；
+            // 而前端提交意见落库的 JSON 是 {url, name}，一旦别名映射没生效（历史构建/字段改名），
+            // url 与文件名都会变成 null，表现就是「意见提交成功，但列表里看不到附件」。
+            // 这里显式兼容三种键名，且不依赖任何 Jackson 注解配置。
+            JsonNode root = OBJECT_MAPPER.readTree(json);
+            if (root == null || !root.isArray()) return Collections.emptyList();
+            List<OpinionFrontendVO.FlowAttachmentVO> list = new ArrayList<>(root.size());
+            int index = 0;
+            for (JsonNode node : root) {
+                String url = firstText(node, "fileurl", "fileUrl", "url");
+                String name = firstText(node, "filename", "fileName", "name");
+                String fileId = firstText(node, "fileId", "id");
+                index++;
+                if (url == null && name == null) continue;
+                OpinionFrontendVO.FlowAttachmentVO att = new OpinionFrontendVO.FlowAttachmentVO();
+                att.setId(fileId != null ? fileId : "att-" + index);
+                att.setFileId(fileId);
+                att.setFileurl(url);
+                att.setFilename(name);
+                JsonNode sizeNode = node.get("fileSize");
+                att.setFileSize(sizeNode != null && sizeNode.isNumber() ? sizeNode.asLong() : null);
+                list.add(att);
+            }
+            return list;
         } catch (Exception e) {
             log.warn("attachments JSON 解析失败，原值: {}", json, e);
             return Collections.emptyList();
         }
+    }
+
+    /** 按候选键名依次取第一个非空文本值，全部缺失返回 null */
+    private static String firstText(JsonNode node, String... keys) {
+        for (String key : keys) {
+            JsonNode value = node.get(key);
+            if (value != null && !value.isNull()) {
+                String text = value.asText();
+                if (text != null && !text.isBlank()) return text;
+            }
+        }
+        return null;
     }
 
     /**
