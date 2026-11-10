@@ -29,8 +29,8 @@ import java.util.Objects;
  * 老表语义是「KR 的任务清单」，带 link_type、排序、进度上卷规则；本服务只是「一条关系记录」，
  * 不参与任何进度计算。把新语义塞进老表等于让两套规则共用一张表，改哪边都会崩另一边。
  *
- * <p>校验口径沿用模块惯例：写路径校验对象存在性，读路径（列表）校验数据可见性，
- * 与 TaskLinkApplicationService#link / #listByKr 完全一致，不另立一套。
+ * <p>校验口径：读路径（列表）与写路径（新增、删除）都对源对象做可见性断言，
+ * 存在性校验只是它的前置——只看存在性的话，「知道 id」就等于「能改别人的目标」。
  *
  * <p>成环拦截刻意只做到一层：只拦「直接互指」和「对齐树上的直接父子」两种一眼就是环的形态。
  * 更长的链（A→B→C→A）不拦 —— 判长环要对关联表做递归闭包查询，而这张表本来就是自由多对多、
@@ -79,6 +79,10 @@ public class RelationApplicationService {
         // 源侧恒为 OKR 对象，必须存在；目标侧只有 objective / key_result 才落到 OKR 表校验，
         // 项目/日程/流程实例/合同/客户在 OKR 域没有读网关（跨域直查违反规范 §5.4），故只认类型不校验存在性
         Long sourceParentId = requireStructureParent(sourceType, sourceId);
+        // 20261110-chenweihua：写路径同样要过可见性断言。原先只校验存在性，等于「知道 id 就能往
+        // 别人私有目标上挂关联」——关联行本身没有内容，但挂上去这件事改的是别人的目标。
+        // 放在存在性校验之后：不存在要说成「不存在」，不能因为顺带取不到权限就说成「无权」。
+        assertSourceReadable(sourceType, sourceId);
         boolean okrTarget = isOkrTarget(targetType);
         Long targetParentId = okrTarget ? requireStructureParent(targetType, targetId) : null;
 
@@ -129,6 +133,9 @@ public class RelationApplicationService {
         if (existing == null) {
             throw new ServiceException("关联不存在或已删除");
         }
+        // 20261110-chenweihua：先确认源对象可读再删。只按关联 id 删除的话，任何人拿到一个 id
+        // 就能摘掉别人私有目标上的关联，而删掉的关联在别人的列表里直接消失，事后无从察觉。
+        assertSourceReadable(existing.getSourceType(), existing.getSourceId());
         relationRepository.deleteById(id);
         log.info("OKR 关联删除 id={} [{}#{} -> {}#{}] by user {}", id,
                 existing.getSourceType(), existing.getSourceId(),

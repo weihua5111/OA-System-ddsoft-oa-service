@@ -198,6 +198,20 @@ class RelationApplicationServiceTest {
 
         @Test
         @Tag("dev")
+        @DisplayName("源对象超出可见范围必须拦住：光知道 id 不能往别人私有目标上挂关联")
+        void shouldRejectInvisibleSource() {
+            // 300 属于 user 1 / dept 10，当前身份换成 999 且档位是 SELF：对象存在，但读不到
+            RelationApplicationService other = new RelationApplicationService(
+                    relationRepo, objectiveRepo, krRepo, Scopes.forUser(999L));
+
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> other.add(relation("objective", 300L, "project", 900L)));
+            assertTrue(ex.getMessage().contains("可见范围"), "实际消息：" + ex.getMessage());
+            assertTrue(relationRepo.rows.isEmpty());
+        }
+
+        @Test
+        @Tag("dev")
         @DisplayName("同一目标下的兄弟 KR 互指是合法关联，不该被成环规则误伤")
         void shouldAllowSiblingKeyResult() {
             krRepo.store(new FeOkrKeyResult().setId(201L).setObjectiveId(300L)
@@ -302,6 +316,19 @@ class RelationApplicationServiceTest {
         void shouldRejectRemoveMissing() {
             ServiceException ex = assertThrows(ServiceException.class, () -> service.remove(12345L));
             assertTrue(ex.getMessage().contains("不存在"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("源对象不可见时不能删它挂的关联：拿到关联 id 也摘不掉别人目标上的条目")
+        void shouldRejectRemoveWhenSourceInvisible() {
+            Long id = service.add(relation("objective", 300L, "project", 900L));
+            RelationApplicationService other = new RelationApplicationService(
+                    relationRepo, objectiveRepo, krRepo, Scopes.forUser(999L));
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> other.remove(id));
+            assertTrue(ex.getMessage().contains("可见范围"), "实际消息：" + ex.getMessage());
+            assertEquals("0", relationRepo.byId.get(id).getDelFlag(), "越权删除不能真的把行标记成已删");
         }
 
         @Test
