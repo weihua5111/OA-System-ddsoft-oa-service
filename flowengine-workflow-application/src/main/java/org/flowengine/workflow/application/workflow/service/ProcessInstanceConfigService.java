@@ -791,9 +791,64 @@ public class ProcessInstanceConfigService {
             }
         }
 
-        validateFormIdVersionPair(result, ownerStepId);
+        // 20261110-chenweihua：先还原共享表单虚拟 ID，再把 formList 的默认项提到顶层，
+        // 最后才校验 formId/formVersion 成对——校验必须看提升后的最终值。
         normalizeSharedFormIds(result, ownerStepId);
+        promoteDefaultFormItem(result);
+        validateFormIdVersionPair(result, ownerStepId);
         return result;
+    }
+
+    /**
+     * 20261110-chenweihua：把 {@code formList} 里默认表单的配置提升到 formConfig 顶层。
+     *
+     * <p><b>为什么需要</b>：流程设计器保存步骤配置时，表单信息写在
+     * {@code form_config.formList[]} 里（每项含 formId/formName/formVersion/fields/defaultForm），
+     * 顶层只有 formList / publicMode / spliceStepList / formTitleDisplay 四个键。
+     * 而详情页表单区（FormBody）只认 {@code formConfig.formId}，于是明明配了表单，
+     * 页面却提示「该流程无关联表单配置（formId 为空）」。</p>
+     *
+     * <p><b>取值口径</b>：{@code defaultForm=true} 的项优先，没有默认标记时取第一项；
+     * 顶层已有 formId 时保持不动（老配置的形状），不覆盖。</p>
+     *
+     * @param formConfig 已合并的一步配置，就地补齐顶层字段
+     */
+    private void promoteDefaultFormItem(Map<String, Object> formConfig) {
+        if (!str(formConfig.get("formId")).isEmpty()) {
+            return;
+        }
+        if (!(formConfig.get("formList") instanceof List<?> formList) || formList.isEmpty()) {
+            return;
+        }
+        Map<String, Object> picked = null;
+        Map<String, Object> first = null;
+        for (Object item : formList) {
+            if (!(item instanceof Map<?, ?> rawItem)) {
+                continue;
+            }
+            @SuppressWarnings("unchecked")
+            Map<String, Object> item2 = (Map<String, Object>) rawItem;
+            if (first == null) {
+                first = item2;
+            }
+            Object defaultForm = item2.get("defaultForm");
+            if (Boolean.TRUE.equals(defaultForm) || "true".equalsIgnoreCase(String.valueOf(defaultForm))) {
+                picked = item2;
+                break;
+            }
+        }
+        if (picked == null) {
+            picked = first;
+        }
+        if (picked == null) {
+            return;
+        }
+        // 只搬详情页真正消费的四个键；type=1 之类设计器私有字段保持原样留在 formList 项里
+        for (String key : new String[] {"formId", "formName", "formVersion", "fields"}) {
+            if (picked.containsKey(key)) {
+                formConfig.put(key, picked.get(key));
+            }
+        }
     }
 
     /**
@@ -918,12 +973,44 @@ public class ProcessInstanceConfigService {
                 }
             }
         }
-        // 20261105-chenweihua：没配按钮是空态而非故障，返回空列表让详情页照常渲染（前端
-        // 已有 funList 为空的提示）；WARN 带配置行数，便于区分「0 行配置」与「配了但没启用按钮」。
+        // 20261105-chenweihua：没配按钮是空态而非故障，不能抛异常；WARN 带配置行数，
+        // 便于区分「0 行配置」与「配了但没启用按钮」。
         String stepId = settings.isEmpty() ? "(empty)" : settings.get(0).getStepId();
-        log.warn("生效步骤无可用按钮配置，按空按钮列表渲染: instId={}, procVersion={}, stepId={}, settingRows={}",
+        log.warn("生效步骤无可用按钮配置，按默认按钮渲染: instId={}, procVersion={}, stepId={}, settingRows={}",
                 instId, procVersion, stepId, settings.size());
-        return Collections.emptyList();
+        // 20261110-chenweihua：空配置改为给最小可用按钮集。
+        // 新建流程的步骤本来就没有 button_config，若直接返回空列表，详情页按钮区整块空白，
+        // 发起人连提交入口都没有。这里取流程设计器按钮配置面板（ButtonConfigPanel）的默认启用项：
+        // 提交 / 暂存 / 流程图 / 日志 / 流程详情，保证页面开箱可用；真正配了按钮时仍严格按配置取。
+        return buildFallbackFunList();
+    }
+
+    /**
+     * 20261110-chenweihua：按钮配置为空时的兜底按钮集。
+     *
+     * <p>与流程设计器按钮配置面板的默认启用项保持一致（submit / saveDraft / procImage /
+     * instLog / instInfo）；foldFlag=false 的两项放在主按钮区，其余收进「更多」。</p>
+     *
+     * @return 兜底按钮列表
+     */
+    private List<Map<String, Object>> buildFallbackFunList() {
+        Object[][] buttons = {
+                {"submit", "提交", false},
+                {"saveDraft", "暂存", false},
+                {"procImage", "流程图", true},
+                {"instLog", "日志", true},
+                {"instInfo", "流程详情", true}
+        };
+        List<Map<String, Object>> result = new ArrayList<>(buttons.length);
+        for (Object[] button : buttons) {
+            Map<String, Object> btn = new HashMap<>();
+            btn.put("key", button[0]);
+            btn.put("label", button[1]);
+            btn.put("foldFlag", button[2]);
+            btn.put("position", 0);
+            result.add(btn);
+        }
+        return result;
     }
 
     /**
@@ -1168,20 +1255,32 @@ public class ProcessInstanceConfigService {
      * @return 命中的用户；两种口径都没命中返回 null
      */
     private SysUser lookupUser(String starter) {
+        // 20261110-chenweihua：starter 还可能是「用户类型:用户ID」复合标示（如 sys_user:1），
+        // 这是待办、抄送侧统一的用户定位格式。原实现只认纯数字与登录名，
+        // 复合串一条都匹配不上，详情页头部就只能把 sys_user:1 原样渲染出来。
+        // 这里先剥掉类型前缀，再按原来的两套口径查。
+        String key = starter;
+        int separator = key.lastIndexOf(':');
+        if (separator > 0 && separator < key.length() - 1) {
+            String tail = key.substring(separator + 1).trim();
+            if (!tail.isEmpty() && tail.chars().allMatch(Character::isDigit)) {
+                key = tail;
+            }
+        }
         // 口径一：纯数字 → 当作 user_id
-        if (starter.chars().allMatch(Character::isDigit)) {
+        if (key.chars().allMatch(Character::isDigit)) {
             try {
-                SysUser byId = sysUserRepository.findByUserId(Long.parseLong(starter));
+                SysUser byId = sysUserRepository.findByUserId(Long.parseLong(key));
                 if (byId != null) {
                     return byId;
                 }
             } catch (NumberFormatException e) {
                 // 位数超出 long 范围，当作用户名继续走
-                log.debug("starter 数值超出 long 范围，改按用户名查: {}", starter);
+                log.debug("starter 数值超出 long 范围，改按用户名查: {}", key);
             }
         }
         // 口径二：按登录名/昵称
-        List<SysUser> byName = sysUserRepository.findByUserNameOrNickName(starter);
+        List<SysUser> byName = sysUserRepository.findByUserNameOrNickName(key);
         return (byName == null || byName.isEmpty()) ? null : byName.get(0);
     }
 

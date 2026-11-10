@@ -150,6 +150,68 @@ public class ProcessOperateLogService {
     }
 
     /**
+     * 20261110-chenweihua：写入带操作人姓名与变更明细的操作日志。
+     *
+     * <p><b>为什么单独起方法名而不是再加重载</b>：调用方传入的顺序是
+     * {@code (instId, stepId, taskId, action, userId, userName, content, opinion,
+     * approvalResult, ipAddress, extraData)}，而上面两个「兼容重载」是
+     * {@code (…, userId, action, content, opinion, approvalResult, beforeStatus,
+     * afterStatus, ipAddress)}。两组都是 11 个 String，编译期完全合法，运行期整体错位一位：
+     * 变更明细 JSON 被写进 ip_address(varchar(64)) 直接抛 value too long，
+     * operator 记成动作类型、comment 记成姓名，日志内容全部串位。
+     * 靠参数类型无法区分这对重载，只能用独立方法名把语义钉死。</p>
+     *
+     * @param instId        流程实例 ID
+     * @param stepId        步骤实例 ID
+     * @param taskId        任务 ID
+     * @param action        动作类型
+     * @param operator      操作人（用户标识）
+     * @param operatorName  操作人姓名（内存字段，表里无对应列）
+     * @param content       操作内容
+     * @param opinion       办理意见
+     * @param approvalResult 审批结果
+     * @param ipAddress     客户端 IP
+     * @param extraData     变更明细 JSON
+     */
+    public void addInstOperateLogWithDetail(String instId, String stepId, String taskId,
+                                            String action, String operator, String operatorName,
+                                            String content, String opinion, String approvalResult,
+                                            String ipAddress, String extraData) {
+        log.info("添加操作日志: instId={}, action={}, operator={}", instId, action, operator);
+        ProcessOperateLog logPO = ProcessOperateLog.builder()
+                .processInstanceId(instId)
+                .stepInstanceId(stepId)
+                .taskId(taskId)
+                .operator(operator)
+                .operatorName(operatorName)
+                .action(action)
+                .comment(content != null ? content : opinion)
+                .approvalResult(approvalResult)
+                .ipAddress(normalizeIp(ipAddress))
+                .extraData(extraData)
+                .createBy(operator)
+                .operateTime(java.time.LocalDateTime.now())
+                .createTime(java.time.LocalDateTime.now())
+                .build();
+        processOperateLogRepository.insert(logPO);
+    }
+
+    /**
+     * 规整 IP：ip_address 列为 varchar(64)，多级代理的 X-Forwarded-For 是一串地址，
+     * 取首个真实客户端地址并做长度兜底，避免日志写入因超长整体失败。
+     *
+     * @param ipAddress 原始 IP 串
+     * @return 可入库的 IP
+     */
+    private String normalizeIp(String ipAddress) {
+        if (ipAddress == null || ipAddress.isBlank()) {
+            return ipAddress;
+        }
+        String first = ipAddress.split(",")[0].trim();
+        return first.length() <= 64 ? first : first.substring(0, 64);
+    }
+
+    /**
      * 获取操作日志列表（返回Map格式）
      */
     public List<Map<String, Object>> getOperateLogListMap(String instId, String stepId) {

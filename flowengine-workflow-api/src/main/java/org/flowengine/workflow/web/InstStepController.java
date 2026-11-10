@@ -70,7 +70,11 @@ public class InstStepController {
             }
             log.info("[addInstOperateLog] 收到请求: instId={}, operateType={}, stepId={}, userId={}",
                     dto.instId(), dto.operateType(), dto.stepId(), userId);
-            processOperateLogService.addInstOperateLog(
+            // 20261110-chenweihua：改用带明确定义的方法。参数顺序是
+            // (instId, stepId, taskId, action, userId, userName, content, opinion, approvalResult, ip, extraData)，
+            // 与旧的 11 参重载（…, userId, action, content, …, beforeStatus, afterStatus, ipAddress）
+            // 参数个数与类型完全相同，走重载会整体错位：extraData 落进 ip_address(varchar(64)) 报 value too long。
+            processOperateLogService.addInstOperateLogWithDetail(
                     dto.instId(),
                     dto.stepId(),
                     dto.taskId(),
@@ -142,7 +146,9 @@ public class InstStepController {
             }
             log.info("[logButtonClick] 收到请求: instId={}, buttonType={}, userId={}",
                     dto.instId(), dto.buttonType(), userId);
-            processOperateLogService.addInstOperateLog(
+            // 20261110-chenweihua：同 addInstOperateLog，旧 11 参重载会把参数整体错位一位，
+            // 这里改用语义固定的方法（action=按钮类型、operator=用户ID、operatorName=姓名）。
+            processOperateLogService.addInstOperateLogWithDetail(
                     dto.instId(),
                     dto.stepId(),
                     null,
