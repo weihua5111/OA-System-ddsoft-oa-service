@@ -1,6 +1,7 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.okr.application.support.OkrTestChangeRecorder;
 import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
@@ -9,11 +10,13 @@ import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -23,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mockStatic;
 
 /**
  * 关键结果服务测试。
@@ -41,8 +45,25 @@ class KeyResultApplicationServiceTest {
     private OkrTestChangeRecorder changeTrace;
     private KeyResultApplicationService service;
 
+    /**
+     * 新建 KR 有一道「仅目标负责人或参与人」的闸门，它读的是 {@code LoginHelper}。
+     *
+     * <p>20261110-chenweihua：单测没有 SaToken 上下文，取到的登录人是 null，
+     * 于是本类所有走 {@code create()} 的用例都在闸门处被拒，报的是「未获取到登录用户」
+     * 而不是各条用例本来要验证的那条规则（归档只读、留痕字段、进度推算…全被同一条挡住）。
+     * 这里把登录人固定成 1 号目标的负责人 100，让每条用例回到自己的命题上；
+     * 闸门本身由下面的 {@code CreatePermission} 那组用例专门覆盖，不会因为这里给了登录人就漏测。
+     *
+     * <p>桩放在 {@link #setUp()} 内部而不是单独的 {@code @BeforeEach}：同一个类里两个
+     * {@code @BeforeEach} 的执行顺序不保证，而本类的 {@code setUp()} 会建目标与周期，
+     * 顺序颠倒时并不影响，但没必要留这个不确定性。
+     */
+    private MockedStatic<LoginHelper> loginHelper;
+
     @BeforeEach
     void setUp() {
+        loginHelper = mockStatic(LoginHelper.class);
+        loginHelper.when(LoginHelper::getUserId).thenReturn(100L);
         krRepository = new StubKrRepository();
         objectiveRepository = new StubObjectiveRepository();
         cycleRepository = new StubCycleRepository();
@@ -54,6 +75,12 @@ class KeyResultApplicationServiceTest {
         // 数据权限自身的接线由 KeyResultDataScopeTest 单独覆盖。
         service = new KeyResultApplicationService(krRepository, objectiveRepository, cycleRepository,
                 Scopes.permissive(), changeTrace.recorder());
+    }
+
+    /** 静态桩必须逐条用例关闭，否则会泄漏到同一次构建里的其它测试类 */
+    @AfterEach
+    void tearDown() {
+        loginHelper.close();
     }
 
     private FeOkrCycle newCycle(Long id, String status) {
@@ -355,6 +382,49 @@ class KeyResultApplicationServiceTest {
             assertEquals(1, rows.size());
             assertEquals("delete", rows.getFirst().getAction());
             assertNotNull(rows.getFirst().getBeforeValue());
+        }
+    }
+
+    /**
+     * 新建闸门「仅目标负责人或参与人可新建 KR」的专门覆盖。
+     *
+     * <p>20261110-chenweihua：这道闸门在 ef0cf8ec 落进主流程时没有配套用例，
+     * 结果是本类所有 create() 用例先在闸门处被拦、报的却是登录人问题（见 {@code loginHelper} 注释）。
+     * 「负责人放行」这条由各用例默认登录人（100 = 1 号目标负责人）已经覆盖，这里补齐另外三面。
+     */
+    @Nested
+    @DisplayName("新建闸门：仅目标负责人或参与人")
+    class CreatePermission {
+
+        @Test
+        @DisplayName("目标参与人可新建（负责人一个人扛不下所有 KR）")
+        void participantCanCreate() {
+            // 名单格式跟前端人员选择器一致：id 用字符串承载（雪花 id 超出 JS 安全整数范围）
+            objectiveRepository.selectById(1L).setParticipantJson("[{\"id\":\"101\",\"name\":\"李四\"}]");
+            loginHelper.when(LoginHelper::getUserId).thenReturn(101L);
+
+            assertNotNull(service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100"))));
+        }
+
+        @Test
+        @DisplayName("🔴 既不是负责人也不在参与人名单 → 拒绝，且 KR 没落库")
+        void outsiderRejected() {
+            loginHelper.when(LoginHelper::getUserId).thenReturn(999L);
+
+            ServiceException ex = assertThrows(ServiceException.class, () ->
+                    service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100"))));
+            assertTrue(ex.getMessage().contains("负责人或参与人"), "实际：" + ex.getMessage());
+            assertEquals(0, krRepository.store.size(), "被拒的写不能留下数据");
+        }
+
+        @Test
+        @DisplayName("🔴 取不到登录人 → 拒绝（匿名请求不能默认放行）")
+        void noLoginRejected() {
+            loginHelper.when(LoginHelper::getUserId).thenReturn(null);
+
+            ServiceException ex = assertThrows(ServiceException.class, () ->
+                    service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100"))));
+            assertTrue(ex.getMessage().contains("登录"), "实际：" + ex.getMessage());
         }
     }
 
