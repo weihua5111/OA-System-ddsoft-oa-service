@@ -68,7 +68,10 @@ WHERE m.menu_id IN (10340, 10341, 10342)
 INSERT INTO sys_role_menu (role_id, menu_id)
 SELECT src.role_id, 10340
 FROM sys_role_menu src
-WHERE src.menu_id = (SELECT menu_id FROM sys_menu WHERE perms = 'okr:goal:list')
+-- 20261110-chenweihua（审计 C6）：标量子查询必须保证「最多一行」，否则整条 INSERT 直接报
+-- more than one row returned by a subquery；现网若存在同 perms 的历史软删行也会命中。
+-- 补 del_flag='0' 排除软删，补 LIMIT 1 兜住重复种子，两者都不改变「继承只读」的语义。
+WHERE src.menu_id = (SELECT menu_id FROM sys_menu WHERE perms = 'okr:goal:list' AND del_flag = '0' LIMIT 1)
   AND NOT EXISTS (SELECT 1 FROM sys_role_menu rm WHERE rm.role_id = src.role_id AND rm.menu_id = 10340);
 
 -- ----------------------------------------------------------------------------

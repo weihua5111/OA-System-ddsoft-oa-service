@@ -1,6 +1,7 @@
 package org.flowengine.okr.api.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -79,14 +80,14 @@ public class PlanController {
      */
     @SaCheckPermission("okr:plan:save")
     @PostMapping
-    public R<Long> create(@RequestBody OkrPlanCmd cmd) {
+    public R<Long> create(@RequestBody @Valid OkrPlanCmd cmd) {
         return R.ok(planService.create(cmd));
     }
 
     /** 修改计划（id 取自 body，与 KR 的 /update 同形） */
     @SaCheckPermission("okr:plan:save")
     @PostMapping("/update")
-    public R<Void> update(@RequestBody OkrPlanCmd cmd) {
+    public R<Void> update(@RequestBody @Valid OkrPlanCmd cmd) {
         planService.update(cmd.getId(), cmd);
         return R.ok();
     }
