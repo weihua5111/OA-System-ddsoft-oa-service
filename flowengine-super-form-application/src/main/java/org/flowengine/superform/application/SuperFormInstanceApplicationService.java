@@ -11,6 +11,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.form.application.formdata.FormDataSaveService;
 import org.flowengine.form.application.formdata.FormTableManagerService;
 import org.flowengine.superform.application.form.SuperFormFieldIndex;
+import org.flowengine.superform.application.table.SuperFormColumnCache;
 import org.flowengine.superform.application.table.SuperFormTableDataService;
 import org.flowengine.superform.application.table.SuperFormTableSchemaService;
 import org.flowengine.superform.domain.model.entity.SuperFormConfig;
@@ -91,6 +92,8 @@ public class SuperFormInstanceApplicationService {
     private final SuperFormTableSchemaService tableSchemaService;
     /** 动态物理表的取数入口（超级表格行与主表表单行都在这里拼 SQL） */
     private final SuperFormTableDataService superFormTableDataService;
+    /** 物理表列名缓存（pg_catalog 查询结果，带 TTL 与手动刷新） */
+    private final SuperFormColumnCache superFormColumnCache;
     private final SuperFormCollaborationService collaborationService;
     private final FormDataSaveService formDataSaveService;
     /** 主表物理表名解析（物理表由 formDesign 域按 formKey + 版本维护） */
@@ -210,6 +213,33 @@ public class SuperFormInstanceApplicationService {
         meta.put("searchFields", tableName == null ? List.of()
                 : retainExisting(resolveColumns(index, config.getSearchField()), existing));
         return meta;
+    }
+
+    /**
+     * 刷新物理表列名缓存。
+     * <p>
+     * 20261110-chenweihua：列名来自 pg_catalog 并带 5 分钟缓存，
+     * 表单里新增字段后，物理表要等保存数据时才建列，
+     * 用户不想干等 5 分钟 —— 这里提供手动失效入口：
+     * 失效后立刻重查并返回最新的列与搜索项，前端刷新即可看到新列。
+     *
+     * @param configId 配置 ID
+     * @return 刷新后的列与搜索项定义（结构同 list-meta）
+     */
+    public Map<String, Object> refreshColumns(Long configId) {
+        SuperFormConfig config = configId == null ? null : superFormConfigRepository.selectById(configId);
+        if (config == null) {
+            throw new ServiceException("超级表单配置不存在或已被删除");
+        }
+        String mainTable = resolveMainTableName(config);
+        if (mainTable != null) {
+            superFormColumnCache.invalidate(mainTable);
+        }
+        // 超级表格的物理表也一起失效：它们的列同样是保存时才补的
+        for (Long tableConfigId : parseTableIds(config.getTableId())) {
+            superFormColumnCache.invalidate(requireTableDef(tableConfigId).getTableName());
+        }
+        return listMeta(configId);
     }
 
     /**
@@ -580,6 +610,11 @@ public class SuperFormInstanceApplicationService {
      * <p>
      * 解析不到字段（标题在表单里已不存在）就跳过——宁可少一列，
      * 也不能拼出物理表里根本不存在的列名。
+     * <p>
+     * 20261110-chenweihua：**密码类字段直接剔除**。
+     * 配置里把「密码输入框」勾成列表列/搜索项后，实例列表会明文展示口令、
+     * 而且能按口令搜索——业务上不需要，只会把口令摊开。
+     * 物理列与数据照旧保留，只是不再暴露到列表与搜索。
      */
     private List<Map<String, Object>> resolveColumns(SuperFormFieldIndex index, String spec) {
         List<Map<String, Object>> columns = new ArrayList<>();
@@ -594,6 +629,9 @@ public class SuperFormInstanceApplicationService {
             }
             String field = index.fieldOf(title);
             if (field == null || !FIELD_ID_PATTERN.matcher(field).matches()) {
+                continue;
+            }
+            if (index.isPasswordField(field)) {
                 continue;
             }
             String prop = COLUMN_PREFIX + field;
@@ -614,13 +652,12 @@ public class SuperFormInstanceApplicationService {
      * <p>
      * 物理表是数据保存时才建列的：配置里选中的字段可能还没在物理表里落过列，
      * 直接拼进 SQL 会让整个列表 500。
+     * <p>
+     * 20261110-chenweihua：列名查询走 {@link SuperFormColumnCache}（带缓存 + 可手动刷新），
+     * 避免每次列表查询都打 pg_catalog。
      */
     private Set<String> existingColumns(String tableName) {
-        List<String> columns = jdbcTemplate.queryForList(
-                "SELECT a.attname FROM pg_catalog.pg_attribute a"
-                        + " WHERE a.attrelid = to_regclass(?::text) AND a.attnum > 0 AND NOT a.attisdropped",
-                String.class, tableName);
-        return new LinkedHashSet<>(columns);
+        return superFormColumnCache.columnsOf(tableName);
     }
 
     /** 只保留物理表里真实存在的列 */

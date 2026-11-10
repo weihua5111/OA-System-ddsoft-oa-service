@@ -70,6 +70,20 @@ public class SuperFormInstanceController {
     }
 
     /**
+     * 刷新物理表列名缓存
+     * <p>
+     * 20261110-chenweihua：列名带 5 分钟缓存（省 pg_catalog 查询），
+     * 表单新增字段后点一下「刷新字段」即可立刻看到新列。
+     *
+     * @param configId 配置 ID
+     * @return 刷新后的列与搜索项定义
+     */
+    @PostMapping("/refresh-columns")
+    public R<Map<String, Object>> refreshColumns(@RequestParam Long configId) {
+        return R.ok(instanceService.refreshColumns(configId));
+    }
+
+    /**
      * 实例详情（含配置、主表表单内容与数据、tab 定义、关联记录）
      */
     @GetMapping("/{id}")

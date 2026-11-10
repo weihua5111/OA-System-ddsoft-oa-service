@@ -7,8 +7,10 @@ import org.flowengine.common.core.utils.StringUtils;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 主表表单的字段索引（标题 → 字段 ID）
@@ -37,6 +39,15 @@ public final class SuperFormFieldIndex {
 
     /** 展平后的字段：字段 ID → 标题 */
     private final Map<String, String> fieldTitleMap = new LinkedHashMap<>();
+
+    /**
+     * 20261110-chenweihua：密码类字段的字段 ID。
+     * <p>
+     * 密码字段一旦进了「列表列 / 搜索项」，实例列表就会明文展示口令、
+     * 而且能按口令搜——这两条都不是业务需要，是把口令摊开给人看。
+     * 这里在索引里标出来，列表与搜索项解析时直接剔除。
+     */
+    private final Set<String> passwordFields = new LinkedHashSet<>();
 
     /**
      * 解析 formContent（form-create 的 rule/options JSON 字符串）。
@@ -73,6 +84,9 @@ public final class SuperFormFieldIndex {
                 String title = titleNode != null && titleNode.isTextual() ? titleNode.asText() : null;
                 // 同一标题可能出现多次（设计器允许），保留第一个出现的
                 fieldTitleMap.putIfAbsent(field, title);
+                if (isPasswordRule(item)) {
+                    passwordFields.add(field);
+                }
             }
             JsonNode props = item.get("props");
             if (props != null && props.isObject()) {
@@ -96,6 +110,25 @@ public final class SuperFormFieldIndex {
                 }
             }
         }
+    }
+
+    /**
+     * 是否是密码类规则项。
+     * <p>
+     * form-create 的密码框有两种写法：独立的 password 控件（type=password），
+     * 或普通 input 控件把 props.type 设成 password（设计器里「密码输入框」就是这种）。
+     */
+    private static boolean isPasswordRule(JsonNode item) {
+        JsonNode typeNode = item.get("type");
+        if (typeNode != null && typeNode.isTextual() && "password".equalsIgnoreCase(typeNode.asText())) {
+            return true;
+        }
+        JsonNode props = item.get("props");
+        if (props != null && props.isObject()) {
+            JsonNode propsType = props.get("type");
+            return propsType != null && propsType.isTextual() && "password".equalsIgnoreCase(propsType.asText());
+        }
+        return false;
     }
 
     /**
@@ -125,6 +158,16 @@ public final class SuperFormFieldIndex {
     /** 取某字段的标题 */
     public String titleOf(String field) {
         return fieldTitleMap.get(field);
+    }
+
+    /**
+     * 是否是密码类字段。
+     * <p>
+     * 20261110-chenweihua：列表列与搜索项要排除它——口令明文进列表/可被搜，
+     * 都不是业务需要。
+     */
+    public boolean isPasswordField(String field) {
+        return field != null && passwordFields.contains(field);
     }
 
     /** 索引里的全部字段（保持规则顺序） */

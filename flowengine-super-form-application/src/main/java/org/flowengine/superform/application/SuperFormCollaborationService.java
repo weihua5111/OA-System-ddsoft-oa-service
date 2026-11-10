@@ -20,6 +20,8 @@ import org.flowengine.superform.domain.repository.SuperFormInstanceShareReposito
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -295,23 +297,50 @@ public class SuperFormCollaborationService {
      * <p>
      * 文案：{分享人姓名}把{超级表单名}分享给你，请查收。
      * 点击跳实例详情页（contentUrl），前端用新窗口打开。
-     * 通知发不出去不能影响分享本身的结果，所以这里吞掉异常只记 warn。
+     * <p>
+     * 20261110-chenweihua：两处加固（审计项 B/C）。
+     * <ol>
+     *   <li><b>事务提交后再投递</b>：原来在 share() 的事务里直接发通知，
+     *       分享事务一旦回滚，通知却已经发出去 —— 接收人点进详情页却看不到实例，
+     *       像是被"骗"了一次。现在挂到 afterCommit 上：回滚就不发。</li>
+     *   <li><b>失败要留痕</b>：原来整个 for 循环包在一个 try 里，
+     *       第一个接收人失败后面的人全收不到，而且只记 warn、事后没人知道。
+     *       现在逐个接收人单独兜底，失败记 ERROR 并写一条操作日志，
+     *       运维能在实例日志里看到"通知发送失败"。</li>
+     * </ol>
      */
     private void sendShareNotice(SuperFormInstance instance, List<String> userIds, String operator) {
-        try {
-            SuperFormConfig config = configRepository.selectById(instance.getConfigId());
-            String configName = config != null && StringUtils.isNotBlank(config.getConfigName())
-                    ? config.getConfigName()
-                    : instance.getTitle();
-            String sharerName = operatorName();
-            String content = sharerName + "把" + configName + "分享给你，请查收。";
-            String contentUrl = "/super-form-instance/detail?id=" + instance.getId();
+        // 文案在注册回调前算好：回调执行时不该再去依赖登录上下文
+        SuperFormConfig config = configRepository.selectById(instance.getConfigId());
+        String configName = config != null && StringUtils.isNotBlank(config.getConfigName())
+                ? config.getConfigName()
+                : instance.getTitle();
+        String content = operatorName() + "把" + configName + "分享给你，请查收。";
+        String contentUrl = "/super-form-instance/detail?id=" + instance.getId();
+        Runnable dispatch = () -> {
             for (String userId : userIds) {
-                noticeChannelService.send(content, contentUrl, userId, operator,
-                        NOTICE_MODULE_CODE, NOTICE_FUNCTION_CODE, configName);
+                try {
+                    noticeChannelService.send(content, contentUrl, userId, operator,
+                            NOTICE_MODULE_CODE, NOTICE_FUNCTION_CODE, configName);
+                } catch (Exception e) {
+                    log.error("[SuperFormCollab] 分享通知发送失败, instanceId={}, userId={}",
+                            instance.getId(), userId, e);
+                    writeLog(instance.getId(), "share_notice_failed", "instance",
+                            String.valueOf(instance.getId()), instance.getTitle(),
+                            "通知发送失败：" + userId);
+                }
             }
-        } catch (Exception e) {
-            log.warn("[SuperFormCollab] 分享通知发送失败, instanceId={}", instance.getId(), e);
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    dispatch.run();
+                }
+            });
+        } else {
+            // 不在事务里（如被非事务方法直接调用）就当场发
+            dispatch.run();
         }
     }
 
@@ -608,6 +637,8 @@ public class SuperFormCollaborationService {
             case "delete" -> "删除";
             case "view" -> "访问";
             case "share" -> "分享";
+            // 20261110-chenweihua：通知投递失败也留一条痕，运维能查到"发了但没送到"
+            case "share_notice_failed" -> "通知失败";
             default -> action;
         };
     }
