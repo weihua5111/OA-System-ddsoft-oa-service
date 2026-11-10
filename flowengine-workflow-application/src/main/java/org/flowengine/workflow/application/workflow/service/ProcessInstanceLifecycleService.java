@@ -13,7 +13,9 @@ import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.service.WorkflowErrorCode;
+import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -47,6 +49,12 @@ public class ProcessInstanceLifecycleService {
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
     /** 只传 procId 的旧链接按模型 ID 反查 model_key，避免 Flowable 拿到空 key */
     private final WorkflowModelMapper workflowModelMapper;
+    /**
+     * 20261110-chenweihua：发起页传的 procId 是模型主键（flow.id），不是 Flowable 定义 ID。
+     * 必须按 procKey 回查 fe_wf_proc_info 最新部署行，把 proc_id / modelid / 版本号落成正确值，
+     * 否则详情页解析不出版本号，整页报「无法确定应加载哪个版本的配置」。
+     */
+    private final ProcInfoMapper procInfoMapper;
 
     /**
      * 启动流程实例
@@ -66,6 +74,28 @@ public class ProcessInstanceLifecycleService {
         log.info("启动流程实例: procKey={}, procId={}, title={}, userId={}",
                 procKey, dto.getProcId(), dto.getTitle(), userId);
 
+        // 20261110-chenweihua：规范化流程定义信息。
+        // 发起页（/workflow/start）只把模型主键当作 procId 传过来，incident 现场数据即
+        // proc_id=2084543768862633985、modelid 为空。而 fe_wf_inst_info.proc_id 约定存
+        // Flowable 定义 ID（{key}:{version}:{deploymentId}），详情页与快照都靠它解析版本号，
+        // 存成模型主键后必然报「无法确定应加载哪个版本的配置」。
+        // 这里以 procKey 为准回查最新部署行：Flowable 按 key 启动用的也是这一版，两边口径天然一致。
+        ProcInfoPO latestProc = procInfoMapper.selectLatestByKey(procKey);
+        String resolvedProcId = latestProc != null && latestProc.getProcId() != null
+                && !latestProc.getProcId().isBlank() ? latestProc.getProcId() : dto.getProcId();
+        String modelId = latestProc != null && latestProc.getModelid() != null
+                && !latestProc.getModelid().isBlank() ? latestProc.getModelid() : null;
+        Integer procVersion = latestProc != null && latestProc.getVersion() != null
+                ? latestProc.getVersion() : ProcIdVersionResolver.parseFromProcId(resolvedProcId);
+        if (latestProc == null) {
+            // procId 还是模型主键（纯数字）说明流程从未部署过，此时既拿不到 Flowable 定义 ID，
+            // 也无法确定版本，硬发起只会再写出脏数据，直接拦下并给可诊断的提示。
+            if (dto.getProcId() != null && dto.getProcId().trim().matches("\\d+")) {
+                throw new WorkflowBusinessException("流程尚未部署，无法发起：" + procKey);
+            }
+            log.warn("按 procKey 未查到已部署定义，procId 原样落库: procKey={}, procId={}", procKey, resolvedProcId);
+        }
+
         LocalDateTime now = LocalDateTime.now();
         String instId = UUID.randomUUID().toString().replace("-", "");
 
@@ -75,9 +105,9 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = ProcessInstance.builder()
                 .id(instId)
                 .processDefinitionKey(procKey)
-                .processDefinitionId(dto.getProcId())
+                .processDefinitionId(resolvedProcId)
                 .procKey(procKey)
-                .procId(dto.getProcId())
+                .procId(resolvedProcId)
                 .businessKey(dto.getBusinessKey())
                 .businessType(dto.getBusinessType())
                 .name(dto.getTitle())
@@ -116,12 +146,17 @@ public class ProcessInstanceLifecycleService {
             StartStepInitContext stepCtx =
                     StartStepInitContext.builder()
                             .instId(instance.getId())
-                            .procId(dto.getProcId())
+                            .procId(resolvedProcId)
                             .procKey(procKey)
                             .starterId(userId)
                             .startMode(StartMode.MANUAL_START)
                             .triggerScene(TriggerScene.FRONTEND_BUTTON)
                             .variables(dto.getVariables())
+                            // 20261110-chenweihua：把版本与模型主键一起带下去，
+                            // updateInstInfoCurrentStep 会回填 fe_wf_inst_info 的 modelid / proc_version，
+                            // step_sign_user 也靠它们锁到启动时的版本。
+                            .procVersion(procVersion)
+                            .modelId(modelId)
                             .build();
 
             WorkflowStartStepApplicationService.StartStepResult stepResult =
@@ -158,7 +193,7 @@ public class ProcessInstanceLifecycleService {
         try {
             InstanceStartedEvent event = InstanceStartedEvent.builder()
                     .instId(instance.getId())
-                    .procId(dto.getProcId())
+                    .procId(resolvedProcId)
                     .procKey(procKey)
                     .starterId(userId)
                     .assigneeUsers(assigneeUsers)
@@ -193,7 +228,7 @@ public class ProcessInstanceLifecycleService {
                 instance.getSn(),
                 userId,
                 null, // starterName
-                dto.getProcId(),
+                resolvedProcId,
                 procKey,
                 instance.getName(),
                 convertStatus(ProcessInstance.STATUS_RUNNING),
