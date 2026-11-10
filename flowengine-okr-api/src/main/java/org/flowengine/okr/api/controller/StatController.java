@@ -89,6 +89,44 @@ public class StatController {
     }
 
     /**
+     * 跨周期趋势（20261110-chenweihua，「周期统计图」需求）。
+     * GET /okr/stat/trend?deptId=&limit= → 按周期开始日期<b>升序</b>的最近 limit 个周期。
+     *
+     * <p>与上面五个查询端点的差别只在横轴：这里是「周期」，那里是「KR」。
+     * 每个点的数字由 summary 与 radar 逐周期算出，因此同一个周期在趋势图上的达成率、
+     * 平均分、未了结阻塞数与单独查看该周期时<b>完全一致</b>（口径只有一份实现）。
+     *
+     * <p>draft / active / archived 全部状态都出点，趋势线不因归档而断裂；
+     * 无评分的周期 avgScore 为 null、无数据的比率为 null，前端按「缺点」画而不是按 0 画。
+     *
+     * @param deptId 部门筛选，不传即全量（与 summary / radar 同一套数据权限处理）
+     * @param limit  周期数，默认 8，上限 24
+     */
+    @SaCheckPermission("okr:stat:query")
+    @GetMapping("/trend")
+    public R<List<StatApplicationService.CycleTrendRow>> trend(
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(required = false) Integer limit) {
+        return R.ok(statService.cycleTrend(deptId, limit));
+    }
+
+    /**
+     * 目标逐周进度曲线（20261110-chenweihua，「周期统计图」需求）。
+     * GET /okr/stat/objectiveTrend?objectiveId= → 该目标所属周期内逐周的目标加权进度。
+     *
+     * <p>每周只喂「截至该周（含）每条 KR 最后一次周卡写入的值」，加权算法复用目标当前进度
+     * 那套口径，故曲线末点与该目标详情页的进度对得上。
+     * 该周之前一条周卡都没有 → progress 为 null（不是 0）；晚于今天的周次不出点。
+     *
+     * @param objectiveId 目标 id
+     */
+    @SaCheckPermission("okr:stat:query")
+    @GetMapping("/objectiveTrend")
+    public R<List<StatApplicationService.WeeklyProgressRow>> objectiveTrend(@RequestParam Long objectiveId) {
+        return R.ok(statService.objectiveWeeklyTrend(objectiveId));
+    }
+
+    /**
      * 评分表导出（方案 §4 M8「导出」）。
      *
      * <p>20261010-chenweihua：单独权限 {@code okr:stat:export}。

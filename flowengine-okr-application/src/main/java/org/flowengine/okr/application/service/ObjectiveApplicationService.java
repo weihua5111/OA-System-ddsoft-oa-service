@@ -556,7 +556,31 @@ public class ObjectiveApplicationService {
      * @return 0-100 进度
      */
     public int calcProgress(Long objectiveId) {
-        List<FeOkrKeyResult> krs = keyResultRepository.selectByObjectiveId(objectiveId);
+        return weightedProgress(keyResultRepository.selectByObjectiveId(objectiveId));
+    }
+
+    /**
+     * 目标进度口径的<b>本体</b>：按 KR 权重加权求平均（20261110-chenweihua 从
+     * {@link #calcProgress(Long)} 原样抽出，取数与算法分离，算法只留一份）。
+     *
+     * <p><b>为什么单独抽出这个方法</b>：「目标进度 = 其下 KR 按权重加权」这条口径同时被
+     * 目标详情/列表（{@link #calcProgress(Long)}）与统计看板的「目标逐周进度曲线」
+     * （{@code StatApplicationService#objectiveWeeklyTrend}）使用。各写一份的话，任何一次
+     * 口径调整（比如「权重缺失改为忽略该条」）只会改到一处，症状是同一个目标在详情页显示
+     * 62%、在趋势图最后一周显示 58%。使用者不会认为这是两个 bug，只会认为整个系统不算数。
+     *
+     * <p><b>形参语义刻意是「KR 列表」而不是「objectiveId」</b>：调用方自己决定列表里每条 KR
+     * 的 currentValue 表示什么——今天的读数，还是「截至第 N 周」的读数。本方法不查库、
+     * 不判数据权限，因此趋势曲线可以在同一份列表上逐周推进读数，不会每周多打一次查询。
+     *
+     * <p>边界沿用既有口径，不做任何新增规则：权重缺失（null）按 0 计入；权重合计为 0
+     * 退化为等权平均（目标是「配置不全也能看到一个数」，而不是拒绝计算）；
+     * 单条 KR 缺三值由 {@link ProgressCalculator#calcPercent} 折算为 0，永不抛异常。
+     *
+     * @param krs 参与加权的关键结果（可见性过滤由调用方负责）
+     * @return 0-100 的整数进度；列表为空返回 0
+     */
+    public static int weightedProgress(List<FeOkrKeyResult> krs) {
         if (krs.isEmpty()) {
             return 0;
         }

@@ -24,6 +24,7 @@ import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -70,6 +71,19 @@ public class StatApplicationService {
     private static final List<String> DIMENSIONS = List.of(
             DIM_ACHIEVEMENT_RATE, DIM_PROGRESS_RATE, DIM_HEALTHY_RATE,
             DIM_CHECKIN_RATE, DIM_BLOCKER_FREE_RATE);
+
+    /**
+     * 跨周期趋势默认周期数（20261110-chenweihua）：与前端趋势图「一屏 8 个点、
+     * 标签不重叠」的排版约定对齐，故取 8；调用方（前端周期下拉）可显式覆盖。
+     */
+    private static final int TREND_DEFAULT_LIMIT = 8;
+
+    /**
+     * 跨周期趋势上限（20261110-chenweihua）：本方法按「每周期一次 summary + 一次 radar」
+     * 取数（见 {@link #cycleTrend} 注释里的取舍），上限就是查询次数的上限，
+     * 24 个点对应「两年季度 ×2 或约半年周度」，再多趋势图自己也读不出来。
+     */
+    private static final int TREND_MAX_LIMIT = 24;
 
     private final FeOkrCycleRepository cycleRepository;
     private final FeOkrObjectiveRepository objectiveRepository;
@@ -499,6 +513,167 @@ public class StatApplicationService {
     }
 
     /**
+     * 跨周期趋势（20261110-chenweihua，「周期统计图」需求）。
+     *
+     * <p><b>本方法存在的唯一理由，也是它最重要的一条约束：同一个数字在「统计分析」页
+     * 只能有一个值。</b>所以它刻意<b>不写任何聚合逻辑</b>，而是逐周期复用
+     * {@link #summary} 与 {@link #radar}——周期内视角与跨周期视角走的是同一份取数代码，
+     * 口径不可能分叉。
+     *
+     * <p><b>被否决的方案：一条 SQL 把所有周期一次 group by 出来。</b>
+     * 那样确实省掉循环，但它必须重新表达一遍「分母是谁」：达成率与打卡率的分母是
+     * {@link #scopedKeyResults} 给出的「未放弃目标之下、通过数据权限的 KR 集合」，
+     * 这条判定同时涉及目标状态、KR 部门继承、DEPT/SELF 档位、公开墙四个条件，
+     * 搬进 XML 就是第二份实现。此后任何人调整可见性口径，只会改 Java 那一处，
+     * 于是趋势图上的达成率和单周期雷达图上的达成率开始不一致——
+     * 而这恰恰是看板最容易被用户抓到、也最致命的一类 bug（用户不会认为是显示问题，
+     * 会认为系统算的数不可信）。用 8~24 次已聚合查询换「口径只有一份」，是刻意接受的取舍：
+     * 趋势图是低频看板页，不在列表/详情页的热路径上，且每次循环内都是批量查询而非逐 KR 查询。
+     *
+     * <p><b>周期一条不漏</b>：draft / active / archived 全部状态都进入趋势，
+     * 刻意不按状态过滤。按状态过滤会让折线在「上一个季度已归档」处直接断掉，
+     * 而归档周期里的数字本来就该留在历史趋势里；没有数据的周期也是一行，
+     * 数字为空——趋势图的点数由周期决定，不由权限或数据量决定。
+     *
+     * <p><b>null 与 0 严格区分</b>（由被复用的两个方法保证，本方法不补任何默认值）：
+     * avgScore 为该周期一条评分都没有时返回 null，achievementRate / checkinRate
+     * 无数据时返回 null。把它们当 0 画会让趋势线凭空掉到底，用户会去查「这季度谁打了 0 分」。
+     *
+     * <p><b>deptId 直接透传给被复用的方法</b>，因此部门下钻的语义与其他端点逐字一致：
+     * 不传即全公司视角，传了即该部门视角，传一个无权查看的部门得到「行仍在、数字为空」。
+     *
+     * @param deptId 部门 id，null 为全量（与 summary / radar 同一入口方法处理）
+     * @param limit  返回的周期数；null 或非正数取 {@value #TREND_DEFAULT_LIMIT}，上限 {@value #TREND_MAX_LIMIT}
+     * @return 按周期开始日期<b>升序</b>的最近 limit 个周期
+     */
+    public List<CycleTrendRow> cycleTrend(Long deptId, Integer limit) {
+        int size = (limit == null || limit <= 0) ? TREND_DEFAULT_LIMIT : Math.min(limit, TREND_MAX_LIMIT);
+        // selectAll 是「开始日期倒序」（列表页取最新用），趋势要时间正序，
+        // 故这里重排；同一天开始的周期再按 id 升序，保证刷新前后 x 轴顺序稳定
+        List<FeOkrCycle> ordered = cycleRepository.selectAll().stream()
+                .sorted(Comparator.comparing(FeOkrCycle::getStartDate).thenComparing(FeOkrCycle::getId))
+                .toList();
+        int from = Math.max(0, ordered.size() - size);
+
+        List<CycleTrendRow> rows = new ArrayList<>(ordered.size() - from);
+        for (FeOkrCycle cycle : ordered.subList(from, ordered.size())) {
+            SummaryData summaryData = summary(cycle.getId(), deptId);
+            RadarData radarData = radar(cycle.getId(), deptId);
+            rows.add(new CycleTrendRow(cycle.getId(), cycle.getCycleName(),
+                    cycle.getStartDate(), cycle.getEndDate(), cycle.getStatus(),
+                    summaryData.objectiveCount(), summaryData.krCount(), summaryData.avgScore(),
+                    radarData.dimensions().get(DIM_ACHIEVEMENT_RATE),
+                    radarData.dimensions().get(DIM_CHECKIN_RATE),
+                    radarData.openBlockerCount()));
+        }
+        return rows;
+    }
+
+    /**
+     * 目标逐周进度曲线（20261110-chenweihua，「周期统计图」需求）。
+     *
+     * <p><b>progress 复用目标当前进度的加权口径</b>：
+     * {@link ObjectiveApplicationService#weightedProgress}，也就是详情页/列表上那个进度条
+     * 用的同一个算法，只是把每条 KR 的 currentValue 换成「截至该周最后一次周卡写入的值」。
+     * 同一份 KR 列表、同一套权重与缺值折算规则，曲线末点与该目标的当前进度对得上
+     * （唯一例外：目标最近一次改动来自日卡——日卡不占周次格子，不会出现在这条周度曲线上，
+     * 但它会体现在当前进度里，这与打卡日历的口径一致，不是本方法的新增差异）。
+     * 这里绝不能再写一个加权平均：两套实现各自演化后，同一目标会在两处显示两个进度。
+     *
+     * <p><b>只认周卡，日卡不参与读数推进</b>：日卡的 cycle_week 恒为 0、刻意不占周次格子
+     * （见 {@code FeOkrCheckin} 与打卡日历同口径），否则「第 3 周」这一点的读数会被
+     * 某天的日卡顶掉，而日历上那一周看起来仍然是空的。
+     *
+     * <p><b>越界与缺失边界一律沿用现有规则，不发明新判据</b>：
+     * 周卡写入侧已拒绝「周次 &gt; 周期总周数」（{@code CheckinApplicationService#submit}），
+     * 故读侧只需按周期总周数铺格；权重缺失、三值缺失由被复用的算法按既有口径折算。
+     *
+     * <p><b>未打卡周与「null 不是 0」</b：某周没有任何周卡，进度按「截至上周的读数」继续
+     * （缺卡不等于进度归零）；但该周<b>之前</b>一条周卡都没有时返回 null——
+     * 那时进度无从计算，画成 0 会被读成「这季度目标开局归零」。
+     *
+     * <p><b>未来周次不出点</b>：晚于今天的周还没发生，画出来只能是一条凭空的水平延伸线。
+     *
+     * @param objectiveId 目标主键
+     * @return 该目标所属周期内、按周次升序的逐周进度；目标不可见或无 KR 时为空列表
+     */
+    public List<WeeklyProgressRow> objectiveWeeklyTrend(Long objectiveId) {
+        if (objectiveId == null) {
+            throw new ServiceException("目标 id 不能为空");
+        }
+        FeOkrObjective objective = objectiveRepository.selectById(objectiveId);
+        if (objective == null) {
+            throw new ServiceException("目标不存在或已删除");
+        }
+        FeOkrCycle cycle = requireCycle(objective.getCycleId());
+
+        // 取数仍走统计看板唯一的闸门（与 radar / summary 同一入口）：
+        // 「放弃子树排除 + 登录人可见范围」在这里一次生效，目标不可见即得到空集合，
+        // 曲线为空而不是越权出数
+        List<FeOkrKeyResult> krs = scopedKeyResults(objective.getCycleId(), null).stream()
+                .filter(kr -> objectiveId.equals(kr.getObjectiveId()))
+                .toList();
+        if (krs.isEmpty()) {
+            return List.of();
+        }
+
+        // 一次批量取回全部周卡，按 (KR, 周次) 建索引：逐周铺格时不再查库（避免 N+1）。
+        // 同一 KR 同一周只有一张周卡（周卡唯一性由打卡侧保证），故这里不需要「同周取最新」的规则
+        Map<Long, Map<Integer, FeOkrCheckin>> cardByKrWeek = new HashMap<>();
+        int maxCheckedWeek = 0;
+        for (FeOkrCheckin c : checkinRepository.selectByKeyResultIds(
+                krs.stream().map(FeOkrKeyResult::getId).toList())) {
+            Integer week = c.getCycleWeek();
+            if (week == null || week < 1) {
+                continue;
+            }
+            cardByKrWeek.computeIfAbsent(c.getKeyResultId(), k -> new HashMap<>()).put(week, c);
+            maxCheckedWeek = Math.max(maxCheckedWeek, week);
+        }
+
+        int totalWeeks = cycle.getWeekCount() == null ? 0 : cycle.getWeekCount();
+        if (totalWeeks <= 0) {
+            // 周期未设总周数：与打卡日历同口径，退化为「按已有周卡的最大周次铺格」，
+            // 否则一条曲线都画不出来
+            totalWeeks = maxCheckedWeek;
+        }
+
+        LocalDate today = LocalDate.now();
+        List<WeeklyProgressRow> rows = new ArrayList<>();
+        boolean anyCardSoFar = false;
+        // 先把读数清成「一条周卡都还没有」的基线：库里带回的 currentValue 是最后一次打卡的
+        // 最新值，若不清零直接进循环，第 1 周会拿着最后一周的读数，曲线开头凭空高出一截、
+        // 之后逐周往下走——这正是「历史曲线倒挂」这类投诉的来源。
+        // 里程碑 KR 的 currentValue 本来就是 null，清与不清同值，不影响其恒计 0 的既有口径。
+        for (FeOkrKeyResult kr : krs) {
+            kr.setCurrentValue(null);
+        }
+        for (int week = 1; week <= totalWeeks; week++) {
+            // 周起点按周期开始日期 + (周次-1)×7 推算，与 week_count 的推算口径（同一公式）一致
+            LocalDate weekStart = cycle.getStartDate().plusDays(7L * (week - 1));
+            if (weekStart.isAfter(today)) {
+                break;
+            }
+            int weekCheckinCount = 0;
+            for (FeOkrKeyResult kr : krs) {
+                FeOkrCheckin card = cardByKrWeek.getOrDefault(kr.getId(), Map.of()).get(week);
+                if (card == null) {
+                    continue;
+                }
+                // 只在本请求私有的实体副本上推进读数，绝不回写库：落库的 currentValue
+                // 是「最新值」，把历史曲线的中间值写回去会污染当前进度
+                kr.setCurrentValue(card.getCurrentValue());
+                anyCardSoFar = true;
+                weekCheckinCount++;
+            }
+            rows.add(new WeeklyProgressRow(week, weekStart,
+                    anyCardSoFar ? ObjectiveApplicationService.weightedProgress(krs) : null,
+                    weekCheckinCount));
+        }
+        return rows;
+    }
+
+    /**
      * 看板汇总数据（20261104-chenweihua）。
      *
      * @param objectiveCount 可见目标数（已排除放弃目标）
@@ -556,5 +731,43 @@ public class StatApplicationService {
                                 Integer level, BigDecimal weight, Integer progress,
                                 BigDecimal avgProgress, int keyResultCount,
                                 List<AlignmentNode> children) {
+    }
+
+    /**
+     * 跨周期趋势的单行（20261110-chenweihua，{@link #cycleTrend}）。
+     *
+     * <p>数字全部来自被复用的 {@link #summary} / {@link #radar}，本记录不做任何换算或补值：
+     * 三个取值（avgScore / achievementRate / checkinRate）都是 0-1 区间，
+     * 与该周期单独看时的同名数字<b>逐字相同</b>——这正是本端点的立命之处。
+     *
+     * @param cycleId          周期 id
+     * @param cycleName        周期名称（趋势图 x 轴标签）
+     * @param startDate        周期开始日期
+     * @param endDate          周期结束日期
+     * @param status           周期状态（draft / active / archived）；趋势不按状态过滤，
+     *                         原样带回供前端在点上标注「已归档」
+     * @param objectiveCount   可见目标数（已排除放弃目标）
+     * @param krCount          可见 KR 数（统计分母）
+     * @param avgScore         KR 平均得分（0-1）；<b>该周期一条评分都没有时为 null</b>，不是 0
+     * @param achievementRate  达成率（0-1）；无数据为 null
+     * @param checkinRate      打卡率（0-1）；无数据为 null
+     * @param openBlockerCount 未了结阻塞数
+     */
+    public record CycleTrendRow(Long cycleId, String cycleName, LocalDate startDate, LocalDate endDate,
+                                String status, int objectiveCount, int krCount, BigDecimal avgScore,
+                                BigDecimal achievementRate, BigDecimal checkinRate, int openBlockerCount) {
+    }
+
+    /**
+     * 目标逐周进度曲线的单行（20261110-chenweihua，{@link #objectiveWeeklyTrend}）。
+     *
+     * @param cycleWeek    周期第 N 周（从 1 起，与周卡的 cycle_week 同一编号体系）
+     * @param weekStart    该周起始日（周期开始日 + (N-1)×7 天，与 week_count 推算同口径）
+     * @param progress     0-100 的目标加权进度；<b>该周之前一条周卡都没有时为 null</b>
+     *                     （「无从计算」，前端应断点处理而不是画成 0）
+     * @param checkinCount 该周的周卡条数（缺卡周为 0；缺卡周的 progress 沿用上周读数，
+     *                     两者分开表达「有没有人报」和「报到哪儿了」两件事）
+     */
+    public record WeeklyProgressRow(int cycleWeek, LocalDate weekStart, Integer progress, int checkinCount) {
     }
 }

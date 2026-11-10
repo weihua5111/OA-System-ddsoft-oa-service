@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -384,6 +385,335 @@ class StatApplicationServiceTest {
             assertEquals(0, new BigDecimal("0.6").compareTo((BigDecimal) rows.get(0).get("effectiveScore")),
                     "应取定稿分 0.6，实际：" + rows.get(0).get("effectiveScore"));
             assertEquals(0, new BigDecimal("0.9").compareTo((BigDecimal) rows.get(0).get("suggestScore")));
+        }
+    }
+
+    /**
+     * 跨周期趋势（20261110-chenweihua，「周期统计图」需求）。
+     *
+     * <p>这组用例只盯三件最容易出事的地方：点的<b>顺序与数量</b>（趋势图错一个点就等于错）、
+     * <b>null 与 0 的区分</b>（无数据画成 0 会被读成「这季度得了 0 分」）、
+     * 以及<b>与单周期视角数字一致</b>（同一个数字在两处不同，用户会认为系统不算数）。
+     */
+    @Nested
+    @Tag("dev")
+    @DisplayName("跨周期趋势 cycleTrend")
+    class CycleTrend {
+
+        /**
+         * 内存桩的 setUp 只给了周期壳子且<b>没有 startDate</b>（生产库该列 NOT NULL，
+         * 排序不会遇到 null）。趋势按开始日期排序，故本组用例先把周期补成带日期的形态。
+         */
+        @BeforeEach
+        void giveCycleAStartDate() {
+            cycle(100L, "2026 Q4", "active", LocalDate.of(2025, 1, 1));
+        }
+
+        private void cycle(Long id, String name, String status, LocalDate startDate) {
+            cycleRepo.store(new FeOkrCycle().setId(id).setCycleName(name).setStatus(status)
+                    .setStartDate(startDate).setEndDate(startDate.plusDays(90))
+                    .setWeekCount(13).setDelFlag("0"));
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("按开始日期升序出点，draft/active/archived 一条不漏")
+        void ascendingAndAllStatuses() {
+            // HashMap 桩的遍历顺序不可依赖，正是这个不确定性要由服务层排序消掉
+            cycle(3L, "2026Q3", "draft", LocalDate.of(2026, 7, 1));
+            cycle(1L, "2026Q1", "archived", LocalDate.of(2026, 1, 1));
+            cycle(2L, "2026Q2", "active", LocalDate.of(2026, 4, 1));
+
+            List<StatApplicationService.CycleTrendRow> rows = service.cycleTrend(null, null);
+
+            // @BeforeEach 里的 100 号周期开始于 2025-01-01，因此排在最前
+            assertEquals(List.of("2026 Q4", "2026Q1", "2026Q2", "2026Q3"),
+                    rows.stream().map(StatApplicationService.CycleTrendRow::cycleName).toList(),
+                    "x 轴必须时间正序，且归档/草稿周期都要出点");
+            assertEquals(List.of("active", "archived", "active", "draft"),
+                    rows.stream().map(StatApplicationService.CycleTrendRow::status).toList());
+            assertEquals(LocalDate.of(2026, 1, 1), rows.get(1).startDate());
+            assertEquals(LocalDate.of(2026, 4, 1).plusDays(90), rows.get(2).endDate());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("limit：默认 8、显式截断保留最近 N 个、上限 24、非正数回落默认")
+        void limitDefaultTruncateAndCap() {
+            for (int i = 1; i <= 30; i++) {
+                // 2026 年开始，都晚于用例 @BeforeEach 里的 2025-01-01，故「最近 N 个」不含 Q4
+                cycle((long) i, "P" + i, "archived", LocalDate.of(2026, 1, 1).plusDays(i));
+            }
+
+            List<StatApplicationService.CycleTrendRow> dflt = service.cycleTrend(null, null);
+            assertEquals(8, dflt.size(), "limit 缺省应为 8");
+            assertEquals("P23", dflt.get(0).cycleName(), "默认只保留最近 8 个周期");
+            assertEquals("P30", dflt.get(7).cycleName(), "末点必须是最新周期");
+
+            List<StatApplicationService.CycleTrendRow> two = service.cycleTrend(null, 2);
+            assertEquals(2, two.size());
+            assertEquals(List.of("P29", "P30"),
+                    two.stream().map(StatApplicationService.CycleTrendRow::cycleName).toList());
+
+            assertEquals(24, service.cycleTrend(null, 999).size(), "上限 24 收口，防前端传爆");
+            assertEquals("P7", service.cycleTrend(null, 999).get(0).cycleName());
+            assertEquals(8, service.cycleTrend(null, 0).size(), "非正数按默认处理，不是全量也不是报错");
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("与单周期视角逐字一致：趋势行的数字就是 summary / radar 的返回")
+        void sameNumbersAsPerCycleView() {
+            objective(300L, 10L, "active", "100");
+            // KR 的 score 列喂 summary 的平均分、评分表喂雷达图的达成率：两处数据源都给值，
+            // 才能证明趋势上的数字确实是从这两个方法取的，而不是自己另算了一份
+            kr(200L, 300L, 10L, "50", 80).setScore(new BigDecimal("0.8"));
+            kr(201L, 300L, 10L, "50", 60).setScore(new BigDecimal("0.6"));
+            score(200L, "0.8", "0.8");
+            score(201L, "0.6", "0.6");
+            checkinRepo.store(new FeOkrCheckin().setId(1L).setKeyResultId(200L).setCycleId(100L)
+                    .setCycleWeek(1).setGranularity("week").setCheckinDate(LocalDate.now())
+                    .setCurrentValue(new BigDecimal("80")).setConfidence("on_track").setDelFlag("0"));
+
+            StatApplicationService.SummaryData summary = service.summary(100L, null);
+            StatApplicationService.RadarData radar = service.radar(100L, null);
+            List<StatApplicationService.CycleTrendRow> rows = service.cycleTrend(null, null);
+            StatApplicationService.CycleTrendRow row = rows.get(0);
+
+            assertEquals(100L, row.cycleId().longValue());
+            assertEquals(summary.objectiveCount(), row.objectiveCount());
+            assertEquals(summary.krCount(), row.krCount());
+            assertEquals(summary.avgScore(), row.avgScore(), "趋势图的平均分必须与看板汇总同一个数");
+            assertEquals(radar.dimensions().get("achievementRate"), row.achievementRate(),
+                    "趋势图的达成率必须与该周期雷达图同一个数");
+            assertEquals(radar.dimensions().get("checkinRate"), row.checkinRate());
+            assertEquals(radar.openBlockerCount(), row.openBlockerCount());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("空周期出点但比率为 null：无数据不能当 0 画")
+        void emptyCycleIsNullNotNullZero() {
+            objective(300L, 10L, "active", "100");
+            kr(200L, 300L, 10L, "50", 80).setScore(new BigDecimal("0.8"));
+            cycle(555L, "还没开始的周期", "draft", LocalDate.of(2026, 6, 1));
+
+            Map<Long, StatApplicationService.CycleTrendRow> byCycle =
+                    service.cycleTrend(null, null).stream()
+                            .collect(java.util.stream.Collectors.toMap(
+                                    StatApplicationService.CycleTrendRow::cycleId, r -> r));
+
+            StatApplicationService.CycleTrendRow empty = byCycle.get(555L);
+            assertNotNull(empty, "没有任何数据的周期也要出点，否则趋势线断裂");
+            assertEquals(0, empty.objectiveCount());
+            assertEquals(0, empty.krCount());
+            assertEquals(0, empty.openBlockerCount());
+            assertNull(empty.avgScore(), "一条评分都没有应是 null，不是 0");
+            assertNull(empty.achievementRate(), "没有 KR 时达成率应是 null，不是 0");
+            assertNull(empty.checkinRate());
+
+            assertNotNull(byCycle.get(100L).avgScore(), "有评分的周期才允许有平均分");
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("deptId 原样透传：部门下钻后的数字与 summary/deptId 完全一致")
+        void deptIdPassedThrough() {
+            objective(300L, 10L, "active", "100");
+            kr(200L, 300L, 10L, "1", 80);
+            objective(301L, 20L, "active", "100");
+            kr(201L, 301L, 20L, "1", 60);
+
+            StatApplicationService.CycleTrendRow all = service.cycleTrend(null, null).get(0);
+            StatApplicationService.CycleTrendRow only10 = service.cycleTrend(10L, null).get(0);
+
+            assertEquals(2, all.objectiveCount());
+            assertEquals(2, all.krCount());
+            assertEquals(1, only10.krCount(), "deptId 只筛统计分母（KR），趋势图必须与 summary 同口径");
+            // 目标数不受 deptId 影响：这是 summary 的既有口径，趋势照抄而不是在这里「顺手修正」，
+            // 否则同一个周期在趋势图和看板汇总上会给出两个目标数
+            assertEquals(2, only10.objectiveCount());
+            assertEquals(service.summary(100L, 10L).objectiveCount(), only10.objectiveCount());
+            assertEquals(service.summary(100L, 10L).krCount(), only10.krCount());
+            assertEquals(service.summary(100L, 10L).avgScore(), only10.avgScore());
+        }
+    }
+
+    /**
+     * 目标逐周进度（20261110-chenweihua，「周期统计图」需求）。
+     *
+     * <p>核心断言是「喂给加权算法的是截至该周的读数，不是今天的读数」：
+     * 用例特意把 KR 落库的 currentValue 设成最后一周才出现的值，
+     * 只要服务把当前值当成第 1 周的读数，第 1 周就不会是 null。
+     */
+    @Nested
+    @Tag("dev")
+    @DisplayName("目标逐周进度 objectiveWeeklyTrend")
+    class ObjectiveWeeklyTrend {
+
+        @Test
+        @Tag("dev")
+        @DisplayName("未打卡周沿用上周读数；该周之前一条周卡都没有则 null（不是 0）")
+        void carriesForwardAndStartsNull() {
+            cycle(4);
+            objective(300L, 10L, "active", "100");
+            // 落库的 currentValue=99 是「最新值」，它属于第 3 周，绝不能出现在第 1、2 周
+            kr(200L, 300L, 10L, "1", null).setCurrentValue(new BigDecimal("99"));
+            weekCard(200L, 3, "60");
+
+            List<StatApplicationService.WeeklyProgressRow> rows = service.objectiveWeeklyTrend(300L);
+
+            assertEquals(4, rows.size(), "周期 4 周且都已过去，应出 4 个点");
+            assertNull(rows.get(0).progress(), "第 1 周之前没有任何周卡，进度无从计算");
+            assertEquals(0, rows.get(0).checkinCount());
+            assertNull(rows.get(1).progress());
+            assertEquals(60, rows.get(2).progress().intValue(), "第 3 周读到 60（start 0 / target 100）");
+            assertEquals(1, rows.get(2).checkinCount());
+            assertEquals(60, rows.get(3).progress().intValue(), "第 4 周缺卡：沿用上周读数，不是归零");
+            assertEquals(0, rows.get(3).checkinCount());
+            assertEquals(3, rows.get(2).cycleWeek());
+            assertEquals(start().plusDays(14), rows.get(2).weekStart(), "第 3 周起点 = 周期开始日 + 14 天");
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("中间周补卡：补的那周生效，其后的周继承，之前的周不受影响")
+        void backfilledWeekTakesEffectFromThenOn() {
+            cycle(4);
+            objective(300L, 10L, "active", "100");
+            kr(200L, 300L, 10L, "1", null);
+            weekCard(200L, 1, "20");
+            weekCard(200L, 3, "80");   // 第 3 周补卡
+
+            List<StatApplicationService.WeeklyProgressRow> rows = service.objectiveWeeklyTrend(300L);
+
+            assertEquals(List.of(20, 20, 80, 80),
+                    rows.stream().map(StatApplicationService.WeeklyProgressRow::progress).toList());
+            assertEquals(List.of(1, 0, 1, 0),
+                    rows.stream().map(StatApplicationService.WeeklyProgressRow::checkinCount).toList());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("权重和不为 1：按权重占比加权（3:1 → 75），未打卡的 KR 计 0 参与分母")
+        void weightsNotSumToOne() {
+            cycle(2);
+            objective(300L, 10L, "active", "100");
+            kr(200L, 300L, 10L, "3", null);   // 权重 3，第 1 周打满
+            kr(201L, 300L, 10L, "1", null);   // 权重 1，一条卡都没有
+            weekCard(200L, 1, "100");
+
+            List<StatApplicationService.WeeklyProgressRow> rows = service.objectiveWeeklyTrend(300L);
+
+            assertEquals(75, rows.get(0).progress().intValue(),
+                    "(100×3 + 0×1) / 4 = 75：权重和不为 1 时按占比归一，不是把权重当百分比直接相加");
+            assertEquals(75, rows.get(1).progress().intValue(), "第 2 周缺卡，沿用第 1 周读数");
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("权重全缺：沿用既有兜底——退化为等权平均，而不是拒绝计算")
+        void allWeightsMissing() {
+            cycle(1);
+            objective(300L, 10L, "active", "100");
+            kr(200L, 300L, 10L, null, null);
+            kr(201L, 300L, 10L, null, null);
+            weekCard(200L, 1, "100");
+
+            assertEquals(50, service.objectiveWeeklyTrend(300L).get(0).progress().intValue(),
+                    "两条 KR 等权：(100 + 0) / 2 = 50");
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("晚于今天的周次不出点")
+        void futureWeeksAreNotReturned() {
+            cycleRepo.store(new FeOkrCycle().setId(100L).setCycleName("本季度")
+                    .setStatus("active").setStartDate(LocalDate.now()).setWeekCount(13).setDelFlag("0"));
+            objective(300L, 10L, "active", "100");
+            kr(200L, 300L, 10L, "1", null);
+            weekCard(200L, 1, "30");
+
+            List<StatApplicationService.WeeklyProgressRow> rows = service.objectiveWeeklyTrend(300L);
+
+            assertEquals(1, rows.size(), "周期从今天开始：只有第 1 周已到来，其余 12 周不该出点");
+            assertEquals(1, rows.get(0).cycleWeek());
+            assertEquals(30, rows.get(0).progress().intValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("日卡不占周次格子；里程碑周卡计入打卡条数（有卡就是有人报过）")
+        void dayCardsSkipWeeksAndMilestoneCardsCount() {
+            cycle(3);
+            objective(300L, 10L, "active", "100");
+            kr(200L, 300L, 10L, "1", null);
+            // 里程碑 KR：无起止值（ProgressCalculator 缺三值按 0 计），打卡只留文字记录、不写数值
+            kr(201L, 300L, 10L, "1", null).setMetricType("milestone")
+                    .setStartValue(null).setTargetValue(null);
+            checkinRepo.store(new FeOkrCheckin().setId(9001L).setKeyResultId(200L).setCycleId(100L)
+                    .setCycleWeek(0).setGranularity("day").setCheckinDate(LocalDate.now())
+                    .setCurrentValue(new BigDecimal("100")).setConfidence("on_track").setDelFlag("0"));
+            weekCard(201L, 2, null);   // 里程碑周卡：没有数值
+
+            List<StatApplicationService.WeeklyProgressRow> rows = service.objectiveWeeklyTrend(300L);
+
+            assertNull(rows.get(0).progress(), "日卡不推进周次读数：第 1 周仍应是一条卡都没有");
+            assertEquals(0, rows.get(0).checkinCount());
+            assertEquals(0, rows.get(1).progress().intValue(), "有周卡但都没写数值 → 0 而不是 null");
+            assertEquals(1, rows.get(1).checkinCount(), "里程碑周卡也要计入打卡条数");
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("周期未设总周数：按已有周卡的最大周次铺格，不至于画不出曲线")
+        void fallsBackToMaxCheckedWeek() {
+            cycleRepo.store(new FeOkrCycle().setId(100L).setCycleName("没填周数的周期")
+                    .setStatus("active").setStartDate(start()).setWeekCount(0).setDelFlag("0"));
+            objective(300L, 10L, "active", "100");
+            kr(200L, 300L, 10L, "1", null);
+            weekCard(200L, 3, "40");
+
+            List<StatApplicationService.WeeklyProgressRow> rows = service.objectiveWeeklyTrend(300L);
+
+            assertEquals(3, rows.size(), "周数缺失时退化到「已有周卡的最大周次」");
+            assertNull(rows.get(0).progress());
+            assertEquals(40, rows.get(2).progress().intValue());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("放弃的目标不产数；缺 id 直接拒绝")
+        void abandonedOrMissingId() {
+            cycle(2);
+            objective(300L, 10L, "abandoned", "100");
+            kr(200L, 300L, 10L, "1", null);
+            weekCard(200L, 1, "50");
+
+            assertTrue(service.objectiveWeeklyTrend(300L).isEmpty(),
+                    "放弃子树不进统计，趋势图也不该为它画一条线");
+            assertThrows(ServiceException.class, () -> service.objectiveWeeklyTrend(null));
+            assertThrows(ServiceException.class, () -> service.objectiveWeeklyTrend(777L));
+        }
+
+        /** 周期开始日：往前推 28 天，保证前 4 周都已过去，用例不必随「今天」变化而抖动 */
+        private LocalDate start() {
+            return LocalDate.now().minusDays(28);
+        }
+
+        private void cycle(int weekCount) {
+            cycleRepo.store(new FeOkrCycle().setId(100L).setCycleName("2026 Q4")
+                    .setStatus("active").setStartDate(start()).setWeekCount(weekCount).setDelFlag("0"));
+        }
+
+        /** 周卡：cycle_week 落库（与生产同口径），value 为空即里程碑式「只报不写数」 */
+        private void weekCard(Long krId, int week, String value) {
+            checkinRepo.store(new FeOkrCheckin().setId(krId * 100 + week)
+                    .setKeyResultId(krId).setObjectiveId(300L).setCycleId(100L)
+                    .setCycleWeek(week).setGranularity("week")
+                    .setCheckinDate(start().plusDays(7L * (week - 1)))
+                    .setCurrentValue(value == null ? null : new BigDecimal(value))
+                    .setConfidence("on_track").setDelFlag("0"));
         }
     }
 
