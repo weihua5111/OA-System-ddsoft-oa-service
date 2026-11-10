@@ -148,15 +148,27 @@ spring:
           password: ${SPRING_DATASOURCE_PASSWORD}
       hikari:
         # 生产环境连接池配置优化
+        # 20261110-chenweihua：修单位错误。本段由 dynamic-datasource 的 HikariCpConfig 承接，再逐属性
+        # 反射写入 HikariConfig，单位一律是毫秒；原先 connectionTimeout: 30、idleTimeout: 600 是按「秒」
+        # 写的（注释也写着秒），落到 HikariCP 就成了「借连接只等 30 毫秒」「空闲 600 毫秒就回收」。
+        # 更麻烦的是这两行根本没生效就被吞掉了：
+        #   - connectionTimeout 有 250ms 下限，setConnectionTimeout(30) 抛 IllegalArgumentException，
+        #     被 dynamic-datasource 的合并逻辑 catch 成一条「dynamic-datasource set [connectionTimeout]
+        #     failed, please check your config」启动告警；
+        #   - idleTimeout=600 由 HikariConfig.validate() 判定「小于 10s」后重置为默认的 600000。
+        # 即改之前生产连接池一直跑在 HikariCP 的默认超时上，这段「生产优化」是空转的，
+        # 而注释写的单位又与实际不符，下一个人照着「秒」去调值只会再错一次。
+        # 现在按本意写成毫秒。注意：DATASOURCE_CONNECTION_TIMEOUT / DATASOURCE_IDLE_TIMEOUT 两个环境变量
+        # 注入的同样是毫秒，运维侧若一直按秒传值必须一起改，否则又回到被吞掉的老问题。
         # 最大连接池数量（根据服务器配置调整）
         maxPoolSize: ${DATASOURCE_MAX_POOL_SIZE:50}
         # 最小空闲连接数
         minIdle: ${DATASOURCE_MIN_IDLE:10}
-        # 连接超时时间（秒）
-        connectionTimeout: ${DATASOURCE_CONNECTION_TIMEOUT:30}
-        # 空闲连接超时时间（秒）
-        idleTimeout: ${DATASOURCE_IDLE_TIMEOUT:600}
-        # 最大生命周期（毫秒）
+        # 借出连接的等待超时，单位毫秒（HikariCP 下限 250ms）
+        connectionTimeout: ${DATASOURCE_CONNECTION_TIMEOUT:30000}
+        # 空闲连接在被回收前的存活时间，单位毫秒（HikariCP 下限 10s，且必须小于 maxLifetime）
+        idleTimeout: ${DATASOURCE_IDLE_TIMEOUT:600000}
+        # 单个连接的最长生命周期，单位毫秒（HikariCP 允许 30s ~ 18h）
         maxLifetime: ${DATASOURCE_MAX_LIFETIME:1800000}
         # 连接测试查询
         connectionTestQuery: SELECT 1

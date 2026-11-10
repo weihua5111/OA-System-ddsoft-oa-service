@@ -140,6 +140,10 @@ spring:
 #          password: root
       hikari:
         # 20260329-优化：高并发场景连接池配置提升
+        # 20261110-chenweihua：单位提醒——本段所有 *Timeout、maxLifetime、keepaliveTime 的单位都是毫秒
+        # （HikariCP 原生口径，dynamic-datasource 只是逐属性反射转写），不是秒。
+        # prod 里曾按秒写过（connectionTimeout: 30、idleTimeout: 600），结果是 30 低于 HikariCP 的 250ms
+        # 下限被直接丢弃、600 被 validate() 重置成默认值，配置空转却看起来「已优化」。改这里别踩同一个坑。
         # 最大连接池数量（根据CPU核数*2计算，建议值20-50）
         maxPoolSize: 100
         # 最小空闲连接数量（预热连接池）
