@@ -87,6 +87,14 @@ public class ProcessInstanceConfigService {
     // 且该列在项目里有两套口径（主 UI 写数字用户 ID、ExternalUseService 写 loginName），
     // 姓名与部门必须回查 sys_user。见 resolveStarterInfo。
     private final SysUserRepository sysUserRepository;
+    /**
+     * 20261111-chenweihua：发起人部门兜底查询。
+     *
+     * <p>{@code sys_user.department_name} 是冗余列，历史上大部分账号为 NULL，
+     * 只有一个 {@code dept_id}。此前直接取冗余列，导致详情页头部「部门」恒显示为「-」。
+     * 这里在冗余列为空时按 dept_id 回查 sys_dept 取部门名称。</p>
+     */
+    private final org.flowengine.workflow.domain.repository.SysDeptRepository sysDeptRepository;
     // 20261016-chenweihua：产品要求「非新建人/办理人/抄送人/管理员不得访问流程详情」。
     // 原实现完全不做任何身份校验，任何登录用户凭 instId 即可查看任意流程。
     private final ProcessInstanceAccessGuard accessGuard;
@@ -1295,12 +1303,50 @@ public class ProcessInstanceConfigService {
             builder.starterName(displayName)
                     .userId(user.getUserId())
                     .userName(displayName)
-                    .deptName(user.getDepartmentName())
+                    // 20261111-chenweihua：冗余列可能为空，按 dept_id 回查部门表兜底
+                    .deptName(resolveDeptName(user))
                     // 20261110-chenweihua：头像主键 → 可访问 URL，前端直接渲染，不再落到兜底图
                     .userPhoto(resolveAvatarUrl(user.getAvatar()));
         } catch (Exception e) {
             // 用户档案查询失败不影响流程详情主体
             log.warn("查询发起人信息失败: starter={}, error={}", starter, e.getMessage());
+        }
+    }
+
+    /**
+     * 20261111-chenweihua：解析发起人部门名称。
+     *
+     * <p>优先用 {@code sys_user.department_name} 冗余列；为空时按 {@code dept_id}
+     * 回查 sys_dept。两边都没有则返回 null，由前端渲染为「-」。
+     * 查询失败只降级为 null，不影响流程详情主体。</p>
+     *
+     * @param user 已经查到的用户记录，允许为 null
+     * @return 部门名称；无法确定时返回 null
+     */
+    private String resolveDeptName(SysUser user) {
+        if (user == null) {
+            return null;
+        }
+        String redundant = user.getDepartmentName();
+        if (redundant != null && !redundant.isBlank()) {
+            return redundant;
+        }
+        Long deptId = user.getDeptId();
+        if (deptId == null) {
+            return null;
+        }
+        try {
+            List<org.flowengine.workflow.domain.model.user.SysDept> depts =
+                    sysDeptRepository.findByDeptIds(List.of(deptId));
+            if (depts == null || depts.isEmpty()) {
+                return null;
+            }
+            String name = depts.get(0).getDeptName();
+            return (name == null || name.isBlank()) ? null : name;
+        } catch (Exception e) {
+            log.warn("查询用户部门失败: userId={}, deptId={}, error={}",
+                    user.getUserId(), deptId, e.getMessage());
+            return null;
         }
     }
 
