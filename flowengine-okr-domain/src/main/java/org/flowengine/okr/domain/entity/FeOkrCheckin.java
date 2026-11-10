@@ -11,6 +11,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 
 /**
  * 每周打卡记录。
@@ -29,6 +30,24 @@ public class FeOkrCheckin implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * 打卡的「先后序」：周期周次 → 打卡日 → id。
+     *
+     * <p>开发时间：2026-11-10 作者：chenweihua（审计 B9）。
+     * 日打卡落地后，同一个 KR 在同一周内会有多条记录，它们的 {@code cycleWeek} 完全相同，
+     * 所以「取最新一条打卡」<b>只比周次是不成立的</b>：
+     * {@code Stream.max} 遇到相等元素保留先出现的那个，而 {@code selectByKeyResultId}
+     * 按 (cycle_week, id) 升序返回，结果取到的是<b>本周第一次</b>打卡 ——
+     * 风险信号与质量看板读到的信心度永远停留在周一，周中恶化看不出来。
+     *
+     * <p>周次相同比打卡日，日再相同比 id（雪花 id 单调递增，等价于落库先后）。
+     * 三段都用 nullsFirst，缺字段的脏数据不会抛 NPE，只是排在最前（= 最旧）。
+     */
+    public static final Comparator<FeOkrCheckin> BY_SUBMIT_ASC = Comparator
+            .comparing(FeOkrCheckin::getCycleWeek, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(FeOkrCheckin::getCheckinDate, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(FeOkrCheckin::getId, Comparator.nullsFirst(Comparator.naturalOrder()));
 
     private Long id;
 

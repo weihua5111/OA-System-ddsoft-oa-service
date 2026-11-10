@@ -217,14 +217,18 @@ public class StatApplicationService {
         List<FeOkrKeyResult> krs = scopedKeyResults(cycleId, deptId);
         List<Long> krIds = krs.stream().map(FeOkrKeyResult::getId).toList();
 
-        // 每个 KR 只取其 cycleWeek 最大的一次打卡
+        // 每个 KR 取其「最新一次」打卡。
+        // 20261110-chenweihua（审计 B9）：判据从 `weekOf(c) > weekOf(exist)` 换成 BY_SUBMIT_ASC ——
+        // 只比周次时，同一周内的多条日打卡会被当成等价，先遍历到的那条胜出，
+        // 而 selectByKeyResultIds 是升序返回的，于是「最新」实际取成了本周<b>最早</b>那条，
+        // 质量看板的信心度分布整体滞后到周一。
         Map<Long, FeOkrCheckin> latestByKr = new HashMap<>();
         for (FeOkrCheckin c : checkinRepository.selectByKeyResultIds(krIds)) {
             if (c.getKeyResultId() == null) {
                 continue;
             }
             FeOkrCheckin exist = latestByKr.get(c.getKeyResultId());
-            if (exist == null || weekOf(c) > weekOf(exist)) {
+            if (exist == null || FeOkrCheckin.BY_SUBMIT_ASC.compare(c, exist) > 0) {
                 latestByKr.put(c.getKeyResultId(), c);
             }
         }
@@ -447,10 +451,6 @@ public class StatApplicationService {
             }
         }
         return map;
-    }
-
-    private int weekOf(FeOkrCheckin c) {
-        return c.getCycleWeek() == null ? 0 : c.getCycleWeek();
     }
 
     private FeOkrCycle requireCycle(Long cycleId) {

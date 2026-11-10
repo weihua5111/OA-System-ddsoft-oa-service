@@ -361,10 +361,13 @@ public class CheckinApplicationService {
             // 不存在 / 无权 / deniesAll 一律归一为「空」——见方法注释
             return Optional.empty();
         }
+        // 「最新一条」必须比到日粒度：日打卡模式下同一周会有 5~7 条记录，它们的 cycleWeek 相同，
+        // 而 selectByKeyResultId 是按 (cycle_week, id) 升序返回的。
+        // 只比 cycleWeek 时 Stream.max 对「相等」保留先出现的元素，于是取到的是本周<b>第一次</b>打卡
+        // —— 风险信号读到的信心度永远是周一那条，周中恶化了也看不出来（20261110-chenweihua 审计 B9）。
         return checkinRepository.selectByKeyResultId(keyResultId).stream()
                 .filter(c -> StringUtils.hasText(c.getConfidence()))
-                .max(Comparator.comparing(FeOkrCheckin::getCycleWeek,
-                        Comparator.nullsFirst(Comparator.naturalOrder())))
+                .max(FeOkrCheckin.BY_SUBMIT_ASC)
                 .map(FeOkrCheckin::getConfidence);
     }
 
