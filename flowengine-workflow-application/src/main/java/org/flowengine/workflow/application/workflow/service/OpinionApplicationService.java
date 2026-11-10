@@ -193,6 +193,12 @@ public class OpinionApplicationService {
         opinion.setForceStatus(0);
         opinion.setDelFlag(0);
         opinion.setType("host");  // 数据库 type 列 default 'host'，保持一致
+        // 20261110-chenweihua：必须显式写租户号。
+        // fe_wf_opinion 的 tenant_id 列可空，insertOpinion 是自定义 INSERT（已包含 tenant_id 列），
+        // 多租户拦截器的 ignoreInsert 见到列已存在就直接跳过，不会补值 —— 之前这里没赋值，
+        // 库里落的是 NULL；而查询时拦截器会自动追加 tenant_id = 当前租户，NULL 永远匹配不上，
+        // 表现就是「提交意见成功，详情页却一条意见都看不到」。
+        opinion.setTenantId(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault());
 
         Opinion saved = opinionRepository.save(opinion);
         log.info("Approval opinion added successfully: opinionId={}", saved.getOpinionId());

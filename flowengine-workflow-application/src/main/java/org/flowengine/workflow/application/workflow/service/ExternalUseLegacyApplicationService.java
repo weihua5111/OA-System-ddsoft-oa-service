@@ -104,6 +104,9 @@ public class ExternalUseLegacyApplicationService {
         opinion.setOpinionTypeStr("comment");
         opinion.setCreateTime(LocalDateTime.now());
         opinion.setDelFlag(0);
+        // 20261110-chenweihua：同 OpinionApplicationService.addOpinion，租户号必须显式写入，
+        // 否则落库为 NULL，多租户查询自动追加 tenant_id 条件后这条评论永远查不出来。
+        opinion.setTenantId(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault());
 
         Opinion saved = opinionRepository.save(opinion);
         log.info("外部旧端添加评论成功: instId={}, opinionId={}", instId, saved.getOpinionId());
