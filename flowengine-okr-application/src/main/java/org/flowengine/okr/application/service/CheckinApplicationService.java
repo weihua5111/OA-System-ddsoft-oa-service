@@ -37,6 +37,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * 打卡应用服务（方案 §4 M4，6 项：周打卡、补卡、信心度、阻塞登记、漏填提醒、打卡历史）。
@@ -66,6 +67,13 @@ public class CheckinApplicationService {
      */
     private final org.flowengine.okr.domain.repository.FeOkrPlanRepository planRepository;
     private final org.flowengine.okr.domain.repository.FeOkrTaskLinkRepository taskLinkRepository;
+    /**
+     * 六档可见性的唯一实现所在。20261110-chenweihua（审计 C5）：打卡侧原先只有
+     * 「公开墙 + 部门 + 负责人」三判据，目标选了 company / specified 的 KR 在打卡列表、
+     * 日历里看不到，而计划树看得到 —— 同一份数据两套口径迟早漂移，故这里复用同一谓词。
+     * 追加在字段末尾，让四处手写构造点各补一个实参。
+     */
+    private final ObjectiveApplicationService objectiveApplicationService;
 
     /**
      * 日打卡占位周次。20261110-chenweihua：cycle_week 列是 NOT NULL DEFAULT 0，
@@ -109,10 +117,9 @@ public class CheckinApplicationService {
             validateWeek(checkin.getCycleWeek());
         }
 
-        FeOkrKeyResult kr = keyResultRepository.selectById(checkin.getKeyResultId());
-        if (kr == null) {
-            throw new ServiceException("关键结果不存在或已删除");
-        }
+        // 20261110-chenweihua（审计 C3）：写侧也要过可见性。打卡是 KR 进度的唯一写入口，
+        // 原先任何持 okr:checkin:edit 的人都能凭 krId 给别的部门的关键结果提交读数并覆盖当前值。
+        FeOkrKeyResult kr = requireKeyResultReadable(checkin.getKeyResultId());
         // 20261110-chenweihua：五级结构下「打卡要关联计划任务」，见方法注释
         assertPlanTaskMatched(checkin, kr);
 
@@ -121,7 +128,11 @@ public class CheckinApplicationService {
         if (CycleStatusEnum.ARCHIVED.getCode().equals(cycle.getStatus())) {
             throw new ServiceException("周期已归档，不能再打卡");
         }
-        if (!dayCard && checkin.getCycleWeek() > cycle.getWeekCount() && cycle.getWeekCount() > 0) {
+        // 20261110-chenweihua（审计 C4）：week_count 可空（迁移前的存量行、只填了起止日期的周期），
+        // 判空必须前置 —— 原先先解包比较再判 >0，空值周期一打卡就 NPE 变 500。
+        // 与 calendar() 里「null 当 0 处理」的口径统一：没设总周数就不做上界校验。
+        if (!dayCard && cycle.getWeekCount() != null && cycle.getWeekCount() > 0
+                && checkin.getCycleWeek() > cycle.getWeekCount()) {
             throw new ServiceException("打卡周次超出周期范围（共 " + cycle.getWeekCount() + " 周）");
         }
 
@@ -233,17 +244,9 @@ public class CheckinApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateCurrentValue(Long checkinId, BigDecimal currentValue) {
-        if (checkinId == null) {
-            throw new ServiceException("打卡 id 不能为空");
-        }
-        FeOkrCheckin exist = checkinRepository.selectById(checkinId);
-        if (exist == null) {
-            throw new ServiceException("打卡记录不存在或已删除");
-        }
-        FeOkrKeyResult kr = keyResultRepository.selectById(exist.getKeyResultId());
-        if (kr == null) {
-            throw new ServiceException("关键结果不存在或已删除");
-        }
+        FeOkrCheckin exist = requireEditableCheckin(checkinId);
+        // 改值会牵动 KR 当前值与评分，按「该 KR 是否在我的可见范围内」准入（审计 C3）
+        FeOkrKeyResult kr = requireKeyResultReadable(exist.getKeyResultId());
         validateMetricValue(kr, new FeOkrCheckin().setCurrentValue(currentValue));
 
         // 20261110-chenweihua：修正读数走的是这条口，原先绕过了 submit 里的「最新读数」判据 ——
@@ -281,13 +284,9 @@ public class CheckinApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateNarrative(Long checkinId, String confidence, String progressDesc) {
-        if (checkinId == null) {
-            throw new ServiceException("打卡 id 不能为空");
-        }
-        FeOkrCheckin exist = checkinRepository.selectById(checkinId);
-        if (exist == null) {
-            throw new ServiceException("打卡记录不存在或已删除");
-        }
+        FeOkrCheckin exist = requireEditableCheckin(checkinId);
+        // 信心度与进展描述同样是对外汇报的过程数据，准入判据与改值一致（审计 C3）
+        requireKeyResultReadable(exist.getKeyResultId());
         if (StringUtils.hasText(confidence)) {
             validateConfidence(confidence);
             exist.setConfidence(confidence);
@@ -330,7 +329,7 @@ public class CheckinApplicationService {
             }
             filter = CheckinGranularityEnum.ofCode(granularity);
         }
-        assertKeyResultReadable(keyResultId);
+        requireKeyResultReadable(keyResultId);
         final CheckinGranularityEnum wanted = filter;
         return checkinRepository.selectByKeyResultId(keyResultId).stream()
                 .filter(c -> wanted == null || wanted == CheckinGranularityEnum.ofCode(c.getGranularity()))
@@ -358,7 +357,10 @@ public class CheckinApplicationService {
             throw new ServiceException("关键结果 id 不能为空");
         }
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
-        if (!isKeyResultReadable(scope, keyResultId)) {
+        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+        // 与 history / calendar 同一判据（六档可见性），只是这里无权时归一为「空」而不是抛异常
+        if (kr == null || !isKeyResultReadable(scope, kr, objectiveRepository::selectById,
+                o -> objectiveApplicationService.readable(o, scope))) {
             // 不存在 / 无权 / deniesAll 一律归一为「空」——见方法注释
             return Optional.empty();
         }
@@ -383,7 +385,7 @@ public class CheckinApplicationService {
      * 二是 total 只能取内存条数，一旦真超过扫描上限就会静默少一页。
      * 下推后 total 与页内行由数据库按同一条件算出，两者天然一致。
      *
-     * <p>🔴 空集合仍在上层短路：不短路就是一次无意义的查询，而实现侧对空集合的
+     * <p>🔴空集合仍在上层短路：不短路就是一次无意义的查询，而实现侧对空集合的
      * 处理（返回空页）与被跳过（{@code IN ()} 被 MP 忽略 = 放出全公司打卡）只有一线之隔，
      * 所以短路留在这里，语义在端口注释与实现里各写一遍。
      */
@@ -394,15 +396,21 @@ public class CheckinApplicationService {
             return PageResult.empty(pageNum, pageSize);
         }
         if (keyResultId != null) {
-            // 指定了某个 KR 却无权看 ⇒ 空结果，而不是忽略参数后在更大范围里翻找
-            return isKeyResultReadable(scope, keyResultId)
-                    ? checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId, null)
-                    : PageResult.empty(pageNum, pageSize);
+            FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+            // 指定了某个 KR 却无权看（或不存在）⇒ 空结果，而不是忽略参数后在更大范围里翻找
+            if (kr == null || !isKeyResultReadable(scope, kr, objectiveRepository::selectById,
+                    o -> objectiveApplicationService.readable(o, scope))) {
+                return PageResult.empty(pageNum, pageSize);
+            }
+            return checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId, null);
         }
         if (cycleId == null) {
-            // 跨周期查：没有周期就没有可枚举的 KR 集合，交给 SQL 全范围分页（ownerId 条件仍下推）。
-            // null 在这里是「不加可见限制」，与空集合的「什么都不可见」严格区分。
-            return checkinRepository.selectPage(pageNum, pageSize, null, null, ownerId, null);
+            // 🔴 20261110-chenweihua（审计 C1）：原先这里「没有周期 = 不加可见限制」，
+            // 等于任何拿到该入口的用户都能翻全公司打卡。可见性判定必须以「可枚举的 KR 集合」
+            // 为单位，而跨周期枚举 KR 集合的代价与越权面都不划算，故直接拒绝：
+            // 前端所有打卡取数都经 useOkrPage，取数前必已 ensureCycleLoaded，正常调用永远带周期，
+            // 真到了「当前周期解析不出来」的时候，报一句可读的错也比静默给空列表/全量列表好。
+            throw new ServiceException("打卡列表必须指定周期");
         }
         Set<Long> visibleKrIds = visibleKeyResultIds(scope, cycleId);
         if (visibleKrIds.isEmpty()) {
@@ -412,26 +420,48 @@ public class CheckinApplicationService {
     }
 
     /**
-     * 断言某 KR 在当前可见范围内，否则抛异常。
+     * 取 KR 并断言它在当前可见范围内，不存在与无权合并为同一句拒绝。
      *
      * <p>20261010-chenweihua：KR 部门为空时回退到所属目标，与
      * {@code KeyResultApplicationService.detail} 同一口径——两处不一致会出现
      * 「KR 详情打不开、但它的打卡历史能翻」这种绕过路径。
+     *
+     * <p>20261110-chenweihua（审计 C2 / C3）：这是打卡侧<b>读写两侧共用</b>的唯一准入口——
+     * 读侧（history / calendar）与写侧（submit / 改值 / 改文案 / 删卡）必须同一口径，
+     * 否则「日历能打开、列表看不到」这类绕过路径会一直存在；写侧按 id 直改更是直接的 IDOR。
+     * 返回实体而不是 void：改值、回写进度这些路径本来就要用这行 KR，分开查是白多一次往返。
      */
-    private void assertKeyResultReadable(Long keyResultId) {
-        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
-        if (!isKeyResultReadable(scope, keyResultId)) {
-            throw new ServiceException("无权访问该关键结果的打卡数据：超出你的数据可见范围");
-        }
-    }
-
-    private boolean isKeyResultReadable(OkrDataScopeApplier scope, Long keyResultId) {
-        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+    private FeOkrKeyResult requireKeyResultReadable(Long keyResultId) {
+        FeOkrKeyResult kr = keyResultId == null ? null : keyResultRepository.selectById(keyResultId);
         if (kr == null) {
             // 不存在与无权在这里合并为不可见：不区分反而更安全（不泄露「这个 id 存在」）
-            return false;
+            throw new ServiceException("关键结果不存在或超出你的数据可见范围");
         }
-        return isKeyResultReadable(scope, kr, objectiveRepository::selectById);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (!isKeyResultReadable(scope, kr, objectiveRepository::selectById,
+                o -> objectiveApplicationService.readable(o, scope))) {
+            throw new ServiceException("无权访问该关键结果的打卡数据：超出你的数据可见范围");
+        }
+        return kr;
+    }
+
+    /**
+     * 写侧（改值 / 改文案 / 删卡）的公共前置：打卡 id 必填且记录存在。
+     *
+     * <p>20261110-chenweihua（审计 C3）：这三处原先各自 {@code selectById} 后直接改库，
+     * 凭 id 就能动别人的历史读数。这里只负责「记录在不在」，「归不归你管」由调用方紧接着
+     * 用 {@link #requireKeyResultReadable} 判 —— 分开写是因为改值路径本来就要用那行 KR 实体，
+     * 合进一个方法反而会让不需要 KR 的删卡路径多背一个返回值。
+     */
+    private FeOkrCheckin requireEditableCheckin(Long checkinId) {
+        if (checkinId == null) {
+            throw new ServiceException("打卡 id 不能为空");
+        }
+        FeOkrCheckin exist = checkinRepository.selectById(checkinId);
+        if (exist == null) {
+            throw new ServiceException("打卡记录不存在或已删除");
+        }
+        return exist;
     }
 
     /**
@@ -447,39 +477,47 @@ public class CheckinApplicationService {
      * @param objectiveResolver 所属目标的取法：单条路径回表，批量路径查内存 Map
      */
     private boolean isKeyResultReadable(OkrDataScopeApplier scope, FeOkrKeyResult kr,
-                                        Function<Long, FeOkrObjective> objectiveResolver) {
-        Long effectiveDept = kr.getDeptId();
-        if (effectiveDept == null && kr.getObjectiveId() != null) {
-            FeOkrObjective parent = objectiveResolver.apply(kr.getObjectiveId());
-            effectiveDept = parent == null ? null : parent.getDeptId();
-            // 公开墙目标下的 KR 对全公司可见，与列表/详情/链路视图同口径
-            if (parent != null && "1".equals(parent.getIsPublic())) {
-                return true;
-            }
+                                        Function<Long, FeOkrObjective> objectiveResolver,
+                                        Predicate<FeOkrObjective> objectiveReadable) {
+        FeOkrObjective parent = kr.getObjectiveId() == null ? null : objectiveResolver.apply(kr.getObjectiveId());
+        // 目标本身可读 ⇒ 其下 KR 可见。判据交给 ObjectiveApplicationService（六档可见性的唯一实现），
+        // 打卡侧不再自己复制「公开墙 / 部门 / 负责人」三判据 —— 那套旧口径认不出 company 与 specified。
+        if (parent != null && objectiveReadable.test(parent)) {
+            return true;
         }
+        // 目标不可读时保留 KR 自身的部门/负责人兜底：KR 可以比目标更宽（如按部门挂的协同 KR）
+        Long effectiveDept = kr.getDeptId() != null ? kr.getDeptId()
+                : (parent == null ? null : parent.getDeptId());
         return scope.allowsDept(effectiveDept) || scope.allowsOwner(kr.getOwnerId());
     }
 
     /**
-     * 某周期内可见的 KR id 集合（共 2 条 SQL：本周期 KR 一次、这些 KR 涉及的目标一次）。
+     * 某周期内可见的 KR id 集合。
+     *
+     * <p>SQL 条数固定为 3：本周期 KR 一次、这些 KR 涉及的目标一次、我的协作人目标名单一次
+     * （{@link ObjectiveApplicationService#readableObjectiveIds} 内部批量取，部门子树共享缓存），
+     * 与周期内目标/KR 的数量无关。
      */
     private Set<Long> visibleKeyResultIds(OkrDataScopeApplier scope, Long cycleId) {
         List<FeOkrKeyResult> krs = keyResultRepository.selectByCycleId(cycleId);
         if (krs.isEmpty()) {
             return Set.of();
         }
-        // 只有「KR 自己不带部门」的才需要目标的部门/公开标记，按这个条件收集目标 id，
-        // 免得为一个都用不上的字段把整周期目标再查一遍
+        // 20261110-chenweihua（审计 C5）：目标要<b>全量</b>取回，不再只取「KR 没带部门」的那些——
+        // 旧写法里目标只用来兜部门，现在还要问「这个目标本身按六档可不可读」。
         Set<Long> objectiveIds = krs.stream()
-                .filter(kr -> kr.getDeptId() == null && kr.getObjectiveId() != null)
                 .map(FeOkrKeyResult::getObjectiveId)
+                .filter(Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
         Map<Long, FeOkrObjective> objectiveById = objectiveIds.isEmpty()
                 ? Map.of()
                 : objectiveRepository.selectByIds(objectiveIds).stream()
                         .collect(java.util.stream.Collectors.toMap(FeOkrObjective::getId, o -> o));
+        Set<Long> readableObjectiveIds = objectiveApplicationService
+                .readableObjectiveIds(objectiveById.values(), scope);
         return krs.stream()
-                .filter(kr -> isKeyResultReadable(scope, kr, objectiveById::get))
+                .filter(kr -> isKeyResultReadable(scope, kr, objectiveById::get,
+                        o -> readableObjectiveIds.contains(o.getId())))
                 .map(FeOkrKeyResult::getId)
                 .collect(java.util.stream.Collectors.toSet());
     }
@@ -512,10 +550,12 @@ public class CheckinApplicationService {
         if (keyResultId == null) {
             throw new ServiceException("关键结果 id 不能为空");
         }
-        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
-        if (kr == null) {
-            throw new ServiceException("关键结果不存在或已删除");
-        }
+        // 🔴 20261110-chenweihua（审计 C2）：旧口径在这里只判「KR 存不存在」，等于绕过整条可见性链路
+        // ——任何人凭 KR id 就能翻到别人关键结果的逐周读数与信心度。
+        // 日历铺格后面还要用 kr.getCycleId() 与 kr.getWeekCount() 之外的周期字段，故复用
+        // requireKeyResultReadable 拿回的实体：它比原先多查一次 objective，但把「存在性」
+        // 与「权限」两件事并成一条 SQL 路径上的同一个判据，不再有第二个入口漏判。
+        FeOkrKeyResult kr = requireKeyResultReadable(keyResultId);
 
         List<FeOkrCheckin> history = checkinRepository.selectByKeyResultId(keyResultId);
         Map<Integer, FeOkrCheckin> byWeek = new HashMap<>();
@@ -555,13 +595,9 @@ public class CheckinApplicationService {
     /** 逻辑删除打卡。20261010-chenweihua：删卡不回滚 KR 的 currentValue 是刻意的—— */
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
-        if (id == null) {
-            throw new ServiceException("打卡 id 不能为空");
-        }
-        if (checkinRepository.selectById(id) == null) {
-            throw new ServiceException("打卡记录不存在或已删除");
-        }
-        checkinRepository.deleteById(id);
+        FeOkrCheckin exist = requireEditableCheckin(id);
+        requireKeyResultReadable(exist.getKeyResultId());
+        checkinRepository.deleteById(exist.getId());
     }
 
     // ---------- 内部 ----------

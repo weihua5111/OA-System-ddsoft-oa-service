@@ -63,7 +63,7 @@ class CheckinGranularityTest {
         // 20261110-chenweihua：计划层空桩，本类不涉及「打卡关联计划」
         service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
                 new StubObjectiveRepository(), Scopes.permissive(),
-                OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks());
+                OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks(), Scopes.ignoreVisibility());
 
         cycleRepo.store(new FeOkrCycle().setId(CYCLE_ID)
                 .setStartDate(LocalDate.of(2026, 1, 5))

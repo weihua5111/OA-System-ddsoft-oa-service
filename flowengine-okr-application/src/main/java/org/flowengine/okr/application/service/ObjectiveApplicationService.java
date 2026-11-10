@@ -298,6 +298,37 @@ public class ObjectiveApplicationService {
     }
 
     /**
+     * 批量版可读判定：返回入参目标中当前用户可读的那部分 id。
+     *
+     * <p>20261110-chenweihua（审计 C5）：打卡列表/统计侧要复用六档可见性，但逐条走
+     * {@link #readable} 会把「我是不是协作人」查 N 遍、部门子树递归也算 N 遍。
+     * 这里把两次共享取数提出来（协作人名单一次 IN、部门子树一份缓存），判据本身
+     * 仍是同一个 {@link #readableBy}，不存在两套口径漂移。
+     *
+     * @param objectives 已在手的目标集合（调用方自己批量取回，本方法不再查目标表）
+     * @param scope      当前用户的数据范围
+     * @return 可读的目标 id 集合；入参为空或范围拒绝一切时返回空集
+     */
+    public Set<Long> readableObjectiveIds(Collection<FeOkrObjective> objectives, OkrDataScopeApplier scope) {
+        if (objectives == null || objectives.isEmpty() || scope.deniesAll()) {
+            return Set.of();
+        }
+        // ALL 范围不需要协作人名单：readableBy 的第一条判据已放行，省掉一次查询
+        Set<Long> myCollaboratorObjectiveIds = scope.unlimited() || scope.userId() == null
+                ? Set.of()
+                : new HashSet<>(collaboratorRepository.selectObjectiveIdsByUserId(scope.userId()));
+        Map<Long, List<Long>> subtreeCache = new HashMap<>();
+        Set<Long> readable = new HashSet<>();
+        for (FeOkrObjective objective : objectives) {
+            if (objective != null
+                    && readableBy(objective, scope, myCollaboratorObjectiveIds.contains(objective.getId()), subtreeCache)) {
+                readable.add(objective.getId());
+            }
+        }
+        return readable;
+    }
+
+    /**
      * 查对齐树（某周期全量目标，按父子装配）。
      * 20261010-chenweihua：一次取回整个周期再在内存装配，避免逐层查库的 N+1。
      *

@@ -68,7 +68,8 @@ class CheckinPlanTaskTest {
         taskLinkRepository = mock(FeOkrTaskLinkRepository.class);
         service = new CheckinApplicationService(checkinRepository, cycleRepository, keyResultRepository,
                 // 六档可见性不是本类命题，且放行路径在读计划之前就过了周期校验，这里用不到它
-                Scopes.noObjectives(), Scopes.permissive(), planRepository, taskLinkRepository);
+                Scopes.noObjectives(), Scopes.permissive(), planRepository, taskLinkRepository,
+                Scopes.ignoreVisibility());
 
         when(keyResultRepository.selectById(KR_ID)).thenReturn(milestoneKr());
         when(checkinRepository.insert(any())).thenReturn(99L);

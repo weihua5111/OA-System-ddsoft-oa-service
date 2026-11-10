@@ -58,7 +58,7 @@ class CheckinApplicationServiceTest {
         // 新校验（有计划才要求选计划）保持不触发，老断言一字不改。
         service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
                 new StubObjectiveRepository(), Scopes.permissive(),
-                OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks());
+                OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks(), Scopes.ignoreVisibility());
 
         cycleRepo.store(new FeOkrCycle().setId(100L)
                 .setStartDate(LocalDate.of(2026, 1, 5))

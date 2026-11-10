@@ -128,6 +128,46 @@ class CheckinTaskInterventionDataScopeTest {
             // latestConfidence 归一为空
             assertTrue(f.checkinService().latestConfidence(f.myKrId).isEmpty());
         }
+
+        @Test
+        @DisplayName("审计 C1：不指定周期的打卡分页直接拒绝，不退化成全公司")
+        void pageWithoutCycleMustBeRejected() {
+            Fx f = Fx.visibleDeptA();
+            // 旧口径把「无周期」当成「不加可见限制」：可见性判定以「可枚举的 KR 集合」为单位,
+            // 跨周期没有这个集合，于是整条链路被跳过，任何人都能翻全公司的逐周读数。
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> f.checkinService().page(1, 20, null, null, null));
+            assertTrue(ex.getMessage().contains("必须指定周期"), "实际：" + ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("审计 C2：日历铺格不是可见性豁免口")
+        void calendarMustNotBypassVisibility() {
+            Fx f = Fx.visibleDeptA();
+            // 旧实现只判「KR 存不存在」，凭 id 就能拿到别人关键结果的整月读数与信心度
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> f.checkinService().calendar(f.foreignKrId));
+            assertTrue(ex.getMessage().contains("无权"), "实际：" + ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("审计 C3：提交 / 改值 / 改文案 / 删卡四处写入口都要过可见性")
+        void writeSideMustCheckVisibility() {
+            Fx f = Fx.visibleDeptA();
+            // 打卡 id 2 属于他部门 KR（见 Fx 构造）。这四条在旧实现里都是「按 id 直改，零校验」,
+            // 其中提交与改值还会连带改写 KR 的当前值与评分——越权写比越权读危害更大。
+            assertForeign(() -> f.checkinService().updateCurrentValue(2L, new BigDecimal("1")), "改值");
+            assertForeign(() -> f.checkinService().updateNarrative(2L, "at_risk", "越权填的描述"), "改文案");
+            assertForeign(() -> f.checkinService().remove(2L), "删卡");
+            assertForeign(() -> f.checkinService().submit(new FeOkrCheckin()
+                    .setKeyResultId(f.foreignKrId).setCycleWeek(4).setCurrentValue(new BigDecimal("1"))), "提交");
+        }
+
+        /** 断言这段写操作被可见性挡下（文案含「无权」），而不是以「记录不存在」之类的假绿通过。 */
+        private void assertForeign(org.junit.jupiter.api.function.Executable action, String what) {
+            ServiceException ex = assertThrows(ServiceException.class, action, what + " 未拒绝越权写入");
+            assertTrue(ex.getMessage().contains("无权"), what + " 的拒绝原因应为可见性，实际：" + ex.getMessage());
+        }
     }
 
     // ------------------------------------------------------------------
@@ -290,7 +330,8 @@ class CheckinTaskInterventionDataScopeTest {
         CheckinApplicationService checkinService() {
             // 20261110-chenweihua：计划层空桩——本类测数据范围，不带计划，新校验不触发
             return new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
-                    objRepo, resolver, OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks());
+                    objRepo, resolver, OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks(),
+                    Scopes.ignoreVisibility());
         }
 
         TaskLinkApplicationService taskLinkService() {

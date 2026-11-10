@@ -147,6 +147,20 @@ final class Scopes {
     }
 
     /**
+     * 「六档可见性不参与本类命题」时的目标服务空桩。
+     *
+     * <p>20261110-chenweihua（审计 C5）：打卡侧的 KR 可见性改为复用
+     * {@link ObjectiveApplicationService#readable} 之后，{@code CheckinApplicationService}
+     * 多了这个协作者。Mockito 空桩对 {@code readable} 返回 false、对
+     * {@code readableObjectiveIds} 返回空集，判定于是回落到「KR 自身部门或负责人」
+     * 这条兜底路径，与注入该协作者之前各用例的语义完全一致 ——
+     * 业务断言不会被悄悄变成可见性断言。真正验六档的是 ObjectiveVisibilityTest，不在这里重复。
+     */
+    static ObjectiveApplicationService ignoreVisibility() {
+        return org.mockito.Mockito.mock(ObjectiveApplicationService.class);
+    }
+
+    /**
      * 空实现的目标仓库，供「本类不关心目标」的服务构造使用。
      *
      * <p>20261010-chenweihua：M10 接线后，多个服务需要目标仓库仅为在
