@@ -34,6 +34,8 @@ public final class FeOkrObjectiveConverter {
         entity.setProjectId(po.getProjectId());
         entity.setProjectNo(po.getProjectNo());
         entity.setIsPublic(po.getIsPublic());
+        // 20261110-chenweihua：可见性档位（需求 8），漏映射会让所有目标都退化成「未声明」
+        entity.setVisibility(po.getVisibility());
         entity.setAttachJson(po.getAttachJson());
         entity.setParticipantJson(po.getParticipantJson());
         entity.setCcJson(po.getCcJson());
@@ -70,6 +72,7 @@ public final class FeOkrObjectiveConverter {
         po.setProjectId(entity.getProjectId());
         po.setProjectNo(entity.getProjectNo());
         po.setIsPublic(entity.getIsPublic());
+        po.setVisibility(entity.getVisibility());
         po.setAttachJson(entity.getAttachJson());
         po.setParticipantJson(entity.getParticipantJson());
         po.setCcJson(entity.getCcJson());

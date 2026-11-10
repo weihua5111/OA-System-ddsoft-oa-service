@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.infrastructure.mapper.FeOkrObjectiveMapper;
 import org.flowengine.okr.infrastructure.persistence.FeOkrObjectivePO;
@@ -125,6 +126,16 @@ public class FeOkrObjectiveRepositoryImpl implements FeOkrObjectiveRepository {
                     w.or().in(FeOkrObjectivePO::getId, collaboratorObjectiveIds);
                 }
             });
+            // 20261110-chenweihua（需求 8）：SELF 这条链路仍然 SQL 直查，为了让它与
+            // detail / listByCycle / page(DEPT) 的内存谓词口径一致，只把「会收窄」的那一档下推：
+            // private 的目标只有作者本人能出现在「我的目标」里
+            // （协作人名单命中的 private 目标会被上面那个 OR 组捞出来，这里正好把它剔掉）。
+            // specified 不用下推：能被它放行的行本来就在 owner 或协作人两个集合里。
+            // 叠加档（dept / dept_sub / company）刻意不下推——个人视图的语义是「我负责的」，
+            // 把共享给我的目标混进来会让待办数、统计数与列表行数互相对不上。
+            wrapper.and(w -> w.ne(FeOkrObjectivePO::getVisibility, ObjectiveVisibilityEnum.PRIVATE.getCode())
+                    .or().eq(FeOkrObjectivePO::getOwnerId, scopeUserId)
+                    .or().eq(FeOkrObjectivePO::getCreateBy, scopeUserId));
         }
         if (deptId != null) {
             wrapper.eq(FeOkrObjectivePO::getDeptId, deptId);

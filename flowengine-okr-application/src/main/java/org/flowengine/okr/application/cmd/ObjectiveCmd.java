@@ -42,6 +42,14 @@ public class ObjectiveCmd implements Serializable {
     private String isPublic;
 
     /**
+     * 可见性档位。
+     * 20261110-chenweihua：需求 8，取值见 {@link org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum}。
+     * null = 未传（旧客户端），保持既有档位不动；{@code specified} 档的名单走
+     * {@link #collaboratorIds}，与协作人同一份名单、同一个语义（不新建表）。
+     */
+    private String visibility;
+
+    /**
      * 目标附件 JSON 数组：[{"ossId":"..","name":"文件名","url":"访问路径"}]。
      * 20261107-chenweihua：null = 未传、不修改既有附件；"[]" = 显式清空。
      */

@@ -109,6 +109,19 @@ public class ObjectiveController {
         return R.ok();
     }
 
+    /**
+     * 修改可见性档位（需求 8）。
+     * 20261110-chenweihua：详情页上「只改这一项」的入口，不重复提交整条目标，
+     * 避免前端漏传某个字段被覆盖成空。权限沿用 okr:goal:edit（同一类动作，不新增权限码），
+     * 「只有作者能改档位」这条更细的规则在服务层判，见 changeVisibility。
+     */
+    @SaCheckPermission("okr:goal:edit")
+    @PostMapping("/{id}/visibility")
+    public R<Void> changeVisibility(@PathVariable Long id, @RequestParam String visibility) {
+        objectiveService.changeVisibility(id, visibility);
+        return R.ok();
+    }
+
     /** 删除目标 */
     @SaCheckPermission("okr:goal:remove")
     @PostMapping("/{id}/remove")
@@ -131,10 +144,15 @@ public class ObjectiveController {
         objective.setProjectId(cmd.getProjectId());
         objective.setProjectNo(cmd.getProjectNo());
         objective.setIsPublic(cmd.getIsPublic());
+        objective.setVisibility(cmd.getVisibility());
         objective.setAttachJson(cmd.getAttachJson());
         objective.setParticipantJson(cmd.getParticipantJson());
         objective.setCcJson(cmd.getCcJson());
         objective.setSortOrder(cmd.getSortOrder());
+        // 20261110-chenweihua：补 collaboratorIds 的接线。Cmd 与服务层早就支持它，
+        // 但这里一直是漏的，导致「协作人」在 HTTP 链路上被静默丢弃（只有单测能传进去）。
+        // 需求 8 的「指定成员可见」就用这份名单，不接就等于该档位永远只有作者本人可见。
+        objective.setCollaboratorIds(cmd.getCollaboratorIds());
         return objective;
     }
 }

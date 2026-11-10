@@ -81,6 +81,15 @@ public class FeOkrObjective implements Serializable {
     private String isPublic;
 
     /**
+     * 可见性档位（private / specified / dept / dept_sub / company / public_wall）。
+     * 20261110-chenweihua：需求 8「作者自己决定这条目标共享到哪一层」，取值见
+     * {@link org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum}；
+     * 空/未知码 = 未声明，按既有 sys_dept 数据权限口径判定，不做任何放大与收窄。
+     * public_wall 档同时决定 {@link #isPublic}（服务层按档位反推，不留两个真源）。
+     */
+    private String visibility;
+
+    /**
      * 目标附件 JSON 数组：[{"ossId":"..","name":"文件名","url":"访问路径"}]。
      * 20261107-chenweihua：附件不可变、无按附件反查需求，用文本列存 JSON，不单独建附件表。
      */

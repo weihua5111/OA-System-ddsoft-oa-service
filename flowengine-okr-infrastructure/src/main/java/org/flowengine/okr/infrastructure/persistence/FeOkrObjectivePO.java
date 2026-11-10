@@ -55,6 +55,12 @@ public class FeOkrObjectivePO {
 
     private String isPublic;
 
+    /**
+     * 可见性档位（20261110-chenweihua 新增，需求 8）。
+     * 列名 visibility，与领域实体同名同义，取值见 ObjectiveVisibilityEnum。
+     */
+    private String visibility;
+
     /** 目标附件 JSON 数组，列名 attach_json（20261107-chenweihua 新增） */
     @TableField("attach_json")
     private String attachJson;

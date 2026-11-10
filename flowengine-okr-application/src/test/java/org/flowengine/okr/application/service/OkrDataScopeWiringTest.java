@@ -181,13 +181,15 @@ class OkrDataScopeWiringTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 分页指定别人的部门：返回空（取交集为空即拒绝）")
+        @DisplayName("🔴 分页指定别人的部门：只留下该部门里我本来就能看的")
         void pageShouldDenyOtherDept() {
             service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
             PageResult<FeOkrObjective> page = service.page(1, 10, 100L, null, OTHER_DEPT, null, null);
-            assertTrue(page.getRows().isEmpty(),
-                    "指定一个自己不可见的部门必须返回空，而不是忽略这个参数");
+            List<Long> ids = page.getRows().stream().map(FeOkrObjective::getId).toList();
+            assertTrue(!ids.contains(2L), "部门 200 里的非公开目标不能因为「前端传了这个部门」就出现");
+            assertTrue(ids.contains(3L),
+                    "2 号看不到、3 号（公开墙）看得到，与不传部门时的口径必须一致：" + ids);
         }
 
         @Test

@@ -63,9 +63,32 @@ public final class OkrDataScopeApplier {
         return filter.deptIds();
     }
 
+    /**
+     * 登录人<b>自己所在</b>的部门（不是「本部门及下级」那棵子树）。
+     *
+     * <p>20261110-chenweihua：目标可见性的 dept / dept_sub 两档要按「点」判，
+     * 而 {@link #deptIds()} 给的是「子树」，两者混用会让「仅本部门」和
+     * 「本部门及下级」在实现上退化成同一档。null 表示拿不到（未登录/未分配部门），
+     * 调用方此时应当<b>不放行</b>而不是放行，与 {@link #allowsDept} 的收紧取向一致。
+     */
+    public Long loginDeptId() {
+        return filter.loginDeptId();
+    }
+
     /** 是否处于「查不到任何数据」状态 */
     public boolean deniesAll() {
         return filter.deniesAll();
+    }
+
+    /**
+     * 是否处于「全部放行」档位（超管，或公开墙/公司看板这类公司级数据）。
+     *
+     * <p>20261110-chenweihua：可见性判定需要显式问这一档——「超管能不能看 private 目标」
+     * 是个需要写下来的结论，而不是靠 {@code allowsDept} 在 unlimited 时顺手返回 true 蒙出来。
+     * 蒙出来的那条一旦将来给 ALL 档位加了部门限制（例如按租户切），就会静默变成越权。
+     */
+    public boolean unlimited() {
+        return filter.unlimited();
     }
 
     /**

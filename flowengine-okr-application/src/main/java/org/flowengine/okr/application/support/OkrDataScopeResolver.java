@@ -43,8 +43,10 @@ public class OkrDataScopeResolver {
         Long userId = currentUserId();
         return switch (effective) {
             case ALL -> OkrDataScopeFilter.all();
-            // SELF 不参与超管放行：「我的目标 / 我的待办」按身份收敛，与权限档位无关
-            case SELF -> OkrDataScopeFilter.self(userId);
+            // SELF 不参与超管放行：「我的目标 / 我的待办」按身份收敛，与权限档位无关。
+            // 20261110-chenweihua：仍带上 loginDeptId —— 个人视图里「仅本部门可见」的目标
+            // 属于作者主动共享，不该因为视角切到「我的」就看不见（切视角是收敛管辖，不是屏蔽共享）。
+            case SELF -> OkrDataScopeFilter.self(userId, currentDeptId());
             case DEPT -> resolveDeptFilter(userId);
         };
     }
@@ -64,7 +66,28 @@ public class OkrDataScopeResolver {
         if (currentIsSuperAdmin()) {
             return OkrDataScopeFilter.all();
         }
-        return OkrDataScopeFilter.dept(resolveDeptIds(currentDeptId()), userId);
+        // loginDeptId 与 deptIds 都要取自同一个 currentDeptId()：分别取两次会在
+        // 「刚调岗」的会话上取到两个不同的部门，判定时子树和根就对不上了
+        Long loginDeptId = currentDeptId();
+        return OkrDataScopeFilter.dept(resolveDeptIds(loginDeptId), userId, loginDeptId);
+    }
+
+    /**
+     * 取某个部门及其<b>全部下级</b>（目标可见性 dept_sub 档判定用）。
+     *
+     * <p>20261110-chenweihua：与私有 {@link #resolveDeptIds} 是同一个递归，这里只是把它开成公开方法，
+     * 让应用服务能问「目标所在部门的子树里有没有我」。
+     * 之所以由 Resolver 代问而不是让服务直接注入 {@code OkrDeptScopeRepository}：
+     * 部门递归的「拿不到会话就返回空、按不放行处理」这条口径只有一处实现，
+     * 多开一个入口就多一处会忘记 fail-closed 的地方。
+     *
+     * <p><b>调用方必须自己按 distinct deptId 做请求内缓存</b>：一个周期的目标里
+     * 通常只有几个不同的归属部门，逐行递归查库会把列表接口做成 N+1。
+     *
+     * @param deptId 目标归属部门，null 返回空集合（调用方据此判不放行）
+     */
+    public List<Long> resolveDeptSubtree(Long deptId) {
+        return resolveDeptIds(deptId);
     }
 
     /**

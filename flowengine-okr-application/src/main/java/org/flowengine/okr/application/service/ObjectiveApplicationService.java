@@ -11,6 +11,7 @@ import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
+import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
 import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
@@ -110,6 +111,13 @@ public class ObjectiveApplicationService {
         if (objective.getProgress() == null) {
             objective.setProgress(0);
         }
+        // 20261110-chenweihua（需求 8）：可见性档位。作者没选就是默认档 dept_sub，
+        // 与既有「本部门及下级」的数据权限口径同形，新建目标的默认可见人群不因加这列而变。
+        // 例外：旧客户端只传 is_public=1（加档位之前的「公开墙」开关），这里翻成 public_wall，
+        // 否则反推会把 is_public 置 0，等于把这条目标从公开墙上摘下来——那是改坏既有功能。
+        applyVisibility(objective, objective.getVisibility() != null
+                ? assertVisibility(objective.getVisibility())
+                : isPublic(objective) ? ObjectiveVisibilityEnum.PUBLIC_WALL : ObjectiveVisibilityEnum.DEFAULT);
         Long id = objectiveRepository.insert(objective);
         // 20261107-chenweihua：协作人是目标的附属关系，必须与目标在同一事务内落库；
         // null 视为「未传、不设置」，空数组由前端显式提交以清空。
@@ -151,7 +159,21 @@ public class ObjectiveApplicationService {
         exist.setObjectiveType(objective.getObjectiveType());
         exist.setProjectId(objective.getProjectId());
         exist.setProjectNo(objective.getProjectNo());
-        exist.setIsPublic(objective.getIsPublic());
+        // 20261110-chenweihua（需求 8）：可见性与 is_public 一起按档位落，
+        // null = 旧客户端没带档位字段，此时保持既有档位、is_public 沿用原来的逐字段覆盖语义。
+        if (objective.getVisibility() != null) {
+            ObjectiveVisibilityEnum requested = assertVisibility(objective.getVisibility());
+            // 档位表达的是「作者愿意共享到哪一层」，因此只有作者（负责人/创建人）或超管能改。
+            // 只在档位真的变了时才校验：其余字段沿用 update 既有的权限口径，
+            // 顺手把整条 update 收紧成「仅作者可编辑」会改坏别人正在用的协作编辑。
+            if (!requested.getCode().equals(exist.getVisibility())
+                    && !canEditVisibility(exist, dataScopeResolver.applierDefault())) {
+                throw new ServiceException("只有目标的负责人或创建人可以修改可见性");
+            }
+            applyVisibility(exist, requested);
+        } else {
+            exist.setIsPublic(objective.getIsPublic());
+        }
         // 20261107-chenweihua：null = 旧客户端没带该字段，保持既有附件不动；
         // 空串或 "[]" 才是用户把附件全部删掉的显式清空。
         if (objective.getAttachJson() != null) {
@@ -172,6 +194,36 @@ public class ObjectiveApplicationService {
         if (objective.getCollaboratorIds() != null) {
             collaboratorRepository.replace(exist.getId(), objective.getCollaboratorIds());
         }
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
+                exist.getCycleId(), before, exist, null);
+    }
+
+    /**
+     * 修改目标可见性（需求 8：「后面也可以修改可见性」）。
+     *
+     * <p>20261110-chenweihua：<b>为什么单独开一个端点，而不是让前端把整条目标再 update 一遍</b>——
+     * 详情页上改档位是一个「只动这一项」的小动作。走整表 update 需要前端把标题、负责人、
+     * 权重、附件、协作人全部原样回传，少传一个字段就被覆盖成空；而权限校验也会连带
+     * 变成「能不能改标题」那一套。单端点只校验档位本身，改动面与回滚面都最小。
+     *
+     * <p><b>{@code specified} 档的名单不在这里改</b>：名单就是协作人，用既有的
+     * 「编辑目标」弹框提交（update 已经按完整名单覆盖）。本方法只切档位。
+     *
+     * @param id         目标主键
+     * @param visibility 目标档位码值，未知码直接拒绝（避免把界面上的拼写错误写成「未声明」）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void changeVisibility(Long id, String visibility) {
+        FeOkrObjective exist = requireExists(id);
+        assertCycleWritable(requireCycle(exist.getCycleId()));
+        ObjectiveVisibilityEnum target = assertVisibility(visibility);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (!canEditVisibility(exist, scope)) {
+            throw new ServiceException("只有目标的负责人或创建人可以修改可见性");
+        }
+        Map<String, Object> before = changeRecorder.trace(exist);
+        applyVisibility(exist, target);
+        objectiveRepository.update(exist);
         changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
                 exist.getCycleId(), before, exist, null);
     }
@@ -213,14 +265,12 @@ public class ObjectiveApplicationService {
         FeOkrObjective exist = requireExists(id);
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
         // 公开墙的目标对全公司可见，这是方案 §4 M10 明确要求的例外。
-        // ⚠️ 这里的判定必须与 listByCycle 完全一致：若列表放行、详情拦截，
+        // ⚠️ 这里的判定必须与 listByCycle / page 完全一致：若列表放行、详情拦截，
         // 用户会看到一条点进去就报错的目标，且报错理由是「无权」——比看不到更令人困惑。
-        boolean readable = isPublic(exist)
-                || scope.allowsDept(exist.getDeptId())
-                || scope.allowsOwner(exist.getOwnerId())
-                // 20261107-chenweihua：协作人是第四类可见对象——只读参与，不承担 owner 责任
-                || (scope.userId() != null && collaboratorRepository.exists(exist.getId(), scope.userId()));
-        if (!readable) {
+        // 20261110-chenweihua（需求 8）：口径收进 readableBy，三条读路径共用同一个谓词。
+        boolean collaborator = scope.userId() != null
+                && collaboratorRepository.exists(exist.getId(), scope.userId());
+        if (!readableBy(exist, scope, collaborator, new HashMap<>())) {
             throw new ServiceException("无权访问该目标：超出你的数据可见范围");
         }
         // 协作人名单随详情一次返回，前端直接展示，不必再打第二个接口
@@ -253,10 +303,12 @@ public class ObjectiveApplicationService {
         Map<Long, List<Long>> collaboratorMap = collaboratorRepository.selectUserIdsByObjectiveIds(
                 all.stream().map(FeOkrObjective::getId).toList());
         // 公开墙上的目标（is_public='1'）对全公司可见，这是方案 §4 M10 明确要求的例外，
-        // 因此不能简单按部门一刀切——否则公开墙就永远看不到别的部门的目标
+        // 因此不能简单按部门一刀切——否则公开墙就永远看不到别的部门的目标。
+        // 20261110-chenweihua（需求 8）：换成与 detail 同一个谓词，一个周期里
+        // 按 distinct 归属部门缓存部门子树，避免逐行递归查库（同周期通常只有几个部门）。
+        Map<Long, List<Long>> subtreeCache = new HashMap<>();
         return all.stream()
-                .filter(o -> isPublic(o) || scope.allowsDept(o.getDeptId()) || scope.allowsOwner(o.getOwnerId())
-                        || myCollaboratorObjectiveIds.contains(o.getId()))
+                .filter(o -> readableBy(o, scope, myCollaboratorObjectiveIds.contains(o.getId()), subtreeCache))
                 .peek(o -> o.setCollaboratorIds(collaboratorMap.getOrDefault(o.getId(), List.of())))
                 .toList();
     }
@@ -272,6 +324,12 @@ public class ObjectiveApplicationService {
      *   <li>调用方没指定 deptId 时用可见部门<b>全量收窄</b>——
      *       「不传 = 看我能看的全部」，不是「不传 = 看全部」。</li>
      * </ol>
+     *
+     * <p>20261110-chenweihua（需求 8）：<b>可见性档位的判定放在内存里，与 detail / listByCycle
+     * 共用 {@link #readableBy}，没有下推 SQL</b>。三条读路径口径一致是分页能不能信的前提；
+     * 下推之后 total 由「部门条件」算、行数由「部门条件 ∪ 可见性条件」筛，
+     * 前端会看到自相矛盾的分页条，而且列表放行、详情拦截是最糟的体验。
+     * 代价是 DEPT 档位要一次取回整周期再筛——与 listByCycle 同量级，周期内目标数本就有限。
      */
     public PageResult<FeOkrObjective> page(int pageNum, int pageSize, Long cycleId, Long ownerId,
                                             Long deptId, String status, String keyword) {
@@ -290,24 +348,26 @@ public class ObjectiveApplicationService {
             ownerId = null;
             myCollaboratorObjectiveIds = collaboratorRepository.selectObjectiveIdsByUserId(scope.userId());
         }
-        // DEPT 档位：收窄部门。调用方没指定时用「我可见的全部部门」，
-        // 这与「不传就不限」是两回事——后者会把跨部门数据一并返回
-        Long effectiveDeptId = deptId;
-        if (scope.scope() == OkrDataScopeEnum.DEPT) {
-            if (deptId == null) {
-                // 不传部门时无法用单个 deptId 表达「多个可见部门」，
-                // 退化为按可见部门白名单在内存里过滤（见 listByCycle 同口径）
-                List<Long> collaboratorIds = scope.userId() == null
-                        ? List.of()
-                        : collaboratorRepository.selectObjectiveIdsByUserId(scope.userId());
-                return narrowPageByDepts(pageNum, pageSize, cycleId, ownerId, status, keyword, scope, collaboratorIds);
-            }
-            if (!scope.deptIds().contains(deptId)) {
-                return PageResult.empty(pageNum, pageSize);
-            }
+        if (scope.scope() == OkrDataScopeEnum.DEPT && cycleId != null) {
+            // 20261110-chenweihua（需求 8）：DEPT 档位且带了周期 → 一律走内存统一谓词。
+            // 原先按「有没有传 deptId」分成 SQL 直查与内存过滤两条路，而这两条路的
+            // 可见性口径不可能一致：SQL 直查那条既拦不住 private/specified 的收窄，
+            // 也拿不到跨部门的共享放大，total 还会与行数对不上。
+            // deptId 现在只是「在可见集合里再按一个部门筛」的普通条件，
+            // 不再前置判断「这个部门我不管辖就直接空页」——指定成员/全公司可见的
+            // 跨部门目标本来就该在选了那个部门时出现，它们对当前用户已经是被显式共享的。
+            // 前端每个列表页都先解析当前周期再带 cycleId 取数（见 regressions/pages spec），
+            // 所以这条路覆盖了普通账号的全部真实流量。
+            List<Long> collaboratorIds = scope.userId() == null
+                    ? List.of()
+                    : collaboratorRepository.selectObjectiveIdsByUserId(scope.userId());
+            return pageByReadability(pageNum, pageSize, cycleId, ownerId, deptId, status, keyword,
+                    scope, collaboratorIds);
         }
+        // 走到这里只剩两种情况：ALL 档位（超管，全量直查，可见性档位对它不构成限制），
+        // 以及 SELF / 「DEPT 但未选周期」——这两条继续走 SQL 收窄（见 selectPage 注释）。
         PageResult<FeOkrObjective> result = objectiveRepository.selectPage(pageNum, pageSize, cycleId, ownerId,
-                effectiveDeptId, status, keyword, scopeUserId, myCollaboratorObjectiveIds);
+                deptId, status, keyword, scopeUserId, myCollaboratorObjectiveIds);
         fillCollaborators(result.getRows());
         return result;
     }
@@ -328,20 +388,27 @@ public class ObjectiveApplicationService {
     }
 
     /**
-     * 按可见部门白名单在内存里分页。
+     * 按统一可读性谓词在内存里分页（DEPT 档位 + 带周期时的默认路径）。
      *
-     * <p>20261010-chenweihua：只在「DEPT 档位且调用方没指定单个部门」时走这条路。
-     * 为什么不下推成 SQL 的 {@code IN (多个部门)}：分页总数（total）必须与过滤后的
-     * 结果集一致，而 selectPage 的 total 是按未过滤条件算的，两者会对不上，
+     * <p>20261010-chenweihua：为什么不下推成 SQL 的 {@code IN (多个部门)}：分页总数（total）
+     * 必须与过滤后的结果集一致，而 selectPage 的 total 是按未过滤条件算的，两者会对不上，
      * 前端会看到「共 50 条但只有 3 行」。宁可多取一次内存分页，也不要一个自相矛盾的分页条。
+     *
+     * <p>20261110-chenweihua（需求 8）：可见性同理，而且更要命——它是一条 OR 上去的叠加条件
+     * （跨部门的共享）外加一条会盖掉部门放行的收窄条件，下推 SQL 就等于把 {@link #readableBy}
+     * 复制一遍到 Wrapper 里，两份判定必然漂移。
      */
-    private PageResult<FeOkrObjective> narrowPageByDepts(int pageNum, int pageSize, Long cycleId,
-                                                          Long ownerId, String status, String keyword,
+    private PageResult<FeOkrObjective> pageByReadability(int pageNum, int pageSize, Long cycleId,
+                                                          Long ownerId, Long deptId, String status, String keyword,
                                                           OkrDataScopeApplier scope,
                                                           Collection<Long> myCollaboratorObjectiveIds) {
+        Map<Long, List<Long>> subtreeCache = new HashMap<>();
         List<FeOkrObjective> visible = pageAllForScope(cycleId, ownerId, status, keyword).stream()
-                // 20261107-chenweihua：协作人与「可见部门」是并列关系，任一命中即可见
-                .filter(o -> scope.allowsDept(o.getDeptId()) || myCollaboratorObjectiveIds.contains(o.getId()))
+                // deptId 在这里是普通筛选条件（在已经可读的集合里再按部门筛），不是权限条件：
+                // 权限判定全部交给 readableBy。把它当权限条件重复判一次，
+                // 会让「指定成员可见 / 全公司可见」的跨部门目标在选了目标所属部门时反而消失。
+                .filter(o -> deptId == null || deptId.equals(o.getDeptId()))
+                .filter(o -> readableBy(o, scope, myCollaboratorObjectiveIds.contains(o.getId()), subtreeCache))
                 .toList();
         PageResult<FeOkrObjective> result = slice(visible, pageNum, pageSize);
         fillCollaborators(result.getRows());
@@ -377,6 +444,125 @@ public class ObjectiveApplicationService {
     /** 公开墙标记 */
     private boolean isPublic(FeOkrObjective o) {
         return "1".equals(o.getIsPublic());
+    }
+
+    /**
+     * 校验入参档位，未知码直接拒绝。
+     * 20261110-chenweihua：写入侧必须严（拼错的码落库后会变成「未声明」，
+     * 悄悄按既有口径放行，作者以为设成了「仅自己」）；读取侧必须宽（见 {@link #readableBy}）。
+     */
+    private ObjectiveVisibilityEnum assertVisibility(String code) {
+        ObjectiveVisibilityEnum parsed = ObjectiveVisibilityEnum.ofCode(code);
+        if (parsed == null) {
+            throw new ServiceException("可见性档位不合法：" + code);
+        }
+        return parsed;
+    }
+
+    /**
+     * 按档位落可见性，并同步 is_public。
+     *
+     * <p>20261110-chenweihua：<b>is_public 由档位反推，不留两个真源</b>。
+     * 之前公开墙只有 is_public 一列，加上档位后若两者各写各的，就会出现
+     * 「档位是 company、is_public 却是 1」——公开墙列表按 is_public 取数、
+     * 详情页按档位显示文案，同一条目标在两处说法不一。
+     * 迁移脚本已把存量 is_public='1' 的行标成 public_wall，因此这条反推
+     * 不会把任何存量目标从墙上摘下来。
+     */
+    private void applyVisibility(FeOkrObjective target, ObjectiveVisibilityEnum visibility) {
+        target.setVisibility(visibility.getCode());
+        target.setIsPublic(visibility.isPublicWall() ? "1" : "0");
+    }
+
+    /** 档位只能由作者（负责人或创建人）改，超管例外 */
+    private boolean canEditVisibility(FeOkrObjective objective, OkrDataScopeApplier scope) {
+        return scope.unlimited() || isAuthor(objective, scope.userId());
+    }
+
+    /** 是否作者本人（负责人或创建人） */
+    private boolean isAuthor(FeOkrObjective objective, Long userId) {
+        return userId != null
+                && (userId.equals(objective.getOwnerId()) || userId.equals(objective.getCreateBy()));
+    }
+
+    /**
+     * 目标可读性<b>统一谓词</b>：M10 数据权限 ∪ 需求 8 可见性档位。
+     *
+     * <p>20261110-chenweihua：<b>detail / listByCycle / page 三条读路径必须都走这里</b>。
+     * 三条路径各写一遍条件是数据权限最常见的失效方式——改了一处忘两处时，
+     * 表现为「列表里能看见、点进去报无权」，比看不见更让人困惑（既有注释也这么警告过）。
+     *
+     * <p><b>判定顺序（顺序本身就是结论，别调整）</b>：
+     * <ol>
+     *   <li><b>作者本人与超管恒可读</b>——放在最前面，且必须放在收窄档判定之前，
+     *       否则「仅自己可见」会把创建人自己挡在外面，他连「把档位改宽」这个入口都没了；</li>
+     *   <li><b>未声明档位（null / 未知码）走既有口径</b>，一条都不多放行、一条都不多屏蔽，
+     *       存量数据与既有单测行为保持原样；</li>
+     *   <li><b>收窄档</b>（private / specified）直接给出结论，不再叠加部门放行——
+     *       作者说「只给这几个人看」，被部门关系绕过就等于这个选项不存在；</li>
+     *   <li><b>叠加档</b>（dept / dept_sub / company / public_wall）是「既有口径 OR 本档受众」，
+     *       不关掉管辖关系：上级部门经理看下属部门的目标本来就天经地义，
+     *       不该被下属的一条设置屏蔽掉。</li>
+     * </ol>
+     *
+     * @param collaborator   当前用户是否在该目标的协作人/可见成员名单里
+     *                       （调用方按用户一次性取回集合，<b>不要逐行查库</b>）
+     * @param subtreeCache   「部门 → 本部门及下级」的请求内缓存，key 用目标归属部门；
+     *                       只有 dept_sub 档会用到它，一次请求内按 distinct 部门递归，勿逐行查库
+     */
+    private boolean readableBy(FeOkrObjective o, OkrDataScopeApplier scope, boolean collaborator,
+                               Map<Long, List<Long>> subtreeCache) {
+        if (isAuthor(o, scope.userId()) || scope.unlimited()) {
+            return true;
+        }
+        ObjectiveVisibilityEnum visibility = ObjectiveVisibilityEnum.ofCode(o.getVisibility());
+        if (visibility == null) {
+            return baseReadable(o, scope, collaborator);
+        }
+        return switch (visibility) {
+            case PRIVATE -> false;
+            // 指定成员：名单就是协作人，命中即可读；部门、公开墙一律不再绕过它
+            case SPECIFIED -> collaborator;
+            case DEPT -> baseReadable(o, scope, collaborator) || sameDept(o, scope);
+            case DEPT_SUB -> baseReadable(o, scope, collaborator)
+                    || visibleToMyDeptBranch(o, scope, subtreeCache);
+            // 全公司可见：任何登录用户可读。要求 userId 非空，是因为拿不到会话时
+            // 「全公司」没有意义，与 OkrDataScopeResolver 全线 fail-closed 的取向一致
+            case COMPANY, PUBLIC_WALL -> scope.userId() != null;
+        };
+    }
+
+    /**
+     * 既有口径（需求 8 之前的判定，一字不动地保留）：
+     * 公开墙 OR 部门命中数据权限 OR 负责人命中 OR 协作人命中。
+     */
+    private boolean baseReadable(FeOkrObjective o, OkrDataScopeApplier scope, boolean collaborator) {
+        return isPublic(o)
+                || scope.allowsDept(o.getDeptId())
+                || scope.allowsOwner(o.getOwnerId())
+                || collaborator;
+    }
+
+    /** dept 档：我是不是目标所在部门的人（按「点」判，不是按子树判） */
+    private boolean sameDept(FeOkrObjective o, OkrDataScopeApplier scope) {
+        Long loginDeptId = scope.loginDeptId();
+        return loginDeptId != null && loginDeptId.equals(o.getDeptId());
+    }
+
+    /**
+     * dept_sub 档：我的部门在不在目标所属部门的子树里
+     * （等价于「目标所在部门及其下级」这个受众集合包含我）。
+     */
+    private boolean visibleToMyDeptBranch(FeOkrObjective o, OkrDataScopeApplier scope,
+                                          Map<Long, List<Long>> subtreeCache) {
+        Long loginDeptId = scope.loginDeptId();
+        Long rowDeptId = o.getDeptId();
+        if (loginDeptId == null || rowDeptId == null) {
+            return false;
+        }
+        // 按 distinct 归属部门缓存子树：一个周期里通常只有几个部门，逐行递归查库就是 N+1
+        return subtreeCache.computeIfAbsent(rowDeptId, dataScopeResolver::resolveDeptSubtree)
+                .contains(loginDeptId);
     }
 
     /** 逻辑删除 */

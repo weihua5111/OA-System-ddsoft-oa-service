@@ -31,17 +31,45 @@ final class Scopes {
 
     /** 全公司可见（ALL 档位）。写路径测试的常规前提 */
     static OkrDataScopeResolver permissive() {
-        return new FixedResolver(OkrDataScopeEnum.ALL, List.of(), null, null);
+        return new FixedResolver(OkrDataScopeEnum.ALL, List.of(), null, null, Map.of());
     }
 
     /** 指定可见部门（DEPT 档位），并指定当前用户与所属部门 */
     static OkrDataScopeResolver forDept(List<Long> visibleDeptIds, Long userId, Long deptId) {
-        return new FixedResolver(OkrDataScopeEnum.DEPT, visibleDeptIds, userId, deptId);
+        return new FixedResolver(OkrDataScopeEnum.DEPT, visibleDeptIds, userId, deptId, Map.of());
+    }
+
+    /**
+     * DEPT 档位 + 完整部门树，用于测目标可见性的 {@code dept} / {@code dept_sub} 两档。
+     *
+     * <p>20261110-chenweihua（需求 8）：这两档要问「目标所在部门的子树里有没有我」，
+     * 而上面 {@link #forDept} 只给一份扁平的可见部门白名单、子树端口是空实现，
+     * 于是那两条判定永远走「不放行」分支，放大语义测不到。
+     * 本方法按 {@code deptTrees} 同时给出白名单与子树，两者取自同一份映射，
+     * 不会出现「白名单说有 A 部门、子树却查不到 A」这种真实环境里不存在的矛盾前提。
+     *
+     * @param userId    当前登录用户
+     * @param deptId    当前登录人所在部门（子树的根）
+     * @param deptTrees 「部门 → 本部门及下级」的固定映射
+     */
+    static OkrDataScopeResolver forDeptTree(Long userId, Long deptId, Map<Long, List<Long>> deptTrees) {
+        return new FixedResolver(OkrDataScopeEnum.DEPT,
+                deptTrees.getOrDefault(deptId, List.of()), userId, deptId, deptTrees);
     }
 
     /** 仅本人（SELF 档位） */
     static OkrDataScopeResolver forUser(Long userId) {
-        return new FixedResolver(OkrDataScopeEnum.SELF, List.of(), userId, null);
+        return forUser(userId, null);
+    }
+
+    /**
+     * 仅本人（SELF 档位），并指定所在部门。
+     *
+     * <p>20261110-chenweihua：个人视图里「仅本部门可见」的目标属于作者主动共享，
+     * 要能判部门叠加，所以 SELF 也得带上 loginDeptId。
+     */
+    static OkrDataScopeResolver forUser(Long userId, Long deptId) {
+        return new FixedResolver(OkrDataScopeEnum.SELF, List.of(), userId, deptId, Map.of());
     }
 
     /**
@@ -49,7 +77,7 @@ final class Scopes {
      * 这不是「配置错误」，而是「账号未分配部门」这个真实可达的状态。
      */
     static OkrDataScopeResolver deptUnresolvable(Long userId) {
-        return new FixedResolver(OkrDataScopeEnum.DEPT, List.of(), userId, null);
+        return new FixedResolver(OkrDataScopeEnum.DEPT, List.of(), userId, null, Map.of());
     }
 
     /**
@@ -65,8 +93,12 @@ final class Scopes {
         private final Long userId;
         private final Long deptId;
 
-        private FixedResolver(OkrDataScopeEnum scope, List<Long> visibleDeptIds, Long userId, Long deptId) {
-            super(NO_OP_DEPT_SCOPE);
+        private FixedResolver(OkrDataScopeEnum scope, List<Long> visibleDeptIds, Long userId, Long deptId,
+                              Map<Long, List<Long>> deptTrees) {
+            // 20261110-chenweihua（需求 8）：子树查询走真实父类的 resolveDeptSubtree，
+            // 只有端口实现被替换成给定映射，这样「递归失败返回空集合、按不放行处理」
+            // 这条 fail-closed 口径仍然是真实代码在守，而不是测试自己绕开。
+            super(new FixedDeptScope(deptTrees));
             this.scope = scope;
             this.visibleDeptIds = List.copyOf(visibleDeptIds);
             this.userId = userId;
@@ -77,8 +109,11 @@ final class Scopes {
         public org.flowengine.okr.application.support.OkrDataScopeFilter resolve(OkrDataScopeEnum ignored) {
             return switch (scope) {
                 case ALL -> org.flowengine.okr.application.support.OkrDataScopeFilter.all();
-                case SELF -> org.flowengine.okr.application.support.OkrDataScopeFilter.self(userId);
-                case DEPT -> org.flowengine.okr.application.support.OkrDataScopeFilter.dept(visibleDeptIds, userId);
+                // DEPT / SELF 都带上 deptId 作 loginDeptId：可见性的部门两档判的是「登录人
+                // 自己那个部门」，漏传就等于所有部门叠加档都不生效，测试会以为放大语义没实现
+                case SELF -> org.flowengine.okr.application.support.OkrDataScopeFilter.self(userId, deptId);
+                case DEPT -> org.flowengine.okr.application.support.OkrDataScopeFilter
+                        .dept(visibleDeptIds, userId, deptId);
             };
         }
 
@@ -88,18 +123,28 @@ final class Scopes {
         }
     }
 
-    /** 测试不查库，部门解析端口给个空实现 */
-    private static final OkrDeptScopeRepository NO_OP_DEPT_SCOPE = new OkrDeptScopeRepository() {
+    /**
+     * 部门解析端口替身：按给定映射回答「本部门及下级」，不查库。
+     *
+     * <p>20261010-chenweihua：早期版本这里恒返回空集合，因为当时没有测试需要子树。
+     * 空实现对 {@code forDept} 那类「白名单直接给定」的用例仍然够用（映射为空即等价于旧行为）。
+     */
+    private record FixedDeptScope(Map<Long, List<Long>> trees) implements OkrDeptScopeRepository {
+
+        private FixedDeptScope {
+            trees = Map.copyOf(trees);
+        }
+
         @Override
         public List<Long> resolveDeptIds(Long deptId) {
-            return List.of();
+            return deptId == null ? List.of() : trees.getOrDefault(deptId, List.of());
         }
 
         @Override
         public Map<Long, String> mapNames(Collection<Long> deptIds) {
             return Map.of();
         }
-    };
+    }
 
     /**
      * 空实现的目标仓库，供「本类不关心目标」的服务构造使用。
