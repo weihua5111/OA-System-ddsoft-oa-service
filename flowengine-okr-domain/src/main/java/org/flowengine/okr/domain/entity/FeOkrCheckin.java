@@ -34,6 +34,17 @@ public class FeOkrCheckin implements Serializable {
 
     private Long keyResultId;
 
+    /**
+     * 本次打卡支撑的计划；NULL 表示只报到 KR。
+     * 开发时间：2026-11-10 作者：chenweihua ——「KR 有打卡要关联计划任务」：
+     * 该 KR 一旦上了计划层，打卡就必须报到具体计划，否则「进度到 60%」
+     * 依然说不清是哪条计划推进的。无计划的 KR（历史数据）不受影响。
+     */
+    private Long planId;
+
+    /** 本次打卡支撑的任务，须已关联到 planId；可空 */
+    private Long taskId;
+
     private Long objectiveId;
 
     private Long cycleId;

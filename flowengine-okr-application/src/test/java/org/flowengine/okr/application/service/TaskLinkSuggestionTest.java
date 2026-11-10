@@ -1,5 +1,6 @@
 package org.flowengine.okr.application.service;
 
+import org.flowengine.okr.application.support.OkrTestPlanRepos;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.domain.gateway.OkrTaskBriefDTO;
@@ -60,7 +61,7 @@ class TaskLinkSuggestionTest {
         // 20261010-chenweihua：本类测关联语义与红线（任务完成率不得回流 KR），
         // 数据权限不参与，故传空目标仓库 + ALL 档位；权限接线由 TaskLinkDataScopeTest 覆盖。
         service = new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,
-                Scopes.noObjectives(), Scopes.permissive());
+                Scopes.noObjectives(), Scopes.permissive(), OkrTestPlanRepos.noPlans());
 
         krRepo.store(new FeOkrKeyResult().setId(200L)
                 .setObjectiveId(300L).setCycleId(100L).setOwnerId(1L)

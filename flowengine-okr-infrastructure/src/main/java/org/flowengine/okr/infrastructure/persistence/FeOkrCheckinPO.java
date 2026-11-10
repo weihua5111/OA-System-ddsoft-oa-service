@@ -28,6 +28,15 @@ public class FeOkrCheckinPO {
 
     private Long keyResultId;
 
+    /**
+     * 打卡支撑的计划 / 任务。
+     * 开发时间：2026-11-10 作者：chenweihua ——「KR 有打卡要关联计划任务」。
+     * plan_id 为 NULL 表示只报到 KR（历史数据与无计划 KR 兼容）。
+     */
+    private Long planId;
+
+    private Long taskId;
+
     private Long objectiveId;
 
     private Long cycleId;

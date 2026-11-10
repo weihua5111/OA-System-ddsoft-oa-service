@@ -138,6 +138,10 @@ public class OkrTaskGatewayImpl implements OkrTaskGateway {
         dto.setProgress(po.getProgress());
         dto.setOwnerId(po.getOwnerId());
         dto.setDueDate(po.getDueDate());
+        // 20261110-chenweihua：计划树要任务的排期区间。plan_end 缺位时回落 due_date，
+        // 是因为任务域允许只填截止日不填排期，此时截止日就是它能给出的最晚日期。
+        dto.setStartDate(po.getPlanStart());
+        dto.setEndDate(po.getPlanEnd() != null ? po.getPlanEnd() : po.getDueDate());
         dto.setCompleteTime(po.getCompleteTime());
         dto.setFinished(isFinished(po.getStatus()));
         dto.setOverdue(isOverdue(po, now));

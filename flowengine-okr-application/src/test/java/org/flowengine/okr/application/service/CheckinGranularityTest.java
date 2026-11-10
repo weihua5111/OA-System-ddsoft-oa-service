@@ -1,6 +1,7 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.application.support.OkrTestPlanRepos;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
@@ -59,8 +60,10 @@ class CheckinGranularityTest {
         krRepo = new StubKeyResultRepository();
         StubCycleRepository cycleRepo = new StubCycleRepository();
         // 数据权限不参与本类用例，注入 ALL 档位；接线由 CheckinTaskInterventionDataScopeTest 覆盖
+        // 20261110-chenweihua：计划层空桩，本类不涉及「打卡关联计划」
         service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
-                new StubObjectiveRepository(), Scopes.permissive());
+                new StubObjectiveRepository(), Scopes.permissive(),
+                OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks());
 
         cycleRepo.store(new FeOkrCycle().setId(CYCLE_ID)
                 .setStartDate(LocalDate.of(2026, 1, 5))

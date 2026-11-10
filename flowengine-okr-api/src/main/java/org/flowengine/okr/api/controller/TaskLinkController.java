@@ -102,12 +102,17 @@ public class TaskLinkController {
      * 一键拆解：把 KR 拆成若干任务，建在任务域并自动挂回本 KR（M11）。
      * 20261010-chenweihua：这是 OKR 侧唯一向任务域写入的端点，因此单独用 :link 权限
      * （不是 :list）——能看不能建的角色不应拿到它。
+     *
+     * <p>20261110-chenweihua：planId 可选——给了就把任务建在该计划下（关联行写 plan_id），
+     * 不传即老口径「任务只挂 KR」，历史页面与定时任务一行都不用改；
+     * 给了但不属于本 KR 时由服务层拒绝，否则任务会落到另一棵计划树的分支里。
      */
     @SaCheckPermission("okr:link:link")
     @PostMapping("/decompose")
     public R<List<Long>> decompose(@RequestParam Long keyResultId,
+                                   @RequestParam(required = false) Long planId,
                                    @RequestBody List<OkrTaskCreateCmd> cmds) {
-        return R.ok(taskLinkService.decompose(keyResultId, cmds));
+        return R.ok(taskLinkService.decompose(keyResultId, planId, cmds));
     }
 
     /**

@@ -50,6 +50,12 @@ public class OkrChangeRecorder {
     public static final String TYPE_CYCLE = "cycle";
     public static final String TYPE_OBJECTIVE = "objective";
     public static final String TYPE_KEY_RESULT = "key_result";
+    /**
+     * 计划层留痕类型。
+     * 开发时间：2026-11-10 作者：chenweihua —— 与 fe_okr_change_log.target_type 的取值口径一致，
+     * 变更页按 target_type 筛选，缺了这个常量计划改动就没有归属可查。
+     */
+    public static final String TYPE_PLAN = "plan";
     public static final String TYPE_BLOCKER = "blocker";
     public static final String TYPE_SCORE = "score";
 

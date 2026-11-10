@@ -52,7 +52,7 @@ public class ChangeLogApplicationService {
      * 20261010-chenweihua：白名单而非自由字符串——留痕要支持「查这个目标的所有变更」，
      * 自由字符串下「objective」「okr_objective」「O」三种写法会让查询必然漏数据。
      */
-    private static final Set<String> TARGET_TYPES = Set.of("cycle", "objective", "key_result", "score", "blocker");
+    private static final Set<String> TARGET_TYPES = Set.of("cycle", "objective", "key_result", "plan", "score", "blocker");
 
     /** change_reason 列宽（varchar(512)），见 {@link #clamp} */
     private static final int REASON_MAX_LENGTH = 512;

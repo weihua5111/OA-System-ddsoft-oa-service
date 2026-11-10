@@ -8,6 +8,8 @@ import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.entity.FeOkrPlan;
+import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.domain.enums.ConfidenceEnum;
@@ -56,6 +58,13 @@ public class CheckinApplicationService {
     private final FeOkrKeyResultRepository keyResultRepository;
     private final org.flowengine.okr.domain.repository.FeOkrObjectiveRepository objectiveRepository;
     private final org.flowengine.okr.application.support.OkrDataScopeResolver dataScopeResolver;
+    /**
+     * 计划仓储 + 任务关联仓储，仅 submit 的「打卡关联计划任务」校验用。
+     * 开发时间：2026-11-10 作者：chenweihua —— 刻意追加在字段末尾，
+     * 让三处既有手写构造点只需各补两个实参。
+     */
+    private final org.flowengine.okr.domain.repository.FeOkrPlanRepository planRepository;
+    private final org.flowengine.okr.domain.repository.FeOkrTaskLinkRepository taskLinkRepository;
 
     /**
      * 日打卡占位周次。20261110-chenweihua：cycle_week 列是 NOT NULL DEFAULT 0，
@@ -76,6 +85,9 @@ public class CheckinApplicationService {
      * 日历铺格、漏填提醒、最新信心度三处存量逻辑都按 cycle_week 取数——日卡一旦
      * 带上真实周次，就会出现「打了 5 张日卡却被判定为本周已汇报、日历第 3 周
      * 显示成某张日卡的值」，而这两类口径在产品上是明确不重复的。
+     *
+     * <p>20261110-chenweihua：新增「打卡关联计划任务」校验（{@link #assertPlanTaskMatched}）——
+     * KR 一旦上了计划层，打卡就必须说明推进的是哪条计划/任务；没有计划的历史 KR 不受影响。
      */
     @Transactional(rollbackFor = Exception.class)
     public Long submit(FeOkrCheckin checkin) {
@@ -100,6 +112,8 @@ public class CheckinApplicationService {
         if (kr == null) {
             throw new ServiceException("关键结果不存在或已删除");
         }
+        // 20261110-chenweihua：五级结构下「打卡要关联计划任务」，见方法注释
+        assertPlanTaskMatched(checkin, kr);
 
         FeOkrCycle cycle = requireCycle(kr.getCycleId(), checkin.getCycleWeek());
         // 归档周期是只读快照：允许补卡会让已封存的评分与排名发生变动
@@ -160,6 +174,50 @@ public class CheckinApplicationService {
             backfillKeyResult(kr, checkin.getCurrentValue());
         }
         return id;
+    }
+
+    /**
+     * 打卡关联计划/任务的归属校验（20261110-chenweihua）。
+     *
+     * <p>产品规则：「kr 有打卡要关联计划任务」。落地为三条判据：
+     * <ol>
+     *   <li><b>该 KR 下已有计划 → 打卡必须选计划</b>（用 countByKrId 判定）。
+     *       没有计划的历史 KR 完全不受影响，老打卡入口的行为一字不变。</li>
+     *   <li><b>给了计划 → 计划必须属于这个 KR</b>。选错 KR 的计划会让周报按计划聚合时
+     *       把进展记到别人的分支下。</li>
+     *   <li><b>给了任务 → 任务必须关联到这个 KR，且关联行就挂在所选计划下</b>
+     *       （未选计划时只要求挂到 KR）。否则「这条打卡推进了哪个计划」在库里对不上。</li>
+     * </ol>
+     *
+     * <p>刻意只在 {@code submit} 校验，不在 {@code updateCurrentValue} 上补——
+     * 修正是改读数，不是重新汇报一次归属；给历史记录硬塞计划归属反而会让
+     * 已归档的周报口径发生漂移。
+     */
+    private void assertPlanTaskMatched(FeOkrCheckin checkin, FeOkrKeyResult kr) {
+        Long planId = checkin.getPlanId();
+        Long taskId = checkin.getTaskId();
+        if (planId == null && planRepository.countByKrId(kr.getId()) > 0) {
+            throw new ServiceException("本次打卡请选择对应的计划");
+        }
+        if (planId != null) {
+            FeOkrPlan plan = planRepository.findById(planId);
+            if (plan == null) {
+                throw new ServiceException("计划不存在或已删除");
+            }
+            if (!kr.getId().equals(plan.getKrId())) {
+                throw new ServiceException("计划不属于该关键结果，请重新选择");
+            }
+        }
+        if (taskId == null) {
+            return;
+        }
+        FeOkrTaskLink link = taskLinkRepository.selectByKrAndTask(kr.getId(), taskId);
+        if (link == null) {
+            throw new ServiceException("打卡关联的任务未挂在该关键结果下，请重新选择");
+        }
+        if (planId != null && !planId.equals(link.getPlanId())) {
+            throw new ServiceException("所选任务不属于该计划，请重新选择");
+        }
     }
 
     /**

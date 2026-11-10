@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.okr.application.cmd.OkrPlanCmd;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
@@ -49,6 +50,12 @@ public class KeyResultApplicationService {
     private final FeOkrCycleRepository cycleRepository;
     private final OkrDataScopeResolver dataScopeResolver;
     private final OkrChangeRecorder changeRecorder;
+    /**
+     * 计划层服务，仅 createWithPlans 用。
+     * 开发时间：2026-11-10 作者：chenweihua —— 依赖方向是 KR → 计划；计划服务反过来
+     * 不依赖本类（它按 KR 主键自己判可读），所以不会成环。
+     */
+    private final PlanApplicationService planApplicationService;
 
     /**
      * 创建 KR。
@@ -100,6 +107,34 @@ public class KeyResultApplicationService {
         Long id = keyResultRepository.insert(kr);
         // M7 自动留痕：新建只有一侧有值，原因没给就记「新建」
         changeRecorder.recordCreate(OkrChangeRecorder.TYPE_KEY_RESULT, id, kr.getCycleId(), kr, null);
+        return id;
+    }
+
+    /**
+     * KR 带计划原子创建（20261110-chenweihua）。
+     *
+     * <p>产品规则：「新建 KR 时必需一起建计划，每条计划至少一条支撑任务，至少一项计划与一项任务」。
+     * 之所以在同一事务里做完 建 KR → 建计划 → 建任务 → 写关联，而不是让前端串行发四个请求：
+     * 前端发到一半失败就会留下「有 KR 没计划」或「有计划没任务」的半成品，
+     * 而这两条恰好是规则要禁止的状态，事后没有任何地方能自动补出来。
+     *
+     * <p>老的 {@link #create(FeOkrKeyResult)} 一个校验都没加——目标内联建 KR、
+     * 复制周期等既有链路都还在按「只建 KR」用，规则只约束新的组合入口。
+     *
+     * @param kr    待建的关键结果
+     * @param plans 计划列表，每条计划自带 tasks（支撑任务）
+     * @return 新建 KR 的主键
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long createWithPlans(FeOkrKeyResult kr, List<OkrPlanCmd> plans) {
+        if (plans == null || plans.isEmpty()) {
+            throw new ServiceException("关键结果至少需要一个计划");
+        }
+        // create 的 kr 已带 objectiveId/cycleId/ownerId（前面各断言已校验并回填），计划层直接继承，不再回查
+        Long id = create(kr);
+        for (OkrPlanCmd plan : plans) {
+            planApplicationService.createPlanWithTasks(kr, plan);
+        }
         return id;
     }
 

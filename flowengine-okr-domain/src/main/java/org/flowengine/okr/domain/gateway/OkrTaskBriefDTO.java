@@ -39,7 +39,24 @@ public class OkrTaskBriefDTO implements Serializable {
 
     private String ownerName;
 
+    /**
+     * 计划开始时间（collab_task.plan_start）。
+     * 开发时间：2026-11-10 作者：chenweihua —— OKR 树要按计划→任务排展示顺序，
+     * 只用 dueDate 不够：一条计划下的任务往往同一天截止，起点才是它们的先后依据。
+     * 刻意补在本 DTO 上而不是新建第二个投影：两个只读视图迟早会各自漂移。
+     */
+    private LocalDateTime startDate;
+
     private LocalDateTime dueDate;
+
+    /**
+     * 计划结束时间（collab_task.plan_end）。
+     * 开发时间：2026-11-10 作者：chenweihua —— OKR 计划树要展示任务的排期区间，
+     * 排期（plan_end）与考核口径的截止日（due_date）在任务域是两列，
+     * 刻意不复用 dueDate：把两者的回落逻辑塞进 dueDate 会静默改变现有页面的截止日含义。
+     * 网关侧按「plan_end 优先、缺则 due_date」投影，OKR 侧不再判空。
+     */
+    private LocalDateTime endDate;
 
     private LocalDateTime completeTime;
 

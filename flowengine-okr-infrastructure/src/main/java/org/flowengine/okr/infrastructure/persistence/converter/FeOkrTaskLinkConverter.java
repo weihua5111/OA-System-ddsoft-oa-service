@@ -20,6 +20,7 @@ public final class FeOkrTaskLinkConverter {
         FeOkrTaskLink entity = new FeOkrTaskLink();
         entity.setId(po.getId());
         entity.setKeyResultId(po.getKeyResultId());
+        entity.setPlanId(po.getPlanId());
         entity.setObjectiveId(po.getObjectiveId());
         entity.setCycleId(po.getCycleId());
         entity.setTaskId(po.getTaskId());
@@ -43,6 +44,7 @@ public final class FeOkrTaskLinkConverter {
         FeOkrTaskLinkPO po = new FeOkrTaskLinkPO();
         po.setId(entity.getId());
         po.setKeyResultId(entity.getKeyResultId());
+        po.setPlanId(entity.getPlanId());
         po.setObjectiveId(entity.getObjectiveId());
         po.setCycleId(entity.getCycleId());
         po.setTaskId(entity.getTaskId());

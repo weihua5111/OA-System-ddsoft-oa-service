@@ -26,6 +26,12 @@ public class FeOkrTaskLinkPO {
 
     private Long keyResultId;
 
+    /**
+     * 任务支撑的计划，NULL 表示仅挂 KR（历史数据兼容）。
+     * 开发时间：2026-11-10 作者：chenweihua
+     */
+    private Long planId;
+
     private Long objectiveId;
 
     private Long cycleId;

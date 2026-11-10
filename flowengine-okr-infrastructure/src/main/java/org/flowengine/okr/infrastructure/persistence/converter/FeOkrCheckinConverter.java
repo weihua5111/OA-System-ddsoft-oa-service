@@ -20,6 +20,8 @@ public final class FeOkrCheckinConverter {
         FeOkrCheckin entity = new FeOkrCheckin();
         entity.setId(po.getId());
         entity.setKeyResultId(po.getKeyResultId());
+        entity.setPlanId(po.getPlanId());
+        entity.setTaskId(po.getTaskId());
         entity.setObjectiveId(po.getObjectiveId());
         entity.setCycleId(po.getCycleId());
         entity.setCycleWeek(po.getCycleWeek());
@@ -48,6 +50,8 @@ public final class FeOkrCheckinConverter {
         FeOkrCheckinPO po = new FeOkrCheckinPO();
         po.setId(entity.getId());
         po.setKeyResultId(entity.getKeyResultId());
+        po.setPlanId(entity.getPlanId());
+        po.setTaskId(entity.getTaskId());
         po.setObjectiveId(entity.getObjectiveId());
         po.setCycleId(entity.getCycleId());
         po.setCycleWeek(entity.getCycleWeek());

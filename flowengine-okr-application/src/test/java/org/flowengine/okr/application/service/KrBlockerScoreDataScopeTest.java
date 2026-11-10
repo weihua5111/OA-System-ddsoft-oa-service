@@ -321,7 +321,8 @@ class KrBlockerScoreDataScopeTest {
         }
 
         private KeyResultApplicationService krService() {
-            return new KeyResultApplicationService(krRepo, objectiveRepo, cycleRepo, resolver, silentRecorder());
+            // 计划层服务传 null：本夹具只跑数据范围断言，不调 createWithPlans
+            return new KeyResultApplicationService(krRepo, objectiveRepo, cycleRepo, resolver, silentRecorder(), null);
         }
 
         private BlockerApplicationService blockerService() {

@@ -78,6 +78,24 @@ public class KeyResultController {
         return R.ok(keyResultService.create(toEntity(cmd)));
     }
 
+    /**
+     * KR 带计划原子创建（五级结构「周期 → 目标 → KR → 计划 → 任务」的整树写入入口）。
+     *
+     * <p>20261110-chenweihua：body 就是普通 KeyResultCmd，额外带 plans[]，
+     * 每条计划再自带 tasks[]（至少一条）。计划里的 krId 不用传——由刚落库的这条 KR 决定，
+     * 传了也被忽略，免得前端拼出一条和 KR 不同周期/不同目标的计划，
+     * 那种数据在树上按 kr_id 聚合时会显示成另一条 KR 的分支。
+     *
+     * <p>权限沿用 okr:keyResult:add：这是 KR 的创建入口之一，
+     * 单独发一个 plan 权限会让「能建 KR 的人建不出合规的 KR」。
+     * 老 /create 一字未改：目标内联建 KR、复制周期等既有链路仍按「只建 KR」用。
+     */
+    @SaCheckPermission("okr:keyResult:add")
+    @PostMapping("/createWithPlan")
+    public R<Long> createWithPlan(@RequestBody KeyResultCmd cmd) {
+        return R.ok(keyResultService.createWithPlans(toEntity(cmd), cmd.getPlans()));
+    }
+
     /** 修改 KR */
     @SaCheckPermission("okr:keyResult:edit")
     @PostMapping("/update")

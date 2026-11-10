@@ -1,6 +1,7 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.application.support.OkrTestPlanRepos;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
@@ -287,13 +288,14 @@ class CheckinTaskInterventionDataScopeTest {
         }
 
         CheckinApplicationService checkinService() {
+            // 20261110-chenweihua：计划层空桩——本类测数据范围，不带计划，新校验不触发
             return new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
-                    objRepo, resolver);
+                    objRepo, resolver, OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks());
         }
 
         TaskLinkApplicationService taskLinkService() {
             return new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,
-                    objRepo, resolver);
+                    objRepo, resolver, OkrTestPlanRepos.noPlans());
         }
 
         MidTermInterventionService interventionService() {

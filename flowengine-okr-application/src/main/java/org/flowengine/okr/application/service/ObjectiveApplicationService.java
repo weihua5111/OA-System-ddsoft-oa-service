@@ -279,6 +279,25 @@ public class ObjectiveApplicationService {
     }
 
     /**
+     * 单个目标在当前登录人可见范围内吗——{@link #detail} 那道拦截的谓词版，只给布尔、不抛异常。
+     *
+     * <p>20261110-chenweihua：计划层（{@code PlanApplicationService}）按 KR 反查「所属目标可不可见」
+     * 时需要这个答案。六档可见性只应有一处实现，所以这里只是把已有的私有谓词 {@code readableBy}
+     * 开一个只读入口，而不是在别的服务里再抄一份判定。
+     *
+     * <p>{@code subtreeCache} 传空表：单条目标最多一次部门子树递归，而这个入口只在
+     * 计划的写路径（新建/编辑/删除）上被调用，不是列表热路径。
+     */
+    public boolean readable(FeOkrObjective objective, OkrDataScopeApplier scope) {
+        if (objective == null) {
+            return false;
+        }
+        boolean collaborator = scope.userId() != null
+                && collaboratorRepository.exists(objective.getId(), scope.userId());
+        return readableBy(objective, scope, collaborator, new HashMap<>());
+    }
+
+    /**
      * 查对齐树（某周期全量目标，按父子装配）。
      * 20261010-chenweihua：一次取回整个周期再在内存装配，避免逐层查库的 N+1。
      *

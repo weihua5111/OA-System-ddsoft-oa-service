@@ -4,11 +4,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
+import org.flowengine.okr.domain.entity.FeOkrPlan;
 import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.domain.gateway.OkrTaskBriefDTO;
 import org.flowengine.okr.domain.gateway.OkrTaskCreateCmd;
 import org.flowengine.okr.domain.gateway.OkrTaskGateway;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.flowengine.okr.domain.repository.FeOkrPlanRepository;
 import org.flowengine.okr.domain.repository.FeOkrTaskLinkRepository;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
@@ -51,6 +53,29 @@ public class TaskLinkApplicationService {
     private final OkrTaskGateway okrTaskGateway;
     private final org.flowengine.okr.domain.repository.FeOkrObjectiveRepository objectiveRepository;
     private final org.flowengine.okr.application.support.OkrDataScopeResolver dataScopeResolver;
+    /**
+     * 计划仓储，仅用于校验关联行的 plan_id 归属。
+     * 开发时间：2026-11-10 作者：chenweihua —— 刻意放在字段列表末尾，
+     * 让既有构造点只需追加一个实参（单测里大量手写 new 本类）。
+     */
+    private final FeOkrPlanRepository planRepository;
+
+    /**
+     * 断言计划确实挂在指定的 KR 下，否则抛异常。
+     *
+     * <p>20261110-chenweihua：plan_id 是关联行上的新列，前端一旦把别的 KR 的计划 id 传过来，
+     * 这条任务就会出现在另一棵计划树的分支里——而 KR 层统计（按 kr_id 聚合）永远看不到它，
+     * 表现为「任务明明存在却哪儿都不显示」，排查代价极高。归属只能在写入前一次判死。
+     */
+    private void assertPlanBelongsToKr(Long planId, Long keyResultId) {
+        FeOkrPlan plan = planRepository.findById(planId);
+        if (plan == null) {
+            throw new ServiceException("计划不存在或已删除");
+        }
+        if (!plan.getKrId().equals(keyResultId)) {
+            throw new ServiceException("计划不属于该关键结果，请重新选择");
+        }
+    }
 
     /**
      * 断言某 KR 在当前可见范围内，否则抛异常。
@@ -110,6 +135,10 @@ public class TaskLinkApplicationService {
         FeOkrKeyResult kr = keyResultRepository.selectById(link.getKeyResultId());
         if (kr == null) {
             throw new ServiceException("关键结果不存在或已删除");
+        }
+        // 20261110-chenweihua：plan_id 可空（老口径「任务只挂 KR」），但一旦给了就必须同属这个 KR
+        if (link.getPlanId() != null) {
+            assertPlanBelongsToKr(link.getPlanId(), link.getKeyResultId());
         }
         // 标题快照仅用于失败定位，不落库（见下方说明）
         link.setTaskTitleSnapshot(resolveTitle(link.getTaskId()));
@@ -245,6 +274,19 @@ public class TaskLinkApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public List<Long> decompose(Long keyResultId, List<OkrTaskCreateCmd> cmds) {
+        return decompose(keyResultId, null, cmds);
+    }
+
+    /**
+     * 一键拆解并落到指定计划下（20261110-chenweihua）。
+     *
+     * <p>planId 为空即老口径「任务只挂 KR」。它是这次五级结构里唯一让关联行
+     * 有意义分组的字段：没有它，「每个计划要有具体的支撑任务」只能靠前端自己在内存里分组。
+     *
+     * @param planId 所属计划，必须与 keyResultId 同属一个 KR
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public List<Long> decompose(Long keyResultId, Long planId, List<OkrTaskCreateCmd> cmds) {
         if (keyResultId == null) {
             throw new ServiceException("关键结果 id 不能为空");
         }
@@ -254,6 +296,9 @@ public class TaskLinkApplicationService {
         FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
         if (kr == null) {
             throw new ServiceException("关键结果不存在或已删除");
+        }
+        if (planId != null) {
+            assertPlanBelongsToKr(planId, keyResultId);
         }
         // 先做完整校验，再动任务域（见方法注释 ①）
         for (int i = 0; i < cmds.size(); i++) {
@@ -282,7 +327,7 @@ public class TaskLinkApplicationService {
                 // continue 会让用户看到「拆解成功」却少挂一个任务，且没有任何线索
                 throw new ServiceException("任务创建失败，未返回任务 id：第 " + (i + 1) + " 个");
             }
-            linkIds.add(linkInternal(keyResultId, taskId, kr, cmds.get(i).getTitle()));
+            linkIds.add(linkInternal(keyResultId, planId, taskId, kr, cmds.get(i).getTitle()));
         }
         log.info("一键拆解完成：kr={}, 任务数={}", keyResultId, linkIds.size());
         return linkIds;
@@ -299,7 +344,7 @@ public class TaskLinkApplicationService {
      * <p>其余处理与 {@link #link} 完全一致：归属继承 KR + 重复校验，
      * 保证走这条路建出来的关联行与手动挂载的形状一模一样。
      */
-    private Long linkInternal(Long keyResultId, Long taskId, FeOkrKeyResult kr, String title) {
+    private Long linkInternal(Long keyResultId, Long planId, Long taskId, FeOkrKeyResult kr, String title) {
         FeOkrTaskLink exist = taskLinkRepository.selectByKrAndTask(keyResultId, taskId);
         if (exist != null) {
             // 同一次拆解里出现重复任务（用户填了两行一样的标题）时，任务域会建出两个任务，
@@ -310,6 +355,7 @@ public class TaskLinkApplicationService {
         FeOkrTaskLink link = new FeOkrTaskLink()
                 .setKeyResultId(keyResultId)
                 .setTaskId(taskId)
+                .setPlanId(planId)
                 .setObjectiveId(kr.getObjectiveId())
                 .setCycleId(kr.getCycleId())
                 .setLinkType("support")

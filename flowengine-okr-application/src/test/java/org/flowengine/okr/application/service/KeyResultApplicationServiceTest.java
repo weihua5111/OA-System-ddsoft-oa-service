@@ -73,8 +73,10 @@ class KeyResultApplicationServiceTest {
         // 20261010-chenweihua：本类测的是 KR 写路径（进度三值推算、任务完成≠KR 达成），
         // 数据权限不该干扰它们，故注入 ALL 档位的 Resolver——相当于「有全公司权限的人」。
         // 数据权限自身的接线由 KeyResultDataScopeTest 单独覆盖。
+        // 最后一个参数是计划层服务，只有 createWithPlans 会用到，本类用例不触达，
+        // 故传 null（带计划创建的用例见 PlanApplicationServiceTest）。
         service = new KeyResultApplicationService(krRepository, objectiveRepository, cycleRepository,
-                Scopes.permissive(), changeTrace.recorder());
+                Scopes.permissive(), changeTrace.recorder(), null);
     }
 
     /** 静态桩必须逐条用例关闭，否则会泄漏到同一次构建里的其它测试类 */

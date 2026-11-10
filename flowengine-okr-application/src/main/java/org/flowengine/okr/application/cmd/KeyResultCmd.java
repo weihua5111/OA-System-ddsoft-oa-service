@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * 关键结果创建/更新入参。
@@ -45,4 +46,11 @@ public class KeyResultCmd implements Serializable {
     private BigDecimal weight;
 
     private Integer sortOrder;
+
+    /**
+     * 计划层（仅 /okr/keyResult/createWithPlan 生效）。
+     * 开发时间：2026-11-10 作者：chenweihua —— 产品规则「新建 KR 时必须一起建计划、
+     * 每条计划至少一条支撑任务」。老接口 /create 不读这个字段，行为保持完全不变。
+     */
+    private List<OkrPlanCmd> plans;
 }

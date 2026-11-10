@@ -1,6 +1,7 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.application.support.OkrTestPlanRepos;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
@@ -53,8 +54,11 @@ class CheckinApplicationServiceTest {
         krRepo = new StubKeyResultRepository();
         // 20261010-chenweihua：本类测打卡写路径与「任务完成≠KR 达成」红线，
         // 数据权限不参与，注入 ALL 档位；权限接线由 CheckinDataScopeTest 单独覆盖。
+        // 20261110-chenweihua：计划层用空桩——本类用例的 KR 都不带计划，
+        // 新校验（有计划才要求选计划）保持不触发，老断言一字不改。
         service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
-                new StubObjectiveRepository(), Scopes.permissive());
+                new StubObjectiveRepository(), Scopes.permissive(),
+                OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks());
 
         cycleRepo.store(new FeOkrCycle().setId(100L)
                 .setStartDate(LocalDate.of(2026, 1, 5))
