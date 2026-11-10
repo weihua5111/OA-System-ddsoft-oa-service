@@ -231,7 +231,9 @@ public class ProcessInstanceConfigService {
                         instInfo.getStartime().format(DATE_FORMATTER) : null)
                 .curStepId(instInfo.getCurrentStepId())
                 .curStepName(instInfo.getCurrentStepName())
-                .curTaskId(instInfo.getTaskid());
+                .curTaskId(instInfo.getTaskid())
+                // 20261110-chenweihua：回填实例自身的模型ID，供前端画业务图取 BPMN XML
+                .modelId(instInfo.getModelid());
 
         // 发起人姓名 / 部门：fe_wf_inst_info 不存这两项，必须回查 sys_user
         fillStarterProfile(builder, instInfo.getStarter());

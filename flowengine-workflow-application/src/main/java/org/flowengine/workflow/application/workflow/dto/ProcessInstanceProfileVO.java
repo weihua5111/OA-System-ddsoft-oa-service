@@ -80,6 +80,15 @@ public class ProcessInstanceProfileVO {
     @Schema(description = "流程定义ID")
     private String procId;
 
+    /**
+     * 20261110-chenweihua：流程模型ID（fe_wf_inst_info.modelid）。
+     * 业务图前端要用它调 /flow/model/{modelId}/xml 取 BPMN 画布，
+     * 而请求参数 procId 在部分入口传的并不是模型ID（例如审批列表用 formId 顶替），
+     * 因此这里回填实例自身记录、且与模型严格同源的 modelid。
+     */
+    @Schema(description = "流程模型ID")
+    private String modelId;
+
     @Schema(description = "流程定义名称")
     private String procName;
 
