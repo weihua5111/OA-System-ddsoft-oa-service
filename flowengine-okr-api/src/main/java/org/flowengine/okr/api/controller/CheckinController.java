@@ -43,11 +43,20 @@ public class CheckinController {
         return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
     }
 
-    /** 某 KR 的打卡历史（打卡日历） */
+    /**
+     * 某 KR 的打卡历史（打卡日历）。
+     *
+     * <p>20261110-chenweihua（日打卡）：granularity 可选，week/day 只回该粒度，
+     * 不传回全部——老页面不传参也必须看到和以前一样的结果，故不给默认值。
+     *
+     * @param keyResultId KR 主键
+     * @param granularity 打卡粒度：week 周打卡 / day 日打卡 / 空 全部
+     */
     @SaCheckPermission("okr:checkin:list")
     @GetMapping("/history/{keyResultId}")
-    public R<List<FeOkrCheckin>> history(@PathVariable Long keyResultId) {
-        return R.ok(checkinService.history(keyResultId));
+    public R<List<FeOkrCheckin>> history(@PathVariable Long keyResultId,
+                                         @RequestParam(required = false) String granularity) {
+        return R.ok(checkinService.history(keyResultId, granularity));
     }
 
     /**
@@ -75,7 +84,11 @@ public class CheckinController {
         return R.ok(checkinService.latestConfidence(keyResultId).orElse(null));
     }
 
-    /** 提交周打卡（同时回写 KR 的当前值/进度/建议分） */
+    /**
+     * 提交打卡（同时回写 KR 的当前值/进度/建议分）。
+     * 20261110-chenweihua：入参多一个 granularity（week 周卡 / day 日卡），
+     * 不传按周卡处理，老前端不用改也能继续用；路径与权限码刻意不动。
+     */
     @SaCheckPermission("okr:checkin:add")
     @PostMapping
     public R<Long> submit(@RequestBody FeOkrCheckin checkin) {

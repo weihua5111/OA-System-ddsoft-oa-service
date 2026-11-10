@@ -12,6 +12,7 @@ import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.domain.enums.ConfidenceEnum;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
+import org.flowengine.okr.domain.enums.CheckinGranularityEnum;
 import org.flowengine.okr.domain.enums.KrDirectionEnum;
 import org.flowengine.okr.domain.enums.KrMetricTypeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
@@ -30,6 +31,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -56,10 +58,24 @@ public class CheckinApplicationService {
     private final org.flowengine.okr.application.support.OkrDataScopeResolver dataScopeResolver;
 
     /**
-     * 提交周打卡。
+     * 日打卡占位周次。20261110-chenweihua：cycle_week 列是 NOT NULL DEFAULT 0，
+     * 而合法周次永远 ≥1（{@link #validateWeek} 把关），所以 0 天然落进日历铺格、
+     * 漏填提醒、周卡查重三处查询的条件之外。用 0 而不是把该列改成可空，是为了
+     * 不动存量列定义——改可空会让所有按周取数的地方多一层判空，风险大于收益。
+     */
+    private static final int DAY_CYCLE_WEEK = 0;
+
+    /**
+     * 提交打卡（周卡 / 日卡，由 {@code checkin.granularity} 决定，缺省按周卡）。
      *
      * <p>20261010-chenweihua：校验顺序刻意从「便宜且确定性高」到「贵」——
      * 先判空、再判周次、再查库。这样绝大多数错误输入不触发任何 DB 往返。
+     *
+     * <p>20261110-chenweihua：周卡与日卡只共享「KR 存在、周期未归档」这两条前置，
+     * 去重与回写各走各的判据。日卡刻意不占用周次格子（cycle_week 落 0），因为
+     * 日历铺格、漏填提醒、最新信心度三处存量逻辑都按 cycle_week 取数——日卡一旦
+     * 带上真实周次，就会出现「打了 5 张日卡却被判定为本周已汇报、日历第 3 周
+     * 显示成某张日卡的值」，而这两类口径在产品上是明确不重复的。
      */
     @Transactional(rollbackFor = Exception.class)
     public Long submit(FeOkrCheckin checkin) {
@@ -69,7 +85,16 @@ public class CheckinApplicationService {
         if (checkin.getKeyResultId() == null) {
             throw new ServiceException("打卡必须指定关键结果");
         }
-        validateWeek(checkin.getCycleWeek());
+        CheckinGranularityEnum granularity = resolveGranularity(checkin.getGranularity());
+        boolean dayCard = granularity == CheckinGranularityEnum.DAY;
+        if (dayCard) {
+            // 日卡的去重判据是「哪天」，所以日期必须在查重之前定下来；缺省取今天
+            if (checkin.getCheckinDate() == null) {
+                checkin.setCheckinDate(LocalDate.now());
+            }
+        } else {
+            validateWeek(checkin.getCycleWeek());
+        }
 
         FeOkrKeyResult kr = keyResultRepository.selectById(checkin.getKeyResultId());
         if (kr == null) {
@@ -81,14 +106,30 @@ public class CheckinApplicationService {
         if (CycleStatusEnum.ARCHIVED.getCode().equals(cycle.getStatus())) {
             throw new ServiceException("周期已归档，不能再打卡");
         }
-        if (checkin.getCycleWeek() > cycle.getWeekCount() && cycle.getWeekCount() > 0) {
+        if (!dayCard && checkin.getCycleWeek() > cycle.getWeekCount() && cycle.getWeekCount() > 0) {
             throw new ServiceException("打卡周次超出周期范围（共 " + cycle.getWeekCount() + " 周）");
         }
 
-        // 同一 KR 同一周只有一条：否则「本周达成度」会有多种读数
-        FeOkrCheckin exist = checkinRepository.selectByKrAndWeek(checkin.getKeyResultId(), checkin.getCycleWeek());
-        if (exist != null) {
-            throw new ServiceException("该关键结果本周已打卡，请修改原记录而不是重复打卡");
+        // 回写开关：默认写。日卡只在「这张日卡是最新读数」时才写，见下方判据
+        boolean backfill = true;
+        if (dayCard) {
+            // 日卡查重与读数判据共用同一次取数：都是「这条 KR 的全部打卡」，
+            // 拆成两个查询只是多一次往返，而单条 KR 的历史行数受周期周数天然封顶
+            List<FeOkrCheckin> krHistory = checkinRepository.selectByKeyResultId(checkin.getKeyResultId());
+            LocalDate theDay = checkin.getCheckinDate();
+            boolean duplicated = krHistory.stream()
+                    .anyMatch(c -> CheckinGranularityEnum.ofCode(c.getGranularity()) == CheckinGranularityEnum.DAY
+                            && theDay.equals(c.getCheckinDate()));
+            if (duplicated) {
+                throw new ServiceException("该关键结果当天已打卡，请修改原记录而不是重复打卡");
+            }
+            backfill = isFreshestReading(krHistory, theDay);
+        } else {
+            // 同一 KR 同一周只有一条：否则「本周达成度」会有多种读数
+            FeOkrCheckin exist = checkinRepository.selectByKrAndWeek(checkin.getKeyResultId(), checkin.getCycleWeek());
+            if (exist != null) {
+                throw new ServiceException("该关键结果本周已打卡，请修改原记录而不是重复打卡");
+            }
         }
 
         validateMetricValue(kr, checkin);
@@ -98,6 +139,11 @@ public class CheckinApplicationService {
         checkin.setObjectiveId(kr.getObjectiveId());
         checkin.setCycleId(kr.getCycleId());
         checkin.setDelFlag("0");
+        // 落库统一存小写 code：前端传 "DAY" 之类的脏 casing 也不能让库里的取值发散
+        checkin.setGranularity(granularity.getCode());
+        if (dayCard) {
+            checkin.setCycleWeek(DAY_CYCLE_WEEK);
+        }
         if (checkin.getCheckinDate() == null) {
             checkin.setCheckinDate(LocalDate.now());
         }
@@ -110,7 +156,9 @@ public class CheckinApplicationService {
         checkin.setDeptId(checkin.getDeptId() == null ? kr.getDeptId() : checkin.getDeptId());
 
         Long id = checkinRepository.insert(checkin);
-        backfillKeyResult(kr, checkin.getCurrentValue());
+        if (backfill) {
+            backfillKeyResult(kr, checkin.getCurrentValue());
+        }
         return id;
     }
 
@@ -171,11 +219,36 @@ public class CheckinApplicationService {
      * 从「连续几周低信心度 + 描述里的困难」里一眼可见。因此跨部门必须拦住。
      */
     public List<FeOkrCheckin> history(Long keyResultId) {
+        return history(keyResultId, null);
+    }
+
+    /**
+     * 查某 KR 的打卡历史，可按粒度过滤。
+     *
+     * <p>20261110-chenweihua（日打卡）：{@code granularity} 为空返回全部——老页面只看得到
+     * 周卡的那个结果不能因为新增筛选参数而改变；前端日打卡 tab 传 day 只拉日卡。
+     * 过滤放在内存里而不进仓储：本方法本来就一次取该 KR 的全部打卡（行数受周期周数
+     * 与天数天然封顶），为此加一个带粒度参数的端口方法要让所有实现和测试桩跟着改签名，
+     * 换来的只是少传几行数据。
+     *
+     * @param keyResultId KR 主键
+     * @param granularity week 只看周卡 / day 只看日卡 / 空 全部
+     */
+    public List<FeOkrCheckin> history(Long keyResultId, String granularity) {
         if (keyResultId == null) {
             throw new ServiceException("关键结果 id 不能为空");
         }
+        CheckinGranularityEnum filter = null;
+        if (StringUtils.hasText(granularity)) {
+            if (!CheckinGranularityEnum.contains(granularity)) {
+                throw new ServiceException("非法打卡粒度：" + granularity + "（仅支持 week 周打卡 / day 日打卡）");
+            }
+            filter = CheckinGranularityEnum.ofCode(granularity);
+        }
         assertKeyResultReadable(keyResultId);
+        final CheckinGranularityEnum wanted = filter;
         return checkinRepository.selectByKeyResultId(keyResultId).stream()
+                .filter(c -> wanted == null || wanted == CheckinGranularityEnum.ofCode(c.getGranularity()))
                 .sorted(Comparator.comparing(FeOkrCheckin::getCycleWeek,
                         Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
@@ -396,6 +469,46 @@ public class CheckinApplicationService {
         kr.setScore(ScoringEngine.calcScore(kr.getStartValue(), kr.getTargetValue(),
                 currentValue, direction));
         keyResultRepository.update(kr);
+    }
+
+    /**
+     * 解析打卡粒度。20261110-chenweihua：空值按周打卡处理，绝不因为「前端还不知道这个新字段」
+     * 而报错——老页面、老调用方、定时任务和存量测试全部按周卡口径提交，不传粒度是常态。
+     * 非法值必须明确拒绝：静默按 week 收下会把 "daily" 这种笔误写成周卡，
+     * 占掉那一周的周卡名额，症状是「明明打过日卡，本周打卡却提示已打卡」。
+     */
+    private CheckinGranularityEnum resolveGranularity(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            return CheckinGranularityEnum.WEEK;
+        }
+        if (!CheckinGranularityEnum.contains(raw)) {
+            throw new ServiceException("非法打卡粒度：" + raw + "（仅支持 week 周打卡 / day 日打卡）");
+        }
+        return CheckinGranularityEnum.ofCode(raw);
+    }
+
+    /**
+     * 判断这张日卡是不是该 KR「最新的指标读数」，决定它能不能回写 KR.current_value。
+     *
+     * <p>20261110-chenweihua：<b>判据是打卡日期，不是 cycle_week，也不是「只有周卡才写」</b>。
+     * 原实现无条件覆盖，一旦日卡也走这条路径就会出现：负责人周五交了周卡报 80，
+     * 周一想起补记上周三的日卡报 50，KR 当前值被这张过期记录冲回 50，看板、评分、
+     * 排名全跟着倒退，且没有任何提示。按日期比就同时保住两端——
+     * 今天补今天的日卡照常覆盖周卡（日卡就是比周卡更近的读数，这正是每日检查的价值），
+     * 补记过去的日卡只进历史不改当前值。
+     *
+     * <p>取「历史最大打卡日期」而不是「最近一次写入的日期」：current_value 语义上是
+     * 「截至某天的读数」，只有读数日期能回答「谁更新」；按写入时间判会让补录的旧数据
+     * 永远赢，正好把要防的问题反过来。无历史记录（该 KR 首次打卡）视为最新，必须回写，
+     * 否则新 KR 会一直停在初始值。里程碑型 KR 无当前值，回写与粒度无关。
+     */
+    private boolean isFreshestReading(List<FeOkrCheckin> krHistory, LocalDate checkinDate) {
+        LocalDate latest = krHistory.stream()
+                .map(FeOkrCheckin::getCheckinDate)
+                .filter(Objects::nonNull)
+                .max(Comparator.naturalOrder())
+                .orElse(null);
+        return latest == null || !checkinDate.isBefore(latest);
     }
 
     private void validateWeek(Integer cycleWeek) {

@@ -34,6 +34,9 @@ public class FeOkrCheckinPO {
 
     private Integer cycleWeek;
 
+    /** 打卡粒度：week 周打卡 / day 日打卡（库默认 'week'，存量行全部按周卡口径继续生效） */
+    private String granularity;
+
     private LocalDate checkinDate;
 
     private BigDecimal currentValue;

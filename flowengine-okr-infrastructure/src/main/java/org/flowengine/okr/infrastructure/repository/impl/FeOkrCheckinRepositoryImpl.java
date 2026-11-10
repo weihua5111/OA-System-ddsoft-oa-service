@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
+import org.flowengine.okr.domain.enums.CheckinGranularityEnum;
 import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
 import org.flowengine.okr.infrastructure.mapper.FeOkrCheckinMapper;
 import org.flowengine.okr.infrastructure.persistence.FeOkrCheckinPO;
@@ -55,6 +56,11 @@ public class FeOkrCheckinRepositoryImpl implements FeOkrCheckinRepository {
         return mapper.selectList(wrapper).stream().map(FeOkrCheckinConverter::toDomain).toList();
     }
 
+    /**
+     * 周卡查重判据。20261110-chenweihua：条件里钉死 granularity='week'——
+     * 日打卡同表存放，不加这一条，某天的日卡就会把那一周的周卡名额占掉，
+     * 用户再也提交不了本周打卡（库上部分唯一索引同理，这里与它保持同一口径）。
+     */
     @Override
     public FeOkrCheckin selectByKrAndWeek(Long keyResultId, Integer cycleWeek) {
         if (keyResultId == null || cycleWeek == null) {
@@ -63,6 +69,7 @@ public class FeOkrCheckinRepositoryImpl implements FeOkrCheckinRepository {
         LambdaQueryWrapper<FeOkrCheckinPO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FeOkrCheckinPO::getKeyResultId, keyResultId)
                 .eq(FeOkrCheckinPO::getCycleWeek, cycleWeek)
+                .eq(FeOkrCheckinPO::getGranularity, CheckinGranularityEnum.WEEK.getCode())
                 .eq(FeOkrCheckinPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
         return FeOkrCheckinConverter.toDomain(mapper.selectOne(wrapper));

@@ -23,6 +23,7 @@ public final class FeOkrCheckinConverter {
         entity.setObjectiveId(po.getObjectiveId());
         entity.setCycleId(po.getCycleId());
         entity.setCycleWeek(po.getCycleWeek());
+        entity.setGranularity(po.getGranularity());
         entity.setCheckinDate(po.getCheckinDate());
         entity.setCurrentValue(po.getCurrentValue());
         entity.setConfidence(po.getConfidence());
@@ -50,6 +51,7 @@ public final class FeOkrCheckinConverter {
         po.setObjectiveId(entity.getObjectiveId());
         po.setCycleId(entity.getCycleId());
         po.setCycleWeek(entity.getCycleWeek());
+        po.setGranularity(entity.getGranularity());
         po.setCheckinDate(entity.getCheckinDate());
         po.setCurrentValue(entity.getCurrentValue());
         po.setConfidence(entity.getConfidence());

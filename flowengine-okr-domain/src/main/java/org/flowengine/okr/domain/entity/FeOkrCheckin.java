@@ -38,8 +38,15 @@ public class FeOkrCheckin implements Serializable {
 
     private Long cycleId;
 
-    /** 归属第几周，落库 */
+    /** 归属第几周，落库。日打卡不占周次格子，恒为 0，见 {@code granularity} */
     private Integer cycleWeek;
+
+    /**
+     * 打卡粒度：week 周打卡 / day 日打卡，取值见 {@code CheckinGranularityEnum}。
+     * 20261110-chenweihua：同表两口径靠它区分去重规则——周卡按 (KR, 周次) 唯一，
+     * 日卡按 (KR, 打卡日期) 唯一；缺了这一列，一张日卡就会把该周的周卡名额占掉。
+     */
+    private String granularity;
 
     private LocalDate checkinDate;
 
