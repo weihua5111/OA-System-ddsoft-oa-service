@@ -98,7 +98,8 @@ public class OpinionFrontendConverter {
     /** 带过期时间的缓存条目：profile 为资料，expireAtMillis 为过期时间戳（epoch millis）。 */
     private record CachedProfile(UserProfile profile, long expireAtMillis) {}
 
-    private record UserProfile(String userName, String photo, String department) {}
+    private record UserProfile(String userName, String photo, String department,
+                               String companyName, String postName) {}
 
     public OpinionFrontendVO toFrontendVO(OpinionPO po) {
         if (po == null) return null;
@@ -130,6 +131,9 @@ public class OpinionFrontendConverter {
                 ? profile.userName() : userName);
         vo.setDepartment(profile != null && profile.department() != null
                 ? profile.department() : department);
+        // 20261110-chenweihua：公司 + 职位，前端与部门一起拼成「公司 · 部门 · 职位」展示
+        vo.setCompanyName(profile != null ? profile.companyName() : null);
+        vo.setPostName(profile != null ? profile.postName() : null);
         vo.setPhoto(profile != null ? profile.photo() : null);
 
         vo.setContent(content);
@@ -232,7 +236,8 @@ public class OpinionFrontendConverter {
                         log.warn("[OpinionFrontendConverter] avatar ossId 查询失败: ossId={}, err={}", avatarOssId, ex.getMessage());
                     }
                 }
-                profile = new UserProfile(userProfile.nickName(), photo, userProfile.department());
+                profile = new UserProfile(userProfile.nickName(), photo, userProfile.department(),
+                        userProfile.company(), userProfile.post());
             }
         } catch (Exception e) {
             log.warn("[OpinionFrontendConverter] 查 sys_user 失败: key={}, err={}", key, e.getMessage());

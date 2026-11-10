@@ -1,5 +1,6 @@
 package org.flowengine.workflow.application.workflow.vo;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
@@ -36,7 +37,22 @@ public class OpinionFrontendVO {
     @JsonProperty("department")
     private String department;
 
-    /** 用户头像 URL（暂未维护，前端 fallback 到默认头像） */
+    /**
+     * 所属公司（20261110-chenweihua 新增）。
+     * <p>前端意见列表按「公司 · 部门 · 职位」展示；sys_user 的部门列实测为空，
+     * 现由 SysUserProfileGateway 从 sys_dept 部门树补齐。
+     */
+    @JsonProperty("companyName")
+    private String companyName;
+
+    /**
+     * 职位/岗位（20261110-chenweihua 新增）。
+     * <p>来源 sys_user_post → sys_post.post_name；没有分配岗位时为空，前端不显示该段。
+     */
+    @JsonProperty("postName")
+    private String postName;
+
+    /** 用户头像 URL（为空时前端不渲染头像，不再使用默认头像占位） */
     @JsonProperty("photo")
     private String photo;
 
@@ -101,8 +117,15 @@ public class OpinionFrontendVO {
         private String fileId;
         @JsonProperty("fileName")
         private String fileName;
+        /**
+         * 20261110-chenweihua：前端提交意见时落库的附件 JSON 用的是 {url, name}，
+         * 而本 VO 历史字段名是 {fileurl, filename}。加 @JsonAlias 让两种键名都能解析，
+         * 否则新上传的附件在意见列表里取不到地址和文件名（表现为"提交后没有附件"）。
+         */
+        @JsonAlias({"url"})
         @JsonProperty("fileurl")
         private String fileurl;
+        @JsonAlias({"name"})
         @JsonProperty("filename")
         private String filename;
         @JsonProperty("fileSize")

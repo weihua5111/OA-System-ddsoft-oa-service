@@ -65,10 +65,64 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
 
         String deptName = strVal(row.get("department_name"));
         if (deptName == null || deptName.isBlank()) {
-            deptName = strVal(row.get("dept_name"));
+            deptName = strVal(row.get("org_dept_name"));
         }
+        // 20261110-chenweihua：公司名取部门树顶层（ancestors 第一个非 0 节点），
+        // 职位取 sys_user_post 关联的第一个岗位。两者都可能为空，前端按「有值才显示」处理。
+        String company = resolveCompanyName(strVal(row.get("dept_ancestors")), row.get("org_dept_id"),
+                strVal(row.get("org_dept_name")));
         return new SysUserProfile(strVal(row.get("nick_name")), strVal(row.get("avatar")),
-                deptName, strVal(row.get("user_name")));
+                deptName, strVal(row.get("user_name")), company, strVal(row.get("post_name")));
+    }
+
+    /**
+     * 解析用户所属公司名。
+     *
+     * <p>20261110-chenweihua：sys_dept.ancestors 形如 {@code "0,100,101"}，其中第一个非 0 段
+     * 就是公司级部门 id。若用户所在部门本身已是顶层（ancestors 只有 0），直接把部门名当公司名，
+     * 省掉一次查询。
+     *
+     * @param ancestors   部门祖先链
+     * @param deptId      用户所在部门 id
+     * @param selfDeptName 用户所在部门名（兜底用）
+     * @return 公司名；无法解析时返回 null
+     */
+    private String resolveCompanyName(String ancestors, Object deptId, String selfDeptName) {
+        Long rootId = firstNonZeroId(ancestors);
+        String selfId = strVal(deptId);
+        // 自己就是顶层公司：不需要再查一次
+        if (rootId == null || (selfId != null && selfId.equals(String.valueOf(rootId)))) {
+            return selfDeptName;
+        }
+        try {
+            List<String> names = jdbcTemplate.queryForList(
+                    "SELECT dept_name FROM sys_dept WHERE dept_id = ? "
+                            + "AND (del_flag = '0' OR del_flag IS NULL) LIMIT 1",
+                    String.class, rootId);
+            return (names == null || names.isEmpty()) ? null : names.get(0);
+        } catch (Exception e) {
+            log.warn("[SysUserProfileGateway] 公司名查询失败: rootDeptId={}, err={}", rootId, e.getMessage());
+            return null;
+        }
+    }
+
+    /** 取祖先链中第一个非 0 的部门 id（即公司级节点）。 */
+    private static Long firstNonZeroId(String ancestors) {
+        if (ancestors == null || ancestors.isBlank()) {
+            return null;
+        }
+        for (String seg : ancestors.split(",")) {
+            String s = seg.trim();
+            if (s.isEmpty() || "0".equals(s)) {
+                continue;
+            }
+            try {
+                return Long.valueOf(s);
+            } catch (NumberFormatException ignore) {
+                return null;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -238,10 +292,26 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
         // 确保后续改动传入外部值时也不会形成注入点。
         SqlIdentifierUtils.requireSafeIdentifier(column, "column");
         try {
+            // 20261110-chenweihua：一次查询补齐「头像 / 部门 / 公司 / 职位」。
+            //   - sys_user.department_name、dept_name 两列在现网数据里都是空的，真正可信的部门名
+            //     来自 sys_dept.dept_name，所以把它们放在 COALESCE 的最后兜底；
+            //   - 公司名与职位不在这里做二次关联，先取回 dept_id / ancestors / post_name，
+            //     由 findProfile 组装（公司名需要再查一次顶层部门，命中用户缓存后开销可忽略）。
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                    "SELECT user_id, user_name, nick_name, avatar, " +
-                            "COALESCE(department_name, dept_name) AS department_name " +
-                            "FROM sys_user WHERE " + column + " = ? AND del_flag = 0 LIMIT 1",
+                    "SELECT u.user_id, u.user_name, u.nick_name, u.avatar, "
+                            + "COALESCE(NULLIF(u.department_name, ''), NULLIF(u.dept_name, ''), d.dept_name) "
+                            + "AS department_name, "
+                            + "d.dept_id AS org_dept_id, d.dept_name AS org_dept_name, d.ancestors AS dept_ancestors, "
+                            // sys_user 自带冗余列 post_name，优先用它；为空时才回退 sys_user_post → sys_post
+                            + "COALESCE(NULLIF(u.post_name, ''), "
+                            + "(SELECT sp.post_name FROM sys_user_post up "
+                            + "JOIN sys_post sp ON sp.post_id = up.post_id "
+                            + "WHERE up.user_id = u.user_id "
+                            + "ORDER BY sp.post_sort NULLS LAST, sp.post_id LIMIT 1)) AS post_name "
+                            + "FROM sys_user u "
+                            + "LEFT JOIN sys_dept d ON d.dept_id = u.dept_id "
+                            + "AND (d.del_flag = '0' OR d.del_flag IS NULL) "
+                            + "WHERE u." + column + " = ? AND (u.del_flag = '0' OR u.del_flag IS NULL) LIMIT 1",
                     value);
             if (rows == null || rows.isEmpty()) {
                 return null;

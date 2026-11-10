@@ -30,12 +30,15 @@ public interface SysUserProfileGateway {
      * @param nickName   昵称（sys_user.nick_name）
      * @param avatar     头像字段原值（sys_user.avatar，通常是 ossId，也可能是直链 URL；
      *                   转 URL 由调用方结合 OSS 服务完成，本端口不做转换）
-     * @param department 部门名（COALESCE(department_name, dept_name)）
+     * @param department 部门名（优先 sys_dept.dept_name —— sys_user.department_name 实测为空串）
      * @param userName   登录名（sys_user.user_name）。20261015-P1-7b 补充：
      *                   「申请人」这类列在昵称为空时需要回落显示登录名，缺了这一列
      *                   调用方只能退化成显示 userId 数字串
+     * @param company    所属公司名（20261110 补充：部门树顶层节点名，即 sys_dept 祖先链第一个非 0 节点）
+     * @param post       职位/岗位名（20261110 补充：sys_user_post → sys_post.post_name，取排序最靠前的一条）
      */
-    record SysUserProfile(String nickName, String avatar, String department, String userName) {
+    record SysUserProfile(String nickName, String avatar, String department, String userName,
+                          String company, String post) {
     }
 
     /**
