@@ -26,6 +26,7 @@ public final class FeOkrPlanConverter {
         entity.setCycleId(po.getCycleId());
         entity.setTitle(po.getTitle());
         entity.setDescription(po.getDescription());
+        entity.setAttachJson(po.getAttachJson());
         entity.setStartDate(po.getStartDate());
         entity.setEndDate(po.getEndDate());
         entity.setOwnerId(po.getOwnerId());
@@ -52,6 +53,7 @@ public final class FeOkrPlanConverter {
         po.setCycleId(entity.getCycleId());
         po.setTitle(entity.getTitle());
         po.setDescription(entity.getDescription());
+        po.setAttachJson(entity.getAttachJson());
         po.setStartDate(entity.getStartDate());
         po.setEndDate(entity.getEndDate());
         po.setOwnerId(entity.getOwnerId());

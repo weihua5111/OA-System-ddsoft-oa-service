@@ -119,6 +119,7 @@ public class KeyResultController {
         kr.setObjectiveId(cmd.getObjectiveId());
         kr.setTitle(cmd.getTitle());
         kr.setDescription(cmd.getDescription());
+        kr.setAttachJson(cmd.getAttachJson());
         kr.setMetricType(cmd.getMetricType());
         kr.setKrType(cmd.getKrType());
         kr.setDirection(cmd.getDirection());

@@ -36,6 +36,15 @@ public class OkrPlanCmd {
     @Size(max = 1000)
     private String description;
 
+    /**
+     * 附件 JSON 数组：{@code [{"ossId":"..","name":"文件名","url":"访问路径"}]}。
+     *
+     * <p>20261110-chenweihua：四级附件。编辑时**传空串 "[]" 是清空**、**不传（null）是不改**，
+     * 与目标层既有口径一致——附件区没动过就不必回传，避免把并发编辑的附件覆盖掉。
+     */
+    @Size(max = 8000, message = "附件列表过长")
+    private String attachJson;
+
     private LocalDate startDate;
 
     private LocalDate endDate;

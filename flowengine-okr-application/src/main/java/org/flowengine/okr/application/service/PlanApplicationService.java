@@ -155,6 +155,7 @@ public class PlanApplicationService {
                 .setCycleId(kr.getCycleId())
                 .setTitle(title)
                 .setDescription(trimOrNull(cmd.getDescription()))
+                .setAttachJson(trimOrNull(cmd.getAttachJson()))
                 .setStartDate(cmd.getStartDate())
                 .setEndDate(cmd.getEndDate())
                 .setOwnerId(ownerId)
@@ -189,6 +190,12 @@ public class PlanApplicationService {
                 .setDescription(trimOrNull(cmd.getDescription()))
                 .setStartDate(cmd.getStartDate())
                 .setEndDate(cmd.getEndDate());
+        // 附件与目标/KR 同口径：**空串是清空、null 是不改**。
+        // 上面 setDescription 是无条件覆盖（说明框清空就是业务语义），
+        // 附件不能这么写：编辑弹窗里没碰附件区时前端不回传，覆盖成 null 会静默丢文件。
+        if (cmd.getAttachJson() != null) {
+            exist.setAttachJson(trimOrNull(cmd.getAttachJson()));
+        }
         if (cmd.getOwnerId() != null) {
             exist.setOwnerId(cmd.getOwnerId());
         }
@@ -447,7 +454,7 @@ public class PlanApplicationService {
             taskNodes.add(toTaskNode(task, names));
         }
         return new OkrPlanNode(plan.getId(), plan.getKrId(), plan.getTitle(), plan.getDescription(),
-                date(plan.getStartDate()), date(plan.getEndDate()), plan.getOwnerId(),
+                plan.getAttachJson(), date(plan.getStartDate()), date(plan.getEndDate()), plan.getOwnerId(),
                 names.get(plan.getOwnerId()), deriveStatus(tasks), plan.getSortOrder(), taskNodes);
     }
 
@@ -616,7 +623,7 @@ public class PlanApplicationService {
     }
 
     /** 单条计划的读视图：编辑弹窗直接用它回填；status 是派生的，库里没有这一列 */
-    public record OkrPlanNode(Long planId, Long krId, String title, String description,
+    public record OkrPlanNode(Long planId, Long krId, String title, String description, String attachJson,
                               String startDate, String endDate, Long ownerId, String ownerName,
                               String status, Integer sortOrder, List<TaskNode> tasks) {
     }

@@ -162,6 +162,11 @@ public class KeyResultApplicationService {
         Map<String, Object> before = changeRecorder.trace(exist);
         exist.setTitle(kr.getTitle());
         exist.setDescription(kr.getDescription());
+        // 附件单独判 null：前端只在附件区变动时回传 attachJson，不传即不改（与目标层同一口径），
+        // 免得「改个标题」把别人刚上传的附件清掉。
+        if (kr.getAttachJson() != null) {
+            exist.setAttachJson(kr.getAttachJson());
+        }
         exist.setMetricType(kr.getMetricType());
         exist.setKrType(kr.getKrType());
         exist.setDirection(kr.getDirection());

@@ -38,6 +38,13 @@ public class FeOkrKeyResult implements Serializable {
 
     private String description;
 
+    /**
+     * 附件 JSON 数组：[{"ossId":"..","name":"文件名","url":"访问路径"}]，列名 attach_json。
+     * 20261110-chenweihua：四级（目标/KR/计划/任务）都要能挂附件并在线预览，
+     * 与 {@code fe_okr_objective.attach_json} 同构 —— 单列存 JSON、不建附件表。
+     */
+    private String attachJson;
+
     /** numeric / percent / milestone / boolean */
     private String metricType;
 

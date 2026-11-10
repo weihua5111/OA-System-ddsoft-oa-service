@@ -35,6 +35,10 @@ public class FeOkrKeyResultPO {
 
     private String description;
 
+    /** KR 附件 JSON 数组，列名 attach_json（20261110-chenweihua 新增，与目标同构） */
+    @TableField("attach_json")
+    private String attachJson;
+
     private String metricType;
 
     private String krType;

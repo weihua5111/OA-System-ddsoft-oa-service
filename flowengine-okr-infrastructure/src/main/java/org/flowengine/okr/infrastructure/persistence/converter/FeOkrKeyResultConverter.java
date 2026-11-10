@@ -24,6 +24,7 @@ public final class FeOkrKeyResultConverter {
         entity.setKrNo(po.getKrNo());
         entity.setTitle(po.getTitle());
         entity.setDescription(po.getDescription());
+        entity.setAttachJson(po.getAttachJson());
         entity.setMetricType(po.getMetricType());
         entity.setKrType(po.getKrType());
         entity.setDirection(po.getDirection());
@@ -60,6 +61,7 @@ public final class FeOkrKeyResultConverter {
         po.setKrNo(entity.getKrNo());
         po.setTitle(entity.getTitle());
         po.setDescription(entity.getDescription());
+        po.setAttachJson(entity.getAttachJson());
         po.setMetricType(entity.getMetricType());
         po.setKrType(entity.getKrType());
         po.setDirection(entity.getDirection());

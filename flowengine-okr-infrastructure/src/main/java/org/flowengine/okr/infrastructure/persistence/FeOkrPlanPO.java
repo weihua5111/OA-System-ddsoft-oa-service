@@ -1,6 +1,7 @@
 package org.flowengine.okr.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -33,6 +34,10 @@ public class FeOkrPlanPO {
     private String title;
 
     private String description;
+
+    /** 计划附件 JSON 数组，列名 attach_json（20261110-chenweihua 新增，与目标同构） */
+    @TableField("attach_json")
+    private String attachJson;
 
     private LocalDate startDate;
 
