@@ -168,6 +168,9 @@ public class CheckinApplicationService {
      * <p>20261010-chenweihua：只允许改 currentValue 与描述性字段，<b>不允许改周次</b>——
      * 改周次等于把一条记录搬进另一周的统计，会让两周的历史都变，且没有审计痕迹。
      * 真要换周次应当删掉重打（留下删除记录）。
+     *
+     * <p>20261110-chenweihua：改值不再无条件回写 KR 当前值，被修正的记录必须自己就是最新读数，
+     * 判据见 {@link #isFreshestCorrection}。
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateCurrentValue(Long checkinId, BigDecimal currentValue) {
@@ -184,9 +187,32 @@ public class CheckinApplicationService {
         }
         validateMetricValue(kr, new FeOkrCheckin().setCurrentValue(currentValue));
 
+        // 20261110-chenweihua：修正读数走的是这条口，原先绕过了 submit 里的「最新读数」判据 ——
+        // 管理员改一笔上个月的历史读数，就会把 KR 当前值冲回旧数；而当前值一旦错位，进度、
+        // 状态、达成风险全跟着错，且事后没有任何入口能看出错在哪一步。
+        boolean freshestReading = isFreshestCorrection(exist);
         exist.setCurrentValue(currentValue);
         checkinRepository.update(exist);
-        backfillKeyResult(kr, currentValue);
+        // 只有被修正的这条自己是最新读数才回写。这里比 submit 更严（周卡在 submit 里总是回写）：
+        // 提交周卡时它就是本周的当前汇报，而修正可能发生在几周之后，改的是早已过去的数据。
+        if (freshestReading) {
+            backfillKeyResult(kr, currentValue);
+        }
+    }
+
+    /**
+     * 修正历史读数时该不该回写 KR 当前值：只有被修正的这条本身就是最新读数才回写。
+     *
+     * <p>20261110-chenweihua：打卡日期为空的是日粒度上线前的存量行（无从判断新旧），
+     * 按上线前的语义照常回写，同时省掉一次历史查询。非空时取该 KR 的读数历史比一次最大
+     * 打卡日期 —— 这是本方法唯一多出来的查询，命中 idx_okr_checkin_kr，行数受周期周数封顶。
+     */
+    private boolean isFreshestCorrection(FeOkrCheckin exist) {
+        if (exist.getCheckinDate() == null) {
+            return true;
+        }
+        List<FeOkrCheckin> krHistory = checkinRepository.selectByKeyResultId(exist.getKeyResultId());
+        return isFreshestReading(krHistory, exist.getCheckinDate());
     }
 
     /**

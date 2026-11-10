@@ -279,6 +279,61 @@ class CheckinGranularityTest {
 
     @Nested
     @Tag("dev")
+    @DisplayName("修正读数后的回写守卫")
+    class CorrectionBackfill {
+
+        /** 按打卡日期找回那条记录的 id（日卡不落周次，只能按日期定位）。 */
+        private Long idOf(LocalDate date) {
+            return checkinRepo.rows.stream()
+                    .filter(c -> date.equals(c.getCheckinDate()))
+                    .findFirst().orElseThrow().getId();
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("修正过去的读数不回写：管理员改旧数不能把 KR 当前值冲回去")
+        void correctingStaleReadingDoesNotBackfill() {
+            service.submit(day(LocalDate.of(2026, 1, 10), "20"));
+            service.submit(day(LocalDate.of(2026, 1, 21), "60"));
+            Long stale = idOf(LocalDate.of(2026, 1, 10));
+
+            service.updateCurrentValue(stale, new BigDecimal("55"));
+
+            assertEquals(0, new BigDecimal("60").compareTo(krValue()), "修正旧读数不该动 KR 当前值");
+            assertEquals(0, new BigDecimal("55").compareTo(checkinRepo.selectById(stale).getCurrentValue()),
+                    "但修正本身要落库");
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("修正最新那条读数照常回写")
+        void correctingNewestReadingBackfills() {
+            Long newest = service.submit(day(LocalDate.of(2026, 1, 21), "60"));
+            service.submit(day(LocalDate.of(2026, 1, 10), "20"));
+
+            service.updateCurrentValue(newest, new BigDecimal("75"));
+
+            assertEquals(0, new BigDecimal("75").compareTo(krValue()));
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("存量行没有打卡日期时照常回写：判据缺行不能把修正功能一起废掉")
+        void legacyRowWithoutDateBackfills() {
+            // 日粒度上线前的周卡：checkin_date 为空，无从判断它是不是最新读数
+            checkinRepo.rows.add(new FeOkrCheckin().setId(777L).setKeyResultId(KR_ID)
+                    .setObjectiveId(300L).setCycleId(CYCLE_ID).setCycleWeek(3)
+                    .setGranularity(CheckinGranularityEnum.WEEK.getCode())
+                    .setCurrentValue(new BigDecimal("40")).setOwnerId(1L).setDelFlag("0"));
+
+            service.updateCurrentValue(777L, new BigDecimal("50"));
+
+            assertEquals(0, new BigDecimal("50").compareTo(krValue()));
+        }
+    }
+
+    @Nested
+    @Tag("dev")
     @DisplayName("按粒度查历史")
     class HistoryFilter {
 
