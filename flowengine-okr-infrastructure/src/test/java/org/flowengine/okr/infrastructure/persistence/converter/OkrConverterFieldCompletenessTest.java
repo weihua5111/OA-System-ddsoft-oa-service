@@ -7,6 +7,7 @@ import org.flowengine.okr.infrastructure.persistence.FeOkrCyclePO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrKeyResultPO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrObjectivePO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrRelationPO;
+import org.flowengine.okr.infrastructure.persistence.FeOkrReportPO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrReviewPO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrScorePO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrTaskLinkPO;
@@ -95,6 +96,13 @@ class OkrConverterFieldCompletenessTest {
         @DisplayName("通用关联：PO → 领域 → PO 全字段一致（20261110-chenweihua 随 fe_okr_relation 新增）")
         void relation() {
             assertRoundTrip(FeOkrRelationPO.class, FeOkrRelationConverter::toDomain, FeOkrRelationConverter::toPO);
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("OKR 报告：PO → 领域 → PO 全字段一致（20261110-chenweihua 随 fe_okr_report 新增）")
+        void report() {
+            assertRoundTrip(FeOkrReportPO.class, FeOkrReportConverter::toDomain, FeOkrReportConverter::toPO);
         }
 
         @Test
