@@ -126,11 +126,29 @@ public class ProcessOperateLogService {
 
     /**
      * 添加操作日志（兼容重载-包含IP地址）
+     *
+     * <p>20261110-chenweihua：第 11 个参数在签名里叫 ipAddress，但历史调用方（附件上传/删除、
+     * 抄送、相关数据、意见评分、紧急程度、工作名称等十余处）实际传的是「变更明细 JSON」。
+     * 短 JSON 侥幸塞进 ip_address(varchar(64))，长一点就 value too long，整条日志写不进去，
+     * 调用方又只用 warn 吞掉异常，于是表现为「操作成功但日志缺失」或页面直接报错。</p>
+     *
+     * <p>在不改动十余处调用点的前提下，这里统一按内容分流：以 { 或 [ 开头的一律视为 JSON
+     * 变更明细，写入 extra_data(text)；其余当作真实 IP，取 X-Forwarded-For 首段并截断 64 位。</p>
      */
     public void addInstOperateLog(String instId, String stepId, String taskId, String userId, 
                                    String action, String content, String opinion, 
                                    String approvalResult, String beforeStatus, String afterStatus, String ipAddress) {
         log.info("添加操作日志(兼容带IP): instId={}, action={}", instId, action);
+        // 分流：JSON 明细 → extra_data；真实 IP → ip_address
+        String detailJson = null;
+        String clientIp = ipAddress;
+        if (ipAddress != null) {
+            String trimmed = ipAddress.trim();
+            if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+                detailJson = trimmed;
+                clientIp = null;
+            }
+        }
         ProcessOperateLog logPO = ProcessOperateLog.builder()
                 .processInstanceId(instId)
                 .stepInstanceId(stepId)
@@ -141,7 +159,8 @@ public class ProcessOperateLogService {
                 .approvalResult(approvalResult)
                 .beforeStatus(beforeStatus)
                 .afterStatus(afterStatus)
-                .ipAddress(ipAddress)
+                .ipAddress(normalizeIp(clientIp))
+                .extraData(detailJson)
                 .createBy(userId)
                 .operateTime(java.time.LocalDateTime.now())
                 .createTime(java.time.LocalDateTime.now())
