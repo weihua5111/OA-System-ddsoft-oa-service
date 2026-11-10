@@ -140,7 +140,62 @@ public class OnlyOfficeEngineService {
             Thread.currentThread().interrupt();
             return handleProbeFailure(url, "探活被中断");
         } catch (Exception e) {
-            return handleProbeFailure(url, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            // 20261110-chenweihua-交叉验证：/healthcheck 会真去查 DS 内部的 postgres / redis / 转换器，
+            // 它超时只能证明「DS 这会儿答得慢」，不能证明「用户打不开文档」。
+            // 实测本机 OA 数据库连接池被耗尽的那三分钟里，/healthcheck 连续 18 轮超时，
+            // 旧逻辑据此判「DS 真故障」并广播不可用，日志还建议重启容器 ——
+            // 而 nginx 与 docservice 一直活着，编辑器完全正常，误报连方向都是错的。
+            // 于是改成：超时这类网络层失败后，再打一次浏览器打开编辑器时**必须加载**的 SDK 脚本，
+            // 它可达就等价于「用户此刻点文件，SDK 下载得下来」，判可用并只留一条 WARN 说明慢在哪。
+            // 【为什么 healthcheck=false / 非 200 不做交叉验证】那是 DS 自己答了「我没就绪」，
+            // 网关活着恰恰证明 docservice 未就绪，必须照它的答复判不可用。
+            if (isSdkReachable(apiUrl)) {
+                consecutiveFailures.set(0);
+                lastConclusion = Boolean.TRUE;
+                log.warn("OnlyOffice 健康检查超时: healthUrl={}, reason={}，但 SDK 脚本可达 —— DS 网关活着，判定引擎可用"
+                        + "（多半是 DS 侧 postgres/redis/转换器变慢，不是 DS 挂了）", url, reason);
+                setCache(true, "健康检查超时(" + reason + ")，SDK 脚本可达，判定引擎可用");
+                return true;
+            }
+            return handleProbeFailure(url, reason);
+        }
+    }
+
+    /**
+     * 20261110-chenweihua-新增：DS 的 SDK 脚本此刻能否下载（探活超时后的交叉验证）。
+     *
+     * <p><b>为什么能当判据</b>：这份 {@code api.js} 是前端加载编辑器的第一块砖 ——
+     * {@code office-sdk.ts#getOnlyOfficeSdkUrl} 拼的就是同一个地址。
+     * 容器没起、端口没映射、网关 502 时它一样失败，所以用它「洗白」超时不会把真故障藏起来。</p>
+     *
+     * <p><b>为什么只看状态码</b>：脚本有 1MB 上下，探活用不上它的内容，
+     * 响应体直接丢弃（{@link HttpResponse.BodyHandlers#discarding()}），不占内存也不缓冲。</p>
+     *
+     * @param apiUrl DS 基地址（与探活同源，含子路径前缀时同样适用）
+     * @return true 表示返回 2xx；配置留空、地址非法或请求失败都返回 false（= 不洗白）
+     */
+    private boolean isSdkReachable(String apiUrl) {
+        String sdkPath = properties.getSdkCheckPath();
+        if (StrUtil.isBlank(sdkPath)) {
+            return false;
+        }
+        String sdkUrl = StrUtil.removeSuffix(apiUrl.trim(), "/")
+                + (sdkPath.startsWith("/") ? sdkPath : "/" + sdkPath);
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(sdkUrl))
+                    .timeout(Duration.ofMillis(Math.max(200, properties.getHealthCheckTimeoutMs())))
+                    .GET()
+                    .build();
+            int status = httpClient.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+            return status >= 200 && status < 300;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (Exception e) {
+            log.debug("OnlyOffice SDK 交叉验证请求失败: url={}, reason={}", sdkUrl, e.getMessage());
+            return false;
         }
     }
 

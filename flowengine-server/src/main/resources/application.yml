@@ -864,6 +864,16 @@ flowengine:
     # 单次超时只说明「这一次没赶上」，不等于 DS 挂了；达到阈值才广播「不可用」，
     # 避免用户点文件时在「进 OnlyOffice」和「进旧预览」之间反复横跳。
     health-check-failure-threshold: ${ONLYOFFICE_HEALTH_CHECK_FAILURE_THRESHOLD:2}
+    # 20261110-chenweihua-探活交叉验证：/healthcheck 超时后，再看一眼这份 SDK 脚本能否下载。
+    # 【为什么要有这一项】/healthcheck 会真去查 DS 内部的 postgres/redis/转换器，
+    #   OA 侧数据库连接池被耗尽的那三分钟里它连续 18 轮超时，旧逻辑据此判「DS 真故障」并广播不可用，
+    #   还建议重启容器 —— 实际 nginx/docservice 都活着，编辑器完全正常，纯属误报。
+    #   这份 api.js 是浏览器打开编辑器时必须加载的脚本，它可达就等于「用户此刻点文件能用」。
+    #   容器真没起、端口真没映射、网关真 502 时它同样失败，所以判死不受影响。
+    # 【注意】只在网络层失败（超时/拒绝连接/IO 异常）时交叉验证；
+    #   DS 自己答 healthcheck=false 或非 200 时不验证 —— 那是它明确说「我没就绪」。
+    # 留空即关闭本机制，退回到「按超时次数判死」的旧行为。
+    sdk-check-path: ${ONLYOFFICE_SDK_CHECK_PATH:/web-apps/apps/api/documents/api.js}
     # 探活结果缓存时长（秒）。DS 不可用时每次打开都探一次，用户会先多等一个超时。
     status-cache-seconds: ${ONLYOFFICE_STATUS_CACHE_SECONDS:30}
     # 20261025-chenweihua：后台探活间隔（秒）。

@@ -200,6 +200,27 @@ public class OnlyOfficeProperties {
     private int healthCheckFailureThreshold = 2;
 
     /**
+     * 20261110-chenweihua：探活交叉验证用的 SDK 脚本路径（置空 = 关闭交叉验证）。
+     *
+     * <p><b>为什么需要它</b>：{@code /healthcheck} 会真去查 postgres / redis / 转换器，
+     * 它超时并不等于 Document Server 挂了。本机实测：数据库连接池被耗尽的那三分钟里
+     * {@code /healthcheck} 连续 18 轮超时，日志据此判定「DS 真故障，建议重启容器」，
+     * 而 nginx 与 docservice 一直活着、编辑器完全打得开 —— 误报不仅吵，方向还是错的
+     * （会把人引去重启一个没坏的容器），同时用户被静默踢回旧预览链。</p>
+     *
+     * <p><b>为什么偏偏选这个路径</b>：它就是浏览器打开编辑器时<b>必须加载</b>的那份脚本
+     * （前端 {@code office-sdk.ts#getOnlyOfficeSdkUrl} 拼的是同一个地址）。
+     * 它能返回 2xx，等价于「用户此刻点文件，SDK 下载得下来」，
+     * 比任何间接指标都贴近「引擎可用」这个真实目标；
+     * 容器真挂了（或端口没映射、网关 502）时它同样失败，判死不受影响。</p>
+     *
+     * <p>只在「网络层失败」（超时、拒绝连接、IO 异常）时用它做交叉验证 ——
+     * DS 自己答了 {@code healthcheck=false} 或非 200 时不做：那是 DS 明确说「我没就绪」，
+     * 网关活着恰恰证明 docservice 未就绪，必须照 DS 的答复判不可用。</p>
+     */
+    private String sdkCheckPath = "/web-apps/apps/api/documents/api.js";
+
+    /**
      * 20261025-chenweihua：可用性探测结果的缓存时长（秒）。
      *
      * <p>照抄 kkFileView 的做法：可用时缓存久一点，不可用时短一点，
