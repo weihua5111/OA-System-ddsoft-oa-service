@@ -40,6 +40,8 @@ public class InstStepController {
     private final WorkflowCcService workflowCcService;
     private final WorkflowUserCacheService workflowUserCacheService;
     private final org.flowengine.workflow.application.workflow.service.ProcessInstanceManagementService processInstanceManagementService;
+    /** 20261110-chenweihua：日志列表需要把 operator（用户ID）批量翻译成姓名，避免面板上只显示 "1" */
+    private final org.flowengine.workflow.application.workflow.service.TaskFrontendCompatQueryService taskFrontendCompatQueryService;
 
     // ============================================================
     // 20260721-新增：补全前端 detail.vue / FormDetail.vue 调用的缺失接口
@@ -272,25 +274,55 @@ public class InstStepController {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> records = (List<Map<String, Object>>) poPage.get("data");
         Long total = (Long) poPage.get("totalCount");
-        
+
+        // 20261110-chenweihua：operator 里存的是用户ID（导致面板显示 "1"），这里一次性批量翻译成姓名。
+        // 用批量接口而不是逐条查询，避免一页 20 条打 20 次库。
+        List<String> operatorIds = records.stream()
+                .map(row -> (String) row.get("operator"))
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toList();
+        Map<String, String> operatorNames = operatorIds.isEmpty()
+                ? Map.of()
+                : taskFrontendCompatQueryService.findRealNames(operatorIds);
+
         List<OperateLogVO> list = records.stream()
-                .map(this::convertMapToOperateLogVO)
+                .map(row -> convertMapToOperateLogVO(row, operatorNames))
                 .toList();
 
         return R.ok(PageResult.of(list, total, resolvedPageNum, resolvedPageSize));
     }
 
-    private OperateLogVO convertMapToOperateLogVO(Map<String, Object> map) {
+    /**
+     * 20261110-chenweihua：把 queryPage 返回的 Map 完整映射成 VO。
+     * <p>此前只映射了 9 个字段，extraData / comment / approvalResult / beforeStatus / afterStatus /
+     * ipAddress / userAgent 全部丢失，日志面板上的"字段变更详情"因此永远不显示；
+     * 操作人也只有 ID 没有姓名。</p>
+     */
+    private OperateLogVO convertMapToOperateLogVO(Map<String, Object> map, Map<String, String> operatorNames) {
         OperateLogVO vo = new OperateLogVO();
-        vo.setId((Long) map.get("id"));
+        // 兼容 Long / Integer 两种数值类型，避免强转失败
+        Object idObj = map.get("id");
+        vo.setId(idObj instanceof Number number ? number.longValue() : null);
         vo.setLogId((String) map.get("logId"));
         vo.setProcessInstanceId((String) map.get("processInstanceId"));
         vo.setStepInstanceId((String) map.get("stepInstanceId"));
         vo.setTaskId((String) map.get("taskId"));
-        vo.setOperator((String) map.get("operator"));
+        String operator = (String) map.get("operator");
+        vo.setOperator(operator);
+        // 姓名解析失败时退回原始 operator，前端至少还能看到账号/ID，不会出现空白
+        vo.setOperatorName(operator == null ? null : operatorNames.getOrDefault(operator, operator));
         vo.setOperateType((String) map.get("operateType"));
         vo.setOperateContent((String) map.get("operateContent"));
+        vo.setAction((String) map.get("action"));
+        vo.setComment((String) map.get("comment"));
+        vo.setApprovalResult((String) map.get("approvalResult"));
+        vo.setBeforeStatus((String) map.get("beforeStatus"));
+        vo.setAfterStatus((String) map.get("afterStatus"));
         vo.setOperateTime((java.time.LocalDateTime) map.get("operateTime"));
+        vo.setIpAddress((String) map.get("ipAddress"));
+        vo.setUserAgent((String) map.get("userAgent"));
+        vo.setExtraData((String) map.get("extraData"));
         return vo;
     }
 

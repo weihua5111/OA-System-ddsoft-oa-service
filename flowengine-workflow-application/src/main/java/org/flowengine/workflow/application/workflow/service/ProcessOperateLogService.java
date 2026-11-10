@@ -320,6 +320,9 @@ public class ProcessOperateLogService {
                         record.put("operateTime", logRow.getOperateTime());
                         record.put("createTime", logRow.getCreateTime());
                         record.put("createBy", logRow.getCreateBy());
+                        // 20261110-chenweihua：补上变更明细。日志面板的"字段变更/附件增删/意见变化"
+                        // 全部来自这一列，漏掉它前端只能看到一句摘要，等于把详情丢了。
+                        record.put("extraData", logRow.getExtraData());
                         return record;
                     })
                     .toList();
@@ -425,6 +428,9 @@ public class ProcessOperateLogService {
                         record.put("operateTime", logRow.getOperateTime());
                         record.put("createTime", logRow.getCreateTime());
                         record.put("createBy", logRow.getCreateBy());
+                        // 20261110-chenweihua：补上变更明细。日志面板的"字段变更/附件增删/意见变化"
+                        // 全部来自这一列，漏掉它前端只能看到一句摘要，等于把详情丢了。
+                        record.put("extraData", logRow.getExtraData());
                         return record;
                     })
                     .toList();
