@@ -859,7 +859,8 @@ class StatApplicationServiceTest {
         @Override public List<FeOkrCheckin> selectByCycleAndWeek(Long cycleId, Integer week) {
             return rows.stream().filter(c -> week.equals(c.getCycleWeek())).toList();
         }
-        @Override public PageResult<FeOkrCheckin> selectPage(int p, int s, Long c, Long k, Long o) {
+        @Override public PageResult<FeOkrCheckin> selectPage(int p, int s, Long c, Long k, Long o,
+                                                             Collection<Long> visibleKeyResultIds) {
             return PageResult.of(new ArrayList<>(rows), rows.size(), p, s);
         }
         @Override public Long insert(FeOkrCheckin c) { rows.add(c); return c.getId(); }

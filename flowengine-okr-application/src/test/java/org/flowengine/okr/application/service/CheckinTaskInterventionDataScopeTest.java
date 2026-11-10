@@ -510,16 +510,25 @@ class CheckinTaskInterventionDataScopeTest {
         }
 
         /**
-         * ⚠️ 只复刻 cycleId/keyResultId/ownerId 过滤，<b>不含权限</b>——
-         * 真实的 selectPage 也没有权限约束（SQL 里的 dept 条件靠调用方传参），
-         * 权限必须由 CheckinApplicationService 在内存里施加。
+         * ⚠️ 只复刻 cycleId/keyResultId/visibleKeyResultIds 过滤，<b>不含权限判定</b>——
+         * 与真实实现一致：可见集合是 {@code CheckinApplicationService} 算好后传下来的，
+         * 桩这边只负责「按下推的集合过滤 + 给出与之一致的 total」。
+         *
+         * <p>20261110-chenweihua（审计 B4）：服务不再「取 10 万行自己 filter」，而是把可见集合
+         * 下推给这里，所以桩必须实现这个条件，否则用例会因为多返回了无权行而假通过。
+         * null = 不加限制；空集合 = 空页（复刻真实实现的短路）。
          */
         @Override
         public PageResult<FeOkrCheckin> selectPage(int pageNum, int pageSize, Long cycleId,
-                                                    Long keyResultId, Long ownerId) {
+                                                    Long keyResultId, Long ownerId,
+                                                    Collection<Long> visibleKeyResultIds) {
+            if (visibleKeyResultIds != null && visibleKeyResultIds.isEmpty()) {
+                return PageResult.of(List.of(), 0L, pageNum, pageSize);
+            }
             List<FeOkrCheckin> f = rows.stream()
                     .filter(c -> cycleId == null || cycleId.equals(c.getCycleId()))
                     .filter(c -> keyResultId == null || keyResultId.equals(c.getKeyResultId()))
+                    .filter(c -> visibleKeyResultIds == null || visibleKeyResultIds.contains(c.getKeyResultId()))
                     .toList();
             return PageResult.of(f, (long) f.size(), pageNum, pageSize);
         }

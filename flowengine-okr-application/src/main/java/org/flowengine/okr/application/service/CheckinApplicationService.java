@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * 打卡应用服务（方案 §4 M4，6 项：周打卡、补卡、信心度、阻塞登记、漏填提醒、打卡历史）。
@@ -375,8 +376,16 @@ public class CheckinApplicationService {
      * 分页查打卡。
      *
      * <p>20261010-chenweihua（M10 接线）：先取可见 KR 集合，再按集合过滤。
-     * 不把部门条件下推给 SQL 的原因与 StatApplicationService 相同：
-     * 空集合下推会被 MyBatis-Plus 静默忽略，反而放出全公司打卡。
+     *
+     * <p>20261110-chenweihua（审计 B4）：可见集合改为<b>下推成 SQL 的 {@code IN}</b>，
+     * 不再「取 10 万行 → 内存 filter → 手工 subList」。旧写法有两个代价：
+     * 一是每次翻页都把整个周期的打卡行（接入日打卡后可达数万行）搬进 JVM 再丢掉，
+     * 二是 total 只能取内存条数，一旦真超过扫描上限就会静默少一页。
+     * 下推后 total 与页内行由数据库按同一条件算出，两者天然一致。
+     *
+     * <p>🔴 空集合仍在上层短路：不短路就是一次无意义的查询，而实现侧对空集合的
+     * 处理（返回空页）与被跳过（{@code IN ()} 被 MP 忽略 = 放出全公司打卡）只有一线之隔，
+     * 所以短路留在这里，语义在端口注释与实现里各写一遍。
      */
     public PageResult<FeOkrCheckin> page(int pageNum, int pageSize, Long cycleId,
                                          Long keyResultId, Long ownerId) {
@@ -387,33 +396,19 @@ public class CheckinApplicationService {
         if (keyResultId != null) {
             // 指定了某个 KR 却无权看 ⇒ 空结果，而不是忽略参数后在更大范围里翻找
             return isKeyResultReadable(scope, keyResultId)
-                    ? checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId)
+                    ? checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId, null)
                     : PageResult.empty(pageNum, pageSize);
         }
         if (cycleId == null) {
-            return checkinRepository.selectPage(pageNum, pageSize, null, null, ownerId);
+            // 跨周期查：没有周期就没有可枚举的 KR 集合，交给 SQL 全范围分页（ownerId 条件仍下推）。
+            // null 在这里是「不加可见限制」，与空集合的「什么都不可见」严格区分。
+            return checkinRepository.selectPage(pageNum, pageSize, null, null, ownerId, null);
         }
         Set<Long> visibleKrIds = visibleKeyResultIds(scope, cycleId);
         if (visibleKrIds.isEmpty()) {
             return PageResult.empty(pageNum, pageSize);
         }
-        // 内存分页：total 必须与过滤后的集合一致，否则分页器会多出一截不存在的页。
-        // ⚠️ 这里取「一个足够大的页」而不是 Integer.MAX_VALUE：后者进入 SQL 的 LIMIT
-        // 虽不报错，但语义上是在要「全表」，会对数据库造成一次不受控的大结果集。
-        // OKR 打卡单周期的量级在万级以内，10 万足够覆盖，且留了明确的失败形态
-        // （真超了会看到条数截断，而不是把库拖垮）。
-        final int SCAN_LIMIT = 100_000;
-        List<FeOkrCheckin> rows = checkinRepository.selectPage(1, SCAN_LIMIT, cycleId, null, ownerId)
-                .getRows().stream()
-                .filter(c -> visibleKrIds.contains(c.getKeyResultId()))
-                .toList();
-        int page = Math.max(1, pageNum);
-        int size = Math.max(1, pageSize);
-        // 先算 long 再夹到 size()，避免 (page-1)*pageSize 在 page 很大时整型溢出成负数
-        long offsetRaw = (long) (page - 1) * size;
-        int from = (int) Math.min(offsetRaw, rows.size());
-        int to = (int) Math.min(offsetRaw + size, rows.size());
-        return PageResult.of(rows.subList(from, to), (long) rows.size(), pageNum, size);
+        return checkinRepository.selectPage(pageNum, pageSize, cycleId, null, ownerId, visibleKrIds);
     }
 
     /**
@@ -436,23 +431,56 @@ public class CheckinApplicationService {
             // 不存在与无权在这里合并为不可见：不区分反而更安全（不泄露「这个 id 存在」）
             return false;
         }
+        return isKeyResultReadable(scope, kr, objectiveRepository::selectById);
+    }
+
+    /**
+     * 可见性判定的本体，按<b>已在手的 KR 实体</b>判定。
+     *
+     * <p>20261110-chenweihua（审计 B4）：抽出这个重载是为了消掉一处 O(2N) 查询。
+     * 旧写法在 {@link #visibleKeyResultIds} 里已经把整周期 KR 查回来了，却只取 id，
+     * 再让 {@code isKeyResultReadable(scope, id)} 逐条把同一行重新 {@code selectById} 一遍
+     * （KR 没部门时还要再查一次目标）—— 200 个 KR 的周期，每次翻页就是 200~400 条 SQL。
+     * 现在批量路径直接复用列表，目标也一次 {@code selectByIds} 取完，判定逻辑仍只有这一份，
+     * 不存在「列表口径与单条口径漂移」的风险。
+     *
+     * @param objectiveResolver 所属目标的取法：单条路径回表，批量路径查内存 Map
+     */
+    private boolean isKeyResultReadable(OkrDataScopeApplier scope, FeOkrKeyResult kr,
+                                        Function<Long, FeOkrObjective> objectiveResolver) {
         Long effectiveDept = kr.getDeptId();
         if (effectiveDept == null && kr.getObjectiveId() != null) {
-            FeOkrObjective parent = objectiveRepository.selectById(kr.getObjectiveId());
+            FeOkrObjective parent = objectiveResolver.apply(kr.getObjectiveId());
             effectiveDept = parent == null ? null : parent.getDeptId();
             // 公开墙目标下的 KR 对全公司可见，与列表/详情/链路视图同口径
-            if (parent != null && "1".equals(parent.getIsPublic()) && kr.getDeptId() == null) {
+            if (parent != null && "1".equals(parent.getIsPublic())) {
                 return true;
             }
         }
         return scope.allowsDept(effectiveDept) || scope.allowsOwner(kr.getOwnerId());
     }
 
-    /** 某周期内可见的 KR id 集合 */
+    /**
+     * 某周期内可见的 KR id 集合（共 2 条 SQL：本周期 KR 一次、这些 KR 涉及的目标一次）。
+     */
     private Set<Long> visibleKeyResultIds(OkrDataScopeApplier scope, Long cycleId) {
-        return keyResultRepository.selectByCycleId(cycleId).stream()
+        List<FeOkrKeyResult> krs = keyResultRepository.selectByCycleId(cycleId);
+        if (krs.isEmpty()) {
+            return Set.of();
+        }
+        // 只有「KR 自己不带部门」的才需要目标的部门/公开标记，按这个条件收集目标 id，
+        // 免得为一个都用不上的字段把整周期目标再查一遍
+        Set<Long> objectiveIds = krs.stream()
+                .filter(kr -> kr.getDeptId() == null && kr.getObjectiveId() != null)
+                .map(FeOkrKeyResult::getObjectiveId)
+                .collect(java.util.stream.Collectors.toSet());
+        Map<Long, FeOkrObjective> objectiveById = objectiveIds.isEmpty()
+                ? Map.of()
+                : objectiveRepository.selectByIds(objectiveIds).stream()
+                        .collect(java.util.stream.Collectors.toMap(FeOkrObjective::getId, o -> o));
+        return krs.stream()
+                .filter(kr -> isKeyResultReadable(scope, kr, objectiveById::get))
                 .map(FeOkrKeyResult::getId)
-                .filter(id -> isKeyResultReadable(scope, id))
                 .collect(java.util.stream.Collectors.toSet());
     }
 

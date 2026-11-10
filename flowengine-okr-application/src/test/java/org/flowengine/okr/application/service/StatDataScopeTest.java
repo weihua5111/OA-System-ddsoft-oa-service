@@ -469,7 +469,8 @@ class StatDataScopeTest {
                 return store.stream().filter(c -> ids.contains(c.getKeyResultId())).toList();
             }
             @Override public List<FeOkrCheckin> selectByCycleAndWeek(Long c, Integer w) { return List.of(); }
-            @Override public PageResult<FeOkrCheckin> selectPage(int p, int s, Long c, Long k, Long o) {
+            @Override public PageResult<FeOkrCheckin> selectPage(int p, int s, Long c, Long k, Long o,
+                                                                 Collection<Long> visibleKeyResultIds) {
                 return PageResult.empty(p, s);
             }
             @Override public Long insert(FeOkrCheckin c) { return c.getId(); }

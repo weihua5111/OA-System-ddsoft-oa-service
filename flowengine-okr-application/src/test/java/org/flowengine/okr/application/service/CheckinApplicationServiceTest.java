@@ -396,7 +396,8 @@ class CheckinApplicationServiceTest {
 
         @Override
         public PageResult<FeOkrCheckin> selectPage(int pageNum, int pageSize, Long cycleId,
-                                                   Long keyResultId, Long ownerId) {
+                                                   Long keyResultId, Long ownerId,
+                                                   Collection<Long> visibleKeyResultIds) {
             return PageResult.of(rows, rows.size(), pageNum, pageSize);
         }
 
