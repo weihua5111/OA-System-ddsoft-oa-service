@@ -23,6 +23,7 @@ import org.flowengine.okr.domain.service.ScoringEngine;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
+import org.flowengine.okr.application.support.OkrKeyResultVisibility;
 import org.flowengine.okr.application.support.OkrPeopleJson;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +57,13 @@ public class KeyResultApplicationService {
      * 不依赖本类（它按 KR 主键自己判可读），所以不会成环。
      */
     private final PlanApplicationService planApplicationService;
+
+    /**
+     * 目标应用服务：KR 可见性要先问「所属目标按六档可不可读」。
+     * 开发时间：2026-11-10 作者：chenweihua（审计 C10 延伸）—— 刻意加在字段列表末尾，
+     * 手写构造点只需追加一个实参；目标服务不反向依赖本类，不会成环。
+     */
+    private final ObjectiveApplicationService objectiveApplicationService;
 
     /**
      * 创建 KR。
@@ -213,17 +221,19 @@ public class KeyResultApplicationService {
      * 「先看 KR 自己的部门，为空则回退到所属目标」——只判 KR 会让大量
      * dept_id 未填的历史 KR 全部被误拒，而只判目标则漏掉 KR 被单独指定到
      * 别的部门的情况。两者都要判，且 KR 优先。
+     *
+     * <p>20261110-chenweihua（审计 C10 延伸）：判据换成四条路径共用的
+     * {@link OkrKeyResultVisibility}，即「所属目标按<b>六档</b>可读 ⇒ 可见」再加上面这条兜底。
+     * 旧写法只认部门/负责人，于是需求 8 里「全公司可见」「指定可见成员」两档的目标，
+     * 其 KR 在执行清单（计划侧口径）看得见、点进详情却 403。
      */
     public FeOkrKeyResult detail(Long id) {
         FeOkrKeyResult exist = requireExists(id);
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
-        Long effectiveDept = exist.getDeptId();
-        if (effectiveDept == null && exist.getObjectiveId() != null) {
-            FeOkrObjective parent = objectiveRepository.selectById(exist.getObjectiveId());
-            effectiveDept = parent == null ? null : parent.getDeptId();
-        }
-        boolean readable = scope.allowsDept(effectiveDept) || scope.allowsOwner(exist.getOwnerId());
-        if (!readable) {
+        FeOkrObjective parent = exist.getObjectiveId() == null
+                ? null : objectiveRepository.selectById(exist.getObjectiveId());
+        if (!OkrKeyResultVisibility.readable(exist, parent,
+                o -> objectiveApplicationService.readable(o, scope), scope)) {
             throw new ServiceException("无权访问该关键结果：超出你的数据可见范围");
         }
         return exist;
@@ -248,16 +258,15 @@ public class KeyResultApplicationService {
         if (objective == null) {
             throw new ServiceException("目标不存在或已删除");
         }
-        boolean objectiveReadable = "1".equals(objective.getIsPublic())
-                || scope.allowsDept(objective.getDeptId())
-                || scope.allowsOwner(objective.getOwnerId());
-        if (!objectiveReadable) {
+        // 目标可见性交给目标服务判六档；此处不再自己复制「公开墙 / 部门 / 负责人」
+        if (!objectiveApplicationService.readable(objective, scope)) {
             // 与 detail 同口径：越权读一个已知 id 的目标，报权限问题而不是「目标不存在」
             throw new ServiceException("无权访问该目标下的关键结果：超出你的数据可见范围");
         }
-        return keyResultRepository.selectByObjectiveId(objectiveId).stream()
-                .filter(kr -> scope.allowsDept(kr.getDeptId()) || scope.allowsOwner(kr.getOwnerId()))
-                .toList();
+        // 目标已可读 ⇒ 其下 KR 全部可见（与打卡 / 计划侧同一判据）。
+        // 旧写法在这里还按 KR 自身部门二次过滤，于是同一条 KR 在目标详情列表里没有、
+        // 在执行清单里却有——两处口径不一致才是最难排查的那种「数据时有时无」。
+        return keyResultRepository.selectByObjectiveId(objectiveId);
     }
 
     /**
@@ -268,6 +277,11 @@ public class KeyResultApplicationService {
      * 与 StatApplicationService.scopedKeyResults 保持同一口径——
      * 两处口径不一致会让「看板里的 KR 数」与「KR 列表里的条数」对不上，
      * 而使用者一定会去比对。
+     *
+     * <p>20261110-chenweihua（审计 C10 延伸）：可见目标集合改由
+     * {@link ObjectiveApplicationService#readableObjectiveIds} 批量判六档，
+     * KR 层过滤与详情走 {@link OkrKeyResultVisibility} 同一份判据；
+     * 目标已整份在手，判定不再回表。
      */
     public PageResult<FeOkrKeyResult> page(int pageNum, int pageSize, Long cycleId, Long objectiveId,
                                             Long ownerId, String status, String keyword) {
@@ -283,28 +297,27 @@ public class KeyResultApplicationService {
             return keyResultRepository.selectPage(pageNum, pageSize, null, objectiveId, ownerId,
                     status, keyword);
         }
-        List<FeOkrObjective> visibleObjectives = objectiveRepository.selectByCycleId(cycleId).stream()
-                .filter(o -> "1".equals(o.getIsPublic())
-                        || scope.allowsDept(o.getDeptId())
-                        || scope.allowsOwner(o.getOwnerId()))
-                .toList();
-        if (visibleObjectives.isEmpty()) {
+        List<FeOkrObjective> cycleObjectives = objectiveRepository.selectByCycleId(cycleId);
+        java.util.Set<Long> visibleObjectiveIds =
+                objectiveApplicationService.readableObjectiveIds(cycleObjectives, scope);
+        if (visibleObjectiveIds.isEmpty()) {
             return PageResult.empty(pageNum, pageSize);
         }
-        java.util.Set<Long> visibleObjectiveIds = visibleObjectives.stream()
-                .map(FeOkrObjective::getId)
-                .collect(java.util.stream.Collectors.toSet());
         if (objectiveId != null && !visibleObjectiveIds.contains(objectiveId)) {
             return PageResult.empty(pageNum, pageSize);
         }
+        Map<Long, FeOkrObjective> objectiveById = cycleObjectives.stream()
+                .collect(java.util.stream.Collectors.toMap(FeOkrObjective::getId, o -> o, (a, b) -> a));
         // SELF 档位下 ownerId 会被重新赋值为当前用户，lambda 里要用最终值，
         // 故先落成 effectively-final 的局部变量（Java 不允许在 lambda 里捕获被改过的形参）
         final Long effectiveOwnerId = ownerId;
         List<Long> targetObjectiveIds = objectiveId != null
                 ? List.of(objectiveId)
                 : new ArrayList<>(visibleObjectiveIds);
-        List<FeOkrKeyResult> rows = keyResultRepository.selectByObjectiveIds(targetObjectiveIds).stream()
-                .filter(kr -> scope.allowsDept(kr.getDeptId()) || scope.allowsOwner(kr.getOwnerId()))
+        List<FeOkrKeyResult> rows = OkrKeyResultVisibility
+                .filterReadable(keyResultRepository.selectByObjectiveIds(targetObjectiveIds),
+                        objectiveById::get, o -> visibleObjectiveIds.contains(o.getId()), scope)
+                .stream()
                 .filter(kr -> effectiveOwnerId == null || effectiveOwnerId.equals(kr.getOwnerId()))
                 .filter(kr -> org.flowengine.common.core.utils.StringUtils.isBlank(status)
                         || status.equals(kr.getStatus()))

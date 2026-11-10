@@ -83,8 +83,9 @@ class KeyResultApplicationServiceTest {
         // 最后一个参数是计划层服务：createWithPlans 走真实现（见 PlanApplicationServiceTest），
         // 本类只用到「删 KR 时是否级联清理计划」这一条，故给 Mockito 桩。
         planService = mock(PlanApplicationService.class);
+        // 末位是目标服务：KR 读路径统一走「目标六档可读 ⇒ KR 可读」，本类是 ALL 档位，不参与命题
         service = new KeyResultApplicationService(krRepository, objectiveRepository, cycleRepository,
-                Scopes.permissive(), changeTrace.recorder(), planService);
+                Scopes.permissive(), changeTrace.recorder(), planService, Scopes.ignoreVisibility());
     }
 
     /** 静态桩必须逐条用例关闭，否则会泄漏到同一次构建里的其它测试类 */

@@ -13,6 +13,8 @@ import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrTestChangeRecorder;
+import org.flowengine.okr.application.support.OkrTestRelationRepos;
+import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
 import org.flowengine.okr.domain.repository.FeOkrScoreRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -56,6 +58,8 @@ class KrBlockerScoreDataScopeTest {
     private static final Long OBJ_A = 300L;
     /** 他部门目标（DEPT_B） */
     private static final Long OBJ_B = 301L;
+    /** 他部门但「全公司可见（company）」档的目标：六档放行，KR 侧不该再判无权 */
+    private static final Long OBJ_COMPANY = 302L;
 
     /**
      * 可见部门只有 DEPT_A。
@@ -150,10 +154,24 @@ class KrBlockerScoreDataScopeTest {
         }
 
         @Test
+        @DisplayName("详情：所属目标是 company 档时放行（六档口径必须覆盖 KR 详情）")
+        void detailShouldAllowKrUnderCompanyObjective() {
+            setUpVisibleOnlyDeptA();
+            // KR 自己在 DEPT_B、负责人是 9 号：按重构前 KR 侧那两条判据（部门 / 负责人）必然越权；
+            // 但它挂的目标是全公司可见 ⇒ 目标六档放行 ⇒ KR 详情不能再报「无权访问」
+            Long krId = fixture.krOn(fixture.companyObjectiveInOtherDept(), DEPT_B, 9L);
+            assertEquals(krId, fixture.krService().detail(krId).getId());
+        }
+
+        @Test
         @DisplayName("详情：SELF 档位不得因同部门而看到他人 KR")
         void detailSelfShouldNotWidenByDept() {
             fixture = new ScopeFixture(Scopes.forUser(1L));
-            Long otherKr = fixture.krOn(OBJ_A, DEPT_A, 2L);
+            // 20261110-chenweihua（审计 C10 延伸）：前提修正——原来把 KR 挂在 OBJ_A 上，
+            // 而 OBJ_A 的负责人就是登录人本人，六档里「作者恒可读」⇒ 目标可读 ⇒ 其下 KR 一并放行。
+            // 那是「目标归属」带来的可见，不是本条要否证的「部门放大」，故换成
+            // 「同部门、他人负责」的目标，断言与命题（同部门的他人 KR 仍不可见）保持不变。
+            Long otherKr = fixture.krOn(fixture.objectiveIn(DEPT_A, 2L), DEPT_A, 2L);
             assertThrows(ServiceException.class, () -> fixture.krService().detail(otherKr),
                     "仅本人档位下，同部门的他人 KR 也不可见");
         }
@@ -269,6 +287,8 @@ class KrBlockerScoreDataScopeTest {
         private final org.flowengine.okr.application.support.OkrDataScopeResolver resolver;
 
         private long krSeq = 200L;
+        /** 额外目标的 id 起点，避开 OBJ_A / OBJ_B / OBJ_COMPANY */
+        private long objSeq = 400L;
 
         private ScopeFixture(org.flowengine.okr.application.support.OkrDataScopeResolver resolver) {
             this.resolver = resolver;
@@ -281,6 +301,48 @@ class KrBlockerScoreDataScopeTest {
         private static FeOkrObjective newObjective(Long id, Long deptId, Long ownerId) {
             return new FeOkrObjective().setId(id).setCycleId(CYCLE).setDeptId(deptId)
                     .setOwnerId(ownerId).setIsPublic("0").setStatus("active").setDelFlag("0");
+        }
+
+        /**
+         * 真实的目标服务（六档判据）。
+         *
+         * <p>20261110-chenweihua（审计 C10 延伸）：KR 侧可见性收敛成一份判据后，
+         * 「所属目标可读吗」必须让真的六档说了算。这里<b>不能</b>用
+         * {@code Scopes.ignoreVisibility()} 那种空桩：桩一律判不可读，等于把本类要防的
+         * 「越权放开」和「该看被挡」两个方向一起掩盖掉，权限用例会假绿。
+         * 协作人 / 回复两个仓库用中立空桩，让 participate、invited 两档恒不命中，
+         * 判据对本类夹具（visibility 未设置的目标）就退化成「公开墙 / 部门 / 负责人」，
+         * 与既有断言逐条等价；company 档那条新用例正是靠这份真服务才跑得起来。
+         */
+        private ObjectiveApplicationService objectiveService() {
+            return new ObjectiveApplicationService(objectiveRepo, krRepo, cycleRepo,
+                    OkrTestRelationRepos.emptyCollaborators(), OkrTestRelationRepos.emptyReplies(),
+                    resolver, silentRecorder());
+        }
+
+        /**
+         * 他部门（DEPT_B）但档位是「全公司可见 company」的目标，返回其 id。
+         *
+         * <p>专门造这种数据：目标全员可见，可 KR 自己的部门与负责人都不在我的范围内——
+         * 旧的 KR 侧判据在这里必然报无权，六档口径下应当放行。
+         */
+        private Long companyObjectiveInOtherDept() {
+            objectiveRepo.store(newObjective(OBJ_COMPANY, DEPT_B, 9L)
+                    .setVisibility(ObjectiveVisibilityEnum.COMPANY.getCode()));
+            return OBJ_COMPANY;
+        }
+
+        /**
+         * 再造一条目标（指定部门与负责人，档位未设置＝按既有口径判），返回其 id。
+         *
+         * <p>20261110-chenweihua：需要「同部门、但目标与我无关」这种前提时用。
+         * 六档里「作者恒可读」会把我自己目标下的 KR 一并放行，那是<b>目标归属</b>放大，
+         * 不能拿来验<b>部门</b>维度。
+         */
+        private Long objectiveIn(Long deptId, Long ownerId) {
+            Long id = objSeq++;
+            objectiveRepo.store(newObjective(id, deptId, ownerId));
+            return id;
         }
 
         private Long krOn(Long objectiveId, Long deptId, Long ownerId) {
@@ -322,7 +384,8 @@ class KrBlockerScoreDataScopeTest {
 
         private KeyResultApplicationService krService() {
             // 计划层服务传 null：本夹具只跑数据范围断言，不调 createWithPlans
-            return new KeyResultApplicationService(krRepo, objectiveRepo, cycleRepo, resolver, silentRecorder(), null);
+            return new KeyResultApplicationService(krRepo, objectiveRepo, cycleRepo, resolver,
+                    silentRecorder(), null, objectiveService());
         }
 
         private BlockerApplicationService blockerService() {

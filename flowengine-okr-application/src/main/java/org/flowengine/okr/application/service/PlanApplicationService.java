@@ -8,6 +8,7 @@ import org.flowengine.okr.application.cmd.OkrPlanCmd;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
+import org.flowengine.okr.application.support.OkrKeyResultVisibility;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
@@ -618,10 +619,9 @@ public class PlanApplicationService {
         OkrDataScopeApplier applier = dataScopeResolver.applierDefault();
         FeOkrObjective objective = kr.getObjectiveId() == null
                 ? null : objectiveRepository.selectById(kr.getObjectiveId());
-        if (!objectiveApplicationService.readable(objective, applier)
-                && !applier.allowsDept(kr.getDeptId() != null ? kr.getDeptId()
-                        : (objective == null ? null : objective.getDeptId()))
-                && !applier.allowsOwner(kr.getOwnerId())) {
+        // 判据与打卡 / 任务关联 / KR 四条路径共用一份：目标按六档可读，或 KR 自身部门/负责人兜底
+        if (!OkrKeyResultVisibility.readable(kr, objective,
+                o -> objectiveApplicationService.readable(o, applier), applier)) {
             throw new ServiceException("无权访问该关键结果");
         }
         return kr;

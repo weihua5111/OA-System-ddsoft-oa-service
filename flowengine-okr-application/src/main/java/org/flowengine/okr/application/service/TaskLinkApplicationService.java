@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
+import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.entity.FeOkrPlan;
 import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.domain.gateway.OkrTaskBriefDTO;
@@ -14,6 +15,7 @@ import org.flowengine.okr.domain.repository.FeOkrPlanRepository;
 import org.flowengine.okr.domain.repository.FeOkrTaskLinkRepository;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
+import org.flowengine.okr.application.support.OkrKeyResultVisibility;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -61,6 +63,13 @@ public class TaskLinkApplicationService {
     private final FeOkrPlanRepository planRepository;
 
     /**
+     * 目标应用服务：KR 可见性要先问「所属目标按六档可不可读」。
+     * 开发时间：2026-11-10 作者：chenweihua（审计 C10 延伸）—— 加在字段列表末尾，
+     * 手写构造点只需追加一个实参；目标服务不反向依赖本类，不会成环。
+     */
+    private final ObjectiveApplicationService objectiveApplicationService;
+
+    /**
      * 断言计划确实挂在指定的 KR 下，否则抛异常。
      *
      * <p>20261110-chenweihua：plan_id 是关联行上的新列，前端一旦把别的 KR 的计划 id 传过来，
@@ -99,16 +108,14 @@ public class TaskLinkApplicationService {
         if (kr == null) {
             return false;
         }
-        Long effectiveDept = kr.getDeptId();
-        if (effectiveDept == null && kr.getObjectiveId() != null) {
-            org.flowengine.okr.domain.entity.FeOkrObjective parent =
-                    objectiveRepository.selectById(kr.getObjectiveId());
-            effectiveDept = parent == null ? null : parent.getDeptId();
-            if (parent != null && "1".equals(parent.getIsPublic()) && kr.getDeptId() == null) {
-                return true;
-            }
-        }
-        return scope.allowsDept(effectiveDept) || scope.allowsOwner(kr.getOwnerId());
+        FeOkrObjective parent = kr.getObjectiveId() == null
+                ? null : objectiveRepository.selectById(kr.getObjectiveId());
+        // 20261110-chenweihua（审计 C10 延伸）：判据与打卡 / 计划 / KR 详情共用
+        // {@link OkrKeyResultVisibility} 这一份 —— 所属目标按六档可读，或 KR 自身部门/负责人兜底。
+        // 旧写法在这里只认「目标公开墙 + 部门 + 负责人」，六档的 company / specified 两档不生效，
+        // 于是执行清单里看得见这条 KR，点详情 403、给它挂任务也被拒。
+        return OkrKeyResultVisibility.readable(kr, parent,
+                o -> objectiveApplicationService.readable(o, scope), scope);
     }
 
     /**

@@ -60,8 +60,9 @@ class TaskLinkSuggestionTest {
         taskGateway = new StubTaskGateway();
         // 20261010-chenweihua：本类测关联语义与红线（任务完成率不得回流 KR），
         // 数据权限不参与，故传空目标仓库 + ALL 档位；权限接线由 TaskLinkDataScopeTest 覆盖。
+        // 末位是目标服务：KR 可见性统一走「目标六档可读 ⇒ KR 可读」，本类是 ALL 档位，不参与命题
         service = new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,
-                Scopes.noObjectives(), Scopes.permissive(), OkrTestPlanRepos.noPlans());
+                Scopes.noObjectives(), Scopes.permissive(), OkrTestPlanRepos.noPlans(), Scopes.ignoreVisibility());
 
         krRepo.store(new FeOkrKeyResult().setId(200L)
                 .setObjectiveId(300L).setCycleId(100L).setOwnerId(1L)

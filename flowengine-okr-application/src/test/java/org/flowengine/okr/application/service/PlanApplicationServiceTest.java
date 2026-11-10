@@ -471,8 +471,9 @@ class PlanApplicationServiceTest {
             planService = new PlanApplicationService(plans, krRepo, links, cycles, Scopes.noObjectives(),
                     objectiveService, taskLinkSink, gateway, Scopes.permissive(),
                     changeTrace.recorder(), users);
+            // 末位复用上面那个「目标可读」桩：KR 读路径与计划层用的是同一份目标可见性判据
             keyResultService = new KeyResultApplicationService(krRepo, objectiveRepo, cycles,
-                    Scopes.permissive(), changeTrace.recorder(), planService);
+                    Scopes.permissive(), changeTrace.recorder(), planService, objectiveService);
         }
 
         /** 待新建的 KR：挂 1 号目标、数值型正向指标（基线必填是 M4 的硬要求） */

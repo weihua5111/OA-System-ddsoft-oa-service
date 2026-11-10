@@ -1,7 +1,10 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.application.support.OkrTestChangeRecorder;
 import org.flowengine.okr.application.support.OkrTestPlanRepos;
+import org.flowengine.okr.application.support.OkrTestRelationRepos;
+import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
 import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
@@ -187,6 +190,17 @@ class CheckinTaskInterventionDataScopeTest {
         }
 
         @Test
+        @DisplayName("listTaskBriefs：所属目标是 company 档时不再拒（六档必须覆盖任务关联）")
+        void listBriefsShouldAllowKrUnderCompanyObjective() {
+            Fx f = Fx.visibleDeptA();
+            // KR 与目标都在 DEPT_B、负责人 999：重构前 KR 侧只认「KR 部门 / KR 负责人」两条，
+            // 这里必然报无权；目标档位是全公司可见 ⇒ 六档放行 ⇒ 关联任务标题该能读出来
+            List<OkrTaskBriefDTO> briefs = f.taskLinkService().listTaskBriefs(f.companyObjectiveKrWithTask());
+            assertEquals(1, briefs.size(), "目标全公司可见 ⇒ 其下 KR 的关联任务不得被当成越权挡掉");
+            assertEquals("本部门任务", briefs.get(0).getTitle());
+        }
+
+        @Test
         @DisplayName("listTaskBriefs：本部门 KR 正常，任务标题可见")
         void listBriefsShouldAllowOwnKr() {
             Fx f = Fx.visibleDeptA();
@@ -336,7 +350,38 @@ class CheckinTaskInterventionDataScopeTest {
 
         TaskLinkApplicationService taskLinkService() {
             return new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,
-                    objRepo, resolver, OkrTestPlanRepos.noPlans());
+                    objRepo, resolver, OkrTestPlanRepos.noPlans(), objectiveService());
+        }
+
+        /**
+         * 真实的目标服务（六档判据）。
+         *
+         * <p>20261110-chenweihua（审计 C10 延伸）：任务关联的 KR 可读性收敛成
+         * 「所属目标六档可读 ⇒ KR 可读」，这里必须是<b>真服务</b>——换成
+         * {@code Scopes.ignoreVisibility()} 那种桩会把「他部门目标全公司可见」这类
+         * 放行分支一律判成不可读，而本类正是要锁这条分支，用桩等于假绿。
+         * 协作人 / 回复用中立空桩 ⇒ participate、invited 两档恒不命中，
+         * 与本类夹具（目标未设档位）下的旧三判据逐条等价，既有断言不受影响。
+         */
+        private ObjectiveApplicationService objectiveService() {
+            return new ObjectiveApplicationService(objRepo, krRepo, cycleRepo,
+                    OkrTestRelationRepos.emptyCollaborators(), OkrTestRelationRepos.emptyReplies(),
+                    resolver, new OkrTestChangeRecorder().recorder());
+        }
+
+        /**
+         * 造一组「他部门目标（company 档）⇒ 其下他部门 KR ⇒ 该 KR 挂了一条共享任务」的数据，
+         * 返回那条 KR 的 id。
+         *
+         * <p>目标所在部门（DEPT_B）与负责人（999）都不在我的可见范围，档位却是全公司可见：
+         * 重构前任务关联只认「KR 部门 / KR 负责人」两条，这条链路会误报无权。
+         */
+        Long companyObjectiveKrWithTask() {
+            objRepo.store(obj(302L, DEPT_B, 999L)
+                    .setVisibility(ObjectiveVisibilityEnum.COMPANY.getCode()));
+            krRepo.store(kr(503L, 302L, DEPT_B, 999L));
+            linkRepo.store(link(14L, 503L, SHARED_TASK_ID));
+            return 503L;
         }
 
         MidTermInterventionService interventionService() {

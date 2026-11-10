@@ -151,13 +151,50 @@ final class Scopes {
      *
      * <p>20261110-chenweihua（审计 C5）：打卡侧的 KR 可见性改为复用
      * {@link ObjectiveApplicationService#readable} 之后，{@code CheckinApplicationService}
-     * 多了这个协作者。Mockito 空桩对 {@code readable} 返回 false、对
-     * {@code readableObjectiveIds} 返回空集，判定于是回落到「KR 自身部门或负责人」
-     * 这条兜底路径，与注入该协作者之前各用例的语义完全一致 ——
-     * 业务断言不会被悄悄变成可见性断言。真正验六档的是 ObjectiveVisibilityTest，不在这里重复。
+     * 多了这个协作者；KR 详情与任务关联（审计 C10 延伸）也接上了同一份判据。
+     *
+     * <p>20261110-chenweihua：<b>桩必须复刻「重构前 KR 侧对目标的那三条判据」</b>，
+     * 不能留 Mockito 默认值。默认值一律返回 false / 空集，等价于「所属目标永远不可读」，
+     * 于是 KR 侧只剩「部门 / 负责人」兜底那一条路可走；一旦某个用例的 KR 靠
+     * 「目标可读」放行（他部门目标公开、公司档等），就会出现「生产放行、测试拒掉」
+     * 的假红，反过来也一样会假绿。复刻旧判据后，既有断言的语义逐条保持不变，
+     * 六档本身仍由 {@code ObjectiveVisibilityTest} 与数据权限接线用例用<b>真服务</b>覆盖。
      */
     static ObjectiveApplicationService ignoreVisibility() {
-        return org.mockito.Mockito.mock(ObjectiveApplicationService.class);
+        ObjectiveApplicationService service = org.mockito.Mockito.mock(ObjectiveApplicationService.class);
+        org.mockito.Mockito.when(service.readable(
+                        org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(invocation -> legacyKrSideReadable(invocation.getArgument(0),
+                        invocation.getArgument(1)));
+        org.mockito.Mockito.when(service.readableObjectiveIds(
+                        org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(invocation -> {
+                    Collection<FeOkrObjective> objectives = invocation.getArgument(0);
+                    org.flowengine.okr.application.support.OkrDataScopeApplier scope = invocation.getArgument(1);
+                    if (objectives == null) {
+                        return java.util.Set.of();
+                    }
+                    return objectives.stream()
+                            .filter(objective -> legacyKrSideReadable(objective, scope))
+                            .map(FeOkrObjective::getId)
+                            .filter(java.util.Objects::nonNull)
+                            .collect(java.util.stream.Collectors.toSet());
+                });
+        return service;
+    }
+
+    /**
+     * 重构前 KR 侧判「所属目标可读」的旧三判据：公开墙 / 部门 / 负责人。
+     *
+     * <p>目标为 null（目标已删或 KR 未挂目标）与范围为 null 都按不可读处理，
+     * 与当时各服务的写法一致。
+     */
+    private static boolean legacyKrSideReadable(FeOkrObjective objective,
+                                                 org.flowengine.okr.application.support.OkrDataScopeApplier scope) {
+        return objective != null && scope != null
+                && ("1".equals(objective.getIsPublic())
+                || scope.allowsDept(objective.getDeptId())
+                || scope.allowsOwner(objective.getOwnerId()));
     }
 
     /**

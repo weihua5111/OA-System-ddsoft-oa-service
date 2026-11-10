@@ -12,6 +12,7 @@ import org.flowengine.okr.domain.entity.FeOkrPlan;
 import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
+import org.flowengine.okr.application.support.OkrKeyResultVisibility;
 import org.flowengine.okr.domain.enums.ConfidenceEnum;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.CheckinGranularityEnum;
@@ -36,8 +37,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 /**
  * 打卡应用服务（方案 §4 M4，6 项：周打卡、补卡、信心度、阻塞登记、漏填提醒、打卡历史）。
@@ -359,8 +358,7 @@ public class CheckinApplicationService {
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
         FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
         // 与 history / calendar 同一判据（六档可见性），只是这里无权时归一为「空」而不是抛异常
-        if (kr == null || !isKeyResultReadable(scope, kr, objectiveRepository::selectById,
-                o -> objectiveApplicationService.readable(o, scope))) {
+        if (kr == null || !keyResultReadable(kr, scope)) {
             // 不存在 / 无权 / deniesAll 一律归一为「空」——见方法注释
             return Optional.empty();
         }
@@ -398,8 +396,7 @@ public class CheckinApplicationService {
         if (keyResultId != null) {
             FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
             // 指定了某个 KR 却无权看（或不存在）⇒ 空结果，而不是忽略参数后在更大范围里翻找
-            if (kr == null || !isKeyResultReadable(scope, kr, objectiveRepository::selectById,
-                    o -> objectiveApplicationService.readable(o, scope))) {
+            if (kr == null || !keyResultReadable(kr, scope)) {
                 return PageResult.empty(pageNum, pageSize);
             }
             return checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId, null);
@@ -438,8 +435,7 @@ public class CheckinApplicationService {
             throw new ServiceException("关键结果不存在或超出你的数据可见范围");
         }
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
-        if (!isKeyResultReadable(scope, kr, objectiveRepository::selectById,
-                o -> objectiveApplicationService.readable(o, scope))) {
+        if (!keyResultReadable(kr, scope)) {
             throw new ServiceException("无权访问该关键结果的打卡数据：超出你的数据可见范围");
         }
         return kr;
@@ -465,46 +461,21 @@ public class CheckinApplicationService {
     }
 
     /**
-     * 可见性判定的本体，按<b>已在手的 KR 实体</b>判定。
-     *
-     * <p>20261110-chenweihua（审计 B4）：抽出这个重载是为了消掉一处 O(2N) 查询。
-     * 旧写法在 {@link #visibleKeyResultIds} 里已经把整周期 KR 查回来了，却只取 id，
-     * 再让 {@code isKeyResultReadable(scope, id)} 逐条把同一行重新 {@code selectById} 一遍
-     * （KR 没部门时还要再查一次目标）—— 200 个 KR 的周期，每次翻页就是 200~400 条 SQL。
-     * 现在批量路径直接复用列表，目标也一次 {@code selectByIds} 取完，判定逻辑仍只有这一份，
-     * 不存在「列表口径与单条口径漂移」的风险。
-     *
-     * @param objectiveResolver 所属目标的取法：单条路径回表，批量路径查内存 Map
-     */
-    private boolean isKeyResultReadable(OkrDataScopeApplier scope, FeOkrKeyResult kr,
-                                        Function<Long, FeOkrObjective> objectiveResolver,
-                                        Predicate<FeOkrObjective> objectiveReadable) {
-        FeOkrObjective parent = kr.getObjectiveId() == null ? null : objectiveResolver.apply(kr.getObjectiveId());
-        // 目标本身可读 ⇒ 其下 KR 可见。判据交给 ObjectiveApplicationService（六档可见性的唯一实现），
-        // 打卡侧不再自己复制「公开墙 / 部门 / 负责人」三判据 —— 那套旧口径认不出 company 与 specified。
-        if (parent != null && objectiveReadable.test(parent)) {
-            return true;
-        }
-        // 目标不可读时保留 KR 自身的部门/负责人兜底：KR 可以比目标更宽（如按部门挂的协同 KR）
-        Long effectiveDept = kr.getDeptId() != null ? kr.getDeptId()
-                : (parent == null ? null : parent.getDeptId());
-        return scope.allowsDept(effectiveDept) || scope.allowsOwner(kr.getOwnerId());
-    }
-
-    /**
      * 某周期内可见的 KR id 集合。
      *
      * <p>SQL 条数固定为 3：本周期 KR 一次、这些 KR 涉及的目标一次、我的协作人目标名单一次
      * （{@link ObjectiveApplicationService#readableObjectiveIds} 内部批量取，部门子树共享缓存），
      * 与周期内目标/KR 的数量无关。
+     *
+     * <p>20261110-chenweihua（审计 C5→C10）：判定本体抽到 {@link OkrKeyResultVisibility}，
+     * 打卡 / 计划 / 任务关联 / KR 四条读路径共用同一份口径；
+     * 本类只保留「把父目标取到手」这部分，批量路径仍靠外面的 Map 复用，不退化成 N+1。
      */
     private Set<Long> visibleKeyResultIds(OkrDataScopeApplier scope, Long cycleId) {
         List<FeOkrKeyResult> krs = keyResultRepository.selectByCycleId(cycleId);
         if (krs.isEmpty()) {
             return Set.of();
         }
-        // 20261110-chenweihua（审计 C5）：目标要<b>全量</b>取回，不再只取「KR 没带部门」的那些——
-        // 旧写法里目标只用来兜部门，现在还要问「这个目标本身按六档可不可读」。
         Set<Long> objectiveIds = krs.stream()
                 .map(FeOkrKeyResult::getObjectiveId)
                 .filter(Objects::nonNull)
@@ -515,11 +486,23 @@ public class CheckinApplicationService {
                         .collect(java.util.stream.Collectors.toMap(FeOkrObjective::getId, o -> o));
         Set<Long> readableObjectiveIds = objectiveApplicationService
                 .readableObjectiveIds(objectiveById.values(), scope);
-        return krs.stream()
-                .filter(kr -> isKeyResultReadable(scope, kr, objectiveById::get,
-                        o -> readableObjectiveIds.contains(o.getId())))
+        return OkrKeyResultVisibility
+                .filterReadable(krs, objectiveById::get, o -> readableObjectiveIds.contains(o.getId()), scope)
+                .stream()
                 .map(FeOkrKeyResult::getId)
                 .collect(java.util.stream.Collectors.toSet());
+    }
+
+    /**
+     * 单条 KR 的可见性。判据在 {@link OkrKeyResultVisibility}（四个服务共用一份），
+     * 本类只负责按 {@code objectiveId} 把父目标取出来。
+     */
+    private boolean keyResultReadable(FeOkrKeyResult keyResult, OkrDataScopeApplier scope) {
+        FeOkrObjective parent = keyResult.getObjectiveId() == null
+                ? null
+                : objectiveRepository.selectById(keyResult.getObjectiveId());
+        return OkrKeyResultVisibility.readable(keyResult, parent,
+                o -> objectiveApplicationService.readable(o, scope), scope);
     }
 
     /**
