@@ -1,5 +1,6 @@
 package org.flowengine.okr.infrastructure.persistence;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -33,6 +34,13 @@ public class FeOkrKeyResultPO {
 
     private String title;
 
+    /**
+     * 说明 / 计量单位：用户在编辑弹框里把这两栏删空时，前端提交的是 undefined（即 JSON 不带该键），
+     * 服务层又是无条件覆盖语义（{@code exist.setDescription(kr.getDescription())}），
+     * 但全局 updateStrategy=NOT_NULL 会让 updateById 跳过 null 列，结果是「删了但没删掉」。
+     * 这里按列声明 FieldStrategy.ALWAYS，让无条件覆盖真的无条件（详见 FeOkrPlanPO 同名注释）。
+     */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String description;
 
     /** KR 附件 JSON 数组，列名 attach_json（20261110-chenweihua 新增，与目标同构） */
@@ -45,6 +53,7 @@ public class FeOkrKeyResultPO {
 
     private String direction;
 
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String unit;
 
     private BigDecimal startValue;

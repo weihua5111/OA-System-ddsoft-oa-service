@@ -1,5 +1,6 @@
 package org.flowengine.okr.infrastructure.persistence;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -33,6 +34,13 @@ public class FeOkrObjectivePO {
 
     private String title;
 
+    /**
+     * 目标说明：服务层是无条件覆盖（{@code exist.setDescription(objective.getDescription())}），
+     * 但全局 updateStrategy=NOT_NULL 会让 updateById 跳过 null 列，
+     * 于是「把说明框删空再保存」清不掉旧值。按列声明 ALWAYS（3.5.17 里等价于早先的 IGNORED）
+     * 让覆盖语义落到实处（口径同 FeOkrPlanPO / FeOkrKeyResultPO，20261110-chenweihua）。
+     */
+    @TableField(value = "description", updateStrategy = FieldStrategy.ALWAYS)
     private String description;
 
     private Integer level;
