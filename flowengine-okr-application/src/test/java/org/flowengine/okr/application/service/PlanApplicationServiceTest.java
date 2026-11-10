@@ -256,6 +256,26 @@ class PlanApplicationServiceTest {
         assertEquals(List.of(PLAN_A), h.plans.removed);
     }
 
+    @Test
+    @DisplayName("removeByKr：删 KR 连带清掉它的计划与任务关联，别的 KR 一行不动")
+    void removeByKrCascadesPlansAndLinks() {
+        Harness h = new Harness();
+        h.plans.put(plan(PLAN_A, "计划甲", 0));
+        h.plans.put(plan(PLAN_B, "计划乙", 1));
+        h.links.rows.addAll(List.of(
+                link(1L, PLAN_A, KR_ID),
+                link(2L, PLAN_B, KR_ID),
+                // 存量数据里「挂了 KR 但没挂计划」的裸关联：同样属于这个 KR，必须一起清掉
+                link(3L, null, KR_ID),
+                // 另一个 KR 的关联：不能越界删
+                link(4L, PLAN_A, 99L)));
+
+        h.planService.removeByKr(KR_ID);
+
+        assertEquals(List.of(PLAN_A, PLAN_B), h.plans.removed);
+        assertEquals(List.of(1L, 2L, 3L), h.links.deleted);
+    }
+
     // ==================== 4. tree：裁剪与排序 ====================
 
     @Test
@@ -620,9 +640,15 @@ class PlanApplicationServiceTest {
         }
     }
 
-    /** 只读的任务关联内存桩：本类不断言关联写入（那是 decompose 自己的测试命题） */
+    /**
+     * 任务关联内存桩。
+     * 20261110-chenweihua：原来只实现读，因为本类不断言关联写入（那是 decompose 自己的命题）；
+     * KR 级联清理（{@code removeByKr}）要断言「逐行解绑」，故补上 deleteById 的记账。
+     */
     private static final class Links implements FeOkrTaskLinkRepository {
         private final List<FeOkrTaskLink> rows = new ArrayList<>();
+        /** KR 级联清理会逐行解绑，这里记下被删的关联 id 供断言 */
+        private final List<Long> deleted = new ArrayList<>();
 
         @Override
         public FeOkrTaskLink selectById(Long id) {
@@ -668,7 +694,8 @@ class PlanApplicationServiceTest {
 
         @Override
         public int deleteById(Long id) {
-            return 0;
+            deleted.add(id);
+            return 1;
         }
 
         @Override

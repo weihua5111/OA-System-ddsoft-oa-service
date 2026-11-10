@@ -331,6 +331,10 @@ public class KeyResultApplicationService {
     public void remove(Long id) {
         FeOkrKeyResult exist = requireExists(id);
         assertCycleWritable(requireCycle(exist.getCycleId()));
+        // 20261110-chenweihua（审计 B3）：先级联清理该 KR 的计划与任务关联，再删 KR。
+        // 两张表都按 kr_id 业务键关联、无外键，漏清理不会报错，只会留下一堆
+        // 「所属 KR 已消失」的行继续参与打卡候选与统计聚合。
+        planApplicationService.removeByKr(id);
         keyResultRepository.deleteById(id);
         changeRecorder.recordDelete(OkrChangeRecorder.TYPE_KEY_RESULT, id, exist.getCycleId(), exist, null);
     }

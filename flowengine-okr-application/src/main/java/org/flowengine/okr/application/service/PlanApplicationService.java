@@ -228,6 +228,35 @@ public class PlanApplicationService {
         changeRecorder.recordDelete(OkrChangeRecorder.TYPE_PLAN, id, exist.getCycleId(), exist, null);
     }
 
+    /**
+     * KR 删除时的级联清理：先摘该 KR 下的全部任务关联，再逻辑删除其全部计划。
+     *
+     * <p>开发时间：2026-11-10 作者：chenweihua（审计 B3）
+     *
+     * <p>为什么必须级联：{@code fe_okr_plan.kr_id} 与 {@code fe_okr_task_link.key_result_id}
+     * 都没有外键（跨表按业务键关联，见 V20261110_09 的建表说明），旧写法删完 KR 就返回，
+     * 留下一堆「所属 KR 已不存在」的计划与关联行。后果不是报错而是**算错**：
+     * 树接口按 kr_id 分组时这些行挂不到任何 KR 上（前端看不见），
+     * 但打卡候选、计划派生状态、按 kr_id 的统计 SQL 仍会把它们算进去。
+     *
+     * <p>为什么不「拒绝删除有计划的 KR」：产品口径是「每个 KR 至少一条计划 + 一条任务」，
+     * 真要守卫就等于是所有 KR 都删不掉。删 KR 是低频管理动作，级联清理才是可用的语义；
+     * 反过来「删单条计划」仍保留守卫（见 {@link #remove}），因为那是日常操作，
+     * 误删计划下的任务会变成无归属孤儿。
+     *
+     * <p>逐行 delete 而不是加一条 batch SQL：一次 KR 删除通常只有 1~5 条计划、每条 1~3 个任务，
+     * 且整段跑在同一事务里；为这种量级往领域端口再加两个方法不划算（性能敏感点是读树，不是删 KR）。
+     *
+     * <p>协同任务本身不动：任务属 collab 域，跨域写是 v3.1 §2 的红线，这里只解绑关联关系。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void removeByKr(Long krId) {
+        taskLinkRepository.selectByKeyResultId(krId).stream()
+                .filter(link -> NOT_DELETED.equals(link.getDelFlag()))
+                .forEach(link -> taskLinkRepository.deleteById(link.getId()));
+        planRepository.listByKrId(krId).forEach(plan -> planRepository.removeById(plan.getId()));
+    }
+
     /** 某 KR 下的计划列表（含派生状态与任务明细） */
     @Transactional(readOnly = true)
     public List<OkrPlanNode> listByKr(Long krId) {

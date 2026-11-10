@@ -26,7 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 
 /**
  * 关键结果服务测试。
@@ -43,6 +45,11 @@ class KeyResultApplicationServiceTest {
     private StubObjectiveRepository objectiveRepository;
     private StubCycleRepository cycleRepository;
     private OkrTestChangeRecorder changeTrace;
+    /**
+     * 计划层的桩：KR 删除要级联清理计划与任务关联（20261110-chenweihua 审计 B3），
+     * 这里只关心「有没有调 removeByKr」，计划层自身行为由 PlanApplicationServiceTest 覆盖。
+     */
+    private PlanApplicationService planService;
     private KeyResultApplicationService service;
 
     /**
@@ -73,10 +80,11 @@ class KeyResultApplicationServiceTest {
         // 20261010-chenweihua：本类测的是 KR 写路径（进度三值推算、任务完成≠KR 达成），
         // 数据权限不该干扰它们，故注入 ALL 档位的 Resolver——相当于「有全公司权限的人」。
         // 数据权限自身的接线由 KeyResultDataScopeTest 单独覆盖。
-        // 最后一个参数是计划层服务，只有 createWithPlans 会用到，本类用例不触达，
-        // 故传 null（带计划创建的用例见 PlanApplicationServiceTest）。
+        // 最后一个参数是计划层服务：createWithPlans 走真实现（见 PlanApplicationServiceTest），
+        // 本类只用到「删 KR 时是否级联清理计划」这一条，故给 Mockito 桩。
+        planService = mock(PlanApplicationService.class);
         service = new KeyResultApplicationService(krRepository, objectiveRepository, cycleRepository,
-                Scopes.permissive(), changeTrace.recorder(), null);
+                Scopes.permissive(), changeTrace.recorder(), planService);
     }
 
     /** 静态桩必须逐条用例关闭，否则会泄漏到同一次构建里的其它测试类 */
@@ -373,13 +381,16 @@ class KeyResultApplicationServiceTest {
         }
 
         @Test
-        @DisplayName("删除 KR 留 delete 一行")
+        @DisplayName("删除 KR：先级联清理计划与任务关联，再留 delete 一行")
         void deleteTraced() {
             Long id = service.create(newKr("KR1", new BigDecimal("0"), new BigDecimal("100")));
             changeTrace.clear();
 
             service.remove(id);
 
+            // 审计 B3：fe_okr_plan / fe_okr_task_link 与 KR 之间没有外键，漏级联不会报错，
+            // 只会留下一堆「所属 KR 已消失」的行继续参与打卡候选与统计聚合。
+            verify(planService).removeByKr(id);
             List<FeOkrChangeLog> rows = changeTrace.rowsFor("key_result", id);
             assertEquals(1, rows.size());
             assertEquals("delete", rows.getFirst().getAction());
