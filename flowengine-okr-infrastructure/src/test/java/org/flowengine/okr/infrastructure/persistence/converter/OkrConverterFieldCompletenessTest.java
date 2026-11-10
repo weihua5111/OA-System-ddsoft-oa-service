@@ -6,6 +6,7 @@ import org.flowengine.okr.infrastructure.persistence.FeOkrCheckinPO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrCyclePO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrKeyResultPO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrObjectivePO;
+import org.flowengine.okr.infrastructure.persistence.FeOkrRelationPO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrReviewPO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrScorePO;
 import org.flowengine.okr.infrastructure.persistence.FeOkrTaskLinkPO;
@@ -32,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 转换器<b>字段完整性</b>测试。
  *
- * <p>20261106-chenweihua：本模块的 9 个转换器全是手写逐字段赋值（规范 §5.3 不引 MapStruct）。
+ * <p>20261106-chenweihua：本模块的转换器全是手写逐字段赋值（规范 §5.3 不引 MapStruct）。
  * 手写映射最典型的两类缺陷都在这里：
  * <ol>
  *   <li><b>漏字段</b>——加列时只加了 PO 和 DDL，忘了加转换；界面表现为该字段永远为空，
@@ -87,6 +88,13 @@ class OkrConverterFieldCompletenessTest {
         @DisplayName("阻塞：PO → 领域 → PO 全字段一致")
         void blocker() {
             assertRoundTrip(FeOkrBlockerPO.class, FeOkrBlockerConverter::toDomain, FeOkrBlockerConverter::toPO);
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("通用关联：PO → 领域 → PO 全字段一致（20261110-chenweihua 随 fe_okr_relation 新增）")
+        void relation() {
+            assertRoundTrip(FeOkrRelationPO.class, FeOkrRelationConverter::toDomain, FeOkrRelationConverter::toPO);
         }
 
         @Test
