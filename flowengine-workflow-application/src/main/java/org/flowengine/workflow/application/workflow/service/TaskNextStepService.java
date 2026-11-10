@@ -166,8 +166,11 @@ public class TaskNextStepService {
             }
         }
 
-        // 3. 从Flowable引擎获取下一节点基本信息（用纠错后的真实 taskId）
-        List<Map<String, Object>> baseStepInfos = flowableEngineService.getNextStepInfos(realTaskId, variables);
+        // 3. 从 Flowable 引擎沿 BPMN 出线推导下一批节点（用纠错后的真实 taskId）
+        //    20261110-chenweihua：原实现调 getNextStepInfos(taskId, variables)，而该方法的
+        //    入参是 processDefinitionId —— 拿 taskId 去查流程定义必然为 null，导致恒返回空列表，
+        //    前端据此误判"流程已结束"。改为按任务真正沿 BPMN 出线推导。
+        List<Map<String, Object>> baseStepInfos = flowableEngineService.getNextStepInfosByTaskId(realTaskId, variables);
         if (baseStepInfos == null || baseStepInfos.isEmpty()) {
             log.info("无下一节点: taskId={}", taskId);
             return Collections.emptyList();
@@ -386,7 +389,9 @@ public class TaskNextStepService {
             }
 
             // 2. 获取流程所有 UserTask（只含基本信息）
-            List<Map<String, Object>> baseUserTasks = flowableEngineService.getAllUserTasksOfProcess(resolvedTaskId);
+            //    20261110-chenweihua：原实现调 getAllUserTasksOfProcess(processInstanceId)，
+            //    传入的却是 taskId，查不到任何历史任务 → 自由提交候选恒为空。
+            List<Map<String, Object>> baseUserTasks = flowableEngineService.getAllUserTasksByTaskId(resolvedTaskId);
             if (baseUserTasks == null || baseUserTasks.isEmpty()) {
                 return Collections.emptyList();
             }

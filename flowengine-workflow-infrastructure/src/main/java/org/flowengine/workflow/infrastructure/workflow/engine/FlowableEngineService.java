@@ -1286,6 +1286,120 @@ public class FlowableEngineService {
     }
 
     /**
+     * 20261110-chenweihua：按任务ID取「流程定义中全部用户任务」，供"自由提交"选择目标步骤。
+     *
+     * <p>修复背景：TaskNextStepService#getAllSubmitableSteps 之前把 taskId 传给了
+     * {@link #getAllUserTasksOfProcess(String)}（该方法的入参是 processInstanceId），
+     * 历史任务按 taskId 查不到 → 自由提交候选恒为空。
+     *
+     * @param taskId Flowable 任务ID
+     * @return 全部用户任务（stepId/stepName/stepType）
+     */
+    public List<Map<String, Object>> getAllUserTasksByTaskId(String taskId) {
+        Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
+        if (task == null) {
+            log.info("[getAllUserTasksByTaskId] 任务不存在或已结束: taskId={}", taskId);
+            return List.of();
+        }
+        BpmnModel model = repositoryService.getBpmnModel(task.getProcessDefinitionId());
+        if (model == null || model.getMainProcess() == null) {
+            return List.of();
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (FlowElement element : model.getMainProcess().getFlowElements()) {
+            if (element instanceof UserTask ut) {
+                result.add(stepInfo(ut.getId(), displayName(ut.getId(), ut.getName()), "userTask"));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 20261110-chenweihua：按当前任务计算「下一步骤」，严格沿 BPMN 出线推导。
+     *
+     * <p>修复背景：TaskNextStepService 曾把 taskId 传给
+     * {@link #getNextStepInfos(String, Map)} 的 processDefinitionId 参数，查不到流程定义
+     * 就恒返回空列表；前端把"空列表"当成"流程已结束"，于是第一步还没办完的流程，
+     * 一点提交就提示结束。
+     *
+     * <p>推导规则：
+     * <ul>
+     *   <li>从当前节点 outgoing 的每一条 sequenceFlow 出发；</li>
+     *   <li>遇到 UserTask → 就是下一步骤；</li>
+     *   <li>遇到排他/包容/并行网关、中间事件 → 继续向下找；</li>
+     *   <li>遇到 EndEvent → 返回约定的 {@code stepId=end}，由前端展示"流程结束"。</li>
+     * </ul>
+     *
+     * @param taskId    Flowable 任务ID
+     * @param variables 流程变量，用于条件表达式求值（可为 null）
+     * @return 下一步骤列表（stepId/stepName/stepType）
+     */
+    public List<Map<String, Object>> getNextStepInfosByTaskId(String taskId, Map<String, Object> variables) {
+        Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
+        if (task == null) {
+            log.info("[getNextStepInfosByTaskId] 任务不存在或已结束: taskId={}", taskId);
+            return List.of();
+        }
+        BpmnModel model = repositoryService.getBpmnModel(task.getProcessDefinitionId());
+        if (model == null || model.getMainProcess() == null) {
+            return List.of();
+        }
+        FlowElement current = model.getMainProcess().getFlowElement(task.getTaskDefinitionKey());
+        if (current == null) {
+            log.warn("[getNextStepInfosByTaskId] BPMN 中找不到当前节点: taskId={}, activityId={}",
+                    taskId, task.getTaskDefinitionKey());
+            return List.of();
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        collectNextSteps(current, new HashSet<>(), result);
+        log.info("[getNextStepInfosByTaskId] taskId={}, activity={}, next={}", taskId,
+                task.getTaskDefinitionKey(), result.stream().map(m -> m.get("stepId")).toList());
+        return result;
+    }
+
+    /**
+     * 递归收集下一批用户任务（或流程结束标记）。
+     *
+     * <p>20261110-chenweihua：这里刻意<b>不做条件表达式求值</b>。
+     * 一是表达式求值需要流程变量，UI 阶段变量往往还没齐；二是分支裁决本来就由
+     * Flowable 在 completeTask 时完成，这里只需要把"当前节点出线上能到达的下一批
+     * 用户任务"如实列给用户 —— 一个或多个，符合业务直觉，也不会因为变量缺失
+     * 把整条流转误判成"没有下一步"。
+     *
+     * @param visited 已访问节点集，防止网关回环导致无限递归
+     */
+    private void collectNextSteps(FlowElement current, Set<String> visited, List<Map<String, Object>> result) {
+        if (!(current instanceof FlowNode node)) {
+            return;
+        }
+        for (SequenceFlow flow : node.getOutgoingFlows()) {
+            FlowElement target = flow.getTargetFlowElement();
+            if (target instanceof UserTask ut) {
+                result.add(stepInfo(ut.getId(), displayName(ut.getId(), ut.getName()), "userTask"));
+            } else if (target instanceof EndEvent) {
+                result.add(stepInfo("end", "流程结束", "end"));
+            } else if (target instanceof FlowNode next && visited.add(next.getId())) {
+                collectNextSteps(next, visited, result);
+                visited.remove(next.getId());
+            }
+        }
+    }
+
+    /** 节点展示名兜底：没配 name 时用节点 id，避免前端出现空白选项。 */
+    private static String displayName(String id, String name) {
+        return (name != null && !name.isBlank()) ? name : id;
+    }
+
+    /** 组装步骤信息的统一结构。 */
+    private static Map<String, Object> stepInfo(String stepId, String stepName, String stepType) {
+        Map<String, Object> info = new HashMap<>();
+        info.put("stepId", stepId);
+        info.put("stepName", stepName);
+        info.put("stepType", stepType);
+        return info;
+    }
+
+    /**
      * 获取候选用户
      */
     public List<String> getCandidateUsers(String stepId, String procKey) {
