@@ -5,6 +5,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
@@ -15,8 +16,11 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareU
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
+import org.flowengine.notice.application.service.SysNoticeChannelService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -37,22 +41,33 @@ import java.util.stream.Collectors;
 @Service
 public class FeFileAuthShareService {
 
+    /**
+     * 20261110-chenweihua：文件分享通知的模块/功能编码。
+     * <p>沿用「9999 系统消息」——通知中心「系统消息」页签能收到，列表 LEFT JOIN 模块表取名字，
+     * 不额外注册模块行，也就不会给通知中心多冒出一个空页签。</p>
+     */
+    private static final String NOTICE_MODULE_CODE = "9999";
+    private static final String NOTICE_FUNCTION_CODE = "9999";
+
     private final FileAuthRepository authRepository;
     private final FileManagerRepository fileManagerRepository;
     private final FileShareRepository shareRepository;
     private final FileShareUserRepository shareUserRepository;
     private final FileUserRecordRepository userRecordRepository;
+    private final SysNoticeChannelService noticeChannelService;
 
     public FeFileAuthShareService(FileAuthRepository authRepository,
                                   FileManagerRepository fileManagerRepository,
                                   FileShareRepository shareRepository,
                                   FileShareUserRepository shareUserRepository,
-                                  FileUserRecordRepository userRecordRepository) {
+                                  FileUserRecordRepository userRecordRepository,
+                                  SysNoticeChannelService noticeChannelService) {
         this.authRepository = authRepository;
         this.fileManagerRepository = fileManagerRepository;
         this.shareRepository = shareRepository;
         this.shareUserRepository = shareUserRepository;
         this.userRecordRepository = userRecordRepository;
+        this.noticeChannelService = noticeChannelService;
     }
 
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -652,6 +667,9 @@ public class FeFileAuthShareService {
                                                    String pcAccessUrl, String appAccessUrl,
                                                    String operatorUserId, String operatorUserName) {
         Map<String, Object> shareResult = shareToUsers(fileId, userIds, 2, operatorUserId, operatorUserName);
+        // 20261110-chenweihua：分享成功给每个接收人发一条消息（通知中心 + IM），
+        // 接收人点消息可直接跳到文件管理的「分享给我的」
+        sendShareNoticeToUsers(fileId, userIds, operatorUserId, operatorUserName);
         Map<String, Object> result = new HashMap<>();
         result.put("code", "0");
         result.put("message", "文件分享成功");
@@ -659,6 +677,56 @@ public class FeFileAuthShareService {
         result.put("pcAccessUrl", pcAccessUrl);
         result.put("appAccessUrl", appAccessUrl);
         return result;
+    }
+
+    /**
+     * 20261110-chenweihua：给分享接收人发通知。
+     *
+     * <p>要点：</p>
+     * <ol>
+     *   <li>挂在 afterCommit 上执行——分享事务回滚时不能留下「已经收到分享」的假消息；</li>
+     *   <li>逐个接收人单独兜底，某个人发送失败不影响其他人；</li>
+     *   <li>文案和跳转地址在注册回调前算好，回调阶段不再依赖请求上下文。</li>
+     * </ol>
+     */
+    private void sendShareNoticeToUsers(Long fileId, List<Long> userIds,
+                                        String operatorUserId, String operatorUserName) {
+        if (userIds == null || userIds.isEmpty()) {
+            return;
+        }
+        String fileName = fileManagerRepository.findById(fileId)
+            .map(FileLibrary::getFileName)
+            .filter(name -> name != null && !name.isBlank())
+            .orElse("文件");
+        String operator = operatorUserName == null || operatorUserName.isBlank() ? "有用户" : operatorUserName;
+        String content = operator + "把「" + fileName + "」分享给你，请查收。";
+        // 文件管理页新增 menu=share-to-me 入参，落地后直接切到「分享给我的」
+        String contentUrl = "/filemanager/filemanager?menu=share-to-me";
+
+        Runnable dispatch = () -> {
+            for (Long userId : userIds) {
+                if (userId == null) {
+                    continue;
+                }
+                try {
+                    noticeChannelService.send(content, contentUrl, String.valueOf(userId), operatorUserId,
+                        NOTICE_MODULE_CODE, NOTICE_FUNCTION_CODE, fileName);
+                } catch (Exception e) {
+                    // 通知失败不影响分享结果，只留痕便于排查
+                    log.warn("[文件分享] 通知发送失败: fileId={}, userId={}, err={}", fileId, userId, e.getMessage());
+                }
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    dispatch.run();
+                }
+            });
+        } else {
+            dispatch.run();
+        }
     }
 
     /**

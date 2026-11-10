@@ -32,6 +32,14 @@
             <artifactId>flowengine-filemanager-infrastructure</artifactId>
         </dependency>
 
+        <!-- 20261110-chenweihua：文件分享成功后给接收人发通知（站内信 + IM），
+             走通知域的渠道开关分发服务，接收人可在 /svc/basic 里决定关掉哪个渠道 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-notice-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
         <!-- 平台公共 -->
         <dependency>
             <groupId>org.flowengine</groupId>
