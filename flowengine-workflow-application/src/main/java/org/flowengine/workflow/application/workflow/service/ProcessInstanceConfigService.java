@@ -1000,7 +1000,15 @@ public class ProcessInstanceConfigService {
                     return roleButtons;
                 }
                 if (buttonConfig.get("list") instanceof List) {
-                    return parseButtonList((List<?>) buttonConfig.get("list"));
+                    // 20261110-chenweihua：list 也必须判空再返回。流程设计器对「从未打开过按钮配置」的
+                    // 步骤会持久化一份全空骨架（五角色 do/done 均为 []，list 也是 []），旧实现直接在
+                    // 这里 return 空列表 ⇒ 详情页按钮区整块空白，还误报「后端未返回按钮配置」。
+                    // 空 list 与「没配置」等价，继续往下走兜底默认按钮。
+                    List<Map<String, Object>> listButtons =
+                            parseButtonList((List<?>) buttonConfig.get("list"));
+                    if (!listButtons.isEmpty()) {
+                        return listButtons;
+                    }
                 }
             }
         }
