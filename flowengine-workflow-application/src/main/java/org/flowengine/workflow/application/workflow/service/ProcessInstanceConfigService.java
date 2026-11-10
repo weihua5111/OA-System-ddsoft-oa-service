@@ -828,6 +828,13 @@ public class ProcessInstanceConfigService {
             }
             @SuppressWarnings("unchecked")
             Map<String, Object> item2 = (Map<String, Object>) rawItem;
+            // 20261110-chenweihua：跳过「共享溯源标记」条目。
+            // 历史配置里可能存在 type=-1 / shareOnlyRef=true / formId 以 __share_ref_ 开头的记录，
+            // 它只表示「本步骤共享自 XXX 步骤」，不是真实表单；若被当成默认表单提升到顶层，
+            // 详情页会拿一个虚拟 formId 去加载表单内容，必然失败。
+            if (!isRealFormItem(item2)) {
+                continue;
+            }
             if (first == null) {
                 first = item2;
             }
@@ -843,12 +850,36 @@ public class ProcessInstanceConfigService {
         if (picked == null) {
             return;
         }
-        // 只搬详情页真正消费的四个键；type=1 之类设计器私有字段保持原样留在 formList 项里
-        for (String key : new String[] {"formId", "formName", "formVersion", "fields"}) {
+        // 只搬详情页真正消费的键；type=1 之类设计器私有字段保持原样留在 formList 项里。
+        // 20261110-chenweihua：shareStepId / shareStepName 必须一起提升。
+        // 共享表单的数据行属于源步骤，详情页取数口径是「顶层 shareStepId 非空 → 读源步骤」；
+        // 若某步骤只共享了一张表单（formList 只有一项），详情页走单表单分支、只认顶层字段，
+        // 漏搬 shareStepId 就会按本步骤去读，读到的永远是空行。
+        for (String key : new String[] {"formId", "formName", "formVersion", "fields",
+                "shareStepId", "shareStepName"}) {
             if (picked.containsKey(key)) {
                 formConfig.put(key, picked.get(key));
             }
         }
+    }
+
+    /**
+     * 判断 formList 里的一项是否是「真实可加载的业务表单」。
+     *
+     * <p>20261110-chenweihua：设计器允许保存共享溯源标记（{@code type=-1} /
+     * {@code shareOnlyRef=true} / formId 以 {@code __share_ref_} 开头），
+     * 它只用于在配置界面提示「本步骤共享自 XXX 步骤」，form_design 表里没有对应表单。
+     * 详情页/默认表单提升必须把它们排除，否则会拿虚拟 ID 去加载表单内容。</p>
+     */
+    private boolean isRealFormItem(Map<String, Object> item) {
+        Object type = item.get("type");
+        if ("-1".equals(String.valueOf(type))) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(item.get("shareOnlyRef"))) {
+            return false;
+        }
+        return !str(item.get("formId")).startsWith("__share_ref_");
     }
 
     /**
