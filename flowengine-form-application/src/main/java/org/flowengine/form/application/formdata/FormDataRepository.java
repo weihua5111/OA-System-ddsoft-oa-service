@@ -1,5 +1,6 @@
 package org.flowengine.form.application.formdata;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
 import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
@@ -219,6 +220,13 @@ public class FormDataRepository {
     private boolean doUpsert(String tableName, String formKey, int version,
                              Map<String, Object> safeData, List<FrmFieldMetaPO> fieldMetas,
                              List<String> conflictColumns, String conflictPredicate, String debugLabel) {
+        // 20261110-chenweihua：物理表 id 是 BIGINT NOT NULL 且没有默认值（F9.2 已去掉 BIGSERIAL），
+        // 而下面拼 SQL 的列清单只来自业务字段白名单，天然不含 id。
+        // 不在这里补一个雪花 ID，任何一次 INSERT 都会报 23502「null value in column "id"」。
+        // 用 MyBatis-Plus 的 IdWorker 是为了和 PO 的 IdType.ASSIGN_ID 用同一套雪花算法。
+        // 已存在的行（走 ON CONFLICT UPDATE）不会被更新 id，见下面 DO UPDATE 的跳过逻辑。
+        safeData.putIfAbsent("id", IdWorker.getId());
+
         // 构造 UPSERT SQL
         Map<String, String> typeCastMap = new HashMap<>();
         for (FrmFieldMetaPO f : fieldMetas) {
@@ -244,9 +252,10 @@ public class FormDataRepository {
         }
         sql.append(" DO UPDATE SET ");
         // 🔴 不更新 create_time 和 create_by：见 doUpsert 的 Javadoc
+        // 20261110-chenweihua：id 是主键，冲突更新时也不能改（否则等于把既有主键换掉）
         List<String> updateClauses = new ArrayList<>();
         for (String c : cols) {
-            if (c.equals("create_time") || c.equals("create_by")) continue;
+            if (c.equals("id") || c.equals("create_time") || c.equals("create_by")) continue;
             updateClauses.add(FormTableManagerService.quoteIdent(c) + " = EXCLUDED." + FormTableManagerService.quoteIdent(c));
         }
         sql.append(String.join(", ", updateClauses));
