@@ -198,7 +198,10 @@ public class OpinionApplicationService {
         // 多租户拦截器的 ignoreInsert 见到列已存在就直接跳过，不会补值 —— 之前这里没赋值，
         // 库里落的是 NULL；而查询时拦截器会自动追加 tenant_id = 当前租户，NULL 永远匹配不上，
         // 表现就是「提交意见成功，详情页却一条意见都看不到」。
-        opinion.setTenantId(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault());
+        // 20261110-chenweihua：TenantHelper 返回 String，而 Opinion.tenantId / fe_wf_opinion.tenant_id 是数值列（Long），
+        // 必须显式转换，否则编译报「String 无法转换为 Long」。默认租户号取自 tenant.default-tenant-id（默认 000000，数值可解析）。
+        opinion.setTenantId(cn.hutool.core.convert.Convert.toLong(
+            org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault()));
 
         Opinion saved = opinionRepository.save(opinion);
         log.info("Approval opinion added successfully: opinionId={}", saved.getOpinionId());
