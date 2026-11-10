@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.system.domain.vo.SysOssVo;
+import org.flowengine.common.system.service.ISysOssService;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceProfileVO;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
@@ -16,6 +18,7 @@ import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -97,6 +100,16 @@ public class ProcessInstanceConfigService {
     // 「application 层持有 JDBC 句柄」的证据。
     private final org.flowengine.workflow.domain.repository.ProcessInstanceRepository processInstanceRepository;
     private final ProcessInstanceLifecycleService lifecycleService;
+
+    /**
+     * 20261110-chenweihua：OSS 服务（可选注入）。
+     *
+     * <p>详情页顶部「发起人」头像此前一直是空值：{@code sys_user.avatar} 存的是 OSS 主键（Long），
+     * 前端拿到 null 只能渲染兜底头像。这里把主键解析成可直接访问的 URL 后回填 userPhoto。
+     * 用 {@code required = false}：未部署对象存储能力时详情页照常打开，只是退回兜底头像。</p>
+     */
+    @Autowired(required = false)
+    private ISysOssService ossService;
 
     /**
      * 获取流程概况
@@ -1280,10 +1293,32 @@ public class ProcessInstanceConfigService {
             builder.starterName(displayName)
                     .userId(user.getUserId())
                     .userName(displayName)
-                    .deptName(user.getDepartmentName());
+                    .deptName(user.getDepartmentName())
+                    // 20261110-chenweihua：头像主键 → 可访问 URL，前端直接渲染，不再落到兜底图
+                    .userPhoto(resolveAvatarUrl(user.getAvatar()));
         } catch (Exception e) {
             // 用户档案查询失败不影响流程详情主体
             log.warn("查询发起人信息失败: starter={}, error={}", starter, e.getMessage());
+        }
+    }
+
+    /**
+     * 20261110-chenweihua：把 {@code sys_user.avatar}（OSS 主键）解析成可直接访问的头像 URL。
+     *
+     * @param avatar OSS 主键；为空表示该用户没有设置头像
+     * @return 头像 URL；无头像或 OSS 不可用时返回 null（前端落兜底头像）
+     */
+    private String resolveAvatarUrl(Long avatar) {
+        if (avatar == null || ossService == null) {
+            return null;
+        }
+        try {
+            SysOssVo ossVo = ossService.getById(avatar);
+            return ossVo != null ? ossVo.getUrl() : null;
+        } catch (Exception e) {
+            // 头像属于旁路信息，解析失败不影响详情页
+            log.warn("解析发起人头像失败: ossId={}, error={}", avatar, e.getMessage());
+            return null;
         }
     }
 

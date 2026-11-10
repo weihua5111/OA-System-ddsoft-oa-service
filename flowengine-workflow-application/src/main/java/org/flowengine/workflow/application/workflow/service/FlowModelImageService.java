@@ -3,6 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.engine.RepositoryService;
+import org.flowable.engine.history.HistoricActivityInstance;
+import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.image.ProcessDiagramGenerator;
 import org.flowable.image.impl.DefaultProcessDiagramGenerator;
 import org.flowengine.workflow.application.workflow.config.ChineseFontRegistrar;
@@ -18,7 +20,11 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * 流程图服务
@@ -95,32 +101,12 @@ public class FlowModelImageService {
                 return null;
             }
 
-            ProcessDiagramGenerator generator = new DefaultProcessDiagramGenerator();
-            byte[] rawPng;
-            try (InputStream in = generator.generateDiagram(
-                    bpmnModel,
-                    "png",
-                    Collections.emptyList(),
-                    Collections.emptyList(),
-                    ChineseFontRegistrar.ACTIVITY_FONT_NAME,
-                    ChineseFontRegistrar.LABEL_FONT_NAME,
-                    ChineseFontRegistrar.ANNOTATION_FONT_NAME,
-                    Thread.currentThread().getContextClassLoader(),
-                    1.0,
-                    true)) {
-                if (in == null) {
-                    log.warn("【终】generator 返 null");
-                    return null;
-                }
-                rawPng = in.readAllBytes();
-                log.info("【终】成功生成流程图(实时渲染,中文), {} bytes (原始)", rawPng.length);
+            // 20261110-chenweihua：模型图不做任何高亮（纯静态），统一走 renderDiagram
+            byte[] processed = renderDiagram(bpmnModel, Collections.emptyList(), Collections.emptyList());
+            if (processed == null) {
+                log.warn("【终】流程图渲染失败: id={}", id);
+                return null;
             }
-
-            // 20260719-陈伟华-后处理：裁剪透明/白色边距 + 把图内容按 bounding box
-            // 缩放到新画布居中显示。Flowable 生成的 PNG 经常把节点画在画布的一角，
-            // 整图有大量空白，这里把内容包围盒抠出来，重新画到刚好包裹内容的画布上，
-            // 保证浏览器里不管容器多大都自然居中。
-            byte[] processed = cropAndCenter(rawPng);
             log.info("【终】裁剪+居中后: {} bytes", processed.length);
             return processed;
         } catch (Exception e) {
@@ -130,8 +116,64 @@ public class FlowModelImageService {
     }
 
     /**
-     * 20260723-修复：generateInstImage 应根据流程实例找到对应的 ProcessDefinition，再生成流程图。
-     * 原实现直接调 generateModelImage(instId) 传入了实例ID，导致流程图不显示。
+     * 统一渲染入口（模型图 / 业务图共用）。
+     *
+     * <p>用中文字体实时画图（{@link ChineseFontRegistrar} 已注册 SimHei），
+     * 画完再 {@link #cropAndCenter(byte[])} 裁掉空白边距。任何异常返回 null，由调用方决定降级。</p>
+     *
+     * @param highlightedActivities 红框高亮的活动节点 ID
+     * @param highlightedFlows      红箭头高亮的连线（sequenceFlow）ID
+     */
+    private byte[] renderDiagram(BpmnModel bpmnModel,
+                                 List<String> highlightedActivities,
+                                 List<String> highlightedFlows) {
+        try {
+            ProcessDiagramGenerator generator = new DefaultProcessDiagramGenerator();
+            byte[] rawPng;
+            try (InputStream in = generator.generateDiagram(
+                    bpmnModel,
+                    "png",
+                    highlightedActivities,
+                    highlightedFlows,
+                    ChineseFontRegistrar.ACTIVITY_FONT_NAME,
+                    ChineseFontRegistrar.LABEL_FONT_NAME,
+                    ChineseFontRegistrar.ANNOTATION_FONT_NAME,
+                    Thread.currentThread().getContextClassLoader(),
+                    1.0,
+                    true)) {
+                if (in == null) {
+                    log.warn("[renderDiagram] generator 返回 null");
+                    return null;
+                }
+                rawPng = in.readAllBytes();
+            }
+            // 后处理：裁剪透明/白色边距，把内容包围盒重新画到刚好包裹内容的画布上居中显示
+            return cropAndCenter(rawPng);
+        } catch (Exception e) {
+            log.error("[renderDiagram] 渲染流程图异常: {}", e.getMessage(), e);
+            return null;
+        }
+    }
+
+    /**
+     * 生成「运行时业务图」（前端「业务图」按钮）。
+     *
+     * <p>20261110-chenweihua 修复两个根因：</p>
+     * <ol>
+     *   <li>原实现把业务 instId 直接当成 Flowable 的 proc_inst_id_ 去查。两者根本不是同一个值：
+     *       业务 id 是 32 位十六进制（fe_wf_inst_info.inst_id），Flowable 主键是自增数字；
+     *       业务 id 真正落在 act_hi_procinst.business_key_ 上，所以必须优先按 businessKey 查，
+     *       否则永远查不到 → 返回 null → 前端只剩图例、没有图。</li>
+     *   <li>原实现转调 generateModelImage 只画静态图，前端图例承诺的红色箭头/红色框永远不会出现。</li>
+     * </ol>
+     *
+     * <p>高亮语义严格对齐前端图例（ProcessImage.vue）：</p>
+     * <ul>
+     *   <li>红色箭头 = 业务已流转：act_hi_actinst 中 act_type_='sequenceFlow' 的记录
+     *       （需 history level=FULL；拿不到就只是不画红箭头，图本身仍正常）。</li>
+     *   <li>红色框 = 当前步骤：运行时 getActiveActivityIds；实例已结束则回退到调用方正在查看的 stepId。</li>
+     *   <li>灰色跳转箭头：Flowable 原生画不出（自由流跳转不是 BPMN 连线），图例保留、后端不伪造。</li>
+     * </ul>
      */
     public byte[] generateInstImage(String instId, String stepId) {
         log.info("generateInstImage: instId={}, stepId={}", instId, stepId);
@@ -140,20 +182,52 @@ public class FlowModelImageService {
             return null;
         }
         try {
-            // 1. 通过实例ID从 fe_wf_inst_info 找到对应的 proc_def_id（流程定义ID）
-            String procDefId = getProcDefIdByInstId(instId);
-            if (procDefId == null || procDefId.isBlank()) {
-                log.warn("[instImage] 无法通过 instId={} 找到 proc_def_id", instId);
+            // 1. 业务实例ID → Flowable 历史流程实例（含运行中与已结束）
+            HistoricProcessInstance hi = findHistoricInstance(instId.trim());
+            if (hi == null) {
+                log.warn("[instImage] instId={} 在 Flowable 中找不到流程实例", instId);
                 return null;
             }
-            log.info("[instImage] instId={} -> procDefId={}", instId, procDefId);
+            final String procInstId = hi.getId();
+            final String procDefId = hi.getProcessDefinitionId();
+            log.info("[instImage] instId={} -> procInstId={}, procDefId={}", instId, procInstId, procDefId);
 
-            // 2. 用 procDefId 生成流程图
-            byte[] modelImage = generateModelImage(procDefId);
-            if (modelImage != null) {
-                log.info("[instImage] 成功生成流程图 {} bytes", modelImage.length);
+            // 2. 取部署时的 BPMN 模型（自带图形坐标，是画图的唯一依据）
+            BpmnModel bpmnModel = repositoryService.getBpmnModel(procDefId);
+            if (bpmnModel == null || bpmnModel.getProcesses() == null || bpmnModel.getProcesses().isEmpty()) {
+                log.warn("[instImage] procDefId={} 对应 BpmnModel 为空", procDefId);
+                return null;
             }
-            return modelImage;
+
+            // 3. 已流转连线：历史活动表中的 sequenceFlow 记录，天然按真实轨迹去重
+            Set<String> highlightedFlows = new LinkedHashSet<>();
+            for (HistoricActivityInstance ai : historyService.createHistoricActivityInstanceQuery()
+                    .processInstanceId(procInstId)
+                    .list()) {
+                if ("sequenceFlow".equals(ai.getActivityType()) && ai.getActivityId() != null) {
+                    highlightedFlows.add(ai.getActivityId());
+                }
+            }
+
+            // 4. 当前步骤：仅运行中才有活动节点；已结束时用调用方正在查看的 stepId 兜底
+            List<String> highlightedActivities = new ArrayList<>();
+            if (hi.getEndTime() == null) {
+                List<String> activeIds = runtimeService.getActiveActivityIds(procInstId);
+                if (activeIds != null && !activeIds.isEmpty()) {
+                    highlightedActivities.addAll(activeIds);
+                }
+            }
+            if (highlightedActivities.isEmpty() && stepId != null && !stepId.isBlank()) {
+                highlightedActivities.add(stepId.trim());
+            }
+
+            // 5. 渲染（与模型图同一套中文字体 + 裁剪居中）
+            byte[] png = renderDiagram(bpmnModel, highlightedActivities, new ArrayList<>(highlightedFlows));
+            if (png != null) {
+                log.info("[instImage] 成功生成业务图 {} bytes（红框节点={}, 红箭头连线={}）",
+                        png.length, highlightedActivities, highlightedFlows);
+            }
+            return png;
         } catch (Exception e) {
             log.error("[instImage] 生成实例流程图异常: instId={}, err={}", instId, e.getMessage(), e);
             return null;
@@ -161,30 +235,22 @@ public class FlowModelImageService {
     }
 
     /**
-     * 根据流程实例ID从 Flowable act_hi_procinst 查到 proc_def_id
+     * 按业务实例ID查 Flowable 历史流程实例。
+     *
+     * <p>业务 id 记录在 act_hi_procinst.business_key_；同一业务 id 可能被重复发起，
+     * 取启动时间最新的一条。同时兼容调用方直接传 Flowable 数字实例 ID（历史主键唯一）。</p>
      */
-    private String getProcDefIdByInstId(String instId) {
-        try {
-            // 尝试从历史表查（最可靠）
-            var historicProcInst = historyService.createHistoricProcessInstanceQuery()
-                    .processInstanceId(instId)
-                    .singleResult();
-            if (historicProcInst != null) {
-                return historicProcInst.getProcessDefinitionId();
-            }
-            // 尝试从运行时表查
-            var procInst = runtimeService.createProcessInstanceQuery()
-                    .processInstanceId(instId)
-                    .singleResult();
-            if (procInst != null) {
-                return procInst.getProcessDefinitionId();
-            }
-            log.warn("[instImage] 无法找到 instId={} 对应的流程定义", instId);
-            return null;
-        } catch (Exception e) {
-            log.warn("[instImage] 查询 proc_def_id 异常: instId={}, err={}", instId, e.getMessage());
-            return null;
+    private HistoricProcessInstance findHistoricInstance(String instId) {
+        List<HistoricProcessInstance> byBusinessKey = historyService.createHistoricProcessInstanceQuery()
+                .processInstanceBusinessKey(instId)
+                .orderByProcessInstanceStartTime().desc()
+                .list();
+        if (byBusinessKey != null && !byBusinessKey.isEmpty()) {
+            return byBusinessKey.get(0);
         }
+        return historyService.createHistoricProcessInstanceQuery()
+                .processInstanceId(instId)
+                .singleResult();
     }
 
     /**
