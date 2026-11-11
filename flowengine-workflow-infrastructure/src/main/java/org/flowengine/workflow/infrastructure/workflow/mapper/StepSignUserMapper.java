@@ -34,13 +34,22 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      * 用窗口函数 row_number() 而不用 GROUP BY，是因为 GROUP BY 不能直接选非聚合列；
      * row_number 在 PostgreSQL/MySQL 8.0+ 都支持，保留全部非聚合字段。
      */
+    // 20261111-chenweihua：待办只保留"流程仍停在用户任务步骤"的记录。
+    // 规则：流程处于开始/结束（含撤回=0、终止=9）时不应再有待办。
+    // 历史实现只按 deal_status=0 查，终止/撤回的流程会残留待办，与业务语义不符。
+    // LEFT JOIN + i.inst_id IS NULL 的兜底：实例行缺失属于历史脏数据，宁可展示也不静默吞掉。
     @Select("SELECT * FROM ( " +
-            "  SELECT id, step_sign_user_id, inst_id, proc_key, step_id, user_id, user_type, sort_no, deal_status, " +
-            "         create_time, read_time, deal_time, show_status, jump_status, temp_status, transfer_status, " +
-            "         task_id, del_flag, " +
-            "         ROW_NUMBER() OVER (PARTITION BY inst_id, step_id, user_id ORDER BY id ASC) AS rn " +
-            "  FROM fe_wf_step_sign_user " +
-            "  WHERE user_id = #{userId} AND deal_status = 0 AND (del_flag = 0 OR del_flag IS NULL) " +
+            "  SELECT s.id, s.step_sign_user_id, s.inst_id, s.proc_key, s.step_id, s.user_id, s.user_type, s.sort_no, s.deal_status, " +
+            "         s.create_time, s.read_time, s.deal_time, s.show_status, s.jump_status, s.temp_status, s.transfer_status, " +
+            "         s.task_id, s.del_flag, " +
+            "         ROW_NUMBER() OVER (PARTITION BY s.inst_id, s.step_id, s.user_id ORDER BY s.id ASC) AS rn " +
+            "  FROM fe_wf_step_sign_user s " +
+            "  LEFT JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
+            "  WHERE s.user_id = #{userId} AND s.deal_status = 0 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "    AND (i.inst_id IS NULL OR ( " +
+            "         (i.status IS NULL OR i.status NOT IN (0, 3, 9)) " +
+            "         AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "         AND (i.delete_status = 0 OR i.delete_status IS NULL))) " +
             ") t WHERE rn = 1")
     List<StepSignUserPO> selectByUserId(@Param("userId") String userId);
 
@@ -49,9 +58,14 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      * SQL 与 selectByUserId 一致（GROUP BY 去重），只取 COUNT(*) 而不拿字段。
      */
     @Select("SELECT COUNT(*) FROM ( " +
-            "  SELECT 1 FROM fe_wf_step_sign_user " +
-            "  WHERE user_id = #{userId} AND deal_status = 0 AND (del_flag = 0 OR del_flag IS NULL) " +
-            "  GROUP BY inst_id, step_id, user_id " +
+            "  SELECT 1 FROM fe_wf_step_sign_user s " +
+            "  LEFT JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
+            "  WHERE s.user_id = #{userId} AND s.deal_status = 0 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "    AND (i.inst_id IS NULL OR ( " +
+            "         (i.status IS NULL OR i.status NOT IN (0, 3, 9)) " +
+            "         AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "         AND (i.delete_status = 0 OR i.delete_status IS NULL))) " +
+            "  GROUP BY s.inst_id, s.step_id, s.user_id " +
             ") t")
     long countTodoByUserId(@Param("userId") String userId);
     /**
@@ -65,15 +79,35 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      *      → 错误地渲染出【办理 / 加签 / 委托】按钮，误点会报"你不是当前任务办理人"。
      *   3. 修复方案：与 selectByUserId（待办）保持一致，加 `del_flag=0` 过滤。
      */
-    @Select("SELECT * FROM ( " +
-            "  SELECT id, step_sign_user_id, inst_id, proc_key, step_id, user_id, user_type, sort_no, deal_status, " +
-            "         create_time, read_time, deal_time, show_status, jump_status, temp_status, transfer_status, " +
-            "         task_id, del_flag, " +
-            "         ROW_NUMBER() OVER (PARTITION BY inst_id, step_id, user_id ORDER BY id DESC) AS rn " +
-            "  FROM fe_wf_step_sign_user " +
-            "  WHERE user_id = #{userId} AND deal_status = 1 AND (del_flag = 0 OR del_flag IS NULL) " +
-            ") t WHERE rn = 1 " +
-            "ORDER BY deal_time DESC LIMIT #{limit} OFFSET #{offset}")
+    @Select("SELECT inst_id, step_id, user_id, user_type, deal_status, task_id, create_time, read_time, deal_time " +
+            "FROM ( " +
+            // ① 本人办理过的记录（保持原有"同实例同步骤同人只保留一条"的去重口径）
+            "  SELECT u.inst_id, u.step_id, u.user_id, u.user_type, u.deal_status, u.task_id, " +
+            "         u.create_time, u.read_time, u.deal_time, u.sort_time " +
+            "  FROM ( " +
+            "    SELECT s.inst_id, s.step_id, s.user_id, s.user_type, s.deal_status, s.task_id, " +
+            "           s.create_time, s.read_time, s.deal_time, " +
+            "           COALESCE(s.deal_time, s.create_time) AS sort_time, " +
+            "           ROW_NUMBER() OVER (PARTITION BY s.inst_id, s.step_id, s.user_id ORDER BY s.id DESC) AS rn " +
+            "    FROM fe_wf_step_sign_user s " +
+            "    WHERE s.user_id = #{userId} AND s.deal_status = 1 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "  ) u WHERE u.rn = 1 " +
+            "  UNION ALL " +
+            // ② 20261111-chenweihua-业务规则：本人发起过的流程也应在【我已办理】中可见，
+            //    即使他从没办理过任何步骤（例如接口/定时任务发起、发起人不在审批人里）。
+            //    用任务主键/当前步骤/发起时间合成一条与 step_sign_user 同构的记录，
+            //    NOT EXISTS 保证已办理过的实例不会被重复补一条。
+            "  SELECT i.inst_id, i.current_step_id, i.starter, 1, 1, i.taskid, " +
+            "         i.create_time, NULL::timestamp, i.create_time, i.create_time " +
+            "  FROM fe_wf_inst_info i " +
+            "  WHERE i.starter = #{userId} " +
+            "    AND NOT EXISTS ( " +
+            "      SELECT 1 FROM fe_wf_step_sign_user s2 " +
+            "      WHERE s2.inst_id = i.inst_id AND s2.user_id = #{userId} " +
+            "        AND s2.deal_status = 1 AND (s2.del_flag = 0 OR s2.del_flag IS NULL) " +
+            "    ) " +
+            ") t " +
+            "ORDER BY t.sort_time DESC NULLS LAST, t.task_id DESC LIMIT #{limit} OFFSET #{offset}")
     List<StepSignUserPO> selectDoneByUserId(@Param("userId") String userId,
                                             @Param("offset") Integer offset,
                                             @Param("limit") Integer limit);
@@ -98,8 +132,22 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      * 统计用户已办数量
      * 20260801-业务规则变更：与 selectDoneByUserId 同步过滤 del_flag=0，
      * 否则计数会比列表多（前端 badge 数字与表格行数对不上）。
+     * 20261111-chenweihua：口径与列表同步为「办理过 ∪ 本人发起过」，
+     * 已办理部分按 (inst_id, step_id, user_id) 去重，保证 total 与列表行数一致。
      */
-    @Select("SELECT COUNT(*) FROM fe_wf_step_sign_user WHERE user_id = #{userId} AND deal_status = 1 AND (del_flag = 0 OR del_flag IS NULL)")
+    @Select("SELECT COUNT(*) FROM ( " +
+            "  SELECT s.inst_id, s.step_id, s.user_id FROM fe_wf_step_sign_user s " +
+            "  WHERE s.user_id = #{userId} AND s.deal_status = 1 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "  GROUP BY s.inst_id, s.step_id, s.user_id " +
+            "  UNION ALL " +
+            "  SELECT i.inst_id, i.current_step_id, i.starter FROM fe_wf_inst_info i " +
+            "  WHERE i.starter = #{userId} " +
+            "    AND NOT EXISTS ( " +
+            "      SELECT 1 FROM fe_wf_step_sign_user s2 " +
+            "      WHERE s2.inst_id = i.inst_id AND s2.user_id = #{userId} " +
+            "        AND s2.deal_status = 1 AND (s2.del_flag = 0 OR s2.del_flag IS NULL) " +
+            "    ) " +
+            ") t")
     long countDoneByUserId(@Param("userId") String userId);
 
     /**
@@ -107,14 +155,17 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      * 等价于 /task/done 列表里 status===1 的行数。
      * <p>与 countDoneByUserId 的差别：后者含 status=3/9/99（已结束流程），本方法精确 status=1。
      * <p>用 DISTINCT 去重：同人同一实例可能有 deal_status=1 的多条记录（多次会签等）。
+     * <p>20261111-chenweihua：与已办列表口径同步，把「本人发起过」的实例也计入运行中角标，
+     * 否则「我已办理」列表有数据、角标却是 0。
      */
-    @Select("SELECT COUNT(DISTINCT s.inst_id) FROM fe_wf_step_sign_user s " +
-            "JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
-            "WHERE s.user_id = #{userId} " +
-            "  AND s.deal_status = 1 " +
-            "  AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
-            "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
-            "  AND i.status = 1")
+    @Select("SELECT COUNT(DISTINCT x.inst_id) FROM ( " +
+            "  SELECT s.inst_id FROM fe_wf_step_sign_user s " +
+            "  WHERE s.user_id = #{userId} AND s.deal_status = 1 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "  UNION " +
+            "  SELECT i2.inst_id FROM fe_wf_inst_info i2 WHERE i2.starter = #{userId} " +
+            ") x " +
+            "JOIN fe_wf_inst_info i ON i.inst_id = x.inst_id " +
+            "WHERE (i.del_flag = 0 OR i.del_flag IS NULL) AND i.status = 1")
     long countDoneByUserIdStatus1(@Param("userId") String userId);
 
     /**
@@ -178,11 +229,20 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
 
     /**
      * 分页查询用户待办签字
+     * 20261111-chenweihua：与 selectByUserId 保持同一口径——只查仍在用户任务步骤中的流程，
+     * 排除已撤回(0)/已结束(3)/已终止(9)的实例，避免已完结流程残留在待办。
      */
-    @Select("SELECT id, step_sign_user_id, inst_id, step_id, user_id, user_type, sort_no, deal_status, " +
-            "create_time, read_time, deal_time, show_status, jump_status, temp_status, transfer_status, " +
-            "task_id, del_flag FROM fe_wf_step_sign_user WHERE user_id = #{userId} AND deal_status = 0 " +
-            "AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
+    @Select("SELECT s.id, s.step_sign_user_id, s.inst_id, s.step_id, s.user_id, s.user_type, s.sort_no, s.deal_status, " +
+            "s.create_time, s.read_time, s.deal_time, s.show_status, s.jump_status, s.temp_status, s.transfer_status, " +
+            "s.task_id, s.del_flag FROM fe_wf_step_sign_user s " +
+            "LEFT JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
+            "WHERE s.user_id = #{userId} AND s.deal_status = 0 " +
+            "AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "AND (i.inst_id IS NULL OR ( " +
+            "     (i.status IS NULL OR i.status NOT IN (0, 3, 9)) " +
+            "     AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "     AND (i.delete_status = 0 OR i.delete_status IS NULL))) " +
+            "ORDER BY s.create_time DESC LIMIT #{limit} OFFSET #{offset}")
     List<StepSignUserPO> selectTodoByUserIdPage(@Param("userId") String userId,
                                                 @Param("offset") int offset,
                                                 @Param("limit") int limit);
