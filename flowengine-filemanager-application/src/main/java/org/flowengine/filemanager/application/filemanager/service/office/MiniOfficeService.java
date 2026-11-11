@@ -468,11 +468,18 @@ public class MiniOfficeService {
                 .orElseThrow(() -> new ServiceException("文件不存在"));
     }
 
-    private boolean hasViewPermission(Long fileId, String userId) {
+    /**
+     * 20261111-chenweihua：放开为 public 供问卷模板（quire）表单模式复用同一套权限口径。
+     * 打开/另存/路由都走这个方法，权限判定只能有一处实现，不能各链路各写一份。
+     */
+    public boolean hasViewPermission(Long fileId, String userId) {
         return authShareService.canDownload(fileId, userId);
     }
 
-    private boolean hasEditPermission(Long fileId, String userId) {
+    /**
+     * 20261111-chenweihua：放开为 public 供问卷模板发布/写值/配置环节权限校验使用。
+     */
+    public boolean hasEditPermission(Long fileId, String userId) {
         return authShareService.canEdit(fileId, userId, LoginHelper.isAdmin());
     }
 

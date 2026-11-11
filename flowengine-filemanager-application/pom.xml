@@ -32,6 +32,14 @@
             <artifactId>flowengine-filemanager-infrastructure</artifactId>
         </dependency>
 
+        <!-- 20261111-chenweihua：问卷模板（quire）表单模式复用表单域的物理表管理
+             （FormTableManagerService：建表/加列/写 fe_frm_field_meta），
+             避免在文件域重写一套列命名与元数据口径。同仓模块依赖，不引入第三方包。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-form-application</artifactId>
+        </dependency>
+
         <!-- 20261110-chenweihua：文件分享成功后给接收人发通知（站内信 + IM），
              走通知域的渠道开关分发服务，接收人可在 /svc/basic 里决定关掉哪个渠道 -->
         <dependency>
