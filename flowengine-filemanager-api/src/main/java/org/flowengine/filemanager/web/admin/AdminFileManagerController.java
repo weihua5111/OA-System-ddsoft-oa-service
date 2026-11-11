@@ -7,7 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
-import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileQueryService;
@@ -211,31 +210,6 @@ public class AdminFileManagerController {
         } catch (Exception e) {
             log.error("标记已读失败", e);
             return R.fail("标记已读失败: " + e.getMessage());
-        }
-    }
-
-    /**
-     * 把文件分享给其他用户
-     * POST /admin/file_manager/private/shareToUser
-     */
-    @PostMapping("/private/shareToUser")
-    public R<?>  shareToUser(@RequestBody Map<String, Object> params) {
-        try {
-            String userId = LoginHelper.getUserIdStr();
-            
-            FeFileShareDTO dto = new FeFileShareDTO();
-            dto.setFileId(Long.parseLong(String.valueOf(params.get("fileId"))));
-            
-            @SuppressWarnings("unchecked")
-            List<String> users = (List<String>) params.get("users");
-            dto.setShareType("user");
-            dto.setShareValue(String.join(",", users));
-            
-            authShareService.createShare(dto, userId);
-            return R.ok(true);
-        } catch (Exception e) {
-            log.error("分享失败", e);
-            return R.fail("分享失败: " + e.getMessage());
         }
     }
 
