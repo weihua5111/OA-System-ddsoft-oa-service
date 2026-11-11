@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.EventCcApplicationService;
 import org.flowengine.workflow.application.workflow.service.NotificationApplicationService;
+import org.flowengine.workflow.application.workflow.service.SubmitPostProcessService;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.springframework.scheduling.annotation.Async;
@@ -46,6 +47,8 @@ public class InstanceStartedEventListener {
     private final NotificationApplicationService notificationApplicationService;
     private final EventCcApplicationService eventCcApplicationService;
     private final InstInfoRepository instInfoRepository;
+    // 20261111-chenweihua：复用提交后处理的抄送逻辑，触发"第一个用户任务"自己的抄送配置
+    private final SubmitPostProcessService submitPostProcessService;
 
     /**
      * 处理 L3 副作用：通知 / 抄送。
@@ -70,6 +73,9 @@ public class InstanceStartedEventListener {
 
         // 2. 开始事件抄送
         triggerStartEventCc(event);
+
+        // 3. 第一个用户任务的步骤抄送
+        triggerFirstStepCc(event);
     }
 
     /**
@@ -128,6 +134,46 @@ public class InstanceStartedEventListener {
         } catch (Exception e) {
             log.warn("[L3] 开始事件抄送失败: instId={}, procId={}, err={}",
                     event.getInstId(), event.getProcId(), e.getMessage());
+        }
+    }
+
+    /**
+     * 触发"第一个用户任务步骤"自己的抄送配置。
+     *
+     * <p>20261111-chenweihua-新增：原先只有"提交某个步骤、进入下一步"时才会调用
+     * {@code SubmitPostProcessService#triggerStepCc}，引擎启动后实例停在第一个 UserTask 时
+     * 没有任何代码去读该步骤的 user_config.copyList，导致：
+     * "第一个步骤配了抄送人，但被抄送人的【抄送我的】里永远没有这条流程"。
+     *
+     * <p>为什么放在 AFTER_COMMIT 的异步监听器里而不是启动主事务里：
+     * 抄送是 L3 副作用（可从配置重放），失败不能影响流程启动；且此时
+     * fe_wf_inst_info.current_step_id 已由主事务提交，能准确拿到首步骤信息。
+     *
+     * <p>去重：{@code InstCcApplicationService.addCc} 内部按 (instId, ccToUserId) 去重，
+     * 即使事件重放或该用户在前面步骤已被抄送过，也不会产生重复记录。
+     */
+    private void triggerFirstStepCc(InstanceStartedEvent event) {
+        try {
+            InstInfo instInfo = instInfoRepository.findByInstId(event.getInstId()).orElse(null);
+            if (instInfo == null) {
+                log.warn("[L3] 跳过首步骤抄送：实例不存在: instId={}", event.getInstId());
+                return;
+            }
+            // 优先用主事务回填的当前步骤；兜底用事件里携带的首步骤
+            String stepId = (instInfo.getCurrentStepId() != null && !instInfo.getCurrentStepId().isBlank())
+                    ? instInfo.getCurrentStepId() : event.getFirstStepId();
+            if (stepId == null || stepId.isBlank()) {
+                log.info("[L3] 跳过首步骤抄送：无当前步骤: instId={}", event.getInstId());
+                return;
+            }
+            String stepName = (instInfo.getCurrentStepName() != null && !instInfo.getCurrentStepName().isBlank())
+                    ? instInfo.getCurrentStepName() : event.getFirstStepName();
+            int count = submitPostProcessService.triggerStepCc(
+                    event.getInstId(), stepId, stepName, instInfo.getTaskid(), event.getStarterId(), null);
+            log.info("[L3] 首步骤抄送完成: instId={}, stepId={}, count={}",
+                    event.getInstId(), stepId, count);
+        } catch (Exception e) {
+            log.warn("[L3] 首步骤抄送失败: instId={}, err={}", event.getInstId(), e.getMessage());
         }
     }
 }

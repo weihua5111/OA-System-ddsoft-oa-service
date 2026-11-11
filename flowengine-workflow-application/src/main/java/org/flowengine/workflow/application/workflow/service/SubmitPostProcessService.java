@@ -1367,11 +1367,17 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
         }
 
         // 解析 sponsorList：后端契约 userGroup + userList（id 字段）
+        // 20261111-chenweihua：兼容历史配置格式 sponsorUserGroup + sponsor。
+        // 库里存量的 user_config 大多是步骤设置页早期版本写入的（sponsorUserGroup/sponsor、
+        // partnerUserGroup/participants、copyUserGroup/copy），只认新 key 会解析为空，
+        // 导致下一步骤的主办人/经办人解析不到、待办错发给发起人。
         resolveUserGroupList(userConfig.get("sponsorList"), "userGroup", "userList",
+                "sponsorUserGroup", "sponsor",
                 instInfo, stepId, currentUserId, starterId, sponsorUsers);
 
         // 解析 participantList
         resolveUserGroupList(userConfig.get("participantList"), "userGroup", "userList",
+                "partnerUserGroup", "participants",
                 instInfo, stepId, currentUserId, starterId, participantUsers);
     }
 
@@ -1380,6 +1386,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      * 全部用 instanceof 判断，无须 @SuppressWarnings。
      */
     private void resolveUserGroupList(Object groupListObj, String userGroupKey, String userArrKey,
+                                      String legacyGroupKey, String legacyUserKey,
                                       InstInfoPO instInfo, String stepId, String currentUserId,
                                       String starterId, List<String> outList) {
         if (!(groupListObj instanceof List<?> groupList) || groupList.isEmpty()) {
@@ -1390,7 +1397,14 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                 continue;
             }
             String userGroup = strVal(map.get(userGroupKey));
+            // 20261111-chenweihua：新格式缺失时回退历史字段名，避免存量配置解析为空
+            if (userGroup == null || userGroup.isBlank()) {
+                userGroup = strVal(map.get(legacyGroupKey));
+            }
             Object userArr = map.get(userArrKey);
+            if (userArr == null) {
+                userArr = map.get(legacyUserKey);
+            }
             resolveUserGroup(userGroup, userArr, instInfo, stepId, currentUserId, starterId, outList);
         }
     }
@@ -1530,6 +1544,15 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                 // 后端契约：userGroup + userList
                 String userGroup = strVal(map.get("userGroup"));
                 Object copyArr = map.get("userList");
+                // 20261111-chenweihua：兼容存量配置的历史字段名 copyUserGroup + copy。
+                // 步骤设置页早期保存的 user_config 用的是 copyUserGroup/copy，只认新 key 会得到空抄送列表，
+                // 表现为"该步骤明明配了抄送人，却没人收到抄送"。
+                if (userGroup == null || userGroup.isBlank()) {
+                    userGroup = strVal(map.get("copyUserGroup"));
+                }
+                if (copyArr == null) {
+                    copyArr = map.get("copy");
+                }
                 // 正确传入 currentUserId（处理人）和 starterId（发起人），与 resolveNextStepUsersFromSetting 调用方式对齐
                 resolveUserGroup(userGroup, copyArr, instInfo, stepId,
                         safeCurrentUserId, safeStarterId, ccUserIds);

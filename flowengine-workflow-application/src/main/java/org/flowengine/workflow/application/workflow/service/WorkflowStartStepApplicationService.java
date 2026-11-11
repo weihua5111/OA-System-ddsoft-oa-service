@@ -536,11 +536,19 @@ public class WorkflowStartStepApplicationService {
                 if (item instanceof Map<?, ?> map) {
                     String userGroup = strVal(map.get("participantUserGroup"));
                     if (userGroup == null || userGroup.isBlank()) {
+                        // 20261111-chenweihua：存量配置用的是 partnerUserGroup（partner 而非 participant），
+                        // 只认 participantUserGroup 会解析不出经办人，导致外部发起时经办人被兜底成主办人。
+                        userGroup = strVal(map.get("partnerUserGroup"));
+                    }
+                    if (userGroup == null || userGroup.isBlank()) {
                         userGroup = strVal(map.get("userGroup"));
                     }
                     Object participantArr = map.get("participant");
                     if (participantArr == null) {
                         participantArr = map.get("participants");
+                    }
+                    if (participantArr == null) {
+                        participantArr = map.get("partner");
                     }
                     if (participantArr == null) {
                         participantArr = map.get("userList");
