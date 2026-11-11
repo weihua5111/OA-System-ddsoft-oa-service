@@ -294,14 +294,10 @@ public class OaQuireService {
         if (!rejected.isEmpty()) {
             log.info("[OaQuire] 部分字段因权限被拒绝: fileId={}, stepId={}, rejected={}", fileId, stepId, rejected);
         }
-        Map<String, Object> result = new LinkedHashMap<>(6);
+        Map<String, Object> result = new LinkedHashMap<>(4);
         result.put("saved", true);
         result.put("rowCount", rowCount);
         result.put("rejected", rejected);
-        result.put("savedCount", columns.size());
-        result.put("versionNum", file.getVersionNum());
-        // 契约 §5.10 的字段名，与 rejected 同义；两个都带上，前端按任一样例实现都能取到
-        result.put("ignored", rejected);
         return result;
     }
 
@@ -347,19 +343,23 @@ public class OaQuireService {
         return Map.of("ok", true);
     }
 
-    /** 解锁：校验密码 → 签发 1800 秒编辑令牌 */
+    /** 解锁：校验密码 → 签发 1800 秒编辑令牌；失败计数超限返回 429 */
     public Map<String, Object> unlock(Long fileId, String userId, String password) {
         requireFile(fileId);
         requireView(fileId, userId);
+        // 先限流再算哈希：PBKDF2 是 CPU 密集操作，不能让暴力尝试无限消耗
+        editTokenService.assertUnlockAllowed(fileId, userId);
         Map<String, Object> doc = publisher.findDoc(fileId);
-        if (doc == null || doc.get("pwd_hash") == null) {
+        if (doc == null || doc.get("pwd_hash") == null || String.valueOf(doc.get("pwd_hash")).isBlank()) {
             throw new ServiceException("该文档未设置编辑密码", 400);
         }
         Integer iterations = doc.get("pwd_iter") instanceof Number n ? n.intValue() : null;
         if (!editTokenService.verifyPassword(password, String.valueOf(doc.get("pwd_hash")),
                 String.valueOf(doc.get("pwd_salt")), iterations)) {
+            editTokenService.recordUnlockFailure(fileId, userId);
             throw new ServiceException("密码不正确", 401);
         }
+        editTokenService.clearUnlockFailures(fileId, userId);
         OaQuireEditTokenService.Token token = editTokenService.issue(fileId, userId);
         return Map.of("editToken", token.editToken(), "expiresIn", token.expiresIn());
     }

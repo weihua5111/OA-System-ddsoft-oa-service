@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -92,9 +91,12 @@ public class OaQuireSchemaPublisher {
         boolean exists = tableExists(tableName);
         boolean skipped = exists && schemaHash.equals(storedHash);
         // 必须在 DDL 之前取列快照，否则「建表后再查」前后必然相同，永远算不出新增列
-        Set<String> columnsBefore = exists ? businessColumns(tableName) : Set.of();
+        Map<String, ColumnInfo> columnsBefore = exists ? columnInfo(tableName) : Map.of();
 
         if (!skipped) {
+            // 组件类型变了但物理列还在：跨类型不自动 ALTER（视图依赖 + 历史数据可能转不过去），
+            // 提前拒绝比保存时抛 22001/42804 更可控
+            assertTypeCompatible(fileId, components, columnsBefore);
             try {
                 formTableManagerService.ensurePhysicalTable(buildSchema(fileId, fileName, components), TRIGGER_SOURCE);
             } catch (ServiceException e) {
@@ -108,7 +110,7 @@ public class OaQuireSchemaPublisher {
         List<String> addedColumns = new ArrayList<>();
         if (!skipped) {
             for (String column : businessColumns(tableName)) {
-                if (!columnsBefore.contains(column)) {
+                if (!columnsBefore.containsKey(column)) {
                     addedColumns.add(column);
                 }
             }
@@ -245,17 +247,71 @@ public class OaQuireSchemaPublisher {
 
     /** 物理表里的业务列（f_ 前缀，f_ext 兜底列不算业务字段） */
     private Set<String> businessColumns(String tableName) {
-        Set<String> result = new LinkedHashSet<>();
-        List<String> columns = jdbcTemplate.queryForList(
-                "SELECT column_name FROM information_schema.columns "
+        return columnInfo(tableName).keySet();
+    }
+
+    /** 业务列的类型信息；发布时同时用于「新增列」差集与「类型变更」兼容校验 */
+    private Map<String, ColumnInfo> columnInfo(String tableName) {
+        Map<String, ColumnInfo> result = new LinkedHashMap<>();
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT column_name, data_type, character_maximum_length FROM information_schema.columns "
                         + "WHERE table_schema = 'public' AND table_name = ? ORDER BY ordinal_position",
-                String.class, tableName);
-        for (String column : columns) {
-            if (column.startsWith("f_") && !"f_ext".equals(column)) {
-                result.add(column);
+                tableName);
+        for (Map<String, Object> row : rows) {
+            String column = String.valueOf(row.get("column_name"));
+            if (!column.startsWith("f_") || "f_ext".equals(column)) {
+                continue;
             }
+            Object length = row.get("character_maximum_length");
+            result.put(column, new ColumnInfo(String.valueOf(row.get("data_type")),
+                    length instanceof Number n ? n.intValue() : null));
         }
         return result;
+    }
+
+    /**
+     * 校验组件类型变更是否仍与已建物理列兼容。
+     *
+     * <p>规则：同族且长度不缩窄才允许（如 oaText→oaSelect 同是 VARCHAR(512)；
+     * oaText→oaImage 会从 512 放宽到 1024，现有列装不下新值，也拒绝）。
+     * 跨族（VARCHAR→DATE / SMALLINT→VARCHAR…）一律拒绝。</p>
+     *
+     * <p>为什么不自动 ALTER：列被三列视图依赖，PG 会拒绝改类型；先 DROP 视图再改，
+     * 一旦历史数据转换失败，视图就处于丢失状态。让设计者删掉原控件再插入新控件
+     * （新 componentId → 新列，旧列与历史值保留可查）是当前代价最小且不丢数据的做法。</p>
+     */
+    private void assertTypeCompatible(Long fileId, List<OaQuireDocxParser.Component> components,
+                                      Map<String, ColumnInfo> columns) {
+        for (OaQuireDocxParser.Component component : components) {
+            String column = OaQuireValueCodec.columnName(component.getComponentId());
+            ColumnInfo actual = columns.get(column);
+            if (actual == null) {
+                continue; // 新组件，建列时按新类型创建
+            }
+            String desiredDbType = OaQuireValueCodec.dbType(component.getType());
+            Integer desiredLength = OaQuireValueCodec.dbLength(component.getType());
+            boolean compatible = switch (desiredDbType) {
+                case "VARCHAR" -> "character varying".equals(actual.dataType())
+                        && (desiredLength == null || actual.length() == null || actual.length() >= desiredLength);
+                case "TEXT" -> "text".equals(actual.dataType());
+                case "SMALLINT" -> "smallint".equals(actual.dataType());
+                case "DATE" -> "date".equals(actual.dataType());
+                case "TIMESTAMP" -> actual.dataType() != null && actual.dataType().startsWith("timestamp");
+                default -> false;
+            };
+            if (!compatible) {
+                String actualLabel = actual.dataType() + (actual.length() == null ? "" : "(" + actual.length() + ")");
+                String desiredLabel = desiredDbType + (desiredLength == null ? "" : "(" + desiredLength + ")");
+                log.warn("[OaQuirePublish] 组件类型与物理列不兼容，拒绝发布: fileId={}, component={}, actual={}, desired={}",
+                        fileId, component.getComponentId(), actualLabel, desiredLabel);
+                throw new ServiceException("组件 " + component.getComponentId() + " 的类型变更会破坏已建物理列（"
+                        + actualLabel + " → " + desiredLabel + "），请删除该组件后重新插入", 409);
+            }
+        }
+    }
+
+    /** information_schema.columns 的类型快照（只用于兼容校验与新增列差集） */
+    private record ColumnInfo(String dataType, Integer length) {
     }
 
     // ==================== 视图 ====================

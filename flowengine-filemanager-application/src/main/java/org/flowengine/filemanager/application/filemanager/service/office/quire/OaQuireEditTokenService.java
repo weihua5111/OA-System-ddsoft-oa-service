@@ -1,6 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.service.office.quire;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 20261111-chenweihua：编辑密码与解锁令牌（B 线 T0-13，契约 §4.4.6 / §5.8 / §5.9）。
@@ -36,6 +39,12 @@ public class OaQuireEditTokenService {
     private static final String HMAC_ALGORITHM = "HmacSHA256";
     /** 契约 §5.9：解锁令牌有效期固定 1800 秒 */
     public static final int TOKEN_TTL_SECONDS = 1800;
+    /** 同一用户 + 文档解锁失败上限；超过后窗口期内直接拒绝，防在线暴力猜密码 */
+    private static final int MAX_UNLOCK_FAILURES = 5;
+    /** 失败计数窗口：10 分钟。固定窗口实现简单，最坏情况下攻击者每 10 分钟可试 5 次 */
+    private static final long UNLOCK_WINDOW_MS = 10 * 60 * 1000L;
+    /** 计数表上限：超过直接清空，防止被大量 fileId 撑爆堆内存 */
+    private static final int MAX_TRACKED_UNLOCKS = 10_000;
 
     private static final Base64.Encoder URL_ENCODER = Base64.getUrlEncoder().withoutPadding();
     private static final Base64.Decoder URL_DECODER = Base64.getUrlDecoder();
@@ -44,6 +53,9 @@ public class OaQuireEditTokenService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final byte[] secret;
+
+    /** 解锁失败计数：key = fileId:userId。单实例内存口径，多实例部署时每个实例各计各的 */
+    private final Map<String, FailureWindow> unlockFailures = new ConcurrentHashMap<>();
 
     public OaQuireEditTokenService(@Value("${flowengine.office.quire.edit-token-secret:}") String configuredSecret) {
         if (configuredSecret == null || configuredSecret.isBlank()) {
@@ -54,6 +66,58 @@ public class OaQuireEditTokenService {
                     + "已使用进程内随机密钥；多实例部署时各实例签发的令牌互不认可");
         } else {
             this.secret = configuredSecret.getBytes(StandardCharsets.UTF_8);
+        }
+    }
+
+    // ==================== 解锁限流 ====================
+
+    /**
+     * 解锁前置检查：窗口期内失败次数达到上限直接拒绝（429）。
+     *
+     * <p>放在校验密码之前，避免攻击者用「正确密码被拒」之外的方式继续消耗 PBKDF2
+     * （120000 轮一次约几十毫秒，不限流时单机可被跑满 CPU）。</p>
+     */
+    public void assertUnlockAllowed(Long fileId, String userId) {
+        FailureWindow window = unlockFailures.get(unlockKey(fileId, userId));
+        if (window != null && System.currentTimeMillis() - window.windowStart < UNLOCK_WINDOW_MS
+                && window.failures >= MAX_UNLOCK_FAILURES) {
+            throw new ServiceException("密码错误次数过多，请稍后再试", 429);
+        }
+    }
+
+    /** 记录一次密码错误；窗口从第一次失败开始计时，到期自动重新计数 */
+    public void recordUnlockFailure(Long fileId, String userId) {
+        if (unlockFailures.size() >= MAX_TRACKED_UNLOCKS) {
+            // 无法精确 LRU 且条目本身没有价值，整表清空即可（最坏结果是个别用户重新获得 5 次尝试机会）
+            unlockFailures.clear();
+        }
+        long now = System.currentTimeMillis();
+        unlockFailures.compute(unlockKey(fileId, userId), (key, old) -> {
+            if (old == null || now - old.windowStart >= UNLOCK_WINDOW_MS) {
+                return new FailureWindow(now);
+            }
+            old.failures++;
+            return old;
+        });
+    }
+
+    /** 解锁成功后清空该用户在该文档上的失败计数 */
+    public void clearUnlockFailures(Long fileId, String userId) {
+        unlockFailures.remove(unlockKey(fileId, userId));
+    }
+
+    private static String unlockKey(Long fileId, String userId) {
+        return fileId + ":" + userId;
+    }
+
+    /** 失败窗口（只在 ConcurrentHashMap.compute 的桶锁内修改）；volatile 保证跨线程读得到最新次数 */
+    private static final class FailureWindow {
+        private final long windowStart;
+        private volatile int failures;
+
+        private FailureWindow(long windowStart) {
+            this.windowStart = windowStart;
+            this.failures = 1;
         }
     }
 
