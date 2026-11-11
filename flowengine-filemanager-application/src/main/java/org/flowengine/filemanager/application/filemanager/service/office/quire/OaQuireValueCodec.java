@@ -102,7 +102,7 @@ final class OaQuireValueCodec {
             return null;
         }
         try {
-            return switch (type) {
+            Object value = switch (type) {
                 case "oaSwitch" -> toSwitch(raw);
                 case "oaDate" -> toDate(raw);
                 case "oaDateTime" -> toDateTime(raw);
@@ -110,11 +110,32 @@ final class OaQuireValueCodec {
                 // 文本、下拉、多选、区间、图片/签名：统一按文本存；对象/数组值序列化成 JSON 字符串
                 default -> toText(raw);
             };
+            return enforceLength(type, value, field);
         } catch (RuntimeException e) {
             log.warn("[OaQuireCodec] 字段值转换失败，按 NULL 写入: field={}, type={}, raw={}, reason={}",
                     field, type, abbreviate(raw), e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * 物理列是 VARCHAR(n) 时挡住超长值。
+     *
+     * <p>不做截断：截断后的文本/JSON 是「看起来有值但内容残缺」的脏数据，
+     * 比 NULL 更难排查；而超长直接抛会让整批保存回滚（一个字段毁掉整张表单）。
+     * 因此按契约「转换失败 → NULL + warn」处理，由前端 maxLength 与日志负责提示。</p>
+     */
+    private static Object enforceLength(String type, Object value, String field) {
+        if (!(value instanceof String text)) {
+            return value;
+        }
+        Integer max = dbLength(type);
+        if (max == null || text.length() <= max) {
+            return text;
+        }
+        log.warn("[OaQuireCodec] 字段值超出列长度，按 NULL 写入: field={}, type={}, length={}, max={}",
+                field, type, text.length(), max);
+        return null;
     }
 
     // ==================== 各类型转换 ====================

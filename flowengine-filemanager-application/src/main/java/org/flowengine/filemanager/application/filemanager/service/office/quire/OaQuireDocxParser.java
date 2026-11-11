@@ -87,9 +87,11 @@ public class OaQuireDocxParser {
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(docxBytes), StandardCharsets.UTF_8)) {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
-                if (DOCUMENT_PART.equals(entry.getName())) {
+                // 少数工具（Windows 资源管理器/旧压缩库）会把条目名写成反斜杠，先归一化再比对
+                String name = entry.getName().replace('\\', '/');
+                if (DOCUMENT_PART.equals(name)) {
                     documentXml = readAll(zip);
-                } else if (SETTINGS_PART.equals(entry.getName())) {
+                } else if (SETTINGS_PART.equals(name)) {
                     settingsXml = readAll(zip);
                 }
                 // 两个部件都拿到就提前结束，避免无谓解压图片等大条目

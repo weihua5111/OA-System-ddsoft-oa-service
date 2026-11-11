@@ -182,9 +182,10 @@ public class OaQuireController {
         }
         List<Map<String, Object>> fields = new ArrayList<>(list.size());
         for (Object item : list) {
-            if (item instanceof Map<?, ?> map) {
-                fields.add((Map<String, Object>) map);
+            if (!(item instanceof Map<?, ?> map)) {
+                throw new ServiceException("fields 每项必须是对象", 400);
             }
+            fields.add((Map<String, Object>) map);
         }
         return fields;
     }
@@ -207,7 +208,7 @@ public class OaQuireController {
         return null;
     }
 
-    /** 业务异常保留 code，其余异常统一 500 并记日志 */
+    /** 业务异常保留 code；其余异常只回通用文案，详细堆栈与 SQL 细节留在服务端日志，避免外泄 */
     private static <T> R<T> fail(String action, Exception e) {
         if (e instanceof ServiceException serviceException) {
             Integer code = serviceException.getCode();
@@ -215,6 +216,6 @@ public class OaQuireController {
                     : R.fail(code, serviceException.getMessage());
         }
         log.error("[OaQuire] {}: {}", action, e.getMessage(), e);
-        return R.fail(action + ": " + e.getMessage());
+        return R.fail(action);
     }
 }

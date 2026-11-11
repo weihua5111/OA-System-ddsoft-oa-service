@@ -44,13 +44,15 @@ public class OaQuireService {
     private static final long CACHE_TTL_MS = 5 * 60 * 1000L;
     /** 缓存条目上限：超了整表丢弃，比 LRU 简单且不会泄漏 */
     private static final int MAX_CACHE_ENTRIES = 500;
-    /** 单次写值上限：正常一份表单几十个字段，500 已远超实际 */
-    private static final int MAX_VALUES = 500;
+    /** 单次写值上限：与权限表单环节上限对齐，正常一份表单几十个字段 */
+    private static final int MAX_VALUES = 2000;
     /** 密码长度约束（契约 §5.8） */
     private static final int MIN_PASSWORD = 6;
     private static final int MAX_PASSWORD = 64;
     /** 物理列白名单：f_fld_xxxxxx，防止组件 ID 拼进 SQL 造成注入 */
     private static final Pattern COLUMN_PATTERN = Pattern.compile("^f_fld_[0-9a-f]{6}$");
+    /** 组件 ID 契约：fld_ + 6 位小写十六进制；不匹配即视为非法入参（400） */
+    private static final Pattern COMPONENT_ID_PATTERN = Pattern.compile("^fld_[0-9a-f]{6}$");
     private static final TypeReference<List<Map<String, Object>>> SNAPSHOT_TYPE = new TypeReference<>() {
     };
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -226,6 +228,17 @@ public class OaQuireService {
         if (body == null) {
             throw new ServiceException("请求体不能为空", 400);
         }
+        // values 缺失时若按「空数组」处理会返回 saved=true 但什么也没写，前端会误判成功
+        if (!(body.get("values") instanceof List<?> rawValues)) {
+            throw new ServiceException("values 不能为空", 400);
+        }
+        List<Map<String, Object>> values = asMapList(rawValues);
+        if (values.size() != rawValues.size()) {
+            throw new ServiceException("values 每项必须是对象", 400);
+        }
+        if (values.size() > MAX_VALUES) {
+            throw new ServiceException("写入字段数量超出上限 " + MAX_VALUES, 400);
+        }
         Integer versionNum = toInteger(body.get("versionNum"));
         if (versionNum == null) {
             throw new ServiceException("versionNum 不能为空", 400);
@@ -253,10 +266,6 @@ public class OaQuireService {
         Set<String> writable = fieldPermService.writableIds(fileId, definitionId,
                 procVersion == null ? 0 : procVersion, stepId);
 
-        List<Map<String, Object>> values = asMapList(body.get("values"));
-        if (values.size() > MAX_VALUES) {
-            throw new ServiceException("写入字段数量超出上限 " + MAX_VALUES, 400);
-        }
         Map<String, Object> columns = new LinkedHashMap<>();
         List<String> rejected = new ArrayList<>();
         for (Map<String, Object> value : values) {
@@ -264,11 +273,14 @@ public class OaQuireService {
             if (componentId == null || componentId.isBlank()) {
                 continue;
             }
+            // 格式非法说明是构造请求（注入/脚本），直接 400；格式合法但未发布则属于并发编辑，忽略即可
+            if (!COMPONENT_ID_PATTERN.matcher(componentId).matches()) {
+                throw new ServiceException("组件 ID 不合法", 400);
+            }
             String type = componentTypes.get(componentId);
             String column = OaQuireValueCodec.columnName(componentId);
             if (type == null || !COLUMN_PATTERN.matcher(column).matches()) {
-                // 未发布过的组件 / 非法 ID：不拼进 SQL，也不当作权限拒绝
-                log.warn("[OaQuire] 忽略未发布或非法的组件值: fileId={}, componentId={}", fileId, componentId);
+                log.warn("[OaQuire] 忽略未发布的组件值: fileId={}, componentId={}", fileId, componentId);
                 continue;
             }
             if (writable != null && !writable.contains(componentId)) {

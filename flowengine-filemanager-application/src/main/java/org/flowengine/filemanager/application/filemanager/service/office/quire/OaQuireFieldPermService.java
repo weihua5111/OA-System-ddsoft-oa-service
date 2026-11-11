@@ -35,6 +35,8 @@ public class OaQuireFieldPermService {
     private static final Pattern COMPONENT_ID = Pattern.compile("^fld_[0-9a-f]{6}$");
     /** component_label 列长度 */
     private static final int MAX_LABEL_LENGTH = 255;
+    /** model_key 列长度 */
+    private static final int MAX_MODEL_KEY_LENGTH = 128;
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -102,12 +104,13 @@ public class OaQuireFieldPermService {
             return 0;
         }
         String tenantId = tenantId();
+        String safeModelKey = truncate(modelKey, MAX_MODEL_KEY_LENGTH);
         List<Object[]> batch = new ArrayList<>(merged.size());
         for (Map.Entry<String, Map<String, Object>> entry : merged.entrySet()) {
             Map<String, Object> field = entry.getValue();
             batch.add(new Object[]{
-                    IdUtil.getSnowflakeNextId(), fileId, definitionId, procVersion, modelKey, stepId,
-                    entry.getKey(), truncate(string(field.get("label"))),
+                    IdUtil.getSnowflakeNextId(), fileId, definitionId, procVersion, safeModelKey, stepId,
+                    entry.getKey(), truncate(string(field.get("label")), MAX_LABEL_LENGTH),
                     flag(field.get("writable")), flag(field.get("visible")), flag(field.get("copyable")),
                     tenantId});
         }
@@ -174,11 +177,11 @@ public class OaQuireFieldPermService {
         return value == null ? null : String.valueOf(value);
     }
 
-    private static String truncate(String value) {
+    private static String truncate(String value, int maxLength) {
         if (value == null) {
             return null;
         }
-        return value.length() <= MAX_LABEL_LENGTH ? value : value.substring(0, MAX_LABEL_LENGTH);
+        return value.length() <= maxLength ? value : value.substring(0, maxLength);
     }
 
     private static String tenantId() {

@@ -9,6 +9,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.office.MiniOfficeService;
 import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormTableManagerService;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -144,24 +145,26 @@ public class OaQuireSchemaPublisher {
 
     /** 物理宽表是否已建（password 可在发布前设置，不能用登记行是否存在判断「已发布」） */
     public boolean tableExists(String tableName) {
-        if (tableName == null || tableName.isBlank()) {
-            return false;
-        }
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT count(1) FROM information_schema.tables "
-                        + "WHERE table_schema = 'public' AND table_name = ?", Integer.class, tableName);
-        return count != null && count > 0;
+        return relationExists(tableName);
     }
 
     /** 三列视图是否存在（读值时用来区分「未发布」与「查询失败」） */
     public boolean viewExists(String viewName) {
-        if (viewName == null || viewName.isBlank()) {
+        return relationExists(viewName);
+    }
+
+    /**
+     * 关系（表/视图）是否存在。
+     *
+     * <p>用 {@code to_regclass} 而不是 information_schema：前者直接走 pg_class 索引，
+     * 后者是带权限过滤的系统视图，每次都要展开几十个 catalog 表；本方法在每次保存/读值时都会调用。</p>
+     */
+    private boolean relationExists(String name) {
+        if (name == null || name.isBlank()) {
             return false;
         }
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT count(1) FROM information_schema.views "
-                        + "WHERE table_schema = 'public' AND table_name = ?", Integer.class, viewName);
-        return count != null && count > 0;
+        Boolean exists = jdbcTemplate.queryForObject("SELECT to_regclass(?) IS NOT NULL", Boolean.class, name);
+        return Boolean.TRUE.equals(exists);
     }
 
     /**
@@ -176,12 +179,21 @@ public class OaQuireSchemaPublisher {
         if (updated > 0) {
             return;
         }
-        jdbcTemplate.update(
-                "INSERT INTO oa_quire_doc (id, file_id, form_key, table_name, view_name, pwd_hash, pwd_salt, "
-                        + "pwd_iter, status, create_by, create_time, update_by, update_time, del_flag, tenant_id) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, ?, CURRENT_TIMESTAMP, '0', ?)",
-                IdUtil.getSnowflakeNextId(), fileId, formKey(fileId), tableName(fileId), viewName(fileId),
-                pwdHash, pwdSalt, iterations, userId, userId, tenantId());
+        try {
+            jdbcTemplate.update(
+                    "INSERT INTO oa_quire_doc (id, file_id, form_key, table_name, view_name, pwd_hash, pwd_salt, "
+                            + "pwd_iter, status, create_by, create_time, update_by, update_time, del_flag, tenant_id) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, ?, CURRENT_TIMESTAMP, '0', ?)",
+                    IdUtil.getSnowflakeNextId(), fileId, formKey(fileId), tableName(fileId), viewName(fileId),
+                    pwdHash, pwdSalt, iterations, userId, userId, tenantId());
+        } catch (DuplicateKeyException e) {
+            // 并发首次设置密码：UPDATE 都没命中后同时 INSERT，后到的撞部分唯一索引，改回更新即可
+            log.warn("[OaQuirePublish] 密码登记并发插入，改为更新: fileId={}", fileId);
+            jdbcTemplate.update(
+                    "UPDATE oa_quire_doc SET pwd_hash = ?, pwd_salt = ?, pwd_iter = ?, update_by = ?, "
+                            + "update_time = CURRENT_TIMESTAMP WHERE file_id = ? AND del_flag = '0'",
+                    pwdHash, pwdSalt, iterations, userId, fileId);
+        }
     }
 
     // ==================== 命名与 schema ====================
@@ -319,20 +331,33 @@ public class OaQuireSchemaPublisher {
             // 自己构造的 Map 序列化不会失败；真失败说明 Jackson 环境异常，必须暴露
             throw new ServiceException("字段快照序列化失败: " + e.getMessage());
         }
-        int updated = jdbcTemplate.update(
+        int updated = updateDoc(fileId, columnJson, schemaHash, tableName, viewName, userId);
+        if (updated > 0) {
+            return;
+        }
+        try {
+            jdbcTemplate.update(
+                    "INSERT INTO oa_quire_doc (id, file_id, form_key, table_name, view_name, column_json, schema_hash, "
+                            + "status, create_by, create_time, update_by, update_time, del_flag, tenant_id) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, ?, CURRENT_TIMESTAMP, '0', ?)",
+                    IdUtil.getSnowflakeNextId(), fileId, formKey(fileId), tableName, viewName, columnJson, schemaHash,
+                    userId, userId, tenantId());
+        } catch (DuplicateKeyException e) {
+            // 两个窗口同时首次发布：都 UPDATE 未命中后同时 INSERT，后到的撞部分唯一索引。
+            // 这不是失败，重跑一次 UPDATE 覆盖先到者的 hash 即可。
+            log.warn("[OaQuirePublish] 发布登记并发插入，改为更新: fileId={}", fileId);
+            updateDoc(fileId, columnJson, schemaHash, tableName, viewName, userId);
+        }
+    }
+
+    /** 更新发布登记，返回影响行数（0 = 尚未登记） */
+    private int updateDoc(Long fileId, String columnJson, String schemaHash,
+                          String tableName, String viewName, String userId) {
+        return jdbcTemplate.update(
                 "UPDATE oa_quire_doc SET form_key = ?, table_name = ?, view_name = ?, column_json = ?, "
                         + "schema_hash = ?, update_by = ?, update_time = CURRENT_TIMESTAMP "
                         + "WHERE file_id = ? AND del_flag = '0'",
                 formKey(fileId), tableName, viewName, columnJson, schemaHash, userId, fileId);
-        if (updated > 0) {
-            return;
-        }
-        jdbcTemplate.update(
-                "INSERT INTO oa_quire_doc (id, file_id, form_key, table_name, view_name, column_json, schema_hash, "
-                        + "status, create_by, create_time, update_by, update_time, del_flag, tenant_id) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, ?, CURRENT_TIMESTAMP, '0', ?)",
-                IdUtil.getSnowflakeNextId(), fileId, formKey(fileId), tableName, viewName, columnJson, schemaHash,
-                userId, userId, tenantId());
     }
 
     /** 当前租户：动态表默认值恒为 000000，这里显式写入登录租户，避免跨租户数据落错 */
