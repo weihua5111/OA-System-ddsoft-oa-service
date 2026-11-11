@@ -154,6 +154,60 @@
           )
     </select>
 
+    <!--
+        20261111-chenweihua-免登录分享：分享根节点列表
+        与 selectShareFiles 的两点差别：
+          1. 列名显式起驼峰别名 —— Map 结果不走 mapUnderscoreToCamelCase，
+             不别名的话前端拿到的是 file_name 这种下划线键，容易和别的接口混出口径；
+          2. 不查 file_href / file_path —— 未登录访客不需要服务端的访问 URL 与物理路径，
+             匿名下载一律按 fileId 走 /share/anon/download，由服务端做分享范围校验。
+    -->
+    <select id="selectAnonShareFiles" resultType="java.util.Map">
+        SELECT
+            f.id            AS "id",
+            f.file_name     AS "fileName",
+            f.file_size     AS "fileSize",
+            f.file_type     AS "fileType",
+            f.file_suffix   AS "fileSuffix",
+            f.file_num      AS "fileNum",
+            f.create_time   AS "createTime"
+        FROM fe_file_manager f
+        WHERE f.del_flag = '0' AND f.recycle_flag = '0'
+          AND (
+              -- 单文件分享
+              f.id = (SELECT file_id FROM fe_file_manager_share WHERE share_code = #{shareCode} AND del_flag = '0' LIMIT 1)
+              OR
+              -- 批量文件分享：file_ids 格式为 "1,2,3"
+              f.id = ANY(
+                  SELECT CAST(unnest(string_to_array(s.file_ids, ',')) AS BIGINT)
+                  FROM fe_file_manager_share s
+                  WHERE s.share_code = #{shareCode} AND s.del_flag = '0' AND s.file_ids IS NOT NULL
+              )
+          )
+    </select>
+
+    <!--
+        20261111-chenweihua-免登录分享：目录的下一层子项
+        不带 owner 过滤，能查到的前提是调用方已确认 parentId 落在分享范围内
+        （见 FeFileAuthShareService#listAnonShareChildren），所以仅供匿名分享链路使用。
+        目录排在文件前面，与登录态列表 selectChildFiles 的排序口径一致。
+    -->
+    <select id="selectAnonShareChildren" resultType="java.util.Map">
+        SELECT
+            f.id              AS "id",
+            f.file_name       AS "fileName",
+            f.file_size       AS "fileSize",
+            f.file_type       AS "fileType",
+            f.file_suffix     AS "fileSuffix",
+            f.file_num        AS "fileNum",
+            f.file_floor      AS "fileFloor",
+            f.file_parent_id  AS "fileParentId"
+        FROM fe_file_manager f
+        WHERE f.del_flag = '0' AND f.recycle_flag = '0'
+          AND f.file_parent_id = #{parentId}
+        ORDER BY CASE WHEN f.file_type IN ('dir', 'folder') THEN 0 ELSE 1 END, f.file_name
+    </select>
+
     <!-- 20260328-陈伟华-更新分享浏览次数 -->
     <update id="incrementViewCount">
         UPDATE fe_file_manager_share

@@ -49,6 +49,22 @@ public class FeFileAuthShareService {
     private static final String NOTICE_MODULE_CODE = "9999";
     private static final String NOTICE_FUNCTION_CODE = "9999";
 
+    /**
+     * 20261111-chenweihua：分享类型字典码（fe_file_manager_share.share_type，char(1)）。
+     * <p>1=企业内部成员分享，2=外部免登录分享。免登录接口只认 2 ——
+     * 内部分享的接收人是按用户指定的，必须登录才能看到，不能让拿到分享码的人匿名访问。</p>
+     */
+    private static final String SHARE_TYPE_EXTERNAL = "2";
+    /** 操作开关取值：分享记录里的 btn_* 均以 '0'/'1' 字符串存储 */
+    private static final String SWITCH_ON = "1";
+    /**
+     * 目录的类型值：新数据存 'folder'，旧系统遗留 'dir'，两种都要认
+     * （与前端 isFolderItem 的口径保持一致，避免出现「匿名页把目录当文件下载」）。
+     */
+    private static final List<String> FOLDER_TYPES = List.of("dir", "folder");
+    /** 匿名分享向下展开的最大层级：超过即视为数据异常（父子环/脏数据），直接拒绝而不是继续查库 */
+    private static final int ANON_MAX_DEPTH = 32;
+
     private final FileAuthRepository authRepository;
     private final FileManagerRepository fileManagerRepository;
     private final FileShareRepository shareRepository;
@@ -349,7 +365,7 @@ public class FeFileAuthShareService {
      * 说明：持久化分享记录；若指定分享用户则批量写入分享用户关联
      */
     @Transactional(rollbackFor = Exception.class)
-    public String createShare(FeFileShareDTO dto, String userId) {
+    public String createShare(FeFileShareDTO dto, String userId, String operatorUserName) {
         if (dto == null) {
             throw new ServiceException("分享参数不能为空");
         }
@@ -404,10 +420,211 @@ public class FeFileAuthShareService {
                     .build())
                 .collect(Collectors.toList());
             shareUserRepository.insertBatch(shareUsers);
+
+            // 20261111-chenweihua：内部分享要给接收人发通知，否则「分享给我的」只能靠主动去翻，
+            // 等于分享出去了但没人知道。复用右键「分享给用户」链路已有的 sendShareNoticeToUsers：
+            // 事务提交后才发、逐人隔离失败，通知抖动不会回滚分享记录。
+            // userId 为空的条目（脏数据）在 sendShareNoticeToUsers 内已过滤，这里不用重复判空。
+            Long noticeFileId = dto.getFileId();
+            if (noticeFileId == null && dto.getFileIds() != null && !dto.getFileIds().isEmpty()) {
+                noticeFileId = dto.getFileIds().get(0);
+            }
+            List<String> noticeUserIds = shareUsers.stream()
+                .map(FileShareUser::getUserId)
+                .collect(Collectors.toList());
+            sendShareNoticeToUsers(noticeFileId, noticeUserIds, userId, operatorUserName);
         }
 
         log.info("创建文件分享成功: shareCode={}, fileId={}, userId={}", shareCode, dto.getFileId(), userId);
         return shareCode;
+    }
+
+    // ==================== 20261111-chenweihua：外部免登录分享访问 ====================
+
+    /**
+     * 免登录分享的准入校验（分享码有效性、分享类型、生效时间、提取密码）。
+     *
+     * <p>校验全部收在服务层，控制层只负责把 {@code ServiceException} 转成业务失败响应，
+     * 这样三个匿名端点（详情 / 列目录 / 下载）的准入口径不可能各写一份而走偏。</p>
+     *
+     * <p>与登录态的 {@code /share/get} 相比，这里多了两条硬约束：</p>
+     * <ol>
+     *   <li>只放行 {@code share_type='2'}（外部分享）。内部分享的接收人是按用户点名的，
+     *       登录才能看，绝不能因为分享码被猜到就匿名可见；</li>
+     *   <li>生效时间（effective_time）必须已到。原接口只看 expire_time，
+     *       匿名场景把「未生效」也当成不可访问更合理。</li>
+     * </ol>
+     *
+     * @param shareCode 分享码
+     * @param password  提取密码，可为空
+     * @return 校验通过的分享记录；返回 {@code null} 表示「该分享设了提取密码而本次没带密码」，
+     *         由调用方决定是渲染密码输入框（详情）还是直接拒绝（列目录 / 下载）
+     * @throws ServiceException 分享码无效 / 非外部分享 / 未生效 / 密码错误
+     */
+    private FeFileManagerSharePO checkAnonShare(String shareCode, String password) {
+        if (shareCode == null || shareCode.isBlank()) {
+            throw new ServiceException("分享链接无效");
+        }
+        // findShareByCode 的 SQL 已过滤 del_flag='0' 与 expire_time，过期分享在这一步就是「不存在」
+        FeFileManagerSharePO share = findShareByCode(shareCode);
+        if (share == null) {
+            throw new ServiceException("分享链接不存在或已过期");
+        }
+        if (!SHARE_TYPE_EXTERNAL.equals(share.getShareType())) {
+            throw new ServiceException("该分享未开放免登录访问");
+        }
+        // PO 的 effectiveTime 本身就是 LocalDateTime（数据库 timestamp 直映射），不用再解析字符串
+        LocalDateTime effectiveTime = share.getEffectiveTime();
+        if (effectiveTime != null && LocalDateTime.now().isBefore(effectiveTime)) {
+            throw new ServiceException("分享链接尚未生效");
+        }
+        String storedPassword = share.getPassword();
+        if (storedPassword != null && !storedPassword.isEmpty()) {
+            if (password == null || password.isEmpty()) {
+                return null;
+            }
+            // 历史数据里有明文口令，新数据是 BCrypt（$2 前缀），两种都要能验
+            boolean matched = storedPassword.startsWith("$2")
+                    ? cn.hutool.crypto.digest.BCrypt.checkpw(password, storedPassword)
+                    : storedPassword.equals(password);
+            if (!matched) {
+                throw new ServiceException("提取密码错误");
+            }
+        }
+        return share;
+    }
+
+    /**
+     * 免登录打开分享时的首屏数据：分享权限 + 根节点文件列表。
+     *
+     * <p>设了提取密码但本次没带，返回 {@code {needPassword: true}} 而不是报错 ——
+     * 前端据此渲染密码输入框，避免用异常栈去做正常流程。校验通过后累加一次浏览次数
+     * （与登录态 {@code /share/get} 同口径），失败不影响主流程。</p>
+     */
+    public Map<String, Object> getAnonShareInfo(String shareCode, String password) {
+        FeFileManagerSharePO share = checkAnonShare(shareCode, password);
+        Map<String, Object> result = new HashMap<>();
+        if (share == null) {
+            result.put("needPassword", true);
+            return result;
+        }
+        result.put("needPassword", false);
+        result.put("btnDown", share.getBtnDown());
+        result.put("btnEdit", share.getBtnEdit());
+        result.put("effectiveTime", share.getEffectiveTime());
+        result.put("expireTime", share.getExpireTime());
+        result.put("files", shareRepository.selectAnonShareFiles(shareCode));
+        try {
+            shareRepository.incrementViewCount(shareCode);
+        } catch (Exception ignored) {
+            // 计数失败不影响访客访问
+        }
+        return result;
+    }
+
+    /**
+     * 免登录展开分享目录的下一层。
+     *
+     * <p>只允许从分享根节点往下逐层展开：{@code parentId} 必须等于某个分享根目录，
+     * 或其子孙（沿 file_parent_id 向上回溯到根）。因此访客能看到的范围，
+     * 永远不可能超出分享时选中的那个文件夹。</p>
+     */
+    public List<Map<String, Object>> listAnonShareChildren(String shareCode, String password, Long parentId) {
+        FeFileManagerSharePO share = requireAnonShare(shareCode, password);
+        if (parentId == null || parentId <= 0 || !isFileInAnonScope(parentId, anonShareRootIds(share))) {
+            throw new ServiceException("该目录不在分享范围内");
+        }
+        return shareRepository.selectAnonShareChildren(parentId);
+    }
+
+    /**
+     * 免登录下载前的校验，通过则返回待下载的文件（物理路径由控制层交给 FileStorage 解析）。
+     *
+     * <p>三道闸门：分享有效性与口令 → 分享记录自身的 {@code btn_down} 开关 →
+     * 文件是否落在分享范围内。第三道不能省：否则只要知道 fileId，
+     * 就能拿一个合法分享码去下载系统里的任意文件。</p>
+     */
+    public FileLibrary resolveAnonDownloadFile(String shareCode, String password, Long fileId) {
+        FeFileManagerSharePO share = requireAnonShare(shareCode, password);
+        if (!SWITCH_ON.equals(share.getBtnDown())) {
+            throw new ServiceException("分享者未开放下载");
+        }
+        if (fileId == null || !isFileInAnonScope(fileId, anonShareRootIds(share))) {
+            throw new ServiceException("该文件不在分享范围内");
+        }
+        FileLibrary file = fileManagerRepository.findById(fileId).orElse(null);
+        // del_flag 由 MyBatis-Plus 逻辑过滤，recycle_flag 不会，回收站里的文件要单独挡住
+        if (file == null || !"0".equals(file.getRecycleFlag())) {
+            throw new ServiceException("文件不存在");
+        }
+        if (isFolderType(file.getFileType())) {
+            throw new ServiceException("目录不支持直接下载");
+        }
+        return file;
+    }
+
+    /** 列目录 / 下载这类「已经进过首页」的请求：没带密码按无效处理，不再返回 needPassword */
+    private FeFileManagerSharePO requireAnonShare(String shareCode, String password) {
+        FeFileManagerSharePO share = checkAnonShare(shareCode, password);
+        if (share == null) {
+            throw new ServiceException("请输入提取密码");
+        }
+        return share;
+    }
+
+    /**
+     * 分享根节点 ID：单文件分享取 file_id，批量分享展开逗号串 file_ids。
+     * <p>file_ids 是字符串列，脏数据（空串、非数字）跳过即可，不影响其余根节点。</p>
+     */
+    private List<Long> anonShareRootIds(FeFileManagerSharePO share) {
+        List<Long> rootIds = new ArrayList<>();
+        if (share.getFileId() != null) {
+            rootIds.add(share.getFileId());
+        }
+        String fileIds = share.getFileIds();
+        if (fileIds != null && !fileIds.isEmpty()) {
+            for (String part : fileIds.split(",")) {
+                try {
+                    long id = Long.parseLong(part.trim());
+                    if (id > 0) {
+                        rootIds.add(id);
+                    }
+                } catch (NumberFormatException ignored) {
+                    // 非数字片段直接丢弃
+                }
+            }
+        }
+        return rootIds;
+    }
+
+    /**
+     * fileId 是否落在分享范围内：本身是根节点，或沿 file_parent_id 向上能走到根节点。
+     *
+     * <p>用向上回溯而不是递归 CTE：一次匿名请求只多几个主键点查，
+     * 且天然受 ANON_MAX_DEPTH 限制，脏数据造成父子环也不会死循环。</p>
+     */
+    private boolean isFileInAnonScope(Long fileId, List<Long> rootIds) {
+        if (fileId == null || rootIds.isEmpty()) {
+            return false;
+        }
+        Long cursor = fileId;
+        for (int depth = 0; depth <= ANON_MAX_DEPTH && cursor != null; depth++) {
+            if (rootIds.contains(cursor)) {
+                return true;
+            }
+            FileLibrary node = fileManagerRepository.findById(cursor).orElse(null);
+            if (node == null) {
+                return false;
+            }
+            Long parentId = node.getFileParentId();
+            cursor = (parentId == null || parentId <= 0) ? null : parentId;
+        }
+        return false;
+    }
+
+    /** 目录类型判定：新数据 'folder'、旧数据 'dir' 都算 */
+    private static boolean isFolderType(String fileType) {
+        return FOLDER_TYPES.contains(fileType);
     }
 
     /**
@@ -674,7 +891,8 @@ public class FeFileAuthShareService {
         Map<String, Object> shareResult = shareToUsers(fileId, userIds, 2, operatorUserId, operatorUserName);
         // 20261110-chenweihua：分享成功给每个接收人发一条消息（通知中心 + IM），
         // 接收人点消息可直接跳到文件管理的「分享给我的」
-        sendShareNoticeToUsers(fileId, userIds, operatorUserId, operatorUserName);
+        sendShareNoticeToUsers(fileId, userIds.stream().map(String::valueOf).collect(Collectors.toList()),
+                operatorUserId, operatorUserName);
         Map<String, Object> result = new HashMap<>();
         result.put("code", "0");
         result.put("message", "文件分享成功");
@@ -693,10 +911,18 @@ public class FeFileAuthShareService {
      *   <li>逐个接收人单独兜底，某个人发送失败不影响其他人；</li>
      *   <li>文案和跳转地址在注册回调前算好，回调阶段不再依赖请求上下文。</li>
      * </ol>
+     *
+     * <p>20261111-chenweihua：接收人 ID 统一按字符串收口。通知要的本来就是字符串
+     * （{@code noticeChannelService.send} 的 toUserId 是 String），而两条分享链路给到的形态不同：
+     * 右键「分享给用户」是 Long，分享弹窗的 {@code dto.shareUsers} 是字符串。
+     * 在此收口成字符串，调用方只需一行 {@code String::valueOf} 映射；
+     * 反向则要在通知侧做解析容错，更啰嗦。同时补 fileId 判空——
+     * 批量分享可能只传 fileIds，取不到根文件名就整批跳过，不发「分享了『文件』」这种无意义消息。</p>
      */
-    private void sendShareNoticeToUsers(Long fileId, List<Long> userIds,
+    private void sendShareNoticeToUsers(Long fileId, List<String> userIds,
                                         String operatorUserId, String operatorUserName) {
-        if (userIds == null || userIds.isEmpty()) {
+        // fileId 为空（批量分享没传根文件等脏数据）就发不出「分享了什么」，整批跳过
+        if (fileId == null || userIds == null || userIds.isEmpty()) {
             return;
         }
         String fileName = fileManagerRepository.findById(fileId)
@@ -709,12 +935,13 @@ public class FeFileAuthShareService {
         String contentUrl = "/filemanager/filemanager?menu=share-to-me";
 
         Runnable dispatch = () -> {
-            for (Long userId : userIds) {
-                if (userId == null) {
+            for (String userId : userIds) {
+                // 收口成字符串后，空串/空白同样发不出去（toUserId 为空会被通知渠道丢弃），提前跳过
+                if (userId == null || userId.isBlank()) {
                     continue;
                 }
                 try {
-                    noticeChannelService.send(content, contentUrl, String.valueOf(userId), operatorUserId,
+                    noticeChannelService.send(content, contentUrl, userId, operatorUserId,
                         NOTICE_MODULE_CODE, NOTICE_FUNCTION_CODE, fileName);
                 } catch (Exception e) {
                     // 通知失败不影响分享结果，只留痕便于排查

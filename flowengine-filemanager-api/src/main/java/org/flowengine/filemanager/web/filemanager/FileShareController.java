@@ -30,7 +30,8 @@ public class FileShareController {
     public R<?>  createShare(@RequestBody FeFileShareDTO dto) {
         try {
             String userId = LoginHelper.getUserIdStr();
-            String shareCode = authShareService.createShare(dto, userId);
+            // 20261111-chenweihua：createShare 新增分享人姓名入参——内部分享要给接收人发通知
+            String shareCode = authShareService.createShare(dto, userId, LoginHelper.getUsername());
             return R.ok(shareCode);
         } catch (Exception e) {
             log.error("创建分享失败", e);

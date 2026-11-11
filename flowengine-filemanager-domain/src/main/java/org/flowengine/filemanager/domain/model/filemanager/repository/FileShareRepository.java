@@ -158,6 +158,26 @@ public interface FileShareRepository {
     List<java.util.Map<String, Object>> selectShareFiles(String shareCode);
 
     /**
+     * 20261111-chenweihua-免登录分享：按分享码查根节点文件列表
+     * <p>与 {@link #selectShareFiles} 的差别只有一处——不返回 file_href / file_path，
+     * 未登录访客不需要知道服务端物理路径，匿名下载统一按 fileId 走分享校验接口。</p>
+     *
+     * @param shareCode 分享码
+     * @return 分享根节点列表（id / fileName / fileSize / fileType / fileSuffix / fileNum）
+     */
+    List<java.util.Map<String, Object>> selectAnonShareFiles(String shareCode);
+
+    /**
+     * 20261111-chenweihua-免登录分享：查目录的下一层子项
+     * <p>不带 owner 过滤，权限完全由调用方的「是否落在分享范围内」校验决定，
+     * 因此只服务于匿名分享链路，不要给登录态列表复用。</p>
+     *
+     * @param parentId 父目录 ID
+     * @return 子项列表（同上，另含 fileParentId / fileFloor），目录排在文件之前
+     */
+    List<java.util.Map<String, Object>> selectAnonShareChildren(Long parentId);
+
+    /**
      * 20260910-chenweihua-查询我发起的分享（分页）
      *
      * @param createBy 创建人

@@ -42,6 +42,16 @@ public interface FeFileManagerShareMapper {
     List<FeFileManagerSharePO> selectSharesContainingFile(@Param("fileId") Long fileId);
 
     /**
+     * 20261111-chenweihua-免登录分享：分享根节点列表（不含物理路径列）
+     */
+    List<Map<String, Object>> selectAnonShareFiles(@Param("shareCode") String shareCode);
+
+    /**
+     * 20261111-chenweihua-免登录分享：目录下一层子项（不含物理路径列，目录排在文件前）
+     */
+    List<Map<String, Object>> selectAnonShareChildren(@Param("parentId") Long parentId);
+
+    /**
      * 20260328-陈伟华-查询用户的分享列表
      */
     List<Map<String, Object>> selectMyShareList(@Param("createBy") String createBy,

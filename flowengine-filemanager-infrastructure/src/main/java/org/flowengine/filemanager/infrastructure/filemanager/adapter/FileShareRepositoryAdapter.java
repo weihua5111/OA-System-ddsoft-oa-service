@@ -127,6 +127,22 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
+     * 20261111-chenweihua-免登录分享：分享根节点列表
+     */
+    @Override
+    public java.util.List<java.util.Map<String, Object>> selectAnonShareFiles(String shareCode) {
+        return shareMapper.selectAnonShareFiles(shareCode);
+    }
+
+    /**
+     * 20261111-chenweihua-免登录分享：目录下一层子项
+     */
+    @Override
+    public java.util.List<java.util.Map<String, Object>> selectAnonShareChildren(Long parentId) {
+        return shareMapper.selectAnonShareChildren(parentId);
+    }
+
+    /**
      * 20260910-chenweihua-查询我发起的分享（分页）
      */
     @Override

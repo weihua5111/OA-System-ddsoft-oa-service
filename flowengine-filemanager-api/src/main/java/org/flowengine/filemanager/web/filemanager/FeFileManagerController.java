@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.web.filemanager;
 
+import cn.dev33.satoken.annotation.SaIgnore;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.security.FileSecurityValidator;
@@ -909,7 +910,8 @@ public class FeFileManagerController {
         try {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
-            String shareCode = authShareService.createShare(dto, userId);
+            // 20261111-chenweihua：内部分享要给接收人发通知，通知文案里的分享人姓名一并传入
+            String shareCode = authShareService.createShare(dto, userId, userName);
             // ✅ 20261005-陈伟华：P1 审计日志——创建分享落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
             // 分享支持单文件(fileId)与多文件(fileIds)两种入参，均尝试记录
             if (shareCode != null) {
@@ -1010,6 +1012,92 @@ public class FeFileManagerController {
         } catch (Exception e) {
             log.error("删除分享失败", e);
             return R.fail("删除失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 20261111-chenweihua：外部免登录分享访问 ====================
+    // 三个端点全部方法级 @SaIgnore 放行（不新增 security.excludes 前缀排除，
+    // 已在 docs/WhitelistEndpoints.md 登记）。准入口径只有一份，
+    // 即 FeFileAuthShareService#checkAnonShare：分享码有效 + share_type='2'（外部分享）
+    // + 已过生效时间 + 提取密码正确；内部分享即使分享码被猜到也不会匿名放行。
+
+    /**
+     * 免登录打开分享链接的首屏数据。
+     * <p>分享设了提取密码而访客还没输入时，返回 {@code {needPassword: true}} 而非报错，
+     * 前端据此渲染密码输入框；密码错误才走失败分支。</p>
+     */
+    @SaIgnore
+    @GetMapping("/share/anon/info")
+    public R<?> anonShareInfo(@RequestParam String shareCode,
+                               @RequestParam(required = false) String password) {
+        try {
+            return R.ok(authShareService.getAnonShareInfo(shareCode, password));
+        } catch (Exception e) {
+            // 免登录端点不抛 500：链接无效/未开放/密码错误统一转业务失败，
+            // 前端按 msg 渲染「链接不可用」，异常栈里也不会带出内部实现细节
+            log.warn("免登录分享详情失败: shareCode={}, msg={}", shareCode, e.getMessage());
+            return R.fail(e.getMessage());
+        }
+    }
+
+    /**
+     * 免登录展开分享目录的下一层（parentId 必须落在分享范围内，否则拒绝）。
+     */
+    @SaIgnore
+    @GetMapping("/share/anon/children")
+    public R<?> anonShareChildren(@RequestParam String shareCode,
+                                   @RequestParam(required = false) String password,
+                                   @RequestParam Long parentId) {
+        try {
+            return R.ok(authShareService.listAnonShareChildren(shareCode, password, parentId));
+        } catch (Exception e) {
+            log.warn("免登录分享列目录失败: shareCode={}, parentId={}, msg={}", shareCode, parentId, e.getMessage());
+            return R.fail(e.getMessage());
+        }
+    }
+
+    /**
+     * 免登录下载：分享记录开了「允许下载」且文件在分享范围内才写出字节流。
+     * <p>不支持 Range——匿名链路只做整文件下载，避免为低频路径重复一份区间逻辑。
+     * 校验失败时还没写出任何字节，可以正常回 403；写出中途异常则响应已提交，仅记日志。</p>
+     */
+    @SaIgnore
+    @GetMapping("/share/anon/download")
+    public void anonShareDownload(@RequestParam String shareCode,
+                                   @RequestParam(required = false) String password,
+                                   @RequestParam Long fileId,
+                                   HttpServletResponse response) {
+        try {
+            var file = authShareService.resolveAnonDownloadFile(shareCode, password, fileId);
+            String physicalPath = fileStorage.resolvePhysicalPath(file.getFilePath(), file.getFileHref());
+            if (physicalPath == null || !fileStorage.exists(physicalPath)) {
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            // 导出文件名优先取原始文件名，缺失时回落到物理文件名
+            String exportName = file.getFileName();
+            if (exportName == null || exportName.isEmpty()) {
+                exportName = new File(physicalPath).getName();
+            }
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.setContentType("application/octet-stream");
+            response.setHeader("Content-Disposition", "attachment;filename*=utf-8''"
+                + java.net.URLEncoder.encode(exportName, "UTF-8"));
+            response.setHeader("Content-Length", String.valueOf(fileStorage.size(physicalPath)));
+            try (InputStream is = fileStorage.open(physicalPath);
+                 OutputStream os = response.getOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = is.read(buffer)) != -1) {
+                    os.write(buffer, 0, bytesRead);
+                }
+                os.flush();
+            }
+        } catch (Exception e) {
+            log.warn("免登录分享下载失败: shareCode={}, fileId={}, msg={}", shareCode, fileId, e.getMessage());
+            if (!response.isCommitted()) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            }
         }
     }
 
