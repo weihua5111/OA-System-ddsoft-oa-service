@@ -180,12 +180,17 @@ public class StepSettingCacheService {
      * 是典型的「配置类数据」，每次详情页请求都重新查库 + 解析 JSON 完全没必要。</p>
      *
      * <p><b>为什么不放 Redis</b>：单条只有几 KB，本机内存取用零网络开销；
-     * 多节点各自缓存互不影响，写路径只失效本机（其他节点由 TTL 兜底），
+     * 多节点各自缓存互不影响，写路径只清本机，其他节点由集群变更消息 + TTL 兜底，
      * 比每次请求多一次 Redis 往返更划算。</p>
      *
-     * <p><b>一致性</b>：{@code StepSettingCommandApplicationService} 保存成功后
-     * 在 AFTER_COMMIT 回调里调用 {@link #evict}，本方法会同步清掉本机对应条目，
-     * 因此「配置一改，详情页下一次请求立即生效」；TTL 只作为兜底。</p>
+     * <p><b>一致性</b>：
+     * <ul>
+     *   <li>本机保存：{@code StepSettingCommandApplicationService} 在 AFTER_COMMIT 里调用
+     *       {@link #clearLayouts()}，配置一改，下一次详情页请求立即回源拿新配置；</li>
+     *   <li>他机保存：{@code StepSettingChangeStreamController} 收到集群变更消息后调用
+     *       {@link #clearLayouts()}，不依赖 TTL 等待；</li>
+     *   <li>TTL 仅作为「消息丢失 / 绕开接口直接改库」的兜底。</li>
+     * </ul></p>
      *
      * <p><b>只读约定</b>：缓存里的 Map 会被多个请求共享，调用方只能读，
      * 不得就地修改（聚合逻辑在 put 之前已经全部做完）。</p>
@@ -233,17 +238,25 @@ public class StepSettingCacheService {
         if (layoutCache.size() >= LAYOUT_CACHE_MAX) {
             layoutCache.clear();
         }
-        layoutCache.put(k, new LayoutEntry(layout, System.currentTimeMillis() + LAYOUT_TTL_MILLIS));
+        // 存入前浅拷贝外层键值：调用方后续若继续往自己的 Map 里补键（例如往 profile 里填实例字段），
+        // 不会污染缓存；内层 formConfig / funList 由调用方保证「聚合完成后不再修改」。
+        layoutCache.put(k, new LayoutEntry(new java.util.LinkedHashMap<>(layout),
+                System.currentTimeMillis() + LAYOUT_TTL_MILLIS));
     }
 
     /**
-     * 失效某个步骤的布局配置缓存 —— 由写路径 AFTER_COMMIT 调用，保证「配置一改立即生效」。
+     * 失效全部布局配置缓存 —— 由写路径 AFTER_COMMIT 与集群变更消息触发。
+     *
+     * <p><b>为什么整体清空而不是按 (modelId, 版本, 步骤) 精确删</b>：
+     * 缓存 key 里的 modelId 取自 {@code fe_wf_inst_info.modelid}（数字 ID），
+     * 而写路径与集群消息里带的可能是 {@code model_xxx}（modelKey），同一份配置在两种形态下
+     * 会形成不同 key；再加上「历史版本按 (modelKey, version) 落到另一条模型行」的情况，
+     * 精确删只要漏掉一种形态，旧布局就会继续命中缓存。
+     * 布局条目总量上限只有 {@link #LAYOUT_CACHE_MAX}，重建成本是一次带索引的配置查询，
+     * 写配置本身又是低频操作，整体清空既简单又保证「配置一改立即生效」。
      */
-    public void evictLayout(String modelId, Integer procVersion, String stepId) {
-        String k = layoutKey(modelId, procVersion, stepId);
-        if (k != null) {
-            layoutCache.remove(k);
-        }
+    public void clearLayouts() {
+        layoutCache.clear();
     }
 
     /** 布局缓存 key；参数不全时返回 null（不做任何缓存）。 */

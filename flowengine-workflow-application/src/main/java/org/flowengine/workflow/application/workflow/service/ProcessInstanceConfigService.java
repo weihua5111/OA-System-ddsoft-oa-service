@@ -642,8 +642,9 @@ public class ProcessInstanceConfigService {
          * 2) 只缓存【运行中】实例：已结束实例必须先读各自冻结的运行时快照（见
          *    resolveSettingsForInstance），不同实例的快照可能是不同版本，不能共用；
          * 3) 命中后直接 putAll 返回，省掉一次配置表查询 + form_config/button_config 的 JSON 解析；
-         * 4) 一致性：StepSettingCommandApplicationService 保存成功后会在 AFTER_COMMIT 里
-         *    调 evictLayout，配置一改，下一次详情页请求立即拿到新配置。
+         * 4) 一致性：步骤配置保存成功后，写路径会在 AFTER_COMMIT 里整体清空本机布局缓存
+         *    （StepSettingCacheService#clearLayouts），集群内其他节点由变更消息触发同样的清空，
+         *    因此配置一改，下一次详情页请求立即拿到新配置；TTL 只作兜底。
          */
         boolean layoutCacheable = instInfo.getStatus() != null && !ENDED_STATUS.contains(instInfo.getStatus());
         String cacheStepId = (activeStepId == null || activeStepId.isBlank()) ? "*" : activeStepId;
@@ -728,43 +729,52 @@ public class ProcessInstanceConfigService {
             }
         }
 
-        // 填充到 profile
-        profile.put("pcStepShowPosition", pcStepShowPosition != null ? pcStepShowPosition : "up");
-        profile.put("pcStepShowStyle", pcStepShowStyle != null ? pcStepShowStyle : "1");
-        profile.put("showStepFlag", showStepFlag != null ? showStepFlag : true);
-        profile.put("showPublicAttFlag", showPublicAttFlag != null ? showPublicAttFlag : true);
-        profile.put("showRelatedDataFlag", showRelatedDataFlag != null ? showRelatedDataFlag : true);
-        profile.put("showOpinionFlag", showOpinionFlag != null ? showOpinionFlag : true);
+        // 20261111-chenweihua：聚合结果先写入独立的 layout 容器，再整体并入 profile。
+        // 原因：缓存里只能存「与实例无关的布局键」。若直接把调用方传进来的 profile 放进缓存
+        // （老接口 getProfile 的 profile 里还有 instId / name / status / startime 等实例字段），
+        // 下一个命中缓存的实例就会把这些字段覆盖成上一次请求的实例数据。
+        Map<String, Object> layout = new LinkedHashMap<>();
+
+        // 填充到 layout
+        layout.put("pcStepShowPosition", pcStepShowPosition != null ? pcStepShowPosition : "up");
+        layout.put("pcStepShowStyle", pcStepShowStyle != null ? pcStepShowStyle : "1");
+        layout.put("showStepFlag", showStepFlag != null ? showStepFlag : true);
+        layout.put("showPublicAttFlag", showPublicAttFlag != null ? showPublicAttFlag : true);
+        layout.put("showRelatedDataFlag", showRelatedDataFlag != null ? showRelatedDataFlag : true);
+        layout.put("showOpinionFlag", showOpinionFlag != null ? showOpinionFlag : true);
 
         // 20261016-chenweihua：其余开关原样搬运，值不做兜底。
         // 这些列没配就应该是 null，让前端走自己的默认值；
         // 在这里强行填 true/1 反而会让「没配」和「配成开启」无法区分。
         // scoped 已在上面收敛为「该版本该生效步骤」，正常只有一条；
         // 聚合场景（未传 activeStepId）取第一条非空值，与 pcStep* 的口径保持一致。
-        profile.put("opinionName", firstNonNull(scoped, StepSetting::getOpinionName));
-        profile.put("opinionTip", firstNonNull(scoped, StepSetting::getOpinionTip));
-        profile.put("opinionStyle", firstNonNull(scoped, StepSetting::getOpinionStyle));
-        profile.put("requiredOption", firstNonNull(scoped, StepSetting::getRequiredOption));
-        profile.put("agreeRequired", firstNonNull(scoped, StepSetting::getAgreeRequired));
-        profile.put("disagreeRequired", firstNonNull(scoped, StepSetting::getDisagreeRequired));
-        profile.put("requiredOpinion", firstNonNull(scoped, StepSetting::getRequiredOpinion));
-        profile.put("showQuick", firstNonNull(scoped, StepSetting::getShowQuick));
-        profile.put("showAgree", firstNonNull(scoped, StepSetting::getShowAgree));
-        profile.put("showEvaluate", firstNonNull(scoped, StepSetting::getShowEvaluate));
-        profile.put("backupOpinionAbled", firstNonNull(scoped, StepSetting::getBackupOpinionAbled));
+        layout.put("opinionName", firstNonNull(scoped, StepSetting::getOpinionName));
+        layout.put("opinionTip", firstNonNull(scoped, StepSetting::getOpinionTip));
+        layout.put("opinionStyle", firstNonNull(scoped, StepSetting::getOpinionStyle));
+        layout.put("requiredOption", firstNonNull(scoped, StepSetting::getRequiredOption));
+        layout.put("agreeRequired", firstNonNull(scoped, StepSetting::getAgreeRequired));
+        layout.put("disagreeRequired", firstNonNull(scoped, StepSetting::getDisagreeRequired));
+        layout.put("requiredOpinion", firstNonNull(scoped, StepSetting::getRequiredOpinion));
+        layout.put("showQuick", firstNonNull(scoped, StepSetting::getShowQuick));
+        layout.put("showAgree", firstNonNull(scoped, StepSetting::getShowAgree));
+        layout.put("showEvaluate", firstNonNull(scoped, StepSetting::getShowEvaluate));
+        layout.put("backupOpinionAbled", firstNonNull(scoped, StepSetting::getBackupOpinionAbled));
         Integer autographPhoto = firstNonNull(scoped, StepSetting::getShowAutographPhoto);
-        profile.put("showAutographPhoto", autographPhoto == null ? null : autographPhoto == 1);
+        layout.put("showAutographPhoto", autographPhoto == null ? null : autographPhoto == 1);
 
         // 构建表单配置
-        profile.put("formConfig", buildFormConfig(scoped));
+        layout.put("formConfig", buildFormConfig(scoped));
 
         // 构建按钮列表（严格取该版本该步骤的 button_config，未配置按空列表）
-        profile.put("funList", buildFunList(scoped, instInfo.getInstId(), procVersion));
+        layout.put("funList", buildFunList(scoped, instInfo.getInstId(), procVersion));
+
+        // 并入调用方 profile
+        profile.putAll(layout);
 
         // 20261111-chenweihua：运行中实例的布局配置写入本机缓存。
         // 此刻聚合已全部完成，缓存里的 Map 只读共享，后续任何调用方都不得就地修改。
         if (layoutCacheable) {
-            stepSettingCacheService.putLayout(modelId, procVersion, cacheStepId, profile);
+            stepSettingCacheService.putLayout(modelId, procVersion, cacheStepId, layout);
         }
     }
 

@@ -275,6 +275,13 @@ public class StepSettingChangeStreamController {
         } catch (Exception e) {
             log.warn("[SSE/cluster] 版本级缓存失效失败（TTL 兜底）: modelId={}, err={}", modelId, e.getMessage());
         }
+        // 20261111-chenweihua：详情页布局配置本机缓存同步整体清空 —— 他机改了配置，
+        // 本机不能等 TTL 过期才生效（key 的 modelId 形态与消息里的可能是两种，故不做精确删）。
+        try {
+            stepSettingCacheService.clearLayouts();
+        } catch (Exception e) {
+            log.warn("[SSE/cluster] 布局缓存失效失败（TTL 兜底）: modelId={}, err={}", modelId, e.getMessage());
+        }
         deliverLocal(modelId, procVersion);
     }
 

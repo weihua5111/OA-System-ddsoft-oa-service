@@ -186,6 +186,8 @@ public class StepSettingCommandApplicationService {
     private void publishChangeEventAfterCommit(String modelId, Integer procVersion, List<String> savedStepIds) {
         Runnable afterCommitAction = () -> {
             evictStepCache(modelId, procVersion, savedStepIds);
+            // 20261111-chenweihua：详情页布局配置缓存整体清空（理由见 clearLayouts 注释）
+            stepSettingCacheService.clearLayouts();
             safePublish(modelId, procVersion);
         };
         if (!org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
@@ -232,17 +234,6 @@ public class StepSettingCommandApplicationService {
                 log.warn("[StepSetting/save] 缓存失效异常（TTL 兜底）: modelId={}, procVersion={}, stepId={}, err={}",
                         modelId, procVersion, stepId, ex.getMessage());
             }
-        }
-        // 20261111-chenweihua：同步失效详情页的「步骤布局配置」本机缓存，保证配置一改立即生效。
-        // 除本次改动的 step 外，还要清掉按整版本聚合的 "*" 条目（详情页不带 stepId 时走这条 key）。
-        try {
-            for (String stepId : savedStepIds) {
-                stepSettingCacheService.evictLayout(modelId, procVersion, stepId);
-            }
-            stepSettingCacheService.evictLayout(modelId, procVersion, "*");
-        } catch (Exception ex) {
-            log.warn("[StepSetting/save] 布局缓存失效异常（TTL 兜底）: modelId={}, procVersion={}, err={}",
-                    modelId, procVersion, ex.getMessage());
         }
     }
 
