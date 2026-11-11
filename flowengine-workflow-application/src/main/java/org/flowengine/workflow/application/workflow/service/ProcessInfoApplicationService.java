@@ -608,7 +608,10 @@ public class ProcessInfoApplicationService {
             //   4. fe_wf_inst_step：步骤级的 receive_time / deal_time / deal_user
             //   5. sys_user：补全 userName/loginName/photo
             // 用 procInstId（Flowable proc_inst_id_）而不是业务 instId 查 Flowable 历史表。
-            List<Map<String, Object>> steps = buildProcessStepsTimeline(procInstId, stepId);
+            // 20261111-chenweihua：这里改传业务 instId。Flowable 侧 id 由
+            // buildProcessStepsTimeline 内部自行解析，避免意见/步骤/办理人行（按业务 instId 存）
+            // 被 Flowable id 查空。
+            List<Map<String, Object>> steps = buildProcessStepsTimeline(instId, stepId);
 
             result.put("instId", instId);
             result.put("procInstId", procInstId);
@@ -625,38 +628,47 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20260723-新增：把业务 instId 解析为 Flowable proc_inst_id_。
-     * 兼容：
-     *   1) fe_wf_inst_info.inst_id == proc_inst_id_（新建正常路径）
-     *   2) fe_wf_inst_info.inst_id == business_key_（历史兼容路径）
-     *   3) fe_wf_inst_info 缺失时直接降级到 act_hi_procinst 查询
+     * 把业务 instId 解析为 Flowable proc_inst_id_。
+     *
+     * <p>20261111-chenweihua 修正：原实现命中业务表就直接返回 {@code instInfo.getInstId()}（业务 id），
+     * 但本项目的业务 instId 存在 Flowable 的 {@code business_key_} 列，真正的 {@code proc_inst_id_}
+     * 是另一套 id（实测业务 443e85d7… 对应 proc_inst_id_ 45001）。原逻辑导致所有按 proc_inst_id_
+     * 查 ACT_HI_ACTINST / ACT_HI_TASKINST 的调用恒为空，处理详情表格因此"无数据"。
+     *
+     * <p>解析顺序：
+     * <ol>
+     *   <li>business_key_ = instId → 反查真正的 proc_inst_id_（运行中/已结束都能查到）；</li>
+     *   <li>兼容历史实例：instId 本身就是 proc_inst_id_；</li>
+     *   <li>业务表有记录但 Flowable 历史缺失 → 返回业务 id，让依赖意见表的兜底逻辑仍能工作。</li>
+     * </ol>
      */
     private String resolveProcInstId(String instId) {
         if (instId == null || instId.isBlank()) return null;
-        // 1. 先按 instId 查业务表
-        try {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
-            if (instInfo != null) {
-                return instInfo.getInstId();
-            }
-        } catch (Exception ignore) {
-            // 业务表查询失败不影响降级
-        }
-        // 2. 降级：直接用 instId 当 proc_inst_id_（兼容历史实例）
         if (flowableEngineService != null) {
             try {
+                // 1) 业务 instId 存的是 Flowable 的 business_key_，先反查真正的 proc_inst_id_
+                // （运行中与已结束的实例都能查到）
+                String byBusinessKey = flowableEngineService.findProcInstIdByBusinessKey(instId);
+                if (byBusinessKey != null && !byBusinessKey.isBlank()) {
+                    return byBusinessKey;
+                }
+                // 2) 兼容历史实例：instId 本身就是 proc_inst_id_
                 long count = flowableEngineService.countHistoricProcessInstances(instId);
                 if (count > 0) {
                     return instId;
                 }
-                // 3. 再次降级：把 instId 当 business_key_ 查 act_hi_procinst
-                String byBusinessKey = flowableEngineService.findProcInstIdByBusinessKey(instId);
-                if (byBusinessKey != null) {
-                    return byBusinessKey;
-                }
             } catch (Exception ignore) {
-                // 降级失败不抛异常，最后兜底 null
+                // 解析失败不影响后面的业务表兜底
             }
+        }
+        // 3) 兜底：业务表有记录但 Flowable 历史缺失（如历史被清理）→ 返回业务 id，
+        //    让后续依赖 fe_wf_opinion 的兜底逻辑仍能展示已有办理步骤
+        try {
+            if (instInfoMapper.selectByInstId(instId) != null) {
+                return instId;
+            }
+        } catch (Exception ignore) {
+            // 查询失败按实例不存在处理
         }
         return null;
     }
@@ -700,15 +712,21 @@ public class ProcessInfoApplicationService {
      * </ul>
      */
     private List<Map<String, Object>> buildProcessStepsTimeline(String instId, String stepId) {
+        // 20261111-chenweihua：入参是业务 instId（fe_wf_inst_info.inst_id / act_hi_procinst.business_key_）。
+        // Flowable 历史表按 proc_inst_id_ 查询，两者是不同 id，必须先解析，否则历史表恒查空。
+        // 本方法里业务表查询（意见/inst_step/办理人行/催办）继续用 instId，Flowable 查询用 procInstId。
+        String procInstId = resolveProcInstId(instId);
         // 1. 拿 Flowable 所有 activity（按 start_time 升序）
-        List<HistoricActivityInstance> activities = flowableEngineService.listAllHistoricActivities(instId);
+        List<HistoricActivityInstance> activities = procInstId == null
+                ? List.of()
+                : flowableEngineService.listAllHistoricActivities(procInstId);
         if (activities == null || activities.isEmpty()) {
             // 没有 activity 时（理论上不应该发生）→ 兜底：只查意见表，至少能拿到已发生过的办理步骤
             return buildTimelineFromOpinionsOnly(instId, stepId);
         }
 
         // 2. 拿流程实例当前状态（判断整体是否还在进行中）
-        boolean processFinished = isProcessFinished(instId);
+        boolean processFinished = isProcessFinished(procInstId);
 
         // 3. 拿所有办理意见（按 stepId 分组）
         LambdaQueryWrapper<ProcOpinionPO> opinionWrapper = new LambdaQueryWrapper<>();
@@ -720,7 +738,9 @@ public class ProcessInfoApplicationService {
                 .collect(Collectors.groupingBy(ProcOpinionPO::getStepId));
 
         // 4. 拿 Flowable 历史任务（按 stepDefinitionKey 分组）
-        List<HistoricTaskInstance> histTasks = flowableEngineService.listHistoricTasks(instId);
+        List<HistoricTaskInstance> histTasks = procInstId == null
+                ? List.of()
+                : flowableEngineService.listHistoricTasks(procInstId);
         Map<String, List<HistoricTaskInstance>> histTasksByStep = histTasks.stream()
                 .filter(t -> t.getTaskDefinitionKey() != null && !t.getTaskDefinitionKey().isBlank())
                 .collect(Collectors.groupingBy(HistoricTaskInstance::getTaskDefinitionKey));
@@ -734,10 +754,12 @@ public class ProcessInfoApplicationService {
                 .collect(Collectors.groupingBy(InstStepPO::getStepId));
 
         // 6. 拿运行时 active tasks（用于判断哪些 UserTask 还在进行中）
-        Set<String> activeStepIds = flowableEngineService.getRunningActiveActivities(instId)
-                .stream().collect(Collectors.toSet());
+        Set<String> activeStepIds = procInstId == null
+                ? Set.of()
+                : flowableEngineService.getRunningActiveActivities(procInstId).stream().collect(Collectors.toSet());
 
         // 6.5 20261111-chenweihua：拿步骤办理人行，作为到达/阅读/办理时间的权威来源
+        // （办理人行按业务 instId 存，这里必须用 instId 而不是 Flowable 的 proc_inst_id_）
         Map<String, Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO>> signByStepUser =
                 loadSignRowsByStepUser(instId);
 
@@ -1293,7 +1315,8 @@ public class ProcessInfoApplicationService {
                 result.put("success", true);
                 return result;
             }
-            List<Map<String, Object>> flatRows = buildFlatDealList(procInstId);
+            // 20261111-chenweihua：传业务 instId，Flowable id 由 buildProcessStepsTimeline 内部解析
+            List<Map<String, Object>> flatRows = buildFlatDealList(instId);
 
             // 按 type 过滤
             List<Map<String, Object>> filtered = filterByType(flatRows, type);
@@ -1664,7 +1687,8 @@ public class ProcessInfoApplicationService {
                 result.put("success", true);
                 return result;
             }
-            List<Map<String, Object>> flatRows = buildFlatDealList(procInstId);
+            // 20261111-chenweihua：传业务 instId，Flowable id 由 buildProcessStepsTimeline 内部解析
+            List<Map<String, Object>> flatRows = buildFlatDealList(instId);
             int all = flatRows.size();
             int deal = 0, doing = 0, noRead = 0, read = 0, timedOut = 0, noStart = 0;
             for (Map<String, Object> row : flatRows) {
