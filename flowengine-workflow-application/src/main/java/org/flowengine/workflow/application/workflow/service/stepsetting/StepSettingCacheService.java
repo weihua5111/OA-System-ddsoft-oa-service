@@ -158,4 +158,99 @@ public class StepSettingCacheService {
     private static String key(String modelId, Integer procVersion, String stepId) {
         return KEY_PREFIX + modelId + ":" + procVersion + ":" + stepId;
     }
+
+    // ==================== 步骤「布局配置」本机缓存 ====================
+
+    /**
+     * 布局配置缓存条目上限。超出后整体清空（配置类数据重建成本低，不必做精细淘汰）。
+     */
+    private static final int LAYOUT_CACHE_MAX = 512;
+
+    /**
+     * 布局配置兜底 TTL：正常失效由写路径 AFTER_COMMIT 精确触发，这里只防"绕开接口直接改库"的极端情况。
+     */
+    private static final long LAYOUT_TTL_MILLIS = 120_000L;
+
+    /**
+     * 20261111-chenweihua：步骤布局配置聚合结果缓存（本机内存）。
+     *
+     * <p><b>缓存的是什么</b>：详情页打开/切换步骤时，{@code ProcessInstanceConfigService}
+     * 会把该步骤的 form_config、button_config、6 个展示开关聚合成一份布局配置。
+     * 这份内容只由 {@code (modelId, procVersion, stepId)} 决定，与具体实例无关，
+     * 是典型的「配置类数据」，每次详情页请求都重新查库 + 解析 JSON 完全没必要。</p>
+     *
+     * <p><b>为什么不放 Redis</b>：单条只有几 KB，本机内存取用零网络开销；
+     * 多节点各自缓存互不影响，写路径只失效本机（其他节点由 TTL 兜底），
+     * 比每次请求多一次 Redis 往返更划算。</p>
+     *
+     * <p><b>一致性</b>：{@code StepSettingCommandApplicationService} 保存成功后
+     * 在 AFTER_COMMIT 回调里调用 {@link #evict}，本方法会同步清掉本机对应条目，
+     * 因此「配置一改，详情页下一次请求立即生效」；TTL 只作为兜底。</p>
+     *
+     * <p><b>只读约定</b>：缓存里的 Map 会被多个请求共享，调用方只能读，
+     * 不得就地修改（聚合逻辑在 put 之前已经全部做完）。</p>
+     */
+    private final java.util.concurrent.ConcurrentHashMap<String, LayoutEntry> layoutCache =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 布局缓存条目：聚合结果 + 过期时间戳（毫秒）。 */
+    private record LayoutEntry(java.util.Map<String, Object> layout, long expireAt) {
+    }
+
+    /**
+     * 读取布局配置缓存。
+     *
+     * @param modelId     流程模型 ID
+     * @param procVersion 版本号
+     * @param stepId      步骤 ID；整版本聚合时传 {@code "*"}
+     * @return 命中且未过期返回布局配置（只读）；否则返回 null 由调用方回源
+     */
+    public java.util.Map<String, Object> getLayout(String modelId, Integer procVersion, String stepId) {
+        String k = layoutKey(modelId, procVersion, stepId);
+        if (k == null) {
+            return null;
+        }
+        LayoutEntry entry = layoutCache.get(k);
+        if (entry == null) {
+            return null;
+        }
+        if (entry.expireAt() < System.currentTimeMillis()) {
+            layoutCache.remove(k);
+            return null;
+        }
+        return entry.layout();
+    }
+
+    /**
+     * 写入布局配置缓存（失败/参数不全直接忽略，永不影响主流程）。
+     */
+    public void putLayout(String modelId, Integer procVersion, String stepId, java.util.Map<String, Object> layout) {
+        String k = layoutKey(modelId, procVersion, stepId);
+        if (k == null || layout == null || layout.isEmpty()) {
+            return;
+        }
+        // 容量保护：配置数据重建很便宜，超限直接清空，不做 LRU 维护
+        if (layoutCache.size() >= LAYOUT_CACHE_MAX) {
+            layoutCache.clear();
+        }
+        layoutCache.put(k, new LayoutEntry(layout, System.currentTimeMillis() + LAYOUT_TTL_MILLIS));
+    }
+
+    /**
+     * 失效某个步骤的布局配置缓存 —— 由写路径 AFTER_COMMIT 调用，保证「配置一改立即生效」。
+     */
+    public void evictLayout(String modelId, Integer procVersion, String stepId) {
+        String k = layoutKey(modelId, procVersion, stepId);
+        if (k != null) {
+            layoutCache.remove(k);
+        }
+    }
+
+    /** 布局缓存 key；参数不全时返回 null（不做任何缓存）。 */
+    private static String layoutKey(String modelId, Integer procVersion, String stepId) {
+        if (modelId == null || modelId.isBlank() || procVersion == null || stepId == null || stepId.isBlank()) {
+            return null;
+        }
+        return modelId + "|" + procVersion + "|" + stepId;
+    }
 }

@@ -9,6 +9,7 @@ import org.flowengine.common.system.domain.vo.SysOssVo;
 import org.flowengine.common.system.service.ISysOssService;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceProfileVO;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.application.workflow.service.stepsetting.StepSettingCacheService;
 import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
@@ -108,6 +109,14 @@ public class ProcessInstanceConfigService {
     // 「application 层持有 JDBC 句柄」的证据。
     private final org.flowengine.workflow.domain.repository.ProcessInstanceRepository processInstanceRepository;
     private final ProcessInstanceLifecycleService lifecycleService;
+    /**
+     * 20261111-chenweihua：步骤布局配置缓存。
+     *
+     * <p>详情页每次打开、每切换一次步骤，都会把该步骤的 form_config / button_config / 展示开关
+     * 重新聚合成一份布局配置。这份内容只由 {@code (modelId, 版本, 步骤)} 决定，
+     * 属于配置类数据，适合缓存；保存步骤配置时由写路径 AFTER_COMMIT 精确失效。</p>
+     */
+    private final StepSettingCacheService stepSettingCacheService;
 
     /**
      * 20261110-chenweihua：OSS 服务（可选注入）。
@@ -625,6 +634,27 @@ public class ProcessInstanceConfigService {
                     "proc_id 不是 {modelKey}:{version}:{deploymentId} 形态，无法确定应加载哪个版本的配置");
         }
 
+        /*
+         * 20261111-chenweihua-性能优化：布局配置命中本机缓存直接返回。
+         *
+         * 1) 布局配置只由 (modelId, procVersion, stepId) 决定，与具体实例、当前登录人无关，
+         *    因此可以跨实例复用；
+         * 2) 只缓存【运行中】实例：已结束实例必须先读各自冻结的运行时快照（见
+         *    resolveSettingsForInstance），不同实例的快照可能是不同版本，不能共用；
+         * 3) 命中后直接 putAll 返回，省掉一次配置表查询 + form_config/button_config 的 JSON 解析；
+         * 4) 一致性：StepSettingCommandApplicationService 保存成功后会在 AFTER_COMMIT 里
+         *    调 evictLayout，配置一改，下一次详情页请求立即拿到新配置。
+         */
+        boolean layoutCacheable = instInfo.getStatus() != null && !ENDED_STATUS.contains(instInfo.getStatus());
+        String cacheStepId = (activeStepId == null || activeStepId.isBlank()) ? "*" : activeStepId;
+        if (layoutCacheable) {
+            Map<String, Object> cachedLayout = stepSettingCacheService.getLayout(modelId, procVersion, cacheStepId);
+            if (cachedLayout != null) {
+                profile.putAll(cachedLayout);
+                return;
+            }
+        }
+
         // 版本严格对应：只认该版本的配置，不回退默认布局、不跨版本取最新
         List<StepSetting> settings = resolveSettingsForInstance(instInfo, procVersion);
         if (settings == null || settings.isEmpty()) {
@@ -730,6 +760,12 @@ public class ProcessInstanceConfigService {
 
         // 构建按钮列表（严格取该版本该步骤的 button_config，未配置按空列表）
         profile.put("funList", buildFunList(scoped, instInfo.getInstId(), procVersion));
+
+        // 20261111-chenweihua：运行中实例的布局配置写入本机缓存。
+        // 此刻聚合已全部完成，缓存里的 Map 只读共享，后续任何调用方都不得就地修改。
+        if (layoutCacheable) {
+            stepSettingCacheService.putLayout(modelId, procVersion, cacheStepId, profile);
+        }
     }
 
     /**
