@@ -51,6 +51,11 @@ public class ProcessInfoApplicationService {
     private final ProcOpinionMapper procOpinionMapper;
     private final InstCCMapper instCCMapper;
     private final InstStepMapper instStepMapper;
+    /**
+     * 20261111-chenweihua：步骤办理人行。到达/阅读/办理时间的真实来源，
+     * 之前这几个时间全部从 Flowable 历史任务推断，导致「到达时间」和「阅读时间」是同一个值。
+     */
+    private final org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper stepSignUserMapper;
     private final org.flowengine.workflow.infrastructure.workflow.mapper.InstUrgeMapper instUrgeMapper;
     private final FlowableEngineService flowableEngineService;
     private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper sysUserMapper;
@@ -732,6 +737,10 @@ public class ProcessInfoApplicationService {
         Set<String> activeStepIds = flowableEngineService.getRunningActiveActivities(instId)
                 .stream().collect(Collectors.toSet());
 
+        // 6.5 20261111-chenweihua：拿步骤办理人行，作为到达/阅读/办理时间的权威来源
+        Map<String, Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO>> signByStepUser =
+                loadSignRowsByStepUser(instId);
+
         // 7. 拿催办记录（按 stepId + toUserId 聚合得到 urgeStatus / urgeNum）
         // 20260723-新增：催办映射表 Map<stepId, Map<userId, urgeNum>>，用 dict 结构避免每行 children 都查一次
         Map<String, Map<String, Integer>> urgeMapByStep;
@@ -814,8 +823,10 @@ public class ProcessInfoApplicationService {
                         item.put("userId", assignee);
                         return item;
                     });
-                    // 阅读时间 ≈ task 创建时间
-                    c.put("readTime", toLocalDateTime(t.getStartTime()));
+                    // 20261111-chenweihua：到达时间 = 任务创建（进入本步骤）时间；
+                    // 阅读时间不再用任务创建时间冒充，稍后由 fe_wf_step_sign_user.read_time 覆盖
+                    c.put("createTime", toLocalDateTime(t.getStartTime()));
+                    c.put("readTime", null);
                     c.put("dealTime", toLocalDateTime(t.getEndTime()));
                     c.put("spendTime", calcSpendTime(
                             toLocalDateTime(t.getStartTime()), toLocalDateTime(t.getEndTime())));
@@ -854,6 +865,45 @@ public class ProcessInfoApplicationService {
                         c.put("opinion", op.getOpinion());
                         c.put("result", op.getResult());
                         c.put("dealTime", op.getApproveTime() != null ? op.getApproveTime() : op.getCreateTime());
+                    }
+                }
+
+                // 20261111-chenweihua：用步骤办理人行（fe_wf_step_sign_user）校正三类时间，口径：
+                //   到达时间 createTime = 该人进入本步骤的时间（新建/上一环节提交后生成待办的时间）
+                //   阅读时间 readTime   = 该人第一次打开详情的时间（由详情页 markStepRead 写入，未读为 null）
+                //   办理时间 dealTime   = 该人提交离开本步骤的时间
+                // 同时剔除被转交人（transfer_status=1），保证表格里的办理人是「步骤最终实际办理人」。
+                Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO> signRows =
+                        signByStepUser.getOrDefault(actId, Map.of());
+                if (!signRows.isEmpty()) {
+                    childByUserId.keySet().removeIf(uid -> {
+                        org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO s = signRows.get(uid);
+                        return s != null && Integer.valueOf(1).equals(s.getTransferStatus());
+                    });
+                    for (Map.Entry<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO> e
+                            : signRows.entrySet()) {
+                        org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO s = e.getValue();
+                        if (Integer.valueOf(1).equals(s.getTransferStatus())) {
+                            continue;
+                        }
+                        Map<String, Object> c = childByUserId.computeIfAbsent(e.getKey(), k -> {
+                            Map<String, Object> item = new HashMap<>();
+                            item.put("userId", k);
+                            return item;
+                        });
+                        if (s.getCreateTime() != null) {
+                            c.put("createTime", s.getCreateTime());
+                        }
+                        // 未读就是 null，不再拿任务创建时间冒充阅读时间
+                        c.put("readTime", s.getReadTime());
+                        if (s.getDealTime() != null) {
+                            c.put("dealTime", s.getDealTime());
+                        }
+                        Object from = c.get("createTime");
+                        Object to = c.get("dealTime");
+                        if (from instanceof LocalDateTime && to instanceof LocalDateTime) {
+                            c.put("spendTime", calcSpendTime((LocalDateTime) from, (LocalDateTime) to));
+                        }
                     }
                 }
 
@@ -912,6 +962,75 @@ public class ProcessInfoApplicationService {
         }
 
         return steps;
+    }
+
+    /**
+     * 20261111-chenweihua：加载实例的步骤办理人行，整理成 Map&lt;stepId, Map&lt;userId, 行&gt;&gt;。
+     *
+     * <p>同人同步骤可能存在多行（主办+经办双写、转交后新旧两行），合并规则：
+     * 优先保留已办理且办理时间最新的那一行，保证表格展示的是「最终实际办理人」的时间。
+     * 被转交人（transfer_status=1）在合并阶段直接丢弃。
+     */
+    private Map<String, Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO>>
+            loadSignRowsByStepUser(String instId) {
+        Map<String, Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO>> result =
+                new HashMap<>();
+        try {
+            List<org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO> rows =
+                    stepSignUserMapper.selectByInstId(instId);
+            if (rows == null || rows.isEmpty()) {
+                return result;
+            }
+            for (org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO row : rows) {
+                if (row.getStepId() == null || row.getStepId().isBlank()
+                        || row.getUserId() == null || row.getUserId().isBlank()) {
+                    continue;
+                }
+                if (Integer.valueOf(1).equals(row.getTransferStatus())) {
+                    continue;
+                }
+                Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO> byUser =
+                        result.computeIfAbsent(row.getStepId(), k -> new HashMap<>(4));
+                org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO exist =
+                        byUser.get(row.getUserId());
+                if (exist == null || betterSignRow(row, exist)) {
+                    byUser.put(row.getUserId(), row);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("查询步骤办理人行失败: instId={}, err={}", instId, e.getMessage());
+        }
+        return result;
+    }
+
+    /** 两行合并时谁更优：已办理优先，其次办理时间/创建时间更新 */
+    private static boolean betterSignRow(
+            org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO candidate,
+            org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO exist) {
+        boolean candDone = Integer.valueOf(1).equals(candidate.getDealStatus());
+        boolean existDone = Integer.valueOf(1).equals(exist.getDealStatus());
+        if (candDone != existDone) {
+            return candDone;
+        }
+        LocalDateTime candSort = candidate.getDealTime() != null ? candidate.getDealTime() : candidate.getCreateTime();
+        LocalDateTime existSort = exist.getDealTime() != null ? exist.getDealTime() : exist.getCreateTime();
+        if (candSort == null) {
+            return false;
+        }
+        return existSort == null || candSort.isAfter(existSort);
+    }
+
+    /**
+     * 记录当前用户第一次打开详情的时间（幂等：已有 read_time 不再覆盖）。
+     *
+     * @return true=本次写入成功（首次阅读）；false=此前已读过或用户不是该步骤办理人
+     */
+    public boolean markStepRead(String instId, String stepId, String userId) {
+        if (instId == null || instId.isBlank() || stepId == null || stepId.isBlank()
+                || userId == null || userId.isBlank()) {
+            return false;
+        }
+        return stepSignUserMapper.markRead(instId, stepId, userId) > 0;
     }
 
     /**
@@ -1371,18 +1490,19 @@ public class ProcessInfoApplicationService {
                 // 派生 userStatus（1=已办, 2=进行中, 3=未读, 4=仅阅读, 5=已超时）
                 boolean hasDealTime = c.get("dealTime") != null;
                 boolean hasReadTime = c.get("readTime") != null;
-                java.time.Duration readDealDur = null;
-                if (hasDealTime && hasReadTime) {
-                    Object readObj = c.get("readTime");
-                    Object dealObj = c.get("dealTime");
-                    if (readObj instanceof java.time.LocalDateTime && dealObj instanceof java.time.LocalDateTime) {
-                        readDealDur = java.time.Duration.between((java.time.LocalDateTime) readObj, (java.time.LocalDateTime) dealObj);
-                    }
+                // 20261111-chenweihua：超时按「到达 → 办理」的停留时长判断，不再用阅读时间起算
+                java.time.Duration stageDur = null;
+                Object arrObj = c.get("createTime") != null ? c.get("createTime") : stepCreateTime;
+                Object dealObjForDur = c.get("dealTime");
+                if (arrObj instanceof java.time.LocalDateTime && dealObjForDur instanceof java.time.LocalDateTime) {
+                    stageDur = java.time.Duration.between(
+                            (java.time.LocalDateTime) arrObj, (java.time.LocalDateTime) dealObjForDur);
                 }
                 Integer stepStatusInt = stepStatus instanceof Integer ? (Integer) stepStatus : null;
-                row.put("userStatus", deriveUserStatus(stepStatusInt, hasDealTime, hasReadTime, readDealDur));
+                row.put("userStatus", deriveUserStatus(stepStatusInt, hasDealTime, hasReadTime, stageDur));
 
-                row.put("createTime", c.get("readTime") != null ? c.get("readTime") : stepCreateTime);
+                // 20261111-chenweihua：到达时间 = 进入本步骤的时间；阅读时间 = 首次打开详情的时间（未读为 null）
+                row.put("createTime", arrObj);
                 row.put("readTime", c.get("readTime"));
                 row.put("dealTime", c.get("dealTime"));
                 row.put("spendTime", c.get("spendTime"));

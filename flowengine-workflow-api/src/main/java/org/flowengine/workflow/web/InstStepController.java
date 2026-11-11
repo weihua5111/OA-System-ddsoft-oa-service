@@ -229,6 +229,21 @@ public class InstStepController {
     }
 
     /**
+     * 20261111-chenweihua：记录当前用户第一次打开详情的时间（写入 fe_wf_step_sign_user.read_time）。
+     *
+     * <p>前端在详情页加载完成时调一次。接口幂等：read_time 已有值不再覆盖，
+     * 用户不是该步骤办理人时影响 0 行，直接返回 false，不报错。
+     */
+    @PostMapping("/markStepRead")
+    @Operation(summary = "标记步骤已读", description = "记录当前用户首次打开该步骤详情的时间")
+    public R<Boolean> markStepRead(
+            @Parameter(description = "流程实例ID") @RequestParam String instId,
+            @Parameter(description = "步骤ID") @RequestParam String stepId) {
+        // 身份只认登录态（裸 userId，与 fe_wf_step_sign_user.user_id 口径一致）
+        return R.ok(processInfoApplicationService.markStepRead(instId, stepId, CurrentUser.id()));
+    }
+
+    /**
      * 获取流程时间线
      * 前端调用: GET /process/timeline
      */

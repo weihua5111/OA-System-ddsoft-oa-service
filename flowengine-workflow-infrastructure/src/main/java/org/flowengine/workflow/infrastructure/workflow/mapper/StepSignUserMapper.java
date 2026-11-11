@@ -124,6 +124,18 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
             "WHERE step_id = #{stepId} AND (del_flag = 0 OR del_flag IS NULL)")
     List<StepSignUserPO> selectByStepId(@Param("stepId") String stepId);
 
+    /**
+     * 20261111-chenweihua：记录「首次打开详情」的阅读时间。
+     *
+     * <p>只更新当前用户在该实例该步骤上的待办行，且仅在 read_time 为空时写入，
+     * 因此重复打开详情不会刷新时间，符合「第一次打开」的业务语义。
+     * 没有匹配行（用户不是该步骤办理人、或已办理完）时影响行数为 0，属正常情况。
+     */
+    @Update("UPDATE fe_wf_step_sign_user SET read_time = CURRENT_TIMESTAMP " +
+            "WHERE inst_id = #{instId} AND step_id = #{stepId} AND user_id = #{userId} " +
+            "AND read_time IS NULL AND deal_time IS NULL AND (del_flag = 0 OR del_flag IS NULL)")
+    int markRead(@Param("instId") String instId, @Param("stepId") String stepId, @Param("userId") String userId);
+
     int updateDealStatus(@Param("taskId") String taskId, @Param("userId") String userId, @Param("dealStatus") Integer dealStatus);
 
     // ==================== 已办接口====================
