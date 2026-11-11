@@ -152,10 +152,9 @@ public class FeFileAuthShareService {
      *   1) 文件所有者（fe_file_manager.create_by = 当前用户）；
      *   2) 该文件存在指向当前用户的授权（user 类型且 down/read 授权位为 1，
      *      或 owner 授权位为 1）；
-     *   3) 存在未删除且未过期的有效分享，且
-     *      - 分享类型为 public（公开分享直接放行），或
-     *      - 分享类型为 specific 且当前用户在分享用户名单中
-     *      （private 分享需要密码口令，下载前须先通过 /share/get 口令校验，此处不放行）。
+     *   3) 存在未删除且未过期的有效分享，且当前用户在该分享的接收人名单
+     *      （fe_file_manager_share_user）中。
+     *      口令分享不在这里放开：下载前须先通过 /share/get 的口令校验。
      * 以上任一不满足即拒绝，杜绝任意 fileId 越权下载。
      */
     public boolean canDownload(Long fileId, String userId) {
@@ -186,15 +185,16 @@ public class FeFileAuthShareService {
         }
 
         // 3) 有效分享（single file_id 或批量 file_ids 均覆盖）
+        // 20261111-chenweihua：原来这里比的是 "public" / "specific" 两个单词，可库里 share_type
+        // 是 char(1)，存的只有 '1'/'2' 这类字典码，两个分支一次都没命中过 —— 结果是
+        // 「定向分享」的接收人连预览都打不开（预览取字节走的正是本方法的鉴权）。
+        // 改为只认分享明细：这份有效分享里有当前用户，就放行；口令分享仍要先过
+        // /share/get 的口令校验，本方法不放开。
         for (FileShare share : shareRepository.findSharesContainingFile(fileId)) {
             if (!share.isValid()) {
                 continue;
             }
-            if (FileShare.SHARE_TYPE_PUBLIC.equals(share.getShareType())) {
-                return true;
-            }
-            if (FileShare.SHARE_TYPE_SPECIFIC.equals(share.getShareType())
-                    && shareUserRepository.findByUserAndShare(share.getId(), userId).isPresent()) {
+            if (shareUserRepository.findByUserAndShare(share.getId(), userId).isPresent()) {
                 return true;
             }
         }
@@ -546,8 +546,13 @@ public class FeFileAuthShareService {
         FileShare share = FileShare.builder()
             .shareCode(shareCode)
             .fileId(fileId)
-            .shareType(FileShare.SHARE_TYPE_SPECIFIC)
-            .shareRange("specific")
+            // 20261111-chenweihua：share_type / share_range 在库里都是 char(1)，原先写
+            // "specific" 这种单词串，PostgreSQL 直接报 value too long for type character(1)，
+            // 整条分享连带回滚，前端只看到一句「分享失败」。取值按建表既有字典走：'1' = 站内分享，
+            // 与链接分享（FeFileShareDTO 默认 '1'/'1'）、库里现存数据口径一致；
+            // 「定向给了哪几个人」由明细表 fe_file_manager_share_user 表达，不靠这两个类型位区分。
+            .shareType("1")
+            .shareRange("1")
             .btnDown(btnDown)
             .btnEdit(btnEdit)
             .btnSaveas(btnSaveas)
