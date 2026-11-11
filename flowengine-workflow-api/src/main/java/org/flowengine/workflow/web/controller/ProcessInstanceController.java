@@ -653,11 +653,35 @@ public class ProcessInstanceController {
     // ==================== 辅助方法 ====================
 
     /**
-     * 获取当前用户ID
+     * 获取当前登录人的用户 ID（裸 userId，不带 {@code userType:} 前缀）。
+     *
+     * <p>20261111-chenweihua-修复「发起流程后 /workflow/workflow/approval 没有待办」：
+     * 原实现直接返回 {@code StpUtil.getLoginIdAsString()}，而本项目登录时写入 Sa-Token 的
+     * loginId 是 {@code userType + ":" + userId}（形如 {@code sys_user:1}）。
+     * 这个带前缀的值被 {@code start} 一路带到 {@code fe_wf_inst_info.starter}、
+     * {@code fe_wf_step_sign_user.user_id}、操作日志 {@code operator} 落库；
+     * 而待办 / 已办 / 我的申请等查询统一走 {@code CurrentUser.id()} →
+     * {@code LoginHelper.getUserIdStr()} 取裸 {@code 1}，
+     * 于是 {@code WHERE user_id = '1'} 永远查不到 {@code 'sys_user:1'}，
+     * 表现为「流程发起成功、第一个步骤也生成了待办，但待办列表 0 条」。
+     *
+     * <p>取不到裸 userId 时返回 {@code null}（由调用方按未登录处理），
+     * 兜底再从 loginId 手工剥离前缀，绝不把带前缀的值写进业务表。
      */
     private String getCurrentUserId() {
         try {
-            return cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
+            // 优先 LoginHelper：它从登录态 Extra / loginId 中解析出裸 userId，与业务表口径一致。
+            String userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
+            if (userId != null && !userId.isBlank()) {
+                return userId;
+            }
+            String loginId = cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
+            if (loginId == null || loginId.isBlank()) {
+                return null;
+            }
+            // loginId 形如 "sys_user:1"：按下标截取冒号后的裸 ID，兼容无前缀的旧登录方式。
+            int separatorIndex = loginId.indexOf(':');
+            return separatorIndex >= 0 ? loginId.substring(separatorIndex + 1) : loginId;
         } catch (Exception e) {
             return null;
         }
