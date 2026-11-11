@@ -809,7 +809,19 @@ flowengine:
     # 【生产部署】DS 与本服务不在同一台机器时，用环境变量改成实际可达地址，
     #   并同步把 DS 侧的 HOST 环境变量改成同一个 host，两边必须一字不差。
     api-url: ${ONLYOFFICE_API_URL:http://host.docker.internal:8078}
-    jwt-secret: ${ONLYOFFICE_JWT_SECRET:flowengine-onlyoffice-jwt-default-secret}
+    # 20261111-chenweihua-密钥取值顺序改为「JWT_SECRET 优先」：
+    # 【为什么要动这行】OnlyOffice 用 HS256 对称签名，本端与 DS 容器必须是同一个值，
+    #   只改一端的表现是「编辑器加载出来了却连不上 DS、点文件名等于没反应」。
+    #   本次容器化排障的根因正是两端各存了一份：DS 侧写死在它的 compose 里，
+    #   本端由 oa-docker\docker-compose.yml 从 .env 注入 ONLYOFFICE_JWT_SECRET，两份分叉了。
+    # 【现在怎么保证不分叉】两个容器都在启动时读同一个文件
+    #   oa-docker\onlyoffice\.env（里面只有一个变量 JWT_SECRET），
+    #   所以这里把 JWT_SECRET 放在第一位；物理上只有一份值，改一处=改两处。
+    # 【为什么还留着 ONLYOFFICE_JWT_SECRET】本机 IDEA 直跑时没有那个文件，
+    #   仍可用老变量名单次覆盖；两者都没设时回落到开箱默认值，本地零配置照旧能跑。
+    # 【注意】不要把本行改回 ${ONLYOFFICE_JWT_SECRET:...} 单变量形式 —— 容器里
+    #   现在注入的是 JWT_SECRET，改回去会静默用回默认密钥，又跟 DS 不一致。
+    jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:flowengine-onlyoffice-jwt-default-secret}}
     require-callback-token: ${ONLYOFFICE_REQUIRE_CALLBACK_TOKEN:true}
     edition: ${ONLYOFFICE_EDITION:community}
     # 20261025-chenweihua：回调地址补默认值。
