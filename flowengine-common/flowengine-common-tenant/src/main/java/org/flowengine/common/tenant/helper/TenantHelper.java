@@ -32,6 +32,14 @@ public class TenantHelper {
 
     private static final String DYNAMIC_TENANT_KEY = GlobalConstants.GLOBAL_REDIS_KEY + "dynamicTenant";
 
+    /**
+     * 请求级租户号记忆化的存储键。
+     *
+     * <p>20261111-chenweihua：存在 SaToken 的请求存储（SaStorage）里，随请求销毁，
+     * 只在「同一次请求内」去重，不跨请求、不跨用户，因此不涉及数据新鲜度问题。</p>
+     */
+    private static final String REQUEST_TENANT_KEY = "requestTenantId";
+
     private static final ThreadLocal<String> TEMP_DYNAMIC_TENANT = new ThreadLocal<>();
 
     private static final ThreadLocal<Stack<Integer>> REENTRANT_IGNORE = ThreadLocal.withInitial(Stack::new);
@@ -132,6 +140,8 @@ public class TenantHelper {
         if (!isEnable()) {
             return;
         }
+        // 20261111-chenweihua：动态租户被改写，请求级租户号记忆化必须失效
+        invalidateRequestTenant();
         // SaToken 上下文未初始化时，视为未登录状态
         if (!isSaTokenContextReady() || !LoginHelper.isLogin() || !global) {
             TEMP_DYNAMIC_TENANT.set(tenantId);
@@ -191,6 +201,8 @@ public class TenantHelper {
         if (!isEnable()) {
             return;
         }
+        // 20261111-chenweihua：动态租户被清除，请求级租户号记忆化必须失效
+        invalidateRequestTenant();
         // SaToken 上下文未初始化时，视为未登录状态
         if (!isSaTokenContextReady() || !LoginHelper.isLogin()) {
             TEMP_DYNAMIC_TENANT.remove();
@@ -232,29 +244,75 @@ public class TenantHelper {
 
     /**
      * 获取当前租户id(动态租户优先)
-     * 20260908-陈伟华-添加详细日志诊断租户ID获取失败问题
-     * 20260908-陈伟华-修复：增加从SaToken extra直接获取租户ID的兜底逻辑
+     *
+     * <p>20261111-chenweihua-性能优化：请求级记忆化。</p>
+     *
+     * <p>【为什么必须加这一层】MyBatis-Plus 的租户拦截器在改写一条 SQL 时，会对语句里
+     * <b>每一个表引用</b>回调 {@code PlusTenantLineHandler.ignoreTable()} 与
+     * {@code getTenantId()}，而这两个方法最终都走到这里。原实现每次都穿透到
+     * {@link LoginHelper#getTenantId()}（Redis GET + LoginUser 反序列化）和
+     * {@link LoginHelper#isLogin()}（SaToken 取 token），于是一条含 10 个表引用的统计 SQL
+     * 要读十几次 Redis；待办页一次加载会打 5~10 条 SQL，
+     * 实测 /workflow/task/counts 271ms~1543ms 而数据库执行只要 0.5ms。</p>
+     *
+     * <p>【为什么不是业务缓存】记忆化结果写在 SaToken 的请求存储里，生命周期等于本次请求，
+     * 请求结束即销毁；同一请求内租户号不可能变化（动态租户变更会显式让记忆化失效，
+     * 见 {@link #setDynamic(String, boolean)} 与 {@link #clearDynamic()}）。
+     * 因此既不跨用户复用，也不会返回过期数据，只是把「一次请求内几十次重复解析」
+     * 收敛成一次。</p>
+     *
+     * <p>【无上下文线程】定时任务、异步线程没有 SaToken 请求存储，读写会抛异常，
+     * 这些线程退化为逐次解析，行为与改动前完全一致。</p>
      */
     public static String getTenantId() {
         if (!isEnable()) {
             log.debug("租户功能未启用");
             return null;
         }
-        
+
+        // 1. 请求级记忆化：本请求已解析出非空租户号就直接返回
+        SaStorage storage = currentStorage();
+        if (storage != null) {
+            String cached = storage.getString(REQUEST_TENANT_KEY);
+            if (StringUtils.isNotBlank(cached)) {
+                return cached;
+            }
+        }
+
+        // 2. 首次解析
+        String tenantId = resolveTenantId();
+
+        // 3. 只记忆化「非空」结果。
+        //    空结果不缓存是有意为之：登录接口在同一个请求里会先无登录态解析一次、登录成功后再解析，
+        //    若把空值也记下来，登录后的查询会一直拿到 null 而落到默认租户。
+        //    空值场景本身就少（多出现在开放接口/定时任务），保持原来的逐次解析即可。
+        if (storage != null && StringUtils.isNotBlank(tenantId)) {
+            storage.set(REQUEST_TENANT_KEY, tenantId);
+        }
+        return tenantId;
+    }
+
+    /**
+     * 真正的租户号解析逻辑（动态租户 → LoginHelper → SaToken extra 兜底）。
+     *
+     * <p>20260908-陈伟华-添加详细日志诊断租户ID获取失败问题；
+     * 20260908-陈伟华-修复：增加从 SaToken extra 直接获取租户ID的兜底逻辑。</p>
+     */
+    private static String resolveTenantId() {
         // 1. 优先从动态租户获取
         String tenantId = TenantHelper.getDynamic();
         if (StringUtils.isNotBlank(tenantId)) {
             log.debug("从动态租户获取到租户ID: {}", tenantId);
             return tenantId;
         }
-        
+
         // 2. 从LoginHelper获取
         tenantId = LoginHelper.getTenantId();
         if (StringUtils.isNotBlank(tenantId)) {
             log.debug("从LoginHelper获取到租户ID: {}", tenantId);
             return tenantId;
         }
-        
+
         // 3. 兜底：直接从SaToken extra获取（修复LoginHelper.getTenantId()失败的情况）
         if (LoginHelper.isLogin()) {
             try {
@@ -268,9 +326,33 @@ public class TenantHelper {
                 log.warn("从SaToken extra获取租户ID失败: {}", e.getMessage());
             }
         }
-        
+
         log.warn("租户ID获取失败 - 动态租户为空, LoginHelper.getTenantId()也为空, SaToken extra也为空, 登录状态: {}", LoginHelper.isLogin());
         return null;
+    }
+
+    /**
+     * 取当前请求的 SaToken 存储；无 Web/SaToken 上下文（定时任务、异步线程）时返回 null。
+     */
+    private static SaStorage currentStorage() {
+        try {
+            return SaHolder.getStorage();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * 清除请求级租户号记忆化。
+     *
+     * <p>动态租户在同一请求内被 {@code setDynamic} / {@code clearDynamic} 改写后，
+     * 记忆化结果就过期了，必须失效，否则后续查询会继续用旧租户号。</p>
+     */
+    private static void invalidateRequestTenant() {
+        SaStorage storage = currentStorage();
+        if (storage != null) {
+            storage.delete(REQUEST_TENANT_KEY);
+        }
     }
 
     /**
