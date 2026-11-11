@@ -177,7 +177,7 @@ public class OaQuireSchemaPublisher {
         int updated = jdbcTemplate.update(
                 "UPDATE oa_quire_doc SET pwd_hash = ?, pwd_salt = ?, pwd_iter = ?, update_by = ?, "
                         + "update_time = CURRENT_TIMESTAMP WHERE file_id = ? AND del_flag = '0'",
-                pwdHash, pwdSalt, iterations, userId, fileId);
+                pwdHash, pwdSalt, iterations, userIdAsLong(userId), fileId);
         if (updated > 0) {
             return;
         }
@@ -187,14 +187,14 @@ public class OaQuireSchemaPublisher {
                             + "pwd_iter, status, create_by, create_time, update_by, update_time, del_flag, tenant_id) "
                             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, ?, CURRENT_TIMESTAMP, '0', ?)",
                     IdUtil.getSnowflakeNextId(), fileId, formKey(fileId), tableName(fileId), viewName(fileId),
-                    pwdHash, pwdSalt, iterations, userId, userId, tenantId());
+                    pwdHash, pwdSalt, iterations, userIdAsLong(userId), userIdAsLong(userId), tenantId());
         } catch (DuplicateKeyException e) {
             // 并发首次设置密码：UPDATE 都没命中后同时 INSERT，后到的撞部分唯一索引，改回更新即可
             log.warn("[OaQuirePublish] 密码登记并发插入，改为更新: fileId={}", fileId);
             jdbcTemplate.update(
                     "UPDATE oa_quire_doc SET pwd_hash = ?, pwd_salt = ?, pwd_iter = ?, update_by = ?, "
                             + "update_time = CURRENT_TIMESTAMP WHERE file_id = ? AND del_flag = '0'",
-                    pwdHash, pwdSalt, iterations, userId, fileId);
+                    pwdHash, pwdSalt, iterations, userIdAsLong(userId), fileId);
         }
     }
 
@@ -397,7 +397,7 @@ public class OaQuireSchemaPublisher {
                             + "status, create_by, create_time, update_by, update_time, del_flag, tenant_id) "
                             + "VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, ?, CURRENT_TIMESTAMP, '0', ?)",
                     IdUtil.getSnowflakeNextId(), fileId, formKey(fileId), tableName, viewName, columnJson, schemaHash,
-                    userId, userId, tenantId());
+                    userIdAsLong(userId), userIdAsLong(userId), tenantId());
         } catch (DuplicateKeyException e) {
             // 两个窗口同时首次发布：都 UPDATE 未命中后同时 INSERT，后到的撞部分唯一索引。
             // 这不是失败，重跑一次 UPDATE 覆盖先到者的 hash 即可。
@@ -413,7 +413,25 @@ public class OaQuireSchemaPublisher {
                 "UPDATE oa_quire_doc SET form_key = ?, table_name = ?, view_name = ?, column_json = ?, "
                         + "schema_hash = ?, update_by = ?, update_time = CURRENT_TIMESTAMP "
                         + "WHERE file_id = ? AND del_flag = '0'",
-                formKey(fileId), tableName, viewName, columnJson, schemaHash, userId, fileId);
+                formKey(fileId), tableName, viewName, columnJson, schemaHash, userIdAsLong(userId), fileId);
+    }
+
+    /**
+     * 登录用户 id 转 Long。{@code oa_quire_doc} 的 create_by / update_by 是 <b>bigint</b>，
+     * 而 {@code LoginHelper.getUserIdStr()} 给的是 String；直接把 String 绑到 bigint 参数上，
+     * pgjdbc 会按 varchar 发送，PostgreSQL 报
+     * {@code column "update_by" is of type bigint but expression is of type text}，
+     * 表现为发布/设密码 500 且登记行永远是空的（幂等判断也因此失效）。
+     */
+    private static Long userIdAsLong(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(userId.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /** 当前租户：动态表默认值恒为 000000，这里显式写入登录租户，避免跨租户数据落错 */
