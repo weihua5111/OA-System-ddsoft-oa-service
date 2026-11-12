@@ -2,21 +2,29 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.workflow.dto.TaskVO;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.flowengine.workflow.domain.gateway.SysUserProfileGateway;
+import org.flowengine.workflow.domain.model.definition.Category;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.model.instance.InstCc;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.InstStepBrief;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
 import org.flowengine.workflow.domain.repository.InstCcRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserQueryRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -51,6 +59,9 @@ public class TaskFrontendCompatQueryService {
     private final StepSignUserQueryRepository stepSignUserQueryRepository;
     private final InstStepQueryRepository instStepQueryRepository;
     private final SysUserProfileGateway sysUserProfileGateway;
+    /** 20261112-业务类型兜底要用「流程定义 → 分类」，走领域仓储不直连 Mapper */
+    private final WorkflowModelRepository workflowModelRepository;
+    private final CategoryRepository categoryRepository;
 
     // ==================== 批量计数（/task/counts、/task/counts/formId） ====================
 
@@ -285,5 +296,162 @@ public class TaskFrontendCompatQueryService {
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()
                 .collect(Collectors.toList());
+    }
+
+    // ==================== 列表展示字段补全（当前办理人姓名 / 业务类型） ====================
+
+    /**
+     * 20261112-chenweihua-给任务列表补两个「只用于展示」的字段，各接口返回前调一次即可。
+     *
+     * <p><b>1) currentHandlerName —— 当前办理人姓名</b><br>
+     * 引擎把待办人写在 {@code fe_wf_inst_step.deal_user}，写入口径是登录态复合标示
+     * 「用户类型:用户ID」（{@code LoginUser.getLoginId()}，见
+     * {@code SubmitPostProcessService#buildCurhandler}），多人用逗号拼接。
+     * 各列表接口只把它原样塞进 {@code curhandler / currentHandler}，
+     * 前端「当前办理人」列因此露出 {@code sys_user:1} 这种内部标示。
+     * 这两个字段<b>不能</b>改写成姓名：{@code approval/index.vue} 的
+     * {@code isCurrentUserHandler} 要靠它们与当前用户 ID 比对，决定「办理/加签/委托」按钮显隐。
+     * 所以姓名单独放 {@code currentHandlerName}，前端只在列渲染里读它。</p>
+     *
+     * <p><b>2) businessType —— 业务类型兜底</b><br>
+     * {@code fe_wf_inst_info.business_type} 绝大多数为空（发起链路只传
+     * procKey/procId/title/formData，从不传业务类型），列只能显示「-」。
+     * 按项目既有口径（{@code AppBusinessQueryService} 的
+     * {@code COALESCE(NULLIF(business_type,''), 流程定义分类名)}）用流程定义所属分类名兜底。</p>
+     *
+     * <p><b>性能</b>：按「去重后的办理人 / procKey」各批量查一次，
+     * 且只在真有要补的行时才发查询（无办理人、业务类型已有值的页面一次库都不查）；
+     * 分类名在同一次调用内再按 categoryId 去重复用，不会出现逐行查库。</p>
+     *
+     * @param tasks 当前页任务列表，允许 null / 空；只就地改 VO 字段，不增删元素
+     */
+    public void enrichTaskDisplay(List<TaskVO> tasks) {
+        if (tasks == null || tasks.isEmpty()) {
+            return;
+        }
+        // 1) 先扫一遍去重：谁要查姓名、谁要兜底业务类型
+        Set<String> handlerUserIds = new LinkedHashSet<>();
+        Set<String> procKeys = new LinkedHashSet<>();
+        for (TaskVO task : tasks) {
+            if (isBlank(task.getCurrentHandlerName())) {
+                handlerUserIds.addAll(handlerUserIdsOf(rawHandler(task)));
+            }
+            if (isBlank(task.getBusinessType()) && !isBlank(task.getProcKey())) {
+                procKeys.add(task.getProcKey());
+            }
+        }
+        // 2) 各自一次批量查库（都为空时下面两个 map 直接是空，不产生任何 SQL）
+        Map<String, String> realNames = handlerUserIds.isEmpty()
+                ? Map.of()
+                : sysUserProfileGateway.findRealNames(new ArrayList<>(handlerUserIds));
+        Map<String, String> categoryNames = procKeys.isEmpty()
+                ? Map.of()
+                : batchCategoryNames(procKeys);
+        // 3) 回写
+        for (TaskVO task : tasks) {
+            if (isBlank(task.getCurrentHandlerName())) {
+                task.setCurrentHandlerName(handlerNamesOf(rawHandler(task), realNames));
+            }
+            if (isBlank(task.getBusinessType())) {
+                task.setBusinessType(categoryNames.get(task.getProcKey()));
+            }
+        }
+    }
+
+    /** 原始办理人串：{@code curhandler} 优先，兼容只设了别名字段 {@code currentHandler} 的接口 */
+    private static String rawHandler(TaskVO task) {
+        if (!isBlank(task.getCurhandler())) {
+            return task.getCurhandler().trim();
+        }
+        return isBlank(task.getCurrentHandler()) ? null : task.getCurrentHandler().trim();
+    }
+
+    /**
+     * 办理人串 → 纯用户ID 列表。
+     *
+     * <p>deal_user 写入口径不统一：{@code buildCurhandler} 拼的是 {@code 用户类型:用户ID}，
+     * 而 {@code WorkflowStartStepApplicationService} 直接写发起人 ID（纯数字）。
+     * 要拿它去 sys_user 取姓名就必须先剥类型前缀，否则永远查不到。
+     * 只在冒号后面全是数字时才剥，避免误伤含冒号的登录名。</p>
+     */
+    private static List<String> handlerUserIdsOf(String raw) {
+        if (raw == null) {
+            return List.of();
+        }
+        List<String> ids = new ArrayList<>(2);
+        for (String token : raw.split(",")) {
+            String userId = toUserId(token);
+            if (userId != null) {
+                ids.add(userId);
+            }
+        }
+        return ids;
+    }
+
+    /** 单个 deal_user token → 纯用户ID；空 token 返回 null */
+    private static String toUserId(String token) {
+        String trimmed = token.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        int sep = trimmed.lastIndexOf(':');
+        if (sep < 0) {
+            return trimmed;
+        }
+        String tail = trimmed.substring(sep + 1);
+        // 后缀不是纯数字（如 "a:b:c" 这类登录名）时原样保留，交给查名逻辑兜底
+        return tail.isEmpty() || !tail.chars().allMatch(Character::isDigit) ? trimmed : tail;
+    }
+
+    /**
+     * 办理人串 → 姓名串（多人顿号分隔）。
+     * 查不到用户的（离职、外部账号等）保留纯用户ID，不让整格空白。
+     */
+    private static String handlerNamesOf(String raw, Map<String, String> realNames) {
+        if (raw == null) {
+            return null;
+        }
+        StringBuilder names = new StringBuilder(raw.length());
+        for (String token : raw.split(",")) {
+            String userId = toUserId(token);
+            if (userId == null) {
+                continue;
+            }
+            if (names.length() > 0) {
+                names.append('、');
+            }
+            String realName = realNames.get(userId);
+            names.append(isBlank(realName) ? userId : realName.trim());
+        }
+        return names.length() == 0 ? null : names.toString();
+    }
+
+    /**
+     * procKey → 流程定义所属分类名。
+     * 同一 modelKey 会有多个版本，取最新版本的分类即可；分类查不到时该行不写，留给前端显示「-」。
+     */
+    private Map<String, String> batchCategoryNames(Set<String> procKeys) {
+        Map<String, String> result = new LinkedHashMap<>(procKeys.size());
+        // categoryId → 分类名：本次调用内的缓存，同分类的多个流程共用一次查询（查不到记空串，不再重复查）
+        Map<Long, String> nameByCategoryId = new LinkedHashMap<>();
+        for (String procKey : procKeys) {
+            workflowModelRepository.findLatestByModelKey(procKey)
+                    .map(WorkflowModel::getCategoryId)
+                    .ifPresent(categoryId -> {
+                        String categoryName = nameByCategoryId.computeIfAbsent(
+                                categoryId, id -> categoryRepository.findById(id)
+                                        .map(Category::getCategoryName)
+                                        .orElse(""));
+                        if (!isBlank(categoryName)) {
+                            result.putIfAbsent(procKey, categoryName);
+                        }
+                    });
+        }
+        return result;
+    }
+
+    /** 空串/空白判断（本类多处使用，统一走这里避免各处重复写 isBlank 组合条件） */
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }

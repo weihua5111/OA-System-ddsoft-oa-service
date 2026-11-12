@@ -128,6 +128,8 @@ public class WorkflowTaskFrontendCompatController {
         }
         int toIndex = Math.min(fromIndex + resolvedPageSize, filtered.size());
         List<TaskVO> pageList = filtered.subList(fromIndex, toIndex);
+        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        taskFrontendCompatQueryService.enrichTaskDisplay(pageList);
         return R.ok(Map.of("list", pageList, "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
 
@@ -216,6 +218,8 @@ public class WorkflowTaskFrontendCompatController {
 
         List<TaskVO> list = taskApplicationService.getMyDoneTasks(userId, offset, resolvedPageSize);
         long total = taskApplicationService.getMyDoneTasksCount(userId);
+        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        taskFrontendCompatQueryService.enrichTaskDisplay(list);
         return R.ok(Map.of("list", list, "total", total, "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
 
@@ -259,6 +263,8 @@ public class WorkflowTaskFrontendCompatController {
             log.info("[诊断-my-apply] userId={} listSize={} firstVo.sn='{}' firstVo.businessKey='{}' firstVo.instId='{}'",
                     resolvedUserId, list.size(), first.getSn(), first.getBusinessKey(), first.getInstId());
         }
+        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        taskFrontendCompatQueryService.enrichTaskDisplay(list);
         return R.ok(Map.of("list", list, "total", total, "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
 
@@ -389,6 +395,8 @@ public class WorkflowTaskFrontendCompatController {
             int fromIndex = (resolvedPageNo - 1) * resolvedPageSize;
             int toIndex = Math.min(fromIndex + resolvedPageSize, merged.size());
             List<TaskVO> pageList = fromIndex >= merged.size() ? List.of() : merged.subList(fromIndex, toIndex);
+            // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+            taskFrontendCompatQueryService.enrichTaskDisplay(pageList);
 
             return R.ok(Map.of("list", pageList, "total", total,
                     "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
@@ -631,6 +639,8 @@ public class WorkflowTaskFrontendCompatController {
                 .map(cc -> toCcTask(cc, instMap, handlerMap, starterNameMap))
                 .filter(Objects::nonNull)
                 .toList();
+        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        taskFrontendCompatQueryService.enrichTaskDisplay(list);
         return R.ok(java.util.Map.of("list", list, "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
 
@@ -867,6 +877,8 @@ public class WorkflowTaskFrontendCompatController {
                 .map(cc -> toCcTask(cc, instMap, handlerMap, starterNameMap))
                 .filter(Objects::nonNull)
                 .toList();
+        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        taskFrontendCompatQueryService.enrichTaskDisplay(list);
         return R.ok(java.util.Map.of("list", list, "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
 

@@ -279,6 +279,19 @@ public class TaskVO {
     private String currentHandler;
 
     /**
+     * 20261112-chenweihua-当前办理人「姓名」。
+     *
+     * <p>{@code curhandler} / {@code currentHandler} 是引擎原始口径
+     * （{@code fe_wf_inst_step.deal_user}，实为登录态复合标示「用户类型:用户ID」，多人逗号分隔），
+     * 前端要用它跟当前用户 ID 比对判断「是否本人待办」，不能被改写成姓名；
+     * 所以姓名单独放本字段，只供「当前办理人」列展示，
+     * 由 {@code TaskFrontendCompatQueryService#enrichTaskDisplay} 批量解析后回填。</p>
+     */
+    @Schema(description = "当前办理人姓名（多人顿号分隔，仅展示用）")
+    @com.fasterxml.jackson.annotation.JsonProperty("currentHandlerName")
+    private String currentHandlerName;
+
+    /**
      * 20260717-新增：抄送时间（来自 inst_cc.cc_time）
      */
     @Schema(description = "抄送时间")
