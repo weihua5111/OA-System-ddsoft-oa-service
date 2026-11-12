@@ -437,6 +437,16 @@
                 <artifactId>fastjson2</artifactId>
                 <version>${fastjson2.version}</version>
             </dependency>
+            <!-- 安全加固（20261113 审计 P1-15 / CVE-2026-16723）：
+                 JustAuth 1.16.7 传递依赖 com.alibaba:fastjson 1.2.83（默认配置即可 RCE）。
+                 此处钉到 fastjson2 官方 v1 兼容构件 2.0.66（包名 com.alibaba.fastjson 不变、
+                 底层走 fastjson2、autoType 默认关闭），覆盖传递依赖，JustAuth 无需改代码。
+                 版本与 fastjson2 对齐，避免兼容层与核心层版本错配。 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>${fastjson2.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.google.zxing</groupId>
                 <artifactId>core</artifactId>

@@ -215,6 +215,12 @@ kkfileview:
 # IllegalStateException → 启动失败，且报错栈指向 fileManagerScheduledTask，
 # 与真实原因对不上号），兜底值现由通用段统一提供。
 flowengine:
+  # 安全加固（20261113 审计 P1-01）：文件下载签名密钥生产 fail-closed，无默认值。
+  # 该密钥参与 /fe/file/office-download 的免登录验签通道，通用段的公开兜底值
+  # 已被实证可伪造签名匿名下载任意文件。生产未注入 FLOWENGINE_PREVIEW_TOKEN_SECRET
+  # 时占位符解析失败、启动即中止，不再静默带上源码内默认值运行。
+  preview:
+    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET}
   im:
     webtransport:
       # 与 cors 同理：生产不预置任何来源。前后端同域时用不到 WebTransport 跨域；

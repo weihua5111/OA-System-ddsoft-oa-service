@@ -11,6 +11,7 @@ import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.constant.SystemConstants;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.domain.service.ISysDeptDomainService;
 import org.flowengine.domain.service.ISysMenuDomainService;
 import org.flowengine.domain.service.ISysPostDomainService;
@@ -24,6 +25,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import java.time.Duration;
 import java.util.stream.Collectors;
 
 /**
@@ -52,6 +54,21 @@ public class AdminSsoAuthController {
     private final ISysDeptDomainService deptDomainService;
     private final ISysPostDomainService postDomainService;
 
+    // 安全加固（20261113 审计 P1-04）：账号级爆破防护阈值，与主登录 user.password 口径一致。
+    private static final int MAX_RETRY_COUNT = 5;
+    private static final int LOCK_TIME_MINUTES = 10;
+
+    /**
+     * 记录一次登录失败：递增计数并带 TTL 写入（避免无 TTL 永久锁死账号的 DoS）。
+     */
+    private void recordLoginFail(String failCntKey, int currentFailCnt) {
+        int failCnt = currentFailCnt + 1;
+        RedisUtils.setCacheObject(failCntKey, failCnt, Duration.ofMinutes(LOCK_TIME_MINUTES));
+        if (failCnt >= MAX_RETRY_COUNT) {
+            log.warn("[SSO] 账号已锁定: key={}, failCnt={}", failCntKey, failCnt);
+        }
+    }
+
     /**
      * SSO统一登录
      */
@@ -74,10 +91,20 @@ public class AdminSsoAuthController {
             return R.fail("密码不能为空");
         }
 
+        // 安全加固（20261113 审计 P1-04）：锁定前置检查 + 账号级失败计数。
+        // 此前该入口无任何爆破防护（无计数/无验证码/无限流），可无限尝试密码。
+        String failCntKey = "sso_admin_login_fail_cnt:" + username;
+        int currentFailCnt = ObjectUtil.defaultIfNull(RedisUtils.getCacheObject(failCntKey), 0);
+        if (currentFailCnt >= MAX_RETRY_COUNT) {
+            log.warn("[SSO] 账号锁定中，拒绝登录: username={}, failCnt={}", username, currentFailCnt);
+            return R.fail("用户名或密码错误");
+        }
+
         // 查询用户（领域服务）
         Optional<SysUserDTO> userOpt = userDomainService.findByUserName(username);
         if (userOpt.isEmpty()) {
             log.warn("[SSO] 登录失败 - 用户不存在: {}", username);
+            recordLoginFail(failCntKey, currentFailCnt);
             return R.fail("用户名或密码错误");
         }
         SysUserDTO user = userOpt.get();
@@ -85,8 +112,11 @@ public class AdminSsoAuthController {
         // 验证密码（使用 BCrypt，与 RuoYi 系统完全一致）
         if (!cn.hutool.crypto.digest.BCrypt.checkpw(password, user.getPassword())) {
             log.warn("[SSO] 登录失败 - 密码错误: {}", username);
+            recordLoginFail(failCntKey, currentFailCnt);
             return R.fail("用户名或密码错误");
         }
+        // 登录成功，清失败计数
+        RedisUtils.deleteObject(failCntKey);
 
         // 检查用户状态
         if (SystemConstants.DISABLE.equals(user.getStatus())) {

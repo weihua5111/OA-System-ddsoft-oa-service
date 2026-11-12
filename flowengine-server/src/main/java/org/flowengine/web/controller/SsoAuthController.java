@@ -137,23 +137,26 @@ public class SsoAuthController {
                 throw new UserException("user.password.not.match", username);
             }
 
+            // 安全加固（20261113 审计 P1-03）：锁定前置检查——与主登录 SysLoginService.checkLogin 同口径。
+            // 此前只在密码错误分支递增计数，锁定期间正确密码仍能登录、无前置拦截。现先查计数，达阈值直接拒绝。
+            String failCntKey = "login_fail_cnt:" + username;
+            int currentFailCnt = ObjectUtil.defaultIfNull(RedisUtils.getCacheObject(failCntKey), 0);
+            if (currentFailCnt >= maxRetryCount) {
+                log.warn("[SSO /api/login] 账号锁定中，拒绝登录: username={}, failCnt={}", username, currentFailCnt);
+                throw new UserException("user.password.not.match", currentFailCnt);
+            }
+
             // 20260325+陈伟华-密码校验
             if (BCrypt.checkpw(password, user.getPassword())) {
                 // 登录成功，清错误次数
-                RedisUtils.deleteObject("login_fail_cnt:" + username);
+                RedisUtils.deleteObject(failCntKey);
             } else {
-                // 登录失败，记录错误次数
-                // 20261019-安全加固（SEC-01-03）：此前写入不带 TTL，且只在登录成功时清零。
-                // 含义是：连续错 maxRetryCount 次后该计数永不过期，账号被**永久**锁死，
-                // 且没有管理员手段解锁（主登录侧有 lockTime 自动过期，这里没有）。
-                // 攻击者无需知道密码，只要轮换用户名即可批量永久锁死任意已知账号（DoS）。
-                // 现补 TTL，与 SysLoginService 的账号级失败计数口径一致。
-                String failCntKey = "login_fail_cnt:" + username;
-                int failCnt = ObjectUtil.defaultIfNull(RedisUtils.getCacheObject(failCntKey), 0) + 1;
+                // 登录失败，记录错误次数（带 TTL，与 SysLoginService 账号级失败计数口径一致，
+                // 避免无 TTL 导致账号被永久锁死的 DoS）。
+                int failCnt = currentFailCnt + 1;
                 RedisUtils.setCacheObject(failCntKey, failCnt, Duration.ofMinutes(lockTime));
                 if (failCnt >= maxRetryCount) {
                     log.warn("[SSO /api/login] 账号已锁定: username={}, failCnt={}", username, failCnt);
-                    throw new UserException("user.password.not.match", failCnt);
                 }
                 throw new UserException("user.password.not.match", failCnt);
             }

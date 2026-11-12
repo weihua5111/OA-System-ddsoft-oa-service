@@ -89,12 +89,18 @@ public class EmailAuthStrategy implements IAuthStrategy {
      * Validate email captcha code
      */
     private boolean validateEmailCode(String tenantId, String email, String emailCode) {
-        String code = RedisUtils.getCacheObject(GlobalConstants.CAPTCHA_CODE_KEY + email);
+        String key = GlobalConstants.CAPTCHA_CODE_KEY + email;
+        String code = RedisUtils.getCacheObject(key);
         if (StringUtils.isBlank(code)) {
             loginService.recordLogininfor(tenantId, email, Constants.LOGIN_FAIL, MessageUtils.message("user.jcaptcha.expire"));
             throw new CaptchaExpireException();
         }
-        return code.equals(emailCode);
+        boolean matched = code.equals(emailCode);
+        if (matched) {
+            // 安全加固（20261113 审计 P2-01）：验后即删，防止 TTL 内复用同一验证码重复登录。
+            RedisUtils.deleteObject(key);
+        }
+        return matched;
     }
 
     private SysUserVo loadUserByEmail(String email) {

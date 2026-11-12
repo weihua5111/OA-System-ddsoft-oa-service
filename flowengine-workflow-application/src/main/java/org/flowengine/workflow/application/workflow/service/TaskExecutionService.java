@@ -620,6 +620,14 @@ public class TaskExecutionService {
     public void withdrawProcess(String instId, String userId, String opinion) {
         log.info("撤回流程: instId={}, userId={}, opinion={}", instId, userId, opinion);
 
+        // 安全加固（20261113 审计 P1-08）：撤回操作人必须取登录态，覆盖前端传入的 userId。
+        // 此前直接信任请求参数，攻击者传发起人 ID 即可绕过「仅发起人可撤回」撤回他人流程。
+        String loginUserId = taskSupportService.resolveLoginUserId();
+        if (loginUserId == null || loginUserId.isBlank()) {
+            throw new WorkflowBusinessException("无法识别当前操作人，禁止撤回");
+        }
+        userId = loginUserId;
+
         // 使用幂等性服务防止并发撤回（锁30秒）
         String idempotentKey = "withdraw:" + instId;
         boolean locked = idempotentService.tryLock(idempotentKey, 30);
@@ -651,8 +659,9 @@ public class TaskExecutionService {
             opinionRecord.setCreateTime(java.time.LocalDateTime.now());
             opinionMapper.insert(opinionRecord);
 
-            // 更新统计计数器
-            runAfterCommit(() -> statsCounterService.onTaskReturned(userId, instInfo.getProcKey()));
+            // 更新统计计数器（userId 上方被重赋值为登录态，lambda 需捕获 final 副本）
+            final String operatorId = userId;
+            runAfterCommit(() -> statsCounterService.onTaskReturned(operatorId, instInfo.getProcKey()));
 
             log.info("撤回流程成功: instId={}", instId);
         } finally {
@@ -757,15 +766,34 @@ public class TaskExecutionService {
     public void delegateTask(String taskId, String targetUserId, String userId) {
         log.info("委托任务: taskId={}, targetUserId={}, userId={}",
                 taskId, targetUserId, userId);
-        
+
+        // 安全加固（20261113 审计 P0-02）：委托会把任务办理权移交给目标用户，是权限变更动作。
+        // 此前仅查任务存在、不校验调用者身份，任意登录用户可把他人待办委托给自己再 complete，
+        // 实现自批任意审批。现与 completeTask/transfer 同口径：操作人优先取登录态，并强校验办理权。
+        String loginUserId = taskSupportService.resolveLoginUserId();
+        final String operatorId = (loginUserId != null && !loginUserId.isBlank()) ? loginUserId : userId;
+        if (operatorId == null || operatorId.isBlank()) {
+            throw new WorkflowBusinessException("无法识别当前操作人，禁止委托");
+        }
+
         // 获取任务信息（用于获取procKey）
         StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
-        String procKey = task != null ? task.getProcKey() : null;
-        
+        if (task == null) {
+            throw new WorkflowBusinessException("任务不存在: " + taskId);
+        }
+        org.flowable.task.api.Task flowableTask = flowableEngineService.getTaskById(taskId);
+        String assignee = flowableTask != null ? flowableTask.getAssignee() : null;
+        if (!taskSupportService.isAuthorizedTaskHandler(taskId, operatorId, assignee)) {
+            log.warn("[TaskExecutionService] 越权委托拦截: operator={}, taskId={}, assignee={}",
+                    operatorId, taskId, assignee);
+            throw new WorkflowBusinessException("无权委托该任务：当前用户不是办理人");
+        }
+        String procKey = task.getProcKey();
+
         flowableEngineService.delegateTask(taskId, targetUserId);
-        
+
         // 更新统计计数器：原用户待办-1，新用户待办+1
-        runAfterCommit(() -> statsCounterService.onTaskTransferred(userId, targetUserId, procKey));
+        runAfterCommit(() -> statsCounterService.onTaskTransferred(operatorId, targetUserId, procKey));
     }
 
     /**

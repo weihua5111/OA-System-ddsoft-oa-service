@@ -89,12 +89,18 @@ public class SmsAuthStrategy implements IAuthStrategy {
      * Validate SMS captcha code
      */
     private boolean validateSmsCode(String tenantId, String phonenumber, String smsCode) {
-        String code = RedisUtils.getCacheObject(GlobalConstants.CAPTCHA_CODE_KEY + phonenumber);
+        String key = GlobalConstants.CAPTCHA_CODE_KEY + phonenumber;
+        String code = RedisUtils.getCacheObject(key);
         if (StringUtils.isBlank(code)) {
             loginService.recordLogininfor(tenantId, phonenumber, Constants.LOGIN_FAIL, MessageUtils.message("user.jcaptcha.expire"));
             throw new CaptchaExpireException();
         }
-        return code.equals(smsCode);
+        boolean matched = code.equals(smsCode);
+        if (matched) {
+            // 安全加固（20261113 审计 P2-01）：验后即删，防止 TTL 内复用同一验证码重复登录。
+            RedisUtils.deleteObject(key);
+        }
+        return matched;
     }
 
     /**

@@ -148,12 +148,9 @@
             <artifactId>fastjson2</artifactId>
         </dependency>
 
-        <!-- 兼容 FastJSON 1.x（旧代码使用） -->
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>fastjson</artifactId>
-            <version>1.2.83</version>
-        </dependency>
+        <!-- 20261113 审计 P1-15：移除 fastjson 1.2.83 直接依赖（CVE-2026-16723 RCE）。
+             IM 代码已全部迁移 fastjson2，不再需要 v1；JustAuth 传递的 v1 由根 pom
+             dependencyManagement 统一钉到 fastjson2 兼容构件 2.0.66。 -->
 
         <!-- FlowEngine IM Domain（独立领域层） -->
         <dependency>

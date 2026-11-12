@@ -31,19 +31,9 @@ import org.springframework.core.env.Environment;
 @PropertySource(value = "classpath:common-satoken.yml", factory = YmlPropertySourceFactory.class)
 public class SaTokenConfig {
 
-    /**
-     * 开发默认 JWT 密钥（仅当配置/环境变量都为空时兜底）。
-     * <p>
-     * 20261017-chenweihua 安全说明（P0-01）：取值优先级是
-     * {@code SA_TOKEN_JWT_SECRET_KEY → SA_TOKEN_JWT_SECRET → sa-token.jwt-secret-key → 本兜底值}，
-     * 任何一级命中即停，都不会导致启动失败；需要更强的密钥时设对应环境变量覆盖即可
-     * （生成方式见部署安全指南 §1.1）。
-     * <p>
-     * 需知悉：本兜底值随源码库公开分发，拿到代码的人可用它签发任意 loginId 的 JWT
-     * 绕过全部鉴权 —— 这是「默认启动可用」的已知代价，是否需要自行覆盖由使用方决定。
-     */
-    private static final String DEFAULT_JWT_SECRET =
-            "flowengine-dev-secret-key-2026-at-least-32-chars-long";
+    // 安全加固（20261113 审计 P0-03）：移除随源码分发的 Java 兜底密钥。
+    // 开发默认值由 application.yml / common-satoken.yml 提供；密钥解析为空时一律 fail-fast，
+    // 杜绝「环境变量被设成空串 → 静默回落公开密钥 → 任意 loginId 伪造」的认证绕过链。
 
     /**
      * Sa-Token 整合 jwt (混合模式)
@@ -110,34 +100,37 @@ public class SaTokenConfig {
     /**
      * 把 JWT 密钥写入 SaManager。
      * <p>
-     * 取值优先级：{@code SA_TOKEN_JWT_SECRET_KEY → SA_TOKEN_JWT_SECRET →
-     * sa-token.jwt-secret-key → {@link #DEFAULT_JWT_SECRET}}，取第一个非空值。
-     * 三项全空时用兜底值，保证任何环境都能正常启动；想换成自己的密钥，
-     * 设置上述任一环境变量即可（见 {@code docs/20261017-生产部署安全指南.md §1.1}）。
+     * 取值优先级：{@code SA_TOKEN_JWT_SECRET_KEY → SA_TOKEN_JWT_SECRET → sa-token.jwt-secret-key}，
+     * 取第一个非空值。开发默认值由 yml 提供；三者全空（如生产环境变量被设成空串）时
+     * <b>fail-fast 拒绝启动</b>，不再回落任何硬编码密钥（审计 P0-03）。
      */
     private static void applyJwtSecretKey(Environment environment) {
         String secret = firstNonBlank(
                 environment.getProperty("SA_TOKEN_JWT_SECRET_KEY"),
                 environment.getProperty("SA_TOKEN_JWT_SECRET"),
-                environment.getProperty("sa-token.jwt-secret-key"),
-                DEFAULT_JWT_SECRET
+                environment.getProperty("sa-token.jwt-secret-key")
         );
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "[安全] JWT 签名密钥未配置：请设置 SA_TOKEN_JWT_SECRET_KEY（或 sa-token.jwt-secret-key）。"
+                    + "拒绝以空密钥/公开默认密钥启动，防止伪造任意用户 token。生成方式：openssl rand -hex 32");
+        }
         SaManager.getConfig().setJwtSecretKey(secret);
     }
 
     /**
-     * 取第一个非空值；全为空回落开发默认值。
+     * 取第一个非空值；全为空返回 null（由调用方 fail-fast）。
      */
     private static String firstNonBlank(String... values) {
         if (values == null) {
-            return DEFAULT_JWT_SECRET;
+            return null;
         }
         for (String value : values) {
             if (value != null && !value.isBlank()) {
                 return value.trim();
             }
         }
-        return DEFAULT_JWT_SECRET;
+        return null;
     }
 
     /**

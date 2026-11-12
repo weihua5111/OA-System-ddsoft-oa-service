@@ -70,6 +70,10 @@ LABEL maintainer="FlowEngine" \
 ENV TZ=Asia/Shanghai \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
+    # 安全加固（20261113 审计 P0-03）：容器默认激活 prod profile。
+    # 不设此项时应用以 dev 启动，会带上随源码分发的默认密钥/宽松策略，
+    # 使 application-prod.yml 的 fail-closed 加固全部失效。部署仍可用环境变量覆盖。
+    SPRING_PROFILES_ACTIVE=prod \
     # 应用端口：与 application.yml 的 server.port 一致，不要随意改。
     # 改成别的端口时，DS 的回调地址也要跟着改，否则保存会失败。
     SERVER_PORT=8083 \

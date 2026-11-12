@@ -140,9 +140,10 @@ public class FormDataController {
                     e.getValue() == null ? "null" : e.getValue().getClass().getSimpleName());
             }
         }
-        if (req.getOperator() == null) {
-            req.setOperator(SecurityContext.getCurrentUsername());
-        }
+        // 安全加固（20261113 审计 P1-06）：operator 一律取登录态，忽略请求体传入值。
+        // 此前仅在 operator 为空时才回填，攻击者显式传 operator 即可冒充任意用户
+        // 写入/覆盖表单数据（落库 starter/update_by 被伪造）。
+        req.setOperator(SecurityContext.getCurrentUsername());
         FormDataSaveService.SaveResult result = saveService.saveFormData(
             req.getInstId(),
             req.getProcId(),

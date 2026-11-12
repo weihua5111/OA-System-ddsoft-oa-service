@@ -713,7 +713,7 @@ flowengine:
   # ⚠️ 注意键前缀：这里是 flowengine.security.*，与顶层 security.excludes（SecurityProperties
   #   绑定）无关。刻意分开，避免把安全自检开关误当成排除列表体系的一部分。
   security:
-    strict-prod-secrets: ${SECURITY_STRICT_PROD_SECRETS:false}
+    strict-prod-secrets: ${SECURITY_STRICT_PROD_SECRETS:true}
   cors:
     # CORS 允许来源白名单，逗号分隔，四处共用：CorsSecurityConfig（MVC 全局 /**）、
     # WebMvcConfig（adapter 的 /** 映射）、ResourcesConfig.corsFilter（Servlet 层过滤器）、
