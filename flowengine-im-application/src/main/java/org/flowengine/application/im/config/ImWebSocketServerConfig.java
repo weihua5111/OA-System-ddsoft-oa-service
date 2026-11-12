@@ -94,7 +94,7 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
                     log.warn("[IM-WS] 握手拒绝：缺少连接票据, uri={}", request.getURI());
                     return false;
                 }
-                String granted = connectionTicketService.resolve(ticket);
+                String granted = connectionTicketService.resolve(ticket, "im");
                 String userId = granted == null ? null : ImSaTokenBinder.authenticate(granted, claimed);
                 if (userId == null || userId.isBlank()) {
                     log.warn("[IM-WS] 握手拒绝：票据无效或已过期, uri={}", request.getURI());

@@ -48,7 +48,7 @@ public class SseController implements DisposableBean {
     public SseEmitter connect(HttpServletRequest request) {
         String ticket = request.getParameter(ConnectionTicketService.PARAM);
         // 换回的access token 只在本方法内使用，不会回传给客户端
-        String ticketToken = connectionTicketService.resolve(ticket);
+        String ticketToken = connectionTicketService.resolve(ticket, "sse");
         if (ticketToken == null) {
             log.warn("SSE连接被拒绝: 缺少有效连接票据");
             return createErrorEmitter("INVALID_TICKET");

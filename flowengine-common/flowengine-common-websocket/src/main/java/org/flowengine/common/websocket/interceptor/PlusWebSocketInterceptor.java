@@ -53,7 +53,7 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
             // 原先的「无票据则回退到上下文登录态」分支已拆除——前端改造完毕后
             // 该分支永不命中，却让凭据仍能走 URL，本次安全改造的目标会落空。
             String ticket = ServletUtils.getParameter(ConnectionTicketService.PARAM);
-            String ticketToken = connectionTicketService.resolve(ticket);
+            String ticketToken = connectionTicketService.resolve(ticket, "websocket");
             if (ticketToken == null) {
                 throw NotLoginException.newInstance(StpUtil.getLoginType(),
                     "-101", "缺少有效连接票据",

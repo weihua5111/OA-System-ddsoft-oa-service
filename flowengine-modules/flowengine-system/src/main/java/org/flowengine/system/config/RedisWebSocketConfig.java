@@ -81,7 +81,7 @@ public class RedisWebSocketConfig implements WebSocketConfigurer {
                 // 任一不满足直接拒绝握手（fail-closed）。
                 try {
                     String ticket = ServletUtils.getParameter(ConnectionTicketService.PARAM);
-                    String tokenValue = connectionTicketService.resolve(ticket);
+                    String tokenValue = connectionTicketService.resolve(ticket, "redis");
                     if (tokenValue == null) {
                         log.warn("[Redis-WS] 握手被拒绝：缺少有效连接票据");
                         return false;

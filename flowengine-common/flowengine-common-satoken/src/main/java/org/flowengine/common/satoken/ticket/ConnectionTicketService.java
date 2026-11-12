@@ -5,6 +5,8 @@ import org.flowengine.common.redis.utils.RedisUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -57,14 +59,20 @@ public class ConnectionTicketService {
      * 为当前会话签发票据
      *
      * @param tokenValue 当前 access token；为空说明会话无效，不予签发
+     * @param scope      用途标识（im/sse/websocket/redis/studio），握手侧按用途验票，
+     *                   防止一张票跨用途复用（审计 C：票据不分用途的纵深防御缺口）
      * @return 票据明文；会话无效时返回 null
      */
-    public String issue(String tokenValue) {
+    public String issue(String tokenValue, String scope) {
         if (tokenValue == null || tokenValue.isBlank()) {
             return null;
         }
         String ticket = UUID.randomUUID().toString().replace("-", "");
-        RedisUtils.setCacheObject(KEY_PREFIX + ticket, tokenValue, timeout, TimeUnit.SECONDS);
+        // 20261113-chenweihua：票据值由纯 token 改为 {token, scope} 结构，握手侧验用途
+        Map<String, String> payload = new HashMap<>();
+        payload.put("token", tokenValue);
+        payload.put("scope", scope == null ? "" : scope);
+        RedisUtils.setCacheObject(KEY_PREFIX + ticket, payload, timeout, TimeUnit.SECONDS);
         return ticket;
     }
 
@@ -74,20 +82,26 @@ public class ConnectionTicketService {
      * <p>调用方拿到令牌后自行决定怎么用：WebSocket 拦截器用它解析 LoginUser，
      * IM 握手把它放进会话属性供后续上行消息绑定登录态。令牌不会离开服务端。</p>
      *
-     * @param ticket 握手 URL 上的票据
-     * @return 绑定的 access token；票据缺失、超长、过期时返回 null
+     * @param ticket        握手 URL 上的票据
+     * @param expectedScope 本握手用途；与签发时的 scope 不一致一律拒绝（审计 C）
+     * @return 绑定的 access token；票据缺失、超长、过期、用途不符时返回 null
      */
-    public String resolve(String ticket) {
+    public String resolve(String ticket, String expectedScope) {
         if (ticket == null || ticket.isBlank() || ticket.length() > MAX_TICKET_LENGTH) {
             return null;
         }
-        String tokenValue = RedisUtils.getCacheObject(KEY_PREFIX + ticket);
-        if (tokenValue == null || tokenValue.isBlank()) {
+        Map<String, String> payload = RedisUtils.getCacheObject(KEY_PREFIX + ticket);
+        if (payload == null || payload.get("token") == null || payload.get("token").isBlank()) {
             log.debug("[连接票据] 票据无效或已过期");
+            return null;
+        }
+        String scope = payload.getOrDefault("scope", "");
+        if (expectedScope == null || !expectedScope.equals(scope)) {
+            log.warn("[连接票据] 票据用途不符，拒绝握手: expected={}, actual={}", expectedScope, scope);
             return null;
         }
         // R3-007：保留短 TTL 内的复用能力（断线重连复用同一 URL），这里仅留 debug 便于排查重放/复用
         log.debug("[连接票据] 票据校验通过 ticket={}", ticket);
-        return tokenValue;
+        return payload.get("token");
     }
 }

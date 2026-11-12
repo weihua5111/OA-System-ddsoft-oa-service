@@ -167,7 +167,7 @@ public class StepSettingChangeStreamController {
                                              HttpServletRequest request) {
         // 票据换回的 access token 只在本方法内使用，不会回传给客户端
         String ticket = request.getParameter(ConnectionTicketService.PARAM);
-        String ticketToken = connectionTicketService.resolve(ticket);
+        String ticketToken = connectionTicketService.resolve(ticket, "sse");
         if (ticketToken == null) {
             log.warn("[SSE/stream] 连接被拒绝: 缺少有效连接票据, modelId={}", modelId);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

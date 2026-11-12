@@ -314,7 +314,7 @@ public class ImTransportController {
     @GetMapping(value = "/sse/connect", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public ResponseEntity<SseEmitter> sseConnect(HttpServletRequest request) {
         String ticket = request.getParameter(ConnectionTicketService.PARAM);
-        String token = connectionTicketService.resolve(ticket);
+        String token = connectionTicketService.resolve(ticket, "im");
         if (token == null) {
             log.warn("[Transport] SSE 连接被拒绝: 缺少有效连接票据");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

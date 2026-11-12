@@ -87,7 +87,7 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
                             log.warn("[StudioCollab] 握手拒绝：缺少连接票据 project={}", projectId);
                             return false;
                         }
-                        String granted = connectionTicketService.resolve(ticket);
+                        String granted = connectionTicketService.resolve(ticket, "studio");
                         if (granted == null) {
                             log.warn("[StudioCollab] 握手拒绝：票据无效或已过期 project={}", projectId);
                             return false;

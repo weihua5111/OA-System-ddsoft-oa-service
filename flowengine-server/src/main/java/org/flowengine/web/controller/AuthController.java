@@ -82,6 +82,14 @@ import java.util.concurrent.TimeUnit;
 @Lazy(false)  // 关键认证Controller，立即初始化确保前端连接时立即可用
 public class AuthController {
 
+    /**
+     * 20261113-chenweihua（审计 C）：连接票据合法用途集合。
+     * 与前端换票调用点一一对应（IM/SSE/主 WS/Redis CLI/Studio 协同），
+     * 握手侧按各自用途验票，杜绝一票跨用途复用。
+     */
+    private static final java.util.Set<String> CONNECTION_TICKET_SCOPES =
+            java.util.Set.of("im", "sse", "websocket", "redis", "studio");
+
     private final SocialProperties socialProperties;
     private final SysLoginService loginService;
     private final SysRegisterService registerService;
@@ -288,9 +296,13 @@ public class AuthController {
      * 与其它受保护接口的行为完全一致。</p>
      */
     @PostMapping("/connection-ticket")
-    public R<Map<String, Object>> connectionTicket() {
+    public R<Map<String, Object>> connectionTicket(@RequestParam String scope) {
         StpUtil.checkLogin();
-        String ticket = connectionTicketService.issue(StpUtil.getTokenValue());
+        // 20261113-chenweihua（审计 C）：票据按用途签发，握手侧验 scope，防一票跨用途复用
+        if (!CONNECTION_TICKET_SCOPES.contains(scope)) {
+            return R.fail("非法的票据用途: " + scope);
+        }
+        String ticket = connectionTicketService.issue(StpUtil.getTokenValue(), scope);
         if (ticket == null) {
             throw NotLoginException.newInstance(StpUtil.getLoginType(),
                 NotLoginException.INVALID_TOKEN, "当前会话无法建立长连接，请重新登录", null);
