@@ -1126,38 +1126,22 @@ mybatis-encryptor:
   publicKey:
   privateKey:
 
-# api接口加密
-# ⚠️ 安全警告：下面的公私钥是开发演示用密钥对，生产环境必须用环境变量 API_PUBLIC_KEY / API_PRIVATE_KEY
-# 覆盖为独立生成的密钥对；两把钥匙必须成对替换，只换一把会导致请求解密或响应加密失败。
+# api接口加密 —— 20261113-chenweihua 已退役（oa-web 安全审计 M12/E4）
+# 退役原因：浏览器持 RSA 私钥=保密性归零；AES-ECB 无语义安全；演示密钥对随源码泄露。
+# 口径冲突修复：原 enabled:true 强制 @ApiEncrypt 接口带加密头，而前端 VITE_APP_ENCRYPT=N
+# 不发头 → register/resetPwd/租户新增/updatePwd 四接口必 403。现关闭全局加密，
+# 传输安全交 TLS（生产强制 HTTPS）；4 处 @ApiEncrypt 注解已同步摘除。
+# flowengine-common-encrypt 随 enabled=false 条件不装配，后续可整体移除依赖。
 api-decrypt:
-  # 是否开启全局接口加密
-  enabled: true
+  # 是否开启全局接口加密（退役关闭；重新启用须先完成后端独持私钥+AES-GCM 架构改造并整对轮换密钥）
+  enabled: false
   # AES 加密头标识
   headerFlag: encrypt-key
-  # 响应加密公钥 非对称算法的公私钥 如：SM2，RSA
-  # 20260930-chenweihua：按「配置文件带默认值、环境变量存在时覆盖」的统一约定补默认值。
-  # 此前两项都写成 ${API_PUBLIC_KEY:}（解析为空串），接口加密开着却没有密钥，
-  # 一旦客户端带上 encrypt-key 头，响应加密与请求解密都会因为密钥为空而失败。
-  # 下面的默认值与前端 .env 的 VITE_APP_RSA_PUBLIC_KEY / VITE_APP_RSA_PRIVATE_KEY 是同一对，
-  # 保证本地开发开箱可用；写法也与前端 .env 保持一致（默认给演示密钥 + 生产必须替换的告警）。
-  # 说明：前端 .env 原先那两个值并不是配套的一对（公钥模数 aa11f265…、私钥模数 99cdc2b8…，
-  # 模数不同就无法互相加解密），已按下面的默认值同步替换。此对为 2048 位，已用
-  # 「公钥加密 → 私钥解密」往返验证通过；替换密钥时必须整对替换，只换一把同样会失败。
-  # 20261016-chenweihua-安全审计补充（对应审计报告 P0-02，本轮只补说明、未轮换）：
-  # 本密钥对已随源码库分发，按安全口径一律视为「已泄露」——能拉到代码即拿到私钥，
-  # 而在接口加密场景下私钥可解密全部加密请求（含登录明文口令）。正确处置是整对轮换，步骤：
-  #   1) openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out private.pem
-  #      openssl pkey -in private.pem -pubout -out public.pem
-  #      （本配置项要的是单行 base64 DER：openssl pkey -in private.pem -outform DER | base64 -w0，
-  #       公钥同理 openssl pkey -pubin -in public.pem -outform DER | base64 -w0）
-  #   2) 同时替换本文件默认值与前端 .env 的 VITE_APP_RSA_PUBLIC_KEY / VITE_APP_RSA_PRIVATE_KEY；
-  #   3) 两端一并部署并验证登录与加密接口；
-  #   4) 稳定后把下面两个值改为 ${API_PUBLIC_KEY:} / ${API_PRIVATE_KEY:}（fail-closed，缺密钥即启动失败）。
-  # 只换一把或只换一端都会立刻打断请求解密/响应加密，故必须成对同步，需运维决策时一并执行；
-  # 过渡期保持前端 VITE_APP_ENCRYPT=N 不开接口加密，可缩小暴露面。
-  publicKey: '${API_PUBLIC_KEY:MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwTBvdR0XFSiLiheUg5aeKpkP+xzoAl6wcKuQOYWO21FqHwQPnbXEhaFGvBYDfwIuvHr7udIipCiVmlEhTTeqx5f3/OJzkTLMU2z3IIEGKp2tJgBfn3DivJnDjjz1eKEUP92YXvUw+tVXBk7RIHuntIKq0nSsXP1NPgtz7PNFYdtl/5+R8TQs7bdjUBhu5w0cbESKgDr+ZY+NJcvv1aMtcqRCu9A4g+2DFK1Eo7uJ3I6ZMOACs7W2Ro9Nhqtve/euDtJaUAY2P2k7UBXXLTMTWvB6Btu+8rMAaCdknWAF4iQa8VpCIueZZlwoKELMkrmRYeo/HnN5YL4LpeZ5di3IxQIDAQAB}'
-  # 请求解密私钥 非对称算法的公私钥 如：SM2，RSA
-  privateKey: '${API_PRIVATE_KEY:MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDBMG91HRcVKIuKF5SDlp4qmQ/7HOgCXrBwq5A5hY7bUWofBA+dtcSFoUa8FgN/Ai68evu50iKkKJWaUSFNN6rHl/f84nORMsxTbPcggQYqna0mAF+fcOK8mcOOPPV4oRQ/3Zhe9TD61VcGTtEge6e0gqrSdKxc/U0+C3Ps80Vh22X/n5HxNCztt2NQGG7nDRxsRIqAOv5lj40ly+/Voy1ypEK70DiD7YMUrUSju4ncjpkw4AKztbZGj02Gq297964O0lpQBjY/aTtQFdctMxNa8HoG277yswBoJ2SdYAXiJBrxWkIi55lmXCgoQsySuZFh6j8ec3lgvgul5nl2LcjFAgMBAAECggEAEwe6JvtxW2Z1zmnRuZ+j33bZ7ebUTO12bHbd+2iWYLDVpw3/ms29uNsg7GSvvfphT7Q+qTiTrH+J8xxUTzaxVj14UnsdHru2CG7Grjc/fAGxvXlSchKM5z6vVorXNGWLqNnjiVEWXNMYojiv3YcIx12KxbX0B6n1CqxWpEv3dPLbcWkJ+2/3x3PZmqMs1oov/1ucFiQmcsxDkIT6fLbAe5T8pasNYZkgvk6/+/n1LODhanZJXo9nY0kYbsuaobSuvog2BLPaikyiKYD76vw0qU8wP926OEqAyU2e4UA71B8DNdzrRjecyrE63S3+e6Vbw3MGP+r+7KKnzisjZdkp2QKBgQD5OqMuQ6e7zhUmA8+bUDv8c3dkR6HqQFc8Cu69m0IxDywFbIFwr5ZVBSPrkC+Vj+FjMpBRwrnyM11kPLtXxPZvMI8kMQRS2kuDoP+H8RdPK3AJ9m8Cvi3eqcOn3q3Kbpg5HMUEU9LC7P9D89laOTRfJTFeCJi+kWIb4fk4Tms3eQKBgQDGcAvokj0OBSEkSU8pjT1C7PNHhV6nbzeHeFQCza+kkfdDihFiKLmg8UpOMS5N04KFYNCsoo5DCpm6a+QAOiFMYcTPeouMpQCsDL7Vqj5/eTcxhE5lYXg2FZLot43L45OuUvT7YdFV30OrPA+aUOHDdblgf29U4fQ2ZakBoRSsrQKBgCHWhkVHxkRHbLOmnM9Xi21xN+qTlzY42h861MNFiy0iBDYQT1q/XEfa1M+s2ekSieVv/gw7xgdOVgXAASefhF4AV87wIMgm/0211Dveze1f1mxj2xqiO5QZtIjcQPhVH7HRaCZ4QwtYJihRuVb4oVWxtQwxWpu1HX7vpWixrPjxAoGBAIFt77aAO+Z7HgTG9CVMBFs0pfFOYlCfT/7CUzmI4zlaI4cf9PqrSXhaKXcayPLmNEm+vhz74gKEVYSsfohPYgyp8G7LpV3U+b0+ivJeGmmWrJNVkrS5gGj2ZV346znDdD3NyhB02s9B0qdLg3nJq5eLn5/7PqiEwH8Ci9uOLyf5AoGAHrB8F3k/IBCUteQjy7K9lDDxQNspyX5HlfJzhPX8e4OP8tmQOG25f6Od+OeIBWIZqiu+V2PykL7N1yDi/K8IhreB9WwrKeqSmUdQNbmE+fD2ljnqF/bxdeCyLifzevHqGxnnEhrfad27uuVtOLR0fvpCFq82nLEJBtDaVEIkiec=}'
+  # 20261113-chenweihua：演示密钥对已删除（随源码分发即泄露，git 历史清理见 oa-web 清史脚本）。
+  # 保留空占位：enabled=false 时 ApiDecryptAutoConfiguration 不装配，密钥不被消费；
+  # 未来若重启加密，必须 env 注入独立密钥对，fail-closed。
+  publicKey: '${API_PUBLIC_KEY:}'
+  privateKey: '${API_PRIVATE_KEY:}'
 
 springdoc:
   api-docs:

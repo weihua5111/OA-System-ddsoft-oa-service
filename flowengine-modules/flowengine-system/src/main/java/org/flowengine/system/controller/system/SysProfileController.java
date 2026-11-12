@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.core.utils.file.MimeTypeUtils;
-import org.flowengine.common.encrypt.annotation.ApiEncrypt;
 import org.flowengine.common.idempotent.annotation.RepeatSubmit;
 import org.flowengine.common.log.annotation.Log;
 import org.flowengine.common.log.enums.BusinessType;
@@ -87,7 +86,7 @@ public class SysProfileController extends BaseController {
      * @param bo 新旧密码
      */
     @RepeatSubmit
-    @ApiEncrypt
+    // 20261113-chenweihua：@ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping("/updatePwd")
     public R<Void> updatePwd(@Validated @RequestBody SysUserPasswordBo bo) {

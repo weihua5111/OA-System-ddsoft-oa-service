@@ -27,7 +27,6 @@ import org.flowengine.common.core.utils.MapstructUtils;
 import org.flowengine.common.core.utils.MessageUtils;
 import org.flowengine.common.core.utils.StreamUtils;
 import org.flowengine.common.core.utils.ValidatorUtils;
-import org.flowengine.common.encrypt.annotation.ApiEncrypt;
 import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.common.ratelimiter.annotation.RateLimiter;
 import org.flowengine.common.ratelimiter.enums.LimitType;
@@ -305,7 +304,8 @@ public class AuthController {
     /**
      * User registration
      */
-    @ApiEncrypt
+    // 20261113-chenweihua：@ApiEncrypt 已摘除（审计 E4 加密链路退役）——前端 VITE_APP_ENCRYPT=N
+    // 不发加密头，原注解在 enabled:true 下使本接口必 403；传输安全交 TLS
     @SaIgnore
     @PostMapping("/register")
     public R<Void> register(@Validated @RequestBody RegisterBody user) {

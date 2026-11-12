@@ -20,6 +20,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 
 /**
  * sa-token 配置
@@ -34,6 +35,13 @@ public class SaTokenConfig {
     // 安全加固（20261113 审计 P0-03）：移除随源码分发的 Java 兜底密钥。
     // 开发默认值由 application.yml / common-satoken.yml 提供；密钥解析为空时一律 fail-fast，
     // 杜绝「环境变量被设成空串 → 静默回落公开密钥 → 任意 loginId 伪造」的认证绕过链。
+
+    /**
+     * 20261113-chenweihua（oa-web 安全审计 E1）：已随源码公开的 dev 默认密钥。
+     * common-satoken.yml 不再提供该默认值，仅 application-dev.yml 保留 dev 降级；
+     * 非 dev profile 解析到它一律 fail-fast，防生产误用 dev 配置启动。
+     */
+    private static final String PUBLIC_DEV_SECRET = "flowengine-dev-secret-key-2026-at-least-32-chars-long";
 
     /**
      * Sa-Token 整合 jwt (混合模式)
@@ -114,6 +122,15 @@ public class SaTokenConfig {
             throw new IllegalStateException(
                     "[安全] JWT 签名密钥未配置：请设置 SA_TOKEN_JWT_SECRET_KEY（或 sa-token.jwt-secret-key）。"
                     + "拒绝以空密钥/公开默认密钥启动，防止伪造任意用户 token。生成方式：openssl rand -hex 32");
+        }
+        // 20261113-chenweihua（审计 E1）：公开 dev 默认值仅限 dev profile（本地回环开发实例）
+        if (PUBLIC_DEV_SECRET.equals(secret)) {
+            if (!environment.acceptsProfiles(Profiles.of("dev"))) {
+                throw new IllegalStateException(
+                        "[安全] 非 dev profile 禁止使用已公开的 dev 默认 JWT 密钥（可伪造任意用户 token）。"
+                        + "请设置 SA_TOKEN_JWT_SECRET_KEY。生成方式：openssl rand -hex 32");
+            }
+            log.warn("[Sa-Token] 正在使用公开 dev 默认 JWT 密钥（LOCAL-ONLY，仅 dev profile）；生产必须设置 SA_TOKEN_JWT_SECRET_KEY");
         }
         SaManager.getConfig().setJwtSecretKey(secret);
     }

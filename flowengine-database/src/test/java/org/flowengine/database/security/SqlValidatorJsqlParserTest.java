@@ -290,4 +290,39 @@ class SqlValidatorJsqlParserTest {
             assertTrue(validator.isReadOnly("SELECT * FROM sys_config"));
         }
     }
+
+    // 20261113-chenweihua：oa-web 安全审计 M7 后端收口回归——
+    // AST 分支原先只拦 DML/DDL，DCL/OTHER 解析成功即放行（正则兜底反而有 GRANT 拦截）
+    @Nested
+    @DisplayName("⑥ 语句类型白名单：DCL/OTHER 一律拒绝")
+    class StatementKindWhitelist {
+
+        @Test
+        @DisplayName("GRANT 提权语句拒绝（即使允许 DML+DDL）")
+        void grant_rejected() {
+            var r = validator.validate("GRANT SELECT ON sys_user TO some_role", true, true, false);
+            assertFalse(r.passed(), "GRANT 必须被白名单拦截");
+        }
+
+        @Test
+        @DisplayName("SET 会话配置语句拒绝")
+        void set_rejected() {
+            var r = validator.validate("SET search_path TO public", true, true, false);
+            assertFalse(r.passed(), "SET 必须被白名单拦截");
+        }
+
+        @Test
+        @DisplayName("CALL 存储过程调用拒绝")
+        void call_rejected() {
+            var r = validator.validate("CALL some_proc()", true, true, false);
+            assertFalse(r.passed(), "CALL 必须被白名单拦截");
+        }
+
+        @Test
+        @DisplayName("白名单不影响合法 DML/DDL")
+        void dmlDdl_stillAllowed() {
+            assertTrue(validator.validate("INSERT INTO t VALUES (1)", true, true, false).passed());
+            assertTrue(validator.validate("CREATE TABLE t2 (id INT)", true, true, false).passed());
+        }
+    }
 }

@@ -26,9 +26,11 @@ sa-token:
   allow-login-id-colon: true
   # 20260609-陈伟华-启用 Sa-Token 监听器，使 UserActionListener 能正常记录在线用户
   is-listener: true
-  # 20261017-chenweihua-安全审计补充（P0-01）：取值规则是「设了环境变量就用环境变量，
-  # 没设就用下面的默认值」，两种情况都能正常启动。默认值是末位兜底，防止三项全空时
-  # 拿到空密钥。想要的更强密钥时，自行设置 SA_TOKEN_JWT_SECRET_KEY 覆盖即可
-  # （见 docs/20261017-生产部署安全指南.md §1.1）。
-  # 需知悉：默认值随源码库公开分发，拿到代码的人可用它签发任意 loginId 的 JWT。
-  jwt-secret-key: flowengine-dev-secret-key-2026-at-least-32-chars-long
+  # 20261113-chenweihua（oa-web 安全审计 E1）：删除随源码分发的公开默认密钥。
+  # 原默认值 flowengine-dev-secret-key-2026-… 随开源仓库公开，拿到代码即可伪造任意
+  # loginId 的 JWT。现在：
+  #   - 生产（prod profile）：必须设 SA_TOKEN_JWT_SECRET_KEY，否则 SaTokenConfig fail-fast 拒启动；
+  #   - 本地开发（dev profile）：由 application-dev.yml 提供 LOCAL-ONLY 降级默认值，开箱可用；
+  #   - 非 dev profile 即使误配了公开 dev 默认值也会被 SaTokenConfig 拒绝（防生产误用 dev 配置）。
+  # 生成强密钥：openssl rand -hex 32
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:}

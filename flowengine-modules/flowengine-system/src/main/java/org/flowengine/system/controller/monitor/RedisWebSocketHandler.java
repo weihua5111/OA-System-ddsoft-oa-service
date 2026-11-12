@@ -24,6 +24,11 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 
 /**
  * Redis WebSocket CLI 终端
@@ -102,7 +107,56 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
 
     private final RedisTemplate<byte[], byte[]> redisTemplate;
     private final RedisClient redisClient;
-    private final Map<String, SessionInfo> sessions = new LinkedHashMap<>();
+    // 20261113-chenweihua：空闲超时清扫线程会并发读 sessions，原 LinkedHashMap 非线程安全
+    private final Map<String, SessionInfo> sessions = Collections.synchronizedMap(new LinkedHashMap<>());
+
+    /**
+     * 20261113-chenweihua：会话空闲超时（oa-web 安全审计后端收口）。
+     * 原实现只在 close/error 时清理会话，管理员挂着的终端永不超时——
+     * 高特权长连接无限存活放大僵尸凭证风险。30 分钟无命令即关闭（与运维终端
+     * 常见 idle 策略对齐）；每 5 分钟清扫一次，超时精度足够且开销可忽略。
+     */
+    private static final long IDLE_TIMEOUT_MS = TimeUnit.MINUTES.toMillis(30);
+    private static final long SWEEP_INTERVAL_MS = TimeUnit.MINUTES.toMillis(5);
+    private ScheduledExecutorService idleSweeper;
+
+    @PostConstruct
+    void startIdleSweeper() {
+        idleSweeper = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "redis-cli-idle-sweeper");
+            t.setDaemon(true);
+            return t;
+        });
+        idleSweeper.scheduleWithFixedDelay(this::sweepIdleSessions, SWEEP_INTERVAL_MS, SWEEP_INTERVAL_MS, TimeUnit.MILLISECONDS);
+    }
+
+    @PreDestroy
+    void stopIdleSweeper() {
+        if (idleSweeper != null) {
+            idleSweeper.shutdownNow();
+        }
+    }
+
+    private void sweepIdleSessions() {
+        long now = System.currentTimeMillis();
+        List<SessionInfo> snapshot;
+        synchronized (sessions) {
+            snapshot = new ArrayList<>(sessions.values());
+        }
+        for (SessionInfo info : snapshot) {
+            if (now - info.lastActiveAt <= IDLE_TIMEOUT_MS) {
+                continue;
+            }
+            sessions.remove(info.session.getId());
+            try {
+                sendMessage(info.session, CLR_YELLOW + "会话空闲超过 30 分钟，连接已关闭，请重新连接" + CLR_RESET + "\r\n");
+                info.session.close(CloseStatus.GOING_AWAY);
+            } catch (IOException e) {
+                log.warn("[Redis-CLI] 关闭空闲会话失败: session={}", info.session.getId(), e);
+            }
+            log.info("[Redis-CLI] 空闲超时会话已关闭: session={}", info.session.getId());
+        }
+    }
 
     @Autowired
     public RedisWebSocketHandler(
@@ -156,6 +210,11 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+        // 20261113-chenweihua：任何输入都刷新活跃时间（含空回车），空闲超时只针对真无人操作
+        SessionInfo active = sessions.get(session.getId());
+        if (active != null) {
+            active.lastActiveAt = System.currentTimeMillis();
+        }
         String input = message.getPayload().trim();
         if (input.isEmpty()) { sendMessage(session, "> "); return; }
 
@@ -753,6 +812,8 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     private static class SessionInfo {
         final WebSocketSession session;
         final List<String> queuedCommands;
+        // 20261113-chenweihua：空闲超时判定依据，WS 线程写、清扫线程读，volatile 保证可见性
+        volatile long lastActiveAt = System.currentTimeMillis();
         SessionInfo(WebSocketSession session, List<String> queuedCommands) {
             this.session = session;
             this.queuedCommands = queuedCommands;

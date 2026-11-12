@@ -9,6 +9,15 @@ spring:
   lifecycle:
     timeout-per-shutdown-phase: 15s
 
+--- # Sa-Token JWT 密钥（dev 专属降级，审计 E1）
+# 20261113-chenweihua：common-satoken.yml 的公开默认密钥已删除（开源后任何人可伪造 JWT）。
+# 本降级只在 dev profile 生效（生产 Docker 固定 SPRING_PROFILES_ACTIVE=prod，不读本文件），
+# 生产必须设 SA_TOKEN_JWT_SECRET_KEY，否则 SaTokenConfig fail-fast 拒启动。
+# 沿用原 dev 默认值，保证本地存量会话/refresh token 不因密钥变更失效。
+# ⚠️ LOCAL-ONLY：此值随源码公开，仅限回环开发实例；SaTokenConfig 会拒绝非 dev profile 使用它。
+sa-token:
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
+
 --- # 数据库管理模块（F6.4 密钥外置）
 # 20261013-chenweihua：本地开发显式降级到内置密钥，否则整个 /database/** 不可用。
 #

@@ -11,7 +11,6 @@ import org.flowengine.common.core.constant.TenantConstants;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.validate.AddGroup;
 import org.flowengine.common.core.validate.EditGroup;
-import org.flowengine.common.encrypt.annotation.ApiEncrypt;
 import org.flowengine.common.excel.utils.ExcelUtil;
 import org.flowengine.common.idempotent.annotation.RepeatSubmit;
 import org.flowengine.common.log.annotation.Log;
@@ -81,7 +80,7 @@ public class SysTenantController extends BaseController {
     /**
      * 新增租户
      */
-    @ApiEncrypt
+    // 20261113-chenweihua：@ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
     @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @SaCheckPermission("system:tenant:add")
     @Log(title = "租户管理", businessType = BusinessType.INSERT)

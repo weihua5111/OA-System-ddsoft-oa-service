@@ -14,7 +14,6 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.utils.StreamUtils;
 import org.flowengine.common.core.utils.StringUtils;
-import org.flowengine.common.encrypt.annotation.ApiEncrypt;
 import org.flowengine.common.excel.core.ExcelResult;
 import org.flowengine.common.excel.utils.ExcelUtil;
 import org.flowengine.common.idempotent.annotation.RepeatSubmit;
@@ -263,7 +262,7 @@ public class SysUserController extends BaseController {
      * 改用专用 bo：补 @Validated 时误复用了 SysUserBo，本接口只传 userId/password，
      * 会被 userName/nickName 的 @NotBlank 判为非法。
      */
-    @ApiEncrypt
+    // 20261113-chenweihua：@ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
     @SaCheckPermission("system:user:resetPwd")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()

@@ -64,6 +64,15 @@ public class SqlValidator {
 
     // ==================== 危险SQL模式 ====================
 
+    /**
+     * 20261113-chenweihua：解析失败兜底分支的语句首关键词白名单（QUERY/DML/DDL）。
+     * \b 防 SELECTX 之类前缀伪装；WITH 放行 CTE 查询（夹带写操作由 AST 分支递归判定，
+     * 解析失败时兜底分支另有注入/危险关键字检查）。
+     */
+    private static final Pattern ALLOWED_STATEMENT_HEAD = Pattern.compile(
+            "^\\s*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|CREATE|ALTER|DROP|TRUNCATE)\\b",
+            Pattern.CASE_INSENSITIVE);
+
     /** 禁止的数据库操作（这些模式下沉到 pg_catalog/information_schema 上，不做 SQL 解析） */
     private static final List<Pattern> DANGEROUS_PATTERNS = new ArrayList<>();
 
@@ -220,6 +229,13 @@ public class SqlValidator {
                         && cteContainsWrite(select)) {
                     kind = StatementKind.DML;
                 }
+                // 20261113-chenweihua：语句类型白名单（oa-web 安全审计 M7 后端收口）。
+                // 原实现只拦 DML/DDL，DCL（GRANT/REVOKE）与 OTHER（SET/CALL/事务控制）
+                // 解析成功即放行——持 execute 权限者可提权改库配置。正则兜底分支虽有
+                // GRANT 拦截，AST 分支不能反而更宽。白名单外一律拒绝。
+                if (kind != StatementKind.QUERY && kind != StatementKind.DML && kind != StatementKind.DDL) {
+                    return ValidationResult.fail("仅允许 QUERY/DML/DDL 语句，禁止 DCL（GRANT/REVOKE）与其它语句（SET/CALL 等）");
+                }
                 if (kind == StatementKind.DML && !allowDml) {
                     return ValidationResult.fail("不允许执行DML操作(INSERT/UPDATE/DELETE)");
                 }
@@ -232,6 +248,13 @@ public class SqlValidator {
 
         // ============ 分支 2：解析失败，走正则兜底 ============
         log.warn("SQL 解析失败，已按保守策略拒绝或降级校验: {}", parseError);
+
+        // 2.0 20261113-chenweihua：语句类型白名单（与 AST 分支同口径，oa-web 审计 M7）。
+        //     JSqlParser 不认 PG 的 SET/CALL 等语法，解析失败会落到本分支——
+        //     兜底若只查危险关键字，DCL/OTHER 反而比 AST 分支更宽。按首关键词判定，宁可误拒。
+        if (!ALLOWED_STATEMENT_HEAD.matcher(trimmedSql).find()) {
+            return ValidationResult.fail("仅允许 QUERY/DML/DDL 语句，禁止 DCL（GRANT/REVOKE）与其它语句（SET/CALL 等）");
+        }
 
         // 2.1 多语句：按分号粗判（此时已无更好的办法，宁可误拒）
         if (!allowMultiStatement && countSemicolons(trimmedSql) > 0) {
