@@ -3,6 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -82,6 +83,66 @@ public class TaskQueryService {
         log.info("获取已办任务: userId={} (resolved={})", userId, resolvedUserId);
         List<StepSignUserPO> list = stepSignUserMapper.selectDoneByUserId(resolvedUserId, page, size);
         return enrichTasks(list);
+    }
+
+    /**
+     * 20261112-chenweihua-性能优化：只取「我的待办」涉及的实例ID，不做列表富化。
+     *
+     * <p>为什么单独开这个方法：日历视图只需要 instId 去查 {@code fe_wf_inst_info} 画时间条，
+     * 而 {@link #getMyTasks} 会连带跑完整套 {@code enrichTasks}
+     * ——批量实例、当前办理人、sys_user 姓名、步骤按钮配置、Jackson 反序列化，
+     * 这些字段日历一个都不用，等于白跑 4 路批量 SQL。
+     * 待办 + 已办各跑一遍富化，正是 {@code /workflow/task/calendar}
+     * 比 {@code /workflow/task/todo} 慢数倍的主因（实测均值 620ms、最差 2366ms）。
+     *
+     * <p>SQL 与 {@link #getMyTasks} 复用同一条 {@code selectByUserId}，
+     * 不另写一份「只查 inst_id」的语句：宁可多传几个字段，也要保证
+     * 「日历上能看到的实例」与「待办列表」口径完全一致，不会因为两处各写一套 SQL 而漂移。
+     *
+     * @param userId 用户ID，为空时由登录态兜底（与 {@link #getMyTasks} 一致）
+     * @return 去重后的实例ID，保持 SQL 返回顺序
+     */
+    public List<String> getMyTaskInstIds(String userId) {
+        String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
+        return distinctInstIds(stepSignUserMapper.selectByUserId(resolvedUserId));
+    }
+
+    /**
+     * 20261112-chenweihua-性能优化：只取「我的已办」涉及的实例ID，不做列表富化。
+     *
+     * <p>口径与 {@link #getMyDoneTasks} 完全一致（同一条 {@code selectDoneByUserId}，
+     * 含「本人发起过的流程」补集），同样只做「取ID」这一步。
+     *
+     * @param userId 用户ID，为空时由登录态兜底
+     * @param page   偏移量（语义与 {@link #getMyDoneTasks} 的入参一致）
+     * @param size   条数上限
+     * @return 去重后的实例ID，保持 SQL 返回顺序
+     */
+    public List<String> getMyDoneTaskInstIds(String userId, Integer page, Integer size) {
+        String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
+        return distinctInstIds(stepSignUserMapper.selectDoneByUserId(resolvedUserId, page, size));
+    }
+
+    /**
+     * 签字记录 → 去重后的实例ID。
+     *
+     * <p>用 LinkedHashSet 而不是 {@code stream().distinct()}：同人同实例可能有多个步骤/多条签字行，
+     * 先落到集合再去重，既能省掉重复ID后续的 IN 查询量，也保留 SQL 的「最新在前」顺序。
+     */
+    private static List<String> distinctInstIds(List<StepSignUserPO> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return List.of();
+        }
+        Set<String> instIds = new LinkedHashSet<>(rows.size() * 2);
+        for (StepSignUserPO row : rows) {
+            // getInstid()：该字段对外只有这个「兼容 oa-jeesite 旧系统」的小写访问器
+            // （enrichTasks 里取 instId 用的也是它），写成 getInstId() 编译不过。
+            String instId = row == null ? null : row.getInstid();
+            if (instId != null && !instId.isBlank()) {
+                instIds.add(instId);
+            }
+        }
+        return new ArrayList<>(instIds);
     }
 
     /**

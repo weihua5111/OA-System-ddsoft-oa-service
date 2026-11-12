@@ -107,18 +107,22 @@ public class FlowCalendarApplicationService {
      * 收集与当前用户相关的全部实例ID（五路并集，按 instId 去重）。
      *
      * <p>口径与「流程审批」页的「全部」Tab 一致：待办 ∪ 已办 ∪ 我的申请 ∪ 抄送我的 ∪ 我抄送的。
+     *
+     * <p>20261112-chenweihua-性能优化：待办、已办两路改走「只取实例ID」的轻量方法。
+     * 原先调 {@code getMyTasks/getMyDoneTasks} 拿完整 TaskVO，只为读其中一个 instId，
+     * 却连带把两套列表富化（批量实例 + 当前办理人 + sys_user 姓名 + 步骤按钮配置 + Jackson）
+     * 全跑一遍，结果整体丢弃。本方法后续本来就要用这批 instId 走
+     * {@link TaskFrontendCompatQueryService#batchInstInfo} 拿实例信息，
+     * 富化出来的字段和它高度重叠，属于纯重复开销。
+     * 两路查询的 SQL 与审批列表页仍是同一条，可见范围没有任何变化。
      */
     private Set<String> collectPersonalInstIds(String userId) {
         Set<String> instIds = new LinkedHashSet<>();
 
         // 1) 我的待办
-        collectInstIds(taskApplicationService.getMyTasks(userId).stream()
-                .map(task -> task.getInstId())
-                .toList(), instIds);
+        collectInstIds(taskApplicationService.getMyTaskInstIds(userId), instIds);
         // 2) 我的已办
-        collectInstIds(taskApplicationService.getMyDoneTasks(userId, 0, PER_SOURCE_CAP).stream()
-                .map(task -> task.getInstId())
-                .toList(), instIds);
+        collectInstIds(taskApplicationService.getMyDoneTaskInstIds(userId, 0, PER_SOURCE_CAP), instIds);
         // 3) 我的申请
         collectInstIds(taskFrontendCompatQueryService.findMyApplyForUnion(userId, PER_SOURCE_CAP).stream()
                 .map(InstInfo::getInstId)

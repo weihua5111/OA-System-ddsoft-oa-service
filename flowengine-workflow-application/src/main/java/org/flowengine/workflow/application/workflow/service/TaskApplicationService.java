@@ -50,6 +50,23 @@ public class TaskApplicationService {
     }
 
     /**
+     * 20261112-chenweihua：待办涉及的实例ID（轻量，不做列表富化）。
+     *
+     * <p>给日历这类「只要 instId」的场景用。分层约束：外部不得直接注入 {@code TaskQueryService}
+     * （会跳过门面），所以这里照例做一行纯转发，不掺任何业务逻辑。
+     */
+    public List<String> getMyTaskInstIds(String userId) {
+        return taskQueryService.getMyTaskInstIds(userId);
+    }
+
+    /**
+     * 20261112-chenweihua：已办涉及的实例ID（轻量，不做列表富化），口径同 {@link #getMyDoneTasks}。
+     */
+    public List<String> getMyDoneTaskInstIds(String userId, Integer page, Integer size) {
+        return taskQueryService.getMyDoneTaskInstIds(userId, page, size);
+    }
+
+    /**
      * 获取任务详情
      */
     public TaskVO getTaskDetail(String taskId) {
