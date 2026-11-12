@@ -2,6 +2,7 @@ package org.flowengine.form.application.formdata;
 
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
 import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
 import org.slf4j.Logger;
@@ -427,9 +428,12 @@ public class FormDataRepository {
             return Collections.emptyMap();
         }
         try {
+            // 安全加固（20261113 审计 P1-05）：fe_frm_* 豁免 MP 租户拦截器，load 此前无租户条件，
+            // 任意登录用户可跨租户读他人流程表单。补租户过滤闭合跨租户越权（同 appendScopeCondition 口径）。
+            // 注：同租户内的办理人归属校验仍需流程参与人模型，见修复记录遗留项。
             String sql = "SELECT * FROM " + FormTableManagerService.quoteIdent(tableName)
-                + " WHERE inst_id = ? AND step_id = ? AND del_flag = 0";
-            List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, instId, stepId);
+                + " WHERE inst_id = ? AND step_id = ? AND del_flag = 0 AND tenant_id = ?";
+            List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, instId, stepId, TenantHelper.getTenantIdOrDefault());
             if (list.isEmpty()) {
                 if (DEBUG) {
                     log.info("[FormDataRepository:DEBUG] ┌─ FIND ────────────────────────");
@@ -568,9 +572,12 @@ public class FormDataRepository {
         String tableName = tableManager.getTableName(formKey, version);
         if (tableName == null) return Collections.emptyList();
         try {
+            // 安全加固（20261113 审计 P1-07）：fe_frm_* 豁免 MP 租户拦截器，listAll 此前无租户条件，
+            // 持 workflow:formTable:list 者可跨租户读全表。现与 appendScopeCondition 同口径补租户过滤
+            // （取不到租户回落 default-tenant-id，单租户部署结果不变）。
             String sql = "SELECT * FROM " + FormTableManagerService.quoteIdent(tableName)
-                + " WHERE del_flag = 0 ORDER BY id DESC LIMIT ?::int";
-            return jdbcTemplate.queryForList(sql, safeLimit);
+                + " WHERE del_flag = 0 AND tenant_id = ? ORDER BY id DESC LIMIT ?::int";
+            return jdbcTemplate.queryForList(sql, TenantHelper.getTenantIdOrDefault(), safeLimit);
         } catch (Exception e) {
             log.error("[FormDataRepository] listAll 失败: table={}", tableName, e);
             return Collections.emptyList();

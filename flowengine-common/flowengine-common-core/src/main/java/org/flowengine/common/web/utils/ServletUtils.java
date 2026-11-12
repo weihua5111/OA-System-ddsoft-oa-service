@@ -192,11 +192,21 @@ public class ServletUtils {
 
     /**
      * 获取客户端IP地址
+     *
+     * <p>安全加固（20261113 审计 P1-16）：仅当请求来自可信代理（默认回环/内网地址）时
+     * 才采信 X-Forwarded-For 等转发头，且从右向左取第一个非可信代理 IP（最右侧由可信代理
+     * 追加，左侧可被客户端伪造）；非代理直连一律用 remoteAddr。杜绝公网客户端伪造 XFF
+     * 绕过 IP 限流 / 伪造登录 IP。更严格的部署可用 {@link #setTrustedProxyChecker} 收紧可信代理清单。
      */
     public static String getClientIP() {
         HttpServletRequest request = getRequest();
         if (request == null) {
             return null;
+        }
+        String remoteAddr = request.getRemoteAddr();
+        // 非可信代理直连：忽略一切客户端可设的转发头，直接用 remoteAddr
+        if (!isTrustedProxy(remoteAddr)) {
+            return remoteAddr;
         }
         String ip = request.getHeader("X-Forwarded-For");
         if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
@@ -212,13 +222,52 @@ public class ServletUtils {
             ip = request.getHeader("HTTP_X_FORWARDED_FOR");
         }
         if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getRemoteAddr();
+            return remoteAddr;
         }
-        // 多个代理的情况，取第一个IP
-        if (ip != null && ip.contains(",")) {
-            ip = ip.split(",")[0].trim();
+        // 多级代理：从右向左取第一个非可信代理 IP（防客户端伪造左侧 XFF）
+        if (ip.contains(",")) {
+            String[] parts = ip.split(",");
+            for (int i = parts.length - 1; i >= 0; i--) {
+                String candidate = parts[i].trim();
+                if (!candidate.isEmpty() && !"unknown".equalsIgnoreCase(candidate) && !isTrustedProxy(candidate)) {
+                    return candidate;
+                }
+            }
+            return parts[0].trim();
         }
-        return ip;
+        return ip.trim();
+    }
+
+    /** 可信代理判定器，可由配置覆盖（默认回环/内网）。 */
+    private static volatile java.util.function.Predicate<String> trustedProxyChecker = ServletUtils::isDefaultTrustedProxy;
+
+    /**
+     * 覆盖可信代理判定逻辑（如生产仅信任指定 nginx 网段）。传 null 忽略。
+     */
+    public static void setTrustedProxyChecker(java.util.function.Predicate<String> checker) {
+        if (checker != null) {
+            trustedProxyChecker = checker;
+        }
+    }
+
+    private static boolean isTrustedProxy(String ip) {
+        if (ip == null || ip.isBlank()) {
+            return false;
+        }
+        try {
+            return trustedProxyChecker.test(ip);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean isDefaultTrustedProxy(String ip) {
+        try {
+            java.net.InetAddress addr = java.net.InetAddress.getByName(ip);
+            return addr.isLoopbackAddress() || addr.isSiteLocalAddress();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /**
