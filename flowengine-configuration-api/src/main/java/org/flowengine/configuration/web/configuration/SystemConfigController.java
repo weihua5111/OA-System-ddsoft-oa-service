@@ -425,6 +425,27 @@ public class SystemConfigController {
     }
 
     /**
+     * 20261112-chenweihua：查询帮文库首页配置
+     * GET /config/findHelpDocs
+     */
+    @GetMapping("/findHelpDocs")
+    public R<Map<String, Object>> findHelpDocs() {
+        return R.ok(configService.findHelpDocs());
+    }
+
+    /**
+     * 20261112-chenweihua：保存帮文库首页配置
+     * POST /config/saveHelpDocs
+     */
+    @PostMapping("/saveHelpDocs")
+    @SaCheckPermission("system:config:edit")
+    public R<Void> saveHelpDocs(@RequestBody Map<String, Object> body) {
+        String userId = LoginHelper.getUsername();
+        boolean ok = configService.saveHelpDocs(body, userId);
+        return ok ? R.ok() : R.fail("保存文库配置失败");
+    }
+
+    /**
      * 保存 APP 引导页/URL 设置
      * POST /config/saveAppUrlSettin
      */

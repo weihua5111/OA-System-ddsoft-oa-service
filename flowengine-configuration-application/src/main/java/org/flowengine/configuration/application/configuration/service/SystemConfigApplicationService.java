@@ -51,6 +51,8 @@ public class SystemConfigApplicationService {
     private static final String KV_LOGIN_URL = "busi_login_url";
     private static final String KV_APP_URL_SETTING = "busi_app_url_setting";
     private static final String KV_BUSINESS_SELECT = "busi_business_select";
+    /** 20261112-chenweihua：帮文库（help-docs）首页配置 —— 顶部菜单/常用/热门文件夹、logo、文库名称 */
+    private static final String KV_HELP_DOCS = "help_docs_config";
 
     // ==================== 系统配置操作 ====================
 
@@ -595,6 +597,24 @@ public class SystemConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public boolean saveRecord(Map<String, Object> body, String userId) {
         return saveKvJson(KV_RECORD, body, "人事档案模块维护与监控人员配置", userId);
+    }
+
+    /**
+     * 20261112-chenweihua：查询帮文库首页配置。
+     * <p>未配置过时返回空 Map（不返回 null），前端按默认值兜底，避免调用方反复判空。</p>
+     */
+    public Map<String, Object> findHelpDocs() {
+        Map<String, Object> config = readKvJson(KV_HELP_DOCS);
+        return config == null ? new HashMap<>() : config;
+    }
+
+    /**
+     * 20261112-chenweihua：保存帮文库首页配置（整份覆盖）。
+     * <p>配置项之间互相独立，没有"按 id 增量合并"的语义，直接整体写入最简单也不会出现半截配置。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveHelpDocs(Map<String, Object> body, String userId) {
+        return saveKvJson(KV_HELP_DOCS, body, "帮文库首页配置", userId);
     }
 
     /**
