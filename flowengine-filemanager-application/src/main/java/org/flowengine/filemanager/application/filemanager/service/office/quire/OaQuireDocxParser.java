@@ -64,10 +64,11 @@ public class OaQuireDocxParser {
     private static final String CONTENT_SENTINEL = "@content";
     /** 中文名缺省值（契约 §4.4.2 第 4 条） */
     private static final String DEFAULT_LABEL = "未命名字段";
-    /** 契约 §5.0 冻结的 13 种组件类型；不在其中的 tag 一律当作非本协议控件 */
+    /** 契约 §5.0 冻结的组件类型（17 种）；不在其中的 tag 一律当作非本协议控件 */
     private static final Set<String> SUPPORTED_TYPES = Set.of(
             "oaText", "oaTextarea", "oaSelect", "oaSwitch", "oaDate", "oaImage",
-            "oaRadio", "oaCheckboxGroup", "oaTime", "oaDateTime", "oaTimeRange", "oaDateRange", "oaSignature");
+            "oaRadio", "oaCheckboxGroup", "oaTime", "oaDateTime", "oaTimeRange", "oaDateRange", "oaSignature",
+            "oaCurrentDate", "oaCurrentDateTime", "oaUserName", "oaDeptName");
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 

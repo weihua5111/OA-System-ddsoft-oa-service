@@ -56,11 +56,13 @@ final class OaQuireValueCodec {
             case "oaSelect" -> "select";
             case "oaRadio" -> "radio";
             case "oaSwitch" -> "switch";
-            case "oaDate" -> "date";
+            case "oaDate", "oaCurrentDate" -> "date";
             case "oaTime" -> "time";
-            case "oaDateTime" -> "datetime";
+            case "oaDateTime", "oaCurrentDateTime" -> "datetime";
             case "oaCheckboxGroup" -> "checkbox";
             case "oaImage", "oaSignature" -> "upload";
+            // 自动取值的姓名/部门：只读文本展示
+            case "oaUserName", "oaDeptName" -> "input";
             default -> "input";
         };
     }
@@ -70,8 +72,8 @@ final class OaQuireValueCodec {
         return switch (type) {
             case "oaTextarea" -> "TEXT";
             case "oaSwitch" -> "SMALLINT";
-            case "oaDate" -> "DATE";
-            case "oaDateTime" -> "TIMESTAMP";
+            case "oaDate", "oaCurrentDate" -> "DATE";
+            case "oaDateTime", "oaCurrentDateTime" -> "TIMESTAMP";
             default -> "VARCHAR";
         };
     }
@@ -81,7 +83,7 @@ final class OaQuireValueCodec {
         return switch (type) {
             case "oaTime" -> 8;
             case "oaImage", "oaSignature" -> 1024;
-            case "oaText", "oaSelect", "oaRadio", "oaCheckboxGroup", "oaTimeRange", "oaDateRange" -> 512;
+            case "oaText", "oaSelect", "oaRadio", "oaCheckboxGroup", "oaTimeRange", "oaDateRange", "oaUserName", "oaDeptName" -> 512;
             default -> null;
         };
     }
@@ -104,8 +106,8 @@ final class OaQuireValueCodec {
         try {
             Object value = switch (type) {
                 case "oaSwitch" -> toSwitch(raw);
-                case "oaDate" -> toDate(raw);
-                case "oaDateTime" -> toDateTime(raw);
+                case "oaDate", "oaCurrentDate" -> toDate(raw);
+                case "oaDateTime", "oaCurrentDateTime" -> toDateTime(raw);
                 case "oaTime" -> toTime(raw);
                 // 文本、下拉、多选、区间、图片/签名：统一按文本存；对象/数组值序列化成 JSON 字符串
                 default -> toText(raw);
