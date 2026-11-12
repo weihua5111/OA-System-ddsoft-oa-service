@@ -15,6 +15,15 @@ sa-token:
   is-read-param: false
   # 关闭 cookie 鉴权 从根源杜绝 csrf 漏洞风险
   is-read-cookie: false
+  # 20261112-chenweihua：允许 loginId 含冒号。
+  # 背景：Sa-Token 1.46.0 起新增校验（StpLogic#checkLoginId），loginId 带「:」且未开本开关时
+  #       直接抛 SaTokenException("loginId 不能包含冒号（:）")，表现为 /auth/refresh 等所有
+  #       走 StpUtil.login 的接口 500。
+  # 本项目的 loginId 恒为「userType:userId」（LoginUser#getLoginId），且 LoginHelper
+  #       的 parseUserType / 取 userId 都按这个分隔符反解，属既有契约，不改格式、只开开关。
+  # 注意：改这里等于放开框架的 key 解析约束，Sa-Token 官方不建议 loginId 带冒号；
+  #       若要彻底去掉冒号，需同步改 LoginUser#getLoginId、LoginHelper 反解与 Redis 存量会话。
+  allow-login-id-colon: true
   # 20260609-陈伟华-启用 Sa-Token 监听器，使 UserActionListener 能正常记录在线用户
   is-listener: true
   # 20261017-chenweihua-安全审计补充（P0-01）：取值规则是「设了环境变量就用环境变量，
