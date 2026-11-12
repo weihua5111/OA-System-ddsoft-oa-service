@@ -20,6 +20,8 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModel
 import org.flowengine.common.result.R;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -45,6 +47,8 @@ public class ModelApplicationService {
     /** PR #5：把 legacy PO 序列化为 JSON 字符串 */
     /** PR #5：把 legacy PO 序列化为 JSON 字符串 */
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+    /** 应用配置读缓存：业务表格每个请求都要读一次 kb_set 做门禁，配置变更时写穿更新 */
+    private final AppConfigCache appConfigCache;
     private final OaStepMapper oaStepMapper;
     private final OaVStepMapper oaVStepMapper;
     private final WfFavoriteMapper wfFavoriteMapper;
@@ -239,6 +243,8 @@ public class ModelApplicationService {
 
         WorkflowModelPO po = workflowModelMapper.selectByModelKey(modelId);
         if (po != null) {
+            // 模型已逻辑删除，缓存里若还留着旧配置会让 getkbSet 绕过 SQL 的 del_flag 条件
+            appConfigCache.invalidate(String.valueOf(po.getId()));
             po.setDelFlag(1);
             po.setUpdateTime(java.time.LocalDateTime.now());
             workflowModelMapper.updateById(po);
@@ -625,6 +631,8 @@ public class ModelApplicationService {
         if (id == null) {
             throw new WorkflowBusinessException("模型ID不能为空");
         }
+        // 删除后缓存必须失效，否则已删除流程仍能被读到旧应用配置
+        appConfigCache.invalidate(String.valueOf(id));
         WorkflowModelPO po = workflowModelMapper.selectById(id);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
@@ -795,8 +803,15 @@ public class ModelApplicationService {
         kbSet.put("listStep", Map.of("listStepIdList", List.of()));
 
         if (modelId != null && !modelId.isBlank()) {
-            String kbSetJson = workflowModelMapper.getFlowKbSet(modelId);
-            if (kbSetJson != null && !kbSetJson.isBlank()) {
+            // 业务表格的翻页/搜索会反复走这个门禁，配置未变时不该每次回表；
+            // 缓存空串也代表「库里确实没有配置」，避免无配置流程反复查库。
+            String kbSetJson = appConfigCache.get(modelId).orElseGet(() -> {
+                String json = workflowModelMapper.getFlowKbSet(modelId);
+                String value = json == null ? "" : json;
+                appConfigCache.put(modelId, value);
+                return value;
+            });
+            if (!kbSetJson.isBlank()) {
                 try {
                     // 2026-11-09 chenweihua：原实现只把读到的 JSON 打日志、从不回填，
                     // 保存成功后再次打开仍是默认值。这里改为真正反序列化并覆盖默认配置。
@@ -837,6 +852,19 @@ public class ModelApplicationService {
             int rows = workflowModelMapper.updateFlowKbSet(modelId, json);
             if (rows == 0) {
                 throw new WorkflowBusinessException("流程不存在或已删除，无法保存应用配置");
+            }
+            // 配置保存后立即写穿缓存，让新窗口、翻页、门禁校验读到同一份新配置；
+            // 必须等事务提交后再写，否则事务回滚会把没落库的值留在缓存里。
+            Runnable refresh = () -> appConfigCache.put(modelId, json);
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        refresh.run();
+                    }
+                });
+            } else {
+                refresh.run();
             }
         } catch (WorkflowBusinessException e) {
             throw e;
@@ -1084,6 +1112,8 @@ public class ModelApplicationService {
         if (modelId == null || modelId.isBlank()) {
             throw new IllegalArgumentException("模型ID不能为空");
         }
+        // 物理删除同样要让缓存里这份配置立即消失
+        appConfigCache.invalidate(modelId);
 
         Long id;
         WorkflowModelPO model;
