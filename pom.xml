@@ -14,64 +14,61 @@
 
     <properties>
         <revision>6.0.0</revision>
-        <spring-boot.version>4.1.0</spring-boot.version>
+        <spring-boot.version>4.1.2</spring-boot.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>25</java.version>
         <mybatis.version>3.5.19</mybatis.version>
-        <springdoc.version>3.0.2</springdoc.version>
-        <therapi-javadoc.version>0.15.0</therapi-javadoc.version>
+        <springdoc.version>3.2.0</springdoc.version>
+        <therapi-javadoc.version>0.16.0</therapi-javadoc.version>
         <fastexcel.version>1.3.0</fastexcel.version>
-        <velocity.version>2.3</velocity.version>
-        <satoken.version>1.45.0</satoken.version>
-        <mybatis-plus.version>3.5.17</mybatis-plus.version>
+        <satoken.version>1.46.0</satoken.version>
+        <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
         <p6spy.version>3.9.1</p6spy.version>
-        <hutool.version>5.8.43</hutool.version>
-        <spring-boot-admin.version>4.1.2</spring-boot-admin.version>
-        <redisson.version>4.0.0</redisson.version>
+        <hutool.version>5.8.48</hutool.version>
+        <spring-boot-admin.version>4.1.5</spring-boot-admin.version>
+        <redisson.version>4.8.0</redisson.version>
         <lock4j.version>2.2.7</lock4j.version>
-        <dynamic-ds.version>4.5.0</dynamic-ds.version>
+        <dynamic-ds.version>4.6.0</dynamic-ds.version>
         <snailjob.version>1.9.0</snailjob.version>
-        <mapstruct-plus.version>1.5.2</mapstruct-plus.version>
+        <mapstruct-plus.version>1.5.3</mapstruct-plus.version>
         <mapstruct-plus.lombok.version>0.2.0</mapstruct-plus.lombok.version>
-        <lombok.version>1.18.46</lombok.version>
-        <bouncycastle.version>1.83</bouncycastle.version>
+        <lombok.version>1.18.48</lombok.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
         <justauth.version>1.16.7</justauth.version>
         <!-- IP地址解析 -->
-        <ip2region.version>3.3.4</ip2region.version>
+        <ip2region.version>3.3.8</ip2region.version>
         <!-- OSS 对象存储 -->
-        <aws.sdk.version>2.28.22</aws.sdk.version>
+        <aws.sdk.version>2.58.0</aws.sdk.version>
         <!-- SMS 短信服务 -->
         <sms4j.version>3.3.5</sms4j.version>
         <!-- 兼容旧版fastjson - 开发时间：2026-09-07 作者：chenweihua 安全加固：移除fastjson v1依赖，全部迁移到fastjson2 -->
         <!-- <fastjson.version>1.2.83</fastjson.version> -->
-        <!-- 增强D-ORM特性 -->
-        <anyline.version>8.7.3-20251210</anyline.version>
 
         <!-- FlowEngine 公共依赖 -->
-        <archunit.version>1.5.0</archunit.version>
-        <swagger-annotations.version>2.2.22</swagger-annotations.version>
+        <archunit.version>1.5.1</archunit.version>
+        <swagger-annotations.version>2.2.55</swagger-annotations.version>
         <testcontainers.version>1.20.6</testcontainers.version>
-        <resilience4j.version>2.3.0</resilience4j.version>
+        <resilience4j.version>2.4.0</resilience4j.version>
         <knife4j.version>4.5.0</knife4j.version>
-        <maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
+        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
 
         <!-- FlowEngine 扩展依赖 -->
-        <mapstruct.version>1.6.0</mapstruct.version>
+        <mapstruct.version>1.6.3</mapstruct.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
-        <sa-token-spring-boot4.version>1.45.0</sa-token-spring-boot4.version>
-        <zxing.version>3.5.3</zxing.version>
+        <sa-token-spring-boot4.version>1.46.0</sa-token-spring-boot4.version>
+        <zxing.version>3.5.4</zxing.version>
         <easyexcel.version>4.0.3</easyexcel.version>
-        <fastjson2.version>2.0.56</fastjson2.version>
+        <fastjson2.version>2.0.66</fastjson2.version>
         <rest-assured.version>5.5.0</rest-assured.version>
-        <aop.version>1.9.24</aop.version>
-        <owasp-sanitizer.version>20240325.1</owasp-sanitizer.version>
+        <aop.version>1.9.27</aop.version>
+        <owasp-sanitizer.version>20261110.1</owasp-sanitizer.version>
 
         <!-- Maven插件版本 -->
-        <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
-        <maven-war-plugin.version>3.4.0</maven-war-plugin.version>
-        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
+        <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+        <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
         <!-- 2026-09-07 陈伟华修改：启用单元测试，提升测试覆盖率 -->
         <skipTests>false</skipTests>
         <!--
@@ -84,13 +81,13 @@
                  与测试类统一补的 @Tag("local") 配套使用。
         -->
         <profiles.active>local</profiles.active>
-        <jacoco.version>0.8.11</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
 
         <!-- Caffeine 本地缓存版本 (Spring Boot BOM未包含，使用 ${caffeine.version} 引用) -->
-        <caffeine.version>3.1.8</caffeine.version>
-        <guava.version>33.6.0-jre</guava.version>
+        <caffeine.version>3.3.1</caffeine.version>
+        <guava.version>33.8.0-jre</guava.version>
         <flowable.version>8.0.0</flowable.version>
-        <sa-token-oauth2.version>1.45.0</sa-token-oauth2.version>
+        <sa-token-oauth2.version>1.46.0</sa-token-oauth2.version>
         <javax-annotation.version>1.3.2</javax-annotation.version>
     </properties>
 
@@ -245,13 +242,6 @@
                 <groupId>cn.idev.excel</groupId>
                 <artifactId>fastexcel</artifactId>
                 <version>${fastexcel.version}</version>
-            </dependency>
-
-            <!-- velocity模板引擎 -->
-            <dependency>
-                <groupId>org.apache.velocity</groupId>
-                <artifactId>velocity-engine-core</artifactId>
-                <version>${velocity.version}</version>
             </dependency>
 
             <!-- Sa-Token 整合 jwt -->
@@ -419,7 +409,7 @@
             </dependency>
             <dependency>
                 <groupId>io.github.resilience4j</groupId>
-                <artifactId>resilience4j-spring-boot3</artifactId>
+                <artifactId>resilience4j-spring-boot4</artifactId>
                 <version>${resilience4j.version}</version>
             </dependency>
             <dependency>
@@ -476,12 +466,7 @@
             <dependency>
                 <groupId>org.springframework.retry</groupId>
                 <artifactId>spring-retry</artifactId>
-                <version>2.0.12</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework</groupId>
-                <artifactId>spring-aspects</artifactId>
-                <version>6.2.0</version>
+                <version>2.0.13</version>
             </dependency>
             <dependency>
                 <groupId>org.aspectj</groupId>
@@ -1535,6 +1520,17 @@
         </dependencies>
     </dependencyManagement>
 
+    <dependencies>
+        <!-- surefire 按 @Tag 分组过滤（groups/excludedGroups）要求每个模块测试 classpath
+             都有 JUnit 引擎，否则无测试依赖的模块会报 "groups require JUnit" 直接失败。
+             版本由 spring-boot-dependencies BOM 管理，test 作用域不进产物。 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
     <modules>
         <!-- ========== FlowEngine 基础模块（必须最先编译） ========== -->
         <module>flowengine-common</module>
@@ -1671,7 +1667,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.11</version>
+                <version>${jacoco.version}</version>
                 <executions>
                     <execution>
                         <id>prepare-agent</id>

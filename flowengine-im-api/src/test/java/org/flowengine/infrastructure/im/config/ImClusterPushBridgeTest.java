@@ -41,8 +41,9 @@ class ImClusterPushBridgeTest {
 
     @BeforeEach
     void setUp() {
-        when(stringRedisTemplate.opsForSet()).thenReturn(setOperations);
-        when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
+        // lenient：onMessage 用例不经过 opsForSet / opsForValue
+        lenient().when(stringRedisTemplate.opsForSet()).thenReturn(setOperations);
+        lenient().when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
         bridge = new ImClusterPushBridge(stringRedisTemplate, connectionFactory);
     }
 

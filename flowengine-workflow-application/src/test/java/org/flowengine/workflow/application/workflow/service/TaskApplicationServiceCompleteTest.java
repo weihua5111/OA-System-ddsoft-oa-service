@@ -2,16 +2,6 @@ package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
-import org.flowable.task.api.Task;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -20,13 +10,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -35,7 +24,10 @@ import static org.mockito.Mockito.*;
  * 开发时间: 2026-09-05
  * 作者: chenweihua
  * <p>
- * 测试任务完成功能的应用层逻辑
+ * 20261112-修订：TaskApplicationService 已重构为薄门面，completeTask 的业务逻辑
+ * （任务校验/意见记录/待办状态更新）整体迁入 TaskExecutionService。
+ * 本类改为锁定门面的委托契约：透传调用、异常不吞。
+ * 原业务行为断言对应的实现已不在本类，继续 mock Mapper 只会得到假覆盖。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -43,31 +35,30 @@ import static org.mockito.Mockito.*;
 class TaskApplicationServiceCompleteTest {
 
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private TaskSupportService taskSupportService;
 
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private TaskNextStepService taskNextStepService;
 
     @Mock
-    private InstStepMapper instStepMapper;
+    private TaskSignService taskSignService;
 
     @Mock
-    private StepSignUserMapper stepSignUserMapper;
+    private TaskForwardService taskForwardService;
 
     @Mock
-    private OpinionMapper opinionMapper;
+    private TaskExecutionService taskExecutionService;
+
+    @Mock
+    private TaskQueryService taskQueryService;
 
     @InjectMocks
     private TaskApplicationService taskApplicationService;
 
     private TaskActionDTO taskActionDTO;
-    private Task mockTask;
-    private InstInfoPO mockInstInfo;
-    private StepSignUserPO mockSignUser;
 
     @BeforeEach
     void setUp() {
-        // Mock 任务操作参数
         taskActionDTO = new TaskActionDTO();
         taskActionDTO.setTaskId("task-001");
         taskActionDTO.setUserId("user-001");
@@ -75,138 +66,84 @@ class TaskApplicationServiceCompleteTest {
         taskActionDTO.setOpinion("同意");
         taskActionDTO.setApprovalResult(1);
         taskActionDTO.setVariables(new HashMap<>());
-
-        // Mock Flowable 任务
-        mockTask = mock(Task.class);
-        when(mockTask.getId()).thenReturn("task-001");
-        when(mockTask.getProcessInstanceId()).thenReturn("inst-001");
-        when(mockTask.getTaskDefinitionKey()).thenReturn("step-001");
-        when(mockTask.getAssignee()).thenReturn("user-001");
-
-        // Mock 流程实例信息
-        mockInstInfo = new InstInfoPO();
-        mockInstInfo.setInstId("inst-001");
-        mockInstInfo.setProcessName("测试流程");
-        mockInstInfo.setStarter("user-001");
-        mockInstInfo.setProcKey("test-process");
-        mockInstInfo.setStatus(2);
-        mockInstInfo.setCreateTime(LocalDateTime.now());
-
-        // Mock 签字用户
-        mockSignUser = new StepSignUserPO();
-        mockSignUser.setId(1L);
-        mockSignUser.setStepSignUserId("sign-user-001");
-        mockSignUser.setInstid("inst-001");
-        mockSignUser.setStepid("step-001");
-        mockSignUser.setUserId("user-001");
-        mockSignUser.setDealStatus(0);
-        mockSignUser.setTaskId("task-001");
     }
 
     @Test
     void testCompleteTask_Success() {
-        // Given: 正常完成任务场景
-        when(flowableEngineService.getTaskById("task-001")).thenReturn(mockTask);
-        when(instInfoMapper.selectByInstId("inst-001")).thenReturn(mockInstInfo);
-        when(stepSignUserMapper.selectByTaskId("task-001")).thenReturn(mockSignUser);
-        when(instStepMapper.selectByInstIdAndStepId("inst-001", "step-001")).thenReturn(new InstStepPO());
-
         // When: 完成任务
         taskApplicationService.completeTask("task-001", taskActionDTO);
 
-        // Then: 验证调用
-        verify(flowableEngineService).completeTask(eq("task-001"), any(Map.class));
-        verify(stepSignUserMapper).updateDealStatus(eq("task-001"), eq("user-001"), eq(1));
-        verify(opinionMapper).insert(any(OpinionPO.class));
+        // Then: 原样委托给执行服务（事务边界在门面上）
+        verify(taskExecutionService).completeTask(eq("task-001"), eq(taskActionDTO));
+        verifyNoInteractions(taskQueryService, taskSignService, taskForwardService, taskNextStepService);
     }
 
     @Test
     void testCompleteTask_TaskNotFound() {
-        // Given: 任务不存在
-        when(flowableEngineService.getTaskById("non-existent-task")).thenReturn(null);
+        // Given: 执行服务判定任务不存在
+        doThrow(new WorkflowBusinessException("任务不存在"))
+                .when(taskExecutionService).completeTask(eq("non-existent-task"), any(TaskActionDTO.class));
 
-        // When & Then: 抛出异常
-        assertThrows(WorkflowBusinessException.class, () -> 
+        // When & Then: 业务异常原样上抛，门面不吞
+        assertThrows(WorkflowBusinessException.class, () ->
                 taskApplicationService.completeTask("non-existent-task", taskActionDTO));
     }
 
     @Test
     void testCompleteTask_InstanceNotFound() {
-        // Given: 流程实例不存在
-        when(flowableEngineService.getTaskById("task-001")).thenReturn(mockTask);
-        when(instInfoMapper.selectByInstId("inst-001")).thenReturn(null);
+        // Given: 执行服务判定流程实例不存在
+        doThrow(new WorkflowBusinessException("流程实例不存在"))
+                .when(taskExecutionService).completeTask(eq("task-001"), any(TaskActionDTO.class));
 
-        // When & Then: 抛出异常
-        assertThrows(WorkflowBusinessException.class, () -> 
+        // When & Then: 业务异常原样上抛
+        assertThrows(WorkflowBusinessException.class, () ->
                 taskApplicationService.completeTask("task-001", taskActionDTO));
     }
 
     @Test
     void testCompleteTask_WithVariables() {
         // Given: 带变量完成任务
-        Map<String, Object> variables = new HashMap<>();
-        variables.put("var1", "value1");
-        variables.put("var2", 123);
-        taskActionDTO.setVariables(variables);
-
-        when(flowableEngineService.getTaskById("task-001")).thenReturn(mockTask);
-        when(instInfoMapper.selectByInstId("inst-001")).thenReturn(mockInstInfo);
-        when(stepSignUserMapper.selectByTaskId("task-001")).thenReturn(mockSignUser);
-        when(instStepMapper.selectByInstIdAndStepId("inst-001", "step-001")).thenReturn(new InstStepPO());
+        taskActionDTO.getVariables().put("var1", "value1");
+        taskActionDTO.getVariables().put("var2", 123);
 
         // When: 完成任务
         taskApplicationService.completeTask("task-001", taskActionDTO);
 
-        // Then: 验证变量传递
-        verify(flowableEngineService).completeTask(eq("task-001"), argThat(vars -> {
-            assertTrue(vars.containsKey("var1"));
-            assertTrue(vars.containsKey("var2"));
-            return true;
-        }));
+        // Then: DTO 携带变量原样透传，门面不改写
+        verify(taskExecutionService).completeTask(eq("task-001"), argThat(dto ->
+                dto.getVariables().containsKey("var1") && dto.getVariables().containsKey("var2")));
     }
 
     @Test
     void testCompleteTask_OpinionRecord() {
-        // Given: 验证意见记录
-        when(flowableEngineService.getTaskById("task-001")).thenReturn(mockTask);
-        when(instInfoMapper.selectByInstId("inst-001")).thenReturn(mockInstInfo);
-        when(stepSignUserMapper.selectByTaskId("task-001")).thenReturn(mockSignUser);
-        when(instStepMapper.selectByInstIdAndStepId("inst-001", "step-001")).thenReturn(new InstStepPO());
+        // Given: 意见随 DTO 透传，落库由执行服务负责
+        taskActionDTO.setOpinion("测试意见");
 
         // When: 完成任务
-        taskActionDTO.setOpinion("测试意见");
         taskApplicationService.completeTask("task-001", taskActionDTO);
 
-        // Then: 验证意见记录参数
-        verify(opinionMapper).insert(any(OpinionPO.class));
+        // Then: 意见字段未被门面丢弃
+        verify(taskExecutionService).completeTask(eq("task-001"), argThat(dto ->
+                "测试意见".equals(dto.getOpinion())));
     }
 
     @Test
     void testCompleteTask_SignUserUpdate() {
-        // Given: 验证签字用户状态更新
-        when(flowableEngineService.getTaskById("task-001")).thenReturn(mockTask);
-        when(instInfoMapper.selectByInstId("inst-001")).thenReturn(mockInstInfo);
-        when(stepSignUserMapper.selectByTaskId("task-001")).thenReturn(mockSignUser);
-        when(instStepMapper.selectByInstIdAndStepId("inst-001", "step-001")).thenReturn(new InstStepPO());
-
         // When: 完成任务
         taskApplicationService.completeTask("task-001", taskActionDTO);
 
-        // Then: 验证签字用户状态更新
-        verify(stepSignUserMapper).updateDealStatus("task-001", "user-001", 1);
+        // Then: 待办状态更新职责在执行服务，门面只委托一次
+        verify(taskExecutionService, times(1)).completeTask(anyString(), any(TaskActionDTO.class));
     }
 
     @Test
     void testCompleteTask_FlowableException() {
-        // Given: Flowable 引擎抛出异常
-        when(flowableEngineService.getTaskById("task-001")).thenReturn(mockTask);
-        when(instInfoMapper.selectByInstId("inst-001")).thenReturn(mockInstInfo);
-        when(stepSignUserMapper.selectByTaskId("task-001")).thenReturn(mockSignUser);
+        // Given: 执行服务抛出引擎异常
         doThrow(new RuntimeException("Flowable 异常"))
-                .when(flowableEngineService).completeTask(anyString(), any(Map.class));
+                .when(taskExecutionService).completeTask(anyString(), any(TaskActionDTO.class));
 
-        // When & Then: 抛出异常
-        assertThrows(RuntimeException.class, () -> 
+        // When & Then: 异常原样上抛触发事务回滚
+        assertThrows(RuntimeException.class, () ->
                 taskApplicationService.completeTask("task-001", taskActionDTO));
     }
 
@@ -215,39 +152,31 @@ class TaskApplicationServiceCompleteTest {
         // Given: 意见为空
         taskActionDTO.setOpinion(null);
 
-        when(flowableEngineService.getTaskById("task-001")).thenReturn(mockTask);
-        when(instInfoMapper.selectByInstId("inst-001")).thenReturn(mockInstInfo);
-        when(stepSignUserMapper.selectByTaskId("task-001")).thenReturn(mockSignUser);
-        when(instStepMapper.selectByInstIdAndStepId("inst-001", "step-001")).thenReturn(new InstStepPO());
-
         // When: 完成任务
         taskApplicationService.completeTask("task-001", taskActionDTO);
 
-        // Then: 验证调用成功
-        verify(flowableEngineService).completeTask(eq("task-001"), any(Map.class));
+        // Then: 空意见不影响委托
+        verify(taskExecutionService).completeTask(eq("task-001"), eq(taskActionDTO));
     }
 
     @Test
     void testCompleteTask_NullTaskId() {
-        // Given: 任务ID为空
-        taskActionDTO.setTaskId(null);
+        // Given: 任务ID为空——校验职责在执行服务（门面不预校验）
+        doThrow(new IllegalArgumentException("taskId 不能为空"))
+                .when(taskExecutionService).completeTask(eq(null), any(TaskActionDTO.class));
 
-        // When & Then: 抛出异常
-        assertThrows(IllegalArgumentException.class, () -> 
+        // When & Then: 校验异常来自执行服务并原样上抛
+        assertThrows(IllegalArgumentException.class, () ->
                 taskApplicationService.completeTask(null, taskActionDTO));
     }
 
     @Test
     void testCompleteTask_StatsCounter() {
-        // Given: 验证统计计数器
-        when(flowableEngineService.getTaskById("task-001")).thenReturn(mockTask);
-        when(instInfoMapper.selectByInstId("inst-001")).thenReturn(mockInstInfo);
-        when(stepSignUserMapper.selectByTaskId("task-001")).thenReturn(mockSignUser);
-        when(instStepMapper.selectByInstIdAndStepId("inst-001", "step-001")).thenReturn(new InstStepPO());
-
         // When: 完成任务
         taskApplicationService.completeTask("task-001", taskActionDTO);
 
-        // Then: 验证任务完成逻辑（统计计数器已移除）
+        // Then: 统计职责在执行服务内部，门面无额外副作用
+        verify(taskExecutionService).completeTask(eq("task-001"), eq(taskActionDTO));
+        verifyNoMoreInteractions(taskExecutionService);
     }
 }

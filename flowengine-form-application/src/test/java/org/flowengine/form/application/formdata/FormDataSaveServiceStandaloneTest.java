@@ -61,11 +61,25 @@ class FormDataSaveServiceStandaloneTest {
     @Mock
     private FormSubTableDataService subTableDataService;
 
+    @Mock
+    private FrmFieldRenameMapService renameMapService;
+
+    @Mock
+    private JdbcTemplateDdlExecutor ddlExecutor;
+
+    @Mock
+    private org.springframework.beans.factory.ObjectProvider<FormDataWriteGuard> writeGuard;
+
+    @org.mockito.Spy
+    private com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
     @InjectMocks
     private FormDataSaveService formDataSaveService;
 
     @BeforeEach
     void setUp() {
+        // 未部署 workflow 钩子时 getIfAvailable() 返回 null，按原逻辑放行
+        lenient().when(writeGuard.getIfAvailable()).thenReturn(null);
         // ⚠️ 不要 stub sanitizeFormKeyStatic：它是 static 方法，走真实实现即可
         //   （对 'fd_6' 是恒等映射）。用 when(tableManager.sanitizeFormKeyStatic(..))
         //   去 stub 静态方法会让 Mockito 抛 InvalidUseOfMatchers，
@@ -141,8 +155,13 @@ class FormDataSaveServiceStandaloneTest {
         Map<String, Object> written = captor.getValue();
 
         assertEquals("值", written.get("f_Fabc"), "前端 field 名应映射为 f_<field> 列");
-        // 🔴 动态表 tenant_id 是 VARCHAR(20)；写 0L 会报 invalid input syntax for type bigint
-        assertEquals("000000", written.get("tenant_id"));
+        // 🔴 动态表 tenant_id 是 VARCHAR(20)；写 0L 会报 invalid input syntax for type bigint。
+        // 20261018 M-7 后取真实租户号（与实现同口径）；纯单测无 Spring 上下文时可能为 null，
+        // 不变量是「只能是字符串或 null，绝不能是数值」
+        Object tenantId = written.get("tenant_id");
+        assertTrue(tenantId == null || tenantId instanceof String,
+            "tenant_id 必须是字符串（或无上下文时的 null），实际=" + tenantId);
+        assertEquals(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault(), tenantId);
         assertEquals("submitted", written.get("data_status"));
         assertEquals((short) 0, written.get("del_flag"));
     }

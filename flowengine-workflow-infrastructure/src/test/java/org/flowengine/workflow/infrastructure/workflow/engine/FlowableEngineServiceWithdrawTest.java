@@ -7,12 +7,15 @@ import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.IdentityService;
 import org.flowable.task.api.history.HistoricTaskInstance;
+import org.flowable.task.api.history.HistoricTaskInstanceQuery;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
+import org.flowable.task.api.TaskQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -42,13 +45,13 @@ import static org.mockito.Mockito.doNothing;
 @Tag("local")
 class FlowableEngineServiceWithdrawTest {
 
-    @Mock
+    @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private ProcessEngine processEngine;
 
     @Mock
     private RepositoryService repositoryService;
 
-    @Mock
+    @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private RuntimeService runtimeService;
 
     @Mock
@@ -63,25 +66,46 @@ class FlowableEngineServiceWithdrawTest {
     private ProcessInstance mockProcessInstance;
     private Task mockActiveTask;
     private HistoricTaskInstance mockHistoricTask;
+    private TaskQuery activeTaskQuery;
+    private TaskQuery restoredTaskQuery;
+    private HistoricTaskInstanceQuery historicTaskQuery;
 
     @BeforeEach
     void setUp() {
-        // Mock 流程实例
+        // Mock 流程实例（lenient：部分用例不使用这些公共 stub）
         mockProcessInstance = mock(ProcessInstance.class);
-        when(mockProcessInstance.getId()).thenReturn("test-inst-001");
-        when(mockProcessInstance.getProcessDefinitionId()).thenReturn("test-process:1:001");
+        lenient().when(mockProcessInstance.getId()).thenReturn("test-inst-001");
+        lenient().when(mockProcessInstance.getProcessDefinitionId()).thenReturn("test-process:1:001");
 
         // Mock 当前活动任务
         mockActiveTask = mock(Task.class);
-        when(mockActiveTask.getId()).thenReturn("active-task-001");
-        when(mockActiveTask.getProcessInstanceId()).thenReturn("test-inst-001");
+        lenient().when(mockActiveTask.getId()).thenReturn("active-task-001");
+        lenient().when(mockActiveTask.getProcessInstanceId()).thenReturn("test-inst-001");
 
         // Mock 历史任务
         mockHistoricTask = mock(HistoricTaskInstance.class);
-        when(mockHistoricTask.getId()).thenReturn("historic-task-001");
-        when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
-        when(mockHistoricTask.getAssignee()).thenReturn("user-001");
-        when(mockHistoricTask.getEndTime()).thenReturn(new java.util.Date());
+        lenient().when(mockHistoricTask.getId()).thenReturn("historic-task-001");
+        lenient().when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
+        lenient().when(mockHistoricTask.getAssignee()).thenReturn("user-001");
+        lenient().when(mockHistoricTask.getEndTime()).thenReturn(new java.util.Date());
+
+        // TaskQuery 流式 API 返回泛型 T，deep-stubs 无法推导，显式 mock 自返回链。
+        // 实现里两次 createTaskQuery：查活动任务（active）与查恢复任务（taskDefinitionKey），
+        // 用同一条 query mock 按调用方法分流到两个 list stub。
+        activeTaskQuery = mock(TaskQuery.class);
+        restoredTaskQuery = mock(TaskQuery.class);
+        lenient().when(activeTaskQuery.processInstanceId(anyString())).thenReturn(activeTaskQuery);
+        lenient().when(activeTaskQuery.active()).thenReturn(activeTaskQuery);
+        lenient().when(activeTaskQuery.taskDefinitionKey(anyString())).thenReturn(restoredTaskQuery);
+        lenient().when(taskService.createTaskQuery()).thenReturn(activeTaskQuery);
+
+        // HistoricTaskInstanceQuery 同为泛型流式 API，显式 mock 自返回链
+        historicTaskQuery = mock(HistoricTaskInstanceQuery.class);
+        lenient().when(historicTaskQuery.processInstanceId(anyString())).thenReturn(historicTaskQuery);
+        lenient().when(historicTaskQuery.finished()).thenReturn(historicTaskQuery);
+        lenient().when(historicTaskQuery.orderByHistoricTaskInstanceEndTime()).thenReturn(historicTaskQuery);
+        lenient().when(historicTaskQuery.desc()).thenReturn(historicTaskQuery);
+        lenient().when(processEngine.getHistoryService().createHistoricTaskInstanceQuery()).thenReturn(historicTaskQuery);
     }
 
     @Test
@@ -94,18 +118,9 @@ class FlowableEngineServiceWithdrawTest {
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .active()
-                .list()).thenReturn(Arrays.asList(mockActiveTask));
+        when(activeTaskQuery.list()).thenReturn(Arrays.asList(mockActiveTask));
 
-        when(processEngine.getHistoryService()
-                .createHistoricTaskInstanceQuery()
-                .processInstanceId("test-inst-001")
-                .finished()
-                .orderByHistoricTaskInstanceEndTime()
-                .desc()
-                .list()).thenReturn(Arrays.asList(mockHistoricTask));
+        when(historicTaskQuery.list()).thenReturn(Arrays.asList(mockHistoricTask));
 
         org.flowable.engine.runtime.ChangeActivityStateBuilder mockBuilder = 
                 mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class);
@@ -116,18 +131,16 @@ class FlowableEngineServiceWithdrawTest {
         when(mockBuilder.moveActivityIdTo("current-step", "previous-step")).thenReturn(mockBuilder);
         doNothing().when(mockBuilder).changeState();
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .taskDefinitionKey("previous-step")
-                .list()).thenReturn(new ArrayList<>());
+        when(restoredTaskQuery.list()).thenReturn(new ArrayList<>());
 
         // When: 执行撤回
         flowableEngineService.withdrawProcess("test-inst-001", "user-001", "测试撤回");
 
-        // Then: 验证调用
-        verify(runtimeService).createProcessInstanceQuery();
-        verify(taskService).createTaskQuery();
-        verify(processEngine).getHistoryService();
+        // Then: 验证调用（deep-stub 的 stub 链本身计入调用次数，用 atLeastOnce；
+        // createTaskQuery 查活动任务与恢复任务各一次）
+        verify(runtimeService, atLeastOnce()).createProcessInstanceQuery();
+        verify(taskService, atLeastOnce()).createTaskQuery();
+        verify(processEngine, atLeastOnce()).getHistoryService();
         verify(taskService).deleteTask("active-task-001", "撤回流程删除当前任务");
         
         // 验证动态节点迁移API调用正确 - 关键验证点
@@ -170,10 +183,7 @@ class FlowableEngineServiceWithdrawTest {
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .active()
-                .list()).thenReturn(new ArrayList<>());
+        when(activeTaskQuery.list()).thenReturn(new ArrayList<>());
 
         // When & Then: 抛出异常
         assertThrows(IllegalStateException.class, () -> 
@@ -187,18 +197,9 @@ class FlowableEngineServiceWithdrawTest {
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .active()
-                .list()).thenReturn(Arrays.asList(mockActiveTask));
+        when(activeTaskQuery.list()).thenReturn(Arrays.asList(mockActiveTask));
 
-        when(processEngine.getHistoryService()
-                .createHistoricTaskInstanceQuery()
-                .processInstanceId("test-inst-001")
-                .finished()
-                .orderByHistoricTaskInstanceEndTime()
-                .desc()
-                .list()).thenReturn(new ArrayList<>());
+        when(historicTaskQuery.list()).thenReturn(new ArrayList<>());
 
         // When & Then: 抛出异常
         assertThrows(IllegalStateException.class, () -> 
@@ -215,27 +216,15 @@ class FlowableEngineServiceWithdrawTest {
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .active()
-                .list()).thenReturn(Arrays.asList(mockActiveTask));
+        when(activeTaskQuery.list()).thenReturn(Arrays.asList(mockActiveTask));
 
-        when(processEngine.getHistoryService()
-                .createHistoricTaskInstanceQuery()
-                .processInstanceId("test-inst-001")
-                .finished()
-                .orderByHistoricTaskInstanceEndTime()
-                .desc()
-                .list()).thenReturn(Arrays.asList(mockHistoricTask));
+        when(historicTaskQuery.list()).thenReturn(Arrays.asList(mockHistoricTask));
 
         when(processEngine.getRuntimeService()
                 .createChangeActivityStateBuilder())
-                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class));
+                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class, RETURNS_DEEP_STUBS));
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .taskDefinitionKey("previous-step")
-                .list()).thenReturn(new ArrayList<>());
+        when(restoredTaskQuery.list()).thenReturn(new ArrayList<>());
 
         // When: 执行撤回，意见为空
         flowableEngineService.withdrawProcess("test-inst-001", "user-001", null);
@@ -249,36 +238,22 @@ class FlowableEngineServiceWithdrawTest {
         // Given: 多个活动任务
         Task mockActiveTask2 = mock(Task.class);
         when(mockActiveTask2.getId()).thenReturn("active-task-002");
-        when(mockActiveTask2.getProcessInstanceId()).thenReturn("test-inst-001");
         when(mockActiveTask.getTaskDefinitionKey()).thenReturn("current-step");
-        when(mockActiveTask2.getTaskDefinitionKey()).thenReturn("current-step");
         when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
 
         when(runtimeService.createProcessInstanceQuery()
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .active()
-                .list()).thenReturn(Arrays.asList(mockActiveTask, mockActiveTask2));
+        when(activeTaskQuery.list()).thenReturn(Arrays.asList(mockActiveTask, mockActiveTask2));
 
-        when(processEngine.getHistoryService()
-                .createHistoricTaskInstanceQuery()
-                .processInstanceId("test-inst-001")
-                .finished()
-                .orderByHistoricTaskInstanceEndTime()
-                .desc()
-                .list()).thenReturn(Arrays.asList(mockHistoricTask));
+        when(historicTaskQuery.list()).thenReturn(Arrays.asList(mockHistoricTask));
 
         when(processEngine.getRuntimeService()
                 .createChangeActivityStateBuilder())
-                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class));
+                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class, RETURNS_DEEP_STUBS));
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .taskDefinitionKey("previous-step")
-                .list()).thenReturn(new ArrayList<>());
+        when(restoredTaskQuery.list()).thenReturn(new ArrayList<>());
 
         // When: 执行撤回
         flowableEngineService.withdrawProcess("test-inst-001", "user-001", "测试撤回");
@@ -300,27 +275,15 @@ class FlowableEngineServiceWithdrawTest {
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .active()
-                .list()).thenReturn(Arrays.asList(mockActiveTask));
+        when(activeTaskQuery.list()).thenReturn(Arrays.asList(mockActiveTask));
 
-        when(processEngine.getHistoryService()
-                .createHistoricTaskInstanceQuery()
-                .processInstanceId("test-inst-001")
-                .finished()
-                .orderByHistoricTaskInstanceEndTime()
-                .desc()
-                .list()).thenReturn(Arrays.asList(mockHistoricTask));
+        when(historicTaskQuery.list()).thenReturn(Arrays.asList(mockHistoricTask));
 
         when(processEngine.getRuntimeService()
                 .createChangeActivityStateBuilder())
-                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class));
+                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class, RETURNS_DEEP_STUBS));
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .taskDefinitionKey("previous-step")
-                .list()).thenReturn(Arrays.asList(mockRestoredTask));
+        when(restoredTaskQuery.list()).thenReturn(Arrays.asList(mockRestoredTask));
 
         // When: 执行撤回
         flowableEngineService.withdrawProcess("test-inst-001", "user-001", "测试撤回");
@@ -340,27 +303,15 @@ class FlowableEngineServiceWithdrawTest {
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .active()
-                .list()).thenReturn(Arrays.asList(mockActiveTask));
+        when(activeTaskQuery.list()).thenReturn(Arrays.asList(mockActiveTask));
 
-        when(processEngine.getHistoryService()
-                .createHistoricTaskInstanceQuery()
-                .processInstanceId("test-inst-001")
-                .finished()
-                .orderByHistoricTaskInstanceEndTime()
-                .desc()
-                .list()).thenReturn(Arrays.asList(mockHistoricTask));
+        when(historicTaskQuery.list()).thenReturn(Arrays.asList(mockHistoricTask));
 
         when(processEngine.getRuntimeService()
                 .createChangeActivityStateBuilder())
-                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class));
+                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class, RETURNS_DEEP_STUBS));
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .taskDefinitionKey("previous-step")
-                .list()).thenReturn(new ArrayList<>());
+        when(restoredTaskQuery.list()).thenReturn(new ArrayList<>());
 
         // When: 执行撤回
         flowableEngineService.withdrawProcess("test-inst-001", "user-001", "测试撤回");
@@ -379,18 +330,9 @@ class FlowableEngineServiceWithdrawTest {
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
 
-        when(taskService.createTaskQuery()
-                .processInstanceId("test-inst-001")
-                .active()
-                .list()).thenReturn(Arrays.asList(mockActiveTask));
+        when(activeTaskQuery.list()).thenReturn(Arrays.asList(mockActiveTask));
 
-        when(processEngine.getHistoryService()
-                .createHistoricTaskInstanceQuery()
-                .processInstanceId("test-inst-001")
-                .finished()
-                .orderByHistoricTaskInstanceEndTime()
-                .desc()
-                .list()).thenReturn(Arrays.asList(mockHistoricTask));
+        when(historicTaskQuery.list()).thenReturn(Arrays.asList(mockHistoricTask));
 
         // When & Then: 抛出异常
         assertThrows(IllegalStateException.class, () ->

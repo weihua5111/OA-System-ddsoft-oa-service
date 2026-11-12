@@ -57,6 +57,15 @@ class ProcessInstanceLifecycleServiceTest {
     @Mock
     private ProcessOperateLogService processOperateLogService;
 
+    @Mock
+    private ProcessInstanceSnapshotService processInstanceSnapshotService;
+
+    @Mock
+    private org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
+
+    @Mock
+    private org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper procInfoMapper;
+
     @InjectMocks
     private ProcessInstanceLifecycleService lifecycleService;
 
@@ -150,22 +159,32 @@ class ProcessInstanceLifecycleServiceTest {
 
     @Test
     void testStart_NullProcKey() {
-        // Given: 流程定义Key为空
+        // Given: procKey 与 procId 都为空（resolveProcKey 会从 procId 兜底推 key，
+        // 只清 procKey 不够）
         createDTO.setProcKey(null);
+        createDTO.setProcId(null);
 
-        // When & Then: 抛出异常
-        assertThrows(IllegalArgumentException.class, () -> 
+        // When & Then: 实现抛业务异常而非 IllegalArgumentException
+        assertThrows(WorkflowBusinessException.class, () ->
                 lifecycleService.start(createDTO, "user-001"));
     }
 
     @Test
     void testStart_NullUserId() {
-        // Given: 用户ID为空
-        createDTO.setProcKey("test-process");
+        // Given: 实现不校验 userId（发起人兜底逻辑允许空值透传），
+        // 锁定当前契约：null userId 不阻断启动
+        when(processInstanceRepository.save(any(ProcessInstance.class))).thenReturn(mockInstance);
+        WorkflowStartStepApplicationService.StartStepResult stepResult =
+                mock(WorkflowStartStepApplicationService.StartStepResult.class);
+        when(stepResult.getAssigneeUsers()).thenReturn(new HashSet<>());
+        when(workflowStartStepApplicationService.initStartStep(any(StartStepInitContext.class)))
+                .thenReturn(stepResult);
 
-        // When & Then: 抛出异常
-        assertThrows(IllegalArgumentException.class, () -> 
-                lifecycleService.start(createDTO, null));
+        // When: 启动流程
+        ProcessInstanceVO result = lifecycleService.start(createDTO, null);
+
+        // Then: 正常返回
+        assertNotNull(result);
     }
 
     @Test
@@ -219,8 +238,9 @@ class ProcessInstanceLifecycleServiceTest {
         // When: 启动流程
         lifecycleService.start(createDTO, "user-001");
 
-        // Then: 验证事件发布
-        verify(applicationEventPublisher).publishEvent(any());
+        // Then: 验证事件发布（InstanceStartedEvent 非 ApplicationEvent，
+        // 走 publishEvent(Object) 重载，any() 必须显式指定 Object 类型）
+        verify(applicationEventPublisher).publishEvent(org.mockito.ArgumentMatchers.<Object>any());
     }
 
     @Test

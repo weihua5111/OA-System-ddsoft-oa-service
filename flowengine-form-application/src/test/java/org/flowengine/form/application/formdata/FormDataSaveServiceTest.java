@@ -56,6 +56,18 @@ class FormDataSaveServiceTest {
     @Mock
     private FormSubTableDataService subTableDataService;
 
+    @Mock
+    private FrmFieldRenameMapService renameMapService;
+
+    @Mock
+    private JdbcTemplateDdlExecutor ddlExecutor;
+
+    @Mock
+    private org.springframework.beans.factory.ObjectProvider<FormDataWriteGuard> writeGuard;
+
+    @org.mockito.Spy
+    private com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
     @InjectMocks
     private FormDataSaveService formDataSaveService;
 
@@ -63,6 +75,8 @@ class FormDataSaveServiceTest {
 
     @BeforeEach
     void setUp() {
+        // 未部署 workflow 钩子时 getIfAvailable() 返回 null，按原逻辑放行
+        lenient().when(writeGuard.getIfAvailable()).thenReturn(null);
         testData = new HashMap<>();
         testData.put("name", "测试名称");
         testData.put("age", 25);

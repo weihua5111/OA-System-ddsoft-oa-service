@@ -80,8 +80,13 @@ public class ProcessInstanceDisplayService {
             timeline.add(item);
         }
 
-        // 添加结束节点
-        if (!ProcessInstance.STATUS_RUNNING.equals(instance.getStatus())) {
+        // 添加结束节点。仓储回转的 status 是数字串（1=申请中 2=执行中，
+        // 与 ProcessInstanceManagementInfraService 对齐），领域语义常量是 "RUNNING"，
+        // 两套口径都要认，否则运行中实例会被误加「流程结束」节点。
+        String status = instance.getStatus();
+        boolean active = "1".equals(status) || "2".equals(status)
+                || ProcessInstance.STATUS_RUNNING.equals(status);
+        if (!active) {
             Map<String, Object> end = new HashMap<>();
             end.put("type", "end");
             end.put("time", instance.getEndTime());

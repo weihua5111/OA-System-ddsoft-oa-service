@@ -92,14 +92,18 @@ class StepSettingQueryApplicationServiceTest {
     }
 
     @Test
-    @DisplayName("getOne：未命中抛 STEP_SETTING_NOT_FOUND（HTTP 404）")
+    @DisplayName("getOne：未命中返回空 VO（20261105 起不再抛 404，未配置是正常空态）")
     void getOne_missThrowsNotFound() {
         when(repository.findOne(MODEL, VER, STEP)).thenReturn(Optional.empty());
 
-        WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
-                () -> service.getOne(MODEL, VER, STEP));
+        StepSettingVO vo = service.getOne(MODEL, VER, STEP);
 
-        assertEquals("STEP_SETTING_NOT_FOUND", ex.getErrorCode());
+        // 空 VO 只回填三元组标识，业务列保持 null，前端据此走 insert 分支
+        assertNotNull(vo);
+        assertEquals(MODEL, vo.getModelId());
+        assertEquals(VER, vo.getVersion());
+        assertEquals(STEP, vo.getStepId());
+        assertNull(vo.getEtag());
     }
 
     @Test
@@ -191,12 +195,13 @@ class StepSettingQueryApplicationServiceTest {
     }
 
     @Test
-    @DisplayName("C1：未命中且库中也没有 → 抛 404，且不写负缓存")
+    @DisplayName("C1：未命中且库中也没有 → 返回空 VO，且不写负缓存")
     void getOne_cacheMissAndDbMissDoesNotWriteNegativeCache() {
         when(cacheService.get(MODEL, VER, STEP)).thenReturn(null);
         when(repository.findOne(MODEL, VER, STEP)).thenReturn(Optional.empty());
 
-        assertThrows(WorkflowBusinessException.class, () -> service.getOne(MODEL, VER, STEP));
+        StepSettingVO vo = service.getOne(MODEL, VER, STEP);
+        assertNotNull(vo);
         verify(cacheService, never()).put(anyString(), anyInt(), anyString(), any());
     }
 

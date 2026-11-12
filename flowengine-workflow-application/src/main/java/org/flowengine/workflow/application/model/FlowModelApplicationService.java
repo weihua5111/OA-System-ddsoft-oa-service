@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.model;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.workflow.application.model.converter.ModelBusinessFieldConverter;
+import org.flowengine.workflow.application.workflow.converter.ModelBusinessFieldConverter;
 import org.flowengine.workflow.application.model.dto.FlowCategoryDTO;
 import org.flowengine.workflow.application.model.dto.FlowModelDTO;
 import org.flowengine.workflow.application.model.dto.FlowModelVersionDTO;

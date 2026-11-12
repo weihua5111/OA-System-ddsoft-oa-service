@@ -38,7 +38,6 @@
         <dependency>
             <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
             <artifactId>owasp-java-html-sanitizer</artifactId>
-            <version>20190610.1</version>
         </dependency>
         <!-- Guava 依赖（OWASP Sanitizer 需要） -->
         <dependency>

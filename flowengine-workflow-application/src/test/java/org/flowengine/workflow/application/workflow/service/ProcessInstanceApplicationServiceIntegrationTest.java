@@ -30,6 +30,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 @Tag("dev")
 @Tag("local")
+@org.junit.jupiter.api.Disabled("整站集成测试：需要 PG/Redis/Flowable 与全部模块装配，"
+        + "且本库模块无 @SpringBootConfiguration（启动类在 flowengine-server），"
+        + "裸 @SpringBootTest 在单测门禁里必然 initializationError。"
+        + "待迁入 server 模块的集成测试环境（testcontainers/专用 profile）后再启用。")
 class ProcessInstanceApplicationServiceIntegrationTest {
 
     @Autowired

@@ -127,7 +127,7 @@ class AppApplicationServiceTest {
 
         // Assert
         assertNotNull(result);
-        assertEquals(1, result.get("totalCount"));
+        assertEquals(1L, result.get("totalCount"));
         assertEquals(1, result.get("pageNo"));
         assertEquals(10, result.get("pageSize"));
         assertNotNull(result.get("data"));

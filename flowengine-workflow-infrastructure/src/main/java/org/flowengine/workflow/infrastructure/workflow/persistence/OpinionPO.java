@@ -59,7 +59,8 @@ public class OpinionPO {
      * 例：setOpinionTypeStr("reject") → opinionType = 4
      */
     public void setOpinionTypeStr(String typeCode) {
-        this.opinionType = TYPE_CODE_TO_INT.getOrDefault(typeCode, 0);
+        // ConcurrentHashMap 不允许 null key，getOrDefault(null, ..) 会 NPE；null 按未知代码落 0
+        this.opinionType = typeCode == null ? 0 : TYPE_CODE_TO_INT.getOrDefault(typeCode, 0);
     }
 
     /**
@@ -99,7 +100,8 @@ public class OpinionPO {
     }
 
     public void setApprovalResultStr(String resultCode) {
-        this.approvalResult = RESULT_CODE_TO_INT.getOrDefault(resultCode, 0);
+        // 同 setOpinionTypeStr：ConcurrentHashMap 不允许 null key
+        this.approvalResult = resultCode == null ? 0 : RESULT_CODE_TO_INT.getOrDefault(resultCode, 0);
     }
 
     public String getApprovalResultStr() {

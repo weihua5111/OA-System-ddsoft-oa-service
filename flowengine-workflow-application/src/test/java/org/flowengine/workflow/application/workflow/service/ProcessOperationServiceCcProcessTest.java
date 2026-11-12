@@ -79,6 +79,9 @@ class ProcessOperationServiceCcProcessTest {
     private FlowableEngineService flowableEngineService;
 
     @Mock
+    private TaskSupportService taskSupportService;
+
+    @Mock
     private InstInfoMapper instInfoMapper;
 
     @Mock
@@ -101,6 +104,13 @@ class ProcessOperationServiceCcProcessTest {
 
     @InjectMocks
     private ProcessOperationService service;
+
+    @org.junit.jupiter.api.BeforeEach
+    void setUp() {
+        // 20261017-R2B：抄送发起人取登录态而非 DTO.fromUserId，
+        // 这里让登录态与 DTO 一致，字段对齐断言继续有效
+        org.mockito.Mockito.lenient().when(taskSupportService.resolveLoginUserId()).thenReturn(FROM_USER);
+    }
 
     private static ProcessCCDTO dto(List<String> toUserIds) {
         ProcessCCDTO dto = new ProcessCCDTO();

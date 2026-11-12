@@ -88,11 +88,22 @@ class FlowLedgerDataServiceQueryTest {
 
     private void givenApiDataSource() {
         when(config.getDataSourceType()).thenReturn(2);
-        when(config.getDataSource()).thenReturn("http://127.0.0.1:1/api/data");
+        // SEC-29-02 后实现先过 SsrfGuard：回环地址会被拒，必须用可解析的公网主机
+        when(config.getDataSource()).thenReturn("http://example.com/api/data");
         when(config.getFieldMapping()).thenReturn(null);
         // 2026-10-16：台账配置按 (flow_id, proc_version) 隔离后，运行时不再固定取 V1，
         // 改为 findByFlowIdList 取该流程下 proc_version 最大的一行，故桩也随之调整。
         when(configRepository.findByFlowIdList("proc-1")).thenReturn(List.of(config));
+    }
+
+    /** SEC-29-02 后的响应契约：状态码 2xx + bodyStream 有界读取。 */
+    private void givenOkResponse(HttpRequest fakeRequest, HttpResponse fakeResponse, String body) {
+        when(fakeRequest.timeout(org.mockito.ArgumentMatchers.anyInt())).thenReturn(fakeRequest);
+        when(fakeRequest.setFollowRedirects(false)).thenReturn(fakeRequest);
+        when(fakeRequest.execute()).thenReturn(fakeResponse);
+        when(fakeResponse.getStatus()).thenReturn(200);
+        when(fakeResponse.bodyStream()).thenReturn(
+                new java.io.ByteArrayInputStream(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     @Test
@@ -102,9 +113,7 @@ class FlowLedgerDataServiceQueryTest {
 
         HttpRequest fakeRequest = mock(HttpRequest.class);
         HttpResponse fakeResponse = mock(HttpResponse.class);
-        when(fakeRequest.timeout(org.mockito.ArgumentMatchers.anyInt())).thenReturn(fakeRequest);
-        when(fakeRequest.execute()).thenReturn(fakeResponse);
-        when(fakeResponse.body()).thenReturn("{\"list\":[{\"a\":1}]}");
+        givenOkResponse(fakeRequest, fakeResponse, "{\"list\":[{\"a\":1}]}");
 
         try (MockedStatic<HttpRequest> http = mockStatic(HttpRequest.class)) {
             http.when(() -> HttpRequest.get(anyString())).thenReturn(fakeRequest);
@@ -128,9 +137,7 @@ class FlowLedgerDataServiceQueryTest {
 
         HttpRequest fakeRequest = mock(HttpRequest.class);
         HttpResponse fakeResponse = mock(HttpResponse.class);
-        when(fakeRequest.timeout(org.mockito.ArgumentMatchers.anyInt())).thenReturn(fakeRequest);
-        when(fakeRequest.execute()).thenReturn(fakeResponse);
-        when(fakeResponse.body()).thenReturn("{\"list\":[{\"a\":1},{\"a\":2}]}");
+        givenOkResponse(fakeRequest, fakeResponse, "{\"list\":[{\"a\":1},{\"a\":2}]}");
 
         try (MockedStatic<HttpRequest> http = mockStatic(HttpRequest.class)) {
             http.when(() -> HttpRequest.get(anyString())).thenReturn(fakeRequest);
@@ -149,6 +156,7 @@ class FlowLedgerDataServiceQueryTest {
 
         HttpRequest fakeRequest = mock(HttpRequest.class);
         when(fakeRequest.timeout(org.mockito.ArgumentMatchers.anyInt())).thenReturn(fakeRequest);
+        when(fakeRequest.setFollowRedirects(false)).thenReturn(fakeRequest);
         when(fakeRequest.execute()).thenThrow(new RuntimeException(new SocketTimeoutException("read timed out")));
 
         try (MockedStatic<HttpRequest> http = mockStatic(HttpRequest.class)) {

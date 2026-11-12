@@ -92,7 +92,10 @@ import javax.sql.DataSource;
         // Redisson：它的自动配置会在启动期连 Redis（实测本机 6379 需 NOAUTH 认证）⇒ 连接失败即崩。
         // A14 只验「advisory lock 能否串行化建表」，用的是 PG 会话锁，与 Redis 无关，两个版本类都排掉。
         org.redisson.spring.starter.RedissonAutoConfigurationV2.class,
-        org.redisson.spring.starter.RedissonAutoConfigurationV4.class
+        org.redisson.spring.starter.RedissonAutoConfigurationV4.class,
+        // common-security 的 Sa-Token 装配：构造依赖 UserPresenceService 等整站 Bean，
+        // 建表切片用不到鉴权，按类排掉（与上面 ResourcesConfig 同理）。
+        org.flowengine.common.security.config.SecurityConfig.class
 })
 @ComponentScan(
         // 只扫本模块真正需要的两个包：application（服务）与 infrastructure（适配器/Mapper）

@@ -57,7 +57,9 @@ class ProcessInstanceDisplayServiceTest {
                 .processDefinitionKey("test-process")
                 .name("测试流程")
                 .startUserId("user-001")
-                .status(ProcessInstance.STATUS_RUNNING)
+                // 仓储回转的领域对象 status 是数字串（2=执行中，与 InstInfoPO 一致），
+                // 不是领域语义常量 "RUNNING"——转换器按 Integer.parseInt 解析
+                .status("2")
                 .startTime(LocalDateTime.now())
                 .urgency("general")
                 .build();

@@ -207,7 +207,8 @@ class FrmFieldRenameMapServiceTest {
         assertEquals("Fold", saved.getOldField());
         assertEquals("f_Fold", saved.getOldDbColumn(), "冗余快照历史列名");
         assertEquals(2, saved.getOldVersion(), "未传版本时应从 table_id 反查");
-        assertEquals("000000", saved.getTenantId());
+        // 20261018 M-7 后取真实租户号，与实现同口径（纯单测无 Spring 上下文时可能为 null）
+        assertEquals(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault(), saved.getTenantId());
         verify(renameMapMapper).insert(any(FrmFieldRenameMapPO.class));
     }
 

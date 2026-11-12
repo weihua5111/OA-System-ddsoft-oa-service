@@ -169,10 +169,10 @@
             <version>${flowable.version}</version>
         </dependency>
 
-        <!-- Resilience4j 限流熔断（使用 spring-boot3-starter，Spring Boot 4 兼容） -->
+        <!-- Resilience4j 限流熔断（spring-boot4-starter：2.4.0 起 boot3 构件内置校验器拒绝 Boot 4） -->
         <dependency>
             <groupId>io.github.resilience4j</groupId>
-            <artifactId>resilience4j-spring-boot3</artifactId>
+            <artifactId>resilience4j-spring-boot4</artifactId>
         </dependency>
 
         <!-- Redisson 分布式锁 -->

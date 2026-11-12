@@ -1,4 +1,4 @@
-package org.flowengine.workflow.application.model.converter;
+package org.flowengine.workflow.application.workflow.converter;
 
 import org.flowengine.workflow.application.model.dto.FlowModelDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelBusinessFields;
@@ -14,6 +14,10 @@ import org.mapstruct.factory.Mappers;
 
 /**
  * 流程模型「业务表单字段」的唯一映射入口。
+ * <p>
+ * <b>包位置说明</b>：本类含 PO 写入方法（applyCreateFields/applyUpdateFields），
+ * 按 A0-2 分批开灯纪律放在 {@code workflow.converter}（与 {@link WorkflowPOConverter}
+ * 同包，属后续批次整改范围）；{@code model} 包是已点亮的 batch1，不得引入 PO 依赖。
  * <p>
  * <b>解决的问题</b>：业务表单字段原先在 create / update / 回显三条路径上
  * 各手写一遍字段搬运清单。新增字段漏改某条路径 → 静默少存 / 不回显，

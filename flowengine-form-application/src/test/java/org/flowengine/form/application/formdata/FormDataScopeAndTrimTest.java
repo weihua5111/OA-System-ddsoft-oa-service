@@ -53,30 +53,31 @@ class FormDataScopeAndTrimTest {
     // ===================== F7.3 四档 scope =====================
 
     @Test
-    @DisplayName("scope=ALL: 不附加任何条件")
+    @DisplayName("scope=ALL: 只附加租户隔离条件，不附加业务范围条件")
     void scopeAllNoCondition() {
         List<String> where = new ArrayList<>();
         List<Object> args = new ArrayList<>();
         queryService.appendScopeCondition(where, args, FormDataScopeFilter.all());
 
-        // 🔴 ALL 若被附加条件，等于把"全公司可见"降级；若条件里出现空 IN()，等于全公司可见两次
-        assertTrue(where.isEmpty(), "ALL 不应附加条件，实际=" + where);
-        assertTrue(args.isEmpty());
+        // 🔴 ALL 若被附加业务条件，等于把"全公司可见"降级；租户隔离条件必须恒在
+        assertEquals(List.of("tenant_id = ?"), where, "ALL 只应有租户隔离条件，实际=" + where);
+        assertEquals(java.util.Arrays.asList(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault()), args);
     }
 
     @Test
-    @DisplayName("scope=DEPT: dept_id IN (可见部门白名单)")
+    @DisplayName("scope=DEPT: 租户隔离 + dept_id IN (可见部门白名单)")
     void scopeDeptFiltersByDept() {
         List<String> where = new ArrayList<>();
         List<Object> args = new ArrayList<>();
         queryService.appendScopeCondition(where, args,
             FormDataScopeFilter.dept(List.of("100", "101"), 1L, "alice"));
 
-        assertEquals(1, where.size());
-        assertTrue(where.get(0).startsWith("dept_id IN ("), "实际=" + where.get(0));
+        assertEquals(2, where.size());
+        assertEquals("tenant_id = ?", where.get(0));
+        assertTrue(where.get(1).startsWith("dept_id IN ("), "实际=" + where.get(1));
         // 占位符个数必须与部门数一致，少一个就少过滤一个部门
-        assertEquals(2, where.get(0).split("\\?").length - 1);
-        assertEquals(List.of("100", "101"), args);
+        assertEquals(2, where.get(1).split("\\?").length - 1);
+        assertEquals(java.util.Arrays.asList(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault(), "100", "101"), args);
     }
 
     @Test
@@ -88,22 +89,24 @@ class FormDataScopeAndTrimTest {
             FormDataScopeEnum.DEPT_AND_CHILD, List.of("100", "102", "103"), 1L, "alice");
         queryService.appendScopeCondition(where, args, filter);
 
-        assertEquals(1, where.size());
-        assertTrue(where.get(0).startsWith("dept_id IN ("));
-        assertEquals(3, args.size(), "本部门 + 2 个下级");
+        assertEquals(2, where.size());
+        assertEquals("tenant_id = ?", where.get(0));
+        assertTrue(where.get(1).startsWith("dept_id IN ("));
+        assertEquals(4, args.size(), "租户 + 本部门 + 2 个下级");
     }
 
     @Test
-    @DisplayName("scope=SELF: starter = 当前用户名")
+    @DisplayName("scope=SELF: 租户隔离 + starter = 当前用户名")
     void scopeSelfFiltersByStarter() {
         List<String> where = new ArrayList<>();
         List<Object> args = new ArrayList<>();
         queryService.appendScopeCondition(where, args,
             FormDataScopeFilter.self(1L, "alice"));
 
-        assertEquals(1, where.size());
-        assertEquals("starter = ?", where.get(0));
-        assertEquals(List.of("alice"), args);
+        assertEquals(2, where.size());
+        assertEquals("tenant_id = ?", where.get(0));
+        assertEquals("starter = ?", where.get(1));
+        assertEquals(java.util.Arrays.asList(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault(), "alice"), args);
     }
 
     @Test
@@ -146,9 +149,9 @@ class FormDataScopeAndTrimTest {
         queryService.appendScopeCondition(where, args,
             new FormDataScopeFilter(FormDataScopeEnum.SELF, List.of(), 1L, null));
 
-        assertEquals(List.of("1 = 0"), where,
+        assertEquals(List.of("tenant_id = ?", "1 = 0"), where,
             "🔴 不能因为匹配不上就放行：那等于把 SELF 档位变成全公司可见");
-        assertTrue(args.isEmpty());
+        assertEquals(1, args.size(), "只有租户参数，无业务参数");
     }
 
     @Test

@@ -3,7 +3,7 @@ import org.flowengine.workflow.domain.model.definition.StepSetting;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.model.FlowModelApplicationService;
-import org.flowengine.workflow.application.model.converter.ModelBusinessFieldConverter;
+import org.flowengine.workflow.application.workflow.converter.ModelBusinessFieldConverter;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.ModelCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelUpdateDTO;

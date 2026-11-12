@@ -34,7 +34,8 @@ class ImIdempotencyServiceTest {
 
     @BeforeEach
     void setUp() {
-        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        // lenient：空 key / release / generateKey 用例不经过 opsForValue
+        lenient().when(redisTemplate.opsForValue()).thenReturn(valueOperations);
         service = new ImIdempotencyService(redisTemplate);
     }
 

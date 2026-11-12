@@ -104,7 +104,8 @@ class ProcessInstanceDraftServiceTest {
 
         when(processInstanceRepository.findByProcKey("test-process")).thenReturn(Optional.of(testInstance));
         when(flowableEngineGateway.generateInstId()).thenReturn("new-inst-001");
-        when(serialNumberApplicationService.generateSerialNumber(anyString(), anyString())).thenReturn("SN-001");
+        // procId 在夹具里为 null，anyString() 不匹配 null，用 any()
+        when(serialNumberApplicationService.generateSerialNumber(any(), anyString())).thenReturn("SN-001");
         when(instInfoRepository.insert(any(InstInfo.class))).thenReturn(1);
         when(flowableEngineGateway.setVariable(anyString(), anyString(), any())).thenReturn(true);
 

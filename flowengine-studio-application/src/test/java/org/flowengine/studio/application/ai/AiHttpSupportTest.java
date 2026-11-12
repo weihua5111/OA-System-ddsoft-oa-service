@@ -36,6 +36,7 @@ class AiHttpSupportTest {
     @Test
     void normalizesBaseUrlTrailingSlash() {
         assertEquals("https://api.openai.com/v1", AiHttpSupport.normalizeBaseUrl("https://api.openai.com/v1/", ""));
-        assertEquals("https://fallback", AiHttpSupport.normalizeBaseUrl("", "https://fallback/"));
+        // SSRF 守卫（20261018）要求主机可 DNS 解析，fallback 用真实公网域名
+        assertEquals("https://example.com", AiHttpSupport.normalizeBaseUrl("", "https://example.com/"));
     }
 }

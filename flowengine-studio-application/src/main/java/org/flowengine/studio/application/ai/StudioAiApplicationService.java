@@ -293,7 +293,11 @@ public class StudioAiApplicationService {
                     throw new IllegalArgumentException("节点层级存在环");
                 }
                 String current = cursor;
-                cursor = nodes.stream().filter(n -> n.id().equals(current)).map(AiGeneratedNode::parentId).findFirst().orElse(null);
+                // 不能 .map(parentId).findFirst()：父节点是根节点时 parentId 为 null，
+                // Stream.findFirst 遇 null 元素直接 NPE，任何嵌套节点都会校验失败
+                AiGeneratedNode parent = nodes.stream()
+                        .filter(n -> n.id().equals(current)).findFirst().orElse(null);
+                cursor = parent == null ? null : parent.parentId();
             }
         }
     }
