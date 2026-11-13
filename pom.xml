@@ -288,6 +288,16 @@
                 <version>${mybatis-plus.version}</version>
             </dependency>
 
+            <!-- 20261113：jsqlparser 5.4 对普通 SELECT 列清单存在解析回归（TenantLineInnerInterceptor
+                 抛 ParseException，fe_app 等查询 500）。实测同一条 SQL 5.2/5.0/4.9 均解析通过、仅 5.4 失败。
+                 钉回 5.2（同属 5.x API，兼容 mybatis-plus-jsqlparser-common 与 mybatis-plus-join），
+                 覆盖 mybatis-plus-jsqlparser 传递引入的 5.4。 -->
+            <dependency>
+                <groupId>com.github.jsqlparser</groupId>
+                <artifactId>jsqlparser</artifactId>
+                <version>5.2</version>
+            </dependency>
+
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-annotation</artifactId>
