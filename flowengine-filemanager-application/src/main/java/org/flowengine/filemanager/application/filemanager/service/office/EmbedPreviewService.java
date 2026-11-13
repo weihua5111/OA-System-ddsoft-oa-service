@@ -8,6 +8,7 @@ import org.flowengine.filemanager.config.OnlyOfficeProperties;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.SsrfGuard;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -246,7 +247,13 @@ public class EmbedPreviewService {
         if (StrUtil.isNotBlank(properties.getFileDownloadUrl())) {
             return properties.getFileDownloadUrl() + "?authType=1&userId=" + request.getUserId();
         }
-        return request.getFileUrl();
+        // 安全加固（20261113 审计 P1-12）：未配置 file-download-url 时回退用户 fileUrl，
+        // 该地址会被 DS 回源抓取，过通用 SSRF 守卫防任意地址探测。
+        String fileUrl = request.getFileUrl();
+        if (StrUtil.isNotBlank(fileUrl)) {
+            SsrfGuard.assertUrlAllowed(fileUrl);
+        }
+        return fileUrl;
     }
 
     /**

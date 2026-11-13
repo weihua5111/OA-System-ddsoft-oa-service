@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeConversionDTO.*;
 import org.flowengine.filemanager.config.OnlyOfficeProperties;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.SsrfGuard;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 import org.springframework.http.*;
@@ -16,6 +17,7 @@ import org.springframework.web.client.RestTemplate;
 import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -280,6 +282,8 @@ public class OfficeConversionService {
         }
 
         try {
+            // 安全加固（20261113 审计 P1-12）：resultUrl 来自 DS 响应，回源抓取前锚定到 DS 主机防 SSRF
+            assertResultUrlAllowed(result.getConvertedFileUrl());
             return restTemplate.getForObject(URI.create(result.getConvertedFileUrl()), byte[].class);
         } catch (Exception e) {
             log.error("下载转换文件失败: taskId={}", taskId, e);
@@ -288,6 +292,74 @@ public class OfficeConversionService {
     }
 
     // ==================== 私有方法 ====================
+
+    /**
+     * 安全加固（20261113 审计 P1-12）：fileUrl 主机锚定。
+     *
+     * <p>转换/缩略图接口把用户可控的 fileUrl 透传给 OnlyOffice DS 回源抓取，构成 SSRF。
+     * 合法 fileUrl 指向本站后端文件下载端点（{@code file-download-url} 主机），
+     * 不能盲用 {@link SsrfGuard}（它会拦内网地址，误伤正常转换）。此处锚定到配置的后端主机：
+     * 主机匹配放行；不匹配拒绝；未配置锚点时回退通用 SsrfGuard（宁可拒绝也不放行任意地址）。
+     */
+    private void assertFileUrlAllowed(String fileUrl) {
+        assertHostAnchored(fileUrl, backendAnchorHost(), "文件URL");
+    }
+
+    /** resultUrl 来自 DS 响应，回源抓取前锚定到 DS 主机（{@code api-url}）。 */
+    private void assertResultUrlAllowed(String resultUrl) {
+        assertHostAnchored(resultUrl, hostOf(properties.getApiUrl()), "转换结果URL");
+    }
+
+    private void assertHostAnchored(String rawUrl, String anchorHost, String label) {
+        if (StrUtil.isBlank(rawUrl)) {
+            throw new ServiceException(label + "为空");
+        }
+        URI uri;
+        try {
+            uri = new URI(rawUrl.trim());
+        } catch (Exception e) {
+            throw new ServiceException(label + "格式非法");
+        }
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+        if (!"http".equals(scheme) && !"https".equals(scheme)) {
+            throw new ServiceException(label + "仅支持 http/https");
+        }
+        String host = uri.getHost();
+        if (StrUtil.isBlank(host)) {
+            throw new ServiceException(label + "缺少主机名");
+        }
+        if (anchorHost == null) {
+            // 无可信锚点：回退通用 SSRF 守卫
+            SsrfGuard.assertUrlAllowed(rawUrl);
+            return;
+        }
+        if (!anchorHost.equalsIgnoreCase(host)) {
+            throw new ServiceException(label + "主机[" + host + "]不在可信范围[" + anchorHost + "]");
+        }
+    }
+
+    /** 本站后端主机：优先 file-download-url，回退 callback-url（二者均指向本服务）。 */
+    private String backendAnchorHost() {
+        String h = hostOf(properties.getFileDownloadUrl());
+        return h != null ? h : hostOf(properties.getCallbackUrl());
+    }
+
+    /** 取地址主机名；地址为空、格式非法或非 http/https 时返回 null。 */
+    private String hostOf(String url) {
+        if (StrUtil.isBlank(url)) {
+            return null;
+        }
+        try {
+            URI uri = new URI(url.trim());
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+            if (!"http".equals(scheme) && !"https".equals(scheme)) {
+                return null;
+            }
+            return uri.getHost();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
     /**
      * 初始化任务状态
@@ -395,6 +467,8 @@ public class OfficeConversionService {
         if (StrUtil.isBlank(apiUrl)) {
             throw new ServiceException("OnlyOffice API地址未配置");
         }
+        // 安全加固（20261113 审计 P1-12）：fileUrl 用户可控且透传给 DS 回源抓取，锚定到本站后端主机防 SSRF
+        assertFileUrlAllowed(fileUrl);
 
         // OnlyOffice 转换API: POST /ConvertService.ashx
         String url = apiUrl.endsWith("/") ? apiUrl + "ConvertService.ashx" : apiUrl + "/ConvertService.ashx";
@@ -437,6 +511,8 @@ public class OfficeConversionService {
         if (StrUtil.isBlank(apiUrl)) {
             throw new ServiceException("OnlyOffice API地址未配置");
         }
+        // 安全加固（20261113 审计 P1-12）：fileUrl 用户可控且透传给 DS 回源抓取，锚定到本站后端主机防 SSRF
+        assertFileUrlAllowed(fileUrl);
 
         // OnlyOffice 缩略图API: GET /thumbnail?url=xxx&width=xxx&height=xxx
         String url = String.format("%s/thumbnail?url=%s&width=%d&height=%d",
