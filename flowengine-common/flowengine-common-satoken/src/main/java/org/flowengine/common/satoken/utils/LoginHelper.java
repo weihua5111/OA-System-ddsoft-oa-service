@@ -107,6 +107,11 @@ public class LoginHelper {
     @SuppressWarnings("unchecked")
     public static void login(Object loginId, LoginUser loginUser, SaLoginParameter model) {
         model = ObjectUtil.defaultIfNull(model, new SaLoginParameter());
+        // 20261113：deviceType 改走 sa-token 原生字段——1.46 起它是 JWT payload 保留字，
+        // 再塞进 extra 会抛 SaJwtException「extraData 不可包含保留字段：deviceType」。
+        if (loginUser.getDeviceType() != null) {
+            model.setDeviceType(loginUser.getDeviceType());
+        }
         StpUtil.login(loginId,
             model.setExtra(TENANT_KEY, loginUser.getTenantId())
                 .setExtra(USER_KEY, loginUser.getUserId())
@@ -127,7 +132,6 @@ public class LoginHelper {
                 .setExtra(OS_KEY, loginUser.getOs())
                 .setExtra(IPADDR_KEY, loginUser.getIpaddr())
                 .setExtra(LOGIN_LOCATION_KEY, loginUser.getLoginLocation())
-                .setExtra(DEVICE_TYPE_KEY, loginUser.getDeviceType())
         );
         // 20260507-陈伟华-修复：Mixin 模式下 Session.set() 不持久化，直接写入 Redis
         cacheLoginUser(loginUser);
@@ -302,7 +306,7 @@ public class LoginHelper {
             loginUser.setOs(Convert.toStr(getExtra(OS_KEY)));
             loginUser.setIpaddr(Convert.toStr(getExtra(IPADDR_KEY)));
             loginUser.setLoginLocation(Convert.toStr(getExtra(LOGIN_LOCATION_KEY)));
-            loginUser.setDeviceType(Convert.toStr(getExtra(DEVICE_TYPE_KEY)));
+            loginUser.setDeviceType(StpUtil.getLoginDeviceType());
             // clientid extra 存的是 clientId（sys_client.client_id，32 位十六进制），
             // 不是 clientKey（"pc" / "app"）。重建时只回填 clientId；
             // 绝不能顺手也塞进 clientKey —— 那个字段的语义是 sys_client.client_key，
@@ -522,7 +526,7 @@ public class LoginHelper {
      * 获取设备类型
      */
     public static String getDeviceType() {
-        return Convert.toStr(getExtra(DEVICE_TYPE_KEY));
+        return StpUtil.getLoginDeviceType();
     }
 
     /**

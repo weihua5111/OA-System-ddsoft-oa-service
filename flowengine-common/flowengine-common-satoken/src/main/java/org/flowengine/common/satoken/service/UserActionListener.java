@@ -56,10 +56,10 @@ public class UserActionListener implements SaTokenListener {
             String username = Convert.toStr(loginModel.getExtra(LoginHelper.USER_NAME_KEY));
             String tenantId = Convert.toStr(loginModel.getExtra(LoginHelper.TENANT_KEY));
             dto.setUserName(username);
-            // 设备类型取 deviceType extra，不取 clientid —— clientid 存的是
-            // sys_client.client_id（32 位十六进制），写进 clientKey 会让在线用户监控
+            // 设备类型取原生 deviceType（sa-token 1.46 起为 JWT 保留字段，不再走 extra），不取 clientid ——
+            // clientid 存的是 sys_client.client_id（32 位十六进制），写进 clientKey 会让在线用户监控
             // 把设备类型显示成一串 hex
-            dto.setClientKey(Convert.toStr(loginModel.getExtra(LoginHelper.DEVICE_TYPE_KEY)));
+            dto.setClientKey(loginModel.getDeviceType());
             dto.setDeviceType(loginModel.getDeviceType());
             dto.setDeptName(Convert.toStr(loginModel.getExtra(LoginHelper.DEPT_NAME_KEY)));
 

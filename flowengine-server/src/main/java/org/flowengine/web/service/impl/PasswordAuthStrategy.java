@@ -109,7 +109,8 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         model.setExtra(LoginHelper.OS_KEY, loginUser.getOs());
         model.setExtra(LoginHelper.IPADDR_KEY, ipaddr);
         model.setExtra(LoginHelper.LOGIN_LOCATION_KEY, loginLocation);
-        model.setExtra(LoginHelper.DEVICE_TYPE_KEY, deviceType);
+        // 20261113：deviceType 已在上方 model.setDeviceType() 走 sa-token 原生字段；
+        // 1.46 起它是 JWT 保留字，不能再 setExtra，否则抛 SaJwtException。
         // 20261002-chenweihua：补 userId extra（必须在 StpUtil.login 之前设置才会写入 token），
         // 与 LoginHelper.login() 口径一致，否则 rebuildLoginUserFromExtra() 取不到 userId 返回 null
         model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
