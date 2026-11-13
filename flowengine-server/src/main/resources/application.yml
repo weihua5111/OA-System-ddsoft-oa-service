@@ -932,6 +932,12 @@ flowengine:
       base-path: ${MINI_OFFICE_BASE_PATH:/mini-office}
       # 覆盖保存 PUT 的字节上限（oa-office 与既有通道共用），与 onlyoffice 回调下载上限对齐（50MB）
       max-file-size: ${MINI_OFFICE_MAX_FILE_SIZE:52428800}
+    # 20261113-chenweihua：oa-office 协同控制面。CRDT 同步在 Node relay（同 OnlyOffice DS 先例），
+    # 后端发票据、按 filemanager 授权定读写、快照落 PG。relay-secret 须与 relay 的 COLLAB_SECRET 同值；
+    # 留空=协同入口不开放（enter 回 503），fail-closed，不学 onlyoffice 放默认密钥。
+    collab:
+      relay-secret: ${OFFICE_COLLAB_RELAY_SECRET:}
+      ws-url: ${OFFICE_COLLAB_WS_URL:ws://127.0.0.1:8790}
   studio:
     # 20261001-chenweihua：协作免登录收窄——默认拒绝访客，握手必须携带有效 token
     collab:
