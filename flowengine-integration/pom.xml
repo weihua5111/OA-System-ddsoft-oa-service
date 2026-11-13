@@ -17,12 +17,14 @@
     <packaging>pom</packaging>
 
     <name>FlowEngine Integration</name>
-    <description>集成适配聚合模块（adapter、market、filemanager）</description>
+    <description>集成适配聚合模块（adapter、market、filemanager、teable）</description>
 
     <modules>
         <module>../flowengine-adapter</module>
         <module>../flowengine-market</module>
         <module>../flowengine-filemanager</module>
+        <!-- 20261113-chenweihua：Teable 多维表格服务端代理（API key 只存服务端） -->
+        <module>../flowengine-teable</module>
     </modules>
 
 </project>

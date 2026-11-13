@@ -4,9 +4,9 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 双引擎 Office 路由配置（flowengine.office.*）。
+ * 多引擎 Office 路由配置（flowengine.office.*）。
  *
- * <p>「某个类型的文件用 OnlyOffice 还是 mini-office 打开」必须只有一个权威来源——
+ * <p>「某个类型的文件用 oa-office、OnlyOffice 还是 mini-office 打开」必须只有一个权威来源——
  * 后端配置文件。前端与编辑器入口都不允许自己写死清单，否则切换引擎要改多处、
  * 且各端结论会漂移。引擎路由接口每次调用都读本对象，改配置重启即生效。</p>
  *
@@ -22,15 +22,20 @@ public class OfficeEngineProperties {
     public static final String ENGINE_ONLYOFFICE = "onlyoffice";
     /** mini-office 引擎标识 */
     public static final String ENGINE_MINI_OFFICE = "mini-office";
+    /** 20261111-chenweihua：oa-office 首通道引擎标识 */
+    public static final String ENGINE_OA_OFFICE = "oa-office";
 
     /**
      * 按文档类型配置的默认引擎，键为小写后缀（docx/xlsx/pptx）。
-     * 值只认 onlyoffice / mini-office 两个字面量，其余按未配置处理。
+     * 值只认 oa-office / mini-office / onlyoffice 三个字面量，其余按未配置处理。
      */
     private java.util.Map<String, String> engine = new java.util.HashMap<>();
 
     /** mini-office 子配置 */
     private MiniOffice miniOffice = new MiniOffice();
+
+    /** oa-office 是静态产物，后端不探活；关掉开关即整体回退既有双引擎 */
+    private boolean oaOfficeEnabled = true;
 
     @Data
     public static class MiniOffice {
@@ -53,6 +58,9 @@ public class OfficeEngineProperties {
         String configured = engine.get(suffix.trim().toLowerCase());
         if (ENGINE_MINI_OFFICE.equalsIgnoreCase(configured)) {
             return ENGINE_MINI_OFFICE;
+        }
+        if (ENGINE_OA_OFFICE.equalsIgnoreCase(configured)) {
+            return ENGINE_OA_OFFICE;
         }
         return ENGINE_ONLYOFFICE;
     }

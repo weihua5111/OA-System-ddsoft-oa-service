@@ -130,7 +130,14 @@ public class MiniOfficeService {
             suffix = "docx";
         }
 
-        String wanted = officeProperties.resolveEngine(suffix);
+        String configured = officeProperties.resolveEngine(suffix);
+        String wanted = configured;
+        boolean oaEnabled = officeProperties.isOaOfficeEnabled();
+        // 20261111-chenweihua：首通道停用或该类型不在其支持面时回退既有双引擎逻辑，
+        // 保证「点文件永远有一个能用的引擎」，而不是把编辑器打不开的类型硬塞给它
+        if (OfficeEngineProperties.ENGINE_OA_OFFICE.equals(wanted) && (!oaEnabled || !SUPPORTED_TYPES.contains(suffix))) {
+            wanted = OfficeEngineProperties.ENGINE_MINI_OFFICE;
+        }
         String engine = wanted;
         boolean miniEnabled = officeProperties.getMiniOffice().isEnabled();
         boolean onlyEnabled = onlyOfficeProperties.isEnabled();
@@ -152,9 +159,16 @@ public class MiniOfficeService {
         Map<String, Object> result = new HashMap<>();
         result.put("type", suffix);
         result.put("engine", engine);
-        result.put("configuredEngine", wanted);
+        result.put("configuredEngine", configured);
         // 引擎实际不可用时如实告知（回退后仍可能两个都不可用）
-        result.put("available", OfficeEngineProperties.ENGINE_MINI_OFFICE.equals(engine) ? miniEnabled : onlyAvailable);
+        result.put("available", OfficeEngineProperties.ENGINE_OA_OFFICE.equals(engine) ? oaEnabled
+                : OfficeEngineProperties.ENGINE_MINI_OFFICE.equals(engine) ? miniEnabled : onlyAvailable);
+        if (OfficeEngineProperties.ENGINE_OA_OFFICE.equals(engine)) {
+            // 静态多页编辑器的 app 子页由前端按后缀拼，后端不感知其目录结构
+            result.put("url", null);
+            result.put("fileName", fileVisible ? file.getFileName() : null);
+            return result;
+        }
         if (OfficeEngineProperties.ENGINE_MINI_OFFICE.equals(engine)) {
             String base = officeProperties.getMiniOffice().getBasePath();
             StringBuilder url = new StringBuilder(base.endsWith("/") ? base.substring(0, base.length() - 1) : base);

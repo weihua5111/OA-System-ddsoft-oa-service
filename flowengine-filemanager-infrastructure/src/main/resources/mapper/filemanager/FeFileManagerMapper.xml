@@ -401,54 +401,27 @@
     </select>
 
     <!-- 20260328-陈伟华-查询所有文件夹 -->
-    <!-- 20261111-chenweihua：目录列表附带「直属文件数」fileCount（不含子目录）。
-         「某目录连同其所有子孙目录的文件总数」不在 SQL 里递归：目录树本来就由前端构建，
-         前端顺着同一棵父→子索引后序遍历一次即可 O(目录数) 累加；
-         若用递归 CTE 则为每个目录各展开一遍子树，目录一多就退化成 O(n²)。
-         这里的子查询只做一次 GROUP BY，走 file_parent_id 索引，口径与列表接口一致：
-         folder=目录、dir=文库栏目都不算文件；可见性含「本人创建 / 公开 / 已授权给本人」。 -->
     <select id="selectAllFolders" resultType="java.util.Map">
         SELECT
-            f.id,
-            f.file_name AS "fileName",
-            f.file_parent_id AS "fileParentId",
-            f.file_floor AS "fileFloor",
-            f.file_parent_path AS "fileParentPath",
-            f.file_num AS "fileNum",
-            f.create_by AS "createBy",
-            f.create_time AS "createTime",
-            COALESCE(c.file_count, 0) AS "fileCount"
-        FROM fe_file_manager f
-        LEFT JOIN (
-            SELECT file_parent_id, COUNT(*) AS file_count
-            FROM fe_file_manager
-            WHERE del_flag = '0'
-              AND recycle_flag = '0'
-              AND COALESCE(file_type, '') NOT IN ('folder', 'dir')
-              AND file_parent_id IS NOT NULL
-              AND (
-                  (COALESCE(#{userId}, '') != '' AND (
-                      create_by = CAST(#{userId} AS VARCHAR)
-                      OR is_public = '1'
-                      OR id IN (
-                          SELECT file_id FROM fe_file_manager_auth
-                          WHERE auth_obj_id = #{userId}
-                            AND auth_obj_type = 'user'
-                      )
-                  ))
-              )
-            GROUP BY file_parent_id
-        ) c ON c.file_parent_id = f.id
-        WHERE f.del_flag = '0'
-          AND f.recycle_flag = '0'
-          AND f.file_type = 'folder'
+            id,
+            file_name AS "fileName",
+            file_parent_id AS "fileParentId",
+            file_floor AS "fileFloor",
+            file_parent_path AS "fileParentPath",
+            file_num AS "fileNum",
+            create_by AS "createBy",
+            create_time AS "createTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_type = 'folder'
           AND (
               (COALESCE(#{userId}, '') != '' AND (
-                  f.create_by = CAST(#{userId} AS VARCHAR)
-                  OR f.is_public = '1'
+                  create_by = CAST(#{userId} AS VARCHAR)
+                  OR is_public = '1'
               ))
           )
-        ORDER BY f.file_floor ASC, f.create_time DESC
+        ORDER BY file_floor ASC, create_time DESC
     </select>
 
     <!-- 20260428-根据ID查询单条记录 -->

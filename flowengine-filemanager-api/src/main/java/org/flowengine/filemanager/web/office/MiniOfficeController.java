@@ -14,7 +14,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * mini-office 接入控制器（基路径 /fe/file/office/mini）+ 双引擎路由（/fe/file/office/route）。
+ * 文档字节接口（基路径 /fe/file/office/mini）+ 多引擎路由（/fe/file/office/route）。
+ *
+ * <p>20261111-chenweihua：oa-office 首通道复用本组的 GET/PUT 二进制契约，
+ * 保存即覆盖同一个 fileId 的原文件，不新增端点。</p>
  *
  * <p>Controller 只做转发与参数收口，编排在 MiniOfficeService。
  * 认证走全局 Sa-Token 登录拦截（本路径不在 security.excludes），
@@ -40,7 +43,7 @@ public class MiniOfficeController {
      * 引擎选择的权威来源是 flowengine.office.engine 配置，前端不写死。
      */
     @GetMapping("/route")
-    @Operation(summary = "查询文件打开引擎", description = "按类型或文件ID返回 should 使用的引擎（onlyoffice/mini-office），含可用性回退")
+    @Operation(summary = "查询文件打开引擎", description = "按类型或文件ID返回应使用的引擎（oa-office/onlyoffice/mini-office），含可用性回退")
     public R<Map<String, Object>> route(@RequestParam(required = false) String type,
                                         @RequestParam(required = false) Long fileId,
                                         @RequestParam(required = false, defaultValue = "edit") String mode) {

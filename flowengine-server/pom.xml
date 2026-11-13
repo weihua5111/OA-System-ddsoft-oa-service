@@ -185,6 +185,12 @@
             <artifactId>flowengine-avue-api</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261113-chenweihua：Teable 多维表格服务端代理（Controller 进 classpath） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-teable</artifactId>
+            <type>jar</type>
+        </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-avue-application</artifactId>

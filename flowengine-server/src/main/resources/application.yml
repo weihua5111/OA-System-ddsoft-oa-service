@@ -652,6 +652,16 @@ tenant:
     - sys_monitor_config
 
 flowengine:
+  # ── Teable 多维表格集成 ─────────────────────────────────────────────
+  # 20261113-chenweihua：API key 只存服务端（env TEABLE_API_KEY 注入），前端不持有。
+  # api-key 无默认值：未配置时代理 fail-closed 拒绝转发。api-url 指向 Teable nest
+  # backend（默认本机 3001）；未部署 Teable 的环境可 enabled=false 关闭集成。
+  teable:
+    enabled: ${TEABLE_ENABLED:true}
+    api-url: ${TEABLE_API_URL:http://localhost:3001}
+    api-key: ${TEABLE_API_KEY:}
+    timeout-seconds: ${TEABLE_TIMEOUT_SECONDS:30}
+    metadata-cache-ttl-seconds: ${TEABLE_METADATA_CACHE_TTL:60}
   # ── 登录凭据有效期 ──────────────────────────────────────────────────
   # 20261020-chenweihua：这两个键此前只存在于 Java 的 @Value 默认值里
   #   （RefreshTokenService#refreshTimeout / #accessTimeout），三个 yml 里都搜不到，
@@ -905,20 +915,22 @@ flowengine:
     customization-forcesave: ${ONLYOFFICE_CUSTOMIZATION_FORCESAVE:true}
     # 自动保存 = 用户改完不点保存直接关页面会不会丢。默认沿用 DS 原行为（开）。
     customization-autosave: ${ONLYOFFICE_CUSTOMIZATION_AUTOSAVE:true}
-  # 20261026：双引擎 Office 路由。文件用哪个编辑器打开以本配置为唯一权威，
+  # 20261026：多引擎 Office 路由。文件用哪个编辑器打开以本配置为唯一权威，
   # 前端「新建/打开」统一先问 GET /fe/file/office/route，不在任何端写死清单；
   # 切换引擎只改这里的值（环境变量可覆盖），前端零改动。
   office:
     engine:
-      # 按文档类型的默认引擎：onlyoffice | mini-office
-      docx: ${OFFICE_ENGINE_DOCX:onlyoffice}
-      xlsx: ${OFFICE_ENGINE_XLSX:onlyoffice}
-      pptx: ${OFFICE_ENGINE_PPTX:mini-office}
+      # 按文档类型的默认引擎：oa-office | mini-office | onlyoffice
+      docx: ${OFFICE_ENGINE_DOCX:oa-office}
+      xlsx: ${OFFICE_ENGINE_XLSX:oa-office}
+      pptx: ${OFFICE_ENGINE_PPTX:oa-office}
+    # 20261111-chenweihua：oa-office 是静态产物，后端不探活；关掉即整体回退既有双引擎
+    oa-office-enabled: ${OA_OFFICE_ENABLED:true}
     mini-office:
       enabled: ${MINI_OFFICE_ENABLED:true}
       # mini-office 静态产物的同源子路径（SPA 入口基址），iframe 直接按此拼 URL
       base-path: ${MINI_OFFICE_BASE_PATH:/mini-office}
-      # 覆盖保存 PUT 的字节上限，与 onlyoffice 回调下载上限对齐（50MB）
+      # 覆盖保存 PUT 的字节上限（oa-office 与既有通道共用），与 onlyoffice 回调下载上限对齐（50MB）
       max-file-size: ${MINI_OFFICE_MAX_FILE_SIZE:52428800}
   studio:
     # 20261001-chenweihua：协作免登录收窄——默认拒绝访客，握手必须携带有效 token

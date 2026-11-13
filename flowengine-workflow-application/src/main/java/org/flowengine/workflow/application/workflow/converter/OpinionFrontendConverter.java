@@ -200,7 +200,7 @@ public class OpinionFrontendConverter {
                 att.setId(fileId != null ? fileId : "att-" + index);
                 att.setFileId(fileId);
                 att.setFileurl(url);
-                att.setFilename(name);
+                att.setFileName(name);
                 JsonNode sizeNode = node.get("fileSize");
                 att.setFileSize(sizeNode != null && sizeNode.isNumber() ? sizeNode.asLong() : null);
                 list.add(att);

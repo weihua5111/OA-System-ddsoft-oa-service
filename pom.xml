@@ -1335,6 +1335,12 @@
                 <artifactId>flowengine-adapter</artifactId>
                 <version>6.0.0</version>
             </dependency>
+            <!-- 20261113-chenweihua：Teable 多维表格服务端代理 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-teable</artifactId>
+                <version>6.0.0</version>
+            </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-app-admin</artifactId>
