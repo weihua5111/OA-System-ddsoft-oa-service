@@ -449,6 +449,12 @@
         WHERE del_flag = '0'
           AND recycle_flag = '0'
           AND file_type NOT IN ('folder', 'dir')
+          <!-- 20261114-chenweihua：与主列表同口径，隐藏已被判定「物理文件不存在」的记录。
+               主列表会逐条 stat 并回写 file_exists=0（日志：物理文件不存在，过滤记录…），
+               树是全量查询不能逐条 stat（会把侧栏拖慢），但至少要按库里已有的标记过滤，
+               否则树上会多出点开必然失败的幽灵文件，与右侧列表对不上。
+               未标记（NULL）的行仍保留：由主列表首次访问时检测并回写，随后下次刷新自动消失。 -->
+          AND (file_exists IS NULL OR file_exists &lt;&gt; 0)
           AND (
               create_by = #{userId}
               OR is_public = '1'
