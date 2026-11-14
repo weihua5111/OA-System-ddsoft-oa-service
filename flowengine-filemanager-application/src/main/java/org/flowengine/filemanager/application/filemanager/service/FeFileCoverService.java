@@ -66,8 +66,9 @@ import java.util.concurrent.TimeUnit;
  *   <li><b>PDF / 图片</b>：本机直接处理。PDF 复用 {@link FePdfCoverService}（PDFBox 渲染首页），
  *       图片用 ImageIO 读取后居中裁剪；完全不依赖外部服务。</li>
  *   <li><b>Office（doc/docx/xls/xlsx/ppt/pptx）</b>：先尝试本机 LibreOffice headless 转 PDF，
- *       成功则用 PDFBox 渲染第一页；LibreOffice 没装或转换失败时，再尝试 OnlyOffice DS 转 PDF。
- *       OnlyOffice 未启动时这一级直接跳过，不阻塞后续降级。</li>
+ *       再尝试内网 LibreOffice 容器（oa-docker 的 libreoffice-converter，生产形态），
+ *       成功则用 PDFBox 渲染第一页；两者都没有时，再尝试 OnlyOffice DS 转 PDF。
+ *       都不可用则该级返回 null，继续降级。</li>
  *   <li><b>纯 Java 文字封面</b>：用 POI 读文档前几行文字，Java2D 画一张文档风格封面。
  *       这一级永远可用，保证「不管 OnlyOffice 有没有启动都能出封面」。</li>
  * </ol>
@@ -121,19 +122,22 @@ public class FeFileCoverService {
     private final OfficeConversionService officeConversionService;
     private final OfficeDocumentFileService officeDocumentFileService;
     private final OnlyOfficeProperties onlyOfficeProperties;
+    private final FeLibreOfficeConverterClient libreOfficeConverterClient;
 
     public FeFileCoverService(FileManagerRepository fileManagerRepository,
                               FileStorage fileStorage,
                               FePdfCoverService pdfCoverService,
                               OfficeConversionService officeConversionService,
                               OfficeDocumentFileService officeDocumentFileService,
-                              OnlyOfficeProperties onlyOfficeProperties) {
+                              OnlyOfficeProperties onlyOfficeProperties,
+                              FeLibreOfficeConverterClient libreOfficeConverterClient) {
         this.fileManagerRepository = fileManagerRepository;
         this.fileStorage = fileStorage;
         this.pdfCoverService = pdfCoverService;
         this.officeConversionService = officeConversionService;
         this.officeDocumentFileService = officeDocumentFileService;
         this.onlyOfficeProperties = onlyOfficeProperties;
+        this.libreOfficeConverterClient = libreOfficeConverterClient;
     }
 
     /**
@@ -242,15 +246,33 @@ public class FeFileCoverService {
     /**
      * 20261114-chenweihua：Office 文档取首页图。
      *
-     * <p>先本机 LibreOffice（离线可用、排版真实），再 OnlyOffice（需要 DS 在线），
-     * 两者都不可用返回 null，由调用方降级到文字封面。</p>
+     * <p>顺序：本机 LibreOffice（若装了）→ 内网 LibreOffice 容器（生产形态）→ OnlyOffice
+     * （需要 DS 在线）。三者都不可用返回 null，由调用方降级到文字封面。</p>
      */
     private BufferedImage renderOfficeFirstPage(Long fileId, String physicalPath) {
-        BufferedImage image = renderViaLibreOffice(new File(physicalPath));
+        File source = new File(physicalPath);
+        BufferedImage image = renderViaLibreOffice(source);
+        if (image == null) {
+            image = renderViaLibreOfficeContainer(source);
+        }
         if (image != null) {
             return image;
         }
         return renderViaOnlyOffice(fileId);
+    }
+
+    /** 内网 LibreOffice 容器转 PDF → PDFBox 渲染第一页；未部署 / 失败都返回 null */
+    private BufferedImage renderViaLibreOfficeContainer(File source) {
+        byte[] pdfBytes = libreOfficeConverterClient.convertToPdf(source);
+        if (pdfBytes == null || pdfBytes.length == 0) {
+            return null;
+        }
+        try {
+            return renderPdfFirstPage(pdfBytes);
+        } catch (Exception e) {
+            log.debug("解析容器返回的 PDF 失败: {}", source.getName(), e);
+            return null;
+        }
     }
 
     /** LibreOffice headless 转 PDF → PDFBox 渲染第一页；没装 / 超时 / 失败都返回 null */
