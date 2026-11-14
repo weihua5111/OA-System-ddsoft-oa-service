@@ -209,5 +209,3 @@ kkfileview/server/src/test/
 third-party/*.jar
 third-party/*.log
 
-# 本地外部配置目录（Spring Boot 工作目录下的 ./config/，含本机口令，不入库）
-/config/
