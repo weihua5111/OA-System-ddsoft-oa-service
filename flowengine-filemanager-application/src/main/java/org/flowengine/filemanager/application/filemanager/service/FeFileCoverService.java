@@ -695,7 +695,22 @@ public class FeFileCoverService {
         }
         String name = fileName == null ? "" : fileName.trim();
         int dot = name.lastIndexOf('.');
-        return dot >= 0 ? name.substring(dot + 1).toLowerCase(Locale.ROOT) : "";
+        if (dot < 0) {
+            return "";
+        }
+        String ext = name.substring(dot + 1).toLowerCase(Locale.ROOT);
+        // 扩展名后面可能还挂着他人的重名后缀，如「请假单.docx (流程模板副本)」：
+        // 只取扩展名字符串开头连续的 ASCII 字母数字，否则这类文件会被判成不支持封面而永久跳过。
+        int end = 0;
+        while (end < ext.length()) {
+            char c = ext.charAt(end);
+            boolean asciiAlnum = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+            if (!asciiAlnum) {
+                break;
+            }
+            end++;
+        }
+        return ext.substring(0, end);
     }
 
     private String stripExtension(String fileName) {
