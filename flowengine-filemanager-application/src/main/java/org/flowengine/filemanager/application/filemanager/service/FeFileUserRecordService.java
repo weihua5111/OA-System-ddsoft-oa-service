@@ -134,6 +134,28 @@ public class FeFileUserRecordService {
         return userRecordRepository.findRecentFileIdsByUserId(userId, limit);
     }
 
+    /**
+     * 20261115-chenweihua：帮文库【记录-阅读记录】分页。
+     *
+     * <p>口径与【最近使用】(findRecentFiles) 刻意不同：阅读记录是「读过就算」，
+     * type=1 全量、按最近阅读时间倒序，不设 RECENT_MIN_ACCESS 次数阈值、不按次数排序。
+     * 列表 JOIN 文件表带出当前文件名/封面（见 selectRecentListWithFile），
+     * 软删/孤儿/物理缺失由 record_visible_file 片段 + filterMissingFiles 统一过滤，
+     * total 用同口径的 countByUserAndType，保证数字与列表一致。</p>
+     *
+     * 返回结构：{list: [...], total: number, pageNo: number, pageSize: number}
+     */
+    public Map<String, Object> findReadingFiles(String userId, int pageNo, int pageSize) {
+        // 接口边界兜底：页码至少 1、每页 1~100，避免负 OFFSET / 超大页拖垮查询
+        pageNo = Math.max(pageNo, 1);
+        pageSize = Math.max(1, Math.min(pageSize, 100));
+        int offset = (pageNo - 1) * pageSize;
+        List<Map<String, Object>> records = filterMissingFiles(
+                userRecordMapper.selectRecentListWithFile(userId, offset, pageSize));
+        int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_RECENT);
+        return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+    }
+
     // ==================== 常用文件 ====================
 
     /**

@@ -31,13 +31,16 @@
         )
     </sql>
 
-    <!-- 查询收藏列表（带文件详情） -->
+    <!-- 查询收藏列表（带文件详情）
+         20261115-chenweihua：帮文库【记录-收藏记录】页复用本查询，补两点：
+         1) fileName 优先取文件表当前名（记录表存的是收藏当时的名字，文件改名后会显示旧名）；
+         2) 补 coverUrl（首屏封面），否则文库卡片只能画骨架线。均为增量字段，不影响老调用方。 -->
     <select id="selectFavoriteListWithFile" resultType="map">
         SELECT
             r.id,
             r.user_id AS "userId",
             r.file_id AS "fileId",
-            r.file_name AS "fileName",
+            COALESCE(f.file_name, r.file_name) AS "fileName",
             r.file_type AS "fileType",
             r.type,
             r.create_time AS "createTime",
@@ -46,6 +49,7 @@
             f.file_suffix AS "fileSuffix",
             f.file_href AS "fileHref",
             f.file_path AS "filePath",
+            f.cover_url AS "coverUrl",
             f.file_exists AS "file_exists",
             f.file_exists_check_time AS "file_exists_check_time"
         FROM fe_file_user_record r
@@ -57,13 +61,15 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <!-- 查询最近访问列表（带文件详情） -->
+    <!-- 查询最近访问列表（带文件详情）
+         20261115-chenweihua：帮文库【记录-阅读记录】页复用本查询（type=1 全量、按最近阅读
+         时间倒序，不设次数阈值）。fileName 取文件表当前名 + 补 coverUrl，理由同收藏列表。 -->
     <select id="selectRecentListWithFile" resultType="map">
         SELECT
             r.id,
             r.user_id AS "userId",
             r.file_id AS "fileId",
-            r.file_name AS "fileName",
+            COALESCE(f.file_name, r.file_name) AS "fileName",
             r.file_type AS "fileType",
             r.type,
             r.create_time AS "createTime",
@@ -72,6 +78,7 @@
             f.file_suffix AS "fileSuffix",
             f.file_href AS "fileHref",
             f.file_path AS "filePath",
+            f.cover_url AS "coverUrl",
             f.file_exists AS "file_exists",
             f.file_exists_check_time AS "file_exists_check_time"
         FROM fe_file_user_record r

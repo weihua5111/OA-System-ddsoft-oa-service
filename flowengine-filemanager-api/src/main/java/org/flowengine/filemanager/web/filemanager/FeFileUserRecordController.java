@@ -179,6 +179,27 @@ public class FeFileUserRecordController {
     }
 
     /**
+     * 20261115-chenweihua：帮文库【记录-阅读记录】分页接口。
+     *
+     * <p>与 /recent（最近使用：满 3 次才收录、按次数排序）口径不同：
+     * 这里是读过就算、按最近阅读时间倒序的全量阅读流水。
+     * 收藏记录 tab 复用下方已有的 /favorite 分页接口，不另开新接口。</p>
+     */
+    @Operation(summary = "阅读记录分页", description = "当前用户的阅读记录，按最近阅读时间倒序（读过即记录，无次数阈值）")
+    @GetMapping("/reading")
+    public R<Map<String, Object>> getReadingFiles(
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "20") int pageSize) {
+        try {
+            String userId = LoginHelper.getUserIdStr();
+            return R.ok(userRecordService.findReadingFiles(userId, pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("[获取阅读记录] 失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 兼容性接口：分页获取常用文件
      * 前端使用的旧路径
      */
