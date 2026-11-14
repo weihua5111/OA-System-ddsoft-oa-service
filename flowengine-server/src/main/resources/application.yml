@@ -831,6 +831,20 @@ flowengine:
     #   仍可用老变量名单次覆盖；两者都没设时回落到开箱默认值，本地零配置照旧能跑。
     # 【注意】不要把本行改回 ${ONLYOFFICE_JWT_SECRET:...} 单变量形式 —— 容器里
     #   现在注入的是 JWT_SECRET，改回去会静默用回默认密钥，又跟 DS 不一致。
+    #
+    # 20261114-chenweihua：**本行的兜底值只保证「启动不报错」，它不是密钥真源，别指望它和 DS 对上**
+    # 【本机 IDEA 直跑怎么接真源】本机不走 docker compose，compose 的 env_file 对它无效
+    #   ⇒ 必须自己把环境变量注入进来（三选一，推荐第一条）：
+    #     · IDEA 装 EnvFile 插件：Run Configuration → EnvFile → 勾 Use EnvFile →
+    #       添加 D:\dev\oa-docker\onlyoffice\.env
+    #       （与 DS 容器读同一个文件，轮换密钥只改一处，物理上不存在第二份值）
+    #     · Run Configuration → Environment variables: JWT_SECRET=<.env 里的值>
+    #       （能立刻生效，但值是手抄的副本，.env 改了这里不会跟 ⇒ 仅应急）
+    #     · 启动前在终端注入：$env:JWT_SECRET=... 再启动后端（脚本化可用，见 scripts/）
+    # 【不接会怎样】Spring 用本行兜底值签发 config.token，DS 用 .env 的值验签 ⇒ 必然失败：
+    #   DS 侧日志（docservice/out.log）:
+    #     checkJwtForConnection refused: open=token:invalid signature session=token:invalid signature
+    #   前端表现：OnlyOffice 编辑器能加载出来，随后报「文档安全令牌的格式不正确（错误码 -20）」。
     jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:flowengine-onlyoffice-jwt-default-secret}}
     require-callback-token: ${ONLYOFFICE_REQUIRE_CALLBACK_TOKEN:true}
     edition: ${ONLYOFFICE_EDITION:community}

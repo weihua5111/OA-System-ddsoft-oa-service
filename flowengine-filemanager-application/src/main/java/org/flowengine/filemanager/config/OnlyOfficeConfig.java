@@ -7,6 +7,10 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+
 /**
  * 20260405-OnlyOffice 配置启用类
  * <p>
@@ -70,6 +74,21 @@ public class OnlyOfficeConfig {
         if (!properties.isEnabled()) {
             return;
         }
+        // 20261114-chenweihua：打印密钥指纹（sha256 前 8 位十六进制），用于和 Document Server 侧比对。
+        //
+        // 【为什么必须打指纹，不能只打「已配置」】
+        //   此前只有在 jwt-secret 为空时才告警，「非空」一律打 info。而 application.yml 的兜底值
+        //   flowengine-onlyoffice-jwt-default-secret 本身就是非空 ⇒ 密钥配错时启动日志一片绿灯，
+        //   故障要到用户点开预览才暴露，且现象只是「编辑器加载出来但打不开」，无任何报错线索。
+        //   典型现场（2026-11-14 实测）：
+        //     DS docservice/out.log: checkJwtForConnection refused: token:invalid signature
+        //   本端默认值 vs DS 的 .env 值不一致，即为此。
+        // 【指纹不是密钥】sha256 取前 4 字节（32 bit），仅用于「两端是否同一份」的相等性判断，
+        //   无法反推密钥；指纹相同也不代表密钥强度合格，强度仍是部署侧的事。
+        // 【怎么比】DS 侧执行：
+        //   docker exec onlyoffice-document-server cat /etc/onlyoffice/documentserver/local.json
+        //   取 secret.browser.string，本地算一次 sha256 前 8 位，与本行日志相等即为配对成功。
+        String fingerprint = fingerprint(properties.getJwtSecret());
         if (StrUtil.isBlank(properties.getJwtSecret())) {
             log.warn("[OnlyOffice][安全] 已启用但 flowengine.onlyoffice.jwt-secret 为空，"
                     + "出站不会签发 config.token，入站回调的 JWT 校验也不会执行（N-02 防护静默失效）。"
@@ -79,13 +98,36 @@ public class OnlyOfficeConfig {
         } else if (properties.isRequireCallbackToken()) {
             log.info("[OnlyOffice][安全] jwt-secret 已配置且 require-callback-token=true，"
                     + "入站回调将强制校验 JWT。若 Document Server 侧未用同一密钥开启 token，"
-                    + "保存回调会被全部拒绝。");
+                    + "保存回调会被全部拒绝。密钥指纹(sha256前8位)={}", fingerprint);
         } else {
             log.warn("[OnlyOffice][安全] jwt-secret 已配置（出站签名生效），"
                     + "但 require-callback-token=false，入站回调不做 JWT 校验。"
                     + "残余风险：任意已登录用户可伪造回调触发回源下载落盘（SSRF → 任意文件写）。"
                     + "如需关闭该风险：在 Document Server 侧用同一密钥开启 token 后，"
-                    + "将 ONLYOFFICE_REQUIRE_CALLBACK_TOKEN 设为 true。");
+                    + "将 ONLYOFFICE_REQUIRE_CALLBACK_TOKEN 设为 true。密钥指纹(sha256前8位)={}", fingerprint);
+        }
+    }
+
+    /**
+     * 20261114-chenweihua：密钥指纹（sha256 前 4 字节 = 8 位十六进制）。
+     *
+     * <p>只用于两端「是不是同一份密钥」的相等性比对：不可逆、不泄露密钥本身。
+     * 空值返回 {@code (空)}，与「有值但不同」在日志上仍可区分。</p>
+     *
+     * @param secret 密钥原文
+     * @return 指纹；计算异常时返回 {@code (计算失败)}，绝不影响启动
+     */
+    private static String fingerprint(String secret) {
+        if (StrUtil.isBlank(secret)) {
+            return "(空)";
+        }
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(secret.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest, 0, 4);
+        } catch (Exception e) {
+            // 指纹只用于排障，取不到就不该拖垮启动
+            return "(计算失败)";
         }
     }
 }
