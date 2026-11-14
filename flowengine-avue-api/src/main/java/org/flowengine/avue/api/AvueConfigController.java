@@ -82,12 +82,15 @@ public class AvueConfigController {
 
     /**
      * 修改配置
+     * <p>
+     * 20261114-chenweihua：入参可带 version（读取详情时拿到的值），服务端据此做乐观锁校验；
+     * 命中冲突返回 code=409，前端提示重新加载，避免后写者静默覆盖前者。
+     * 返回更新后的版本号，前端存下来供下次保存使用，省掉一次详情回查。
      */
     @SaCheckPermission("avue:config:edit")
     @PutMapping
-    public R<Void> edit(@RequestBody AvueConfig entity) {
-        avueConfigService.update(entity);
-        return R.ok();
+    public R<Integer> edit(@RequestBody AvueConfig entity) {
+        return R.ok(avueConfigService.update(entity));
     }
 
     /**

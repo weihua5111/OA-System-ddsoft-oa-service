@@ -66,4 +66,13 @@ public class AvueConfig implements Serializable {
      * 确保跨版本兼容、行为可控。
      */
     private String delFlag;
+
+    /**
+     * 乐观锁版本号（每次成功更新 +1）
+     * <p>
+     * 20261114-chenweihua：配置器是整份覆盖式保存，没有版本号时两个标签页同时保存会互相静默覆盖。
+     * 读取时带回该值，更新时原样提交，服务端拿它做 UPDATE 条件；不使用 MP 的 @Version，
+     * 因为本项目手动创建 SqlSessionFactory，乐观锁插件是否装配不确定。
+     */
+    private Integer version;
 }

@@ -74,8 +74,25 @@ public class AvueConfigRepositoryImpl implements AvueConfigRepository {
     }
 
     @Override
-    public int updateById(AvueConfig entity) {
-        return avueConfigMapper.updateById(entity);
+    public int updateWithVersion(AvueConfig patch, Integer expectedVersion) {
+        LambdaUpdateWrapper<AvueConfig> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(AvueConfig::getId, patch.getId())
+               .eq(AvueConfig::getDelFlag, NOT_DELETED);
+        // expectedVersion 为 null 时退化为"仅按 ID 更新"——兼容还没带版本号的老调用方，
+        // 新客户端一律带版本号，命中 0 行即判定并发冲突
+        if (expectedVersion != null) {
+            wrapper.eq(AvueConfig::getVersion, expectedVersion);
+        }
+        // 只 SET 调用方真正提交的字段：改个名称不必把 option_json 整块重写
+        wrapper.set(patch.getConfigName() != null, AvueConfig::getConfigName, patch.getConfigName())
+               .set(patch.getConfigDesc() != null, AvueConfig::getConfigDesc, patch.getConfigDesc())
+               .set(patch.getOptionJson() != null, AvueConfig::getOptionJson, patch.getOptionJson())
+               .set(patch.getStatus() != null, AvueConfig::getStatus, patch.getStatus())
+               .set(AvueConfig::getUpdateBy, patch.getUpdateBy())
+               .set(AvueConfig::getUpdateTime, patch.getUpdateTime())
+               // 常量表达式自增，不拼接任何入参；放最后一条以免掩盖前面字段的可读性
+               .setSql("version = version + 1");
+        return avueConfigMapper.update(null, wrapper);
     }
 
     @Override
