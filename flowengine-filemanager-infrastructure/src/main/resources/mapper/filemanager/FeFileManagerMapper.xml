@@ -320,6 +320,8 @@
             download,
             file_exists AS "file_exists",
             file_exists_check_time AS "file_exists_check_time",
+            <!-- 20261114-chenweihua：文库首页卡片要展示首屏封面 -->
+            cover_url AS "coverUrl",
             description,
             create_by AS "createBy",
             create_time AS "createTime",

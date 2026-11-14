@@ -27,6 +27,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.io.*;
 import java.nio.file.Paths;
@@ -68,6 +70,8 @@ public class FeFileOperationService {
     private final FileStorage fileStorage;
     // 20261005-chenweihua：领域事件发布器，删除/移动/重命名/还原后发布事实事件，消费方解耦
     private final ApplicationEventPublisher eventPublisher;
+    /** 20261114-chenweihua：文件落库后异步生成首屏封面 */
+    private final FeFileCoverService fileCoverService;
 
     public FeFileOperationService(FileManagerRepository fileManagerRepository,
                                   FileAuthRepository authRepository,
@@ -77,7 +81,8 @@ public class FeFileOperationService {
                                   FileOperationHelper fileOperationHelper,
                                   FeFileManagerCacheService cacheService,
                                   FileStorage fileStorage,
-                                  ApplicationEventPublisher eventPublisher) {
+                                  ApplicationEventPublisher eventPublisher,
+                                  FeFileCoverService fileCoverService) {
         this.fileManagerRepository = fileManagerRepository;
         this.authRepository = authRepository;
         this.recycleRepository = recycleRepository;
@@ -87,6 +92,7 @@ public class FeFileOperationService {
         this.cacheService = cacheService;
         this.fileStorage = fileStorage;
         this.eventPublisher = eventPublisher;
+        this.fileCoverService = fileCoverService;
     }
 
     /**
@@ -187,8 +193,33 @@ public class FeFileOperationService {
         if (dto.getAuthGrants() != null && !dto.getAuthGrants().isEmpty()) {
             fileOperationHelper.batchCreateAuth(savedFile.getId(), dto.getAuthGrants());
         }
-        
+
+        // 20261114-chenweihua：事务提交后再生成封面，避免异步线程读不到刚插入的记录
+        scheduleCoverGeneration(savedFile.getId());
+
         return savedFile.getId();
+    }
+
+    /**
+     * 20261114-chenweihua：文件记录落库后异步生成首屏封面。
+     *
+     * <p>saveFile 是事务方法：如果直接在方法里触发异步任务，异步线程可能在事务提交前
+     * 查不到这条记录。这里注册 afterCommit 回调，没有事务时（例如被非事务调用）直接触发。</p>
+     */
+    private void scheduleCoverGeneration(Long fileId) {
+        if (fileId == null) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    fileCoverService.generateCoverAsync(fileId);
+                }
+            });
+        } else {
+            fileCoverService.generateCoverAsync(fileId);
+        }
     }
 
     /**

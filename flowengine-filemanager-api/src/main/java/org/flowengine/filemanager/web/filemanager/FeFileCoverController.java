@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.filemanager.application.filemanager.dto.FePdfCoverDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FePdfCoverResultDTO;
+import org.flowengine.filemanager.application.filemanager.service.FeFileCoverService;
 import org.flowengine.filemanager.application.filemanager.service.FePdfCoverService;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,9 +27,13 @@ import org.springframework.validation.annotation.Validated;
 public class FeFileCoverController {
 
     private final FePdfCoverService pdfCoverService;
+    /** 20261114-chenweihua：PDF/图片/Office 统一的封面生成服务 */
+    private final FeFileCoverService fileCoverService;
 
-    public FeFileCoverController(FePdfCoverService pdfCoverService) {
+    public FeFileCoverController(FePdfCoverService pdfCoverService,
+                                 FeFileCoverService fileCoverService) {
         this.pdfCoverService = pdfCoverService;
+        this.fileCoverService = fileCoverService;
     }
 
     /**
@@ -87,6 +92,24 @@ public class FeFileCoverController {
         } catch (Exception e) {
             log.error("批量生成PDF封面失败", e);
             return R.fail("批量生成封面失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20261114-chenweihua：存量文件封面补生成（一次性批量任务）。
+     *
+     * <p>异步扫描所有文档记录并生成首屏封面，接口立即返回；
+     * 生成进度看日志（「存量封面补生成完成」）。重复触发是幂等的，会覆盖已有封面。</p>
+     */
+    @PostMapping("/backfill")
+    @Operation(summary = "存量封面补生成", description = "异步为已有文档批量生成首屏封面")
+    public R<String> backfillCovers() {
+        try {
+            fileCoverService.backfillCoversAsync();
+            return R.ok("补生成任务已启动，进度请看后台日志");
+        } catch (Exception e) {
+            log.error("启动存量封面补生成失败", e);
+            return R.fail("启动补生成失败: " + e.getMessage());
         }
     }
 }

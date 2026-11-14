@@ -51,19 +51,23 @@ public class FeSliceUploadService {
     private final FileStorage fileStorage;
     // 20261005-陈伟华：层级/父路径推导，避免在本类重复硬编码层级规则
     private final FileOperationHelper fileOperationHelper;
+    /** 20261114-chenweihua：上传完成后异步生成文档首屏封面 */
+    private final FeFileCoverService fileCoverService;
 
     public FeSliceUploadService(FileManagerRepository fileManagerRepository,
                                FileUploadSliceRepository sliceRepository,
                                @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate,
                                PlatformTransactionManager transactionManager,
                                FileStorage fileStorage,
-                               FileOperationHelper fileOperationHelper) {
+                               FileOperationHelper fileOperationHelper,
+                               FeFileCoverService fileCoverService) {
         this.fileManagerRepository = fileManagerRepository;
         this.sliceRepository = sliceRepository;
         this.redisTemplate = redisTemplate;
         this.transactionManager = transactionManager;
         this.fileStorage = fileStorage;
         this.fileOperationHelper = fileOperationHelper;
+        this.fileCoverService = fileCoverService;
     }
 
     private static final int DEFAULT_SLICE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -394,6 +398,9 @@ public class FeSliceUploadService {
             result.message = "文件上传成功";
             
             log.info("分片合并成功: uploadId={}, fileId={}, fileName={}", uploadId, savedFile.getId(), fileName);
+
+            // 20261114-chenweihua：封面异步生成，失败不影响上传结果
+            fileCoverService.generateCoverAsync(savedFile.getId());
             
         } catch (IOException e) {
             log.error("分片合并失败: uploadId={}", uploadId, e);
