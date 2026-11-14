@@ -447,5 +447,5 @@ flowengine:
       # 部署生产时改成生产环境的真值（或注入同名环境变量覆盖本默认值）。
       converter-token: ${FILE_COVER_CONVERTER_TOKEN:71dfcc305467b72636ef83dbf2b67209b5e2f19b7df7cc25}
       # 一次性开关：启动即补生成全部存量封面。
-      # 保持 true 会让每次重启都重跑一遍全部文件，存量补齐后请改成 false。
-      backfill-on-startup: ${FILE_COVER_BACKFILL_ON_STARTUP:true}
+      # 存量已在 2026-11-14 补齐（85 个），这里保持 false；确需重跑时临时改 true 或注入同名环境变量。
+      backfill-on-startup: ${FILE_COVER_BACKFILL_ON_STARTUP:false}
