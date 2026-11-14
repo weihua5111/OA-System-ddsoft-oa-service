@@ -836,6 +836,13 @@
             download,
             file_exists AS "file_exists",
             file_exists_check_time AS "file_exists_check_time",
+            <!--
+              20261114-chenweihua：搜索结果补上首屏封面。
+              封面按文件记录存在 cover_url（上传/补生成时已经画好），列表查询本来就带它，
+              唯独全局搜索漏了这一列 —— 文库搜索页拿不到 coverUrl，卡片只能退化成骨架线。
+              这里直接复用同一份封面，不重复生成。
+            -->
+            cover_url AS "coverUrl",
             create_by AS "createBy",
             create_time AS "createTime",
             update_time AS "updateTime"
