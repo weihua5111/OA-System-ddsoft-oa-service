@@ -9,6 +9,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.office.EmbedPreviewDTO.*;
 import org.flowengine.filemanager.application.filemanager.service.office.EmbedPreviewService;
+import org.flowengine.filemanager.application.filemanager.service.office.OfficeDocumentFileService;
 import org.flowengine.filemanager.config.OnlyOfficeProperties;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,11 +27,15 @@ public class EmbedPreviewController {
 
     private final EmbedPreviewService embedPreviewService;
     private final OnlyOfficeProperties properties;
+    /** 20261114-chenweihua：生成 OnlyOffice 回源签名地址 */
+    private final OfficeDocumentFileService officeDocumentFileService;
 
     public EmbedPreviewController(EmbedPreviewService embedPreviewService,
-                              OnlyOfficeProperties properties) {
+                              OnlyOfficeProperties properties,
+                              OfficeDocumentFileService officeDocumentFileService) {
         this.embedPreviewService = embedPreviewService;
         this.properties = properties;
+        this.officeDocumentFileService = officeDocumentFileService;
     }
 
     /**
@@ -117,10 +122,15 @@ public class EmbedPreviewController {
             @Parameter(description = "文件URL") @RequestParam String fileUrl) {
         
         try {
-            Long userId = LoginHelper.getUserId();
-            String downloadUrl = StrUtil.isNotBlank(properties.getFileDownloadUrl()) ?
-                    properties.getFileDownloadUrl() + "?authType=1&userId=" + userId :
-                    fileUrl;
+            // 20261114-chenweihua：这里必须返回带签名的回源地址。
+            // 旧实现只拼 authType/userId，但 /fe/file/office-download/document 要求
+            // fileId + sign + expires，调用方一访问就抛 MissingServletRequestParameterException
+            // （Required request parameter 'fileId' ... is not present），即 14:09 那条后台报错。
+            // 签名地址由 OfficeDocumentFileService 统一生成；基础地址未配置时退回调用方传入的 fileUrl。
+            String downloadUrl = officeDocumentFileService.buildDocumentUrl(fileId);
+            if (StrUtil.isBlank(downloadUrl)) {
+                downloadUrl = fileUrl;
+            }
 
             return R.ok(downloadUrl);
 
