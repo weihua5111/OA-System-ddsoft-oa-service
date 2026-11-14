@@ -185,6 +185,14 @@ public interface FileManagerRepository {
     List<Map<String, Object>> selectAllFolders(String userId);
 
     /**
+     * 20261114-chenweihua：查询侧栏目录树用的可见文件扁平列表。
+     * 只返回树渲染需要的最小字段，不做物理文件存在性检查。
+     * @param userId 用户ID
+     * @return 文件节点列表
+     */
+    List<Map<String, Object>> selectAllTreeFiles(String userId);
+
+    /**
      * 查询最近访问文件
      * @param userId 用户ID
      * @param offset 偏移量

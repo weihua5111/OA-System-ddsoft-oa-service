@@ -183,6 +183,22 @@ public class FeFileManagerController {
         }
     }
 
+    /**
+     * 20261114-chenweihua：侧栏「全部文件」目录树的文件节点（扁平列表）。
+     * 与 /folders 同一权限口径（本人创建 / 公开 / 显式授权），前端把两份扁平列表
+     * 合起来本地构树，因此只返回树渲染需要的最小字段，不做文件存在性检查。
+     */
+    @GetMapping("/tree-files")
+    public R<?>  getTreeFiles() {
+        try {
+            String userId = LoginHelper.getUserIdStr();
+            return R.ok(queryService.findAllTreeFiles(userId));
+        } catch (Exception e) {
+            log.error("查询目录树文件失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
     // ==================== 全局文件搜索 ====================
 
     /**

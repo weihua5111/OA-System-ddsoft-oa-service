@@ -130,6 +130,11 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public List<Map<String, Object>> selectAllTreeFiles(String userId) {
+        return fileManagerMapper.selectAllTreeFiles(userId);
+    }
+
+    @Override
     public List<Map<String, Object>> selectRecentFiles(String userId, int offset, int limit) {
         return fileManagerMapper.selectRecentFiles(userId, offset, limit);
     }

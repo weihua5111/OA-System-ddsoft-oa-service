@@ -286,6 +286,18 @@ public class FeFileQueryService {
     }
 
     /**
+     * 20261114-chenweihua：侧栏「全部文件」目录树里的文件节点。
+     *
+     * <p>与 findAllFolders 成对使用：目录树既要子目录也要文件，
+     * 前端拿同一口径的两份扁平列表在本地构树，展开任意层级都不再发请求。
+     * 只取 id / fileName / fileParentId / fileType 四个字段，
+     * 且不做物理文件存在性检查 —— 那是分页列表的需求，全量逐条 stat 会拖慢侧栏。</p>
+     */
+    public List<Map<String, Object>> findAllTreeFiles(String userId) {
+        return fileManagerRepository.selectAllTreeFiles(userId);
+    }
+
+    /**
      * 20260401-查询回收站列表
      * ✅ 20260604-100%对齐：返回结构使用 "list" 字段（与j系统一致）
      */

@@ -227,6 +227,12 @@ public interface FeFileManagerMapper {
     List<Map<String, Object>> selectAllFolders(@Param("userId") String userId);
 
     /**
+     * 20261114-chenweihua-查询侧栏目录树用的可见文件扁平列表（使用 XML 定义）
+     * 只取树渲染需要的最小列，且不做物理文件存在性检查（全量逐条 stat 会拖慢侧栏）。
+     */
+    List<Map<String, Object>> selectAllTreeFiles(@Param("userId") String userId);
+
+    /**
      * 20260328-陈伟华-统计文件数量（使用 XML 定义）
      */
     long countByCreateBy(@Param("createBy") String createBy);

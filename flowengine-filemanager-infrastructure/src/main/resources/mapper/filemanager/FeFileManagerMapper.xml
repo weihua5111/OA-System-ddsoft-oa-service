@@ -424,6 +424,33 @@
         ORDER BY file_floor ASC, create_time DESC
     </select>
 
+    <!-- 20261114-chenweihua：侧栏「全部文件」目录树的文件节点。
+         权限口径与 countVisibleFiles 完全一致（本人创建 / 公开 / 显式授权），
+         保证树上文件之和与「全部文件(N)」的数字对得上；
+         只取树渲染需要的最小列，且不做物理文件存在性检查 ——
+         那是分页列表的需求，全量逐条 stat 会把侧栏拖慢。 -->
+    <select id="selectAllTreeFiles" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_parent_id AS "fileParentId",
+            file_type AS "fileType"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_type NOT IN ('folder', 'dir')
+          AND (
+              create_by = #{userId}
+              OR is_public = '1'
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
+        ORDER BY file_floor ASC, create_time DESC, id DESC
+    </select>
+
     <!-- 20260428-根据ID查询单条记录 -->
     <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
