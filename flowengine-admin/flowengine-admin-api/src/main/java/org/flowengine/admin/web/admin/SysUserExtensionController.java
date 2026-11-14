@@ -9,6 +9,7 @@ import org.flowengine.admin.domain.entity.SysUserDegree;
 import org.flowengine.admin.domain.entity.SysUserExtension;
 import org.flowengine.admin.domain.entity.SysUserJob;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -196,6 +197,28 @@ public class SysUserExtensionController {
     @DeleteMapping("/contact/user/{userId}")
     public R<Void> deleteUserContacts(@PathVariable Long userId) {
         return toAjax(extensionService.deleteUserContacts(userId));
+    }
+
+    // ==================== 个人中心：当前登录用户 ====================
+
+    /**
+     * 当前登录用户获取自己的档案扩展信息（企业微信「我的 → 个人信息」）
+     * <p>刻意不挂 system:user:list 等功能权限：任何登录用户都应能读自己的档案，
+     * 且路径只返回登录态对应用户，不接受 userId 入参。
+     */
+    @GetMapping("/me")
+    public R<SysUserExtension> getMyExtension() {
+        return R.ok(extensionService.getUserExtension(LoginHelper.getUserId()));
+    }
+
+    /**
+     * 当前登录用户保存自己的档案扩展信息（只更新非 null 字段，详见 Service）
+     * <p>userId 一律取自登录态并覆盖请求体，防止前端传他人 userId 造成水平越权。
+     */
+    @PutMapping("/me")
+    public R<Void> saveMyExtension(@RequestBody SysUserExtension extension) {
+        extension.setUserId(LoginHelper.getUserId());
+        return toAjax(extensionService.saveMyExtension(extension));
     }
 
     // ==================== 用户扩展信息 ====================

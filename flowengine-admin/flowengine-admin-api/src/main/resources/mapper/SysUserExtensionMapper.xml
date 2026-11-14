@@ -15,9 +15,10 @@
 <mapper namespace="org.flowengine.admin.infrastructure.mapper.SysUserExtensionMapper">
 
     <sql id="Base_Column_List">
-        id, user_id, birth_date, nation, political, marital_status, blood_type,
-        id_card, native_place, id_card_address, live_address, height, weight,
-        emergency_contact, emergency_phone,
+        id, user_id, birth_date, nation, nationality, english_name, political, marital_status,
+        blood_type, id_card, id_type, id_expiry, native_place, id_card_address, live_address,
+        hukou_type, hukou_address, first_work_date, social_security_no, housing_fund_no,
+        height, weight, emergency_contact, emergency_phone,
         del_flag, create_by, create_time, update_by, update_time, remark
     </sql>
 
@@ -32,8 +33,10 @@
       改为关联 sys_user 按其 status 过滤，保持「按员工状态查扩展信息」的原语义。
     -->
     <select id="selectByEmployeeStatus" resultType="org.flowengine.admin.domain.entity.SysUserExtension">
-        SELECT e.id, e.user_id, e.birth_date, e.nation, e.political, e.marital_status, e.blood_type,
-               e.id_card, e.native_place, e.id_card_address, e.live_address, e.height, e.weight,
+        SELECT e.id, e.user_id, e.birth_date, e.nation, e.nationality, e.english_name, e.political,
+               e.marital_status, e.blood_type, e.id_card, e.id_type, e.id_expiry, e.native_place,
+               e.id_card_address, e.live_address, e.hukou_type, e.hukou_address, e.first_work_date,
+               e.social_security_no, e.housing_fund_no, e.height, e.weight,
                e.emergency_contact, e.emergency_phone,
                e.del_flag, e.create_by, e.create_time, e.update_by, e.update_time, e.remark
         FROM sys_user_extension e

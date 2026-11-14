@@ -10,6 +10,7 @@ import org.flowengine.admin.infrastructure.mapper.SysUserContactMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserDegreeMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserExtensionMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserJobMapper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -225,6 +226,33 @@ public class SysUserExtensionService {
     public boolean updateUserExtension(SysUserExtension extension) {
         extension.setUpdateTime(LocalDateTime.now());
         extension.setUpdateBy(getCurrentUsername());
+        return userExtensionMapper.updateById(extension) > 0;
+    }
+
+    /**
+     * 当前登录用户保存自己的扩展档案（个人中心「个人信息」）
+     * <p>与 {@link #saveUserExtension} 的区别：这里走 updateById，依赖 MyBatis-Plus 全局
+     * updateStrategy=NOT_NULL，只更新请求里非 null 的列。个人中心只提交「个人信息」相关
+     * 字段，不能把血型、紧急联系人等 HR 维护的列一起清空；需要清空某个字段时传空字符串。
+     * <p>userId / 主键均以登录态和库内记录为准，避免前端伪造 id 改到他人档案。
+     *
+     * @param extension 个人中心提交的档案字段（userId 已由 Controller 从登录态写入）
+     * @return 是否保存成功
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveMyExtension(SysUserExtension extension) {
+        String username = LoginHelper.getUsername();
+        extension.setUpdateBy(username);
+        extension.setUpdateTime(LocalDateTime.now());
+        SysUserExtension exist = userExtensionMapper.selectByUserId(extension.getUserId());
+        if (exist == null) {
+            extension.setExtensionId(null);
+            extension.setDelFlag("0");
+            extension.setCreateBy(username);
+            extension.setCreateTime(LocalDateTime.now());
+            return userExtensionMapper.insert(extension) > 0;
+        }
+        extension.setExtensionId(exist.getExtensionId());
         return userExtensionMapper.updateById(extension) > 0;
     }
 

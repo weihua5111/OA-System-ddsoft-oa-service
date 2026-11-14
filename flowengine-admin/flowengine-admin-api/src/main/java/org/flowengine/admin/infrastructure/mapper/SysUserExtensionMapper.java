@@ -53,13 +53,22 @@ public interface SysUserExtensionMapper extends BaseMapper<SysUserExtension> {
             UPDATE sys_user_extension SET
                 birth_date = #{birthday},
                 nation = #{nation},
+                nationality = #{nationality},
+                english_name = #{englishName},
                 political = #{political},
                 marital_status = #{maritalStatus},
                 blood_type = #{bloodType},
                 id_card = #{idCard},
+                id_type = #{idType},
+                id_expiry = #{idExpiry},
                 native_place = #{nativePlace},
                 id_card_address = #{homeAddress},
                 live_address = #{address},
+                hukou_type = #{hukouType},
+                hukou_address = #{hukouAddress},
+                first_work_date = #{firstWorkDate},
+                social_security_no = #{socialSecurityNo},
+                housing_fund_no = #{housingFundNo},
                 height = #{height},
                 weight = #{weight},
                 emergency_contact = #{emergencyContact},
@@ -71,14 +80,19 @@ public interface SysUserExtensionMapper extends BaseMapper<SysUserExtension> {
             RETURNING 1
         )
         INSERT INTO sys_user_extension (
-            user_id, birth_date, nation, political, marital_status, blood_type,
-            id_card, native_place, id_card_address, live_address, height, weight,
+            user_id, birth_date, nation, nationality, english_name, political, marital_status, blood_type,
+            id_card, id_type, id_expiry, native_place, id_card_address, live_address,
+            hukou_type, hukou_address, first_work_date, social_security_no, housing_fund_no,
+            height, weight,
             emergency_contact, emergency_phone,
             del_flag, create_by, create_time, update_by, update_time, remark
         )
         SELECT
-            #{userId}, #{birthday}, #{nation}, #{political}, #{maritalStatus}, #{bloodType},
-            #{idCard}, #{nativePlace}, #{homeAddress}, #{address}, #{height}, #{weight},
+            #{userId}, #{birthday}, #{nation}, #{nationality}, #{englishName}, #{political},
+            #{maritalStatus}, #{bloodType},
+            #{idCard}, #{idType}, #{idExpiry}, #{nativePlace}, #{homeAddress}, #{address},
+            #{hukouType}, #{hukouAddress}, #{firstWorkDate}, #{socialSecurityNo}, #{housingFundNo},
+            #{height}, #{weight},
             #{emergencyContact}, #{emergencyPhone},
             '0', #{createBy}, #{createTime}, #{updateBy}, #{updateTime}, #{remark}
         WHERE NOT EXISTS (SELECT 1 FROM upd)

@@ -1,11 +1,14 @@
 package org.flowengine.admin.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -30,6 +33,12 @@ public class SysUserExtension implements Serializable {
     /** 身份证号 */
     private String idCard;
 
+    /** 证件类型（20261114：个人中心「个人信息」新增） */
+    private String idType;
+
+    /** 证件有效期（文本，兼容「长期」等描述） */
+    private String idExpiry;
+
     /** 籍贯 */
     private String nativePlace;
 
@@ -37,22 +46,52 @@ public class SysUserExtension implements Serializable {
     @com.baomidou.mybatisplus.annotation.TableField("live_address")
     private String address;
 
-    /** 家庭地址 */
+    /**
+     * 身份证地址
+     * 实表列名 id_card_address；字段名 homeAddress 是历史命名，保持不动以免影响
+     * flowengine-application / monitor 的同名字段引用。
+     */
     @com.baomidou.mybatisplus.annotation.TableField("id_card_address")
     private String homeAddress;
 
-    /** 生日 */
-    @com.baomidou.mybatisplus.annotation.TableField("birth_date")
-    private LocalDateTime birthday;
+    /**
+     * 生日（实表 DATE 列，用 LocalDate 避免多出无意义的时分秒）
+     * <p>updateStrategy = ALWAYS：全局策略是 NOT_NULL，若沿用默认，个人中心把日期框
+     * 清空后传 null 会被忽略、旧日期永远删不掉。这里显式允许 null 覆盖。
+     */
+    @TableField(value = "birth_date", updateStrategy = FieldStrategy.ALWAYS)
+    private LocalDate birthday;
 
     /** 民族 */
     private String nation;
+
+    /** 国籍 */
+    private String nationality;
+
+    /** 英文名 */
+    private String englishName;
 
     /** 政治面貌 */
     private String political;
 
     /** 婚姻状况 */
     private String maritalStatus;
+
+    /** 户口性质 */
+    private String hukouType;
+
+    /** 户口所在地 */
+    private String hukouAddress;
+
+    /** 首次参加工作日期（同 birthday，允许 null 覆盖以支持清空） */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private LocalDate firstWorkDate;
+
+    /** 个人社保账号 */
+    private String socialSecurityNo;
+
+    /** 个人公积金账号 */
+    private String housingFundNo;
 
     /** 血型 */
     private String bloodType;
