@@ -52,6 +52,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -90,6 +91,13 @@ public class FeFileCoverService {
     private static final String COVER_DIR_PREFIX = "filemanager/covers/";
     /** LibreOffice 单次转换超时（毫秒） */
     private static final long LIBRE_OFFICE_TIMEOUT_MS = 90_000L;
+    /**
+     * 20261114-chenweihua：同时只允许 2 个 LibreOffice 进程。
+     * soffice 单实例内存占用不小，批量补封面/并发上传时如果不限流，很容易把服务器拖慢或让转换互相踩踏。
+     */
+    private static final Semaphore LIBRE_OFFICE_SEMAPHORE = new Semaphore(2);
+    /** 等待转换名额的时间：等不到就跳过本机转换，直接降级到 OnlyOffice / 文字封面，不阻塞上传 */
+    private static final long LIBRE_OFFICE_ACQUIRE_MS = 150_000L;
 
     private static final Set<String> IMAGE_EXTS = Set.of("jpg", "jpeg", "png", "bmp", "gif", "webp");
     private static final Set<String> OFFICE_EXTS = Set.of("doc", "docx", "xls", "xlsx", "ppt", "pptx");
@@ -253,7 +261,14 @@ public class FeFileCoverService {
         }
         Path outDir = null;
         Path profileDir = null;
+        boolean acquired = false;
         try {
+            // 拿不到转换名额就不排队了：直接降级，保证上传/补封面任务不会堆死在这里
+            acquired = LIBRE_OFFICE_SEMAPHORE.tryAcquire(LIBRE_OFFICE_ACQUIRE_MS, TimeUnit.MILLISECONDS);
+            if (!acquired) {
+                log.warn("LibreOffice 转换排队超时，跳过本机转换: {}", source.getName());
+                return null;
+            }
             outDir = Files.createTempDirectory("oa-cover-out-");
             profileDir = Files.createTempDirectory("oa-cover-profile-");
             List<String> command = List.of(
@@ -267,7 +282,11 @@ public class FeFileCoverService {
                     "--outdir", outDir.toString(),
                     source.getAbsolutePath()
             );
-            Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
+            // 输出直接丢弃：不读 stdout 时如果 soffice 输出较多，管道写满会把进程卡死
+            Process process = new ProcessBuilder(command)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start();
             if (!process.waitFor(LIBRE_OFFICE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
                 process.destroyForcibly();
                 log.warn("LibreOffice 转换超时: {}", source.getName());
@@ -279,6 +298,9 @@ public class FeFileCoverService {
             log.debug("LibreOffice 生成封面失败: {}", source.getName(), e);
             return null;
         } finally {
+            if (acquired) {
+                LIBRE_OFFICE_SEMAPHORE.release();
+            }
             cleanUpQuietly(outDir);
             cleanUpQuietly(profileDir);
         }
@@ -575,8 +597,21 @@ public class FeFileCoverService {
         return out.toByteArray();
     }
 
-    /** 找到本机可用的 soffice；都不存在返回 null（随后走 OnlyOffice / 文字封面） */
+    /**
+     * 20261114-chenweihua：找到本机可用的 soffice。
+     *
+     * <p>查找顺序：JVM 参数 {@code -Dflowengine.file.cover.soffice=...} →
+     * 环境变量 {@code SOFFICE_PATH} → 各平台标准安装路径。都没装返回 null，
+     * 随后自动降级到 OnlyOffice / 文字封面，不会因为没装软件而报错。</p>
+     */
     private String resolveSoffice() {
+        String configured = System.getProperty("flowengine.file.cover.soffice");
+        if (configured == null || configured.isBlank()) {
+            configured = System.getenv("SOFFICE_PATH");
+        }
+        if (configured != null && !configured.isBlank() && Files.isExecutable(Path.of(configured.trim()))) {
+            return configured.trim();
+        }
         for (String candidate : SOFFICE_CANDIDATES) {
             if (Files.isExecutable(Path.of(candidate))) {
                 return candidate;
