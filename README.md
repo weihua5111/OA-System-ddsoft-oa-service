@@ -2,10 +2,10 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/JDK-25%20LTS-blue.svg" alt="JDK">
-  <img src="https://img.shields.io/badge/Spring%20Boot-4.1.0-green.svg" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.1.2-green.svg" alt="Spring Boot">
   <img src="https://img.shields.io/badge/Flowable-8.0.0-orange.svg" alt="Flowable">
-  <img src="https://img.shields.io/badge/MyBatis--Plus-3.5.17-blueviolet.svg" alt="MyBatis-Plus">
-  <img src="https://img.shields.io/badge/Sa--Token-1.45.0-yellow.svg" alt="Sa-Token">
+  <img src="https://img.shields.io/badge/MyBatis--Plus-3.5.18.1-blueviolet.svg" alt="MyBatis-Plus">
+  <img src="https://img.shields.io/badge/Sa--Token-1.46.0-yellow.svg" alt="Sa-Token">
   <img src="https://img.shields.io/badge/Architecture-DDD%20%2B%20Clean%20%2B%20Hexagonal-red.svg" alt="Architecture">
   <img src="https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg" alt="Frontend">
   <img src="https://img.shields.io/badge/License-DDSoft%20%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8D%8F%E8%AE%AE-red.svg" alt="License">
@@ -82,7 +82,7 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 | 架构形态 | **单体模块化（Modulith）**：一次部署，Maven 模块按需启用/禁用 |
 | 架构理论 | DDD + Clean Architecture + Hexagonal 组合落地 |
 | 流程引擎 | **Flowable 8.0.0**（核心工作流引擎） |
-| 运行环境 | JDK 25 LTS + Spring Boot 4.1.0 |
+| 运行环境 | JDK 25 LTS + Spring Boot 4.1.2 |
 | 权限模型 | Sa-Token + RBAC + 数据权限 + 多租户隔离（本项目并不重视此功能） |
 | 前端 | Vue 3 + TypeScript + Soybean Admin（独立仓库 `ddsoft-web`） |
 
@@ -103,10 +103,10 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 | 组件 | 版本 | 说明 |
 |------|------|------|
 | Java / JDK | 25 LTS | Virtual Threads、ZGC |
-| Spring Boot | 4.1.0 | 基础框架 |
+| Spring Boot | 4.1.2 | 基础框架 |
 | Flowable | 8.0.0 | 工作流引擎（引擎 + Spring Boot Starter + DMN + Event Registry） |
-| MyBatis-Plus | 3.5.17 | 增强 ORM |
-| Sa-Token | 1.45.0 | 身份认证与授权 |
+| MyBatis-Plus | 3.5.18.1 | 增强 ORM |
+| Sa-Token | 1.46.0 | 身份认证与授权 |
 
 ### 数据与存储
 
@@ -115,35 +115,34 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 | PostgreSQL | 18 | 主数据库（推荐） |
 | MySQL / Oracle / SQLServer | - | 兼容多数据库 |
 | Redis | 7.x | 缓存 / 分布式锁（Redisson） |
-| Redisson | 4.0.0 | Redis 客户端 / 分布式锁 |
-| Caffeine | 3.1.8 | 本地缓存（L1） |
-| AWS SDK v2 | 2.28.22 | S3 / MinIO 对象存储 |
+| Redisson | 4.8.0 | Redis 客户端 / 分布式锁 |
+| Caffeine | 3.3.1 | 本地缓存（L1） |
+| AWS SDK v2 | 2.58.0 | S3 / MinIO 对象存储 |
 
 ### 工具与中间件
 
 | 组件 | 版本 | 用途 |
 |------|------|------|
-| Hutool | 5.8.43 | Java 工具集 |
-| MapStruct / MapStruct-Plus | 1.6.0 / 1.5.0 | 编译期对象映射 |
-| Lombok | 1.18.46 | 语法糖 |
+| Hutool | 5.8.48 | Java 工具集 |
+| MapStruct / MapStruct-Plus | 1.6.3 / 1.5.3 | 编译期对象映射 |
+| Lombok | 1.18.48 | 语法糖 |
 | Lock4j | 2.2.7 | 分布式锁 |
 | SnailJob | 1.9.0 | 分布式任务调度 |
-| Resilience4j | 2.3.0 | 熔断 / 限流 |
-| SpringDoc / Knife4j | 3.0.2 / 4.5.0 | OpenAPI 3 文档 |
+| Resilience4j | 2.4.0 | 熔断 / 限流 |
+| SpringDoc / Knife4j | 3.2.0 / 4.5.0 | OpenAPI 3 文档 |
 | Fastexcel | 1.3.0 | Excel 导入导出 |
-| AnyLine | 8.7.3 | 增强 D-ORM |
 | Sms4j | 3.3.5 | 短信聚合 |
 | JustAuth | 1.16.7 | 第三方登录 |
-| ip2region | 3.3.4 | IP 地址解析 |
+| ip2region | 3.3.8 | IP 地址解析 |
 
 ### 安全与质量
 
 | 组件 | 版本 | 用途 |
 |------|------|------|
-| OWASP Java HTML Sanitizer | 20240325.1 | XSS 防护 |
-| BouncyCastle | 1.83 | 加密算法 |
+| OWASP Java HTML Sanitizer | 20261110.1 | XSS 防护 |
+| BouncyCastle | 1.87 | 加密算法 |
 | Testcontainers | 1.20.6 | 集成测试容器化 |
-| ArchUnit | 1.5.0 | 架构测试 |
+| ArchUnit | 1.5.1 | 架构测试 |
 | JUnit 5 / Mockito / Rest Assured | - | 测试框架 |
 
 ---
@@ -623,14 +622,14 @@ mvn -pl <module> -am install -DskipTests
 | 维度 | 版本 |
 | --- | --- |
 | JDK | 25 LTS |
-| Spring Boot | 4.1.0 |
+| Spring Boot | 4.1.2 |
 | Flowable | 8.0.0 |
-| MyBatis-Plus | 3.5.17 |
-| Sa-Token | 1.45.0 |
+| MyBatis-Plus | 3.5.18.1 |
+| Sa-Token | 1.46.0 |
 | 架构 | DDD 四层 + Clean/Hexagonal |
-| ArchUnit | 1.5.0（架构门禁） |
-| Spring Boot Admin | 4.1.2 |
-| Redisson | 4.0.0 |
+| ArchUnit | 1.5.1（架构门禁） |
+| Spring Boot Admin | 4.1.5 |
+| Redisson | 4.8.0 |
 | PostgreSQL | 18（主库，推荐） |
 
 ### 二、模块总览（2026-11-09 实况）
