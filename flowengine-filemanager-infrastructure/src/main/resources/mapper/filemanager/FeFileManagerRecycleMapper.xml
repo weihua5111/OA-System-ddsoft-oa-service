@@ -3,19 +3,27 @@
 <mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerRecycleMapper">
 
     <!-- 20260328-陈伟华-查询回收站列表 -->
+    <!-- 20261114-chenweihua：列名统一成与文件列表一致的 camelCase 别名，否则前端表格取不到
+         fileName/fileSize/fileType/updateTime，整行是空白；
+         id 必须是原文件 ID（file_id）而不是回收站记录主键 ——
+         还原/彻底删除接口都按文件 ID 操作，用记录 ID 会「找不到文件」。 -->
     <select id="selectRecycleList" resultType="java.util.Map">
         SELECT
-            r.id,
-            r.file_id,
-            r.file_name,
-            r.file_size,
-            r.file_type,
-            r.file_href,
-            r.file_floor,
-            r.file_path,
-            r.recycle_time,
-            r.expire_time,
-            r.delete_by
+            r.file_id AS "id",
+            r.file_id AS "fileId",
+            r.file_name AS "fileName",
+            r.file_size AS "fileSize",
+            r.file_type AS "fileType",
+            r.file_href AS "fileHref",
+            r.file_floor AS "fileFloor",
+            r.file_path AS "filePath",
+            r.recycle_time AS "recycleTime",
+            -- 列表只有「修改时间」一列；回收站视图下展示删除时间才有意义
+            r.recycle_time AS "updateTime",
+            r.expire_time AS "expireTime",
+            r.delete_by AS "deleteBy",
+            -- 复用主列表的「已删除」标记与右键菜单分支
+            '1' AS "recycleFlag"
         FROM fe_file_manager_recycle r
         WHERE r.delete_by = #{deleteBy}
         ORDER BY r.recycle_time DESC
