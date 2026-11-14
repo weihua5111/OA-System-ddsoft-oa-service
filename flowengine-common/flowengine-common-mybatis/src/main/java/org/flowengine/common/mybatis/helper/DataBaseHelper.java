@@ -92,8 +92,17 @@ public class DataBaseHelper {
         return switch (getDataBaseType()) {
             // instr(',0,100,101,' , ',100,') <> 0，{0} 以绑定参数拼接，不进字面量
             case ORACLE -> "instr(','||%s||',' , ','||{0}||',') <> 0".formatted(column);
-            // (select strpos(',0,100,101,' , ',100,')) <> 0
-            case POSTGRE_SQL -> "(select strpos(','||%s||',' , ','||{0}||',')) <> 0".formatted(column);
+            /*
+             * 20261114-chenweihua：PostgreSQL 分支不能再写 strpos(...||{0}||...)。
+             * MyBatis-Plus 租户插件（TenantLineInnerInterceptor）会用 jsqlparser 重新解析最终 SQL，
+             * 实测 jsqlparser 5.2 对下面两种写法都直接 ParseException：
+             *   (select strpos(','||ancestors||',' , ','||?||',')) <> 0   —— "select" 处解析失败
+             *   strpos(','||ancestors||',' , ','||?||',') <> 0            —— "(" 处解析失败
+             * 报错表现为 MybatisPlusException: Failed to process, Error SQL，最终接口 500。
+             * 改成等价的 LIKE + concat()：判断 ancestors 中是否存在逗号包裹的 {0}，
+             * 该写法 jsqlparser 可正常解析（已实测），PG 语义与 strpos 版本一致。
+             */
+            case POSTGRE_SQL -> "(','||%s||',') LIKE concat('%%,',{0},',%%')".formatted(column);
             // charindex(',100,' , ',0,100,101,') <> 0
             case SQL_SERVER -> "charindex(','+{0}+',' , ','+%s+',') <> 0".formatted(column);
             // find_in_set(100 , '0,100,101')，{0} 由预编译绑定
