@@ -1,6 +1,5 @@
 package org.flowengine.admin.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -56,10 +55,10 @@ public class SysUserExtension implements Serializable {
 
     /**
      * 生日（实表 DATE 列，用 LocalDate 避免多出无意义的时分秒）
-     * <p>updateStrategy = ALWAYS：全局策略是 NOT_NULL，若沿用默认，个人中心把日期框
-     * 清空后传 null 会被忽略、旧日期永远删不掉。这里显式允许 null 覆盖。
+     * <p>清空由 clearBirthday 标记 + 定向 UPDATE 完成，见 SysUserExtensionService#saveMyExtension；
+     * 不能给本字段加 updateStrategy=ALWAYS，否则只保存通讯信息时会把生日误清空。
      */
-    @TableField(value = "birth_date", updateStrategy = FieldStrategy.ALWAYS)
+    @TableField("birth_date")
     private LocalDate birthday;
 
     /** 民族 */
@@ -83,15 +82,32 @@ public class SysUserExtension implements Serializable {
     /** 户口所在地 */
     private String hukouAddress;
 
-    /** 首次参加工作日期（同 birthday，允许 null 覆盖以支持清空） */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    /** 首次参加工作日期（清空同样走 clearFirstWorkDate 标记） */
+    @TableField("first_work_date")
     private LocalDate firstWorkDate;
+
+    /**
+     * 清空生日标记：仅个人中心使用，不落库
+     * <p>全局 updateStrategy=NOT_NULL，updateById 写不进 null，因此用标记位触发定向 UPDATE。
+     */
+    @TableField(exist = false)
+    private Boolean clearBirthday;
+
+    /** 清空首次参加工作日期标记：仅个人中心使用，不落库 */
+    @TableField(exist = false)
+    private Boolean clearFirstWorkDate;
 
     /** 个人社保账号 */
     private String socialSecurityNo;
 
     /** 个人公积金账号 */
     private String housingFundNo;
+
+    /** QQ（个人中心「通讯信息」，20261114 新增） */
+    private String qq;
+
+    /** 家庭住址（个人中心「通讯信息」，20261114 新增；现住址用 address/live_address） */
+    private String familyAddress;
 
     /** 血型 */
     private String bloodType;

@@ -1,5 +1,6 @@
 package org.flowengine.admin.application.service;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.entity.SysUserContact;
@@ -253,7 +254,26 @@ public class SysUserExtensionService {
             return userExtensionMapper.insert(extension) > 0;
         }
         extension.setExtensionId(exist.getExtensionId());
-        return userExtensionMapper.updateById(extension) > 0;
+        int rows = userExtensionMapper.updateById(extension);
+        /*
+         * 生日/首次参加工作日期需要支持「清空」：全局 updateStrategy=NOT_NULL 会忽略 null，
+         * 所以前端清空时额外带 clearBirthday / clearFirstWorkDate 标记，这里补一次定向 set null。
+         * 只加标记才执行，避免保存其它字段时误清空日期。
+         */
+        if (Boolean.TRUE.equals(extension.getClearBirthday()) || Boolean.TRUE.equals(extension.getClearFirstWorkDate())) {
+            LambdaUpdateWrapper<SysUserExtension> wrapper = new LambdaUpdateWrapper<SysUserExtension>()
+                .eq(SysUserExtension::getExtensionId, exist.getExtensionId())
+                .set(SysUserExtension::getUpdateBy, username)
+                .set(SysUserExtension::getUpdateTime, LocalDateTime.now());
+            if (Boolean.TRUE.equals(extension.getClearBirthday())) {
+                wrapper.set(SysUserExtension::getBirthday, null);
+            }
+            if (Boolean.TRUE.equals(extension.getClearFirstWorkDate())) {
+                wrapper.set(SysUserExtension::getFirstWorkDate, null);
+            }
+            rows += userExtensionMapper.update(null, wrapper);
+        }
+        return rows > 0;
     }
 
     /**
