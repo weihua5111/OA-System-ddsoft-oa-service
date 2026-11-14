@@ -74,10 +74,12 @@ snail-job:
   server:
     # 20261025-chenweihua-Docker 部署：容器内的 localhost 指向容器自己，
     #   连不到本机的 SnailJob 调度中心，地址改为可被环境变量覆盖。
-    host: ${SNAIL_JOB_SERVER_HOST:127.0.0.1}
-    port: 17888
+    # 20261114-配置对齐：与 prod 同口径——SNAIL_JOB_SERVER_* 优先，旧名 SNAIL_JOB_HOST /
+    #   SNAIL_JOB_HTTP_URL 兜底兼容；port 也放开环境变量（原来 dev 写死、prod 可覆盖，不对齐）。
+    host: ${SNAIL_JOB_SERVER_HOST:${SNAIL_JOB_HOST:127.0.0.1}}
+    port: ${SNAIL_JOB_PORT:17888}
     # HTTP API 调用地址（包含 context-path）
-    http-url: ${SNAIL_JOB_SERVER_HTTP_URL:http://127.0.0.1:17888}
+    http-url: ${SNAIL_JOB_SERVER_HTTP_URL:${SNAIL_JOB_HTTP_URL:http://127.0.0.1:17888}}
   # 命名空间UUID 详见 script/sql/ry_job.sql `sj_namespace`表`unique_id`字段
   namespace: ${spring.profiles.active}
   # 随主应用端口漂移
@@ -119,7 +121,8 @@ spring:
           # sslmode。本地库默认不开 TLS，故显式写 disable —— 这与原 useSSL=false 的**意图**一致，
           # 只是原参数是惰性的、从未真正生效。生产环境请见 application-prod.yml 的同名说明。
           url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=disable}
-          username: postgres
+          # 20261114-配置对齐：username 也放开环境变量（原写死 postgres，prod 可注入，不对齐）
+          username: ${SPRING_DATASOURCE_USERNAME:postgres}
           password: ${SPRING_DATASOURCE_PASSWORD:1258zaq}
 #        # 从库数据源
 #        slave:
@@ -153,22 +156,24 @@ spring:
         # （HikariCP 原生口径，dynamic-datasource 只是逐属性反射转写），不是秒。
         # prod 里曾按秒写过（connectionTimeout: 30、idleTimeout: 600），结果是 30 低于 HikariCP 的 250ms
         # 下限被直接丢弃、600 被 validate() 重置成默认值，配置空转却看起来「已优化」。改这里别踩同一个坑。
+        # 20261114-配置对齐：全部改为「环境变量优先、默认值不变」，与 prod 用同一套
+        # DATASOURCE_* 变量名；dev 默认值维持本机原调优值，不设变量时行为零变化。
         # 最大连接池数量（根据CPU核数*2计算，建议值20-50）
-        maxPoolSize: 100
+        maxPoolSize: ${DATASOURCE_MAX_POOL_SIZE:100}
         # 最小空闲连接数量（预热连接池）
-        minIdle: 20
+        minIdle: ${DATASOURCE_MIN_IDLE:20}
         # 配置获取连接等待超时的时间（高并发场景要短，避免线程阻塞）
-        connectionTimeout: 10000
+        connectionTimeout: ${DATASOURCE_CONNECTION_TIMEOUT:10000}
         # 校验超时时间
-        validationTimeout: 3000
+        validationTimeout: ${DATASOURCE_VALIDATION_TIMEOUT:3000}
         # 空闲连接存活最大时间
-        idleTimeout: 300000
+        idleTimeout: ${DATASOURCE_IDLE_TIMEOUT:300000}
         # 此属性控制池中连接的最长生命周期（避免连接老化）
-        maxLifetime: 1800000
+        maxLifetime: ${DATASOURCE_MAX_LIFETIME:1800000}
         # 多久检查一次连接的活性
-        keepaliveTime: 30000
+        keepaliveTime: ${DATASOURCE_KEEPALIVE_TIME:30000}
         # 连接泄漏检测阈值（60秒）
-        leak-detection-threshold: 60000
+        leak-detection-threshold: ${DATASOURCE_LEAK_DETECTION_THRESHOLD:60000}
         # 连接测试查询
         connection-test-query: SELECT 1
 
@@ -184,7 +189,8 @@ spring:
       #   port / database 继续保留字面值：容器部署用的端口与库号与本机一致，不存在漂移。
       # 默认值与本文件一致，所以不设环境变量时两种写法生效值相同。
       host: ${SPRING_REDIS_HOST:localhost}
-      port: 6379
+      # 20261114-配置对齐：port 放开环境变量（与通用段/prod 同口径）
+      port: ${SPRING_REDIS_PORT:6379}
       # 20261025-chenweihua-改为可被环境变量覆盖：
       #   【为什么需要】Docker 部署的 oa-service 与本机 IDEA 的开发实例会连同一个 Redis。
       #   共用同一个库号会互相顶掉登录态（同一账号在两边登录，后登录的会把先登录的踢下线），
@@ -211,23 +217,26 @@ spring:
 flowengine:
   redis:
     # 开发机常与 IDE / 前端构建抢 CPU，JVM 停顿易让心跳定时器误判超时，命令超时放宽到 15s
-    # （生产保持 10000 以便快速失败，见 application-prod.yml）
-    timeout: 15000
-    connect-timeout: 10000
+    # （生产默认 10000 以便快速失败，见 application-prod.yml）
+    # 20261114-配置对齐：四项均放开环境变量（REDIS_CLIENT_*），与 prod 同名同口径；
+    # 两环境默认值保留各自原值，不设变量时行为零变化。
+    timeout: ${REDIS_CLIENT_TIMEOUT:15000}
+    connect-timeout: ${REDIS_CLIENT_CONNECT_TIMEOUT:10000}
     # 空闲连接默认 10s 会被反复回收重建，放大抖动
-    idle-connection-timeout: 60000
+    idle-connection-timeout: ${REDIS_CLIENT_IDLE_CONNECTION_TIMEOUT:60000}
     # 心跳默认 30s，放宽到 60s 降低误报，仍保留半开连接检测
-    ping-connection-interval: 60000
+    ping-connection-interval: ${REDIS_CLIENT_PING_CONNECTION_INTERVAL:60000}
 
 --- # mail 邮件发送
+# 20261114-配置对齐：与 prod 同构——开关与服务器参数均放开环境变量，默认值不变。
 mail:
-  enabled: false
-  host: smtp.163.com
-  port: 465
+  enabled: ${MAIL_ENABLED:false}
+  host: ${MAIL_HOST:smtp.163.com}
+  port: ${MAIL_PORT:465}
   # 是否需要用户名密码验证
   auth: true
   # 发送方，遵循RFC-822标准
-  from: xxx@163.com
+  from: ${MAIL_FROM:xxx@163.com}
   # 用户名（注意：如果使用foxmail邮箱，此处user为qq号）环境变量 MAIL_USER 覆盖
   user: ${MAIL_USER:xxx@163.com}
   # 密码（注意，某些邮箱需要为SMTP服务单独设置密码，详情查看相关帮助）环境变量 MAIL_PASS 覆盖
@@ -259,19 +268,20 @@ sms:
     config1:
       # 框架定义的厂商名称标识，标定此配置是哪个厂商，详细请看厂商标识介绍部分
       supplier: alibaba
+      # 20261114-配置对齐：凭据放开环境变量（SMS_ALI_*），与 prod 同名；默认仍是占位值
       # 有些称为accessKey有些称之为apiKey，也有称为sdkKey或者appId。
-      access-key-id: 您的accessKey
+      access-key-id: ${SMS_ALI_ACCESS_KEY_ID:您的accessKey}
       # 称为accessSecret有些称之为apiSecret
-      access-key-secret: 您的accessKeySecret
-      signature: 您的短信签名
-      sdk-app-id: 您的sdkAppId
+      access-key-secret: ${SMS_ALI_ACCESS_KEY_SECRET:您的accessKeySecret}
+      signature: ${SMS_ALI_SIGNATURE:您的短信签名}
+      sdk-app-id: ${SMS_ALI_SDK_APP_ID:您的sdkAppId}
     config2:
       # 厂商标识，标定此配置是哪个厂商，详细请看厂商标识介绍部分
       supplier: tencent
-      access-key-id: 您的accessKey
-      access-key-secret: 您的accessKeySecret
-      signature: 您的短信签名
-      sdk-app-id: 您的sdkAppId
+      access-key-id: ${SMS_TX_ACCESS_KEY_ID:您的accessKey}
+      access-key-secret: ${SMS_TX_ACCESS_KEY_SECRET:您的accessKeySecret}
+      signature: ${SMS_TX_SIGNATURE:您的短信签名}
+      sdk-app-id: ${SMS_TX_SDK_APP_ID:您的sdkAppId}
 
 
 --- # 三方授权

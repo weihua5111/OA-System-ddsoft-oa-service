@@ -75,16 +75,22 @@ knife4j:
 # 改为无默认占位符，prod 未注入 SNAIL_JOB_TOKEN 时启动即中止。
 # 使用方式：设置环境变量 SNAIL_JOB_TOKEN 注入强随机值
 snail-job:
-  enabled: true
+  # 20261114-配置对齐：原写死 true，导致部署侧注入的 SNAIL_JOB_ENABLED=false 被忽略
+  # （docker-compose.yml 已注入该变量，用于容器内无调度中心时关闭客户端，否则持续重连刷日志）。
+  # 现与 dev 同口径：有环境变量用环境变量，没有则默认开启。
+  enabled: ${SNAIL_JOB_ENABLED:true}
   # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
   group: "flowengine_group"
   # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql `sj_group_config` 表
   token: ${SNAIL_JOB_TOKEN}
   server:
-    host: ${SNAIL_JOB_HOST:127.0.0.1}
+    # 20261114-配置对齐：统一用 dev 侧的 SNAIL_JOB_SERVER_* 命名，旧名 SNAIL_JOB_HOST /
+    # SNAIL_JOB_HTTP_URL 作为内层兜底保留（docs/env/flowengine.env.example 与存量部署脚本用的是旧名）。
+    # 取值优先级：SNAIL_JOB_SERVER_* > 旧名 > 127.0.0.1 默认。两套名字都能生效，不再按 profile 分叉。
+    host: ${SNAIL_JOB_SERVER_HOST:${SNAIL_JOB_HOST:127.0.0.1}}
     port: ${SNAIL_JOB_PORT:17888}
     # HTTP API 调用地址（包含 context-path）
-    http-url: ${SNAIL_JOB_HTTP_URL:http://127.0.0.1:17888}
+    http-url: ${SNAIL_JOB_SERVER_HTTP_URL:${SNAIL_JOB_HTTP_URL:http://127.0.0.1:17888}}
   # 命名空间UUID 详见 script/sql/ry_job.sql `sj_namespace`表`unique_id`字段
   namespace: ${spring.profiles.active}
   # 随主应用端口漂移
@@ -170,8 +176,30 @@ spring:
         idleTimeout: ${DATASOURCE_IDLE_TIMEOUT:600000}
         # 单个连接的最长生命周期，单位毫秒（HikariCP 允许 30s ~ 18h）
         maxLifetime: ${DATASOURCE_MAX_LIFETIME:1800000}
+        # 20261114-配置对齐：以下三项此前只在 dev 配置，prod 缺失时回落 HikariCP 默认
+        # （keepaliveTime=0 / leakDetectionThreshold=0，即保活与泄漏检测实际关闭）。
+        # 现补齐并与 dev 同默认值，单位同样是毫秒，支持环境变量覆盖。
+        # 校验超时时间（借出前活性校验的等待上限）
+        validationTimeout: ${DATASOURCE_VALIDATION_TIMEOUT:3000}
+        # 保活探测间隔（须小于 maxLifetime，0 为关闭）
+        keepaliveTime: ${DATASOURCE_KEEPALIVE_TIME:30000}
+        # 连接泄漏检测阈值（借出超过该时长未归还则打告警日志，0 为关闭）
+        leak-detection-threshold: ${DATASOURCE_LEAK_DETECTION_THRESHOLD:60000}
         # 连接测试查询
         connectionTestQuery: SELECT 1
+
+--- # Redis 连接凭据（fail-closed）
+# 20261114-配置对齐（审计口径补齐）：此前 prod 未覆盖 redis 密码，回落通用段
+# ${SPRING_REDIS_PASSWORD:1258zaq} —— 该默认值随源码公开，且不在 ProdSecretGuard
+# 的 5 项自检清单里，生产忘设变量会静默用开发默认密码连上 Redis。
+# 现与数据源/JWT/预览密钥同一口径：无默认占位符，未注入 SPRING_REDIS_PASSWORD
+# 时 Spring 占位符解析失败、启动即中止。
+# 部署侧核对：oa-docker/docker-compose.yml 已注入 SPRING_REDIS_PASSWORD=${REDIS_PASSWORD}，
+# 现有 Docker 部署不受影响；裸机/其他部署方式必须显式设置该变量。
+spring:
+  data:
+    redis:
+      password: ${SPRING_REDIS_PASSWORD}
 
 --- # kkFileView文件预览配置
 # 开发时间：2026-09-07
