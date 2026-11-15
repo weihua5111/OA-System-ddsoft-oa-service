@@ -38,6 +38,15 @@ public interface FileAuthRepository {
     Optional<FileAuth> findUserAuth(Long fileId, String userId, String authType);
 
     /**
+     * 20261115-chenweihua：P1-09 批量取多文件上同一用户的授权（一次查询，消除 N+1）
+     * @param fileIds 文件ID列表
+     * @param userId 用户ID
+     * @param authType 权限类型
+     * @return 权限记录列表
+     */
+    java.util.List<FileAuth> findUserAuthsByFileIds(java.util.List<Long> fileIds, String userId, String authType);
+
+    /**
      * 根据文件ID删除权限
      * @param fileId 文件ID
      * @return 删除的记录数

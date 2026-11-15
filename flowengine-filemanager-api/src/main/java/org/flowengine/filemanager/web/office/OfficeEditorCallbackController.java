@@ -51,6 +51,8 @@ public class OfficeEditorCallbackController {
     private final FileManagerRepository fileManagerRepository;
     /** 20261005-chenweihua：文件存储端口，统一落盘/删除入口 */
     private final FileStorage fileStorage;
+    /** 20261115-chenweihua：P0-02 覆盖保存前归档旧内容，误保存可回滚 */
+    private final org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService fileManagerEnhancedService;
     /** 20261018-chenweihua-安全加固（M-11）：回调回源下载的字节上限 */
     private final int maxDownloadSize;
 
@@ -65,12 +67,14 @@ public class OfficeEditorCallbackController {
                                        OnlyOfficeUtil onlyOfficeUtil,
                                        FileManagerRepository fileManagerRepository,
                                        FileStorage fileStorage,
+                                       org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService fileManagerEnhancedService,
                                        @Value("${flowengine.onlyoffice.max-callback-download-size:52428800}")
                                        int maxDownloadSize) {
         this.onlyOfficeService = onlyOfficeService;
         this.onlyOfficeUtil = onlyOfficeUtil;
         this.fileManagerRepository = fileManagerRepository;
         this.fileStorage = fileStorage;
+        this.fileManagerEnhancedService = fileManagerEnhancedService;
         this.maxDownloadSize = maxDownloadSize;
     }
 
@@ -288,6 +292,18 @@ public class OfficeEditorCallbackController {
         // 下载文件
         if (StrUtil.isBlank(callbackData.getUrl())) {
             log.warn("下载URL为空: key={}", callbackData.getKey());
+            return 1;
+        }
+
+        // 20261115-chenweihua：P0-02 覆盖落盘前先归档旧内容（fe_file_version 历史快照）。
+        // 归档失败必须拒绝本次保存（返回 1 由 DS 重试），否则旧内容被覆盖后永久丢失。
+        try {
+            Long archiveFileId = Long.parseLong(callbackData.getFileId());
+            String editor = onlyOfficeService.getFileEditorUser(callbackData.getKey());
+            fileManagerEnhancedService.archiveCurrentContent(archiveFileId, "在线编辑保存",
+                    StrUtil.isBlank(editor) ? SYSTEM_OPERATOR : editor);
+        } catch (Exception e) {
+            log.error("保存前版本归档失败，拒绝覆盖: fileId={}", callbackData.getFileId(), e);
             return 1;
         }
 

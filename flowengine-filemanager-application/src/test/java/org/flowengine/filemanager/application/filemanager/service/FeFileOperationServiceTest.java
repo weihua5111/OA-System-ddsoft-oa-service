@@ -65,6 +65,13 @@ class FeFileOperationServiceTest {
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
+    // 20261115-chenweihua：补齐构造器新增依赖（封面异步生成 + 物理去重引用释放）
+    @Mock
+    private FeFileCoverService fileCoverService;
+
+    @Mock
+    private StorageDedupService storageDedupService;
+
     @InjectMocks
     private FeFileOperationService feFileOperationService;
 
@@ -226,6 +233,10 @@ class FeFileOperationServiceTest {
         Long fileId = 1L;
         Long targetParentId = 2L;
         when(fileManagerRepository.findById(fileId)).thenReturn(Optional.of(testFile));
+        // 20261115-chenweihua：P0-07 防环校验要求目标目录存在且为文件夹
+        FileLibrary targetFolder = FileLibrary.builder()
+                .id(targetParentId).fileName("target").fileType("folder").fileParentId(null).build();
+        when(fileManagerRepository.findById(targetParentId)).thenReturn(Optional.of(targetFolder));
 
         // When
         boolean result = feFileOperationService.moveFile(fileId, targetParentId, "user001");

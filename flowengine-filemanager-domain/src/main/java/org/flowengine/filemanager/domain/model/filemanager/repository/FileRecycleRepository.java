@@ -91,6 +91,13 @@ public interface FileRecycleRepository {
     int deleteExpired();
 
     /**
+     * 20261115-chenweihua：P0-01 查询已到期的回收站记录（分批）
+     * @param limit 单批上限
+     * @return 到期记录列表
+     */
+    List<Map<String, Object>> selectExpired(int limit);
+
+    /**
      * 根据ID删除回收站记录
      * @param id 记录ID
      * @return 删除的记录数

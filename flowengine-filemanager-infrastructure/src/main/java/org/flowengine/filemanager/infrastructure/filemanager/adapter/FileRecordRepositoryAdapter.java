@@ -246,6 +246,11 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<Map<String, Object>> selectBulkOperationAlerts(int threshold) {
+        return fileRecordMapper.selectBulkOperationAlerts(threshold);
+    }
+
     /**
      * 将领域模型转换为持久化模型
      * @param fileRecord 领域模型

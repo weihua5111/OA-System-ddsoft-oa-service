@@ -278,4 +278,11 @@ public interface FileRecordRepository {
      * @return 记录列表
      */
     List<FileRecord> findRecentDays(String createBy, int days);
+
+    /**
+     * 20261115-chenweihua：P2-10 异常行为告警——近 1 小时删除/下载超阈值的用户。
+     * @param threshold 计数阈值
+     * @return [{userId, delCount, downCount}]
+     */
+    List<Map<String, Object>> selectBulkOperationAlerts(int threshold);
 }

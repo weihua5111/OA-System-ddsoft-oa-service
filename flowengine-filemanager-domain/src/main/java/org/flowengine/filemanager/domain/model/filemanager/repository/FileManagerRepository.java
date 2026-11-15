@@ -1,6 +1,7 @@
 package org.flowengine.filemanager.domain.model.filemanager.repository;
 
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -284,8 +285,25 @@ public interface FileManagerRepository {
      * @param offset 偏移量
      * @param limit 限制数量
      * @return 文件列表
+     * @deprecated 20261115-chenweihua：P1-10 高级筛选改用查询对象重载；保留旧签名委托新方法，避免破坏既有调用方
      */
-    List<Map<String, Object>> searchAllFiles(String keyword, String fileType, String userId, int offset, int limit);
+    @Deprecated
+    default List<Map<String, Object>> searchAllFiles(String keyword, String fileType, String userId, int offset, int limit) {
+        FileSearchQuery query = new FileSearchQuery();
+        query.setKeyword(keyword);
+        query.setFileType(fileType);
+        query.setUserId(userId);
+        query.setOffset(offset);
+        query.setLimit(limit);
+        return searchAllFiles(query);
+    }
+
+    /**
+     * 20261115-chenweihua：P1-10 全局搜索（高级筛选：类型/时间区间/大小区间 + 服务端排序）
+     * @param query 查询条件（含 ACL 用 userId、分页 offset/limit）
+     * @return 文件列表
+     */
+    List<Map<String, Object>> searchAllFiles(FileSearchQuery query);
 
     /**
      * 全局搜索文件总数
@@ -293,8 +311,23 @@ public interface FileManagerRepository {
      * @param fileType 文件类型
      * @param userId 用户ID
      * @return 总数
+     * @deprecated 20261115-chenweihua：P1-10 高级筛选改用查询对象重载；保留旧签名委托新方法
      */
-    Integer searchAllFilesCount(String keyword, String fileType, String userId);
+    @Deprecated
+    default Integer searchAllFilesCount(String keyword, String fileType, String userId) {
+        FileSearchQuery query = new FileSearchQuery();
+        query.setKeyword(keyword);
+        query.setFileType(fileType);
+        query.setUserId(userId);
+        return searchAllFilesCount(query);
+    }
+
+    /**
+     * 20261115-chenweihua：P1-10 全局搜索总数（与 searchAllFiles(query) 使用同一套筛选条件，保证分页 total 一致）
+     * @param query 查询条件
+     * @return 总数
+     */
+    Integer searchAllFilesCount(FileSearchQuery query);
 
     /**
      * 增加浏览次数
@@ -430,4 +463,48 @@ public interface FileManagerRepository {
      * 作者：chenweihua
      */
     int updateSortOrder(Long fileId, Integer sortOrder, String updateBy, LocalDateTime updateTime);
+
+    /**
+     * 20261115-chenweihua：P0-01/P0-07 递归取子树全部节点ID（含根）
+     * @param rootId 子树根节点ID
+     * @return 子树节点ID列表
+     */
+    List<Long> selectDescendantIds(Long rootId);
+
+    /**
+     * 20261115-chenweihua：P0-07 递归取子树节点最小落位字段（含根）
+     * @param rootId 子树根节点ID
+     * @return [{id, fileParentId, fileName, fileType}...]
+     */
+    List<Map<String, Object>> selectTreeNodesByRoot(Long rootId);
+
+    /**
+     * 20261115-chenweihua：P0-01 批量取物理路径（到期清理联动删磁盘文件）
+     * @param ids 文件ID列表
+     * @return [{id, filePath, fileHref, fileType}...]
+     */
+    List<Map<String, Object>> selectPhysicalPathsByIds(List<Long> ids);
+
+    /**
+     * 20261115-chenweihua：P0-07 定向更新落位派生列（层级/父路径）
+     * @return 影响行数
+     */
+    int updatePlacement(Long fileId, Integer fileFloor, String fileParentPath, String updateBy, LocalDateTime updateTime);
+
+    /**
+     * 20261115-chenweihua：P1-03 用户已用容量（不含回收站/已删除/文件夹）
+     * @param createBy 创建者ID
+     * @return 已用字节数
+     */
+    Long sumFileSizeByCreateBy(String createBy);
+
+    /**
+     * 20261115-chenweihua：P2-12 存储总览（文件数/总大小/文件夹数/用户数）
+     */
+    java.util.Map<String, Object> selectStorageOverview();
+
+    /**
+     * 20261115-chenweihua：P2-12 按用户容量排行（前 N）
+     */
+    java.util.List<java.util.Map<String, Object>> selectCapacityByUser(int limit);
 }

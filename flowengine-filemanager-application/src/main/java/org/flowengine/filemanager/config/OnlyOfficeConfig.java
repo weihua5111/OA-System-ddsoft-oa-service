@@ -6,6 +6,8 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -37,9 +39,39 @@ public class OnlyOfficeConfig {
      * 构造器注入可用。
      */
     private final OnlyOfficeProperties properties;
+    private final Environment environment;
 
-    public OnlyOfficeConfig(OnlyOfficeProperties properties) {
+    /**
+     * 20261115-chenweihua：P0-08 源码内公开兜底密钥。与 application.yml 的 jwt-secret 兜底值一致。
+     * 该值随源码公开分发，能算出任意合法签名，生产环境绝不允许停留在它上面。
+     */
+    private static final String PUBLIC_FALLBACK_JWT_SECRET = "flowengine-onlyoffice-jwt-default-secret";
+
+    public OnlyOfficeConfig(OnlyOfficeProperties properties, Environment environment) {
         this.properties = properties;
+        this.environment = environment;
+    }
+
+    /**
+     * 20261115-chenweihua：P0-08 生产环境密钥硬化（fail-fast）。
+     * prod profile 下若 jwt-secret 仍为空或停留在公开兜底值，直接让启动失败——
+     * 把「配错密钥静默可用」改成「启动即报错」，避免生产带着公开密钥运行。
+     * dev/test 不受影响（application-dev.yml 已对齐真源，本地零配置照旧能跑）。
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void enforceProdSecret() {
+        if (!properties.isEnabled()) {
+            return;
+        }
+        if (!environment.acceptsProfiles(Profiles.of("prod"))) {
+            return;
+        }
+        String secret = properties.getJwtSecret();
+        if (StrUtil.isBlank(secret) || PUBLIC_FALLBACK_JWT_SECRET.equals(secret)) {
+            throw new IllegalStateException(
+                    "[OnlyOffice][安全] 生产环境禁止使用空或公开兜底 jwt-secret。"
+                    + "请通过环境变量 JWT_SECRET（或 ONLYOFFICE_JWT_SECRET）注入与 Document Server 一致的真实密钥后重启。");
+        }
     }
 
     /**

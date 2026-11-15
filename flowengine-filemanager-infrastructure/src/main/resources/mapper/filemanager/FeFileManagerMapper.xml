@@ -856,11 +856,30 @@
                   OR description LIKE '%' || #{keyword} || '%'
                   OR tags LIKE '%' || #{keyword} || '%'
                   OR file_suffix LIKE '%' || #{keyword} || '%'
+                  <!-- 20261115-chenweihua：P1-02 激活闲置的 search_vector 生成列（英文/数字词元走 GIN）；
+                       中文子串仍由上面的 LIKE + trigram 索引兜底，二者互补 -->
+                  OR search_vector @@ plainto_tsquery('simple', #{keyword})
               )
           </if>
           <!-- 文件类型筛选 -->
           <if test="fileType != null and fileType != ''">
               AND file_type = #{fileType}
+          </if>
+          <!-- 20261115-chenweihua：P1-10 高级筛选——创建时间区间（闭区间）。
+               用 CAST 显式转 TIMESTAMP，避免 PG 对字符串参数的隐式类型推断歧义；
+               条件直接落在 create_time 裸列上，不做函数包裹，保留走索引的可能 -->
+          <if test="createTimeStart != null and createTimeStart != ''">
+              AND create_time &gt;= CAST(#{createTimeStart} AS TIMESTAMP)
+          </if>
+          <if test="createTimeEnd != null and createTimeEnd != ''">
+              AND create_time &lt;= CAST(#{createTimeEnd} AS TIMESTAMP)
+          </if>
+          <!-- 20261115-chenweihua：P1-10 高级筛选——大小区间（字节，闭区间），同样不包裹函数以便走 file_size 索引 -->
+          <if test="sizeMin != null">
+              AND file_size &gt;= #{sizeMin}
+          </if>
+          <if test="sizeMax != null">
+              AND file_size &lt;= #{sizeMax}
           </if>
           <!-- 权限过滤：用户自己的文件、公共文件、已授权文件 -->
           AND (
@@ -875,8 +894,21 @@
         ORDER BY
             <!-- 置顶文件优先 -->
             CASE WHEN is_top = '1' THEN 0 ELSE 1 END,
-            <!-- 按创建时间倒序 -->
-            create_time DESC
+            <!-- 20261115-chenweihua：P1-10 服务端排序。字段/方向都只走 choose 白名单分支，
+                 不用 ${} 拼接外部字符串，杜绝 SQL 注入；非法值兜底为原有 create_time DESC。
+               NULLS LAST：大小等可空列排序时把空值统一压到末尾，避免 desc 时空值抢占首屏 -->
+            <choose>
+                <when test="sortField == 'name'">file_name</when>
+                <when test="sortField == 'size'">file_size</when>
+                <otherwise>create_time</otherwise>
+            </choose>
+            <choose>
+                <when test="sortOrder == 'asc'">ASC</when>
+                <otherwise>DESC</otherwise>
+            </choose>
+            NULLS LAST,
+            <!-- 20261115-chenweihua：排序值相同的行用 id 兜底，保证 LIMIT/OFFSET 翻页顺序稳定不重不漏 -->
+            id DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
@@ -893,11 +925,27 @@
                   OR description LIKE '%' || #{keyword} || '%'
                   OR tags LIKE '%' || #{keyword} || '%'
                   OR file_suffix LIKE '%' || #{keyword} || '%'
+                  <!-- 20261115-chenweihua：P1-02 激活闲置的 search_vector 生成列（英文/数字词元走 GIN）；
+                       中文子串仍由上面的 LIKE + trigram 索引兜底，二者互补 -->
+                  OR search_vector @@ plainto_tsquery('simple', #{keyword})
               )
           </if>
           <!-- 文件类型筛选 -->
           <if test="fileType != null and fileType != ''">
               AND file_type = #{fileType}
+          </if>
+          <!-- 20261115-chenweihua：P1-10 高级筛选条件必须与 searchAllFiles 完全一致，否则分页 total 与列表对不上 -->
+          <if test="createTimeStart != null and createTimeStart != ''">
+              AND create_time &gt;= CAST(#{createTimeStart} AS TIMESTAMP)
+          </if>
+          <if test="createTimeEnd != null and createTimeEnd != ''">
+              AND create_time &lt;= CAST(#{createTimeEnd} AS TIMESTAMP)
+          </if>
+          <if test="sizeMin != null">
+              AND file_size &gt;= #{sizeMin}
+          </if>
+          <if test="sizeMax != null">
+              AND file_size &lt;= #{sizeMax}
           </if>
           <!-- 权限过滤：用户自己的文件、公共文件、已授权文件 -->
           AND (
@@ -1069,6 +1117,87 @@
         WHERE del_flag = '0'
         ORDER BY id
         LIMIT #{batchSize} OFFSET #{offset}
+    </select>
+
+    <!-- 20261115-chenweihua：P0-01/P0-07 递归取子树全部节点ID（含根）。
+         回收站到期清理文件夹时联动软删子孙；移动文件夹时重算子孙落位。 -->
+    <select id="selectDescendantIds" resultType="java.lang.Long">
+        WITH RECURSIVE sub_tree AS (
+            SELECT id FROM fe_file_manager WHERE id = #{rootId} AND del_flag = '0'
+            UNION ALL
+            SELECT f.id FROM fe_file_manager f
+            INNER JOIN sub_tree s ON f.file_parent_id = s.id
+            WHERE f.del_flag = '0'
+        )
+        SELECT id FROM sub_tree
+    </select>
+
+    <!-- 20261115-chenweihua：P0-07 递归取子树节点的最小落位字段（含根），供内存 BFS 重算层级/父路径 -->
+    <select id="selectTreeNodesByRoot" resultType="java.util.Map">
+        WITH RECURSIVE sub_tree AS (
+            SELECT id, file_parent_id, file_name, file_type
+            FROM fe_file_manager WHERE id = #{rootId} AND del_flag = '0'
+            UNION ALL
+            SELECT f.id, f.file_parent_id, f.file_name, f.file_type
+            FROM fe_file_manager f
+            INNER JOIN sub_tree s ON f.file_parent_id = s.id
+            WHERE f.del_flag = '0'
+        )
+        SELECT id, file_parent_id AS "fileParentId", file_name AS "fileName", file_type AS "fileType"
+        FROM sub_tree
+    </select>
+
+    <!-- 20261115-chenweihua：P0-01 批量取物理路径（到期清理联动删磁盘文件用）；P1-04 打包下载补 fileName -->
+    <select id="selectPhysicalPathsByIds" resultType="java.util.Map">
+        SELECT id, file_name AS "fileName", file_path AS "filePath", file_href AS "fileHref", file_type AS "fileType"
+        FROM fe_file_manager
+        WHERE del_flag = '0' AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 20261115-chenweihua：P0-07 定向更新落位派生列，不整行覆盖（与 updateSortOrder 同口径） -->
+    <update id="updatePlacement">
+        UPDATE fe_file_manager
+        SET file_floor = #{fileFloor},
+            file_parent_path = #{fileParentPath},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{fileId} AND del_flag = '0'
+    </update>
+
+    <!-- 20261115-chenweihua：P1-03 用户已用容量（不含回收站/已删除；文件夹本身不计大小） -->
+    <select id="sumFileSizeByCreateBy" resultType="java.lang.Long">
+        SELECT COALESCE(SUM(file_size), 0)
+        FROM fe_file_manager
+        WHERE create_by = #{createBy}
+          AND del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_type NOT IN ('folder', 'dir')
+    </select>
+
+    <!-- 20261115-chenweihua：P2-12 存储总览 -->
+    <select id="selectStorageOverview" resultType="java.util.Map">
+        SELECT
+            COUNT(*) FILTER (WHERE file_type NOT IN ('folder', 'dir')) AS "fileCount",
+            COUNT(*) FILTER (WHERE file_type IN ('folder', 'dir')) AS "folderCount",
+            COALESCE(SUM(file_size) FILTER (WHERE file_type NOT IN ('folder', 'dir')), 0) AS "totalSize",
+            COUNT(DISTINCT create_by) AS "userCount"
+        FROM fe_file_manager
+        WHERE del_flag = '0' AND recycle_flag = '0'
+    </select>
+
+    <!-- 20261115-chenweihua：P2-12 按用户容量排行（前 N） -->
+    <select id="selectCapacityByUser" resultType="java.util.Map">
+        SELECT create_by AS "userId",
+               COUNT(*) AS "fileCount",
+               COALESCE(SUM(file_size), 0) AS "usedBytes"
+        FROM fe_file_manager
+        WHERE del_flag = '0' AND recycle_flag = '0' AND file_type NOT IN ('folder', 'dir')
+        GROUP BY create_by
+        ORDER BY "usedBytes" DESC
+        LIMIT #{limit}
     </select>
 
 </mapper>

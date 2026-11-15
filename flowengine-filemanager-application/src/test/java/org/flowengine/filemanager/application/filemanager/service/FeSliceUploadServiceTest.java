@@ -75,6 +75,21 @@ class FeSliceUploadServiceTest {
     @Mock
     private FileOperationHelper fileOperationHelper;
 
+    @Mock
+    private FeFileCoverService fileCoverService;
+
+    @Mock
+    private org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository authRepository;
+
+    @Mock
+    private FileQuotaService fileQuotaService;
+
+    @Mock
+    private StorageDedupService storageDedupService;
+
+    @Mock
+    private DlpScanService dlpScanService;
+
     @InjectMocks
     private FeSliceUploadService feSliceUploadService;
 
@@ -91,7 +106,8 @@ class FeSliceUploadServiceTest {
     @BeforeEach
     void setUp() {
         feSliceUploadService = new FeSliceUploadService(
-                fileManagerRepository, sliceRepository, redisTemplate, transactionManager, fileStorage, fileOperationHelper);
+                fileManagerRepository, sliceRepository, redisTemplate, transactionManager, fileStorage, fileOperationHelper, fileCoverService,
+                authRepository, fileQuotaService, storageDedupService, dlpScanService);
     }
 
     /**

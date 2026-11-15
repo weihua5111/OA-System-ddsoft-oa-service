@@ -138,6 +138,13 @@ public class FileRecycleRepositoryAdapter implements FileRecycleRepository {
     }
 
     @Override
+    public List<Map<String, Object>> selectExpired(int limit) {
+        return recycleMapper.selectExpired(limit).stream()
+            .map(this::convertToMap)
+            .collect(java.util.stream.Collectors.toList());
+    }
+
+    @Override
     public int deleteById(Long id) {
         return recycleMapper.deleteById(id);
     }

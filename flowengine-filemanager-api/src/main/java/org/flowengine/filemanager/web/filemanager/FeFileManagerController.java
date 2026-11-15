@@ -6,6 +6,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.filemanager.application.filemanager.dto.BatchMoveRequest;
 import org.flowengine.filemanager.application.filemanager.dto.BatchRestoreResultDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileQueryDTO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsyncTaskPO;
@@ -206,20 +207,46 @@ public class FeFileManagerController {
      * 支持按文件名、文件描述、标签、后缀搜索
      * 支持按文件类型筛选
      *
-     * @param keyword  搜索关键字
-     * @param fileType 文件类型（可选，如：folder, image, video, audio, pdf, word, excel, ppt, text, zip, other）
-     * @param pageNo   页码，默认1
-     * @param pageSize 每页条数，默认20
+     * 20261115-chenweihua：P1-10 高级筛选——新增时间/大小区间与服务端排序参数，全部可选，
+     * 不传时行为与旧版完全一致（置顶优先 + 创建时间倒序），旧前端零改动可用。
+     *
+     * @param keyword         搜索关键字
+     * @param fileType        文件类型（可选，如：folder, image, video, audio, pdf, word, excel, ppt, text, zip, other）
+     * @param createTimeStart 创建时间下限（可选，yyyy-MM-dd HH:mm:ss，含）
+     * @param createTimeEnd   创建时间上限（可选，yyyy-MM-dd HH:mm:ss，含）
+     * @param sizeMin         文件大小下限（可选，字节，含）
+     * @param sizeMax         文件大小上限（可选，字节，含）
+     * @param sortField       排序字段（可选，白名单 name/size/createTime，非法值按 createTime）
+     * @param sortOrder       排序方向（可选，asc/desc，非法值按 desc）
+     * @param pageNo          页码，默认1
+     * @param pageSize        每页条数，默认20
      */
     @GetMapping("/search")
     public R<?>  searchAllFiles(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String fileType,
+            @RequestParam(required = false) String createTimeStart,
+            @RequestParam(required = false) String createTimeEnd,
+            @RequestParam(required = false) Long sizeMin,
+            @RequestParam(required = false) Long sizeMax,
+            @RequestParam(required = false) String sortField,
+            @RequestParam(required = false) String sortOrder,
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
             String userId = LoginHelper.getUserIdStr();
-            Map<String, Object> result = queryService.searchAllFiles(keyword, fileType, userId, pageNo, pageSize);
+            // 20261115-chenweihua：Controller 只做参数绑定转发；userId 取自登录态而非请求参数，ACL 口径不变
+            org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery query =
+                    new org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery();
+            query.setKeyword(keyword);
+            query.setFileType(fileType);
+            query.setCreateTimeStart(createTimeStart);
+            query.setCreateTimeEnd(createTimeEnd);
+            query.setSizeMin(sizeMin);
+            query.setSizeMax(sizeMax);
+            query.setSortField(sortField);
+            query.setSortOrder(sortOrder);
+            Map<String, Object> result = queryService.searchAllFiles(query, userId, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {
             log.error("全局文件搜索失败", e);
@@ -565,6 +592,30 @@ public class FeFileManagerController {
         }
     }
 
+    /**
+     * 20261115-chenweihua：P3-10 批量移动。
+     * 前端原先 Promise.all 逐个调 /move，部分失败无法整体回滚；
+     * 收口为单端点单事务，去重/判空/上限校验在应用层，任一失败整体回滚。
+     */
+    @PostMapping("/move/batch")
+    public R<?>  batchMoveFiles(@RequestBody BatchMoveRequest request) {
+        try {
+            String userId = LoginHelper.getUserIdStr();
+            String userName = LoginHelper.getUsername();
+            Long targetParentId = request.getTargetParentId();
+            operationService.batchMove(request.getFileIds(), targetParentId, userId);
+            // 审计日志逐文件落 MOVE（与 /move 同口径，旁路失败不阻塞）；去重避免重复日志
+            request.getFileIds().stream().filter(Objects::nonNull).distinct().forEach(fileId ->
+                    safeLog("批量移动文件", () -> logService.addLog(fileId, LOG_TYPE_MOVE, userId, userName,
+                            LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "批量移动文件"
+                            + (targetParentId != null ? "至目录 " + targetParentId : "至根目录"))));
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("批量移动文件失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
     @PostMapping("/rename")
     public R<?>  renameFile(@RequestParam Long fileId, @RequestParam String newName) {
         try {
@@ -809,6 +860,7 @@ public class FeFileManagerController {
     @GetMapping("/download/{yearMonth}/{fileName}")
     public void downloadFile(@PathVariable String yearMonth,
                              @PathVariable String fileName,
+                             HttpServletRequest request,
                              HttpServletResponse response) {
         try {
             // 安全加固（Semgrep CUSTOM_INJECTION-2）：路径片段白名单校验 + 归一化根内校验，
@@ -834,15 +886,67 @@ public class FeFileManagerController {
                     return;
                 }
             }
+
+            // 20261115-chenweihua：P1-14 路径式下载补 HTTP Range（断点续传/分段下载），与 byId 端点同口径。
+            long fileLen = fileStorage.size(filePath);
+            long start = 0;
+            long end = fileLen - 1;
+            boolean partial = false;
+            String rangeHeader = request.getHeader("Range");
+            if (rangeHeader != null && rangeHeader.startsWith("bytes=") && fileLen > 0) {
+                String range = rangeHeader.substring(6).trim();
+                int dash = range.indexOf('-');
+                if (dash >= 0) {
+                    try {
+                        if (dash > 0) {
+                            start = Long.parseLong(range.substring(0, dash));
+                            if (dash + 1 < range.length()) {
+                                end = Long.parseLong(range.substring(dash + 1));
+                            }
+                        } else if (range.length() > dash + 1) {
+                            long suffix = Long.parseLong(range.substring(dash + 1));
+                            start = Math.max(fileLen - suffix, 0);
+                        }
+                        if (start >= fileLen || start > end) {
+                            response.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
+                            response.setHeader("Content-Range", "bytes */" + fileLen);
+                            return;
+                        }
+                        end = Math.min(end, fileLen - 1);
+                        partial = true;
+                    } catch (NumberFormatException ignored) {
+                        // 非法 Range 头：忽略并按整文件下载
+                    }
+                }
+            }
+
             response.setContentType("application/octet-stream");
             response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + java.net.URLEncoder.encode(fileName, "UTF-8"));
-            response.setHeader("Content-Length", String.valueOf(fileStorage.size(filePath)));
+            response.setHeader("Accept-Ranges", "bytes");
+            long contentLen = end - start + 1;
+            if (partial) {
+                response.setStatus(HttpServletResponse.SC_PARTIAL_CONTENT);
+                response.setHeader("Content-Range", "bytes " + start + "-" + end + "/" + fileLen);
+            }
+            response.setHeader("Content-Length", String.valueOf(contentLen));
             try (InputStream is = fileStorage.open(filePath);
                  OutputStream os = response.getOutputStream()) {
+                if (start > 0) {
+                    long skipped = 0;
+                    while (skipped < start) {
+                        long n = is.skip(start - skipped);
+                        if (n <= 0) {
+                            break;
+                        }
+                        skipped += n;
+                    }
+                }
                 byte[] buffer = new byte[8192];
+                long remaining = contentLen;
                 int bytesRead;
-                while ((bytesRead = is.read(buffer)) != -1) {
+                while (remaining > 0 && (bytesRead = is.read(buffer, 0, (int) Math.min(buffer.length, remaining))) != -1) {
                     os.write(buffer, 0, bytesRead);
+                    remaining -= bytesRead;
                 }
                 os.flush();
             }
@@ -897,6 +1001,25 @@ public class FeFileManagerController {
             return R.ok(authShareService.checkFileAuth(fileId, userId));
         } catch (Exception e) {
             log.error("检查权限失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20261115-chenweihua：P1-09 批量查询当前用户在多个文件上的权限位。
+     * 列表页一次取回整页文件权限，消除逐文件 fileAuth 的 N+1 请求（规范 §3.1）。
+     */
+    @PostMapping("/auth/check/batch")
+    public R<?> checkFileAuthBatch(@RequestBody java.util.List<Long> fileIds) {
+        try {
+            String userId = LoginHelper.getUserIdStr();
+            // 分页带上限，禁止无界批量（规范 §3.1）
+            if (fileIds != null && fileIds.size() > 500) {
+                return R.fail("单次批量权限查询不能超过 500 个文件");
+            }
+            return R.ok(authShareService.checkFileAuthBatch(fileIds, userId));
+        } catch (Exception e) {
+            log.error("批量检查权限失败", e);
             return R.fail("查询失败: " + e.getMessage());
         }
     }

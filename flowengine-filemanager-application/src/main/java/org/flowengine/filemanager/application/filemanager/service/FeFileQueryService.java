@@ -6,6 +6,7 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileManage
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
+import org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -408,13 +409,51 @@ public class FeFileQueryService {
      * @return 分页结果
      */
     public Map<String, Object> searchAllFiles(String keyword, String fileType, String userId, int pageNo, int pageSize) {
-        int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = fileManagerRepository.searchAllFiles(keyword, fileType, userId, offset, pageSize);
-        Integer total = fileManagerRepository.searchAllFilesCount(keyword, fileType, userId);
+        // 20261115-chenweihua：P1-10 旧签名保留并委托新查询对象口径，既有调用方行为不变
+        FileSearchQuery query = new FileSearchQuery();
+        query.setKeyword(keyword);
+        query.setFileType(fileType);
+        return searchAllFiles(query, userId, pageNo, pageSize);
+    }
+
+    /**
+     * 20261115-chenweihua：P1-10 高级筛选全局搜索（类型/时间区间/大小区间 + 服务端排序）。
+     * userId 由服务端注入而非取自 query，防止前端伪造他人身份绕过 ACL。
+     *
+     * @param query    筛选条件（keyword/fileType/createTimeStart/createTimeEnd/sizeMin/sizeMax/sortField/sortOrder）
+     * @param userId   当前用户ID
+     * @param pageNo   页码
+     * @param pageSize 每页条数
+     * @return 分页结果
+     */
+    public Map<String, Object> searchAllFiles(FileSearchQuery query, String userId, int pageNo, int pageSize) {
+        normalizeSearchQuery(query);
+        query.setUserId(userId);
+        query.setOffset((pageNo - 1) * pageSize);
+        query.setLimit(pageSize);
+        List<Map<String, Object>> list = fileManagerRepository.searchAllFiles(query);
+        Integer total = fileManagerRepository.searchAllFilesCount(query);
 
         // ✅ 20261001-陈伟华：全局搜索结果同样过滤物理文件不存在的记录
         List<Map<String, Object>> filteredList = addFileExistsStatusWithFilter(list, true);
         return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+    }
+
+    /**
+     * 20261115-chenweihua：P1-10 排序白名单归一化（XML choose 之外的第二道防线，双层兜底）；
+     * 大小/时间区间下界大于上界时交换，避免用户填反导致恒为空结果集。
+     */
+    private void normalizeSearchQuery(FileSearchQuery query) {
+        String field = query.getSortField();
+        if (!"name".equals(field) && !"size".equals(field) && !"createTime".equals(field)) {
+            query.setSortField("createTime");
+        }
+        query.setSortOrder("asc".equalsIgnoreCase(query.getSortOrder()) ? "asc" : "desc");
+        if (query.getSizeMin() != null && query.getSizeMax() != null && query.getSizeMin() > query.getSizeMax()) {
+            Long min = query.getSizeMin();
+            query.setSizeMin(query.getSizeMax());
+            query.setSizeMax(min);
+        }
     }
 
     /**

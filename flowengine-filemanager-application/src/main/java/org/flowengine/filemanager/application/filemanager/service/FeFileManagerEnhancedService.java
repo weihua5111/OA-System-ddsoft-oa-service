@@ -2,6 +2,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.application.filemanager.dto.*;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
@@ -10,10 +11,12 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileManage
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUploadSliceRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileVersionRepository;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.Optional;
@@ -38,18 +41,82 @@ public class FeFileManagerEnhancedService {
     private final FileUploadSliceRepository uploadSliceRepository;
     private final FileManagerRepository fileManagerRepository;
     private final FileVersionRepository fileVersionRepository;
+    /** 20261115-chenweihua：P0-02 覆盖保存前归档旧内容需要存储端口 */
+    private final FileStorage fileStorage;
 
     public FeFileManagerEnhancedService(FileUserRecordRepository userRecordRepository,
                                        FileUploadSliceRepository uploadSliceRepository,
                                        FileManagerRepository fileManagerRepository,
-                                       FileVersionRepository fileVersionRepository) {
+                                       FileVersionRepository fileVersionRepository,
+                                       FileStorage fileStorage) {
         this.userRecordRepository = userRecordRepository;
         this.uploadSliceRepository = uploadSliceRepository;
         this.fileManagerRepository = fileManagerRepository;
         this.fileVersionRepository = fileVersionRepository;
+        this.fileStorage = fileStorage;
     }
 
     // ==================== 版本管理 ====================
+
+    /**
+     * 20261115-chenweihua：P0-02 覆盖保存前归档当前内容。
+     * OnlyOffice 回调原先直接覆盖物理文件再递增 version_num，旧内容永久丢失、误保存不可回滚。
+     * 本方法把旧内容复制到独立版本文件并写 fe_file_version（isCurrent=0 历史快照，
+     * 主表始终代表当前内容）。物理复制在事务外执行（规范 §3.1 事务内禁文件 I/O），
+     * 落库为单条 insert 天然原子；复制失败抛异常拒绝本次覆盖保存，绝不静默丢历史。
+     *
+     * @param fileId     文件ID
+     * @param changeDesc 归档说明
+     * @param operator   操作人（回调侧取会话编辑者，取不到用系统标识）
+     * @return 版本记录ID；文件不存在/文件夹/物理文件缺失时返回 null（调用方继续保存）
+     */
+    public Long archiveCurrentContent(Long fileId, String changeDesc, String operator) {
+        var fileOpt = fileManagerRepository.findById(fileId);
+        if (fileOpt.isEmpty()) {
+            return null;
+        }
+        FileLibrary file = fileOpt.get();
+        if ("folder".equals(file.getFileType())) {
+            return null;
+        }
+        String physicalPath = fileStorage.resolvePhysicalPath(file.getFilePath(), file.getFileHref());
+        if (physicalPath == null || !fileStorage.exists(physicalPath)) {
+            log.warn("[VersionArchive] 物理文件缺失，跳过归档: fileId={}, filePath={}", fileId, file.getFilePath());
+            return null;
+        }
+
+        Integer maxVersionNum = fileVersionRepository.findMaxVersionNum(fileId);
+        int newVersionNum = (maxVersionNum != null ? maxVersionNum : 0) + 1;
+        String suffix = file.getFileSuffix();
+        String versionFileName = "v" + newVersionNum + "_" + IdUtil.fastSimpleUUID()
+                + (suffix == null || suffix.isEmpty() ? "" : "." + suffix);
+        String versionPath = fileStorage.buildFilePath(FileStorage.MODULE_FILEMANAGER, versionFileName);
+        try (InputStream in = fileStorage.open(physicalPath)) {
+            fileStorage.write(in, versionPath);
+        } catch (Exception e) {
+            log.error("[VersionArchive] 归档复制失败，拒绝覆盖保存: fileId={}", fileId, e);
+            throw new ServiceException("保存前版本归档失败，已中止覆盖以保护原内容");
+        }
+
+        FileVersion version = FileVersion.builder()
+                .fileId(fileId)
+                .versionNum(newVersionNum)
+                .fileName(file.getFileName())
+                .fileSize(fileStorage.size(versionPath))
+                .fileSuffix(suffix)
+                .filePath(versionPath)
+                .fileHref(fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, versionFileName))
+                .versionType("history")
+                .changeDesc(changeDesc)
+                .createBy(operator)
+                .createTime(LocalDateTime.now())
+                .isCurrent(0)
+                .build();
+        FileVersion saved = fileVersionRepository.save(version);
+        log.info("[VersionArchive] 覆盖保存前归档完成: fileId={}, versionNum={}, versionId={}",
+                fileId, newVersionNum, saved.getId());
+        return saved.getId();
+    }
 
     /**
      * 20260330-创建新版本记录

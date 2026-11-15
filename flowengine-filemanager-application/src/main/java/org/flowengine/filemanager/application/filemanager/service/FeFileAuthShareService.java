@@ -1,7 +1,9 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
@@ -163,6 +165,46 @@ public class FeFileAuthShareService {
     }
 
     /**
+     * 20261115-chenweihua：P1-09 批量查询当前用户在多个文件上的权限位（一次 DB 查询，消除列表 N+1）。
+     * 返回 fileId -> {read/down/edit/del/create/owner}（'1'/'0'），与 checkFileAuth 单文件口径一致；
+     * 无显式授权的文件返回全 0（前端按既有 pageAuth 兜底语义处理）。
+     */
+    public Map<Long, Map<String, String>> checkFileAuthBatch(java.util.List<Long> fileIds, String userId) {
+        Map<Long, Map<String, String>> result = new HashMap<>();
+        if (fileIds == null || fileIds.isEmpty()) {
+            return result;
+        }
+        // 去重，避免重复 ID 浪费
+        java.util.List<Long> distinctIds = fileIds.stream().distinct().collect(Collectors.toList());
+        java.util.List<FileAuth> auths = authRepository.findUserAuthsByFileIds(distinctIds, userId, FileAuth.AUTH_TYPE_USER);
+        Map<Long, FileAuth> authByFile = new HashMap<>();
+        for (FileAuth auth : auths) {
+            authByFile.putIfAbsent(auth.getFileId(), auth);
+        }
+        for (Long fileId : distinctIds) {
+            Map<String, String> bits = new HashMap<>();
+            FileAuth auth = authByFile.get(fileId);
+            if (auth != null) {
+                bits.put("read", auth.getReadAuth());
+                bits.put("down", auth.getDownAuth());
+                bits.put("edit", auth.getEditAuth());
+                bits.put("del", auth.getDelAuth());
+                bits.put("create", auth.getCreateAuth());
+                bits.put("owner", auth.getOwnerAuth());
+            } else {
+                bits.put("read", "0");
+                bits.put("down", "0");
+                bits.put("edit", "0");
+                bits.put("del", "0");
+                bits.put("create", "0");
+                bits.put("owner", "0");
+            }
+            result.put(fileId, bits);
+        }
+        return result;
+    }
+
+    /**
      * 20261005-chenweihua-P0-3 下载越权校验：判断指定用户能否下载该文件。
      * 放行条件（任一满足即允许）：
      *   1) 文件所有者（fe_file_manager.create_by = 当前用户）；
@@ -185,17 +227,19 @@ public class FeFileAuthShareService {
             return true;
         }
 
-        // 2) 显式授权（user 授权 + owner 授权位）
+        // 2) 显式授权（user/owner/role/dept 主体，down 或 read 授权位）
+        // 20261115-chenweihua：P0-06 原实现只认 owner+user，授给部门/角色的下载权在下载/预览链路不生效，
+        // 与 getUserFinalPermissions 口径分裂。现统一按主体匹配（含 role/dept），消除分裂。
+        String[] roleDept = currentRoleAndDept();
         java.util.List<FileAuth> auths = authRepository.findByFileId(fileId);
         for (FileAuth auth : auths) {
-            if (FileAuth.AUTH_TYPE_OWNER.equals(auth.getAuthType())
-                    && "1".equals(auth.getOwnerAuth())
-                    && userId.equals(auth.getAuthObjId())) {
+            if (!subjectMatches(auth, userId, roleDept[0], roleDept[1])) {
+                continue;
+            }
+            if (FileAuth.AUTH_TYPE_OWNER.equals(auth.getAuthType()) && "1".equals(auth.getOwnerAuth())) {
                 return true;
             }
-            if (FileAuth.AUTH_TYPE_USER.equals(auth.getAuthType())
-                    && userId.equals(auth.getAuthObjId())
-                    && ("1".equals(auth.getDownAuth()) || "1".equals(auth.getReadAuth()))) {
+            if ("1".equals(auth.getDownAuth()) || "1".equals(auth.getReadAuth())) {
                 return true;
             }
         }
@@ -258,21 +302,65 @@ public class FeFileAuthShareService {
             return true;
         }
 
-        // 2) 显式授权（owner 授权位 或 edit 授权位）
+        // 2) 显式授权（owner 授权位 或 edit 授权位，主体含 user/role/dept）
+        // 20261115-chenweihua：P0-06 与 canDownload 同口径，纳入 role/dept 主体，消除权限评估分裂
+        String[] roleDept = currentRoleAndDept();
         List<FileAuth> auths = authRepository.findByFileId(fileId);
         for (FileAuth auth : auths) {
-            if (!userId.equals(auth.getAuthObjId())) {
+            if (!subjectMatches(auth, userId, roleDept[0], roleDept[1])) {
                 continue;
             }
             if (FileAuth.AUTH_TYPE_OWNER.equals(auth.getAuthType()) && auth.isOwner()) {
                 return true;
             }
-            if (FileAuth.AUTH_TYPE_USER.equals(auth.getAuthType()) && auth.hasEditAuth()) {
+            if (auth.hasEditAuth()) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * 20261115-chenweihua：P0-06 授权主体匹配。
+     * user/owner 主体按 userId 匹配；role/dept 主体按当前登录态的角色/部门匹配。
+     * 级别类主体（userGrade/deptGrade/companyGrade）此处不评估——与 getUserFinalPermissions
+     * 的既有调用口径一致（FileAuthController 传 null 级别），避免引入登录态未提供的维度。
+     */
+    private boolean subjectMatches(FileAuth auth, String userId, String roleId, String deptId) {
+        String type = auth.getAuthType();
+        String objId = auth.getAuthObjId();
+        if (FileAuth.AUTH_TYPE_USER.equals(type) || FileAuth.AUTH_TYPE_OWNER.equals(type)) {
+            return userId != null && userId.equals(objId);
+        }
+        if (FileAuth.AUTH_TYPE_ROLE.equals(type)) {
+            return roleId != null && roleId.equals(objId);
+        }
+        if (FileAuth.AUTH_TYPE_DEPT.equals(type)) {
+            return deptId != null && deptId.equals(objId);
+        }
+        return false;
+    }
+
+    /**
+     * 20261115-chenweihua：P0-06 取当前登录态的角色/部门（与 FileAuthController#final-permissions 同源）。
+     * canDownload/canEdit 仅在登录链路调用；无登录态时角色/部门视为空，退化为仅 user/owner 评估。
+     *
+     * @return [roleId, deptId]，均可能为 null
+     */
+    private String[] currentRoleAndDept() {
+        try {
+            LoginUser loginUser = LoginHelper.getLoginUser();
+            if (loginUser != null) {
+                return new String[]{
+                        loginUser.getRoleId() != null ? String.valueOf(loginUser.getRoleId()) : null,
+                        loginUser.getDeptId() != null ? String.valueOf(loginUser.getDeptId()) : null
+                };
+            }
+        } catch (Exception e) {
+            log.debug("[文件权限] 取登录态角色/部门失败，按空处理: {}", e.getMessage());
+        }
+        return new String[]{null, null};
     }
 
     /**

@@ -2,6 +2,7 @@ package org.flowengine.filemanager.infrastructure.filemanager.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 
 import java.util.List;
@@ -368,19 +369,17 @@ public interface FeFileManagerMapper {
      * 20260603-全局搜索文件（分页）
      * 支持按文件名、文件类型、文件后缀搜索
      * 返回用户有权限访问的文件（自己创建的、公共的、已授权的）
+     *
+     * 20261115-chenweihua：P1-10 高级筛选改为单查询对象入参（MyBatis 单 POJO 直接按属性取值，
+     * XML 里 #{keyword} 等写法不用变），避免 11 个散参逐层透传。
      */
-    List<Map<String, Object>> searchAllFiles(@Param("keyword") String keyword,
-                                            @Param("fileType") String fileType,
-                                            @Param("userId") String userId,
-                                            @Param("offset") int offset,
-                                            @Param("limit") int limit);
+    List<Map<String, Object>> searchAllFiles(FileSearchQuery query);
 
     /**
      * 20260603-全局搜索文件总数
+     * 20261115-chenweihua：P1-10 与 searchAllFiles 共用查询对象，保证 count 与列表筛选口径一致
      */
-    Integer searchAllFilesCount(@Param("keyword") String keyword,
-                                @Param("fileType") String fileType,
-                                @Param("userId") String userId);
+    Integer searchAllFilesCount(FileSearchQuery query);
 
     // ==================== 20260603 浏览次数统计 ====================
 
@@ -458,4 +457,43 @@ public interface FeFileManagerMapper {
                         @Param("sortOrder") Integer sortOrder,
                         @Param("updateBy") String updateBy,
                         @Param("updateTime") java.time.LocalDateTime updateTime);
+
+    /**
+     * 20261115-chenweihua：P0-01/P0-07 递归取子树全部节点ID（含根）
+     */
+    List<Long> selectDescendantIds(@Param("rootId") Long rootId);
+
+    /**
+     * 20261115-chenweihua：P0-07 递归取子树节点最小落位字段（含根）
+     */
+    List<Map<String, Object>> selectTreeNodesByRoot(@Param("rootId") Long rootId);
+
+    /**
+     * 20261115-chenweihua：P0-01 批量取物理路径（到期清理联动删磁盘文件）
+     */
+    List<Map<String, Object>> selectPhysicalPathsByIds(@Param("ids") List<Long> ids);
+
+    /**
+     * 20261115-chenweihua：P0-07 定向更新落位派生列（层级/父路径）
+     */
+    int updatePlacement(@Param("fileId") Long fileId,
+                        @Param("fileFloor") Integer fileFloor,
+                        @Param("fileParentPath") String fileParentPath,
+                        @Param("updateBy") String updateBy,
+                        @Param("updateTime") java.time.LocalDateTime updateTime);
+
+    /**
+     * 20261115-chenweihua：P1-03 用户已用容量（不含回收站/已删除/文件夹）
+     */
+    Long sumFileSizeByCreateBy(@Param("createBy") String createBy);
+
+    /**
+     * 20261115-chenweihua：P2-12 存储总览（文件数/总大小/文件夹数/用户数）
+     */
+    java.util.Map<String, Object> selectStorageOverview();
+
+    /**
+     * 20261115-chenweihua：P2-12 按用户容量排行（前 N）
+     */
+    java.util.List<java.util.Map<String, Object>> selectCapacityByUser(@Param("limit") int limit);
 }

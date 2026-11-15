@@ -51,6 +51,21 @@ public interface FeFileRecordMapper {
     List<FeFileRecordPO> selectByFileIdAndType(@Param("fileId") Long fileId, @Param("logType") Integer logType);
 
     /**
+     * 20261115-chenweihua：P2-10 异常行为告警——近 1 小时删除/下载超阈值的用户。
+     * record_type 2=下载 7=删除；按操作者聚合，任一计数超阈值即返回。
+     */
+    @Select("SELECT operation_user_id AS \"userId\", " +
+            "COUNT(*) FILTER (WHERE record_type = '7') AS \"delCount\", " +
+            "COUNT(*) FILTER (WHERE record_type = '2') AS \"downCount\" " +
+            "FROM fe_file_record " +
+            "WHERE del_flag = '0' AND create_time >= CURRENT_TIMESTAMP - INTERVAL '1 hour' " +
+            "AND record_type IN ('2', '7') " +
+            "GROUP BY operation_user_id " +
+            "HAVING COUNT(*) FILTER (WHERE record_type = '7') > #{threshold} " +
+            "OR COUNT(*) FILTER (WHERE record_type = '2') > #{threshold}")
+    List<Map<String, Object>> selectBulkOperationAlerts(@Param("threshold") int threshold);
+
+    /**
      * 20260401-根据文件夹ID查询日志（包含子文件）
      */
     @Select("SELECT * FROM fe_file_record WHERE file_parent_id = #{fileId} AND del_flag = '0' ORDER BY create_time DESC")

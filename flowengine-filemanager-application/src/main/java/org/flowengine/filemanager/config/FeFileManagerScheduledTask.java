@@ -1,8 +1,8 @@
 package org.flowengine.filemanager.config;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeAsyncTaskMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerRecycleMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerShareMapper;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,14 +17,19 @@ import org.springframework.stereotype.Component;
 @EnableScheduling
 public class FeFileManagerScheduledTask {
 
-    private final FeFileManagerRecycleMapper recycleMapper;
+    /**
+     * 20261115-chenweihua：P0-01 回收站清理改走应用服务。
+     * 原实现直调 recycleMapper.deleteExpired() 只删台账行，
+     * 主表记录与物理文件永不回收；现联动软删主表并在事务提交后删物理文件。
+     */
+    private final FeFileOperationService fileOperationService;
     private final FeFileManagerShareMapper shareMapper;
     private final FeAsyncTaskMapper asyncTaskMapper;
 
-    public FeFileManagerScheduledTask(FeFileManagerRecycleMapper recycleMapper,
+    public FeFileManagerScheduledTask(FeFileOperationService fileOperationService,
                                      FeFileManagerShareMapper shareMapper,
                                      FeAsyncTaskMapper asyncTaskMapper) {
-        this.recycleMapper = recycleMapper;
+        this.fileOperationService = fileOperationService;
         this.shareMapper = shareMapper;
         this.asyncTaskMapper = asyncTaskMapper;
     }
@@ -36,7 +41,7 @@ public class FeFileManagerScheduledTask {
     @Scheduled(cron = "0 0 2 * * ?")
     public void cleanupExpiredRecycle() {
         try {
-            int count = recycleMapper.deleteExpired();
+            int count = fileOperationService.purgeExpiredRecycle();
             if (count > 0) {
                 log.info("[文件管理] 清理过期回收站记录 {} 条", count);
             }

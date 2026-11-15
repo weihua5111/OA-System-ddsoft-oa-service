@@ -59,6 +59,30 @@ public class FeFileOperationService {
     /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
     private static final SecureRandom ID_RANDOM = new SecureRandom();
 
+    /**
+     * 20261115-chenweihua：P0-01 回收站保留天数。
+     * 原实现 moveToRecycle 不写 expire_time（NULL 永不过期），定时清理形同虚设；
+     * 30 天与清理任务注释宣称的口径对齐，到期后联动软删主表并回收物理文件。
+     */
+    private static final int RECYCLE_RETENTION_DAYS = 30;
+
+    /** 20261115-chenweihua：P0-01 到期清理单批上限，避免一次事务处理过多记录 */
+    private static final int PURGE_BATCH_SIZE = 500;
+
+    /**
+     * 20261115-chenweihua：P3-10 批量移动单次上限。
+     * 每个文件含防环上溯 + 可能的整棵子树重算，事务耗时随数量线性放大，
+     * 必须有上限兜底；独立于 PURGE_BATCH_SIZE，两者业务语义不同不共用常量。
+     */
+    private static final int BATCH_MOVE_MAX_SIZE = 500;
+
+    /**
+     * 20261115-chenweihua：P0-07 父链上溯深度上限。
+     * 与 FeFileAuthService.MAX_PARENT_DEPTH 同口径：正常目录树远小于此值，
+     * 只用于兜底历史脏数据成环时不死循环。
+     */
+    private static final int MAX_PARENT_DEPTH = 64;
+
     private final FileManagerRepository fileManagerRepository;
     private final FileAuthRepository authRepository;
     private final FileRecycleRepository recycleRepository;
@@ -72,6 +96,8 @@ public class FeFileOperationService {
     private final ApplicationEventPublisher eventPublisher;
     /** 20261114-chenweihua：文件落库后异步生成首屏封面 */
     private final FeFileCoverService fileCoverService;
+    /** 20261115-chenweihua：P1-08 删除时按引用计数释放物理文件 */
+    private final StorageDedupService storageDedupService;
 
     public FeFileOperationService(FileManagerRepository fileManagerRepository,
                                   FileAuthRepository authRepository,
@@ -82,7 +108,8 @@ public class FeFileOperationService {
                                   FeFileManagerCacheService cacheService,
                                   FileStorage fileStorage,
                                   ApplicationEventPublisher eventPublisher,
-                                  FeFileCoverService fileCoverService) {
+                                  FeFileCoverService fileCoverService,
+                                  StorageDedupService storageDedupService) {
         this.fileManagerRepository = fileManagerRepository;
         this.authRepository = authRepository;
         this.recycleRepository = recycleRepository;
@@ -93,6 +120,7 @@ public class FeFileOperationService {
         this.fileStorage = fileStorage;
         this.eventPublisher = eventPublisher;
         this.fileCoverService = fileCoverService;
+        this.storageDedupService = storageDedupService;
     }
 
     /**
@@ -255,6 +283,8 @@ public class FeFileOperationService {
                 r.put("fileFloor", fileLibrary.getFileFloor());
                 r.put("filePath", fileLibrary.getFilePath());
                 r.put("recycleTime", LocalDateTime.now());
+                // 20261115-chenweihua：P0-01 必须写到期时间，否则 NULL 记录永远不会被清理任务命中
+                r.put("expireTime", LocalDateTime.now().plusDays(RECYCLE_RETENTION_DAYS));
                 r.put("deleteBy", userId);
                 recycleRepository.insert(r);
 
@@ -267,6 +297,91 @@ public class FeFileOperationService {
             cacheService.evictCache(fileId);
         }
         return true;
+    }
+
+    /**
+     * 20261115-chenweihua：P0-01 回收站到期清理（定时任务入口）。
+     * 原实现只 DELETE 回收站台账行：主表记录（recycle_flag='1'）与物理文件永不回收，
+     * 且 moveToRecycle 不写 expire_time 导致根本没有记录能到期。
+     * 现按「软删主表（文件夹含整棵子树）→ 删权限 → 删台账 → 事务提交后删物理文件」执行。
+     *
+     * @return 本批处理的到期记录数
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int purgeExpiredRecycle() {
+        List<Map<String, Object>> expired = recycleRepository.selectExpired(PURGE_BATCH_SIZE);
+        if (expired.isEmpty()) {
+            return 0;
+        }
+
+        List<String> physicalPaths = new ArrayList<>();
+        for (Map<String, Object> record : expired) {
+            Long fileId = record.get("fileId") != null ? ((Number) record.get("fileId")).longValue() : null;
+            if (fileId == null) {
+                recycleRepository.deleteById(((Number) record.get("id")).longValue());
+                continue;
+            }
+
+            var fileOpt = fileManagerRepository.findById(fileId);
+            // 主表仍在回收站态才联动删除；已还原/已彻底删除的只清台账，绝不误删物理文件
+            if (fileOpt.isPresent() && "1".equals(fileOpt.get().getRecycleFlag())) {
+                List<Long> affectedIds = "folder".equals(fileOpt.get().getFileType())
+                        ? fileManagerRepository.selectDescendantIds(fileId)
+                        : List.of(fileId);
+                for (Map<String, Object> row : fileManagerRepository.selectPhysicalPathsByIds(affectedIds)) {
+                    String path = (String) row.get("filePath");
+                    if (path != null && !path.isEmpty() && !"folder".equals(row.get("fileType"))) {
+                        physicalPaths.add(path);
+                    }
+                }
+                fileManagerRepository.batchDeleteByIds(affectedIds);
+                for (Long affectedId : affectedIds) {
+                    authRepository.deleteByFileId(affectedId);
+                    cacheService.evictCache(affectedId);
+                }
+            }
+            recycleRepository.deleteByFileId(fileId);
+        }
+
+        deletePhysicalAfterCommit(physicalPaths);
+        log.info("[PurgeRecycle] 到期清理完成: 记录数={}, 物理文件数={}", expired.size(), physicalPaths.size());
+        return expired.size();
+    }
+
+    /**
+     * 20261115-chenweihua：P0-12 物理删除统一推迟到事务提交后。
+     * 原实现在事务内删物理文件，事务回滚时元数据恢复而文件已不可恢复。
+     * 无事务上下文时（理论上不存在，防御性兜底）立即删除。
+     * 20261115-chenweihua：P1-08 删除前按引用计数释放，仍有其它文件共享时不删物理文件。
+     */
+    private void deletePhysicalAfterCommit(List<String> paths) {
+        if (paths.isEmpty()) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    for (String path : paths) {
+                        releaseAndDeletePhysical(path);
+                    }
+                }
+            });
+        } else {
+            for (String path : paths) {
+                releaseAndDeletePhysical(path);
+            }
+        }
+    }
+
+    /**
+     * 20261115-chenweihua：P1-08 引用感知删除。release 返回 true（引用归零或存量无台账）才删物理文件；
+     * 仍被其它文件共享时跳过，避免误删共享内容。
+     */
+    private void releaseAndDeletePhysical(String path) {
+        if (storageDedupService.release(path)) {
+            deletePhysicalFile(path);
+        }
     }
 
     /**
@@ -404,8 +519,10 @@ public class FeFileOperationService {
             requireFileOwner(fileId, userId);
         }
 
+        // 20261115-chenweihua：P0-12 物理路径先收集，事务提交后再删，回滚时文件仍可恢复
+        List<String> physicalPaths = new ArrayList<>();
         for (Long fileId : fileIds) {
-            // 删除记录前先取 filePath 清理物理文件
+            // 删除记录前先取 filePath 供提交后清理物理文件
             var file = fileManagerRepository.findById(fileId);
             String deletedName = null;
             String deletedPath = null;
@@ -416,7 +533,7 @@ public class FeFileOperationService {
                 deletedPath = fileLibrary.getFilePath();
                 deletedHref = fileLibrary.getFileHref();
                 if (fileLibrary.getFilePath() != null && !fileLibrary.getFilePath().isEmpty()) {
-                    deletePhysicalFile(fileLibrary.getFilePath());
+                    physicalPaths.add(fileLibrary.getFilePath());
                 }
             }
             fileManagerRepository.deleteById(fileId);
@@ -434,6 +551,7 @@ public class FeFileOperationService {
             eventPublisher.publishEvent(new FileDeletedEvent(
                     fileId, deletedName, deletedPath, deletedHref, userId, LocalDateTime.now()));
         }
+        deletePhysicalAfterCommit(physicalPaths);
         return true;
     }
 
@@ -451,6 +569,9 @@ public class FeFileOperationService {
         }
         // ✅ 20261005-chenweihua：P0-4 越权修复——移动前校验归属
         requireFileOwner(fileId, userId);
+
+        // 20261115-chenweihua：P0-07 目标必须是存在的文件夹，且不能是自身子孙（防环）
+        validateMoveTarget(fileId, targetParentId);
 
         var fileLibrary = file.get();
         var updatedFile = FileLibrary.builder()
@@ -505,12 +626,119 @@ public class FeFileOperationService {
         // 失效缓存
         cacheService.evictCache(fileId);
 
+        // 20261115-chenweihua：P0-07 移动文件夹时整棵子树的 floor/parentPath 必须随之重算，
+        // 原实现只更新被移动节点本身，子孙派生列全部失真
+        if ("folder".equals(fileLibrary.getFileType())) {
+            String parentPath = updatedFile.getFileParentPath();
+            String prefix = (parentPath == null || parentPath.isEmpty()) ? "" : parentPath;
+            recomputeSubtreePlacement(fileId, updatedFile.getFileFloor(),
+                    prefix + "/" + updatedFile.getFileName(), userId);
+        }
+
         // 20261005-chenweihua：发布「文件移动」领域事件（审计/索引路径变更/权限继承重算消费方解耦）
         eventPublisher.publishEvent(new FileMovedEvent(
                 fileId, fileLibrary.getFileName(), fileLibrary.getFileParentId(),
                 targetParentId, userId, LocalDateTime.now()));
 
         return true;
+    }
+
+    /**
+     * 20261115-chenweihua：P3-10 批量移动。
+     * 前端原先 Promise.all 逐个调 /move：N 个独立事务，部分失败无法回滚，
+     * 且 N 次防环上溯查询放大 DB 压力。收口为单事务：任一文件失败整体回滚。
+     * 逐个复用 moveFile 的归属校验 + 防环 + 子树 floor/parentPath 重算，
+     * 不另写批量 SQL——子树重算逻辑只此一处，复制一份必然随迭代漂移。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean batchMove(List<Long> fileIds, Long targetParentId, String userId) {
+        if (fileIds == null || fileIds.isEmpty()) {
+            throw new ServiceException("文件ID列表不能为空");
+        }
+        // 去重保序：重复 ID 会导致同一文件重复重算子树/重复发事件，无意义且拖长事务
+        List<Long> distinctIds = fileIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
+        if (distinctIds.isEmpty()) {
+            throw new ServiceException("文件ID列表不能为空");
+        }
+        // 上限与 PURGE_BATCH_SIZE 同口径：单事务处理量兜底，防止超长事务锁表
+        if (distinctIds.size() > BATCH_MOVE_MAX_SIZE) {
+            throw new ServiceException("单次批量移动不能超过 " + BATCH_MOVE_MAX_SIZE + " 个文件");
+        }
+        for (Long fileId : distinctIds) {
+            // moveFile 对不存在的文件返回 false 而非抛异常；批量语义下必须转异常触发整体回滚，
+            // 否则会出现"部分移动成功但前端收到成功"的静默不一致
+            boolean moved = moveFile(fileId, targetParentId, userId);
+            if (!moved) {
+                throw new ServiceException("文件不存在：" + fileId);
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 20261115-chenweihua：P0-07 移动目标校验。
+     * 目标必须存在且为文件夹；沿目标父链上溯，命中被移动节点即构成环，拒绝。
+     * 深度上限兜底历史脏数据成环，避免死循环。
+     */
+    private void validateMoveTarget(Long fileId, Long targetParentId) {
+        if (targetParentId == null) {
+            return;
+        }
+        var targetOpt = fileManagerRepository.findById(targetParentId);
+        if (targetOpt.isEmpty()) {
+            throw new ServiceException("目标目录不存在");
+        }
+        if (!"folder".equals(targetOpt.get().getFileType())) {
+            throw new ServiceException("移动目标必须是文件夹");
+        }
+        Long cursor = targetParentId;
+        for (int depth = 0; cursor != null && depth < MAX_PARENT_DEPTH; depth++) {
+            if (cursor.equals(fileId)) {
+                throw new ServiceException("不能将文件夹移动到自身或其子目录下");
+            }
+            var node = fileManagerRepository.findById(cursor);
+            if (node.isEmpty()) {
+                break;
+            }
+            cursor = node.get().getFileParentId();
+        }
+    }
+
+    /**
+     * 20261115-chenweihua：P0-07 BFS 重算子树落位派生列。
+     * 子节点 file_floor = 父节点 floor + 1，file_parent_path = 父节点完整路径。
+     * visited 集合兜底历史脏数据成环；定向更新列，不整行覆盖。
+     */
+    private void recomputeSubtreePlacement(Long rootId, int rootFloor, String rootFullPath, String userId) {
+        List<Map<String, Object>> nodes = fileManagerRepository.selectTreeNodesByRoot(rootId);
+        if (nodes.size() <= 1) {
+            return;
+        }
+        Map<Long, List<Map<String, Object>>> childrenByParent = new HashMap<>();
+        for (Map<String, Object> node : nodes) {
+            Long pid = node.get("fileParentId") != null ? ((Number) node.get("fileParentId")).longValue() : null;
+            if (pid != null) {
+                childrenByParent.computeIfAbsent(pid, k -> new ArrayList<>()).add(node);
+            }
+        }
+        record Pending(Long id, int floor, String fullPath) {}
+        java.util.Deque<Pending> queue = new java.util.ArrayDeque<>();
+        queue.add(new Pending(rootId, rootFloor, rootFullPath));
+        Set<Long> visited = new HashSet<>();
+        LocalDateTime now = LocalDateTime.now();
+        while (!queue.isEmpty()) {
+            Pending current = queue.poll();
+            if (!visited.add(current.id())) {
+                continue;
+            }
+            for (Map<String, Object> child : childrenByParent.getOrDefault(current.id(), List.of())) {
+                Long childId = ((Number) child.get("id")).longValue();
+                int childFloor = current.floor() + 1;
+                fileManagerRepository.updatePlacement(childId, childFloor, current.fullPath(), userId, now);
+                cacheService.evictCache(childId);
+                queue.add(new Pending(childId, childFloor, current.fullPath() + "/" + child.get("fileName")));
+            }
+        }
     }
 
     /**
@@ -1234,21 +1462,6 @@ public class FeFileOperationService {
         return dotIndex > 0 && dotIndex < fileName.length() - 1 ? fileName.substring(dotIndex + 1) : "";
     }
 
-    private Map<String, Object> createRecycleRecord(Map<String, Object> f, String userId) {
-        Map<String, Object> r = new HashMap<>();
-        r.put("fileId", f.get("id") != null ? ((Number) f.get("id")).longValue() : null);
-        r.put("fileName", f.get("file_name"));
-        r.put("fileSize", f.get("file_size") != null ? ((Number) f.get("file_size")).longValue() : null);
-        r.put("fileType", f.get("file_type"));
-        r.put("fileHref", f.get("file_href"));
-        r.put("fileFloor", f.get("file_floor") != null ? ((Number) f.get("file_floor")).intValue() : null);
-        r.put("filePath", f.get("file_path"));
-        r.put("recycleTime", LocalDateTime.now());
-        r.put("expireTime", LocalDateTime.now().plusDays(30));
-        r.put("deleteBy", userId);
-        return r;
-    }
-
     private String generateFileNum() {
         return "FE" + System.currentTimeMillis() + IdUtil.fastSimpleUUID().substring(0, 6).toUpperCase();
     }
@@ -1356,8 +1569,8 @@ public class FeFileOperationService {
             return 0;
         }
 
-        // 2. 批量删除物理文件
-        int deletedPhysicalCount = deletePhysicalFilesFromRecycle(recycleList);
+        // 2. 收集物理路径，事务提交后再删（20261115-chenweihua：P0-12 事务内删物理文件回滚后不可恢复）
+        List<String> physicalPaths = collectPhysicalPathsFromRecycle(recycleList);
 
         // 3. 收集所有文件ID
         List<Long> fileIds = extractFileIds(recycleList);
@@ -1370,8 +1583,10 @@ public class FeFileOperationService {
         // 5. 清空回收站表（按用户或全部）
         clearRecycleRecords(userId, isAdmin);
 
+        deletePhysicalAfterCommit(physicalPaths);
+
         log.info("[EmptyRecycle] 清空回收站完成: userId={}, isAdmin={}, 物理文件数={}, 数据库记录数={}",
-            userId, isAdmin, deletedPhysicalCount, recycleList.size());
+            userId, isAdmin, physicalPaths.size(), recycleList.size());
 
         return recycleList.size();
     }
@@ -1386,20 +1601,18 @@ public class FeFileOperationService {
     }
 
     /**
-     * 20260909-删除回收站中的物理文件
+     * 20260909-收集回收站中的物理文件路径
+     * 20261115-chenweihua：P0-12 由「立即删除」改为「收集路径」，删除时机交给事务提交后
      */
-    private int deletePhysicalFilesFromRecycle(List<Map<String, Object>> recycleList) {
-        int deletedPhysicalCount = 0;
+    private List<String> collectPhysicalPathsFromRecycle(List<Map<String, Object>> recycleList) {
+        List<String> paths = new ArrayList<>();
         for (Map<String, Object> recycle : recycleList) {
             String filePath = (String) recycle.get("filePath");
             if (filePath != null && !filePath.isEmpty()) {
-                boolean deleted = deletePhysicalFile(filePath);
-                if (deleted) {
-                    deletedPhysicalCount++;
-                }
+                paths.add(filePath);
             }
         }
-        return deletedPhysicalCount;
+        return paths;
     }
 
     /**

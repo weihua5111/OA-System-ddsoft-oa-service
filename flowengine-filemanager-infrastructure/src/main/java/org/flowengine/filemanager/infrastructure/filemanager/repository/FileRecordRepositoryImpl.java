@@ -168,4 +168,9 @@ public class FileRecordRepositoryImpl implements FileRecordRepository {
     public List<FileRecord> findRecentByCreateBy(String createBy, int limit) {
         throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
+
+    @Override
+    public List<Map<String, Object>> selectBulkOperationAlerts(int threshold) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
 }

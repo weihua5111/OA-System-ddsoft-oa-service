@@ -19,6 +19,17 @@
         LIMIT 1
     </select>
 
+    <!-- 20261115-chenweihua：P1-09 批量取多文件上同一用户的授权（一次查询，消除列表逐文件 N+1） -->
+    <select id="selectUserAuthsByFileIds" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO">
+        SELECT * FROM fe_file_manager_auth
+        WHERE auth_obj_id = #{authObjId}
+          AND (auth_obj_type = #{authObjType} OR auth_type = #{authObjType})
+          AND file_id IN
+        <foreach collection="fileIds" item="fid" open="(" separator="," close=")">
+            #{fid}
+        </foreach>
+    </select>
+
     <!-- 20260328-陈伟华-插入权限 -->
     <!-- 20260910-chenweihua：补齐 logger_auth / inherit_flag / create_by / update_by -->
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">

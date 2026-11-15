@@ -76,6 +76,15 @@
         DELETE FROM fe_file_manager_recycle WHERE expire_time &lt; CURRENT_TIMESTAMP
     </delete>
 
+    <!-- 20261115-chenweihua：P0-01 到期清理必须先取记录再联动删主表/物理文件，
+         原来只 DELETE 台账行导致主表记录与磁盘文件永不回收 -->
+    <select id="selectExpired" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerRecyclePO">
+        SELECT * FROM fe_file_manager_recycle
+        WHERE expire_time IS NOT NULL AND expire_time &lt; CURRENT_TIMESTAMP
+        ORDER BY expire_time
+        LIMIT #{limit}
+    </select>
+
     <!-- 20260603-清空回收站-查询指定用户的所有回收站记录 -->
     <select id="selectRecycleListByUser" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerRecyclePO">
         SELECT * FROM fe_file_manager_recycle

@@ -46,6 +46,11 @@ public interface FeFileManagerRecycleMapper {
     int deleteExpired();
 
     /**
+     * 20261115-chenweihua：P0-01 查询已到期的回收站记录（分批，供联动清理主表与物理文件）
+     */
+    List<FeFileManagerRecyclePO> selectExpired(@Param("limit") int limit);
+
+    /**
      * 20260328-陈伟华-根据ID删除
      */
     int deleteById(@Param("id") Long id);

@@ -3,10 +3,13 @@ package org.flowengine.filemanager.application.filemanager.service;
 import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.IOUtils;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.filemanager.application.filemanager.helper.FileOperationHelper;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUploadSliceRepository;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
@@ -39,6 +42,8 @@ public class FeSliceUploadService {
     private final FileManagerRepository fileManagerRepository;
     private final FileUploadSliceRepository sliceRepository;
     private final RedisTemplate<String, Object> redisTemplate;
+    /** 20261115-chenweihua：P0-11 上传目标目录归属/新建权限校验 */
+    private final FileAuthRepository authRepository;
 
     /**
      * 用于把文件IO排除在事务之外后，显式划定数据库部分的边界。
@@ -53,6 +58,12 @@ public class FeSliceUploadService {
     private final FileOperationHelper fileOperationHelper;
     /** 20261114-chenweihua：上传完成后异步生成文档首屏封面 */
     private final FeFileCoverService fileCoverService;
+    /** 20261115-chenweihua：P1-03 上传落库前校验存储配额 */
+    private final FileQuotaService fileQuotaService;
+    /** 20261115-chenweihua：P1-08 合并后物理去重（内容寻址+引用计数） */
+    private final StorageDedupService storageDedupService;
+    /** 20261115-chenweihua：P2-04 上传合并后 DLP 敏感检测 */
+    private final DlpScanService dlpScanService;
 
     public FeSliceUploadService(FileManagerRepository fileManagerRepository,
                                FileUploadSliceRepository sliceRepository,
@@ -60,7 +71,11 @@ public class FeSliceUploadService {
                                PlatformTransactionManager transactionManager,
                                FileStorage fileStorage,
                                FileOperationHelper fileOperationHelper,
-                               FeFileCoverService fileCoverService) {
+                               FeFileCoverService fileCoverService,
+                               FileAuthRepository authRepository,
+                               FileQuotaService fileQuotaService,
+                               StorageDedupService storageDedupService,
+                               DlpScanService dlpScanService) {
         this.fileManagerRepository = fileManagerRepository;
         this.sliceRepository = sliceRepository;
         this.redisTemplate = redisTemplate;
@@ -68,6 +83,10 @@ public class FeSliceUploadService {
         this.fileStorage = fileStorage;
         this.fileOperationHelper = fileOperationHelper;
         this.fileCoverService = fileCoverService;
+        this.authRepository = authRepository;
+        this.fileQuotaService = fileQuotaService;
+        this.storageDedupService = storageDedupService;
+        this.dlpScanService = dlpScanService;
     }
 
     private static final int DEFAULT_SLICE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -126,7 +145,10 @@ public class FeSliceUploadService {
                                           Long parentId, String userId, Integer sliceSize,
                                           String fileSuffix, String fileType) {
         var result = new SliceInitResult();
-        
+
+        // 20261115-chenweihua：P0-11 原实现不校验目标目录，任何登录用户可把文件上传进他人目录
+        validateUploadTarget(parentId, userId);
+
         if (sliceSize == null || sliceSize <= 0) {
             sliceSize = DEFAULT_SLICE_SIZE;
         }
@@ -181,6 +203,38 @@ public class FeSliceUploadService {
     // ==================== 分片上传 ====================
 
     /**
+     * 20261115-chenweihua：P0-11 上传目标目录校验。
+     * 目标必须存在且为文件夹；操作者须为目录所有者或持有该目录的 user 级新建/所有者授权。
+     * 与 canDownload 同口径（user 级评估）；dept/role 级新建授权随权限口径统一（P0-06）一并覆盖。
+     */
+    private void validateUploadTarget(Long parentId, String userId) {
+        if (parentId == null) {
+            return;
+        }
+        var targetOpt = fileManagerRepository.findById(parentId);
+        if (targetOpt.isEmpty()) {
+            throw new ServiceException("上传目标目录不存在");
+        }
+        FileLibrary target = targetOpt.get();
+        if (!"folder".equals(target.getFileType())) {
+            throw new ServiceException("上传目标必须是文件夹");
+        }
+        if (userId.equals(String.valueOf(target.getCreateBy()))) {
+            return;
+        }
+        for (FileAuth auth : authRepository.findByFileId(parentId)) {
+            boolean isUserAuth = FileAuth.AUTH_TYPE_USER.equals(auth.getAuthType())
+                    && userId.equals(auth.getAuthObjId());
+            boolean isOwnerAuth = FileAuth.AUTH_TYPE_OWNER.equals(auth.getAuthType())
+                    && userId.equals(auth.getAuthObjId()) && "1".equals(auth.getOwnerAuth());
+            if (isOwnerAuth || (isUserAuth && "1".equals(auth.getCreateAuth()))) {
+                return;
+            }
+        }
+        throw new ServiceException("无权在该目录下上传文件");
+    }
+
+    /**
      * 20260401-上传分片
      *
      * 分片写盘与摘要计算属不可回滚的IO，原先处在事务内，慢盘会把数据库连接占用到写完为止。
@@ -203,7 +257,15 @@ public class FeSliceUploadService {
             result.message = "上传ID不存在或已过期";
             return result;
         }
-        
+
+        // 20261115-chenweihua：P0-11 归属校验——uploadId 可枚举时不得向他人上传任务写分片
+        String contextUserId = (String) uploadContext.get("userId");
+        if (contextUserId != null && !contextUserId.equals(userId)) {
+            result.success = false;
+            result.message = "无权操作该上传任务";
+            return result;
+        }
+
         String sliceDir = SLICE_UPLOAD_DIR + uploadId + "/";
         String sliceFile = sliceDir + "slice_" + sliceIndex;
         
@@ -265,8 +327,12 @@ public class FeSliceUploadService {
      * 1. 检查所有分片是否已上传
      * 2. 合并分片到最终文件
      * 3. 保存文件记录
+     *
+     * 20261115-chenweihua：P0-11 事务边界重构（与 uploadSlice 同模式）。
+     * 原实现 @Transactional 包住全程文件 IO，慢盘把数据库连接占用到合并写完为止；
+     * 现合并 IO 在事务外，仅「落库 + 分片状态」进短事务；落库失败补偿删除半成品。
+     * 同时补上传上下文归属校验（防合并他人 uploadId）与目标目录权限校验。
      */
-    @Transactional(rollbackFor = Exception.class)
     public MergeResult mergeSlices(String uploadId, Long parentId, String userId) {
         var result = new MergeResult();
         
@@ -280,11 +346,23 @@ public class FeSliceUploadService {
             result.message = "上传上下文不存在";
             return result;
         }
-        
+
+        // 20261115-chenweihua：P0-11 上下文归属校验——uploadId 可枚举时不得合并他人上传
+        String contextUserId = (String) uploadContext.get("userId");
+        if (contextUserId != null && !contextUserId.equals(userId)) {
+            result.success = false;
+            result.message = "无权合并该上传任务";
+            return result;
+        }
+        validateUploadTarget(parentId, userId);
+
         String fileName = (String) uploadContext.get("fileName");
         Long fileSize = ((Number) uploadContext.get("fileSize")).longValue();
         String fileMd5 = (String) uploadContext.get("fileMd5");
         Integer totalSlices = (Integer) uploadContext.get("totalSlices");
+
+        // 20261115-chenweihua：P1-03 落库前校验存储配额，超限拒绝（不限制时放行）
+        fileQuotaService.checkQuota(userId, fileSize);
         
         // ✅ 20261005-陈伟华：完整性判断改为原子读取 Redis Set（兼容旧场景回退 DB 并回填）
         Set<Integer> uploadedSlices = readUploadedSlices(uploadId);
@@ -326,88 +404,113 @@ public class FeSliceUploadService {
 
         String finalFileName = UUID.randomUUID().toString().replace("-", "") + "." + normalizedSuffix;
         String finalPath = finalDir + finalFileName;
-        
-        // 合并分片
-        try {
-            String sliceDir = SLICE_UPLOAD_DIR + uploadId + "/";
-            
-            try (OutputStream out = new BufferedOutputStream(fileStorage.openOutputStream(finalPath))) {
-                for (int i = 0; i < totalSlices; i++) {
-                    String sliceFile = sliceDir + "slice_" + i;
-                    if (!fileStorage.exists(sliceFile)) {
-                        throw new IOException("分片" + i + "文件不存在");
-                    }
-                    try (InputStream sliceIn = fileStorage.open(sliceFile)) {
-                        byte[] buffer = new byte[8192];
-                        int bytesRead;
-                        while ((bytesRead = sliceIn.read(buffer)) != -1) {
-                            out.write(buffer, 0, bytesRead);
-                        }
+        String sliceDir = SLICE_UPLOAD_DIR + uploadId + "/";
+
+        // 事务外：合并 IO 不具备回滚意义，不占用数据库连接
+        try (OutputStream out = new BufferedOutputStream(fileStorage.openOutputStream(finalPath))) {
+            for (int i = 0; i < totalSlices; i++) {
+                String sliceFile = sliceDir + "slice_" + i;
+                if (!fileStorage.exists(sliceFile)) {
+                    throw new IOException("分片" + i + "文件不存在");
+                }
+                try (InputStream sliceIn = fileStorage.open(sliceFile)) {
+                    byte[] buffer = new byte[8192];
+                    int bytesRead;
+                    while ((bytesRead = sliceIn.read(buffer)) != -1) {
+                        out.write(buffer, 0, bytesRead);
                     }
                 }
             }
-            
-            // ✅ 20260604-已对齐：简化MD5验证
-            // 前端使用简化MD5格式：前16KB的hex + _ + 文件大小 + _ + 文件名长度
-            // 不再对整个文件计算真实MD5，直接使用前端传来的fileMd5
-            String finalMd5 = fileMd5;
-            
-            // 简单验证：检查MD5格式是否符合预期（包含下划线分隔符）
-            if (finalMd5 == null || !finalMd5.contains("_")) {
-                log.warn("MD5格式异常: uploadId={}, md5={}", uploadId, finalMd5);
-            }
-            
-            // 保存文件记录
-            FileLibrary file = FileLibrary.builder()
-                    .fileName(fileName)
-                    .filePath(finalPath)
-                    .fileHref("/fe/file/download/" + dateDir + "/" + finalFileName)
-                    .fileSize(fileSize)
-                    .fileSuffix(fileSuffix)
-                    .fileMd5(finalMd5)
-                    .fileType(getFileType(fileSuffix))
-                    .fileParentId(parentId)
-                    // 20261005-陈伟华：层级与父路径按父节点推导，深层子目录不再被记成第 1 层
-                    .fileFloor(fileOperationHelper.resolveFloor(parentId))
-                    .fileParentPath(fileOperationHelper.resolveParentPath(parentId))
-                    .fileNum(generateFileNum())
-                    .recycleFlag("0")
-                    .delFlag("0")
-                    .versionNum(1)
-                    .createBy(userId)
-                    .createTime(LocalDateTime.now())
-                    .updateBy(userId)
-                    .updateTime(LocalDateTime.now())
-                    .build();
-            
-            FileLibrary savedFile = fileManagerRepository.save(file);
-            
-            // 清理分片文件
-            cleanUpSlices(sliceDir);
-            
-            // 清理Redis缓存（上下文 + 分片集合）
-            redisTemplate.delete(cacheKey);
-            redisTemplate.delete(SLICE_SET_KEY_PREFIX + uploadId);
-            
-            // 更新分片状态
-            sliceRepository.updateStatusByUploadId(uploadId, "2"); // 已完成
-            
-            result.success = true;
-            result.fileId = savedFile.getId();
-            result.filePath = finalPath;
-            result.message = "文件上传成功";
-            
-            log.info("分片合并成功: uploadId={}, fileId={}, fileName={}", uploadId, savedFile.getId(), fileName);
-
-            // 20261114-chenweihua：封面异步生成，失败不影响上传结果
-            fileCoverService.generateCoverAsync(savedFile.getId());
-            
         } catch (IOException e) {
             log.error("分片合并失败: uploadId={}", uploadId, e);
+            fileStorage.delete(finalPath);
             result.success = false;
             result.message = "分片合并失败: " + e.getMessage();
+            return result;
         }
-        
+
+        // ✅ 20260604-已对齐：简化MD5验证
+        // 前端使用简化MD5格式：前16KB的hex + _ + 文件大小 + _ + 文件名长度
+        // 不再对整个文件计算真实MD5，直接使用前端传来的fileMd5
+        String finalMd5 = fileMd5;
+
+        // 简单验证：检查MD5格式是否符合预期（包含下划线分隔符）
+        if (finalMd5 == null || !finalMd5.contains("_")) {
+            log.warn("MD5格式异常: uploadId={}, md5={}", uploadId, finalMd5);
+        }
+
+        // 20261115-chenweihua：P1-08 物理去重——对合并后的全文算 SHA-256，命中已有对象则复用其
+        // 物理路径（引用+1，删本次临时文件），否则登记为新对象。事务外执行文件 IO。
+        String canonicalPath = storageDedupService.registerOrReuse(finalPath, fileSize, fileSuffix);
+
+        // 20261115-chenweihua：P2-04 DLP 敏感检测——文本类文件扫描身份证/手机号/银行卡，命中打「敏感」标签。
+        // 扫描失败不阻断上传；Office/PDF 正文抽取需 Tika，属后续增强。
+        String dlpTags = null;
+        try {
+            java.util.Set<String> hits = dlpScanService.scanFile(canonicalPath, fileSuffix);
+            if (!hits.isEmpty()) {
+                dlpTags = DlpScanService.SENSITIVE_TAG;
+                log.info("[DLP] 检出敏感内容: uploadId={}, types={}", uploadId, hits);
+            }
+        } catch (Exception e) {
+            log.warn("[DLP] 扫描异常，跳过: uploadId={}", uploadId, e);
+        }
+
+        FileLibrary file = FileLibrary.builder()
+                .fileName(fileName)
+                .filePath(canonicalPath)
+                .fileHref("/fe/file/download/" + dateDir + "/" + finalFileName)
+                .fileSize(fileSize)
+                .fileSuffix(fileSuffix)
+                .fileMd5(finalMd5)
+                .fileType(getFileType(fileSuffix))
+                .tags(dlpTags)
+                .fileParentId(parentId)
+                // 20261005-陈伟华：层级与父路径按父节点推导，深层子目录不再被记成第 1 层
+                .fileFloor(fileOperationHelper.resolveFloor(parentId))
+                .fileParentPath(fileOperationHelper.resolveParentPath(parentId))
+                .fileNum(generateFileNum())
+                .recycleFlag("0")
+                .delFlag("0")
+                .versionNum(1)
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .build();
+
+        // 短事务：仅元数据落库与分片状态更新
+        FileLibrary savedFile;
+        try {
+            savedFile = new TransactionTemplate(transactionManager).execute(status -> {
+                FileLibrary saved = fileManagerRepository.save(file);
+                sliceRepository.updateStatusByUploadId(uploadId, "2"); // 已完成
+                return saved;
+            });
+        } catch (Exception e) {
+            log.error("分片合并落库失败: uploadId={}", uploadId, e);
+            // 事务回滚无法回收已合并的物理文件，补偿删除避免孤儿
+            fileStorage.delete(finalPath);
+            result.success = false;
+            result.message = "分片合并落库失败: " + e.getMessage();
+            return result;
+        }
+
+        // 事务提交后：清理分片与 Redis 上下文
+        cleanUpSlices(sliceDir);
+        redisTemplate.delete(cacheKey);
+        redisTemplate.delete(SLICE_SET_KEY_PREFIX + uploadId);
+
+        result.success = true;
+        result.fileId = savedFile.getId();
+        result.filePath = finalPath;
+        result.message = "文件上传成功";
+
+        log.info("分片合并成功: uploadId={}, fileId={}, fileName={}", uploadId, savedFile.getId(), fileName);
+
+        // 20261114-chenweihua：封面异步生成，失败不影响上传结果
+        fileCoverService.generateCoverAsync(savedFile.getId());
+
         return result;
     }
 
@@ -451,11 +554,22 @@ public class FeSliceUploadService {
 
     /**
      * 20260401-取消分片上传
+     * 20261115-chenweihua：P0-11 补归属校验，不得取消他人上传任务
      */
     @Transactional(rollbackFor = Exception.class)
-    public boolean cancelUpload(String uploadId) {
+    public boolean cancelUpload(String uploadId, String userId) {
         String cacheKey = SLICE_CACHE_KEY + uploadId;
-        
+
+        // 归属校验：上下文存在且非本人发起时拒绝（上下文已过期则视为可清理的孤儿）
+        @SuppressWarnings("unchecked")
+        Map<String, Object> uploadContext = (Map<String, Object>) redisTemplate.opsForValue().get(cacheKey);
+        if (uploadContext != null) {
+            String contextUserId = (String) uploadContext.get("userId");
+            if (contextUserId != null && !contextUserId.equals(userId)) {
+                return false;
+            }
+        }
+
         // 删除Redis缓存（上下文 + 分片集合）
         redisTemplate.delete(cacheKey);
         redisTemplate.delete(SLICE_SET_KEY_PREFIX + uploadId);

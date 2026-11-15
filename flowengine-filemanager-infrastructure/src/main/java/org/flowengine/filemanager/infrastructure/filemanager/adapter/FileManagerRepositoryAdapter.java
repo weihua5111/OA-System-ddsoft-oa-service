@@ -3,6 +3,7 @@ package org.flowengine.filemanager.infrastructure.filemanager.adapter;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
+import org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.stereotype.Component;
@@ -184,14 +185,15 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         return fileManagerMapper.selectFileTree(parentId, userId);
     }
 
+    // 20261115-chenweihua：P1-10 高级筛选走查询对象；旧散参签名已在仓储接口保留为 default 委托，这里只实现新口径
     @Override
-    public List<Map<String, Object>> searchAllFiles(String keyword, String fileType, String userId, int offset, int limit) {
-        return fileManagerMapper.searchAllFiles(keyword, fileType, userId, offset, limit);
+    public List<Map<String, Object>> searchAllFiles(FileSearchQuery query) {
+        return fileManagerMapper.searchAllFiles(query);
     }
 
     @Override
-    public Integer searchAllFilesCount(String keyword, String fileType, String userId) {
-        return fileManagerMapper.searchAllFilesCount(keyword, fileType, userId);
+    public Integer searchAllFilesCount(FileSearchQuery query) {
+        return fileManagerMapper.searchAllFilesCount(query);
     }
 
     @Override
@@ -405,5 +407,44 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     @Override
     public int updateSortOrder(Long fileId, Integer sortOrder, String updateBy, java.time.LocalDateTime updateTime) {
         return fileManagerMapper.updateSortOrder(fileId, sortOrder, updateBy, updateTime);
+    }
+
+    @Override
+    public List<Long> selectDescendantIds(Long rootId) {
+        return fileManagerMapper.selectDescendantIds(rootId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectTreeNodesByRoot(Long rootId) {
+        return fileManagerMapper.selectTreeNodesByRoot(rootId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectPhysicalPathsByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return fileManagerMapper.selectPhysicalPathsByIds(ids);
+    }
+
+    @Override
+    public int updatePlacement(Long fileId, Integer fileFloor, String fileParentPath, String updateBy, java.time.LocalDateTime updateTime) {
+        return fileManagerMapper.updatePlacement(fileId, fileFloor, fileParentPath, updateBy, updateTime);
+    }
+
+    @Override
+    public Long sumFileSizeByCreateBy(String createBy) {
+        Long sum = fileManagerMapper.sumFileSizeByCreateBy(createBy);
+        return sum == null ? 0L : sum;
+    }
+
+    @Override
+    public java.util.Map<String, Object> selectStorageOverview() {
+        return fileManagerMapper.selectStorageOverview();
+    }
+
+    @Override
+    public java.util.List<java.util.Map<String, Object>> selectCapacityByUser(int limit) {
+        return fileManagerMapper.selectCapacityByUser(limit);
     }
 }

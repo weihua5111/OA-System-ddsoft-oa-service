@@ -1,8 +1,11 @@
 package org.flowengine.filemanager.application.filemanager.service.office;
 
 import cn.hutool.core.util.StrUtil;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Mac;
@@ -41,9 +44,29 @@ public class OfficeDownloadSigner {
     private static final String PUBLIC_FALLBACK_SECRET = "flowengine-preview-local-dev-only";
 
     private final String signSecret;
+    private final Environment environment;
 
-    public OfficeDownloadSigner(@Value("${flowengine.preview.token-secret:flowengine-preview-local-dev-only}") String signSecret) {
+    public OfficeDownloadSigner(@Value("${flowengine.preview.token-secret:flowengine-preview-local-dev-only}") String signSecret,
+                                Environment environment) {
         this.signSecret = signSecret;
+        this.environment = environment;
+    }
+
+    /**
+     * 20261115-chenweihua：P0-08 生产环境预览签名密钥硬化（fail-fast）。
+     * prod profile 下若仍用公开兜底密钥（或空），启动即失败——公开密钥能算出任意 fileId 的合法签名，
+     * 等于把「按 fileId 回源下载」的签名通道敞开。dev/test 不受影响。
+     */
+    @PostConstruct
+    public void enforceProdSecret() {
+        if (!environment.acceptsProfiles(Profiles.of("prod"))) {
+            return;
+        }
+        if (StrUtil.isBlank(signSecret) || usingPublicFallbackSecret()) {
+            throw new IllegalStateException(
+                    "[OnlyOffice][安全] 生产环境禁止使用空或公开兜底预览签名密钥 flowengine.preview.token-secret。"
+                    + "请通过环境变量注入真实密钥后重启。");
+        }
     }
 
     /**

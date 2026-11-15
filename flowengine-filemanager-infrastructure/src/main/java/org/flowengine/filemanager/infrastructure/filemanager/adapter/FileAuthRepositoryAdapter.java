@@ -43,6 +43,16 @@ public class FileAuthRepositoryAdapter implements FileAuthRepository {
     }
 
     @Override
+    public java.util.List<FileAuth> findUserAuthsByFileIds(java.util.List<Long> fileIds, String userId, String authType) {
+        if (fileIds == null || fileIds.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return fileManagerAuthMapper.selectUserAuthsByFileIds(fileIds, userId, authType).stream()
+                .map(this::convertToDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public int deleteByFileId(Long fileId) {
         return fileManagerAuthMapper.deleteByFileId(fileId);
     }

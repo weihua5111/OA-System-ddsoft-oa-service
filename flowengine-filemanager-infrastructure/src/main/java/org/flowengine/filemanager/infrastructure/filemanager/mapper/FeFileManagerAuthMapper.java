@@ -25,6 +25,13 @@ public interface FeFileManagerAuthMapper {
                                         @Param("authObjType") String authObjType);
 
     /**
+     * 20261115-chenweihua：P1-09 批量取多文件上同一用户的授权（一次查询）
+     */
+    java.util.List<FeFileManagerAuthPO> selectUserAuthsByFileIds(@Param("fileIds") java.util.List<Long> fileIds,
+                                        @Param("authObjId") String authObjId,
+                                        @Param("authObjType") String authObjType);
+
+    /**
      * 20260328-陈伟华-插入权限
      */
     int insert(FeFileManagerAuthPO po);
