@@ -185,6 +185,12 @@
             <artifactId>flowengine-avue-api</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261115-chenweihua：考试管理系统（Controller 进 classpath，决策 E1 后端落地） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-exam-api</artifactId>
+            <type>jar</type>
+        </dependency>
         <!-- 20261113-chenweihua：Teable 多维表格服务端代理（Controller 进 classpath） -->
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -194,6 +200,12 @@
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-avue-application</artifactId>
+                <type>jar</type>
+            </dependency>
+            <!-- 20261115-chenweihua：考试管理系统（显式声明 application 保证反应堆顺序） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-exam-application</artifactId>
                 <type>jar</type>
             </dependency>
             <!-- 20261107-chenweihua：超级表单配置（api 传递依赖 application，显式声明保证反应堆顺序） -->

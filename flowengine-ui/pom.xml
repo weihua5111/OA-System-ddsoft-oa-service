@@ -21,6 +21,8 @@
 
     <modules>
         <module>../flowengine-avue</module>
+        <!-- 20261115-chenweihua：考试管理系统（四层聚合，决策 E1 后端落地） -->
+        <module>../flowengine-exam</module>
         <module>../flowengine-super-form</module>
         <module>../flowengine-panel</module>
         <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（四层聚合） -->

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <artifactId>flowengine-exam</artifactId>
+    <packaging>pom</packaging>
+    <name>flowengine-exam</name>
+    <description>FlowEngine 考试管理系统（聚合子模块，全生命周期：题库/组卷/考试/监考/阅卷/成绩/证书）</description>
+
+    <modules>
+        <module>../flowengine-exam-domain</module>
+        <module>../flowengine-exam-infrastructure</module>
+        <module>../flowengine-exam-application</module>
+        <module>../flowengine-exam-api</module>
+    </modules>
+</project>
