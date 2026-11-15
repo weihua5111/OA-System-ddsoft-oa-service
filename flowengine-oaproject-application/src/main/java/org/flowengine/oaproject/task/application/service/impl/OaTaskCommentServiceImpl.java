@@ -2,13 +2,19 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.oaproject.task.application.converter.TaskConverter;
 import org.flowengine.oaproject.task.application.dto.OaTaskCommentCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCommentVO;
+import org.flowengine.oaproject.task.application.dto.OaTaskNotifyCreateDTO;
 import org.flowengine.oaproject.task.application.service.OaTaskCommentService;
+import org.flowengine.oaproject.task.application.service.OaTaskNotifyService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCommentPO;
+import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
 import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskCommentMapper;
+import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -30,9 +36,15 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
     private static final String TYPE_NORMAL = "1";
 
     private final CollabTaskCommentMapper commentMapper;
+    private final CollabTaskMapper taskMapper;
+    private final OaTaskNotifyService notifyService;
 
-    public OaTaskCommentServiceImpl(CollabTaskCommentMapper commentMapper) {
+    public OaTaskCommentServiceImpl(CollabTaskCommentMapper commentMapper,
+                                    CollabTaskMapper taskMapper,
+                                    OaTaskNotifyService notifyService) {
         this.commentMapper = commentMapper;
+        this.taskMapper = taskMapper;
+        this.notifyService = notifyService;
     }
 
     @Override
@@ -63,8 +75,10 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         po.setUserId(userId);
         po.setUserName(userName);
         po.setUserPhoto(userPhoto);
+        po.setAtUsers(TaskConverter.joinLong(dto.atUsers()));
         po.setCreateBy(userId);
         commentMapper.insert(po);
+        notifyComment(dto.taskId(), dto.atUsers(), userId, userName, dto.comment());
         return po.getId();
     }
 
@@ -80,8 +94,10 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         po.setUserId(userId);
         po.setUserName(userName);
         po.setUserPhoto(userPhoto);
+        po.setAtUsers(TaskConverter.joinLong(dto.atUsers()));
         po.setCreateBy(userId);
         commentMapper.insert(po);
+        notifyComment(dto.taskId(), dto.atUsers(), userId, userName, dto.comment());
         return po.getId();
     }
 
@@ -153,6 +169,37 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
     }
 
     private OaTaskCommentVO toVO(CollabTaskCommentPO po) {
-        return new OaTaskCommentVO(po.getId(), po.getContent(), po.getUserName());
+        return new OaTaskCommentVO(po.getId(), po.getTaskId(), po.getParentId(), po.getContent(),
+                po.getUserId(), po.getUserName(), po.getScope(), po.getLikeCount(),
+                TaskConverter.toLongList(po.getAtUsers()), po.getCreateTime());
+    }
+
+    /**
+     * P1-03：评论通知——@提及的用户 + 任务负责人（排除评论者本人）。
+     * 旁路副作用：失败仅记日志，不影响评论落库。
+     */
+    private void notifyComment(Long taskId, List<Long> atUsers, Long userId, String userName, String content) {
+        try {
+            CollabTaskPO task = taskMapper.selectById(taskId);
+            if (task == null) {
+                return;
+            }
+            List<Long> targets = new ArrayList<>(atUsers == null ? List.of() : atUsers);
+            targets.add(task.getOwnerId());
+            String plain = content == null ? "" : content.replaceAll("<[^>]+>", " ");
+            final String preview = plain.length() > 100 ? plain.substring(0, 100) + "…" : plain;
+            List<OaTaskNotifyCreateDTO> dtos = targets.stream()
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .filter(uid -> !Objects.equals(uid, userId))
+                    .map(uid -> new OaTaskNotifyCreateDTO(uid, taskId,
+                            (atUsers != null && atUsers.contains(uid) ? "有人在评论中@你" : "任务新评论"),
+                            userName + " 评论了「" + task.getTitle() + "」：" + preview,
+                            "system", 1, "comment", taskId, "comment:" + taskId))
+                    .collect(Collectors.toList());
+            notifyService.sendBatch(dtos);
+        } catch (Exception e) {
+            log.error("[collab-task] 评论通知发送失败 taskId={}", taskId, e);
+        }
     }
 }

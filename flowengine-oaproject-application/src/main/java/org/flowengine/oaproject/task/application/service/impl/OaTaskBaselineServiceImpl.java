@@ -105,6 +105,12 @@ public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
     }
 
     @Override
+    public List<OaTaskBaselineItemVO> items(Long baselineId) {
+        CollabTaskBaselinePO po = getExisting(baselineId);
+        return new ArrayList<>(parseItems(po.getSnapshot()).values());
+    }
+
+    @Override
     public List<OaTaskBaselineCompareVO> compare(Long baseId, Long targetId) {
         CollabTaskBaselinePO base = getExisting(baseId);
         CollabTaskBaselinePO target = getExisting(targetId);

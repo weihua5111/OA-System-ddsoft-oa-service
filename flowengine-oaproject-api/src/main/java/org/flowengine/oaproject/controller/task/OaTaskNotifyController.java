@@ -92,7 +92,7 @@ public class OaTaskNotifyController extends OaTaskBaseController {
      */
     @PostMapping("/rule/save")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_NOTIFY)
-    @SaCheckPermission("task:notify:add")
+    @SaCheckPermission("task:notify:edit")
     public R<Void> saveRule(@RequestBody @Valid OaTaskNotifyRuleDTO dto) {
         notifyService.saveRule(dto, getCurrentUserId());
         return R.ok();

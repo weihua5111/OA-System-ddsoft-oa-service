@@ -5,41 +5,28 @@
 # profile 覆盖是属性级的，删掉后生效值不变，故移除；
 # 优雅停机时长需要按生产差异化时，再在这里显式覆盖。
 
---- # Sa-Token JWT 配置
-# 开发时间：2026-09-07
-# 作者：chenweihua
-# 20261017-chenweihua-安全审计补充（P0-01）：取值规则是「设了环境变量就用环境变量，
-# 没设就用下面的默认值」，两种情况都能正常启动，开箱即用、无需额外配置。
-# 20261106-chenweihua-审计整改（BE-02 fail-closed）：原默认值随源码公开可读，视为已泄露。
-# 现改为无默认占位符：prod 未显式注入 SA_TOKEN_JWT_SECRET_KEY 时 Spring 占位符解析失败、
-# 启动即中止（fail-closed），不再静默带上源码内默认值运行。
-# 密钥生成方式见 docs/20261017-生产部署安全指南.md §1.1。
-# 使用方式：设置环境变量 SA_TOKEN_JWT_SECRET_KEY 注入强随机值
-sa-token:
-  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY}
+--- # 优雅停机（20261115-与 dev 同口径同默认值，环境变量可调）
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:15s}
 
---- # 接口文档暴露面（SEC-17-06 / SEC-08-02）
-# 通用段 application.yml 里是 `${API_DOCS_ENABLED:true}` —— 默认**开启**，
-# 而 application-dev.yml 与 application-prod.yml 此前**都没有**覆盖它。
-# 也就是说：生产只要没设环境变量，`/v3/api-docs` 与 Knife4j 的 `/doc.html`
-# 就是**匿名可读**的完整接口清单，可被无门槛枚举出全部端点、参数与所属模块，
-# 而 knife4j 还额外提供在线调试与全局搜索 —— 这是典型的低门槛侦察面。
-#
-# 现显式覆盖成 fail-closed：生产默认关闭，需要联调/排查时用环境变量打开：
-#   API_DOCS_ENABLED=true
-#   KNIFE4J_PRODUCTION=false
-# 开发环境不受影响（application-dev.yml 不覆盖，沿用通用段的 true）。
-#
-# ⚠️ 风险如实说明：默认关闭意味着**生产环境上看不到接口文档**。
-# 若你们的运维/联调流程依赖线上文档，请在部署环境显式设置上面两个变量，
-# 而不是把本文件的默认值改回去 —— 那样等于把匿名枚举面重新打开且不再有提示。
-# 本项不强制，是否在生产暴露文档完全由部署方通过环境变量决定。
+--- # Sa-Token JWT 配置
+# 20261115-按用户要求改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值，开箱即用。
+# ⚠️ 安全提示：默认值随源码公开，拿到代码的人可用它签发任意 loginId 的 JWT。
+#   实际生产部署务必注入 SA_TOKEN_JWT_SECRET_KEY 覆盖为强随机值
+#   （生成方式见 docs/20261017-生产部署安全指南.md §1.1）。
+sa-token:
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
+
+--- # 接口文档暴露面（20261115-与 dev 同口径同默认值：默认开启）
+# 设了环境变量就用环境变量，没设就用默认值。
+# ⚠️ 安全提示：默认开启意味着 /v3/api-docs 与 Knife4j /doc.html 匿名可读，
+#   实际生产部署建议设 API_DOCS_ENABLED=false、KNIFE4J_PRODUCTION=true 关闭。
 springdoc:
   api-docs:
-    enabled: ${API_DOCS_ENABLED:false}
+    enabled: ${API_DOCS_ENABLED:true}
 knife4j:
-  # 正式模式：屏蔽 Knife4j 自身的文档 / 搜索 / 在线调试页面
-  production: ${KNIFE4J_PRODUCTION:true}
+  production: ${KNIFE4J_PRODUCTION:false}
 
 --- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
 # 开发时间：2026-09-07
@@ -71,9 +58,8 @@ knife4j:
 # 作者：chenweihua
 # 安全加固：SnailJob令牌支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
 # 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# 20261106-chenweihua-审计整改（BE-02 fail-closed）：原默认令牌随源码公开可读视为已泄露，
-# 改为无默认占位符，prod 未注入 SNAIL_JOB_TOKEN 时启动即中止。
-# 使用方式：设置环境变量 SNAIL_JOB_TOKEN 注入强随机值
+# 20261115-按用户要求改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值，开箱即用。
+# ⚠️ 安全提示：默认令牌随源码公开，实际生产部署请注入 SNAIL_JOB_TOKEN 覆盖。
 snail-job:
   # 20261114-配置对齐：原写死 true，导致部署侧注入的 SNAIL_JOB_ENABLED=false 被忽略
   # （docker-compose.yml 已注入该变量，用于容器内无调度中心时关闭客户端，否则持续重连刷日志）。
@@ -82,7 +68,7 @@ snail-job:
   # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
   group: "flowengine_group"
   # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql `sj_group_config` 表
-  token: ${SNAIL_JOB_TOKEN}
+  token: ${SNAIL_JOB_TOKEN:SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT}
   server:
     # 20261114-配置对齐：统一用 dev 侧的 SNAIL_JOB_SERVER_* 命名，旧名 SNAIL_JOB_HOST /
     # SNAIL_JOB_HTTP_URL 作为内层兜底保留（docs/env/flowengine.env.example 与存量部署脚本用的是旧名）。
@@ -146,12 +132,13 @@ spring:
           # 即「能加密就加密、不能就明文」，配置注释里写的「prod 开 SSL / dev 关 SSL」
           # 从未生效过（SEC-22-02 的实质是"配置在说谎"，不是"缺加密"）。
           #
-          # 20261106-chenweihua-审计整改（BE-01）：prod 的 url 已改为无默认值，
-          # 由部署方在环境变量里显式写死 sslmode=verify-full（服务端需启用 TLS 并配根证书），
-          # 不再存在「机会性加密、可回落明文」的运行时分支。
-          url: ${SPRING_DATASOURCE_URL}
-          username: ${SPRING_DATASOURCE_USERNAME}
-          password: ${SPRING_DATASOURCE_PASSWORD}
+          # 20261115-按用户要求改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值。
+          # ⚠️ 安全提示：默认连本地 postgres 超级用户库且 sslmode=disable，实际生产部署请注入
+          #   SPRING_DATASOURCE_URL（写死 sslmode=verify-full）/ USERNAME / PASSWORD 覆盖为
+          #   最小权限业务账号 + 独立业务库 + 强制 TLS。
+          url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=disable}
+          username: ${SPRING_DATASOURCE_USERNAME:postgres}
+          password: ${SPRING_DATASOURCE_PASSWORD:1258zaq}
       hikari:
         # 生产环境连接池配置优化
         # 20261110-chenweihua：修单位错误。本段由 dynamic-datasource 的 HikariCpConfig 承接，再逐属性
@@ -166,14 +153,14 @@ spring:
         # 而注释写的单位又与实际不符，下一个人照着「秒」去调值只会再错一次。
         # 现在按本意写成毫秒。注意：DATASOURCE_CONNECTION_TIMEOUT / DATASOURCE_IDLE_TIMEOUT 两个环境变量
         # 注入的同样是毫秒，运维侧若一直按秒传值必须一起改，否则又回到被吞掉的老问题。
-        # 最大连接池数量（根据服务器配置调整）
-        maxPoolSize: ${DATASOURCE_MAX_POOL_SIZE:50}
+        # 最大连接池数量（20261115-与 dev 同默认值，环境变量可调）
+        maxPoolSize: ${DATASOURCE_MAX_POOL_SIZE:100}
         # 最小空闲连接数
-        minIdle: ${DATASOURCE_MIN_IDLE:10}
+        minIdle: ${DATASOURCE_MIN_IDLE:20}
         # 借出连接的等待超时，单位毫秒（HikariCP 下限 250ms）
-        connectionTimeout: ${DATASOURCE_CONNECTION_TIMEOUT:30000}
+        connectionTimeout: ${DATASOURCE_CONNECTION_TIMEOUT:10000}
         # 空闲连接在被回收前的存活时间，单位毫秒（HikariCP 下限 10s，且必须小于 maxLifetime）
-        idleTimeout: ${DATASOURCE_IDLE_TIMEOUT:600000}
+        idleTimeout: ${DATASOURCE_IDLE_TIMEOUT:300000}
         # 单个连接的最长生命周期，单位毫秒（HikariCP 允许 30s ~ 18h）
         maxLifetime: ${DATASOURCE_MAX_LIFETIME:1800000}
         # 20261114-配置对齐：以下三项此前只在 dev 配置，prod 缺失时回落 HikariCP 默认
@@ -188,18 +175,28 @@ spring:
         # 连接测试查询
         connectionTestQuery: SELECT 1
 
---- # Redis 连接凭据（fail-closed）
-# 20261114-配置对齐（审计口径补齐）：此前 prod 未覆盖 redis 密码，回落通用段
-# ${SPRING_REDIS_PASSWORD:1258zaq} —— 该默认值随源码公开，且不在 ProdSecretGuard
-# 的 5 项自检清单里，生产忘设变量会静默用开发默认密码连上 Redis。
-# 现与数据源/JWT/预览密钥同一口径：无默认占位符，未注入 SPRING_REDIS_PASSWORD
-# 时 Spring 占位符解析失败、启动即中止。
-# 部署侧核对：oa-docker/docker-compose.yml 已注入 SPRING_REDIS_PASSWORD=${REDIS_PASSWORD}，
-# 现有 Docker 部署不受影响；裸机/其他部署方式必须显式设置该变量。
+--- # Redis 配置（20261115-与 dev 同构：配置项/环境变量名/默认值一致）
+# 设了环境变量就用环境变量，没设就用默认值，开箱即用。
+# ⚠️ 安全提示：默认密码随源码公开，实际生产部署请注入 SPRING_REDIS_PASSWORD 覆盖。
+# host/port/database/lettuce 与 dev 用同一套环境变量；database 默认 2（与 dev 一致），
+# 部署时按环境注入 SPRING_REDIS_DATABASE 即可隔离不同实例的登录态。
 spring:
   data:
     redis:
-      password: ${SPRING_REDIS_PASSWORD}
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+      database: ${SPRING_REDIS_DATABASE:2}
+      password: ${SPRING_REDIS_PASSWORD:1258zaq}
+      ssl:
+        enabled: false
+      # Lettuce 连接池（与 dev 同名同口径；主客户端是手工构建的 Redisson，不走这段，
+      # 此处供 Spring Data Redis 使用，默认值与 dev 一致）
+      lettuce:
+        pool:
+          min-idle: ${REDIS_LETTUCE_MIN_IDLE:5}
+          max-idle: ${REDIS_LETTUCE_MAX_IDLE:10}
+          max-active: ${REDIS_LETTUCE_MAX_ACTIVE:20}
+          max-wait: ${REDIS_LETTUCE_MAX_WAIT:100ms}
 
 --- # kkFileView文件预览配置
 # 开发时间：2026-09-07
@@ -213,12 +210,12 @@ kkfileview:
   # true: 主项目启动时自动启动kkFileView，关闭时自动关闭
   # false: kkFileView需要手动启动
   auto-start: false
-  # 缓存目录（通用段默认 /tmp/flowengine/kkfileview，/tmp 重启即清空，生产放应用目录下）
-  cache-dir: /opt/flowengine/kkfileview
+  # 缓存目录（20261115-与 dev 同口径同默认值，环境变量可调）
+  cache-dir: ${KKFILEVIEW_CACHE_DIR:/tmp/flowengine/kkfileview}
   # 预览配置
   preview:
-    # 最大预览文件大小（字节）：生产 100MB，通用段默认 50MB
-    max-file-size: 104857600
+    # 最大预览文件大小（字节）：与 dev 同默认值 50MB，环境变量可调
+    max-file-size: ${KKFILEVIEW_PREVIEW_MAX_FILE_SIZE:52428800}
 # ── 跨域来源白名单（生产环境）──────────────────────────────────────
 # 20261020-chenweihua-配置瘦身：本段原先重复配置的两个键已删除——
 #   flowengine.cors.allowed-origins        = ${CORS_ALLOWED_ORIGINS:}
@@ -243,17 +240,15 @@ kkfileview:
 # IllegalStateException → 启动失败，且报错栈指向 fileManagerScheduledTask，
 # 与真实原因对不上号），兜底值现由通用段统一提供。
 flowengine:
-  # 安全加固（20261113 审计 P1-01）：文件下载签名密钥生产 fail-closed，无默认值。
-  # 该密钥参与 /fe/file/office-download 的免登录验签通道，通用段的公开兜底值
-  # 已被实证可伪造签名匿名下载任意文件。生产未注入 FLOWENGINE_PREVIEW_TOKEN_SECRET
-  # 时占位符解析失败、启动即中止，不再静默带上源码内默认值运行。
+  # 20261115-按用户要求改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值。
+  # ⚠️ 安全提示：该密钥参与 /fe/file/office-download 免登录验签通道，默认值随源码公开、
+  #   可被伪造签名匿名下载文件。实际生产部署请注入 FLOWENGINE_PREVIEW_TOKEN_SECRET 覆盖。
   preview:
-    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET}
+    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
   im:
     webtransport:
-      # 与 cors 同理：生产不预置任何来源。前后端同域时用不到 WebTransport 跨域；
-      # 确实要跨域时按实际来源注入，且每个都要逐个列出（不支持通配）。
-      allowed-origins: ${IM_WEBTRANSPORT_ALLOWED_ORIGINS:}
+      # 20261115-与 dev 同口径同默认值；跨域部署用 IM_WEBTRANSPORT_ALLOWED_ORIGINS 注入真实来源。
+      allowed-origins: ${IM_WEBTRANSPORT_ALLOWED_ORIGINS:https://localhost:443,https://127.0.0.1:443,http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530}
 
 --- # Redis 客户端调优（PING 心跳 / 空闲连接）
 # 与 application-dev.yml 同源：这组属性由 OaProjectRedisConfig / SearchRedissonConfig 用 @Value 读取，
@@ -262,7 +257,147 @@ flowengine:
 # 心跳放宽到 60s 只降低 Redis 短时阻塞的误报，仍保留半开连接检测能力。
 flowengine:
   redis:
-    timeout: 10000
-    connect-timeout: 10000
-    idle-connection-timeout: 60000
-    ping-connection-interval: 60000
+    # 20261115-与 dev 同名同口径同默认值（REDIS_CLIENT_*）。
+    timeout: ${REDIS_CLIENT_TIMEOUT:15000}
+    connect-timeout: ${REDIS_CLIENT_CONNECT_TIMEOUT:10000}
+    idle-connection-timeout: ${REDIS_CLIENT_IDLE_CONNECTION_TIMEOUT:60000}
+    ping-connection-interval: ${REDIS_CLIENT_PING_CONNECTION_INTERVAL:60000}
+
+--- # 数据库管理模块密钥开关（20261115-与 dev 同口径，默认 true 保证开箱即用）
+# 默认 true：未注入 DB_PASSWORD_KEY 时降级到内置密钥，/database/** 可用。
+# ⚠️ 实际生产部署请注入 DB_PASSWORD_KEY 并设 DB_ALLOW_DEFAULT_KEY=false 禁用降级。
+database:
+  encrypt:
+    allow-default-key: ${DB_ALLOW_DEFAULT_KEY:true}
+
+--- # mail 邮件发送（20261115-与 dev 同构：配置项/环境变量名一致，默认值按环境区分）
+# 默认关闭（与 dev 一致）；启用设 MAIL_ENABLED=true 并注入 MAIL_HOST/MAIL_USER/MAIL_PASS 等。
+mail:
+  enabled: ${MAIL_ENABLED:false}
+  host: ${MAIL_HOST:smtp.163.com}
+  port: ${MAIL_PORT:465}
+  auth: true
+  from: ${MAIL_FROM:xxx@163.com}
+  user: ${MAIL_USER:xxx@163.com}
+  pass: ${MAIL_PASS:xxxxxxxxxx}
+  starttlsEnable: true
+  sslEnable: true
+  timeout: 0
+  connectionTimeout: 0
+
+--- # sms 短信（20261115-与 dev 同构，凭据用同一套 SMS_* 环境变量）
+sms:
+  config-type: yaml
+  restricted: true
+  minute-max: 1
+  account-max: 30
+  blends:
+    config1:
+      supplier: alibaba
+      access-key-id: ${SMS_ALI_ACCESS_KEY_ID:您的accessKey}
+      access-key-secret: ${SMS_ALI_ACCESS_KEY_SECRET:您的accessKeySecret}
+      signature: ${SMS_ALI_SIGNATURE:您的短信签名}
+      sdk-app-id: ${SMS_ALI_SDK_APP_ID:您的sdkAppId}
+    config2:
+      supplier: tencent
+      access-key-id: ${SMS_TX_ACCESS_KEY_ID:您的accessKey}
+      access-key-secret: ${SMS_TX_ACCESS_KEY_SECRET:您的accessKeySecret}
+      signature: ${SMS_TX_SIGNATURE:您的短信签名}
+      sdk-app-id: ${SMS_TX_SDK_APP_ID:您的sdkAppId}
+
+--- # 三方授权（20261115-与 dev 同构，凭据用同一套环境变量；默认掩码占位，启用需注入真值）
+justauth:
+  address: ${JUSTAUTH_ADDRESS:http://localhost:80}
+  type:
+    maxkey:
+      server-url: http://sso.maxkey.top
+      client-id: 876892492581044224
+      client-secret: ${MAXKEY_CLIENT_SECRET:x1Y5MTMwNzIwMjMxNTM4NDc3Mzche8}
+      redirect-uri: ${justauth.address}/social-callback?source=maxkey
+    topiam:
+      server-url: ${TOPIAM_SERVER_URL:http://127.0.0.1:1898/api/v1/authorize/y0q************spq***********8ol}
+      client-id: 449c4*********937************759
+      client-secret: ac7***********1e0************28d
+      redirect-uri: ${justauth.address}/social-callback?source=topiam
+      scopes: [openid, email, phone, profile]
+    qq:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=qq
+      union-id: false
+    weibo:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=weibo
+    gitee:
+      client-id: ${GITEE_CLIENT_ID:9143**********98}
+      client-secret: ${GITEE_CLIENT_SECRET:02c6fcfd70**********e125f9ba915ac}
+      redirect-uri: ${justauth.address}/social-callback?source=gitee
+    dingtalk:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=dingtalk
+    baidu:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=baidu
+    csdn:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=csdn
+    coding:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=coding
+      coding-group-name: xx
+    oschina:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=oschina
+    alipay_wallet:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=alipay_wallet
+      alipay-public-key: MIIB**************DAQAB
+    wechat_open:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=wechat_open
+    wechat_mp:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=wechat_mp
+    wechat_enterprise:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=wechat_enterprise
+      agent-id: 1000002
+    gitlab:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=gitlab
+    gitea:
+      server-url: https://demo.gitea.com
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=gitea
+
+--- # 跨域来源白名单（20261115-与 dev 同口径同默认值）
+# 设了环境变量就用环境变量，没设就用默认值。⚠️ 实际生产部署请用 CORS_ALLOWED_ORIGINS
+# 注入真实域名覆盖（默认带本机开发端口，仅适合本地）。
+flowengine:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530,http://localhost:3000,http://127.0.0.1:3000,http://localhost:8083,null}
+
+--- # OnlyOffice JWT 密钥（20261115-与 dev 同构：同一取值优先级与默认值）
+# 取值优先级：JWT_SECRET > ONLYOFFICE_JWT_SECRET > 默认值。设了环境变量就用环境变量，
+# 没设就用默认值，开箱即用。⚠️ 实际生产部署请注入 JWT_SECRET 覆盖（须与 Document Server 同值）。
+flowengine:
+  onlyoffice:
+    jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:FlowEngine-OA-OnlyOffice-JWT-2026}}
+  file:
+    cover:
+      # 20261115-与 dev 同口径同默认值；未部署转换容器时封面降级为文字封面，不报错。
+      converter-url: ${FILE_COVER_CONVERTER_URL:http://127.0.0.1:8090}
+      converter-token: ${FILE_COVER_CONVERTER_TOKEN:71dfcc305467b72636ef83dbf2b67209b5e2f19b7df7cc25}
+      backfill-on-startup: ${FILE_COVER_BACKFILL_ON_STARTUP:false}

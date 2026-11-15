@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <artifactId>flowengine-indicator-domain</artifactId>
+    <description>FlowEngine 指标在线动态监测系统领域模块</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+        <!-- 20261115-chenweihua：对外 VO 是前后端契约（字段名与前端 types/api/indicator.ts 一一对应），
+             application 与 api 都要引用，故放 domain 而非 api，避免依赖方向倒转（与 okr 域同一决策）。 -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+        <!-- 20261115-chenweihua：Spring Boot 4.x 的 HTTP 响应走 Jackson 3（tools.jackson）。
+             全局 JacksonConfig 把所有 Number 序列化成字符串（雪花 ID 精度口径），
+             但指标契约的序列/派生值必须是 JSON number（前端图表直接做算术），
+             故契约字段用 IndNumberSerializer 显式摘出，注解必须是 Jackson 3 API（与 crm-domain 同一决策）。
+             版本由 spring-boot-dependencies 引入的 tools.jackson:jackson-bom 统一管理。 -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <!-- 20261115-chenweihua：派生值/多粒度折叠/Holt 预测/异常检测/元监控是纯静态领域算法，
+             任务书 §9.2 的对拍用例全部用 JUnit 覆盖，是本模块不依赖数据库的可测部分。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- 20261115-chenweihua：与 okr-domain 一致。根 pom 的 processor 列表含
+                         mapstruct-plus-processor，fork 模式下会让 javac 报「找不到符号 getter」，
+                         故用 combine.children="override" 收敛为 lombok 一条。 -->
+                    <proc>full</proc>
+                    <annotationProcessorPaths combine.children="override">
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -22,7 +22,6 @@
     <modules>
         <module>../flowengine-lightweight</module>
         <module>../flowengine-config-manage</module>
-        <module>../flowengine-interactive</module>
     </modules>
 
 </project>

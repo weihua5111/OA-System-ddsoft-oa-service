@@ -53,6 +53,9 @@ public class CollabTaskRecurrencePO implements Serializable {
     /** 是否启用 1启用/0停用 */
     private Integer enabled;
 
+    /** 最近一次生成实例的日期（生成引擎水位，P1-04） */
+    private LocalDate lastGenDate;
+
     /** 创建人 */
     private Long createBy;
 

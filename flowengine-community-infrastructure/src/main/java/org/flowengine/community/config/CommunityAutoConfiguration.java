@@ -2,10 +2,8 @@ package org.flowengine.community.config;
 
 import org.flowengine.community.infrastructure.community.repository.*;
 import org.flowengine.community.infrastructure.oa.repository.*;
-import org.flowengine.community.infrastructure.knowledge.repository.*;
 import org.flowengine.community.infrastructure.testpaper.repository.*;
 import org.flowengine.community.domain.service.oa.*;
-import org.flowengine.community.domain.service.knowledge.*;
 import org.flowengine.community.domain.service.testpaper.*;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -67,13 +65,8 @@ import org.springframework.context.annotation.Import;
     ProjectMemberRepositoryImpl.class,
     ProjectRepositoryImpl.class,
     ProjectTaskRepositoryImpl.class,
-    TaskAssigneeRepositoryImpl.class,
-    TaskCommentRepositoryImpl.class,
-    TaskRepositoryImpl.class,
-    // Knowledge 子域仓储实现
-    KnowledgeAttachmentRepositoryImpl.class,
-    KnowledgeCategoryRepositoryImpl.class,
-    KnowledgeColumnRepositoryImpl.class,
+    // 20261115：Knowledge 子域（文库/知识库，三前端零调用）已整体删除，
+    // 原 KnowledgeAttachment/Category/ColumnRepositoryImpl 三个 @Import 一并移除
     // Testpaper 子域仓储实现
     TestpaperQuestionRepositoryImpl.class,
     TestpaperTemplateRepositoryImpl.class,
@@ -83,7 +76,7 @@ import org.springframework.context.annotation.Import;
     ProjectQueryServiceImpl.class,
     ProjectCommandServiceImpl.class,
     OaCacheServiceImpl.class,
-    KnowledgeColumnUserServiceImpl.class,
+    // 20261115：KnowledgeColumnUserServiceImpl 已随 Knowledge 子域删除
     TestpaperUserAnswerServiceImpl.class,
 })
 public class CommunityAutoConfiguration {

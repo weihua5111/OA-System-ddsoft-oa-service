@@ -1,0 +1,1 @@
+{"code":200,"data":[{"factor":10000.0,"from":"亿元","levels":"网/省/地市","to":"万元"},{"factor":1.0,"from":"万元","levels":"地市/县/所","to":"元"},{"factor":10.0,"from":"万千瓦","levels":"全层级","to":"兆瓦"},{"factor":10.0,"from":"万千瓦时","levels":"全层级","to":"兆瓦时"},{"factor":10000.0,"from":"亿千瓦时","levels":"全层级","to":"万千瓦时"}],"msg":"操作成功"}

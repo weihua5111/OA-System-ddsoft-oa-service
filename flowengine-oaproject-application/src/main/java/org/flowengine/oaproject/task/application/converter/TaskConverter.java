@@ -73,6 +73,30 @@ public final class TaskConverter {
     }
 
     /**
+     * 敏感字段服务端脱敏（P0-07）：MEMBER 隐藏成本工时（estHours/actualHours）与
+     * 项目归属（projectId/projectIds）。前端列显隐只是第二道防线，VO 下发前必须裁剪。
+     */
+    public static OaTaskVO maskSensitive(OaTaskVO vo, boolean hideCost, boolean hideProject) {
+        if (vo == null || (!hideCost && !hideProject)) {
+            return vo;
+        }
+        return new OaTaskVO(
+                vo.id(), vo.taskNo(), vo.title(), vo.description(), vo.type(), vo.category(),
+                vo.status(), vo.statusName(), vo.priority(), vo.parentId(), vo.rootId(), vo.level(),
+                vo.ownerId(), vo.creatorId(), vo.participantIds(), vo.ccIds(), vo.assigneeType(), vo.deptId(),
+                hideProject ? null : vo.projectId(),
+                vo.moduleId(), vo.planStart(), vo.planEnd(), vo.actualStart(), vo.actualEnd(),
+                vo.dueDate(), vo.completeTime(),
+                hideCost ? null : vo.estHours(),
+                hideCost ? null : vo.actualHours(),
+                vo.weight(), vo.progress(), vo.riskLevel(), vo.acceptanceCriteria(), vo.tags(), vo.watchers(),
+                vo.goalIds(),
+                hideProject ? null : vo.projectIds(),
+                vo.monitorIds(), vo.readFlag(), vo.sortOrder(), vo.createBy(), vo.createTime(),
+                vo.updateBy(), vo.updateTime(), vo.customFields(), vo.setId());
+    }
+
+    /**
      * PO → VO
      */
     public static OaTaskVO toVO(CollabTaskPO po) {
@@ -123,7 +147,9 @@ public final class TaskConverter {
                 po.getCreateBy(),
                 po.getCreateTime(),
                 po.getUpdateBy(),
-                po.getUpdateTime()
+                po.getUpdateTime(),
+                po.getCustomFields(),
+                po.getSetId()
         );
     }
 }

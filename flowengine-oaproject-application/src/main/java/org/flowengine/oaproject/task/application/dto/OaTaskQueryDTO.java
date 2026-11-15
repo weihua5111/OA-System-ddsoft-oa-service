@@ -21,7 +21,16 @@ public record OaTaskQueryDTO(
         Long creatorId,
         LocalDateTime dueStart,
         LocalDateTime dueEnd,
-        String tag
+        String tag,
+        // 20261115-chenweihua P1-10：原 toQuery 丢弃的筛选条件补齐（仅逾期/仅阻塞/风险/类型/父任务）
+        Boolean overdueOnly,
+        Boolean blockedOnly,
+        Boolean riskOnly,
+        String type,
+        Long parentId,
+        // 排序：字段白名单校验在 Service 层，防注入
+        String orderBy,
+        String orderDir
 ) {
 
     /** 兼容旧调用：无分页参数时返回默认第 1 页 */

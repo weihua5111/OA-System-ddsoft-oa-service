@@ -385,13 +385,23 @@ public class OaTaskController extends OaTaskBaseController {
     }
 
     /**
+     * 按人阅读回执清单（P1-06：管理者查看下属阅读情况）
+     */
+    @GetMapping("/read/list/{taskId}")
+    @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
+    public R<?> getReadReceipts(@PathVariable Long taskId) {
+        return R.ok(taskService.getReadReceipts(taskId));
+    }
+
+    /**
      * 复制任务
      */
     @PostMapping("/copy/{id}")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:task:add")
-    public R<?> copyTask(@PathVariable Long id) {
-        Long newId = taskService.copyTask(id, getCurrentUserId(), getCurrentUserUserName());
+    public R<?> copyTask(@PathVariable Long id,
+                         @RequestParam(required = false, defaultValue = "true") Boolean withChildren) {
+        Long newId = taskService.copyTask(id, !Boolean.FALSE.equals(withChildren), getCurrentUserId(), getCurrentUserUserName());
         return R.ok(newId);
     }
 
@@ -473,8 +483,10 @@ public class OaTaskController extends OaTaskBaseController {
     @PostMapping("/predecessor/{id}")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:task:edit")
-    public R<?> addPredecessor(@PathVariable Long id, @RequestParam Long predecessorId) {
-        taskService.addPredecessor(id, predecessorId, getCurrentUserUserName());
+    public R<?> addPredecessor(@PathVariable Long id, @RequestParam Long predecessorId,
+                               @RequestParam(required = false) String depType,
+                               @RequestParam(required = false) Integer lagDays) {
+        taskService.addPredecessor(id, predecessorId, depType, lagDays, getCurrentUserUserName());
         return R.ok();
     }
 

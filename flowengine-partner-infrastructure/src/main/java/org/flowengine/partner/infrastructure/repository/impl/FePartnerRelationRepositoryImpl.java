@@ -1,0 +1,107 @@
+package org.flowengine.partner.infrastructure.repository.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.partner.domain.entity.FePartnerRelation;
+import org.flowengine.partner.domain.query.FePartnerRelationQuery;
+import org.flowengine.partner.domain.repository.FePartnerRelationRepository;
+import org.flowengine.partner.infrastructure.mapper.FePartnerRelationMapper;
+import org.flowengine.partner.infrastructure.persistence.FePartnerRelationPO;
+import org.flowengine.partner.infrastructure.persistence.converter.FePartnerRelationConverter;
+import org.flowengine.partner.infrastructure.repository.support.PartnerSortSupport;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 伙伴间关系仓储实现。
+ * 20261115-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）。
+ * 列表收敛 partner_id IN (可访问伙伴集合)：scopePartnerIds 为 null 时不收敛（超管 all）。
+ */
+@RequiredArgsConstructor
+@Repository
+public class FePartnerRelationRepositoryImpl implements FePartnerRelationRepository {
+
+    private final FePartnerRelationMapper mapper;
+
+    private static final String NOT_DELETED = "0";
+    private static final String DELETED = "1";
+
+    private static final Map<String, SFunction<FePartnerRelationPO, ?>> SORT_WHITELIST = Map.ofEntries(
+            Map.entry("relatedName", FePartnerRelationPO::getRelatedName),
+            Map.entry("createTime", FePartnerRelationPO::getCreateTime)
+    );
+
+    @Override
+    public FePartnerRelation selectById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        LambdaQueryWrapper<FePartnerRelationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FePartnerRelationPO::getId, id)
+                .eq(FePartnerRelationPO::getDelFlag, NOT_DELETED)
+                .last("LIMIT 1");
+        return FePartnerRelationConverter.toDomain(mapper.selectOne(wrapper));
+    }
+
+    @Override
+    public PageResult<FePartnerRelation> selectPage(int pageNum, int pageSize, FePartnerRelationQuery query,
+                                                    List<Long> scopePartnerIds) {
+        LambdaQueryWrapper<FePartnerRelationPO> wrapper = buildWrapper(query, scopePartnerIds);
+        PartnerSortSupport.apply(wrapper, query == null ? null : query.getSort(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
+                FePartnerRelationPO::getId, FePartnerRelationPO::getCreateTime);
+        Page<FePartnerRelationPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(poPage.getRecords().stream().map(FePartnerRelationConverter::toDomain).toList(),
+                poPage.getTotal(), pageNum, pageSize);
+    }
+
+    @Override
+    public Long insert(FePartnerRelation entity) {
+        FePartnerRelationPO po = FePartnerRelationConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
+        return entity.getId();
+    }
+
+    @Override
+    public int update(FePartnerRelation entity) {
+        return mapper.updateById(FePartnerRelationConverter.toPO(entity));
+    }
+
+    @Override
+    public int deleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<FePartnerRelationPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(FePartnerRelationPO::getId, ids)
+                .eq(FePartnerRelationPO::getDelFlag, NOT_DELETED)
+                .set(FePartnerRelationPO::getDelFlag, DELETED)
+                .set(FePartnerRelationPO::getUpdateTime, LocalDateTime.now());
+        return mapper.update(null, wrapper);
+    }
+
+    private LambdaQueryWrapper<FePartnerRelationPO> buildWrapper(FePartnerRelationQuery query,
+                                                                 List<Long> scopePartnerIds) {
+        LambdaQueryWrapper<FePartnerRelationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FePartnerRelationPO::getDelFlag, NOT_DELETED);
+        wrapper.in(scopePartnerIds != null, FePartnerRelationPO::getPartnerId, scopePartnerIds);
+        if (query == null) {
+            return wrapper;
+        }
+        wrapper.eq(query.getPartnerId() != null, FePartnerRelationPO::getPartnerId, query.getPartnerId())
+                .eq(StringUtils.isNotBlank(query.getRelationType()), FePartnerRelationPO::getRelationType, query.getRelationType())
+                .and(StringUtils.isNotBlank(query.getKeyword()), w -> w
+                        .like(FePartnerRelationPO::getRelatedName, query.getKeyword())
+                        .or().like(FePartnerRelationPO::getRelationDesc, query.getKeyword()));
+        return wrapper;
+    }
+}

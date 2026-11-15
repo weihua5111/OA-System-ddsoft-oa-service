@@ -66,12 +66,6 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-api</artifactId><version>${project.version}</version></dependency>
 
-        <!-- 模式 A:org.flowengine.newscollect.* -->
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-newscollect-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-newscollect-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-newscollect-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-newscollect-api</artifactId><version>${project.version}</version></dependency>
-
         <!-- 模式 A:org.flowengine.note.* -->
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-note-domain</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-note-infrastructure</artifactId><version>${project.version}</version></dependency>
@@ -102,10 +96,6 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-api</artifactId><version>${project.version}</version></dependency>
 
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-api</artifactId><version>${project.version}</version></dependency>
 
         <!--
             20261010-chenweihua：以下三个域（filemanager / community / market）的规则测试
@@ -164,6 +154,14 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-crm-infrastructure</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-crm-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-crm-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- 20261115-chenweihua：伙伴关系管理系统四模块。
+             同样必须显式声明，否则 ArchUnit importPackages("org.flowengine.partner..") 导入空集，
+             规则以 failOnEmptyShould 报「failed to check any classes」假红。 -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-partner-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-partner-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-partner-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-partner-api</artifactId><version>${project.version}</version></dependency>
 
         <!-- ArchUnit 1.4 + JUnit5 -->
         <dependency>

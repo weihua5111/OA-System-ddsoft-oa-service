@@ -1,0 +1,1 @@
+{"code":200,"data":[{"effectiveFrom":"2024-01-01","effectiveTo":"2025-12-31","note":"初始口径：按统计快报口径。","operator":"张明","version":"v1.0"},{"effectiveFrom":"2026-01-01","effectiveTo":"","note":"口径细化：剔除未出数周期，补充跨层级单位换算。","operator":"李伟","version":"v1.1"}],"msg":"操作成功"}

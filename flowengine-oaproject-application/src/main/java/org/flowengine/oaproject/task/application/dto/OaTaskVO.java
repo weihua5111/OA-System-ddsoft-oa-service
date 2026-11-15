@@ -84,6 +84,9 @@ public record OaTaskVO(
         Long createBy,
         LocalDateTime createTime,
         Long updateBy,
-        LocalDateTime updateTime
+        LocalDateTime updateTime,
+        // P2-01 自定义字段值（JSON 文本）；P2-06 所属任务集
+        String customFields,
+        Long setId
 ) {
 }

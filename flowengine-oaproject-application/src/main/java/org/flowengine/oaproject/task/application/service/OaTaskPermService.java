@@ -31,4 +31,10 @@ public interface OaTaskPermService {
      * 角色判定扩展点。
      */
     String roleOf(Long userId);
+
+    /**
+     * 数据范围允许的部门 ID 集合（M4 正式数据权限模型）。
+     * 空集表示无部门维度限制（all 或 self）；dept/deptAndChild/custom 返回对应部门集合。
+     */
+    java.util.List<Long> scopeDeptIds(Long userId);
 }

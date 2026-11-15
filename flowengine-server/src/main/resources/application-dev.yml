@@ -5,9 +5,17 @@
 # 同值项删掉后生效值不变（仍由 application.yml 提供），精简不带来任何行为变化。
 # 需要本地差异化时，在这里显式加键覆盖即可。
 spring:
-  # 优雅停机超时时间（开发环境比通用段的 30s 短，方便本地反复重启）
+  # 优雅停机超时时间（20261115-与 prod 同构，环境变量可调；dev 默认 15s，prod 默认 30s）
   lifecycle:
-    timeout-per-shutdown-phase: 15s
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:15s}
+
+--- # 接口文档暴露面（20261115-与 prod 同构：同一环境变量，默认值按环境区分）
+# dev 默认开启方便本地联调；prod 默认关闭（fail-closed）。两边配置项与环境变量名一致。
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+knife4j:
+  production: ${KNIFE4J_PRODUCTION:false}
 
 --- # Sa-Token JWT 密钥（dev 专属降级，审计 E1）
 # 20261113-chenweihua：common-satoken.yml 的公开默认密钥已删除（开源后任何人可伪造 JWT）。
@@ -32,7 +40,8 @@ sa-token:
 # 写法沿用本文件既有的 ${ENV:dev默认值} 惯例（同 sa-token.jwt-secret-key）。
 database:
   encrypt:
-    allow-default-key: true
+    # 20261115-与 prod 同口径同默认值（环境变量可调）。
+    allow-default-key: ${DB_ALLOW_DEFAULT_KEY:true}
 
 --- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
 # 开发时间：2026-09-07
@@ -174,8 +183,9 @@ spring:
         keepaliveTime: ${DATASOURCE_KEEPALIVE_TIME:30000}
         # 连接泄漏检测阈值（60秒）
         leak-detection-threshold: ${DATASOURCE_LEAK_DETECTION_THRESHOLD:60000}
-        # 连接测试查询
-        connection-test-query: SELECT 1
+        # 连接测试查询（20261115-与 prod 统一为 HikariCP 规范字段名 connectionTestQuery；
+        # 原 connection-test-query 不是 dynamic-datasource 反射绑定的字段名，实际未生效）
+        connectionTestQuery: SELECT 1
 
 --- # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)
 spring:
@@ -198,15 +208,18 @@ spring:
       #   【实测】Redisson 客户端也跟着 spring.data.redis.database 走，
       #   所以改这一项 = Spring Data 与 Redisson 一起隔离，不用改第二处。
       database: ${SPRING_REDIS_DATABASE:2}
+      # 20261115-与 prod 同构：显式声明密码项（prod 为 fail-closed 无默认值，dev 保留本地默认）。
+      password: ${SPRING_REDIS_PASSWORD:1258zaq}
       ssl:
         enabled: false
       # Spring Boot 4 连接池配置
       lettuce:
         pool:
-          min-idle: 5
-          max-idle: 10
-          max-active: 20
-          max-wait: 100ms
+          # 20261115-与 prod 同名同口径（REDIS_LETTUCE_*），默认值不变。
+          min-idle: ${REDIS_LETTUCE_MIN_IDLE:5}
+          max-idle: ${REDIS_LETTUCE_MAX_IDLE:10}
+          max-active: ${REDIS_LETTUCE_MAX_ACTIVE:20}
+          max-wait: ${REDIS_LETTUCE_MAX_WAIT:100ms}
 
 --- # Redis 客户端调优（PING 心跳 / 空闲连接）
 # 真正运行的 Redisson 客户端由 OaProjectRedisConfig / SearchRedissonConfig 手工 new Config() 创建；
@@ -389,6 +402,11 @@ kkfileview:
   # true: 主项目启动时自动启动kkFileView，关闭时自动关闭
   # false: kkFileView需要手动启动
   auto-start: false
+  # 20261115-与 prod 同构：显式声明缓存目录与预览上限（取值沿用通用段默认，行为不变）。
+  # prod 缓存目录为 /opt/flowengine/kkfileview、预览上限 100MB；dev 用通用段默认。
+  cache-dir: ${KKFILEVIEW_CACHE_DIR:/tmp/flowengine/kkfileview}
+  preview:
+    max-file-size: ${KKFILEVIEW_PREVIEW_MAX_FILE_SIZE:52428800}
 
 # ── 跨域来源白名单（仅开发环境）────────────────────────────────────
 # 通用段 application.yml 里是空的（fail-closed，不放行任何来源），
@@ -443,6 +461,9 @@ flowengine:
 #   3) 重启后端 + 重建 DS 容器（DS 必须 --force-recreate 才会按新 env 重写 local.json）
 #   启动日志会打印密钥指纹（sha256 前 8 位），两端指纹对得上才说明真的配对了。
 flowengine:
+  # 20261115-与 prod 同构：显式声明预览令牌项（prod fail-closed 无默认值，dev 保留本地默认）。
+  preview:
+    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
   onlyoffice:
     jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:FlowEngine-OA-OnlyOffice-JWT-2026}}
   file:

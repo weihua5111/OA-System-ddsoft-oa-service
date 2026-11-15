@@ -22,4 +22,11 @@ public interface OaTaskRecurrenceService {
     void delete(Long id);
 
     void toggle(Long id, Integer enabled);
+
+    /**
+     * 生成到期的重复任务实例（P1-04 生成引擎，由定时 job 调用）。
+     *
+     * @return 本次生成实例数
+     */
+    int generateDueInstances();
 }

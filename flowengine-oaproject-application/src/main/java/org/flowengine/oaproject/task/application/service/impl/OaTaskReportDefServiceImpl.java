@@ -38,11 +38,14 @@ public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {
 
     private final CollabTaskReportDefMapper reportDefMapper;
     private final CollabTaskMapper taskMapper;
+    private final org.flowengine.application.im.service.ImMailService imMailService;
 
     public OaTaskReportDefServiceImpl(CollabTaskReportDefMapper reportDefMapper,
-                                      CollabTaskMapper taskMapper) {
+                                      CollabTaskMapper taskMapper,
+                                      org.flowengine.application.im.service.ImMailService imMailService) {
         this.reportDefMapper = reportDefMapper;
         this.taskMapper = taskMapper;
+        this.imMailService = imMailService;
     }
 
     @Override
@@ -134,7 +137,26 @@ public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {
                         .ne(CollabTaskReportDefPO::getScheduleCron, ""));
         int count = 0;
         for (CollabTaskReportDefPO po : subscribed) {
-            generate(po.getId());
+            List<Map<String, Object>> rows = generate(po.getId());
+            // P2-11：订阅报表邮件投递（站内邮件留痕）；失败仅记日志，不影响生成
+            try {
+                if (po.getCreatorId() != null) {
+                    StringBuilder content = new StringBuilder("订阅报表「").append(po.getName()).append("」最新生成结果：\n");
+                    for (Map<String, Object> row : rows) {
+                        content.append(row).append('\n');
+                    }
+                    org.flowengine.im.domain.model.entity.ImMail mail = new org.flowengine.im.domain.model.entity.ImMail();
+                    mail.setTitle("订阅报表：" + po.getName());
+                    mail.setOverview("报表已生成，共 " + rows.size() + " 项指标");
+                    mail.setContent(content.toString());
+                    mail.setSenderId(0L);
+                    mail.setSenderName("任务系统");
+                    mail.setStatus(org.flowengine.im.domain.model.entity.ImMail.STATUS_SENT);
+                    imMailService.send(mail, java.util.List.of(po.getCreatorId()));
+                }
+            } catch (Exception e) {
+                log.error("[P2-11] 订阅报表邮件投递失败 defId={}", po.getId(), e);
+            }
             count++;
         }
         if (count > 0) {

@@ -19,6 +19,17 @@
     <name>FlowEngine UI</name>
     <description>UI界面聚合模块（avue、panel、studio）</description>
 
+    <!--
+        20261115-结构说明：本模块是「界面类业务」的分组聚合器，自身 0 Java 是设计如此，不是空壳。
+        它只通过 <modules> 引入真实模块（低代码表单、考试、超级表单、面板、设计器、预约、OKR、CRM、伙伴，共 9 个）：
+          flowengine-avue、flowengine-exam、flowengine-super-form
+          flowengine-panel、flowengine-studio、flowengine-reservation
+          flowengine-okr、flowengine-crm、flowengine-partner
+        不要删除本目录、也不要清空 <modules>：那会把上述模块一并带出 reactor，
+        表现为「找不到 flowengine-xxx 依赖 / 模块不再参与构建」，整组业务直接不编译。
+        若要合并分组，正确做法是把子模块上挂到根 pom 的 <modules> 再删聚合器。
+        清单见 docs/20261115-后端模块职责与重复功能分析.md 附录 C。
+    -->
     <modules>
         <module>../flowengine-avue</module>
         <!-- 20261115-chenweihua：考试管理系统（四层聚合，决策 E1 后端落地） -->
@@ -33,6 +44,8 @@
         <module>../flowengine-okr</module>
         <!-- 20261026-chenweihua：CRM 客户关系管理中台（四层聚合，27 表） -->
         <module>../flowengine-crm</module>
+        <!-- 20261115-chenweihua：伙伴关系管理系统（四层聚合，伙伴主档与准入治理域） -->
+        <module>../flowengine-partner</module>
     </modules>
 
 </project>

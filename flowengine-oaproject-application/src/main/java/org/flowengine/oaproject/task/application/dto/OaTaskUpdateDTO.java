@@ -39,6 +39,9 @@ public record OaTaskUpdateDTO(
         LocalDateTime actualEnd,
         Integer actualHours,
         List<Long> goalIds,
-        List<Long> projectIds
+        List<Long> projectIds,
+        // P2-01 自定义字段值（key=field_key）；P2-06 所属任务集
+        java.util.Map<String, Object> customFields,
+        Long setId
 ) {
 }

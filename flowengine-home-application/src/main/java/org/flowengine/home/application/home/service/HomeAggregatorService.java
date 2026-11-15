@@ -2,7 +2,6 @@ package org.flowengine.home.application.home.service;
 
 import org.flowengine.home.application.home.vo.CacheStatsVO;
 import org.flowengine.home.application.home.vo.HomeDashboardVO;
-import org.flowengine.home.application.home.vo.UserInitVO;
 
 import java.util.List;
 import java.util.Map;
@@ -15,8 +14,6 @@ public interface HomeAggregatorService {
     HomeDashboardVO getUserHomeDashboard(String userId, String panelId);
 
     Map<String, Object> getHomeModules(String userId, List<String> modules);
-
-    UserInitVO getUserInitData(String userId);
 
     List<Map<String, Object>> getSelectorDeptTree(String userId);
 

@@ -88,7 +88,13 @@ public interface OaTaskService {
 
     void markAsRead(Long id, Long userId);
 
+    /** 按人阅读回执清单（P1-06） */
+    List<Object> getReadReceipts(Long taskId);
+
     Long copyTask(Long id, Long userId, String userName);
+
+    /** 复制任务（P1-13：withChildren 带整棵子树/检查项/成员） */
+    Long copyTask(Long id, boolean withChildren, Long userId, String userName);
 
     void moveToProject(Long id, Long projectId, String projectName, Long userId, String userName);
 
@@ -103,6 +109,9 @@ public interface OaTaskService {
     List<Object> getTeamWorkerList(Long taskId);
 
     void addPredecessor(Long id, Long predecessorId, String userName);
+
+    /** 添加前驱依赖（P1-05：FS/SS/FF/SF + 滞后天数 + 环检测） */
+    void addPredecessor(Long id, Long predecessorId, String depType, Integer lagDays, String userName);
 
     void deletePredecessor(Long id, Long predecessorId);
 

@@ -212,6 +212,10 @@ public class SuperFormRecordWriteService {
                 intOf(data.get("status")),
                 longOf(data.get("ownerId")),
                 null,
+                null,
+                // 20261115-fix：OaTaskCreateDTO 新增 customFields（P2-01 自定义字段值）与 setId（P2-06 所属任务集），
+                // 实例页表单没有这两类控件，显式传 null，保持与 Excel 导入 / 公开表单建任务同一口径。
+                null,
                 null);
         Long id = oaTaskService.createTask(dto, LoginHelper.getUserId(), LoginHelper.getUsername());
         return String.valueOf(id);

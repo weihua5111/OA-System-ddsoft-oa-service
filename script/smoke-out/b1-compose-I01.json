@@ -1,0 +1,1 @@
+{"code":200,"data":{"items":[{"name":"管制","ratio":52.0,"value":2670.51},{"name":"新兴","ratio":18.0,"value":924.41},{"name":"国际","ratio":10.0,"value":513.56},{"name":"金融","ratio":8.0,"value":410.85},{"name":"共享","ratio":12.0,"value":616.27}],"note":"按业务板块构成（优先级：单元>维度>因子）","type":"单元组成"},"msg":"操作成功"}

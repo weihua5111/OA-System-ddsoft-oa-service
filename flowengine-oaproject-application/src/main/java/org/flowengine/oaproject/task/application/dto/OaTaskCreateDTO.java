@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 创建协同任务请求 DTO
@@ -35,6 +36,9 @@ public record OaTaskCreateDTO(
         // 相关目标 / 相关项目为多选关联，落库走 CSV 列 goal_ids / project_ids。
         Long ownerId,
         List<Long> goalIds,
-        List<Long> projectIds
+        List<Long> projectIds,
+        // P2-01 自定义字段值（key=field_key）；P2-06 所属任务集
+        Map<String, Object> customFields,
+        Long setId
 ) {
 }

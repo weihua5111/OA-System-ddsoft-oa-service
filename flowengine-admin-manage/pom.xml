@@ -17,13 +17,21 @@
     <packaging>pom</packaging>
 
     <name>FlowEngine Admin Manage</name>
-    <description>管理服务聚合模块（admin、app-admin、service）</description>
+    <description>管理服务聚合模块（admin、app-admin）</description>
 
+    <!--
+        20261115-结构说明：本模块是「管理后台」的分组聚合器，自身 0 Java 是设计如此，不是空壳。
+        它只通过 <modules> 引入真实模块（后台管理、应用管理，共 2 个）：
+          flowengine-admin、flowengine-app-admin
+        不要删除本目录、也不要清空 <modules>：那会把上述模块一并带出 reactor，
+        表现为「找不到 flowengine-xxx 依赖 / 模块不再参与构建」，整组业务直接不编译。
+        若要合并分组，正确做法是把子模块上挂到根 pom 的 <modules> 再删聚合器。
+        清单见 docs/20261115-后端模块职责与重复功能分析.md 附录 C。
+    -->
     <modules>
         <module>../flowengine-admin</module>
         <module>../flowengine-app-admin</module>
         <!-- 20261028-兼容层拆除：flowengine-appfa-compat 已删除，appfa 直连新后台原生接口 -->
-        <module>../flowengine-service</module>
     </modules>
 
 </project>

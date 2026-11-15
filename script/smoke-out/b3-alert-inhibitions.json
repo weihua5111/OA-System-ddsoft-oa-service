@@ -1,0 +1,1 @@
+{"code":200,"data":[{"enabled":true,"id":"INH001","name":"上级已告警时抑制下级","reason":"上级单位告警时，同指标下级单位不重复推送","scope":"集团 → 各二级单位","source":"HQ","target":"全部二级单位"}],"msg":"操作成功"}

@@ -49,8 +49,8 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
         if (taskMapper.restoreById(id) <= 0) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("回收站不存在该任务或任务已在回收站之外: id=" + id);
         }
-        // 连带恢复直接软删子任务
-        taskMapper.restoreChildrenByParentId(id);
+        // 连带恢复整棵软删子树（20261115-chenweihua：原只恢复一层，孙任务成孤儿）
+        taskMapper.restoreSubtree(id);
     }
 
     @Override
@@ -59,8 +59,8 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
         if (taskMapper.deleteForeverById(id) <= 0) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("回收站不存在该任务或任务已在回收站之外: id=" + id);
         }
-        // 连带清理软删子任务
-        taskMapper.deleteForeverChildrenByParentId(id);
+        // 连带清理整棵软删子树
+        taskMapper.deleteForeverSubtree(id);
     }
 
     private static OaTaskRecycleVO toVO(CollabTaskPO po) {

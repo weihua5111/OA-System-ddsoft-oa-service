@@ -76,16 +76,48 @@ public interface CollabTaskMapper extends BaseMapper<CollabTaskPO> {
     int restoreById(@Param("id") Long id);
 
     /**
-     * 恢复某些任务的直接子任务（父任务恢复时连带，del_flag=1 的子也置 0）。
+     * 20261115-chenweihua 递归收集某任务的全部后代 ID（不含自身，含已软删行——
+     * 子树结构以 parent_id 为准，与 del_flag 无关）。原只查一层的做法在 5 层嵌套下
+     * 会留下孤儿孙任务，统一改走递归 CTE。
+     */
+    @Select("""
+            WITH RECURSIVE subtree AS (
+                SELECT id FROM collab_task WHERE parent_id = #{id}
+                UNION ALL
+                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id
+            )
+            SELECT id FROM subtree
+            """)
+    List<Long> selectSubtreeIds(@Param("id") Long id);
+
+    /**
+     * 级联软删整棵子树（不含根，根由调用方单独软删），补删除人/删除时间。
      */
     @Update("""
-            <script>
+            WITH RECURSIVE subtree AS (
+                SELECT id FROM collab_task WHERE parent_id = #{id}
+                UNION ALL
+                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id
+            )
+            UPDATE collab_task SET del_flag = 1, delete_by = #{userId}, delete_time = CURRENT_TIMESTAMP
+            WHERE id IN (SELECT id FROM subtree) AND del_flag = 0
+            """)
+    int softDeleteSubtree(@Param("id") Long id, @Param("userId") Long userId);
+
+    /**
+     * 从回收站整棵恢复子树（父任务恢复时连带，del_flag=1 的后代全部置 0）。
+     */
+    @Update("""
+            WITH RECURSIVE subtree AS (
+                SELECT id FROM collab_task WHERE parent_id = #{id}
+                UNION ALL
+                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id
+            )
             UPDATE collab_task SET
                 del_flag = 0, delete_by = NULL, delete_time = NULL, update_time = CURRENT_TIMESTAMP
-            WHERE parent_id = #{id} AND del_flag = 1
-            </script>
+            WHERE id IN (SELECT id FROM subtree) AND del_flag = 1
             """)
-    int restoreChildrenByParentId(@Param("id") Long id);
+    int restoreSubtree(@Param("id") Long id);
 
     /**
      * 彻底删除回收站中的任务（仅删除已软删行，避免误删有效数据）。
@@ -98,12 +130,15 @@ public interface CollabTaskMapper extends BaseMapper<CollabTaskPO> {
     int deleteForeverById(@Param("id") Long id);
 
     /**
-     * 彻底删除某任务的软删子任务（父任务彻底删除时连带清理）。
+     * 彻底删除整棵软删子树（父任务彻底删除时连带清理）。
      */
     @Delete("""
-            <script>
-            DELETE FROM collab_task WHERE parent_id = #{id} AND del_flag = 1
-            </script>
+            WITH RECURSIVE subtree AS (
+                SELECT id FROM collab_task WHERE parent_id = #{id}
+                UNION ALL
+                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id
+            )
+            DELETE FROM collab_task WHERE id IN (SELECT id FROM subtree) AND del_flag = 1
             """)
-    int deleteForeverChildrenByParentId(@Param("id") Long id);
+    int deleteForeverSubtree(@Param("id") Long id);
 }

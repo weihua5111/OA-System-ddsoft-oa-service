@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <artifactId>flowengine-partner-domain</artifactId>
+    <description>FlowEngine 伙伴关系管理系统领域模块（伙伴主档与准入治理域）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+        <!-- 20261115-chenweihua：Spring Boot 4.x 的 HTTP 响应走 Jackson 3（tools.jackson），
+             实体上的 @JsonSerialize 与自定义序列化器必须是 Jackson 3 的 API ——
+             Jackson 2（com.fasterxml.jackson.databind）的注解会被 Jackson 3 完全忽略。
+             版本由 spring-boot-dependencies 引入的 tools.jackson:jackson-bom 统一管理。 -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <!-- 20261115-chenweihua：分页外壳 PageResult 放在本模块而非 api 模块（与 crm-domain 同理）。
+             VO 是前后端契约定义，application 与 api 都要引用；
+             若放 api 则 application 反向依赖 api，依赖方向倒转。 -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- 20261115-chenweihua：与 crm-domain 保持一致的注解处理器配置。
+                         根 pom 的 processor 列表含 mapstruct-plus-processor，fork 模式下会让 javac
+                         报「找不到符号 getter」，故用 combine.children="override" 收敛为 lombok 一条。
+                         partner 手写 Converter，不用 MapStruct（契约 00 卷 §4）。 -->
+                    <proc>full</proc>
+                    <annotationProcessorPaths combine.children="override">
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -36,6 +36,9 @@ public interface OaTaskBaselineService {
      */
     List<OaTaskBaselineCompareVO> compare(Long baseId, Long targetId);
 
+    /** 基线快照明细（P2-07：前端双条对比渲染用） */
+    java.util.List<org.flowengine.oaproject.task.application.dto.OaTaskBaselineItemVO> items(Long baselineId);
+
     /**
      * 删除基线版本。
      */

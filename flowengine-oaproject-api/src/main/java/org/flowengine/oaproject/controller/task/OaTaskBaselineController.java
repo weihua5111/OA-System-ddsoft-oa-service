@@ -73,6 +73,13 @@ public class OaTaskBaselineController extends OaTaskBaseController {
         return R.ok(diffs);
     }
 
+    /** 基线快照明细（P2-07：前端双条对比） */
+    @GetMapping("/items/{id}")
+    @RateLimiter(name = OaTaskConstants.RATE_LIMIT_BASELINE)
+    public R<?> items(@PathVariable Long id) {
+        return R.ok(baselineService.items(id));
+    }
+
     /**
      * 删除基线版本。
      */

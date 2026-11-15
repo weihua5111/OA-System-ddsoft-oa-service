@@ -17,11 +17,21 @@
     <packaging>pom</packaging>
 
     <name>FlowEngine Enterprise</name>
-    <description>企业应用聚合模块（oaproject、newscollect）</description>
+    <description>企业应用聚合模块（oaproject）</description>
 
+    <!--
+        20261115-结构说明：本模块是「企业 OA」的分组聚合器，自身 0 Java 是设计如此，不是空壳。
+        它只通过 <modules> 引入真实模块（任务项目会议，共 1 个）：
+          flowengine-oaproject
+        不要删除本目录、也不要清空 <modules>：那会把上述模块一并带出 reactor，
+        表现为「找不到 flowengine-xxx 依赖 / 模块不再参与构建」，整组业务直接不编译。
+        若要合并分组，正确做法是把子模块上挂到根 pom 的 <modules> 再删聚合器。
+        清单见 docs/20261115-后端模块职责与重复功能分析.md 附录 C。
+        20261115-去重：flowengine-newscollect 族（新闻采集，三前端零调用）已整体删除，
+        本聚合器随之只保留 oaproject。
+    -->
     <modules>
         <module>../flowengine-oaproject</module>
-        <module>../flowengine-newscollect</module>
     </modules>
 
 </project>

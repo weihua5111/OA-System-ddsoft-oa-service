@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -20,7 +21,7 @@ import java.time.LocalDateTime;
  * @since JDK 25
  */
 @Data
-@TableName("collab_task")
+@TableName(value = "collab_task", autoResultMap = true)
 public class CollabTaskPO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -129,6 +130,13 @@ public class CollabTaskPO implements Serializable {
 
     /** 标签(逗号分隔) */
     private String tags;
+
+    /** 自定义字段值（P2-01，key=field_key，jsonb） */
+    @TableField(typeHandler = JsonbTypeHandler.class)
+    private String customFields;
+
+    /** 所属任务集（P2-06） */
+    private Long setId;
 
     /** 关注人ID */
     private String watchers;

@@ -33,6 +33,9 @@ public class CollabTaskDependencyPO implements Serializable {
     /** 依赖类型 FS/SS/FF/SF */
     private String depType;
 
+    /** 依赖滞后天数（P1-05） */
+    private Integer lagDays;
+
     private Long createBy;
 
     private LocalDateTime createTime;

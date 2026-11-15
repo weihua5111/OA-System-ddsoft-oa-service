@@ -8,6 +8,8 @@ package org.flowengine.oaproject.task.common.constant;
  *   草稿(1) → 待开始(2) → 进行中(3) → 待提交(4) → 待验收(5) → 已完成(6)
  *   旁路暂停(7)：进行中 ↔ 暂停     取消(8)：草稿/待开始/进行中 → 已取消
  *   结束作废(9)：任意非完成态(可强制结束,填原因)
+ *   重开：已完成(6) → 进行中(3)（20261115-chenweihua：原 COMPLETED 出边全禁导致
+ *   /unfinish 必然抛「非法状态流转」；重开是合法业务动作，取消/作废仍为终态）
  * </pre>
  *
  * @author 陈伟华
@@ -75,7 +77,8 @@ public final class OaTaskStatus {
             case SUBMITTED -> to == ACCEPTING || to == IN_PROGRESS || to == CLOSED;
             case ACCEPTING -> to == COMPLETED || to == IN_PROGRESS || to == CLOSED;
             case PAUSED -> to == IN_PROGRESS || to == CLOSED;
-            case COMPLETED, CANCELLED, CLOSED -> false;
+            case COMPLETED -> to == IN_PROGRESS;
+            case CANCELLED, CLOSED -> false;
             default -> false;
         };
     }

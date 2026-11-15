@@ -11,7 +11,6 @@ import org.flowengine.home.application.home.service.UserOftenService;
 import org.flowengine.home.application.home.service.UserSelectorService;
 import org.flowengine.home.application.home.vo.CacheStatsVO;
 import org.flowengine.home.application.home.vo.HomeDashboardVO;
-import org.flowengine.home.application.home.vo.UserInitVO;
 import org.flowengine.home.domain.model.home.aggregate.HomePanel;
 import org.springframework.stereotype.Service;
 
@@ -140,35 +139,6 @@ public class HomeAggregatorServiceImpl implements HomeAggregatorService {
 
     private Integer fetchUnreadCount(String userId) {
         return 0;
-    }
-
-    @Override
-    public UserInitVO getUserInitData(String userId) {
-        try {
-            List<Map<String, Object>> groups = userGroupService.getGroupListWithCount(userId);
-            Map<String, Object> oftenUsers = userOftenService.getOftenUsers(userId, null, 1, 20);
-            Map<String, Object> favorites = userFavoriteService.getFavorites(userId, null, 1, 20);
-
-            Map<String, Object> config = new HashMap<>();
-            config.put("maxOftenUsers", 20);
-            config.put("maxFavorites", 100);
-            config.put("maxGroups", 10);
-
-            return UserInitVO.builder()
-                .groups(groups)
-                .oftenUsers(oftenUsers)
-                .favorites(favorites)
-                .config(config)
-                .build();
-        } catch (Exception e) {
-            log.error("[HomeAggregator] 用户初始化失败 userId={}", userId, e);
-            return UserInitVO.builder()
-                .groups(new ArrayList<>())
-                .oftenUsers(new HashMap<>())
-                .favorites(new HashMap<>())
-                .config(Map.of())
-                .build();
-        }
     }
 
     @Override

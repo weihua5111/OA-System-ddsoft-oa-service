@@ -3,6 +3,8 @@ package org.flowengine.oaproject.task.application.service.impl;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.application.im.service.ImMailService;
+import org.flowengine.im.domain.model.entity.ImMail;
 import org.flowengine.oaproject.task.application.dto.OaTaskNotifyCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskNotifyRuleDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskNotifyRuleVO;
@@ -20,7 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -42,11 +47,14 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
 
     private final CollabTaskNotifyMapper notifyMapper;
     private final CollabTaskNotifyRuleMapper ruleMapper;
+    private final ImMailService imMailService;
 
     public OaTaskNotifyServiceImpl(CollabTaskNotifyMapper notifyMapper,
-                                   CollabTaskNotifyRuleMapper ruleMapper) {
+                                   CollabTaskNotifyRuleMapper ruleMapper,
+                                   ImMailService imMailService) {
         this.notifyMapper = notifyMapper;
         this.ruleMapper = ruleMapper;
+        this.imMailService = imMailService;
     }
 
     @Override
@@ -62,22 +70,63 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
         if (dtos == null || dtos.isEmpty()) {
             return;
         }
+        // 审计 P3 修复：规则与未读合并通知按批次一次性预加载，消除每接收人 2 次规则查询的 N+1
+        List<Long> userIds = dtos.stream().map(OaTaskNotifyCreateDTO::createUserId)
+                .filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        Map<Long, CollabTaskNotifyRulePO> ruleMap = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            for (CollabTaskNotifyRulePO rule : ruleMapper.selectList(Wrappers.<CollabTaskNotifyRulePO>lambdaQuery()
+                    .in(CollabTaskNotifyRulePO::getUserId, userIds))) {
+                ruleMap.putIfAbsent(rule.getUserId(), rule);
+            }
+        }
+        List<String> mergeKeys = dtos.stream().map(OaTaskNotifyCreateDTO::mergeKey)
+                .filter(k -> k != null && !k.isBlank()).distinct().collect(Collectors.toList());
+        Map<String, CollabTaskNotifyPO> unreadMap = new HashMap<>();
+        if (!userIds.isEmpty() && !mergeKeys.isEmpty()) {
+            for (CollabTaskNotifyPO n : notifyMapper.selectList(Wrappers.<CollabTaskNotifyPO>lambdaQuery()
+                    .in(CollabTaskNotifyPO::getUserId, userIds)
+                    .in(CollabTaskNotifyPO::getMergeKey, mergeKeys)
+                    .eq(CollabTaskNotifyPO::getReadFlag, 0))) {
+                unreadMap.putIfAbsent(n.getUserId() + ":" + n.getMergeKey(), n);
+            }
+        }
         for (OaTaskNotifyCreateDTO dto : dtos) {
             if (dto.createUserId() == null) {
                 continue;
             }
             boolean suppressed = false;
             // 合并推送：命中未读同类时复用旧记录
-            if (isMerged(dto)) {
+            if (isMerged(dto, ruleMap, unreadMap)) {
                 continue;
             }
             // 免打扰抑制判定
-            if (isSuppressed(dto)) {
+            if (isSuppressed(dto, ruleMap)) {
                 suppressed = true;
             }
             persist(dto);
             // IM 同步投放（扩展点）
             syncToIm(dto, suppressed);
+            // P2-14：强级别通知同步站内邮件留痕（渠道分层：站内信提速、邮件留痕）
+            if (!suppressed && dto.level() != null && dto.level() >= LEVEL_STRONG) {
+                sendMail(dto);
+            }
+        }
+    }
+
+    /** 站内邮件通道（宿主 IM 邮件能力）；失败仅记日志，不影响站内信主通道 */
+    private void sendMail(OaTaskNotifyCreateDTO dto) {
+        try {
+            ImMail mail = new ImMail();
+            mail.setTitle(dto.title());
+            mail.setOverview(dto.content() == null ? "" : dto.content().substring(0, Math.min(dto.content().length(), 100)));
+            mail.setContent(dto.content());
+            mail.setSenderId(0L);
+            mail.setSenderName("任务系统");
+            mail.setStatus(ImMail.STATUS_SENT);
+            imMailService.send(mail, List.of(dto.createUserId()));
+        } catch (Exception e) {
+            log.error("[P2-14] 站内邮件投递失败 userId={}", dto.createUserId(), e);
         }
     }
 
@@ -170,22 +219,18 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
 
     // ==================== 内部逻辑 ====================
 
-    /** 合并推送判定：存在同用户+同合并键+未读记录则复用，不新增。 */
-    private boolean isMerged(OaTaskNotifyCreateDTO dto) {
-        CollabTaskNotifyRulePO rule = findUserRule(dto);
+    /** 合并推送判定：命中批次预加载的未读同类记录则复用，不新增。 */
+    private boolean isMerged(OaTaskNotifyCreateDTO dto, Map<Long, CollabTaskNotifyRulePO> ruleMap,
+                             Map<String, CollabTaskNotifyPO> unreadMap) {
+        CollabTaskNotifyRulePO rule = ruleMap.get(dto.createUserId());
         if (rule == null || rule.getMergeFlag() == null || rule.getMergeFlag() != 1
                 || dto.mergeKey() == null || dto.mergeKey().isBlank()) {
             return false;
         }
-        List<CollabTaskNotifyPO> same = notifyMapper.selectList(Wrappers.<CollabTaskNotifyPO>lambdaQuery()
-                .eq(CollabTaskNotifyPO::getUserId, dto.createUserId())
-                .eq(CollabTaskNotifyPO::getMergeKey, dto.mergeKey())
-                .eq(CollabTaskNotifyPO::getReadFlag, 0));
-        if (same.isEmpty()) {
+        CollabTaskNotifyPO first = unreadMap.get(dto.createUserId() + ":" + dto.mergeKey());
+        if (first == null) {
             return false;
         }
-        // 复用最早一条：追加计数字样并在标题后附历史数量
-        CollabTaskNotifyPO first = same.get(0);
         first.setContent(first.getContent() == null ? dto.content() + "\n(合并N条)"
                 : first.getContent() + "\n" + dto.content());
         notifyMapper.updateById(first);
@@ -193,11 +238,11 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
     }
 
     /** 免打扰抑制判定：普通级别在免打扰窗口内被抑制。 */
-    private boolean isSuppressed(OaTaskNotifyCreateDTO dto) {
+    private boolean isSuppressed(OaTaskNotifyCreateDTO dto, Map<Long, CollabTaskNotifyRulePO> ruleMap) {
         if (dto.level() != null && dto.level() >= LEVEL_STRONG) {
             return false;
         }
-        CollabTaskNotifyRulePO rule = findUserRule(dto);
+        CollabTaskNotifyRulePO rule = ruleMap.get(dto.createUserId());
         if (rule == null || rule.getEnabled() == null || rule.getEnabled() != 1
                 || rule.getDndStart() == null || rule.getDndEnd() == null) {
             return false;
@@ -213,13 +258,6 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
             return !now.isBefore(start) && !now.isAfter(end);
         }
         return !now.isBefore(start) || !now.isAfter(end);
-    }
-
-    private CollabTaskNotifyRulePO findUserRule(OaTaskNotifyCreateDTO dto) {
-        List<CollabTaskNotifyRulePO> rules = ruleMapper.selectList(Wrappers.<CollabTaskNotifyRulePO>lambdaQuery()
-                .eq(CollabTaskNotifyRulePO::getUserId, dto.createUserId())
-                .last("LIMIT 1"));
-        return rules.isEmpty() ? null : rules.get(0);
     }
 
     private Long persist(OaTaskNotifyCreateDTO dto) {

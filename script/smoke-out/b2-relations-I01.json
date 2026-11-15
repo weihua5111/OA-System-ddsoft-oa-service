@@ -1,0 +1,1 @@
+{"code":200,"data":[{"id":"REL-I01-1","note":"同属「业务指标」，业务上强关联","targetId":"I02","targetName":"利润总额","type":"关联"},{"id":"REL-I01-2","note":"构成上级合计的一部分","targetId":"I02","targetName":"利润总额","type":"构成","weight":10.0}],"msg":"操作成功"}

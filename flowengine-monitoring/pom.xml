@@ -17,11 +17,12 @@
     <packaging>pom</packaging>
 
     <name>FlowEngine Monitoring</name>
-    <description>监控聚合模块（monitor、monitor-admin）</description>
+    <description>监控聚合模块（monitor、indicator）</description>
 
     <modules>
         <module>../flowengine-monitor</module>
-        <module>../flowengine-monitor-admin</module>
+        <!-- 20261115-chenweihua：指标在线动态监测系统（四层模块，聚合挂监控域） -->
+        <module>../flowengine-indicator</module>
     </modules>
 
 </project>

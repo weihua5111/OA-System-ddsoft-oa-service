@@ -78,9 +78,9 @@ effective-*.xml
 **/admin_effective_pom
 
 ######################################################################
-# 配置说明（2026-08-25 定稿：配置文件全部入库，clone 即用）
-# 所有 application-*.yml 均为演示数据（PG/Redis 密码 1258zaq、演示密钥），
-# 用户确认可公开，不做排除；实际生产环境配置请勿提交到公共仓库。
+# 配置说明
+# application-*.yml 中的值仅用于本地演示；仓库公开发布前，默认口令与密钥
+# 必须改为环境变量注入，配置注释中也不要写出任何真实凭据。
 
 # Maven 本地 settings（含私服/凭据风险，不随仓库发布）
 /settings.xml
@@ -208,4 +208,35 @@ kkfileview/server/src/test/
 # third-party目录中的jar包（通过编译生成，不入库）
 third-party/*.jar
 third-party/*.log
+
+######################################################################
+# 凭据与本地私有资产（开源发布前必须生效）
+# 已跟踪的文件不受忽略规则影响，需另外执行 git rm --cached 才会移出版本库。
+
+# 私钥、证书与密钥容器
+certs/
+*.pem
+*.key
+*-key.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.cer
+*.crt
+id_rsa*
+*.ppk
+
+# 本地环境变量与本机覆盖配置
+.env
+.env.*
+*.env
+application-local.yml
+application-local.yaml
+
+# AI 工具与过程笔记（含本机路径、内网地址与历史弱点记录）
+.workbuddy/
+.cursor/
+.lithe/
+docs/memory/
 

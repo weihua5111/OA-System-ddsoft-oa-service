@@ -1,6 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.security.utils.SecurityUtils;
@@ -197,6 +199,27 @@ public class AttachmentService {
     }
 
     /**
+     * 操作日志 extraData 必须走 JSON 序列化：文件名与 URL 来自请求参数，
+     * 手工拼字符串会被引号、反斜杠或控制字符破坏结构，并可伪造日志字段。
+     */
+    private static String buildUploadExtraData(String fileName, String fileUrl, Long fileSize) {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("fileName", fileName);
+        node.put("fileSize", fileSize == null ? 0L : fileSize.longValue());
+        node.put("fileUrl", fileUrl);
+        return node.toString();
+    }
+
+    /** 删除日志同上，字段集合不同但同样不能被原始字符串拼坏。 */
+    private static String buildDeleteExtraData(String fileId, String fileName, String fileUrl) {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("fileId", fileId);
+        node.put("fileName", fileName);
+        node.put("fileUrl", fileUrl);
+        return node.toString();
+    }
+
+    /**
      * 上传附件 - DTO风格参数（Controller迁移专用）
      */
     @Transactional(rollbackFor = Exception.class)
@@ -232,8 +255,7 @@ public class AttachmentService {
                     null,
                     null,
                     null,
-                    String.format("{\"fileName\":\"%s\",\"fileSize\":%d,\"fileUrl\":\"%s\"}",
-                            fileName, fileSize != null ? fileSize : 0, fileUrl));
+                    buildUploadExtraData(fileName, fileUrl, fileSize));
         } catch (Exception logErr) {
             log.warn("[附件] 操作日志写入失败（不影响上传）: instId={}, err={}", instId, logErr.getMessage());
         }
@@ -273,8 +295,7 @@ public class AttachmentService {
                         null,
                         null,
                         null,
-                        String.format("{\"fileId\":\"%s\",\"fileName\":\"%s\",\"fileUrl\":\"%s\"}",
-                                fileId, existing.getFileName(), existing.getFileUrl()));
+                        buildDeleteExtraData(fileId, existing.getFileName(), existing.getFileUrl()));
             }
         } catch (Exception logErr) {
             log.warn("[附件] 操作日志写入失败（不影响删除）: fileId={}, err={}", fileId, logErr.getMessage());

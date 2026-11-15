@@ -282,6 +282,42 @@
             <artifactId>flowengine-crm-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261115-chenweihua：伙伴关系管理系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-partner-api</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-partner-application</artifactId>
+            <type>jar</type>
+        </dependency>
+        <!-- 20261115-chenweihua：装配需要：Repository 实现在 infrastructure，
+             不引入则运行时 No qualifying bean of type 'FePartnerRepository' -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-partner-infrastructure</artifactId>
+            <type>jar</type>
+        </dependency>
+        <!-- 20261115-chenweihua：指标在线动态监测系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-indicator-api</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-indicator-application</artifactId>
+            <type>jar</type>
+        </dependency>
+        <!-- 20261115-chenweihua：装配需要：Repository 实现在 infrastructure，
+             不引入则运行时 No qualifying bean of type 'IndIndicatorRepository' -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-indicator-infrastructure</artifactId>
+            <type>jar</type>
+        </dependency>
         <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -363,15 +399,6 @@
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-configuration-api</artifactId>
-        </dependency>
-
-        <!-- ========== FlowEngine CMS 模块 ==========
-             注：项目结构里 cms 仅有 domain + infrastructure 两个子模块，没有 -api。
-             历史上 pom 误写 flowengine-cms-api 依赖导致本地仓库无法解析，
-             源码里没有任何 import xxx.cms.api.*，故删除。 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-cms-infrastructure</artifactId>
         </dependency>
 
         <!-- ========== FlowEngine 营销与产品模块依赖 ========== -->

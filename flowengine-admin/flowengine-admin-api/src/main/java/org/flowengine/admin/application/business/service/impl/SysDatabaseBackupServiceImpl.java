@@ -266,7 +266,10 @@ public class SysDatabaseBackupServiceImpl implements SysDatabaseBackupService {
             }
             int exit = process.waitFor();
             if (exit != 0) {
-                throw new IllegalStateException("数据库恢复失败（exit=" + exit + "）：" + output);
+                // psql 原始输出可能含连接串、账号与本机路径，只写服务端日志；
+                // 对外保留退出码即可定位，不把命令输出交给调用方。
+                log.error("数据库恢复失败（exit={}），psql 输出: {}", exit, output);
+                throw new IllegalStateException("数据库恢复失败（exit=" + exit + "），详情请查看服务端日志");
             }
         } catch (Exception e) {
             if (e instanceof IllegalStateException) throw (IllegalStateException) e;

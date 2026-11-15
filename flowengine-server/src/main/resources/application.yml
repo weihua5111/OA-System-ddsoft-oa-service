@@ -1031,8 +1031,9 @@ flowengine:
     # 【原生 WebSocket】鉴权与 CORS
     websocket:
       require-token: true  # 握手已改为只认连接票据，此项仅用于 prod 启动守卫（ImRequireTokenPolicy）；不再能放开鉴权
-      # 允许任意域名（*）；跨域安全依赖 Sa-Token，不强制收紧 Origin
-      allowed-origin-patterns: "*"
+      # 与主 WS、HTTP 侧共用同一来源白名单，避免一处收紧、另一处仍对任意 Origin 开放。
+      # 需要单独放开时注入 IM_WS_ALLOWED_ORIGIN_PATTERNS=*。
+      allowed-origin-patterns: '${IM_WS_ALLOWED_ORIGIN_PATTERNS:${flowengine.cors.allowed-origins:}}'
     # 【遗留开关】legacy-stomp-enabled / legacy-pubsub-push-enabled 默认 false；主路径仅 RealtimePush
     # LayIM HTTP 入口已删；STOMP/legacy PubSub 仅显式开关启用
     # 【动态配置总开关】20260908-新增：支持根据在线用户数动态调整配置
@@ -1177,9 +1178,9 @@ api-decrypt:
 
 springdoc:
   api-docs:
-    # 20260907-chenweihua-安全加固：通过profile控制API文档，修复SEC-M1
-    # 生产环境通过环境变量关闭：API_DOCS_ENABLED=false
-    enabled: ${API_DOCS_ENABLED:true}
+    # 默认关闭：接口清单与 Knife4j 在线调试在默认部署下无需认证即可读取。
+    # 开发环境确需调试时显式设置 API_DOCS_ENABLED=true 开启，生产保持关闭。
+    enabled: ${API_DOCS_ENABLED:false}
   info:
     # 标题
     title: 'FlowEngine企业级工作流平台_接口文档'
@@ -1345,17 +1346,11 @@ websocket:
   enabled: true
   # 路径
   path: /resource/websocket
-  # 设置访问源地址
-  # 20260907-chenweihua-安全加固：限制 WebSocket CORS 来源，防止跨站 WebSocket 劫持
-  # 仅允许开发环境的本地地址，生产环境应根据实际前端域名配置
-  #allowedOrigins: 'http://127.0.0.1:*'
-  # 20260907-chenweihua-安全说明：allowedOrigins 允许所有来源
-  # 安全风险：WebSocket 连接不受限制，可能存在跨站 WebSocket 劫持风险
-  # 缓解措施：
-  # 1. WebSocket 端点已通过 Sa-Token 进行认证保护（见 WebSocketConfig 拦截器）
-  # 2. 只有登录用户才能建立 WebSocket 连接
-  # 3. 生产环境应配置具体的允许域名列表
-  allowedOrigins: '*'
+  # 设置访问源地址（逗号分隔）
+  # 留空时沿用 flowengine.cors.allowed-origins；两者都为空则只放行同源请求，
+  # 不再回落到通配 "*"：握手票据能挡住伪造身份，但挡不住跨站发起的握手。
+  # 需要临时放开全部来源时注入 WEBSOCKET_ALLOWED_ORIGINS=*。
+  allowedOrigins: ${WEBSOCKET_ALLOWED_ORIGINS:}
   # 20260908-优化：心跳检测间隔（秒），默认 30 秒（服务端主动发送 Ping）
   heartbeatInterval: 30
   # 20260908-优化：连接超时阈值（秒），超过此时间未收到心跳则清理，默认 90 秒

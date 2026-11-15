@@ -550,13 +550,6 @@
                 <version>6.0.0</version>
             </dependency>
 
-            <!--  FlowEngine CMS 模块（合并后） -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-cms</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
             <!--  FlowEngine 知识库模块（合并后） -->
             <dependency>
                 <groupId>org.flowengine</groupId>
@@ -578,20 +571,6 @@
                 <version>6.0.0</version>
             </dependency>
 
-            <!--  FlowEngine 问卷模块（合并后） -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-questionnaire</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
-            <!--  FlowEngine 电子书模块（合并后） -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-ebook</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
             <!--  FlowEngine 考勤模块（合并后） -->
             <dependency>
                 <groupId>org.flowengine</groupId>
@@ -606,13 +585,6 @@
                 <version>6.0.0</version>
             </dependency>
 
-            <!--  FlowEngine 新闻采集模块（合并后） -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-newscollect</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
             <!--  FlowEngine 笔记模块（合并后） -->
             <dependency>
                 <groupId>org.flowengine</groupId>
@@ -624,13 +596,6 @@
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-home</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
-            <!--  FlowEngine 知识库模块（合并后） -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-library</artifactId>
                 <version>6.0.0</version>
             </dependency>
 
@@ -824,11 +789,6 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-library-domain</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-community-domain</artifactId>
                 <version>6.0.0</version>
             </dependency>
@@ -850,16 +810,6 @@
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-oaproject-infrastructure</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-cms-domain</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-cms-infrastructure</artifactId>
                 <version>6.0.0</version>
             </dependency>
 
@@ -898,11 +848,6 @@
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-im-infrastructure</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-library-infrastructure</artifactId>
                 <version>6.0.0</version>
             </dependency>
             <dependency>
@@ -990,42 +935,12 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-service-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-service</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-service-domain</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-service-infrastructure</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-service-application</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-form-api</artifactId>
                 <version>6.0.0</version>
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-im-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-library-api</artifactId>
                 <version>6.0.0</version>
             </dependency>
             <dependency>
@@ -1173,6 +1088,48 @@
                 <artifactId>flowengine-crm-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
+            <!-- 20261115-chenweihua：伙伴关系管理系统四层模块（伙伴主档/准入治理：主档/联系人/资质/准入/黑名单/邀请/跟进/变更/合同关联/关系/分类/标签/分级/评审计划/敏感变更） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-partner-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-partner-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-partner-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-partner-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <!-- 20261115-chenweihua：指标在线动态监测系统四层模块（字典/取数/监测告警/诊断处置/复盘治理） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-indicator-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-indicator-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-indicator-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-indicator-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
             <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具四层模块 -->
             <dependency>
                 <groupId>org.flowengine</groupId>
@@ -1256,11 +1213,6 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-vote-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-filemanager-domain</artifactId>
                 <version>6.0.0</version>
             </dependency>
@@ -1331,10 +1283,6 @@
             <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-application</artifactId><version>6.0.0</version></dependency>
 
             <!-- Category B 混合包名模块 DDD 四件套补全 -->
-            <!-- vote -->
-            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-domain</artifactId><version>6.0.0</version></dependency>
-            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-infrastructure</artifactId><version>6.0.0</version></dependency>
-            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-application</artifactId><version>6.0.0</version></dependency>
 
             <!-- carousel -->
             <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-domain</artifactId><version>6.0.0</version></dependency>
@@ -1403,50 +1351,6 @@
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-wiki-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
-            <!-- ========== FlowEngine 问卷调查 ========== -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-questionnaire-domain</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-questionnaire-infrastructure</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-questionnaire-application</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-questionnaire-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
-            <!-- ========== FlowEngine 电子书 =================== -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-ebook-domain</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-ebook-infrastructure</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-ebook-application</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-ebook-api</artifactId>
                 <version>6.0.0</version>
             </dependency>
 
@@ -1578,12 +1482,19 @@
         </dependency>
     </dependencies>
 
+    <!--
+        20261115-分组说明：下面这批 <modules> 里有一层「0 Java 的分组聚合器」——
+        business-base / workflow-base / personal / enterprise / display / data / ui /
+        tools-display / config-manage / admin-manage / lightweight。
+        它们自身没有源码，只把同类业务模块聚成一个目录分组，真实模块在各自的 <modules> 里。
+        因此不要按「空模块」清理：删掉任何一个都会把整组业务模块带出 reactor。
+        何时该删、怎么合并分组，见 docs/20261115-后端模块职责与重复功能分析.md 附录 C。
+    -->
     <modules>
         <!-- ========== FlowEngine 基础模块（必须最先编译） ========== -->
         <module>flowengine-common</module>
         <!-- 20260507-新增：flowengine-modules 包含 flowengine-system，被 flowengine-domain 等模块依赖 -->
         <module>flowengine-modules</module>
-        <module>flowengine-extend</module>
 
         <!-- ========== 业务模块（合并后，每个合并模块内部引用各自的拆分模块） ========== -->
         <!-- 领域基础模块 -->
@@ -1597,9 +1508,6 @@
         <module>flowengine-personal</module>
         <module>flowengine-enterprise</module>
         <module>flowengine-intelligence</module>
-
-        <!-- 内容管理模块（已合并cms、ebook、library） -->
-        <module>flowengine-content</module>
 
         <!-- ========== 基础设施模块 ========== -->
         <module>flowengine-infrastructure</module>

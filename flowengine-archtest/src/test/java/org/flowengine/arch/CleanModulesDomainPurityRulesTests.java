@@ -7,14 +7,14 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * R1/R2 领域层纯度门禁:domain 包名干净的 7 个域
- * (home / configuration / newscollect / note / notice / formanalysis / oaproject)。
+ * R1/R2 领域层纯度门禁:domain 包名干净的 6 个域
+ * (home / configuration / note / notice / formanalysis / oaproject)。
  *
- * <p>这 7 个域的 domain 代码集中在 {@code org.flowengine.<domain>.domain..} 单一子树,
+ * <p>这 6 个域的 domain 代码集中在 {@code org.flowengine.<domain>.domain..} 单一子树,
  * 用 {@code ..domain..} 子串可精准锁定,不会误伤共享 {@code org.flowengine.domain} 模块
  * (该模块因历史债仍带 5 个 PO,不能纳入本批强校验)。
  *
- * <p>pattern-B 域(carousel / report / topology / vote)的 domain 类散落在共享
+ * <p>pattern-B 域(carousel / report / topology)的 domain 类散落在共享
  * {@code org.flowengine.domain.model.<domain>..},若按 {@code ..domain..} 扫描会误伤共享域,
  * 留待该共享域解耦后单独处理,本次不纳入。
  *
@@ -31,7 +31,8 @@ class CleanModulesDomainPurityRulesTests {
 
     private static final JavaClasses HOME = importAll("org.flowengine.home..");
     private static final JavaClasses CONFIGURATION = importAll("org.flowengine.configuration..");
-    private static final JavaClasses NEWCOLLECT = importAll("org.flowengine.newscollect..");
+    // 20261115：newscollect 域（flowengine-newscollect-*）已随内容域去重整体删除（三前端零调用），
+    // NEWCOLLECT 扫面与对应测试方法一并移除。
     private static final JavaClasses NOTE = importAll("org.flowengine.note..");
     private static final JavaClasses NOTICE = importAll("org.flowengine.notice..");
     private static final JavaClasses FORMANALYSIS = importAll("org.flowengine.formanalysis..");
@@ -51,6 +52,13 @@ class CleanModulesDomainPurityRulesTests {
      * 仓储实现在 infrastructure.repository.impl),故 R1/R2/R3 三条都能开。
      */
     private static final JavaClasses CRM = importAll("org.flowengine.crm..");
+
+    /**
+     * 20261115-chenweihua：partner 域与 crm 同布局 ——
+     * domain 包名干净(实体为纯 POJO、持久化对象为 *PO 落在 infrastructure、
+     * 仓储实现在 infrastructure.repository.impl),故 R1/R2/R3 三条都能开。
+     */
+    private static final JavaClasses PARTNER = importAll("org.flowengine.partner..");
 
     @Test
     @Tag("dev")
@@ -76,17 +84,7 @@ class CleanModulesDomainPurityRulesTests {
         RulesCatalog.domainShallNotContainPO().check(CONFIGURATION);
     }
 
-    @Test
-    @Tag("dev")
-    void newscollect_domain_should_not_contain_Mapper_types() {
-        RulesCatalog.domainShallNotContainMapper().check(NEWCOLLECT);
-    }
-
-    @Test
-    @Tag("dev")
-    void newscollect_domain_should_not_contain_PO_types() {
-        RulesCatalog.domainShallNotContainPO().check(NEWCOLLECT);
-    }
+    // 20261115：newscollect 域 R1/R2 测试已随 flowengine-newscollect-* 模块整体删除一并移除。
 
     @Test
     @Tag("dev")
@@ -176,5 +174,25 @@ class CleanModulesDomainPurityRulesTests {
     @Tag("dev")
     void crm_domain_should_not_depend_on_mybatis_plus() {
         RulesCatalog.domainShallNotDependOnMybatisPlus().check(CRM);
+    }
+
+    // partner 域 20261115 建域起即按规范分层:实体为纯 POJO、*PO 落在 infrastructure、
+    // 领域层零 MyBatis-Plus 依赖。三条规则建域即开,不做事后整改。
+    @Test
+    @Tag("dev")
+    void partner_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(PARTNER);
+    }
+
+    @Test
+    @Tag("dev")
+    void partner_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(PARTNER);
+    }
+
+    @Test
+    @Tag("dev")
+    void partner_domain_should_not_depend_on_mybatis_plus() {
+        RulesCatalog.domainShallNotDependOnMybatisPlus().check(PARTNER);
     }
 }

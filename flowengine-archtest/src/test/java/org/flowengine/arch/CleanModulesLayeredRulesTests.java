@@ -40,7 +40,8 @@ class CleanModulesLayeredRulesTests {
     // 模式 A:org.flowengine.<domain>.* 单一子树,application/infrastructure 同根
     private static final JavaClasses HOME = importAll("org.flowengine.home..");
     private static final JavaClasses CONFIGURATION = importAll("org.flowengine.configuration..");
-    private static final JavaClasses NEWCOLLECT = importAll("org.flowengine.newscollect..");
+    // 20261115：newscollect 域（flowengine-newscollect-*）已随内容域去重整体删除（三前端零调用），
+    // NEWCOLLECT 扫面与对应测试方法一并移除，避免留下「前缀存在但仓库无此模块」的空扫面。
     private static final JavaClasses NOTE = importAll("org.flowengine.note..");
     private static final JavaClasses NOTICE = importAll("org.flowengine.notice..");
     private static final JavaClasses FORMANALYSIS = importAll("org.flowengine.formanalysis..");
@@ -60,6 +61,10 @@ class CleanModulesLayeredRulesTests {
     // (domain / infrastructure / application / api 四模块同根,与 okr 同布局)
     private static final JavaClasses CRM = importAll("org.flowengine.crm..");
 
+    // 20261115-chenweihua：partner 全部代码在 org.flowengine.partner.* 下
+    // (domain / infrastructure / application / api 四模块同根,与 crm 同布局)
+    private static final JavaClasses PARTNER = importAll("org.flowengine.partner..");
+
     // 模式 B:application 在 org.flowengine.application.<domain>(或 org.flowengine.<domain>.application),
     // infrastructure 却落在 org.flowengine.infrastructure.<domain> —— 必须同时导入两边子树
     private static final JavaClasses CAROUSEL = importAll(
@@ -74,9 +79,10 @@ class CleanModulesLayeredRulesTests {
     // 当次提交只清理了 archtest/pom.xml 的 4 条依赖，漏删了这里的 importAll 与测试方法，
     // 于是留下一个「前缀存在但仓库无此模块」的空扫面（application/infrastructure 两前缀均导入 0 类）。
     // 该测试当时已被 @Disabled，所以假绿藏了很久。ArchScanTargetIntegrityTests 上线后即刻暴露。
-    private static final JavaClasses VOTE = importAll(
-            "org.flowengine.application.vote..",
-            "org.flowengine.infrastructure.vote..");
+    // 20261115：vote 模块（flowengine-vote-domain/infrastructure/application/api）整体删除，
+    // VOTE 扫面已无目标包。按上方 TOPOLOGY 的同样处理方式，一并移除 importAll 与对应测试方法，
+    // 避免留下「前缀存在但仓库无此模块」的空扫面。
+
     private static final JavaClasses WORKFLOW = importAll(
             "org.flowengine.workflow.application..",
             "org.flowengine.workflow.infrastructure..");
@@ -115,11 +121,7 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(CAROUSEL);
     }
 
-    @Test
-    @Tag("dev")
-    void newscollect_application_should_not_depend_on_infrastructure() {
-        RulesCatalog.applicationShallNotDependOnInfrastructure().check(NEWCOLLECT);
-    }
+    // 20261115：newscollect 域 R4 测试已随 flowengine-newscollect-* 模块整体删除一并移除。
 
     @Test
     @Tag("dev")
@@ -144,14 +146,7 @@ class CleanModulesLayeredRulesTests {
     // 原测试留在这里只会扫一个不存在的包（导入 0 类），既无守护价值又掩盖了清理遗漏。
     // 相关说明见上方 VOTE 分组前的注释。
 
-    // vote 域 R4 整改完成(2026-09-04 VoteApplicationServiceImpl 改用 4 个 Repository 端口:
-    // VoteRepository / VoteOptionRepository / VoteUserAnswerRepository / VoteUserAuthRepository),
-    // 实测 0 处反向依赖,纳入强校验
-    @Test
-    @Tag("dev")
-    void vote_application_should_not_depend_on_infrastructure() {
-        RulesCatalog.applicationShallNotDependOnInfrastructure().check(VOTE);
-    }
+    // 20261115：vote 域 R4 测试已随 flowengine-vote-* 模块整体删除一并移除（原 2026-09-04 起为强校验）。
 
     // workflow 域整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯
     // 2026-09-04 创建此测试以跟踪整改进度
@@ -405,5 +400,28 @@ class CleanModulesLayeredRulesTests {
     @Tag("dev")
     void crm_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.crm.api..").check(CRM);
+    }
+
+    // 20261115-chenweihua：partner 域自建域起按端口/适配器分层 —— Application 只注入 domain 的 Repository 端口,
+    // 全部持久化落在 infrastructure。这四条规则从第一天就纳入强校验,避免事后整改。
+    @Test
+    @Tag("dev")
+    void partner_domain_should_be_pure() {
+        RulesCatalog.domainShallNotContainMapper().check(PARTNER);
+        RulesCatalog.domainShallNotContainPO().check(PARTNER);
+        RulesCatalog.domainShallNotDependOnMybatisPlus().check(PARTNER);
+    }
+
+    @Test
+    @Tag("dev")
+    void partner_application_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructure().check(PARTNER);
+    }
+
+    // partner 接口层只依赖 application 服务,不直连 infrastructure
+    @Test
+    @Tag("dev")
+    void partner_api_should_not_depend_on_infrastructure() {
+        RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.partner.api..").check(PARTNER);
     }
 }

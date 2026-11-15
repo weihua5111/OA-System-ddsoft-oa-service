@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.admin.application.business.service.CarouselService;
 import org.flowengine.admin.domain.model.business.entity.CarouselEntity;
@@ -22,7 +23,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -42,6 +45,10 @@ public class CarouselAdminController {
 
     private final CarouselService carouselService;
     private final CarouselMapper carouselMapper;
+
+    /** 轮播图目录由静态映射对外可读，后缀必须收口到图片类型，避免脚本文件同域执行。 */
+    private static final Set<String> ALLOWED_IMAGE_SUFFIXES =
+        Set.of("png", "jpg", "jpeg", "gif", "webp", "bmp");
 
     // ==================== 查询接口 ====================
 
@@ -184,14 +191,30 @@ public class CarouselAdminController {
         try {
             log.info("上传轮播图片: carouselId={}, fileName={}", carouselId, file.getOriginalFilename());
 
-            // 使用统一的文件存储工具类，按carousel模块+年月分类
-            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_CAROUSEL);
+            // 与统一上传入口使用同一套内容校验（魔数 + 可执行文件黑名单）：
+            // 该目录由 /carousel/*/*.* 静态映射匿名可读，仅凭后缀判断会被伪装内容绕过。
+            FileSecurityValidator.ValidationResult validation = FileSecurityValidator.validate(file);
+            if (!validation.isValid()) {
+                log.warn("[轮播图上传] 安全校验未通过: {}, filename={}",
+                    validation.getMessage(), validation.getOriginalName());
+                return R.fail(validation.getMessage());
+            }
+
             String originalFilename = file.getOriginalFilename();
             String suffix = originalFilename != null && originalFilename.contains(".")
-                ? originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase()
+                ? originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase(Locale.ROOT)
                 : "";
+            // html/svg/xml 会被同源当脚本执行，任意后缀还可能被容器解析；
+            // 后缀同时决定物理文件名，故必须在落盘前收口到图片白名单。
+            if (!ALLOWED_IMAGE_SUFFIXES.contains(suffix)) {
+                log.warn("[轮播图上传] 非图片后缀被拒绝: suffix={}", suffix);
+                return R.fail("仅支持 png / jpg / jpeg / gif / webp / bmp 格式的图片");
+            }
+
+            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_CAROUSEL);
             String savedName = UUID.randomUUID() + "." + suffix;
-            java.io.File destFile = new java.io.File(saveDir + savedName);
+            // 用 Paths 拼接而非字符串相加，避免后缀携带路径分隔符造成目录穿越。
+            java.io.File destFile = Paths.get(saveDir, savedName).toFile();
             file.transferTo(destFile);
 
             // 生成访问URL
@@ -199,7 +222,8 @@ public class CarouselAdminController {
             return R.ok(imageUrl);
         } catch (IOException e) {
             log.error("上传轮播图片失败", e);
-            return R.fail("上传失败: " + e.getMessage());
+            // IO 异常消息可能带本机绝对路径，不回显给调用方。
+            return R.fail("上传失败，请稍后重试或联系管理员");
         }
     }
 

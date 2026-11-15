@@ -16,6 +16,17 @@
 
     <description>FlowEngine 配置管理模块聚合 - 2026-09-04 陈伟华创建</description>
 
+    <!--
+        20261115-结构说明：本模块是「配置与动态表单」的分组聚合器，自身 0 Java 是设计如此，不是空壳。
+        它只通过 <modules> 引入真实模块（配置中心、动态模块，共 8 个）：
+          flowengine-configuration-domain、flowengine-configuration-infrastructure、flowengine-configuration-application
+          flowengine-configuration-api、flowengine-dynamic-domain、flowengine-dynamic-infrastructure
+          flowengine-dynamic-application、flowengine-dynamic-api
+        不要删除本目录、也不要清空 <modules>：那会把上述模块一并带出 reactor，
+        表现为「找不到 flowengine-xxx 依赖 / 模块不再参与构建」，整组业务直接不编译。
+        若要合并分组，正确做法是把子模块上挂到根 pom 的 <modules> 再删聚合器。
+        清单见 docs/20261115-后端模块职责与重复功能分析.md 附录 C。
+    -->
     <modules>
         <!-- 系统配置模块的四个子模块 -->
         <module>../flowengine-configuration-domain</module>
