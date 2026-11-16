@@ -110,6 +110,12 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         return fileManagerMapper.selectChildFilesCount(parentId, userId, recycleFlag);
     }
 
+    /** 20261116-chenweihua：性能优化——递归取文件夹下所有层级文档，直接委托同名 Mapper SQL */
+    @Override
+    public List<Map<String, Object>> selectDescendantFiles(Long parentId, String userId, int limit) {
+        return fileManagerMapper.selectDescendantFiles(parentId, userId, limit);
+    }
+
     @Override
     public List<Map<String, Object>> selectGroupFolderFiles(Long parentId, String keyword, int offset, int limit) {
         return fileManagerMapper.selectGroupFolderFiles(parentId, keyword, offset, limit);

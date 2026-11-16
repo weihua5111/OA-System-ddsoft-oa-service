@@ -198,6 +198,23 @@ public class FeFileQueryService {
     }
 
     /**
+     * 20261116-chenweihua：性能优化——一次取文件夹下所有层级的文档（帮文库深度查询）。
+     *
+     * <p>原实现是前端逐文件夹 BFS 调 /children：每个文件夹一次请求、层间串行，
+     * 且每次请求后端都要对页内每个文件做磁盘 stat，冷加载首页 = 几十个请求 × 每请求上百次 stat。
+     * 改为单条递归 SQL 取全部子孙文档后，每个文件夹只需一次请求，
+     * 物理存在性检测也只对最终结果做一次（≤ limit 次 stat）。</p>
+     *
+     * <p>limit 在 1~500 之间兜底：防止异常参数把内存和磁盘检测打爆；
+     * 物理缺失过滤复用列表接口同口径的 {@code addFileExistsStatusWithFilter}（含缺失自愈回写）。</p>
+     */
+    public List<Map<String, Object>> findDescendantFiles(Long parentId, String userId, int limit) {
+        int safeLimit = Math.min(Math.max(limit, 1), 500);
+        List<Map<String, Object>> list = fileManagerRepository.selectDescendantFiles(parentId, userId, safeLimit);
+        return addFileExistsStatusWithFilter(list, true);
+    }
+
+    /**
      * 20261109-chenweihua：群文件列表（分页）。
      * <p>与普通文件列表不同，这里不做单个文件的权限过滤——群文件的可访问性由 IM 侧
      * 「当前用户是否群成员」统一校验，否则新入群成员看不到历史文件、退群成员仍能访问。

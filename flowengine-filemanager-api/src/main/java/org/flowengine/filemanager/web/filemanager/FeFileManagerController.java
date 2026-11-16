@@ -148,6 +148,25 @@ public class FeFileManagerController {
         }
     }
 
+    /**
+     * 20261116-chenweihua：性能优化——深度查询文件夹下所有层级的文档（不含文件夹）。
+     * 帮文库首页/分类页原先由前端逐文件夹 BFS 调 /children 形成请求瀑布，
+     * 改为后端单条递归 SQL 一次返回，前端每个文件夹只需这一个请求。
+     * limit 默认 200（首页展示上限），Service 层另有 1~500 兜底。
+     */
+    @GetMapping("/children/deep")
+    public R<?> getDescendantFiles(
+            @RequestParam Long parentId,
+            @RequestParam(required = false, defaultValue = "200") int limit) {
+        try {
+            String userId = LoginHelper.getUserIdStr();
+            return R.ok(queryService.findDescendantFiles(parentId, userId, limit));
+        } catch (Exception e) {
+            log.error("深度查询文件夹文档失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
     @GetMapping("/detail")
     public R<?> getFileDetail(@RequestParam Long fileId) {
         try {

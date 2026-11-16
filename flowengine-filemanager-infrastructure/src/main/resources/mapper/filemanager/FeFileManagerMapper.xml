@@ -372,6 +372,79 @@
           )
     </select>
 
+    <!-- 20261116-chenweihua：性能优化——一次递归 SQL 取文件夹下所有层级的「文档」（不含文件夹）。
+         帮文库首页原先由前端逐文件夹 BFS 调 /children（每个文件夹一次请求、层间串行），
+         冷加载形成几十个请求的瀑布；下沉为单条 WITH RECURSIVE 后每个文件夹只需一次请求。
+         语义与原 BFS 对齐：
+         · 锚点只校验根目录未删除/未在回收站，不校验根权限（BFS 起点同样不校验）；
+         · 递归只钻进「当前用户可见的文件夹」（创建者/公开/授权，与 selectChildFilesPage 同款谓词）；
+         · UNION（非 UNION ALL）按 id 去重，脏数据出现环也不会死循环；
+         · 外层只取文档行，物理缺失(file_exists=0)过滤、列清单与 selectChildFilesPage 完全一致；
+         · ORDER BY file_floor ASC 近似 BFS 的层序（浅层文档优先），同层按创建时间倒序。 -->
+    <select id="selectDescendantFiles" resultType="java.util.Map">
+        WITH RECURSIVE subtree AS (
+            SELECT id
+            FROM fe_file_manager
+            WHERE id = #{parentId}
+              AND del_flag = '0'
+              AND recycle_flag = '0'
+            UNION
+            SELECT f.id
+            FROM fe_file_manager f
+            JOIN subtree s ON f.file_parent_id = s.id
+            WHERE f.del_flag = '0'
+              AND f.recycle_flag = '0'
+              AND f.file_type IN ('folder', 'dir')
+              AND (
+                  f.create_by = #{userId}
+                  OR f.is_public = '1'
+                  OR f.id IN (
+                      SELECT file_id FROM fe_file_manager_auth
+                      WHERE auth_obj_id = #{userId}
+                        AND auth_obj_type = 'user'
+                  )
+              )
+        )
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_floor AS "fileFloor",
+            file_num AS "fileNum",
+            library_flag AS "libraryFlag",
+            browse_count AS "browseCount",
+            download,
+            file_exists AS "file_exists",
+            file_exists_check_time AS "file_exists_check_time",
+            cover_url AS "coverUrl",
+            description,
+            create_by AS "createBy",
+            create_time AS "createTime",
+            update_time AS "updateTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_parent_id IN (SELECT id FROM subtree)
+          <!-- 只要文档不要文件夹；file_type 为空的旧数据按文档处理（与前端 isFolderItem 判定一致） -->
+          AND (file_type IS NULL OR file_type NOT IN ('folder', 'dir'))
+          AND (file_exists IS NULL OR file_exists &lt;&gt; 0)
+          AND (
+              create_by = #{userId}
+              OR is_public = '1'
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
+        ORDER BY file_floor ASC, create_time DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
     <!-- 20261109-chenweihua：群文件列表；权限由 IM 侧群成员校验统一控制，这里不加单文件权限过滤 -->
     <select id="selectGroupFolderFiles" resultType="java.util.Map">
         SELECT

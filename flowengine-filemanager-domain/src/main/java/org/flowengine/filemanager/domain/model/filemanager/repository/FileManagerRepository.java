@@ -159,6 +159,16 @@ public interface FileManagerRepository {
     Integer selectChildFilesCount(Long parentId, String userId, String recycleFlag);
 
     /**
+     * 20261116-chenweihua：性能优化——递归查询文件夹下所有层级的文档（不含文件夹）。
+     * 单条递归 SQL 替代前端逐文件夹 BFS 的请求瀑布，权限口径与 selectChildFilesPage 一致。
+     * @param parentId 起始文件夹ID
+     * @param userId 用户ID
+     * @param limit 最多返回条数
+     * @return 子孙文档列表（层级浅→深，同层创建时间倒序）
+     */
+    List<Map<String, Object>> selectDescendantFiles(Long parentId, String userId, int limit);
+
+    /**
      * 20261109-chenweihua：群文件列表（不做单文件权限过滤，权限由 IM 群成员校验控制）。
      * @param parentId 群文件夹目录ID
      * @param keyword  文件名关键字（可空）

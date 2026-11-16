@@ -137,6 +137,15 @@ public interface FeFileManagerMapper {
                                   @Param("recycleFlag") String recycleFlag);
 
     /**
+     * 20261116-chenweihua：性能优化——递归查询文件夹下所有层级的文档（不含文件夹）。
+     * 单条 WITH RECURSIVE SQL 替代前端逐文件夹 BFS 调 selectChildFilesPage 的请求瀑布，
+     * 权限/物理缺失过滤口径与 selectChildFilesPage 一致，按层级浅→深排序，LIMIT 截断。
+     */
+    List<Map<String, Object>> selectDescendantFiles(@Param("parentId") Long parentId,
+                                                    @Param("userId") String userId,
+                                                    @Param("limit") int limit);
+
+    /**
      * 20261109-chenweihua：群文件列表（不做单个文件的权限过滤）。
      * <p>群文件的可访问性由 IM 侧「是否群成员」统一控制，这里只按目录 + 关键字查询。
      *
