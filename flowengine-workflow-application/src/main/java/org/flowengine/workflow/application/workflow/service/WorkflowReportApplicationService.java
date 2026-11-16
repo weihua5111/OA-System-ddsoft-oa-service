@@ -116,6 +116,9 @@ public class WorkflowReportApplicationService {
     public Map<String, Object> summary(WorkflowReportQuery q) {
         return cached("summary", q, () -> {
             Map<String, Object> row = reportMapper.selectSummary(q);
+            if (row == null) {
+                row = Collections.emptyMap();
+            }
             Map<String, Object> result = new LinkedHashMap<>();
             long started = toLong(row.get("startedCount"));
             long completed = toLong(row.get("completedCount"));
@@ -163,6 +166,9 @@ public class WorkflowReportApplicationService {
     public List<Map<String, Object>> durationDistribution(WorkflowReportQuery q) {
         return cached("duration", q, () -> {
             Map<String, Object> row = reportMapper.selectDurationDistribution(q);
+            if (row == null) {
+                row = Collections.emptyMap();
+            }
             String[][] buckets = {
                     {"lt2h", "2小时以内"},
                     {"h2to8", "2-8小时"},

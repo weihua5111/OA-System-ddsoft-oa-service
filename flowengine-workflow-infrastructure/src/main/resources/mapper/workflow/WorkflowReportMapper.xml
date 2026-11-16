@@ -204,12 +204,21 @@
         <include refid="ReportTimeWhere"/>
         ORDER BY
         <choose>
-            <when test="q.sortField == 'durationHours'"><include refid="DurationHours"/> NULLS LAST</when>
-            <otherwise>i.start_time</otherwise>
-        </choose>
-        <choose>
-            <when test="q.sortOrder == 'asc'">ASC</when>
-            <otherwise>DESC</otherwise>
+            <!-- 时长排序：NULL 永远排在最后（进行中的实例没有办结时长） -->
+            <when test="q.sortField == 'durationHours'">
+                <include refid="DurationHours"/>
+                <choose>
+                    <when test="q.sortOrder == 'asc'">ASC NULLS LAST</when>
+                    <otherwise>DESC NULLS LAST</otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                i.start_time
+                <choose>
+                    <when test="q.sortOrder == 'asc'">ASC</when>
+                    <otherwise>DESC</otherwise>
+                </choose>
+            </otherwise>
         </choose>
         , i.inst_id
         LIMIT #{q.size} OFFSET #{q.offset}
