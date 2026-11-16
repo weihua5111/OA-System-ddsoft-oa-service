@@ -46,6 +46,8 @@
         <module>../flowengine-crm</module>
         <!-- 20261115-chenweihua：伙伴关系管理系统（四层聚合，伙伴主档与准入治理域） -->
         <module>../flowengine-partner</module>
+        <!-- 20261116-chenweihua：数据查询系统（四层聚合，表格解析入库 + 公开查询） -->
+        <module>../flowengine-dataquery</module>
     </modules>
 
 </project>

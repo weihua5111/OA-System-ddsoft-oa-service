@@ -318,6 +318,24 @@
             <artifactId>flowengine-indicator-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261116-chenweihua：数据查询系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-dataquery-api</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-dataquery-application</artifactId>
+            <type>jar</type>
+        </dependency>
+        <!-- 20261116-chenweihua：装配需要：仓储实现在 infrastructure，
+             不引入则运行时 No qualifying bean of type 'DataQueryRepository' -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-dataquery-infrastructure</artifactId>
+            <type>jar</type>
+        </dependency>
         <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>

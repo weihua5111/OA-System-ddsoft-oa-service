@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-dataquery</artifactId>
+    <packaging>pom</packaging>
+    <name>flowengine-dataquery</name>
+    <description>数据查询系统（聚合子模块：配置 / 表格解析入库 / 公开查询 / 次数与日志）</description>
+
+    <modules>
+        <module>../flowengine-dataquery-domain</module>
+        <module>../flowengine-dataquery-infrastructure</module>
+        <module>../flowengine-dataquery-application</module>
+        <module>../flowengine-dataquery-api</module>
+    </modules>
+</project>
