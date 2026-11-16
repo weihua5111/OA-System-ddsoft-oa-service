@@ -74,6 +74,8 @@
     </select>
 
     <!-- 20260328-陈伟华-查询发给我的分享列表 -->
+    <!-- 20261116-chenweihua：与 selectMyShareList 同源同口径 —— 分享者把文件删进回收站后，
+         接收方不该再看到/收到未读提醒；分享记录保留，文件还原后自然恢复 -->
     <select id="selectToMeShareList" resultType="java.util.Map">
         SELECT DISTINCT
             s.id,
@@ -98,6 +100,7 @@
         LEFT JOIN fe_file_manager f ON s.file_id = f.id
         LEFT JOIN sys_user fu ON fu.user_id::VARCHAR = s.create_by
         WHERE r.user_id = #{userId} AND s.del_flag = '0'
+          AND f.del_flag = '0' AND f.recycle_flag = '0'
         ORDER BY s.create_time DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
@@ -109,12 +112,15 @@
       置位方向相反，故此处判 '0' 而不是判非 '1'。
       独立 count 而不是在 Service 里数 list.size()：list 是分页切片，
       用它算出来的「未读数」只是当前页的未读条数，翻页后角标会跳变。
+      20261116-chenweihua：补文件状态过滤（与列表同步），回收站文件不再顶未读红点。
     -->
     <select id="countUnReadToMeShare" resultType="java.lang.Long">
         SELECT COUNT(1)
         FROM fe_file_manager_share s
         INNER JOIN fe_file_manager_share_user r ON s.id = r.share_id
+        JOIN fe_file_manager f ON s.file_id = f.id
         WHERE r.user_id = #{userId} AND s.del_flag = '0' AND r.read_flag = '0'
+          AND f.del_flag = '0' AND f.recycle_flag = '0'
     </select>
 
     <!-- 20261026-chenweihua：侧栏计数——我发起的分享数（与 selectMyShareList 同 WHERE） -->
@@ -133,7 +139,9 @@
         SELECT COUNT(DISTINCT s.id)
         FROM fe_file_manager_share s
         INNER JOIN fe_file_manager_share_user r ON s.id = r.share_id
+        JOIN fe_file_manager f ON s.file_id = f.id
         WHERE r.user_id = #{userId} AND s.del_flag = '0'
+          AND f.del_flag = '0' AND f.recycle_flag = '0'
     </select>
 
     <!-- 20260328-陈伟华-查询分享的文件 -->
