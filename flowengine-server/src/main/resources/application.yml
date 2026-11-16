@@ -1177,6 +1177,13 @@ api-decrypt:
   privateKey: '${API_PRIVATE_KEY:}'
 
 springdoc:
+  # 20261116-chenweihua：本项目是纯 Java 工程，Kotlin 支持只会带来副作用。
+  # 打开 /v3/api-docs 时 springdoc 的 KotlinDeprecatedPropertyCustomizer 会走
+  # kotlin-reflect 解析响应模型；IM 语音/视频接口返回 fastjson2 的 JSONObject，
+  # 其 Kotlin 元数据里的 containsKey(String..String?) 联合类型无法被 kotlin-reflect
+  # 映射，抛 KotlinReflectionInternalError，导致整份文档 500。
+  # 关闭后 Java 模型照常解析，IM 接口文档也能正常生成。
+  enable-kotlin: false
   api-docs:
     # 默认关闭：接口清单与 Knife4j 在线调试在默认部署下无需认证即可读取。
     # 开发环境确需调试时显式设置 API_DOCS_ENABLED=true 开启，生产保持关闭。
@@ -1203,6 +1210,9 @@ springdoc:
       packages-to-scan: org.flowengine.system
     - group: 4.代码生成模块
       packages-to-scan: org.flowengine.generator
+    # 20261115-chenweihua 指标监测模块独立分组：B6 OpenAPI 归档需聚焦本模块端点（default 组实测为空、前 4 组均不含 indicator）
+    - group: 5.指标监测模块
+      packages-to-scan: org.flowengine.indicator
 
 # 防止XSS攻击
 xss:

@@ -1,11 +1,11 @@
 package org.flowengine.filemanager.web.filemanager;
 
-import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.config.FilemanagerCacheConsistencyConfig;
 import org.flowengine.filemanager.config.FilemanagerHikariConfig;
 import org.flowengine.filemanager.config.FilemanagerPerformanceAnalysisConfig;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,15 +19,29 @@ import java.util.Map;
  *
  * @author 陈伟华
  * @note 20260910-新增：性能监控接口
+ * @note 20261116-chenweihua：三个监控组件都受 @ConditionalOnProperty 控制（hikari / 缓存一致性 /
+ *       性能分析默认关闭），原来用 @RequiredArgsConstructor 声明为必填构造器依赖，开关关闭时
+ *       Spring 无 Bean 可注入 → 创建本 Controller 直接抛 UnsatisfiedDependencyException，
+ *       连带 /v3/api-docs 与 Knife4j 整页 500。改为 ObjectProvider 可选注入：
+ *       组件未启用时保持 null，各接口按其既有的「未启用」兜底返回，不再阻断容器启动与文档渲染。
  */
 @RestController
 @RequestMapping("/fe/filemanager/performance")
-@RequiredArgsConstructor
 public class FilemanagerPerformanceController {
 
     private final FilemanagerHikariConfig.FilemanagerPoolHealthIndicator poolHealthIndicator;
     private final FilemanagerCacheConsistencyConfig.FilemanagerCacheConsistencyManager cacheConsistencyManager;
     private final FilemanagerPerformanceAnalysisConfig.FilemanagerPerformanceMonitor performanceMonitor;
+
+    public FilemanagerPerformanceController(
+            ObjectProvider<FilemanagerHikariConfig.FilemanagerPoolHealthIndicator> poolHealthIndicatorProvider,
+            ObjectProvider<FilemanagerCacheConsistencyConfig.FilemanagerCacheConsistencyManager> cacheConsistencyManagerProvider,
+            ObjectProvider<FilemanagerPerformanceAnalysisConfig.FilemanagerPerformanceMonitor> performanceMonitorProvider) {
+        // 三个组件均可能因配置开关关闭而不存在，故一律按可选依赖解析（缺失时为 null）
+        this.poolHealthIndicator = poolHealthIndicatorProvider.getIfAvailable();
+        this.cacheConsistencyManager = cacheConsistencyManagerProvider.getIfAvailable();
+        this.performanceMonitor = performanceMonitorProvider.getIfAvailable();
+    }
 
     /**
      * ✅ R2-C 审计 C-15：内部性能监控/诊断数据含连接池、缓存、慢查询等敏感运维信息，
