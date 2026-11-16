@@ -1,57 +1,44 @@
 # DDSOFT企业级综合 OA 工作流平台
 
-<p align="center">
-  <img src="https://img.shields.io/badge/JDK-25%20LTS-blue.svg" alt="JDK">
-  <img src="https://img.shields.io/badge/Spring%20Boot-4.1.2-green.svg" alt="Spring Boot">
-  <img src="https://img.shields.io/badge/Flowable-8.0.0-orange.svg" alt="Flowable">
-  <img src="https://img.shields.io/badge/MyBatis--Plus-3.5.18.1-blueviolet.svg" alt="MyBatis-Plus">
-  <img src="https://img.shields.io/badge/Sa--Token-1.46.0-yellow.svg" alt="Sa-Token">
-  <img src="https://img.shields.io/badge/Architecture-DDD%20%2B%20Clean%20%2B%20Hexagonal-red.svg" alt="Architecture">
-  <img src="https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg" alt="Frontend">
-  <img src="https://img.shields.io/badge/License-DDSoft%20%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8D%8F%E8%AE%AE-red.svg" alt="License">
-</p>
+![JDK](https://img.shields.io/badge/JDK-25%20LTS-blue.svg)![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-green.svg)![Flowable](https://img.shields.io/badge/Flowable-8.0.0-orange.svg)![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-3.5.18.1-blueviolet.svg)![Sa-Token](https://img.shields.io/badge/Sa--Token-1.46.0-yellow.svg)![Architecture](https://img.shields.io/badge/Architecture-DDD%20%2B%20Clean%20%2B%20Hexagonal-red.svg)![Frontend](https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg)![License](https://img.shields.io/badge/License-DDSoft%20%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8D%8F%E8%AE%AE-red.svg)
 
 ---
 
-## 开源说明
+## 写在前面
 
-**为什么做这个项目**
+AI 时代写代码的门槛被拉到前所未有的低度。人人都能通过 AI 生成各种系统，市场不缺 OA；但如果 OA **不是自己的**、**自己没有代码**，数据不安全、功能没法扩展、定制受限、开发受限，这同样不能被接受。同类型的系统不需要那么多人重复生成、浪费 tokens，需要有人懂需求、理解业务，有产品打磨、架构沉淀与系统工程经验，先做出一个成熟的系统，再把代码开放出来。作者在此行业 15 年，自费 token、用爱发电，依据最佳实践与多年产品经理、项目经理、销售总监的经验，输出一套综合办公系统并开放代码，邀请有兴趣的同仁一起添砖加瓦，最终做一个普惠行业的企业级办公系统。
 
-AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生成系统。但能做好一个企业生产级OA系统还是不容易，需要十几年的业务理解、产品打磨和架构沉淀。当前市场不缺 OA，但是那些OA**不是自己的**，**自己没有代码**这就是不行，代码在厂商手上，数据不安全、定制受限、开发受限；我们也不需要每家企业自己重造轮子自己做一个OA。作者很懂行且专业、现在用爱发电，根据最佳实践做一套OA系统，开源给所有人自由使用，并邀请有兴趣的同仁一起添砖加瓦。最终做一个普惠行业的任何人独占权属的，人人可自由使用的专业级好OA。
+**现在招募**：合同模块、会议模块、知识管理模块的产品经理，一起添砖加瓦。
 
-**关于作者**
+## 关于作者
 
-陈伟华在 OA 行业从业 **15 年**，积累了从一线销售>开发>实施>运维的全过程上千个客户的OA系统项目最佳实践经验，做过超大型综合 OA 产品（门户、流程、文件、信息、项目、会议、公文、人事、CRM、IM、应用管理、移动办公等）的产品规划设计、研发全过程、实施、交付与运维管理。
+陈伟华在 OA 行业从业 **15 年**，积累了一线产品设计 > 市场业务 > 产品开发 > 项目实施 > 上线运维的全过程经验，服务过上千个客户的各类系统项目；参与多个超大型综合 OA 产品（门户、流程、文件、信息、项目、会议、公文、人事、CRM、IM、应用管理、移动办公等）的产品规划设计、研发、交付与运维管理。
 
-**理念：技术平权，功能平权**
+## 理念：技术平权，功能平权
 
-- 个人用户、中小企业（**合并用户数少于 1000 人，即不超过 999 人**的单位）全部免费（可商用），源码可见并提供免费技术支持。
-- 不设社区版、不设商业版，所有用户功能一模一样，不区分是否付费用户就功能不同（部分单独定制开发的功能除外）。
-- 不靠阉割功能搞增值、不搞差异化收费。所有用户均享有全面的功能和技术支持、安全维护服务。
-> AI让技术不再是壁垒，功能就更不应该成为壁垒。不该因付费能力分出三六九等。
+- 个人用户、中小企业（**合并用户数少于 1000 人，即不超过 999 人的单位**）全部免费（可商用），源码可见，并提供免费技术支持与安全支持。
+- 不设社区版、不设商业版，所有用户功能一模一样，不因是否付费而在功能上区别对待（部分单独定制开发的功能除外）。
+- 不靠阉割功能搞增值、不搞差异化收费；所有用户均享有完整功能与技术支持、安全维护服务。
 
-**使用须知**
+## 使用须知
 
-1. 请勿移除登录页与系统首页底部的「技术支持」标识、弹框与其内链接（须移除的，须先取得书面授权；否则构成违约并丧失使用许可）。
-2. 企业商用请自行先登记：单位商用上线可访问前，请前往登记系统自助录入使用者基本信息，即可无限制免费商用，不产生任何费用，无需与我们联系，没有登记的用户无权使用本项目或相关附属品。
+1. **请勿移除**登录页与系统首页底部的「技术支持」标识、弹框与其内链接（确需移除的，须先取得书面授权；否则构成违约并丧失使用许可）。
+2. **企业商用请先登记**：单位商用上线可访问前，请提前发邮件至 `18826425029@qq.com`，提供单位名称、使用用户数、联系人、联系手机，即可免费商用，不产生任何费用；未登记的单位无权使用本项目及其所有相关附属品。
 
-**授权说明**
+## 授权说明（使用本产品前您同意）
 
-- **达到或超过 1000 人（合并用户数 1000 人及以上）**：须另行取得书面授权，按商业授权价目执行（见 `COMMERCIAL.md`）。
-- **分发与对外服务**（二次开发销售 / 对外分发 / 对外服务 / SaaS）：一律禁止，确需开展的须事先取得书面授权。
+- **达到或超过 1000 人**（合并用户数 1000 人及以上）：须另行取得书面授权，按商业授权价目执行（见 `COMMERCIAL.md`）。
+- **分发与对外服务**（二次开发销售 / 对外分发 / 对外服务 / SaaS）：一律禁止；确需开展的须事先取得书面授权。
 - **二次开发或衍生品**：衍生成果的**著作财产权归广东思软信息科技有限公司**，乙方仅保留本单位内部实施许可，并须在投入使用后 30 日内提交源代码（详见 `LICENSE` 第 5 条）。
+- **不移除**登录页与系统首页底部的「技术支持」标识、弹框与其内链接（确需移除的，须先取得书面授权；否则构成违约并丧失使用许可）。
 
-**作者靠什么生活**
+## 作者靠什么生活
 
-> OA系统开源免费，不对功能做任何形式的收费。
-
-> 收入来自打赏、捐赠、代运维、培训、线下服务、OEM 服务，线下或一对一服务收费。需要部署、培训、上门定制时，为服务本身付费即可，不需要的不用付费。
-
-> OEM 服务：咨询/技术服务/运维单位可低成本 OEM 专属版本对外服务。
-
-> 也可成为认证服务工程师，为本项目用户提供线下或一对一服务。
-
-> 觉得有用，就拿去用。遇到问题，提 Issue。有余力，贡献代码。一个人走得快，一群人走得远。
+- OA 系统源码可见、内部使用免费，不对功能做任何形式的收费。
+- 收入来自打赏、捐赠、代运维、培训、线下服务、OEM 服务；部署、培训、上门定制等为服务本身付费，不需要以上服务的不用付费。
+- **OEM 服务**：咨询 / 技术服务 / 运维单位可低成本 OEM 专属版本对外服务。
+- 您也可以成为**认证服务工程师**，为本项目用户提供线下或一对一服务。
+- 觉得有用，就拿去用；遇到问题，提 Issue；有余力，贡献代码。一个人走得快，一群人走得远。
 
 ---
 
@@ -77,14 +64,14 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 
 ### 项目定位
 
-| 维度 | 说明 |
-|------|------|
-| 架构形态 | **单体模块化（Modulith）**：一次部署，Maven 模块按需启用/禁用 |
-| 架构理论 | DDD + Clean Architecture + Hexagonal 组合落地 |
-| 流程引擎 | **Flowable 8.0.0**（核心工作流引擎） |
-| 运行环境 | JDK 25 LTS + Spring Boot 4.1.2 |
-| 权限模型 | Sa-Token + RBAC + 数据权限 + 多租户隔离（本项目并不重视此功能） |
-| 前端 | Vue 3 + TypeScript + Soybean Admin（独立仓库 `ddsoft-web`） |
+| 维度   | 说明                                                    |
+| ---- | ----------------------------------------------------- |
+| 架构形态 | **单体模块化（Modulith）**：一次部署，Maven 模块按需启用/禁用              |
+| 架构理论 | DDD + Clean Architecture + Hexagonal 组合落地             |
+| 流程引擎 | **Flowable 8.0.0**（核心工作流引擎）                           |
+| 运行环境 | JDK 25 LTS + Spring Boot 4.1.2                        |
+| 权限模型 | Sa-Token + RBAC + 数据权限 + 多租户隔离（本项目并不重视此功能）            |
+| 前端   | Vue 3 + TypeScript + Soybean Admin（独立仓库 `ddsoft-web`） |
 
 ### 核心特性
 
@@ -100,50 +87,50 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 
 ### 核心框架与运行时
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Java / JDK | 25 LTS | Virtual Threads、ZGC |
-| Spring Boot | 4.1.2 | 基础框架 |
-| Flowable | 8.0.0 | 工作流引擎（引擎 + Spring Boot Starter + DMN + Event Registry） |
-| MyBatis-Plus | 3.5.18.1 | 增强 ORM |
-| Sa-Token | 1.46.0 | 身份认证与授权 |
+| 组件           | 版本       | 说明                                                     |
+| ------------ | -------- | ------------------------------------------------------ |
+| Java / JDK   | 25 LTS   | Virtual Threads、ZGC                                    |
+| Spring Boot  | 4.1.2    | 基础框架                                                   |
+| Flowable     | 8.0.0    | 工作流引擎（引擎 + Spring Boot Starter + DMN + Event Registry） |
+| MyBatis-Plus | 3.5.18.1 | 增强 ORM                                                 |
+| Sa-Token     | 1.46.0   | 身份认证与授权                                                |
 
 ### 数据与存储
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| PostgreSQL | 18 | 主数据库（推荐） |
-| MySQL / Oracle / SQLServer | - | 兼容多数据库 |
-| Redis | 7.x | 缓存 / 分布式锁（Redisson） |
-| Redisson | 4.8.0 | Redis 客户端 / 分布式锁 |
-| Caffeine | 3.3.1 | 本地缓存（L1） |
-| AWS SDK v2 | 2.58.0 | S3 / MinIO 对象存储 |
+| 组件                         | 版本     | 说明                  |
+| -------------------------- | ------ | ------------------- |
+| PostgreSQL                 | 18     | 主数据库（推荐）            |
+| MySQL / Oracle / SQLServer | -      | 兼容多数据库              |
+| Redis                      | 7.x    | 缓存 / 分布式锁（Redisson） |
+| Redisson                   | 4.8.0  | Redis 客户端 / 分布式锁    |
+| Caffeine                   | 3.3.1  | 本地缓存（L1）            |
+| AWS SDK v2                 | 2.58.0 | S3 / MinIO 对象存储     |
 
 ### 工具与中间件
 
-| 组件 | 版本 | 用途 |
-|------|------|------|
-| Hutool | 5.8.48 | Java 工具集 |
-| MapStruct / MapStruct-Plus | 1.6.3 / 1.5.3 | 编译期对象映射 |
-| Lombok | 1.18.48 | 语法糖 |
-| Lock4j | 2.2.7 | 分布式锁 |
-| SnailJob | 1.9.0 | 分布式任务调度 |
-| Resilience4j | 2.4.0 | 熔断 / 限流 |
-| SpringDoc / Knife4j | 3.2.0 / 4.5.0 | OpenAPI 3 文档 |
-| Fastexcel | 1.3.0 | Excel 导入导出 |
-| Sms4j | 3.3.5 | 短信聚合 |
-| JustAuth | 1.16.7 | 第三方登录 |
-| ip2region | 3.3.8 | IP 地址解析 |
+| 组件                         | 版本            | 用途           |
+| -------------------------- | ------------- | ------------ |
+| Hutool                     | 5.8.48        | Java 工具集     |
+| MapStruct / MapStruct-Plus | 1.6.3 / 1.5.3 | 编译期对象映射      |
+| Lombok                     | 1.18.48       | 语法糖          |
+| Lock4j                     | 2.2.7         | 分布式锁         |
+| SnailJob                   | 1.9.0         | 分布式任务调度      |
+| Resilience4j               | 2.4.0         | 熔断 / 限流      |
+| SpringDoc / Knife4j        | 3.2.0 / 4.5.0 | OpenAPI 3 文档 |
+| Fastexcel                  | 1.3.0         | Excel 导入导出   |
+| Sms4j                      | 3.3.5         | 短信聚合         |
+| JustAuth                   | 1.16.7        | 第三方登录        |
+| ip2region                  | 3.3.8         | IP 地址解析      |
 
 ### 安全与质量
 
-| 组件 | 版本 | 用途 |
-|------|------|------|
-| OWASP Java HTML Sanitizer | 20261110.1 | XSS 防护 |
-| BouncyCastle | 1.87 | 加密算法 |
-| Testcontainers | 1.20.6 | 集成测试容器化 |
-| ArchUnit | 1.5.1 | 架构测试 |
-| JUnit 5 / Mockito / Rest Assured | - | 测试框架 |
+| 组件                               | 版本         | 用途      |
+| -------------------------------- | ---------- | ------- |
+| OWASP Java HTML Sanitizer        | 20261110.1 | XSS 防护  |
+| BouncyCastle                     | 1.87       | 加密算法    |
+| Testcontainers                   | 1.20.6     | 集成测试容器化 |
+| ArchUnit                         | 1.5.1      | 架构测试    |
+| JUnit 5 / Mockito / Rest Assured | -          | 测试框架    |
 
 ---
 
@@ -372,15 +359,15 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 
 ### 环境要求
 
-| 软件 | 版本 | 说明 |
-|------|------|------|
-| JDK | 25 LTS | 必需，`pom.xml` 中 `<java.version>25</java.version>` |
-| Maven | 3.9.x | 推荐 3.9.14，或使用 `dev/` 内置 mvnd |
-| PostgreSQL | 18 | 主数据库（推荐） |
-| MySQL | 8.0+ | 备选 |
-| Redis | 6.0+ | 缓存 |
-| Node.js | 22 LTS | 仅前端需要 |
-| Git | 2.40+ | 版本控制 |
+| 软件         | 版本     | 说明                                               |
+| ---------- | ------ | ------------------------------------------------ |
+| JDK        | 25 LTS | 必需，`pom.xml` 中 `<java.version>25</java.version>` |
+| Maven      | 3.9.x  | 推荐 3.9.14，或使用 `dev/` 内置 mvnd                     |
+| PostgreSQL | 18     | 主数据库（推荐）                                         |
+| MySQL      | 8.0+   | 备选                                               |
+| Redis      | 6.0+   | 缓存                                               |
+| Node.js    | 22 LTS | 仅前端需要                                            |
+| Git        | 2.40+  | 版本控制                                             |
 
 ### 5 分钟上手
 
@@ -405,11 +392,11 @@ mvn -pl flowengine-server spring-boot:run
 
 ### 验证安装
 
-| 地址 | 说明 |
-|------|------|
-| http://localhost:8083 | 主应用（默认账号 admin / admin123） |
-| http://localhost:8083/doc.html | Knife4j API 文档 |
-| http://localhost:8083/actuator | Spring Boot Actuator |
+| 地址                                                               | 说明                         |
+| ---------------------------------------------------------------- | -------------------------- |
+| [http://localhost:8083](http://localhost:8083)                   | 主应用（默认账号 admin / admin123） |
+| [http://localhost:8083/doc.html](http://localhost:8083/doc.html) | Knife4j API 文档             |
+| [http://localhost:8083/actuator](http://localhost:8083/actuator) | Spring Boot Actuator       |
 
 ---
 
@@ -449,12 +436,12 @@ docker-compose up -d
 
 ### 多环境配置
 
-| 文件 | 用途 | 加载方式 |
-|------|------|---------|
-| `application.yml` | 公共配置（端口、Servlet、Flowable、Captcha、日志） | 始终加载 |
-| `application-dev.yml` | 开发环境（本地数据库、Debug 日志） | `spring.profiles.active=dev` |
-| `application-prod.yml` | 生产环境（连接池调优、生产数据库） | `spring.profiles.active=prod` |
-| `application-modules.yml` | 模块开关（按业务模块启用/禁用） | 引入到 application.yml |
+| 文件                        | 用途                                   | 加载方式                          |
+| ------------------------- | ------------------------------------ | ----------------------------- |
+| `application.yml`         | 公共配置（端口、Servlet、Flowable、Captcha、日志） | 始终加载                          |
+| `application-dev.yml`     | 开发环境（本地数据库、Debug 日志）                 | `spring.profiles.active=dev`  |
+| `application-prod.yml`    | 生产环境（连接池调优、生产数据库）                    | `spring.profiles.active=prod` |
+| `application-modules.yml` | 模块开关（按业务模块启用/禁用）                     | 引入到 application.yml           |
 
 ### 模块开关
 
@@ -490,20 +477,20 @@ sa-token:
 
 本项目采用 **DDSoft 源码可见许可协议 2.2**（`SPDX-License-Identifier: LicenseRef-DDSoft-2.2`），**并非开源许可证**（Source-Available），由两份文件共同构成：
 
-- **[`LICENSE`](./LICENSE)**（源代码许可 2.2）：约定复制、修改、内部实施、衍生成果归属与授权分级。
-- **[`EULA.md`](./EULA.md)**（软件许可及服务协议 3.2）：最终用户**安装、部署、使用即视为同意**（点击/使用即同意 + 按需补签），是约束最终用户的主文件。
+- [**`LICENSE`**](./LICENSE)（源代码许可 2.2）：约定复制、修改、内部实施、衍生成果归属与授权分级。
+- [**`EULA.md`**](./EULA.md)（软件许可及服务协议 3.2）：最终用户**安装、部署、使用即视为同意**（点击/使用即同意 + 按需补签），是约束最终用户的主文件。
 
 简要授权范围：
 
 - **个人用户**：可免费用于个人学习、研究与非营利用途。
-- **商业用户（单位内部使用）**：乙方及其**关联主体合并系统用户数少于 1000 人（即不超过 999 人）**时，可在**本单位内部免费商用**；用户数按"集团合并计"——母公司、子公司、分公司、各部门全部账号（含启用、停用、离职、注销）合并计算，**不得拆分主体、一人多号或拆分部署规避**。
+- **商业用户（单位内部使用）**：乙方及其**关联主体合并系统用户数少于 1000 人（即不超过 999 人）时，可在本单位内部免费商用**；用户数按"集团合并计"——母公司、子公司、分公司、各部门全部账号（含启用、停用、离职、注销）合并计算，**不得拆分主体、一人多号或拆分部署规避**。
 - **达到或超过 1000 人**：须另行取得书面授权，按 `COMMERCIAL.md` 价目执行。
 - **禁止分发与对外服务**：不得向任何单位分发、不得向第三方提供访问或账号，不得作为对外服务（SaaS / 云平台 / API / 托管 / OEM / 白标）提供。
 - **衍生成果**：二次开发产生的衍生成果，其**著作财产权归广东思软信息科技有限公司**，乙方仅保留内部实施许可，并须在投入使用后 30 日内提交源代码（`LICENSE` 第 5 条）。
 - **品牌标识**：登录页与系统首页底部的「技术支持」标识、其弹框与链接、`DDSoft` 商标与标识，不得删除、隐藏、遮挡或改写；移除须取得书面授权（`LICENSE` 第 9.9 条）。
 - **第三方组件**：完全按其各自原始许可协议处理，不受本协议关于用户数、内部使用、禁止分发、衍生成果权属与品牌标识的限制（见 `NOTICE`）。
 
-完整条款以 [`LICENSE`](./LICENSE) 与 [`EULA.md`](./EULA.md) 文件为准。商业授权、超额度授权与标识移除授权：`18826425029@qq.com`，备案系统 <http://www.weiteam.cn:8086>。
+完整条款以 [`LICENSE`](./LICENSE) 与 [`EULA.md`](./EULA.md) 文件为准。商业授权、超额度授权与标识移除授权：`18826425029@qq.com`，备案系统 [http://www.weiteam.cn:8086](http://www.weiteam.cn:8086)。
 
 > 本软件基于 RuoYi-Vue-Plus（MIT, © 2024 xlsea）构建，
 > 其上游部分仍遵循上游 MIT 许可证，详见 [`LICENSE`](./LICENSE) 附录 A。
@@ -554,28 +541,28 @@ mvn -pl <module> -am install -DskipTests
 ### ⚠️ 并行构建注意事项（Windows）
 
 1. **并行不稳定**：本项目在 Windows 上使用 `-T 1C` 并行编译时，可能随机遇到
-   `Could not acquire lock` / `Error while storing the mojo status` /
-   `AccessDeniedException`（多模块文件竞态）。失败后**重试一次通常可通过**；
-   若频繁失败，改用 `-T 4` 或串行 `-T 1`。
+    `Could not acquire lock` / `Error while storing the mojo status` /
+    `AccessDeniedException`（多模块文件竞态）。失败后**重试一次通常可通过**；
+    若频繁失败，改用 `-T 4` 或串行 `-T 1`。
 2. **mvnd 并行同样受影响**：`dev/` 内置脚本默认 `-T 1C`，遇锁冲突时可手动降级：
    ```bash
-   dev\maven-mvnd-1.0.6-windows-amd64\bin\mvnd.cmd -T 4 -pl flowengine-server -am install -DskipTests
+    dev\maven-mvnd-1.0.6-windows-amd64\bin\mvnd.cmd -T 4 -pl flowengine-server -am install -DskipTests
    ```
 3. **Maven 版本影响默认插件版本**：不同 Maven 小版本的默认 `maven-jar-plugin`
-   版本不同（3.9.11 → 3.4.1，3.9.14 → 3.5.0）。若遇到
-   `You have to use a classifier to attach supplemental artifacts`，在根 `pom.xml`
-   的 `<pluginManagement>` 中显式锁定插件版本。
+    版本不同（3.9.11 → 3.4.1，3.9.14 → 3.5.0）。若遇到
+    `You have to use a classifier to attach supplemental artifacts`，在根 `pom.xml`
+    的 `<pluginManagement>` 中显式锁定插件版本。
 4. **编译前清理残留进程**：残留的 Maven/Java 进程会锁文件（表现为
-   `AccessDeniedException`），编译前建议 `tasklist | findstr java` 检查并清理。
+    `AccessDeniedException`），编译前建议 `tasklist | findstr java` 检查并清理。
 
 ### 常见编译错误速查
 
-| 报错 | 原因 | 解决 |
-|---|---|---|
-| `Could not extract version from ""` | fork 编译找不到 javac（PATH 缺 JDK） | 移除 `<fork>true</fork>`，或把 JDK 加入 PATH |
-| `You have to use a classifier...` | 空 jar 模块 / Maven 默认插件版本漂移 | 移除空模块，或锁定 `maven-jar-plugin` 版本 |
-| `Could not acquire lock` | Windows 并行构建锁冲突 | 重试，或降并行度 `-T 4` / `-T 1` |
-| `Error while storing the mojo status` | 并行写入 target 状态文件冲突 | 清理 `target/maven-status`，降并行度重试 |
+| 报错                                    | 原因                           | 解决                                    |
+| ------------------------------------- | ---------------------------- | ------------------------------------- |
+| `Could not extract version from ""`   | fork 编译找不到 javac（PATH 缺 JDK） | 移除 `<fork>true</fork>`，或把 JDK 加入 PATH |
+| `You have to use a classifier...`     | 空 jar 模块 / Maven 默认插件版本漂移    | 移除空模块，或锁定 `maven-jar-plugin` 版本       |
+| `Could not acquire lock`              | Windows 并行构建锁冲突              | 重试，或降并行度 `-T 4` / `-T 1`              |
+| `Error while storing the mojo status` | 并行写入 target 状态文件冲突           | 清理 `target/maven-status`，降并行度重试       |
 
 ### 加速建议
 
@@ -587,8 +574,8 @@ mvn -pl <module> -am install -DskipTests
 
 ## 联系方式
 
-- 💻 GitHub：https://github.com/llm52283/oa-service
-- 📧 授权 / 商务：18826425029@qq.com
+- 💻 GitHub：[https://github.com/llm52283/oa-service](https://github.com/llm52283/oa-service)
+- 📧 授权 / 商务：[18826425029@qq.com](mailto:18826425029@qq.com)
 - 💬 技术支持：请通过 GitHub Issues 提交问题
 
 所在内容最终解释权归陈伟华所有
@@ -599,13 +586,9 @@ mvn -pl <module> -am install -DskipTests
 
 如果项目对你有帮助，欢迎添加微信交流，或扫码打赏支持作者持续维护：
 
-<p align="center">
-  <img src="assets/weixin.webp" width="220" alt="作者微信二维码 · 陈伟华" />
-  &nbsp;&nbsp;&nbsp;
-  <img src="assets/shoukuang.webp" width="220" alt="打赏收款码 · 陈伟华" />
-</p>
+<img src="assets/weixin.webp" alt="作者微信二维码 · 陈伟华" width="220" /> &nbsp;&nbsp;&nbsp; <img src="assets/shoukuang.webp" alt="打赏收款码 · 陈伟华" width="220" />
 
-<p align="center"><sub>左：作者微信　右：打赏收款码（微信支付）</sub></p>
+左：作者微信　右：打赏收款码（微信支付）
 
 ---
 
@@ -616,31 +599,31 @@ mvn -pl <module> -am install -DskipTests
 
 ### 一、技术栈基线
 
-| 维度 | 版本 |
-| --- | --- |
-| JDK | 25 LTS |
-| Spring Boot | 4.1.2 |
-| Flowable | 8.0.0 |
-| MyBatis-Plus | 3.5.18.1 |
-| Sa-Token | 1.46.0 |
-| 架构 | DDD 四层 + Clean/Hexagonal |
-| ArchUnit | 1.5.1（架构门禁） |
-| Spring Boot Admin | 4.1.5 |
-| Redisson | 4.8.0 |
-| PostgreSQL | 18（主库，推荐） |
+| 维度                | 版本                       |
+| ----------------- | ------------------------ |
+| JDK               | 25 LTS                   |
+| Spring Boot       | 4.1.2                    |
+| Flowable          | 8.0.0                    |
+| MyBatis-Plus      | 3.5.18.1                 |
+| Sa-Token          | 1.46.0                   |
+| 架构                | DDD 四层 + Clean/Hexagonal |
+| ArchUnit          | 1.5.1（架构门禁）              |
+| Spring Boot Admin | 4.1.5                    |
+| Redisson          | 4.8.0                    |
+| PostgreSQL        | 18（主库，推荐）                |
 
 ### 二、模块总览（2026-11-09 实况）
 
 > 项目历经多轮版本迭代，早期"大量占位空壳"的局面已大幅改观：业务模块基本完成 DDD 四件套标准化。
 > 以下按形态分类，完整模块树见上方「项目结构与模块架构」。
 
-| 形态 | 数量 | 模块 |
-| --- | --- | --- |
+| 形态                                                 | 数量     | 模块                                                                                                                                                                                                                                                                             |
+| -------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 标准四件套（domain / infrastructure / application / api） | **33** | wiki、form、report、im、community、workflow、formanalysis、questionnaire、ebook、attendance、newscollect、note、filemanager、market、notice、service、tool、formtabledocument、dynamic、configuration、carousel、vote、search、topic、portal、oaproject、avue、crm、okr、reservation、studio、super-form、home |
-| 部分层（迭代中补全四件套） | 4 | library（3 层：domain/infrastructure/api）、cms（2 层：domain/infrastructure）、business（聚合 + 3 层）、monitor（3 层：domain/infrastructure/application-monitor） |
-| 单 jar | 4 | panel、database、bi、app-admin |
-| 核心层 / 聚合 | 多 | common、domain、infrastructure、application、application-oa、cqrs、adapter、modules、admin、server、application-business、application-monitor 等 |
-| 已移除 | 1 | topology（后续版本下线） |
+| 部分层（迭代中补全四件套）                                      | 4      | library（3 层：domain/infrastructure/api）、cms（2 层：domain/infrastructure）、business（聚合 + 3 层）、monitor（3 层：domain/infrastructure/application-monitor）                                                                                                                                |
+| 单 jar                                              | 4      | panel、database、bi、app-admin                                                                                                                                                                                                                                                    |
+| 核心层 / 聚合                                           | 多      | common、domain、infrastructure、application、application-oa、cqrs、adapter、modules、admin、server、application-business、application-monitor 等                                                                                                                                           |
+| 已移除                                                | 1      | topology（后续版本下线）                                                                                                                                                                                                                                                               |
 
 要点：
 
@@ -650,11 +633,11 @@ mvn -pl <module> -am install -DskipTests
 
 ### 三、已下线 / 废弃 / 移除模块（仅供溯源）
 
-| 模块 | 处置 | 说明 |
-| --- | --- | --- |
-| 代码生成器模块 | 废弃 | RuoYi 6.X 起能力已下线，磁盘无源码，无需重建 |
-| 定时任务调度模块 | 废弃 | 定时任务统一由 SnailJob 接管（见 `flowengine-common-job`） |
-| `topology`（拓扑） | 移除 | 曾列入标准四件套清单，后续版本下线，目录已不存在 |
+| 模块             | 处置  | 说明                                             |
+| -------------- | --- | ---------------------------------------------- |
+| 代码生成器模块        | 废弃  | RuoYi 6.X 起能力已下线，磁盘无源码，无需重建                    |
+| 定时任务调度模块       | 废弃  | 定时任务统一由 SnailJob 接管（见 `flowengine-common-job`） |
+| `topology`（拓扑） | 移除  | 曾列入标准四件套清单，后续版本下线，目录已不存在                       |
 
 > 详见 `docs/20260903-被排除模块诊断与处置报告.md` 决策归档。
 
@@ -695,21 +678,21 @@ java -jar flowengine-monitor-admin/target/flowengine-monitor-admin-6.0.0.jar
 
 ### 六、当前模块标准化进度
 
-| # | 模块 | 状态 | 备注 |
-| --- | --- | --- | --- |
-| 1 | flowengine-home | ✅ 完成 | 移除 Serializable、改 record 值对象、清 `@author`/`@since`、ArchUnit 门禁 R1-R5 全绿 |
-| 2 | flowengine-system | 🟡 已启用未整改 | 当前是传统 RuoYi 单层结构，待 Plan B |
-| 3 | flowengine-monitor-admin | ✅ 完成 | Spring Boot Admin Server 独立部署 |
-| 4 | flowengine-archtest | ✅ 完成 | ArchUnit 1.5.0 五规则 5/5 全绿 |
-| 5 | avue / crm / okr / reservation / studio / super-form | ✅ 新建即四件套 | 2026-09 后新建模块，直接以标准四件套落地，无历史包袱 |
+| #   | 模块                                                   | 状态        | 备注                                                                     |
+| --- | ---------------------------------------------------- | --------- | ---------------------------------------------------------------------- |
+| 1   | flowengine-home                                      | ✅ 完成      | 移除 Serializable、改 record 值对象、清 `@author`/`@since`、ArchUnit 门禁 R1-R5 全绿 |
+| 2   | flowengine-system                                    | 🟡 已启用未整改 | 当前是传统 RuoYi 单层结构，待 Plan B                                              |
+| 3   | flowengine-monitor-admin                             | ✅ 完成      | Spring Boot Admin Server 独立部署                                          |
+| 4   | flowengine-archtest                                  | ✅ 完成      | ArchUnit 1.5.0 五规则 5/5 全绿                                              |
+| 5   | avue / crm / okr / reservation / studio / super-form | ✅ 新建即四件套  | 2026-09 后新建模块，直接以标准四件套落地，无历史包袱                                         |
 
 > 历史改造详情见 `docs/` 目录下的 `20260903-*` 系列报告；模块架构全景见 `docs/20260825-模块架构说明书.md`。
 
 ---
 
-<p align="center">
-  <sub>Built with ❤️ by DDSoft · JDK 25 + Spring Boot 4 + Flowable 8.0</sub>
-  
-</p>
+Built with ❤️ by DDSoft · JDK 25 + Spring Boot 4 + Flowable 8.0
+
+
 
 ---
+
