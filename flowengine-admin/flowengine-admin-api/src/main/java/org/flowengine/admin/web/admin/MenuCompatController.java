@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.admin.application.service.SysMenuPopupService;
 import org.flowengine.admin.application.service.SysMenuTypeService;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.flowengine.admin.domain.entity.SysMenuEntity;
 import org.flowengine.admin.domain.entity.SysMenuExtend;
@@ -83,6 +85,8 @@ import java.util.regex.Pattern;
 public class MenuCompatController {
 
     private final SysMenuTypeService menuTypeService;
+    // 20261116-chenweihua：菜单访问弹框的判定与限次，计数落 sys_menu_popup_stat
+    private final SysMenuPopupService menuPopupService;
     private final SysMenuTypeConfigMapper menuTypeConfigMapper;
     private final SysMenuMapper sysMenuMapper;
     private final SysMenuExtendMapper sysMenuExtendMapper;
@@ -934,7 +938,10 @@ public class MenuCompatController {
                             "structure", "structureValue", "windowWidth", "windowHeight",
                             "popUpWidth", "popUpHeight", "subNameOne", "subNameTwo", "subNameThree",
                             "urlType", "urlCorresponding", "backgroundColour", "selectedIcon",
-                            "menuTypeId", "sysMenuTypeUsers"
+                            "menuTypeId", "sysMenuTypeUsers",
+                            // 20261116-chenweihua：访问弹框配置需要随列表下发，侧栏点击时据此判断是否请求弹框判定
+                            "popupEnable", "popupText", "popupUrl", "popupStrategy",
+                            "popupWeekday", "popupMonthDay", "popupLimit", "popupAutoClose"
                         }) {
                             mergeIfAbsent(menu, extDataMap, key);
                         }
@@ -1164,6 +1171,15 @@ public class MenuCompatController {
             putIfPresent(extDataMap, "backgroundColour", params.get("backgroundColour"));
             putIfPresent(extDataMap, "selectedIcon", params.get("selectedIcon"));
             putIfPresent(extDataMap, "menuTypeId", params.get("menuTypeId"));
+            // 20261116-chenweihua：访问弹框配置统一存 ext_data，不改菜单表结构
+            putIfPresent(extDataMap, "popupEnable", params.get("popupEnable"));
+            putIfPresent(extDataMap, "popupText", params.get("popupText"));
+            putIfPresent(extDataMap, "popupUrl", params.get("popupUrl"));
+            putIfPresent(extDataMap, "popupStrategy", params.get("popupStrategy"));
+            putIfPresent(extDataMap, "popupWeekday", params.get("popupWeekday"));
+            putIfPresent(extDataMap, "popupMonthDay", params.get("popupMonthDay"));
+            putIfPresent(extDataMap, "popupLimit", params.get("popupLimit"));
+            putIfPresent(extDataMap, "popupAutoClose", params.get("popupAutoClose"));
             // 20260519-陈伟华-菜单管理100%对齐：保留指定用户明细，确保编辑回显不丢失
             putIfPresent(extDataMap, "sysMenuTypeUsers", params.get("sysMenuTypeUsers"));
             ext.setExtData(writeExtData(extDataMap));
@@ -1249,6 +1265,30 @@ public class MenuCompatController {
             log.error("[CompatAPI] Delete menu failed", e);
             return R.fail("Failed to delete menu: " + e.getMessage());
         }
+    }
+
+    // ==================== Menu Visit Popup ====================
+
+    /**
+     * 20261116-chenweihua：菜单访问弹框判定。
+     *
+     * <p>前端访问配置了弹框的菜单时调用，后端按策略决定本次是否弹并记录次数。
+     * 计数放后端是需求约束：前端本地计数换浏览器/清缓存即失真。</p>
+     */
+    @PostMapping("/menu/popup/check")
+    @SaCheckLogin
+    public R<Map<String, Object>> checkMenuPopup(@RequestBody Map<String, Object> params) {
+        Object menuIdValue = params.get("menuId");
+        if (menuIdValue == null) {
+            menuIdValue = params.get("id");
+        }
+        Long menuId = parseId(menuIdValue);
+        if (menuId == null) {
+            return R.fail("Invalid menu ID");
+        }
+        // loginId 是「用户类型:用户ID」格式，不能直接转 Long；LoginHelper 取出的是纯用户ID
+        Long userId = LoginHelper.getUserId();
+        return R.ok(menuPopupService.check(menuId, userId));
     }
 
     // ==================== Verify APIs ====================
@@ -1418,6 +1458,15 @@ public class MenuCompatController {
             mergeIfAbsent(result, extDataMap, "backgroundColour");
             mergeIfAbsent(result, extDataMap, "selectedIcon");
             mergeIfAbsent(result, extDataMap, "menuTypeId");
+            // 20261116-chenweihua：访问弹框配置回显，编辑弹窗据此还原开关与策略
+            mergeIfAbsent(result, extDataMap, "popupEnable");
+            mergeIfAbsent(result, extDataMap, "popupText");
+            mergeIfAbsent(result, extDataMap, "popupUrl");
+            mergeIfAbsent(result, extDataMap, "popupStrategy");
+            mergeIfAbsent(result, extDataMap, "popupWeekday");
+            mergeIfAbsent(result, extDataMap, "popupMonthDay");
+            mergeIfAbsent(result, extDataMap, "popupLimit");
+            mergeIfAbsent(result, extDataMap, "popupAutoClose");
             // 20260519-陈伟华-菜单管理100%对齐：回显指定用户明细，恢复旧版用户选择显示
             mergeIfAbsent(result, extDataMap, "sysMenuTypeUsers");
         }
