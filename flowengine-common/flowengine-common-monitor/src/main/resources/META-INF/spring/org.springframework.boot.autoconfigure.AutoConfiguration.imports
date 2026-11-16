@@ -5,3 +5,4 @@ org.flowengine.common.monitor.ModuleHealthIndicator
 org.flowengine.common.monitor.ModuleStartupListener
 org.flowengine.common.monitor.endpoint.ModuleHealthEndpoint
 org.flowengine.common.monitor.logging.ObservabilityAutoConfiguration
+org.flowengine.common.monitor.slow.SlowLogConfiguration

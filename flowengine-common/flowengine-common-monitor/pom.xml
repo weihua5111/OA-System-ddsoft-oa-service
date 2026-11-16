@@ -43,6 +43,21 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-exception</artifactId>
         </dependency>
+        <!-- 20261117-chenweihua：慢日志功能三件套 ——
+             mybatis（SQL 采集拦截器的挂载点）、satoken（记录请求归属人）、spring-jdbc（落库）。
+             方向为 monitor → mybatis，mybatis 不反向依赖 monitor，不构成循环。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-mybatis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-satoken</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
