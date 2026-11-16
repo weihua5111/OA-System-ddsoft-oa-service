@@ -1,0 +1,19 @@
+DDSoft OA 后端服务（oa-service）
+Copyright 2026 广东思软信息科技有限公司
+SPDX-License-Identifier: LicenseRef-DDSoft-2.2（源码可见许可，全文见 LICENSE；用户协议见 EULA.md）
+
+本产品包含第三方软件与资源，其版权归各自所有者所有，并依各自的许可条款使用。
+本文件不替代、不修改任何第三方许可；第三方组件不受 LICENSE 与 EULA.md 中用户数、内部使用、
+禁止分发、衍生成果权属与品牌标识条款的限制，冲突时以第三方许可为准。
+
+主要第三方组件（许可状态以各组件的 LICENSE / NOTICE 原文为准）：
+  - RuoYi-Vue-Plus（MIT）
+  - Flowable（Apache-2.0）
+  - MyBatis-Plus、Sa-Token、Spring Boot（Apache-2.0）
+  - PostgreSQL JDBC Driver（BSD-2-Clause）
+  - OnlyOffice DocumentServer 10.0（AGPL-3.0）：独立部署组件；随包分发或以网络服务提供时，
+    应履行 AGPL 义务（提供对应源码、保留声明），且不得限制使用者依 AGPL 享有的权利
+  - kkFileView（以上游仓库许可为准；当前未随附许可文本，发布前须核对）
+  - @iconify-json/gridicons（GPL-2.0-only，以上游声明为准）
+
+未在本文件列明的组件，以其自带许可文本为准。发现遗漏请联系 18826425029@qq.com 更正。
