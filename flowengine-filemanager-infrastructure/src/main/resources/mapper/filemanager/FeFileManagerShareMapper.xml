@@ -44,6 +44,10 @@
     </select>
 
     <!-- 20260328-陈伟华-查询用户的分享列表 -->
+    <!-- 20261116-chenweihua：必须按文件状态过滤 —— 文件进回收站/被删除只置 f 的标记，
+         分享记录仍在，只滤 s.del_flag 会出现「删除提示成功、我分享的里还在」。
+         分享记录本身不删，文件还原后分享自然恢复可见。LEFT JOIN 加 f 条件后
+         文件行缺失（彻底删除）的分享同样不再列出。 -->
     <select id="selectMyShareList" resultType="java.util.Map">
         SELECT
             s.id,
@@ -64,6 +68,7 @@
         FROM fe_file_manager_share s
         LEFT JOIN fe_file_manager f ON s.file_id = f.id
         WHERE s.create_by = #{createBy} AND s.del_flag = '0'
+          AND f.del_flag = '0' AND f.recycle_flag = '0'
         ORDER BY s.create_time DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
@@ -113,10 +118,13 @@
     </select>
 
     <!-- 20261026-chenweihua：侧栏计数——我发起的分享数（与 selectMyShareList 同 WHERE） -->
+    <!-- 20261116-chenweihua：文件状态过滤与列表同步加，否则列表已空、侧栏数字还在 -->
     <select id="countMyShare" resultType="java.lang.Long">
         SELECT COUNT(1)
         FROM fe_file_manager_share s
+        JOIN fe_file_manager f ON s.file_id = f.id
         WHERE s.create_by = #{createBy} AND s.del_flag = '0'
+          AND f.del_flag = '0' AND f.recycle_flag = '0'
     </select>
 
     <!-- 20261026-chenweihua：侧栏计数——发给我的分享数。
