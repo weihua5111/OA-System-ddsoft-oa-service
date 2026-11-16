@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  审批业务报表 SQL（20261117-chenweihua 新增）
+
+  口径（与 docs/20261117-工作流审批业务报表方案.md 一致）：
+    1. 统计总体 = 发起时间落在 [start, end) 的实例（左闭右开）；
+    2. 办结 = 该集合中 status = 3 的实例；
+    3. 办结时间 = Flowable 历史实例 end_time_，缺失时回退 fe_wf_inst_info.update_time；
+    4. 部门归属 = 发起人所属部门（starter → sys_user → sys_dept），
+       不用 bi 模块那种「dept_id 直接等于 start_user_id」的错误关联；
+    5. 待办积压 = 当前 status IN (1,2) 的实例，与时间区间无关。
+
+  关联说明（踩过的坑）：
+    fe_wf_inst_info.inst_id 存的是 Flowable 的 business_key_，不是 proc_inst_id_；
+    因此历史表只能按 business_key_ 关联。同一业务实例可能因重启产生多条历史行，
+    用 LATERAL + ORDER BY start_time_ DESC LIMIT 1 只取最新一条，避免聚合被放大。
+
+  表结构说明：
+    act_hi_procinst 的结束时间列是 end_time_（带下划线），
+    fe_wf_process_definition.category_id 是 varchar，def_key 列名为 definition_key。
+-->
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowReportMapper">
+
+    <!-- ==================== 可复用片段 ==================== -->
+
+    <!-- 报表基础 FROM：实例主表 + 最新一条 Flowable 历史 + 发起人 + 部门 -->
+    <sql id="ReportFrom">
+        FROM fe_wf_inst_info i
+        LEFT JOIN LATERAL (
+            SELECT h.end_time_ AS proc_end_time
+            FROM act_hi_procinst h
+            WHERE h.business_key_ = i.inst_id
+            ORDER BY h.start_time_ DESC NULLS LAST
+            LIMIT 1
+        ) p ON TRUE
+        LEFT JOIN sys_user su ON CAST(su.user_id AS VARCHAR) = i.starter
+            AND (su.del_flag = '0' OR su.del_flag IS NULL)
+        LEFT JOIN sys_dept sd ON sd.dept_id = su.dept_id
+    </sql>
+
+    <!-- 公共过滤：有效实例 + 流程/分类/部门/发起人（不含时间区间，供积压查询复用） -->
+    <sql id="ReportCommonWhere">
+        WHERE (i.del_flag = 0 OR i.del_flag IS NULL)
+          AND (i.delete_status = 0 OR i.delete_status IS NULL)
+        <if test="q.procKeys != null and q.procKeys.size() > 0">
+            AND i.proc_key IN
+            <foreach collection="q.procKeys" item="k" open="(" separator="," close=")">#{k}</foreach>
+        </if>
+        <if test="q.categoryId != null and q.categoryId != ''">
+            AND EXISTS (
+                SELECT 1 FROM fe_wf_process_definition pd
+                WHERE pd.definition_key = i.proc_key
+                  AND pd.category_id = #{q.categoryId}
+                  AND (pd.del_flag = 0 OR pd.del_flag IS NULL)
+            )
+        </if>
+        <if test="q.deptIds != null and q.deptIds.size() > 0">
+            AND su.dept_id IN
+            <foreach collection="q.deptIds" item="d" open="(" separator="," close=")">#{d}</foreach>
+        </if>
+        <if test="q.starter != null and q.starter != ''">
+            AND i.starter = #{q.starter}
+        </if>
+    </sql>
+
+    <!-- 时间区间：左闭右开，避免结束日当天被重复统计 -->
+    <sql id="ReportTimeWhere">
+        AND i.start_time &gt;= #{q.start}
+        AND i.start_time &lt; #{q.end}
+    </sql>
+
+    <!--
+      办结时间表达式。
+      优先 Flowable 的 end_time_；历史表没有记录（或未同步）时，对已办结实例回退 update_time，
+      保证「办结量」与「平均时长」不会因为历史表缺行而整批变 null。
+    -->
+    <sql id="EffectiveEnd">COALESCE(p.proc_end_time, CASE WHEN i.status = 3 THEN i.update_time END)</sql>
+
+    <!-- 办结时长（小时），用秒差 / 3600 计算，避免 INTERVAL 转数值的平台差异 -->
+    <sql id="DurationHours">
+        EXTRACT(EPOCH FROM (<include refid="EffectiveEnd"/> - i.start_time)) / 3600.0
+    </sql>
+
+    <!-- 明细列：报表行需要的字段全部显式列出，禁止 SELECT * -->
+    <sql id="InstanceColumns">
+        i.inst_id AS "instId",
+        i.sn AS "sn",
+        COALESCE(NULLIF(i.name, ''), NULLIF(i.process_name, ''), i.sn) AS "title",
+        COALESCE(NULLIF(i.process_name, ''), i.name) AS "processName",
+        i.proc_key AS "procKey",
+        i.starter AS "starter",
+        COALESCE(NULLIF(su.nick_name, ''), NULLIF(su.user_name, ''), i.starter) AS "starterName",
+        sd.dept_name AS "deptName",
+        i.start_time AS "startTime",
+        <include refid="EffectiveEnd"/> AS "endTime",
+        i.status AS "status",
+        i.current_step_name AS "currentStepName",
+        i.time_out_status AS "timeOutStatus",
+        ROUND(CAST(<include refid="DurationHours"/> AS numeric), 2) AS "durationHours"
+    </sql>
+
+    <!-- ==================== 查询 ==================== -->
+
+    <!-- KPI 汇总 -->
+    <select id="selectSummary" resultType="java.util.LinkedHashMap">
+        SELECT
+            COUNT(*) AS "startedCount",
+            COUNT(*) FILTER (WHERE i.status = 3) AS "completedCount",
+            COUNT(*) FILTER (WHERE i.status = 3 AND i.time_out_status = 1) AS "timeoutCompleted",
+            COALESCE(ROUND(CAST(AVG(<include refid="DurationHours"/>) FILTER (WHERE i.status = 3) AS numeric), 2), 0) AS "avgHours"
+        <include refid="ReportFrom"/>
+        <include refid="ReportCommonWhere"/>
+        <include refid="ReportTimeWhere"/>
+    </select>
+
+    <!-- 当前积压：不受时间区间限制 -->
+    <select id="selectBacklog" resultType="long">
+        SELECT COUNT(*)
+        <include refid="ReportFrom"/>
+        <include refid="ReportCommonWhere"/>
+          AND i.status IN (1, 2)
+    </select>
+
+    <!-- 发起/办结趋势 -->
+    <select id="selectTrend" resultType="java.util.LinkedHashMap">
+        SELECT
+            TO_CHAR(date_trunc(#{q.granularity}, i.start_time), 'YYYY-MM-DD') AS "date",
+            COUNT(*) AS "started",
+            COUNT(*) FILTER (WHERE i.status = 3) AS "completed",
+            COALESCE(ROUND(CAST(AVG(<include refid="DurationHours"/>) FILTER (WHERE i.status = 3) AS numeric), 2), 0) AS "avgHours"
+        <include refid="ReportFrom"/>
+        <include refid="ReportCommonWhere"/>
+        <include refid="ReportTimeWhere"/>
+        GROUP BY 1
+        ORDER BY 1
+    </select>
+
+    <!-- 按流程维度 Top N -->
+    <select id="selectByCategory" resultType="java.util.LinkedHashMap">
+        SELECT
+            COALESCE(i.proc_key, '') AS "procKey",
+            COALESCE(MAX(NULLIF(i.process_name, '')), MAX(NULLIF(i.name, '')), COALESCE(i.proc_key, '未命名流程')) AS "procName",
+            COUNT(*) AS "started",
+            COUNT(*) FILTER (WHERE i.status = 3) AS "completed",
+            COALESCE(ROUND(CAST(AVG(<include refid="DurationHours"/>) FILTER (WHERE i.status = 3) AS numeric), 2), 0) AS "avgHours",
+            CASE WHEN COUNT(*) FILTER (WHERE i.status = 3) = 0 THEN 0
+                 ELSE ROUND(
+                     COUNT(*) FILTER (WHERE i.status = 3 AND i.time_out_status = 1) * 100.0
+                     / COUNT(*) FILTER (WHERE i.status = 3), 2)
+            END AS "timeoutRate"
+        <include refid="ReportFrom"/>
+        <include refid="ReportCommonWhere"/>
+        <include refid="ReportTimeWhere"/>
+        GROUP BY i.proc_key
+        ORDER BY "started" DESC
+        LIMIT #{q.limit}
+    </select>
+
+    <!-- 按发起人所属部门 Top N -->
+    <select id="selectByDept" resultType="java.util.LinkedHashMap">
+        SELECT
+            sd.dept_id AS "deptId",
+            COALESCE(sd.dept_name, '未分配部门') AS "deptName",
+            COUNT(*) AS "started",
+            COUNT(*) FILTER (WHERE i.status = 3) AS "completed",
+            CASE WHEN COUNT(*) = 0 THEN 0
+                 ELSE ROUND(COUNT(*) FILTER (WHERE i.status = 3) * 100.0 / COUNT(*), 2)
+            END AS "completionRate",
+            COALESCE(ROUND(CAST(AVG(<include refid="DurationHours"/>) FILTER (WHERE i.status = 3) AS numeric), 2), 0) AS "avgHours"
+        <include refid="ReportFrom"/>
+        <include refid="ReportCommonWhere"/>
+        <include refid="ReportTimeWhere"/>
+        GROUP BY sd.dept_id, sd.dept_name
+        ORDER BY "started" DESC
+        LIMIT #{q.limit}
+    </select>
+
+    <!-- 办结时长分桶：先算每条的时长，再按区间计数（同一条只落一个桶） -->
+    <select id="selectDurationDistribution" resultType="java.util.LinkedHashMap">
+        SELECT
+            COUNT(*) FILTER (WHERE t.hours &lt; 2) AS "lt2h",
+            COUNT(*) FILTER (WHERE t.hours &gt;= 2 AND t.hours &lt; 8) AS "h2to8",
+            COUNT(*) FILTER (WHERE t.hours &gt;= 8 AND t.hours &lt; 24) AS "h8to24",
+            COUNT(*) FILTER (WHERE t.hours &gt;= 24 AND t.hours &lt; 72) AS "d1to3",
+            COUNT(*) FILTER (WHERE t.hours &gt;= 72) AS "gt3d"
+        FROM (
+            SELECT <include refid="DurationHours"/> AS hours
+            <include refid="ReportFrom"/>
+            <include refid="ReportCommonWhere"/>
+            <include refid="ReportTimeWhere"/>
+              AND i.status = 3
+        ) t
+        WHERE t.hours IS NOT NULL
+    </select>
+
+    <!-- 明细分页（排序字段走 XML 白名单，不接受前端字符串拼接） -->
+    <select id="selectInstances" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="InstanceColumns"/>
+        <include refid="ReportFrom"/>
+        <include refid="ReportCommonWhere"/>
+        <include refid="ReportTimeWhere"/>
+        ORDER BY
+        <choose>
+            <when test="q.sortField == 'durationHours'"><include refid="DurationHours"/> NULLS LAST</when>
+            <otherwise>i.start_time</otherwise>
+        </choose>
+        <choose>
+            <when test="q.sortOrder == 'asc'">ASC</when>
+            <otherwise>DESC</otherwise>
+        </choose>
+        , i.inst_id
+        LIMIT #{q.size} OFFSET #{q.offset}
+    </select>
+
+    <!-- 明细总数 -->
+    <select id="countInstances" resultType="long">
+        SELECT COUNT(*)
+        <include refid="ReportFrom"/>
+        <include refid="ReportCommonWhere"/>
+        <include refid="ReportTimeWhere"/>
+    </select>
+
+    <!-- 导出明细：条件与分页一致，仅去掉分页，由 q.limit 限制上限 -->
+    <select id="selectForExport" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="InstanceColumns"/>
+        <include refid="ReportFrom"/>
+        <include refid="ReportCommonWhere"/>
+        <include refid="ReportTimeWhere"/>
+        ORDER BY i.start_time DESC, i.inst_id
+        LIMIT #{q.limit}
+    </select>
+
+</mapper>
