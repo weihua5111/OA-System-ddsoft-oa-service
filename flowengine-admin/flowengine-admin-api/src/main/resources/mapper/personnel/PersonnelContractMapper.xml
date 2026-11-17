@@ -89,7 +89,10 @@
             AND end_date &lt;= #{query.endDateEnd}
         </if>
         <if test="query.YM != null and query.YM != ''">
-            AND DATE_FORMAT(start_date, '%Y-%m') = #{query.YM}
+            <!-- 20261117-chenweihua-Fix：原 DATE_FORMAT 是 MySQL 函数，PostgreSQL 无此函数，
+                 只要传 YM 就是 function date_format(...) does not exist → 500。
+                 to_char 输出 'YYYY-MM'（如 2026-11），与原 '%Y-%m' 结果一致，前端无需改。 -->
+            AND TO_CHAR(start_date, 'YYYY-MM') = #{query.YM}
         </if>
         ORDER BY
             <!-- 20260907-chenweihua-安全加固：字段白名单防止SQL注入，修复SEC-H1漏洞 -->
@@ -150,7 +153,10 @@
             AND end_date &lt;= #{query.endDateEnd}
         </if>
         <if test="query.YM != null and query.YM != ''">
-            AND DATE_FORMAT(start_date, '%Y-%m') = #{query.YM}
+            <!-- 20261117-chenweihua-Fix：原 DATE_FORMAT 是 MySQL 函数，PostgreSQL 无此函数，
+                 只要传 YM 就是 function date_format(...) does not exist → 500。
+                 to_char 输出 'YYYY-MM'（如 2026-11），与原 '%Y-%m' 结果一致，前端无需改。 -->
+            AND TO_CHAR(start_date, 'YYYY-MM') = #{query.YM}
         </if>
     </select>
 
