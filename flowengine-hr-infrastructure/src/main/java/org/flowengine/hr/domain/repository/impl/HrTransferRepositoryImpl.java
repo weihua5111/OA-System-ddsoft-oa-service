@@ -92,7 +92,7 @@ public class HrTransferRepositoryImpl implements HrTransferRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -100,6 +100,7 @@ public class HrTransferRepositoryImpl implements HrTransferRepository {
         wrapper.in(HrTransfer::getId, ids)
                 .eq(HrTransfer::getDelFlag, NOT_DELETED)
                 .set(HrTransfer::getDelFlag, DELETED)
+                .set(HrTransfer::getUpdateBy, operator)
                 .set(HrTransfer::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

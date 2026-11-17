@@ -9,7 +9,9 @@ import java.util.List;
 
 /**
  * 薪资沿革应用服务接口（hr_salary_history 只增不改不删，仅 create+page+按员工列表）。
- * 20261117-chenweihua：薪资敏感字段，展示侧掩码由 Controller/权限层负责（B0-T5）。
+ * 20261117-chenweihua：掩码责任裁决（B0-T7 闭环 T5 Minor）——薪资可见性以 hr:payroll:salary:view
+ * 权限门控为边界，持码者明文（企业正确行为）；前端展示掩码仅演示态模拟，后端不做展示侧掩码。
+ * 留痕（hr_change_log）前后值仍在写入侧掩码（HrMasks.salary，R49），与本裁决不冲突。
  */
 public interface HrSalaryHistoryApplicationService {
 

@@ -99,7 +99,7 @@ public class HrOnboardingRepositoryImpl implements HrOnboardingRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -107,6 +107,7 @@ public class HrOnboardingRepositoryImpl implements HrOnboardingRepository {
         wrapper.in(HrOnboarding::getId, ids)
                 .eq(HrOnboarding::getDelFlag, NOT_DELETED)
                 .set(HrOnboarding::getDelFlag, DELETED)
+                .set(HrOnboarding::getUpdateBy, operator)
                 .set(HrOnboarding::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

@@ -122,7 +122,7 @@ public class HrHeadcountApplicationServiceImpl implements HrHeadcountApplication
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的编制记录");
         }
-        headcountRepository.deleteByIds(ids);
+        headcountRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrHeadcount requireExists(Long id) {

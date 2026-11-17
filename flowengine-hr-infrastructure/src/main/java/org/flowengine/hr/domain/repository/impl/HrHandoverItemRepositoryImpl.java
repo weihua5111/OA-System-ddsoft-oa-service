@@ -85,7 +85,7 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -93,6 +93,7 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
         wrapper.in(HrHandoverItem::getId, ids)
                 .eq(HrHandoverItem::getDelFlag, NOT_DELETED)
                 .set(HrHandoverItem::getDelFlag, DELETED)
+                .set(HrHandoverItem::getUpdateBy, operator)
                 .set(HrHandoverItem::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

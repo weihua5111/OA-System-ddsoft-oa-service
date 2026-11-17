@@ -118,7 +118,7 @@ public class HrJobLevelApplicationServiceImpl implements HrJobLevelApplicationSe
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的职级");
         }
-        jobLevelRepository.deleteByIds(ids);
+        jobLevelRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrJobLevel requireExists(Long id) {

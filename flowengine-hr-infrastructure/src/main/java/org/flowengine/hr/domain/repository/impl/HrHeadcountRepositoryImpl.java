@@ -85,7 +85,7 @@ public class HrHeadcountRepositoryImpl implements HrHeadcountRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -93,6 +93,7 @@ public class HrHeadcountRepositoryImpl implements HrHeadcountRepository {
         wrapper.in(HrHeadcount::getId, ids)
                 .eq(HrHeadcount::getDelFlag, NOT_DELETED)
                 .set(HrHeadcount::getDelFlag, DELETED)
+                .set(HrHeadcount::getUpdateBy, operator)
                 .set(HrHeadcount::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

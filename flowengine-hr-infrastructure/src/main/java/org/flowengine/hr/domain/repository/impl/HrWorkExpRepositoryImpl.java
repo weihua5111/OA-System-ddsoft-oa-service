@@ -87,7 +87,7 @@ public class HrWorkExpRepositoryImpl implements HrWorkExpRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -95,6 +95,7 @@ public class HrWorkExpRepositoryImpl implements HrWorkExpRepository {
         wrapper.in(HrWorkExp::getId, ids)
                 .eq(HrWorkExp::getDelFlag, NOT_DELETED)
                 .set(HrWorkExp::getDelFlag, DELETED)
+                .set(HrWorkExp::getUpdateBy, operator)
                 .set(HrWorkExp::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

@@ -125,7 +125,7 @@ public class HrTalentApplicationServiceImpl implements HrTalentApplicationServic
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的人才");
         }
-        talentRepository.deleteByIds(ids);
+        talentRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrTalent requireExists(Long id) {

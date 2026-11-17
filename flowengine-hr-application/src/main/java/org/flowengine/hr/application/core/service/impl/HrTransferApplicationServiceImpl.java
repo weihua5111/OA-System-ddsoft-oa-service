@@ -122,7 +122,7 @@ public class HrTransferApplicationServiceImpl implements HrTransferApplicationSe
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的异动单");
         }
-        transferRepository.deleteByIds(ids);
+        transferRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrTransfer requireExists(Long id) {

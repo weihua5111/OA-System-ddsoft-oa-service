@@ -84,7 +84,7 @@ public class HrReminderRuleRepositoryImpl implements HrReminderRuleRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -92,6 +92,7 @@ public class HrReminderRuleRepositoryImpl implements HrReminderRuleRepository {
         wrapper.in(HrReminderRule::getId, ids)
                 .eq(HrReminderRule::getDelFlag, NOT_DELETED)
                 .set(HrReminderRule::getDelFlag, DELETED)
+                .set(HrReminderRule::getUpdateBy, operator)
                 .set(HrReminderRule::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

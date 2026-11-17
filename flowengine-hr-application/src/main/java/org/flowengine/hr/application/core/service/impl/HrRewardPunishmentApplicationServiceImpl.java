@@ -137,7 +137,7 @@ public class HrRewardPunishmentApplicationServiceImpl implements HrRewardPunishm
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的奖惩记录");
         }
-        rewardPunishmentRepository.deleteByIds(ids);
+        rewardPunishmentRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrRewardPunishment requireExists(Long id) {

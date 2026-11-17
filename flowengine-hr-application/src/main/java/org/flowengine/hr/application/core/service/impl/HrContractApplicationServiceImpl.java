@@ -152,7 +152,7 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的合同");
         }
-        contractRepository.deleteByIds(ids);
+        contractRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrContract requireExists(Long id) {

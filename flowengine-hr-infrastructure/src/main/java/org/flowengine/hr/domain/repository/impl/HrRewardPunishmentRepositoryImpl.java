@@ -94,7 +94,7 @@ public class HrRewardPunishmentRepositoryImpl implements HrRewardPunishmentRepos
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -102,6 +102,7 @@ public class HrRewardPunishmentRepositoryImpl implements HrRewardPunishmentRepos
         wrapper.in(HrRewardPunishment::getId, ids)
                 .eq(HrRewardPunishment::getDelFlag, NOT_DELETED)
                 .set(HrRewardPunishment::getDelFlag, DELETED)
+                .set(HrRewardPunishment::getUpdateBy, operator)
                 .set(HrRewardPunishment::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

@@ -109,7 +109,7 @@ public class HrBlacklistApplicationServiceImpl implements HrBlacklistApplication
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的黑名单记录");
         }
-        blacklistRepository.deleteByIds(ids);
+        blacklistRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrBlacklist requireExists(Long id) {

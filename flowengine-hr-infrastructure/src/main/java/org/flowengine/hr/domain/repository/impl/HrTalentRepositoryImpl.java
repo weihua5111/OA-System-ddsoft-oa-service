@@ -87,7 +87,7 @@ public class HrTalentRepositoryImpl implements HrTalentRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -95,6 +95,7 @@ public class HrTalentRepositoryImpl implements HrTalentRepository {
         wrapper.in(HrTalent::getId, ids)
                 .eq(HrTalent::getDelFlag, NOT_DELETED)
                 .set(HrTalent::getDelFlag, DELETED)
+                .set(HrTalent::getUpdateBy, operator)
                 .set(HrTalent::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

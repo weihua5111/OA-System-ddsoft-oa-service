@@ -131,7 +131,7 @@ public class HrOffboardingApplicationServiceImpl implements HrOffboardingApplica
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的离职单");
         }
-        offboardingRepository.deleteByIds(ids);
+        offboardingRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrOffboarding requireExists(Long id) {

@@ -92,7 +92,7 @@ public class HrRegularizationRepositoryImpl implements HrRegularizationRepositor
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -100,6 +100,7 @@ public class HrRegularizationRepositoryImpl implements HrRegularizationRepositor
         wrapper.in(HrRegularization::getId, ids)
                 .eq(HrRegularization::getDelFlag, NOT_DELETED)
                 .set(HrRegularization::getDelFlag, DELETED)
+                .set(HrRegularization::getUpdateBy, operator)
                 .set(HrRegularization::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

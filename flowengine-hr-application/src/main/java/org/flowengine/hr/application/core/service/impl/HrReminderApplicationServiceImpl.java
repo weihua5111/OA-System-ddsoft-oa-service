@@ -123,7 +123,7 @@ public class HrReminderApplicationServiceImpl implements HrReminderApplicationSe
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的提醒");
         }
-        reminderRepository.deleteByIds(ids);
+        reminderRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrReminder requireExists(Long id) {

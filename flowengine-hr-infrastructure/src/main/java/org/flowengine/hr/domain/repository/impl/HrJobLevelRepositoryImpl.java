@@ -86,7 +86,7 @@ public class HrJobLevelRepositoryImpl implements HrJobLevelRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -94,6 +94,7 @@ public class HrJobLevelRepositoryImpl implements HrJobLevelRepository {
         wrapper.in(HrJobLevel::getId, ids)
                 .eq(HrJobLevel::getDelFlag, NOT_DELETED)
                 .set(HrJobLevel::getDelFlag, DELETED)
+                .set(HrJobLevel::getUpdateBy, operator)
                 .set(HrJobLevel::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

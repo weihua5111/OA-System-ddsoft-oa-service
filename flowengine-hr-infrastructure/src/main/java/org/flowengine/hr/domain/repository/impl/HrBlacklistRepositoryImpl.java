@@ -85,7 +85,7 @@ public class HrBlacklistRepositoryImpl implements HrBlacklistRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -93,6 +93,7 @@ public class HrBlacklistRepositoryImpl implements HrBlacklistRepository {
         wrapper.in(HrBlacklist::getId, ids)
                 .eq(HrBlacklist::getDelFlag, NOT_DELETED)
                 .set(HrBlacklist::getDelFlag, DELETED)
+                .set(HrBlacklist::getUpdateBy, operator)
                 .set(HrBlacklist::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

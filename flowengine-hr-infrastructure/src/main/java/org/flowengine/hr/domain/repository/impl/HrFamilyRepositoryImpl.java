@@ -86,7 +86,7 @@ public class HrFamilyRepositoryImpl implements HrFamilyRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -94,6 +94,7 @@ public class HrFamilyRepositoryImpl implements HrFamilyRepository {
         wrapper.in(HrFamily::getId, ids)
                 .eq(HrFamily::getDelFlag, NOT_DELETED)
                 .set(HrFamily::getDelFlag, DELETED)
+                .set(HrFamily::getUpdateBy, operator)
                 .set(HrFamily::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

@@ -130,7 +130,7 @@ public class HrEducationApplicationServiceImpl implements HrEducationApplication
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的教育经历");
         }
-        educationRepository.deleteByIds(ids);
+        educationRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrEducation requireExists(Long id) {

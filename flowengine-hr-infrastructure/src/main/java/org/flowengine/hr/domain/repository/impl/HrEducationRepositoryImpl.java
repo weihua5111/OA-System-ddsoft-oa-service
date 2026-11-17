@@ -87,7 +87,7 @@ public class HrEducationRepositoryImpl implements HrEducationRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -95,6 +95,7 @@ public class HrEducationRepositoryImpl implements HrEducationRepository {
         wrapper.in(HrEducation::getId, ids)
                 .eq(HrEducation::getDelFlag, NOT_DELETED)
                 .set(HrEducation::getDelFlag, DELETED)
+                .set(HrEducation::getUpdateBy, operator)
                 .set(HrEducation::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

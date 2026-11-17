@@ -88,7 +88,7 @@ public class HrCertificateRepositoryImpl implements HrCertificateRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -96,6 +96,7 @@ public class HrCertificateRepositoryImpl implements HrCertificateRepository {
         wrapper.in(HrCertificate::getId, ids)
                 .eq(HrCertificate::getDelFlag, NOT_DELETED)
                 .set(HrCertificate::getDelFlag, DELETED)
+                .set(HrCertificate::getUpdateBy, operator)
                 .set(HrCertificate::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }

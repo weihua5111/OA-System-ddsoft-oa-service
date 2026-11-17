@@ -123,7 +123,7 @@ public class HrRegularizationApplicationServiceImpl implements HrRegularizationA
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的转正单");
         }
-        regularizationRepository.deleteByIds(ids);
+        regularizationRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrRegularization requireExists(Long id) {

@@ -129,7 +129,7 @@ public class HrWorkExpApplicationServiceImpl implements HrWorkExpApplicationServ
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的工作经历");
         }
-        workExpRepository.deleteByIds(ids);
+        workExpRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrWorkExp requireExists(Long id) {

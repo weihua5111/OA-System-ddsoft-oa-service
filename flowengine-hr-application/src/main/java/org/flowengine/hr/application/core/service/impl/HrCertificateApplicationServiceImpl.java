@@ -134,7 +134,7 @@ public class HrCertificateApplicationServiceImpl implements HrCertificateApplica
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的证照");
         }
-        certificateRepository.deleteByIds(ids);
+        certificateRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrCertificate requireExists(Long id) {

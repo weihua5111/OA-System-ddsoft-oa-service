@@ -154,7 +154,7 @@ public class HrOnboardingApplicationServiceImpl implements HrOnboardingApplicati
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的入职单");
         }
-        onboardingRepository.deleteByIds(ids);
+        onboardingRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrOnboarding requireExists(Long id) {

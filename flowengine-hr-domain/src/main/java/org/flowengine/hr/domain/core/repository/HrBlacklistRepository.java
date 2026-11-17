@@ -27,6 +27,6 @@ public interface HrBlacklistRepository {
     /** 整行更新（显式 revision 乐观锁，业务列全量 SET），返回影响行数：0 表示版本冲突或已删除 */
     int updateById(HrBlacklist entity);
 
-    /** 批量逻辑删除（显式 UPDATE del_flag），返回影响行数 */
-    int deleteByIds(List<Long> ids);
+    /** 批量逻辑删除（显式 UPDATE del_flag，update_by 记录操作人 operator；20261117-chenweihua 审查 T3 Minor#5），返回影响行数 */
+    int deleteByIds(List<Long> ids, String operator);
 }

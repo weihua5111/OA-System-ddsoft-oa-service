@@ -114,7 +114,7 @@ public class HrFamilyApplicationServiceImpl implements HrFamilyApplicationServic
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的家庭成员");
         }
-        familyRepository.deleteByIds(ids);
+        familyRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
     private HrFamily requireExists(Long id) {

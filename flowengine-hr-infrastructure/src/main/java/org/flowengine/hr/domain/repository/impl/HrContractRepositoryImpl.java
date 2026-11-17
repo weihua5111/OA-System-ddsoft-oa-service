@@ -96,7 +96,7 @@ public class HrContractRepositoryImpl implements HrContractRepository {
     }
 
     @Override
-    public int deleteByIds(List<Long> ids) {
+    public int deleteByIds(List<Long> ids, String operator) {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
@@ -104,6 +104,7 @@ public class HrContractRepositoryImpl implements HrContractRepository {
         wrapper.in(HrContract::getId, ids)
                 .eq(HrContract::getDelFlag, NOT_DELETED)
                 .set(HrContract::getDelFlag, DELETED)
+                .set(HrContract::getUpdateBy, operator)
                 .set(HrContract::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
