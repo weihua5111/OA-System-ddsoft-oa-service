@@ -1364,6 +1364,141 @@ public class MenuCompatController {
         return R.ok(result);
     }
 
+    /**
+     * 20261118-chenweihua：菜单访问校验（非密码类）。
+     *
+     * 语义（verify_type 值域与前端 VerifyType 枚举一致）：
+     * <ul>
+     *   <li>0 → 无需验证，直接放行；</li>
+     *   <li>1 → 需口令，needPassword=true，由 {@code /menu/verify/pwd} 校验；</li>
+     *   <li>2 → 手机验证：短信通道未开通，按不放行处理并给出明确提示；</li>
+     *   <li>3/4/5 → 当前登录用户的用户/部门/角色是否落在 {@code sys_menu_extend} 的准入名单内。</li>
+     * </ul>
+     *
+     * 超管（userId=1）一律放行，避免把管理员自己锁在菜单外，与平台其余权限判定口径一致。
+     */
+    @GetMapping("/menu/verify/access")
+    @SaCheckLogin
+    public R<Map<String, Object>> checkMenuAccess(@RequestParam("menuId") String menuIdStr) {
+        Long menuId = parseId(menuIdStr);
+        Integer verifyType = resolveVerifyType(menuId);
+        log.debug("[CompatAPI] GET /sys/menu/verify/access called, menuId={}, verifyType={}", menuId, verifyType);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("menuId", menuId);
+        result.put("verifyType", verifyType);
+
+        if (verifyType == 0 || verifyType == 1) {
+            result.put("verified", true);
+            result.put("needPassword", verifyType == 1);
+            return R.ok(result);
+        }
+
+        boolean verified = matchesAccessList(menuId, verifyType);
+        result.put("verified", verified);
+        result.put("needPassword", false);
+        if (!verified) {
+            result.put("message", verifyType == 2 ? "手机验证未开通，请联系管理员" : "无权访问该菜单");
+        }
+        return R.ok(result);
+    }
+
+    /** 按名单判定准入：3=用户、4=部门、5=角色；其余类型没有校验源一律不放行 */
+    private boolean matchesAccessList(Long menuId, Integer verifyType) {
+        Long userId = currentUserId();
+        if (userId == null) {
+            return false;
+        }
+        if (LoginHelper.isSuperAdmin(userId)) {
+            return true;
+        }
+        SysMenuExtend extend = findMenuExtend(menuId);
+        if (extend == null) {
+            return false;
+        }
+        if (verifyType == 3) {
+            return containsId(extend.getVerifyUserIds(), userId);
+        }
+        if (verifyType == 4) {
+            Long deptId = currentDeptId(userId);
+            return deptId != null && containsId(extend.getVerifyDeptIds(), deptId);
+        }
+        if (verifyType == 5) {
+            for (Long roleId : currentRoleIds(userId)) {
+                if (containsId(extend.getVerifyRoleIds(), roleId)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** 判断逗号分隔的 ID 名单里是否包含指定 ID；空名单/空 ID 一律不匹配 */
+    private boolean containsId(String csv, Long id) {
+        if (csv == null || id == null) {
+            return false;
+        }
+        String target = String.valueOf(id);
+        for (String part : csv.split(",")) {
+            if (target.equals(part.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Long currentUserId() {
+        try {
+            return LoginHelper.getUserId();
+        } catch (Exception e) {
+            log.warn("[CompatAPI] 读取当前登录用户失败", e);
+            return null;
+        }
+    }
+
+    /** 当前用户部门：优先会话里的 deptId，历史 token 没有该 extra 时回查 sys_user */
+    private Long currentDeptId(Long userId) {
+        try {
+            Long deptId = LoginHelper.getDeptId();
+            if (deptId != null) {
+                return deptId;
+            }
+        } catch (Exception ignored) {
+            // 走下面的 DB 兜底，不放大故障
+        }
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT dept_id FROM sys_user WHERE user_id = ?", userId);
+            if (!rows.isEmpty()) {
+                Object value = rows.get(0).get("dept_id");
+                if (value instanceof Number number) {
+                    return number.longValue();
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[CompatAPI] 读取当前用户部门失败, userId={}", userId, e);
+        }
+        return null;
+    }
+
+    /** 当前用户角色 ID 集合（关联表 sys_user_role(user_id, role_id)）；查询失败按“无角色”处理 */
+    private List<Long> currentRoleIds(Long userId) {
+        List<Long> roleIds = new ArrayList<>();
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT role_id FROM sys_user_role WHERE user_id = ?", userId);
+            for (Map<String, Object> row : rows) {
+                Object value = row.get("role_id");
+                if (value instanceof Number number) {
+                    roleIds.add(number.longValue());
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[CompatAPI] 读取当前用户角色失败, userId={}", userId, e);
+        }
+        return roleIds;
+    }
+
     /** 读取菜单访问验证类型；无配置/异常一律按 0（无需验证）处理，不影响菜单打开 */
     private Integer resolveVerifyType(Long menuId) {
         SysMenuExtend extend = findMenuExtend(menuId);
