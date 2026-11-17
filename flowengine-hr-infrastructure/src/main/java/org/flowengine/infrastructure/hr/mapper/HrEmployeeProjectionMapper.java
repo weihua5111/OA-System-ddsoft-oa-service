@@ -23,6 +23,10 @@ import java.util.List;
  * 员工状态真源是 sys_user.status（sys_user_extension 实表无 employee_status 列）。
  * extension.user_id 无唯一约束（实测仅普通索引），join 以 max(id) 收敛单行，
  * 防止脏数据导致花名册行翻倍 / detail selectOne 抛 TooManyResultsException。
+ *
+ * <p>20261117-chenweihua：注解 SQL 被 MyBatis 当 XML 片段解析，比较运算符禁用裸 &lt;（如 &lt;&gt;）——
+ * 启动期 SAXParseException 直接炸 mapper 注册（实测崩溃），不等值一律 !=（PG 等价）；
+ * 回归守卫见 HrMapperAnnotationSqlXmlTest。
  */
 @Mapper
 public interface HrEmployeeProjectionMapper {
@@ -110,7 +114,7 @@ public interface HrEmployeeProjectionMapper {
                COALESCE(
                    (SELECT ed.degree FROM hr_education ed
                      WHERE ed.user_id = u.user_id AND ed.del_flag = '0'
-                       AND ed.degree IS NOT NULL AND ed.degree <> ''
+                       AND ed.degree IS NOT NULL AND ed.degree != ''
                      ORDER BY CASE ed.degree WHEN '博士' THEN 1 WHEN '硕士' THEN 2 WHEN '本科' THEN 3 WHEN '大专' THEN 4 ELSE 5 END,
                               ed.end_date DESC NULLS LAST, ed.id DESC LIMIT 1),
                    u.education) AS education,
