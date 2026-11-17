@@ -3,8 +3,8 @@ package org.flowengine.admin.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.dto.SysMenuSaveDTO;
-import org.flowengine.admin.domain.entity.SysMenuEntity;
-import org.flowengine.admin.infrastructure.mapper.SysMenuMapper;
+import org.flowengine.system.menu.domain.SysMenuEntity;
+import org.flowengine.system.menu.mapper.SysMenuMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

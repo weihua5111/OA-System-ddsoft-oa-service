@@ -28,6 +28,15 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-application</artifactId>
         </dependency>
+        <!--
+            20261117-chenweihua：菜单域（sys_menu/_type/_extend/_type_config）实现已迁入
+            flowengine-system 的 org.flowengine.system.menu 包，对外路径保持不变，
+            admin 侧仅保留 Controller 与业务引用，故显式声明该依赖。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-system</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-result</artifactId>

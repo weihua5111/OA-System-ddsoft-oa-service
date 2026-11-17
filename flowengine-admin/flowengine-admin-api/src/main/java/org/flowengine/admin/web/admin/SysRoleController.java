@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.dto.SysRoleSaveDTO;
 import org.flowengine.admin.application.service.SysRoleApplicationService;
-import org.flowengine.admin.domain.entity.SysMenuEntity;
+import org.flowengine.system.menu.domain.SysMenuEntity;
 import org.flowengine.admin.domain.entity.SysRoleEntity;
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;

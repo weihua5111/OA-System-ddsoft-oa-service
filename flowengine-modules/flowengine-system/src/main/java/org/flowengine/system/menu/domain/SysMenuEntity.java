@@ -1,4 +1,4 @@
-package org.flowengine.admin.domain.entity;
+package org.flowengine.system.menu.domain;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;

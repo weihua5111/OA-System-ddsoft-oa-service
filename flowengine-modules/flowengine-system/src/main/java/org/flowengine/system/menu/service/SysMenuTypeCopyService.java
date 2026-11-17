@@ -1,13 +1,13 @@
-package org.flowengine.admin.application.service;
+package org.flowengine.system.menu.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.admin.domain.entity.SysMenuEntity;
-import org.flowengine.admin.domain.entity.SysMenuExtend;
-import org.flowengine.admin.domain.entity.SysMenuType;
-import org.flowengine.admin.infrastructure.mapper.SysMenuExtendMapper;
-import org.flowengine.admin.infrastructure.mapper.SysMenuTypeMapper;
-import org.flowengine.admin.infrastructure.mapper.SysMenuMapper;
+import org.flowengine.system.menu.domain.SysMenuEntity;
+import org.flowengine.system.menu.domain.SysMenuExtend;
+import org.flowengine.system.menu.domain.SysMenuType;
+import org.flowengine.system.menu.mapper.SysMenuExtendMapper;
+import org.flowengine.system.menu.mapper.SysMenuTypeMapper;
+import org.flowengine.system.menu.mapper.SysMenuMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

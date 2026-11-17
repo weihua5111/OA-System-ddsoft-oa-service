@@ -1,4 +1,4 @@
-package org.flowengine.admin.web.admin;
+package org.flowengine.system.menu.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;

@@ -2,8 +2,8 @@ package org.flowengine.admin.application.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.admin.domain.entity.SysMenuExtend;
-import org.flowengine.admin.infrastructure.mapper.SysMenuExtendMapper;
+import org.flowengine.system.menu.domain.SysMenuExtend;
+import org.flowengine.system.menu.mapper.SysMenuExtendMapper;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

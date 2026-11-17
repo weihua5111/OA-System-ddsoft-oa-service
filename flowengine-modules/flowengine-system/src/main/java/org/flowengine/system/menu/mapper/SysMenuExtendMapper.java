@@ -1,9 +1,9 @@
-package org.flowengine.admin.infrastructure.mapper;
+package org.flowengine.system.menu.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.flowengine.admin.domain.entity.SysMenuExtend;
+import org.flowengine.system.menu.domain.SysMenuExtend;
 
 import java.util.List;
 

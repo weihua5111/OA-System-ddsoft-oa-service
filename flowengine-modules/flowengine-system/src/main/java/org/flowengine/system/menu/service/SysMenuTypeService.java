@@ -1,6 +1,6 @@
-package org.flowengine.admin.application.service;
+package org.flowengine.system.menu.service;
 
-import org.flowengine.admin.domain.entity.SysMenuType;
+import org.flowengine.system.menu.domain.SysMenuType;
 
 import java.util.List;
 

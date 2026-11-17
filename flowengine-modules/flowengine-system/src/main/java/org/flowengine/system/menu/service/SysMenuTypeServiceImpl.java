@@ -1,11 +1,11 @@
-package org.flowengine.admin.application.service.impl;
+package org.flowengine.system.menu.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.admin.application.service.SysMenuTypeService;
-import org.flowengine.admin.domain.entity.SysMenuType;
-import org.flowengine.admin.infrastructure.mapper.SysMenuTypeMapper;
+import org.flowengine.system.menu.service.SysMenuTypeService;
+import org.flowengine.system.menu.domain.SysMenuType;
+import org.flowengine.system.menu.mapper.SysMenuTypeMapper;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

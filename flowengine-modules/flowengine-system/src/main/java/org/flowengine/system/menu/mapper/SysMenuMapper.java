@@ -1,8 +1,8 @@
-package org.flowengine.admin.infrastructure.mapper;
+package org.flowengine.system.menu.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.flowengine.admin.domain.entity.SysMenuEntity;
+import org.flowengine.system.menu.domain.SysMenuEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;

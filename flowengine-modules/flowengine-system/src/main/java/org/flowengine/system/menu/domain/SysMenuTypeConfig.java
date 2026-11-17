@@ -1,4 +1,4 @@
-package org.flowengine.admin.domain.entity;
+package org.flowengine.system.menu.domain;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;

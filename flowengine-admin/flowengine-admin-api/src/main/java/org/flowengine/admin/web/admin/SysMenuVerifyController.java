@@ -10,8 +10,8 @@ import org.flowengine.admin.application.dto.SysMenuExtendSaveDTO;
 import org.flowengine.admin.application.dto.SysMenuVerifyDTO;
 import org.flowengine.admin.application.service.SysMenuVerifyService;
 import org.flowengine.admin.application.vo.SysMenuVerifyResultVO;
-import org.flowengine.admin.domain.entity.SysMenuExtend;
-import org.flowengine.admin.infrastructure.mapper.SysMenuExtendMapper;
+import org.flowengine.system.menu.domain.SysMenuExtend;
+import org.flowengine.system.menu.mapper.SysMenuExtendMapper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

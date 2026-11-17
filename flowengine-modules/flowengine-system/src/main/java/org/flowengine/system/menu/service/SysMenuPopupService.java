@@ -1,12 +1,12 @@
-package org.flowengine.admin.application.service;
+package org.flowengine.system.menu.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.admin.domain.entity.SysMenuExtend;
-import org.flowengine.admin.infrastructure.mapper.SysMenuExtendMapper;
-import org.flowengine.admin.infrastructure.mapper.SysMenuPopupStatMapper;
+import org.flowengine.system.menu.domain.SysMenuExtend;
+import org.flowengine.system.menu.mapper.SysMenuExtendMapper;
+import org.flowengine.system.menu.mapper.SysMenuPopupStatMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

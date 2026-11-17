@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.dto.SysMenuSaveDTO;
 import org.flowengine.admin.application.service.SysMenuApplicationService;
-import org.flowengine.admin.domain.entity.SysMenuEntity;
+import org.flowengine.system.menu.domain.SysMenuEntity;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;
