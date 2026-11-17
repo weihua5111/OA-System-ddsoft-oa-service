@@ -159,28 +159,4 @@ public class SysMenuTypeServiceImpl implements SysMenuTypeService {
         log.info("[setDefault] Update result: affected rows={}", updateCount);
         return updateCount > 0;
     }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = "sysMenuType", allEntries = true)
-    public Long copyMenuType(Long sourceId, String newName) {
-        SysMenuType sourceType = sysMenuTypeMapper.selectById(sourceId);
-        if (sourceType == null) {
-            return null;
-        }
-
-        SysMenuType newType = new SysMenuType();
-        newType.setName(newName);
-        newType.setCode(null);
-        newType.setStatus("1");
-        newType.setIsDefault("0");
-        newType.setCreateBy(sourceType.getCreateBy());
-        newType.setOrderNum(sourceType.getOrderNum());
-        newType.setDescription(sourceType.getDescription());
-        newType.setColor(sourceType.getColor());
-        newType.setIconPath(sourceType.getIconPath());
-        sysMenuTypeMapper.insert(newType);
-
-        return newType.getId();
-    }
 }

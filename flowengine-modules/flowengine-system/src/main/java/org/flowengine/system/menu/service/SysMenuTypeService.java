@@ -75,9 +75,4 @@ public interface SysMenuTypeService {
      * 设置默认菜单类型
      */
     boolean setDefault(Long id);
-
-    /**
-     * 复制菜单类型
-     */
-    Long copyMenuType(Long sourceId, String newName);
 }

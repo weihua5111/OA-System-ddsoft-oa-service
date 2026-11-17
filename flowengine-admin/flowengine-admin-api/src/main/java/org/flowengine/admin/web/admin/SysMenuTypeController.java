@@ -145,19 +145,6 @@ public class SysMenuTypeController {
     }
 
     /**
-     * 复制菜单类型
-     */
-    @SaCheckPermission("system:menu:add")
-    @PostMapping("/copy/{typeId}")
-    public R<Long> copyMenuType(@PathVariable Long typeId, @RequestParam String newName) {
-        Long newTypeId = menuTypeService.copyMenuType(typeId, newName);
-        if (newTypeId == null) {
-            return R.fail("复制菜单类型失败，原始类型不存在");
-        }
-        return R.ok(newTypeId);
-    }
-
-    /**
      * 统一响应转换
      */
     private R<Void> toAjax(boolean result) {
