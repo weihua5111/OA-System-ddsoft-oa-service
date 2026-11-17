@@ -32,7 +32,9 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -46,14 +48,17 @@ import java.util.regex.Pattern;
  * holidays 缺省空数组（演示态无法定节假日日历，后台日历接入预留）。
  *
  * <p>日汇总 upsert by (userId,workDate) 保留行 id（R39，审查 Issue5 承接）：selectByUserDate 存在则
- * update 否则 insert。并发窗口已根治（20261117-chenweihua B1-T6）：V20261117_06 补部分唯一索引
+ * update 否则 insert。写侧并发窗口防御（20261117-chenweihua B1-T6）：V20261117_06 补部分唯一索引
  * uk_hr_att_daily_user_date (user_id,work_date) WHERE del_flag='0'——两事务同时重算同人同日时
- * 后到插入撞唯一冲突整体回滚，不再产生孤行；服务层 upsert 保留作双保险（先查后写命中即原位更新），
- * selectByUserDate 的 id 倒序 tie-breaker 保留作确定性防御（建索引前已核实无重复行）。
+ * 后到插入撞唯一冲突整体回滚；服务层 upsert 保留作双保险（先查后写命中即原位更新），
+ * selectByUserDate 的 id 倒序 tie-breaker 保留作确定性防御。索引未落地环境/存量数据仍可能有
+ * 同 workDate 孤行，不得假设孤行不存在——读侧自行去重（见下月报刷新）。
  *
  * <p>月报刷新：在职员工（regular/probation）×aggregateDaily(该人该月日汇总)，overtimeHours 从
  * 已生效加班单据按 payHours 回填（aggregateDaily 恒 0，T2 交接）；锁定行跳过（TC-ATT-09）；
  * 无日汇总且无既有月报不臆造零行；upsert 保留行 id。派生投影不写变更台账（留痕在源头写入）。
+ * 月报读侧按 workDate 去重保留最新行（最大 id），孤行不被消费（B1-T5 修复轮 R1 Important-1：
+ * 防孤行翻倍 shouldDays/actualDays/leaveHours 放大 P2 薪酬输入后被 lock 冻结）。
  */
 @Service("attendanceAggregateService")
 @RequiredArgsConstructor
@@ -173,7 +178,13 @@ public class AttendanceAggregateServiceImpl implements AttendanceAggregateServic
                 if (dailyRows.isEmpty() && existing == null) {
                     continue;
                 }
-                MonthlyAggregate agg = AttendanceRules.aggregateDaily(dailyRows);
+                // 孤行防御（B1-T5 修复轮 R1 Important-1）：查询按 workDate,id 升序，LinkedHashMap
+                // 同键覆盖即保留最大 id 最新行——并发双插/存量孤行不被月报消费，防薪酬输入翻倍
+                Map<LocalDate, HrAttendanceDaily> latestByDate = new LinkedHashMap<>();
+                for (HrAttendanceDaily dailyRow : dailyRows) {
+                    latestByDate.put(dailyRow.getWorkDate(), dailyRow);
+                }
+                MonthlyAggregate agg = AttendanceRules.aggregateDaily(new ArrayList<>(latestByDate.values()));
                 double overtimeHours = overtimePayHoursOf(emp.getUserId(), month);
                 if (existing != null) {
                     applyAggregate(existing, agg, overtimeHours);

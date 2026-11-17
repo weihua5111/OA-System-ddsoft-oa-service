@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * 假期余额应用服务接口（资源 leaveBalance）。
  * 20261117-chenweihua：员工×类型×年度唯一（DB 部分唯一索引 + 服务层前置中文提示）；
- * quota/used/frozen 调整必 append leaveBalanceLog（前后值/原因/操作人落 remark，简报留痕纪律）；
- * freeze/unfreeze 写路径 T5 建，本任务调整端点留痕即可；归属三元组创建后不可迁移。
+ * 通用 CRUD 无副作用；流水由调用方成对写（前端后台态）或专用联动端点原子写
+ * （对齐实现与 Controller 口径，B1-T5 修复轮 R1 Minor-2）；归属三元组创建后不可迁移。
  */
 public interface HrLeaveBalanceApplicationService {
 
@@ -21,10 +21,10 @@ public interface HrLeaveBalanceApplicationService {
     /** 详情，不存在抛「假期余额不存在或已删除」 */
     HrLeaveBalance detail(Long id);
 
-    /** 新增（同人同类型同年重复拒绝；quota&gt;0 记 grant 流水），返回主键 */
+    /** 新增（同人同类型同年重复拒绝；纯 CRUD 不写流水，留痕归调用方），返回主键 */
     Long create(HrLeaveBalanceCmd cmd);
 
-    /** 修改（乐观锁：revision 必带；quota/used/frozen 逐字段差额留痕） */
+    /** 修改（乐观锁：revision 必带；纯 CRUD 不写流水，留痕归调用方） */
     void update(HrLeaveBalanceCmd cmd);
 
     /** 批量逻辑删除 */

@@ -51,7 +51,8 @@ import static org.mockito.Mockito.when;
  * 加班计薪回填 backfillOvertimeHours）。对拍真源 attendance-effects.ts recalcDaily L368/
  * refreshMonthly L524/overtimePayHoursOf L530。钉住：upsert 存在 update 保留行 id/不存在 insert、
  * 锁定月拒重算（TC-ATT-09）、周末 rest、请假覆盖工时=窗口−覆盖、缺卡 missing 不计旷工、
- * 月报锁定跳过计数、离职不产生月报义务、无日汇总不臆造零行、加班 payHours 倍率聚合归属起始月。
+ * 月报锁定跳过计数、离职不产生月报义务、无日汇总不臆造零行、加班 payHours 倍率聚合归属起始月、
+ * 同 workDate 孤行月报只计最新行不翻倍（B1-T5 修复轮 R1 Important-1）。
  * 替身值可辨识：USER=777、日汇总行 id=91、月报行 id=92、班次 id=41、操作人 9001。
  */
 @ExtendWith(MockitoExtension.class)
@@ -107,10 +108,11 @@ class AttendanceAggregateServiceImplTest {
         return rec;
     }
 
-    private HrAttendanceDaily daily(Long id, String status, double workHours) {
+    private HrAttendanceDaily daily(Long id, LocalDate workDate, String status, double workHours) {
         HrAttendanceDaily row = new HrAttendanceDaily();
         row.setId(id);
         row.setUserId(USER);
+        row.setWorkDate(workDate);
         row.setStatus(status);
         row.setWorkHours(BigDecimal.valueOf(workHours));
         return row;
@@ -181,7 +183,7 @@ class AttendanceAggregateServiceImplTest {
         try (MockedStatic<LoginHelper> ignored = login()) {
             stubRecalcContext(WORKDAY);
             stubPunches(WORKDAY, punch(WORKDAY.atTime(9, 0)), punch(WORKDAY.atTime(18, 0)));
-            HrAttendanceDaily existing = daily(91L, "absent", 0);
+            HrAttendanceDaily existing = daily(91L, WORKDAY, "absent", 0);
             when(dailyRepository.selectByUserDate(USER, WORKDAY)).thenReturn(existing);
             when(dailyRepository.updateById(existing)).thenReturn(1);
 
@@ -321,7 +323,7 @@ class AttendanceAggregateServiceImplTest {
             lockedRow.setLocked(true);
             when(monthlyRepository.selectByUserMonth(778L, MONTH)).thenReturn(lockedRow);
             when(dailyRepository.selectByUserDateRange(USER, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)))
-                    .thenReturn(List.of(daily(null, "normal", 8), daily(null, "leave", 4)));
+                    .thenReturn(List.of(daily(null, WORKDAY, "normal", 8), daily(null, WORKDAY.plusDays(1), "leave", 4)));
             // 工作日加班 2h → payHours 3（倍率 1.5）
             when(attRequestRepository.selectByUserKindStatus(USER, "overtime", "effected"))
                     .thenReturn(List.of(overtimeDoc(WORKDAY, 18, 20, false)));
@@ -358,7 +360,7 @@ class AttendanceAggregateServiceImplTest {
             when(monthlyRepository.selectByUserMonth(USER, MONTH)).thenReturn(existing);
             when(monthlyRepository.updateById(existing)).thenReturn(1);
             when(dailyRepository.selectByUserDateRange(USER, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)))
-                    .thenReturn(List.of(daily(null, "normal", 8)));
+                    .thenReturn(List.of(daily(null, WORKDAY, "normal", 8)));
             when(attRequestRepository.selectByUserKindStatus(USER, "overtime", "effected")).thenReturn(List.of());
 
             String msg = service.refreshMonthly(MONTH);
@@ -385,6 +387,30 @@ class AttendanceAggregateServiceImplTest {
             assertEquals("已刷新 0 人月报", service.refreshMonthly(MONTH));
             verify(monthlyRepository, never()).insert(any());
             verify(monthlyRepository, never()).updateById(any());
+        }
+    }
+
+    @Test
+    void 刷新_同workDate双行孤行_月报只计最新行不翻倍() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            when(employeeProjectionRepository.selectEmployeePage(1, 500, null, null, "0"))
+                    .thenReturn(PageResult.of(List.of(emp(USER, "regular")), 1, 1, 500));
+            when(monthlyRepository.selectByUserMonth(USER, MONTH)).thenReturn(null);
+            // 并发双插孤行场景（B1-T5 修复轮 R1 Important-1）：同 workDate 两行，查询按 workDate,id
+            // 升序返回——旧行 id=91（leave 0h→假 8h）在前，最新行 id=92（leave 4h→假 4h）在后
+            when(dailyRepository.selectByUserDateRange(USER, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)))
+                    .thenReturn(List.of(daily(91L, WORKDAY, "leave", 0), daily(92L, WORKDAY, "leave", 4)));
+            when(attRequestRepository.selectByUserKindStatus(USER, "overtime", "effected")).thenReturn(List.of());
+
+            assertEquals("已刷新 1 人月报", service.refreshMonthly(MONTH));
+
+            ArgumentCaptor<HrAttendanceMonthly> mc = ArgumentCaptor.forClass(HrAttendanceMonthly.class);
+            verify(monthlyRepository).insert(mc.capture());
+            HrAttendanceMonthly row = mc.getValue();
+            assertEquals(1.0, row.getShouldDays().doubleValue(), "同 workDate 去重只计 1 天，孤行不翻倍（翻倍=2）");
+            assertEquals(0.5, row.getActualDays().doubleValue(), "只计最新行 4h/8=0.5（计旧行=0，双计=0.5 但 shouldDays 已钉住）");
+            assertEquals(4.0, row.getLeaveHours().doubleValue(),
+                    "只计最新行假 4h（计旧行=8，双计=12）——防孤行放大 P2 薪酬输入后被 lock 冻结");
         }
     }
 
