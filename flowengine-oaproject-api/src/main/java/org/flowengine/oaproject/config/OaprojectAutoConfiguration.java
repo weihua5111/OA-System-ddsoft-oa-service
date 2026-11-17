@@ -37,7 +37,6 @@ public class OaprojectAutoConfiguration {
         "org.flowengine.oaproject.controller",
         "org.flowengine.oaproject.task.application.service",
         "org.flowengine.oaproject.meeting.application.service",
-        "org.flowengine.oaproject.controller.project.service",
         "org.flowengine.oaproject.worklist.application.service"
     })
     static class ControllerConfig {
