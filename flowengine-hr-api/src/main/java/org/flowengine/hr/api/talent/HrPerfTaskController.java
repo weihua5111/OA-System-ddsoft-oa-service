@@ -8,6 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.talent.cmd.HrPerfTaskCmd;
 import org.flowengine.hr.application.talent.query.HrPerfTaskQuery;
 import org.flowengine.hr.application.talent.service.HrPerfTaskApplicationService;
+import org.flowengine.hr.application.talent.service.PerfEffectService;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrPerfTask;
@@ -26,7 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
  * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:perf:* 3 码，T1 登记 menu_id 12443-12445）：
  * 读 hr:perf:view / 评分写 hr:perf:edit（task.vue 页面级 PERF_VIEW 守卫；自评/上级评/校准登记经通用 PUT
  * 按服务层状态门分支：pending→selfDone→managerDone→calibrated）。
- * confirm 结果确认（confirmed 联动）归 T5 confirmPerf 专用端点，本层不建（通用 update 服务层拒绝 confirmed）。
+ * confirm 结果确认（calibrated→confirmed 联动：系数/调薪建议/档案时间线/处分提示）归 T5
+ * PerfEffectService 专用端点（hr:perf:edit），通用 update 服务层拒绝 confirmed（无副作用红线）。
  * 出参实体透传（items JsonBlock 桥接实体已标注；契约无 createBy/createTime，Minor-4 不涉及本资源）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
@@ -37,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HrPerfTaskController {
 
     private final HrPerfTaskApplicationService perfTaskService;
+    private final PerfEffectService perfEffectService;
 
     @SaCheckPermission("hr:perf:view")
     @GetMapping("/list")
@@ -73,5 +76,12 @@ public class HrPerfTaskController {
     public R<Void> remove(@PathVariable String ids) {
         perfTaskService.remove(HrIds.parseList(ids));
         return R.ok();
+    }
+
+    /** 结果确认（calibrated→confirmed + 系数/调薪建议/档案时间线/处分提示，单事务幂等），hr:perf:edit */
+    @SaCheckPermission("hr:perf:edit")
+    @PostMapping("/{id}/confirm")
+    public R<PerfEffectService.ConfirmResult> confirm(@PathVariable String id) {
+        return R.ok(perfEffectService.confirm(HrIds.parse(id)));
     }
 }

@@ -53,12 +53,23 @@ public class HrTrainingPlanApplicationServiceImpl implements HrTrainingPlanAppli
             condition.setName(query.getName());
             condition.setStatus(query.getStatus());
         }
-        return trainingPlanRepository.selectPage(num, size, condition);
+        PageResult<HrTrainingPlan> result = trainingPlanRepository.selectPage(num, size, condition);
+        // 契约 null 归一（T4 跟踪③）：processInstanceId DB null → 出参 ''（审批预留恒空，照 B2 VO 口径）
+        result.getRows().forEach(this::normalizeContract);
+        return result;
     }
 
     @Override
     public HrTrainingPlan detail(Long id) {
-        return requireExists(id);
+        return normalizeContract(requireExists(id));
+    }
+
+    /** 契约 string 字段 null→'' 同型归一（只读新载实体出参处理，非共享缓存，不回写库） */
+    private HrTrainingPlan normalizeContract(HrTrainingPlan plan) {
+        if (plan.getProcessInstanceId() == null) {
+            plan.setProcessInstanceId("");
+        }
+        return plan;
     }
 
     @Override

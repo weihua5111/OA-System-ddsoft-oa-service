@@ -5,9 +5,11 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
+import org.flowengine.hr.application.core.support.HrPermissionGate;
 import org.flowengine.hr.application.talent.cmd.HrJobPostingCmd;
 import org.flowengine.hr.application.talent.query.HrJobPostingQuery;
 import org.flowengine.hr.application.talent.service.HrJobPostingApplicationService;
+import org.flowengine.hr.application.talent.vo.HrJobPostingVo;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrInterview;
 import org.flowengine.hr.domain.talent.entity.HrJobPosting;
@@ -29,8 +31,8 @@ import java.util.List;
  * create 置 open；通用 update 已关闭职位不可编辑（resolvePosting「已关闭职位不可编辑」），
  * pause/close 状态动作归 T5；remove 被面试或 Offer 引用禁删（removePosting 同口径）。
  *
- * <p>薪资掩码裁决（简报红线）：写入侧留痕掩码归 T5（本层不写 changeLog 无留痕可掩），
- * 展示门控 hr:payroll:salary:view 归 T4；本层薪资明文落库（numeric(12,2) 元/月）。
+ * <p>薪资掩码（R49，B3-T5）：list/detail 出参经 HrJobPostingVo 拷贝掩码（无 SALARY_VIEW →
+ * salaryMin/salaryMax null，禁改原实体）；create/update 携带薪资区间且无 SALARY_VIEW 拒。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
  */
 @Service("hrJobPostingApplicationService")
@@ -41,15 +43,17 @@ public class HrJobPostingApplicationServiceImpl implements HrJobPostingApplicati
     private final HrRecruitDemandRepository recruitDemandRepository;
     private final HrInterviewRepository interviewRepository;
     private final HrOfferRepository offerRepository;
+    private final HrPermissionGate permissionGate;
 
     private static final String FLAG_OFF = "0";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "职位不存在或已删除";
     private static final String STATUS_OPEN = "open";
     private static final String STATUS_CLOSED = "closed";
+    private static final String SALARY_DENIED = "无薪资查看权限，不可编辑薪资";
 
     @Override
-    public PageResult<HrJobPosting> page(int pageNum, int pageSize, HrJobPostingQuery query) {
+    public PageResult<HrJobPostingVo> page(int pageNum, int pageSize, HrJobPostingQuery query) {
         int num = HrPages.num(pageNum);
         int size = HrPages.size(pageSize);
         HrJobPosting condition = new HrJobPosting();
@@ -60,12 +64,15 @@ public class HrJobPostingApplicationServiceImpl implements HrJobPostingApplicati
             condition.setChannel(query.getChannel());
             condition.setStatus(query.getStatus());
         }
-        return jobPostingRepository.selectPage(num, size, condition);
+        PageResult<HrJobPosting> result = jobPostingRepository.selectPage(num, size, condition);
+        boolean canSalary = permissionGate.has(HrPermissionGate.SALARY_VIEW);
+        List<HrJobPostingVo> rows = result.getRows().stream().map(e -> HrJobPostingVo.from(e, canSalary)).toList();
+        return PageResult.of(rows, result.getTotal(), result.getPageNum(), result.getPageSize());
     }
 
     @Override
-    public HrJobPosting detail(Long id) {
-        return requireExists(id);
+    public HrJobPostingVo detail(Long id) {
+        return HrJobPostingVo.from(requireExists(id), permissionGate.has(HrPermissionGate.SALARY_VIEW));
     }
 
     @Override
@@ -78,6 +85,7 @@ public class HrJobPostingApplicationServiceImpl implements HrJobPostingApplicati
         if (StringUtils.isBlank(cmd.getTitle())) {
             throw new ServiceException("职位名称必填");
         }
+        requireSalaryEditable(cmd.getSalaryMin(), cmd.getSalaryMax());
         validateSalary(cmd.getSalaryMin(), cmd.getSalaryMax());
         LocalDateTime now = LocalDateTime.now();
         String operator = HrAudit.userIdStr();
@@ -127,6 +135,8 @@ public class HrJobPostingApplicationServiceImpl implements HrJobPostingApplicati
             }
             exist.setTitle(cmd.getTitle().trim());
         }
+        // 入参携带薪资区间才判编辑权（不带沿用现值，无需 SALARY_VIEW；posting.vue 编辑态掩码闭合）
+        requireSalaryEditable(cmd.getSalaryMin(), cmd.getSalaryMax());
         BigDecimal min = cmd.getSalaryMin() != null ? cmd.getSalaryMin() : exist.getSalaryMin();
         BigDecimal max = cmd.getSalaryMax() != null ? cmd.getSalaryMax() : exist.getSalaryMax();
         validateSalary(min, max);
@@ -196,6 +206,16 @@ public class HrJobPostingApplicationServiceImpl implements HrJobPostingApplicati
         }
         if (min.compareTo(max) > 0) {
             throw new ServiceException("薪资下限不得高于上限");
+        }
+    }
+
+    /**
+     * 薪资编辑权门（R49，B3-T5）：入参携带薪资区间（任一非 null）且无 SALARY_VIEW → 拒。
+     * 不带薪资沿用现值，不触编辑权判定（posting.vue resolveSalary 无 SALARY_VIEW 返回现值同口径）。
+     */
+    private void requireSalaryEditable(BigDecimal min, BigDecimal max) {
+        if ((min != null || max != null) && !permissionGate.has(HrPermissionGate.SALARY_VIEW)) {
+            throw new ServiceException(SALARY_DENIED);
         }
     }
 

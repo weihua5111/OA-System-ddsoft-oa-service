@@ -5,9 +5,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
+import org.flowengine.hr.application.talent.cmd.HrPerfCalibrateCmd;
 import org.flowengine.hr.application.talent.cmd.HrPerfPlanCmd;
 import org.flowengine.hr.application.talent.query.HrPerfPlanQuery;
 import org.flowengine.hr.application.talent.service.HrPerfPlanApplicationService;
+import org.flowengine.hr.application.talent.service.PerfEffectService;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrPerfPlan;
@@ -25,7 +27,9 @@ import org.springframework.web.bind.annotation.RestController;
  * 绩效方案接口（B3 招聘绩效培训域资源 perfPlan）。
  * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:perf:* 3 码，T1 登记 menu_id 12443-12445）：
  * 读 hr:perf:view / 写 hr:perf:edit（plan.vue 页面级 PERF_VIEW 守卫+写入口 PERF_EDIT）。
- * 启用/关闭动作（启用前复核数据门）与 calibrate 校准动作（hr:perf:calibrate）归 T5 专用端点，本层不建。
+ * 启用/关闭动作（启用前复核数据门）归后续专用端点，本层不建。
+ * B3-T5 补 calibrate 校准动作（hr:perf:calibrate，批量等级调整 + distributionCheck 分布对照，
+ * 联动归 PerfEffectService）；processInstanceId null 归一归服务层出参处理。
  * 出参实体透传（items/gradeRatios JsonBlock 桥接实体已标注；契约无 createBy/createTime，Minor-4 不涉及本资源）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
@@ -36,6 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HrPerfPlanController {
 
     private final HrPerfPlanApplicationService perfPlanService;
+    private final PerfEffectService perfEffectService;
 
     @SaCheckPermission("hr:perf:view")
     @GetMapping("/list")
@@ -70,5 +75,13 @@ public class HrPerfPlanController {
     public R<Void> remove(@PathVariable String ids) {
         perfPlanService.remove(HrIds.parseList(ids));
         return R.ok();
+    }
+
+    /** 批量校准（方案×周期等级调整 + distributionCheck 分布对照，警示不阻断，单事务幂等），hr:perf:calibrate */
+    @SaCheckPermission("hr:perf:calibrate")
+    @PostMapping("/{id}/calibrate")
+    public R<PerfEffectService.CalibrateResult> calibrate(@PathVariable String id,
+                                                          @RequestBody HrPerfCalibrateCmd cmd) {
+        return R.ok(perfEffectService.calibrate(HrIds.parse(id), cmd));
     }
 }

@@ -4,16 +4,22 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.hr.application.core.cmd.HrChangeLogCmd;
+import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
+import org.flowengine.hr.application.core.support.HrPermissionGate;
 import org.flowengine.hr.application.talent.cmd.HrTrainingEnrollmentCmd;
 import org.flowengine.hr.application.talent.query.HrTrainingEnrollmentQuery;
 import org.flowengine.hr.application.talent.service.HrTrainingEnrollmentApplicationService;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
+import org.flowengine.hr.domain.talent.entity.HrCourse;
 import org.flowengine.hr.domain.talent.entity.HrTrainingEnrollment;
 import org.flowengine.hr.domain.talent.entity.HrTrainingPlan;
+import org.flowengine.hr.domain.talent.repository.HrCourseRepository;
 import org.flowengine.hr.domain.talent.repository.HrTrainingEnrollmentRepository;
 import org.flowengine.hr.domain.talent.repository.HrTrainingPlanRepository;
 import org.springframework.stereotype.Service;
@@ -41,6 +47,12 @@ import java.util.List;
  * completed 学分档案沉淀与 creditsSum 联动归 T5（TalentRules.creditsSum 消费于档案联动）。
  * remove 已完成报名禁删（学分档案依据；前端无删除入口只有取消，保守守卫备案见报告）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
+ *
+ * <p>B3-T5 挂点（后续阶段补，不在本次建表/接线）：
+ * - 学分聚合：TalentRules.creditsSum 只计 completed 报名学分，供门户 my-training（B4）聚合消费；
+ * - 档案培训记录：完成登记（attended→completed）后应沉淀 hr_training_record 档案培训记录，
+ *   该表未建（schema 冻结不臆造），此处注释预留——建表后在完成登记分支补档案写入；
+ * - 自助取消：cancel 专用端点已落地（本人或 TRN_EDIT 维护权，enrolled→cancelled 释放名额）。
  */
 @Service("hrTrainingEnrollmentApplicationService")
 @RequiredArgsConstructor
@@ -49,6 +61,9 @@ public class HrTrainingEnrollmentApplicationServiceImpl implements HrTrainingEnr
     private final HrTrainingEnrollmentRepository trainingEnrollmentRepository;
     private final HrTrainingPlanRepository trainingPlanRepository;
     private final HrEmployeeProjectionRepository employeeProjectionRepository;
+    private final HrCourseRepository courseRepository;
+    private final HrChangeLogService changeLogService;
+    private final HrPermissionGate permissionGate;
 
     private static final String FLAG_OFF = "0";
     private static final String EMPTY_JSON_ARRAY = "[]";
@@ -214,6 +229,41 @@ public class HrTrainingEnrollmentApplicationServiceImpl implements HrTrainingEnr
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public void cancel(Long id) {
+        HrTrainingEnrollment exist = requireExists(id);
+        // 幂等短路最先（简报）：已取消零写入（名额已释放，三键索引排除 cancelled 可重新报名）
+        if (STATUS_CANCELLED.equals(exist.getStatus())) {
+            return;
+        }
+        // 本人校验（enrollment.vue canCancel：维护权 || 本人已报名单；R31 服务端最终裁决）
+        Long self = currentUserId();
+        boolean owner = self != null && self.equals(exist.getUserId());
+        if (!owner && !permissionGate.has(HrPermissionGate.TRN_EDIT)) {
+            throw new ServiceException("无培训编辑权限");
+        }
+        // 状态门（cancelEnroll：仅已报名状态可取消，取消即释放名额）
+        if (!STATUS_ENROLLED.equals(exist.getStatus())) {
+            throw new ServiceException("仅已报名状态可取消");
+        }
+        exist.setStatus(STATUS_CANCELLED);
+        exist.setUpdateBy(HrAudit.userIdStr());
+        exist.setUpdateTime(LocalDateTime.now());
+        if (trainingEnrollmentRepository.updateById(exist) == 0) {
+            throw new ServiceException(CONFLICT_MSG);
+        }
+        // 留痕（专用端点写，enrollment.vue logEnroll field=取消报名；无薪资不掩码）
+        HrChangeLogCmd log = new HrChangeLogCmd();
+        log.setEntity("trainingEnrollment");
+        log.setEntityId(exist.getId());
+        log.setEntityName(enrollName(exist));
+        log.setField("取消报名");
+        log.setBefore("已报名");
+        log.setAfter("已取消");
+        changeLogService.append(log);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void remove(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的报名记录");
@@ -237,6 +287,25 @@ public class HrTrainingEnrollmentApplicationServiceImpl implements HrTrainingEnr
             throw new ServiceException(NOT_FOUND);
         }
         return exist;
+    }
+
+    /** 登录人 userId（无登录态返回 null——非本人且无维护权即拒，照 PayrollRunServiceImpl 先例） */
+    private Long currentUserId() {
+        try {
+            return LoginHelper.getUserId();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 留痕展示名（enrollment.vue logEnroll：员工名 + 课程名；缺失兜底 id） */
+    private String enrollName(HrTrainingEnrollment e) {
+        HrEmployeeView emp = employeeProjectionRepository.selectEmployeeByUserId(e.getUserId());
+        String userName = emp == null || StringUtils.isBlank(emp.getNickName())
+                ? String.valueOf(e.getUserId()) : emp.getNickName();
+        HrCourse course = e.getCourseId() == null ? null : courseRepository.selectById(e.getCourseId());
+        String courseName = course == null ? String.valueOf(e.getCourseId()) : course.getName();
+        return userName + " " + courseName;
     }
 
     /** 证书必传门（completeError：certificate 非空数组），归一化回写 */

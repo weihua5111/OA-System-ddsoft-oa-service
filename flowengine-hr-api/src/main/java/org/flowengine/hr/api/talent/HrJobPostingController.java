@@ -8,9 +8,9 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.talent.cmd.HrJobPostingCmd;
 import org.flowengine.hr.application.talent.query.HrJobPostingQuery;
 import org.flowengine.hr.application.talent.service.HrJobPostingApplicationService;
+import org.flowengine.hr.application.talent.vo.HrJobPostingVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
-import org.flowengine.hr.domain.talent.entity.HrJobPosting;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,8 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
  * 职位发布接口（B3 招聘绩效培训域资源 jobPosting）。
  * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
  * 读 hr:rec:view / 写 hr:rec:edit（posting.vue 页面级 REC_VIEW 守卫+写入口 REC_EDIT）。
- * pause/close 动作归 T5 专用端点，本层不建；写入侧留痕薪资掩码归 T5（B3-T3 裁决）。
- * 出参实体透传（JsonBlock 桥接实体已标注；契约无 createBy/createTime，Minor-4 不涉及本资源）。
+ * pause/close 动作归 T5 专用端点，本层不建。
+ * B3-T5：薪资区间字段级掩码（R49）归服务层 HrJobPostingVo（SALARY_VIEW 判定），本层透传 VO。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
 @Slf4j
@@ -39,16 +39,16 @@ public class HrJobPostingController {
 
     @SaCheckPermission("hr:rec:view")
     @GetMapping("/list")
-    public TableDataInfo<HrJobPosting> list(@RequestParam(defaultValue = "1") int pageNum,
-                                            @RequestParam(defaultValue = "10") int pageSize,
-                                            HrJobPostingQuery query) {
-        PageResult<HrJobPosting> result = jobPostingService.page(pageNum, pageSize, query);
+    public TableDataInfo<HrJobPostingVo> list(@RequestParam(defaultValue = "1") int pageNum,
+                                              @RequestParam(defaultValue = "10") int pageSize,
+                                              HrJobPostingQuery query) {
+        PageResult<HrJobPostingVo> result = jobPostingService.page(pageNum, pageSize, query);
         return new TableDataInfo<>(result.getRows(), result.getTotal());
     }
 
     @SaCheckPermission("hr:rec:view")
     @GetMapping("/{id}")
-    public R<HrJobPosting> detail(@PathVariable String id) {
+    public R<HrJobPostingVo> detail(@PathVariable String id) {
         return R.ok(jobPostingService.detail(HrIds.parse(id)));
     }
 

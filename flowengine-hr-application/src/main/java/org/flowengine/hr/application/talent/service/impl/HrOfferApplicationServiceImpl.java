@@ -5,9 +5,11 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
+import org.flowengine.hr.application.core.support.HrPermissionGate;
 import org.flowengine.hr.application.talent.cmd.HrOfferCmd;
 import org.flowengine.hr.application.talent.query.HrOfferQuery;
 import org.flowengine.hr.application.talent.service.HrOfferApplicationService;
+import org.flowengine.hr.application.talent.vo.HrOfferVo;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.repository.HrJobLevelRepository;
 import org.flowengine.hr.domain.talent.entity.HrJobPosting;
@@ -35,9 +37,10 @@ import java.util.List;
  *
  * <p>create 置 draft；通用 update/remove 仅 draft 可改/可删（「仅草稿状态可编辑」+ 头注释
  * 「仅草稿可编辑/可删除」）；送审/发出/接受/拒绝/过期动作、accepted 入职双投影（OFR4）、
- * 过期门（OFR6）均归 T5 专用端点。薪资掩码裁决（简报红线）：写入侧留痕掩码归 T5
- * （本层不写 changeLog 无留痕可掩），展示门控归 T4；薪资明文落库。
- * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
+ * 过期门（OFR6）均归 T5 OfferEffectService 专用端点。
+ * 20261117-chenweihua B3-T5 薪资字段级掩码（R49）：list/detail 出参经 HrOfferVo 拷贝掩码
+ * （无 SALARY_VIEW → salary null，禁改原实体）；create/update 携带薪资且无 SALARY_VIEW 拒。
+ * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动（留痕归 T5 专用端点）。
  */
 @Service("hrOfferApplicationService")
 @RequiredArgsConstructor
@@ -48,14 +51,16 @@ public class HrOfferApplicationServiceImpl implements HrOfferApplicationService 
     private final HrJobPostingRepository jobPostingRepository;
     private final HrRecruitDemandRepository recruitDemandRepository;
     private final HrJobLevelRepository jobLevelRepository;
+    private final HrPermissionGate permissionGate;
 
     private static final String FLAG_OFF = "0";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "Offer 不存在或已删除";
     private static final String STATUS_DRAFT = "draft";
+    private static final String SALARY_DENIED = "无薪资查看权限，不可编辑薪资";
 
     @Override
-    public PageResult<HrOffer> page(int pageNum, int pageSize, HrOfferQuery query) {
+    public PageResult<HrOfferVo> page(int pageNum, int pageSize, HrOfferQuery query) {
         int num = HrPages.num(pageNum);
         int size = HrPages.size(pageSize);
         HrOffer condition = new HrOffer();
@@ -66,12 +71,15 @@ public class HrOfferApplicationServiceImpl implements HrOfferApplicationService 
             condition.setLevelId(query.getLevelId());
             condition.setStatus(query.getStatus());
         }
-        return offerRepository.selectPage(num, size, condition);
+        PageResult<HrOffer> result = offerRepository.selectPage(num, size, condition);
+        boolean canSalary = permissionGate.has(HrPermissionGate.SALARY_VIEW);
+        List<HrOfferVo> rows = result.getRows().stream().map(e -> HrOfferVo.from(e, canSalary)).toList();
+        return PageResult.of(rows, result.getTotal(), result.getPageNum(), result.getPageSize());
     }
 
     @Override
-    public HrOffer detail(Long id) {
-        return requireExists(id);
+    public HrOfferVo detail(Long id) {
+        return HrOfferVo.from(requireExists(id), permissionGate.has(HrPermissionGate.SALARY_VIEW));
     }
 
     @Override
@@ -86,6 +94,7 @@ public class HrOfferApplicationServiceImpl implements HrOfferApplicationService 
         LocalDate entryDate = requireDate(cmd.getEntryDate(), "入职日须为有效日期");
         LocalDate expireDate = requireDate(cmd.getExpireDate(), "有效期须为有效日期");
         requireExpireNotAfterEntry(expireDate, entryDate);
+        requireSalaryEditable(cmd.getSalary());
         requireSalary(cmd.getSalary());
         LocalDateTime now = LocalDateTime.now();
         String operator = HrAudit.userIdStr();
@@ -138,6 +147,8 @@ public class HrOfferApplicationServiceImpl implements HrOfferApplicationService 
         Long postId = requirePostingAndDerivePost(postingId);
         requireLevel(levelId);
         requireExpireNotAfterEntry(expireDate, entryDate);
+        // 入参携带薪资才判编辑权（不带薪资沿用现值，无需 SALARY_VIEW）
+        requireSalaryEditable(cmd.getSalary());
         requireSalary(salary);
         exist.setCandidateId(candidateId);
         exist.setPostingId(postingId);
@@ -233,6 +244,16 @@ public class HrOfferApplicationServiceImpl implements HrOfferApplicationService 
     private void requireSalary(BigDecimal salary) {
         if (salary == null || salary.compareTo(BigDecimal.ZERO) < 0) {
             throw new ServiceException("薪资须为非负有效数字");
+        }
+    }
+
+    /**
+     * 薪资编辑权门（R49，B3-T5）：入参携带薪资（非 null）且无 SALARY_VIEW → 拒。
+     * 不带薪资（null）沿用现值/由 requireSalary 另行拦截，不触编辑权判定。
+     */
+    private void requireSalaryEditable(BigDecimal salary) {
+        if (salary != null && !permissionGate.has(HrPermissionGate.SALARY_VIEW)) {
+            throw new ServiceException(SALARY_DENIED);
         }
     }
 }

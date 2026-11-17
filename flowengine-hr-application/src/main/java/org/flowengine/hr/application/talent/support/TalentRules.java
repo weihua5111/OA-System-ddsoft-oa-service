@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -40,6 +41,17 @@ public final class TalentRules {
     };
     /** 学分合计只计 completed 报名（logic-talent.ts L84 status 门逐字） */
     private static final String STATUS_COMPLETED = "completed";
+    /**
+     * grade→绩效系数映射（talent-effects.ts L172 PERF_COEFFICIENTS 逐字，冻结口径）：
+     * S1.2/A1.1/B1.0/C0.9/D0.8；方案等级集可扩展，未知等级兜底 1.0
+     * （不奖不罚，暴露配置缺口而非臆造系数）。
+     */
+    private static final Map<String, BigDecimal> PERF_COEFFICIENTS = Map.of(
+            "S", new BigDecimal("1.2"),
+            "A", new BigDecimal("1.1"),
+            "B", BigDecimal.ONE,
+            "C", new BigDecimal("0.9"),
+            "D", new BigDecimal("0.8"));
 
     // ===== 结果/入参载体（前端对象字面量的 Java 投影，不可变） =====
 
@@ -206,6 +218,18 @@ public final class TalentRules {
             rows.add(new FunnelRate(stages.get(i).name(), counts[i], rate));
         }
         return rows;
+    }
+
+    /**
+     * 等级→绩效系数单一出口（talent-effects.ts L175 perfCoefficientOf 逐字，P3-T9 审查 I2 口径）：
+     * 校准系数列/确认联动按任务行自身 grade 经此求值，不读员工投影（投影只存最新确认周期，
+     * 历史周期行读投影会串读新周期系数）。未知等级（含 null/空串）兜底 1.0。
+     * B2 挂点：本系数供薪酬域调薪参考（绩效工资=绩效基数×系数），确认联动建议行
+     * sourceDoc='绩效建议' 已被 HrSalaries.latestSalary 排除口径（建议非定薪真源）。
+     */
+    public static BigDecimal perfCoefficientOf(String grade) {
+        // Map.of 不可变映射 get(null) 抛 NPE，null 等级先拦兜底 1.0（前端 undefined 键同口径）
+        return grade == null ? BigDecimal.ONE : PERF_COEFFICIENTS.getOrDefault(grade, BigDecimal.ONE);
     }
 
     /**

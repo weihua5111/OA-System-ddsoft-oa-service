@@ -27,8 +27,9 @@ import org.springframework.web.bind.annotation.RestController;
  * 读 hr:trn:view；报名（POST）hr:trn:view——员工自助照前端（enrollment.vue「employee 仅本人报名
  * TRN_VIEW+userId，不放开 EDIT」）；签到/完成登记/取消（通用 PUT 状态机）与删除挂 hr:trn:edit
  * （enrollment.vue I1「签到/完成登记/他人取消后台态按 TRN_EDIT 码走」）。
- * 员工本人取消在前端属 view 级入口，通用 PUT 限 edit 码后本人取消需 T5 专用取消端点承接（疑虑留档报告）。
- * completed 学分档案沉淀与 creditsSum 联动归 T5，本层不建。
+ * 员工本人取消在前端属 view 级入口，通用 PUT 限 edit 码——B3-T5 补专用取消端点承接（hr:trn:view，
+ * 服务层本人或 TRN_EDIT 维护权校验，enrollment.vue canCancel）。
+ * completed 学分档案沉淀与 creditsSum 联动挂点见服务层注释（hr_training_record 未建表预留）。
  * 出参实体透传（certificate JsonBlock 桥接实体已标注；契约无 createBy/createTime，Minor-4 不涉及本资源）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
@@ -74,6 +75,17 @@ public class HrTrainingEnrollmentController {
     @DeleteMapping("/{ids}")
     public R<Void> remove(@PathVariable String ids) {
         trainingEnrollmentService.remove(HrIds.parseList(ids));
+        return R.ok();
+    }
+
+    /**
+     * 自助取消（hr:trn:view，enrollment.vue canCancel/cancelEnroll）：服务层本人或 TRN_EDIT 维护权校验，
+     * 仅 enrolled 可取消、cancelled 幂等短路、释放名额；非本人非维护权拒。
+     */
+    @SaCheckPermission("hr:trn:view")
+    @PostMapping("/{id}/cancel")
+    public R<Void> cancel(@PathVariable String id) {
+        trainingEnrollmentService.cancel(HrIds.parse(id));
         return R.ok();
     }
 }

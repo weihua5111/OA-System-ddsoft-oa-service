@@ -16,6 +16,8 @@ import java.util.List;
  * attended→completed 完成登记（成绩 0~100、学分非负、证书必传）/ enrolled→cancelled 取消释放名额；
  * planId/courseId/userId 不可迁移；completed 学分档案沉淀与 creditsSum 联动归 T5；
  * 通用 CRUD 无副作用不写 changeLog（B1/B2 裁决红线）。
+ * B3-T5：cancel 自助取消专用端点（hr:trn:view + 本人或 TRN_EDIT 维护权，enrollment.vue canCancel），
+ * 仅 enrolled 可取消、cancelled 幂等短路、释放名额（三键索引已排除 cancelled）、留痕专用端点写。
  */
 public interface HrTrainingEnrollmentApplicationService {
 
@@ -30,6 +32,13 @@ public interface HrTrainingEnrollmentApplicationService {
 
     /** 修改（乐观锁：revision 必带；签到/完成登记/取消按状态门分支） */
     void update(HrTrainingEnrollmentCmd cmd);
+
+    /**
+     * 自助取消（B3-T5 专用端点，enrollment.vue canCancel/cancelEnroll）：本人（enrollment.userId==登录人）
+     * 或持 TRN_EDIT 维护权可取消；仅 enrolled 可取消，cancelled 幂等短路零写入；取消释放名额；
+     * 非本人非维护权拒。留痕 entity=trainingEnrollment field=取消报名（专用端点写，无薪资不掩码）。
+     */
+    void cancel(Long id);
 
     /** 批量逻辑删除（已完成报名禁删——学分档案依据；取消请走取消状态流转） */
     void remove(List<Long> ids);
