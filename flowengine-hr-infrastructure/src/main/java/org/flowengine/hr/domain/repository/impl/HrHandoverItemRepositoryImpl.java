@@ -97,6 +97,18 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
         return mapper.update(null, wrapper);
     }
 
+    @Override
+    public List<HrHandoverItem> selectByOffboardingId(Long offboardingId) {
+        if (offboardingId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<HrHandoverItem> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrHandoverItem::getOffboardingId, offboardingId)
+                .eq(HrHandoverItem::getDelFlag, NOT_DELETED)
+                .orderByAsc(HrHandoverItem::getId);
+        return mapper.selectList(wrapper);
+    }
+
     private LambdaQueryWrapper<HrHandoverItem> buildWrapper(HrHandoverItem condition) {
         LambdaQueryWrapper<HrHandoverItem> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(HrHandoverItem::getDelFlag, NOT_DELETED);

@@ -46,6 +46,22 @@ public class HrEmployeeProjectionRepositoryImpl implements HrEmployeeProjectionR
     }
 
     @Override
+    public String selectMaxEmployeeNoByPrefix(String prefix) {
+        if (prefix == null || prefix.isBlank()) {
+            return null;
+        }
+        return mapper.selectMaxEmployeeNoByPrefix(prefix);
+    }
+
+    @Override
+    public boolean existsEmployeeNo(String employeeNo) {
+        if (employeeNo == null || employeeNo.isBlank()) {
+            return false;
+        }
+        return mapper.countByEmployeeNo(employeeNo) > 0;
+    }
+
+    @Override
     public List<HrDeptView> selectDeptList(String keyword, String status) {
         return mapper.selectDeptList(keyword, status);
     }

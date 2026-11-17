@@ -7,12 +7,14 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 岗位只读投影行（sys_post，人事侧不写岗位主数据）。
  * 20261117-chenweihua：B0 岗位资源只读；sys_post 实表没有 del_flag 列（勘察 information_schema），
  * 过滤只能按 status，不能照搬 hr_* 表的 del_flag 口径。
- * 前端 HrPost.levelId/requiredCertTypes 在 sys_post 无对应列，B0 不投影（缺口已上报）。
+ * 前端 HrPost.levelId/requiredCertTypes 在 sys_post 无对应列，T6 起以恒 null 字段占位对齐契约
+ * （演示态专属字段，主数据扩展待后续决策，b0-t6 简报拍板）。
  */
 @Data
 @Accessors(chain = true)
@@ -46,4 +48,16 @@ public class HrPostView implements Serializable {
 
     /** 备注 */
     private String remark;
+
+    /**
+     * 岗位职级要求（前端 HrPost.levelId）：演示态专属字段，sys_post 平台主数据不加列，
+     * 投影恒返回 null —— 主数据扩展待后续决策（b0-t6 简报拍板）。
+     */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long levelId;
+
+    /**
+     * 必备证照类型（前端 HrPost.requiredCertTypes）：同上，演示态专属字段，投影恒返回 null。
+     */
+    private List<String> requiredCertTypes;
 }

@@ -27,6 +27,12 @@ public interface HrEmployeeProjectionRepository {
     /** 员工全部岗位 id（sys_user_post，按 post_id 升序；首个为主岗位） */
     List<Long> selectPostIdsByUserId(Long userId);
 
+    /** 当年工号最大值（前缀+4 位，长度 8 口径；无匹配返回 null）—— T6 工号生成器取号基数 */
+    String selectMaxEmployeeNoByPrefix(String prefix);
+
+    /** 工号是否已被未删除用户占用（T6 工号唯一校验，服务层收敛，库无唯一索引） */
+    boolean existsEmployeeNo(String employeeNo);
+
     /** 部门列表（只查未删除，keyword 对部门名称模糊，status 精确；按 parent_id/order_num 排序） */
     List<HrDeptView> selectDeptList(String keyword, String status);
 

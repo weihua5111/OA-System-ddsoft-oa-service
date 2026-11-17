@@ -64,6 +64,10 @@ public class HrOnboarding implements Serializable {
     /** 工号（生效时回填，唯一性由服务端收敛） */
     private String employeeNo;
 
+    /** 生效建档员工 sys_user.user_id（入职生效回写；草稿/未生效为空；V20261117_03 补列） */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long userId;
+
     /** 试用期月数 */
     private Integer probationMonths;
 

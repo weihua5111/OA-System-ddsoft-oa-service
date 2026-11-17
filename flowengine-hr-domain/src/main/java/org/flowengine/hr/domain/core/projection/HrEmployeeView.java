@@ -80,7 +80,29 @@ public class HrEmployeeView implements Serializable {
     /** 职级（sys_user.user_level，整数档位；与 hr_job_level.id 的映射属后续阶段） */
     private Integer userLevel;
 
-    /** 学历（sys_user.education） */
+    /** 职级 id（sys_user_extension.job_level_id，hr_job_level.id；前端 HrEmployee.levelId 真源） */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long levelId;
+
+    /**
+     * 员工状态（派生，前端 HrEmployee.empStatus 口径）：left / retired / probation / regular。
+     * 生效离职单存在→left/retired（按离职类型）；否则入职日期+试用月数>今天且无生效转正单→probation；否则 regular。
+     */
+    private String empStatus;
+
+    /** 试用期月数（最近生效 hr_onboarding.probation_months，按 user_id 关联） */
+    private Integer probationMonths;
+
+    /** 银行卡号（sys_user_extension.bank_card；展示侧按权限掩码） */
+    private String bankCard;
+
+    /** 离职日期（最近生效 hr_offboarding.last_work_date） */
+    private LocalDate leaveDate;
+
+    /** 离职原因（最近生效 hr_offboarding.type，前端 effectOffboarding 以离职类型写 leaveReason 同口径） */
+    private String leaveReason;
+
+    /** 学历（hr_education 最高学历 degree 排序优先，回退 sys_user.education） */
     private String education;
 
     /** 地址（sys_user.address） */
@@ -89,10 +111,10 @@ public class HrEmployeeView implements Serializable {
     /** 身份证号：扩展表优先，回退 sys_user.id_card（两处都有列，扩展表是档案维护入口） */
     private String idCard;
 
-    /** 入职日期（sys_user.entry_date，DATE 列） */
+    /** 入职日期（extension.hire_date 优先，回退 sys_user.entry_date；前端 HrEmployee.entryDate） */
     private LocalDate entryDate;
 
-    /** 转正日期（sys_user.formal_date，DATE 列） */
+    /** 转正日期（最近生效 hr_regularization.regular_date 优先，回退 sys_user.formal_date，再回退入职+试用期满） */
     private LocalDate formalDate;
 
     /** 备注 */
@@ -106,7 +128,7 @@ public class HrEmployeeView implements Serializable {
     /** 生日（实表列 birth_date） */
     private LocalDate birthday;
 
-    /** 首次参加工作日期 */
+    /** 首次参加工作日期（前端 HrEmployee.workStartDate 别名由适配层映射） */
     private LocalDate firstWorkDate;
 
     /** 籍贯 */

@@ -83,6 +83,7 @@ public class HrOnboardingRepositoryImpl implements HrOnboardingRepository {
                 .set(HrOnboarding::getLevelId, entity.getLevelId())
                 .set(HrOnboarding::getPlannedEntryDate, entity.getPlannedEntryDate())
                 .set(HrOnboarding::getEmployeeNo, entity.getEmployeeNo())
+                .set(HrOnboarding::getUserId, entity.getUserId())
                 .set(HrOnboarding::getProbationMonths, entity.getProbationMonths())
                 .set(HrOnboarding::getSalary, entity.getSalary())
                 .set(HrOnboarding::getChecklist, entity.getChecklist())

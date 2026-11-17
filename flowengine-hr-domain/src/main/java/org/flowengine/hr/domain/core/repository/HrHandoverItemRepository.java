@@ -29,4 +29,7 @@ public interface HrHandoverItemRepository {
 
     /** 批量逻辑删除（显式 UPDATE del_flag），返回影响行数 */
     int deleteByIds(List<Long> ids);
+
+    /** 查离职单全部交接项（只查未删除，按 id 升序）—— T6 离职生效交接门禁 */
+    List<HrHandoverItem> selectByOffboardingId(Long offboardingId);
 }
