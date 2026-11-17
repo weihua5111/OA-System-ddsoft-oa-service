@@ -35,6 +35,8 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
     private static final String STATUS_ACTIVE = "active";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "合同不存在或已删除";
+    /** 20261117-chenweihua：合同状态五值白名单（与前端 core.ts contractStatus union 同口径） */
+    private static final List<String> CONTRACT_STATUSES = List.of("active", "expiring", "expired", "terminated", "renewed");
 
     @Override
     public PageResult<HrContract> page(int pageNum, int pageSize, HrContractQuery query) {
@@ -81,7 +83,9 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
         entity.setEndDate(endDate);
         entity.setSignTimes(cmd.getSignTimes());
         entity.setParentId(cmd.getParentId());
-        entity.setContractStatus(StringUtils.isBlank(cmd.getContractStatus()) ? STATUS_ACTIVE : cmd.getContractStatus());
+        String contractStatus = StringUtils.isBlank(cmd.getContractStatus()) ? STATUS_ACTIVE : cmd.getContractStatus();
+        validateContractStatus(contractStatus);
+        entity.setContractStatus(contractStatus);
         entity.setAttachments(cmd.getAttachments());
         entity.setRemark(cmd.getRemark());
         entity.setApprovalStatus(DOC_DRAFT);
@@ -124,6 +128,7 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
             exist.setParentId(cmd.getParentId());
         }
         if (StringUtils.isNotBlank(cmd.getContractStatus())) {
+            validateContractStatus(cmd.getContractStatus());
             exist.setContractStatus(cmd.getContractStatus());
         }
         if (cmd.getAttachments() != null) {
@@ -167,6 +172,13 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
         }
         if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
             throw new ServiceException("合同起始日期不能晚于到期日期");
+        }
+    }
+
+    /** 20261117-chenweihua：照 validateKind 口径，非白名单值拒绝落库 */
+    private void validateContractStatus(String contractStatus) {
+        if (!CONTRACT_STATUSES.contains(contractStatus)) {
+            throw new ServiceException("合同状态非法，应为 active/expiring/expired/terminated/renewed");
         }
     }
 }
