@@ -71,6 +71,15 @@ public class SysMenuTypeController {
         item.put("choose", "1".equals(defaultType.getIsDefault()) ? 1 : 0);
         item.put("createBy", defaultType.getCreateBy());
         item.put("createTime", defaultType.getCreateTime());
+        // 20261117-chenweihua-应用按钮：透出类型级「更多设置」配置字段，供顶栏九点应用按钮解析弹框
+        // more=app 时：pushType(2菜单/1URL/0剩余) moreCss(样式1-6) iconLocal(0左/1右) pointUrl/windowWidth/windowHeight
+        item.put("more", defaultType.getMore());
+        item.put("pushType", defaultType.getPushType());
+        item.put("moreCss", defaultType.getMoreCss());
+        item.put("iconLocal", defaultType.getIconLocal());
+        item.put("pointUrl", defaultType.getPointUrl());
+        item.put("windowWidth", defaultType.getWindowWidth());
+        item.put("windowHeight", defaultType.getWindowHeight());
         log.info("[SysMenuTypeController] getDefaultMenuType: typeId={}, name={}", typeIdStr, defaultType.getName());
         return R.ok(item);
     }

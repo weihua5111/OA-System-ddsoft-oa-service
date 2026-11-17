@@ -193,6 +193,14 @@ public class MenuCompatController {
             item.put("choose", "1".equals(type.getIsDefault()) ? 1 : 0);
             item.put("createBy", type.getCreateBy());
             item.put("createTime", type.getCreateTime());
+            // 20261117-chenweihua-应用按钮：回显类型级「更多设置」配置字段（编辑弹框 addStair.vue 依赖这些字段回显）
+            item.put("more", type.getMore());
+            item.put("pushType", type.getPushType());
+            item.put("moreCss", type.getMoreCss());
+            item.put("iconLocal", type.getIconLocal());
+            item.put("pointUrl", type.getPointUrl());
+            item.put("windowWidth", type.getWindowWidth());
+            item.put("windowHeight", type.getWindowHeight());
             result.add(item);
             log.debug("[CompatAPI] getMenuType type: id={}, name={}, isDefault={}, choose={}",
                 typeIdStr, type.getName(), type.getIsDefault(), item.get("choose"));
