@@ -106,6 +106,9 @@ public class HrScheduleRepositoryImpl implements HrScheduleRepository {
         wrapper.eq(HrSchedule::getUserId, userId)
                 .eq(HrSchedule::getWorkDate, workDate)
                 .eq(HrSchedule::getDelFlag, NOT_DELETED)
+                // 20261117-chenweihua（T5 承接 T2 审查 Minor-2）：id 倒序 tie-breaker——同人同日多行时
+                // 确定性取最新排班行（库无唯一索引，LIMIT 1 无排序时取行不确定）
+                .orderByDesc(HrSchedule::getId)
                 .last("LIMIT 1");
         return mapper.selectOne(wrapper);
     }

@@ -34,6 +34,12 @@ public interface HrAttendanceDailyRepository {
     /** 批量逻辑删除（显式 UPDATE del_flag，update_by 记录操作人 operator；照 B0-T7 口径），返回影响行数 */
     int deleteByIds(List<Long> ids, String operator);
 
-    /** 查员工某日汇总（只查未删除；每人每日一条语义，LIMIT 1），不存在返回 null */
+    /** 查员工某日汇总（只查未删除；每人每日一条语义，LIMIT 1 + id 倒序 tie-breaker），不存在返回 null */
     HrAttendanceDaily selectByUserDate(Long userId, LocalDate workDate);
+
+    /**
+     * 查员工日期区间内的日汇总（work_date 在 [from, to] 闭区间，只查未删除），
+     * 按 work_date 升序 + id 升序稳定排序。20261117-chenweihua：T5 月报刷新按月取日明细的区间查询。
+     */
+    List<HrAttendanceDaily> selectByUserDateRange(Long userId, LocalDate from, LocalDate to);
 }

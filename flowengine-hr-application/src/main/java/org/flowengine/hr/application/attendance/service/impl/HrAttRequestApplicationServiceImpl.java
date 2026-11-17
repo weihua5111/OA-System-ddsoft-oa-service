@@ -9,25 +9,20 @@ import org.flowengine.hr.application.attendance.query.HrAttRequestQuery;
 import org.flowengine.hr.application.attendance.service.HrAttRequestApplicationService;
 import org.flowengine.hr.application.attendance.support.AttendanceRules;
 import org.flowengine.hr.application.attendance.support.AttendanceRules.RequestDoc;
+import org.flowengine.hr.application.attendance.support.AttendanceShiftResolver;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.domain.attendance.entity.HrAttRequest;
-import org.flowengine.hr.domain.attendance.entity.HrAttendanceGroup;
 import org.flowengine.hr.domain.attendance.entity.HrLeaveType;
-import org.flowengine.hr.domain.attendance.entity.HrSchedule;
 import org.flowengine.hr.domain.attendance.entity.HrShift;
 import org.flowengine.hr.domain.attendance.repository.HrAttRequestRepository;
-import org.flowengine.hr.domain.attendance.repository.HrAttendanceGroupRepository;
 import org.flowengine.hr.domain.attendance.repository.HrLeaveTypeRepository;
-import org.flowengine.hr.domain.attendance.repository.HrScheduleRepository;
-import org.flowengine.hr.domain.attendance.repository.HrShiftRepository;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -44,8 +39,8 @@ import java.util.List;
  *
  * <p>store 查询的仓储等价（简报口径：shiftOfUser/balanceOf/employees 不移植，服务层等价查询）：
  * 员工存在性 → HrEmployeeProjectionRepository.selectEmployeeByUserId（sys_user 真源，不建第二份员工表）；
- * 班次解析 shiftOfUser（attendance-effects.ts L66-72）→ 排班行优先（selectByUserDate）→ 考勤组成员
- * （memberIds JSON 包含判定）→ 默认首班次（种子 shifts[0]=标准班；后端取最早创建行等价，见 resolveShift 注释）。
+ * 班次解析 shiftOfUser（attendance-effects.ts L66-72）→ AttendanceShiftResolver 共享组件
+ * （20261117-chenweihua T5 抽出，逻辑原样：排班行优先 → 考勤组成员 → 默认首班次，与聚合服务共用防口径漂移）。
  * holidays 缺省空数组（演示态无法定节假日日历，effects L12 口径；后台日历接入预留）。
  */
 @Service("hrAttRequestApplicationService")
@@ -54,9 +49,7 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
 
     private final HrAttRequestRepository attRequestRepository;
     private final HrLeaveTypeRepository leaveTypeRepository;
-    private final HrShiftRepository shiftRepository;
-    private final HrScheduleRepository scheduleRepository;
-    private final HrAttendanceGroupRepository attendanceGroupRepository;
+    private final AttendanceShiftResolver shiftResolver;
     private final HrEmployeeProjectionRepository employeeProjectionRepository;
 
     private static final String FLAG_OFF = "0";
@@ -106,7 +99,7 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         boolean employeeExists = employeeProjectionRepository.selectEmployeeByUserId(cmd.getUserId()) != null;
         HrLeaveType leaveType = cmd.getLeaveTypeId() == null ? null : leaveTypeRepository.selectById(cmd.getLeaveTypeId());
         HrShift shift = SHIFT_KINDS.contains(cmd.getKind())
-                ? resolveShift(cmd.getUserId(), dateOf(cmd.getStartTime())) : null;
+                ? shiftResolver.resolveShift(cmd.getUserId(), dateOf(cmd.getStartTime())) : null;
         String attachments = StringUtils.isBlank(cmd.getAttachments()) ? EMPTY_JSON_ARRAY : cmd.getAttachments();
         RequestDoc doc = new RequestDoc(cmd.getKind(), cmd.getStartTime(), cmd.getEndTime(),
                 cmd.getReason(), hasAttachments(attachments));
@@ -171,7 +164,7 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
                 : exist.getAttachments();
         boolean employeeExists = employeeProjectionRepository.selectEmployeeByUserId(exist.getUserId()) != null;
         HrLeaveType leaveType = leaveTypeId == null ? null : leaveTypeRepository.selectById(leaveTypeId);
-        HrShift shift = SHIFT_KINDS.contains(kind) ? resolveShift(exist.getUserId(), dateOf(startTime)) : null;
+        HrShift shift = SHIFT_KINDS.contains(kind) ? shiftResolver.resolveShift(exist.getUserId(), dateOf(startTime)) : null;
         RequestDoc doc = new RequestDoc(kind, startTime, endTime, reason, hasAttachments(attachments));
         String error = AttendanceRules.requestModelError(doc, employeeExists, shift, leaveType, List.of());
         if (!error.isEmpty()) {
@@ -236,62 +229,6 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         if (!REQUEST_KINDS.contains(kind)) {
             throw new ServiceException("单据类型非法，应为 leave/businessTrip/outing/overtime/punchFix");
         }
-    }
-
-    /**
-     * 班次解析（attendance-effects.ts L66-72 shiftOfUser 仓储等价）：排班行优先 → 考勤组班次 → 默认首班次。
-     * 默认班次：前端取 hdb.shifts[0]（种子插入序首个=标准班）；后端仓储分页按 create_time 倒序，
-     * 取末行即最早创建行等价（班次量级远小于 500 上限；超上限时退化为页内最早，注释注明）。
-     * 考勤组命中：前端取数组首个成员组；后端按 create_time 倒序遍历取首个命中组（多组成员归属歧义同前端存在，
-     * 顺序口径差异已在交付报告注明）。组命中但班次已删 → 返回 null（前端 find undefined 同口径，不再落默认班次）。
-     *
-     * <p>退化行为补注（20261117-chenweihua R1 Minor-4，不改逻辑）：考勤组/班次双页扫描各只取首页
-     * （create_time 倒序，上限 HrPages.MAX_PAGE_SIZE=500）——组成员超页时页外命中组漏判（退化落默认班次分支），
-     * 班次超页时「末行=最早创建行」等价失效（退化为页内最早）。演示态量级远小于上限；后续下推方向：
-     * 仓储专查替代全页扫描（按成员包含条件查组 / 按 create_time 升序 limit 1 取首班次），T5 或后续任务落地。
-     */
-    private HrShift resolveShift(Long userId, String date) {
-        if (date != null) {
-            try {
-                HrSchedule sch = scheduleRepository.selectByUserDate(userId, LocalDate.parse(date));
-                if (sch != null) {
-                    return shiftRepository.selectById(sch.getShiftId());
-                }
-            } catch (java.time.format.DateTimeParseException e) {
-                // 日期非法（历法不存在）：前端字符串比对无命中同口径，落考勤组/默认班次分支
-            }
-        }
-        List<HrAttendanceGroup> groups = attendanceGroupRepository
-                .selectPage(1, HrPages.MAX_PAGE_SIZE, null).getRows();
-        for (HrAttendanceGroup group : groups) {
-            if (memberContains(group.getMemberIds(), userId)) {
-                return shiftRepository.selectById(group.getShiftId());
-            }
-        }
-        List<HrShift> shifts = shiftRepository.selectPage(1, HrPages.MAX_PAGE_SIZE, null).getRows();
-        return shifts.isEmpty() ? null : shifts.get(shifts.size() - 1);
-    }
-
-    /** memberIds JSON 数组成员判定（字符串/数字 id 兼容；解析失败视为非成员，不阻断单据校验） */
-    private boolean memberContains(String memberIdsJson, Long userId) {
-        if (StringUtils.isBlank(memberIdsJson)) {
-            return false;
-        }
-        try {
-            List<Object> members = JsonUtils.parseArray(memberIdsJson, Object.class);
-            if (members == null) {
-                return false;
-            }
-            String target = String.valueOf(userId);
-            for (Object member : members) {
-                if (target.equals(String.valueOf(member))) {
-                    return true;
-                }
-            }
-        } catch (Exception e) {
-            return false;
-        }
-        return false;
     }
 
     /** 附件 JSON 数组非空判定（前端 doc.attachments.length 口径）；非数组文本拒绝落库防脏数据 */

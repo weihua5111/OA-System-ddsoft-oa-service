@@ -2,6 +2,7 @@ package org.flowengine.hr.application.core.service;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.hr.application.attendance.service.AnnualSettleService;
 import org.flowengine.hr.application.core.cmd.HrChangeLogCmd;
 import org.flowengine.hr.application.core.service.impl.OffboardingEffectServiceImpl;
 import org.flowengine.hr.application.core.support.HrJsonTestSupport;
@@ -70,6 +71,9 @@ class OffboardingEffectServiceImplTest {
     private HrChangeLogService changeLogService;
     @Mock
     private ISysUserService sysUserService;
+    /** 20261117-chenweihua B1-T5：年假结算联动接线（生效事务内调用，逐参数钉住见生效用例） */
+    @Mock
+    private AnnualSettleService annualSettleService;
 
     @InjectMocks
     private OffboardingEffectServiceImpl service;
@@ -173,6 +177,9 @@ class OffboardingEffectServiceImplTest {
             assertEquals(LAST_DAY, doc.getLastWorkDate());
             assertEquals(OPERATOR, doc.getUpdateBy());
             verify(offboardingRepository).updateById(doc);
+
+            // 年假结算联动（20261117-chenweihua B1-T5 接线）：lastWorkDate 取离职单，sourceDoc 溯源本单
+            verify(annualSettleService).settleAnnualOnLeave(USER, "2026-05-31", String.valueOf(DOC_ID));
         }
     }
 

@@ -7,6 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.attendance.cmd.HrAttRequestCmd;
 import org.flowengine.hr.application.attendance.query.HrAttRequestQuery;
+import org.flowengine.hr.application.attendance.service.AttRequestEffectService;
 import org.flowengine.hr.application.attendance.service.HrAttRequestApplicationService;
 import org.flowengine.hr.domain.attendance.entity.HrAttRequest;
 import org.flowengine.hr.domain.common.HrIds;
@@ -25,7 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
  * 考勤单据接口（B1 考勤假期域资源 attRequest）。
  * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
  * 读 hr:att:view；create/update/delete→hr:att:request（本人单据 CRUD 走申请码，非管理编辑码）；
- * submit/approve/effect 动作端点 T5 建（hr:att:approve 届时启用），本任务不建、不臆造码。
+ * 动作端点 T5 已建（20261117-chenweihua）：submit→hr:att:request，approve/reject/cancel/effect→hr:att:approve
+ * （审批侧特权动作，前端 request.vue onAction/effectDoc R31 同口径）；联动收敛在 AttRequestEffectService 单事务。
  * 模型校验/hours 计算/draft 置态/仅 draft、rejected 可改由应用服务收敛（T3）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
@@ -36,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HrAttRequestController {
 
     private final HrAttRequestApplicationService attRequestService;
+    private final AttRequestEffectService attRequestEffectService;
 
     @SaCheckPermission("hr:att:view")
     @GetMapping("/list")
@@ -69,6 +72,46 @@ public class HrAttRequestController {
     @DeleteMapping("/{ids}")
     public R<Void> remove(@PathVariable String ids) {
         attRequestService.remove(HrIds.parseList(ids));
+        return R.ok();
+    }
+
+    /** 提交送审（20261117-chenweihua T5）：draft→pending + 请假冻结（余额不足拒绝，单事务原子） */
+    @SaCheckPermission("hr:att:request")
+    @PostMapping("/{id}/submit")
+    public R<Void> submit(@PathVariable String id) {
+        attRequestEffectService.submit(HrIds.parse(id));
+        return R.ok();
+    }
+
+    /** 审批通过（T5，B1 直接确认路径；Flowable 挂点见 AttRequestEffectServiceImpl 类头） */
+    @SaCheckPermission("hr:att:approve")
+    @PostMapping("/{id}/approve")
+    public R<Void> approve(@PathVariable String id, @RequestParam(required = false) String comment) {
+        attRequestEffectService.approve(HrIds.parse(id), comment);
+        return R.ok();
+    }
+
+    /** 驳回（T5）：pending→rejected + 解冻（账本净额幂等） */
+    @SaCheckPermission("hr:att:approve")
+    @PostMapping("/{id}/reject")
+    public R<Void> reject(@PathVariable String id, @RequestParam(required = false) String comment) {
+        attRequestEffectService.reject(HrIds.parse(id), comment);
+        return R.ok();
+    }
+
+    /** 撤销（T5）：draft/pending/approved/rejected→cancelled + 解冻；权限照简报归审批码 */
+    @SaCheckPermission("hr:att:approve")
+    @PostMapping("/{id}/cancel")
+    public R<Void> cancel(@PathVariable String id) {
+        attRequestEffectService.cancel(HrIds.parse(id));
+        return R.ok();
+    }
+
+    /** 生效（T5）：approved→effected 五类原子联动；effected 幂等；涉及锁定月报整体拒绝 */
+    @SaCheckPermission("hr:att:approve")
+    @PostMapping("/{id}/effect")
+    public R<Void> effect(@PathVariable String id) {
+        attRequestEffectService.effect(HrIds.parse(id));
         return R.ok();
     }
 }

@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.hr.application.attendance.service.AnnualSettleService;
 import org.flowengine.hr.application.core.cmd.HrChangeLogCmd;
 import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.core.service.OffboardingEffectService;
@@ -38,8 +39,9 @@ import java.util.Objects;
  * <p>审批预留（需求 §9，Flowable 挂点）：审批接入后在此发起流程，审批回调驱动 effect；
  * B0 走「直接生效」路径，process_instance_id 恒空，不引 Flowable 依赖。
  *
- * <p>挂点：年假结算联动（前端 settleAnnualOnLeave，TC-ATT-12）待考勤域后端接入后在此调用 ——
- * 折算写 settle 流水 + quota 收敛关闭账本，在途冻结账本跳过由余额页手动结算兜底。
+ * <p>年假结算联动（20261117-chenweihua B1-T5 接线，前端 hr-effects.ts L214 settleAnnualOnLeave，
+ * TC-ATT-12）：生效事务内调 AnnualSettleService —— 折算写 settle 流水 + quota 收敛关闭账本，
+ * 在途冻结/已结算账本跳过（幂等），由余额页手动结算兜底。
  */
 @Service("offboardingEffectService")
 @RequiredArgsConstructor
@@ -51,6 +53,8 @@ public class OffboardingEffectServiceImpl implements OffboardingEffectService {
     private final HrEmployeeProjectionRepository projectionRepository;
     private final HrChangeLogService changeLogService;
     private final ISysUserService sysUserService;
+    /** 20261117-chenweihua B1-T5：离职年假结算联动（考勤域专用服务，同事务原子写） */
+    private final AnnualSettleService annualSettleService;
 
     private static final String DOC_APPROVED = "approved";
     private static final String DOC_EFFECTED = "effected";
@@ -131,7 +135,10 @@ public class OffboardingEffectServiceImpl implements OffboardingEffectService {
         if (offboardingRepository.updateById(doc) == 0) {
             throw new ServiceException(CONFLICT_MSG);
         }
-        // 挂点：年假结算联动（settleAnnualOnLeave）待考勤域后端接入后在此调用 —— 见类头注释
+        // 年假结算联动（20261117-chenweihua B1-T5 接线，前端 hr-effects.ts L214 同口径）：lastWorkDate
+        // 取离职单（兜底今天后的 leaveDate），sourceDoc 溯源本单；折算天数写 settle 流水供 P2 折薪，
+        // 在途冻结/已结算账本跳过；结算失败（乐观锁冲突）整体回滚，重试幂等
+        annualSettleService.settleAnnualOnLeave(userId, leaveDate.toString(), sourceDoc);
     }
 
     /** 交接门禁：handover JSON 快照全部 done；hr_handover_item 子表若有行一并校验 */

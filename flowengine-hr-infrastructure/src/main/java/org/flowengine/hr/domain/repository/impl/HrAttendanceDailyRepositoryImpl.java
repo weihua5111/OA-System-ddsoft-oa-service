@@ -111,8 +111,26 @@ public class HrAttendanceDailyRepositoryImpl implements HrAttendanceDailyReposit
         wrapper.eq(HrAttendanceDaily::getUserId, userId)
                 .eq(HrAttendanceDaily::getWorkDate, workDate)
                 .eq(HrAttendanceDaily::getDelFlag, NOT_DELETED)
+                // 20261117-chenweihua（T5 承接 T2 审查 Minor-2）：id 倒序 tie-breaker——库无 (user_id, work_date)
+                // 唯一索引（V20261117_04 仅普通索引），并发双插窗口下多行时确定性取最新行，upsert 不漂移
+                .orderByDesc(HrAttendanceDaily::getId)
                 .last("LIMIT 1");
         return mapper.selectOne(wrapper);
+    }
+
+    @Override
+    public List<HrAttendanceDaily> selectByUserDateRange(Long userId, LocalDate from, LocalDate to) {
+        if (userId == null || from == null || to == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<HrAttendanceDaily> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrAttendanceDaily::getUserId, userId)
+                .ge(HrAttendanceDaily::getWorkDate, from)
+                .le(HrAttendanceDaily::getWorkDate, to)
+                .eq(HrAttendanceDaily::getDelFlag, NOT_DELETED)
+                .orderByAsc(HrAttendanceDaily::getWorkDate)
+                .orderByAsc(HrAttendanceDaily::getId);
+        return mapper.selectList(wrapper);
     }
 
     private LambdaQueryWrapper<HrAttendanceDaily> buildWrapper(HrAttendanceDaily condition) {
