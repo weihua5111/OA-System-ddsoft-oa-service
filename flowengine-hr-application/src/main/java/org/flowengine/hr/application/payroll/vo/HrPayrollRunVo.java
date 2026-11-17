@@ -1,8 +1,9 @@
 package org.flowengine.hr.application.payroll.vo;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
 import org.flowengine.hr.domain.payroll.entity.HrPayrollRun;
 
 import java.io.Serial;
@@ -33,6 +34,7 @@ public class HrPayrollRunVo implements Serializable {
     private String month;
 
     /** 核算范围部门 id 数组 JSON 文本（契约 scopeDeptIds） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
     private String scopeDeptIds;
 
     /** 状态机 draft/calculated/approved/paid/archived */

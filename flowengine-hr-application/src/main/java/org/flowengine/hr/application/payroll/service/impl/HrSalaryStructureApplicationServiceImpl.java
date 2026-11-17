@@ -10,7 +10,9 @@ import org.flowengine.hr.application.payroll.cmd.HrSalaryStructureCmd;
 import org.flowengine.hr.application.payroll.query.HrSalaryStructureQuery;
 import org.flowengine.hr.application.payroll.service.HrSalaryStructureApplicationService;
 import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.hr.domain.payroll.entity.HrSalaryProfile;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryStructure;
+import org.flowengine.hr.domain.payroll.repository.HrSalaryProfileRepository;
 import org.flowengine.hr.domain.payroll.repository.HrSalaryStructureRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,13 +28,15 @@ import java.util.List;
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，结构留痕由前端后台态成对写
  * （salary-structure.vue applyLocalStructure/logChange）或 T5 专用端点原子写。
- * 被定薪档案引用的结构禁删守卫在前端页面层（refCountOf），照 B0 口径服务层不加引用守卫（疑虑见报告）。
+ * 20261117-chenweihua B2-T5：被定薪档案引用的结构禁删守卫下沉服务层（T4 Minor-2，
+ * salary-structure.vue removeStructure L285-289 同口径——删掉会让档案失去薪资项与核算依据）。
  */
 @Service("hrSalaryStructureApplicationService")
 @RequiredArgsConstructor
 public class HrSalaryStructureApplicationServiceImpl implements HrSalaryStructureApplicationService {
 
     private final HrSalaryStructureRepository salaryStructureRepository;
+    private final HrSalaryProfileRepository salaryProfileRepository;
 
     private static final String FLAG_OFF = "0";
     private static final String EMPTY_JSON_ARRAY = "[]";
@@ -128,6 +132,17 @@ public class HrSalaryStructureApplicationServiceImpl implements HrSalaryStructur
     public void remove(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的薪资结构");
+        }
+        // 引用禁删先于删除（前端 removeStructure 口径）：被定薪档案引用的结构删掉会让档案失去核算依据
+        for (Long id : ids) {
+            HrSalaryProfile condition = new HrSalaryProfile();
+            condition.setStructureId(id);
+            long refs = salaryProfileRepository.selectPage(1, 1, condition).getTotal();
+            if (refs > 0) {
+                HrSalaryStructure structure = salaryStructureRepository.selectById(id);
+                String name = structure == null ? String.valueOf(id) : structure.getName();
+                throw new ServiceException("薪资结构「" + name + "」被定薪档案引用（" + refs + " 人），禁止删除");
+            }
         }
         salaryStructureRepository.deleteByIds(ids, HrAudit.userIdStr());
     }

@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
@@ -64,9 +67,13 @@ public class HrPayrollDetail implements Serializable {
     private BigDecimal net;
 
     /** 计税过程 JSON 整块文本（契约 taxProcess：cumulativeIncome/cumulativeDeduction/cumulativeTaxable/rate/quickDeduction/cumulativeTax/prepaid），逐人留痕可展开 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String taxProcess;
 
     /** 薪资项快照 JSON 整块文本（契约 items [{name, amount, source}]；扣款项以负数入 items） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String items;
 
     /** 工资条是否签收（契约 receipt:boolean；简报措辞 sign_status 以冻结 DTO 为准落本列） */

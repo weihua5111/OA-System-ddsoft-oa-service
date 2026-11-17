@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
@@ -42,6 +45,8 @@ public class HrSalaryStructure implements Serializable {
     private String scope;
 
     /** 薪资项 hr_salary_item.id 数组 JSON 文本（契约 itemIds），整块读写 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String itemIds;
 
     /** 备注 */

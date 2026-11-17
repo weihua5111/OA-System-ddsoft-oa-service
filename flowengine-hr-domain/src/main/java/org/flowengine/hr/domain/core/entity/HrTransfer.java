@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
@@ -40,12 +43,18 @@ public class HrTransfer implements Serializable {
     private Long userId;
 
     /** 异动类型数组 JSON 文本：dept / post / level / salary / otherPost */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String types;
 
     /** 异动前快照 JSON 文本 {deptId, postId, levelId, salary}（契约 before 字段） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String beforeData;
 
     /** 异动后快照 JSON 文本 {deptId, postId, levelId, salary}（契约 after 字段） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String afterData;
 
     /** 生效日期 yyyy-MM-dd */

@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
@@ -41,6 +44,8 @@ public class HrPayrollRun implements Serializable {
     private String month;
 
     /** 核算范围 sys_dept.dept_id 数组 JSON 文本（契约 scopeDeptIds），整块读写 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String scopeDeptIds;
 
     /** 状态机（契约 HrPayrollRunStatus 逐字）：draft 草稿 / calculated 已核算 / approved 已审批（预留）/ paid 已发放 / archived 已归档 */
@@ -53,6 +58,8 @@ public class HrPayrollRun implements Serializable {
     private LocalDateTime paidTime;
 
     /** 发放凭证附件 JSON 文本 [{name, url}]（FR-PAY-08 发放登记凭证附件，后端字段；冻结 DTO 不含，出参契约不扩字段） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String voucher;
 
     /** 备注 */

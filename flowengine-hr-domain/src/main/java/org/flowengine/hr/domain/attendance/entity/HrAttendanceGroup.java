@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
@@ -42,9 +45,13 @@ public class HrAttendanceGroup implements Serializable {
     private String kind;
 
     /** 组内成员 sys_user.user_id 数组 JSON 文本（契约 memberIds），整块读写 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String memberIds;
 
     /** 覆盖部门 sys_dept.dept_id 数组 JSON 文本（契约 deptIds），整块读写 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String deptIds;
 
     /** 默认班次 hr_shift.id（排班组逐日班次见 hr_schedule） */

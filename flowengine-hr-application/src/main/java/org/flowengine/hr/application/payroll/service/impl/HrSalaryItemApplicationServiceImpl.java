@@ -3,15 +3,21 @@ package org.flowengine.hr.application.payroll.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.payroll.cmd.HrSalaryItemCmd;
+import org.flowengine.hr.application.payroll.cmd.HrSalaryProfileCmd;
 import org.flowengine.hr.application.payroll.query.HrSalaryItemQuery;
 import org.flowengine.hr.application.payroll.service.HrSalaryItemApplicationService;
 import org.flowengine.hr.application.payroll.support.PayrollRules;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryItem;
+import org.flowengine.hr.domain.payroll.entity.HrSalaryProfile;
+import org.flowengine.hr.domain.payroll.entity.HrSalaryProfileVersion;
 import org.flowengine.hr.domain.payroll.repository.HrSalaryItemRepository;
+import org.flowengine.hr.domain.payroll.repository.HrSalaryProfileRepository;
+import org.flowengine.hr.domain.payroll.repository.HrSalaryProfileVersionRepository;
 import org.flowengine.hr.domain.payroll.repository.HrSalaryStructureRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +38,9 @@ import java.util.regex.Pattern;
  * structureId 归属创建后不可迁移（照 B0 userId 防护）；taxable 缺省 true / socialBase 缺省 false（DB DEFAULT）。
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog。
- * 被定薪版本引用的薪资项禁删守卫在前端页面层（removedItemBlocked），照 B0 口径服务层不加引用守卫（疑虑见报告）。
+ * 20261117-chenweihua B2-T5：被定薪版本引用的薪资项禁删守卫下沉服务层（T4 Minor-2，
+ * salary-structure.vue removedItemBlocked L144-152 同口径——版本明细按 itemId 解析项名，
+ * 删掉会让历史版本链失去项名依据）。
  */
 @Service("hrSalaryItemApplicationService")
 @RequiredArgsConstructor
@@ -40,6 +48,8 @@ public class HrSalaryItemApplicationServiceImpl implements HrSalaryItemApplicati
 
     private final HrSalaryItemRepository salaryItemRepository;
     private final HrSalaryStructureRepository salaryStructureRepository;
+    private final HrSalaryProfileRepository salaryProfileRepository;
+    private final HrSalaryProfileVersionRepository salaryProfileVersionRepository;
 
     private static final String FLAG_OFF = "0";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
@@ -178,7 +188,40 @@ public class HrSalaryItemApplicationServiceImpl implements HrSalaryItemApplicati
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的薪资项");
         }
+        // 引用禁删先于删除（前端 removedItemBlocked 口径）：该结构下定薪档案的版本链 items 快照引用即拒
+        for (Long id : ids) {
+            if (referencedByVersion(id)) {
+                throw new ServiceException("薪资项被定薪版本引用，禁止删除");
+            }
+        }
         salaryItemRepository.deleteByIds(ids, HrAudit.userIdStr());
+    }
+
+    /**
+     * 定薪版本 items 快照引用判定：按薪资项所属结构取定薪档案（前端 profileIds 过滤同口径），
+     * 逐档案版本链解析 items JSON 的 itemId 命中即引用。档案分页扫描上限 5000
+     * （演示 200 人规模单页覆盖；行项目真源无按 itemId 反查端口，快照 JSON 列只能应用层解析）。
+     */
+    private boolean referencedByVersion(Long itemId) {
+        HrSalaryItem item = salaryItemRepository.selectById(itemId);
+        if (item == null) {
+            return false;
+        }
+        HrSalaryProfile condition = new HrSalaryProfile();
+        condition.setStructureId(item.getStructureId());
+        for (HrSalaryProfile profile : salaryProfileRepository.selectPage(1, 5000, condition).getRows()) {
+            for (HrSalaryProfileVersion version : salaryProfileVersionRepository.selectByProfileId(profile.getId())) {
+                if (StringUtils.isBlank(version.getItems())) {
+                    continue;
+                }
+                for (HrSalaryProfileCmd.ItemAmount row : JsonUtils.parseArray(version.getItems(), HrSalaryProfileCmd.ItemAmount.class)) {
+                    if (itemId.equals(row.getItemId())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private HrSalaryItem requireExists(Long id) {

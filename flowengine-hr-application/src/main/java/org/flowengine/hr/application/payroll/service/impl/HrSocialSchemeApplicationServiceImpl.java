@@ -10,7 +10,9 @@ import org.flowengine.hr.application.payroll.query.HrSocialSchemeQuery;
 import org.flowengine.hr.application.payroll.service.HrSocialSchemeApplicationService;
 import org.flowengine.hr.application.payroll.support.PayrollRules;
 import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.hr.domain.payroll.entity.HrSocialEnrollment;
 import org.flowengine.hr.domain.payroll.entity.HrSocialScheme;
+import org.flowengine.hr.domain.payroll.repository.HrSocialEnrollmentRepository;
 import org.flowengine.hr.domain.payroll.repository.HrSocialSchemeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,13 +31,15 @@ import java.util.function.Function;
  * 比率落库 setScale(4, HALF_UP)（DB numeric(8,4)），基数 round2 到分（numeric(12,2)）。
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog（比例/上下限为城市政策参数
- * 非个人薪资，留痕不涉掩码口径）。被参保登记引用的方案禁删守卫在前端页面层（refCountOf），照 B0 口径。
+ * 非个人薪资，留痕不涉掩码口径）。20261117-chenweihua B2-T5：被参保登记引用的方案禁删守卫下沉服务层
+ * （T4 Minor-2，social-scheme.vue removeScheme L264-267 同口径——删掉会让参保失去比例与上下限依据）。
  */
 @Service("hrSocialSchemeApplicationService")
 @RequiredArgsConstructor
 public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeApplicationService {
 
     private final HrSocialSchemeRepository socialSchemeRepository;
+    private final HrSocialEnrollmentRepository socialEnrollmentRepository;
 
     private static final String FLAG_OFF = "0";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
@@ -140,6 +144,17 @@ public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeAppli
     public void remove(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的社保方案");
+        }
+        // 引用禁删先于删除（前端 removeScheme 口径）：被参保登记引用的方案删掉会让参保失去比例与上下限依据
+        for (Long id : ids) {
+            HrSocialEnrollment condition = new HrSocialEnrollment();
+            condition.setSchemeId(id);
+            long refs = socialEnrollmentRepository.selectPage(1, 1, condition).getTotal();
+            if (refs > 0) {
+                HrSocialScheme scheme = socialSchemeRepository.selectById(id);
+                String name = scheme == null ? String.valueOf(id) : scheme.getCity() + " " + scheme.getYear();
+                throw new ServiceException("社保方案「" + name + "」被参保登记引用（" + refs + " 人），禁止删除");
+            }
         }
         socialSchemeRepository.deleteByIds(ids, HrAudit.userIdStr());
     }

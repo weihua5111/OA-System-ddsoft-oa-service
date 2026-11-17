@@ -1,10 +1,14 @@
 package org.flowengine.hr.application.core.cmd;
 
 import lombok.Data;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 入职单新增/修改入参（前端 HrOnboarding，core.ts）。
@@ -51,9 +55,13 @@ public class HrOnboardingCmd implements Serializable {
     private BigDecimal salary;
 
     /** 入职清单 JSON 文本 [{item, done, owner}]，整块透传 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String checklist;
 
     /** 附件 JSON 文本 [{name, url}]，整块透传 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String attachments;
 
     /** 备注 */

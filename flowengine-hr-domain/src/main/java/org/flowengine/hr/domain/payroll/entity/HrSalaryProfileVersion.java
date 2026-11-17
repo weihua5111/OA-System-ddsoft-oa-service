@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
@@ -44,6 +47,8 @@ public class HrSalaryProfileVersion implements Serializable {
     private LocalDate effectDate;
 
     /** 各项金额快照 JSON 文本 [{itemId, amount}]（契约 items），整块读写；amount 单位元 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String items;
 
     /** 来源单据标识（契约 sourceDoc，如：入职定薪 / 年度调薪 / 调薪单据 id） */

@@ -1,9 +1,13 @@
 package org.flowengine.hr.application.core.cmd;
 
 import lombok.Data;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.io.Serial;
 import java.io.Serializable;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 黑名单新增/修改入参（前端 HrBlacklist，core.ts）。
@@ -29,6 +33,8 @@ public class HrBlacklistCmd implements Serializable {
     private String reason;
 
     /** 附件 JSON 文本 [{name, url}]，整块透传 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String attachments;
 
     /** 备注 */

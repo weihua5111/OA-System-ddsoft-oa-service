@@ -1,9 +1,13 @@
 package org.flowengine.hr.application.core.cmd;
 
 import lombok.Data;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.io.Serial;
 import java.io.Serializable;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 人才新增/修改入参（前端 HrTalent，core.ts）。
@@ -29,6 +33,8 @@ public class HrTalentCmd implements Serializable {
     private Long userId;
 
     /** 标签数组 JSON 文本，整块透传 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String tags;
 
     /** 绩效评级（如 A/B/C，可空） */

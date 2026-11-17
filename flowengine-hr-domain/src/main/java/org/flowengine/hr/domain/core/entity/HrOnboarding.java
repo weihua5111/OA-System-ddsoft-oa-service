@@ -6,6 +6,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
@@ -75,9 +78,13 @@ public class HrOnboarding implements Serializable {
     private BigDecimal salary;
 
     /** 入职清单 JSON 文本 [{item, done, owner}]，整块读写 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String checklist;
 
     /** 附件 JSON 文本 [{name, url}]，整块读写 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String attachments;
 
     /** 单据状态（契约 status 字段映射此列）：draft / pending / approved / rejected / cancelled / effected */

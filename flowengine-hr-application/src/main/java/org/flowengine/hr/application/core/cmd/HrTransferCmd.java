@@ -1,9 +1,13 @@
 package org.flowengine.hr.application.core.cmd;
 
 import lombok.Data;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.io.Serial;
 import java.io.Serializable;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 异动单新增/修改入参（前端 HrTransfer，core.ts）。
@@ -24,12 +28,18 @@ public class HrTransferCmd implements Serializable {
     private Long userId;
 
     /** 异动类型数组 JSON 文本：dept / post / level / salary / otherPost，整块透传 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String types;
 
     /** 异动前快照 JSON 文本 {deptId, postId, levelId, salary}（契约 before 字段） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String before;
 
     /** 异动后快照 JSON 文本 {deptId, postId, levelId, salary}（契约 after 字段） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String after;
 
     /** 生效日期 yyyy-MM-dd */

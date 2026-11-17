@@ -1,9 +1,13 @@
 package org.flowengine.hr.application.payroll.cmd;
 
 import lombok.Data;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.io.Serial;
 import java.io.Serializable;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 薪资结构新增/修改入参（前端 HrSalaryStructure，types/api/hr/payroll.ts L17-22）。
@@ -28,6 +32,8 @@ public class HrSalaryStructureCmd implements Serializable {
     private String scope;
 
     /** 薪资项 id 数组 JSON 文本（契约 itemIds；缺省 '[]'，须为合法 JSON 数组） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String itemIds;
 
     /** 备注 */

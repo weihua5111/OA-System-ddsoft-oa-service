@@ -1,10 +1,14 @@
 package org.flowengine.hr.application.core.cmd;
 
 import lombok.Data;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 奖惩单新增/修改入参（前端 HrRewardPunishment，core.ts）。
@@ -42,6 +46,8 @@ public class HrRewardPunishmentCmd implements Serializable {
     private String effectDate;
 
     /** 附件 JSON 文本 [{name, url}]，整块透传 */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String attachments;
 
     /** 备注 */

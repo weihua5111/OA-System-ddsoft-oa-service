@@ -1,8 +1,9 @@
 package org.flowengine.hr.application.payroll.vo;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
 import org.flowengine.hr.domain.payroll.entity.HrPayrollDetail;
 
 import java.io.Serial;
@@ -56,9 +57,11 @@ public class HrPayrollDetailVo implements Serializable {
     private BigDecimal net;
 
     /** 计税过程 JSON 整块文本（契约 taxProcess 七字段） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
     private String taxProcess;
 
     /** 薪资项快照 JSON 整块文本（契约 items [{name, amount, source}]） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
     private String items;
 
     /** 工资条是否签收（契约 receipt:boolean） */

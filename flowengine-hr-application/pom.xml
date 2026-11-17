@@ -73,6 +73,14 @@
             <artifactId>mockito-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 20261117-chenweihua B2-T5：JsonBlock 往返单测用应用 ObjectMapper（JacksonConfig 口径）——
+             JacksonConfig 的 JsonMapperBuilderCustomizer 接口由 spring-boot-jackson 提供，
+             common-json 里是 provided 不传递，测试期显式补上（运行期由主应用 starter 提供）。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

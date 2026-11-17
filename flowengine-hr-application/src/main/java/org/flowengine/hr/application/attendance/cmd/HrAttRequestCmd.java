@@ -1,9 +1,13 @@
 package org.flowengine.hr.application.attendance.cmd;
 
 import lombok.Data;
+import org.flowengine.hr.domain.common.JsonBlockDeserializer;
+import org.flowengine.hr.domain.common.JsonBlockSerializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.io.Serial;
 import java.io.Serializable;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 考勤单据新增/修改入参（前端 HrAttRequest，types/api/hr/attendance.ts L75-87）。
@@ -47,6 +51,8 @@ public class HrAttRequestCmd implements Serializable {
     private Boolean compensatory;
 
     /** 附件 JSON 文本 [{name, url}]，整块透传（缺省 []） */
+    @JsonSerialize(using = JsonBlockSerializer.class)
+    @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String attachments;
 
     /** 备注 */
