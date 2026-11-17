@@ -2,6 +2,7 @@ package org.flowengine.hr.application.payroll.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.payroll.cmd.HrSocialEnrollmentCmd;
@@ -30,6 +31,7 @@ import java.util.regex.Pattern;
  * 基数经 PayrollRules.socialBaseClamp 按方案上下限钳制落库（TC-PAY-03 U8/U9）；
  * endMonth 空串=在缴原样存取不转 null（T1 COMMENT）；停缴月不得早于起缴月（saveStop L330）。
  * userId/schemeId/startMonth 创建后不可迁移（换方案走停缴+重新登记）。
+ * 20261117-chenweihua 修复轮 R1：update 停缴→在缴恢复同查用户级在缴唯一（排除自身），防双在缴双扣。
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，参保/停缴/基数调整留痕
  * 由前端成对写或 T5 专用端点原子写（基数掩码照 HrMasks.salary）；展示门控 hr:payroll:salary:view 归 T4。
@@ -47,6 +49,8 @@ public class HrSocialEnrollmentApplicationServiceImpl implements HrSocialEnrollm
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "参保登记不存在或已删除";
     private static final String DUPLICATE_MSG = "该员工已有在缴参保记录，请先停缴";
+    /** 20261117-chenweihua 修复轮 R1（Important-1）：停缴恢复在缴另有在缴即拒，防双在缴→T5 社保双扣 */
+    private static final String RESTORE_CONFLICT_MSG = "该员工已有在缴参保记录，不可恢复";
     private static final String STATUS_REGULAR = "regular";
     private static final String STATUS_PROBATION = "probation";
     /** 月份串门（social-enrollment.vue validMonth L58-60：YYYY-MM，月 01-12） */
@@ -149,6 +153,14 @@ public class HrSocialEnrollmentApplicationServiceImpl implements HrSocialEnrollm
         }
         if (cmd.getEndMonth() != null) {
             if (cmd.getEndMonth().isBlank()) {
+                // 20261117-chenweihua 修复轮 R1（Important-1）：已停缴记录清空停缴月=恢复在缴，
+                // 复用 create 的用户级在缴查重（listActiveByUserId 排除自身 id）——另有在缴即拒，
+                // 否则双在缴击穿唯一口径→T5 社保双扣；本就在缴（''）幂等落库不查重
+                if (StringUtils.isNotBlank(exist.getEndMonth())
+                        && listActiveByUserId(exist.getUserId()).stream()
+                                .anyMatch(e -> !exist.getId().equals(e.getId()))) {
+                    throw new ServiceException(RESTORE_CONFLICT_MSG);
+                }
                 // 空串=在缴（清空停缴月恢复在缴，原样存取不转 null）
                 exist.setEndMonth("");
             } else {
