@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
  * 投标应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
  * 逾期递交：rejectOverdueBid（独立事务落 rejected + 原因）+ blocked 审计，再抛 code500（P4 先落痕再报错）。
  * version 由 @Version updateById 自增，服务层同步返回值 oldVersion+1；撤回同样经乐观锁更新。
+ * update 返回 0（陈旧版本冲突）⇒ 落 blocked 审计 + 报「数据已被其他会话修改，请刷新后重试」，不递增版本、不落 success。
  */
 @Slf4j
 @Service("tenderBidService")
@@ -37,6 +38,7 @@ public class FeTenderBidServiceImpl implements FeTenderBidService {
 
     private static final int MAX_PAGE_SIZE = 500;
     private static final int DEFAULT_PAGE_SIZE = 10;
+    private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
 
     @Override
     public PageResult<FeTenderBid> pageBid(int pageNum, int pageSize, FeTenderBidQuery query) {
@@ -75,7 +77,9 @@ public class FeTenderBidServiceImpl implements FeTenderBidService {
         bid.setStatus("submitted");
         bid.setUpdateBy(PartnerAudit.username());
         bid.setUpdateTime(LocalDateTime.now());
-        bidRepository.update(bid);
+        if (bidRepository.update(bid) == 0) {
+            throw auditSupport.blocked("supplier", "递交投标", bidId, CONFLICT_MSG);
+        }
         bid.setVersion(oldVersion + 1);
         auditSupport.record("supplier", "递交投标", String.valueOf(bidId), "success");
         return bid;
@@ -100,7 +104,9 @@ public class FeTenderBidServiceImpl implements FeTenderBidService {
         bid.setStatus("withdrawn");
         bid.setUpdateBy(PartnerAudit.username());
         bid.setUpdateTime(LocalDateTime.now());
-        bidRepository.update(bid);
+        if (bidRepository.update(bid) == 0) {
+            throw auditSupport.blocked("supplier", "撤回投标", bidId, CONFLICT_MSG);
+        }
         bid.setVersion(oldVersion + 1);
         auditSupport.record("supplier", "撤回投标", String.valueOf(bidId), "success");
         return bid;
