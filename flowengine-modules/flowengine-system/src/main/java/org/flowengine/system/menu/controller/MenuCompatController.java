@@ -1301,23 +1301,37 @@ public class MenuCompatController {
 
     // ==================== Verify APIs ====================
 
+    /**
+     * 20261118-chenweihua：按菜单配置返回访问验证类型，不再恒返回 needVerify=false。
+     *
+     * 数据源 `sys_menu_extend.verify_type`（0=无验证、1=密码、2=手机、3=用户、4=部门、5=角色），
+     * 与 `verifyPassword` 的判定共用同一份配置，二者必须保持一致。
+     * 现网 `sys_menu_extend` 288 条记录中 verify_type 非 0 的为 0 条，因此本次改动对现网零影响。
+     */
     @GetMapping("/menu/verify/type")
     @SaCheckLogin
     public R<Map<String, Object>> getVerifyType(@RequestParam("menuId") String menuIdStr) {
         Long menuId = parseId(menuIdStr);
         log.debug("[CompatAPI] GET /sys/menu/verify/type called, menuId={}", menuId);
 
-        // 20261001-audit: 兼容桩 —— 菜单密码验证功能未启用（needVerify=false）。
-        // verifyPassword 恒返回 verified=true 与之配套，前端不会弹出密码框。
-        // 若未来启用菜单密码验证，需在 getVerifyType 按菜单配置返回 verifyType，
-        // 并在 verifyPassword 中做真实口令校验，二者必须保持一致。
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("verifyType", 0);
-        result.put("needVerify", false);
+        Integer verifyType = resolveVerifyType(menuId);
+        Integer cacheMinutes = 30;
+        SysMenuExtend extend = findMenuExtend(menuId);
+        if (extend != null && extend.getVerifyCacheMinutes() != null && extend.getVerifyCacheMinutes() > 0) {
+            cacheMinutes = extend.getVerifyCacheMinutes();
+        }
+        result.put("verifyType", verifyType);
+        result.put("needVerify", verifyType != 0);
+        result.put("cacheMinutes", cacheMinutes);
 
         return R.ok(result);
     }
 
+    /**
+     * 20261118-chenweihua：按配置做真实口令校验（原为恒返回 verified=true 的兼容桩）。
+     * 仅当 verify_type=1（密码）时才校验；未配置验证的菜单直接放行，保持原有访问体验。
+     */
     @GetMapping("/menu/verify/pwd")
     @SaCheckLogin
     public R<Map<String, Object>> verifyPassword(
@@ -1326,11 +1340,49 @@ public class MenuCompatController {
         Long menuId = parseId(menuIdStr);
         log.debug("[CompatAPI] GET /sys/menu/verify/pwd called, menuId={}", menuId);
 
+        Integer verifyType = resolveVerifyType(menuId);
+        boolean verified = true;
+        String message = null;
+        if (verifyType == 1) {
+            SysMenuExtend extend = findMenuExtend(menuId);
+            String expected = extend == null ? null : extend.getVerifyPassword();
+            // 配了密码验证但没存口令时按“校验失败”处理，避免空口令直接放行
+            verified = expected != null && !expected.isBlank() && expected.equals(password);
+            if (!verified) {
+                message = "密码不正确";
+            }
+        }
+
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("verified", true);
+        result.put("verified", verified);
         result.put("menuId", menuId);
+        result.put("verifyType", verifyType);
+        if (message != null) {
+            result.put("message", message);
+        }
 
         return R.ok(result);
+    }
+
+    /** 读取菜单访问验证类型；无配置/异常一律按 0（无需验证）处理，不影响菜单打开 */
+    private Integer resolveVerifyType(Long menuId) {
+        SysMenuExtend extend = findMenuExtend(menuId);
+        return extend == null || extend.getVerifyType() == null ? 0 : extend.getVerifyType();
+    }
+
+    /** 取菜单扩展配置（一个菜单至多一条）；查询异常只降级不抛出，避免菜单打不开 */
+    private SysMenuExtend findMenuExtend(Long menuId) {
+        if (menuId == null || menuId <= 0) {
+            return null;
+        }
+        try {
+            LambdaQueryWrapper<SysMenuExtend> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(SysMenuExtend::getMenuId, menuId).last("limit 1");
+            return sysMenuExtendMapper.selectOne(wrapper);
+        } catch (Exception e) {
+            log.warn("[CompatAPI] 读取菜单扩展配置失败，按未配置验证处理, menuId={}", menuId, e);
+            return null;
+        }
     }
 
     @GetMapping("/menu/uris/back")
