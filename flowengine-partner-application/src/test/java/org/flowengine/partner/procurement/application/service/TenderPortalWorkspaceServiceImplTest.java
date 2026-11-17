@@ -22,12 +22,8 @@ import org.flowengine.partner.domain.entity.FePartnerReconciliation;
 import org.flowengine.partner.domain.entity.FePartnerServiceTicket;
 import org.flowengine.partner.domain.entity.FePartnerStockReport;
 import org.flowengine.partner.domain.entity.FePartnerTraining;
-import org.flowengine.partner.domain.query.FePartnerCommissionQuery;
-import org.flowengine.partner.domain.query.FePartnerDealRegistrationQuery;
 import org.flowengine.partner.domain.query.FePartnerMarketingCampaignQuery;
 import org.flowengine.partner.domain.query.FePartnerPosImportQuery;
-import org.flowengine.partner.domain.query.FePartnerRebateSettlementQuery;
-import org.flowengine.partner.domain.query.FePartnerTrainingQuery;
 import org.flowengine.partner.domain.repository.FePartnerAuthorizationRepository;
 import org.flowengine.partner.domain.repository.FePartnerCommissionRepository;
 import org.flowengine.partner.domain.repository.FePartnerDealRegistrationRepository;
@@ -50,7 +46,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 渠道商/生态伙伴工作台契约口径测试（契约 06 卷 §6.6）。
- * 20261117-chenweihua：钉住既有伙伴端口复用（不改端口）、id 源按 partnerId / 名称源按 FePartner.name 过滤、
+ * 20261117-chenweihua：id 源按 partnerId 下推（POS/促销 query.partnerId、工单 selectAlive）、
+ * 名称源按 FePartner.name 经 selectByDealer/selectBySupplier/selectByPartner 精确名下推 DB
+ * （新增向后兼容查询方法，不改既有端口签名；DB 侧已过滤，桩只返回该伙伴匹配行）、
  * grade 取授权等级、无授权 authStatus 未申请、待办空态、未知伙伴返回 null。
  *
  * @author chenweihua
@@ -82,11 +80,10 @@ class TenderPortalWorkspaceServiceImplTest {
         when(partnerRepo.selectById(9001L)).thenReturn(new FePartner().setId(9001L).setName("华东渠道"));
         when(authorizationRepo.selectByPartnerId(9001L)).thenReturn(List.of(
                 new FePartnerAuthorization().setGrade("A").setStatus("active").setAuthNo("AUTH-001")));
-        when(stockReportRepo.page(any(), any(), any(), any(), any(), any(), any(), any()))
-                .thenReturn(PageResult.of(List.of(
+        when(stockReportRepo.selectByDealer("华东渠道"))
+                .thenReturn(List.of(
                         new FePartnerStockReport().setDealer("华东渠道").setPeriod("2026-10"),
-                        new FePartnerStockReport().setDealer("其他渠道").setPeriod("2026-11"),
-                        new FePartnerStockReport().setDealer("华东渠道").setPeriod("2026-09")), 3, 1, 500));
+                        new FePartnerStockReport().setDealer("华东渠道").setPeriod("2026-09")));
         when(posImportRepo.selectPage(eq(1), eq(500), any(FePartnerPosImportQuery.class)))
                 .thenReturn(PageResult.of(List.of(
                         new FePartnerPosImport().setPartnerId(9001L),
@@ -94,15 +91,13 @@ class TenderPortalWorkspaceServiceImplTest {
         when(campaignRepo.selectPage(eq(1), eq(500), any(FePartnerMarketingCampaignQuery.class)))
                 .thenReturn(PageResult.of(List.of(
                         new FePartnerMarketingCampaign().setPartnerId(9001L)), 1, 1, 500));
-        when(rebateRepo.selectPage(eq(1), eq(500), any(FePartnerRebateSettlementQuery.class)))
-                .thenReturn(PageResult.of(List.of(
+        when(rebateRepo.selectByDealer("华东渠道"))
+                .thenReturn(List.of(
                         new FePartnerRebateSettlement().setDealer("华东渠道").setStatus("pending"),
-                        new FePartnerRebateSettlement().setDealer("华东渠道").setStatus("settled"),
-                        new FePartnerRebateSettlement().setDealer("其他渠道").setStatus("pending")), 3, 1, 500));
-        when(reconciliationRepo.page(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
-                .thenReturn(PageResult.of(List.of(
-                        new FePartnerReconciliation().setSupplier("华东渠道"),
-                        new FePartnerReconciliation().setSupplier("其他渠道")), 2, 1, 500));
+                        new FePartnerRebateSettlement().setDealer("华东渠道").setStatus("settled")));
+        when(reconciliationRepo.selectBySupplier("华东渠道"))
+                .thenReturn(List.of(
+                        new FePartnerReconciliation().setSupplier("华东渠道")));
         DealerWorkspaceView view = service.dealerWorkspace(9001L);
         assertEquals("9001", view.getPartnerId());
         assertEquals("华东渠道", view.getPartnerName());
@@ -122,16 +117,13 @@ class TenderPortalWorkspaceServiceImplTest {
     void 渠道商工作台_无授权未申请() {
         when(partnerRepo.selectById(9001L)).thenReturn(new FePartner().setId(9001L).setName("华东渠道"));
         when(authorizationRepo.selectByPartnerId(9001L)).thenReturn(List.of());
-        when(stockReportRepo.page(any(), any(), any(), any(), any(), any(), any(), any()))
-                .thenReturn(PageResult.of(List.of(), 0, 1, 500));
+        when(stockReportRepo.selectByDealer("华东渠道")).thenReturn(List.of());
         when(posImportRepo.selectPage(eq(1), eq(500), any(FePartnerPosImportQuery.class)))
                 .thenReturn(PageResult.of(List.of(), 0, 1, 500));
         when(campaignRepo.selectPage(eq(1), eq(500), any(FePartnerMarketingCampaignQuery.class)))
                 .thenReturn(PageResult.of(List.of(), 0, 1, 500));
-        when(rebateRepo.selectPage(eq(1), eq(500), any(FePartnerRebateSettlementQuery.class)))
-                .thenReturn(PageResult.of(List.of(), 0, 1, 500));
-        when(reconciliationRepo.page(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
-                .thenReturn(PageResult.of(List.of(), 0, 1, 500));
+        when(rebateRepo.selectByDealer("华东渠道")).thenReturn(List.of());
+        when(reconciliationRepo.selectBySupplier("华东渠道")).thenReturn(List.of());
         DealerWorkspaceView view = service.dealerWorkspace(9001L);
         assertEquals("", view.getGrade());
         assertEquals("未申请", view.getAuthStatus());
@@ -144,30 +136,28 @@ class TenderPortalWorkspaceServiceImplTest {
     void 生态伙伴工作台_报备分润工单培训() {
         when(partnerRepo.selectById(9002L)).thenReturn(new FePartner().setId(9002L).setName("生态伙伴甲"));
         when(authorizationRepo.selectByPartnerId(9002L)).thenReturn(List.of());
-        when(dealRepo.selectPage(eq(1), eq(500), any(FePartnerDealRegistrationQuery.class)))
-                .thenReturn(PageResult.of(List.of(
+        when(dealRepo.selectByPartner("生态伙伴甲"))
+                .thenReturn(List.of(
                         new FePartnerDealRegistration().setPartner("生态伙伴甲")
                                 .setCreateTime(LocalDateTime.of(2026, 10, 1, 10, 0)),
                         new FePartnerDealRegistration().setPartner("生态伙伴甲")
-                                .setCreateTime(LocalDateTime.of(2026, 11, 1, 10, 0)),
-                        new FePartnerDealRegistration().setPartner("其他伙伴")
-                                .setCreateTime(LocalDateTime.of(2026, 12, 1, 10, 0))), 3, 1, 500));
+                                .setCreateTime(LocalDateTime.of(2026, 11, 1, 10, 0))));
         when(campaignRepo.selectPage(eq(1), eq(500), any(FePartnerMarketingCampaignQuery.class)))
                 .thenReturn(PageResult.of(List.of(
                         new FePartnerMarketingCampaign().setPartnerId(9002L)), 1, 1, 500));
-        when(commissionRepo.selectPage(eq(1), eq(500), any(FePartnerCommissionQuery.class)))
-                .thenReturn(PageResult.of(List.of(
+        when(commissionRepo.selectByPartner("生态伙伴甲"))
+                .thenReturn(List.of(
                         new FePartnerCommission().setPartner("生态伙伴甲").setStatus("pending"),
-                        new FePartnerCommission().setPartner("生态伙伴甲").setStatus("settled")), 2, 1, 500));
+                        new FePartnerCommission().setPartner("生态伙伴甲").setStatus("settled")));
         when(ticketRepo.selectAlive())
                 .thenReturn(List.of(
                         new FePartnerServiceTicket().setPartnerId(9002L).setStatus("open"),
                         new FePartnerServiceTicket().setPartnerId(9002L).setStatus("closed"),
                         new FePartnerServiceTicket().setPartnerId(9001L).setStatus("open")));
-        when(trainingRepo.selectPage(eq(1), eq(500), any(FePartnerTrainingQuery.class)))
-                .thenReturn(PageResult.of(List.of(
+        when(trainingRepo.selectByPartner("生态伙伴甲"))
+                .thenReturn(List.of(
                         new FePartnerTraining().setPartner("生态伙伴甲").setCertified(true),
-                        new FePartnerTraining().setPartner("生态伙伴甲").setCertified(false)), 2, 1, 500));
+                        new FePartnerTraining().setPartner("生态伙伴甲").setCertified(false)));
         PartnerWorkspaceView view = service.partnerWorkspace(9002L);
         assertEquals("9002", view.getPartnerId());
         assertEquals("生态伙伴甲", view.getPartnerName());

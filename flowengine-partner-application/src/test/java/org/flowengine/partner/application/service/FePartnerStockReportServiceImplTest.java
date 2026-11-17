@@ -263,6 +263,20 @@ class FePartnerStockReportServiceImplTest {
         }
 
         @Override
+        public List<FePartnerStockReport> selectByDealer(String dealer) {
+            if (dealer == null || dealer.isBlank()) {
+                return List.of();
+            }
+            List<FePartnerStockReport> result = new ArrayList<>();
+            for (FePartnerStockReport o : rows.values()) {
+                if (!"1".equals(o.getDelFlag()) && dealer.equals(o.getDealer())) {
+                    result.add(copy(o));
+                }
+            }
+            return result;
+        }
+
+        @Override
         public FePartnerStockReport selectById(Long id) {
             FePartnerStockReport o = rows.get(id);
             return o == null || "1".equals(o.getDelFlag()) ? null : copy(o);

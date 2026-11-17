@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -55,6 +56,19 @@ public class FePartnerStockReportRepositoryImpl implements FePartnerStockReportR
         Page<FePartnerStockReportPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FePartnerStockReportConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
+    }
+
+    @Override
+    public List<FePartnerStockReport> selectByDealer(String dealer) {
+        if (dealer == null || dealer.isBlank()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerStockReportPO> wrapper = new LambdaQueryWrapper<FePartnerStockReportPO>()
+                .eq(FePartnerStockReportPO::getDealer, dealer)
+                .eq(FePartnerStockReportPO::getDelFlag, NOT_DELETED)
+                .orderByDesc(FePartnerStockReportPO::getCreateTime)
+                .orderByDesc(FePartnerStockReportPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerStockReportConverter::toDomain).toList();
     }
 
     @Override

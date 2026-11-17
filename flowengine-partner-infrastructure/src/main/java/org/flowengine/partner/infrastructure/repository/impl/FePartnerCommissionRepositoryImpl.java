@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -55,6 +56,19 @@ public class FePartnerCommissionRepositoryImpl implements FePartnerCommissionRep
         Page<FePartnerCommissionPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FePartnerCommissionConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
+    }
+
+    @Override
+    public List<FePartnerCommission> selectByPartner(String partner) {
+        if (partner == null || partner.isBlank()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerCommissionPO> wrapper = new LambdaQueryWrapper<FePartnerCommissionPO>()
+                .eq(FePartnerCommissionPO::getPartner, partner)
+                .eq(FePartnerCommissionPO::getDelFlag, NOT_DELETED)
+                .orderByDesc(FePartnerCommissionPO::getCreateTime)
+                .orderByDesc(FePartnerCommissionPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerCommissionConverter::toDomain).toList();
     }
 
     @Override

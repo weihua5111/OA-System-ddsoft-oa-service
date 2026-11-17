@@ -283,6 +283,20 @@ class FePartnerTrainingServiceImplTest {
         }
 
         @Override
+        public List<FePartnerTraining> selectByPartner(String partner) {
+            if (partner == null || partner.isBlank()) {
+                return List.of();
+            }
+            List<FePartnerTraining> result = new ArrayList<>();
+            for (FePartnerTraining o : alive()) {
+                if (partner.equals(o.getPartner())) {
+                    result.add(o);
+                }
+            }
+            return result;
+        }
+
+        @Override
         public FePartnerTraining selectById(Long id) {
             FePartnerTraining o = rows.get(id);
             return o == null || "1".equals(o.getDelFlag()) ? null : copy(o);

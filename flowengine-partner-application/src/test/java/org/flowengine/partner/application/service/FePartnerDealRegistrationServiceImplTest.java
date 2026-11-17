@@ -294,6 +294,20 @@ class FePartnerDealRegistrationServiceImplTest {
         }
 
         @Override
+        public List<FePartnerDealRegistration> selectByPartner(String partner) {
+            if (partner == null || partner.isBlank()) {
+                return List.of();
+            }
+            List<FePartnerDealRegistration> result = new ArrayList<>();
+            for (FePartnerDealRegistration o : alive()) {
+                if (partner.equals(o.getPartner())) {
+                    result.add(o);
+                }
+            }
+            return result;
+        }
+
+        @Override
         public FePartnerDealRegistration selectById(Long id) {
             FePartnerDealRegistration o = rows.get(id);
             return o == null || "1".equals(o.getDelFlag()) ? null : copy(o);

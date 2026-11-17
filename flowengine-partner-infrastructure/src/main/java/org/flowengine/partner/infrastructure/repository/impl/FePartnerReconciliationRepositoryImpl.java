@@ -59,6 +59,19 @@ public class FePartnerReconciliationRepositoryImpl implements FePartnerReconcili
     }
 
     @Override
+    public List<FePartnerReconciliation> selectBySupplier(String supplier) {
+        if (supplier == null || supplier.isBlank()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerReconciliationPO> wrapper = new LambdaQueryWrapper<FePartnerReconciliationPO>()
+                .eq(FePartnerReconciliationPO::getSupplier, supplier)
+                .eq(FePartnerReconciliationPO::getDelFlag, "0")
+                .orderByDesc(FePartnerReconciliationPO::getCreateTime)
+                .orderByDesc(FePartnerReconciliationPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerReconciliationConverter::toDomain).toList();
+    }
+
+    @Override
     public FePartnerReconciliation selectById(Long id) {
         if (id == null) {
             return null;

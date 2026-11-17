@@ -288,6 +288,20 @@ class FePartnerCommissionServiceImplTest {
         }
 
         @Override
+        public List<FePartnerCommission> selectByPartner(String partner) {
+            if (partner == null || partner.isBlank()) {
+                return List.of();
+            }
+            List<FePartnerCommission> result = new ArrayList<>();
+            for (FePartnerCommission o : alive()) {
+                if (partner.equals(o.getPartner())) {
+                    result.add(o);
+                }
+            }
+            return result;
+        }
+
+        @Override
         public FePartnerCommission selectById(Long id) {
             FePartnerCommission o = rows.get(id);
             return o == null || "1".equals(o.getDelFlag()) ? null : copy(o);

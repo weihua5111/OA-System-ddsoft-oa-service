@@ -5,6 +5,7 @@ import org.flowengine.partner.domain.entity.FePartnerRebateSettlement;
 import org.flowengine.partner.domain.query.FePartnerRebateSettlementQuery;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * 返利结算单仓储端口（契约 04 卷通用资源 rebateSettlement / 附录 A.38，owner 档）。
@@ -14,6 +15,9 @@ public interface FePartnerRebateSettlementRepository {
 
     /** 分页查（owner/dept 范围由应用服务收敛后传入过滤） */
     PageResult<FePartnerRebateSettlement> selectPage(int pageNum, int pageSize, FePartnerRebateSettlementQuery query);
+
+    /** 按经销商名称精确查全部返利结算单（只查未删除，create_time DESC、id DESC），供渠道商工作台名称源下推；null/空白返回空列表 */
+    List<FePartnerRebateSettlement> selectByDealer(String dealer);
 
     /** 按主键查（只查未删除），不存在返回 null */
     FePartnerRebateSettlement selectById(Long id);

@@ -312,6 +312,20 @@ class FePartnerReconciliationServiceImplTest {
         }
 
         @Override
+        public List<FePartnerReconciliation> selectBySupplier(String supplier) {
+            if (supplier == null || supplier.isBlank()) {
+                return List.of();
+            }
+            List<FePartnerReconciliation> result = new ArrayList<>();
+            for (FePartnerReconciliation o : rows.values()) {
+                if (!"1".equals(o.getDelFlag()) && supplier.equals(o.getSupplier())) {
+                    result.add(copy(o));
+                }
+            }
+            return result;
+        }
+
+        @Override
         public FePartnerReconciliation selectById(Long id) {
             FePartnerReconciliation o = rows.get(id);
             return o == null || "1".equals(o.getDelFlag()) ? null : copy(o);

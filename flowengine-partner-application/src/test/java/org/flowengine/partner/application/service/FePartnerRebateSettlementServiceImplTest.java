@@ -302,6 +302,20 @@ class FePartnerRebateSettlementServiceImplTest {
         }
 
         @Override
+        public List<FePartnerRebateSettlement> selectByDealer(String dealer) {
+            if (dealer == null || dealer.isBlank()) {
+                return List.of();
+            }
+            List<FePartnerRebateSettlement> result = new ArrayList<>();
+            for (FePartnerRebateSettlement o : alive()) {
+                if (dealer.equals(o.getDealer())) {
+                    result.add(o);
+                }
+            }
+            return result;
+        }
+
+        @Override
         public FePartnerRebateSettlement selectById(Long id) {
             FePartnerRebateSettlement o = rows.get(id);
             return o == null || "1".equals(o.getDelFlag()) ? null : copy(o);

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -60,6 +61,19 @@ public class FePartnerRebateSettlementRepositoryImpl implements FePartnerRebateS
         Page<FePartnerRebateSettlementPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FePartnerRebateSettlementConverter::toDomain).toList(),
                 poPage.getTotal(), pageNum, pageSize);
+    }
+
+    @Override
+    public List<FePartnerRebateSettlement> selectByDealer(String dealer) {
+        if (dealer == null || dealer.isBlank()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerRebateSettlementPO> wrapper = new LambdaQueryWrapper<FePartnerRebateSettlementPO>()
+                .eq(FePartnerRebateSettlementPO::getDealer, dealer)
+                .eq(FePartnerRebateSettlementPO::getDelFlag, NOT_DELETED)
+                .orderByDesc(FePartnerRebateSettlementPO::getCreateTime)
+                .orderByDesc(FePartnerRebateSettlementPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerRebateSettlementConverter::toDomain).toList();
     }
 
     @Override
