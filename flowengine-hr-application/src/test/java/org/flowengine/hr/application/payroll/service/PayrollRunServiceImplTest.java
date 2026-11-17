@@ -80,6 +80,8 @@ import static org.mockito.Mockito.when;
  * 累计预扣 prepaid 取 paid/archived 明细 cumulativeTax 非 Σtax（P2-R4/C1）、钳 0 不退税（TC-PAY-05）、
  * 中途入职任职月数（TC-PAY-06）、无 run 月份定薪投影、重算原位替换、状态机门+幂等短路、
  * 签收本人强制（TC-SEC-01）、银行导出整批合计断言（TC-PAY-11）、留痕薪资金段掩码（T5 C1）。
+ * R1（20261117-chenweihua）补钉：同月交叉 scope 交集拒/不相交放行/草稿交叉不拦、
+ * 草稿工资条签收拒、mine 排除 draft run 明细与孤儿明细。
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -290,6 +292,61 @@ class PayrollRunServiceImplTest {
                     assertThrows(ServiceException.class,
                             () -> service.createRun(createCmd(MONTH, List.of(11L, DEPT, 11L)))).getMessage());
             verify(payrollRunRepository, never()).insert(any());
+        }
+    }
+
+    @Test
+    void 建单_同月交叉scope拒绝_双向覆盖() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            when(employeeProjectionRepository.selectDeptList(null, null)).thenReturn(List.of(
+                    new HrDeptView().setDeptId(DEPT), new HrDeptView().setDeptId(11L)));
+            // R1 I1：已有 [10] 建 [10,11]（超集）——D10 员工会双份薪酬，交集拒
+            HrPayrollRun exist = run("calculated");
+            when(payrollRunRepository.selectByMonth(MONTH)).thenReturn(List.of(exist));
+            assertEquals("该月已有核算单覆盖所选部门范围（部门 10），不可重复建单",
+                    assertThrows(ServiceException.class,
+                            () -> service.createRun(createCmd(MONTH, List.of(DEPT, 11L)))).getMessage());
+            // 反向：已有 [10,11] 建 [11]（子集）同样拒
+            exist.setScopeDeptIds("[10,11]");
+            assertEquals("该月已有核算单覆盖所选部门范围（部门 11），不可重复建单",
+                    assertThrows(ServiceException.class,
+                            () -> service.createRun(createCmd(MONTH, List.of(11L)))).getMessage());
+            verify(payrollRunRepository, never()).insert(any());
+            verify(payrollDetailRepository, never()).insert(any());
+        }
+    }
+
+    @Test
+    void 建单_同月不相交scope放行() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            when(employeeProjectionRepository.selectDeptList(null, null)).thenReturn(List.of(
+                    new HrDeptView().setDeptId(DEPT), new HrDeptView().setDeptId(11L)));
+            HrPayrollRun exist = run("paid");
+            when(payrollRunRepository.selectByMonth(MONTH)).thenReturn(List.of(exist));
+            when(employeeProjectionRepository.selectEmployeePage(1, 500, null, 11L, null))
+                    .thenReturn(PageResult.of(List.of(), 0, 1, 500));
+            // 同月按不相交部门拆单合法：[10] 已 paid，[11] 放行
+            assertEquals(RUN, service.createRun(createCmd(MONTH, List.of(11L))));
+            ArgumentCaptor<HrPayrollRun> cap = ArgumentCaptor.forClass(HrPayrollRun.class);
+            verify(payrollRunRepository).insert(cap.capture());
+            assertEquals("[11]", cap.getValue().getScopeDeptIds());
+        }
+    }
+
+    @Test
+    void 建单_交叉门只对非draft_草稿交叉不拦() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            when(employeeProjectionRepository.selectDeptList(null, null)).thenReturn(List.of(
+                    new HrDeptView().setDeptId(DEPT), new HrDeptView().setDeptId(11L)));
+            // R1 口径钉住：交集门只看非 draft run（草稿可弃可改，等价门仍拦同 scope 草稿）
+            HrPayrollRun exist = run("draft");
+            when(payrollRunRepository.selectByMonth(MONTH)).thenReturn(List.of(exist));
+            when(employeeProjectionRepository.selectEmployeePage(1, 500, null, DEPT, null))
+                    .thenReturn(PageResult.of(List.of(), 0, 1, 500));
+            when(employeeProjectionRepository.selectEmployeePage(1, 500, null, 11L, null))
+                    .thenReturn(PageResult.of(List.of(), 0, 1, 500));
+            assertEquals(RUN, service.createRun(createCmd(MONTH, List.of(DEPT, 11L))));
+            verify(payrollRunRepository).insert(any());
         }
     }
 
@@ -787,15 +844,53 @@ class PayrollRunServiceImplTest {
     }
 
     @Test
+    void 签收_草稿工资条拒绝_零写入零留痕() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            // R1 I2：0 元草稿骨架不可签收——runPayroll 原位替换后签收留痕会成孤儿
+            HrPayrollDetail d = detail(1L, "0", "0", "0");
+            when(payrollDetailRepository.selectById(1L)).thenReturn(d);
+            when(payrollRunRepository.selectById(RUN)).thenReturn(run("draft"));
+            assertEquals("工资条尚未核算，不可签收",
+                    assertThrows(ServiceException.class, () -> service.signReceipt(1L)).getMessage());
+            assertFalse(d.getReceipt());
+            verify(payrollDetailRepository, never()).updateById(any());
+            verify(changeLogService, never()).append(any());
+        }
+    }
+
+    @Test
     void 本人工资条_登录人强制_未登录空列表() {
         try (MockedStatic<LoginHelper> login = login()) {
             when(payrollDetailRepository.selectByUserMonth(USER, MONTH))
                     .thenReturn(List.of(detail(1L, "12000", "142.50", "142.50")));
+            when(payrollRunRepository.selectById(RUN)).thenReturn(run("paid"));
             List<HrPayrollDetailVo> mine = service.myPayslips(MONTH);
             assertEquals(1, mine.size());
             verify(payrollDetailRepository).selectByUserMonth(USER, MONTH);
             login.when(LoginHelper::getUserId).thenThrow(new RuntimeException("未登录"));
             assertTrue(service.myPayslips(MONTH).isEmpty(), "未登录空列表不泄露任何明细");
+        }
+    }
+
+    @Test
+    void 本人工资条_排除draft_run明细与孤儿明细() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            // R1 I2：draft run 的 0 元骨架不下发；run 缺失的孤儿明细一并排除
+            HrPayrollDetail skeleton = detail(1L, "0", "0", "0");
+            HrPayrollDetail real = detail(2L, "12000", "142.50", "142.50");
+            real.setRunId(801L);
+            HrPayrollDetail orphan = detail(3L, "12000", "142.50", "142.50");
+            orphan.setRunId(802L);
+            when(payrollDetailRepository.selectByUserMonth(USER, MONTH))
+                    .thenReturn(List.of(skeleton, real, orphan));
+            when(payrollRunRepository.selectById(RUN)).thenReturn(run("draft"));
+            HrPayrollRun paid = run("paid");
+            paid.setId(801L);
+            when(payrollRunRepository.selectById(801L)).thenReturn(paid);
+            when(payrollRunRepository.selectById(802L)).thenReturn(null);
+            List<HrPayrollDetailVo> mine = service.myPayslips(MONTH);
+            assertEquals(1, mine.size());
+            assertEquals(2L, mine.get(0).getId(), "仅非 draft run 明细下发");
         }
     }
 

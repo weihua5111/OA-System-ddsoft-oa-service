@@ -76,9 +76,10 @@ import java.util.TreeSet;
  * 缺勤扣款：前端 calcDetail 不消费 leaveHours（月报 actualDays 已扣请假小时，定薪版本金额即应发口径），
  * 后端照真源不另扣——简报「leaveHours 缺勤扣款照前端」以前端为准（对账见报告）。
  *
- * <p>幂等/状态门：createRun 同月同 scope 集合等价拒（TC-PAY-09，draftId 重试幂等短路）；
- * runPayroll calculated 可重算（明细原位替换不产生第二份），approved 预留态/paid/archived 终态拒；
- * approve/archive/pay 目标态幂等短路、非法跳转拒；签收已签收短路+本人强制（TC-SEC-01）。
+ * <p>幂等/状态门：createRun 同月同 scope 集合等价拒（TC-PAY-09，draftId 重试幂等短路）+
+ * 同月非 draft run scope 交集拒（R1 交叉重复计薪门）；runPayroll calculated 可重算（明细原位替换不产生第二份），
+ * approved 预留态/paid/archived 终态拒；approve/archive/pay 目标态幂等短路、非法跳转拒；
+ * 签收已签收短路+本人强制（TC-SEC-01）+draft 骨架拒签（R1，mine 同步排除 draft run 明细）。
  * 演示态先校验全部前置再一次性写（前端 L16-18 纪律），run+明细+留痕单事务 rollbackFor。
  *
  * <p>留痕掩码（T5 C1 口径）：核算/重算/发放/银行导出合计一律 HrMasks.salary（台账对 deptManager 可见，
@@ -170,9 +171,25 @@ public class PayrollRunServiceImpl implements PayrollRunService {
         }
         // TC-PAY-09：同月同 scope 唯一有效 run（含 archived——重算走原单）；集合等价判定防重复/乱序绕过
         String key = scopeKey(scope);
-        for (HrPayrollRun run : payrollRunRepository.selectByMonth(month)) {
+        List<HrPayrollRun> monthRuns = payrollRunRepository.selectByMonth(month);
+        for (HrPayrollRun run : monthRuns) {
             if (scopeKeyOf(run).equals(key)) {
                 throw new ServiceException("该月该部门范围已有核算单");
+            }
+        }
+        // R1 I1（20261117-chenweihua）：同月异 scope 交叉重复计薪门——仅集合等价会放行 [D1] 与 [D1,D2]
+        // 同月并存导致 D1 员工双份薪酬（前端 payroll-effects.ts L272-273 注释明示责任归后端）。
+        // 同月已有非 draft run 的 scope 交集非空即拒；不相交放行（同月按部门拆单合法）
+        Set<Long> requested = new TreeSet<>(scope);
+        for (HrPayrollRun exist : monthRuns) {
+            if (STATUS_DRAFT.equals(exist.getStatus())) {
+                continue;
+            }
+            Set<Long> overlap = new TreeSet<>(parseScope(exist));
+            overlap.retainAll(requested);
+            if (!overlap.isEmpty()) {
+                throw new ServiceException("该月已有核算单覆盖所选部门范围（部门 "
+                        + String.join(",", overlap.stream().map(String::valueOf).toList()) + "），不可重复建单");
             }
         }
         LocalDateTime now = LocalDateTime.now();
@@ -406,6 +423,12 @@ public class PayrollRunServiceImpl implements PayrollRunService {
         if (self == null || !self.equals(detail.getUserId())) {
             throw new ServiceException("仅本人可签收工资条");
         }
+        // R1 I2（20261117-chenweihua）：draft 骨架签收门——建单骨架金额 0，runPayroll 原位替换后
+        // 骨架上的签收留痕会随明细删除成孤儿；仅 calculated 及以后状态可签收
+        HrPayrollRun run = payrollRunRepository.selectById(detail.getRunId());
+        if (run != null && STATUS_DRAFT.equals(run.getStatus())) {
+            throw new ServiceException("工资条尚未核算，不可签收");
+        }
         if (Boolean.TRUE.equals(detail.getReceipt())) {
             // 幂等短路：已签收不重复写（前端「该工资条已签收」info 同口径）
             return;
@@ -419,7 +442,6 @@ public class PayrollRunServiceImpl implements PayrollRunService {
             throw new ServiceException(CONFLICT_MSG);
         }
         // 签收留痕只含状态与时刻，不含金额（签收状态非薪资派生，无需掩码，前端 L180-188 同口径）
-        HrPayrollRun run = payrollRunRepository.selectById(detail.getRunId());
         HrEmployeeView emp = employeeProjectionRepository.selectEmployeeByUserId(detail.getUserId());
         String userName = emp == null ? String.valueOf(detail.getUserId()) : emp.getNickName();
         String month = run == null ? "" : run.getMonth();
@@ -440,9 +462,18 @@ public class PayrollRunServiceImpl implements PayrollRunService {
             // 未登录返回空列表不泄露任何明细（前端 selfUserId 空串口径）
             return List.of();
         }
-        return payrollDetailRepository.selectByUserMonth(self, month).stream()
-                .map(HrPayrollDetailVo::from)
-                .toList();
+        // R1 I2（20261117-chenweihua）：draft run 明细不下发——0 元骨架非工资条，消费侧按 run 状态过滤
+        // （selectByUserMonth 是通用端口不改 SQL 语义）；run 缺失的孤儿明细一并排除
+        Map<Long, HrPayrollRun> runById = new HashMap<>();
+        List<HrPayrollDetailVo> mine = new ArrayList<>();
+        for (HrPayrollDetail detail : payrollDetailRepository.selectByUserMonth(self, month)) {
+            HrPayrollRun run = detail.getRunId() == null ? null
+                    : runById.computeIfAbsent(detail.getRunId(), payrollRunRepository::selectById);
+            if (run != null && !STATUS_DRAFT.equals(run.getStatus())) {
+                mine.add(HrPayrollDetailVo.from(detail));
+            }
+        }
+        return mine;
     }
 
     // ==================== 银行代发导出（bank-export.vue onExport） ====================
@@ -588,7 +619,8 @@ public class PayrollRunServiceImpl implements PayrollRunService {
                 }
                 boolean paid = STATUS_PAID.equals(r.getStatus()) || STATUS_ARCHIVED.equals(r.getStatus());
                 for (HrPayrollDetail d : payrollDetailRepository.selectByRunId(r.getId())) {
-                    // 同月多张 run（异 scope）按扫描序后者覆盖（前端数组序同口径；同人重复核算由建单幂等门上游拦截）
+                    // 同月多张 run（不相交 scope）按扫描序后者覆盖（前端数组序同口径）；
+                    // 建单 scope 交集门拦截交叉重复，run 内同人由 detail UK 兜底（R1 更正失实注释）
                     String key = r.getMonth() + "|" + d.getUserId();
                     engine.byMonthUser.put(key, d);
                     if (paid) {
@@ -694,7 +726,11 @@ public class PayrollRunServiceImpl implements PayrollRunService {
         return "定薪版本" + plan.version().getId();
     }
 
-    /** 生效定薪版本（前端 versionOf L84-92）：effectDate≤月末最新（'-31' 串比较等价 atEndOfMonth） */
+    /**
+     * 生效定薪版本（前端 versionOf L84-92）：effectDate≤月末最新（'-31' 串比较等价 atEndOfMonth）。
+     * R1 M3 裁决留痕（20261117-chenweihua）：同 effectDate 多版本平手取 id 最大（仓储 effect_date desc,id desc，
+     * 最新写入胜出）vs 前端数组序取首条——后端语义更合理（同日后写的更正应覆盖先写），不随前端改。
+     */
     private HrSalaryProfileVersion versionOf(CalcContext ctx, Long profileId, String month) {
         LocalDate end = YearMonth.parse(month).atEndOfMonth();
         List<HrSalaryProfileVersion> versions = ctx.versionsByProfile.computeIfAbsent(profileId,

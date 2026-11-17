@@ -20,7 +20,8 @@ public interface PayrollRunService {
 
     /**
      * 新建核算单（createRun L266）：draft 单+范围内在职员工逐人明细骨架；
-     * draftId 幂等短路（失败重试复用同 id）；同月同 scope（集合等价）拒绝重复建单（TC-PAY-09）。
+     * draftId 幂等短路（失败重试复用同 id）；同月同 scope（集合等价）拒绝重复建单（TC-PAY-09）；
+     * 同月非 draft run scope 交集非空拒（R1 交叉重复计薪门），不相交拆单放行。
      *
      * @return 核算单 id
      */
@@ -45,11 +46,12 @@ public interface PayrollRunService {
 
     /**
      * 工资条签收（payslip.vue signReceipt）：本人强制（detail.userId==登录人，非本人拒）；
-     * receipt=true+receiptTime；已签收幂等短路；留痕只含状态与时刻不含金额。
+     * 所属 run 为 draft 拒签（R1，0 元骨架非工资条）；receipt=true+receiptTime；
+     * 已签收幂等短路；留痕只含状态与时刻不含金额。
      */
     void signReceipt(Long detailId);
 
-    /** 本人工资条查询（month yyyy-MM）：登录人 userId 强制，未登录返回空列表不泄露任何明细 */
+    /** 本人工资条查询（month yyyy-MM）：登录人 userId 强制，未登录返回空列表不泄露任何明细；draft run 明细排除（R1） */
     List<HrPayrollDetailVo> myPayslips(String month);
 
     /**
