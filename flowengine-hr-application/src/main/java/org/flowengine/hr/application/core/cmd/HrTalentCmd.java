@@ -1,0 +1,45 @@
+package org.flowengine.hr.application.core.cmd;
+
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+/**
+ * 人才新增/修改入参（前端 HrTalent，core.ts）。
+ * 20261117-chenweihua：tags 是 JSON 整块 text String 透传；follows 在 hr_talent_follow 子表，
+ * 不在本 Cmd（B0 无跟进写端点）；source/userId 是身份字段创建后不可迁移；修改必带 revision。
+ */
+@Data
+public class HrTalentCmd implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** 主键（修改必带） */
+    private Long id;
+
+    /** 人才姓名（必填） */
+    private String name;
+
+    /** 来源：internal 内部员工 / candidate 外部候选人（缺省 candidate，不可修改） */
+    private String source;
+
+    /** 内部员工 sys_user.user_id（外部候选人为空；不可修改） */
+    private Long userId;
+
+    /** 标签数组 JSON 文本，整块透传 */
+    private String tags;
+
+    /** 绩效评级（如 A/B/C，可空） */
+    private String performance;
+
+    /** 潜力评级（如 高/中/低，可空） */
+    private String potential;
+
+    /** 备注 */
+    private String remark;
+
+    /** 乐观锁版本号：修改必带 */
+    private Integer revision;
+}

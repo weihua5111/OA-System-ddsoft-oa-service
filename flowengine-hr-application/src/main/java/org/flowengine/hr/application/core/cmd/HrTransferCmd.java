@@ -1,0 +1,46 @@
+package org.flowengine.hr.application.core.cmd;
+
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+/**
+ * 异动单新增/修改入参（前端 HrTransfer，core.ts）。
+ * 20261117-chenweihua：types/before/after 是 JSON 整块 text String 透传
+ * （before/after 映射实体 beforeData/afterData 列，避开 SQL 保留字）；
+ * 单据审批字段由服务端维护（创建置 draft）；userId 创建后不可迁移；修改必带 revision。
+ */
+@Data
+public class HrTransferCmd implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** 主键（修改必带） */
+    private Long id;
+
+    /** 员工 sys_user.user_id（创建必填，不可修改） */
+    private Long userId;
+
+    /** 异动类型数组 JSON 文本：dept / post / level / salary / otherPost，整块透传 */
+    private String types;
+
+    /** 异动前快照 JSON 文本 {deptId, postId, levelId, salary}（契约 before 字段） */
+    private String before;
+
+    /** 异动后快照 JSON 文本 {deptId, postId, levelId, salary}（契约 after 字段） */
+    private String after;
+
+    /** 生效日期 yyyy-MM-dd */
+    private String effectDate;
+
+    /** 异动原因 */
+    private String reason;
+
+    /** 备注 */
+    private String remark;
+
+    /** 乐观锁版本号：修改必带 */
+    private Integer revision;
+}

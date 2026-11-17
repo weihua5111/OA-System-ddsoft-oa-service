@@ -1,0 +1,52 @@
+package org.flowengine.hr.application.core.cmd;
+
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.math.BigDecimal;
+
+/**
+ * 奖惩单新增/修改入参（前端 HrRewardPunishment，core.ts）。
+ * 20261117-chenweihua：attachments 是 JSON 整块 text String 透传；
+ * 单据审批字段由服务端维护（创建置 draft）；userId 创建后不可迁移；修改必带 revision。
+ */
+@Data
+public class HrRewardPunishmentCmd implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** 主键（修改必带） */
+    private Long id;
+
+    /** 员工 sys_user.user_id（创建必填，不可修改） */
+    private Long userId;
+
+    /** 奖惩类别：reward 奖励 / punishment 惩处（必填） */
+    private String kind;
+
+    /** 奖惩细类（嘉奖/记功/警告/记过等） */
+    private String category;
+
+    /** 奖惩金额（元，惩处可为 0） */
+    private BigDecimal amount;
+
+    /** 奖惩等级 */
+    private String level;
+
+    /** 奖惩事由 */
+    private String reason;
+
+    /** 生效日期 yyyy-MM-dd */
+    private String effectDate;
+
+    /** 附件 JSON 文本 [{name, url}]，整块透传 */
+    private String attachments;
+
+    /** 备注 */
+    private String remark;
+
+    /** 乐观锁版本号：修改必带 */
+    private Integer revision;
+}

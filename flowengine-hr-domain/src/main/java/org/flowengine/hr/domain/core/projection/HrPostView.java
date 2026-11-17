@@ -1,0 +1,49 @@
+package org.flowengine.hr.domain.core.projection;
+
+import lombok.Data;
+import lombok.experimental.Accessors;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+/**
+ * 岗位只读投影行（sys_post，人事侧不写岗位主数据）。
+ * 20261117-chenweihua：B0 岗位资源只读；sys_post 实表没有 del_flag 列（勘察 information_schema），
+ * 过滤只能按 status，不能照搬 hr_* 表的 del_flag 口径。
+ * 前端 HrPost.levelId/requiredCertTypes 在 sys_post 无对应列，B0 不投影（缺口已上报）。
+ */
+@Data
+@Accessors(chain = true)
+public class HrPostView implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** sys_post.post_id */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long postId;
+
+    /** 岗位归属部门 id */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long deptId;
+
+    /** 岗位编码 */
+    private String postCode;
+
+    /** 岗位名称 */
+    private String postName;
+
+    /** 岗位类别 */
+    private String postCategory;
+
+    /** 显示排序 */
+    private Integer postSort;
+
+    /** 状态：0 正常 / 1 停用 */
+    private String status;
+
+    /** 备注 */
+    private String remark;
+}

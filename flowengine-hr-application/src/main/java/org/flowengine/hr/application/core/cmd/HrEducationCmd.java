@@ -1,0 +1,44 @@
+package org.flowengine.hr.application.core.cmd;
+
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+/**
+ * 教育经历新增/修改入参（前端 HrEducation，core.ts）。
+ * 20261117-chenweihua：userId 创建后不可迁移；日期 yyyy-MM-dd 字符串透传；修改必带 revision。
+ */
+@Data
+public class HrEducationCmd implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** 主键（修改必带） */
+    private Long id;
+
+    /** 员工 sys_user.user_id（创建必填，不可修改） */
+    private Long userId;
+
+    /** 学校（必填） */
+    private String school;
+
+    /** 专业 */
+    private String major;
+
+    /** 学历/学位 */
+    private String degree;
+
+    /** 入学日期 yyyy-MM-dd */
+    private String startDate;
+
+    /** 毕业日期 yyyy-MM-dd */
+    private String endDate;
+
+    /** 备注 */
+    private String remark;
+
+    /** 乐观锁版本号：修改必带 */
+    private Integer revision;
+}

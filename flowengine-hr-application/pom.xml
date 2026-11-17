@@ -41,6 +41,13 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
+        <!-- 20261117-chenweihua：员工主数据写路径转发 ISysUserService（不建第二份员工表、
+             不直接 UPDATE sys_user），照 flowengine-workflow-api 依赖先例显式声明。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-system</artifactId>
+            <version>6.0.0</version>
+        </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>

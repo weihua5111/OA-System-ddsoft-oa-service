@@ -1,0 +1,159 @@
+package org.flowengine.hr.domain.core.projection;
+
+import lombok.Data;
+import lombok.experimental.Accessors;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 员工花名册/档案只读投影行（sys_user + sys_user_extension + sys_dept + sys_user_post/sys_post）。
+ * 20261117-chenweihua：不建第二份员工表 —— 员工主数据真源是 sys_user，本视图仅 join 投影。
+ * 字段名以主数据真源为准（core.ts 注释同口径），前端 id/name/phone 等别名由适配层映射。
+ *
+ * <p>列别名一律小写下划线（PG 折叠未加引号别名，驼峰别名会让 mapUnderscoreToCamelCase 失配）；
+ * 雪花 id 出参序列化为字符串避免前端精度丢失。
+ *
+ * <p>实表勘察结论（SysUserExtensionMapper.xml 20261022 注释 + 本地库 information_schema）：
+ * sys_user_extension 没有 employee_status/entry_date/leave_date/leave_reason 列，
+ * 员工在离职状态真源是 sys_user.status；入职/转正日期真源是 sys_user.entry_date/formal_date。
+ */
+@Data
+@Accessors(chain = true)
+public class HrEmployeeView implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** sys_user.user_id */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long userId;
+
+    /** 登录账号 */
+    private String userName;
+
+    /** 姓名（昵称） */
+    private String nickName;
+
+    /** 性别：0 男 / 1 女 / 2 未知 */
+    private String sex;
+
+    /** 工号 */
+    private String employeeNo;
+
+    /** 主部门 sys_user.dept_id */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long deptId;
+
+    /** 主部门名称（join sys_dept） */
+    private String deptName;
+
+    /** 主岗位：sys_user_post 中最小 post_id（sys_user.post_id 列无人维护，实测全空，不采信） */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long postId;
+
+    /** 主岗位名称（join sys_post） */
+    private String postName;
+
+    /** 其余岗位 id（仅 detail 填充；page 行为 null 避免逐行子查询） */
+    @JsonSerialize(contentUsing = ToStringSerializer.class)
+    private List<Long> otherPostIds;
+
+    /** 账号状态：0 正常 / 1 停用（员工在离职状态真源） */
+    private String status;
+
+    /** 手机号 */
+    private String phonenumber;
+
+    /** 邮箱 */
+    private String email;
+
+    /** 头像 ossId */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long avatar;
+
+    /** 职级（sys_user.user_level，整数档位；与 hr_job_level.id 的映射属后续阶段） */
+    private Integer userLevel;
+
+    /** 学历（sys_user.education） */
+    private String education;
+
+    /** 地址（sys_user.address） */
+    private String address;
+
+    /** 身份证号：扩展表优先，回退 sys_user.id_card（两处都有列，扩展表是档案维护入口） */
+    private String idCard;
+
+    /** 入职日期（sys_user.entry_date，DATE 列） */
+    private LocalDate entryDate;
+
+    /** 转正日期（sys_user.formal_date，DATE 列） */
+    private LocalDate formalDate;
+
+    /** 备注 */
+    private String remark;
+
+    /** 建档时间 */
+    private LocalDateTime createTime;
+
+    // ==================== sys_user_extension 扩展字段（LEFT JOIN，可能为空） ====================
+
+    /** 生日（实表列 birth_date） */
+    private LocalDate birthday;
+
+    /** 首次参加工作日期 */
+    private LocalDate firstWorkDate;
+
+    /** 籍贯 */
+    private String nativePlace;
+
+    /** 民族 */
+    private String nation;
+
+    /** 国籍 */
+    private String nationality;
+
+    /** 英文名 */
+    private String englishName;
+
+    /** 政治面貌 */
+    private String political;
+
+    /** 婚姻状况 */
+    private String maritalStatus;
+
+    /** 证件类型 */
+    private String idType;
+
+    /** 证件有效期（文本，兼容「长期」） */
+    private String idExpiry;
+
+    /** 户口性质 */
+    private String hukouType;
+
+    /** 户口地址 */
+    private String hukouAddress;
+
+    /** 社保号 */
+    private String socialSecurityNo;
+
+    /** 公积金号 */
+    private String housingFundNo;
+
+    /** 紧急联系人 */
+    private String emergencyContact;
+
+    /** 紧急联系电话 */
+    private String emergencyPhone;
+
+    /** 现住址（实表列 live_address） */
+    private String liveAddress;
+
+    /** 身份证地址（实表列 id_card_address） */
+    private String idCardAddress;
+}
