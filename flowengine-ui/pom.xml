@@ -48,6 +48,8 @@
         <module>../flowengine-partner</module>
         <!-- 20261116-chenweihua：数据查询系统（四层聚合，表格解析入库 + 公开查询） -->
         <module>../flowengine-dataquery</module>
+        <!-- 20261117-chenweihua：人事管理系统（四层聚合，全生命周期人事） -->
+        <module>../flowengine-hr</module>
     </modules>
 
 </project>

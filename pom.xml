@@ -1151,6 +1151,27 @@
                 <artifactId>flowengine-dataquery-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
+            <!-- 20261117-chenweihua：人事管理系统四层模块（全生命周期人事，B0 骨架先行，业务按 B1-B4 阶段落地） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-hr-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-hr-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-hr-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-hr-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
             <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具四层模块 -->
             <dependency>
                 <groupId>org.flowengine</groupId>
