@@ -8,6 +8,7 @@ import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.talent.cmd.HrCandidateCmd;
 import org.flowengine.hr.application.talent.query.HrCandidateQuery;
 import org.flowengine.hr.application.talent.service.HrCandidateApplicationService;
+import org.flowengine.hr.application.talent.vo.HrCandidateVo;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrBlacklist;
 import org.flowengine.hr.domain.core.repository.HrBlacklistRepository;
@@ -61,7 +62,7 @@ public class HrCandidateApplicationServiceImpl implements HrCandidateApplication
     private static final List<String> CHANNELS = List.of("内推", "猎头", "招聘网站", "校园招聘");
 
     @Override
-    public PageResult<HrCandidate> page(int pageNum, int pageSize, HrCandidateQuery query) {
+    public PageResult<HrCandidateVo> page(int pageNum, int pageSize, HrCandidateQuery query) {
         int num = HrPages.num(pageNum);
         int size = HrPages.size(pageSize);
         HrCandidate condition = new HrCandidate();
@@ -72,12 +73,15 @@ public class HrCandidateApplicationServiceImpl implements HrCandidateApplication
             condition.setTalentId(query.getTalentId());
             condition.setBlacklistHit(query.getBlacklistHit());
         }
-        return candidateRepository.selectPage(num, size, condition);
+        // Minor-4（照 B2 HrPayrollRunApplicationServiceImpl）：公共列 @JsonIgnore，出参经 VO 显式回填
+        PageResult<HrCandidate> page = candidateRepository.selectPage(num, size, condition);
+        return PageResult.of(page.getRows().stream().map(HrCandidateVo::from).toList(),
+                page.getTotal(), page.getPageNum(), page.getPageSize());
     }
 
     @Override
-    public HrCandidate detail(Long id) {
-        return requireExists(id);
+    public HrCandidateVo detail(Long id) {
+        return HrCandidateVo.from(requireExists(id));
     }
 
     @Override

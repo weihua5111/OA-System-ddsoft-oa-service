@@ -8,6 +8,7 @@ import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.talent.cmd.HrRecruitDemandCmd;
 import org.flowengine.hr.application.talent.query.HrRecruitDemandQuery;
 import org.flowengine.hr.application.talent.service.HrRecruitDemandApplicationService;
+import org.flowengine.hr.application.talent.vo.HrRecruitDemandVo;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrRecruitDemand;
 import org.flowengine.hr.domain.talent.repository.HrJobPostingRepository;
@@ -47,7 +48,7 @@ public class HrRecruitDemandApplicationServiceImpl implements HrRecruitDemandApp
     private static final String STATUS_DRAFT = "draft";
 
     @Override
-    public PageResult<HrRecruitDemand> page(int pageNum, int pageSize, HrRecruitDemandQuery query) {
+    public PageResult<HrRecruitDemandVo> page(int pageNum, int pageSize, HrRecruitDemandQuery query) {
         int num = HrPages.num(pageNum);
         int size = HrPages.size(pageSize);
         HrRecruitDemand condition = new HrRecruitDemand();
@@ -56,12 +57,15 @@ public class HrRecruitDemandApplicationServiceImpl implements HrRecruitDemandApp
             condition.setPostId(query.getPostId());
             condition.setStatus(query.getStatus());
         }
-        return recruitDemandRepository.selectPage(num, size, condition);
+        // Minor-4（照 B2 HrPayrollRunApplicationServiceImpl）：公共列 @JsonIgnore，出参经 VO 显式回填
+        PageResult<HrRecruitDemand> page = recruitDemandRepository.selectPage(num, size, condition);
+        return PageResult.of(page.getRows().stream().map(HrRecruitDemandVo::from).toList(),
+                page.getTotal(), page.getPageNum(), page.getPageSize());
     }
 
     @Override
-    public HrRecruitDemand detail(Long id) {
-        return requireExists(id);
+    public HrRecruitDemandVo detail(Long id) {
+        return HrRecruitDemandVo.from(requireExists(id));
     }
 
     @Override
