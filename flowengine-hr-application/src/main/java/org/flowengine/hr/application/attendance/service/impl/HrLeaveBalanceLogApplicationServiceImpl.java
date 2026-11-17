@@ -73,7 +73,10 @@ public class HrLeaveBalanceLogApplicationServiceImpl implements HrLeaveBalanceLo
         if (StringUtils.isBlank(cmd.getKind()) || !LOG_KINDS.contains(cmd.getKind())) {
             throw new ServiceException("账目类型非法，应为 grant/deduct/freeze/unfreeze/settle");
         }
-        if (cmd.getAmount() == null || cmd.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+        // 20261117-chenweihua B1-T6 Nit-B：先 setScale 再判正——0.001 这类亚分位入参若先判正后舍入，
+        // 会以 0.00 落库破坏「amount 恒正」不变量（方向由 kind 表达，0 额流水无意义）
+        BigDecimal amount = cmd.getAmount() == null ? null : cmd.getAmount().setScale(2, RoundingMode.HALF_UP);
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ServiceException("发生额必须大于 0（方向由账目类型表达）");
         }
         LocalDateTime now = LocalDateTime.now();
@@ -89,7 +92,7 @@ public class HrLeaveBalanceLogApplicationServiceImpl implements HrLeaveBalanceLo
         HrLeaveBalanceLog entity = new HrLeaveBalanceLog();
         entity.setBalanceId(cmd.getBalanceId());
         entity.setKind(cmd.getKind());
-        entity.setAmount(cmd.getAmount().setScale(2, RoundingMode.HALF_UP));
+        entity.setAmount(amount);
         entity.setLogTime(logTime);
         entity.setSourceDoc(cmd.getSourceDoc());
         entity.setRemark(cmd.getRemark());

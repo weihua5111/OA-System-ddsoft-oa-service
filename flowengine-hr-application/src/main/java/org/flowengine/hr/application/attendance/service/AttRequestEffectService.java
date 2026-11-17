@@ -21,6 +21,13 @@ public interface AttRequestEffectService {
     /** 撤销：draft/pending/approved/rejected→cancelled + 解冻（净额<=0 短路，重复调用幂等） */
     void cancel(Long id);
 
+    /**
+     * 重新提交（20261117-chenweihua B1-T6）：rejected→draft（照 B0 core resubmit 口径，
+     * 前端 hr-doc-drawer.vue rejected 态「重新提交」按钮消费）；rejected 在 reject 时已解冻，
+     * 此处仅翻状态零余额联动，再冻结由 submit 承载。
+     */
+    void resubmit(Long id);
+
     /** 生效：approved→effected 五类原子联动；effected 幂等短路；涉及已锁定月报整体拒绝 */
     void effect(Long id);
 }

@@ -46,10 +46,10 @@ import java.util.regex.Pattern;
  * holidays 缺省空数组（演示态无法定节假日日历，后台日历接入预留）。
  *
  * <p>日汇总 upsert by (userId,workDate) 保留行 id（R39，审查 Issue5 承接）：selectByUserDate 存在则
- * update 否则 insert。并发窗口：库无 (user_id,work_date) 唯一索引（V20261117_04 仅普通索引，
- * 已应用迁移不改），两事务同时重算同人同日可能双插——selectByUserDate 已加 id 倒序 tie-breaker
- * 确定性取最新行，后续重算恒更新该行，旧行成为不再被引用的孤行（演示态量级可接受；
- * 根治方向是部分唯一索引 + ON CONFLICT upsert，留后续迁移任务）。
+ * update 否则 insert。并发窗口已根治（20261117-chenweihua B1-T6）：V20261117_06 补部分唯一索引
+ * uk_hr_att_daily_user_date (user_id,work_date) WHERE del_flag='0'——两事务同时重算同人同日时
+ * 后到插入撞唯一冲突整体回滚，不再产生孤行；服务层 upsert 保留作双保险（先查后写命中即原位更新），
+ * selectByUserDate 的 id 倒序 tie-breaker 保留作确定性防御（建索引前已核实无重复行）。
  *
  * <p>月报刷新：在职员工（regular/probation）×aggregateDaily(该人该月日汇总)，overtimeHours 从
  * 已生效加班单据按 payHours 回填（aggregateDaily 恒 0，T2 交接）；锁定行跳过（TC-ATT-09）；

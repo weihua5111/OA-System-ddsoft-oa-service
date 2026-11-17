@@ -151,6 +151,18 @@ public class AttRequestEffectServiceImpl implements AttRequestEffectService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public void resubmit(Long id) {
+        HrAttRequest doc = requireExists(id);
+        // 20261117-chenweihua B1-T6：仅 rejected 可退回草稿（前端 TRANSITIONS rejected.resubmit=draft）。
+        // rejected 在 reject 事务内已按净额解冻，此处零余额联动；draft 再 submit 时重新冻结。
+        // 前端当前经 applyDocAction→通用 update 路由（status 字段不被通用 update 消费），
+        // 本端点是服务端正路（B0 core resubmit 同口径）；前端改接专用端点归 B4 迁移任务（本任务禁改前端）。
+        requireTransition(doc, "resubmit", DOC_REJECTED);
+        transitionTo(doc, DOC_DRAFT);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void effect(Long id) {
         HrAttRequest doc = requireExists(id);
         // 幂等短路最先（前端 L328）

@@ -203,7 +203,11 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
             throw new ServiceException("请选择要删除的考勤单据");
         }
         // 状态门（20261117-chenweihua R1，照 update 既有门承接 T4 审查疑虑）：仅草稿/已驳回可删，
-        // 审批中/已生效单据拒绝删除，防余额联动流水失去单据锚点；任一越权即整批拒绝（同一事务零写入）
+        // 审批中/已生效单据拒绝删除，防余额联动流水失去单据锚点；任一越权即整批拒绝（同一事务零写入）。
+        // 20261117-chenweihua B1-T6 Nit-C 备案：先检后删存在「检后他事务把单据推进 pending/approved」
+        // 的并发窗口——与通用 update 门同构接受（仓储 deleteByIds 是通用逻辑删端口不动，不加专用条件删）；
+        // 窗口内被推进的单据极小概率被删，演示态量级可接受，根治方向是条件删 WHERE approval_status IN(...)
+        // 下推仓储专用端口（留后续任务，与 daily 唯一索引根治不同——删除无唯一性不变量可兜底）。
         for (Long id : ids) {
             HrAttRequest exist = requireExists(id);
             if (!DOC_DRAFT.equals(exist.getApprovalStatus()) && !DOC_REJECTED.equals(exist.getApprovalStatus())) {

@@ -114,4 +114,15 @@ public class HrAttRequestController {
         attRequestEffectService.effect(HrIds.parse(id));
         return R.ok();
     }
+
+    /**
+     * 重新提交（20261117-chenweihua B1-T6）：rejected→draft，照 B0 core resubmit 口径归申请码
+     * （非审批特权动作，前端 request.vue R31 resubmit 复核申请权同口径）；再冻结由 submit 承载。
+     */
+    @SaCheckPermission("hr:att:request")
+    @PostMapping("/{id}/resubmit")
+    public R<Void> resubmit(@PathVariable String id) {
+        attRequestEffectService.resubmit(HrIds.parse(id));
+        return R.ok();
+    }
 }
