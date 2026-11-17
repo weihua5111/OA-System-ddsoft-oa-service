@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.hr.domain.common.JsonBlockDeserializer;
@@ -54,7 +55,13 @@ public class HrInterview implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long interviewerId;
 
-    /** 面试时刻 yyyy-MM-dd HH:mm:ss（契约 time 字段映射此列，time 为 SQL 类型名；DTO 空串与 null 应用层互映射） */
+    /**
+     * 面试时刻 yyyy-MM-dd HH:mm:ss（契约 time 字段映射此列，time 为 SQL 类型名；DTO 空串与 null 应用层互映射）。
+     * 20261117-chenweihua 修复轮 R1：@JsonProperty("time") 对齐 talent.ts 契约键——
+     * 出参实体透传（HrInterviewController list/detail），无别名则出参 interviewTime 不符契约；
+     * Jackson 3（tools.jackson）注解仍用 com.fasterxml.jackson.annotation 包（仓内 JsonIgnore 同先例）。
+     */
+    @JsonProperty("time")
     private LocalDateTime interviewTime;
 
     /** 面试地点（契约 location，如：线上面试/总部会议室） */

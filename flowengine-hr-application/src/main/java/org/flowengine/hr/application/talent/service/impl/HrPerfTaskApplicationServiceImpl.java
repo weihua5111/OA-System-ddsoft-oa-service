@@ -45,6 +45,8 @@ import java.util.Map;
  * items 按真源快照行合并（权重以快照为准防漂移，缺行 null 被数据门拦——I1 口径）；
  * calibrated→confirmed 结果确认联动（员工投影系数/调薪建议）归 T5 confirmPerf 专用端点，通用 update 拒绝；
  * 同状态仅 remark/okrRef 可改（评分/明细冻结）；planId/userId/period 不可迁移（照 B0 防护）。
+ * 20261117-chenweihua 修复轮 R1（Important-2）：calibrated/confirmed 终态任务通用 update 全冻结
+ * （含同状态 remark/okrRef 分支）——终态是档案系数与调薪建议依据，前端无编辑入口，防绕过漂移。
  * remove 已校准/已确认任务禁删（档案与调薪建议依据；前端无删除入口，保守守卫备案见报告）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
  */
@@ -190,6 +192,11 @@ public class HrPerfTaskApplicationServiceImpl implements HrPerfTaskApplicationSe
         String target = StringUtils.isNotBlank(cmd.getStatus()) ? cmd.getStatus() : exist.getStatus();
         if (!STATUSES.contains(target)) {
             throw new ServiceException("绩效任务状态非法，应为 pending/selfDone/managerDone/calibrated/confirmed");
+        }
+        // 20261117-chenweihua 修复轮 R1（Important-2）：终态冻结先于一切分支——calibrated/confirmed
+        // 是档案系数与调薪建议依据（前端无编辑入口），同状态 remark/okrRef 分支也不放行，防依据漂移
+        if (STATUS_CALIBRATED.equals(exist.getStatus()) || STATUS_CONFIRMED.equals(exist.getStatus())) {
+            throw new ServiceException("绩效任务已校准/确认，不可编辑");
         }
         // 先读后改：不碰 planId/userId/period（归属三元组不可迁移，照 B0 防护）
         if (target.equals(exist.getStatus())) {

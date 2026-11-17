@@ -1,5 +1,6 @@
 package org.flowengine.hr.application.talent.cmd;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import org.flowengine.hr.domain.common.JsonBlockDeserializer;
 import org.flowengine.hr.domain.common.JsonBlockSerializer;
@@ -39,7 +40,12 @@ public class HrInterviewCmd implements Serializable {
     /** 面试官 sys_user.user_id（创建必填，员工投影须存在） */
     private Long interviewerId;
 
-    /** 面试时刻 yyyy-MM-dd HH:mm[:ss]（契约 time 字段映射此名；创建必填，空串↔null 互映射） */
+    /**
+     * 面试时刻 yyyy-MM-dd HH:mm[:ss]（契约 time 字段映射此名；创建必填，空串↔null 互映射）。
+     * 20261117-chenweihua 修复轮 R1：@JsonProperty("time") 对齐 talent.ts 契约键——
+     * 前端提交 time，无别名则入参落 null 被排期门误拒。
+     */
+    @JsonProperty("time")
     private String interviewTime;
 
     /** 面试地点（创建必填） */
