@@ -336,8 +336,7 @@
             <artifactId>flowengine-dataquery-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
-        <!-- 20261117-chenweihua：人事管理系统（api 传递依赖 application，显式声明保证反应堆顺序；
-             infrastructure 经 application 传递进入 classpath，B0 骨架期无仓储实现，暂不单独声明） -->
+        <!-- 20261117-chenweihua：人事管理系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-hr-api</artifactId>
@@ -346,6 +345,13 @@
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-hr-application</artifactId>
+            <type>jar</type>
+        </dependency>
+        <!-- 20261117-chenweihua：B1-T1 裁决（B0 遗留）：装配需要，仓储实现在 infrastructure，
+             照 partner/indicator/dataquery 先例显式声明，不依赖 application 传递 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-hr-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
         <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（api 传递依赖 application，显式声明保证反应堆顺序） -->
