@@ -424,9 +424,13 @@ public class PayrollRunServiceImpl implements PayrollRunService {
             throw new ServiceException("仅本人可签收工资条");
         }
         // R1 I2（20261117-chenweihua）：draft 骨架签收门——建单骨架金额 0，runPayroll 原位替换后
-        // 骨架上的签收留痕会随明细删除成孤儿；仅 calculated 及以后状态可签收
+        // 骨架上的签收留痕会随明细删除成孤儿；仅 calculated 及以后状态可签收。
+        // T7 Nit-1（20261117-chenweihua）：run==null 孤儿明细一并拒，与 myPayslips 排除孤儿口径对称
         HrPayrollRun run = payrollRunRepository.selectById(detail.getRunId());
-        if (run != null && STATUS_DRAFT.equals(run.getStatus())) {
+        if (run == null) {
+            throw new ServiceException("明细所属核算单缺失，不可签收");
+        }
+        if (STATUS_DRAFT.equals(run.getStatus())) {
             throw new ServiceException("工资条尚未核算，不可签收");
         }
         if (Boolean.TRUE.equals(detail.getReceipt())) {

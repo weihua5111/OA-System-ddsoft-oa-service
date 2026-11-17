@@ -859,6 +859,21 @@ class PayrollRunServiceImplTest {
     }
 
     @Test
+    void 签收_孤儿明细拒绝_零写入零留痕() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            // T7 Nit-1（20261117-chenweihua）：run 缺失孤儿明细拒签，与 myPayslips 排除孤儿口径对称
+            HrPayrollDetail d = detail(1L, "12000", "142.50", "142.50");
+            when(payrollDetailRepository.selectById(1L)).thenReturn(d);
+            when(payrollRunRepository.selectById(RUN)).thenReturn(null);
+            assertEquals("明细所属核算单缺失，不可签收",
+                    assertThrows(ServiceException.class, () -> service.signReceipt(1L)).getMessage());
+            assertFalse(d.getReceipt());
+            verify(payrollDetailRepository, never()).updateById(any());
+            verify(changeLogService, never()).append(any());
+        }
+    }
+
+    @Test
     void 本人工资条_登录人强制_未登录空列表() {
         try (MockedStatic<LoginHelper> login = login()) {
             when(payrollDetailRepository.selectByUserMonth(USER, MONTH))
