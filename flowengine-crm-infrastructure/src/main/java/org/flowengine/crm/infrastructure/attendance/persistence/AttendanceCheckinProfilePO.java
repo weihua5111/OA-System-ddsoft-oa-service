@@ -8,14 +8,11 @@ import lombok.Data;
 /**
  * 打卡记录（对应宿主 {@code attendance_checkin_record} 表）的只读映射。
  *
- * <p>20261031-chenweihua（BP-05 收尾）：综合数据统计的「考勤数」原先恒为 null，
- * 理由是「CRM 域里没有考勤数据源」。BP-05b 落地后事实源已经确定 ——
- * 考勤数据在宿主 {@code flowengine-attendance} 模块的表里，
- * CRM 域不重复建表（造第二份同义表就是造第二个事实源），
- * 所以这里建一个只读兼容映射，让统计口径能读到打卡记录。
+ * <p>20261117：宿主考勤模块已下架，事实表 {@code attendance_checkin_record} 保留，
+ * 读取实现迁入 {@code org.flowengine.crm.attendance}，CRM 域不重复建表。
  *
  * <p><b>为什么在 CRM 域里建这个映射</b>：与 {@code SysUserProfilePO} 同理 ——
- * 宿主 attendance 模块不被 CRM 模块依赖，而统计口径必须拿到考勤条数。
+ * 考勤读能力已迁入 CRM，而统计口径必须拿到考勤条数。
  * 域层与应用层看不到这个类。
  *
  * <p><b>为什么不用 {@code @Select}</b>：CRM 域的硬约束是零裸 SQL，

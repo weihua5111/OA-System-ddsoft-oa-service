@@ -261,15 +261,7 @@
             <artifactId>flowengine-crm-api</artifactId>
             <type>jar</type>
         </dependency>
-        <!-- 20261031-chenweihua：宿主考勤模块（BP-05b）——
-             这个模块原先**根本没有被 server 引用**，于是 /attendance/** 全部 404：
-             考勤日历页、移动签到页、考勤统计页三页声称「已接宿主考勤接口」，
-             实际那些接口在服务端压根不存在。接进来之后这三页才真的通。 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-attendance-api</artifactId>
-            <type>jar</type>
-        </dependency>
+        <!-- 20261117：宿主考勤模块已下架，CRM 所需 4 个读端点随 flowengine-crm-api 进入 server。 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-crm-application</artifactId>

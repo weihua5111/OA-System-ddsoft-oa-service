@@ -627,13 +627,6 @@
                 <version>6.0.0</version>
             </dependency>
 
-            <!--  FlowEngine 考勤模块（合并后） -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-attendance</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
             <!--  FlowEngine 表单分析模块（合并后） -->
             <dependency>
                 <groupId>org.flowengine</groupId>
@@ -1452,28 +1445,6 @@
                 <version>6.0.0</version>
             </dependency>
 
-            <!-- ========== FlowEngine 问卷调查 ========== -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-attendance-domain</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-attendance-infrastructure</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-attendance-application</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-attendance-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
             <!-- ========== FlowEngine 表单分析 (formanalysis) ========== -->
             <!-- 20260417-新增表单分析模块(从flowengine-oa中独立出来)-->
             <dependency>
@@ -1598,7 +1569,7 @@
         <!-- 领域基础模块 -->
         <module>flowengine-domain</module>
 
-        <!-- 合并业务模块：form/report/im/community/home/oaproject/workflow/cqrs/formanalysis/attendance/wiki/newscollect/note -->
+        <!-- 合并业务模块：form/report/im/community/home/oaproject/workflow/cqrs/formanalysis/wiki/newscollect/note -->
         <module>flowengine-business-base</module>
         <module>flowengine-monitoring</module>
         <module>flowengine-collaboration</module>

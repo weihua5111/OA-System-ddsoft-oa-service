@@ -17,20 +17,15 @@
     <packaging>pom</packaging>
 
     <name>FlowEngine Workflow Base</name>
-    <description>工作流基础聚合模块（workflow、attendance）</description>
+    <description>工作流基础聚合模块（workflow）</description>
 
     <!--
-        20261115-结构说明：本模块是「流程基础」的分组聚合器，自身 0 Java 是设计如此，不是空壳。
-        它只通过 <modules> 引入真实模块（工作流、考勤，共 2 个）：
-          flowengine-workflow、flowengine-attendance
-        不要删除本目录、也不要清空 <modules>：那会把上述模块一并带出 reactor，
-        表现为「找不到 flowengine-xxx 依赖 / 模块不再参与构建」，整组业务直接不编译。
-        若要合并分组，正确做法是把子模块上挂到根 pom 的 <modules> 再删聚合器。
-        清单见 docs/20261115-后端模块职责与重复功能分析.md 附录 C。
+        2026-09-04 陈伟华添加：工作流基础聚合模块。
+        2026-11-17：考勤子模块已下架，读接口迁入 flowengine-crm-*，本聚合器只保留 workflow。
+        自身 0 Java 是设计如此，不是空壳；不要删除本目录，否则 workflow 会被带出 reactor。
     -->
     <modules>
         <module>../flowengine-workflow</module>
-        <module>../flowengine-attendance</module>
     </modules>
 
 </project>

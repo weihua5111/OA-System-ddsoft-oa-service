@@ -252,9 +252,8 @@ public interface CrmStatRepository {
     /**
      * 按成员分组的打卡次数取数（排行页「跟进次数」指标集的第三根统计条：签到次数）。
      *
-     * <p>20261031-chenweihua（BP-05 收尾）：打卡记录的事实源在宿主
-     * {@code flowengine-attendance} 模块的 {@code attendance_checkin_record} 表，
-     * CRM 域不重复建表（造第二份同义表就是造第二个事实源）。
+     * <p>20261117：宿主考勤模块已下架，打卡记录的事实源仍为 {@code attendance_checkin_record} 表，
+     * 读取实现迁入 {@code org.flowengine.crm.attendance}，CRM 域不重复建表。
      *
      * <p>口径：按打卡日期过滤后按打卡人汇总打卡条数；
      * 打卡表里的 {@code user_id} 与 CRM 的归属人 {@code owner_id} 是同一套员工 id。
