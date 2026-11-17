@@ -39,6 +39,8 @@ import java.util.List;
  * submit/approve/effect 动作 T5 建。通用 update 仅 draft/rejected 可改（前端 request/use-request-drawer.ts
  * L29 editable 同口径——pending/approved/effected/cancelled 冻结防改坏已生效余额联动），
  * 不碰 userId/审批字段/overtimeRate（生效以 dayKind 实时推导，T5）；改时间/类型重校模型并重算 hours。
+ * remove 同门仅 draft/rejected 可删（20261117-chenweihua R1，承接 T4 审查疑虑：防删已生效/审批中单据
+ * 使余额联动流水失去单据锚点）。
  *
  * <p>store 查询的仓储等价（简报口径：shiftOfUser/balanceOf/employees 不移植，服务层等价查询）：
  * 员工存在性 → HrEmployeeProjectionRepository.selectEmployeeByUserId（sys_user 真源，不建第二份员工表）；
@@ -207,6 +209,14 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的考勤单据");
         }
+        // 状态门（20261117-chenweihua R1，照 update 既有门承接 T4 审查疑虑）：仅草稿/已驳回可删，
+        // 审批中/已生效单据拒绝删除，防余额联动流水失去单据锚点；任一越权即整批拒绝（同一事务零写入）
+        for (Long id : ids) {
+            HrAttRequest exist = requireExists(id);
+            if (!DOC_DRAFT.equals(exist.getApprovalStatus()) && !DOC_REJECTED.equals(exist.getApprovalStatus())) {
+                throw new ServiceException("仅草稿或已驳回的单据可删除，审批中或已生效的单据禁止删除");
+            }
+        }
         attRequestRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 
@@ -234,6 +244,11 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
      * 取末行即最早创建行等价（班次量级远小于 500 上限；超上限时退化为页内最早，注释注明）。
      * 考勤组命中：前端取数组首个成员组；后端按 create_time 倒序遍历取首个命中组（多组成员归属歧义同前端存在，
      * 顺序口径差异已在交付报告注明）。组命中但班次已删 → 返回 null（前端 find undefined 同口径，不再落默认班次）。
+     *
+     * <p>退化行为补注（20261117-chenweihua R1 Minor-4，不改逻辑）：考勤组/班次双页扫描各只取首页
+     * （create_time 倒序，上限 HrPages.MAX_PAGE_SIZE=500）——组成员超页时页外命中组漏判（退化落默认班次分支），
+     * 班次超页时「末行=最早创建行」等价失效（退化为页内最早）。演示态量级远小于上限；后续下推方向：
+     * 仓储专查替代全页扫描（按成员包含条件查组 / 按 create_time 升序 limit 1 取首班次），T5 或后续任务落地。
      */
     private HrShift resolveShift(Long userId, String date) {
         if (date != null) {

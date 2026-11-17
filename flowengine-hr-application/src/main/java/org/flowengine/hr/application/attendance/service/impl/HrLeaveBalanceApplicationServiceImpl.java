@@ -8,8 +8,6 @@ import org.flowengine.hr.application.attendance.service.HrLeaveBalanceApplicatio
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.domain.attendance.entity.HrLeaveBalance;
-import org.flowengine.hr.domain.attendance.entity.HrLeaveBalanceLog;
-import org.flowengine.hr.domain.attendance.repository.HrLeaveBalanceLogRepository;
 import org.flowengine.hr.domain.attendance.repository.HrLeaveBalanceRepository;
 import org.flowengine.hr.domain.common.PageResult;
 import org.springframework.stereotype.Service;
@@ -24,22 +22,18 @@ import java.util.List;
  * 假期余额应用服务实现。
  * 20261117-chenweihua：员工×类型×年度唯一（DB 部分唯一索引 uk_hr_leave_balance 兜底，服务层前置查重
  * 中文提示——前端 leave-balance.vue saveGrant「该员工该年度已发放此假期类型，禁止重复发放」同口径，TC-ATT-11）。
- * 调整留痕纪律（简报）：quota/used/frozen 任一变动必 append leaveBalanceLog，前后值/原因/操作人落 remark
- * （账本 DTO 无 before/after 列，remark 承载）；余额 update 与流水 append 同一事务（rollbackFor），
- * 乐观锁冲突零写入。freeze/unfreeze 写路径 T5 建，本任务调整端点留痕即可。
  *
- * <p>kind 映射裁决（前端无通用调整端点，仅 grant 发放/settle 结算两手工路径；账本 kind 词汇冻结五值）：
- * quota 增 → grant、quota 减 → settle（额度收敛，前端 settle quota=used 同向）；
- * used 增 → deduct、used 减 → settle（已用冲减，remark 注明；不记 deduct 防「deduct 合计=used」对账被污染）；
- * frozen 增 → freeze、frozen 减 → unfreeze（方向由 kind 表达，schema COMMENT 口径）。
- * amount 恒正数=差额绝对值（两位小数）。此映射为 T3 实现裁决，已在交付报告标注供审查。
+ * <p>留痕裁决（20261117-chenweihua，B1-T3 修复轮 R1，Important-1/2 一并收口）：通用 CRUD 是前端后台态契约
+ * （demo/source.ts L50-51 通用表映射；leave-balance.vue saveGrant/freezeLeave/saveSettle 由前端客户端编排
+ * 成对写余额+流水），本服务 create/update 纯 CRUD、不副作用写 leaveBalanceLog——防与前端成对写叠加双份流水。
+ * 留痕责任归调用方（前端成对写 / T5 专用端点原子写）；原 T3 kind 映射裁决随之作废（本服务不再产任何流水）。
+ * settle 是离职结算专用幂等标记+P2 折薪天数载体（saveSettle 以 kind=settle 判重），禁通用调整占用。
  */
 @Service("hrLeaveBalanceApplicationService")
 @RequiredArgsConstructor
 public class HrLeaveBalanceApplicationServiceImpl implements HrLeaveBalanceApplicationService {
 
     private final HrLeaveBalanceRepository leaveBalanceRepository;
-    private final HrLeaveBalanceLogRepository leaveBalanceLogRepository;
 
     private static final String FLAG_OFF = "0";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
@@ -105,19 +99,8 @@ public class HrLeaveBalanceApplicationServiceImpl implements HrLeaveBalanceAppli
         entity.setCreateTime(now);
         entity.setUpdateBy(operator);
         entity.setUpdateTime(now);
-        Long id = leaveBalanceRepository.insert(entity);
-        // 发放留痕（前端 saveGrant 写 grant 流水同口径）：初始额度>0 记 grant；初始 used/frozen 属历史结转，
-        // 非零同样留痕（调整必留痕纪律覆盖创建态非零值）
-        if (quota.compareTo(BigDecimal.ZERO) > 0) {
-            appendLog(id, "grant", quota, "发放", BigDecimal.ZERO, quota, cmd.getReason(), now, operator);
-        }
-        if (used.compareTo(BigDecimal.ZERO) > 0) {
-            appendLog(id, "deduct", used, "已使用（历史结转）", BigDecimal.ZERO, used, cmd.getReason(), now, operator);
-        }
-        if (frozen.compareTo(BigDecimal.ZERO) > 0) {
-            appendLog(id, "freeze", frozen, "冻结（历史结转）", BigDecimal.ZERO, frozen, cmd.getReason(), now, operator);
-        }
-        return id;
+        // 纯 CRUD 不副作用写流水（R1 留痕裁决见类注释）：grant 流水由前端 saveGrant 成对写 / T5 专用端点原子写
+        return leaveBalanceRepository.insert(entity);
     }
 
     @Override
@@ -131,9 +114,6 @@ public class HrLeaveBalanceApplicationServiceImpl implements HrLeaveBalanceAppli
             throw new ServiceException(CONFLICT_MSG);
         }
         // 先读后改：不碰 userId/leaveTypeId/year（账本归属三元组不可迁移，照 B0 userId 防护）
-        BigDecimal beforeQuota = exist.getQuota();
-        BigDecimal beforeUsed = exist.getUsed();
-        BigDecimal beforeFrozen = exist.getFrozen();
         if (cmd.getQuota() != null) {
             exist.setQuota(nonNegative(cmd.getQuota(), "年度额度"));
         }
@@ -154,10 +134,7 @@ public class HrLeaveBalanceApplicationServiceImpl implements HrLeaveBalanceAppli
         if (leaveBalanceRepository.updateById(exist) == 0) {
             throw new ServiceException(CONFLICT_MSG);
         }
-        // 调整必留痕：逐字段差额 append 账本（同一事务，冲突时上面已抛异常零写入）
-        appendDelta(exist.getId(), "额度", beforeQuota, exist.getQuota(), cmd.getReason(), now, operator);
-        appendDelta(exist.getId(), "已用", beforeUsed, exist.getUsed(), cmd.getReason(), now, operator);
-        appendDelta(exist.getId(), "冻结", beforeFrozen, exist.getFrozen(), cmd.getReason(), now, operator);
+        // 纯 CRUD 不副作用写流水（R1 留痕裁决见类注释）：调整流水由调用方成对写，防双份
     }
 
     @Override
@@ -189,57 +166,5 @@ public class HrLeaveBalanceApplicationServiceImpl implements HrLeaveBalanceAppli
             throw new ServiceException(label + "不能为负数");
         }
         return value.setScale(2, RoundingMode.HALF_UP);
-    }
-
-    /**
-     * 逐字段差额留痕：无变动不记；kind 映射见类注释裁决
-     * （额度增 grant/减 settle；已用增 deduct/减 settle 冲减；冻结增 freeze/减 unfreeze）。
-     */
-    private void appendDelta(Long balanceId, String field, BigDecimal before, BigDecimal after,
-                             String reason, LocalDateTime now, String operator) {
-        int cmp = after.compareTo(before);
-        if (cmp == 0) {
-            return;
-        }
-        BigDecimal amount = after.subtract(before).abs().setScale(2, RoundingMode.HALF_UP);
-        String kind;
-        String label;
-        switch (field) {
-            case "额度" -> {
-                kind = cmp > 0 ? "grant" : "settle";
-                label = cmp > 0 ? "额度调整" : "额度收敛";
-            }
-            case "已用" -> {
-                kind = cmp > 0 ? "deduct" : "settle";
-                label = cmp > 0 ? "已用调整" : "已用冲减";
-            }
-            default -> {
-                kind = cmp > 0 ? "freeze" : "unfreeze";
-                label = cmp > 0 ? "冻结调整" : "解冻调整";
-            }
-        }
-        appendLog(balanceId, kind, amount, label, before, after, reason, now, operator);
-    }
-
-    /** 账本追加：前后值/原因/操作人落 remark（账本 DTO 无 before/after 列，简报留痕纪律） */
-    private void appendLog(Long balanceId, String kind, BigDecimal amount, String label,
-                           BigDecimal before, BigDecimal after, String reason, LocalDateTime now, String operator) {
-        HrLeaveBalanceLog log = new HrLeaveBalanceLog();
-        log.setBalanceId(balanceId);
-        log.setKind(kind);
-        log.setAmount(amount.setScale(2, RoundingMode.HALF_UP));
-        log.setLogTime(now);
-        log.setSourceDoc("");
-        String reasonText = reason == null || reason.isBlank() ? "未填写" : reason.trim();
-        log.setRemark(label + "：" + before.stripTrailingZeros().toPlainString() + "→"
-                + after.stripTrailingZeros().toPlainString() + " 天；原因：" + reasonText
-                + "；操作人：" + HrAudit.nickName());
-        log.setDelFlag(FLAG_OFF);
-        log.setRevision(0);
-        log.setCreateBy(operator);
-        log.setCreateTime(now);
-        log.setUpdateBy(operator);
-        log.setUpdateTime(now);
-        leaveBalanceLogRepository.append(log);
     }
 }

@@ -271,7 +271,8 @@ public final class AttendanceRules {
      */
     public static double settleAnnual(HrLeaveBalance balance, String lastWorkDate) {
         int year = Integer.parseInt(lastWorkDate.substring(0, 4));
-        long passedDays = (dayStartUtc(lastWorkDate) - dayStartUtc(year + "-01-01")) / DAY_MS + 1;
+        // 年份补零四位（20261117-chenweihua R1 Minor-2）：dayStartUtc 按 substring(0,4) 定宽取年，非四位串会错位
+        long passedDays = (dayStartUtc(lastWorkDate) - dayStartUtc(String.format("%04d-01-01", year))) / DAY_MS + 1;
         double prorated = nz(balance.getQuota()) * (passedDays / 365.0) - nz(balance.getUsed());
         return Math.max(0, Math.floor(prorated * 2) / 2);
     }
@@ -378,7 +379,8 @@ public final class AttendanceRules {
      * 单据模型校验（attendance-effects.ts L108-128 requestModelError，提交送审前置门）：
      * 返回错误文案，空串=通过。datetime 格式/员工/类型/事由/证明材料/时长。
      * 前端 hdb.employees/hdb.leaveTypes/attachments.length 查询抬升为入参 employeeExists/leaveType/hasAttachments。
-     * 加班分支前端 requestHours(doc) 缺省 holidays=[]——加班时长不扣节假日，holidays 传透等价。
+     * 加班分支前端 requestHours(doc) 缺省 holidays=[]——加班时长不扣节假日，holidays 传透等价（不消费该入参）。
+     * leave 分支恒以 List.of() 调 requestHours（R1 冻结裁决，对齐前端 effects L125 缺省 []，见分支内注释）。
      */
     public static String requestModelError(RequestDoc doc, boolean employeeExists, HrShift shift,
                                            HrLeaveType leaveType, List<String> holidays) {
@@ -413,7 +415,9 @@ public final class AttendanceRules {
             if (Boolean.TRUE.equals(leaveType.getNeedAttachment()) && !doc.hasAttachments()) {
                 return "该假期类型须上传证明材料";
             }
-            if (requestHours(doc, shift, leaveType, holidays) <= 0) {
+            // 20261117-chenweihua（R1 Minor 冻结裁决）：前端 effects L125 requestHours(doc) 缺省 holidays=[]，
+            // 此处恒传 List.of() 对齐——防后台日历接入后模型校验与前端分叉（时长落库仍由 requestHours 入参决定）
+            if (requestHours(doc, shift, leaveType, List.of()) <= 0) {
                 return "请假时长须大于 0（周末/节假日/休息时段不计入）";
             }
         }

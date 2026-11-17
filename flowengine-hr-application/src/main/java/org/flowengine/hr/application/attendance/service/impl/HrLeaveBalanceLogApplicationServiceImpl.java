@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -27,6 +28,10 @@ import java.util.List;
  * kind 白名单 grant/deduct/freeze/unfreeze/settle（前端 attendance.ts kind union）；
  * amount 恒正数（方向由 kind 表达，schema COMMENT 口径）；契约 time 映射 logTime 列，缺省当前时刻；
  * 操作人服务端取登录人（create_by，防伪造）。
+ *
+ * <p>20261117-chenweihua（B1-T3 修复轮 R1）：直增流水不参与余额闭环——本服务只 append 账本、不动余额，
+ * 余额+流水成对写责任归调用方（前端 leave-balance.vue 客户端编排 / T5 专用端点原子写）；
+ * amount 统一 setScale(2, HALF_UP)（Minor-3，与余额服务 quota/used/frozen 两位小数口径一致）。
  */
 @Service("hrLeaveBalanceLogApplicationService")
 @RequiredArgsConstructor
@@ -84,7 +89,7 @@ public class HrLeaveBalanceLogApplicationServiceImpl implements HrLeaveBalanceLo
         HrLeaveBalanceLog entity = new HrLeaveBalanceLog();
         entity.setBalanceId(cmd.getBalanceId());
         entity.setKind(cmd.getKind());
-        entity.setAmount(cmd.getAmount());
+        entity.setAmount(cmd.getAmount().setScale(2, RoundingMode.HALF_UP));
         entity.setLogTime(logTime);
         entity.setSourceDoc(cmd.getSourceDoc());
         entity.setRemark(cmd.getRemark());
