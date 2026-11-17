@@ -99,10 +99,10 @@ public class RegularizationEffectServiceImpl implements RegularizationEffectServ
                     HrMasks.salary(latestSalary), HrMasks.salary(doc.getNewSalary()), sourceDoc);
         }
 
-        // 职级：extension.job_level_id（存量用户无扩展行时回退建档）
+        // 职级：extension.job_level_id（存量用户无扩展行时回退建档；转正不动主岗，primary_post_id 留空走投影回退）
         if (levelChanged) {
             if (extensionRepository.updateJobLevel(userId, doc.getNewLevelId(), operator) == 0) {
-                extensionRepository.insertHireInfo(userId, doc.getNewLevelId(), null, null, operator);
+                extensionRepository.insertHireInfo(userId, doc.getNewLevelId(), null, null, null, operator);
             }
         }
         // 调薪：薪资沿革只增不改（定薪档案/薪资版本 B2 建表后补挂点）

@@ -53,7 +53,7 @@ public class HrEmployeeView implements Serializable {
     /** 主部门名称（join sys_dept） */
     private String deptName;
 
-    /** 主岗位：sys_user_post 中最小 post_id（sys_user.post_id 列无人维护，实测全空，不采信） */
+    /** 主岗位：COALESCE(extension.primary_post_id, min(sys_user_post.post_id))，与投影 SQL 同口径 */
     @JsonSerialize(using = ToStringSerializer.class)
     private Long postId;
 
@@ -66,6 +66,9 @@ public class HrEmployeeView implements Serializable {
 
     /** 账号状态：0 正常 / 1 停用（员工在离职状态真源） */
     private String status;
+
+    /** 账号是否启用（投影 SQL 直接派生 u.status='0'，前端 HrEmployee.accountActive 同名直出） */
+    private Boolean accountActive;
 
     /** 手机号 */
     private String phonenumber;
@@ -128,8 +131,8 @@ public class HrEmployeeView implements Serializable {
     /** 生日（实表列 birth_date） */
     private LocalDate birthday;
 
-    /** 首次参加工作日期（前端 HrEmployee.workStartDate 别名由适配层映射） */
-    private LocalDate firstWorkDate;
+    /** 首次参加工作日期（实表列 first_work_date，投影别名 work_start_date，前端 HrEmployee.workStartDate 同名直出） */
+    private LocalDate workStartDate;
 
     /** 籍贯 */
     private String nativePlace;

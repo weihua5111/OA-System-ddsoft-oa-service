@@ -132,8 +132,9 @@ public class OnboardingEffectServiceImpl implements OnboardingEffectService {
         }
         Long userId = bo.getUserId();
 
-        // 2. extension 三列（hire_date/job_level_id/bank_card；bank_card 入职时为空，档案维护补）
-        extensionRepository.insertHireInfo(userId, doc.getLevelId(), entryDate, null, operator);
+        // 2. extension 四列（hire_date/job_level_id/bank_card/primary_post_id；bank_card 入职为空档案维护补；
+        //    primary_post_id=入职岗位，主岗真源承载 —— 修复轮 R1 裁决）
+        extensionRepository.insertHireInfo(userId, doc.getLevelId(), entryDate, null, doc.getPostId(), operator);
 
         // 3. 首份劳动合同（前端 effectOnboarding 合同段同口径：劳动合同/首签/36 个月月末钳制）
         HrContract contract = new HrContract();

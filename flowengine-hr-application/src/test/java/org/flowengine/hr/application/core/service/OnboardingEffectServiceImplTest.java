@@ -45,7 +45,7 @@ import static org.mockito.Mockito.when;
 /**
  * 20261117-chenweihua：B0-T7 入职生效联动单测（覆盖清单 #5）。
  * 钉住：事务内 insertUser（userName=手机号空则工号/BCrypt 初始密码/employeeNo/entryDate）
- * + extension 三列 + 首份 36 个月劳动合同 + 薪资沿革 + 留痕 + 回写 effected/user_id/工号；
+ * + extension 四列（含 primary_post_id=入职岗位） + 首份 36 个月劳动合同 + 薪资沿革 + 留痕 + 回写 effected/user_id/工号；
  * 幂等二次 effect 零写；手机号/账号/工号冲突前置拒绝零写入；前置校验全部先于写入。
  */
 @ExtendWith(MockitoExtension.class)
@@ -142,8 +142,8 @@ class OnboardingEffectServiceImplTest {
             assertTrue(BCrypt.checkpw(INIT_PWD, user.getValue().getPassword()), "初始密码必须 BCrypt 散列");
             assertEquals(301L, user.getValue().getPostIds()[0]);
 
-            // 2. extension 三列（bank_card 入职为空）
-            verify(extensionRepository).insertHireInfo(NEW_USER_ID, 11L, ENTRY, null, OPERATOR);
+            // 2. extension 四列（bank_card 入职为空；primary_post_id=入职岗位，R1 主岗裁决）
+            verify(extensionRepository).insertHireInfo(NEW_USER_ID, 11L, ENTRY, null, 301L, OPERATOR);
 
             // 3. 首份劳动合同：劳动合同/首签/36 个月/active/effected
             ArgumentCaptor<HrContract> contract = ArgumentCaptor.forClass(HrContract.class);

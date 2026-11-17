@@ -15,7 +15,9 @@ import java.util.List;
  * 20261117-chenweihua：列别名一律小写下划线 —— PG 把未加引号别名折叠成小写，
  * 驼峰别名会让 mapUnderscoreToCamelCase 映射失配（技能坑⑦）。
  *
- * <p>主岗位取 sys_user_post 最小 post_id：sys_user.post_id 列无人维护（实测全空），不采信；
+ * <p>主岗位取 COALESCE(extension.primary_post_id, min(sys_user_post.post_id))：
+ * 主岗真源由 extension.primary_post_id 承载（修复轮 R1 裁决：sys_user 无 post_id 列、
+ * sys_user_post 无主岗标志），存量无标记用户回退最小 post_id 兼容。
  * sys_user_post 在 tenant.excludes 名单内（无 tenant_id 列），子查询不会被租户拦截器强加条件。
  * sys_post 实表无 del_flag 列，只能按 status 过滤。
  * 员工状态真源是 sys_user.status（sys_user_extension 实表无 employee_status 列）。
@@ -57,17 +59,31 @@ public interface HrEmployeeProjectionMapper {
     /** 入职日期：extension.hire_date 优先（T6 生效写入），回退 sys_user.entry_date（存量系统用户） */
     String ENTRY_DATE_EXPR = "COALESCE(e.hire_date, u.entry_date)";
 
-    /** 试用期满日：入职日期 + 试用月数（LocalDate.plusMonths 同口径的月末钳制由 make_interval 保证） */
-    String PROBATION_END_EXPR = ENTRY_DATE_EXPR + " + make_interval(months => COALESCE(" + LATEST_PROBATION_MONTHS + ", 0))";
+    /**
+     * 主岗位：extension.primary_post_id 承载（入职/异动生效写入），回退 min(sys_user_post.post_id)
+     * 兼容存量无主岗标记用户（修复轮 R1：min 口径在新主岗 id > 旧主岗 id 时读侧主岗不变，台账失真）。
+     */
+    String PRIMARY_POST_EXPR =
+            "COALESCE(e.primary_post_id, (SELECT min(up.post_id) FROM sys_user_post up WHERE up.user_id = u.user_id))";
+
+    /**
+     * 试用期满日：入职日期 + 试用月数（月末钳制由 make_interval 保证）。
+     * date+interval 原生返回 timestamp，外包 ::date 定型 —— formal_date 的 COALESCE 全 date 分支
+     * 类型一致，LocalDate 映射不受 timestamp 混型影响（修复轮 R1 Important-1）。
+     */
+    String PROBATION_END_EXPR =
+            "(" + ENTRY_DATE_EXPR + " + make_interval(months => COALESCE(" + LATEST_PROBATION_MONTHS + ", 0)))::date";
 
     /** 员工投影列清单（page/detail 共用，避免两处漂移） */
     String EMPLOYEE_COLUMNS = """
         SELECT u.user_id, u.user_name, u.nick_name, u.sex, u.employee_no,
                u.dept_id, d.dept_name,
-               (SELECT min(up.post_id) FROM sys_user_post up WHERE up.user_id = u.user_id) AS post_id,
+        """ + "        " + PRIMARY_POST_EXPR + " AS post_id,\n" + """
                (SELECT p.post_name FROM sys_post p
-                 WHERE p.post_id = (SELECT min(up.post_id) FROM sys_user_post up WHERE up.user_id = u.user_id)) AS post_name,
-               u.status, u.phonenumber, u.email, u.avatar, u.user_level, u.address,
+                 WHERE p.post_id =
+        """ + "           " + PRIMARY_POST_EXPR + ") AS post_name,\n" + """
+               u.status, (u.status = '0') AS account_active,
+               u.phonenumber, u.email, u.avatar, u.user_level, u.address,
                COALESCE(e.id_card, u.id_card) AS id_card,
         """ + "        " + ENTRY_DATE_EXPR + " AS entry_date,\n" + """
                COALESCE(
@@ -99,7 +115,8 @@ public interface HrEmployeeProjectionMapper {
                               ed.end_date DESC NULLS LAST, ed.id DESC LIMIT 1),
                    u.education) AS education,
                u.remark, u.create_time,
-               e.birth_date AS birthday, e.first_work_date, e.native_place, e.nation, e.nationality,
+               e.birth_date AS birthday, e.first_work_date AS work_start_date,
+               e.native_place, e.nation, e.nationality,
                e.english_name, e.political, e.marital_status, e.id_type, e.id_expiry,
                e.hukou_type, e.hukou_address, e.social_security_no, e.housing_fund_no,
                e.emergency_contact, e.emergency_phone, e.live_address, e.id_card_address
@@ -130,7 +147,7 @@ public interface HrEmployeeProjectionMapper {
     @Select(EMPLOYEE_COLUMNS + " WHERE u.user_id = #{userId} AND u.del_flag = '0'")
     HrEmployeeView selectEmployeeByUserId(@Param("userId") Long userId);
 
-    /** 员工全部岗位 id（首个为主岗位） */
+    /** 员工全部岗位 id（post_id 升序；主岗以投影 PRIMARY_POST_EXPR 为准，首个不必是主岗） */
     @Select("SELECT up.post_id FROM sys_user_post up WHERE up.user_id = #{userId} ORDER BY up.post_id")
     List<Long> selectPostIdsByUserId(@Param("userId") Long userId);
 

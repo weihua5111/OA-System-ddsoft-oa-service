@@ -181,7 +181,7 @@ class RegularizationEffectServiceImplTest {
             service.effect(DOC_ID);
 
             verify(extensionRepository, never()).updateJobLevel(anyLong(), anyLong(), anyString());
-            verify(extensionRepository, never()).insertHireInfo(anyLong(), any(), any(), any(), anyString());
+            verify(extensionRepository, never()).insertHireInfo(anyLong(), any(), any(), any(), any(), anyString());
             verify(salaryHistoryRepository, never()).append(any());
             ArgumentCaptor<HrChangeLogCmd> logs = ArgumentCaptor.forClass(HrChangeLogCmd.class);
             verify(changeLogService, org.mockito.Mockito.times(2)).append(logs.capture());
@@ -199,7 +199,7 @@ class RegularizationEffectServiceImplTest {
 
             service.effect(DOC_ID);
 
-            verify(extensionRepository).insertHireInfo(USER, 12L, null, null, OPERATOR);
+            verify(extensionRepository).insertHireInfo(USER, 12L, null, null, null, OPERATOR);
         }
     }
 

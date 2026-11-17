@@ -241,14 +241,29 @@ class EmployeeProjectionServiceImplTest {
     }
 
     @Test
-    void 档案详情_主岗位外的兼岗填充() {
+    void 档案详情_主岗位外的兼岗填充_按主岗id排除而非最小id() {
         org.flowengine.hr.domain.core.projection.HrEmployeeView view =
                 new org.flowengine.hr.domain.core.projection.HrEmployeeView();
         view.setUserId(USER);
+        // R1 主岗裁决：主岗=COALESCE(extension.primary_post_id, min(post_id))，此处主岗 305 非最小 id
+        view.setPostId(305L);
+        when(projectionRepository.selectEmployeeByUserId(USER)).thenReturn(view);
+        when(projectionRepository.selectPostIdsByUserId(USER)).thenReturn(List.of(300L, 305L, 306L));
+
+        assertEquals(List.of(300L, 306L), service.detail(USER).getOtherPostIds(),
+                "兼岗=全部岗位−主岗 id（主岗不必是最小 post_id，subList(1..) 口径已废）");
+    }
+
+    @Test
+    void 档案详情_存量无主岗标记_回退最小id口径不变() {
+        org.flowengine.hr.domain.core.projection.HrEmployeeView view =
+                new org.flowengine.hr.domain.core.projection.HrEmployeeView();
+        view.setUserId(USER);
+        view.setPostId(300L); // 投影 COALESCE 回退 min(post_id)
         when(projectionRepository.selectEmployeeByUserId(USER)).thenReturn(view);
         when(projectionRepository.selectPostIdsByUserId(USER)).thenReturn(List.of(300L, 305L, 306L));
 
         assertEquals(List.of(305L, 306L), service.detail(USER).getOtherPostIds(),
-                "首个 post_id 是主岗位，其余为兼岗");
+                "存量用户主岗=min(post_id)，兼容口径与修复前一致");
     }
 }

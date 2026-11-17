@@ -46,10 +46,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 异动生效联动单测（覆盖清单 #7）。
- * 钉住：after_data 逐字段「有值且变化才写才留痕」；deptId/postId 转发 updateUser（主岗晋升去重、
- * 兼岗保留）；levelId 写 extension；salary>0 且异于最新定薪才写沿革；before_data 以生效时点
- * 真实快照重留痕；快照缺失/非法零写入；幂等；乐观锁冲突文案。
+ * 20261117-chenweihua：B0-T7 异动生效联动单测（覆盖清单 #7；修复轮 R1 主岗裁决同步）。
+ * 钉住：after_data 逐字段「有值且变化才写才留痕」；deptId/postId 转发 updateUser
+ * （postIds=新主岗+全部原岗−当前主岗，旧主岗剔除对齐前端 emp.postId=next/otherPostIds 不变）
+ * + extension.primary_post_id=新主岗（无扩展行回退建档）；levelId 写 extension；
+ * salary>0 且异于最新定薪才写沿革；before_data 以生效时点真实快照重留痕；
+ * 快照缺失/非法零写入；幂等；乐观锁冲突文案。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -120,6 +122,7 @@ class TransferEffectServiceImplTest {
         lenient().when(salaryHistoryRepository.selectByUserId(USER)).thenReturn(List.of(base));
         lenient().when(projectionRepository.selectPostIdsByUserId(USER)).thenReturn(List.of(300L, 305L));
         lenient().when(extensionRepository.updateJobLevel(USER, 12L, OPERATOR)).thenReturn(1);
+        lenient().when(extensionRepository.updatePrimaryPost(anyLong(), anyLong(), anyString())).thenReturn(1);
         lenient().when(sysUserService.updateUser(any(SysUserBo.class))).thenReturn(1);
         lenient().when(transferRepository.updateById(doc)).thenReturn(1);
     }
@@ -132,14 +135,16 @@ class TransferEffectServiceImplTest {
 
             service.effect(DOC_ID);
 
-            // 部门/主岗位转发 updateUser：新主岗 + 原岗位（兼岗保留）
+            // 部门/主岗位转发 updateUser：新主岗 + 原兼岗（旧主岗 300 剔除 —— 新主岗 301 id>旧主岗，
+            // min 口径会读侧主岗不变的 Critical 场景，R1 裁决对齐前端）
             ArgumentCaptor<SysUserBo> bo = ArgumentCaptor.forClass(SysUserBo.class);
             verify(sysUserService).updateUser(bo.capture());
             assertEquals(201L, bo.getValue().getDeptId());
-            assertArrayEquals(new Long[]{301L, 300L, 305L}, bo.getValue().getPostIds(),
-                    "postIds = 新主岗 + 原全部岗位（clear=true 全量重插口径）");
+            assertArrayEquals(new Long[]{301L, 305L}, bo.getValue().getPostIds(),
+                    "postIds = 新主岗 + 全部原岗 − 当前主岗（clear=true 全量重插，旧主岗不保留为兼岗）");
 
-            // 职级 + 调薪
+            // 主岗真源写 extension.primary_post_id + 职级 + 调薪
+            verify(extensionRepository).updatePrimaryPost(USER, 301L, OPERATOR);
             verify(extensionRepository).updateJobLevel(USER, 12L, OPERATOR);
             ArgumentCaptor<HrSalaryHistory> salary = ArgumentCaptor.forClass(HrSalaryHistory.class);
             verify(salaryHistoryRepository).append(salary.capture());
@@ -185,6 +190,7 @@ class TransferEffectServiceImplTest {
 
             verify(sysUserService, never()).updateUser(any());
             verify(extensionRepository, never()).updateJobLevel(anyLong(), anyLong(), anyString());
+            verify(extensionRepository, never()).updatePrimaryPost(anyLong(), anyLong(), anyString());
             verify(salaryHistoryRepository, never()).append(any());
             verifyNoInteractions(changeLogService);
             verify(transferRepository).updateById(doc);
@@ -204,6 +210,7 @@ class TransferEffectServiceImplTest {
             verify(sysUserService).updateUser(bo.capture());
             assertEquals(201L, bo.getValue().getDeptId());
             assertNull(bo.getValue().getPostIds(), "岗位未异动不得携带 postIds（防误清兼岗）");
+            verify(extensionRepository, never()).updatePrimaryPost(anyLong(), anyLong(), anyString());
             ArgumentCaptor<HrChangeLogCmd> logs = ArgumentCaptor.forClass(HrChangeLogCmd.class);
             verify(changeLogService, times(1)).append(logs.capture());
             assertEquals("deptId", logs.getValue().getField());
@@ -211,7 +218,7 @@ class TransferEffectServiceImplTest {
     }
 
     @Test
-    void 生效_兼岗晋升主岗_postIds去重() {
+    void 生效_兼岗晋升主岗_旧主岗剔除() {
         try (MockedStatic<LoginHelper> ignored = login()) {
             HrTransfer doc = approvedDoc("{\"postId\":\"305\"}");
             stubHappyPath(doc);
@@ -220,9 +227,23 @@ class TransferEffectServiceImplTest {
 
             ArgumentCaptor<SysUserBo> bo = ArgumentCaptor.forClass(SysUserBo.class);
             verify(sysUserService).updateUser(bo.capture());
-            assertArrayEquals(new Long[]{305L, 300L}, bo.getValue().getPostIds(),
-                    "原兼岗 305 晋升主岗，LinkedHashSet 去重不重复插");
+            assertArrayEquals(new Long[]{305L}, bo.getValue().getPostIds(),
+                    "原兼岗 305 晋升主岗，旧主岗 300 剔除（前端 otherPostIds 不变口径），LinkedHashSet 去重");
             assertNull(bo.getValue().getDeptId(), "部门未异动不携带");
+            verify(extensionRepository).updatePrimaryPost(USER, 305L, OPERATOR);
+        }
+    }
+
+    @Test
+    void 生效_主岗写入无扩展行_回退建档携带新主岗() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            HrTransfer doc = approvedDoc("{\"postId\":\"301\"}");
+            stubHappyPath(doc);
+            when(extensionRepository.updatePrimaryPost(USER, 301L, OPERATOR)).thenReturn(0);
+
+            service.effect(DOC_ID);
+
+            verify(extensionRepository).insertHireInfo(USER, null, null, null, 301L, OPERATOR);
         }
     }
 

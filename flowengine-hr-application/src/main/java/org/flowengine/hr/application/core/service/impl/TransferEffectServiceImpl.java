@@ -35,7 +35,7 @@ import java.util.Objects;
  * 异动生效联动服务实现（前端 hr-effects.ts effectTransfer 同语义，单事务原子写入）。
  * 20261117-chenweihua：幂等短路最先 → 状态门 → 员工存在；after_data 快照 {deptId, postId, levelId, salary}
  * 逐字段「有值且变化才写才留痕」（前端 TRANSFER_FIELDS 同口径）：
- * deptId→sys_user.dept_id、postId→sys_user_post 主岗位（兼岗保留，晋升去重）、
+ * deptId→sys_user.dept_id、postId→sys_user_post（新主岗+原兼岗，旧主岗剔除）+extension.primary_post_id、
  * levelId→extension.job_level_id、salary>0 且与最新定薪不同→hr_salary_history。
  * before_data 以生效时点真实快照重留痕（创建时快照可能已过期，changeLog 前值同基数）。
  *
@@ -114,8 +114,10 @@ public class TransferEffectServiceImpl implements TransferEffectService {
         }
 
         // 部门/主岗位：转发 ISysUserService.updateUser（不直接 UPDATE sys_user）。
-        // 主岗位变更时 postIds = 新主岗 + 原兼岗（去掉晋升为主岗者）；updateUser clear=true 全量重插。
-        // roleIds 不携带 → insertUserRole 短路不清角色；bo 其余列 null → NOT_NULL 策略不覆盖。
+        // 修复轮 R1（对齐前端 hr-effects.ts:107-121 emp.postId=next、otherPostIds 不变）：
+        // postIds = 新主岗 + 全部原岗 − 当前主岗（旧主岗不保留为兼岗）；当前主岗取投影 COALESCE 口径。
+        // updateUser clear=true 全量重插；roleIds 不携带 → insertUserRole 短路不清角色；
+        // bo 其余列 null → NOT_NULL 策略不覆盖。
         if (deptChanged || postChanged) {
             SysUserBo bo = new SysUserBo();
             bo.setUserId(userId);
@@ -125,17 +127,30 @@ public class TransferEffectServiceImpl implements TransferEffectService {
             if (postChanged) {
                 LinkedHashSet<Long> postIds = new LinkedHashSet<>();
                 postIds.add(nextPostId);
-                postIds.addAll(projectionRepository.selectPostIdsByUserId(userId));
+                Long currentPrimary = emp.getPostId();
+                for (Long postId : projectionRepository.selectPostIdsByUserId(userId)) {
+                    if (!Objects.equals(postId, currentPrimary)) {
+                        postIds.add(postId);
+                    }
+                }
                 bo.setPostIds(postIds.toArray(new Long[0]));
             }
             if (sysUserService.updateUser(bo) == 0) {
                 throw new ServiceException("异动生效失败：更新部门/岗位未成功");
             }
         }
+        // 主岗真源：extension.primary_post_id=新主岗（sys_user 无 post_id 列、sys_user_post 无主岗标志，
+        // 投影 COALESCE 优先取本列 —— 否则新主岗 id>旧主岗 id 时读侧 min 口径主岗不变，台账失真）。
+        // 存量用户无扩展行时回退建档（与调级同口径）。
+        if (postChanged) {
+            if (extensionRepository.updatePrimaryPost(userId, nextPostId, operator) == 0) {
+                extensionRepository.insertHireInfo(userId, null, null, null, nextPostId, operator);
+            }
+        }
         // 职级：extension.job_level_id（存量用户无扩展行时回退建档）
         if (levelChanged) {
             if (extensionRepository.updateJobLevel(userId, nextLevelId, operator) == 0) {
-                extensionRepository.insertHireInfo(userId, nextLevelId, null, null, operator);
+                extensionRepository.insertHireInfo(userId, nextLevelId, null, null, null, operator);
             }
         }
         // 调薪：薪资沿革只增不改（生效日期空值兜底今天，前端 effectDate || today 同口径）

@@ -65,9 +65,11 @@ public class EmployeeProjectionServiceImpl implements EmployeeProjectionService 
         if (view == null) {
             throw new ServiceException(NOT_FOUND);
         }
-        // 主岗位是 min(post_id)（与投影 SQL 同口径），其余为兼岗
+        // 主岗位以投影 COALESCE(extension.primary_post_id, min(post_id)) 为准，其余为兼岗
+        // （修复轮 R1：主岗不必是最小 post_id，按主岗 id 排除而非 subList(1..)）
         List<Long> postIds = projectionRepository.selectPostIdsByUserId(userId);
-        view.setOtherPostIds(postIds.size() > 1 ? postIds.subList(1, postIds.size()) : List.of());
+        Long primaryPostId = view.getPostId();
+        view.setOtherPostIds(postIds.stream().filter(id -> !Objects.equals(id, primaryPostId)).toList());
         return view;
     }
 
