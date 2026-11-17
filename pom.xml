@@ -12,6 +12,15 @@
     <url>https://github.com/flowengine/flowengine-vue-plus</url>
     <description>FlowEngine 企业级工作流平台 - 基于 DDD + Clean Architecture</description>
 
+    <licenses>
+        <license>
+            <name>DDSoft Source-Available License 2.2</name>
+            <url>https://gitcode.com/chen-weihua/oa-service/blob/main/LICENSE</url>
+            <distribution>repo</distribution>
+            <comments>源码可见许可，非 OSI 开源许可。合并系统用户数少于 1000 人可免费用于单位内部商业用途；禁止向任何第三方分发或提供对外服务；二次开发成果著作财产权归广东思软信息科技有限公司。</comments>
+        </license>
+    </licenses>
+
     <properties>
         <revision>6.0.0</revision>
         <spring-boot.version>4.1.2</spring-boot.version>
@@ -176,6 +185,53 @@
                         - Jenkins:    触发器中指定 -Pci
                         - 手动验证:    mvn verify -Pci
                     -->
+                </plugins>
+            </build>
+        </profile>
+
+        <!--
+            开发时间：2026-11-17
+            作者：chenweihua
+            说明：架构护栏（重复类门禁）。默认不启用，避免存量 65 个同 FQN 类直接卡死构建。
+                用法：mvn validate -Parch-guard
+                治理进度：存量清理完成后删除 -Parch-guard 的 opt-in，改为默认开启。
+                规则含义：banDuplicateClasses 统计 classpath 中同 FQN 的类，
+                只要出现第二次就失败（ignoreWhenIdentical=false 表示“内容完全一致也算重复”）。
+        -->
+        <profile>
+            <id>arch-guard</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <version>${maven-enforcer-plugin.version}</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.codehaus.mojo</groupId>
+                                <artifactId>extra-enforcer-rules</artifactId>
+                                <version>1.7.0</version>
+                            </dependency>
+                        </dependencies>
+                        <executions>
+                            <execution>
+                                <id>ban-duplicate-classes</id>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <banDuplicateClasses>
+                                            <ignoreWhenIdentical>false</ignoreWhenIdentical>
+                                            <findAllDuplicates>true</findAllDuplicates>
+                                        </banDuplicateClasses>
+                                    </rules>
+                                    <fail>true</fail>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
                 </plugins>
             </build>
         </profile>
