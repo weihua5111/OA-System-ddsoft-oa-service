@@ -91,6 +91,16 @@ public class FePartnerAdmissionRepositoryImpl implements FePartnerAdmissionRepos
         return mapper.update(null, wrapper);
     }
 
+    @Override
+    public List<FePartnerAdmission> selectByPartnerIds(List<Long> partnerIds) {
+        LambdaQueryWrapper<FePartnerAdmissionPO> wrapper = new LambdaQueryWrapper<FePartnerAdmissionPO>()
+            .eq(FePartnerAdmissionPO::getDelFlag, NOT_DELETED)
+            .in(partnerIds != null, FePartnerAdmissionPO::getPartnerId, partnerIds)
+            .orderByAsc(FePartnerAdmissionPO::getCreateTime)
+            .orderByAsc(FePartnerAdmissionPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerAdmissionConverter::toDomain).toList();
+    }
+
     private LambdaQueryWrapper<FePartnerAdmissionPO> buildWrapper(FePartnerAdmissionQuery query,
                                                                   List<Long> scopePartnerIds) {
         LambdaQueryWrapper<FePartnerAdmissionPO> wrapper = new LambdaQueryWrapper<>();

@@ -58,6 +58,7 @@ public final class FePartnerConverter {
         entity.setLastFollowTime(po.getLastFollowTime() == null ? null : po.getLastFollowTime().format(DATETIME));
         entity.setAnnualAmount(po.getAnnualAmount());
         entity.setRiskScore(po.getRiskScore());
+        entity.setBankAccount(po.getBankAccount());
         entity.setRemark(po.getRemark());
         entity.setDelFlag(po.getDelFlag());
         entity.setTenantId(po.getTenantId());
@@ -100,6 +101,7 @@ public final class FePartnerConverter {
         po.setLastFollowTime(parseDateTime(entity.getLastFollowTime()));
         po.setAnnualAmount(entity.getAnnualAmount());
         po.setRiskScore(entity.getRiskScore());
+        po.setBankAccount(entity.getBankAccount());
         po.setRemark(entity.getRemark());
         po.setDelFlag(entity.getDelFlag());
         po.setTenantId(entity.getTenantId());

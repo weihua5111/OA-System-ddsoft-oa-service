@@ -301,6 +301,16 @@ class FePartnerQualificationServiceImplTest {
         public long countByCreditCode(String creditCode, Long excludeId) {
             throw new UnsupportedOperationException("资质测试不查信用代码");
         }
+
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("资质测试不批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("资质测试不按归属查伙伴");
+        }
     }
 
     /** 资质仓储 fake：语义对齐 FePartnerQualificationRepositoryImpl（防御性拷贝 + 乐观锁 + 逻辑删） */
@@ -366,6 +376,47 @@ class FePartnerQualificationServiceImplTest {
                 FePartnerQualification stored = rows.get(id);
                 if (stored != null && !"1".equals(stored.getDelFlag())) {
                     stored.setDelFlag("1");
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        @Override
+        public List<FePartnerQualification> selectByPartnerId(Long partnerId) {
+            List<FePartnerQualification> matched = new ArrayList<>();
+            for (FePartnerQualification row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), partnerId)) {
+                    matched.add(copy(row));
+                }
+            }
+            return matched;
+        }
+
+        @Override
+        public List<FePartnerQualification> selectByPartnerIds(List<Long> partnerIds) {
+            if (partnerIds != null && partnerIds.isEmpty()) {
+                return List.of();
+            }
+            List<FePartnerQualification> alive = new ArrayList<>();
+            for (FePartnerQualification row : rows.values()) {
+                if ("1".equals(row.getDelFlag())) {
+                    continue;
+                }
+                if (partnerIds != null && (row.getPartnerId() == null || !partnerIds.contains(row.getPartnerId()))) {
+                    continue;
+                }
+                alive.add(copy(row));
+            }
+            return alive;
+        }
+
+        @Override
+        public int reassignPartnerId(Long fromPartnerId, Long toPartnerId) {
+            int count = 0;
+            for (FePartnerQualification row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), fromPartnerId)) {
+                    row.setPartnerId(toPartnerId);
                     count++;
                 }
             }

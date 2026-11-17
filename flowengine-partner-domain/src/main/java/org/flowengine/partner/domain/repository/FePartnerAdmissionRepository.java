@@ -32,4 +32,11 @@ public interface FePartnerAdmissionRepository {
 
     /** 批量逻辑删除，返回影响行数 */
     int deleteByIds(List<Long> ids);
+
+    /**
+     * 批量查指定伙伴集合的准入申请（只查未删除），供 stats 统计 submitted 数（禁止 N+1）。
+     *
+     * @param partnerIds null 表示不收敛（返回全部未删除，含孤儿申请）；空列表返回空结果
+     */
+    List<FePartnerAdmission> selectByPartnerIds(List<Long> partnerIds);
 }

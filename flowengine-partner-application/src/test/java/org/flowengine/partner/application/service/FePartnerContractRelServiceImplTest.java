@@ -281,6 +281,16 @@ class FePartnerContractRelServiceImplTest {
         public long countByCreditCode(String creditCode, Long excludeId) {
             throw new UnsupportedOperationException("合同关联测试不查信用代码");
         }
+
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("合同关联测试不批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("合同关联测试不按归属查伙伴");
+        }
     }
 
     /** 合同关联仓储 fake：防御性拷贝 + 乐观锁 + 逻辑删 */
@@ -346,6 +356,29 @@ class FePartnerContractRelServiceImplTest {
                 FePartnerContractRel stored = rows.get(id);
                 if (stored != null && !"1".equals(stored.getDelFlag())) {
                     stored.setDelFlag("1");
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        @Override
+        public List<FePartnerContractRel> selectByPartnerId(Long partnerId) {
+            List<FePartnerContractRel> matched = new ArrayList<>();
+            for (FePartnerContractRel row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), partnerId)) {
+                    matched.add(copy(row));
+                }
+            }
+            return matched;
+        }
+
+        @Override
+        public int reassignPartnerId(Long fromPartnerId, Long toPartnerId) {
+            int count = 0;
+            for (FePartnerContractRel row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), fromPartnerId)) {
+                    row.setPartnerId(toPartnerId);
                     count++;
                 }
             }

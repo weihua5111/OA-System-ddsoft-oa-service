@@ -32,4 +32,7 @@ public interface FePartnerRelationRepository {
 
     /** 批量逻辑删除，返回影响行数 */
     int deleteByIds(List<Long> ids);
+
+    /** 查指定伙伴的全部关系记录（只查未删除，按创建时间序），供 360 聚合 */
+    List<FePartnerRelation> selectByPartnerId(Long partnerId);
 }

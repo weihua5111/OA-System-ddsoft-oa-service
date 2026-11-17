@@ -89,6 +89,19 @@ public class FePartnerRelationRepositoryImpl implements FePartnerRelationReposit
         return mapper.update(null, wrapper);
     }
 
+    @Override
+    public List<FePartnerRelation> selectByPartnerId(Long partnerId) {
+        if (partnerId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerRelationPO> wrapper = new LambdaQueryWrapper<FePartnerRelationPO>()
+            .eq(FePartnerRelationPO::getPartnerId, partnerId)
+            .eq(FePartnerRelationPO::getDelFlag, NOT_DELETED)
+            .orderByAsc(FePartnerRelationPO::getCreateTime)
+            .orderByAsc(FePartnerRelationPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerRelationConverter::toDomain).toList();
+    }
+
     private LambdaQueryWrapper<FePartnerRelationPO> buildWrapper(FePartnerRelationQuery query,
                                                                  List<Long> scopePartnerIds) {
         LambdaQueryWrapper<FePartnerRelationPO> wrapper = new LambdaQueryWrapper<>();

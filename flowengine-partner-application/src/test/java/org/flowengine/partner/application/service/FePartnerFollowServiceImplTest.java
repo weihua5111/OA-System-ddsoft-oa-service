@@ -318,6 +318,16 @@ class FePartnerFollowServiceImplTest {
             throw new UnsupportedOperationException("跟进测试不查信用代码");
         }
 
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("跟进测试不批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("跟进测试不按归属查伙伴");
+        }
+
         private static FePartner copy(FePartner src) {
             FePartner dst = new FePartner();
             dst.setId(src.getId());
@@ -397,6 +407,29 @@ class FePartnerFollowServiceImplTest {
                 FePartnerFollow stored = rows.get(id);
                 if (stored != null && !"1".equals(stored.getDelFlag())) {
                     stored.setDelFlag("1");
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        @Override
+        public List<FePartnerFollow> selectByPartnerId(Long partnerId) {
+            List<FePartnerFollow> matched = new ArrayList<>();
+            for (FePartnerFollow row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), partnerId)) {
+                    matched.add(copy(row));
+                }
+            }
+            return matched;
+        }
+
+        @Override
+        public int reassignPartnerId(Long fromPartnerId, Long toPartnerId) {
+            int count = 0;
+            for (FePartnerFollow row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), fromPartnerId)) {
+                    row.setPartnerId(toPartnerId);
                     count++;
                 }
             }

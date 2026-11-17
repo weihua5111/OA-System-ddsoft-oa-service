@@ -89,6 +89,32 @@ public class FePartnerFollowRepositoryImpl implements FePartnerFollowRepository 
         return mapper.update(null, wrapper);
     }
 
+    @Override
+    public List<FePartnerFollow> selectByPartnerId(Long partnerId) {
+        if (partnerId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerFollowPO> wrapper = new LambdaQueryWrapper<FePartnerFollowPO>()
+            .eq(FePartnerFollowPO::getPartnerId, partnerId)
+            .eq(FePartnerFollowPO::getDelFlag, NOT_DELETED)
+            .orderByAsc(FePartnerFollowPO::getCreateTime)
+            .orderByAsc(FePartnerFollowPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerFollowConverter::toDomain).toList();
+    }
+
+    @Override
+    public int reassignPartnerId(Long fromPartnerId, Long toPartnerId) {
+        if (fromPartnerId == null || toPartnerId == null || fromPartnerId.equals(toPartnerId)) {
+            return 0;
+        }
+        LambdaUpdateWrapper<FePartnerFollowPO> wrapper = new LambdaUpdateWrapper<FePartnerFollowPO>()
+            .eq(FePartnerFollowPO::getPartnerId, fromPartnerId)
+            .eq(FePartnerFollowPO::getDelFlag, NOT_DELETED)
+            .set(FePartnerFollowPO::getPartnerId, toPartnerId)
+            .set(FePartnerFollowPO::getUpdateTime, LocalDateTime.now());
+        return mapper.update(null, wrapper);
+    }
+
     private LambdaQueryWrapper<FePartnerFollowPO> buildWrapper(FePartnerFollowQuery query,
                                                                List<Long> scopePartnerIds) {
         LambdaQueryWrapper<FePartnerFollowPO> wrapper = new LambdaQueryWrapper<>();

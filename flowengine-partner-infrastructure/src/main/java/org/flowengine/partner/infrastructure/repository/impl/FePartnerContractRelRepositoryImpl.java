@@ -91,6 +91,32 @@ public class FePartnerContractRelRepositoryImpl implements FePartnerContractRelR
         return mapper.update(null, wrapper);
     }
 
+    @Override
+    public List<FePartnerContractRel> selectByPartnerId(Long partnerId) {
+        if (partnerId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerContractRelPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FePartnerContractRelPO::getPartnerId, partnerId)
+                .eq(FePartnerContractRelPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FePartnerContractRelPO::getCreateTime)
+                .orderByAsc(FePartnerContractRelPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerContractRelConverter::toDomain).toList();
+    }
+
+    @Override
+    public int reassignPartnerId(Long fromPartnerId, Long toPartnerId) {
+        if (fromPartnerId == null || toPartnerId == null || fromPartnerId.equals(toPartnerId)) {
+            return 0;
+        }
+        LambdaUpdateWrapper<FePartnerContractRelPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(FePartnerContractRelPO::getPartnerId, fromPartnerId)
+                .eq(FePartnerContractRelPO::getDelFlag, NOT_DELETED)
+                .set(FePartnerContractRelPO::getPartnerId, toPartnerId)
+                .set(FePartnerContractRelPO::getUpdateTime, LocalDateTime.now());
+        return mapper.update(null, wrapper);
+    }
+
     private LambdaQueryWrapper<FePartnerContractRelPO> buildWrapper(FePartnerContractRelQuery query,
                                                                     List<Long> scopePartnerIds) {
         LambdaQueryWrapper<FePartnerContractRelPO> wrapper = new LambdaQueryWrapper<>();

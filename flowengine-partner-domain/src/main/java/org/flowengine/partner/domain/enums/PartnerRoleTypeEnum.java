@@ -40,4 +40,10 @@ public enum PartnerRoleTypeEnum {
     public static boolean isValid(String code) {
         return of(code) != null;
     }
+
+    /** 中文显示名；非法 code 原样返回（文案里至少能看出传了什么） */
+    public static String labelOf(String code) {
+        PartnerRoleTypeEnum item = of(code);
+        return item == null ? code : item.label;
+    }
 }

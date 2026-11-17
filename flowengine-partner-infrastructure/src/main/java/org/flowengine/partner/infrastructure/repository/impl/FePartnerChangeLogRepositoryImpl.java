@@ -68,6 +68,19 @@ public class FePartnerChangeLogRepositoryImpl implements FePartnerChangeLogRepos
         return entity.getId();
     }
 
+    @Override
+    public List<FePartnerChangeLog> selectByPartnerId(Long partnerId) {
+        if (partnerId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerChangeLogPO> wrapper = new LambdaQueryWrapper<FePartnerChangeLogPO>()
+            .eq(FePartnerChangeLogPO::getPartnerId, partnerId)
+            .eq(FePartnerChangeLogPO::getDelFlag, NOT_DELETED)
+            .orderByAsc(FePartnerChangeLogPO::getCreateTime)
+            .orderByAsc(FePartnerChangeLogPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerChangeLogConverter::toDomain).toList();
+    }
+
     private LambdaQueryWrapper<FePartnerChangeLogPO> buildWrapper(FePartnerChangeLogQuery query,
                                                                   List<Long> scopePartnerIds) {
         LambdaQueryWrapper<FePartnerChangeLogPO> wrapper = new LambdaQueryWrapper<>();

@@ -240,6 +240,16 @@ class FePartnerChangeLogServiceImplTest {
         public long countByCreditCode(String creditCode, Long excludeId) {
             throw new UnsupportedOperationException("流水测试不查信用代码");
         }
+
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("流水测试不批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("流水测试不按归属查伙伴");
+        }
     }
 
     /** 流水仓储 fake：只有 selectById / selectPage / insert（端口本身无 update/delete） */
@@ -281,6 +291,17 @@ class FePartnerChangeLogServiceImplTest {
             entity.setId(id);
             rows.put(id, copy(entity));
             return id;
+        }
+
+        @Override
+        public List<FePartnerChangeLog> selectByPartnerId(Long partnerId) {
+            List<FePartnerChangeLog> matched = new ArrayList<>();
+            for (FePartnerChangeLog row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), partnerId)) {
+                    matched.add(copy(row));
+                }
+            }
+            return matched;
         }
 
         private static FePartnerChangeLog copy(FePartnerChangeLog src) {

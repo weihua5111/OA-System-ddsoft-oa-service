@@ -1486,5 +1486,15 @@ class FePartnerSettlementServiceImplTest {
         public List<Long> selectIdsForScope(Long ownerId, Long deptId) {
             throw new UnsupportedOperationException("结算测试不需要伙伴范围 id");
         }
+
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("结算测试不需要批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("结算测试不需要按归属查伙伴");
+        }
     }
 }

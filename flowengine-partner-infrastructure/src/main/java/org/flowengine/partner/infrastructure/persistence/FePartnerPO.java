@@ -94,6 +94,9 @@ public class FePartnerPO {
     /** 风险评分 0~100 */
     private Integer riskScore;
 
+    /** 银行账号（敏感字段，迁移 26 新增列；变更走 sensitiveChange 双人复核+冷静期） */
+    private String bankAccount;
+
     private String remark;
 
     private String delFlag;

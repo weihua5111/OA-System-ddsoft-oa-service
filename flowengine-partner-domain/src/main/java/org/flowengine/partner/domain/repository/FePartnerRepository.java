@@ -51,4 +51,21 @@ public interface FePartnerRepository {
      * @return 命中归属条件的伙伴 id 列表；两者皆 null 时返回全部未删除伙伴 id（调用方应避免此情形）
      */
     List<Long> selectIdsForScope(Long ownerId, Long deptId);
+
+    /**
+     * 批量按主键查（只查未删除），供 360 / health / merge 批量加载（禁止 N+1）。
+     *
+     * @param ids 主键集合；null 或空列表返回空结果
+     */
+    List<FePartner> selectByIds(List<Long> ids);
+
+    /**
+     * 按归属条件查伙伴实体列表（只查未删除），供 stats / duplicate-check 使用。
+     * 与 {@link #selectIdsForScope(Long, Long)} 同一归属口径，但返回整行。
+     *
+     * @param ownerId 归属人过滤（mine 档非空，其余为 null）
+     * @param deptId  归属部门过滤（dept 档非空，其余为 null）
+     * @return 命中归属条件的伙伴列表；两者皆 null 时返回全部未删除伙伴（duplicate-check 全局查重 / 超管 all）
+     */
+    List<FePartner> selectByScope(Long ownerId, Long deptId);
 }

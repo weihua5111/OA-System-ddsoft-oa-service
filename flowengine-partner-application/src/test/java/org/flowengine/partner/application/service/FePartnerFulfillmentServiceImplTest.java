@@ -1229,5 +1229,15 @@ class FePartnerFulfillmentServiceImplTest {
         public List<Long> selectIdsForScope(Long ownerId, Long deptId) {
             throw new UnsupportedOperationException("测试不触及");
         }
+
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("测试不触及");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("测试不触及");
+        }
     }
 }

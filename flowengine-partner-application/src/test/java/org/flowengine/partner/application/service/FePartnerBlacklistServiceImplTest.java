@@ -372,6 +372,16 @@ class FePartnerBlacklistServiceImplTest {
             throw new UnsupportedOperationException("黑名单测试不查信用代码");
         }
 
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("黑名单测试不批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("黑名单测试不按归属查伙伴");
+        }
+
         private static FePartner copy(FePartner src) {
             FePartner dst = new FePartner();
             dst.setId(src.getId());
@@ -524,6 +534,17 @@ class FePartnerBlacklistServiceImplTest {
             entity.setId(id);
             rows.put(id, entity);
             return id;
+        }
+
+        @Override
+        public List<FePartnerChangeLog> selectByPartnerId(Long partnerId) {
+            List<FePartnerChangeLog> matched = new ArrayList<>();
+            for (FePartnerChangeLog row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), partnerId)) {
+                    matched.add(row);
+                }
+            }
+            return matched;
         }
     }
 }

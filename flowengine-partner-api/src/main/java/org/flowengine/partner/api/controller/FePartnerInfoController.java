@@ -6,6 +6,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerCmd;
+import org.flowengine.partner.application.cmd.PartnerDuplicateCheckCmd;
+import org.flowengine.partner.application.cmd.PartnerMergeCmd;
+import org.flowengine.partner.application.cmd.PartnerRoleGradeCmd;
+import org.flowengine.partner.application.cmd.PartnerStatusCmd;
+import org.flowengine.partner.application.dto.Partner360VO;
+import org.flowengine.partner.application.dto.PartnerDuplicateCheckVO;
+import org.flowengine.partner.application.dto.PartnerHealthRowDTO;
+import org.flowengine.partner.application.dto.PartnerStatsVO;
 import org.flowengine.partner.application.service.FePartnerInfoService;
 import org.flowengine.partner.domain.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
@@ -21,9 +29,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * 伙伴主档接口（契约 01 卷资源 info，00 卷 §2 通用接口形状）。
  * 20261115-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则。
+ * 20261116-chenweihua：01 卷尾部 7 个专用端点补齐（360/{id}、stats、status、
+ * duplicate-check、merge、role/grade、health）；动作权限用迁移 11 的专用点
+ * partner:info:status / :merge / :grade（menu 12005~12007），只读端点复用 list/query。
  *
  * <p><b>list 直接返回 TableDataInfo（顶层 rows）</b>—— 契约三条铁律之一：
  * 禁包 R、禁 data.list。前端桥接 partnerList 按 res.rows 取数。
@@ -81,5 +94,59 @@ public class FePartnerInfoController {
     public R<Void> remove(@PathVariable String ids) {
         partnerInfoService.remove(PartnerIds.parseList(ids));
         return R.ok();
+    }
+
+    // ==================== 专用端点（契约 01 卷 §1.2–§1.4） ====================
+
+    /** 360 视图：每表一次 selectByPartnerId 聚合（禁止 N+1），srm/drm/prm 空数组占位 */
+    @SaCheckPermission("partner:info:query")
+    @GetMapping("/360/{id}")
+    public R<Partner360VO> view360(@PathVariable String id) {
+        return R.ok(partnerInfoService.view360(PartnerIds.parse(id)));
+    }
+
+    /** 统计卡片：total/qualified/pending/expiring/amount，默认 scope=mine 收敛 */
+    @SaCheckPermission("partner:info:list")
+    @GetMapping("/stats")
+    public R<PartnerStatsVO> stats(@RequestParam(required = false) String scope) {
+        return R.ok(partnerInfoService.stats(scope));
+    }
+
+    /** 状态流转（契约 01 卷 §1.2）：{ id, status, reason, reasonCode? }，状态机 + 流水 + 角色启停 */
+    @SaCheckPermission("partner:info:status")
+    @PostMapping("/status")
+    public R<Void> transitionStatus(@RequestBody PartnerStatusCmd cmd) {
+        partnerInfoService.transitionStatus(cmd);
+        return R.ok();
+    }
+
+    /** 查重（契约 01 卷 §1.2）：{ creditCode?, name? }，全局不收敛，只读检查复用 query 权限 */
+    @SaCheckPermission("partner:info:query")
+    @PostMapping("/duplicate-check")
+    public R<PartnerDuplicateCheckVO> duplicateCheck(@RequestBody PartnerDuplicateCheckCmd cmd) {
+        return R.ok(partnerInfoService.duplicateCheck(cmd));
+    }
+
+    /** 档案合并（契约 01 卷 §1.2）：{ masterId, mergedIds[], strategy, confirmQualified? } */
+    @SaCheckPermission("partner:info:merge")
+    @PostMapping("/merge")
+    public R<Void> merge(@RequestBody PartnerMergeCmd cmd) {
+        partnerInfoService.merge(cmd);
+        return R.ok();
+    }
+
+    /** 按角色调级（契约 01 卷 §1.3）：{ partnerId, roleType, grade, reason }，写 grade_log + 分级流水 */
+    @SaCheckPermission("partner:info:grade")
+    @PostMapping("/role/grade")
+    public R<Void> adjustRoleGrade(@RequestBody PartnerRoleGradeCmd cmd) {
+        partnerInfoService.adjustRoleGrade(cmd);
+        return R.ok();
+    }
+
+    /** 健康度（契约 01 卷 §1.4）：行以 scope 内 engagementMetric 为键，issues 后端算好返回 */
+    @SaCheckPermission("partner:info:list")
+    @GetMapping("/health")
+    public R<List<PartnerHealthRowDTO>> health(@RequestParam(required = false) String scope) {
+        return R.ok(partnerInfoService.health(scope));
     }
 }

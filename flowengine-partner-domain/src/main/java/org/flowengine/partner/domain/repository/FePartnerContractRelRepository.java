@@ -32,4 +32,13 @@ public interface FePartnerContractRelRepository {
 
     /** 批量逻辑删除，返回影响行数 */
     int deleteByIds(List<Long> ids);
+
+    /** 查指定伙伴的全部合同/客户关联（只查未删除，按创建时间序），供 360 聚合（contractType 区分） */
+    List<FePartnerContractRel> selectByPartnerId(Long partnerId);
+
+    /**
+     * 合并转移：把 fromPartner 的全部未删除关联改挂到 toPartner（merge 策略副作用）。
+     * 系统级批量改挂，不走逐行乐观锁；返回影响行数。
+     */
+    int reassignPartnerId(Long fromPartnerId, Long toPartnerId);
 }

@@ -90,6 +90,42 @@ public class FePartnerQualificationRepositoryImpl implements FePartnerQualificat
         return mapper.update(null, wrapper);
     }
 
+    @Override
+    public List<FePartnerQualification> selectByPartnerId(Long partnerId) {
+        if (partnerId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerQualificationPO> wrapper = new LambdaQueryWrapper<FePartnerQualificationPO>()
+            .eq(FePartnerQualificationPO::getPartnerId, partnerId)
+            .eq(FePartnerQualificationPO::getDelFlag, NOT_DELETED)
+            .orderByAsc(FePartnerQualificationPO::getCreateTime)
+            .orderByAsc(FePartnerQualificationPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerQualificationConverter::toDomain).toList();
+    }
+
+    @Override
+    public List<FePartnerQualification> selectByPartnerIds(List<Long> partnerIds) {
+        LambdaQueryWrapper<FePartnerQualificationPO> wrapper = new LambdaQueryWrapper<FePartnerQualificationPO>()
+            .eq(FePartnerQualificationPO::getDelFlag, NOT_DELETED)
+            .in(partnerIds != null, FePartnerQualificationPO::getPartnerId, partnerIds)
+            .orderByAsc(FePartnerQualificationPO::getCreateTime)
+            .orderByAsc(FePartnerQualificationPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerQualificationConverter::toDomain).toList();
+    }
+
+    @Override
+    public int reassignPartnerId(Long fromPartnerId, Long toPartnerId) {
+        if (fromPartnerId == null || toPartnerId == null || fromPartnerId.equals(toPartnerId)) {
+            return 0;
+        }
+        LambdaUpdateWrapper<FePartnerQualificationPO> wrapper = new LambdaUpdateWrapper<FePartnerQualificationPO>()
+            .eq(FePartnerQualificationPO::getPartnerId, fromPartnerId)
+            .eq(FePartnerQualificationPO::getDelFlag, NOT_DELETED)
+            .set(FePartnerQualificationPO::getPartnerId, toPartnerId)
+            .set(FePartnerQualificationPO::getUpdateTime, LocalDateTime.now());
+        return mapper.update(null, wrapper);
+    }
+
     private LambdaQueryWrapper<FePartnerQualificationPO> buildWrapper(FePartnerQualificationQuery query,
                                                                       List<Long> scopePartnerIds) {
         LambdaQueryWrapper<FePartnerQualificationPO> wrapper = new LambdaQueryWrapper<>();

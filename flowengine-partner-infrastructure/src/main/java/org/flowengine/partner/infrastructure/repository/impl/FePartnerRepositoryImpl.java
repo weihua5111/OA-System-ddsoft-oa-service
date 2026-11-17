@@ -131,6 +131,30 @@ public class FePartnerRepositoryImpl implements FePartnerRepository {
         return mapper.selectList(wrapper).stream().map(FePartnerPO::getId).toList();
     }
 
+    @Override
+    public List<FePartner> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FePartnerPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(FePartnerPO::getId, ids)
+                .eq(FePartnerPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FePartnerPO::getCreateTime)
+                .orderByAsc(FePartnerPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerConverter::toDomain).toList();
+    }
+
+    @Override
+    public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+        LambdaQueryWrapper<FePartnerPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FePartnerPO::getDelFlag, NOT_DELETED)
+                .eq(ownerId != null, FePartnerPO::getOwnerId, ownerId)
+                .eq(deptId != null, FePartnerPO::getDeptId, deptId)
+                .orderByAsc(FePartnerPO::getCreateTime)
+                .orderByAsc(FePartnerPO::getId);
+        return mapper.selectList(wrapper).stream().map(FePartnerConverter::toDomain).toList();
+    }
+
     /**
      * 组装查询条件。
      * 查询条件与 Query 对象一一对应，集中在这一处组装，

@@ -282,6 +282,16 @@ class FePartnerRelationServiceImplTest {
         public long countByCreditCode(String creditCode, Long excludeId) {
             throw new UnsupportedOperationException("关系测试不查信用代码");
         }
+
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("关系测试不批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("关系测试不按归属查伙伴");
+        }
     }
 
     /** 关系仓储 fake：防御性拷贝 + 乐观锁 + 逻辑删 */
@@ -351,6 +361,17 @@ class FePartnerRelationServiceImplTest {
                 }
             }
             return count;
+        }
+
+        @Override
+        public List<FePartnerRelation> selectByPartnerId(Long partnerId) {
+            List<FePartnerRelation> matched = new ArrayList<>();
+            for (FePartnerRelation row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), partnerId)) {
+                    matched.add(copy(row));
+                }
+            }
+            return matched;
         }
 
         FePartnerRelation raw(Long id) {

@@ -414,6 +414,16 @@ class FePartnerAdmissionServiceImplTest {
             throw new UnsupportedOperationException("准入测试不查信用代码");
         }
 
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("准入测试不批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("准入测试不按归属查伙伴");
+        }
+
         private static FePartner copy(FePartner src) {
             FePartner dst = new FePartner();
             dst.setId(src.getId());
@@ -503,6 +513,24 @@ class FePartnerAdmissionServiceImplTest {
             return count;
         }
 
+        @Override
+        public List<FePartnerAdmission> selectByPartnerIds(List<Long> partnerIds) {
+            if (partnerIds != null && partnerIds.isEmpty()) {
+                return List.of();
+            }
+            List<FePartnerAdmission> alive = new ArrayList<>();
+            for (FePartnerAdmission row : rows.values()) {
+                if ("1".equals(row.getDelFlag())) {
+                    continue;
+                }
+                if (partnerIds != null && (row.getPartnerId() == null || !partnerIds.contains(row.getPartnerId()))) {
+                    continue;
+                }
+                alive.add(copy(row));
+            }
+            return alive;
+        }
+
         private static FePartnerAdmission copy(FePartnerAdmission src) {
             FePartnerAdmission dst = new FePartnerAdmission();
             dst.setId(src.getId());
@@ -556,6 +584,17 @@ class FePartnerAdmissionServiceImplTest {
             entity.setId(id);
             rows.put(id, entity);
             return id;
+        }
+
+        @Override
+        public List<FePartnerChangeLog> selectByPartnerId(Long partnerId) {
+            List<FePartnerChangeLog> matched = new ArrayList<>();
+            for (FePartnerChangeLog row : rows.values()) {
+                if (!"1".equals(row.getDelFlag()) && Objects.equals(row.getPartnerId(), partnerId)) {
+                    matched.add(row);
+                }
+            }
+            return matched;
         }
     }
 }

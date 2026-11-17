@@ -345,6 +345,16 @@ class FePartnerContactServiceImplTest {
         public long countByCreditCode(String creditCode, Long excludeId) {
             throw new UnsupportedOperationException("联系人测试不查信用代码");
         }
+
+        @Override
+        public List<FePartner> selectByIds(List<Long> ids) {
+            throw new UnsupportedOperationException("联系人测试不批量查伙伴");
+        }
+
+        @Override
+        public List<FePartner> selectByScope(Long ownerId, Long deptId) {
+            throw new UnsupportedOperationException("联系人测试不按归属查伙伴");
+        }
     }
 
     /** 联系人仓储 fake：语义对齐 FePartnerContactRepositoryImpl（防御性拷贝 + 乐观锁 + 逻辑删 + clearPrimary） */

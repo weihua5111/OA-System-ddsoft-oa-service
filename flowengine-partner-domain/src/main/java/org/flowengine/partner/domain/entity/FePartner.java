@@ -107,6 +107,13 @@ public class FePartner implements Serializable {
     /** 风险评分 0~100 */
     private Integer riskScore;
 
+    /**
+     * 银行账号（敏感字段，迁移 26 新增列）。
+     * 变更只能走 sensitiveChange 双人复核 + 冷静期，通用编辑不碰；
+     * 附录 A info 无此字段，DTO 附加输出、前端忽略未知字段（01 卷 §1.8）。
+     */
+    private String bankAccount;
+
     /** 乐观锁版本号：新建置 1，修改必带，不匹配报「数据已被其他会话修改，请刷新后重试」 */
     private Integer version;
 

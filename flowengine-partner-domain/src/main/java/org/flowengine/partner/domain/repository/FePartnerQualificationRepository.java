@@ -32,4 +32,20 @@ public interface FePartnerQualificationRepository {
 
     /** 批量逻辑删除，返回影响行数 */
     int deleteByIds(List<Long> ids);
+
+    /** 查指定伙伴的全部资质（只查未删除，按创建时间序），供 360 聚合 */
+    List<FePartnerQualification> selectByPartnerId(Long partnerId);
+
+    /**
+     * 批量查指定伙伴集合的资质（只查未删除），供 stats / health / 复审联动批量加载（禁止 N+1）。
+     *
+     * @param partnerIds null 表示不收敛（返回全部未删除）；空列表返回空结果
+     */
+    List<FePartnerQualification> selectByPartnerIds(List<Long> partnerIds);
+
+    /**
+     * 合并转移：把 fromPartner 的全部未删除资质改挂到 toPartner（merge 策略副作用）。
+     * 系统级批量改挂，不走逐行乐观锁；返回影响行数。
+     */
+    int reassignPartnerId(Long fromPartnerId, Long toPartnerId);
 }

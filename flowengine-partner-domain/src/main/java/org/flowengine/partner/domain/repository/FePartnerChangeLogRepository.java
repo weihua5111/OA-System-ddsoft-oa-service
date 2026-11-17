@@ -28,4 +28,7 @@ public interface FePartnerChangeLogRepository {
 
     /** 新增流水，返回主键 */
     Long insert(FePartnerChangeLog entity);
+
+    /** 查指定伙伴的全部变更流水（只查未删除，按创建时间序），供 360 聚合 */
+    List<FePartnerChangeLog> selectByPartnerId(Long partnerId);
 }
