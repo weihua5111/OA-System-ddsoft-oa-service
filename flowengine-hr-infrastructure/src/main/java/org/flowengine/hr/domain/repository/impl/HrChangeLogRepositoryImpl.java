@@ -66,12 +66,12 @@ public class HrChangeLogRepositoryImpl implements HrChangeLogRepository {
             return wrapper;
         }
         wrapper
-                .eq(condition.getEntity() != null, HrChangeLog::getEntity, condition.getEntity())
+                .eq(StringUtils.isNotBlank(condition.getEntity()), HrChangeLog::getEntity, condition.getEntity())
                 .eq(condition.getEntityId() != null, HrChangeLog::getEntityId, condition.getEntityId())
                 .like(StringUtils.isNotBlank(condition.getEntityName()), HrChangeLog::getEntityName, condition.getEntityName())
-                .eq(condition.getField() != null, HrChangeLog::getField, condition.getField())
-                .eq(condition.getSourceDoc() != null, HrChangeLog::getSourceDoc, condition.getSourceDoc())
-                .eq(condition.getOperator() != null, HrChangeLog::getOperator, condition.getOperator());
+                .eq(StringUtils.isNotBlank(condition.getField()), HrChangeLog::getField, condition.getField())
+                .eq(StringUtils.isNotBlank(condition.getSourceDoc()), HrChangeLog::getSourceDoc, condition.getSourceDoc())
+                .eq(StringUtils.isNotBlank(condition.getOperator()), HrChangeLog::getOperator, condition.getOperator());
         return wrapper;
     }
 }

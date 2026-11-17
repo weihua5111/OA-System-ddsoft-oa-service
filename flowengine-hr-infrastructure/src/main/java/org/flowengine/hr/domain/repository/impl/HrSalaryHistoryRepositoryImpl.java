@@ -3,6 +3,7 @@ package org.flowengine.hr.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrSalaryHistory;
 import org.flowengine.hr.domain.core.repository.HrSalaryHistoryRepository;
@@ -81,7 +82,7 @@ public class HrSalaryHistoryRepositoryImpl implements HrSalaryHistoryRepository 
         wrapper
                 .eq(condition.getUserId() != null, HrSalaryHistory::getUserId, condition.getUserId())
                 .eq(condition.getEffectDate() != null, HrSalaryHistory::getEffectDate, condition.getEffectDate())
-                .eq(condition.getSourceDoc() != null, HrSalaryHistory::getSourceDoc, condition.getSourceDoc());
+                .eq(StringUtils.isNotBlank(condition.getSourceDoc()), HrSalaryHistory::getSourceDoc, condition.getSourceDoc());
         return wrapper;
     }
 }

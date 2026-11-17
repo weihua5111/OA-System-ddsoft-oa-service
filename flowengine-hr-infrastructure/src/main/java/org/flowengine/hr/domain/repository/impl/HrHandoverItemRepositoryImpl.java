@@ -106,7 +106,7 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
         wrapper
                 .eq(condition.getOffboardingId() != null, HrHandoverItem::getOffboardingId, condition.getOffboardingId())
                 .like(StringUtils.isNotBlank(condition.getItem()), HrHandoverItem::getItem, condition.getItem())
-                .eq(condition.getOwner() != null, HrHandoverItem::getOwner, condition.getOwner())
+                .eq(StringUtils.isNotBlank(condition.getOwner()), HrHandoverItem::getOwner, condition.getOwner())
                 .eq(condition.getDone() != null, HrHandoverItem::getDone, condition.getDone());
         return wrapper;
     }

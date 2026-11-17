@@ -106,7 +106,7 @@ public class HrReminderRepositoryImpl implements HrReminderRepository {
             return wrapper;
         }
         wrapper
-                .eq(condition.getKind() != null, HrReminder::getKind, condition.getKind())
+                .eq(StringUtils.isNotBlank(condition.getKind()), HrReminder::getKind, condition.getKind())
                 .eq(condition.getUserId() != null, HrReminder::getUserId, condition.getUserId())
                 .like(StringUtils.isNotBlank(condition.getUserName()), HrReminder::getUserName, condition.getUserName())
                 .eq(condition.getDueDate() != null, HrReminder::getDueDate, condition.getDueDate())

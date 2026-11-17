@@ -105,7 +105,7 @@ public class HrBlacklistRepositoryImpl implements HrBlacklistRepository {
         }
         wrapper
                 .like(StringUtils.isNotBlank(condition.getName()), HrBlacklist::getName, condition.getName())
-                .eq(condition.getPhone() != null, HrBlacklist::getPhone, condition.getPhone());
+                .eq(StringUtils.isNotBlank(condition.getPhone()), HrBlacklist::getPhone, condition.getPhone());
         return wrapper;
     }
 }

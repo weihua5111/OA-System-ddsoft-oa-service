@@ -119,13 +119,13 @@ public class HrOnboardingRepositoryImpl implements HrOnboardingRepository {
         wrapper
                 .eq(condition.getCandidateId() != null, HrOnboarding::getCandidateId, condition.getCandidateId())
                 .like(StringUtils.isNotBlank(condition.getName()), HrOnboarding::getName, condition.getName())
-                .eq(condition.getPhone() != null, HrOnboarding::getPhone, condition.getPhone())
+                .eq(StringUtils.isNotBlank(condition.getPhone()), HrOnboarding::getPhone, condition.getPhone())
                 .eq(condition.getDeptId() != null, HrOnboarding::getDeptId, condition.getDeptId())
                 .eq(condition.getPostId() != null, HrOnboarding::getPostId, condition.getPostId())
                 .eq(condition.getLevelId() != null, HrOnboarding::getLevelId, condition.getLevelId())
                 .eq(condition.getPlannedEntryDate() != null, HrOnboarding::getPlannedEntryDate, condition.getPlannedEntryDate())
-                .eq(condition.getEmployeeNo() != null, HrOnboarding::getEmployeeNo, condition.getEmployeeNo())
-                .eq(condition.getApprovalStatus() != null, HrOnboarding::getApprovalStatus, condition.getApprovalStatus());
+                .eq(StringUtils.isNotBlank(condition.getEmployeeNo()), HrOnboarding::getEmployeeNo, condition.getEmployeeNo())
+                .eq(StringUtils.isNotBlank(condition.getApprovalStatus()), HrOnboarding::getApprovalStatus, condition.getApprovalStatus());
         return wrapper;
     }
 }

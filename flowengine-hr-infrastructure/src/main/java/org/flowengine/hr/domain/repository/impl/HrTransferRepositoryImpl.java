@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTransfer;
 import org.flowengine.hr.domain.core.repository.HrTransferRepository;
@@ -112,7 +113,7 @@ public class HrTransferRepositoryImpl implements HrTransferRepository {
         wrapper
                 .eq(condition.getUserId() != null, HrTransfer::getUserId, condition.getUserId())
                 .eq(condition.getEffectDate() != null, HrTransfer::getEffectDate, condition.getEffectDate())
-                .eq(condition.getApprovalStatus() != null, HrTransfer::getApprovalStatus, condition.getApprovalStatus());
+                .eq(StringUtils.isNotBlank(condition.getApprovalStatus()), HrTransfer::getApprovalStatus, condition.getApprovalStatus());
         return wrapper;
     }
 }

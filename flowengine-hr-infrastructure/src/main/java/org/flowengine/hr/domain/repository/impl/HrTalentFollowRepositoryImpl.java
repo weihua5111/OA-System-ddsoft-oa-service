@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTalentFollow;
 import org.flowengine.hr.domain.core.repository.HrTalentFollowRepository;
@@ -104,7 +105,7 @@ public class HrTalentFollowRepositoryImpl implements HrTalentFollowRepository {
         }
         wrapper
                 .eq(condition.getTalentId() != null, HrTalentFollow::getTalentId, condition.getTalentId())
-                .eq(condition.getFollowBy() != null, HrTalentFollow::getFollowBy, condition.getFollowBy());
+                .eq(StringUtils.isNotBlank(condition.getFollowBy()), HrTalentFollow::getFollowBy, condition.getFollowBy());
         return wrapper;
     }
 }

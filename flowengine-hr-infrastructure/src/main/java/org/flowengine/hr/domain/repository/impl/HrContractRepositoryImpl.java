@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrContract;
 import org.flowengine.hr.domain.core.repository.HrContractRepository;
@@ -142,11 +143,11 @@ public class HrContractRepositoryImpl implements HrContractRepository {
         }
         wrapper
                 .eq(condition.getUserId() != null, HrContract::getUserId, condition.getUserId())
-                .eq(condition.getType() != null, HrContract::getType, condition.getType())
+                .eq(StringUtils.isNotBlank(condition.getType()), HrContract::getType, condition.getType())
                 .eq(condition.getEndDate() != null, HrContract::getEndDate, condition.getEndDate())
                 .eq(condition.getParentId() != null, HrContract::getParentId, condition.getParentId())
-                .eq(condition.getContractStatus() != null, HrContract::getContractStatus, condition.getContractStatus())
-                .eq(condition.getApprovalStatus() != null, HrContract::getApprovalStatus, condition.getApprovalStatus());
+                .eq(StringUtils.isNotBlank(condition.getContractStatus()), HrContract::getContractStatus, condition.getContractStatus())
+                .eq(StringUtils.isNotBlank(condition.getApprovalStatus()), HrContract::getApprovalStatus, condition.getApprovalStatus());
         return wrapper;
     }
 }

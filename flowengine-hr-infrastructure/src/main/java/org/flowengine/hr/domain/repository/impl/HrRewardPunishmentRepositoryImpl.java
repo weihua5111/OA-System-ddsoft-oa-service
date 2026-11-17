@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRewardPunishment;
 import org.flowengine.hr.domain.core.repository.HrRewardPunishmentRepository;
@@ -113,10 +114,10 @@ public class HrRewardPunishmentRepositoryImpl implements HrRewardPunishmentRepos
         }
         wrapper
                 .eq(condition.getUserId() != null, HrRewardPunishment::getUserId, condition.getUserId())
-                .eq(condition.getKind() != null, HrRewardPunishment::getKind, condition.getKind())
-                .eq(condition.getCategory() != null, HrRewardPunishment::getCategory, condition.getCategory())
+                .eq(StringUtils.isNotBlank(condition.getKind()), HrRewardPunishment::getKind, condition.getKind())
+                .eq(StringUtils.isNotBlank(condition.getCategory()), HrRewardPunishment::getCategory, condition.getCategory())
                 .eq(condition.getEffectDate() != null, HrRewardPunishment::getEffectDate, condition.getEffectDate())
-                .eq(condition.getApprovalStatus() != null, HrRewardPunishment::getApprovalStatus, condition.getApprovalStatus());
+                .eq(StringUtils.isNotBlank(condition.getApprovalStatus()), HrRewardPunishment::getApprovalStatus, condition.getApprovalStatus());
         return wrapper;
     }
 }

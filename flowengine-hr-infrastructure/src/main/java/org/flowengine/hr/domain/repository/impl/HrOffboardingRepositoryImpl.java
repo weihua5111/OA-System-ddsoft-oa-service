@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrOffboarding;
 import org.flowengine.hr.domain.core.repository.HrOffboardingRepository;
@@ -112,9 +113,9 @@ public class HrOffboardingRepositoryImpl implements HrOffboardingRepository {
         }
         wrapper
                 .eq(condition.getUserId() != null, HrOffboarding::getUserId, condition.getUserId())
-                .eq(condition.getType() != null, HrOffboarding::getType, condition.getType())
+                .eq(StringUtils.isNotBlank(condition.getType()), HrOffboarding::getType, condition.getType())
                 .eq(condition.getLastWorkDate() != null, HrOffboarding::getLastWorkDate, condition.getLastWorkDate())
-                .eq(condition.getApprovalStatus() != null, HrOffboarding::getApprovalStatus, condition.getApprovalStatus());
+                .eq(StringUtils.isNotBlank(condition.getApprovalStatus()), HrOffboarding::getApprovalStatus, condition.getApprovalStatus());
         return wrapper;
     }
 }

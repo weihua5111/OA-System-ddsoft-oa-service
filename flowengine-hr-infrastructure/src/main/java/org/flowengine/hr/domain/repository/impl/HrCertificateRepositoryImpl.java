@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrCertificate;
 import org.flowengine.hr.domain.core.repository.HrCertificateRepository;
@@ -107,8 +108,8 @@ public class HrCertificateRepositoryImpl implements HrCertificateRepository {
         }
         wrapper
                 .eq(condition.getUserId() != null, HrCertificate::getUserId, condition.getUserId())
-                .eq(condition.getType() != null, HrCertificate::getType, condition.getType())
-                .eq(condition.getCertNo() != null, HrCertificate::getCertNo, condition.getCertNo());
+                .eq(StringUtils.isNotBlank(condition.getType()), HrCertificate::getType, condition.getType())
+                .eq(StringUtils.isNotBlank(condition.getCertNo()), HrCertificate::getCertNo, condition.getCertNo());
         return wrapper;
     }
 }

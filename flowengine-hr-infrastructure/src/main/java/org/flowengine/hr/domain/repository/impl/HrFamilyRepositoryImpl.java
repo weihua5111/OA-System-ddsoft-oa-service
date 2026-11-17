@@ -107,7 +107,7 @@ public class HrFamilyRepositoryImpl implements HrFamilyRepository {
         wrapper
                 .eq(condition.getUserId() != null, HrFamily::getUserId, condition.getUserId())
                 .like(StringUtils.isNotBlank(condition.getName()), HrFamily::getName, condition.getName())
-                .eq(condition.getRelation() != null, HrFamily::getRelation, condition.getRelation());
+                .eq(StringUtils.isNotBlank(condition.getRelation()), HrFamily::getRelation, condition.getRelation());
         return wrapper;
     }
 }

@@ -105,9 +105,9 @@ public class HrJobLevelRepositoryImpl implements HrJobLevelRepository {
             return wrapper;
         }
         wrapper
-                .eq(condition.getCode() != null, HrJobLevel::getCode, condition.getCode())
+                .eq(StringUtils.isNotBlank(condition.getCode()), HrJobLevel::getCode, condition.getCode())
                 .like(StringUtils.isNotBlank(condition.getName()), HrJobLevel::getName, condition.getName())
-                .eq(condition.getSequence() != null, HrJobLevel::getSequence, condition.getSequence());
+                .eq(StringUtils.isNotBlank(condition.getSequence()), HrJobLevel::getSequence, condition.getSequence());
         return wrapper;
     }
 }

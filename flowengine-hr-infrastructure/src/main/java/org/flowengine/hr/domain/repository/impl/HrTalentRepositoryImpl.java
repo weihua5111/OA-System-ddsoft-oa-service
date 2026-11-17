@@ -107,10 +107,10 @@ public class HrTalentRepositoryImpl implements HrTalentRepository {
         }
         wrapper
                 .like(StringUtils.isNotBlank(condition.getName()), HrTalent::getName, condition.getName())
-                .eq(condition.getSource() != null, HrTalent::getSource, condition.getSource())
+                .eq(StringUtils.isNotBlank(condition.getSource()), HrTalent::getSource, condition.getSource())
                 .eq(condition.getUserId() != null, HrTalent::getUserId, condition.getUserId())
-                .eq(condition.getPerformance() != null, HrTalent::getPerformance, condition.getPerformance())
-                .eq(condition.getPotential() != null, HrTalent::getPotential, condition.getPotential());
+                .eq(StringUtils.isNotBlank(condition.getPerformance()), HrTalent::getPerformance, condition.getPerformance())
+                .eq(StringUtils.isNotBlank(condition.getPotential()), HrTalent::getPotential, condition.getPotential());
         return wrapper;
     }
 }

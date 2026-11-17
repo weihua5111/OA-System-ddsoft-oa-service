@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrReminderRule;
 import org.flowengine.hr.domain.core.repository.HrReminderRuleRepository;
@@ -102,7 +103,7 @@ public class HrReminderRuleRepositoryImpl implements HrReminderRuleRepository {
             return wrapper;
         }
         wrapper
-                .eq(condition.getKind() != null, HrReminderRule::getKind, condition.getKind())
+                .eq(StringUtils.isNotBlank(condition.getKind()), HrReminderRule::getKind, condition.getKind())
                 .eq(condition.getEnabled() != null, HrReminderRule::getEnabled, condition.getEnabled());
         return wrapper;
     }

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRegularization;
 import org.flowengine.hr.domain.core.repository.HrRegularizationRepository;
@@ -113,7 +114,7 @@ public class HrRegularizationRepositoryImpl implements HrRegularizationRepositor
                 .eq(condition.getUserId() != null, HrRegularization::getUserId, condition.getUserId())
                 .eq(condition.getRegularDate() != null, HrRegularization::getRegularDate, condition.getRegularDate())
                 .eq(condition.getNewLevelId() != null, HrRegularization::getNewLevelId, condition.getNewLevelId())
-                .eq(condition.getApprovalStatus() != null, HrRegularization::getApprovalStatus, condition.getApprovalStatus());
+                .eq(StringUtils.isNotBlank(condition.getApprovalStatus()), HrRegularization::getApprovalStatus, condition.getApprovalStatus());
         return wrapper;
     }
 }

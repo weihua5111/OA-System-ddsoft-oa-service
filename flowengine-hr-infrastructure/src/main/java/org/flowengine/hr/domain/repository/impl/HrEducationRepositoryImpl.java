@@ -108,7 +108,7 @@ public class HrEducationRepositoryImpl implements HrEducationRepository {
         wrapper
                 .eq(condition.getUserId() != null, HrEducation::getUserId, condition.getUserId())
                 .like(StringUtils.isNotBlank(condition.getSchool()), HrEducation::getSchool, condition.getSchool())
-                .eq(condition.getDegree() != null, HrEducation::getDegree, condition.getDegree());
+                .eq(StringUtils.isNotBlank(condition.getDegree()), HrEducation::getDegree, condition.getDegree());
         return wrapper;
     }
 }
