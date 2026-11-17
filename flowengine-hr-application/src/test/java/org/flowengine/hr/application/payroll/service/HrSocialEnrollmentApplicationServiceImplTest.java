@@ -34,6 +34,7 @@ import static org.mockito.Mockito.when;
  * 基数 socialBaseClamp 钳制落库（TC-PAY-03 U8/U9）；新登记 endMonth 恒 ''（在缴）原样存取不转 null；
  * 停缴月不得早于起缴月；月份有效年月门；基数调整重钳制；listActiveByUserId 在缴过滤。
  * 20261117-chenweihua 修复轮 R1：停缴→在缴恢复查重（另有在缴拒/无其他在缴放行/本就在缴幂等不查重）。
+ * 20261117-chenweihua B2-T6（复审 Nit-1）：排除自身子句变异保护——并发已恢复自身在缴场景放行。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -196,6 +197,26 @@ class HrSocialEnrollmentApplicationServiceImplTest {
         assertEquals("该员工已有在缴参保记录，不可恢复",
                 assertThrows(ServiceException.class, () -> service.update(cmd)).getMessage());
         verify(socialEnrollmentRepository, never()).updateById(any());
+    }
+
+    @Test
+    void 恢复在缴_并发已恢复自身在缴_排除自身子句放行() {
+        // 20261117-chenweihua B2-T6（复审 Nit-1 变异保护）：selectById 返停缴态、selectByUserId 返自身
+        // endMonth=''（模拟并发窗口内本记录已被恢复在缴）——在缴名单唯一命中是自身，须排除放行；
+        // 删掉 anyMatch 的 !exist.getId().equals(e.getId()) 子句会把自身误判他人→本用例必红
+        when(socialEnrollmentRepository.selectById(ENROLLMENT)).thenReturn(enrollment(ENROLLMENT, SCHEME, "2026-02"));
+        when(socialEnrollmentRepository.selectByUserId(USER)).thenReturn(List.of(enrollment(ENROLLMENT, SCHEME, "")));
+        when(socialEnrollmentRepository.updateById(any())).thenReturn(1);
+        HrSocialEnrollmentCmd cmd = new HrSocialEnrollmentCmd();
+        cmd.setId(ENROLLMENT);
+        cmd.setRevision(2);
+        cmd.setEndMonth("");
+
+        service.update(cmd);
+
+        ArgumentCaptor<HrSocialEnrollment> ec = ArgumentCaptor.forClass(HrSocialEnrollment.class);
+        verify(socialEnrollmentRepository).updateById(ec.capture());
+        assertEquals("", ec.getValue().getEndMonth(), "自身在缴不算他人，恢复放行原样落库");
     }
 
     @Test

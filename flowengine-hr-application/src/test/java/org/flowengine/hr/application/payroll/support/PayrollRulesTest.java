@@ -251,4 +251,39 @@ class PayrollRulesTest {
         assertEquals(bd("0.00"), PayrollRules.overtimePayFromMonthly(null, List.of(
                 new SalaryLine("基本工资", bd("8000")))));
     }
+
+    // ===== 20261117-chenweihua B2-T6 缺口补齐（对照 logic-payroll.ts 全函数核查） =====
+    // 已覆盖不重复：socialBaseClamp null→baseMin/上下限恰等边界、overtimePay 缺「基本工资」行归0/21.75/8 口径。
+    // 实际缺口：calcGross null/未知 kind（前端三元「非 earning 一律减」）、socialPersonal 比率 null 守卫
+    // （Java 新增防部分构造实体 NPE）、overtimePay「基本工资」行金额 null（num(base) 守卫）。
+
+    @Test
+    void calcGross_null与未知kind_一律按扣项减_前端三元口径() {
+        // logic-payroll.ts L93：it.kind === 'earning' ? +num : -num——kind null/脏值不得漏算或炸批
+        BigDecimal gross = PayrollRules.calcGross(List.of(
+                new GrossItem("基本工资", bd("1000"), "earning"),
+                new GrossItem("脏数据扣项", bd("300"), null),
+                new GrossItem("未知类型扣项", bd("200"), "bonus")));
+        assertEquals(bd("500.00"), gross);
+    }
+
+    @Test
+    void socialPersonal_比率null_按0参与防NPE() {
+        // DB 比率列 NOT NULL DEFAULT 0；部分构造实体（历史脏数据/测试替身）null 比率按 0 计缴不炸整批 run
+        HrSocialScheme partial = beijingScheme();
+        partial.setPensionPersonal(null);
+        partial.setHousingFundPersonal(null);
+        SocialPersonal p = PayrollRules.socialPersonal(bd("10000"), partial);
+        // 10000×(0.02+0.005)=250（养老 null 按 0）；公积金 null 按 0
+        assertEquals(bd("250.00"), p.social());
+        assertEquals(bd("0.00"), p.housingFund());
+    }
+
+    @Test
+    void overtimePay_基本工资行金额null_归0不臆造基数() {
+        // logic-payroll.ts L109 num(...?? 0)：命中行但金额脏数据缺数，时薪基数归 0 不 NPE
+        assertEquals(bd("0.00"), PayrollRules.overtimePayFromMonthly(bd("10"), List.of(
+                new SalaryLine("基本工资", null),
+                new SalaryLine("岗位工资", bd("2000")))));
+    }
 }
