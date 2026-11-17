@@ -1,0 +1,45 @@
+package org.flowengine.hr.application.attendance.cmd;
+
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+/**
+ * 考勤组新增/修改入参（前端 HrAttendanceGroup，types/api/hr/attendance.ts L19-27）。
+ * 20261117-chenweihua：memberIds/deptIds 是 JSON 整块 text（String 透传，照 B0 attachments 口径）；
+ * kind 白名单 fixed/scheduled/free；修改必带 revision。
+ */
+@Data
+public class HrAttendanceGroupCmd implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** 主键（修改必带） */
+    private Long id;
+
+    /** 考勤组名称（创建必填） */
+    private String name;
+
+    /** 考勤制度：fixed 固定班 / scheduled 排班 / free 自由工时（缺省 fixed） */
+    private String kind;
+
+    /** 组内成员 user_id 数组 JSON 文本（缺省 []） */
+    private String memberIds;
+
+    /** 覆盖部门 dept_id 数组 JSON 文本（缺省 []） */
+    private String deptIds;
+
+    /** 默认班次 hr_shift.id */
+    private Long shiftId;
+
+    /** 是否允许加班（缺省 false） */
+    private Boolean overtimeEnabled;
+
+    /** 备注 */
+    private String remark;
+
+    /** 乐观锁版本号：修改必带 */
+    private Integer revision;
+}
