@@ -43,8 +43,9 @@ import java.util.Objects;
 
 /**
  * 渠道商/生态伙伴工作台只读服务实现（契约 06 卷 §6.6）。20261117-chenweihua：只注入既有伙伴 Repository 端口
- * + 待办支撑，不改伙伴端口；用 selectPage/page(1,500) 取全量内存按 partnerId/名称过滤（demo 规模 <500）。
- * 名称源（库存/返利/对账/报备/分润/培训）先取 FePartner.name 再按名过滤；id 源（POS/促销/工单）按 partnerId 过滤；
+ * + 待办支撑，不改伙伴端口。20261117 审计优化：id 源下推过滤消除全表 500 截断——POS/促销经 query.partnerId 由 DB 过滤、
+ * 工单改 selectAlive() 全量未删除（不分页），内存 partnerId 过滤保留作兜底；名称源（库存/返利/对账/报备/分润/培训）
+ * 仍 selectPage/page(1,500) 取数内存按 FePartner.name 过滤（demo 规模 <500；精确名下推需改端口，暂保留）。
  * grade 取授权等级（FePartner 无 grade）；无授权 authStatus = 未申请；dealer/partner 无采购侧待办源 → 空态。
  */
 @Slf4j
@@ -80,10 +81,10 @@ public class TenderPortalWorkspaceServiceImpl implements TenderPortalWorkspaceSe
                 .page(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, null, null, null, null, null, null).getRows().stream()
                 .filter(s -> Objects.equals(s.getDealer(), name)).toList();
         List<FePartnerPosImport> pos = posImportRepository
-                .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerPosImportQuery()).getRows().stream()
+                .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerPosImportQuery().setPartnerId(partnerId)).getRows().stream()
                 .filter(p -> Objects.equals(p.getPartnerId(), partnerId)).toList();
         List<FePartnerMarketingCampaign> campaigns = marketingCampaignRepository
-                .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerMarketingCampaignQuery()).getRows().stream()
+                .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerMarketingCampaignQuery().setPartnerId(partnerId)).getRows().stream()
                 .filter(c -> Objects.equals(c.getPartnerId(), partnerId)).toList();
         List<FePartnerRebateSettlement> rebates = rebateSettlementRepository
                 .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerRebateSettlementQuery()).getRows().stream()
@@ -118,13 +119,13 @@ public class TenderPortalWorkspaceServiceImpl implements TenderPortalWorkspaceSe
                 .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerDealRegistrationQuery()).getRows().stream()
                 .filter(d -> Objects.equals(d.getPartner(), name)).toList();
         List<FePartnerMarketingCampaign> campaigns = marketingCampaignRepository
-                .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerMarketingCampaignQuery()).getRows().stream()
+                .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerMarketingCampaignQuery().setPartnerId(partnerId)).getRows().stream()
                 .filter(c -> Objects.equals(c.getPartnerId(), partnerId)).toList();
         List<FePartnerCommission> commissions = commissionRepository
                 .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerCommissionQuery()).getRows().stream()
                 .filter(c -> Objects.equals(c.getPartner(), name)).toList();
         List<FePartnerServiceTicket> tickets = serviceTicketRepository
-                .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE).getRows().stream()
+                .selectAlive().stream() // 全量未删除（不分页）避免 500 截断，按 partnerId 内存过滤
                 .filter(t -> Objects.equals(t.getPartnerId(), partnerId)).toList();
         List<FePartnerTraining> trainings = trainingRepository
                 .selectPage(FETCH_PAGE_NUM, FETCH_PAGE_SIZE, new FePartnerTrainingQuery()).getRows().stream()

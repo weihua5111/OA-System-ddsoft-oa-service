@@ -159,11 +159,11 @@ class TenderPortalWorkspaceServiceImplTest {
                 .thenReturn(PageResult.of(List.of(
                         new FePartnerCommission().setPartner("生态伙伴甲").setStatus("pending"),
                         new FePartnerCommission().setPartner("生态伙伴甲").setStatus("settled")), 2, 1, 500));
-        when(ticketRepo.selectPage(eq(1), eq(500)))
-                .thenReturn(PageResult.of(List.of(
+        when(ticketRepo.selectAlive())
+                .thenReturn(List.of(
                         new FePartnerServiceTicket().setPartnerId(9002L).setStatus("open"),
                         new FePartnerServiceTicket().setPartnerId(9002L).setStatus("closed"),
-                        new FePartnerServiceTicket().setPartnerId(9001L).setStatus("open")), 3, 1, 500));
+                        new FePartnerServiceTicket().setPartnerId(9001L).setStatus("open")));
         when(trainingRepo.selectPage(eq(1), eq(500), any(FePartnerTrainingQuery.class)))
                 .thenReturn(PageResult.of(List.of(
                         new FePartnerTraining().setPartner("生态伙伴甲").setCertified(true),

@@ -1,5 +1,7 @@
 package org.flowengine.partner.procurement.application.support;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
@@ -14,6 +16,7 @@ import java.util.List;
 public final class ProcurementJsonText {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Logger LOG = LoggerFactory.getLogger(ProcurementJsonText.class);
 
     private ProcurementJsonText() {
     }
@@ -27,6 +30,7 @@ public final class ProcurementJsonText {
             T[] array = MAPPER.readValue(json, arrayType);
             return array == null ? new ArrayList<>() : new ArrayList<>(Arrays.asList(array));
         } catch (Exception e) {
+            LOG.warn("采购 JSON 数组解析失败，按空列表降级：{}", e.getMessage());
             return new ArrayList<>();
         }
     }
@@ -39,6 +43,7 @@ public final class ProcurementJsonText {
         try {
             return MAPPER.writeValueAsString(list);
         } catch (Exception e) {
+            LOG.warn("采购 JSON 数组序列化失败，按 [] 降级：{}", e.getMessage());
             return "[]";
         }
     }
