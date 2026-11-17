@@ -171,4 +171,52 @@ public class SysDeptController extends BaseController {
         return R.ok(deptService.selectDeptListAll());
     }
 
+    /**
+     * 全部部门扁平列表（兼容原 admin 的 /fe/admin/sys/dept/all）。
+     *
+     * <p>20261118 部门去重：原 admin 的 getTree/getAll 是「只需登录」的读端点，
+     * 供设计器部门选择器 / 会议部门树 / 桌面端可见性候选使用。迁到 system 后保持
+     * 「只要求登录、不加 @SaCheckPermission」的口径，避免普通用户下拉框拿不到数据。
+     * 取数与 {@link #listAll()} 同源（selectDeptListAll，跨租户、无数据权限过滤）。</p>
+     */
+    @GetMapping("/all")
+    public R<List<SysDeptVo>> all() {
+        return R.ok(deptService.selectDeptListAll());
+    }
+
+    /**
+     * 部门树（children 嵌套，兼容原 admin 的 /fe/admin/sys/dept/tree）。
+     *
+     * <p>20261118：按 parentId 组装 {@link SysDeptVo#getChildren()}，
+     * 节点字段与扁平列表一致，前端 mapDeptTree / DepartmentSelector 无需改字段。</p>
+     */
+    @GetMapping("/tree")
+    public R<List<SysDeptVo>> tree() {
+        List<SysDeptVo> all = deptService.selectDeptListAll();
+        return R.ok(buildTree(all));
+    }
+
+    /** 由扁平列表按 parentId=0 组装树；无 parentId 匹配的节点挂到根。 */
+    private List<SysDeptVo> buildTree(List<SysDeptVo> all) {
+        java.util.Map<Long, SysDeptVo> byId = new java.util.LinkedHashMap<>();
+        for (SysDeptVo d : all) {
+            if (d != null && d.getDeptId() != null) {
+                d.setChildren(new java.util.ArrayList<>());
+                byId.put(d.getDeptId(), d);
+            }
+        }
+        List<SysDeptVo> roots = new java.util.ArrayList<>();
+        for (SysDeptVo d : all) {
+            if (d == null || d.getDeptId() == null) continue;
+            Long pid = d.getParentId();
+            SysDeptVo parent = (pid == null) ? null : byId.get(pid);
+            if (parent == null || java.util.Objects.equals(pid, d.getDeptId())) {
+                roots.add(d);
+            } else {
+                parent.getChildren().add(d);
+            }
+        }
+        return roots;
+    }
+
 }

@@ -150,7 +150,8 @@ public class SysDeptVo implements Serializable {
 
     /**
      * 子部门
+     * 20261118：类型由 List&lt;SysDept&gt; 改为 List&lt;SysDeptVo&gt;，与 /system/dept/tree 自洽。
      */
-    private List<SysDept> children = new ArrayList<>();
+    private List<SysDeptVo> children = new ArrayList<>();
 
 }
