@@ -8,6 +8,7 @@ import org.flowengine.hr.application.talent.cmd.HrPerfCalibrateCmd;
 import org.flowengine.hr.application.talent.service.impl.PerfEffectServiceImpl;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrChangeLog;
+import org.flowengine.hr.domain.core.entity.HrRewardPunishment;
 import org.flowengine.hr.domain.core.entity.HrSalaryHistory;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
@@ -261,6 +262,34 @@ class PerfEffectServiceImplTest {
 
             assertNull(r.suggestion());
             verify(salaryHistoryRepository, never()).append(any());
+        }
+    }
+
+    @Test
+    void confirm_生效处分_提示计数取total_条件钉死punishment加effected() {
+        // R1 Minor-4：rows.size() 封顶 500 计数失真——取 getTotal()；条件仅计生效处分（奖励/未生效不入口径）
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            HrPerfTask t = task(TASK, "calibrated", "B", "2026-Q4");
+            when(perfTaskRepository.selectById(TASK)).thenReturn(t);
+            when(perfPlanRepository.selectById(PLAN)).thenReturn(plan());
+            when(perfTaskRepository.updateById(any())).thenReturn(1);
+            HrRewardPunishment p1 = new HrRewardPunishment();
+            p1.setCategory("警告");
+            HrRewardPunishment p2 = new HrRewardPunishment();
+            p2.setCategory("记过");
+            when(rewardPunishmentRepository.selectPage(anyInt(), anyInt(), any()))
+                    .thenReturn(PageResult.of(List.of(p1, p2), 501, 1, 500));
+
+            PerfEffectService.ConfirmResult r = service.confirm(TASK);
+
+            assertTrue(r.punishmentTip().contains("501 条"),
+                    "计数取 getTotal() 而非 rows.size()（首页样本 2 行不得报 2 条）：" + r.punishmentTip());
+            assertTrue(r.punishmentTip().contains("警告、记过"));
+            ArgumentCaptor<HrRewardPunishment> condCap = ArgumentCaptor.forClass(HrRewardPunishment.class);
+            verify(rewardPunishmentRepository).selectPage(anyInt(), anyInt(), condCap.capture());
+            assertEquals(USER, condCap.getValue().getUserId());
+            assertEquals("punishment", condCap.getValue().getKind(), "奖励不入提示口径");
+            assertEquals("effected", condCap.getValue().getApprovalStatus(), "仅计生效处分");
         }
     }
 

@@ -45,7 +45,8 @@ import java.util.Objects;
  * - 过期门（offer.vue expiredByGate）：sent 且 expireDate 已过 → 自动转 expired + 人才沉淀；
  *   accepted 幂等路径的入职新建仍受过期门兜底（talent-effects.ts L73），预填同步/复用不受约束。
  * - deposit：sent→rejected/expired + 人才沉淀（已沉淀同步姓名/tags 追加跟进保留盘点/绩效潜力，
- *   未沉淀新建 source=candidate 并回填 candidate.talentId；talentId 悬空复用同 id 新建补齐）；
+ *   未沉淀新建 source=candidate 并回填 candidate.talentId；talentId 悬空生成新 id 补齐——
+ *   R1 Minor-2：逻辑删除主键仍占用，不复用旧 id，与前端演示态差异备案）；
  *   已是目标态幂等短路零写入（简报幂等裁决；前端演示态重复沉淀会追加跟进，后端收敛为短路）。
  * - 留痕薪资金段一律 HrMasks.salary（R49 写入侧，台账对 CHANGELOG_VIEW 可见不得入明文）。
  * - 审批预留（Flowable 挂点照 B0 OnboardingEffectServiceImpl）：hr:rec:approve 直接确认路径，
@@ -289,7 +290,8 @@ public class OfferEffectServiceImpl implements OfferEffectService {
 
     /**
      * 人才沉淀（depositOfferTalent 逐字）：已沉淀同步姓名/tags 追加跟进（保留盘点/绩效潜力），
-     * 未沉淀新建 source=candidate 并回填 candidate.talentId；talentId 悬空复用同 id 新建补齐。
+     * 未沉淀新建 source=candidate 并回填 candidate.talentId；talentId 悬空生成新 id 补齐
+     * （R1 Minor-2：不复用旧 id，逻辑删除后主键仍占用会同键冲突）。
      * 人才库是独立资产，不随 Offer 删除回收。
      */
     private void depositTalent(HrOffer offer, HrCandidate candidate, String reason) {
@@ -309,8 +311,9 @@ public class OfferEffectServiceImpl implements OfferEffectService {
             talentId = existing.getId();
         } else {
             HrTalent talent = new HrTalent();
-            // 悬空 talentId 复用同 id 新建补齐（前端 id: candidate.talentId || nextId('TL') 同口径）
-            talent.setId(candidate.getTalentId());
+            // R1 Minor-2：悬空 talentId 不复用旧 id——逻辑删除后主键仍占用，同 id insert 必冲突；
+            // 直接生成新 id 回填 candidate.talentId（前端演示态 id: candidate.talentId || nextId('TL')
+            // 复用同 id 是内存数组语义，落库不成立，差异备案）
             talent.setName(candidate.getName());
             talent.setSource(TALENT_SOURCE_CANDIDATE);
             talent.setUserId(null);

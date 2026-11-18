@@ -361,6 +361,95 @@ class OfferEffectServiceImplTest {
     }
 
     @Test
+    void accept_accepted幂等_预填值未变_零写入不刷留痕() {
+        // R1 Minor-3 缺口钉死：updatePrefill changed=false 分支——重复 accept 不写入职单不刷留痕
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            HrOffer o = offer("accepted", LocalDate.now().plusDays(10));
+            when(offerRepository.selectById(OFFER)).thenReturn(o);
+            when(candidateRepository.selectById(CAND)).thenReturn(candidate(null));
+            stubDemandChain();
+            HrOnboarding draft = new HrOnboarding();
+            draft.setId(OB);
+            draft.setCandidateId(CAND);
+            draft.setApprovalStatus("draft");
+            draft.setName("张三");
+            draft.setPhone("13800000000");
+            draft.setDeptId(DEPT);
+            draft.setPostId(POST);
+            draft.setLevelId(LEVEL);
+            draft.setPlannedEntryDate(o.getEntryDate());
+            draft.setSalary(new BigDecimal("12000"));
+            draft.setRevision(0);
+            when(onboardingRepository.selectPage(anyInt(), anyInt(), any()))
+                    .thenReturn(PageResult.of(List.of(draft), 1, 1, 50));
+
+            OfferEffectService.AcceptResult r = service.accept(OFFER);
+
+            assertEquals(String.valueOf(OB), r.onboardingId());
+            verify(offerRepository, never()).updateById(any());
+            verify(onboardingRepository, never()).updateById(any());
+            verify(onboardingRepository, never()).insert(any());
+            verify(changeLogService, never()).append(any());
+        }
+    }
+
+    @Test
+    void deposit_悬空talentId_生成新id回填_不复用旧id() {
+        // R1 Minor-2：逻辑删除后主键仍占用，同 id insert 必冲突——悬空分支不得预置旧 id
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            Long dangling = 777L;
+            HrOffer o = offer("sent", LocalDate.now().plusDays(10));
+            when(offerRepository.selectById(OFFER)).thenReturn(o);
+            HrCandidate c = candidate(dangling);
+            when(candidateRepository.selectById(CAND)).thenReturn(c);
+            when(talentRepository.selectById(dangling)).thenReturn(null);
+            when(offerRepository.updateById(any())).thenReturn(1);
+            java.util.concurrent.atomic.AtomicReference<Long> idAtInsert = new java.util.concurrent.atomic.AtomicReference<>();
+            when(talentRepository.insert(any())).thenAnswer(inv -> {
+                HrTalent t = inv.getArgument(0);
+                idAtInsert.set(t.getId());
+                t.setId(TALENT);
+                return TALENT;
+            });
+            when(candidateRepository.updateById(any())).thenReturn(1);
+
+            service.deposit(OFFER, "rejected");
+
+            assertNull(idAtInsert.get(), "insert 时不得预置悬空旧 id（主键冲突），由仓储生成新 id");
+            assertEquals(TALENT, c.getTalentId(), "新 id 回填 candidate.talentId，不保留悬空 777");
+            verify(candidateRepository).updateById(any());
+            ArgumentCaptor<HrTalent> cap = ArgumentCaptor.forClass(HrTalent.class);
+            verify(talentRepository).insert(cap.capture());
+            assertEquals("candidate", cap.getValue().getSource());
+            verify(talentFollowRepository).insert(any());
+        }
+    }
+
+    @Test
+    void mark_approve_pending转sent() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            HrOffer o = offer("pending", LocalDate.now().plusDays(10));
+            when(offerRepository.selectById(OFFER)).thenReturn(o);
+            when(offerRepository.updateById(any())).thenReturn(1);
+            service.mark(OFFER, "approve");
+            assertEquals("sent", o.getStatus());
+            verify(offerRepository).updateById(any());
+        }
+    }
+
+    @Test
+    void mark_back_pending退回draft() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            HrOffer o = offer("pending", LocalDate.now().plusDays(10));
+            when(offerRepository.selectById(OFFER)).thenReturn(o);
+            when(offerRepository.updateById(any())).thenReturn(1);
+            service.mark(OFFER, "back");
+            assertEquals("draft", o.getStatus());
+            verify(offerRepository).updateById(any());
+        }
+    }
+
+    @Test
     void mark_accept动作_拒绝走专用端点() {
         try (MockedStatic<LoginHelper> ignored = login()) {
             when(offerRepository.selectById(OFFER)).thenReturn(offer("sent", LocalDate.now().plusDays(10)));

@@ -138,6 +138,19 @@ class HrTrainingEnrollmentCancelTest {
     }
 
     @Test
+    void cancel_非本人已取消_授权先于幂等_拒绝零写入() {
+        // R1 Minor-1：授权门移到 cancelled 短路之前——非本人无维护权不得借幂等短路探测他人 cancelled 状态
+        try (MockedStatic<LoginHelper> ignored = login(9999L)) {
+            when(trainingEnrollmentRepository.selectById(ENROLL)).thenReturn(enroll("cancelled", OWNER));
+            when(permissionGate.has(HrPermissionGate.TRN_EDIT)).thenReturn(false);
+            assertEquals("无培训编辑权限",
+                    assertThrows(ServiceException.class, () -> service.cancel(ENROLL)).getMessage());
+            verify(trainingEnrollmentRepository, never()).updateById(any());
+            verify(changeLogService, never()).append(any());
+        }
+    }
+
+    @Test
     void cancel_非enrolled状态_拒绝() {
         try (MockedStatic<LoginHelper> ignored = login(OWNER)) {
             when(trainingEnrollmentRepository.selectById(ENROLL)).thenReturn(enroll("attended", OWNER));

@@ -2,6 +2,7 @@ package org.flowengine.hr.application.talent.service;
 
 import org.flowengine.hr.application.talent.service.impl.HrPerfPlanApplicationServiceImpl;
 import org.flowengine.hr.application.talent.service.impl.HrTrainingPlanApplicationServiceImpl;
+import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrPerfPlan;
 import org.flowengine.hr.domain.talent.entity.HrTrainingPlan;
 import org.flowengine.hr.domain.talent.repository.HrCourseRepository;
@@ -19,7 +20,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 /**
@@ -66,5 +71,26 @@ class HrContractNullNormalizeTest {
         plan.setProcessInstanceId(null);
         when(trainingPlanRepository.selectById(2L)).thenReturn(plan);
         assertEquals("", trainingPlanService.detail(2L).getProcessInstanceId());
+    }
+
+    @Test
+    void perfPlan_page_processInstanceId_null归一空串() {
+        // R1 Minor-3 缺口钉死：page 出参逐行归一（detail 既有用例不覆盖 list 路径）
+        HrPerfPlan plan = new HrPerfPlan();
+        plan.setId(1L);
+        plan.setProcessInstanceId(null);
+        when(perfPlanRepository.selectPage(anyInt(), anyInt(), any()))
+                .thenReturn(PageResult.of(List.of(plan), 1, 1, 10));
+        assertEquals("", perfPlanService.page(1, 10, null).getRows().get(0).getProcessInstanceId());
+    }
+
+    @Test
+    void trainingPlan_page_processInstanceId_null归一空串() {
+        HrTrainingPlan plan = new HrTrainingPlan();
+        plan.setId(2L);
+        plan.setProcessInstanceId(null);
+        when(trainingPlanRepository.selectPage(anyInt(), anyInt(), any()))
+                .thenReturn(PageResult.of(List.of(plan), 1, 1, 10));
+        assertEquals("", trainingPlanService.page(1, 10, null).getRows().get(0).getProcessInstanceId());
     }
 }

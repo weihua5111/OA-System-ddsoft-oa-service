@@ -32,7 +32,11 @@ public class HrPermissionGate {
 
     private final PermissionService permissionService;
 
-    /** 登录人是否持有指定权限码；无登录态/查询异常一律 false（收紧不泄露） */
+    /**
+     * 登录人是否持有指定权限码；无登录态 false（currentUserId catch 收紧不泄露）。
+     * R1 Minor-4 注释对齐实现：getMenuPermission 查询异常不在此 catch，直接上抛——
+     * 调用方事务失败即拒（fail-closed），不会误判为持码放行。
+     */
     public boolean has(String permission) {
         Long userId = currentUserId();
         if (userId == null || permission == null || permission.isBlank()) {

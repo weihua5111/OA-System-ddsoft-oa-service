@@ -15,6 +15,7 @@ import org.flowengine.hr.application.talent.cmd.HrPerfCalibrateCmd;
 import org.flowengine.hr.application.talent.cmd.HrPerfPlanCmd;
 import org.flowengine.hr.application.talent.service.PerfEffectService;
 import org.flowengine.hr.application.talent.support.TalentRules;
+import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRewardPunishment;
 import org.flowengine.hr.domain.core.entity.HrSalaryHistory;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
@@ -58,7 +59,8 @@ import java.util.Set;
  * - calibrate：分布对照是警示不阻断（calibration.vue overGrades 仅 NAlert 警示，saveCalibrate
  *   无分布硬门——后端联动口径与前端演示意图一致）；终态冻结照 T4-R1 Important-2。
  * - 审批预留（Flowable 挂点照 B0）：PERF 域无 APPROVE 码（前端 Task 3 冻结），确认即终态，
- *   hr:perf:edit 直接确认路径；Flowable 接通后由回调驱动 confirm，本服务不引 Flowable 依赖。
+ *   hr:perf:calibrate 直接确认路径（R1 裁决对齐 calibration.vue confirmResult）；
+ *   Flowable 接通后由回调驱动 confirm，本服务不引 Flowable 依赖。
  */
 @Service("perfEffectService")
 @RequiredArgsConstructor
@@ -304,15 +306,16 @@ public class PerfEffectServiceImpl implements PerfEffectService {
         condition.setUserId(userId);
         condition.setKind(KIND_PUNISHMENT);
         condition.setApprovalStatus(DOC_EFFECTED);
-        List<HrRewardPunishment> rows = rewardPunishmentRepository.selectPage(1, 500, condition).getRows();
-        if (rows.isEmpty()) {
+        // R1 Minor-4：计数取 getTotal()（rows.size() 封顶 500 会失真）；类别集按首页样本展示
+        PageResult<HrRewardPunishment> page = rewardPunishmentRepository.selectPage(1, 500, condition);
+        if (page.getTotal() <= 0) {
             return null;
         }
         Set<String> categories = new LinkedHashSet<>();
-        for (HrRewardPunishment rp : rows) {
+        for (HrRewardPunishment rp : page.getRows()) {
             categories.add(rp.getCategory());
         }
-        return "该员工存在生效处分记录 " + rows.size() + " 条（" + String.join("、", categories)
+        return "该员工存在生效处分记录 " + page.getTotal() + " 条（" + String.join("、", categories)
                 + "），绩效结果与调薪建议请结合处分复核";
     }
 

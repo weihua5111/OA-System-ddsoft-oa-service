@@ -231,15 +231,16 @@ public class HrTrainingEnrollmentApplicationServiceImpl implements HrTrainingEnr
     @Transactional(rollbackFor = Exception.class)
     public void cancel(Long id) {
         HrTrainingEnrollment exist = requireExists(id);
-        // 幂等短路最先（简报）：已取消零写入（名额已释放，三键索引排除 cancelled 可重新报名）
-        if (STATUS_CANCELLED.equals(exist.getStatus())) {
-            return;
-        }
-        // 本人校验（enrollment.vue canCancel：维护权 || 本人已报名单；R31 服务端最终裁决）
+        // 授权先于幂等（R1 Minor-1）：本人校验（enrollment.vue canCancel：维护权 || 本人已报名单；
+        // R31 服务端最终裁决）——非本人无维护权先拒，防探测他人 cancelled 状态
         Long self = currentUserId();
         boolean owner = self != null && self.equals(exist.getUserId());
         if (!owner && !permissionGate.has(HrPermissionGate.TRN_EDIT)) {
             throw new ServiceException("无培训编辑权限");
+        }
+        // 幂等短路（简报）：已取消零写入（名额已释放，三键索引排除 cancelled 可重新报名）
+        if (STATUS_CANCELLED.equals(exist.getStatus())) {
+            return;
         }
         // 状态门（cancelEnroll：仅已报名状态可取消，取消即释放名额）
         if (!STATUS_ENROLLED.equals(exist.getStatus())) {

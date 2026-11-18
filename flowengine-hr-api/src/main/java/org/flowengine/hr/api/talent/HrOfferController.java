@@ -28,7 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
  * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
  * 读 hr:rec:view / 写 hr:rec:edit（offer.vue 页面级 REC_VIEW 守卫+写入口 REC_EDIT）。
  * B3-T5 补动作端点：accept/deposit（hr:rec:approve，联动归 OfferEffectService）+
- * action（submit/back 复核 hr:rec:edit，approve 复核 hr:rec:approve，照 B0 单据 action 先例）。
+ * action（submit 复核 hr:rec:edit，approve/back 复核 hr:rec:approve——R1 裁决对齐
+ * offer.vue actionDenied needApprove=approve||back，照 B0 单据 action 先例）。
  * 薪资字段级掩码（R49）归服务层 HrOfferVo（PermissionService 判定 SALARY_VIEW），本层透传 VO。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
@@ -93,12 +94,13 @@ public class HrOfferController {
 
     /**
      * 状态标记（submit/approve/back，offer.vue OFFER_TRANSITIONS 非联动段）。
-     * R31：写入口顶部独立复核权限——approve 用 hr:rec:approve，submit/back 用 hr:rec:edit；
+     * R31：写入口顶部独立复核权限——approve/back 用 hr:rec:approve（offer.vue actionDenied
+     * needApprove=approve||back，R1 裁决对齐），submit 用 hr:rec:edit；
      * accept/reject/expire 带联动走专用端点，本端点拒绝。
      */
     @PostMapping("/{id}/action")
     public R<Void> action(@PathVariable String id, @RequestParam String action) {
-        if ("approve".equals(action)) {
+        if ("approve".equals(action) || "back".equals(action)) {
             StpUtil.checkPermission("hr:rec:approve");
         } else {
             StpUtil.checkPermission("hr:rec:edit");

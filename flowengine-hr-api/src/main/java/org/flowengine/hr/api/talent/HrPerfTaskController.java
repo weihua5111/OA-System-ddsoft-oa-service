@@ -28,7 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
  * 读 hr:perf:view / 评分写 hr:perf:edit（task.vue 页面级 PERF_VIEW 守卫；自评/上级评/校准登记经通用 PUT
  * 按服务层状态门分支：pending→selfDone→managerDone→calibrated）。
  * confirm 结果确认（calibrated→confirmed 联动：系数/调薪建议/档案时间线/处分提示）归 T5
- * PerfEffectService 专用端点（hr:perf:edit），通用 update 服务层拒绝 confirmed（无副作用红线）。
+ * PerfEffectService 专用端点（hr:perf:calibrate，R1 裁决：前端真源 calibration.vue confirmResult
+ * 复核 PERF_CALIBRATE；deptManager 持 EDIT 无 CALIBRATE，不得放宽），通用 update 服务层拒绝
+ * confirmed（无副作用红线）。
  * 出参实体透传（items JsonBlock 桥接实体已标注；契约无 createBy/createTime，Minor-4 不涉及本资源）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
@@ -78,8 +80,8 @@ public class HrPerfTaskController {
         return R.ok();
     }
 
-    /** 结果确认（calibrated→confirmed + 系数/调薪建议/档案时间线/处分提示，单事务幂等），hr:perf:edit */
-    @SaCheckPermission("hr:perf:edit")
+    /** 结果确认（calibrated→confirmed + 系数/调薪建议/档案时间线/处分提示，单事务幂等），hr:perf:calibrate（R1 裁决对齐 calibration.vue confirmResult） */
+    @SaCheckPermission("hr:perf:calibrate")
     @PostMapping("/{id}/confirm")
     public R<PerfEffectService.ConfirmResult> confirm(@PathVariable String id) {
         return R.ok(perfEffectService.confirm(HrIds.parse(id)));
