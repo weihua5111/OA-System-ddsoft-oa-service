@@ -8,6 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.payroll.cmd.HrSocialSchemeCmd;
 import org.flowengine.hr.application.payroll.query.HrSocialSchemeQuery;
 import org.flowengine.hr.application.payroll.service.HrSocialSchemeApplicationService;
+import org.flowengine.hr.application.payroll.vo.HrSocialSchemeVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSocialScheme;
@@ -27,6 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
  * T1 登记 menu_id 12430-12435）：读 hr:pay:view；写 hr:pay:edit。
  * 方案为城市年度政策参数非员工薪资数据，读不挂 SALARY_VIEW（R49 门控边界只覆盖薪资派生资源）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
+ * 20261117-chenweihua B4-T4：list/detail 改返嵌套 HrSocialSchemeVo（冻结 DTO 嵌套形状，
+ * social-scheme.vue pairText(s.pension) 消费；照 HrPayrollRunVo 先例 Controller 边界只读投影，
+ * 应用服务/仓储签名不动）。
  */
 @Slf4j
 @RestController("hrSocialSchemeController")
@@ -38,17 +42,17 @@ public class HrSocialSchemeController {
 
     @SaCheckPermission("hr:pay:view")
     @GetMapping("/list")
-    public TableDataInfo<HrSocialScheme> list(@RequestParam(defaultValue = "1") int pageNum,
-                                              @RequestParam(defaultValue = "10") int pageSize,
-                                              HrSocialSchemeQuery query) {
+    public TableDataInfo<HrSocialSchemeVo> list(@RequestParam(defaultValue = "1") int pageNum,
+                                                @RequestParam(defaultValue = "10") int pageSize,
+                                                HrSocialSchemeQuery query) {
         PageResult<HrSocialScheme> result = socialSchemeService.page(pageNum, pageSize, query);
-        return new TableDataInfo<>(result.getRows(), result.getTotal());
+        return new TableDataInfo<>(result.getRows().stream().map(HrSocialSchemeVo::from).toList(), result.getTotal());
     }
 
     @SaCheckPermission("hr:pay:view")
     @GetMapping("/{id}")
-    public R<HrSocialScheme> detail(@PathVariable String id) {
-        return R.ok(socialSchemeService.detail(HrIds.parse(id)));
+    public R<HrSocialSchemeVo> detail(@PathVariable String id) {
+        return R.ok(HrSocialSchemeVo.from(socialSchemeService.detail(HrIds.parse(id))));
     }
 
     @SaCheckPermission("hr:pay:edit")

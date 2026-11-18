@@ -181,16 +181,16 @@ public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeAppli
         if (entity.getYear() == null || entity.getYear() < 1970 || entity.getYear() > 2100) {
             throw new ServiceException("年度须为有效年份");
         }
-        applyRate(entity, cmd.getPensionUnit(), HrSocialScheme::setPensionUnit, "养老单位");
-        applyRate(entity, cmd.getPensionPersonal(), HrSocialScheme::setPensionPersonal, "养老个人");
-        applyRate(entity, cmd.getMedicalUnit(), HrSocialScheme::setMedicalUnit, "医疗单位");
-        applyRate(entity, cmd.getMedicalPersonal(), HrSocialScheme::setMedicalPersonal, "医疗个人");
-        applyRate(entity, cmd.getUnemploymentUnit(), HrSocialScheme::setUnemploymentUnit, "失业单位");
-        applyRate(entity, cmd.getUnemploymentPersonal(), HrSocialScheme::setUnemploymentPersonal, "失业个人");
-        applyRate(entity, cmd.getInjuryUnit(), HrSocialScheme::setInjuryUnit, "工伤单位");
-        applyRate(entity, cmd.getMaternityUnit(), HrSocialScheme::setMaternityUnit, "生育单位");
-        applyRate(entity, cmd.getHousingFundUnit(), HrSocialScheme::setHousingFundUnit, "公积金单位");
-        applyRate(entity, cmd.getHousingFundPersonal(), HrSocialScheme::setHousingFundPersonal, "公积金个人");
+        applyRate(entity, unitOf(cmd.getPension(), cmd.getPensionUnit()), HrSocialScheme::setPensionUnit, "养老单位");
+        applyRate(entity, personalOf(cmd.getPension(), cmd.getPensionPersonal()), HrSocialScheme::setPensionPersonal, "养老个人");
+        applyRate(entity, unitOf(cmd.getMedical(), cmd.getMedicalUnit()), HrSocialScheme::setMedicalUnit, "医疗单位");
+        applyRate(entity, personalOf(cmd.getMedical(), cmd.getMedicalPersonal()), HrSocialScheme::setMedicalPersonal, "医疗个人");
+        applyRate(entity, unitOf(cmd.getUnemployment(), cmd.getUnemploymentUnit()), HrSocialScheme::setUnemploymentUnit, "失业单位");
+        applyRate(entity, personalOf(cmd.getUnemployment(), cmd.getUnemploymentPersonal()), HrSocialScheme::setUnemploymentPersonal, "失业个人");
+        applyRate(entity, unitOf(cmd.getInjury(), cmd.getInjuryUnit()), HrSocialScheme::setInjuryUnit, "工伤单位");
+        applyRate(entity, unitOf(cmd.getMaternity(), cmd.getMaternityUnit()), HrSocialScheme::setMaternityUnit, "生育单位");
+        applyRate(entity, unitOf(cmd.getHousingFund(), cmd.getHousingFundUnit()), HrSocialScheme::setHousingFundUnit, "公积金单位");
+        applyRate(entity, personalOf(cmd.getHousingFund(), cmd.getHousingFundPersonal()), HrSocialScheme::setHousingFundPersonal, "公积金个人");
         for (RateField f : RATE_FIELDS) {
             BigDecimal v = f.getter().apply(entity);
             if (v == null || v.compareTo(BigDecimal.ZERO) < 0 || v.compareTo(BigDecimal.ONE) > 0) {
@@ -215,7 +215,9 @@ public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeAppli
         entity.setBaseMax(PayrollRules.round2(max));
     }
 
-    /** 单项比率落值：null=不改（create 态留 null 由区间门拒）；非空 setScale(4, HALF_UP)（DB numeric(8,4)） */
+    /**
+     * 单项比率落值：null=不改（create 态留 null 由区间门拒）；非空 setScale(4, HALF_UP)（DB numeric(8,4)）
+     */
     private void applyRate(HrSocialScheme entity, BigDecimal value,
                            java.util.function.BiConsumer<HrSocialScheme, BigDecimal> setter, String label) {
         if (value == null) {
@@ -225,6 +227,23 @@ public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeAppli
             throw new ServiceException("比例「" + label + "」须为 0-1 之间的有效数字");
         }
         setter.accept(entity, value.setScale(4, RoundingMode.HALF_UP));
+    }
+
+    /**
+     * 20261117-chenweihua B4-T4：入参双形状分解——嵌套分量优先（DTO 形状，toScheme 实际提交），
+     * 嵌套对象或分量为 null 时回落拍平键（表单模型键直发兼容）；两者皆 null=null 不改，
+     * 先读后改口径不变（分解只取值，落值/校验仍走 applyRate 同一门）。
+     */
+    private static BigDecimal unitOf(HrSocialSchemeCmd.RatePair pair, BigDecimal flat) {
+        return pair != null && pair.getUnit() != null ? pair.getUnit() : flat;
+    }
+
+    private static BigDecimal personalOf(HrSocialSchemeCmd.RatePair pair, BigDecimal flat) {
+        return pair != null && pair.getPersonal() != null ? pair.getPersonal() : flat;
+    }
+
+    private static BigDecimal unitOf(HrSocialSchemeCmd.UnitOnly unitOnly, BigDecimal flat) {
+        return unitOnly != null && unitOnly.getUnit() != null ? unitOnly.getUnit() : flat;
     }
 
     /**
