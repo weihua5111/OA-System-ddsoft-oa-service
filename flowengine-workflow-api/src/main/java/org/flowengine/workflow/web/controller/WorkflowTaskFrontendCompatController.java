@@ -44,7 +44,13 @@ import java.util.Objects;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping({"/workflow/task", "/workflow/task/compat", "/workflow/workflow/approval", "/workflow/workflow/freeflow", "/workflow/workflow/taskmini"})
+// 20261118-chenweihua：移除类级前缀 /workflow/workflow/freeflow。
+// 原因：FreeFlowController 已独占该前缀（list/apply/approve/apply-list/detail/cancel），
+// 本类再挂同一前缀会让 /workflow/workflow/freeflow/approve 出现 3 个 owner
+// （本类 approve、本类 quickSubmit、FreeFlowController#approve），Spring 静默按注册顺序取其一。
+// 双端前端对 /workflow/workflow/freeflow/* 的接口调用为 0（该串只出现在 Vue 视图 import 路径），
+// 故摘掉后不影响任何在用调用；自由流程域从此只有 FreeFlowController 一个 owner。
+@RequestMapping({"/workflow/task", "/workflow/task/compat", "/workflow/workflow/approval", "/workflow/workflow/taskmini"})
 @Tag(name = "流程任务(前端兼容)", description = "兼容前端 /workflow/task/* 调用")
 @Slf4j
 public class WorkflowTaskFrontendCompatController {
@@ -1297,7 +1303,13 @@ public class WorkflowTaskFrontendCompatController {
         return R.ok(submitSnapshotService.listSnapshots(instId));
     }
 
-    @PostMapping({"/quick-submit", "/approve"})
+    // 20261118-chenweihua：移除 "/approve" 别名，只保留 /quick-submit。
+    // 原因：本方法原与 approve() 同映射 /approve，且声明在后 —— Spring 对同一 method+path
+    // 后注册者覆盖先注册者，导致 /approve 实际执行本方法，approve() 上的
+    // @Idempotent(key=taskId+userId, scope=wf:complete, 30s) 完全失效。
+    // 现恢复 /approve → approve()（带幂等），本方法只承接 /quick-submit；
+    // 需要按 actionType 做 reject/transfer/delegate 的客户端继续走 /quick-submit。
+    @PostMapping("/quick-submit")
     @Operation(summary = "快捷审批提交(兼容)")
     public R<Void> quickSubmit(@RequestBody Map<String, Object> data) {
         TaskActionDTO body = toTaskAction(data);
