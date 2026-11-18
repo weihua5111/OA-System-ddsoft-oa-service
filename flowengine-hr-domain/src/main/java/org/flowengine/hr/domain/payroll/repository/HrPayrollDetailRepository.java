@@ -46,4 +46,11 @@ public interface HrPayrollDetailRepository {
      * 按 run_id 倒序 + id 升序稳定排序（雪花 run_id 近似时间倒序）；任一参数空白/null 返回空列表。
      */
     List<HrPayrollDetail> selectByUserMonth(Long userId, String month);
+
+    /**
+     * 工资条本人全月份查询（B4-T2，mine month 空=全部月份）：查员工全部未删除明细，
+     * 按 run_id 倒序 + id 升序稳定排序（雪花 run_id 近似时间倒序）；userId 为 null 返回空列表。
+     * draft run 骨架/孤儿明细的排除由应用层按 run 状态过滤（myPayslips 既有口径），本端口不桥接 run 表。
+     */
+    List<HrPayrollDetail> selectByUser(Long userId);
 }

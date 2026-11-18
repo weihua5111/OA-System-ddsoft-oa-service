@@ -9,6 +9,7 @@ import org.flowengine.hr.application.core.cmd.HrChangeLogCmd;
 import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrMasks;
+import org.flowengine.hr.application.core.support.HrPermissionGate;
 import org.flowengine.hr.application.payroll.cmd.HrPayrollPayCmd;
 import org.flowengine.hr.application.payroll.cmd.HrPayrollRunCreateCmd;
 import org.flowengine.hr.application.payroll.cmd.HrSalaryProfileCmd;
@@ -79,7 +80,7 @@ import java.util.TreeSet;
  * <p>幂等/状态门：createRun 同月同 scope 集合等价拒（TC-PAY-09，draftId 重试幂等短路）+
  * 同月非 draft run scope 交集拒（R1 交叉重复计薪门）；runPayroll calculated 可重算（明细原位替换不产生第二份），
  * approved 预留态/paid/archived 终态拒；approve/archive/pay 目标态幂等短路、非法跳转拒；
- * 签收已签收短路+本人强制（TC-SEC-01）+draft 骨架拒签（R1，mine 同步排除 draft run 明细）。
+ * 签收已签收短路+本人或 PAY_VIEW 代签（TC-SEC-01，B4-T2）+draft 骨架拒签（R1，mine 同步排除 draft run 明细）。
  * 演示态先校验全部前置再一次性写（前端 L16-18 纪律），run+明细+留痕单事务 rollbackFor。
  *
  * <p>留痕掩码（T5 C1 口径）：核算/重算/发放/银行导出合计一律 HrMasks.salary（台账对 deptManager 可见，
@@ -112,6 +113,7 @@ public class PayrollRunServiceImpl implements PayrollRunService {
     private final HrAttendanceMonthlyRepository attendanceMonthlyRepository;
     private final HrEmployeeProjectionRepository employeeProjectionRepository;
     private final HrChangeLogService changeLogService;
+    private final HrPermissionGate permissionGate;
 
     private static final String FLAG_OFF = "0";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
@@ -417,11 +419,12 @@ public class PayrollRunServiceImpl implements PayrollRunService {
         if (detail == null) {
             throw new ServiceException(DETAIL_NOT_FOUND);
         }
-        // 本人强制（TC-SEC-01，简报冻结）：服务端登录态是最终裁决，非本人零写入。
-        // 前端演示态 HR 代签（PAY_VIEW）不承接——后台态代签属线下经办流程，B4 切换如需另立专用端点（报告疑虑）
+        // 本人 OR 持 PAY_VIEW 的 HR 代签（B4-T2，照 payslip.vue canSign=PAY_VIEW||本人；
+        // TC-SEC-01 服务端登录态最终裁决）：非本人且无代签权零写入；未登录一律拒。
         Long self = currentUserId();
-        if (self == null || !self.equals(detail.getUserId())) {
-            throw new ServiceException("仅本人可签收工资条");
+        boolean proxy = self != null && !self.equals(detail.getUserId());
+        if (self == null || (proxy && !permissionGate.has(HrPermissionGate.PAY_VIEW))) {
+            throw new ServiceException("仅本人或持薪酬查看权限的 HR 可签收工资条");
         }
         // R1 I2（20261117-chenweihua）：draft 骨架签收门——建单骨架金额 0，runPayroll 原位替换后
         // 骨架上的签收留痕会随明细删除成孤儿；仅 calculated 及以后状态可签收。
@@ -445,7 +448,8 @@ public class PayrollRunServiceImpl implements PayrollRunService {
         if (payrollDetailRepository.updateById(detail) == 0) {
             throw new ServiceException(CONFLICT_MSG);
         }
-        // 签收留痕只含状态与时刻，不含金额（签收状态非薪资派生，无需掩码，前端 L180-188 同口径）
+        // 签收留痕只含状态与时刻，不含金额（签收状态非薪资派生，无需掩码，前端 L180-188 同口径）；
+        // B4-T2：代签（operator≠userId）field=代签 + after 尾注区分，操作人由 changeLogService 服务端取值
         HrEmployeeView emp = employeeProjectionRepository.selectEmployeeByUserId(detail.getUserId());
         String userName = emp == null ? String.valueOf(detail.getUserId()) : emp.getNickName();
         String month = run == null ? "" : run.getMonth();
@@ -453,9 +457,9 @@ public class PayrollRunServiceImpl implements PayrollRunService {
         log.setEntity("payrollDetail");
         log.setEntityId(detailId);
         log.setEntityName(userName + " " + month + " 工资条");
-        log.setField("签收");
+        log.setField(proxy ? "代签" : "签收");
         log.setBefore("未签收");
-        log.setAfter("已签收 " + now.format(DATETIME));
+        log.setAfter("已签收 " + now.format(DATETIME) + (proxy ? "（HR 代签）" : ""));
         changeLogService.append(log);
     }
 
@@ -467,10 +471,14 @@ public class PayrollRunServiceImpl implements PayrollRunService {
             return List.of();
         }
         // R1 I2（20261117-chenweihua）：draft run 明细不下发——0 元骨架非工资条，消费侧按 run 状态过滤
-        // （selectByUserMonth 是通用端口不改 SQL 语义）；run 缺失的孤儿明细一并排除
+        // （selectByUserMonth 是通用端口不改 SQL 语义）；run 缺失的孤儿明细一并排除。
+        // B4-T2：month 空白=全部月份（照前端 mySlips 列全月），走 selectByUser 新端口，排除口径一致
+        List<HrPayrollDetail> details = StringUtils.isBlank(month)
+                ? payrollDetailRepository.selectByUser(self)
+                : payrollDetailRepository.selectByUserMonth(self, month);
         Map<Long, HrPayrollRun> runById = new HashMap<>();
         List<HrPayrollDetailVo> mine = new ArrayList<>();
-        for (HrPayrollDetail detail : payrollDetailRepository.selectByUserMonth(self, month)) {
+        for (HrPayrollDetail detail : details) {
             HrPayrollRun run = detail.getRunId() == null ? null
                     : runById.computeIfAbsent(detail.getRunId(), payrollRunRepository::selectById);
             if (run != null && !STATUS_DRAFT.equals(run.getStatus())) {

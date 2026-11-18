@@ -127,4 +127,37 @@ class HrPayrollDetailRepositoryImplTest {
         assertEquals(List.of(), repository.selectByUserMonth(7L, " "));
         verifyNoInteractions(mapper, runMapper);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void selectByUser_全月份_本人加del_flag_不查run表() {
+        // B4-T2：mine month 空=全部月份——明细表直查本人（无 month 条件无需 run 桥接），
+        // draft/孤儿排除由应用层按 run 状态过滤（myPayslips 既有口径）
+        HrPayrollDetail detail = new HrPayrollDetail();
+        detail.setId(900L);
+        when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(detail));
+
+        List<HrPayrollDetail> result = repository.selectByUser(7L);
+
+        assertEquals(List.of(detail), result, "明细结果原样透传");
+        verifyNoInteractions(runMapper);
+        ArgumentCaptor<LambdaQueryWrapper<HrPayrollDetail>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectList(captor.capture());
+        LambdaQueryWrapper<HrPayrollDetail> wrapper = captor.getValue();
+        String sql = wrapper.getSqlSegment();
+        assertTrue(sql.contains("user_id ="), "限定本人：" + sql);
+        assertTrue(sql.contains("del_flag ="), "必须带逻辑删过滤：" + sql);
+        assertTrue(sql.contains("ORDER BY"), "run_id 倒序+id 升序稳定排序：" + sql);
+        assertEquals(2, sql.split("MPGENVAL", -1).length - 1,
+                "WHERE 恰 2 个占位：1 user_id + 1 del_flag：" + sql);
+        Collection<Object> params = wrapper.getParamNameValuePairs().values();
+        assertTrue(params.contains(7L), "user_id 参数透传");
+        assertTrue(params.contains("0"), "del_flag='0'");
+    }
+
+    @Test
+    void selectByUser_userId为null_短路不打库() {
+        assertEquals(List.of(), repository.selectByUser(null));
+        verifyNoInteractions(mapper, runMapper);
+    }
 }

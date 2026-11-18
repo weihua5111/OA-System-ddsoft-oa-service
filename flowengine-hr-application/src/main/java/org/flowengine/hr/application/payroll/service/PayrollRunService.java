@@ -14,7 +14,7 @@ import java.util.List;
  * 状态机 draft→calculated→approved（审批预留）→paid→archived；核算生效写 changeLog
  * （薪资金段 HrMasks.salary 掩码，台账对 deptManager 可见明文不得入留痕）。
  * 权限码复核在 Controller（hr:pay:run / hr:pay:payslip / hr:pay:export）；
- * 签收/本人工资条的本人强制（detail.userId==登录人）在本服务裁决（TC-SEC-01 服务端最终裁决）。
+ * 签收本人或 PAY_VIEW 代签、本人工资条的 userId 强制在本服务裁决（TC-SEC-01 服务端最终裁决）。
  */
 public interface PayrollRunService {
 
@@ -45,13 +45,16 @@ public interface PayrollRunService {
     void payRun(Long runId, HrPayrollPayCmd cmd);
 
     /**
-     * 工资条签收（payslip.vue signReceipt）：本人强制（detail.userId==登录人，非本人拒）；
-     * 所属 run 为 draft 拒签（R1，0 元骨架非工资条）；receipt=true+receiptTime；
-     * 已签收幂等短路；留痕只含状态与时刻不含金额。
+     * 工资条签收（payslip.vue signReceipt）：本人 OR 持 PAY_VIEW 的 HR 代签（B4-T2，canSign 口径；
+     * 非本人且无代签权拒，未登录一律拒）；所属 run 为 draft 拒签（R1，0 元骨架非工资条）；
+     * receipt=true+receiptTime；已签收幂等短路；留痕只含状态与时刻不含金额，代签 field=代签 区分。
      */
     void signReceipt(Long detailId);
 
-    /** 本人工资条查询（month yyyy-MM）：登录人 userId 强制，未登录返回空列表不泄露任何明细；draft run 明细排除（R1） */
+    /**
+     * 本人工资条查询（month yyyy-MM 可选，B4-T2：空白=全部月份，照前端 mySlips 列全月）：
+     * 登录人 userId 强制，未登录返回空列表不泄露任何明细；draft run 明细排除（R1）。
+     */
     List<HrPayrollDetailVo> myPayslips(String month);
 
     /**

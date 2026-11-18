@@ -112,6 +112,7 @@ class PayrollRunServiceImplTest {
     @Mock private HrAttendanceMonthlyRepository attendanceMonthlyRepository;
     @Mock private HrEmployeeProjectionRepository employeeProjectionRepository;
     @Mock private HrChangeLogService changeLogService;
+    @Mock private org.flowengine.hr.application.core.support.HrPermissionGate permissionGate;
 
     @InjectMocks
     private PayrollRunServiceImpl service;
@@ -805,17 +806,67 @@ class PayrollRunServiceImplTest {
     // ==================== 签收/本人/银行导出 ====================
 
     @Test
-    void 签收_本人强制_非本人与未登录零写入() {
+    void 签收_非本人无代签权与未登录_零写入() {
         try (MockedStatic<LoginHelper> login = login()) {
+            // B4-T2：非本人且无 PAY_VIEW 代签权拒（gate 默认 false）；未登录一律拒
             HrPayrollDetail d = detail(1L, "12000", "142.50", "142.50");
             d.setUserId(888L);
             when(payrollDetailRepository.selectById(1L)).thenReturn(d);
-            assertEquals("仅本人可签收工资条",
+            when(permissionGate.has(org.flowengine.hr.application.core.support.HrPermissionGate.PAY_VIEW))
+                    .thenReturn(false);
+            assertEquals("仅本人或持薪酬查看权限的 HR 可签收工资条",
                     assertThrows(ServiceException.class, () -> service.signReceipt(1L)).getMessage());
             verify(payrollDetailRepository, never()).updateById(any());
             login.when(LoginHelper::getUserId).thenThrow(new RuntimeException("未登录"));
-            assertEquals("仅本人可签收工资条",
+            assertEquals("仅本人或持薪酬查看权限的 HR 可签收工资条",
                     assertThrows(ServiceException.class, () -> service.signReceipt(1L)).getMessage());
+        }
+    }
+
+    @Test
+    void 签收_HR代签_持PAY_VIEW_留痕区分代签不含金额() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            // B4-T2：照 payslip.vue canSign=PAY_VIEW||本人——HR 代签 operator≠userId，留痕 field=代签 区分
+            HrPayrollDetail d = detail(1L, "12000", "142.50", "142.50");
+            d.setUserId(888L);
+            when(payrollDetailRepository.selectById(1L)).thenReturn(d);
+            when(payrollRunRepository.selectById(RUN)).thenReturn(run("paid"));
+            when(permissionGate.has(org.flowengine.hr.application.core.support.HrPermissionGate.PAY_VIEW))
+                    .thenReturn(true);
+            HrEmployeeView target = emp();
+            target.setUserId(888L).setNickName("李四");
+            when(employeeProjectionRepository.selectEmployeeByUserId(888L)).thenReturn(target);
+            service.signReceipt(1L);
+            assertTrue(d.getReceipt());
+            assertNotNull(d.getReceiptTime());
+            ArgumentCaptor<HrChangeLogCmd> logCap = ArgumentCaptor.forClass(HrChangeLogCmd.class);
+            verify(changeLogService).append(logCap.capture());
+            assertEquals("代签", logCap.getValue().getField(), "代签留痕与本人签收区分");
+            assertEquals("未签收", logCap.getValue().getBefore());
+            assertTrue(logCap.getValue().getAfter().startsWith("已签收 "));
+            assertTrue(logCap.getValue().getAfter().endsWith("（HR 代签）"));
+            assertFalse(logCap.getValue().getAfter().contains("12000"), "代签留痕同样不含金额");
+            assertEquals("李四 2026-01 工资条", logCap.getValue().getEntityName(), "台账归口被代签员工");
+            // 已签收幂等短路零写（代签同口径）
+            service.signReceipt(1L);
+            verify(payrollDetailRepository, org.mockito.Mockito.times(1)).updateById(any());
+        }
+    }
+
+    @Test
+    void 签收_HR代签_draft骨架同样拒签() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            // B4-T2：代签不豁免 draft 骨架门（R1 I2 口径对本人/代签一致）
+            HrPayrollDetail d = detail(1L, "0", "0", "0");
+            d.setUserId(888L);
+            when(payrollDetailRepository.selectById(1L)).thenReturn(d);
+            when(payrollRunRepository.selectById(RUN)).thenReturn(run("draft"));
+            when(permissionGate.has(org.flowengine.hr.application.core.support.HrPermissionGate.PAY_VIEW))
+                    .thenReturn(true);
+            assertEquals("工资条尚未核算，不可签收",
+                    assertThrows(ServiceException.class, () -> service.signReceipt(1L)).getMessage());
+            verify(payrollDetailRepository, never()).updateById(any());
+            verify(changeLogService, never()).append(any());
         }
     }
 
@@ -906,6 +957,44 @@ class PayrollRunServiceImplTest {
             List<HrPayrollDetailVo> mine = service.myPayslips(MONTH);
             assertEquals(1, mine.size());
             assertEquals(2L, mine.get(0).getId(), "仅非 draft run 明细下发");
+        }
+    }
+
+    @Test
+    void 本人工资条_month空白_全月份_排除draft与孤儿() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            // B4-T2：mine month 可选——空=全部月份（照前端 mySlips 列全月），走 selectByUser 新端口；
+            // draft run 骨架与孤儿明细排除口径与按月查询一致（R1 I2）
+            HrPayrollDetail jan = detail(1L, "12000", "142.50", "142.50");
+            HrPayrollDetail feb = detail(2L, "13000", "200.00", "342.50");
+            feb.setRunId(801L);
+            HrPayrollDetail skeleton = detail(3L, "0", "0", "0");
+            skeleton.setRunId(802L);
+            HrPayrollDetail orphan = detail(4L, "12000", "142.50", "142.50");
+            orphan.setRunId(803L);
+            when(payrollDetailRepository.selectByUser(USER))
+                    .thenReturn(List.of(jan, feb, skeleton, orphan));
+            when(payrollRunRepository.selectById(RUN)).thenReturn(run("paid"));
+            HrPayrollRun febRun = run("archived");
+            febRun.setId(801L);
+            when(payrollRunRepository.selectById(801L)).thenReturn(febRun);
+            HrPayrollRun draftRun = run("draft");
+            draftRun.setId(802L);
+            when(payrollRunRepository.selectById(802L)).thenReturn(draftRun);
+            when(payrollRunRepository.selectById(803L)).thenReturn(null);
+            List<HrPayrollDetailVo> mine = service.myPayslips(" ");
+            assertEquals(2, mine.size(), "全月份下发 paid/archived 两月明细");
+            verify(payrollDetailRepository).selectByUser(USER);
+            verify(payrollDetailRepository, never()).selectByUserMonth(anyLong(), anyString());
+        }
+    }
+
+    @Test
+    void 本人工资条_month空白_未登录空列表() {
+        try (MockedStatic<LoginHelper> login = login()) {
+            login.when(LoginHelper::getUserId).thenThrow(new RuntimeException("未登录"));
+            assertTrue(service.myPayslips(null).isEmpty(), "未登录空列表不泄露任何明细");
+            verify(payrollDetailRepository, never()).selectByUser(anyLong());
         }
     }
 

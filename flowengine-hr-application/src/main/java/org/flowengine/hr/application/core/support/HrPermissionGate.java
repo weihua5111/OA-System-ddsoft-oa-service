@@ -27,6 +27,8 @@ public class HrPermissionGate {
     public static final String SALARY_VIEW = "hr:payroll:salary:view";
     /** 培训维护权码（perms.ts TRN_EDIT；自助取消=本人或持此码，enrollment.vue canCancel 口径） */
     public static final String TRN_EDIT = "hr:trn:edit";
+    /** 薪酬查看码（perms.ts PAY_VIEW，menu_id 12430；B4-T2 工资条 HR 代签=本人或持此码，payslip.vue canSign 口径） */
+    public static final String PAY_VIEW = "hr:pay:view";
 
     private static final String ALL_PERMISSION = "*:*:*";
 

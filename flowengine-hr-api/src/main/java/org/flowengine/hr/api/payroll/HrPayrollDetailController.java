@@ -1,6 +1,7 @@
 package org.flowengine.hr.api.payroll;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -25,8 +26,9 @@ import java.util.List;
  * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
  * T1 登记 menu_id 12430-12435）：读 hr:payroll:salary:view（薪资资源读挂 SALARY_VIEW 是 R49 门控边界）。
  * 明细产出/重算原位替换归核算服务（无通用写端点）；B2-T5 补本人端点：
- * POST /{id}/receipt 签收 + GET /mine 本人工资条（hr:pay:payslip 码 + 服务层本人强制——
- * employee 无 SALARY_VIEW 但自己的工资条必须能看，R49 本人例外；TC-SEC-01 服务端登录态最终裁决）。
+ * POST /{id}/receipt 签收 + GET /mine 本人工资条（B4-T2：receipt 入口 payslip/view 两码 OR，
+ * 服务层本人或 PAY_VIEW 代签裁决；mine month 可选空=全月份——employee 无 SALARY_VIEW
+ * 但自己的工资条必须能看，R49 本人例外；TC-SEC-01 服务端登录态最终裁决）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
 @Slf4j
@@ -47,7 +49,7 @@ public class HrPayrollDetailController {
         return new TableDataInfo<>(result.getRows(), result.getTotal());
     }
 
-    /** 本人工资条（month yyyy-MM；登录人 userId 强制，未登录空列表；字面量路径优先于 /{id} 模式） */
+    /** 本人工资条（month yyyy-MM 可选，B4-T2：空=全部月份照前端 mySlips 列全月；登录人 userId 强制，未登录空列表；字面量路径优先于 /{id} 模式） */
     @SaCheckPermission("hr:pay:payslip")
     @GetMapping("/mine")
     public R<List<HrPayrollDetailVo>> mine(@RequestParam(required = false) String month) {
@@ -60,8 +62,11 @@ public class HrPayrollDetailController {
         return R.ok(payrollDetailService.detail(HrIds.parse(id)));
     }
 
-    /** 工资条签收（本人强制+幂等短路在服务层；receipt=true+receiptTime，留痕不含金额） */
-    @SaCheckPermission("hr:pay:payslip")
+    /**
+     * 工资条签收（B4-T2：本人 OR 持 hr:pay:view 的 HR 代签，照 payslip.vue canSign=PAY_VIEW||本人；
+     * 入口两码 OR，本人/代签裁决+幂等短路在服务层；receipt=true+receiptTime，代签留痕区分，不含金额）
+     */
+    @SaCheckPermission(value = {"hr:pay:payslip", "hr:pay:view"}, mode = SaMode.OR)
     @PostMapping("/{id}/receipt")
     public R<Void> receipt(@PathVariable String id) {
         payrollRunCalcService.signReceipt(HrIds.parse(id));

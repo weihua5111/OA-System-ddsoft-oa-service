@@ -150,6 +150,21 @@ public class HrPayrollDetailRepositoryImpl implements HrPayrollDetailRepository 
         return mapper.selectList(wrapper);
     }
 
+    @Override
+    public List<HrPayrollDetail> selectByUser(Long userId) {
+        // B4-T2（20261117-chenweihua）：mine 全月份——无 month 条件直查本人明细，不桥接 run 表；
+        // draft/孤儿排除由应用层 myPayslips 按 run 状态过滤（与 selectByUserMonth 消费口径一致）
+        if (userId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<HrPayrollDetail> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrPayrollDetail::getUserId, userId)
+                .eq(HrPayrollDetail::getDelFlag, NOT_DELETED)
+                .orderByDesc(HrPayrollDetail::getRunId)
+                .orderByAsc(HrPayrollDetail::getId);
+        return mapper.selectList(wrapper);
+    }
+
     private LambdaQueryWrapper<HrPayrollDetail> buildWrapper(HrPayrollDetail condition) {
         LambdaQueryWrapper<HrPayrollDetail> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(HrPayrollDetail::getDelFlag, NOT_DELETED);
