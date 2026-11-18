@@ -1,0 +1,12 @@
+{
+  "note": "已审核的历史遗留，不阻断提交；新增项必须为 0 才能通过",
+  "entries": [
+    "flowengine-admin/flowengine-admin-api/src/main/resources/mapper/SysDesktopConfigMapper.xml::namespace::org.flowengine.admin.infrastructure.mapper.SysDesktopConfigMapper",
+    "flowengine-form-api/src/main/resources/mapper/AppClassifyMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppClassifyMapper",
+    "flowengine-form-api/src/main/resources/mapper/AppClassifyPermissionMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppClassifyPermissionMapper",
+    "flowengine-form-api/src/main/resources/mapper/AppQuicklyMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppQuicklyMapper",
+    "flowengine-im-api/src/main/resources/mapper/im/ImMsgContentMapper.xml::namespace::org.flowengine.infrastructure.im.mapper.ImMsgContentMapper",
+    "flowengine-im-infrastructure/src/main/resources/mapper/ImSensitiveWordMapper.xml::namespace::org.flowengine.im.domain.repository.ImSensitiveWordRepository",
+    "flowengine-infrastructure/src/main/resources/mapper/tenant/TenantMapper.xml::namespace::org.flowengine.infrastructure.persistence.mapper.TenantMapper"
+  ]
+}

@@ -1,0 +1,29 @@
+#!/bin/sh
+# 提交门禁：MyBatis 映射 XML 引用的类必须存在。
+# 历史遗留已冻结在 tools/mapper-refs-baseline.json，本次新增的缺失引用会直接拒绝提交。
+# 需要临时放行时：python tools/check_mapper_refs.py --write-baseline tools/mapper-refs-baseline.json
+# 跳过本次检查（慎用）：git commit --no-verify
+
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT" || exit 1
+
+if command -v python >/dev/null 2>&1; then
+    PY=python
+elif command -v python3 >/dev/null 2>&1; then
+    PY=python3
+elif command -v py >/dev/null 2>&1; then
+    PY="py -3"
+else
+    echo "[pre-commit] 未找到 python，跳过 mapper 引用检查" >&2
+    exit 0
+fi
+
+$PY tools/check_mapper_refs.py --baseline tools/mapper-refs-baseline.json
+if [ $? -ne 0 ]; then
+    echo "" >&2
+    echo "[pre-commit] 已阻止提交：mapper XML 里有新增的失效类引用。" >&2
+    echo "[pre-commit] 常见原因：搬迁实体/Mapper 后漏改 XML 的 namespace 或 resultMap type。" >&2
+    echo "[pre-commit] 这类问题 compile 不报错，只在启动时 Failed to parse mapping resource。" >&2
+    exit 1
+fi
+exit 0
