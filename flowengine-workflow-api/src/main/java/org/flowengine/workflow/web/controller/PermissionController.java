@@ -22,7 +22,12 @@ import java.util.List;
  */
 @Slf4j
 @RestController
-@RequestMapping({"/flow/permission", "/workflow/workflow/authority", "/workflow/workflow/settings/permission"})
+// 20261118-chenweihua：移除第三个前缀 /workflow/workflow/authority。
+// 原因：该前缀与 ProcessAuthorityController 的前缀重复，两者的 POST /save 落到同一个
+// URL，属于同一 method+path 被两个 handler 声明（RouteMappingGuard 已报出）。前端实际调用的是
+// /workflow/authority/save（ProcessAuthorityController），本类的 /save 走 /flow/permission/save，
+// 因此去掉这个别名前缀不影响任何在用调用，只消除歧义。
+@RequestMapping({"/flow/permission", "/workflow/workflow/settings/permission"})
 @RequiredArgsConstructor
 @Tag(name = "流程权限", description = "流程步骤权限相关接口")
 public class PermissionController {
