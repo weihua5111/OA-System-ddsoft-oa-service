@@ -33,4 +33,9 @@ public interface AppRecentlyUsedRepository {
      * 插入最近使用记录
      */
     void insert(String appId, String userId, String source);
+
+    /**
+     * 20261118-chenweihua：记录一次应用点击（无则插入、有则次数+1，单条 SQL 原子完成）
+     */
+    void recordClick(String userId, String appId, String source);
 }

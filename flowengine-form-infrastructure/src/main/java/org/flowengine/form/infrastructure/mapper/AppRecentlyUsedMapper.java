@@ -24,6 +24,13 @@ public interface AppRecentlyUsedMapper extends BaseMapper<AppRecentlyUsedPO> {
     AppRecentlyUsedPO selectByUserIdAndAppId(@Param("userId") String userId, @Param("appId") String appId);
 
     /**
+     * 20261118-chenweihua：点击计数原子累加（无则插入、有则 click_nums+1），
+     * 依赖唯一索引 (user_id, app_id)，并发点击不丢次数
+     */
+    int upsertClick(@Param("id") String id, @Param("userId") String userId,
+                    @Param("appId") String appId, @Param("source") String source);
+
+    /**
      * 更新点击次数
      */
     int updateClickNums(@Param("userId") String userId, @Param("appId") String appId,

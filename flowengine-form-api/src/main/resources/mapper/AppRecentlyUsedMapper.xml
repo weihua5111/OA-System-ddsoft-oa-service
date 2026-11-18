@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="org.flowengine.infrastructure.form.mapper.AppRecentlyUsedMapper">
+<!-- 20261118-chenweihua：namespace 原写成 org.flowengine.infrastructure.form.mapper，
+     与 Mapper 接口实际包 org.flowengine.form.infrastructure.mapper 不一致，语句绑定不上，这里纠正 -->
+<mapper namespace="org.flowengine.form.infrastructure.mapper.AppRecentlyUsedMapper">
 
     <resultMap id="BaseResultMap" type="org.flowengine.infrastructure.form.persistence.AppRecentlyUsedPO">
         <id column="id" property="id"/>
@@ -16,13 +18,23 @@
         id, app_id, source, user_id, click_nums, create_time, update_time
     </sql>
 
-    <!-- 根据用户ID查询最近使用的应用 -->
+    <!-- 20261118-chenweihua：常用应用按点击次数倒序，次数相同按最近点击时间倒序 -->
     <select id="selectByUserId" resultMap="BaseResultMap">
         SELECT <include refid="Base_Column_List"/>
         FROM fe_app_recently_used
         WHERE user_id = #{userId}
-        ORDER BY update_time DESC
+        ORDER BY click_nums DESC, update_time DESC
     </select>
+
+    <!-- 20261118-chenweihua：点击计数原子累加。同一用户同一应用只存一行，
+         依赖唯一索引 (user_id, app_id)，并发点击靠 ON CONFLICT 累加不丢次数 -->
+    <insert id="upsertClick">
+        INSERT INTO fe_app_recently_used (id, app_id, user_id, source, click_nums, create_time, update_time)
+        VALUES (#{id}, #{appId}, #{userId}, #{source}, 1, now(), now())
+        ON CONFLICT (user_id, app_id) DO UPDATE
+        SET click_nums  = fe_app_recently_used.click_nums + 1,
+            update_time = now()
+    </insert>
 
     <!-- 根据用户ID和应用ID查询 -->
     <select id="selectByUserIdAndAppId" resultMap="BaseResultMap">

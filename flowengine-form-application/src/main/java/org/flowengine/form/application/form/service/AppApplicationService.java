@@ -11,6 +11,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.form.domain.model.aggregate.App;
 import org.flowengine.form.domain.model.aggregate.AppClassify;
 import org.flowengine.form.domain.repository.AppClassifyRepository;
+import org.flowengine.form.domain.repository.AppRecentlyUsedRepository;
 import org.flowengine.form.domain.repository.AppRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,8 @@ public class AppApplicationService implements AppService {
 
     private final AppRepository appRepository;
     private final AppClassifyRepository appClassifyRepository;
+    // 20261118-chenweihua：常用应用改为真实点击计数（fe_app_recently_used），补齐原 TODO 实现
+    private final AppRecentlyUsedRepository appRecentlyUsedRepository;
 
     /** 工作流模块基地址 */
     @Value("${workflow.service.url:http://localhost:8080}")
@@ -349,19 +352,43 @@ public class AppApplicationService implements AppService {
     /**
      * 查询最近使用的应用
      */
+    @Override
     public Map<String, Object> findUsedApplication(String source, String userId) {
-        // TODO: 实现最近使用应用查询
+        // 20261118-chenweihua：常用应用 = 用户点击次数倒序（同次数按最近点击时间）。
+        // source 仅记录点击来源不做过滤：常用应用要跨页面入口聚合，过滤会导致换个入口就看不到常用项
         Map<String, Object> result = new HashMap<>();
-        result.put("data", new ArrayList<>());
-        result.put("totalCount", 0);
+        List<Map<String, Object>> data = new ArrayList<>();
+        if (StrUtil.isNotBlank(userId)) {
+            List<String> appIds = appRecentlyUsedRepository.findByUserId(userId);
+            if (CollUtil.isNotEmpty(appIds)) {
+                // findByIds 是 IN 查询不保序，先建 id->应用 映射再按点击排序重排；
+                // 已被删除的应用查不到，自然跳过
+                Map<String, App> appMap = appRepository.findByIds(appIds).stream()
+                        .collect(Collectors.toMap(App::getId, app -> app, (a, b) -> a));
+                for (String appId : appIds) {
+                    App app = appMap.get(appId);
+                    if (app != null) {
+                        data.add(convertToMap(app));
+                    }
+                }
+            }
+        }
+        result.put("data", data);
+        result.put("totalCount", data.size());
         return result;
     }
 
     /**
      * 插入最近使用应用
      */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void insertUsedApplication(String appId, String userId, String source) {
-        // TODO: 实现最近使用记录插入
+        // 20261118-chenweihua：一次点击一条 upsert（无则插入、有则次数+1），数据库原子累加防并发丢计数
+        if (StrUtil.isBlank(appId) || StrUtil.isBlank(userId)) {
+            return;
+        }
+        appRecentlyUsedRepository.recordClick(userId, appId, source);
     }
 
     /**

@@ -56,4 +56,12 @@ public class AppRecentlyUsedRepositoryImpl implements AppRecentlyUsedRepository 
         po.setUpdateTime(java.time.LocalDateTime.now());
         appRecentlyUsedMapper.insert(po);
     }
+
+    @Override
+    public void recordClick(String userId, String appId, String source) {
+        // 20261118-chenweihua：id 只在首次插入时用到，冲突分支走 click_nums+1，
+        // 由数据库 ON CONFLICT 原子完成，不做「先查再插/改」避免并发丢计数
+        appRecentlyUsedMapper.upsertClick(java.util.UUID.randomUUID().toString(),
+                userId, appId, source == null ? "" : source);
+    }
 }
