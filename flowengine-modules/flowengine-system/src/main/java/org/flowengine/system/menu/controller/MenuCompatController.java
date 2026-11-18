@@ -927,7 +927,13 @@ public class MenuCompatController {
                     Map<Long, Map<String, Object>> extDataByMenuId = new HashMap<>();
                     for (SysMenuExtend ext : sysMenuExtendMapper.selectByMenuIds(menuIdList)) {
                         if (ext != null && ext.getMenuId() != null) {
-                            extDataByMenuId.put(ext.getMenuId(), parseExtData(ext.getExtData()));
+                            // 20261118-chenweihua：「更多设置」开关(more)/样式(moreCss)/指定URL(pointUrl) 存在扩展表的列上，
+                            // 不在 ext_data JSON 里。顶栏应用按钮要在侧栏菜单树中判节点级开关，故并入同一份扩展数据一起下发。
+                            Map<String, Object> extFields = parseExtData(ext.getExtData());
+                            putIfPresent(extFields, "more", ext.getMoreType());
+                            putIfPresent(extFields, "moreCss", ext.getMoreCss());
+                            putIfPresent(extFields, "pointUrl", ext.getMoreUrl());
+                            extDataByMenuId.put(ext.getMenuId(), extFields);
                         }
                     }
                     for (Map<String, Object> menu : resultMenus) {
@@ -949,7 +955,9 @@ public class MenuCompatController {
                             "menuTypeId", "sysMenuTypeUsers",
                             // 20261116-chenweihua：访问弹框配置需要随列表下发，侧栏点击时据此判断是否请求弹框判定
                             "popupEnable", "popupText", "popupUrl", "popupStrategy",
-                            "popupWeekday", "popupMonthDay", "popupLimit", "popupAutoClose"
+                            "popupWeekday", "popupMonthDay", "popupLimit", "popupAutoClose",
+                            // 20261118-chenweihua：节点级顶栏应用按钮配置（更多设置=是 / 样式 / 指定URL / 按钮位置）
+                            "more", "moreCss", "pointUrl", "appPos"
                         }) {
                             mergeIfAbsent(menu, extDataMap, key);
                         }
@@ -1188,6 +1196,10 @@ public class MenuCompatController {
             putIfPresent(extDataMap, "popupMonthDay", params.get("popupMonthDay"));
             putIfPresent(extDataMap, "popupLimit", params.get("popupLimit"));
             putIfPresent(extDataMap, "popupAutoClose", params.get("popupAutoClose"));
+            // 20261118-chenweihua：推送类型(pushType)此前只回显不下存，导致节点级「更多设置」的内容类型保存后丢失
+            putIfPresent(extDataMap, "pushType", params.get("pushType"));
+            // 20261118-chenweihua：节点级顶栏应用按钮位置（left=折叠按钮处 / right=头像右边），同样存 ext_data 不改表结构
+            putIfPresent(extDataMap, "appPos", params.get("appPos"));
             // 20260519-陈伟华-菜单管理100%对齐：保留指定用户明细，确保编辑回显不丢失
             putIfPresent(extDataMap, "sysMenuTypeUsers", params.get("sysMenuTypeUsers"));
             ext.setExtData(writeExtData(extDataMap));
@@ -1662,6 +1674,8 @@ public class MenuCompatController {
             mergeIfAbsent(result, extDataMap, "popupMonthDay");
             mergeIfAbsent(result, extDataMap, "popupLimit");
             mergeIfAbsent(result, extDataMap, "popupAutoClose");
+            // 20261118-chenweihua：节点级顶栏应用按钮位置回显（addChild.vue 的「位置」下拉）
+            mergeIfAbsent(result, extDataMap, "appPos");
             // 20260519-陈伟华-菜单管理100%对齐：回显指定用户明细，恢复旧版用户选择显示
             mergeIfAbsent(result, extDataMap, "sysMenuTypeUsers");
         }
