@@ -15,7 +15,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
  * startTime/endTime 'YYYY-MM-DD HH:mm[:ss]' 字符串透传（服务层 normalizeDatetime 归一）；
  * hours 服务端经 requestHours 计算落库、overtimeRate 生效以 dayKind 实时推导（T5）、
  * 单据审批字段（status/processInstanceId/approvedBy/approvedTime/approvalComment）服务端维护，均不接受入参；
- * userId 创建后不可迁移；修改必带 revision。
+ * userId 创建后不可迁移；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrAttRequestCmd implements Serializable {

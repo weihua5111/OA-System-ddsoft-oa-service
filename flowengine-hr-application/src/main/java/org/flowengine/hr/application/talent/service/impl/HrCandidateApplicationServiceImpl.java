@@ -40,6 +40,7 @@ import java.util.regex.Pattern;
  * <p>邮箱去重查询口径：T2 仓储 selectPage 过滤集无 email 列（name/phone/channel），本层按
  * 500/页翻页扫描比对（演示量级候选人档案；不改仓储——简报禁改；如需根治后续任务扩仓储过滤维度）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrCandidateApplicationService")
 @RequiredArgsConstructor
@@ -126,9 +127,6 @@ public class HrCandidateApplicationServiceImpl implements HrCandidateApplication
             throw new ServiceException("候选人 id 不能为空");
         }
         HrCandidate exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：合并入参与现值后重校字段门/去重门；不碰 talentId/createTime（沉淀归 T5）
         String name = cmd.getName() != null ? requireName(cmd.getName()) : exist.getName();
         String phone = cmd.getPhone() != null ? requirePhone(cmd.getPhone()) : exist.getPhone();
@@ -151,7 +149,8 @@ public class HrCandidateApplicationServiceImpl implements HrCandidateApplication
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (candidateRepository.updateById(exist) == 0) {

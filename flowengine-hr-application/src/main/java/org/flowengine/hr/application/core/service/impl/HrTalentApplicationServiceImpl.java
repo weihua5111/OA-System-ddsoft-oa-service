@@ -8,25 +8,33 @@ import org.flowengine.hr.application.core.query.HrTalentQuery;
 import org.flowengine.hr.application.core.service.HrTalentApplicationService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
+import org.flowengine.hr.application.core.vo.HrTalentVo;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTalent;
+import org.flowengine.hr.domain.core.entity.HrTalentFollow;
+import org.flowengine.hr.domain.core.repository.HrTalentFollowRepository;
 import org.flowengine.hr.domain.core.repository.HrTalentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 人才应用服务实现。
  * 20261117-chenweihua：source 必须 internal/candidate，internal 必带 userId；
  * source/userId 身份字段创建后不可迁移；tags JSON 整块透传；跟进记录子表 B0 无写端点。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * 20261117-chenweihua B4-T4：list/detail 出参 HrTalentVo 聚合 follows——list 按 talentId 集合一次查分组防 N+1，detail 单查装配。
  */
 @Service("hrTalentApplicationService")
 @RequiredArgsConstructor
 public class HrTalentApplicationServiceImpl implements HrTalentApplicationService {
 
     private final HrTalentRepository talentRepository;
+    private final HrTalentFollowRepository talentFollowRepository;
 
     private static final String FLAG_OFF = "0";
     private static final String SOURCE_INTERNAL = "internal";
@@ -35,7 +43,7 @@ public class HrTalentApplicationServiceImpl implements HrTalentApplicationServic
     private static final String NOT_FOUND = "人才不存在或已删除";
 
     @Override
-    public PageResult<HrTalent> page(int pageNum, int pageSize, HrTalentQuery query) {
+    public PageResult<HrTalentVo> page(int pageNum, int pageSize, HrTalentQuery query) {
         int num = HrPages.num(pageNum);
         int size = HrPages.size(pageSize);
         HrTalent condition = new HrTalent();
@@ -46,12 +54,21 @@ public class HrTalentApplicationServiceImpl implements HrTalentApplicationServic
             condition.setPerformance(query.getPerformance());
             condition.setPotential(query.getPotential());
         }
-        return talentRepository.selectPage(num, size, condition);
+        PageResult<HrTalent> result = talentRepository.selectPage(num, size, condition);
+        // B4-T4：follows 批量装配——按本页 talentId 集合一次查分组，防 N+1；无跟进出空数组
+        List<Long> talentIds = result.getRows().stream().map(HrTalent::getId).toList();
+        Map<Long, List<HrTalentFollow>> followMap = talentFollowRepository.selectByTalentIds(talentIds).stream()
+                .collect(Collectors.groupingBy(HrTalentFollow::getTalentId));
+        List<HrTalentVo> rows = result.getRows().stream()
+                .map(e -> HrTalentVo.from(e, followMap.getOrDefault(e.getId(), List.of())))
+                .toList();
+        return PageResult.of(rows, result.getTotal(), num, size);
     }
 
     @Override
-    public HrTalent detail(Long id) {
-        return requireExists(id);
+    public HrTalentVo detail(Long id) {
+        HrTalent exist = requireExists(id);
+        return HrTalentVo.from(exist, talentFollowRepository.selectByTalentIds(List.of(id)));
     }
 
     @Override
@@ -91,9 +108,6 @@ public class HrTalentApplicationServiceImpl implements HrTalentApplicationServic
             throw new ServiceException("人才 id 不能为空");
         }
         HrTalent exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         if (StringUtils.isBlank(cmd.getName())) {
             throw new ServiceException("请填写人才姓名");
         }
@@ -111,7 +125,8 @@ public class HrTalentApplicationServiceImpl implements HrTalentApplicationServic
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (talentRepository.updateById(exist) == 0) {

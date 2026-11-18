@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * 20261117-chenweihua：dataSource 白名单 manual/system/okr；weightMin/weightMax 百分数 0~100
  * 且上限&gt;0、下限≤上限（indicator.vue indicatorFieldsError 口径）；名称全库唯一（排除自身）；
  * 指标权重和=100 校验（TalentRules.validateWeights）消费于 perfPlan 行项目引用侧，不在本资源；
- * 修改必带 revision。
+ * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrPerfIndicatorCmd implements Serializable {

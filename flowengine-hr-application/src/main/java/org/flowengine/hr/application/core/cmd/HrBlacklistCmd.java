@@ -12,7 +12,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 /**
  * 黑名单新增/修改入参（前端 HrBlacklist，core.ts）。
  * 20261117-chenweihua：name/reason 必填；attachments 是 JSON 整块 text String 透传；
- * 修改必带 revision。
+ * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrBlacklistCmd implements Serializable {

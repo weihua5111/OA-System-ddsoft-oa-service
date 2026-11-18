@@ -30,6 +30,7 @@ import java.util.List;
  * （salary-structure.vue applyLocalStructure/logChange）或 T5 专用端点原子写。
  * 20261117-chenweihua B2-T5：被定薪档案引用的结构禁删守卫下沉服务层（T4 Minor-2，
  * salary-structure.vue removeStructure L285-289 同口径——删掉会让档案失去薪资项与核算依据）。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSalaryStructureApplicationService")
 @RequiredArgsConstructor
@@ -97,9 +98,6 @@ public class HrSalaryStructureApplicationServiceImpl implements HrSalaryStructur
             throw new ServiceException("薪资结构 id 不能为空");
         }
         HrSalaryStructure exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：仓储 updateById 整行 SET（null 覆盖），只覆盖 Cmd 携带的可改字段
         if (cmd.getName() != null) {
             if (StringUtils.isBlank(cmd.getName())) {
@@ -119,7 +117,8 @@ public class HrSalaryStructureApplicationServiceImpl implements HrSalaryStructur
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (salaryStructureRepository.updateById(exist) == 0) {

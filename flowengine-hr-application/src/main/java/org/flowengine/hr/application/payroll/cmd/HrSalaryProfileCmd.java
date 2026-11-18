@@ -16,7 +16,7 @@ import java.util.List;
  * update=调薪（userId/structureId 固定不可改，effectDate/sourceDoc/items 生新版本，旧版本不删）；
  * currentVersionId 由服务按生效日推导（resolveCurrentVersionId 口径：≤今天最新，全未来回落），不由入参指定。
  * 留痕裁决（B1 红线）：本服务纯 CRUD+版本链，不副作用写 changeLog——定薪/调薪留痕由前端成对写或 T5 专用端点原子写
- * （薪资金段掩码照 HrMasks.salary='****'）。修改必带 revision。
+ * （薪资金段掩码照 HrMasks.salary='****'）。revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrSalaryProfileCmd implements Serializable {

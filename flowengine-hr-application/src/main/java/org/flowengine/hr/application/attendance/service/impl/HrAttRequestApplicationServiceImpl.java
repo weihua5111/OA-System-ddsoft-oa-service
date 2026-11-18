@@ -42,6 +42,7 @@ import java.util.List;
  * 班次解析 shiftOfUser（attendance-effects.ts L66-72）→ AttendanceShiftResolver 共享组件
  * （20261117-chenweihua T5 抽出，逻辑原样：排班行优先 → 考勤组成员 → 默认首班次，与聚合服务共用防口径漂移）。
  * holidays 缺省空数组（演示态无法定节假日日历，effects L12 口径；后台日历接入预留）。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrAttRequestApplicationService")
 @RequiredArgsConstructor
@@ -144,9 +145,6 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
             throw new ServiceException("考勤单据 id 不能为空");
         }
         HrAttRequest exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 状态门（前端 use-request-drawer.ts L29 editable 口径）：仅草稿/已驳回可改，
         // 防 pending/approved/effected 单据被通用 update 改坏时长与余额联动
         if (!DOC_DRAFT.equals(exist.getApprovalStatus()) && !DOC_REJECTED.equals(exist.getApprovalStatus())) {
@@ -188,7 +186,8 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (attRequestRepository.updateById(exist) == 0) {

@@ -24,6 +24,7 @@ import java.util.List;
  * payRatio 计薪比例 0~1（schema numeric(5,2) COMMENT 口径，病假 0.6 为演示制度值）；
  * 缺省值照 schema DEFAULT（paid true/payRatio 1/minUnit halfDay/needAttachment false/annualQuota false）；
  * 先读后改/审计/乐观锁照 B0。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrLeaveTypeApplicationService")
 @RequiredArgsConstructor
@@ -97,9 +98,6 @@ public class HrLeaveTypeApplicationServiceImpl implements HrLeaveTypeApplication
             throw new ServiceException("假期类型 id 不能为空");
         }
         HrLeaveType exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：非空才覆盖（照 B0 isNotBlank/isNotNull 防护）
         if (StringUtils.isNotBlank(cmd.getName())) {
             exist.setName(cmd.getName().trim());
@@ -124,7 +122,8 @@ public class HrLeaveTypeApplicationServiceImpl implements HrLeaveTypeApplication
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (leaveTypeRepository.updateById(exist) == 0) {

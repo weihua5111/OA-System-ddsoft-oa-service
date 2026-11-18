@@ -32,6 +32,7 @@ import java.util.Objects;
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，申报/审核留痕归调用方成对写。
  * 扣除金额为政策定额非薪资派生，展示与留痕均明文，不适用 SALARY_VIEW 掩码口径（页面头注 T5 C1 裁决）。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrTaxDeductionApplicationService")
 @RequiredArgsConstructor
@@ -112,9 +113,6 @@ public class HrTaxDeductionApplicationServiceImpl implements HrTaxDeductionAppli
             throw new ServiceException("专项附加扣除 id 不能为空");
         }
         HrTaxDeduction exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：不碰 userId（员工归属编辑态固定不可改，照 B0 防护）
         String kind = exist.getKind();
         BigDecimal amount = exist.getMonthlyAmount();
@@ -149,7 +147,8 @@ public class HrTaxDeductionApplicationServiceImpl implements HrTaxDeductionAppli
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (taxDeductionRepository.updateById(exist) == 0) {

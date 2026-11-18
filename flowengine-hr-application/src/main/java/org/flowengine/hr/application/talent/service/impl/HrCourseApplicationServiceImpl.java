@@ -32,6 +32,7 @@ import java.util.List;
  * ——删掉会让计划组合与培训记录失去课程依据，salary-structure 引用禁删先例）；
  * 计划引用计数扫描 courseIds JSON 整块（仓储无课程维度过滤，演示量级计划数；不改仓储——简报禁改）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrCourseApplicationService")
 @RequiredArgsConstructor
@@ -104,9 +105,6 @@ public class HrCourseApplicationServiceImpl implements HrCourseApplicationServic
             throw new ServiceException("课程 id 不能为空");
         }
         HrCourse exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：合并入参与现值后重校字段门（名称唯一排除自身）
         String name = cmd.getName() != null ? requireName(cmd.getName()) : exist.getName();
         String category = cmd.getCategory() != null ? cmd.getCategory() : exist.getCategory();
@@ -131,7 +129,8 @@ public class HrCourseApplicationServiceImpl implements HrCourseApplicationServic
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (courseRepository.updateById(exist) == 0) {

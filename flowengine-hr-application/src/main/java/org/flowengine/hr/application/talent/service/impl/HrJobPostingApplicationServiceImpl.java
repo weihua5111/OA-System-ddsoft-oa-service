@@ -34,6 +34,7 @@ import java.util.List;
  * <p>薪资掩码（R49，B3-T5）：list/detail 出参经 HrJobPostingVo 拷贝掩码（无 SALARY_VIEW →
  * salaryMin/salaryMax null，禁改原实体）；create/update 携带薪资区间且无 SALARY_VIEW 拒。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrJobPostingApplicationService")
 @RequiredArgsConstructor
@@ -117,9 +118,6 @@ public class HrJobPostingApplicationServiceImpl implements HrJobPostingApplicati
             throw new ServiceException("职位 id 不能为空");
         }
         HrJobPosting exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 状态门（posting.vue resolvePosting）：已关闭职位不可编辑（open/paused 可改，pause/close 动作归 T5）
         if (STATUS_CLOSED.equals(exist.getStatus())) {
             throw new ServiceException("已关闭职位不可编辑");
@@ -157,7 +155,8 @@ public class HrJobPostingApplicationServiceImpl implements HrJobPostingApplicati
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (jobPostingRepository.updateById(exist) == 0) {

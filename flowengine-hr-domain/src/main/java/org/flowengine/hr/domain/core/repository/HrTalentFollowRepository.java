@@ -21,6 +21,12 @@ public interface HrTalentFollowRepository {
      */
     PageResult<HrTalentFollow> selectPage(int pageNum, int pageSize, HrTalentFollow condition);
 
+    /**
+     * 20261117-chenweihua B4-T4：按人才 id 集合一次查全部未删除跟进（list 聚合装配防 N+1），
+     * 按 follow_time 升序 + id 升序稳定排序（前端时间线 reverse 消费）；入参空返回空列表。
+     */
+    List<HrTalentFollow> selectByTalentIds(List<Long> talentIds);
+
     /** 新增，返回主键 */
     Long insert(HrTalentFollow entity);
 

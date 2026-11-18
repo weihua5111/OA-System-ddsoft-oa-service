@@ -26,6 +26,7 @@ import java.util.List;
  * 并发窗口残留风险：查重与插入非原子，两并发请求可能同时通过查重各插一行（DB 无唯一约束兜底）；
  * 彻底收口需部分唯一索引（照 hr_leave_balance 先例）或串行化锁，留后续迁移裁决，此处注释注明。
  * userId 归属不可迁移（照 B0）；契约 date 映射 workDate 列；班次必须存在（防悬空引用致时长计算落空）。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrScheduleApplicationService")
 @RequiredArgsConstructor
@@ -98,9 +99,6 @@ public class HrScheduleApplicationServiceImpl implements HrScheduleApplicationSe
             throw new ServiceException("排班 id 不能为空");
         }
         HrSchedule exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：不碰 userId（归属不可迁移）；改期/改班次重校唯一性与班次存在性
         if (cmd.getDate() != null) {
             LocalDate workDate = HrDates.parse(cmd.getDate(), "排班");
@@ -117,7 +115,8 @@ public class HrScheduleApplicationServiceImpl implements HrScheduleApplicationSe
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (scheduleRepository.updateById(exist) == 0) {

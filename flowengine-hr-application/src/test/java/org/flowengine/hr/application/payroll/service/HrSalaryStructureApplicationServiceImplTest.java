@@ -132,7 +132,24 @@ class HrSalaryStructureApplicationServiceImplTest {
     }
 
     @Test
-    void update_影响0行或缺revision_版本冲突文案() {
+    void update_cmd无revision_回退先读值更新成功() {
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
+        when(salaryStructureRepository.selectById(STRUCTURE)).thenReturn(exist());
+        when(salaryStructureRepository.updateById(any())).thenReturn(1);
+        HrSalaryStructureCmd cmd = new HrSalaryStructureCmd();
+        cmd.setId(STRUCTURE);
+        cmd.setRemark("新备注");
+
+        service.update(cmd);
+
+        ArgumentCaptor<HrSalaryStructure> ec = ArgumentCaptor.forClass(HrSalaryStructure.class);
+        verify(salaryStructureRepository).updateById(ec.capture());
+        assertEquals(3, ec.getValue().getRevision(), "cmd 无 revision 用先读值作乐观锁基数");
+        assertEquals("新备注", ec.getValue().getRemark());
+    }
+
+    @Test
+    void update_影响0行_版本冲突文案_无revision回退后仍冲突() {
         when(salaryStructureRepository.selectById(STRUCTURE)).thenReturn(exist());
         when(salaryStructureRepository.updateById(any())).thenReturn(0);
         HrSalaryStructureCmd cmd = new HrSalaryStructureCmd();
@@ -140,6 +157,7 @@ class HrSalaryStructureApplicationServiceImplTest {
         cmd.setRevision(3);
         assertEquals(CONFLICT_MSG, assertThrows(ServiceException.class, () -> service.update(cmd)).getMessage());
 
+        // B4-T4：回退先读值不削弱并发语义——WHERE revision 返 0 仍抛冲突
         cmd.setRevision(null);
         assertEquals(CONFLICT_MSG, assertThrows(ServiceException.class, () -> service.update(cmd)).getMessage());
     }

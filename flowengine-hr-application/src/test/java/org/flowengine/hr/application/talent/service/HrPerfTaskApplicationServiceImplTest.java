@@ -89,4 +89,33 @@ class HrPerfTaskApplicationServiceImplTest {
                 assertThrows(ServiceException.class, () -> service.update(cmd)).getMessage());
         verify(perfTaskRepository, never()).updateById(any());
     }
+
+    @Test
+    void update_cmd无revision_回退先读值更新成功() {
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
+        when(perfTaskRepository.selectById(TASK)).thenReturn(task("pending"));
+        when(perfTaskRepository.updateById(any())).thenReturn(1);
+        HrPerfTaskCmd cmd = new HrPerfTaskCmd();
+        cmd.setId(TASK);
+        cmd.setRemark("新备注");
+
+        service.update(cmd);
+
+        org.mockito.ArgumentCaptor<HrPerfTask> tc = org.mockito.ArgumentCaptor.forClass(HrPerfTask.class);
+        verify(perfTaskRepository).updateById(tc.capture());
+        assertEquals(3, tc.getValue().getRevision(), "cmd 无 revision 用先读值作乐观锁基数");
+        assertEquals("新备注", tc.getValue().getRemark());
+    }
+
+    @Test
+    void update_写回0行_冲突文案仍抛_回退不削弱并发语义() {
+        when(perfTaskRepository.selectById(TASK)).thenReturn(task("pending"));
+        when(perfTaskRepository.updateById(any())).thenReturn(0);
+        HrPerfTaskCmd cmd = new HrPerfTaskCmd();
+        cmd.setId(TASK);
+        cmd.setRemark("新备注");
+
+        assertEquals("数据已被其他会话修改，请刷新后重试",
+                assertThrows(ServiceException.class, () -> service.update(cmd)).getMessage());
+    }
 }

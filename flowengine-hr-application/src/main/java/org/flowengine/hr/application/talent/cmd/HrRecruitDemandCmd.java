@@ -9,7 +9,7 @@ import java.io.Serializable;
  * 招聘需求新增/修改入参（前端 HrRecruitDemand，types/api/hr/talent.ts L5-17）。
  * 20261117-chenweihua：deadline 'yyyy-MM-dd' 字符串透传（服务层正则+历法双门，照 B2 requireEffectDate）；
  * status/processInstanceId 审批字段服务端维护（创建置 draft，流转归 T5），createBy/createTime 落公共列
- * 由审计承接，均不接受入参；修改必带 revision。
+ * 由审计承接，均不接受入参；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrRecruitDemandCmd implements Serializable {

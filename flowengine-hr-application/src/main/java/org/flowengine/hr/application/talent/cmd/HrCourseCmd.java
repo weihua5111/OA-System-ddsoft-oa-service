@@ -14,7 +14,7 @@ import java.math.BigDecimal;
  * 培训课程新增/修改入参（前端 HrCourse，types/api/hr/talent.ts L97-106）。
  * 20261117-chenweihua：category 白名单 通用/专业/管理（种子中文枚举）；名称全库唯一（排除自身）；
  * hours&gt;0、credits≥0（course.vue courseFieldsError 口径）；attachments JSON 整块透传（缺省 []）；
- * 修改必带 revision。
+ * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrCourseCmd implements Serializable {

@@ -18,7 +18,7 @@ import java.math.BigDecimal;
  * items 行项目指标存在且不重复、权重&gt;0 且落指标区间、合计 100（TalentRules.validateWeights，
  * raw 判定不做 round2，plan.vue resolvePlan 口径）；gradeRatios 等级名必填不重复、比例 0~100、
  * 合计 100（同经 validateWeights）；status/processInstanceId 服务端维护（创建置 draft，
- * 启用/关闭动作归 T5，启用前复核权重/分布合计）；修改必带 revision。
+ * 启用/关闭动作归 T5，启用前复核权重/分布合计）；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrPerfPlanCmd implements Serializable {

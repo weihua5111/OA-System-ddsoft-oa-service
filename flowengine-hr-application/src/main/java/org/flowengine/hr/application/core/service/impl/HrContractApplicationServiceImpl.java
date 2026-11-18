@@ -23,6 +23,7 @@ import java.util.List;
  * 合同应用服务实现。
  * 20261117-chenweihua：日期先后校验（签署≤起始≤到期）；单据审批字段（approvalStatus/processInstanceId/
  * approvedBy/approvedTime/approvalComment）服务端维护，通用 update 一律不覆盖；userId 归属不可迁移。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrContractApplicationService")
 @RequiredArgsConstructor
@@ -105,9 +106,6 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
             throw new ServiceException("合同 id 不能为空");
         }
         HrContract exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：不碰 userId/审批字段；可选日期空串表示清空
         if (StringUtils.isNotBlank(cmd.getType())) {
             exist.setType(cmd.getType().trim());
@@ -138,7 +136,8 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
             exist.setRemark(cmd.getRemark());
         }
         validateDateOrder(exist.getSignDate(), exist.getStartDate(), exist.getEndDate());
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (contractRepository.updateById(exist) == 0) {

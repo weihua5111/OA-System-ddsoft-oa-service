@@ -12,7 +12,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 /**
  * 考勤组新增/修改入参（前端 HrAttendanceGroup，types/api/hr/attendance.ts L19-27）。
  * 20261117-chenweihua：memberIds/deptIds 是 JSON 整块 text（String 透传，照 B0 attachments 口径）；
- * kind 白名单 fixed/scheduled/free；修改必带 revision。
+ * kind 白名单 fixed/scheduled/free；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrAttendanceGroupCmd implements Serializable {

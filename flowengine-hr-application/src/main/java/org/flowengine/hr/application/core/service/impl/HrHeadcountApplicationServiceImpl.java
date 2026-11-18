@@ -20,6 +20,7 @@ import java.util.List;
  * 编制应用服务实现。
  * 20261117-chenweihua：同 (deptId,postId,year) 重复校验走仓储 selectByDeptPostYear（部分唯一索引兜底）；
  * 部门×岗位×年度是编制身份，update 不迁移；调整流水（hr_headcount_log）由调用方/生效服务追加。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrHeadcountApplicationService")
 @RequiredArgsConstructor
@@ -94,9 +95,6 @@ public class HrHeadcountApplicationServiceImpl implements HrHeadcountApplication
             throw new ServiceException("编制 id 不能为空");
         }
         HrHeadcount exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：只改 count/reason/remark；deptId/postId/year 是身份字段不迁移
         if (cmd.getCount() != null) {
             validateCount(cmd.getCount());
@@ -108,7 +106,8 @@ public class HrHeadcountApplicationServiceImpl implements HrHeadcountApplication
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (headcountRepository.updateById(exist) == 0) {

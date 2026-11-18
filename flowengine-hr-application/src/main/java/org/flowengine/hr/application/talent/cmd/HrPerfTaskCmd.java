@@ -18,7 +18,7 @@ import java.math.BigDecimal;
  * 防客户端漂移），selfScore/managerScore 置 0、grade 空串、status 置 pending，均不接受入参；
  * update 承载评分门状态机（pending→selfDone 自评 / selfDone→managerDone 上级评（grade 由 gradeOf 派生）/
  * managerDone→calibrated 校准定级），calibrated→confirmed 结果确认联动归 T5 confirmPerf 专用端点；
- * planId/userId/period 创建后不可迁移；修改必带 revision。
+ * planId/userId/period 创建后不可迁移；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrPerfTaskCmd implements Serializable {

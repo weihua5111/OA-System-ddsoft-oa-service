@@ -29,6 +29,7 @@ import java.util.List;
  * （「计划「name」被 N 条报名引用，禁止删除」）；启用/关闭动作归 T5（启用前复核数据门）。
  * 部门存在性不跨模块查 sys_dept（照 B0 先例）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrTrainingPlanApplicationService")
 @RequiredArgsConstructor
@@ -114,9 +115,6 @@ public class HrTrainingPlanApplicationServiceImpl implements HrTrainingPlanAppli
             throw new ServiceException("培训计划 id 不能为空");
         }
         HrTrainingPlan exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 状态门（training/plan.vue resolvePlan）：仅草稿可编辑，启用后冻结防改坏报名组合依据
         if (!STATUS_DRAFT.equals(exist.getStatus())) {
             throw new ServiceException("仅草稿状态可编辑");
@@ -141,7 +139,8 @@ public class HrTrainingPlanApplicationServiceImpl implements HrTrainingPlanAppli
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (trainingPlanRepository.updateById(exist) == 0) {

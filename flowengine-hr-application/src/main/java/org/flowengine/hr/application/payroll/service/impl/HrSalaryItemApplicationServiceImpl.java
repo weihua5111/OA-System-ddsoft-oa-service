@@ -41,6 +41,7 @@ import java.util.regex.Pattern;
  * 20261117-chenweihua B2-T5：被定薪版本引用的薪资项禁删守卫下沉服务层（T4 Minor-2，
  * salary-structure.vue removedItemBlocked L144-152 同口径——版本明细按 itemId 解析项名，
  * 删掉会让历史版本链失去项名依据）。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSalaryItemApplicationService")
 @RequiredArgsConstructor
@@ -143,9 +144,6 @@ public class HrSalaryItemApplicationServiceImpl implements HrSalaryItemApplicati
             throw new ServiceException("薪资项 id 不能为空");
         }
         HrSalaryItem exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：不碰 structureId（行项目归属不可迁移，照 B0 userId 防护）
         String name = cmd.getName() != null ? requireName(cmd.getName()) : exist.getName();
         if (cmd.getName() != null) {
@@ -174,7 +172,8 @@ public class HrSalaryItemApplicationServiceImpl implements HrSalaryItemApplicati
         if (cmd.getName() != null) {
             requireNameUnique(exist.getStructureId(), name, exist.getId());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (salaryItemRepository.updateById(exist) == 0) {

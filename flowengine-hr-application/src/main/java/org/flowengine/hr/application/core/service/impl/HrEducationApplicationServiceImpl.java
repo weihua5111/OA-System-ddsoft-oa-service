@@ -22,6 +22,7 @@ import java.util.List;
 /**
  * 教育经历应用服务实现。
  * 20261117-chenweihua：userId 归属不可迁移；入学≤毕业日期校验。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrEducationApplicationService")
 @RequiredArgsConstructor
@@ -92,9 +93,6 @@ public class HrEducationApplicationServiceImpl implements HrEducationApplication
             throw new ServiceException("教育经历 id 不能为空");
         }
         HrEducation exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         if (StringUtils.isBlank(cmd.getSchool())) {
             throw new ServiceException("请填写学校");
         }
@@ -116,7 +114,8 @@ public class HrEducationApplicationServiceImpl implements HrEducationApplication
             exist.setRemark(cmd.getRemark());
         }
         validateDateOrder(exist.getStartDate(), exist.getEndDate());
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (educationRepository.updateById(exist) == 0) {

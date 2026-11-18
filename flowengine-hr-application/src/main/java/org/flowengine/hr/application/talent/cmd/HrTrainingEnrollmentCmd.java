@@ -18,7 +18,7 @@ import java.math.BigDecimal;
  * score/credits=0、certificate=[]，均不接受入参；update 承载状态机（enrolled→attended 签到 /
  * attended→completed 完成登记（成绩 0~100、学分非负、证书必传）/ enrolled→cancelled 取消释放名额）；
  * planId/courseId/userId 创建后不可迁移；completed 学分档案沉淀与 creditsSum 联动归 T5；
- * 修改必带 revision。
+ * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrTrainingEnrollmentCmd implements Serializable {

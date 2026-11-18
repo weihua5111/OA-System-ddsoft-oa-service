@@ -22,6 +22,7 @@ import java.util.List;
  * 离职单应用服务实现。
  * 20261117-chenweihua：handover/attachments JSON 整块 String 透传；单据审批字段服务端维护（创建置 draft）；
  * userId 归属不可迁移；生效联动（停用账号/结算）属 T6。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrOffboardingApplicationService")
 @RequiredArgsConstructor
@@ -92,9 +93,6 @@ public class HrOffboardingApplicationServiceImpl implements HrOffboardingApplica
             throw new ServiceException("离职单 id 不能为空");
         }
         HrOffboarding exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：不碰 userId/审批字段
         if (StringUtils.isNotBlank(cmd.getType())) {
             exist.setType(cmd.getType().trim());
@@ -117,7 +115,8 @@ public class HrOffboardingApplicationServiceImpl implements HrOffboardingApplica
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (offboardingRepository.updateById(exist) == 0) {

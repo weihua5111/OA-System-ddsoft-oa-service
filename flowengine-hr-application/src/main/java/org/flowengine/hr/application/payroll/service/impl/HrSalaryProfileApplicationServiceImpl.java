@@ -46,6 +46,7 @@ import java.util.Map;
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，定薪/调薪留痕由前端成对写
  * 或 T5 专用端点原子写（薪资金段掩码照 HrMasks.salary='****'）；展示门控 hr:payroll:salary:view 归 T4。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSalaryProfileApplicationService")
 @RequiredArgsConstructor
@@ -148,9 +149,6 @@ public class HrSalaryProfileApplicationServiceImpl implements HrSalaryProfileApp
             throw new ServiceException("定薪档案 id 不能为空");
         }
         HrSalaryProfile exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：不碰 userId/structureId（调薪员工/结构固定，前端编辑态同口径，照 B0 防护）
         LocalDate effectDate = requireEffectDate(cmd.getEffectDate());
         String sourceDoc = requireSourceDoc(cmd.getSourceDoc());
@@ -163,7 +161,8 @@ public class HrSalaryProfileApplicationServiceImpl implements HrSalaryProfileApp
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(operator);
         exist.setUpdateTime(now);
         if (salaryProfileRepository.updateById(exist) == 0) {

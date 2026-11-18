@@ -50,6 +50,20 @@ public class HrTalentFollowRepositoryImpl implements HrTalentFollowRepository {
     }
 
     @Override
+    public List<HrTalentFollow> selectByTalentIds(List<Long> talentIds) {
+        // 20261117-chenweihua B4-T4：talent list/detail 聚合装配批量口径——一次 IN 查询防 N+1
+        if (talentIds == null || talentIds.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<HrTalentFollow> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(HrTalentFollow::getTalentId, talentIds)
+                .eq(HrTalentFollow::getDelFlag, NOT_DELETED)
+                .orderByAsc(HrTalentFollow::getFollowTime)
+                .orderByAsc(HrTalentFollow::getId);
+        return mapper.selectList(wrapper);
+    }
+
+    @Override
     public Long insert(HrTalentFollow entity) {
         if (entity.getDelFlag() == null) {
             entity.setDelFlag(NOT_DELETED);

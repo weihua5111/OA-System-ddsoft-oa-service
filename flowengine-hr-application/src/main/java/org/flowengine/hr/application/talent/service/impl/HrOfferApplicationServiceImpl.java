@@ -41,6 +41,7 @@ import java.util.List;
  * 20261117-chenweihua B3-T5 薪资字段级掩码（R49）：list/detail 出参经 HrOfferVo 拷贝掩码
  * （无 SALARY_VIEW → salary null，禁改原实体）；create/update 携带薪资且无 SALARY_VIEW 拒。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动（留痕归 T5 专用端点）。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrOfferApplicationService")
 @RequiredArgsConstructor
@@ -127,9 +128,6 @@ public class HrOfferApplicationServiceImpl implements HrOfferApplicationService 
             throw new ServiceException("Offer id 不能为空");
         }
         HrOffer exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 状态门（offer.vue resolveOffer）：仅草稿可编辑，发出后冻结防改坏接受/入职依据
         if (!STATUS_DRAFT.equals(exist.getStatus())) {
             throw new ServiceException("仅草稿状态可编辑");
@@ -161,7 +159,8 @@ public class HrOfferApplicationServiceImpl implements HrOfferApplicationService 
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (offerRepository.updateById(exist) == 0) {

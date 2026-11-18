@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * 20261117-chenweihua：kind 7 类中文枚举白名单逐字（契约冻结）；同员工同类同年唯一（编辑排除自身）；
  * 月度扣除额 >0（round2 后判正，照 B1-T6 Nit-B 先例防亚分位 0.00 落库）；
  * 编辑变更申报口径（kind/monthlyAmount/year）reviewed 重置待重审（tax-deduction.vue resolveDraft 口径，
- * 核算只消费 reviewed 记录）；仅改 reviewed（审核 toggle）不触发重置。userId 创建后不可迁移。修改必带 revision。
+ * 核算只消费 reviewed 记录）；仅改 reviewed（审核 toggle）不触发重置。userId 创建后不可迁移。revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrTaxDeductionCmd implements Serializable {

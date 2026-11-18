@@ -34,6 +34,7 @@ import java.util.List;
  * deptId/postId 存在性不跨模块查 sys_dept/sys_post（照 B0 先例，前端 map 存在性门由 T4 选项接口承接）。
  *
  * <p>留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，联动归 T5 专用端点。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrRecruitDemandApplicationService")
 @RequiredArgsConstructor
@@ -105,9 +106,6 @@ public class HrRecruitDemandApplicationServiceImpl implements HrRecruitDemandApp
             throw new ServiceException("招聘需求 id 不能为空");
         }
         HrRecruitDemand exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 状态门（demand.vue resolveDemand）：仅草稿可编辑，送审后冻结防改坏审批依据
         if (!STATUS_DRAFT.equals(exist.getStatus())) {
             throw new ServiceException("仅草稿状态可编辑");
@@ -132,7 +130,8 @@ public class HrRecruitDemandApplicationServiceImpl implements HrRecruitDemandApp
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (recruitDemandRepository.updateById(exist) == 0) {

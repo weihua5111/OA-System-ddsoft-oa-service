@@ -8,9 +8,9 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.core.cmd.HrTalentCmd;
 import org.flowengine.hr.application.core.query.HrTalentQuery;
 import org.flowengine.hr.application.core.service.HrTalentApplicationService;
+import org.flowengine.hr.application.core.vo.HrTalentVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
-import org.flowengine.hr.domain.core.entity.HrTalent;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读写均 hr:core:talent:view（人才库仅登记 view 码，无独立 edit 码，不臆造）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
+ * 20261117-chenweihua B4-T4：list/detail 出参 HrTalentVo（follows 跟进时间线聚合，服务层装配）。
  */
 @Slf4j
 @RestController("hrTalentController")
@@ -37,16 +38,16 @@ public class HrTalentController {
 
     @SaCheckPermission("hr:core:talent:view")
     @GetMapping("/list")
-    public TableDataInfo<HrTalent> list(@RequestParam(defaultValue = "1") int pageNum,
-                                        @RequestParam(defaultValue = "10") int pageSize,
-                                        HrTalentQuery query) {
-        PageResult<HrTalent> result = talentService.page(pageNum, pageSize, query);
+    public TableDataInfo<HrTalentVo> list(@RequestParam(defaultValue = "1") int pageNum,
+                                          @RequestParam(defaultValue = "10") int pageSize,
+                                          HrTalentQuery query) {
+        PageResult<HrTalentVo> result = talentService.page(pageNum, pageSize, query);
         return new TableDataInfo<>(result.getRows(), result.getTotal());
     }
 
     @SaCheckPermission("hr:core:talent:view")
     @GetMapping("/{id}")
-    public R<HrTalent> detail(@PathVariable String id) {
+    public R<HrTalentVo> detail(@PathVariable String id) {
         return R.ok(talentService.detail(HrIds.parse(id)));
     }
 

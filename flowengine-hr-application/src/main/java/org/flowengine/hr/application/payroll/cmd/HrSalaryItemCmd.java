@@ -10,7 +10,7 @@ import java.math.BigDecimal;
  * 薪资项新增/修改入参（前端 HrSalaryItem，types/api/hr/payroll.ts L6-15）。
  * 20261117-chenweihua：amount 为结构行项目默认金额（元），实际金额以定薪版本 items 为准；
  * kind 白名单 earning/deduction；公式点号变量白名单门照 structure/formula.ts（TC-PAY-01）；
- * structureId 归属创建后不可迁移（照 B0 防护）。修改必带 revision。
+ * structureId 归属创建后不可迁移（照 B0 防护）。revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrSalaryItemCmd implements Serializable {

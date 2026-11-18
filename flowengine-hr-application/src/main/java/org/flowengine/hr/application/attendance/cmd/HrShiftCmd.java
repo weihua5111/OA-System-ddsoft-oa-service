@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 班次新增/修改入参（前端 HrShift，types/api/hr/attendance.ts L7-17）。
  * 20261117-chenweihua：上下班/休息时刻 'HH:mm' 无秒字符串原样透传（schema varchar(8) 口径）；
- * 修改必带 revision。
+ * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrShiftCmd implements Serializable {

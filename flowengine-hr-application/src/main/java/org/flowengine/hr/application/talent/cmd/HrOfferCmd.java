@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  * （resolveOffer postId=demand.postId，防客户端臆造），不接受入参；
  * entryDate/expireDate 'yyyy-MM-dd' 字符串透传（有效期不得晚于入职日），空串↔null 互映射；
  * status/processInstanceId 服务端维护（创建置 draft，送审/发出/接受/拒绝/过期动作归 T5）；
- * 修改必带 revision。
+ * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrOfferCmd implements Serializable {

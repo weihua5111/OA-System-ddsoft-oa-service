@@ -22,6 +22,7 @@ import java.util.List;
  * 入职单应用服务实现。
  * 20261117-chenweihua：checklist/attachments JSON 整块 String 透传；单据审批字段服务端维护（创建置 draft）；
  * candidateId 归属不可迁移；生效联动（建账号/回填工号/唯一性收敛）属 T6。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrOnboardingApplicationService")
 @RequiredArgsConstructor
@@ -99,9 +100,6 @@ public class HrOnboardingApplicationServiceImpl implements HrOnboardingApplicati
             throw new ServiceException("入职单 id 不能为空");
         }
         HrOnboarding exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         if (StringUtils.isBlank(cmd.getName())) {
             throw new ServiceException("请填写候选人姓名");
         }
@@ -140,7 +138,8 @@ public class HrOnboardingApplicationServiceImpl implements HrOnboardingApplicati
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (onboardingRepository.updateById(exist) == 0) {

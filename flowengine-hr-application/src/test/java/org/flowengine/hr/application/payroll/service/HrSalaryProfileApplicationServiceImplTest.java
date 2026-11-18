@@ -231,11 +231,22 @@ class HrSalaryProfileApplicationServiceImplTest {
     }
 
     @Test
-    void 调薪_revision缺带_拒绝() {
+    void 调薪_cmd无revision_回退先读值更新成功() {
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
         HrSalaryProfileCmd cmd = cmd("2026-01-01", "9000");
         cmd.setId(PROFILE);
         when(salaryProfileRepository.selectById(PROFILE)).thenReturn(existProfile());
-        assertEquals(CONFLICT_MSG, assertThrows(ServiceException.class, () -> service.update(cmd)).getMessage());
+        when(salaryItemRepository.selectByStructureId(STRUCTURE)).thenReturn(List.of(item()));
+        when(salaryProfileVersionRepository.insert(any())).thenReturn(300L);
+        when(salaryProfileVersionRepository.selectByProfileId(PROFILE))
+                .thenReturn(List.of(version(300L, LocalDate.of(2026, 1, 1))));
+        when(salaryProfileRepository.updateById(any())).thenReturn(1);
+
+        service.update(cmd);
+
+        ArgumentCaptor<HrSalaryProfile> pc = ArgumentCaptor.forClass(HrSalaryProfile.class);
+        verify(salaryProfileRepository).updateById(pc.capture());
+        assertEquals(3, pc.getValue().getRevision(), "cmd 无 revision 用先读值作乐观锁基数");
     }
 
     private HrSalaryItem item() {

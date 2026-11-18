@@ -33,6 +33,7 @@ import java.util.function.Function;
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog（比例/上下限为城市政策参数
  * 非个人薪资，留痕不涉掩码口径）。20261117-chenweihua B2-T5：被参保登记引用的方案禁删守卫下沉服务层
  * （T4 Minor-2，social-scheme.vue removeScheme L264-267 同口径——删掉会让参保失去比例与上下限依据）。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSocialSchemeApplicationService")
 @RequiredArgsConstructor
@@ -116,9 +117,6 @@ public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeAppli
             throw new ServiceException("社保方案 id 不能为空");
         }
         HrSocialScheme exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：只覆盖 Cmd 携带的可改字段（city/year 可改，前端编辑态同口径，唯一查重排除自身）
         if (cmd.getCity() != null) {
             if (StringUtils.isBlank(cmd.getCity())) {
@@ -131,7 +129,8 @@ public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeAppli
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (socialSchemeRepository.updateById(exist) == 0) {

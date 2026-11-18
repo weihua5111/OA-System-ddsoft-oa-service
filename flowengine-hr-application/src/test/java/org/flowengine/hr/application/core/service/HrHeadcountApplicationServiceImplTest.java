@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 /**
  * 20261117-chenweihua：B0-T7 编制校验单测（覆盖清单 #3 + #10 先读后改/乐观锁 + Minor#5 删除审计）。
  * 钉住：部门×岗位×年度是编制身份 —— 重复 create 拒绝、不同 year 放行、update 不迁移身份字段；
- * update 读整行合并只改 count/reason/remark；revision 缺失或 updateById=0 都按冲突文案拒绝；
+ * update 读整行合并只改 count/reason/remark；B4-T4：cmd 无 revision 回退先读值更新成功，updateById=0 仍按冲突文案拒绝；
  * remove 透传登录操作人（deleteByIds 二参签名）。
  */
 @ExtendWith(MockitoExtension.class)
@@ -171,24 +171,46 @@ class HrHeadcountApplicationServiceImplTest {
     }
 
     @Test
-    void 修改_revision缺失或写回0行_冲突文案拒绝() {
+    void 修改_cmd无revision_回退先读值更新成功() {
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段——后台态编辑 payload 不带 revision，
+        // 回退先读值作乐观锁基数，不再前置拒绝
         try (MockedStatic<LoginHelper> ignored = login()) {
             HrHeadcount exist = exist();
             when(headcountRepository.selectById(71L)).thenReturn(exist);
+            when(headcountRepository.updateById(exist)).thenReturn(1);
 
             HrHeadcountCmd noRev = new HrHeadcountCmd();
             noRev.setId(71L);
             noRev.setCount(15);
-            assertEquals(CONFLICT_MSG,
-                    assertThrows(ServiceException.class, () -> service.update(noRev)).getMessage());
+            service.update(noRev);
+
+            ArgumentCaptor<HrHeadcount> saved = ArgumentCaptor.forClass(HrHeadcount.class);
+            verify(headcountRepository).updateById(saved.capture());
+            assertEquals(3, saved.getValue().getRevision(), "cmd 无 revision 用先读值作乐观锁基数");
+            assertEquals(15, saved.getValue().getCount());
+        }
+    }
+
+    @Test
+    void 修改_写回0行_冲突文案仍抛() {
+        try (MockedStatic<LoginHelper> ignored = login()) {
+            HrHeadcount exist = exist();
+            when(headcountRepository.selectById(71L)).thenReturn(exist);
+            when(headcountRepository.updateById(exist)).thenReturn(0);
 
             HrHeadcountCmd stale = new HrHeadcountCmd();
             stale.setId(71L);
             stale.setCount(15);
             stale.setRevision(1);
-            when(headcountRepository.updateById(exist)).thenReturn(0);
             assertEquals(CONFLICT_MSG,
                     assertThrows(ServiceException.class, () -> service.update(stale)).getMessage());
+
+            // B4-T4：回退先读值不削弱并发语义——两并发同读 rev N，先提交者 N+1，后者 WHERE N 返 0 仍抛
+            HrHeadcountCmd noRev = new HrHeadcountCmd();
+            noRev.setId(71L);
+            noRev.setCount(15);
+            assertEquals(CONFLICT_MSG,
+                    assertThrows(ServiceException.class, () -> service.update(noRev)).getMessage());
         }
     }
 

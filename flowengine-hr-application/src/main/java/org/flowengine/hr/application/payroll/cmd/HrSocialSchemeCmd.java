@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * 20261117-chenweihua：DTO 嵌套 {unit, personal} 拍平为 *_unit/*_personal（照 schema V20261117_08
  * COMMENT，injury/maternity 仅 unit 个人不缴）；比率 0-1 小数（numeric(8,4)）；
  * 同城市同年度唯一（social-scheme.vue saveScheme「该城市该年度已有社保方案」同口径，服务层前置查重）。
- * 修改必带 revision。
+ * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  *
  * <p>20261117-chenweihua B4-T4：入参双形状——冻结 DTO 嵌套键（pension/medical/unemployment/
  * injury/maternity/housingFund，social-scheme.vue toScheme L145-159 实际提交形状）经下方嵌套

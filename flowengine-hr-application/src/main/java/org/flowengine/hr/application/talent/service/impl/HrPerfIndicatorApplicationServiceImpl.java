@@ -34,6 +34,7 @@ import java.util.List;
  * <p>指标权重和=100 校验（TalentRules.validateWeights）消费于 perfPlan 行项目引用侧
  * （指标本身只有 weightMin/weightMax 区间，无合计语义——简报措辞以冻结 DTO 为准）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrPerfIndicatorApplicationService")
 @RequiredArgsConstructor
@@ -104,9 +105,6 @@ public class HrPerfIndicatorApplicationServiceImpl implements HrPerfIndicatorApp
             throw new ServiceException("绩效指标 id 不能为空");
         }
         HrPerfIndicator exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：合并入参与现值后重校字段门（名称唯一排除自身）
         String name = cmd.getName() != null ? requireName(cmd.getName()) : exist.getName();
         String dataSource = cmd.getDataSource() != null ? cmd.getDataSource() : exist.getDataSource();
@@ -128,7 +126,8 @@ public class HrPerfIndicatorApplicationServiceImpl implements HrPerfIndicatorApp
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (perfIndicatorRepository.updateById(exist) == 0) {

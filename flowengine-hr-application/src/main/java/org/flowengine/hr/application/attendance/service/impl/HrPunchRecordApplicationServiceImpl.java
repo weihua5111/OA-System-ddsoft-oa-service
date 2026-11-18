@@ -25,6 +25,7 @@ import java.util.List;
  * （秒可选补 :00，历法不存在日期拦截——attendance-effects.ts L53-61 口径）；
  * source 白名单 manual/import/device（缺省 manual，页面手工补登口径）；userId 归属不可迁移；
  * 先读后改/审计/乐观锁照 B0。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrPunchRecordApplicationService")
 @RequiredArgsConstructor
@@ -93,9 +94,6 @@ public class HrPunchRecordApplicationServiceImpl implements HrPunchRecordApplica
             throw new ServiceException("打卡记录 id 不能为空");
         }
         HrPunchRecord exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：不碰 userId（归属不可迁移）
         if (cmd.getTime() != null) {
             exist.setPunchTime(parseTime(cmd.getTime()));
@@ -107,7 +105,8 @@ public class HrPunchRecordApplicationServiceImpl implements HrPunchRecordApplica
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (punchRecordRepository.updateById(exist) == 0) {

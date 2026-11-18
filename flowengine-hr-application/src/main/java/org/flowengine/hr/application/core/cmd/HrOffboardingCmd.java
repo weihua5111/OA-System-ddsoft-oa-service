@@ -12,7 +12,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 /**
  * 离职单新增/修改入参（前端 HrOffboarding，core.ts）。
  * 20261117-chenweihua：handover/attachments 是 JSON 整块 text String 透传；
- * 单据审批字段由服务端维护（创建置 draft）；userId 创建后不可迁移；修改必带 revision。
+ * 单据审批字段由服务端维护（创建置 draft）；userId 创建后不可迁移；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrOffboardingCmd implements Serializable {

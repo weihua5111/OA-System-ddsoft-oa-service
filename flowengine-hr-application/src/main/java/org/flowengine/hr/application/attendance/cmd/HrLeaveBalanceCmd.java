@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  * reason 为调整原因（非 DTO 字段）：预留调用方成对写/专用端点消费（leave-balance.vue 客户端编排 /
  * T5 联动服务原子写），本服务纯 CRUD 不消费不落流水（20261117-chenweihua B1-T6 Minor-A，
  * 裁决红线：通用 CRUD 无副作用留痕，防成对写双份流水）。
- * 修改必带 revision。
+ * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrLeaveBalanceCmd implements Serializable {

@@ -22,6 +22,7 @@ import java.util.List;
  * 20261117-chenweihua：kind 白名单 fixed/scheduled/free（前端 HrAttendanceGroup.kind union 同口径）；
  * memberIds/deptIds JSON 整块 String 透传（照 B0 attachments 口径，缺省 []）；
  * 先读后改/审计/乐观锁照 B0。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrAttendanceGroupApplicationService")
 @RequiredArgsConstructor
@@ -93,9 +94,6 @@ public class HrAttendanceGroupApplicationServiceImpl implements HrAttendanceGrou
             throw new ServiceException("考勤组 id 不能为空");
         }
         HrAttendanceGroup exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：JSON 整块字段 null 不动、非 null 覆盖（空串归一 []）
         if (StringUtils.isNotBlank(cmd.getName())) {
             exist.setName(cmd.getName().trim());
@@ -119,7 +117,8 @@ public class HrAttendanceGroupApplicationServiceImpl implements HrAttendanceGrou
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (attendanceGroupRepository.updateById(exist) == 0) {

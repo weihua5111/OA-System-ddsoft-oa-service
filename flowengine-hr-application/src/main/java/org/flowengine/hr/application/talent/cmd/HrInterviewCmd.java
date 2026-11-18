@@ -17,7 +17,7 @@ import java.math.BigDecimal;
  * 保留字口径，照 B1 punchTime 先例），'yyyy-MM-dd HH:mm[:ss]' 字符串透传，空串↔null 服务层互映射；
  * status 承载状态机推进（scheduled→done 评价登记 / done→passed|failed 终面裁决，
  * interview.vue INTERVIEW_TRANSITIONS 口径），创建服务端置 scheduled；
- * scores JSON 整块 [{dimension, score}]（评价登记门消费）；修改必带 revision。
+ * scores JSON 整块 [{dimension, score}]（评价登记门消费）；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrInterviewCmd implements Serializable {

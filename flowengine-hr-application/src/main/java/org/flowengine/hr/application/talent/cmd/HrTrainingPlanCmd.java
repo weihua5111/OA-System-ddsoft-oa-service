@@ -15,7 +15,7 @@ import java.math.BigDecimal;
  * 20261117-chenweihua：year 四位整数年份；courseIds 必选非空且课程须存在；budget 非负；
  * scopeDeptIds 必选非空（training/plan.vue planFieldsError 口径，保存与启用共用）；
  * courseIds/scopeDeptIds JSON 整块透传；status/processInstanceId 服务端维护（创建置 draft，
- * 启用/关闭动作归 T5）；修改必带 revision。
+ * 启用/关闭动作归 T5）；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrTrainingPlanCmd implements Serializable {

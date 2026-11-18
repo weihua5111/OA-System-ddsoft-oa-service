@@ -53,6 +53,7 @@ import java.util.List;
  * - 档案培训记录：完成登记（attended→completed）后应沉淀 hr_training_record 档案培训记录，
  *   该表未建（schema 冻结不臆造），此处注释预留——建表后在完成登记分支补档案写入；
  * - 自助取消：cancel 专用端点已落地（本人或 TRN_EDIT 维护权，enrolled→cancelled 释放名额）。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrTrainingEnrollmentApplicationService")
 @RequiredArgsConstructor
@@ -170,9 +171,6 @@ public class HrTrainingEnrollmentApplicationServiceImpl implements HrTrainingEnr
             throw new ServiceException("报名记录 id 不能为空");
         }
         HrTrainingEnrollment exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         String target = StringUtils.isNotBlank(cmd.getStatus()) ? cmd.getStatus() : exist.getStatus();
         if (!STATUSES.contains(target)) {
             throw new ServiceException("报名状态非法，应为 enrolled/attended/completed/cancelled");
@@ -219,7 +217,8 @@ public class HrTrainingEnrollmentApplicationServiceImpl implements HrTrainingEnr
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (trainingEnrollmentRepository.updateById(exist) == 0) {

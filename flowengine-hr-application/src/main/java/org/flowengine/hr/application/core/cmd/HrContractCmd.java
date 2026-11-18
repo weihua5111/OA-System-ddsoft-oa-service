@@ -13,7 +13,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
  * 合同新增/修改入参（前端 HrContract，core.ts）。
  * 20261117-chenweihua：日期 yyyy-MM-dd 字符串透传；attachments 是 JSON 整块 text（[{name,url}]）String 透传；
  * 单据审批字段（status/processInstanceId/approvedBy/approvedTime/approvalComment）由服务端维护，不接受入参；
- * userId 创建后不可迁移；修改必带 revision。
+ * userId 创建后不可迁移；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data
 public class HrContractCmd implements Serializable {

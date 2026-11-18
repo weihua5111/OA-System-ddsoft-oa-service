@@ -36,6 +36,7 @@ import java.util.regex.Pattern;
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，参保/停缴/基数调整留痕
  * 由前端成对写或 T5 专用端点原子写（基数掩码照 HrMasks.salary）；展示门控 hr:payroll:salary:view 归 T4。
  * 年度基数批量调整前端逐笔 update 编排（saveAdjust），本服务单笔 update 重钳制承接。
+ * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSocialEnrollmentApplicationService")
 @RequiredArgsConstructor
@@ -139,9 +140,6 @@ public class HrSocialEnrollmentApplicationServiceImpl implements HrSocialEnrollm
             throw new ServiceException("参保登记 id 不能为空");
         }
         HrSocialEnrollment exist = requireExists(cmd.getId());
-        if (cmd.getRevision() == null) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
         // 先读后改：不碰 userId/schemeId/startMonth（归属与起缴期不可迁移，换方案走停缴+重新登记）
         if (cmd.getBase() != null) {
             HrSocialScheme scheme = socialSchemeRepository.selectById(exist.getSchemeId());
@@ -174,7 +172,8 @@ public class HrSocialEnrollmentApplicationServiceImpl implements HrSocialEnrollm
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        exist.setRevision(cmd.getRevision());
+        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
         if (socialEnrollmentRepository.updateById(exist) == 0) {
