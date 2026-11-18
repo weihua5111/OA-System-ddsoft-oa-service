@@ -50,6 +50,19 @@ public class RouteMappingGuard implements ApplicationListener<ApplicationReadyEv
         this.environment = environment;
     }
 
+    /**
+     * 把"除 path/method 之外还可能区分同一个 URL 的条件"拼成一段指纹。
+     *
+     * <p>Spring 允许同一 path+method 存在多个 handler，靠 {@code params/consumes/produces/headers}
+     * 分流（如 BasicErrorController 的 errorHtml / error）。这些条件不同就不是重复路由。
+     */
+    private String conditionsOf(RequestMappingInfo info) {
+        return "|params=" + info.getParamsCondition()
+                + "|consumes=" + info.getConsumesCondition()
+                + "|produces=" + info.getProducesCondition()
+                + "|headers=" + info.getHeadersCondition();
+    }
+
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         Map<String, List<String>> duplicates = new LinkedHashMap<>();
@@ -64,7 +77,10 @@ public class RouteMappingGuard implements ApplicationListener<ApplicationReadyEv
                         : verbs.stream().map(Enum::name).sorted().toArray(String[]::new);
                 for (String pattern : info.getPatternValues()) {
                     for (String methodName : methodNames) {
-                        String key = methodName + " " + pattern;
+                        // 只有 path+method 一致、且 params/consumes/produces/headers 也一致才算真冲突。
+                        // 否则会误报 Spring 自带的 BasicErrorController：errorHtml 限定 produces=text/html，
+                        // error 不限，两者是按 Accept 分流，不是重复实现。
+                        String key = methodName + " " + pattern + " " + conditionsOf(info);
                         duplicates.computeIfAbsent(key, k -> new ArrayList<>())
                                 .add(handler.getBeanType().getSimpleName() + "#" + handler.getMethod().getName());
                     }
