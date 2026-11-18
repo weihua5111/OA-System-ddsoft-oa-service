@@ -977,6 +977,7 @@ class PayrollRunServiceImplTest {
             when(payrollRunRepository.selectById(RUN)).thenReturn(run("paid"));
             HrPayrollRun febRun = run("archived");
             febRun.setId(801L);
+            febRun.setMonth("2026-02");
             when(payrollRunRepository.selectById(801L)).thenReturn(febRun);
             HrPayrollRun draftRun = run("draft");
             draftRun.setId(802L);
@@ -984,6 +985,8 @@ class PayrollRunServiceImplTest {
             when(payrollRunRepository.selectById(803L)).thenReturn(null);
             List<HrPayrollDetailVo> mine = service.myPayslips(" ");
             assertEquals(2, mine.size(), "全月份下发 paid/archived 两月明细");
+            assertEquals("2026-01", mine.get(0).getMonth(), "mine 回填核算月份（前端卡片月标签）");
+            assertEquals("2026-02", mine.get(1).getMonth());
             verify(payrollDetailRepository).selectByUser(USER);
             verify(payrollDetailRepository, never()).selectByUserMonth(anyLong(), anyString());
         }

@@ -482,7 +482,10 @@ public class PayrollRunServiceImpl implements PayrollRunService {
             HrPayrollRun run = detail.getRunId() == null ? null
                     : runById.computeIfAbsent(detail.getRunId(), payrollRunRepository::selectById);
             if (run != null && !STATUS_DRAFT.equals(run.getStatus())) {
-                mine.add(HrPayrollDetailVo.from(detail));
+                HrPayrollDetailVo vo = HrPayrollDetailVo.from(detail);
+                // B4-T2：mine 回填核算月份（前端卡片月标签；employee 无 run 列表权不能客户端 join）
+                vo.setMonth(run.getMonth());
+                mine.add(vo);
             }
         }
         return mine;

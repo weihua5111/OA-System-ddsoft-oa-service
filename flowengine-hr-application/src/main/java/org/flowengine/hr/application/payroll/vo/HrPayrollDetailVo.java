@@ -76,6 +76,12 @@ public class HrPayrollDetailVo implements Serializable {
     /** 备注 */
     private String remark;
 
+    /**
+     * 核算月份 yyyy-MM（B4-T2：仅 mine 本人工资条路径回填——明细表无 month 列，前端工资条卡片
+     * 需按 run.month 展示月份而 employee 无 run 列表权；list/detail 等其他路径恒 null 不出参语义不变）。
+     */
+    private String month;
+
     /** 实体 → VO（只读投影，无副作用） */
     public static HrPayrollDetailVo from(HrPayrollDetail entity) {
         HrPayrollDetailVo vo = new HrPayrollDetailVo();
