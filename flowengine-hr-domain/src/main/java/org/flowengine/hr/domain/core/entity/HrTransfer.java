@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.hr.domain.common.JsonBlockDeserializer;
@@ -48,11 +49,14 @@ public class HrTransfer implements Serializable {
     private String types;
 
     /** 异动前快照 JSON 文本 {deptId, postId, levelId, salary}（契约 before 字段） */
+    // 20261117-chenweihua B4-T4：@JsonProperty("before")/("after") 对齐 core.ts HrTransfer.before/after 契约键（保留字改名出参别名）。
+    @JsonProperty("before")
     @JsonSerialize(using = JsonBlockSerializer.class)
     @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String beforeData;
 
     /** 异动后快照 JSON 文本 {deptId, postId, levelId, salary}（契约 after 字段） */
+    @JsonProperty("after")
     @JsonSerialize(using = JsonBlockSerializer.class)
     @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String afterData;
@@ -64,6 +68,8 @@ public class HrTransfer implements Serializable {
     private String reason;
 
     /** 单据状态（契约 status 字段映射此列）：draft / pending / approved / rejected / cancelled / effected */
+    // 20261117-chenweihua B4-T4：@JsonProperty("status") 对齐 core.ts HrDocBase.status 契约键（approvalStatus→status 出参别名）。
+    @JsonProperty("status")
     private String approvalStatus;
 
     /** 审批流程实例 id（审批预留，对接 Flowable 前恒空） */

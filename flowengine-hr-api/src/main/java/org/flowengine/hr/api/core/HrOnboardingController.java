@@ -11,6 +11,7 @@ import org.flowengine.hr.application.core.query.HrOnboardingQuery;
 import org.flowengine.hr.application.core.service.HrDocActionService;
 import org.flowengine.hr.application.core.service.HrOnboardingApplicationService;
 import org.flowengine.hr.application.core.service.OnboardingEffectService;
+import org.flowengine.hr.application.core.vo.HrOnboardingVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrOnboarding;
@@ -44,17 +45,18 @@ public class HrOnboardingController {
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/list")
-    public TableDataInfo<HrOnboarding> list(@RequestParam(defaultValue = "1") int pageNum,
+    public TableDataInfo<HrOnboardingVo> list(@RequestParam(defaultValue = "1") int pageNum,
                                             @RequestParam(defaultValue = "10") int pageSize,
                                             HrOnboardingQuery query) {
         PageResult<HrOnboarding> result = onboardingService.page(pageNum, pageSize, query);
-        return new TableDataInfo<>(result.getRows(), result.getTotal());
+        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（实体 @JsonIgnore），照 B2/B3 先例。
+        return new TableDataInfo<>(result.getRows().stream().map(HrOnboardingVo::from).toList(), result.getTotal());
     }
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/{id}")
-    public R<HrOnboarding> detail(@PathVariable String id) {
-        return R.ok(onboardingService.detail(HrIds.parse(id)));
+    public R<HrOnboardingVo> detail(@PathVariable String id) {
+        return R.ok(HrOnboardingVo.from(onboardingService.detail(HrIds.parse(id))));
     }
 
     @SaCheckPermission("hr:core:onboarding:create")

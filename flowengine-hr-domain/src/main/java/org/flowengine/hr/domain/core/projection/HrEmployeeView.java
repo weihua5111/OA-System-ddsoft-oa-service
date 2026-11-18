@@ -1,5 +1,6 @@
 package org.flowengine.hr.domain.core.projection;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -31,6 +32,9 @@ public class HrEmployeeView implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** sys_user.user_id */
+    // 20261117-chenweihua B4-T4：@JsonProperty 对齐 core.ts HrEmployee.id/name/phone 契约键
+    // （主数据投影列名 userId/nickName/phonenumber，前端冻结 DTO 消费 id/name/phone；B0「适配层映射」未落地，后端出参别名承接）。
+    @JsonProperty("id")
     @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
 
@@ -38,6 +42,7 @@ public class HrEmployeeView implements Serializable {
     private String userName;
 
     /** 姓名（昵称） */
+    @JsonProperty("name")
     private String nickName;
 
     /** 性别：0 男 / 1 女 / 2 未知 */
@@ -71,6 +76,7 @@ public class HrEmployeeView implements Serializable {
     private Boolean accountActive;
 
     /** 手机号 */
+    @JsonProperty("phone")
     private String phonenumber;
 
     /** 邮箱 */

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -48,6 +49,8 @@ public class HrLeaveBalanceLog implements Serializable {
     private BigDecimal amount;
 
     /** 发生时刻（契约 time 字段映射此列，time 为 SQL 类型名） */
+    // 20261117-chenweihua B4-T4：@JsonProperty("time") 对齐 attendance.ts HrLeaveBalanceLog.time 契约键（保留字改名出参别名）。
+    @JsonProperty("time")
     private LocalDateTime logTime;
 
     /** 来源单据标识（hr_att_request.id；历史结转无单据可溯则空） */

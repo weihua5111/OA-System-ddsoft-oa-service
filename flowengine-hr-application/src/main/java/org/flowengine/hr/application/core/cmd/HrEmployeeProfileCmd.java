@@ -1,5 +1,6 @@
 package org.flowengine.hr.application.core.cmd;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.io.Serial;
@@ -18,12 +19,17 @@ public class HrEmployeeProfileCmd implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 员工 sys_user.user_id（必填） */
+    // 20261117-chenweihua B4-T4：@JsonProperty 对齐 core.ts HrEmployee 契约入参键 id/name/phone
+    // （前端 profile.vue 以冻结 DTO 行 {...emp} 提交，键为 id/name/phone；反序列化映射到主数据列 userId/nickName/phonenumber）。
+    @JsonProperty("id")
     private Long userId;
 
     /** 姓名（昵称） */
+    @JsonProperty("name")
     private String nickName;
 
     /** 手机号 */
+    @JsonProperty("phone")
     private String phonenumber;
 
     /** 邮箱 */

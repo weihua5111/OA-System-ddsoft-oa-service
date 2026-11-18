@@ -11,6 +11,7 @@ import org.flowengine.hr.application.core.query.HrTransferQuery;
 import org.flowengine.hr.application.core.service.HrDocActionService;
 import org.flowengine.hr.application.core.service.HrTransferApplicationService;
 import org.flowengine.hr.application.core.service.TransferEffectService;
+import org.flowengine.hr.application.core.vo.HrTransferVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTransfer;
@@ -44,17 +45,18 @@ public class HrTransferController {
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/list")
-    public TableDataInfo<HrTransfer> list(@RequestParam(defaultValue = "1") int pageNum,
+    public TableDataInfo<HrTransferVo> list(@RequestParam(defaultValue = "1") int pageNum,
                                           @RequestParam(defaultValue = "10") int pageSize,
                                           HrTransferQuery query) {
         PageResult<HrTransfer> result = transferService.page(pageNum, pageSize, query);
-        return new TableDataInfo<>(result.getRows(), result.getTotal());
+        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列 + before/after 快照（实体 @JsonIgnore），照 B2/B3 先例。
+        return new TableDataInfo<>(result.getRows().stream().map(HrTransferVo::from).toList(), result.getTotal());
     }
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/{id}")
-    public R<HrTransfer> detail(@PathVariable String id) {
-        return R.ok(transferService.detail(HrIds.parse(id)));
+    public R<HrTransferVo> detail(@PathVariable String id) {
+        return R.ok(HrTransferVo.from(transferService.detail(HrIds.parse(id))));
     }
 
     @SaCheckPermission("hr:core:transfer:create")

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -48,9 +49,12 @@ public class HrChangeLog implements Serializable {
     private String field;
 
     /** 变更前值（契约 before 字段，避开保留字；敏感字段写入侧掩码） */
+    // 20261117-chenweihua B4-T4：@JsonProperty("before")/("after") 对齐 core.ts HrChangeLog.before/after 契约键。
+    @JsonProperty("before")
     private String beforeValue;
 
     /** 变更后值（契约 after 字段） */
+    @JsonProperty("after")
     private String afterValue;
 
     /** 来源单据标识（单号/id） */
@@ -81,6 +85,9 @@ public class HrChangeLog implements Serializable {
     private String createBy;
 
     /** 变更时间（契约 time 字段映射 create_time 列，照 partner follow 口径） */
+    // 20261117-chenweihua B4-T4：@JsonProperty("time") 对齐 core.ts HrChangeLog.time 契约键
+    // （change-log.vue l.time.slice 消费；createTime 公共列在此资源即业务「变更时间」，出参别名 time）。
+    @JsonProperty("time")
     private LocalDateTime createTime;
 
     @JsonIgnore

@@ -1,5 +1,6 @@
 package org.flowengine.hr.domain.core.projection;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -21,6 +22,9 @@ public class HrDeptView implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** sys_dept.dept_id */
+    // 20261117-chenweihua B4-T4：@JsonProperty("id")/("name") 对齐 core.ts HrDept.id/name 契约键
+    // （主数据投影列名 deptId/deptName，前端冻结 DTO 消费 id/name；B0 注释「适配层映射」未落地，后端出参别名承接）。
+    @JsonProperty("id")
     @JsonSerialize(using = ToStringSerializer.class)
     private Long deptId;
 
@@ -29,6 +33,7 @@ public class HrDeptView implements Serializable {
     private Long parentId;
 
     /** 部门名称 */
+    @JsonProperty("name")
     private String deptName;
 
     /** 部门编码 */

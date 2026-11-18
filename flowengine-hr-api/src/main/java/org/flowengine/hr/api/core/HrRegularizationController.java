@@ -11,6 +11,7 @@ import org.flowengine.hr.application.core.query.HrRegularizationQuery;
 import org.flowengine.hr.application.core.service.HrDocActionService;
 import org.flowengine.hr.application.core.service.HrRegularizationApplicationService;
 import org.flowengine.hr.application.core.service.RegularizationEffectService;
+import org.flowengine.hr.application.core.vo.HrRegularizationVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRegularization;
@@ -44,17 +45,18 @@ public class HrRegularizationController {
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/list")
-    public TableDataInfo<HrRegularization> list(@RequestParam(defaultValue = "1") int pageNum,
+    public TableDataInfo<HrRegularizationVo> list(@RequestParam(defaultValue = "1") int pageNum,
                                                 @RequestParam(defaultValue = "10") int pageSize,
                                                 HrRegularizationQuery query) {
         PageResult<HrRegularization> result = regularizationService.page(pageNum, pageSize, query);
-        return new TableDataInfo<>(result.getRows(), result.getTotal());
+        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（实体 @JsonIgnore），照 B2/B3 先例。
+        return new TableDataInfo<>(result.getRows().stream().map(HrRegularizationVo::from).toList(), result.getTotal());
     }
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/{id}")
-    public R<HrRegularization> detail(@PathVariable String id) {
-        return R.ok(regularizationService.detail(HrIds.parse(id)));
+    public R<HrRegularizationVo> detail(@PathVariable String id) {
+        return R.ok(HrRegularizationVo.from(regularizationService.detail(HrIds.parse(id))));
     }
 
     @SaCheckPermission("hr:core:regularization:create")

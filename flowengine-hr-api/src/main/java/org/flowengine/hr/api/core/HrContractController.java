@@ -8,6 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.core.cmd.HrContractCmd;
 import org.flowengine.hr.application.core.query.HrContractQuery;
 import org.flowengine.hr.application.core.service.HrContractApplicationService;
+import org.flowengine.hr.application.core.vo.HrContractVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrContract;
@@ -38,17 +39,18 @@ public class HrContractController {
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/list")
-    public TableDataInfo<HrContract> list(@RequestParam(defaultValue = "1") int pageNum,
+    public TableDataInfo<HrContractVo> list(@RequestParam(defaultValue = "1") int pageNum,
                                           @RequestParam(defaultValue = "10") int pageSize,
                                           HrContractQuery query) {
         PageResult<HrContract> result = contractService.page(pageNum, pageSize, query);
-        return new TableDataInfo<>(result.getRows(), result.getTotal());
+        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（实体 @JsonIgnore），照 B2/B3 先例。
+        return new TableDataInfo<>(result.getRows().stream().map(HrContractVo::from).toList(), result.getTotal());
     }
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/{id}")
-    public R<HrContract> detail(@PathVariable String id) {
-        return R.ok(contractService.detail(HrIds.parse(id)));
+    public R<HrContractVo> detail(@PathVariable String id) {
+        return R.ok(HrContractVo.from(contractService.detail(HrIds.parse(id))));
     }
 
     @SaCheckPermission("hr:core:contract:edit")

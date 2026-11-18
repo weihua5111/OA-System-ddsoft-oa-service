@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -49,6 +50,8 @@ public class HrReminder implements Serializable {
     private LocalDate dueDate;
 
     /** 提醒内容（契约 text 字段映射此列） */
+    // 20261117-chenweihua B4-T4：@JsonProperty("text") 对齐 core.ts HrReminder.text 契约键（content→text 出参别名）。
+    @JsonProperty("text")
     private String content;
 
     /** 是否已处理 */

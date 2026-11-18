@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.hr.domain.common.JsonBlockDeserializer;
@@ -79,6 +80,8 @@ public class HrAttRequest implements Serializable {
     private String attachments;
 
     /** 单据状态（契约 HrDocBase.status 字段映射此列）：draft / pending / approved / rejected / cancelled / effected */
+    // 20261117-chenweihua B4-T4：@JsonProperty("status") 对齐 attendance.ts HrAttRequest(HrDocBase).status 契约键（approvalStatus→status 出参别名）。
+    @JsonProperty("status")
     private String approvalStatus;
 
     /** 审批流程实例 id（审批预留，对接 Flowable 前恒空） */

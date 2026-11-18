@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -42,6 +43,8 @@ public class HrAttendanceDaily implements Serializable {
     private Long userId;
 
     /** 考勤日期 yyyy-MM-dd（契约 date 字段映射此列，date 为 SQL 类型名） */
+    // 20261117-chenweihua B4-T4：@JsonProperty("date") 对齐 attendance.ts HrAttendanceDaily.date 契约键（保留字改名出参别名）。
+    @JsonProperty("date")
     private LocalDate workDate;
 
     /** 当日班次 hr_shift.id（排班成员取排班表，其余默认班次） */

@@ -8,6 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.core.cmd.HrRewardPunishmentCmd;
 import org.flowengine.hr.application.core.query.HrRewardPunishmentQuery;
 import org.flowengine.hr.application.core.service.HrRewardPunishmentApplicationService;
+import org.flowengine.hr.application.core.vo.HrRewardPunishmentVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRewardPunishment;
@@ -37,17 +38,18 @@ public class HrRewardPunishmentController {
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/list")
-    public TableDataInfo<HrRewardPunishment> list(@RequestParam(defaultValue = "1") int pageNum,
+    public TableDataInfo<HrRewardPunishmentVo> list(@RequestParam(defaultValue = "1") int pageNum,
                                                   @RequestParam(defaultValue = "10") int pageSize,
                                                   HrRewardPunishmentQuery query) {
         PageResult<HrRewardPunishment> result = rewardPunishmentService.page(pageNum, pageSize, query);
-        return new TableDataInfo<>(result.getRows(), result.getTotal());
+        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（实体 @JsonIgnore），照 B2/B3 先例。
+        return new TableDataInfo<>(result.getRows().stream().map(HrRewardPunishmentVo::from).toList(), result.getTotal());
     }
 
     @SaCheckPermission("hr:core:roster:list")
     @GetMapping("/{id}")
-    public R<HrRewardPunishment> detail(@PathVariable String id) {
-        return R.ok(rewardPunishmentService.detail(HrIds.parse(id)));
+    public R<HrRewardPunishmentVo> detail(@PathVariable String id) {
+        return R.ok(HrRewardPunishmentVo.from(rewardPunishmentService.detail(HrIds.parse(id))));
     }
 
     @SaCheckPermission("hr:core:rp:edit")

@@ -8,6 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.core.cmd.HrBlacklistCmd;
 import org.flowengine.hr.application.core.query.HrBlacklistQuery;
 import org.flowengine.hr.application.core.service.HrBlacklistApplicationService;
+import org.flowengine.hr.application.core.vo.HrBlacklistVo;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrBlacklist;
@@ -37,17 +38,18 @@ public class HrBlacklistController {
 
     @SaCheckPermission("hr:core:blacklist:view")
     @GetMapping("/list")
-    public TableDataInfo<HrBlacklist> list(@RequestParam(defaultValue = "1") int pageNum,
+    public TableDataInfo<HrBlacklistVo> list(@RequestParam(defaultValue = "1") int pageNum,
                                            @RequestParam(defaultValue = "10") int pageSize,
                                            HrBlacklistQuery query) {
         PageResult<HrBlacklist> result = blacklistService.page(pageNum, pageSize, query);
-        return new TableDataInfo<>(result.getRows(), result.getTotal());
+        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（blacklist.vue 录入人/时间列消费），照 B2/B3 先例。
+        return new TableDataInfo<>(result.getRows().stream().map(HrBlacklistVo::from).toList(), result.getTotal());
     }
 
     @SaCheckPermission("hr:core:blacklist:view")
     @GetMapping("/{id}")
-    public R<HrBlacklist> detail(@PathVariable String id) {
-        return R.ok(blacklistService.detail(HrIds.parse(id)));
+    public R<HrBlacklistVo> detail(@PathVariable String id) {
+        return R.ok(HrBlacklistVo.from(blacklistService.detail(HrIds.parse(id))));
     }
 
     @SaCheckPermission("hr:core:blacklist:view")

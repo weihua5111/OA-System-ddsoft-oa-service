@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -40,6 +41,9 @@ public class HrPunchRecord implements Serializable {
     private Long userId;
 
     /** 打卡时刻 yyyy-MM-dd HH:mm:ss（契约 time 字段映射此列，time 为 SQL 类型名） */
+    // 20261117-chenweihua B4-T4：@JsonProperty("time") 对齐 attendance.ts HrPunchRecord.time 契约键
+    // （punchTime 为保留字改名列名；照 B3 HrInterview 先例，出入参同名，根治 punch.vue b.time TypeError）。
+    @JsonProperty("time")
     private LocalDateTime punchTime;
 
     /** 打卡来源：manual 手工补登 / import 导入 / device 设备 */

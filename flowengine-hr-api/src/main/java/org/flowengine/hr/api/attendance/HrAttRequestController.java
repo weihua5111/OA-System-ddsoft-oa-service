@@ -9,6 +9,7 @@ import org.flowengine.hr.application.attendance.cmd.HrAttRequestCmd;
 import org.flowengine.hr.application.attendance.query.HrAttRequestQuery;
 import org.flowengine.hr.application.attendance.service.AttRequestEffectService;
 import org.flowengine.hr.application.attendance.service.HrAttRequestApplicationService;
+import org.flowengine.hr.application.attendance.vo.HrAttRequestVo;
 import org.flowengine.hr.domain.attendance.entity.HrAttRequest;
 import org.flowengine.hr.domain.common.HrIds;
 import org.flowengine.hr.domain.common.PageResult;
@@ -42,17 +43,18 @@ public class HrAttRequestController {
 
     @SaCheckPermission("hr:att:view")
     @GetMapping("/list")
-    public TableDataInfo<HrAttRequest> list(@RequestParam(defaultValue = "1") int pageNum,
+    public TableDataInfo<HrAttRequestVo> list(@RequestParam(defaultValue = "1") int pageNum,
                                             @RequestParam(defaultValue = "10") int pageSize,
                                             HrAttRequestQuery query) {
         PageResult<HrAttRequest> result = attRequestService.page(pageNum, pageSize, query);
-        return new TableDataInfo<>(result.getRows(), result.getTotal());
+        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（request.vue createTime 排序消费），照 B2/B3 先例。
+        return new TableDataInfo<>(result.getRows().stream().map(HrAttRequestVo::from).toList(), result.getTotal());
     }
 
     @SaCheckPermission("hr:att:view")
     @GetMapping("/{id}")
-    public R<HrAttRequest> detail(@PathVariable String id) {
-        return R.ok(attRequestService.detail(HrIds.parse(id)));
+    public R<HrAttRequestVo> detail(@PathVariable String id) {
+        return R.ok(HrAttRequestVo.from(attRequestService.detail(HrIds.parse(id))));
     }
 
     @SaCheckPermission("hr:att:request")

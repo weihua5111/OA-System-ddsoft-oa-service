@@ -1,5 +1,6 @@
 package org.flowengine.hr.domain.core.projection;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -24,6 +25,8 @@ public class HrPostView implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** sys_post.post_id */
+    // 20261117-chenweihua B4-T4：@JsonProperty 对齐 core.ts HrPost.id/code/name/sort 契约键（主数据投影列名出参别名）。
+    @JsonProperty("id")
     @JsonSerialize(using = ToStringSerializer.class)
     private Long postId;
 
@@ -32,15 +35,18 @@ public class HrPostView implements Serializable {
     private Long deptId;
 
     /** 岗位编码 */
+    @JsonProperty("code")
     private String postCode;
 
     /** 岗位名称 */
+    @JsonProperty("name")
     private String postName;
 
     /** 岗位类别 */
     private String postCategory;
 
     /** 显示排序 */
+    @JsonProperty("sort")
     private Integer postSort;
 
     /** 状态：0 正常 / 1 停用 */
