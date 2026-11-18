@@ -2,9 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="org.flowengine.admin.infrastructure.mapper.SysMenuTypeConfigMapper">
+<mapper namespace="org.flowengine.system.menu.mapper.SysMenuTypeConfigMapper">
 
-    <resultMap id="SysMenuTypeConfigResult" type="org.flowengine.admin.domain.entity.SysMenuTypeConfig">
+    <resultMap id="SysMenuTypeConfigResult" type="org.flowengine.system.menu.domain.SysMenuTypeConfig">
         <id property="id" column="id"/>
         <result property="menuTypeId" column="menu_type_id"/>
         <result property="displayType" column="display_type"/>
