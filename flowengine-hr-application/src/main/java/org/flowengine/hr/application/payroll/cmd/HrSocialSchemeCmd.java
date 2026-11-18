@@ -91,7 +91,7 @@ public class HrSocialSchemeCmd implements Serializable {
     /** 备注 */
     private String remark;
 
-    /** 乐观锁版本号：修改必带 */
+    /** 乐观锁版本号：可缺省（回退先读值），显式携带则校验 */
     private Integer revision;
 
     /** 单位+个人比率对（DTO 嵌套入参形状；null 分量=不改，服务层分解） */

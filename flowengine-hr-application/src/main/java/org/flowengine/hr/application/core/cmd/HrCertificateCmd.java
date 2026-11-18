@@ -49,6 +49,6 @@ public class HrCertificateCmd implements Serializable {
     /** 备注 */
     private String remark;
 
-    /** 乐观锁版本号：修改必带 */
+    /** 乐观锁版本号：可缺省（回退先读值），显式携带则校验 */
     private Integer revision;
 }

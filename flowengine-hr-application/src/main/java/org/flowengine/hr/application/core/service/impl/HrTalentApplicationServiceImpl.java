@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.application.core.cmd.HrTalentCmd;
+import org.flowengine.hr.application.core.cmd.HrTalentFollowCmd;
 import org.flowengine.hr.application.core.query.HrTalentQuery;
 import org.flowengine.hr.application.core.service.HrTalentApplicationService;
 import org.flowengine.hr.application.core.support.HrAudit;
@@ -25,9 +26,11 @@ import java.util.stream.Collectors;
 /**
  * 人才应用服务实现。
  * 20261117-chenweihua：source 必须 internal/candidate，internal 必带 userId；
- * source/userId 身份字段创建后不可迁移；tags JSON 整块透传；跟进记录子表 B0 无写端点。
+ * source/userId 身份字段创建后不可迁移；tags JSON 整块透传。
  * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  * 20261117-chenweihua B4-T4：list/detail 出参 HrTalentVo 聚合 follows——list 按 talentId 集合一次查分组防 N+1，detail 单查装配。
+ * 20261117-chenweihua B4-T4 Important-1：跟进追加专用 addFollow——通用 update 的 HrTalentCmd 无 follows 字段，
+ * 前端经通用 PUT 提交跟进会静默丢失；本方法 INSERT hr_talent_follow，time/by 服务端赋值（审计防伪造）。
  */
 @Service("hrTalentApplicationService")
 @RequiredArgsConstructor
@@ -141,6 +144,31 @@ public class HrTalentApplicationServiceImpl implements HrTalentApplicationServic
             throw new ServiceException("请选择要删除的人才");
         }
         talentRepository.deleteByIds(ids, HrAudit.userIdStr());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void addFollow(Long id, HrTalentFollowCmd cmd) {
+        // 存在校验先行（selectById 只查未删除，del_flag 过滤在仓储口径）
+        requireExists(id);
+        if (cmd == null || StringUtils.isBlank(cmd.getText())) {
+            throw new ServiceException("请填写跟进内容");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        String operator = HrAudit.userIdStr();
+        HrTalentFollow follow = new HrTalentFollow();
+        follow.setTalentId(id);
+        // 审计防伪造：time/by 服务端赋值（照 OfferEffectServiceImpl 沉淀口径），不取客户端携带值
+        follow.setFollowTime(now);
+        follow.setContent(cmd.getText().trim());
+        follow.setFollowBy(HrAudit.nickName());
+        follow.setDelFlag(FLAG_OFF);
+        follow.setRevision(0);
+        follow.setCreateBy(operator);
+        follow.setCreateTime(now);
+        follow.setUpdateBy(operator);
+        follow.setUpdateTime(now);
+        talentFollowRepository.insert(follow);
     }
 
     private HrTalent requireExists(Long id) {

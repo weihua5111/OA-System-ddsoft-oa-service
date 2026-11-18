@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.core.cmd.HrTalentCmd;
+import org.flowengine.hr.application.core.cmd.HrTalentFollowCmd;
 import org.flowengine.hr.application.core.query.HrTalentQuery;
 import org.flowengine.hr.application.core.service.HrTalentApplicationService;
 import org.flowengine.hr.application.core.vo.HrTalentVo;
@@ -27,6 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
  * 读写均 hr:core:talent:view（人才库仅登记 view 码，无独立 edit 码，不臆造）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  * 20261117-chenweihua B4-T4：list/detail 出参 HrTalentVo（follows 跟进时间线聚合，服务层装配）。
+ * 20261117-chenweihua B4-T4 Important-1：POST /{id}/follow 跟进追加专用端点（照 trainingEnrollment cancel
+ * 先例）——talent.vue addFollow 后台态原经通用 PUT 提交 follows，HrTalentCmd 无该字段静默丢数据；
+ * 读写同码 hr:core:talent:view（照 B0 talent 写映射），time/by 服务端赋值在服务层。
  */
 @Slf4j
 @RestController("hrTalentController")
@@ -68,6 +72,14 @@ public class HrTalentController {
     @DeleteMapping("/{ids}")
     public R<Void> remove(@PathVariable String ids) {
         talentService.remove(HrIds.parseList(ids));
+        return R.ok();
+    }
+
+    /** 跟进追加（text 必填；talent 不存在拒；followTime=now/followBy=登录昵称服务端赋值，审计防伪造） */
+    @SaCheckPermission("hr:core:talent:view")
+    @PostMapping("/{id}/follow")
+    public R<Void> follow(@PathVariable String id, @RequestBody HrTalentFollowCmd cmd) {
+        talentService.addFollow(HrIds.parse(id), cmd);
         return R.ok();
     }
 }
