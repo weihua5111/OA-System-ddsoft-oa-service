@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -30,24 +31,30 @@ public class FePartnerPerformance implements Serializable {
     private String supplier;
 
     /** 质量得分 0–100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal q;
 
     /** 成本得分 0–100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal c;
 
     /** 交付得分 0–100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal d;
 
     /** 服务得分 0–100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal s;
 
     /** 总分 0–100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal total;
 
     /** 绩效等级文本（A–E） */
     private String grade;
 
     /** 环比变化（可为负） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal trend;
 
     @JsonSerialize(using = ToStringSerializer.class)
@@ -60,6 +67,7 @@ public class FePartnerPerformance implements Serializable {
 
     private String deptName;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     private String remark;

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -48,6 +49,7 @@ public class FePartnerSuccessorPlan implements Serializable {
     private String category;
 
     /** 承接比例 0–1（同案件合计≤1） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal share;
 
     /** successor_status：proposed/confirmed/active */
@@ -63,6 +65,7 @@ public class FePartnerSuccessorPlan implements Serializable {
     private String confirmedAt;
 
     /** 乐观锁版本号：新建置 1，修改必带 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     @JsonIgnore

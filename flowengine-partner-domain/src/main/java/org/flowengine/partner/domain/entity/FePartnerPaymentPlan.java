@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -34,6 +35,7 @@ public class FePartnerPaymentPlan implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long partnerId;
     /** 付款金额（万元，已扣抵扣项的净额） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal amount;
     /** cash/note */
     private String method;
@@ -51,6 +53,7 @@ public class FePartnerPaymentPlan implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long deptId;
     private String deptName;
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
     private String remark;
 

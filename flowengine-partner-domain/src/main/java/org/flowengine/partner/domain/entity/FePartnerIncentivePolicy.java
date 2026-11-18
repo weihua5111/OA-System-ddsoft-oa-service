@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -41,12 +42,15 @@ public class FePartnerIncentivePolicy implements Serializable {
     private String calcType;
 
     /** 达成阈值 / 分层阈值 / 数量单价基准（万元或件，按 calcType 语义） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal threshold;
 
     /** 计提比率（0–1） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal rate;
 
     /** 分层加成比率（0–1） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal tierBonusRate;
 
     /** 享受加成的分层 code，逗号分隔 */
@@ -59,11 +63,13 @@ public class FePartnerIncentivePolicy implements Serializable {
     private String status;
 
     /** 预算（万元） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal budget;
 
     /** 政策说明（映射 policy_desc） */
     private String desc;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     private String remark;

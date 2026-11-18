@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -55,12 +56,14 @@ public class FePartnerReviewPlan implements Serializable {
     private String result;
 
     /** 复审得分 0~100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal score;
 
     /** 复审结论说明（完成时必填） */
     private String notes;
 
     /** 乐观锁版本号：新建置 1，修改必带 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     /** 审批流程实例 id 预留（决策 D1：只预留不实现），内部列不暴露 */

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -50,12 +51,14 @@ public class FePartnerKnowledge implements Serializable {
     // ==================== 派生字段（服务层填充，不落库） ====================
 
     /** 被工单引用次数（工单 kb_ids 实时聚合） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer usageCount;
 
     /** 高频条目（usageCount ≥ 3，应优先复核维护） */
     private Boolean hot;
 
     /** 乐观锁版本号 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     @JsonIgnore

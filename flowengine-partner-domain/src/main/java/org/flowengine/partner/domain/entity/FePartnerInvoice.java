@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -34,14 +35,18 @@ public class FePartnerInvoice implements Serializable {
     private String poNo;
     private String receiptNo;
     /** 开票数量 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal qty;
     /** 开票单价（万元/件） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal unitPrice;
     /** 税率（0-1） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal taxRate;
     /** 开票日期 yyyy-MM-dd */
     private String invoiceDate;
     /** 账期天数 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer termDays;
     /** pending/matched/diff/posted/returned/paid */
     private String status;
@@ -61,6 +66,7 @@ public class FePartnerInvoice implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long deptId;
     private String deptName;
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
     private String remark;
 

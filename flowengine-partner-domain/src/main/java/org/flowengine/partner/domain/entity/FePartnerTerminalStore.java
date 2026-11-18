@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -45,9 +46,11 @@ public class FePartnerTerminalStore implements Serializable {
     private String status;
 
     /** 已铺 SKU 数 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer coveredSkus;
 
     /** 目标 SKU 数 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer targetSkus;
 
     /** 已铺产品线 JSON 数组 */
@@ -63,6 +66,7 @@ public class FePartnerTerminalStore implements Serializable {
     /** 闭店原因（闭店必填，恢复营业清空） */
     private String closeReason;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     private String remark;

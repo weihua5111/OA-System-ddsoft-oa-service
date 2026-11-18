@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -36,6 +37,7 @@ public class FePartnerJointOpportunity implements Serializable {
     private String stage;
 
     /** 预计金额（万元） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal amount;
 
     /** 业务负责人姓名文本 */
@@ -54,6 +56,7 @@ public class FePartnerJointOpportunity implements Serializable {
 
     private String deptName;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     private String remark;

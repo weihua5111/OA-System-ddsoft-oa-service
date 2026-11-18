@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -32,10 +33,13 @@ public class FePartnerPosImport implements Serializable {
 
     private String fileName;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer totalRows;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer successRows;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer errorRows;
 
     /** partner_pos_import_status：pending / parsed / failed */
@@ -57,6 +61,7 @@ public class FePartnerPosImport implements Serializable {
 
     private String deptName;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     private String remark;

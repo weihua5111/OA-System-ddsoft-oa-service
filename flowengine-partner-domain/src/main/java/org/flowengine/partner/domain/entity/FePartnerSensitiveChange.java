@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -74,12 +75,14 @@ public class FePartnerSensitiveChange implements Serializable {
     private Boolean notifyOldContact;
 
     /** 冷静期（小时），期满后生效 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer coolingHours;
 
     /** 生效时间 yyyy-MM-dd HH:mm（冷静期满） */
     private String effectAt;
 
     /** 乐观锁版本号：新建置 1，修改必带 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     /** 驳回原因留痕（内部列，不进对外 DTO） */

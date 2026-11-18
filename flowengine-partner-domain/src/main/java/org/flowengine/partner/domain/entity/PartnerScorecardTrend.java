@@ -1,5 +1,8 @@
 package org.flowengine.partner.domain.entity;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
+
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -20,6 +23,7 @@ public class PartnerScorecardTrend implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 分差（本期 - 上期，保留 1 位小数） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal delta;
 
     /** 方向：up / flat / down */

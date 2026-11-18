@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -43,6 +44,7 @@ public class FePartnerAsn implements Serializable {
     /** in_transit/arrived/received/rejected */
     private String status;
     /** 实际收货数量 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal receivedQty;
     @JsonSerialize(using = ToStringSerializer.class)
     private Long ownerId;
@@ -50,6 +52,7 @@ public class FePartnerAsn implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long deptId;
     private String deptName;
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
     private String remark;
 

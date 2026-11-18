@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -58,6 +59,7 @@ public class FePartnerAuditPlan implements Serializable {
     private String status;
 
     /** 审核得分 0–100（完成必填） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal score;
 
     /** 审核结论（完成必填） */
@@ -67,6 +69,7 @@ public class FePartnerAuditPlan implements Serializable {
     private String cancelReason;
 
     /** 乐观锁版本号：新建置 1，修改必带 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     @JsonIgnore

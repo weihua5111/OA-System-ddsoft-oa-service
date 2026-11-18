@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -99,6 +100,7 @@ public class FePartnerScorecard implements Serializable {
     // ==================== 派生字段（服务层填充，不落库） ====================
 
     /** 加权总分（Σ 维度分×权重，保留 1 位小数） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal total;
 
     /** 绩效等级 A/B/C/D/E（阈值 A≥90 B≥80 C≥70 D≥60 E≥0） */
@@ -117,6 +119,7 @@ public class FePartnerScorecard implements Serializable {
     private Boolean scored;
 
     /** 乐观锁版本号：新建置 1，修改必带 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     @JsonIgnore

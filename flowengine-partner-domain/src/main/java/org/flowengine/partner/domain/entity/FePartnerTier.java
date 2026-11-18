@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -49,21 +50,25 @@ public class FePartnerTier implements Serializable {
     private String tierName;
 
     /** 年度采购额（万元），分层主轴之一 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal spendAmount;
 
     /** 供应风险评分 0~100，越高越危险，分层主轴之二 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer riskLevel;
 
     /** 治理强度：L1 事务化 / L2 常规 / L3 优选 / L4 战略 */
     private String governanceLevel;
 
     /** 复审周期（月） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer reviewCycle;
 
     /** 审批层级 */
     private String approvalLevel;
 
     /** 付款账期（天） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer paymentTerm;
 
     /** 是否纳入 QBR */
@@ -76,6 +81,7 @@ public class FePartnerTier implements Serializable {
     private String updatedAt;
 
     /** 乐观锁版本号：新建置 1，修改必带 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     /** 分层调整原因留痕（内部列，不进对外 DTO） */

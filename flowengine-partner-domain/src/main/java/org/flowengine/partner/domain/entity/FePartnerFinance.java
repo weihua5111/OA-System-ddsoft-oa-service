@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -39,18 +40,23 @@ public class FePartnerFinance implements Serializable {
     private String period;
 
     /** 总资产（万元） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal totalAssets;
 
     /** 总负债（万元） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal totalLiabilities;
 
     /** 经营活动现金流净额（万元） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal operatingCashFlow;
 
     /** 营业收入（万元） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal revenue;
 
     /** 净利润（万元） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal netProfit;
 
     /** 审计意见（中文枚举：无保留意见/带强调事项段/保留意见/无法表示意见/否定意见） */
@@ -65,15 +71,18 @@ public class FePartnerFinance implements Serializable {
     // ==================== 派生字段（服务层填充，不落库） ====================
 
     /** 资产负债率 0–1（总负债/总资产；总资产为 0 按 1） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal debtRatio;
 
     /** 净利率 0–1（净利润/营收；营收为 0 按 0） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal profitMargin;
 
     /** 财务健康等级：healthy/warn/risk */
     private String level;
 
     /** 财务维度自评分 0–100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer score;
 
     /** 风险/关注事项（每条可读结论，前端直接展示） */

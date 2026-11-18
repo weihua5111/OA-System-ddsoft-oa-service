@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -55,6 +56,7 @@ public class FePartnerAuthorization implements Serializable {
     private String validTo;
 
     /** 授信额度（万元） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal creditLimit;
 
     /** partner_auth_status 枚举：active / expired / suspended / terminated */
@@ -67,6 +69,7 @@ public class FePartnerAuthorization implements Serializable {
     private String terminateReason;
 
     /** 乐观锁版本号：新建置 1，修改必带 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     /** 业务更新人（demo updatedBy，映射 biz_updated_by） */

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -42,27 +43,34 @@ public class FePartnerEngagementMetric implements Serializable {
     private String period;
 
     /** 登录天数 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer loginDays;
 
     /** 档案完整度（0-100） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal profileCompleteness;
 
     /** 培训完成度（0-100） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal trainingCompletion;
 
     /** 资产下载次数 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer assetDownload;
 
     /** 平均响应时长（小时） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal responseHours;
 
     /** 参与度总分 0-100（可编辑；create 缺省按种子公式计算） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal activeScore;
 
     /** 健康度等级：excellent / good / watch / risk（阈值 80/62/45，可编辑） */
     private String level;
 
     /** 乐观锁版本号：新建置 1，修改必带 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     @JsonIgnore

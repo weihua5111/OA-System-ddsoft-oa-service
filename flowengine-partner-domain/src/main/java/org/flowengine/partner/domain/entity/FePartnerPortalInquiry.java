@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -46,9 +47,11 @@ public class FePartnerPortalInquiry implements Serializable {
     private String product;
 
     /** 询价数量（须 > 0） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer qty;
 
     /** 目标价（元/件，须 > 0） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal targetPrice;
 
     /** 询价备注 */
@@ -61,6 +64,7 @@ public class FePartnerPortalInquiry implements Serializable {
     private String createdAt;
 
     /** 平台报价（元/件，可空） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal quotedPrice;
 
     /** 报价日期 yyyy-MM-dd */
@@ -73,6 +77,7 @@ public class FePartnerPortalInquiry implements Serializable {
     private String quoteNote;
 
     /** 乐观锁版本号 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     @JsonIgnore

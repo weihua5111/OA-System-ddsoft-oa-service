@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -53,6 +54,7 @@ public class FePartner implements Serializable {
     private String legalPerson;
 
     /** 注册资本，单位万元 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal registerCapital;
 
     /** 成立日期，yyyy-MM-dd */
@@ -102,9 +104,11 @@ public class FePartner implements Serializable {
     private String lastFollowTime;
 
     /** 年度合作金额，单位万元 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal annualAmount;
 
     /** 风险评分 0~100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer riskScore;
 
     /**
@@ -115,6 +119,7 @@ public class FePartner implements Serializable {
     private String bankAccount;
 
     /** 乐观锁版本号：新建置 1，修改必带，不匹配报「数据已被其他会话修改，请刷新后重试」 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     private String remark;

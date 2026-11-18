@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -38,6 +39,7 @@ public class FePartnerSampleCheck implements Serializable {
     /** 规格型号 */
     private String spec;
     /** 送检数量（须≥1） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal quantity;
     /** 工艺说明（材质/工艺路线/关键参数） */
     private String processNote;
@@ -46,6 +48,7 @@ public class FePartnerSampleCheck implements Serializable {
     /** 送检日期 yyyy-MM-dd */
     private String submittedAt;
     /** 送检轮次：首次 1，不合格重新送检 +1 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer round;
     /** 上一轮记录 id（重新送检留痕） */
     @JsonSerialize(using = ToStringSerializer.class)
@@ -63,6 +66,7 @@ public class FePartnerSampleCheck implements Serializable {
     /** 不合格原因（不合格必填） */
     private String failReason;
     /** 验证评分 0-100（选填） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal score;
     /** 验收备注 */
     private String note;
@@ -79,6 +83,7 @@ public class FePartnerSampleCheck implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long deptId;
     private String deptName;
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
     private String remark;
 

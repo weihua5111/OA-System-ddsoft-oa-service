@@ -1,5 +1,8 @@
 package org.flowengine.partner.domain.entity;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
+
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -19,6 +22,7 @@ public class PartnerTicketSatisfaction implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 满意度评分 1–5 整数 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer score;
 
     /** 回访意见（低分必填原因，便于改进） */

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -37,15 +38,19 @@ public class FePartnerPriceItem implements Serializable {
     private String category;
 
     /** 标准价（目录价，层级最高） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal standardPrice;
 
     /** 渠道价（普通渠道提货价） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal channelPrice;
 
     /** 授权价（授权经销商最低价，层级最低） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal authPrice;
 
     /** 促销价：null＝无促销 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private BigDecimal promoPrice;
 
     /** 促销开始日 yyyy-MM-dd（可空） */
@@ -67,6 +72,7 @@ public class FePartnerPriceItem implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long policyId;
 
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     /** 业务更新人（demo updatedBy，映射 biz_updated_by） */

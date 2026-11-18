@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -43,6 +44,7 @@ public class FePartnerPortalEnrollment implements Serializable {
     private String status;
 
     /** 学习进度 0–100 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer progress;
 
     /** 报名日期 yyyy-MM-dd */
@@ -58,6 +60,7 @@ public class FePartnerPortalEnrollment implements Serializable {
     private String certValidTo;
 
     /** 乐观锁版本号 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     @JsonIgnore

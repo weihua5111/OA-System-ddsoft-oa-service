@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -43,9 +44,11 @@ public class FePartnerExamRecord implements Serializable {
     private Long enrollmentId;
 
     /** 考试分数 0–100 整数（≥80 通过） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer score;
 
     /** 第几次考试（同伙伴同课程累加，含首考，上限 3） */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer attempt;
 
     /** 考试日期 yyyy-MM-dd */
@@ -55,6 +58,7 @@ public class FePartnerExamRecord implements Serializable {
     private String examiner;
 
     /** 乐观锁版本号 */
+    @JsonSerialize(using = PartnerNumberSerializer.class)
     private Integer version;
 
     @JsonIgnore
