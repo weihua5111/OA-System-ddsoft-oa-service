@@ -52,6 +52,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.regex.Pattern;
 
 /**
  * 报表中心应用服务实现（B4-T1，六标准报表）。
@@ -93,6 +94,8 @@ public class ReportServiceImpl implements ReportService {
     private static final String FIELD_EXPORT = "报表导出";
     /** CSV BOM：Excel 直接打开 UTF-8 不乱码 */
     private static final String CSV_BOM = "\uFEFF";
+    /** 纯负数（-123/-1.5）不属公式，- 前缀防护豁免口径（BigDecimal.toPlainString 无科学计数法） */
+    private static final Pattern NEGATIVE_NUMBER = Pattern.compile("-\\d+(\\.\\d+)?");
 
     @Override
     public ReportVo report(String key, String month) {
@@ -263,7 +266,7 @@ public class ReportServiceImpl implements ReportService {
 
     /**
      * CSV 构建（前端 exportRows 口径：只投影声明列、null 落空串）：
-     * 首行列标题；含逗号/引号/换行的值双引号包裹转义（RFC 4180）。
+     * 首行列标题；公式注入前缀防护（OWASP）后含逗号/引号/换行的值双引号包裹转义（RFC 4180）。
      */
     private String csv(List<ReportRules.ColumnDef> columns, List<Map<String, Object>> rows) {
         StringBuilder sb = new StringBuilder(CSV_BOM);
@@ -283,7 +286,21 @@ public class ReportServiceImpl implements ReportService {
         return sb.toString();
     }
 
+    /**
+     * 单元格转义（R1 修复，CWE-1236 CSV 公式注入）：候选人 name/email/channel/tags 等
+     * 外部可控值以 =、+、@、\t、\r 开头（或 - 开头且非纯负数，如 -1+1 仍是 Excel 公式）
+     * 时 Excel 会当公式执行（外带数据/DDE）——先前置单引号 ' 中和（OWASP 口径），
+     * 再走 RFC 4180 引号转义。纯数字负数（如 -123、-1.5）不防护，正常数值落文件。
+     */
     private String csvCell(String v) {
+        if (!v.isEmpty()) {
+            char first = v.charAt(0);
+            boolean formula = first == '=' || first == '+' || first == '@' || first == '\t' || first == '\r'
+                    || (first == '-' && !NEGATIVE_NUMBER.matcher(v).matches());
+            if (formula) {
+                v = "'" + v;
+            }
+        }
         if (v.contains(",") || v.contains("\"") || v.contains("\n") || v.contains("\r")) {
             return "\"" + v.replace("\"", "\"\"") + "\"";
         }

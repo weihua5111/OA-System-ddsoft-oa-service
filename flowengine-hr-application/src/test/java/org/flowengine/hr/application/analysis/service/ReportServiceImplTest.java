@@ -240,4 +240,49 @@ class ReportServiceImplTest {
         assertEquals("", vo.getMonth(), "花名册无月轴，入参月忽略");
         assertTrue(vo.getMonths().isEmpty());
     }
+
+    @Test
+    void export_CSV公式注入_等号加号at减号表达式前置单引号() {
+        stubManageAll();
+        stubEmployees(emp(1, "20260001", "=1+1"), emp(2, "20260002", "+CMD('calc')"),
+                emp(3, "20260003", "@SUM(A1:A2)"), emp(4, "20260004", "-1+1"));
+        ReportExportVo vo = service().export("roster", null, "name");
+        String csv = vo.getContent();
+        assertTrue(csv.contains("\r\n'=1+1\r\n"), "= 开头前置 ' 中和（CWE-1236）");
+        assertTrue(csv.contains("\r\n'+CMD('calc')\r\n"), "+ 开头前置 '");
+        assertTrue(csv.contains("\r\n'@SUM(A1:A2)\r\n"), "@ 开头前置 '");
+        assertTrue(csv.contains("\r\n'-1+1\r\n"), "- 开头非纯负数（-1+1 仍是公式）前置 '");
+        assertFalse(csv.contains("\r\n=1+1"), "裸 = 单元格不得落文件");
+        assertFalse(csv.contains("\r\n+CMD"), "裸 + 单元格不得落文件");
+        assertFalse(csv.contains("\r\n@SUM"), "裸 @ 单元格不得落文件");
+        assertFalse(csv.contains("\r\n-1+1"), "裸 - 表达式单元格不得落文件");
+    }
+
+    @Test
+    void export_CSV公式注入_制表符回车前缀防护() {
+        stubManageAll();
+        stubEmployees(emp(1, "20260001", "\tTAB"), emp(2, "20260002", "\rCR"));
+        String csv = service().export("roster", null, "name").getContent();
+        assertTrue(csv.contains("\r\n'\tTAB\r\n"), "\\t 开头前置 '");
+        assertTrue(csv.contains("\r\n\"'\rCR\"\r\n"), "\\r 开头前置 ' 后再 RFC 4180 引号包裹");
+    }
+
+    @Test
+    void export_CSV纯数字负数不防护正常落() {
+        stubManageAll();
+        stubEmployees(emp(1, "20260001", "-123"), emp(2, "20260002", "-1.5"));
+        String csv = service().export("roster", null, "name").getContent();
+        assertTrue(csv.contains("\r\n-123\r\n"), "纯数字负数原样落文件");
+        assertTrue(csv.contains("\r\n-1.5\r\n"), "负小数原样落文件");
+        assertFalse(csv.contains("'-123"), "负数不得误加 ' 前缀");
+        assertFalse(csv.contains("'-1.5"));
+    }
+
+    @Test
+    void export_CSV公式含逗号_先防护再RFC4180转义() {
+        stubManageAll();
+        stubEmployees(emp(1, "20260001", "=1+1,2"));
+        String csv = service().export("roster", null, "name").getContent();
+        assertTrue(csv.contains("\r\n\"'=1+1,2\"\r\n"), "先前缀中和再引号包裹转义，两层不互斥");
+    }
 }

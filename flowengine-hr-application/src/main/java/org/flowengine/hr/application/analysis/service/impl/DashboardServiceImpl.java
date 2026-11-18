@@ -119,6 +119,8 @@ public class DashboardServiceImpl implements DashboardService {
                 .filter(h -> scope.inDept(h.getDeptId())).toList();
         DashboardRules.UtilizationResult utilization = DashboardRules.headcountUtilization(
                 new DashboardRules.UtilizationArgs(headcounts, scope.employees()));
+        // 考勤日明细全历史取回、attendanceAnomalyRate 按月过滤（非 SQL 只取当月）；
+        // 月范围聚合 SQL 下沉为 B4 后续待办（万人×历史月无界增长，见 AnalysisPages 类头）
         BigDecimal anomalyRate = DashboardRules.attendanceAnomalyRate(new DashboardRules.AnomalyArgs(
                 scope.byUser(all((n, s) -> attendanceDailyRepository.selectPage(n, s, null)),
                         HrAttendanceDaily::getUserId), month));
