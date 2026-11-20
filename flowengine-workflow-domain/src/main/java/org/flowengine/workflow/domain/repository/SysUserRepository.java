@@ -26,6 +26,14 @@ public interface SysUserRepository {
     SysUser findByUserId(Long userId);
 
     /**
+     * 20261121-chenweihua：查询用户的角色名称列表（工作名称表达式 {R} 占位符求值用）。
+     *
+     * @param userId 用户ID
+     * @return 角色名称列表；用户无角色或 userId 为 null 时返回空列表
+     */
+    List<String> findRoleNamesByUserId(Long userId);
+
+    /**
      * 根据一组用户 ID 批量查询用户信息。
      * <p>
      * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceQueryService 里的

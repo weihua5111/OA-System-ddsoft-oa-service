@@ -3,6 +3,7 @@ package org.flowengine.workflow.infrastructure.workflow.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkNameConfigPO;
 
@@ -70,4 +71,27 @@ public interface WorkNameConfigMapper extends BaseMapper<WorkNameConfigPO> {
                              @Param("autoNumberLength") Integer autoNumberLength,
                              @Param("workNameExpression") String workNameExpression,
                              @Param("maxNumber") Integer maxNumber);
+
+    /**
+     * 20261121-chenweihua：{N} 自动编号原子取号（工作名称表达式运行时求值用）。
+     * <p>
+     * 单条 {@code UPDATE ... RETURNING} 完成「取旧值 + 递增 + 写回」，并发发起时由
+     * PostgreSQL 行锁串行化，保证不重号；{@code GREATEST} 保证首个编号不低于
+     * {@code auto_begin_number}（配置把起始值调大后立即生效，无需手工改 max_number）。
+     * <p>
+     * 注意必须用 {@code @Select}：PgJDBC 下带 RETURNING 的语句只有走 executeQuery
+     * 才能拿到结果集（{@code @Update}/{@code @Insert} 只返回 update count，参见
+     * WorkflowModelMapper#insertReturningId 的教训注释）。
+     *
+     * @param procId 流程定义ID（模型主键，与配置表 proc_id 对应）
+     * @return 本次分配到的新编号；无配置行时返回 null
+     */
+    @Select("""
+        UPDATE fe_wf_work_name_config
+        SET max_number = GREATEST(COALESCE(max_number, 0), COALESCE(auto_begin_number, 1) - 1) + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE proc_id = #{procId}
+        RETURNING max_number
+        """)
+    Integer nextNumber(@Param("procId") String procId);
 }

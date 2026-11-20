@@ -36,4 +36,15 @@ public interface WorkNameConfigRepository {
      */
     int upsertWorkNameConfig(String procId, Integer autoBeginNumber, Integer autoNumberLength,
                              String workNameExpression, Integer maxNumber);
+
+    /**
+     * 20261121-chenweihua：{N} 自动编号原子取号。
+     * <p>
+     * 单条 SQL 递增 max_number 并返回新值（不低于 auto_begin_number），
+     * 并发发起不重号；必须与发起流程同事务，发起失败回滚时编号一并回滚。
+     *
+     * @param procId 流程定义 ID（模型主键）
+     * @return 本次分配到的新编号；无配置行时返回 null
+     */
+    Integer nextNumber(String procId);
 }

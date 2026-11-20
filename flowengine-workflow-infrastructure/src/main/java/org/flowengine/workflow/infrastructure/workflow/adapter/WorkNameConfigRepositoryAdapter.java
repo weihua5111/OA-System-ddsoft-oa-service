@@ -34,6 +34,14 @@ public class WorkNameConfigRepositoryAdapter implements WorkNameConfigRepository
                 procId, autoBeginNumber, autoNumberLength, workNameExpression, maxNumber);
     }
 
+    /**
+     * 20261121-chenweihua：{N} 原子取号，等价转发 Mapper 的 UPDATE ... RETURNING。
+     */
+    @Override
+    public Integer nextNumber(String procId) {
+        return workNameConfigMapper.nextNumber(procId);
+    }
+
     private static WorkNameConfig toDomain(WorkNameConfigPO po) {
         if (po == null) {
             return null;

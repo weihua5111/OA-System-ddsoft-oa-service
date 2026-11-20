@@ -62,6 +62,8 @@ public class ExternalUseService {
     private final WorkflowStartStepApplicationService workflowStartStepApplicationService;
     // 20260724-新增：L3 副作用（通知 / 抄送 / WebSocket 推送）异步化 —— 外部启动成功后发事件
     private final ApplicationEventPublisher applicationEventPublisher;
+    /** 20261121-chenweihua：工作名称表达式运行时求值（与内部发起链同口径） */
+    private final WorkNameEvaluationService workNameEvaluationService;
 
     public Map<String, Object> generateExternalLink(String procId, String loginName) {
         if (procId == null || procId.isBlank()) {
@@ -288,6 +290,9 @@ public class ExternalUseService {
             // Flowable 启动失败场景，assigneeUsers 填 starter 用于通知兜底
             assigneeUsers.add(loginName);
         }
+
+        // 20261121-chenweihua：求值工作名称表达式（外部渠道发起人为登录名，服务内按名反查用户）
+        workNameEvaluationService.applyOnStart(instInfo.getInstId(), loginName);
 
         // 20260724-新增：发布 InstanceStartedEvent 触发 L3 副作用。
         // 因为本方法本身在 @Transactional 里，publishEvent 会让监听器在事务 commit 之后异步消费。

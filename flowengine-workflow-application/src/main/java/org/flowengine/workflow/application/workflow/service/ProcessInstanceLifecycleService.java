@@ -56,6 +56,9 @@ public class ProcessInstanceLifecycleService {
      */
     private final ProcInfoMapper procInfoMapper;
 
+    /** 20261121-chenweihua：工作名称表达式运行时求值（「更多→名称」配置的表达式在发起时生效） */
+    private final WorkNameEvaluationService workNameEvaluationService;
+
     /**
      * 启动流程实例
      *
@@ -188,6 +191,11 @@ public class ProcessInstanceLifecycleService {
             log.warn("初始化第一个步骤失败: instId={}, error={}", instance.getId(), e.getMessage(), e);
             assigneeUsers.add(userId);
         }
+
+        // 20261121-chenweihua：求值工作名称表达式。必须在首步骤初始化之后：
+        // {FTN} 依赖 initStartStep 回填的 current_step_name。未配置表达式时内部直接返回，
+        // 实例名保持发起人标题；与发起同事务，求值失败整体回滚，{N} 编号不产生空号。
+        workNameEvaluationService.applyOnStart(instance.getId(), userId);
 
         // 发布启动事件
         try {

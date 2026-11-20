@@ -3,6 +3,7 @@ package org.flowengine.workflow.infrastructure.adapter;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
+import org.flowengine.workflow.infrastructure.sys.mapper.SysRoleMapper;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.springframework.stereotype.Component;
@@ -25,10 +26,25 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
 
     private final SysUserMapper sysUserMapper;
 
+    /** 20261121-chenweihua：{R} 角色名求值需要联查 sys_role，复用同域 SysRoleMapper */
+    private final SysRoleMapper sysRoleMapper;
+
     @Override
     public SysUser findByUserId(Long userId) {
         SysUserPO po = sysUserMapper.selectByUserId(userId);
         return po == null ? null : toDomain(po);
+    }
+
+    /**
+     * 20261121-chenweihua：查询用户角色名称列表，等价转发 SysRoleMapper 自定义 SQL。
+     */
+    @Override
+    public List<String> findRoleNamesByUserId(Long userId) {
+        if (userId == null) {
+            return List.of();
+        }
+        List<String> names = sysRoleMapper.selectRoleNamesByUserId(userId);
+        return names == null ? List.of() : names;
     }
 
     /**
