@@ -1,6 +1,7 @@
 package org.flowengine.notice.domain.repository.sys.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.infrastructure.notice.mapper.FlowEngineSysNoticeMapper;
 import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
@@ -9,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -62,8 +64,20 @@ public class SysNoticeRepositoryImpl implements SysNoticeRepository {
     }
 
     @Override
-    public List<Map<String, Object>> findPcTotalNoticeList(String userId, String optionType, String readFlag) {
-        return noticeMapper.findPcTotalNoticeList(userId, optionType, readFlag);
+    public Map<String, Object> findPcTotalNoticeList(String userId, String optionType, String readFlag,
+            String moduleCode, String functionCode, String content, Integer pageNo, Integer pageSize) {
+        // 20261121-chenweihua：改用 MyBatis-Plus 物理分页（PaginationInnerInterceptor 已注册），
+        // Page 作为 mapper 首参触发 COUNT + LIMIT，总数回填 page.getTotal()，避免整表拉回内存；
+        // 返回 {data, totalCount} 供前端分页组件与各 tab 未读角标使用。
+        Page<Map<String, Object>> page = new Page<>(
+                (pageNo == null || pageNo < 1) ? 1 : pageNo,
+                (pageSize == null || pageSize < 1) ? 10 : pageSize);
+        List<Map<String, Object>> records = noticeMapper.findPcTotalNoticeList(
+                page, userId, optionType, readFlag, moduleCode, functionCode, content);
+        Map<String, Object> result = new LinkedHashMap<>(4);
+        result.put("data", records);
+        result.put("totalCount", page.getTotal());
+        return result;
     }
 
     @Override

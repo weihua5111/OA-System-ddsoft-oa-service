@@ -298,13 +298,16 @@ public class SysNoticeController {
     }
 
     @PostMapping("/findPcTotalNoticeList")
-    public R<List<Map<String, Object>>> findPcTotalNoticeList(@RequestBody NoticeRequest req) {
+    public R<Map<String, Object>> findPcTotalNoticeList(@RequestBody NoticeRequest req) {
         try {
             if (req.getOptionType() == null || req.getOptionType().isBlank()) {
                 return R.fail("optionType不能为空");
             }
             String uid = LoginHelper.getUserIdStr();
-            return R.ok(noticeService.findPcTotalNoticeList(uid, req.getOptionType(), req.getReadFlag()));
+            // 20261121-chenweihua：透传 moduleCode/functionCode/content/pageNo/pageSize（此前被丢弃，
+            // 导致通知页各 tab 过滤与分页失效）；返回 {data: 当前页, totalCount: 总数}
+            return R.ok(noticeService.findPcTotalNoticeList(uid, req.getOptionType(), req.getReadFlag(),
+                    req.getModuleCode(), req.getFunctionCode(), req.getContent(), req.getPageNo(), req.getPageSize()));
         } catch (ServiceException e) {
             log.error("[SysNotice] 查询PC消息失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
             return R.fail("查询失败: " + e.getMessage());

@@ -261,7 +261,10 @@ public class NotificationApplicationService implements ApplicationContextAware {
                 payload.put("eventType", eventTypeCode);
                 payload.put("eventName", eventName);
                 payload.put("level", level.getCode()); // 新增：前端按此映射弹窗颜色
-                payload.put("targetUrl", "/workflow/workflow/mine/detail/" + instId);
+                // 20261121-chenweihua：修复跳转路由——/workflow/workflow/mine/detail 在前端不存在（点击 404）。
+                // 真实路由为 /workflow/form-detail/:instanceId/:definitionId(.*)，definitionId 可空但必须保留尾斜杠；
+                // detail.vue 按后端 funList 自动区分"办理流程/查看详情"（已办过的人点进去就是查看）。
+                payload.put("targetUrl", "/workflow/form-detail/" + instId + "/");
                 payload.put("time", java.time.LocalDateTime.now().toString());
                 String json = JSON.writeValueAsString(payload);
                 org.flowengine.common.websocket.utils.WebSocketUtils.sendMessage(sessionKey, json);
@@ -324,7 +327,8 @@ public class NotificationApplicationService implements ApplicationContextAware {
             imPayload.put("eventType", eventTypeCode);
             imPayload.put("eventName", eventName);
             imPayload.put("level", level.getCode());
-            imPayload.put("targetUrl", "/workflow/workflow/mine/detail/" + instId);
+            // 20261121-chenweihua：同上，改为真实存在的流程详情路由（保留尾斜杠）
+            imPayload.put("targetUrl", "/workflow/form-detail/" + instId + "/");
             imPayload.put("time", java.time.LocalDateTime.now().toString());
             String imContent = JSON.writeValueAsString(imPayload);
             // 反射调用 pushMessageToQueue(String userId, String msgId, String content)
@@ -365,7 +369,8 @@ public class NotificationApplicationService implements ApplicationContextAware {
             String functionCode = eventType == NotifyEventType.WORKFLOW_TODO ? "201" : "204";
             java.lang.reflect.Method m = bridgeClass.getMethod("sendWorkflowNotice",
                     String.class, String.class, String.class, String.class);
-            m.invoke(bridge, userId, title, "/workflow/workflow/mine/detail/" + instId, functionCode);
+            // 20261121-chenweihua：contentUrl 改为真实流程详情路由（保留尾斜杠），通知中心点消息才能跳转
+            m.invoke(bridge, userId, title, "/workflow/form-detail/" + instId + "/", functionCode);
         } catch (ClassNotFoundException cnfe) {
             log.debug("[通知] 内部消息/IM助手跳过（flowengine-im-application 未引入）: userId={}", userId);
         } catch (Throwable t) {
@@ -538,7 +543,8 @@ public class NotificationApplicationService implements ApplicationContextAware {
         item.put("read", READ.equals(po.getReadStatus()));
         item.put("sendTime", po.getSendTime());
         item.put("createTime", po.getCreateTime());
-        item.put("targetUrl", po.getInstId() == null ? null : "/workflow/workflow/mine/detail/" + po.getInstId());
+        // 20261121-chenweihua：站内列表 targetUrl 同步改为真实流程详情路由（保留尾斜杠）
+        item.put("targetUrl", po.getInstId() == null ? null : "/workflow/form-detail/" + po.getInstId() + "/");
         return item;
     }
 }

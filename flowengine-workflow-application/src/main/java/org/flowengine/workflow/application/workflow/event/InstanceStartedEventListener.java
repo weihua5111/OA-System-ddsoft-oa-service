@@ -99,8 +99,13 @@ public class InstanceStartedEventListener {
         String processName = (instInfo != null && instInfo.getName() != null && !instInfo.getName().isBlank())
                 ? instInfo.getName()
                 : event.getFirstStepName();
+        // 20261121-chenweihua：事件未携带首步骤名（firstStepName 为 null）时兜底用实例当前步骤名，
+        // 避免新建流程的待办通知文案出现"当前节点:null"。
+        String stepName = (event.getFirstStepName() != null && !event.getFirstStepName().isBlank())
+                ? event.getFirstStepName()
+                : (instInfo != null ? instInfo.getCurrentStepName() : null);
         String title = "您有一条【" + processName + "】业务需要办理";
-        String content = "当前节点:" + event.getFirstStepName() + ",请尽快处理";
+        String content = "当前节点:" + stepName + ",请尽快处理";
 
         for (String userId : assignees) {
             if (userId == null || userId.isBlank()) {
@@ -113,7 +118,7 @@ public class InstanceStartedEventListener {
             try {
                 // sendTodoNotification 内部已自带"写 fe_wf_subscribe_notify + WebSocket 推送"
                 notificationApplicationService.sendTodoNotification(
-                        userId, event.getInstId(), processName, event.getFirstStepName(), title, content);
+                        userId, event.getInstId(), processName, stepName, title, content);
             } catch (Exception ex) {
                 // 单条失败不影响其他用户；记 warn，由监控告警补发
                 log.error("[L3] 发待办通知失败: instId={}, userId={}, err={}",

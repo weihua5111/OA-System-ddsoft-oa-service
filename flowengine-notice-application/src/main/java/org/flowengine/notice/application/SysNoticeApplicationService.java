@@ -120,8 +120,11 @@ public class SysNoticeApplicationService {
         return noticeRepository.findUnreadCountList(userId, optionType);
     }
 
-    public List<Map<String, Object>> findPcTotalNoticeList(String userId, String optionType, String readFlag) {
-        return noticeRepository.findPcTotalNoticeList(userId, optionType, readFlag);
+    // 20261121-chenweihua：透传模块/功能/内容过滤与分页参数，返回 {data, totalCount}
+    public Map<String, Object> findPcTotalNoticeList(String userId, String optionType, String readFlag,
+            String moduleCode, String functionCode, String content, Integer pageNo, Integer pageSize) {
+        return noticeRepository.findPcTotalNoticeList(userId, optionType, readFlag,
+                moduleCode, functionCode, content, pageNo, pageSize);
     }
 
     public List<Map<String, Object>> findNoticeAssemblyList(String userId, String toUserId,

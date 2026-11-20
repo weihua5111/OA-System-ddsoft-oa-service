@@ -46,9 +46,12 @@ public interface SysNoticeRepository {
     List<Map<String, Object>> findTotalNoticeList(String userId, String optionType);
 
     /**
-     * PC 首页消息列表（readFlag 过滤）
+     * PC 首页消息列表（readFlag/模块/功能/内容过滤 + 物理分页）。
+     * <p>20261121-chenweihua：返回 {data: 当前页记录, totalCount: 总条数}；
+     * domain 层不引入 MyBatis-Plus 类型，分页对象在 infrastructure 实现内构建。</p>
      */
-    List<Map<String, Object>> findPcTotalNoticeList(String userId, String optionType, String readFlag);
+    Map<String, Object> findPcTotalNoticeList(String userId, String optionType, String readFlag,
+            String moduleCode, String functionCode, String content, Integer pageNo, Integer pageSize);
 
     /**
      * 组合查询消息
