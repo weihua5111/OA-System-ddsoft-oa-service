@@ -26,6 +26,9 @@
             <groupId>org.graalvm.js</groupId>
             <artifactId>js</artifactId>
             <version>${graaljs.version}</version>
+            <!-- 20261121-chenweihua：js 自 23.1 起是 packaging=pom 的聚合构件（传递引入
+                 js-language/truffle-runtime），不存在 jar；不声明 type=pom 会解析失败 -->
+            <type>pom</type>
             <scope>runtime</scope>
         </dependency>
 
