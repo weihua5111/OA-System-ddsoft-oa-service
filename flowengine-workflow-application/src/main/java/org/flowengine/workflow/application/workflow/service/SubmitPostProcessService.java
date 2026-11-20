@@ -584,15 +584,14 @@ public class SubmitPostProcessService {
         List<String> sponsorUsers = new ArrayList<>();
         List<String> participantUsers = new ArrayList<>();
 
-        // 优先使用提交时前端传的 participants / sponsor 参数
+        // 优先使用提交时传入的 participants / sponsor（页面弹框选择 / 接口参数 / 自动规则）
         // 非代表分支不采纳前端传入的人员：那只对应前端实际选择的那一步
         if (useFrontendSelection) {
+            // 20261121-chenweihua：移除 SEC-23-01「审批人必须落在步骤配置范围内」的硬校验。
+            // 产品需求明确：步骤配置的主办人/经办人/抄送人只是预设（供提交弹框回显、未传人时兜底），
+            // 提交时最终确定的人员（弹框追加/删除/重选、接口设置、自动规则）才是目标步骤的最终人员，
+            // 服务端直接采信，不再以「不在配置范围内」为由拒绝提交。
             extractParticipantsFromVariables(variables, sponsorUsers, participantUsers);
-            // 20261018-安全加固（SEC-23-01）：客户端传值必须先过「是否属于本步骤配置的审批人」校验。
-            // 原实现直接采信客户端值，服务端解析仅在客户端一个字段都没传时才兜底跑——
-            // 正常提交反而走不到它，等于下一节点审批人由请求参数决定。
-            verifyApproversAgainstStepSetting(instId, instInfo, nextStepId, userId, starterId,
-                    sponsorUsers, participantUsers);
         }
 
         // 如果前端没传，再尝试从 StepSetting 解析
@@ -1266,65 +1265,6 @@ public class SubmitPostProcessService {
                     }
                 }
             }
-        }
-    }
-
-    /**
-     * 校验客户端传入的审批人是否落在该步骤配置的审批人集合内。
-     *
-     * <p>20261018-安全加固（SEC-23-01）：原实现对前端传入的 participants / sponsor 直接采信，
-     * 只做逗号切分，不校验是否属于本步骤配置的审批人。攻击者只要是当前节点的合法办理人，
-     * 即可提交时把 participants 改成自己，服务端随即把自己写为下一节点待办人 → 任意节点自批。</p>
-     *
-     * <p>判定基准与兜底路径同源（{@link #resolveNextStepUsersFromSetting}），因此口径一致。
-     * 关于「会不会打断运行时选人节点」：本解析器的 userGroup 取值为 user（指定人）/ flowStarter /
-     * 部门角色上级等，<b>user=user 时审批人来自步骤配置的 userList，是确定的</b>，
-     * 不存在需要放行任意客户端值的节点类型。若产品确实需要运行时选人，
-     * 应新增受控节点类型并在服务端做白名单校验，而不是放开任意客户端传值。</p>
-     *
-     * <p>sponsor 与 participant 合并成一个「可办理人池」校验：本条要防的是
-     * 「把不在本步骤配置里的人塞进待办」，而不是「必须与配置的主办/经办角色槽位一一对应」，
-     * 后者会打断前端正常互换主办/经办的用法。</p>
-     *
-     * @throws WorkflowBusinessException 指定的人不属于该步骤配置的审批人范围
-     */
-    private void verifyApproversAgainstStepSetting(String instId, InstInfoPO instInfo, String stepId,
-                                                   String currentUserId, String starterId,
-                                                   List<String> sponsorUsers, List<String> participantUsers) {
-        if (sponsorUsers.isEmpty() && participantUsers.isEmpty()) {
-            // 客户端未指定，交给兜底路径按流程定义解析，无需校验
-            return;
-        }
-        List<String> allowedSponsors = new ArrayList<>();
-        List<String> allowedParticipants = new ArrayList<>();
-        // 解析失败会抛 STEP_HAS_NO_APPROVER / 实例版本缺失——这与「客户端没传人」时的行为一致，
-        // 不额外降级放行客户端传值，否则等于把这个洞原样留着。
-        resolveNextStepUsersFromSetting(instId, instInfo, stepId, currentUserId, starterId,
-                allowedSponsors, allowedParticipants);
-
-        Set<String> allowed = new HashSet<>(allowedSponsors);
-        allowed.addAll(allowedParticipants);
-        if (allowed.isEmpty()) {
-            log.warn("[提交后处理] 步骤配置解析出空审批人集合，拦截客户端传值: instId={}, stepId={}",
-                    instId, stepId);
-            throw WorkflowBusinessException.stepHasNoApprover(stepId);
-        }
-
-        List<String> violations = new ArrayList<>();
-        for (String u : sponsorUsers) {
-            if (!allowed.contains(u)) {
-                violations.add(u);
-            }
-        }
-        for (String u : participantUsers) {
-            if (!allowed.contains(u)) {
-                violations.add(u);
-            }
-        }
-        if (!violations.isEmpty()) {
-            log.warn("[提交后处理] 审批人越权拦截: instId={}, stepId={}, 请求指定={}, 步骤允许={}",
-                    instId, stepId, violations, allowed);
-            throw WorkflowBusinessException.approverNotInStepConfig(stepId, violations);
         }
     }
 
