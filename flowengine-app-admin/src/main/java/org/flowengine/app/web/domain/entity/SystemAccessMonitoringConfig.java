@@ -28,6 +28,9 @@ public class SystemAccessMonitoringConfig implements Serializable {
 
     private Integer enabled;
 
+    /** 20261120-chenweihua：映射 is_default 列（迁移 V20261120_02 已补列）——默认行(1)与表格行(0)分行存储，缺该映射无法按行类型读写/过滤 */
+    private Integer isDefault;
+
     private String monitoringKeywords;
     private Integer contentFiltering;
     private Integer contentMonitoring;

@@ -39,6 +39,9 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
     @Override
     public boolean update(SystemContextmenuConfigBo bo) {
         if (bo.getId() == null) return false;
+        // 20261120-chenweihua：全局默认行(is_default=1)只能走 save-or-update 按 is_default=1 upsert，
+        // 表格行的 update 端点不得改到它，否则默认表单与表格配置又会互相覆盖
+        if (isDefaultRow(bo.getId())) return false;
         SystemContextmenuConfig entity = convertToEntity(bo);
         entity.setUpdateUser(LoginHelper.getUserIdStr());
         return baseMapper.updateById(entity) > 0;
@@ -46,6 +49,8 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
 
     @Override
     public boolean delete(Long id) {
+        // 20261120-chenweihua：默认行不在表格里展示，也不允许经表格删除端点删掉（删了全员默认配置就丢了）
+        if (isDefaultRow(id)) return false;
         return baseMapper.deleteById(id) > 0;
     }
 
@@ -60,6 +65,8 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
         if (StringUtils.hasText(bo.getName())) {
             wrapper.like(SystemContextmenuConfig::getName, bo.getName());
         }
+        // 20261120-chenweihua：表格只展示按用户/部门/角色生效的配置行，全局默认行归「当前默认右键菜单设置」表单管
+        excludeDefaultRow(wrapper);
         wrapper.orderByDesc(SystemContextmenuConfig::getCreateTime);
         return convertToVoList(baseMapper.selectList(wrapper));
     }
@@ -70,13 +77,17 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
         // effective_user 精确等于当前登录用户 id 的那一行 =「我自己改过的那一行」。
         // 必须优先于部门/角色匹配行与全局行，否则个人覆盖会被全局行盖掉，
         // 表现为「改了没生效、换台电脑又变回去」。
-        // 口径与 get-current / saveOrUpdateForCurrentUser 一致（id 最大的一行）。
+        // 20261120-chenweihua：个人实时保存已取消，这类行现在来自管理员建的表格配置
+        //（含存量迁移保留的历史个人行），只匹配 is_default=0 的表格行。
         SystemContextmenuConfig personal = findPersonalOverride();
         if (personal != null) {
             return convertToVo(personal);
         }
         LambdaQueryWrapper<SystemContextmenuConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SystemContextmenuConfig::getEnabled, 1);
+        // 20261120-chenweihua：get-matched 只匹配表格配置行；全局默认行由 get-current 单独返回，
+        // 客户端把两者逐字段合并（表格优先），这里混入默认行会让合并失去意义
+        excludeDefaultRow(wrapper);
         // 作用域条件按实传参数动态拼接：原实现三个 or() 为无条件调用，
         // 任一参数缺省时拼出「AND (like ? OR )」悬空语法，SQL 直接报错
         if (StringUtils.hasText(userId) || StringUtils.hasText(deptId) || StringUtils.hasText(roleId)) {
@@ -129,57 +140,46 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
 
     @Override
     public boolean saveOrUpdateForCurrentUser(SystemContextmenuConfigBo bo) {
-        Long userId = LoginHelper.getUserId();
-        LambdaQueryWrapper<SystemContextmenuConfig> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SystemContextmenuConfig::getEffectiveUser, String.valueOf(userId));
-        wrapper.eq(SystemContextmenuConfig::getEnabled, 1);
-        // 20261020-chenweihua 确定性选行：同用户存在多行 enabled=1 重复行时，
-        // selectOne 不带 LIMIT 会直接抛 TooManyResultsException，整个保存接口 500。
-        // 统一取 id 最大（最新）一行，并与 get-current 选行口径一致，保证读写命中同一行。
-        wrapper.orderByDesc(SystemContextmenuConfig::getId);
-        wrapper.last("LIMIT 1");
-        SystemContextmenuConfig existing = baseMapper.selectOne(wrapper);
-
-        if (existing != null) {
-            copyBoToEntity(bo, existing);
-            existing.setUpdateUser(String.valueOf(userId));
-            return baseMapper.updateById(existing) > 0;
-        } else {
-            SystemContextmenuConfig entity = new SystemContextmenuConfig();
-            copyBoToEntity(bo, entity);
-            entity.setEffectiveUser(String.valueOf(userId));
-            entity.setEnabled(1);
-            entity.setTenantId(StringUtils.hasText(LoginHelper.getTenantId()) ? Long.valueOf(LoginHelper.getTenantId()) : null);
-            entity.setCreateUser(String.valueOf(userId));
-            // 20261020-chenweihua-name 列是 NOT NULL，而客户端的「实时保存」不一定带 name
-            //（实测水印的 save-or-update 请求体里就没有 name）。服务端不兜底的话，
-            // insert 直接违反非空约束 ⇒ 整个接口 500 —— 而这只在用户**第一次**保存
-            // 个人配置（还没有个人行、走 insert 分支）时暴露，第二次起走 update 分支
-            // 反而「正常」，极易被当成偶发问题。
-            // 与 NewtabPageSettingsServiceImpl 的既有处理保持一致。
-            if (!StringUtils.hasText(entity.getName())) {
-                entity.setName("个人右键菜单配置");
-            }
-            return baseMapper.insert(entity) > 0;
+        // 20261120-chenweihua：语义变更——本端点保存「全局默认配置」（设置页「当前默认右键菜单设置」表单），
+        // 不再按登录用户写个人行。默认与表格配置分行存储：默认行 is_default=1（每模块至多一行），
+        // 表格行 is_default=0 按用户/部门/角色生效；生效值=默认+匹配表格行逐字段合并（表格优先，客户端合并）。
+        // 管理员门禁在 Controller 层，普通用户改不了全局默认。
+        SystemContextmenuConfig existing = findDefaultRow();
+        if (existing == null) {
+            existing = new SystemContextmenuConfig();
+            existing.setTenantId(StringUtils.hasText(LoginHelper.getTenantId()) ? Long.valueOf(LoginHelper.getTenantId()) : null);
+            existing.setCreateUser(LoginHelper.getUserIdStr());
         }
+        copyBoToEntity(bo, existing);
+        // 20261120-chenweihua：默认行的归属字段是服务端固定值，不接受客户端覆盖——
+        // scope 非空会被 get-matched 当表格行匹配，enabled=0 会让默认行从 get-current 消失，
+        // is_default 被改掉则下次保存查不到本行又插一条，默认行会越堆越多
+        existing.setIsDefault(1);
+        existing.setEffectiveUser("");
+        existing.setEffectiveDepartment("");
+        existing.setEffectiveRole("");
+        existing.setEnabled(1);
+        // name 列 NOT NULL，客户端实时保存不一定带 name，服务端兜底防 insert 500
+        if (!StringUtils.hasText(existing.getName())) {
+            existing.setName("默认右键菜单配置");
+        }
+        if (existing.getId() != null) {
+            existing.setUpdateUser(LoginHelper.getUserIdStr());
+            return baseMapper.updateById(existing) > 0;
+        }
+        return baseMapper.insert(existing) > 0;
     }
 
     @Override
     public SystemContextmenuConfigVo getCurrent() {
-        Long userId = LoginHelper.getUserId();
-        LambdaQueryWrapper<SystemContextmenuConfig> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SystemContextmenuConfig::getEffectiveUser, String.valueOf(userId));
-        wrapper.eq(SystemContextmenuConfig::getEnabled, 1);
-        // 20261020-chenweihua 与 save-or-update 完全同口径（effective_user+enabled=1+id 最大），
-        // 两端点必须命中同一行，否则「保存到 A 行、读取 B 行」跨设备不同步
-        wrapper.orderByDesc(SystemContextmenuConfig::getId);
-        wrapper.last("LIMIT 1");
-        return convertToVo(baseMapper.selectOne(wrapper));
+        // 20261120-chenweihua：与 save-or-update 读写同口径——返回全局默认行(is_default=1)。
+        // 尚无默认行时返回 null，客户端回退内置默认值；管理员首次保存默认表单时 insert。
+        return convertToVo(findDefaultRow());
     }
 
     /**
-     * 20261020-chenweihua-查「我自己的那一行」（effective_user 精确等于当前登录用户 id）。
-     * 与 get-current / saveOrUpdateForCurrentUser 同一口径（id 最大的一行），读写命中同一行。
+     * 20261020-chenweihua-查「指定到我的表格行」（effective_user 精确等于当前登录用户 id，id 最大的一行）。
+     * 20261120-chenweihua：只匹配 is_default=0 的表格行，默认行归 get-current。
      */
     private SystemContextmenuConfig findPersonalOverride() {
         String currentUserId = LoginHelper.getUserIdStr();
@@ -189,6 +189,8 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
         LambdaQueryWrapper<SystemContextmenuConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SystemContextmenuConfig::getEffectiveUser, currentUserId);
         wrapper.eq(SystemContextmenuConfig::getEnabled, 1);
+        // 20261120-chenweihua：只匹配表格配置行，默认行归 get-current
+        excludeDefaultRow(wrapper);
         wrapper.orderByDesc(SystemContextmenuConfig::getId);
         wrapper.last("LIMIT 1");
         return baseMapper.selectOne(wrapper);
@@ -208,9 +210,38 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
         wrapper.and(w -> w.isNull(SystemContextmenuConfig::getEffectiveRole)
                 .or().eq(SystemContextmenuConfig::getEffectiveRole, ""));
         wrapper.eq(SystemContextmenuConfig::getEnabled, 1);
+        // 20261120-chenweihua：这里兜底的是「三 scope 全空的表格行」（历史全局表格配置），
+        // 必须排除 is_default=1 的默认表单行，否则默认行会经 get-matched 二次下发、合并优先级错乱
+        excludeDefaultRow(wrapper);
         wrapper.orderByDesc(SystemContextmenuConfig::getId);
         wrapper.last("LIMIT 1");
         return baseMapper.selectOne(wrapper);
+    }
+
+    /**
+     * 20261120-chenweihua：查全局默认行（is_default=1，每模块至多一行；
+     * 历史脏数据若有多行取 id 最大，保证 get-current 与 save-or-update 读写命中同一行）。
+     */
+    private SystemContextmenuConfig findDefaultRow() {
+        LambdaQueryWrapper<SystemContextmenuConfig> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SystemContextmenuConfig::getIsDefault, 1);
+        wrapper.orderByDesc(SystemContextmenuConfig::getId);
+        wrapper.last("LIMIT 1");
+        return baseMapper.selectOne(wrapper);
+    }
+
+    /** 20261120-chenweihua：判断指定 id 是否全局默认行（update/delete 的守卫） */
+    private boolean isDefaultRow(Long id) {
+        SystemContextmenuConfig entity = baseMapper.selectById(id);
+        return entity != null && Integer.valueOf(1).equals(entity.getIsDefault());
+    }
+
+    /**
+     * 20261120-chenweihua：查询条件排除全局默认行。存量行 is_default 可能为 NULL，
+     * SQL 里 NULL<>1 结果是 NULL 会把存量行一并误排除，必须写成 IS NULL OR <>1。
+     */
+    private void excludeDefaultRow(LambdaQueryWrapper<SystemContextmenuConfig> wrapper) {
+        wrapper.and(w -> w.isNull(SystemContextmenuConfig::getIsDefault).or().ne(SystemContextmenuConfig::getIsDefault, 1));
     }
 
     private SystemContextmenuConfig convertToEntity(SystemContextmenuConfigBo bo) {
@@ -221,6 +252,9 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
         entity.setEffectiveDepartment(bo.getEffectiveDepartment());
         entity.setEffectiveRole(bo.getEffectiveRole());
         entity.setEnabled(bo.getEnabled());
+        // 20261120-chenweihua：create/update 只产出表格行，is_default 不接受客户端传值，
+        // 否则客户端可伪造默认行或把表格行标成默认行，破坏「每模块至多一行默认」的约束
+        entity.setIsDefault(0);
         entity.setCustomContextMenu(bo.getCustomContextMenu());
         entity.setContextMenuItems(bo.getContextMenuItems() != null ? JsonUtils.toJsonString(bo.getContextMenuItems()) : null);
         entity.setCustomContextMenuItems(bo.getCustomContextMenuItems() != null ? JsonUtils.toJsonString(bo.getCustomContextMenuItems()) : null);
@@ -234,6 +268,7 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
         entity.setEffectiveDepartment(bo.getEffectiveDepartment());
         entity.setEffectiveRole(bo.getEffectiveRole());
         entity.setEnabled(bo.getEnabled());
+        // 20261120-chenweihua：is_default 由调用方按行类型强制赋值（默认行=1），不接受客户端覆盖
         entity.setCustomContextMenu(bo.getCustomContextMenu());
         entity.setContextMenuItems(bo.getContextMenuItems() != null ? JsonUtils.toJsonString(bo.getContextMenuItems()) : null);
         entity.setCustomContextMenuItems(bo.getCustomContextMenuItems() != null ? JsonUtils.toJsonString(bo.getCustomContextMenuItems()) : null);

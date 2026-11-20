@@ -99,30 +99,24 @@ public class SystemBlacklistWhitelistConfigController {
         return R.ok(blacklistWhitelistConfigService.getMatched(currentUser, currentDepartment, currentRole));
     }
 
-    /**
-     * 保存或更新当前用户的黑白名单配置（个人覆盖）。
-     *
-     * 20261020-chenweihua-补齐本端点：service 层早有 saveOrUpdateForCurrentUser/getCurrent，
-     * 但 Controller 从未暴露，桌面端客户端因此没有「按用户写个人覆盖」的入口，
-     * 用户改黑白名单只落在本机 localStorage，换电脑即失效。
-     * 这里不加管理员门禁——写的是自己的那一行，归属由服务端按登录用户强制。
-     */
+    // 20261120-chenweihua：save-or-update / get-current 语义变更为「全局默认配置」的写/读
+    //（设置页「当前默认黑白名单设置」表单），不再按登录用户读写个人行；
+    // 个人差异由管理员建表格配置（is_default=0）按用户/部门/角色生效，客户端合并时表格优先。
     @SaCheckLogin
     @PostMapping("/save-or-update")
-    @Operation(summary = "保存或更新当前用户的黑白名单配置")
+    @Operation(summary = "保存全局默认黑白名单配置")
     public R<Void> saveOrUpdate(@RequestBody SystemBlacklistWhitelistConfigBo bo) {
+        // 20261120-chenweihua：全局默认对所有人共享，只允许管理员修改（普通用户表单只读），
+        // 与 create/update/delete 同一门禁口径
+        if (!isAdminOperator()) {
+            return R.fail("无权限保存全局默认配置");
+        }
         return blacklistWhitelistConfigService.saveOrUpdateForCurrentUser(bo) ? R.ok() : R.fail("保存失败");
     }
 
-    /**
-     * 获取当前用户的黑白名单配置（个人覆盖）。
-     *
-     * 20261020-chenweihua-与 save-or-update 同口径选行（effective_user=登录用户 + enabled=1），
-     * 保证读写命中同一行，否则「保存到 A 行、读取 B 行」跨设备不同步。
-     */
     @SaCheckLogin
     @GetMapping("/get-current")
-    @Operation(summary = "获取当前用户的黑白名单配置")
+    @Operation(summary = "获取全局默认黑白名单配置")
     public R<SystemBlacklistWhitelistConfigVo> getCurrent() {
         return R.ok(blacklistWhitelistConfigService.getCurrent());
     }
