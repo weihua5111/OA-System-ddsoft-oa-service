@@ -261,6 +261,13 @@ public class NotificationApplicationService implements ApplicationContextAware {
         } catch (Throwable ex) {
             log.warn("[通知] WebSocket 推送失败（不阻断主流程）: userId={}, err={}", userId, ex.getMessage());
         }
+        // 2.5) 20261121-chenweihua：待办/抄送额外投递到「内部消息中心(fe_oa_notice) + IM 助手好友消息」。
+        // 原因：顶栏铃铛列表与 /notification/notification 通知页只读 fe_oa_notice，IM 会话只读 im_message；
+        // 上面 1)2) 写的 fe_wf_subscribe_notify + WS 推送只在实时下拉里出现，刷新即丢，三处接收点收不到。
+        // 反射调桥避免 workflow 模块硬依赖 IM/notice 模块（与 pushToIm 同一可选依赖模式）。
+        if (eventType == NotifyEventType.WORKFLOW_TODO || eventType == NotifyEventType.CARBON_COPY) {
+            pushToNoticeCenter(userId, instId, eventType, title);
+        }
         // 3) IM 推送（可选）
         if (enableIm) {
             try {
@@ -327,6 +334,40 @@ public class NotificationApplicationService implements ApplicationContextAware {
             log.warn("[通知] IM 推送失败：ImMessageQueueService.pushMessageToQueue 方法签名不匹配: {}", nsme.getMessage());
         } catch (Throwable t) {
             log.warn("[通知] IM 推送失败: userId={}, err={}", userId, t.getMessage());
+        }
+    }
+
+    /**
+     * 20261121-chenweihua：把待办/抄送通知补投到「内部消息中心 + IM 助手好友消息」两个持久化通道。
+     *
+     * <p>桥接服务 {@code ImWorkflowNoticeBridgeService} 放在 im-application 模块
+     * （该模块同时依赖 notice-application 与 workflow-infrastructure，无循环依赖），
+     * 这里按类名反射调用，签名全 String，避免 workflow 模块产生硬依赖：
+     * {@code sendWorkflowNotice(toUserId, content, contentUrl, functionCode)}。</p>
+     *
+     * <p>functionCode 对应 fe_oa_notice_module 的功能编码：201=待办、204=抄送，
+     * 通知页据此 join 出「待办/抄送」标签。content 直接用标准标题文案（即需求要求的整句消息）。</p>
+     *
+     * <p>失败只记 warn 不阻断：桥内部自带独立事务与逐渠道 try/catch，
+     * 未引入 IM 模块时 Class.forName 失败 → 静默跳过。</p>
+     */
+    private void pushToNoticeCenter(String userId, String instId, NotifyEventType eventType, String title) {
+        if (applicationContext == null) {
+            log.debug("[通知] 内部消息/IM助手跳过（applicationContext 未注入）: userId={}", userId);
+            return;
+        }
+        try {
+            Class<?> bridgeClass = Class.forName("org.flowengine.application.im.service.ImWorkflowNoticeBridgeService");
+            Object bridge = applicationContext.getBean(bridgeClass);
+            // 待办=201、抄送=204（fe_oa_notice_module 功能编码，决定通知页标签）
+            String functionCode = eventType == NotifyEventType.WORKFLOW_TODO ? "201" : "204";
+            java.lang.reflect.Method m = bridgeClass.getMethod("sendWorkflowNotice",
+                    String.class, String.class, String.class, String.class);
+            m.invoke(bridge, userId, title, "/workflow/workflow/mine/detail/" + instId, functionCode);
+        } catch (ClassNotFoundException cnfe) {
+            log.debug("[通知] 内部消息/IM助手跳过（flowengine-im-application 未引入）: userId={}", userId);
+        } catch (Throwable t) {
+            log.warn("[通知] 内部消息/IM助手投递失败（不阻断主流程）: userId={}, err={}", userId, t.getMessage());
         }
     }
 

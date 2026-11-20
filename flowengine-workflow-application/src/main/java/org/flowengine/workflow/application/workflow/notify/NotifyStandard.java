@@ -99,7 +99,8 @@ public final class NotifyStandard {
             NotifyEventType.WORKFLOW_TODO,
             NotifyLevel.SUCCESS,
             MUST,
-            "您有一条【{0}】业务需要办理",
+            // 20261121-chenweihua：待办文案按需求统一为「你有一条"流程名称"请及时办理。」
+            "你有一条\"{0}\"请及时办理。",
             "当前节点:{0},请尽快处理"
     );
 
@@ -107,7 +108,8 @@ public final class NotifyStandard {
             NotifyEventType.CARBON_COPY,
             NotifyLevel.INFO,
             MUST,
-            "有一条消息【{0}】抄送给你。请查收",
+            // 20261121-chenweihua：抄送文案按需求统一为「有一条"流程名称"抄送给你，请及时查阅。」
+            "有一条\"{0}\"抄送给你，请及时查阅。",
             "当前节点:{0}{1}"
     );
 

@@ -106,6 +106,10 @@ public class InstanceStartedEventListener {
             if (userId == null || userId.isBlank()) {
                 continue;
             }
+            // 20261121-chenweihua：新建人若本身就是首步骤主办/经办，不给自己发待办通知（需求明确排除发起人）
+            if (userId.equals(event.getStarterId())) {
+                continue;
+            }
             try {
                 // sendTodoNotification 内部已自带"写 fe_wf_subscribe_notify + WebSocket 推送"
                 notificationApplicationService.sendTodoNotification(

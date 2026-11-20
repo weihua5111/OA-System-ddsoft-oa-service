@@ -17,6 +17,22 @@ public interface ImMessageApplicationService {
 
     MessageDTO sendMessage(SendMessageCommand command);
 
+    /**
+     * 20261121-chenweihua：服务端代发好友文本消息（不依赖登录上下文，发送人由参数指定）。
+     * <p>
+     * {@link #sendMessage} 从 Sa-Token 取当前登录用户作发送人，异步线程/系统账号场景不可用；
+     * 本方法供「助手」等系统账号给指定用户发通知类好友消息，复用同一套
+     * 落库 + 会话维护 + 缓存失效 + 事务提交后实时推送 链路，保证 IM 会话列表/未读/历史一致。
+     * 独立事务（REQUIRES_NEW）：发送失败只回滚本条消息，不污染调用方事务。
+     *
+     * @param fromUserId   发送人 userId（系统账号，如助手）
+     * @param fromUsername 发送人显示名
+     * @param toUserId     接收人 userId
+     * @param content      文本内容
+     * @return 消息 DTO
+     */
+    MessageDTO sendServerFriendMessage(String fromUserId, String fromUsername, String toUserId, String content);
+
     List<MessageDTO> getChatHistory(String toUserId, String type, String msgId, Integer limit);
 
     /**

@@ -389,6 +389,48 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     /**
+     * 20261121-chenweihua：服务端代发好友文本消息（系统账号 → 指定用户，无登录上下文）。
+     * <p>
+     * 与 {@link #sendMessage} 共用落库/会话/缓存/推送链路，但去掉仅适用于真人客户端的环节：
+     * 幂等防重（无 clientMsgId）、群权限校验、敏感词过滤（文案为服务端标准模板）、
+     * @提及解析、群文件归档、审计日志。发送人/昵称由参数传入，异步线程可安全调用。
+     * <p>
+     * REQUIRES_NEW 独立事务：本条消息失败只回滚自身，不把调用方（如流程通知桥/主业务）事务标记回滚；
+     * 实时推送注册在本事务 afterCommit，落库提交后才推，避免推了但库里没有。
+     */
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+    public MessageDTO sendServerFriendMessage(String fromUserId, String fromUsername, String toUserId, String content) {
+        long startTime = System.currentTimeMillis();
+        // 会话 ID 与真人私聊同一口径（数字 ID 排序拼接），保证助手会话出现在接收人会话列表
+        String sessionId = buildChatSessionId(fromUserId, toUserId, "friend");
+        ImMessage message = new ImMessage();
+        message.setId(UUID.randomUUID().toString());
+        message.setSessionId(sessionId);
+        message.setFromUserId(fromUserId);
+        message.setFromUsername(fromUsername);
+        message.setToUserId(toUserId);
+        message.setContent(content);
+        message.setContentType(parseContentType("text"));
+        message.setType("friend");
+        message.setCreateBy(fromUserId);
+        message.setCreateTime(LocalDateTime.now());
+        // 会话级序列号：前端按此排序/补拉缺口，与真人消息同一生成器
+        message.setConversationSeq(messageRepository.getNextConversationSeq(sessionId));
+        messageRepository.save(message);
+        // 会话行 upsert + 接收人未读自增（与真人发送同一写入器）
+        chatSessionWriter.writeSenderAndReceiver(Long.valueOf(fromUserId), toUserId, "friend", message);
+        // 双向失效聊天历史缓存，接收人拉历史立即见新消息
+        messageCacheService.invalidateChatHistoryBoth(fromUserId, toUserId, "friend");
+        MessageDTO messageDTO = toMessageDTO(message, fromUserId);
+        // 事务提交后三通道实时推送（WebSocket/SSE/Polling）+ 移动端端口
+        doAsyncPushAfterCommit(messageDTO, toUserId, fromUserId, startTime, message, "friend");
+        log.info("[Message] 服务端代发好友消息成功: from={}, to={}, sessionId={}, msgId={}, cost={}ms",
+                fromUserId, toUserId, sessionId, message.getMsgId(), System.currentTimeMillis() - startTime);
+        return messageDTO;
+    }
+
+    /**
      * 事务提交后异步推送，并在群聊场景异步为成员落库未读会话。
      */
     private void doAsyncPushAfterCommit(MessageDTO messageDTO, String toUserId,
