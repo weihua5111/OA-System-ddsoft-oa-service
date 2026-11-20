@@ -38,7 +38,9 @@ const repoRoot = path.resolve(argv.find((a) => !a.startsWith('--')) || process.c
 const SHOW_ALL = argv.includes('--all');
 const CHECK_XML = !argv.includes('--no-xml');
 
-const PSQL = process.env.PSQL_BIN || 'D:/Program Files/PostgreSQL/18/bin/psql.exe';
+// 跨平台：优先 PSQL_BIN，其次 PATH 里的 psql，最后回落 Windows 默认安装位（Git Bash 下用 /d/ 前缀）
+const PSQL = process.env.PSQL_BIN
+  || (process.platform === 'win32' ? 'D:/Program Files/PostgreSQL/18/bin/psql.exe' : 'psql');
 const PGHOST = process.env.PGHOST || 'localhost';
 const PGPORT = process.env.PGPORT || '5432';
 const PGDATABASE = process.env.PGDATABASE || 'postgres';

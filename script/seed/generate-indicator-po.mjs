@@ -4,8 +4,11 @@
 //           bigint -> Long；timestamp -> LocalDateTime。
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const outDir = 'D:/dev/oa-service/flowengine-indicator-infrastructure/src/main/java/org/flowengine/indicator/infrastructure/persistence';
+// 输出目录按「本脚本位置 → 仓库根」推导，不再写死本机盘符
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const outDir = join(ROOT, 'flowengine-indicator-infrastructure/src/main/java/org/flowengine/indicator/infrastructure/persistence');
 mkdirSync(outDir, { recursive: true });
 
 /** 每张表：[表名, PO 类名, 中文说明, 字段数组]；字段=[列名, java类型, 可空注释] */

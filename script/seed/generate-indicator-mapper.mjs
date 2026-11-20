@@ -1,8 +1,11 @@
 // 20261115-chenweihua 指标治理 Mapper 生成器（一次性工具）
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const outDir = 'D:/dev/oa-service/flowengine-indicator-infrastructure/src/main/java/org/flowengine/indicator/infrastructure/mapper';
+// 输出目录按「本脚本位置 → 仓库根」推导，不再写死本机盘符
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const outDir = join(ROOT, 'flowengine-indicator-infrastructure/src/main/java/org/flowengine/indicator/infrastructure/mapper');
 mkdirSync(outDir, { recursive: true });
 
 const mappers = [

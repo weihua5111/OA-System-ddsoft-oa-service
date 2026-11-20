@@ -1,8 +1,10 @@
 // 20261115-chenweihua B3 冒烟证据真值抽查：契约形状 + DB 真值计数 + 分页/排序口径。
 // 证据文件由 indicator-smoke.ps1 落盘（无 BOM UTF-8）。用法：node script/seed/check-b3-truth.mjs
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const dir = 'D:/dev/oa-service/script/smoke-out/';
+// 证据目录与本脚本同级的 script/smoke-out，按脚本位置推导，不再写死本机盘符
+const dir = fileURLToPath(new URL('../smoke-out/', import.meta.url));
 const rd = n => JSON.parse(fs.readFileSync(dir + n, 'utf8').replace(/^\uFEFF/, ''));
 let fail = 0;
 const ok = (cond, msg) => {

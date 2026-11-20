@@ -4,7 +4,8 @@
 #       + 金额万元/比率 0–1 字段类型审计。逐资源原始 JSON 落盘 smoke-out\partner。
 param(
   [string]$Base = 'http://localhost:8084',
-  [string]$OutDir = 'D:\dev\oa-service\script\smoke-out\partner'
+  # 默认落在本脚本同级的 script/smoke-out/partner，按脚本位置推导，跨平台通用
+  [string]$OutDir = (Join-Path $PSScriptRoot 'smoke-out/partner')
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8

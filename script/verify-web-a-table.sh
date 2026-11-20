@@ -16,11 +16,15 @@
 #    用于验 A4/A6/A7/A8/A9/A10/A11/A19。结束时无论成败都会尝试删除。
 #    禁止把 TMP 改成真实业务表名。
 #
-# 用法：bash D:/dev/oa-service/script/verify-web-a-table.sh
+# 用法：bash script/verify-web-a-table.sh（在仓库根执行，各平台通用）
 set -u
 
 BASE=http://localhost:8083
-PSQL="D:/Program Files/PostgreSQL/18/bin/psql.exe"
+# 跨平台：优先 PSQL_BIN，其次 PATH 里的 psql，最后回落 Windows 默认安装位（Git Bash 下用 /d/ 前缀）
+PSQL="${PSQL_BIN:-psql}"
+if ! command -v "$PSQL" >/dev/null 2>&1 && [ ! -x "$PSQL" ]; then
+  PSQL='/d/Program Files/PostgreSQL/18/bin/psql.exe'
+fi
 export PGPASSWORD=1258zaq
 np() { curl -s --noproxy '*' "$@"; }
 CONN=2109975688404418561

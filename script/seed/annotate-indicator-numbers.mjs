@@ -3,8 +3,10 @@
 // 只加注解与缺失 import，不改字段类型、不动转换器，null 语义保持不变。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const dir = 'D:/dev/oa-service/flowengine-indicator-domain/src/main/java/org/flowengine/indicator/domain/model';
+// 领域模型目录按「本脚本位置 → 仓库根」推导，不再写死本机盘符
+const dir = fileURLToPath(new URL('../../flowengine-indicator-domain/src/main/java/org/flowengine/indicator/domain/model', import.meta.url));
 const files = [
   'IndUnitIngest.java', 'IndScene.java', 'IndHomeSummary.java', 'IndRuleTemplate.java',
   'IndDeptStat.java', 'IndRealtimeItem.java', 'IndQualitySummary.java', 'IndOpsIngestRow.java',

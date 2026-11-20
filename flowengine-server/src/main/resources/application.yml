@@ -1021,8 +1021,10 @@ flowengine:
     webtransport:
       port: 4433
       path: /fe/im/wt
-      ssl-key-path: ${IM_WEBTRANSPORT_SSL_KEY_PATH:D:/dev/oa-service/certs/webtransport/localhost-key.pem}
-      ssl-cert-path: ${IM_WEBTRANSPORT_SSL_CERT_PATH:D:/dev/oa-service/certs/webtransport/localhost.pem}
+      # 跨平台：默认取 JVM 工作目录下的 certs/webtransport（与仓库内 certs/ 位置一致，Windows/Linux 通用）；
+      # 容器或固定部署目录用 IM_WEBTRANSPORT_SSL_KEY_PATH / IM_WEBTRANSPORT_SSL_CERT_PATH 覆盖。
+      ssl-key-path: ${IM_WEBTRANSPORT_SSL_KEY_PATH:${user.dir}/certs/webtransport/localhost-key.pem}
+      ssl-cert-path: ${IM_WEBTRANSPORT_SSL_CERT_PATH:${user.dir}/certs/webtransport/localhost.pem}
       # 20261006-chenweihua-按环境分置：此前这里把开发端口（5173）写死在通用段，
       # 生产环境也跟着带上，与 flowengine.cors 同样的毛病。改由各环境自己给：
       # 开发见 application-dev.yml，生产见 application-prod.yml。
