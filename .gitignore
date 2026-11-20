@@ -240,3 +240,9 @@ application-local.yaml
 .lithe/
 docs/memory/
 
+
+# ===== 20261120：本地运行/取证产物按目录忽略（不再逐文件罗列） =====
+# 冒烟取证 JSON 由 script/*-smoke.ps1 现场生成，属证据而非源码
+/script/smoke-out/
+# 文档生成器的运行态索引（空壳状态，运行时自动重建）
+/assets/.genoffice-assets.json
