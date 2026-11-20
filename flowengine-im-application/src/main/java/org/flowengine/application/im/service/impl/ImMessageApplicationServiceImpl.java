@@ -39,6 +39,8 @@ import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+// 20261121-chenweihua：IM 助手会话已读 → 镜像读掉 OA 流程通知（通知中心角标同口径）
+import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Lazy;
@@ -146,6 +148,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      */
     private final ImGroupFileService groupFileService;
 
+    /**
+     * 20261121-chenweihua：OA 站内信仓储 —— 助手会话被阅读后，把该发送人发给读者的
+     * 流程通知（待办 201 / 抄送 204）镜像标已读，避免通知中心角标与助手会话未读对不齐。
+     */
+    private final SysNoticeRepository sysNoticeRepository;
+
     @Autowired
     public ImMessageApplicationServiceImpl(
             ImMessageRepository messageRepository,
@@ -171,7 +179,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImChatSessionRepository chatSessionRepository,
             ImGroupFileService groupFileService,
             ImGroupMemberRepository groupMemberRepository,
-            GroupRepository groupRepository) {
+            GroupRepository groupRepository,
+            SysNoticeRepository sysNoticeRepository) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -196,6 +205,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.groupFileService = groupFileService;
         this.groupMemberRepository = groupMemberRepository;
         this.groupRepository = groupRepository;
+        this.sysNoticeRepository = sysNoticeRepository;
     }
 
     /**
@@ -739,6 +749,19 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
         // 更新数据库（必须用真实 sessionId，不能传 peerId）
         messageRepository.markSessionAsRead(sessionId, userId, chatType);
+
+        // 20261121-chenweihua：私聊已读 → 镜像读掉「该发送人发给读者」的 OA 流程通知（待办 201 / 抄送 204）。
+        // 典型场景：助手账号推送的流程通知在 IM 会话里被阅读，通知中心 fe_oa_notice 对应行也要变已读，
+        // 否则通知页角标不减。SQL 天然只命中助手镜像行（普通好友没有 201/204 通知行，UPDATE 影响 0 行）。
+        // 联动失败仅告警，不阻断 IM 已读主链路。
+        if ("friend".equals(chatType)) {
+            try {
+                sysNoticeRepository.markFlowNoticesReadBySender(userIdStr, fromUserId);
+            } catch (Exception e) {
+                log.warn("[Message] OA 流程通知镜像已读失败（不影响 IM 已读）: userId={}, fromUserId={}, error={}",
+                        userIdStr, fromUserId, e.getMessage());
+            }
+        }
 
         // Sprint C: 更新会话读游标
         try {

@@ -67,6 +67,18 @@ public interface SysNoticeRepository {
     void markAllAsRead(String userId);
 
     /**
+     * 20261121-chenweihua：把「某发送人发给某接收人」的流程通知（待办 201 / 抄送 204）批量标记已读。
+     * <p>
+     * 用途：IM 助手会话被阅读后，镜像联动读掉对应的 OA 流程通知行（fe_oa_notice），
+     * 保证通知中心角标与助手会话未读同口径。仅命中未读且未删除的行，单条 UPDATE。
+     *
+     * @param toUserId   接收人 userId（当前读者）
+     * @param fromUserId 发送人 userId（流程通知的发送人 = 助手账号）
+     * @return 实际标记已读的行数
+     */
+    int markFlowNoticesReadBySender(String toUserId, String fromUserId);
+
+    /**
      * 查询用户所有未读消息ID列表
      */
     List<Long> findUnReadIdList(String userId);

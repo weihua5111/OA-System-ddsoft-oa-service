@@ -1,5 +1,6 @@
 package org.flowengine.notice.domain.repository.sys.impl;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.infrastructure.notice.mapper.FlowEngineSysNoticeMapper;
 import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
@@ -81,6 +82,25 @@ public class SysNoticeRepositoryImpl implements SysNoticeRepository {
     public void markAllAsRead(String userId) {
         noticeMapper.markAllAsRead(userId);
         log.debug("用户消息全部标记已读: userId={}", userId);
+    }
+
+    @Override
+    public int markFlowNoticesReadBySender(String toUserId, String fromUserId) {
+        // 20261121-chenweihua：IM 助手会话已读 → 镜像读掉对应的 OA 流程通知（待办 201 / 抄送 204）。
+        // 单条 UPDATE 直达数据库（不逐行 selectById/updateById），只命中该发送人发给该接收人的未读未删行；
+        // read_date 一并写入，与 markAllAsRead（XML 的 NOW()）口径一致。
+        int rows = noticeMapper.update(null, new LambdaUpdateWrapper<FlowEngineSysNotice>()
+                .set(FlowEngineSysNotice::getReadFlag, "1")
+                .set(FlowEngineSysNotice::getReadDate, java.time.LocalDateTime.now())
+                .eq(FlowEngineSysNotice::getToUserId, toUserId)
+                .eq(FlowEngineSysNotice::getUserId, fromUserId)
+                .in(FlowEngineSysNotice::getFunctionCode, "201", "204")
+                .eq(FlowEngineSysNotice::getReadFlag, "0")
+                .eq(FlowEngineSysNotice::getDelFlag, "0"));
+        if (rows > 0) {
+            log.debug("助手会话已读联动 OA 流程通知已读: toUserId={}, fromUserId={}, rows={}", toUserId, fromUserId, rows);
+        }
+        return rows;
     }
 
     @Override
