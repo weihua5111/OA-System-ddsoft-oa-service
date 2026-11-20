@@ -542,7 +542,10 @@ public class OaTaskServiceImpl implements OaTaskService {
     public void rejectTask(Long id, String reason, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
-        if (!Objects.equals(po.getStatus(), OaTaskStatus.SUBMITTED)
+        // 20261120-chenweihua 负责人豁免驳回前置状态（负责人可从任意状态提交验收，驳回同口径）；
+        // 非负责人仍须待提交/待验收
+        if (!Objects.equals(po.getOwnerId(), userId)
+                && !Objects.equals(po.getStatus(), OaTaskStatus.SUBMITTED)
                 && !Objects.equals(po.getStatus(), OaTaskStatus.ACCEPTING)) {
             throw new ServiceException("仅待提交/待验收任务可驳回");
         }

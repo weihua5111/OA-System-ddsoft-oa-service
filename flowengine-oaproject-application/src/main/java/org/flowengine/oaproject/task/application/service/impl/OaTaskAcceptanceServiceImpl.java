@@ -74,7 +74,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     public Long create(OaTaskAcceptanceCreateDTO dto, Long userId, String userName) {
         // 先校验任务处于可发起验收状态（待提交/待验收），校验失败抛异常不产生脏单；
         // 事务保证校验成功后落库，避免脏验收单残留。
-        requireInAuditStatus(dto.taskId());
+        requireInAuditStatus(dto.taskId(), userId);
         CollabTaskAcceptancePO po = new CollabTaskAcceptancePO();
         po.setTaskId(dto.taskId());
         po.setMode(dto.mode());
@@ -142,13 +142,16 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         taskService.rejectTask(po.getTaskId(), reason, userId, userName);
     }
 
-    /** 任务须处于待提交/待验收态才可发起验收。 */
-    private OaTaskVO requireInAuditStatus(Long taskId) {
+    /** 任务须处于待提交/待验收态才可发起验收；负责人豁免前置状态（与负责人直改状态同口径）。 */
+    private OaTaskVO requireInAuditStatus(Long taskId, Long userId) {
         OaTaskVO task = taskService.getTaskDetail(taskId);
         if (task == null) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("任务不存在: id=" + taskId);
         }
-        if (!Objects.equals(task.status(), OaTaskStatus.SUBMITTED)
+        // 20261120-chenweihua 负责人可直接提交验收（产品决策，同状态直改绕过规则）；
+        // 非负责人仍须待提交/待验收，防止未开始任务被发起验收
+        if (!Objects.equals(task.ownerId(), userId)
+                && !Objects.equals(task.status(), OaTaskStatus.SUBMITTED)
                 && !Objects.equals(task.status(), OaTaskStatus.ACCEPTING)) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException(
                     "当前状态不允许发起验收，请先提交任务");
