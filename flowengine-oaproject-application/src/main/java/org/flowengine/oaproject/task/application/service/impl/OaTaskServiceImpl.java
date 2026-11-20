@@ -406,8 +406,10 @@ public class OaTaskServiceImpl implements OaTaskService {
         // 20261115-chenweihua 状态类端点补归属校验（P0-06）：原仅 update/delete/finish/assign
         // 校验，持 task:task:edit 的任意登录用户可改他人任务状态/进度
         assertTaskCollaborator(po, userId);
-        // P2-02：项目配置了状态工作流时按配置校验，否则回退默认 9 态状态机
-        if (!configService.canTransition(po.getProjectId(), po.getStatus(), status)) {
+        // 20261120-chenweihua 负责人可直接改任意状态（产品决策：跳跃限制只约束非负责人，
+        // 负责人自管任务无需逐级流转）；非负责人仍按 P2-02 项目工作流/默认 9 态状态机校验
+        if (!Objects.equals(po.getOwnerId(), userId)
+                && !configService.canTransition(po.getProjectId(), po.getStatus(), status)) {
             throw new ServiceException("非法状态流转: " + OaTaskStatus.nameOf(po.getStatus())
                     + " → " + OaTaskStatus.nameOf(status));
         }
