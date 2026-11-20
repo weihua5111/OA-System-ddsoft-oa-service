@@ -2,7 +2,9 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskRecycleVO;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskRecycleService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
@@ -26,9 +28,12 @@ import java.util.stream.Collectors;
 public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
 
     private final CollabTaskMapper taskMapper;
+    private final OaTaskLogService taskLogService;
 
-    public OaTaskRecycleServiceImpl(CollabTaskMapper taskMapper) {
+    public OaTaskRecycleServiceImpl(CollabTaskMapper taskMapper,
+                                    OaTaskLogService taskLogService) {
         this.taskMapper = taskMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -51,6 +56,9 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
         }
         // 连带恢复整棵软删子树（20261115-chenweihua：原只恢复一层，孙任务成孤儿）
         taskMapper.restoreSubtree(id);
+        // 20261120-chenweihua 补操作日志：恢复任务（操作人取登录态）
+        taskLogService.record(id, "restore", "恢复任务", null, null,
+                LoginHelper.getUserId(), LoginHelper.getUsername());
     }
 
     @Override
@@ -61,6 +69,9 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
         }
         // 连带清理整棵软删子树
         taskMapper.deleteForeverSubtree(id);
+        // 20261120-chenweihua 补操作日志：彻底删除（操作人取登录态）
+        taskLogService.record(id, "delete", "彻底删除", null, null,
+                LoginHelper.getUserId(), LoginHelper.getUsername());
     }
 
     private static OaTaskRecycleVO toVO(CollabTaskPO po) {

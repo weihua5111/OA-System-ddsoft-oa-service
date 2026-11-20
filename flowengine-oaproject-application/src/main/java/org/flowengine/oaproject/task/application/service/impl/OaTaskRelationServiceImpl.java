@@ -2,8 +2,10 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskRelationCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskRelationVO;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskRelationService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskRelationPO;
@@ -28,11 +30,14 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
 
     private final CollabTaskRelationMapper relationMapper;
     private final CollabTaskMapper taskMapper;
+    private final OaTaskLogService taskLogService;
 
     public OaTaskRelationServiceImpl(CollabTaskRelationMapper relationMapper,
-                                     CollabTaskMapper taskMapper) {
+                                     CollabTaskMapper taskMapper,
+                                     OaTaskLogService taskLogService) {
         this.relationMapper = relationMapper;
         this.taskMapper = taskMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -52,6 +57,9 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
         relationMapper.insert(po);
+        // 20261120-chenweihua 补操作日志：新增关联
+        taskLogService.record(dto.createTaskId(), "relation", "新增关联", null, dto.relationType(),
+                userId, LoginHelper.getUsername());
         return po.getId();
     }
 
@@ -77,6 +85,12 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
 
     @Override
     public void delete(Long id) {
+        // 20261120-chenweihua 先取关联类型，删除成功后补操作日志（操作人取登录态）
+        CollabTaskRelationPO po = relationMapper.selectById(id);
         relationMapper.deleteById(id);
+        if (po != null) {
+            taskLogService.record(po.getTaskId(), "relation", "删除关联", po.getRelationType(), null,
+                    LoginHelper.getUserId(), LoginHelper.getUsername());
+        }
     }
 }

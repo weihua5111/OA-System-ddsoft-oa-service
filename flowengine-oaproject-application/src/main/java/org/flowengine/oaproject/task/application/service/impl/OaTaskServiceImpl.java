@@ -133,6 +133,16 @@ public class OaTaskServiceImpl implements OaTaskService {
         return maskedVO(po);
     }
 
+    /** 20261120-chenweihua 控制器入口专用：查看详情并写查看日志；内部调用仍走单参方法不记查看日志 */
+    @Override
+    public OaTaskVO getTaskDetail(Long id, Long operatorId, String operatorName) {
+        OaTaskVO vo = getTaskDetail(id);
+        if (vo != null) {
+            writeLog(id, "view", "查看任务", null, null, operatorId, operatorName);
+        }
+        return vo;
+    }
+
     @Override
     public OaTaskVO getTaskByTaskNo(String taskNo) {
         CollabTaskPO po = taskMapper.selectOne(
@@ -908,6 +918,8 @@ public class OaTaskServiceImpl implements OaTaskService {
         memberMapper.delete(new LambdaQueryWrapper<CollabTaskMemberPO>()
                 .eq(CollabTaskMemberPO::getTaskId, id)
                 .eq(CollabTaskMemberPO::getUserId, workerId));
+        // 20261120-chenweihua 补操作日志：移除协作者（操作人ID取登录态）
+        writeLog(id, "teamworker", "移除协作者", null, String.valueOf(workerId), currentUserId(), userName);
     }
 
     @Override
@@ -954,6 +966,8 @@ public class OaTaskServiceImpl implements OaTaskService {
         dep.setDepType(type);
         dep.setLagDays(lagDays == null || lagDays < 0 ? 0 : lagDays);
         dependencyMapper.insert(dep);
+        // 20261120-chenweihua 补操作日志：新增前置任务（操作人ID取登录态）
+        writeLog(id, "predecessor", "新增前置任务", null, String.valueOf(predecessorId), currentUserId(), userName);
     }
 
     @Override
@@ -961,6 +975,9 @@ public class OaTaskServiceImpl implements OaTaskService {
         dependencyMapper.delete(new LambdaQueryWrapper<CollabTaskDependencyPO>()
                 .eq(CollabTaskDependencyPO::getTaskId, id)
                 .eq(CollabTaskDependencyPO::getTargetTaskId, predecessorId));
+        // 20261120-chenweihua 补操作日志：删除前置任务（操作人取登录态）
+        writeLog(id, "predecessor", "删除前置任务", String.valueOf(predecessorId), null,
+                currentUserId(), LoginHelper.getUsername());
     }
 
     @Override
@@ -1018,6 +1035,8 @@ public class OaTaskServiceImpl implements OaTaskService {
             f.setUserId(userId);
             f.setCreateTime(LocalDateTime.now());
             favoriteMapper.insert(f);
+            // 20261120-chenweihua 补操作日志：收藏任务（仅实际新增时留痕）
+            writeLog(id, "favorite", "收藏任务", null, null, userId, LoginHelper.getUsername());
         }
     }
 
@@ -1026,6 +1045,8 @@ public class OaTaskServiceImpl implements OaTaskService {
         favoriteMapper.delete(new LambdaQueryWrapper<CollabTaskFavoritePO>()
                 .eq(CollabTaskFavoritePO::getTaskId, id)
                 .eq(CollabTaskFavoritePO::getUserId, userId));
+        // 20261120-chenweihua 补操作日志：取消收藏
+        writeLog(id, "favorite", "取消收藏", null, null, userId, LoginHelper.getUsername());
     }
 
     @Override

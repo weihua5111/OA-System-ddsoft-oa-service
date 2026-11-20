@@ -7,6 +7,7 @@ import org.flowengine.oaproject.task.application.dto.OaTaskAcceptanceCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskAcceptanceVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskVO;
 import org.flowengine.oaproject.task.application.service.OaTaskAcceptanceService;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAcceptancePO;
@@ -43,13 +44,16 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     private final CollabTaskAcceptanceMapper acceptanceMapper;
     private final OaTaskService taskService;
     private final ObjectMapper objectMapper;
+    private final OaTaskLogService taskLogService;
 
     public OaTaskAcceptanceServiceImpl(CollabTaskAcceptanceMapper acceptanceMapper,
                                        OaTaskService taskService,
-                                       ObjectMapper objectMapper) {
+                                       ObjectMapper objectMapper,
+                                       OaTaskLogService taskLogService) {
         this.acceptanceMapper = acceptanceMapper;
         this.taskService = taskService;
         this.objectMapper = objectMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -87,6 +91,10 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         po.setApproverId(userId);
         po.setApproverName(userName);
         acceptanceMapper.insert(po);
+        // 20261120-chenweihua 补操作日志：发起验收（after 拼 mode+明细数）
+        taskLogService.record(dto.taskId(), "acceptance", "发起验收", null,
+                dto.mode() + "，明细" + (dto.acceptanceItems() == null ? 0 : dto.acceptanceItems().size()) + "项",
+                userId, userName);
         return po.getId();
     }
 
@@ -117,6 +125,9 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
             // 会签/逐级未达标：仅记录本次通过，任务仍停留待验收
             acceptanceMapper.updateById(po);
         }
+        // 20261120-chenweihua 补操作日志：验收通过（after 拼 score+comment）
+        taskLogService.record(po.getTaskId(), "acceptance", "验收通过", null,
+                "评分" + score + "：" + po.getComment(), userId, userName);
     }
 
     @Override

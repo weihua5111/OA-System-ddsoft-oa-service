@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.converter.TaskConverter;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckItemCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskClosingReportDTO;
@@ -16,6 +17,7 @@ import org.flowengine.oaproject.task.application.dto.OaTaskReportStatVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskReportVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskTeamSummaryVO;
 import org.flowengine.oaproject.task.application.service.OaTaskCheckItemService;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskReportService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskLogPO;
@@ -84,17 +86,20 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
     /** 20261023-chenweihua：结项需读任务成员/到期时间并回写状态，故直接依赖任务主表 */
     private final CollabTaskMapper taskMapper;
     private final CollabTaskLogMapper logMapper;
+    private final OaTaskLogService taskLogService;
 
     public OaTaskReportServiceImpl(CollabTaskReportMapper reportMapper,
                                    OaTaskCheckItemService checkItemService,
                                    CollabTaskReviewActionMapper reviewActionMapper,
                                    CollabTaskMapper taskMapper,
-                                   CollabTaskLogMapper logMapper) {
+                                   CollabTaskLogMapper logMapper,
+                                   OaTaskLogService taskLogService) {
         this.reportMapper = reportMapper;
         this.checkItemService = checkItemService;
         this.reviewActionMapper = reviewActionMapper;
         this.taskMapper = taskMapper;
         this.logMapper = logMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -167,6 +172,8 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         po.setCreateBy(userId);
         reportMapper.insert(po);
         log.info("[OaTaskReportService] 创建汇报, taskId={}, id={}", dto.taskId(), po.getId());
+        // 20261120-chenweihua 补操作日志：提交汇报
+        taskLogService.record(dto.taskId(), "report", "提交汇报", null, po.getReportType(), userId, userName);
         return po.getId();
     }
 
@@ -197,6 +204,9 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
                 .set(CollabTaskReportPO::getReviewerId, null)
                 .set(CollabTaskReportPO::getReviewerName, null)
                 .set(CollabTaskReportPO::getReviewTime, null));
+        // 20261120-chenweihua 补操作日志：编辑汇报
+        taskLogService.record(po.getTaskId(), "report", "编辑汇报", null, dto.content(),
+                userId, LoginHelper.getUsername());
     }
 
     @Override
@@ -206,12 +216,21 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
             return;
         }
         reportMapper.deleteById(id);
+        // 20261120-chenweihua 补操作日志：删除汇报
+        taskLogService.record(po.getTaskId(), "report", "删除汇报", po.getContent(), null,
+                userId, LoginHelper.getUsername());
     }
 
     @Override
     public void likeReport(Long id) {
         // 点赞量未建模；留空实现，避免破坏既有接口契约
         log.info("[OaTaskReportService] 点赞汇报, id={}", id);
+        // 20261120-chenweihua 补操作日志：点赞汇报（操作人取登录态）
+        CollabTaskReportPO po = getOrNull(id);
+        if (po != null) {
+            taskLogService.record(po.getTaskId(), "report", "点赞汇报", null, null,
+                    LoginHelper.getUserId(), LoginHelper.getUsername());
+        }
     }
 
     @Override
@@ -232,6 +251,9 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         po.setReviewerName(reviewerName);
         po.setReviewTime(LocalDateTime.now());
         reportMapper.updateById(po);
+        // 20261120-chenweihua 补操作日志：审核汇报
+        taskLogService.record(po.getTaskId(), "report", "审核汇报", null,
+                Boolean.TRUE.equals(dto.approved()) ? "认可" : "不认可", reviewerId, reviewerName);
     }
 
     @Override
@@ -256,6 +278,9 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         action.setContent(content);
         action.setCreateBy(userId);
         reviewActionMapper.insert(action);
+        // 20261120-chenweihua 补操作日志：汇报转任务（整改转检查项）
+        taskLogService.record(po.getTaskId(), "report", "汇报转任务", null, content,
+                userId, LoginHelper.getUsername());
         return itemId;
     }
 

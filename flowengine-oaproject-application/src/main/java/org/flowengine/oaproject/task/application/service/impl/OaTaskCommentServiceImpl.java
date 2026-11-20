@@ -2,11 +2,13 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.converter.TaskConverter;
 import org.flowengine.oaproject.task.application.dto.OaTaskCommentCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCommentVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskNotifyCreateDTO;
 import org.flowengine.oaproject.task.application.service.OaTaskCommentService;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskNotifyService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCommentPO;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
@@ -38,13 +40,16 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
     private final CollabTaskCommentMapper commentMapper;
     private final CollabTaskMapper taskMapper;
     private final OaTaskNotifyService notifyService;
+    private final OaTaskLogService taskLogService;
 
     public OaTaskCommentServiceImpl(CollabTaskCommentMapper commentMapper,
                                     CollabTaskMapper taskMapper,
-                                    OaTaskNotifyService notifyService) {
+                                    OaTaskNotifyService notifyService,
+                                    OaTaskLogService taskLogService) {
         this.commentMapper = commentMapper;
         this.taskMapper = taskMapper;
         this.notifyService = notifyService;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -79,6 +84,8 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         po.setCreateBy(userId);
         commentMapper.insert(po);
         notifyComment(dto.taskId(), dto.atUsers(), userId, userName, dto.comment());
+        // 20261120-chenweihua 补操作日志：发表评论
+        taskLogService.record(dto.taskId(), "comment", "发表评论", null, dto.comment(), userId, userName);
         return po.getId();
     }
 
@@ -98,6 +105,8 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         po.setCreateBy(userId);
         commentMapper.insert(po);
         notifyComment(dto.taskId(), dto.atUsers(), userId, userName, dto.comment());
+        // 20261120-chenweihua 补操作日志：回复评论
+        taskLogService.record(dto.taskId(), "comment", "回复评论", null, dto.comment(), userId, userName);
         return po.getId();
     }
 
@@ -107,9 +116,14 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         if (po == null || !Objects.equals(po.getUserId(), userId)) {
             throw new org.flowengine.common.core.exception.ServiceException("评论不存在或无权限修改");
         }
+        // 20261120-chenweihua 先捕获旧内容，供操作日志 before/after 展示
+        String before = po.getContent();
         po.setContent(comment);
         po.setUpdateBy(userId);
         commentMapper.updateById(po);
+        // 20261120-chenweihua 补操作日志：编辑评论
+        taskLogService.record(po.getTaskId(), "comment", "编辑评论", before, comment,
+                userId, LoginHelper.getUsername());
     }
 
     @Override
@@ -122,6 +136,9 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
             throw new org.flowengine.common.core.exception.ServiceException("无权限删除该评论");
         }
         commentMapper.deleteById(id);
+        // 20261120-chenweihua 补操作日志：删除评论
+        taskLogService.record(po.getTaskId(), "comment", "删除评论", po.getContent(), null,
+                userId, LoginHelper.getUsername());
     }
 
     @Override
@@ -130,6 +147,9 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         if (po != null) {
             po.setLikeCount(po.getLikeCount() == null ? 1 : po.getLikeCount() + 1);
             commentMapper.updateById(po);
+            // 20261120-chenweihua 补操作日志：点赞评论（操作人取登录态）
+            taskLogService.record(po.getTaskId(), "comment", "点赞评论", null,
+                    String.valueOf(po.getLikeCount()), LoginHelper.getUserId(), LoginHelper.getUsername());
         }
     }
 
@@ -139,6 +159,9 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         if (po != null && po.getLikeCount() != null && po.getLikeCount() > 0) {
             po.setLikeCount(po.getLikeCount() - 1);
             commentMapper.updateById(po);
+            // 20261120-chenweihua 补操作日志：取消点赞（操作人取登录态）
+            taskLogService.record(po.getTaskId(), "comment", "取消点赞", null,
+                    String.valueOf(po.getLikeCount()), LoginHelper.getUserId(), LoginHelper.getUsername());
         }
     }
 
@@ -147,15 +170,19 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         if (ids == null || ids.isEmpty()) {
             return;
         }
-        // 仅删除当前用户自己的评论，避免越权
-        List<Long> own = ids.stream()
-                .filter(id -> {
-                    CollabTaskCommentPO po = commentMapper.selectById(id);
-                    return po != null && Objects.equals(po.getUserId(), userId);
-                })
+        // 仅删除当前用户自己的评论，避免越权；20261120-chenweihua 改留 PO 以便删除后逐条补操作日志
+        List<CollabTaskCommentPO> own = ids.stream()
+                .map(commentMapper::selectById)
+                .filter(po -> po != null && Objects.equals(po.getUserId(), userId))
                 .collect(Collectors.toList());
         if (!own.isEmpty()) {
-            commentMapper.deleteBatchIds(own);
+            commentMapper.deleteBatchIds(own.stream()
+                    .map(CollabTaskCommentPO::getId).collect(Collectors.toList()));
+            // 20261120-chenweihua 补操作日志：删除评论（批量逐条留痕）
+            for (CollabTaskCommentPO po : own) {
+                taskLogService.record(po.getTaskId(), "comment", "删除评论", po.getContent(), null,
+                        userId, LoginHelper.getUsername());
+            }
         }
     }
 

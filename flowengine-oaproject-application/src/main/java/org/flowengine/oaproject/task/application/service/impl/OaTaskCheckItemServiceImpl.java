@@ -4,12 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckItemCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckItemVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckProgressVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckRecordCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckRecordVO;
 import org.flowengine.oaproject.task.application.service.OaTaskCheckItemService;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCheckRecordPO;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskChecklistPO;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
@@ -68,13 +70,16 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     private final CollabTaskChecklistMapper checklistMapper;
     private final CollabTaskCheckRecordMapper recordMapper;
     private final CollabTaskMapper taskMapper;
+    private final OaTaskLogService taskLogService;
 
     public OaTaskCheckItemServiceImpl(CollabTaskChecklistMapper checklistMapper,
                                       CollabTaskCheckRecordMapper recordMapper,
-                                      CollabTaskMapper taskMapper) {
+                                      CollabTaskMapper taskMapper,
+                                      OaTaskLogService taskLogService) {
         this.checklistMapper = checklistMapper;
         this.recordMapper = recordMapper;
         this.taskMapper = taskMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -117,6 +122,9 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         po.setSortOrder(nextSortOrder(dto.taskId()));
         po.setCreateBy(userId);
         checklistMapper.insert(po);
+        // 20261120-chenweihua 补操作日志：新建检查事项
+        taskLogService.record(dto.taskId(), "checklist", "新建检查事项", null, dto.content(),
+                userId, LoginHelper.getUsername());
         return po.getId();
     }
 
@@ -142,20 +150,34 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
                 .set(CollabTaskChecklistPO::getNextCheckDate, parseDate(dto.nextCheckDate(), "下次检查日期"))
                 .set(CollabTaskChecklistPO::getDueDate, parseDate(dto.dueDate(), "截止日期"))
                 .set(CollabTaskChecklistPO::getAssigneeId, dto.assigneeId()));
+        // 20261120-chenweihua 补操作日志：更新检查事项（before 取旧标题）
+        taskLogService.record(po.getTaskId(), "checklist", "更新检查事项", po.getTitle(), dto.content(),
+                userId, LoginHelper.getUsername());
     }
 
     @Override
     public void toggleCheckItem(Long id, boolean isChecked, Long userId, String userName) {
         CollabTaskChecklistPO po = requireItem(id);
+        // 20261120-chenweihua 先捕获切换前状态，供操作日志 before/after 展示
+        String before = po.getChecked() != null && po.getChecked() == 1 ? "已勾选" : "未勾选";
         // 手工勾选只改 checked，不动 next_check_date：到期提示由前端对已勾选项忽略即可，
         // 在此改写计划日期会让「定时检查」的节奏被一次手工勾选打乱
         po.setChecked(isChecked ? 1 : 0);
         checklistMapper.updateById(po);
+        // 20261120-chenweihua 补操作日志：切换检查项状态
+        taskLogService.record(po.getTaskId(), "checklist", "切换检查项状态", before,
+                isChecked ? "已勾选" : "未勾选", userId, userName);
     }
 
     @Override
     public void deleteCheckItem(Long id, Long userId) {
+        // 20261120-chenweihua 先取标题/任务ID，删除成功后补操作日志
+        CollabTaskChecklistPO po = checklistMapper.selectById(id);
         checklistMapper.deleteById(id);
+        if (po != null) {
+            taskLogService.record(po.getTaskId(), "checklist", "删除检查事项", po.getTitle(), null,
+                    userId, LoginHelper.getUsername());
+        }
     }
 
     @Override
@@ -163,13 +185,22 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         if (items == null || items.isEmpty()) {
             return;
         }
+        Long logTaskId = null;
         for (int i = 0; i < items.size(); i++) {
             Long id = items.get(i).taskId();
             CollabTaskChecklistPO po = checklistMapper.selectById(id);
             if (po != null) {
+                if (logTaskId == null) {
+                    logTaskId = po.getTaskId();
+                }
                 po.setSortOrder(i);
                 checklistMapper.updateById(po);
             }
+        }
+        // 20261120-chenweihua 补操作日志：检查项排序
+        if (logTaskId != null) {
+            taskLogService.record(logTaskId, "checklist", "检查项排序", null,
+                    "共" + items.size() + "项", userId, LoginHelper.getUsername());
         }
     }
 
@@ -195,6 +226,9 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
             po.setCreateBy(userId);
             checklistMapper.insert(po);
         }
+        // 20261120-chenweihua 补操作日志：批量新建检查事项
+        taskLogService.record(taskId, "checklist", "批量新建检查事项", null,
+                String.join("、", contents), userId, LoginHelper.getUsername());
     }
 
     @Override
@@ -230,6 +264,9 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
                 // 因此只有 ONCE 项（填完即终结、next 已置空）才跟随本次结论改写 checked，
                 // 周期项保持原值，终结由用户手工勾选完成
                 .set(CollabTaskChecklistPO::getChecked, once ? (finished == 1 ? 1 : 0) : item.getChecked()));
+        // 20261120-chenweihua 补操作日志：新增检查记录
+        taskLogService.record(item.getTaskId(), "checkrecord", "新增检查记录", null, dto.result(),
+                userId, userName);
         return record.getId();
     }
 

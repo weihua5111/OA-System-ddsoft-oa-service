@@ -7,6 +7,7 @@ import org.flowengine.oaproject.task.application.dto.OaTaskAuditCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskAuditVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskVO;
 import org.flowengine.oaproject.task.application.service.OaTaskAuditService;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAuditPO;
 import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskAuditMapper;
@@ -42,13 +43,16 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
     private final CollabTaskAuditMapper auditMapper;
     private final OaTaskService taskService;
     private final ObjectMapper objectMapper;
+    private final OaTaskLogService taskLogService;
 
     public OaTaskAuditServiceImpl(CollabTaskAuditMapper auditMapper,
                                   OaTaskService taskService,
-                                  ObjectMapper objectMapper) {
+                                  ObjectMapper objectMapper,
+                                  OaTaskLogService taskLogService) {
         this.auditMapper = auditMapper;
         this.taskService = taskService;
         this.objectMapper = objectMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -76,6 +80,9 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
         po.setSubmitterName(userName);
         po.setSubmitTime(LocalDateTime.now());
         auditMapper.insert(po);
+        // 20261120-chenweihua 补操作日志：提交审计
+        taskLogService.record(dto.taskId(), "audit", "提交审计", null,
+                pass ? "校验通过" : "校验未通过", userId, userName);
         return po.getId();
     }
 

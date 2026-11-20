@@ -7,6 +7,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskShareCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskShareLogVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskShareVO;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.flowengine.oaproject.task.application.service.OaTaskShareService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
@@ -40,15 +41,18 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
     private final CollabTaskShareLogMapper shareLogMapper;
     private final CollabTaskMapper taskMapper;
     private final OaTaskPermService taskPermService;
+    private final OaTaskLogService taskLogService;
 
     public OaTaskShareServiceImpl(CollabTaskShareMapper shareMapper,
                                   CollabTaskShareLogMapper shareLogMapper,
                                   CollabTaskMapper taskMapper,
-                                  OaTaskPermService taskPermService) {
+                                  OaTaskPermService taskPermService,
+                                  OaTaskLogService taskLogService) {
         this.shareMapper = shareMapper;
         this.shareLogMapper = shareLogMapper;
         this.taskMapper = taskMapper;
         this.taskPermService = taskPermService;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -69,6 +73,9 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
         po.setViewCount(0);
         po.setCreateBy(userId);
         shareMapper.insert(po);
+        // 20261120-chenweihua 补操作日志：创建分享
+        taskLogService.record(dto.createTaskId(), "share", "创建分享", null, po.getPermission(),
+                userId, LoginHelper.getUsername());
         return po.getToken();
     }
 
@@ -91,6 +98,9 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
         po.setStatus(0);
         po.setCreateBy(userId);
         shareMapper.updateById(po);
+        // 20261120-chenweihua 补操作日志：撤销分享
+        taskLogService.record(po.getTaskId(), "share", "撤销分享", "有效", "已撤销",
+                userId, LoginHelper.getUsername());
     }
 
     @Override

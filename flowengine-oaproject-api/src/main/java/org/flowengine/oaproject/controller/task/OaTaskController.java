@@ -67,7 +67,8 @@ public class OaTaskController extends OaTaskBaseController {
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     public R<?> getTaskDetail(@PathVariable Long id) {
         long start = System.currentTimeMillis();
-        OaTaskVO vo = taskService.getTaskDetail(id);
+        // 20261120-chenweihua 改调三参重载，查看详情同时写查看日志
+        OaTaskVO vo = taskService.getTaskDetail(id, getCurrentUserId(), getCurrentUserName());
         log.info("[Performance] TaskDetail query, id={}, cost={}ms", id, System.currentTimeMillis() - start);
         return R.ok(vo);
     }
@@ -79,6 +80,8 @@ public class OaTaskController extends OaTaskBaseController {
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     public R<?> getTaskByTaskNo(@PathVariable String taskNo) {
         OaTaskVO vo = taskService.getTaskByTaskNo(taskNo);
+        // 20261120-chenweihua 同 detail/{id}：经三参重载统一记录查看日志（先按编号取 id）
+        vo = taskService.getTaskDetail(vo.id(), getCurrentUserId(), getCurrentUserName());
         return R.ok(vo);
     }
 

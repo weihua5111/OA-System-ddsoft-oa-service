@@ -2,9 +2,11 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskAttachmentCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskAttachmentVO;
 import org.flowengine.oaproject.task.application.service.OaTaskAttachmentService;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAttachmentPO;
 import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskAttachmentMapper;
 import org.springframework.stereotype.Service;
@@ -26,9 +28,12 @@ import java.util.stream.Collectors;
 public class OaTaskAttachmentServiceImpl implements OaTaskAttachmentService {
 
     private final CollabTaskAttachmentMapper attachmentMapper;
+    private final OaTaskLogService taskLogService;
 
-    public OaTaskAttachmentServiceImpl(CollabTaskAttachmentMapper attachmentMapper) {
+    public OaTaskAttachmentServiceImpl(CollabTaskAttachmentMapper attachmentMapper,
+                                       OaTaskLogService taskLogService) {
         this.attachmentMapper = attachmentMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -51,12 +56,16 @@ public class OaTaskAttachmentServiceImpl implements OaTaskAttachmentService {
         po.setUploadBy(userId);
         po.setUploadByName(userName);
         attachmentMapper.insert(po);
+        // 20261120-chenweihua 补操作日志：上传附件
+        taskLogService.record(dto.taskId(), "attachment", "上传附件", null, dto.fileName(), userId, userName);
         return po.getId();
     }
 
     @Override
     public void deleteAttachment(Long id, Long taskId, Long userId) {
         attachmentMapper.deleteById(id);
+        // 20261120-chenweihua 补操作日志：删除附件
+        taskLogService.record(taskId, "attachment", "删除附件", null, null, userId, LoginHelper.getUsername());
     }
 
     @Override
@@ -65,6 +74,9 @@ public class OaTaskAttachmentServiceImpl implements OaTaskAttachmentService {
             return;
         }
         attachmentMapper.deleteBatchIds(ids);
+        // 20261120-chenweihua 补操作日志：删除附件（批量）
+        taskLogService.record(taskId, "attachment", "删除附件", null, ids.size() + "个",
+                userId, LoginHelper.getUsername());
     }
 
     @Override

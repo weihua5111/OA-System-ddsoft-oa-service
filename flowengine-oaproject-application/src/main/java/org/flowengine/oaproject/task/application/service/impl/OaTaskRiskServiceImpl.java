@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskRiskVO;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskRiskService;
 import org.flowengine.oaproject.task.common.constant.OaTaskConstants;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
@@ -44,13 +46,16 @@ public class OaTaskRiskServiceImpl implements OaTaskRiskService {
     private final CollabTaskMapper taskMapper;
     private final CollabTaskRiskMapper riskMapper;
     private final CollabTaskDependencyMapper dependencyMapper;
+    private final OaTaskLogService taskLogService;
 
     public OaTaskRiskServiceImpl(CollabTaskMapper taskMapper,
                                  CollabTaskRiskMapper riskMapper,
-                                 CollabTaskDependencyMapper dependencyMapper) {
+                                 CollabTaskDependencyMapper dependencyMapper,
+                                 OaTaskLogService taskLogService) {
         this.taskMapper = taskMapper;
         this.riskMapper = riskMapper;
         this.dependencyMapper = dependencyMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -82,16 +87,23 @@ public class OaTaskRiskServiceImpl implements OaTaskRiskService {
         po.setUrgeComment(comment);
         po.setUrgeTime(LocalDateTime.now());
         riskMapper.updateById(po);
+        // 20261120-chenweihua 补操作日志：催办
+        taskLogService.record(po.getTaskId(), "urge", "催办", null, comment, userId, userName);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void resolve(Long id, Long userId) {
         CollabTaskRiskPO po = getExisting(id);
+        // 20261120-chenweihua 先捕获处置前状态，供操作日志 before/after 展示
+        String before = statusName(po.getStatus());
         po.setStatus(OaTaskConstants.RISK_STATUS_SOLVED);
         po.setSolveBy(userId);
         po.setSolveTime(LocalDateTime.now());
         riskMapper.updateById(po);
+        // 20261120-chenweihua 补操作日志：风险处置
+        taskLogService.record(po.getTaskId(), "risk", "风险处置", before, "已解决",
+                userId, LoginHelper.getUsername());
     }
 
     @Override

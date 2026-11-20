@@ -2,11 +2,13 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.CostAmountVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCostCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCostSummaryVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCostVO;
 import org.flowengine.oaproject.task.application.service.OaTaskCostService;
+import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCostPO;
 import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskCostMapper;
 import org.springframework.stereotype.Service;
@@ -29,9 +31,12 @@ import java.util.stream.Collectors;
 public class OaTaskCostServiceImpl implements OaTaskCostService {
 
     private final CollabTaskCostMapper costMapper;
+    private final OaTaskLogService taskLogService;
 
-    public OaTaskCostServiceImpl(CollabTaskCostMapper costMapper) {
+    public OaTaskCostServiceImpl(CollabTaskCostMapper costMapper,
+                                 OaTaskLogService taskLogService) {
         this.costMapper = costMapper;
+        this.taskLogService = taskLogService;
     }
 
     @Override
@@ -51,6 +56,9 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
         costMapper.insert(po);
+        // 20261120-chenweihua 补操作日志：新增成本
+        taskLogService.record(dto.createTaskId(), "cost", "新增成本", null,
+                po.getAmount().toPlainString() + " " + po.getCurrency(), userId, LoginHelper.getUsername());
         return po.getId();
     }
 
@@ -86,7 +94,14 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
 
     @Override
     public void delete(Long id) {
+        // 20261120-chenweihua 先取成本快照，删除成功后补操作日志（操作人取登录态）
+        CollabTaskCostPO po = costMapper.selectById(id);
         costMapper.deleteById(id);
+        if (po != null) {
+            taskLogService.record(po.getTaskId(), "cost", "删除成本",
+                    po.getAmount() == null ? null : po.getAmount().toPlainString(), null,
+                    LoginHelper.getUserId(), LoginHelper.getUsername());
+        }
     }
 
     private OaTaskCostVO toVO(CollabTaskCostPO po) {

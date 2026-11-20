@@ -11,6 +11,9 @@ public interface OaTaskService {
 
     OaTaskVO getTaskDetail(Long id);
 
+    /** 20261120-chenweihua 查看详情并写查看日志（仅控制器入口调用，内部调用走单参方法） */
+    OaTaskVO getTaskDetail(Long id, Long operatorId, String operatorName);
+
     OaTaskVO getTaskByTaskNo(String taskNo);
 
     /**

@@ -16,6 +16,7 @@ import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
 import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMemberMapper;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -44,6 +45,23 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
         this.taskMapper = taskMapper;
         this.memberMapper = memberMapper;
         this.taskPermService = taskPermService;
+    }
+
+    @Override
+    public void record(Long taskId, String actionType, String desc,
+                       String before, String after, Long operatorId, String operatorName) {
+        // 20261120-chenweihua 与 OaTaskServiceImpl.writeLog 同口径：逐字段落审计表，
+        // 事务随调用方（调用方须在操作成功后调用，失败不记日志）
+        CollabTaskLogPO log = new CollabTaskLogPO();
+        log.setTaskId(taskId);
+        log.setActionType(actionType);
+        log.setActionDesc(desc);
+        log.setBeforeValue(before);
+        log.setAfterValue(after);
+        log.setOperatorId(operatorId);
+        log.setOperatorName(operatorName);
+        log.setCreateTime(LocalDateTime.now());
+        logMapper.insert(log);
     }
 
     @Override
