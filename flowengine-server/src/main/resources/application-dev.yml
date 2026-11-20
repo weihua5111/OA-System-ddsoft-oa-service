@@ -506,7 +506,11 @@ server:
   tomcat:
     accesslog:
       enabled: true
-      directory: 'D:/dev/oa-service/logs'
+      # 跨平台：Tomcat 的 directory 若写相对路径会落到 ${server.tomcat.basedir}（未配置时是系统临时目录），
+      # 所以这里用 ${user.dir}（JVM 工作目录）拼出绝对路径：Windows 得 D:\dev\oa-service\logs，
+      # Linux/容器得 /app/logs，和 logback-plus.xml 的 ./logs 是同一个目录。
+      # 需要固定到其他位置时用环境变量 FLOWENGINE_LOG_DIR 覆盖（如 /var/log/flowengine）。
+      directory: '${FLOWENGINE_LOG_DIR:${user.dir}/logs}'
       prefix: access
       suffix: .log
       buffered: false
