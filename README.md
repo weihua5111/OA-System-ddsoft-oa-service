@@ -10,8 +10,6 @@
 
 ![Sa-Token](https://img.shields.io/badge/Sa--Token-1.46.0-yellow.svg)
 
-
-
 ![Architecture](https://img.shields.io/badge/Architecture-DDD%20%2B%20Clean%20%2B%20Hexagonal-red.svg)
 
 ![Frontend](https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg)
@@ -28,6 +26,7 @@
 
 - [项目定位](#项目定位)
 - [许可](#许可)
+- [备案](#备案)
 - [快速开始](#快速开始)
 - [架构与模块](#架构与模块)
 - [配置说明](#配置说明)
@@ -77,6 +76,19 @@
 
 > 本软件基于 RuoYi-Vue-Plus（MIT, © 2024 xlsea）和其他相关第三方开源项目构建并自主研发而成，其上游部分仍遵循上游 MIT 许可证，详见 [`LICENSE`](./LICENSE) 附录 A。
 
+### 备案
+
+本项目采用备案登记制。使用单位自主发送邮件至 **<18826425029@qq.com>** 即完成备案。
+
+邮件内容请包含：
+
+- 使用单位
+- 使用人数
+- 单位联系人
+- 联系电话
+
+若联系人离职或暂时联系不到，请立即补发邮件提供更详细信息。备案仅用于登记。
+
 ---
 
 ## 快速开始
@@ -122,7 +134,6 @@ mvn -pl flowengine-server spring-boot:run
 | -------------------------------- | ---------------------------- |
 | <http://localhost:8083>          | 主应用（开发默认账号 admin / admin123） |
 | <http://localhost:8083/doc.html> | Knife4j API 文档               |
-| <http://localhost:8083/actuator> | Spring Boot Actuator         |
 
 ---
 
@@ -233,6 +244,7 @@ oa-service/                             # 后端主仓库
 | 单 jar                                              | 4      | panel、database、bi、app-admin                                                                                                                                                                                                                                                    |
 | 核心层 / 聚合                                           | 多      | common、domain、infrastructure、application、application-oa、cqrs、adapter、modules、admin、server、application-business、application-monitor 等                                                                                                                                           |
 
+
 要点：
 
 - 启动入口为 `flowengine-server`（端口 8083）；监控为独立进程 `flowengine-monitor-admin`（端口 8848，Spring Boot Admin 4.1.5）。
@@ -288,7 +300,6 @@ oa-service/                             # 后端主仓库
 | ArchUnit                         | 1.5.1      | 架构测试    |
 | JUnit 5 / Mockito / Rest Assured | -          | 测试框架    |
 
-
 ### 开发规范要点
 
 1. **DDD 四层结构**：已完成标准化的业务模块按 `flowengine-XXX-{domain,infrastructure,application,api}` 四子模块切分，依赖方向 `api → application → domain ← infrastructure`，反向依赖由 ArchUnit 门禁拦截。
@@ -303,12 +314,12 @@ oa-service/                             # 后端主仓库
 
 ### 多环境配置
 
-| 文件 | 用途 | 加载方式 |
-| ---- | ---- | ---- |
-| `application.yml` | 公共配置（端口、Servlet、Flowable、Captcha、日志） | 始终加载 |
-| `application-dev.yml` | 开发环境（本地数据库、Debug 日志） | `spring.profiles.active=dev` |
-| `application-prod.yml` | 生产环境（连接池调优、生产数据库） | `spring.profiles.active=prod` |
-| `application-modules.yml` | 模块开关（按业务模块启用/禁用） | 引入到 application.yml |
+| 文件                        | 用途                                   | 加载方式                          |
+| ------------------------- | ------------------------------------ | ----------------------------- |
+| `application.yml`         | 公共配置（端口、Servlet、Flowable、Captcha、日志） | 始终加载                          |
+| `application-dev.yml`     | 开发环境（本地数据库、Debug 日志）                 | `spring.profiles.active=dev`  |
+| `application-prod.yml`    | 生产环境（连接池调优、生产数据库）                    | `spring.profiles.active=prod` |
+| `application-modules.yml` | 模块开关（按业务模块启用/禁用）                     | 引入到 application.yml           |
 
 ### 模块开关
 
@@ -375,18 +386,18 @@ java -jar flowengine-monitor-admin/target/flowengine-monitor-admin-6.0.0.jar
 ### 编译注意事项
 
 - **增量优先**：日常开发用 `mvn -pl flowengine-server -am install -DskipTests`，不要每次 `clean install`（会全量重编）。
-|  |  |
-| --- | --- |
+  |   |   |
+  | - | - |
 - **Windows 并行构建**：使用 `-T 1C` 时可能随机遇到 `Could not acquire lock` / `Error while storing the mojo status` / `AccessDeniedException`（多模块文件竞态）。重试一次通常可通过；频繁失败时改用 `-T 4` 或串行 `-T 1`。编译前可用 `tasklist | findstr java` 检查并清理残留 Java 进程。
 - **Maven 版本影响默认插件版本**：不同小版本默认 `maven-jar-plugin` 版本不同（3.9.11 → 3.4.1，3.9.14 → 3.5.0）。若遇到 `You have to use a classifier to attach supplemental artifacts`，在根 pom 的 `<pluginManagement>` 中显式锁定插件版本。
 - **加大 JVM 内存**：`export MAVEN_OPTS="-Xmx4g -Xms1g -XX:+UseG1GC"`；依赖已缓存时加 `-o` 离线跳过网络检查。
 
-| 常见报错 | 原因 | 解决 |
-| ---- | ---- | ---- |
-| `Could not extract version from ""` | fork 编译找不到 javac（PATH 缺 JDK） | 移除 `<fork>true</fork>`，或把 JDK 加入 PATH |
-| `You have to use a classifier...` | 空 jar 模块 / Maven 默认插件版本漂移 | 移除空模块，或锁定 `maven-jar-plugin` 版本 |
-| `Could not acquire lock` | Windows 并行构建锁冲突 | 重试，或降并行度 `-T 4` / `-T 1` |
-| `Error while storing the mojo status` | 并行写入 target 状态文件冲突 | 清理 `target/maven-status`，降并行度重试 |
+| 常见报错                                  | 原因                           | 解决                                    |
+| ------------------------------------- | ---------------------------- | ------------------------------------- |
+| `Could not extract version from ""`   | fork 编译找不到 javac（PATH 缺 JDK） | 移除 `<fork>true</fork>`，或把 JDK 加入 PATH |
+| `You have to use a classifier...`     | 空 jar 模块 / Maven 默认插件版本漂移    | 移除空模块，或锁定 `maven-jar-plugin` 版本       |
+| `Could not acquire lock`              | Windows 并行构建锁冲突              | 重试，或降并行度 `-T 4` / `-T 1`              |
+| `Error while storing the mojo status` | 并行写入 target 状态文件冲突           | 清理 `target/maven-status`，降并行度重试       |
 
 ### Docker 部署
 
