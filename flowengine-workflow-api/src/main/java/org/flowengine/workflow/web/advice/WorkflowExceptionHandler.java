@@ -83,6 +83,8 @@ public class WorkflowExceptionHandler {
             case "INSTANCE_ACCESS_DENIED" -> HttpStatus.FORBIDDEN;                  // 403
             case "PROC_NO_STEPS",
                  "STEP_HAS_NO_APPROVER",
+                 // 20261121-chenweihua：目标步骤办理人为空属提交参数问题，400 而非 500
+                 "STEP_HANDLER_EMPTY",
                  "BPMN_STEP_NOT_FOUND"    -> HttpStatus.BAD_REQUEST;                // 400
             default                       -> HttpStatus.INTERNAL_SERVER_ERROR;     // 500
         };

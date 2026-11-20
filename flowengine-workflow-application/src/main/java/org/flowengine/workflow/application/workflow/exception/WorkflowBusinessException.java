@@ -120,6 +120,19 @@ public class WorkflowBusinessException extends RuntimeException {
             "步骤未配置审批人：stepId=" + stepId + "。请在流程设计器配置主办人/经办人");
     }
 
+    /**
+     * 400 目标步骤办理人为空（20261121-chenweihua）。
+     *
+     * <p>产品规则：经办人必须有；主办人可有可无，有主办人时自动成为经办人之一。
+     * 步骤配置无预设、提交时也未选人、且无任何方式解析出办理人时拦截提交，
+     * 避免流程已流转但目标步骤无人办理。</p>
+     */
+    public static WorkflowBusinessException stepHandlerEmpty(String stepId) {
+        return new WorkflowBusinessException("STEP_HANDLER_EMPTY",
+            "流程步骤办理人（主办人或经办人）不能空：stepId=" + stepId
+                + "。请在提交时选择办理人，或在流程设计器中为该步骤预设主办人/经办人");
+    }
+
     /** 400 BPMN 节点不存在（保存端点校验） */
     public static WorkflowBusinessException bpmnStepNotFound(String stepId) {
         return new WorkflowBusinessException("BPMN_STEP_NOT_FOUND",

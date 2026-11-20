@@ -594,10 +594,19 @@ public class SubmitPostProcessService {
             extractParticipantsFromVariables(variables, sponsorUsers, participantUsers);
         }
 
-        // 如果前端没传，再尝试从 StepSetting 解析
+        // 如果前端没传，再尝试从 StepSetting 解析（预设兜底）
         if (sponsorUsers.isEmpty() && participantUsers.isEmpty()) {
-            resolveNextStepUsersFromSetting(instId, instInfo, nextStepId, userId, starterId,
-                    sponsorUsers, participantUsers);
+            try {
+                resolveNextStepUsersFromSetting(instId, instInfo, nextStepId, userId, starterId,
+                        sponsorUsers, participantUsers);
+            } catch (WorkflowBusinessException e) {
+                // 20261121-chenweihua：步骤无预设配置时，统一报「办理人不能空」，
+                // 与「提交未选人」的拦截文案一致；其他错误（如实例版本缺失）原样抛出。
+                if ("STEP_HAS_NO_APPROVER".equals(e.getErrorCode())) {
+                    throw WorkflowBusinessException.stepHandlerEmpty(nextStepId);
+                }
+                throw e;
+            }
         }
 
         // ============ 4. handleType 处理（1=指定人员 2=退回提交人 3=自动跳过 4=禁止提交 5=发给发起人） ============
@@ -606,22 +615,19 @@ public class SubmitPostProcessService {
             applyHandleType(handleType, instInfo, sponsorUsers, participantUsers, starterId);
         }
 
-        // ============ 5. 降级兜底：主办人或经办人为空 → 用发起人 ============
-        // 严格保护 starterId 非空，避免把 null 写入 sponsorUsers/participantUsers。
-        String safeStarter = (starterId != null && !starterId.isBlank()) ? starterId : userId;
-        if (sponsorUsers.isEmpty() && participantUsers.isEmpty()) {
-            log.warn("[提交后处理] 解析不出主办人/经办人，降级为发起人: instId={}, stepId={}, starter={}",
-                    instId, nextStepId, safeStarter);
-            if (safeStarter != null && !safeStarter.isBlank()) {
-                sponsorUsers.add(safeStarter);
-                participantUsers.add(safeStarter);
+        // ============ 5. 办理人校验：经办人必须有，主办人可有可无（20261121-chenweihua） ============
+        // 产品规则：有主办人时主办人自动成为经办人之一（去重合并）；
+        // 合并后经办人仍为空（无预设 + 提交未选人 + handleType 未指定人）→ 拦截提交。
+        // 移除旧「降级兜底为发起人」逻辑——那会把发起人静默写成办理人，
+        // 掩盖步骤无人配置的问题，造成流程已流转但目标步骤实际无人办理。
+        for (String s : sponsorUsers) {
+            if (s != null && !s.isBlank() && !participantUsers.contains(s)) {
+                participantUsers.add(s);
             }
         }
-        if (sponsorUsers.isEmpty()) {
-            sponsorUsers.addAll(new ArrayList<>(participantUsers));
-        }
         if (participantUsers.isEmpty()) {
-            participantUsers.addAll(new ArrayList<>(sponsorUsers));
+            log.warn("[提交后处理] 目标步骤无办理人，拦截提交: instId={}, stepId={}", instId, nextStepId);
+            throw WorkflowBusinessException.stepHandlerEmpty(nextStepId);
         }
 
         // ============ 写 fe_wf_inst_step ============
