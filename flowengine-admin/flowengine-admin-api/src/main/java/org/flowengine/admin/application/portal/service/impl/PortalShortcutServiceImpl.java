@@ -87,7 +87,7 @@ public class PortalShortcutServiceImpl implements PortalShortcutService {
         LocalDateTime now = LocalDateTime.now();
 
         shortcuts.add(createSystemShortcut("approve", "审批", "/icons/approve.svg", "/workflow/todo", "审批应用"));
-        shortcuts.add(createSystemShortcut("attendance", "考勤", "/icons/attendance.svg", "/attendance", "考勤应用"));
+        shortcuts.add(createSystemShortcut("attendance", "考勤", "/icons/attendance.svg", "/hr/attendance/punch", "考勤应用"));
         shortcuts.add(createSystemShortcut("calendar", "日程", "/icons/calendar.svg", "/calendar", "日程应用"));
         shortcuts.add(createSystemShortcut("mail", "邮件", "/icons/mail.svg", "/mail", "邮件应用"));
         shortcuts.add(createSystemShortcut("drive", "云盘", "/icons/drive.svg", "/drive", "云盘应用"));

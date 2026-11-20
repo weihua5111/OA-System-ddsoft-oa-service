@@ -37,6 +37,13 @@
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
+        <!-- 20261115-chenweihua：模型上的 @JsonInclude/@JsonProperty 是 Jackson2 注解
+             （com.fasterxml.jackson.annotation），与 Jackson3 序列化注解并存（全仓约定）。
+             直接 import 就直接声明，不靠 common-core 恰好传递。 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

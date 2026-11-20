@@ -22,6 +22,7 @@ import org.flowengine.common.mybatis.handler.MybatisExceptionHandler;
 import org.flowengine.common.mybatis.handler.PlusPostInitTableInfoHandler;
 import org.flowengine.common.mybatis.interceptor.PlusDataPermissionInterceptor;
 import org.flowengine.common.mybatis.slow.SlowSqlInterceptor;
+import org.flowengine.common.mybatis.slow.SlowSqlStatementInterceptor;
 import org.flowengine.common.mybatis.namegenerator.FullyQualifiedBeanNameGenerator;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.annotation.MapperScan;
@@ -131,7 +132,9 @@ public class MybatisPlusConfig {
         // 注册 MyBatis-Plus 拦截器链（多租户/数据权限/分页/乐观锁）
         // 20261117-chenweihua：慢 SQL 采集拦截器挂在插件链上（未注册实现时零成本短路），
         // 只记耗时不改 SQL —— 与分页/租户插件同处 Executor 层，属纯旁路观测。
-        factoryBean.setPlugins(mybatisPlusInterceptor(), new SlowSqlInterceptor());
+        // 20261118-chenweihua：StatementHandler 层只计 JDBC 语句本身的执行耗时，
+        // Executor 层再以此为准，避免把拿连接/线程调度算成「SQL 慢」。
+        factoryBean.setPlugins(mybatisPlusInterceptor(), new SlowSqlInterceptor(), new SlowSqlStatementInterceptor());
 
         // 注册 Mapper XML 文件位置
         factoryBean.setMapperLocations(resolveMapperLocations());

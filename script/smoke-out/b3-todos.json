@@ -1,1 +1,0 @@
-{"code":200,"data":[{"count":3,"route":"/indicator/ticket","type":"消息通知待办"},{"count":4,"route":"/indicator/ticket","type":"指标预警工单待办"},{"count":2,"route":"/indicator/ticket","type":"数据预警工单待办"},{"count":2,"route":"/indicator/ticket","type":"数据质量工单待办"},{"count":1,"route":"/indicator/ticket","type":"数据修正工单待办"},{"count":1,"route":"/indicator/dict","type":"指标信息修改工单待办"}],"msg":"操作成功"}

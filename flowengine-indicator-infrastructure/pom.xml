@@ -27,6 +27,12 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
+        <!-- 20261115-chenweihua：IndWriteSupport 直接 import LoginHelper（common.satoken），
+             直接 import 就直接声明，不靠 common-mybatis 恰好传递。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-satoken</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>

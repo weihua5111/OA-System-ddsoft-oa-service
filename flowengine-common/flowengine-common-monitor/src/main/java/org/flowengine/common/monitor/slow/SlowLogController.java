@@ -1,12 +1,15 @@
 package org.flowengine.common.monitor.slow;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,6 +44,8 @@ public class SlowLogController {
 
     private final SlowLogQueryService queryService;
     private final SlowLogProperties properties;
+    private final PageMetricWriter pageMetricWriter;
+    private final PageMetricQueryService pageMetricQueryService;
 
     /**
      * 采集自检：一眼看清"开关、阈值、MyBatis 注册点、插件链是否挂上"。
@@ -56,6 +61,8 @@ public class SlowLogController {
                 "maxSqlDetailPerRequest", properties.getMaxSqlDetailPerRequest(),
                 "retentionDays", properties.getRetentionDays(),
                 "excludePaths", properties.getExcludePaths(),
+                "pageEnabled", properties.isPageEnabled(),
+                "pageThresholdMs", properties.getPageThresholdMs(),
                 "sqlRecorderRegistered",
                 org.flowengine.common.mybatis.slow.SlowSqlRecorderHolder.get() != null
         ));
@@ -78,6 +85,124 @@ public class SlowLogController {
     public R<SlowLogRecord> detail(@PathVariable Long id) {
         SlowLogRecord record = queryService.detail(id);
         return record == null ? R.fail("记录不存在或已清理") : R.ok(record);
+    }
+
+    // ==================== 页面级耗时（20261118-chenweihua） ====================
+    // 口径说明：一次页面访问 = 一条记录，判定按"页面墙上时间"而不是单接口。
+    // 前端在路由切换后统计该页面发出的全部 API 请求，取 Resource Timing 的
+    // 排队/等待/下载三段，网络静默后上报；服务端只做校验与落库，不信任前端阈值。
+
+    /**
+     * 页面耗时上报（前端调用，登录态由全局鉴权保证）。
+     *
+     * <p>低于 {@code page-threshold-ms}（默认 2000ms）的记录直接忽略并返回 false，
+     * 避免前端阈值被改动后把全量页面刷进表里。
+     */
+    @PostMapping("/page/report")
+    public R<Boolean> reportPageMetric(@RequestBody PageMetricRecord body, HttpServletRequest request) {
+        if (body == null || body.getPagePath() == null || body.getPagePath().isBlank()) {
+            return R.fail("pagePath 不能为空");
+        }
+        if (!properties.isPageEnabled() || body.getTotalMs() < properties.getPageThresholdMs()) {
+            return R.ok(false);
+        }
+        PageMetricRecord record = body
+                .setPagePath(body.getPagePath().trim())
+                .setUserId(currentUserId())
+                .setUsername(currentUsername())
+                .setClientIp(resolveClientIp(request))
+                .setCreateTime(LocalDateTime.now());
+        pageMetricWriter.enqueue(record);
+        return R.ok(true);
+    }
+
+    /** 页面耗时列表（默认页面总耗时倒序） */
+    @GetMapping("/page/list")
+    public R<PageMetricQuery.Page> pageList(PageMetricQuery query) {
+        return R.ok(pageMetricQueryService.page(query));
+    }
+
+    /** 页面耗时汇总卡片 */
+    @GetMapping("/page/summary")
+    public R<Map<String, Object>> pageSummary() {
+        return R.ok(pageMetricQueryService.summary());
+    }
+
+    /** 页面耗时导出 CSV */
+    @PostMapping("/page/export")
+    public void exportPageMetric(PageMetricQuery query, HttpServletResponse response) {
+        List<PageMetricRecord> records = pageMetricQueryService.exportList(query);
+        String filename = URLEncoder.encode("慢页面日志-" + timestampSuffix() + ".csv", StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + filename + "\"");
+        response.setHeader("Download-Filename", filename);
+        try (OutputStream out = response.getOutputStream()) {
+            out.write(0xEF);
+            out.write(0xBB);
+            out.write(0xBF);
+            out.write(("时间,页面,标题,页面总耗时(ms),请求数,排队合计(ms),等待首字节合计(ms),"
+                    + "下载合计(ms),最慢请求,最慢请求耗时(ms),最慢请求拆分,用户,IP,设备,视口,接口明细\r\n")
+                    .getBytes(StandardCharsets.UTF_8));
+            for (PageMetricRecord record : records) {
+                out.write(toPageCsvLine(record).getBytes(StandardCharsets.UTF_8));
+            }
+            out.flush();
+        } catch (Exception e) {
+            log.warn("[慢页面] 导出中断: {}", e.getMessage());
+        }
+    }
+
+    private String toPageCsvLine(PageMetricRecord record) {
+        StringBuilder sb = new StringBuilder();
+        append(sb, record.getCreateTime() == null ? "" : record.getCreateTime().format(DATETIME));
+        append(sb, record.getPagePath());
+        append(sb, record.getPageTitle());
+        append(sb, String.valueOf(record.getTotalMs()));
+        append(sb, String.valueOf(record.getRequestCount()));
+        append(sb, String.valueOf(record.getQueueMs()));
+        append(sb, String.valueOf(record.getTtfbMs()));
+        append(sb, String.valueOf(record.getDownloadMs()));
+        append(sb, record.getSlowestUri());
+        append(sb, String.valueOf(record.getSlowestMs()));
+        append(sb, record.getSlowestBreakdown());
+        append(sb, record.getUsername());
+        append(sb, record.getClientIp());
+        append(sb, record.getDevice());
+        append(sb, record.getViewport());
+        appendLast(sb, (record.getRequestDetail() == null ? "" : record.getRequestDetail()).replace("\n", " | "));
+        return sb.toString();
+    }
+
+    private Long currentUserId() {
+        try {
+            return LoginHelper.getUserId();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String currentUsername() {
+        try {
+            String nick = LoginHelper.getNickName();
+            return nick == null || nick.isBlank() ? LoginHelper.getUsername() : nick;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            int comma = forwarded.indexOf(',');
+            return comma > 0 ? forwarded.substring(0, comma).trim() : forwarded.trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp.trim();
+        }
+        return request.getRemoteAddr();
     }
 
     /** 导出 CSV */

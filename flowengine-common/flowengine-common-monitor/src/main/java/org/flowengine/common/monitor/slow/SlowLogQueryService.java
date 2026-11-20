@@ -132,6 +132,10 @@ public class SlowLogQueryService {
             where.append(" AND total_ms >= ?");
             args.add(query.getMinMs());
         }
+        if (query.getSqlCount() != null && query.getSqlCount() >= 0) {
+            where.append(" AND sql_count = ?");
+            args.add(query.getSqlCount());
+        }
         if (query.getKeyword() != null && !query.getKeyword().isBlank()) {
             where.append(" AND (uri ILIKE ? OR handler ILIKE ?)");
             String like = "%" + query.getKeyword().trim() + "%";

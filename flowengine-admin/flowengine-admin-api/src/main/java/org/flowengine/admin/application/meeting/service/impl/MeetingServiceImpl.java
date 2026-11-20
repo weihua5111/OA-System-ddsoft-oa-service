@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.meeting.dto.*;
 import org.flowengine.admin.application.meeting.service.IMeetingService;
 import org.flowengine.admin.application.meeting.vo.*;
+import org.flowengine.admin.domain.entity.SysDeptEntity;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.admin.domain.model.meeting.entity.*;
 import org.flowengine.admin.domain.model.meeting.repository.*;
@@ -56,7 +57,9 @@ public class MeetingServiceImpl implements IMeetingService {
         IPage<MeetingVO> result = meetingRepository.selectMeetingPage(page, dto);
 
         for (MeetingVO vo : result.getRecords()) {
-            vo.setStatus(calculateStatus(vo.getBeginDate(), vo.getEndDate()));
+            if (!OaMeetingEntity.STATUS_CANCELLED.equals(vo.getStatus())) {
+                vo.setStatus(calculateStatus(vo.getBeginDate(), vo.getEndDate()));
+            }
             vo.setStatusText(getStatusText(vo.getStatus()));
         }
 
@@ -94,46 +97,24 @@ public class MeetingServiceImpl implements IMeetingService {
             vo.setDuration((int) minutes);
         }
 
-        vo.setStatus(calculateStatus(meeting.getBeginDate(), meeting.getEndDate()));
+        if (!OaMeetingEntity.STATUS_CANCELLED.equals(meeting.getStatus())) {
+            vo.setStatus(calculateStatus(meeting.getBeginDate(), meeting.getEndDate()));
+        }
         vo.setStatusText(getStatusText(vo.getStatus()));
 
         // 设置主持人信息
         if (meeting.getHostUserId() != null) {
-            SysUserEntity hostUser = sysUserMapper.selectById(meeting.getHostUserId());
-            if (hostUser != null) {
-                MeetingDetailVO.UserVO hostVO = new MeetingDetailVO.UserVO();
-                hostVO.setUserId(hostUser.getUserId());
-                hostVO.setUserName(hostUser.getUserName());
-                hostVO.setNickName(hostUser.getNickName());
-                hostVO.setAvatar(hostUser.getAvatar());
-                vo.setHostUser(hostVO);
-            }
+            vo.setHostUser(buildUserVO(meeting.getHostUserId()));
         }
 
         // 设置记录人信息
         if (meeting.getLogUserId() != null) {
-            SysUserEntity logUser = sysUserMapper.selectById(meeting.getLogUserId());
-            if (logUser != null) {
-                MeetingDetailVO.UserVO logVO = new MeetingDetailVO.UserVO();
-                logVO.setUserId(logUser.getUserId());
-                logVO.setUserName(logUser.getUserName());
-                logVO.setNickName(logUser.getNickName());
-                logVO.setAvatar(logUser.getAvatar());
-                vo.setLogUser(logVO);
-            }
+            vo.setLogUser(buildUserVO(meeting.getLogUserId()));
         }
 
         // 设置发起人信息
         if (meeting.getConvenor() != null) {
-            SysUserEntity convenor = sysUserMapper.selectById(meeting.getConvenor());
-            if (convenor != null) {
-                MeetingDetailVO.UserVO convenorVO = new MeetingDetailVO.UserVO();
-                convenorVO.setUserId(convenor.getUserId());
-                convenorVO.setUserName(convenor.getUserName());
-                convenorVO.setNickName(convenor.getNickName());
-                convenorVO.setAvatar(convenor.getAvatar());
-                vo.setPublisher(convenorVO);
-            }
+            vo.setPublisher(buildUserVO(meeting.getConvenor()));
         }
 
         // 设置会议室信息
@@ -162,6 +143,7 @@ public class MeetingServiceImpl implements IMeetingService {
             personVO.setSignDate(p.getSignDate());
             personVO.setReadFlag(p.getReadFlag());
             personVO.setMemo(p.getMemo());
+            personVO.setUser(buildUserVO(p.getUserId()));
             personVOList.add(personVO);
         }
         vo.setOaMeetingPersonList(personVOList);
@@ -178,6 +160,7 @@ public class MeetingServiceImpl implements IMeetingService {
             deptItemVO.setLeaveCount(d.getLeaveCount());
             deptItemVO.setReadFlag(d.getReadFlag());
             deptItemVO.setMemo(d.getMemo());
+            deptItemVO.setDept(buildDeptVO(d.getDeptId()));
             deptVOList.add(deptItemVO);
         }
         vo.setOaMeetingDeptList(deptVOList);
@@ -194,10 +177,59 @@ public class MeetingServiceImpl implements IMeetingService {
             agendaItemVO.setConclusion(a.getConclusion());
             agendaItemVO.setReportDeptId(a.getReportDeptId());
             agendaItemVO.setReportUserId(a.getReportUserId());
+            agendaItemVO.setReportDept(buildDeptVO(a.getReportDeptId()));
+            agendaItemVO.setReportUser(buildUserVO(a.getReportUserId()));
             agendaVOList.add(agendaItemVO);
         }
         vo.setOaMeetingAgendaList(agendaVOList);
 
+        return vo;
+    }
+
+    /**
+     * 组装前端表格用的用户展示信息（展示名、部门名、联系方式一并下发，前端不必再回查）
+     */
+    private MeetingDetailVO.UserVO buildUserVO(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        SysUserEntity user = sysUserMapper.selectById(userId);
+        if (user == null) {
+            return null;
+        }
+
+        MeetingDetailVO.UserVO vo = new MeetingDetailVO.UserVO();
+        vo.setUserId(user.getUserId());
+        vo.setId(user.getUserId());
+        vo.setUserName(user.getUserName());
+        vo.setNickName(user.getNickName());
+        vo.setAvatar(user.getAvatar());
+        vo.setName(StringUtils.hasText(user.getNickName()) ? user.getNickName() : user.getUserName());
+        vo.setMobile(user.getPhone() != null ? user.getPhone() : user.getPhonenumber());
+
+        SysDeptEntity dept = user.getDeptId() != null ? sysDeptMapper.selectById(user.getDeptId()) : null;
+        if (dept != null) {
+            vo.setOfficeName(dept.getDeptName());
+        }
+
+        return vo;
+    }
+
+    /**
+     * 组装部门展示信息
+     */
+    private MeetingDetailVO.DeptVO buildDeptVO(Long deptId) {
+        if (deptId == null) {
+            return null;
+        }
+        SysDeptEntity dept = sysDeptMapper.selectById(deptId);
+        if (dept == null) {
+            return null;
+        }
+
+        MeetingDetailVO.DeptVO vo = new MeetingDetailVO.DeptVO();
+        vo.setId(dept.getDeptId());
+        vo.setName(dept.getDeptName());
         return vo;
     }
 
@@ -246,8 +278,10 @@ public class MeetingServiceImpl implements IMeetingService {
             meeting.setConvenor(Long.parseLong(dto.getConvenor()));
         }
 
-        // 计算会议状态
-        meeting.setStatus(calculateStatus(dto.getBeginDate(), dto.getEndDate()));
+        // 计算会议状态（已取消的会议不允许通过编辑“复活”）
+        if (!(isUpdate && OaMeetingEntity.STATUS_CANCELLED.equals(meeting.getStatus()))) {
+            meeting.setStatus(calculateStatus(dto.getBeginDate(), dto.getEndDate()));
+        }
 
         meeting.setUpdateBy(user.getUserName());
         meeting.setUpdateTime(LocalDateTime.now());
@@ -375,6 +409,32 @@ public class MeetingServiceImpl implements IMeetingService {
         // 记录日志
         saveLog(id, OaMeetingLogEntity.TABLE_MEETING, OaMeetingLogEntity.OP_DELETE,
                 userId, user != null ? user.getUserName() : "unknown", "删除会议: " + meeting.getTitle());
+
+        return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean cancelMeeting(String id) {
+        Long userId = StpUtil.getLoginIdAsLong();
+        SysUserEntity user = sysUserMapper.selectById(userId);
+
+        OaMeetingEntity meeting = meetingRepository.findById(id)
+                .orElseThrow(() -> new ServiceException("会议不存在"));
+
+        checkMeetingManageAuth(meeting);
+
+        if (OaMeetingEntity.STATUS_CANCELLED.equals(meeting.getStatus())) {
+            return true;
+        }
+
+        meeting.setStatus(OaMeetingEntity.STATUS_CANCELLED);
+        meeting.setUpdateBy(user != null ? user.getUserName() : "unknown");
+        meeting.setUpdateTime(LocalDateTime.now());
+        meetingRepository.updateById(meeting);
+
+        saveLog(id, OaMeetingLogEntity.TABLE_MEETING, OaMeetingLogEntity.OP_CANCEL,
+                userId, user != null ? user.getUserName() : "unknown", "取消会议: " + meeting.getTitle());
 
         return true;
     }
@@ -674,6 +734,7 @@ public class MeetingServiceImpl implements IMeetingService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean deptSignup(DeptSignupDTO dto) {
         Long userId = StpUtil.getLoginIdAsLong();
         SysUserEntity user = sysUserMapper.selectById(userId);
@@ -684,12 +745,82 @@ public class MeetingServiceImpl implements IMeetingService {
         OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new ServiceException("会议不存在"));
 
-        // TODO: 实现单位报名逻辑
+        if (OaMeetingEntity.STATUS_CANCELLED.equals(meeting.getStatus())) {
+            throw new ServiceException("会议已取消，不能报名");
+        }
+
+        SysDeptEntity dept = sysDeptMapper.selectById(dto.getDeptId());
+        if (dept == null) {
+            throw new ServiceException("部门不存在");
+        }
+
+        if (dto.getUserIds() == null || dto.getUserIds().isEmpty()) {
+            throw new ServiceException("请选择报名人员");
+        }
+
+        // 已存在的单位报名人员，避免重复插入
+        Set<Long> signedUserIds = deptPersonRepository.findByMeetingId(dto.getMeetingId()).stream()
+                .map(OaMeetingDeptPersonEntity::getUserId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        int added = 0;
+        for (Long targetUserId : dto.getUserIds()) {
+            if (targetUserId == null || signedUserIds.contains(targetUserId)) {
+                continue;
+            }
+            SysUserEntity target = sysUserMapper.selectById(targetUserId);
+            if (target == null) {
+                continue;
+            }
+
+            OaMeetingDeptPersonEntity deptPerson = new OaMeetingDeptPersonEntity();
+            deptPerson.setMeetingId(dto.getMeetingId());
+            deptPerson.setDeptId(dto.getDeptId());
+            deptPerson.setDeptName(dept.getDeptName());
+            deptPerson.setUserId(targetUserId);
+            deptPerson.setUserName(target.getUserName());
+            deptPerson.setUserAvatar(target.getAvatar());
+            deptPerson.setType(OaMeetingDeptPersonEntity.TYPE_PARTICIPATE);
+            deptPerson.setSignFlag(Integer.valueOf(OaMeetingDeptPersonEntity.SIGN_FLAG_NO));
+            deptPerson.setCreateBy(user.getUserName());
+            deptPerson.setCreateTime(LocalDateTime.now());
+            deptPerson.setDelFlag("0");
+            deptPersonRepository.save(deptPerson);
+
+            // 同步进入参会人名单（已存在则跳过）
+            OaMeetingPersonEntity person = personMapper.selectOne(
+                    new LambdaQueryWrapper<OaMeetingPersonEntity>()
+                            .eq(OaMeetingPersonEntity::getMeetingId, dto.getMeetingId())
+                            .eq(OaMeetingPersonEntity::getUserId, targetUserId)
+            );
+            if (person == null) {
+                person = new OaMeetingPersonEntity();
+                person.setMeetingId(dto.getMeetingId());
+                person.setUserId(targetUserId);
+                person.setUserName(target.getUserName());
+                person.setUserAvatar(target.getAvatar());
+                person.setType(OaMeetingPersonEntity.TYPE_PARTICIPATE);
+                person.setJoinFlag(OaMeetingPersonEntity.JOIN_FLAG_YES);
+                person.setMemo(dto.getMemo());
+                person.setCreateBy(user.getUserName());
+                person.setCreateTime(LocalDateTime.now());
+                person.setDelFlag("0");
+                personMapper.insert(person);
+            }
+            added++;
+        }
+
+        // 更新参与人数
+        meeting.setUserCount(personMapper.countByMeetingId(dto.getMeetingId()));
+        meeting.setUpdateBy(user.getUserName());
+        meeting.setUpdateTime(LocalDateTime.now());
+        meetingRepository.updateById(meeting);
 
         // 记录日志
         saveLog(dto.getMeetingId(), OaMeetingLogEntity.TABLE_MEETING, OaMeetingLogEntity.OP_SIGNUP,
                 userId, user.getUserName(),
-                "单位报名: " + dto.getDeptId());
+                "单位报名: " + dept.getDeptName() + "，新增 " + added + " 人");
 
         return true;
     }
@@ -732,6 +863,7 @@ public class MeetingServiceImpl implements IMeetingService {
             case OaMeetingEntity.STATUS_STARTING -> "即将开始";
             case OaMeetingEntity.STATUS_ONGOING -> "进行中";
             case OaMeetingEntity.STATUS_COMPLETED -> "已完成";
+            case OaMeetingEntity.STATUS_CANCELLED -> OaMeetingEntity.STATUS_CANCELLED_TEXT;
             default -> "未知";
         };
     }

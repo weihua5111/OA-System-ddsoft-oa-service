@@ -63,6 +63,13 @@ public class OaMeetingController {
         return R.ok(meetingService.deleteMeeting(dto.getId()));
     }
 
+    @Operation(summary = "取消会议", description = "将会议状态置为已取消（不物理删除）")
+    @SaCheckLogin
+    @PostMapping("/cancelMeeting")
+    public R<Boolean> cancelMeeting(@RequestBody MeetingIdDTO dto) {
+        return R.ok(meetingService.cancelMeeting(dto.getId()));
+    }
+
     @Operation(summary = "获取会议统计", description = "获取各状态会议数量统计")
     @SaCheckLogin
     @PostMapping("/findMeetingCount")

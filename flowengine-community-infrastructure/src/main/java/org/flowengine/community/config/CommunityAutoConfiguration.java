@@ -60,8 +60,8 @@ import org.springframework.context.annotation.Import;
     // OA 子域仓储实现
     CalendarEventRepositoryImpl.class,
     CalendarShareRepositoryImpl.class,
-    MeetingAttendeeRepositoryImpl.class,
-    MeetingRepositoryImpl.class,
+    // 20261117：会议子域（MeetingRepositoryImpl / MeetingAttendeeRepositoryImpl）已随会议模块去重删除，
+    // 会议数据统一由 flowengine-admin-api 的 /fe/oameeting/* 读写
     ProjectMemberRepositoryImpl.class,
     ProjectRepositoryImpl.class,
     ProjectTaskRepositoryImpl.class,

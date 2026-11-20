@@ -127,9 +127,17 @@ public class MeetingDetailVO implements Serializable {
         @Serial
         private static final long serialVersionUID = 1L;
         private Long userId;
+        /** 与 userId 同值，兼容前端既有 UserInfo.id 约定 */
+        private Long id;
         private String userName;
         private String nickName;
         private String avatar;
+        /** 展示名（昵称优先，回落到登录名），前端表格统一取这个字段 */
+        private String name;
+        /** 所属部门名称 */
+        private String officeName;
+        /** 联系方式 */
+        private String mobile;
     }
 
     @Data

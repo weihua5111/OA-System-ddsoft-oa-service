@@ -25,6 +25,14 @@ public class SlowLogQuery implements Serializable {
     /** 最小耗时（ms），空表示不限 */
     private Long minMs;
 
+    /**
+     * 请求内 SQL 条数精确过滤，空表示不限。
+     *
+     * <p>20261118：用于汇总卡片下钻——"零 SQL 慢接口"传 0 即可直接查到
+     * log_type=REQUEST 且 sql_count=0 的记录，不需要前端把全量数据拉回来再过滤。</p>
+     */
+    private Integer sqlCount;
+
     /** 接口/URI 关键字（模糊匹配 uri 与 handler） */
     private String keyword;
 

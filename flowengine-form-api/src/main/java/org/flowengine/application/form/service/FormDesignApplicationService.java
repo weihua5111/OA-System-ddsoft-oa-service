@@ -721,8 +721,71 @@ public class FormDesignApplicationService {
         List<Map<String, Object>> groupTree = findGroupTree();
         // 获取所有表单
         List<FormDesignVO> formList = findAll(null, null, order);
-        // 组装树形结构
-        return assembleFormTree(groupTree, formList);
+        // 组装树形结构（findGroupTree 可能返回不可变列表，这里复制成可变列表再挂节点）
+        List<Map<String, Object>> tree = new java.util.ArrayList<>(assembleFormTree(groupTree, formList));
+        // 20261117-chenweihua：分组表为空、或表单引用了不存在的分组（历史迁移遗留的
+        // form_group 脏引用）时，assembleFormTree 只会挂载"分组命中"的表单，
+        // 结果整棵树是空的，页面就显示"一条表单都没有"，但库里的表单其实还在。
+        // 这里把未命中分组的表单兜底挂到一个「未分组」节点，保证表单始终可见。
+        List<FormDesignVO> ungrouped = new java.util.ArrayList<>();
+        if (groupTree.isEmpty()) {
+            ungrouped.addAll(formList);
+        } else {
+            java.util.Set<String> groupIds = new java.util.HashSet<>();
+            collectGroupIds(groupTree, groupIds);
+            for (FormDesignVO form : formList) {
+                String gid = form.getFormGroup();
+                if (gid == null || gid.isBlank() || !groupIds.contains(gid)) {
+                    ungrouped.add(form);
+                }
+            }
+        }
+        if (!ungrouped.isEmpty()) {
+            tree.add(0, buildUngroupedNode(ungrouped));
+        }
+        return tree;
+    }
+
+    /**
+     * 递归收集分组 id（含子分组），用于判定表单的 form_group 是否命中真实分组。
+     */
+    @SuppressWarnings("unchecked")
+    private void collectGroupIds(List<Map<String, Object>> groups, java.util.Set<String> ids) {
+        for (Map<String, Object> group : groups) {
+            Object id = group.get("id");
+            if (id != null) {
+                ids.add(String.valueOf(id));
+            }
+            Object children = group.get("children");
+            if (children instanceof List) {
+                collectGroupIds((List<Map<String, Object>>) children, ids);
+            }
+        }
+    }
+
+    /**
+     * 构造「未分组」节点：把 form_group 为空或指向不存在分组的表单挂到该节点下。
+     */
+    private Map<String, Object> buildUngroupedNode(List<FormDesignVO> forms) {
+        List<Map<String, Object>> children = new java.util.ArrayList<>();
+        for (FormDesignVO form : forms) {
+            Map<String, Object> node = new java.util.LinkedHashMap<>();
+            node.put("title", form.getFormName());
+            node.put("value", form.getFormId() + "." + form.getFormVersion() + "." + form.getFormName());
+            node.put("key", form.getFormGroup() == null ? "" : form.getFormGroup());
+            node.put("editFlag", false);
+            node.put("selectable", true);
+            node.put("scopedSlots", Map.of("title", "title"));
+            children.add(node);
+        }
+        Map<String, Object> node = new java.util.LinkedHashMap<>();
+        node.put("id", "ungrouped");
+        node.put("title", "未分组");
+        node.put("value", "未分组");
+        node.put("selectable", false);
+        node.put("scopedSlots", Map.of("title", "title"));
+        node.put("children", children);
+        return node;
     }
 
     /**

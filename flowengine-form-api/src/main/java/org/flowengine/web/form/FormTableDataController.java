@@ -189,10 +189,14 @@ public class FormTableDataController {
 
     /**
      * 20260328-陈伟华-获取所有表格信息
+     *
+     * <p>20261117：type 兼容旧调用方缺失参数。旧前端取值 1=全部、2=我发起的、3=我待办的、
+     * 4=抄送我的、5=我已办理的；缺失时按 1（全部）处理，避免 MissingServletRequestParameterException
+     * 落到全局兜底后变成一条 ERROR 日志。</p>
      */
     @GetMapping("/getAllTableInfo")
     public R<Map<String, Object>> getAllTableInfo(
-            @RequestParam Integer type,
+            @RequestParam(defaultValue = "1") Integer type,
             @RequestParam(defaultValue = "-1") Integer pageNo,
             @RequestParam(defaultValue = "-1") Integer pageSize) {
         try {

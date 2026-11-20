@@ -44,7 +44,7 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>告警结果排序：先按灯色从差到好（LAMP_RANK 同前端 lamp.ts），再按用户 sort，最后分页；</li>
  *   <li>质量汇总 closeRate = closed/total*100（1 位），无问题时取 100；</li>
- *   <li>newToday 取问题发现日等于「当日」的条数。</li>
+ *   <li>20261115-chenweihua newToday 取问题发现日等于「当日」的条数（当日＝真实系统日期，动态口径）。</li>
  * </ul>
  */
 @Slf4j
@@ -71,8 +71,10 @@ public class GovernanceQueryService {
     /** 闭环状态（与前端演示层 qualitySummary 的 closed 判定一致） */
     private static final String CLOSED_STATUS = "已闭环";
 
-    /** 当日问题发现的判定基准日 */
-    private static final String TODAY = "2026-10-28";
+    /** 20261115-chenweihua 当日问题发现的判定基准日：取真实系统当日（接口态动态口径，不再固定演示日 2026-10-28） */
+    private static String today() {
+        return java.time.LocalDate.now().toString();
+    }
 
     /** 预警规则（契约 alertRules：Paged<AlertRule>）。过滤在仓储，排序＋分页在这里（演示层口径） */
     public IndPage<IndAlertRule> alertRules(IndQuery query) {
@@ -158,8 +160,9 @@ public class GovernanceQueryService {
         int closed = (int) issues.stream()
             .filter(i -> CLOSED_STATUS.equals(i.getStatus()))
             .count();
+        String today = today();
         int newToday = (int) issues.stream()
-            .filter(i -> TODAY.equals(i.getFoundAt()))
+            .filter(i -> today.equals(i.getFoundAt()))
             .count();
 
         IndQualitySummary summary = new IndQualitySummary();

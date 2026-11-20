@@ -63,4 +63,5 @@ public class OaMeetingLogEntity implements Serializable {
     public static final String OP_SIGNUP = "signup";
     public static final String OP_REMIND = "remind";
     public static final String OP_SHARE = "share";
+    public static final String OP_CANCEL = "cancel";
 }

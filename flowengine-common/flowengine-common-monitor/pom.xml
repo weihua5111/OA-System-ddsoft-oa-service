@@ -58,6 +58,13 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-jdbc</artifactId>
         </dependency>
+        <!-- 20261119-chenweihua：/monitor/system 要读 HikariCP 的实时连接池指标
+             （active/idle/pending），直接从池实例取值比解析 Micrometer 快照更准也更省。
+             版本由 Spring Boot BOM 管理，不写版本号。 -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>

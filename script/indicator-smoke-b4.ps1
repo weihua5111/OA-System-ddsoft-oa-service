@@ -44,10 +44,14 @@ Write-Output "LOGIN_OK token_len=$($token.Length)"
 
 $script:fail = 0
 $script:caseNo = 0
+# 20261115-chenweihua 运行戳：规则唯一键含 scene、静默按时间窗判重叠，二者无删除端点，
+# 用每跑唯一的 scene/时间窗避免重跑撞既有残留（首跑净库与重跑结果一致）。
+$runStamp = Get-Date -Format 'yyyyMMddHHmmss'
 function Run-Case {
   param([string]$Name, [string]$Method, [string]$Path, [string]$Body, [int]$Expect = 200, [string]$MustContain)
   $script:caseNo++
   $r = Invoke-Json -Method $Method -Url ($Base + $Path) -Body $Body -Token $token
+  $script:lastText = $r.Text
   $obj = $null
   try { $obj = $r.Text | ConvertFrom-Json } catch { }
   $code = if ($obj) { $obj.code } else { '?' }
@@ -122,7 +126,7 @@ Run-Case -Name 'indicator-delete' -Method 'DELETE' -Path "/api/indicators/$newId
 Run-Case -Name 'indicator-delete-readback-404' -Method 'GET' -Path "/api/indicators/$newId" -Expect 404 | Out-Null
 
 # ============ 治理域（5 端点） ============
-$ruleBody = '{"rule":{"indicatorId":"I01","caliber":"默认口径","scene":"B4冒烟场景","level":"warn","effective":"2026-01-01","cycle":"月","levels":3,"thresholds":{"good":1,"normal":2,"watch":3,"warn":4}}}'
+$ruleBody = '{"rule":{"indicatorId":"I01","caliber":"默认口径","scene":"B4冒烟场景' + $runStamp + '","level":"warn","effective":"2026-01-01","cycle":"月","levels":3,"thresholds":{"good":1,"normal":2,"watch":3,"warn":4}}}'
 $ruleSaved = Run-Case -Name 'rule-save' -Method 'POST' -Path '/api/alert/rules' -Body $ruleBody
 $ruleId = $ruleSaved.data.id
 Run-Case -Name 'rule-save-dup' -Method 'POST' -Path '/api/alert/rules' -Body $ruleBody -Expect 409 -MustContain '违反规则唯一性' | Out-Null
@@ -130,9 +134,18 @@ Run-Case -Name 'rule-save-bad-levels' -Method 'POST' -Path '/api/alert/rules' -B
 Run-Case -Name 'rule-toggle' -Method 'PUT' -Path "/api/alert/rules/$ruleId/status" -Body '{}' | Out-Null
 Run-Case -Name 'rule-toggle-404' -Method 'PUT' -Path '/api/alert/rules/NOPE/status' -Body '{}' -Expect 404 | Out-Null
 
-$silBody = '{"silence":{"name":"B4冒烟静默","scope":"全部","reason":"冒烟","from":"2026-12-01 00:00","to":"2026-12-02 00:00","enabled":true}}'
+# 静默时间窗取唯一未来区间（2040 起，远离早期 2030 残留行），窗长 1 分钟。
+# 为什么秒偏移×2 映射到分钟：from/to 精度到分钟且重叠判定含边界等号，相邻分钟窗会判重叠；
+# 每秒墙钟映射 2 分钟调度，1 分钟窗之间留 1 分钟间隙，紧邻复跑（≥1 秒间隔）也不撞窗。
+$silOffset = [int]((Get-Date) - [datetime]'2026-01-01').TotalSeconds * 2
+$silFrom = ([datetime]'2040-01-01 00:00').AddMinutes($silOffset)
+$silFromStr = $silFrom.ToString('yyyy-MM-dd HH:mm')
+$silToStr = $silFrom.AddMinutes(1).ToString('yyyy-MM-dd HH:mm')
+$silOverlapFrom = $silFrom.ToString('yyyy-MM-dd HH:mm')
+$silOverlapTo = $silFrom.AddMinutes(2).ToString('yyyy-MM-dd HH:mm')
+$silBody = '{"silence":{"name":"B4冒烟静默' + $runStamp + '","scope":"全部","reason":"冒烟","from":"' + $silFromStr + '","to":"' + $silToStr + '","enabled":true}}'
 Run-Case -Name 'silence-save' -Method 'POST' -Path '/api/alert/silences' -Body $silBody | Out-Null
-Run-Case -Name 'silence-save-overlap' -Method 'POST' -Path '/api/alert/silences' -Body '{"silence":{"name":"B4重叠静默","scope":"全部","from":"2026-12-01 12:00","to":"2026-12-03 00:00","enabled":true}}' -Expect 409 -MustContain '时间重叠' | Out-Null
+Run-Case -Name 'silence-save-overlap' -Method 'POST' -Path '/api/alert/silences' -Body ('{"silence":{"name":"B4重叠静默' + $runStamp + '","scope":"全部","from":"' + $silOverlapFrom + '","to":"' + $silOverlapTo + '","enabled":true}}') -Expect 409 -MustContain '时间重叠' | Out-Null
 Run-Case -Name 'silence-save-bad-format' -Method 'POST' -Path '/api/alert/silences' -Body '{"silence":{"name":"B4格式错误","from":"2026/12/01","to":"2026-12-02 00:00","enabled":true}}' -Expect 400 | Out-Null
 Run-Case -Name 'silence-save-bad-order' -Method 'POST' -Path '/api/alert/silences' -Body '{"silence":{"name":"B4顺序错误","from":"2026-12-02 00:00","to":"2026-12-01 00:00","enabled":true}}' -Expect 400 | Out-Null
 
@@ -207,11 +220,13 @@ $enabledNow = $null
 foreach ($s in $subList.data) { if ($s.id -eq $subId) { $enabledNow = $s.enabled } }
 if ($enabledNow -ne $false) { $script:fail++; Write-Output '[FAIL] 订阅启停取反后 enabled 应为 false' }
 Run-Case -Name 'subscription-toggle-404' -Method 'PUT' -Path '/api/subscriptions/NOPE/status' -Body '{}' -Expect 404 | Out-Null
+Run-Case -Name 'subscription-save-bad-type' -Method 'POST' -Path '/api/subscriptions' -Body '{"subscription":{"name":"B4非法类型","targetType":"indicator","targetId":"I01","enabled":true}}' -Expect 400 -MustContain '订阅目标类型' | Out-Null
 
 # ============ 审计留痕 ============
 $logs = Run-Case -Name 'audit-logs' -Method 'GET' -Path '/api/meta/logs' -MustContain '新建指标'
+# Run-Case 返回解析后的 JSON 对象（无 .Text），原始报文用 $script:lastText 判定
 foreach ($action in '工单流转', '保存预警规则', '收藏指标', '保存订阅') {
-  if ($logs.Text -notmatch [regex]::Escape($action)) { $script:fail++; Write-Output "[FAIL] 审计日志缺少动作：$action" }
+  if ($script:lastText -notmatch [regex]::Escape($action)) { $script:fail++; Write-Output "[FAIL] 审计日志缺少动作：$action" }
 }
 
 Write-Output ''

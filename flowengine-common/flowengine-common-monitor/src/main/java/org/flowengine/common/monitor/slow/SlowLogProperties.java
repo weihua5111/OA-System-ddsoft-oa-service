@@ -29,6 +29,17 @@ public class SlowLogProperties {
     /** 写库队列容量：满了直接丢弃并打日志，绝不阻塞业务线程 */
     private int queueCapacity = 5000;
 
+    /** 页面耗时采集开关（20261118-chenweihua）：前端上报的页面级数据是否落 sys_slow_page */
+    private boolean pageEnabled = true;
+
+    /**
+     * 页面慢阈值（ms）：页面墙上时间 ≥ 该值才落库。
+     *
+     * <p>服务端二次校验，不信任前端阈值——前端改常量也进不来低于此值的记录。
+     * 默认 2000ms：单接口 1000ms 以下不会进慢日志，这里正好补上"多条请求拼起来慢"的区间。
+     */
+    private long pageThresholdMs = 2000L;
+
     /** 单个请求最多保留多少条慢 SQL 明细（防止循环查询把一条记录撑爆） */
     private int maxSqlDetailPerRequest = 30;
 
@@ -44,6 +55,11 @@ public class SlowLogProperties {
             // 长连接：握手/推流会长时间占用连接，按其耗时落库没有意义且会刷屏
             "/websocket/**",
             "/ws/**",
-            "/sse/**"
+            "/sse/**",
+            // IM 长轮询：服务端最多挂起 30s 等消息，耗时是设计行为，不是慢请求；
+            // 不排除会按每个客户端每 30s 一条持续刷屏（20261118）。
+            "/fe/im/transport/long-poll",
+            // IM 专属 SSE 建连路径不在 /sse/** 下，单独排除，避免长连接被误判为慢接口。
+            "/fe/im/transport/sse/**"
     ));
 }

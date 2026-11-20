@@ -10,10 +10,13 @@ import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * 20261115-chenweihua
@@ -27,6 +30,10 @@ import java.util.List;
  * <p>私有 ObjectMapper 不复用全局 bean：全局配置把 Number 序列化成 String（前端契约），
  * 缓存内部往返不需要该口径，也避免全局配置变更悄悄改变缓存格式。
  * 缓存是旁路：读失败按 miss 回源、写失败只告警，Redis 不可用不得阻断业务。</p>
+ *
+ * <p>20261115-chenweihua 失效事务感知（审计 M2）：写服务在事务内调失效，若立即删缓存，
+ * 并发读会在事务提交前回填旧值，首页最长陈旧一个 TTL。故 evict/evictPattern 在事务活跃时
+ * 注册 afterCommit 回调延迟执行（回滚则不失效，缓存与库一致）；B4 各写服务与采集服务统一经此修复。</p>
  */
 @Slf4j
 @Component
@@ -92,31 +99,36 @@ public class IndCacheSupport {
         }
     }
 
-    /** 精确失效 */
+    /** 精确失效。20261115-chenweihua 事务内延迟到提交后执行（审计 M2，见类注释）；失败只告警，TTL 兜底 */
     public void evict(String... keys) {
-        try {
-            stringRedisTemplate.delete(List.of(keys));
-        } catch (Exception e) {
-            log.warn("[指标缓存] 失效失败跳过 keys={}：{}", List.of(keys), e.getMessage());
-        }
+        List<String> keyList = List.of(keys);
+        afterCommitOrNow(() -> {
+            try {
+                stringRedisTemplate.delete(keyList);
+            } catch (Exception e) {
+                log.warn("[指标缓存] 失效失败跳过 keys={}：{}", keyList, e.getMessage());
+            }
+        });
     }
 
-    /** 模式失效（SCAN 渐进遍历，不用 KEYS 阻塞）；失败只告警，TTL 兜底 */
+    /** 模式失效（SCAN 渐进遍历，不用 KEYS 阻塞）；事务内延迟到提交后；失败只告警，TTL 兜底 */
     public void evictPattern(String pattern) {
-        try {
-            List<String> keys = new ArrayList<>();
-            try (Cursor<String> cursor = stringRedisTemplate.scan(
-                ScanOptions.scanOptions().match(pattern).count(200).build())) {
-                while (cursor.hasNext()) {
-                    keys.add(cursor.next());
+        afterCommitOrNow(() -> {
+            try {
+                List<String> keys = new ArrayList<>();
+                try (Cursor<String> cursor = stringRedisTemplate.scan(
+                    ScanOptions.scanOptions().match(pattern).count(200).build())) {
+                    while (cursor.hasNext()) {
+                        keys.add(cursor.next());
+                    }
                 }
+                if (!keys.isEmpty()) {
+                    stringRedisTemplate.delete(keys);
+                }
+            } catch (Exception e) {
+                log.warn("[指标缓存] 模式失效失败跳过 pattern={}：{}", pattern, e.getMessage());
             }
-            if (!keys.isEmpty()) {
-                stringRedisTemplate.delete(keys);
-            }
-        } catch (Exception e) {
-            log.warn("[指标缓存] 模式失效失败跳过 pattern={}：{}", pattern, e.getMessage());
-        }
+        });
     }
 
     /** 指标域写后失效：该指标序列＋全部单位明细＋元监控＋首页 */
@@ -133,5 +145,41 @@ public class IndCacheSupport {
     /** 运营域写后失效：首页（待办/工单计数影响首页汇总） */
     public void evictHomeCache() {
         evict(HOME_KEY);
+    }
+
+    /**
+     * 20261115-chenweihua 缓存依赖探针（任务书 §7.5：health 须覆盖缓存）。
+     * 独立随机 key 写-读-删往返：并发探针互不覆盖；任一步异常或读回不符返回 false。
+     * 为什么不走业务 evict 入口：探针要立即反映 Redis 现状，不能被事务延迟。
+     */
+    public boolean probe() {
+        String key = "ind:health:probe:" + UUID.randomUUID();
+        try {
+            stringRedisTemplate.opsForValue().set(key, "1", TTL);
+            String value = stringRedisTemplate.opsForValue().get(key);
+            stringRedisTemplate.delete(key);
+            return "1".equals(value);
+        } catch (Exception e) {
+            log.warn("[指标缓存] 探针失败：{}", e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 20261115-chenweihua 事务感知执行：事务活跃时注册 afterCommit 回调（提交后才失效，
+     * 回滚不触发——数据没变缓存也不该动）；无事务立即执行。
+     * 所有失效入口统一经此，调用方（B4 写服务/采集服务）无需各自处理事务时序。
+     */
+    private void afterCommitOrNow(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    action.run();
+                }
+            });
+        } else {
+            action.run();
+        }
     }
 }

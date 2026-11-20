@@ -1,6 +1,8 @@
 package org.flowengine.indicator.api.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController("indicatorLineageController")
 @RequestMapping("/api/lineage")
 @RequiredArgsConstructor
+@Tag(name = "指标监测-血缘", description = "指标血缘查询：血缘图与变更影响面分析")
 public class LineageController {
 
     private final IndicatorProService indicatorProService;
@@ -29,6 +32,7 @@ public class LineageController {
     /** 血缘图（契约 indicatorLineage）。未知指标返回空图，与演示层优雅降级一致 */
     @SaCheckPermission("indicator:lineage:query")
     @GetMapping("/{id}")
+    @Operation(summary = "指标血缘图（未知指标返回空图）")
     public R<IndLineageGraph> lineage(@PathVariable String id) {
         return R.ok(indicatorProService.lineage(id));
     }
@@ -36,6 +40,7 @@ public class LineageController {
     /** 变更影响面（契约 lineageImpact）：构成型下游指标 + 固定消费端目录 */
     @SaCheckPermission("indicator:lineage:query")
     @GetMapping("/{id}/impact")
+    @Operation(summary = "变更影响面（下游指标＋固定消费端目录）")
     public R<IndLineageImpact> impact(@PathVariable String id) {
         return R.ok(indicatorProService.lineageImpact(id));
     }

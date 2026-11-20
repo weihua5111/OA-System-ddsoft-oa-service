@@ -37,6 +37,11 @@ public interface IMeetingService {
     boolean deleteMeeting(String id);
 
     /**
+     * 取消会议（状态置为已取消，不物理删除）
+     */
+    boolean cancelMeeting(String id);
+
+    /**
      * 获取会议统计数据
      */
     List<MeetingStatisticsVO.StatusCount> getStatistics();

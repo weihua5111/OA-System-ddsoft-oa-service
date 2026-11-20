@@ -5,6 +5,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.system.domain.bo.SysUserBo;
 import org.flowengine.system.domain.bo.SysUserSettingsBo;
 import org.flowengine.system.domain.vo.SysUserExportVo;
+import org.flowengine.system.domain.vo.SysUserSettingsVo;
 import org.flowengine.system.domain.vo.SysUserVo;
 
 import java.util.Collection;
@@ -262,4 +263,15 @@ public interface ISysUserService {
      * @return 结果
      */
     int updateUserSettings(Long userId, SysUserSettingsBo bo);
+
+    /**
+     * 查询用户的个人设置（语言与主题）
+     *
+     * <p>与 updateUserSettings 对应，供 GET /system/user/settings 读取。
+     * 只查 locale / themeSettings 两列，避免把整行用户数据带出。
+     *
+     * @param userId 目标用户 ID，由登录态决定，不接受前端传值
+     * @return 个人设置；用户不存在时返回 null
+     */
+    SysUserSettingsVo selectUserSettings(Long userId);
 }

@@ -39,6 +39,8 @@ public class SlowSqlInterceptor implements Interceptor {
             return invocation.proceed();
         }
         long startNanos = System.nanoTime();
+        // 清掉同线程上一轮残留：StatementHandler 会写入本次真正的执行耗时
+        SlowSqlExecTimer.clear();
         Throwable error = null;
         Object result = null;
         try {
@@ -50,7 +52,10 @@ public class SlowSqlInterceptor implements Interceptor {
         } finally {
             Object[] args = invocation.getArgs();
             if (args != null && args.length >= 2 && args[0] instanceof MappedStatement statement) {
-                long durationMs = (System.nanoTime() - startNanos) / 1_000_000L;
+                long executorMs = (System.nanoTime() - startNanos) / 1_000_000L;
+                // 优先使用 StatementHandler 的纯执行耗时；取不到才回退到 Executor 总耗时
+                long execMs = SlowSqlExecTimer.take();
+                long durationMs = execMs >= 0 ? execMs : executorMs;
                 long rows = -1L;
                 if (error == null && result != null) {
                     if (result instanceof Collection<?> collection) {

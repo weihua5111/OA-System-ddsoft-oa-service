@@ -16,6 +16,12 @@ import org.flowengine.dataquery.application.dto.QueryLogVO;
 import org.flowengine.dataquery.application.service.DataQueryManageService;
 import org.flowengine.dataquery.domain.common.PageResult;
 import org.flowengine.dataquery.domain.constant.DataQueryCodes;
+import org.flowengine.dataquery.domain.entity.DataQuerySource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,8 +32,8 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
  * 数据查询系统管理端接口。
@@ -65,14 +71,42 @@ public class DataQueryManageController {
     public R<PreviewVO> preview(@RequestPart("file") MultipartFile file,
                                 @RequestParam(required = false) Integer headerRow,
                                 @RequestParam(required = false) Integer startRow) {
-        return R.ok(manageService.preview(toStream(file), fileName(file), headerRow, startRow));
+        return R.ok(manageService.preview(toBytes(file), fileName(file), headerRow, startRow));
+    }
+
+    /**
+     * 按已留存的原表格预解析：编辑页改表头行/开始行时使用，不重新上传文件。
+     */
+    @SaCheckPermission("dataquery:manage:edit")
+    @GetMapping("/{id}/preview")
+    public R<PreviewVO> previewSource(@PathVariable String id,
+                                      @RequestParam Integer headerRow,
+                                      @RequestParam Integer startRow) {
+        return R.ok(manageService.previewSource(id, headerRow, startRow));
+    }
+
+    /** 下载上传过的原始电子表格 */
+    @SaCheckPermission("dataquery:manage:query")
+    @GetMapping("/{id}/download")
+    public ResponseEntity<byte[]> downloadSource(@PathVariable String id) {
+        DataQuerySource source = manageService.downloadSource(id);
+        String downloadName = source.getFileName() == null || source.getFileName().isBlank()
+                ? "data-query-source"
+                : source.getFileName();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDisposition(ContentDisposition.attachment()
+                .filename(downloadName, StandardCharsets.UTF_8)
+                .build());
+        headers.setContentLength(source.getContent().length);
+        return new ResponseEntity<>(source.getContent(), headers, HttpStatus.OK);
     }
 
     @SaCheckPermission("dataquery:manage:add")
     @PostMapping("/save")
     public R<String> save(@RequestPart("file") MultipartFile file,
                           @RequestPart("config") DataQuerySaveCmd cmd) {
-        return R.ok("操作成功", manageService.create(toStream(file), fileName(file), cmd));
+        return R.ok("操作成功", manageService.create(toBytes(file), fileName(file), cmd));
     }
 
     /** 编辑：file 可选，留空表示沿用原有表格数据 */
@@ -80,8 +114,8 @@ public class DataQueryManageController {
     @PostMapping("/update")
     public R<Void> update(@RequestPart(value = "file", required = false) MultipartFile file,
                           @RequestPart("config") DataQuerySaveCmd cmd) {
-        manageService.update(file == null || file.isEmpty() ? null : toStream(file),
-                fileName(file), cmd);
+        byte[] content = file == null || file.isEmpty() ? null : toBytes(file);
+        manageService.update(content, fileName(file), cmd);
         return R.ok();
     }
 
@@ -118,7 +152,7 @@ public class DataQueryManageController {
         return R.ok("操作成功", manageService.openLink(id));
     }
 
-    private static ByteArrayInputStream toStream(MultipartFile file) {
+    private static byte[] toBytes(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new ServiceException("请上传电子表格");
         }
@@ -128,7 +162,7 @@ public class DataQueryManageController {
             throw new ServiceException("表格文件不能超过 20MB，请拆分后再上传", DataQueryCodes.BAD_REQUEST);
         }
         try {
-            return new ByteArrayInputStream(file.getBytes());
+            return file.getBytes();
         } catch (IOException e) {
             throw new ServiceException("读取上传文件失败，请重试");
         }

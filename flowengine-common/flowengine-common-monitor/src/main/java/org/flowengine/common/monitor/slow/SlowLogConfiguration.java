@@ -45,6 +45,20 @@ public class SlowLogConfiguration {
         return new SlowLogQueryService(dataSource);
     }
 
+    /** 页面耗时异步落库器（20261118-chenweihua，独立队列，不和请求级日志互相挤占） */
+    @Bean
+    @ConditionalOnMissingBean
+    public PageMetricWriter pageMetricWriter(DataSource dataSource, SlowLogProperties properties) {
+        return new PageMetricWriter(dataSource, properties);
+    }
+
+    /** 页面耗时查询服务 */
+    @Bean
+    @ConditionalOnMissingBean
+    public PageMetricQueryService pageMetricQueryService(DataSource dataSource) {
+        return new PageMetricQueryService(dataSource);
+    }
+
     /** MyBatis 采集实现：启动时注册进 SlowSqlRecorderHolder，关闭时摘除 */
     /**
      * MyBatis 采集实现：启动时注册进 SlowSqlRecorderHolder，关闭时摘除。

@@ -605,6 +605,37 @@ public final class IndGovernanceModelConverter {
         return po;
     }
 
+    /** 实时值写方向（采集链路）：value/yoy double→BigDecimal 只在 DB 边界转换；curve 序列化为 JSON 文本 */
+    public static IndRealtimePO toRealtimePO(IndRealtimeItem i) {
+        if (i == null) {
+            return null;
+        }
+        IndRealtimePO po = new IndRealtimePO();
+        po.setId(i.getId());
+        po.setName(i.getName());
+        po.setUnit(i.getUnit());
+        po.setValue(i.getValue() == null ? null : java.math.BigDecimal.valueOf(i.getValue()));
+        po.setYoy(i.getYoy() == null ? null : java.math.BigDecimal.valueOf(i.getYoy()));
+        po.setCurveJson(writeJson(i.getCurve()));
+        return po;
+    }
+
+    /** 首页统计写方向（企业级快照）：rate/demoCount 是读侧现算量，不落表；deptStats/unitIngest 序列化 JSON */
+    public static IndHomeStatPO toHomeStatPO(IndHomeSummary s) {
+        if (s == null) {
+            return null;
+        }
+        IndHomeStatPO po = new IndHomeStatPO();
+        po.setTotal(s.getTotal());
+        po.setIngested(s.getIngested());
+        po.setDirect(s.getDirect());
+        po.setManual(s.getManual());
+        po.setMonitored(s.getMonitored());
+        po.setDeptStatsJson(writeJson(s.getDeptStats()));
+        po.setUnitIngestJson(writeJson(s.getUnitIngest()));
+        return po;
+    }
+
     private static String writeJson(Object value) {
         if (value == null) {
             return null;

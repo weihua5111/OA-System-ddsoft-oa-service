@@ -1,6 +1,7 @@
 package org.flowengine.indicator.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.toolkit.Db;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.indicator.domain.model.IndAssessRow;
 import org.flowengine.indicator.domain.model.IndHomeSummary;
@@ -44,7 +45,11 @@ import org.flowengine.indicator.infrastructure.persistence.IndTodoConfigPO;
 import org.flowengine.indicator.infrastructure.persistence.converter.IndGovernanceModelConverter;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 20261115-chenweihua
@@ -119,6 +124,63 @@ public class IndOpsRepositoryImpl implements IndOpsRepository {
     }
 
     @Override
+    public List<IndRealtimeItem> findRealtimeByIds(Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return realtimeMapper.selectList(Wrappers.<IndRealtimePO>lambdaQuery()
+                .in(IndRealtimePO::getId, ids)
+                .orderByAsc(IndRealtimePO::getId))
+            .stream()
+            .map(IndGovernanceModelConverter::toRealtimeItem)
+            .toList();
+    }
+
+    @Override
+    public void upsertRealtime(List<IndRealtimeItem> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        java.time.LocalDateTime now = IndWriteSupport.now();
+        String tenantId = IndWriteSupport.tenantId();
+        // 20261115-chenweihua 一次主键 IN 判存在＋Db 批量写，替代逐条 selectById→update/insert
+        // （500 条曾=1000 次 SQL 往返，任务书 §7.2 高频写须批量插入）。
+        // 为什么用 Db 而不是 BaseMapper.insert(Collection)：后者走 MybatisBatch 独立会话自行 commit，
+        // 会脱离调用方事务（审计写不同回滚）；Db 走 SpringCompatibleSet，BATCH 会话经
+        // SpringManagedTransaction 借事务绑定连接（MybatisPlusConfig 与事务管理器共用 DataSource），
+        // commit(!transaction) 对事务连接是 no-op，与本事务同提交同回滚（BaseMapperPlus 生产同通道）。
+        // 并发新增同 id 由主键约束兜底抛 DuplicateKeyException，模块 advice 映真实 409（§7.2 幂等口径）。
+        List<String> ids = items.stream().map(IndRealtimeItem::getId).toList();
+        Set<String> existingIds = realtimeMapper.selectByIds(ids).stream()
+            .map(IndRealtimePO::getId)
+            .collect(Collectors.toSet());
+        List<IndRealtimePO> toInsert = new ArrayList<>();
+        List<IndRealtimePO> toUpdate = new ArrayList<>();
+        for (IndRealtimeItem item : items) {
+            IndRealtimePO po = IndGovernanceModelConverter.toRealtimePO(item);
+            po.setUpdatedAt(now);
+            if (existingIds.contains(po.getId())) {
+                // 合并更新：updateById 默认跳过 null 字段，未提供的 name/unit/yoy/curve 保留原值；
+                // 不改 tenantId（null 跳过），避免采集覆盖归属租户
+                toUpdate.add(po);
+            } else {
+                // yoy 列 NOT NULL DEFAULT 0：显式兜底 0，不依赖全局字段策略
+                if (po.getYoy() == null) {
+                    po.setYoy(java.math.BigDecimal.ZERO);
+                }
+                po.setTenantId(tenantId);
+                toInsert.add(po);
+            }
+        }
+        if (!toUpdate.isEmpty()) {
+            Db.updateBatchById(toUpdate);
+        }
+        if (!toInsert.isEmpty()) {
+            Db.saveBatch(toInsert);
+        }
+    }
+
+    @Override
     public List<IndOpsIngestRow> findOpsIngests() {
         return opsIngestMapper.selectList(Wrappers.<IndOpsIngestPO>lambdaQuery()
                 .orderByAsc(IndOpsIngestPO::getSortNo))
@@ -170,6 +232,26 @@ public class IndOpsRepositoryImpl implements IndOpsRepository {
                 .orderByAsc(IndHomeStatPO::getId)
                 .last("LIMIT 1"));
         return IndGovernanceModelConverter.toHomeSummary(po);
+    }
+
+    @Override
+    public IndHomeSummary refreshHomeStat(IndHomeSummary summary) {
+        IndHomeStatPO po = IndGovernanceModelConverter.toHomeStatPO(summary);
+        IndHomeStatPO existing = homeStatMapper.selectOne(Wrappers.<IndHomeStatPO>lambdaQuery()
+            .orderByAsc(IndHomeStatPO::getId)
+            .last("LIMIT 1"));
+        po.setUpdateTime(IndWriteSupport.now());
+        if (existing != null) {
+            po.setId(existing.getId());
+            // 合并更新：计数列应用层已兜底非空必更新；deptStats/unitIngest 为 null 时跳过保留原值
+            homeStatMapper.updateById(po);
+        } else {
+            po.setId(1);
+            po.setTenantId(IndWriteSupport.tenantId());
+            homeStatMapper.insert(po);
+        }
+        // 事务内回读落库行，返回真实持久化快照（含 JSON 反序列化的 deptStats/unitIngest）
+        return findHomeStat();
     }
 
     @Override

@@ -479,4 +479,35 @@ flowengine:
       converter-token: ${FILE_COVER_CONVERTER_TOKEN:71dfcc305467b72636ef83dbf2b67209b5e2f19b7df7cc25}
       # 一次性开关：启动即补生成全部存量封面。
       # 存量已在 2026-11-14 补齐（85 个），这里保持 false；确需重跑时临时改 true 或注入同名环境变量。
-      backfill-on-startup: ${FILE_COVER_BACKFILL_ON_STARTUP:false}
+      backfill-on-startup: ${FILE_COVER_BACKFILL_ON_STARTUP:false}
+--- # 本地 dev：缩短冷启动窗口（20261117-chenweihua）
+# 【为什么】每次重启后端要 86~328s，期间前端请求排队顶穿 10s，弹「后台未返回响应」。
+#   Flyway 每次启动都要对 254 条历史脚本做一遍解析 + checksum 校验，是纯等待型开销。
+#
+# 【只关 dev】validate-on-migrate=false 会连 checksum 校验一起关掉，历史脚本被改坏时
+#   不会报警；因此 **prod 仍保持 application.yml 里的 true**，这里只在本机开发覆盖。
+#   真要严格校验时：把本段临时注释掉再启动，或在 CI 里用 flyway validate 单独跑。
+spring:
+  flyway:
+    validate-on-migrate: false
+--- # 启动迁移开关（20261117-chenweihua）
+# 表单历史数据迁移挂在 ApplicationReadyEvent 上，启动即在后台写库，并与刚就绪的用户请求
+# 抢连接/CPU —— 是「启动完头两分钟慢」的一部分。本机数据早已迁完，dev 关掉；
+# prod 不配这一段，默认 true，行为不变。
+flowengine:
+  form:
+    migration-on-startup: false
+--- # 本地 dev：Tomcat 访问日志（20261117-chenweihua）
+# 【为什么】「前端 10s 超时」这类问题，请求被客户端放弃时业务日志里什么都留不下
+#   （SlowLog 只在请求结束时落库）。访问日志带 %D（处理耗时，微秒）+ %{X-Trace-Id}i，
+#   被放弃的请求也能对上号：能直接看到「哪条请求、耗时多少、是否 499/500」。
+# 【只开 dev】生产环境日志量与磁盘开销要单独评估，默认不开。
+server:
+  tomcat:
+    accesslog:
+      enabled: true
+      directory: 'D:/dev/oa-service/logs'
+      prefix: access
+      suffix: .log
+      buffered: false
+      pattern: '%h %t "%r" %s %b %D "%{X-Trace-Id}i"'

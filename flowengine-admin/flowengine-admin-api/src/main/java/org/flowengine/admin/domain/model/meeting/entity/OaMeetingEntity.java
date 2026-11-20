@@ -111,10 +111,13 @@ public class OaMeetingEntity implements Serializable {
     public static final String STATUS_STARTING = "starting";
     public static final String STATUS_ONGOING = "ongoing";
     public static final String STATUS_COMPLETED = "completed";
+    /** 已取消：持久化状态，不按时间推导 */
+    public static final String STATUS_CANCELLED = "cancelled";
 
     /** 前端状态映射(中文) */
     public static final String STATUS_NOT_STARTED_TEXT = "未开始";
     public static final String STATUS_STARTING_TEXT = "即将开始";
     public static final String STATUS_ONGOING_TEXT = "进行中";
     public static final String STATUS_COMPLETED_TEXT = "已完成";
+    public static final String STATUS_CANCELLED_TEXT = "已取消";
 }

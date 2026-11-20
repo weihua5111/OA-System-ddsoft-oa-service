@@ -50,6 +50,12 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
+        <!-- 20261115-chenweihua：health 数据库探针无登录态（@SaIgnore），须 TenantHelper.dynamic 显式默认租户，
+             直接 import 就直接声明，不依赖 common-satoken 恰好传递 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-tenant</artifactId>
+        </dependency>
         <!-- 20261115-chenweihua：读侧 Redis 缓存（cache-aside）直接用 StringRedisTemplate，
              按模块惯例显式声明 starter，不依赖 common-satoken 恰好传递。 -->
         <dependency>

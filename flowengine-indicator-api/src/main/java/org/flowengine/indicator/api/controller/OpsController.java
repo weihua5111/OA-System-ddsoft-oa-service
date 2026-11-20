@@ -1,6 +1,8 @@
 package org.flowengine.indicator.api.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -42,6 +44,7 @@ import java.util.List;
 @RestController("indicatorOpsController")
 @RequestMapping("/api")
 @RequiredArgsConstructor
+@Tag(name = "指标监测-运营台账读", description = "运营台账只读查询：工单、督办、考核、对标、场景、实时值、采集溯源、日志、首页汇总、订阅等")
 public class OpsController {
 
     private final OpsQueryService opsQueryService;
@@ -51,6 +54,7 @@ public class OpsController {
     /** 工单列表（分页，不传 page/pageSize 返回全量） */
     @SaCheckPermission("indicator:ticket:list")
     @GetMapping("/tickets")
+    @Operation(summary = "工单列表（分页，缺省返回全量）")
     public R<IndPage<IndTicket>> tickets(IndQuery query) {
         return R.ok(opsQueryService.tickets(query));
     }
@@ -58,6 +62,7 @@ public class OpsController {
     /** 督办任务 */
     @SaCheckPermission("indicator:supervision:list")
     @GetMapping("/supervision/tasks")
+    @Operation(summary = "督办任务列表")
     public R<IndPage<IndSupervision>> supervision() {
         return R.ok(opsQueryService.supervisions());
     }
@@ -65,6 +70,7 @@ public class OpsController {
     /** 考核评分（total/rank 读时现算） */
     @SaCheckPermission("indicator:assess:list")
     @GetMapping("/assess/scores")
+    @Operation(summary = "考核评分（total/rank 读时现算）")
     public R<List<IndAssessRow>> assessScores() {
         return R.ok(opsQueryService.assessScores());
     }
@@ -72,6 +78,7 @@ public class OpsController {
     /** 对标数据 */
     @SaCheckPermission("indicator:assess:list")
     @GetMapping("/assess/benchmark")
+    @Operation(summary = "对标数据")
     public R<List<IndBenchmarkRow>> benchmark() {
         return R.ok(indicatorQueryService.benchmark());
     }
@@ -79,6 +86,7 @@ public class OpsController {
     /** 监测场景（followed 按当前用户判定） */
     @SaCheckPermission("indicator:scene:list")
     @GetMapping("/scenes")
+    @Operation(summary = "监测场景（followed 按当前用户判定）")
     public R<List<IndScene>> scenes() {
         return R.ok(opsQueryService.scenes(currentUserId()));
     }
@@ -86,6 +94,7 @@ public class OpsController {
     /** 实时值（SSE 不可用时前端轮询此接口兜底） */
     @SaCheckPermission("indicator:realtime:list")
     @GetMapping("/realtime/values")
+    @Operation(summary = "实时值（SSE 不可用时轮询兜底）")
     public R<List<IndRealtimeItem>> realtime() {
         return R.ok(opsQueryService.realtime());
     }
@@ -93,6 +102,7 @@ public class OpsController {
     /** 采集接入情况 */
     @SaCheckPermission("indicator:ops:query")
     @GetMapping("/ops/ingest")
+    @Operation(summary = "采集接入情况")
     public R<List<IndOpsIngestRow>> opsIngest() {
         return R.ok(opsQueryService.opsIngest());
     }
@@ -100,6 +110,7 @@ public class OpsController {
     /** 血缘溯源轨迹 */
     @SaCheckPermission("indicator:ops:query")
     @GetMapping("/ops/trace")
+    @Operation(summary = "血缘溯源轨迹")
     public R<List<IndOpsTraceRow>> opsTrace() {
         return R.ok(opsQueryService.opsTrace());
     }
@@ -107,6 +118,7 @@ public class OpsController {
     /** 责任人清单 */
     @SaCheckPermission("indicator:ops:query")
     @GetMapping("/meta/users")
+    @Operation(summary = "责任人清单")
     public R<List<IndMetaUser>> metaUsers() {
         return R.ok(opsQueryService.metaUsers());
     }
@@ -114,6 +126,7 @@ public class OpsController {
     /** 操作日志 */
     @SaCheckPermission("indicator:ops:query")
     @GetMapping("/meta/logs")
+    @Operation(summary = "操作日志")
     public R<List<IndMetaLog>> metaLogs() {
         return R.ok(opsQueryService.metaLogs());
     }
@@ -121,6 +134,7 @@ public class OpsController {
     /** 可用通知渠道 */
     @SaCheckPermission("indicator:indicator:list")
     @GetMapping("/meta/notify-channels")
+    @Operation(summary = "可用通知渠道")
     public R<List<IndNotifyChannel>> notifyChannels() {
         return R.ok(opsQueryService.notifyChannels());
     }
@@ -128,6 +142,7 @@ public class OpsController {
     /** 首页汇总 */
     @SaCheckPermission("indicator:indicator:list")
     @GetMapping("/home/summary")
+    @Operation(summary = "首页汇总")
     public R<IndHomeSummary> homeSummary() {
         return R.ok(opsQueryService.homeSummary());
     }
@@ -135,6 +150,7 @@ public class OpsController {
     /** 通知公告 */
     @SaCheckPermission("indicator:indicator:list")
     @GetMapping("/notices")
+    @Operation(summary = "通知公告")
     public R<List<IndNoticeItem>> notices() {
         return R.ok(opsQueryService.notices());
     }
@@ -142,6 +158,7 @@ public class OpsController {
     /** 待办聚合 */
     @SaCheckPermission("indicator:indicator:list")
     @GetMapping("/todos")
+    @Operation(summary = "待办聚合")
     public R<List<IndTodoItem>> todos() {
         return R.ok(opsQueryService.todos());
     }
@@ -149,6 +166,7 @@ public class OpsController {
     /** 当前用户的订阅 */
     @SaCheckPermission("indicator:subscription:list")
     @GetMapping("/subscriptions")
+    @Operation(summary = "当前用户的订阅")
     public R<List<IndSubscription>> subscriptions() {
         return R.ok(opsQueryService.subscriptions(currentUserId()));
     }
@@ -156,6 +174,7 @@ public class OpsController {
     /** 目标行（plan 恰好 12 项） */
     @SaCheckPermission("indicator:indicator:list")
     @GetMapping("/targets")
+    @Operation(summary = "目标行（plan 恰好 12 项）")
     public R<List<IndTargetRow>> targets() {
         return R.ok(indicatorQueryService.targets());
     }
@@ -163,6 +182,7 @@ public class OpsController {
     /** 告警元监控（precision/recall/falseRate/coverage/missed/detected） */
     @SaCheckPermission("indicator:alert:meta:query")
     @GetMapping("/alert/meta")
+    @Operation(summary = "告警元监控（精准率、召回率、误报率、覆盖率等）")
     public R<IndAlertMeta> alertMeta() {
         return R.ok(governanceQueryService.alertMeta());
     }

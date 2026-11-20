@@ -162,6 +162,16 @@ public class OpsQueryService {
             return cached;
         }
         IndHomeSummary summary = opsRepository.findHomeStat();
+        // 20261115-chenweihua 快照行缺失（如当前租户尚无快照）兜底零值汇总——原先直接 NPE 把读接口打成 500（审计 L3）。
+        // ind_home_stat 主键全局唯一，多租户下第二租户读不到首租户行；现网实质单租户，复合主键属后续项，读侧先保证不崩。
+        if (summary == null) {
+            summary = new IndHomeSummary();
+            summary.setTotal(0);
+            summary.setIngested(0);
+            summary.setDirect(0);
+            summary.setManual(0);
+            summary.setMonitored(0);
+        }
         double rate = summary.getTotal() == null || summary.getTotal() == 0
             ? 0
             : Math.round(summary.getIngested() * 10000.0 / summary.getTotal()) / 100.0;

@@ -61,6 +61,13 @@ public class MeetingRoomController {
         return R.ok(meetingRoomService.deleteMeetingRoom(dto.getId()));
     }
 
+    @Operation(summary = "获取会议室详情", description = "根据ID获取会议室详情")
+    @SaCheckLogin
+    @PostMapping("/getMeetingRoomDetail")
+    public R<MeetingRoomVO> getMeetingRoomDetail(@RequestBody MeetingRoomIdDTO dto) {
+        return R.ok(meetingRoomService.getDetail(dto.getId()));
+    }
+
     @Operation(summary = "获取会议室使用情况", description = "获取会议室的使用记录列表")
     @SaCheckLogin
     @PostMapping("/getMeetingRoomUsageList")

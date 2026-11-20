@@ -7,6 +7,7 @@ import org.flowengine.form.infrastructure.mapper.FrmMigrationLogMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -83,6 +84,20 @@ public class FormDataMigrationService {
      */
     private FormDataMigrationService self;
 
+    /**
+     * 启动时是否自动跑一遍历史数据迁移（20261117-chenweihua 新增开关）。
+     *
+     * 【为什么需要】这项迁移挂在 ApplicationReadyEvent 上，一启动就在后台
+     * ensureAllPhysicalTables() / 迁移草稿与流程变量 —— 会写库，并且和后端刚就绪时
+     * 的用户请求抢数据库连接与 CPU，是「启动完头两分钟很慢」的一部分。
+     * 本机开发每次重启都跑一遍没有意义（数据早已迁完），因此 dev 关掉。
+     *
+     * 【默认值】缺省 true = 保持线上既有行为不变，只有显式配置 false 才跳过；
+     * 需要补迁历史数据时把它改回 true 或注入同名环境变量即可。
+     */
+    @Value("${flowengine.form.migration-on-startup:true}")
+    private boolean migrationOnStartup = true;
+
     @Autowired
     public FormDataMigrationService(JdbcTemplate jdbcTemplate,
                                     FormTableManagerService tableManager,
@@ -108,6 +123,12 @@ public class FormDataMigrationService {
      */
     @EventListener(ApplicationReadyEvent.class)
     public void onAppReady() {
+        // 本机开发默认关闭（dev 配置 flowengine.form.migration-on-startup=false）：
+        // 迁移早已完成，每次重启再跑一遍只会写库、并与刚就绪的用户请求抢资源。
+        if (!migrationOnStartup) {
+            log.info("[FormDataMigration] 已关闭启动迁移（flowengine.form.migration-on-startup=false），本次跳过");
+            return;
+        }
         MIGRATION_EXECUTOR.submit(() -> {
             try {
                 log.info("[FormDataMigration] 启动迁移任务...");

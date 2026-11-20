@@ -28,9 +28,31 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
+        <!-- 20261115-chenweihua：控制器/异常处理器直接 import SaCheckPermission、NotLoginException、
+             NotPermissionException（cn.dev33），直接 import 就直接声明；版本由根 pom 管理 -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-core</artifactId>
+        </dependency>
+        <!-- 20261115-chenweihua：SSE 广播在调度线程执行（无 SaToken 上下文），须 TenantHelper.dynamic 显式租户，直接 import 就直接声明 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-tenant</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- 20261115-chenweihua：异常 advice 直接 import org.springframework.dao.*（DuplicateKey/DataAccess），
+             直接 import 就直接声明；版本由 Spring Boot BOM 管理 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+        </dependency>
+        <!-- 20261115-chenweihua：SSE data 行用私有 Jackson2 序列化（不受全局 Number→String 波及），直接 import 就直接声明 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
         </dependency>
         <!-- 20261115-chenweihua：出参 VO 用 @Schema 标注；根 pom 只管版本不引 jar，必须显式声明 -->
         <dependency>

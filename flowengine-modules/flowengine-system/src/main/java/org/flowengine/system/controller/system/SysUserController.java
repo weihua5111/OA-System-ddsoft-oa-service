@@ -442,6 +442,28 @@ public class SysUserController extends BaseController {
     }
 
     /**
+     * 读取当前用户的语言与主题设置
+     *
+     * 20261117-chenweihua：与下面的 PUT /settings 成对补齐读接口。
+     * 背景：客户端登录初始化时会 GET /system/user/settings 读自己的设置，
+     * 而此前只有 PUT 映射，Spring 只能回 405（日志里表现为
+     * GlobalExceptionHandler 打 ERROR「请求地址'/system/user/settings',不支持'GET'请求」）。
+     *
+     * 权限口径与写入接口一致：userId 一律从登录态取，不接受前端传参，只能读自己的设置；
+     * 也不需要 system:user:edit 之类的管理端权限，否则普通角色读自己的主题会 403。
+     */
+    @SaCheckLogin
+    @GetMapping("/settings")
+    public R<SysUserSettingsVo> getUserSettings() {
+        Long userId = LoginHelper.getUserId();
+        SysUserSettingsVo settings = userService.selectUserSettings(userId);
+        if (settings == null) {
+            return R.fail("无法获取当前用户设置，请重新登录");
+        }
+        return R.ok(settings);
+    }
+
+    /**
      * 更新用户语言和主题设置
      *
      * 20260902-移除 @RepeatSubmit：本接口是幂等写操作（把 userId 的 locale/themeSettings

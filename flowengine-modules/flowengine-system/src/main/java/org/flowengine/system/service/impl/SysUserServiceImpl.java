@@ -33,6 +33,7 @@ import org.flowengine.system.domain.bo.SysUserSettingsBo;
 import org.flowengine.system.domain.vo.SysPostVo;
 import org.flowengine.system.domain.vo.SysRoleVo;
 import org.flowengine.system.domain.vo.SysUserExportVo;
+import org.flowengine.system.domain.vo.SysUserSettingsVo;
 import org.flowengine.system.domain.vo.SysUserVo;
 import org.flowengine.system.mapper.*;
 import org.flowengine.system.service.ISysMenuService;
@@ -884,6 +885,35 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
                 .set(bo.getLocale() != null, SysUser::getLocale, bo.getLocale())
                 .set(bo.getThemeSettings() != null, SysUser::getThemeSettings, bo.getThemeSettings())
         );
+    }
+
+    /**
+     * 查询用户的语言和主题设置
+     *
+     * <p>与 updateUserSettings 成对，供 GET /system/user/settings 读取。
+     * 只取 locale / themeSettings 两列，不查整行 —— 避免口令哈希、手机号等
+     * 敏感字段被顺带读出，即使响应体只映射两个字段也不留这个口子。
+     *
+     * @param userId 目标用户 ID，由登录态决定
+     * @return 个人设置；用户不存在（或已删除）时返回 null
+     */
+    @Override
+    public SysUserSettingsVo selectUserSettings(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        SysUser user = baseMapper.selectOne(
+            new LambdaQueryWrapper<SysUser>()
+                .select(SysUser::getLocale, SysUser::getThemeSettings)
+                .eq(SysUser::getUserId, userId)
+        );
+        if (user == null) {
+            return null;
+        }
+        SysUserSettingsVo vo = new SysUserSettingsVo();
+        vo.setLocale(user.getLocale());
+        vo.setThemeSettings(user.getThemeSettings());
+        return vo;
     }
 
     /**

@@ -17,9 +17,11 @@ import org.flowengine.dataquery.domain.constant.DataQueryCodes;
 import org.flowengine.dataquery.domain.entity.DataQueryConfig;
 import org.flowengine.dataquery.domain.entity.DataQueryLog;
 import org.flowengine.dataquery.domain.entity.DataQueryRow;
+import org.flowengine.dataquery.domain.entity.DataQuerySource;
 import org.flowengine.dataquery.domain.ports.DataQueryLogRepository;
 import org.flowengine.dataquery.domain.ports.DataQueryRepository;
 import org.flowengine.dataquery.domain.ports.DataQueryRowRepository;
+import org.flowengine.dataquery.domain.ports.DataQuerySourceRepository;
 import org.flowengine.dataquery.domain.ports.DataQueryUsageRepository;
 import org.flowengine.dataquery.domain.ports.ExcelTableReader;
 import org.flowengine.dataquery.domain.rule.DataQueryRules;
@@ -27,7 +29,7 @@ import org.flowengine.dataquery.domain.value.ColumnDef;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.InputStream;
+import java.io.ByteArrayInputStream;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -49,6 +51,7 @@ public class DataQueryManageService {
     private final DataQueryRowRepository rowRepository;
     private final DataQueryLogRepository logRepository;
     private final DataQueryUsageRepository usageRepository;
+    private final DataQuerySourceRepository sourceRepository;
     private final ExcelTableReader excelTableReader;
 
     private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
@@ -80,14 +83,14 @@ public class DataQueryManageService {
         return toDetail(requireConfig(Ids.parse(id)));
     }
 
-    public PreviewVO preview(InputStream in, String fileName, Integer headerRow, Integer startRow) {
+    public PreviewVO preview(byte[] content, String fileName, Integer headerRow, Integer startRow) {
         if (headerRow == null) {
             throw new ServiceException("请填写表头行", DataQueryCodes.BAD_REQUEST);
         }
         if (startRow == null) {
             throw new ServiceException("请填写开始行", DataQueryCodes.BAD_REQUEST);
         }
-        List<List<String>> table = excelTableReader.readAllRows(in, fileName);
+        List<List<String>> table = excelTableReader.readAllRows(new ByteArrayInputStream(content), fileName);
         List<ColumnDef> columns = DataQueryRules.parseHeader(table, headerRow);
         if (startRow <= headerRow) {
             throw new ServiceException("开始行必须大于表头行（表头行 " + headerRow + "，开始行 " + startRow + "）",
@@ -99,6 +102,24 @@ public class DataQueryManageService {
         }
         List<List<String>> samples = DataQueryRules.sampleRows(table, columns, startRow, SAMPLE_ROWS);
         return new PreviewVO(columns.stream().map(ColumnVO::from).toList(), dataRows, samples);
+    }
+
+    /**
+     * 按「已留存的原表格」预解析。
+     *
+     * <p>20261117-chenweihua：编辑页改表头行/开始行时，前端没有新文件可传；
+     * 这里直接读 fe_data_query_source 里的原文件，按新口径返回列名/行数/样例，
+     * 让用户先确认列选择，再提交保存。
+     */
+    public PreviewVO previewSource(String id, Integer headerRow, Integer startRow) {
+        DataQueryConfig config = requireConfig(Ids.parse(id));
+        DataQuerySource source = requireSource(config);
+        return preview(source.getContent(), source.getFileName(), headerRow, startRow);
+    }
+
+    /** 下载原表格：返回文件内容与元信息 */
+    public DataQuerySource downloadSource(String id) {
+        return requireSource(requireConfig(Ids.parse(id)));
     }
 
     public PageResult<QueryLogVO> logs(String id, int pageNum, int pageSize) {
@@ -133,9 +154,9 @@ public class DataQueryManageService {
     // ------------------------------------------------------------------ 写
 
     @Transactional(rollbackFor = Exception.class)
-    public String create(InputStream in, String fileName, DataQuerySaveCmd cmd) {
+    public String create(byte[] content, String fileName, DataQuerySaveCmd cmd) {
         DataQueryConfig config = new DataQueryConfig();
-        PreparedData prepared = prepare(in, fileName, cmd);
+        PreparedData prepared = prepare(content, fileName, cmd);
         applyFields(config, cmd, prepared);
         DataQueryRules.validateConfig(config);
 
@@ -153,41 +174,41 @@ public class DataQueryManageService {
             row.setQueryId(id);
         }
         rowRepository.batchInsert(prepared.rows());
+        saveSource(id, fileName, content);
         log.info("创建数据查询系统：id={}, name={}, rows={}", id, config.getSysName(), prepared.rows().size());
         return String.valueOf(id);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void update(InputStream in, String fileName, DataQuerySaveCmd cmd) {
+    public void update(byte[] content, String fileName, DataQuerySaveCmd cmd) {
         DataQueryConfig config = requireConfig(Ids.parse(cmd.id()));
         if (cmd.version() != null && config.getVersion() != null && !Objects.equals(cmd.version(), config.getVersion())) {
             throw new ServiceException("配置已被他人修改，请刷新后重试", 412);
         }
 
-        if (in != null) {
-            // 换了新表格：旧行数据整体作废，按新表重新解析入库
-            PreparedData prepared = prepare(in, fileName, cmd);
+        if (content != null) {
+            // 换了新表格：旧行数据整体作废，按新表重新解析入库；原文件同步覆盖
+            PreparedData prepared = prepare(content, fileName, cmd);
             applyFields(config, cmd, prepared);
             config.setFileName(fileName);
             config.setDataRowCount(prepared.rows().size());
             DataQueryRules.validateConfig(config);
-            rowRepository.deleteByQueryId(config.getId());
-            for (DataQueryRow row : prepared.rows()) {
-                row.setQueryId(config.getId());
-            }
-            rowRepository.batchInsert(prepared.rows());
+            replaceRows(config, prepared.rows());
+            saveSource(config.getId(), fileName, content);
+        } else if (shapeChanged(config, cmd)) {
+            // 没换文件但要改表头行/开始行：用留存的原文件按新口径重解析并重建行数据。
+            // 不能只改配置 —— 库内行的列口径与行号都来自旧表头/开始行，只改配置会自相矛盾。
+            DataQuerySource source = requireSource(config);
+            PreparedData prepared = prepare(source.getContent(), source.getFileName(), cmd);
+            applyFields(config, cmd, prepared);
+            config.setDataRowCount(prepared.rows().size());
+            DataQueryRules.validateConfig(config);
+            replaceRows(config, prepared.rows());
         } else {
-            // 未换表格：只改配置；列选择必须与库内列快照对得上
+            // 未换表格、未改表头口径：只改配置；列选择必须与库内列快照对得上
             List<ColumnDef> known = config.getColumnNames();
             if (known == null || known.isEmpty()) {
                 throw new ServiceException("原有表格列信息缺失，请重新上传表格", DataQueryCodes.BAD_REQUEST);
-            }
-            // 表头行/开始行直接决定库内已有行数据的列口径与行号，光改配置无法自洽：
-            // 以前是静默忽略，用户会以为「保存成功但配置没变」，这里改成明确拒绝。
-            if ((cmd.headerRow() != null && !Objects.equals(cmd.headerRow(), config.getHeaderRow()))
-                    || (cmd.startRow() != null && !Objects.equals(cmd.startRow(), config.getStartRow()))) {
-                throw new ServiceException("表头行 / 开始行与当前表格数据不符；如需调整请重新上传表格",
-                        DataQueryCodes.BAD_REQUEST);
             }
             List<ColumnDef> resultColumns = DataQueryRules.resolveColumns(known, cmd.resultColumns(), "结果列");
             List<ColumnDef> queryColumns = DataQueryRules.resolveColumns(known, cmd.queryColumns(), "查询列");
@@ -227,14 +248,19 @@ public class DataQueryManageService {
         requireConfig(queryId);
         configRepository.logicDelete(queryId, DataQueryAudit.currentUsername());
         int removed = rowRepository.deleteByQueryId(queryId);
+        int sourceRemoved = sourceRepository.deleteByQueryId(queryId);
         // 计数行随系统一起清理；查询日志保留，作为历史审计记录（与「日志」入口一致）。
         int usageRemoved = usageRepository.deleteByQueryId(queryId);
-        log.info("删除数据查询系统：id={}, 清理行数据={}, 清理计数行={}", queryId, removed, usageRemoved);
+        log.info("删除数据查询系统：id={}, 清理行数据={}, 清理原文件={}, 清理计数行={}",
+                queryId, removed, sourceRemoved, usageRemoved);
     }
 
     // ------------------------------------------------------------------ 内部
 
-    private PreparedData prepare(InputStream in, String fileName, DataQuerySaveCmd cmd) {
+    private PreparedData prepare(byte[] content, String fileName, DataQuerySaveCmd cmd) {
+        if (content == null || content.length == 0) {
+            throw new ServiceException("请上传电子表格", DataQueryCodes.BAD_REQUEST);
+        }
         if (cmd.headerRow() == null || cmd.startRow() == null) {
             throw new ServiceException("请填写表头行与开始行", DataQueryCodes.BAD_REQUEST);
         }
@@ -242,12 +268,46 @@ public class DataQueryManageService {
             throw new ServiceException("开始行必须大于表头行（表头行 " + cmd.headerRow() + "，开始行 " + cmd.startRow() + "）",
                     DataQueryCodes.BAD_REQUEST);
         }
-        List<List<String>> table = excelTableReader.readAllRows(in, fileName);
+        List<List<String>> table = excelTableReader.readAllRows(new ByteArrayInputStream(content), fileName);
         List<ColumnDef> columns = DataQueryRules.parseHeader(table, cmd.headerRow());
         List<ColumnDef> resultColumns = DataQueryRules.resolveColumns(columns, cmd.resultColumns(), "结果列");
         List<ColumnDef> queryColumns = DataQueryRules.resolveColumns(columns, cmd.queryColumns(), "查询列");
         List<DataQueryRow> rows = DataQueryRules.buildRows(table, columns, cmd.startRow(), queryColumns);
         return new PreparedData(columns, resultColumns, queryColumns, rows);
+    }
+
+    /** 表头行 / 开始行是否发生变化（决定要不要按原文件重解析） */
+    private static boolean shapeChanged(DataQueryConfig config, DataQuerySaveCmd cmd) {
+        return (cmd.headerRow() != null && !Objects.equals(cmd.headerRow(), config.getHeaderRow()))
+                || (cmd.startRow() != null && !Objects.equals(cmd.startRow(), config.getStartRow()));
+    }
+
+    /** 行数据整体替换：先删旧行，再按新口径写入并回填 queryId */
+    private void replaceRows(DataQueryConfig config, List<DataQueryRow> rows) {
+        rowRepository.deleteByQueryId(config.getId());
+        for (DataQueryRow row : rows) {
+            row.setQueryId(config.getId());
+        }
+        rowRepository.batchInsert(rows);
+    }
+
+    /** 留存/覆盖原表格文件，供后续改表头口径与下载使用 */
+    private void saveSource(Long queryId, String fileName, byte[] content) {
+        sourceRepository.save(new DataQuerySource()
+                .setQueryId(queryId)
+                .setFileName(fileName)
+                .setFileSize((long) content.length)
+                .setContent(content)
+                .setCreateTime(LocalDateTime.now()));
+    }
+
+    private DataQuerySource requireSource(DataQueryConfig config) {
+        DataQuerySource source = sourceRepository.selectByQueryId(config.getId());
+        if (source == null || source.getContent() == null || source.getContent().length == 0) {
+            throw new ServiceException("原表格文件未留存，无法重新解析；请重新上传表格",
+                    DataQueryCodes.BAD_REQUEST);
+        }
+        return source;
     }
 
     private void applyFields(DataQueryConfig config, DataQuerySaveCmd cmd, PreparedData prepared) {
@@ -346,6 +406,7 @@ public class DataQueryManageService {
                 config.isAnonymousAllowed(),
                 config.getStatus(),
                 config.getFileName(),
+                sourceRepository.exists(config.getId()),
                 config.getDataRowCount(),
                 config.getAccessCode(),
                 config.getCreateBy(),
