@@ -3,8 +3,10 @@ package org.flowengine.workflow.application.workflow.util;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import javax.script.ScriptEngineManager;
 import java.lang.reflect.Method;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -138,6 +140,20 @@ class JsEvaluatorTest {
         // 危险 payload 一律原样返回 —— 等价于「未执行」的强证据
         String p = "constructor.constructor(\"return process\")()";
         assertSame(p, JsEvaluator.eval(p));
-        assertNotNull(JsEvaluator.eval("1+1"), "合法表达式即使引擎不可用也不抛异常");
+    }
+
+    // ==================== 引擎可用性：防止 JDK 25 下公式静默不计算 ====================
+
+    @Test
+    void shouldProvideJavaScriptEngineOnCurrentJdk() {
+        // JDK 25 已移除 Nashorn，引擎必须由 workflow-application/pom.xml 的 GraalJS 依赖提供
+        assertNotNull(new ScriptEngineManager().getEngineByName("JavaScript"));
+    }
+
+    @Test
+    void shouldActuallyEvaluateArithmetic() {
+        Object result = JsEvaluator.eval("1+1");
+        assertNotNull(result, "合法表达式不应因引擎缺失而原样返回");
+        assertEquals(2.0, ((Number) result).doubleValue());
     }
 }

@@ -6,13 +6,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.core.env.Environment;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * 弱默认密钥自检（启动期告警，默认不阻断）。
+ * 弱默认密钥自检（启动期执行）。
  *
  * <p>【检查什么】仓库里所有敏感项都写成 {@code ${ENV:默认值}}：本地开箱即用是对的，
  * 但默认值随源码公开分发，等于「已经泄露的密钥」。其中三项的后果不是信息泄露而是直接接管：
@@ -24,15 +25,15 @@ import java.util.List;
  *   <li>{@code oss.access-secret} —— 临时访问 URL 的签名密钥，可伪造任意文件的下载签名。</li>
  * </ul>
  *
- * <p>【默认行为：只告警，不阻断】2026-10-29 项目负责人决定：配置保持
- * 「有环境变量用环境变量、没有就用默认值」的既有语义不变，<b>自检结果不得影响启动</b>。
- * 因此本类在任何 profile 下都不抛异常，只在启动日志里汇总列出仍是默认值的项。
- * 这是刻意的取舍：部署可用性优先，安全提示以日志形式留痕。
+ * <p>【口令类为什么不再比对字面量】数据库与 Actuator 口令的旧默认值曾被硬编码在本类里，
+ * 而配置侧的默认值后来改成了真实口令，导致自检清单与实际配置漂移——即使开启严格模式也检测不到。
+ * 因此这两项改为检测「运维是否注入了环境变量」：环境变量存在即视为已接管，
+ * 既消除漂移，也避免把真实口令再抄进源码。
  *
- * <p>【可选的严格模式】若日后需要「prod 漏配即拒绝启动」（例如对外网暴露的正式环境），
- * 设 {@code SECURITY_STRICT_PROD_SECRETS=true} 即可开启，无需改代码。
- * 开启后仅在 prod profile 生效，dev/local 仍然只告警——本地开发体验永远不受影响。
- * 保留这个开关而不是删掉相关逻辑，是为了让「收紧」始终是一次配置变更，而不是一次代码改动 + 重新发版。
+ * <p>【prod 行为：默认 fail-fast】{@code OfficeDownloadSigner} 在 prod 下遇到公开兜底密钥会直接拒启，
+ * 本类与之保持一致：prod 默认拒绝以弱配置启动（开关默认值见 application.yml 的
+ * {@code SECURITY_STRICT_PROD_SECRETS:true}）。仅有隔离演示需求时才把该环境变量设为 false，
+ * 降级为 ERROR 日志留痕；dev/local 始终只告警，不影响本地开发体验。
  *
  * <p>【为什么放在启动期而不是首次请求】全局开了 {@code spring.main.lazy-initialization=true}，
  * 若把自检挂在业务 bean 上会退化成「跑起来才发现」；配合下面的 {@code @Lazy(false)}，
@@ -57,13 +58,13 @@ public class ProdSecretGuard {
     /** OSS 临时 URL 签名密钥在仓库中的默认值 */
     private static final String DEFAULT_OSS_ACCESS_SECRET = "flowengine-default-oss-secret";
 
-    /** 数据库口令的占位默认值（prod profile 里的字面量） */
-    private static final String DEFAULT_DB_PASSWORD = "prod-db-password-change-in-production";
+    /** 数据库口令：只认运维是否注入环境变量，不再比对随配置漂移的字面默认值 */
+    private static final List<String> DB_PASSWORD_ENV_KEYS =
+            List.of("SPRING_DATASOURCE_PASSWORD", "DB_PASSWORD");
 
-    /** Actuator BasicAuth 口令的默认值 */
-    private static final List<String> DEFAULT_ACTUATOR_PASSWORDS = List.of(
-            "flowengine-actuator-local-dev-only",
-            "prod-monitor-password-change-in-production");
+    /** Actuator BasicAuth 口令：dev 与 prod 使用不同环境变量名，两者任一注入即可 */
+    private static final List<String> ACTUATOR_PASSWORD_ENV_KEYS =
+            List.of("ACTUATOR_BASIC_PASSWORD", "SPRING_BOOT_ADMIN_PASSWORD", "MONITOR_PASSWORD");
 
     /** OnlyOffice 回调验签密钥在仓库中的默认值（application.yml flowengine.onlyoffice.jwt-secret） */
     private static final String DEFAULT_ONLYOFFICE_JWT_SECRET = "flowengine-onlyoffice-jwt-default-secret";
@@ -80,20 +81,22 @@ public class ProdSecretGuard {
     @Value("${oss.access-secret:}")
     private String ossAccessSecret;
 
-    @Value("${spring.datasource.dynamic.datasource.master.password:}")
-    private String dbPassword;
-
-    @Value("${spring.boot.admin.client.password:}")
-    private String actuatorPassword;
-
     @Value("${flowengine.onlyoffice.jwt-secret:}")
     private String onlyofficeJwtSecret;
 
+    /** 用于判断口令类配置是否由运维通过环境变量显式接管 */
+    private final Environment environment;
+
+    public ProdSecretGuard(Environment environment) {
+        this.environment = environment;
+    }
+
     /**
-     * 严格模式开关：true 时 prod 漏配拒绝启动，false（默认）时只告警。
+     * 严格模式开关：true（默认）时 prod 漏配拒绝启动，false 时只告警。
      *
      * <p>值由 application.yml 的 {@code flowengine.security.strict-prod-secrets} 提供，
-     * 该键已写成 {@code ${SECURITY_STRICT_PROD_SECRETS:false}}，故可用环境变量覆盖而无需改代码。
+     * 该键写成 {@code ${SECURITY_STRICT_PROD_SECRETS:true}}，故可用环境变量覆盖而无需改代码。
+     * 关闭仅适用于隔离演示环境；正式环境保持默认即可与 OfficeDownloadSigner 的 fail-fast 口径一致。
      * （这里刻意不用嵌套占位符去读环境变量：本类用的是 {@code @Value}，
      * relaxed binding 只对 {@code @ConfigurationProperties} 生效，
      * 环境变量必须由 yml 显式接住才可靠。）
@@ -117,12 +120,12 @@ public class ProdSecretGuard {
         collectIfDefault(violations, ossAccessSecret, List.of(DEFAULT_OSS_ACCESS_SECRET),
                 "oss.access-secret", "OSS_ACCESS_SECRET",
                 "可伪造任意文件的临时访问 URL 签名");
-        collectIfDefault(violations, dbPassword, List.of(DEFAULT_DB_PASSWORD),
+        collectIfEnvMissing(violations, DB_PASSWORD_ENV_KEYS,
                 "spring.datasource.dynamic.datasource.master.password", "SPRING_DATASOURCE_PASSWORD",
-                "数据库口令为源码内占位值");
-        collectIfDefault(violations, actuatorPassword, DEFAULT_ACTUATOR_PASSWORDS,
+                "未通过环境变量注入数据库口令，启动仍在使用 yml 内的默认值");
+        collectIfEnvMissing(violations, ACTUATOR_PASSWORD_ENV_KEYS,
                 "spring.boot.admin.client.password", "ACTUATOR_BASIC_PASSWORD",
-                "Actuator BasicAuth 口令为源码内默认值");
+                "未通过环境变量注入 Actuator BasicAuth 口令");
         // 20261106-chenweihua-审计整改（BE-02）：OnlyOffice 回调验签密钥默认值随源码公开。
         // 入站回调 Sx 校验开启（require-callback-token=true）时，攻击者拿到该默认值即可对
         // status=2 + url 的历史载荷重新签名，等价于"服务端信任的下载源"被接管，须纳入自检。
@@ -164,8 +167,22 @@ public class ProdSecretGuard {
                 + "运行在已知弱密钥状态下 —— 该状态不会阻断服务，但上述风险真实存在。");
     }
 
+    /**
+     * 口令类配置不比对字面量，只检查运维是否注入了环境变量。
+     * 这样配置默认值怎么调整都不会让自检清单漂移，也不会把真实口令写回源码。
+     */
+    private void collectIfEnvMissing(List<String> violations, List<String> envKeys,
+                                     String configKey, String primaryEnvKey, String impact) {
+        boolean injected = envKeys.stream()
+                .map(environment::getProperty)
+                .anyMatch(value -> value != null && !value.isBlank());
+        if (!injected) {
+            violations.add(configKey + "（设 " + primaryEnvKey + " 覆盖）—— " + impact);
+        }
+    }
+
     private void collectIfDefault(List<String> violations, String value, List<String> defaults,
-                                 String configKey, String envKey, String impact) {
+                                  String configKey, String envKey, String impact) {
         if (isDefault(value, defaults)) {
             violations.add(configKey + "（设 " + envKey + " 覆盖）—— " + impact);
         }

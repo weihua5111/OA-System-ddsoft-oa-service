@@ -246,3 +246,6 @@ docs/memory/
 /script/smoke-out/
 # 文档生成器的运行态索引（空壳状态，运行时自动重建）
 /assets/.genoffice-assets.json
+
+# 本地构建器发行版：保留在工作区供本机使用，但不进入版本库
+/dev/maven-mvnd-*/

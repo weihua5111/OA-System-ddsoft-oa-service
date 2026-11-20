@@ -516,17 +516,20 @@ public class DromaraApplication {
         // 20260507-陈伟华-从配置文件读取端口号
         int serverPort = getServerPort(args);
 
-        // 启动前检测端口是否被占用，如果是则自动清理
-        pw.println("检查端口 " + serverPort + " 状态...");
-        if (!checkAndClearPort(serverPort)) {
-            pw.println("警告: 端口 " + serverPort + " 被占用且无法自动清理，请手动终止相关进程");
-            if (isWindows()) {
-                pw.println("手动终止命令: taskkill /F /PID <PID>");
-                pw.println("查询占用命令: netstat -ano | findstr :" + serverPort);
-            } else {
-                // 20261029-chenweihua-Linux 下给出对应排查命令（原先只印 Windows 命令会误导）
-                pw.println("手动终止命令: kill -9 <PID>");
-                pw.println("查询占用命令: ss -tlnp | grep :" + serverPort);
+        // 端口自清理只服务于本机开发；生产环境禁止由应用进程终止同机其它服务。
+        boolean prodProfile = java.util.Arrays.stream(args).anyMatch(a -> a.contains("prod"));
+        if (!prodProfile) {
+            pw.println("检查端口 " + serverPort + " 状态...");
+            if (!checkAndClearPort(serverPort)) {
+                pw.println("警告: 端口 " + serverPort + " 被占用且无法自动清理，请手动终止相关进程");
+                if (isWindows()) {
+                    pw.println("手动终止命令: taskkill /F /PID <PID>");
+                    pw.println("查询占用命令: netstat -ano | findstr :" + serverPort);
+                } else {
+                    // Linux 下给出对应排查命令，避免只印 Windows 命令误导
+                    pw.println("手动终止命令: kill -9 <PID>");
+                    pw.println("查询占用命令: ss -tlnp | grep :" + serverPort);
+                }
             }
         }
 

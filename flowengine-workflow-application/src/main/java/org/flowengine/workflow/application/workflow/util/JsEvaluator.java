@@ -11,6 +11,9 @@ import java.util.regex.Pattern;
  * <p>
  * 安全加固：表达式最终可追溯到 HTTP 请求（报表控件的 dataMethod），
  * 未经约束地交给脚本引擎执行等同于开放远程代码执行，因此必须先过白名单再求值。
+ * <p>
+ * JDK 25 不再内置 Nashorn，JSR-223 引擎由 workflow-application 模块显式引入 GraalJS
+ * 提供；缺依赖时求值会静默退化为原样返回，故测试里必须断言引擎存在并实际算出结果。
  */
 public final class JsEvaluator {
 
