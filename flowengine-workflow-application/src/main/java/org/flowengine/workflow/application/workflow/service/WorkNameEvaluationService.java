@@ -82,7 +82,7 @@ public class WorkNameEvaluationService {
      * @param starterId 发起人（内部渠道为 userId 数字串，外部渠道为登录名）
      */
     public void applyOnStart(String instId, String starterId) {
-        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
+        InstInfo instInfo = findInstInfoBase(instId);
         if (instInfo == null) {
             return;
         }
@@ -136,7 +136,7 @@ public class WorkNameEvaluationService {
      * @param instId 流程实例ID
      */
     public void refreshOnFormDataSaved(String instId) {
-        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
+        InstInfo instInfo = findInstInfoBase(instId);
         if (instInfo == null || instInfo.getWorkNameExpression() == null
                 || instInfo.getWorkNameExpression().isBlank()) {
             return;
@@ -151,6 +151,24 @@ public class WorkNameEvaluationService {
                 .name(displayName)
                 .build());
         log.info("表单保存后工作名称已刷新: instId={}, name={}", instId, displayName);
+    }
+
+    /**
+     * 20261121-chenweihua：轻量读取实例基础列（性能优化）。
+     * <p>
+     * findByInstId 走 COLS_DETAIL，会连带读出 bpmn_xml_snapshot 与 6 个运行时快照
+     * JSON 共 7 个大文本列；本服务只需要 name / work_name_expression / modelid /
+     * proc_key / current_step_name / process_name 等小列。表单保存是高频路径，
+     * 且绝大多数实例未配置表达式（读快照判空即返回），故复用 findByInstIds 的
+     * COLS_BASE 语句取单条，避免每次保存都白读大列。映射走同一 toDomain 字段齐全，
+     * del_flag 过滤口径与 findByInstId 一致。
+     */
+    private InstInfo findInstInfoBase(String instId) {
+        if (instId == null || instId.isBlank()) {
+            return null;
+        }
+        List<InstInfo> list = instInfoRepository.findByInstIds(List.of(instId));
+        return list.isEmpty() ? null : list.get(0);
     }
 
     // ==================== 上下文占位符 ====================
