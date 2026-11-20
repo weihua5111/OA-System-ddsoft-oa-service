@@ -228,6 +228,15 @@ public class NotificationApplicationService implements ApplicationContextAware {
                     userId, instId, eventTypeCode, ex.getMessage(), ex);
             return null;
         }
+        // 1.5) 20261121-chenweihua：待办/抄送补投「内部消息中心(fe_oa_notice) + IM 助手好友消息」。
+        // 原因：顶栏铃铛列表与 /notification/notification 通知页只读 fe_oa_notice，IM 会话只读 im_message；
+        // 仅 1)2) 的 fe_wf_subscribe_notify + WS 推送刷新即丢，三处接收点收不到持久化消息。
+        // 必须放在 2) WS 推送之前：桥为独立事务立即提交，保证前端收到 WS 后任何一次
+        // loadNotices（用 DB 行整体替换内存 WS 条目）都能查到该行，避免窄窗口内下拉短暂丢消息。
+        // 反射调桥避免 workflow 模块硬依赖 IM/notice 模块（与 pushToIm 同一可选依赖模式）。
+        if (eventType == NotifyEventType.WORKFLOW_TODO || eventType == NotifyEventType.CARBON_COPY) {
+            pushToNoticeCenter(userId, instId, eventType, title);
+        }
         // 2) WebSocket 实时推送
         try {
             Long sessionKey = parseLongSafely(userId);
@@ -260,13 +269,6 @@ public class NotificationApplicationService implements ApplicationContextAware {
             }
         } catch (Throwable ex) {
             log.warn("[通知] WebSocket 推送失败（不阻断主流程）: userId={}, err={}", userId, ex.getMessage());
-        }
-        // 2.5) 20261121-chenweihua：待办/抄送额外投递到「内部消息中心(fe_oa_notice) + IM 助手好友消息」。
-        // 原因：顶栏铃铛列表与 /notification/notification 通知页只读 fe_oa_notice，IM 会话只读 im_message；
-        // 上面 1)2) 写的 fe_wf_subscribe_notify + WS 推送只在实时下拉里出现，刷新即丢，三处接收点收不到。
-        // 反射调桥避免 workflow 模块硬依赖 IM/notice 模块（与 pushToIm 同一可选依赖模式）。
-        if (eventType == NotifyEventType.WORKFLOW_TODO || eventType == NotifyEventType.CARBON_COPY) {
-            pushToNoticeCenter(userId, instId, eventType, title);
         }
         // 3) IM 推送（可选）
         if (enableIm) {
