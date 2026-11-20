@@ -76,7 +76,8 @@ public class OaTaskCheckItemController extends OaTaskBaseController {
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:check-item:edit")
     public R<?> updateCheckItem(@PathVariable Long id, @RequestBody OaTaskCheckItemCreateDTO dto) {
-        checkItemService.updateCheckItem(id, dto.content(), getCurrentUserId());
+        // 20261120：编辑传整个 DTO（标题/子任务/周期/日期/检查人），仅新建人可编辑的校验在服务层
+        checkItemService.updateCheckItem(id, dto, getCurrentUserId());
         return R.ok();
     }
 

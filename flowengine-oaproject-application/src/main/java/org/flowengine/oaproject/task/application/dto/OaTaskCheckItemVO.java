@@ -13,6 +13,7 @@ package org.flowengine.oaproject.task.application.dto;
  * @param nextCheckDate 下次检查日期 yyyy-MM-dd，到期未检查由前端提示
  * @param dueDate       事项截止日期 yyyy-MM-dd
  * @param assigneeId    责任人 id
+ * @param createBy      新建人 id（20261120：前端据此控制「编辑」按钮仅新建人可见）
  * @author 陈伟华
  * @since JDK 25
  */
@@ -28,6 +29,7 @@ public record OaTaskCheckItemVO(
         String checkCycle,
         String nextCheckDate,
         String dueDate,
-        Long assigneeId
+        Long assigneeId,
+        Long createBy
 ) {
 }

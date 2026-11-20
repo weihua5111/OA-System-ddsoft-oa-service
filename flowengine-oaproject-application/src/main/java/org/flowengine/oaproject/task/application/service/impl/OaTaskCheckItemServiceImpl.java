@@ -121,10 +121,27 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     }
 
     @Override
-    public void updateCheckItem(Long id, String content, Long userId) {
+    @Transactional(rollbackFor = Exception.class)
+    public void updateCheckItem(Long id, OaTaskCheckItemCreateDTO dto, Long userId) {
         CollabTaskChecklistPO po = requireItem(id);
-        po.setTitle(content);
-        checklistMapper.updateById(po);
+        // 20261120：仅新建人可编辑；历史数据 createBy 为空时放行，避免旧事项无人能改
+        if (po.getCreateBy() != null && !po.getCreateBy().equals(userId)) {
+            throw new ServiceException("只有新建人才能编辑该检查事项");
+        }
+        if (dto.subTaskId() != null) {
+            assertSubTaskBelongsToTask(po.getTaskId(), dto.subTaskId());
+        }
+        // 20261120：编辑支持全部字段。用 LambdaUpdateWrapper 显式 set 列——
+        // 检查人/截止日/下次检查日传 null 即清空（updateById 默认忽略 null 字段，清不掉）；
+        // 子任务/周期非 null 才更新，防止部分字段调用误清关联
+        checklistMapper.update(null, new LambdaUpdateWrapper<CollabTaskChecklistPO>()
+                .eq(CollabTaskChecklistPO::getId, id)
+                .set(CollabTaskChecklistPO::getTitle, dto.content())
+                .set(dto.subTaskId() != null, CollabTaskChecklistPO::getSubTaskId, dto.subTaskId())
+                .set(dto.checkCycle() != null, CollabTaskChecklistPO::getCheckCycle, normalizeCycle(dto.checkCycle()))
+                .set(CollabTaskChecklistPO::getNextCheckDate, parseDate(dto.nextCheckDate(), "下次检查日期"))
+                .set(CollabTaskChecklistPO::getDueDate, parseDate(dto.dueDate(), "截止日期"))
+                .set(CollabTaskChecklistPO::getAssigneeId, dto.assigneeId()));
     }
 
     @Override
@@ -306,7 +323,9 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
                 po.getCheckCycle() == null ? CYCLE_WEEKLY : po.getCheckCycle(),
                 po.getNextCheckDate() == null ? null : po.getNextCheckDate().format(DATE_FORMAT),
                 po.getDueDate() == null ? null : po.getDueDate().format(DATE_FORMAT),
-                po.getAssigneeId());
+                po.getAssigneeId(),
+                // 20261120：新建人 id 透出给前端，控制「编辑」按钮仅新建人可见
+                po.getCreateBy());
     }
 
     /** 周期归一化：空默认每周；非法值直接报错，防止脏数据让下次日期算不出来。 */

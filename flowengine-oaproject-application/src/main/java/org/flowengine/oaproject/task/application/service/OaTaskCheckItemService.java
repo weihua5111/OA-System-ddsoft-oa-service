@@ -16,7 +16,11 @@ public interface OaTaskCheckItemService {
 
     Long addCheckItem(OaTaskCheckItemCreateDTO dto, Long userId);
 
-    void updateCheckItem(Long id, String content, Long userId);
+    /**
+     * 编辑检查事项（20261120：仅新建人可编辑；支持标题/子任务/周期/下次检查日/截止日/检查人）。
+     * 检查人/截止日/下次检查日传 null 表示清空，其余字段非 null 才更新。
+     */
+    void updateCheckItem(Long id, OaTaskCheckItemCreateDTO dto, Long userId);
 
     void toggleCheckItem(Long id, boolean isChecked, Long userId, String userName);
 
