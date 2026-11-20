@@ -62,21 +62,13 @@ public interface OrphanCleanupGateway {
                                                            int thresholdMinutes, int batchSize);
 
     /**
-     * 类型 C：查「Flowable 有 execution、业务主表没有」的孤立运行时记录。
+     * 类型 C：查「Flowable 有 execution、业务主表没有」的孤立流程实例。
      *
-     * <p>结果行固定含列 {@code exec_id}（execution 主键）与 {@code inst_id}（业务键，可能为空）。
+     * <p>结果行固定含列 {@code proc_inst_id}（流程实例 ID，已去重）与 {@code inst_id}（业务键）。
+     * 调用方据此走引擎 {@code deleteProcessInstance} 级联删除整棵执行树，
+     * 不能按单行 execution 删 —— 父子自引用外键 {@code act_fk_exe_parent} 会拦截。
      *
      * @param batchSize 单次返回上限
      */
     List<Map<String, Object>> selectFlowableExecWithoutInstInfo(int batchSize);
-
-    /**
-     * 类型 C 处置：按 task → variable → execution 顺序清理 Flowable 运行时数据。
-     *
-     * <p>顺序不可颠倒：{@code act_ru_task} 与 {@code act_ru_variable} 都通过
-     * {@code execution_id_} 关联到 {@code act_ru_execution}，先删父表会留下悬挂子记录。
-     *
-     * @param execId execution 主键
-     */
-    void deleteFlowableRuntimeData(String execId);
 }

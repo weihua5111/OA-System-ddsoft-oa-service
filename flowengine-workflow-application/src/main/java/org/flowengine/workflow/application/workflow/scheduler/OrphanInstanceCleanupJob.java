@@ -218,24 +218,30 @@ public class OrphanInstanceCleanupJob {
 
     /**
      * 类型 C：Flowable 引擎有 execution，但业务主表没有 inst_info。
-     * 处理：删除 Flowable 记录（act_ru_execution + act_ru_task + act_ru_variable）。
+     * 处理：通过引擎 API 按流程实例级联删除全部运行时数据（execution 树 + task + variable 等）。
      * 这是"待办 5 条 / 流程实例 0 条"的最常见形态 —— 历史脏数据。
      */
     private int scanTypeC_FlowableWithoutInstInfo() {
-        // 1. 找到所有 Flowable 业务键在 inst_info 里不存在的 execution
+        // 1. 找到所有 Flowable 业务键在 inst_info 里不存在的流程实例（按 proc_inst_id_ 去重）
         List<Map<String, Object>> rows = orphanCleanupGateway.selectFlowableExecWithoutInstInfo(batchSize);
         int count = 0;
         for (Map<String, Object> row : rows) {
-            String execId = (String) row.get("exec_id");
+            String procInstId = (String) row.get("proc_inst_id");
             String bizKey = (String) row.get("inst_id");
             try {
-                // 按 task → variable → execution 顺序清理 Flowable 运行时数据
-                orphanCleanupGateway.deleteFlowableRuntimeData(execId);
+                // 20261121-chenweihua：改用 Flowable 引擎 API 级联删除。
+                // 原实现手写 SQL 只删 task/variable/自身单行 execution：当该行是父执行
+                // （被子执行的 parent_id_ 引用）时直接违反 act_fk_exe_parent 外键报错，
+                // 且子执行、identitylink、job 等运行时行清不掉，脏数据每轮扫描反复失败。
+                // deleteProcessInstance 由引擎按内部顺序删除整棵执行树及全部关联运行时数据，
+                // 历史表（act_hi_*）保留作为证据，与本任务「只清运行时」的语义一致。
+                processEngine.getRuntimeService().deleteProcessInstance(procInstId,
+                        "孤儿清理：业务主表无对应实例");
                 count++;
-                log.warn("[OrphanCleanup] 类型C: 删除孤立 Flowable execution: execId={}, instId={}", execId, bizKey);
+                log.warn("[OrphanCleanup] 类型C: 删除孤立 Flowable 流程实例: procInstId={}, instId={}", procInstId, bizKey);
             } catch (Exception e) {
-                log.error("[OrphanCleanup] 类型C 处理失败: execId={}, instId={}, err={}",
-                        execId, bizKey, e.getMessage());
+                log.error("[OrphanCleanup] 类型C 处理失败: procInstId={}, instId={}, err={}",
+                        procInstId, bizKey, e.getMessage());
             }
         }
         return count;

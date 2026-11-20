@@ -67,23 +67,17 @@ public class OrphanCleanupGatewayAdapter implements OrphanCleanupGateway {
 
     @Override
     public List<Map<String, Object>> selectFlowableExecWithoutInstInfo(int batchSize) {
+        // 20261121-chenweihua：改为返回按流程实例去重的 proc_inst_id_。
+        // business_key_ 只写在流程实例根执行上，原实现返回单行 execution 主键，
+        // 调用方逐行删除会因子执行 parent_id_ 自引用触发 act_fk_exe_parent 外键错误，
+        // 且子执行永远残留。现由调用方按流程实例走 deleteProcessInstance 级联删除整棵执行树。
         return jdbcTemplate.queryForList(
-                "SELECT e.id_ AS exec_id, e.business_key_ AS inst_id " +
+                "SELECT DISTINCT e.proc_inst_id_ AS proc_inst_id, e.business_key_ AS inst_id " +
                         "FROM act_ru_execution e " +
                         "WHERE e.business_key_ IS NOT NULL " +
                         "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i " +
                         "                 WHERE i.inst_id = e.business_key_) " +
                         "LIMIT ?",
                 batchSize);
-    }
-
-    @Override
-    public void deleteFlowableRuntimeData(String execId) {
-        // 删除 act_ru_task（FK 关联到 act_ru_execution）
-        jdbcTemplate.update("DELETE FROM act_ru_task WHERE execution_id_ = ?", execId);
-        // 删除 act_ru_variable（同 execution_id_ 关联）
-        jdbcTemplate.update("DELETE FROM act_ru_variable WHERE execution_id_ = ?", execId);
-        // 删除 act_ru_execution
-        jdbcTemplate.update("DELETE FROM act_ru_execution WHERE id_ = ?", execId);
     }
 }
