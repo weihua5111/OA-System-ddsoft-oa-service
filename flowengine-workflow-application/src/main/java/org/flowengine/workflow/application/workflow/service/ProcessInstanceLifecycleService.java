@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.definition.SerialNumberApplicationService;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.StartStepInitContext;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
@@ -58,6 +59,8 @@ public class ProcessInstanceLifecycleService {
 
     /** 20261121-chenweihua：工作名称表达式运行时求值（「更多→名称」配置的表达式在发起时生效） */
     private final WorkNameEvaluationService workNameEvaluationService;
+    /** 20261121-chenweihua：流水号统一走编号配置生成（各发起路径共用） */
+    private final SerialNumberApplicationService serialNumberApplicationService;
 
     /**
      * 启动流程实例
@@ -102,6 +105,12 @@ public class ProcessInstanceLifecycleService {
         LocalDateTime now = LocalDateTime.now();
         String instId = UUID.randomUUID().toString().replace("-", "");
 
+        // 20261121-chenweihua：流水号统一走编号配置生成（键=模型主键，与编号配置保存键一致），
+        // 替代「SN」+毫秒占位号，保证详情、标题 {RUN} 同源且不跳号
+        var serialModel = workflowModelMapper.selectByModelKey(procKey);
+        String serialKey = serialModel != null && serialModel.getId() != null
+                ? String.valueOf(serialModel.getId()) : modelId;
+
         // 领域模型有两套同义字段：processDefinition* 给 VO 用，proc* 才是仓储入库读取的字段。
         // 原先只设了前者且没生成 id，导致 inst_id 落空、proc_key/proc_id 落空串、
         // delete_status 为 null 触发拆箱 NPE，发起接口必然 500。
@@ -121,7 +130,7 @@ public class ProcessInstanceLifecycleService {
                 .startTime(now)
                 .startime(now)
                 .updateTime(now)
-                .sn("SN" + System.currentTimeMillis())
+                .sn(serialNumberApplicationService.generateSerialNumber(serialKey, instId))
                 .holdUpStatus(0)
                 .timeOutStatus(0)
                 .deleteStatus(0)

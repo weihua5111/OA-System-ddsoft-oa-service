@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
+import org.flowengine.workflow.application.definition.SerialNumberApplicationService;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
@@ -40,6 +41,9 @@ public class ProcessApplicationService {
     private final InstSubscribeMapper instSubscribeMapper;
     /** 20261015-chenweihua（P1-05）：导出数据范围要含"本部门"，需按 deptId 取成员；该门面由 api 模块适配 sys_dept/sys_user。 */
     private final UserResolveDomainService.SysDeptFacade sysDeptFacade;
+    /** 20261121-chenweihua：流水号统一走编号配置生成（键=模型主键，各发起路径共用） */
+    private final SerialNumberApplicationService serialNumberApplicationService;
+    private final WorkflowModelMapper workflowModelMapper;
 
     private static final String SUBSCRIBE_PREFIX = "workflow:subscribe:";
 
@@ -56,7 +60,11 @@ public class ProcessApplicationService {
         InstInfoPO instInfo = new InstInfoPO();
         instInfo.setInstId(generateInstId());
         instInfo.setName(dto.getTitle() != null ? dto.getTitle() : procInfo.getName());
-        instInfo.setSn(generateSn());
+        // 20261121-chenweihua：流水号统一走编号配置生成（键=模型主键），替代「SN」+毫秒占位号
+        var serialModel = workflowModelMapper.selectByModelKey(dto.getProcKey());
+        instInfo.setSn(serialNumberApplicationService.generateSerialNumber(
+                serialModel != null && serialModel.getId() != null ? String.valueOf(serialModel.getId()) : procInfo.getModelid(),
+                instInfo.getInstId()));
         instInfo.setStarter(userId);
         // 20261016-chenweihua：原默认值写字面量 "NORMAL"，与域枚举 WorkflowUrgencyLevelEnum 的
         // GENERAL("general", ...) 口径不一致。后果是详情页 resolveUrgencyName 的 switch 认不出
@@ -471,10 +479,6 @@ public class ProcessApplicationService {
 
     private String generateInstId() {
         return UUID.randomUUID().toString().replace("-", "");
-    }
-
-    private String generateSn() {
-        return "SN" + System.currentTimeMillis();
     }
 
     private String generateNum() {

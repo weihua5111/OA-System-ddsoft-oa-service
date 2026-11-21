@@ -1,6 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.application.definition.SerialNumberApplicationService;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.ExternalApplyDTO;
 import org.flowengine.workflow.application.workflow.dto.ExternalConfigDTO;
@@ -64,6 +65,8 @@ public class ExternalUseService {
     private final ApplicationEventPublisher applicationEventPublisher;
     /** 20261121-chenweihua：工作名称表达式运行时求值（与内部发起链同口径） */
     private final WorkNameEvaluationService workNameEvaluationService;
+    /** 20261121-chenweihua：流水号统一走编号配置生成（与内部发起链同口径） */
+    private final SerialNumberApplicationService serialNumberApplicationService;
 
     public Map<String, Object> generateExternalLink(String procId, String loginName) {
         if (procId == null || procId.isBlank()) {
@@ -227,6 +230,10 @@ public class ExternalUseService {
         instInfo.setBusinessType(dto.getBusinessType());
         // 20260801-修复：fe_wf_inst_info.num 是 NOT NULL，必须赋值
         instInfo.setNum("NUM" + System.currentTimeMillis());
+        // 20261121-chenweihua：流水号统一走编号配置生成（键=模型主键，与内部发起路径一致）；
+        // 原先未设 sn 落适配器「SN」+毫秒兜底占位号
+        instInfo.setSn(serialNumberApplicationService.generateSerialNumber(
+                String.valueOf(model.getId()), instInfo.getInstId()));
         instInfo.setCreateTime(LocalDateTime.now());
         instInfoMapper.insert(instInfo);
 
