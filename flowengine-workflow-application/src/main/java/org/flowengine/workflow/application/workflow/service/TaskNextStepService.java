@@ -603,50 +603,123 @@ public class TaskNextStepService {
             if (stepUser == null) {
                 return result;
             }
-            // sponsorList / participantList / copyList 三类
-            String[] keys = {"sponsorList", "participantList", "copyList"};
-            String[] outKeys = {"sponsor", "participant", "copy"};
-            for (int i = 0; i < keys.length; i++) {
-                Object listObj = stepUser.get(keys[i]);
-                if (!(listObj instanceof List)) {
-                    continue;
-                }
-                List<String> userIds = new ArrayList<>();
-                for (Object item : (List<?>) listObj) {
-                    if (!(item instanceof Map)) continue;
-                    Map<String, Object> entry = (Map<String, Object>) item;
-                    // 优先用 userGroup（逻辑用户组）；其次用 userList（直接用户ID列表，逗号分隔）
-                    Object userGroup = entry.get("userGroup");
-                    if (userGroup != null && !userGroup.toString().isBlank()) {
-                        try {
-                            List<String> resolved = userResolveService.resolve(userGroup.toString(), ctx);
-                            if (resolved != null) userIds.addAll(resolved);
-                        } catch (Exception ex) {
-                            log.debug("[resolveUserGroupsFromStepSettingJson] resolve userGroup 失败: {}", ex.getMessage());
-                        }
-                    }
-                    Object userListObj = entry.get("userList");
-                    if (userListObj instanceof List) {
-                        for (Object uid : (List<?>) userListObj) {
-                            // 后端契约：userList 元素为 {id: "xxx"} 或 {userId: "xxx"}，也兼容直接字符串 ["1", "2"]
-                            if (uid instanceof Map<?, ?> m) {
-                                Object idVal = m.get("id");
-                                if (idVal == null) idVal = m.get("userId");
-                                if (idVal != null && !idVal.toString().isBlank()) {
-                                    userIds.add(idVal.toString());
-                                }
-                            } else if (uid != null && !uid.toString().isBlank()) {
-                                userIds.add(uid.toString());
-                            }
-                        }
-                    }
-                }
-                result.put(outKeys[i], userIds.stream().distinct().collect(Collectors.toList()));
-            }
+            // 20261121-chenweihua：步骤人员配置存在两套历史字段名，必须全部兼容，否则解析不出默认审批人：
+            //   ① 步骤设置页（ProcessDefSet/UserConfigPanel）保存的存量格式：
+            //      主办人 {sponsorUserGroup, sponsor:[{userId}]}；经办人 {partnerUserGroup, participants:[{id}]}；
+            //      抄送人 {copyUserGroup, copy:[{id}]}
+            //   ② 另一套契约：{userGroup, userList:[{id}|{userId}|"1"]}
+            // 只认 ② 时，存量配置解析为空 → StepSelector 显示"暂无默认主办人"，提交时必须人工选人。
+            List<String> sponsor = new ArrayList<>();
+            List<String> participant = new ArrayList<>();
+            List<String> copy = new ArrayList<>();
+            resolveGroupList(stepUser.get("sponsorList"),
+                    new String[]{"sponsorUserGroup", "userGroup"},
+                    new String[]{"sponsor", "userList"}, ctx, userResolveService, sponsor);
+            resolveGroupList(stepUser.get("participantList"),
+                    new String[]{"participantUserGroup", "partnerUserGroup", "userGroup"},
+                    new String[]{"participant", "participants", "partner", "userList"},
+                    ctx, userResolveService, participant);
+            resolveGroupList(stepUser.get("copyList"),
+                    new String[]{"copyUserGroup", "userGroup"},
+                    new String[]{"copy", "userList"}, ctx, userResolveService, copy);
+            result.put("sponsor", sponsor.stream().distinct().collect(Collectors.toList()));
+            result.put("participant", participant.stream().distinct().collect(Collectors.toList()));
+            result.put("copy", copy.stream().distinct().collect(Collectors.toList()));
         } catch (Exception e) {
             log.warn("解析 stepSetting.userConfig 失败: {}", e.getMessage(), e);
         }
         return result;
+    }
+
+    /**
+     * 解析一类人员配置列表（主办/经办/抄送），把配置里的用户组展开成 userId 列表。
+     *
+     * <p>字段名按优先级取第一个非空值，从而同时兼容"存量格式"与"userGroup+userList 格式"：
+     * <ul>
+     *   <li>{@code groupKeys}：用户组类型字段，如 sponsorUserGroup / participantUserGroup / partnerUserGroup / copyUserGroup / userGroup</li>
+     *   <li>{@code userKeys}：用户数组字段，如 sponsor / participant / participants / partner / copy / userList</li>
+     * </ul>
+     *
+     * <p>解析规则与启动步骤初始化（WorkflowStartStepApplicationService#resolveUserGroup）保持一致：
+     * user = 数组中直接给出 userId；flowStarter = 流程发起人；其余用户组交给 UserResolveAppService。
+     */
+    private void resolveGroupList(Object listObj, String[] groupKeys, String[] userKeys,
+                                  UserResolveContext ctx, UserResolveAppService userResolveService,
+                                  List<String> out) {
+        if (!(listObj instanceof List<?> list)) {
+            return;
+        }
+        for (Object item : list) {
+            if (!(item instanceof Map<?, ?> entry)) {
+                continue;
+            }
+            String userGroup = firstNonBlank(entry, groupKeys);
+            if (userGroup == null) {
+                continue;
+            }
+            Object userArr = firstNonNull(entry, userKeys);
+            if ("user".equalsIgnoreCase(userGroup)) {
+                // 明确指定的人员：数组元素 {userId}/{id} 或纯字符串
+                collectUserIds(userArr, out);
+            } else if ("flowStarter".equalsIgnoreCase(userGroup)) {
+                String starterId = ctx == null ? null : ctx.getStarterId();
+                if (starterId != null && !starterId.isBlank()) {
+                    out.add(starterId);
+                }
+            } else if (userResolveService != null) {
+                try {
+                    List<String> resolved = userResolveService.resolve(userGroup, ctx);
+                    if (resolved != null) {
+                        out.addAll(resolved);
+                    }
+                } catch (Exception ex) {
+                    // 单个用户组解析失败不影响其它配置项，降级为"未解析出人员"
+                    log.debug("[resolveGroupList] 解析用户组失败: group={}, err={}", userGroup, ex.getMessage());
+                }
+            }
+        }
+    }
+
+    /** 按优先级取第一个非空白字符串值（keys 顺序即优先级）。 */
+    private String firstNonBlank(Map<?, ?> map, String[] keys) {
+        for (String key : keys) {
+            Object v = map.get(key);
+            if (v != null && !v.toString().isBlank()) {
+                return v.toString();
+            }
+        }
+        return null;
+    }
+
+    /** 按优先级取第一个非 null 值（keys 顺序即优先级）。 */
+    private Object firstNonNull(Map<?, ?> map, String[] keys) {
+        for (String key : keys) {
+            Object v = map.get(key);
+            if (v != null) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    /** 从用户数组提取 userId：优先 userId，兜底 id；也兼容直接字符串元素。 */
+    private void collectUserIds(Object userArr, List<String> out) {
+        if (!(userArr instanceof List<?> arr)) {
+            return;
+        }
+        for (Object o : arr) {
+            if (o instanceof Map<?, ?> m) {
+                Object uid = m.get("userId");
+                if (uid == null) {
+                    uid = m.get("id");
+                }
+                if (uid != null && !uid.toString().isBlank()) {
+                    out.add(uid.toString());
+                }
+            } else if (o != null && !o.toString().isBlank()) {
+                out.add(o.toString());
+            }
+        }
     }
 
     /**

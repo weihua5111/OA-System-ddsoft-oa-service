@@ -868,6 +868,18 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         // updateById 的默认 FieldStrategy.NOT_NULL 语义不变——procVersion 为 null 时不进 UPDATE 语句，
         // 与本方法其余字段的历史行为一致，不会误清空已有值。
         po.setProcVersion(info.getProcVersion());
+        // 20261121-修复：快照字段此前在 toPO 中被整体遗漏，导致
+        // ProcessInstanceSnapshotService 日志打印"已首次写入"，实际 UPDATE 语句里根本没有这些列，
+        // fe_wf_inst_info.snapshot_* 恒为 NULL（StepSelector 取不到默认办理人、审批不弹窗失效、
+        // 在途实例配置无法冻结）。这里补齐读/写对称的全部快照列。
+        po.setSnapshotStepSettings(info.getSnapshotStepSettings());
+        po.setSnapshotFormConfig(info.getSnapshotFormConfig());
+        po.setSnapshotButtonConfig(info.getSnapshotButtonConfig());
+        po.setSnapshotParticipantRules(info.getSnapshotParticipantRules());
+        po.setSnapshotTimingRules(info.getSnapshotTimingRules());
+        po.setSnapshotGuideConfig(info.getSnapshotGuideConfig());
+        po.setBpmnXmlSnapshot(info.getBpmnXmlSnapshot());
+        po.setSnapshotHash(info.getSnapshotHash());
         return po;
     }
 }
