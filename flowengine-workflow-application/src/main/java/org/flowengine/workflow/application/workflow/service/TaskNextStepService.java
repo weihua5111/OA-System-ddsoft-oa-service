@@ -598,6 +598,12 @@ public class TaskNextStepService {
             return result;
         }
         try {
+            // 快照由 ProcessInstanceSnapshotService 写入，历史快照里 userConfig 可能被存成了
+            // "JSON 字符串"（doc.userConfig 是 TextNode）。这里先还原成对象再解析，
+            // 否则存量实例在提交弹窗里永远显示"暂无默认主办人"。
+            if (userConfigNode.isTextual()) {
+                userConfigNode = objectMapper.readTree(userConfigNode.asText());
+            }
             Map<String, Object> stepUser = objectMapper.convertValue(userConfigNode,
                     new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
             if (stepUser == null) {

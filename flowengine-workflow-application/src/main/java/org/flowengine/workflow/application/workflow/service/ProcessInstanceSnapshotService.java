@@ -258,7 +258,16 @@ public class ProcessInstanceSnapshotService {
             // 此前未序列化该列，导致快照里永远没有 userConfig：步骤配置页配好的主办人
             // 在提交弹窗里显示"暂无默认主办人"，noDialog 也恒为 false。此处原样留档。
             if (setting.getUserConfig() != null) {
-                doc.put("userConfig", setting.getUserConfig());
+                // 20261122-修复：userConfig 在 DB 里是 JSON 字符串，快照里必须以【JSON 对象】落库。
+                // 原先 doc.put(String) 会把整段配置存成字符串节点，读侧 path("userConfig")
+                // 拿到 TextNode 后 convertValue 失败，人员规则（默认主办人/经办人/不弹窗）
+                // 全部为空 —— 提交弹窗恒显示"暂无默认主办人"。
+                try {
+                    doc.set("userConfig", OBJECT_MAPPER.readTree(setting.getUserConfig()));
+                } catch (Exception e) {
+                    // 非法 JSON 时原样留档，至少不丢配置
+                    doc.put("userConfig", setting.getUserConfig());
+                }
             }
             // 20261121-chenweihua：D2/D3 补齐协同工作/自动化条件两列（JSON 字符串原样留档），
             // 与 publish 写侧（ProcessVersionApplicationService）保持对称，
