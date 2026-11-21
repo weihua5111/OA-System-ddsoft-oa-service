@@ -3,7 +3,6 @@ package org.flowengine.config;
 import org.flowable.common.engine.api.delegate.event.FlowableEventListener;
 import org.flowable.dmn.engine.DmnEngine;
 import org.flowable.engine.ProcessEngine;
-import org.flowable.engine.ProcessEngineConfiguration;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
@@ -11,15 +10,18 @@ import org.flowable.engine.HistoryService;
 import org.flowable.engine.ManagementService;
 import org.flowable.engine.DynamicBpmnService;
 import org.flowable.engine.IdentityService;
+import org.flowable.spring.SpringProcessEngineConfiguration;
 import org.flowengine.workflow.application.workflow.config.ChineseFontRegistrar;
 import org.flowengine.workflow.infrastructure.workflow.listener.FlowableTaskEventListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -46,19 +48,35 @@ public class FlowableEngineConfig {
     /**
      * 创建 Flowable ProcessEngine。
      *
-     * <p>使用 ProcessEngineConfiguration.createStandaloneProcessEngineConfiguration() 创建配置，
-     * 然后使用 setDataSource() 方法注入 Spring 的 DataSource。
+     * <p>20261121-P0-1 修复：由 createStandaloneProcessEngineConfiguration() 改为
+     * {@link SpringProcessEngineConfiguration}，并注入与业务侧同一个事务管理器
+     * （MybatisPlusConfig 声明的 DataSourceTransactionManager）。
      *
-     * @param dataSource Spring 数据源
+     * <p>根因：standalone 配置只 setDataSource、没有事务管理器，引擎在 taskService.complete 时
+     * 自开连接独立提交；而业务侧 completeTask 处于 Spring 事务中。一旦提交后处理（写下一步待办等）
+     * 失败，业务回滚但引擎已提交，永久留下「引擎已推进、业务待办没跟上」的脱节数据。
+     *
+     * <p>改为 Spring 配置后，引擎命令拦截器链加入 SpringTransactionInterceptor（默认 REQUIRED）：
+     * 存在外层 @Transactional 时引擎复用同一连接与事务，与业务写入同提交同回滚；
+     * 无外层事务时引擎按命令自开事务，读查询等场景行为与旧版一致。
+     *
+     * @param dataSource Spring 数据源（与 MyBatis-Plus 共用）
+     * @param transactionManager Spring 事务管理器（与业务侧同一个 Bean）
+     * @param applicationContext Spring 上下文（供 BPMN 中 ${bean} 表达式解析使用）
      * @param flowableTaskEventListener Flowable任务事件监听器
      * @return ProcessEngine 实例
      */
     @Bean
-    public ProcessEngine processEngine(DataSource dataSource, FlowableTaskEventListener flowableTaskEventListener) {
-        ProcessEngineConfiguration configuration = ProcessEngineConfiguration
-                .createStandaloneProcessEngineConfiguration();
+    public ProcessEngine processEngine(DataSource dataSource,
+                                       PlatformTransactionManager transactionManager,
+                                       ApplicationContext applicationContext,
+                                       FlowableTaskEventListener flowableTaskEventListener) {
+        SpringProcessEngineConfiguration configuration = new SpringProcessEngineConfiguration();
 
         configuration.setDataSource(dataSource);
+        // P0-1 核心：与业务共享事务管理器 → 引擎推进与业务写入原子提交/回滚
+        configuration.setTransactionManager(transactionManager);
+        configuration.setApplicationContext(applicationContext);
         // 20260730-FIX：再次升级失败，问题不在 schemaCheckVersion 而是：
         //   现象：act_ru_task 等表里 SCOPE_ID_ 等列已存在（你之前的 sql 一次性建好），
         //         Flowable 8.0 自带 upgrade 不带 IF NOT EXISTS，跑 ALTER TABLE ADD COLUMN 就 abort。

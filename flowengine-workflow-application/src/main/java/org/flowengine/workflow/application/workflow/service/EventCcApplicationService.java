@@ -67,9 +67,11 @@ public class EventCcApplicationService {
 
     /**
      * 触发结束事件抄送。流程办结（status=3）时调用。
-     * 独立事务，避免抄送通知随外层事务回滚。
+     * 20261121-P0-1：REQUIRES_NEW → REQUIRED。本方法在办结外层事务内被同步调用，
+     * 抄送记录必须与 status=3 原子提交/回滚；独立事务会在外层回滚时留下
+     * 「流程未办结但结束抄送已发」的脏数据。
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+    @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public int triggerEndEventCc(String instId, String procId, String starter) {
         if (instId == null || procId == null) {
             return 0;

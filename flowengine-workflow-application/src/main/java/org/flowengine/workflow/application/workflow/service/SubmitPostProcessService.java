@@ -57,7 +57,8 @@ import java.util.UUID;
  *
  * <h3>健壮性策略</h3>
  * <ul>
- *   <li>每一步都用独立 try-catch 包裹，单步失败不影响其它步骤和主流程事务。</li>
+ *   <li>20261121-P0-1：引擎与业务共享同一 Spring 事务。关键步骤（初始化下一步待办）失败必须上抛，
+ *       让整体（含引擎推进）一起回滚；辅助步骤（抄送/日志/通知）try-catch 尽力而为。</li>
  *   <li>无下一步骤 → 直接判定为流程结束，更新 status=3。</li>
  *   <li>重复调用（已存在 step_sign_user）→ 幂等跳过。</li>
  * </ul>
@@ -163,13 +164,13 @@ public class SubmitPostProcessService {
     /**
      * 自身代理。
      *
-     * <p>{@link #markInstStatusIfEnded}、{@link #initNextStepSignUser}、{@link #recordOperateLogToProcessTable}
-     * 目前只会被本类内部以 {@code this.xxx()} 调用，而 Spring 的声明式事务依赖 AOP 代理 —— 内部调用不经过代理，
-     * 三个方法上的 {@code @Transactional(REQUIRES_NEW)} 全部失效，实际退化为加入外层 {@code completeTask} 事务。
+     * <p>20261121-P0-1：引擎与业务共享同一 Spring 事务后，{@link #markInstStatusIfEnded}、
+     * {@link #initNextStepSignUser}、{@link #recordOperateLogToProcessTable} 三个方法已由
+     * REQUIRES_NEW 改为 REQUIRED —— 必须加入外层 {@code completeTask} 事务，与引擎推进原子提交/回滚：
+     * 独立新事务既读不到引擎尚未提交的推进结果（initNextStepSignUser 会查空导致待办丢失），
+     * 也会在外层回滚时留下「状态已办结 / 待办已写 / 日志已记」的脏数据。
      *
-     * <p>后果有两个：一是本类承诺的「单步失败不影响其它步骤」不成立，任一后续步骤抛异常会把下一步待办一起回滚
-     * （此时 Flowable 已经推进，表现为「引擎已走、待办消失」）；二是 PostgreSQL 中某条语句失败会把整个事务置为
-     * aborted，外层共享事务会把错误放大到与根因无关的报错上。这里统一走代理，让注解声明的事务边界真正生效。
+     * <p>仍统一走代理调用，让注解声明的事务边界显式生效，避免内部 this 调用绕过代理产生语义歧义。
      *
      * <p>{@code @Lazy} 用于打破「注入自身」构成的循环依赖。
      */
@@ -263,7 +264,7 @@ public class SubmitPostProcessService {
         boolean instEnded = isProcessEnded(instId);
         if (instEnded) {
             log.info("[提交后处理] 流程已结束，更新 inst_info.status=3: instId={}", instId);
-            // 走自身代理调用：该方法声明了 REQUIRES_NEW，this. 调用会让它退化成加入外层事务
+            // 走自身代理调用：该方法为 REQUIRED，加入外层事务，与引擎结束原子提交/回滚
             self.markInstStatusIfEnded(instId);
             // 流程结束时也要写日志
             try {
@@ -392,7 +393,9 @@ public class SubmitPostProcessService {
     /**
      * 把已结束的流程的 inst_info.status 改成 3（已办结）。
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+    // 20261121-P0-1：REQUIRES_NEW → REQUIRED。办结状态必须与引擎结束原子提交/回滚，
+    // 独立事务会在外层回滚时留下「流程未结束但 status 已置 3」的脏数据。
+    @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void markInstStatusIfEnded(String instId) {
         if (instId == null || instId.isBlank()) {
             return;
@@ -451,7 +454,10 @@ public class SubmitPostProcessService {
      * @param variables 流程变量（可能含 participants、sponsor、handleType 等）
      * @return 初始化结果（含 nextStepId / nextStepName / 主办人列表 / 经办人列表）
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+    // 20261121-P0-1：REQUIRES_NEW → REQUIRED。本方法要读引擎刚推进出的活动任务，
+    // 共事务后这些写入尚在外层事务未提交，独立新事务根本读不到（恒查空 → 待办丢失）；
+    // 加入外层事务同时保证「引擎推进 + 下一步待办」原子提交/回滚。
+    @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public InitNextStepResult initNextStepSignUser(String instId, String userId,
                                                    Map<String, Object> variables) {
         if (instId == null || instId.isBlank()) {
@@ -802,7 +808,9 @@ public class SubmitPostProcessService {
      * 两表不一致导致 processAfterSubmit 写完日志前端完全看不到。
      * 这里补写一份到 fe_wf_operate_log，确保所有提交/审批操作都能在日志面板展示。
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+    // 20261121-P0-1：REQUIRES_NEW → REQUIRED。操作日志必须与提交动作原子一致，
+    // 否则业务回滚后会留下「一次从未发生的提交」的日志。
+    @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void recordOperateLogToProcessTable(String instId, String stepId, String stepName,
                                                String userId, String opinion, String approvalResult,
                                                InitNextStepResult initResult, SubmitPostResult submitResult) {
