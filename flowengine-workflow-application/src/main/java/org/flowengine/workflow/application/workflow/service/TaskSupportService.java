@@ -142,6 +142,21 @@ public class TaskSupportService {
             }
         }
 
+        // 辅助4：入参本身可能就是 instId（businessKey）——「我的申请」列表进详情时前端只有 instId，
+        //        部分入口把它当 taskId 传进来。此前缺这个分支，导致 getNextSteps 恒空、complete 报任务不存在。
+        //        直接按 businessKey 反查引擎实例，命中即把入参视为 instId，走下方统一的活动任务解析。
+        if (instId == null) {
+            try {
+                String procInstIdByKey = flowableEngineService.findProcInstIdByBusinessKey(taskId);
+                if (procInstIdByKey != null && !procInstIdByKey.isBlank()) {
+                    instId = taskId;
+                    log.debug("[taskId纠错] 入参为 instId(businessKey)={}, procInstId={}", taskId, procInstIdByKey);
+                }
+            } catch (Exception e) {
+                log.debug("[taskId纠错] findProcInstIdByBusinessKey({}) 异常: {}", taskId, e.getMessage());
+            }
+        }
+
         if (instId == null) {
             log.debug("[taskId纠错] 找不到 instId, 返回原始值: taskId={}", taskId);
             return taskId;
