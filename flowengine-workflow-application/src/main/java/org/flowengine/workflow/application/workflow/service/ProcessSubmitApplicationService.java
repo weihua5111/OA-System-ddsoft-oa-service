@@ -187,11 +187,12 @@ public class ProcessSubmitApplicationService {
         Set<String> allParticipantUsers = new HashSet<>();
 
         for (Map<String, Object> participantConfig : participantList) {
-            String userGroup = participantConfig.get("participantUserGroup") != null ? String.valueOf(participantConfig.get("participantUserGroup")) : null;
+            // 唯一契约：partnerUserGroup + participants（与步骤设置页 UserConfigPanel 保存结构一致）
+            String userGroup = participantConfig.get("partnerUserGroup") != null ? String.valueOf(participantConfig.get("partnerUserGroup")) : null;
 
             // 构建解析上下文
             UserResolveContext ctx = buildContext(instInfo, stepId);
-            ctx.setUserIds(extractUserIdsFromList((List<Map<String, Object>>) participantConfig.get("participant")));
+            ctx.setUserIds(extractUserIdsFromList((List<Map<String, Object>>) participantConfig.get("participants")));
 
             // 根据用户组类型解析
             List<String> users = userResolveAppService.resolve(userGroup, ctx);
@@ -259,11 +260,12 @@ public class ProcessSubmitApplicationService {
             if (item == null) {
                 continue;
             }
-            Object userId = item.get("userId");
-            if (userId instanceof String) {
-                String userIdStr = (String) userId;
-                if (!userIdStr.isEmpty()) {
-                    userIds.add(userIdStr);
+            // 人员数组元素为 {id, name, ...}，统一取 id
+            Object id = item.get("id");
+            if (id instanceof String) {
+                String idStr = (String) id;
+                if (!idStr.isEmpty()) {
+                    userIds.add(idStr);
                 }
             }
         }

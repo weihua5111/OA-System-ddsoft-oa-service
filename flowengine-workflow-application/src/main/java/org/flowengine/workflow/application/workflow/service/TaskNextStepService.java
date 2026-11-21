@@ -603,28 +603,16 @@ public class TaskNextStepService {
             if (stepUser == null) {
                 return result;
             }
-            // 20261121-chenweihua：步骤人员配置存在两套历史字段名，必须全部兼容，否则解析不出默认审批人：
-            //   ① 步骤设置页（ProcessDefSet/UserConfigPanel）保存的存量格式：
-            //      主办人 {sponsorUserGroup, sponsor:[{userId}]}；经办人 {partnerUserGroup, participants:[{id}]}；
-            //      抄送人 {copyUserGroup, copy:[{id}]}
-            //   ② 另一套契约：{userGroup, userList:[{id}|{userId}|"1"]}
-            // 只认 ② 时，存量配置解析为空 → StepSelector 显示"暂无默认主办人"，提交时必须人工选人。
-            List<String> sponsor = new ArrayList<>();
-            List<String> participant = new ArrayList<>();
-            List<String> copy = new ArrayList<>();
-            resolveGroupList(stepUser.get("sponsorList"),
-                    new String[]{"sponsorUserGroup", "userGroup"},
-                    new String[]{"sponsor", "userList"}, ctx, userResolveService, sponsor);
-            resolveGroupList(stepUser.get("participantList"),
-                    new String[]{"participantUserGroup", "partnerUserGroup", "userGroup"},
-                    new String[]{"participant", "participants", "partner", "userList"},
-                    ctx, userResolveService, participant);
-            resolveGroupList(stepUser.get("copyList"),
-                    new String[]{"copyUserGroup", "userGroup"},
-                    new String[]{"copy", "userList"}, ctx, userResolveService, copy);
-            result.put("sponsor", sponsor.stream().distinct().collect(Collectors.toList()));
-            result.put("participant", participant.stream().distinct().collect(Collectors.toList()));
-            result.put("copy", copy.stream().distinct().collect(Collectors.toList()));
+            // userConfig 只有一套人员字段（与步骤设置页 UserConfigPanel 保存结构一致）：
+            //   主办人 { sponsorUserGroup, sponsor:[{id}] }
+            //   经办人 { partnerUserGroup, participants:[{id}] }
+            //   抄送人 { copyUserGroup, copy:[{id}] }
+            result.put("sponsor", resolveGroupList(stepUser.get("sponsorList"),
+                    "sponsorUserGroup", "sponsor", ctx, userResolveService));
+            result.put("participant", resolveGroupList(stepUser.get("participantList"),
+                    "partnerUserGroup", "participants", ctx, userResolveService));
+            result.put("copy", resolveGroupList(stepUser.get("copyList"),
+                    "copyUserGroup", "copy", ctx, userResolveService));
         } catch (Exception e) {
             log.warn("解析 stepSetting.userConfig 失败: {}", e.getMessage(), e);
         }
@@ -634,33 +622,41 @@ public class TaskNextStepService {
     /**
      * 解析一类人员配置列表（主办/经办/抄送），把配置里的用户组展开成 userId 列表。
      *
-     * <p>字段名按优先级取第一个非空值，从而同时兼容"存量格式"与"userGroup+userList 格式"：
-     * <ul>
-     *   <li>{@code groupKeys}：用户组类型字段，如 sponsorUserGroup / participantUserGroup / partnerUserGroup / copyUserGroup / userGroup</li>
-     *   <li>{@code userKeys}：用户数组字段，如 sponsor / participant / participants / partner / copy / userList</li>
-     * </ul>
+     * <p>人员项只有一套字段：{@code groupKey} 为用户组类型，{@code userKey} 为人员数组（元素取 id）。
+     * 规则与启动步骤初始化（WorkflowStartStepApplicationService#resolveUserGroup）一致：
+     * user = 数组中直接给出的人员；flowStarter = 流程发起人；其余用户组交给 UserResolveAppService。
      *
-     * <p>解析规则与启动步骤初始化（WorkflowStartStepApplicationService#resolveUserGroup）保持一致：
-     * user = 数组中直接给出 userId；flowStarter = 流程发起人；其余用户组交给 UserResolveAppService。
+     * @param groupKey 用户组字段名，如 sponsorUserGroup / partnerUserGroup / copyUserGroup
+     * @param userKey  人员数组字段名，如 sponsor / participants / copy
      */
-    private void resolveGroupList(Object listObj, String[] groupKeys, String[] userKeys,
-                                  UserResolveContext ctx, UserResolveAppService userResolveService,
-                                  List<String> out) {
+    private List<String> resolveGroupList(Object listObj, String groupKey, String userKey,
+                                          UserResolveContext ctx, UserResolveAppService userResolveService) {
         if (!(listObj instanceof List<?> list)) {
-            return;
+            return Collections.emptyList();
         }
+        List<String> out = new ArrayList<>();
         for (Object item : list) {
             if (!(item instanceof Map<?, ?> entry)) {
                 continue;
             }
-            String userGroup = firstNonBlank(entry, groupKeys);
-            if (userGroup == null) {
+            Object groupVal = entry.get(groupKey);
+            if (groupVal == null || groupVal.toString().isBlank()) {
                 continue;
             }
-            Object userArr = firstNonNull(entry, userKeys);
+            String userGroup = groupVal.toString();
             if ("user".equalsIgnoreCase(userGroup)) {
-                // 明确指定的人员：数组元素 {userId}/{id} 或纯字符串
-                collectUserIds(userArr, out);
+                // 明确指定的人员：数组元素为 {id, name, ...}
+                Object userArr = entry.get(userKey);
+                if (userArr instanceof List<?> arr) {
+                    for (Object o : arr) {
+                        if (o instanceof Map<?, ?> m) {
+                            Object id = m.get("id");
+                            if (id != null && !id.toString().isBlank()) {
+                                out.add(id.toString());
+                            }
+                        }
+                    }
+                }
             } else if ("flowStarter".equalsIgnoreCase(userGroup)) {
                 String starterId = ctx == null ? null : ctx.getStarterId();
                 if (starterId != null && !starterId.isBlank()) {
@@ -678,48 +674,7 @@ public class TaskNextStepService {
                 }
             }
         }
-    }
-
-    /** 按优先级取第一个非空白字符串值（keys 顺序即优先级）。 */
-    private String firstNonBlank(Map<?, ?> map, String[] keys) {
-        for (String key : keys) {
-            Object v = map.get(key);
-            if (v != null && !v.toString().isBlank()) {
-                return v.toString();
-            }
-        }
-        return null;
-    }
-
-    /** 按优先级取第一个非 null 值（keys 顺序即优先级）。 */
-    private Object firstNonNull(Map<?, ?> map, String[] keys) {
-        for (String key : keys) {
-            Object v = map.get(key);
-            if (v != null) {
-                return v;
-            }
-        }
-        return null;
-    }
-
-    /** 从用户数组提取 userId：优先 userId，兜底 id；也兼容直接字符串元素。 */
-    private void collectUserIds(Object userArr, List<String> out) {
-        if (!(userArr instanceof List<?> arr)) {
-            return;
-        }
-        for (Object o : arr) {
-            if (o instanceof Map<?, ?> m) {
-                Object uid = m.get("userId");
-                if (uid == null) {
-                    uid = m.get("id");
-                }
-                if (uid != null && !uid.toString().isBlank()) {
-                    out.add(uid.toString());
-                }
-            } else if (o != null && !o.toString().isBlank()) {
-                out.add(o.toString());
-            }
-        }
+        return out.stream().distinct().collect(Collectors.toList());
     }
 
     /**

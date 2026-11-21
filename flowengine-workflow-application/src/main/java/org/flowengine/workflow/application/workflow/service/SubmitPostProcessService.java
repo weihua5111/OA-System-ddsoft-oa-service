@@ -1399,27 +1399,22 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
             throw WorkflowBusinessException.stepHasNoApprover(stepId);
         }
 
-        // 解析 sponsorList：后端契约 userGroup + userList（id 字段）
-        // 20261111-chenweihua：兼容历史配置格式 sponsorUserGroup + sponsor。
-        // 库里存量的 user_config 大多是步骤设置页早期版本写入的（sponsorUserGroup/sponsor、
-        // partnerUserGroup/participants、copyUserGroup/copy），只认新 key 会解析为空，
-        // 导致下一步骤的主办人/经办人解析不到、待办错发给发起人。
-        resolveUserGroupList(userConfig.get("sponsorList"), "userGroup", "userList",
-                "sponsorUserGroup", "sponsor",
+        // 人员字段唯一契约（与步骤设置页 UserConfigPanel 保存结构一致）：
+        // 主办人 sponsorUserGroup + sponsor，经办人 partnerUserGroup + participants
+        resolveUserGroupList(userConfig.get("sponsorList"), "sponsorUserGroup", "sponsor",
                 instInfo, stepId, currentUserId, starterId, sponsorUsers);
 
         // 解析 participantList
-        resolveUserGroupList(userConfig.get("participantList"), "userGroup", "userList",
-                "partnerUserGroup", "participants",
+        resolveUserGroupList(userConfig.get("participantList"), "partnerUserGroup", "participants",
                 instInfo, stepId, currentUserId, starterId, participantUsers);
     }
 
     /**
      * 解析 userGroupList 中的每一条（sponsorList / participantList 的元素）。
+     * 人员项只有一套字段：userGroupKey 为用户组类型，userArrKey 为人员数组。
      * 全部用 instanceof 判断，无须 @SuppressWarnings。
      */
     private void resolveUserGroupList(Object groupListObj, String userGroupKey, String userArrKey,
-                                      String legacyGroupKey, String legacyUserKey,
                                       InstInfoPO instInfo, String stepId, String currentUserId,
                                       String starterId, List<String> outList) {
         if (!(groupListObj instanceof List<?> groupList) || groupList.isEmpty()) {
@@ -1429,16 +1424,8 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
             if (!(item instanceof Map<?, ?> map)) {
                 continue;
             }
-            String userGroup = strVal(map.get(userGroupKey));
-            // 20261111-chenweihua：新格式缺失时回退历史字段名，避免存量配置解析为空
-            if (userGroup == null || userGroup.isBlank()) {
-                userGroup = strVal(map.get(legacyGroupKey));
-            }
-            Object userArr = map.get(userArrKey);
-            if (userArr == null) {
-                userArr = map.get(legacyUserKey);
-            }
-            resolveUserGroup(userGroup, userArr, instInfo, stepId, currentUserId, starterId, outList);
+            resolveUserGroup(strVal(map.get(userGroupKey)), map.get(userArrKey),
+                    instInfo, stepId, currentUserId, starterId, outList);
         }
     }
 
@@ -1448,14 +1435,13 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
         if (userGroup == null || userGroup.isBlank()) {
             return;
         }
-        // user 类型：直接拿 id（后端契约：userList 元素为 {id: "xxx"}）
+        // user 类型：数组元素为 {id, name, ...}
         if ("user".equalsIgnoreCase(userGroup) && userArr instanceof List<?> arr) {
             for (Object o : arr) {
                 if (o instanceof Map<?, ?> m) {
-                    Object uid = m.get("id");  // 后端契约：{id}
-                    if (uid == null) uid = m.get("userId");  // 兼容旧格式
-                    if (uid != null) {
-                        String s = String.valueOf(uid);
+                    Object id = m.get("id");
+                    if (id != null) {
+                        String s = String.valueOf(id);
                         if (!s.isBlank()) {
                             outList.add(s);
                         }

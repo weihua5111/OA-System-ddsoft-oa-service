@@ -456,11 +456,11 @@ public class WorkflowStartStepApplicationService {
 
     /**
      * 根据 fe_wf_step_setting.user_config 解析主办人和经办人。
-     * <p>user_config 是 JSON，结构示例：
+     * <p>user_config 是 JSON，人员字段只有一套（与步骤设置页 UserConfigPanel 保存结构一致）：
      * <pre>
      * {
-     *   "sponsorList":    [{"sponsorUserGroup":"user","sponsor":[{"userId":"1",...}]}],
-     *   "participantList":[{"participantUserGroup":"user","participants":[{"userId":"2",...}]}]
+     *   "sponsorList":    [{"sponsorUserGroup":"user","sponsor":[{"id":"1",...}]}],
+     *   "participantList":[{"partnerUserGroup":"user","participants":[{"id":"2",...}]}]
      * }
      * </pre>
      */
@@ -500,25 +500,13 @@ public class WorkflowStartStepApplicationService {
             throw WorkflowBusinessException.stepHasNoApprover(stepId);
         }
 
-        // 主办人
-        // 20260805-P0-fix (#18)：兼容新旧两种字段名
-        //   新：sponsorUserGroup + sponsor   （前端当前保存格式）
-        //   旧：sponsorUserGroup + sponsor   （历史实现）
-        //   更旧：userGroup + userList       （前端 UserConfigPanel.vue 输出）
+        // 主办人：唯一契约 sponsorUserGroup + sponsor
         Object sponsorListObj = userConfigMap.get("sponsorList");
         if (sponsorListObj instanceof List<?> sponsorList) {
             for (Object item : sponsorList) {
                 if (item instanceof Map<?, ?> map) {
-                    // 优先级：sponsorUserGroup > userGroup（兼容）
                     String userGroup = strVal(map.get("sponsorUserGroup"));
-                    if (userGroup == null || userGroup.isBlank()) {
-                        userGroup = strVal(map.get("userGroup"));
-                    }
-                    // 优先级：sponsor > userList（兼容）
                     Object userArr = map.get("sponsor");
-                    if (userArr == null) {
-                        userArr = map.get("userList");
-                    }
 
                     // 20260807-fix (#2)：conditionUser 类型需要把 condition 配置注入 ctx.variables
                     // 供下游 ConditionUserAppService 解析
@@ -529,30 +517,13 @@ public class WorkflowStartStepApplicationService {
             }
         }
 
-        // 经办人
+        // 经办人：唯一契约 partnerUserGroup + participants
         Object participantListObj = userConfigMap.get("participantList");
         if (participantListObj instanceof List<?> participantList) {
             for (Object item : participantList) {
                 if (item instanceof Map<?, ?> map) {
-                    String userGroup = strVal(map.get("participantUserGroup"));
-                    if (userGroup == null || userGroup.isBlank()) {
-                        // 20261111-chenweihua：存量配置用的是 partnerUserGroup（partner 而非 participant），
-                        // 只认 participantUserGroup 会解析不出经办人，导致外部发起时经办人被兜底成主办人。
-                        userGroup = strVal(map.get("partnerUserGroup"));
-                    }
-                    if (userGroup == null || userGroup.isBlank()) {
-                        userGroup = strVal(map.get("userGroup"));
-                    }
-                    Object participantArr = map.get("participant");
-                    if (participantArr == null) {
-                        participantArr = map.get("participants");
-                    }
-                    if (participantArr == null) {
-                        participantArr = map.get("partner");
-                    }
-                    if (participantArr == null) {
-                        participantArr = map.get("userList");
-                    }
+                    String userGroup = strVal(map.get("partnerUserGroup"));
+                    Object participantArr = map.get("participants");
 
                     // 20260807-fix (#2)：conditionUser 类型需要把 condition 配置注入 ctx.variables
                     injectConditionJsonForConditionUser(userGroup, participantArr, ctx);
@@ -627,17 +598,13 @@ public class WorkflowStartStepApplicationService {
             return;
         }
 
-        // 1) "user" 类型：直接从 userId 列表取值
+        // 1) "user" 类型：数组元素为 {id, name, ...}
         if ("user".equalsIgnoreCase(userGroup) && userArr instanceof List<?> arr) {
             for (Object o : arr) {
                 if (o instanceof Map<?, ?> m) {
-                    // 20260807-fix (#4 #5)：优先读 userId，兜底读 id，兼容历史数据
-                    Object uid = m.get("userId");
-                    if (uid == null) {
-                        uid = m.get("id");
-                    }
-                    if (uid != null) {
-                        String s = String.valueOf(uid);
+                    Object id = m.get("id");
+                    if (id != null) {
+                        String s = String.valueOf(id);
                         if (!s.isBlank()) {
                             outList.add(s);
                         }
@@ -675,9 +642,7 @@ public class WorkflowStartStepApplicationService {
     }
 
     /**
-     * 从 [{userId:"1"},...] 这样的列表里抽取 userId 字段。
-     *
-     * <p>20260807-fix (#4 #5)：兜底读取 id 字段，兼容历史数据只有 id 而无 userId 的情况。
+     * 从 [{id:"1"},...] 这样的列表里抽取 id 字段。
      *
      * @param userArr 用户数组
      * @return userId 列表
@@ -689,13 +654,9 @@ public class WorkflowStartStepApplicationService {
         List<String> ids = new ArrayList<>();
         for (Object o : arr) {
             if (o instanceof Map<?, ?> m) {
-                // 20260807-fix (#4 #5)：优先读 userId，兜底读 id，兼容历史数据
-                Object uid = m.get("userId");
-                if (uid == null) {
-                    uid = m.get("id");
-                }
-                if (uid != null) {
-                    String s = String.valueOf(uid);
+                Object id = m.get("id");
+                if (id != null) {
+                    String s = String.valueOf(id);
                     if (!s.isBlank()) {
                         ids.add(s);
                     }

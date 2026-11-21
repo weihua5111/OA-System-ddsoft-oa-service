@@ -179,7 +179,7 @@ public class StepApproverResolver {
         List<String> sponsors = new ArrayList<>();
         List<String> participants = new ArrayList<>();
         resolveRoleList(config.get("sponsorList"), "sponsorUserGroup", "sponsor", stepId, starterId, instId, formData, sponsors);
-        resolveRoleList(config.get("participantList"), "userGroup", "participants", stepId, starterId, instId, formData, participants);
+        resolveRoleList(config.get("participantList"), "partnerUserGroup", "participants", stepId, starterId, instId, formData, participants);
         // 4. 兜底：两边都空但有 starterId → 用 starter 作为 sponsor
         if (sponsors.isEmpty() && participants.isEmpty() && starterId != null && !starterId.isBlank()) {
             sponsors.add(starterId);
@@ -194,30 +194,21 @@ public class StepApproverResolver {
 
     /**
      * 解析 sponsorList / participantList 中的每一条配置。
-     * <p>为什么注释里有"// 解决什么"而不仅是"// 做什么"：方便后续审计时看懂为什么保留多种字段名 fallback。
+     * 人员项只有一套字段：groupKey 为用户组类型，userKey 为人员数组（元素取 id）。
      *
      * @param listObj   列表对象（可能是 List 或 null）
-     * @param groupKey  userGroup 字段名（sponsorUserGroup / userGroup / partnerUserGroup）
-     * @param userKey   用户列表字段名（sponsor / userList / participants）
+     * @param groupKey  用户组字段名（sponsorUserGroup / partnerUserGroup）
+     * @param userKey   人员数组字段名（sponsor / participants）
      */
-    @SuppressWarnings("unchecked")
     private void resolveRoleList(Object listObj, String groupKey, String userKey,
                                  String stepId, String starterId, String instId, Map<String, Object> formData,
                                  List<String> outList) {
         if (!(listObj instanceof List<?> list)) return;
         for (Object item : list) {
             if (!(item instanceof Map<?, ?> map)) continue;
-            // 从多个候选字段名取 userGroup（兼容新旧数据）
             String userGroup = strVal(map.get(groupKey));
-            if (userGroup == null || userGroup.isBlank()) {
-                userGroup = strVal(map.get("userGroup"));
-            }
             if (userGroup == null || userGroup.isBlank()) continue;
-            // 从多个候选字段名取 userList
             Object userArr = map.get(userKey);
-            if (userArr == null) {
-                userArr = map.get("userList");
-            }
             if (userArr == null) continue;
             // 1) "user" 直接取值
             if ("user".equalsIgnoreCase(userGroup)) {
@@ -259,21 +250,17 @@ public class StepApproverResolver {
     }
 
     /**
-     * 从 userList 数组提取每个 map 的 id 字段，转为 String 列表。
+     * 从人员数组提取每个元素的 id 字段，转为 String 列表。
      */
     private static void extractUserIdsTo(Object userArr, List<String> out) {
         if (userArr instanceof List<?> arr) {
             for (Object o : arr) {
                 if (o instanceof Map<?, ?> m) {
-                    Object uid = m.get("userId");
-                    if (uid == null) uid = m.get("id");
-                    if (uid != null) {
-                        String s = String.valueOf(uid);
+                    Object id = m.get("id");
+                    if (id != null) {
+                        String s = String.valueOf(id);
                         if (!s.isBlank()) out.add(s);
                     }
-                } else if (o != null) {
-                    String s = String.valueOf(o);
-                    if (!s.isBlank()) out.add(s);
                 }
             }
         }
