@@ -76,6 +76,8 @@ public class TaskExecutionService {
     private final TaskSupportService taskSupportService;
     // 20261121-chenweihua：D3 会签（协同工作）运行时门槛
     private final CollaborationGateService collaborationGateService;
+    // 20261121-chenweihua：D2 自动化条件运行时路由
+    private final AutomationRouteService automationRouteService;
 
     /**
      * 完成任务/提交审批
@@ -137,6 +139,15 @@ public class TaskExecutionService {
                 return collabMessage;
             }
 
+            // 20261121-chenweihua：D2 自动化条件决策 —— 在引擎推进前求值步骤 automation_config
+            // （此时表单数据已暂存落库）。条件不满足且配置了"提示错误"时拦截提交；
+            // 无配置/求值失败返回 null，按默认流程走，不影响提交主链路。
+            AutomationRouteService.RouteDecision route = task != null
+                    ? automationRouteService.decide(task.getInstid(), task.getStepid()) : null;
+            if (route != null && route.blockSubmit) {
+                throw new WorkflowBusinessException(route.errorMsg);
+            }
+
             Map<String, Object> variables = dto.getVariables();
             if (variables == null) {
                 variables = new HashMap<>();
@@ -163,9 +174,41 @@ public class TaskExecutionService {
             if (dto.getHandleType() != null) {
                 variables.put("handleType", dto.getHandleType());
             }
+            // 20261121-chenweihua：D2 自动化条件结果=抄送 —— 把配置的抄送人并入提交变量。
+            // 用户在提交弹框已选抄送人时取并集（去重）；未选时以自动化配置为准
+            // （此时覆盖步骤预设 copyList：自动化配置优先级高于预设）。
+            if (route != null && route.ccUserIds != null) {
+                java.util.LinkedHashSet<String> merged = new java.util.LinkedHashSet<>();
+                Object existing = variables.get("ccUserIds");
+                if (existing instanceof String && !((String) existing).isBlank()) {
+                    for (String s : ((String) existing).split(",")) {
+                        if (!s.isBlank()) {
+                            merged.add(s.trim());
+                        }
+                    }
+                }
+                for (String s : route.ccUserIds.split(",")) {
+                    if (!s.isBlank()) {
+                        merged.add(s.trim());
+                    }
+                }
+                variables.put("ccUserIds", String.join(",", merged));
+            }
 
             // 1) Flowable 完成任务
             flowableEngineService.completeTask(taskId, variables);
+
+            // 20261121-chenweihua：D2 自动化条件定向跳转 —— 引擎按默认连线走到的步骤若与
+            // 决策目标不一致，用 changeState 校正到目标步骤。必须在 processAfterSubmit
+            // 写下一步待办之前执行，待办才会落到目标步骤。
+            if (route != null && route.nextStepId != null && task != null) {
+                String routeProcInstId = flowableEngineService.findProcInstIdByBusinessKey(task.getInstid());
+                if (routeProcInstId != null
+                        && !flowableEngineService.redirectToStep(routeProcInstId, route.nextStepId)) {
+                    log.warn("[完成任务] 自动化条件目标步骤无法定向（流程已走到结束事件）: taskId={}, targetStepId={}",
+                            taskId, route.nextStepId);
+                }
+            }
 
             // 1.5) ★ 核心修复：将当前用户的 step_sign_user 标记为"已办"（deal_status = 1）
             // 对齐旧流程 SubmitProcessComponent.submitProcess 中 updateOaStepSignUserForFinish 的逻辑。
@@ -279,6 +322,12 @@ public class TaskExecutionService {
                 log.error("[TaskExecutionService] 提交后处理异常: taskId={}, err={}",
                         taskId, e.getMessage(), e);
                 throw new WorkflowBusinessException("提交后处理失败: " + e.getMessage());
+            }
+
+            // 20261121-chenweihua：D2 自动化条件结果=通知用户（引擎推进后逐人发送，
+            // sendNotice 内部吞异常，不影响提交主链路）
+            if (route != null && task != null) {
+                automationRouteService.sendNotice(route, task.getInstid());
             }
 
             // 20260731-新增：主流程成功后立即采集快照（在主事务内，确保数据可见）

@@ -127,6 +127,11 @@ public class ProcessVersionApplicationService {
             doc.put("userConfig", po.getUserConfig());
             doc.put("formConfig", po.getFormConfig());
             doc.put("attachConfig", po.getAttachConfig());
+            // 20261121-chenweihua：D2/D3 补齐快照缺失的两列——此前快照不含协同工作/
+            // 自动化条件配置，运行时（CollaborationGateService/AutomationRouteService）
+            // 从快照恒读不到，导致这两项配置不生效。
+            doc.put("collaborationConfig", po.getCollaborationConfig());
+            doc.put("automationConfig", po.getAutomationConfig());
             m.put("doc", doc);
             m.put("modelId", po.getModelId());
             m.put("version", po.getProcVersion());

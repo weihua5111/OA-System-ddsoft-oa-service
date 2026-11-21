@@ -226,6 +226,11 @@ public class ProcessInstanceSnapshotService {
                 .backupOpinionAbled(integer(doc, "backupOpinionAbled"))
                 .formConfig(text(doc, "formConfig"))
                 .buttonConfig(text(doc, "buttonConfig"))
+                // 20261121：与写侧对称还原 userConfig，保证办结后详情页的人员规则仍可溯源
+                .userConfig(text(doc, "userConfig"))
+                // 20261121-chenweihua：D2/D3 与 serializeStepSettings 写侧对称补齐
+                .collaborationConfig(text(doc, "collaborationConfig"))
+                .automationConfig(text(doc, "automationConfig"))
                 .build();
     }
 
@@ -246,6 +251,23 @@ public class ProcessInstanceSnapshotService {
             }
             if (setting.getButtonConfig() != null) {
                 doc.put("buttonConfig", setting.getButtonConfig());
+            }
+            // 20261121-修复：userConfig 是 TaskNextStepService 解析默认主办人/经办人、
+            // 审批不弹窗(noDialog)、可自选人员等全部人员规则的【唯一数据源】
+            // （见 TaskNextStepService 注释"唯一数据源 = inst_info.snapshot_step_settings.doc.userConfig"）。
+            // 此前未序列化该列，导致快照里永远没有 userConfig：步骤配置页配好的主办人
+            // 在提交弹窗里显示"暂无默认主办人"，noDialog 也恒为 false。此处原样留档。
+            if (setting.getUserConfig() != null) {
+                doc.put("userConfig", setting.getUserConfig());
+            }
+            // 20261121-chenweihua：D2/D3 补齐协同工作/自动化条件两列（JSON 字符串原样留档），
+            // 与 publish 写侧（ProcessVersionApplicationService）保持对称，
+            // 否则运行时从快照读不到这两项配置。
+            if (setting.getCollaborationConfig() != null) {
+                doc.put("collaborationConfig", setting.getCollaborationConfig());
+            }
+            if (setting.getAutomationConfig() != null) {
+                doc.put("automationConfig", setting.getAutomationConfig());
             }
             ObjectNode node = OBJECT_MAPPER.createObjectNode();
             node.put("stepId", setting.getStepId());

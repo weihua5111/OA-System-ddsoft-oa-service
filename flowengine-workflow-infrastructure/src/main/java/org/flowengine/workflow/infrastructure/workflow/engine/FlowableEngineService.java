@@ -713,6 +713,48 @@ public class FlowableEngineService {
     }
 
     /**
+     * 20261121-chenweihua：D2 自动化条件定向跳转——把引擎当前活动任务校正到目标步骤。
+     *
+     * <p>在 completeTask 正常推进引擎之后调用：引擎按 BPMN 默认连线走到的步骤若与
+     * 自动化条件决策的目标步骤不一致，用 changeState 把活动任务迁移到目标步骤
+     * （与 withdrawProcess 的动态节点迁移同一机制）。必须在 SubmitPostProcessService
+     * 写下一步待办之前执行，待办才会落到目标步骤。
+     *
+     * <p>边界语义：
+     * <ul>
+     *   <li>已有活动任务就在目标步骤 → 无需迁移（引擎默认 flow 与决策一致）；</li>
+     *   <li>流程已无活动任务（引擎已走到结束事件）→ 无法迁移，返回 false 由调用方记录；</li>
+     *   <li>并行分支产生多个活动任务时只迁移第一个（自动化条件用于单分支决策场景，
+     *       不合并并行分支）。</li>
+     * </ul>
+     *
+     * @param procInstId     Flowable 流程实例ID
+     * @param targetStepId   目标步骤（BPMN userTask id）
+     * @return true=目标步骤已有/已迁移出活动任务；false=流程已结束，无法迁移
+     */
+    public boolean redirectToStep(String procInstId, String targetStepId) {
+        List<Task> activeTasks = taskService.createTaskQuery()
+                .processInstanceId(procInstId)
+                .list();
+        if (activeTasks.isEmpty()) {
+            return false;
+        }
+        for (Task t : activeTasks) {
+            if (targetStepId.equals(t.getTaskDefinitionKey())) {
+                return true;
+            }
+        }
+        Task first = activeTasks.get(0);
+        runtimeService.createChangeActivityStateBuilder()
+                .processInstanceId(procInstId)
+                .moveActivityIdTo(first.getTaskDefinitionKey(), targetStepId)
+                .changeState();
+        log.info("[redirectToStep] 自动化条件定向跳转: procInstId={}, from={}, to={}",
+                procInstId, first.getTaskDefinitionKey(), targetStepId);
+        return true;
+    }
+
+    /**
      * 转发任务给其他人。
      * 兼容策略：转发语义在迁移阶段等价为转派到目标办理人，并通过变量保留原操作意图。
      */

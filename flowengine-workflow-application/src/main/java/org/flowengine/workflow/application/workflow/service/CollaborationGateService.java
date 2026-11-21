@@ -43,9 +43,10 @@ import org.springframework.stereotype.Service;
  *       signOpinionMaskFlag=true 时可见但内容打 **（见 {@link #applyOpinionVisibility}）。</li>
  * </ul>
  *
- * <p>配置来源与 {@code TaskNextStepService} 一致：优先读 inst_info.snapshot_step_settings
- * 启动快照（流程运行中改配置不影响在途实例），无快照时回退默认值。
- * 兼容两种落库格式：新版嵌套对象（ProcessDefSet.vue handleCollaborationConfigUpdate 写入）
+ * <p>配置经 {@link StepSettingDocLocator} 读取：优先 inst_info.snapshot_step_settings
+ * 启动快照（流程运行中改配置不影响在途实例，兼容数组/单对象/平铺 map 三种落库格式），
+ * 快照缺失时回退 legacy 表，仍无配置才落默认值。
+ * 配置内容兼容两种格式：新版嵌套对象（ProcessDefSet.vue handleCollaborationConfigUpdate 写入）
  * 与历史平铺字符串格式。
  *
  * <p>事务：本类方法全部加入调用方（completeTask / getNextSteps）的既有事务，不另开事务。
@@ -62,6 +63,8 @@ public class CollaborationGateService {
     private final NotificationApplicationService notificationApplicationService;
     private final TaskSupportService taskSupportService;
     private final ObjectMapper objectMapper;
+    // 20261121-chenweihua：步骤配置共享定位器（快照数组格式兼容 + legacy 表回退）
+    private final StepSettingDocLocator stepSettingDocLocator;
 
     /** 主办人 */
     private static final int USER_TYPE_SPONSOR = 1;
@@ -104,25 +107,16 @@ public class CollaborationGateService {
      */
     public CollabConfig loadConfig(String instId, String stepId) {
         CollabConfig cfg = new CollabConfig();
-        if (instId == null || stepId == null) {
+        // 20261121-chenweihua：改用共享定位器读取。修复两个问题：
+        // ① 快照主流格式是数组 [{stepId,doc}]，原实现按平铺 map root.get(stepId) 恒取不到，
+        //    导致会签配置永远落默认值；② 老实例无快照 / 旧快照缺 collaborationConfig 列时
+        //    原实现直接落默认值，现在回退 legacy 表按版本精确读取。
+        String json = stepSettingDocLocator.getConfigJson(instId, stepId, "collaborationConfig");
+        if (json == null || json.isBlank()) {
             return cfg;
         }
         try {
-            InstInfoPO instInfo = instInfoMapper.selectById(instId);
-            if (instInfo == null || instInfo.getSnapshotStepSettings() == null
-                    || instInfo.getSnapshotStepSettings().isEmpty()) {
-                return cfg;
-            }
-            JsonNode root = objectMapper.readTree(instInfo.getSnapshotStepSettings());
-            JsonNode stepNode = root.get(stepId);
-            if (stepNode == null) {
-                return cfg;
-            }
-            JsonNode collab = stepNode.get("collaborationConfig");
-            if (collab == null || collab.isNull()) {
-                return cfg;
-            }
-            parseConfig(collab, cfg);
+            parseConfig(objectMapper.readTree(json), cfg);
         } catch (Exception e) {
             log.warn("[协同工作] 解析 collaboration_config 失败，使用默认配置: instId={}, stepId={}, err={}",
                     instId, stepId, e.getMessage());

@@ -49,6 +49,8 @@ public class TaskNextStepService {
     private final TaskSupportService taskSupportService;
     // 20261121-chenweihua：D3 会签（协同工作）运行时门槛
     private final CollaborationGateService collaborationGateService;
+    // 20261121-chenweihua：D2 自动化条件运行时路由
+    private final AutomationRouteService automationRouteService;
 
     /**
      * 获取下一节点信息（含用户选择数据）
@@ -176,6 +178,37 @@ public class TaskNextStepService {
         if (baseStepInfos == null || baseStepInfos.isEmpty()) {
             log.info("无下一节点: taskId={}", taskId);
             return Collections.emptyList();
+        }
+
+        // 20261121-chenweihua：D2 自动化条件 —— best-effort 按条件决策过滤下一步列表，
+        // 让提交弹框只展示条件命中的目标步骤。此时表单数据可能尚未暂存完整，
+        // 提交时 completeTask 会再权威求值一次；本处求值失败不影响下一步列表返回。
+        if (instId != null && task != null) {
+            try {
+                AutomationRouteService.RouteDecision route =
+                        automationRouteService.decide(instId, task.getStepid());
+                if (route != null && route.nextStepId != null) {
+                    List<Map<String, Object>> filtered = new ArrayList<>();
+                    for (Map<String, Object> si : baseStepInfos) {
+                        if (route.nextStepId.equals(si.get("stepId"))) {
+                            filtered.add(si);
+                        }
+                    }
+                    if (filtered.isEmpty()) {
+                        // 目标步骤不在默认出线上（跨分支跳转）：合成单条目，
+                        // 步骤名暂以 stepId 兜底（前端可用流程节点数据补名称）
+                        Map<String, Object> synth = new HashMap<>();
+                        synth.put("stepId", route.nextStepId);
+                        synth.put("stepName", route.nextStepId);
+                        synth.put("stepType", "userTask");
+                        filtered.add(synth);
+                    }
+                    baseStepInfos = filtered;
+                }
+            } catch (Exception e) {
+                log.warn("[getNextSteps] 自动化条件过滤失败，返回默认下一步: taskId={}, err={}",
+                        realTaskId, e.getMessage());
+            }
         }
 
         // 3. 获取用户解析服务（fe_wf_step_config 已废弃，无需再查 StepConfigService）
