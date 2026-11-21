@@ -67,6 +67,20 @@ public class TaskActionDTO {
     private String participants;
 
     /**
+     * 20261121-chenweihua：提交弹框最终选择的抄送人（多个 userId，逗号分隔）。
+     * <p>产品规则（需求文档 1.3）：主办人/经办人/抄送人以提交时的最终选择为准。
+     * 此前后端没有该字段，前端 StepSelector 回传的 ccUserIds 被 Jackson 直接丢弃，
+     * 导致提交时增/删/改抄送人无效、后端仍按步骤预设 copyList 抄送。
+     * <ul>
+     *   <li>null（未传）：沿用目标步骤预设的 copyList（兼容接口调用 / 抄送选择被隐藏的场景）；</li>
+     *   <li>空字符串：用户显式清空了抄送人 → 本次不抄送；</li>
+     *   <li>非空：以该列表为最终抄送人，不再读预设。</li>
+     * </ul>
+     */
+    @Schema(description = "抄送人 userId 列表（逗号分隔；空串=不抄送；不传=用步骤预设）")
+    private String ccUserIds;
+
+    /**
      * 当前步骤的 handleType（前端隐藏域）。
      * <ul>
      *   <li>1 = 指定人员</li>

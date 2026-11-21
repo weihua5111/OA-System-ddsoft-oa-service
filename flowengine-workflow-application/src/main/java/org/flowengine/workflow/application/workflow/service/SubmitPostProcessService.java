@@ -50,7 +50,7 @@ import java.util.UUID;
  * <ol>
  *   <li>{@link #initNextStepSignUser} —— 写下一步骤的 step_sign_user，让"待我审批"接口能查到新待办</li>
  *   <li>{@link #markInstStatusIfEnded} —— 检测 Flowable 历史实例是否结束，是则更新 inst_info.status=3</li>
- *   <li>{@link #triggerStepCc} —— 从下一步骤配置的抄送人列表写 inst_cc 抄送记录</li>
+ *   <li>{@link #triggerStepCc} —— 写 inst_cc 抄送记录（提交时最终选择的抄送人优先，未传则用步骤预设）</li>
  *   <li>{@link #recordOperateLogToProcessTable} —— 写 fe_wf_operate_log 操作日志，供前端日志面板展示</li>
  *   <li>{@link #triggerStepAppendFun} —— 触发步骤附加操作（自动抄送/抄送/触发其它流程等）</li>
  * </ol>
@@ -335,8 +335,9 @@ public class SubmitPostProcessService {
         // ===== 步骤 3：流程附带抄送 =====
         int ccCount = 0;
         try {
+            // 20261121-chenweihua：传入 variables，让抄送优先采纳提交弹框最终选择的 ccUserIds（需求 1.3）
             ccCount = triggerStepCc(instId, initResult.nextStepId, initResult.nextStepName,
-                    initResult.nextTaskId, userId, opinion);
+                    initResult.nextTaskId, userId, opinion, variables);
         } catch (Exception e) {
             log.warn("[提交后处理] 触发抄送失败（不影响主流程）: instId={}, err={}", instId, e.getMessage());
         }
@@ -731,12 +732,22 @@ public class SubmitPostProcessService {
     // ====================================================================================
 
     /**
-     * 从下一步骤配置的"copyList"读出抄送人，写到 fe_wf_inst_cc。
+     * 写目标步骤的抄送记录到 fe_wf_inst_cc（addCc 内部逐人发抄送通知）。
      *
+     * <p>20261121-chenweihua：抄送人来源改为「提交时最终选择优先」（需求 1.3：
+     * 主办人/经办人/抄送人以提交时的最终选择为准，与主办/经办人的采信规则对齐）：
+     * <ul>
+     *   <li>variables 含 ccUserIds 键（提交弹框回传）→ 直接采信该逗号分隔列表；
+     *       空串表示用户显式清空抄送人 → 本次不抄送，不再回退预设；</li>
+     *   <li>variables 为 null 或无该键（新建首步骤 / 接口未传）→ 沿用步骤预设 copyList。</li>
+     * </ul>
+     *
+     * @param variables 提交时流程变量（可能含 ccUserIds；新建首步骤场景传 null）
      * @return 成功抄送的人数
      */
     public int triggerStepCc(String instId, String nextStepId, String nextStepName,
-                              String nextTaskId, String userId, String opinion) {
+                              String nextTaskId, String userId, String opinion,
+                              Map<String, Object> variables) {
         if (instId == null || nextStepId == null) {
             return 0;
         }
@@ -744,9 +755,26 @@ public class SubmitPostProcessService {
         if (instInfo == null) {
             return 0;
         }
-        List<String> ccUserIds = extractCcUsersFromSetting(instInfo, nextStepId, userId);
+        List<String> ccUserIds;
+        if (variables != null && variables.containsKey("ccUserIds")) {
+            // 提交弹框最终选择：逗号分隔 → 去空白/去重（LinkedHashSet 保序），空串得到空列表=不抄送
+            Object raw = variables.get("ccUserIds");
+            Set<String> finalCc = new LinkedHashSet<>();
+            if (raw != null) {
+                for (String uid : String.valueOf(raw).split(",")) {
+                    if (uid != null && !uid.isBlank()) {
+                        finalCc.add(uid.trim());
+                    }
+                }
+            }
+            ccUserIds = new ArrayList<>(finalCc);
+            log.info("[提交后处理] 抄送人采纳提交时最终选择: instId={}, stepId={}, count={}",
+                    instId, nextStepId, ccUserIds.size());
+        } else {
+            ccUserIds = extractCcUsersFromSetting(instInfo, nextStepId, userId);
+        }
         if (ccUserIds.isEmpty()) {
-            log.debug("[提交后处理] 下一步骤无抄送配置: stepId={}", nextStepId);
+            log.debug("[提交后处理] 本次无抄送人（未配置或已清空）: stepId={}", nextStepId);
             return 0;
         }
 

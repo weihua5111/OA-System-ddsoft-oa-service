@@ -141,6 +141,12 @@ public class TaskExecutionService {
             if (dto.getSponsor() != null) {
                 variables.put("sponsor", dto.getSponsor());
             }
+            // 20261121-chenweihua：透传提交弹框最终选择的抄送人（需求 1.3：抄送人以提交时最终选择为准）。
+            // 注意 null 与空串语义不同：null=未传（后端用步骤预设 copyList）；空串=用户显式清空（不抄送）。
+            // 因此这里只判 null，不能用 isBlank 过滤，否则"清空抄送"会退化成"沿用预设"。
+            if (dto.getCcUserIds() != null) {
+                variables.put("ccUserIds", dto.getCcUserIds());
+            }
             if (dto.getHandleType() != null) {
                 variables.put("handleType", dto.getHandleType());
             }

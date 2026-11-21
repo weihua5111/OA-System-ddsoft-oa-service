@@ -177,8 +177,9 @@ public class InstanceStartedEventListener {
             }
             String stepName = (instInfo.getCurrentStepName() != null && !instInfo.getCurrentStepName().isBlank())
                     ? instInfo.getCurrentStepName() : event.getFirstStepName();
+            // 20261121-chenweihua：新建首步骤无提交弹框选择，variables 传 null → 沿用步骤预设 copyList
             int count = submitPostProcessService.triggerStepCc(
-                    event.getInstId(), stepId, stepName, instInfo.getTaskid(), event.getStarterId(), null);
+                    event.getInstId(), stepId, stepName, instInfo.getTaskid(), event.getStarterId(), null, null);
             log.info("[L3] 首步骤抄送完成: instId={}, stepId={}, count={}",
                     event.getInstId(), stepId, count);
         } catch (Exception e) {
