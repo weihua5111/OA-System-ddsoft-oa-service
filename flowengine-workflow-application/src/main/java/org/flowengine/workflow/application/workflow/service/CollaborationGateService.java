@@ -350,6 +350,11 @@ public class CollaborationGateService {
             return;
         }
         OpinionPO po = new OpinionPO();
+        // 20261121-chenweihua：opinion_id 带唯一约束且库默认值为空串，不显式赋值时
+        // 多条意见会撞空串唯一键（表内已存在历史空串记录，第二次写入即报
+        // duplicate key "fe_wf_opinion_opinion_id_key" 致整个提交事务回滚）。
+        // 这里生成 32 位无横线 UUID，口径与 OpinionPO.setOpinionId 的兜底格式一致。
+        po.setOpinionId(java.util.UUID.randomUUID().toString().replace("-", ""));
         po.setStepId(task.getStepid());
         po.setInstId(task.getInstid());
         // fe_wf_opinion 的真实作者列是 login_name（userId 为非持久化字段），
