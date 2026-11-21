@@ -383,8 +383,15 @@ public class NotificationApplicationService implements ApplicationContextAware {
         try { return Long.parseLong(s.trim()); } catch (NumberFormatException e) { return null; }
     }
 
-    public void sendStatusChangeNotification(String userId, String instId, String oldStatus, String newStatus) {
-        sendWorkflowNotification(userId, instId, "STATUS_CHANGE", "状态变更", "流程状态变更", oldStatus + " -> " + newStatus);
+    /**
+     * 20261121-chenweihua：D8 —— 流程状态变更通知（当前唯一调用方：办结时通知发起人）。
+     * 原实现无调用方且文案只有 "old -> new"，看不出是哪条流程；
+     * 增加 processName 入参把流程标题带进文案（无其他调用方，改签名零影响）。
+     */
+    public void sendStatusChangeNotification(String userId, String instId, String processName, String oldStatus, String newStatus) {
+        String name = (processName == null || processName.isBlank()) ? "" : "「" + processName + "」";
+        sendWorkflowNotification(userId, instId, "STATUS_CHANGE", "状态变更", "流程状态变更",
+                "流程" + name + "状态变更：" + oldStatus + " → " + newStatus);
     }
 
     public void sendSubscriptionNotification(String userId, String instId, String eventType, String content) {

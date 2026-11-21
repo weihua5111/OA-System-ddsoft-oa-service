@@ -476,6 +476,17 @@ public class SubmitPostProcessService {
                 log.warn("[提交后处理] 结束事件抄送失败: instId={}, procId={}, err={}", instId, procId, e.getMessage());
             }
         }
+
+        // 20261121-chenweihua：D8 —— 办结确认落库后通知发起人（原 sendStatusChangeNotification 无调用方，
+        // 发起人收不到办结消息）。辅助通知尽力而为：失败只记日志，不影响办结主链路。
+        if (starter != null && !starter.isBlank()) {
+            try {
+                notificationApplicationService.sendStatusChangeNotification(
+                        starter, instId, instInfo.getTitle(), "办理中", "已办结");
+            } catch (Exception e) {
+                log.warn("[提交后处理] 办结通知发起人失败: instId={}, starter={}, err={}", instId, starter, e.getMessage());
+            }
+        }
     }
 
     // ====================================================================================
