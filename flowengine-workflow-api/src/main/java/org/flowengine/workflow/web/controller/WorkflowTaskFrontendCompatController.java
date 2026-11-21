@@ -593,13 +593,18 @@ public class WorkflowTaskFrontendCompatController {
         int rawPageNo = pageNum != null ? pageNum : (page != null ? page : 1);
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
-        List<InstCc> all = instCcApplicationService.getByUserId(userId);
+        // 20261121-chenweihua：D9 —— 抄送列表强制登录态：一律取当前登录用户，
+        // 忽略前端传入的 userId，杜绝越权读取他人抄送（与本控制器 my-launch 等接口 CurrentUser.id 口径一致）。
+        // 用 final 局部变量承接（下方过滤 lambda 捕获它，参数 userId 不能被重赋值）。
+        final String currentUserId = CurrentUser.id(userId);
+
+        List<InstCc> all = instCcApplicationService.getByUserId(currentUserId);
         List<InstCc> filtered = all.stream().filter(item -> {
-            if ("sent".equalsIgnoreCase(type) && !safeEquals(userId, item.getCcFormUserId())) {
+            if ("sent".equalsIgnoreCase(type) && !safeEquals(currentUserId, item.getCcFormUserId())) {
                 return false;
             }
             if ((type == null || type.isBlank() || "received".equalsIgnoreCase(type))
-                    && !safeEquals(userId, item.getCcToUserId())) {
+                    && !safeEquals(currentUserId, item.getCcToUserId())) {
                 return false;
             }
             if (keyword != null && !keyword.isBlank()) {
@@ -614,12 +619,6 @@ public class WorkflowTaskFrontendCompatController {
                     return false;
                 }
             }
-            if (categoryId != null && !categoryId.isBlank()) {
-                String ccCategoryId = "";
-                if (!categoryId.equals(ccCategoryId)) {
-                    return false;
-                }
-            }
             return true;
         }).toList();
 
@@ -630,6 +629,27 @@ public class WorkflowTaskFrontendCompatController {
                 .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
         java.util.Map<String, InstInfo> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
+
+        // 20261121-chenweihua：D9 —— 分类过滤改为真实解析（原实现用空串占位，传 categoryId 必返回空）。
+        // 实例不存 categoryId，分类挂在流程模型上：procKey → 最新模型 categoryId（= 前端分类树节点 id）。
+        // 仅在用户选了分类时才解析，未选分类零额外查询；无分类的实例在选了分类时自然被过滤掉。
+        if (categoryId != null && !categoryId.isBlank()) {
+            java.util.Set<String> procKeys = filtered.stream()
+                    .map(cc -> instMap.get(cc.getInstId()))
+                    .filter(java.util.Objects::nonNull)
+                    .map(InstInfo::getProcKey)
+                    .filter(java.util.Objects::nonNull)
+                    .collect(java.util.stream.Collectors.toSet());
+            java.util.Map<String, String> categoryByProcKey =
+                    taskFrontendCompatQueryService.batchCategoryIdsByProcKey(procKeys);
+            filtered = filtered.stream()
+                    .filter(cc -> {
+                        InstInfo inst = instMap.get(cc.getInstId());
+                        return inst != null && categoryId.equals(categoryByProcKey.get(inst.getProcKey()));
+                    })
+                    .collect(java.util.stream.Collectors.toList());
+        }
+
         java.util.Map<String, String> handlerMap = batchCurhandler(new java.util.ArrayList<>(ccInstIds));
 
         int fromIndex = (resolvedPageNo - 1) * resolvedPageSize;

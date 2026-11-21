@@ -450,6 +450,31 @@ public class TaskFrontendCompatQueryService {
         return result;
     }
 
+    /**
+     * 20261121-chenweihua：D9 —— 批量解析 procKey → 分类ID（字符串）。
+     * <p>
+     * 抄送列表按分类过滤要用：实例本身不存 categoryId，分类挂在流程模型上
+     * （fe_wf_model.category_id，即 fe_wf_category.id 数字主键），与前端分类树
+     * 节点 key（String(category.id)）同一取值空间。沿用 enrichTaskDisplay 的
+     * 「procKey → 最新模型 → categoryId」链路，逐 procKey 查一次（同分类共用模型查询结果）。
+     * 查不到分类的 procKey 不放入结果（调用方据此过滤掉无分类实例）。
+     *
+     * @param procKeys 流程业务键集合
+     * @return procKey → 分类ID字符串
+     */
+    public Map<String, String> batchCategoryIdsByProcKey(Set<String> procKeys) {
+        Map<String, String> result = new LinkedHashMap<>(procKeys.size());
+        for (String procKey : procKeys) {
+            if (isBlank(procKey)) {
+                continue;
+            }
+            workflowModelRepository.findLatestByModelKey(procKey)
+                    .map(WorkflowModel::getCategoryId)
+                    .ifPresent(categoryId -> result.putIfAbsent(procKey, String.valueOf(categoryId)));
+        }
+        return result;
+    }
+
     /** 空串/空白判断（本类多处使用，统一走这里避免各处重复写 isBlank 组合条件） */
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
