@@ -160,6 +160,8 @@ public class SubmitPostProcessService {
     private final EventCcApplicationService eventCcApplicationService;
     // 20261016-chenweihua：结束时冻结运行时快照（产品第 7 条）
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
+    // 20261121-chenweihua：D3 会签（协同工作）运行时门槛 —— 进入步骤通知名单过滤
+    private final CollaborationGateService collaborationGateService;
 
     /**
      * 自身代理。
@@ -345,14 +347,18 @@ public class SubmitPostProcessService {
                 if (userId != null) {
                     nextAssignees.remove(userId);
                 }
-                if (!nextAssignees.isEmpty()) {
+                // 20261121-chenweihua：D3 会签通知规则 —— 顺序/逆序审批 + 按顺序通知时，
+                // 进入步骤只通知顺序上的第一位经办人，后续每记录一次会签意见再通知下一位。
+                List<String> notifyUsers = collaborationGateService.filterEntryNotifyUsers(
+                        instId, initResult.getNextStepId(), new ArrayList<>(nextAssignees));
+                if (!notifyUsers.isEmpty()) {
                     org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO instPoForNotice =
                             instInfoMapper.selectByInstId(instId);
                     String processNameForNotice = (instPoForNotice != null && instPoForNotice.getProcessName() != null && !instPoForNotice.getProcessName().isBlank())
                             ? instPoForNotice.getProcessName()
                             : (instPoForNotice != null && instPoForNotice.getName() != null ? instPoForNotice.getName() : "流程");
                     notificationApplicationService.sendNextStepTodoBatch(
-                            instId, processNameForNotice, initResult.getNextStepName(), nextAssignees);
+                            instId, processNameForNotice, initResult.getNextStepName(), notifyUsers);
                 }
             } catch (Exception e) {
                 log.warn("[提交后处理] 发下一节点待办通知失败: instId={}, err={}", instId, e.getMessage());

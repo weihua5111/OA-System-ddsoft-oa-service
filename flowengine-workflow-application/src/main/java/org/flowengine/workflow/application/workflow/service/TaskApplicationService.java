@@ -93,8 +93,9 @@ public class TaskApplicationService {
      * </ul>
      */
     @Transactional(rollbackFor = Exception.class)
-    public void completeTask(String taskId, TaskActionDTO dto) {
-        taskExecutionService.completeTask(taskId, dto);
+    public String completeTask(String taskId, TaskActionDTO dto) {
+        // 20261121-chenweihua：D3 返回值透传 —— 会签"仅记录意见"时返回提示文案，正常推进返回 null
+        return taskExecutionService.completeTask(taskId, dto);
     }
 
     /**

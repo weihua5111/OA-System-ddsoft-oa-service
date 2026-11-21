@@ -1271,9 +1271,12 @@ public class WorkflowTaskFrontendCompatController {
                 scope = "wf:complete",
                 expireSeconds = 30,
                 message = "任务正在提交中，请勿重复提交")
-    public R<Void> complete(@Validated @RequestBody TaskActionDTO body) {
-        taskApplicationService.completeTask(body.getTaskId(), body);
-        return R.ok();
+    public R<String> complete(@Validated @RequestBody TaskActionDTO body) {
+        // 20261121-chenweihua：D3 会签"仅记录意见不推进流程"时，data 返回提示文案
+        // （如"会签意见已记录，待主办人提交"），前端据此展示；正常推进 data=null。
+        // 注意用 ok(msg, data) 双参重载，避免 ok(String) 被解析为"设置消息"而非"设置数据"。
+        String collabMessage = taskApplicationService.completeTask(body.getTaskId(), body);
+        return R.ok("操作成功", collabMessage);
     }
 
     /**

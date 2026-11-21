@@ -42,6 +42,13 @@ public class NextStepVO implements Serializable {
     @Schema(description = "是否允许自选办理人")
     private Boolean allowSelectUser;
 
+    /**
+     * 20261121-chenweihua：D3 会签标志 —— 当前登录用户本次提交是否"仅记录会签意见、不推进流程"。
+     * true 时前端无需选择下一步人员，直接提交（后端按协同工作配置记录意见）。
+     */
+    @Schema(description = "本次提交是否仅记录会签意见（不推进流程）")
+    private boolean recordOnly;
+
     @Schema(description = "审批不弹窗（免选步骤）")
     private Boolean noDialog;
 

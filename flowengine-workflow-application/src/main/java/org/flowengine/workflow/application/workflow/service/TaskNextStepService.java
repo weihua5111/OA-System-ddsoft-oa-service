@@ -47,6 +47,8 @@ public class TaskNextStepService {
     private final ObjectMapper objectMapper;
     private final StepSignUserMapper stepSignUserMapper;
     private final TaskSupportService taskSupportService;
+    // 20261121-chenweihua：D3 会签（协同工作）运行时门槛
+    private final CollaborationGateService collaborationGateService;
 
     /**
      * 获取下一节点信息（含用户选择数据）
@@ -306,6 +308,13 @@ public class TaskNextStepService {
             }
 
             result.add(vo);
+        }
+
+        // 20261121-chenweihua：D3 标记"本次提交仅记录会签意见"——
+        // 有主办人时的经办人 / 无主办人时未轮到推进的经办人，前端据此跳过下一步人员选择直接提交。
+        boolean recordOnly = collaborationGateService.willRecordOnly(realTaskId, taskSupportService.resolveLoginUserId());
+        for (NextStepVO vo : result) {
+            vo.setRecordOnly(recordOnly);
         }
 
         log.info("获取下一节点完成: taskId={}, count={}", taskId, result.size());

@@ -26,6 +26,8 @@ public class OpinionApplicationService {
     private final OpinionRepository opinionRepository;
     // 20261016-chenweihua：实例结束后的业务写冻结
     private final ProcessInstanceAccessGuard accessGuard;
+    // 20261121-chenweihua：D3 会签意见可见性（signOpinionOption / signOpinionMaskFlag）
+    private final CollaborationGateService collaborationGateService;
 
     /**
      * 20260729-新增：用于根据 userId 兜底取 sys_user 表的 nick_name。
@@ -317,7 +319,8 @@ public class OpinionApplicationService {
      * Get all opinions of an instance
      */
     public List<Opinion> getOpinionsByInstId(String instId) {
-        return opinionRepository.findByInstId(instId);
+        // 20261121-chenweihua：D3 按步骤协同工作配置过滤/脱敏经办人间的会签意见
+        return collaborationGateService.applyOpinionVisibility(instId, opinionRepository.findByInstId(instId));
     }
 
     /**
@@ -362,7 +365,8 @@ public class OpinionApplicationService {
      * @return 该实例该步骤下的意见，按创建时间倒序
      */
     public List<Opinion> getOpinionsByInstIdAndStepId(String instId, String stepId) {
-        return opinionRepository.findByInstIdAndStepId(instId, stepId);
+        // 20261121-chenweihua：D3 按步骤协同工作配置过滤/脱敏经办人间的会签意见
+        return collaborationGateService.applyOpinionVisibility(instId, opinionRepository.findByInstIdAndStepId(instId, stepId));
     }
 
     /**

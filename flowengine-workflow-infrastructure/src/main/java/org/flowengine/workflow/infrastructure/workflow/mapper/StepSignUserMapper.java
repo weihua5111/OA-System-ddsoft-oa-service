@@ -215,6 +215,18 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     int updateByTaskIdAndUserId(@Param("taskId") String taskId, @Param("userId") String userId, @Param("dealStatus") Integer dealStatus);
 
     /**
+     * 20261121-chenweihua：D3 步骤推进时关闭同任务其余未办行（保留操作人自己的行，
+     * 自己的行由 updateByTaskIdAndUserId 先行标记）。
+     * <p>为什么需要：或签（任意经办人提交即推进）/ 主办人强制提交等场景下，
+     * 其余经办人的 deal_status=0 行若不清理，会永远挂在他们的待办列表里，
+     * 点进去却已无法办理。单人步骤无其余行，本语句为空操作。
+     */
+    @Update("UPDATE fe_wf_step_sign_user SET deal_status = 1, deal_time = CURRENT_TIMESTAMP " +
+            "WHERE task_id = #{taskId} AND deal_status = 0 AND user_id <> #{keepUserId} " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    int closePendingByTaskId(@Param("taskId") String taskId, @Param("keepUserId") String keepUserId);
+
+    /**
      * 20261015-chenweihua：仅查询「未办」待办，供提交后处理的幂等守卫使用。
      * <p>为什么单独一个方法而不改 {@code selectByInstIdAndStepId}：后者有 7 个调用方
      * （TaskSignService / ProcessRejectApplicationService / SysRoleFacadeAdapter 等）需要已办记录，

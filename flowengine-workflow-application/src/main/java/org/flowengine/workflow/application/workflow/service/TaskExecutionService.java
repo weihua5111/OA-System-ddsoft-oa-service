@@ -74,6 +74,8 @@ public class TaskExecutionService {
     private final SubmitSnapshotService submitSnapshotService;
     private final TraceContext traceContext;
     private final TaskSupportService taskSupportService;
+    // 20261121-chenweihua：D3 会签（协同工作）运行时门槛
+    private final CollaborationGateService collaborationGateService;
 
     /**
      * 完成任务/提交审批
@@ -85,9 +87,12 @@ public class TaskExecutionService {
      *   <li>检测流程是否结束，更新 inst_info.status=3</li>
      *   <li>触发抄送 + 写操作日志 + 触发步骤附加操作</li>
      * </ul>
+     *
+     * @return 20261121-chenweihua：D3 会签场景下"仅记录意见不推进流程"时返回提示文案
+     *         （前端据此展示"会签意见已记录"）；正常推进流程返回 null。
      */
     @Transactional(rollbackFor = Exception.class)
-    public void completeTask(String taskId, TaskActionDTO dto) {
+    public String completeTask(String taskId, TaskActionDTO dto) {
         long startTime = System.currentTimeMillis();
         traceContext.newSpan("task:complete");
         traceContext.setUserId(dto.getUserId());
@@ -103,7 +108,7 @@ public class TaskExecutionService {
             String actionType = dto.getActionType();
             if ("reject".equalsIgnoreCase(actionType)) {
                 handleRejectRoute(taskId, dto);
-                return;
+                return null;
             }
             // free 与 next 走同一个 completeTask 主流程（区别仅是 selectedStep 来源，
             // 已经在后端解析时按 outgoing / 全量 UserTask 不同入口完成，
@@ -123,6 +128,14 @@ public class TaskExecutionService {
                 dto.setUserId(loginUserId);
             }
             String procKey = task != null ? task.getProcKey() : null;
+
+            // 20261121-chenweihua：D3 会签门槛 —— 按步骤"协同工作"配置决定本次提交是
+            // "推进流程"还是"仅记录会签意见"（顺序审批拦截 / 主办人提交门槛 / 无主办人推进规则）。
+            // 返回非 null 表示仅记录意见：此时不得调用引擎 complete，直接把提示文案回传前端。
+            String collabMessage = collaborationGateService.checkAndMaybeRecord(task, userId, dto);
+            if (collabMessage != null) {
+                return collabMessage;
+            }
 
             Map<String, Object> variables = dto.getVariables();
             if (variables == null) {
@@ -178,6 +191,13 @@ public class TaskExecutionService {
                             taskId, userId, e.getMessage(), e);
                     throw new WorkflowBusinessException("完成任务失败：更新待办状态异常 — " + e.getMessage());
                 }
+                // 20261121-chenweihua：D3 持久化本次提交的审批意见。
+                // 此前审批意见只靠前端"暂存"落库，用户填完意见直接提交时意见会丢失，
+                // 会签意见可见性（signOpinionOption）也无从谈起。opinion 为空时内部不写。
+                collaborationGateService.writeOpinion(task, userId, dto.getOpinion(), dto.getApprovalResult());
+                // 20261121-chenweihua：D3 步骤推进后关闭同任务其余未办行（或签/强制提交场景），
+                // 防止其他经办人的待办残留。单人步骤无其余行，为空操作。
+                stepSignUserMapper.closePendingByTaskId(taskId, userId);
             }
 
             // 20260731-新增：★★★ 把当前步骤的 deal_time 写入 fe_wf_inst_step
@@ -271,6 +291,8 @@ public class TaskExecutionService {
             } catch (Exception e) {
                 log.warn("[TaskExecutionService] 快照采集异常（不影响主流程）: taskId={}, err={}", taskId, e.getMessage());
             }
+            // 正常推进流程：无会签提示文案
+            return null;
         } finally {
             long duration = System.currentTimeMillis() - startTime;
             StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
