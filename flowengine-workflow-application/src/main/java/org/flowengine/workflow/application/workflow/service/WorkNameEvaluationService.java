@@ -175,7 +175,8 @@ public class WorkNameEvaluationService {
 
     /**
      * 解析上下文占位符（日期时间/用户/角色/部门/业务名/分类/流水号/首步骤名/自动编号）。
-     * 表单字段占位符（含 3 个 #）与未知占位符原样保留。
+     * 表单字段占位符（含 3 个 #）原样保留留给第二遍；取不到值的占位符（含未知占位符）
+     * 渲染为空串，不显示在标题中（如流程无分类时 {FS} 不留下任何痕迹）。
      * 各数据源按需查询：表达式没引用的占位符不产生任何 SQL。
      */
     private String resolveContextTokens(String expression, String upper, InstInfo instInfo,
@@ -242,7 +243,8 @@ public class WorkNameEvaluationService {
                 case "FTN" -> firstStepName;
                 // 自动编号：原子取号 + 按显示长度补零；仅表达式含 {N} 时才消耗编号
                 case "N" -> nextNumber(config, configKey);
-                default -> matcher.group();
+                // 20261121-chenweihua：未知占位符取不到值，渲染空串，不显示在标题中
+                default -> "";
             };
             matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
         }
