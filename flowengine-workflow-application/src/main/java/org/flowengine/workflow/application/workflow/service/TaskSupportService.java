@@ -336,11 +336,18 @@ public class TaskSupportService {
             return true;
         }
         try {
-            StepSignUserPO sign = stepSignUserMapper.selectByTaskId(taskId);
-            if (sign != null && sign.getUserId() != null
-                    && op.equals(normalizeUserId(sign.getUserId()))
-                    && (sign.getDealStatus() == null || sign.getDealStatus() == 0)) {
-                return true;
+            // 20261121-chenweihua：D1 修复——多人办理同一步骤（会签）时 step_sign_user 有多行，
+            // 原 selectByTaskId 只取 id 最小的一行，导致除首个办理人外其他人全被判"不是办理人"。
+            // 改为取该任务全部行，逐行匹配当前操作人（仍要求该行未办理 deal_status=0）。
+            List<StepSignUserPO> signs = stepSignUserMapper.selectAllByTaskId(taskId);
+            if (signs != null) {
+                for (StepSignUserPO sign : signs) {
+                    if (sign.getUserId() != null
+                            && op.equals(normalizeUserId(sign.getUserId()))
+                            && (sign.getDealStatus() == null || sign.getDealStatus() == 0)) {
+                        return true;
+                    }
+                }
             }
         } catch (Exception e) {
             log.debug("[授权校验] 查 step_sign_user 失败: taskId={}, err={}", taskId, e.getMessage());

@@ -25,6 +25,19 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     StepSignUserPO selectByTaskId(@Param("taskId") String taskId);
 
     /**
+     * 20261121-chenweihua：D1/D3 修复配套——按 taskId 查询该任务的全部办理人行。
+     * 多人办理同一步骤（会签）时 fe_wf_step_sign_user 有多行（主办 user_type=1 + 经办 user_type=2），
+     * selectByTaskId 只取 id 最小的一行，仅够"取任务元信息"用；授权校验与会签门槛判定
+     * 必须基于全量行，故新增本方法。按 sort_no 排序供顺序/逆序会签按序判定。
+     */
+    @Select("SELECT id, step_sign_user_id, inst_id, proc_key, step_id, user_id, user_type, sort_no, deal_status, " +
+            "create_time, read_time, deal_time, show_status, jump_status, temp_status, transfer_status, " +
+            "task_id, del_flag, urge_num FROM fe_wf_step_sign_user " +
+            "WHERE task_id = #{taskId} AND (del_flag = 0 OR del_flag IS NULL) " +
+            "ORDER BY sort_no ASC, id ASC")
+    List<StepSignUserPO> selectAllByTaskId(@Param("taskId") String taskId);
+
+    /**
      * 查询用户的待办签字列表。
      * <p>
      * 20260723-业务变更：同人作为主办人(user_type=1)+经办人(user_type=2)在 fe_wf_step_sign_user
