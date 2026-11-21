@@ -268,18 +268,30 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      * 分页查询用户待办签字
      * 20261111-chenweihua：与 selectByUserId 保持同一口径——只查仍在用户任务步骤中的流程，
      * 排除已撤回(0)/已结束(3)/已终止(9)的实例，避免已完结流程残留在待办。
+     * <p>
+     * 20261121-chenweihua：D7 —— 补上与 selectByUserId / countTodoByUserId 一致的
+     * (inst_id, step_id, user_id) 去重（同人主办+经办双写会产生 2 行）。
+     * 原实现不去重：列表出现重复待办，且与去重后的 count 不一致导致分页错位。
+     * ROW_NUMBER 取 id 最小行，与 selectByUserId 的保留口径完全一致；
+     * 外层排序追加 id DESC 兜底，保证 create_time 相同时分页顺序稳定。
      */
-    @Select("SELECT s.id, s.step_sign_user_id, s.inst_id, s.step_id, s.user_id, s.user_type, s.sort_no, s.deal_status, " +
-            "s.create_time, s.read_time, s.deal_time, s.show_status, s.jump_status, s.temp_status, s.transfer_status, " +
-            "s.task_id, s.del_flag FROM fe_wf_step_sign_user s " +
-            "LEFT JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
-            "WHERE s.user_id = #{userId} AND s.deal_status = 0 " +
-            "AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
-            "AND (i.inst_id IS NULL OR ( " +
-            "     (i.status IS NULL OR i.status NOT IN (0, 3, 9)) " +
-            "     AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
-            "     AND (i.delete_status = 0 OR i.delete_status IS NULL))) " +
-            "ORDER BY s.create_time DESC LIMIT #{limit} OFFSET #{offset}")
+    @Select("SELECT id, step_sign_user_id, inst_id, step_id, user_id, user_type, sort_no, deal_status, " +
+            "create_time, read_time, deal_time, show_status, jump_status, temp_status, transfer_status, " +
+            "task_id, del_flag FROM ( " +
+            "  SELECT s.id, s.step_sign_user_id, s.inst_id, s.step_id, s.user_id, s.user_type, s.sort_no, s.deal_status, " +
+            "         s.create_time, s.read_time, s.deal_time, s.show_status, s.jump_status, s.temp_status, s.transfer_status, " +
+            "         s.task_id, s.del_flag, " +
+            "         ROW_NUMBER() OVER (PARTITION BY s.inst_id, s.step_id, s.user_id ORDER BY s.id ASC) AS rn " +
+            "  FROM fe_wf_step_sign_user s " +
+            "  LEFT JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
+            "  WHERE s.user_id = #{userId} AND s.deal_status = 0 " +
+            "    AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "    AND (i.inst_id IS NULL OR ( " +
+            "         (i.status IS NULL OR i.status NOT IN (0, 3, 9)) " +
+            "         AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "         AND (i.delete_status = 0 OR i.delete_status IS NULL))) " +
+            ") t WHERE rn = 1 " +
+            "ORDER BY t.create_time DESC, t.id DESC LIMIT #{limit} OFFSET #{offset}")
     List<StepSignUserPO> selectTodoByUserIdPage(@Param("userId") String userId,
                                                 @Param("offset") int offset,
                                                 @Param("limit") int limit);
