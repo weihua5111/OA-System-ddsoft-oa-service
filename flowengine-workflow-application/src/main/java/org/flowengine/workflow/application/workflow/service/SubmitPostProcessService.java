@@ -297,6 +297,32 @@ public class SubmitPostProcessService {
             throw WorkflowBusinessException.internal("提交后处理失败：初始化下一步待办异常 — " + e.getMessage());
         }
 
+        // ===== 步骤 1.2：无下一步 → 判定流程结束（P0-2 兜底）=====
+        // 20261121-P0-2：complete 之后已无活动 UserTask，说明流程走到了结束事件
+        //（本系统全为用户任务节点且异步执行器关闭）。步骤 0 的历史查询若因异常漏判，
+        // 这里以「无下一步」作权威兜底标办结，避免实例永久卡在 status=2。
+        if (initResult == null || initResult.getNextStepId() == null) {
+            log.info("[提交后处理] 无下一步，判定流程结束: instId={}", instId);
+            self.markInstStatusIfEnded(instId);
+            // 流程结束时也要写日志（与步骤 0 的结束分支一致）
+            try {
+                self.recordOperateLogToProcessTable(instId, fromStepId, fromStepName, userId, opinion, approvalResultStr,
+                        InitNextStepResult.empty(), SubmitPostResult.builder()
+                                .instId(instId).processEnded(true).sponsorCount(0).participantCount(0).ccCount(0).build());
+            } catch (Exception e) {
+                log.warn("[提交后处理] 写 fe_wf_operate_log 失败: instId={}, err={}", instId, e.getMessage());
+            }
+            return SubmitPostResult.builder()
+                    .instId(instId)
+                    .processEnded(true)
+                    .nextStepId(null)
+                    .nextStepName(null)
+                    .sponsorCount(0)
+                    .participantCount(0)
+                    .ccCount(0)
+                    .build();
+        }
+
         // ===== 步骤 1.5：写操作日志（审计）—— 在获取 initResult 之后调用，确保 extraData 包含下一步骤信息 =====
         try {
             self.recordOperateLogToProcessTable(instId, fromStepId, fromStepName, userId, opinion, approvalResultStr,
@@ -376,13 +402,21 @@ public class SubmitPostProcessService {
     /**
      * 通过 Flowable 历史实例查询判断流程是否已结束。
      * <p>如果历史实例的 endTime 不为空 → 流程已结束。
+     * <p>20261121-P0-2：instId 是 businessKey（不是引擎数字 procInstId），必须先经
+     * findProcInstIdByBusinessKey 换算再查历史。此前直接拿 businessKey 当 processInstanceId
+     * 查询恒为 null → 流程永远判不了结束、inst_info.status 永远停在 2。
      */
     public boolean isProcessEnded(String instId) {
         if (instId == null || instId.isBlank()) {
             return false;
         }
         try {
-            HistoricProcessInstance hist = flowableEngineService.getHistoricProcessInstance(instId);
+            // businessKey → 引擎 procInstId（运行中查 runtime，已结束查 history，均可命中）
+            String procInstId = flowableEngineService.findProcInstIdByBusinessKey(instId);
+            if (procInstId == null || procInstId.isBlank()) {
+                return false;
+            }
+            HistoricProcessInstance hist = flowableEngineService.getHistoricProcessInstance(procInstId);
             return hist != null && hist.getEndTime() != null;
         } catch (Exception e) {
             log.debug("[提交后处理] 流程结束状态查询异常: instId={}, err={}", instId, e.getMessage());
