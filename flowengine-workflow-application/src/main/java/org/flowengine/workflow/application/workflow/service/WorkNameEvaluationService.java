@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.workflow.application.definition.SerialNumberApplicationService;
 import org.flowengine.workflow.domain.model.definition.Category;
 import org.flowengine.workflow.domain.model.definition.WorkNameConfig;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;
@@ -44,7 +43,7 @@ import java.util.regex.Pattern;
  *   <li>发起时（{@link #applyOnStart}）：解析日期时间 {Y}{M}{D}{H}{I}{S}、用户 {U}、
  *       角色 {R}、短/长部门 {SD}{LD}、业务名 {F}、分类名 {FS}、流水号 {RUN}、
  *       首步骤名 {FTN}、自动编号 {N}，并把「非表单占位符已解析」的表达式快照存入
- *       fe_wf_inst_info.work_name_expression（{N}/{RUN} 一次性取号后固化，重算不重复取号）；</li>
+ *       fe_wf_inst_info.work_name_expression（{N} 一次性取号后固化、{RUN} 复用实例 sn，重算不重复取号）；</li>
  *   <li>步骤表单保存后（{@link #refreshOnFormDataSaved}）：按快照补齐
  *       {stepId#formId#formVersion#fieldId} 表单字段占位符的实际值。</li>
  * </ol>
@@ -66,7 +65,6 @@ public class WorkNameEvaluationService {
     private final SysDeptRepository sysDeptRepository;
     private final WorkflowModelRepository workflowModelRepository;
     private final CategoryRepository categoryRepository;
-    private final SerialNumberApplicationService serialNumberApplicationService;
     private final InstStepQueryRepository instStepQueryRepository;
     private final ObjectMapper objectMapper;
 
@@ -238,8 +236,9 @@ public class WorkNameEvaluationService {
                 case "LD" -> longDept;
                 case "F" -> flowName;
                 case "FS" -> categoryName;
-                // 流水号：复用自动编号配置（fe_wf_serial_number），未配置时为空串
-                case "RUN" -> nullToEmpty(serialNumberApplicationService.generateSerialNumber(configKey, instInfo.getInstId()));
+                // 20261121-chenweihua：流水号与详情「流水号」同源——直接复用实例创建时已生成的 sn，
+                // 不独立重取（重取会因配置键口径不同、序号多增一次而与详情不一致，且造成跳号）
+                case "RUN" -> nullToEmpty(instInfo.getSn());
                 case "FTN" -> firstStepName;
                 // 自动编号：原子取号 + 按显示长度补零；仅表达式含 {N} 时才消耗编号
                 case "N" -> nextNumber(config, configKey);
