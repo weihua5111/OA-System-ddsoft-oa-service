@@ -1589,10 +1589,10 @@ public class WorkflowTaskFrontendCompatController {
         if (body.getTargetStepId() == null || body.getTargetStepId().isBlank()) {
             return R.fail("目标步骤ID不能为空");
         }
-        if (body.getUserId() == null || body.getUserId().isBlank()) {
-            return R.fail("用户ID不能为空");
-        }
-        taskApplicationService.rejectTaskToStep(body.getTaskId(), body.getTargetStepId(), body.getOpinion(), body.getUserId());
+        // 20261121-P1-4 安全加固：与 /reject 对齐——操作人只认登录态，忽略 body 里的 userId，
+        // 防止冒用他人身份驳回/跳转其任务（服务层 verifyOperatorAuthorized 还会再校验办理人身份）。
+        String userId = CurrentUser.id(body.getUserId());
+        taskApplicationService.rejectTaskToStep(body.getTaskId(), body.getTargetStepId(), body.getOpinion(), userId);
         return R.ok();
     }
 
@@ -1824,10 +1824,10 @@ public class WorkflowTaskFrontendCompatController {
         if (body.getTargetStepId() == null || body.getTargetStepId().isBlank()) {
             return R.fail("目标步骤ID不能为空");
         }
-        if (body.getUserId() == null || body.getUserId().isBlank()) {
-            return R.fail("用户ID不能为空");
-        }
-        taskApplicationService.rejectTaskToStep(body.getTaskId(), body.getTargetStepId(), body.getOpinion(), body.getUserId());
+        // 20261121-P1-4 安全加固：与 /reject 对齐——操作人只认登录态，忽略 body 里的 userId，
+        // 防止冒用他人身份驳回/跳转其任务（服务层 verifyOperatorAuthorized 还会再校验办理人身份）。
+        String userId = CurrentUser.id(body.getUserId());
+        taskApplicationService.rejectTaskToStep(body.getTaskId(), body.getTargetStepId(), body.getOpinion(), userId);
         return R.ok();
     }
 
