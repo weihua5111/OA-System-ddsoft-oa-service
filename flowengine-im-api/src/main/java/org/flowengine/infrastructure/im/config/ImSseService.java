@@ -236,18 +236,20 @@ public class ImSseService {
      * <p>
      * 20260912-P0：必须带有效 token；userId 以 token 解析结果为准，禁止客户端自报 sessionId 冒充。
      *
-     * @param sessionId 客户端声称的用户ID（仅与 token 做一致性校验）
-     * @param token     Sa-Token
+     * @param sessionId  客户端声称的用户ID（仅与 token 做一致性校验）
+     * @param token      Sa-Token
+     * @param instanceId 客户端 Tab 实例ID（与 WS 握手同源，可为 null）；
+     *                   非空时先挤掉同实例的旧连接，防止刷新/断线遗留的僵尸连接占满上限
      * @return SseEmitter
      */
-    public SseEmitter createConnection(String sessionId, String token) {
-        return createConnectionInternal(sessionId, token, false);
+    public SseEmitter createConnection(String sessionId, String token, String instanceId) {
+        return createConnectionInternal(sessionId, token, false, instanceId);
     }
 
     /**
      * 创建SSE连接（内部使用，可指定是否跳过鉴权——仅服务端内部调用）
      */
-    private SseEmitter createConnectionInternal(String sessionId, String token, boolean skipAuth) {
+    private SseEmitter createConnectionInternal(String sessionId, String token, boolean skipAuth, String instanceId) {
         String userId;
         if (skipAuth) {
             if (sessionId == null || sessionId.isBlank()) {
@@ -269,6 +271,26 @@ public class ImSseService {
                 userId, k -> new ConcurrentLinkedQueue<>()
         );
 
+        // 20261122-chenweihua：限额检查前先挤掉同 Tab 实例的旧连接。
+        // 页面刷新/切换传输策略时浏览器侧 EventSource 已关闭，但 dev 代理未必把断开
+        // 传给后端，旧连接的心跳写入仍"成功"（lastHeartbeat 持续刷新），清理任务永远
+        // 轮不到它，僵尸越攒越多，同一用户的新连接最终被上限拒绝（429）。
+        // 同 Tab 的 instanceId 存在 sessionStorage、刷新不变，据此精确顶掉本 Tab 旧连接；
+        // 先从队列移除再 complete()，onCompletion 回调里的 removeConnection 因移除失败
+        // 而幂等跳过，不会重复扣减计数、也不会广播一次多余的下线。
+        if (instanceId != null && !instanceId.isBlank()) {
+            for (UserSseConnection old : connections) {
+                if (instanceId.equals(old.instanceId) && connections.remove(old)) {
+                    totalConnections.decrementAndGet();
+                    try {
+                        old.emitter.complete();
+                    } catch (Exception ignored) {
+                        // 旧连接可能早已失效，complete 失败不影响新连接建立
+                    }
+                }
+            }
+        }
+
         // 检查用户连接数限制（使用动态配置）
         int maxConnectionsPerUser = dynamicConfigService.getCurrentConfig().getMaxSseConnectionsPerUser();
         if (connections.size() >= maxConnectionsPerUser) {
@@ -278,7 +300,7 @@ public class ImSseService {
 
         // 创建SSE发射器
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
-        UserSseConnection connection = new UserSseConnection(userId, emitter);
+        UserSseConnection connection = new UserSseConnection(userId, emitter, instanceId);
 
         connections.add(connection);
         totalConnections.incrementAndGet();
@@ -410,8 +432,9 @@ public class ImSseService {
     private void removeConnection(String userId, UserSseConnection connection) {
         try {
             ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
-            if (connections != null) {
-                connections.remove(connection);
+            // 20261122-chenweihua：移除失败（已被同 Tab 挤掉/清理任务移除）时直接返回，
+            // 保证幂等——原实现无条件扣减计数，重复回调会把 totalConnections 扣成负数。
+            if (connections != null && connections.remove(connection)) {
                 totalConnections.decrementAndGet();
                 if (connections.isEmpty()) {
                     userConnections.remove(userId);
@@ -892,11 +915,14 @@ public class ImSseService {
     private static class UserSseConnection {
         final String userId;
         final SseEmitter emitter;
+        /** 客户端 Tab 实例ID（可为 null）：同实例新连接建立时据此挤掉旧连接 */
+        final String instanceId;
         volatile long lastHeartbeat = System.currentTimeMillis();
 
-        UserSseConnection(String userId, SseEmitter emitter) {
+        UserSseConnection(String userId, SseEmitter emitter, String instanceId) {
             this.userId = userId;
             this.emitter = emitter;
+            this.instanceId = instanceId;
         }
     }
 }

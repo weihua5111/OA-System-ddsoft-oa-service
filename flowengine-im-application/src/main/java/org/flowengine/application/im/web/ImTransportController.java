@@ -320,8 +320,11 @@ public class ImTransportController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
+        // 20261122-chenweihua：透传同 Tab 实例ID（与 WS 握手同源），服务端据此挤掉
+        // 本 Tab 刷新/断线遗留的僵尸连接，避免其占满单用户上限后新连接被误拒 429
+        String instanceId = request.getParameter("instanceId");
         try {
-            return ResponseEntity.ok(sseService.createConnection(null, token));
+            return ResponseEntity.ok(sseService.createConnection(null, token, instanceId));
         } catch (IllegalArgumentException e) {
             // 票据换回的令牌已失效 / 会话过期
             log.warn("[Transport] SSE 连接被拒绝: {}", e.getMessage());
