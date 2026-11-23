@@ -56,4 +56,19 @@ public class TaskCmd implements Serializable {
     private Long deptId;
 
     private String remark;
+
+    /**
+     * 20261123-chenweihua：紧要程度（原型文案）：重要 / 普通 / 重要且紧急。
+     * 四字段只存储与展示，不做定时推送。
+     */
+    private String priority;
+
+    /** 20261123-chenweihua：参与人员 jsonb 文本 [{userId,name}]（前端提交前已序列化，同 customer.team 口径） */
+    private String participants;
+
+    /** 20261123-chenweihua：任务提醒时机（原型文案）：准时 / 提前 / 延后 */
+    private String remindType;
+
+    /** 20261123-chenweihua：提醒方式（原型文案）：系统消息 / 邮件通知 / 短信通知 */
+    private String remindWay;
 }

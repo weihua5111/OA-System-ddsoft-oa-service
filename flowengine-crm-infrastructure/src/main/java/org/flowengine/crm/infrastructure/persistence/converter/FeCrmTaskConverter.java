@@ -40,6 +40,11 @@ public final class FeCrmTaskConverter {
         entity.setOwnerName(po.getOwnerName());
         entity.setDeptId(po.getDeptId());
         entity.setRemark(po.getRemark());
+        // 20261123-chenweihua：紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示）
+        entity.setPriority(po.getPriority());
+        entity.setParticipants(po.getParticipants());
+        entity.setRemindType(po.getRemindType());
+        entity.setRemindWay(po.getRemindWay());
         // 20261123-chenweihua：相关附件 jsonb 文本
         entity.setAttachments(po.getAttachments());
         entity.setDelFlag(po.getDelFlag());
@@ -83,6 +88,11 @@ public final class FeCrmTaskConverter {
         po.setOwnerName(entity.getOwnerName());
         po.setDeptId(entity.getDeptId());
         po.setRemark(entity.getRemark());
+        // 20261123-chenweihua：紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示）
+        po.setPriority(entity.getPriority());
+        po.setParticipants(entity.getParticipants());
+        po.setRemindType(entity.getRemindType());
+        po.setRemindWay(entity.getRemindWay());
         // 20261123-chenweihua：相关附件 jsonb 文本
         po.setAttachments(entity.getAttachments());
         po.setDelFlag(entity.getDelFlag());

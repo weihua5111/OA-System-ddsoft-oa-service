@@ -63,6 +63,22 @@ public class FeCrmTaskPO {
 
     private String remark;
 
+    /** 20261123-chenweihua：紧要程度（原型文案）：重要 / 普通 / 重要且紧急 */
+    private String priority;
+
+    /**
+     * 20261123-chenweihua：参与人员 jsonb 列 [{userId,name}]。
+     * jsonb 列必须标注 JsonbTypeHandler（同 attachments，varchar 参数会被 PostgreSQL 拒绝）。
+     */
+    @TableField(value = "participants", typeHandler = JsonbTypeHandler.class)
+    private String participants;
+
+    /** 20261123-chenweihua：任务提醒时机（原型文案）：准时 / 提前 / 延后 */
+    private String remindType;
+
+    /** 20261123-chenweihua：提醒方式（原型文案）：系统消息 / 邮件通知 / 短信通知 */
+    private String remindWay;
+
     /**
      * 20261123-chenweihua：相关附件 jsonb 列。
      * jsonb 列必须标注 JsonbTypeHandler —— MyBatis 默认 setString 绑定参数，

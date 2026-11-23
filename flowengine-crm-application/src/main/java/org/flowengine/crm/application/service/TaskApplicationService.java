@@ -143,6 +143,11 @@ public class TaskApplicationService {
         entity.setOwnerName(cmd.getOwnerName());
         entity.setDeptId(cmd.getDeptId());
         entity.setRemark(cmd.getRemark());
+        // 20261123-chenweihua：紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示，不做推送）
+        entity.setPriority(cmd.getPriority());
+        entity.setParticipants(cmd.getParticipants());
+        entity.setRemindType(cmd.getRemindType());
+        entity.setRemindWay(cmd.getRemindWay());
         entity.setDelFlag("0");
         return taskRepository.insert(entity);
     }
@@ -176,6 +181,12 @@ public class TaskApplicationService {
         exist.setOwnerName(cmd.getOwnerName());
         exist.setDeptId(cmd.getDeptId());
         exist.setRemark(cmd.getRemark());
+        // 20261123-chenweihua：四字段随编辑正常覆盖（两个编辑入口都走任务表单，四项必带值）；
+        // 附件不在此覆盖 —— 登记/移除走独立端点，避免整行编辑把并发上传的附件冲掉。
+        exist.setPriority(cmd.getPriority());
+        exist.setParticipants(cmd.getParticipants());
+        exist.setRemindType(cmd.getRemindType());
+        exist.setRemindWay(cmd.getRemindWay());
         if (StringUtils.isNotBlank(cmd.getStatus())) {
             exist.setStatus(cmd.getStatus());
             // 走编辑接口直接置为已完成时补齐完成时间：
