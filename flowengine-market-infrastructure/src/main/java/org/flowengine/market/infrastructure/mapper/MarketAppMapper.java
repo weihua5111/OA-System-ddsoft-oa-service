@@ -23,18 +23,4 @@ public interface MarketAppMapper extends BaseMapper<MarketAppPO> {
      */
     @Update("UPDATE market_app SET download_count = COALESCE(download_count, 0) + 1 WHERE id = #{id}")
     int incrementDownloadCount(@Param("id") String id);
-
-    /**
-     * 原子递增收藏数
-     */
-    @Update("UPDATE market_app SET favorite_count = COALESCE(favorite_count, 0) + 1 WHERE id = #{id}")
-    int incrementFavoriteCount(@Param("id") String id);
-
-    /**
-     * 原子递增评分次数（用于计算平均分）
-     */
-    @Update("UPDATE market_app SET rating_count = COALESCE(rating_count, 0) + 1, " +
-            "rating = ((COALESCE(rating, 0) * COALESCE(rating_count, 0)) + #{rating} / (COALESCE(rating_count, 0) + 1) " +
-            "WHERE id = #{id}")
-    int incrementRating(@Param("id") String id, @Param("rating") Double rating);
 }

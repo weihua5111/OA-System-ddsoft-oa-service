@@ -6,7 +6,7 @@
         SELECT q.* FROM market_question q
         WHERE q.del_flag = 0
         <if test="keyword != null and keyword != ''">
-            AND (q.question_title LIKE CONCAT('%', #{keyword}, '%') OR q.question_content LIKE CONCAT('%', #{keyword}, '%'))
+            AND (q.title LIKE CONCAT('%', #{keyword}, '%') OR q.content LIKE CONCAT('%', #{keyword}, '%'))
         </if>
         <if test="categoryId != null and categoryId != ''">
             AND q.category_id = #{categoryId}
@@ -15,10 +15,10 @@
             AND q.status = #{status}
         </if>
         <if test="userId != null and userId != ''">
-            AND q.user_id = #{userId}
+            AND q.author_id = #{userId}
         </if>
         <if test="accepted != null">
-            AND q.accepted = #{accepted}
+            AND q.is_resolved = #{accepted}
         </if>
         ORDER BY q.create_time DESC
     </select>
@@ -30,27 +30,27 @@
 
     <select id="selectQuestionByCategoryId" resultType="org.flowengine.market.infrastructure.persistence.MarketQuestionPO">
         SELECT q.* FROM market_question q
-        WHERE q.category_id = #{categoryId} AND q.del_flag = 0 AND q.status = '1'
+        WHERE q.category_id = #{categoryId} AND q.del_flag = 0 AND q.status = 1
         ORDER BY q.answer_count DESC, q.create_time DESC
     </select>
 
     <select id="selectQuestionByUserId" resultType="org.flowengine.market.infrastructure.persistence.MarketQuestionPO">
         SELECT q.* FROM market_question q
-        WHERE q.user_id = #{userId} AND q.del_flag = 0
+        WHERE q.author_id = #{userId} AND q.del_flag = 0
         ORDER BY q.create_time DESC
     </select>
 
     <select id="selectHotQuestions" resultType="org.flowengine.market.infrastructure.persistence.MarketQuestionPO">
         SELECT q.* FROM market_question q
-        WHERE q.del_flag = 0 AND q.status = '1'
+        WHERE q.del_flag = 0 AND q.status = 1
         ORDER BY q.answer_count DESC, q.read_count DESC
         LIMIT #{limit}
     </select>
 
     <select id="selectUnansweredQuestions" resultType="org.flowengine.market.infrastructure.persistence.MarketQuestionPO">
         SELECT q.* FROM market_question q
-        WHERE q.del_flag = 0 AND q.status = '1' AND q.accepted = FALSE
-        ORDER BY q.reward_points DESC, q.create_time DESC
+        WHERE q.del_flag = 0 AND q.status = 1 AND q.is_resolved = 0
+        ORDER BY q.view_count DESC, q.create_time DESC
     </select>
 
     <update id="updateQuestionStatus">

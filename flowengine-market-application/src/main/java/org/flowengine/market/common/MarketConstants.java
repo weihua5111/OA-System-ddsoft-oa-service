@@ -16,9 +16,7 @@ public class MarketConstants {
     // ==================== 缓存 Key ====================
     public static final String CACHE_KEY_FORUM = "forum:";
     public static final String CACHE_KEY_NOTICE = "notice:";
-    public static final String CACHE_KEY_COURSE = "course:";
     public static final String CACHE_KEY_QUESTION = "question:";
-    public static final String CACHE_KEY_TENDER = "tender:";
     public static final String CACHE_KEY_BOOK = "book:";
     public static final String CACHE_KEY_ENTRY = "entry:";
     public static final String CACHE_KEY_APP = "app:";
@@ -29,9 +27,6 @@ public class MarketConstants {
     public static final String LOCK_BOOK_FAVORITE = "lock:book:favorite:";
     public static final String LOCK_BOOK_DOWNLOAD = "lock:book:download:";
     public static final String LOCK_WIKI_UPDATE = "lock:wiki:update:";
-    public static final String LOCK_TENDER_UPDATE = "lock:tender:update:";
-    public static final String LOCK_TENDER_DELETE = "lock:tender:delete:";
-    public static final String LOCK_TENDER_FAVORITE = "lock:tender:favorite:";
     public static final String LOCK_APP_DOWNLOAD = "lock:app:download:";
 
     // ==================== 论坛帖子锁 Key ====================
@@ -58,16 +53,7 @@ public class MarketConstants {
     public static final int APP_STATUS_PENDING = 0;
     public static final int APP_STATUS_REJECTED = -1;
 
-    // 课程状态
-    public static final int COURSE_STATUS_PUBLISHED = 1;
-    public static final int COURSE_STATUS_DRAFT = 0;
-
     // 百科状态
     public static final int WIKI_STATUS_PUBLISHED = 1;
     public static final int WIKI_STATUS_DRAFT = 0;
-
-    // 招标状态
-    public static final int TENDER_STATUS_PENDING = 0;
-    public static final int TENDER_STATUS_REGISTRATION = 1;
-    public static final int BID_STATUS_PENDING = 0;
 }

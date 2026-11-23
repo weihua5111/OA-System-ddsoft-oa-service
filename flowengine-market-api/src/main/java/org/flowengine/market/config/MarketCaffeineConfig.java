@@ -23,54 +23,6 @@ import java.util.concurrent.TimeUnit;
 public class MarketCaffeineConfig {
 
     /**
-     * 招标列表 L1 缓存
-     */
-    @Bean("tenderListCache")
-    public Cache<String, Object> tenderListCache() {
-        return Caffeine.newBuilder()
-                .maximumSize(5000)
-                .expireAfterWrite(1, TimeUnit.MINUTES)
-                .recordStats()
-                .build();
-    }
-
-    /**
-     * 招标详情 L1 缓存
-     */
-    @Bean("tenderDetailCache")
-    public Cache<String, Object> tenderDetailCache() {
-        return Caffeine.newBuilder()
-                .maximumSize(2000)
-                .expireAfterWrite(2, TimeUnit.MINUTES)
-                .recordStats()
-                .build();
-    }
-
-    /**
-     * 课程列表 L1 缓存
-     */
-    @Bean("courseListCache")
-    public Cache<String, Object> courseListCache() {
-        return Caffeine.newBuilder()
-                .maximumSize(5000)
-                .expireAfterWrite(1, TimeUnit.MINUTES)
-                .recordStats()
-                .build();
-    }
-
-    /**
-     * 课程详情 L1 缓存
-     */
-    @Bean("courseDetailCache")
-    public Cache<String, Object> courseDetailCache() {
-        return Caffeine.newBuilder()
-                .maximumSize(2000)
-                .expireAfterWrite(2, TimeUnit.MINUTES)
-                .recordStats()
-                .build();
-    }
-
-    /**
      * 图书列表 L1 缓存
      */
     @Bean("bookListCache")

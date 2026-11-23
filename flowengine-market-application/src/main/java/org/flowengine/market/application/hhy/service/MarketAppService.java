@@ -10,7 +10,9 @@ import org.flowengine.market.common.MarketConstants;
 import org.flowengine.market.config.MarketCacheService;
 import org.flowengine.market.config.MarketLockService;
 import org.flowengine.market.infrastructure.mapper.MarketAppMapper;
+import org.flowengine.market.infrastructure.mapper.MarketCategoryMapper;
 import org.flowengine.market.infrastructure.persistence.MarketAppPO;
+import org.flowengine.market.infrastructure.persistence.MarketCategoryPO;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
@@ -35,6 +37,7 @@ import java.util.List;
 public class MarketAppService {
 
     private final MarketAppMapper appMapper;
+    private final MarketCategoryMapper categoryMapper;
     private final MarketCacheService cacheService;
     private final MarketLockService lockService;
 
@@ -55,7 +58,8 @@ public class MarketAppService {
         if (appType != null && !appType.isBlank()) {
             wrapper.eq(MarketAppPO::getAppType, appType);
         }
-        wrapper.eq(MarketAppPO::getStatus, MarketConstants.APP_STATUS_PUBLISHED);
+        // status 列是 varchar，常量是 int，必须转字符串，否则 PG 报 varchar = integer
+        wrapper.eq(MarketAppPO::getStatus, String.valueOf(MarketConstants.APP_STATUS_PUBLISHED));
         wrapper.orderByDesc(MarketAppPO::getDownloadCount);
         Page<MarketAppPO> page = new Page<>(pageNo, pageSize);
         return appMapper.selectPage(page, wrapper);
@@ -161,10 +165,28 @@ public class MarketAppService {
     // ==================== 查询方法（TODO 完善） ====================
 
     /**
-     * 获取应用分类
+     * 获取应用分类（读 market_category 中 module = 'app' 的分类）
      */
-    public List<MarketAppPO> findCategoryList() {
-        // TODO: 需要独立的应用分类表（market_app_category）
-        return List.of();
+    public List<MarketCategoryPO> findCategoryList() {
+        LambdaQueryWrapper<MarketCategoryPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(MarketCategoryPO::getModule, "app");
+        wrapper.orderByAsc(MarketCategoryPO::getSortOrder);
+        return categoryMapper.selectList(wrapper);
+    }
+
+    /**
+     * 应用排行榜（type = download / rating）
+     */
+    public List<MarketAppPO> findRanking(String type, int pageSize) {
+        int limit = pageSize <= 0 ? 10 : Math.min(pageSize, 50);
+        LambdaQueryWrapper<MarketAppPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(MarketAppPO::getStatus, String.valueOf(MarketConstants.APP_STATUS_PUBLISHED));
+        if ("rating".equals(type)) {
+            wrapper.orderByDesc(MarketAppPO::getRating);
+        } else {
+            wrapper.orderByDesc(MarketAppPO::getDownloadCount);
+        }
+        wrapper.orderByDesc(MarketAppPO::getCreateTime);
+        return appMapper.selectPage(new Page<>(1, limit), wrapper).getRecords();
     }
 }

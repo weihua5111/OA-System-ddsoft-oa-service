@@ -52,7 +52,8 @@ public class MarketWikiService {
         if (categoryId != null && !categoryId.isBlank()) {
             wrapper.eq(MarketWikiEntryPO::getCategoryId, categoryId);
         }
-        wrapper.eq(MarketWikiEntryPO::getStatus, MarketConstants.WIKI_STATUS_PUBLISHED);
+        // status 列是 varchar，常量是 int，必须转字符串，否则 PG 报 varchar = integer
+        wrapper.eq(MarketWikiEntryPO::getStatus, String.valueOf(MarketConstants.WIKI_STATUS_PUBLISHED));
         wrapper.orderByDesc(MarketWikiEntryPO::getCreateTime);
         Page<MarketWikiEntryPO> page = new Page<>(pageNo, pageSize);
         return wikiEntryMapper.selectPage(page, wrapper);

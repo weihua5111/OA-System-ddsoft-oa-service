@@ -35,14 +35,6 @@ public class MarketCacheService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     // ==================== Caffeine L1 缓存注入 ====================
-    @Qualifier("tenderListCache")
-    private final Cache<String, Object> tenderListCache;
-    @Qualifier("tenderDetailCache")
-    private final Cache<String, Object> tenderDetailCache;
-    @Qualifier("courseListCache")
-    private final Cache<String, Object> courseListCache;
-    @Qualifier("courseDetailCache")
-    private final Cache<String, Object> courseDetailCache;
     @Qualifier("bookListCache")
     private final Cache<String, Object> bookListCache;
     @Qualifier("bookDetailCache")
@@ -73,99 +65,6 @@ public class MarketCacheService {
     private final Cache<String, Object> forumPostListCache;
     @Qualifier("forumPostDetailCache")
     private final Cache<String, Object> forumPostDetailCache;
-
-    // ==================== 招标缓存（L1 Caffeine + L2 Redis） ====================
-
-    /**
-     * 招标详情 - L1 查询
-     */
-    @SuppressWarnings("unchecked")
-    public <T> T getTenderDetailFromL1(String id) {
-        try {
-            Object cached = tenderDetailCache.getIfPresent(id);
-            if (cached != null) {
-                log.debug("[Market] L1命中 tender detail, id={}", id);
-                return (T) cached;
-            }
-        } catch (Exception e) {
-            log.warn("[Market] L1获取失败 tender detail, id={}", id, e);
-        }
-        return null;
-    }
-
-    /**
-     * 招标详情 - L1 设置
-     */
-    public <T> void setTenderDetailToL1(String id, T data) {
-        try {
-            tenderDetailCache.put(id, data);
-            log.debug("[Market] L1设置 tender detail, id={}", id);
-        } catch (Exception e) {
-            log.warn("[Market] L1设置失败 tender detail, id={}", id, e);
-        }
-    }
-
-    /**
-     * 招标详情 - L2 查询
-     */
-    @SuppressWarnings("unchecked")
-    public <T> T getTenderDetailFromL2(String id) {
-        try {
-            String key = MarketConstants.CACHE_KEY_TENDER + id;
-            Object cached = redisTemplate.opsForValue().get(key);
-            if (cached != null) {
-                log.debug("[Market] L2命中 tender detail, id={}", id);
-                return (T) objectMapper.convertValue(cached, new TypeReference<Object>() {});
-            }
-        } catch (Exception e) {
-            log.warn("[Market] L2获取失败 tender detail, id={}", id, e);
-        }
-        return null;
-    }
-
-    /**
-     * 招标详情 - L2 设置
-     */
-    public <T> void setTenderDetailToL2(String id, T data) {
-        try {
-            String key = MarketConstants.CACHE_KEY_TENDER + id;
-            redisTemplate.opsForValue().set(key, data, Duration.ofMinutes(30));
-            log.debug("[Market] L2设置 tender detail, id={}, ttl=30min", id);
-        } catch (Exception e) {
-            log.warn("[Market] L2设置失败 tender detail, id={}", id, e);
-        }
-    }
-
-    /**
-     * 招标详情缓存淘汰（L1 + L2）
-     */
-    public void evictTenderDetail(String id) {
-        try {
-            tenderDetailCache.invalidate(id);
-            String key = MarketConstants.CACHE_KEY_TENDER + id;
-            redisTemplate.delete(key);
-            log.debug("[Market] 淘汰 tender detail, id={}", id);
-        } catch (Exception e) {
-            log.warn("[Market] 淘汰失败 tender detail, id={}", id, e);
-        }
-    }
-
-    /**
-     * 招标列表缓存淘汰
-     */
-    public void evictTenderListCache() {
-        try {
-            tenderListCache.invalidateAll();
-            String pattern = MarketConstants.CACHE_KEY_TENDER + "list:*";
-            Set<String> keys = redisTemplate.keys(pattern);
-            if (keys != null && !keys.isEmpty()) {
-                redisTemplate.delete(keys);
-            }
-            log.debug("[Market] 淘汰 tender list cache");
-        } catch (Exception e) {
-            log.warn("[Market] 淘汰失败 tender list cache", e);
-        }
-    }
 
     // ==================== 图书缓存 ====================
 

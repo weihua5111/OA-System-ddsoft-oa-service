@@ -13,6 +13,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 应用市场Controller
@@ -113,6 +114,17 @@ public class MarketAppController {
     @RateLimiter(name = MarketConstants.RATE_LIMIT_DEFAULT)
     public R<?> categoryList() {
         return R.ok(appService.findCategoryList());
+    }
+
+    /**
+     * 应用排行榜（type = download / rating）
+     */
+    @GetMapping("/ranking")
+    @RateLimiter(name = MarketConstants.RATE_LIMIT_DEFAULT)
+    public R<?> ranking(
+            @RequestParam(required = false, defaultValue = "download") String type,
+            @RequestParam(required = false, defaultValue = "10") int pageSize) {
+        return R.ok(Map.of("list", appService.findRanking(type, pageSize)));
     }
 
     // ==================== Sa-Token 用户认证 ====================

@@ -70,6 +70,11 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-security</artifactId>
         </dependency>
+        <!-- 20261121-chenweihua：官方客户端准入的 challenge 存储与一次性消费用 RedisUtils -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-redis</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-domain</artifactId>
