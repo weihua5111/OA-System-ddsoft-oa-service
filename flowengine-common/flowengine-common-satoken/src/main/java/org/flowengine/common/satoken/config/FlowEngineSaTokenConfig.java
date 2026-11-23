@@ -21,11 +21,6 @@ import java.util.Arrays;
  * @author 陈伟华
  */
 @Slf4j
-// 20261123-chenweihua：application.yml 全局开启 spring.main.lazy-initialization，本类此前没有任何
-// 启动期被引用的 Bean，整个配置类被延迟实例化（实测从未创建），下方 @PostConstruct 的权限匹配
-// 覆写因此从未执行（轮播保存 403 修复不生效的根因）。@Lazy(false) 显式声明非懒加载，
-// 与 SaTokenConfig 的 @Lazy(false) Bean 同口径，保证启动即写入覆写。
-@Lazy(false)
 @AutoConfiguration
 public class FlowEngineSaTokenConfig {
 
@@ -40,8 +35,16 @@ public class FlowEngineSaTokenConfig {
 
     /**
      * Sa-Token 监听器 Bean
+     * <p>
+     * 20261123-chenweihua：必须 @Lazy(false)。application.yml 全局开启 lazy-initialization，
+     * 本配置类没有启动期被引用的 Bean 时整个类不会被实例化（类级 @Lazy(false) 对自动配置类
+     * 实测无效），下方 @PostConstruct 的超管通配符覆写就永不执行（轮播保存 403 修复不生效的根因）。
+     * 把本 Bean 声明为非懒加载，启动期预实例化单例时即强制实例化配置类、执行 @PostConstruct
+     * （与 SaTokenConfig 的 @Lazy(false) Bean 同口径，实测每次启动都执行）；
+     * 监听器提前注册也符合本类「注册监听器使 is-listener 生效」的原有意图。
      */
     @Bean
+    @Lazy(false)
     public SaTokenListener saTokenListener() {
         return new UserActionListener();
     }
