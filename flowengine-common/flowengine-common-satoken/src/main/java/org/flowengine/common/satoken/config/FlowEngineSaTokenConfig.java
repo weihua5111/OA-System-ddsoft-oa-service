@@ -1,6 +1,8 @@
 package org.flowengine.common.satoken.config;
 
 import cn.dev33.satoken.listener.SaTokenListener;
+import cn.dev33.satoken.strategy.SaStrategy;
+import cn.dev33.satoken.util.SaFoxUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.service.UserActionListener;
 import org.springframework.boot.LazyInitializationExcludeFilter;
@@ -36,6 +38,41 @@ public class FlowEngineSaTokenConfig {
     @Bean
     public SaTokenListener saTokenListener() {
         return new UserActionListener();
+    }
+
+    /**
+     * 20261123-超管权限通配符兼容。
+     * <p>
+     * sa-token 默认 hasElement 对 "*:*:*" 做逐字符通配匹配：模式里的两个字面冒号必须在
+     * 目标权限码中一一对应出现，因此只能匹配 system:user:list 这类三段码，永远匹配不上
+     * carousel:manage、info:read 这类两段码——超管（权限集合仅 "*:*:*"）访问这些接口
+     * 会被误判 403（轮播保存失败即此因）。约定上 "*:*:*" 语义就是「全部权限」，
+     * 这里将其视为全量放行；其余模式仍走框架默认匹配，非超管行为完全不变。
+     * 匹配发生在每次鉴权时（不依赖登录态缓存），重启后端后已有会话立即生效，无需重新登录。
+     */
+    @jakarta.annotation.PostConstruct
+    public void initSuperAdminWildcardCompat() {
+        SaStrategy.instance.hasElement = (list, element) -> {
+            if (list == null || list.isEmpty()) {
+                return false;
+            }
+            // 1. 精确匹配（框架默认行为）
+            if (list.contains(element)) {
+                return true;
+            }
+            // 2. 超管「全部权限」通配符（口径同 SysPermissionServiceImpl 给超管写入的 "*:*:*"）：
+            //    不受冒号段数限制，全量放行
+            if (list.contains("*:*:*")) {
+                return true;
+            }
+            // 3. 其余通配模式（如 system:user:*）保持框架默认逐字符匹配
+            for (String patt : list) {
+                if (SaFoxUtil.vagueMatch(patt, element)) {
+                    return true;
+                }
+            }
+            return false;
+        };
     }
 
     /**
