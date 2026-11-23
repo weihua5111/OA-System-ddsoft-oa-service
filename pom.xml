@@ -1118,6 +1118,27 @@
                 <artifactId>flowengine-okr-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
+            <!-- 20261123-chenweihua：WorkAi 智能办公助手四层模块（对话/模型目录；后续额度与智能任务同在此组） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workai-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workai-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workai-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workai-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
             <!-- 20261026-chenweihua：CRM 客户关系管理中台四层模块（客户/线索/联系人/跟进/商机/订单/财务/审批/工单/营销/记录） -->
             <dependency>
                 <groupId>org.flowengine</groupId>
@@ -1579,6 +1600,16 @@
         <module>flowengine-personal</module>
         <module>flowengine-enterprise</module>
         <module>flowengine-intelligence</module>
+
+        <!-- ========== WorkAi 智能办公助手（/workai 对话接入真实大模型） ==========
+             四层独立成模块，且不依赖任何 flowengine-studio-*：
+             studio 是独立模块（其 AiTaskType/AiTextRequest 只支持单轮、Controller 绑定 Studio 语义），
+             WorkAi 的多轮对话、流式协议与后续额度治理都在本组模块内自建。
+             顺序按依赖方向排列：domain → infrastructure → application → api。 -->
+        <module>flowengine-workai-domain</module>
+        <module>flowengine-workai-infrastructure</module>
+        <module>flowengine-workai-application</module>
+        <module>flowengine-workai-api</module>
 
         <!-- ========== 基础设施模块 ========== -->
         <module>flowengine-infrastructure</module>

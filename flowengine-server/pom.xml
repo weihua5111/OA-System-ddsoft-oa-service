@@ -274,6 +274,24 @@
             <artifactId>flowengine-crm-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261123-chenweihua：WorkAi 智能办公助手（api 传递依赖 application，显式声明保证反应堆顺序） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-workai-api</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-workai-application</artifactId>
+            <type>jar</type>
+        </dependency>
+        <!-- 装配需要：WaChatProvider / WaProviderCatalog 的实现在 infrastructure，
+             不引入则运行时 No qualifying bean of type 'WaChatProvider' -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-workai-infrastructure</artifactId>
+            <type>jar</type>
+        </dependency>
         <!-- 20261115-chenweihua：伙伴关系管理系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>

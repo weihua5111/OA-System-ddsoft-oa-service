@@ -978,6 +978,33 @@ flowengine:
       tenant-max-concurrency: ${STUDIO_AI_TENANT_MAX_CONCURRENCY:4}
       user-max-concurrency: ${STUDIO_AI_USER_MAX_CONCURRENCY:2}
       request-timeout-ms: ${STUDIO_AI_REQUEST_TIMEOUT_MS:320000}
+  # 20261123-chenweihua：WorkAi 智能办公助手（前端 /workai）。
+  # 【凭证纪律】base-url / api-key / model-key 一律从环境变量注入，仓库里只保留空默认值：
+  #   开发期用开发者本机环境变量（Key 不进仓库），生产由部署方 admin 在后台配置后覆盖。
+  #   给空默认值不是「缺省不安全」，而是「没配就明确不可用」——/workai/models 会返回空列表，
+  #   前端据此提示去配置，而不是拿一个假 Key 去请求上游。
+  workai:
+    enabled: ${WORKAI_ENABLED:true}
+    system-prompt: ${WORKAI_SYSTEM_PROMPT:你是 WorkAi 智能办公助手，回答简洁、给可执行结论，优先使用中文。}
+    history-max-messages: ${WORKAI_HISTORY_MAX_MESSAGES:20}
+    input-max-chars: ${WORKAI_INPUT_MAX_CHARS:24000}
+    # 并发上限=线程池核心数（模型调用是阻塞 IO，一请求一线程）；队列只吸收短时突发
+    global-max-concurrency: ${WORKAI_AI_GLOBAL_MAX_CONCURRENCY:8}
+    queue-capacity: ${WORKAI_AI_QUEUE_CAPACITY:64}
+    request-timeout-ms: ${WORKAI_AI_REQUEST_TIMEOUT_MS:320000}
+    provider:
+      key: ${WORKAI_AI_PROVIDER_KEY:aliyun-dev}
+      display-name: ${WORKAI_AI_PROVIDER_NAME:阿里云百炼(兼容模式)}
+      type: ${WORKAI_AI_PROVIDER_TYPE:OPENAI_COMPATIBLE}
+      # 例：https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1（代码自动拼 /chat/completions）
+      base-url: ${WORKAI_AI_BASE_URL:}
+      api-key: ${WORKAI_AI_API_KEY:}
+      model-key: ${WORKAI_AI_MODEL:}
+      model-label: ${WORKAI_AI_MODEL_LABEL:}
+      # 同一端点下额外可选模型，逗号分隔；留空表示只提供 model-key 一个
+      extra-models: ${WORKAI_AI_EXTRA_MODELS:}
+      timeout-seconds: ${WORKAI_AI_TIMEOUT_SECONDS:120}
+      max-output-tokens: ${WORKAI_AI_MAX_OUTPUT_TOKENS:4096}
   workflow:
     start-authority:
       # deny=无权限配置拒绝发起（代码默认）；allow=历史兼容放行。补齐权限数据后请改为 deny

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-workai-domain</artifactId>
+    <packaging>jar</packaging>
+    <name>flowengine-workai-domain</name>
+    <description>WorkAi 智能办公助手领域层（对话消息、供应商配置、流式端口）</description>
+
+    <dependencies>
+        <!--
+          domain 层只放纯领域模型与端口，刻意不引 lombok / mybatis / spring：
+          R2「领域层不含 PO」与 R3「领域层不依赖 mybatis-plus」由 archtest 校验，
+          保持零框架依赖才能让领域模型在任何容器里直接跑单测。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+</project>
