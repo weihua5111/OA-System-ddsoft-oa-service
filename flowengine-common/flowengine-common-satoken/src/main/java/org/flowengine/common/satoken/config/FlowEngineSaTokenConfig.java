@@ -8,6 +8,7 @@ import org.flowengine.common.satoken.service.UserActionListener;
 import org.springframework.boot.LazyInitializationExcludeFilter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.util.PatternMatchUtils;
 
 import java.util.Arrays;
@@ -20,6 +21,11 @@ import java.util.Arrays;
  * @author 陈伟华
  */
 @Slf4j
+// 20261123-chenweihua：application.yml 全局开启 spring.main.lazy-initialization，本类此前没有任何
+// 启动期被引用的 Bean，整个配置类被延迟实例化（实测从未创建），下方 @PostConstruct 的权限匹配
+// 覆写因此从未执行（轮播保存 403 修复不生效的根因）。@Lazy(false) 显式声明非懒加载，
+// 与 SaTokenConfig 的 @Lazy(false) Bean 同口径，保证启动即写入覆写。
+@Lazy(false)
 @AutoConfiguration
 public class FlowEngineSaTokenConfig {
 
@@ -73,6 +79,7 @@ public class FlowEngineSaTokenConfig {
             }
             return false;
         };
+        log.info("FlowEngine 超管权限通配符兼容已启用（*:*:* 全量放行）");
     }
 
     /**
