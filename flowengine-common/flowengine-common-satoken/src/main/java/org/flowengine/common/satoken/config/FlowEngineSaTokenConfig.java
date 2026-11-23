@@ -25,27 +25,25 @@ import java.util.Arrays;
 public class FlowEngineSaTokenConfig {
 
     /**
-     * Sa-Token 监听器
-     * 20260610-陈伟华-新增：注册监听器使 is-listener 配置生效
-     */
-    @jakarta.annotation.PostConstruct
-    public void initSaTokenListener() {
-        log.info("FlowEngine Sa-Token 监听器已注册，在线用户功能已启用");
-    }
-
-    /**
-     * Sa-Token 监听器 Bean
+     * Sa-Token 监听器 Bean（20260610-陈伟华-新增：注册监听器使 is-listener 配置生效）
      * <p>
-     * 20261123-chenweihua：必须 @Lazy(false)。application.yml 全局开启 lazy-initialization，
-     * 本配置类没有启动期被引用的 Bean 时整个类不会被实例化（类级 @Lazy(false) 对自动配置类
-     * 实测无效），下方 @PostConstruct 的超管通配符覆写就永不执行（轮播保存 403 修复不生效的根因）。
-     * 把本 Bean 声明为非懒加载，启动期预实例化单例时即强制实例化配置类、执行 @PostConstruct
-     * （与 SaTokenConfig 的 @Lazy(false) Bean 同口径，实测每次启动都执行）；
-     * 监听器提前注册也符合本类「注册监听器使 is-listener 生效」的原有意图。
+     * 20261123-chenweihua：必须 @Lazy(false)（application.yml 全局开启 lazy-initialization）。
+     * 更关键的是：超管通配符覆写必须放在本方法体内执行，绝不能依赖 @PostConstruct——
+     * 下方 saTokenLazyInitExcludeFilter 是 LazyInitializationExcludeFilter，Spring Boot 的
+     * LazyInitializationBeanFactoryPostProcessor 在 BeanFactoryPostProcessor 阶段就会提前
+     * 实例化它，连带本配置类在「BeanPostProcessor 注册之前」就被创建（jmap 直方图证实：
+     * 配置类与监听器 Bean 均有实例，但 @PostConstruct 的日志从未输出）。此时
+     * CommonAnnotationBeanPostProcessor 尚未注册，@PostConstruct 永远不会被回调，
+     * 这就是此前类级/Bean 级 @Lazy(false) 两版修复都不生效的真正根因。
+     * 而本 @Bean 方法因 @Lazy(false) 在 preInstantiateSingletons 阶段必然被执行
+     * （jmap 证实 UserActionListener 实例已创建），把覆写放这里保证启动期一定生效。
      */
     @Bean
     @Lazy(false)
     public SaTokenListener saTokenListener() {
+        // 超管 "*:*:*" 通配符兼容覆写（详见方法注释），先于任何鉴权请求完成
+        initSuperAdminWildcardCompat();
+        log.info("FlowEngine Sa-Token 监听器已注册，在线用户功能已启用");
         return new UserActionListener();
     }
 
@@ -58,9 +56,10 @@ public class FlowEngineSaTokenConfig {
      * 会被误判 403（轮播保存失败即此因）。约定上 "*:*:*" 语义就是「全部权限」，
      * 这里将其视为全量放行；其余模式仍走框架默认匹配，非超管行为完全不变。
      * 匹配发生在每次鉴权时（不依赖登录态缓存），重启后端后已有会话立即生效，无需重新登录。
+     * <p>
+     * 由 saTokenListener() 方法体直接调用（不能用 @PostConstruct，原因见该方法注释）。
      */
-    @jakarta.annotation.PostConstruct
-    public void initSuperAdminWildcardCompat() {
+    private void initSuperAdminWildcardCompat() {
         SaStrategy.instance.hasElement = (list, element) -> {
             if (list == null || list.isEmpty()) {
                 return false;
