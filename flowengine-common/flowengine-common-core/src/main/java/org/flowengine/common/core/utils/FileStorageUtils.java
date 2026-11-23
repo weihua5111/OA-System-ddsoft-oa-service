@@ -54,6 +54,8 @@ public class FileStorageUtils {
     public static final String MODULE_NOTE = "note";                // 笔记
     // 20261104-chenweihua 合同附件目录，前端上传时固定传 direName=contract
     public static final String MODULE_CONTRACT = "contract";         // 合同附件
+    // 20261123-chenweihua CRM 附件目录（任务详情相关附件等），前端上传时固定传 direName=crm
+    public static final String MODULE_CRM = "crm";                   // CRM附件
 
     // ==================== 通用模块 ====================
     public static final String MODULE_COMMON = "common";            // 通用/其他（未匹配到模块时使用）

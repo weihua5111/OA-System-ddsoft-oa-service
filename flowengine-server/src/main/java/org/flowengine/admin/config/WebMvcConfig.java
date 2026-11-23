@@ -70,6 +70,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registerModule(registry, basePath, FileStorageUtils.MODULE_NOTE);
         // 20261104-chenweihua 合同附件：上传落在 {basePath}/contract/{yyyy-MM}/，需映射才能被前端直接访问
         registerModule(registry, basePath, FileStorageUtils.MODULE_CONTRACT);
+        // 20261123-chenweihua CRM 附件（任务详情相关附件）：上传落在 {basePath}/crm/{yyyy-MM}/，同理需静态映射
+        registerModule(registry, basePath, FileStorageUtils.MODULE_CRM);
         registerModule(registry, basePath, FileStorageUtils.MODULE_COMMON);
         // 20261028-兼容层拆除：flowengine-appfa-compat 已删除，其 FaWebMvcConfig 的
         // /userfiles/** 静态映射随模块移除；存量 appfa 上传文件（旧 srjeeping 语义，

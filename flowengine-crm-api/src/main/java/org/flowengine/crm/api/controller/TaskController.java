@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.api.vo.PageResultVO;
+import org.flowengine.crm.application.cmd.TaskAttachmentCmd;
 import org.flowengine.crm.application.cmd.TaskCmd;
 import org.flowengine.crm.application.cmd.TaskFinishCmd;
 import org.flowengine.crm.application.service.TaskApplicationService;
@@ -138,6 +139,26 @@ public class TaskController {
     @PostMapping("/{id}/remove")
     public R<Void> remove(@PathVariable Long id) {
         taskService.remove(id);
+        return R.ok();
+    }
+
+    /**
+     * 登记任务附件。
+     * 20261123-chenweihua：文件本体先走统一上传（/admin/file_upload/direct，crm 目录），
+     * 这里只登记元数据；附件列表随任务详情（GET /{id} 或 /{id}/detail）的 attachments 字段下发。
+     */
+    @SaCheckPermission("crm:task:edit")
+    @PostMapping("/{id}/attachment")
+    public R<Void> addAttachment(@PathVariable Long id, @RequestBody TaskAttachmentCmd cmd) {
+        taskService.addAttachment(id, cmd);
+        return R.ok();
+    }
+
+    /** 移除任务附件（按附件 id，只删登记不删磁盘文件） */
+    @SaCheckPermission("crm:task:edit")
+    @PostMapping("/{id}/attachment/{attachmentId}/remove")
+    public R<Void> removeAttachment(@PathVariable Long id, @PathVariable String attachmentId) {
+        taskService.removeAttachment(id, attachmentId);
         return R.ok();
     }
 }

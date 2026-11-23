@@ -1,5 +1,8 @@
 package org.flowengine.crm.application.service;
 
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
@@ -8,6 +11,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CrmApprovalFlowCmd;
 import org.flowengine.crm.application.cmd.CrmDocDetailCmd;
+import org.flowengine.crm.application.cmd.TaskAttachmentCmd;
 import org.flowengine.crm.application.cmd.TaskCmd;
 import org.flowengine.crm.application.cmd.TaskFinishCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
@@ -25,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -282,6 +287,76 @@ public class TaskApplicationService {
         // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_CANCEL.getCode(),
                 current.getCode(), TaskStatusEnum.CANCELLED.getCode(), null);
+    }
+
+    /* ---------------- 相关附件（20261123） ---------------- */
+
+    /** 附件上传时间的展示格式（与前端 formatCrmDateTime 的入参口径一致） */
+    private static final DateTimeFormatter ATTACHMENT_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    /**
+     * 登记附件：文件本体已走统一上传（crm 目录），这里只把元数据追加进 attachments jsonb。
+     * 20261123-chenweihua：id / 上传人 / 上传时间由服务端生成，前端只报 name / url / size。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void addAttachment(Long id, TaskAttachmentCmd cmd) {
+        if (cmd == null || StringUtils.isBlank(cmd.getName()) || StringUtils.isBlank(cmd.getUrl())) {
+            throw new ServiceException("附件名称与地址不能为空");
+        }
+        FeCrmTask exist = requireExists(id);
+        JSONArray array = parseAttachments(exist.getAttachments());
+        JSONObject item = new JSONObject();
+        item.set("id", SnowflakeIdUtils.nextIdStr());
+        item.set("name", cmd.getName());
+        item.set("url", cmd.getUrl());
+        item.set("size", cmd.getSize());
+        // 端点带 @SaCheckPermission，此处必有登录态
+        item.set("uploaderId", String.valueOf(LoginHelper.getUserId()));
+        item.set("uploaderName", LoginHelper.getNickName());
+        item.set("uploadTime", LocalDateTime.now().format(ATTACHMENT_TIME_FORMAT));
+        array.add(item);
+        exist.setAttachments(array.toString());
+        taskRepository.update(exist);
+    }
+
+    /**
+     * 移除附件：按附件 id 从 jsonb 数组里过滤掉对应元素。
+     * 20261123-chenweihua：只删元数据登记，不删磁盘文件 —— 统一上传的文件
+     * 可能被其它业务引用，物理删除归文件管理模块统一处理。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void removeAttachment(Long id, String attachmentId) {
+        if (StringUtils.isBlank(attachmentId)) {
+            throw new ServiceException("附件 id 不能为空");
+        }
+        FeCrmTask exist = requireExists(id);
+        JSONArray array = parseAttachments(exist.getAttachments());
+        JSONArray kept = new JSONArray();
+        boolean removed = false;
+        for (Object element : array) {
+            if (element instanceof JSONObject item && attachmentId.equals(item.getStr("id"))) {
+                removed = true;
+                continue;
+            }
+            kept.add(element);
+        }
+        if (!removed) {
+            throw new ServiceException("附件不存在或已删除");
+        }
+        exist.setAttachments(kept.toString());
+        taskRepository.update(exist);
+    }
+
+    /** 解析附件 jsonb 文本；空文本 / 脏数据一律按空数组处理，不能让详情页整个打不开 */
+    private JSONArray parseAttachments(String text) {
+        if (StringUtils.isBlank(text)) {
+            return new JSONArray();
+        }
+        try {
+            return JSONUtil.parseArray(text);
+        } catch (Exception e) {
+            return new JSONArray();
+        }
     }
 
     /**

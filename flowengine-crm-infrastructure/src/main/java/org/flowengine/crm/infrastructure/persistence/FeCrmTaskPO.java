@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 import java.time.LocalDateTime;
 
@@ -61,6 +62,14 @@ public class FeCrmTaskPO {
     private Long deptId;
 
     private String remark;
+
+    /**
+     * 20261123-chenweihua：相关附件 jsonb 列。
+     * jsonb 列必须标注 JsonbTypeHandler —— MyBatis 默认 setString 绑定参数，
+     * PostgreSQL 的 jsonb 列不接受 varchar 参数，会直接报类型不匹配。
+     */
+    @TableField(value = "attachments", typeHandler = JsonbTypeHandler.class)
+    private String attachments;
 
     private String delFlag;
 

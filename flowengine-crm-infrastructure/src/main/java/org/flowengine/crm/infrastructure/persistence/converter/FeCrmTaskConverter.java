@@ -40,6 +40,8 @@ public final class FeCrmTaskConverter {
         entity.setOwnerName(po.getOwnerName());
         entity.setDeptId(po.getDeptId());
         entity.setRemark(po.getRemark());
+        // 20261123-chenweihua：相关附件 jsonb 文本
+        entity.setAttachments(po.getAttachments());
         entity.setDelFlag(po.getDelFlag());
         entity.setTenantId(po.getTenantId());
         entity.setVersion(po.getVersion());
@@ -81,6 +83,8 @@ public final class FeCrmTaskConverter {
         po.setOwnerName(entity.getOwnerName());
         po.setDeptId(entity.getDeptId());
         po.setRemark(entity.getRemark());
+        // 20261123-chenweihua：相关附件 jsonb 文本
+        po.setAttachments(entity.getAttachments());
         po.setDelFlag(entity.getDelFlag());
         po.setTenantId(entity.getTenantId());
         po.setVersion(entity.getVersion());

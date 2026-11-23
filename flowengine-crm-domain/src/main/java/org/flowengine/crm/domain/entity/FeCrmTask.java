@@ -2,6 +2,7 @@ package org.flowengine.crm.domain.entity;
 
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
+import org.flowengine.crm.domain.common.JsonbTextSerializer;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -77,6 +78,14 @@ public class FeCrmTask implements Serializable {
     private Long deptId;
 
     private String remark;
+
+    /**
+     * 相关附件，jsonb 文本：[{id,name,url,size,uploaderId,uploaderName,uploadTime}]。
+     * 20261123-chenweihua：出参用 JsonbTextSerializer 还原成数组，前端零解析直接渲染表格；
+     * 文件本体走统一附件上传（crm 目录），这里只存元数据与访问地址。
+     */
+    @JsonSerialize(using = JsonbTextSerializer.class)
+    private String attachments;
 
     private String delFlag;
 
