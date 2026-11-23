@@ -235,6 +235,10 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w
                         .like(FeCrmCustomerPO::getCustomerName, query.getKeyword())
                         .or().like(FeCrmCustomerPO::getCustomerNo, query.getKeyword()))
+                // 20261123-chenweihua：客户名称专用模糊条件（列表页筛选条最左侧搜索框），
+                // 与 keyword（名称 OR 编号）是独立条件，同时传时按 AND 叠加
+                .like(StringUtils.isNotBlank(query.getCustomerName()),
+                        FeCrmCustomerPO::getCustomerName, query.getCustomerName())
                 .ge(query.getDateStart() != null, FeCrmCustomerPO::getCreateTime,
                         query.getDateStart() == null ? null : query.getDateStart().atStartOfDay())
                 .le(query.getDateEnd() != null, FeCrmCustomerPO::getCreateTime,
