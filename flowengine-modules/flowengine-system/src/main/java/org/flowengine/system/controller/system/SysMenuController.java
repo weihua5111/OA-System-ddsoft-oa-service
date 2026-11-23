@@ -9,7 +9,9 @@ import org.springframework.context.annotation.Lazy;
 import org.flowengine.common.core.constant.TenantConstants;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.system.domain.SysMenu;
 import org.flowengine.system.domain.bo.SysMenuBo;
+import org.flowengine.system.domain.vo.RouterVo;
 import org.flowengine.system.domain.vo.SysMenuVo;
 import org.flowengine.system.service.ISysMenuService;
 import org.springframework.validation.annotation.Validated;
@@ -27,9 +29,11 @@ import java.util.List;
  * 前端 {@code /menu-admin/home} 走那两套。</b>
  *
  * <p>20261116 功能去重：RuoYi 菜单管理页前端已不存在，本 Controller 删除全部写端点
- * （新增/修改/删除/级联删除）与零调用读端点（getRouters/getInfo/roleMenuTreeselect）。
- * 仅保留仍被存活页面调用的三个读端点：
+ * （新增/修改/删除/级联删除）与零调用读端点（getInfo/roleMenuTreeselect）。
+ * 仅保留仍被存活页面调用的读端点：
  * <ul>
+ *   <li>{@code /getRouters}：前端 dynamic 路由模式的唯一菜单/路由数据源
+ *   （{@code src/store/modules/route/index.ts} 的 initDynamicAuthRoute），20261122 恢复；</li>
  *   <li>{@code /list}：menu-admin 的 MenuBadgeManager、代码生成抽屉的 MenuTreeSelect；</li>
  *   <li>{@code /treeselect}：租户套餐抽屉的 MenuTree；</li>
  *   <li>{@code /tenantPackageMenuTreeselect}：租户套餐抽屉。</li>
@@ -46,6 +50,19 @@ import java.util.List;
 public class SysMenuController {
 
     private final ISysMenuService menuService;
+
+    /**
+     * 获取当前用户的路由信息
+     *
+     * <p>前端 {@code VITE_AUTH_ROUTE_MODE=dynamic} 时唯一的路由/菜单来源：
+     * 由登录用户可访问的菜单树生成 RouterVo 树，用于注册业务路由与侧栏菜单。
+     */
+    @GetMapping("/getRouters")
+    public R<List<RouterVo>> getRouters() {
+        Long userId = LoginHelper.getUserId();
+        List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId);
+        return R.ok(menuService.buildMenus(menus));
+    }
 
     /**
      * 获取菜单列表

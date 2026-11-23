@@ -43,6 +43,13 @@ public class SlowLogProperties {
     /** 单个请求最多保留多少条慢 SQL 明细（防止循环查询把一条记录撑爆） */
     private int maxSqlDetailPerRequest = 30;
 
+    /**
+     * 浏览器超时上报开关：默认开启，保证前端出现的每一条超时提示都能在慢日志里追溯到。
+     *
+     * <p>与 requestThresholdMs 无关——这里不做耗时二次过滤，前端判成超时的就落库。
+     */
+    private boolean clientTimeoutEnabled = true;
+
     /** 采集表保留天数：每天清理一次 */
     private int retentionDays = 7;
 

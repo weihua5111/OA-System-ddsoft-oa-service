@@ -33,9 +33,10 @@ public class SlowLogRecord implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** 记录类型：REQUEST 接口整体 / SQL 单条 SQL（无 HTTP 上下文） */
+    /** 记录类型：REQUEST 接口整体 / SQL 单条 SQL（无 HTTP 上下文） / CLIENT_TIMEOUT 浏览器超时 */
     public static final String TYPE_REQUEST = "REQUEST";
     public static final String TYPE_SQL = "SQL";
+    public static final String TYPE_CLIENT_TIMEOUT = "CLIENT_TIMEOUT";
 
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;

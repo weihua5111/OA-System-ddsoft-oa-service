@@ -325,7 +325,12 @@ public class CollaborationGateService {
                 List<StepSignUserPO> latest = stepSignUserMapper.selectAllByTaskId(taskId);
                 StepSignUserPO next = firstPendingParticipant(filterParticipants(latest), cfg.signOrder);
                 if (next != null) {
-                    InstInfoPO instInfo = instInfoMapper.selectById(task.getInstid());
+                    // 20261122-chenweihua：必须按业务列 inst_id 查询。fe_wf_inst_info 主键 id 是 bigint，
+                    // 用 selectById(instId) 会把 32 位 UUID 传给 bigint 主键，PostgreSQL 直接报
+                    // "operator does not exist: bigint = character varying"；该异常被本方法的
+                    // try/catch 吞掉后事务仍处于 aborted 状态，后续任何 SQL 都会报 25P02，
+                    // 表现为提交接口 500（且污染连接池，后续请求继续失败）。
+                    InstInfoPO instInfo = instInfoMapper.selectByInstId(task.getInstid());
                     String processName = instInfo != null && instInfo.getProcessName() != null
                             ? instInfo.getProcessName() : task.getStepid();
                     String stepName = instInfo != null && instInfo.getCurrentStepName() != null

@@ -47,6 +47,7 @@ public class SlowLogQueryService {
         result.put("requestCount", 0L);
         result.put("sqlCount", 0L);
         result.put("noSqlRequestCount", 0L);
+        result.put("clientTimeoutCount", 0L);
         try {
             // 20261117-chenweihua：用 queryForMap 而不是 query(sql, RowCallbackHandler) 的重载——
             // 后者是"逐行回调"，回调里再调 rs.next() 会跳过当前行（曾导致汇总恒为 0）。
@@ -56,7 +57,9 @@ public class SlowLogQueryService {
                            COALESCE(SUM(CASE WHEN log_type = 'REQUEST' THEN 1 ELSE 0 END), 0) AS request_count,
                            COALESCE(SUM(CASE WHEN log_type = 'SQL' THEN 1 ELSE 0 END), 0) AS sql_only_count,
                            COALESCE(SUM(CASE WHEN log_type = 'REQUEST' AND sql_count = 0 THEN 1 ELSE 0 END), 0)
-                               AS nosql_request_count
+                               AS nosql_request_count,
+                           COALESCE(SUM(CASE WHEN log_type = 'CLIENT_TIMEOUT' THEN 1 ELSE 0 END), 0)
+                               AS client_timeout_count
                     FROM sys_slow_log
                     """);
             result.put("total", toLong(row.get("total")));
@@ -64,6 +67,7 @@ public class SlowLogQueryService {
             result.put("requestCount", toLong(row.get("request_count")));
             result.put("sqlCount", toLong(row.get("sql_only_count")));
             result.put("noSqlRequestCount", toLong(row.get("nosql_request_count")));
+            result.put("clientTimeoutCount", toLong(row.get("client_timeout_count")));
         } catch (Exception e) {
             log.warn("[慢日志] 汇总统计失败: {}", e.getMessage());
         }

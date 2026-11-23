@@ -31,6 +31,9 @@ import java.util.Map;
  *   <li>{@code POST /export}：CSV 导出（Excel 可直接打开，带 UTF-8 BOM 不乱码）。</li>
  * </ul>
  *
+ * <p>写入侧另有 {@code POST /timeout/report}：浏览器 10s 超时提示逐条上报，
+ * 与服务端慢请求共用一张表和 traceId，见该接口注释。
+ *
  * <p>不加 {@code @SaCheckPermission}：监控面是运维视角的旁路数据，
  * 加权限码会让"没有权限种子"的环境直接 403；登录态由全局鉴权保证，数据本身不含业务敏感字段。
  */
@@ -43,6 +46,7 @@ public class SlowLogController {
     private static final DateTimeFormatter DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final SlowLogQueryService queryService;
+    private final SlowLogWriter slowLogWriter;
     private final SlowLogProperties properties;
     private final PageMetricWriter pageMetricWriter;
     private final PageMetricQueryService pageMetricQueryService;
@@ -53,18 +57,20 @@ public class SlowLogController {
      */
     @GetMapping("/self-check")
     public R<Map<String, Object>> selfCheck() {
-        return R.ok(Map.of(
-                "enabled", properties.isEnabled(),
-                "requestThresholdMs", properties.getRequestThresholdMs(),
-                "sqlThresholdMs", properties.getSqlThresholdMs(),
-                "queueCapacity", properties.getQueueCapacity(),
-                "maxSqlDetailPerRequest", properties.getMaxSqlDetailPerRequest(),
-                "retentionDays", properties.getRetentionDays(),
-                "excludePaths", properties.getExcludePaths(),
-                "pageEnabled", properties.isPageEnabled(),
-                "pageThresholdMs", properties.getPageThresholdMs(),
-                "sqlRecorderRegistered",
-                org.flowengine.common.mybatis.slow.SlowSqlRecorderHolder.get() != null
+        // Map.of 最多 10 对，这里已经 11 项；ofEntries 避免以后再加开关时编译不过
+        return R.ok(Map.<String, Object>ofEntries(
+                Map.entry("enabled", properties.isEnabled()),
+                Map.entry("requestThresholdMs", properties.getRequestThresholdMs()),
+                Map.entry("sqlThresholdMs", properties.getSqlThresholdMs()),
+                Map.entry("queueCapacity", properties.getQueueCapacity()),
+                Map.entry("maxSqlDetailPerRequest", properties.getMaxSqlDetailPerRequest()),
+                Map.entry("retentionDays", properties.getRetentionDays()),
+                Map.entry("excludePaths", properties.getExcludePaths()),
+                Map.entry("pageEnabled", properties.isPageEnabled()),
+                Map.entry("pageThresholdMs", properties.getPageThresholdMs()),
+                Map.entry("clientTimeoutEnabled", properties.isClientTimeoutEnabled()),
+                Map.entry("sqlRecorderRegistered",
+                        org.flowengine.common.mybatis.slow.SlowSqlRecorderHolder.get() != null)
         ));
     }
 
@@ -85,6 +91,35 @@ public class SlowLogController {
     public R<SlowLogRecord> detail(@PathVariable Long id) {
         SlowLogRecord record = queryService.detail(id);
         return record == null ? R.fail("记录不存在或已清理") : R.ok(record);
+    }
+
+    /**
+     * 浏览器超时上报（前端旁路调用，不走 axios 拦截器）。
+     *
+     * <p>全局提示做了节流，一轮故障只弹一条；这里按请求逐条落库，不做耗时二次过滤。
+     * 记录与后端慢请求共用 trace_id：请求真的到了后端时，两边能用同一个 ID 对上；
+     * 请求卡在浏览器排队或压根没发出时，这条记录本身就是唯一证据。
+     */
+    @PostMapping("/timeout/report")
+    public R<Boolean> reportClientTimeout(@RequestBody ClientTimeoutReport body, HttpServletRequest request) {
+        if (body == null || body.getUri() == null || body.getUri().isBlank()) {
+            return R.fail("uri 不能为空");
+        }
+        if (!properties.isEnabled() || !properties.isClientTimeoutEnabled()) {
+            return R.ok(false);
+        }
+        if (body.getTraceId() == null || body.getTraceId().isBlank()) {
+            body.setTraceId(java.util.UUID.randomUUID().toString().replace("-", ""));
+        }
+
+        SlowLogRecord record = SlowLogBuilder.fromClientTimeout(body, currentUserId(), currentUsername(),
+                resolveClientIp(request));
+        slowLogWriter.enqueue(record);
+        log.warn("[客户端证据] {} {} {} 等待 {}ms（事件等待 {}ms，配置超时 {}ms）traceId={} 页面={} 原因：{}",
+                body.getEventType() == null ? "TIMEOUT" : body.getEventType(),
+                record.getHttpMethod(), record.getUri(), record.getTotalMs(), body.getWaitedMs(),
+                body.getTimeoutMs(), record.getTraceId(), record.getSlowestMapper(), record.getRootCause());
+        return R.ok(true);
     }
 
     // ==================== 页面级耗时（20261118-chenweihua） ====================

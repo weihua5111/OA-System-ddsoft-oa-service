@@ -155,7 +155,10 @@ public class SecurityConfig implements WebMvcConfigurer {
             })).addPathPatterns("/**")
             // 排除不需要拦截的路径
             .excludePathPatterns(securityProperties.getExcludes())
-            .excludePathPatterns(ssePath);
+            .excludePathPatterns(ssePath)
+            // 20261121-chenweihua：显式置 0，让登录校验先于设备准入（order=1）执行，
+            // 未登录请求得到 401 而不是设备验签 403，前端静默续期链路才不会被打断。
+            .order(0);
     }
 
     /**

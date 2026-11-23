@@ -52,7 +52,7 @@ public class SlowRequestInterceptor implements AsyncHandlerInterceptor {
             return true;
         }
         SlowLogContext.open(request.getRequestURI(), request.getMethod(), resolveClientIp(request),
-                resolveTraceId(), currentUserId(), currentUsername(), System.nanoTime());
+                resolveTraceId(request), currentUserId(), currentUsername(), System.nanoTime());
         request.setAttribute(ATTR_OPENED, Boolean.TRUE);
         request.setAttribute(ATTR_HOLDER, SlowLogContext.peek());
         return true;
@@ -111,7 +111,19 @@ public class SlowRequestInterceptor implements AsyncHandlerInterceptor {
         return handler == null ? null : handler.getClass().getSimpleName();
     }
 
-    private String resolveTraceId() {
+    /**
+     * 优先用前端随请求带来的 X-Trace-Id：客户端超时上报用的就是同一个 ID，
+     * 这样「浏览器等了 10s 的记录」与「后端实际处理这条请求的记录」能直接对上。
+     * MDC 里的 ID 作为兜底（拦截器顺序变化时仍可用）。
+     */
+    private String resolveTraceId(HttpServletRequest request) {
+        String header = request.getHeader("X-Trace-Id");
+        if (header != null && !header.isBlank()) {
+            String safe = header.replaceAll("[^a-zA-Z0-9-]", "");
+            if (!safe.isEmpty()) {
+                return safe.length() > 64 ? safe.substring(0, 64) : safe;
+            }
+        }
         try {
             return traceContext == null ? null : traceContext.getTraceId();
         } catch (Exception e) {

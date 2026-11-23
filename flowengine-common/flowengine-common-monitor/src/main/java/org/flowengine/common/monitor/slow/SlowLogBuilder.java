@@ -71,6 +71,99 @@ public final class SlowLogBuilder {
         return record;
     }
 
+    /** 由浏览器超时上报装配记录：耗时口径是前端实测等待，不是服务端处理时长 */
+    public static SlowLogRecord fromClientTimeout(ClientTimeoutReport body, Long userId, String username,
+                                                  String clientIp) {
+        long timeoutMs = body.getTimeoutMs() == null ? 0 : body.getTimeoutMs();
+        long elapsedMs = body.getElapsedMs() == null ? 0 : body.getElapsedMs();
+        long totalMs = Math.max(elapsedMs, timeoutMs);
+
+        String pagePath = clean(body.getPagePath(), 300);
+        String pageTitle = clean(body.getPageTitle(), 120);
+        String breakdown = clean(body.getBreakdown(), 300);
+        String errorCode = clean(body.getErrorCode(), 60);
+        String message = clean(body.getMessage(), 200);
+        String clientTime = clean(body.getReportedAt() != null ? body.getReportedAt() : body.getClientTime(), 60);
+        String device = clean(body.getDevice(), 40);
+        String viewport = clean(body.getViewport(), 40);
+        String uri = clean(body.getUri(), 500);
+        String httpMethod = clean(body.getHttpMethod(), 16);
+        String eventType = clean(body.getEventType(), 40);
+        String detail = clean(body.getDetail(), 300);
+        long waitedMs = body.getWaitedMs() == null ? 0 : body.getWaitedMs();
+
+        // 事件名进根因首句和 handler：管控台按 traceId/关键字查时，能一眼区分
+        // 「浏览器超时」和「后台未响应/等待重启」，不再把两类提示混成一类。
+        String eventLabel = "浏览器请求超时";
+        if ("BACKEND_DOWN".equals(eventType)) {
+            eventLabel = "后台服务未响应，等待启动/重启";
+        } else if ("BACKEND_RECOVERED".equals(eventType)) {
+            eventLabel = "后台服务已恢复";
+        } else if ("BACKEND_STILL_DOWN".equals(eventType)) {
+            eventLabel = "后台等待超时仍未就绪";
+        }
+
+        StringBuilder cause = new StringBuilder();
+        cause.append(eventLabel).append("；");
+        cause.append("触发请求 ").append(httpMethod == null ? "GET" : httpMethod).append(" ")
+                .append(uri == null ? "-" : uri).append("；");
+        cause.append("浏览器等待 ").append(timeoutMs > 0 ? timeoutMs + "ms" : "响应")
+                .append(" 未收到响应（实测 ").append(elapsedMs).append("ms）");
+        if (waitedMs > 0) {
+            cause.append("；事件等待 ").append(waitedMs).append("ms");
+        }
+        if (pagePath != null) {
+            cause.append("；页面 ").append(pagePath);
+        }
+        if (breakdown != null) {
+            cause.append("；").append(breakdown);
+        }
+        if (errorCode != null) {
+            cause.append("；错误码 ").append(errorCode);
+        }
+        if (message != null) {
+            cause.append("；").append(message);
+        }
+        if (detail != null) {
+            cause.append("；").append(detail);
+        }
+        if (clientTime != null) {
+            cause.append("；客户端时间 ").append(clientTime);
+        }
+
+        StringBuilder detailText = new StringBuilder();
+        appendLine(detailText, "事件", eventLabel + (eventType == null ? "" : " (" + eventType + ")"));
+        appendLine(detailText, "等待/探活", waitedMs > 0 ? waitedMs + "ms" : null);
+        appendLine(detailText, "探活结论", detail);
+        appendLine(detailText, "发生时刻", clientTime);
+        appendLine(detailText, "页面", pagePath == null ? null : pagePath + (pageTitle == null ? "" : " " + pageTitle));
+        appendLine(detailText, "设备", device == null && viewport == null ? null : device + " " + viewport);
+        appendLine(detailText, "错误", errorCode == null && message == null ? null : errorCode + " " + message);
+        appendLine(detailText, "分段", breakdown);
+
+        return new SlowLogRecord()
+                .setLogType(SlowLogRecord.TYPE_CLIENT_TIMEOUT)
+                .setTraceId(clean(body.getTraceId(), 64))
+                .setUri(uri)
+                .setHttpMethod(httpMethod)
+                // 408 只是记录语义：浏览器没有拿到任何响应，不能写成 200
+                .setStatusCode(408)
+                .setUserId(userId)
+                .setUsername(username)
+                .setClientIp(clientIp)
+                .setHandler(SlowLogRecord.TYPE_CLIENT_TIMEOUT + ":" + (eventType == null ? "TIMEOUT" : eventType))
+                .setTotalMs(totalMs)
+                .setSqlMs(0)
+                .setOtherMs(totalMs)
+                .setSqlCount(0)
+                .setSlowestSqlMs(0)
+                .setSlowestMapper(pagePath)
+                .setSlowestSql(breakdown)
+                .setRootCause(truncate(cause.toString(), 1000))
+                .setSqlDetail(detailText.toString())
+                .setCreateTime(java.time.LocalDateTime.now());
+    }
+
     /** 无 HTTP 上下文（定时任务 / 异步线程）的单条慢 SQL */
     public static SlowLogRecord fromSql(SqlTrace trace, SlowLogProperties properties) {
         long durationMs = trace.durationMs();
@@ -180,6 +273,28 @@ public final class SlowLogBuilder {
             return error.getClass().getSimpleName();
         }
         return truncate(message, 200);
+    }
+
+    private static void appendLine(StringBuilder sb, String label, String value) {
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        if (sb.length() > 0) {
+            sb.append('\n');
+        }
+        sb.append(label).append('\t').append(clean(value, 400));
+    }
+
+    /** 上报字段全部来自浏览器，进库前统一压平换行，避免污染 CSV 与日志 */
+    private static String clean(String value, int max) {
+        if (value == null) {
+            return null;
+        }
+        String oneLine = value.replaceAll("\\s+", " ").trim();
+        if (oneLine.isEmpty()) {
+            return null;
+        }
+        return truncate(oneLine, max);
     }
 
     private static String truncate(String value, int max) {

@@ -1,16 +1,20 @@
 package org.flowengine.workflow.application.workflow.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessInstanceDraftMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessInstanceDraftPO;
 import org.springframework.stereotype.Service;
 
 /**
@@ -21,7 +25,8 @@ import org.springframework.stereotype.Service;
  * 本服务把配置真正落到提交链路上：
  * <ul>
  *   <li><b>条件求值</b>：conditionList 内全部条件按 AND 组合（全部满足为真）。
- *       左值 = 指定步骤表单字段值（fe_wf_inst_step.form_data 扁平 {fieldId:value}）；
+ *       左值 = 表单字段值（fe_wf_instance_draft 暂存行，扁平 {fieldId:value}，
+ *       详情页提交前经 /workflow/formdata/save 落库）；
  *       右值按 valType 取：fixedVal=固定值 / formComponent=另一步骤的表单字段值。
  *       运算符对齐 ProcessRouterPanel.vue：GT/GTE/LT/LTE/EQ/NEQ/BETWEEN，
  *       两侧均可解析为数字时按数值比较，否则按字符串比较。</li>
@@ -50,7 +55,7 @@ public class AutomationRouteService {
 
     private final StepSettingDocLocator stepSettingDocLocator;
     private final ObjectMapper objectMapper;
-    private final InstStepMapper instStepMapper;
+    private final ProcessInstanceDraftMapper processInstanceDraftMapper;
     private final InstInfoMapper instInfoMapper;
     private final NotificationApplicationService notificationApplicationService;
 
@@ -106,7 +111,7 @@ public class AutomationRouteService {
     /** 对单组路由配置求值并按 submitType 生成决策 */
     private RouteDecision evaluateRouter(String instId, String currentStepId,
                                          JsonNode router, JsonNode conditions) {
-        // 同一步骤的 form_data 只读一次（多条件可能引用同一步骤表单）
+        // 同一实例的表单暂存数据只读一次（多条件可能引用多个步骤的表单字段）
         Map<String, JsonNode> formDataCache = new HashMap<>();
         boolean allTrue = true;
         String firstErrorMsg = null;
@@ -236,25 +241,47 @@ public class AutomationRouteService {
         }
     }
 
-    /** 读指定步骤表单字段值（form_data 扁平 {fieldId:value}），带本次求值内缓存 */
+    /**
+     * 读表单字段值，带本次求值内缓存（按实例缓存，一次求值只查一次库）。
+     *
+     * <p>20261122-chenweihua：数据源修正。原实现读 fe_wf_inst_step.form_data ——
+     * 该列在库里并不存在（历史遗留 mapper SQL 引用了不存在的列），查询恒抛异常被吞掉，
+     * 左值恒为空 → 条件恒不满足，自动化路由形同虚设。表单值的真实暂存落点是
+     * fe_wf_instance_draft（详情页提交前调 /workflow/formdata/save，
+     * FormDataSaveService.saveDraftRow 按 formKey 每表单写一行，business_key=instId，
+     * form_data 为扁平 {fieldId:value}）。字段ID是表单设计内唯一ID，故合并实例全部
+     * 表单行后直接按 fieldId 匹配（草稿表无步骤维度，stepId 仅做非空校验）。
+     */
     private String fieldValue(String instId, String stepId, String fieldId, Map<String, JsonNode> cache) {
         if (stepId == null || stepId.isBlank() || fieldId == null || fieldId.isBlank()) {
             return null;
         }
-        JsonNode formData = cache.computeIfAbsent(stepId, sid -> {
+        JsonNode merged = cache.computeIfAbsent(instId, iid -> {
             try {
-                InstStepPO step = instStepMapper.selectByInstIdAndStepId(instId, sid);
-                if (step == null || step.getFormData() == null || step.getFormData().isBlank()) {
-                    return objectMapper.nullNode();
+                // 表单模块用原生 JDBC 写草稿表（tenant_id 落列默认值 '0'），与登录租户不一致，
+                // 读取须跳过租户过滤才能与写入侧对齐（与 saveDraftRow 同口径）
+                List<ProcessInstanceDraftPO> rows = TenantHelper.ignore(() ->
+                        processInstanceDraftMapper.selectList(
+                                new QueryWrapper<ProcessInstanceDraftPO>().eq("business_key", iid)));
+                ObjectNode mergedNode = objectMapper.createObjectNode();
+                if (rows != null) {
+                    for (ProcessInstanceDraftPO row : rows) {
+                        if (row.getFormData() == null || row.getFormData().isBlank()) {
+                            continue;
+                        }
+                        JsonNode node = objectMapper.readTree(row.getFormData());
+                        if (node.isObject()) {
+                            mergedNode.setAll((ObjectNode) node);
+                        }
+                    }
                 }
-                return objectMapper.readTree(step.getFormData());
+                return mergedNode;
             } catch (Exception e) {
-                log.warn("[自动化条件] 读取步骤表单数据失败: instId={}, stepId={}, err={}",
-                        instId, sid, e.getMessage());
+                log.warn("[自动化条件] 读取表单暂存数据失败: instId={}, err={}", iid, e.getMessage());
                 return objectMapper.nullNode();
             }
         });
-        JsonNode v = formData.path(fieldId);
+        JsonNode v = merged.path(fieldId);
         return v.isMissingNode() || v.isNull() ? null : v.asText();
     }
 

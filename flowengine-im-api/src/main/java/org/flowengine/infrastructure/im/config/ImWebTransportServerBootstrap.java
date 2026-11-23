@@ -66,6 +66,13 @@ public class ImWebTransportServerBootstrap {
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
 
+    /**
+     * 20261120-chenweihua：默认对"平台不支持"直接跳过。
+     * 仅当确认自己的 Windows 上 quiche 原生库可用时，才把它置 true 强行尝试（有崩 JVM 风险）。
+     */
+    @Value("${flowengine.im.webtransport.allow-unsupported-platform:false}")
+    private boolean allowUnsupportedPlatform;
+
     private final AtomicReference<RuntimeStatus> status = new AtomicReference<>(RuntimeStatus.DISABLED);
     private final AtomicReference<String> lastError = new AtomicReference<>("");
     private final Map<String, Object> sessionBindings = new ConcurrentHashMap<>();
@@ -101,6 +108,22 @@ public class ImWebTransportServerBootstrap {
             log.warn("[WT-Server] {}", lastError.get());
             return;
         }
+        // 20261120-chenweihua：先判平台，再谈证书。
+        // 原来直接进 buildSslContext，结果是 Quiche 静态初始化抛 UnsatisfiedLinkError，
+        // 被 catch(Throwable) 记成 ERROR 并打印 200 行栈 —— 平台上根本起不来，属必然失败。
+        //
+        // 为什么不"先试探性 load 一下再决定"：本机实测（JDK 25 + Windows）
+        //   System.load(netty_quiche42_windows_x86_64.dll) 直接 EXCEPTION_ACCESS_VIOLATION
+        //   崩掉整个 JVM（见 hs_err_pid984.log）。也就是说这个平台的 quiche 原生库一旦被加载，
+        //   不是抛异常而是把进程干掉 —— 所以唯一安全的做法是**碰都不碰**。
+        String platformProblem = unsupportedPlatformProblem();
+        if (platformProblem != null && !allowUnsupportedPlatform) {
+            status.set(RuntimeStatus.LIBRARY_MISSING);
+            lastError.set(platformProblem);
+            log.warn("[WT-Server] {}；WebTransport 跳过，IM 继续走原有 WS/SSE 通道，功能不受影响。",
+                    lastError.get());
+            return;
+        }
         if (!hasCerts()) {
             status.set(RuntimeStatus.CERT_MISSING);
             lastError.set("缺少 TLS 证书：配置 flowengine.im.webtransport.ssl-key-path / ssl-cert-path（PEM）");
@@ -113,6 +136,13 @@ public class ImWebTransportServerBootstrap {
             status.set(RuntimeStatus.RUNNING);
             log.info("[WT-Server] WebTransport 真实服务已启动: UDP/QUIC port={}, path={}", port, path);
         } catch (Throwable t) {
+            // 原生库缺失仍可能在 build 阶段才暴露（预检通过但实际加载失败），按可预期降级处理
+            if (isNativeLinkFailure(t)) {
+                status.set(RuntimeStatus.LIBRARY_MISSING);
+                lastError.set("QUIC 原生库不可用：" + rootCauseBrief(t));
+                log.warn("[WT-Server] 启动跳过：{}；IM 继续走原有 WS/SSE 通道", lastError.get());
+                return;
+            }
             status.set(RuntimeStatus.FAILED);
             lastError.set(t.getClass().getSimpleName() + ": " + t.getMessage());
             log.error("[WT-Server] 启动失败: {}", lastError.get(), t);
@@ -169,6 +199,52 @@ public class ImWebTransportServerBootstrap {
                 && sslCertPath != null && !sslCertPath.isBlank()
                 && new File(sslKeyPath).isFile()
                 && new File(sslCertPath).isFile();
+    }
+
+    /**
+     * 20261120-chenweihua：平台可用性判定。
+     * <p>
+     * 依据实测（不是猜测）：JDK 25 + Windows 下直接 {@code System.load} 该 dll 会
+     * {@code EXCEPTION_ACCESS_VIOLATION} 崩 JVM。因此 Windows 一律不启动，
+     * 且**不做任何预加载探测**（探测本身就会崩进程）。
+     * 生产实际部署在 Linux，那边 quiche 有官方构建，原有启动路径不变。
+     *
+     * @return {@code null} 表示平台可用；否则返回一句可直接进日志的原因
+     */
+    private String unsupportedPlatformProblem() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        if (os.contains("win")) {
+            return "Windows 平台不支持 WebTransport：netty_quiche42_windows_x86_64.dll 在本机加载即"
+                    + " EXCEPTION_ACCESS_VIOLATION（会让 JVM 直接崩溃），故不在 Windows 上尝试启动";
+        }
+        return null;
+    }
+
+    /** 抛出的异常链里是否含原生库加载失败（平台放行但依赖缺分类器时命中） */
+    private boolean isNativeLinkFailure(Throwable t) {
+        Throwable cur = t;
+        while (cur != null) {
+            if (cur instanceof UnsatisfiedLinkError) {
+                return true;
+            }
+            if (cur.getCause() == cur) {
+                break;
+            }
+            cur = cur.getCause();
+        }
+        return false;
+    }
+
+    /** 取最内层原因的一句话描述：日志与 /stats 只留这一句，不打印栈 */
+    private String rootCauseBrief(Throwable t) {
+        Throwable root = t;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        String msg = root.getMessage();
+        String os = System.getProperty("os.name", "?");
+        String arch = System.getProperty("os.arch", "?");
+        return root.getClass().getSimpleName() + ": " + (msg == null ? os + "/" + arch : msg);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

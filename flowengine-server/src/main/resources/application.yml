@@ -706,6 +706,18 @@ flowengine:
     refresh-timeout: ${FLOWENGINE_AUTH_REFRESH_TIMEOUT:604800}
     access-timeout: ${FLOWENGINE_AUTH_ACCESS_TIMEOUT:1800}
     idle-timeout: ${FLOWENGINE_AUTH_IDLE_TIMEOUT:2592000}
+    # 20261121-chenweihua：显式落键（历史坑：enforce-clientid 只在 Java 默认值里，运维填了环境变量看不出是否生效）
+    enforce-clientid: ${FLOWENGINE_AUTH_ENFORCE_CLIENTID:false}
+    # 官方客户端准入：默认全关；先 enabled=true/enforce=false 观察，再 enforce=true 收紧
+    device-attest:
+      enabled: ${FLOWENGINE_AUTH_DEVICE_ATTEST_ENABLED:false}
+      enforce: ${FLOWENGINE_AUTH_DEVICE_ATTEST_ENFORCE:false}
+      nonce-ttl-seconds: ${FLOWENGINE_AUTH_DEVICE_ATTEST_NONCE_TTL:120}
+      challenge-ttl-seconds: ${FLOWENGINE_AUTH_DEVICE_ATTEST_CHALLENGE_TTL:60}
+      timestamp-skew-seconds: ${FLOWENGINE_AUTH_DEVICE_ATTEST_SKEW:300}
+      exempt-client-ids: ${FLOWENGINE_AUTH_DEVICE_ATTEST_EXEMPT:appfa}
+      # 生产必填：官方安装包签名者证书指纹（SHA256，多个逗号分隔）。留空=不校验签名者，仅用于灰度
+      required-signer-fingerprints: ${FLOWENGINE_AUTH_DEVICE_ATTEST_SIGNERS:}
   # ── 弱默认密钥自检 ──────────────────────────────────────────────────
   # 20261029-安全加固：ProdSecretGuard 在启动期检查 5 项敏感配置（JWT 密钥 / 文件下载签名密钥 /
   #   OSS 签名密钥 / 数据源口令 / Actuator 口令）是否仍是随源码分发的默认值，并在日志里汇总列出。

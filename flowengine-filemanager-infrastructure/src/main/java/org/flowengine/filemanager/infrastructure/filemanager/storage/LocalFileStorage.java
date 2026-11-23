@@ -160,30 +160,46 @@ public class LocalFileStorage implements FileStorage {
 
     @Override
     public String resolvePhysicalPath(String filePath, String fileHref) {
-        // 与原 FileExistsUtils.resolvePhysicalPath 完全一致：filePath 为存在的绝对路径直接采用
+        // filePath 为本机存在的绝对路径，直接采用
         if (filePath != null && !filePath.isEmpty()) {
-            return new File(filePath).exists() ? filePath : null;
+            File direct = new File(filePath);
+            if (direct.exists()) {
+                return filePath;
+            }
+            // filePath 是旧机器/旧系统的绝对路径（如 Windows D:\...），本机不存在：
+            // 不直接判死，继续按 fileHref 相对路径回退到当前存储根解析（见 FileStorage 接口契约）。
         }
+        return resolveByHref(fileHref);
+    }
+
+    /**
+     * 按 fileHref（下载 URL / 相对路径 / 绝对路径）基于存储根反推物理路径。
+     * 业务相对路径通常带前导斜杠（如 /filemanager/2026-11/x.docx），在 Linux 下会被
+     * {@link File#isAbsolute()} 误判成根绝对路径，需先剥掉前导斜杠再拼当前存储根。
+     */
+    private String resolveByHref(String fileHref) {
         if (fileHref == null || fileHref.isEmpty()) {
             return null;
         }
         String base = basePath();
+        String href = fileHref.replace('\\', '/');
         // 下载 URL 格式 -> basePath + filemanager/{yearMonth}/{fileName}
-        if (fileHref.startsWith(DOWNLOAD_PREFIX)) {
+        if (href.startsWith(DOWNLOAD_PREFIX)) {
             if (base == null || base.isEmpty()) {
                 return null;
             }
             String relative = FileStorageUtils.MODULE_FILEMANAGER + "/"
-                    + fileHref.substring(DOWNLOAD_PREFIX.length());
+                    + href.substring(DOWNLOAD_PREFIX.length());
             String joined = join(base, relative);
             return new File(joined).exists() ? joined : null;
         }
-        File hrefFile = new File(fileHref);
+        String rel = href.startsWith("/") ? href.substring(1) : href;
+        File hrefFile = new File(rel);
         if (hrefFile.isAbsolute()) {
             return hrefFile.exists() ? hrefFile.getAbsolutePath() : null;
         }
         if (base != null && !base.isEmpty()) {
-            String joined = join(base, fileHref);
+            String joined = join(base, rel);
             return new File(joined).exists() ? joined : null;
         }
         return hrefFile.exists() ? hrefFile.getAbsolutePath() : null;
