@@ -775,6 +775,17 @@ public class CrmStatApplicationService {
                     statRepository.selectMonthRefundStats(start, end, deptId, ownerId), false);
             case "received" -> values = amountByMonth(
                     statRepository.selectMonthReceivedStats(start, end, deptId, ownerId), false);
+            // 20261123-chenweihua：工作台指标卡迷你趋势图需要「月度原始值」序列。
+            // 新增客户 / 线索 / 商机 / 订单四个月的取数方法早已存在（增长统计在用），
+            // 这里把它们也暴露成综合统计指标，纯新增 case，不影响原有九项。
+            case "newCustomer" -> values = amountByMonth(
+                    statRepository.selectMonthCustomerCounts(start, end, deptId, ownerId), true);
+            case "newLead" -> values = amountByMonth(
+                    statRepository.selectMonthLeadCounts(start, end, deptId, ownerId), true);
+            case "newOpportunity" -> values = amountByMonth(
+                    statRepository.selectMonthOpportunityCounts(start, end, deptId, ownerId), true);
+            case "newOrder" -> values = amountByMonth(
+                    statRepository.selectMonthOrderCounts(start, end, deptId, ownerId), true);
             default -> values = amountByMonth(
                     statRepository.selectMonthFollowupCounts(start, end, deptId, ownerId), true);
         }
