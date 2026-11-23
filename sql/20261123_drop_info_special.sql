@@ -1,0 +1,52 @@
+-- ============================================================
+-- 20261123 下线信息专题：删除 info_special 表
+-- 关联变更：前端 /info/special、/info/special/detail/:id、/info/special/manage 三个页面删除；
+--           后端 InfoSpecialController（/fe/info-c/special）及 Service/Mapper/PO 删除。
+-- 执行前置核对（执行时已验证）：行数 0，无外键引用，无依赖视图，仅 pkey + 3 个普通索引。
+-- 说明：本脚本只删表，不动 info_article.special 列与历史归属值（发布页仍原样透传）。
+-- ============================================================
+
+DROP TABLE IF EXISTS public.info_special;
+
+-- ============================================================
+-- 回滚参考（如需恢复表结构，执行下面这段；历史数据已被删除，无法通过回滚找回）
+-- CREATE TABLE public.info_special (
+--     id bigint NOT NULL,
+--     special_name character varying(200) NOT NULL,
+--     topic_category character varying(64) DEFAULT NULL::character varying,
+--     carousel_column character varying(64) DEFAULT NULL::character varying,
+--     title character varying(200) DEFAULT NULL::character varying,
+--     color character varying(20) DEFAULT NULL::character varying,
+--     style character(1) DEFAULT '1'::bpchar,
+--     font_size character varying(10) DEFAULT NULL::character varying,
+--     title_background character(1) DEFAULT '0'::bpchar,
+--     title_background_color character varying(200) DEFAULT NULL::character varying,
+--     title_background_image_url character varying(500) DEFAULT NULL::character varying,
+--     cover_image_url character varying(2000) DEFAULT NULL::character varying,
+--     logo_image_url character varying(500) DEFAULT NULL::character varying,
+--     middle_image_url text,
+--     application text,
+--     is_display character(1) DEFAULT '1'::bpchar,
+--     setting_background character(1) DEFAULT '0'::bpchar,
+--     setting_background_color character varying(200) DEFAULT NULL::character varying,
+--     setting_background_image_url character varying(500) DEFAULT NULL::character varying,
+--     related_topic text,
+--     description text,
+--     select_column_type text,
+--     create_name character varying(100) DEFAULT NULL::character varying,
+--     sort integer DEFAULT 0 NOT NULL,
+--     status character(1) DEFAULT '1'::bpchar,
+--     create_by character varying(64) DEFAULT ''::character varying,
+--     create_time timestamp(6) without time zone,
+--     update_by character varying(64) DEFAULT ''::character varying,
+--     update_time timestamp(6) without time zone,
+--     del_flag character(1) DEFAULT '0'::bpchar,
+--     tenant_code character varying(20) DEFAULT ''::character varying,
+--     tenant_id character varying(20) DEFAULT '000000'::character varying NOT NULL
+-- );
+-- ALTER TABLE public.info_special OWNER TO postgres;
+-- ALTER TABLE ONLY public.info_special ADD CONSTRAINT info_special_pkey PRIMARY KEY (id);
+-- CREATE INDEX idx_info_special_display_del ON public.info_special USING btree (is_display, del_flag);
+-- CREATE INDEX idx_info_special_sort ON public.info_special USING btree (sort);
+-- CREATE INDEX idx_info_special_tenant_id ON public.info_special USING btree (tenant_id);
+-- ============================================================
