@@ -61,16 +61,17 @@
 
 ## 许可
 
-本项目采用 **DDSoft 源码可见许可协议 2.2**（`SPDX-License-Identifier: LicenseRef-DDSoft-2.2`），**并非 OSI 开源许可**。个人及中小企业（关联主体合并用户数不超过 999 人）可在本单位内部免费商用；达到或超过 1000 人、对外服务、分发或移除品牌标识等情形，须取得书面授权。
+本项目采用 **DDSoft 源码可见商业许可协议 3.0**（`SPDX-License-Identifier: LicenseRef-DDSoft-3.0`）：第一部分（A 条）为基础许可条款，改写自 Elastic License 2.0（ELv2）；第二部分（第 1–15 条）为 DDSoft 附加条款。**本项目不是开源软件，本许可并非 OSI 开源许可**。个人及中小企业（关联主体合并用户数不超过 999 人）可在本单位内部免费商用，首次使用前需邮件备案；达到或超过 1000 人、对外服务、分发、竞争性使用或移除品牌标识等情形，须取得书面授权。英文参考译本见 `LICENSE.en.md`。
 
 完整条款与授权流程见：
 
 | 文件                                                   | 内容                               |
 | ---------------------------------------------------- | -------------------------------- |
-| [`LICENSE`](./LICENSE)                               | 源代码许可 2.2：复制、修改、内部实施、衍生成果归属与授权分级 |
+| [`LICENSE`](./LICENSE)                               | 源代码许可 3.0（ELv2 基础条款 + DDSoft 附加条款）：复制、修改、内部实施、衍生成果归属与授权分级 |
 | [`EULA.md`](./EULA.md)                               | 软件许可及服务协议 3.2：最终用户安装、部署、使用即视为同意  |
 | [`COMMERCIAL.md`](./COMMERCIAL.md)                   | 商业授权：免费/付费界线、计价、申请流程、授权边界与违约后果   |
 | [`TRADEMARK.md`](./TRADEMARK.md)                     | 商标与品牌标识使用规则                      |
+| [`LICENSE.en.md`](./LICENSE.en.md) | 英文参考译本（Reference translation，歧义时以中文本为准） |
 | [`NOTICE`](./NOTICE)                                 | 第三方组件声明                          |
 | [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | 第三方组件许可清单                        |
 
@@ -179,7 +180,8 @@ flowengine-wiki-api/                  # Web/接口层：Controller + 对外 DTO
 ```
 oa-service/                             # 后端主仓库
 ├── pom.xml                             # 根 POM（revision=6.0.0，聚合顶层模块）
-├── LICENSE                             # DDSoft 源码可见许可协议（非 OSI 开源许可）
+├── LICENSE                             # DDSoft 源码可见商业许可 3.0（非 OSI 开源许可）
+├── LICENSE.en.md                       # 英文参考译本（歧义以中文本为准）
 ├── EULA.md                             # 软件许可及服务协议（用户协议）
 │
 ├── flowengine-server/                   # 【Web 入口】唯一可运行应用（DromaraApplication，端口 8083）
