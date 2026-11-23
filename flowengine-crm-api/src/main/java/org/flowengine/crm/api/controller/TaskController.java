@@ -8,10 +8,13 @@ import org.flowengine.crm.api.vo.CrmDocDetailVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.TaskAttachmentCmd;
 import org.flowengine.crm.application.cmd.TaskCmd;
+import org.flowengine.crm.application.cmd.TaskCommentCmd;
 import org.flowengine.crm.application.cmd.TaskFinishCmd;
 import org.flowengine.crm.application.service.TaskApplicationService;
+import org.flowengine.crm.application.service.TaskCommentApplicationService;
 import org.flowengine.crm.domain.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmTask;
+import org.flowengine.crm.domain.entity.FeCrmTaskComment;
 import org.flowengine.crm.domain.query.TaskQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,6 +40,9 @@ import java.util.List;
 public class TaskController {
 
     private final TaskApplicationService taskService;
+
+    /** 20261123-chenweihua：任务评论（两级回复，免审核，参照信息平台文章评论） */
+    private final TaskCommentApplicationService commentService;
 
     /** 任务分页列表 */
     @SaCheckPermission("crm:task:list")
@@ -159,6 +165,64 @@ public class TaskController {
     @PostMapping("/{id}/attachment/{attachmentId}/remove")
     public R<Void> removeAttachment(@PathVariable Long id, @PathVariable String attachmentId) {
         taskService.removeAttachment(id, attachmentId);
+        return R.ok();
+    }
+
+    /* ---------------- 评论记录（20261123，两级回复，免审核） ---------------- */
+
+    /** 评论分页：一级评论 + 子回复 + 点赞数 / 已赞态（服务端批量装配） */
+    @SaCheckPermission("crm:task:query")
+    @GetMapping("/{id}/comment/page")
+    public R<PageResultVO<FeCrmTaskComment>> commentPage(@PathVariable Long id,
+                                                         @RequestParam(defaultValue = "1") int pageNum,
+                                                         @RequestParam(defaultValue = "20") int pageSize) {
+        PageResult<FeCrmTaskComment> result = commentService.page(id, pageNum, pageSize);
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
+    }
+
+    /** 发表评论 / 回复（免审核直接可见），返回评论 ID */
+    @SaCheckPermission("crm:task:query")
+    @PostMapping("/{id}/comment")
+    public R<String> addComment(@PathVariable Long id, @RequestBody TaskCommentCmd cmd) {
+        return R.ok("操作成功", String.valueOf(commentService.add(id, cmd)));
+    }
+
+    /** 删除评论（本人或管理员，一级评论级联删子回复） */
+    @SaCheckPermission("crm:task:query")
+    @PostMapping("/comment/{commentId}/remove")
+    public R<Void> removeComment(@PathVariable Long commentId) {
+        commentService.remove(commentId);
+        return R.ok();
+    }
+
+    /** 点赞 / 取消点赞（幂等切换），返回 1=已赞 0=已取消 */
+    @SaCheckPermission("crm:task:query")
+    @PostMapping("/comment/{commentId}/like")
+    public R<Integer> likeComment(@PathVariable Long commentId) {
+        return R.ok(commentService.like(commentId));
+    }
+
+    /** 置顶 / 取消置顶（管理员） */
+    @SaCheckPermission("crm:task:edit")
+    @PostMapping("/comment/{commentId}/top")
+    public R<Void> topComment(@PathVariable Long commentId, @RequestParam String flag) {
+        commentService.top(commentId, flag);
+        return R.ok();
+    }
+
+    /** 加精 / 取消加精（管理员） */
+    @SaCheckPermission("crm:task:edit")
+    @PostMapping("/comment/{commentId}/elite")
+    public R<Void> eliteComment(@PathVariable Long commentId, @RequestParam String flag) {
+        commentService.elite(commentId, flag);
+        return R.ok();
+    }
+
+    /** 采纳 / 取消采纳（任务创建人或管理员） */
+    @SaCheckPermission("crm:task:query")
+    @PostMapping("/comment/{commentId}/accept")
+    public R<Void> acceptComment(@PathVariable Long commentId, @RequestParam String flag) {
+        commentService.accept(commentId, flag);
         return R.ok();
     }
 }
