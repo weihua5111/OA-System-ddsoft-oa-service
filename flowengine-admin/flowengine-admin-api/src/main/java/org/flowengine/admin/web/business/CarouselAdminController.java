@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.admin.application.business.service.CarouselService;
@@ -45,6 +46,14 @@ public class CarouselAdminController {
 
     private final CarouselService carouselService;
     private final CarouselMapper carouselMapper;
+
+    /**
+     * 20261123-chenweihua：文件"业务确认"标记端口（可选注入）。
+     * 由 flowengine-filemanager-application 实现；本模块不直接依赖它，避免循环依赖，
+     * 单模块启动时没有该 Bean 也不会报错，只是跳过临时态确认。
+     */
+    private final org.springframework.beans.factory.ObjectProvider<
+            org.flowengine.common.core.file.FileReferenceMarker> fileReferenceMarker;
 
     /** 轮播图目录由静态映射对外可读，后缀必须收口到图片类型，避免脚本文件同域执行。 */
     private static final Set<String> ALLOWED_IMAGE_SUFFIXES =
@@ -179,51 +188,36 @@ public class CarouselAdminController {
     }
 
     /**
-     * 上传轮播图片
-     * 参照旧：CarouselApiController - POST /admin/carousel/image/upload
+     * 登记轮播图图片（文件已由统一入口上传）
+     *
+     * <p>20261123-chenweihua：本接口不再接收 multipart，改为接收统一入口
+     * （{@code POST /admin/file_upload/direct?type=carousel}）返回的 {@code fileHref}。
+     * 原因见《文件上传统一治理方案》§3.2：字节只能从一个入口进，这里只做业务确认。</p>
      */
     @SaCheckPermission("system:carousel:edit")
     @PostMapping("/image/upload")
-    @Operation(summary = "上传轮播图片")
+    @Operation(summary = "登记轮播图图片（接收统一上传入口的 fileHref）")
     public R<String> uploadImage(
             @Parameter(description = "轮播图ID") @RequestParam Long carouselId,
-            @Parameter(description = "图片文件") @RequestParam("file") MultipartFile file) {
+            @Parameter(description = "统一上传入口返回的 fileHref") @RequestParam String fileHref) {
         try {
-            log.info("上传轮播图片: carouselId={}, fileName={}", carouselId, file.getOriginalFilename());
-
-            // 与统一上传入口使用同一套内容校验（魔数 + 可执行文件黑名单）：
-            // 该目录由 /carousel/*/*.* 静态映射匿名可读，仅凭后缀判断会被伪装内容绕过。
-            FileSecurityValidator.ValidationResult validation = FileSecurityValidator.validate(file);
-            if (!validation.isValid()) {
-                log.warn("[轮播图上传] 安全校验未通过: {}, filename={}",
-                    validation.getMessage(), validation.getOriginalName());
-                return R.fail(validation.getMessage());
-            }
-
-            String originalFilename = file.getOriginalFilename();
-            String suffix = originalFilename != null && originalFilename.contains(".")
-                ? originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase(Locale.ROOT)
-                : "";
-            // html/svg/xml 会被同源当脚本执行，任意后缀还可能被容器解析；
-            // 后缀同时决定物理文件名，故必须在落盘前收口到图片白名单。
+            String href = FileStorageUtils.requireValidHref(fileHref, FileStorageUtils.MODULE_CAROUSEL);
+            // 轮播图目录是匿名可读静态映射，仍只收图片后缀（比统一规则更严，保留原约束）
+            String suffix = href.substring(href.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
             if (!ALLOWED_IMAGE_SUFFIXES.contains(suffix)) {
-                log.warn("[轮播图上传] 非图片后缀被拒绝: suffix={}", suffix);
+                log.warn("[轮播图登记] 非图片后缀被拒绝: href={}", href);
                 return R.fail("仅支持 png / jpg / jpeg / gif / webp / bmp 格式的图片");
             }
-
-            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_CAROUSEL);
-            String savedName = UUID.randomUUID() + "." + suffix;
-            // 用 Paths 拼接而非字符串相加，避免后缀携带路径分隔符造成目录穿越。
-            java.io.File destFile = Paths.get(saveDir, savedName).toFile();
-            file.transferTo(destFile);
-
-            // 生成访问URL
-            String imageUrl = FileStorageUtils.buildRelativePath(FileStorageUtils.MODULE_CAROUSEL, savedName);
-            return R.ok(imageUrl);
-        } catch (IOException e) {
-            log.error("上传轮播图片失败", e);
-            // IO 异常消息可能带本机绝对路径，不回显给调用方。
-            return R.fail("上传失败，请稍后重试或联系管理员");
+            // 业务确认：把该文件从临时态转为已确认，避免被 72h 回收任务误删
+            fileReferenceMarker.ifAvailable(marker -> marker.markReferenced(href));
+            log.info("轮播图图片登记成功: carouselId={}, href={}", carouselId, href);
+            return R.ok(href);
+        } catch (ServiceException e) {
+            log.warn("轮播图图片登记被拒绝: {}", e.getMessage());
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("轮播图图片登记失败", e);
+            return R.fail("登记失败，请稍后重试或联系管理员");
         }
     }
 

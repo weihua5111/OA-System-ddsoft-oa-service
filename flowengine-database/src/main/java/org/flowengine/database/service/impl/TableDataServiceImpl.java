@@ -687,7 +687,8 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     private JdbcTemplate jdbcTemplate(Long connectionId) {
-        return new JdbcTemplate(resolveDataSource(connectionId));
+        // 20261123-chenweihua：行数据维护直接写外部库，绕过 MyBatis 插件链，故走受演示模式守卫的实例
+        return org.flowengine.common.mybatis.demo.DemoModeJdbcTemplate.wrap(resolveDataSource(connectionId));
     }
 
     /**

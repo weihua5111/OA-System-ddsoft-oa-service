@@ -55,4 +55,18 @@ public class RefundCmd {
 
     /** 备注 */
     private String remark;
+
+    /**
+     * 退款方式（转账 / 现金 / 支票 / 其它，取值域与付款方式一致）。
+     *
+     * <p>20261123-chenweihua：表与实体都有 method 列、列表也有「退款方式」列，
+     * Cmd 却没收 —— 表单填了进不了库，这一列永远「—」。
+     */
+    private String method;
+
+    /** 联系人（退款经办对接人） */
+    private String contactName;
+
+    /** 退款描述 */
+    private String description;
 }

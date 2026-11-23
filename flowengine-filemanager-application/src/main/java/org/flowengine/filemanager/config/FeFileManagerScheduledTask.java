@@ -25,13 +25,34 @@ public class FeFileManagerScheduledTask {
     private final FeFileOperationService fileOperationService;
     private final FeFileManagerShareMapper shareMapper;
     private final FeAsyncTaskMapper asyncTaskMapper;
+    // 20261123-chenweihua：统一上传入口的临时态回收
+    private final org.flowengine.filemanager.application.filemanager.service.FeFileTempStateService tempStateService;
 
     public FeFileManagerScheduledTask(FeFileOperationService fileOperationService,
                                      FeFileManagerShareMapper shareMapper,
-                                     FeAsyncTaskMapper asyncTaskMapper) {
+                                     FeAsyncTaskMapper asyncTaskMapper,
+                                     org.flowengine.filemanager.application.filemanager.service.FeFileTempStateService tempStateService) {
         this.fileOperationService = fileOperationService;
         this.shareMapper = shareMapper;
         this.asyncTaskMapper = asyncTaskMapper;
+        this.tempStateService = tempStateService;
+    }
+
+    /**
+     * 20261123-chenweihua：每天凌晨 3 点回收"上传了但业务没登记"的临时态文件（超过 72 小时）。
+     *
+     * <p>与 2 点的回收站清理错开一小时，避免两个任务同时扫 {@code fe_file_manager}。</p>
+     */
+    @Scheduled(cron = "0 0 3 * * ?")
+    public void purgeTempUploads() {
+        try {
+            int count = tempStateService.purgeExpired();
+            if (count > 0) {
+                log.info("[TempCleanup] 本轮回收临时态文件 {} 条", count);
+            }
+        } catch (Exception e) {
+            log.error("[TempCleanup] 临时态回收任务异常", e);
+        }
     }
 
     /**

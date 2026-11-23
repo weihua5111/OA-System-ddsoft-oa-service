@@ -56,64 +56,69 @@ public class AttachmentController {
      *   - 元数据存 attachment 表 fileUrl（relativePath），下载时由 getDownloadUrl 拼接 fileAccessUrl 前缀
      */
     @PostMapping("/upload")
-    @Operation(summary = "上传附件", description = "上传流程附件")
+    @Operation(summary = "登记附件", description = "登记流程附件（文件已由统一上传入口上传）")
     @SaCheckPermission("workflow:attachment:upload")
     public R<AttachmentVO> uploadAttachment(
             @Parameter(description = "实例ID") @RequestParam String instId,
             @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId,
-            @Parameter(description = "文件") @RequestParam("file") MultipartFile file) {
-        return R.ok(uploadAndPersist(instId, stepId, file, "workflow"));
+            @Parameter(description = "原始文件名") @RequestParam String fileName,
+            @Parameter(description = "统一上传入口返回的 fileHref") @RequestParam String fileHref,
+            @Parameter(description = "文件大小（字节）") @RequestParam(required = false, defaultValue = "0") Long fileSize) {
+        return R.ok(uploadAndPersist(instId, stepId, fileName, fileHref, fileSize, "workflow"));
     }
 
     /**
      * 20260729-新增：自定义模块上传，用于业务方把附件归到专属模块（如 form / common）。
      */
     @PostMapping("/uploadWithModule")
-    @Operation(summary = "上传附件-指定模块", description = "与 /upload 一致但允许指定 module")
+    @Operation(summary = "登记附件-指定模块", description = "与 /upload 一致但允许指定 module")
     @SaCheckPermission("workflow:attachment:upload")
     public R<AttachmentVO> uploadAttachmentWithModule(
             @Parameter(description = "实例ID") @RequestParam String instId,
             @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId,
             @Parameter(description = "模块") @RequestParam(value = "module", defaultValue = "workflow") String module,
-            @Parameter(description = "文件") @RequestParam("file") MultipartFile file) {
-        return R.ok(uploadAndPersist(instId, stepId, file, module));
+            @Parameter(description = "原始文件名") @RequestParam String fileName,
+            @Parameter(description = "统一上传入口返回的 fileHref") @RequestParam String fileHref,
+            @Parameter(description = "文件大小（字节）") @RequestParam(required = false, defaultValue = "0") Long fileSize) {
+        return R.ok(uploadAndPersist(instId, stepId, fileName, fileHref, fileSize, module));
     }
 
     /**
-     * 内部辅助：写盘 + 入库 一体化。
-     * 防止原先 AttachmentController.uploadAttachment 只插 attachment 元数据、不写物理文件，导致 fileUrl=null。
-     * 事务一致性：metadata 入库失败时回滚数据库；同时清理已落盘的物理文件，避免出现"孤儿文件"。
+     * 内部辅助：登记元数据。
+     * 20261123-chenweihua：字节流已由统一入口 {@code /admin/file_upload/direct} 写盘，
+     * 本方法不再接收 MultipartFile，只校验 fileHref 归属并落 attachment 表。
+     * 事务一致性：metadata 入库失败时删除已写盘文件，避免"孤儿文件"。
      */
-    private AttachmentVO uploadAndPersist(String instId, String stepId, MultipartFile file, String module) {
-        log.info("[AttachmentController] uploadAndPersist: instId={}, stepId={}, module={}, file={}",
-                instId, stepId, module, file.getOriginalFilename());
+    private AttachmentVO uploadAndPersist(String instId, String stepId, String fileName, String fileHref,
+                                          Long fileSize, String module) {
+        log.info("[AttachmentController] uploadAndPersist: instId={}, stepId={}, module={}, name={}, href={}",
+                instId, stepId, module, fileName, fileHref);
 
-        // 1. 物理文件走统一工具类写盘（带有 module 白名单校验）
-        FlowEngineFileUploadUtils.FileUploadResult uploadResult =
-            FlowEngineFileUploadUtils.upload(file, module);
+        // 1. fileHref 必须是统一入口产出、且落在该模块目录下的相对路径
+        String relPath = FileStorageUtils.requireValidHref(fileHref, module);
 
         // 20261018-chenweihua：上传人身份只认登录态（与 addattach 的 N-05 加固口径一致），
         // 不再硬编码 "system"，否则审计链失真且上传者删除分支永远匹配不到本人。
         String loginName = CurrentUser.id();
         String userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
 
-        // 2. 元数据入库（如果失败，回滚 DB + 删除已写盘文件）
+        // 2. 元数据入库（如果失败，删除已写盘文件）
         try {
             return attachmentService.uploadAttachment(
                 instId, null, stepId,
-                file.getOriginalFilename(),
-                uploadResult.getRelativePath(), // 业务表存相对路径（前端展示拼上 fileAccessUrl）
-                file.getSize(),
+                fileName,
+                relPath, // 业务表存相对路径（前端展示拼上 fileAccessUrl）
+                fileSize == null ? 0L : fileSize,
                 loginName, userName
             );
         } catch (RuntimeException ex) {
-            log.error("[AttachmentController] 元数据入库失败，回滚物理文件: relPath={}", uploadResult.getRelativePath(), ex);
+            log.error("[AttachmentController] 元数据入库失败，回滚物理文件: relPath={}", relPath, ex);
             try {
                 java.nio.file.Files.deleteIfExists(
-                    java.nio.file.Paths.get(FileStorageUtils.getBasePath() + uploadResult.getRelativePath())
+                    java.nio.file.Paths.get(FileStorageUtils.getBasePath() + relPath)
                 );
             } catch (IOException ioe) {
-                log.warn("[AttachmentController] 清理孤儿文件失败: {}", uploadResult.getRelativePath(), ioe);
+                log.warn("[AttachmentController] 清理孤儿文件失败: {}", relPath, ioe);
             }
             throw ex;
         }

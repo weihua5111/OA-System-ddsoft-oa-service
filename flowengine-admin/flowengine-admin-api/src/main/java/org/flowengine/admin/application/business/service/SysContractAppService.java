@@ -605,33 +605,14 @@ public class SysContractAppService {
      * @param file      上传文件
      * @param contractId 合同ID，新建阶段可为空，仅用于日志定位
      */
-    public SysContractUploadVo uploadFile(MultipartFile file, Long contractId) {
-        if (file == null || file.isEmpty()) {
-            throw new ServiceException("请选择要上传的文件");
-        }
-        // 后缀白名单 + 文件头魔数校验。该方法不抛异常而是返回结果，必须判 isValid()，
-        // 否则校验等于没做
-        FileSecurityValidator.ValidationResult checked = FileSecurityValidator.validate(file);
-        if (!checked.isValid()) {
-            throw new ServiceException("文件不合法：" + checked.getMessage());
-        }
-        // 只取文件名部分：浏览器可能把整路径（C:\a\b\c.pdf）或 ../ 传上来
-        String originalName = StringUtils.isBlank(file.getOriginalFilename())
-            ? "attachment" : Path.of(file.getOriginalFilename()).getFileName().toString();
-        String suffix = FileSecurityValidator.extractSuffix(originalName);
-        // 存盘文件名只用 UUID：合同附件名常带中文、空格与「（终版）v2」，
-        // 拼进 URL 要么被编码得没法读，要么和静态资源映射的匹配规则对不上
-        String storedName = UUID.randomUUID().toString().replace("-", "")
-            + (suffix.isEmpty() ? "" : "." + suffix);
-        String dir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_CONTRACT);
-        try {
-            Files.write(Path.of(dir + storedName), file.getBytes());
-        } catch (IOException e) {
-            log.error("上传合同附件失败, contractId={}, name={}", contractId, originalName, e);
-            throw new ServiceException("附件上传失败");
-        }
+    public SysContractUploadVo registerFile(String fileName, String fileHref, Long contractId) {
+        // 20261123-chenweihua：本方法只做业务登记，字节由统一入口写盘。
+        // 合同附件必须落在 contract 模块目录下，且不能再由本方法拼接物理文件名。
+        String href = FileStorageUtils.requireValidHref(fileHref, FileStorageUtils.MODULE_CONTRACT);
+        String originalName = StringUtils.isBlank(fileName) ? "attachment" : fileName;
         // 静态资源映射把 {basePath} 挂在根路径下，所以访问地址就是 / + 相对路径
-        String url = "/" + FileStorageUtils.buildRelativePath(FileStorageUtils.MODULE_CONTRACT, storedName);
+        String url = "/" + href;
+        log.info("合同附件登记成功, contractId={}, name={}, href={}", contractId, originalName, href);
         return new SysContractUploadVo(originalName, url, url);
     }
 

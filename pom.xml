@@ -83,11 +83,12 @@
         <!--
             开发时间：2026-10-05
             作者：chenweihua
-            说明：surefire 通过 <groups>${profiles.active}</groups> 做 JUnit5 @Tag 分组过滤，
-                 但 profiles.active 只在 -Plocal/dev/prod 时才有值。不指定 profile 时该占位符
-                 保持字面量 "${profiles.active}"，groups 匹配不到任何 @Tag → 默认跑 0 个用例。
-                 此处给出默认值 local（与 -Plocal 一致），保证默认执行 local 分组用例；
-                 与测试类统一补的 @Tag("local") 配套使用。
+            说明：surefire 通过 <groups>${profiles.active}</groups> 做 JUnit5 @Tag 分组过滤。
+                  profiles.active 的值最终由激活的 profile 决定：dev profile 带
+                  activeByDefault=true，所以不带 -P 时实际是 dev 分组，而不是下面这个默认值。
+                  测试类需要打 @Tag("dev") 才会在默认构建里被执行；只打其他标签会被整类
+                  过滤掉，表现为 "Tests run: 0" + BUILD SUCCESS（静默通过）。
+                  排查方式：mvn -X 看 properties used 里的 profiles.active。
         -->
         <profiles.active>local</profiles.active>
         <jacoco.version>0.8.16</jacoco.version>

@@ -182,18 +182,10 @@ public class CarouselController {
         return R.fail("导入失败");
     }
 
-    // ==================== 图片上传接口 ====================
-
-    @Operation(summary = "上传轮播图片")
-    @SaCheckPermission("system:carousel:edit")
-    @PostMapping("/upload")
-    public R<List<String>> uploadImage(@RequestParam("file") MultipartFile file) {
-        // TODO: 实现图片上传逻辑，返回图片URL
-        // 这里可以集成 MinIO 或其他文件存储服务
-        // 目前返回空实现，实际使用时需要配置文件存储
-        log.info("上传轮播图片: {}", file.getOriginalFilename());
-        return R.ok(List.of());
-    }
+    // 20261123-chenweihua：原 {@code POST /fe/admin/carousel/upload} 已删除。
+    // 它是个空实现（不打日志以外什么都不做、固定返回空列表），三个前端仓调用次数均为 0；
+    // 轮播图上传统一走 {@code /system/carousel/image/upload}（有图片后缀白名单）
+    // 或通用入口 {@code /admin/file_upload/direct?type=carousel}。
 
     // ==================== 辅助方法 ====================
 

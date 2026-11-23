@@ -500,41 +500,16 @@ public class ImMessageController {
                 return R.fail("不支持的文件类型: ." + suffix);
             }
 
-            // 统一写 FileStorageUtils.getBasePath()/im/{yyyy-MM}/，与项目其它模块上传同一存储根。
-            String basePath = org.flowengine.common.core.utils.FileStorageUtils.getBasePath();
-            if (basePath == null || basePath.isBlank()) {
-                return R.fail("文件存储根目录未初始化");
-            }
-            String dateDir = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM"));
-            java.io.File dir = new java.io.File(basePath + "im" + java.io.File.separator + dateDir);
-            if (!dir.exists() && !dir.mkdirs()) {
-                return R.fail("无法创建目录: " + dir.getAbsolutePath());
-            }
-            String savedName = java.util.UUID.randomUUID().toString().replace("-", "")
-                    + "_" + System.nanoTime()
-                    + (suffix.isEmpty() ? "" : "." + suffix);
-            java.nio.file.Path dest = java.nio.file.Paths.get(dir.getAbsolutePath(), savedName);
-            try {
-                java.nio.file.Files.copy(file.getInputStream(), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            } catch (java.io.IOException ioe) {
-                // 20261016-chenweihua：回退写入纳入异常保护，失败返回明确业务错误。
-                // 原因：Files.copy 失败时目标文件可能已存在（写了一半），
-                // 而 MultipartFile#transferTo 在目标已存在时抛的是 IllegalStateException，
-                // 它不是 IOException，被上面的 catch 拦不住；原来这次回退写入没有任何专用处理，
-                // 只会混进最外层兜底日志，排查时分不清是主写入失败还是回退写入失败。
-                log.warn("[Message] Files.copy 失败，回退 transferTo: dest={}, err={}", dest, ioe.getMessage());
-                try {
-                    file.transferTo(dest.toFile());
-                } catch (Exception te) {
-                    log.error("[Message] transferTo 回退写入失败: dest={}, err={}", dest, te.getMessage(), te);
-                    return R.fail("文件上传失败: 写入磁盘失败(" + te.getClass().getSimpleName() + ")");
-                }
-            }
+            // 20261123-chenweihua：落盘统一走 FileStorageUtils.save。
+            // 原先这里手写 mkdirs + UUID_nano 命名 + Files.copy 再回退 transferTo，与合同、
+            // 轮播图、图标、IM 语音/视频五处各写一遍同样的逻辑；统一后目录、命名、异常口径一处维护。
+            org.flowengine.common.core.utils.FileStorageUtils.StoredFile stored =
+                    org.flowengine.common.core.utils.FileStorageUtils.save(file, org.flowengine.common.core.utils.FileStorageUtils.MODULE_IM);
 
             JSONObject result = new JSONObject(3);
-            result.put("url", "/im/" + dateDir + "/" + savedName);
+            result.put("url", stored.getUrl());
             result.put("name", originalName);
-            result.put("size", file.getSize());
+            result.put("size", stored.getSize());
             return R.ok(result);
         } catch (Exception e) {
             log.error("[Message] 文件上传失败: {}", e.getMessage(), e);

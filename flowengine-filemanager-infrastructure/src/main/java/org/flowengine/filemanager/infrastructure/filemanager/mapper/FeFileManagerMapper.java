@@ -505,4 +505,39 @@ public interface FeFileManagerMapper {
      * 20261115-chenweihua：P2-12 按用户容量排行（前 N）
      */
     java.util.List<java.util.Map<String, Object>> selectCapacityByUser(@Param("limit") int limit);
+
+    // ==================== 20261123 统一上传入口临时态 ====================
+
+    /**
+     * 20261123-chenweihua：把统一入口上传的文件标记为临时态（temp=1）。
+     * 只认 id，避免按 href 更新时误伤同名的历史行。
+     */
+    @org.apache.ibatis.annotations.Update("""
+        UPDATE fe_file_manager SET temp = 1 WHERE id = #{id}
+        """)
+    int markTempById(@Param("id") Long id);
+
+    /**
+     * 20261123-chenweihua：业务登记成功后退出临时态（temp=0）。
+     * 入参是同一路径的两种写法（带前导斜杠 / 不带），一次更新覆盖调用方的口径差异。
+     */
+    @org.apache.ibatis.annotations.Update("""
+        UPDATE fe_file_manager
+        SET temp = 0
+        WHERE temp = 1 AND del_flag = '0' AND file_href IN (#{hrefA}, #{hrefB})
+        """)
+    int markReferencedByHref(@Param("hrefA") String hrefA, @Param("hrefB") String hrefB);
+
+    /**
+     * 20261123-chenweihua：取出到期未登记的临时态文件，供定时任务删除物理文件 + 回收台账行。
+     * 带 del_flag 过滤：已被逻辑删除的行不再参与回收，避免重复命中。
+     */
+    @org.apache.ibatis.annotations.Select("""
+        SELECT * FROM fe_file_manager
+        WHERE temp = 1 AND del_flag = '0' AND create_time < #{before}
+        ORDER BY id ASC
+        LIMIT #{limit}
+        """)
+    java.util.List<FeFileManagerPO> selectExpiredTemp(@Param("before") java.time.LocalDateTime before,
+                                                     @Param("limit") int limit);
 }

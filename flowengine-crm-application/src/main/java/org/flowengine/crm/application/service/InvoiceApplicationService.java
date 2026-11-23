@@ -98,6 +98,7 @@ public class InvoiceApplicationService {
         invoice.setOwnerName(StringUtils.isNotBlank(cmd.getOwnerName())
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         invoice.setRemark(cmd.getRemark());
+        invoice.setRemarkInfo(cmd.getRemarkInfo());
         invoice.setDelFlag("0");
         // 20261030-chenweihua（BP-11）：归属部门与订单归属人取自所属订单（与历史回填口径一致）
         FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
@@ -159,6 +160,10 @@ public class InvoiceApplicationService {
         }
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
+        }
+        // 20261123-chenweihua：备注信息是列表里的独立列（与「票据内容」remark 并列），允许清空
+        if (cmd.getRemarkInfo() != null) {
+            exist.setRemarkInfo(cmd.getRemarkInfo());
         }
         invoiceRepository.update(exist);
     }

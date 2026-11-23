@@ -84,6 +84,12 @@ public class FlowEngineFileUploadUtils {
     public static final String MODULE_NOTE = "note";
     /** 通用/其他 */
     public static final String MODULE_COMMON = "common";
+    /** 合同附件（与 FileStorageUtils.MODULE_CONTRACT 同目录） */
+    public static final String MODULE_CONTRACT = FileStorageUtils.MODULE_CONTRACT;
+    /** CRM 附件（与 FileStorageUtils.MODULE_CRM 同目录） */
+    public static final String MODULE_CRM = FileStorageUtils.MODULE_CRM;
+    /** 新闻采集（与 FileStorageUtils.MODULE_NEWSCOLLECT 同目录，历史别名 news 自动映射过来） */
+    public static final String MODULE_NEWSCOLLECT = FileStorageUtils.MODULE_NEWSCOLLECT;
 
     // ==================== 日期格式 ====================
     private static final DateTimeFormatter YEAR_MONTH_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM");
@@ -233,9 +239,11 @@ public class FlowEngineFileUploadUtils {
         validateFile(file);
         // 20260729-安全加固：防止 module 被传入用户控制的值，导致任意目录写。
         // 必须在工具类入口校验，前端任何传给 /flowengine/file/upload?module=xxx 的请求都会被拒绝。
-        validateModule(module);
+        // 20261123-chenweihua：白名单收敛到 FileStorageUtils（全仓唯一一份），
+        // 这里拿归一后的模块名落盘，历史别名（news）自动映射到现行目录。
+        String resolvedModule = validateModule(module);
         validateYearMonth(yearMonth);
-        return doUpload(file, module, yearMonth);
+        return doUpload(file, resolvedModule, yearMonth);
     }
 
     /**
@@ -264,7 +272,7 @@ public class FlowEngineFileUploadUtils {
             throw new ServiceException("文件不存在或不是有效文件");
         }
         // 20260729-安全加固：与 MultipartFile 版本一致校验 module
-        validateModule(module);
+        String resolvedModule = validateModule(module);
         validateYearMonth(yearMonth);
         try {
             // 验证文件大小
@@ -274,7 +282,7 @@ public class FlowEngineFileUploadUtils {
             // 验证文件类型
             validateFileExtension(file.getName());
             // 执行上传
-            return doUpload(file, module, yearMonth);
+            return doUpload(file, resolvedModule, yearMonth);
         } catch (ServiceException e) {
             throw e;
         } catch (Exception e) {
@@ -504,10 +512,12 @@ public class FlowEngineFileUploadUtils {
      * 20260729-新增：校验 module 参数。
      * 要求：
      *   1. 非空。
-     *   2. 必须在本工具类声明的 MODULE_* 常量白名单内（common、workflow、form 等）。
+     *   2. 必须在模块白名单内（白名单唯一来源是 {@link FileStorageUtils}，本类不再自己维护一份）。
      *   3. 仅允许 [a-z0-9_-]，禁止 .. 、/ 、\ 等路径分隔符和特殊字符，防止任意目录写。
+     *
+     * @return 归一后的模块目录名（历史别名会被映射到现行目录）
      */
-    private static void validateModule(String module) {
+    private static String validateModule(String module) {
         if (module == null || module.isEmpty()) {
             throw new ServiceException("module 参数不能为空");
         }
@@ -519,10 +529,12 @@ public class FlowEngineFileUploadUtils {
         if (!module.matches("[a-zA-Z0-9_-]+")) {
             throw new ServiceException("module 参数含非法字符（只允许字母/数字/下划线/中划线）: " + module);
         }
-        // 业务白名单：必须等于声明的 MODLE_* 之一
-        if (!ALLOWED_MODULES.contains(module)) {
-            throw new ServiceException("module 参数未注册: " + module + "（仅允许: " + ALLOWED_MODULES + "）");
+        // 业务白名单：统一由 FileStorageUtils 判定，别名（如 news）在此归一
+        String resolved = FileStorageUtils.normalizeModule(module);
+        if (resolved == null) {
+            throw new ServiceException("module 参数未注册: " + module);
         }
+        return resolved;
     }
 
     /**
@@ -536,38 +548,6 @@ public class FlowEngineFileUploadUtils {
             throw new ServiceException("yearMonth 参数格式错误（应为 yyyy-MM）: " + yearMonth);
         }
     }
-
-    /**
-     * 20260729-新增：所有合法 module 名称集合。务必与顶部模块常量区保持一致。
-     */
-    private static final java.util.Set<String> ALLOWED_MODULES = java.util.Set.of(
-        "common",
-        "workflow",
-        "filemanager",
-        "avatar",
-        "pdf",
-        "carousel",
-        "im",
-        "form",
-        "onlineform",
-        "community",
-        "personnel",
-        "app",
-        "wiki",
-        "meeting",
-        "oaproject",
-        "ebook",
-        "news",
-        "questionnaire",
-        "vote",
-        "home",
-        "panel",
-        "report",
-        "library",
-        "attendance",
-        "cms",
-        "note"
-    );
 
     /**
      * 验证文件扩展名

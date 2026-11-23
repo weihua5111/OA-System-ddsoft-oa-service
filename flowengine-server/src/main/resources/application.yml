@@ -652,6 +652,25 @@ tenant:
     - sys_monitor_config
 
 flowengine:
+  # ── 演示模式（全局只读）─────────────────────────────────────────────
+  # 20261123-chenweihua：演示站对外展示时，任何人都不能改数据，但读接口必须照常可用。
+  # 判定不在 HTTP 方法上做（本仓 POST 里混着大量查询，一律拦会把列表页、预览页打成空白），
+  # 而是下沉到 SQL 语义层：MyBatis Executor + JdbcTemplate 各自拦写语句，
+  # 另有一个 Servlet Filter 兜住「不写库、先写盘 / 绕开 Mapper」的入口。
+  #
+  # 【关闭时】enabled=false（默认）三个守卫各一次布尔判断就返回，不解析 SQL、不查白名单，
+  #   行为与改动前完全一致；本段配置存在与否都不影响现有功能。
+  # 【开启方式】生产只需注入环境变量，不改文件：
+  #   DEMO_MODE_ENABLED=true            # 打开
+  #   DEMO_MODE_LOG_ONLY=true           # 首日建议：只记录不拦截，用日志补齐白名单后再改 false
+  #
+  # 【白名单】系统内部记录表：不放行登录日志，演示账号连登录都进不去（登录要写 sys_logininfor）；
+  #   不放行监控与访问日志，列表页会因为这些旁路写失败而 500。业务表一律不在此列（默认全拦）。
+  demo-mode:
+    enabled: ${DEMO_MODE_ENABLED:false}
+    log-only: ${DEMO_MODE_LOG_ONLY:false}
+    allow-tables: ${DEMO_MODE_ALLOW_TABLES:sys_logininfor,sys_oper_log,sys_menu_access_log,sys_slow_log,sys_slow_page,sys_monitor_alert,sys_monitor_cleanup_history}
+    message: ${DEMO_MODE_MESSAGE:演示环境已开启只读模式，禁止新增、修改、删除数据}
   # ── Teable 多维表格集成 ─────────────────────────────────────────────
   # 20261113-chenweihua：API key 只存服务端（env TEABLE_API_KEY 注入），前端不持有。
   # api-key 无默认值：未配置时代理 fail-closed 拒绝转发。api-url 指向 Teable nest

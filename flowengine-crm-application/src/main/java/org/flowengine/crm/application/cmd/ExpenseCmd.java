@@ -21,6 +21,17 @@ public class ExpenseCmd {
     /** 费用单号 */
     private String expenseNo;
 
+    /**
+     * 费用名称（原型列表默认列）。
+     *
+     * <p>20261123-chenweihua：实体与表都有这一列，Cmd 却没收 —— 表单填了也进不了库，
+     * 列表里「费用名称」永远显示「—」。
+     */
+    private String expenseName;
+
+    /** 费用描述（与备注并列的明细说明） */
+    private String description;
+
     /** 客户 id */
     private Long customerId;
 

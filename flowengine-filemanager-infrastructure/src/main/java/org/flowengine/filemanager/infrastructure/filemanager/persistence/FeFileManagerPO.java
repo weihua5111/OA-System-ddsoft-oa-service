@@ -113,6 +113,12 @@ public class FeFileManagerPO implements Serializable {
     /** ✅ 20260910-文件存在状态检查时间 */
     private LocalDateTime fileExistsCheckTime;
 
+    /**
+     * 20261123-chenweihua-临时态：1=统一入口已上传但未被任何业务登记，72h 后由定时任务回收；
+     * 0=已确认（业务登记成功）或历史数据。
+     */
+    private Integer temp;
+
     private String createBy;
 
     private LocalDateTime createTime;
@@ -260,6 +266,10 @@ public class FeFileManagerPO implements Serializable {
     /** ✅ 20260910-文件存在状态检查时间 */
     public LocalDateTime getFileExistsCheckTime() { return fileExistsCheckTime; }
     public void setFileExistsCheckTime(LocalDateTime fileExistsCheckTime) { this.fileExistsCheckTime = fileExistsCheckTime; }
+
+    /** 20261123-chenweihua-临时态标记（1=待业务登记） */
+    public Integer getTemp() { return temp; }
+    public void setTemp(Integer temp) { this.temp = temp; }
 
     public String getCreateBy() { return createBy; }
     public void setCreateBy(String createBy) { this.createBy = createBy; }

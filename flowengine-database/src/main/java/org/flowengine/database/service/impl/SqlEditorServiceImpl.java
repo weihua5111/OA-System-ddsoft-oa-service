@@ -921,7 +921,8 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                 connection.getQueryTimeout() != null ? connection.getQueryTimeout() : 30000
         );
 
-        return new JdbcTemplate(dataSource);
+        // 20261123-chenweihua：SQL 工作台直接改外部库，绕过 MyBatis 插件链，故走受演示模式守卫的实例
+        return org.flowengine.common.mybatis.demo.DemoModeJdbcTemplate.wrap(dataSource);
     }
 
     /**

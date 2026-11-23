@@ -40,6 +40,28 @@ public class OrderQuery {
     /** 付款状态 */
     private String payStatus;
 
+    /**
+     * 执行（发货）状态：undelivered / delivering / delivered。
+     *
+     * <p>20261123-chenweihua：订单列表筛选条「执行状态」发的是 deliveryStatus，
+     * 但查询条件里一直没有这个字段 —— Spring 绑定不会因为多一个未知参数报错，
+     * 结果是「选了执行状态，列表纹丝不动」，看起来像筛选坏了。
+     */
+    private String deliveryStatus;
+
+    /**
+     * 创建时间起 / 止（含，按天）。
+     *
+     * <p>20261123-chenweihua：列表页有两个日期筛选位 ——「签单日期」与「创建时间」，
+     * 前者是业务日期 order_date，后者是录入时间 create_time。
+     * 原先两处都往 dateStart/dateEnd 上塞，后端又只认 order_date，
+     * 于是「按创建时间筛」实际筛成了签单日期。这里给创建时间单独一对字段。
+     */
+    private LocalDate createTimeStart;
+
+    /** 创建时间止（含，按天） */
+    private LocalDate createTimeEnd;
+
     /** 所属客户 */
     private Long customerId;
 

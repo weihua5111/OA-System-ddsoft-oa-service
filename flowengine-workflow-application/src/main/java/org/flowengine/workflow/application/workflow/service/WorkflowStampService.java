@@ -10,6 +10,7 @@ import org.flowengine.workflow.application.workflow.dto.StampUsageDTO;
 import org.flowengine.workflow.application.workflow.dto.WorkflowStampDTO;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.FileStorageUtils;
+import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FlowEngineFileUploadUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
@@ -156,21 +157,24 @@ public class WorkflowStampService {
      * 原实现把请求参数直接写进 {@code stamp.setUserId(userId)}，
      * 任意登录用户可冒名在他人名下创建印章（并可配合 {@code isDefault} 影响他人默认章）。
      */
-    public Long upload(MultipartFile file, String stampName, String stampType, Long userId) throws IOException {
+    public Long upload(String fileHref, String stampName, String stampType, Long userId) {
         Long current = currentUserIdOrThrow();
-        log.info("Upload stamp: stampName={}, stampType={}, operator={} (入参 userId={} 已忽略)",
-                stampName, stampType, current, userId);
+        log.info("Register stamp: stampName={}, stampType={}, operator={} (入参 userId={} 已忽略), href={}",
+                stampName, stampType, current, userId, fileHref);
 
-        // 事务外：20260729-对齐 doc/FILE_UPLOAD_GUIDE.md：走 FlowEngineFileUploadUtils 统一工具类。
-        // 原实现用 FileStorageUtils 自己 transferTo，文件名生成规则、文件名校验、url 生成等都和统一工具类不一致。
-        FlowEngineFileUploadUtils.FileUploadResult uploadResult =
-            FlowEngineFileUploadUtils.upload(file, FlowEngineFileUploadUtils.MODULE_WORKFLOW);
+        // 20261123-chenweihua：印章图片字节由统一入口 /admin/file_upload/direct 写盘，
+        // 本方法只校验 fileHref 归属（workflow 模块、后缀为图片）并登记到 workflow_stamp。
+        String stampPath = FileStorageUtils.requireValidHref(fileHref, FileStorageUtils.MODULE_WORKFLOW);
+        String suffix = FileSecurityValidator.extractSuffix(stampPath);
+        if (!STAMP_ALLOWED_EXTENSIONS.contains(suffix)) {
+            throw new ServiceException("印章仅支持图片格式: " + STAMP_ALLOWED_EXTENSIONS + "，收到: ." + suffix);
+        }
 
         return new TransactionTemplate(transactionManager).execute(status -> {
             WorkflowStamp stamp = new WorkflowStamp();
             stamp.setUserId(current);
             stamp.setStampName(stampName);
-            stamp.setStampPath(uploadResult.getRelativePath());
+            stamp.setStampPath(stampPath);
             stamp.setStampType(stampType);
             stamp.setIsDefault(false);
             stamp.setWidth(100);
@@ -181,6 +185,13 @@ public class WorkflowStampService {
             return stampRepository.insertAndReturn(stamp).getId();
         });
     }
+
+    /**
+     * 印章允许的扩展名白名单。
+     * 印章目录在匿名可读静态映射下，svg/html 属同源脚本载体，必须排除。
+     */
+    private static final java.util.Set<String> STAMP_ALLOWED_EXTENSIONS =
+            java.util.Set.of("png", "jpg", "jpeg", "webp", "bmp");
 
     /**
      * Update stamp

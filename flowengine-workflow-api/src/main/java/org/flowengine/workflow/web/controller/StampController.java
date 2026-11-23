@@ -129,58 +129,11 @@ public class StampController {
         return R.ok(id);
     }
 
-    /**
-     * 上传印章图片
-     */
-    @PostMapping("/upload")
-    @RateLimiter(name = "workflowStampLimiter")
-    @Operation(summary = "上传印章图片", description = "上传印章图片并创建印章记录")
-    @SaCheckPermission("workflow:stamp:edit")
-    public R<Long> uploadStamp(
-            @RequestParam("name") String name,
-            @RequestParam("type") String type,
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "isDefault", required = false, defaultValue = "false") Boolean isDefault,
-            @RequestParam(value = "width", required = false) Integer width,
-            @RequestParam(value = "height", required = false) Integer height) {
-        try {
-            long start = System.currentTimeMillis();
-
-            String originalFilename = file.getOriginalFilename();
-            if (originalFilename == null || originalFilename.isBlank()) {
-                return R.fail("文件名不能为空");
-            }
-            String relativePath = "stamps/" + System.currentTimeMillis() + "_" + originalFilename;
-            // 走统一OSS上传服务，禁止“模拟上传路径”导致的假可用。
-            String stampPath = ossUploadService.upload(file.getBytes(), relativePath, originalFilename);
-
-            Long userId = 1L; // 从上下文获取当前用户ID
-
-            // 校验名称是否已存在
-            if (stampApplicationService.checkStampNameExists(userId, name, null)) {
-                return R.fail("印章名称已存在");
-            }
-
-            Long stampId = stampApplicationService.createStamp(
-                    StampApplicationService.StampCreateRequest.builder()
-                            .userId(userId)
-                            .stampName(name)
-                            .stampPath(stampPath)
-                            .stampType(type)
-                            .isDefault(isDefault)
-                            .width(width)
-                            .height(height)
-                            .build()
-            );
-
-            log.info("[Performance] StampUpload API, cost={}ms", System.currentTimeMillis() - start);
-            return R.ok(stampId);
-
-        } catch (Exception e) {
-            log.error("印章上传失败", e);
-            return R.fail(500, "印章上传失败: " + e.getMessage());
-        }
-    }
+    // 20261123-chenweihua：原 {@code POST /workflow/stamp/v2/upload} 已删除。
+    // 删除依据：三个前端仓调用次数均为 0；且它把落盘路径交给调用方拼（"stamps/..."），
+    // 绕过模块白名单，是统一上传规则里明确禁止的写法。
+    // 印章上传保留 {@code POST /workflow/stamp/upload}（WorkflowStampController，走 FlowEngineFileUploadUtils），
+    // 后续按《文件上传统一治理方案》§3 改为"先统一入口上传、再登记印章记录"。
 
     /**
      * 更新印章

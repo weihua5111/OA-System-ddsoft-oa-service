@@ -69,33 +69,23 @@ public class ImVoiceMessageServiceImpl implements ImVoiceMessageService {
             throw new IllegalArgumentException("不支持的语音格式: " + suffix + "，允许: " + VOICE_EXTENSIONS);
         }
 
-        String basePath = FileStorageUtils.getBasePath();
-        if (basePath == null || basePath.isBlank()) {
-            throw new IllegalStateException("文件存储根目录未初始化");
-        }
-        String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM"));
-        Path dir = Paths.get(basePath, "im", dateDir);
+        // 20261123-chenweihua：落盘统一走 FileStorageUtils.save（目录 im/{yyyy-MM}、UUID_nano 命名、
+        // 路径穿越收口与全站其它上传共用一套），不再在本服务里手写 mkdirs + transferTo。
+        FileStorageUtils.StoredFile stored;
         try {
-            Files.createDirectories(dir);
-            String savedName = UUID.randomUUID().toString().replace("-", "")
-                    + "_" + System.nanoTime()
-                    + "." + suffix;
-            Path dest = dir.resolve(savedName);
-            file.transferTo(dest.toFile());
-
-            String url = "/im/" + dateDir + "/" + savedName;
-            JSONObject result = new JSONObject();
-            result.put("url", url);
-            result.put("name", originalName.startsWith("voice_") ? originalName : "voice_" + System.currentTimeMillis() + "." + suffix);
-            result.put("size", file.getSize());
-            log.info("[Voice] 上传成功: url={}, size={}", url, file.getSize());
-            return result;
+            stored = FileStorageUtils.save(file, FileStorageUtils.MODULE_IM);
         } catch (IllegalArgumentException e) {
             throw e;
         } catch (Exception e) {
             log.error("[Voice] 上传失败: {}", e.getMessage(), e);
             throw new IllegalStateException("语音上传失败: " + e.getMessage(), e);
         }
+        JSONObject result = new JSONObject();
+        result.put("url", stored.getUrl());
+        result.put("name", originalName.startsWith("voice_") ? originalName : "voice_" + System.currentTimeMillis() + "." + (stored.getSuffix().isEmpty() ? "webm" : stored.getSuffix()));
+        result.put("size", stored.getSize());
+        log.info("[Voice] 上传成功: url={}, size={}", stored.getUrl(), stored.getSize());
+        return result;
     }
 
     @Override

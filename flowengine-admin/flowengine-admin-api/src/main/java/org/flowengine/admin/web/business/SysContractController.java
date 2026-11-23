@@ -183,9 +183,10 @@ public class SysContractController {
      */
     @SaCheckPermission("oa:contract:add")
     @PostMapping("/file/upload")
-    public R<SysContractUploadVo> uploadFile(@RequestParam("file") MultipartFile file,
+    public R<SysContractUploadVo> uploadFile(@RequestParam String fileName,
+                                             @RequestParam String fileHref,
                                              @RequestParam(required = false) Long contractId) {
-        return R.ok(contractService.uploadFile(file, contractId));
+        return R.ok(contractService.registerFile(fileName, fileHref, contractId));
     }
 
     /** 删除附件记录（前端对未保存的临时附件也会调用，服务端查不到即静默成功） */

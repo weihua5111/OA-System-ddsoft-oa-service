@@ -140,6 +140,9 @@ public class RefundApplicationService {
         refund.setOwnerName(StringUtils.isNotBlank(cmd.getOwnerName())
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         refund.setRemark(cmd.getRemark());
+        refund.setMethod(cmd.getMethod());
+        refund.setContactName(cmd.getContactName());
+        refund.setDescription(cmd.getDescription());
         refund.setDelFlag("0");
         // 20261030-chenweihua（BP-11）：归属部门取所属订单的部门（与历史回填口径一致）
         FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
@@ -191,6 +194,16 @@ public class RefundApplicationService {
         }
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
+        }
+        // 20261123-chenweihua：退款方式 / 联系人 / 退款描述是列表里的三列，Cmd 补齐后允许清空
+        if (cmd.getMethod() != null) {
+            exist.setMethod(cmd.getMethod());
+        }
+        if (cmd.getContactName() != null) {
+            exist.setContactName(cmd.getContactName());
+        }
+        if (cmd.getDescription() != null) {
+            exist.setDescription(cmd.getDescription());
         }
         refundRepository.update(exist);
     }

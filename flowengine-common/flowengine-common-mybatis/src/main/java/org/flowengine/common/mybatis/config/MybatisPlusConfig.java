@@ -21,13 +21,18 @@ import org.flowengine.common.mybatis.handler.JsonStringListTypeHandler;
 import org.flowengine.common.mybatis.handler.MybatisExceptionHandler;
 import org.flowengine.common.mybatis.handler.PlusPostInitTableInfoHandler;
 import org.flowengine.common.mybatis.interceptor.PlusDataPermissionInterceptor;
+import org.flowengine.common.core.demo.DemoModeGuard;
+import org.flowengine.common.mybatis.demo.DemoModeJdbcTemplatePostProcessor;
+import org.flowengine.common.mybatis.demo.DemoWriteGuardInterceptor;
 import org.flowengine.common.mybatis.slow.SlowSqlInterceptor;
 import org.flowengine.common.mybatis.slow.SlowSqlStatementInterceptor;
 import org.flowengine.common.mybatis.namegenerator.FullyQualifiedBeanNameGenerator;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanDefinition;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -120,7 +125,8 @@ public class MybatisPlusConfig {
      */
     @Bean
     public SqlSessionFactory sqlSessionFactory(DataSource dataSource, IdentifierGenerator identifierGenerator,
-            org.springframework.beans.factory.ObjectProvider<MetaObjectHandler> metaObjectHandlerProvider) throws Exception {
+            org.springframework.beans.factory.ObjectProvider<MetaObjectHandler> metaObjectHandlerProvider,
+            ObjectProvider<DemoModeGuard> demoModeGuardProvider) throws Exception {
         SqlSessionFactoryBean factoryBean = new SqlSessionFactoryBean();
         factoryBean.setDataSource(dataSource);
 
@@ -134,7 +140,18 @@ public class MybatisPlusConfig {
         // 只记耗时不改 SQL —— 与分页/租户插件同处 Executor 层，属纯旁路观测。
         // 20261118-chenweihua：StatementHandler 层只计 JDBC 语句本身的执行耗时，
         // Executor 层再以此为准，避免把拿连接/线程调度算成「SQL 慢」。
-        factoryBean.setPlugins(mybatisPlusInterceptor(), new SlowSqlInterceptor(), new SlowSqlStatementInterceptor());
+        //
+        // 20261123-chenweihua：演示模式写拦截挂在 Executor 层，与 MP 插件链并列。
+        // 用 ObjectProvider 而不是强制依赖：单测/窄上下文里没有 DemoModeGuard Bean 时保持原行为，
+        // 真实应用里该 Bean 由 common-core 的 @Component 扫描注册。
+        DemoModeGuard demoModeGuard = demoModeGuardProvider.getIfAvailable();
+        if (demoModeGuard == null) {
+            log.warn("[DemoMode] 未装配 DemoModeGuard Bean，演示模式写拦截不生效");
+            factoryBean.setPlugins(mybatisPlusInterceptor(), new SlowSqlInterceptor(), new SlowSqlStatementInterceptor());
+        } else {
+            factoryBean.setPlugins(mybatisPlusInterceptor(), new SlowSqlInterceptor(),
+                    new SlowSqlStatementInterceptor(), new DemoWriteGuardInterceptor(demoModeGuard));
+        }
 
         // 注册 Mapper XML 文件位置
         factoryBean.setMapperLocations(resolveMapperLocations());
@@ -330,6 +347,18 @@ public class MybatisPlusConfig {
     @Bean
     public MetaObjectHandler metaObjectHandler() {
         return new InjectionMetaObjectHandler();
+    }
+
+    /**
+     * 把容器里所有 JdbcTemplate（含 {@code @Bean("auditJdbcTemplate")} 这类额外实例）
+     * 换成受演示模式守卫的版本，业务代码零改动。
+     *
+     * <p>20261123-chenweihua：必须是 static——后处理器要在其它 Bean 初始化之前注册，
+     * 否则它自己的 Bean 跟本配置类创建的 Bean 都会漏掉。
+     */
+    @Bean
+    public static BeanPostProcessor demoModeJdbcTemplatePostProcessor() {
+        return new DemoModeJdbcTemplatePostProcessor();
     }
 
     @Bean

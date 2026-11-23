@@ -28,6 +28,12 @@ public class SysIconController {
 
     private final SysIconService iconService;
 
+    /**
+     * 20261123-chenweihua：文件"业务确认"标记端口（可选注入，缺失时跳过确认不影响主流程）。
+     */
+    private final org.springframework.beans.factory.ObjectProvider<
+            org.flowengine.common.core.file.FileReferenceMarker> fileReferenceMarker;
+
     @SaCheckPermission("system:icon:list")
     @GetMapping("/list")
     public R<List<SysIcon>> list() {
@@ -95,15 +101,18 @@ public class SysIconController {
 
     @SaCheckPermission("system:icon:add")
     @PostMapping("/upload")
-    public R<Long> uploadIcon(@RequestParam("file") MultipartFile file,
+    public R<Long> uploadIcon(@RequestParam String fileName,
+                             @RequestParam String fileHref,
                              @RequestParam(required = false) String category) {
         try {
-            SysIcon icon = iconService.uploadIcon(file, LoginHelper.getUserId(),
+            SysIcon icon = iconService.registerIcon(fileName, fileHref, LoginHelper.getUserId(),
                 LoginHelper.getUsername(), category);
+            // 业务登记成功 → 该文件退出临时态，避免被 72h 回收任务清理
+            fileReferenceMarker.ifAvailable(marker -> marker.markReferenced(fileHref));
             return R.ok(icon.getId());
         } catch (Exception e) {
-            log.error("上传图标失败", e);
-            return R.fail("上传失败: " + e.getMessage());
+            log.error("登记图标失败", e);
+            return R.fail("登记失败: " + e.getMessage());
         }
     }
 

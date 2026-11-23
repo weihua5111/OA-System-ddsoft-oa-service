@@ -82,6 +82,8 @@ public class ExpenseApplicationService {
         validateForCreate(cmd);
         FeCrmExpense expense = new FeCrmExpense();
         expense.setExpenseNo(cmd.getExpenseNo());
+        expense.setExpenseName(cmd.getExpenseName());
+        expense.setDescription(cmd.getDescription());
         expense.setCustomerId(cmd.getCustomerId());
         expense.setCustomerName(cmd.getCustomerName());
         expense.setOpportunityId(cmd.getOpportunityId());
@@ -120,6 +122,13 @@ public class ExpenseApplicationService {
         }
         if (StringUtils.isNotBlank(cmd.getExpenseNo())) {
             exist.setExpenseNo(cmd.getExpenseNo());
+        }
+        // 费用名称 / 描述允许清空：前端传 '' 表示用户把已填内容删掉了，不能当成「没传」跳过
+        if (cmd.getExpenseName() != null) {
+            exist.setExpenseName(cmd.getExpenseName());
+        }
+        if (cmd.getDescription() != null) {
+            exist.setDescription(cmd.getDescription());
         }
         if (cmd.getCustomerId() != null) {
             exist.setCustomerId(cmd.getCustomerId());

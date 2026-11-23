@@ -49,16 +49,16 @@ public class WorkflowStampController {
     @Operation(summary = "上传印章", description = "上传新的印章图片")
     @SaCheckPermission("workflow:stamp:edit")
     public R<Long> upload(
-            @Parameter(description = "印章图片") @RequestParam("file") MultipartFile file,
+            @Parameter(description = "统一上传入口返回的 fileHref（印章图片）") @RequestParam("fileHref") String fileHref,
             @Parameter(description = "印章名称") @RequestParam("stampName") String stampName,
             @Parameter(description = "印章类型") @RequestParam(value = "stampType", defaultValue = "PERSONAL") String stampType,
-            @Parameter(description = "用户ID") @RequestParam Long userId) {
+            @Parameter(description = "用户ID（服务端忽略，只认登录态）") @RequestParam(required = false) Long userId) {
         try {
-            Long stampId = stampService.upload(file, stampName, stampType, userId);
+            Long stampId = stampService.upload(fileHref, stampName, stampType, userId);
             return R.ok(stampId);
-        } catch (IOException e) {
-            log.error("上传印章失败", e);
-            return R.fail("上传失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("登记印章失败", e);
+            return R.fail("登记失败: " + e.getMessage());
         }
     }
 

@@ -116,7 +116,7 @@ public class Task extends AggregateRoot<Task> {
         if ("DOING".equals(toCode) && this.actualStart == null) {
             this.actualStart = now;
         }
-        updateAggregate(String.valueOf(operatorId));
+        touch(operatorId);
         registerEvent(new TaskStatusChangedEvent(getId(), from, toCode, operatorId, getVersion()));
     }
 
@@ -129,7 +129,7 @@ public class Task extends AggregateRoot<Task> {
         }
         Long previous = this.ownerId;
         this.ownerId = newOwnerId;
-        updateAggregate(String.valueOf(operatorId));
+        touch(operatorId);
         registerEvent(new TaskAssignedEvent(getId(), previous, newOwnerId, operatorId, getVersion()));
     }
 
@@ -141,7 +141,7 @@ public class Task extends AggregateRoot<Task> {
             throw new IllegalArgumentException("当前进度模式为 " + progressMode + "，不允许手工填报");
         }
         setProgressChecked(value);
-        updateAggregate(String.valueOf(operatorId));
+        touch(operatorId);
     }
 
     /**
@@ -212,6 +212,17 @@ public class Task extends AggregateRoot<Task> {
         markDeleted(String.valueOf(operatorId));
         this.deleteBy = operatorId;
         this.deleteTime = LocalDateTime.now();
+    }
+
+    /**
+     * 20261116-chenweihua：只更新审计时间/人，不动 version。
+     * 基类 updateAggregate 会 version++，与 MyBatis-Plus @Version 拦截器的自增叠加，
+     * 导致 WHERE version 用已+1 的值匹配库中旧值，更新恒 0 行（运行时实测踩到）。
+     * 版本号统一由基础设施层 @Version 承载。
+     */
+    private void touch(Long operatorId) {
+        setUpdateTime(java.time.LocalDateTime.now());
+        setUpdateBy(String.valueOf(operatorId));
     }
 
     private void setProgressChecked(int value) {

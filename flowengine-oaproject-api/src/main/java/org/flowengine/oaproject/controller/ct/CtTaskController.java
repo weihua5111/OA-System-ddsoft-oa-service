@@ -80,7 +80,7 @@ public class CtTaskController {
     @PostMapping("/task/create")
     @SaCheckPermission("ct:task:add")
     public R<String> create(@RequestBody TaskCreateCmd cmd) {
-        return R.ok(String.valueOf(commandService.create(cmd)));
+        return R.ok("创建成功", String.valueOf(commandService.create(cmd)));
     }
 
     @PutMapping("/task/update")
@@ -101,7 +101,7 @@ public class CtTaskController {
     @SaCheckPermission("ct:task:add")
     public R<String> copy(@PathVariable String id) {
         Long taskId = parseId(id);
-        return taskId == null ? R.fail("ID格式错误") : R.ok(String.valueOf(commandService.copy(taskId)));
+        return taskId == null ? R.fail("ID格式错误") : R.ok("复制成功", String.valueOf(commandService.copy(taskId)));
     }
 
     @PutMapping("/task/assign/{id}")
@@ -195,7 +195,7 @@ public class CtTaskController {
         if (t == null || target == null) {
             return R.fail("ID格式错误");
         }
-        return R.ok(String.valueOf(structureService.addDependency(t, target, depType, lagDays)));
+        return R.ok("添加成功", String.valueOf(structureService.addDependency(t, target, depType, lagDays)));
     }
 
     @DeleteMapping("/task/dependency/{id}")

@@ -168,8 +168,14 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
                 .eq(query.getOpportunityId() != null, FeCrmOrderPO::getOpportunityId, query.getOpportunityId())
                 .eq(StringUtils.isNotBlank(query.getOrderStatus()), FeCrmOrderPO::getOrderStatus, query.getOrderStatus())
                 .eq(StringUtils.isNotBlank(query.getPayStatus()), FeCrmOrderPO::getPayStatus, query.getPayStatus())
+                .eq(StringUtils.isNotBlank(query.getDeliveryStatus()), FeCrmOrderPO::getDeliveryStatus, query.getDeliveryStatus())
                 .ge(query.getDateStart() != null, FeCrmOrderPO::getOrderDate, query.getDateStart())
                 .le(query.getDateEnd() != null, FeCrmOrderPO::getOrderDate, query.getDateEnd())
+                // 创建时间单独一对字段：dateStart/dateEnd 是签单日期，混用会把「按创建时间筛」筛成签单日期
+                .ge(query.getCreateTimeStart() != null, FeCrmOrderPO::getCreateTime,
+                        query.getCreateTimeStart() == null ? null : query.getCreateTimeStart().atStartOfDay())
+                .le(query.getCreateTimeEnd() != null, FeCrmOrderPO::getCreateTime,
+                        query.getCreateTimeEnd() == null ? null : query.getCreateTimeEnd().atTime(23, 59, 59))
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w.like(FeCrmOrderPO::getOrderNo, query.getKeyword())
                         .or().like(FeCrmOrderPO::getOrderName, query.getKeyword())
                         .or().like(FeCrmOrderPO::getCustomerName, query.getKeyword()));

@@ -281,7 +281,8 @@ public class CsvImportService {
                 connection.getConnectionTimeout() != null ? connection.getConnectionTimeout() : 30000,
                 connection.getQueryTimeout() != null ? connection.getQueryTimeout() : 30000
         );
-        return new JdbcTemplate(dataSource);
+        // 20261123-chenweihua：CSV 导入是外部库的批量写，绕过 MyBatis 插件链，故走受演示模式守卫的实例
+        return org.flowengine.common.mybatis.demo.DemoModeJdbcTemplate.wrap(dataSource);
     }
 
     private String getDriverClassName(String type) {

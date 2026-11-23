@@ -59,4 +59,11 @@ public class InvoiceCmd {
 
     /** 备注 */
     private String remark;
+
+    /**
+     * 备注信息（原型列表里的独立列，与「票据内容」remark 并列）。
+     *
+     * <p>20261123-chenweihua：实体/表有列、Cmd 没收 —— 表单一填就会丢。
+     */
+    private String remarkInfo;
 }

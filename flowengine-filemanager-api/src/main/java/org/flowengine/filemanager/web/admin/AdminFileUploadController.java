@@ -8,6 +8,7 @@ import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
+import org.flowengine.filemanager.application.filemanager.service.FeFileTempStateService;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
@@ -52,15 +53,19 @@ public class AdminFileUploadController {
     private final FeFileAuthShareService authShareService;
     // 20261005-chenweihua：文件存储端口，上传落盘/预览/下载读取统一走存储抽象
     private final FileStorage fileStorage;
+    // 20261123-chenweihua：临时态维护（上传成功但业务未登记的文件 72h 后回收）
+    private final FeFileTempStateService tempStateService;
 
     public AdminFileUploadController(FeFileOperationService operationService,
                                      FeFileManagerMapper fileManagerMapper,
                                      FeFileAuthShareService authShareService,
-                                     FileStorage fileStorage) {
+                                     FileStorage fileStorage,
+                                     FeFileTempStateService tempStateService) {
         this.operationService = operationService;
         this.fileManagerMapper = fileManagerMapper;
         this.authShareService = authShareService;
         this.fileStorage = fileStorage;
+        this.tempStateService = tempStateService;
     }
 
     /**
@@ -131,6 +136,13 @@ public class AdminFileUploadController {
                 fileHref, savePath, parentIdLong, userId, userName
             );
 
+            // 20261123-chenweihua：没有 parentId 的属于"业务先传文件、随后再登记"的用法，
+            // 打临时态；72h 内没被业务登记就由定时任务回收，避免登记失败留下孤儿文件。
+            // 带 parentId 的是文件管理器里的正式落盘，直接视为已确认。
+            if (parentIdLong == null) {
+                tempStateService.markTemp(fileId);
+            }
+
             // 保持返回结构稳定，便于前端用最小改动对接。
             List<Map<String, Object>> result = new ArrayList<>();
             Map<String, Object> fileInfo = new HashMap<>();
@@ -139,6 +151,12 @@ public class AdminFileUploadController {
             fileInfo.put("fileSize", uploadFile.getSize());
             fileInfo.put("fileType", fileType);
             fileInfo.put("fileHref", fileHref);
+            // 20261123-chenweihua：老页面/老组件按 url、relativePath 取值，统一入口是唯一落盘方，
+            // 这里直接给出同一路径的三个别名，避免为了拿"url"再保留第二套上传端点。
+            fileInfo.put("url", fileHref);
+            fileInfo.put("relativePath", fileHref.startsWith("/") ? fileHref.substring(1) : fileHref);
+            fileInfo.put("name", originalFilename);
+            fileInfo.put("size", uploadFile.getSize());
             result.add(fileInfo);
 
             log.info("[Admin文件上传] 成功: filename={}, size={}, type={}, userId={}, savePath={}",
@@ -164,47 +182,18 @@ public class AdminFileUploadController {
     /**
      * 将请求的 {@code type} 校验并归一到合法模块标识。
      *
-     * <p>模块标识必须来自 {@link FileStorageUtils} 预定义常量，避免前端传任意字符串
+     * <p>模块标识必须来自 {@link FileStorageUtils} 的模块白名单，避免前端传任意字符串
      * （如 {@code ../../}、盘符）造成目录穿越或污染目录结构。未匹配时回退默认模块。</p>
+     *
+     * <p>20261123-chenweihua：判定逻辑收敛到 {@code FileStorageUtils.resolveModule}。
+     * 此前本方法手抄了一份白名单，和 {@code FlowEngineFileUploadUtils} 那份对不上
+     * （缺 contract/crm、新闻目录写成 news），同一个 type 在不同上传入口落盘目录不同。</p>
      *
      * @param type 前端传入的模块标识（可能为 normal 或空）
      * @return 合法模块标识
      */
     private String resolveModule(String type) {
-        if (type == null || type.isBlank()) {
-            return DEFAULT_MODULE;
-        }
-        String t = type.trim();
-        // 仅接受预定义业务/通用模块，白名单之外的（包括 "normal"）一律回退默认模块。
-        if (FileStorageUtils.MODULE_FILEMANAGER.equals(t)
-                || FileStorageUtils.MODULE_WORKFLOW.equals(t)
-                || FileStorageUtils.MODULE_AVATAR.equals(t)
-                || FileStorageUtils.MODULE_PDF.equals(t)
-                || FileStorageUtils.MODULE_CAROUSEL.equals(t)
-                || FileStorageUtils.MODULE_IM.equals(t)
-                || FileStorageUtils.MODULE_FORM.equals(t)
-                || FileStorageUtils.MODULE_ONLINEFORM.equals(t)
-                || FileStorageUtils.MODULE_COMMUNITY.equals(t)
-                || FileStorageUtils.MODULE_PERSONNEL.equals(t)
-                || FileStorageUtils.MODULE_APP.equals(t)
-                || FileStorageUtils.MODULE_WIKI.equals(t)
-                || FileStorageUtils.MODULE_MEETING.equals(t)
-                || FileStorageUtils.MODULE_OAPROJECT.equals(t)
-                || FileStorageUtils.MODULE_EBOOK.equals(t)
-                || FileStorageUtils.MODULE_NEWSCOLLECT.equals(t)
-                || FileStorageUtils.MODULE_QUESTIONNAIRE.equals(t)
-                || FileStorageUtils.MODULE_VOTE.equals(t)
-                || FileStorageUtils.MODULE_HOME.equals(t)
-                || FileStorageUtils.MODULE_PANEL.equals(t)
-                || FileStorageUtils.MODULE_REPORT.equals(t)
-                || FileStorageUtils.MODULE_LIBRARY.equals(t)
-                || FileStorageUtils.MODULE_ATTENDANCE.equals(t)
-                || FileStorageUtils.MODULE_CMS.equals(t)
-                || FileStorageUtils.MODULE_NOTE.equals(t)
-                || FileStorageUtils.MODULE_COMMON.equals(t)) {
-            return t;
-        }
-        return DEFAULT_MODULE;
+        return FileStorageUtils.resolveModule(type, DEFAULT_MODULE);
     }
 
     /**

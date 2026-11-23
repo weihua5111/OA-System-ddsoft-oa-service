@@ -73,81 +73,10 @@ public class FlowEngineFileController {
         return R.ok(data);
     }
 
-    /**
-     * 单文件上传（入库，保存到 sys_oss 表）
-     *
-     * @param file   上传的文件
-     * @param module 模块名称，使用 FlowEngineFileUploadUtils.MODULE_* 常量
-     * @return 上传结果，包含 ossId 可用于后续操作
-     */
-    @PostMapping("/uploadWithRecord")
-    public R<Map<String, Object>> uploadWithRecord(
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "module", defaultValue = "common") String module) {
-
-        log.info("[FlowEngineFileController] 上传文件(入库): originalName={}, module={}, size={}",
-                file.getOriginalFilename(), module, file.getSize());
-
-        // 20260729-修复：原先 ossService.upload(file) 会二次调 FlowEngineFileUploadUtils.upload(file, "common")
-        // 导致重复写盘 + 入库 module 永远是 common。
-        // 现在用重载 upload(file, module)：写盘一次（module 正确），sys_oss 记录对应 module。
-        org.flowengine.system.domain.vo.SysOssVo oss = ossService.upload(file, module);
-
-        Map<String, Object> data = new HashMap<>();
-        // 从 sys_oss 读 url，兼容 service 把 url 转成预签名等形式
-        data.put("url", oss.getUrl());
-        data.put("filename", oss.getFileName());
-        data.put("originalFilename", oss.getOriginalName());
-        data.put("fileSize", oss.getFileSize());
-        data.put("contentType", oss.getContentType());
-        data.put("suffix", oss.getFileSuffix());
-        data.put("module", module);
-        data.put("yearMonth", oss.getYearMonth());
-        // 始终返回 relativePath（兼容老 ossVo 没有 relativePath 字段的情况）
-        data.put("relativePath", oss.getUrl() != null && oss.getUrl().startsWith("/")
-            ? oss.getUrl().substring(1)
-            : oss.getFileName() != null && !oss.getFileName().startsWith("/")
-                ? oss.getFileName()
-                : "");
-        data.put("ossId", oss.getOssId());
-
-        return R.ok(data);
-    }
-
-    /**
-     * 多文件上传
-     *
-     * @param files  上传的文件列表
-     * @param module 模块名称
-     * @return 上传结果列表
-     */
-    @PostMapping("/uploadMultiple")
-    public R<List<Map<String, Object>>> uploadMultiple(
-            @RequestParam("files") List<MultipartFile> files,
-            @RequestParam(value = "module", defaultValue = "common") String module) {
-
-        log.info("[FlowEngineFileController] 批量上传文件: count={}, module={}", files.size(), module);
-
-        List<Map<String, Object>> results = files.stream()
-                .map(file -> {
-                    FlowEngineFileUploadUtils.FileUploadResult result = FlowEngineFileUploadUtils.upload(file, module);
-
-                    Map<String, Object> data = new HashMap<>();
-                    data.put("url", result.getUrl());
-                    data.put("filename", result.getFilename());
-                    data.put("originalFilename", result.getOriginalFilename());
-                    data.put("fileSize", result.getFileSize());
-                    data.put("contentType", result.getContentType());
-                    data.put("suffix", result.getSuffix());
-                    data.put("module", result.getModule());
-                    data.put("yearMonth", result.getYearMonth());
-                    data.put("relativePath", result.getRelativePath());
-                    return data;
-                })
-                .toList();
-
-        return R.ok(results);
-    }
+    // 20261123-chenweihua：以下两个端点已删除，统一入口是 POST /admin/file_upload/direct。
+    // 删除依据：oa-web / oa-electron / appfa 三个仓全量检索，调用次数均为 0；
+    // uploadWithRecord 额外写的 sys_oss 记录也由统一入口的 fe_file_manager 记录取代，
+    // uploadMultiple 改为前端循环调统一入口（并发 ≤3）。
 
     /**
      * 删除文件

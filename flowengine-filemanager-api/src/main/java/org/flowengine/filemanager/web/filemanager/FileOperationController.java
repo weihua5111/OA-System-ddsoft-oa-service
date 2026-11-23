@@ -40,34 +40,6 @@ public class FileOperationController {
         this.fileStorage = fileStorage;
     }
 
-    /**
-     * 文件安全验证（兼容旧接口）
-     */
-    private FileSecurityValidator.ValidationResult validateFile(MultipartFile file) {
-        FileSecurityValidator.ValidationResult result = FileSecurityValidator.validate(file);
-        if (!result.isValid()) {
-            log.warn("[文件上传] 安全验证失败: {}, filename={}",
-                result.getMessage(), result.getOriginalName());
-            return result;
-        }
-
-        // 20261018-chenweihua-安全整改（H-8）：validate() 的黑名单只覆盖可执行/脚本类，
-        // html/svg/xml 放行；本模块落盘目录静态映射 + security.excludes 的 /**/*.html
-        // 会让上传的脚本文件匿名可访问，构成同源存储型 XSS。
-        // 收敛在本方法内，返回类型不变，调用方无需改动。
-        String originalName = file.getOriginalFilename();
-        String suffix = originalName == null ? ""
-            : originalName.substring(originalName.lastIndexOf(".") + 1).toLowerCase(java.util.Locale.ROOT);
-        if (FileSecurityValidator.XSS_CAPABLE_EXTENSIONS.contains(suffix)) {
-            log.warn("[Security] 文件上传命中可执行脚本后缀: filename={}, suffix={}", originalName, suffix);
-            FileSecurityValidator.ValidationResult rejected = new FileSecurityValidator.ValidationResult();
-            rejected.setValid(false);
-            rejected.setMessage("不支持的文件类型: ." + suffix);
-            return rejected;
-        }
-        return result;
-    }
-
     @PostMapping("/folder/create")
     public R<Long> createFolder(@RequestParam String folderName,
                                  @RequestParam(required = false) Long parentId) {
@@ -82,59 +54,13 @@ public class FileOperationController {
         }
     }
 
-    @PostMapping("/upload")
-    public R<Long> uploadFile(
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(required = false) Long parentId,
-            @RequestParam(required = false) Long libraryId,
-            @RequestParam(required = false, defaultValue = "0") String isPublic,
-            @RequestParam(required = false) String description,
-            @RequestParam(required = false) String tags) {
-        try {
-            // 安全验证
-            FileSecurityValidator.ValidationResult validation = validateFile(file);
-            if (!validation.isValid()) {
-                return R.fail(validation.getMessage());
-            }
-
-            String userId = LoginHelper.getUserIdStr();
-            String userName = LoginHelper.getUsername();
-            String originalFilename = file.getOriginalFilename();
-            String suffix = originalFilename != null && originalFilename.contains(".")
-                    ? originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase()
-                    : "";
-            String fileType = guessFileType(suffix);
-
-            // 保存文件到上传目录（按模块+年月分类）
-            String saveDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER);
-            String savedName = UUID.randomUUID() + "." + suffix;
-            String savePath = saveDir + savedName;
-            try (InputStream uploadIn = file.getInputStream()) {
-                fileStorage.write(uploadIn, savePath);
-            }
-
-            // 生成访问URL（使用相对路径）
-            String fileHref = fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, savedName);
-            String filePath = savePath;
-
-            FeFileUploadDTO dto = new FeFileUploadDTO();
-            dto.setFileName(originalFilename);
-            dto.setFileSize(file.getSize());
-            dto.setFileType(fileType);
-            dto.setFileSuffix(suffix);
-            dto.setFileParentId(parentId);
-            dto.setLibraryId(libraryId);
-            dto.setIsPublic(isPublic);
-            dto.setDescription(description);
-            dto.setTags(tags);
-
-            Long id = operationService.saveFile(dto, fileHref, filePath, userId, userName);
-            return R.ok(id);
-        } catch (Exception e) {
-            log.error("文件上传失败", e);
-            return R.fail("上传失败: " + e.getMessage());
-        }
-    }
+    /**
+     * 20261123-chenweihua：原 {@code POST /fe/file/operation/upload} 已删除。
+     * 它和 {@code /fe/file-manager/upload} 是同一件事的两份实现（都写文件管理器目录，
+     * 都返回文件记录 ID），而 oa-web / oa-electron / appfa 三个仓对它的调用次数为 0，
+     * 属于历史遗留死代码。文件管理器上传统一走 {@code /fe/file-manager/upload}，
+     * 其它业务上传统一走 {@code /admin/file_upload/direct}。
+     */
 
     @PostMapping("/recycle")
     public R<Boolean> moveToRecycle(@RequestBody List<Long> fileIds) {
