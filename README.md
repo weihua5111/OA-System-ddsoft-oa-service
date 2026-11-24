@@ -22,6 +22,34 @@
 
 ---
 
+## 项目导航
+
+DDSOFT 办公是一套企业级「OA + 工作流 + 业务中台」产品族，由下面五个仓库组成，代码在 GitCode、GitHub、Gitee 三处同步托管，本仓库是其中之一。
+
+| 仓库 | 定位 | 技术栈 | 代码托管 |
+| --- | --- | --- | --- |
+| **ddsoft-oa-web** | OA 前端管理后台：工作台、日程、即时通讯、流程审批、文件管理、文库、考试等 | Vue 3 + Vite + TypeScript + Naive UI | [GitHub](https://github.com/llm52283/oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) · [Gitee](https://gitee.com/6436456/ddsoft-oa-web) |
+| **ddsoft-oa-service**（本仓库） | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层 | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) · [Gitee](https://gitee.com/6436456/ddsoft-oa-service) |
+| **ddsoft-oa-electron** | Electron 桌面客户端：多标签浏览器外壳、免登录内嵌后台、消息中心、系统设置 | Electron 45 + Vue 3 + TypeScript + Vite 8 | [GitHub](https://github.com/llm52283/oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) · [Gitee](https://gitee.com/6436456/ddsoft-oa-electron) |
+| **ddsoft-oa-office** | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx` | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0） | [GitHub](https://github.com/llm52283/oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office) |
+| **ddsoft-oa-desktop** | Tauri 2 桌面客户端：浏览器式多标签、页签右键菜单、主页下拉、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2 | [GitHub](https://github.com/llm52283/oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop) · [Gitee](https://gitee.com/6436456/ddsoft-oa-desktop) |
+
+各仓库的调用关系：
+
+```text
+ddsoft-oa-web（前端后台）── iframe ──▶ ddsoft-oa-office / mini-office（文档预览与在线编辑）
+   │
+   └── REST + WebSocket ──▶ ddsoft-oa-service（Spring Boot + Flowable + PostgreSQL）
+
+ddsoft-oa-desktop / ddsoft-oa-electron（桌面外壳）── 加载 ──▶ ddsoft-oa-web 页面
+```
+
+**在线试用**：<http://113.250.182.194:9527/> —— 浏览器直接打开即可体验完整 OA（工作台、日程、即时通讯、流程审批、文件管理、文库、考试等），无需安装。桌面端绿色版可直接下载：`ddsoft-oa-desktop` 仓库的 `dist/DDSOFT办公.exe`。
+
+> 以上仓库在 GitHub 上为私有库，GitCode / Gitee 上有对应镜像；没有权限时打开会提示 404，需要访问请联系维护者。
+
+---
+
 ## 目录
 
 - [项目定位](#项目定位)
@@ -468,6 +496,36 @@ docker-compose up -d
 ## 安全披露
 
 请勿通过公开 Issue 报告安全漏洞。私有披露渠道与响应承诺见 [`SECURITY.md`](./SECURITY.md)。
+
+---
+
+## 界面截图
+
+截图取自在线试用环境 <http://113.250.182.194:9527/>，这里挑的是由本服务驱动、最有代表性的几条链路；完整界面见 `ddsoft-oa-web` 仓库的 README。
+
+**企业工作台**：待办 / 已办 / 抄送 / 消息统计，数据全部来自本服务的待办与流程接口。
+
+![企业工作台](public/demo/1.png)
+
+**业务流程（在线办事）**：流程定义、流程分类、表单设计、业务报表等功能入口，对应本仓的 Flowable 流程引擎与流程定义管理。
+
+![业务流程](public/demo/2.png)
+
+**流程审批**：待我办理 / 我已办理 / 我的申请 / 抄送，含加签、委托、收回、催办等操作，落到本仓的审批任务与抄送记录。
+
+![流程审批](public/demo/9.png)
+
+**流程节点配置**：意见框、样式、可见性、限时与超时提醒的逐节点配置。
+
+![流程节点配置](public/demo/11.png)
+
+**流程图编辑器**：开始事件 → 申请 → 部门审核 → 分管领导 → 总经理 → 人事归档 → 结束，保存为 Flowable 流程模型。
+
+![流程图编辑器](public/demo/12.png)
+
+**审批业务报表**：发起量、办结率、平均办结时长、超时率、当前积压，按流程与部门维度聚合。
+
+![审批业务报表](public/demo/10.png)
 
 ---
 
