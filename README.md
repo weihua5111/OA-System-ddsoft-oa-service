@@ -18,6 +18,8 @@
 
 面向中大型企业的**综合 OA + 工作流 + 业务中台**一体化平台。基于 RuoYi-Vue-Plus 深度重构并开发增加专业级功能，采用 DDD + Clean Architecture + Hexagonal Architecture 组合架构，集成 Flowable 8.0 流程引擎。
 
+功能结构：即时通讯、流程审批、0代码设计平台、通知公告、信息管理、文件管理、人事管理、文库管理、ERM伙伴关系管理、报表管理、项目管理、任务管理、OKR管理、考试系统、指标系统、CRM客户管理、CRM客户中台、智能办公workAI、办平服务平台、移动办公、桌面客户端等综合OA办公系统专业级功能，其他功能不断完善中
+
 > **成熟度说明**：平台为超大型综合办公系统，部分模块已经完工上线，部分模块仍在规划或预览中。建设中的模块请勿用于生产，打包时要给予以排除。
 
 ---
@@ -44,7 +46,7 @@ ddsoft-oa-web（前端后台）── iframe ──▶ ddsoft-oa-office / mini-o
 ddsoft-oa-desktop / ddsoft-oa-electron（桌面外壳）── 加载 ──▶ ddsoft-oa-web 页面
 ```
 
-> 以上仓库在 GitHub 上为私有库，GitCode / Gitee 上有对应镜像；没有权限时打开会提示 404，需要访问请联系维护者。
+> 以上仓库在 GitHub ，GitCode / Gitee 上有对应镜像；
 
 **在线试用**：<http://113.250.182.194:9527/> —— 浏览器直接打开即可体验完整 OA（工作台、日程、即时通讯、流程审批、文件管理、文库、考试等），无需安装。桌面端绿色版可直接下载：`ddsoft-oa-desktop` 仓库的 `dist/DDSOFT办公.exe`。
 
