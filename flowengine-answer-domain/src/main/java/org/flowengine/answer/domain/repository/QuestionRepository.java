@@ -48,8 +48,9 @@ public interface QuestionRepository {
     /** 置顶/取消置顶，isTop：0 否 / 1 是 */
     int markTop(Long id, String isTop);
 
-    /** 广场分页：tab=latest/hot/bounty/unanswered + 分类/标签/关键词筛选 */
-    PageResult<QaQuestion> page(String tab, Long categoryId, Long tagId, String keyword, int pageNum, int pageSize);
+    /** 广场分页：tab=latest/hot/bounty/unanswered + 分类/标签/关键词/状态筛选（status 可空，管理端用） */
+    PageResult<QaQuestion> page(String tab, Long categoryId, Long tagId, String keyword, String status,
+                                int pageNum, int pageSize);
 
     /** 相似问题推荐：按 title 相似度降序取前 limit（提问防重复） */
     List<QaQuestion> similarByTitle(String title, int limit);

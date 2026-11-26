@@ -207,22 +207,38 @@ class QuestionRepositoryImplTest {
     @Test
     @SuppressWarnings("unchecked")
     void page_pageSize封顶100_转换后total透传() {
-        when(mapper.page(any(Page.class), any(), any(), any(), any())).thenAnswer(inv -> {
+        when(mapper.page(any(Page.class), any(), any(), any(), any(), any())).thenAnswer(inv -> {
             Page<QaQuestionPO> p = inv.getArgument(0);
             p.setRecords(List.of(samplePO()));
             p.setTotal(57L);
             return p;
         });
 
-        PageResult<QaQuestion> result = repository.page("latest", null, null, null, 1, 500);
+        PageResult<QaQuestion> result = repository.page("latest", null, null, null, null, 1, 500);
 
         assertEquals(57L, result.getTotal());
         assertEquals(1, result.getRows().size());
         assertEquals("如何报销差旅费", result.getRows().get(0).getTitle());
         ArgumentCaptor<Page<QaQuestionPO>> captor = ArgumentCaptor.forClass(Page.class);
-        verify(mapper).page(captor.capture(), eq("latest"), isNull(), isNull(), isNull());
+        verify(mapper).page(captor.capture(), eq("latest"), isNull(), isNull(), isNull(), isNull());
         assertEquals(100L, captor.getValue().getSize(), "pageSize 必须 Math.min(pageSize,100) 封顶");
         assertEquals(1L, captor.getValue().getCurrent());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void page_status透传mapper_XML动态条件真过滤() {
+        when(mapper.page(any(Page.class), any(), any(), any(), any(), any())).thenAnswer(inv -> {
+            Page<QaQuestionPO> p = inv.getArgument(0);
+            p.setRecords(List.of());
+            p.setTotal(0L);
+            return p;
+        });
+
+        PageResult<QaQuestion> result = repository.page("latest", null, null, null, "resolved", 1, 10);
+
+        assertEquals(0L, result.getTotal());
+        verify(mapper).page(any(Page.class), eq("latest"), isNull(), isNull(), isNull(), eq("resolved"));
     }
 
     @Test

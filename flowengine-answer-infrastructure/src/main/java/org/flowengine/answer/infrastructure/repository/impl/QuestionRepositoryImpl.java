@@ -174,10 +174,10 @@ public class QuestionRepositoryImpl implements QuestionRepository {
     }
 
     @Override
-    public PageResult<QaQuestion> page(String tab, Long categoryId, Long tagId, String keyword,
+    public PageResult<QaQuestion> page(String tab, Long categoryId, Long tagId, String keyword, String status,
                                        int pageNum, int pageSize) {
         Page<QaQuestionPO> p = mapper.page(new Page<>(pageNum, Math.min(pageSize, 100)),
-                tab, categoryId, tagId, keyword);
+                tab, categoryId, tagId, keyword, status);
         return PageResult.of(p.getRecords().stream().map(this::toDomain).toList(),
                 p.getTotal(), pageNum, pageSize);
     }

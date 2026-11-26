@@ -132,7 +132,7 @@ public class AnswerAdminApplicationService {
 
     // ==================== 问题治理 ====================
 
-    /** 管理端问题分页：复用广场分页同一组装管线（tab/categoryId/tagId/keyword 透传） */
+    /** 管理端问题分页：复用广场分页同一组装管线（tab/categoryId/tagId/keyword/status 透传） */
     public PageResult<QuestionVO> pageQuestions(QuestionQuery query, Long viewerId) {
         return questionApplicationService.page(query, viewerId);
     }

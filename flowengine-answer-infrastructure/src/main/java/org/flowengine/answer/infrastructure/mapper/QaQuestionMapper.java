@@ -21,12 +21,13 @@ import java.util.List;
 @Mapper
 public interface QaQuestionMapper extends BaseMapper<QaQuestionPO> {
 
-    /** 广场分页：tab=latest/hot/bounty/unanswered + 分类/标签/关键词筛选（XML 动态条件） */
+    /** 广场分页：tab=latest/hot/bounty/unanswered + 分类/标签/关键词/状态筛选（XML 动态条件） */
     Page<QaQuestionPO> page(Page<QaQuestionPO> page,
                             @Param("tab") String tab,
                             @Param("categoryId") Long categoryId,
                             @Param("tagId") Long tagId,
-                            @Param("keyword") String keyword);
+                            @Param("keyword") String keyword,
+                            @Param("status") String status);
 
     /** 相似问题推荐：双字 gram ILIKE 重叠，按命中数降序 + create_time 降序取前 limit */
     List<QaQuestionPO> similarByTitle(@Param("grams") List<String> grams, @Param("limit") int limit);

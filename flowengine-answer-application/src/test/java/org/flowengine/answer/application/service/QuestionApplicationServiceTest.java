@@ -488,7 +488,7 @@ class QuestionApplicationServiceTest {
         QuestionQuery query = new QuestionQuery();
         query.setPageNum(1);
         query.setPageSize(500);
-        when(questionRepository.page("latest", null, null, null, 1, 100))
+        when(questionRepository.page("latest", null, null, null, null, 1, 100))
                 .thenReturn(PageResult.of(List.of(q1, q2), 2, 1, 100));
         when(userService.selectListByIds(anyList())).thenReturn(List.of(user(AUTHOR, "张三"), user(8L, "李四")));
         QaCategory c3 = new QaCategory();
@@ -526,6 +526,20 @@ class QuestionApplicationServiceTest {
         verify(tagRepository, times(1)).selectByIds(anyList());
         verify(likeRepository, times(1)).selectLikedTargetIds(eq(VIEWER), eq("question"), anyList());
         verify(collectRepository, times(1)).selectCollectedQuestionIds(eq(VIEWER), anyList());
+    }
+
+    @Test
+    @DisplayName("page status 透传仓储（管理端问题管理服务端真过滤，不再当前页本地过滤）")
+    void pagePassesStatusToRepository() {
+        QuestionQuery query = new QuestionQuery();
+        query.setStatus("resolved");
+        when(questionRepository.page("latest", null, null, null, "resolved", 1, 10))
+                .thenReturn(PageResult.of(List.of(), 0, 1, 10));
+
+        PageResult<QuestionVO> result = service.page(query, VIEWER);
+
+        assertEquals(0L, result.getTotal());
+        verify(questionRepository).page("latest", null, null, null, "resolved", 1, 10);
     }
 
     @Test

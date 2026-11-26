@@ -178,14 +178,14 @@ public class QuestionApplicationService {
 
     // ==================== 查询 ====================
 
-    /** 广场分页：tab/categoryId/tagId/keyword 透传仓储，批量组装 VO（禁 N+1） */
+    /** 广场分页：tab/categoryId/tagId/keyword/status 透传仓储，批量组装 VO（禁 N+1） */
     public PageResult<QuestionVO> page(QuestionQuery query, Long viewerId) {
         QuestionQuery q = query == null ? new QuestionQuery() : query;
         int pageNum = q.getPageNum() == null || q.getPageNum() < 1 ? 1 : q.getPageNum();
         int pageSize = normalizePageSize(q.getPageSize());
         String tab = StringUtils.hasText(q.getTab()) ? q.getTab() : "latest";
         PageResult<QaQuestion> p = questionRepository.page(tab, q.getCategoryId(), q.getTagId(),
-                q.getKeyword(), pageNum, pageSize);
+                q.getKeyword(), q.getStatus(), pageNum, pageSize);
         return PageResult.of(assembler.toVOList(p.getRows(), viewerId), p.getTotal(), pageNum, pageSize);
     }
 

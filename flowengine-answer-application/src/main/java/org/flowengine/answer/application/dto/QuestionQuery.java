@@ -22,6 +22,9 @@ public class QuestionQuery {
     /** 关键词（title/content_text ILIKE，可空） */
     private String keyword;
 
+    /** 状态筛选：open/resolved/closed（可空；管理端问题管理用，广场不传） */
+    private String status;
+
     /** 页码，缺省 1 */
     private Integer pageNum;
 

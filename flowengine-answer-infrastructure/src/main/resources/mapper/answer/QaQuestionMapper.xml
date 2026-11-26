@@ -24,6 +24,7 @@
             <if test="categoryId != null">AND q.category_id = #{categoryId}</if>
             <if test="tagId != null">AND EXISTS (SELECT 1 FROM qa_question_tag qt WHERE qt.question_id = q.id AND qt.tag_id = #{tagId} AND qt.del_flag = '0')</if>
             <if test="keyword != null and keyword != ''">AND (q.title ILIKE CONCAT('%', #{keyword}, '%') OR q.content_text ILIKE CONCAT('%', #{keyword}, '%'))</if>
+            <if test="status != null and status != ''">AND q.status = #{status}</if>
         </where>
         ORDER BY q.is_top DESC,
         <choose>

@@ -95,7 +95,7 @@ public class AnswerAdminController {
 
     // ==================== 问题治理 ====================
 
-    /** 问题管理分页（复用广场分页管线） */
+    /** 问题管理分页（复用广场分页管线；status=open/resolved/closed 服务端真过滤） */
     @SaCheckPermission("answer:admin:list")
     @GetMapping("/question/page")
     public R<PageResultVO<QuestionVO>> pageQuestions(@RequestParam(defaultValue = "1") Integer pageNum,
@@ -103,7 +103,8 @@ public class AnswerAdminController {
                                                      @RequestParam(required = false) String tab,
                                                      @RequestParam(required = false) String categoryId,
                                                      @RequestParam(required = false) String tagId,
-                                                     @RequestParam(required = false) String keyword) {
+                                                     @RequestParam(required = false) String keyword,
+                                                     @RequestParam(required = false) String status) {
         QuestionQuery query = new QuestionQuery();
         query.setPageNum(pageNum);
         query.setPageSize(pageSize);
@@ -111,6 +112,7 @@ public class AnswerAdminController {
         query.setCategoryId(AnswerIds.parse(categoryId));
         query.setTagId(AnswerIds.parse(tagId));
         query.setKeyword(keyword);
+        query.setStatus(status);
         PageResult<QuestionVO> p = answerAdminApplicationService.pageQuestions(query, LoginHelper.getUserId());
         return R.ok(PageResultVO.of(p.getRows(), p.getTotal(), p.getPageNum(), p.getPageSize()));
     }
