@@ -661,27 +661,19 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        // 检查 Flowable 引擎中是否存在该实例
-        boolean engineHasInstance = false;
-        try {
-            engineHasInstance = flowableEngineGateway.isInstanceRunningInEngine(instId);
-        } catch (Exception e) {
-            log.warn("检查Flowable引擎实例失败: instId={}, error={}", instId, e.getMessage());
-        }
+        // 20261126-chenweihua：修复「终止」只改业务表、引擎从未真正停止的缺陷。
+        // 原实现直接拿业务 instId 查引擎（引擎 ID_ ≠ instId，businessKey 才 = instId），
+        // isInstanceRunningInEngine 恒为 false，引擎终止一次都没执行过。
+        // 改为与 terminate 同一范式：stopInEngineIfRunning 内部经 resolveProcInstId
+        // 折算真实引擎 ID，幂等终止；引擎终止失败即抛异常回滚，绝不提交业务状态。
+        stopInEngineIfRunning(instId, (reason == null || reason.isBlank()) ? "流程终止" : reason);
 
-        try {
-            if (engineHasInstance) {
-                flowableEngineGateway.stopProcessInstance(instId, reason);
-            } else {
-                log.warn("流程实例在Flowable引擎中不存在，仅更新本地状态: instId={}", instId);
-            }
-            instance.setStatus("9"); // 9=已终止
-            instance.setUpdateTime(LocalDateTime.now());
-            processInstanceRepository.update(instance);
-            log.info("停止流程成功: instId={}, status=9, engineExists={}", instId, engineHasInstance);
-        } catch (Exception e) {
-            log.error("停止流程失败: instId={}", instId, e);
-            throw new WorkflowBusinessException("停止流程失败: " + e.getMessage());
-        }
+        instance.setStatus(ProcessInstance.STATUS_TERMINATED); // 经枚举映射落库为 9=已终止
+        instance.setEndTime(LocalDateTime.now());
+        instance.setUpdateTime(LocalDateTime.now());
+        processInstanceRepository.update(instance);
+        // 20261126-chenweihua：status=9 已是终态，update 之后冻结运行时快照（与 terminate 同口径）
+        processInstanceSnapshotService.persistEndSnapshot(instId);
+        log.info("停止流程成功: instId={}, status={}", instId, ProcessInstance.STATUS_TERMINATED);
     }
 }
