@@ -133,6 +133,12 @@ public class WorkflowBusinessException extends RuntimeException {
                 + "。请在提交时选择办理人，或在流程设计器中为该步骤预设主办人/经办人");
     }
 
+    /** 400 找不到经办人且步骤配置"不允许提交"（handleType=4，20261126-chenweihua） */
+    public static WorkflowBusinessException stepSubmitForbidden(String stepId) {
+        return new WorkflowBusinessException("STEP_SUBMIT_FORBIDDEN",
+            "步骤找不到经办人，且该步骤配置为不允许提交：stepId=" + stepId);
+    }
+
     /** 400 BPMN 节点不存在（保存端点校验） */
     public static WorkflowBusinessException bpmnStepNotFound(String stepId) {
         return new WorkflowBusinessException("BPMN_STEP_NOT_FOUND",

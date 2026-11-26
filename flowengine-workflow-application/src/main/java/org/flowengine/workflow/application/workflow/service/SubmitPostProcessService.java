@@ -657,6 +657,7 @@ public class SubmitPostProcessService {
 
         // 如果前端没传，再尝试从 StepSetting 解析（预设兜底）
         if (sponsorUsers.isEmpty() && participantUsers.isEmpty()) {
+            boolean noApprover = false;
             try {
                 resolveNextStepUsersFromSetting(instId, instInfo, nextStepId, userId, starterId,
                         sponsorUsers, participantUsers);
@@ -664,16 +665,26 @@ public class SubmitPostProcessService {
                 // 20261121-chenweihua：步骤无预设配置时，统一报「办理人不能空」，
                 // 与「提交未选人」的拦截文案一致；其他错误（如实例版本缺失）原样抛出。
                 if ("STEP_HAS_NO_APPROVER".equals(e.getErrorCode())) {
+                    noApprover = true;
+                } else {
+                    throw e;
+                }
+            }
+            // 20261126-chenweihua：找不到经办人时读步骤预设 handleType 兜底（未设置不走此逻辑）；
+            // '4'不允许提交在兜底内直接拦截；无兜底配置时保持原拦截口径
+            if (sponsorUsers.isEmpty() && participantUsers.isEmpty()) {
+                boolean fellBack = applyPresetHandleTypeFallback(instInfo, nextStepId, userId, starterId,
+                        sponsorUsers, participantUsers);
+                if (!fellBack && noApprover) {
                     throw WorkflowBusinessException.stepHandlerEmpty(nextStepId);
                 }
-                throw e;
             }
         }
 
         // ============ 4. handleType 处理（1=指定人员 2=退回提交人 3=自动跳过 4=禁止提交 5=发给发起人） ============
         String handleType = extractHandleType(variables);
         if (handleType != null && !handleType.isBlank()) {
-            applyHandleType(handleType, instInfo, sponsorUsers, participantUsers, starterId);
+            applyHandleType(handleType, nextStepId, instInfo, sponsorUsers, participantUsers, userId, starterId);
         }
 
         // ============ 5. 办理人校验：经办人必须有，主办人可有可无（20261121-chenweihua） ============
@@ -1566,10 +1577,12 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
 
     /**
      * 应用 handleType 规则（1=指定人员 2=退回提交人 3=自动跳过 4=禁止提交 5=发给发起人）
+     * <p>20261126-chenweihua：'2'退回提交人=本次提交人（区别于'5'发起人）；
+     * '4'禁止提交改为抛异常拦截——旧实现静默清空待办人会让流程流转后目标步骤无人办理。
      */
-    private void applyHandleType(String handleType, InstInfoPO instInfo,
+    private void applyHandleType(String handleType, String stepId, InstInfoPO instInfo,
                                   List<String> sponsorUsers, List<String> participantUsers,
-                                  String starterId) {
+                                  String userId, String starterId) {
         log.info("[提交后处理] handleType={}, instId={}", handleType,
                 instInfo != null ? instInfo.getInstId() : null);
         switch (handleType) {
@@ -1577,12 +1590,12 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                 // 指定人员：保持 sponsorUsers / participantUsers 已有值
                 break;
             case "2":
-                // 退回提交人：把待办人改为发起人
+                // 退回提交人：把待办人改为本次提交人
                 sponsorUsers.clear();
                 participantUsers.clear();
-                if (starterId != null && !starterId.isBlank()) {
-                    sponsorUsers.add(starterId);
-                    participantUsers.add(starterId);
+                if (userId != null && !userId.isBlank()) {
+                    sponsorUsers.add(userId);
+                    participantUsers.add(userId);
                 }
                 break;
             case "3":
@@ -1592,11 +1605,8 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                 participantUsers.clear();
                 break;
             case "4":
-                // 禁止提交：清空待办人
-                log.warn("[提交后处理] handleType=4 禁止提交，清空待办人");
-                sponsorUsers.clear();
-                participantUsers.clear();
-                break;
+                // 禁止提交：拦截本次提交（含引擎推进整体回滚）
+                throw WorkflowBusinessException.stepSubmitForbidden(stepId);
             case "5":
                 // 发给发起人
                 sponsorUsers.clear();
@@ -1609,6 +1619,60 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
             default:
                 log.warn("[提交后处理] 未知 handleType={}", handleType);
         }
+    }
+
+    /**
+     * 20261126-chenweihua：找不到经办人时读步骤预设 handleType 兜底（未设置不走此逻辑）：
+     * 1=指定人员(handleTypeUser) 2=退回提交人 4=不允许提交(拦截) 5=发给发起人。
+     *
+     * @return 是否兜底出办理人；'4' 直接抛异常拦截提交
+     */
+    private boolean applyPresetHandleTypeFallback(InstInfoPO instInfo, String stepId, String userId,
+                                                  String starterId, List<String> sponsorUsers,
+                                                  List<String> participantUsers) {
+        String modelId = instInfo != null ? instInfo.getModelid() : null;
+        Integer procVersion = instInfo != null
+                ? ProcIdVersionResolver.resolve(instInfo.getProcVersion(), instInfo.getProcId()) : null;
+        if (modelId == null || modelId.isBlank() || procVersion == null) {
+            return false;
+        }
+        Map<String, Object> config;
+        try {
+            String json = stepApproverResolver.loadUserConfigJson(modelId, procVersion, stepId);
+            config = OBJECT_MAPPER.readValue(json, new TypeReference<Map<String, Object>>() {});
+        } catch (Exception e) {
+            // 无配置/解析失败：不走兜底，保持原拦截口径
+            return false;
+        }
+        Object ht = config != null ? config.get("handleType") : null;
+        String handleType = ht != null ? String.valueOf(ht) : null;
+        if (handleType == null || handleType.isBlank()) {
+            return false;
+        }
+        log.info("[提交后处理] 找不到经办人，按步骤预设 handleType={} 兜底: stepId={}", handleType, stepId);
+        switch (handleType) {
+            case "1":
+                // 指定人员：配置 handleTypeUser 作为经办人
+                participantUsers.addAll(extractUserIds(config.get("handleTypeUser")));
+                break;
+            case "2":
+                if (userId != null && !userId.isBlank()) {
+                    sponsorUsers.add(userId);
+                    participantUsers.add(userId);
+                }
+                break;
+            case "4":
+                throw WorkflowBusinessException.stepSubmitForbidden(stepId);
+            case "5":
+                if (starterId != null && !starterId.isBlank()) {
+                    sponsorUsers.add(starterId);
+                    participantUsers.add(starterId);
+                }
+                break;
+            default:
+                return false;
+        }
+        return !participantUsers.isEmpty();
     }
 
     /**
