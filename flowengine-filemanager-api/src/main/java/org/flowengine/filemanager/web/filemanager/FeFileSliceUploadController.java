@@ -114,12 +114,20 @@ public class FeFileSliceUploadController {
                               @RequestParam Integer sliceIndex,
                               @RequestParam(required = false) String sliceHash) {
         try {
-            // ⚠️ 安全验证：检查分片文件类型
-            FileSecurityValidator.ValidationResult validation = FileSecurityValidator.validate(file);
-            if (!validation.isValid()) {
-                log.warn("[分片上传] 安全验证失败: {}, filename={}",
-                    validation.getMessage(), validation.getOriginalName());
-                return R.fail(validation.getMessage());
+            // 20261126-chenweihua：修复分片上传必然失败——原实现对每个分片做整文件安全校验
+            // （FileSecurityValidator.validate）。分片是前端切出的匿名 Blob（multipart 文件名
+            // 为 "blob"，无扩展名），必然命中「文件必须包含扩展名」，所有分片上传全部失败；
+            // 即便给分片补上原始文件名，非首片字节与文件头不符，魔数校验同样会误杀。
+            // 文件类型安全由三处保证，分片层无须也无法重复整文件校验：
+            // ① 前端 assertUploadableFile 在切片前按原始文件名拦截可执行/脚本文件；
+            // ② 本端点 uploadId 白名单校验 + service 层上传会话归属校验；
+            // ③ mergeSlices 按 Redis 上下文中的原始文件名拦截禁止扩展名/XSS 扩展名。
+            // 分片层只做「数据非空 + 单片大小上限」两项检查。
+            if (file.isEmpty()) {
+                return R.fail("分片数据为空");
+            }
+            if (file.getSize() > FileSecurityValidator.DEFAULT_MAX_REQUEST_SIZE) {
+                return R.fail("分片大小超过上限");
             }
             // 安全加固（Semgrep CUSTOM_INJECTION-2）：uploadId 白名单校验，阻断 ../ 逃逸临时分片目录
             SecurityPathUtils.validateSegment(uploadId, "uploadId");
