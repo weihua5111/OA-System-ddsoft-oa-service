@@ -103,6 +103,29 @@ class QuestionRepositoryImplTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void selectByIds_批量IN带del_flag过滤_空入参短路不打库() {
+        assertTrue(repository.selectByIds(List.of()).isEmpty(), "空 ids 返回空列表");
+        assertTrue(repository.selectByIds(null).isEmpty(), "null ids 返回空列表");
+        verifyNoInteractions(mapper);
+
+        when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(samplePO()));
+
+        List<QaQuestion> rows = repository.selectByIds(List.of(101L, 202L));
+
+        assertEquals(1, rows.size());
+        assertEquals(101L, rows.get(0).getId());
+        ArgumentCaptor<LambdaQueryWrapper<QaQuestionPO>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectList(captor.capture());
+        String sql = captor.getValue().getSqlSegment();
+        assertTrue(sql.contains("id IN"), "批量 IN 一次查回：" + sql);
+        assertTrue(sql.contains("del_flag ="), "必须带逻辑删过滤：" + sql);
+        Collection<Object> params = captor.getValue().getParamNameValuePairs().values();
+        assertTrue(params.contains(101L) && params.contains(202L), "ids 参数化透传");
+        assertTrue(params.contains("0"), "del_flag='0' 只查未删除");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void softDeleteById_走update显式set_而非物理delete() {
         when(mapper.update(isNull(), any(LambdaUpdateWrapper.class))).thenReturn(1);
 

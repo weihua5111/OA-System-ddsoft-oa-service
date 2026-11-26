@@ -53,6 +53,17 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
+    public List<QaCategory> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<QaCategoryPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(QaCategoryPO::getId, ids)
+                .eq(QaCategoryPO::getDelFlag, NOT_DELETED);
+        return mapper.selectList(wrapper).stream().map(this::toDomain).toList();
+    }
+
+    @Override
     public int insert(QaCategory c) {
         QaCategoryPO po = toPO(c);
         int rows = mapper.insert(po);

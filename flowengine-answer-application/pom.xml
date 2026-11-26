@@ -60,6 +60,12 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
+        <!-- 20261126-chenweihua：附件 JSON 串解析用 common-json JsonUtils（与 FlowEngineNoticeUtils 同源），
+             直接 import 就直接声明，不依赖 notice-api 恰好传递。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-json</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>
@@ -87,6 +93,15 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- 20261126-chenweihua：仅测试期需要——PointsService 是具体类，字段/构造器引用 community
+             Mapper 类型，而 community-api 对 community-application 声明 optional=true 不传递，
+             Mockito 织入时 NoClassDefFoundError。test scope 不进生产 classpath，主代码仍只依赖 api 契约。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-community-application</artifactId>
+            <version>6.0.0</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

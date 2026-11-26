@@ -52,6 +52,17 @@ public class QuestionRepositoryImpl implements QuestionRepository {
     }
 
     @Override
+    public List<QaQuestion> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<QaQuestionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(QaQuestionPO::getId, ids)
+                .eq(QaQuestionPO::getDelFlag, NOT_DELETED);
+        return mapper.selectList(wrapper).stream().map(this::toDomain).toList();
+    }
+
+    @Override
     public int insert(QaQuestion q) {
         QaQuestionPO po = toPO(q);
         int rows = mapper.insert(po);

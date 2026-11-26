@@ -16,6 +16,12 @@ public interface CategoryRepository {
 
     QaCategory selectById(Long id);
 
+    /**
+     * 批量取未删除分类：列表页组装 categoryName 用，禁 N+1（Task 6 消费）。
+     * ids 为空时返回空列表；含停用分类（历史问题可能挂在已停用分类下，名称仍要可显示）。
+     */
+    List<QaCategory> selectByIds(List<Long> ids);
+
     int insert(QaCategory c);
 
     int update(QaCategory c);

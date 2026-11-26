@@ -16,6 +16,12 @@ public interface QuestionRepository {
 
     QaQuestion selectById(Long id);
 
+    /**
+     * 批量取未删除问题：我的收藏页按收藏分页批量回查问题用，禁 N+1（Task 6 消费）。
+     * ids 为空时返回空列表；返回顺序不保证，调用方按业务序重排。
+     */
+    List<QaQuestion> selectByIds(List<Long> ids);
+
     int insert(QaQuestion q);
 
     /** 只 set title/content/contentText/categoryId/updateBy/updateTime */
