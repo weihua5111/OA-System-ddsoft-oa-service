@@ -338,8 +338,9 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
 
     /**
      * 20261126-chenweihua 步骤跳过/条件用户用：按 instId+stepId 读签字人最小列。
-     * 为什么不复用 selectByInstIdAndStepId：其 SELECT 含 proc_key 列而 PO 标注
-     * exist=false（表无此列），运行即报错；本方法只取判定所需列，口径独立。
+     * 20261127-chenweihua 纠正：原注释称「表无 proc_key 列、复用即报错」系误报——
+     * 查库确认该列存在，exist=false 只影响 MP 自动 CRUD，不影响自定义 @Select。
+     * 保留最小列查询的真实原因：判定仅需这 4 列，少取字段减少 IO。
      */
     @Select("SELECT user_id, user_type, deal_status, task_id FROM fe_wf_step_sign_user " +
             "WHERE inst_id = #{instId} AND step_id = #{stepId} AND (del_flag = 0 OR del_flag IS NULL)")

@@ -39,7 +39,11 @@ public class StepSignUserPO {
     /** 实例ID */
     private String instId;
 
-    /** 流程Key - fe_wf_step_sign_user 表中无此列，标记为非持久化字段 */
+    /**
+     * 流程Key。20261127-chenweihua 纠正：查库确认 fe_wf_step_sign_user 实有 proc_key 列，
+     * 原注释「表中无此列」系误报。exist=false 仅让 MyBatis-Plus 自动 CRUD 跳过该列
+     * （写入链路不维护它），自定义 @Select 仍正常查询并映射该列，两者不冲突。
+     */
     @TableField(exist = false)
     private String procKey;
 
