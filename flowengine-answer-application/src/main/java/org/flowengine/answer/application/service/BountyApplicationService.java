@@ -88,7 +88,13 @@ public class BountyApplicationService {
         if (questionRepository.refundIfActive(questionId) != 1) {
             return false;
         }
-        pointsService.refundReward(askerUserId, questionId, amount, askerName);
+        // refundReward 在 debitFromFrozen 影响 0 行时返回 false 不抛异常；若丢弃返回值
+        // 直接 return true，认领落 refunded 而积分静默滞留无留痕。false 必须与异常同走
+        // 回滚重试路：抛 ServiceException 使认领 UPDATE 随本事务回滚，悬赏回到 active，
+        // 下轮任务重扫自然重试。
+        if (!pointsService.refundReward(askerUserId, questionId, amount, askerName)) {
+            throw new ServiceException("退还冻结积分失败");
+        }
         return true;
     }
 }

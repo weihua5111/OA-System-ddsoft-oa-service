@@ -245,10 +245,28 @@ class BountyApplicationServiceTest {
     @DisplayName("refundOne 守卫=1：返回 true，refundReward 恰一次且参数对账")
     void refundOneGuardOneRefundsExactlyOnce() {
         when(questionRepository.refundIfActive(QID)).thenReturn(1);
+        when(pointsService.refundReward(AUTHOR, QID, 30, AUTHOR_NAME)).thenReturn(true);
 
         boolean result = service.refundOne(QID, AUTHOR, 30, AUTHOR_NAME);
 
         assertTrue(result);
+        verify(pointsService, times(1)).refundReward(AUTHOR, QID, 30, AUTHOR_NAME);
+    }
+
+    @Test
+    @DisplayName("refundOne 内 refundReward 返回 false：抛 ServiceException（认领随事务回滚由注解保证）")
+    void refundOneFalseReturnThrowsForRollbackRetry() {
+        // refundReward 在 debitFromFrozen 影响 0 行时返回 false 不抛异常——false 必须与
+        // 异常同走回滚重试路，否则认领落 refunded 而冻结积分静默滞留。单测 verify 异常
+        // 穿出方法边界即可，@Transactional(rollbackFor=Exception.class) 的回滚由 Spring
+        // 代理保证，不在纯 Mockito 单测内模拟。
+        when(questionRepository.refundIfActive(QID)).thenReturn(1);
+        when(pointsService.refundReward(AUTHOR, QID, 30, AUTHOR_NAME)).thenReturn(false);
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.refundOne(QID, AUTHOR, 30, AUTHOR_NAME));
+
+        assertEquals("退还冻结积分失败", ex.getMessage());
         verify(pointsService, times(1)).refundReward(AUTHOR, QID, 30, AUTHOR_NAME);
     }
 
