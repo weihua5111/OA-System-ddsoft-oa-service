@@ -1006,24 +1006,7 @@ public class GlobalSearchApplicationService {
         }
         List<SearchResultDTO.CommunitySearchItem> result = new ArrayList<>();
 
-        String sql = "SELECT id, title, content, user_name, view_count, create_time " +
-            "FROM community_question WHERE del_flag = '0' AND " +
-            "(title ILIKE ? OR content ILIKE ?) " +
-            "ORDER BY create_time DESC";
-        try {
-            result.addAll(tenantQuery(sql, (rs, rowNum) -> new SearchResultDTO.CommunitySearchItem(
-                rs.getLong("id"),
-                safeText(rs.getString("title")),
-                truncate(safeText(rs.getString("content")), 200),
-                "question",
-                safeText(rs.getString("user_name")),
-                rs.getInt("view_count"),
-                formatTimestamp(rs.getTimestamp("create_time"))
-            ), like, like));
-        } catch (Exception e) {
-            log.warn("搜索community_question失败: {}", e.getMessage());
-        }
-
+        // 20261126：community_question 旧问答表已随旧实现删除（问答统一由 flowengine-answer 承载），question 搜索分支移除
         String sql2 = "SELECT id, content, user_name, read_count, create_time " +
             "FROM community_weibo WHERE del_flag = '0' AND content ILIKE ? " +
             "ORDER BY create_time DESC";

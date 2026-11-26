@@ -21,7 +21,7 @@ import java.util.*;
 /**
  * 社区模块核心服务
  * <p>
- * 对齐 jeespring-community 模块功能（CommunitiesService + QsQuestionService + VoteService + ActivityService 等）
+ * 对齐 jeespring-community 模块功能（CommunitiesService + VoteService + ActivityService 等）
  * <p>
  * 对齐《SpringBoot 大型企业后台高性能架构约束文档》：
  * - 独立线程池（communityTaskExecutor）
@@ -39,8 +39,6 @@ public class CommunityService {
 
     private final ArticleInfoMapper articleMapper;
     private final ArticleReplyInfoMapper commentMapper;
-    private final QsQuestionMapper questionMapper;
-    private final QsAnswerMapper answerMapper;
     private final VoteMapper voteMapper;
     private final VoteListMapper voteListMapper;
     private final VoteUserAnswerMapper voteUserAnswerMapper;
@@ -380,97 +378,6 @@ public class CommunityService {
         // 验证批量操作大小
         org.flowengine.community.common.util.BatchValidationUtils.validateBatchSize(ids.size(), "批量审核评论");
         return commentMapper.batchUpdateAuditStatus(ids, auditStatus, userId);
-    }
-
-    // ==================== 问答管理 ====================
-
-    public Map<String, Object> findQuestionPage(String keyword, String columnId, String classId,
-                                               String tag, String topFlag, String eliteFlag,
-                                               int pageNo, int pageSize) {
-        int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = questionMapper.selectQuestionList(
-                keyword, columnId, classId, tag, topFlag, eliteFlag, offset, pageSize);
-        int total = questionMapper.selectQuestionListCount(
-                keyword, columnId, classId, tag, topFlag, eliteFlag);
-        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
-    }
-
-    public Map<String, Object> getQuestionDetail(Long id) {
-        Map<String, Object> cached = cacheService.getQuestionDetail(id);
-        if (cached != null) {
-            return cached;
-        }
-        QsQuestionPO question = questionMapper.selectById(id);
-        if (question == null) {
-            throw CommunityBusinessException.questionNotFound();
-        }
-        Map<String, Object> result = convertQuestionToMap(question);
-        cacheService.setQuestionDetail(id, result);
-        return result;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public Long publishQuestion(QuestionCreateDTO dto, String userId, String userName, String userPhoto) {
-        String lockKey = CommunityDistributedLockService.questionCreateLockKey(dto.getTitle());
-        return lockService.executeWithLock(lockKey, () -> {
-            QsQuestionPO question = new QsQuestionPO();
-            question.setTitle(dto.getTitle());
-            question.setComment(dto.getContent());
-            question.setTag(dto.getTag());
-            question.setColumnId(dto.getColumnId());
-            question.setClassId(dto.getClassId());
-            question.setAccessFlag(dto.getAccessFlag());
-            question.setUserId(userId);
-            question.setUserName(userName);
-            question.setLikeCount(0);
-            question.setViewCount(0);
-            question.setAnswerCount(0);
-            question.setTopFlag(CommunityConstants.TOP_FLAG_OFF);
-            question.setEliteFlag(CommunityConstants.ELITE_FLAG_OFF);
-            question.setDelFlag(CommunityConstants.DEL_FLAG_NORMAL);
-            question.setStatus("1");
-            question.setAuditFlag("0");
-            question.setCreateBy(userId);
-            question.setCreateTime(LocalDateTime.now());
-            question.setUpdateBy(userId);
-            question.setUpdateTime(LocalDateTime.now());
-            question.setTenantCode("");
-            questionMapper.insert(question);
-            cacheService.evictQuestionListCache();
-            log.info("[Community] 发布问答成功 id={}", question.getId());
-            return question.getId();
-        });
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public Long publishAnswer(String questionId, String parentId, String content,
-                               String userId, String userName, String userPhoto) {
-        QsQuestionPO question = questionMapper.selectById(Long.parseLong(questionId));
-        if (question == null) {
-            throw CommunityBusinessException.questionNotFound();
-        }
-        QsAnswerPO answer = new QsAnswerPO();
-        answer.setQuestionId(questionId);
-        answer.setParentId(parentId != null ? parentId : "0");
-        answer.setComment(content);
-        answer.setUserId(userId);
-        answer.setUserName(userName);
-        answer.setLikeCount(0);
-        answer.setIsAccept("0");
-        answer.setStatus("1");
-        answer.setAuditFlag("0");
-        answer.setTopFlag(CommunityConstants.TOP_FLAG_OFF);
-        answer.setDelFlag(CommunityConstants.DEL_FLAG_NORMAL);
-        answer.setCreateBy(userId);
-        answer.setCreateTime(LocalDateTime.now());
-        answer.setUpdateBy(userId);
-        answer.setUpdateTime(LocalDateTime.now());
-        answer.setTenantCode("");
-        answerMapper.insert(answer);
-        // 问题回答数 +1
-        questionMapper.incrementAnswerCount(Long.parseLong(questionId));
-        log.info("[Community] 发布回答成功 id={}", answer.getId());
-        return answer.getId();
     }
 
     // ==================== 投票管理 ====================
@@ -1295,23 +1202,6 @@ public class CommunityService {
         return map;
     }
 
-    private Map<String, Object> convertQuestionToMap(QsQuestionPO question) {
-        Map<String, Object> map = new HashMap<>();
-        map.put("id", question.getId());
-        map.put("title", question.getTitle());
-        map.put("comment", question.getComment());
-        map.put("tag", question.getTag());
-        map.put("columnId", question.getColumnId());
-        map.put("classId", question.getClassId());
-        map.put("accessFlag", question.getAccessFlag());
-        map.put("userId", question.getUserId());
-        map.put("topFlag", question.getTopFlag());
-        map.put("eliteFlag", question.getEliteFlag());
-        map.put("createBy", question.getCreateBy());
-        map.put("createTime", question.getCreateTime());
-        return map;
-    }
-
     private Map<String, Object> convertUserInfoToMap(CommunityUserInfoPO userInfo) {
         Map<String, Object> map = new HashMap<>();
         map.put("userId", userInfo.getUserId());
@@ -1323,65 +1213,6 @@ public class CommunityService {
         map.put("likeCount", userInfo.getLikeCount());
         map.put("commentCount", userInfo.getCommentCount());
         return map;
-    }
-
-    // ==================== 问答扩展功能 ====================
-
-    /** 采纳答案 */
-    @Transactional(rollbackFor = Exception.class)
-    public boolean acceptAnswer(Long questionId, Long answerId) {
-        QsQuestionPO question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw CommunityBusinessException.questionNotFound();
-        }
-        QsAnswerPO answer = answerMapper.selectById(answerId);
-        if (answer == null) {
-            throw CommunityBusinessException.answerNotFound();
-        }
-        // 把其他已采纳的回答取消
-        answerMapper.unmarkAccept(answerId);
-        // 先把该问题之前的采纳回答清掉
-        if (question.getAcceptedAnswerId() != null
-            && !question.getAcceptedAnswerId().equals(answerId)) {
-            answerMapper.unmarkAccept(question.getAcceptedAnswerId());
-        }
-        // 标记当前回答为已采纳
-        answerMapper.markAccept(answerId);
-        // 问题记录采纳的回答ID
-        question.setAcceptedAnswerId(answerId);
-        question.setUpdateTime(LocalDateTime.now());
-        questionMapper.updateById(question);
-        log.info("[Community] 采纳答案成功 questionId={} answerId={}", questionId, answerId);
-        return true;
-    }
-
-    /**
-     * ✅ R2-C 审计 C-17：带操作者校验的采纳答案 —— 仅提问本人或管理员可采纳，
-     * 杜绝任意登录用户采纳他人问题下的回答。原 2 参方法保留给后台管理端调用。
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public boolean acceptAnswer(Long questionId, Long answerId, String operatorUserId) {
-        QsQuestionPO question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw CommunityBusinessException.questionNotFound();
-        }
-        boolean owner = operatorUserId != null && operatorUserId.equals(question.getUserId());
-        if (!owner && !LoginHelper.isAdmin() && !LoginHelper.isTenantAdmin()) {
-            throw CommunityBusinessException.permissionDenied();
-        }
-        return acceptAnswer(questionId, answerId);
-    }
-
-    /** 收藏问题 */
-    public boolean favoriteQuestion(Long id, String userId) {
-        // TODO: 实现收藏逻辑
-        return true;
-    }
-
-    /** 打赏问题 */
-    public boolean rewardQuestion(Long id, String userId, int points) {
-        // TODO: 实现打赏逻辑
-        return true;
     }
 
     // ==================== 问卷管理 - 高性能版本 ====================
@@ -3215,139 +3046,6 @@ public class CommunityService {
         stats.put("rejected", articleMapper.selectArticleListCount(null, null, null, null, CommunityConstants.AUDIT_STATUS_REJECTED, null, null));
         stats.put("top", articleMapper.selectArticleListCount(null, null, null, null, null, CommunityConstants.TOP_FLAG_ON, null));
         stats.put("elite", articleMapper.selectArticleListCount(null, null, null, null, null, null, CommunityConstants.ELITE_FLAG_ON));
-        return stats;
-    }
-
-    /**
-     * 更新问题（管理端）
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public boolean updateQuestion(Long id, QuestionCreateDTO dto) {
-        QsQuestionPO question = questionMapper.selectById(id);
-        if (question == null) {
-            throw CommunityBusinessException.questionNotFound();
-        }
-        question.setTitle(dto.getTitle());
-        question.setComment(dto.getContent());
-        question.setTag(dto.getTag());
-        question.setColumnId(dto.getColumnId());
-        question.setClassId(dto.getClassId());
-        question.setUpdateBy("admin");
-        question.setUpdateTime(LocalDateTime.now());
-        int rows = questionMapper.updateById(question);
-        if (rows > 0) {
-            cacheService.evictQuestionDetail(id);
-            cacheService.evictQuestionListCache();
-            log.info("[Admin] 更新问题成功 id={}", id);
-        }
-        return rows > 0;
-    }
-
-    /**
-     * 删除问题（管理端）
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public boolean deleteQuestion(Long id, String userId) {
-        QsQuestionPO question = questionMapper.selectById(id);
-        if (question == null) {
-            throw CommunityBusinessException.questionNotFound();
-        }
-        question.setDelFlag(CommunityConstants.DEL_FLAG_DELETED);
-        question.setUpdateBy(userId);
-        question.setUpdateTime(LocalDateTime.now());
-        int rows = questionMapper.updateById(question);
-        if (rows > 0) {
-            cacheService.evictQuestionDetail(id);
-            cacheService.evictQuestionListCache();
-            log.info("[Admin] 删除问题成功 id={}", id);
-        }
-        return rows > 0;
-    }
-
-    /**
-     * 更新问题置顶状态（管理端）
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public boolean updateQuestionTop(Long id, boolean top) {
-        QsQuestionPO question = questionMapper.selectById(id);
-        if (question == null) {
-            throw CommunityBusinessException.questionNotFound();
-        }
-        question.setTopFlag(top ? CommunityConstants.TOP_FLAG_ON : CommunityConstants.TOP_FLAG_OFF);
-        question.setTopDate(top ? LocalDateTime.now() : null);
-        question.setUpdateBy("admin");
-        question.setUpdateTime(LocalDateTime.now());
-        int rows = questionMapper.updateById(question);
-        if (rows > 0) {
-            cacheService.evictQuestionDetail(id);
-            cacheService.evictQuestionListCache();
-            log.info("[Admin] 更新问题置顶状态 id={}, top={}", id, top);
-        }
-        return rows > 0;
-    }
-
-    /**
-     * 更新问题加精状态（管理端）
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public boolean updateQuestionElite(Long id, boolean elite) {
-        QsQuestionPO question = questionMapper.selectById(id);
-        if (question == null) {
-            throw CommunityBusinessException.questionNotFound();
-        }
-        question.setEliteFlag(elite ? CommunityConstants.ELITE_FLAG_ON : CommunityConstants.ELITE_FLAG_OFF);
-        question.setEliteDate(elite ? LocalDateTime.now() : null);
-        question.setUpdateBy("admin");
-        question.setUpdateTime(LocalDateTime.now());
-        int rows = questionMapper.updateById(question);
-        if (rows > 0) {
-            cacheService.evictQuestionDetail(id);
-            cacheService.evictQuestionListCache();
-            log.info("[Admin] 更新问题加精状态 id={}, elite={}", id, elite);
-        }
-        return rows > 0;
-    }
-
-    /**
-     * 获取回答分页列表（管理端）
-     */
-    public Map<String, Object> findAnswerPage(Long questionId, int pageNo, int pageSize) {
-        int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = answerMapper.selectAnswerListByQuestion(
-                String.valueOf(questionId), offset, pageSize);
-        int total = answerMapper.selectAnswerCountByQuestion(String.valueOf(questionId));
-        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
-    }
-
-    /**
-     * 删除回答（管理端）
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public boolean deleteAnswer(Long id) {
-        QsAnswerPO answer = answerMapper.selectById(id);
-        if (answer == null) {
-            return false;
-        }
-        answer.setDelFlag(CommunityConstants.DEL_FLAG_DELETED);
-        answer.setUpdateBy("admin");
-        answer.setUpdateTime(LocalDateTime.now());
-        int rows = answerMapper.updateById(answer);
-        if (rows > 0) {
-            // 更新问题回答数
-            questionMapper.decrementAnswerCount(Long.parseLong(answer.getQuestionId()));
-            log.info("[Admin] 删除回答成功 id={}", id);
-        }
-        return rows > 0;
-    }
-
-    /**
-     * 获取问答统计（管理端）
-     */
-    public Map<String, Object> getQuestionStatistics() {
-        Map<String, Object> stats = new HashMap<>();
-        stats.put("total", questionMapper.selectQuestionCount(null, null, null, null, null, null));
-        stats.put("top", questionMapper.selectQuestionCount(null, null, null, null, CommunityConstants.TOP_FLAG_ON, null));
-        stats.put("elite", questionMapper.selectQuestionCount(null, null, null, null, null, CommunityConstants.ELITE_FLAG_ON));
         return stats;
     }
 

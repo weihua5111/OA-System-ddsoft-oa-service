@@ -55,7 +55,7 @@ import org.springframework.context.annotation.Import;
     QuestionnaireRepositoryImpl.class,
     QsExampaperRepositoryImpl.class,
     QsOptionRepositoryImpl.class,
-    QsQuestionRepositoryImpl.class,
+    // 20261126：QsQuestionRepositoryImpl 已随旧问答（qs_*）链路删除，问答统一由 flowengine-answer 模块承载
     QsTypeRepositoryImpl.class,
     // OA 子域仓储实现
     CalendarEventRepositoryImpl.class,
