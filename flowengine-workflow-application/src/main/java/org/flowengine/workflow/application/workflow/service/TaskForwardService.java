@@ -1,9 +1,12 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.flowable.task.api.Task;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.domain.model.instance.ForwardRecord;
 import org.flowengine.workflow.domain.repository.ForwardRecordRepository;
@@ -311,6 +314,118 @@ public class TaskForwardService {
 
         // 转派: 将任务从当前办理人转移给其他人
         flowableEngineService.transferTask(taskId, targetUserId);
+    }
+
+    /**
+     * 20261126-chenweihua：监控转交——把实例当前步骤的全部待办办理人整体改派为指定的「主办+经办」组合。
+     * <p>与 {@link #transferTask} 的区别：transferTask 只改单个任务的引擎 assignee 且要求操作人是办理人；
+     * 本方法供监控管理员使用（Controller 已做管理员守卫），以业务表 fe_wf_step_sign_user 为准
+     * 重建待办行（先软删旧未办行再插新行），并尽力同步 Flowable 引擎的 assignee/candidate。
+     * <p>部分唯一索引 uk_sign_inst_step_user_type 只约束 del_flag=0 的行，先软删再插不会撞唯一约束。
+     *
+     * @param instId         流程实例ID
+     * @param stepId         当前步骤ID
+     * @param hostUserId     主办人ID（user_type=1）
+     * @param handlerUserIds 经办人ID列表（user_type=2，含主办时自动去重）
+     * @return 转交结果描述（主办/经办姓名），供操作日志使用
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public String transferInstStepUsers(String instId, String stepId, String hostUserId, List<String> handlerUserIds) {
+        if (instId == null || instId.isBlank() || stepId == null || stepId.isBlank()) {
+            throw new WorkflowBusinessException("流程实例ID或步骤ID为空");
+        }
+        if (hostUserId == null || hostUserId.isBlank()) {
+            throw new WorkflowBusinessException("主办人不能为空");
+        }
+        // 主办在前、经办在后；LinkedHashSet 去重且保序（主办同时被选为经办时只保留主办身份）
+        LinkedHashSet<String> handlers = new LinkedHashSet<>();
+        handlers.add(hostUserId);
+        if (handlerUserIds != null) {
+            for (String id : handlerUserIds) {
+                if (id != null && !id.isBlank()) {
+                    handlers.add(id);
+                }
+            }
+        }
+
+        List<StepSignUserPO> pendingRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
+        if (pendingRows == null || pendingRows.isEmpty()) {
+            throw new WorkflowBusinessException("当前步骤无待办任务，无法转交");
+        }
+        // 同一步骤的待办行共享 taskId 与流程版本锁字段，取首行即可
+        StepSignUserPO first = pendingRows.get(0);
+        String taskId = first.getTaskId();
+        Integer procVersion = first.getProcVersion();
+        String modelId = first.getModelId();
+
+        // 先软删全部旧未办行（唯一索引只约束 del_flag=0，软删后插新行不冲突）
+        stepSignUserMapper.softDeletePendingByInstIdAndStepId(instId, stepId);
+
+        // 逐人重建待办行：主办 user_type=1/sort_no=0，经办 user_type=2/sort_no 从 1 递增。
+        // 字段口径与 SubmitPostProcessService.insertSignUser 保持一致。
+        int sortNo = 1;
+        List<String> participantNames = new ArrayList<>();
+        for (String uid : handlers) {
+            boolean isHost = uid.equals(hostUserId);
+            StepSignUserPO po = new StepSignUserPO();
+            po.setStepSignUserId(UUID.randomUUID().toString().replace("-", ""));
+            po.setInstid(instId);
+            po.setStepid(stepId);
+            po.setTaskId(taskId);
+            po.setUserId(uid);
+            po.setUserType(isHost ? 1 : 2);
+            po.setSortNo(isHost ? 0 : sortNo++);
+            po.setDealStatus(0);
+            po.setShowStatus(1);
+            po.setJumpStatus(0);
+            po.setTempStatus(0);
+            po.setTransferStatus(0);
+            po.setProcVersion(procVersion != null ? procVersion : 1);
+            po.setModelId(modelId);
+            po.setCreateTime(LocalDateTime.now());
+            po.setDelFlag(0);
+            stepSignUserMapper.insertIgnore(po);
+            if (!isHost) {
+                participantNames.add(userNameOf(uid));
+            }
+        }
+
+        // 尽力同步 Flowable 引擎：待办/权限以业务表为准，引擎同步失败只记警告不影响转交结果
+        try {
+            Task task = flowableEngineService.getTaskById(taskId);
+            if (task != null) {
+                // 先摘掉旧办理人的 candidate 身份，再把主办设为 assignee，最后补新办理人 candidate
+                pendingRows.stream().map(StepSignUserPO::getUserId).distinct()
+                        .forEach(uid -> flowableEngineService.removeCandidateUser(taskId, uid));
+                flowableEngineService.transferTask(taskId, hostUserId);
+                for (String uid : handlers) {
+                    flowableEngineService.addCandidateUser(taskId, uid);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[监控转交] 引擎同步失败(业务表已生效): instId={}, stepId={}, taskId={}, err={}",
+                    instId, stepId, taskId, e.getMessage());
+        }
+
+        String detail = "主办:" + userNameOf(hostUserId)
+                + (participantNames.isEmpty() ? "" : "；经办:" + String.join("、", participantNames));
+        log.info("监控转交成功: instId={}, stepId={}, {}", instId, stepId, detail);
+        return detail;
+    }
+
+    /**
+     * 20261126-chenweihua：按用户ID取姓名，仅用于展示文案；查询失败或非数字ID时回退返回ID本身。
+     */
+    private String userNameOf(String userId) {
+        try {
+            SysUserPO user = sysUserMapper.selectByUserId(Long.valueOf(userId));
+            if (user != null && user.getUserName() != null && !user.getUserName().isBlank()) {
+                return user.getUserName();
+            }
+        } catch (Exception ignore) {
+            // 展示文案查询失败不影响转交本身
+        }
+        return userId;
     }
 
     /**

@@ -14,6 +14,7 @@ import org.flowengine.workflow.application.workflow.dto.UrgeProcessDTO;
 import org.flowengine.workflow.application.workflow.dto.UrgeResultVO;
 import org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
+import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
 import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicationService;
 import org.flowengine.workflow.application.workflow.vo.MonitorStatVO;
 import org.flowengine.workflow.application.workflow.vo.InstTimingSubmitVO;
@@ -24,6 +25,7 @@ import org.flowengine.workflow.web.support.CurrentUser;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +44,8 @@ public class ProcessMonitorController {
     private final ProcessMonitorApplicationService processMonitorApplicationService;
     private final ProcessInstanceApplicationService processInstanceApplicationService;
     private final WorkflowUrgeApplicationService workflowUrgeApplicationService;
+    // 20261126-chenweihua：监控转交走任务门面（事务边界统一收口，见 TaskApplicationService 类注释）
+    private final TaskApplicationService taskApplicationService;
 
     @GetMapping("/page")
     @Operation(summary = "分页查询流程实例监控列表", description = "兼容旧接口 /process/getAllInstList")
@@ -638,6 +642,55 @@ public class ProcessMonitorController {
             return R.fail("流程实例ID为空");
         }
         return R.ok(processMonitorApplicationService.getOperateLogList(instId, stepId));
+    }
+
+    /**
+     * 20261126-chenweihua：监控转交——把实例当前步骤的全部待办办理人改派为指定的「主办+经办」。
+     * 管理员动作，与 /stop /restart 相同守卫（try 外抛出 403）；操作人只取登录态。
+     */
+    @PostMapping("/transfer")
+    @Operation(summary = "监控转交当前步骤办理人")
+    public R<Void> transferFromMonitor(@RequestBody Map<String, Object> data) {
+        assertMonitorManageAdmin();
+        String instId = data.get("instId") != null ? data.get("instId").toString() : null;
+        String stepId = data.get("stepId") != null ? data.get("stepId").toString() : null;
+        String hostUserId = data.get("hostUserId") != null ? data.get("hostUserId").toString() : null;
+        // handlerUserIds 为 JSON 数组，模式匹配转 String 列表并过滤空白项
+        List<String> handlerUserIds = new ArrayList<>();
+        if (data.get("handlerUserIds") instanceof List<?> rawList) {
+            for (Object item : rawList) {
+                if (item != null && !item.toString().isBlank()) {
+                    handlerUserIds.add(item.toString());
+                }
+            }
+        }
+        String operatorId = CurrentUser.id();
+        if (instId == null || instId.isBlank() || stepId == null || stepId.isBlank()) {
+            return R.fail("流程实例ID或步骤ID为空");
+        }
+        if (hostUserId == null || hostUserId.isBlank()) {
+            return R.fail("主办人不能为空");
+        }
+        try {
+            String detail = taskApplicationService.transferInstStepUsers(instId, stepId, hostUserId, handlerUserIds);
+            try {
+                processMonitorApplicationService.addOperateLog(Map.of(
+                        "instId", instId,
+                        "stepId", stepId,
+                        "operateType", "TRANSFER",
+                        "content", "监控转交:" + detail,
+                        "result", "SUCCESS"
+                ), operatorId);
+            } catch (Exception logEx) {
+                log.warn("20261126-记录转交操作日志失败: instId={}, err={}", instId, logEx.getMessage());
+            }
+            return R.ok();
+        } catch (WorkflowBusinessException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("监控转交失败: instId={}, stepId={}", instId, stepId, e);
+            return R.fail("转交失败");
+        }
     }
 
     /**

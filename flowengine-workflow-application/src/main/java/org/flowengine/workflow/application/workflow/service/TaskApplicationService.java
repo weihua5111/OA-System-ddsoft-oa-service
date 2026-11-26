@@ -297,6 +297,15 @@ public class TaskApplicationService {
     }
 
     /**
+     * 20261126-chenweihua：监控转交——把实例当前步骤的全部待办办理人改派为指定的主办+经办。
+     * 门面统一收口事务边界，Controller 一律经此进入（见类注释的调用约束）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public String transferInstStepUsers(String instId, String stepId, String hostUserId, List<String> handlerUserIds) {
+        return taskForwardService.transferInstStepUsers(instId, stepId, hostUserId, handlerUserIds);
+    }
+
+    /**
      * 获取下一节点信息（含用户选择数据）
      * 对应 flowsvc 的 /process/getNextSteps
      * 前端 StepSelector 组件需要 sponsorsOffice/participantsOffice/copyUserOffice 数据

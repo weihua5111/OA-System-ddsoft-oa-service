@@ -234,12 +234,24 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      * <p>守卫必须只看未办：流程被驳回或循环回退到同一 step_id 时，历史已办记录会让守卫
      * 误判为「本步骤已有待办」而跳过创建，步骤将无人可办，流程永久挂起。
      */
+    // 20261126-chenweihua：SELECT 列表补充 proc_version / model_id（纯增量，不影响既有调用方）。
+    // 监控转交重建待办行时需要沿用旧行的流程版本锁字段，避免新行落到错误的流程版本配置上。
     @Select("SELECT id, step_sign_user_id, inst_id, proc_key, step_id, user_id, user_type, sort_no, deal_status, " +
             "create_time, read_time, deal_time, show_status, jump_status, temp_status, transfer_status, " +
-            "task_id, del_flag FROM fe_wf_step_sign_user " +
+            "task_id, del_flag, proc_version, model_id FROM fe_wf_step_sign_user " +
             "WHERE inst_id = #{instId} AND step_id = #{stepId} AND deal_status = 0 " +
             "AND (del_flag = 0 OR del_flag IS NULL)")
     List<StepSignUserPO> selectPendingByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
+
+    /**
+     * 20261126-chenweihua：监控转交配套——软删除实例当前步骤的全部未办待办行。
+     * <p>部分唯一索引 uk_sign_inst_step_user_type 只约束 del_flag=0 的行，
+     * 先软删旧行再插入新办理人行不会撞唯一约束；已办历史行（deal_status=1）不受影响。
+     */
+    @Update("UPDATE fe_wf_step_sign_user SET del_flag = 1 " +
+            "WHERE inst_id = #{instId} AND step_id = #{stepId} AND deal_status = 0 " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    int softDeletePendingByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
 
     /**
      * 20261015-chenweihua：待办插入，遇并发重复直接跳过而不抛异常。
