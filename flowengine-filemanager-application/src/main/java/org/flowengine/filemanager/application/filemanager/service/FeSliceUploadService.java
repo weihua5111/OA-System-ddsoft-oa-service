@@ -276,12 +276,21 @@ public class FeSliceUploadService {
 
             return new TransactionTemplate(transactionManager).execute(status -> {
                 // 保存分片记录到数据库
+                // 2026-11-26 chenweihua 修复落库非空约束：fe_file_upload_slice 的 file_name、chunk_total
+                // 是 NOT NULL 列，此前只填分片字段导致 insert 必失败；文件信息取自 init 写入的 Redis 上下文。
+                // fileSize 经 Redis JSON 往返后可能是 Integer 或 Long，统一按 Number 取值避免强转异常
+                Object fileSizeObj = uploadContext.get("fileSize");
                 FileUploadSlice slice = FileUploadSlice.builder()
                     .uploadId(uploadId)
+                    .fileName((String) uploadContext.get("fileName"))
+                    .fileSize(fileSizeObj instanceof Number ? ((Number) fileSizeObj).longValue() : null)
+                    .fileSuffix((String) uploadContext.get("fileSuffix"))
+                    .fileType((String) uploadContext.get("fileType"))
                     .sliceIndex(sliceIndex)
                     .sliceSize((long) sliceData.length)
                     .sliceHash(sliceHash)
                     .slicePath(sliceFile)
+                    .chunkTotal((Integer) uploadContext.get("totalSlices"))
                     .status("1") // 已上传
                     .createBy(userId)
                     .createTime(LocalDateTime.now())
