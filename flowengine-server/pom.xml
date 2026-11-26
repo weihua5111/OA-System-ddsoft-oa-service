@@ -322,6 +322,23 @@
             <artifactId>flowengine-partner-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261127-chenweihua：通用项目管理模块（api+application+infrastructure 三件装配，
+             缺 infrastructure 则运行时 No qualifying bean of type Pm*Repository） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-pm-api</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-pm-application</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-pm-infrastructure</artifactId>
+            <type>jar</type>
+        </dependency>
         <!-- 20261115-chenweihua：指标在线动态监测系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>

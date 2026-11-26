@@ -52,6 +52,8 @@
         <module>../flowengine-hr</module>
         <!-- 20261126-chenweihua：问答系统（四层聚合，问题/回答/评论/邀请/悬赏） -->
         <module>../flowengine-answer</module>
+        <!-- 20261127-chenweihua：通用项目管理模块（四层聚合，16 域 35 表） -->
+        <module>../flowengine-pm</module>
     </modules>
 
 </project>
