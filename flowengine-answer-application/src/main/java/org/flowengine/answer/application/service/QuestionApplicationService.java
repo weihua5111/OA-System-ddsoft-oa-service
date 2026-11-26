@@ -295,8 +295,10 @@ public class QuestionApplicationService {
         QaQuestion q = requireQuestion(id);
         q.assertEditableBy(userId, isAdmin);
         questionRepository.softDeleteById(id);
-        answerRepository.softDeleteByQuestionId(id);
+        // 顺序不可调换：评论级联依赖 del_flag='0' 的回答 ids（CommentRepositoryImpl 先查回答再拼 OR），
+        // 若先软删回答，同事务读己写会查回空 ids，回答下的评论全部残留。必须先删评论、后删回答。
         commentRepository.softDeleteByQuestionId(id);
+        answerRepository.softDeleteByQuestionId(id);
         questionTagRepository.softDeleteByQuestionId(id);
         likeRepository.softDeleteByTarget(TargetType.QUESTION.getCode(), id);
         collectRepository.softDeleteByQuestionId(id);

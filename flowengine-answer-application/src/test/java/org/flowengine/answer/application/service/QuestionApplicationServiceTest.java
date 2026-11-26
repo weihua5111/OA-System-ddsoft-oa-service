@@ -36,6 +36,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.support.GenericApplicationContext;
@@ -55,6 +56,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -370,6 +372,19 @@ class QuestionApplicationServiceTest {
     }
 
     @Test
+    @DisplayName("unlike 已赞：softDelete + incrLikeCount(-1) 各一次")
+    void unlikeAlreadyLikedDecrements() {
+        when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
+        when(likeRepository.exists(VIEWER, "question", QID)).thenReturn(true);
+
+        service.unlike(QID, VIEWER);
+
+        verify(likeRepository, times(1)).softDelete(VIEWER, "question", QID);
+        verify(questionRepository, times(1)).incrLikeCount(QID, -1);
+        verify(questionRepository, never()).incrLikeCount(QID, 1);
+    }
+
+    @Test
     @DisplayName("collect 首藏计数 +1，已藏再藏幂等；点赞收藏均不计积分")
     void collectIdempotentNoPoints() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
@@ -381,6 +396,19 @@ class QuestionApplicationServiceTest {
         verify(collectRepository, times(1)).insert(any());
         verify(questionRepository, times(1)).incrCollectCount(QID, 1);
         verify(pointsService, never()).grantReward(anyLong(), anyString(), anyString(), anyLong(), anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("uncollect 已藏：softDelete + incrCollectCount(-1) 各一次")
+    void uncollectAlreadyCollectedDecrements() {
+        when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
+        when(collectRepository.exists(VIEWER, QID)).thenReturn(true);
+
+        service.uncollect(QID, VIEWER);
+
+        verify(collectRepository, times(1)).softDelete(VIEWER, QID);
+        verify(questionRepository, times(1)).incrCollectCount(QID, -1);
+        verify(questionRepository, never()).incrCollectCount(QID, 1);
     }
 
     // ==================== close：悬赏退还守卫 ====================
@@ -433,6 +461,10 @@ class QuestionApplicationServiceTest {
         verify(likeRepository).softDeleteByTarget("question", QID);
         verify(collectRepository).softDeleteByQuestionId(QID);
         verify(inviteRepository).softDeleteByQuestionId(QID);
+        // 顺序钉死：评论级联依赖 del_flag='0' 的回答 ids，先删回答会同事务读己写查空、回答评论残留
+        InOrder order = inOrder(commentRepository, answerRepository);
+        order.verify(commentRepository).softDeleteByQuestionId(QID);
+        order.verify(answerRepository).softDeleteByQuestionId(QID);
     }
 
     @Test

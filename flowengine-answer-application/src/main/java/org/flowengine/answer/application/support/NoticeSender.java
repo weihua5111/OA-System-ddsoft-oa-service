@@ -1,5 +1,6 @@
 package org.flowengine.answer.application.support;
 
+import lombok.extern.slf4j.Slf4j;
 import org.flowengine.notice.utils.FlowEngineNoticeUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -12,6 +13,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * moduleCode 固定 answer，contentUrl 指向 /answer/question/detail/{id}（§4.6）。
  * 事件口径（被邀请/被回答/被采纳/被评论）由调用方服务判定，自评论不发等规则在调用侧守卫。
  */
+@Slf4j
 @Component
 public class NoticeSender {
 
@@ -42,8 +44,14 @@ public class NoticeSender {
     }
 
     private void doSend(String content, Long toUserId, Long fromUserId, Long questionId) {
-        String url = "/answer/question/detail/" + questionId;
-        FlowEngineNoticeUtils.sendMsg(content, url, url,
-                String.valueOf(toUserId), fromUserId == null ? "" : String.valueOf(fromUserId), MODULE_CODE);
+        // 边界守卫：afterCommit 回调在事务提交后执行，此处抛异常会冒泡给业务调用方
+        // （业务已提交却收到失败）。通知属旁路，失败只记日志，四个消费方统一受益。
+        try {
+            String url = "/answer/question/detail/" + questionId;
+            FlowEngineNoticeUtils.sendMsg(content, url, url,
+                    String.valueOf(toUserId), fromUserId == null ? "" : String.valueOf(fromUserId), MODULE_CODE);
+        } catch (Exception e) {
+            log.error("问答通知发送失败: questionId={}, toUserId={}", questionId, toUserId, e);
+        }
     }
 }
