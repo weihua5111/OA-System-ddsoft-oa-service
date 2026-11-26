@@ -12,6 +12,7 @@ import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.websocket.dto.WebSocketMessageDto;
 import org.flowengine.common.websocket.holder.WebSocketSessionHolder;
 import org.redisson.RedissonShutdownException;
+import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.PongMessage;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketMessage;
@@ -158,7 +159,13 @@ public class WebSocketUtils {
 
     /**
      * 向指定的WebSocket会话发送WebSocket消息对象
-     * 20250515-陈伟华-增强：增加重试机制
+     * 20261127-陈伟华-修复 TEXT_PARTIAL_WRITING 发送异常：
+     * Tomcat 发送端点的状态机在半包写失败（客户端断网/慢客户端阻塞写）后不会复位，
+     * 残留 TEXT_PARTIAL_WRITING 状态，该连接后续任何 sendText 都抛 IllegalStateException。
+     * 旧逻辑 IOException 后重试 3 次，重试正好撞上损坏的状态机产生 ERROR；且失败后
+     * 只移除映射不 close 连接，客户端收不到关闭帧无法重连，死连接残留。
+     * 现改为：发送失败不重试（WebSocket 写失败不可恢复），主动关闭损坏连接促使客户端
+     * 重连并清理映射。多线程并发发送已由 ConcurrentWebSocketSessionDecorator 串行化。
      *
      * @param session WebSocket会话
      * @param message 要发送的WebSocket消息对象
@@ -168,54 +175,35 @@ public class WebSocketUtils {
             log.warn("[send] session会话已经关闭");
             return;
         }
-
-        // 20250515-陈伟华-增加重试机制（最多重试 3 次）
-        int maxRetries = 3;
-        int retryDelay = 100; // 毫秒
-
-        for (int attempt = 0; attempt < maxRetries; attempt++) {
-            try {
-                synchronized (session) {
-                    if (session.isOpen()) {
-                        session.sendMessage(message);
-                        WebSocketMonitor.recordMessageSent();
-                        return; // 发送成功，直接返回
-                    }
+        try {
+            synchronized (session) {
+                if (session.isOpen()) {
+                    session.sendMessage(message);
+                    WebSocketMonitor.recordMessageSent();
                 }
-            } catch (IOException e) {
-                if (attempt == maxRetries - 1) {
-                    // 最后一次重试失败，记录错误并清理会话
-                    log.error("[send] session({}) 发送消息({}) 失败，已重试 {} 次", session.getId(), message, maxRetries, e);
-                    WebSocketMonitor.recordSendFailure();
-                    unregisterBrokenSession(session);
-                } else {
-                    // 非最后一次，等待后重试
-                    log.warn("[send] session({}) 发送消息失败，第 {} 次重试", session.getId(), attempt + 1);
-                    try {
-                        Thread.sleep(retryDelay);
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
-                }
-            } catch (IllegalStateException e) {
-                // 20260722-修复：捕获 Tomcat 在 session 关闭后 writeMessagePart 抛出的 IllegalStateException
-                // ("Message will not be sent because the WebSocket session has been closed")。
-                // 这是 IOException 之外的另一种发送失败：连接已关闭但 isOpen() 因 race condition 还返回 true。
-                // 不重试（连接确实死了），直接清理 session 并降级为 warn（避免刷屏 ERROR 日志）。
-                if (e.getMessage() != null && e.getMessage().contains("WebSocket session has been closed")) {
-                    log.warn("[send] session({}) 已关闭，跳过发送: {}", session.getId(), e.getMessage());
-                    WebSocketMonitor.recordSendFailure();
-                    unregisterBrokenSession(session);
-                    return;
-                }
-                // 其他 IllegalStateException 仍视为异常错误，正常记录
-                log.error("[send] session({}) 发送消息异常: {}", session.getId(), e.getMessage(), e);
-                WebSocketMonitor.recordSendFailure();
-                unregisterBrokenSession(session);
-                return;
             }
+        } catch (IOException | IllegalStateException e) {
+            // IO 异常 / 会话已关闭 / 状态机损坏（如 TEXT_PARTIAL_WRITING）均说明连接已不可靠，
+            // 不重试，关闭连接并清理映射，降级 warn 避免刷屏 ERROR
+            log.warn("[send] session({}) 发送失败，关闭损坏连接: {}", session.getId(), e.getMessage());
+            WebSocketMonitor.recordSendFailure();
+            closeAndUnregister(session);
         }
+    }
+
+    /**
+     * 20261127-陈伟华-新增：关闭损坏的会话并清理映射。
+     * 主动 close 让客户端收到关闭帧后立即重连，避免死连接残留占用资源。
+     */
+    private static void closeAndUnregister(WebSocketSession session) {
+        try {
+            if (session.isOpen()) {
+                session.close(CloseStatus.SERVER_ERROR);
+            }
+        } catch (Exception ignored) {
+            // 关闭失败不影响后续映射清理
+        }
+        unregisterBrokenSession(session);
     }
 
     private static void unregisterBrokenSession(WebSocketSession session) {
