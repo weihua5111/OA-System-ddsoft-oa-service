@@ -64,9 +64,6 @@ class TimingSubmitApplicationServiceCasTest {
     private FlowableEngineService flowableEngineService;
 
     @Mock
-    private ProcessSubmitApplicationService processSubmitApplicationService;
-
-    @Mock
     private SendMsgApplicationService sendMsgApplicationService;
 
     @Mock

@@ -78,7 +78,6 @@ public class TimingSubmitApplicationService {
     private final TimingSubmitMapper timingSubmitMapper;
     private final InstStepMapper instStepMapper;
     private final FlowableEngineService flowableEngineService;
-    private final ProcessSubmitApplicationService processSubmitApplicationService;
     private final SendMsgApplicationService sendMsgApplicationService;
     private final OpinionMapper opinionMapper;
 
