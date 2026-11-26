@@ -210,6 +210,8 @@ public class ProcessInstanceController {
         assertInstanceManageAdmin();
         log.info("删除流程实例请求: instId={}, reason={}", dto.getInstId(), dto.getReason());
         processInstanceApplicationService.deleteProcessInst(dto.getInstId(), dto.getReason(), dto.getOperatorId());
+        // 20261126-chenweihua：删除操作补记监控操作日志，操作人取认证上下文（与其余运维端点同口径）
+        recordMonitorLog(dto.getInstId(), null, currentLoginIdOrNull(), "DELETE", "监控删除流程", "SUCCESS");
         return R.ok();
     }
 
@@ -222,6 +224,8 @@ public class ProcessInstanceController {
         assertInstanceManageAdmin();
         log.info("恢复流程实例请求: instId={}", dto.getInstId());
         processInstanceApplicationService.restoreProcessInst(dto.getInstId(), dto.getOperatorId());
+        // 20261126-chenweihua：恢复操作补记监控操作日志，操作人取认证上下文
+        recordMonitorLog(dto.getInstId(), null, currentLoginIdOrNull(), "RESTORE", "监控恢复已删除流程", "SUCCESS");
         return R.ok();
     }
 
@@ -234,6 +238,8 @@ public class ProcessInstanceController {
         assertInstanceManageAdmin();
         log.info("逻辑删除流程请求: instId={}", instId);
         processInstanceApplicationService.deleteLogic(instId);
+        // 20261126-chenweihua：逻辑删除操作补记监控操作日志，操作人取认证上下文
+        recordMonitorLog(instId, null, currentLoginIdOrNull(), "DELETE", "监控逻辑删除流程", "SUCCESS");
         return R.ok();
     }
 
@@ -246,6 +252,9 @@ public class ProcessInstanceController {
         assertInstanceManageAdmin();
         log.info("停止流程请求: instId={}, reason={}", dto.getInstId(), dto.getReason());
         processInstanceApplicationService.stopProcessInst(dto.getInstId(), dto.getStepId(), dto.getReason(), dto.getOperatorId());
+        // 20261126-chenweihua：终止操作补记监控操作日志，操作人取认证上下文
+        recordMonitorLog(dto.getInstId(), dto.getStepId(), currentLoginIdOrNull(), "STOP",
+                dto.getReason() == null || dto.getReason().isBlank() ? "监控终止流程" : dto.getReason(), "SUCCESS");
         return R.ok();
     }
 
