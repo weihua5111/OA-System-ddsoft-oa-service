@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-answer</artifactId>
+    <packaging>pom</packaging>
+    <name>flowengine-answer</name>
+    <description>FlowEngine 问答系统（聚合子模块）</description>
+
+    <!-- 20261126-chenweihua：问答系统重构四件套，照 flowengine-okr 族聚合形态。
+         本聚合器经 flowengine-ui/pom.xml 的 <modules> 挂入 reactor。 -->
+    <modules>
+        <module>../flowengine-answer-domain</module>
+        <module>../flowengine-answer-infrastructure</module>
+        <module>../flowengine-answer-application</module>
+        <module>../flowengine-answer-api</module>
+    </modules>
+</project>

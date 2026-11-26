@@ -65,6 +65,11 @@ class CleanModulesLayeredRulesTests {
     // (domain / infrastructure / application / api 四模块同根,与 crm 同布局)
     private static final JavaClasses PARTNER = importAll("org.flowengine.partner..");
 
+    // 20261126-chenweihua：answer 全部代码在 org.flowengine.answer.* 下
+    // (domain / infrastructure / application / api 四模块同根,与 okr 同布局;
+    // PageResultVO 照 okr 先例放 domain 模块的 org.flowengine.answer.api.vo 包)
+    private static final JavaClasses ANSWER = importAll("org.flowengine.answer..");
+
     // 模式 B:application 在 org.flowengine.application.<domain>(或 org.flowengine.<domain>.application),
     // infrastructure 却落在 org.flowengine.infrastructure.<domain> —— 必须同时导入两边子树
     private static final JavaClasses CAROUSEL = importAll(
@@ -423,5 +428,29 @@ class CleanModulesLayeredRulesTests {
     @Tag("dev")
     void partner_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.partner.api..").check(PARTNER);
+    }
+
+    // 20261126-chenweihua：answer 域自建域起按端口/适配器分层（照 okr 强校验三条形态）——
+    // Application 只注入 domain 的 Repository 端口,全部持久化落在 infrastructure。
+    // 这三条规则从第一天就纳入强校验,避免像 oaproject/workflow 那样事后补 1500+ 处整改。
+    @Test
+    @Tag("dev")
+    void answer_domain_should_be_pure() {
+        RulesCatalog.domainShallNotContainMapper().check(ANSWER);
+        RulesCatalog.domainShallNotContainPO().check(ANSWER);
+        RulesCatalog.domainShallNotDependOnMybatisPlus().check(ANSWER);
+    }
+
+    @Test
+    @Tag("dev")
+    void answer_application_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructure().check(ANSWER);
+    }
+
+    // answer 接口层只依赖 application 服务,不直连 infrastructure
+    @Test
+    @Tag("dev")
+    void answer_api_should_not_depend_on_infrastructure() {
+        RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.answer.api..").check(ANSWER);
     }
 }

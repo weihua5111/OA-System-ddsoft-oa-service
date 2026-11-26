@@ -1119,6 +1119,27 @@
                 <artifactId>flowengine-okr-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
+            <!-- 20261126-chenweihua：问答系统四层模块（问题/回答/评论/邀请/悬赏/分类标签，照 okr 族形态） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-answer-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-answer-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-answer-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-answer-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
             <!-- 20261123-chenweihua：WorkAi 智能办公助手四层模块（对话/模型目录；后续额度与智能任务同在此组） -->
             <dependency>
                 <groupId>org.flowengine</groupId>

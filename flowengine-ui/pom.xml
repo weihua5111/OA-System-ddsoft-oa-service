@@ -50,6 +50,8 @@
         <module>../flowengine-dataquery</module>
         <!-- 20261117-chenweihua：人事管理系统（四层聚合，全生命周期人事） -->
         <module>../flowengine-hr</module>
+        <!-- 20261126-chenweihua：问答系统（四层聚合，问题/回答/评论/邀请/悬赏） -->
+        <module>../flowengine-answer</module>
     </modules>
 
 </project>
