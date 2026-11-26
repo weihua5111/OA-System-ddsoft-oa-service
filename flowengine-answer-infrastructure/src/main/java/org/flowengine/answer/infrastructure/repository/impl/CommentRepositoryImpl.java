@@ -47,6 +47,18 @@ public class CommentRepositoryImpl implements CommentRepository {
     }
 
     @Override
+    public List<QaComment> selectByIds(List<Long> ids) {
+        // 20261126-chenweihua：Task 8 pageComments 批量回查被回复评论（照 QuestionRepositoryImpl 同名口径）
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<QaCommentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(QaCommentPO::getId, ids)
+                .eq(QaCommentPO::getDelFlag, NOT_DELETED);
+        return mapper.selectList(wrapper).stream().map(this::toDomain).toList();
+    }
+
+    @Override
     public int softDeleteById(Long id) {
         LambdaUpdateWrapper<QaCommentPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(QaCommentPO::getId, id)
