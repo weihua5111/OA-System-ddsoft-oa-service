@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * 积分系统业务服务
  *
- * <p>对外提供账户查询/流水查询；对外业务方法（冻结/结算/退还）由 Service 间调用完成。
+ * <p>对外提供账户查询/流水查询；对外业务方法（冻结/结算/退还/发放/扣回）由 Service 间调用完成。
  */
 @Slf4j
 @Service
@@ -128,6 +128,45 @@ public class PointsService {
         return true;
     }
 
+    /**
+     * 发放积分（问答奖励等正向场景）：
+     *  1. 确保账户存在
+     *  2. total + amount, available + amount
+     *  3. 写 bizType 流水（正 delta）
+     * 20261126-chenweihua
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean grantReward(Long userId, String userName, String bizType, Long refId, int amount, String remark) {
+        if (amount <= 0) return true;
+        ensureAccount(userId, userName);
+        pointsAccountMapper.creditToTotal(userId, amount);
+        PointsAccountPO after = pointsAccountMapper.selectOne(
+                new LambdaQueryWrapper<PointsAccountPO>().eq(PointsAccountPO::getUserId, userId));
+        writeRecord(userId, bizType, refId, amount, after == null ? 0 : after.getAvailablePoints(), remark, userName);
+        return true;
+    }
+
+    /**
+     * 采纳更换扣回已结算悬赏（转移策略，允许扣成负数，无余额充足守卫）：
+     *  1. 确保账户存在
+     *  2. total - amount, available - amount（可为负，设计书 §4.4 用户拍板）
+     *  3. 写 QA_REVOKE 流水（负 delta）
+     * 20261126-chenweihua
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean revokeSettle(Long userId, String userName, Long refId, int amount, String remark) {
+        if (amount <= 0) return true;
+        ensureAccount(userId, userName);
+        int affected = pointsAccountMapper.debitAvailable(userId, amount);
+        if (affected == 0) {
+            log.warn("[PointsService] 扣回未命中账户, userId={}, amount={}", userId, amount);
+        }
+        PointsAccountPO after = pointsAccountMapper.selectOne(
+                new LambdaQueryWrapper<PointsAccountPO>().eq(PointsAccountPO::getUserId, userId));
+        writeRecord(userId, "QA_REVOKE", refId, -amount, after == null ? 0 : after.getAvailablePoints(), remark, userName);
+        return true;
+    }
+
     // ==================== 内部 ====================
 
     private void ensureAccount(Long userId, String userName) {
@@ -181,6 +220,12 @@ public class PointsService {
             case "ANSWER_REWARD"  -> "回答奖励";
             case "DAILY_SIGN"     -> "每日签到";
             case "ADMIN_ADJUST"   -> "管理员调整";
+            // 问答重构积分口径 20261126-chenweihua
+            case "QA_ASK"         -> "发布提问";
+            case "QA_ANSWER"      -> "发布回答";
+            case "QA_ACCEPTED"    -> "回答被采纳";
+            case "QA_BOUNTY"      -> "悬赏结算";
+            case "QA_REVOKE"      -> "采纳更换扣回";
             default -> bizType;
         };
     }

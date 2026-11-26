@@ -160,6 +160,13 @@
         <version>6.0.0</version>
         <optional>true</optional>
     </dependency>
+
+    <!-- 单测：PointsService 发放/扣减侧 Mockito 纯单测（版本由 spring-boot BOM 管理） 20261126-chenweihua -->
+    <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-junit-jupiter</artifactId>
+        <scope>test</scope>
+    </dependency>
     </dependencies>
 
     <build>

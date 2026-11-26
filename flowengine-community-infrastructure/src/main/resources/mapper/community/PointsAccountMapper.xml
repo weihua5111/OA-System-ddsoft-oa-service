@@ -65,4 +65,15 @@
             update_time       = CURRENT_TIMESTAMP
         WHERE user_id = #{userId}
     </update>
+
+    <!-- 扣减可用与总积分（问答悬赏转移扣回）：无余额充足守卫，允许扣成负数（设计书 §4.4 用户拍板） 20261126-chenweihua -->
+    <update id="debitAvailable">
+        UPDATE community_points_account
+        SET total_points      = COALESCE(total_points, 0) - #{amount},
+            available_points  = COALESCE(available_points, 0) - #{amount},
+            version           = COALESCE(version, 0) + 1,
+            update_time       = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+    </update>
 </mapper>
