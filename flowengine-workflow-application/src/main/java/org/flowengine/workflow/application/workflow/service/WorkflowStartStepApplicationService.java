@@ -10,6 +10,7 @@ import org.flowengine.workflow.application.workflow.enums.StartMode;
 import org.flowengine.workflow.application.workflow.enums.TriggerScene;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepApproverResolver;
+import org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
@@ -86,6 +87,8 @@ public class WorkflowStartStepApplicationService {
     private final org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
     /** PR #3 硬阻塞：legacy 表 step 配置 + 审批人解析 */
     private final StepApproverResolver stepApproverResolver;
+    // 20261127-chenweihua：conditionUser 改走统一解析（与提交/预览同口径），替代旧 conditionJson 注入路径
+    private final StepUserConfigResolveService stepUserConfigResolveService;
     // 20260724-新增（ADR-0010 流程定义版本化快照）：用于启动时反查 version 表的快照 JSON
     private final ProcessDefinitionMapper processDefinitionMapper;
     // 20260723-新增：用于发待办通知（包含 WebSocket 推送）。
@@ -508,10 +511,13 @@ public class WorkflowStartStepApplicationService {
                     String userGroup = strVal(map.get("sponsorUserGroup"));
                     Object userArr = map.get("sponsor");
 
-                    // 20260807-fix (#2)：conditionUser 类型需要把 condition 配置注入 ctx.variables
-                    // 供下游 ConditionUserAppService 解析
-                    injectConditionJsonForConditionUser(userGroup, userArr, ctx);
-
+                    // 20261127-chenweihua：conditionUser 改走统一解析。旧路径把 condition 序列化进
+                    // ctx.variables 再按旧 ConditionConfig 格式解析，不认前端 conditionUserList 结构恒解析为空；
+                    // 这里把整条配置项交统一入口，与提交/预览共用同一口径。
+                    if ("conditionUser".equalsIgnoreCase(userGroup)) {
+                        sponsorUsers.addAll(resolveConditionUserItem(map, "sponsorUserGroup", "sponsor", stepId, starterId, ctx));
+                        continue;
+                    }
                     resolveUserGroup(userGroup, userArr, stepId, starterId, ctx, sponsorUsers);
                 }
             }
@@ -525,9 +531,11 @@ public class WorkflowStartStepApplicationService {
                     String userGroup = strVal(map.get("partnerUserGroup"));
                     Object participantArr = map.get("participants");
 
-                    // 20260807-fix (#2)：conditionUser 类型需要把 condition 配置注入 ctx.variables
-                    injectConditionJsonForConditionUser(userGroup, participantArr, ctx);
-
+                    // 20261127-chenweihua：conditionUser 改走统一解析（理由同上方 sponsorList）
+                    if ("conditionUser".equalsIgnoreCase(userGroup)) {
+                        participantUsers.addAll(resolveConditionUserItem(map, "partnerUserGroup", "participants", stepId, starterId, ctx));
+                        continue;
+                    }
                     resolveUserGroup(userGroup, participantArr, stepId, starterId, ctx, participantUsers);
                 }
             }
@@ -542,50 +550,30 @@ public class WorkflowStartStepApplicationService {
     }
 
     /**
-     * 如果是 conditionUser 类型，则把 condition 配置序列化后注入到 ctx.variables。
-     *
-     * <p>20260807-fix (#2)：修复 conditionUser 流程启动时永远拿不到用户的问题。
-     * <p>根因：前端 toBackendUserItem 把 condition 配置序列化到 userList 项中，
-     * 但后端从未从 userArr 中提取出来，导致 ConditionUserAppService 解析时拿到的 conditionJson 为空。
-     *
-     * @param userGroup 用户组类型
-     * @param userArr   用户数组
-     * @param ctx       启动步骤上下文
+     * 20261127-chenweihua：conditionUser 配置项 → 统一解析入口（StepUserConfigResolveService）。
+     * 为什么不复用 resolveUserGroup：条件列表(conditionUserList)、人员类型(userType)、
+     * 人员值(userList)都在配置项本身上，旧路径只抽 condition 序列化进 ctx，丢失人员配置，
+     * 且旧 ConditionConfig 解析器不认前端结构。统一入口逐条求值、命中即采纳对应人员。
      */
-    private void injectConditionJsonForConditionUser(String userGroup, Object userArr, StartStepInitContext ctx) {
-        // 仅处理 conditionUser 类型
-        if (!"conditionUser".equalsIgnoreCase(userGroup)) {
-            return;
+    private List<String> resolveConditionUserItem(Map<?, ?> item, String groupKey, String valueKey,
+                                                  String stepId, String starterId, StartStepInitContext ctx) {
+        try {
+            UserResolveContext resolveCtx = UserResolveContext.builder()
+                    .instId(ctx.getInstId())
+                    .procId(ctx.getProcId())
+                    .stepId(stepId)
+                    .currentUserId(starterId)
+                    .starterId(starterId)
+                    .variables(ctx.getVariables())
+                    .build();
+            @SuppressWarnings("unchecked")
+            Map<String, Object> entry = (Map<String, Object>) item;
+            return stepUserConfigResolveService.resolveItem(entry, groupKey, valueKey, resolveCtx);
+        } catch (Exception e) {
+            // 解析失败降级为空，与 resolveUserGroup 的容错口径一致，不阻断流程启动
+            log.warn("[启动步骤初始化] conditionUser 统一解析失败: stepId={}, err={}", stepId, e.getMessage());
+            return Collections.emptyList();
         }
-        // userArr 必须是 List 且非空
-        if (!(userArr instanceof List<?> arr) || arr.isEmpty()) {
-            log.debug("[conditionUser] userArr 为空，跳过注入: userGroup={}", userGroup);
-            return;
-        }
-        // 取第一个元素尝试获取 condition 配置
-        Object firstItem = arr.get(0);
-        if (!(firstItem instanceof Map<?, ?> conditionMap)) {
-            log.debug("[conditionUser] 第一个元素不是 Map，跳过注入: userGroup={}", userGroup);
-            return;
-        }
-        Object conditionConfig = conditionMap.get("condition");
-        if (conditionConfig == null) {
-            log.debug("[conditionUser] 未找到 condition 配置，跳过注入: userGroup={}", userGroup);
-            return;
-        }
-        // 序列化 condition 配置并注入到 ctx.variables
-        String conditionJson = toJsonString(conditionConfig);
-        if (conditionJson == null || conditionJson.isBlank()) {
-            log.warn("[conditionUser] condition 配置序列化失败，跳过注入: userGroup={}", userGroup);
-            return;
-        }
-        // 确保 ctx.variables 非空
-        if (ctx.getVariables() == null) {
-            ctx.setVariables(new java.util.HashMap<>());
-        }
-        // 注入 conditionJson（覆盖已有值，因为可能有多个 conditionUser 配置）
-        ctx.getVariables().put("conditionJson", conditionJson);
-        log.debug("[conditionUser] 已注入 conditionJson: userGroup={}, jsonLen={}", userGroup, conditionJson.length());
     }
 
     /**
@@ -665,28 +653,6 @@ public class WorkflowStartStepApplicationService {
         }
         return ids;
     }
-
-    /**
-     * 将对象序列化为 JSON 字符串。
-     *
-     * <p>20260807-fix (#2)：用于将 conditionUser 的 condition 配置序列化后存入 ctx.variables，
-     * 供下游 ConditionUserAppService 解析。
-     *
-     * @param obj 待序列化对象
-     * @return JSON 字符串，失败返回 null
-     */
-    private String toJsonString(Object obj) {
-        if (obj == null) {
-            return null;
-        }
-        try {
-            return OBJECT_MAPPER.writeValueAsString(obj);
-        } catch (Exception e) {
-            log.warn("[toJsonString] 对象序列化失败: {}", e.getMessage());
-            return null;
-        }
-    }
-
 
     /**
      * 回填 fe_wf_inst_info 的 current_step_id / current_step_name / taskid 等字段，
