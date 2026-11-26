@@ -58,6 +58,24 @@ public class NextStepVO implements Serializable {
     @Schema(description = "找不到经办人处理策略: skip-跳过, alert-提示, error-报错")
     private String noParticipantStrategy;
 
+    // 20261126-chenweihua：步骤【用户设置】默认勾选标志透传——
+    // true(含缺省)前端按预设预选，false 只列候选不选中、提交时由提交者选人
+    @Schema(description = "主办人是否默认勾选")
+    private Boolean checkSponsor;
+
+    @Schema(description = "经办人是否默认勾选")
+    private Boolean checkParticipantUser;
+
+    @Schema(description = "抄送人是否默认勾选")
+    private Boolean checkCopyUser;
+
+    // 20261126-chenweihua：步骤跳过条件与找不到经办人兜底配置透传，运行时消费见提交链路
+    @Schema(description = "步骤跳过条件: 1-处理人是发起人 2-历史处理过 3-上一步主办人 4-上一步经办人, 空不跳过")
+    private String skip;
+
+    @Schema(description = "找不到经办人: 1-指定人员 2-退回提交人 4-不允许提交 5-发给发起人, 空不走此逻辑")
+    private String handleType;
+
     @Schema(description = "主办人机构分组列表")
     private List<OfficeGroupVO> sponsorsOffice;
 

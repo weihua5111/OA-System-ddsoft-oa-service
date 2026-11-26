@@ -299,6 +299,12 @@ public class TaskNextStepService {
                 .autoNextStep(getBoolOrDefault(stepUserFlags, "autoNextStep", false))
                 // noParticipantStrategy: 找不到经办人处理策略
                 .noParticipantStrategy(getStringOrDefault(stepUserFlags, "noParticipantStrategy", "alert"))
+                // 20261126-chenweihua：默认勾选缺省 true（存量无此键的配置保持"按预设选中"），false 才只列不选
+                .checkSponsor(getBoolOrDefault(stepUserFlags, "checkSponsor", true))
+                .checkParticipantUser(getBoolOrDefault(stepUserFlags, "checkParticipantUser", true))
+                .checkCopyUser(getBoolOrDefault(stepUserFlags, "checkCopyUser", true))
+                .skip(getStringOrDefault(stepUserFlags, "skip", null))
+                .handleType(getStringOrDefault(stepUserFlags, "handleType", null))
                 .sponsorsOffice(new ArrayList<>())
                 .participantsOffice(new ArrayList<>())
                 .copyUserOffice(new ArrayList<>())
@@ -390,6 +396,12 @@ public class TaskNextStepService {
         map.put("autoNextStep", vo.getAutoNextStep());
         // noParticipantStrategy: 找不到经办人处理策略
         map.put("noParticipantStrategy", vo.getNoParticipantStrategy());
+        // 20261126-chenweihua：默认勾选/跳过/找不到经办人配置透传前端
+        map.put("checkSponsor", vo.getCheckSponsor());
+        map.put("checkParticipantUser", vo.getCheckParticipantUser());
+        map.put("checkCopyUser", vo.getCheckCopyUser());
+        map.put("skip", vo.getSkip());
+        map.put("handleType", vo.getHandleType());
         map.put("sponsorsOffice", vo.getSponsorsOffice());
         map.put("participantsOffice", vo.getParticipantsOffice());
         map.put("copyUserOffice", vo.getCopyUserOffice());
@@ -518,6 +530,12 @@ public class TaskNextStepService {
                 // autoNextStep / noParticipantStrategy 同样从 stepSetting.user_config 取
                 enriched.put("autoNextStep", getBoolOrDefault(stepUserFlags, "autoNextStep", false));
                 enriched.put("noParticipantStrategy", getStringOrDefault(stepUserFlags, "noParticipantStrategy", "alert"));
+                // 20261126-chenweihua：与 getNextSteps 同口径透传默认勾选/跳过/找不到经办人配置
+                enriched.put("checkSponsor", getBoolOrDefault(stepUserFlags, "checkSponsor", true));
+                enriched.put("checkParticipantUser", getBoolOrDefault(stepUserFlags, "checkParticipantUser", true));
+                enriched.put("checkCopyUser", getBoolOrDefault(stepUserFlags, "checkCopyUser", true));
+                enriched.put("skip", getStringOrDefault(stepUserFlags, "skip", null));
+                enriched.put("handleType", getStringOrDefault(stepUserFlags, "handleType", null));
 
                 List<OfficeGroupVO> sponsorsOffice = new ArrayList<>();
                 List<OfficeGroupVO> participantsOffice = new ArrayList<>();
@@ -661,7 +679,9 @@ public class TaskNextStepService {
             String[] keys = {
                 "showSponsor", "showParticipant", "showCopyUser",
                 "allowSelectUser", "noDialog", "noPopModel",
-                "autoNextStep"
+                "autoNextStep",
+                // 20261126-chenweihua：默认勾选标志（步骤【用户设置】保存键）
+                "checkSponsor", "checkParticipantUser", "checkCopyUser"
             };
             for (String k : keys) {
                 Object v = stepUser.get(k);
@@ -670,10 +690,23 @@ public class TaskNextStepService {
                 else if (v instanceof Number) result.put(k, ((Number) v).intValue() != 0);
                 else result.put(k, Boolean.parseBoolean(v.toString()));
             }
-            // 字符串类型：noParticipantStrategy（alert / error / skip）
-            Object strategy = stepUser.get("noParticipantStrategy");
-            if (strategy != null) {
-                result.put("noParticipantStrategy", strategy.toString());
+            // 20261126-chenweihua：noPopModel 是前端步骤设置保存的"审批不弹窗"键，运行时消费 noDialog，
+            // 这里归一，避免两个出口各读各的漏配置
+            if (Boolean.TRUE.equals(result.get("noPopModel"))) {
+                result.put("noDialog", true);
+            }
+            // 字符串类型：noParticipantStrategy（alert / error / skip）、skip（跳过条件）、handleType（找不到经办人兜底）
+            for (String k : new String[] {"noParticipantStrategy", "skip", "handleType"}) {
+                Object v = stepUser.get(k);
+                if (v != null && !v.toString().isBlank()) {
+                    result.put(k, v.toString());
+                }
+            }
+            // 20261126-chenweihua：前端只存 handleType 时按语义映射 noParticipantStrategy：
+            // '4'不允许提交→error 拦截；'1'/'2'/'5'后端有兜底解析→skip 不拦前端；未设置保持 alert
+            Object handleType = result.get("handleType");
+            if (handleType != null && result.get("noParticipantStrategy") == null) {
+                result.put("noParticipantStrategy", "4".equals(handleType) ? "error" : "skip");
             }
         } catch (Exception e) {
             log.warn("解析 stepSetting 标志位失败: {}", e.getMessage());
