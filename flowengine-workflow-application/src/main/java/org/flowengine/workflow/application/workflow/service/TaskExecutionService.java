@@ -1,12 +1,17 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import org.flowable.task.api.Task;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.monitor.trace.TraceContext;
 import org.flowengine.domain.cqrs.idempotent.IdempotentService;
@@ -78,6 +83,9 @@ public class TaskExecutionService {
     private final CollaborationGateService collaborationGateService;
     // 20261121-chenweihua：D2 自动化条件运行时路由
     private final AutomationRouteService automationRouteService;
+    // 20261126-chenweihua：步骤跳过自动推进需读步骤 userConfig.skip
+    private final org.flowengine.workflow.application.workflow.service.stepsetting.StepApproverResolver stepApproverResolver;
+    private final ObjectMapper objectMapper;
 
     /**
      * 完成任务/提交审批
@@ -330,6 +338,12 @@ public class TaskExecutionService {
                 automationRouteService.sendNotice(route, task.getInstid());
             }
 
+            // 4.4 20261126-chenweihua：步骤跳过自动推进——仅通过/正常提交时检查，
+            // 驳回/退回的目标步骤不自动跳过（否则退回发起人会被二次跳过）
+            if (dto.getApprovalResult() == null || dto.getApprovalResult() == 1) {
+                autoSkipNextSteps(currentInstId, task != null ? task.getStepid() : null);
+            }
+
             // 20260731-新增：主流程成功后立即采集快照（在主事务内，确保数据可见）
             //   快照表本身用 REQUIRES_NEW，主事务回滚也不影响快照落地。
             try {
@@ -351,6 +365,128 @@ public class TaskExecutionService {
                     duration
             );
             log.debug("完成任务完成: taskId={}, duration={}ms", taskId, duration);
+        }
+    }
+
+    /**
+     * 20261126-chenweihua：步骤跳过运行时自动推进。
+     * <p>提交后逐个检查当前活动步骤的 userConfig.skip；仅当步骤待办为单人且命中条件时，
+     * 系统代该办理人提交（写"系统自动跳过"意见 + 标记已办 + 引擎推进 + 提交后处理），
+     * 循环直到无命中，上限 20 防循环跳过。多人步骤保持人工办理。
+     * <p>skip：1-处理人是发起人 2-历史处理过本步骤 3-上一步主办人 4-上一步经办人。
+     * <p>与 completeTask 同事务：任一代提交失败整体回滚；系统代办语义，不走登录/协同门。
+     */
+    private void autoSkipNextSteps(String instId, String completedStepId) {
+        if (instId == null || instId.isBlank()) {
+            return;
+        }
+        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        String procInstId = flowableEngineService.findProcInstIdByBusinessKey(instId);
+        if (instInfo == null || procInstId == null) {
+            return;
+        }
+        String starterId = instInfo.getStarter();
+        String modelId = instInfo.getModelid();
+        Integer procVersion = ProcIdVersionResolver.resolve(instInfo.getProcVersion(), instInfo.getProcId());
+        String prevStepId = completedStepId;
+        for (int depth = 0; depth < 20; depth++) {
+            List<Task> tasks = flowableEngineService.listActiveTasksByInstanceId(procInstId);
+            if (tasks == null || tasks.isEmpty()) {
+                return;
+            }
+            Task hitTask = null;
+            String hitHandler = null;
+            for (Task t : tasks) {
+                String stepId = t.getTaskDefinitionKey();
+                String skip = loadSkipFlag(modelId, procVersion, stepId);
+                if (skip == null) {
+                    continue;
+                }
+                List<StepSignUserPO> rows = stepSignUserMapper.selectSignRowsByInstIdAndStepId(instId, stepId);
+                Set<String> pending = new HashSet<>();
+                for (StepSignUserPO r : rows) {
+                    if (Integer.valueOf(0).equals(r.getDealStatus()) && r.getUserId() != null) {
+                        pending.add(r.getUserId());
+                    }
+                }
+                // 单人待办才自动跳过；多人/无人步骤不代办
+                if (pending.size() != 1) {
+                    continue;
+                }
+                String handler = pending.iterator().next();
+                if (skipMatched(skip, handler, starterId, rows, instId, prevStepId)) {
+                    hitTask = t;
+                    hitHandler = handler;
+                    break;
+                }
+            }
+            if (hitTask == null) {
+                return;
+            }
+            String hitStepId = hitTask.getTaskDefinitionKey();
+            log.info("[步骤跳过] 命中 skip 自动推进: instId={}, stepId={}, handler={}", instId, hitStepId, hitHandler);
+            // 代办理人提交：标记已办 → 意见 → deal_time → 引擎推进 → 提交后处理（写再下一步待办）
+            stepSignUserMapper.updateByTaskIdAndUserId(hitTask.getId(), hitHandler, 1);
+            StepSignUserPO opinionCarrier = new StepSignUserPO();
+            opinionCarrier.setInstid(instId);
+            opinionCarrier.setStepid(hitStepId);
+            opinionCarrier.setProcKey(instInfo.getProcKey());
+            collaborationGateService.writeOpinion(opinionCarrier, hitHandler, "系统自动跳过（命中步骤跳过配置）", 1);
+            instStepMapper.updateDealTime(instId, hitStepId, hitHandler);
+            Map<String, Object> vars = new HashMap<>();
+            vars.put("approvalResult", 1);
+            vars.put("autoSkip", Boolean.TRUE);
+            flowableEngineService.completeTask(hitTask.getId(), vars);
+            submitPostProcessService.processAfterSubmit(hitTask.getId(), hitHandler,
+                    "系统自动跳过（命中步骤跳过配置）", 1, vars);
+            final String countedUser = hitHandler;
+            runAfterCommit(() -> statsCounterService.onTaskCompleted(countedUser, instInfo.getProcKey()));
+            prevStepId = hitStepId;
+        }
+        log.warn("[步骤跳过] 达到自动推进上限20，停止: instId={}", instId);
+    }
+
+    /** 20261126-chenweihua：skip 条件判定（rows 为当前步骤全部签字行，prevStepId 为刚完成的步骤） */
+    private boolean skipMatched(String skip, String handler, String starterId,
+                                List<StepSignUserPO> rows, String instId, String prevStepId) {
+        switch (skip) {
+            case "1":
+                return handler.equals(starterId);
+            case "2":
+                for (StepSignUserPO r : rows) {
+                    if (handler.equals(r.getUserId()) && Integer.valueOf(1).equals(r.getDealStatus())) {
+                        return true;
+                    }
+                }
+                return false;
+            case "3":
+            case "4":
+                if (prevStepId == null) {
+                    return false;
+                }
+                int wantType = "3".equals(skip) ? 1 : 2;
+                for (StepSignUserPO r : stepSignUserMapper.selectSignRowsByInstIdAndStepId(instId, prevStepId)) {
+                    if (handler.equals(r.getUserId()) && Integer.valueOf(wantType).equals(r.getUserType())) {
+                        return true;
+                    }
+                }
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /** 20261126-chenweihua：读步骤 userConfig.skip；无配置/未设置返回 null（不跳过） */
+    private String loadSkipFlag(String modelId, Integer procVersion, String stepId) {
+        if (modelId == null || modelId.isBlank() || procVersion == null) {
+            return null;
+        }
+        try {
+            JsonNode n = objectMapper.readTree(stepApproverResolver.loadUserConfigJson(modelId, procVersion, stepId));
+            JsonNode s = n != null ? n.get("skip") : null;
+            return s != null && !s.asText().isBlank() ? s.asText() : null;
+        } catch (Exception e) {
+            return null;
         }
     }
 
