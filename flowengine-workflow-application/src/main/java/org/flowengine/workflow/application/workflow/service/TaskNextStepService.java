@@ -51,6 +51,8 @@ public class TaskNextStepService {
     private final CollaborationGateService collaborationGateService;
     // 20261121-chenweihua：D2 自动化条件运行时路由
     private final AutomationRouteService automationRouteService;
+    // 20261126-chenweihua：预选人员统一解析（配置值→ctx），替代本类原先只认 user 型 id 的局部逻辑
+    private final org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService stepUserConfigResolveService;
 
     /**
      * 获取下一节点信息（含用户选择数据）
@@ -637,50 +639,10 @@ public class TaskNextStepService {
      */
     private List<String> resolveGroupList(Object listObj, String groupKey, String userKey,
                                           UserResolveContext ctx, UserResolveAppService userResolveService) {
-        if (!(listObj instanceof List<?> list)) {
-            return Collections.emptyList();
-        }
-        List<String> out = new ArrayList<>();
-        for (Object item : list) {
-            if (!(item instanceof Map<?, ?> entry)) {
-                continue;
-            }
-            Object groupVal = entry.get(groupKey);
-            if (groupVal == null || groupVal.toString().isBlank()) {
-                continue;
-            }
-            String userGroup = groupVal.toString();
-            if ("user".equalsIgnoreCase(userGroup)) {
-                // 明确指定的人员：数组元素为 {id, name, ...}
-                Object userArr = entry.get(userKey);
-                if (userArr instanceof List<?> arr) {
-                    for (Object o : arr) {
-                        if (o instanceof Map<?, ?> m) {
-                            Object id = m.get("id");
-                            if (id != null && !id.toString().isBlank()) {
-                                out.add(id.toString());
-                            }
-                        }
-                    }
-                }
-            } else if ("flowStarter".equalsIgnoreCase(userGroup)) {
-                String starterId = ctx == null ? null : ctx.getStarterId();
-                if (starterId != null && !starterId.isBlank()) {
-                    out.add(starterId);
-                }
-            } else if (userResolveService != null) {
-                try {
-                    List<String> resolved = userResolveService.resolve(userGroup, ctx);
-                    if (resolved != null) {
-                        out.addAll(resolved);
-                    }
-                } catch (Exception ex) {
-                    // 单个用户组解析失败不影响其它配置项，降级为"未解析出人员"
-                    log.debug("[resolveGroupList] 解析用户组失败: group={}, err={}", userGroup, ex.getMessage());
-                }
-            }
-        }
-        return out.stream().distinct().collect(Collectors.toList());
+        // 20261126-chenweihua 改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
+        // 指定步骤/角色/职位/部门/表单字段/条件用户的配置值全被丢弃（ctx 恒空），
+        // 且指定步骤型误用当前步骤顶替配置步骤
+        return stepUserConfigResolveService.resolveList(listObj, groupKey, userKey, ctx);
     }
 
     /**

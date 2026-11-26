@@ -34,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -144,6 +145,8 @@ public class SubmitPostProcessService {
     private final UserResolveAppService userResolveAppService;
     /** PR #3 硬阻塞：legacy 表 step 配置 + 审批人解析 */
     private final org.flowengine.workflow.application.workflow.service.stepsetting.StepApproverResolver stepApproverResolver;
+    // 20261126-chenweihua：预选人员统一解析（配置值→ctx），与候选预览/resolveApprovers 同口径
+    private final org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService stepUserConfigResolveService;
     /**
      * 消息发送应用服务 —— 对齐旧流程 SendMsgUtil.sendMsg（通过 MsgSender 抽象，
      * 默认实现是日志，部署时可替换为真实推送通道）。
@@ -1417,64 +1420,16 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
     private void resolveUserGroupList(Object groupListObj, String userGroupKey, String userArrKey,
                                       InstInfoPO instInfo, String stepId, String currentUserId,
                                       String starterId, List<String> outList) {
-        if (!(groupListObj instanceof List<?> groupList) || groupList.isEmpty()) {
-            return;
-        }
-        for (Object item : groupList) {
-            if (!(item instanceof Map<?, ?> map)) {
-                continue;
-            }
-            resolveUserGroup(strVal(map.get(userGroupKey)), map.get(userArrKey),
-                    instInfo, stepId, currentUserId, starterId, outList);
-        }
-    }
-
-    private void resolveUserGroup(String userGroup, Object userArr,
-                                   InstInfoPO instInfo, String stepId, String currentUserId,
-                                   String starterId, List<String> outList) {
-        if (userGroup == null || userGroup.isBlank()) {
-            return;
-        }
-        // user 类型：数组元素为 {id, name, ...}
-        if ("user".equalsIgnoreCase(userGroup) && userArr instanceof List<?> arr) {
-            for (Object o : arr) {
-                if (o instanceof Map<?, ?> m) {
-                    Object id = m.get("id");
-                    if (id != null) {
-                        String s = String.valueOf(id);
-                        if (!s.isBlank()) {
-                            outList.add(s);
-                        }
-                    }
-                }
-            }
-            return;
-        }
-        // flowStarter 类型：直接用发起人
-        if ("flowStarter".equalsIgnoreCase(userGroup)) {
-            if (starterId != null && !starterId.isBlank()) {
-                outList.add(starterId);
-            }
-            return;
-        }
-        // 其它（部门/角色/上级等）走 UserResolveAppService
-        try {
-            UserResolveContext ctx = UserResolveContext.builder()
-                    .instId(instInfo != null ? instInfo.getInstId() : null)
-                    .procId(instInfo != null ? instInfo.getProcId() : null)
-                    .stepId(stepId)
-                    .currentUserId(currentUserId)
-                    .starterId(starterId)
-                    .userIds(extractUserIds(userArr))
-                    .variables(null)
-                    .build();
-            List<String> resolved = userResolveAppService.resolve(userGroup, ctx);
-            if (resolved != null) {
-                outList.addAll(resolved);
-            }
-        } catch (Exception e) {
-            log.debug("[提交后处理] UserResolveAppService 解析失败: group={}, err={}", userGroup, e.getMessage());
-        }
+        // 20261126-chenweihua 改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
+        // 其余类型配置值（指定步骤 key/角色/职位/部门/表单字段/条件列表）全丢，解析恒空
+        UserResolveContext ctx = UserResolveContext.builder()
+                .instId(instInfo != null ? instInfo.getInstId() : null)
+                .procId(instInfo != null ? instInfo.getProcId() : null)
+                .stepId(stepId)
+                .currentUserId(currentUserId)
+                .starterId(starterId)
+                .build();
+        outList.addAll(stepUserConfigResolveService.resolveList(groupListObj, userGroupKey, userArrKey, ctx));
     }
 
     /**
@@ -1572,9 +1527,20 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                 if (copyArr == null) {
                     copyArr = map.get("copy");
                 }
-                // 正确传入 currentUserId（处理人）和 starterId（发起人），与 resolveNextStepUsersFromSetting 调用方式对齐
-                resolveUserGroup(userGroup, copyArr, instInfo, stepId,
-                        safeCurrentUserId, safeStarterId, ccUserIds);
+                // 20261126-chenweihua 归一化为 copyUserGroup/copy 后走统一解析，
+                // 兼容存量 userGroup/userList 契约，且非 user 型配置值不再丢失
+                @SuppressWarnings("unchecked")
+                Map<String, Object> normalized = new HashMap<>((Map<String, Object>) map);
+                normalized.put("copyUserGroup", userGroup);
+                normalized.put("copy", copyArr);
+                UserResolveContext ccCtx = UserResolveContext.builder()
+                        .instId(instInfo.getInstId())
+                        .procId(instInfo.getProcId())
+                        .stepId(stepId)
+                        .currentUserId(safeCurrentUserId)
+                        .starterId(safeStarterId)
+                        .build();
+                ccUserIds.addAll(stepUserConfigResolveService.resolveItem(normalized, "copyUserGroup", "copy", ccCtx));
             }
             return ccUserIds.stream()
                     .filter(java.util.Objects::nonNull)

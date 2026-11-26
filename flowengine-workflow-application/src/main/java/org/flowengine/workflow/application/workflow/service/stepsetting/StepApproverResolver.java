@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.application.workflow.service.UserResolveAppService;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Component;
@@ -46,8 +45,8 @@ public class StepApproverResolver {
 
     private final StepSettingRepository legacyRepository;
     private final ObjectMapper objectMapper;
-    /** 20260805-P0-fix (#23)：集成 UserResolveAppService 用于解析展开用户组 */
-    private final UserResolveAppService userResolveAppService;
+    /** 20261126-chenweihua：预选人员统一解析（配置值→ctx），resolveRoleList 委派入口 */
+    private final StepUserConfigResolveService stepUserConfigResolveService;
 
     /** 用于把 legacy 表读出的 user_config 字符串解析为 Map */
     private static final TypeReference<Map<String, Object>> USER_CONFIG_TYPE = new TypeReference<>() {};
@@ -203,79 +202,22 @@ public class StepApproverResolver {
     private void resolveRoleList(Object listObj, String groupKey, String userKey,
                                  String stepId, String starterId, String instId, Map<String, Object> formData,
                                  List<String> outList) {
-        if (!(listObj instanceof List<?> list)) return;
-        for (Object item : list) {
-            if (!(item instanceof Map<?, ?> map)) continue;
-            String userGroup = strVal(map.get(groupKey));
-            if (userGroup == null || userGroup.isBlank()) continue;
-            Object userArr = map.get(userKey);
-            if (userArr == null) continue;
-            // 1) "user" 直接取值
-            if ("user".equalsIgnoreCase(userGroup)) {
-                extractUserIdsTo(userArr, outList);
-                continue;
-            }
-            // 2) "flowStarter" 直接拿 starter
-            if ("flowStarter".equalsIgnoreCase(userGroup)) {
-                if (starterId != null && !starterId.isBlank()) {
-                    outList.add(starterId);
-                }
-                continue;
-            }
-            // 3) 其它类型委派 UserResolveAppService
-            try {
-                UserResolveContext ctx = UserResolveContext.builder()
-                        .instId(instId)
-                        .stepId(stepId)
-                        .starterId(starterId)
-                        .currentUserId(starterId)
-                        .formData(formData)
-                        .userIds(extractRawIds(userArr))
-                        .deptIds(extractRawIds(userArr))
-                        .build();
-                List<String> resolved = userResolveAppService.resolve(userGroup, ctx);
-                if (resolved != null && !resolved.isEmpty()) {
-                    outList.addAll(resolved);
-                }
-            } catch (Exception e) {
-                log.warn("[StepApprover/resolveRoleList] 解析失败: userGroup={}, err={}", userGroup, e.getMessage());
-            }
-        }
+        // 20261126-chenweihua 改走统一解析：原实现把原始数组 String.valueOf 塞进 userIds/deptIds，
+        // 对象元素得 "{id=..}" 脏串；指定步骤型误用当前步骤；角色/职位/表单字段/条件用户配置值全丢
+        UserResolveContext ctx = UserResolveContext.builder()
+                .instId(instId)
+                .stepId(stepId)
+                .starterId(starterId)
+                .currentUserId(starterId)
+                .formData(formData)
+                .build();
+        outList.addAll(stepUserConfigResolveService.resolveList(listObj, groupKey, userKey, ctx));
     }
 
     private static String strVal(Object v) {
         if (v == null) return null;
         String s = String.valueOf(v);
         return s.isBlank() ? null : s;
-    }
-
-    /**
-     * 从人员数组提取每个元素的 id 字段，转为 String 列表。
-     */
-    private static void extractUserIdsTo(Object userArr, List<String> out) {
-        if (userArr instanceof List<?> arr) {
-            for (Object o : arr) {
-                if (o instanceof Map<?, ?> m) {
-                    Object id = m.get("id");
-                    if (id != null) {
-                        String s = String.valueOf(id);
-                        if (!s.isBlank()) out.add(s);
-                    }
-                }
-            }
-        }
-    }
-
-    /** 专给 UserResolveContext 用的纯 id 列表（可能含 deptId/userId 混用，由后续 type 派生决定） */
-    private static List<String> extractRawIds(Object userArr) {
-        if (userArr instanceof List<?> arr) {
-            List<String> out = new ArrayList<>(arr.size());
-            for (Object o : arr) {
-                out.add(String.valueOf(o));
-            }
-            return out;
-        }
-        return Collections.emptyList();
     }
 
     /**

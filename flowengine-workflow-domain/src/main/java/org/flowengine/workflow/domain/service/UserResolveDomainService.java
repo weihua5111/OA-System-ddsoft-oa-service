@@ -331,21 +331,44 @@ public class UserResolveDomainService {
             log.warn("[UserResolve] 表单字段用户解析失败: 字段值为空, fieldId={}", fieldId);
             return Collections.emptyList();
         }
-        String value = String.valueOf(fieldValue);
-        if (value.isBlank()) return Collections.emptyList();
+        // 20261126-chenweihua 表单人员控件存 {id,name} 对象（数组），直接 String.valueOf
+        // 会得到 "{id=..}" 脏串永远匹配不上，故拆出 id/name 逐个候选匹配
+        List<String> candidates = new ArrayList<>();
+        if (fieldValue instanceof List<?> list) {
+            for (Object item : list) collectFormUserCandidates(item, candidates);
+        } else {
+            collectFormUserCandidates(fieldValue, candidates);
+        }
+        List<String> result = new ArrayList<>();
+        for (String value : candidates) {
+            if (value == null || value.isBlank()) continue;
+            // 1) 试 userId
+            if (sysUserFacade.userExists(value)) {
+                if (!result.contains(value)) result.add(value);
+                continue;
+            }
+            // 2) 试用户名
+            List<String> usersByName = sysUserFacade.getUsersByName(value);
+            for (String uid : usersByName) if (!result.contains(uid)) result.add(uid);
+            if (!usersByName.isEmpty()) continue;
+            // 3) 试部门ID
+            if (sysDeptFacade.deptExists(value)) {
+                for (String uid : sysDeptFacade.getUsersByDeptId(value)) if (!result.contains(uid)) result.add(uid);
+            }
+        }
+        return result;
+    }
 
-        // 1) 试 userId
-        if (sysUserFacade.userExists(value)) {
-            return Collections.singletonList(value);
+    /** 20261126-chenweihua 从表单字段值元素拆出可匹配用户的候选串（id/name/原值） */
+    private void collectFormUserCandidates(Object item, List<String> candidates) {
+        if (item instanceof Map<?, ?> m) {
+            Object id = m.get("id");
+            Object name = m.get("name");
+            if (id != null) candidates.add(String.valueOf(id));
+            if (name != null) candidates.add(String.valueOf(name));
+        } else if (item != null) {
+            candidates.add(String.valueOf(item));
         }
-        // 2) 试用户名
-        List<String> usersByName = sysUserFacade.getUsersByName(value);
-        if (!usersByName.isEmpty()) return usersByName;
-        // 3) 试部门ID
-        if (sysDeptFacade.deptExists(value)) {
-            return sysDeptFacade.getUsersByDeptId(value);
-        }
-        return Collections.emptyList();
     }
 
     /**

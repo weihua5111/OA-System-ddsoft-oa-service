@@ -337,6 +337,16 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
                                                             @Param("userType") Integer userType);
 
     /**
+     * 20261126-chenweihua 步骤跳过/条件用户用：按 instId+stepId 读签字人最小列。
+     * 为什么不复用 selectByInstIdAndStepId：其 SELECT 含 proc_key 列而 PO 标注
+     * exist=false（表无此列），运行即报错；本方法只取判定所需列，口径独立。
+     */
+    @Select("SELECT user_id, user_type, deal_status, task_id FROM fe_wf_step_sign_user " +
+            "WHERE inst_id = #{instId} AND step_id = #{stepId} AND (del_flag = 0 OR del_flag IS NULL)")
+    List<StepSignUserPO> selectSignRowsByInstIdAndStepId(@Param("instId") String instId,
+                                                         @Param("stepId") String stepId);
+
+    /**
      * 根据流程实例ID和待办人ID查询签字用户
      * 用于催办功能
      */

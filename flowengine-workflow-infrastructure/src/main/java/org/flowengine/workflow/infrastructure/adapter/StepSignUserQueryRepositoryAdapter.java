@@ -25,6 +25,17 @@ public class StepSignUserQueryRepositoryAdapter implements StepSignUserQueryRepo
     private final StepSignUserMapper stepSignUserMapper;
 
     /**
+     * 20261126-chenweihua 按实例+步骤读签字人行，PO→领域 record 薄转换。
+     */
+    @Override
+    public java.util.List<org.flowengine.workflow.domain.model.user.StepSignUserRow> listByInstIdAndStepId(String instId, String stepId) {
+        return stepSignUserMapper.selectSignRowsByInstIdAndStepId(instId, stepId).stream()
+                .map(po -> new org.flowengine.workflow.domain.model.user.StepSignUserRow(
+                        po.getUserId(), po.getUserType(), po.getDealStatus(), po.getTaskId()))
+                .toList();
+    }
+
+    /**
      * 统计某用户的待办数量（已按 (inst_id, step_id, user_id) 去重）。
      */
     @Override

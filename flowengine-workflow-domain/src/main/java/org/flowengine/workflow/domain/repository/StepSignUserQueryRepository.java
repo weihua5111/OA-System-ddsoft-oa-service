@@ -23,6 +23,14 @@ package org.flowengine.workflow.domain.repository;
 public interface StepSignUserQueryRepository {
 
     /**
+     * 20261126-chenweihua 按实例+步骤读全部签字人行（含已办/未办）。
+     * 为什么新增：步骤跳过判定（历史处理过/上一步主办/经办）与条件用户
+     * 「步骤审批人」比较都需要这份数据，此前应用层无端口可用只能直连 Mapper。
+     * 口径：del_flag 正常行，不去重（主办+经办双写是两条不同 userType 语义）。
+     */
+    java.util.List<org.flowengine.workflow.domain.model.user.StepSignUserRow> listByInstIdAndStepId(String instId, String stepId);
+
+    /**
      * 统计某用户的待办数量（已按 (inst_id, step_id, user_id) 去重）。
      * <p>
      * 去重是必须的：同人作为主办人(user_type=1) + 经办人(user_type=2) 在表里会写 2 行，
