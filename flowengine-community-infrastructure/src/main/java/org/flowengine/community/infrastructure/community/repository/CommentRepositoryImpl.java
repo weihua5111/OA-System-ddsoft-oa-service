@@ -18,7 +18,7 @@ import java.util.Optional;
  * @author 陈伟华
  * @since JDK 25
  */
-@Repository
+@Repository("communityCommentRepositoryImpl")
 @RequiredArgsConstructor
 public class CommentRepositoryImpl implements CommentRepository {
 
