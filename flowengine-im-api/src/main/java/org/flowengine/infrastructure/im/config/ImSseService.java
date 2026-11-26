@@ -436,6 +436,18 @@ public class ImSseService {
             // 保证幂等——原实现无条件扣减计数，重复回调会把 totalConnections 扣成负数。
             if (connections != null && connections.remove(connection)) {
                 totalConnections.decrementAndGet();
+                // 20261127-chenweihua：摘除注册后必须显式 complete 结束异步请求。
+                // 客户端断开时心跳/推送写失败只走到这里摘注册，emitter 在容器视角仍"打开"，
+                // Tomcat 随后经 AsyncListener.onError 进入 ERROR dispatch，StandardHostValve
+                // 会把 status<400 强制置 500（setAppCommitted(false) 使其对已提交响应也生效），
+                // 访问日志于是把每条「客户端断开」的 SSE 都记成 500。先 complete() 让请求以
+                // COMPLETE 正常收尾（200）；若容器已先一步报错，complete 抛异常在此吞掉即可。
+                // 从 onCompletion/onTimeout 回调进来时 complete 是幂等空操作，不会重复扣计数。
+                try {
+                    connection.emitter.complete();
+                } catch (Exception ignored) {
+                    // 容器已完成或已报错，无需再 complete
+                }
                 if (connections.isEmpty()) {
                     userConnections.remove(userId);
                     if (!isWsOnline(userId)) {
