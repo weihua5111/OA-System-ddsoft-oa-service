@@ -24,6 +24,15 @@ public interface ISysLogininforService {
     TableDataInfo<SysLogininforVo> selectPageLogininforList(SysLogininforBo logininfor, PageQuery pageQuery);
 
     /**
+     * 20261127-chenweihua-分页查询指定账号自己的登录与退出日志（账号与安全页自助查询）
+     *
+     * @param userName  用户账号（精确匹配，由调用方传入当前登录人，杜绝越权）
+     * @param pageQuery 分页参数
+     * @return 登录日志分页列表
+     */
+    TableDataInfo<SysLogininforVo> selectPageSelfLogininfor(String userName, PageQuery pageQuery);
+
+    /**
      * 新增系统登录日志
      *
      * @param bo 访问日志对象

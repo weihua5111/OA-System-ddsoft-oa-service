@@ -25,6 +25,11 @@ public class UserOnlineDTO implements Serializable {
     private Long userId;
 
     /**
+     * 租户ID（20261127-chenweihua-下线日志需要按会话所属租户落库，登录时一并快照）
+     */
+    private String tenantId;
+
+    /**
      * 会话编号
      */
     private String tokenId;

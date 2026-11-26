@@ -12,6 +12,7 @@ import org.flowengine.common.log.enums.BusinessType;
 import org.flowengine.common.mybatis.core.page.PageQuery;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.common.redis.utils.RedisUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.web.core.BaseController;
 import org.flowengine.system.domain.bo.SysLogininforBo;
 import org.flowengine.system.domain.vo.SysLogininforVo;
@@ -41,6 +42,15 @@ public class SysLogininforController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<SysLogininforVo> list(SysLogininforBo logininfor, PageQuery pageQuery) {
         return logininforService.selectPageLogininforList(logininfor, pageQuery);
+    }
+
+    /**
+     * 20261127-chenweihua-账号与安全：当前用户查询自己的登录与退出日志。
+     * 不挂监控权限，仅走全局登录校验；账号强制取当前登录人，无法查询他人日志。
+     */
+    @GetMapping("/self")
+    public TableDataInfo<SysLogininforVo> self(PageQuery pageQuery) {
+        return logininforService.selectPageSelfLogininfor(LoginHelper.getUsername(), pageQuery);
     }
 
     /**

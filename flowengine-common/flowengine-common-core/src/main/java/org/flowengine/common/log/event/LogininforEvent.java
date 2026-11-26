@@ -3,6 +3,7 @@ package org.flowengine.common.log.event;
 import lombok.Data;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.flowengine.common.core.domain.dto.UserOnlineDTO;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -51,5 +52,12 @@ public class LogininforEvent implements Serializable {
      * 其他参数
      */
     private Object[] args;
+
+    /**
+     * 20261127-chenweihua-被下线会话的登录环境快照（可选）。
+     * 踢出/顶替事件发生在"操作者"的请求线程里，request 的 IP/UA 属于操作者而非被下线会话；
+     * 发布方带上该会话登录时的在线快照后，落库优先取快照里的 IP/地点/浏览器/OS。
+     */
+    private UserOnlineDTO session;
 
 }

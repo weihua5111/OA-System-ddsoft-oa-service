@@ -55,8 +55,12 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
     public void recordLogininfor(LogininforEvent logininforEvent) {
         HttpServletRequest request = logininforEvent.getRequest();
         final UserAgent userAgent = UserAgentUtils.parse(request);
+        // 20261127-chenweihua-踢出/顶替下线事件带被下线会话的登录环境快照：
+        // 事件发生在操作者的请求里，request 的 IP/UA 是操作者的，落库须优先取快照
+        final org.flowengine.common.core.domain.dto.UserOnlineDTO session = logininforEvent.getSession();
         // 事件可能由非 Web 线程触发（request 为空），此时 IP 留空，由 AddressUtils 归为"未知"
-        final String ip = request == null ? null : ServletUtils.getClientIP(request);
+        final String ip = session != null ? session.getIpaddr()
+            : (request == null ? null : ServletUtils.getClientIP(request));
         // 客户端信息
         String clientId = request == null ? null : request.getHeader(LoginHelper.CLIENT_KEY);
         SysClientVo client = null;
@@ -64,7 +68,7 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
             client = clientService.queryByClientId(clientId);
         }
 
-        String address = AddressUtils.getRealAddressByIP(ip);
+        String address = session != null ? session.getLoginLocation() : AddressUtils.getRealAddressByIP(ip);
         StringBuilder s = new StringBuilder();
         s.append(getBlock(ip));
         s.append(address);
@@ -74,8 +78,8 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
         // 打印信息到日志
         log.info(s.toString(), logininforEvent.getArgs());
         // 获取客户端操作系统与浏览器；UA 缺失时落 Unknown，不能让登录日志整体丢失
-        String os = UserAgentUtils.getOsName(userAgent);
-        String browser = UserAgentUtils.getBrowserName(userAgent);
+        String os = session != null ? session.getOs() : UserAgentUtils.getOsName(userAgent);
+        String browser = session != null ? session.getBrowser() : UserAgentUtils.getBrowserName(userAgent);
         // 封装对象
         SysLogininforBo logininfor = new SysLogininforBo();
         logininfor.setTenantId(logininforEvent.getTenantId());
@@ -126,6 +130,19 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
             lqw.orderByDesc(SysLogininfor::getInfoId);
         }
         Page<SysLogininforVo> page = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        return TableDataInfo.build(page);
+    }
+
+    /**
+     * 20261127-chenweihua-分页查询指定账号自己的登录与退出日志。
+     * 账号精确匹配（like 会把 admin2 这类前缀相同的账号也带出来），按入库序号倒序即时间倒序。
+     */
+    @Override
+    public TableDataInfo<SysLogininforVo> selectPageSelfLogininfor(String userName, PageQuery pageQuery) {
+        Page<SysLogininforVo> page = baseMapper.selectVoPage(pageQuery.build(),
+            new LambdaQueryWrapper<SysLogininfor>()
+                .eq(SysLogininfor::getUserName, userName)
+                .orderByDesc(SysLogininfor::getInfoId));
         return TableDataInfo.build(page);
     }
 

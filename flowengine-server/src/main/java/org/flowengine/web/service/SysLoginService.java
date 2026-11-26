@@ -127,7 +127,8 @@ public class SysLoginService {
                 // 超级管理员 登出清除动态租户
                 TenantHelper.clearDynamic();
             }
-            recordLogininfor(loginUser.getTenantId(), loginUser.getUsername(), Constants.LOGOUT, MessageUtils.message("user.logout.success"));
+            // 20261127-chenweihua-退出日志改由 UserActionListener.doLogout 统一记录：
+            // 覆盖 SSO 登出等所有 logout 路径，且避免与此处重复写两条
         } catch (NotLoginException ignored) {
         } finally {
             try {

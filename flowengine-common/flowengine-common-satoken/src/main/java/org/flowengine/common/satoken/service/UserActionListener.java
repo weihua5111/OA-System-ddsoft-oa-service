@@ -56,6 +56,8 @@ public class UserActionListener implements SaTokenListener {
             String username = Convert.toStr(loginModel.getExtra(LoginHelper.USER_NAME_KEY));
             String tenantId = Convert.toStr(loginModel.getExtra(LoginHelper.TENANT_KEY));
             dto.setUserName(username);
+            // 20261127-chenweihua-快照租户ID：下线日志（退出/被踢/被顶替）按会话所属租户落库
+            dto.setTenantId(tenantId);
             // 设备类型取原生 deviceType（sa-token 1.46 起为 JWT 保留字段，不再走 extra），不取 clientid ——
             // clientid 存的是 sys_client.client_id（32 位十六进制），写进 clientKey 会让在线用户监控
             // 把设备类型显示成一串 hex
@@ -112,9 +114,13 @@ public class UserActionListener implements SaTokenListener {
     /**
      * 退出登录时触发
      * <p>20261017-R3-006：同步删除 online_tokens 在线记录，否则监控界面要等 TTL 自然到期才消失。</p>
+     * <p>20261127-chenweihua：退出统一在此留痕（覆盖 /auth/logout、SSO 登出等所有 logout 路径），
+     * SysLoginService.logout 里的旧记录点已移除，避免一次退出写两条日志。</p>
      */
     @Override
     public void doLogout(String loginType, Object loginId, String tokenValue) {
+        // 主动退出发生在用户自己的请求里，环境信息直接取当前 request（false）
+        recordOfflineLog(tokenValue, "user.logout.success", false);
         removeOnlineToken(tokenValue);
         log.debug("user doLogout, userId:{}", loginId);
     }
@@ -122,9 +128,11 @@ public class UserActionListener implements SaTokenListener {
     /**
      * 被踢出时触发
      * <p>20261017-R3-006：同步删除 online_tokens 在线记录。</p>
+     * <p>20261127-chenweihua：设备管理"下线/退出其他设备"、管理员强退都走踢出，此前不留痕，现补齐。</p>
      */
     @Override
     public void doKickout(String loginType, Object loginId, String tokenValue) {
+        recordOfflineLog(tokenValue, "user.kickout.success", true);
         removeOnlineToken(tokenValue);
         log.debug("user doKickout, userId:{}", loginId);
     }
@@ -132,11 +140,53 @@ public class UserActionListener implements SaTokenListener {
     /**
      * 被顶替时触发
      * <p>20261017-R3-006：旧会话被顶替失效，同步删除其 online_tokens 在线记录。</p>
+     * <p>20261127-chenweihua：顶替下线同样属于"退出"，补齐日志。</p>
      */
     @Override
     public void doReplaced(String loginType, Object loginId, String tokenValue) {
+        recordOfflineLog(tokenValue, "user.replaced.success", true);
         removeOnlineToken(tokenValue);
         log.debug("user doReplaced, userId:{}", loginId);
+    }
+
+    /**
+     * 20261127-chenweihua-记录会话下线日志（退出/被踢/被顶替统一入口）。
+     * <p>身份（账号/租户）取 Redis 在线快照；快照缺失（已过期/已清理）时跳过，不阻断下线本身。</p>
+     *
+     * @param tokenValue  被下线的会话 token
+     * @param messageKey 提示消息 i18n key
+     * @param snapshotEnv true=环境取被下线会话登录时的快照（踢出/顶替发生在操作者请求里，
+     *                    直接用 request 会把操作者的 IP/浏览器错记到被下线会话头上）；
+     *                    false=环境取当前请求（主动退出即用户本人操作）
+     */
+    private void recordOfflineLog(String tokenValue, String messageKey, boolean snapshotEnv) {
+        if (tokenValue == null || tokenValue.isBlank()) {
+            return;
+        }
+        try {
+            UserOnlineDTO dto = RedisUtils.getCacheObject(CacheConstants.ONLINE_TOKEN_KEY + tokenValue);
+            if (dto == null) {
+                return;
+            }
+            LogininforEvent event = new LogininforEvent();
+            event.setTenantId(dto.getTenantId());
+            event.setUsername(dto.getUserName());
+            event.setStatus(Constants.LOGOUT);
+            event.setMessage(MessageUtils.message(messageKey));
+            event.setRequest(ServletUtils.getRequest());
+            if (snapshotEnv) {
+                event.setSession(dto);
+            }
+            SpringUtils.context().publishEvent(event);
+        } catch (Exception e) {
+            // 与 removeOnlineToken 相同的关停时序降级：Redisson 已关闭不算错误
+            String errName = e.getClass().getName();
+            if (errName.contains("RedissonShutdownException") || errName.contains("RedissonException")) {
+                log.debug("[UserActionListener] Redisson 已关闭，跳过下线日志: err={}", e.getMessage());
+            } else {
+                log.error("记录下线日志失败", e);
+            }
+        }
     }
 
     /**
