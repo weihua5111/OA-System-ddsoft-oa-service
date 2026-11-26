@@ -46,6 +46,10 @@ public class BountyApplicationService {
         if (q.getAuthorId() == null || !q.getAuthorId().equals(userId)) {
             throw new ServiceException("仅提问者可设置悬赏");
         }
+        // 20261127-裁决D：closed/resolved 均拒——已关闭/已解决的问题不允许再冻结积分设赏
+        if (!"open".equals(q.getStatus())) {
+            throw new ServiceException("问题已关闭或已解决，禁止设置悬赏");
+        }
         if (deadline == null) {
             throw new ServiceException("悬赏截止时间不能为空");
         }
@@ -61,5 +65,30 @@ public class BountyApplicationService {
             throw new ServiceException("积分不足，无法悬赏");
         }
         questionRepository.updateBounty(q);
+    }
+
+    /**
+     * 20261127-裁决C：单题到期退还收进独立事务，消除「认领成功但退还失败→冻结滞留」窗口。
+     *
+     * <p>为什么必须同事务：若认领（refundIfActive 条件 UPDATE active→refunded）与
+     * refundReward 分属两个事务边界，认领提交后 refundReward 失败会使该题状态已是
+     * refunded、下轮扫描不再命中，冻结积分永久滞留。收进本事务后，退还失败异常透传，
+     * 认领 UPDATE 随事务一并回滚，悬赏回到 active，下轮任务重扫自然重试。
+     *
+     * <p>幂等守卫：refundIfActive==1 才是本轮认领成功（单条条件 UPDATE 原子抢占），
+     * 防定时任务并发/重跑双退；=0 表示已被他轮认领，直接返回 false 且绝不调 refundReward。
+     *
+     * <p>调用约束：必须由 BountyExpireTask 经 Spring 代理注入调用——this 直调会绕过
+     * 代理导致 @Transactional 失效，窗口重新打开。
+     *
+     * @return true=本轮认领并退还成功；false=未认领到（已被并发退还）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean refundOne(Long questionId, Long askerUserId, int amount, String askerName) {
+        if (questionRepository.refundIfActive(questionId) != 1) {
+            return false;
+        }
+        pointsService.refundReward(askerUserId, questionId, amount, askerName);
+        return true;
     }
 }

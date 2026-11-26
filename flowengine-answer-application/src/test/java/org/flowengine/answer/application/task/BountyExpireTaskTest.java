@@ -1,10 +1,10 @@
 package org.flowengine.answer.application.task;
 
+import org.flowengine.answer.application.service.BountyApplicationService;
 import org.flowengine.answer.domain.entity.QaQuestion;
 import org.flowengine.answer.domain.repository.QuestionRepository;
 import org.flowengine.common.core.domain.dto.UserDTO;
 import org.flowengine.common.core.service.UserService;
-import org.flowengine.community.application.community.service.PointsService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -25,8 +25,6 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -35,8 +33,10 @@ import static org.mockito.Mockito.when;
 /**
  * 悬赏到期退还任务测试（Task 9）。
  * 20261126-chenweihua：纯 Mockito 单测，直调 public expireBounties()，不触库不触调度器。
- * brief 钉死：refundIfActive 守卫=0 verify refundReward never / =1 调用一次；
- * 补充：单题 refundReward 抛异常不中断后续题（批处理隔离）、
+ * 20261127-裁决C：认领+退还已收进 BountyApplicationService.refundOne 独立事务，
+ * 本测试 mock 的是经代理注入的 BountyApplicationService（幂等守卫=0/=1 语义由
+ * BountyApplicationServiceTest 对 refundOne 直测覆盖）；此处覆盖：
+ * refundOne false 不计数 / true 计数、单题 refundOne 抛异常不中断后续题（批处理隔离）、
  * 姓名循环外一次 selectListByIds（禁 N+1）、批量上限 200、空列表短路。
  */
 @ExtendWith(MockitoExtension.class)
@@ -47,7 +47,7 @@ class BountyExpireTaskTest {
     @Mock
     private QuestionRepository questionRepository;
     @Mock
-    private PointsService pointsService;
+    private BountyApplicationService bountyApplicationService;
     @Mock
     private UserService userService;
 
@@ -60,7 +60,7 @@ class BountyExpireTaskTest {
 
     @BeforeEach
     void setUp() {
-        task = new BountyExpireTask(questionRepository, pointsService, userService);
+        task = new BountyExpireTask(questionRepository, bountyApplicationService, userService);
     }
 
     // ==================== 夹具 ====================
@@ -83,68 +83,68 @@ class BountyExpireTaskTest {
         return u;
     }
 
-    // ==================== 幂等守卫 ====================
+    // ==================== 委托 refundOne ====================
 
     @Test
-    @DisplayName("守卫=0（已被并发退还）：refundReward 绝不调用")
-    void guardZeroNeverRefunds() {
+    @DisplayName("refundOne 返回 false（已被并发退还）：任务不抛、参数对账仍恰调一次")
+    void guardFalseDelegatesOnce() {
         when(questionRepository.selectExpiredBounties(any(LocalDateTime.class), eq(200)))
                 .thenReturn(List.of(expired(QID1, AUTHOR1, 30)));
         when(userService.selectListByIds(anyList())).thenReturn(List.of(user(AUTHOR1, "张三")));
-        when(questionRepository.refundIfActive(QID1)).thenReturn(0);
+        when(bountyApplicationService.refundOne(QID1, AUTHOR1, 30, "张三")).thenReturn(false);
 
-        task.expireBounties();
+        assertDoesNotThrow(() -> task.expireBounties());
 
-        verify(pointsService, never()).refundReward(anyLong(), anyLong(), anyInt(), anyString());
+        verify(bountyApplicationService, times(1)).refundOne(QID1, AUTHOR1, 30, "张三");
     }
 
     @Test
-    @DisplayName("守卫=1：refundReward 恰好调用一次，作者/题号/分值/姓名对账")
-    void guardOneRefundsExactlyOnce() {
+    @DisplayName("refundOne 返回 true：作者/题号/分值/姓名对账，恰调一次")
+    void guardTrueDelegatesExactlyOnce() {
         when(questionRepository.selectExpiredBounties(any(LocalDateTime.class), eq(200)))
                 .thenReturn(List.of(expired(QID1, AUTHOR1, 30)));
         when(userService.selectListByIds(anyList())).thenReturn(List.of(user(AUTHOR1, "张三")));
-        when(questionRepository.refundIfActive(QID1)).thenReturn(1);
+        when(bountyApplicationService.refundOne(QID1, AUTHOR1, 30, "张三")).thenReturn(true);
 
         task.expireBounties();
 
-        verify(pointsService, times(1)).refundReward(AUTHOR1, QID1, 30, "张三");
+        verify(bountyApplicationService, times(1)).refundOne(QID1, AUTHOR1, 30, "张三");
     }
 
     @Test
-    @DisplayName("混合守卫：第一题=0 第二题=1，只退第二题")
-    void mixedGuardsOnlyRefundClaimed() {
+    @DisplayName("混合结果：第一题 false 第二题 true，两题均委托且参数各自对账")
+    void mixedResultsDelegateBoth() {
         when(questionRepository.selectExpiredBounties(any(LocalDateTime.class), eq(200)))
                 .thenReturn(List.of(expired(QID1, AUTHOR1, 30), expired(QID2, AUTHOR2, 40)));
         when(userService.selectListByIds(anyList()))
                 .thenReturn(List.of(user(AUTHOR1, "张三"), user(AUTHOR2, "李四")));
-        when(questionRepository.refundIfActive(QID1)).thenReturn(0);
-        when(questionRepository.refundIfActive(QID2)).thenReturn(1);
+        when(bountyApplicationService.refundOne(QID1, AUTHOR1, 30, "张三")).thenReturn(false);
+        when(bountyApplicationService.refundOne(QID2, AUTHOR2, 40, "李四")).thenReturn(true);
 
         task.expireBounties();
 
-        verify(pointsService, times(1)).refundReward(anyLong(), anyLong(), anyInt(), anyString());
-        verify(pointsService).refundReward(AUTHOR2, QID2, 40, "李四");
-        verify(pointsService, never()).refundReward(eq(AUTHOR1), eq(QID1), anyInt(), anyString());
+        verify(bountyApplicationService).refundOne(QID1, AUTHOR1, 30, "张三");
+        verify(bountyApplicationService).refundOne(QID2, AUTHOR2, 40, "李四");
     }
 
     // ==================== 批处理隔离 ====================
 
     @Test
-    @DisplayName("单题 refundReward 抛异常不中断：第二题仍退还，任务不向外抛")
+    @DisplayName("裁决C：单题 refundOne 抛异常不中断——第二题仍调用，任务不向外抛")
     void singleFailureDoesNotBreakBatch() {
+        // refundOne 抛出即其独立事务已回滚（认领回到 active，下轮重扫重试），
+        // 任务层只 log.error 留痕继续循环，不影响其余题退还。
         when(questionRepository.selectExpiredBounties(any(LocalDateTime.class), eq(200)))
                 .thenReturn(List.of(expired(QID1, AUTHOR1, 30), expired(QID2, AUTHOR2, 40)));
         when(userService.selectListByIds(anyList()))
                 .thenReturn(List.of(user(AUTHOR1, "张三"), user(AUTHOR2, "李四")));
-        when(questionRepository.refundIfActive(QID1)).thenReturn(1);
-        when(questionRepository.refundIfActive(QID2)).thenReturn(1);
-        doThrow(new RuntimeException("db down"))
-                .when(pointsService).refundReward(eq(AUTHOR1), eq(QID1), anyInt(), anyString());
+        when(bountyApplicationService.refundOne(QID1, AUTHOR1, 30, "张三"))
+                .thenThrow(new RuntimeException("db down"));
+        when(bountyApplicationService.refundOne(QID2, AUTHOR2, 40, "李四")).thenReturn(true);
 
         assertDoesNotThrow(() -> task.expireBounties());
 
-        verify(pointsService, times(1)).refundReward(AUTHOR2, QID2, 40, "李四");
+        verify(bountyApplicationService, times(1)).refundOne(QID2, AUTHOR2, 40, "李四");
     }
 
     // ==================== 批量与短路 ====================
@@ -156,7 +156,7 @@ class BountyExpireTaskTest {
                 .thenReturn(List.of(expired(QID1, AUTHOR1, 30), expired(QID2, AUTHOR2, 40)));
         when(userService.selectListByIds(anyList()))
                 .thenReturn(List.of(user(AUTHOR1, "张三"), user(AUTHOR2, "李四")));
-        when(questionRepository.refundIfActive(anyLong())).thenReturn(1);
+        when(bountyApplicationService.refundOne(anyLong(), anyLong(), anyInt(), anyString())).thenReturn(true);
 
         task.expireBounties();
 
@@ -166,15 +166,14 @@ class BountyExpireTaskTest {
     }
 
     @Test
-    @DisplayName("空列表短路：不打积分与用户端口")
+    @DisplayName("空列表短路：不打悬赏服务与用户端口")
     void emptyListShortCircuits() {
         when(questionRepository.selectExpiredBounties(any(LocalDateTime.class), eq(200)))
                 .thenReturn(List.of());
 
         task.expireBounties();
 
-        verifyNoInteractions(pointsService, userService);
-        verify(questionRepository, never()).refundIfActive(anyLong());
+        verifyNoInteractions(bountyApplicationService, userService);
     }
 
     @Test
@@ -189,15 +188,30 @@ class BountyExpireTaskTest {
     }
 
     @Test
-    @DisplayName("作者姓名缺失兜底空串，仍完成退还")
+    @DisplayName("作者姓名缺失兜底空串，仍完成委托退还")
     void missingNameFallsBackToEmpty() {
         when(questionRepository.selectExpiredBounties(any(LocalDateTime.class), eq(200)))
                 .thenReturn(List.of(expired(QID1, AUTHOR1, 30)));
         when(userService.selectListByIds(anyList())).thenReturn(List.of());
-        when(questionRepository.refundIfActive(QID1)).thenReturn(1);
+        when(bountyApplicationService.refundOne(QID1, AUTHOR1, 30, "")).thenReturn(true);
 
         task.expireBounties();
 
-        verify(pointsService).refundReward(AUTHOR1, QID1, 30, "");
+        verify(bountyApplicationService).refundOne(QID1, AUTHOR1, 30, "");
+    }
+
+    @Test
+    @DisplayName("bountyPoints 为 null 兜底 0，仍完成委托退还")
+    void nullPointsFallsBackToZero() {
+        QaQuestion q = expired(QID1, AUTHOR1, 30);
+        q.setBountyPoints(null);
+        when(questionRepository.selectExpiredBounties(any(LocalDateTime.class), eq(200)))
+                .thenReturn(List.of(q));
+        when(userService.selectListByIds(anyList())).thenReturn(List.of(user(AUTHOR1, "张三")));
+        when(bountyApplicationService.refundOne(QID1, AUTHOR1, 0, "张三")).thenReturn(true);
+
+        task.expireBounties();
+
+        verify(bountyApplicationService).refundOne(QID1, AUTHOR1, 0, "张三");
     }
 }

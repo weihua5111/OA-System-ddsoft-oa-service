@@ -1,11 +1,11 @@
 package org.flowengine.answer.application.task;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.answer.application.service.BountyApplicationService;
 import org.flowengine.answer.domain.entity.QaQuestion;
 import org.flowengine.answer.domain.repository.QuestionRepository;
 import org.flowengine.common.core.domain.dto.UserDTO;
 import org.flowengine.common.core.service.UserService;
-import org.flowengine.community.application.community.service.PointsService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -20,25 +20,28 @@ import java.util.Map;
  * 每小时扫描到期未结算悬赏（bounty_status='active' AND bounty_deadline &lt; now），
  * 幂等退还提问者冻结积分。
  *
- * <p>20261126-chenweihua：任务方法本身不开大事务（批处理隔离）——每题独立事务边界：
- * refundIfActive 是单条条件 UPDATE（自带原子性），refundReward 走 PointsService 自带事务。
- * 先 refundIfActive(id)==1 认领成功再 refundReward，防定时任务并发/重跑双退。
+ * <p>20261127-裁决C：任务方法本身不开大事务（批处理隔离）——每题的认领+退还收进
+ * {@link BountyApplicationService#refundOne} 的独立事务：认领 UPDATE 与 refundReward
+ * 同生共死，退还失败认领随事务回滚（悬赏回到 active），下轮重扫自然重试，
+ * 消除「认领成功但退还失败→冻结滞留」窗口。refundOne 必须经 Spring 代理注入调用，
+ * this 直调会绕过代理使 @Transactional 失效——故本类注入的是容器代理 Bean。
  */
 @Slf4j
 @Component
 public class BountyExpireTask {
 
     private final QuestionRepository questionRepository;
-    private final PointsService pointsService;
+    private final BountyApplicationService bountyApplicationService;
     private final UserService userService;
 
     /** 单轮批量上限：超出部分留待下轮，避免长事务/长循环拖垮调度线程 */
     private static final int BATCH_LIMIT = 200;
 
-    public BountyExpireTask(QuestionRepository questionRepository, PointsService pointsService,
+    public BountyExpireTask(QuestionRepository questionRepository,
+                            BountyApplicationService bountyApplicationService,
                             UserService userService) {
         this.questionRepository = questionRepository;
-        this.pointsService = pointsService;
+        this.bountyApplicationService = bountyApplicationService;
         this.userService = userService;
     }
 
@@ -61,16 +64,13 @@ public class BountyExpireTask {
 
             int refunded = 0;
             for (QaQuestion q : expired) {
-                // 单题失败只留痕不中断：每题独立事务边界（refundIfActive 单条 UPDATE、
-                // refundReward 自带事务），一题失败不影响其余题退还——这是批处理隔离而非吞异常，
-                // log.error 留痕供排查，未认领成功的题下轮扫描自然重试。
+                // 单题失败只留痕不中断：每题独立事务（refundOne），失败时认领随事务回滚，
+                // 该题仍为 active 下轮重扫重试——批处理隔离而非吞异常，log.error 留痕供排查。
                 try {
-                    // 幂等守卫：=1 才是本轮认领成功（active→refunded），防并发/重跑双退
-                    if (questionRepository.refundIfActive(q.getId()) == 1) {
-                        q.markBountyRefunded();
-                        int points = q.getBountyPoints() == null ? 0 : q.getBountyPoints();
-                        pointsService.refundReward(q.getAuthorId(), q.getId(), points,
-                                names.getOrDefault(q.getAuthorId(), ""));
+                    // 经 Spring 代理调用 refundOne（幂等守卫+退还同事务），禁 this 直调
+                    int points = q.getBountyPoints() == null ? 0 : q.getBountyPoints();
+                    if (bountyApplicationService.refundOne(q.getId(), q.getAuthorId(), points,
+                            names.getOrDefault(q.getAuthorId(), ""))) {
                         refunded++;
                     }
                 } catch (Exception e) {

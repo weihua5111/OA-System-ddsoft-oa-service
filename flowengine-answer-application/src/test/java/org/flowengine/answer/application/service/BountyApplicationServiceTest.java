@@ -17,7 +17,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -25,6 +27,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -193,5 +196,75 @@ class BountyApplicationServiceTest {
                 () -> service.setBounty(null, 50, future(), AUTHOR, AUTHOR_NAME));
 
         verifyNoInteractions(questionRepository, pointsService);
+    }
+
+    @Test
+    @DisplayName("裁决D：closed 问题拒绝设赏，不冻结不落库")
+    void setBountyOnClosedQuestionThrows() {
+        QaQuestion q = question("none");
+        q.setStatus("closed");
+        when(questionRepository.selectById(QID)).thenReturn(q);
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.setBounty(QID, 50, future(), AUTHOR, AUTHOR_NAME));
+
+        assertEquals("问题已关闭或已解决，禁止设置悬赏", ex.getMessage());
+        verifyNoInteractions(pointsService);
+        verify(questionRepository, never()).updateBounty(any());
+    }
+
+    @Test
+    @DisplayName("裁决D：resolved 问题拒绝设赏，不冻结不落库")
+    void setBountyOnResolvedQuestionThrows() {
+        QaQuestion q = question("none");
+        q.setStatus("resolved");
+        when(questionRepository.selectById(QID)).thenReturn(q);
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.setBounty(QID, 50, future(), AUTHOR, AUTHOR_NAME));
+
+        assertEquals("问题已关闭或已解决，禁止设置悬赏", ex.getMessage());
+        verifyNoInteractions(pointsService);
+        verify(questionRepository, never()).updateBounty(any());
+    }
+
+    // ==================== 单题退还（裁决C） ====================
+
+    @Test
+    @DisplayName("refundOne 守卫=0：返回 false 且 refundReward 绝不调用")
+    void refundOneGuardZeroReturnsFalse() {
+        when(questionRepository.refundIfActive(QID)).thenReturn(0);
+
+        boolean result = service.refundOne(QID, AUTHOR, 30, AUTHOR_NAME);
+
+        assertFalse(result);
+        verify(pointsService, never()).refundReward(anyLong(), anyLong(), anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("refundOne 守卫=1：返回 true，refundReward 恰一次且参数对账")
+    void refundOneGuardOneRefundsExactlyOnce() {
+        when(questionRepository.refundIfActive(QID)).thenReturn(1);
+
+        boolean result = service.refundOne(QID, AUTHOR, 30, AUTHOR_NAME);
+
+        assertTrue(result);
+        verify(pointsService, times(1)).refundReward(AUTHOR, QID, 30, AUTHOR_NAME);
+    }
+
+    @Test
+    @DisplayName("refundOne 内 refundReward 抛异常：异常透传（认领随事务回滚由注解保证）")
+    void refundOnePropagatesRefundFailureForRollback() {
+        // 单测层面 verify 异常透传出方法边界——@Transactional(rollbackFor=Exception.class)
+        // 由 Spring 代理在异常穿出时回滚本事务（含 refundIfActive 认领 UPDATE），
+        // 使悬赏回到 active 供下轮重扫重试；真实回滚行为由注解+代理保证，不在纯 Mockito 单测内模拟。
+        when(questionRepository.refundIfActive(QID)).thenReturn(1);
+        doThrow(new RuntimeException("db down"))
+                .when(pointsService).refundReward(AUTHOR, QID, 30, AUTHOR_NAME);
+
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> service.refundOne(QID, AUTHOR, 30, AUTHOR_NAME));
+
+        assertEquals("db down", ex.getMessage());
     }
 }
