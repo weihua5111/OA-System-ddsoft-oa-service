@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  20261126-chenweihua 问答问题非平凡 SQL（Task 4）。
+  全参数化（#{} 预编译占位），零字符串拼接；别名一律小写下划线（PG 未加引号标识符折叠小写，
+  驼峰别名会被折叠导致 resultType 自动映射失配）。
+  列表页刻意不查 content / content_text / attachments 大字段（禁 SELECT *，
+  未查列转换后为 null 属预期）；详情页走 BaseMapper.selectById 全列。
+-->
+<mapper namespace="org.flowengine.answer.infrastructure.mapper.QaQuestionMapper">
+
+    <!-- 广场分页：tab=latest/hot/bounty/unanswered + 分类/标签/关键词筛选。
+         hot 权重 3/5/1 为设计书默认：回答成本最高（×5）> 点赞（×3）> 浏览（×1），
+         体现「互动深度优先于曝光量」；置顶题永远在前。 -->
+    <select id="page" resultType="org.flowengine.answer.infrastructure.persistence.QaQuestionPO">
+        SELECT q.id, q.title, q.category_id, q.author_id, q.status, q.view_count, q.answer_count,
+               q.like_count, q.collect_count, q.bounty_points, q.bounty_status, q.bounty_deadline,
+               q.accepted_answer_id, q.is_top, q.create_time
+        FROM qa_question q
+        <where>
+            q.del_flag = '0'
+            <if test="tab == 'bounty'">AND q.bounty_status = 'active'</if>
+            <if test="tab == 'unanswered'">AND q.answer_count = 0 AND q.status = 'open'</if>
+            <if test="categoryId != null">AND q.category_id = #{categoryId}</if>
+            <if test="tagId != null">AND EXISTS (SELECT 1 FROM qa_question_tag qt WHERE qt.question_id = q.id AND qt.tag_id = #{tagId} AND qt.del_flag = '0')</if>
+            <if test="keyword != null and keyword != ''">AND (q.title ILIKE CONCAT('%', #{keyword}, '%') OR q.content_text ILIKE CONCAT('%', #{keyword}, '%'))</if>
+        </where>
+        ORDER BY q.is_top DESC,
+        <choose>
+            <when test="tab == 'hot'">(q.like_count * 3 + q.answer_count * 5 + q.view_count) DESC, q.create_time DESC</when>
+            <otherwise>q.create_time DESC</otherwise>
+        </choose>
+    </select>
+
+    <!-- 相似问题推荐（提问防重复）：弃 pg_trgm similarity()——实测 Windows PG 中文 similarity 恒 0。
+         改双字 gram ILIKE 重叠：仓储实现侧从 title 生成相邻双字 gram（去空白标点、去重、上限 8），
+         任一 gram 命中即候选，按命中 gram 数（hit_cnt）降序 + create_time 降序取前 limit。
+         hit_cnt 为小写下划线别名（PG 折叠陷阱）；非 PO 列，自动映射忽略。 -->
+    <select id="similarByTitle" resultType="org.flowengine.answer.infrastructure.persistence.QaQuestionPO">
+        SELECT id, title, status, answer_count,
+               (<foreach collection="grams" item="g" separator="+">CASE WHEN title ILIKE CONCAT('%', #{g}, '%') THEN 1 ELSE 0 END</foreach>) AS hit_cnt
+        FROM qa_question
+        WHERE del_flag = '0' AND status &lt;&gt; 'closed'
+          AND (<foreach collection="grams" item="g" separator=" OR ">title ILIKE CONCAT('%', #{g}, '%')</foreach>)
+        ORDER BY hit_cnt DESC, create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 到期未结算悬赏扫描（定时任务）：只取退还编排所需列（id/作者/悬赏额/状态/截止），
+         按到期时间升序先处理最早到期的。 -->
+    <select id="selectExpiredBounties" resultType="org.flowengine.answer.infrastructure.persistence.QaQuestionPO">
+        SELECT id, title, author_id, status, bounty_points, bounty_status, bounty_deadline, create_time
+        FROM qa_question
+        WHERE del_flag = '0' AND bounty_status = 'active' AND bounty_deadline &lt; #{now}
+        ORDER BY bounty_deadline ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 幂等退还守卫：仅 active 可流转 refunded，返回影响行数——
+         =1 才允许调 refundReward，防定时任务并发重复退还。 -->
+    <update id="refundIfActive">
+        UPDATE qa_question SET bounty_status = 'refunded', update_time = now()
+        WHERE id = #{id} AND bounty_status = 'active' AND del_flag = '0'
+    </update>
+
+</mapper>
