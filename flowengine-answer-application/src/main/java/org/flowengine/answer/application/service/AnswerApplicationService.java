@@ -46,8 +46,10 @@ import java.util.Set;
  * 所有积分调用 remark 带 qid/aid（控制器裁决：流水可追溯）。
  *
  * <p>delete 边界（控制器裁决）：级联软删该回答的评论（T4 挂账闭环）+ incrAnswerCount(-1)；
- * 被采纳回答被删时 acceptedAnswerId 置空、status 回 open——**悬赏已结算不追回**：
- * 回答删除是作者行为，积分已合法到账，追回会把已消费积分扣成负数且无对应过错（设计书边界）。
+ * 被采纳回答被删时 acceptedAnswerId 置空，status 仅 resolved 回 open、**closed 保持 closed**；
+ * 设计书「悬赏已结算不追回」边界修订为「作者自删被采纳回答时扣回，防双发」：
+ * settled 先扣回悬赏，采纳奖励 10 无论悬赏状态均扣回；bountyStatus 保持 settled，
+ * 再采纳他人时走 settled 直发分支给新回答者，账务净发放一次。
  */
 @Slf4j
 @Service
@@ -192,9 +194,13 @@ public class AnswerApplicationService {
 
     /**
      * 删除回答（软删）：仅作者本人；级联软删该回答的评论（T4 挂账闭环）+ incrAnswerCount(-1)。
-     * 被采纳回答被删：acceptedAnswerId 置空、status 回 open（updateAccepted 的 LambdaUpdateWrapper
-     * 显式 .set 可写 null，已核实 QuestionRepositoryImpl 实现）。
-     * **悬赏已结算不追回**：回答删除是作者行为，积分已合法到账，无过错不扣回（设计书边界）。
+     * 被采纳回答被删：acceptedAnswerId 置空（updateAccepted 的 LambdaUpdateWrapper
+     * 显式 .set 可写 null，已核实 QuestionRepositoryImpl 实现）；status 仅 resolved 回 open，
+     * closed 保持 closed（裁决A：关闭是提问者主动终态，删回答不能把已关闭问题重开）。
+     * 积分扣回（裁决B，设计书「悬赏已结算不追回」边界修订为「作者自删被采纳回答时扣回，防双发」）：
+     * settled 先扣回悬赏、采纳奖励 10 无论悬赏状态均扣回——若不扣回，再采纳他人时 settled
+     * 直发分支会给新回答者再发一份，账务净发放两次；bountyStatus 保持 settled 不变，
+     * 扣回后再采纳走直发分支给新回答者，净发放恰一次。
      */
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, Long userId) {
@@ -207,9 +213,19 @@ public class AnswerApplicationService {
         if (ACCEPTED.equals(a.getIsAccepted())) {
             QaQuestion q = questionRepository.selectById(a.getQuestionId());
             if (q != null && id.equals(q.getAcceptedAnswerId())) {
+                Long qid = a.getQuestionId();
+                String authorName = userNames(List.of(userId)).getOrDefault(userId, "");
+                if (BOUNTY_SETTLED.equals(q.getBountyStatus())) {
+                    pointsService.revokeSettle(userId, authorName, qid, bountyPoints(q),
+                            "删除被采纳回答扣回悬赏 qid=" + qid + " aid=" + id);
+                }
+                pointsService.revokeSettle(userId, authorName, id, QA_ACCEPTED_POINTS,
+                        "删除被采纳回答扣回采纳奖励 qid=" + qid + " aid=" + id);
                 q.setAcceptedAnswerId(null);
-                q.setStatus(QuestionStatus.OPEN.getCode());
-                // bountyStatus 原样保留：settled 不追回、active 仍可采纳其他回答或到期退还
+                if (QuestionStatus.RESOLVED.getCode().equals(q.getStatus())) {
+                    q.setStatus(QuestionStatus.OPEN.getCode());
+                }
+                // bountyStatus 原样保留：settled 已扣回、再采纳直发净发放一次；active 仍可采纳或到期退还
                 questionRepository.updateAccepted(q);
             }
         }

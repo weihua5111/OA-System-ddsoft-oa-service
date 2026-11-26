@@ -58,7 +58,8 @@ import static org.mockito.Mockito.when;
  * 20261126-chenweihua：纯 Mockito 单测，mock 全部仓储端口与跨域服务，不触库不触 Spring 容器。
  * 重点钉住采纳更换积分转移五类口径（brief Step 1）：非作者抛 / 首次采纳 active 结算 /
  * 已结算更换双扣双发且不再 settleAnswer / 重复采纳零记账 / 无悬赏更换只转 10；
- * 补控制器裁决：closed 拒采纳、delete 级联软删回答评论、被采纳回答删除置空回 open（悬赏不追回）。
+ * 补控制器裁决：closed 拒采纳、delete 级联软删回答评论、被采纳回答删除置空并扣回积分
+ * （settled 双扣 10+悬赏且 bountyStatus 不变防双发；closed 保持 closed 不重开；resolved 无悬赏只扣 10 回 open）。
  * 所有积分调用 remark 必须带 qid/aid（流水可追溯），用例按逐字 remark 钉死。
  *
  * <p>JsonUtils 静态取 Spring 的 ObjectMapper——@BeforeAll 灌最小 BeanFactory，不起容器（同 T6）。
@@ -363,7 +364,7 @@ class AnswerApplicationServiceTest {
                 "发布回答 qid=" + QID + " aid=" + AID);
     }
 
-    // ==================== delete：级联评论 + 被采纳置空回 open ====================
+    // ==================== delete：级联评论 + 被采纳置空扣回 + closed 守卫 ====================
 
     @Test
     @DisplayName("delete 普通回答：级联软删评论 + incrAnswerCount(-1)，不动采纳列")
@@ -380,8 +381,8 @@ class AnswerApplicationServiceTest {
     }
 
     @Test
-    @DisplayName("delete 被采纳回答：acceptedAnswerId 置空、status 回 open；已结算悬赏不追回")
-    void deleteAcceptedAnswerResetsQuestionWithoutRevoke() {
+    @DisplayName("delete settled 被采纳回答：双扣(10+悬赏)、bountyStatus 保持 settled、status 回 open")
+    void deleteAcceptedSettledRevokesBountyAndReward() {
         QaAnswer accepted = answer(AID, NEW_ANSWERER);
         accepted.setIsAccepted("1");
         when(answerRepository.selectById(AID)).thenReturn(accepted);
@@ -391,18 +392,72 @@ class AnswerApplicationServiceTest {
         q.setBountyPoints(30);
         q.setAcceptedAnswerId(AID);
         when(questionRepository.selectById(QID)).thenReturn(q);
+        when(userService.selectListByIds(anyList())).thenReturn(List.of(user(NEW_ANSWERER, "李四")));
 
         service.delete(AID, NEW_ANSWERER);
 
+        // 裁决B：作者自删被采纳回答时扣回，防双发——再采纳他人时 settled 直发分支净发放恰一次
+        verify(pointsService).revokeSettle(NEW_ANSWERER, "李四", QID, 30,
+                "删除被采纳回答扣回悬赏 qid=" + QID + " aid=" + AID);
+        verify(pointsService).revokeSettle(NEW_ANSWERER, "李四", AID, 10,
+                "删除被采纳回答扣回采纳奖励 qid=" + QID + " aid=" + AID);
+        verify(pointsService, times(2)).revokeSettle(anyLong(), anyString(), anyLong(), anyInt(), anyString());
+        verify(pointsService, never()).grantReward(anyLong(), anyString(), anyString(), anyLong(), anyInt(), anyString());
         ArgumentCaptor<QaQuestion> captor = ArgumentCaptor.forClass(QaQuestion.class);
         verify(questionRepository).updateAccepted(captor.capture());
         assertNull(captor.getValue().getAcceptedAnswerId());
         assertEquals("open", captor.getValue().getStatus());
         assertEquals("settled", captor.getValue().getBountyStatus());
-        // 悬赏已结算不追回：回答删除是作者行为，积分已合法到账（设计书边界）
-        verifyNoInteractions(pointsService);
         verify(commentRepository).softDeleteByTarget("answer", AID);
         verify(questionRepository).incrAnswerCount(QID, -1);
+    }
+
+    @Test
+    @DisplayName("delete closed 问题的被采纳回答：只清 acceptedAnswerId，closed 保持 closed 不重开")
+    void deleteAcceptedClosedQuestionStaysClosed() {
+        QaAnswer accepted = answer(AID, NEW_ANSWERER);
+        accepted.setIsAccepted("1");
+        when(answerRepository.selectById(AID)).thenReturn(accepted);
+        QaQuestion q = question();
+        q.setStatus("closed");
+        q.setAcceptedAnswerId(AID);
+        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(userService.selectListByIds(anyList())).thenReturn(List.of(user(NEW_ANSWERER, "李四")));
+
+        service.delete(AID, NEW_ANSWERER);
+
+        // 裁决A：closed 是提问者主动终态，删回答只清采纳列，不得重开
+        ArgumentCaptor<QaQuestion> captor = ArgumentCaptor.forClass(QaQuestion.class);
+        verify(questionRepository).updateAccepted(captor.capture());
+        assertNull(captor.getValue().getAcceptedAnswerId());
+        assertEquals("closed", captor.getValue().getStatus());
+        // 裁决B 与悬赏状态无关：当前被采纳回答被删，采纳奖励 10 照扣
+        verify(pointsService, times(1)).revokeSettle(NEW_ANSWERER, "李四", AID, 10,
+                "删除被采纳回答扣回采纳奖励 qid=" + QID + " aid=" + AID);
+    }
+
+    @Test
+    @DisplayName("delete resolved 无悬赏被采纳回答：只扣 10 采纳奖励，status 回 open")
+    void deleteAcceptedResolvedNoBountyOnlyTenRevoke() {
+        QaAnswer accepted = answer(AID, NEW_ANSWERER);
+        accepted.setIsAccepted("1");
+        when(answerRepository.selectById(AID)).thenReturn(accepted);
+        QaQuestion q = question();
+        q.setStatus("resolved");
+        q.setAcceptedAnswerId(AID);
+        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(userService.selectListByIds(anyList())).thenReturn(List.of(user(NEW_ANSWERER, "李四")));
+
+        service.delete(AID, NEW_ANSWERER);
+
+        verify(pointsService, times(1)).revokeSettle(NEW_ANSWERER, "李四", AID, 10,
+                "删除被采纳回答扣回采纳奖励 qid=" + QID + " aid=" + AID);
+        verify(pointsService, times(1)).revokeSettle(anyLong(), anyString(), anyLong(), anyInt(), anyString());
+        ArgumentCaptor<QaQuestion> captor = ArgumentCaptor.forClass(QaQuestion.class);
+        verify(questionRepository).updateAccepted(captor.capture());
+        assertNull(captor.getValue().getAcceptedAnswerId());
+        assertEquals("open", captor.getValue().getStatus());
+        assertEquals("none", captor.getValue().getBountyStatus());
     }
 
     @Test
