@@ -573,4 +573,56 @@ class AnswerApplicationServiceTest {
         assertFalse(result.getRows().get(0).getIsLiked());
         verify(likeRepository, never()).selectLikedTargetIds(anyLong(), anyString(), anyList());
     }
+
+    // ==================== myAnswers（Task 10 补：T6 brief 划给 T7、T7 遗漏，此处闭环） ====================
+
+    @Test
+    @DisplayName("myAnswers 批量组装：问题标题一次 selectByIds、姓名/赞各一次批量查询，questionTitle 映射")
+    void myAnswersAssemblesInBatch() {
+        QaAnswer a1 = answer(AID, NEW_ANSWERER);
+        QaAnswer a2 = answer(602L, NEW_ANSWERER);
+        a2.setQuestionId(502L);
+        when(answerRepository.pageByAuthor(NEW_ANSWERER, 1, 10))
+                .thenReturn(PageResult.of(List.of(a1, a2), 2, 1, 10));
+        QaQuestion q2 = question();
+        q2.setId(502L);
+        q2.setTitle("年假如何计算");
+        when(questionRepository.selectByIds(anyList())).thenReturn(List.of(question(), q2));
+        when(userService.selectListByIds(anyList())).thenReturn(List.of(user(NEW_ANSWERER, "李四")));
+        when(likeRepository.selectLikedTargetIds(eq(NEW_ANSWERER), eq("answer"), anyList()))
+                .thenReturn(Set.of(AID));
+
+        PageResult<AnswerVO> result = service.myAnswers(NEW_ANSWERER, 1, 10);
+
+        assertEquals(2, result.getRows().size());
+        assertEquals("如何报销差旅费", result.getRows().get(0).getQuestionTitle());
+        assertEquals("年假如何计算", result.getRows().get(1).getQuestionTitle());
+        assertEquals("李四", result.getRows().get(0).getAuthorName());
+        assertTrue(result.getRows().get(0).getIsLiked());
+        assertFalse(result.getRows().get(1).getIsLiked());
+        verify(questionRepository, times(1)).selectByIds(anyList());
+        verify(userService, times(1)).selectListByIds(anyList());
+        verify(likeRepository, times(1)).selectLikedTargetIds(eq(NEW_ANSWERER), eq("answer"), anyList());
+    }
+
+    @Test
+    @DisplayName("myAnswers 问题已删标题留空；空页短路零回查；userId null 抛")
+    void myAnswersDeletedTitleEmptyPageAndNullUser() {
+        QaAnswer a1 = answer(AID, NEW_ANSWERER);
+        when(answerRepository.pageByAuthor(NEW_ANSWERER, 1, 10))
+                .thenReturn(PageResult.of(List.of(a1), 1, 1, 10));
+        when(questionRepository.selectByIds(anyList())).thenReturn(List.of());
+        when(userService.selectListByIds(anyList())).thenReturn(List.of(user(NEW_ANSWERER, "李四")));
+        when(likeRepository.selectLikedTargetIds(eq(NEW_ANSWERER), eq("answer"), anyList()))
+                .thenReturn(Set.of());
+
+        PageResult<AnswerVO> result = service.myAnswers(NEW_ANSWERER, 1, 10);
+        assertNull(result.getRows().get(0).getQuestionTitle(), "问题已软删，标题留空但回答如实展示");
+
+        when(answerRepository.pageByAuthor(NEW_ANSWERER, 2, 10)).thenReturn(PageResult.empty(2, 10));
+        assertTrue(service.myAnswers(NEW_ANSWERER, 2, 10).getRows().isEmpty());
+        verify(questionRepository, times(1)).selectByIds(anyList());
+
+        assertThrows(ServiceException.class, () -> service.myAnswers(null, 1, 10));
+    }
 }

@@ -17,8 +17,9 @@ import java.util.List;
  * 都要引用；若放 api 则 application 反向依赖 api，依赖方向倒转。包名仍保持
  * {@code org.flowengine.answer.api.vo} 不变，契约里的包路径照旧成立（照 OKR 先例）。
  *
- * <p>本类只是数据外壳，<b>不包在 R 里</b>：axios 包装层会解包 {@code R.data}，
- * Controller 直接返回本类即可。
+ * <p>响应契约（20261126-chenweihua Task 10 修正 T2 遗留口径）：Controller 返回
+ * {@code R<PageResultVO<T>>}（照 ObjectiveController 真实形态），前端 request 层解包
+ * {@code R.data} 后拿到本类（{total,rows,pageNum,pageSize}）。本类只是分页数据外壳，不承载 code/msg。
  *
  * @param <T> 行数据类型
  */

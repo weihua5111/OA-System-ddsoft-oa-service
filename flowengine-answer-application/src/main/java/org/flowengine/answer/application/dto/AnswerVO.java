@@ -19,6 +19,13 @@ public class AnswerVO {
     /** 所属问题 ID（String 承载） */
     private String questionId;
 
+    /**
+     * 所属问题标题（可空）。
+     * 20261126-chenweihua：Task 10 补——「我的回答」页（GET /answer/question/my?type=answer）
+     * 需要展示问题标题，批量回查组装；详情页回答分页（pageByQuestion）不填本字段（标题已在详情头）。
+     */
+    private String questionTitle;
+
     /** 回答正文（富文本 HTML 原文） */
     private String content;
 

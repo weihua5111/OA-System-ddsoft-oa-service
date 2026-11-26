@@ -170,6 +170,59 @@ public class AnswerApplicationService {
         return PageResult.of(vos, p.getTotal(), pn, ps);
     }
 
+    /**
+     * 我的回答分页（Task 10 补——T6 brief 把 myAnswers 划给 Task 7，T7 落地时遗漏，此处闭环）。
+     * 问题标题一次 selectByIds 批量回查、姓名一次 selectListByIds、已赞标记一次批量查询，禁 N+1；
+     * 问题已删标题留空（软删后 selectByIds 查不到，回答仍如实展示）。
+     */
+    public PageResult<AnswerVO> myAnswers(Long userId, int pageNum, int pageSize) {
+        if (userId == null) {
+            throw new ServiceException("用户ID不能为空");
+        }
+        int pn = Math.max(1, pageNum);
+        int ps = pageSize < 1 ? 10 : Math.min(pageSize, PAGE_SIZE_MAX);
+        PageResult<QaAnswer> p = answerRepository.pageByAuthor(userId, pn, ps);
+        List<QaAnswer> answers = p.getRows();
+        if (answers.isEmpty()) {
+            return PageResult.empty(pn, ps);
+        }
+
+        Set<Long> questionIds = new LinkedHashSet<>();
+        List<Long> answerIds = new ArrayList<>(answers.size());
+        for (QaAnswer a : answers) {
+            answerIds.add(a.getId());
+            if (a.getQuestionId() != null) {
+                questionIds.add(a.getQuestionId());
+            }
+        }
+        Map<Long, String> titles = new HashMap<>();
+        if (!questionIds.isEmpty()) {
+            for (QaQuestion q : questionRepository.selectByIds(new ArrayList<>(questionIds))) {
+                titles.put(q.getId(), q.getTitle());
+            }
+        }
+        String authorName = userNames(List.of(userId)).getOrDefault(userId, "");
+        Set<Long> liked = likeRepository.selectLikedTargetIds(userId, TargetType.ANSWER.getCode(), answerIds);
+
+        List<AnswerVO> vos = new ArrayList<>(answers.size());
+        for (QaAnswer a : answers) {
+            AnswerVO vo = new AnswerVO();
+            vo.setId(AnswerAssembler.idStr(a.getId()));
+            vo.setQuestionId(AnswerAssembler.idStr(a.getQuestionId()));
+            vo.setQuestionTitle(titles.get(a.getQuestionId()));
+            vo.setContent(a.getContent());
+            vo.setAuthorId(AnswerAssembler.idStr(a.getAuthorId()));
+            vo.setAuthorName(authorName);
+            vo.setLikeCount(a.getLikeCount() == null ? 0 : a.getLikeCount());
+            vo.setIsAccepted(ACCEPTED.equals(a.getIsAccepted()));
+            vo.setIsLiked(liked.contains(a.getId()));
+            vo.setAttachments(AnswerAssembler.parseAttachments(a.getAttachments()));
+            vo.setCreateTime(AnswerAssembler.formatTime(a.getCreateTime()));
+            vos.add(vo);
+        }
+        return PageResult.of(vos, p.getTotal(), pn, ps);
+    }
+
     // ==================== 编辑 / 删除 ====================
 
     /** 编辑回答：仅作者本人（设计书 §4.2）；updateContent 只 set 内容/附件列，不挪问题 */

@@ -14,6 +14,12 @@ public interface CategoryRepository {
     /** 启用分类（status='0'），按 sort 升序 */
     List<QaCategory> selectEnabled();
 
+    /**
+     * 全部未删除分类（含停用），按 sort 升序——管理端分类列表用（Task 10）。
+     * 20261126-chenweihua：selectEnabled 只给元数据/发布侧，管理端必须能看到停用项才能重新启用。
+     */
+    List<QaCategory> selectAll();
+
     QaCategory selectById(Long id);
 
     /**
