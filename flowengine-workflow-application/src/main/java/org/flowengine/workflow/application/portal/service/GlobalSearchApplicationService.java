@@ -69,7 +69,6 @@ public class GlobalSearchApplicationService {
     private static final String P_OA_MEETING = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_oa_meeting_participant mp WHERE mp.meeting_id::text = fe_oa_meeting.id::text AND mp.tenant_id::text = fe_oa_meeting.tenant_id::text AND mp.user_id::text = ? AND mp.del_flag::text = '0'))";
     private static final String P_MEETING_MINUTES = "(host_user_id::text = ? OR create_by::text = ? OR (','||participants||',')::text LIKE '%,'||?||',%')";
     private static final String P_STUDIO = "(create_by::text = ? OR EXISTS(SELECT 1 FROM studio_member sm WHERE sm.project_id::text = studio_project.id::text AND sm.tenant_id::text = studio_project.tenant_id::text AND sm.user_id::text = ? AND sm.del_flag::text = '0'))";
-    private static final String P_DESIGN = "(user_id::text = ? OR create_by::text = ? OR users::text LIKE '%\"id\":\"'||?||'\"%')";
     private static final String P_OA_PROJECT = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_oa_project_member pm WHERE pm.project_id::text = fe_oa_project.id::text AND pm.tenant_id::text = fe_oa_project.tenant_id::text AND pm.user_id::text = ? AND pm.del_flag::text = '0'))";
     private static final String P_FILE = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_file_manager_share s JOIN fe_file_manager_share_user su ON su.share_id::text = s.id::text WHERE s.file_id::text = fe_file_manager.id::text AND s.tenant_id::text = fe_file_manager.tenant_id::text AND s.del_flag::text = '0' AND su.user_id::text = ? AND su.tenant_id::text = fe_file_manager.tenant_id::text) OR EXISTS(SELECT 1 FROM fe_file_manager_auth a WHERE a.file_id::text = fe_file_manager.id::text AND a.tenant_id::text = fe_file_manager.tenant_id::text AND a.auth_obj_id::text = ?))";
     private static final String P_OSS = "create_by::text = ?";
@@ -661,7 +660,6 @@ public class GlobalSearchApplicationService {
         }
         return interleave(Arrays.asList(
             queryStudioProjects(like),
-            queryDesignProjects(like),
             queryOaProjects(like)
         ));
     }
@@ -686,30 +684,6 @@ public class GlobalSearchApplicationService {
             ), like, like);
         } catch (Exception e) {
             log.warn("搜索studio_project失败: {}", e.getMessage());
-            return Collections.emptyList();
-        }
-    }
-
-    private List<SearchResultDTO.ProjectSearchItem> queryDesignProjects(String like) {
-        String sql = "SELECT id, name, description, status, create_by, create_time " +
-            "FROM sys_design_project WHERE del_flag = '0' AND " +
-            "(name ILIKE ? OR description ILIKE ?) " +
-            "ORDER BY create_time DESC";
-        try {
-            return participateQuery(P_DESIGN, sql,  (rs, rowNum) -> new SearchResultDTO.ProjectSearchItem(
-                safeText(rs.getString("id")),
-                "",
-                safeText(rs.getString("name")),
-                truncate(safeText(rs.getString("description")), 200),
-                "设计项目",
-                safeText(rs.getString("status")),
-                safeText(rs.getString("create_by")),
-                0,
-                formatTimestamp(rs.getTimestamp("create_time")),
-                "design"
-            ), like, like);
-        } catch (Exception e) {
-            log.warn("搜索sys_design_project失败: {}", e.getMessage());
             return Collections.emptyList();
         }
     }

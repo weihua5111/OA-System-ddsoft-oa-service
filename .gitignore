@@ -166,6 +166,8 @@ db/*.SQL
 ######################################################################
 # Backup & Temp Files
 
+# 20261125：数据库表级备份（pg_dump 产物，含业务数据，不入库）
+/db-backup/
 **/src/backup/**
 **/src/test/backup/**
 **/src/main/backup/**
