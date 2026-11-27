@@ -29,10 +29,56 @@ import java.util.*;
 @Service
 public class SysRedisService {
 
+    /**
+     * 20261128-chenweihua：全类共用一条 Lettuce 连接。
+     *
+     * <p>原实现每个命令都 {@code redisClient.connect()} 再 close：一次「键列表」请求
+     * （50 个键 × TYPE/TTL/长度/预览）要新建 200+ 条连接，每条都要 TCP 握手 + AUTH + SELECT，
+     * 在 Windows 上叠加延迟确认，实测 /monitor/redis/keys 单次 40s。
+     *
+     * <p>Lettuce 的 {@link StatefulRedisConnection} 本身是线程安全且命令多路复用的，
+     * 全类共享一条即可；连接断开时按 isOpen() 重建。
+     */
+    private volatile StatefulRedisConnection<String, String> sharedConnection;
+
+    /** 键列表接口最多收集多少个匹配键：监控页只需要一页，超出的键没有展示价值，纯占内存 */
+    private static final int SEARCH_KEY_CAP = 5000;
+
+    /** 批量删除单次最多处理多少个键：防止 pattern 写宽时，一次请求长时间占着共享连接不放 */
+    private static final int DELETE_KEY_CAP = 10000;
+
     private final RedisClient redisClient;
 
     public SysRedisService(@Qualifier("lettuceRedisClient") RedisClient redisClient) {
         this.redisClient = redisClient;
+    }
+
+    /** 取共享连接（懒建；已断开则重建）。调用方不要关闭它。 */
+    private StatefulRedisConnection<String, String> connection() {
+        StatefulRedisConnection<String, String> conn = sharedConnection;
+        if (conn == null || !conn.isOpen()) {
+            synchronized (this) {
+                conn = sharedConnection;
+                if (conn == null || !conn.isOpen()) {
+                    conn = redisClient.connect();
+                    sharedConnection = conn;
+                }
+            }
+        }
+        return conn;
+    }
+
+    /** 容器关闭时释放共享连接，避免线程/句柄泄漏 */
+    @jakarta.annotation.PreDestroy
+    public void destroy() {
+        StatefulRedisConnection<String, String> conn = sharedConnection;
+        sharedConnection = null;
+        if (conn != null) {
+            try {
+                conn.close();
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     // ─────────────────────────────────────────
@@ -101,7 +147,10 @@ public class SysRedisService {
     }
 
     /**
-     * 估算键数量（优先 DBSIZE，降级扫描）
+     * 估算键数量（DBSIZE）
+     *
+     * <p>20261128-chenweihua：删掉原来的 KEYS * 兜底——DBSIZE 是 O(1)，
+     * 取不到时说明连接本身不可用，再用 KEYS * 只会把 Redis 拖得更死。
      */
     private long estimateKeyCount() {
         try {
@@ -109,12 +158,9 @@ public class SysRedisService {
             if (dbsize != null && !dbsize.trim().isEmpty()) {
                 return Long.parseLong(dbsize.trim());
             }
-        } catch (Exception ignored) {}
-        try {
-            return withConnection((conn, cmd) -> (long) cmd.keys("*").size());
-        } catch (Exception e) {
-            return 0;
+        } catch (Exception ignored) {
         }
+        return 0L;
     }
 
     // ─────────────────────────────────────────
@@ -126,9 +172,11 @@ public class SysRedisService {
         try {
             String effectivePattern = (pattern == null || pattern.isEmpty()) ? "*" : pattern;
 
-            // 用 Lettuce 的 KEYS 命令，避免 Redisson Kryo 反序列化问题
+            // 20261128-chenweihua：KEYS * 改为 SCAN。
+            // KEYS 是 O(N) 阻塞命令，键空间大时会把 Redis 单线程卡住（实测本接口 40s），
+            // 期间所有业务读写排队；SCAN 分批返回，不阻塞，代价是 total 在超过上限时为近似值。
             List<String> matchedKeys = withConnection((conn, cmd) -> {
-                List<String> keys = cmd.keys(effectivePattern);
+                List<String> keys = scanKeys(cmd, effectivePattern, SEARCH_KEY_CAP);
                 List<String> sorted = new ArrayList<>(keys);
                 Collections.sort(sorted);
                 return sorted;
@@ -460,9 +508,15 @@ public class SysRedisService {
         try {
             String effectivePattern = (pattern == null || pattern.isEmpty()) ? "*" : pattern;
             return withConnection((conn, cmd) -> {
-                List<String> keys = cmd.keys(effectivePattern);
-                if (keys.isEmpty()) return 0L;
-                return (long) cmd.del(keys.toArray(new String[0]));
+                // 20261128-chenweihua：KEYS → SCAN + 分批 DEL。
+                // 一次性 KEYS 会把整个键空间阻塞住；分批删除还能避免单条 DEL 参数过长。
+                List<String> keys = scanKeys(cmd, effectivePattern, DELETE_KEY_CAP);
+                long deleted = 0;
+                for (int i = 0; i < keys.size(); i += 500) {
+                    List<String> batch = keys.subList(i, Math.min(i + 500, keys.size()));
+                    deleted += cmd.del(batch.toArray(new String[0]));
+                }
+                return deleted;
             });
         } catch (Exception e) {
             log.error("批量删除键失败: pattern={}", pattern, e);
@@ -601,8 +655,9 @@ public class SysRedisService {
         sb.append(pattern).append("\",\"keys\":[\n");
 
         try {
+            // 20261128-chenweihua：KEYS → SCAN，且只取导出上限内的键，避免导出把整个键空间先拉进内存。
             Collection<String> keys = withConnection((conn, cmd) -> {
-                List<String> k = cmd.keys(pattern);
+                List<String> k = scanKeys(cmd, pattern == null || pattern.isEmpty() ? "*" : pattern, limit);
                 List<String> sorted = new ArrayList<>(k);
                 Collections.sort(sorted);
                 return sorted;
@@ -818,22 +873,18 @@ public class SysRedisService {
      * 使用 RedisClient 直连（String 编解码），按命令类型选择 Lettuce 高层 API。
      */
     public String executeCommand(String commandLine) {
-        StatefulRedisConnection<String, String> conn = null;
         try {
             String[] tokens = parseCommandArgs(commandLine);
-            if (tokens.length == 0) return "";
-
-            conn = redisClient.connect();
-            RedisCommands<String, String> cmd = conn.sync();
+            if (tokens.length == 0) {
+                return "";
+            }
+            // 20261128-chenweihua：改用共享连接。原实现每条命令都新建并关闭连接，
+            // 键信息接口（TYPE/TTL/STRLEN/预览）一次请求就要 200+ 次建连，是 40s 的主因。
             String cmdName = tokens[0].toUpperCase(Locale.ROOT);
-            return executeNativeCommand(cmd, cmdName, tokens);
+            return executeNativeCommand(connection().sync(), cmdName, tokens);
         } catch (Exception e) {
             log.warn("Redis 命令执行失败: {} - {}", commandLine, e.getMessage());
             return "(error) " + e.getMessage();
-        } finally {
-            if (conn != null) {
-                try { conn.close(); } catch (Exception ignored) {}
-            }
         }
     }
     private String executeNativeCommand(RedisCommands<String, String> cmd, String cmdName, String[] tokens) {
@@ -1185,29 +1236,42 @@ public class SysRedisService {
     }
 
     /**
-     * 获取一个共享的 Lettuce 连接（从连接池），用于批量操作。
-     * 调用方负责关闭连接。
-     */
-    private StatefulRedisConnection<String, String> getConnection() {
-        return redisClient.connect();
-    }
-
-    /**
-     * 批量执行只读 Redis 操作（获取连接、执行、关闭连接）。
-     * supplier 中应避免执行长时间操作。
+     * 批量执行只读 Redis 操作。
+     *
+     * <p>20261128-chenweihua：改为复用共享连接，不再「一次操作一条连接」。
+     * 连接由 {@link #connection()} 统一管理与重建，这里不关闭。
      */
     private <T> T withConnection(java.util.function.BiFunction<StatefulRedisConnection<String, String>, RedisCommands<String, String>, T> action) {
-        StatefulRedisConnection<String, String> conn = null;
         try {
-            conn = redisClient.connect();
-            RedisCommands<String, String> cmd = conn.sync();
-            return action.apply(conn, cmd);
+            StatefulRedisConnection<String, String> conn = connection();
+            return action.apply(conn, conn.sync());
         } catch (Exception e) {
             log.warn("Lettuce 操作失败: {}", e.getMessage());
             throw new RuntimeException(e);
-        } finally {
-            if (conn != null) try { conn.close(); } catch (Exception ignored) {}
         }
+    }
+
+    /**
+     * 按 pattern 游标扫描键（SCAN，非 KEYS）。
+     *
+     * <p>20261128-chenweihua：{@code KEYS} 是 O(N) 单线程阻塞命令，键空间越大阻塞越久，
+     * 期间所有业务读写（登录态、缓存）全部排队。统一改用 SCAN，按批返回、不阻塞；
+     * {@code cap} 是内存保护上限——监控页只需要一页数据，没必要把几十万个键全收进堆。
+     *
+     * @param cmd     已建立的命令通道
+     * @param pattern 匹配模式
+     * @param cap     最多收集多少个键
+     */
+    private List<String> scanKeys(RedisCommands<String, String> cmd, String pattern, int cap) {
+        List<String> keys = new ArrayList<>();
+        io.lettuce.core.ScanArgs args = io.lettuce.core.ScanArgs.Builder.matches(pattern).limit(1000);
+        io.lettuce.core.KeyScanCursor<String> cursor = cmd.scan(io.lettuce.core.ScanCursor.INITIAL, args);
+        keys.addAll(cursor.getKeys());
+        while (!cursor.isFinished() && keys.size() < cap) {
+            cursor = cmd.scan(cursor, args);
+            keys.addAll(cursor.getKeys());
+        }
+        return keys.size() > cap ? keys.subList(0, cap) : keys;
     }
 
     private List<Map<String, Object>> parseCommandStats(Map<String, String> infoMap) {

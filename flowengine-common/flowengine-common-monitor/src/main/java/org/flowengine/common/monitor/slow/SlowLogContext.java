@@ -47,6 +47,15 @@ public final class SlowLogContext {
     /** 请求内的 SQL 轨迹聚合 */
     public static final class Holder {
 
+        /**
+         * 20261128-chenweihua：兜底明细保留条数。
+         *
+         * <p>原实现只收集「单条 ≥ sql-threshold」的 SQL，实测 288 条慢请求里有 204 条
+         * （70%）other_ms ≥ 1000ms，但 sql_detail 全空——因为它们的 SQL 单条都不慢，
+         * 排查时打开详情什么也看不到。这里始终额外保留最慢的 3 条，供明细兜底使用。
+         */
+        private static final int TOP_SLOW_KEEP = 3;
+
         private String uri;
         private String httpMethod;
         private String clientIp;
@@ -62,6 +71,8 @@ public final class SlowLogContext {
         private SqlTrace slowestFailed;
         private long slowestFailedMs = -1L;
         private final List<SqlTrace> slowDetails = new ArrayList<>();
+        /** 无论是否达到阈值都保留的最慢若干条轨迹（按耗时倒序），用于明细兜底 */
+        private final List<SqlTrace> topSlow = new ArrayList<>(TOP_SLOW_KEEP);
 
         /** 由 MyBatis 拦截器逐条回调 */
         public void accept(SqlTrace trace, SlowLogProperties properties) {
@@ -81,6 +92,27 @@ public final class SlowLogContext {
             if (trace.durationMs() >= properties.getSqlThresholdMs()
                     && slowDetails.size() < properties.getMaxSqlDetailPerRequest()) {
                 slowDetails.add(trace);
+            }
+            keepTopSlow(trace);
+        }
+
+        /**
+         * 维护「最慢三条」：条数已达上限时，只有比末位更慢才替换。
+         *
+         * <p>20261128-chenweihua：请求内 SQL 再多也只占 3 个引用，内存开销可忽略；
+         * 排序在 3 个元素上做插入，代价恒定。
+         */
+        private void keepTopSlow(SqlTrace trace) {
+            if (topSlow.size() >= TOP_SLOW_KEEP && trace.durationMs() <= topSlow.get(topSlow.size() - 1).durationMs()) {
+                return;
+            }
+            int index = 0;
+            while (index < topSlow.size() && topSlow.get(index).durationMs() >= trace.durationMs()) {
+                index++;
+            }
+            topSlow.add(index, trace);
+            if (topSlow.size() > TOP_SLOW_KEEP) {
+                topSlow.remove(topSlow.size() - 1);
             }
         }
 
@@ -129,6 +161,16 @@ public final class SlowLogContext {
             List<SqlTrace> list = new ArrayList<>(slowDetails);
             list.sort(Comparator.comparingLong(SqlTrace::durationMs).reversed());
             return list;
+        }
+
+        /**
+         * 兜底明细：请求内最慢的几条 SQL（不做阈值过滤）。
+         *
+         * <p>20261128-chenweihua：只有当没有 SQL 超过阈值时才使用——用于回答
+         * 「这个请求一条慢 SQL 都没有，那它到底打了哪些 SQL」。
+         */
+        public List<SqlTrace> topSlowTraces() {
+            return List.copyOf(topSlow);
         }
 
         public SqlTrace slowestFailed() {

@@ -343,7 +343,9 @@ public class MenuCompatCache {
 
         // L2 全清（按前缀匹配）
         try {
-            var keys = redisTemplate.keys(KEY_PREFIX + "*");
+            // 20261128-chenweihua：RedisTemplate.keys() 发的是 KEYS 命令（O(N) 阻塞 Redis 单线程），
+            // 换成基于 SCAN 的 RedisUtils.keys（分批游标），语义不变但不再阻塞业务读写。
+            var keys = org.flowengine.common.redis.utils.RedisUtils.keys(KEY_PREFIX + "*");
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
             }

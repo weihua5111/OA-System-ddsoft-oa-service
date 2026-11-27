@@ -40,6 +40,12 @@ public final class SlowLogBuilder {
         long otherMs = Math.max(0, totalMs - sqlMs);
         SqlTrace slowest = holder.slowest();
         List<SqlTrace> details = holder.slowDetails();
+        if (details.isEmpty()) {
+            // 20261128-chenweihua：单条 SQL 都没到阈值时用请求内最慢的几条兜底。
+            // 否则「SQL 单条都不慢、总耗时却很高」的记录明细为空，页面只能提示
+            // 「慢在业务计算」，排查时看不到任何语句，等于没有线索。
+            details = holder.topSlowTraces();
+        }
         SqlTrace failed = holder.slowestFailed();
 
         long slowestMs = slowest == null ? 0 : slowest.durationMs();

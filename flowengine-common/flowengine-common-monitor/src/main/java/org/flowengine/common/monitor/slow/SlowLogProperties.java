@@ -59,6 +59,15 @@ public class SlowLogProperties {
             "/actuator/**",
             "/error",
             "/favicon.ico",
+            // 20261128-chenweihua：接口文档生成是「按需实时拼装全量 OpenAPI」的重活，
+            // 实测单次 79~142s 且零 SQL，占着一个 Tomcat 线程两分钟。
+            // 它是调试入口而不是业务请求，记进慢日志只会把真实慢接口挤出首页，故排除。
+            "/v3/api-docs/**",
+            "/v3/api-docs.yaml",
+            "/swagger-ui/**",
+            "/swagger-resources/**",
+            "/doc.html",
+            "/webjars/**",
             // 长连接：握手/推流会长时间占用连接，按其耗时落库没有意义且会刷屏
             "/websocket/**",
             "/ws/**",
