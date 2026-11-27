@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  *
  * <p>建账号/删账号属入职生效（T6）与系统管理域，B0 不提供 create/delete；
- * export/import T4 无对应方法，按简报「若 T4 无对应方法则不建端点」不建。
+ * export/import T4 无对应方法，按需求说明「若 T4 无对应方法则不建端点」不建。
  */
 @Slf4j
 @RestController("hrEmployeeController")

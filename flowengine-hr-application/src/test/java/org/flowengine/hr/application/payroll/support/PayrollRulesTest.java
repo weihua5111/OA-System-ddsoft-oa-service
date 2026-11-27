@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * 边界钉死：七级距阈值含等号（36000 落 3%、36000.01 落 10%，阈值两侧税额连续交叉验证）；
  * TC-PAY-05 预缴多于累计税钳 0 不退税；TC-PAY-06 中途入职按任职月数减除；
  * TC-PAY-03 U8/U9 基数上下限钳位与 null 按下限兜底；加班费不得再乘倍率（月报工时已含 P1 折算）。
- * 精度口径：BigDecimal HALF_UP 2 位（简报冻结）——1.005→1.01 与前端二进制容差（可能 1.00）的已知差异钉死。
+ * 精度口径：BigDecimal HALF_UP 2 位（需求说明冻结）——1.005→1.01 与前端二进制容差（可能 1.00）的已知差异钉死。
  */
 @Tag("dev")
 class PayrollRulesTest {
@@ -69,7 +69,7 @@ class PayrollRulesTest {
 
     @Test
     void round2_负数恰半分位_HALF_UP远离零_与前端MathRound差异钉死() {
-        // JS Math.round(-100.5)=-100（向 +∞）→ -1.00；HALF_UP → -1.01（简报冻结口径，类注释已声明）
+        // JS Math.round(-100.5)=-100（向 +∞）→ -1.00；HALF_UP → -1.01（需求说明冻结口径，类注释已声明）
         assertEquals(bd("-1.01"), PayrollRules.round2(bd("-1.005")));
     }
 

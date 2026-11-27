@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_03 人事管理 · 员工扩展四列 + 入职单生效回写列（20261117-chenweihua）
 --
--- 依据文档：D:\dev\oa-service\.superpowers\sdd\20261117-人事管理模块-后端实施计划\b0-t6-brief.md
+-- 依据文档：b0-t6 需求说明
 -- 目标库  ：PostgreSQL @ localhost:5432 / db=postgres
 --
 -- 幂等性：全部 ADD COLUMN IF NOT EXISTS / CREATE INDEX IF NOT EXISTS，重放安全（additive，无 DROP）。
@@ -15,7 +15,7 @@
 --   2. 工号 employee_no 真源在 sys_user（SysUser.java L121，实表已有列），extension 不重复建列；
 --      不加 employee_no 唯一索引 —— 存量数据可能重复（需求已确认），唯一性由服务层
 --      HrEmployeeNoGenerator 查存在递增重试收敛。
---   3. hr_onboarding 补 user_id：入职生效创建 sys_user 后回写关联（简报「回写 effected+user_id」；
+--   3. hr_onboarding 补 user_id：入职生效创建 sys_user 后回写关联（需求说明「回写 effected+user_id」；
 --      V20261117_01 建表时无此列，此处 additive 补齐），投影按 user_id 关联生效入职单取 probation_months。
 --
 -- 验证状态：修复轮 R1 实测本地 PG 在跑，flyway_schema_history 共 111 条、最新 V20261028_01，

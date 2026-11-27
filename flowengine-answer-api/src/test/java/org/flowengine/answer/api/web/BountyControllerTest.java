@@ -21,7 +21,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * 悬赏控制器 deadline 解析测试（Task 10）。
- * 20261126-chenweihua：brief 钉死 deadline 字符串 yyyy-MM-dd HH:mm:ss 由 Controller 解析，
+ * 20261126-chenweihua：需求说明钉死 deadline 字符串 yyyy-MM-dd HH:mm:ss 由 Controller 解析，
  * 格式错抛 ServiceException（不让 DateTimeParseException 裸奔成 500）。
  * LoginHelper 静态 mock（照 avue 先例），不触 Sa-Token 容器。
  */

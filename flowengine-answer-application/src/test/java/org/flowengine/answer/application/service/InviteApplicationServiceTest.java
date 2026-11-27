@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 /**
  * 邀请应用服务测试（Task 8）。
  * 20261126-chenweihua：纯 Mockito 单测，mock 仓储端口与 UserService/NoticeSender，不触库不触容器。
- * brief 钉死：邀请&gt;20 抛 / 重复邀请 exists 幂等跳过（零 insert 零通知）；
+ * 需求说明钉死：邀请&gt;20 抛 / 重复邀请 exists 幂等跳过（零 insert 零通知）；
  * 补：closed/resolved 禁邀、去重+剔除作者本人与邀请人本人、逐条通知被邀请人、
  * myInvites 问题标题/邀请人姓名各一次批量查询（禁 N+1）。
  */

@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_09 人事管理 · 薪酬福利域权限点菜单（20261117-chenweihua）
 --
--- 依据：b2-t1-brief.md；权限码真源 D:\dev\oa-web\src\views\hr\core\perms.ts HR_PERMS
+-- 依据：b2-t1 需求说明；权限码真源 前端权限码定义 perms.ts HR_PERMS
 --   hr:pay:* 5 码（PAY_VIEW/PAY_EDIT/PAY_RUN/PAY_PAYSLIP/PAY_EXPORT）
 --   + SALARY_VIEW='hr:payroll:salary:view'（B0 裁决遗留，本次登记），
 --   6 码逐字一致，不臆造 CRUD 通配。

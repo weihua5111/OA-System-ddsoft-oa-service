@@ -36,7 +36,7 @@ import java.util.List;
  * 防重（「该员工已报名此课程，请勿重复报名」；uk_hr_training_enrollment 部分唯一索引库级兜底，
  * 并发窗口由库级唯一索引拒绝——T2 口径）/名额校验。
  *
- * <p>名额口径裁决（简报「plan.capacity」措辞差异）：冻结 DTO HrTrainingPlan 与 schema 均无 capacity
+ * <p>名额口径裁决（需求说明「plan.capacity」措辞差异）：冻结 DTO HrTrainingPlan 与 schema 均无 capacity
  * 字段（不臆造字段纪律），enrollment.vue 头注释冻结演示口径「每计划每课程 10 人（非取消报名计数），
  * 满员拒，真实名额待后端计划字段接入」——本层以 COURSE_CAPACITY=10 常量承接（occupiedOf 同口径，
  * 取消即释放），真实名额字段接入后改读计划列。
@@ -237,7 +237,7 @@ public class HrTrainingEnrollmentApplicationServiceImpl implements HrTrainingEnr
         if (!owner && !permissionGate.has(HrPermissionGate.TRN_EDIT)) {
             throw new ServiceException("无培训编辑权限");
         }
-        // 幂等短路（简报）：已取消零写入（名额已释放，三键索引排除 cancelled 可重新报名）
+        // 幂等短路（需求说明）：已取消零写入（名额已释放，三键索引排除 cancelled 可重新报名）
         if (STATUS_CANCELLED.equals(exist.getStatus())) {
             return;
         }

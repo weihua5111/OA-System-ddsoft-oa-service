@@ -22,10 +22,10 @@ import java.util.regex.Pattern;
  * <p>口径：日期运算全 UTC（logic-attendance.ts L3 注释同根因——本地 getter 在负偏移时区会跨日）；
  * 余额账本以「天」为统一单位、8 小时折算 1 天（DTO 冻结口径），入参 hours 一律 /8 对账。
  *
- * <p>与前端签名的差异（简报口径：涉 store 查询不移植，服务层用仓储实现等价查询）：
+ * <p>与前端签名的差异（需求说明口径：涉 store 查询不移植，服务层用仓储实现等价查询）：
  * requestHours/requestModelError 前端内部经 shiftOfUser/balanceOf/hdb.employees/hdb.leaveTypes 查 store，
  * 此处把查询结果抬升为入参（HrShift/HrLeaveType/employeeExists/hasAttachments 由服务层解析后注入），
- * 判定逻辑逐字不变。normalizeDatetime 虽在简报「不移植」清单中列出，但其本体是纯正则+UTC 历法校验
+ * 判定逻辑逐字不变。normalizeDatetime 虽在需求说明「不移植」清单中列出，但其本体是纯正则+UTC 历法校验
  * （attendance-effects.ts L53-61，不涉 store），且为 requestHours/requestModelError 的前置依赖，故一并移植。
  */
 public final class AttendanceRules {

@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
 /**
  * 管理端应用服务测试（Task 10）。
  * 20261126-chenweihua：纯 Mockito 单测，mock 仓储端口与提问服务，不触库不触容器。
- * brief 钉死：name 非空≤50 重名抛；删除保护 countByCategory&gt;0 抛「分类下存在问题，禁止删除」（逐字）；
+ * 需求说明钉死：name 非空≤50 重名抛；删除保护 countByCategory&gt;0 抛「分类下存在问题，禁止删除」（逐字）；
  * 标签软删不动 question_tag；close/delete 委托提问服务 isAdmin=true。
  */
 @ExtendWith(MockitoExtension.class)

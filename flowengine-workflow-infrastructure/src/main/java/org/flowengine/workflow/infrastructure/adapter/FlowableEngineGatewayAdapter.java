@@ -160,7 +160,7 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         return flowableEngineService.findProcInstIdByBusinessKey(businessKey);
     }
 
-    // ==================== 20261014-A0-2 第 6 批 wave2 新增（薄委托） ====================
+    // ==================== 20261014-A0-2 第 6 批 第二轮 新增（薄委托） ====================
     // 背景：ProcessInstanceStatisticsService / ProcessInstanceDisplayService 此前直接注入
     // FlowableEngineService，按绞杀者范式把其真正调用的 6 个动作提升为端口方法。
 

@@ -31,7 +31,7 @@ import java.util.Set;
  * 20261126-chenweihua：只注入 Repository 端口 + UserService/NoticeSender，
  * 不出现任何 *Mapper（ArchUnit R4）；事务注解只放本层 public 写方法；通知走 NoticeSender afterCommit。
  *
- * <p>规则（brief 逐字）：问题存在且 open；userIds≤20 去重、剔除作者本人
+ * <p>规则（需求说明逐字）：问题存在且 open；userIds≤20 去重、剔除作者本人
  * （第三人发起时邀请人本人也剔除——不给自己发邀请）；exists 幂等跳过；
  * 逐条 insert(pending) + 逐人通知被邀请人（afterCommit）。
  * myInvites 问题标题/邀请人姓名各一次批量查询组装，禁 N+1。

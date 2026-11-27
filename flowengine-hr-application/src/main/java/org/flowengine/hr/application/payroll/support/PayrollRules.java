@@ -15,10 +15,10 @@ import java.util.List;
  * <p>口径：个税按累计预扣法（国家税务总局公告 2018 年第 61 号），月度减除费用 5000×累计任职月数；
  * 社保比例为 0-1 小数（DTO 冻结口径）；金额一律 round2 到分。
  *
- * <p>精度口径（简报冻结）：前端 number（IEEE754）改 BigDecimal，round2 = setScale(2, HALF_UP)。
+ * <p>精度口径（需求说明冻结）：前端 number（IEEE754）改 BigDecimal，round2 = setScale(2, HALF_UP)。
  * 前端 Math.round(n*100)/100 半值向 +∞ 取整，负数恰半分位（如 -1.005）与 HALF_UP（-1.01）有 1 分差，
  * 前端注释（L8-11）已声明二进制表示容差；薪酬金额非负场景两者恒等，负值仅 calcGross 扣项中间量可能出现，
- * 以简报 HALF_UP 为准。非有限数守卫（NaN/±Infinity→0）在 BigDecimal 域等价为 null→0（num/round2）。
+ * 以需求说明 HALF_UP 为准。非有限数守卫（NaN/±Infinity→0）在 BigDecimal 域等价为 null→0（num/round2）。
  */
 public final class PayrollRules {
 
@@ -105,7 +105,7 @@ public final class PayrollRules {
     /**
      * 两位小数四舍五入到分（logic-payroll.ts L12-14 round2）。
      * 前端非有限数守卫为 0（脏数据不得以 NaN 传染下游明细）；BigDecimal 域 null 等价为脏数据缺数，归 0.00。
-     * HALF_UP 2 位为简报冻结精度口径（前端 Math.round 半值向 +∞，负数恰半分位差异见类注释）。
+     * HALF_UP 2 位为需求说明冻结精度口径（前端 Math.round 半值向 +∞，负数恰半分位差异见类注释）。
      */
     public static BigDecimal round2(BigDecimal n) {
         return num(n).setScale(2, RoundingMode.HALF_UP);

@@ -639,7 +639,7 @@ public class FormTableManagerService {
      * <p>必须显式 ::bigint：{@code hashtext()} 返回 int4，
      * 而 {@code pg_advisory_lock(bigint)} 只有一个单参重载，
      * 传 int4 会命中 {@code pg_advisory_lock(int4, int4)} 的两参重载从而编译/运行失败。
-     * 清单任务卡在这一点上写的是「hashtext(formKey)::bigint」，此处落实为参数化绑定。</p>
+     * 需求说明在这一点上写的是「hashtext(formKey)::bigint」，此处落实为参数化绑定。</p>
      *
      * <p>加一个固定盐值前缀，避免 hashtext 的输出与别的业务模块的 advisory lock 撞键
      * （PG 的 advisory lock 是<b>全库</b>命名空间，不分模块）。</p>

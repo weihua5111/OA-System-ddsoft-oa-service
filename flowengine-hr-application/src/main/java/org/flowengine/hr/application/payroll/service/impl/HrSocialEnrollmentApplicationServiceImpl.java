@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * 员工参保登记应用服务实现。
  * 20261117-chenweihua：create 应用层幂等（FR-PAY-06 口径：参保范围无唯一约束，仓储不兜底）——
  * 同员工在缴（endMonth=''）参保查重，social-enrollment.vue resolveEnroll L183「该员工已有在缴参保记录，
- * 请先停缴」逐字口径（用户级在缴唯一蕴含简报同 user+scheme 查重，停缴后可重新登记历史保留）。
+ * 请先停缴」逐字口径（用户级在缴唯一蕴含需求说明同 user+scheme 查重，停缴后可重新登记历史保留）。
  * 基数经 PayrollRules.socialBaseClamp 按方案上下限钳制落库（TC-PAY-03 U8/U9）；
  * endMonth 空串=在缴原样存取不转 null（T1 COMMENT）；停缴月不得早于起缴月（saveStop L330）。
  * userId/schemeId/startMonth 创建后不可迁移（换方案走停缴+重新登记）。

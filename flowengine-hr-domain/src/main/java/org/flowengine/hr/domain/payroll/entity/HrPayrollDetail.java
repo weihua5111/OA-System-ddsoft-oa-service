@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
  * 薪酬核算明细（表 hr_payroll_detail，V20261117_08）。
  * 20261117-chenweihua：核算单×员工逐人一条（未删除内 run_id+user_id 部分唯一索引）；
  * 工资条=本人明细+计税过程（hr:pay:payslip 本人强制）；net=gross-socialPersonal-housingFundPersonal-tax-otherDeduction；
- * taxProcess/items 为 JSON 整块 text；签收字段照冻结 DTO receipt:boolean + receiptTime（简报措辞 sign_* 不建列）。
+ * taxProcess/items 为 JSON 整块 text；签收字段照冻结 DTO receipt:boolean + receiptTime（需求说明措辞 sign_* 不建列）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参（Long 外键同）；JSON 整块 text 列用 String；
@@ -76,7 +76,7 @@ public class HrPayrollDetail implements Serializable {
     @JsonDeserialize(using = JsonBlockDeserializer.class)
     private String items;
 
-    /** 工资条是否签收（契约 receipt:boolean；简报措辞 sign_status 以冻结 DTO 为准落本列） */
+    /** 工资条是否签收（契约 receipt:boolean；需求说明措辞 sign_status 以冻结 DTO 为准落本列） */
     private Boolean receipt;
 
     /** 签收时刻 yyyy-MM-dd HH:mm:ss（契约 receiptTime；未签收 DTO 空串落 null 应用层互映射） */

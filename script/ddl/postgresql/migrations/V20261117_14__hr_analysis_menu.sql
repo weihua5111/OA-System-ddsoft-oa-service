@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_14 人事管理 · 门户分析域权限点菜单（20261117-chenweihua）
 --
--- 依据：b4-t1-brief.md；权限码真源 D:\dev\oa-web\src\views\hr\core\perms.ts HR_PERMS
+-- 依据：b4-t1 需求说明；权限码真源 前端权限码定义 perms.ts HR_PERMS
 --   hr:por:view（POR_VIEW，自助门户 7 页查看，employee/deptManager/hrAdmin 均持）
 --   + hr:analysis:view（ANALYSIS_VIEW，驾驶舱/报表查看，仅 hrAdmin/deptManager），
 --   2 码逐字一致，不臆造 CRUD 通配。开工 psql 实测活库两码均不存在（空集）。

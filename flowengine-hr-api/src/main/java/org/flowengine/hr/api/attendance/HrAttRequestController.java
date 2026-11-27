@@ -101,7 +101,7 @@ public class HrAttRequestController {
         return R.ok();
     }
 
-    /** 撤销（T5）：draft/pending/approved/rejected→cancelled + 解冻；权限照简报归审批码 */
+    /** 撤销（T5）：draft/pending/approved/rejected→cancelled + 解冻；权限照需求说明归审批码 */
     @SaCheckPermission("hr:att:approve")
     @PostMapping("/{id}/cancel")
     public R<Void> cancel(@PathVariable String id) {

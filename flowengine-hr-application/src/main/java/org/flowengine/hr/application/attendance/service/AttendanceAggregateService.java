@@ -14,7 +14,7 @@ public interface AttendanceAggregateService {
 
     /**
      * 重算员工某日日汇总（upsert 保留行 id）；员工不存在/无班次返回 null（前端静默跳过同口径）；
-     * 该人该月月报已锁定抛业务异常拒绝（前端 recalcDaily 静默跳过，后端按简报门禁显式拒绝）。
+     * 该人该月月报已锁定抛业务异常拒绝（前端 recalcDaily 静默跳过，后端按需求说明门禁显式拒绝）。
      */
     HrAttendanceDaily recalcDaily(Long userId, LocalDate date);
 

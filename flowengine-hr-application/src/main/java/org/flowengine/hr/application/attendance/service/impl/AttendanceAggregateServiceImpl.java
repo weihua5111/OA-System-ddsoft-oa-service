@@ -96,7 +96,7 @@ public class AttendanceAggregateServiceImpl implements AttendanceAggregateServic
             return null;
         }
         String dateStr = date.toString();
-        // 锁定门禁（前端 L505 静默跳过；后端按 T5 简报显式拒绝）：锁定后日数据不得再变动，
+        // 锁定门禁（前端 L505 静默跳过；后端按 T5 需求说明显式拒绝）：锁定后日数据不得再变动，
         // 否则解锁重算会与已锁定月报口径漂移（TC-ATT-09）
         HrAttendanceMonthly monthly = monthlyRepository.selectByUserMonth(userId, dateStr.substring(0, 7));
         if (monthly != null && Boolean.TRUE.equals(monthly.getLocked())) {

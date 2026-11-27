@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_13 人事管理 · 培训报名唯一索引口径对齐「取消不占」（20261117-chenweihua B3-T3 修复轮 R1 Important-1）
 --
--- 依据文档：D:\dev\oa-service\.superpowers\sdd\20261117-人事管理模块-后端实施计划\b3-t3-report.md（修复轮 R1）
+-- 依据文档：b3-t3 实施报告（修复轮 R1）
 -- 背景  ：V20261117_11 的 uk_hr_training_enrollment (plan_id, course_id, user_id)
 --         WHERE del_flag='0' 不排除 cancelled——前端 enrollment.vue 明文「取消不占」
 --         （头注释 L3 / occupiedOf L57 / resolveEnroll L154 均 status !== 'cancelled'），
@@ -13,10 +13,10 @@
 --         不改 _11 文件（已应用迁移文件冻结）；新迁移改 schema 对象合规（照 _06/_10 先例）。
 -- 前置  ：加索引前 psql 核实 (plan_id, course_id, user_id) WHERE del_flag='0'
 --         AND status<>'cancelled' 无重复行（20261118 实测 hr_training_enrollment 0 行，
---         空表安全；见 b3-t3-report.md 修复轮 R1 迁移证据）。
+--         空表安全；见 b3-t3 实施报告 修复轮 R1 迁移证据）。
 -- 版本号：psql 查 flyway_schema_history 最新 20261117.09 + 目录占用至 _12，严格递增取 _13。
 -- 目标库：PostgreSQL @ 127.0.0.1:5432 / db=postgres（Docker oa-postgres 转发实例；localhost 会命中
---         本机另一旧 postgres 实例——flyway 停在 20261028，勿误连，见 b1-t6-report.md）。
+--         本机另一旧 postgres 实例——flyway 停在 20261028，勿误连，见 b1-t6 实施报告）。
 -- 幂等性：DROP INDEX IF EXISTS + CREATE UNIQUE INDEX，重放安全（psql 两遍 exit 0 验证）。
 -- 事务  ：不写 BEGIN/COMMIT —— Flyway 自动为每个 migration 包事务。
 -- DROP  ：仅 DROP INDEX IF EXISTS uk_hr_training_enrollment（同名重建，无数据删除）。

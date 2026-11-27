@@ -21,7 +21,7 @@ import java.time.format.DateTimeParseException;
  * 接口层只依赖 application 服务（ArchUnit R5），不直连 infrastructure。
  *
  * <p>权限口径（控制器裁决）：悬赏属交互端点，不挂 @SaCheckPermission，靠 Sa-Token 全局登录校验。
- * deadline 以字符串 yyyy-MM-dd HH:mm:ss 传输，本层解析（brief 钉死）——格式错抛 ServiceException，
+ * deadline 以字符串 yyyy-MM-dd HH:mm:ss 传输，本层解析（需求说明钉死）——格式错抛 ServiceException，
  * 不让 DateTimeParseException 裸奔成 500。
  */
 @RestController("answerBountyController")

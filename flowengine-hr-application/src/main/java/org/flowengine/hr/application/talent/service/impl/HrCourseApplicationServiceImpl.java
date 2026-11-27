@@ -30,7 +30,7 @@ import java.util.List;
  * 名称全库唯一排除自身、课时>0、学分非负，null 先拦防 Number(null)=0 伪装合法）。
  * remove 被培训计划或报名引用禁删（removeCourse：「课程「name」被 X 个计划、Y 条报名引用，禁止删除」
  * ——删掉会让计划组合与培训记录失去课程依据，salary-structure 引用禁删先例）；
- * 计划引用计数扫描 courseIds JSON 整块（仓储无课程维度过滤，演示量级计划数；不改仓储——简报禁改）。
+ * 计划引用计数扫描 courseIds JSON 整块（仓储无课程维度过滤，演示量级计划数；不改仓储——需求说明禁改）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
  * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */

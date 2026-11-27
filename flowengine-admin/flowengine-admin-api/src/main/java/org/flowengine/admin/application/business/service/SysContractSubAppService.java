@@ -193,7 +193,7 @@ public class SysContractSubAppService {
     }
 
     /**
-     * 单独改状态：前端任务卡上的「完成 / 取消」按钮走这条。
+     * 单独改状态：前端需求说明上的「完成 / 取消」按钮走这条。
      * 不复用 saveTask 的整行覆盖——那样点一次「完成」会把没填进请求体的描述、负责人清成空。
      */
     public void changeTaskStatus(Long id, String status) {

@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_04 人事管理 · 考勤假期域 schema（20261117-chenweihua）
 --
--- 依据文档：D:\dev\oa-service\.superpowers\sdd\20261117-人事管理模块-后端实施计划\b1-t1-brief.md
+-- 依据文档：b1-t1 需求说明
 --   字段真源：D:\dev\oa-web\src\types\api\hr\attendance.ts（10 接口逐字段，契约冻结不得增删改名）
 --   + 种子 D:\dev\oa-web\src\views\hr\demo\seed-attendance.ts（枚举/单位/边界口径）。
 -- 目标库  ：PostgreSQL @ localhost:5432 / db=postgres
@@ -33,7 +33,7 @@
 --   time → punch_time（hr_punch_record）/ log_time（hr_leave_balance_log）；
 --   month 非保留字，保留原名（照 B0 year/count 先例）。
 --   HrDocBase.status → approval_status（照 B0 六单据口径）；createBy/createTime 落公共列。
---   简报索引清单中 group_id 在 10 个 DTO 接口均不存在（HrSchedule 无 groupId），
+--   需求说明索引清单中 group_id 在 10 个 DTO 接口均不存在（HrSchedule 无 groupId），
 --   按「不臆造字段」纪律不建该列，组-班次关联以 hr_attendance_group(shift_id) 索引承接。
 --
 -- 本脚本 10 表：hr_shift / hr_attendance_group / hr_schedule / hr_punch_record /

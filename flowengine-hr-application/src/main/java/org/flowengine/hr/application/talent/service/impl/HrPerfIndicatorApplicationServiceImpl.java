@@ -29,10 +29,10 @@ import java.util.List;
  * 名称全库唯一排除自身、权重范围 0~100 有效数字且上限>0、下限≤上限）。
  * remove 被考核方案引用禁删（removeIndicator：「指标「name」被 N 个方案引用，禁止删除」——
  * 删掉会让方案 KPI 模板失去指标依据，salary-structure 引用禁删先例）；引用计数扫描方案 items
- * JSON 整块（仓储无指标维度过滤，演示量级方案数；不改仓储——简报禁改）。
+ * JSON 整块（仓储无指标维度过滤，演示量级方案数；不改仓储——需求说明禁改）。
  *
  * <p>指标权重和=100 校验（TalentRules.validateWeights）消费于 perfPlan 行项目引用侧
- * （指标本身只有 weightMin/weightMax 区间，无合计语义——简报措辞以冻结 DTO 为准）。
+ * （指标本身只有 weightMin/weightMax 区间，无合计语义——需求说明措辞以冻结 DTO 为准）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
  * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */

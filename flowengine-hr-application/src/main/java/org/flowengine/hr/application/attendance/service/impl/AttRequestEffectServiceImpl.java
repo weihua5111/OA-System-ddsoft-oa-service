@@ -51,7 +51,7 @@ import java.util.Set;
  * （重复调用不叠加）；解冻按当前 doc 解析账本而非首条 freeze 流水的 balanceId（前端 I1：驳回→重提
  * 可改类型/员工/年份，按首条流水配对会把解冻落回旧账本致新账本 frozen 永久泄漏）；effect effected 短路。
  *
- * <p>锁定门禁（T5 简报，较前端 recalcDaily 单点检查更严）：单据生效涉及已锁定月报（覆盖人×日所在月，
+ * <p>锁定门禁（T5 需求说明，较前端 recalcDaily 单点检查更严）：单据生效涉及已锁定月报（覆盖人×日所在月，
  * 加班归属起始月）先于一切写入整体拒绝——锁定计数是 P2 薪酬冻结输入，生效不得使其漂移。
  *
  * <p>审批预留（需求 §9，Flowable 挂点，照 B0 OffboardingEffectServiceImpl）：approve/reject 当前为

@@ -1,9 +1,9 @@
 -- ============================================================================
 -- V20261117_02 人事管理 · 核心域权限点菜单（20261117-chenweihua）
 --
--- 依据：b0-t2-brief.md；权限码真源 D:\dev\oa-web\src\views\hr\core\perms.ts HR_PERMS，
+-- 依据：b0-t2 需求说明；权限码真源 前端权限码定义 perms.ts HR_PERMS，
 --   逐字一致，仅登记 hr:core:* 18 个（hr:att/pay/rec/perf/trn/por/analysis/payroll
---   属后续阶段域，不在 B0 核心域范围）。简报中 roster:query/add/edit/remove 及
+--   属后续阶段域，不在 B0 核心域范围）。需求说明中 roster:query/add/edit/remove 及
 --   onboarding:* 等 CRUD 通配在 HR_PERMS 不存在，按「逐字一致」纪律不臆造。
 --
 -- 约定（照 V20261115_11__partner_menu_dict.sql / V20261116_61__procurement_menu.sql）：

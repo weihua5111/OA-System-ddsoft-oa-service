@@ -40,7 +40,7 @@ COMMENT ON COLUMN fe_frm_fd_6_v1.biz_key IS '业务主键,脱离流程实例的�
 -- 2. 回填存量 biz_key
 --
 -- 格式必须与 BizKeyGenerator.forProcess() 逐字符一致：{instId}:{stepId}。
---    清单原文建议回填成 formKey||':'||inst_id（带 fd_1 前缀），本脚本刻意不照做：
+--    需求说明建议回填成 formKey||':'||inst_id（带 fd_1 前缀），本脚本刻意不照做：
 --    生成器产出的键不带 formKey 前缀，若存量回填带了前缀，同一条数据就会有两个键：
 --      存量行 biz_key = "fd_1:inst-abc:step-1"   （按清单回填）
 --      再次保存     biz_key = "inst-abc:step-1"   （BizKeyGenerator 产出）

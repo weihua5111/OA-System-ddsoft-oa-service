@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  * list 直接返回 TableDataInfo（顶层 rows）；显式 bean 名。
  *
  * <p>档案页签按员工过滤走 list?userId=（Query.userId 精确）；T4 无 detail 方法，
- * 按简报「若 T4 无对应方法则不建端点」只建 list。展示侧掩码规则简报未定义，
+ * 按需求说明「若 T4 无对应方法则不建端点」只建 list。展示侧掩码规则需求说明未定义，
  * 本层先以 salary:view 权限门控整资源（缺口已在 T5 报告上报，待 B2 裁决）。
  */
 @Slf4j

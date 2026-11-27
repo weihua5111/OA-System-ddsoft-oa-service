@@ -37,7 +37,7 @@ import java.util.List;
  * remove 同门仅 draft/rejected 可删（20261117-chenweihua R1，承接 T4 审查疑虑：防删已生效/审批中单据
  * 使余额联动流水失去单据锚点）。
  *
- * <p>store 查询的仓储等价（简报口径：shiftOfUser/balanceOf/employees 不移植，服务层等价查询）：
+ * <p>store 查询的仓储等价（需求说明口径：shiftOfUser/balanceOf/employees 不移植，服务层等价查询）：
  * 员工存在性 → HrEmployeeProjectionRepository.selectEmployeeByUserId（sys_user 真源，不建第二份员工表）；
  * 班次解析 shiftOfUser（attendance-effects.ts L66-72）→ AttendanceShiftResolver 共享组件
  * （20261117-chenweihua T5 抽出，逻辑原样：排班行优先 → 考勤组成员 → 默认首班次，与聚合服务共用防口径漂移）。

@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 /**
  * 职位释放出参（契约 HrJobPosting，types/api/hr/talent.ts L18-29）。
- * 20261117-chenweihua：B3-T5 薪资字段级掩码（R49，简报 salaryMin/salaryMax 口径）——
+ * 20261117-chenweihua：B3-T5 薪资字段级掩码（R49，需求说明 salaryMin/salaryMax 口径）——
  * 无 SALARY_VIEW 持码者 salaryMin/salaryMax 置 null（posting.vue 展示「授权可见」），持码明文；
  * 只读投影拷贝掩码，禁改原实体（防污染回写）。其余字段契约均 NOT NULL DEFAULT ''，原样透传。
  */

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 读 hr:core:changelog:view；无写端点（append 由各写服务内部调用，刻意不暴露 POST/PUT/DELETE，
  * 任何人不得经接口改写变更流水）。list 直接返回 TableDataInfo（顶层 rows）；显式 bean 名。
  *
- * <p>T4 服务仅 page+append 无 detail 方法，按简报「若 T4 无对应方法则不建端点」只建 list。
+ * <p>T4 服务仅 page+append 无 detail 方法，按需求说明「若 T4 无对应方法则不建端点」只建 list。
  */
 @Slf4j
 @RestController("hrChangeLogController")

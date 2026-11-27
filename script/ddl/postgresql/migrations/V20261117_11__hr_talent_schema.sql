@@ -1,14 +1,14 @@
 -- ============================================================================
 -- V20261117_11 人事管理 · 招聘绩效培训域 schema（20261117-chenweihua）
 --
--- 依据文档：D:\dev\oa-service\.superpowers\sdd\20261117-人事管理模块-后端实施计划\b3-t1-brief.md
+-- 依据文档：b3-t1 需求说明
 --   字段真源：D:\dev\oa-web\src\types\api\hr\talent.ts（11 接口逐字段，契约冻结不得增删改名）
 --   + 种子 D:\dev\oa-web\src\views\hr\demo\seed-talent.ts（枚举/单位/边界口径）
 --   + 需求规格 §5（FR-REC/FR-PERF/FR-TRN）。
 -- 目标库  ：PostgreSQL @ 127.0.0.1:5432 / db=postgres（Docker 转发实例，照 b2-t6 口径勿连 localhost 旧实例）
 -- 版本号  ：开工 psql 实测 flyway_schema_history 最新 20261117.09（installed_rank 270）；
 --   V20261117_10 文件在库且 uk_hr_social_scheme_city_year 已实存，但 history 无 .10 登记
---   （B2-T6 psql 手工应用未走 Flyway，见 b3-t1-report.md 疑虑）；目录占用至 _10，
+--   （B2-T6 psql 手工应用未走 Flyway，见 b3-t1 实施报告 疑虑）；目录占用至 _10，
 --   11/12 空闲，严格递增取 _11/_12。
 --
 -- 幂等性：全部 CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS，重放安全。
@@ -26,7 +26,7 @@
 --      tenant_id varchar(20) '000000' / create_by / create_time / update_by / update_time / remark。
 --
 -- 单位与类型（DTO/种子口径）：
---   薪资/预算金额一律 numeric(12,2)（salary_min/salary_max/salary/budget，照 B2 简报明列）；
+--   薪资/预算金额一律 numeric(12,2)（salary_min/salary_max/salary/budget，照 B2 需求说明明列）；
 --   绩效权重/等级比例/得分为百分数 0~100（权重合计 100、比例合计 100、得分 round1 一位小数）
 --   → numeric(5,2)（weight_min/weight_max/self_score/manager_score/score）；
 --   课时/学分（hours/credits，种子整数但 DTO number 允许小数）→ numeric(5,2)；
@@ -40,8 +40,8 @@
 --   round/comment/cycle/period/sequence/year/grade 均为 PG 非保留字，照 B0 year/count/sequence
 --   先例保留原名。
 --
--- 契约映射与简报措辞差异（照 B1/B2「不臆造字段」纪律，以冻结 DTO+种子为准）：
---   1. 简报「hr_training_enrollment 唯一 (plan_id,user_id)」与冻结种子冲突：seed-talent.ts
+-- 契约映射与需求说明措辞差异（照 B1/B2「不臆造字段」纪律，以冻结 DTO+种子为准）：
+--   1. 需求说明「hr_training_enrollment 唯一 (plan_id,user_id)」与冻结种子冲突：seed-talent.ts
 --      同人同计划报 3 门课（20 人 × 3 门 = 60 条，planId 恒 TP1、userId 重复 3 次、courseId 不同），
 --      (plan_id,user_id) 唯一会使种子第 2 条即违约。名额防重语义实为「同人同计划同课程不重复报名」
 --      → 部分唯一索引 (plan_id, course_id, user_id)，COMMENT 注明；
@@ -440,7 +440,7 @@ CREATE INDEX IF NOT EXISTS idx_hr_training_plan_status ON hr_training_plan (stat
 
 
 -- ----------------------------------------------------------------------------
--- 十一、培训报名（名额防重：同人同计划同课程唯一——简报 (plan_id,user_id) 措辞与
+-- 十一、培训报名（名额防重：同人同计划同课程唯一——需求说明 (plan_id,user_id) 措辞与
 --       冻结种子「同人同计划 3 门课」冲突，以种子为准落三键唯一，见头注释差异 1）
 -- ----------------------------------------------------------------------------
 

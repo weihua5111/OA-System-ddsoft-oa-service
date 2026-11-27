@@ -94,7 +94,7 @@ class HrSocialEnrollmentApplicationServiceImplTest {
     @Test
     void 参保_异方案在缴_用户级幂等仍拒() {
         stubCreateDeps();
-        // 在缴记录 schemeId=92 ≠ 本次 91：前端用户级在缴唯一（蕴含简报同 user+scheme 查重）
+        // 在缴记录 schemeId=92 ≠ 本次 91：前端用户级在缴唯一（蕴含需求说明同 user+scheme 查重）
         when(socialEnrollmentRepository.selectByUserId(USER)).thenReturn(List.of(enrollment(400L, 92L, "")));
         assertEquals("该员工已有在缴参保记录，请先停缴",
                 assertThrows(ServiceException.class, () -> service.create(cmd("10000", "2026-03"))).getMessage());

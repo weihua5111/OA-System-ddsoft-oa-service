@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_05 人事管理 · 考勤假期域权限点菜单（20261117-chenweihua）
 --
--- 依据：b1-t1-brief.md；权限码真源 D:\dev\oa-web\src\views\hr\core\perms.ts HR_PERMS
+-- 依据：b1-t1 需求说明；权限码真源 前端权限码定义 perms.ts HR_PERMS
 --   hr:att:* 6 码（ATT_VIEW/ATT_EDIT/ATT_REQUEST/ATT_APPROVE/ATT_LOCK/ATT_BALANCE），
 --   逐字一致，不臆造 CRUD 通配。
 --

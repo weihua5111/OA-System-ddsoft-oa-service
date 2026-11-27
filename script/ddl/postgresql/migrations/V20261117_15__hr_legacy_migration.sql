@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_15 人事管理 · 存量数据迁移（幂等 + 备份 + 映射留痕）（20261117-chenweihua B4-T3）
 --
--- 依据文档：D:\dev\oa-service\.superpowers\sdd\20261117-人事管理模块-后端实施计划\b4-t3-brief.md
+-- 依据文档：b4-t3 需求说明
 -- 目标库  ：PostgreSQL @ localhost:5432 / db=postgres（flyway history 最新 20261118.02 实例）
 --
 -- 号段说明：psql 查 flyway_schema_history 最新已应用 20261118.02（他人 fe_app 迁移），
@@ -34,19 +34,19 @@
 --     hr_work_exp / hr_contract / hr_salary_history / hr_salary_structure / hr_salary_item 均 0 行。
 --   无遗留 recruit 表（招聘域无存量，不建映射）。
 --
--- 与简报的勘察偏差（实测列名/语义修正，不猜列名纪律）：
+-- 与需求说明的勘察偏差（实测列名/语义修正，不猜列名纪律）：
 --   1. hr_punch_record 实表无 punchType/groupId 列（_04 头注释「不臆造字段」纪律明确不建），
 --      check_in_type（上班/下班）与 group_id 信息落 remark 留痕；source 枚举 manual/import/device
 --      （前端 attendance.ts 真源），遗留 device 码全部为设备来源 → 'device'。
 --   2. oa_contract 实为商务合同表（contract_no/title/amount/party_a/party_b/employee_id varchar/
---      sign_date/expire_date），无简报所列 user_id/contract_start/contract_end/contract_type 列——
+--      sign_date/expire_date），无需求说明所列 user_id/contract_start/contract_end/contract_type 列——
 --      该四列实存于 oa_employee。故 hr_contract 双路映射：A 路 oa_employee 合同属性列
---      （contract_start/end/type，逐字对齐简报列名），B 路 oa_contract 经 employee_id→oa_employee.id
+--      （contract_start/end/type，逐字对齐需求说明列名），B 路 oa_contract 经 employee_id→oa_employee.id
 --      →user_id（type 无源列落 NULL 不臆造）。两路共享自然键 (user_id,start_date)，A 路优先。
 --   3. oa_wage 为工资批次头表（wage_no/title/wage_month/total_*），无 user_id——按人薪资历史
 --      不可由批次头直接映射（孤儿不得伪造 user_id）。以 oa_wage_item（人均宽表）为粒度
 --      LEFT JOIN oa_wage 取 wage_month，effect_date=COALESCE(wage_month, make_date(year,month,1))，
---      salary=COALESCE(real_pay,net_pay,0)（实发优先），source_doc='存量迁移'（简报口径）。
+--      salary=COALESCE(real_pay,net_pay,0)（实发优先），source_doc='存量迁移'（需求说明口径）。
 --   4. oa_wage_item 无 kind 枚举列，是 10 增项 + 8 扣项宽表数值列；hr_salary_item 实为薪资结构
 --      模板行项目（structure_id NOT NULL，amount 是结构默认金额，_08 注释），不是人均工资明细。
 --      故映射为「列目录」：源表非空时守卫创建一个 legacy 薪资结构 + 18 个增减项定义
@@ -54,8 +54,8 @@
 --      且全列保留于备份表 hr_mig_bak_wage_item，不污染模板语义。
 --      attendance_days（数量）/net_pay/real_pay（合计）不是薪资项，不入目录。
 --   5. oa_employee_work 实存（company_name/post_name/start_date/end_date/description，0 行）——
---      简报 hr_work_exp「无源列则跳过」的前提不成立，按实列映射（employee_id→oa_employee.id→user_id）。
---      oa_employee_education / oa_employee_family 亦实存但 0 行且不在简报映射清单，本脚本不映射
+--      需求说明 hr_work_exp「无源列则跳过」的前提不成立，按实列映射（employee_id→oa_employee.id→user_id）。
+--      oa_employee_education / oa_employee_family 亦实存但 0 行且不在需求说明映射清单，本脚本不映射
 --      （勘察留痕于此；若未来有数据需另立迁移，备份不含二者）。
 --
 -- 口径：
@@ -64,7 +64,7 @@
 --   * 备份：CREATE TABLE IF NOT EXISTS hr_mig_bak_* (LIKE 源 INCLUDING ALL)；
 --     INSERT INTO bak SELECT * FROM 源 WHERE NOT EXISTS (SELECT 1 FROM bak)——
 --     以「备份表为空」为一次性快照守卫，重跑不刷新不覆盖（空表也建备份结构）。
---     简报 6 张之外补 group_user/wage_item/employee_work 3 张（本脚本实际读取的源表全备份）。
+--     需求说明 6 张之外补 group_user/wage_item/employee_work 3 张（本脚本实际读取的源表全备份）。
 --   * 幂等：INSERT...SELECT...WHERE NOT EXISTS 自然键防重；可空键列用 IS NOT DISTINCT FROM
 --     （NULL=NULL 不成立会导致重跑重复插入）。防重对目标全量行（含逻辑删）判定，
 --     避免重跑复活已被逻辑删除的迁移行。源内同键重复用 DISTINCT ON 收敛（实测 0，防御未来）。
@@ -484,7 +484,7 @@ END $$;
 --         自然键 (user_id,school,major,degree) IS NOT DISTINCT FROM（可空键防 NULL 重插）。
 --     孤儿（user_id 空/不在 sys_user）：跳过 + 计数，绝不伪造。
 --     源无列不映射：hr_work_exp 见段五（oa_employee_work）；phone/email/personnel_name/
---         login_name/department_id/post_name 等 sys_user 已有主列不覆盖（简报仅要求缺口空补）；
+--         login_name/department_id/post_name 等 sys_user 已有主列不覆盖（需求说明仅要求缺口空补）；
 --         salary/avatar_url/on_job_status/user_type/user_role 等无对应缺口列，备份留痕。
 -- ----------------------------------------------------------------------------
 
@@ -666,7 +666,7 @@ END $$;
 
 -- ----------------------------------------------------------------------------
 -- 六、hr_contract 双路映射（实数据 0 行，幂等映射）
---     A 路 oa_employee 合同属性列（简报列名 contract_start/contract_end/contract_type 实存于此）：
+--     A 路 oa_employee 合同属性列（需求说明列名 contract_start/contract_end/contract_type 实存于此）：
 --       user_id 直连；contract_start→sign_date/start_date（源无独立签订日，以开始日代）；
 --       contract_end→end_date；contract_type→type（中文枚举自由文本透传，目标 type 可空）；
 --       contract_start 非空才迁。
@@ -784,7 +784,7 @@ END $$;
 --     列映射：employee_id→oa_employee.id::text→user_id；
 --       effect_date=COALESCE(w.wage_month, make_date(wi.year,wi.month,1))（year/month 越界守卫，
 --       两者皆空则 effect_date NULL，列可空）；salary=COALESCE(real_pay,net_pay,0)（实发优先）；
---       source_doc='存量迁移'（简报口径）；wage_no/title/net_pay/月份落 remark。
+--       source_doc='存量迁移'（需求说明口径）；wage_no/title/net_pay/月份落 remark。
 --     防重键（20261117-chenweihua 加固 I1）：source_doc='存量迁移' + remark 溯源锚前缀
 --       '存量迁移 oa_wage_item#<id>;'（照段二 shift marker 同款模式，';' 终结符防 #1 误配 #10）。
 --       解耦可变载荷：net_pay/wage_no/title/effect_date/user_id 均可变，完整 remark 等值

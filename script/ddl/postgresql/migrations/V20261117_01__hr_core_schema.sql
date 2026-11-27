@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_01 人事管理 · 核心域 schema（20261117-chenweihua）
 --
--- 依据文档：D:\dev\oa-service\.superpowers\sdd\20261117-人事管理模块-后端实施计划\b0-t2-brief.md
+-- 依据文档：b0-t2 需求说明
 --   字段口径：D:\dev\oa-web\src\types\api\hr\core.ts（HrEmployee 是 sys_user 投影，不建表；
 --   HrDept/HrPost 是 sys_dept/sys_post 投影，不建表）。
 -- 目标库  ：PostgreSQL @ localhost:5432 / db=postgres
@@ -16,7 +16,7 @@
 --   2. create_by / update_by 是 varchar(64) 登录账号字符串；
 --   3. boolean 字段（done/handled/enabled）用 PG boolean，MyBatis 直接映射 Boolean；
 --   4. 唯一索引一律部分索引 WHERE del_flag='0'（逻辑删后可复用）；查询索引同样收敛 del_flag='0'。
---   5. 乐观锁列名 revision（b0-t2 简报明确命名；partner 域为 version，此处从简报）。
+--   5. 乐观锁列名 revision（b0-t2 需求说明明确命名；partner 域为 version，此处从需求说明）。
 --
 -- 公共列：id int8 雪花（应用生成）/ del_flag char(1) '0' / revision int4 0 /
 --   tenant_id varchar(20) '000000' / create_by varchar(64) / create_time /

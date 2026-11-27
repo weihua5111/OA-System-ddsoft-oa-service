@@ -158,7 +158,7 @@ public interface HrEmployeeProjectionMapper {
     /**
      * 当年工号最大流水（T6 工号生成器）：前缀 + 4 位任意字符（与前端 nextEmployeeNo 的
      * 「前缀开头且长度 8」口径一致）；同长字符串 max 即数值最大，非数字后缀由生成器解析兜底。
-     * 工号真源在 sys_user.employee_no（extension 无此列，简报口径按实表修正）。
+     * 工号真源在 sys_user.employee_no（extension 无此列，需求说明口径按实表修正）。
      */
     @Select("SELECT max(u.employee_no) FROM sys_user u WHERE u.del_flag = '0' AND u.employee_no LIKE CONCAT(#{prefix}, '____')")
     String selectMaxEmployeeNoByPrefix(@Param("prefix") String prefix);

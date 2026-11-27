@@ -43,7 +43,7 @@ public class HrSalaryProfileVersion implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long profileId;
 
-    /** 生效日期 yyyy-MM-dd（契约 effectDate；版本链时序索引承接简报 parent_id 链诉求） */
+    /** 生效日期 yyyy-MM-dd（契约 effectDate；版本链时序索引承接需求说明 parent_id 链诉求） */
     private LocalDate effectDate;
 
     /** 各项金额快照 JSON 文本 [{itemId, amount}]（契约 items），整块读写；amount 单位元 */

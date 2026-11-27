@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 /**
  * 悬赏应用服务测试（Task 9）。
  * 20261126-chenweihua：纯 Mockito 单测，mock 仓储端口与 PointsService，不触库不触容器。
- * brief 钉死：非作者设置抛 / 过期 deadline 抛；补充：已设过抛（一题一悬赏）、
+ * 需求说明钉死：非作者设置抛 / 过期 deadline 抛；补充：已设过抛（一题一悬赏）、
  * 余额不足 IllegalStateException 包装为 ServiceException("积分不足，无法悬赏") 且不落 updateBounty、
  * 成功路径 startBounty→freezeReward→updateBounty 顺序与落库列对账。
  *

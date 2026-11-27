@@ -177,7 +177,7 @@ public class HrSalaryProfileApplicationServiceImpl implements HrSalaryProfileApp
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的定薪档案");
         }
-        // 仅逻辑删档案；历史版本链保留不删（版本明细是历史留痕依据，照简报「旧版本不删」）
+        // 仅逻辑删档案；历史版本链保留不删（版本明细是历史留痕依据，照需求说明「旧版本不删」）
         salaryProfileRepository.deleteByIds(ids, HrAudit.userIdStr());
     }
 

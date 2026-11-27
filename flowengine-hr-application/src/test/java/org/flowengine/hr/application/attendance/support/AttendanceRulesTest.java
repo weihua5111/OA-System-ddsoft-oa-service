@@ -103,7 +103,7 @@ class AttendanceRulesTest {
 
     @Test
     void 扣减_恰足额need等于remain_通过() {
-        // quota10 used3 frozen4 → remain3；请 3 天=24h 恰足额（简报示例数值按真源 L108 判定为恰足额通过）
+        // quota10 used3 frozen4 → remain3；请 3 天=24h 恰足额（需求说明示例数值按真源 L108 判定为恰足额通过）
         CheckResult r = AttendanceRules.deductBalance(balance(10, 3, 4), 24);
         assertTrue(r.ok());
         assertEquals("", r.msg());

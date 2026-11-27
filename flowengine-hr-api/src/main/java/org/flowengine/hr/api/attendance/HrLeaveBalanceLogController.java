@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 读 hr:att:balance；无写端点（create 仅由余额写服务内部 append 留痕，刻意不暴露 POST/PUT/DELETE，
  * 任何人不得经接口改写余额流水，照 B0 changeLog 只增口径）。
  *
- * <p>T3 服务仅 page+create 无 detail 方法，按简报「detail 若 T3 无方法则只 list」只建 list。
+ * <p>T3 服务仅 page+create 无 detail 方法，按需求说明「detail 若 T3 无方法则只 list」只建 list。
  * list 直接返回 TableDataInfo（顶层 rows）；显式 bean 名。
  */
 @Slf4j

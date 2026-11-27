@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *
- * <p><b>读路径 3 用例</b>（任务卡要求）：无映射用新名 / 有映射用旧名 / 多条映射各行生效。
+ * <p><b>读路径 3 用例</b>（需求要求）：无映射用新名 / 有映射用旧名 / 多条映射各行生效。
  * <b>写路径</b>：三项校验 + 自关联防护。</p>
  */
 @ExtendWith(MockitoExtension.class)

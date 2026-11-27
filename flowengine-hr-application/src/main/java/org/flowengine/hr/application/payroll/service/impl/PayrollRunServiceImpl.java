@@ -75,7 +75,7 @@ import java.util.TreeSet;
  * cumulativeMonths=任职月数（入职月起，钳 0）。加班费 overtimePayFromMonthly 消费月报 overtimeHours
  * （P1 overtimeConvert 已含倍率，不得再乘）；月报 locked 是唯一考勤输入门（TC-ATT-10 整批阻断）。
  * 缺勤扣款：前端 calcDetail 不消费 leaveHours（月报 actualDays 已扣请假小时，定薪版本金额即应发口径），
- * 后端照真源不另扣——简报「leaveHours 缺勤扣款照前端」以前端为准（对账见报告）。
+ * 后端照真源不另扣——需求说明「leaveHours 缺勤扣款照前端」以前端为准（对账见报告）。
  *
  * <p>幂等/状态门：createRun 同月同 scope 集合等价拒（TC-PAY-09，draftId 重试幂等短路）+
  * 同月非 draft run scope 交集拒（R1 交叉重复计薪门）；runPayroll calculated 可重算（明细原位替换不产生第二份），
@@ -210,7 +210,7 @@ public class PayrollRunServiceImpl implements PayrollRunService {
         run.setUpdateBy(operator);
         run.setUpdateTime(now);
         Long runId = payrollRunRepository.insert(run);
-        // 逐人明细骨架（简报口径：draft 单+骨架，金额 0 待核算填充；前端明细在 runPayroll 产出，
+        // 逐人明细骨架（需求说明口径：draft 单+骨架，金额 0 待核算填充；前端明细在 runPayroll 产出，
         // 骨架让 detail 列表从建单起可见范围内员工，runPayroll 原位替换不产生第二份）
         for (HrEmployeeView emp : activeInScope(month, scope)) {
             payrollDetailRepository.insert(skeletonDetail(runId, emp.getUserId(), operator, now));
@@ -356,7 +356,7 @@ public class PayrollRunServiceImpl implements PayrollRunService {
             throw new ServiceException("请先完成核算");
         }
         if (STATUS_PAID.equals(run.getStatus())) {
-            // 幂等短路：已发放不重复登记（简报幂等口径；前端演示态二击拒，后端重试安全优先）
+            // 幂等短路：已发放不重复登记（需求说明幂等口径；前端演示态二击拒，后端重试安全优先）
             return;
         }
         if (STATUS_ARCHIVED.equals(run.getStatus())) {

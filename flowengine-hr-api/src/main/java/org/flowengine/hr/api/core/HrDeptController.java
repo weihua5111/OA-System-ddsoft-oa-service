@@ -19,7 +19,7 @@ import java.util.List;
  * 读 hr:core:roster:list；无写端点（部门主数据写属系统管理域）。
  * list 直接返回 TableDataInfo（顶层 rows，全量列表前端组树）；显式 bean 名。
  *
- * <p>T4 投影服务仅 list(keyword,status) 无 detail 方法，按简报「若 T4 无对应方法则不建端点」只建 list。
+ * <p>T4 投影服务仅 list(keyword,status) 无 detail 方法，按需求说明「若 T4 无对应方法则不建端点」只建 list。
  */
 @Slf4j
 @RestController("hrDeptController")

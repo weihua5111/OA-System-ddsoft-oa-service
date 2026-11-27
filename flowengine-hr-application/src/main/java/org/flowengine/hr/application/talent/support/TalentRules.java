@@ -17,7 +17,7 @@ import java.util.Objects;
  * 合计判定（先 round2 再判会放宽 >2 位小数的越界合计，前端 T2 审查 Minor-1）；等级阈值 90/80/70/60
  * 含等号归高档；强制分布为人数口径；漏斗转化率分母为零恒 null 不臆造 0%/100%；学分只计 completed。
  *
- * <p>精度口径（简报冻结，照 B2 PayrollRules 先例）：前端 number（IEEE754）改 BigDecimal，
+ * <p>精度口径（需求说明冻结，照 B2 PayrollRules 先例）：前端 number（IEEE754）改 BigDecimal，
  * round2 = setScale(2, HALF_UP)。前端 Math.round(n*100)/100 半值向 +∞ 取整，负数恰半分位与 HALF_UP
  * 有 1 分差；本域权重/得分/人数/学分均非负，两者恒等。非有限数守卫（NaN/±Infinity→0）在 BigDecimal
  * 域等价为 null→0（num/round2）。validateWeights 前端容差 0.01+1e-9 的 1e-9 仅为吸收 IEEE754 噪声
@@ -104,7 +104,7 @@ public final class TalentRules {
     /**
      * 分数/人数/学分统一收敛两位小数（logic-talent.ts L12-16 round2：IEEE754 下 0.1+0.2 噪声
      * 须收敛到可预期精度）；非有限数守卫为 0，BigDecimal 域 null 归 0.00。
-     * HALF_UP 2 位为简报冻结精度口径（照 B2 round2，非负域与前端 Math.round 恒等）。
+     * HALF_UP 2 位为需求说明冻结精度口径（照 B2 round2，非负域与前端 Math.round 恒等）。
      */
     public static BigDecimal round2(BigDecimal n) {
         return num(n).setScale(2, RoundingMode.HALF_UP);

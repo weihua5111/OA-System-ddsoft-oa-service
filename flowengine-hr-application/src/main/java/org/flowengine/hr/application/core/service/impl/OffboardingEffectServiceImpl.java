@@ -34,7 +34,7 @@ import java.util.Objects;
  * （T4 起整块读写，hr_handover_item 子表当前无写路径）；子表若有行一并校验（防御口径）。
  * 停账号 updateUserStatus(id,"1")（system 停用口径）；active/expiring 合同逐份 terminated 并留痕；
  * leaveDate 兜底今天回填单据，leaveReason 以离职类型承载（前端 emp.leaveReason=doc.type 同口径）；
- * empStatus 由投影派生 left/retired（退休→retired，b0-t6 简报口径；前端演示恒 left，差异已对账注明）。
+ * empStatus 由投影派生 left/retired（退休→retired，b0-t6 需求说明口径；前端演示恒 left，差异已对账注明）。
  *
  * <p>审批预留（需求 §9，Flowable 挂点）：审批接入后在此发起流程，审批回调驱动 effect；
  * B0 走「直接生效」路径，process_instance_id 恒空，不引 Flowable 依赖。

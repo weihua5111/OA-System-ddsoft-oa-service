@@ -10,7 +10,7 @@ import java.util.List;
  * 20261126-chenweihua：雪花 ID 是 19 位，超 JS 最大安全整数（2^53-1），前端只能按字符串传输，
  * 路径参数一律 String 接收再经本类还原 Long。
  *
- * <p><b>为什么放 web 包而非 brief 写的 api/support</b>：本类按 brief 钉死 package-private，
+ * <p><b>为什么放 web 包而非需求说明写的 api/support</b>：本类按需求说明钉死 package-private，
  * 而 7 个 Controller 都在 org.flowengine.answer.api.web——support 包对 web 包不可见，
  * 照 StudioIds「与消费方同包」先例落在 web 包，包私有才能成立。
  *

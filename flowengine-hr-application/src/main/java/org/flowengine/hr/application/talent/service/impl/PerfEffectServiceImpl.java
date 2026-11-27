@@ -177,7 +177,7 @@ public class PerfEffectServiceImpl implements PerfEffectService {
                 throw new ServiceException("校准等级无效");
             }
             if (STATUS_CALIBRATED.equals(task.getStatus()) && adj.getGrade().equals(task.getGrade())) {
-                // 幂等跳过：同等级重复校准零写入（简报幂等裁决）
+                // 幂等跳过：同等级重复校准零写入（需求说明幂等裁决）
                 continue;
             }
             if (STATUS_CALIBRATED.equals(task.getStatus()) || STATUS_CONFIRMED.equals(task.getStatus())) {

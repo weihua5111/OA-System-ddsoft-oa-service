@@ -11,7 +11,7 @@
 -- 默认不关联：两个都叫「备注」的字段语义可能完全不同，
 --    自动合并是危险的推测。所以只存用户明确选择的关联。
 --
--- 表名与清单原文不同：清单写 fe_frm_field_rename，
+-- 表名与需求说明不同：清单写 fe_frm_field_rename，
 --    本脚本用 fe_frm_field_rename_map。
 --    原因：fe_frm_field_meta 里已有 lifecycle='RETIRED' 的语义，
 --    "rename" 容易被误读成"物理列改名"（我们并不改物理列名），

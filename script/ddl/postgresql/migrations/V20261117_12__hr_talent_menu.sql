@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_12 人事管理 · 招聘绩效培训域权限点菜单（20261117-chenweihua）
 --
--- 依据：b3-t1-brief.md；权限码真源 D:\dev\oa-web\src\views\hr\core\perms.ts HR_PERMS
+-- 依据：b3-t1 需求说明；权限码真源 前端权限码定义 perms.ts HR_PERMS
 --   hr:rec:* 3 码（REC_VIEW='hr:rec:view' / REC_EDIT='hr:rec:edit' / REC_APPROVE='hr:rec:approve'）
 --   + hr:perf:* 3 码（PERF_VIEW='hr:perf:view' / PERF_EDIT='hr:perf:edit' / PERF_CALIBRATE='hr:perf:calibrate'）
 --   + hr:trn:* 2 码（TRN_VIEW='hr:trn:view' / TRN_EDIT='hr:trn:edit'），
@@ -12,7 +12,7 @@
 --   customRoutes 声明，照 partner/B0 口径）；
 --   幂等 WHERE NOT EXISTS by perms；事务包裹；
 --   menu_id 12440~12447（开工 psql 实测活库：12430~12435 已被 B2 占用，
---   12436~12459 全空闲，取简报候选段 12440 起，12448+ 留给本域后续追加）；
+--   12436~12459 全空闲，取需求说明候选段 12440 起，12448+ 留给本域后续追加）；
 --   sort 940 起（B0 已用 900~917，B1 已用 920~925，B2 已用 930~935，实测 max=935）；
 --   超级管理员 role_id=1 同步绑定本批。
 --

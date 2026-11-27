@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *
- * <p>三个用例对应任务卡要求：单版本 / 多版本合并 / 版本不存在时跳过。
+ * <p>三个用例对应需求要求：单版本 / 多版本合并 / 版本不存在时跳过。
  * 另加 deniesAll 短路与「不信任 record_count」两条铁律。</p>
  */
 @ExtendWith(MockitoExtension.class)

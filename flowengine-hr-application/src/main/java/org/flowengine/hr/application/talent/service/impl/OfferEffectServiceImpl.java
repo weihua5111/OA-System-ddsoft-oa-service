@@ -47,7 +47,7 @@ import java.util.Objects;
  * - deposit：sent→rejected/expired + 人才沉淀（已沉淀同步姓名/tags 追加跟进保留盘点/绩效潜力，
  *   未沉淀新建 source=candidate 并回填 candidate.talentId；talentId 悬空生成新 id 补齐——
  *   R1 Minor-2：逻辑删除主键仍占用，不复用旧 id，与前端演示态差异备案）；
- *   已是目标态幂等短路零写入（简报幂等裁决；前端演示态重复沉淀会追加跟进，后端收敛为短路）。
+ *   已是目标态幂等短路零写入（需求说明幂等裁决；前端演示态重复沉淀会追加跟进，后端收敛为短路）。
  * - 留痕薪资金段一律 HrMasks.salary（R49 写入侧，台账对 CHANGELOG_VIEW 可见不得入明文）。
  * - 审批预留（Flowable 挂点照 B0 OnboardingEffectServiceImpl）：hr:rec:approve 直接确认路径，
  *   processInstanceId 恒空；审批接入后由回调驱动 accept，本服务不引 Flowable 依赖。
@@ -87,7 +87,7 @@ public class OfferEffectServiceImpl implements OfferEffectService {
     @Transactional(rollbackFor = Exception.class)
     public AcceptResult accept(Long offerId) {
         HrOffer offer = requireOffer(offerId);
-        // 幂等短路（简报）：accepted 不再流转状态，仅按 Offer 真源同步入职预填（前端 acceptOffer 同口径）
+        // 幂等短路（需求说明）：accepted 不再流转状态，仅按 Offer 真源同步入职预填（前端 acceptOffer 同口径）
         if (STATUS_ACCEPTED.equals(offer.getStatus())) {
             HrCandidate candidate = requireCandidate(offer, "候选人不存在，无法生成待入职");
             HrOnboarding onboarding = syncOnboarding(offer, candidate);
@@ -118,7 +118,7 @@ public class OfferEffectServiceImpl implements OfferEffectService {
             throw new ServiceException("沉淀口径非法，应为 rejected/expired");
         }
         HrOffer offer = requireOffer(offerId);
-        // 幂等短路（简报）：已是目标态零写入（人才库是独立资产，不随重复调用刷跟进）
+        // 幂等短路（需求说明）：已是目标态零写入（人才库是独立资产，不随重复调用刷跟进）
         if (reason.equals(offer.getStatus())) {
             return;
         }
@@ -221,7 +221,7 @@ public class OfferEffectServiceImpl implements OfferEffectService {
         return rows.get(0);
     }
 
-    /** 既有待入职按 Offer 真源更新预填；值未变零写入（防重复 accept 刷留痕，简报幂等裁决） */
+    /** 既有待入职按 Offer 真源更新预填；值未变零写入（防重复 accept 刷留痕，需求说明幂等裁决） */
     private HrOnboarding updatePrefill(HrOffer offer, HrCandidate candidate, HrRecruitDemand demand,
                                        HrOnboarding existing) {
         boolean changed = !Objects.equals(existing.getName(), candidate.getName())

@@ -20,7 +20,7 @@ import java.io.Serializable;
  */
 public class SysContractSubBo {
 
-    /** 任务状态流转：前端任务卡的「完成 / 取消」只传目标状态 */
+    /** 任务状态流转：前端需求说明的「完成 / 取消」只传目标状态 */
     @Data
     public static class StatusItem implements Serializable {
         @Serial

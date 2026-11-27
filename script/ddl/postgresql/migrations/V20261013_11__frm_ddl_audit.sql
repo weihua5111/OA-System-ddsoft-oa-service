@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 20261013-chenweihua: DDL 审计补全（清单 B6 / F6.2）
 --
--- 与清单任务卡描述的偏差（实测 information_schema 后修正，勿再照抄清单）：
+-- 与需求说明描述的偏差（实测 information_schema 后修正，勿再照抄清单）：
 --   清单说「审计信息不全」并列出 sql_text / elapsed_ms / create_time 三个字段，
 --   实测 fe_frm_ddl_log 早已有等价列，只是命名不同：
 --     清单 sql_text   → 实际 ddl_sql      （text，NOT NULL，已有）

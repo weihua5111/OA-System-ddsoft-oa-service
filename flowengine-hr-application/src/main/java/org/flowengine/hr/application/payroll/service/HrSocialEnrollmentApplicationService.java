@@ -11,7 +11,7 @@ import java.util.List;
  * 参保登记应用服务接口（资源 socialEnrollment）。
  * 20261117-chenweihua：create 应用层幂等（FR-PAY-06 口径：scope/参保范围无唯一约束，
  * 同员工在缴参保查重——social-enrollment.vue resolveEnroll「该员工已有在缴参保记录，请先停缴」，
- * 用户级在缴唯一蕴含简报同 user+scheme 查重）；基数 socialBaseClamp 钳制落库（TC-PAY-03）；
+ * 用户级在缴唯一蕴含需求说明同 user+scheme 查重）；基数 socialBaseClamp 钳制落库（TC-PAY-03）；
  * endMonth 空串=在缴原样存取不转 null（T1 COMMENT）；停缴月不得早于起缴月。
  * 通用 CRUD 无副作用（B1 裁决红线）：参保/停缴/基数调整留痕归调用方成对写或 T5 专用端点原子写
  * （基数掩码照 HrMasks.salary）；基数展示门控 hr:payroll:salary:view 归 T4 权限层。
