@@ -160,6 +160,7 @@ class BountyExpireTaskTest {
 
         task.expireBounties();
 
+        @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Long>> captor = ArgumentCaptor.forClass(List.class);
         verify(userService, times(1)).selectListByIds(captor.capture());
         assertTrue(captor.getValue().containsAll(List.of(AUTHOR1, AUTHOR2)));
