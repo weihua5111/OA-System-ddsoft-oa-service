@@ -4,8 +4,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.office.MiniOfficeService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -90,6 +92,12 @@ public class MiniOfficeController {
                     .header("X-File-Version", String.valueOf(doc.get("versionNum")))
                     .header("X-File-Size", String.valueOf(doc.get("fileSize")))
                     .body(content);
+        } catch (ServiceException e) {
+            int status = resolveDocumentReadStatus(e);
+            // 业务可预期的缺失/拒绝按语义降级为 warn，不再统一打成 500 堆栈；
+            // 前端 bridge 只判 res.ok，非 2xx 即进入“文档读取失败”友好空态，不依赖响应体文案。
+            log.warn("[MiniOffice] 读取文档被拒: fileId={}, status={}, message={}", fileId, status, e.getMessage());
+            return ResponseEntity.status(status).build();
         } catch (Exception e) {
             log.error("[MiniOffice] 读取文档失败: fileId={}", fileId, e);
             return ResponseEntity.internalServerError().build();
@@ -187,5 +195,22 @@ public class MiniOfficeController {
             log.error("[MiniOffice] 更新标签失败: fileId={}", fileId, e);
             return R.fail("更新失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 20261127-chenweihua：裸字节读取端点的业务异常 → HTTP 状态映射。
+     * 记录已软删/不存在、物理内容缺失归 404；无访问权限归 403；其余未预期业务异常仍按 500。
+     * 前端 bridge 只判 {@code res.ok}，非 2xx 即进入“文档读取失败”友好空态，不依赖响应体文案。
+     */
+    private static int resolveDocumentReadStatus(ServiceException e) {
+        Integer code = e.getCode();
+        if (code != null && code == HttpStatus.FORBIDDEN.value()) {
+            return HttpStatus.FORBIDDEN.value();
+        }
+        String msg = e.getMessage();
+        if (msg != null && (msg.contains("不存在") || msg.contains("物理内容"))) {
+            return HttpStatus.NOT_FOUND.value();
+        }
+        return HttpStatus.INTERNAL_SERVER_ERROR.value();
     }
 }
