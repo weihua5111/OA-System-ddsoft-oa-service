@@ -481,12 +481,16 @@ public class TaskQueryService {
                 // 旧代码 processName != null ? processName : (name != null ? name : processName)
                 // 在 processName 为 null 时无论如何都返回 null，等于兜底失效。
                 // 修正：processName -> name -> null；避免 processName=null 时两次返回值。
-                String instName = inst.getProcessName();
+                // 20261127-chenweihua：优先级反过来 —— instName 是"实例标题"，必须与详情页同源
+                // （fe_wf_inst_info.name 由「工作名称配置」的标题表达式求值写入），
+                // 取不到标题（未配置表达式）时才回落到流程定义名 process_name。
+                // processName 仍保留流程定义名，供列表的"流程名"列使用，不再与标题混用。
+                String instName = inst.getName();
                 if (instName == null || instName.isBlank()) {
-                    instName = inst.getName();
+                    instName = inst.getProcessName();
                 }
                 vo.setInstName(instName);
-                vo.setProcessName(instName);
+                vo.setProcessName(inst.getProcessName());
                 vo.setStepName(inst.getCurrentStepName());
                 vo.setCurstep(inst.getCurrentStepName());
                 vo.setProcKey(inst.getProcKey());
