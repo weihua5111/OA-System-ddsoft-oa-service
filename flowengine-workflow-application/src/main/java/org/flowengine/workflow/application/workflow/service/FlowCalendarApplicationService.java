@@ -158,9 +158,14 @@ public class FlowCalendarApplicationService {
                                                 LocalDateTime endTime) {
         FlowCalendarInstanceVO vo = new FlowCalendarInstanceVO();
         vo.setInstId(inst.getInstId());
-        vo.setTitle(inst.getProcessName() != null && !inst.getProcessName().isBlank()
-                ? inst.getProcessName()
-                : inst.getName());
+        // 20261127-chenweihua：日历条的标题必须与流程详情页同源 ——
+        // 优先 fe_wf_inst_info.name（「工作名称配置」的标题表达式求值写入，详情页 profile.name 就是它），
+        // 取不到（未配置表达式）才回落到流程定义名 process_name。
+        // 原实现把顺序写反了：先取 process_name，导致日历上只显示「请假申请」，
+        // 而详情页显示「请假申请行政管理WF20261127-…」，同一实例两处标题不一致。
+        vo.setTitle(inst.getName() != null && !inst.getName().isBlank()
+                ? inst.getName()
+                : inst.getProcessName());
         vo.setSn(inst.getSn());
         vo.setStarterName(resolveStarterName(inst, starterNameMap));
         vo.setCurhandler(curhandler);

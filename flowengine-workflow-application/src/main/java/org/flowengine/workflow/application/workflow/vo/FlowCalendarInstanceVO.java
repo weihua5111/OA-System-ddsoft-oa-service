@@ -29,7 +29,11 @@ public class FlowCalendarInstanceVO {
     @Schema(description = "流程实例ID")
     private String instId;
 
-    @Schema(description = "业务标题（流程名称）")
+    /**
+     * 实例标题：fe_wf_inst_info.name（「工作名称配置」生成的标题，与流程详情页 profile.name 同源），
+     * 未配置标题表达式时为流程定义名。
+     */
+    @Schema(description = "实例标题（与流程详情页标题同源）")
     private String title;
 
     @Schema(description = "流水号")
