@@ -13,7 +13,7 @@
 
     <artifactId>flowengine-form-api</artifactId>
     <description>
-        ⚠️ 非标准分层模块（已标记为混合分层，详见 docs/20260725-非标准模块分布说明.md）：
+        非标准分层模块（已标记为混合分层，详见 docs/20260725-非标准模块分布说明.md）：
         FlowEngine 表单设计器 API + 基础设施混合层模块。
         本模块包含：
         1. API 层：org.flowengine.api.form.* 下的 Controller

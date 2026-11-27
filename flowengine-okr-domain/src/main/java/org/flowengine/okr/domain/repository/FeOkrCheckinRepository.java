@@ -40,7 +40,7 @@ public interface FeOkrCheckinRepository {
      * 按同一条件算出。此前应用层是「先取 10 万行、再内存 filter + subList」，
      * 一个周期的日卡可达数万行，每翻一页都要把整段结果搬进 JVM。
      *
-     * <p>🔴 语义区分：<b>null = 不加这层限制</b>（查全部）；<b>空集合 = 一个 KR 都不可见 ⇒ 空页</b>。
+     * <p>语义区分：<b>null = 不加这层限制</b>（查全部）；<b>空集合 = 一个 KR 都不可见 ⇒ 空页</b>。
      * 实现侧必须显式处理空集合，不能把它交给 MyBatis-Plus：{@code IN ()} 在 PostgreSQL 是语法错误，
      * 而「顺手当成不过滤」则是越权放出全公司打卡。应用层仍应在拿到空集合时直接短路返回，
      * 免得白跑一条 SQL（见 {@code CheckinApplicationService.page}）。

@@ -22,7 +22,7 @@ import java.util.List;
  * <p>
  * 背景：Redisson 把「密码错」「没设密码」「真连不上」全都报成同一句
  * {@code Unable to connect to Redis server}，极具误导性。
- * 本类的做法是：出问题时**自己再连一次** Redis，按 RESP 协议发 PING / AUTH / SELECT，
+ * 本类的做法是：出问题时自己再连一次 Redis，按 RESP 协议发 PING / AUTH / SELECT，
  * 用服务端的真实回话反推失败原因，然后输出白话结论 + 修复建议。
  *
  * @author 陈伟华

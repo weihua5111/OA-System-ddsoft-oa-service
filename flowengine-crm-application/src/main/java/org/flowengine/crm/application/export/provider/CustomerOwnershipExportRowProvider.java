@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
  * 客户归属记录导出取数（BP-10）。
  *
  * <p>20261103-chenweihua：原型《客户详情》的「归属记录」页签有导出按钮。
- * 导出器按**模块**选行源 —— 此前这里挂的是 customer 模块，
- * 导出来的是**客户**而不是归属流水，列 key（ownerName / previousOwnerName…）
+ * 导出器按模块选行源 —— 此前这里挂的是 customer 模块，
+ * 导出来的是客户而不是归属流水，列 key（ownerName / previousOwnerName…）
  * 在客户实体上根本不存在，导出文件会是一堆空列。
  * 所以单开一个模块「customerOwnership」，行源是 fe_crm_customer_ownership。
  *

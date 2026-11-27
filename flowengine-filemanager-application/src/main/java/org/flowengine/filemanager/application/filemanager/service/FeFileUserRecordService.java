@@ -43,7 +43,7 @@ public class FeFileUserRecordService {
     // ==================== 最近访问 ====================
 
     /**
-     * ✅ 20260604-100%对齐：记录文件访问（异步）
+     * 20260604-100%对齐：记录文件访问（异步）
      * 每次访问文件时调用，自动去重并更新访问时间
      */
     @Async
@@ -101,7 +101,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：查询最近访问文件（分页格式）
+     * 20260604-100%对齐：查询最近访问文件（分页格式）
      * 返回结构：{list: [...], total: number, pageNo: number, pageSize: number}
      *
      * 20261026-chenweihua：只返回累计操作 >= RECENT_MIN_ACCESS 的文件，并按次数倒序
@@ -115,7 +115,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：查询最近访问文件（rows格式，与j系统一致）
+     * 20260604-100%对齐：查询最近访问文件（rows格式，与j系统一致）
      * 返回结构：{rows: [...], total: number}
      *
      * 20261026-chenweihua：与分页版同口径（阈值 + 次数排序），否则两个接口给出的列表不一致
@@ -128,7 +128,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：批量查询用户最近访问文件ID
+     * 20260604-100%对齐：批量查询用户最近访问文件ID
      */
     public List<Long> findRecentFileIds(String userId, int limit) {
         return userRecordRepository.findRecentFileIdsByUserId(userId, limit);
@@ -197,7 +197,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：从常用文件移除
+     * 20260604-100%对齐：从常用文件移除
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean removeFromCommonUse(String userId, Long fileId) {
@@ -209,7 +209,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：查询常用文件（分页格式）
+     * 20260604-100%对齐：查询常用文件（分页格式）
      * 返回结构：{list: [...], total: number, pageNo: number, pageSize: number, totalPages: number}
      */
     public Map<String, Object> findCommonUseFiles(String userId, int pageNo, int pageSize) {
@@ -227,7 +227,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：查询常用文件（rows格式，与j系统一致）
+     * 20260604-100%对齐：查询常用文件（rows格式，与j系统一致）
      * 返回结构：{rows: [...], total: number}
      */
     public Map<String, Object> findCommonUseFilesWithRows(String userId) {
@@ -238,14 +238,14 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：检查是否在常用列表
+     * 20260604-100%对齐：检查是否在常用列表
      */
     public boolean isInCommonUse(String userId, Long fileId) {
         return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_COMMON);
     }
 
     /**
-     * ✅ 20260604-100%对齐：查询常用文件ID列表
+     * 20260604-100%对齐：查询常用文件ID列表
      */
     public List<Long> findCommonUseFileIds(String userId) {
         return userRecordRepository.findFavoriteFileIdsByUserId(userId);
@@ -292,7 +292,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：取消收藏
+     * 20260604-100%对齐：取消收藏
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean removeFromFavorite(String userId, Long fileId) {
@@ -304,7 +304,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：查询收藏文件（分页格式）
+     * 20260604-100%对齐：查询收藏文件（分页格式）
      * 返回结构：{list: [...], total: number, pageNo: number, pageSize: number}
      */
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
@@ -315,7 +315,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：查询收藏文件（rows格式，与j系统一致）
+     * 20260604-100%对齐：查询收藏文件（rows格式，与j系统一致）
      * 返回结构：{rows: [...], total: number}
      */
     public Map<String, Object> findFavoriteFilesWithRows(String userId) {
@@ -326,21 +326,21 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：检查是否已收藏
+     * 20260604-100%对齐：检查是否已收藏
      */
     public boolean isFavorite(String userId, Long fileId) {
         return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_FAVORITE);
     }
 
     /**
-     * ✅ 20260910-陈伟华：检查是否已设为常用
+     * 20260910-陈伟华：检查是否已设为常用
      */
     public boolean isCommonUse(String userId, Long fileId) {
         return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_COMMON);
     }
 
     /**
-     * ✅ 20260604-100%对齐：批量查询用户收藏文件ID
+     * 20260604-100%对齐：批量查询用户收藏文件ID
      */
     public List<Long> findFavoriteFileIds(String userId) {
         return userRecordRepository.findFavoriteFileIdsByUserId(userId);
@@ -349,7 +349,7 @@ public class FeFileUserRecordService {
     // ==================== 批量操作 ====================
 
     /**
-     * ✅ 20260604-100%对齐：批量添加常用文件
+     * 20260604-100%对齐：批量添加常用文件
      * 
      * 开发时间：2026-09-09
      * 作者：chenweihua
@@ -399,7 +399,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：批量添加收藏
+     * 20260604-100%对齐：批量添加收藏
      * 
      * 开发时间：2026-09-09
      * 作者：chenweihua
@@ -449,7 +449,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：批量移除常用文件
+     * 20260604-100%对齐：批量移除常用文件
      * 
      * 开发时间：2026-09-09
      * 作者：chenweihua
@@ -464,7 +464,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：批量取消收藏
+     * 20260604-100%对齐：批量取消收藏
      * 
      * 开发时间：2026-09-09
      * 作者：chenweihua
@@ -481,7 +481,7 @@ public class FeFileUserRecordService {
     // ==================== 工具方法 ====================
 
     /**
-     * ✅ 20261001-陈伟华：过滤物理文件不存在的记录（最近/常用/收藏列表共用）。
+     * 20261001-陈伟华：过滤物理文件不存在的记录（最近/常用/收藏列表共用）。
      * 文件夹（fileType=dir/folder）跳过检查；其余记录 file_exists=0 或物理文件缺失时丢弃。
      * 仅在列表查询（读）时过滤，不删除记录表数据。
      *
@@ -567,7 +567,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：清理过期记录（超过30天的最近访问）
+     * 20260604-100%对齐：清理过期记录（超过30天的最近访问）
      */
     @Transactional(rollbackFor = Exception.class)
     public int cleanExpiredRecords(String userId) {

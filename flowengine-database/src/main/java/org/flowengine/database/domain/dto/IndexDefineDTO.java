@@ -32,7 +32,7 @@ public class IndexDefineDTO implements Serializable {
     /**
      * partial index 的 WHERE 条件。
      *
-     * <p>🔴 与 {@link ColumnDefineDTO#getDefaultValue()} 同类的风险：
+     * <p>与 {@link ColumnDefineDTO#getDefaultValue()} 同类的风险：
      * 该字符串会拼进 {@code CREATE INDEX … WHERE …}，必须走
      * {@code IdentifierValidator.validateWhereCondition()} 的受限校验，不允许裸拼。</p>
      */

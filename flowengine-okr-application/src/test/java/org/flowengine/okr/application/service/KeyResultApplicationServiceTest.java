@@ -421,7 +421,7 @@ class KeyResultApplicationServiceTest {
         }
 
         @Test
-        @DisplayName("🔴 既不是负责人也不在参与人名单 → 拒绝，且 KR 没落库")
+        @DisplayName("既不是负责人也不在参与人名单 → 拒绝，且 KR 没落库")
         void outsiderRejected() {
             loginHelper.when(LoginHelper::getUserId).thenReturn(999L);
 
@@ -432,7 +432,7 @@ class KeyResultApplicationServiceTest {
         }
 
         @Test
-        @DisplayName("🔴 取不到登录人 → 拒绝（匿名请求不能默认放行）")
+        @DisplayName("取不到登录人 → 拒绝（匿名请求不能默认放行）")
         void noLoginRejected() {
             loginHelper.when(LoginHelper::getUserId).thenReturn(null);
 

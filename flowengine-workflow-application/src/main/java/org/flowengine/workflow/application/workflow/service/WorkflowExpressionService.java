@@ -34,7 +34,7 @@ public class WorkflowExpressionService {
 
     private final WorkflowExpressionRepository expressionRepository;
 
-    /** 失效策略（P2-1 整改）：缓存键为 `'procId:' + procId`，写操作均带 procId，按 procId 精确失效。 */
+    /** 失效策略（P2-1 整改）：缓存键为 'procId:' + procId，写操作均带 procId，按 procId 精确失效。 */
     private static final String CACHE_NAME = "workflow:expression";
 
     /**

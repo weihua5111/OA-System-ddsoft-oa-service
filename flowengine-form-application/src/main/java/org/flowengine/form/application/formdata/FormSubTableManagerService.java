@@ -299,7 +299,7 @@ public class FormSubTableManagerService {
      * <p>20261014-chenweihua（F6.4 收尾）：执行与审计全部收口到
      * {@link JdbcTemplateDdlExecutor}。原实现自己 {@code jdbcTemplate.execute}
      * + 自己 INSERT 审计（10 列、无 {@code trigger_source}），
-     * 与执行器的审计**双写**会留下两条记录，且这条 DDL 路径绕开了统一出口
+     * 与执行器的审计双写会留下两条记录，且这条 DDL 路径绕开了统一出口
      * （F6.4 要消灭的正是这种分叉）。现删掉本地审计 SQL，
      * 归属信息经执行器的六参重载传入，审计仍是一条且字段更全（多 trigger_source）。</p>
      */

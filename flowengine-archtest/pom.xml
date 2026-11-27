@@ -224,7 +224,7 @@
             <!--
                 Surefire 强制执行本模块测试,即使根 pom 的 skipTests=true 也跑。
                 -Pci 时由根 profile 进一步确保门禁不被旁路。
-                注意:不设 <groups> 配置项,改由 `-Dgroups=anything-but-empty`
+                注意:不设 <groups> 配置项,改由 -Dgroups=anything-but-empty
                 命令行在调用方强制覆盖根 pom 的 <groups>${profiles.active}</groups>。
                 空字符串在 surefire 内部会被视为「所有测试都不匹配」,触发 No tests to run。
             -->

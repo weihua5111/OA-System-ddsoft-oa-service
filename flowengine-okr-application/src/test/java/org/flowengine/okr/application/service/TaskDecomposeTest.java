@@ -127,7 +127,7 @@ class TaskDecomposeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 一键拆解绝不改变 KR 的进度/当前值/目标值")
+        @DisplayName("一键拆解绝不改变 KR 的进度/当前值/目标值")
         void shouldNotTouchKrMetrics() {
             service.decompose(200L, List.of(cmd("任务一"), cmd("任务二")));
 

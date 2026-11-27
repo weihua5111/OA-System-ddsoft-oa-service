@@ -156,7 +156,7 @@ class RefreshTokenServiceTest {
     }
 
     /**
-     * 20261014-chenweihua：消费旧令牌必须是**原子**的 GETDEL。
+     * 20261014-chenweihua：消费旧令牌必须是原子的 GETDEL。
      *
      * <p>原实现是「GET 快照 → DELETE 键」两步，同一 cookie 的并发续期会双双读到快照、双双通过。
      * 实测（旧代码、本地后端）：同一张一次性 refresh cookie 并发 8 次 {@code /auth/refresh}，

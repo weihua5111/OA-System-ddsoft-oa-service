@@ -70,7 +70,7 @@ public class PaymentQuery {
     /**
      * 逾期状态：normal 正常 / overdue 逾期。
      *
-     * <p>20261030-chenweihua（BP-11）：逾期是**订单级**属性（该订单的回款计划里有逾期期次），
+     * <p>20261030-chenweihua（BP-11）：逾期是订单级属性（该订单的回款计划里有逾期期次），
      * 回款单表里没有这一列，故由应用层先查出逾期订单集合，再落到
      * {@link #overdueOrderIds} / {@link #excludeOverdueOrderIds} 上做两步查询。
      */

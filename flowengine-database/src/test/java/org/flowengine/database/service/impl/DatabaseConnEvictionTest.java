@@ -173,7 +173,7 @@ class DatabaseConnEvictionTest {
         newTxTemplate().executeWithoutResult(status -> {
             assertTrue(service.deleteConnection(CONN_ID), "删除应成功");
             assertTrue(registry.hasDataSource(key),
-                    "🔴 事务提交前池必须还在：close() 会真断 TCP 连接，属事务内禁止的阻塞 I/O（规范 §3.1）");
+                    "事务提交前池必须还在：close() 会真断 TCP 连接，属事务内禁止的阻塞 I/O（规范 §3.1）");
         });
 
         assertFalse(registry.hasDataSource(key), "提交后注册表必须摘除该数据源");
@@ -235,7 +235,7 @@ class DatabaseConnEvictionTest {
                 assertTrue(service.updateConnection(changedConnection(), "fe54-tester"), "更新应成功"));
 
         assertFalse(registry.hasDataSource(key),
-                "🔴 更新后旧池必须作废，否则下次查询仍用旧连接池 —— 「改了连接信息不生效」正是验收第 2 条要堵的");
+                "更新后旧池必须作废，否则下次查询仍用旧连接池 —— 「改了连接信息不生效」正是验收第 2 条要堵的");
         assertTrue(hikari.isClosed(), "旧池必须关闭");
         assertNotNull(registry.getPoolMetrics(key).get("error"),
                 "旧 key 应被标记为不可用，前端才能把连接显示成需要重连");

@@ -34,7 +34,7 @@ public class FeLibraryService {
         this.fileAuthRepository = fileAuthRepository;
     }
 
-    /** ✅ 20260604-100%对齐：目录标志使用 "dir" */
+    /** 20260604-100%对齐：目录标志使用 "dir" */
     private static final String FILE_TYPE_DIR = "dir";
 
     // ==================== 文库基础管理 ====================
@@ -91,7 +91,7 @@ public class FeLibraryService {
 
     /**
      * 20260904-更新文库（支持14个配置参数）
-     * ✅ 20260910-完善：支持扩展配置更新
+     * 20260910-完善：支持扩展配置更新
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateLibrary(Long libraryId, String libraryName, String description, String userId, Map<String, Object> extraSettings) {
@@ -473,27 +473,27 @@ public class FeLibraryService {
     // ==================== 文库聚合查询 ====================
 
     /**
-     * ✅ 20260604-100%对齐：获取文库完整信息（聚合查询）
+     * 20260604-100%对齐：获取文库完整信息（聚合查询）
      */
     public Map<String, Object> getLibraryFullInfo(Long libraryId, String userId) {
         Map<String, Object> detail = findLibraryDetail(libraryId, userId);
 
-        // ✅ 20260604-100%对齐：获取栏目信息（dirs）
+        // 20260604-100%对齐：获取栏目信息（dirs）
         List<Map<String, Object>> dirs = findColumnList(libraryId, userId);
         detail.put("dirs", dirs);
         detail.put("columnCount", dirs.size());
 
-        // ✅ 20260604-100%对齐：获取文件信息（tabFiles）
+        // 20260604-100%对齐：获取文件信息（tabFiles）
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> files = (List<Map<String, Object>>) detail.get("files");
         detail.put("tabFiles", files != null ? files : List.of());
 
-        // ✅ 20260604-100%对齐：统计各类型文件数量
+        // 20260604-100%对齐：统计各类型文件数量
         if (files != null) {
             Map<String, Long> typeStats = new HashMap<>();
             for (Map<String, Object> file : files) {
                 String fileType = (String) file.get("file_type");
-                // ✅ 20260604-100%对齐：使用 "dir" 而非 "folder"
+                // 20260604-100%对齐：使用 "dir" 而非 "folder"
                 if (fileType != null && !FILE_TYPE_DIR.equals(fileType)) {
                     typeStats.merge(fileType, 1L, Long::sum);
                 }
@@ -505,7 +505,7 @@ public class FeLibraryService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取用户所有文库完整信息
+     * 20260604-100%对齐：获取用户所有文库完整信息
      */
     public List<Map<String, Object>> getAllLibraryFullInfo(String userId) {
         List<Map<String, Object>> libraries = findLibraryList(userId);
@@ -589,24 +589,24 @@ public class FeLibraryService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取文库完整信息（聚合接口）
+     * 20260604-100%对齐：获取文库完整信息（聚合接口）
      * 返回 dirs（栏目）+ tabFiles（文件）+ 文库配置属性
      */
     public Map<String, Object> getLibraryFullInfo(Long libraryId, String userId, int tabPageSize, boolean needCovers) {
         // 获取文库基本信息
         Map<String, Object> detail = findLibraryDetail(libraryId, userId);
 
-        // ✅ 20260604-100%对齐：获取栏目列表（dirs）
+        // 20260604-100%对齐：获取栏目列表（dirs）
         List<Map<String, Object>> dirs = findChildDirs(libraryId, userId);
         detail.put("dirs", dirs);
         detail.put("columnCount", dirs.size());
 
-        // ✅ 20260604-100%对齐：获取文件列表（tabFiles）
+        // 20260604-100%对齐：获取文件列表（tabFiles）
         List<Map<String, Object>> tabFiles = findChildFiles(libraryId, null, userId);
         detail.put("tabFiles", tabFiles);
         detail.put("fileCount", tabFiles.size());
 
-        // ✅ 20260604-100%对齐：Tab分页参数
+        // 20260604-100%对齐：Tab分页参数
         detail.put("tabPageSize", tabPageSize);
         detail.put("needCovers", needCovers);
 

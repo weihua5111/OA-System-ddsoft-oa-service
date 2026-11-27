@@ -9,7 +9,7 @@ import java.time.LocalDate;
  * 通用报表的查询条件。
  *
  * <p>20261030-chenweihua：报表域有 39 张报表页（前端 {@code src/views/crms/stat/report/registry.ts}
- * 的 {@code CRM_REPORT_KEYS}），每张页面的筛选位不一样，但落到的**列**只有那么几种
+ * 的 {@code CRM_REPORT_KEYS}），每张页面的筛选位不一样，但落到的列只有那么几种
  * （人员 / 部门 / 时间区间 / 年份 / 月份 / 维度）。
  * 拆成 39 个查询类只会得到 39 个只带一两个字段的空壳，所以这里用一个条件对象，
  * 各报表只认自己用得上的那几个字段。

@@ -109,7 +109,7 @@ final class CrmReportDomainCatalog {
      * 短信群发分析。
      *
      * <p>转化线索数的口径：线索表与群发任务之间没有关联字段，
-     * 无法把线索归因到某一次群发，所以这里取**同一期间新增的线索数**。
+     * 无法把线索归因到某一次群发，所以这里取同一期间新增的线索数。
      */
     private static CrmReportDefinition massSms() {
         return CrmReportDefinition.of("mass-sms", "短信群发分析")

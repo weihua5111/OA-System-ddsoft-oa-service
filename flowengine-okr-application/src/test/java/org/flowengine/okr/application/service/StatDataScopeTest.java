@@ -143,7 +143,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 radar 只统计本部门的 KR（样本量 = 1，不是 3）")
+        @DisplayName("radar 只统计本部门的 KR（样本量 = 1，不是 3）")
         void radarShouldOnlyCountVisibleKrs() {
             StatApplicationService service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -154,7 +154,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 distribution 只覆盖可见 KR 的分数")
+        @DisplayName("distribution 只覆盖可见 KR 的分数")
         void distributionShouldOnlyCoverVisibleKrs() {
             StatApplicationService service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -165,7 +165,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 quality 的未了结阻塞数与可见 KR 同范围（不能出现样本 1 条、阻塞 2 个）")
+        @DisplayName("quality 的未了结阻塞数与可见 KR 同范围（不能出现样本 1 条、阻塞 2 个）")
         void qualityBlockerCountMustMatchVisibleKrs() {
             StatApplicationService service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -177,7 +177,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 export 只导出可见 KR")
+        @DisplayName("export 只导出可见 KR")
         void exportShouldOnlyContainVisibleKrs() {
             StatApplicationService service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -188,7 +188,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 指定别人的 deptId：返回空，而不是忽略该参数放大范围")
+        @DisplayName("指定别人的 deptId：返回空，而不是忽略该参数放大范围")
         void shouldRejectForeignDeptParam() {
             StatApplicationService service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -199,7 +199,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 alignmentTree 不含他部门目标")
+        @DisplayName("alignmentTree 不含他部门目标")
         void alignmentTreeShouldExcludeOtherDept() {
             StatApplicationService service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -211,7 +211,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 trend：每个趋势点只含可见 KR（样本 1、阻塞 0，不是 3 和 2）")
+        @DisplayName("trend：每个趋势点只含可见 KR（样本 1、阻塞 0，不是 3 和 2）")
         void trendShouldOnlyCountVisibleKrs() {
             StatApplicationService service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -226,7 +226,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 objectiveTrend：他部门的目标不出曲线，本部门的按可见 KR 出点")
+        @DisplayName("objectiveTrend：他部门的目标不出曲线，本部门的按可见 KR 出点")
         void objectiveWeeklyTrendShouldNotExposeForeignObjective() {
             // 补全 KR 101 的三值，使第 1 周读数 50/100 能折算成 50%（本文件的 kr() 刻意不带三值）
             FeOkrKeyResult visible = keyResults.selectById(101L);
@@ -253,7 +253,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 五个端点全部返回空，绝不退化成全公司数字")
+        @DisplayName("五个端点全部返回空，绝不退化成全公司数字")
         void allEndpointsMustReturnEmpty() {
             StatApplicationService service = build(Scopes.deptUnresolvable(MY_USER));
 
@@ -266,7 +266,7 @@ class StatDataScopeTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 trend 行仍在但数字为空（点数由周期决定，不由权限决定）；objectiveTrend 不出曲线")
+        @DisplayName("trend 行仍在但数字为空（点数由周期决定，不由权限决定）；objectiveTrend 不出曲线")
         void trendMustNotDegradeIntoCompanyWideNumbers() {
             weekCard(101L, 1, "50");
             StatApplicationService service = build(Scopes.deptUnresolvable(MY_USER));

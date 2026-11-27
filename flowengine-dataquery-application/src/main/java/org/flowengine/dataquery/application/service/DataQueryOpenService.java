@@ -29,7 +29,7 @@ import java.util.Map;
 /**
  * 公开查询页应用服务（免登录）。
  *
- * <p>20261116-chenweihua：本类**不加事务**，是刻意的 ——
+ * <p>20261116-chenweihua：本类不加事务，是刻意的 ——
  * 「次数用完 / 已过期 / 条件不全」这些拒绝路径要求日志必须留下（用户查不动时要能追查原因），
  * 一旦把这些异常包进事务，异常回滚会把刚写的日志一起抹掉。
  * 扣次数本身是一条带条件的 UPDATE，原子性由数据库行锁保证，不需要应用事务。
@@ -68,7 +68,7 @@ public class DataQueryOpenService {
     }
 
     /**
-     * 执行查询：条件全填 + 全部命中才返回数据，且**有命中才扣次数**。
+     * 执行查询：条件全填 + 全部命中才返回数据，且有命中才扣次数。
      */
     public QueryResultVO query(String code, List<QueryCondition> conditions, Long userId, String ip) {
         long startMs = System.currentTimeMillis();

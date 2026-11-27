@@ -4,7 +4,7 @@
 -- 背景：
 --   V20261110_09 建了 fe_okr_plan、PlanController 上线了 5 个端点，
 --   但当时只在代码里写了 @SaCheckPermission("okr:plan:*")，没有配套种子迁移
---   （全库检索 `okr:plan:` 只命中 PlanController.java，sys_menu 里一条都没有）。
+--   （全库检索 okr:plan: 只命中 PlanController.java，sys_menu 里一条都没有）。
 --   后果：sa-token 的权限来自 sys_menu.perms → 角色绑定，库里查不到这个 perms，
 --   于是除「超级管理员（权限是 * 通配）」之外，任何角色调 /okr/plan/* 都是 403 ——
 --   表现就是「甘特/四级执行清单打不开、KR 详情里的计划区块报错、新建计划保存失败」，

@@ -522,7 +522,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     public List<GroupDTO.GroupMemberDTO> getAddGroupUserList() {
         // 20250515-陈伟华-获取可建群的用户列表（返回空，前端从通讯录选择）
-        // 20261017-chenweihua：此处返回空是**有意为之**，不是未完成的坑，审计时曾被误判为缺陷。
+        // 20261017-chenweihua：此处返回空是有意为之，不是未完成的坑，审计时曾被误判为缺陷。
         //   依据一：前端生产代码（views/wecom 建群流程）选人走 /admin/userselector/* 通讯录，
         //         压根不调用 /fe/im/group/createCandidate；
         //   依据二：本接口在 API 层有封装（im-social.ts 的 getGroupCreateCandidates）但无任何组件调用，
@@ -589,7 +589,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     public List<GroupDTO.GroupMemberDTO> getAppendGroupUser(String groupId) {
         // 20250515-陈伟华-获取可追加进群的用户列表（返回空，前端从通讯录选择）
-        // 20261017-chenweihua：与 getAddGroupUserList 同理，返回空是**有意为之**而非缺陷。
+        // 20261017-chenweihua：与 getAddGroupUserList 同理，返回空是有意为之而非缺陷。
         //   群成员选择统一走 /admin/userselector/* 通讯录，本接口无生产调用方，
         //   仅为兼容未被挂载的孤儿组件而保留。
         return List.of();

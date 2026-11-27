@@ -593,18 +593,18 @@ public class TaskQueryService {
         // 1. inst_info
         InstInfoPO info = instInfoMapper.selectByInstId(instId);
         if (info == null) {
-            issues.add("❌ fe_wf_inst_info: 记录不存在");
+            issues.add("fe_wf_inst_info: 记录不存在");
         } else {
             report.put("inst_info.status", info.getStatus());
             report.put("inst_info.current_step_name", info.getCurrentStepName());
-            if (info.getStatus() == null) issues.add("⚠️ inst_info.status 为 null");
+            if (info.getStatus() == null) issues.add("inst_info.status 为 null");
         }
 
         // 2. step_sign_user
         var signUsers = stepSignUserMapper.selectByInstId(instId);
         report.put("step_sign_user.count", signUsers == null ? 0 : signUsers.size());
         if (signUsers == null || signUsers.isEmpty()) {
-            issues.add("❌ fe_wf_step_sign_user: 没有任何待办记录");
+            issues.add("fe_wf_step_sign_user: 没有任何待办记录");
         }
 
         // 3. inst_step (核心问题表)
@@ -616,7 +616,7 @@ public class TaskQueryService {
             report.put("inst_step.finished", finished);
             report.put("inst_step.pending", pending);
             if (finished == 0 && (signUsers == null || signUsers.isEmpty())) {
-                issues.add("❌ fe_wf_inst_step: 无任何已完成记录（步骤条会卡在'申请'）");
+                issues.add("fe_wf_inst_step: 无任何已完成记录（步骤条会卡在'申请'）");
             }
         }
 
@@ -628,7 +628,7 @@ public class TaskQueryService {
         var logs = processOperateLogMapper.selectByProcessInstanceId(instId);
         report.put("operate_log.count", logs == null ? 0 : logs.size());
         if (logs == null || logs.isEmpty()) {
-            issues.add("⚠️ fe_wf_operate_log: 没有任何操作日志");
+            issues.add("fe_wf_operate_log: 没有任何操作日志");
         }
 
         // 6. stepsForFrontend 模拟走一步

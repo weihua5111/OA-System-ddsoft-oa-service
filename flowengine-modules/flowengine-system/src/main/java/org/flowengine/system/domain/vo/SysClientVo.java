@@ -50,7 +50,7 @@ public class SysClientVo implements Serializable {
      *
      * <p>20261019-安全审计整改项#37：此前这里带 {@code @ExcelProperty("客户端秘钥")}，
      * 于是 {@code SysClientController#export}（POST /system/client/export，权限点
-     * {@code system:client:export}，非管理员专属）会把**全量客户端秘钥**导出成 xlsx。
+     * {@code system:client:export}，非管理员专属）会把全量客户端秘钥导出成 xlsx。
      * 导出文件会落到下载目录、经邮件/IM 转发、留在共享盘上 —— 一旦生成，
      * 秘钥的生命周期就完全脱离系统的访问控制，轮转难度远高于库里的明文。</p>
      *

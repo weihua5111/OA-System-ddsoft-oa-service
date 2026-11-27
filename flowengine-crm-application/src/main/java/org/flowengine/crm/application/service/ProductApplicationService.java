@@ -102,7 +102,7 @@ public class ProductApplicationService {
     /**
      * 分类及其所有下级分类的 id。
      *
-     * <p>点一级分类时右侧要看到它下面**全部**产品（不只是直属分类的产品），
+     * <p>点一级分类时右侧要看到它下面全部产品（不只是直属分类的产品），
      * 所以查询条件里带的是「自己 + 所有后代」。
      */
     public List<Long> descendantCategoryIds(Long categoryId) {

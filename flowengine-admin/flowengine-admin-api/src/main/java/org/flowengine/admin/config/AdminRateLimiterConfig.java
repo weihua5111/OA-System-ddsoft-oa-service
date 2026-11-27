@@ -35,7 +35,7 @@ public class AdminRateLimiterConfig {
      * - 每秒最大200次请求
      * - 敏感操作，限制较严
      *
-     * <p><b>⚠️ 当前是「死配置」（SEC-01-02），不要当成已有防护</b>：
+     * <p><b>当前是「死配置」（SEC-01-02），不要当成已有防护</b>：
      * 全仓<b>零个</b> {@code @RateLimiter(name = "admin:login")} 调用点，
      * 这个限流器注册了但没有任何端点使用它 ⇒ 实际不产生任何限流效果。
      *

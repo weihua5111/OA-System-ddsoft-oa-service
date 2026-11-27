@@ -9,7 +9,7 @@
 -- 事务  ：不写 BEGIN/COMMIT —— Flyway 自动为每个 migration 包事务。
 -- DROP  ：本脚本不含任何 DROP TABLE / DROP COLUMN。
 --
--- 🔴 与 crm 域（V20261026_01）的口径差异（00 卷明确规定，刻意为之）：
+-- 与 crm 域（V20261026_01）的口径差异（00 卷明确规定，刻意为之）：
 --   1. JSON 一律 text 列（roles / tag_ids / category_ids），不是 jsonb；
 --   2. create_by / update_by 是 varchar(64) 登录账号字符串，不是 bigint；
 --   3. 契约 boolean 字段（is_primary 等）用 PG boolean，MyBatis 直接映射 Boolean；
@@ -263,7 +263,7 @@ CREATE INDEX IF NOT EXISTS idx_partner_changelog_time    ON fe_partner_change_lo
 -- 六、等级调整流水（只写不改）
 -- ----------------------------------------------------------------------------
 
--- 🔴 role_id 口径说明：新契约形状下角色落 fe_partner.roles JSON（无独立角色表），
+-- role_id 口径说明：新契约形状下角色落 fe_partner.roles JSON（无独立角色表），
 -- 因此 role_id 存 partner_role_type 代码（supplier / dealer / …），不是 bigint 外键。
 -- 调级走 POST /partner/info/role/grade，写本表 + 同步 roles[].grade。
 CREATE TABLE IF NOT EXISTS fe_partner_grade_log (

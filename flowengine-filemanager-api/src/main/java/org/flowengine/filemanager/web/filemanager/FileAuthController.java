@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * ✅ 20260604-100%对齐：文件权限管理 Controller
+ * 20260604-100%对齐：文件权限管理 Controller
  * API路径与j系统完全一致：
  * - /admin/file_auth_manager/getFileInfo - 获取文件权限信息
  * - /admin/file_auth_manager/operation - 设置用户文件权限
@@ -31,7 +31,7 @@ public class FileAuthController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取文件权限信息
+     * 20260604-100%对齐：获取文件权限信息
      * j系统路径：/admin/file_auth_manager/getFileInfo
      * 参数：fileName(文件路径), permission(权限类型1-7)
      * 返回结构：[{ type: 'user', data: [...] }, { type: 'role', data: [...] }, ...]
@@ -48,7 +48,7 @@ public class FileAuthController {
             // 获取文件的所有权限列表
             List<Map<String, Object>> auths = fileAuthService.getFileAuthsAsMap(fileId);
 
-            // ✅ 20260604-100%对齐：根据权限类型获取对应的auth标志
+            // 20260604-100%对齐：根据权限类型获取对应的auth标志
             String targetAuthFlag = getAuthFlagByPermission(permission);
 
             // 按type分组，转换为j系统返回格式
@@ -82,7 +82,7 @@ public class FileAuthController {
     }
     
     /**
-     * ✅ 20260604-100%对齐：根据权限类型获取对应的auth字段标志
+     * 20260604-100%对齐：根据权限类型获取对应的auth字段标志
      * 1-读, 2-下载, 3-编辑, 4-删除, 5-创建, 6-所有者, 7-日志
      */
     private String getAuthFlagByPermission(Integer permission) {
@@ -99,7 +99,7 @@ public class FileAuthController {
     }
     
     /**
-     * ✅ 20260604-100%对齐：获取权限字段值
+     * 20260604-100%对齐：获取权限字段值
      */
     private String getAuthFlagValue(Map<String, Object> auth, String flag) {
         Object value = auth.get(flag);
@@ -107,7 +107,7 @@ public class FileAuthController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：设置用户文件权限
+     * 20260604-100%对齐：设置用户文件权限
      * j系统路径：/admin/file_auth_manager/operation
      * 参数：fileName, method(add/del), type(固定1), permission(1-7),
      *       managerOpers(idList), roleList, deptList, userGradeList, companyGradeList, deptGradeList
@@ -205,7 +205,7 @@ public class FileAuthController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：批量设置用户文件权限
+     * 20260604-100%对齐：批量设置用户文件权限
      * j系统路径：/admin/file_auth_manager/batchOperation
      * 参数：fileUrl, userLists, roleLists, deptLists, permissions
      */
@@ -419,7 +419,7 @@ public class FileAuthController {
     @DeleteMapping("/delete")
     public R<?> deleteFileAuths(@RequestParam Long fileId) {
         try {
-            // ✅ R2-C 审计 C-11：传登录态，Service 内校验所有者/owner 权限位
+            // R2-C 审计 C-11：传登录态，Service 内校验所有者/owner 权限位
             String userId = LoginHelper.getUserIdStr();
             fileAuthService.deleteFileAuths(fileId, userId);
             return R.ok(0);

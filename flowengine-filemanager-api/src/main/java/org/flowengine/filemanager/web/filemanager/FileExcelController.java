@@ -43,7 +43,7 @@ public class FileExcelController {
         this.authShareService = authShareService;
     }
 
-    /** ✅ R2-C 审计 C-13：写操作前校验文件归属（仅所有者可保存/删除子表配置） */
+    /** R2-C 审计 C-13：写操作前校验文件归属（仅所有者可保存/删除子表配置） */
     private void requireFileOwner(String fileId) {
         if (fileId == null || fileId.isBlank()) {
             throw new ServiceException("文件ID不能为空");
@@ -60,7 +60,7 @@ public class FileExcelController {
         }
     }
 
-    /** ✅ R2-C 审计 C-13：读操作前校验可见性（所有者 / 显式授权 / 有效分享） */
+    /** R2-C 审计 C-13：读操作前校验可见性（所有者 / 显式授权 / 有效分享） */
     private void requireCanDownload(String fileId) {
         if (fileId == null || fileId.isBlank()) {
             throw new ServiceException("文件ID不能为空");
@@ -350,7 +350,7 @@ public class FileExcelController {
             Integer startRowNum = params.get("startRowNum") != null ? Integer.parseInt(params.get("startRowNum").toString()) : 0;
             Integer endRowNum = params.get("endRowNum") != null ? Integer.parseInt(params.get("endRowNum").toString()) : 0;
 
-            // ✅ R2-C 审计 C-13：保存子表配置前校验文件归属
+            // R2-C 审计 C-13：保存子表配置前校验文件归属
             requireFileOwner(fileId);
             excelService.saveSubTableColumn(fileId, excelColumn, startRowNum, endRowNum);
             return R.ok();
@@ -368,7 +368,7 @@ public class FileExcelController {
     public R<?> getSubTable(@PathVariable Long id) {
         try {
             FeExcelSubtablePO subtable = excelService.getSubTableColumn(id);
-            // ✅ R2-C 审计 C-13：按子表 id 读取前经所属文件校验可见性
+            // R2-C 审计 C-13：按子表 id 读取前经所属文件校验可见性
             if (subtable != null) {
                 requireCanDownload(subtable.getFileId());
             }
@@ -386,7 +386,7 @@ public class FileExcelController {
     @GetMapping("/subtable/file/{fileId}")
     public R<?> getSubTablesByFile(@PathVariable String fileId) {
         try {
-            // ✅ R2-C 审计 C-13：按 fileId 读取子表配置前校验可见性
+            // R2-C 审计 C-13：按 fileId 读取子表配置前校验可见性
             requireCanDownload(fileId);
             List<FeExcelSubtablePO> subtables = excelService.getSubTablesByFileId(fileId);
             return R.ok(subtables);
@@ -403,7 +403,7 @@ public class FileExcelController {
     @DeleteMapping("/subtable/{id}")
     public R<?>  deleteSubTable(@PathVariable Long id) {
         try {
-            // ✅ R2-C 审计 C-13：按子表 id 删除前经所属文件校验归属
+            // R2-C 审计 C-13：按子表 id 删除前经所属文件校验归属
             FeExcelSubtablePO subtable = excelService.getSubTableColumn(id);
             if (subtable == null) {
                 return R.fail("子表配置不存在");
@@ -426,7 +426,7 @@ public class FileExcelController {
                                          @RequestParam String excelColumn,
                                          @RequestParam Integer rowNum) {
         try {
-            // ✅ R2-C 审计 C-13：按 fileId 删除行范围子表数据前校验归属
+            // R2-C 审计 C-13：按 fileId 删除行范围子表数据前校验归属
             requireFileOwner(fileId);
             excelService.deleteSubTableColumnByRange(fileId, excelColumn, rowNum);
             return R.ok();

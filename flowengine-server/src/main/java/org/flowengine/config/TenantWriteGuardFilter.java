@@ -25,7 +25,7 @@ import java.util.Set;
  * <p><b>要解决什么</b>：{@code PlusTenantLineHandler#getTenantId()} 在拿不到租户上下文时
  * 会回落到 {@code tenant.default-tenant-id}（默认 {@code 000000}）。这条兜底是为了让
  * 「异步线程、定时任务、开放接口」的写入不至于因为 {@code tenant_code = NULL} 而查不出来，
- * 但它同时意味着：**一次本该被拒绝的写操作，会静默地写进默认租户**。
+ * 但它同时意味着：一次本该被拒绝的写操作，会静默地写进默认租户。
  * 多租户部署下，这类数据既不属于发起方、又会污染主租户的数据视图，且没有任何报错。
  *
  * <p><b>为什么不在 {@code getTenantId()} 里直接抛异常</b>：那个方法拿不到「当前语句是读还是写」

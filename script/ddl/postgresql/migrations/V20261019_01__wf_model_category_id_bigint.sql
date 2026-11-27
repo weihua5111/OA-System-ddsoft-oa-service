@@ -4,7 +4,7 @@
 --   fe_wf_category 有两个容易混淆的列：
 --       id          bigint        主键（1/2/3/4 与雪花 ID 2065033820499853313 ...）
 --       category_id character varying  业务 UUID（default/approval/6dd7226e...）
---   fe_wf_model.category_id 实际存的是**主键 id**（库上 4 行分别是 '1' 和 '4'），
+--   fe_wf_model.category_id 实际存的是主键 id（库上 4 行分别是 '1' 和 '4'），
 --   却声明成 varchar(64)。由此产生三个真实问题：
 --     1) 无法与 fe_wf_category.id 做等值 JOIN / 建外键，必须每处 CAST；
 --     2) '1'、' 1'、'01' 是三个互不相同的字符串，同一个分类在库里可以分裂成多行；
@@ -29,7 +29,7 @@
 --   fe_wf_model 当前仅 4 行，耗时可忽略；但生产库若该表已很大，
 --   建议先手工执行同样的语句并确认耗时，再让应用启动触发本迁移。
 --
--- 上线顺序：必须**先部署后端（Long 类型）再跑本迁移**。
+-- 上线顺序：必须先部署后端（Long 类型）再跑本迁移。
 --   反序（先改库、代码还是 String）时，PostgreSQL JDBC 会以 varchar 类型发送参数，
 --   直接报 "column category_id is of type bigint but expression is of type character varying"。
 

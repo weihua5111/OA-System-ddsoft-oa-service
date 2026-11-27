@@ -22,7 +22,7 @@ import java.util.Map;
  * 失败只打 {@code log.warn}，用户点了保存看到「成功」但表可能根本没建起来。
  * 本服务把状态写进 {@code fe_frm_table_sync_status}，供前端轮询。</p>
  *
- * <p><b>🔴 事务边界的核心设计</b>：全部方法标
+ * <p><b>事务边界的核心设计</b>：全部方法标
  * {@code propagation = REQUIRES_NEW}。原因：状态写入发生在异步线程里，
  * 而 DDL 执行不在事务内。若用默认 REQUIRED，异步线程会加入调用方事务，
  * 事务回滚时状态也会回滚 ⇒ 用户永远看到「正在新建」，永远等不到终态。
@@ -42,7 +42,7 @@ public class FormTableSyncStatusService {
     /**
      * 失败文案模板
      *
-     * <p>🔴 <b>不要简化这段文案。</b>「表单内容已保存成功，不受影响」
+     * <p><b>不要简化这段文案。</b>「表单内容已保存成功，不受影响」
      * 是用户最需要知道的信息 —— 没有这句，用户看到红色报错会以为
      * 表单没保存、要去重新填一遍。</p>
      *
@@ -68,7 +68,7 @@ public class FormTableSyncStatusService {
             po.setRetryCount(0);
             syncStatusMapper.upsert(po);
         } catch (Exception e) {
-            // 🔴 状态写入失败不能影响保存流程 —— 它是观测设施，不是业务主链路
+            // 状态写入失败不能影响保存流程 —— 它是观测设施，不是业务主链路
             log.warn("[FormSyncStatus] 写 PENDING 失败 formKey={} version={}: {}",
                     formKey, formVersion, e.getMessage());
         }
@@ -107,13 +107,13 @@ public class FormTableSyncStatusService {
     /**
      * 标记 SUCCESS —— <b>统计值全部由本方法实测得出</b>（推荐入口）
      *
-     * <p>🔴 <b>为什么不接受调用方传入 addedFields/retiredFields</b>：
+     * <p><b>为什么不接受调用方传入 addedFields/retiredFields</b>：
      * 调用方（FormDesignApplicationService）只知道 schema 字段总数，
      * 并不知道 DDL 实际新增了几列。若让它传，传的必然是 0 或猜测值，
      * 而前端提示「新增 0 列」会让用户困惑「我明明加了 3 个字段」。
      * 与其传假数据，不如在这里查一次数据库拿真实值。</p>
      *
-     * <p>🔴 <b>addedFields 必须靠 DDL 前后快照差，不能靠「字段数减列数」</b>：
+     * <p><b>addedFields 必须靠 DDL 前后快照差，不能靠「字段数减列数」</b>：
      * 增量加列场景下，DDL 执行完时 {@code schema 字段数 == 物理列数}，
      * 差值恒为 0，前端会显示「新增 0 列」，而用户明明刚加了两列 ——
      * 实测 fd_6 加 2 列后前端就显示「新增 0 列」。
@@ -153,7 +153,7 @@ public class FormTableSyncStatusService {
     /**
      * 统计物理表的业务列数（DDL 前后快照都调它）
      *
-     * <p>🔴 口径必须是「按 {@code f_} 前缀正向统计」，不能按系统列黑名单排除</p>
+     * <p>口径必须是「按 {@code f_} 前缀正向统计」，不能按系统列黑名单排除</p>
      *
      * <p>黑名单版本漏了 {@code proc_id / proc_key / step_key / form_id / form_key /
      * form_version / starter / dept_id / data_status / business_status / submit_time}
@@ -201,7 +201,7 @@ public class FormTableSyncStatusService {
     /**
      * 标记 FAILED
      *
-     * <p>🔴 {@code errorMessage} 会拼上数据安全说明后落库，
+     * <p>{@code errorMessage} 会拼上数据安全说明后落库，
      * 前端直接展示即可，不需要自己拼。</p>
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -279,7 +279,7 @@ public class FormTableSyncStatusService {
     /**
      * 统计物理表行数
      *
-     * <p>🔴 表名必须先过白名单校验：这里拼的是动态 SQL，
+     * <p>表名必须先过白名单校验：这里拼的是动态 SQL，
      * 虽然表名来自内部生成而非用户输入，但「内部生成」不等于「一定安全」——
      * 一旦上游 sanitizeFormKey 有漏洞，这里就是注入点。</p>
      */

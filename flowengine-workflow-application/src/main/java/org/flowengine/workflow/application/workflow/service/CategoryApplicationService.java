@@ -46,10 +46,10 @@ public class CategoryApplicationService {
     private final ProcessDefinitionApplicationService processDefinitionApplicationService;
 
     /**
-     * 失效策略（P2-1 复核后保留）：本命名空间的缓存对象是**整棵分类树**，键为 `'tree:' + type`，
+     * 失效策略（P2-1 复核后保留）：本命名空间的缓存对象是整棵分类树，键为 'tree:' + type，
      * 而 {@code TreeTypeEnum} 只有 6 个取值（NORMAL/MONITOR/INSTANCE/APPLY/DEPLOY/ALL）。
      * 任何一个分类的新增/改名/删除/排序都会让全部 6 棵树的形态变化，受影响键集合就是全命名空间，
-     * 因此 `allEntries = true` 是语义正确的写法，不属于"泛滥"，保留原样。
+     * 因此 allEntries = true 是语义正确的写法，不属于"泛滥"，保留原样。
      */
     private static final String CACHE_NAME = "workflow:category";
 
@@ -193,7 +193,7 @@ public class CategoryApplicationService {
         // 20260904-DDD分层整改：原来用 UpdateWrapper 逐列显式 SET,绕开 MyBatis-Plus
         // updateById 的 NOT_NULL 策略,以支持 parentId 显式置 null(改为顶级分类)。
         // 现统一交给 categoryRepository.updateColumns 处理,等价但更简洁。
-        // 20260801-修复：之前用 `id != null` 判断 update/insert,在 id 字段被前端误传为
+        // 20260801-修复：之前用 id != null 判断 update/insert,在 id 字段被前端误传为
         //          category_id (UUID) 时,id 为 null 但 category 已经被反查出,会走 insert
         //          导致重复插入/主键冲突。改为根据 category 自身是否有主键 id 来判断。
         if (category.getId() != null) {
@@ -529,7 +529,7 @@ public class CategoryApplicationService {
         }
         // 20260801-修复：parentId 形参是 String,但仓储按主键查需要 Long 类型。
         // 直接传 String 会让 SQL 把 String 绑定成 varchar,PostgreSQL 报
-        // `operator does not exist: bigint = character varying`。
+        // operator does not exist: bigint = character varying。
         // 这里做一次显式转换,数字按 Long 走,UUID 等非数字走 category_id。
         Category parent = lookupCategoryByStringId(parentId);
         if (parent == null) {

@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
  * 作者：chenweihua
  * 说明：此服务使用 CQRS 模式，包含跨表查询（用户信息、当前步骤），
  *       标记 @CQRSQueryService 注解以在架构测试中获得豁免。
- *       20261014-A0-2 第 6 批：按用户拍板「现行生效的 R4 规则无豁免」，
+ *       20261014-A0-2 第 6 批：按已确认「现行生效的 R4 规则无豁免」，
  *       InstInfoMapper / SysUserMapper / InstStepMapper 全部切端口
  *       （InstInfoRepository / SysUserRepository / InstStepQueryRepository），
  *       Flowable 引擎调用改走 FlowableEngineGateway，本类不再出现任何

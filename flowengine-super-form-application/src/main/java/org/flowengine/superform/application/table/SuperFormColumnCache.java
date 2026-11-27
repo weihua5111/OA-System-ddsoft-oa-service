@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 物理表列名缓存。
  * <p>
- * 20261110-chenweihua：实例列表/搜索项要先知道主表物理表**真实存在哪些列**
+ * 20261110-chenweihua：实例列表/搜索项要先知道主表物理表真实存在哪些列
  * （配置里选中的字段可能还没在物理表落过列，硬拼进 SQL 会让整个列表 500），
  * 这个列名来自 pg_catalog，每次都查代价不小。
  * <p>

@@ -64,7 +64,7 @@
 
         <!-- ========== Test Dependencies ========== -->
         <!-- 20261123-chenweihua：本模块此前没有测试类，测试 classpath 里只有 junit-jupiter-api
-             （mockito-junit-jupiter 传递而来），**没有 jupiter-engine**；surefire 找不到引擎时
+             （mockito-junit-jupiter 传递而来），没有 jupiter-engine；surefire 找不到引擎时
              不报错、只输出「Tests run: 0」，看上去像"跑过了"。补 engine 才能真跑用例。 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

@@ -28,7 +28,7 @@ public class WorkflowBadgeService {
     private final WorkflowBadgeRepository badgeRepository;
 
     /**
-     * 失效策略（P2-1 整改）：缓存键为 `'procId:' + procId`。saveBadge / updateBadge 均带 procId，
+     * 失效策略（P2-1 整改）：缓存键为 'procId:' + procId。saveBadge / updateBadge 均带 procId，
      * 按 procId 精确失效；refreshBadge 只传 userId，受影响的是该用户下全部 procId 键
      * （键集合未知），保留整命名空间失效。
      */

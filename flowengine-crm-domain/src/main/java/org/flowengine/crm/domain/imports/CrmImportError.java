@@ -3,7 +3,7 @@ package org.flowengine.crm.domain.imports;
 /**
  * 一行的校验提示（BP-06）。
  *
- * <p>20261102-chenweihua：错误要带**行号**，因为用户手上是一份 Excel，
+ * <p>20261102-chenweihua：错误要带行号，因为用户手上是一份 Excel，
  * 他唯一能定位问题的办法就是「第几行、哪一列、为什么」——
  * 只说「手机号格式不正确」，用户得自己一行行找。
  *
@@ -30,7 +30,7 @@ public record CrmImportError(int row, String field, String message, CrmImportSev
     /**
      * 与已有数据冲突（提醒）。
      *
-     * <p>20261102-chenweihua：唯一性冲突**不阻止入库** ——
+     * <p>20261102-chenweihua：唯一性冲突不阻止入库 ——
      * 原型说的是「如果继续导入将会更新这条客户的数据」，
      * 所以这行照导，只是要告诉用户它会覆盖谁。
      */
@@ -39,11 +39,11 @@ public record CrmImportError(int row, String field, String message, CrmImportSev
     }
 
     /**
-     * 与已有数据冲突，且**不能自动合并**（致命）。
+     * 与已有数据冲突，且不能自动合并（致命）。
      *
      * <p>20261102-chenweihua：与 {@link #conflict(int, String, String)} 的区别是
      * 「这一行到底能不能导进去」——
-     * 同名客户可以自动合并（更新那一条），但手机号已被**别人**占用时，
+     * 同名客户可以自动合并（更新那一条），但手机号已被别人占用时，
      * 无论新建还是更新都会撞唯一约束 ⇒ 这一行导不进去。
      *
      * <p>所以它必须是 ERROR：标成 warning 的话，预览说「只是提醒」，

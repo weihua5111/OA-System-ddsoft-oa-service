@@ -53,7 +53,7 @@ class OnlyOfficeEngineProbeCrossCheckTest {
     private HttpServer server;
     /**
      * 处理假 DS 请求的线程池。
-     * 🔴 必须显式给：{@code HttpServer.create()} 默认 executor 为 null，所有请求都在同一条分发线程上串行处理，
+     * 必须显式给：{@code HttpServer.create()} 默认 executor 为 null，所有请求都在同一条分发线程上串行处理，
      * 「/healthcheck 慢」会把并发的 SDK 请求一起拖死，于是<b>所有</b>用例都变成「两条都超时」——
      * 第一轮跑出来时「超时但 SDK 可达 → 可用」这条正是这样假失败的。
      */

@@ -296,7 +296,7 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         merged.setQrDesc(mergeText(stored.getQrDesc(), defaults.getQrDesc()));
         merged.setQrTip(mergeText(stored.getQrTip(), defaults.getQrTip()));
         merged.setQrImageUrl(mergeText(stored.getQrImageUrl(), defaults.getQrImageUrl()));
-        // 20261013-chenweihua：customRoute 刻意**不**做默认值兜底。
+        // 20261013-chenweihua：customRoute 刻意不做默认值兜底。
         // 其余字段留空意味着「用默认值」，而自定义路由留空意味着「回退内置登录页」，
         // 语义不同：若把空值补成默认值，管理员清空路由想恢复内置登录页就会失效。
         merged.setCustomRoute(StrUtil.trimToEmpty(stored.getCustomRoute()));

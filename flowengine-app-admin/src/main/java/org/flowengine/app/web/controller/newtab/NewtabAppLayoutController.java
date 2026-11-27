@@ -115,7 +115,7 @@ public class NewtabAppLayoutController {
      * 20261020-chenweihua-不再静默降级为 0L。
      *
      * 原实现在异常分支返回 0L，于是「令牌失效 / 租户上下文异常」这类故障会
-     * 变成一次成功的查询——读出 user_id=0 那行的布局，也就是**别人机器上的布局**
+     * 变成一次成功的查询——读出 user_id=0 那行的布局，也就是别人机器上的布局
      * 被当成自己的返回给前端。故障被伪装成了正常结果，比直接报错更难排查。
      *
      * 本接口带 @SaCheckLogin，正常路径下 LoginHelper.getUserId() 必然可用；

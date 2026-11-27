@@ -58,7 +58,7 @@ public class FormDataCrossVersionQueryService {
         Math.min(Runtime.getRuntime().availableProcessors(), 4),
         r -> {
             Thread t = new Thread(r, "formdata-cross-version");
-            // 🔴 必须 daemon：否则这个线程池会让 JVM 无法退出，
+            // 必须 daemon：否则这个线程池会让 JVM 无法退出，
             //   开发期重启服务会挂住等它结束
             t.setDaemon(true);
             return t;
@@ -95,7 +95,7 @@ public class FormDataCrossVersionQueryService {
             return result;
         }
 
-        // 🔴 deniesAll 必须在触库前短路：
+        // deniesAll 必须在触库前短路：
         //   空 deptIds 直接拼进 IN () 会被忽略，过滤条件整个丢掉 = 放全公司。
         FormDataScopeFilter filter = dataScopeResolver.resolve(scope);
         if (filter.deniesAll()) {
@@ -138,7 +138,7 @@ public class FormDataCrossVersionQueryService {
                 allRows.addAll(vr.rows());
                 versionStats.add(Map.of("version", version, "count", vr.total()));
             } catch (TimeoutException te) {
-                // 🔴 必须 cancel，否则超时线程仍在后台跑 SQL，累积后会拖垮 DB
+                // 必须 cancel，否则超时线程仍在后台跑 SQL，累积后会拖垮 DB
                 future.cancel(true);
                 partial = true;
                 log.warn("[CrossVersionQuery] 版本超时已跳过 formKey={}, version={}, timeoutMs={}",
@@ -204,7 +204,7 @@ public class FormDataCrossVersionQueryService {
 
         List<Map<String, Object>> rows;
         try {
-            // 🔴 JdbcTemplate 没有 (String, Object[], 追加参数...) 重载：
+            // JdbcTemplate 没有 (String, Object[], 追加参数...) 重载：
             //    queryForList(sql, args.toArray(), limit) 会把 args 数组当成「一个参数」
             //    再追加 limit —— 占位符与参数数量错位，dept_id IN (?) 拿到的是整个数组，
             //    PG 直接报 bad SQL grammar。追加参数必须先并入同一个数组再传。
@@ -235,7 +235,7 @@ public class FormDataCrossVersionQueryService {
     /**
      * 把数据权限翻译成 WHERE 片段。
      *
-     * <p>🔴 只在这里拼 dept_id / starter 条件。任何绕过本方法的查询都等于无数据权限 ——
+     * <p>只在这里拼 dept_id / starter 条件。任何绕过本方法的查询都等于无数据权限 ——
      * 所以本方法是数据权限<b>唯一</b>的 SQL 出口。</p>
      */
     void appendScopeCondition(List<String> where, List<Object> args, FormDataScopeFilter filter) {
@@ -243,14 +243,14 @@ public class FormDataCrossVersionQueryService {
             return;
         }
         if (filter.filterByDept()) {
-            // ⚠️ 此处 deptIds 必非空（deniesAll 已在调用方短路），
+            // 此处 deptIds 必非空（deniesAll 已在调用方短路），
             //    但仍用占位符逐个拼接而不是拼字符串，避免注入与转义问题
             List<String> ph = new ArrayList<>();
             for (String d : filter.deptIds()) {
                 ph.add("?");
                 args.add(d);
             }
-            // 🔴 dept_id 可能为 NULL 的历史行也要可见？
+            // dept_id 可能为 NULL 的历史行也要可见？
             //    不 —— NULL 部门的数据无法判定归属，放行等于给脏数据开后门。
             where.add("dept_id IN (" + String.join(", ", ph) + ")");
             return;

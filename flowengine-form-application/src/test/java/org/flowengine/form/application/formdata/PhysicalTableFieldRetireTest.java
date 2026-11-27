@@ -114,7 +114,7 @@ class PhysicalTableFieldRetireTest {
 
         assertEquals(1, countPhysicalTableInDb(tableName), "前置条件：物理表应已建好");
         // 写入历史值：退役的全部意义就是保住它。
-        // 🔴 必须显式提供 id / inst_id：
+        // 必须显式提供 id / inst_id：
         //    · id 是 BIGINT 无序列默认值（F9.2），由应用侧雪花算法生成 —— 省掉会撞 not-null；
         //    · inst_id 也是 NOT NULL，且表上有 UNIQUE(inst_id, step_id)（支持同一表单多步骤独立保存），
         //      所以每行必须给不同的 inst_id，否则第二行会撞唯一约束。

@@ -196,7 +196,7 @@ class CleanModulesLayeredRulesTests {
     /**
      * A0-2 第 1 批：{@code workflow.scheduler} + {@code model} + {@code workflow.service.stepsetting}。
      * <p>三者合计 9 个类，是全部子包里违规量最小的一组，先用它建立「分批开灯」的操作范式。
-     * <p>本批三个包内**没有任何** {@code @CQRSQueryService} 类，
+     * <p>本批三个包内没有任何 {@code @CQRSQueryService} 类，
      * 故 {@code RulesCatalog} 里「R4 是否带 CQRS 豁免」那处文档与代码不一致，对本批违规数无影响。
      */
     @Test
@@ -240,10 +240,10 @@ class CleanModulesLayeredRulesTests {
 
     /**
      * A0-2 第 4 批：{@code application.portal..}（门户：桌面配置 / 全局搜索 / 轮播 / 便签）。
-     * <p>⚠️ 本批含一个必须先说清的点：`GlobalSearchApplicationService` **已打**
+     * <p>本批含一个必须先说清的点：GlobalSearchApplicationService 已打
      * {@code @CQRSQueryService}，但按 20261013 实测结论——真正生效的 R4
-     * **不含**该豁免（豁免在独立规则 `cqrsQueryServiceExempt()` 里且当前注释掉）——
-     * 它仍然会被判违规。用户已拍板「按实际生效（不含豁免）」，
+     * 不含该豁免（豁免在独立规则 cqrsQueryServiceExempt() 里且当前注释掉）——
+     * 它仍然会被判违规。已确认「按实际生效（不含豁免）」，
      * 故本批不以注解为由放过它。
      */
     @Test
@@ -255,14 +255,14 @@ class CleanModulesLayeredRulesTests {
 
     /**
      * A0-2 第 5 批：{@code workflow.converter}（PO→VO 的 MapStruct 转换器）。
-     * <p>⚠️ 本批形态与前四批都不同：违规不来自「注入 Mapper」，而来自**方法签名里的 PO 类型引用**
+     * <p>本批形态与前四批都不同：违规不来自「注入 Mapper」，而来自方法签名里的 PO 类型引用
      * （{@code WorkflowPOConverter} 约 40 个 PO 入参/返回参，被 33 个 Service 调用；
      * {@code OpinionFrontendConverter} 另注入 {@code JdbcTemplate}/{@code ISysOssService} 直查 sys_user）。
      * <p>实测 523 条边（文档 1046 折半），两种标准手段均不适用，换领域模型签名的前置是
-     * 34 个调用方先完成切端口（= 第 6/7 批）。**用户 20261014 拍板改期**：第 5 批随各 Service
+     * 34 个调用方先完成切端口（= 第 6/7 批）。20261014 已定改期：第 5 批随各 Service
      * 迁移收尾，故本测试暂挂 {@code @Disabled}，不计入门禁；第 6/7 批完成后重新启用。
      */
-    @Disabled("A0-2 第5批 converter 改期:523 条边全是转换器签名里的 PO 类型引用,正解(换领域模型签名)以第 6/7 批 Service 切端口为前置,用户 20261014 拍板随迁收尾")
+    @Disabled("A0-2 第5批 converter 改期:523 条边全是转换器签名里的 PO 类型引用,正解(换领域模型签名)以第 6/7 批 Service 切端口为前置,20261014 已定随迁收尾")
     @Test
     @Tag("dev")
     void workflow_batch5_converter_should_not_depend_on_infrastructure() {

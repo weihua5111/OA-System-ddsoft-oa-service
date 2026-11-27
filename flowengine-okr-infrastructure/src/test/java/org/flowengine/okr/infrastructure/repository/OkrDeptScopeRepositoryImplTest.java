@@ -82,7 +82,7 @@ class OkrDeptScopeRepositoryImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 查询必须过滤 del_flag，已撤销部门不能进下拉")
+        @DisplayName("查询必须过滤 del_flag，已撤销部门不能进下拉")
         void filtersRevokedDept() {
             when(mapper.selectList(any())).thenReturn(List.of(dept(101L, "研发中心")));
             repository.mapNames(List.of(101L, 903L));
@@ -108,7 +108,7 @@ class OkrDeptScopeRepositoryImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 空入参不发 SQL")
+        @DisplayName("空入参不发 SQL")
         void emptyInputSkipsQuery() {
             // List.of 不接受 null 元素，构造「含 null 的列表」要用 Arrays.asList
             assertTrue(repository.mapNames(List.of()).isEmpty());
@@ -136,7 +136,7 @@ class OkrDeptScopeRepositoryImplTest {
             repository.mapNames(List.of(101L, 101L, 101L));
 
             LambdaQueryWrapper<OkrDeptScopePO> wrapper = capturedWrapper();
-            // 判据落在**真实 SQL** 上：IN 段里的占位符个数就是实际下发的元素个数。
+            // 判据落在真实 SQL 上：IN 段里的占位符个数就是实际下发的元素个数。
             // 只看 paramNameValuePairs 不够——del_flag 等条件与它共用同一个 Map。
             String sql = wrapper.getSqlSegment();
             int inAt = sql.indexOf(" IN (");

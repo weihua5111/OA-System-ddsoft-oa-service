@@ -94,7 +94,7 @@ public class FeFileAuthShareService {
 
     /**
      * 20260401-查询文件权限列表
-     * ✅ 20260910-完善：使用FileAuth领域对象查询权限
+     * 20260910-完善：使用FileAuth领域对象查询权限
      */
     public List<FeFileManagerAuthPO> findFileAuths(Long fileId) {
         List<FileAuth> auths = authRepository.findByFileId(fileId);
@@ -135,7 +135,7 @@ public class FeFileAuthShareService {
 
     /**
      * 20260401-检查用户在文件上的权限
-     * ✅ 20260910-完善：使用FileAuth领域对象检查权限
+     * 20260910-完善：使用FileAuth领域对象检查权限
      */
     public Map<String, String> checkFileAuth(Long fileId, String userId) {
         // 查询用户权限
@@ -365,7 +365,7 @@ public class FeFileAuthShareService {
 
     /**
      * 20260401-授权文件权限
-     * ✅ 20260910-完善：使用FileAuth领域对象授权
+     * 20260910-完善：使用FileAuth领域对象授权
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean grantFileAuth(Long fileId, List<FeFileAuthGrantDTO> grants, String userId) {
@@ -749,11 +749,11 @@ public class FeFileAuthShareService {
         // 20261019-安全整改：不向列表输出口令。
         // 20261005 的同类修复（见 findMyShareListForOld / findToMeShareListForOld）
         // 只覆盖了 *ForOld —— 那两个方法用显式字段白名单重建 Map，顺带就漏掉了口令；
-        // 而本方法与 findToMeShareList 是**直接返回 SQL 查出的原始 Map**，
+        // 而本方法与 findToMeShareList 是直接返回 SQL 查出的原始 Map，
         // 而 SQL（FeFileManagerShareMapper.xml）里 SELECT 了 s.password，于是口令被原样吐出。
         // 后果：findMyShareList 服务于「我创建的分享」（创建者本人，危害较低），
         // 但 findToMeShareList 服务于「发给我的分享」——
-        // **接收方无需输入任何口令，调一次列表接口就能拿到所有发给他/她的分享的提取口令**，
+        // 接收方无需输入任何口令，调一次列表接口就能拿到所有发给他/她的分享的提取口令，
         // 提取口令形同虚设。影响端点：/fe/file/share-legacy/toMe、
         // /admin/file_manager/private/getToMeShare、/admin/file_manager/private/getMeShareFile、
         // /fe/file/...（FeFileShareToUserController）。
@@ -813,7 +813,7 @@ public class FeFileAuthShareService {
         if (share.isEmpty()) {
             return false;
         }
-        // ✅ R2-C 审计 C-09：仅分享创建本人可删除分享，杜绝按 shareCode 删除他人分享
+        // R2-C 审计 C-09：仅分享创建本人可删除分享，杜绝按 shareCode 删除他人分享
         String owner = share.get().getCreateBy();
         if (owner != null && !owner.equals(userId)) {
             throw new ServiceException("无权删除该分享");
@@ -894,7 +894,7 @@ public class FeFileAuthShareService {
     // ==================== j系统API兼容 (20260604-100%对齐) ====================
 
     /**
-     * ✅ 20260604-100%对齐：查询我发起的分享（返回j系统格式）
+     * 20260604-100%对齐：查询我发起的分享（返回j系统格式）
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -911,7 +911,7 @@ public class FeFileAuthShareService {
             fileManager.put("shareRange", item.get("share_range"));
             fileManager.put("shareName", item.get("share_name"));
             fileManager.put("shareTypeIcon", item.get("share_type_icon"));
-            // ✅ 20261005-陈伟华：不向列表输出口令（BCrypt 哈希也会被离线爆破；前端仅创建时输入口令，不读取）
+            // 20261005-陈伟华：不向列表输出口令（BCrypt 哈希也会被离线爆破；前端仅创建时输入口令，不读取）
             fileManager.put("effectiveTime", item.get("effective_time"));
             fileManager.put("expireTime", item.get("expire_time"));
             fileManager.put("btnDown", item.get("btn_down"));
@@ -927,7 +927,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：查询发给我的分享（返回j系统格式）
+     * 20260604-100%对齐：查询发给我的分享（返回j系统格式）
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -949,7 +949,7 @@ public class FeFileAuthShareService {
             fileManager.put("shareRange", item.get("share_range"));
             fileManager.put("shareName", item.get("share_name"));
             fileManager.put("shareTypeIcon", item.get("share_type_icon"));
-            // ✅ 20261005-陈伟华：不向列表输出口令（同 findMyShareListForOld）
+            // 20261005-陈伟华：不向列表输出口令（同 findMyShareListForOld）
             fileManager.put("effectiveTime", item.get("effective_time"));
             fileManager.put("expireTime", item.get("expire_time"));
             fileManager.put("btnDown", item.get("btn_down"));
@@ -968,7 +968,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：分享文件给指定用户（j系统参数格式）
+     * 20260604-100%对齐：分享文件给指定用户（j系统参数格式）
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */

@@ -31,22 +31,22 @@ class CsvImportServiceTest {
         }
 
         @Test
-        @DisplayName("🔴 字段内含逗号时不能错位（split(\",\") 会把数据写进错误的列）")
+        @DisplayName("字段内含逗号时不能错位（split(\",\") 会把数据写进错误的列）")
         void commaInsideQuotedField() {
             assertEquals(List.of("1", "备注,含逗号", "100"),
                     CsvImportService.parseCsvLine("1,\"备注,含逗号\",100"),
-                    "🔴 带引号的字段内逗号必须保留在同一个字段里");
+                    "带引号的字段内逗号必须保留在同一个字段里");
         }
 
         @Test
-        @DisplayName("🔴 双引号转义 \"\" 解析为单个引号")
+        @DisplayName("双引号转义 \"\" 解析为单个引号")
         void escapedQuotes() {
             assertEquals(List.of("he said \"hi\""),
                     CsvImportService.parseCsvLine("\"he said \"\"hi\"\"\""));
         }
 
         @Test
-        @DisplayName("🔴 字段内含换行（多行文本）不破坏解析")
+        @DisplayName("字段内含换行（多行文本）不破坏解析")
         void newlineInsideField() {
             // 多行字段用引号包裹；解析器按行读，所以这里只验证引号内的内容不被误切
             assertEquals(List.of("第一行", "第二列"),
@@ -73,14 +73,14 @@ class CsvImportServiceTest {
     class ResultConsistency {
 
         @Test
-        @DisplayName("🔴 成功 + 失败 == 总数 时通过")
+        @DisplayName("成功 + 失败 == 总数 时通过")
         void consistent_passes() {
             var r = new CsvImportService.ImportResult(10, 7, 3, List.of(), 100L);
             org.junit.jupiter.api.Assertions.assertDoesNotThrow(r::assertConsistent);
         }
 
         @Test
-        @DisplayName("🔴 数字对不上必须抛异常（有行被静默丢弃）")
+        @DisplayName("数字对不上必须抛异常（有行被静默丢弃）")
         void inconsistent_throws() {
             // 10 行里只报了 8 行 ⇒ 有 2 行既没导入也没进失败报告
             var r = new CsvImportService.ImportResult(10, 8, 0, List.of(), 100L);

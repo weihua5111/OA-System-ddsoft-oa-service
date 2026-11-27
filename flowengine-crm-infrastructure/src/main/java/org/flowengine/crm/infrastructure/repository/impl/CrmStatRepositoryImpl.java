@@ -1259,7 +1259,7 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
                                                            Consumer<QueryWrapper<T>> extraFilters) {
         QueryWrapper<T> wrapper = new QueryWrapper<>();
         String monthExpr = "TO_CHAR(" + query.dateColumn() + ", 'YYYY-MM')";
-        // 20261031-chenweihua：选列必须**一次**给全。
+        // 20261031-chenweihua：选列必须一次给全。
         // MyBatis-Plus 的 select() 是「覆盖」语义（sqlSelect.setStringValue(String.join(",", columns))），
         // 不是「追加」—— 连续调三次只有最后一次生效，之前两次的列被整段丢掉。
         // 丢掉 stat_month 之后，下面 ORDER BY stat_month 用的别名就不存在了，

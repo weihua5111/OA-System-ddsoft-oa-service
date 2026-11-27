@@ -30,7 +30,7 @@
     <!-- ========== 项目基础统计（显式列白名单） ========== -->
 
     <!--
-        ⚠️ 按状态查询项目数量
+        按状态查询项目数量
         显式返回列：[status, count]
         表：oa_project
         条件：del_flag = '0'
@@ -45,7 +45,7 @@
     </select>
 
     <!--
-        ⚠️ 按部门查询项目数量（Top10）
+        按部门查询项目数量（Top10）
         显式返回列：[deptId, deptName, count]
         表：sys_dept + oa_project
         条件：仅 top 部门（parent_id != 0）
@@ -64,7 +64,7 @@
     </select>
 
     <!--
-        ⚠️ 项目趋势数据（按月，近12个月）
+        项目趋势数据（按月，近12个月）
         显式返回列：[date（YYYY-MM格式）, count]
         表：oa_project
         条件：创建时间在近12个月内
@@ -80,7 +80,7 @@
     </select>
 
     <!--
-        ⚠️ 项目趋势数据（按日，近30天）
+        项目趋势数据（按日，近30天）
         显式返回列：[date（YYYY-MM-DD格式）, count]
         表：oa_project
     -->
@@ -95,7 +95,7 @@
     </select>
 
     <!--
-        ⚠️ 项目趋势数据（按年，近5年）
+        项目趋势数据（按年，近5年）
         显式返回列：[date（YYYY格式）, count]
         表：oa_project
     -->
@@ -110,7 +110,7 @@
     </select>
 
     <!--
-        ⚠️ 项目排名（按完成率，Top20）
+        项目排名（按完成率，Top20）
         显式返回列：[projectId, projectName, leaderName, completionRate, delayedDays]
         表：oa_project
         completionRate：直接使用 progress 字段（0-100整数）

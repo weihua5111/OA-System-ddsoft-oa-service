@@ -27,7 +27,7 @@ public class DatabasePasswordEncryptor {
     /**
      * 20261013-chenweihua: 已废弃的硬编码默认密钥，<b>仅用于兼容存量密文</b>。
      *
-     * <p>🔴 这个常量曾被直接当作加密密钥使用。密钥硬编码在代码里等于没有加密：
+     * <p>这个常量曾被直接当作加密密钥使用。密钥硬编码在代码里等于没有加密：
      * 只要 jar 包被反编译，密钥与算法一起暴露，任何人都能解密库里的连接密码。</p>
      *
      * <p>现在它的唯一用途是：配置里没给 {@code database.encrypt.key} 时，
@@ -82,7 +82,7 @@ public class DatabasePasswordEncryptor {
                     + "环境变量 DB_PASSWORD_KEY 注入。");
         } else {
             throw new IllegalStateException(
-                    "🔴 缺少数据库密码加密密钥：未配置 database.encrypt.key（环境变量 DB_PASSWORD_KEY）。"
+                    "缺少数据库密码加密密钥：未配置 database.encrypt.key（环境变量 DB_PASSWORD_KEY）。"
                             + "出于安全考虑，服务拒绝使用代码内置的默认密钥启动。"
                             + "请通过环境变量注入密钥，例如：DB_PASSWORD_KEY=<你的密钥>；"
                             + "本地开发如需临时降级，可设置 database.encrypt.allow-default-key=true。");

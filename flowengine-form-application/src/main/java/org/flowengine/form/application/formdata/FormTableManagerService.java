@@ -88,7 +88,7 @@ public class FormTableManagerService {
         // 值 = [dbType, defaultLength, defaultDecimal]
         //
         // 20261013-重建：键全部取自前端真实控件注册表
-        //   D:\dev\oa-web\src\views\FormCreate\form-create-src\config\rule\*.js 中的 `const name`
+        //   D:\dev\oa-web\src\views\FormCreate\form-create-src\config\rule\*.js 中的 const name
         //   （不是猜的，是逐个文件读出来的；form-create v4 用 element-plus 系命名，
         //     与 element-ui 系的 elInput/elDatePicker 完全不同）
         // 实测发现的历史错配（真实事故，不是推测）：
@@ -115,7 +115,7 @@ public class FormTableManagerService {
 
         // ===== 数值 =====
         WIDGET_TO_DB_TYPE.put("number",         new String[]{"NUMERIC", "18", "4"});
-        // ⚠ 真实控件名是 inputNumber，不是 number。旧表只有 number 键 ⇒ inputNumber 落兜底
+        // 真实控件名是 inputNumber，不是 number。旧表只有 number 键 ⇒ inputNumber 落兜底
         WIDGET_TO_DB_TYPE.put("inputNumber",    new String[]{"NUMERIC", "18", "4"});
         WIDGET_TO_DB_TYPE.put("integer",        new String[]{"BIGINT", "0", "0"});
         WIDGET_TO_DB_TYPE.put("slider",         new String[]{"NUMERIC", "10", "2"});
@@ -123,7 +123,7 @@ public class FormTableManagerService {
         WIDGET_TO_DB_TYPE.put("switch",         new String[]{"SMALLINT", "0", "0"});
 
         // ===== 日期时间 =====
-        // ⚠ 真实控件名是 datePicker / timePicker / dateRange / timeRange，
+        // 真实控件名是 datePicker / timePicker / dateRange / timeRange，
         //   旧表写成 date / datetime ⇒ 全部落兜底
         WIDGET_TO_DB_TYPE.put("date",           new String[]{"DATE", "0", "0"});
         WIDGET_TO_DB_TYPE.put("datePicker",     new String[]{"TIMESTAMP", "0", "0"});
@@ -140,7 +140,7 @@ public class FormTableManagerService {
         // ===== 树/级联/穿梭（结构化，一律 JSONB）=====
         WIDGET_TO_DB_TYPE.put("checkbox",       new String[]{"JSONB", "0", "0"});
         WIDGET_TO_DB_TYPE.put("tree",           new String[]{"JSONB", "0", "0"});
-        // ⚠ 真实控件名是 elTreeSelect / elTransfer，旧表无此键 ⇒ 落兜底截断
+        // 真实控件名是 elTreeSelect / elTransfer，旧表无此键 ⇒ 落兜底截断
         WIDGET_TO_DB_TYPE.put("elTreeSelect",   new String[]{"JSONB", "0", "0"});
         WIDGET_TO_DB_TYPE.put("cascader",       new String[]{"JSONB", "0", "0"});
         WIDGET_TO_DB_TYPE.put("elTransfer",     new String[]{"JSONB", "0", "0"});
@@ -157,16 +157,16 @@ public class FormTableManagerService {
         WIDGET_TO_DB_TYPE.put("upload",         new String[]{"VARCHAR", "500", "0"});
         WIDGET_TO_DB_TYPE.put("uploadMultiple", new String[]{"JSONB", "0", "0"});
         WIDGET_TO_DB_TYPE.put("signature",      new String[]{"TEXT", "0", "0"});
-        // ⚠ 真实控件名是 signaturePad
+        // 真实控件名是 signaturePad
         WIDGET_TO_DB_TYPE.put("signaturePad",   new String[]{"TEXT", "0", "0"});
 
         // ===== 颜色 =====
-        // ⚠ 真实控件名是 colorPicker（带 P），旧表写成 colorPicker 但同时漏配实际值
+        // 真实控件名是 colorPicker（带 P），旧表写成 colorPicker 但同时漏配实际值
         WIDGET_TO_DB_TYPE.put("colorPicker",    new String[]{"VARCHAR", "16", "0"});
         WIDGET_TO_DB_TYPE.put("color",          new String[]{"VARCHAR", "16", "0"});
 
         // ===== 容器/子表单/表格（表单设计器内部结构件）=====
-        // ⚠ 以下这些虽有 field，但本身不承载用户数据，应存JSONB 而不是 VARCHAR
+        // 以下这些虽有 field，但本身不承载用户数据，应存JSONB 而不是 VARCHAR
         WIDGET_TO_DB_TYPE.put("group",          new String[]{"JSONB", "0", "0"});
         WIDGET_TO_DB_TYPE.put("subForm",        new String[]{"JSONB", "0", "0"});
         WIDGET_TO_DB_TYPE.put("table",          new String[]{"JSONB", "0", "0"});
@@ -181,7 +181,7 @@ public class FormTableManagerService {
         WIDGET_TO_DB_TYPE.put("col",            new String[]{"JSONB", "0", "0"});
 
         // 兜底：未知控件一律 JSONB。
-        // 🔴 关键决策：旧兜底是 VARCHAR(255)，遇到未知控件存 JSON 会被静默截断。
+        // 关键决策：旧兜底是 VARCHAR(255)，遇到未知控件存 JSON 会被静默截断。
         //    JSONB 存不下就报错（可发现），VARCHAR(255) 存不下就截断（不可发现）。
         //    选「宁可失败也不静默丢数据」。
         WIDGET_TO_DB_TYPE.put("default",        new String[]{"JSONB", "0", "0"});
@@ -194,7 +194,7 @@ public class FormTableManagerService {
      * 单靠枚举维护必然再次漏配（如 fe_rsv_* 那次）。规则能把新控件家族
      * 一次性覆盖掉，而不是每加一个控件就补一个键。</p>
      *
-     * <p>🔴 匹配语义是「<b>包含</b>」而非前缀。三次真实失败逼出来的：</p>
+     * <p>匹配语义是「<b>包含</b>」而非前缀。三次真实失败逼出来的：</p>
      * <ul>
      *   <li>{@code someRichEditorPro} —— 家族名在<b>中间</b>，首尾都匹配不到</li>
      *   <li>{@code dateRangeX} —— 尾部还带版本后缀 X，Range 落在中间</li>
@@ -207,7 +207,7 @@ public class FormTableManagerService {
      */
     private static final Map<String, String[]> WIDGET_PREFIX_RULES = new LinkedHashMap<>();
     static {
-        // ⚠️ 顺序无关：matchPrefixRule 用「最长 key 优先」。
+        // 顺序无关：matchPrefixRule 用「最长 key 优先」。
         // 同长度冲突靠显式约束避免 —— 例如 Date(4) 与 Time(4) 同长，
         // 所以 DateTime 必须比 Date 长（8>4）才能在 dateTimePickerX 上赢。
         // 富文本家族
@@ -222,7 +222,7 @@ public class FormTableManagerService {
         WIDGET_PREFIX_RULES.put("time",      new String[]{"TIME", "0", "0"});
         WIDGET_PREFIX_RULES.put("Time",      new String[]{"TIME", "0", "0"});
         // *Picker 家族：monthDayPicker / weekPicker / quarterPicker …。
-        // ⚠️ 必须靠「包含 date/month/day」判定细粒度，单靠 Picker 只能定 TIMESTAMP。
+        // 必须靠「包含 date/month/day」判定细粒度，单靠 Picker 只能定 TIMESTAMP。
         // 这里只登记 Picker → TIMESTAMP（最保守），更细的 date 前缀规则在上面已覆盖
         // dateTimePickerX 这类；monthDayPicker 这类日期选择器落到 TIMESTAMP 也安全
         // （PG 能接受 '2026-10-13' 字面量转 TIMESTAMP，损失的是存储精度而非正确性）。
@@ -276,7 +276,7 @@ public class FormTableManagerService {
     /**
      * 前缀规则排序权重：值越大越优先。
      *
-     * <p>🔴 「包含」匹配的必然副作用：短key 会变成万能捕获。
+     * <p>「包含」匹配的必然副作用：短key 会变成万能捕获。
      * {@code el}只有 2 个字符，任何含 "el" 的控件名都会命中它
      * （monthDayPickerX 不含 el，但 elementPlusEdit 含），
      * 于是 {@code editor}(6) / {@code table}(5) 这些真正的家族规则全部失效。</p>
@@ -402,7 +402,7 @@ public class FormTableManagerService {
         // 0. 串行化同名 formKey 的并发 DDL（会话级锁，全程独占一条连接）
         long lockKeyId = advisoryLockKey(formKey);
         try (java.sql.Connection lockConn = dataSource.getConnection()) {
-            // 🔴 必须非事务：否则 pg_advisory_lock 在 commit 时立即释放，等于没加锁
+            // 必须非事务：否则 pg_advisory_lock 在 commit 时立即释放，等于没加锁
             lockConn.setAutoCommit(true);
             if (!acquireFormKeyLock(lockConn, lockKeyId, LOCK_TIMEOUT_SECONDS)) {
                 // 拿不到锁说明同 formKey 正有并发建表在跑。
@@ -482,7 +482,7 @@ public class FormTableManagerService {
         executeDdl("CREATE_TABLE", formKey, version, tableName, createSql, schema.getFormName(), triggerSource);
 
         // 4. 写元数据（事务内，失败可回滚）
-        //    ⚠ 关键：self-injection 拿代理对象，否则 @Transactional 失效
+        //    关键：self-injection 拿代理对象，否则 @Transactional 失效
         FrmPhysicalTablePO po = self().persistMetadata(schema, formKey, version, tableName);
         if (po == null) {
             // 元数据写入彻底失败——必须报错，否则后续 getTableName/form data 都会失败
@@ -565,7 +565,7 @@ public class FormTableManagerService {
     /**
      * 20261013-chenweihua: 会话级 advisory lock（原实现是空壳，见方法体说明）
      *
-     * <p>🔴 为什么不能用 pg_advisory_xact_lock：本类的 DDL 在<b>事务外</b>执行
+     * <p>为什么不能用 pg_advisory_xact_lock：本类的 DDL 在<b>事务外</b>执行
      * （PG 的 DDL 不能回滚），事务提交瞬间 xact_lock 就释放了，
      * 并发保存同一表单会同时进入建表流程 ⇒ 建出两张表或报 duplicate table。
      * 原实现直接 {@code return true}，类注释却写着用了 advisory lock —— 注释与实现不符。</p>
@@ -636,7 +636,7 @@ public class FormTableManagerService {
     /**
      * 20261013-chenweihua: formKey → advisory lock 键
      *
-     * <p>🔴 必须显式 ::bigint：{@code hashtext()} 返回 int4，
+     * <p>必须显式 ::bigint：{@code hashtext()} 返回 int4，
      * 而 {@code pg_advisory_lock(bigint)} 只有一个单参重载，
      * 传 int4 会命中 {@code pg_advisory_lock(int4, int4)} 的两参重载从而编译/运行失败。
      * 清单任务卡在这一点上写的是「hashtext(formKey)::bigint」，此处落实为参数化绑定。</p>
@@ -860,9 +860,9 @@ public class FormTableManagerService {
         //   理由：序列在多实例部署下产生争用，且与 PO 的 IdType.ASSIGN_ID 语义不一致
         //   （V20261013_02__frm_table_sync_status.sql 注释里已记录过这个历史教训）。
         //   PRIMARY KEY 用表级约束写在括号末尾，与下面的 UNIQUE 约束并列。
-        //   ⚠️🔴 跨文件硬依赖，不可单独上线：动态表的写入方是
+        //   跨文件硬依赖，不可单独上线：动态表的写入方是
         //   FormDataRepository.upsertByInstIdAndStepId，它走裸 JdbcTemplate
-        //   「INSERT ... ON CONFLICT」，列清单由白名单拼出，**不会带 id**。
+        //   「INSERT ... ON CONFLICT」，列清单由白名单拼出，不会带 id。
         //   ⇒ 新表 id 无默认值 ⇒ 不补 id 就插入失败。
         //   必须与 B4/F4.5（写入方改为显式赋雪花 id）一起发布。
         sb.append("    id              BIGINT       NOT NULL,\n");
@@ -893,7 +893,7 @@ public class FormTableManagerService {
         //   f_ext   —— 兜底列，DDL 失败时数据先进这里，补偿成功后提升为真实列。
         //              保留它不是为了兼容，是为了健壮性（每行约多 40 字节）。
         //
-        // ⚠️ f_ext 以 f_ 开头，会被「业务列 = left(column_name,2)='f_'」的统计口径计入。
+        // f_ext 以 f_ 开头，会被「业务列 = left(column_name,2)='f_'」的统计口径计入。
         //   这是刻意的：它确实由本引擎写入，且 B9 的统计要能看见它。
         //   但也意味着 f_ext 的存在会让「业务列数」比设计器里的字段数多 1 ——
         //   任何对账逻辑都必须显式排除 f_ext，不能靠列名前缀区分。
@@ -1141,7 +1141,7 @@ public class FormTableManagerService {
     /**
      * 20261013-chenweihua: 执行 DDL（带审计 + 触发来源）
      *
-     * <p>🔴 所有 DDL 一律经 {@link JdbcTemplateDdlExecutor#execute} 出口，
+     * <p>所有 DDL 一律经 {@link JdbcTemplateDdlExecutor#execute} 出口，
      * 不再直接调 jdbcTemplate.execute —— 这是 F6.4「DDL 执行器收口」的目的：
      * 审计与加锁只在一处实现，不会分叉。</p>
      *
@@ -1292,7 +1292,7 @@ public class FormTableManagerService {
      * ② 列本身保留，数据保留
      * ③ 用户重新拖入同名字段（同 field 名）⇒ 自动复活为 ACTIVE，历史值立即可见</p>
      *
-     * <p><b>🔴 判据必须是「前后快照的差集」，不是任何单边计数</b>。
+     * <p><b>判据必须是「前后快照的差集」，不是任何单边计数</b>。
      * 曾 tempting 的错误口径是 {@code addedFields = schema字段数 - 物理列数}：
      * 在增量场景下这个差恒为 0（DDL 完成时 schema 与物理列必然相等），
      * 会让人误以为「没有任何字段变化」而跳过退役识别。
@@ -1629,7 +1629,7 @@ public class FormTableManagerService {
      * 老版本的表几乎不再写入，但它们仍占着连接、索引、备份体积与运维注意力。
      * 归档把老版本表置为只读，让它「还在、能查、但不参与写入路径」。</p>
      *
-     * <p><b>🔴 为什么不用 DROP / RENAME / 移走物理文件</b>：
+     * <p><b>为什么不用 DROP / RENAME / 移走物理文件</b>：
      * 那三种做法都会让历史数据变得难以访问，而历史数据正是归档要保护的东西。
      * 只读是唯一「不丢信息」的收敛方式。</p>
      *
@@ -1779,11 +1779,11 @@ public class FormTableManagerService {
      *   <li>兜底 JSONB</li>
      * </ol>
      *
-     * <p>🔴 前缀规则必须排在驼峰转换之前。原实现的驼峰兜底
+     * <p>前缀规则必须排在驼峰转换之前。原实现的驼峰兜底
      * {@code elTreeSelect → el_tree_select} 生成的是一个静态表里根本不存在的键，
      * 等于无效容错；真正的解法是按前缀判断控件家族。</p>
      *
-     * <p>⚠️ 本方法只吃 widgetType 单参。控件内部的 props.type 语义
+     * <p>本方法只吃 widgetType 单参。控件内部的 props.type 语义
      * （如 input + props.type=textarea 实为长文本）由 FormSchemaParser 的
      * {@code resolveDbType(widgetType, propsType)} 处理。</p>
      */
@@ -1829,7 +1829,7 @@ public class FormTableManagerService {
         }
 
         // 第 4 级：兜底 JSONB（宁可建列失败也不静默截断）
-        log.warn("[FormTableManager] ⚠ 控件类型 {} 未识别，兜底落JSONB。"
+        log.warn("[FormTableManager] 控件类型 {} 未识别，兜底落JSONB。"
             + "请在 WIDGET_TO_DB_TYPE 或 WIDGET_PREFIX_RULES 中补充该控件。", widgetType);
         return WIDGET_TO_DB_TYPE.get("default");
     }

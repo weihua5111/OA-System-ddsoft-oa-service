@@ -261,7 +261,7 @@ public class FeFileOperationService {
             return false;
         }
 
-        // ✅ 20261005-chenweihua：P0-4 越权修复——批量归属断言，任一文件非本人所有即拒绝并回滚
+        // 20261005-chenweihua：P0-4 越权修复——批量归属断言，任一文件非本人所有即拒绝并回滚
         for (Long fileId : fileIds) {
             requireFileOwner(fileId, userId);
         }
@@ -388,7 +388,7 @@ public class FeFileOperationService {
      * 20260904-从回收站还原文件
      * 批量将文件从回收站还原，同时清除回收站记录
      * 20260909-chenweihua-增加缓存失效：还原文件后失效缓存
-     * ✅ 20260910-添加file_exists重置：还原文件时重置file_exists为null，需要重新检查物理文件
+     * 20260910-添加file_exists重置：还原文件时重置file_exists为null，需要重新检查物理文件
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean restoreFromRecycle(List<Long> fileIds, String userId) {
@@ -396,7 +396,7 @@ public class FeFileOperationService {
             return false;
         }
 
-        // ✅ R2-C 审计 C-10：还原前逐个校验归属，非所有者的文件拒绝还原（与 permanentDelete 口径一致）
+        // R2-C 审计 C-10：还原前逐个校验归属，非所有者的文件拒绝还原（与 permanentDelete 口径一致）
         for (Long fileId : fileIds) {
             requireFileOwner(fileId, userId);
         }
@@ -506,7 +506,7 @@ public class FeFileOperationService {
      * 20260904-彻底删除文件（从回收站）
      * 彻底删除文件及其权限记录和回收站记录，同时清理物理文件
      * 20260909-chenweihua-增加缓存失效：彻底删除后失效缓存
-     * ✅ 20260910-完善：实现权限删除逻辑
+     * 20260910-完善：实现权限删除逻辑
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean permanentDelete(List<Long> fileIds, String userId) {
@@ -514,7 +514,7 @@ public class FeFileOperationService {
             return false;
         }
 
-        // ✅ 20261005-chenweihua：P0-4 越权修复——批量归属断言，任一文件非本人所有即拒绝并回滚
+        // 20261005-chenweihua：P0-4 越权修复——批量归属断言，任一文件非本人所有即拒绝并回滚
         for (Long fileId : fileIds) {
             requireFileOwner(fileId, userId);
         }
@@ -559,7 +559,7 @@ public class FeFileOperationService {
      * 20260904-移动文件到指定目录
      * 将文件移动到指定的父目录
      * 20260909-chenweihua-增加缓存失效：移动文件后失效缓存
-     * ✅ 20260910-添加file_exists重置：移动文件时重置file_exists为1，假设文件存在
+     * 20260910-添加file_exists重置：移动文件时重置file_exists为1，假设文件存在
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean moveFile(Long fileId, Long targetParentId, String userId) {
@@ -567,7 +567,7 @@ public class FeFileOperationService {
         if (file.isEmpty()) {
             return false;
         }
-        // ✅ 20261005-chenweihua：P0-4 越权修复——移动前校验归属
+        // 20261005-chenweihua：P0-4 越权修复——移动前校验归属
         requireFileOwner(fileId, userId);
 
         // 20261115-chenweihua：P0-07 目标必须是存在的文件夹，且不能是自身子孙（防环）
@@ -745,7 +745,7 @@ public class FeFileOperationService {
      * 20260904-重命名文件
      * 修改文件名称
      * 20260909-chenweihua-增加缓存失效：重命名文件后失效缓存
-     * ✅ 20260910-添加file_exists重置：重命名文件时重置file_exists为1，假设文件存在
+     * 20260910-添加file_exists重置：重命名文件时重置file_exists为1，假设文件存在
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean renameFile(Long fileId, String newName, String userId) {
@@ -753,7 +753,7 @@ public class FeFileOperationService {
         if (file.isEmpty()) {
             return false;
         }
-        // ✅ 20261005-chenweihua：P0-4 越权修复——重命名前校验归属
+        // 20261005-chenweihua：P0-4 越权修复——重命名前校验归属
         requireFileOwner(fileId, userId);
 
         var fileLibrary = file.get();
@@ -1070,7 +1070,7 @@ public class FeFileOperationService {
     /**
      * 20260909-创建新文件记录
      * 20260909-chenweihua-增加缓存失效：复制文件后预填充缓存
-     * ✅ 20260910-添加file_exists字段：复制文件时设置file_exists为1
+     * 20260910-添加file_exists字段：复制文件时设置file_exists为1
      */
     private FileLibrary createNewFileRecord(FileLibrary sourceFile, String newFilePath, Long targetParentId, String userId) {
         // 生成新的文件名（解决重名问题）
@@ -1333,7 +1333,7 @@ public class FeFileOperationService {
         FeFileUploadDTO dto = new FeFileUploadDTO();
         // 副本逻辑文件名带固定标记并做重名消解，避免与原文件同名导致用户误删模板
         dto.setFileName(resolveCopyFileName(targetParentId, source.getFileName(), userId));
-        // 20261109-chenweihua：文件大小取**副本的真实字节数**，不用源记录里的旧值。
+        // 20261109-chenweihua：文件大小取副本的真实字节数，不用源记录里的旧值。
         // 源记录的 size 可能与物理文件对不上（历史数据、外部导入），
         // 照抄会把错误的大小带到副本上，列表里显示的大小也是错的。
         dto.setFileSize(fileStorage.size(savePath));
@@ -1489,7 +1489,7 @@ public class FeFileOperationService {
             throw new ServiceException("文件不存在");
         }
 
-        // ✅ R2-C 审计 C-05：置顶/取消置顶前校验文件归属，非所有者拒绝
+        // R2-C 审计 C-05：置顶/取消置顶前校验文件归属，非所有者拒绝
         requireFileOwner(fileId, userId);
 
         int rows = fileManagerRepository.updateFileTop(fileId, isTop, userId);
@@ -1535,7 +1535,7 @@ public class FeFileOperationService {
             throw new ServiceException("文件不存在");
         }
 
-        // ✅ R2-C 审计 C-06：迭代版本号前校验文件归属，非所有者拒绝
+        // R2-C 审计 C-06：迭代版本号前校验文件归属，非所有者拒绝
         requireFileOwner(fileId, userId);
 
         var fileLibrary = file.get();

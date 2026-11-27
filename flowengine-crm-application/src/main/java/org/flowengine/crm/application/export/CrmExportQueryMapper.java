@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * <ul>
  *   <li>键名与 Query 属性名一致时写入（keyword / status / ownerId / dateStart …）；</li>
- *   <li>类型不匹配或该模块没有这个筛选项时**忽略**，不报错 ——
+ *   <li>类型不匹配或该模块没有这个筛选项时忽略，不报错 ——
  *       前端可能带 pageNum 这类分页参数，也可能带该模块并不支持的筛选项，
  *       忽略掉比整份导出失败要合理；</li>
  *   <li>字符串按目标类型转换（"3" → Integer 3、"2026-10-26" → LocalDate）。</li>

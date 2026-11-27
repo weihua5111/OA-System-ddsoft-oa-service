@@ -78,7 +78,7 @@ class OkrTaskGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 只查未删除的行（collab_task.del_flag 是 integer 0/1）")
+        @DisplayName("只查未删除的行（collab_task.del_flag 是 integer 0/1）")
         void shouldFilterDeletedRows() {
             when(mapper.selectList(any())).thenReturn(List.of(task(1L, 3, null)));
 
@@ -130,7 +130,7 @@ class OkrTaskGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 只有状态 6 算完成；取消(8)/结束(9) 是「终结但未达成」")
+        @DisplayName("只有状态 6 算完成；取消(8)/结束(9) 是「终结但未达成」")
         void onlyCompletedCountsAsFinished() {
             when(mapper.selectList(any())).thenReturn(List.of(
                     task(6L, 6, null), task(8L, 8, null), task(9L, 9, null), task(3L, 3, null)));
@@ -145,7 +145,7 @@ class OkrTaskGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 逾期：未终结且已过截止日才算逾期；已终结不再报逾期")
+        @DisplayName("逾期：未终结且已过截止日才算逾期；已终结不再报逾期")
         void overdueOnlyForLiveTasks() {
             LocalDateTime past = LocalDateTime.now().minusDays(3);
             when(mapper.selectList(any())).thenReturn(List.of(
@@ -217,7 +217,7 @@ class OkrTaskGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 标题为空即整批失败（不做部分成功，避免半截拆解数据）")
+        @DisplayName("标题为空即整批失败（不做部分成功，避免半截拆解数据）")
         void blankTitleShouldFailWholeBatch() {
             when(mapper.insert(any(CollabTaskPO.class))).thenReturn(1);
 
@@ -257,7 +257,7 @@ class OkrTaskGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 网关不删任务：解绑只作用于 OKR 侧关联行，本类返回 0 且不碰任务表")
+        @DisplayName("网关不删任务：解绑只作用于 OKR 侧关联行，本类返回 0 且不碰任务表")
         void shouldNeverDeleteTaskRow() {
             assertEquals(0, gateway.unlink(1L, 2L));
             verifyNoInteractions(mapper);

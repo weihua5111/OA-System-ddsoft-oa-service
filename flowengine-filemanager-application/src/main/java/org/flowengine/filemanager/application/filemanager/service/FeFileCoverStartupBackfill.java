@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  * {@code flowengine.file.cover.backfill-on-startup=true} 启动时自动跑一次，
  * 跑完看日志「存量封面补生成完成」即可。</p>
  *
- * <p>任务本身是幂等的，但会占用转换资源，**跑完请把这个开关关掉**（默认 false）。</p>
+ * <p>任务本身是幂等的，但会占用转换资源，跑完请把这个开关关掉（默认 false）。</p>
  *
  * @author chenweihua
  * @since 2026-11-14

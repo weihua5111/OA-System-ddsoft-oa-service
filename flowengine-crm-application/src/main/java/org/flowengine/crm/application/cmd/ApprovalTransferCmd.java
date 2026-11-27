@@ -10,7 +10,7 @@ import lombok.Data;
  * 页面上「转他人审批」按钮是置灰的（detailActions.ts 里写着「后端尚未提供」）。
  *
  * <p>转办不是审批结果：它只是把「下一棒交给谁」换掉，
- * 所以入参要的是**新的审批人**与**转办理由**，不是 result。
+ * 所以入参要的是新的审批人与转办理由，不是 result。
  */
 @Data
 public class ApprovalTransferCmd {

@@ -77,10 +77,10 @@ public class FrmFieldRenameMapService {
             }
             return mappings;
         } catch (Exception e) {
-            // 🔴 读路径必须可降级：映射表读不到时按"无映射"处理（读新列），
+            // 读路径必须可降级：映射表读不到时按"无映射"处理（读新列），
             //    而不是抛异常让整个表单打不开。
             //    降级方向是安全的：多显示一个空字段，远好过整页报错。
-            //    ⚠️ 但日志必须 error 级 —— 静默降级会把"映射表挂了"伪装成"没有关联"。
+            //    但日志必须 error 级 —— 静默降级会把"映射表挂了"伪装成"没有关联"。
             log.error("[FrmFieldRenameMap] 读取映射失败，按无映射处理 formKey={}", formKey, e);
             return Collections.emptyMap();
         }
@@ -149,7 +149,7 @@ public class FrmFieldRenameMapService {
             throw new ServiceException("oldField 不能为空");
         }
         if (newField.equals(oldField)) {
-            // 🔴 自关联会让同一列被当成两个字段读，表现为字段值莫名重复且无报错
+            // 自关联会让同一列被当成两个字段读，表现为字段值莫名重复且无报错
             throw new ServiceException("不能把字段关联到自身");
         }
 
@@ -199,14 +199,14 @@ public class FrmFieldRenameMapService {
         po.setCreatedBy(operator);
         po.setCreateTime(java.time.LocalDateTime.now());
         // 20261018-chenweihua-安全整改（M-7）：tenant_id 由硬编码 '000000' 改为真实租户号。
-        // 与动态数据表不同，fe_frm_field_rename 是**元数据表**（在
+        // 与动态数据表不同，fe_frm_field_rename 是元数据表（在
         // PlusTenantLineHandler.FRM_META_TABLE_PREFIXES 的黑名单里），走 MP、会被
         // TenantLineInnerInterceptor 注入真实租户条件。原先这里显式写死 '000000'，
         // 于是「写得进、读不到」：非默认租户插入的行，读取时按真实租户过滤直接消失。
         po.setTenantId(TenantHelper.getTenantIdOrDefault());
         renameMapMapper.insert(po);
 
-        log.info("[FrmFieldRenameMap] ✅ 保存关联 formKey={}, newField={} → oldField={}, oldVersion={}",
+        log.info("[FrmFieldRenameMap] 保存关联 formKey={}, newField={} → oldField={}, oldVersion={}",
             formKey, newField, oldField, po.getOldVersion());
         return po;
     }
@@ -214,7 +214,7 @@ public class FrmFieldRenameMapService {
     /**
      * 删除一条关联映射（撤销关联）。
      *
-     * <p>🔴 删「一条」而不是「该表单的全部」：映射是用户逐个确认的结果，
+     * <p>删「一条」而不是「该表单的全部」：映射是用户逐个确认的结果，
      * 误删会让其它已经关联好的字段一起失效，而且用户看不出发生了什么。</p>
      *
      * @return 是否确实删掉了（false = 本来就没有这条映射，接口据此返回更友好的提示）
@@ -229,7 +229,7 @@ public class FrmFieldRenameMapService {
                 .eq(FrmFieldRenameMapPO::getFormKey, formKey)
                 .eq(FrmFieldRenameMapPO::getNewField, newField));
         if (rows > 0) {
-            log.info("[FrmFieldRenameMap] ✅ 删除关联 formKey={}, newField={}", formKey, newField);
+            log.info("[FrmFieldRenameMap] 删除关联 formKey={}, newField={}", formKey, newField);
         }
         return rows > 0;
     }

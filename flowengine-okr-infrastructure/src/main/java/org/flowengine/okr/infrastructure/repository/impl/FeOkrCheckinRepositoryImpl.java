@@ -106,7 +106,7 @@ public class FeOkrCheckinRepositoryImpl implements FeOkrCheckinRepository {
         // 20261110-chenweihua（审计 B4）：visibleKeyResultIds 是应用层算好的「可见 KR 集合」，
         // 在这里下推成 IN，分页与 total 全部交给数据库。
         // 三个入参语义必须分清：null = 不加这层限制；空集合 = 一个 KR 都不可见 ⇒ 空页。
-        // 空集合绝不能图省事直接丢给 MP：`IN ()` 在 PG 是语法错误，而"顺手当成不过滤"
+        // 空集合绝不能图省事直接丢给 MP：IN () 在 PG 是语法错误，而"顺手当成不过滤"
         // 就是越权放出全公司打卡，所以这里显式短路。
         if (visibleKeyResultIds != null && visibleKeyResultIds.isEmpty()) {
             return PageResult.of(List.of(), 0L, pageNum, pageSize);

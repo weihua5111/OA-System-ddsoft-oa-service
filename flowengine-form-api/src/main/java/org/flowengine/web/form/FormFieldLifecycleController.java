@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 20261013-chenweihua: 字段生命周期查询 Controller（清单 B1 / F1.5）
  *
- * <p><b>⚠️ 落位说明（与清单任务卡写的路径不同，以实际包结构为准）</b>：
+ * <p><b>落位说明（与清单任务卡写的路径不同，以实际包结构为准）</b>：
  * 清单写的是 {@code flowengine-form-application/.../org/flowengine/web/formdata/}，
  * 但实测本项目 form 模块的 Controller 一律在 {@code flowengine-form-api} 模块的
  * {@code org.flowengine.web.form} 包下（见 FormDesignController / FormTableStatusController），

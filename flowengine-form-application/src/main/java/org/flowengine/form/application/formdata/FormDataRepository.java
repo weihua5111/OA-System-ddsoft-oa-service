@@ -41,7 +41,7 @@ public class FormDataRepository {
     /**
      * 20261013-chenweihua: 系统列白名单（两个 upsert 共用）
      *
-     * <p>🔴 这份名单必须与建表模板里的系统列保持同步。少加一个（如 {@code biz_key}），
+     * <p>这份名单必须与建表模板里的系统列保持同步。少加一个（如 {@code biz_key}），
      * 后果是调用方传入该列时被 {@link #filterToAllowedColumns} 当成非法列静默丢弃：
      * <b>SQL 不报错、数据不写入、日志只有 debug 级别</b>，用户表现为"字段没保存"。
      * 多加一个（如业务列名）则会被拼进 SQL，导致 SQL 错误或污染数据。</p>
@@ -75,8 +75,8 @@ public class FormDataRepository {
      *
      * 关键设计：
      *   - 字段白名单（防 SQL 注入 & 字段污染）
-     *   - JSONB 列用 `?::jsonb` 强转，避免 PG 拒绝 String → JSONB 的隐式转换
-     *   - TIMESTAMP/DATE 列用 `?::timestamp / ?::date` 强转
+     *   - JSONB 列用 ?::jsonb 强转，避免 PG 拒绝 String → JSONB 的隐式转换
+     *   - TIMESTAMP/DATE 列用 ?::timestamp / ?::date 强转
      *   - create_by/create_time 在冲突时不被覆盖（保留原始创建信息）
      *
      * @param formKey     表单 key
@@ -193,7 +193,7 @@ public class FormDataRepository {
             safeData.put("create_time", LocalDateTime.now());
         }
 
-        // 🔴 谓词必须与物理表的部分唯一索引逐字一致（WHERE del_flag = 0）。
+        // 谓词必须与物理表的部分唯一索引逐字一致（WHERE del_flag = 0）。
         // 漏了它，PG 推断不到 uk_frm_biz_* ⇒ 42P10「没有匹配ON CONFLICT说明的唯一或者排除约束」，
         // Spring 把它译成 BadSqlGrammarException ⇒ 非流程场景写入 100% 失败。
         // 20261014 由 A5 端到端实测暴露（此前 A5 从未跑过，所以一直是坏的）。
@@ -252,7 +252,7 @@ public class FormDataRepository {
             sql.append(" WHERE ").append(conflictPredicate);
         }
         sql.append(" DO UPDATE SET ");
-        // 🔴 不更新 create_time 和 create_by：见 doUpsert 的 Javadoc
+        // 不更新 create_time 和 create_by：见 doUpsert 的 Javadoc
         // 20261110-chenweihua：id 是主键，冲突更新时也不能改（否则等于把既有主键换掉）
         List<String> updateClauses = new ArrayList<>();
         for (String c : cols) {
@@ -347,7 +347,7 @@ public class FormDataRepository {
     /**
      * 20261013-chenweihua: 生成 VALUES 段的占位符
      *
-     * <p>🔴 这一段是本类最不能动的代码。列值是 {@code Object}，JDBC 传给 PG 时
+     * <p>这一段是本类最不能动的代码。列值是 {@code Object}，JDBC 传给 PG 时
      * 只能推断成 text，于是 PG 会报「column "f_xxx" is of type numeric but expression is of type text」。
      * 必须显式 {@code ?::type} 强转。业务字段的类型来自元数据，
      * 系统列的类型是固定的（写死在这里）。</p>

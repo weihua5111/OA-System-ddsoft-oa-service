@@ -22,7 +22,7 @@ knife4j:
 # 本降级只在 dev profile 生效（生产 Docker 固定 SPRING_PROFILES_ACTIVE=prod，不读本文件），
 # 生产必须设 SA_TOKEN_JWT_SECRET_KEY，否则 SaTokenConfig fail-fast 拒启动。
 # 沿用原 dev 默认值，保证本地存量会话/refresh token 不因密钥变更失效。
-# ⚠️ LOCAL-ONLY：此值随源码公开，仅限回环开发实例；SaTokenConfig 会拒绝非 dev profile 使用它。
+# LOCAL-ONLY：此值随源码公开，仅限回环开发实例；SaTokenConfig 会拒绝非 dev profile 使用它。
 sa-token:
   jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
 
@@ -50,7 +50,7 @@ database:
 # 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
 # 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值
 #
-# ⚠️ 20261109-补充：Spring Boot Admin client 默认关闭（以下配置全部注释）
+# 20261109-补充：Spring Boot Admin client 默认关闭（以下配置全部注释）
 #   - 演示站 / 生产环境不需要监控，开启后会向 Admin Server 注册并暴露内部状态
 #   - 如需本地排查问题，手动取消注释并启动 flowengine-monitor-admin 模块即可
 #   - 生产环境绝对不要开启，除非你确定 Admin Server 只在内网访问且用了强密码
@@ -78,7 +78,7 @@ snail-job:
   enabled: ${SNAIL_JOB_ENABLED:true}
   # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
   group: "flowengine_group"
-  # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql `sj_group_config` 表
+  # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql sj_group_config 表
   token: ${SNAIL_JOB_TOKEN:SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT}
   server:
     # 20261025-chenweihua-Docker 部署：容器内的 localhost 指向容器自己，
@@ -89,7 +89,7 @@ snail-job:
     port: ${SNAIL_JOB_PORT:17888}
     # HTTP API 调用地址（包含 context-path）
     http-url: ${SNAIL_JOB_SERVER_HTTP_URL:${SNAIL_JOB_HTTP_URL:http://127.0.0.1:17888}}
-  # 命名空间UUID 详见 script/sql/ry_job.sql `sj_namespace`表`unique_id`字段
+  # 命名空间UUID 详见 script/sql/ry_job.sql sj_namespace表unique_id字段
   namespace: ${spring.profiles.active}
   # 随主应用端口漂移
   port: 2${server.port}
@@ -127,7 +127,7 @@ spring:
           driverClassName: org.postgresql.Driver
           # 20261019-安全加固（SEC-22-02）：去掉 MySQL 语义参数（useUnicode / characterEncoding /
           # useSSL / autoReconnect 均属 MySQL Connector/J，pgjdbc 不识别），改用 pgjdbc 真正认的
-          # sslmode。本地库默认不开 TLS，故显式写 disable —— 这与原 useSSL=false 的**意图**一致，
+          # sslmode。本地库默认不开 TLS，故显式写 disable —— 这与原 useSSL=false 的意图一致，
           # 只是原参数是惰性的、从未真正生效。生产环境请见 application-prod.yml 的同名说明。
           url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=disable}
           # 20261114-配置对齐：username 也放开环境变量（原写死 postgres，prod 可注入，不对齐）
@@ -316,78 +316,78 @@ justauth:
       # topiam 服务器地址
       # 20261025-chenweihua-Docker 部署：容器内 127.0.0.1 指向容器自己，
       #   打包部署时用 TOPIAM_SERVER_URL 指向真实可达地址。
-      server-url: ${TOPIAM_SERVER_URL:http://127.0.0.1:1898/api/v1/authorize/y0q************spq***********8ol}
-      client-id: 449c4*********937************759
-      client-secret: ac7***********1e0************28d
+      server-url: ${TOPIAM_SERVER_URL:http://127.0.0.1:1898/api/v1/authorize/y0q**********spq*********8ol}
+      client-id: 449c4*******937**********759
+      client-secret: ac7*********1e0**********28d
       redirect-uri: ${justauth.address}/social-callback?source=topiam
       scopes: [openid, email, phone, profile]
     qq:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=qq
       union-id: false
     weibo:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=weibo
     gitee:
       # 20261018-chenweihua-安全整改：此前 client-id / client-secret 为真值入库，
       # 且是本段唯一未做掩码的「真实第三方应用」凭据。改为环境变量驱动 + 掩码默认值：
       # 有 GITEE_CLIENT_ID / GITEE_CLIENT_SECRET 时用环境变量，没有时用下方默认值，
       # 应用照常启动（默认值与本段其余三方登录同为掩码占位，该 provider 无法完成 OAuth 授权）。
-      # ⚠️ 真值已进 Git 历史（ebd0e18c 重命名提交及其之前），仍建议按泄露轮换一次。
+      # 真值已进 Git 历史（ebd0e18c 重命名提交及其之前），仍建议按泄露轮换一次。
       client-id: ${GITEE_CLIENT_ID:9143**********98}
       client-secret: ${GITEE_CLIENT_SECRET:02c6fcfd70**********e125f9ba915ac}
       redirect-uri: ${justauth.address}/social-callback?source=gitee
     dingtalk:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=dingtalk
     baidu:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=baidu
     csdn:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=csdn
     coding:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=coding
       coding-group-name: xx
     oschina:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=oschina
     alipay_wallet:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=alipay_wallet
       alipay-public-key: MIIB**************DAQAB
     wechat_open:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=wechat_open
     wechat_mp:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=wechat_mp
     wechat_enterprise:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=wechat_enterprise
       agent-id: 1000002
     gitlab:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=gitlab
     gitea:
       # 前端改动 https://gitee.com/JavaLionLi/plus-ui/pulls/204
       # gitea 服务器地址
       server-url: https://demo.gitea.com
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=gitea
 
 --- # kkFileView文件预览配置
@@ -485,7 +485,7 @@ flowengine:
 #   Flyway 每次启动都要对 254 条历史脚本做一遍解析 + checksum 校验，是纯等待型开销。
 #
 # 【只关 dev】validate-on-migrate=false 会连 checksum 校验一起关掉，历史脚本被改坏时
-#   不会报警；因此 **prod 仍保持 application.yml 里的 true**，这里只在本机开发覆盖。
+#   不会报警；因此 prod 仍保持 application.yml 里的 true，这里只在本机开发覆盖。
 #   真要严格校验时：把本段临时注释掉再启动，或在 CI 里用 flyway validate 单独跑。
 spring:
   flyway:

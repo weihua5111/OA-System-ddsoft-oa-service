@@ -22,11 +22,11 @@ import java.util.List;
  *   <li>{@code successCount} —— 真正写进库几行；</li>
  *   <li>{@code failCount} —— 没写进去几行。</li>
  * </ul>
- * successCount + failCount = totalCount（**每行都有明确归宿**，
+ * successCount + failCount = totalCount（每行都有明确归宿，
  * 不允许出现「少了几行但没人知道去哪了」）。
  *
  * <p><b>successCount 可能小于预览时的 normalCount</b> ——
- * 预览只做**格式与必填**校验，入库时还会遇到唯一键冲突、外键不存在。
+ * 预览只做格式与必填校验，入库时还会遇到唯一键冲突、外键不存在。
  * 前端文案要说清这一点，不能让用户以为「预览说 98 条正常，怎么只导进去 95 条」。
  */
 @Data

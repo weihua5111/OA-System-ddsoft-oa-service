@@ -156,7 +156,7 @@ public class FileInheritController {
     @DeleteMapping("/clear")
     public R<?>  clearInheritedOnly(@RequestParam Long fileId) {
         try {
-            // ✅ R2-C 审计 C-12：传登录态，Service 内校验文件归属
+            // R2-C 审计 C-12：传登录态，Service 内校验文件归属
             String userId = LoginHelper.getUserIdStr();
             int count = inheritService.clearInheritedOnly(fileId, userId);
             return R.ok(count);

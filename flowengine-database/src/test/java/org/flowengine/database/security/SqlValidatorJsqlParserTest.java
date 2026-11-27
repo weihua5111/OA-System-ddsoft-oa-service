@@ -51,25 +51,25 @@ class SqlValidatorJsqlParserTest {
         }
 
         @Test
-        @DisplayName("🔴 用例2：SELECT ';' FROM t 通过（分号在字符串里，不是语句分隔符）")
+        @DisplayName("用例2：SELECT ';' FROM t 通过（分号在字符串里，不是语句分隔符）")
         void semicolonInsideString_passes() {
             // 这是正则实现的经典误判点：「数分号」必然把字符串里的 ';' 当成分隔符。
             var r = validator.validate("SELECT ';' FROM sys_config", true, true, false);
-            assertTrue(r.passed(), "🔴 字符串字面量里的分号被误判为多语句: " + r.message());
+            assertTrue(r.passed(), "字符串字面量里的分号被误判为多语句: " + r.message());
         }
 
         @Test
-        @DisplayName("🔴 用例4：SELECT 1 -- 注释 通过（旧实现一律拒绝含注释的 SQL）")
+        @DisplayName("用例4：SELECT 1 -- 注释 通过（旧实现一律拒绝含注释的 SQL）")
         void lineComment_passes() {
             var r = validator.validate("SELECT 1 -- 这是注释", true, true, false);
-            assertTrue(r.passed(), "🔴 注释不再导致拒绝（F6.1 核心修复点）: " + r.message());
+            assertTrue(r.passed(), "注释不再导致拒绝（F6.1 核心修复点）: " + r.message());
         }
 
         @Test
         @DisplayName("用例5：SELECT 1 /* 块注释 */ 通过")
         void blockComment_passes() {
             var r = validator.validate("SELECT 1 /* 块注释 */", true, true, false);
-            assertTrue(r.passed(), "🔴 块注释不再导致拒绝: " + r.message());
+            assertTrue(r.passed(), "块注释不再导致拒绝: " + r.message());
         }
 
         @Test
@@ -102,10 +102,10 @@ class SqlValidatorJsqlParserTest {
     class BlockedCases {
 
         @Test
-        @DisplayName("🔴 用例3：SELECT 1; DROP TABLE x 被识别为多语句并拦截")
+        @DisplayName("用例3：SELECT 1; DROP TABLE x 被识别为多语句并拦截")
         void multiStatementWithDrop_blocked() {
             var r = validator.validate("SELECT 1; DROP TABLE x", true, true, false);
-            assertFalse(r.passed(), "🔴 多语句含 DROP 必须被拦截");
+            assertFalse(r.passed(), "多语句含 DROP 必须被拦截");
             assertTrue(r.message().contains("多语句"), r.message());
         }
 
@@ -113,14 +113,14 @@ class SqlValidatorJsqlParserTest {
         @DisplayName("用例6：DROP TABLE x 被拦截")
         void dropTable_blocked() {
             var r = validator.validate("DROP TABLE x", true, true, false);
-            assertFalse(r.passed(), "🔴 DROP TABLE 必须被拦截");
+            assertFalse(r.passed(), "DROP TABLE 必须被拦截");
         }
 
         @Test
         @DisplayName("用例7：TRUNCATE x 被拦截")
         void truncate_blocked() {
             assertFalse(validator.validate("TRUNCATE x", true, true, false).passed(),
-                    "🔴 TRUNCATE 必须被拦截");
+                    "TRUNCATE 必须被拦截");
             assertFalse(validator.validate("TRUNCATE TABLE x", true, true, false).passed());
         }
 
@@ -132,15 +132,15 @@ class SqlValidatorJsqlParserTest {
                 "TRUNCATE TABLE sys_menu",
                 "ALTER TABLE sys_config DROP COLUMN config_value",
                 "ALTER TABLE ONLY sys_config DROP CONSTRAINT pk_config"})
-        @DisplayName("🔴 各类破坏性 DDL 都被拦截（按 AST 判定，不是正则扫关键字）")
+        @DisplayName("各类破坏性 DDL 都被拦截（按 AST 判定，不是正则扫关键字）")
         void destructiveDdl_blocked(String sql) {
             var r = validator.validate(sql, true, true, false);
-            assertFalse(r.passed(), "🔴 「" + sql + "」必须被拦截");
+            assertFalse(r.passed(), "「" + sql + "」必须被拦截");
             assertTrue(r.message().contains("破坏性DDL"), "应提示破坏性 DDL: " + r.message());
         }
 
         @Test
-        @DisplayName("🔴 用例10：注释里的 DROP 不构成威胁（且不会被当成语句执行）")
+        @DisplayName("用例10：注释里的 DROP 不构成威胁（且不会被当成语句执行）")
         void dropInsideComment_isNoop() {
             // 语义说明：注释内容不是语句，所以既不该被误判为「含 DROP 语句」而拒绝正常查询，
             // 也不会被执行。这比「一律拒绝含注释的 SQL」更准确 ——
@@ -160,7 +160,7 @@ class SqlValidatorJsqlParserTest {
     class SyntaxErrorCases {
 
         /**
-     * 🔴 用例8：语法错误时明确报错，且错误信息含位置信息。
+     * 用例8：语法错误时明确报错，且错误信息含位置信息。
          *
          * <p>只断言 {@code validateReadOnly}：它是「不能确认安全就不放行」的入口。
          * {@code validate()} 在解析失败时走<b>正则兜底</b>（为兼容解析器不认识的方言），
@@ -168,21 +168,21 @@ class SqlValidatorJsqlParserTest {
          * 与「兼容未知方言」的设计意图冲突。</p>
          */
         @Test
-        @DisplayName("🔴 用例8：语法错误时明确报错，且错误信息含位置信息")
+        @DisplayName("用例8：语法错误时明确报错，且错误信息含位置信息")
         void syntaxError_reported() {
             var ro = validator.validateReadOnly("SELCT 1");
             assertFalse(ro.passed(), "语法错误在只读模式必须被拒绝");
             // 报错必须让用户知道「哪一行出错了」，而不是一句「SQL 非法」
             assertTrue(ro.message().contains("line") || ro.message().contains("SELCT"),
-                    "🔴 错误信息应含位置或出错 token，实际: " + ro.message());
+                    "错误信息应含位置或出错 token，实际: " + ro.message());
         }
 
         @Test
-        @DisplayName("🔴 解析失败不放行（fail-closed）")
+        @DisplayName("解析失败不放行（fail-closed）")
         void parseFailure_notAllowed() {
             // 只读入口没有任何「宽松」的余地：解析不了就不能确认它是安全的
             var ro = validator.validateReadOnly("THIS IS NOT SQL AT ALL ((");
-            assertFalse(ro.passed(), "🔴 解析失败的语句在只读模式必须被拒绝");
+            assertFalse(ro.passed(), "解析失败的语句在只读模式必须被拒绝");
         }
     }
 
@@ -199,7 +199,7 @@ class SqlValidatorJsqlParserTest {
                 "WITH t AS (SELECT 1 AS x) SELECT * FROM t"})
         @DisplayName("只读模式放行查询（含 CTE）")
         void readOnly_allowsQuery(String sql) {
-            // ⚠️ CTE 查询以 WITH 开头。旧实现用 startsWith("SELECT") 判定，
+            // CTE 查询以 WITH 开头。旧实现用 startsWith("SELECT") 判定，
             // 会把 WITH ... SELECT 误判成「非查询」而拒绝。
             var r = validator.validateReadOnly(sql);
             assertTrue(r.passed(), "「" + sql + "」在只读模式应通过: " + r.message());
@@ -213,17 +213,17 @@ class SqlValidatorJsqlParserTest {
                 "DROP TABLE sys_config",
                 "TRUNCATE sys_config",
                 "CREATE TABLE t (id INT)"})
-        @DisplayName("🔴 只读模式拒绝一切写操作")
+        @DisplayName("只读模式拒绝一切写操作")
         void readOnly_rejectsWrites(String sql) {
             var r = validator.validateReadOnly(sql);
-            assertFalse(r.passed(), "🔴 只读模式必须拒绝「" + sql + "」");
+            assertFalse(r.passed(), "只读模式必须拒绝「" + sql + "」");
         }
 
         @Test
-        @DisplayName("🔴 只读模式拒绝「先查后删」的多语句伪装")
+        @DisplayName("只读模式拒绝「先查后删」的多语句伪装")
         void readOnly_rejectsSmuggledStatement() {
             var r = validator.validateReadOnly("SELECT 1; DROP TABLE sys_config");
-            assertFalse(r.passed(), "🔴 只读模式的多语句伪装必须被识破");
+            assertFalse(r.passed(), "只读模式的多语句伪装必须被识破");
         }
     }
 
@@ -250,19 +250,19 @@ class SqlValidatorJsqlParserTest {
         }
 
         @Test
-        @DisplayName("🔴 CTE 里的 INSERT 被正确识别为 DML（关键字正则会判错）")
+        @DisplayName("CTE 里的 INSERT 被正确识别为 DML（关键字正则会判错）")
         void cteWithInsert_classifiedAsDml() {
             var r = validator.validate("WITH t AS (INSERT INTO log VALUES (1) RETURNING *) SELECT * FROM t",
                     false, true, false);
-            assertFalse(r.passed(), "🔴 WITH 开头不代表是查询，内层 INSERT 仍应被识别为 DML");
+            assertFalse(r.passed(), "WITH 开头不代表是查询，内层 INSERT 仍应被识别为 DML");
         }
 
         @Test
-        @DisplayName("🔴 ALTER TABLE ADD COLUMN 不是破坏性操作，应放行")
+        @DisplayName("ALTER TABLE ADD COLUMN 不是破坏性操作，应放行")
         void alterAddColumn_isNotDestructive() {
             var r = validator.validate("ALTER TABLE sys_config ADD COLUMN remark VARCHAR(255)",
                     true, true, false);
-            assertTrue(r.passed(), "🔴 加列不是破坏性操作，不该被误拒: " + r.message());
+            assertTrue(r.passed(), "加列不是破坏性操作，不该被误拒: " + r.message());
         }
     }
 

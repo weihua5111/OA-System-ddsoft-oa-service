@@ -109,7 +109,7 @@ class OkrDataScopeResolverTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 超管：显式放行全量（台账/验收口径）")
+        @DisplayName("超管：显式放行全量（台账/验收口径）")
         void superAdminShouldSeeAll() {
             asSuperAdmin();
 
@@ -121,7 +121,7 @@ class OkrDataScopeResolverTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 放行只认超管：拿不到部门不等于全量（禁止 fail-open 兜底）")
+        @DisplayName("放行只认超管：拿不到部门不等于全量（禁止 fail-open 兜底）")
         void missingDeptMustDenyNotAllow() {
             loginHelper.when(LoginHelper::isSuperAdmin).thenReturn(false);
             loginHelper.when(LoginHelper::getUserId).thenReturn(NORMAL_USER_ID);
@@ -136,7 +136,7 @@ class OkrDataScopeResolverTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 无登录上下文：按最严处理，查不到数据而不是查到全部")
+        @DisplayName("无登录上下文：按最严处理，查不到数据而不是查到全部")
         void noSessionMustDenyNotAllow() {
             withoutLoginContext();
 
@@ -175,7 +175,7 @@ class OkrDataScopeResolverTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 超管走 SELF 仍按本人收窄（「我的目标」与权限无关）")
+        @DisplayName("超管走 SELF 仍按本人收窄（「我的目标」与权限无关）")
         void selfScopeShouldNotExpandForSuperAdmin() {
             asSuperAdmin();
 
@@ -198,7 +198,7 @@ class OkrDataScopeResolverTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 无登录上下文走 SELF：userId 为空即 deniesAll")
+        @DisplayName("无登录上下文走 SELF：userId 为空即 deniesAll")
         void selfScopeWithoutSessionShouldDeny() {
             withoutLoginContext();
 

@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p><b>背景</b>：workflow 模块的对外接口历史上普遍带一个名为 {@code me} 的查询/请求参数，
  * 用法是 {@code if (me == null || me.isBlank()) me = ...;}，即「前端传了就用前端的，
- * 没传才取登录态」。这等于把**操作人身份交给了客户端**：
+ * 没传才取登录态」。这等于把操作人身份交给了客户端：
  * 攻击者对任意 {@code taskId} 传 {@code me=<真实审批人ID>}，即可冒充该审批人通过办理人校验，
  * 并在 {@code fe_wf_opinion} / {@code fe_wf_operate_log} 里留下合法审批人的姓名与 ID，审计链被污染。
  *

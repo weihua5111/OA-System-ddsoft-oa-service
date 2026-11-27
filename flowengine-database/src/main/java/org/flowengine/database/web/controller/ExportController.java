@@ -51,7 +51,7 @@ public class ExportController {
     private final org.flowengine.database.security.SqlValidator sqlValidator;
 
     // 20261013-chenweihua: 流式导出引擎（F7.1）。
-    // 🔴 原实现走 executeQuery 全量加载，导出 10 万行直接 OOM；
+    // 原实现走 executeQuery 全量加载，导出 10 万行直接 OOM；
     //    实测旧实现在 256MB 堆下OutOfMemoryError。
     private final org.flowengine.database.service.impl.StreamingExportService streamingExportService;
 
@@ -123,7 +123,7 @@ public class ExportController {
     /**
      * 导出 CSV（流式，F7.1）。
      *
-     * <p>🔴 20261013-chenweihua：改用 {@code StreamingExportService}。
+     * <p>20261013-chenweihua：改用 {@code StreamingExportService}。
      * 原实现走 {@code executeQuery(...)}，它把结果集<b>先全量装进 List</b> 再写响应，
      * 实测 10 万行（TEXT 2000 字符 + JSONB）在 256MB 堆下直接
      * {@code OutOfMemoryError} —— 不是「慢」，是整个后端进程挂掉。</p>
@@ -142,7 +142,7 @@ public class ExportController {
                     "attachment;filename=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8));
             response.setCharacterEncoding("UTF-8");
 
-            // 🔴 先写响应头再执行导出：导出失败时前端已经收到 200，
+            // 先写响应头再执行导出：导出失败时前端已经收到 200，
             //    但这优于「先跑完导出再写头」—— 后者会让大结果集在
             //    出错时全部白跑一遍。
             response.getOutputStream().flush();
@@ -163,7 +163,7 @@ public class ExportController {
     /**
      * 20261013-chenweihua: 导出失败时把错误写成纯文本。
      *
-     * <p>⚠️ 此时响应可能已经提交了 JSON 头，再写 JSON 会让客户端解析失败，
+     * <p>此时响应可能已经提交了 JSON 头，再写 JSON 会让客户端解析失败，
      * 所以统一写纯文本 —— 前端读 text 即可，不依赖 JSON。</p>
      */
     private void writePlainError(HttpServletResponse response, String message) {
@@ -211,7 +211,7 @@ public class ExportController {
     /**
      * CSV 导入。
      *
-     * <p>🔴 返回<b>成功数 + 失败数 + 失败行明细</b>，前端必须展示失败报告 ——
+     * <p>返回<b>成功数 + 失败数 + 失败行明细</b>，前端必须展示失败报告 ——
      * 只回一个「导入完成」会让用户以为全部成功，实际有行被跳过了。</p>
      */
     @SaCheckPermission("database:import:csv")
@@ -240,7 +240,7 @@ public class ExportController {
     /**
      * 查询连接池健康指标。
      *
-     * <p>🔴 与 {@code /database/conn/list} <b>分开</b>而不是合并：
+     * <p>与 {@code /database/conn/list} <b>分开</b>而不是合并：
      * MXBean 取的是运行时状态，放在列表接口里会让每次打开列表都去读
      * 连接池内部状态；分开后列表页可按需拉取，权限也能独立控制。</p>
      */

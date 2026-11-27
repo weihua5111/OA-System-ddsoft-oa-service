@@ -37,7 +37,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
         log.info("[WebMvcConfig] 配置静态资源映射，basePath={}", basePath);
 
         // 文件资源都实际落在 {basePath}/{module}/... 下，所以每个模块都要映射到各自目录。
-        // 20261115-chenweihua：P0-05 已知风险接受（用户拍板暂缓）——filemanager 静态路径免登录直取，
+        // 20261115-chenweihua：P0-05 已知风险接受（已确认暂缓）——filemanager 静态路径免登录直取，
         // 知道 UUID 可绕过单文件 ACL，UUID 不可枚举是当前唯一屏障。不能直接加登录校验：
         // 本项目 token 只走 header 不走 cookie，studio/菜单/IM 的 <img> 静态预览会大面积白图。
         // 彻底修复（签名 URL 或私有文件迁出静态目录）属跨模块重大重构，单独立项。

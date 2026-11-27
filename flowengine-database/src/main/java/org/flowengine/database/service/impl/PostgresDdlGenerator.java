@@ -19,13 +19,13 @@ import java.util.Map;
  * 而本项目主库就是 PostgreSQL ⇒ <b>PG 用户拿不到任何 DDL</b>，
  * 「查看建表语句」按钮在主库上是个死功能。</p>
  *
- * <h2>🔴 为什么不用 {@code pg_get_tabledef}</h2>
+ * <h2>为什么不用 {@code pg_get_tabledef}</h2>
  * <p>那是 PG 扩展（pg_tabledef），<b>不一定安装</b>。本类只查
  * {@code information_schema}（SQL 标准，PG 9.3+ 必然支持）与
  * {@code pg_catalog} 内置视图。</p>
  *
  * <h2>类型还原（最容易写错的地方）</h2>
- * <p>🔴 关键：<b>不要手工拼 {@code data_type + character_maximum_length}</b>。
+ * <p>关键：<b>不要手工拼 {@code data_type + character_maximum_length}</b>。
  * PG 的 {@code information_schema.columns.data_type} 给出的是
  * {@code character varying} 而不是 {@code varchar}，长度在另一个字段，
  * {@code numeric(18,4)} 的精度又在另外两个字段 —— 拼起来必然错。
@@ -53,7 +53,7 @@ public class PostgresDdlGenerator {
     public String generate(JdbcTemplate jdbc, String schema, String table) {
         String sch = (schema == null || schema.isBlank()) ? DEFAULT_SCHEMA : schema;
 
-        // 🔴 表名直接进系统目录查询：这里必须是可信输入。
+        // 表名直接进系统目录查询：这里必须是可信输入。
         //    调用方（Controller）已用 IdentifierValidator 校验过；
         //    且 information_schema 查询本身是参数化的，不构成注入面。
         List<Map<String, Object>> tableRows = jdbc.queryForList(
@@ -69,7 +69,7 @@ public class PostgresDdlGenerator {
 
         StringBuilder ddl = new StringBuilder();
 
-        //🔴 序列必须<b>先于</b>建表语句输出。
+        //序列必须<b>先于</b>建表语句输出。
         // 实测：pg_get_expr 会把自增列的默认值渲染成
         //   nextval('fe_frm_field_meta_id_seq'::regclass)
         // 若只输出 CREATE TABLE，生成的 DDL 里引用了一个从未被创建的序列，
@@ -136,7 +136,7 @@ public class PostgresDdlGenerator {
     }
 
     private List<ColumnMeta> queryColumns(JdbcTemplate jdbc, String schema, String table) {
-        //🔴 用 format_type 而不是 information_schema 的 data_type 字段：
+        //用 format_type 而不是 information_schema 的 data_type 字段：
         //    后者对 varchar 只给 "character varying"，长度与精度分散在多个字段，
         //    手工拼接极易漏（numeric 的 precision/scale 就在另外两个字段）。
         String sql = "SELECT a.attname AS name, "
@@ -166,15 +166,15 @@ public class PostgresDdlGenerator {
     }
 
     private List<String> queryConstraints(JdbcTemplate jdbc, String schema, String table) {
-        // 🔴 用 pg_get_constraintdef 而不是自己拼：它输出的是 PG 认定的规范写法，
+        // 用 pg_get_constraintdef 而不是自己拼：它输出的是 PG 认定的规范写法，
         //    对复合主键、外键的列顺序、ON DELETE 动作都能正确还原。
         //
-        // 🔴 20261014-chenweihua 修复：**必须排除 contype='n'（NOT NULL 约束）**。
-        //    pg_get_constraintdef 对 NOT NULL 返回的是 `NOT NULL id` —— 这是**列约束**的写法，
-        //    而这里把它当**表级约束**拼进 CREATE TABLE 的约束行 ⇒ 生成
+        // 20261014-chenweihua 修复：必须排除 contype='n'（NOT NULL 约束）。
+        //    pg_get_constraintdef 对 NOT NULL 返回的是 NOT NULL id —— 这是列约束的写法，
+        //    而这里把它当表级约束拼进 CREATE TABLE 的约束行 ⇒ 生成
         //        CREATE TABLE t ("id" bigint NOT NULL, ..., NOT NULL id, PRIMARY KEY (id));
         //    语法非法，整段 DDL 无法回放（只能看不能执行）。
-        //    而 NOT NULL 已由 renderColumn 在列定义内联输出（`"id" bigint NOT NULL`），
+        //    而 NOT NULL 已由 renderColumn 在列定义内联输出（"id" bigint NOT NULL），
         //    再输出一次本就是重复；排除后 DDL 才既正确又不冗余。
         String sql = "SELECT pg_get_constraintdef(c.oid) AS def "
                 + "FROM pg_constraint c "
@@ -194,7 +194,7 @@ public class PostgresDdlGenerator {
     }
 
     private List<String> queryIndexes(JdbcTemplate jdbc, String schema, String table) {
-        // ⚠️ 排除主键索引：pg_get_indexdef 会把它输出成
+        // 排除主键索引：pg_get_indexdef 会把它输出成
         //    "CREATE UNIQUE INDEX xxx ON t USING btree (...)"，
         //    而主键已在 CREATE TABLE 里以约束形式出现，重复输出会让生成的 DDL 无法执行。
         String sql = "SELECT indexdef FROM pg_indexes "
@@ -208,7 +208,7 @@ public class PostgresDdlGenerator {
         for (Map<String, Object> row : rows) {
             Object def = row.get("indexdef");
             if (def != null) {
-                // 🔴 去掉表名上的 schema 限定，让生成的 DDL 与 CREATE TABLE 保持一致。
+                // 去掉表名上的 schema 限定，让生成的 DDL 与 CREATE TABLE 保持一致。
                 // 实测 pg_get_indexdef 的输出是：
                 //     CREATE INDEX idx_x ON public.fe_frm_field_meta USING btree (f_a)
                 // 索引名本身不带 schema（CREATE INDEX 会把索引建在被索引表所在的 schema），
@@ -243,7 +243,7 @@ public class PostgresDdlGenerator {
     /**
      * 20261013-chenweihua: 取该表<b>独占拥有</b>的序列（serial / bigserial 列）。
      *
-     * <p>🔴 只取 {@code dep.d} 为 true 的序列：那是真正「属于这张表」的序列
+     * <p>只取 {@code dep.d} 为 true 的序列：那是真正「属于这张表」的序列
      * （由 {@code serial} / {@code bigserial} 自动创建并被该表依赖）。
      * 若把 schema 下所有序列都捞进来，会生成一堆与本表无关的 CREATE SEQUENCE，
      * 而且这些序列名在目标库里很可能已存在，执行直接失败。</p>
@@ -286,7 +286,7 @@ public class PostgresDdlGenerator {
     }
 
     /**
-     * 🔴 标识符转义：内部出现的双引号翻倍。
+     * 标识符转义：内部出现的双引号翻倍。
      *
      * <p>不加引号时 PG 会把大写标识符折叠成小写，导致生成的 DDL
      * 建出来的表/列名与原表不一致（对 {@code fe_frm_*} 这类小写表无影响，

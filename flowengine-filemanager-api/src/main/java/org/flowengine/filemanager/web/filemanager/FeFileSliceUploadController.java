@@ -36,7 +36,7 @@ public class FeFileSliceUploadController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：初始化分片上传
+     * 20260604-100%对齐：初始化分片上传
      * 使用 FeSliceUploadService 进行初始化，数据保存在Redis
      * j系统路径：/fe/file/slice/init
      */
@@ -44,7 +44,7 @@ public class FeFileSliceUploadController {
     public R<FeSliceUploadService.SliceInitResult> initUpload(@RequestBody FeFileSliceInitDTO dto) {
         try {
             String userId = LoginHelper.getUserIdStr();
-            // ✅ 20260604-已对齐：使用 FeSliceUploadService 进行初始化，保持与 merge 一致
+            // 20260604-已对齐：使用 FeSliceUploadService 进行初始化，保持与 merge 一致
             FeSliceUploadService.SliceInitResult result = sliceUploadService.initSliceUpload(
                 dto.getFileName(),
                 dto.getFileSize(),
@@ -63,7 +63,7 @@ public class FeFileSliceUploadController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：秒传验证接口
+     * 20260604-100%对齐：秒传验证接口
      * 通过MD5判断文件是否已存在，实现秒传功能
      * j系统路径：/fe/file/slice/quick-upload/check
      */
@@ -145,7 +145,7 @@ public class FeFileSliceUploadController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：合并分片
+     * 20260604-100%对齐：合并分片
      * 返回 {id, filePath} 结构与前端保持一致
      */
     @PostMapping("/merge")
@@ -154,7 +154,7 @@ public class FeFileSliceUploadController {
         try {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
-            // ✅ 20260604-已对齐：使用 FeSliceUploadService 进行合并，返回完整结果
+            // 20260604-已对齐：使用 FeSliceUploadService 进行合并，返回完整结果
             FeSliceUploadService.MergeResult result = sliceUploadService.mergeSlices(uploadId, parentId, userId);
             if (!result.success) {
                 return R.fail(result.message);

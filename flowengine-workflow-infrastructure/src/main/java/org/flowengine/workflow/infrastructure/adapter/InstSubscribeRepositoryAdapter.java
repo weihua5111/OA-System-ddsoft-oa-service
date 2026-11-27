@@ -74,7 +74,7 @@ public class InstSubscribeRepositoryAdapter implements InstSubscribeRepository {
 
     /**
      * 20261015-P1-7a：等价转发 MyBatis-Plus BaseMapper.selectById。
-     * 注意此处**不过滤 del_flag** —— 与原 Controller 行为一致，
+     * 注意此处不过滤 del_flag —— 与原 Controller 行为一致，
      * 「是否已软删除」由应用层拿到对象后自行判断。
      */
     @Override

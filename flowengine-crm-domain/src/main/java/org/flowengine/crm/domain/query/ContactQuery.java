@@ -18,9 +18,9 @@ import java.time.LocalDateTime;
  * 原型《联系人列表》的主筛选行是「关键词 / 最后跟进 / 联系人生日 / 角色 / 最后联系」，
  * 高级搜索是「联系人分类 / 归属人员 / 创建时间」。
  * 此前前端把这些参数都发过来了，但 Query 里没有对应字段 ——
- * Spring 绑定不上就**静默忽略**，用户点了筛选看着像「没反应」。
+ * Spring 绑定不上就静默忽略，用户点了筛选看着像「没反应」。
  * 补齐后：角色 → role、生日 → birthdayStart/End、最后联系 → lastContactStart/End、
- * 最后跟进 → lastFollowupStart/End（筛的是**所属客户**的最后跟进时间）。
+ * 最后跟进 → lastFollowupStart/End（筛的是所属客户的最后跟进时间）。
  *
  * <p><b>日期参数的时间格式</b>：前端统一发 {@code yyyy-MM-dd HH:mm:ss}
  * （见 oa-web 的 date-range.ts），而 Spring 默认只用 ISO 解析 LocalDateTime（要带 T），
@@ -69,7 +69,7 @@ public class ContactQuery {
 
     /**
      * 所属客户最后跟进时间下界（含）。
-     * 筛的是**所属客户**的最后跟进时间，不是联系人自己的动作流水。
+     * 筛的是所属客户的最后跟进时间，不是联系人自己的动作流水。
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lastFollowupStart;

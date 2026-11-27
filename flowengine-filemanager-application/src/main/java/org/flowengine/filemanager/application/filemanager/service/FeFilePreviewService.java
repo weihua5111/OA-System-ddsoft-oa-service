@@ -60,7 +60,7 @@ public class FeFilePreviewService {
      *
      * <p>20261019-安全加固（SEC-06-01）：<b>订正上方注释里一处不成立的描述</b>。
      * 原注释称「缺密钥最多让预览校验一直失败退回下载分支」——那只在配置为<b>空值</b>时成立，
-     * 而此处兜底值非空，`verifySign` / `getPreviewFile` 里的 `isBlank` 分支<b>永远不会触发</b>。
+     * 而此处兜底值非空，verifySign / getPreviewFile 里的 isBlank 分支<b>永远不会触发</b>。
      * 实际情况是：兜底值是一个<b>写在源码里、人人可读</b>的固定字符串，
      * 任何拿到本仓库的人都能用它 HMAC 出任意 fileId 的合法预览/下载签名。
      *
@@ -80,7 +80,7 @@ public class FeFilePreviewService {
      * 20261019-安全加固（SEC-06-01）：启动时若仍在用源码里的公开兜底密钥，打醒目 WARN。
      *
      * <p>为什么必须告警：这个密钥直接参与 HMAC 签名与验签（见 {@link #generatePreviewToken} /
-     * {@link #getPreviewFile}），是**已确认被鉴权链路消费**的凭据，不是摆设。
+     * {@link #getPreviewFile}），是已确认被鉴权链路消费的凭据，不是摆设。
      * 兜底值是仓库里的公开常量 ⇒ 能读到源码就能伪造任意 fileId 的合法签名，
      * 从而以「免登录下载」路径取到本应受控的文件。
      *

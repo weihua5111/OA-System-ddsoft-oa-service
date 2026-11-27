@@ -82,7 +82,7 @@ public interface FeFileRecordMapper {
     List<FeFileRecordPO> selectByFolderIdAndType(@Param("fileId") Long fileId, @Param("logType") Integer logType);
 
     /**
-     * ✅ 20260604-已对齐：根据文件夹ID和类型查询日志（分页）
+     * 20260604-已对齐：根据文件夹ID和类型查询日志（分页）
      */
     @Select("<script>" +
             "SELECT * FROM fe_file_record WHERE file_parent_id = #{fileId} AND del_flag = '0' " +
@@ -93,7 +93,7 @@ public interface FeFileRecordMapper {
                                                       @Param("offset") int offset, @Param("limit") int limit);
 
     /**
-     * ✅ 20260604-已对齐：统计文件夹日志数量
+     * 20260604-已对齐：统计文件夹日志数量
      */
     @Select("<script>" +
             "SELECT COUNT(*) FROM fe_file_record WHERE file_parent_id = #{fileId} AND del_flag = '0' " +
@@ -112,7 +112,7 @@ public interface FeFileRecordMapper {
     List<FeFileRecordPO> selectRootLogs(@Param("logType") Integer logType);
 
     /**
-     * ✅ 20260604-已对齐：查询根目录日志（分页）
+     * 20260604-已对齐：查询根目录日志（分页）
      */
     @Select("<script>" +
             "SELECT * FROM fe_file_record WHERE file_parent_id IS NULL AND del_flag = '0' " +
@@ -123,7 +123,7 @@ public interface FeFileRecordMapper {
                                             @Param("offset") int offset, @Param("limit") int limit);
 
     /**
-     * ✅ 20260604-已对齐：统计根目录日志数量
+     * 20260604-已对齐：统计根目录日志数量
      */
     @Select("<script>" +
             "SELECT COUNT(*) FROM fe_file_record WHERE file_parent_id IS NULL AND del_flag = '0' " +
@@ -132,7 +132,7 @@ public interface FeFileRecordMapper {
     long countRootLogs(@Param("logType") Integer logType);
 
     /**
-     * ✅ 20260604-已对齐：按类型统计根目录日志数量
+     * 20260604-已对齐：按类型统计根目录日志数量
      */
     @Select("<script>" +
             "SELECT COUNT(*) FROM fe_file_record WHERE file_parent_id IS NULL AND del_flag = '0' " +

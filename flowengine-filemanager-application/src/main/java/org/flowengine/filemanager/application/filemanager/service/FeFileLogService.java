@@ -115,7 +115,7 @@ public class FeFileLogService {
         FileRecord fileRecord = convertMapToFileRecord(record);
         recordRepository.save(fileRecord);
 
-        // ✅ 20260910-完善：更新文件最后操作时间
+        // 20260910-完善：更新文件最后操作时间
         fileLibrary.setUpdateBy(userId);
         fileLibrary.setUpdateTime(LocalDateTime.now());
         fileManagerRepository.update(fileLibrary);
@@ -190,7 +190,7 @@ public class FeFileLogService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取文件日志（简化版，用于Admin Controller）
+     * 20260604-100%对齐：获取文件日志（简化版，用于Admin Controller）
      * 支持按日志类型过滤
      *
      * @param fileId   文件ID
@@ -200,13 +200,13 @@ public class FeFileLogService {
      * @param pageSize 每页条数（默认100，与j系统一致）
      */
     public List<Map<String, Object>> findFileLogs(Long fileId, String userId, Integer logType, int pageNo, int pageSize) {
-        // ✅ 20260604-100%对齐：使用带类型过滤的查询
+        // 20260604-100%对齐：使用带类型过滤的查询
         int offset = (pageNo - 1) * pageSize;
         return recordRepository.selectPage(fileId, logType, offset, pageSize);
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取文件夹日志（简化版，用于Admin Controller）
+     * 20260604-100%对齐：获取文件夹日志（简化版，用于Admin Controller）
      * 支持按日志类型过滤，并填充目标文件名
      *
      * @param fileId   文件夹ID
@@ -214,24 +214,24 @@ public class FeFileLogService {
      * @param userId   当前用户ID
      */
     public List<Map<String, Object>> findFolderLogs(Long fileId, Integer logType, String userId) {
-        // ✅ 20260604-100%对齐：传递type参数进行过滤，并填充目标文件名
+        // 20260604-100%对齐：传递type参数进行过滤，并填充目标文件名
         List<Map<String, Object>> logs = recordRepository.selectByFolderIdAndType(fileId, logType);
-        // ✅ 20260604-100%对齐：填充目标文件名称
+        // 20260604-100%对齐：填充目标文件名称
         fillFileShowName(logs);
         return logs;
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取根目录日志（简化版，用于Admin Controller）
+     * 20260604-100%对齐：获取根目录日志（简化版，用于Admin Controller）
      * 支持按日志类型过滤
      *
      * @param logType 日志类型（可选，与j系统一致）
      * @param userId  当前用户ID
      */
     public List<Map<String, Object>> findRootLogs(Integer logType, String userId) {
-        // ✅ 20260604-100%对齐：查询根目录日志（file_parent_id为null），并填充目标文件名
+        // 20260604-100%对齐：查询根目录日志（file_parent_id为null），并填充目标文件名
         List<Map<String, Object>> logs = recordRepository.selectRootLogs(logType);
-        // ✅ 20260604-100%对齐：填充目标文件名称
+        // 20260604-100%对齐：填充目标文件名称
         fillFileShowName(logs);
         return logs;
     }
@@ -299,7 +299,7 @@ public class FeFileLogService {
         recordRepository.save(fileRecord);
         log.info("记录下载日志成功: fileId={}, userId={}", fileId, userId);
 
-        // ✅ 20261002-陈伟华：下载URL对齐前端唯一真实下载端点（P1-7 修复）。
+        // 20261002-陈伟华：下载URL对齐前端唯一真实下载端点（P1-7 修复）。
         // 原逻辑按 fileHref 拼 /fe/file/download{...}，后端无对应路由（admin 仅有
         // /fe/file/download/{id} 假下载），属死链；统一返回真实端点
         // /fe/file-manager/download/byId/{fileId}（FeFileManagerController 提供）。
@@ -325,10 +325,10 @@ public class FeFileLogService {
         return result;
     }
 
-    // ==================== ✅ 20260604-已对齐：文件夹日志查询 ====================
+    // ==================== 20260604-已对齐：文件夹日志查询 ====================
 
     /**
-     * ✅ 20260604-已对齐：获取文件夹日志（分页，包含子文件日志）
+     * 20260604-已对齐：获取文件夹日志（分页，包含子文件日志）
      *
      * @param fileId   文件夹ID（null表示根目录）
      * @param logType  日志类型（可选）
@@ -344,7 +344,7 @@ public class FeFileLogService {
         List<Map<String, Object>> records;
 
         if (fileId == null) {
-            // ✅ 20260604-已对齐：查询根目录日志
+            // 20260604-已对齐：查询根目录日志
             records = recordRepository.selectRootLogsPage(logType, offset, pageSize);
         } else {
             // 检查权限
@@ -368,14 +368,14 @@ public class FeFileLogService {
     }
 
     /**
-     * ✅ 20260604-已对齐：获取根目录日志（分页）
+     * 20260604-已对齐：获取根目录日志（分页）
      */
     public Map<String, Object> getRootLogsPage(Integer logType, String userId, Integer pageNo, Integer pageSize) {
         return getFolderLogsPage(null, logType, userId, pageNo, pageSize);
     }
 
     /**
-     * ✅ 20260604-已对齐：获取根目录日志统计
+     * 20260604-已对齐：获取根目录日志统计
      */
     public Map<String, Object> getRootLogStatistics(LocalDateTime startTime, LocalDateTime endTime) {
         Map<String, Object> stats = new HashMap<>();
@@ -389,14 +389,14 @@ public class FeFileLogService {
     }
 
     /**
-     * ✅ 20260604-已对齐：获取日志类型Map
+     * 20260604-已对齐：获取日志类型Map
      */
     public Map<Integer, String> getLogTypesMap() {
         return LOG_TYPE_MAP;
     }
 
     /**
-     * ✅ 20260604-已对齐：标记日志已读
+     * 20260604-已对齐：标记日志已读
      */
     public void markLogAsRead(Long logId) {
         Map<String, Object> record = recordRepository.selectById(logId);
@@ -409,7 +409,7 @@ public class FeFileLogService {
     }
 
     /**
-     * ✅ 20260604-已对齐：批量标记日志已读
+     * 20260604-已对齐：批量标记日志已读
      */
     public void batchMarkLogAsRead(List<Long> logIds) {
         for (Long logId : logIds) {
@@ -587,7 +587,7 @@ public class FeFileLogService {
         return LOG_TYPE_MAP.getOrDefault(logType, "未知操作");
     }
 
-    // ==================== ✅ 20260604-100%对齐：填充目标文件名 ====================
+    // ==================== 20260604-100%对齐：填充目标文件名 ====================
 
     /**
      * 20260904-填充日志列表的目标文件名

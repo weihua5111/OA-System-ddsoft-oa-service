@@ -291,7 +291,7 @@ public class ScoreApplicationService {
         // 直接乘会得到 0-100 的分而不是 0-1 的分。归一化后 weightedScore 才是分数本身，
         // 各行相加即为周期总分，不必再除一次
         //
-        // ⚠️ 全零权重必须退化为等权：fe_okr_key_result.weight 是 NOT NULL DEFAULT 0，
+        // 全零权重必须退化为等权：fe_okr_key_result.weight 是 NOT NULL DEFAULT 0，
         // 「一个周期里所有 KR 权重都是 0」是真实可达的状态（新建 KR 未填权重）。
         // 直接除以 totalWeight 会抛 ArithmeticException 把整个评分表接口打挂 ——
         // 而这时候最该被看到的就是这张表。退化为等权至少给出一个可解释的分数。

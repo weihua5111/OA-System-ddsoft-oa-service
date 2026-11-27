@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * ✅ 20260604-100%对齐：用户文件记录 Controller
+ * 20260604-100%对齐：用户文件记录 Controller
  * API路径：/admin/file_record/* (避免与 AdminFileManagerController 冲突)
  * 返回结构与j系统完全一致：{rows: [...]}
  */
@@ -35,7 +35,7 @@ public class FeFileUserRecordController {
     // ==================== 最近访问 ====================
 
     /**
-     * ✅ 20260604-100%对齐：获取最近访问文件列表
+     * 20260604-100%对齐：获取最近访问文件列表
      * j系统路径：/admin/file_manager/getFileUserRecently
      * 返回结构：{rows: [...], total: number}
      */
@@ -53,7 +53,7 @@ public class FeFileUserRecordController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：添加最近访问记录
+     * 20260604-100%对齐：添加最近访问记录
      * j系统路径：/admin/file_manager/addFileUserRecently
      * 参数：fileId
      */
@@ -76,7 +76,7 @@ public class FeFileUserRecordController {
     // ==================== 常用文件 ====================
 
     /**
-     * ✅ 20260604-100%对齐：获取常用文件列表
+     * 20260604-100%对齐：获取常用文件列表
      * j系统路径：/admin/file_manager/getFileInCommonUse
      * 返回结构：{rows: [...], total: number}
      */
@@ -94,7 +94,7 @@ public class FeFileUserRecordController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：添加常用文件
+     * 20260604-100%对齐：添加常用文件
      * j系统路径：/admin/file_manager/addFileInCommonUse
      * 参数：fileId, type (type=2 表示常用)
      */
@@ -119,7 +119,7 @@ public class FeFileUserRecordController {
     // ==================== 收藏文件 ====================
 
     /**
-     * ✅ 20260604-100%对齐：获取收藏文件列表
+     * 20260604-100%对齐：获取收藏文件列表
      * j系统路径：/admin/file_manager/getFileInCollect
      * 返回结构：{rows: [...], total: number}
      */
@@ -137,7 +137,7 @@ public class FeFileUserRecordController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：添加收藏文件
+     * 20260604-100%对齐：添加收藏文件
      * j系统路径：/admin/file_manager/addFileInCollect
      * 参数：fileId, type (type=1 表示收藏)
      */
@@ -266,7 +266,7 @@ public class FeFileUserRecordController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取收藏ID列表（用于前端判断是否已收藏）
+     * 20260604-100%对齐：获取收藏ID列表（用于前端判断是否已收藏）
      * 返回收藏文件的ID列表
      */
     @GetMapping("/favorite/ids")
@@ -314,7 +314,7 @@ public class FeFileUserRecordController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取常用文件ID列表（用于前端判断是否已添加到常用）
+     * 20260604-100%对齐：获取常用文件ID列表（用于前端判断是否已添加到常用）
      * 返回常用文件的ID列表
      */
     @GetMapping("/common-use/ids")

@@ -6,7 +6,7 @@ import org.flowengine.crm.domain.enums.ApprovalBizTypeEnum;
 /**
  * 办公申请单字段 → 审批单实体的写入（BP-03）。
  *
- * <p>20261103-chenweihua：**按申请单类型逐类写入** ——
+ * <p>20261103-chenweihua：按申请单类型逐类写入 ——
  * 一张请假单只写请假那几列，出差单只写出差那几列。
  * 不是「把字段组里的 17 个值全拷过去」，那样会出现：
  * 提交一次出差单把之前的请假类型冲掉（值是 null，覆盖掉旧值），

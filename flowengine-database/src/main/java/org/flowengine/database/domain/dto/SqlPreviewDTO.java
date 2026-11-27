@@ -24,7 +24,7 @@ public class SqlPreviewDTO implements Serializable {
     /**
      * 将要执行的 SQL（参数用 {@code $1} 占位）。
      *
-     * <p>🔴 契约：<b>预览与实际执行必须是同一段 SQL 模板</b>。
+     * <p>契约：<b>预览与实际执行必须是同一段 SQL 模板</b>。
      * 如果预览时拼 {@code $1}、执行时拼 {@code ?} 或反之，
      * 用户看到的东西就不是真正会执行的东西 —— 这个功能就失去了意义。
      * 因此两者共用同一段生成逻辑（{@code TableDataServiceImpl.buildUpdateSql}）。</p>

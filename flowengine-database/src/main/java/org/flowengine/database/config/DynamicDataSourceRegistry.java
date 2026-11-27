@@ -88,7 +88,7 @@ public class DynamicDataSourceRegistry {
     }
 
     /**
-     * 20261014-chenweihua: 数据源标识的**唯一**构造入口（FE5.4）。
+     * 20261014-chenweihua: 数据源标识的唯一构造入口（FE5.4）。
      *
      * <p>此前 {@code "db_conn_" + connectionId} 这行拼接散落在 5 个类里
      * （SqlEditor / TableObject / TableData / CsvImport / StreamingExport），
@@ -171,7 +171,7 @@ public class DynamicDataSourceRegistry {
             return metrics;
         }
 
-        // 🔴 这几个值是 Hikari 的权威口径，直接取，不自己推算
+        // 这几个值是 Hikari 的权威口径，直接取，不自己推算
         metrics.put("activeConnections", mxBean.getActiveConnections());
         metrics.put("idleConnections", mxBean.getIdleConnections());
         metrics.put("totalConnections", mxBean.getTotalConnections());
@@ -179,7 +179,7 @@ public class DynamicDataSourceRegistry {
         metrics.put("maxPoolSize", hikariDs.getMaximumPoolSize());
         metrics.put("minimumIdle", hikariDs.getMinimumIdle());
 
-        // 🔴 空闲数为 0 且有人在排队 ⇒ 连接池已打满，后续请求会超时。
+        // 空闲数为 0 且有人在排队 ⇒ 连接池已打满，后续请求会超时。
         //    这是最值得告警的组合，单独给布尔值方便前端直接标红。
         boolean saturated = mxBean.getThreadsAwaitingConnection() > 0
                 && mxBean.getIdleConnections() == 0;

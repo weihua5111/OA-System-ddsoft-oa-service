@@ -923,7 +923,7 @@ public class CustomerApplicationService {
         if (query == null) {
             return;
         }
-        // 20261103-chenweihua（BP-10）：垃圾客户页查的是**共享池**，
+        // 20261103-chenweihua（BP-10）：垃圾客户页查的是共享池，
         // 不做归属收敛 —— 与公海口径一致（公海客户的 owner_id 本就无意义）。
         // 收敛了垃圾池，客户就没人领得走，原型里「领取垃圾客户」这条流入路径直接作废。
         if (Boolean.TRUE.equals(query.getIsTrash())) {
@@ -966,7 +966,7 @@ public class CustomerApplicationService {
      * {@code CrmDataScopeResolver} 注释里已经踩过的坑。</p>
      */
     private void assertScope(FeCrmCustomer customer) {
-        // 20261103-chenweihua（BP-10）：垃圾客户池是**共享池**，与公海一样对所有人可见可操作 ——
+        // 20261103-chenweihua（BP-10）：垃圾客户池是共享池，与公海一样对所有人可见可操作 ——
         // 垃圾客户页查的是全池（applyOwnerScope 对 isTrash 不做归属收敛），
         // 若这里还按归属拦，就会出现「列表里看得到、点进去 403」的口径分裂
         // （这正是 CrmScopeGuard 注释里说的那个坑）。
@@ -1015,7 +1015,7 @@ public class CustomerApplicationService {
      *
      * <p>20261105-chenweihua：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
      * 此前库里没有置顶字段，前端只能如实提示「后端未接入」——
-     * 现在补上：置顶是列表位置标记，**置顶的记录在列表里排最前**（排序口径见迁移 V20261105_01）。
+     * 现在补上：置顶是列表位置标记，置顶的记录在列表里排最前（排序口径见迁移 V20261105_01）。
      *
      * <p>数据范围与该域其它写操作一致：置顶动作与「编辑资料」同样受可见范围约束，
      * 不能改到看不见的记录上。

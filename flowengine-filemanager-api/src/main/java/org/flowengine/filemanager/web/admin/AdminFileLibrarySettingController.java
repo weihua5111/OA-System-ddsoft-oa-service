@@ -28,7 +28,7 @@ public class AdminFileLibrarySettingController {
     // ==================== 文库设置 API (100%对齐j系统) ====================
 
     /**
-     * ✅ 20260604-100%对齐：创建/编辑文库设置
+     * 20260604-100%对齐：创建/编辑文库设置
      * j系统：POST /admin/file_manager/haoFileManagerSetting/add
      */
     @PostMapping("/haoFileManagerSetting/add")
@@ -37,12 +37,12 @@ public class AdminFileLibrarySettingController {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
 
-            // ✅ 20260604-100%对齐：解析j系统14个参数
+            // 20260604-100%对齐：解析j系统14个参数
             String libraryName = (String) params.get("libraryName");
             String description = (String) params.get("description");
             Object libraryIdObj = params.get("haoFileManagerId");
 
-            // ✅ 20260604-100%对齐：扩展参数支持
+            // 20260604-100%对齐：扩展参数支持
             String libraryCategory = (String) params.get("libraryCategory");
             String cover = (String) params.get("cover");
             String title = (String) params.get("title");
@@ -67,11 +67,11 @@ public class AdminFileLibrarySettingController {
             if (tabNum != null) extraSettings.put("tabNum", tabNum);
 
             if (libraryIdObj != null && !"0".equals(String.valueOf(libraryIdObj)) && !"".equals(String.valueOf(libraryIdObj))) {
-                // ✅ 20260604-100%对齐：更新文库（使用 haoFileManagerId）
+                // 20260604-100%对齐：更新文库（使用 haoFileManagerId）
                 Long libraryId = Long.parseLong(String.valueOf(libraryIdObj));
                 libraryService.updateLibrary(libraryId, libraryName, description, userId, extraSettings);
             } else {
-                // ✅ 20260604-100%对齐：创建文库
+                // 20260604-100%对齐：创建文库
                 Long newId = libraryService.createLibrary(libraryName, description, userId, userName, extraSettings);
                 log.info("创建文库成功: id={}, name={}", newId, libraryName);
             }
@@ -84,7 +84,7 @@ public class AdminFileLibrarySettingController {
     }
 
     /**
-     * ✅ 20261002-chenweihua：获取文库列表（分页）
+     * 20261002-chenweihua：获取文库列表（分页）
      * 前端 fetchGetFileLibraryList 调用 GET /admin/file_manager/haoFileManagerSetting/list，
      * 原来后端缺失该端点导致前端文件库管理页列表 404；此处补齐并映射为前端 FileLibraryItem 字段。
      */
@@ -99,7 +99,7 @@ public class AdminFileLibrarySettingController {
                 all = new ArrayList<>();
             }
 
-            // ✅ 20261002-chenweihua：名称模糊过滤（分页前在内存过滤，文库数量级小，避免额外SQL）
+            // 20261002-chenweihua：名称模糊过滤（分页前在内存过滤，文库数量级小，避免额外SQL）
             if (libraryName != null && !libraryName.isBlank()) {
                 String kw = libraryName.trim().toLowerCase();
                 all = all.stream()
@@ -110,7 +110,7 @@ public class AdminFileLibrarySettingController {
                     .collect(java.util.stream.Collectors.toList());
             }
 
-            // ✅ 20261002-chenweihua：内存分页，与前端 pagination 对齐
+            // 20261002-chenweihua：内存分页，与前端 pagination 对齐
             int total = all.size();
             int pageNo = (pageNum == null || pageNum < 1) ? 1 : pageNum;
             int pageSizeNum = (pageSize == null || pageSize < 1) ? 10 : pageSize;
@@ -118,7 +118,7 @@ public class AdminFileLibrarySettingController {
             int to = Math.min(from + pageSizeNum, total);
             List<Map<String, Object>> pageRows = from >= to ? new ArrayList<>() : new ArrayList<>(all.subList(from, to));
 
-            // ✅ 20261002-chenweihua：映射 selectLibraryList 的 Map 到前端 FileLibraryItem 字段
+            // 20261002-chenweihua：映射 selectLibraryList 的 Map 到前端 FileLibraryItem 字段
             // PG 未加引号别名会被折叠为小写（filename/createtime/coverurl），故用兼容取值
             List<Map<String, Object>> rows = new ArrayList<>(pageRows.size());
             for (Map<String, Object> lib : pageRows) {
@@ -148,7 +148,7 @@ public class AdminFileLibrarySettingController {
         }
     }
 
-    /** ✅ 20261002-chenweihua：按候选 key 顺序取第一个非 null 值，兼容 PG 大小写折叠与 snake/camel 两种命名 */
+    /** 20261002-chenweihua：按候选 key 顺序取第一个非 null 值，兼容 PG 大小写折叠与 snake/camel 两种命名 */
     private static Object firstValue(Map<String, Object> map, String... keys) {
         if (map != null) {
             for (String key : keys) {
@@ -162,7 +162,7 @@ public class AdminFileLibrarySettingController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取文库设置
+     * 20260604-100%对齐：获取文库设置
      * j系统：GET /admin/file_manager/haoFileManagerSetting/queryByhaoFileManagerId
      */
     @GetMapping("/haoFileManagerSetting/queryByhaoFileManagerId")
@@ -178,7 +178,7 @@ public class AdminFileLibrarySettingController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取子文件夹列表（栏目）
+     * 20260604-100%对齐：获取子文件夹列表（栏目）
      * j系统：GET /admin/file_manager/getFileChildLevelInfoById
      * 返回：{ rows: [{ id, fileName, fileType, fileHref, ... }] }
      */
@@ -188,7 +188,7 @@ public class AdminFileLibrarySettingController {
             String userId = LoginHelper.getUserIdStr();
             Long libraryId = Long.parseLong(haoFileManagerId);
 
-            // ✅ 20260604-100%对齐：获取栏目列表（dir 类型）
+            // 20260604-100%对齐：获取栏目列表（dir 类型）
             List<Map<String, Object>> dirs = libraryService.findChildDirs(libraryId, userId);
 
             Map<String, Object> result = new HashMap<>();
@@ -203,7 +203,7 @@ public class AdminFileLibrarySettingController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取子文件列表
+     * 20260604-100%对齐：获取子文件列表
      * j系统：GET /admin/file_manager/getFileChildLevelFileInfoById
      * 返回：{ rows: [{ id, fileName, fileType, fileHref, ... }] }
      */
@@ -214,7 +214,7 @@ public class AdminFileLibrarySettingController {
             Long libraryId = Long.parseLong(haoFileManagerId);
             Long colId = columnId != null && !"".equals(columnId) ? Long.parseLong(columnId) : null;
 
-            // ✅ 20260604-100%对齐：获取文件列表（非 dir 类型）
+            // 20260604-100%对齐：获取文件列表（非 dir 类型）
             List<Map<String, Object>> files = libraryService.findChildFiles(libraryId, colId, userId);
 
             Map<String, Object> result = new HashMap<>();
@@ -229,7 +229,7 @@ public class AdminFileLibrarySettingController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：文库文件搜索
+     * 20260604-100%对齐：文库文件搜索
      * j系统：GET /admin/file_manager/seleteFileChildLevelFileInfoByIdAndName
      * 返回：{ rows: [{ id, fileName, fileType, fileHref, ... }] }
      */
@@ -239,7 +239,7 @@ public class AdminFileLibrarySettingController {
             String userId = LoginHelper.getUserIdStr();
             Long libraryId = Long.parseLong(haoFileManagerId);
 
-            // ✅ 20260604-100%对齐：在文库中搜索文件
+            // 20260604-100%对齐：在文库中搜索文件
             List<Map<String, Object>> results = libraryService.searchFilesInLibrary(libraryId, fileName, userId);
 
             Map<String, Object> result = new HashMap<>();
@@ -254,7 +254,7 @@ public class AdminFileLibrarySettingController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取文库完整信息（聚合接口）
+     * 20260604-100%对齐：获取文库完整信息（聚合接口）
      * j系统：POST /admin/file_manager/getLibraryFullInfo
      * 返回：{ dirs: [...], tabFiles: {...}, ...文库配置属性 }
      */
@@ -267,7 +267,7 @@ public class AdminFileLibrarySettingController {
             Object needCoversObj = params.get("needCovers");
 
             if (libraryIdObj == null || "".equals(String.valueOf(libraryIdObj)) || "0".equals(String.valueOf(libraryIdObj))) {
-                // ✅ 20260604-100%对齐：获取所有文库列表
+                // 20260604-100%对齐：获取所有文库列表
                 List<Map<String, Object>> allLibraries = libraryService.getAllLibraryFullInfo(userId);
                 List<Map<String, Object>> dirs = new ArrayList<>();
                 for (Map<String, Object> lib : allLibraries) {
@@ -290,7 +290,7 @@ public class AdminFileLibrarySettingController {
             int tabPageSize = tabPageSizeObj != null ? Integer.parseInt(String.valueOf(tabPageSizeObj)) : 12;
             boolean needCovers = needCoversObj != null && Boolean.TRUE.equals(needCoversObj);
 
-            // ✅ 20260604-100%对齐：获取单个文库完整信息
+            // 20260604-100%对齐：获取单个文库完整信息
             Map<String, Object> fullInfo = libraryService.getLibraryFullInfo(libraryId, userId, tabPageSize, needCovers);
             return R.ok(fullInfo);
         } catch (Exception e) {
@@ -300,7 +300,7 @@ public class AdminFileLibrarySettingController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：删除文库
+     * 20260604-100%对齐：删除文库
      * j系统：DELETE /admin/file_manager/haoFileManagerSetting/{haoFileManagerId}
      */
     @DeleteMapping("/haoFileManagerSetting/{haoFileManagerId}")

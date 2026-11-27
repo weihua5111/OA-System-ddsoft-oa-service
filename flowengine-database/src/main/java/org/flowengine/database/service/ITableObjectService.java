@@ -13,7 +13,7 @@ import java.util.List;
  * <p><b>本模块是单模块扁平结构</b>（{@code org.flowengine.database.service}），
  * 不套 DDD 四层 —— 见总纲事实 #1。</p>
  *
- * <h2>🔴 所有实现方法都必须遵守的三条硬约束</h2>
+ * <h2>所有实现方法都必须遵守的三条硬约束</h2>
  * <ol>
  *   <li><b>方法第一行</b>调用 {@code DynamicTableGuard.assertNotDynamicFormTable}，
  *       拦下对动态表单物理表的结构操作</li>
@@ -27,7 +27,7 @@ import java.util.List;
 public interface ITableObjectService {
 
     /**
-     * 🔴 20261013-chenweihua: 确认当前操作没有被动态表单表保护规则拦截。
+     * 20261013-chenweihua: 确认当前操作没有被动态表单表保护规则拦截。
      *
      * <p>抽成接口方法而不是让每个实现各自调用，是为了让「保护是否生效」
      * 有一条<b>可单测的公开契约</b>：测试直接调它验证双向放行/拦截，

@@ -18,7 +18,7 @@
 --   默认取 dept_sub：与既有数据权限口径（本部门及下级）同形，存量目标不会因为多出
 --   这一列而改变可见人群；判定逻辑见 ObjectiveApplicationService#readableBy。
 --
---   ⚠️ 与 is_public 的关系：迁移时把存量 is_public='1' 的行标成 public_wall，
+--   与 is_public 的关系：迁移时把存量 is_public='1' 的行标成 public_wall，
 --   让两列在落地时刻自洽。此后服务层按 visibility 反推 is_public
 --   （public_wall→'1'，其余→'0'），避免出现「档位不是 public_wall 却挂在墙上」
 --   这种公开墙列表与详情页口径打架的数据。

@@ -78,7 +78,7 @@ public class DingTalkAlertNotifier implements AlertNotifier {
 
     private DingTalkRequest buildRequest(AlertNotification notification) {
         StringBuilder content = new StringBuilder();
-        content.append("### 🛑 FlowEngine 慢查询告警\n\n");
+        content.append("### FlowEngine 慢查询告警\n\n");
         content.append("> **告警级别**: ").append(notification.getLevel().name()).append("\n\n");
         content.append("---\n\n");
         content.append("| 项目 | 值 |\n");

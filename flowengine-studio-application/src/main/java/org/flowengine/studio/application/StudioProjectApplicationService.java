@@ -239,7 +239,7 @@ public class StudioProjectApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioProject entity) {
-        // ⚠️ 20261013-chenweihua: 这里原作者刻意用 System.out.println，
+        // 20261013-chenweihua: 这里原作者刻意用 System.out.println，
         //    因为 logback-plus.xml 的 console appender 配了 <level>ERROR</level>，
         //    log.info/debug 在控制台不上屏。
         //    但 System.out 不受日志框架管控：不能按包调级别、不能落文件、

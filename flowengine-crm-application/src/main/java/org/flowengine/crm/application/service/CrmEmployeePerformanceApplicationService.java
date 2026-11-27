@@ -340,7 +340,7 @@ public class CrmEmployeePerformanceApplicationService {
      * 计数字段取值：null 一律当 0。
      *
      * <p>20261101-chenweihua：这里四个计数（新增客户 / 商机 / 线索 / 订单）的取数是
-     * 「按 owner 分组各查一张表」，只有**该 owner 在这张表里确实有记录**时才会出现分组行。
+     * 「按 owner 分组各查一张表」，只有该 owner 在这张表里确实有记录时才会出现分组行。
      * 所以「分组行里没有这个计数」= 「这张表里这个 owner 一条都没有」= 查过了，结果为空集
      * ⇒ 应该是 0。此前用 {@code toInt(null)} 落成 null，页面上「这个人没加过客户」
      * 和「这一项没数据源」显示成同一个「—」，把两件事混成了一件。

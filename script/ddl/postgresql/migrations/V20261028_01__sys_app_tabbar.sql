@@ -12,7 +12,7 @@
 --   后端日志 17:41:29 报
 --     请求地址 '/fe/app/tabbar/tabs'，数据访问异常
 --     org.postgresql.util.PSQLException: 错误: 关系 "sys_app_tabbar" 不存在
---   AppTabbarMapper.xml 的 4 个 select 全部是 `SELECT * FROM sys_app_tabbar`，
+--   AppTabbarMapper.xml 的 4 个 select 全部是 SELECT * FROM sys_app_tabbar，
 --   但 baseline（db/baseline/schema-baseline-20261018.sql）里只有 sys_mobile_tabbar，
 --   从来没有 sys_app_tabbar —— 实体 AppTabbar、Controller、Service 都写好了，
 --   表却漏建了，属于「代码先行、DDL 缺失」。本脚本补齐这张表。
@@ -25,17 +25,17 @@
 --        - String  → character varying(n) / char(1)
 --        - LocalDateTime → timestamp(6) without time zone
 --   2. del_flag 用 character(1) DEFAULT '0'：实体是 @TableLogic String，
---      Mapper 里写的是 `del_flag = '0'`，与同族表 sys_mobile_tabbar 完全一致。
---   3. enabled 用 char(1)：实体是 String，Mapper 写的是 `enabled = '1'`。
+--      Mapper 里写的是 del_flag = '0'，与同族表 sys_mobile_tabbar 完全一致。
+--   3. enabled 用 char(1)：实体是 String，Mapper 写的是 enabled = '1'。
 --   4. is_check 用 integer：实体是 Integer（不是 String），H5 侧按「1 显示 / 0 隐藏」消费。
 --   5. tenant_id 用 bigint DEFAULT 0 NOT NULL：
---        - 实体声明 `Long tenantId`，bigint 与之精确匹配；
+--        - 实体声明 Long tenantId，bigint 与之精确匹配；
 --          若用 varchar(20)，查询时 '000000'→Long 读成 0，回写时又写回 '0'，
---          后续 `tenant_id = '000000'` 就再也过滤不到这行（脏数据隐患）。
+--          后续 tenant_id = '000000' 就再也过滤不到这行（脏数据隐患）。
 --        - 同族表 sys_mobile_tabbar 的 tenant_id 就是 bigint，且线上可正常查询，
 --          本表沿用同一先例。
 --        - 多租户插件 PlusTenantLineHandler.getTenantId() 恒返回
---          StringValue('000000')，SQL 里是字面量 `tenant_id = '000000'`；
+--          StringValue('000000')，SQL 里是字面量 tenant_id = '000000'；
 --          PostgreSQL 会把未知类型字面量按列类型强制解析，bigint 列下即 0，
 --          所以种子数据必须写 0（而不是 '000000'），两者匹配。
 --        - 本表不在 application.yml 的 tenant.excludes 清单内，

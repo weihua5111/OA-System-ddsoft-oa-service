@@ -70,8 +70,8 @@ public class OrphanInstanceCleanupJob {
     private static final int STATUS_ORPHAN = 99;
 
     /**
-     * P2-12：这里原先定义 `STATUS_RUNNING = 1`，与
-     * {@code ProcessInstanceManagementInfraService} 的 `STATUS_APPLY = 1 / STATUS_RUNNING = 2`
+     * P2-12：这里原先定义 STATUS_RUNNING = 1，与
+     * {@code ProcessInstanceManagementInfraService} 的 STATUS_APPLY = 1 / STATUS_RUNNING = 2
      * 直接冲突。按权威取值，1 是"申请中"、2 才是"执行中"，也就是说本任务一直只扫"申请中"
      * 的实例，真正"执行中"且缺 step_sign_user 的实例永远进不了扫描范围 —— 而这恰恰是
      * "流程卡住、待办为 0"的典型形态。改为显式按权威语义定义，并把两类状态都纳入扫描。

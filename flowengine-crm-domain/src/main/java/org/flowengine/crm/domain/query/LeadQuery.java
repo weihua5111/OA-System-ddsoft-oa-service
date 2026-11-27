@@ -65,7 +65,7 @@ public class LeadQuery {
     private LocalDate dateEnd;
 
     /**
-     * last_followup_time 下界（含），按**最后跟进时间**过滤。
+     * last_followup_time 下界（含），按最后跟进时间过滤。
      *
      * <p>20261026-chenweihua：原型的线索列表主筛选行有一项「最后跟进」，
      * 它筛的是「这段时间内跟进过的线索」——

@@ -28,7 +28,7 @@ public class InfoColumnController {
     }
 
     /**
-     * ✅ R2-C 审计 C-19：栏目/分类新增、编辑、删除为管理操作。
+     * R2-C 审计 C-19：栏目/分类新增、编辑、删除为管理操作。
      * 模块内无已注册的 info:column:* 权限点，沿用 LoginHelper 管理员判定口径。
      */
     private boolean isAdminOperator() {

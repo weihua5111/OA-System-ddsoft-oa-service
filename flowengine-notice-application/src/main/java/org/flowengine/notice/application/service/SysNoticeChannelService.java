@@ -96,7 +96,7 @@ public class SysNoticeChannelService {
                 msg.put("moduleCode", moduleCode);
                 msg.put("functionCode", functionCode);
                 msg.put("contentUrl", contentUrl);
-                // ⚠️ key 必须存在：saveAndSendNotice 用 String.valueOf(msg.get(...))，
+                // key 必须存在：saveAndSendNotice 用 String.valueOf(msg.get(...))，
                 // 缺 key 会把字符串 "null" 写进库里，前端 window.open("null") 会打开错误页面
                 msg.put("appContentUrl", "");
                 msg.put("title", title);

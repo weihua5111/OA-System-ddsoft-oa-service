@@ -402,7 +402,7 @@ public class ExternalUseLegacyController {
             @Parameter(description = "流程ID") @RequestParam String procId,
             @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId) {
         log.info("获取表单定义: procId={}, stepId={}", procId, stepId);
-        // 对齐说明：扩展为旧端可消费的表单上下文字段集合，减少 `/use/apply` 与 `/use/getFormDefinition` 的语义偏差。
+        // 对齐说明：扩展为旧端可消费的表单上下文字段集合，减少 /use/apply 与 /use/getFormDefinition 的语义偏差。
         if (procId == null || procId.isBlank()) {
             throw new WorkflowBusinessException("流程ID不能为空");
         }

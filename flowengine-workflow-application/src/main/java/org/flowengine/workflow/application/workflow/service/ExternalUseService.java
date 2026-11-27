@@ -132,7 +132,7 @@ public class ExternalUseService {
     }
 
     /**
-     * 20261102-新增：外部**匿名**发起流程 —— 流程定义勾了「外部使用」后，
+     * 20261102-新增：外部匿名发起流程 —— 流程定义勾了「外部使用」后，
      * 列表上展示的那条新建流程 URL 免登录就能提交本流程。
      *
      * 与 {@link #startProcess}（apiKey 对接通道）的三点差异就是这个接口的安全边界，改动时务必保持：
@@ -140,7 +140,7 @@ public class ExternalUseService {
      *      Controller 侧靠 @SaIgnore 免登录放行，只开放本方法这一条路径。
      *   2. 发起人固定 guest，忽略调用方传的 loginName，防止匿名冒充内部员工
      *      （starter 还参与 flowStarter 类型的审批人解析，一旦被伪造就能把待办指向任意账号）。
-     *   3. 整体丢弃调用方的 variables，只接受 applicantName / applicantPhone 两个**固定键**：
+     *   3. 整体丢弃调用方的 variables，只接受 applicantName / applicantPhone 两个固定键：
      *      流程变量能左右网关分支与审批人解析，对匿名访客放开等于把审批流交出去。
      *      同理忽略外部传来的 businessKey（它会参与实例查询与 Flowable 业务键关联）。
      */

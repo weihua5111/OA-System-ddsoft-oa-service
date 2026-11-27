@@ -14,8 +14,8 @@ import java.util.Set;
 /**
  * OA菜单聚合根
  * <p>
- * ⚠️ DDD警告：聚合根的Setter已私有化，仅供MyBatis-Plus框架通过构造器使用
- * ⚠️ 业务代码禁止直接调用setter，应使用领域方法修改状态
+ * DDD警告：聚合根的Setter已私有化，仅供MyBatis-Plus框架通过构造器使用
+ * 业务代码禁止直接调用setter，应使用领域方法修改状态
  *
  * 职责：
  * - 封装菜单的完整业务行为
@@ -209,8 +209,8 @@ public class OaMenu extends AggregateRoot<OaMenu> {
     /**
      * 包级私有全参构造器
      * <p>
-     * ⚠️ 供MyBatis-Plus框架使用，通过构造器模式填充数据
-     * ⚠️ 业务代码禁止直接调用此构造器，应使用静态工厂方法
+     * 供MyBatis-Plus框架使用，通过构造器模式填充数据
+     * 业务代码禁止直接调用此构造器，应使用静态工厂方法
      */
     OaMenu(
             Long id,
@@ -576,7 +576,7 @@ public class OaMenu extends AggregateRoot<OaMenu> {
     }
 
     // ==================== MyBatis-Plus 需要的无参构造器 ====================
-    // ⚠️ 业务代码禁止使用此构造器，应使用 Builder 或静态工厂方法
+    // 业务代码禁止使用此构造器，应使用 Builder 或静态工厂方法
     // 注意：已经在前面声明了无参构造器
 
     /**
@@ -587,7 +587,7 @@ public class OaMenu extends AggregateRoot<OaMenu> {
     }
 
     // ==================== 公共 setter（供跨包领域服务使用） ====================
-    // ⚠️ 业务层代码（Controller、Application Service）应使用领域方法，不能直接调用 setter
+    // 业务层代码（Controller、Application Service）应使用领域方法，不能直接调用 setter
 
     public void setId(Long id) { this.id = id; }
     /** 别名：兼容旧代码使用 getMenuId/setMenuId */

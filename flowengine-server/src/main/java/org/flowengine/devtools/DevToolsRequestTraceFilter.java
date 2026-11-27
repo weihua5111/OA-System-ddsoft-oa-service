@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * 20260801-新增：devtools 时代的「控制台日志」请求追踪器
  * <p>
- * 作用：每个 HTTP 请求进入/离开时在控制台打一行"📥 入参 / 📤 出参"摘要，
+ * 作用：每个 HTTP 请求进入/离开时在控制台打一行"入参 / 出参"摘要，
  *       让开发者一眼看到「刚刚的请求走到了哪个 controller，返回了什么」。
  *       改完代码 + devtools 重启后，下一次请求的入参出参会自动包含"新代码的特征"
  *       (例如新的字段、新加的 log)，通过肉眼比对就能确认新代码已生效。
@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 仅需在目标环境配置一次，profile 不是 prod 时本过滤器才会被注册。
  *
  * <p>20261012-陈伟华：默认<b>只输出异常响应</b>（status >= 400）与处理链抛出的异常。
- * 原因：正常请求的「📥 入参 / 📤 出参」会把控制台刷满 —— 打开步骤设置页
+ * 原因：正常请求的「入参 / 出参」会把控制台刷满 —— 打开步骤设置页
  * 一次就是十几对 REQ/RESP，真正的报错（401/404/500）被淹没在噪音里，
  * 排查时不得不先翻日志文件。改为「成功静默、失败才打」后，
  * 控制台直接呈现异常，配合 logs/sys-console.log 里的 INFO 级
@@ -128,7 +128,7 @@ public class DevToolsRequestTraceFilter extends OncePerRequestFilter {
                 + (user != null ? "  user=" + user : "");
 
         if (traceAll) {
-            System.out.println(COLOR_PURPLE + "📥 [REQ#" + reqId + "] " + reqLine + COLOR_RESET);
+            System.out.println(COLOR_PURPLE + "[REQ#" + reqId + "] " + reqLine + COLOR_RESET);
         }
 
         try {
@@ -140,9 +140,9 @@ public class DevToolsRequestTraceFilter extends OncePerRequestFilter {
             if (traceAll || status >= 400) {
                 String color = status >= 500 ? COLOR_YELLOW : (status >= 400 ? COLOR_YELLOW : COLOR_GREEN);
                 // 失败时才补打进入日志，让「哪个请求失败了」在控制台自成一体
-                String head = (traceAll ? "" : COLOR_PURPLE + "📥 [REQ#" + reqId + "] " + COLOR_RESET);
+                String head = (traceAll ? "" : COLOR_PURPLE + "[REQ#" + reqId + "] " + COLOR_RESET);
                 System.out.println(head
-                        + color + "📤 [RESP#" + reqId + "] "
+                        + color + "[RESP#" + reqId + "] "
                         + new SimpleDateFormat("HH:mm:ss.SSS").format(new Date())
                         + "  HTTP " + status
                         + "  ⏱ " + elapsed + "ms"
@@ -152,7 +152,7 @@ public class DevToolsRequestTraceFilter extends OncePerRequestFilter {
             }
         } catch (Exception e) {
             long elapsed = System.currentTimeMillis() - start;
-            System.out.println(COLOR_YELLOW + "❌ [ERR#" + reqId + "] "
+            System.out.println(COLOR_YELLOW + "[ERR#" + reqId + "] "
                     + new SimpleDateFormat("HH:mm:ss.SSS").format(new Date())
                     + "  " + e.getClass().getSimpleName() + ": " + e.getMessage()
                     + "  ⏱ " + elapsed + "ms" + COLOR_RESET);

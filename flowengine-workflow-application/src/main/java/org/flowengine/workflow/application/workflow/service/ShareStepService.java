@@ -38,7 +38,7 @@ public class ShareStepService {
     private final ShareStepConfigRepository shareStepConfigRepository;
 
     /**
-     * 失效策略（P2-1 整改）：本命名空间有两类键——`'detail_' + id` 与 `'public_list'`。
+     * 失效策略（P2-1 整改）：本命名空间有两类键——'detail_' + id 与 'public_list'。
      * 改删按 id 精确失效；会改变公开列表可见性的操作（删除 / 切类型）额外失效 'public_list'；
      * batchDelete 影响 N 个键且循环内为组件调用，保留整命名空间失效。
      */

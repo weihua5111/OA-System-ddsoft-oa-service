@@ -32,7 +32,7 @@ class NoSystemOutRuleTest {
             "src/main/java/org/flowengine/form/application/formdata/FormDataSaveService.java");
 
     @Test
-    @DisplayName("🔴 FormDataSaveService 不得残留 System.out（应统一走 @Slf4j）")
+    @DisplayName("FormDataSaveService 不得残留 System.out（应统一走 @Slf4j）")
     void formDataSaveService_hasNoSystemOut() throws IOException {
         List<String> hits = findSystemOutLines(FORM_DATA_SAVE_SERVICE);
         assertThat(hits)

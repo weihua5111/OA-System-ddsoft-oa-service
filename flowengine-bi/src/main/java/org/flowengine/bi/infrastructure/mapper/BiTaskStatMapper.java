@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * BI任务统计Mapper接口
  * <p>
- * ⚠️ 约束：所有方法必须显式指定列名，禁止 SELECT *
+ * 约束：所有方法必须显式指定列名，禁止 SELECT *
  * <p>
  * 列白名单说明：
  * <ul>
@@ -28,7 +28,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询任务总数
-     * ⚠️ 显式列名约束：COUNT(*)
+     * 显式列名约束：COUNT(*)
      *
      * @return 任务总数
      */
@@ -37,7 +37,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询待办任务数量
-     * ⚠️ 显式列名约束：COUNT(*)
+     * 显式列名约束：COUNT(*)
      * <p>仅统计状态为 1（待领取）和 2（进行中）的记录
      *
      * @return 待办任务数
@@ -47,7 +47,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询进行中任务数量
-     * ⚠️ 显式列名约束：COUNT(*)
+     * 显式列名约束：COUNT(*)
      *
      * @return 进行中任务数（状态=3）
      */
@@ -56,7 +56,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询已完成任务数量
-     * ⚠️ 显式列名约束：COUNT(*)
+     * 显式列名约束：COUNT(*)
      *
      * @return 已完成任务数（状态=5）
      */
@@ -65,7 +65,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询超期任务数量
-     * ⚠️ 显式列名约束：COUNT(*)
+     * 显式列名约束：COUNT(*)
      * <p>截止时间早于当前时间且任务状态未完成（!=5）
      *
      * @return 超期任务数
@@ -79,7 +79,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 按状态查询任务数量
-     * ⚠️ 显式列名约束：仅 status, count 两列
+     * 显式列名约束：仅 status, count 两列
      * <p>返回列：[status, count]
      *
      * @return 状态-数量映射列表
@@ -89,7 +89,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 按优先级查询任务数量
-     * ⚠️ 显式列名约束：仅 priority, count 两列
+     * 显式列名约束：仅 priority, count 两列
      * <p>返回列：[priority, count]
      *
      * @return 优先级-数量映射列表
@@ -99,7 +99,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 按部门查询任务数量（Top10）
-     * ⚠️ 显式列名约束：仅 deptId, deptName, count 三列
+     * 显式列名约束：仅 deptId, deptName, count 三列
      * <p>返回列：[deptId, deptName, count]
      * <p>关联表：sys_dept（左联），仅取有效部门（parent_id != 0）
      *
@@ -121,7 +121,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询任务趋势数据（按月，近12个月）
-     * ⚠️ 显式列名约束：仅 date, count 两列
+     * 显式列名约束：仅 date, count 两列
      * <p>返回列：[date（YYYY-MM格式）, count]
      * <p>数据范围：创建时间在近12个月内
      *
@@ -140,7 +140,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询任务趋势数据（按日，近30天）
-     * ⚠️ 显式列名约束：仅 date, count 两列
+     * 显式列名约束：仅 date, count 两列
      * <p>返回列：[date（YYYY-MM-DD格式）, count]
      *
      * @return 日度任务创建数量趋势列表
@@ -149,7 +149,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询任务趋势数据（按年，近5年）
-     * ⚠️ 显式列名约束：仅 date, count 两列
+     * 显式列名约束：仅 date, count 两列
      * <p>返回列：[date（YYYY格式）, count]
      *
      * @return 年度任务创建数量趋势列表
@@ -158,7 +158,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询任务排名（按完成数，Top20）
-     * ⚠️ 显式列名约束：仅 userId, userName, completedCount, overdueCount 四列
+     * 显式列名约束：仅 userId, userName, completedCount, overdueCount 四列
      * <p>返回列：[userId, userName, completedCount, overdueCount]
      * <p>排序：按 completedCount 降序
      *
@@ -180,7 +180,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询个人效率数据（Top50）
-     * ⚠️ 显式列名约束：仅 userId, userName, deptId, deptName, totalTaskCount,
+     * 显式列名约束：仅 userId, userName, deptId, deptName, totalTaskCount,
      *                   completedTaskCount, overdueTaskCount, avgCompleteTime 八列
      * <p>返回列：[userId, userName, deptId, deptName, totalTaskCount,
      *            completedTaskCount, overdueTaskCount, avgCompleteTime]
@@ -211,7 +211,7 @@ public interface BiTaskStatMapper {
 
     /**
      * 查询团队工作量数据
-     * ⚠️ 显式列名约束：仅 deptId, deptName, memberCount（COUNT(DISTINCT）,
+     * 显式列名约束：仅 deptId, deptName, memberCount（COUNT(DISTINCT）,
      *                   totalTaskCount, inProgressCount, completedCount, overdueCount 七列
      * <p>返回列：[deptId, deptName, memberCount, totalTaskCount,
      *            inProgressCount, completedCount, overdueCount]

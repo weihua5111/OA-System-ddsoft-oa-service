@@ -260,7 +260,7 @@ public class FeFileInheritService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int clearInheritedOnly(Long fileId, String userId) {
-        // ✅ R2-C 审计 C-12：清除继承权限前校验文件归属，非所有者拒绝
+        // R2-C 审计 C-12：清除继承权限前校验文件归属，非所有者拒绝
         var file = fileManagerRepository.findById(fileId);
         if (file.isEmpty()) {
             throw new ServiceException("文件不存在");

@@ -27,7 +27,7 @@ import java.util.Locale;
 /**
  * 20261013-chenweihua: 流式 CSV 导出引擎（F7.1）。
  *
- * <h2>🔴 为什么必须流式</h2>
+ * <h2>为什么必须流式</h2>
  * <p>原 {@code ExportController} 走的是 {@code sqlEditorService.executeQuery(...)}，
  * 它把结果集<b>先全量装进 List&lt;Map&gt;</b>，再逐行写响应。
  * 导出 10 万行 × 每行 8KB ≈ 800MB 对象图 —— 服务直接 OOM。
@@ -66,7 +66,7 @@ public class StreamingExportService {
     /**
      * 20261013-chenweihua: 单个单元格写入 CSV 时的最大长度。
      *
-     * <p>🔴 超长单元格（如一个大 JSONB 字段）如果原样写入，单行可能几十 MB，
+     * <p>超长单元格（如一个大 JSONB 字段）如果原样写入，单行可能几十 MB，
      * 会让浏览器和 Excel 都卡死。这里截断并标注，让用户知道「这里被截了」。</p>
      */
     private static final int MAX_CELL_LENGTH = 8192;
@@ -88,7 +88,7 @@ public class StreamingExportService {
             throw new ServiceException("SQL不能为空");
         }
 
-        // 🔴 只读校验：导出接口绝不能成为「一条 DELETE 被静默执行」的通道。
+        // 只读校验：导出接口绝不能成为「一条 DELETE 被静默执行」的通道。
         //    用户在导出框里粘一条写SQL，点「导出」，数据就没了 —— 且没有任何提示。
         String sql = bo.getSql().trim();
         while (sql.endsWith(";")) {
@@ -105,14 +105,14 @@ public class StreamingExportService {
 
         long rowCount = 0;
         try (Connection conn = dataSource.getConnection()) {
-            // 🔴🔴 PG JDBC 流式的真正开关是 setAutoCommit(false)，**不是 setFetchSize**。
-            //    驱动在 autoCommit=true 时会**忽略** fetchSize，把整个结果集拉回客户端 ——
+            // PG JDBC 流式的真正开关是 setAutoCommit(false)，不是 setFetchSize。
+            //    驱动在 autoCommit=true 时会忽略 fetchSize，把整个结果集拉回客户端 ——
             //    代码看着是流式的，行为上仍是全量加载，128MB 堆直接 OOM。
             //    实测（10万行 × TEXT2000字符 + JSONB，CSV 共 208MB）：
             //      autoCommit=true  → 256MB 堆峰值 239MB，128MB/96MB 均 OutOfMemoryError
             //      autoCommit=false → 96MB 堆峰值仅 22MB，正常完成
-            //    ⚠️ 必须 finally 还原：连接来自 Hikari 连接池，改完不还回去
-            //    会让后续借到该连接的写操作**永远提交不了**。
+            //    必须 finally 还原：连接来自 Hikari 连接池，改完不还回去
+            //    会让后续借到该连接的写操作永远提交不了。
             boolean oldAutoCommit = conn.getAutoCommit();
             if (oldAutoCommit) {
                 conn.setAutoCommit(false);
@@ -144,7 +144,7 @@ public class StreamingExportService {
                 sql, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
              Writer writer = newOutputStreamWriter(out)) {
 
-            // 🔴 TYPE_FORWARD_ONLY + setFetchSize 才是流式的关键。
+            // TYPE_FORWARD_ONLY + setFetchSize 才是流式的关键。
             //    少了 TYPE_FORWARD_ONLY，有些驱动仍会一次性物化整个结果集。
             ps.setFetchSize(FETCH_SIZE);
             try {
@@ -165,7 +165,7 @@ public class StreamingExportService {
                 // 表头
                 writeHeader(writer, meta, columnCount);
 
-                // 🔴 逐行读、逐行写：内存中只驻留当前这一行
+                // 逐行读、逐行写：内存中只驻留当前这一行
                 while (rs.next()) {
                     writeRow(writer, rs, meta, columnCount);
                     rowCount++;
@@ -268,7 +268,7 @@ public class StreamingExportService {
     /**
      * 值转 CSV 文本。
      *
-     * <p>🔴 用 {@code rs.getString} 拿文本而不是 {@code toString()}：
+     * <p>用 {@code rs.getString} 拿文本而不是 {@code toString()}：
      * {@code getObject} 对 PG 的 {@code JSONB}/{@code bytea} 返回的对象，
      * 直接 {@code toString()} 可能是 {@code PgArray@1b6d3586} 这种内部类表示，
      * 不是数据本身。</p>
@@ -308,7 +308,7 @@ public class StreamingExportService {
     /**
      * CSV 转义。
      *
-     * <p>🔴 换行必须处理：单元格里有换行（多行文本字段）时，
+     * <p>换行必须处理：单元格里有换行（多行文本字段）时，
      * 不转义会直接把一条记录拆成多行 —— 导入时会被解析成垃圾行，
      * 而且这类损坏在导出侧完全看不出来。</p>
      */
@@ -360,7 +360,7 @@ public class StreamingExportService {
         return switch (type.toUpperCase(Locale.ROOT)) {
             case "MYSQL" -> "com.mysql.cj.jdbc.Driver";
             case "POSTGRESQL" -> "org.postgresql.Driver";
-            // ⚠️ F7.3：Oracle / SQLServer 的驱动**不在 pom 里**，
+            // F7.3：Oracle / SQLServer 的驱动不在 pom 里，
             //    这两个分支一旦被调用会抛 ClassNotFoundException。
             //    保留分支是为了给出清晰报错，而不是让用户看到
             //    「找不到驱动」这种指向不明的信息。

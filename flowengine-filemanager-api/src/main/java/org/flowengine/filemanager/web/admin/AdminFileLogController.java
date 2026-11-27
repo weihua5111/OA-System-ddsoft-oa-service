@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * ✅ 20260604-100%对齐：文件日志管理兼容Controller
+ * 20260604-100%对齐：文件日志管理兼容Controller
  * 与j系统API路径和返回结构100%一致
  *
  * j系统API路径：
@@ -19,7 +19,7 @@ import java.util.*;
  *
  * j系统返回结构：直接返回数组 [{id, fileId, operationUser, operationType, operationDate, operationDetail}, ...]
  *
- * ✅ 20260604-100%对齐：日志类型标签
+ * 20260604-100%对齐：日志类型标签
  * | type | 旧标签 | 新标签 |
  * | 1 | 读取/访问 | view |
  * | 2 | 下载 | download |
@@ -41,7 +41,7 @@ public class AdminFileLogController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：查看日志文件
+     * 20260604-100%对齐：查看日志文件
      * j系统API: GET /admin/file_manager_log/getFileLog
      * j系统参数: { fileId, type, pageSize: 100, pageNo: 1 }
      * j系统返回: 直接返回数组（不分页结构）
@@ -49,15 +49,15 @@ public class AdminFileLogController {
     @GetMapping("/getFileLog")
     public R<?> getFileLog(@RequestParam String fileId,
                            @RequestParam(required = false) Integer type,
-                           // ✅ 20260604-100%对齐：默认pageSize改为100（与j系统一致）
+                           // 20260604-100%对齐：默认pageSize改为100（与j系统一致）
                            @RequestParam(required = false, defaultValue = "100") Integer pageSize,
                            @RequestParam(required = false, defaultValue = "1") Integer pageNo) {
         try {
             String userId = LoginHelper.getUserIdStr();
-            // ✅ 20260604-100%对齐：传递type参数进行过滤
+            // 20260604-100%对齐：传递type参数进行过滤
             List<Map<String, Object>> logs = logService.findFileLogs(Long.parseLong(fileId), userId, type, pageNo, pageSize);
 
-            // ✅ 20260604-100%对齐：直接返回数组（与j系统一致，不返回分页结构）
+            // 20260604-100%对齐：直接返回数组（与j系统一致，不返回分页结构）
             return R.ok(logs);
         } catch (Exception e) {
             log.error("获取文件日志失败", e);
@@ -66,27 +66,27 @@ public class AdminFileLogController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：获取文件夹层级日志
+     * 20260604-100%对齐：获取文件夹层级日志
      * j系统API: GET /admin/file_manager_log/getFolderLog
      * j系统参数: { fileId?, type? }（fileId可为空，查询根目录）
      * j系统返回: 直接返回数组
      */
     @GetMapping("/getFolderLog")
     public R<?> getFolderLog(@RequestParam(required = false) String fileId,
-                             // ✅ 20260604-100%对齐：添加type参数支持
+                             // 20260604-100%对齐：添加type参数支持
                              @RequestParam(required = false) Integer type) {
         try {
             String userId = LoginHelper.getUserIdStr();
 
             List<Map<String, Object>> logs;
             if (fileId == null || fileId.isEmpty()) {
-                // ✅ 20260604-100%对齐：查询根目录日志
+                // 20260604-100%对齐：查询根目录日志
                 logs = logService.findRootLogs(type, userId);
             } else {
                 logs = logService.findFolderLogs(Long.parseLong(fileId), type, userId);
             }
 
-            // ✅ 20260604-100%对齐：直接返回数组（与j系统一致）
+            // 20260604-100%对齐：直接返回数组（与j系统一致）
             return R.ok(logs);
         } catch (Exception e) {
             log.error("获取文件夹日志失败", e);

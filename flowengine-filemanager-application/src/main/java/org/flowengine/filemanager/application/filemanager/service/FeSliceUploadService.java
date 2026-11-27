@@ -90,12 +90,12 @@ public class FeSliceUploadService {
     }
 
     private static final int DEFAULT_SLICE_SIZE = 5 * 1024 * 1024; // 5MB
-    // ✅ 20261005-陈伟华：原硬编码 /tmp/flowengine/slice/ 在 Windows 上不存在，改为 java.io.tmpdir
+    // 20261005-陈伟华：原硬编码 /tmp/flowengine/slice/ 在 Windows 上不存在，改为 java.io.tmpdir
     //（分片是临时态，放系统临时目录语义正确；Linux 上同样可写）
     private static final String SLICE_UPLOAD_DIR =
             System.getProperty("java.io.tmpdir", "/tmp") + "/flowengine/slice/";
     private static final String SLICE_CACHE_KEY = "file:slice:";
-    // ✅ 20261005-陈伟华：已上传分片集合改用 Redis Set（SADD/SMEMBERS 原子读写），
+    // 20261005-陈伟华：已上传分片集合改用 Redis Set（SADD/SMEMBERS 原子读写），
     // 消除原「读 hash 内 HashSet → 修改 → 整包回写」的 read-modify-write 并发覆盖竞态
     private static final String SLICE_SET_KEY_PREFIX = "file:slice:set:";
     private static final long SLICE_EXPIRE_HOURS = 24;
@@ -110,7 +110,7 @@ public class FeSliceUploadService {
                                                Long parentId, String userId) {
         var result = new QuickUploadResult();
         
-        // ✅ 20261005-陈伟华：修复秒传查询——原实现把 fileMd5 误传到 selectFileList 的
+        // 20261005-陈伟华：修复秒传查询——原实现把 fileMd5 误传到 selectFileList 的
         // fileType 参数位，且 SQL 无 md5 条件，导致秒传永远查不到 → 改用专用
         // file_md5 + create_by 查询（fe_file_manager 已新增 file_md5 列）
         List<Map<String, Object>> existingFiles = fileManagerRepository.selectFileByMd5(fileMd5, userId);
@@ -162,7 +162,7 @@ public class FeSliceUploadService {
         uploadContext.put("fileName", fileName);
         uploadContext.put("fileSize", fileSize);
         uploadContext.put("fileMd5", fileMd5);
-        // ✅ 20260604-已对齐：保存 fileSuffix 和 fileType
+        // 20260604-已对齐：保存 fileSuffix 和 fileType
         uploadContext.put("fileSuffix", fileSuffix != null ? fileSuffix : FileUtil.extName(fileName));
         uploadContext.put("fileType", fileType != null ? fileType : getFileType(fileSuffix));
         uploadContext.put("parentId", parentId);
@@ -189,7 +189,7 @@ public class FeSliceUploadService {
             Set<Integer> existingSlices = uploadedSlices.stream()
                 .map(FileUploadSlice::getSliceIndex)
                 .collect(Collectors.toSet());
-            // ✅ 20260604-已对齐：Set 转为 List 以便 JSON 序列化
+            // 20260604-已对齐：Set 转为 List 以便 JSON 序列化
             result.uploadedSlices = new ArrayList<>(existingSlices);
             result.message = "找到" + existingSlices.size() + "个已上传分片";
         }
@@ -298,7 +298,7 @@ public class FeSliceUploadService {
 
                 sliceRepository.save(slice);
 
-                // ✅ 20261005-陈伟华：新增分片用 SADD 原子写入 Redis Set，
+                // 20261005-陈伟华：新增分片用 SADD 原子写入 Redis Set，
                 // 已上传数 = SCARD 实时统计，不再整包回写 hash（消除并发覆盖）
                 String setKey = SLICE_SET_KEY_PREFIX + uploadId;
                 redisTemplate.opsForSet().add(setKey, sliceIndex);
@@ -332,7 +332,7 @@ public class FeSliceUploadService {
     // ==================== 分片合并 ====================
 
     /**
-     * ✅ 20260604-100%对齐：合并分片
+     * 20260604-100%对齐：合并分片
      * 1. 检查所有分片是否已上传
      * 2. 合并分片到最终文件
      * 3. 保存文件记录
@@ -373,10 +373,10 @@ public class FeSliceUploadService {
         // 20261115-chenweihua：P1-03 落库前校验存储配额，超限拒绝（不限制时放行）
         fileQuotaService.checkQuota(userId, fileSize);
         
-        // ✅ 20261005-陈伟华：完整性判断改为原子读取 Redis Set（兼容旧场景回退 DB 并回填）
+        // 20261005-陈伟华：完整性判断改为原子读取 Redis Set（兼容旧场景回退 DB 并回填）
         Set<Integer> uploadedSlices = readUploadedSlices(uploadId);
         
-        // ✅ 20260604-已对齐：检查分片完整性
+        // 20260604-已对齐：检查分片完整性
         if (uploadedSlices == null || uploadedSlices.size() != totalSlices) {
             result.success = false;
             result.message = "分片不完整，已上传" + (uploadedSlices != null ? uploadedSlices.size() : 0) + "个，需要" + totalSlices + "个";
@@ -385,7 +385,7 @@ public class FeSliceUploadService {
         
         // 生成最终文件路径
         String dateDir = LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
-        // ✅ 20261005-陈伟华：原硬编码 /tmp/flowengine/file/ 改为项目统一存储目录（与 /fe/file-manager/upload 同源，Windows/Linux 均可用）
+        // 20261005-陈伟华：原硬编码 /tmp/flowengine/file/ 改为项目统一存储目录（与 /fe/file-manager/upload 同源，Windows/Linux 均可用）
         String finalDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER) + dateDir + "/";
         String fileSuffix = FileUtil.extName(fileName);
 
@@ -438,7 +438,7 @@ public class FeSliceUploadService {
             return result;
         }
 
-        // ✅ 20260604-已对齐：简化MD5验证
+        // 20260604-已对齐：简化MD5验证
         // 前端使用简化MD5格式：前16KB的hex + _ + 文件大小 + _ + 文件名长度
         // 不再对整个文件计算真实MD5，直接使用前端传来的fileMd5
         String finalMd5 = fileMd5;
@@ -533,7 +533,7 @@ public class FeSliceUploadService {
     }
 
     /**
-     * ✅ 20261005-陈伟华：原子读取已上传分片集合（Redis Set，SADD/SMEMBERS）。
+     * 20261005-陈伟华：原子读取已上传分片集合（Redis Set，SADD/SMEMBERS）。
      * 集合为空时回退查 DB（status=1 的有效分片）并回填 Set，兼容旧版 hash 上下文
      * 已过期/丢失后仍需读取分片集合的场景。
      */
@@ -665,7 +665,7 @@ public class FeSliceUploadService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：分片初始化结果
+     * 20260604-100%对齐：分片初始化结果
      * 返回 uploadId, sliceSize, totalSlices, uploadedSlices, message
      */
     public static class SliceInitResult {
@@ -673,7 +673,7 @@ public class FeSliceUploadService {
         public String uploadId;
         public Integer sliceSize;
         public Integer totalSlices;
-        // ✅ 20260604-已对齐：使用 List 以便 JSON 序列化
+        // 20260604-已对齐：使用 List 以便 JSON 序列化
         public List<Integer> uploadedSlices = new ArrayList<>();
         public String message;
     }

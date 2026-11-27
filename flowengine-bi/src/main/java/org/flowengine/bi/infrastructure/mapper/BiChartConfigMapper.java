@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * BI图表配置Mapper接口
  * <p>
- * ⚠️ 约束：所有方法必须显式指定列名，禁止 SELECT *
+ * 约束：所有方法必须显式指定列名，禁止 SELECT *
  * <p>
  * 列白名单说明（bi_chart_config表）：
  * <ul>
@@ -37,7 +37,7 @@ public interface BiChartConfigMapper extends BaseMapper<BiChartConfig> {
 
     /**
      * BI 图表配置列表查询（显式列白名单）
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      * <p>
      * 显式返回列（17列）：
      * id, report_id, chart_name, chart_type, x_axis_field, y_axis_field,
@@ -75,7 +75,7 @@ public interface BiChartConfigMapper extends BaseMapper<BiChartConfig> {
 
     /**
      * BI 图表配置列表查询（按报表ID过滤）
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      *
      * @param reportId 报表ID
      * @return 图表配置列表
@@ -107,7 +107,7 @@ public interface BiChartConfigMapper extends BaseMapper<BiChartConfig> {
 
     /**
      * BI 图表配置分页查询（显式列白名单）
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      * <p>
      * 显式返回列（17列）：与 selectBiChartConfigList 相同
      *

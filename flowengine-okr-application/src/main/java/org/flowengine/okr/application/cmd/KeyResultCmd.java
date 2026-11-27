@@ -27,7 +27,7 @@ public class KeyResultCmd implements Serializable {
     /**
      * 附件 JSON 数组：{@code [{"ossId":"..","name":"文件名","url":"访问路径"}]}。
      *
-     * <p>20261110-chenweihua：四级附件。编辑时**传空串 "[]" 是清空**、**不传（null）是不改**，
+     * <p>20261110-chenweihua：四级附件。编辑时传空串 "[]" 是清空、不传（null）是不改，
      * 与 {@code ObjectiveCmd.attachJson} 同一口径。
      */
     private String attachJson;

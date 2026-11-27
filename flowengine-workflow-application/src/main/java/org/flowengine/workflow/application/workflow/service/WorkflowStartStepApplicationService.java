@@ -682,7 +682,7 @@ public class WorkflowStartStepApplicationService {
             }
             // 20261016-chenweihua：入参 procVersion 为 null 时就地解析 proc_id 兜底。
             //   起因：两个生产调用方（ProcessInstanceLifecycleService / ExternalUseService）
-            //   都没给 builder 传 procVersion，`if (procVersion != null)` 守卫直接把写入跳过了，
+            //   都没给 builder 传 procVersion，if (procVersion != null) 守卫直接把写入跳过了，
             //   结果 fe_wf_inst_info.proc_version 全表为 NULL —— 领域层拿不到版本号，
             //   详情页只能靠 proc_id 单来源推导，失去了交叉校验能力。
             //   po 是刚从库里 select 出来的完整行，proc_id 一定拿得到，

@@ -80,37 +80,37 @@ public class FeFileManagerPO implements Serializable {
     /** 20260603-浏览次数 */
     private Integer browseCount;
 
-    /** ✅ 20260604-100%对齐：文库配置-封面 */
+    /** 20260604-100%对齐：文库配置-封面 */
     private String cover;
 
-    /** ✅ 20260604-100%对齐：文库配置-标题 */
+    /** 20260604-100%对齐：文库配置-标题 */
     private String title;
 
-    /** ✅ 20260604-100%对齐：文库配置-字号 */
+    /** 20260604-100%对齐：文库配置-字号 */
     private Integer fontSize;
 
-    /** ✅ 20260604-100%对齐：文库配置-标题背景 */
+    /** 20260604-100%对齐：文库配置-标题背景 */
     private String titleBackground;
 
-    /** ✅ 20260604-100%对齐：文库配置-背景色 */
+    /** 20260604-100%对齐：文库配置-背景色 */
     private String backgroundColor;
 
-    /** ✅ 20260604-100%对齐：文库配置-背景图片 */
+    /** 20260604-100%对齐：文库配置-背景图片 */
     private String backgroundImageUrl;
 
-    /** ✅ 20260604-100%对齐：文库配置-布局 */
+    /** 20260604-100%对齐：文库配置-布局 */
     private String layout;
 
-    /** ✅ 20260604-100%对齐：文库配置-Tab数量 */
+    /** 20260604-100%对齐：文库配置-Tab数量 */
     private Integer tabNum;
 
-    /** ✅ 20260604-100%对齐：文库配置-分类 */
+    /** 20260604-100%对齐：文库配置-分类 */
     private String libraryCategory;
 
-    /** ✅ 20260910-物理文件是否存在: 1-存在, 0-不存在, null-未检查 */
+    /** 20260910-物理文件是否存在: 1-存在, 0-不存在, null-未检查 */
     private Integer fileExists;
 
-    /** ✅ 20260910-文件存在状态检查时间 */
+    /** 20260910-文件存在状态检查时间 */
     private LocalDateTime fileExistsCheckTime;
 
     /**
@@ -223,47 +223,47 @@ public class FeFileManagerPO implements Serializable {
     public Integer getBrowseCount() { return browseCount; }
     public void setBrowseCount(Integer browseCount) { this.browseCount = browseCount; }
 
-    /** ✅ 20260604-100%对齐：文库配置-封面 */
+    /** 20260604-100%对齐：文库配置-封面 */
     public String getCover() { return cover; }
     public void setCover(String cover) { this.cover = cover; }
 
-    /** ✅ 20260604-100%对齐：文库配置-标题 */
+    /** 20260604-100%对齐：文库配置-标题 */
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
 
-    /** ✅ 20260604-100%对齐：文库配置-字号 */
+    /** 20260604-100%对齐：文库配置-字号 */
     public Integer getFontSize() { return fontSize; }
     public void setFontSize(Integer fontSize) { this.fontSize = fontSize; }
 
-    /** ✅ 20260604-100%对齐：文库配置-标题背景 */
+    /** 20260604-100%对齐：文库配置-标题背景 */
     public String getTitleBackground() { return titleBackground; }
     public void setTitleBackground(String titleBackground) { this.titleBackground = titleBackground; }
 
-    /** ✅ 20260604-100%对齐：文库配置-背景色 */
+    /** 20260604-100%对齐：文库配置-背景色 */
     public String getBackgroundColor() { return backgroundColor; }
     public void setBackgroundColor(String backgroundColor) { this.backgroundColor = backgroundColor; }
 
-    /** ✅ 20260604-100%对齐：文库配置-背景图片 */
+    /** 20260604-100%对齐：文库配置-背景图片 */
     public String getBackgroundImageUrl() { return backgroundImageUrl; }
     public void setBackgroundImageUrl(String backgroundImageUrl) { this.backgroundImageUrl = backgroundImageUrl; }
 
-    /** ✅ 20260604-100%对齐：文库配置-布局 */
+    /** 20260604-100%对齐：文库配置-布局 */
     public String getLayout() { return layout; }
     public void setLayout(String layout) { this.layout = layout; }
 
-    /** ✅ 20260604-100%对齐：文库配置-Tab数量 */
+    /** 20260604-100%对齐：文库配置-Tab数量 */
     public Integer getTabNum() { return tabNum; }
     public void setTabNum(Integer tabNum) { this.tabNum = tabNum; }
 
-    /** ✅ 20260604-100%对齐：文库配置-分类 */
+    /** 20260604-100%对齐：文库配置-分类 */
     public String getLibraryCategory() { return libraryCategory; }
     public void setLibraryCategory(String libraryCategory) { this.libraryCategory = libraryCategory; }
 
-    /** ✅ 20260910-物理文件是否存在 */
+    /** 20260910-物理文件是否存在 */
     public Integer getFileExists() { return fileExists; }
     public void setFileExists(Integer fileExists) { this.fileExists = fileExists; }
 
-    /** ✅ 20260910-文件存在状态检查时间 */
+    /** 20260910-文件存在状态检查时间 */
     public LocalDateTime getFileExistsCheckTime() { return fileExistsCheckTime; }
     public void setFileExistsCheckTime(LocalDateTime fileExistsCheckTime) { this.fileExistsCheckTime = fileExistsCheckTime; }
 

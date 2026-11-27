@@ -383,7 +383,7 @@ public class CheckinApplicationService {
      * 二是 total 只能取内存条数，一旦真超过扫描上限就会静默少一页。
      * 下推后 total 与页内行由数据库按同一条件算出，两者天然一致。
      *
-     * <p>🔴空集合仍在上层短路：不短路就是一次无意义的查询，而实现侧对空集合的
+     * <p>空集合仍在上层短路：不短路就是一次无意义的查询，而实现侧对空集合的
      * 处理（返回空页）与被跳过（{@code IN ()} 被 MP 忽略 = 放出全公司打卡）只有一线之隔，
      * 所以短路留在这里，语义在端口注释与实现里各写一遍。
      */
@@ -402,7 +402,7 @@ public class CheckinApplicationService {
             return checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId, null);
         }
         if (cycleId == null) {
-            // 🔴 20261110-chenweihua（审计 C1）：原先这里「没有周期 = 不加可见限制」，
+            // 20261110-chenweihua（审计 C1）：原先这里「没有周期 = 不加可见限制」，
             // 等于任何拿到该入口的用户都能翻全公司打卡。可见性判定必须以「可枚举的 KR 集合」
             // 为单位，而跨周期枚举 KR 集合的代价与越权面都不划算，故直接拒绝：
             // 前端所有打卡取数都经 useOkrPage，取数前必已 ensureCycleLoaded，正常调用永远带周期，
@@ -533,7 +533,7 @@ public class CheckinApplicationService {
         if (keyResultId == null) {
             throw new ServiceException("关键结果 id 不能为空");
         }
-        // 🔴 20261110-chenweihua（审计 C2）：旧口径在这里只判「KR 存不存在」，等于绕过整条可见性链路
+        // 20261110-chenweihua（审计 C2）：旧口径在这里只判「KR 存不存在」，等于绕过整条可见性链路
         // ——任何人凭 KR id 就能翻到别人关键结果的逐周读数与信心度。
         // 日历铺格后面还要用 kr.getCycleId() 与 kr.getWeekCount() 之外的周期字段，故复用
         // requireKeyResultReadable 拿回的实体：它比原先多查一次 objective，但把「存在性」

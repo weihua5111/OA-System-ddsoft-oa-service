@@ -59,7 +59,7 @@ public class ExternalStartDTO implements Serializable {
      * 20261102-新增：匿名发起页填的「申请人姓名」。
      * 只用于外部免登录发起（{@code /workflow/external/anon/start}）。
      * inst_info 表没有存放申请人姓名的列（starter 只能是固定游客账号），
-     * 因此与 applicantPhone 一起写成两个**固定键**的流程变量，供表单/网关取值。
+     * 因此与 applicantPhone 一起写成两个固定键的流程变量，供表单/网关取值。
      */
     @Schema(description = "申请人姓名（匿名发起场景用）")
     private String applicantName;

@@ -84,13 +84,13 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     /**
      * 20260723-业务变更：同人双写后的同人去重。
      *
-     * 20260801-业务规则变更：增加 `del_flag=0` 过滤。原因：
+     * 20260801-业务规则变更：增加 del_flag=0 过滤。原因：
      *   1. 历史脏数据场景：流程被"软删除"（管理员在删除接口走的是 fe_wf_inst_step.fe_wf_inst_info.del_flag=1，
      *      但 fe_wf_step_sign_user 也会被级联清理为 del_flag=1）。
      *   2. 用户在"我已办理" / "全部" tab 仍能看到该流程（因为 selectDoneByUserId 不查 del_flag），
      *      此时前端 isCurrentUserHandler() 拿到的 approvalUserId 恰好是 admin 自己，
      *      → 错误地渲染出【办理 / 加签 / 委托】按钮，误点会报"你不是当前任务办理人"。
-     *   3. 修复方案：与 selectByUserId（待办）保持一致，加 `del_flag=0` 过滤。
+     *   3. 修复方案：与 selectByUserId（待办）保持一致，加 del_flag=0 过滤。
      */
     @Select("SELECT inst_id, step_id, user_id, user_type, deal_status, task_id, create_time, read_time, deal_time " +
             "FROM ( " +

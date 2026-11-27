@@ -377,7 +377,7 @@ public class AttendanceApplicationServiceImpl implements AttendanceApplicationSe
 
         List<AttendanceUserSummaryDTO> result = new ArrayList<>(recordsByUser.size());
         // 20261031-chenweihua：人员口径取「打卡明细 ∪ 日汇总」——
-        // 只按打卡明细定人的话，**整段区间一次都没打过卡**（全勤缺卡）的人不会出现在结果里，
+        // 只按打卡明细定人的话，整段区间一次都没打过卡（全勤缺卡）的人不会出现在结果里，
         // 页面上看这个人像是不存在，而事实是他在、只是天天缺卡。
         // 但按部门筛选时不能这么做：日汇总表没有 dept_id，无法判断这些人属于哪个部门，
         // 硬塞进来等于让「按部门筛选」返回不属于该部门的人 —— 此时仍以打卡明细定人。

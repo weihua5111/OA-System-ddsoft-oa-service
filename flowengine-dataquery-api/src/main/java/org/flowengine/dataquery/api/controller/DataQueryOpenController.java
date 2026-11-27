@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 只写类级会被后续「按方法鉴权」的改造悄悄打开缺口）。已登记 docs/WhitelistEndpoints.md。
  *
  * <p>返回值一律 R，业务状态用 code 表达（1001 次数用完 / 1002 已过期 / 1003 已停用 /
- * 1006 需登录），**不用 HTTP 401**：401 会被前端请求层当作令牌失效而清登录态、跳登录页，
+ * 1006 需登录），不用 HTTP 401：401 会被前端请求层当作令牌失效而清登录态、跳登录页，
  * 用户就看不到「查询次数已用完」这句提示了。
  */
 @RestController("dataQueryOpenController")

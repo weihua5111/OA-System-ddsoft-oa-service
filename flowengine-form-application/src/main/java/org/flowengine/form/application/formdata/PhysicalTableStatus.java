@@ -52,7 +52,7 @@ public enum PhysicalTableStatus {
     /**
      * 失败
      *
-     * <p>🔴 关键语义：<b>表单内容本身已保存成功，仅物理表未同步</b>。
+     * <p>关键语义：<b>表单内容本身已保存成功，仅物理表未同步</b>。
      * 前端提示文案必须说清数据是否安全，不能让用户以为表单没保存。</p>
      */
     FAILED,
@@ -67,7 +67,7 @@ public enum PhysicalTableStatus {
     /**
      * 从数据库字符串反解枚举
      *
-     * <p>🔴 未知值一律返回 {@link #PENDING} 而非抛异常：状态表是「观测设施」，
+     * <p>未知值一律返回 {@link #PENDING} 而非抛异常：状态表是「观测设施」，
      * 它坏了不该让建表流程本身失败。而且 {@code NOT_REQUIRED} 之外的中间态
      * 都可重试，降级为 PENDING 是安全的。</p>
      *

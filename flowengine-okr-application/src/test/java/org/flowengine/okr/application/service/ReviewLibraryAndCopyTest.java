@@ -177,7 +177,7 @@ class ReviewLibraryAndCopyTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 复制的只是结构/参考，绝不携带任何进度数值——复盘本来就没有进度字段")
+        @DisplayName("复制的只是结构/参考，绝不携带任何进度数值——复盘本来就没有进度字段")
         void carryMustNotContainProgress() {
             ReviewApplicationService.LastCycleCarry carry = service.carryFromCycle(100L);
 

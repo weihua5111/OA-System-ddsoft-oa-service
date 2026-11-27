@@ -252,7 +252,7 @@ public class CommunityQuestionnaireController {
     @RateLimiter(name="communityQuestionnaireParticipantsLimiter")
     public R<?> participants(@PathVariable Long id, @RequestParam(defaultValue="1") int pageNo, @RequestParam(defaultValue="20") int pageSize) {
         long startTime = System.currentTimeMillis();
-        // ✅ R2-C 审计 C-25：传登录态，Service 内校验仅问卷创建本人/管理员可看参与者名单
+        // R2-C 审计 C-25：传登录态，Service 内校验仅问卷创建本人/管理员可看参与者名单
         String userId = LoginHelper.getUserId().toString();
         Map result = this.communityService.getQuestionnaireParticipants(id, pageNo, pageSize, userId);
         long duration = System.currentTimeMillis() - startTime;

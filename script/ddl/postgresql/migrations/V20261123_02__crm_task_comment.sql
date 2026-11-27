@@ -6,7 +6,7 @@
 --   任务详情页（/crms/office/task/detail）的「评论记录」区一直是说明卡
 --   （「后端暂未提供任务评论接口」）。参照信息平台文章评论
 --   （info_article_reply / info_article_reply_like）做同一套两级回复，
---   但任务评论**不做审核**：发表即免审可见，故不设 audit_status 列。
+--   但任务评论不做审核：发表即免审可见，故不设 audit_status 列。
 --
 -- 表设计：
 --   fe_crm_task_comment      评论主表。两级回复：一级 reply_id 为空，

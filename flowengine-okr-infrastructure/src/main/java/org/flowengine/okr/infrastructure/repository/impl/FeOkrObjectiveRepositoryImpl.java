@@ -118,7 +118,7 @@ public class FeOkrObjectiveRepositoryImpl implements FeOkrObjectiveRepository {
         // 20261107-chenweihua：SELF 档位按「本人负责 或 协作」收窄。
         // 必须用 and(w -> ...) 把 OR 收在组内，否则 OR 会扩散到 cycleId 等其它条件上，
         // 结果变成「跨周期 / 跨状态」全量命中——这是 MyBatis-Plus 条件构造最常见的坑。
-        // ⚠️ 部门过滤保持纯 eq 不参与 OR：用户显式筛选了部门，就不该把别的部门的协作目标混进来。
+        // 部门过滤保持纯 eq 不参与 OR：用户显式筛选了部门，就不该把别的部门的协作目标混进来。
         if (scopeUserId != null) {
             wrapper.and(w -> {
                 w.eq(FeOkrObjectivePO::getOwnerId, scopeUserId);

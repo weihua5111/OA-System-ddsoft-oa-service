@@ -75,7 +75,7 @@ public interface FeCrmLeadRepository {
      * 按联系电话查线索（只查未删除）。
      *
      * <p>20261102-chenweihua（BP-06）：批量导入线索时用 ——
-     * 线索的业务身份是**线索名称**，联系电话是它的唯一约束之一。
+     * 线索的业务身份是线索名称，联系电话是它的唯一约束之一。
      *
      * @param contactPhone 联系电话
      * @return 命中的线索；没有则返回 null

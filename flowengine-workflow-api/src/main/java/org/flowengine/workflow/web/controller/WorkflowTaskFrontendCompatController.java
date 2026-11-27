@@ -190,7 +190,7 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260804-新增：formId 维度的批量计数（替代原先 `/tableData/getUserTaskNum` 的占位实现）。
+     * 20260804-新增：formId 维度的批量计数（替代原先 /tableData/getUserTaskNum 的占位实现）。
      * <p>对应前端 approval 页面"按表单筛选"路径。每个字段都是流程"运行中"实例数。
      * <p>字段命名与 /counts 保持一致，前端 updateCounts 可直接共用映射逻辑。
      */

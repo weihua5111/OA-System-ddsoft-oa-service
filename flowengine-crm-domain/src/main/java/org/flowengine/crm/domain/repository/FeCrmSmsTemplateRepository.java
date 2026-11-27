@@ -28,7 +28,7 @@ public interface FeCrmSmsTemplateRepository {
      * 按分类 id 统计模板数。
      *
      * <p>分类管理面板有一列「模板数量」——
-     * 这个数**必须一次查完再回填**，不能逐个分类去数（那是 N+1）。
+     * 这个数必须一次查完再回填，不能逐个分类去数（那是 N+1）。
      */
     Map<Long, Long> countByCategoryIds(List<Long> categoryIds);
 

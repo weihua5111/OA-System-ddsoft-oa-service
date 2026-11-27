@@ -39,7 +39,7 @@ public class FeOkrPlanPO {
      * 故显式声明 updateStrategy=IGNORED（20261110-chenweihua）。
      *
      * <p>全局配置是 insertStrategy/updateStrategy/whereStrategy = NOT_NULL
-     * （common-mybatis.yml），意味着 updateById 会**跳过值为 null 的列**。
+     * （common-mybatis.yml），意味着 updateById 会跳过值为 null 的列。
      * 于是「把说明框删空、把日期清空」再保存时，SQL 里根本没有这一列，
      * 库里旧值原样留着 —— 页面刷新后看着像「没保存成功」，实际是清了个寂寞。
      * IGNORED 让这三列无条件写回（含 NULL）。MyBatis-Plus 3.5.17 里 IGNORED 已废弃，

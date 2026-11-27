@@ -75,7 +75,7 @@ public class DromaraApplication {
     private static int getServerPort(String[] args) {
         // ① 命令行参数 --server.port=xxx
         //    20261026-chenweihua：Spring Boot 的命令行参数优先级高于系统属性，
-        //    但它们不互斥 —— 只读系统属性时，`java -jar app.jar --server.port=18083`
+        //    但它们不互斥 —— 只读系统属性时，java -jar app.jar --server.port=18083
         //    会被算成 8083，于是端口自清理去杀 8083 上的进程，
         //    把同机另一个实例（如同事 IDEA 里跑的开发环境）连坐杀掉。
         int fromArgs = parsePort(findServerPortArg(args));
@@ -164,7 +164,7 @@ public class DromaraApplication {
      *   必须同样检测并清理。按 OS 分发：
      *   - Windows → netstat -ano + taskkill
      *   - Linux（含容器）→ /proc 扫描 + ProcessHandle kill（零外部命令依赖）
-     *   - macOS 等其他类 Unix → 按用户要求不支持，保持跳过
+     *   - macOS 等其他类 Unix → 按需求约定不支持，保持跳过
      * @param port 要检测的端口
      * @return true 表示端口可用（或已清理），false 表示无法清理
      */
@@ -498,7 +498,7 @@ public class DromaraApplication {
     /**
      * 20261029-chenweihua-判断当前是否 Linux 平台。
      * <p>端口自清理的 Linux 路径依赖 /proc 虚拟文件系统，
-     *   macOS 虽同为类 Unix 但没有 /proc，且按用户要求不支持 mac，
+     *   macOS 虽同为类 Unix 但没有 /proc，且按需求约定不支持 mac，
      *   故此处严格匹配 os.name 含 "linux"。
      *
      * @return true 表示 Linux

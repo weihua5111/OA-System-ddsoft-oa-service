@@ -39,7 +39,7 @@ public class InfoManageController {
     }
 
     /**
-     * ✅ R2-C 审计 C-18：审核/置顶/加精/轮播为内容管理操作。
+     * R2-C 审计 C-18：审核/置顶/加精/轮播为内容管理操作。
      * 模块内无已注册的 info:article:* 权限点，沿用 LoginHelper 管理员判定口径，
      * 避免新增未注册权限点导致全员 403（细粒度权限点待菜单注册后再切 @SaCheckPermission）。
      */

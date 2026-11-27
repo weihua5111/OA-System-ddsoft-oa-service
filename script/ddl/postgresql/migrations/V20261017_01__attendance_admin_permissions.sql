@@ -4,7 +4,7 @@
 -- 背景（后端安全审计 N-49 / P0）：
 --   /attendance/** 原先在 security.excludes 里整段放行，导致
 --   /attendance/admin/** 的考勤地点、考勤组、考勤规则的增删改
---   **完全匿名**可写 —— 未登录即可创建任意 GPS 打卡点、清空考勤规则。
+--   完全匿名可写 —— 未登录即可创建任意 GPS 打卡点、清空考勤规则。
 --
 --   关键机制提醒：命中 excludePathPatterns 的请求整条 SaInterceptor 不执行，
 --   所以仅给 AttendanceAdminController 补 @SaCheckPermission 是无效的，
@@ -60,7 +60,7 @@ WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'attendance:admin:remove'
 --   超级管理员（role_id=1，role_key=superadmin）无需在此授权 ——
 --   SysPermissionServiceImpl 对其直接授予 *:*:* 通配。
 --
---   ⚠️ 其余环境若使用不同的管理角色，请按同样方式追加 INSERT，
+--   其余环境若使用不同的管理角色，请按同样方式追加 INSERT，
 --      不要把本段的 role_id 写死当成全局约定。
 -- ---------------------------------------------------------------
 INSERT INTO sys_role_menu (role_id, menu_id)

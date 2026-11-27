@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
  * <p>keyword / ownerId / deptId 是全模块统一筛选位，各实体只在此基础上追加自己的业务筛选列。
  *
  * <p><b>20261030-chenweihua（BP-09）：日期区间的口径拆开</b>。
- * 原型把两个日期位放在了一起，但它们落在**不同的列**上：
+ * 原型把两个日期位放在了一起，但它们落在不同的列上：
  * 「获取日期」= 商机进来的时间（create_time），
  * 「预计签单日期」= 预计成交的时间（expected_close_date）。
  * 此前只有一对 dateStart/dateEnd 且落在 expected_close_date 上，

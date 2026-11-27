@@ -36,7 +36,7 @@ public class StampApplicationService {
     private final WorkflowStampRepository stampRepository;
 
     /**
-     * 失效策略（P2-1 整改）：本类缓存键为 `'detail_' + id`（WorkflowStampService 用 `'id:' + id`，
+     * 失效策略（P2-1 整改）：本类缓存键为 'detail_' + id（WorkflowStampService 用 'id:' + id，
      * 共用同一命名空间）。新增不产生失效，改删按主键精确失效；setDefaultStamp 会连带清除
      * 该用户其他印章的默认标记（受影响键集合未知），保留整命名空间失效。
      */

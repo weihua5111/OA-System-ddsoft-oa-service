@@ -48,7 +48,7 @@ public class StepSettingSaveRequest implements Serializable {
 
     // 【20261102-chenweihua】删除顶层 procId 字段。
     // 该字段原本只服务于 StepSettingCommandApplicationService 里
-    // `po.setProcId(request.getProcId() != null ? getProcId() : getModelId())`，
+    // po.setProcId(request.getProcId() != null ? getProcId() : getModelId())，
     // 即让客户端决定 fe_wf_step_setting_legacy.proc_id 的值。而 proc_id 在本表没有任何读取依赖
     // （mapper 全部 WHERE 走 model_id + proc_version + step_id），语义就是 PO 注释所写的
     // 「冗余，等价于 model_id」，故服务端已统一改为 proc_id := model_id，客户端入参不再有去处。

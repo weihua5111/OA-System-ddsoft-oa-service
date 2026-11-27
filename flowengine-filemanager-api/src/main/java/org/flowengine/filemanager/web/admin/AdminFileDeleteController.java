@@ -35,7 +35,7 @@ public class AdminFileDeleteController {
     /**
      * 文件/文件夹删除（移入回收站）
      * POST /admin/file_manager_del/delToRecycle
-     * ✅ 20260604-已对齐：实现移动到回收站功能
+     * 20260604-已对齐：实现移动到回收站功能
      */
     @PostMapping("/delToRecycle")
     public R<?> delToRecycle(@RequestBody Map<String, Object> params) {
@@ -86,7 +86,7 @@ public class AdminFileDeleteController {
     /**
      * 获取回收站文件列表（支持分页）
      * GET /admin/file_manager_del/getRecycleList
-     * ✅ 20260604-已对齐：支持分页参数
+     * 20260604-已对齐：支持分页参数
      */
     @GetMapping("/getRecycleList")
     public R<?> getRecycleList(
@@ -105,7 +105,7 @@ public class AdminFileDeleteController {
     /**
      * 恢复回收站文件
      * POST /admin/file_manager_del/restoreRecycle
-     * ✅ 20260604-100%对齐：参数使用 {fileId: string[]}
+     * 20260604-100%对齐：参数使用 {fileId: string[]}
      */
     @PostMapping("/restoreRecycle")
     public R<?> restoreRecycle(@RequestBody Map<String, Object> params) {
@@ -134,7 +134,7 @@ public class AdminFileDeleteController {
     /**
      * 从回收站彻底删除文件
      * POST /admin/file_manager_del/deleteRecycle
-     * ✅ 20260604-100%对齐：参数使用 {fileId: string[]}
+     * 20260604-100%对齐：参数使用 {fileId: string[]}
      */
     @PostMapping("/deleteRecycle")
     public R<?> deleteRecycle(@RequestBody Map<String, Object> params) {
@@ -163,7 +163,7 @@ public class AdminFileDeleteController {
     /**
      * 清空回收站（全部删除）
      * DELETE /admin/file_manager_del/emptyRecycle
-     * ✅ 20260604-已对齐：清空回收站功能
+     * 20260604-已对齐：清空回收站功能
      */
     @DeleteMapping("/emptyRecycle")
     public R<?> emptyRecycle() {

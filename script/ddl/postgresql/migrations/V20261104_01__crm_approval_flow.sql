@@ -7,7 +7,7 @@
 --   「单据动态」区，原型的动态区能逐条列出
 --   「提交 → 1 级审批 → 2 级审批 → 驳回 → 否决 → 撤销」的每一个节点。
 --
---   现状：库里只有一张 fe_crm_approval，**一张单一条记录** ——
+--   现状：库里只有一张 fe_crm_approval，一张单一条记录 ——
 --   它记的是「这张单当前是什么状态、谁在审、什么时候批的」，
 --   审批一旦出结果就被覆盖成终态，中间过程全没了。
 --   ⇒ 前端只能把「已提交」和「审批结果」两条硬拼出来
@@ -15,18 +15,18 @@
 --     工单 / 任务页则干脆写「待后端补流水表后展示」。
 --
 --   为什么不复用 fe_crm_biz_change_log（BP-09 建的那张字段级差异流水）？
---     · change_log 的语义是「**一个字段**变了」：
+--     · change_log 的语义是「一个字段变了」：
 --       (biz_type, biz_id, change_type, change_field, old_value, new_value, ...)
 --       一次审批动作改的是「状态」这一个字段，用它记就只有一条 old/new 文本，
 --       记不下「谁在第几步做的、当时是哪一级」。
---     · 审批轨迹要按**步骤**排序展示（提交 → 1级 → 2级 → 结果），
---       需要 step_no / step_name 这类**独立列**，也需要在轨迹里带
+--     · 审批轨迹要按步骤排序展示（提交 → 1级 → 2级 → 结果），
+--       需要 step_no / step_name 这类独立列，也需要在轨迹里带
 --       from_status / to_status —— 这些都是轨迹自身的结构，不是字段差异。
 --     强行合并的结果就是一张既不是差异日志也不是轨迹日志的四不像表。
 --
---   ⚠️ 这张表**不含多级审批的指派规则**：多级审批人从哪来是另一件事
+--   这张表不含多级审批的指派规则：多级审批人从哪来是另一件事
 --      （当前用 sys_dept.leader 作一级审批人，见 CrmApproverResolver），
---      本表只负责**如实记录已经发生的动作**。
+--      本表只负责如实记录已经发生的动作。
 --
 -- 幂等：CREATE TABLE IF NOT EXISTS，重复执行结果一致。
 -- =============================================================================
@@ -80,14 +80,14 @@ CREATE INDEX IF NOT EXISTS idx_crm_approval_flow_approval ON fe_crm_approval_flo
 --   看起来像功能没做完，而实际上「谁在什么时候提交、什么时候批的」有可靠来源：
 --   fe_crm_approval.apply_time / approve_time / applicant / current_approver。
 --
---   ⚠️ 回填口径（只写有来源的，不补造）：
+--   回填口径（只写有来源的，不补造）：
 --     · 提交节点：operate_time = apply_time，操作人 = applicant（可靠）。
 --     · 结果节点：operate_time = approve_time，操作人 = current_approver（可靠）；
 --       动作由 status 推出（approved→approve / rejected→reject /
 --       returned→return / revoked→revoke）。
 --     · status = 'approving' 的（还在流转中）只回填提交节点 —— 结果还没发生，
 --       补一条结果就是编数据。
---     · approve_time 为空时**不**写结果节点（拿提交时间冒充审批时间是撒谎）。
+--     · approve_time 为空时不写结果节点（拿提交时间冒充审批时间是撒谎）。
 --     · 步骤名只到「1级审批」—— 多级审批的级次与指派规则尚未定，
 --       历史单据里更没有第 2 级的痕迹，硬写「2级审批」等于编造。
 --

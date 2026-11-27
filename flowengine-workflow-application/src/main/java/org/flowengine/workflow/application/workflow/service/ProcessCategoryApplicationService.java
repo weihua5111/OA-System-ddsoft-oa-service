@@ -32,7 +32,7 @@ public class ProcessCategoryApplicationService {
 
     /**
      * 失效策略（P2-1 复核后保留）：缓存对象是整棵流程分类树，删除任一分类都会改变树形态，
-     * 受影响键集合即全命名空间，保留 `allEntries = true`。
+     * 受影响键集合即全命名空间，保留 allEntries = true。
      */
     private static final String CACHE_NAME = "workflow:category:tree";
 

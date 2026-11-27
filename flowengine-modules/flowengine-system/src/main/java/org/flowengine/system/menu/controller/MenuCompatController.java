@@ -1092,7 +1092,7 @@ public class MenuCompatController {
 
         // 20260527-陈伟华-确保返回的ID是字符串，避免JS精度丢失
         boolean isUpdate = menu.getMenuId() != null;
-        // 20261020-chenweihua-修复缓存失效空转：oldTypeId 必须在 updateById **之前**读。
+        // 20261020-chenweihua-修复缓存失效空转：oldTypeId 必须在 updateById 之前读。
         // 原实现在 update 之后才 selectById，取回来的已经是新 typeId，
         // 于是 oldTypeId.equals(newTypeId) 恒成立，菜单从 typeA 迁到 typeB 时
         // 旧 type 的列表缓存永不清理（前端一直看脏数据直到 TTL 到期）。
@@ -1316,9 +1316,9 @@ public class MenuCompatController {
     /**
      * 20261118-chenweihua：按菜单配置返回访问验证类型，不再恒返回 needVerify=false。
      *
-     * 数据源 `sys_menu_extend.verify_type`（0=无验证、1=密码、2=手机、3=用户、4=部门、5=角色），
-     * 与 `verifyPassword` 的判定共用同一份配置，二者必须保持一致。
-     * 现网 `sys_menu_extend` 288 条记录中 verify_type 非 0 的为 0 条，因此本次改动对现网零影响。
+     * 数据源 sys_menu_extend.verify_type（0=无验证、1=密码、2=手机、3=用户、4=部门、5=角色），
+     * 与 verifyPassword 的判定共用同一份配置，二者必须保持一致。
+     * 现网 sys_menu_extend 288 条记录中 verify_type 非 0 的为 0 条，因此本次改动对现网零影响。
      */
     @GetMapping("/menu/verify/type")
     @SaCheckLogin

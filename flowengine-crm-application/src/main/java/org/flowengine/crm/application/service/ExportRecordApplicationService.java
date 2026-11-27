@@ -63,7 +63,7 @@ public class ExportRecordApplicationService {
      * 列表数据权限收敛（契约 §2.2）：导出记录用 creator_id 记「谁发起的」，口径写进 creatorId。
      *
      * <p>20261106-chenweihua（审计 C-2）：只收列表，不给 update/detail 加行级守卫 ——
-     * 导出记录的进度、成功、失败是**异步导出任务**在回填的，那条线程不一定带得上登录态，
+     * 导出记录的进度、成功、失败是异步导出任务在回填的，那条线程不一定带得上登录态，
      * 加了守卫会把正在跑的导出任务挡在自己的记录外面。
      */
     private ExportRecordQuery applyOwnerScope(ExportRecordQuery query) {

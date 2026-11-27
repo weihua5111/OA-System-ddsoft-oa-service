@@ -169,7 +169,7 @@ public class CommunityService {
      *
      * <p><b>为什么原实现是越权</b>：原 {@code deleteArticle} 取到文章后直接把
      * {@code delFlag} 置为已删除，{@code userId} 只写进 {@code updateBy}（审计字段），
-     * **从未参与归属判定** ⇒ 任意登录用户可传他人文章 id 完成删除。
+     * 从未参与归属判定 ⇒ 任意登录用户可传他人文章 id 完成删除。
      *
      * <p>领域层其实已有正确实现（{@code CommunityDomainService.deleteArticle} 调
      * {@code article.canDelete(operatorId)}），但控制器走的是本条 application 路径，
@@ -1656,7 +1656,7 @@ public class CommunityService {
     }
 
     /**
-     * ✅ R2-C 审计 C-25：公开端参与者名单含答题人个人信息，仅问卷创建本人或管理员可查看；
+     * R2-C 审计 C-25：公开端参与者名单含答题人个人信息，仅问卷创建本人或管理员可查看；
      * 后台管理端（已持 community:questionnaire:query 权限）走无校验重载。
      */
     public Map<String, Object> getQuestionnaireParticipants(Long id, int pageNo, int pageSize, String operatorUserId) {

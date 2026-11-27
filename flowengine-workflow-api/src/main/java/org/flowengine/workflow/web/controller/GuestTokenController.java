@@ -42,7 +42,7 @@ public class GuestTokenController {
             @Parameter(description = "有效期（分钟），上限 480") @RequestParam(required = false) Long expireMinutes) {
         log.info("生成访客Token: source={}, expireMinutes={}", source, expireMinutes);
         GuestTokenService.GuestTokenInfo tokenInfo = guestTokenService.generateToken(source, expireMinutes);
-        // ⚠️ 安全：仅记录 Token 前10位用于追踪，不记录完整 Token
+        // 安全：仅记录 Token 前10位用于追踪，不记录完整 Token
         log.debug("访客Token生成成功: tokenPrefix={}...", StrUtil.sub(tokenInfo.getToken(), 0, 10));
         return R.ok(tokenInfo);
     }
@@ -54,7 +54,7 @@ public class GuestTokenController {
     @Operation(summary = "验证访客Token", description = "验证访客Token是否有效")
     public R<Boolean> validateToken(
             @Parameter(description = "访客Token") @RequestParam String token) {
-        // ⚠️ 安全：仅记录 Token 前10位
+        // 安全：仅记录 Token 前10位
         log.debug("验证访客Token: tokenPrefix={}...", StrUtil.sub(token, 0, 10));
         boolean valid = guestTokenService.validateToken(token);
         return R.ok(valid);
@@ -67,7 +67,7 @@ public class GuestTokenController {
     @Operation(summary = "获取访客信息", description = "获取访客Token的详细信息")
     public R<GuestTokenService.GuestTokenInfo> getGuestInfo(
             @Parameter(description = "访客Token") @RequestParam String token) {
-        // ⚠️ 安全：仅记录 Token 前10位
+        // 安全：仅记录 Token 前10位
         log.debug("获取访客信息: tokenPrefix={}...", StrUtil.sub(token, 0, 10));
         GuestTokenService.GuestTokenInfo info = guestTokenService.getGuestInfo(token);
         return R.ok(info);
@@ -81,7 +81,7 @@ public class GuestTokenController {
     public R<Void> refreshToken(
             @Parameter(description = "访客Token") @RequestParam String token,
             @Parameter(description = "新的有效期（分钟）") @RequestParam(required = false) Long expireMinutes) {
-        // ⚠️ 安全：仅记录 Token 前10位
+        // 安全：仅记录 Token 前10位
         log.debug("刷新Token有效期: tokenPrefix={}..., expireMinutes={}", StrUtil.sub(token, 0, 10), expireMinutes);
         boolean success = guestTokenService.refreshToken(token, expireMinutes);
         if (success) {
@@ -98,7 +98,7 @@ public class GuestTokenController {
     @Operation(summary = "注销访客Token", description = "注销访客Token")
     public R<Void> logout(
             @Parameter(description = "访客Token") @RequestParam String token) {
-        // ⚠️ 安全：仅记录 Token 前10位
+        // 安全：仅记录 Token 前10位
         log.debug("注销访客Token: tokenPrefix={}...", StrUtil.sub(token, 0, 10));
         boolean success = guestTokenService.logout(token);
         if (success) {

@@ -342,7 +342,7 @@ public class OpinionApplicationService {
     /**
      * Get opinions of a step
      *
-     * @deprecated 20261016-chenweihua：step_id 是 BPMN 节点 key，**所有实例共用**，
+     * @deprecated 20261016-chenweihua：step_id 是 BPMN 节点 key，所有实例共用，
      * 单独按 stepId 查会把别的流程实例的意见一并返回（实测 {@code Activity_1oolcaf}
      * 已经出现在跨实例的返回里）。新代码请改用
      * {@link #getOpinionsByInstIdAndStepId(String, String)}。

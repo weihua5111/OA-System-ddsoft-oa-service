@@ -39,7 +39,7 @@ import java.util.Map;
  *
  * <p><b>为什么要分「预览」和「入库」两个端点</b>：
  * 预览阶段做的是「格式与必填」校验，把结果连同解析出的行一起存进
- * {@code fe_crm_import_record.preview_payload}；入库阶段读的是**同一份** payload。
+ * {@code fe_crm_import_record.preview_payload}；入库阶段读的是同一份 payload。
  * 如果入库时再解析一次文件，就有两次口径 ——
  * 会出现「预览说 98 条正常，点入库只写进去 95 条且不报错」。
  *
@@ -96,17 +96,17 @@ public class CrmImportApplicationService {
     }
 
     /**
-     * 批量导入模块清单（**全部带「导入」按钮的域** + 是否已接入）。
+     * 批量导入模块清单（全部带「导入」按钮的域 + 是否已接入）。
      *
-     * <p>20261102-chenweihua：前端要靠这份清单决定「导入」按钮**给不给点** ——
+     * <p>20261102-chenweihua：前端要靠这份清单决定「导入」按钮给不给点 ——
      * 未接入的模块如果按钮照常可点，用户点进去只得到一句「尚未接入」，
      * 那是个死入口；按钮直接禁用并写清原因，用户一眼就知道这个域现在导不了。
      *
-     * <p>清单由**后端声明**（枚举列域 + 注册表列已接入），
+     * <p>清单由后端声明（枚举列域 + 注册表列已接入），
      * 前端不再自己维护一份「哪些模块支持导入」的常量 ——
      * 两份清单迟早对不上，对不上时表现是「按钮能点，点了说没接入」。
      *
-     * <p>清单里给出**中文模块名**是必须的：只有英文标识的话，
+     * <p>清单里给出中文模块名是必须的：只有英文标识的话，
      * 提示会变成「opportunity 的批量导入尚未接入」，用户看不懂说的是哪个页面。
      *
      * @return 模块清单
@@ -198,7 +198,7 @@ public class CrmImportApplicationService {
     /**
      * 入库。
      *
-     * <p>20261102-chenweihua：**这一方法刻意不加 {@code @Transactional}** ——
+     * <p>20261102-chenweihua：这一方法刻意不加 {@code @Transactional} ——
      * 导入要的是「能进多少进多少」，每一行各自成败。
      * 加了整批事务会有两个后果：
      * <ol>
@@ -230,7 +230,7 @@ public class CrmImportApplicationService {
         for (int i = 0; i < rows.size(); i++) {
             int rowNumber = i + 1;
             List<String> values = rows.get(i);
-            // 20261102-chenweihua：只跳过**致命**（error 级）的行。
+            // 20261102-chenweihua：只跳过致命（error 级）的行。
             // 提醒级（warning，如「同名客户将被更新」）的行照常入库 ——
             // 原型说的就是「如果继续导入将会更新这条客户的数据」。
             // 早前按「有任何提示就跳过」处理，会把明明能导的行悄悄丢掉。
@@ -306,10 +306,10 @@ public class CrmImportApplicationService {
             }
             list.add(item);
         }
-        // 20261102-chenweihua：**必须保留 null 值** ——
+        // 20261102-chenweihua：必须保留 null 值 ——
         // 默认配置会把值为 null 的键整个丢掉，于是「第 3 列空、第 5 列有值」的行
         // 存下来只剩 {"0":..,"4":..}，读回时列位置对不上。
-        // 行用「下标 → 值」的 map 存而不是数组，就是为了让空单元格**占住自己的列号**。
+        // 行用「下标 → 值」的 map 存而不是数组，就是为了让空单元格占住自己的列号。
         return JSONUtil.toJsonStr(list, JSONConfig.create().setIgnoreNullValue(false));
     }
 
@@ -325,7 +325,7 @@ public class CrmImportApplicationService {
                 if (!(item instanceof Map<?, ?> map)) {
                     continue;
                 }
-                // 20261102-chenweihua：行长度按**最大列下标 + 1** 算，不能用 map.size() ——
+                // 20261102-chenweihua：行长度按最大列下标 + 1 算，不能用 map.size() ——
                 // map.size() 是「有几个格子」，前面有空单元格时会把后面的列整段截掉。
                 // 表现是：预览里每一列都对，入库后「详细地址 / 备注信息」却是空的 ——
                 // 静默丢字段，比直接报错难查得多。

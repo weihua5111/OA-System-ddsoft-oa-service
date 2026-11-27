@@ -32,9 +32,9 @@
             <artifactId>flowengine-business-domain</artifactId>
         </dependency>
 
-        <!-- AI优化：移除对基础设施层的直接依赖，遵循 DDD 依赖倒置原则 -->
+        <!-- 优化：移除对基础设施层的直接依赖，遵循 DDD 依赖倒置原则 -->
         <!--
-             ⚠️ DDD 架构约束：Application 层只依赖 Domain 层（领域接口），
+             DDD 架构约束：Application 层只依赖 Domain 层（领域接口），
              Infrastructure 实现通过 Spring Boot AutoConfiguration 自动注入，不在 pom.xml 中声明。
              - flowengine-infrastructure(实现，通过 AutoConfiguration 自动发现注入)
         -->
@@ -76,15 +76,15 @@
         </dependency>
 
         <!--
-             ⚠️ DDD 架构约束：Application 层仅依赖 API 规范，不依赖实现
+             DDD 架构约束：Application 层仅依赖 API 规范，不依赖实现
              - jakarta.validation-api：校验接口（允许）
              - hibernate-validator：校验实现（禁止，应由 Infrastructure 或 API 层引入）
-             - swagger-annotations-jakarta：API 文档注释（❌ 禁止，应由 API 层引入）
+             - swagger-annotations-jakarta：API 文档注释（禁止，应由 API 层引入）
         -->
 
         <!-- 依赖 FlowEngine 通用模块 -->
         <!--
-             ⚠️ flowengine-application 与 flowengine-common-result 的强制传递依赖汇聚点说明：
+             flowengine-application 与 flowengine-common-result 的强制传递依赖汇聚点说明：
              本模块已强制依赖 flowengine-common-result，所有依赖 flowengine-application 的模块都间接获得。
         -->
         <dependency>
@@ -121,7 +121,7 @@
         </dependency>
 
         <!--
-             ⚠️ 20260412-P0 架构修复：移除 flowengine-community-api 依赖
+             20260412-P0 架构修复：移除 flowengine-community-api 依赖
              原因：
              - flowengine-application 主代码(src/main) 不直接依赖 community 模块
              - API 层依赖本身是架构违规（Application 层不应依赖 API 层）
@@ -164,7 +164,7 @@
         </dependency>
 
         <!--
-             ⚠️ DDD 架构约束：Swagger 注释属于 API 层契约，Application 层不应依赖。
+             DDD 架构约束：Swagger 注释属于 API 层契约，Application 层不应依赖。
              - API 层负责定义接口契约（Controller + Swagger 注释）
              - Application 层不应依赖 swagger-annotations-jakarta
         -->

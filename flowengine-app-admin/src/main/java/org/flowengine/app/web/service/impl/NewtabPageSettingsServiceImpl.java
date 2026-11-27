@@ -234,7 +234,7 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
         //   java.lang.UnsupportedOperationException: Unsupported toMap value type: java.lang.String
         //
         // 后果（实测）：只要这一行的 7 个 JSON 配置列有任意一个非空，
-        // get-current / get-matched / page 三个读接口**全部 500**。
+        // get-current / get-matched / page 三个读接口全部 500。
         // 个人行（config_key='user:'+userId）的 7 列在客户端「保存页面设置」时必然被写满，
         // 于是表现为：POST /newtab/page-settings/save-or-update 返回 200（数据确实落库了），
         // 但 GET /newtab/page-settings/get-current 抛 500；

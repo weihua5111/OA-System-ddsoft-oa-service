@@ -92,7 +92,7 @@ public class SqlResultVo implements Serializable {
     private Long total;
 
     /**
-     * 🔴 结果是否被截断
+     * 结果是否被截断
      *
      * <p>20261013-chenweihua: 触及 MAX_RESULT_ROWS(50000) 硬上限时为 true。
      * <b>前端必须据此提示用户</b>，否则用户会以为看到的就是全部数据 ——

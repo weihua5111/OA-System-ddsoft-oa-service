@@ -33,7 +33,7 @@
     <!-- ========== 任务基础统计（显式列白名单） ========== -->
 
     <!--
-        ⚠️ 按状态查询任务数量
+        按状态查询任务数量
         显式返回列：[status, count]
         表：oa_task
         条件：del_flag = '0'
@@ -48,7 +48,7 @@
     </select>
 
     <!--
-        ⚠️ 按优先级查询任务数量
+        按优先级查询任务数量
         显式返回列：[priority, count]
         表：oa_task
         条件：del_flag = '0'
@@ -63,7 +63,7 @@
     </select>
 
     <!--
-        ⚠️ 按部门查询任务数量（Top10）
+        按部门查询任务数量（Top10）
         显式返回列：[deptId, deptName, count]
         表：oa_task + sys_dept
         条件：仅 top 部门（parent_id != 0）
@@ -82,7 +82,7 @@
     </select>
 
     <!--
-        ⚠️ 任务趋势数据（按月，近12个月）
+        任务趋势数据（按月，近12个月）
         显式返回列：[date（YYYY-MM格式）, count]
         表：oa_task
         条件：创建时间在近12个月内
@@ -98,7 +98,7 @@
     </select>
 
     <!--
-        ⚠️ 任务趋势数据（按日，近30天）
+        任务趋势数据（按日，近30天）
         显式返回列：[date（YYYY-MM-DD格式）, count]
         表：oa_task
         条件：创建时间在近30天内
@@ -114,7 +114,7 @@
     </select>
 
     <!--
-        ⚠️ 任务趋势数据（按年，近5年）
+        任务趋势数据（按年，近5年）
         显式返回列：[date（YYYY格式）, count]
         表：oa_task
         条件：创建时间在近5年内
@@ -130,7 +130,7 @@
     </select>
 
     <!--
-        ⚠️ 任务排名（按完成数，Top20）
+        任务排名（按完成数，Top20）
         显式返回列：[userId, userName, completedCount, overdueCount]
         表：oa_task
         条件：仅已完成任务（status = 5）
@@ -150,7 +150,7 @@
     </select>
 
     <!--
-        ⚠️ 个人效率数据（Top50）
+        个人效率数据（Top50）
         显式返回列：[userId, userName, deptId, deptName, totalTaskCount,
                       completedTaskCount, overdueTaskCount, avgCompleteTime]
         表：oa_task + sys_dept
@@ -179,7 +179,7 @@
     </select>
 
     <!--
-        ⚠️ 团队工作量数据
+        团队工作量数据
         显式返回列：[deptId, deptName, memberCount, totalTaskCount,
                       inProgressCount, completedCount, overdueCount]
         表：sys_dept + oa_task

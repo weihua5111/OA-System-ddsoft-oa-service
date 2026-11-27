@@ -47,7 +47,7 @@ public interface AttendanceDailySummaryMapper extends BaseMapper<AttendanceDaily
     /**
      * 20261031-chenweihua：管理端全员考勤统计用，一次查回区间内的每日汇总（可限定人员）。
      *
-     * <p>这里**必须用 SELECT \***，不能让 MyBatis-Plus 生成显式列清单 ——
+     * <p>这里必须用 SELECT \*，不能让 MyBatis-Plus 生成显式列清单 ——
      * attendance_daily_summary 有一列叫 absent，而 "absent" 是 jsqlparser 5.2 的保留字。
      * MyBatis-Plus 的租户拦截器会用 jsqlparser 解析每一条 SQL，
      * SQL 里只要出现未加引号的 absent，解析就失败，接口直接 500：

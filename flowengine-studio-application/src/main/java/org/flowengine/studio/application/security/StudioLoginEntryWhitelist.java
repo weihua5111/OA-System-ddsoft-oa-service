@@ -33,7 +33,7 @@ import java.util.Set;
  *       同样精确匹配；</li>
  *   <li>{@code GET /studio/event/{pageId}} / {@code GET /studio/variable/page/{pageId}}
  *       —— 这两个接口按 pageId 寻址，路径上看不出项目归属，因此回查 studio_page：
- *       该页属于**配置的那个项目**才放行。跨项目的页一律 401。</li>
+ *       该页属于配置的那个项目才放行。跨项目的页一律 401。</li>
  * </ul>
  * 只放行 GET：预览页是纯只读会话（usePreviewSession 无 autosave、无协作写），
  * 写接口（PUT /studio/event 等）一旦免登录就是把系统数据开放给匿名用户。

@@ -19,10 +19,10 @@ import java.util.Map;
  *
  * <p>20261102-chenweihua：批量导入要读的是「表头 + 一堆行」，
  * 而 fastexcel 的常用写法是「映射成一个 VO」——
- * 但导入的模板是**运行时才知道**的（用户下的那份 Excel 表头是什么就按什么解析），
+ * 但导入的模板是运行时才知道的（用户下的那份 Excel 表头是什么就按什么解析），
  * 没法用编译期确定的 VO 去接。
  *
- * <p>所以这里按**无模型的 Map 读**（{@code Map<Integer, Object>}），
+ * <p>所以这里按无模型的 Map 读（{@code Map<Integer, Object>}），
  * 再由上层的 {@code CrmImportTemplate} 把「第几列」翻译成「哪个业务字段」。
  *
  * <p><b>三个 fastexcel 的坑（踩过才知道，写在这里免得再踩）</b>：
@@ -30,7 +30,7 @@ import java.util.Map;
  *   <li><b>必须显式 {@code readDefaultReturn(STRING)}</b>：
  *       不设时 fastexcel 走 {@code ModelBuildEventListener.buildNoModel}，
  *       它的 {@code convertToJavaObject(cellData, null, null, …)} 第三个参数
- *       （目标类型）传的是 null ⇒ **所有单元格都转成 null**，
+ *       （目标类型）传的是 null ⇒ 所有单元格都转成 null，
  *       表现是「读到了行，但每格都是空的」。</li>
  *   <li><b>必须显式 {@code headRowNumber(0)}</b>：
  *       默认把第 1 行当表头消费掉，而我们要把表头也拿到手里
@@ -110,7 +110,7 @@ public class CrmExcelReaderImpl implements CrmExcelReaderPort {
     /**
      * 单元格值 → 文本。
      *
-     * <p>20261102-chenweihua：数字单元格要**去掉多余的零与科学计数法** ——
+     * <p>20261102-chenweihua：数字单元格要去掉多余的零与科学计数法 ——
      * Excel 里把手机号存成数字时读出来是 {@code 1.3900139E10}，
      * 直接 toString 会让「手机号格式不正确」这条校验永远触发。
      */

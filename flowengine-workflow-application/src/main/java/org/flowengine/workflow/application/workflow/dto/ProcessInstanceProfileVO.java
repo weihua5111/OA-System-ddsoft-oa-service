@@ -148,7 +148,7 @@ public class ProcessInstanceProfileVO {
     // 【为何需要在 VO 显式声明】
     // Jackson 只序列化带 setter 的字段，不会序列化游离 Map 里的 key。如果这里不声明，
     // 前端 detail.vue 通过 fetchInstProfile 拿到的 JSON 就少这些字段，UI 全部走前端
-    // `Number(profile.value?.xxx ?? 默认值)` 兜底，用户在流程设计器 step_settings 表里
+    // Number(profile.value?.xxx ?? 默认值) 兜底，用户在流程设计器 step_settings 表里
     // 配的"公共附件是否可见/意见必填/同意按钮是否显示"等就完全失效。
     //
     // 【保持集中的好处】
@@ -295,7 +295,7 @@ public class ProcessInstanceProfileVO {
     //
     // 【为何需要】前端 FlowProfile 接口命名为 curStepId/curStepName/curTaskId，
     // 原 VO 字段命名为 currentStepId/currentStepName（驼峰不一致），Jackson
-    // 序列化后前端 `profile.value?.curStepName` 取不到值。
+    // 序列化后前端 profile.value?.curStepName 取不到值。
 
     /** 当前步骤ID（数据源：InstInfoPO.currentStepId） */
     @Schema(description = "当前步骤ID（对齐 FlowProfile.curStepId）")

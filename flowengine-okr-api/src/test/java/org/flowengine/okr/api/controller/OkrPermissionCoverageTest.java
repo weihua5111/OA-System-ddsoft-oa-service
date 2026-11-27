@@ -156,7 +156,7 @@ class OkrPermissionCoverageTest {
 
     @Test
     @Tag("dev")
-    @DisplayName("🔴 任务关联域不得存在任何「把任务完成度同步到 KR」的端点")
+    @DisplayName("任务关联域不得存在任何「把任务完成度同步到 KR」的端点")
     void linkDomainMustNotExposeProgressSync() {
         List<String> offenders = new ArrayList<>();
         for (Method m : endpointMethods(TaskLinkController.class)) {

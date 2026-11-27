@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>为什么只测这一族 payload、不重复全量用例：安全审计 BE-08 复核结论里，
  * sql 编辑器/动态表 DDL 的三条注入入口（标识符 validate、默认值
  * validateDefaultValue、索引条件 validateWhereCondition）与自由文本转义
- * （quoteStringLiteral）是**人肉输入直接进 SQL 拼接**的唯一面；审计点名的
+ * （quoteStringLiteral）是人肉输入直接进 SQL 拼接的唯一面；审计点名的
  * 「' OR 1=1--」以及它的 UNION/多语句变体必须在此被无条件拒绝或转义，
  * 否则动态表单的字段名/默认值/索引条件就成了注入入口。</p>
  *
@@ -62,7 +62,7 @@ class SqlInjectionPayloadRegressionTest {
 
         @ParameterizedTest(name = "拒绝 {0}")
         @MethodSource("org.flowengine.database.security.SqlInjectionPayloadRegressionTest#injectionIdentifiers")
-        @DisplayName("🔴 审计点名的 ' OR 1=1-- 及变体全部拒绝")
+        @DisplayName("审计点名的 ' OR 1=1-- 及变体全部拒绝")
         void injectionIdentifier_rejected(String payload) {
             assertThrows(ServiceException.class,
                     () -> IdentifierValidator.validate(payload, "表名"),
@@ -70,7 +70,7 @@ class SqlInjectionPayloadRegressionTest {
         }
 
         @Test
-        @DisplayName("🔴 拒绝而非静默清洗：报错信息不含可复用原文之外的执行语义")
+        @DisplayName("拒绝而非静默清洗：报错信息不含可复用原文之外的执行语义")
         void rejected_notSanitized() {
             // 校验器是白名单拒绝模型，不存在「清洗后放行」的中间态——
             // 白名单外一律抛异常，前端拿不到任何可执行片段。
@@ -100,7 +100,7 @@ class SqlInjectionPayloadRegressionTest {
         }
 
         @Test
-        @DisplayName("🔴 单引号未成对转义的字符串被拒（'it''s' 合法、'it's' 非法）")
+        @DisplayName("单引号未成对转义的字符串被拒（'it''s' 合法、'it's' 非法）")
         void unbalancedQuotes_rejected() {
             assertThrows(ServiceException.class,
                     () -> IdentifierValidator.validateDefaultValue("'it's'"));
@@ -119,7 +119,7 @@ class SqlInjectionPayloadRegressionTest {
                 "dept_id IN (SELECT id FROM sys_user)",
                 "dept_id = 1 UNION SELECT 1",
                 "1=1 /* 注释 */"})
-        @DisplayName("🔴 部分索引条件拼接进 CREATE INDEX … WHERE，改写结构的最小手段全部禁掉")
+        @DisplayName("部分索引条件拼接进 CREATE INDEX … WHERE，改写结构的最小手段全部禁掉")
         void injectionWhereCondition_rejected(String payload) {
             assertThrows(ServiceException.class,
                     () -> IdentifierValidator.validateWhereCondition(payload),
@@ -127,7 +127,7 @@ class SqlInjectionPayloadRegressionTest {
         }
 
         @Test
-        @DisplayName("🔴 合法比较表达式仍须放行（不能误伤正常功能）")
+        @DisplayName("合法比较表达式仍须放行（不能误伤正常功能）")
         void legitCondition_stillPasses() {
             assertEquals("dept_id > 3", IdentifierValidator.validateWhereCondition("dept_id > 3"));
         }
@@ -138,7 +138,7 @@ class SqlInjectionPayloadRegressionTest {
     class StringLiteralEntry {
 
         @Test
-        @DisplayName("🔴 审计点名形态的文本进入字符串字面量后无法逃出引号")
+        @DisplayName("审计点名形态的文本进入字符串字面量后无法逃出引号")
         void injectionText_escaped() {
             String lit = IdentifierValidator.quoteStringLiteral("a'); DROP TABLE x; --");
             assertEquals("'a''); DROP TABLE x; --'", lit,
@@ -166,7 +166,7 @@ class SqlInjectionPayloadRegressionTest {
     class ValueBindingContract {
 
         @Test
-        @DisplayName("🔴 数据写入 SQL 的值段只能出现占位符 ?（CsvImport/FormDataSave 共用契约）")
+        @DisplayName("数据写入 SQL 的值段只能出现占位符 ?（CsvImport/FormDataSave 共用契约）")
         void placeholderOnly_notInlined() {
             // 反射读不出字符串常量拼接，这里锚定契约本身：
             // 若未来有人把值直接内联进 SQL 文本，本断言所在测试文件必须同步

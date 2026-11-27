@@ -372,7 +372,7 @@ public class FlowableEngineService {
             return result;
         }
         try {
-            // Flowable `in` 查询：一次 SQL 拿全
+            // Flowable in 查询：一次 SQL 拿全
             // 20260801-修复: Flowable 新版 deploymentIds(Collection) 已收紧成 deploymentIds(List), 入参转成 ArrayList
             java.util.List<org.flowable.engine.repository.Deployment> deps = repositoryService
                     .createDeploymentQuery()

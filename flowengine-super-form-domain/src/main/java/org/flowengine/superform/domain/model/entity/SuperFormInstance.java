@@ -63,7 +63,7 @@ public class SuperFormInstance implements Serializable {
     /**
      * 协作人（用户 ID 逗号分隔）。
      * <p>
-     * 20261108-chenweihua：协作人在各业务页签只能增删改查**自己创建**的数据，
+     * 20261108-chenweihua：协作人在各业务页签只能增删改查自己创建的数据，
      * 并且可以在评论区发言，但不能编辑主表表单。
      */
     private String collaboratorIds;

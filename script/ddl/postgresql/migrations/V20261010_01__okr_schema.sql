@@ -10,7 +10,7 @@
 --         脚本内再开一层会让「DDL 失败时回滚」的语义与 Flyway 状态表写入错位。
 -- DROP  ：本脚本不含任何 DROP TABLE / DROP COLUMN，避免重放毁数据。
 --
--- 🔴 字段口径（方案 v3.1 §3.2 F10 实测结论）：
+-- 字段口径（方案 v3.1 §3.2 F10 实测结论）：
 --   project_id 用 bigint，对齐 fe_oa_project.id 实际类型
 --   （B 套 FeOaProjectPO 声明为 String 属 PO 与 DB 不一致，勿跟随；
 --     C 套 ProjectPO 另有 10 个库中不存在的字段，属声明幻觉，更不可作为建表依据）。

@@ -50,7 +50,7 @@ public final class ScopeMatchUtils {
     /**
      * 按 CSV 边界精确匹配生效范围列。
      *
-     * <p>⚠️ <b>调用方必须先用 {@code StringUtils.hasText(token)} 守卫再调用本方法</b>：
+     * <p><b>调用方必须先用 {@code StringUtils.hasText(token)} 守卫再调用本方法</b>：
      * MyBatis-Plus 的 {@code nested(...)} 会无条件给 consumer 加一对括号，
      * 若在 token 为空时仍然进入 {@code nested}，会拼出 {@code AND ()} 这种非法 SQL
      * （这正是原 {@code like} 实现的同类坑）。本方法自身对空 token 直接返回、不追加条件，

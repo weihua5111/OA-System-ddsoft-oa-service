@@ -13,7 +13,7 @@ import java.io.Serializable;
  *
  * <p>20261102-chenweihua：行号用 Integer 而不是 Long ——
  * 行号最多几千，Long 序列化出来是字符串，前端还得 parseInt 一次。
- * 但**主键 id 必须用 Long + 字符串序列化**（雪花 ID 精度问题），
+ * 但主键 id 必须用 Long + 字符串序列化（雪花 ID 精度问题），
  * 两者不要混为一谈。
  *
  * <p><b>行号要显式挂 {@code CrmNumberSerializer}</b>：

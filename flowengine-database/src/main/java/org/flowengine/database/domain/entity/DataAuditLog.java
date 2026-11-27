@@ -13,7 +13,7 @@ import java.util.Date;
 /**
  * 20261013-chenweihua: 数据编辑审计记录（F3.5）。
  *
- * <h2>🔴 为什么必须记「改前值」</h2>
+ * <h2>为什么必须记「改前值」</h2>
  * <p>只记改后值等于没审计 —— 数据被误改后无法追溯原始内容，
  * 也就无法「改回去」。本实体强制包含 {@code beforeValue} 与 {@code afterValue}。</p>
  *
@@ -45,7 +45,7 @@ public class DataAuditLog implements Serializable {
     private String pkValues;
 
     /**
-     * 🔴 改前值（JSON 字符串）。UPDATE/DELETE 必填；
+     * 改前值（JSON 字符串）。UPDATE/DELETE 必填；
      * INSERT 时为空（本来就没有「之前」）。
      */
     private String beforeValue;
@@ -99,7 +99,7 @@ public class DataAuditLog implements Serializable {
     /**
      * 20261013-chenweihua: 构建失败审计记录。
      *
-     * <p>⚠️ 失败也要落审计：批量回滚场景下「谁试图改了什么但没改成」
+     * <p>失败也要落审计：批量回滚场景下「谁试图改了什么但没改成」
      * 恰恰是最需要留痕的信息。</p>
      */
     public static DataAuditLog failure(Long connectionId, String tableName, String operation,

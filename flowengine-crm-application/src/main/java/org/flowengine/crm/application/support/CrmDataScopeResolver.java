@@ -18,7 +18,7 @@ import java.util.function.Supplier;
  * <p>五档口径（code 是前后端契约，与前端 {@code CrmScope} 一致）：
  * <ul>
  *   <li>{@code mine} 我的：{@code owner_id = 当前登录人}（默认，不传 scope 时也是这一档）</li>
- *   <li>{@code public} 公海：{@code is_public = '1'}，且**清掉归属过滤** ——
+ *   <li>{@code public} 公海：{@code is_public = '1'}，且清掉归属过滤 ——
  *       公海客户的 owner_id 无意义，带着归属过滤会让公海池查不出任何数据</li>
  *   <li>{@code subordinate} 下属：{@code owner_id ∈ 当前用户下属集合}。
  *       当前项目没有部门树端口（sys_dept 未接入 CRM 模块），无法枚举下属集合，
@@ -26,7 +26,7 @@ import java.util.function.Supplier;
  *   <li>{@code collaborated} 我协作的：{@code team} 包含当前用户。
  *       jsonb 包含查询与「零裸 SQL」红线冲突，且 team 字段在部分表不存在，
  *       故本档退化为「本部门内可见」，同样标注为降级口径</li>
- *   <li>{@code all} 全部：不收敛任何归属条件，**仅超管可用**；
+ *   <li>{@code all} 全部：不收敛任何归属条件，仅超管可用；
  *       非超管请求该档时降级为「我的」并打降级日志</li>
  * </ul>
  *
@@ -121,7 +121,7 @@ public final class CrmDataScopeResolver {
         // 全部：只有超管能真的看到全量，其余降级为「我的」
         if (SCOPE_ALL.equals(effective)) {
             if (isSuperAdmin()) {
-                // 20261031-chenweihua（BP-11）：**显式传入的 owner_id / dept_id 不被口径清掉** ——
+                // 20261031-chenweihua（BP-11）：显式传入的 owner_id / dept_id 不被口径清掉 ——
                 // 「全部 + 按部门筛」= 该部门的全部，不是全部。
                 // 口径自己收敛的条件要清，显式筛出来的要留着（与本类规则第一条一致）。
                 if (ownerId.get() == null) {

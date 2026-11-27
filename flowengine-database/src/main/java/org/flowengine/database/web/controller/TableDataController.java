@@ -24,12 +24,12 @@ import java.util.Map;
  * <p><b>存在的理由</b>：Web 数据库管理最常用的场景是「查数据发现问题 → 直接改数据」，
  * 而不是写 SQL。在此之前只能靠手写 SQL 改，操作不可预览、不可审计。</p>
  *
- * <h2>🔴 与结构操作的分工</h2>
+ * <h2>与结构操作的分工</h2>
  * <p>本控制器只做<b>行级 DML</b>，对动态表单表（{@code fe_frm_fd_*_v1}）完全开放 ——
  * 在数据表格里编辑表单数据正是本模块的核心用途。
  * 结构保护在 {@link TableObjectController} 与 {@code SqlEditorServiceImpl}。</p>
  *
- * <h2>🔴 权限注解必须内联字面量（《规范》§5.8）</h2>
+ * <h2>权限注解必须内联字面量（《规范》§5.8）</h2>
  * <p>数组初始化不是编译期常量表达式，抽成 String[] 常量会编译失败。</p>
  *
  * @author chenweihua
@@ -94,7 +94,7 @@ public class TableDataController {
     /**
      * 批量更新：<b>要么全成功，要么全回滚</b>。
      *
-     * <p>⚠️ 不做「部分成功」：那是本模块最危险的失败形态 ——
+     * <p>不做「部分成功」：那是本模块最危险的失败形态 ——
      * 用户看到「第 1、3 行成功」会以为整批都存了，
      * 实际第 2 行被静默跳过，数据停在中间态且无人知晓。</p>
      */
@@ -114,7 +114,7 @@ public class TableDataController {
     /**
      * 预览更新 SQL。
      *
-     * <p>🔴 <b>契约（A8）</b>：本接口返回的 SQL 与真正执行时用的 SQL
+     * <p><b>契约（A8）</b>：本接口返回的 SQL 与真正执行时用的 SQL
      * 是<b>同一个构建方法</b>的产物（{@code RowSqlBuilder}），
      * 因此预览与执行必然一致。若将来有人给两边写了不同逻辑，
      * 这个功能就退化成「给用户看一个假的东西」，比不做更危险。</p>
@@ -174,7 +174,7 @@ public class TableDataController {
     /**
      * 20261013-chenweihua: 取真实来源 IP。
      *
-     * <p>⚠️ 不复用 {@code SqlEditorController.getClientIp()} ——
+     * <p>不复用 {@code SqlEditorController.getClientIp()} ——
      * 那个方法名不副实，实际返回的是 {@code StpUtil.getTokenValue()}，
      * 也就是把<b>登录令牌</b>写进了审计表的 ip_address 字段。
      * 令牌属于凭据，落库即扩大泄露面；这里必须取真正的客户端 IP。</p>

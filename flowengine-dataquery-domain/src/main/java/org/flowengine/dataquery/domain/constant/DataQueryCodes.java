@@ -50,7 +50,7 @@ public final class DataQueryCodes {
     /** match_key 最大长度（与列 varchar(600) / btree 索引条目上限对齐） */
     public static final int MATCH_KEY_MAX_LENGTH = 600;
 
-    /** 数据行上限（用户确认：超过 1 万行不允许上传） */
+    /** 数据行上限（约定：超过 1 万行不允许上传） */
     public static final int MAX_DATA_ROWS = 10000;
 
     /**

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * ✅ 20260604-100%对齐：文件完整性检查 Controller
+ * 20260604-100%对齐：文件完整性检查 Controller
  * API路径：/admin/file_integrity_check/* (避免与 AdminFileManagerController 冲突)
  * 
  * API路径100%对齐j系统（oa-jeespring）：
@@ -37,7 +37,7 @@ public class FileIntegrityController {
     }
 
     /**
-     * ✅ R2-C 审计 C-14：文件完整性检查/修复属运维管理操作，仅超管/租户管理员可触发
+     * R2-C 审计 C-14：文件完整性检查/修复属运维管理操作，仅超管/租户管理员可触发
      * （沿用本模块 LoginHelper 管理员判定口径，不新增未注册权限点）。
      */
     private boolean isAdminOperator() {
@@ -45,7 +45,7 @@ public class FileIntegrityController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：检查文件完整性
+     * 20260604-100%对齐：检查文件完整性
      * j系统路径：GET /admin/file_manager/checkFileIntegrity?parentPath=xxx
      * 返回结构：{ existingFiles: [...], missingFiles: [...] }
      */
@@ -65,7 +65,7 @@ public class FileIntegrityController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：批量删除缺失文件记录
+     * 20260604-100%对齐：批量删除缺失文件记录
      * j系统路径：POST /admin/file_manager/batchDeleteMissingFiles
      * j系统参数：data: [fileId1, fileId2, ...] - 直接传数组
      * 返回结构：{ successCount: number }
@@ -86,7 +86,7 @@ public class FileIntegrityController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：重新生成系统文件
+     * 20260604-100%对齐：重新生成系统文件
      * j系统路径：POST /admin/file_manager/regenerateSystemFile?fileId=xxx
      * 返回结构：{ success: true/false }
      */
@@ -108,7 +108,7 @@ public class FileIntegrityController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：重建历史Excel文件
+     * 20260604-100%对齐：重建历史Excel文件
      * j系统路径：POST /admin/file_manager/rebuildHistoricalExcelFileById?fileId=xxx
      * 返回结构：{ successCount: number }
      */
@@ -128,7 +128,7 @@ public class FileIntegrityController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：强制重建历史Excel文件
+     * 20260604-100%对齐：强制重建历史Excel文件
      * j系统路径：POST /admin/file_manager/forceRebuildHistoricalExcelFileById
      * j系统参数：data: { fileId: xxx }
      * j系统流程：先调用jeespring创建空白文件，再调用flowsvc重建历史数据
@@ -153,7 +153,7 @@ public class FileIntegrityController {
     // ==================== flowsvc集成API ====================
 
     /**
-     * ✅ 20260604-100%对齐：调用flowsvc重建历史数据
+     * 20260604-100%对齐：调用flowsvc重建历史数据
      * j系统前端直接调用：baseURL: '/flowhost', url: '/rebuild/historicalData/rebuildByOrigUrl'
      * 请求参数：origUrl
      */
@@ -173,7 +173,7 @@ public class FileIntegrityController {
     }
 
     /**
-     * ✅ 20260604-100%对齐：重置流程重建记录
+     * 20260604-100%对齐：重置流程重建记录
      * 用于新检查开始时重置，避免重复调用flowsvc
      */
     @PostMapping("/resetFlowRebuiltSet")

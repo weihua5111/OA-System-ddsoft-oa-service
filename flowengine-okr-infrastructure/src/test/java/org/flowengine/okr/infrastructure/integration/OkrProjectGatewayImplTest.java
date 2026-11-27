@@ -78,7 +78,7 @@ class OkrProjectGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 外域表只读：查询必须带 del_flag='0'（该列实测是 varchar）")
+        @DisplayName("外域表只读：查询必须带 del_flag='0'（该列实测是 varchar）")
         void shouldFilterDeletedProjects() {
             when(mapper.selectList(any())).thenReturn(List.of(project(1L, "1", "1001")));
 
@@ -133,7 +133,7 @@ class OkrProjectGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 未知状态原样透出、空值给「未知」：不臆造项目域没有的档位")
+        @DisplayName("未知状态原样透出、空值给「未知」：不臆造项目域没有的档位")
         void unknownShouldPassThrough() {
             assertLabel("archived", "archived");
             assertLabel("", "未知");
@@ -163,7 +163,7 @@ class OkrProjectGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 非数字/空值降级为 null：负责人只是展示字段，不该让整个列表 500")
+        @DisplayName("非数字/空值降级为 null：负责人只是展示字段，不该让整个列表 500")
         void shouldDegradeOnBadManagerId() {
             when(mapper.selectList(any())).thenReturn(List.of(
                     project(1L, "1", "not-a-number"), project(2L, "1", ""), project(3L, "1", null)));
@@ -215,7 +215,7 @@ class OkrProjectGatewayImplTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 返回上限被夹住：超大 limit 不能把整表拉进内存（规范 §3.1 分页有界）")
+        @DisplayName("返回上限被夹住：超大 limit 不能把整表拉进内存（规范 §3.1 分页有界）")
         void limitShouldBeCapped() {
             when(mapper.selectList(any())).thenReturn(List.of());
 

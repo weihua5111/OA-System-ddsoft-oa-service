@@ -360,7 +360,7 @@ public class FormDesignApplicationService {
         final String myFormContent = formContent;
 
         // 20261013-chenweihua: 表单 key 推导（与 FormSchemaParser 内部一致）
-        //   formKey = "fd_" + formId。提前算出来是为了能在提交异步任务**之前**
+        //   formKey = "fd_" + formId。提前算出来是为了能在提交异步任务之前
         //   就写 PENDING —— 前端保存后立即轮询，若此时状态表还没记录，
         //   会拿到 null 并误判为「这个表单不需要建表」。
         final String myFormKey = "fd_" + fId;
@@ -403,7 +403,7 @@ public class FormDesignApplicationService {
                     return;
                 }
 
-                // 20261013-chenweihua: 必须在 DDL **之前**取业务列数快照。
+                // 20261013-chenweihua: 必须在 DDL 之前取业务列数快照。
                 // 「本次新增 N 列」只能靠 after - before 得出；DDL 一旦执行完，
                 // schema 字段数就等于物理列数，差值恒为 0（实测加 2 列却显示「新增 0 列」）。
                 // 表名可由 formKey + version 静态推导（generateTableName 是纯函数），
@@ -424,7 +424,7 @@ public class FormDesignApplicationService {
                     fId, ver, tableName);
 
             } catch (Exception e) {
-                // 关键：用 formHookTasksQueueFailed 监控任务失败，但**不抛**
+                // 关键：用 formHookTasksQueueFailed 监控任务失败，但不抛
                 log.warn("[Hook] ensurePhysicalTable 失败 (前台已保存): formId={}, err={}", fId, e.getMessage());
                 // ④ 失败：状态必须落库（文案含数据安全说明，前端直接展示）
                 if (tableSyncStatusService != null) {

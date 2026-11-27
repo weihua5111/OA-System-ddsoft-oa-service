@@ -11,7 +11,7 @@
 --   menu_id=9969：查库实测 9000-9999 段 9968/9969 空闲（9967/9970 已被占），
 --   避开 V20261020_35 使用的 9720-9954 与 9972-9974；
 --   超级管理员 role_id=1 同步绑定；
---   🔴 业务角色授权见文件末尾 TODO：仅绑 role_id=1 会导致普通 OA 用户 403，
+--   业务角色授权见文件末尾 TODO：仅绑 role_id=1 会导致普通 OA 用户 403，
 --      需按线上实际角色（sys_role）补 sys_role_menu 授权后再上线（同 V20261020_35 头注）。
 -- 迁移号说明：V20261106_01–05 已被 okr/info/im/file_manager 占用并 applied，
 -- 本批按方案 §3.1 号段整体 +5 顺延（risk=06、dispute=07、stamp=08…audit=22、seed=23）。
@@ -34,7 +34,7 @@ WHERE EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 9969 AND del_flag = '0')
   AND NOT EXISTS (SELECT 1 FROM sys_role_menu rm WHERE rm.role_id = 1 AND rm.menu_id = 9969);
 
 -- ----------------------------------------------------------------------------
--- 🔴 TODO（部署/运维必做）：业务角色授权
+-- TODO（部署/运维必做）：业务角色授权
 -- 上面的绑定只给了超级管理员。若线上 OA 用户使用的是其他角色，
 -- 变更审批操作会 403。请按实际角色补授权，模板（同 V20261020_35 末尾）：
 --

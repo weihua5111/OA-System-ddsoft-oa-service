@@ -41,10 +41,10 @@ public class CategoryStatisticsApplicationService {
     /**
      * 获取柱状图数据（简洁版）
      * <p>
-     * P2-3：原先这里 `return getHistogramDataWithDate(...)` 是同类自调用，Spring 缓存代理
+     * P2-3：原先这里 return getHistogramDataWithDate(...) 是同类自调用，Spring 缓存代理
      * 不会拦截内部调用，本方法上的 @Cacheable 完全不生效。改为与带日期版本各自独立走代理，
      * 共用私有方法 loadHistogramData；两个版本的缓存键在无日期入参时收敛为同一个
-     * （`userId:null:null`），语义一致且不会因为多一份缓存而读到不同口径。
+     * （userId:null:null），语义一致且不会因为多一份缓存而读到不同口径。
      * <p>
      * P2-2：缓存键补上 userId 维度。当前 SQL 未做 userId 过滤（口径是全量统计），
      * 补维度不改变现网结果；但一旦后续给 SQL 加上按人过滤，未带 userId 的键会立刻变成

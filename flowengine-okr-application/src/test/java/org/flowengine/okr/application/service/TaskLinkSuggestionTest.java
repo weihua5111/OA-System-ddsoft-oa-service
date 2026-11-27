@@ -91,7 +91,7 @@ class TaskLinkSuggestionTest {
             assertTrue(suggestion.suggestUpdate(), "全完成必须提示更新指标值");
             assertNotNull(suggestion.message(), "必须给出可展示的文案");
 
-            // 🔴 红线：KR 一个字段都没变
+            // 红线：KR 一个字段都没变
             FeOkrKeyResult kr = krRepo.byId.get(200L);
             assertEquals(40, kr.getProgress(), "提示不得改 KR 进度");
             assertEquals(0, new BigDecimal("40").compareTo(kr.getCurrentValue()),

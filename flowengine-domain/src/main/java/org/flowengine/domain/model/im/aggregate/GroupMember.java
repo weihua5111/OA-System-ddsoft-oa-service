@@ -14,7 +14,7 @@ import java.time.temporal.ChronoUnit;
  *
  * @author 陈伟华
  * @since JDK 25
- * @note 20260409-AI优化：移除 MyBatis-Plus 注解，保持领域模型纯净
+ * @note 20260409优化：移除 MyBatis-Plus 注解，保持领域模型纯净
  */
 @Data
 public class GroupMember implements Serializable {

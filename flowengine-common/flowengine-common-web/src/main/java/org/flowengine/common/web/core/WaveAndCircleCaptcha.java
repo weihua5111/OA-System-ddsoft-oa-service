@@ -103,7 +103,7 @@ public class WaveAndCircleCaptcha extends AbstractCaptcha {
         int wavelength = random.nextInt(40) + 30;     // 波长
         double phase = random.nextDouble() * Math.PI * 2;
 
-        // ✅ 关键：限制 baseY 在中间区域
+        // 关键：限制 baseY 在中间区域
         int centerY = height / 2;
         int verticalJitter = Math.max(5, height / 6); // 至少偏移5像素
         int baseY = centerY - verticalJitter + random.nextInt(verticalJitter * 2);

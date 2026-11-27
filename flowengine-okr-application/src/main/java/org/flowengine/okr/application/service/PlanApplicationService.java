@@ -191,7 +191,7 @@ public class PlanApplicationService {
                 .setDescription(trimOrNull(cmd.getDescription()))
                 .setStartDate(cmd.getStartDate())
                 .setEndDate(cmd.getEndDate());
-        // 附件与目标/KR 同口径：**空串是清空、null 是不改**。
+        // 附件与目标/KR 同口径：空串是清空、null 是不改。
         // 上面 setDescription 是无条件覆盖（说明框清空就是业务语义），
         // 附件不能这么写：编辑弹窗里没碰附件区时前端不回传，覆盖成 null 会静默丢文件。
         if (cmd.getAttachJson() != null) {
@@ -236,7 +236,7 @@ public class PlanApplicationService {
      *
      * <p>为什么必须级联：{@code fe_okr_plan.kr_id} 与 {@code fe_okr_task_link.key_result_id}
      * 都没有外键（跨表按业务键关联，见 V20261110_09 的建表说明），旧写法删完 KR 就返回，
-     * 留下一堆「所属 KR 已不存在」的计划与关联行。后果不是报错而是**算错**：
+     * 留下一堆「所属 KR 已不存在」的计划与关联行。后果不是报错而是算错：
      * 树接口按 kr_id 分组时这些行挂不到任何 KR 上（前端看不见），
      * 但打卡候选、计划派生状态、按 kr_id 的统计 SQL 仍会把它们算进去。
      *
@@ -557,8 +557,8 @@ public class PlanApplicationService {
 
     /**
      * 关键字命中判断。
-     * 🔴 `kwLower` 为 null 表示**没有筛选**（`tree()` 里 keyword 为空串/空白时会传 null），
-     * 而各层 build 是无条件调用本方法算 `selfHit` 的（命中结果只在 filtering=true 时才参与裁剪），
+     * kwLower 为 null 表示没有筛选（tree() 里 keyword 为空串/空白时会传 null），
+     * 而各层 build 是无条件调用本方法算 selfHit 的（命中结果只在 filtering=true 时才参与裁剪），
      * 所以这里必须先挡住 null —— 早先少这一层判空，不带关键字打开清单直接 NPE。
      */
     private static boolean matches(String text, String kwLower) {

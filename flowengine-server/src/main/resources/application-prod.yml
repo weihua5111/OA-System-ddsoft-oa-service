@@ -11,8 +11,8 @@ spring:
     timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:15s}
 
 --- # Sa-Token JWT 配置
-# 20261115-按用户要求改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值，开箱即用。
-# ⚠️ 安全提示：默认值随源码公开，拿到代码的人可用它签发任意 loginId 的 JWT。
+# 20261115-按需求约定改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值，开箱即用。
+# 安全提示：默认值随源码公开，拿到代码的人可用它签发任意 loginId 的 JWT。
 #   实际生产部署务必注入 SA_TOKEN_JWT_SECRET_KEY 覆盖为强随机值
 #   （生成方式见 docs/20261017-生产部署安全指南.md §1.1）。
 sa-token:
@@ -20,7 +20,7 @@ sa-token:
 
 --- # 接口文档暴露面（20261115-与 dev 同口径同默认值：默认开启）
 # 设了环境变量就用环境变量，没设就用默认值。
-# ⚠️ 安全提示：默认开启意味着 /v3/api-docs 与 Knife4j /doc.html 匿名可读，
+# 安全提示：默认开启意味着 /v3/api-docs 与 Knife4j /doc.html 匿名可读，
 #   实际生产部署建议设 API_DOCS_ENABLED=false、KNIFE4J_PRODUCTION=true 关闭。
 springdoc:
   api-docs:
@@ -36,7 +36,7 @@ knife4j:
 # 需要更强密码时，自行设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值即可
 # 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值
 #
-# ⚠️ 20261109-生产环境默认关闭 Spring Boot Admin client（以下配置全部注释）
+# 20261109-生产环境默认关闭 Spring Boot Admin client（以下配置全部注释）
 #   - 生产环境不要开启：Admin Server 会拉取所有业务服务的 env/heapdump/loggers 等敏感端点，
 #     一旦 Admin Server 被攻破，等于全系统内部状态裸奔（历史审计 N-54 风险项）
 #   - 如确需监控，请使用 Prometheus + Grafana 等标准监控栈，不要用 SBA
@@ -58,8 +58,8 @@ knife4j:
 # 作者：chenweihua
 # 安全加固：SnailJob令牌支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
 # 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# 20261115-按用户要求改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值，开箱即用。
-# ⚠️ 安全提示：默认令牌随源码公开，实际生产部署请注入 SNAIL_JOB_TOKEN 覆盖。
+# 20261115-按需求约定改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值，开箱即用。
+# 安全提示：默认令牌随源码公开，实际生产部署请注入 SNAIL_JOB_TOKEN 覆盖。
 snail-job:
   # 20261114-配置对齐：原写死 true，导致部署侧注入的 SNAIL_JOB_ENABLED=false 被忽略
   # （docker-compose.yml 已注入该变量，用于容器内无调度中心时关闭客户端，否则持续重连刷日志）。
@@ -67,7 +67,7 @@ snail-job:
   enabled: ${SNAIL_JOB_ENABLED:true}
   # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
   group: "flowengine_group"
-  # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql `sj_group_config` 表
+  # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql sj_group_config 表
   token: ${SNAIL_JOB_TOKEN:SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT}
   server:
     # 20261114-配置对齐：统一用 dev 侧的 SNAIL_JOB_SERVER_* 命名，旧名 SNAIL_JOB_HOST /
@@ -77,7 +77,7 @@ snail-job:
     port: ${SNAIL_JOB_PORT:17888}
     # HTTP API 调用地址（包含 context-path）
     http-url: ${SNAIL_JOB_SERVER_HTTP_URL:${SNAIL_JOB_HTTP_URL:http://127.0.0.1:17888}}
-  # 命名空间UUID 详见 script/sql/ry_job.sql `sj_namespace`表`unique_id`字段
+  # 命名空间UUID 详见 script/sql/ry_job.sql sj_namespace表unique_id字段
   namespace: ${spring.profiles.active}
   # 随主应用端口漂移
   port: 2${server.port}
@@ -132,8 +132,8 @@ spring:
           # 即「能加密就加密、不能就明文」，配置注释里写的「prod 开 SSL / dev 关 SSL」
           # 从未生效过（SEC-22-02 的实质是"配置在说谎"，不是"缺加密"）。
           #
-          # 20261115-按用户要求改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值。
-          # ⚠️ 安全提示：默认连本地 postgres 超级用户库且 sslmode=disable，实际生产部署请注入
+          # 20261115-按需求约定改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值。
+          # 安全提示：默认连本地 postgres 超级用户库且 sslmode=disable，实际生产部署请注入
           #   SPRING_DATASOURCE_URL（写死 sslmode=verify-full）/ USERNAME / PASSWORD 覆盖为
           #   最小权限业务账号 + 独立业务库 + 强制 TLS。
           url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=disable}
@@ -177,7 +177,7 @@ spring:
 
 --- # Redis 配置（20261115-与 dev 同构：配置项/环境变量名/默认值一致）
 # 设了环境变量就用环境变量，没设就用默认值，开箱即用。
-# ⚠️ 安全提示：默认密码随源码公开，实际生产部署请注入 SPRING_REDIS_PASSWORD 覆盖。
+# 安全提示：默认密码随源码公开，实际生产部署请注入 SPRING_REDIS_PASSWORD 覆盖。
 # host/port/database/lettuce 与 dev 用同一套环境变量；database 默认 2（与 dev 一致），
 # 部署时按环境注入 SPRING_REDIS_DATABASE 即可隔离不同实例的登录态。
 spring:
@@ -240,8 +240,8 @@ kkfileview:
 # IllegalStateException → 启动失败，且报错栈指向 fileManagerScheduledTask，
 # 与真实原因对不上号），兜底值现由通用段统一提供。
 flowengine:
-  # 20261115-按用户要求改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值。
-  # ⚠️ 安全提示：该密钥参与 /fe/file/office-download 免登录验签通道，默认值随源码公开、
+  # 20261115-按需求约定改为与 dev 同口径：设了环境变量就用环境变量，没设就用默认值。
+  # 安全提示：该密钥参与 /fe/file/office-download 免登录验签通道，默认值随源码公开、
   #   可被伪造签名匿名下载文件。实际生产部署请注入 FLOWENGINE_PREVIEW_TOKEN_SECRET 覆盖。
   preview:
     token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
@@ -265,7 +265,7 @@ flowengine:
 
 --- # 数据库管理模块密钥开关（20261115-与 dev 同口径，默认 true 保证开箱即用）
 # 默认 true：未注入 DB_PASSWORD_KEY 时降级到内置密钥，/database/** 可用。
-# ⚠️ 实际生产部署请注入 DB_PASSWORD_KEY 并设 DB_ALLOW_DEFAULT_KEY=false 禁用降级。
+# 实际生产部署请注入 DB_PASSWORD_KEY 并设 DB_ALLOW_DEFAULT_KEY=false 禁用降级。
 database:
   encrypt:
     allow-default-key: ${DB_ALLOW_DEFAULT_KEY:true}
@@ -315,19 +315,19 @@ justauth:
       client-secret: ${MAXKEY_CLIENT_SECRET:x1Y5MTMwNzIwMjMxNTM4NDc3Mzche8}
       redirect-uri: ${justauth.address}/social-callback?source=maxkey
     topiam:
-      server-url: ${TOPIAM_SERVER_URL:http://127.0.0.1:1898/api/v1/authorize/y0q************spq***********8ol}
-      client-id: 449c4*********937************759
-      client-secret: ac7***********1e0************28d
+      server-url: ${TOPIAM_SERVER_URL:http://127.0.0.1:1898/api/v1/authorize/y0q**********spq*********8ol}
+      client-id: 449c4*******937**********759
+      client-secret: ac7*********1e0**********28d
       redirect-uri: ${justauth.address}/social-callback?source=topiam
       scopes: [openid, email, phone, profile]
     qq:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=qq
       union-id: false
     weibo:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=weibo
     gitee:
       client-id: ${GITEE_CLIENT_ID:9143**********98}
@@ -335,55 +335,55 @@ justauth:
       redirect-uri: ${justauth.address}/social-callback?source=gitee
     dingtalk:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=dingtalk
     baidu:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=baidu
     csdn:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=csdn
     coding:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=coding
       coding-group-name: xx
     oschina:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=oschina
     alipay_wallet:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=alipay_wallet
       alipay-public-key: MIIB**************DAQAB
     wechat_open:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=wechat_open
     wechat_mp:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=wechat_mp
     wechat_enterprise:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=wechat_enterprise
       agent-id: 1000002
     gitlab:
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=gitlab
     gitea:
       server-url: https://demo.gitea.com
       client-id: 10**********6
-      client-secret: 1f7d08**********5b7**********29e
+      client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=gitea
 
 --- # 跨域来源白名单（20261115-与 dev 同口径同默认值）
-# 设了环境变量就用环境变量，没设就用默认值。⚠️ 实际生产部署请用 CORS_ALLOWED_ORIGINS
+# 设了环境变量就用环境变量，没设就用默认值。实际生产部署请用 CORS_ALLOWED_ORIGINS
 # 注入真实域名覆盖（默认带本机开发端口，仅适合本地）。
 flowengine:
   cors:
@@ -391,7 +391,7 @@ flowengine:
 
 --- # OnlyOffice JWT 密钥（20261115-与 dev 同构：同一取值优先级与默认值）
 # 取值优先级：JWT_SECRET > ONLYOFFICE_JWT_SECRET > 默认值。设了环境变量就用环境变量，
-# 没设就用默认值，开箱即用。⚠️ 实际生产部署请注入 JWT_SECRET 覆盖（须与 Document Server 同值）。
+# 没设就用默认值，开箱即用。实际生产部署请注入 JWT_SECRET 覆盖（须与 Document Server 同值）。
 flowengine:
   onlyoffice:
     jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:FlowEngine-OA-OnlyOffice-JWT-2026}}

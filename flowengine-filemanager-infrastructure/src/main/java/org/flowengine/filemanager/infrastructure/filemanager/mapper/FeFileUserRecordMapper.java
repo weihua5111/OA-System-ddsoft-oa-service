@@ -68,12 +68,12 @@ public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
      */
     List<Long> selectRecentFileIdsByUserId(@Param("userId") String userId, @Param("limit") int limit);
 
-    // ==================== ✅ 20260604-100%对齐：新增方法 ====================
+    // ==================== 20260604-100%对齐：新增方法 ====================
     // 注意：以下方法的 SQL 实现已在 FeFileUserRecordMapper.xml 中定义
     // Mapper 接口只需要声明方法签名
 
     /**
-     * ✅ 20260604-100%对齐：查询用户所有最近访问记录（无分页，XML中type=1）
+     * 20260604-100%对齐：查询用户所有最近访问记录（无分页，XML中type=1）
      *
      * 20261026-chenweihua：新增 minAccessCount —— 只有累计操作次数达到阈值的文件
      * 才算「最近使用」，并按次数倒序（次数相同再比最近操作时间）。
@@ -82,17 +82,17 @@ public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
                                                       @Param("minAccessCount") int minAccessCount);
 
     /**
-     * ✅ 20260604-100%对齐：查询用户所有常用文件（无分页，XML中type=2）
+     * 20260604-100%对齐：查询用户所有常用文件（无分页，XML中type=2）
      */
     List<Map<String, Object>> selectAllCommonUseByUserId(@Param("userId") String userId);
 
     /**
-     * ✅ 20260604-100%对齐：查询用户所有收藏文件（无分页，XML中type=3）
+     * 20260604-100%对齐：查询用户所有收藏文件（无分页，XML中type=3）
      */
     List<Map<String, Object>> selectAllFavoriteByUserId(@Param("userId") String userId);
 
     /**
-     * ✅ 20260604-100%对齐：查询用户常用文件ID列表（XML中type=2）
+     * 20260604-100%对齐：查询用户常用文件ID列表（XML中type=2）
      */
     List<Long> selectCommonUseFileIdsByUserId(@Param("userId") String userId);
 

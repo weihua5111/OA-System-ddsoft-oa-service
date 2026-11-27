@@ -146,7 +146,7 @@ public class OrderApplicationService {
      *
      * <p>两张表各查一次再按订单 id 分组 —— 逐行回查就是 N+1（10 条订单 = 20 次查询）。
      *
-     * <p>只统计**已生效**的单据：回款取审批通过的，发票取已开具的。
+     * <p>只统计已生效的单据：回款取审批通过的，发票取已开具的。
      * 草稿态和被否决的回款不是「已回款」，算进去会让订单看起来早就结清了。
      */
     private void fillAmountAggregates(List<FeCrmOrder> orders) {
@@ -690,7 +690,7 @@ public class OrderApplicationService {
         FeCrmOrder order = requireExists(id);
         OrderStatusEnum current = OrderStatusEnum.ofCode(order.getOrderStatus());
         ApprovalActionEnum action = requireAction(cmd);
-        // 20261104-chenweihua（BP-04）：「已通过」的订单可以被**驳回审批**
+        // 20261104-chenweihua（BP-04）：「已通过」的订单可以被驳回审批
         // （原型的已通过变体里有「驳回审批」按钮，此前后端没有这条路径，
         //  页面上那个按钮是置灰的）。其余情况仍要求在审批中。
         boolean approvingNow = current != null && current.isApproving();
@@ -782,7 +782,7 @@ public class OrderApplicationService {
     /**
      * 查这张订单最近一次的审批单（不论状态）。
      *
-     * <p>20261104-chenweihua（BP-04）：「驳回已通过的订单」要在**已出结果**的审批单上改状态，
+     * <p>20261104-chenweihua（BP-04）：「驳回已通过的订单」要在已出结果的审批单上改状态，
      * findPendingApproval 只找审批中的，找不到。
      */
     private FeCrmApproval findLatestApproval(Long orderId) {
@@ -1002,7 +1002,7 @@ public class OrderApplicationService {
      *
      * <p>20261105-chenweihua：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
      * 此前库里没有置顶字段，前端只能如实提示「后端未接入」——
-     * 现在补上：置顶是列表位置标记，**置顶的记录在列表里排最前**（排序口径见迁移 V20261105_01）。
+     * 现在补上：置顶是列表位置标记，置顶的记录在列表里排最前（排序口径见迁移 V20261105_01）。
      *
      * <p>数据范围与该域其它写操作一致：置顶动作与「编辑资料」同样受可见范围约束，
      * 不能改到看不见的记录上。

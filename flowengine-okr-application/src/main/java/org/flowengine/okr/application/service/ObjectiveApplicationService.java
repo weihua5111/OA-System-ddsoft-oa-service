@@ -265,7 +265,7 @@ public class ObjectiveApplicationService {
         FeOkrObjective exist = requireExists(id);
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
         // 公开墙的目标对全公司可见，这是方案 §4 M10 明确要求的例外。
-        // ⚠️ 这里的判定必须与 listByCycle / page 完全一致：若列表放行、详情拦截，
+        // 这里的判定必须与 listByCycle / page 完全一致：若列表放行、详情拦截，
         // 用户会看到一条点进去就报错的目标，且报错理由是「无权」——比看不到更令人困惑。
         // 20261110-chenweihua（需求 8）：口径收进 readableBy，三条读路径共用同一个谓词。
         boolean collaborator = scope.userId() != null
@@ -687,7 +687,7 @@ public class ObjectiveApplicationService {
 
         Map<String, Object> before = changeRecorder.trace(exist);
         exist.setParentId(newParentId);
-        // 🔴 被移动节点自己的 level 也要一起改：level 是冗余落库列，
+        // 被移动节点自己的 level 也要一起改：level 是冗余落库列，
         // 只挪 parentId 不刷 level，树就出现「父在第 2 层、子也在第 2 层」的自欺结构
         exist.setLevel(newLevel);
         objectiveRepository.update(exist);

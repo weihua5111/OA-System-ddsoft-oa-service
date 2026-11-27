@@ -35,13 +35,13 @@ class DynamicDataSourceRegistryTest {
         }
 
         @Test
-        @DisplayName("🔴 与存量 5 处手写字面量必须逐字一致（改格式不改调用点 ⇒ 缓存全失效）")
+        @DisplayName("与存量 5 处手写字面量必须逐字一致（改格式不改调用点 ⇒ 缓存全失效）")
         void matchesLegacyLiteral() {
             long id = 42L;
             // 存量调用点（SqlEditor / TableObject / TableData / CsvImport / StreamingExport）的写法
             String legacyLiteral = "db_conn_" + id;
             assertEquals(legacyLiteral, DynamicDataSourceRegistry.keyOf(id),
-                    "🔴 keyOf 与存量字面量不一致会让新旧 key 指向两个不同的缓存条目");
+                    "keyOf 与存量字面量不一致会让新旧 key 指向两个不同的缓存条目");
         }
 
         @Test

@@ -15,7 +15,7 @@ import java.util.Set;
  * 契约：前端只传「新增/变更的完整节点（upserts）」与「被删节点 id（deletes）」，
  * 本工具把二者按 id 合入已有 content 的 nodes 数组 —— 先删 deletes，再按 id 替换或追加
  * upserts；其余顶层字段（comments/background/guides 等）原样保留，绝不动。
- * `view`（画布视口）是例外：视口提交去重后 pan/zoom 只改内存不触发保存，
+ * view（画布视口）是例外：视口提交去重后 pan/zoom 只改内存不触发保存，
  * 若 patch 协议带不上 view，服务端会保留旧视口（用户视口丢失）；故 view 有变时
  * 随 patch 可选携带，非 null 时覆盖顶层 view，null 时不动。20261006-chenweihua
  *
@@ -27,7 +27,7 @@ import java.util.Set;
  *
  * 20261006-chenweihua
  *
- * 20261009-chenweihua：upserts/view 的入参类型从 Jackson 的 JsonNode 改成 **JSON 字符串**。
+ * 20261009-chenweihua：upserts/view 的入参类型从 Jackson 的 JsonNode 改成 JSON 字符串。
  * 起因是跨Jackson 大版本：请求体走 Spring 消息转换器（Boot 4 = Jackson 3 / tools.jackson），
  * 而本类内部是 Jackson 2（com.fasterxml）+ 自己的 ObjectMapper。若让 Jackson 3 的节点流进来，
  * Jackson 2 的树里混着别家节点，add/set 时必然抛 ClassCastException；

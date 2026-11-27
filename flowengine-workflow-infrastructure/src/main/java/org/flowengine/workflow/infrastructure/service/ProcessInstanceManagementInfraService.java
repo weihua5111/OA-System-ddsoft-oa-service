@@ -44,10 +44,10 @@ public class ProcessInstanceManagementInfraService
 
     /**
      * 状态未知（P2-8）：InstInfoPO.status / deleteStatus 是 Integer，库里允许为 NULL。
-     * 原先直接写 `po.getStatus() != STATUS_RUNNING` 会触发自动拆箱，遇到 NULL 直接抛 NPE，
+     * 原先直接写 po.getStatus() != STATUS_RUNNING 会触发自动拆箱，遇到 NULL 直接抛 NPE，
      * 且这类 NPE 出现在终止/挂起这类管理操作里，会把"数据缺一个状态值"放大成整条链路 500。
      * 统一走下面两个取值方法：状态未知时按"不满足任何可执行状态"处理（保守拒绝），
-     * 删除标记未知时按"未删除"处理（与 SQL 里 `del_flag = 0 OR del_flag IS NULL` 口径一致）。
+     * 删除标记未知时按"未删除"处理（与 SQL 里 del_flag = 0 OR del_flag IS NULL 口径一致）。
      */
     public static final int STATUS_UNKNOWN = -1;
 

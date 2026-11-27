@@ -121,8 +121,8 @@ public class CaptchaController {
         }
         // 20260506-陈伟华：原为 emailCodeImpl(email) 直接自调用。
         // 20261019-限流链路核查订正：原注释「直接调用实现方法，避免 AOP 代理问题」把因果说反了——
-        // 自调用恰恰会让 Spring AOP **完全跳过** @RateLimiter（代理不介入），
-        // 于是 emailCodeImpl 上的 `@RateLimiter(key="#email", time=60, count=5)` 永远不生效。
+        // 自调用恰恰会让 Spring AOP 完全跳过 @RateLimiter（代理不介入），
+        // 于是 emailCodeImpl 上的 @RateLimiter(key="#email", time=60, count=5) 永远不生效。
         // 本类 46 行后的 getCode() 用 SpringUtils.getAopProxy(this).getCodeImpl() 才是正确写法
         // （那里同样把实现方法拆出来，就是为了让限流注解能被代理拦截），这里对齐。
         // 注意：本条注解当前仍不生效——切面 Bean 由 flowengine.ratelimiter.enabled 门控而该开关全仓无赋值，

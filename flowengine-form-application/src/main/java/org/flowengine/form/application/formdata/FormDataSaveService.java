@@ -216,7 +216,7 @@ public class FormDataSaveService {
         //   没有 instId，此前在这里直接返回失败 ⇒ 数据根本存不进物理表，
         //   用户需求「不管什么地方用这个表单新建的数据都保存到这个表中」无法实现。
         //   现在：无 instId 的写入走 upsertByBizKey，业务唯一性由 biz_key 承担。
-        //   ⚠️ inst_id / step_id 降级为普通可空属性列；依赖 DB 侧 DROP NOT NULL
+        //   inst_id / step_id 降级为普通可空属性列；依赖 DB 侧 DROP NOT NULL
         //     （见 V20261013_21__frm_inst_id_nullable.sql）与 Agent A 的建表模板改造。
 
         // 20260801-源处理：表单绑定到具体步骤，formKey/formVersion 都是必须的
@@ -299,7 +299,7 @@ public class FormDataSaveService {
             }
         }
         // 系统列（始终填充，保证基础行存在）
-        // ⚠ form_key / form_version / inst_id 是 NOT NULL 必须有值
+        // form_key / form_version / inst_id 是 NOT NULL 必须有值
         bizData.put("inst_id", instId);
         bizData.put("proc_id", procId == null ? "" : procId);     // VARCHAR 接受 null 但 putIfAbsent 更稳
         bizData.put("proc_key", procKey);
@@ -307,7 +307,7 @@ public class FormDataSaveService {
         // 20260724-重构：step_id 写"有效步骤 ID"
         //   - 共享模式（shareStepId 非空）：所有共享步骤都写 shareStepId → 同一行
         //   - 独立模式（shareStepId 空）：写当前步骤 currentStepId → 各步骤各一行
-        // ⚠ step_id 是 UNIQUE 约束的组成列，必须用 effectiveStepId 而不是 currentStepId
+        // step_id 是 UNIQUE 约束的组成列，必须用 effectiveStepId 而不是 currentStepId
         bizData.put("step_id", effectiveStepId);
         // step_key 仍用 taskId 解析的步骤 key（审计用，不参与唯一性）
         bizData.put("step_key", currentStepId);
@@ -351,7 +351,7 @@ public class FormDataSaveService {
         // 4. UPSERT 物理业务表
         //    - 有流程上下文：按 inst_id + step_id 双键（共享模式写同一行，独立模式各写一行）
         //    - 无流程上下文：按 biz_key 走表单驱动的唯一键（方案 §10.1）
-        //      🔴 这两条路径不能混：upsertByInstIdAndStepId 对空 instId 是直接抛异常的，
+        //      这两条路径不能混：upsertByInstIdAndStepId 对空 instId 是直接抛异常的，
         //         若无条件调它，独立场景会以「写物理业务表失败」告终 ——
         //         看起来像 DB 问题，实际是路由没分对。
         boolean ok;
@@ -385,10 +385,10 @@ public class FormDataSaveService {
         result.success = ok;
         if (!ok) {
             result.error = "UPSERT 影响 0 行，可能是物理表不存在或字段白名单过滤掉了所有字段";
-            log.error("[FormDataSave] ❌ 保存失败: formKey={}, version={}, table={}, instId={}, stepId={}, error={}",
+            log.error("[FormDataSave] 保存失败: formKey={}, version={}, table={}, instId={}, stepId={}, error={}",
                 formKey, formVersion, tableName, instId, effectiveStepId, result.error);
         } else {
-            log.info("[FormDataSave] ✅ 保存完成 formKey={}, version={}, table={}, instId={}, stepId={}, sharedMode={}, draft={}, ok={}, fields={}",
+            log.info("[FormDataSave] 保存完成 formKey={}, version={}, table={}, instId={}, stepId={}, sharedMode={}, draft={}, ok={}, fields={}",
                 formKey, formVersion, tableName, instId, effectiveStepId, isSharedMode, isDraft, ok, bizData.size());
             // 20261013-chenweihua: 逐字段打印原为 System.out，与上一行 log.info 完全重复，
             // 且落 stdout 绕过日志级别配置。降级为 debug，只在排查写入内容时开。
@@ -538,7 +538,7 @@ public class FormDataSaveService {
             }
         }
 
-        // ⚠️ 空提交防护：与 saveFormData 同一语义。
+        // 空提交防护：与 saveFormData 同一语义。
         //   正式提交却没有有效字段 ⇒ 拒绝。否则每次点"提交"都会留下一条空行，
         //   用户清空表单重填，库里就攒下一串无意义记录。
         if (validFieldCount == 0 && !isDraft) {
@@ -547,7 +547,7 @@ public class FormDataSaveService {
             return result;
         }
 
-        // ③ 系统列：⚠️ 绝不设置 inst_id / step_id / proc_id / task_id —— 保持 NULL，
+        // ③ 系统列：绝不设置 inst_id / step_id / proc_id / task_id —— 保持 NULL，
         //    这正是"数据可脱离流程实例存在"的体现，也与 F4.4 放宽 NOT NULL 配套。
         //    20261108-chenweihua：调用方指定 bizKey 时用它，为空才生成 standalone 键
         //    （超级表单实例靠约定的固定键回读这一行，见 saveStandalone 的重载说明）。
@@ -584,10 +584,10 @@ public class FormDataSaveService {
         result.success = ok;
         if (!ok) {
             result.error = "UPSERT 影响 0 行，可能是物理表不存在或字段白名单过滤掉了所有字段";
-            log.error("[FormDataSaveStandalone] ❌ 保存失败 formKey={}, version={}, table={}, bizKey={}",
+            log.error("[FormDataSaveStandalone] 保存失败 formKey={}, version={}, table={}, bizKey={}",
                 safeKey, version, tableName, bizKey);
         } else {
-            log.info("[FormDataSaveStandalone] ✅ 保存完成 formKey={}, version={}, table={}, bizKey={}, draft={}",
+            log.info("[FormDataSaveStandalone] 保存完成 formKey={}, version={}, table={}, bizKey={}, draft={}",
                 safeKey, version, tableName, bizKey, isDraft);
         }
         return result;
@@ -798,7 +798,7 @@ public class FormDataSaveService {
             log.debug("[FormDataSave] fe_wf_instance_draft 写入/更新 {} 行 formKey={}, instId={}, jsonLen={}",
                 rows, formKey, instId, json.length());
         } catch (Exception e) {
-            // ⚠ 草稿表是兼容旧逻辑（业务已切到物理表），失败不应阻塞主流程
+            // 草稿表是兼容旧逻辑（业务已切到物理表），失败不应阻塞主流程
             // 但要记录 ERROR 级别让运维能发现
             log.error("[FormDataSave] 写 fe_wf_instance_draft 失败（兼容逻辑）formKey={}, instId={}, err={}",
                 formKey, instId, e.getMessage(), e);

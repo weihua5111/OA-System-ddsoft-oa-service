@@ -206,7 +206,7 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
      * 20260729-重构：上传 MultipartFile 到本地磁盘，并保存文件信息到数据库。
      * 改动：
      *   1. 入参增加 module，让上游（FlowEngineFileController）按需指定模块（以前强制写 common）。
-     *   2. 替换调用链：当 module 已写出文件时，**不再二次调用 FlowEngineFileUploadUtils**。
+     *   2. 替换调用链：当 module 已写出文件时，不再二次调用 FlowEngineFileUploadUtils。
      *      由调用方直接把已经写好的物理文件信息传给本方法，避免双写盘。
      *   3. 通过参数 externalUploadResult 把已写盘结果传进来（nullable）；为 null 则本方法自己写盘（保持向后兼容）。
      *

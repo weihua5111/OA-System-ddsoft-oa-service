@@ -118,7 +118,7 @@ public class FormDataDataScopeResolver {
             }
             return ids;
         } catch (Exception e) {
-            // 🔴 查部门树失败必须按 deniesAll 处理，绝不能退化成"不限部门"
+            // 查部门树失败必须按 deniesAll 处理，绝不能退化成"不限部门"
             log.error("[FormDataDataScope] 查部门树失败，按查不到任何数据处理 deptId={}", deptId, e);
             return Collections.emptyList();
         }

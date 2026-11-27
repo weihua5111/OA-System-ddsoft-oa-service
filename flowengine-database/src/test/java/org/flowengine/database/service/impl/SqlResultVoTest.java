@@ -61,9 +61,9 @@ class SqlResultVoTest {
 
             assertTrue(vo.getTruncated());
             assertEquals(-1L, vo.getTotal(),
-                    "🔴 触及硬上限时 total 必须是 -1（未知），给数字等于撒谎");
+                    "触及硬上限时 total 必须是 -1（未知），给数字等于撒谎");
             assertTrue(vo.getMessage().contains("截断"),
-                    "🔴 截断时 message 必须明确告知用户，实际: " + vo.getMessage());
+                    "截断时 message 必须明确告知用户，实际: " + vo.getMessage());
         }
 
         @Test
@@ -91,7 +91,7 @@ class SqlResultVoTest {
             SqlResultVo vo = SqlResultVo.successQuery(rows, List.of(), 5L);
 
             assertNotNull(vo.getTruncated(),
-                    "🔴 truncated 默认值若为 null，前端 if(result.truncated) 判断会漏");
+                    "truncated 默认值若为 null，前端 if(result.truncated) 判断会漏");
             assertFalse(vo.getTruncated());
             assertEquals(1L, vo.getTotal());
         }
@@ -109,7 +109,7 @@ class SqlResultVoTest {
             assertFalse(vo.getSuccess());
             assertEquals(500, vo.getCode());
             assertEquals("查询超时", vo.getErrorMessage());
-            // 🔴 失败路径不得声称「结果完整」—— 否则前端会照常渲染空表格并显示"无数据"，
+            // 失败路径不得声称「结果完整」—— 否则前端会照常渲染空表格并显示"无数据"，
             //    用户以为查成功了，只是没查到。这是运维场景里最容易误判的一种失败。
             assertTrue(vo.getTruncated() == null || !vo.getTruncated(),
                     "失败时不得声称结果完整（truncated 应为 false 或 null）");

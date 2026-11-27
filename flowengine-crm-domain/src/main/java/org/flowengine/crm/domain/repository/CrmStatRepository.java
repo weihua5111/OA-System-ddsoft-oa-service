@@ -76,7 +76,7 @@ public interface CrmStatRepository {
     List<CrmOwnerTargetStat> selectOwnerTargetStats(Integer year, Integer quarter);
 
     /**
-     * 按成员分组的**成员口径**目标取数。
+     * 按成员分组的成员口径目标取数。
      *
      * <p>20261031-chenweihua：目标表里三种 scope 混在一张表 ——
      * member（某人的目标）/ dept（某部门的目标）/ company（公司总目标）。
@@ -318,7 +318,7 @@ public interface CrmStatRepository {
 
     /**
      * 按月的流失客户数。
-     * 口径：按客户**流失时间**分月计数（lost_time 为空的历史客户不计入任何月份）。
+     * 口径：按客户流失时间分月计数（lost_time 为空的历史客户不计入任何月份）。
      *
      * @param dateStart 起始日期（含），为空则不限
      * @param dateEnd 截止日期（含），为空则不限

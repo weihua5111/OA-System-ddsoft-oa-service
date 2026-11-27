@@ -22,24 +22,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DatabasePasswordEncryptorTest {
 
     @Test
-    @DisplayName("🔴 生产环境缺密钥 ⇒ 启动失败（不使用代码内置默认密钥）")
+    @DisplayName("生产环境缺密钥 ⇒ 启动失败（不使用代码内置默认密钥）")
     void missingKey_failsFast() {
         IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> new DatabasePasswordEncryptor("", false),
-                "🔴 没有密钥且未显式允许降级时，必须启动失败");
+                "没有密钥且未显式允许降级时，必须启动失败");
         assertTrue(ex.getMessage().contains("DB_PASSWORD_KEY"),
                 "错误信息应告诉运维怎么配: " + ex.getMessage());
     }
 
     @Test
-    @DisplayName("🔴 null 密钥同样失败（@Value 缺省给的是空串，但显式 null 也要覆盖）")
+    @DisplayName("null 密钥同样失败（@Value 缺省给的是空串，但显式 null 也要覆盖）")
     void nullKey_failsFast() {
         assertThrows(IllegalStateException.class,
                 () -> new DatabasePasswordEncryptor(null, false));
     }
 
     @Test
-    @DisplayName("🔴 空白密钥视为未配置")
+    @DisplayName("空白密钥视为未配置")
     void blankKey_failsFast() {
         assertThrows(IllegalStateException.class,
                 () -> new DatabasePasswordEncryptor("   ", false));
@@ -58,16 +58,16 @@ class DatabasePasswordEncryptorTest {
         DatabasePasswordEncryptor enc = new DatabasePasswordEncryptor("MySecretKey@2026", false);
         String cipher = enc.encrypt("P@ssw0rd!");
 
-        assertNotEquals("P@ssw0rd!", cipher, "🔴 密文不能等于明文");
+        assertNotEquals("P@ssw0rd!", cipher, "密文不能等于明文");
         assertEquals("P@ssw0rd!", enc.decrypt(cipher), "解密必须还原成原文");
 
         DatabasePasswordEncryptor other = new DatabasePasswordEncryptor("DifferentKey@2026", false);
         assertNotEquals(cipher, other.encrypt("P@ssw0rd!"),
-                "🔴 不同密钥必须产生不同密文，否则密钥形同虚设");
+                "不同密钥必须产生不同密文，否则密钥形同虚设");
     }
 
     /**
-     * 🔴 换密钥会让存量密文无法解密 —— 这是<b>必须让运维知道</b>的事实，不是缺陷。
+     * 换密钥会让存量密文无法解密 —— 这是<b>必须让运维知道</b>的事实，不是缺陷。
      *
      * <p>20261013 实查：{@code sys_database_connection} 表当前有 0 行连接记录，
      * 所以升级到新密钥不存在「历史密文解不开」的实际风险。</p>
@@ -77,7 +77,7 @@ class DatabasePasswordEncryptorTest {
      * 否则所有数据库连接会同时不可用 —— 那是一次全站级故障。</p>
      */
     @Test
-    @DisplayName("⚠️ 换密钥后旧密文解不开 —— 上线前必须确认无存量数据或先做迁移")
+    @DisplayName("换密钥后旧密文解不开 —— 上线前必须确认无存量数据或先做迁移")
     void keyChange_breaksLegacyCiphertext() {
         DatabasePasswordEncryptor legacy = new DatabasePasswordEncryptor(
                 DatabasePasswordEncryptor.LEGACY_DEFAULT_KEY, false);
@@ -85,7 +85,7 @@ class DatabasePasswordEncryptorTest {
 
         DatabasePasswordEncryptor newKey = new DatabasePasswordEncryptor("NewSecretKey@2026", false);
 
-        // 🔴 这是预期行为：解不开就是解不开，不能靠「猜」蒙混过关
+        // 这是预期行为：解不开就是解不开，不能靠「猜」蒙混过关
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> newKey.decrypt(cipherWithOldKey),
                 "换密钥后旧密文应当解不开（若这里能解开，说明密钥没真正生效）");

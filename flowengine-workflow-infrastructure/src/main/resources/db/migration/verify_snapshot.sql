@@ -27,7 +27,7 @@ SELECT
     CASE
         WHEN i.bpmn_xml_snapshot = m.bpmn_xml THEN '✓ 快照与模型一致（未改图）'
         WHEN m.bpmn_xml IS NULL THEN '✗ 模型已被删除'
-        ELSE '⚠ 模型已被修改，快照保持旧版（这是我们想要的效果）'
+        ELSE '模型已被修改，快照保持旧版（这是我们想要的效果）'
     END AS consistency_check
 FROM fe_wf_inst_info i
 LEFT JOIN fe_wf_model m ON i.proc_key = m.model_key

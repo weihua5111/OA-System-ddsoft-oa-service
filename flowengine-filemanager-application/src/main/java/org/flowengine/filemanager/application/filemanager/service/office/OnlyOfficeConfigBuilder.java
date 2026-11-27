@@ -109,7 +109,7 @@ public class OnlyOfficeConfigBuilder {
             tokenClaims.put("type", type);
             tokenClaims.put("documentType", documentType);
 
-            // 20261026-chenweihua-改：DS 7.1+ 起，token payload 的**结构**变了，
+            // 20261026-chenweihua-改：DS 7.1+ 起，token payload 的结构变了，
             // 8.2 时代那套扁平写法（key/documentUrl/type）在 DS 10.0 上会被直接拒绝。
             //
             // 【DS 侧的报错是逐条推进的，能直接看出它到底要什么】
@@ -124,7 +124,7 @@ public class OnlyOfficeConfigBuilder {
             //   DS 会把 token 里的 document.permissions 与本次请求 config 里的
             //   document.permissions 逐字段比对，只要不一致就判定「客户端通过 token 篡改了权限」
             //   （token has modified permissions）并拒绝。
-            //   ⇒ 这里必须用**同一个** PermissionsDTO 序列化出来的值，不能另写一份。
+            //   ⇒ 这里必须用同一个 PermissionsDTO 序列化出来的值，不能另写一份。
             Map<String, Object> documentClaims = new HashMap<>();
             documentClaims.put("key", documentKey);
             documentClaims.put("permissions", permissionsToMap(document.getPermissions()));

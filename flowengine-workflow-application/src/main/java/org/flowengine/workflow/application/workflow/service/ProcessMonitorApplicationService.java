@@ -440,7 +440,7 @@ public class ProcessMonitorApplicationService {
         //   trend       —— 按天聚合 [{date, count}]，即「启动趋势」
         //   statusGroup —— 按流程状态聚合 [{status, count}]
         //   starterGroup—— 按发起人聚合 [{starter, count}]，取前 20 名
-        // 关于 starter 入参：这是**全局监控看板**，不是「我的」列表，因此 starter 只在显式传值时
+        // 关于 starter 入参：这是全局监控看板，不是「我的」列表，因此 starter 只在显式传值时
         // 作为过滤条件；不传则统计全部。这里刻意不把登录态强制写进条件 ——
         // 否则管理看板会退化成「只看我发起的」，与端点语义相反。
         List<InstInfo> list = instInfoRepository.findByProcKeyAndStartimeOrderByStartimeDesc(

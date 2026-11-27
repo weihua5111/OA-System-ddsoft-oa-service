@@ -123,7 +123,7 @@ public class FormDataFieldLineageService {
     /**
      * 列是否真实存在。
      *
-     * <p>🔴 判列类型用 {@code format_type(atttypid, atttypmod)} 而不是硬编码类型 OID：
+     * <p>判列类型用 {@code format_type(atttypid, atttypmod)} 而不是硬编码类型 OID：
      * varchar=1043、text=25，硬编码的类型判断在不同 PG 版本 / 不同列上会错判，
      * 错判后 SQL 会报「操作符不存在: character varying = integer」。</p>
      */

@@ -314,7 +314,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按条件组合统计（不含分页）。
      *
-     * <p>20261022-chenweihua 修复：COUNT 查询**必须去掉 ORDER BY**。
+     * <p>20261022-chenweihua 修复：COUNT 查询必须去掉 ORDER BY。
      * 原实现直接复用 {@link #buildCriteriaWrapper}，而它会按
      * {@code orderByStartimeDesc} 追加 {@code orderByDesc(startime)}。
      * {@code selectCount} 不像 {@code selectPage} 那样经过

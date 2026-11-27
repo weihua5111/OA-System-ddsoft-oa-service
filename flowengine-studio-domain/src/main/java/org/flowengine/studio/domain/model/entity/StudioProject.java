@@ -95,7 +95,7 @@ public class StudioProject implements Serializable {
     private String delFlag;
 
     /**
-     * 该项目的页面数，**不落库**，只在列表查询时回填。
+     * 该项目的页面数，不落库，只在列表查询时回填。
      * <p>
      * 20261002-chenweihua：列表页卡片要显示「N 页」。原先前端对每一行再发一次
      * /project/{id}/pageCount，一页 24 张卡就是 25 个请求（实测单条 3～44ms，

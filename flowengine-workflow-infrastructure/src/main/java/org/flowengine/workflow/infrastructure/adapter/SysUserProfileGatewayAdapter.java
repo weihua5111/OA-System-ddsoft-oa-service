@@ -244,7 +244,7 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
 
     /**
      * 生成 {@code ?,?,?} 形式的占位符串。
-     * <p>列名/表名不可参数绑定，但 IN 列表的**值**必须走占位符，这里只拼占位符个数，
+     * <p>列名/表名不可参数绑定，但 IN 列表的值必须走占位符，这里只拼占位符个数，
      * 不拼任何外部输入，因此不构成注入面。
      */
     private static String placeholders(int count) {

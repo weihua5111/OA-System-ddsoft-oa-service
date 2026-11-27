@@ -5,7 +5,7 @@ package org.flowengine.crm.domain.enums;
  *
  * <p>20261104-chenweihua：原先「当前状态下能做什么」全部由前端按状态硬编码
  * —— 订单靠一张变体表（detailVariants.ts），工单和任务靠模板里的 v-if。
- * 前端算出来的东西**不是安全边界**：把状态猜错或直接调接口，服务端照样放行。
+ * 前端算出来的东西不是安全边界：把状态猜错或直接调接口，服务端照样放行。
  *
  * <p>本枚举是服务端侧的「动作词表」：状态机允许哪些动作，由
  * {@link org.flowengine.crm.domain.support.CrmDocActionPolicy} 按域与状态算出，

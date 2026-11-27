@@ -148,7 +148,7 @@ public class DataQueryManageController {
     public R<String> openLink(@PathVariable String id) {
         // 20261116-chenweihua：必须用两参 R.ok(msg, data)。单参 R.ok(String)
         // 在本项目 R 类型里绑定到「消息」重载，值会落到 msg、data 为 null，
-        // 前端拼出来就是 `${origin}null`（实测表现为公开页 404/401）。
+        // 前端拼出来就是 ${origin}null（实测表现为公开页 404/401）。
         return R.ok("操作成功", manageService.openLink(id));
     }
 

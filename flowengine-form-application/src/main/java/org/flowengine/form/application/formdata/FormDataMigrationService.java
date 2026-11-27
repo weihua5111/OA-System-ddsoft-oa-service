@@ -209,7 +209,7 @@ public class FormDataMigrationService {
      * 迁移 fe_wf_instance_draft 草稿数据
      *
      * 性能 / 健壮性：
-     *   - **Keyset 分页**（WHERE id > lastId ORDER BY id LIMIT batchSize）：
+     *   - Keyset 分页（WHERE id > lastId ORDER BY id LIMIT batchSize）：
      *     避免大表 OFFSET 性能崩塌，单批 500 条
      *   - 失败隔离：单条失败记日志，整体继续
      *
@@ -296,7 +296,7 @@ public class FormDataMigrationService {
      * 迁移 act_ru_variable（运行时）+ act_hi_varinst（历史）
      *
      * 关键设计：
-     *   - **Keyset 分页**：按 act_hi_procinst.ID_ / act_ru_execution.ID_ 分批，
+     *   - Keyset 分页：按 act_hi_procinst.ID_ / act_ru_execution.ID_ 分批，
      *     避免大表 SELECT 全量
      *   - 同时读 TEXT_/LONG_/DOUBLE_ 三种类型
      *   - 用 putIfAbsent：先迁 HI 再迁 RU 时，RU 不覆盖 HI

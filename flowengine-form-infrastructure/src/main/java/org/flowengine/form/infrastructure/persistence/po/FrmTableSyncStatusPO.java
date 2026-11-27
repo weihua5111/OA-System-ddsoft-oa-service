@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  *
  * <p>对应表：{@code fe_frm_table_sync_status}（V20261013_02__frm_table_sync_status.sql）</p>
  *
- * <p>⚠️ 列名用 {@code created_time}/{@code updated_time}（不是 create_time），
+ * <p>列名用 {@code created_time}/{@code updated_time}（不是 create_time），
  * 与 {@link FrmPhysicalTablePO} 及全库 {@code fe_*} 系列保持一致。</p>
  *
  * @author chenweihua
@@ -54,7 +54,7 @@ public class FrmTableSyncStatusPO {
     /**
      * 失败原因
      *
-     * <p>🔴 内容必须包含数据安全说明，由 {@code FormTableSyncStatusService} 组装，
+     * <p>内容必须包含数据安全说明，由 {@code FormTableSyncStatusService} 组装，
      * 不允许直接把裸异常信息透传给用户。</p>
      */
     private String errorMessage;

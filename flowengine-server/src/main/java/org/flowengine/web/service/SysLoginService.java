@@ -267,9 +267,9 @@ public class SysLoginService {
             return;
         }
         // 20261013-chenweihua：这四处原来写成 new TenantException("tenant.xxx")，
-        // 那是**defaultMessage** 构造（code=null）。而 BaseException.getMessage() 的逻辑是
+        // 那是defaultMessage 构造（code=null）。而 BaseException.getMessage() 的逻辑是
         //     code 非空 → MessageUtils.message(code) 查 i18n；否则直接用 defaultMessage
-        // 于是这里把 i18n **key** 塞进了 defaultMessage，code 为 null，i18n 压根不会被查，
+        // 于是这里把 i18n key 塞进了 defaultMessage，code 为 null，i18n 压根不会被查，
         // 结果用户和日志拿到的都是原始 key（"tenant.number.not.blank"）而不是
         // messages.properties 里写好的「租户编号不能为空」。这四处全都中招。
         //

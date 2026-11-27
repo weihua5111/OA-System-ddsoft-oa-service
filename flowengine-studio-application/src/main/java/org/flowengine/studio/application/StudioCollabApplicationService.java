@@ -101,7 +101,7 @@ public class StudioCollabApplicationService {
      * 20261002-chenweihua: 已删项目的房间「墓碑」。
      * <p>
      * 协作期间整页内容只存在服务端内存，落库走两个异步通道：op 直接入队 INSERT（persistExecutor），
-     * 整页压实由定时器触发（compactScheduler）。两者都可能**排在删除之后才落地** ——
+     * 整页压实由定时器触发（compactScheduler）。两者都可能排在删除之后才落地 ——
      * 删库清干净后又被内存态写回一行，就又成了孤儿。
      * <p>
      * 另一个来源是还开着的客户端：项目被删后 socket 不会自己断，{@code openRoom} 会
@@ -850,7 +850,7 @@ public class StudioCollabApplicationService {
      * 排队等这一轮 IO；深拷贝是纯内存操作，比落库快得多，用它换掉锁内的 DB 等待。
      *
      * 20261013-chenweihua：整段包 TenantHelper.ignore —— 本方法有两个调用来源，
-     * 其中 compactScheduler 那条是**后台守护线程**，没有 SaToken 上下文，
+     * 其中 compactScheduler 那条是后台守护线程，没有 SaToken 上下文，
      * LoginHelper.getTenantId() 必然返回 null，多租户拦截器随即抛
      * 「动态租户为空，登录状态获取失败」，压实被 catch 吞掉只留一行 warn。
      * 后果是协作态下整页 content 永远写不回库：前端 flushAck 拿到的是「已压实」的

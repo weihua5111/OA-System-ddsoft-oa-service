@@ -50,7 +50,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     private final org.flowengine.database.security.DatabasePasswordEncryptor passwordEncryptor;
 
     // 20261013-chenweihua: 动态表单物理表的 Web DDL 保护闸门。
-    // 🔴 缺了它，SQL 工作台就能对 fe_frm_fd_*_v1 执行 ALTER/DROP，
+    // 缺了它，SQL 工作台就能对 fe_frm_fd_*_v1 执行 ALTER/DROP，
     //    元数据 fe_frm_field_meta 与物理列漂移后表单功能整体不可用且无法自愈。
     private final DynamicTableGuard dynamicTableGuard;
 
@@ -428,7 +428,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         }
 
         // ==================== 20261013-chenweihua: 参数夹取（防前端传非法值） ====================
-        // ⚠️ 必须用 Integer 接住再判空：形参已是 int，若前端不传就是 0，
+        // 必须用 Integer 接住再判空：形参已是 int，若前端不传就是 0，
         //    但方法内若误用 int 直接判 null 会编译不过；这里显式兜住全部非法值。
         int safePageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
         int safePageSize = (pageSize == null || pageSize < 1) ? DEFAULT_PAGE_SIZE
@@ -439,17 +439,17 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         try {
             // ==================== 20261013-chenweihua: 流式执行 ====================
             //
-            // 🔴 原实现是 jdbcTemplate.queryForList(sql) 全量加载后才 subList 截断，
+            // 原实现是 jdbcTemplate.queryForList(sql) 全量加载后才 subList 截断，
             //    对内存零保护 —— SELECT * FROM 百万行表 直接 OOM。
             //    改为裸 JDBC 游标 + setFetchSize + setMaxRows，只让驱动取需要的行。
             //
-            // ⚠️ 注意：不能用 query() + RowCallbackHandler 的 ResultSetExtractor 写法，
+            // 注意：不能用 query() + RowCallbackHandler 的 ResultSetExtractor 写法，
             //    那样 setMaxRows 仍然要先缓冲。这里必须在 ResultSet 层面逐行读，
-            //    并且**只把当前页的行放进 List**，前面的行读完即丢。
+            //    并且只把当前页的行放进 List，前面的行读完即丢。
             String effectiveSql = applyRowLimitHint(sql);
             int offset = (safePageNum - 1) * safePageSize;
 
-            // 🔴 20261013-chenweihua: 扫描上限要**多取 1 行**作「探测行」。
+            // 20261013-chenweihua: 扫描上限要多取 1 行作「探测行」。
             //
             // 原写法是 offset + pageSize 刚好停在本页末尾，于是永远无法回答
             // 「后面还有没有」—— 只能靠猜，直接后果是 total 恒等于
@@ -480,7 +480,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         } catch (Exception e) {
             long executeTime = System.currentTimeMillis() - startTime;
 
-            // 🔴 20261013-chenweihua: 超时必须单独识别，且**不能只靠异常类型**
+            // 20261013-chenweihua: 超时必须单独识别，且不能只靠异常类型
             //
             // 实测教训：这里用的是裸 JDBC Connection/PreparedStatement，不走 JdbcTemplate，
             // 所以 Spring 的 SQLExceptionTranslator 不会把它翻成 QueryTimeoutException，
@@ -627,19 +627,19 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                     scanned++;
                 }
 
-                // 🔴 20261013-chenweihua: total 语义必须诚实，不能报假总数。
+                // 20261013-chenweihua: total 语义必须诚实，不能报假总数。
                 //
                 // 判据是「有没有读到探测行」，这是事实而非猜测：
                 //
                 //  - 读到超过 (offset + pageSize) 行 ⇒ 后面确实还有数据。
-                //    此时**真实总数无法在流式读取下得知**（驱动已在服务端停住，
+                //    此时真实总数无法在流式读取下得知（驱动已在服务端停住，
                 //    且不做 COUNT 全表统计），所以置 -1 并置 truncated=true ——
                 //    宁可明确说「未知」，也不报一个看起来像总数的错数字。
-                //  - 没读到 ⇔ 结果集已被读完 ⇒ scanned 就是**精确总数**。
+                //  - 没读到 ⇔ 结果集已被读完 ⇒ scanned 就是精确总数。
                 //
-                //    🔴 注意是 scanned 本身，不是 offset + scanned。
+                //    注意是 scanned 本身，不是 offset + scanned。
                 //    scanned 在上面的循环里每 next() 一次就 ++，它对
-                //    **被 offset 跳过的那些行也计数**，因此它已经是「整个结果集
+                //    被 offset 跳过的那些行也计数，因此它已经是「整个结果集
                 //    的行数」，再加 offset 就重复累加了一次。
                 //    实测：10000 行取末页（offset=9950、pageSize=50），
                 //    offset+scanned 会报 19950（真实 10000），从 offset=0 的
@@ -662,7 +662,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                     result.truncatedRows = -1;
                 } else {
                     // 已读完结果集 ⇒ scanned 就是精确总数。
-                    // 🔴 不加 offset：scanned 对跳过的行也计数，见上方注释。
+                    // 不加 offset：scanned 对跳过的行也计数，见上方注释。
                     result.total = scanned;
                 }
             }
@@ -771,7 +771,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
 
         // ==================== 20261013-chenweihua: 动态表单表 DDL 保护 ====================
         //
-        // 🔴 必须在真正执行前拦截，且**在服务层而不是只靠前端禁用按钮**：
+        // 必须在真正执行前拦截，且在服务层而不是只靠前端禁用按钮：
         //    SQL 工作台是用户直接写 ALTER TABLE … DROP COLUMN 的入口，
         //    绕过 F2.3 的表对象管理接口同样会让元数据与物理列漂移。
         //    校验失败按普通失败返回（不抛异常），与本方法既有的失败语义保持一致。

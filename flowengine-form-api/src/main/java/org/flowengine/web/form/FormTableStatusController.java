@@ -23,7 +23,7 @@ import java.util.Map;
  * <p><b>存在的理由</b>：建表是异步的，前端点「保存」后需要知道
  * 「正在新建 / 创建成功 / 失败但数据安全」。原实现失败只打 WARN，用户完全无感。</p>
  *
- * <p><b>🔴 前后端联调冻结契约</b>，前端可直接按此开发：
+ * <p><b>前后端联调冻结契约</b>，前端可直接按此开发：
  * <ul>
  *   <li>{@code GET /formdata/table/status/{formKey}/{version}}</li>
  *   <li>{@code GET /formdata/table/status/batch?formKeys=fd_1,fd_2&version=1}</li>
@@ -46,7 +46,7 @@ public class FormTableStatusController {
     /**
      * 批量查询时 formKeys 的长度上限
      *
-     * <p>🔴 为什么要限：入参是逗号分隔字符串，无上限时
+     * <p>为什么要限：入参是逗号分隔字符串，无上限时
      * {@code ?formKeys=...} 传几万个会拼出超长 SQL。
      * 前端列表页分页 20~100 条，200 足够富余。</p>
      */
@@ -69,7 +69,7 @@ public class FormTableStatusController {
             TableSyncStatusVO vo = tableSyncStatusService.getStatus(formKey, version);
             if (vo == null) {
                 // 用 ok(null) 而不是 fail —— 「没有记录」是正常状态，不是错误。
-                // 🔴 与 MEMORY 里「R.ok(null) = 不存在须先守卫」呼应：
+                // 与 MEMORY 里「R.ok(null) = 不存在须先守卫」呼应：
                 //     这里前端契约明确「null = 尚未开始」，故不抛异常。
                 return R.ok(null);
             }

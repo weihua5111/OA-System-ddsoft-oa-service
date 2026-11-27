@@ -95,7 +95,7 @@ public class StepApproverResolver {
 
     /**
      * 从 userConfig JSON 抽 sponsor + participant 两个用户组引用列表。
-     * <p>本方法只识别"配置中是否有指明审批人来源"，**不解析具体用户**。
+     * <p>本方法只识别"配置中是否有指明审批人来源"，不解析具体用户。
      * <p>判定规则：
      * <ul>
      *   <li>userConfig 整体为空 / null → 抛错</li>

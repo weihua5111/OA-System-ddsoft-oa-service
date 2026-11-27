@@ -115,7 +115,7 @@ public class ImWebTransportServerBootstrap {
         // 为什么不"先试探性 load 一下再决定"：本机实测（JDK 25 + Windows）
         //   System.load(netty_quiche42_windows_x86_64.dll) 直接 EXCEPTION_ACCESS_VIOLATION
         //   崩掉整个 JVM（见 hs_err_pid984.log）。也就是说这个平台的 quiche 原生库一旦被加载，
-        //   不是抛异常而是把进程干掉 —— 所以唯一安全的做法是**碰都不碰**。
+        //   不是抛异常而是把进程干掉 —— 所以唯一安全的做法是碰都不碰。
         String platformProblem = unsupportedPlatformProblem();
         if (platformProblem != null && !allowUnsupportedPlatform) {
             status.set(RuntimeStatus.LIBRARY_MISSING);
@@ -206,7 +206,7 @@ public class ImWebTransportServerBootstrap {
      * <p>
      * 依据实测（不是猜测）：JDK 25 + Windows 下直接 {@code System.load} 该 dll 会
      * {@code EXCEPTION_ACCESS_VIOLATION} 崩 JVM。因此 Windows 一律不启动，
-     * 且**不做任何预加载探测**（探测本身就会崩进程）。
+     * 且不做任何预加载探测（探测本身就会崩进程）。
      * 生产实际部署在 Linux，那边 quiche 有官方构建，原有启动路径不变。
      *
      * @return {@code null} 表示平台可用；否则返回一句可直接进日志的原因

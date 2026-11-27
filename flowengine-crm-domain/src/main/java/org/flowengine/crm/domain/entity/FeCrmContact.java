@@ -88,7 +88,7 @@ public class FeCrmContact implements Serializable {
      *
      * <p>20261102-chenweihua（BP-12）：联系人卡片上要显示「下次跟进」，
      * 此前这一位只能写死显示「—」。它由写跟进 / 编辑表单维护，
-     * **不是**从跟进记录统计出来的 —— 统计出来的是「最后跟进时间」，那是另一件事。
+     * 不是从跟进记录统计出来的 —— 统计出来的是「最后跟进时间」，那是另一件事。
      */
     private LocalDateTime nextFollowupTime;
 

@@ -83,13 +83,13 @@ public final class RulesCatalog {
      * 谓词、{@code should()}、{@code because()} 都不动。收窄范围是「减少一批要整改的类」，
      * 放宽谓词才是「把监考老师弄瞎」，两者性质完全不同，不可混为一谈。
      * <p>
-     * ⚠️ 已知与文档不一致之处（以代码为准）：整改清单称「R4 谓词已带
+     * 已知与文档不一致之处（以代码为准）：整改清单称「R4 谓词已带
      * {@code .areNotAnnotatedWith(CQRSQueryService)}，13 个类自动豁免」。实际上那条豁免在
      * {@link #cqrsQueryServiceExempt()} 这个<b>独立规则</b>里，而它当前在测试中是<b>注释掉的</b>；
      * 真正生效的 {@code applicationShallNotDependOnInfrastructure()} <b>不含</b>该豁免。
      * 因此本方法也不含豁免 —— 与实际生效规则对齐。第 1 批所涉三个包内无任何
      * {@code @CQRSQueryService} 类，故该差异对第 1 批的违规数无影响；后续批次若涉及
-     * 已打注解的类，必须先请用户拍板是「按实际生效规则（无豁免）」还是「按文档意图（有豁免）」。
+     * 已打注解的类，必须先确认是「按实际生效规则（无豁免）」还是「按文档意图（有豁免）」。
      *
      * @param applicationSubPackages 要单独开灯的 application 子包，末尾用 {@code ..} 表示含子包
      */
@@ -113,7 +113,7 @@ public final class RulesCatalog {
      * 被排除类的违规并未消失，只是换个批次点灯（第 7 批的灯用不带排除的
      * {@link #applicationShallNotDependOnInfrastructureIn(String...)} 全覆盖，含这两个类）。
      * <p>
-     * ⚠️ 这与「放宽谓词消灯」性质不同：{@code should()} / {@code because()} 与总规则逐字一致，
+     * 这与「放宽谓词消灯」性质不同：{@code should()} / {@code because()} 与总规则逐字一致，
      * 排除的是<b>扫描范围</b>（本轮检查哪些类）而非<b>判定条件</b>（什么算违规），
      * 且被排除类在第 7 批必须转绿，不是永久豁免。
      *

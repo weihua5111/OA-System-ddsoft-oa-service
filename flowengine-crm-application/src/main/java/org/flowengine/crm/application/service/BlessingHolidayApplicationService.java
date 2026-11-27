@@ -138,7 +138,7 @@ public class BlessingHolidayApplicationService {
      * 修改节假日。
      *
      * <p>20261102-chenweihua：弹窗里的字段（名称 / 日期 / 短信祝福 / 邮件祝福 / 备注）
-     * 全部可见，所以这里是**全量覆盖**而不是「没传的字段保持原值」——
+     * 全部可见，所以这里是全量覆盖而不是「没传的字段保持原值」——
      * 用户把备注清空就是要清空，留着旧值才是 bug。
      */
     @Transactional(rollbackFor = Exception.class)

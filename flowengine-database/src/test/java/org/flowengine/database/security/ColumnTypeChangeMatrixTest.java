@@ -31,7 +31,7 @@ class ColumnTypeChangeMatrixTest {
 
         @ParameterizedTest(name = "{0} → {1}")
         @CsvSource({
-                // ⚠️ 含逗号的值必须用单引号包起来：@CsvSource 默认以逗号分隔，
+                // 含逗号的值必须用单引号包起来：@CsvSource 默认以逗号分隔，
                 //    不加引号时 numeric(18,4) 会被切成两列，参数错位且难以察觉。
                 "'character varying(64)', 'varchar(64)'",
                 "'VARCHAR(255)',             'varchar(255)'",
@@ -54,7 +54,7 @@ class ColumnTypeChangeMatrixTest {
         }
 
         @Test
-        @DisplayName("🔴 关键：character varying(64) 与 varchar(64) 必须归一为同一个键")
+        @DisplayName("关键：character varying(64) 与 varchar(64) 必须归一为同一个键")
         void informationSchemaForm_matchesShortForm() {
             // information_schema 返回的是 character varying(64)，
             // 前端/表单引擎给的却是 VARCHAR(64)。若两者归一结果不同，
@@ -84,7 +84,7 @@ class ColumnTypeChangeMatrixTest {
     class ForbiddenCombinations {
 
         @Test
-        @DisplayName("🔴 JSONB → varchar 被禁止")
+        @DisplayName("JSONB → varchar 被禁止")
         void jsonbToVarchar_forbidden() {
             ServiceException ex = assertThrows(ServiceException.class,
                     () -> ColumnTypeChangeMatrix.assertNotForbidden("jsonb", "character varying(50)",
@@ -103,7 +103,7 @@ class ColumnTypeChangeMatrixTest {
                 "'bigint', 'jsonb'",
                 "'numeric(10,2)', 'jsonb'"
         })
-        @DisplayName("🔴 JSONB 与非 JSONB 的所有互转都被禁止")
+        @DisplayName("JSONB 与非 JSONB 的所有互转都被禁止")
         void allJsonbConversions_forbidden(String from, String to) {
             assertThrows(ServiceException.class,
                     () -> ColumnTypeChangeMatrix.assertNotForbidden(from, to, "sys_config", "col"));
@@ -137,7 +137,7 @@ class ColumnTypeChangeMatrixTest {
         }
 
         @Test
-        @DisplayName("🔴 VARCHAR(n) → VARCHAR(m)，m<n 判为截断风险")
+        @DisplayName("VARCHAR(n) → VARCHAR(m)，m<n 判为截断风险")
         void varcharShrink_truncation() {
             assertEquals(ColumnTypeChangeMatrix.Risk.TRUNCATION,
                     ColumnTypeChangeMatrix.assessRisk("character varying(100)", "varchar(10)"));
@@ -177,7 +177,7 @@ class ColumnTypeChangeMatrixTest {
                 // 裸 numeric 视为最宽
                 "'integer',        'numeric',       SAFE"
         })
-        @DisplayName("🔴 numeric(p,s) 按精度比较，而不是按类型名相等（回归用例）")
+        @DisplayName("numeric(p,s) 按精度比较，而不是按类型名相等（回归用例）")
         void numericPrecisionComparedByPrecision(String from, String to, ColumnTypeChangeMatrix.Risk expected) {
             // 曾经的 bug：isNumericType 只认裸 "numeric"，
             // 导致 integer → numeric(18,4) 掉进默认分支被误判为 TRUNCATION。
@@ -207,7 +207,7 @@ class ColumnTypeChangeMatrixTest {
     class LengthCheckSql {
 
         @Test
-        @DisplayName("🔴 检查语句用 length() 而非 char_length 以外的写法，且带 NOT NULL 排除")
+        @DisplayName("检查语句用 length() 而非 char_length 以外的写法，且带 NOT NULL 排除")
         void buildsCorrectSql() {
             String sql = ColumnTypeChangeMatrix.buildLengthCheckSql(
                     "\"sys_config\"", "\"config_value\"", 10);
@@ -239,7 +239,7 @@ class ColumnTypeChangeMatrixTest {
                 "'it''s ok' || (SELECT 1)", // 拼接注入
                 "now(); DROP TABLE x; --"
         })
-        @DisplayName("🔴 恶意默认值被拒（这是标识符之外的第二类注入面）")
+        @DisplayName("恶意默认值被拒（这是标识符之外的第二类注入面）")
         void maliciousDefaults_rejected(String literal) {
             assertThrows(ServiceException.class,
                     () -> IdentifierValidator.validateDefaultValue(literal),
@@ -254,7 +254,7 @@ class ColumnTypeChangeMatrixTest {
         }
 
         @Test
-        @DisplayName("🔴 转义正确的字符串内含单引号是合法的（'it''s'）")
+        @DisplayName("转义正确的字符串内含单引号是合法的（'it''s'）")
         void escapedQuotesAllowed() {
             assertEquals("'it''s'", IdentifierValidator.validateDefaultValue("'it''s'"));
         }
@@ -273,7 +273,7 @@ class ColumnTypeChangeMatrixTest {
         }
 
         @Test
-        @DisplayName("🔴 非法级联动作被拒（它会原样拼进 DDL）")
+        @DisplayName("非法级联动作被拒（它会原样拼进 DDL）")
         void illegalReferentialAction_rejected() {
             assertThrows(ServiceException.class,
                     () -> IdentifierValidator.validateReferentialAction("CASCADE; DROP TABLE x", "ON DELETE"));
@@ -295,7 +295,7 @@ class ColumnTypeChangeMatrixTest {
                 "f_a = 1 /* block */",
                 "(SELECT 1) = 1",
                 "f_a IN (SELECT id FROM sys_user)"})
-        @DisplayName("🔴 含分号/注释/子查询的索引条件被拒")
+        @DisplayName("含分号/注释/子查询的索引条件被拒")
         void dangerousWhereCondition_rejected(String cond) {
             assertThrows(ServiceException.class,
                     () -> IdentifierValidator.validateWhereCondition(cond),

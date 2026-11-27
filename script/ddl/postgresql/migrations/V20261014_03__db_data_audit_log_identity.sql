@@ -1,19 +1,19 @@
 -- 20261014-chenweihua：db_data_audit_log.id 改为自增（identity）
 --
 -- 背景（清单 F3.5 / 验收总表 A10）：
---   建表脚本 `db/migration/20261013_chenweihua_web_database_admin.sql` 里 id 只写了
---   `BIGINT PRIMARY KEY` —— 没有自增、也没有 DEFAULT。而写入侧
---   `TableDataServiceImpl.writeAudit` 的 INSERT 列清单里**不含 id**，
+--   建表脚本 db/migration/20261013_chenweihua_web_database_admin.sql 里 id 只写了
+--   BIGINT PRIMARY KEY —— 没有自增、也没有 DEFAULT。而写入侧
+--   TableDataServiceImpl.writeAudit 的 INSERT 列清单里不含 id，
 --   于是每次写审计都报：
 --       null value in column "id" of relation "db_data_audit_log" violates not-null constraint
---   而这个异常被 writeAudit 的 catch **静默吞掉**（只打一条 ERROR 日志、不抛出、主流程照常成功），
+--   而这个异常被 writeAudit 的 catch 静默吞掉（只打一条 ERROR 日志、不抛出、主流程照常成功），
 --   所以数据改动照常生效、审计却一条也没落库 —— 表里 0 行。
 --   症状极具迷惑性：「改数据能成功」+「看审计是空的」+「接口无报错」。
 --
 -- 判定证据（2026-10-14 实测）：
---   ① `SELECT count(*) FROM db_data_audit_log` = 0（即使刚做过 insert/update/batch-update）
---   ② `information_schema.columns` 里 id 的 column_default 为 NULL、is_identity=NO
---   ③ sys-console.log 有 `🔴 数据编辑审计写入失败（审计失效，数据改动仍已生效）: <表> / UPDATE`
+--   ① SELECT count(*) FROM db_data_audit_log = 0（即使刚做过 insert/update/batch-update）
+--   ② information_schema.columns 里 id 的 column_default 为 NULL、is_identity=NO
+--   ③ sys-console.log 有 数据编辑审计写入失败（审计失效，数据改动仍已生效）: <表> / UPDATE
 --
 -- 修法：把 id 变成 identity 自增。表内当前为空，不需要把序列对齐到 max(id)。
 -- 幂等：已是 identity 或已有默认值时不动。

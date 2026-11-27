@@ -25,10 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 20261006-chenweihua
  *
  * 20261009-chenweihua：补@Tag("local")。
- * 本仓库 surefire 用 `<groups>${profiles.active}</groups>` 做分组过滤，匹配不到任何 @Tag
- * 就默认跑 0 个用例 —— 之前这个类没有 @Tag，`mvn test` 与 `-Plocal test` 都是
+ * 本仓库 surefire 用 <groups>${profiles.active}</groups> 做分组过滤，匹配不到任何 @Tag
+ * 就默认跑 0 个用例 —— 之前这个类没有 @Tag，mvn test 与 -Plocal test 都是
  * 「Tests run: 0、BUILD SUCCESS」，看着绿其实一次都没跑过（本轮改签名后才发现）。
- * 加了 @Tag 后 `mvn -o -Plocal -pl flowengine-studio-domain test` 才真正执行。
+ * 加了 @Tag 后 mvn -o -Plocal -pl flowengine-studio-domain test 才真正执行。
  */
 @Tag("local")
 class NodePatchApplierTest {

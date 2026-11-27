@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 🔴 {@link FrmTableSyncStatusMapper} 手写 SQL 对<b>真实 PostgreSQL</b>的验收测试（F2.3）。
+ * {@link FrmTableSyncStatusMapper} 手写 SQL 对<b>真实 PostgreSQL</b>的验收测试（F2.3）。
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *
@@ -131,7 +131,7 @@ class FrmTableSyncStatusMapperRealDbTest {
     }
 
     @Test
-    @DisplayName("🔴 表存在且 (form_key, form_version) 有唯一约束 —— 否则 ON CONFLICT 必报 42P10")
+    @DisplayName("表存在且 (form_key, form_version) 有唯一约束 —— 否则 ON CONFLICT 必报 42P10")
     void tableAndUniqueConstraintExist() throws SQLException {
         // 这条是其余用例的前置条件：约束缺失时 upsert 会在运行期炸，
         // 但编译与单测都看不出来
@@ -142,7 +142,7 @@ class FrmTableSyncStatusMapperRealDbTest {
                 """, Long.class);
         assertNotNull(constraints, "查不到唯一约束");
         assertTrue(constraints >= 1,
-                "🔴 fe_frm_table_sync_status 缺少 (form_key, form_version) 唯一约束，"
+                "fe_frm_table_sync_status 缺少 (form_key, form_version) 唯一约束，"
                         + "Mapper 的 ON CONFLICT 在运行期会直接失败");
 
         // 列名与 PO 字段的映射：少一列 INSERT 就会报「列不存在」
@@ -153,7 +153,7 @@ class FrmTableSyncStatusMapperRealDbTest {
         for (String need : List.of("form_key", "form_version", "table_name", "status",
                 "error_message", "total_fields", "added_fields", "retired_fields",
                 "total_columns", "record_count", "retry_count", "created_by")) {
-            assertTrue(cols.contains(need), "🔴 缺列 " + need + "，Mapper 的 INSERT 会失败");
+            assertTrue(cols.contains(need), "缺列 " + need + "，Mapper 的 INSERT 会失败");
         }
     }
 
@@ -288,6 +288,6 @@ class FrmTableSyncStatusMapperRealDbTest {
                  WHERE form_key = ? AND form_version = ?
                 """, Integer.class, FORM_KEY, VERSION);
         assertEquals(1, count,
-                "🔴 重复 upsert 产生了多行 —— 前端轮询会看到状态来回跳，且统计口径失真");
+                "重复 upsert 产生了多行 —— 前端轮询会看到状态来回跳，且统计口径失真");
     }
 }

@@ -3,7 +3,7 @@
 <mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper">
 
     <!-- 20260328-陈伟华-分页查询文件列表 -->
-    <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
+    <!-- 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectFileList" resultType="java.util.Map">
         SELECT
             id,
@@ -123,7 +123,7 @@
     </select>
 
     <!-- 20260328-陈伟华-查询根目录文件（file_parent_id IS NULL） -->
-    <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
+    <!-- 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectRootFiles" resultType="java.util.Map">
         SELECT
             id,
@@ -173,7 +173,7 @@
     </select>
 
     <!-- 20260328-陈伟华-查询子目录文件（带权限过滤） -->
-    <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
+    <!-- 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectChildFiles" resultType="java.util.Map">
         SELECT
             id,
@@ -562,7 +562,7 @@
     </select>
 
     <!-- 20260428-根据ID查询单条记录 -->
-    <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
+    <!-- 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
         SELECT id, file_name, file_size, file_type, file_suffix, file_href, file_path,
                file_parent_id, file_floor, file_parent_path, file_orig_url, version_num,
@@ -705,8 +705,8 @@
     </select>
 
     <!-- 20260407-查询最近访问文件 -->
-    <!-- ✅ 20261001-陈伟华：补充file_path/file_exists字段，供列表过滤使用 -->
-    <!-- ✅ 20261005-chenweihua-P0-6：WHERE 增加 create_by 用户过滤，杜绝全库最近文件
+    <!-- 20261001-陈伟华：补充file_path/file_exists字段，供列表过滤使用 -->
+    <!-- 20261005-chenweihua-P0-6：WHERE 增加 create_by 用户过滤，杜绝全库最近文件
          泄露（原实现带 userId 参数但未使用，返回所有用户的最近文件）。 -->
     <select id="selectRecentFiles" resultType="java.util.Map">
         SELECT
@@ -730,7 +730,7 @@
     </select>
 
     <!-- 20260407-查询收藏/常用文件 -->
-    <!-- ✅ 20261001-陈伟华：补充file_path/file_exists字段，供列表过滤使用 -->
+    <!-- 20261001-陈伟华：补充file_path/file_exists字段，供列表过滤使用 -->
     <select id="selectFavoriteFiles" resultType="java.util.Map">
         SELECT
             id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_path AS filePath,
@@ -890,7 +890,7 @@
     </select>
 
     <!-- 20260603-全局搜索文件（分页） -->
-    <!-- ✅ 20261001-陈伟华：补充file_exists字段，供列表过滤使用 -->
+    <!-- 20261001-陈伟华：补充file_exists字段，供列表过滤使用 -->
     <select id="searchAllFiles" resultType="java.util.Map">
         SELECT
             id,

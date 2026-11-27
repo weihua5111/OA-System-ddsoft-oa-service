@@ -72,7 +72,7 @@ public class AdminFileManagerController {
             result.put("fileDatas", rootFiles);
             result.put("rootPath", "/");
             
-            // ✅ 20260902-修复：authRel 由硬编码 true 改为真实权限判断。
+            // 20260902-修复：authRel 由硬编码 true 改为真实权限判断。
             // 根目录为页面级权限，管理员拥有全部权限；普通用户默认只读（新建/删除等需要单独授权）。
             result.put("authRel", buildRootAuthRel(LoginHelper.isAdmin()));
             
@@ -97,7 +97,7 @@ public class AdminFileManagerController {
             List<Map<String, Object>> files = queryService.findChildFiles(id, userId, "0");
             result.put("fileDatas", files);
             
-            // ✅ 20260902-修复：authRel 由硬编码 true 改为查真实文件权限。
+            // 20260902-修复：authRel 由硬编码 true 改为查真实文件权限。
             // 优先查当前用户在该文件夹上的授权；无记录时管理员默认全权限，否则只读。
             result.put("authRel", buildFileAuthRel(id, userId));
             
@@ -266,7 +266,7 @@ public class AdminFileManagerController {
     }
 
     // ==================== 回收站 ====================
-    // ✅ 20260902-清理：以下 getRecycleList/restoreRecycle/deleteRecycle 三个方法为死代码。
+    // 20260902-清理：以下 getRecycleList/restoreRecycle/deleteRecycle 三个方法为死代码。
     // 前端实际调用的路径是 /admin/file_manager_del/*（见 AdminFileDeleteController），
     // 这里 /admin/file_manager/del/* 路径与前端不一致，无人调用，已删除避免误导维护者。
 
@@ -513,7 +513,7 @@ public class AdminFileManagerController {
             if (detail == null) {
                 return R.fail("文件不存在");
             }
-            // ✅ R2-C 审计 C-04：补可见性校验（所有者 / 公开 / 显式读授权），杜绝凭 fileId 直读他人文件详情
+            // R2-C 审计 C-04：补可见性校验（所有者 / 公开 / 显式读授权），杜绝凭 fileId 直读他人文件详情
             boolean isOwner = userId.equals(String.valueOf(detail.get("createBy")));
             boolean isPublic = "1".equals(String.valueOf(detail.get("isPublic")));
             boolean hasRead = "1".equals(authShareService.checkFileAuth(fileIdLong, userId).get("read"));
@@ -637,7 +637,7 @@ public class AdminFileManagerController {
         try {
             Long fileIdLong = Long.parseLong(fileId);
 
-            // ✅ R2-C 审计 C-01（高危 IDOR 读）：预览前先校验当前用户对该文件有下载/预览权限
+            // R2-C 审计 C-01（高危 IDOR 读）：预览前先校验当前用户对该文件有下载/预览权限
             // （所有者 / 显式授权 / 有效分享），杜绝按 fileId 直打他人文件流
             String userId = LoginHelper.getUserIdStr();
             if (!authShareService.canDownload(fileIdLong, userId)) {

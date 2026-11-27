@@ -20,7 +20,7 @@ import java.util.Set;
  *
  * <p>职责：列表查询 + 退役字段裁剪 + 记录数实时统计。</p>
  *
- * <p><b>🔴 F7.2 的裁剪判据必须是本轮元数据查询的真实结果</b>，不能依赖全局缓存，
+ * <p><b>F7.2 的裁剪判据必须是本轮元数据查询的真实结果</b>，不能依赖全局缓存，
  * 也不能依赖前端传的字段清单。原因：</p>
  * <ul>
  *   <li>依赖缓存 ⇒ 用户删组件保存后，缓存尚未失效，退役字段仍会出现在返回里，
@@ -81,7 +81,7 @@ public class FormDataQueryService {
             return result;
         }
 
-        // 🔴 deniesAll 必须触库前短路：空 IN () 会被忽略 = 放全公司
+        // deniesAll 必须触库前短路：空 IN () 会被忽略 = 放全公司
         FormDataScopeFilter filter = dataScopeResolver.resolve(scope);
         if (filter.deniesAll()) {
             log.info("[FormDataQuery] 数据权限拒绝全部（deniesAll）formKey={}, scope={}", safeKey, filter.scope());
@@ -105,13 +105,13 @@ public class FormDataQueryService {
             total = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tableName)
                     + " WHERE " + whereSql, Long.class, args.toArray());
-            // 🔴 20261013-chenweihua: LIMIT/OFFSET 必须**并入同一个参数数组**，
+            // 20261013-chenweihua: LIMIT/OFFSET 必须并入同一个参数数组，
             //    不能写成 queryForList(sql, args.toArray(), size, offset)。
             //
             // 为什么：JdbcTemplate 没有 (String, Object[], 追加参数...) 这个签名，
             //    上面那种写法实际匹配的是 queryForList(String sql, Object... args)，
             //    于是实参变成 Object[]{ 参数数组, size, offset } ——
-            //    **第一个 ? 被绑定到了一个数组对象上**。
+            //    第一个 ? 被绑定到了一个数组对象上。
             //    症状是 PgPreparedStatement.setObject 抛错、整条 SQL bad grammar，
             //    而调用方 catch 后又返回空列表，界面表现为「查询成功但没有数据」，
             //    极易被误判成「表里没数据」。实测在 fd_6 上就是这样：库里 10000 行，
@@ -129,7 +129,7 @@ public class FormDataQueryService {
                     + " LIMIT ?::int OFFSET ?::int",
                 dataArgs);
         } catch (Exception e) {
-            // 🔴 读失败必须 error 级日志：返回空列表会让"表不存在"伪装成"没有数据"
+            // 读失败必须 error 级日志：返回空列表会让"表不存在"伪装成"没有数据"
             log.error("[FormDataQuery] 查询失败 table={}", tableName, e);
             result.put("rows", Collections.emptyList());
             result.put("total", 0);
@@ -144,7 +144,7 @@ public class FormDataQueryService {
     /**
      * 剔除退役字段与兜底列（值仍在库里，只是不返回给前端）。
      *
-     * <p>⚠️ 这里查的是<b>本轮的</b>字段元数据（绕过 {@code fieldMetaCache}），
+     * <p>这里查的是<b>本轮的</b>字段元数据（绕过 {@code fieldMetaCache}），
      * 判据来自 DB 真实状态。见类注释对缓存与前端清单的说明。</p>
      *
      * <p>20261014-chenweihua: {@code f_ext} 兜底列<b>永远剔除</b>。F4.2 起建表模板含
@@ -180,7 +180,7 @@ public class FormDataQueryService {
     /**
      * 查某物理表的退役字段列名集合。
      *
-     * <p>🔴 直接查 DB 而不走 {@code FormTableManagerService.getFieldMetas} 的缓存，
+     * <p>直接查 DB 而不走 {@code FormTableManagerService.getFieldMetas} 的缓存，
      *    因为判据必须是"本轮的真实元数据状态"。</p>
      */
     public Set<String> queryRetiredDbColumns(String tableName) {
@@ -189,7 +189,7 @@ public class FormDataQueryService {
             return retired;
         }
         try {
-            // 🔴 只筛 db_column LIKE 'f_%'：db_column 里既有业务列也有系统列，
+            // 只筛 db_column LIKE 'f_%'：db_column 里既有业务列也有系统列，
             //    若不排除系统列，字段生命周期同步误标会把 starter/data_status 之类的
             //    核心系统列也裁掉，整张表的数据都读不出来。
             List<String> cols = jdbcTemplate.queryForList(
@@ -201,7 +201,7 @@ public class FormDataQueryService {
             retired.addAll(cols);
         } catch (Exception e) {
             // 降级方向：不裁剪（多返回字段）好过裁掉活跃字段（数据丢失）
-            // ⚠️ 但日志要 error 级 —— 否则"lifecycle 列还没建"会被当成"没有退役字段"
+            // 但日志要 error 级 —— 否则"lifecycle 列还没建"会被当成"没有退役字段"
             log.error("[FormDataQuery] 查退役字段失败，本次不裁剪 table={}", tableName, e);
         }
         return retired;
@@ -210,7 +210,7 @@ public class FormDataQueryService {
     /**
      * F7.5：实时统计某张物理表的行数。
      *
-     * <p>🔴 {@code fe_frm_physical_table.record_count} <b>从未被可靠维护、不可信</b>。
+     * <p>{@code fe_frm_physical_table.record_count} <b>从未被可靠维护、不可信</b>。
      * 实测 {@code fe_frm_fd_1_v1} 元数据 record_count=0，实际有 31 行。
      * 本方法是唯一的行数真相来源。</p>
      */
@@ -231,7 +231,7 @@ public class FormDataQueryService {
         if (tableName == null) {
             return 0L;
         }
-        // 20261018-chenweihua（M-7）：此处**刻意不加** tenant_id 条件。
+        // 20261018-chenweihua（M-7）：此处刻意不加 tenant_id 条件。
         // 它统计的是「这张物理表里一共多少行」这个客观事实，写回
         // fe_frm_physical_table.record_count 作为容量元数据；
         // 加了租户条件后这个数字会随查询者的租户而变，元数据就不再是元数据了。

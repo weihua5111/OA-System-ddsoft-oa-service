@@ -50,7 +50,7 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
     /**
      * 仅保留给启动守卫与启动日志。
      *
-     * <p>握手已改为「只认连接票据」，不再有免票分支，因此这个开关**不再能放开鉴权**；
+     * <p>握手已改为「只认连接票据」，不再有免票分支，因此这个开关不再能放开鉴权；
      * 之所以仍读取，是为了让 {@link ImRequireTokenPolicy} 在prod 下继续拦住
      * 「有人以为关掉它就能免票调试」这种误配置。真正生效的开关是连接票据。</p>
      */

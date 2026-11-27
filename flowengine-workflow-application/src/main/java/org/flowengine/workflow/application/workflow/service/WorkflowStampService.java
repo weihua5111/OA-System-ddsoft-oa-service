@@ -306,7 +306,7 @@ public class WorkflowStampService {
     /**
      * Get stamp usage record list
      *
-     * <p>⚠️ <b>SEC-02-02 未覆盖项（刻意保留）</b>：本方法按 instId 返回该实例上的
+     * <p><b>SEC-02-02 未覆盖项（刻意保留）</b>：本方法按 instId 返回该实例上的
      * 全部用印记录，不做归属校验。这是<b>有意为之</b>：审批是多方参与的，
      * 后续节点的处理人需要看到前序节点已盖的章，简单按「只返回本人用印」收紧
      * 会打断正常审批视图。正确的判据应是「调用人是否为该实例的参与者」，
@@ -340,7 +340,7 @@ public class WorkflowStampService {
     /**
      * Delete stamp usage record
      *
-     * <p>⚠️ <b>SEC-02-02 未覆盖项</b>：本方法仍无归属校验，任意登录用户可删他人用印记录。
+     * <p><b>SEC-02-02 未覆盖项</b>：本方法仍无归属校验，任意登录用户可删他人用印记录。
      * 未在本轮修复的原因：{@code WorkflowStampUsageRepository} 只有
      * {@code selectByInstId / selectByInstIdAndStepId / insert / updateById}，
      * <b>没有按主键查询的方法</b>，要校验归属必须先给仓储接口新增 selectById

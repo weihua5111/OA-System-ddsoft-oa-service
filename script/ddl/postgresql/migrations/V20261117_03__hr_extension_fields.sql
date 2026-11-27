@@ -13,7 +13,7 @@
 --      primary_post_id（修复轮 R1 控制方裁决）：sys_user 无 post_id 列、sys_user_post 无主岗标志，
 --      主岗由本列承载；投影 COALESCE(ext.primary_post_id, min(sys_user_post.post_id)) 兼容存量无标记用户。
 --   2. 工号 employee_no 真源在 sys_user（SysUser.java L121，实表已有列），extension 不重复建列；
---      不加 employee_no 唯一索引 —— 存量数据可能重复（简报拍板），唯一性由服务层
+--      不加 employee_no 唯一索引 —— 存量数据可能重复（需求已确认），唯一性由服务层
 --      HrEmployeeNoGenerator 查存在递增重试收敛。
 --   3. hr_onboarding 补 user_id：入职生效创建 sys_user 后回写关联（简报「回写 effected+user_id」；
 --      V20261117_01 建表时无此列，此处 additive 补齐），投影按 user_id 关联生效入职单取 probation_months。

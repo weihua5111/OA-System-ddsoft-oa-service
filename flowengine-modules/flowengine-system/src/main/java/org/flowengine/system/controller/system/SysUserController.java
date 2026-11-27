@@ -149,12 +149,12 @@ public class SysUserController extends BaseController {
     // 20261022-chenweihua 修复：路径必须约束成纯数字（\\d+）。
     //
     // 原来的 @GetMapping({"/", "/{userId}"}) 里 userId 没有正则约束，Spring 会拿
-    // `/system/user/**` 下**任意**单段路径去匹配它。于是凡是前端调了一个后端
+    // /system/user/ 下任意**单段路径去匹配它。于是凡是前端调了一个后端
     // 并不存在、但恰好挂在 /system/user/ 下的 GET 端点，就会掉进这个方法，
     // 然后拿 "info" / "settings" 这种字符串去转 Long → MethodArgumentTypeMismatchException
     // → GlobalExceptionHandler 打 ERROR「请求参数类型不匹配'/system/user/info'」。
     //
-    // 现象上这非常误导：日志像是"后端接口参数有问题"，实际是**端点根本不存在**
+    // 现象上这非常误导：日志像是"后端接口参数有问题"，实际是端点根本不存在
     // （oa-web 的 service/api/project.ts fetchUserInfo 调 GET /system/user/info?userid=x，
     //   该端点后端从来没有；oa-web 自己用的是 /system/user/getInfo）。
     // 约束成 \\d+ 之后，这类请求会正常走到 NoHandlerFound → 404（已是 INFO 级），
@@ -402,7 +402,7 @@ public class SysUserController extends BaseController {
      * GET /system/user/deptUserData?type=$dept&name=xxx
      *
      * <p>20261019-安全审计整改项#35：本接口直接 {@code userMapper.selectList(wrapper)} 返回
-     * {@link SysUser} 领域实体，而 {@code SysUser.password} 上**只有** {@code @TableField}
+     * {@link SysUser} 领域实体，而 {@code SysUser.password} 上只有 {@code @TableField}
      * 的写入策略、没有 {@code @JsonIgnore}，于是每个用户的 BCrypt 密码哈希都会随响应下发。
      * 凡是持有 {@code system:user:list} 权限的账号都能一次性拉走全量用户口令哈希，
      * 拿到后可离线爆破（BCrypt 成本高，但不是不可行）。</p>
@@ -417,7 +417,7 @@ public class SysUserController extends BaseController {
      * 回读、再拿其中的 password 做校验的路径（如登录态缓存）。加注解会连带让那条路径
      * 拿不到密码而登录失败。控制器层置空把影响面锁死在本接口，代价最小、可证安全。</p>
      *
-     * <p>顺带记录（未处理，留给拍板）：同一响应还带出 {@code idCard}（身份证号）、
+     * <p>顺带记录（未处理，待确认）：同一响应还带出 {@code idCard}（身份证号）、
      * {@code email}、{@code phonenumber}、{@code loginIp} 等全量 PII，
      * 而调用方只是「选人组件」。属产品口径问题，未擅自收敛。</p>
      */

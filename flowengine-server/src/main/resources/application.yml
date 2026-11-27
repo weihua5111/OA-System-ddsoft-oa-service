@@ -185,7 +185,7 @@ spring:
     # （登录返回 UUID token 而非 JWT，请求全部 401 认证失败）。
     # 20260917-chenweihua：补充排除 SaTokenConfig / getStpLogicJwt，与代码里 @Lazy(false)+setStpLogic 双保险
     #
-    # 20261007-chenweihua：⚠️ 上面这项配置在 Spring Boot 4 已不存在，写在这里是无效的（配置元数据里
+    # 20261007-chenweihua：上面这项配置在 Spring Boot 4 已不存在，写在这里是无效的（配置元数据里
     # 只剩 spring.main.lazy-initialization），排除规则实际从未生效，运行期 sa-token 一直退化为内置默认值
     # （token 名 satoken、cookie 鉴权打开 → 前端 Authorization: Bearer 全部 401）。
     # 排除规则已改为编程式实现，见 FlowEngineSaTokenConfig#saTokenLazyInitExcludeFilter，此处不再重复配置。
@@ -208,7 +208,7 @@ spring:
   #   （resilience4j-spring-boot3 的 2.2.0 与 2.3.0 均为 springboot3 包路径；本仓库无 spring-boot2 构件）
   #   Spring Boot 的 spring.autoconfigure.exclude 对「classpath 上不存在」的条目是静默忽略，不报错，
   #   所以这条排除一直是空转的，而注释却宣称「与 RuoYi RateLimiterAspect 冲突」——配置在说谎。
-  #   ⚠️ 不要「修正」成真实类名：那会真正关掉 resilience4j 的切面，
+  #   不要「修正」成真实类名：那会真正关掉 resilience4j 的切面，
   #      导致全仓 70 处 io.github.resilience4j.ratelimiter.annotation.RateLimiter 全部失效。
   #   resilience4j 与 RuoYi 两套切面也不冲突：前者只认 resilience4j 自己的注解，后者只认
   #   org.flowengine.common.ratelimiter.annotation.RateLimiter，拦截器各管各的。
@@ -307,18 +307,18 @@ spring:
     # 下面这行保持 dev 默认值，本地开发开箱即用、不需要任何额外配置。
     #
     # 【为什么值得知悉】若生产部署时没有设置 SPRING_PROFILES_ACTIVE，应用会以 dev profile
-    #   启动，而 application-dev.yml 里装的是**真实可用**的凭据与更宽松的策略：
+    #   启动，而 application-dev.yml 里装的是真实可用的凭据与更宽松的策略：
     #     - 数据库口令 / Redis 口令（明文）
     #     - SnailJob 调度令牌 SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT
     #     - Gitee / MaxKey 的 OAuth client-id 与 client-secret
     #     - PostgreSQL 连接串 useSSL=false
     #     - CORS 白名单放开到 localhost 各前端开发端口
-    #   也就是 application-prod.yml 里那些更严格的数据源密码、SSL、CORS 配置会**全部不生效**，
+    #   也就是 application-prod.yml 里那些更严格的数据源密码、SSL、CORS 配置会全部不生效，
     #   前面的加固等于白做。这是「漏配一个环境变量 = 全套安全策略同时降级」的单点。
     #
     # 【想避免的话，任选其一即可】
     #   1) 在启动环境/容器/K8s 中设置 SPRING_PROFILES_ACTIVE=prod（推荐）；
-    #   2) 或在启动脚本中 `export SPRING_PROFILES_ACTIVE=prod`；
+    #   2) 或在启动脚本中 export SPRING_PROFILES_ACTIVE=prod；
     #   3) 部署后看一眼生效的 profile 是否为 prod、实际连接的库/Redis 主机是不是 localhost。
     #
     # 【自查命令】
@@ -407,7 +407,7 @@ sa-token:
   # 20260908-陈伟华-启用JWT以支持extra扩展参数，now-timeout为0时启用JWT模式
   now-timeout: 0
   # 20261017-chenweihua（N-51，用户决策整段删除）：原此处有一整段 sa-token.excludes，
-  # 经核实是**死配置**——SaTokenConfig 把 sa-token.* 绑定到 cn.dev33.satoken.config.SaTokenConfig，
+  # 经核实是死配置——SaTokenConfig 把 sa-token.* 绑定到 cn.dev33.satoken.config.SaTokenConfig，
   # 而该类没有 excludes 属性，整段绑定后被静默丢弃，从未生效过（危害是误导维护者
   # 以为 /auth/*、/ws-redis/** 等已全局排除，从而判断这些接口不需要额外防护）。
   # 真正生效的排除名单在下方 security.excludes（由 SecurityConfig 传给 Sa-Token 拦截器），
@@ -530,7 +530,7 @@ security:
     # 带扩展名文件路径。附件由 <a href> / window.open 直接打开，浏览器不会带 Authorization 头，
     # 不登记就会 401；文件名是 UUID，不可枚举，危害面与既有 22 个模块一致。
     - /contract/*/*.*
-    # ✅ 20260909-新增：分片上传接口需要认证（不排除）
+    # 20260909-新增：分片上传接口需要认证（不排除）
     # 原因：分片上传涉及文件上传操作，需要用户登录认证
     # - /admin/file_upload/**
     # 20261017-chenweihua-安全加固（N-49，审计报告 P0）：删除 /attendance/** 排除。
@@ -689,7 +689,7 @@ flowengine:
   #   dev / prod 两个 profile 都不配置它，需要按环境差异化时再各自覆盖。
   #
   # 【refresh-timeout】刷新票据有效期，单位秒，默认 604800 = 7 天。
-  #   HttpOnly cookie `refresh_token` 的唯一时长来源，改一处三处同时对齐：
+  #   HttpOnly cookie refresh_token 的唯一时长来源，改一处三处同时对齐：
   #     1) 后端下发 cookie 的 Max-Age（RefreshTokenService#writeCookie）；
   #     2) Redis 中会话快照与轮换别名的 TTL；
   #     3) 登录/续期响应里回传给前端的 refreshExpireIn。
@@ -751,7 +751,7 @@ flowengine:
   #   「未设环境变量启动失败」的落地；本地开发仍只告警，不受影响。
   #   需要在无密钥的生产/预发环境临时放行时，显式设 SECURITY_STRICT_PROD_SECRETS=false。
   #
-  # ⚠️ 注意键前缀：这里是 flowengine.security.*，与顶层 security.excludes（SecurityProperties
+  # 注意键前缀：这里是 flowengine.security.*，与顶层 security.excludes（SecurityProperties
   #   绑定）无关。刻意分开，避免把安全自检开关误当成排除列表体系的一部分。
   security:
     strict-prod-secrets: ${SECURITY_STRICT_PROD_SECRETS:true}
@@ -774,10 +774,10 @@ flowengine:
     # 现改为按环境分置：开发端口在 application-dev.yml，生产靠环境变量注入。
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   ratelimiter:
-    # 20261019-限流链路核查：此前本开关**从未出现在任何配置里**（yml/yaml/properties 全无），
+    # 20261019-限流链路核查：此前本开关从未出现在任何配置里（yml/yaml/properties 全无），
     # 而 org.flowengine.common.ratelimiter.config.RateLimiterConfig 上的
     # @ConditionalOnProperty(prefix="flowengine.ratelimiter", name="enabled", havingValue="true")
-    # **没有 matchIfMissing** ⇒ 条件不成立 ⇒ 切面 Bean 从未注册
+    # 没有 matchIfMissing ⇒ 条件不成立 ⇒ 切面 Bean 从未注册
     # ⇒ 全仓 4 处 @RateLimiter（/tenant/list、/auth/code、/resource/email/code、/api/login）
     #    全是死注解。实测佐证：日志里 GET /auth/code 有 34 次真实 200 响应，
     #    而切面每次放行必执行的 log.info("限制令牌 => ...") 零命中。
@@ -791,7 +791,7 @@ flowengine:
     #
     # 【残余风险，如实说明】IP 维度的三处取 IP 走 ServletUtils.getClientIP()，
     #   该方法无条件信任 X-Forwarded-For 等 5 个客户端可设的头（SEC-21-02 未修），
-    #   攻击者每次换一个 XFF 就能拿到新桶绕过 ⇒ 这三个限流**提高的是攻击成本，不是封死**。
+    #   攻击者每次换一个 XFF 就能拿到新桶绕过 ⇒ 这三个限流提高的是攻击成本，不是封死。
     #   真正的账号级爆破防护仍要靠 SysLoginService 的 pwd_err_cnt 计数锁定（见 SEC-21-03）。
     #   不受此影响的只有 /resource/email/code（按邮箱分键，不读客户端 IP）。
     #
@@ -800,12 +800,12 @@ flowengine:
     #   留着作者注释，记录「原阈值 100 次/60 秒在前端 dev HMR 反复触发登录页时真的锁过人」。
     #   真出现误锁，把该注解的 count 调大，或用上面那个环境变量临时关掉。
     #
-    # ⚠️ 注意别和 resilience4j 那套混淆：全仓 70 处 @RateLimiter 用的是
+    # 注意别和 resilience4j 那套混淆：全仓 70 处 @RateLimiter 用的是
     #    io.github.resilience4j.ratelimiter.annotation.RateLimiter，走 resilience4j 自己的切面，
-    #    **不受本开关影响**（它一直在工作）。本开关只管 RuoYi 自研的这 4 处。
+    #    不受本开关影响（它一直在工作）。本开关只管 RuoYi 自研的这 4 处。
     enabled: ${FLOWENGINE_RATELIMITER_ENABLED:true}
   onlyoffice:
-    # 20261018-chenweihua：此前 flowengine.onlyoffice 在**任何生效配置里都不存在**，
+    # 20261018-chenweihua：此前 flowengine.onlyoffice 在任何生效配置里都不存在，
     # 只有 src/main/resources/config/onlyoffice-example.yml 里有示例值，而 Spring Boot
     # 不加载那个文件。结果 jwt-secret 恒为空 → OnlyOfficeUtil#isTokenEnabled() 恒 false →
     # OfficeEditorCallbackController 的 N-02 JWT 守卫静默失效。
@@ -813,7 +813,7 @@ flowengine:
     #
     # 【jwt-secret 的作用边界，读之前先看这段】
     #   出站：后端连 DS 时用它签发 config.token，DS 会校验。这一侧只要有值就生效，不依赖 DS。
-    #   入站：DS 回调后端时是否回传 token，取决于 **DS 侧自己的 token 开关**；
+    #   入站：DS 回调后端时是否回传 token，取决于 DS 侧自己的 token 开关；
     #         DS 没开的话回调里根本没有 token，后端无从校验。
     #   所以入站校验由 require-callback-token 单独控制。
     #
@@ -863,7 +863,7 @@ flowengine:
     # 【注意】不要把本行改回 ${ONLYOFFICE_JWT_SECRET:...} 单变量形式 —— 容器里
     #   现在注入的是 JWT_SECRET，改回去会静默用回默认密钥，又跟 DS 不一致。
     #
-    # 20261114-chenweihua：**本行的兜底值只保证「启动不报错」，它不是密钥真源，别指望它和 DS 对上**
+    # 20261114-chenweihua：本行的兜底值只保证「启动不报错」，它不是密钥真源，别指望它和 DS 对上
     # 【本机 IDEA 直跑怎么接真源】本机不走 docker compose，compose 的 env_file 对它无效
     #   ⇒ 必须自己把环境变量注入进来（三选一，推荐第一条）：
     #     · IDEA 装 EnvFile 插件：Run Configuration → EnvFile → 勾 Use EnvFile →
@@ -880,7 +880,7 @@ flowengine:
     require-callback-token: ${ONLYOFFICE_REQUIRE_CALLBACK_TOKEN:true}
     edition: ${ONLYOFFICE_EDITION:community}
     # 20261025-chenweihua：回调地址补默认值。
-    # 这是 DS 回调本服务的地址，必须是 **DS 容器能访问到的** 地址，
+    # 这是 DS 回调本服务的地址，必须是 DS 容器能访问到的 地址，
     # 所以不能用 localhost（容器内的 localhost 指向 DS 自己）。
     callback-url: ${ONLYOFFICE_CALLBACK_URL:http://host.docker.internal:8083/fe/file/office/callback}
     # 20261025-chenweihua：回源地址补默认值，指向新增的按 fileId+签名下载端点。
@@ -1181,8 +1181,8 @@ flowengine:
 mybatis-plus:
   # 自定义配置 是否全局开启逻辑删除 关闭后 所有逻辑删除功能将失效
   enableLogicDelete: true
-  # 多包名使用 例如 org.flowengine.**.mapper,org.xxx.**.mapper
-  mapperPackage: org.flowengine.**.mapper,org.flowengine.**.mapper
+  # 多包名使用 例如 org.flowengine..mapper,org.xxx..mapper
+  mapperPackage: org.flowengine..mapper,org.flowengine..mapper
   # 对应的 XML 文件位置（支持通配符扫描所有模块的mapper目录）
   # 使用 Spring Boot 推荐写法（kebab-case），避免属性绑定兼容问题
   mapper-locations: classpath*:mapper/**/*.xml
@@ -1207,7 +1207,7 @@ mybatis-encryptor:
   # 是否开启加密
   enable: false
   # 默认加密算法
-  # ⚠️ R3-026：BASE64 只是可逆编码（Base64Encryptor 无密钥），不是加密；这里仅为框架兜底默认值。
+  # R3-026：BASE64 只是可逆编码（Base64Encryptor 无密钥），不是加密；这里仅为框架兜底默认值。
   # 当前 enable=false 且全仓无 @EncryptField 使用点，拦截器不生效，无实际风险；
   # 未来若开启加密，必须把这里显式改为 AES/SM4 并配置 password，禁止仅切 enable 而沿用 BASE64。
   algorithm: BASE64
@@ -1338,7 +1338,7 @@ xss:
     - /dev-api/workflow/definition/hall/config
     # 20261104-chenweihua-CRM 整组豁免：
     # XssFilter 对非 GET/DELETE 的 JSON body 整体执行 HtmlUtil.cleanHtmlTag(json)，
-    # 也就是说**请求体里的每一个 HTML 标签都会被静默剥掉**，且接口照样返回 200、无任何报错。
+    # 也就是说请求体里的每一个 HTML 标签都会被静默剥掉，且接口照样返回 200、无任何报错。
     # CRM 里已经有两个富文本字段踩在这上面：
     #   1. 节日祝福设置页的「邮件正文」（CrmBlessContentSection 用 RichTextEditor / Tiptap）；
     #      实测写入 '<p>富文本测试 <strong>加粗</strong></p><p>第二段<img src="x" /></p>'
@@ -1373,7 +1373,7 @@ lock4j:
 
 --- # Actuator 监控端点的配置项
 # 20260907-chenweihua-安全加固：生产环境仅暴露health，修复SEC-M4
-# ⚠️ 安全警告：生产环境禁止暴露所有端点，仅暴露健康检查
+# 安全警告：生产环境禁止暴露所有端点，仅暴露健康检查
 management:
   endpoints:
     web:

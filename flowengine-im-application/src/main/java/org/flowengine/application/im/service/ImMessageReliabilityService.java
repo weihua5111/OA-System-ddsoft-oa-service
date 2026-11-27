@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * （WebTransport→…→离线推送）+ 定时重试 + ACK 超时轮询」从未实现，
  * 本服务实际接入面仅以下三点，对外以本段为准：
  * 1. 消息持久化与状态维护：接入本服务的消息先持久化为 Redis 记录
- * 2. 回执确认：客户端 `/fe/im/ack` 上报后置 ACKED，并拒绝非收件人回执
+ * 2. 回执确认：客户端 /fe/im/ack 上报后置 ACKED，并拒绝非收件人回执
  * 3. 离线保障：实时通道全部失败时写入离线队列，用户上线后经统一 List 补发
  * <p>
  * 实时通道降级链（WebSocket → SSE → MQTT(可选) → Long-Polling → Polling）保留，

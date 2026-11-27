@@ -46,7 +46,7 @@ class IdentifierValidatorTest {
         @Test
         @DisplayName("真实动态表单表 fe_frm_fd_1_v1 通过（形态本身合法，保护是另一层职责）")
         void dynamicFormTableName_isSyntacticallyValid() {
-            //🔴 重要区分：IdentifierValidator 只管「语法合不合法」，
+            //重要区分：IdentifierValidator 只管「语法合不合法」，
             //    不管「该不该改」——后者是 DynamicTableGuard 的职责。
             //    真实动态表名必须能通过这里，否则管理员连改名清理都做不到。
             assertEquals("fe_frm_fd_1_v1", IdentifierValidator.validate("fe_frm_fd_1_v1", "表名"));
@@ -116,7 +116,7 @@ class IdentifierValidatorTest {
         }
 
         @Test
-        @DisplayName("🔴 64 字符被拒（PG 会静默截断，表名与预期不符）")
+        @DisplayName("64 字符被拒（PG 会静默截断，表名与预期不符）")
         void over63Chars_rejected() {
             String id = "a".repeat(64);
             ServiceException ex = assertThrows(ServiceException.class,
@@ -130,7 +130,7 @@ class IdentifierValidatorTest {
     class RelaxedCases {
 
         @Test
-        @DisplayName("🔴 存量保留字列名（如 order）必须放行，否则用户无法清理历史遗留数据")
+        @DisplayName("存量保留字列名（如 order）必须放行，否则用户无法清理历史遗留数据")
         void reservedWordExistingColumn_isAllowed() {
             // 这是与 validate 的关键区别：库里已有的 order 列是用引号建的，
             // 清理它时如果被拒绝，用户就被永久困住了。
@@ -201,7 +201,7 @@ class IdentifierValidatorTest {
         }
 
         @Test
-        @DisplayName("🔴 注入串被拒，且不能靠报错信息里回显来『无害』——必须是拒绝而非截断")
+        @DisplayName("注入串被拒，且不能靠报错信息里回显来『无害』——必须是拒绝而非截断")
         void injectionType_rejectedNotSanitized() {
             String evil = "varchar(10)); DROP TABLE sys_config; --";
             ServiceException ex = assertThrows(ServiceException.class,

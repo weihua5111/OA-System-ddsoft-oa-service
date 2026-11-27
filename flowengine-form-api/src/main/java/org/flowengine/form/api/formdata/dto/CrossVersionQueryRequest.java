@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * 20261013-chenweihua: 跨版本查询请求体（批次 B7 / F7.1）
  *
- * <p>🔴 Boot 4 跨 Jackson 大版本：本类字段全部用 JDK 基础类型与
+ * <p>Boot 4 跨 Jackson 大版本：本类字段全部用 JDK 基础类型与
  * {@code Map}/{@code List}，<b>不使用 Jackson 2 的 JsonNode</b>。
  * {@code @RequestBody} 走的是 Jackson 3（tools.jackson），
  * DTO 里出现 Jackson 2 的 JsonNode 会直接抛 {@code InvalidDefinitionException}，

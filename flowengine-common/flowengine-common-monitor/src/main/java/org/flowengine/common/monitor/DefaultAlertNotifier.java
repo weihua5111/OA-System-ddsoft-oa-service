@@ -20,7 +20,7 @@ public class DefaultAlertNotifier implements AlertNotifier {
 
     @Override
     public void sendAlert(AlertNotification notification) {
-        log.error("[告警通知] 🛑 检测到严重慢查询！\n" +
+        log.error("[告警通知] 检测到严重慢查询！\n" +
                         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
                         "  描述: {}\n" +
                         "  方法: {}.{}\n" +

@@ -64,7 +64,7 @@ public class CustomerQuery {
      * 只看垃圾客户池成员。
      *
      * <p>20261103-chenweihua（BP-10）：垃圾客户页按这个标记过滤。
-     * 传 true 时不做归属收敛 —— 垃圾池是**共享池**
+     * 传 true 时不做归属收敛 —— 垃圾池是共享池
      * （原型规则：「领取垃圾客户」是客户流入的一条正式路径），
      * 收敛到当前登录人就没人能领走别人的垃圾客户了，口径与公海一致。
      */
@@ -81,7 +81,7 @@ public class CustomerQuery {
     private LocalDate dateEnd;
 
     /**
-     * last_followup_time 下界（含），按**最后跟进时间**过滤。
+     * last_followup_time 下界（含），按最后跟进时间过滤。
      *
      * <p>20261026-chenweihua：原型客户列表的主筛选行有一项「最后跟进」，
      * 它筛的是「这段时间内跟进过的客户」——

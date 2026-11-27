@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>20260801-新增：让开发者改完代码后无需重启也能确认"devtools 已经触发重启、新代码已生效"\u3002
  *
  * <p>20260827-精简：删除首次启动时的 9 行大横幅\uff08与 StartupProgressListener / 启动成功 banner 重复\uff0c
- * 且 devtools 未装时只能打 "❌ NO" 没意义\uff09\u3002仅在 devtools 真触发容器热重启时才打 1 行简短提示\u3002
+ * 且 devtools 未装时只能打 "NO" 没意义\uff09\u3002仅在 devtools 真触发容器热重启时才打 1 行简短提示\u3002
  *
  * <p>两个开关:
  *   flowengine.devtools.enabled    总开关

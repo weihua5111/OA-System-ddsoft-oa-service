@@ -256,7 +256,7 @@ public class ApprovalApplicationService {
             throw new ServiceException("审批单当前状态「" + (current == null ? approval.getStatus() : current.getLabel())
                     + "」不在审批中，不能撤销");
         }
-        // 20261104-chenweihua（BP-04）：撤销是**申请人自己**的动作 ——
+        // 20261104-chenweihua（BP-04）：撤销是申请人自己的动作 ——
         // 审批人无权替申请人撤回，否则「撤回」与「否决」在审计时分不开。
         approvalActorGuard.assertCanRevoke(approval, currentUserId(), "审批单");
         approval.setStatus(ApprovalStatusEnum.REVOKED.getCode());

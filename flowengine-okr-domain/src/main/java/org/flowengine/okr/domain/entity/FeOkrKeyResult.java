@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  * OKR 关键结果 KR。
  * 20261010-chenweihua：三值（start/target/current）是评分引擎的唯一输入。
  *
- * <p>🔴 <b>current_value 只由 CheckIn 打卡写入</b>。任务进度、项目进度一律不落此列——
+ * <p><b>current_value 只由 CheckIn 打卡写入</b>。任务进度、项目进度一律不落此列——
  * 这是方案 §2 核心红线「任务完成 ≠ KR 达成」的落地。任务全完成只提示「请更新指标值」，
  * 绝不自动改分，否则会出现「任务做完了指标自动变绿」的假达成。
  */

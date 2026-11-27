@@ -45,7 +45,7 @@ import java.io.IOException;
  * 全局异常处理器
  *
  * <p>20261018-chenweihua-安全整改（M-14）：把「回显异常原文」与「回显固定文案」分成两类，
- * 只改后者。判据是**这条 message 是不是开发者写给使用者看的**：</p>
+ * 只改后者。判据是这条 message 是不是开发者写给使用者看的：</p>
  *
  * <p>保持回显的：ServiceException / BaseException / UserException / BusinessException
  * 以及各类校验异常 —— 它们的 message 是业务文案（BaseException 还会按 code 走 i18n），
@@ -130,7 +130,7 @@ public class GlobalExceptionHandler {
      * 于是它们全部落到兜底的 handleRuntimeException，被记成「发生未知异常」并打整页堆栈。
      *
      * 两个具体后果：
-     * 1. 日志噪音。租户校验失败是**用户输入问题**（tenantId 没传/传空），
+     * 1. 日志噪音。租户校验失败是用户输入问题（tenantId 没传/传空），
      *    属于正常的业务拒绝，记 ERROR + 145 行堆栈会淹没真正的系统故障。
      * 2. 排查误导。「未知异常」会让人往框架层、序列化、代理方向找，
      *    而实际根因只是请求体里少一个字段。
@@ -304,7 +304,7 @@ public class GlobalExceptionHandler {
             return null;
         }
         // 20261025-chenweihua：请求体 JSON 非法被包装成 RuntimeException 时，按 400 处理。
-        // 【为什么要加这一段】JsonUtils.parseObject 用 `new RuntimeException(e)` 把 Jackson 的
+        // 【为什么要加这一段】JsonUtils.parseObject 用 new RuntimeException(e) 把 Jackson 的
         //   JsonParseException 包了一层，而本类为 JsonParseException / HttpMessageNotReadableException
         //   都注册了 400 的 handler —— 但真正抛出来的是外层 RuntimeException，两个 handler 都匹配不上，
         //   于是「客户端把 body 写坏了」被当成「服务端未知异常」：HTTP 500 + 一整页堆栈。

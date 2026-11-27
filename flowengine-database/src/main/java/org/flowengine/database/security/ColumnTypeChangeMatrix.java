@@ -43,7 +43,7 @@ public final class ColumnTypeChangeMatrix {
     /**
      * 20261013-chenweihua: 类型归一化 —— 把 PG 的类型名压成便于比较的键。
      *
-     * <p>🔴 <b>不硬编码类型 OID</b>：PG 里 varchar=1043、text=25、jsonb=3802，
+     * <p><b>不硬编码类型 OID</b>：PG 里 varchar=1043、text=25、jsonb=3802，
      * 写错版本或写错数字就会报「操作符不存在: character varying = integer」
      * 这种极难定位的错。这里统一用类型<b>名</b>做比较，名在 SQL 标准与各版本间稳定。</p>
      *
@@ -182,7 +182,7 @@ public final class ColumnTypeChangeMatrix {
     /**
      * 20261013-chenweihua: 判断归一化类型是否属于数值类型。
      *
-     * <p>🔴 必须覆盖带精度的写法（{@code numeric(18,4)}）——
+     * <p>必须覆盖带精度的写法（{@code numeric(18,4)}）——
      * 只判 {@code Set.contains("numeric")} 会让 {@code integer → numeric(18,4)}
      * 掉进默认分支被判成「截断风险」，用户会看到莫名其妙的警告。
      * 带精度的 numeric 在语义上就是数值类型，只是宽度信息在括号里。</p>
@@ -227,7 +227,7 @@ public final class ColumnTypeChangeMatrix {
             return toScale >= fromScale;
         }
 
-        // ⚠️ 只有一边带精度时，不能拿 integer 去和「默认精度」比 ——
+        // 只有一边带精度时，不能拿 integer 去和「默认精度」比 ——
         //    integer 的秩是 2，而裸 numeric 的等效精度是 1000，
         //    两者不同量纲，直接比大小会得出 integer → numeric(18,4) 是「收窄」的反直觉结论。
         //    正确做法：带精度的一侧等效秩最高，裸 numeric 次之，整数类型按固定秩。
@@ -256,7 +256,7 @@ public final class ColumnTypeChangeMatrix {
             case "bigint" -> 3;
             // 裸 numeric/decimal 无精度约束，视为最宽
             case "numeric", "decimal" -> 4;
-            // ⚠️ 秩必须与 PRECISE_NUMERIC_RANK(=5) 错开：
+            // 秩必须与 PRECISE_NUMERIC_RANK(=5) 错开：
             //    两者同值时「numeric(18,4) → double precision」会被判成秩相等即安全，
             //    而实际上 PG 会做浮点舍入，属于有损转换。
             case "double precision" -> 6;

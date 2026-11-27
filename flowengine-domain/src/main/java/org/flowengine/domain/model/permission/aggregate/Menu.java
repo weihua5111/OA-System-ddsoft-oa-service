@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * 菜单聚合根
  * <p>
- * ⚠️ DDD边界警告：树形结构（children）应使用ID引用，避免边界过大
+ * DDD边界警告：树形结构（children）应使用ID引用，避免边界过大
  *
  * @author 陈伟华
  * @since 2026-04-09

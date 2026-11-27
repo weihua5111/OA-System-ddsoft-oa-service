@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 20261013-chenweihua: 字段关联映射请求体（批次 B5 / F5.4）
  *
- * <p>🔴 同 {@link CrossVersionQueryRequest}：Boot 4 的 {@code @RequestBody} 用 Jackson 3，
+ * <p>同 {@link CrossVersionQueryRequest}：Boot 4 的 {@code @RequestBody} 用 Jackson 3，
  * DTO 里不得出现 Jackson 2 的 JsonNode，否则抛 {@code InvalidDefinitionException}。</p>
  *
  * @author chenweihua

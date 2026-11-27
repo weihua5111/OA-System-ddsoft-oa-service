@@ -105,8 +105,8 @@ public class FeFileQueryService {
 
     /**
      * 20260401-查询文件列表（分页）
-     * ✅ 20260909-使用数据库file_exists字段过滤物理文件不存在的记录
-     * ✅ 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
+     * 20260909-使用数据库file_exists字段过滤物理文件不存在的记录
+     * 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
      * 20260909-chenweihua-修复分页bug：total应该为数据库总记录数，而非当前页记录数
      * 20261005-chenweihua-P3-25 全文检索：fileName 检索词已下沉到 SQL，按
      *   文件名/标签/描述三字段匹配（pg_trgm 索引加速），并按命中字段相关度排序；
@@ -132,7 +132,7 @@ public class FeFileQueryService {
 
     /**
      * 20260401-查询根目录文件（无分页，兼容管理端/旧接口调用）
-     * ✅ 20260910-修复：过滤物理文件不存在的记录
+     * 20260910-修复：过滤物理文件不存在的记录
      */
     public List<Map<String, Object>> findRootFiles(String userId, String recycleFlag) {
         log.info("查询根目录文件: userId={}, recycleFlag={}", userId, recycleFlag);
@@ -166,7 +166,7 @@ public class FeFileQueryService {
 
     /**
      * 20260401-查询子目录文件（无分页，兼容管理端/旧接口调用）
-     * ✅ 20260910-修复：过滤物理文件不存在的记录
+     * 20260910-修复：过滤物理文件不存在的记录
      */
     public List<Map<String, Object>> findChildFiles(Long parentId, String userId, String recycleFlag) {
         log.info("查询子目录文件: parentId={}, userId={}, recycleFlag={}", parentId, userId, recycleFlag);
@@ -317,7 +317,7 @@ public class FeFileQueryService {
 
     /**
      * 20260401-查询回收站列表
-     * ✅ 20260604-100%对齐：返回结构使用 "list" 字段（与j系统一致）
+     * 20260604-100%对齐：返回结构使用 "list" 字段（与j系统一致）
      */
     public Map<String, Object> findRecycleList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -328,7 +328,7 @@ public class FeFileQueryService {
 
     /**
      * 20260407-查询最近访问文件
-     * ✅ 20261001-陈伟华：过滤物理文件不存在的记录
+     * 20261001-陈伟华：过滤物理文件不存在的记录
      */
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -340,7 +340,7 @@ public class FeFileQueryService {
 
     /**
      * 20260407-查询收藏/常用文件
-     * ✅ 20261001-陈伟华：过滤物理文件不存在的记录
+     * 20261001-陈伟华：过滤物理文件不存在的记录
      */
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -451,7 +451,7 @@ public class FeFileQueryService {
         List<Map<String, Object>> list = fileManagerRepository.searchAllFiles(query);
         Integer total = fileManagerRepository.searchAllFilesCount(query);
 
-        // ✅ 20261001-陈伟华：全局搜索结果同样过滤物理文件不存在的记录
+        // 20261001-陈伟华：全局搜索结果同样过滤物理文件不存在的记录
         List<Map<String, Object>> filteredList = addFileExistsStatusWithFilter(list, true);
         return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
@@ -474,7 +474,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * ✅ 20261001-陈伟华：兼容读取 Map 字段，优先 camelCase（MyBatis SQL 别名），
+     * 20261001-陈伟华：兼容读取 Map 字段，优先 camelCase（MyBatis SQL 别名），
      * 其次 snake_case，二者均无则返回 null。避免 SQL 返回 fileType/filePath/fileHref
      * 而代码读取 file_type/file_path/file_href 导致过滤失效。
      * 实现见 FileExistsUtils.fieldValue。
@@ -484,7 +484,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * ✅ 20261001-陈伟华：判断文件物理路径是否存在（规则见 FileExistsUtils.physicalFileExists）。
+     * 20261001-陈伟华：判断文件物理路径是否存在（规则见 FileExistsUtils.physicalFileExists）。
      */
     private static boolean physicalFileExists(String filePath, String fileHref) {
         return FileExistsUtils.physicalFileExists(filePath, fileHref);
@@ -492,9 +492,9 @@ public class FeFileQueryService {
 
     /**
      * 为文件列表添加文件存在状态
-     * ✅ 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
-     * ✅ 20260910-添加数据库更新：检测到物理文件不存在时更新数据库file_exists字段
-     * ✅ 20261001-陈伟华：修复字段读取兼容 camelCase/snake_case，修复相对路径检测
+     * 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
+     * 20260910-添加数据库更新：检测到物理文件不存在时更新数据库file_exists字段
+     * 20261001-陈伟华：修复字段读取兼容 camelCase/snake_case，修复相对路径检测
      * 只对文件类型检查物理文件是否存在，文件夹跳过检查
      */
     private List<Map<String, Object>> addFileExistsStatus(List<Map<String, Object>> files) {
@@ -549,11 +549,11 @@ public class FeFileQueryService {
     
     /**
      * 为文件列表添加文件存在状态（带过滤功能）
-     * ✅ 20260909-添加过滤功能：可以过滤掉物理文件不存在的记录
-     * ✅ 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
-     * ✅ 20260910-添加数据库更新：检测到物理文件不存在时更新数据库file_exists字段
-     * ✅ 20261001-陈伟华：修复字段读取兼容 camelCase/snake_case，修复相对路径检测
-     * ✅ 20261005-陈伟华-P1：图片文件附加 thumbHref（走缩略图端点，列表缩略展示不拉原图）
+     * 20260909-添加过滤功能：可以过滤掉物理文件不存在的记录
+     * 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
+     * 20260910-添加数据库更新：检测到物理文件不存在时更新数据库file_exists字段
+     * 20261001-陈伟华：修复字段读取兼容 camelCase/snake_case，修复相对路径检测
+     * 20261005-陈伟华-P1：图片文件附加 thumbHref（走缩略图端点，列表缩略展示不拉原图）
      * 
      * @param files 文件列表
      * @param filterMissing 是否过滤掉物理文件不存在的记录

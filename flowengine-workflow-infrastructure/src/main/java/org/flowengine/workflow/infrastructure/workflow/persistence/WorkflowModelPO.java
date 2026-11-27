@@ -71,7 +71,7 @@ public class WorkflowModelPO {
      *   3) 服务端 update WHERE id=? AND rev=?，返回 rowCount
      *   4) rowCount=0 → 抛 409 Conflict → 客户端提示用户"已被他人修改，请刷新"
      * <p>
-     * PG 用 SQL `SET rev = rev + 1`；MyBatis-Plus 的 @Version 注解在这里不适用
+     * PG 用 SQL SET rev = rev + 1；MyBatis-Plus 的 @Version 注解在这里不适用
      * （字段非整型自增）。需要在 mapper 里手动写 "rev = rev + 1"。
      */
     @TableField("rev")

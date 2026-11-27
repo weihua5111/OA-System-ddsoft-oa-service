@@ -13,18 +13,18 @@
 -- 处理方式：
 --   1) fe_crm_lead 加 7 列：honorific / role / position / tel / fax / wechat / qq；
 --   2) fe_crm_contact 加 6 列：tel / fax / qq / region / address / next_followup_time；
---      ⚠️ 联系人「尊称」不新增列 —— 它落在 gender 列上（前端表单已按
+--      联系人「尊称」不新增列 —— 它落在 gender 列上（前端表单已按
 --         先生→male / 女士→female 映射），再加一列会出现两个真值来源，
 --         改一处漏一处，最后没人说得清哪个才是准的。
 --   3) 回填演示数据（见 §4），让历史演示行也能显示出真实值而不是「—」。
 --
--- ⚠️ 只增不改：已有行的**原有字段值**一律不动，只补新列与本来就是 NULL 的列。
+-- 只增不改：已有行的原有字段值一律不动，只补新列与本来就是 NULL 的列。
 --
 -- 关于「操作日志」：
 --   BP-12 原计划新建 fe_crm_biz_op_log，但 BP-09 已经建好 fe_crm_biz_change_log，
 --   两张表的列（biz_type / biz_id / 操作人 / 操作类型 / 字段名 / 旧值 / 新值 / 备注）
 --   完全同构 —— 再建一张同义表，之后必然出现「查变更记录要查两张表」的口径分裂。
---   所以本包**直接复用 fe_crm_biz_change_log，不新建表**。
+--   所以本包直接复用 fe_crm_biz_change_log，不新建表。
 --
 -- 幂等：ADD COLUMN IF NOT EXISTS / CREATE INDEX IF NOT EXISTS；
 --       回填用 COALESCE(新列, 回填值)，重复执行结果一致。
@@ -107,11 +107,11 @@ CREATE INDEX IF NOT EXISTS idx_crm_lead_role ON fe_crm_lead (role);
 -- 20261102-chenweihua：加完列之后，库里已有的 10 个联系人 / 8 条线索仍然是空的，
 -- 打开详情页还是一排「—」—— 那就等于这个包没做。
 --
--- ⚠️ 下面这些值是**演示数据**，性质与库里已有的手机号 13900139001 一致：
+-- 下面这些值是演示数据，性质与库里已有的手机号 13900139001 一致：
 --   · 固定电话 / 传真 / QQ：由主键尾号派生（0001 → …88880001）；
---   · 所在地区 / 详细地址：取**所属客户的注册地**（客户表本来就有
+--   · 所在地区 / 详细地址：取所属客户的注册地（客户表本来就有
 --     province / city / district / address 四列，是真实关联，不是编的）；
---   · 角色：按备注里**本来就写着**的「决策人」字样推导；
+--   · 角色：按备注里本来就写着的「决策人」字样推导；
 --   · 线索的联系人属性：优先按联系人姓名关联 fe_crm_contact 取真值
 --     （例：线索「已转化线索-云启网络」的联系人陈昊在联系人表里有，
 --     他的职务 CTO、性别 male 是真值），关联不上再按称谓推导；
@@ -120,11 +120,11 @@ CREATE INDEX IF NOT EXISTS idx_crm_lead_role ON fe_crm_lead (role);
 --   真实业务里这些字段应由用户填写 —— 表单侧已开放编辑。
 -- -----------------------------------------------------------------------------
 
--- 4.1 联系人：地区 / 地址取所属客户注册地；角色按**已有的部门职务**推导
---     ⚠️ 联系人「角色」的口径是 decision / influencer / user / informer
+-- 4.1 联系人：地区 / 地址取所属客户注册地；角色按已有的部门职务推导
+--     联系人「角色」的口径是 decision / influencer / user / informer
 --        （原型《联系人列表》的角色下拉，contactColumns.ts 的 CRM_CONTACT_ROLE_OPTIONS）；
 --        线索那边是另一套 7 值（normal / decider / …，原型《添加线索》）。
---        两张表各自跟随自己的原型，**不要混用** —— 混用会让联系人列表的
+--        两张表各自跟随自己的原型，不要混用 —— 混用会让联系人列表的
 --        「角色」筛选命中不到任何一行。
 UPDATE fe_crm_contact ct
 SET region = COALESCE(ct.region, src.region),
@@ -153,7 +153,7 @@ FROM (
 WHERE src.contact_id = ct.id;
 
 -- 4.2 线索：联系人属性优先取联系人档案的真值，关联不上再按称谓推导
---     ⚠️ 线索「角色」的口径是 normal / decider / …（原型《添加线索》），
+--     线索「角色」的口径是 normal / decider / …（原型《添加线索》），
 --        联系人那边的 decision / influencer / user / informer 要映射过来，
 --        直接照抄会存进一套这个页面认不出的值。
 UPDATE fe_crm_lead l

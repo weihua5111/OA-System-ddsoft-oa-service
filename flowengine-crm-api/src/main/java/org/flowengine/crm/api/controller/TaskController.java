@@ -131,7 +131,7 @@ public class TaskController {
      *
      * <p>20261104-chenweihua（BP-04）：独立端点，不复用 finish ——
      * finish 只会把状态写成 finished，页面上的「未能完成」此前调的就是它，
-     * 于是用户点「未能完成」、页面提示「已标记为未完成」，库里记的却是**已完成**。
+     * 于是用户点「未能完成」、页面提示「已标记为未完成」，库里记的却是已完成。
      */
     @SaCheckPermission("crm:task:edit")
     @PostMapping("/{id}/unfinish")

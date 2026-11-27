@@ -89,10 +89,10 @@ public class InstStepController {
                     dto.ipAddress(),
                     dto.extraData()
             );
-            log.info("[addInstOperateLog] ✅ 已写入: instId={}, operateType={}", dto.instId(), dto.operateType());
+            log.info("[addInstOperateLog] 已写入: instId={}, operateType={}", dto.instId(), dto.operateType());
             return R.ok();
         } catch (Exception e) {
-            log.error("[addInstOperateLog] ❌ 添加操作日志异常: instId={}, err={}", dto.instId(), e.getMessage(), e);
+            log.error("[addInstOperateLog] 添加操作日志异常: instId={}, err={}", dto.instId(), e.getMessage(), e);
             return R.fail("添加操作日志失败: " + e.getMessage());
         }
     }
@@ -160,10 +160,10 @@ public class InstStepController {
                     dto.content(),
                     null, null, null, null
             );
-            log.info("[logButtonClick] ✅ 已写入: instId={}, buttonType={}", dto.instId(), dto.buttonType());
+            log.info("[logButtonClick] 已写入: instId={}, buttonType={}", dto.instId(), dto.buttonType());
             return R.ok();
         } catch (Exception e) {
-            log.error("[logButtonClick] ❌ 按钮点击日志异常: instId={}, err={}", dto.instId(), e.getMessage(), e);
+            log.error("[logButtonClick] 按钮点击日志异常: instId={}, err={}", dto.instId(), e.getMessage(), e);
             return R.fail("记录按钮点击日志失败: " + e.getMessage());
         }
     }
@@ -504,7 +504,7 @@ public class InstStepController {
 
     /**
      * 删除定时提交（监控口径）。
-     * 说明：旧端 `/process/deleteInstTimingSubmit` 已由 WorkflowProcessLegacyCompatController 统一承接，
+     * 说明：旧端 /process/deleteInstTimingSubmit 已由 WorkflowProcessLegacyCompatController 统一承接，
      * 这里保留监控域内部调用入口，避免与兼容控制器产生重复映射。
      * 前端调用: POST /process/monitor/deleteInstTimingSubmit
      */

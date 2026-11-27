@@ -12,7 +12,7 @@ import java.util.function.Supplier;
  * 而 {@code LoginHelper} 读的是 Sa-Token 的线程本地存储 ——
  * 异步线程里没有登录态，{@code LoginHelper.getUserId()} 返回 null，
  * {@link CrmDataScopeResolver} 于是给一个恒不匹配的归属值，
- * **导出的文件会是空的**（而且没有任何报错，最难查的一类问题）。
+ * 导出的文件会是空的（而且没有任何报错，最难查的一类问题）。
  *
  * <p>所以异步任务必须在发起线程里把身份<b>捕获下来</b>，再装到异步线程里用：
  * <pre>{@code

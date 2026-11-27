@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
  * 但它拦截的是 {@code ParameterHandler#setParameters}，只覆盖写库方向，
  * 且解密要靠同一份配置密码——密码一旦轮换，历史密文全部解不开且无迁移路径。
  * 本类改用 TypeHandler（与 JsonbTypeHandler 同一机制），密钥单独配置项管理，
- * 且**解密失败返回空值而非抛异常**，避免一条坏数据让整个列表接口 500。
+ * 且解密失败返回空值而非抛异常，避免一条坏数据让整个列表接口 500。
  */
 @Data
 @Accessors(chain = true)

@@ -71,7 +71,7 @@ class OkrDataScopeApplierTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 数据没有 deptId 时拒绝——即使用户能看某个部门")
+        @DisplayName("数据没有 deptId 时拒绝——即使用户能看某个部门")
         void shouldDenyWhenDataHasNoDept() {
             OkrDataScopeApplier applier = new OkrDataScopeApplier(
                     OkrDataScopeFilter.dept(List.of(100L), 1L));
@@ -82,7 +82,7 @@ class OkrDataScopeApplierTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 拿不到部门（deniesAll）：全部拒绝，绝不退化成全公司可见")
+        @DisplayName("拿不到部门（deniesAll）：全部拒绝，绝不退化成全公司可见")
         void shouldDenyAllWhenNoDept() {
             OkrDataScopeApplier applier = new OkrDataScopeApplier(
                     OkrDataScopeFilter.dept(List.of(), 1L));
@@ -130,7 +130,7 @@ class OkrDataScopeApplierTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 拿不到用户：全部拒绝")
+        @DisplayName("拿不到用户：全部拒绝")
         void shouldDenyAllWhenNoUser() {
             OkrDataScopeApplier applier = new OkrDataScopeApplier(OkrDataScopeFilter.self(null));
 
@@ -156,7 +156,7 @@ class OkrDataScopeApplierTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 越权读取必须抛异常，不能静默返回空——否则调用方会把「无权」当成「不存在」")
+        @DisplayName("越权读取必须抛异常，不能静默返回空——否则调用方会把「无权」当成「不存在」")
         void shouldThrowOnCrossDeptRead() {
             OkrDataScopeApplier applier = new OkrDataScopeApplier(
                     OkrDataScopeFilter.dept(List.of(100L), 1L));
@@ -228,7 +228,7 @@ class OkrDataScopeApplierTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 调用方不指定部门时，用可见部门全量收窄（而不是不过滤）")
+        @DisplayName("调用方不指定部门时，用可见部门全量收窄（而不是不过滤）")
         void shouldApplyVisibleDeptsWhenCallerOmits() {
             OkrDataScopeApplier applier = new OkrDataScopeApplier(
                     OkrDataScopeFilter.dept(List.of(100L, 101L), 1L));
@@ -240,7 +240,7 @@ class OkrDataScopeApplierTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 交集为空时返回空列表，不是 null 也不是「不过滤」")
+        @DisplayName("交集为空时返回空列表，不是 null 也不是「不过滤」")
         void shouldReturnEmptyWhenNoIntersection() {
             OkrDataScopeApplier applier = new OkrDataScopeApplier(
                     OkrDataScopeFilter.dept(List.of(100L), 1L));

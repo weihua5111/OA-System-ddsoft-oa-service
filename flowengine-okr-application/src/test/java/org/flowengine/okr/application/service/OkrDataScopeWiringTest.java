@@ -103,7 +103,7 @@ class OkrDataScopeWiringTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 跨部门目标：抛异常（不是返回 null——那会把权限问题伪装成数据问题）")
+        @DisplayName("跨部门目标：抛异常（不是返回 null——那会把权限问题伪装成数据问题）")
         void shouldThrowOnCrossDept() {
             service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -159,7 +159,7 @@ class OkrDataScopeWiringTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 deniesAll（账号没部门）：列表为空，绝不退化成全公司可见")
+        @DisplayName("deniesAll（账号没部门）：列表为空，绝不退化成全公司可见")
         void shouldReturnEmptyWhenDeptUnresolvable() {
             service = build(Scopes.deptUnresolvable(MY_USER));
 
@@ -181,7 +181,7 @@ class OkrDataScopeWiringTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 分页指定别人的部门：只留下该部门里我本来就能看的")
+        @DisplayName("分页指定别人的部门：只留下该部门里我本来就能看的")
         void pageShouldDenyOtherDept() {
             service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -194,7 +194,7 @@ class OkrDataScopeWiringTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 分页不指定部门：按可见部门收窄，而非返回全公司")
+        @DisplayName("分页不指定部门：按可见部门收窄，而非返回全公司")
         void pageShouldNarrowWhenDeptOmitted() {
             service = build(Scopes.forDept(List.of(MY_DEPT), MY_USER, MY_DEPT));
 
@@ -208,7 +208,7 @@ class OkrDataScopeWiringTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 SELF 档位：ownerId 被强制成当前用户（传别人的 ownerId 无效）")
+        @DisplayName("SELF 档位：ownerId 被强制成当前用户（传别人的 ownerId 无效）")
         void selfScopeShouldForceOwner() {
             service = build(Scopes.forUser(MY_USER));
 

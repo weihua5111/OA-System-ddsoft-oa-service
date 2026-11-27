@@ -10,7 +10,7 @@
 --
 -- 本脚本 6 表：fe_partner_admission / blacklist / invitation / tier /
 --   review_plan / sensitive_change。
--- kyb_check 是 P3（Q5 拍板：手工核验先行），本期不建表。
+-- kyb_check 是 P3（Q5 确认：手工核验先行），本期不建表。
 -- 审批预留（决策 D1，只预留不实现）：admission / blacklist / review_plan
 --   带 process_inst_id varchar(64) 默认 null，不写任何 Flowable 对接代码。
 -- ============================================================================
@@ -220,7 +220,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_partner_tier_role ON fe_partner_tier (partn
 -- 五、复审计划（P0 建表，P1 启用定时驱动）
 -- ----------------------------------------------------------------------------
 
--- 🔴 status 取值以前端类型 ReviewStatus 为准：pending / in_progress / done / overdue。
+-- status 取值以前端类型 ReviewStatus 为准：pending / in_progress / done / overdue。
 -- 01 卷 §1.5 表写的是 doing，与前端 demo/governance.ts 的 in_progress 不一致；
 -- 附录 A 的 status 类型直接引用前端 ReviewStatus，故从前端（文档集回填时修正 §1.5）。
 CREATE TABLE IF NOT EXISTS fe_partner_review_plan (
@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_partner_reviewplan_next    ON fe_partner_review_p
 -- 六、敏感字段变更（双人复核 + 冷静期 + 通知旧联系人，防 BEC 诈骗）
 -- ----------------------------------------------------------------------------
 
--- 🔴 status 取值以前端类型 SensitiveChangeStatus 为准（5 值，含冷静期机制）：
+-- status 取值以前端类型 SensitiveChangeStatus 为准（5 值，含冷静期机制）：
 -- pending / approved / cooling / rejected / effective。01 卷 §1.5 只列 3 值，
 -- 附录 A 直接引用前端类型，故从前端（文档集回填时修正 §1.5）。
 CREATE TABLE IF NOT EXISTS fe_partner_sensitive_change (

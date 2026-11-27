@@ -14,7 +14,7 @@
 --      允许把删掉的预置门户重新执行脚本恢复。
 --
 -- 20261007-chenweihua 重要提醒（本次核对实测踩到）：
---   ON CONFLICT DO NOTHING 只保证「不报错」，**不保证「数据是新的」**。
+--   ON CONFLICT DO NOTHING 只保证「不报错」，不保证「数据是新的」。
 --   改了脚本里的预置值再重跑，冲突记录会被原样跳过 —— 库里仍是旧值，
 --   而脚本看起来「执行成功」（INSERT 0 0），极易误判成已生效。
 --   本次实证：credentialType 从 event_ticket/service_code 改成合法枚举后，

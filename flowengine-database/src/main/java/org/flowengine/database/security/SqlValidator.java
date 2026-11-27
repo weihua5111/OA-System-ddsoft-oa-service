@@ -2,7 +2,7 @@ package org.flowengine.database.security;
 
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
-// ⚠️ JSqlParser 5.2 把每种语句放在<b>各自的包</b>下（statement.insert / statement.drop …），
+// JSqlParser 5.2 把每种语句放在<b>各自的包</b>下（statement.insert / statement.drop …），
 //    没有 5.x 早期版本的 statement.dml / statement.ddl 汇总包。
 //    引错包名编译期直接报「程序包不存在」。
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
@@ -81,7 +81,7 @@ public class SqlValidator {
      * 与 DANGEROUS_PATTERNS 分开管理，是因为这类语句对 DBA 属于正常维护动作，
      * 一刀切禁止反而会逼人绕过；这里默认拒绝，确需维护时由运维显式开启开关。
      *
-     * <p>🔴 20261013-chenweihua：这两个列表里的模式<b>只在 SQL 解析失败时</b>才用得上。
+     * <p>20261013-chenweihua：这两个列表里的模式<b>只在 SQL 解析失败时</b>才用得上。
      * 解析成功时一律以 AST 判定语句类型，不再用正则匹配关键字 ——
      * 正则分不清「字符串字面量里的 DROP」和「真正的 DROP 语句」。</p>
      */
@@ -90,7 +90,7 @@ public class SqlValidator {
     /**
      * 注入检测模式。
      *
-     * <p>🔴 20261013-chenweihua：这些模式<b>全部退化为解析失败时的兜底</b>。
+     * <p>20261013-chenweihua：这些模式<b>全部退化为解析失败时的兜底</b>。
      * 保留它们的唯一理由是：解析器不认识某些方言时，不能因为「解析不了」就放行。
      * 解析成功时不再跑这些正则 —— 尤其原先那两条注释匹配
      * （单行 {@code --} 与块注释 {@code /* ... *&#47;}），
@@ -135,7 +135,7 @@ public class SqlValidator {
                 Pattern.CASE_INSENSITIVE));
 
         // 注入检测模式：仅解析失败时兜底。
-        // ⚠️ 注释模式保留是为了「解析失败 + 含注释」这个组合下仍然保守拒绝，
+        // 注释模式保留是为了「解析失败 + 含注释」这个组合下仍然保守拒绝，
         //    但解析成功时注释<b>不</b>再导致拒绝（这是 F6.1 要修的核心缺陷）。
         INJECTION_PATTERNS.add(Pattern.compile(
                 "(?i)\\bOR\\s+1\\s*=\\s*1\\b", Pattern.CASE_INSENSITIVE));
@@ -214,7 +214,7 @@ public class SqlValidator {
                 return ValidationResult.fail("SQL语句为空或只有注释");
             }
 
-            // 🔴 危险语句按 AST 判定，而不是正则扫关键字
+            // 危险语句按 AST 判定，而不是正则扫关键字
             ValidationResult destructive = checkDestructiveByAst(statements);
             if (!destructive.passed()) {
                 return destructive;
@@ -223,7 +223,7 @@ public class SqlValidator {
             // 允许/禁止 DML 与 DDL 的判定同样基于 AST
             for (Statement st : statements) {
                 StatementKind kind = classify(st);
-                // 🔴 查询里可能藏着写操作：WITH t AS (INSERT …) SELECT …
+                // 查询里可能藏着写操作：WITH t AS (INSERT …) SELECT …
                 //    顶层类名是 PlainSelect，但不递归就会把夹带的写操作放过去。
                 if (kind == StatementKind.QUERY && st instanceof Select select
                         && cteContainsWrite(select)) {
@@ -326,7 +326,7 @@ public class SqlValidator {
             statements = CCJSqlParserUtil.parseStatements(trimmedSql);
         } catch (Exception e) {
             log.debug("只读校验解析失败，转入保守判定: {}", e.getMessage());
-            // 🔴 解析失败 ⇒ 一律拒绝。只读入口没有「宽松」的余地：
+            // 解析失败 ⇒ 一律拒绝。只读入口没有「宽松」的余地：
             //    宁可让用户改写语句，也不能因为解析器不认识就放行一条未知的语句。
             return ValidationResult.fail("SQL 语法无法解析，已拒绝执行（只读模式只允许 SELECT）。原因: "
                     + firstLine(e.getMessage()));
@@ -335,7 +335,7 @@ public class SqlValidator {
         if (statements == null || statements.isEmpty()) {
             return ValidationResult.fail("SQL语句为空或只有注释");
         }
-        // 🔴 多语句：即使第一条是 SELECT，第二条也可能是 DROP
+        // 多语句：即使第一条是 SELECT，第二条也可能是 DROP
         if (statements.size() > 1) {
             return ValidationResult.fail("只读模式禁止执行多语句（本次解析出 "
                     + statements.size() + " 条）");
@@ -346,7 +346,7 @@ public class SqlValidator {
             return ValidationResult.fail("只读模式只允许执行SELECT查询");
         }
 
-        // 🔴 CTE 里夹带写操作：WITH t AS (INSERT … RETURNING *) SELECT * FROM t
+        // CTE 里夹带写操作：WITH t AS (INSERT … RETURNING *) SELECT * FROM t
         //    顶层是 PlainSelect，但真的会写数据。只读模式必须把它拒掉。
         if (st instanceof Select select && cteContainsWrite(select)) {
             return ValidationResult.fail("只读模式禁止通过 CTE 执行写操作"
@@ -420,7 +420,7 @@ public class SqlValidator {
     /**
      * 20261013-chenweihua: 按 AST 判定语句类别。
      *
-     * <p>🔴 不用正则判首关键字：{@code WITH ... SELECT} 是查询不是 DDL，
+     * <p>不用正则判首关键字：{@code WITH ... SELECT} 是查询不是 DDL，
      * {@code WITH ... INSERT} 是 DML 不是查询 —— 这两类在关键字正则下都会判错。
      * 解析器已经给了准确答案，直接问它即可。</p>
      */
@@ -462,7 +462,7 @@ public class SqlValidator {
      * 「字符串里含 DROP」的语句不会被误判 ——
      * 正则看到 DROP 就报警，AST 看到的是个 PlainSelect。</p>
      *
-     * <p>⚠️ 开关语义不变：{@code allow-destructive-ddl} 默认关闭，
+     * <p>开关语义不变：{@code allow-destructive-ddl} 默认关闭，
      * 需要维护时由运维临时开启（{@code @PostConstruct} 会打告警日志留痕）。</p>
      */
     private ValidationResult checkDestructiveByAst(List<Statement> statements) {
@@ -491,7 +491,7 @@ public class SqlValidator {
      * 而不是对整个 SQL 文本跑 {@code ALTER\s+TABLE.*DROP\s+COLUMN} 正则 ——
      * 后者会在 {@code SELECT 'ALTER TABLE t DROP COLUMN c'} 上误报。</p>
      *
-     * <p>🔴 实测踩过的坑：最初按 {@code action.getClass().getSimpleName().contains("DropColumn")}
+     * <p>实测踩过的坑：最初按 {@code action.getClass().getSimpleName().contains("DropColumn")}
      * 判定，<b>永远不命中</b> —— JSqlParser 5.2 里所有 ALTER 动作都是同一个
      * {@code AlterExpression} 类，具体动作记在 {@code getOperation()} 枚举字段里。
      * 类名匹配在这里看着合理，实测是<b>静默失效</b>：删除列语句一路放行。
@@ -527,7 +527,7 @@ public class SqlValidator {
     /**
      * 20261013-chenweihua: 检查 CTE（{@code WITH ...}）里是否藏了写操作。
      *
-     * <p>🔴 为什么必须递归：实测 {@code WITH t AS (INSERT INTO log … RETURNING *)
+     * <p>为什么必须递归：实测 {@code WITH t AS (INSERT INTO log … RETURNING *)
      * SELECT * FROM t} 被解析成一个 {@code PlainSelect} ——
      * 顶层的类名是「查询」，但它<b>真的执行了一次 INSERT</b>。
      * 只看顶层类型就放行，等于给「用 CTE 夹带写操作」开了一个口子。</p>
@@ -541,7 +541,7 @@ public class SqlValidator {
                 return false;
             }
             for (WithItem<?> item : withItems) {
-                // 🔴 必须用 getParenthesedStatement()（返回泛型 K extends ParenthesedStatement），
+                // 必须用 getParenthesedStatement()（返回泛型 K extends ParenthesedStatement），
                 //    不能用 getSelect()（硬编码返回 ParenthesedSelect）：
                 //    实测数据修改型 CTE 里装的是 {@code ParenthesedInsert}，
                 //    getSelect() 的实现是直接强转 → 抛 ClassCastException。
@@ -569,7 +569,7 @@ public class SqlValidator {
                 }
             }
         } catch (Exception e) {
-            // ⚠️ 这里的 catch 只覆盖「取列表本身」失败。
+            // 这里的 catch 只覆盖「取列表本身」失败。
             //    一旦真的抛异常，宁可<b>判定为有写操作</b>（fail-closed）也不能放过：
             //    「解析不出来」不等于「里面是干净的查询」。
             log.debug("解析 CTE 内部失败，按保守策略判定: {}", e.getMessage());
@@ -591,7 +591,7 @@ public class SqlValidator {
     /**
      * 20261013-chenweihua: 粗略统计分号（<b>仅解析失败时使用</b>）。
      *
-     * <p>🔴 这个方法有已知缺陷（分不清字符串里的分号），
+     * <p>这个方法有已知缺陷（分不清字符串里的分号），
      * 正因如此它只作为兜底 —— 解析成功时用 {@code parseStatements} 的准确结果。
      * 注释里写清楚这一点，是为了避免后人误以为它是可靠实现。</p>
      */

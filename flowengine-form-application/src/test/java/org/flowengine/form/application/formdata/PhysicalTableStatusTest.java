@@ -75,7 +75,7 @@ class PhysicalTableStatusTest {
     }
 
     @Test
-    @DisplayName("🔴 进行中与终态必须互斥且完备 —— 前端据此决定要不要继续轮询")
+    @DisplayName("进行中与终态必须互斥且完备 —— 前端据此决定要不要继续轮询")
     void inProgressAndTerminal_areMutuallyExclusiveAndExhaustive() {
         for (PhysicalTableStatus s : PhysicalTableStatus.values()) {
             boolean progress = s.isInProgress();

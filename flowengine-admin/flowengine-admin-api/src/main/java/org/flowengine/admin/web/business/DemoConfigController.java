@@ -29,12 +29,12 @@ public class DemoConfigController {
      *
      * <p>20261019-安全审计整改项#36：三个读接口都直接返回 {@link DemoConfig} 实体，
      * 而 {@code demoPassword} 既无 {@code @JsonIgnore}、也无 {@code @TableField} 写入策略，
-     * 且该字段在库里是**明文**（对比 {@code DatabaseConnection} 至少还有 passwordEncryptor 加密）。
+     * 且该字段在库里是明文（对比 {@code DatabaseConnection} 至少还有 passwordEncryptor 加密）。
      * 凡是持有 {@code system:demo:list} / {@code system:demo:query} 的账号都能直接读到演示账号口令。</p>
      *
      * <p>为什么可以安全置空（逐条核过）：
      * <ol>
-     *   <li>全仓 grep {@code getDemoPassword} / {@code setDemoPassword} **零命中** ——
+     *   <li>全仓 grep {@code getDemoPassword} / {@code setDemoPassword} 零命中 ——
      *       该字段没有任何业务读取方，纯写入的死数据，置空不影响任何逻辑；</li>
      *   <li>oa-web 里 {@code business/demo} 零匹配，没有对应页面，不存在前端回传链路；</li>
      *   <li>更新走 {@code DemoConfigServiceImpl#save → demoConfigMapper.updateById}，

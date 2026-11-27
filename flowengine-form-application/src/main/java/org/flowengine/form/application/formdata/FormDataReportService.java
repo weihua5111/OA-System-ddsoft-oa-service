@@ -49,8 +49,8 @@ public class FormDataReportService {
      * 总览报表（按表计数）
      *
      * 性能优化：
-     *   - N 张表 ⇒ 2N 次 SQL，**并行执行**（parallelStream，最大并发 = N）
-     *   - 用 `MyBatis-Plus`/`JdbcTemplate` 是线程安全的，Hikari 池会按需分配连接
+     *   - N 张表 ⇒ 2N 次 SQL，并行执行（parallelStream，最大并发 = N）
+     *   - 用 MyBatis-Plus/JdbcTemplate 是线程安全的，Hikari 池会按需分配连接
      *   - 每张表的 COUNT 走 del_flag / 全表 count(*) 索引
      *
      * 异常隔离：
@@ -58,7 +58,7 @@ public class FormDataReportService {
      *   - 用 try-catch 包裹 parallelStream.map 里的全部逻辑
      *
      * 注：parallelStream 用 ForkJoinPool.commonPool()，并行度默认
-     *   `Runtime.getRuntime().availableProcessors() - 1`，
+     *   Runtime.getRuntime().availableProcessors() - 1，
      *   实际生产数据库有 100 张表时连接池会被撑爆（Hikari 默认 10）。
      *   此处依赖 DB 池配置 + connectionTimeout 来排队等待。
      */
@@ -144,7 +144,7 @@ public class FormDataReportService {
             java.util.concurrent.CompletableFuture.allOf(futures).get(10, java.util.concurrent.TimeUnit.SECONDS);
         } catch (java.util.concurrent.TimeoutException te) {
             log.warn("[FormDataReport] 总览统计超时，取消未完成任务");
-            // ⚠ 关键：取消未完成的 future，否则 join() 会阻塞
+            // 关键：取消未完成的 future，否则 join() 会阻塞
             for (java.util.concurrent.CompletableFuture<Long> f : futures) {
                 f.cancel(true);
             }
@@ -203,7 +203,7 @@ public class FormDataReportService {
      *   - 表名用 quoteIdent 防注入
      *   - 字段值做 CSV 转义（双引号包裹含逗号/换行的值）
      *   - BOM 防 Excel 中文乱码
-     *   - 头部行写完**必须**有 CRLF 换行（修复 20260723：之前漏了）
+     *   - 头部行写完必须有 CRLF 换行（修复 20260723：之前漏了）
      */
     public void exportCsv(String formKey, int version, OutputStream out) throws Exception {
         String tableName = tableManager.getTableName(formKey, version);

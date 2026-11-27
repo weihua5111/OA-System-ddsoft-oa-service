@@ -58,7 +58,7 @@ public interface SysUserProfileGateway {
      * <p>与 {@link #findProfile(String)} 的区别有二：
      * <ol>
      *   <li>只取 {@code nick_name} 一个字段，供「意见必须显示真实姓名」这类兜底场景使用；</li>
-     *   <li>兜底查 {@code user_name} 列时用的是**原始入参**（不剥 {@code "sys_user:"} 前缀），
+     *   <li>兜底查 {@code user_name} 列时用的是原始入参（不剥 {@code "sys_user:"} 前缀），
      *       与原实现保持一致 —— 带前缀的串本身也可能是合法的 user_name。</li>
      * </ol>
      *

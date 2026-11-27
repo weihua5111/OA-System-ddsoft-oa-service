@@ -11,8 +11,8 @@ import java.util.List;
 /**
  * 群组聚合根
  *
- * ⚠️ DDD警告：聚合根的Setter已私有化，仅供MyBatis-Plus框架通过构造器使用
- * ⚠️ 业务代码禁止直接调用setter，应使用领域方法修改状态
+ * DDD警告：聚合根的Setter已私有化，仅供MyBatis-Plus框架通过构造器使用
+ * 业务代码禁止直接调用setter，应使用领域方法修改状态
  *
  * @author ChenWeihua
  */
@@ -403,7 +403,7 @@ public class Group extends AggregateRoot<Group> {
     }
 
     // ==================== MyBatis-Plus 字段映射需要的 setter ====================
-    // ⚠️ 为兼容 DomainService 调用，改为 public
+    // 为兼容 DomainService 调用，改为 public
 
     public void setGroupName(String groupName) {
         this.groupName = groupName;

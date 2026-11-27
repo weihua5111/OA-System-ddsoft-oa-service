@@ -23,9 +23,9 @@
         - (domain/vo/ 已清理并合并至 service/dto/)
 
         迁移记录：
-        - 20260412-AI: 从 flowengine-application 迁移
-        - 20260412-AI: 清理 business/domain/vo/ 并合并至 service/dto/
-        - 20260412-AI: 仓储接口已迁移至 domain 层，移除 infrastructure 直接依赖（P1 架构修复）
+        - 20260412: 从 flowengine-application 迁移
+        - 20260412: 清理 business/domain/vo/ 并合并至 service/dto/
+        - 20260412: 仓储接口已迁移至 domain 层，移除 infrastructure 直接依赖（P1 架构修复）
     </description>
 
     <dependencies>
@@ -36,7 +36,7 @@
         </dependency>
 
         <!--
-             ⚠️ 架构约束说明 (20260412-AI):
+             架构约束说明 (20260412):
              - Application 层禁止直接依赖 Infrastructure 层（跨层禁止）
              - 仓储接口定义在 flowengine-business-domain，Infrastructure 层实现仓储接口
              - 本模块通过 domain 层仓储接口访问数据

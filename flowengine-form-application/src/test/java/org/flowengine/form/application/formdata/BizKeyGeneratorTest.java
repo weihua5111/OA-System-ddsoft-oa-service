@@ -36,7 +36,7 @@ class BizKeyGeneratorTest {
     @Test
     @DisplayName("用例3：forProcess(\"i1\", \"  \") => 空白等同 null")
     void case3_stepIdBlank() {
-        // 🔴 空白字符若被当成真实步骤 ID，键会变成 "i1:  "，
+        // 空白字符若被当成真实步骤 ID，键会变成 "i1:  "，
         // 同一实例的同一份数据就散成多行。这类 bug 只在 DB 里表现为"重复数据"，极难定位。
         assertEquals("i1:main", BizKeyGenerator.forProcess("i1", "  "));
     }
@@ -85,7 +85,7 @@ class BizKeyGeneratorTest {
     @Test
     @DisplayName("流程键跨版本稳定：同一 instId/stepId 两次生成结果相同")
     void case9_processKeyStableAcrossVersions() {
-        // 🔴 这是 bizKey 替代 (inst_id,step_id) 的前提：v1 写入的键必须能在 v2 原样复现，
+        // 这是 bizKey 替代 (inst_id,step_id) 的前提：v1 写入的键必须能在 v2 原样复现，
         // 否则跨版本统计与血缘查询全对不上。
         String v1 = BizKeyGenerator.forProcess("inst-abc", "step-1");
         String v2 = BizKeyGenerator.forProcess("inst-abc", "step-1");

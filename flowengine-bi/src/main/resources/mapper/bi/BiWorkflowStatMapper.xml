@@ -38,7 +38,7 @@
     <!-- ========== 流程基础统计（显式列白名单） ========== -->
 
     <!--
-        ⚠️ 按流程类型查询数量（Top10）
+        按流程类型查询数量（Top10）
         显式返回列：[processName, count]
         表：act_hi_procinst
         排序：按数量降序
@@ -54,7 +54,7 @@
     </select>
 
     <!--
-        ⚠️ 按部门查询流程数量（Top10）
+        按部门查询流程数量（Top10）
         显式返回列：[deptId, deptName, count]
         表：sys_dept + act_hi_procinst
         关联：dept_id 与 start_user_id 字符串匹配
@@ -74,7 +74,7 @@
     </select>
 
     <!--
-        ⚠️ 流程趋势数据（按月，近12个月）
+        流程趋势数据（按月，近12个月）
         显式返回列：[date（YYYY-MM格式）, count]
         表：act_hi_procinst
         条件：开始时间在近12个月内
@@ -90,7 +90,7 @@
     </select>
 
     <!--
-        ⚠️ 流程趋势数据（按日，近30天）
+        流程趋势数据（按日，近30天）
         显式返回列：[date（YYYY-MM-DD格式）, count]
         表：act_hi_procinst
     -->
@@ -105,7 +105,7 @@
     </select>
 
     <!--
-        ⚠️ 流程趋势数据（按年，近5年）
+        流程趋势数据（按年，近5年）
         显式返回列：[date（YYYY格式）, count]
         表：act_hi_procinst
     -->
@@ -120,7 +120,7 @@
     </select>
 
     <!--
-        ⚠️ 流程效率数据
+        流程效率数据
         显式返回列：[avgProcessTime, minProcessTime, maxProcessTime]
         表：act_hi_procinst
         条件：仅统计有结束时间的流程
@@ -136,7 +136,7 @@
     </select>
 
     <!--
-        ⚠️ 流程排名（Top20）
+        流程排名（Top20）
         显式返回列：[processDefinitionId, processName, startCount, avgProcessTime]
         表：act_hi_procinst
         avgProcessTime：已完成流程的平均处理时长（小时）

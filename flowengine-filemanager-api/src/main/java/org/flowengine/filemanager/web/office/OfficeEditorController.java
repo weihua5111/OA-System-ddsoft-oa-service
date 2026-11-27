@@ -158,7 +158,7 @@ public class OfficeEditorController {
             request.setType(type);
             request.setFileExtension(file.getFileSuffix());
             request.setVersionNum(file.getVersionNum());
-            // 20261025-chenweihua：这里放的是**物理路径**，回调保存时按它落盘；
+            // 20261025-chenweihua：这里放的是物理路径，回调保存时按它落盘；
             // 之前放的是操作日志表里的 file_url，取不到也落错地方。
             request.setFileUrl(documentFileService.resolvePhysicalPath(Long.parseLong(fileId)));
             request.setDownUrl("/fe/file/download/" + fileId);

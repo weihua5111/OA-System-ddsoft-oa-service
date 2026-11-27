@@ -26,7 +26,7 @@ import java.util.Set;
 /**
  * 20261013-chenweihua: 表对象（表结构）管理服务实现。
  *
- * <h2>🔴 本类的安全不变量（改动本类时必须逐条复核）</h2>
+ * <h2>本类的安全不变量（改动本类时必须逐条复核）</h2>
  * <ol>
  *   <li><b>每个 public 方法的第一行都是动态表保护断言</b>。
  *       新增方法时若漏掉，等于开了一个新的绕过口。</li>
@@ -77,7 +77,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void createTable(Long connectionId, TableDefineDTO dto, String operator) {
-        // 🔴 保护断言必须是第一行：建 fe_frm_ 开头的表会造成命名空间占名，
+        // 保护断言必须是第一行：建 fe_frm_ 开头的表会造成命名空间占名，
         //    让后续表单设计器建表时撞上。
         dynamicTableGuard.assertNotDynamicFormTable(dto.getTableName());
 
@@ -141,7 +141,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void alterTable(Long connectionId, String tableName, TableDefineDTO dto, String operator) {
-        // 🔴 第一行：保护断言
+        // 第一行：保护断言
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
 
         String tbl = IdentifierValidator.validateExisting(tableName, "表名");
@@ -185,7 +185,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void dropTable(Long connectionId, String tableName, boolean confirm, String operator) {
-        // 🔴 第一行：保护断言
+        // 第一行：保护断言
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
 
         String tbl = IdentifierValidator.validateExisting(tableName, "表名");
@@ -208,7 +208,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void truncateTable(Long connectionId, String tableName, boolean confirm, String operator) {
-        // 🔴 第一行：保护断言
+        // 第一行：保护断言
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
 
         String tbl = IdentifierValidator.validateExisting(tableName, "表名");
@@ -223,7 +223,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void renameTable(Long connectionId, String tableName, String newName, String operator) {
-        // 🔴 第一行：保护断言（源表与目标表都要查：改名会同时影响两边的保护状态）
+        // 第一行：保护断言（源表与目标表都要查：改名会同时影响两边的保护状态）
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
         dynamicTableGuard.assertNotDynamicFormTable(newName);
 
@@ -245,7 +245,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void addColumn(Long connectionId, String tableName, ColumnDefineDTO dto, String operator) {
-        // 🔴 第一行：保护断言
+        // 第一行：保护断言
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
 
         String tbl = IdentifierValidator.validateExisting(tableName, "表名");
@@ -276,7 +276,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     @Override
     public void modifyColumn(Long connectionId, String tableName, String columnName,
                               ColumnDefineDTO dto, String operator) {
-        // 🔴 第一行：保护断言
+        // 第一行：保护断言
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
 
         String tbl = IdentifierValidator.validateExisting(tableName, "表名");
@@ -297,7 +297,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
         if (newType != null && currentType != null
                 && !ColumnTypeChangeMatrix.normalizeType(currentType)
                 .equals(ColumnTypeChangeMatrix.normalizeType(newType))) {
-            // 🔴 F2.6：类型变更必须先过安全矩阵，再跑存量兼容性检查
+            // F2.6：类型变更必须先过安全矩阵，再跑存量兼容性检查
             ColumnTypeChangeMatrix.assertNotForbidden(currentType, newType, tbl, col);
 
             // 存量超长值检查（仅 varchar 收窄场景有意义）
@@ -363,7 +363,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     @Override
     public void dropColumn(Long connectionId, String tableName, String columnName,
                            boolean confirm, String operator) {
-        // 🔴 第一行：保护断言
+        // 第一行：保护断言
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
 
         String tbl = IdentifierValidator.validateExisting(tableName, "表名");
@@ -378,7 +378,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
         // F6.5：删列不可逆，后端强制确认
         assertConfirmed(confirm, "删列");
 
-        // 🔴 不允许删主键列：会让整张表的行标识消失，且大概率有外键依赖
+        // 不允许删主键列：会让整张表的行标识消失，且大概率有外键依赖
         if (isPrimaryKey(jdbc, schema, tbl, col)) {
             throw new ServiceException("列 " + col + " 是主键列，不能直接删除。"
                     + "请先取消主键约束。");
@@ -394,7 +394,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void createIndex(Long connectionId, IndexDefineDTO dto, String operator) {
-        // 🔴 第一行：保护断言 —— 建索引也是结构变更
+        // 第一行：保护断言 —— 建索引也是结构变更
         dynamicTableGuard.assertNotDynamicFormTable(dto.getTableName());
 
         String tbl = IdentifierValidator.validateExisting(dto.getTableName(), "表名");
@@ -436,7 +436,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void dropIndex(Long connectionId, String tableName, String indexName, String operator) {
-        // 🔴 第一行：保护断言
+        // 第一行：保护断言
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
 
         String tbl = IdentifierValidator.validateExisting(tableName, "表名");
@@ -453,7 +453,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
 
     @Override
     public void createForeignKey(Long connectionId, ForeignKeyDTO dto, String operator) {
-        // 🔴 第一行：保护断言 —— 建外键会绑死结构
+        // 第一行：保护断言 —— 建外键会绑死结构
         dynamicTableGuard.assertNotDynamicFormTable(dto.getTableName());
         // 被引用表也查：给动态表单表建外键会绑死它的结构
         dynamicTableGuard.assertNotDynamicFormTable(dto.getRefTable());
@@ -489,7 +489,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
             refCols.add(IdentifierValidator.quote(refCol));
         }
 
-        // 🔴 PG 硬性要求：被引用列必须被唯一索引覆盖，否则报错信息晦涩难懂
+        // PG 硬性要求：被引用列必须被唯一索引覆盖，否则报错信息晦涩难懂
         if (!hasUniqueConstraint(jdbc, schema, refTable, dto.getRefColumns())) {
             throw new ServiceException("被引用列 " + String.join(", ", dto.getRefColumns())
                     + " 在表 " + refTable + " 上没有唯一约束。PostgreSQL 要求外键引用唯一列，"
@@ -516,7 +516,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     @Override
     public void dropForeignKey(Long connectionId, String tableName, String constraintName,
                                String operator) {
-        // 🔴 第一行：保护断言
+        // 第一行：保护断言
         dynamicTableGuard.assertNotDynamicFormTable(tableName);
 
         String tbl = IdentifierValidator.validateExisting(tableName, "表名");
@@ -552,7 +552,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     /**
      * 20261013-chenweihua: 构造类型子句（含长度/精度）。
      *
-     * <p>🔴 {@code dataType} 先过 {@code validateDataType} 白名单，
+     * <p>{@code dataType} 先过 {@code validateDataType} 白名单，
      * 长度/精度只接受正整数并拼在括号里 —— 数字无法携带注入载荷，
      * 这正是这里用「类型名走白名单 + 修饰符走整数」而不是「整体走正则」的原因。</p>
      */
@@ -610,7 +610,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     /**
      * 20261013-chenweihua: 查列的当前类型。
      *
-     * <p>🔴 用 {@code format_type(atttypid, atttypmod)} 而不是
+     * <p>用 {@code format_type(atttypid, atttypmod)} 而不是
      * {@code data_type + character_maximum_length} 手工拼 ——
      * 后者对 numeric(p,s)、数组、USER-DEFINED 类型都会还原错。
      * {@code format_type} 直接给出 PG 认定的规范写法。</p>

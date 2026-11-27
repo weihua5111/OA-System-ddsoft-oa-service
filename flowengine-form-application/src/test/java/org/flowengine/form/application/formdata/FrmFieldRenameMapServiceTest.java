@@ -78,7 +78,7 @@ class FrmFieldRenameMapServiceTest {
         List<FrmFieldMetaPO> metas = List.of(
             meta("Fnew", "f_Fnew", "ACTIVE"),
             meta("Fold", "f_Fold", "RETIRED"));
-        // 🔴 这就是整个 B5 的价值：新组件 Fnew 读到的是 f_Fold 的历史值
+        // 这就是整个 B5 的价值：新组件 Fnew 读到的是 f_Fold 的历史值
         String col = service.resolveDbColumn(metas, Map.of("Fnew", "Fold"), "Fnew");
         assertEquals("f_Fold", col);
     }
@@ -108,7 +108,7 @@ class FrmFieldRenameMapServiceTest {
     @DisplayName("loadRenameMappings 读失败时降级为空 Map（表单仍能打开）")
     void loadDegradesGracefully() {
         when(renameMapMapper.selectList(any())).thenThrow(new RuntimeException("表不存在"));
-        // 🔴 降级方向必须是"无映射"：多显示一个空字段好过整页打不开
+        // 降级方向必须是"无映射"：多显示一个空字段好过整页打不开
         assertTrue(service.loadRenameMappings("fd_1").isEmpty());
     }
 
@@ -178,12 +178,12 @@ class FrmFieldRenameMapServiceTest {
 
         ServiceException e = assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_1", "Fnew", "Fold", 1, "alice"));
-        // 🔴 不能让 DuplicateKeyException 冒泡：用户看到的是 500 + SQL 片段，不知道该改什么
+        // 不能让 DuplicateKeyException 冒泡：用户看到的是 500 + SQL 片段，不知道该改什么
         assertTrue(e.getMessage().contains("先删除"));
     }
 
     @Test
-    @DisplayName("🔴 自关联被拒绝（否则同一列被当成两个字段读）")
+    @DisplayName("自关联被拒绝（否则同一列被当成两个字段读）")
     void rejectsSelfMapping() {
         ServiceException e = assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_1", "Fsame", "Fsame", 1, "alice"));
@@ -245,7 +245,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("formKey 含单引号时被转义，不构成 SQL 注入")
     void escapesSqlLiteral() {
-        // 🔴 formKey 走 inSql 字符串拼接，必须转义；否则 ' OR '1'='1 可读全表元数据
+        // formKey 走 inSql 字符串拼接，必须转义；否则 ' OR '1'='1 可读全表元数据
         when(fieldMetaMapper.selectList(any())).thenReturn(List.of());
         assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_' OR '1'='1", "Fnew", "Fold", 1, "alice"));

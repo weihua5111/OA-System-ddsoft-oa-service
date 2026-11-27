@@ -25,7 +25,7 @@ import java.sql.Statement;
  * 新增 DDL 路径时<b>不要</b>直接用 {@code jdbcTemplate.execute}，
  * 否则审计与加锁会再次分叉。</p>
  *
- * <p><b>🔴 关于耗时统计的统计口径</b>：本类只统计 DDL 语句本身的执行耗时
+ * <p><b>关于耗时统计的统计口径</b>：本类只统计 DDL 语句本身的执行耗时
  * （{@code System.nanoTime()} 包住 execute）。刻意<b>不</b>把审计日志的写入耗时算进去 ——
  * 把「被观测手段的开销」计进「被观测对象」，会让 DDL 耗时指标随审计表增长而漂移，
  * 到某个量级后运维会误判成「建表变慢了」而去查错误的方向。</p>
@@ -76,7 +76,7 @@ public class JdbcTemplateDdlExecutor {
      * <p>20261014-chenweihua（F6.4 收尾）：原三参重载的审计行
      * {@code form_key}/{@code form_version} 恒为 {@code null}、{@code executed_by} 恒为 {@code "system"}。
      * 子表路径（{@code FormSubTableManagerService}）原本<b>自己写审计</b>（带 formKey/version/execBy），
-     * 若直接改成走本执行器会出现**一条 DDL 两条审计**；故补此重载，
+     * 若直接改成走本执行器会出现一条 DDL 两条审计；故补此重载，
      * 让子表删掉本地审计 SQL 后归属信息不丢，审计仍是全库唯一出口。</p>
      *
      * @param formKey      表单标识，可为 null（无归属的 DDL，如元数据表维护）
@@ -106,7 +106,7 @@ public class JdbcTemplateDdlExecutor {
     /**
      * 在<b>指定连接</b>上执行 DDL（会话级 advisory lock 场景专用）。
      *
-     * <p>🔴 这个重载存在的唯一理由是锁：pg_advisory_lock 是<b>会话级</b>锁，
+     * <p>这个重载存在的唯一理由是锁：pg_advisory_lock 是<b>会话级</b>锁，
      * 必须保证「加锁 → 建表 → 解锁」落在同一条物理连接上。
      * 若加锁用 JdbcTemplate.query、执行 DDL 也用 JdbcTemplate.execute，
      * 两次调用可能借到不同的连接，解锁就会失败并造成锁泄漏。</p>

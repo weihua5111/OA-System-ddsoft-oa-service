@@ -24,7 +24,7 @@ public class AdminFileIntegrityController {
     }
 
     /**
-     * ✅ R2-C 审计 C-14：文件完整性检查/修复属运维管理操作，仅超管/租户管理员可触发。
+     * R2-C 审计 C-14：文件完整性检查/修复属运维管理操作，仅超管/租户管理员可触发。
      * 模块内无已注册的 file:integrity:* 权限点，沿用本模块 scanPhysicalFiles 的
      * LoginHelper 管理员判定口径，避免新增未注册权限点导致全员 403。
      */
@@ -133,7 +133,7 @@ public class AdminFileIntegrityController {
     }
 
     /**
-     * ✅ 20261002-陈伟华：清理孤立文件记录（P2-8，配套前端 library.vue handleCleanOrphaned）。
+     * 20261002-陈伟华：清理孤立文件记录（P2-8，配套前端 library.vue handleCleanOrphaned）。
      * 复用既有 FeFileIntegrityService.cleanOrphanedRecords（分批扫描，无 10000 上限），
      * 非新增业务，仅补齐控制器缺口。
      * POST /admin/file_integrity/cleanOrphaned

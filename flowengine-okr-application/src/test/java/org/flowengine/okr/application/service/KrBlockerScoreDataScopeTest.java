@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 而是<b>「链路真的把过滤器接上了」</b>：换个部门身份去看，能看到的行数必须变少；
  * 拿不到可见范围时必须整段为空，且<b>绝不能退化成全公司数据</b>。
  *
- * <p>⚠️ 桩仓库只复刻「按字段检索」，不复刻权限——权限必须由被测服务施加。
+ * <p>桩仓库只复刻「按字段检索」，不复刻权限——权限必须由被测服务施加。
  * 若哪天有人把权限下推到了 SQL（那本身不是坏事），这些用例会失效，
  * 届时应改为在桩里断言「收到的参数确实被收窄了」，而不是直接删掉。
  */
@@ -526,7 +526,7 @@ class KrBlockerScoreDataScopeTest {
         @Override
         public PageResult<FeOkrKeyResult> selectPage(int pageNum, int pageSize, Long cycleId, Long objectiveId,
                                                       Long ownerId, String status, String keyword) {
-            // ⚠️ 桩必须复刻仓库的过滤语义（含分页），否则「分页收窄」类用例会假绿
+            // 桩必须复刻仓库的过滤语义（含分页），否则「分页收窄」类用例会假绿
             List<FeOkrKeyResult> f = rows.stream()
                     .filter(k -> cycleId == null || cycleId.equals(k.getCycleId()))
                     .filter(k -> objectiveId == null || objectiveId.equals(k.getObjectiveId()))
@@ -633,7 +633,7 @@ class KrBlockerScoreDataScopeTest {
         }
 
         /**
-         * ⚠️ 刻意「没有权限约束」——真实的 {@code selectOpenByCycle} 也是如此
+         * 刻意「没有权限约束」——真实的 {@code selectOpenByCycle} 也是如此
          * （只有 deptId 非空时才收窄）。这正是必须在 {@code BlockerApplicationService}
          * 上层再过滤一次的原因：桩若替它挡掉，这个真实风险就被测试掩盖了。
          */

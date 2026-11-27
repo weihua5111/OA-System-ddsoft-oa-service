@@ -28,7 +28,7 @@ public class InfoReplyController {
     }
 
     /**
-     * ✅ R2-C 审计 C-22：回复审核/置顶/加精为管理操作。
+     * R2-C 审计 C-22：回复审核/置顶/加精为管理操作。
      * 模块内无已注册的 info:reply:* 权限点，沿用 LoginHelper 管理员判定口径。
      */
     private boolean isAdminOperator() {

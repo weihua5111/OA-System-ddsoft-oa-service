@@ -370,7 +370,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
             }
             Object value = entry.getValue();
             if (value == null) {
-                // 20261104-chenweihua：HashMap.merge 在 value 为 null 时**直接抛 NPE**
+                // 20261104-chenweihua：HashMap.merge 在 value 为 null 时直接抛 NPE
                 // （HashMap.java:1364），压根不会调用 remapping 函数 —— 而 sumValues 本身
                 // 是能处理 null 的（文本保留先到的那个），所以问题出在 merge 的入参校验上。
                 //

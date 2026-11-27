@@ -4,7 +4,7 @@
 --
 -- 背景：
 --   V20260625 建列时把注释写成「0-禁用，1-启用」（照 sys_app 的习惯抄），
---   但本表实际用的是 RuoYi 字典 sys_normal_disable：**0-正常、1-停用**。
+--   但本表实际用的是 RuoYi 字典 sys_normal_disable：0-正常、1-停用。
 --   两边一正一反，直接写坏了后端：AppClassifyServiceImpl.listShow() 按
 --   eq(status, 1) 过滤，本意是「取启用的分类」，实际取到的是「已停用的分类」。
 --

@@ -283,7 +283,7 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
     }
 
     /**
-     * 「最后跟进」筛的是**所属客户**的最后跟进时间（fe_crm_customer.last_followup_time），
+     * 「最后跟进」筛的是所属客户的最后跟进时间（fe_crm_customer.last_followup_time），
      * 联系人表自己没这个字段 ⇒ 只能先按客户筛出 id 集合再取这些客户的联系人。
      *
      * <p>用 {@code apply} 的位置占位符（{@code {0}} / {@code {1}}）而不是拼字符串：

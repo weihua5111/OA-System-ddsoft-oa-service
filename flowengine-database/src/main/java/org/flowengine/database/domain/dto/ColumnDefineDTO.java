@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 20261013-chenweihua: 列定义（建表/改表共用）。
  *
- * <p>⚠️ 本项目不用 jakarta validation 做业务校验（《规范》§5.2：手写校验 + ServiceException），
+ * <p>本项目不用 jakarta validation 做业务校验（《规范》§5.2：手写校验 + ServiceException），
  * 字段上不挂校验注解，实际校验在 Service 层逐项手写并给出中文提示。</p>
  *
  * @author chenweihua
@@ -33,7 +33,7 @@ public class ColumnDefineDTO implements Serializable {
     /**
      * 数据类型，如 varchar / numeric / jsonb / timestamp。
      *
-     * <p>🔴 该字符串会被原样拼进 DDL，因此必须过
+     * <p>该字符串会被原样拼进 DDL，因此必须过
      * {@code IdentifierValidator.validateDataType()} 白名单，
      * 绝不能直接信任前端。</p>
      */
@@ -54,7 +54,7 @@ public class ColumnDefineDTO implements Serializable {
     /**
      * 默认值<b>字面量</b>。
      *
-     * <p>⚠️ 这是本 DTO 里最危险的一个字段：默认值是拼进 DDL 的裸文本，
+     * <p>这是本 DTO 里最危险的一个字段：默认值是拼进 DDL 的裸文本，
      * 传 {@code 0); DROP TABLE x; --} 就能注入。因此 Service 层
      * <b>不允许直接拼接</b>，只接受受限形态（数字 / NULL / 单引号字符串 / TRUE / FALSE），
      * 其余一律拒绝。</p>

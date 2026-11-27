@@ -57,7 +57,7 @@ public class SystemUserConfigServiceImpl extends ServiceImpl<SystemUserConfigMap
         // 登录页的「已阅读并同意」勾选，原先只落 localStorage 的 eulaAgreed，
         // 换电脑登录同一账号要重新勾一次。它是用户主动选择（不是凭据/连接参数/运维数据），
         // 按「数据都存后台」的口径应当跟着账号走，故接这条通用 per-user 通道。
-        // 语义为**账号级**：同一账号只有一份，在任一台机器取消勾选，其它机器也跟着取消。
+        // 语义为账号级：同一账号只有一份，在任一台机器取消勾选，其它机器也跟着取消。
         "eula"
     );
 

@@ -236,7 +236,7 @@ public class TaskApplicationService {
      * 开始处理任务：status=doing。
      *
      * <p>20261104-chenweihua（BP-04）：任务状态机里 not_started → doing 是唯一一条正路，
-     * 但后端此前**没有**这条路径的端点 —— 页面上「未开始」的任务只能取消或删除，
+     * 但后端此前没有这条路径的端点 —— 页面上「未开始」的任务只能取消或删除，
      * 永远进不了「进行中」，而「处理任务 / 未能完成」两个动作都只在进行中才有意义。
      * 状态机允许、端点缺位，就是一条断掉的链。
      */
@@ -259,7 +259,7 @@ public class TaskApplicationService {
      *
      * <p>20261104-chenweihua（BP-04）：此前页面上「未能完成」按钮调的是 finish 接口 ——
      * finish 只会把状态写成 finished，于是用户点「未能完成」、
-     * 页面提示「已标记为未完成」，库里记的却是**已完成**。数据在骗人。
+     * 页面提示「已标记为未完成」，库里记的却是已完成。数据在骗人。
      * 任务状态机里本来就有 unfinished 这一态（doing / timeout / unfinished 都能回到 doing），
      * 这里给它一个独立端点。
      */

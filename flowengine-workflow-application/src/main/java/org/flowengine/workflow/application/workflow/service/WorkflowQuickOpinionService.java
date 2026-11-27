@@ -29,11 +29,11 @@ public class WorkflowQuickOpinionService {
     private final QuickOpinionGroupRepository groupRepository;
 
     /**
-     * 失效策略（P2-1 整改）：本类原先 7 处写操作全部挂 `@CacheEvict(allEntries = true)`，
-     * 但全仓核实 `workflow:quickopinion` 命名空间**没有任何 `@Cacheable` 写入方**
-     * （Controller 里同名出现的是 `workflow:quickopinion:query` 权限标识，与缓存无关）。
+     * 失效策略（P2-1 整改）：本类原先 7 处写操作全部挂 @CacheEvict(allEntries = true)，
+     * 但全仓核实 workflow:quickopinion 命名空间没有任何 @Cacheable 写入方
+     * （Controller 里同名出现的是 workflow:quickopinion:query 权限标识，与缓存无关）。
      * 即每次写操作都在执行一次「清空空命名空间」的无效往返。已全部移除。
-     * 后续若接入 `@Cacheable`，需按 `'detail_' + id` 一类主键维度同步补精确失效。
+     * 后续若接入 @Cacheable，需按 'detail_' + id 一类主键维度同步补精确失效。
      */
     private static final String CACHE_NAME = "workflow:quickopinion";
 

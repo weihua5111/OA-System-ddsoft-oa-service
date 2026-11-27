@@ -37,7 +37,7 @@ import java.util.Map;
  *   <li>返回更新后的整行</li>
  * </ol>
  *
- * <h2>🔴 动态表：数据操作放行，结构操作由 {@link DynamicTableGuard} 负责</h2>
+ * <h2>动态表：数据操作放行，结构操作由 {@link DynamicTableGuard} 负责</h2>
  * <p>本类只做<b>行级 DML</b>，对 {@code fe_frm_*} 表完全开放 ——
  * 在数据表格里编辑表单数据是本模块的核心用途。
  * 结构保护在 {@code TableObjectServiceImpl} 与 {@code SqlEditorServiceImpl} 里，
@@ -55,13 +55,13 @@ public class TableDataServiceImpl implements ITableDataService {
     private final DynamicTableGuard dynamicTableGuard;
 
     /**
-     * 🔴 20261013-chenweihua: 审计专用 JdbcTemplate（走<b>主库</b>，不是被操作的业务连接）。
+     * 20261013-chenweihua: 审计专用 JdbcTemplate（走<b>主库</b>，不是被操作的业务连接）。
      *
      * <p>用 Spring 容器里的默认数据源注入。理由：批量更新失败时整批要回滚，
      * 若审计与业务在同一个事务里，回滚会把审计记录一起抹掉 ——
      * 而「谁试图改了什么但没改成」恰恰是最需要留痕的信息。</p>
      *
-     * <p>⚠️ 这里<b>手写构造器</b>而不用 {@code @RequiredArgsConstructor}：
+     * <p>这里<b>手写构造器</b>而不用 {@code @RequiredArgsConstructor}：
      * Lombok 生成构造器时<b>不会复制</b>字段上的 {@code @Qualifier}，
      * 结果是注入到别的 JdbcTemplate（主库的动态数据源），
      * 审计会写到错误的库 —— 这类错误不会报错，只会让审计「静默失效」。
@@ -103,8 +103,8 @@ public class TableDataServiceImpl implements ITableDataService {
                 dto.getRow() == null ? Map.of() : dto.getRow(),
                 dto.getPkColumns() == null ? Map.of() : dto.getPkColumns());
         // 20261014-chenweihua: 这里必须传「被更新的列」= row 的 key。
-        // 🔴 原来传的是 resolveColumns 的合并结果（业务列 + 主键列），
-        //    于是「主键出现在被更新列里」这条判断**恒为真**，
+        // 原来传的是 resolveColumns 的合并结果（业务列 + 主键列），
+        //    于是「主键出现在被更新列里」这条判断恒为真，
         //    只要按契约传 pkColumns（它是 WHERE 条件，必传）就必然抛「不允许修改主键列」
         //    ⇒ 行更新 100% 失败，且报错信息把用户指向「你在改主键」，方向完全错了。
         assertPkNotInUpdateColumns(dto,
@@ -154,7 +154,7 @@ public class TableDataServiceImpl implements ITableDataService {
             throw new ServiceException("更新未命中任何行，请检查主键值是否正确");
         }
 
-        // 🔴 审计必须同时记改前值与改后值，否则误改后无法追溯与回滚
+        // 审计必须同时记改前值与改后值，否则误改后无法追溯与回滚
         writeAudit(DataAuditLog.success(connectionId, tbl, "UPDATE",
                 RowSqlBuilder.describeRow(dto.getPkColumns()),
                 RowSqlBuilder.describeRow(before),
@@ -205,7 +205,7 @@ public class TableDataServiceImpl implements ITableDataService {
             throw new ServiceException("删除失败: " + rootMessage(e), e);
         }
 
-        // 🔴 删行必须记改前值 —— 行没了之后就再也取不回来了
+        // 删行必须记改前值 —— 行没了之后就再也取不回来了
         writeAudit(DataAuditLog.success(connectionId, tbl, "DELETE",
                 RowSqlBuilder.describeRow(dto.getPkColumns()),
                 RowSqlBuilder.describeRow(before),
@@ -270,7 +270,7 @@ public class TableDataServiceImpl implements ITableDataService {
     /**
      * 20261013-chenweihua: 三种预览走同一条构建路径。
      *
-     * <p>🔴 <b>这是验收项 A8 的核心</b>：预览与执行必须调用<b>同一个</b>
+     * <p><b>这是验收项 A8 的核心</b>：预览与执行必须调用<b>同一个</b>
      * {@link RowSqlBuilder} 方法。分开写两份拼串逻辑，迟早会不一致，
      * 而不一致的预览比没有预览更危险 —— 用户会基于错误的认知点「应用」。</p>
      */
@@ -352,15 +352,15 @@ public class TableDataServiceImpl implements ITableDataService {
         if (updates == null || updates.isEmpty()) {
             throw new ServiceException("批量更新没有待提交的改动");
         }
-        // 🔴 20261014-chenweihua（清单 F3.3 / 验收 A9）：这里是**真数据库事务**，不是口头保证。
+        // 20261014-chenweihua（清单 F3.3 / 验收 A9）：这里是真数据库事务，不是口头保证。
         //
         // 此前实现只逐行调 updateRow（各自 autoCommit），失败时却在给用户的报错里写
-        // 「本次批量更新已全部回滚（前面成功的 N 行不会生效）」—— 实测第 1 行**已经落库**，
-        // 即接口在**凭空声称回滚**。这比「部分成功」更危险：用户以为整批没存进去，实际存了一半。
+        // 「本次批量更新已全部回滚（前面成功的 N 行不会生效）」—— 实测第 1 行已经落库，
+        // 即接口在凭空声称回滚。这比「部分成功」更危险：用户以为整批没存进去，实际存了一半。
         //
         // 现在用 TransactionTemplate 把整批包进一个事务：JdbcTemplate 取连接走
-        // DataSourceUtils.getConnection，事务期间返回的是**同一个被绑定的连接** ⇒ 任一行失败即整批回滚。
-        // ⚠️ 事务键必须是同一个 DataSource 实例（见 resolveDataSource 的说明），
+        // DataSourceUtils.getConnection，事务期间返回的是同一个被绑定的连接 ⇒ 任一行失败即整批回滚。
+        // 事务键必须是同一个 DataSource 实例（见 resolveDataSource 的说明），
         //    所以这里不能用 jdbcTemplate(connectionId) 里临时 new 的那个。
         String tbl = IdentifierValidator.validate(table, "表名");
         JdbcTemplate jdbc = jdbcTemplate(connectionId);
@@ -415,11 +415,11 @@ public class TableDataServiceImpl implements ITableDataService {
     /**
      * 20261013-chenweihua: 解析并校验所有涉及列，返回 {@code 列名 → 归一化类型}。
      *
-     * <p>🔴 列必须<b>实际存在</b>，不能只做格式校验 ——
+     * <p>列必须<b>实际存在</b>，不能只做格式校验 ——
      * 格式合法但表里没有这一列的 UPDATE 会直接被 PG 拒绝，
      * 用户拿到的是「column "xxx" does not exist」这种对运维不友好的英文原文。</p>
      *
-     * <p>🔴 类型用 {@code format_type(atttypid, atttypmod)} 取 PG 认定的规范写法，
+     * <p>类型用 {@code format_type(atttypid, atttypmod)} 取 PG 认定的规范写法，
      * 而不是硬编码类型 OID（varchar=1043 / text=25 / jsonb=3802）——
      * 写错 OID 会报「操作符不存在: character varying = integer」这类极难定位的错误。</p>
      */
@@ -487,7 +487,7 @@ public class TableDataServiceImpl implements ITableDataService {
     /**
      * 值比较。
      *
-     * <p>⚠️ 必须区分 {@code null} 与字符串 {@code "null"}：
+     * <p>必须区分 {@code null} 与字符串 {@code "null"}：
      * 用 {@code String.valueOf} 比较会让两者相等，
      * 于是「把值改成 null」这种改动会被乐观锁误判成「没有变化」而放过。</p>
      */
@@ -519,7 +519,7 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     /**
-     * 🔴 单值类型转换：JSONB 必须校验合法性（F3.4）。
+     * 单值类型转换：JSONB 必须校验合法性（F3.4）。
      */
     private Object coerceValue(Object value, String normalizedType, String table, String column) {
         if (value == null) {
@@ -535,7 +535,7 @@ public class TableDataServiceImpl implements ITableDataService {
     /**
      * 20261013-chenweihua: JSONB 合法性校验。
      *
-     * <p><b>🔴 禁止对 JSONB 做字符串截断</b> —— 这是旧映射表踩过的坑：
+     * <p><b>禁止对 JSONB 做字符串截断</b> —— 这是旧映射表踩过的坑：
      * 截断后的 JSON 依然「看起来是字符串」，能存进 varchar，
      * 但业务侧拿到的是一个语法错误的对象，错误会一路传播到渲染层才暴露。</p>
      *
@@ -570,12 +570,12 @@ public class TableDataServiceImpl implements ITableDataService {
     /**
      * 20261014-chenweihua: 把已校验的 JSON 文本包成<b>驱动可识别为 jsonb 的参数</b>。
      *
-     * <p>🔴 不包会怎样：{@code jdbc.update(sql, String)} 走 {@code setString}，
+     * <p>不包会怎样：{@code jdbc.update(sql, String)} 走 {@code setString}，
      * PG 收到的是 {@code character varying}，而目标是 jsonb 列
      * ⇒ 报 {@code 42804 字段 "j" 的类型为 jsonb, 但表达式的类型为 character varying}。
      * 这个错误号被 Spring 归入 {@code BadSqlGrammarException}，
      * 于是现象变成「bad SQL grammar [INSERT INTO … VALUES (?, ?)]」——
-     * **SQL 语法其实完全正确**，凭这句话找不到病因（与 A5 的 42P10 是同一类翻译陷阱）。</p>
+     * SQL 语法其实完全正确，凭这句话找不到病因（与 A5 的 42P10 是同一类翻译陷阱）。</p>
      *
      * <p>用驱动原生的 {@code PGobject} 而不是给占位符加 {@code ::jsonb} 强转：
      * 后者要改 {@code RowSqlBuilder} 的签名把列类型传进去，而这些 SQL 同时用于
@@ -603,7 +603,7 @@ public class TableDataServiceImpl implements ITableDataService {
     /**
      * 20261013-chenweihua: 写数据编辑审计（F3.5）。
      *
-     * <p>⚠️ 审计写入失败<b>不阻断</b>业务操作：审计表写不进去就让用户改不了数据，
+     * <p>审计写入失败<b>不阻断</b>业务操作：审计表写不进去就让用户改不了数据，
      * 是本末倒置。但必须打 ERROR 日志，让「审计失效」这件事本身可被察觉。</p>
      */
     private void writeAudit(DataAuditLog audit) {
@@ -619,7 +619,7 @@ public class TableDataServiceImpl implements ITableDataService {
                     truncate(audit.getSqlText()), audit.getOperator(), audit.getUserId(),
                     audit.getIpAddress(), audit.getSuccess(), audit.getErrorMessage());
         } catch (Exception e) {
-            log.error("🔴 数据编辑审计写入失败（审计失效，数据改动仍已生效）: {} / {}",
+            log.error("数据编辑审计写入失败（审计失效，数据改动仍已生效）: {} / {}",
                     audit.getTableName(), audit.getOperation(), e);
         }
     }
@@ -694,8 +694,8 @@ public class TableDataServiceImpl implements ITableDataService {
     /**
      * 解析（并缓存）某个连接对应的 {@link javax.sql.DataSource}。
      *
-     * <p>🔴 20261014-chenweihua：从 {@link #jdbcTemplate(Long)} 抽出来，因为**批量事务必须拿到
-     * 同一个 DataSource 实例**当作事务键 —— {@code DataSourceUtils} 是按 DataSource 对象
+     * <p>20261014-chenweihua：从 {@link #jdbcTemplate(Long)} 抽出来，因为批量事务必须拿到
+     * 同一个 DataSource 实例当作事务键 —— {@code DataSourceUtils} 是按 DataSource 对象
      * 绑定连接的，若每次都 new 一个 DataSource，事务里的事务与 JdbcTemplate 取到的连接不是同一条，
      * 回滚就只会回滚「最后一条」。</p>
      *

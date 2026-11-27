@@ -25,9 +25,9 @@ public interface FeCrmCustomerRepository {
     List<FeCrmCustomer> selectList(CustomerQuery query);
 
     /**
-     * 按客户名称**精确**查（只查未删除）。
+     * 按客户名称精确查（只查未删除）。
      *
-     * <p>20261102-chenweihua（BP-06）：批量导入遇到同名客户时要**更新**它，
+     * <p>20261102-chenweihua（BP-06）：批量导入遇到同名客户时要更新它，
      * 更新就得先拿到它的主键 ——
      * 而 {@code CustomerQuery.keyword} 是模糊匹配（命中名称或编号），
      * 用它会把「深圳市亿恩科技」和「深圳市亿恩科技有限公司」当成同一个，

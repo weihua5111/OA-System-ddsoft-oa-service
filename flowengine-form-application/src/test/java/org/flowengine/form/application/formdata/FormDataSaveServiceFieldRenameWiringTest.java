@@ -167,7 +167,7 @@ class FormDataSaveServiceFieldRenameWiringTest {
     }
 
     @Test
-    @DisplayName("🔴 新列已存在（保存内容时自动 ADD COLUMN，值全空）时，仍必须读到旧列历史值")
+    @DisplayName("新列已存在（保存内容时自动 ADD COLUMN，值全空）时，仍必须读到旧列历史值")
     void mappedField_newColumnAlreadyExists_stillReadsLegacyValue() {
         // 这是 A9 端到端实测暴露的真实场景（20261014）：
         //   保存表单内容时 ensurePhysicalTableAsync 会为新组件自动 ADD COLUMN，

@@ -6,10 +6,10 @@ import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
 import org.springframework.stereotype.Component;
 
 /**
- * 工号生成器（需求 §11 拍板：入职年份 + 4 位流水，如 20260001，可手工改）。
+ * 工号生成器（需求 §11 确认：入职年份 + 4 位流水，如 20260001，可手工改）。
  * 20261117-chenweihua：与前端 demo/logic.ts nextEmployeeNo 同口径 ——
  * 取当年（前缀开头且长度 8）最大流水 +1；非数字后缀忽略（解析失败回退 0 起步）。
- * 唯一校验查存在则递增重试（库无 employee_no 唯一索引 —— 存量可能重复，简报拍板服务层收敛）。
+ * 唯一校验查存在则递增重试（库无 employee_no 唯一索引 —— 存量可能重复，需求已确认服务层收敛）。
  *
  * <p>并发口径：必须在生效事务内调用；synchronized 收敛单实例内并发取号。
  * 跨实例/跨未提交事务的极端竞态仍可能撞号（无唯一索引兜底），残留风险已在 b0-t6 报告注明，

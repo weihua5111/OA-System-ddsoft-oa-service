@@ -14,7 +14,7 @@ import java.util.List;
  * <p>全部用注解写 SQL，零 XML —— 本表结构简单（无 JSONB、无特殊类型），
  * MyBatis-Plus 的 BaseMapper + 少量 {@code @Select/@Update} 已够用。</p>
  *
- * <p>⚠️ 写 SQL 时<b>不用</b>字符串拼接标识符：本表只按 form_key/form_version
+ * <p>写 SQL 时<b>不用</b>字符串拼接标识符：本表只按 form_key/form_version
  * 定位，参数走 {@code #{}} 预编译，没有注入面。</p>
  *
  * @author chenweihua
@@ -123,7 +123,7 @@ public interface FrmTableSyncStatusMapper extends BaseMapper<FrmTableSyncStatusP
     /**
      * 批量查询（前端表单列表页用）
      *
-     * <p>⚠️ 用 {@code IN (...)} 但<b>不</b>动态拼 SQL 字符串 ——
+     * <p>用 {@code IN (...)} 但<b>不</b>动态拼 SQL 字符串 ——
      * MyBatis 的 {@code <foreach>} 会对每个元素做预编译占位，无注入面。</p>
      *
      * @param formKeys 表单 key 列表；为空则由 service 层直接返回空列表，不调本方法

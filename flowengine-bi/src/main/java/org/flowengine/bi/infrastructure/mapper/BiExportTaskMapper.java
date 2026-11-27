@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * BI导出任务Mapper接口
  * <p>
- * ⚠️ 约束：所有方法必须显式指定列名，禁止 SELECT *
+ * 约束：所有方法必须显式指定列名，禁止 SELECT *
  * <p>
  * 列白名单说明（bi_export_task表）：
  * <ul>
@@ -35,7 +35,7 @@ public interface BiExportTaskMapper extends BaseMapper<BiExportTask> {
 
     /**
      * BI 导出任务列表查询（显式列白名单）
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      * <p>
      * 显式返回列（18列）：
      * id, task_name, report_id, export_type, file_path, file_name, file_size,
@@ -74,7 +74,7 @@ public interface BiExportTaskMapper extends BaseMapper<BiExportTask> {
 
     /**
      * BI 导出任务分页查询（显式列白名单）
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      * <p>
      * 显式返回列（18列）：与 selectBiExportTaskList 相同
      *
@@ -109,7 +109,7 @@ public interface BiExportTaskMapper extends BaseMapper<BiExportTask> {
 
     /**
      * 根据用户ID查询导出任务分页列表
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      *
      * @param page 分页参数
      * @param userId 用户ID

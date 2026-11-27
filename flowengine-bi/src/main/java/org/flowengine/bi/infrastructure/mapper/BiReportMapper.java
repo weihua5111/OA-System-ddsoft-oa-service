@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * BI报表配置Mapper接口
  * <p>
- * ⚠️ 约束：所有方法必须显式指定列名，禁止 SELECT *
+ * 约束：所有方法必须显式指定列名，禁止 SELECT *
  * <p>
  * 列白名单说明（bi_report表）：
  * <ul>
@@ -36,7 +36,7 @@ public interface BiReportMapper extends BaseMapper<BiReport> {
 
     /**
      * BI 报表配置列表查询（显式列白名单）
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      * <p>
      * 显式返回列（15列）：
      * id, report_name, report_code, report_type, data_source,
@@ -73,7 +73,7 @@ public interface BiReportMapper extends BaseMapper<BiReport> {
 
     /**
      * BI 报表配置分页查询（显式列白名单）
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      * <p>
      * 显式返回列（15列）：与 selectBiReportList 相同
      *
@@ -105,7 +105,7 @@ public interface BiReportMapper extends BaseMapper<BiReport> {
 
     /**
      * BI 报表配置列表查询（按报表类型过滤）
-     * ⚠️ 必须显式指定列名，禁止 SELECT *
+     * 必须显式指定列名，禁止 SELECT *
      *
      * @param reportType 报表类型：1-数据报表 2-图表报表 3-混合报表
      * @return 报表配置列表

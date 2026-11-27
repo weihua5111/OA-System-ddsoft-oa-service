@@ -33,7 +33,7 @@ class RowSqlBuilderTest {
     class UpdateCases {
 
         @Test
-        @DisplayName("🔴 值一律是 ? 占位符，绝不出现在 SQL 文本里")
+        @DisplayName("值一律是 ? 占位符，绝不出现在 SQL 文本里")
         void valuesAreAlwaysPlaceholders() {
             String sql = RowSqlBuilder.buildUpdateSql(
                     "\"public\".\"sys_config\"",
@@ -44,7 +44,7 @@ class RowSqlBuilderTest {
 
             assertTrue(sql.contains("\"config_value\" = ?"), sql);
             assertFalse(sql.contains("DROP TABLE"),
-                    "🔴 值被拼进了 SQL 文本 —— 这是直接的注入口: " + sql);
+                    "值被拼进了 SQL 文本 —— 这是直接的注入口: " + sql);
             assertFalse(sql.contains("注入"), "值原文出现在 SQL 里: " + sql);
         }
 
@@ -70,7 +70,7 @@ class RowSqlBuilderTest {
         }
 
         @Test
-        @DisplayName("🔴 复合主键用 AND 连接")
+        @DisplayName("复合主键用 AND 连接")
         void compositePrimaryKey() {
             String sql = RowSqlBuilder.buildUpdateSql(
                     "\"public\".\"t\"", List.of("v"), List.of("x"),
@@ -79,7 +79,7 @@ class RowSqlBuilderTest {
         }
 
         @Test
-        @DisplayName("🔴 无更新列 / 无主键 / 列值数不匹配 都拒绝")
+        @DisplayName("无更新列 / 无主键 / 列值数不匹配 都拒绝")
         void invalidInputsRejected() {
             assertThrows(ServiceException.class, () -> RowSqlBuilder.buildUpdateSql(
                     "\"t\"", List.of(), List.of(), List.of("id"), List.of(1)),
@@ -100,7 +100,7 @@ class RowSqlBuilderTest {
     class DeleteCases {
 
         @Test
-        @DisplayName("🔴 永远带 WHERE —— 无条件 DELETE 是灾难性操作")
+        @DisplayName("永远带 WHERE —— 无条件 DELETE 是灾难性操作")
         void alwaysHasWhere() {
             assertThrows(ServiceException.class, () -> RowSqlBuilder.buildDeleteSql(
                     "\"public\".\"t\"", List.of(), List.of()),
@@ -132,7 +132,7 @@ class RowSqlBuilderTest {
     }
 
     @Nested
-    @DisplayName("🔴 A8：预览与执行必然一致（同一纯函数）")
+    @DisplayName("A8：预览与执行必然一致（同一纯函数）")
     class PreviewConsistency {
 
         @Test
@@ -155,7 +155,7 @@ class RowSqlBuilderTest {
         }
 
         @Test
-        @DisplayName("🔴 预览不含时间戳/随机数等易变成分（否则两次预览结果不同，无法比对）")
+        @DisplayName("预览不含时间戳/随机数等易变成分（否则两次预览结果不同，无法比对）")
         void noVolatileComponents() {
             String sql = RowSqlBuilder.buildUpdateSql(
                     "\"public\".\"t\"", List.of("a"), List.of(1), List.of("id"), List.of(1));
@@ -182,7 +182,7 @@ class RowSqlBuilderTest {
     class SplitCases {
 
         @Test
-        @DisplayName("🔴 保序：LinkedHashMap 的插入顺序即列顺序")
+        @DisplayName("保序：LinkedHashMap 的插入顺序即列顺序")
         void preservesInsertionOrder() {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("f_a", 1);
@@ -195,7 +195,7 @@ class RowSqlBuilderTest {
 
             assertEquals(List.of("f_a", "f_b", "f_c"), keys);
             assertEquals(List.of(1, 2, 3), values,
-                    "🔴 值顺序必须与键顺序严格一致，否则会把值写进错误的列");
+                    "值顺序必须与键顺序严格一致，否则会把值写进错误的列");
         }
     }
 

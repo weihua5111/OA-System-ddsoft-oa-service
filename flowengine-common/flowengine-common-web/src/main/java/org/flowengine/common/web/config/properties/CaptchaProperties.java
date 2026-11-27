@@ -22,7 +22,7 @@ public class CaptchaProperties {
      * 改成 primitive boolean + 字段默认值后：配置缺项 = 关闭（安全的开发默认值），
      * 不会再出现拆箱异常。
      *
-     * <p>⚠️ 副作用：Lombok 对 primitive boolean 生成的读取方法名是 {@code isEnable()} 而非
+     * <p>副作用：Lombok 对 primitive boolean 生成的读取方法名是 {@code isEnable()} 而非
      * {@code getEnable()}。所有调用点必须用 {@code isEnable()}，照旧名写会编译失败。
      */
     private boolean enable = false;

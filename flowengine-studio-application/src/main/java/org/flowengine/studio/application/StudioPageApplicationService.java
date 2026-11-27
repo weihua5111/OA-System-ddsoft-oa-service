@@ -162,7 +162,7 @@ public class StudioPageApplicationService {
      * 2. 乐观锁 —— revision 不匹配说明另一会话已保存过，此时抛异常让前端提示用户，
      *    绝不静默覆盖（编辑器是长会话，静默覆盖会真实丢数据）。
      * <p>
-     * 20260916-chenweihua: **必须返回保存后的新 revision**。
+     * 20260916-chenweihua: 必须返回保存后的新 revision。
      * 乐观锁每成功一次就把 revision 加 1，若前端拿不到新值，它第二次保存仍会带上旧值，
      * 结果必然命中「已被其他会话修改」—— 编辑器只能保存一次。
      * 让写接口把新的并发令牌回给调用方，是乐观锁能连续工作的前提。
@@ -173,7 +173,7 @@ public class StudioPageApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioPage entity) {
-        // ⚠️ 20261013-chenweihua: 这里原作者刻意用 System.out.println，
+        // 20261013-chenweihua: 这里原作者刻意用 System.out.println，
         //    因为 logback-plus.xml 的 console appender 配了 <level>ERROR</level>，
         //    log.info/debug 在控制台不上屏。
         //    但 System.out 不受日志框架管控：不能按包调级别、不能落文件、

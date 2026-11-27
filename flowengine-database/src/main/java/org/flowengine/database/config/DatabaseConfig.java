@@ -36,7 +36,7 @@ import javax.sql.DataSource;
  * {@code false}（本地降级），而生产不动配置就保持 fail-fast。这个覆盖关系
  * 是我们要的，用 {@code spring.config.import} 反而要额外确认优先级。</p>
  *
- * <p>⚠️ <b>已评估的影响面</b>：该文件当前只有 3 个键被代码真实读取
+ * <p><b>已评估的影响面</b>：该文件当前只有 3 个键被代码真实读取
  * （{@code database.encrypt.key}、{@code database.encrypt.allow-default-key}、
  * {@code database.sql.allow-destructive-ddl}），且这三个键在文件里的值
  * 与 {@code @Value} 的默认值<b>完全一致</b>（空 / false / false）。
@@ -56,7 +56,7 @@ public class DatabaseConfig {
     /**
      * 20261013-chenweihua: 数据编辑审计专用的 JdbcTemplate。
      *
-     * <p><b>🔴 为什么单独定义一个而不是复用默认 JdbcTemplate</b>：
+     * <p><b>为什么单独定义一个而不是复用默认 JdbcTemplate</b>：
      * 审计写入必须与被操作的业务连接<b>物理隔离</b>。批量更新失败时要整批回滚，
      * 若审计与业务共享连接/事务，回滚会把审计记录一并抹掉 ——
      * 而「谁试图改了什么但没改成」恰恰是最需要留痕的信息。</p>
@@ -64,7 +64,7 @@ public class DatabaseConfig {
      * <p>本Bean 使用 Spring 容器里的默认数据源（主库），
      * 与 {@code DynamicDataSourceRegistry} 里按连接 ID 动态创建的业务数据源互不影响。</p>
      *
-     * <p>⚠️ 标记为 {@code @Primary=false}（默认）并用限定名注入，
+     * <p>标记为 {@code @Primary=false}（默认）并用限定名注入，
      * 避免与容器里可能存在的其他 JdbcTemplate Bean 冲突。</p>
      */
     @Bean("auditJdbcTemplate")

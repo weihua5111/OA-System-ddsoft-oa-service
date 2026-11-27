@@ -44,7 +44,7 @@ public class FilemanagerPerformanceController {
     }
 
     /**
-     * ✅ R2-C 审计 C-15：内部性能监控/诊断数据含连接池、缓存、慢查询等敏感运维信息，
+     * R2-C 审计 C-15：内部性能监控/诊断数据含连接池、缓存、慢查询等敏感运维信息，
      * 仅超管/租户管理员可访问（沿用本模块 LoginHelper 管理员判定口径）。
      */
     private boolean isAdminOperator() {

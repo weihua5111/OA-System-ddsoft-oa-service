@@ -16,7 +16,7 @@
 --
 -- 幂等性：
 --   - 判断 varchar 用 a.atttypid <> 1043。
---     ⚠ 1043 才是 varchar 的 pg_type OID，25 是 text。这个数字写错会让已经是
+--     1043 才是 varchar 的 pg_type OID，25 是 text。这个数字写错会让已经是
 --       varchar(20) 的表（fe_frm_ddl_log 等 5 张元数据表）被误判为待迁移，
 --       然后 USING 'xxx'::varchar 撞上「操作符不存在: character varying = integer」。
 --     用 format_type() 做精确判断更稳（见下方 WHERE），OID 仅作快筛。

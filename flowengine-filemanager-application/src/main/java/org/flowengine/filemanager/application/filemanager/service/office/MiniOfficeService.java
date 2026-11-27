@@ -295,7 +295,7 @@ public class MiniOfficeService {
     /**
      * 在线编辑后的覆盖保存：写新物理文件 → 旧版归档 fe_file_version → 主表切换路径/大小/md5/版本+1。
      *
-     * <p>版本口径与 OnlyOffice 回调保存一致（主表 version_num +1）；同时把**旧内容**
+     * <p>版本口径与 OnlyOffice 回调保存一致（主表 version_num +1）；同时把旧内容
      * 归档进 fe_file_version（回调链路缺这一步，历史记录表里查不到旧版），
      * 使 mini-office 与门户的历史版本可用。</p>
      *
@@ -416,7 +416,7 @@ public class MiniOfficeService {
     // ==================== 模板库 ====================
 
     /**
-     * 内置空白模板清单。本期模板库为**静态资源**（3 个最小合法空白文件），
+     * 内置空白模板清单。本期模板库为静态资源（3 个最小合法空白文件），
      * 无库表；后续业务模板（合同/简历）扩展时再建表，接口形状不变。
      */
     public List<Map<String, Object>> listTemplates() {

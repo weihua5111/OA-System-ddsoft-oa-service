@@ -47,7 +47,7 @@
         - UserQueryHandler / RoleQueryHandler / DeptQueryHandler
 
         迁移记录：
-        - 20260412-AI: 从 flowengine-application 迁移
+        - 20260412: 从 flowengine-application 迁移
         - 20260725-全面重构（拦截器链 + 重试 + 审计 + 指标 + 熔断 + 限流 + 上下文 + 异步/批量/调度）
     </description>
 

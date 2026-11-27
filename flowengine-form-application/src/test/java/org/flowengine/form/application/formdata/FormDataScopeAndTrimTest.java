@@ -59,7 +59,7 @@ class FormDataScopeAndTrimTest {
         List<Object> args = new ArrayList<>();
         queryService.appendScopeCondition(where, args, FormDataScopeFilter.all());
 
-        // 🔴 ALL 若被附加业务条件，等于把"全公司可见"降级；租户隔离条件必须恒在
+        // ALL 若被附加业务条件，等于把"全公司可见"降级；租户隔离条件必须恒在
         assertEquals(List.of("tenant_id = ?"), where, "ALL 只应有租户隔离条件，实际=" + where);
         assertEquals(java.util.Arrays.asList(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault()), args);
     }
@@ -110,7 +110,7 @@ class FormDataScopeAndTrimTest {
     }
 
     @Test
-    @DisplayName("🔴 deniesAll：四档中三档在拿不到身份时都必须 deniesAll")
+    @DisplayName("deniesAll：四档中三档在拿不到身份时都必须 deniesAll")
     void deniesAllWhenIdentityMissing() {
         // 部门档位但账号未分配部门
         assertTrue(FormDataScopeFilter.dept(List.of(), 1L, "alice").deniesAll());
@@ -125,7 +125,7 @@ class FormDataScopeAndTrimTest {
     }
 
     @Test
-    @DisplayName("🔴 deniesAll 时触库前短路：一条 SQL 都不发")
+    @DisplayName("deniesAll 时触库前短路：一条 SQL 都不发")
     void deniesAllShortCircuitsBeforeDb() {
         when(tableManager.getTableName("fd_1", 1)).thenReturn("fe_frm_fd_1_v1");
         when(dataScopeResolver.resolve(FormDataScopeEnum.DEPT))
@@ -135,13 +135,13 @@ class FormDataScopeAndTrimTest {
 
         assertEquals(0L, ((Number) result.get("total")).longValue());
         assertTrue(((List<?>) result.get("rows")).isEmpty());
-        // 🔴 这是本用例的全部价值：空 IN() 被忽略 = 放全公司
+        // 这是本用例的全部价值：空 IN() 被忽略 = 放全公司
         verify(jdbcTemplate, never()).queryForList(anyString(), any(Object[].class), anyInt(), anyInt());
         verify(jdbcTemplate, never()).queryForObject(anyString(), any(Class.class), any(Object[].class));
     }
 
     @Test
-    @DisplayName("🔴 SELF 拿不到用户名时退化为 1=0 而不是不加条件")
+    @DisplayName("SELF 拿不到用户名时退化为 1=0 而不是不加条件")
     void selfWithoutUsernameFailsClosed() {
         List<String> where = new ArrayList<>();
         List<Object> args = new ArrayList<>();
@@ -150,7 +150,7 @@ class FormDataScopeAndTrimTest {
             new FormDataScopeFilter(FormDataScopeEnum.SELF, List.of(), 1L, null));
 
         assertEquals(List.of("tenant_id = ?", "1 = 0"), where,
-            "🔴 不能因为匹配不上就放行：那等于把 SELF 档位变成全公司可见");
+            "不能因为匹配不上就放行：那等于把 SELF 档位变成全公司可见");
         assertEquals(1, args.size(), "只有租户参数，无业务参数");
     }
 
@@ -185,7 +185,7 @@ class FormDataScopeAndTrimTest {
         assertFalse(out.containsKey("f_FoldField"), "退役字段应被裁掉");
         assertEquals("保留值", out.get("f_Fkeep"));
         assertEquals("alice", out.get("starter"), "系统列不受影响");
-        // 🔴 原 Map 不能被就地修改：调用方还可能拿它做别的事
+        // 原 Map 不能被就地修改：调用方还可能拿它做别的事
         assertTrue(row.containsKey("f_FoldField"), "不应修改入参 Map");
     }
 
@@ -203,11 +203,11 @@ class FormDataScopeAndTrimTest {
         List<Map<String, Object>> trimmed = queryService.trimRetiredFields("fe_frm_fd_1_v1", rows);
 
         Map<String, Object> out = trimmed.get(0);
-        // 🔴 f_ext 以 f_ 开头，前端数据页按行 key 并集推导列，
+        // f_ext 以 f_ 开头，前端数据页按行 key 并集推导列，
         //    不排除就永远多一列 null（F4.2 注释要求的「显式排除」）
         assertFalse(out.containsKey("f_ext"), "f_ext 兜底列永远不返回");
         assertEquals("v", out.get("f_Fa"), "业务列不受影响");
-        // 🔴 原 Map 不能被就地修改：调用方还可能拿它做别的事
+        // 原 Map 不能被就地修改：调用方还可能拿它做别的事
         assertTrue(row.containsKey("f_ext"), "不应修改入参 Map");
     }
 
@@ -225,7 +225,7 @@ class FormDataScopeAndTrimTest {
         List<Map<String, Object>> trimmed = queryService.trimRetiredFields("fe_frm_fd_1_v1", rows);
 
         Map<String, Object> out = trimmed.get(0);
-        // 🔴 降级方向必须是"不裁剪活跃字段"：裁掉活跃字段才是数据丢失
+        // 降级方向必须是"不裁剪活跃字段"：裁掉活跃字段才是数据丢失
         assertEquals("v", out.get("f_Fa"), "降级时活跃字段必须保留");
         assertFalse(out.containsKey("f_ext"), "f_ext 是已知系统列，与 lifecycle 查询成败无关");
     }
@@ -240,7 +240,7 @@ class FormDataScopeAndTrimTest {
         org.mockito.ArgumentCaptor<String> sqlCap = org.mockito.ArgumentCaptor.forClass(String.class);
         verify(jdbcTemplate).queryForList(sqlCap.capture(), eq(String.class), eq("fe_frm_fd_1_v1"), eq("RETIRED"));
         String sql = sqlCap.getValue();
-        // 🔴 若漏了 f_ 前缀限定，生命周期误标会把 starter/data_status 也裁掉 ⇒ 整表读不出来
+        // 若漏了 f_ 前缀限定，生命周期误标会把 starter/data_status 也裁掉 ⇒ 整表读不出来
         assertTrue(sql.contains("db_column LIKE"), "必须限定 f_ 前缀，实际 SQL=" + sql);
         assertTrue(sql.contains("f\\_%"), "必须只匹配业务列，实际 SQL=" + sql);
     }
@@ -255,7 +255,7 @@ class FormDataScopeAndTrimTest {
             contains("COUNT(*)"), eq(Long.class)))
             .thenReturn(31L);
 
-        // 🔴 record_count 实测长期为 0 而真实有 31 行，绝不能拿它当判据
+        // record_count 实测长期为 0 而真实有 31 行，绝不能拿它当判据
         assertEquals(31L, queryService.countRealRows("fd_1", 1));
     }
 

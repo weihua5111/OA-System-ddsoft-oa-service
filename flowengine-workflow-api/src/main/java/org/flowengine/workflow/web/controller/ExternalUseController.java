@@ -86,7 +86,7 @@ public class ExternalUseController {
     // 免登录的实现方式与理由：
     //   全局 Sa-Token 拦截器在 SecurityConfig#addInterceptors 里注册为
     //   new SaInterceptor(authFunction) + addPathPatterns("/**")，authFunction 会对
-    //   AllUrlHandler 收集到的**全部**映射路径执行 StpUtil.checkLogin()，
+    //   AllUrlHandler 收集到的全部映射路径执行 StpUtil.checkLogin()，
     //   它并不认识 @SaIgnore。真正让它短路的是 sa-token 自身的注解链路：
     //     SaInterceptor.preHandle 先做注解校验（isAnnotation 默认 true）
     //     → @SaIgnore 命中 SaIgnoreHandler → SaRouter.stop() 抛 StopMatchException
@@ -94,7 +94,7 @@ public class ExternalUseController {
     //   （已用 javap 核对 1.45.0 字节码：preHandle 的异常表覆盖 0~46，注解校验与
     //    authFunction.run 同在 try 块内，@SaIgnore 抛出的 StopMatchException 能短路后者。）
     //   因此按 application.yml security.excludes 注释（F-01 整改）要求的做法：
-    //   **逐方法标注 @SaIgnore，不往 excludes 加前缀**——加前缀会让整条拦截器不执行，
+    //   逐方法标注 @SaIgnore，不往 excludes 加前缀——加前缀会让整条拦截器不执行，
     //   连本类的 assertExternalConfigAdmin 与其它 /workflow/** 接口的登录校验一起失效。
     //
     // 准入条件（deny-by-default，全部在服务层校验，控制器不重复实现）：

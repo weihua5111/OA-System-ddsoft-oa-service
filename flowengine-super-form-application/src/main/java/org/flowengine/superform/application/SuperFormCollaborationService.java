@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
  * 权限口径集中在这里判定，其它应用服务不再各写一套：
  * <ul>
  *   <li>创建人与负责人：可编辑主表表单、可分享、可改负责人/协作人；</li>
- *   <li>协作人：可评论，且在业务页签只能增删改查**自己创建**的记录；</li>
+ *   <li>协作人：可评论，且在业务页签只能增删改查自己创建的记录；</li>
  *   <li>被分享人：只读。</li>
  * </ul>
  */
@@ -146,7 +146,7 @@ public class SuperFormCollaborationService {
     }
 
     /**
-     * 页签数据**新增**权限：创建人、负责人、协作人都可以新增。
+     * 页签数据新增权限：创建人、负责人、协作人都可以新增。
      * <p>
      * 20261109-chenweihua：协作人新增的行归自己所有（create_by = 当前用户），
      * 所以允许新增；被分享人只有只读权限，不能往实例里塞数据。
@@ -160,9 +160,9 @@ public class SuperFormCollaborationService {
     }
 
     /**
-     * 页签数据**修改/删除**权限。
+     * 页签数据修改/删除权限。
      * <p>
-     * 20261109-chenweihua：创建人与负责人可以改任意行；协作人只能改**自己创建**的行
+     * 20261109-chenweihua：创建人与负责人可以改任意行；协作人只能改自己创建的行
      * （与详情页「协作人只看自己的数据」口径一致）；其余角色（被分享人等）一律拒绝。
      *
      * @param rowCreatorId 目标行的创建人；新增场景传 null（此时只校验能不能新增）
@@ -187,7 +187,7 @@ public class SuperFormCollaborationService {
     /**
      * 更新负责人与协作人。
      * <p>
-     * 20261108-chenweihua：负责人与协作人都是**实例级**的（不是配置级）——
+     * 20261108-chenweihua：负责人与协作人都是实例级的（不是配置级）——
      * 同一份配置下的每个实例可以有自己的负责人与协作人。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -253,7 +253,7 @@ public class SuperFormCollaborationService {
      * <p>
      * 20261109-chenweihua：新增分享成功的人要发通知（站内信 + IM），
      * 文案「张三把XXX分享给你，请查收。」，点击消息进实例详情页。
-     * 只有**本次真正新增**的分享对象才通知 —— 已经分享过的人重复分享不算新事件，
+     * 只有本次真正新增的分享对象才通知 —— 已经分享过的人重复分享不算新事件，
      * 否则每次点「添加人员」都会把老同事再骚扰一遍。
      */
     @Transactional(rollbackFor = Exception.class)

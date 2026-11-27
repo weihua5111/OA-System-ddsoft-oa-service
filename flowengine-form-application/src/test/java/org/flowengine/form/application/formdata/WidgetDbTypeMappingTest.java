@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * <p>本测试把「前端控件注册表 ⊇ 后端映射表」这条契约固化成 CI 门禁：
  * 以后前端加了控件、忘了同步后端，这里立刻红。</p>
  *
- * <p>⚠️ 必须带 {@code @Tag("dev")}：根 pom 的 surefire 配了
+ * <p>必须带 {@code @Tag("dev")}：根 pom 的 surefire 配了
  * {@code <groups>${profiles.active}</groups>}，不加 Tag 会被过滤掉，
  * 表现为「BUILD SUCCESS 但 Tests run: 0」的假绿。</p>
  *

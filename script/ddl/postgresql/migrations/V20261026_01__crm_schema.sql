@@ -10,7 +10,7 @@
 -- 事务  ：不写 BEGIN/COMMIT —— Flyway 自动为每个 migration 包事务。
 -- DROP  ：本脚本不含任何 DROP TABLE / DROP COLUMN。
 --
--- 🔴 统一约定（与 fe_okr_* 一致，规范 §1.3）：
+-- 统一约定（与 fe_okr_* 一致，规范 §1.3）：
 --   1. 主键统一 bigint，由应用层雪花算法生成（@TableId(type = IdType.ASSIGN_ID)），不建 identity
 --   2. 审计四字段 create_by/create_time/update_by/update_time，由 MyBatis-Plus 自动填充
 --   3. del_flag char(1)：'0' 未删 / '1' 已删

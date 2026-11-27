@@ -9,7 +9,7 @@
 --     - selectTimeoutSteps / selectNoticeEnabledSteps / selectAllowBackSteps 等"特殊查询"
 --       也是定义后从未被调用。
 --
---   因此 fe_wf_step_config 自始至终是一张**无写入、无有效读取**的冗余表。
+--   因此 fe_wf_step_config 自始至终是一张无写入、无有效读取的冗余表。
 --
 -- 替代方案：
 --   - 步骤人员（主办人/经办人/抄送人）唯一数据源 = fe_wf_step_setting.user_config JSON
@@ -24,7 +24,7 @@
 -- =============================================================================
 
 -- =============================================================================
--- 20261025-chenweihua-调整：本次**不删表**，改为保留 fe_wf_step_config。
+-- 20261025-chenweihua-调整：本次不删表，改为保留 fe_wf_step_config。
 --
 -- 【为什么改】原脚本要 DROP 这张表，重放 91 个历史迁移时若表里还留着数据会被清空。
 --   核查结论（2026-10-25，连 PostgreSQL 18.6 实测）：
@@ -62,7 +62,7 @@ END $$;
 --      （ModelApplicationService、TaskNextStepService ×2），
 --      StepConfigService / StepConfigMapper / StepConfigPO 三个类均已不存在。
 --
--- ⚠️ 上述核查针对的是当前开发库。其它环境若该表仍有数据，
+-- 上述核查针对的是当前开发库。其它环境若该表仍有数据，
 --    请先执行 SELECT * INTO fe_wf_step_config_bak FROM fe_wf_step_config;
 --    再跑本迁移。
 -- =============================================================================

@@ -473,7 +473,7 @@ public interface InstInfoRepository {
      * <p>
      * 20261015-P1-7a：为收敛 {@code WorkflowStatisticsController#byDept} 而新增。
      * <p>
-     * ⚠️ 历史口径提示：这个方法在 Mapper 侧就叫 {@code countGroupByDept}，但其 SQL 实际是
+     * 历史口径提示：这个方法在 Mapper 侧就叫 {@code countGroupByDept}，但其 SQL 实际是
      * {@code SELECT starter as userId, COUNT(*) as count ... GROUP BY starter}——
      * <b>分组维度是发起人，不是部门</b>。端口方法名按真实语义命名为 {@code countGroupByStarter}，
      * SQL 与列别名逐字保留，不借本次搬迁顺手改口径（改了会动到前端报表数据）。
@@ -487,7 +487,7 @@ public interface InstInfoRepository {
      * <p>
      * 20261015-P1-7a：为收敛 {@code WorkflowStatisticsController#byStarter} 而新增。
      * <p>
-     * ⚠️ 历史口径提示：Mapper 侧方法名 {@code countGroupByStarter}，SQL 实为
+     * 历史口径提示：Mapper 侧方法名 {@code countGroupByStarter}，SQL 实为
      * {@code GROUP BY proc_key}（与 {@code countGroupByProcKey} 同口径，仅多了
      * {@code ORDER BY count DESC}）。此处同样只做搬迁不改语义。
      *

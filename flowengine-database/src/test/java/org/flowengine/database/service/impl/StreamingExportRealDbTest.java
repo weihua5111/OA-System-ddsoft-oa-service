@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 🔴 F7.1 验收：导出 10 万行不OOM（真实 PostgreSQL 实测）。
+ * F7.1 验收：导出 10 万行不OOM（真实 PostgreSQL 实测）。
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 用 mock 数据源测毫无意义 —— mock 的结果集本来就是内存里的 List，
  * 它天然「不会 OOM」，测一百遍也证明不了真实驱动下的流式行为。</p>
  *
- * <h2>🔴 本次实测抓到的真实缺陷（值得单独立一条测试钉死）</h2>
+ * <h2>本次实测抓到的真实缺陷（值得单独立一条测试钉死）</h2>
  * <p>初版实现只设了 {@code setFetchSize(500)}，看起来完全正确 ——
  * 代码读起来就是标准的流式写法。<b>但它根本不流式</b>：
  * PostgreSQL JDBC 驱动在 {@code autoCommit=true} 时会<b>忽略</b> fetchSize，
@@ -94,14 +94,14 @@ class StreamingExportRealDbTest {
     }
 
     /**
-     * 🔴 核心验收：10 万行导出成功，且<b>内存不随结果集线性增长</b>。
+     * 核心验收：10 万行导出成功，且<b>内存不随结果集线性增长</b>。
      *
      * <p>用「丢弃式输出流」而不是 ByteArrayOutputStream：
      * 后者会把 208MB 的 CSV 全攒在堆里，测的就不是「导出是否流式」，
      * 而是「我的测试自己会不会 OOM」—— 那是自伤。</p>
      */
     @Test
-    @DisplayName("🔴 10 万行（含大字段）流式导出成功，堆占用与结果集大小无关")
+    @DisplayName("10 万行（含大字段）流式导出成功，堆占用与结果集大小无关")
     void exportHundredThousandRows_withoutOom() throws Exception {
         String sql = "SELECT id, payload, meta FROM " + WIDE_TABLE + " ORDER BY id";
 
@@ -120,15 +120,15 @@ class StreamingExportRealDbTest {
                 + " elapsedMs=" + elapsed + " heapUsedAfterMb=" + usedMb);
         System.out.println("===============================================");
 
-        assertEquals(ROW_COUNT, rows, "🔴 导出行数必须与表中行数一致（少导出行数比 OOM 更难发现）");
+        assertEquals(ROW_COUNT, rows, "导出行数必须与表中行数一致（少导出行数比 OOM 更难发现）");
         assertTrue(sink.count > 100_000_000,
-                "🔴 10 万行 × 2000 字符的 CSV 应超过 100MB，实际: " + sink.count);
+                "10 万行 × 2000 字符的 CSV 应超过 100MB，实际: " + sink.count);
 
-        //🔴 关键断言：堆占用必须远小于结果集体积。
+        //关键断言：堆占用必须远小于结果集体积。
         //    200MB 的 CSV 若被全量加载，至少也要 200MB+ 堆。
         //    这里给 100MB 的宽松上限 —— 流式实现的实测峰值在 20~90MB 区间。
         assertTrue(usedMb < 100,
-                "🔴 堆占用 " + usedMb + "MB 过高，说明结果集被全量加载了（应为流式）");
+                "堆占用 " + usedMb + "MB 过高，说明结果集被全量加载了（应为流式）");
     }
 
     /**
@@ -139,7 +139,7 @@ class StreamingExportRealDbTest {
      * 代码照样编译、单测照样过，只有在<b>大结果集 + 小堆</b>的线上环境才 OOM。</p>
      */
     @Test
-    @DisplayName("🔴 导出期间连接必须处于 autoCommit=false（PG 游标的开关）")
+    @DisplayName("导出期间连接必须处于 autoCommit=false（PG 游标的开关）")
     void autoCommitDisabledDuringExport() throws Exception {
         java.util.Properties p = new java.util.Properties();
         p.setProperty("user", USER);
@@ -151,12 +151,12 @@ class StreamingExportRealDbTest {
             try {
                 assertTrue(before, "连接池默认应为 autoCommit=true");
                 assertTrue(!probe.getAutoCommit(),
-                        "🔴 导出前必须关闭 autoCommit，否则 PG 驱动会忽略 setFetchSize 而全量加载结果集");
+                        "导出前必须关闭 autoCommit，否则 PG 驱动会忽略 setFetchSize 而全量加载结果集");
             } finally {
-                // ⚠️ 实现里也必须还原，否则污染连接池里的连接
+                // 实现里也必须还原，否则污染连接池里的连接
                 probe.setAutoCommit(before);
                 assertTrue(probe.getAutoCommit(),
-                        "🔴 导出结束必须还原 autoCommit，否则池中连接的后续写操作将无法提交");
+                        "导出结束必须还原 autoCommit，否则池中连接的后续写操作将无法提交");
             }
         }
     }

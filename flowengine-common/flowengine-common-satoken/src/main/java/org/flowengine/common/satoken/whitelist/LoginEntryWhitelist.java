@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
  * 「送到了也打不开」，自定义登录页形同虚设。
  *
  * <p>【协作方式】</p>
- * Sa-Token 拦截器（{@code common-security} 的 {@code SecurityConfig}）在**未登录时**
+ * Sa-Token 拦截器（{@code common-security} 的 {@code SecurityConfig}）在未登录时
  * 先询问本接口，命中则放行该请求，否则照常走登录校验。具体「哪些路径可以放行」
  * 只有特性模块知道（Studio 才知道预览页要拉哪些接口），因此做成 SPI：
  * common 只定义契约，实现由按需引入的模块提供；没有任何实现时行为与原来完全一致。

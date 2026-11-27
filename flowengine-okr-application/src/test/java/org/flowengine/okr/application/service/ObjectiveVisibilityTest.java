@@ -198,14 +198,14 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 同部门的别人看不到（收窄档必须盖掉部门放行，否则这档形同虚设）")
+        @DisplayName("同部门的别人看不到（收窄档必须盖掉部门放行，否则这档形同虚设）")
         void sameDeptOtherPersonDenied() {
             assertDenied(givenDeptDev("private"));
         }
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 上级经理也看不到（作者明确说只给自己，管辖关系不能绕过它）")
+        @DisplayName("上级经理也看不到（作者明确说只给自己，管辖关系不能绕过它）")
         void managerDenied() {
             Long id = givenDeptDev("private");
             loginBoss();
@@ -215,7 +215,7 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 协作人名单里的人也看不到（private 比 specified 更窄）")
+        @DisplayName("协作人名单里的人也看不到（private 比 specified 更窄）")
         void collaboratorDenied() {
             Long id = givenDeptDev("private");
             collaborators.put(id, List.of(ME));
@@ -283,14 +283,14 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 名单外的同部门同事看不到（指定成员 = 只给这几个人）")
+        @DisplayName("名单外的同部门同事看不到（指定成员 = 只给这几个人）")
         void unlistedColleagueDenied() {
             assertDenied(givenDeptDev("specified"));
         }
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 名单里躺着别人的部门也不影响：经理没被指定就看不到")
+        @DisplayName("名单里躺着别人的部门也不影响：经理没被指定就看不到")
         void managerNotListedDenied() {
             Long id = givenDeptDev("specified");
             collaborators.put(id, List.of(ME));
@@ -324,7 +324,7 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 dept：上级部门的目标对下级不可见（「仅本部门」不含上、不含外）")
+        @DisplayName("dept：上级部门的目标对下级不可见（「仅本部门」不含上、不含外）")
         void deptTierExcludesParentDept() {
             assertDenied(given("dept", DEPT_TOP, OTHER));
         }
@@ -348,7 +348,7 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 dept_sub：另一棵树上的部门不可见（研发部看不到财务部的本部门目标）")
+        @DisplayName("dept_sub：另一棵树上的部门不可见（研发部看不到财务部的本部门目标）")
         void deptSubDeniesOtherBranch() {
             assertDenied(givenDeptFin("dept_sub"));
         }
@@ -419,7 +419,7 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 detail / listByCycle / page 对同一批目标的结论必须完全相同")
+        @DisplayName("detail / listByCycle / page 对同一批目标的结论必须完全相同")
         void allPathsAgree() {
             Long privateOwnDept = givenDeptDev("private");
             Long companyOtherDept = objectiveRepository.insert(fixture("company", DEPT_FIN));
@@ -475,7 +475,7 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 旧客户端只传 is_public=1（没有档位字段）→ 翻成 public_wall，不把目标从墙上摘下来")
+        @DisplayName("旧客户端只传 is_public=1（没有档位字段）→ 翻成 public_wall，不把目标从墙上摘下来")
         void legacyPublicFlagIsPreserved() {
             Long id = service.create(new FeOkrObjective().setCycleId(CYCLE_FOR_CREATE)
                     .setTitle("公开墙老数据").setOwnerId(ME).setDeptId(DEPT_DEV)
@@ -543,7 +543,7 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 非作者改档位 → 拒绝（档位表达作者意愿，同事不能替他决定给谁看）")
+        @DisplayName("非作者改档位 → 拒绝（档位表达作者意愿，同事不能替他决定给谁看）")
         void otherUserCannotChange() {
             Long id = givenDeptDev("dept");
 
@@ -578,7 +578,7 @@ class ObjectiveVisibilityTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 整表更新不带档位字段 → 档位与 is_public 原样保留（旧客户端不该被顺手改窄）")
+        @DisplayName("整表更新不带档位字段 → 档位与 is_public 原样保留（旧客户端不该被顺手改窄）")
         void updateWithoutVisibilityKeepsTier() {
             Long id = objectiveRepository.insert(
                     fixture("public_wall", DEPT_DEV).setOwnerId(ME).setIsPublic("1"));

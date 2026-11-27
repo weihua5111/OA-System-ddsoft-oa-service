@@ -219,7 +219,7 @@ public class AesStringTypeHandler extends BaseTypeHandler<String> {
      * 派生密钥规格。
      *
      * <p>长度不足 16 字节直接拒绝而不是「补零凑够」：补零会让不同长度不足的密码
-     * 派生出同一把密钥（`"ab"` 与 `"ab\0\0…"` 等价），而这类密码本就该被拒。
+     * 派生出同一把密钥（"ab" 与 "ab\0\0…" 等价），而这类密码本就该被拒。
      */
     private static SecretKeySpec keySpec(String key) {
         byte[] bytes = key.getBytes(StandardCharsets.UTF_8);

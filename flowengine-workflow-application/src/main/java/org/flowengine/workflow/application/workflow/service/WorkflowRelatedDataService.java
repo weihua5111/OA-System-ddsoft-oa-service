@@ -32,7 +32,7 @@ public class WorkflowRelatedDataService {
 
     /**
      * 失效策略（P2-1 整改）：与 RelatedDataApplicationService 共用同一命名空间，
-     * 缓存键为 `'detail_' + id`。改删按主键精确失效，新增不产生失效。
+     * 缓存键为 'detail_' + id。改删按主键精确失效，新增不产生失效。
      */
     private static final String CACHE_NAME = "workflow:relateddata";
 

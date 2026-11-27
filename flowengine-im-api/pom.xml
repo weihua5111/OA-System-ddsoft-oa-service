@@ -13,7 +13,7 @@
 
     <artifactId>flowengine-im-api</artifactId>
     <description>
-        ⚠️ 非标准分层模块（已标记为混合分层，详见 docs/20260725-非标准模块分布说明.md）：
+        非标准分层模块（已标记为混合分层，详见 docs/20260725-非标准模块分布说明.md）：
         FlowEngine IM 即时通讯 API + 基础设施 + 监控混合层模块。
         本模块包含：
         1. API 层：org.flowengine.api.im.* 下的 Controller

@@ -15,7 +15,7 @@ import java.util.List;
  * 20261117-chenweihua：B0 岗位资源只读；sys_post 实表没有 del_flag 列（勘察 information_schema），
  * 过滤只能按 status，不能照搬 hr_* 表的 del_flag 口径。
  * 前端 HrPost.levelId/requiredCertTypes 在 sys_post 无对应列，T6 起以恒 null 字段占位对齐契约
- * （演示态专属字段，主数据扩展待后续决策，b0-t6 简报拍板）。
+ * （演示态专属字段，主数据扩展待后续决策，b0-t6 需求已确认）。
  */
 @Data
 @Accessors(chain = true)
@@ -57,7 +57,7 @@ public class HrPostView implements Serializable {
 
     /**
      * 岗位职级要求（前端 HrPost.levelId）：演示态专属字段，sys_post 平台主数据不加列，
-     * 投影恒返回 null —— 主数据扩展待后续决策（b0-t6 简报拍板）。
+     * 投影恒返回 null —— 主数据扩展待后续决策（b0-t6 需求已确认）。
      */
     @JsonSerialize(using = ToStringSerializer.class)
     private Long levelId;

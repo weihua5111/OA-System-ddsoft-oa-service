@@ -12,7 +12,7 @@ import org.springframework.data.redis.connection.RedisConfiguration;
  *
  * <p><b>20261019-限流链路核查：本类自项目初始化起就从未生效过（SEC-21-01）</b><br>
  * 下面的 {@code @ConditionalOnProperty} 没有 {@code matchIfMissing = true}，
- * 而 {@code flowengine.ratelimiter.enabled} 在全仓所有 yml / yaml / properties 中**从未出现过**
+ * 而 {@code flowengine.ratelimiter.enabled} 在全仓所有 yml / yaml / properties 中从未出现过
  * （{@code git log -S 'ratelimiter' -- '*.yml' '*.yaml' '*.properties'} 只命中初始提交里的那条 autoconfigure 排除行，
  * 而那条排除本身类名写错、同样是空转的）。
  * 条件不成立 ⇒ 整个自动配置被跳过 ⇒ {@link RateLimiterAspect} 这个 Bean 根本没注册。
@@ -56,12 +56,12 @@ public class RateLimiterConfig {
      *
      * <p><b>20261019：bean 名从 {@code rateLimiterAspect} 改为显式的 {@code flowengineRateLimiterAspect}。</b><br>
      * 原因：resilience4j 侧 {@code AbstractRateLimiterConfigurationOnMissingBean#rateLimiterAspect}
-     * 生成的 bean 名**也是** {@code rateLimiterAspect}，而本项目
+     * 生成的 bean 名也是 {@code rateLimiterAspect}，而本项目
      * {@code spring.main.allow-bean-definition-overriding: true}
-     * ⇒ 同名 bean 定义**不会报错，而是后注册者静默覆盖前者**。
+     * ⇒ 同名 bean 定义不会报错，而是后注册者静默覆盖前者。
      * 两边都是自动配置（resilience4j 走它 jar 内的 AutoConfiguration.imports），排序回退按类名字母序，
      * {@code io.github.*} 在 {@code org.flowengine.*} 之前 ⇒ 本类的定义会后注册并把 resilience4j 的切面顶掉，
-     * 结果是**打开本开关反而让全仓 70 处 resilience4j @RateLimiter 全部失效**。
+     * 结果是打开本开关反而让全仓 70 处 resilience4j @RateLimiter 全部失效。
      * 显式改名后两条链互不干扰，各自注册各自生效。
      *
      * <p>这也解释了 {@code application.yml} 那条排除项的真实动机：作者想避开的就是这个同名冲突，

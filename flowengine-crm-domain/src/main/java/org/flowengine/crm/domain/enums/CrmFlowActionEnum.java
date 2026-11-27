@@ -3,8 +3,8 @@ package org.flowengine.crm.domain.enums;
 /**
  * CRM 审批轨迹动作（BP-04）。
  *
- * <p>20261104-chenweihua：轨迹表里记的是「**动作**」，与
- * {@link ApprovalActionEnum} 记的是「**审批结果**」不是一回事：
+ * <p>20261104-chenweihua：轨迹表里记的是「动作」，与
+ * {@link ApprovalActionEnum} 记的是「审批结果」不是一回事：
  * <ul>
  *   <li>{@code ApprovalActionEnum} 是 approve 接口的入参取值，
  *       只有 approved / rejected / returned 三种 —— 它描述的是「结果落在哪个状态」；</li>

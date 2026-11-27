@@ -139,7 +139,7 @@ class FormDataCrossVersionQueryServiceTest {
     }
 
     @Test
-    @DisplayName("🔴 deniesAll 时短路：一条 SQL 都不发")
+    @DisplayName("deniesAll 时短路：一条 SQL 都不发")
     void deniesAllShortCircuits() {
         when(tableManager.getTableName("fd_1", 1)).thenReturn("fe_frm_fd_1_v1");
         when(dataScopeResolver.resolve(any()))
@@ -188,7 +188,7 @@ class FormDataCrossVersionQueryServiceTest {
 
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> rows = (List<Map<String, Object>>) r.get("rows");
-        // 🔴 total 反映真实总量，rows 才是被 pageSize 截断的那一页
+        // total 反映真实总量，rows 才是被 pageSize 截断的那一页
         assertEquals(600L, ((Number) r.get("total")).longValue());
         assertEquals(500, rows.size(), "pageSize 应被截断到 MAX_PAGE_SIZE=500");
     }

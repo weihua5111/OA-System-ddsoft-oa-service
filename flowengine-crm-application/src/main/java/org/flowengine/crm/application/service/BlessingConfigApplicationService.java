@@ -73,7 +73,7 @@ public class BlessingConfigApplicationService {
     /**
      * 取某一档的配置。
      *
-     * <p>20261102-chenweihua：还没保存过时**返回一份默认配置**而不是报错 ——
+     * <p>20261102-chenweihua：还没保存过时返回一份默认配置而不是报错 ——
      * 页面的表单要有初值才能打开，「没保存过」是正常状态，不是异常。
      */
     public CrmBlessingConfigVO get(String configKind) {

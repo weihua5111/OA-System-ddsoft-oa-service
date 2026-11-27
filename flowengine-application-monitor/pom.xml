@@ -23,9 +23,9 @@
         - (monitor/domain/ 与 monitor/infrastructure/ 已清理并迁移到独立模块)
 
         迁移记录：
-        - 20260412-AI: 从 flowengine-application 迁移
-        - 20260412-AI: 清理 monitor/domain/ 并迁移至 flowengine-monitor-domain（已存在）
-        - 20260412-AI: 清理 monitor/infrastructure/ 并迁移至 flowengine-monitor-infrastructure（已存在）
+        - 20260412: 从 flowengine-application 迁移
+        - 20260412: 清理 monitor/domain/ 并迁移至 flowengine-monitor-domain（已存在）
+        - 20260412: 清理 monitor/infrastructure/ 并迁移至 flowengine-monitor-infrastructure（已存在）
     </description>
 
     <dependencies>

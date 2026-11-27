@@ -116,12 +116,12 @@ public class FormDataController {
             return R.fail("instId 不能为空");
         }
         if (req.getFormKey() == null || req.getFormKey().isBlank()) {
-            log.debug("[FormDataController.save] ❌ 拒绝: formKey 为空");
+            log.debug("[FormDataController.save] 拒绝: formKey 为空");
             log.warn("[FormData] save 拒绝: formKey 为空, instId={}", req.getInstId());
             return R.fail("formKey 不能为空（前端必须从 profile.formConfig.formList 解析）");
         }
         if (req.getCurrentStepId() == null || req.getCurrentStepId().isBlank()) {
-            log.debug("[FormDataController.save] ❌ 拒绝: currentStepId 为空");
+            log.debug("[FormDataController.save] 拒绝: currentStepId 为空");
             log.warn("[FormData] save 拒绝: currentStepId 为空, instId={}, formKey={}", req.getInstId(), req.getFormKey());
             return R.fail("currentStepId 不能为空（表单绑定到具体步骤，必须传步骤 ID）");
         }
@@ -402,7 +402,7 @@ public class FormDataController {
     /**
      * F7.1: 跨版本查询。
      *
-     * <p>⚠️ 默认只查当前激活版本。全版本查询需显式传 {@code versions}，
+     * <p>默认只查当前激活版本。全版本查询需显式传 {@code versions}，
      * 且带 3s/版本 的超时保护；超时返回部分结果并置 {@code partial:true}。</p>
      */
     @PostMapping("/query/cross-version")
@@ -450,7 +450,7 @@ public class FormDataController {
     /**
      * F7.5: 手动刷新某张物理表的 record_count。
      *
-     * <p>🔴 {@code fe_frm_physical_table.record_count} 长期不可信
+     * <p>{@code fe_frm_physical_table.record_count} 长期不可信
      * （实测 fd_1 元数据为 0，实际 31 行）。本接口以实时 {@code count(*)} 为准回写。</p>
      */
     @PostMapping("/table/{formKey}/{version}/refresh-count")
@@ -480,7 +480,7 @@ public class FormDataController {
      *
      * <p>用途：数据收集、独立填报等没有流程实例的场景。</p>
      *
-     * <p>⚠️ 返回的 {@code data.bizKey} <b>必须保存下来</b>：独立场景没有 instId，
+     * <p>返回的 {@code data.bizKey} <b>必须保存下来</b>：独立场景没有 instId，
      * 它是后续读取/更新这一条数据的唯一依据，丢了就只能靠列表里翻。</p>
      */
     @PostMapping("/save-standalone")

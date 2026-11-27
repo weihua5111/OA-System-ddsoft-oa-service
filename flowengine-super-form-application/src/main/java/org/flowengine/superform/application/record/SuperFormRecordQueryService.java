@@ -90,7 +90,7 @@ public class SuperFormRecordQueryService {
     /**
      * 列表分页
      *
-     * @param onlyMine 20261108-chenweihua：协作人（且不是创建人/负责人）只能看到**自己创建**的记录，
+     * @param onlyMine 20261108-chenweihua：协作人（且不是创建人/负责人）只能看到自己创建的记录，
      *                  过滤在关联表的 create_by 上做——关联表记的就是「谁在这个实例里建的这条记录」，
      *                  各业务表的创建人列名不统一（creator_id / user_id / create_by），用它最稳。
      */
@@ -121,7 +121,7 @@ public class SuperFormRecordQueryService {
         }
 
         // ② 业务表主键是 bigint，而关联表里存的是字符串：
-        //    直接把字符串绑给 `id IN (?)` 会报「bigint = character varying」——
+        //    直接把字符串绑给 id IN (?) 会报「bigint = character varying」——
         //    PG 不会把 varchar 参数隐式转成 bigint（写成字面量才会转，所以 psql 里测不出来）。
         //    这里统一转成 Long 再绑定，既类型对得上，索引也还能用。
         List<Long> idValues = new ArrayList<>(bizIds.size());
@@ -377,7 +377,7 @@ public class SuperFormRecordQueryService {
      * 原页面的筛选条件（如任务列表页的「状态 / 优先级 / 负责人 / 仅逾期 / 仅阻塞」）
      * 必须在实例里同样生效，否则用户会看到「勾了筛选但结果没变」。
      * <p>
-     * 口径说明：条件只在**单表内**可直译的列上做，不 join 任务域的监控/风险/阻塞表 ——
+     * 口径说明：条件只在单表内可直译的列上做，不 join 任务域的监控/风险/阻塞表 ——
      * join 会把超级表单模块耦合到任务域内部表，破坏「只多存一层关系」的边界。
      * 因此「仅阻塞」按 {@code collab_task.risk_level}（高风险）近似，与任务域
      * 基于监控表的实现存在口径差异，已在任务清单的遗留项里登记。

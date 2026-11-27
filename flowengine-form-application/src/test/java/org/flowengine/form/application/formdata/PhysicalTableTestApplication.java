@@ -53,7 +53,7 @@ import javax.sql.DataSource;
  * 只挂 {@code mapper/form/FrmPhysicalTableMapper.xml} 这一份即可，其余一概不需要。</p>
  *
  * <p><b>为啥还要排 {@code ResourcesConfig}</b>：它的 {@code dateFormatterRegistry(FormatterRegistry)}
- * 在最小切片里会**自我解析**（参数类型就是这个 Bean 自身，整站靠 WebMvcConfigurationSupport
+ * 在最小切片里会自我解析（参数类型就是这个 Bean 自身，整站靠 WebMvcConfigurationSupport
  * 提供 FormatterRegistry 才不循环）⇒ {@code BeanCurrentlyInCreationException}。
  * 它属于 Web MVC 层，与建表毫无关系，按类排掉即可。</p>
  *
@@ -135,7 +135,7 @@ public class PhysicalTableTestApplication {
 
         // 与生产 MybatisPlusConfig 的最小对齐：ASSIGN_ID 主键策略 + 雪花 ID 生成器。
         //
-        // 🔴 这里必须用「反射直接 put 静态 GLOBAL_CONFIG map」而不是 GlobalConfigUtils.setGlobalConfig()：
+        // 这里必须用「反射直接 put 静态 GLOBAL_CONFIG map」而不是 GlobalConfigUtils.setGlobalConfig()：
         //    3.5.17 的 setGlobalConfig 内部是 putIfAbsent —— 而 factoryBean.getObject() 在
         //    构建过程中已经把一份「不带 identifierGenerator」的默认 GlobalConfig 放了进去，
         //    于是我们的调用被静默忽略（putIfAbsent 返回旧值、不报错）。

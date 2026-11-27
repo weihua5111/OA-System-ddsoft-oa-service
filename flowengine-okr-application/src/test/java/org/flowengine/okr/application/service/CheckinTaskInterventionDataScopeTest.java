@@ -596,7 +596,7 @@ class CheckinTaskInterventionDataScopeTest {
         }
 
         /**
-         * ⚠️ 只复刻 cycleId/keyResultId/visibleKeyResultIds 过滤，<b>不含权限判定</b>——
+         * 只复刻 cycleId/keyResultId/visibleKeyResultIds 过滤，<b>不含权限判定</b>——
          * 与真实实现一致：可见集合是 {@code CheckinApplicationService} 算好后传下来的，
          * 桩这边只负责「按下推的集合过滤 + 给出与之一致的 total」。
          *

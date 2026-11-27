@@ -245,12 +245,12 @@ public class SubmitPostProcessService {
         //          只能在排查问题时短暂使用，业务主流程上不应该走到这里）
         if (instId == null || instId.isBlank()) {
             instId = completedTask != null ? completedTask.getProcessInstanceId() : null;
-            log.warn("[提交后处理] ⚠️ 通过 step_sign_user 反查 inst_id 失败，回退使用 PROC_INST_ID={}（可能后续查不到业务表）",
+            log.warn("[提交后处理] 通过 step_sign_user 反查 inst_id 失败，回退使用 PROC_INST_ID={}（可能后续查不到业务表）",
                     instId);
         }
         // 兜底 2：必须拿到业务 inst_id，否则后处理无法写待办（开发时间：2026-09-11）
         if (instId == null || instId.isBlank()) {
-            log.error("[提交后处理] ❌ 无法解析 inst_id，taskId={}，无法继续提交后处理", taskId);
+            log.error("[提交后处理] 无法解析 inst_id，taskId={}，无法继续提交后处理", taskId);
             throw WorkflowBusinessException.internal("提交后处理失败：无法解析流程实例ID，taskId=" + taskId);
         }
 

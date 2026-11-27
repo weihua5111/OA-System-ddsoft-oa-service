@@ -10,12 +10,12 @@ BEGIN;
 -- ============================================================
 -- 一、数据编辑审计表
 -- ============================================================
--- 🔴 为什么必须记 before_value：只记改后值等于没审计 ——
+-- 为什么必须记 before_value：只记改后值等于没审计 ——
 --    数据被误改后既无法追溯原始内容，也就无法「改回去」。
 --
--- 🔴 20261014-chenweihua 修复：id 原先只写 `BIGINT PRIMARY KEY`，**没有自增、也没有默认值**，
+-- 20261014-chenweihua 修复：id 原先只写 BIGINT PRIMARY KEY，没有自增、也没有默认值，
 --    而写入侧 TableDataServiceImpl.writeAudit 的 INSERT 并不包含 id 列 ⇒
---    每次写审计都报 `null value in column "id" ... violates not-null constraint`，
+--    每次写审计都报 null value in column "id" ... violates not-null constraint，
 --    又被 catch 静默吞掉（只打 ERROR 日志）⇒ 审计 100% 不落库（表里 0 行），
 --    而清单 F3.5「所有数据修改必须可追溯」却已标 [x]。故改为 identity 自增。
 CREATE TABLE IF NOT EXISTS db_data_audit_log (
@@ -48,7 +48,7 @@ CREATE INDEX IF NOT EXISTS idx_db_data_audit_operator
 -- 二、权限串播种（F6.3）
 -- ============================================================
 --
--- 🔴 实查确认（20261013）：sys_menu 中 perms LIKE 'database%' 的记录数为 0。
+-- 实查确认（20261013）：sys_menu 中 perms LIKE 'database%' 的记录数为 0。
 --    也就是说此前所有 @SaCheckPermission("database:*") 注解，
 --    除超管外任何角色都拿不到 —— 前端显示按钮、后端一律 403。
 --
@@ -190,7 +190,7 @@ WHERE m.menu_id BETWEEN 9701 AND 9719
 --      实体加了、DDL 没跟上，于是「本地能跑（表早就被人补过列）、
 --      重建库就炸」。本次是把本地库的手工 ALTER 补进脚本，让新环境一次到位。
 --
--- ⚠️ 用 IF NOT EXISTS：本地库已手工加过列，再跑一次必须无副作用，
+-- 用 IF NOT EXISTS：本地库已手工加过列，再跑一次必须无副作用，
 --    否则这个脚本就只能在「全新库」上跑，本地反而跑不通。
 -- ============================================================
 ALTER TABLE sys_database_connection ADD COLUMN IF NOT EXISTS charset VARCHAR(20) DEFAULT 'UTF-8';
@@ -206,7 +206,7 @@ ALTER TABLE sys_database_connection ADD COLUMN IF NOT EXISTS ssl BOOLEAN DEFAULT
 --      50 字符不够。
 -- 为什么改成 255 而不是刚好够：IPv6 最长 39 字符，加上 XFF 多级代理拼接，
 -- 50 属于「刚好卡在边缘」的值 —— 不同代理链长度不同，必然还会再撞一次。
--- ⚠️ 加宽是纯放宽，不涉及数据转换，不存在丢数据的风险。
+-- 加宽是纯放宽，不涉及数据转换，不存在丢数据的风险。
 -- ============================================================
 ALTER TABLE sys_sql_execute_log
     ALTER COLUMN ip_address TYPE VARCHAR(255);

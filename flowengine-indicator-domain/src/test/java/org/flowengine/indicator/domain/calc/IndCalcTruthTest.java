@@ -408,7 +408,7 @@ class IndCalcTruthTest {
         void rollingSpike() {
             List<Double> values = ds(10.0, 12.0, 11.0, 13.0, 100.0, 12.0, 11.0, 13.0);
             List<IndAnomaly> found = IndAnalytics.detectAnomalies(values, monthLabels());
-            // 前端 analytics.ts:116 `if (score < k) return` ⇒ score==k 计入。
+            // 前端 analytics.ts:116 if (score < k) return ⇒ score==k 计入。
             // index3：值 13、滚动基线 mean(10,12,11)=11、σ=1 ⇒ score=2.0==k 命中（集体异常）；
             // index4：值 100、基线 mean(12,11,13)=12、σ=1 ⇒ score=88（点异常）。共 2 条。
             assertEquals(2, found.size());

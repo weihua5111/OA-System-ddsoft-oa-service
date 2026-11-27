@@ -170,15 +170,15 @@ public class RefreshTokenService {
             return null;
         }
 
-        // 🔴 20261014-chenweihua：消费旧令牌必须**原子**（GETDEL）。
+        // 20261014-chenweihua：消费旧令牌必须原子（GETDEL）。
         //
         // 原实现是「GET 快照 → DELETE 键」两步：前端有三条各自独立的续期路径
         // （守卫冷启动 / 请求层 401 重试 / 续期定时器），并发时会把同一个 cookie 发来两次，
         // 两步写法下两次都能读到快照 ⇒ 都通过 ⇒ 都执行 AuthController 里的
-        // LoginHelper.login(...) ⇒ **同一账号并发写同一个 SaSession**（该对象被
+        // LoginHelper.login(...) ⇒ 同一账号并发写同一个 SaSession（该对象被
         // PlusSaTokenDao 的 caffeine 本地缓存共享），一个线程在 Kryo 序列化 terminalList、
         // 另一个正在 addTerminal，实测抛
-        // `KryoException: java.util.ConcurrentModificationException`（/auth/refresh 500，
+        // KryoException: java.util.ConcurrentModificationException（/auth/refresh 500，
         // 前端判定换发失败并清登录态）。GETDEL 保证只有一个赢家，从源头掐掉并发续期。
         RefreshTokenSnapshot snapshot = consumeSnapshot(token);
         if (snapshot == null) {
@@ -191,7 +191,7 @@ public class RefreshTokenService {
                 return rotated.toLoginUser();
             }
             // 真正失效（过期/吊销/解码失败）。
-            // 20261020-chenweihua：这里刻意**不再** clearCookie()。刷新凭据是客户端的资产，
+            // 20261020-chenweihua：这里刻意不再 clearCookie()。刷新凭据是客户端的资产，
             // 只该在「用户登出 / 重新登录」时被增删；后端在一次「查不到」上的单方面判定
             // （可能只是 Redis 抖了一下、票据正在别处轮换、或碰到脏数据）不该直接把浏览器里
             // 那份唯一凭据抹掉 —— 那会把一次本可自愈的探测变成必然失联。缺失的凭据由

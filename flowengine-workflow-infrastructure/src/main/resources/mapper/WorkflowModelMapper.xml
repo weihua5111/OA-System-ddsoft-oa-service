@@ -49,15 +49,15 @@
          开发时间：2026-11-03
      -->
     <!-- 20261103-chenweihua-bug-fix【重要，勿改回 OFFSET ? LIMIT ?】：
-         PostgreSQL 语法上 `OFFSET n LIMIT m` 与 `LIMIT m OFFSET n` 都合法，但本项目里
+         PostgreSQL 语法上 OFFSET n LIMIT m 与 LIMIT m OFFSET n 都合法，但本项目里
          fe_wf_model 参与多租户隔离（未登记进 tenant.excludes），MyBatis-Plus 的
          TenantLineInnerInterceptor 会用 JSqlParser 把整条 SQL 解析后重新拼接输出，
-         而 JSqlParser 规范化输出固定按 `LIMIT ? OFFSET ?` 顺序回写
+         而 JSqlParser 规范化输出固定按 LIMIT ? OFFSET ? 顺序回写
          （jsqlparser-5.2 实测：IN=... ORDER BY create_time DESC OFFSET ? LIMIT ?
                             OUT=... ORDER BY create_time DESC LIMIT ? OFFSET ?）。
          问题在于：MyBatis 的占位符实参顺序仍按【原始 SQL】里 ? 出现的先后绑定
          （即 offset 在前、limit 在后），SQL 被回写后两个值就互换了位置，
-         真正下发到数据库的是 `LIMIT #{offset} OFFSET #{limit}`。
+         真正下发到数据库的是 LIMIT #{offset} OFFSET #{limit}。
          实测后果（GET /workflow/definition/drafts）：
            page=1&size=10 → LIMIT 0 OFFSET 10 → 恒 0 行；countDraftModels 不受影响返回 3，
            所以接口呈现 total=3 / list=[]，前端表现为「新建流程提示成功但列表看不到新流程」；

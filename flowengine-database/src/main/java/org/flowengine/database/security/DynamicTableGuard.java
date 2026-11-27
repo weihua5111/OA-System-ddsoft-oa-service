@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261013-chenweihua: 🔴 动态表单物理表的 Web DDL 保护（本批次最重要的安全约束）
+ * 20261013-chenweihua: 动态表单物理表的 Web DDL 保护（本批次最重要的安全约束）
  *
  * <h2>为什么需要它</h2>
  * <p>动态表单的物理表由表单设计器（{@code FormTableManagerService}）独占管理，
@@ -26,21 +26,21 @@ import java.util.regex.Pattern;
  *
  * <h2>规则</h2>
  * <pre>
- * ✅ 允许：动态数据表的 SELECT / INSERT / UPDATE / DELETE（业务数据操作）
- * ✅ 允许：元数据表的一切操作（它们就是普通业务表，必须能维护）
- * ❌ 禁止：动态数据表的任何结构操作（建表/删表/改列/加列/删列/改类型/建索引/重命名/建触发器）
+ * 允许：动态数据表的 SELECT / INSERT / UPDATE / DELETE（业务数据操作）
+ * 允许：元数据表的一切操作（它们就是普通业务表，必须能维护）
+ * 禁止：动态数据表的任何结构操作（建表/删表/改列/加列/删列/改类型/建索引/重命名/建触发器）
  * </pre>
  *
- * <h2>🔴 判定为什么不能是 {@code startsWith("fe_frm_")} 一刀切</h2>
+ * <h2>判定为什么不能是 {@code startsWith("fe_frm_")} 一刀切</h2>
  * <p>{@code fe_frm_} 前缀下有两类完全不同的表：</p>
  * <table border="1">
  *   <caption>fe_frm_ 前缀下的两类表</caption>
  *   <tr><th>类别</th><th>实例（均实查自 information_schema.tables）</th><th>能否改结构</th></tr>
- *   <tr><td>动态数据表</td><td>{@code fe_frm_fd_1_v1}、{@code fe_frm_fd_2_v1}…{@code fe_frm_fd_6_v1}</td><td>❌ 禁止</td></tr>
+ *   <tr><td>动态数据表</td><td>{@code fe_frm_fd_1_v1}、{@code fe_frm_fd_2_v1}…{@code fe_frm_fd_6_v1}</td><td>禁止</td></tr>
  *   <tr><td>元数据表</td><td>{@code fe_frm_physical_table}、{@code fe_frm_field_meta}、
  *       {@code fe_frm_table_sync_status}、{@code fe_frm_ddl_log}、
  *       {@code fe_frm_field_rename_map}、{@code fe_frm_sub_table}、
- *       {@code fe_frm_migration_log}</td><td>✅ 允许</td></tr>
+ *       {@code fe_frm_migration_log}</td><td>允许</td></tr>
  * </table>
  * <p>一刀切会把上表 7 张元数据表的隔离<b>一起关掉</b>，
  * 元数据表将无法通过 Web 界面维护 —— 这是权限事故，方向恰好相反。</p>
@@ -52,7 +52,7 @@ import java.util.regex.Pattern;
  *   <li>其余 {@code fe_frm_*} 一律视为动态数据表 → <b>拒绝</b>（含未来新增的形态）</li>
  * </ol>
  *
- * <h2>🔴 为什么 SQL 层要「解析 + 词法」双路取名</h2>
+ * <h2>为什么 SQL 层要「解析 + 词法」双路取名</h2>
  * <p>本类对 SQL 语句的表名提取做了<b>双路合并</b>，因为实测（JSqlParser 5.2）
  * 单靠 {@code TablesNamesFinder} 存在多个真实漏洞：</p>
  * <table border="1">
@@ -96,7 +96,7 @@ public class DynamicTableGuard {
     /**
      * 20261013-chenweihua: 元数据表<b>精确</b>名单 —— 这些是普通业务表，必须放行。
      *
-     * <p>🔴 用精确匹配（{@code Set.contains}）而不是清单里示例代码的 {@code startsWith}。
+     * <p>用精确匹配（{@code Set.contains}）而不是清单里示例代码的 {@code startsWith}。
      * 原因：{@code fe_frm_physical_table_evil_backup} 会被 {@code startsWith} 误判为元数据表而放行，
      * 而它显然是数据表。精确匹配没有这个前缀溢出问题。</p>
      *
@@ -142,7 +142,7 @@ public class DynamicTableGuard {
     /**
      * 20261013-chenweihua: 允许触碰动态数据表的语句类型（纯 DML/DQL）。
      *
-     * <p>🔴 采用<b>允许清单</b>而非「DDL 黑名单」：不在清单里的一律按 DDL 拒绝。
+     * <p>采用<b>允许清单</b>而非「DDL 黑名单」：不在清单里的一律按 DDL 拒绝。
      * 原因见类注释「失败方向」—— 黑名单需要穷举，而 {@code CREATE TRIGGER} 这类
      * 语句连解析器都识别不了，靠黑名单必然漏。</p>
      */
@@ -193,7 +193,7 @@ public class DynamicTableGuard {
     /**
      * 20261013-chenweihua: 标识符归一化 —— 去引号、去 schema 前缀、转小写。
      *
-     * <p>🔴 三步都必要，缺一即被绕过：
+     * <p>三步都必要，缺一即被绕过：
      * <ul>
      *   <li>去引号：{@code DROP TABLE "fe_frm_fd_1_v1"} 是 PG 里的合法写法，
      *       带引号就不匹配任何清单项</li>
@@ -209,7 +209,7 @@ public class DynamicTableGuard {
         if (s.isEmpty()) {
             return null;
         }
-        // 去双引号（成对才去，避免破坏 `"a.b"` 这种含点号的怪名字）
+        // 去双引号（成对才去，避免破坏 "a.b" 这种含点号的怪名字）
         s = s.replace("\"", "");
         s = s.replace("`", "");
         // 去 schema 前缀：只去掉最后一段之前的所有内容
@@ -223,7 +223,7 @@ public class DynamicTableGuard {
     // ==================== 对外：结构操作断言 ====================
 
     /**
-     * 20261013-chenweihua: 🔴 结构操作前的强制断言 —— 受保护的动态表一律拒绝。
+     * 20261013-chenweihua: 结构操作前的强制断言 —— 受保护的动态表一律拒绝。
      *
      * <p><b>调用位置</b>：{@code ITableObjectService} 实现里<b>每一个</b>结构操作方法的第一行，
      * 详见 {@code TableObjectServiceImpl}。</p>
@@ -250,7 +250,7 @@ public class DynamicTableGuard {
     // ==================== 对外：SQL 语句判定 ====================
 
     /**
-     * 20261013-chenweihua: 🔴 SQL 语句级拦截 —— 禁止对动态数据表执行结构变更。
+     * 20261013-chenweihua: SQL 语句级拦截 —— 禁止对动态数据表执行结构变更。
      *
      * <p>供 SQL 工作台（{@code /database/sql/execute}）在真正执行前调用。</p>
      *
@@ -290,7 +290,7 @@ public class DynamicTableGuard {
         try {
             statements = CCJSqlParserUtil.parseStatements(sql);
         } catch (Exception e) {
-            // 🔴 解析失败不放过：退化为词法级保护判定。
+            // 解析失败不放过：退化为词法级保护判定。
             //    实测 CREATE UNIQUE INDEX … WHERE … 会走到这里，
             //    若此时直接 return 就等于给「建索引绕过」开了后门。
             log.debug("SQL 解析失败，退化为词法级保护判定: {}", e.getMessage());
@@ -458,7 +458,7 @@ public class DynamicTableGuard {
     /**
      * 20261013-chenweihua: DDL/DCL 关键字集合（兜底判定用，宁可多判成 DDL 也不漏）。
      *
-     * <p>⚠️ 只覆盖「会改变表结构或权限」的关键字。{@code COMMENT} 也在列，
+     * <p>只覆盖「会改变表结构或权限」的关键字。{@code COMMENT} 也在列，
      * 因为 {@code COMMENT ON TABLE …} 改的是表/列元数据，
      * 与 {@code fe_frm_field_meta} 登记的注释同属一类信息，不能放行。</p>
      */
@@ -469,7 +469,7 @@ public class DynamicTableGuard {
     /**
      * 20261013-chenweihua: 剥离 SQL 注释与字符串/标识符字面量。
      *
-     * <p>🔴 用逐字符状态机而不是正则，因为正则分不清
+     * <p>用逐字符状态机而不是正则，因为正则分不清
      * {@code --} 是「注释开始」还是「减号减号」、
      * {@code '}''} 里的单引号是「转义」还是「字符串结束」。
      * 这些正是 SQL 注入与校验绕过的经典手法，用正则一定会漏。</p>

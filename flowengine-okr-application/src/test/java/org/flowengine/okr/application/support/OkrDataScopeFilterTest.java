@@ -67,7 +67,7 @@ class OkrDataScopeFilterTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 DEPT 无部门：deniesAll=true——绝不能退化成不过滤（等于全公司可见）")
+        @DisplayName("DEPT 无部门：deniesAll=true——绝不能退化成不过滤（等于全公司可见）")
         void shouldDenyAllWhenNoDept() {
             OkrDataScopeFilter f = OkrDataScopeFilter.dept(List.of(), 1L);
 
@@ -105,7 +105,7 @@ class OkrDataScopeFilterTest {
 
         @Test
         @Tag("dev")
-        @DisplayName("🔴 SELF 无用户：deniesAll=true（未登录时看自己的东西 = 什么也看不到）")
+        @DisplayName("SELF 无用户：deniesAll=true（未登录时看自己的东西 = 什么也看不到）")
         void shouldDenyAllWhenNoUser() {
             OkrDataScopeFilter f = OkrDataScopeFilter.self(null);
 

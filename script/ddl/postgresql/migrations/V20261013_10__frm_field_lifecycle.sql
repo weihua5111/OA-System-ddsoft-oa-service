@@ -4,7 +4,7 @@
 -- 存在意义（B1 产出目标）：字段有 lifecycle 状态，退役字段可观测、可统计、可复活。
 -- 这是 B5「同名字段关联」的基础 —— 没有状态位就无从判断「这个列是不是已经没人用了」。
 --
--- 设计原则（方案 §6.3）：物理列**永不 DROP**，组件删除只改元数据状态。
+-- 设计原则（方案 §6.3）：物理列永不 DROP，组件删除只改元数据状态。
 -- 这样历史数据不丢：组件删了但列还在，重新拖入同名组件即可复活。
 -- =====================================================================
 
@@ -20,7 +20,7 @@ COMMENT ON COLUMN fe_frm_field_meta.lifecycle IS
 -- 这条语句是给「列存在但历史行是 NULL」的不一致场景兜底）。
 UPDATE fe_frm_field_meta SET lifecycle = 'ACTIVE' WHERE lifecycle IS NULL OR lifecycle = '';
 
--- 🔴 不要加 CHECK 约束约束枚举值。
+-- 不要加 CHECK 约束约束枚举值。
 --   枚举是 Java 侧 FieldLifecycle 的镜像，未来加第四个状态时，
 --   一条 ALTER TABLE ... DROP CONSTRAINT 比排查「插不进去」便宜得多。
 --   fromCode 已对非法值降级为 ACTIVE，读侧不会因此崩。

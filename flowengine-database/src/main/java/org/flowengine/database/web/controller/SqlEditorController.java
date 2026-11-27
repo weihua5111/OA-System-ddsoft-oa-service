@@ -189,7 +189,7 @@ public class SqlEditorController {
     /**
      * 分页执行查询【20261013-chenweihua 新增，前端分页表格专用】
      *
-     * <p>🔴 与 {@code /query} 的区别：{@code /query} 会被兼容层夹成单页，
+     * <p>与 {@code /query} 的区别：{@code /query} 会被兼容层夹成单页，
      * 而本端点让前端能真正翻页 —— 大结果集不会再一次性返回。</p>
      *
      * <p>返回体中 {@code truncated=true} 表示结果已被 50000 行硬上限截断，
@@ -319,7 +319,7 @@ public class SqlEditorController {
     /**
      * 20261013-chenweihua: 取真实来源 IP。
      *
-     * <p>🔴 此前这个方法<b>名不副实</b>：方法名叫 {@code getClientIp}，
+     * <p>此前这个方法<b>名不副实</b>：方法名叫 {@code getClientIp}，
      * 实际返回的是 {@code StpUtil.getTokenValue()} —— 把<b>登录令牌</b>
      * 写进了 sys_sql_execute_log.ip_address。两个后果：</p>
      * <ol>

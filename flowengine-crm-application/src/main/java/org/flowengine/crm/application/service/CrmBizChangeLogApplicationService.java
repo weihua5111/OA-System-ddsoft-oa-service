@@ -139,7 +139,7 @@ public class CrmBizChangeLogApplicationService {
             return;
         }
         try {
-            // 20261102-chenweihua（BP-12）：操作人必须**先**补齐再组装 log ——
+            // 20261102-chenweihua（BP-12）：操作人必须先补齐再组装 log ——
             // 组装完再补 cmd 就晚了，log 里的 operator_id / operator_name 会一直是 null
             // （页面上的「操作人员」列空着，看起来像没人改过）。
             fillOperator(cmd);

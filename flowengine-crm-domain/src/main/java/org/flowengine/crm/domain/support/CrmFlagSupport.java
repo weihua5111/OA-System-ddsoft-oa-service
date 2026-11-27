@@ -5,7 +5,7 @@ package org.flowengine.crm.domain.support;
  *
  * 20261026-chenweihua：接口层对外一律用 boolean（契约「标志位 JSON 一律 boolean」），
  * 库里存的是 char(1) 的 '0' / '1'，中间这层换算必须集中在一个地方 ——
- * 各处各写一遍 `value ? "1" : "0"` 迟早有一处写成 `value ? "0" : "1"`，
+ * 各处各写一遍 value ? "1" : "0" 迟早有一处写成 value ? "0" : "1"，
  * 症状是「重点客户」筛选返回 0 行，但没有任何报错。
  */
 public final class CrmFlagSupport {

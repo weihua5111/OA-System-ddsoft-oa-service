@@ -60,7 +60,7 @@ public class FrmFieldMetaPO {
      * <p>ACTIVE=生效中；RETIRED=设计器已删该组件但物理列保留（历史数据仍在）；
      * DISABLED=人工停用，不参与展示与校验。</p>
      *
-     * <p>🔴 这里存 String 而不是 {@code FieldLifecycle} 枚举，理由与
+     * <p>这里存 String 而不是 {@code FieldLifecycle} 枚举，理由与
      * {@code PhysicalTableStatus.fromCode} 相同：DB 里出现未知值时，
      * MP 的默认 EnumTypeHandler 会抛异常，把「一条观测字段坏了」
      * 升级成「整个列表接口 500」。枚举在读侧显式反解，非法值降级为 ACTIVE。</p>

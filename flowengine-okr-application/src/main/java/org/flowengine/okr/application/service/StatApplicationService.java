@@ -218,7 +218,7 @@ public class StatApplicationService {
         List<Long> krIds = krs.stream().map(FeOkrKeyResult::getId).toList();
 
         // 每个 KR 取其「最新一次」打卡。
-        // 20261110-chenweihua（审计 B9）：判据从 `weekOf(c) > weekOf(exist)` 换成 BY_SUBMIT_ASC ——
+        // 20261110-chenweihua（审计 B9）：判据从 weekOf(c) > weekOf(exist) 换成 BY_SUBMIT_ASC ——
         // 只比周次时，同一周内的多条日打卡会被当成等价，先遍历到的那条胜出，
         // 而 selectByKeyResultIds 是升序返回的，于是「最新」实际取成了本周<b>最早</b>那条，
         // 质量看板的信心度分布整体滞后到周一。
@@ -239,7 +239,7 @@ public class StatApplicationService {
             confidences.add(latest == null ? null : latest.getConfidence());
         }
 
-        // 阻塞数只统计在可见 KR 上的。⚠️ 不能直接 selectOpenByCycle(cycleId, deptId)：
+        // 阻塞数只统计在可见 KR 上的。不能直接 selectOpenByCycle(cycleId, deptId)：
         // 那个查询没有任何数据权限约束，前端不传 deptId 时会把全公司的遗留阻塞数
         // 混进来，而信心度分布又是按可见 KR 算的——两个数字口径不一致，
         // 看板上会呈现「信心度样本 3 条、未了结阻塞 47 个」这种自相矛盾的组合。

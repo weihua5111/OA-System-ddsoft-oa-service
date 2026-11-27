@@ -30,15 +30,15 @@ import java.util.Map;
  * {@code /database/object/table/create}，此前<b>后端完全没有这个端点</b> ——
  * 也就是说「改表能力」在改造前是零。</p>
  *
- * <h2>🔴 权限注解必须内联字面量（《规范》§5.8）</h2>
+ * <h2>权限注解必须内联字面量（《规范》§5.8）</h2>
  * <pre>
- * ✅ 正确：@SaCheckPermission("database:object:add")
- * ❌ 错误：@SaCheckPermission(value = OBJECT_PERMS, mode = SaMode.OR)
+ * 正确：@SaCheckPermission("database:object:add")
+ * 错误：@SaCheckPermission(value = OBJECT_PERMS, mode = SaMode.OR)
  * </pre>
  * <p>数组初始化<b>不是</b>编译期常量表达式（只有基本类型与 String 是），
  * 抽成 {@code String[]} 常量会编译失败。</p>
  *
- * <h2>🔴 危险操作的 confirm 参数是<b>服务端强制</b>的（F6.5）</h2>
+ * <h2>危险操作的 confirm 参数是<b>服务端强制</b>的（F6.5）</h2>
  * <p>删表 / 删列 / truncate 三类不可逆操作必须显式传 {@code confirm=true}。
  * 前端弹窗可以被绕过（改代码、换客户端、发 curl），所以不能只靠前端。</p>
  *
@@ -69,7 +69,7 @@ public class TableObjectController {
     /**
      * 改表结构（新增/修改列、重命名表注释、增删索引与外键）。
      *
-     * <p>⚠️ 语义：只处理「新增或修改」列，<b>不删除</b>未列出的列 ——
+     * <p>语义：只处理「新增或修改」列，<b>不删除</b>未列出的列 ——
      * 删列不可逆，必须走独立的 {@code /column/{table}/{column}} 接口。</p>
      */
     @SaCheckPermission("database:object:edit")
@@ -84,7 +84,7 @@ public class TableObjectController {
     /**
      * 删表（需 confirm=true）。
      *
-     * <p>🔴 表内有数据时会被拒绝，避免「以为只是清理结构」却丢了全部数据。</p>
+     * <p>表内有数据时会被拒绝，避免「以为只是清理结构」却丢了全部数据。</p>
      */
     @SaCheckPermission("database:object:remove")
     @DeleteMapping("/table/{name}")
@@ -225,7 +225,7 @@ public class TableObjectController {
     /**
      * 保护规则自查接口（供前端禁用按钮 + 联调验证）。
      *
-     * <p>⚠️ 这只是给前端的<b>提示</b>，真正的强制在服务端
+     * <p>这只是给前端的<b>提示</b>，真正的强制在服务端
      * （{@code TableObjectServiceImpl} 每个方法的第一行）。
      * 前端禁用的是体验，服务端拦的是安全，两者不能互相替代。</p>
      */

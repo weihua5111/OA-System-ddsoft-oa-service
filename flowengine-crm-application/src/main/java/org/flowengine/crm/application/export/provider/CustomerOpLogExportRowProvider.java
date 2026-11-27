@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * 客户操作日志导出取数（BP-10）。
  *
  * <p>20261103-chenweihua：原型《客户详情》的「操作日志」页签有导出按钮。
- * 导出器按**模块**选行源 —— 此前这里挂的是 customer 模块，
+ * 导出器按模块选行源 —— 此前这里挂的是 customer 模块，
  * 导出来的是客户而不是操作日志，列 key（changeType / oldValue…）在客户实体上不存在，
  * 导出文件会是一堆空列。所以单开一个模块「customerOpLog」。
  *

@@ -6,7 +6,7 @@ import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import java.util.Map;
 
 /**
- * ✅ 20261002-陈伟华：文件物理存在性判定公共工具。
+ * 20261002-陈伟华：文件物理存在性判定公共工具。
  * 供 FeFileQueryService / FeFileUserRecordService / FileExistsCheckTask /
  * FeFileIntegrityService 等列表查询与扫描任务共用，
  * 统一 filePath/fileHref 到物理文件的解析规则。
@@ -34,7 +34,7 @@ public final class FileExistsUtils {
     }
 
     /**
-     * ✅ 20261002-陈伟华：解析文件物理绝对路径（下载/存在性判定统一收口）。
+     * 20261002-陈伟华：解析文件物理绝对路径（下载/存在性判定统一收口）。
      * 优先级：filePath 为绝对物理路径时直接采用；为空时按 fileHref 反推：
      * 下载 URL 格式（/fe/file/download/{yearMonth}/{fileName}）按
      * basePath + filemanager/{yearMonth}/{fileName} 映射（与下载控制器一致）；

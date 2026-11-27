@@ -424,7 +424,7 @@ public class CrmStatApplicationService {
         for (CrmRankVO vo : byOwner.values()) {
             vo.setSignInCount(0);
         }
-        // 只往**已经在排行里的人**身上加，不新建行 —— 打卡表没有可靠姓名，
+        // 只往已经在排行里的人身上加，不新建行 —— 打卡表没有可靠姓名，
         // 凭空造一行会出现「有打卡但查无此人」的无名行。
         for (CrmOwnerAmountStat stat : statRepository.selectOwnerCheckinCounts(window.start(), window.end())) {
             CrmRankVO vo = byOwner.get(stat.getOwnerId());
@@ -650,13 +650,13 @@ public class CrmStatApplicationService {
      *   <li>流失率 = 当月流失客户数 ÷ 截至当月累计客户数。</li>
      * </ul>
      *
-     * <p><b>首次成交怎么判</b>：把该范围内**所有**已审批订单按客户分组、按日期排序，
+     * <p><b>首次成交怎么判</b>：把该范围内所有已审批订单按客户分组、按日期排序，
      * 客户的第一笔算首次成交，其余算续约 ——
      * 「哪个订单是某客户的第一笔」是跨行判断，放进 SQL 要写嵌套子查询，
      * 在这里只是一次排序。
      *
      * <p><b>范围口径</b>：部门 / 人员过滤落在订单上，
-     * 所以「首次」是**相对当前筛选范围**而言的（同一客户换一个归属人再看，
+     * 所以「首次」是相对当前筛选范围而言的（同一客户换一个归属人再看，
      * 首次成交的月份可能不同）——这是范围口径本身的性质，不是 bug。
      *
      * <p><b>流失时间</b>：只用客户上的 lost_time（状态变成已流失那一刻写入），
@@ -836,7 +836,7 @@ public class CrmStatApplicationService {
                 String key = String.format("%04d-%02d", year, month);
                 // 20261031-chenweihua（BP-13）：当月没有数据按 0 算，不按 null 算。
                 // 「这个月一笔成交都没有」是明确的 0，不是「算不出来」——
-                // 算不出来的是**基数**（去年同期 / 上一周期）为 0，那才是 null。
+                // 算不出来的是基数（去年同期 / 上一周期）为 0，那才是 null。
                 // 两者混为一谈的话，「从 100 掉到 0」会显示成空值，看不出是暴跌还是没数据。
                 BigDecimal current = series.getOrDefault(key, BigDecimal.ZERO);
                 BigDecimal base;

@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS fe_frm_table_sync_status (
     created_time    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_time    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    -- 🔴 必须 varchar(20)，不能 bigint。
+    -- 必须 varchar(20)，不能 bigint。
     --   与 V20261013__frm_tenant_id_varchar.sql 同批修正：全库 700+ 表统一
     --   varchar(20) DEFAULT '000000'，若此处写 bigint，任何走 MyBatis-Plus
     --   租户拦截器的查询都会抛 invalid input syntax for type bigint。
@@ -57,7 +57,7 @@ COMMENT ON COLUMN fe_frm_table_sync_status.error_message
 COMMENT ON COLUMN fe_frm_table_sync_status.tenant_id
     IS 'varchar(20) 对齐全库约定,禁止改为 bigint';
 
--- ⚠️ 主键不用 bigserial/sequence：
+-- 主键不用 bigserial/sequence：
 --   应用层用 MyBatis-Plus ASSIGN_ID（雪花）提供主键。
 --   序列在多实例部署下会产生争用，且与 PO 的 IdType 不一致
 --   （参见 fe_frm_ddl_log 的历史教训：id 是 bigserial 但 PO 用 ASSIGN_ID）。

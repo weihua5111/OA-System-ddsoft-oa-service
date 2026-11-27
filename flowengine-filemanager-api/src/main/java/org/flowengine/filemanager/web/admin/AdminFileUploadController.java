@@ -212,7 +212,7 @@ public class AdminFileUploadController {
                 return;
             }
 
-            // ✅ R2-C 审计 C-03：按 fileHref 预览前校验归属/授权（所有者 / 显式授权 / 有效分享），
+            // R2-C 审计 C-03：按 fileHref 预览前校验归属/授权（所有者 / 显式授权 / 有效分享），
             // 杜绝拿到他人 fileHref 即可在线预览原文
             String userId = LoginHelper.getUserIdStr();
             if (!authShareService.canDownload(fileRecord.getId(), userId)) {

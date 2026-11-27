@@ -224,7 +224,7 @@ public class ServletUtils extends JakartaServletUtil {
             response.setCharacterEncoding(StandardCharsets.UTF_8.toString());
             response.getWriter().print(string);
         } catch (IOException e) {
-            // ⚠️ 安全：使用日志记录异常，避免敏感堆栈信息输出到控制台
+            // 安全：使用日志记录异常，避免敏感堆栈信息输出到控制台
             log.error("渲染响应字符串失败", e);
         }
     }

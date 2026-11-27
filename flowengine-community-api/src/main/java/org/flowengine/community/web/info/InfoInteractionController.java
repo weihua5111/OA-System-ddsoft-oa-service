@@ -30,7 +30,7 @@ public class InfoInteractionController {
     }
 
     /**
-     * ✅ R2-C 审计 C-21：发布公告为管理操作。
+     * R2-C 审计 C-21：发布公告为管理操作。
      * 模块内无已注册的 info:notice:* 权限点，沿用 LoginHelper 管理员判定口径。
      */
     private boolean isAdminOperator() {

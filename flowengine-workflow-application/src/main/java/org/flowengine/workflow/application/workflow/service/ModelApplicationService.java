@@ -490,9 +490,9 @@ public class ModelApplicationService {
 
         // 20261102-bug-fix：新建模型必须显式标记「最新版本行」，否则流程定义列表刷新后看不到刚建的业务。
         // 为什么不能指望数据库列默认值：
-        //   1) fe_wf_model.latest_version 是 `NOT NULL DEFAULT false`，而草稿列表两处查询
+        //   1) fe_wf_model.latest_version 是 NOT NULL DEFAULT false，而草稿列表两处查询
         //      （WorkflowModelMapper.xml 的 selectDraftModelsPage / countDraftModels）谓词是
-        //      `latest_version IS NULL OR latest_version = TRUE`，ProcessDefinitionApplicationService
+        //      latest_version IS NULL OR latest_version = TRUE，ProcessDefinitionApplicationService
         //      的 buildDrafts 还有同规则的内存二次过滤 —— false 的行会被两处同时排除；
         //      新建的流程又还没部署到 Flowable，所以已发布列表（/published）也不含它，
         //      结果两个数据源都查不到，表现为「提示创建成功、列表却是空的」。
@@ -559,7 +559,7 @@ public class ModelApplicationService {
 
         // 20261017-chenweihua：补记操作人与操作时间。
         // 为什么必须显式赋值、不能指望自动填充：InjectionMetaObjectHandler 的
-        // insertFill/updateFill 都以 `instanceof BaseEntity` 为前提，而 WorkflowModelPO
+        // insertFill/updateFill 都以 instanceof BaseEntity 为前提，而 WorkflowModelPO
         // 是普通 PO、不继承 BaseEntity（见 WorkflowModelPO:18），填充器对这张表整体不生效；
         // PO 上 updateBy/updateTime 也没有 @TableField(fill=...)，而 MP 默认的
         // FieldStrategy.NOT_NULL 会把 null 字段从 UPDATE 语句里直接跳过。

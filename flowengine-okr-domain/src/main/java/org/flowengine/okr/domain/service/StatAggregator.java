@@ -165,7 +165,7 @@ public final class StatAggregator {
     /**
      * 按 key 累加，供 Service 层拼装分组统计。
      *
-     * <p>key 为 null 直接忽略：产生 null 键会让后续 `map.get(null)` 与遍历都变得难以推理，
+     * <p>key 为 null 直接忽略：产生 null 键会让后续 map.get(null) 与遍历都变得难以推理，
      * 而「没有归属」这个事实在调用方本来就有专门的分支处理。
      *
      * @param target 累加目标

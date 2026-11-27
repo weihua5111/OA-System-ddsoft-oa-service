@@ -34,7 +34,7 @@ import java.util.Map;
  *       1000 万行的 CSV 有几百 MB，全量读会 OOM。</li>
  *   <li><b>逐行校验 + 失败报告</b>：坏行不能中断整批，也不能静默跳过 ——
  *       用户必须拿到「第几行、哪个字段、为什么错」。</li>
- *   <li><b>🔴 绝不静默丢数据</b>：成功行数 + 失败行数必须等于总行数，
+ *   <li><b>绝不静默丢数据</b>：成功行数 + 失败行数必须等于总行数，
  *       对不上就报错。对不上意味着有行既没导入也没进失败报告，
  *       那是最糟的情况：用户以为导完了，实际上少了一部分。</li>
  * </ol>
@@ -62,14 +62,14 @@ public class CsvImportService {
     /**
      * 20261013-chenweihua: 导入结果。
      *
-     * <p>🔴 {@code success + failed == totalRows} 是硬约束，
+     * <p>{@code success + failed == totalRows} 是硬约束，
      * 由 {@link #importCsv} 断言。</p>
      */
     public record ImportResult(int totalRows, int successRows, int failedRows,
                                List<RowError> errors, long elapsedMs) {
 
         /**
-         * 🔴 校验「成功 + 失败 == 总数」。
+         * 校验「成功 + 失败 == 总数」。
          *
          * <p>对不上说明有行被静默吞掉了 —— 那比导入失败更危险，
          * 因为用户会以为全部导入成功。</p>
@@ -77,7 +77,7 @@ public class CsvImportService {
         public void assertConsistent() {
             if (successRows + failedRows != totalRows) {
                 throw new IllegalStateException(
-                        "🔴 导入结果不自洽：总数 " + totalRows
+                        "导入结果不自洽：总数 " + totalRows
                                 + " ≠ 成功 " + successRows + " + 失败 " + failedRows
                                 + "。有数据行被静默丢弃，本次导入结果不可信。");
             }
@@ -124,7 +124,7 @@ public class CsvImportService {
             if (headerLine == null) {
                 throw new ServiceException("CSV 文件为空（连表头都没有）");
             }
-            // 🔴 去 BOM：Excel 导出的 UTF-8 CSV 带 BOM，
+            // 去 BOM：Excel 导出的 UTF-8 CSV 带 BOM，
             //    不去掉会让第一列名变成 "﻿id"，后续找不到列而全部失败。
             headerLine = stripBom(headerLine);
             List<String> header = parseCsvLine(headerLine);
@@ -161,7 +161,7 @@ public class CsvImportService {
 
         ImportResult result = new ImportResult(totalRows, successRows, failedRows,
                 errors, System.currentTimeMillis() - start);
-        // 🔴 硬断言：数据对不上就是有行被吞了，必须炸出来而不是报告「成功」
+        // 硬断言：数据对不上就是有行被吞了，必须炸出来而不是报告「成功」
         result.assertConsistent();
 
         log.info("[CSV导入] 操作人={} 表={} 总行={} 成功={} 失败={} 耗时={}ms",
@@ -214,7 +214,7 @@ public class CsvImportService {
     /**
      * 20261013-chenweihua: CSV 行解析（支持带引号字段与字段内逗号）。
      *
-     * <p>🔴 不能用 {@code line.split(",")}：字段里出现逗号（比如备注"a,b"）
+     * <p>不能用 {@code line.split(",")}：字段里出现逗号（比如备注"a,b"）
      * 就会把一行拆成两列，数据错位写入<b>相邻的列</b>——
      * 导入「成功」但数据全错，比直接报错危险得多。</p>
      *

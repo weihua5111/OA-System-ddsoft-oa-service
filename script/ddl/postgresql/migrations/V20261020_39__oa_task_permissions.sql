@@ -12,14 +12,14 @@
 --   新增 oa:task:add、修改 oa:task:edit、删除 oa:task:remove。
 --   本文件只负责把这些权限点登记进 sys_menu 并按角色授权。
 --
--- 🔴 上线顺序（重要）：
+-- 上线顺序（重要）：
 --   必须先执行本脚本、确认角色绑定结果，再发布带 @SaCheckPermission 的代码。
 --   顺序颠倒 = 除超级管理员外所有能进 OA 模块的人发布瞬间 403。
 --
 -- 约定（与 V20261020_34__workflow_datasource_permissions.sql 一致）：
 --   幂等（WHERE NOT EXISTS 按 perms 判重）、事务包裹；
 --   menu_type='F'（纯权限点，不新增侧边栏菜单）；
---   menu_id 取 9975-9978。**不要顺排到 9980**：dev 库实测 9980-9996 已被
+--   menu_id 取 9975-9978。不要顺排到 9980：dev 库实测 9980-9996 已被
 --   carousel / ebook / questionnaire / vote / wiki / file:permission / report
 --   等权限点占用，硬写会直接撞 sys_menu_pk。可用
 --   SELECT menu_id FROM sys_menu WHERE menu_id BETWEEN 9960 AND 9999 ORDER BY menu_id;
@@ -71,7 +71,7 @@ WHERE m.menu_id IN (9975, 9976, 9977, 9978)
 --    但在已正常初始化菜单的环境里代表「项目管理/PMO」这一类角色），
 --    以及路径或组件名含 oa/project 的菜单。锚点之间是 OR 关系。
 --
---    这里刻意**不下推写权限**：createStage / updateStage / deleteStage 属于
+--    这里刻意不下推写权限：createStage / updateStage / deleteStage 属于
 --    项目结构变更，只有项目管理角色才该拿到。普通成员的任务读写如果后续
 --    需要放开，请单独在页面上按角色授权，不要在这里全量下发。
 -- ----------------------------------------------------------------------------

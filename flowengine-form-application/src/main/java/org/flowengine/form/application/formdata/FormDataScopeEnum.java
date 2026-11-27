@@ -3,7 +3,7 @@ package org.flowengine.form.application.formdata;
 /**
  * 20261013-chenweihua: 表单数据的数据权限档位
  *
- * <p>🔴 <b>功能权限 ≠ 数据权限</b>：{@code @SaCheckPermission} 只回答「能否调用这个接口」，
+ * <p><b>功能权限 ≠ 数据权限</b>：{@code @SaCheckPermission} 只回答「能否调用这个接口」，
  * 不回答「能看到哪些行」。本枚举管的是后者。</p>
  *
  * @author chenweihua
