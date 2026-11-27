@@ -38,22 +38,21 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
         if (sessions.isEmpty()) return new ArrayList<>();
 
         Map<String, String> targetIdToQueryId = new HashMap<>();
-        List<String> queryUserIds = sessions.stream()
-            .filter(s -> "friend".equals(s.getType()))
-            .map(ImChatSession::getToUserId)
-            .filter(id -> id != null && !id.isBlank())
-            .peek(id -> {
-                String resolved = resolveSysUserId(id);
-                if (resolved != null) {
-                    targetIdToQueryId.put(id, resolved);
-                }
-            })
-            .map(this::resolveSysUserId)
-            .filter(id -> id != null && !id.isBlank())
-            .distinct()
-            .toList();
-
-        Map<String, String[]> userInfoMap = queryUserInfoMapByIds(queryUserIds);
+        // 20261128-chenweihua：原来这段用 peek + map 对同一个 toUserId 连调两次 resolveSysUserId，
+        // 且每次调用都要现编译一次正则（会话多时是纯浪费）；改为一次解析、LinkedHashSet 去重。
+        // 用 LinkedHashSet 而不是 HashSet：保持「先出现的会话先出现」的顺序，
+        // 拼出来的 IN 参数顺序与改造前一致，便于排查 SQL 时对照。
+        java.util.Set<String> queryUserIdSet = new java.util.LinkedHashSet<>();
+        for (ImChatSession s : sessions) {
+            if (!"friend".equals(s.getType())) continue;
+            String targetId = s.getToUserId();
+            if (targetId == null || targetId.isBlank()) continue;
+            String resolved = resolveSysUserId(targetId);
+            if (resolved == null || resolved.isBlank()) continue;
+            targetIdToQueryId.putIfAbsent(targetId, resolved);
+            queryUserIdSet.add(resolved);
+        }
+        Map<String, String[]> userInfoMap = queryUserInfoMapByIds(new ArrayList<>(queryUserIdSet));
 
         // 群会话的标题/头像在 im_session 里只是建会话时写的一次性快照（历史实现写成「群聊+群ID」占位），
         // 群改名后不会自己更新；所以与单聊同理，读取时按 group_id 现取 im_group 的真实名称。
@@ -301,8 +300,20 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
         }
     }
 
+    /**
+     * 20261128-chenweihua：会话列表按会话数循环调用 resolveSysUserId，
+     * 原来每次都 Pattern.compile 一遍；抽成常量只编译一次。
+     */
+    private static final java.util.regex.Pattern DIGITS_PATTERN = java.util.regex.Pattern.compile("(\\d+)");
+
+    /** 纯数字判断：原来用 value.matches("\\d+")，该方法每次调用都会编译一次正则；改为逐字符判断。 */
     private boolean isNumeric(String value) {
-        return value != null && value.matches("\\d+");
+        if (value == null || value.isEmpty()) return false;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c < '0' || c > '9') return false;
+        }
+        return true;
     }
 
     private String resolveSysUserId(String rawTargetId) {
@@ -321,7 +332,7 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
                 }
             }
         }
-        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(\\d+)").matcher(trimmed);
+        java.util.regex.Matcher matcher = DIGITS_PATTERN.matcher(trimmed);
         String lastNumericPart = null;
         while (matcher.find()) {
             lastNumericPart = matcher.group(1);
