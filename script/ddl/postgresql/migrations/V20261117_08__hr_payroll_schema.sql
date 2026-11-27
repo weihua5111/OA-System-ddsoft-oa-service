@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261117_08 人事管理 · 薪酬福利域 schema（20261117-chenweihua）
 --
--- 依据文档：D:\dev\oa-service\.superpowers\sdd\20261117-人事管理模块-后端实施计划\b2-t1-brief.md
+-- 依据文档：b2-t1 需求说明
 --   字段真源：D:\dev\oa-web\src\types\api\hr\payroll.ts（9 接口逐字段，契约冻结不得增删改名）
 --   + 种子 D:\dev\oa-web\src\views\hr\demo\seed-payroll.ts（枚举/单位/边界口径）
 --   + 需求规格 §4.3/§5（FR-PAY-01~09）。
@@ -27,14 +27,14 @@
 --   日期 effectDate 'yyyy-MM-dd' → date；时刻 paidTime/receiptTime 'yyyy-MM-dd HH:mm:ss' → timestamp
 --   （DTO 空串 '' 出参由应用层与 null 互映射，照 B1 可空时刻列口径）。
 --
--- 契约映射与简报措辞差异（照 B1「不臆造字段」纪律，以冻结 DTO 为准）：
+-- 契约映射与需求说明措辞差异（照 B1「不臆造字段」纪律，以冻结 DTO 为准）：
 --   1. HrSocialScheme 嵌套比率对象 pension/medical/unemployment/injury/maternity/housingFund
 --      {unit, personal} 拍平为 *_unit / *_personal 列（injury/maternity 仅 unit），COMMENT 注明；
---   2. 简报「detail 签收字段 sign_time/sign_status」在冻结 DTO 中实为 receipt:boolean +
+--   2. 需求说明「detail 签收字段 sign_time/sign_status」在冻结 DTO 中实为 receipt:boolean +
 --      receiptTime:string → 落 receipt + receipt_time，不建 DTO 不存在的 sign_* 列；
---   3. 简报「profile_version 链 parent_id 索引」：HrSalaryProfileVersion 无 parentId，
+--   3. 需求说明「profile_version 链 parent_id 索引」：HrSalaryProfileVersion 无 parentId，
 --      版本链以 (profile_id, effect_date) 复合索引承接（照 B1 group_id 先例不臆造列）；
---   4. voucher 为需求规格 FR-PAY-08「发放登记（发放日期/凭证附件）」后端字段（简报明列），
+--   4. voucher 为需求规格 FR-PAY-08「发放登记（发放日期/凭证附件）」后端字段（需求说明明列），
 --      DTO 不含 → text JSON 附件列，出参契约不因此扩字段。
 --
 -- 本脚本 9 表：hr_salary_structure / hr_salary_item / hr_salary_profile /
@@ -305,7 +305,7 @@ COMMENT ON COLUMN hr_payroll_run.scope_dept_ids IS '核算范围 sys_dept.dept_i
 COMMENT ON COLUMN hr_payroll_run.status IS '状态机（契约 HrPayrollRunStatus 逐字）：draft 草稿 / calculated 已核算 / approved 已审批（预留）/ paid 已发放 / archived 已归档';
 COMMENT ON COLUMN hr_payroll_run.process_instance_id IS '审批流程实例 id（契约 processInstanceId；审批预留，对接 Flowable 前恒空，DTO 空串与 null 应用层互映射）';
 COMMENT ON COLUMN hr_payroll_run.paid_time IS '发放时刻 yyyy-MM-dd HH:mm:ss（契约 paidTime；未发放 DTO 为空串，落 null 应用层互映射）';
-COMMENT ON COLUMN hr_payroll_run.voucher IS '发放凭证附件 JSON 文本 [{name, url}]（需求规格 FR-PAY-08 发放登记凭证附件，简报明列后端字段；冻结 DTO 不含，出参契约不扩字段）';
+COMMENT ON COLUMN hr_payroll_run.voucher IS '发放凭证附件 JSON 文本 [{name, url}]（需求规格 FR-PAY-08 发放登记凭证附件，需求说明明列后端字段；冻结 DTO 不含，出参契约不扩字段）';
 COMMENT ON COLUMN hr_payroll_run.create_by IS '创建人登录账号（契约 HrPayrollRun.createBy 落公共列）';
 COMMENT ON COLUMN hr_payroll_run.create_time IS '创建时刻（契约 HrPayrollRun.createTime 落公共列）';
 
@@ -352,8 +352,8 @@ COMMENT ON COLUMN hr_payroll_detail.other_deduction IS '其他扣款（元；奖
 COMMENT ON COLUMN hr_payroll_detail.net IS '实发（元；=gross-social_personal-housing_fund_personal-tax-other_deduction）';
 COMMENT ON COLUMN hr_payroll_detail.tax_process IS '计税过程 JSON 整块文本（契约 taxProcess：cumulativeIncome/cumulativeDeduction/cumulativeTaxable/rate/quickDeduction/cumulativeTax/prepaid），逐人留痕可展开';
 COMMENT ON COLUMN hr_payroll_detail.items IS '薪资项快照 JSON 整块文本（契约 items [{name, amount, source}]；扣款项以负数入 items，Σitems=应发-社保公积金-个税）';
-COMMENT ON COLUMN hr_payroll_detail.receipt IS '工资条是否签收（契约 receipt:boolean；简报措辞 sign_status 以冻结 DTO 为准落本列）';
-COMMENT ON COLUMN hr_payroll_detail.receipt_time IS '签收时刻 yyyy-MM-dd HH:mm:ss（契约 receiptTime；简报措辞 sign_time 以冻结 DTO 为准落本列；未签收 DTO 空串落 null 应用层互映射）';
+COMMENT ON COLUMN hr_payroll_detail.receipt IS '工资条是否签收（契约 receipt:boolean；需求说明措辞 sign_status 以冻结 DTO 为准落本列）';
+COMMENT ON COLUMN hr_payroll_detail.receipt_time IS '签收时刻 yyyy-MM-dd HH:mm:ss（契约 receiptTime；需求说明措辞 sign_time 以冻结 DTO 为准落本列；未签收 DTO 空串落 null 应用层互映射）';
 
 CREATE UNIQUE INDEX IF NOT EXISTS uk_hr_payroll_detail ON hr_payroll_detail (run_id, user_id) WHERE del_flag = '0';
 CREATE INDEX IF NOT EXISTS idx_hr_payroll_detail_user ON hr_payroll_detail (user_id) WHERE del_flag = '0';

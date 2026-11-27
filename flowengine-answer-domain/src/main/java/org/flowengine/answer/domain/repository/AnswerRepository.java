@@ -18,6 +18,9 @@ public interface AnswerRepository {
 
     int updateContent(QaAnswer a);
 
+    /** 同题同作者的有效回答数（一人一答守卫，防重复发布刷积分） */
+    long countByQuestionAndAuthor(Long questionId, Long authorId);
+
     int softDeleteById(Long id);
 
     /** 问题删除级联软删其全部回答 */

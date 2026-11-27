@@ -1,9 +1,9 @@
 package org.flowengine.answer.api.web;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.answer.application.dto.CategoryVO;
+import org.flowengine.answer.application.dto.TagVO;
 import org.flowengine.answer.application.service.MetaApplicationService;
-import org.flowengine.answer.domain.entity.QaCategory;
-import org.flowengine.answer.domain.entity.QaTag;
 import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,13 +28,13 @@ public class MetaController {
 
     /** 启用分类（发布问题下拉，sort 升序） */
     @GetMapping("/category/list")
-    public R<List<QaCategory>> listCategories() {
+    public R<List<CategoryVO>> listCategories() {
         return R.ok(metaApplicationService.enabledCategories());
     }
 
     /** 热门标签（use_count 降序前 20） */
     @GetMapping("/tag/hot")
-    public R<List<QaTag>> hotTags() {
+    public R<List<TagVO>> hotTags() {
         return R.ok(metaApplicationService.hotTags());
     }
 }

@@ -19,8 +19,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -28,7 +32,7 @@ import static org.mockito.Mockito.when;
 /**
  * 积分发放/扣减转移侧单测（问答悬赏重构 T5）。
  * <p>
- * 关键口径：revokeSettle 允许把余额扣成负数（转移策略，设计书 §4.4 用户拍板），
+ * 关键口径：revokeSettle 允许把余额扣成负数（转移策略，设计书 §4.4 已确认），
  * 流水 delta 为负且 bizType=QA_REVOKE；grantReward 流水 delta 为正；
  * amount&lt;=0 两方法均直接返回 true 且不触库。
  * <p>
@@ -116,6 +120,35 @@ class PointsServiceRevokeTest {
         assertEquals(130, rec.getAfterPoints());
         assertEquals(100, rec.getBeforePoints());
         assertEquals("李四", rec.getCreateBy());
+    }
+
+    @Test
+    @DisplayName("refundReward 解冻回可用（settleFrozen），流水 delta=0 且 bizType=REWARD_REFUND")
+    void refundUnfreezesBackToAvailable() {
+        when(pointsAccountMapper.settleFrozen(1L, 20)).thenReturn(1);
+        when(pointsAccountMapper.selectOne(wrapperAny())).thenReturn(account(100));
+
+        boolean ok = service.refundReward(1L, 300L, 20, "张三");
+
+        assertTrue(ok);
+        verify(pointsAccountMapper).settleFrozen(1L, 20);
+        verify(pointsAccountMapper, never()).debitFromFrozen(anyLong(), anyInt());
+        ArgumentCaptor<PointsRecordPO> captor = ArgumentCaptor.forClass(PointsRecordPO.class);
+        verify(pointsRecordMapper).insert(captor.capture());
+        PointsRecordPO rec = captor.getValue();
+        assertEquals("REWARD_REFUND", rec.getBizType());
+        assertEquals(300L, rec.getRefId());
+        assertEquals(0, rec.getDelta());
+        assertEquals(100, rec.getAfterPoints());
+    }
+
+    @Test
+    @DisplayName("refundReward frozen 不足（settleFrozen 影响 0 行）返回 false 且不写流水")
+    void refundReturnsFalseWhenFrozenInsufficient() {
+        when(pointsAccountMapper.settleFrozen(1L, 20)).thenReturn(0);
+
+        assertFalse(service.refundReward(1L, 300L, 20, "张三"));
+        verifyNoInteractions(pointsRecordMapper);
     }
 
     @Test

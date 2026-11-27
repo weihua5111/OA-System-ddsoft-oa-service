@@ -35,9 +35,9 @@ import java.util.Set;
  * 20261126-chenweihua：只注入 Repository 端口 + UserService/NoticeSender，
  * 不出现任何 *Mapper（ArchUnit R4）；事务注解只放本层 public 写方法；通知走 NoticeSender afterCommit。
  *
- * <p>规则（brief 逐字）：targetType 白名单 question/answer；content 非空≤1000；
+ * <p>规则（需求说明逐字）：targetType 白名单 question/answer；content 非空≤1000；
  * 目标存在且未关闭——question closed 禁评，answer 所属问题 closed 也禁评；
- * replyToId 可空（存在性校验）；自评论不发通知；删除仅作者或管理员。
+ * replyToId 可空（存在且 targetType/targetId 必须与当前目标一致）；自评论不发通知；删除仅作者或管理员。
  * pageComments 批量 authorName + replyTo 姓名（被回复评论一次 selectByIds 回查、
  * 姓名一次 selectListByIds），禁 N+1。
  */
@@ -105,8 +105,13 @@ public class CommentApplicationService {
         Long replyToId = null;
         if (StringUtils.hasText(cmd.getReplyToId())) {
             replyToId = parseId(cmd.getReplyToId(), "回复评论ID");
-            if (commentRepository.selectById(replyToId) == null) {
+            QaComment reply = commentRepository.selectById(replyToId);
+            if (reply == null) {
                 throw new ServiceException("回复的评论不存在或已删除");
+            }
+            // 只能回复同一目标下的评论：跨目标引用会让评论树挂到错误的帖子/回答下
+            if (!targetType.equals(reply.getTargetType()) || !targetId.equals(reply.getTargetId())) {
+                throw new ServiceException("只能回复同一目标下的评论");
             }
         }
 
@@ -194,7 +199,7 @@ public class CommentApplicationService {
 
     // ==================== 删除 ====================
 
-    /** 删除评论（软删）：作者本人或管理员（brief 逐字） */
+    /** 删除评论（软删）：作者本人或管理员（需求说明逐字） */
     @Transactional(rollbackFor = Exception.class)
     public void deleteComment(Long id, Long userId, boolean isAdmin) {
         if (id == null) {

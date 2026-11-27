@@ -114,12 +114,16 @@ public class PointsService {
     }
 
     /**
-     * 关闭/超时未采纳 → 退还冻结积分
+     * 关闭/超时/删除问题 → 退还冻结积分（frozen → available，total 不变）。
+     *
+     * <p>20261127-chenweihua：退还必须用 settleFrozen；此前误用 debitFromFrozen（frozen 与 total 同减）
+     * 会把冻结积分销毁而可用余额不回升，E2E 实测 total 随退还下降 20 积分。
+     * 影响 0 行即 frozen 不足，返回 false 由调用方决定回滚。
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean refundReward(Long askerUserId, Long questionId, int amount, String userName) {
         if (amount <= 0) return true;
-        int affected = pointsAccountMapper.debitFromFrozen(askerUserId, amount);
+        int affected = pointsAccountMapper.settleFrozen(askerUserId, amount);
         if (affected == 0) return false;
         PointsAccountPO after = pointsAccountMapper.selectOne(
                 new LambdaQueryWrapper<PointsAccountPO>().eq(PointsAccountPO::getUserId, askerUserId));
@@ -149,7 +153,7 @@ public class PointsService {
     /**
      * 采纳更换扣回已结算悬赏（转移策略，允许扣成负数，无余额充足守卫）：
      *  1. 确保账户存在
-     *  2. total - amount, available - amount（可为负，设计书 §4.4 用户拍板）
+     *  2. total - amount, available - amount（可为负，设计书 §4.4 已确认）
      *  3. 写 QA_REVOKE 流水（负 delta）
      * 20261126-chenweihua
      */

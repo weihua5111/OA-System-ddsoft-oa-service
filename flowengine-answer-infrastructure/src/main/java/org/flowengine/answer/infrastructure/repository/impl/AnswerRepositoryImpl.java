@@ -65,6 +65,16 @@ public class AnswerRepositoryImpl implements AnswerRepository {
     }
 
     @Override
+    public long countByQuestionAndAuthor(Long questionId, Long authorId) {
+        LambdaQueryWrapper<QaAnswerPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(QaAnswerPO::getQuestionId, questionId)
+                .eq(QaAnswerPO::getAuthorId, authorId)
+                .eq(QaAnswerPO::getDelFlag, NOT_DELETED);
+        Long total = mapper.selectCount(wrapper);
+        return total == null ? 0L : total;
+    }
+
+    @Override
     public int softDeleteById(Long id) {
         LambdaUpdateWrapper<QaAnswerPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(QaAnswerPO::getId, id)

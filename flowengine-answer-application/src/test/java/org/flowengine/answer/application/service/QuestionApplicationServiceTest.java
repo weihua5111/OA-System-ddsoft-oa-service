@@ -271,6 +271,24 @@ class QuestionApplicationServiceTest {
     }
 
     @Test
+    @DisplayName("publish 入库前清洗富文本：script/onclick 被移除，正文保留")
+    void publishSanitizesContentBeforePersist() {
+        QuestionPublishCmd cmd = publishCmd();
+        cmd.setContent("<p onclick=\"alert(1)\">正常正文<script>alert(2)</script></p>");
+        when(categoryRepository.selectById(2L)).thenReturn(enabledCategory());
+        stubInsertBackfill();
+
+        service.publish(cmd, AUTHOR, "张三");
+
+        ArgumentCaptor<QaQuestion> captor = ArgumentCaptor.forClass(QaQuestion.class);
+        verify(questionRepository).insert(captor.capture());
+        String saved = captor.getValue().getContent();
+        assertFalse(saved.contains("<script"), "script 标签必须被清洗");
+        assertFalse(saved.contains("onclick"), "事件属性必须被清洗");
+        assertTrue(saved.contains("正常正文"), "正常文本必须保留");
+    }
+
+    @Test
     @DisplayName("publish 带悬赏：先落库拿 id 再冻结，updateBounty 写 active")
     void publishWithBountyFreezesAfterInsert() {
         QuestionPublishCmd cmd = publishCmd();
@@ -312,6 +330,12 @@ class QuestionApplicationServiceTest {
         QuestionPublishCmd noCategory = publishCmd();
         noCategory.setCategoryId(null);
         assertThrows(ServiceException.class, () -> service.publish(noCategory, AUTHOR, "张三"));
+
+        QuestionPublishCmd hugeContent = publishCmd();
+        hugeContent.setContent("字".repeat(50001));
+        ServiceException tooLong = assertThrows(ServiceException.class,
+                () -> service.publish(hugeContent, AUTHOR, "张三"));
+        assertEquals("问题正文不能超过50000字", tooLong.getMessage());
 
         verify(questionRepository, never()).insert(any(QaQuestion.class));
     }
@@ -479,6 +503,56 @@ class QuestionApplicationServiceTest {
         InOrder order = inOrder(commentRepository, answerRepository);
         order.verify(commentRepository).softDeleteByQuestionId(QID);
         order.verify(answerRepository).softDeleteByQuestionId(QID);
+    }
+
+    @Test
+    @DisplayName("delete active 悬赏：先幂等退还冻结积分，再软删；关联标签 use_count 逐个回减")
+    void deleteRefundsActiveBountyAndDecrementsTags() {
+        QaQuestion q = question(QID, AUTHOR);
+        q.setBountyStatus("active");
+        q.setBountyPoints(30);
+        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(questionRepository.refundIfActive(QID)).thenReturn(1);
+        when(pointsService.refundReward(AUTHOR, QID, 30, "张三")).thenReturn(true);
+        when(userService.selectListByIds(List.of(AUTHOR))).thenReturn(List.of(user(AUTHOR, "张三")));
+        when(questionTagRepository.selectTagIdsByQuestionId(QID)).thenReturn(List.of(11L, 12L));
+        when(questionRepository.softDeleteById(QID)).thenReturn(1);
+
+        service.delete(QID, AUTHOR, false);
+
+        verify(questionRepository).refundIfActive(QID);
+        verify(pointsService).refundReward(AUTHOR, QID, 30, "张三");
+        verify(questionRepository).softDeleteById(QID);
+        verify(tagRepository).incrUseCount(11L, -1);
+        verify(tagRepository).incrUseCount(12L, -1);
+    }
+
+    @Test
+    @DisplayName("delete 退还失败：抛异常且问题不软删（事务回滚保冻结状态可重试）")
+    void deleteRefundFailureAborts() {
+        QaQuestion q = question(QID, AUTHOR);
+        q.setBountyStatus("active");
+        q.setBountyPoints(30);
+        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(questionRepository.refundIfActive(QID)).thenReturn(1);
+        when(pointsService.refundReward(AUTHOR, QID, 30, "张三")).thenReturn(false);
+        when(userService.selectListByIds(List.of(AUTHOR))).thenReturn(List.of(user(AUTHOR, "张三")));
+
+        assertThrows(ServiceException.class, () -> service.delete(QID, AUTHOR, false));
+        verify(questionRepository, never()).softDeleteById(anyLong());
+    }
+
+    @Test
+    @DisplayName("delete 条件软删 0 行（并发已删）：短路不重复级联，标签计数不重复回减")
+    void deleteSoftDeleteZeroShortCircuits() {
+        when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
+        when(questionTagRepository.selectTagIdsByQuestionId(QID)).thenReturn(List.of(11L));
+        when(questionRepository.softDeleteById(QID)).thenReturn(0);
+
+        service.delete(QID, AUTHOR, false);
+
+        verify(tagRepository, never()).incrUseCount(anyLong(), anyInt());
+        verify(answerRepository, never()).softDeleteByQuestionId(anyLong());
     }
 
     @Test

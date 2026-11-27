@@ -4,12 +4,12 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.answer.api.vo.PageResultVO;
 import org.flowengine.answer.application.dto.CategoryCmd;
+import org.flowengine.answer.application.dto.CategoryVO;
 import org.flowengine.answer.application.dto.QuestionQuery;
 import org.flowengine.answer.application.dto.QuestionVO;
+import org.flowengine.answer.application.dto.TagVO;
 import org.flowengine.answer.application.service.AnswerAdminApplicationService;
 import org.flowengine.answer.domain.common.PageResult;
-import org.flowengine.answer.domain.entity.QaCategory;
-import org.flowengine.answer.domain.entity.QaTag;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -45,7 +45,7 @@ public class AnswerAdminController {
     /** 分类列表（含停用，sort 升序） */
     @SaCheckPermission("answer:admin:list")
     @GetMapping("/category/list")
-    public R<List<QaCategory>> listCategories() {
+    public R<List<CategoryVO>> listCategories() {
         return R.ok(answerAdminApplicationService.listCategories());
     }
 
@@ -78,10 +78,10 @@ public class AnswerAdminController {
     /** 标签分页（keyword 按名模糊） */
     @SaCheckPermission("answer:admin:list")
     @GetMapping("/tag/page")
-    public R<PageResultVO<QaTag>> pageTags(@RequestParam(required = false) String keyword,
+    public R<PageResultVO<TagVO>> pageTags(@RequestParam(required = false) String keyword,
                                            @RequestParam(defaultValue = "1") Integer pageNum,
                                            @RequestParam(defaultValue = "10") Integer pageSize) {
-        PageResult<QaTag> p = answerAdminApplicationService.pageTags(keyword, pageNum, pageSize);
+        PageResult<TagVO> p = answerAdminApplicationService.pageTags(keyword, pageNum, pageSize);
         return R.ok(PageResultVO.of(p.getRows(), p.getTotal(), p.getPageNum(), p.getPageSize()));
     }
 

@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.answer.application.dto.AnswerPublishCmd;
 import org.flowengine.answer.application.dto.AnswerVO;
 import org.flowengine.answer.application.support.AnswerAssembler;
+import org.flowengine.answer.application.support.HtmlSanitizer;
 import org.flowengine.answer.application.support.NoticeSender;
 import org.flowengine.answer.domain.common.PageResult;
 import org.flowengine.answer.domain.entity.QaAnswer;
@@ -22,6 +23,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.service.UserService;
 import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.community.application.community.service.PointsService;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -40,13 +42,13 @@ import java.util.Set;
  * 不出现任何 *Mapper（ArchUnit R4）；事务注解只放本层 public 写方法；通知走 NoticeSender afterCommit。
  *
  * <p>积分口径：发布回答 +5（QA_ANSWER）；回答被采纳 +10（QA_ACCEPTED）；点赞不计分。
- * 采纳更换转移（brief 伪码逐字落地，单事务）：幂等（同 aid 直返）→旧回答扣回 10 采纳奖励
+ * 采纳更换转移（需求说明伪码逐字落地，单事务）：幂等（同 aid 直返）→旧回答扣回 10 采纳奖励
  * （settled 时再扣 bountyPoints）→clearAccepted+markAccepted→changeAccepted→新回答 grantReward +10
  * →active 时 settleAnswer+markBountySettled / settled 时 grantReward QA_BOUNTY→updateAccepted→通知。
  * 所有积分调用 remark 带 qid/aid（控制器裁决：流水可追溯）。
  *
  * <p>delete 边界（控制器裁决）：级联软删该回答的评论（T4 挂账闭环）+ incrAnswerCount(-1)；
- * 被采纳回答被删时 acceptedAnswerId 置空，status 仅 resolved 回 open、**closed 保持 closed**；
+ * 被采纳回答被删时 acceptedAnswerId 置空，status 仅 resolved 回 open、closed 保持 closed；
  * 设计书「悬赏已结算不追回」边界修订为「作者自删被采纳回答时扣回，防双发」：
  * settled 先扣回悬赏，采纳奖励 10 无论悬赏状态均扣回；bountyStatus 保持 settled，
  * 再采纳他人时走 settled 直发分支给新回答者，账务净发放一次。
@@ -69,6 +71,8 @@ public class AnswerApplicationService {
     private static final int QA_ANSWER_POINTS = 5;
     /** 回答被采纳行为积分（§4.4） */
     private static final int QA_ACCEPTED_POINTS = 10;
+    /** 正文原样上限：content 为 text 列不设库约束，应用层挡超长 HTML 防存储/渲染放大 */
+    private static final int CONTENT_MAX = 50000;
     /** 分页上限（设计书 §4.2 分页一律带上限） */
     private static final int PAGE_SIZE_MAX = 100;
     private static final String NOT_DELETED = "0";
@@ -90,25 +94,32 @@ public class AnswerApplicationService {
         Long qid = parseQuestionId(cmd.getQuestionId());
         QaQuestion q = requireQuestion(qid);
         q.assertAnswerable();
-        String contentText = stripHtml(cmd.getContent());
-        if (!StringUtils.hasText(contentText)) {
-            throw new ServiceException("回答正文不能为空");
+        String content = HtmlSanitizer.sanitize(cmd.getContent());
+        String contentText = validateContent(content);
+        // 一人一答：无此守卫时同一用户可对同一问题反复发布，每次都领 QA_ANSWER +5（刷分）
+        if (answerRepository.countByQuestionAndAuthor(qid, userId) > 0) {
+            throw new ServiceException("你已回答过该问题，请编辑原回答");
         }
 
         QaAnswer a = new QaAnswer();
         a.setQuestionId(qid);
-        a.setContent(cmd.getContent());
+        a.setContent(content);
         a.setContentText(contentText);
         a.setAuthorId(userId);
         a.setLikeCount(0);
         a.setIsAccepted("0");
         a.setAttachments(cmd.getAttachments() == null || cmd.getAttachments().isEmpty()
-                ? null : JsonUtils.toJsonString(cmd.getAttachments()));
+                ? "[]" : JsonUtils.toJsonString(cmd.getAttachments()));
         a.setDelFlag(NOT_DELETED);
         a.setCreateBy(userId);
         a.setCreateTime(LocalDateTime.now());
         // insert 由雪花 id 回填实体——先落库拿 aid，积分流水与通知才可引用
-        answerRepository.insert(a);
+        try {
+            answerRepository.insert(a);
+        } catch (DuplicateKeyException e) {
+            // 上面的计数守卫在并发下不是原子的，唯一索引 uq_qa_answer_author 兜底
+            throw new ServiceException("你已回答过该问题，请编辑原回答");
+        }
         Long aid = a.getId();
 
         questionRepository.incrAnswerCount(qid, 1);
@@ -171,7 +182,7 @@ public class AnswerApplicationService {
     }
 
     /**
-     * 我的回答分页（Task 10 补——T6 brief 把 myAnswers 划给 Task 7，T7 落地时遗漏，此处闭环）。
+     * 我的回答分页（Task 10 补——T6 需求说明把 myAnswers 划给 Task 7，T7 落地时遗漏，此处闭环）。
      * 问题标题一次 selectByIds 批量回查、姓名一次 selectListByIds、已赞标记一次批量查询，禁 N+1；
      * 问题已删标题留空（软删后 selectByIds 查不到，回答仍如实展示）。
      */
@@ -241,14 +252,14 @@ public class AnswerApplicationService {
         if (QuestionStatus.CLOSED.getCode().equals(parent.getStatus())) {
             throw new ServiceException("问题已关闭，禁止编辑回答");
         }
-        String contentText = stripHtml(cmd.getContent());
-        if (!StringUtils.hasText(contentText)) {
-            throw new ServiceException("回答正文不能为空");
-        }
-        a.setContent(cmd.getContent());
+        String content = HtmlSanitizer.sanitize(cmd.getContent());
+        String contentText = validateContent(content);
+        a.setContent(content);
         a.setContentText(contentText);
+        // 绝不能写 NULL：qa_answer.attachments 是 NOT NULL DEFAULT '[]'，
+        // UPDATE 显式 set(null) 生成的 SQL NULL 会直接撞约束 —— 清空附件再保存必 500
         a.setAttachments(cmd.getAttachments() == null || cmd.getAttachments().isEmpty()
-                ? null : JsonUtils.toJsonString(cmd.getAttachments()));
+                ? "[]" : JsonUtils.toJsonString(cmd.getAttachments()));
         a.setUpdateBy(userId);
         answerRepository.updateContent(a);
     }
@@ -298,7 +309,7 @@ public class AnswerApplicationService {
     // ==================== 采纳 / 更换采纳（核心转移，单事务） ====================
 
     /**
-     * 采纳/更换采纳：brief 伪码逐字落地。closed 先拒（控制器裁决：先状态后权限）；
+     * 采纳/更换采纳：需求说明伪码逐字落地。closed 先拒（控制器裁决：先状态后权限）；
      * 同 aid 幂等直返零记账；更换时旧作者扣回（10 + settled 悬赏）、新作者发放（10 + 悬赏），
      * active 首采走 settleAnswer 解冻结算，settled 更换走 grantReward 直发（不再动冻结侧）。
      */
@@ -462,6 +473,18 @@ public class AnswerApplicationService {
         return names;
     }
 
+    /** 正文校验：原样长度上限→抽纯文本非空；返回检索用纯文本 */
+    private static String validateContent(String html) {
+        if (html != null && html.length() > CONTENT_MAX) {
+            throw new ServiceException("回答正文不能超过" + CONTENT_MAX + "字");
+        }
+        String contentText = stripHtml(html);
+        if (!StringUtils.hasText(contentText)) {
+            throw new ServiceException("回答正文不能为空");
+        }
+        return contentText;
+    }
+
     /**
      * 去标签抽纯文本（供 ILIKE/pg_trgm 检索），与 QuestionApplicationService 同口径：
      * 先剥标签再还原常见实体（&amp; 最后还原，避免二次转义链），空白折叠为单空格。
@@ -471,7 +494,10 @@ public class AnswerApplicationService {
             return "";
         }
         String text = html.replaceAll("<[^>]+>", " ");
-        text = text.replace("&nbsp;", " ")
+        // 清洗后 &nbsp; 可能已是字面量 NBSP（U+00A0），Java \s 不匹配它，先归一为普通空格
+        text = text.replace('\u00A0', ' ')
+                .replace("&#160;", " ")
+                .replace("&nbsp;", " ")
                 .replace("&lt;", "<")
                 .replace("&gt;", ">")
                 .replace("&quot;", "\"")

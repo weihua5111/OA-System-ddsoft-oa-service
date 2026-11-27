@@ -215,7 +215,12 @@ public class QuestionRepositoryImpl implements QuestionRepository {
     @Override
     public PageResult<QaQuestion> pageByAuthor(Long authorId, int pageNum, int pageSize) {
         LambdaQueryWrapper<QaQuestionPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(QaQuestionPO::getAuthorId, authorId)
+        wrapper.select(QaQuestionPO::getId, QaQuestionPO::getTitle, QaQuestionPO::getCategoryId,
+                        QaQuestionPO::getAuthorId, QaQuestionPO::getStatus, QaQuestionPO::getViewCount,
+                        QaQuestionPO::getAnswerCount, QaQuestionPO::getLikeCount, QaQuestionPO::getCollectCount,
+                        QaQuestionPO::getBountyPoints, QaQuestionPO::getBountyStatus, QaQuestionPO::getBountyDeadline,
+                        QaQuestionPO::getAcceptedAnswerId, QaQuestionPO::getIsTop, QaQuestionPO::getCreateTime)
+                .eq(QaQuestionPO::getAuthorId, authorId)
                 .eq(QaQuestionPO::getDelFlag, NOT_DELETED)
                 .orderByDesc(QaQuestionPO::getCreateTime);
         Page<QaQuestionPO> p = mapper.selectPage(new Page<>(pageNum, Math.min(pageSize, 100)), wrapper);

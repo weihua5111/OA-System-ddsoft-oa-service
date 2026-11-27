@@ -36,6 +36,33 @@ const money = v => Number(v).toFixed(2);
 let seq = 820000000000000000n;
 const nid = () => String(++seq);
 
+/* ---------------- 工时/日期辅助（20261127-chenweihua） ---------------- */
+// 「人-日」工时容量表：key=用户ID|日期。演示数据必须控制单人单日工时，否则工时页/资源热力图会出现 100+ 小时的失真数据
+const WL_DAY_CAP = 8; // 理想上限：8h/人/天
+const WL_DAY_HARD = 12; // 后端硬限：单人单日合计 12h 以内
+const wlLoad = new Map();
+const loadOf = (u, d) => wlLoad.get(`${u.id}|${ds(d)}`) || 0;
+const addLoad = (u, d, h) => wlLoad.set(`${u.id}|${ds(d)}`, loadOf(u, d) + h);
+
+/** 区间内的工作日（周一~周五，含首尾），按本地日期逐日推进 */
+function workdays(from, to) {
+  const list = [];
+  for (let d = new Date(from); d <= to; d = addDays(d, 1)) {
+    if (d.getDay() !== 0 && d.getDay() !== 6) list.push(new Date(d));
+  }
+  return list;
+}
+
+/** 在候选日中取一天：优先随机落在未满 8h 的日子，全部饱和时取负载最低的一天 */
+function takeWorkday(user, candidates) {
+  const open = candidates.filter(d => loadOf(user, d) < WL_DAY_CAP);
+  if (open.length) return open[Math.floor(rnd() * open.length)];
+  return candidates.reduce((best, d) => (loadOf(user, d) < loadOf(user, best) ? d : best), candidates[0]);
+}
+
+/** 兜底日期池：最近 26 周的工作日。任务窗口内的人-日容量饱和时，工时仍要落到真实工作日上 */
+const WL_FALLBACK = workdays(day(-182), TODAY);
+
 /* ---------------- 用户 ---------------- */
 const U = {
   admin: { id: '1', name: '管理员', dept: '信息技术部' },
@@ -234,7 +261,9 @@ function buildProject(spec, index) {
   const stageRows = [];
   let offset = 0;
   const totalDays = Math.max(20, Math.round((end - start) / 86400000));
-  let curStage = active ? Math.min(4, Math.floor((spec.progress / 100) * 5)) : archived ? 4 : 0;
+  // 阶段推进：active 按进度、archived 全通过、其余（草稿/评审/已批准/取消/驳回）一律 -1，
+  // 即所有阶段 pending、任务全待办、进度 0，避免「未启动项目却显示 12% 进度」的失真
+  let curStage = active ? Math.min(4, Math.floor((spec.progress / 100) * 5)) : archived ? 4 : -1;
   STAGE_WEIGHTS.forEach((w, i) => {
     const st = new Date(start.getTime() + offset * 86400000);
     const days = Math.max(3, Math.round(totalDays * w));
@@ -420,7 +449,8 @@ function buildProject(spec, index) {
       // 逾期任务已消耗大部分工时，只留少量收尾工作量，避免负载被无故放大
       t.est = int(2, 10) * 4;
       t.progress = int(60, 85);
-      if (t.status === 'done') { t.status = 'doing'; t.statusCategory = 'doing'; }
+      // 有进度就一定是已开工：todo 任务被改为 doing，避免出现「待办任务却有 70% 进度/已耗工时」
+      if (t.status === 'done' || t.status === 'todo') { t.status = 'doing'; t.statusCategory = 'doing'; }
       t.consumed = Math.round((t.est * t.progress) / 100);
       t.remaining = Math.max(2, t.est - t.consumed);
     }
@@ -436,17 +466,43 @@ function buildProject(spec, index) {
     }
   }
 
-  // 依赖：同阶段前后任务 FS
-  if (projectTasks.length > 4) {
-    for (let i = 0; i < 3; i++) {
-      const pred = projectTasks.filter(t => t.level === 1)[i * 3];
-      const succ = projectTasks.filter(t => t.level === 1)[i * 3 + 2];
-      if (pred && succ && pred.id !== succ.id) {
-        taskDeps.push({ id: nid(), projectId: id, pred: pred.id, succ: succ.id, type: 'FS', lag: i === 1 ? 2 : 0 });
+  // 依赖：叶子任务按阶段顺序串成 FS 链，再把相邻阶段首尾相连；覆盖前后置/搭接多种类型
+  const leafTasks = projectTasks.filter(t => !projectTasks.some(x => x.parentId === t.id));
+  if (leafTasks.length > 4) {
+    const linked = new Set();
+    const link = (pred, succ, depType, lag) => {
+      if (!pred || !succ || pred.id === succ.id) return;
+      const key = `${pred.id}>${succ.id}`;
+      if (linked.has(key)) return;
+      linked.add(key);
+      taskDeps.push({ id: nid(), projectId: id, pred: pred.id, succ: succ.id, type: depType, lag });
+    };
+    const stages = [...new Set(leafTasks.map(t => t.si))].sort((a, b) => a - b);
+    let prevLast = null;
+    stages.forEach((si, stageIdx) => {
+      const group = leafTasks.filter(t => t.si === si).sort((a, b) => a.plannedStart - b.plannedStart);
+      for (let i = 1; i < group.length; i++) {
+        link(group[i - 1], group[i], 'FS', 0);
       }
+      // 阶段衔接：偶数阶段 FS、奇数阶段 SS，制造真实的并行搭接
+      if (prevLast && group[0]) {
+        link(prevLast, group[0], stageIdx % 2 === 0 ? 'FS' : 'SS', stageIdx === 1 ? 1 : 0);
+      }
+      prevLast = group[group.length - 1];
+    });
+    // 尾部收尾任务与首个设计任务 FF，覆盖完成-完成类型
+    if (stages.length >= 3) {
+      const first = leafTasks.filter(t => t.si === stages[0]).sort((a, b) => a.plannedStart - b.plannedStart)[0];
+      const last = leafTasks.filter(t => t.si === stages[stages.length - 1]).sort((a, b) => a.plannedStart - b.plannedStart)[0];
+      link(first, last, 'FF', 2);
     }
-    projectTasks.slice(0, 5).forEach((t, i) => {
-      if (i % 2 === 0) taskUsers.push({ id: nid(), taskId: t.id, user: team[(i + 1) % team.length], kind: i === 0 ? 'watcher' : 'collaborator' });
+    // 参与人/关注人：kind 必须用后端识别的 participant/watcher（任务详情据此回显），隔几个任务铺一次
+    leafTasks.forEach((t, i) => {
+      if (i % 3 !== 0) return;
+      taskUsers.push({ id: nid(), taskId: t.id, user: team[(i + 1) % team.length], kind: 'participant' });
+      if (i % 6 === 0) {
+        taskUsers.push({ id: nid(), taskId: t.id, user: team[(i + 2) % team.length], kind: 'watcher' });
+      }
     });
   }
 
@@ -454,7 +510,8 @@ function buildProject(spec, index) {
   const level1 = projectTasks.filter(t => t.level === 1);
   const weighted = level1.length ? level1.reduce((s, t) => s + t.est * t.progress, 0) / level1.reduce((s, t) => s + t.est, 0) : spec.progress;
   const progress = archived ? 100 : Math.max(0, Math.min(99, round(weighted)));
-  const currentStage = stageRows.find(s => s.status === 'active') || stageRows[stageRows.length - 1];
+  // 当前阶段：进行中取 active 阶段；归档项目取末阶段；未启动项目取首阶段
+  const currentStage = stageRows.find(s => s.status === 'active') || stageRows[archived ? stageRows.length - 1 : 0];
 
   // 里程碑
   const msNames = {
@@ -469,11 +526,13 @@ function buildProject(spec, index) {
       const d = addDays(start, Math.round(totalDays * STAGE_WEIGHTS.slice(0, i + 1).reduce((a, b) => a + b, 0)));
       const passed = archived || i < curStage;
       const slip = !passed && d < TODAY && (spec.health !== 'green' || i <= curStage);
+      // 红色健康项目：当前阶段里程碑验收不通过，页面「已驳回」状态才有真实样本
+      const rejected = !passed && spec.health === 'red' && i === curStage;
       milestones.push({
         id: nid(), projectId: id, name, planned: slip ? addDays(d, -10) : d,
         actual: passed ? addDays(d, -int(0, 3)) : null,
         owner: spec.mgr, acceptor: U.wang,
-        status: passed ? 'accepted' : 'pending', taskId: null,
+        status: passed ? 'accepted' : rejected ? 'rejected' : 'pending', taskId: null,
         deliverable: `${name}交付物与验收记录`
       });
     });
@@ -516,10 +575,11 @@ function buildProject(spec, index) {
 
   // 变更
   {
-    const changeCount = spec.budget > 400000 ? 3 : 2;
+    // 大预算项目多一条变更，覆盖 pending/approved/deferred/rejected 四种状态
+    const changeCount = spec.budget > 400000 ? 4 : 2;
     for (let i = 0; i < changeCount; i++) {
       const [title, source, reason, impactScope, impactDays, impactCost] = CHANGE_POOL[(index + i) % CHANGE_POOL.length];
-      const status = i === 0 ? 'pending' : i === 1 ? 'approved' : 'rejected';
+      const status = ['pending', 'approved', 'deferred', 'rejected'][i % 4];
       changes.push({
         id: nid(), projectId: id, code: `C-${String(i + 1).padStart(3, '0')}`, title, source, reason,
         desc: `${title}：${reason}`, impactScope, impactDays, impactCost,
@@ -527,13 +587,17 @@ function buildProject(spec, index) {
         impactRisk: '可能影响当前迭代交付节奏',
         status, decided: status === 'pending' ? null : U.wang,
         decidedAt: status === 'pending' ? null : addDays(TODAY, -int(2, 10)),
-        note: status === 'approved' ? '同意变更，同步更新基线' : status === 'rejected' ? '本期不变更，纳入后续版本评估' : null,
+        note: status === 'approved' ? '同意变更，同步更新基线'
+          : status === 'rejected' ? '本期不变更，纳入后续版本评估'
+            : status === 'deferred' ? '暂缓执行，待下季度资源释放后重新评估' : null,
         createdAt: addDays(TODAY, -int(5, 20))
       });
     }
   }
 
   // 预算 / 成本
+  // projectCosts 供日快照计算 AC（与预算页签「已发生成本」同口径），所以必须在本函数内可见
+  const projectCosts = [];
   {
     const spendFactor = Math.max(progress / 100, archived ? 1 : 0.05);
     const subjects = [
@@ -550,18 +614,33 @@ function buildProject(spec, index) {
         stageId: currentStage.id, remark: ''
       });
     });
-    const costCount = active || archived ? 6 : 5;
-    // 成本按进度归集约 1.0 倍挣值，CPI 落在 0.92~1.08，避免演示里出现 CPI 5+ 的失真数据
-    const costWeights = [['labor', 0.28], ['labor', 0.24], ['outsource', 0.18], ['material', 0.15], ['travel', 0.08], ['other', 0.07]];
-    for (let i = 0; i < costCount; i++) {
-      const [subject, weight] = costWeights[i % 6];
-      const amount = Math.round(spec.budget * weight * spendFactor * (0.92 + rnd() * 0.16));
-      costs.push({
-        id: nid(), projectId: id, date: addDays(TODAY, -int(3, 45)), subject, amount,
-        remark: subject === 'labor' ? '阶段性人力成本归集' : subject === 'outsource' ? '外包服务费付款' : '采购与差旅报销',
-        source: 'manual'
-      });
+    // 成本按自然月归集：从开工月到本月，每月 2~3 笔，合计≈预算×进度（CPI 落在 0.92~1.08），
+    // 这样 EVM 的 AC 曲线才是连续上升的，而不是集中在最近几天
+    const months = [];
+    for (let m = new Date(start.getFullYear(), start.getMonth(), 1); m <= TODAY; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+      months.push(new Date(m));
     }
+    const subjectCycle = [
+      ['labor', '月度人力成本归集'],
+      ['outsource', '外包服务费进度款'],
+      ['material', '软硬件与耗材采购'],
+      ['labor', '项目人力投入结算'],
+      ['travel', '差旅与会议报销'],
+      ['other', '其他费用分摊']
+    ];
+    const totalSpend = spec.budget * spendFactor * (0.92 + rnd() * 0.16);
+    months.forEach((m, mi) => {
+      const perMonth = Math.min(3, 2 + (mi % 2 === 0 ? 1 : 0));
+      const monthAmount = totalSpend / months.length;
+      for (let k = 0; k < perMonth; k++) {
+        const [subject, remark] = subjectCycle[(mi + k) % subjectCycle.length];
+        const d = new Date(m.getFullYear(), m.getMonth(), int(3, 24));
+        const costDate = d > TODAY ? new Date(TODAY) : d;
+        const amount = Math.round((monthAmount / perMonth) * (0.85 + rnd() * 0.3));
+        projectCosts.push({ date: costDate, amount });
+        costs.push({ id: nid(), projectId: id, date: costDate, subject, amount, remark, source: 'manual' });
+      }
+    });
   }
 
   // 文档
@@ -619,6 +698,24 @@ function buildProject(spec, index) {
         hours: t.est
       });
     });
+    // 进行中且进度过半的项目：变更批复后重设基线（版本 2），基线版本对比/偏差分析才有两版可比
+    if (active && progress >= 40) {
+      const baseId2 = nid();
+      const frozenAt = addDays(TODAY, -int(4, 12));
+      baselines.push({
+        id: baseId2, projectId: id, versionNo: 2, name: '变更后重设基线',
+        frozenBy: U.wang, frozenAt,
+        remark: `变更决议通过后重设范围、进度与工时基线（重设时进度 ${progress}%）`
+      });
+      projectTasks.forEach(t => {
+        baselineItems.push({
+          id: nid(), baselineId: baseId2, projectId: id, objectType: 'task', objectId: t.id,
+          plannedStart: t.plannedStart, plannedEnd: t.plannedEnd,
+          durationDays: Math.max(1, Math.round((t.plannedEnd - t.plannedStart) / 86400000)),
+          hours: t.est
+        });
+      });
+    }
   }
 
   // 标签
@@ -629,55 +726,162 @@ function buildProject(spec, index) {
       : [['合规', '#D64545'], ['提效', '#2FA36B'], ['基础设施', '#7A4FD1']];
   tagPool.forEach(([name, color], i) => tags.push({ id: nid(), projectId: id, name, color, createdAt: addDays(start, i) }));
 
-  // 工时
+  // 工时：把任务的已耗工时拆成多条 4~8h 的日志，铺到任务计划窗口内的工作日，
+  // 全局按「人-日」控量（≤8h 为主、绝不超 12h 硬限）；状态按距今天的远近分布：
+  // 较早的已通过（少量驳回）、近两周的待审批、最近几天的草稿/待提交
   {
-    const startedTasks = projectTasks.filter(t => t.statusCategory !== 'todo');
-    const eligible = startedTasks.length ? startedTasks : projectTasks;
-    const logCount = active ? int(10, 16) : 7;
-    for (let i = 0; i < logCount; i++) {
-      const t = eligible[(i * 3 + index) % Math.max(1, eligible.length)];
-      if (!t) continue;
-      const u = team[(i + 1) % Math.min(team.length, 4)];
-      const status = i % 7 === 0 ? 'submitted' : i % 9 === 0 ? 'rejected' : i % 11 === 0 ? 'draft' : 'approved';
-      const logDate = addDays(TODAY, -int(0, 24));
-      worklogs.push({
-        id: nid(), projectId: id, taskId: t.id, user: u, date: logDate,
-        hours: int(4, 8), type: pick(['dev', 'dev', 'test', 'meeting', 'other']),
-        remark: `${t.title}：推进与问题处理`,
-        status, approver: status === 'submitted' ? U.admin : status === 'approved' ? spec.mgr : null,
-        approvedAt: status === 'approved' ? addDays(logDate, 1) : null,
-        rejectReason: status === 'rejected' ? '工时描述不够具体，请补充工作内容' : null,
-        createdAt: logDate
-      });
-    }
+    const startedTasks = projectTasks.filter(t => t.statusCategory !== 'todo' && t.consumed > 0);
+    startedTasks.forEach(t => {
+      // 直接以任务的已耗工时为总量拆日志，保证「工时页签合计 = 任务已耗工时」
+      const total = Math.round(t.consumed);
+      // 记录窗口：计划开始前 10 天 ~ min(计划结束+10 天, 今天)，用于错峰；窗口内优先按工作日排
+      const winFrom = addDays(t.plannedStart, -10);
+      const winEnd = t.plannedEnd && t.plannedEnd < TODAY ? addDays(t.plannedEnd, 10) : TODAY;
+      let pool = workdays(winFrom, winEnd > TODAY ? TODAY : winEnd);
+      if (!pool.length) pool = [TODAY];
+      const used = new Set(); // 本任务已占用的日期，避免同任务同日多条日志
+      let rest = total;
+      while (rest > 0) {
+        // 单条日志 4~8h；剩余不足 8h 时一次记完
+        const hours = rest > 8 ? int(4, 8) : rest;
+        // 候选日优先级：窗口内未满 8h → 兜底池未满 8h → 窗口内未到 12h 硬限，尽量不出现超 8h 的一天
+        const free = pool.filter(d => !used.has(ds(d)) && loadOf(t.assignee, d) < WL_DAY_CAP);
+        const wide = WL_FALLBACK.filter(d => !used.has(ds(d)) && loadOf(t.assignee, d) < WL_DAY_CAP);
+        const anyFree = pool.filter(d => loadOf(t.assignee, d) < WL_DAY_HARD);
+        const cands = free.length ? free : wide.length ? wide : anyFree.length ? anyFree : WL_FALLBACK;
+        const d = takeWorkday(t.assignee, cands);
+        used.add(ds(d));
+        // 额度：未到 8h 的日子最多补到 8h（剩余部分顺延到别的日子）；已经超过 8h 的才放宽到 12h 硬限
+        const roomCap = loadOf(t.assignee, d) < WL_DAY_CAP ? WL_DAY_CAP : WL_DAY_HARD;
+        const h = Math.min(hours, Math.max(1, roomCap - loadOf(t.assignee, d)));
+        addLoad(t.assignee, d, h);
+        rest -= h;
+        const age = Math.round((TODAY - d) / 86400000);
+        let status;
+        if (age > 14) status = rnd() < 0.05 ? 'rejected' : 'approved';
+        else if (age > 4) status = rnd() < 0.35 ? 'submitted' : 'approved';
+        else status = rnd() < 0.3 ? 'draft' : 'submitted';
+        worklogs.push({
+          id: nid(), projectId: id, taskId: t.id, user: t.assignee, date: d,
+          hours: h, type: t.si <= 1 ? pick(['meeting', 'dev', 'other']) : t.si === 2 ? pick(['dev', 'dev', 'meeting']) : pick(['dev', 'test', 'other']),
+          remark: `${t.title}：${t.si <= 1 ? '需求澄清与方案评审' : t.si === 2 ? '编码实现与联调' : '测试验证与问题修复'}`,
+          status, approver: status === 'approved' || status === 'rejected' ? spec.mgr : null,
+          approvedAt: status === 'approved' ? addDays(d, 1) : null,
+          rejectReason: status === 'rejected' ? '工时描述不够具体，请补充当天的具体工作内容' : null,
+          createdAt: d
+        });
+      }
+    });
   }
 
-  // 评论 / 附件
+  // 评论 / 附件：任务维度（含回复楼层与 @提及）+ 文档维度（文档协作面板）
   {
-    const cs = [
-      { content: '当前方案与业务预期一致，建议补充异常场景的处理说明。', user: U.li },
-      { content: '已按意见补充，等待下一次评审确认。', user: spec.mgr }
-    ];
+    // @提及：写 mentions 列（后端存逗号分隔 userId），正文里带 @姓名，前后端展示才一致
+    const at = (author, count = 1) => {
+      const others = team.filter(u => u.id !== author.id);
+      const picked = others.slice(0, count);
+      return { mentions: picked.map(u => u.id).join(','), text: picked.map(u => `@${u.name}`).join(' ') };
+    };
     const target = level1[1] || level1[0];
     if (target) {
-      cs.forEach((c, i) => comments.push({
-        id: nid(), projectId: id, targetType: 'task', targetId: target.id, content: c.content,
-        parentId: null, creator: c.user, createdAt: addDays(TODAY, -2 + i)
-      }));
-    }
-    attachments.push({
-      id: nid(), projectId: id, targetType: 'task', targetId: target?.id || level1[0]?.id,
-      fileName: `${spec.key}-需求确认单.pdf`, size: int(120, 900) * 1024, uploader: spec.mgr,
-      createdAt: addDays(TODAY, -3)
-    });
-    if (documents.length) {
-      const doc = documents[documents.length - 1];
-      attachments.push({
-        id: nid(), projectId: id, targetType: 'document', targetId: doc.id,
-        fileName: `${spec.key}-会议纪要.docx`, size: int(60, 400) * 1024, uploader: U.wang,
-        createdAt: addDays(TODAY, -1)
+      const firstId = nid();
+      const m1 = at(U.li, 1);
+      comments.push({
+        id: firstId, projectId: id, targetType: 'task', targetId: target.id,
+        content: `当前方案与业务预期一致，建议补充异常场景的处理说明。${m1.text}`,
+        mentions: m1.mentions, parentId: null, creator: U.li, createdAt: addDays(TODAY, -2)
+      });
+      comments.push({
+        id: nid(), projectId: id, targetType: 'task', targetId: target.id,
+        content: '已按意见补充，等待下一次评审确认。', mentions: null, parentId: firstId,
+        creator: spec.mgr, createdAt: addDays(TODAY, -1)
       });
     }
+    if (target) {
+      attachments.push({
+        id: nid(), projectId: id, targetType: 'task', targetId: target.id,
+        fileName: `${spec.key}-需求确认单.pdf`, size: int(120, 900) * 1024, uploader: spec.mgr,
+        createdAt: addDays(TODAY, -3)
+      });
+    }
+    // 任务评论：按叶子任务铺开，覆盖进行中与待办（待办以方案讨论/评审意见为主），
+    // 约 1/3 的评论带 @提及，约 1/3 的进行中任务有一条真正的「回复楼层」
+    const commentPool = [
+      '已与业务方确认验收口径，按当前方案推进。',
+      '接口联调发现字段口径不一致，已在任务描述中补充对齐结论。',
+      '评审意见：补充异常分支与回滚方案后再提交验收。',
+      '当前进度符合迭代计划，风险点已同步到项目风险清单。',
+      '测试环境已就绪，开始执行本任务的验证用例。',
+      '已完成自测，等待代码评审与合并。',
+      '上游供应商接口变更，需要重新对齐字段映射关系。',
+      '这部分工作量比预估大，建议拆分出一个子任务并行推进。'
+    ];
+    leafTasks.forEach((t, idx) => {
+      if (idx % 4 === 3) return;
+      const authors = [t.assignee, spec.mgr, team[(t.taskNo + 1) % team.length]];
+      const author = authors[idx % authors.length];
+      const anchor = t.statusCategory !== 'todo' ? addDays(TODAY, -int(2, 18)) : addDays(TODAY, -int(1, 6));
+      const mention = idx % 3 === 0 ? at(author) : { mentions: null, text: '' };
+      const cid = nid();
+      comments.push({
+        id: cid, projectId: id, targetType: 'task', targetId: t.id,
+        content: `${commentPool[idx % commentPool.length]}${mention.text ? ' ' + mention.text : ''}`,
+        mentions: mention.mentions, parentId: null,
+        creator: author, createdAt: anchor
+      });
+      if (t.statusCategory !== 'todo' && idx % 3 === 0) {
+        comments.push({
+          id: nid(), projectId: id, targetType: 'task', targetId: t.id,
+          content: '已按评审意见调整，补充了边界场景与回滚步骤，请复核。', mentions: null,
+          parentId: cid, creator: t.assignee, createdAt: addDays(anchor, 2)
+        });
+      }
+    });
+    // 任务附件：按阶段给对应交付物，避免所有任务都挂同一份文件
+    leafTasks.forEach((t, idx) => {
+      if (idx % 3 === 2) return;
+      const fileName = t.si <= 1
+        ? `${t.title}-需求说明.docx`
+        : t.si === 2
+          ? `${t.title}-接口契约.yaml`
+          : `${t.title}-测试报告.xlsx`;
+      attachments.push({
+        id: nid(), projectId: id, targetType: 'task', targetId: t.id, fileName,
+        size: int(40, 1200) * 1024, uploader: t.assignee, createdAt: addDays(TODAY, -int(1, 15))
+      });
+    });
+    // 文档协作：项目文档库每份文档都有评论/附件，文档详情抽屉的协作页签不再是空的
+    const docCommentPool = [
+      '文档已更新到最新口径，请各位确认后归档。',
+      '第 3 章的验收标准与合同条款不一致，需要法务复核。',
+      '补充了异常流程与时序图，方便评审时对照。',
+      '建议把接口示例统一成最新版本，避免开发误用。'
+    ];
+    documents.filter(d => d.projectId === id).forEach((doc, di) => {
+      const commenter = team[(di + 1) % team.length];
+      const mention = at(commenter, 1);
+      const anchor = addDays(doc.createdAt, int(1, 6));
+      const cid = nid();
+      const cAt = anchor > TODAY ? TODAY : anchor;
+      comments.push({
+        id: cid, projectId: id, targetType: 'document', targetId: doc.id,
+        content: `${docCommentPool[di % docCommentPool.length]} ${mention.text}`,
+        mentions: mention.mentions, parentId: null, creator: commenter, createdAt: cAt
+      });
+      if (di % 3 === 0) {
+        comments.push({
+          id: nid(), projectId: id, targetType: 'document', targetId: doc.id,
+          content: '收到，今天内按意见修订并重新上传版本。', mentions: null, parentId: cid,
+          creator: doc.uploader, createdAt: addDays(cAt, 1) > TODAY ? TODAY : addDays(cAt, 1)
+        });
+      }
+      attachments.push({
+        id: nid(), projectId: id, targetType: 'document', targetId: doc.id,
+        fileName: di % 2 === 0 ? `${spec.key}-会议纪要-${di + 1}.docx` : `${spec.key}-评审记录-${di + 1}.pdf`,
+        size: int(60, 800) * 1024, uploader: di % 2 === 0 ? U.wang : doc.uploader,
+        createdAt: cAt
+      });
+    });
   }
 
   // 活动
@@ -699,48 +903,152 @@ function buildProject(spec, index) {
         createdAt: addDays(TODAY, -int(0, 18)), text
       });
     });
+    // 任务活动：每个叶子任务补齐创建/流转/进度更新，抽屉活动页不再空白
+    leafTasks.forEach((t, idx) => {
+      const created = addDays(TODAY, -int(12, 35));
+      activities.push({
+        id: nid(), projectId: id, targetType: 'task', targetId: t.id, action: 'create',
+        diffs: JSON.stringify([{ field: 'status', before: null, after: 'todo' }]),
+        operator: t.creator || spec.mgr, createdAt: created
+      });
+      if (t.statusCategory !== 'todo') {
+        activities.push({
+          id: nid(), projectId: id, targetType: 'task', targetId: t.id, action: 'transition',
+          diffs: JSON.stringify([{ field: 'status', before: 'todo', after: t.status }]),
+          operator: t.assignee, createdAt: addDays(created, int(1, 4))
+        });
+        if (idx % 3 === 0) {
+          activities.push({
+            id: nid(), projectId: id, targetType: 'task', targetId: t.id, action: 'update',
+            diffs: JSON.stringify([{ field: 'progress', before: Math.max(0, t.progress - 20), after: t.progress }]),
+            operator: t.assignee, createdAt: addDays(TODAY, -int(1, 8))
+          });
+        }
+      } else if (idx % 4 === 0) {
+        activities.push({
+          id: nid(), projectId: id, targetType: 'task', targetId: t.id, action: 'update',
+          diffs: JSON.stringify([{ field: 'assignee', before: null, after: t.assignee.name }]),
+          operator: spec.mgr, createdAt: addDays(created, 1)
+        });
+      }
+    });
   }
 
-  // 通知（发给 admin，形成待办中心）
-  if (index % 2 === 0) {
-    const t = level1.find(x => x.assignee.id === U.admin.id) || level1[0];
-    const r = risks[0];
-    const c = changes[0];
-    notifications.push({
-      id: nid(), user: U.admin, projectId: id, event: 'task_assigned', title: '任务指派',
-      content: `「${t?.title || spec.name}」已指派给你，计划 ${ds(t?.plannedEnd || TODAY)} 完成。`,
-      targetType: 'task', targetId: t?.id, read: false, at: addHours(-int(2, 30))
+  // 通知：覆盖项目成员、多种真实事件（指派/到期/逾期/风险/工时/变更/问题/里程碑/文档/提及），
+  // 近 14 天分布，越新越可能未读；管理员作为多个项目负责人能收到足够多的待办
+  {
+    // now: 生成时刻，用来避免「今天」的通知出现晚于当前时间的未来时刻
+    const now = new Date();
+    const notify = (user, event, title, content, targetType, targetId, offsetDays, hour) => notifications.push({
+      id: nid(), user, projectId: id, event, title, content, targetType, targetId,
+      read: offsetDays > 5 ? rnd() < 0.85 : rnd() < 0.2,
+      at: offsetDays === 0 && hour > now.getHours() ? addDays(TODAY, -1) : addDays(TODAY, -offsetDays),
+      hour
     });
-    if (r) notifications.push({
-      id: nid(), user: U.admin, projectId: id, event: 'risk_alert', title: '高分风险预警',
-      content: `项目「${spec.name}」出现${r.level === 'red' ? '红色' : '黄色'}风险：${r.desc.slice(0, 40)}`,
-      targetType: 'risk', targetId: r.id, read: index % 4 === 0, at: addHours(-int(4, 60))
+    // 1) 任务指派 / 到期 / 逾期（发给任务负责人）
+    const assignNotified = new Set();
+    leafTasks.forEach((t, idx) => {
+      const key = `${t.assignee.id}|${t.id}`;
+      if (assignNotified.has(key)) return;
+      assignNotified.add(key);
+      if (idx % 5 === 0) {
+        notify(t.assignee, 'task_assigned', '任务指派',
+          `「${t.title}」已指派给你，计划 ${ds(t.plannedEnd)} 完成。`, 'task', t.id, int(0, 13), int(9, 18));
+      }
+      if (t.statusCategory !== 'done' && t.plannedEnd < TODAY && idx % 3 === 0) {
+        notify(t.assignee, 'task_overdue', '任务已逾期',
+          `「${t.title}」已逾期，计划完成日 ${ds(t.plannedEnd)}，请尽快处理。`, 'task', t.id, int(0, 10), int(8, 10));
+      } else if (t.statusCategory !== 'done' && idx % 7 === 0) {
+        notify(t.assignee, 'task_due_t1', '任务明天到期',
+          `「${t.title}」将于 ${ds(t.plannedEnd)} 到期，请抓紧收尾。`, 'task', t.id, int(0, 13), int(9, 17));
+      }
     });
-    if (c) notifications.push({
-      id: nid(), user: U.admin, projectId: id, event: 'change_submit', title: '变更请求待决议',
-      content: `「${spec.name}」提交变更：${c.title}`,
-      targetType: 'change', targetId: c.id, read: false, at: addHours(-int(1, 48))
+    // 2) 风险预警（发给项目经理与风险责任人）
+    risks.filter(r => r.projectId === id).slice(0, 3).forEach((r, ri) => {
+      notify(spec.mgr, 'risk_alert', '风险预警',
+        `项目「${spec.name}」出现${r.level === 'red' ? '红色' : '黄色'}风险：${r.desc.slice(0, 40)}`,
+        'risk', r.id, int(0, 13), int(9, 18));
+      if (ri === 0 && r.owner.id !== spec.mgr.id) {
+        notify(r.owner, 'risk_assign', '风险已指派给你',
+          `你负责跟进风险：${r.desc.slice(0, 40)}`, 'risk', r.id, int(1, 12), int(10, 18));
+      }
     });
-  }
-  if (index % 3 === 0) {
-    notifications.push({
-      id: nid(), user: U.admin, projectId: id, event: 'worklog_submit', title: '工时待审批',
-      content: `项目「${spec.name}」有新的工时提交待审批。`,
-      targetType: 'worklog', targetId: worklogs.find(w => w.status === 'submitted')?.id,
-      read: false, at: addHours(-int(1, 20))
+    // 3) 工时待审批（发给项目经理：管理员负责的项目才会有大量待办）
+    worklogs.filter(w => w.projectId === id && w.status === 'submitted').slice(0, 4).forEach((w, wi) => {
+      notify(spec.mgr, 'worklog_submit', '工时待审批',
+        `${w.user.name} 提交了 ${w.hours}h 工时（${ds(w.date)}），请及时审批。`, 'worklog', w.id, wi, int(9, 18));
     });
+    // 4) 变更待决议（发给项目经理）
+    changes.filter(c => c.projectId === id && c.status === 'pending').forEach((c, ci) => {
+      notify(spec.mgr, 'change_submit', '变更请求待决议',
+        `「${spec.name}」提交变更：${c.title}`, 'change', c.id, ci + int(0, 6), int(9, 17));
+    });
+    // 5) 问题指派（发给问题负责人）
+    issues.filter(i => i.projectId === id && (i.status === 'open' || i.status === 'in_progress')).slice(0, 2).forEach((i, ii) => {
+      notify(i.owner, 'issue_assign', '问题已指派给你',
+        `「${i.title}」需要你在 ${ds(i.target)} 前处理完毕。`, 'issue', i.id, ii + int(0, 8), int(9, 18));
+    });
+    // 6) 里程碑验收结论（发给里程碑负责人）
+    milestones.filter(m => m.projectId === id && (m.status === 'accepted' || m.status === 'rejected')).slice(-2).forEach((m, mi) => {
+      notify(m.owner, 'milestone_accept', m.status === 'accepted' ? '里程碑验收通过' : '里程碑验收驳回',
+        `「${m.name}」验收${m.status === 'accepted' ? '已通过' : '未通过，请按意见整改后重新提交'}。`,
+        'milestone', m.id, mi + int(0, 9), int(9, 18));
+    });
+    // 7) 文档验收（发给上传人）
+    documents.filter(d => d.projectId === id && d.accept === 'pending').slice(0, 2).forEach((d, di) => {
+      notify(d.uploader, 'doc_accept', '交付物待验收',
+        `「${d.name}」已提交验收，请关注验收结论。`, 'document', d.id, di + int(0, 7), int(9, 18));
+    });
+    // 8) 评论 @提及（与评论 mentions 一致，收件人才能真正看到被提及）
+    comments.filter(c => c.projectId === id && c.mentions && c.parentId === null).slice(0, 5).forEach((c, ci) => {
+      const receiver = team.find(u => u.id === c.mentions.split(',')[0]);
+      if (!receiver) return;
+      notify(receiver, 'comment_mention', '评论中提到了你',
+        `${c.creator.name}：${c.content.slice(0, 60)}`, c.targetType, c.targetId, ci % 6, int(9, 18));
+    });
+    // 9) 成员加入（每个项目给 2 位成员发一条，覆盖 member_add 事件）
+    team.slice(1, 3).forEach((u, ui) => {
+      notify(u, 'member_add', '已加入项目',
+        `你已被加入项目「${spec.name}」，角色：${ui === 0 ? '项目成员' : '参与人'}。`, 'project', id, ui + int(2, 12), int(9, 17));
+    });
+    // 10) 立项评审（待评审项目通知发起人）
+    if (spec.status === 'pending_review') {
+      notify(spec.sponsor, 'project_review', '项目立项待评审',
+        `「${spec.name}」已提交立项评审，请安排评审会议。`, 'project', id, int(0, 8), int(9, 18));
+    }
   }
 
   // 日快照（燃尽/CFD/EVM）
   {
-    const days = active ? 35 : archived ? 25 : 14;
     // 剩余/总量只计叶子（与后端 fillTaskMetrics 口径一致，避免父子重复）
     const parentIds = new Set(projectTasks.filter(t => t.parentId != null).map(t => t.parentId));
-    const leafTasks = projectTasks.filter(t => !parentIds.has(t.id));
-    const totalHours = leafTasks.reduce((s, t) => s + t.est, 0);
-    const totalPoints = leafTasks.reduce((s, t) => s + (t.points || 0), 0);
+    const leaves = projectTasks.filter(t => !parentIds.has(t.id));
+    const totalHours = leaves.reduce((s, t) => s + t.est, 0);
+    const totalPoints = leaves.reduce((s, t) => s + (t.points || 0), 0);
+    // EVM 口径对齐后端 EvmCalculator：PV/EV/AC 都是金额（按 BAC×叶子估时权重摊布），不是工时，
+    // 否则预算页签的挣值三线会出现「AC 几十万、PV 几千」的量级错位
+    const evmTasks = leaves.map(t => ({
+      weight: totalHours > 0 ? (spec.budget * t.est) / totalHours : spec.budget / Math.max(1, leaves.length),
+      progress: t.progress || 0,
+      start: t.plannedStart,
+      end: t.plannedEnd
+    }));
+    const evToday = evmTasks.reduce((s, x) => s + (x.weight * x.progress) / 100, 0);
+    // AC 取费用记录按日期累计，和「已发生成本」保持一致
+    const sortedCosts = projectCosts.slice().sort((a, b) => a.date - b.date);
+    const acAt = d => sortedCosts.reduce((s, c) => s + (c.date <= d ? c.amount : 0), 0);
+    // PV：按基线/计划排期逐日摊布，尚未开工的任务在开工前不贡献 PV
+    const pvAt = d => evmTasks.reduce((s, x) => {
+      if (d < x.start) return s;
+      const total = Math.max(1, Math.round((x.end - x.start) / 86400000) + 1);
+      const elapsed = Math.min(total, Math.max(0, Math.round((d - x.start) / 86400000) + 1));
+      return s + (x.weight * elapsed) / total;
+    }, 0);
+    // 快照区间：进行中回溯到开工日（最长 56 天）；归档项目覆盖收尾前 25 天；未启动只留最近 7 天
+    const days = active ? Math.min(56, Math.max(21, Math.round((TODAY - start) / 86400000) + 1)) : archived ? 25 : 7;
+    const snapEnd = archived ? end : TODAY;
     for (let i = days - 1; i >= 0; i--) {
-      const snapDate = day(-i);
+      const snapDate = addDays(snapEnd, -i);
       if (snapDate > TODAY) continue;
       const ratio = 1 - i / days;
       const remaining = archived ? 0 : Math.max(0, totalHours * (1 - (progress / 100) * ratio) + Math.sin(i) * totalHours * 0.02);
@@ -753,7 +1061,7 @@ function buildProject(spec, index) {
         remainingHours: round(remaining), totalHours,
         remainingPoints: round(totalPoints * (1 - (progress / 100) * ratio)), totalPoints,
         counts: { todo: Math.max(0, projectTasks.length - doneCount - doingCount), doing: doingCount, done: doneCount, closed: 0 },
-        pv: round(totalHours * ratio), ev: round(totalHours * (progress / 100) * ratio), ac: round(totalHours * (progress / 100) * ratio * 0.94),
+        pv: round(pvAt(snapDate)), ev: round(evToday * ratio), ac: round(acAt(snapDate)),
         progress: round(progress * ratio), health: spec.health
       });
     }
@@ -779,6 +1087,7 @@ function buildProject(spec, index) {
             remainingPoints: round(itRemainPoints + (itTotalPoints - itRemainPoints) * (1 - r)),
             totalPoints: itTotalPoints,
             counts: { todo: 0, doing: 0, done: 0, closed: 0 },
+            // 迭代行只用于燃尽图（剩余工时/点数），挣值三线不读迭代行，这里保留工时口径
             pv: itTotalHours, ev: round(itTotalHours * (1 - itRemainHours / Math.max(1, itTotalHours)) * r), ac: round(itTotalHours * (1 - itRemainHours / Math.max(1, itTotalHours)) * r * 0.94),
             progress: round((1 - itRemainHours / Math.max(1, itTotalHours)) * 100 * r), health: spec.health
           });
@@ -802,12 +1111,18 @@ function addDays(d, n) {
   x.setDate(x.getDate() + n);
   return x;
 }
-function addHours(h) {
-  return addMinutes(new Date(), h * 60);
-}
 
 /* 先生成项目，再补任务（上面的函数一次完成） */
 specs.forEach((s, i) => buildProject(s, i));
+
+/* 回收站演示批次要软删的任务：必须在写 SQL 之前定下来，
+ * 这样依赖表可以提前剔除指向被删任务的连线，甘特图不会出现悬空依赖 */
+const hasChildTask = new Set(tasks.filter(t => t.parentId).map(t => t.parentId));
+const recycleTasks = tasks
+  .filter(t => !t.parentId && !hasChildTask.has(t.id) && t.statusCategory !== 'todo')
+  .filter((_, i) => i % 9 === 4)
+  .slice(0, 3);
+const recycleTaskIds = new Set(recycleTasks.map(t => t.id));
 
 /* ---------------- SQL 输出 ---------------- */
 const out = [];
@@ -824,15 +1139,26 @@ DELETE FROM pm_view_config; DELETE FROM pm_cost_record; DELETE FROM pm_budget_it
 DELETE FROM pm_capacity; DELETE FROM pm_program; DELETE FROM pm_project;
 `);
 
-/* 容量与请假 */
+/* 容量与请假：9 人各有若干请假，覆盖过去 2 周与未来 6 周的工作日，资源热力图才有可解释的缺口 */
 const capRows = PEOPLE.map(u => ({ id: nid(), user: u, hours: u.id === U.qa.id ? 32 : 40 }));
 capRows.forEach(c => out.push(
   `INSERT INTO pm_capacity (id,user_id,user_name,weekly_hours,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${c.id},${c.user.id},${q(c.user.name)},${c.hours},'000000','admin',CURRENT_TIMESTAMP,'admin',CURRENT_TIMESTAMP,'0');`
 ));
-[U.zhang, U.li, U.wang].forEach((u, i) => {
-  [3, 9, 16].slice(0, 1 + (i % 2)).forEach(off => {
-    out.push(`INSERT INTO pm_leave (id,user_id,leave_date,hours,reason,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${nid()},${u.id},${q(ds(day(-off)))},8,${q(['年假', '事假', '调休'][i % 3])},'000000','admin',CURRENT_TIMESTAMP,'admin',CURRENT_TIMESTAMP,'0');`);
-  });
+const leaveReasons = ['年假', '事假', '调休', '病假'];
+const leaveDays = new Set(); // 同一人同一天只留一条，避免重复请假叠加
+PEOPLE.forEach((u, ui) => {
+  // 每人 3~6 天：1~2 天已经过去、其余分布在未来 6 周内
+  const count = 3 + (ui % 4);
+  for (let k = 0; k < count; k++) {
+    let d;
+    let guard = 0;
+    do {
+      d = day(-int(0, 14) + (k === 0 ? 0 : int(1, 40)));
+    } while ((d.getDay() === 0 || d.getDay() === 6 || leaveDays.has(`${u.id}|${ds(d)}`)) && ++guard < 80);
+    if (d.getDay() === 0 || d.getDay() === 6 || leaveDays.has(`${u.id}|${ds(d)}`)) continue; // 兜底：避开周末/重复
+    leaveDays.add(`${u.id}|${ds(d)}`);
+    out.push(`INSERT INTO pm_leave (id,user_id,leave_date,hours,reason,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${nid()},${u.id},${q(ds(d))},${k % 3 === 2 ? 4 : 8},${q(leaveReasons[(ui + k) % leaveReasons.length])},'000000','admin',CURRENT_TIMESTAMP,'admin',CURRENT_TIMESTAMP,'0');`);
+  }
 });
 
 /* 组合 */
@@ -879,7 +1205,9 @@ tasks.forEach(t => {
     `${t.isMilestone ? q('1') : q('0')},${t.iterationId ? t.iterationId : 'NULL'},NULL,NULL,NULL,NULL,NULL,${q(t.tags || '')},NULL,NULL,${q(t.desc)},0,'000000','admin',${q(dt(addDays(t.plannedStart, -2), 10))},'admin',CURRENT_TIMESTAMP,'0');`);
 });
 
-taskDeps.forEach(d => {
+// 依赖：写库前剔除指向「回收站任务」的连线，避免软删后甘特图出现悬空依赖
+const depRows = taskDeps.filter(d => !recycleTaskIds.has(d.pred) && !recycleTaskIds.has(d.succ));
+depRows.forEach(d => {
   out.push(`INSERT INTO pm_task_dep (id,project_id,pred_id,succ_id,dep_type,lag_days,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${d.id},${d.projectId},${d.pred},${d.succ},${q(d.type)},${d.lag},'000000','admin',CURRENT_TIMESTAMP,'admin',CURRENT_TIMESTAMP,'0');`);
 });
 taskUsers.forEach(t => {
@@ -934,14 +1262,14 @@ tags.forEach(t => {
   out.push(`INSERT INTO pm_tag (id,project_id,name,color,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${t.id},${t.projectId},${q(t.name)},${q(t.color)},'000000','admin',CURRENT_TIMESTAMP,'admin',CURRENT_TIMESTAMP,'0');`);
 });
 comments.forEach(c => {
-  out.push(`INSERT INTO pm_comment (id,project_id,target_type,target_id,content,mentions,parent_id,creator_id,creator_name,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${c.id},${c.projectId},${q(c.targetType)},${c.targetId},${q(c.content)},NULL,NULL,${c.creator.id},${q(c.creator.name)},'000000',${q(c.creator.name === '管理员' ? 'admin' : c.creator.id)},${q(dt(c.createdAt, 11))},'admin',CURRENT_TIMESTAMP,'0');`);
+  out.push(`INSERT INTO pm_comment (id,project_id,target_type,target_id,content,mentions,parent_id,creator_id,creator_name,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${c.id},${c.projectId},${q(c.targetType)},${c.targetId},${q(c.content)},${c.mentions ? q(c.mentions) : 'NULL'},${c.parentId ? c.parentId : 'NULL'},${c.creator.id},${q(c.creator.name)},'000000',${q(c.creator.name === '管理员' ? 'admin' : c.creator.id)},${q(dt(c.createdAt, 11))},'admin',CURRENT_TIMESTAMP,'0');`);
 });
 attachments.forEach(a => {
   out.push(`INSERT INTO pm_attachment (id,project_id,target_type,target_id,oss_id,file_name,file_size,uploader_id,uploader_name,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${a.id},${a.projectId},${q(a.targetType)},${a.targetId},NULL,${q(a.fileName)},${a.size},${a.uploader.id},${q(a.uploader.name)},'000000','admin',${q(dt(a.createdAt, 16))},'admin',CURRENT_TIMESTAMP,'0');`);
 });
 
 notifications.forEach(x => {
-  out.push(`INSERT INTO pm_notification (id,user_id,project_id,event_type,title,content,target_type,target_id,is_read,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${x.id},${x.user.id},${x.projectId},${q(x.event)},${q(x.title)},${q(x.content)},${q(x.targetType)},${x.targetId ? x.targetId : 'NULL'},${q(x.read ? '1' : '0')},'000000','system',${q(x.at.toISOString().slice(0, 19).replace('T', ' '))},'system',CURRENT_TIMESTAMP,'0');`);
+  out.push(`INSERT INTO pm_notification (id,user_id,project_id,event_type,title,content,target_type,target_id,is_read,tenant_id,create_by,create_time,update_by,update_time,del_flag) VALUES (${x.id},${x.user.id},${x.projectId},${q(x.event)},${q(x.title)},${q(x.content)},${q(x.targetType)},${x.targetId ? x.targetId : 'NULL'},${q(x.read ? '1' : '0')},'000000','system',${q(dt(x.at, x.hour))},'system',CURRENT_TIMESTAMP,'0');`);
 });
 
 activities.forEach(a => {
@@ -963,16 +1291,28 @@ function softDeleteBatch(targetType, table, row, name, deletedAt, extraTables = 
   const cascade = { [table]: [row.id], ...extraTables };
   out.push(`INSERT INTO pm_recycle (id,project_id,target_type,target_id,target_name,cascade_json,deleted_by,deleted_name,deleted_at,tenant_id,create_by,create_time) VALUES (${nid()},${row.projectId},${q(targetType)},${row.id},${q(name)},${q(JSON.stringify(cascade))},${U.admin.id},'管理员',${q(dt(deletedAt, 16))},'000000','admin',CURRENT_TIMESTAMP);`);
 }
-const hasChild = new Set(tasks.filter(t => t.parentId).map(t => t.parentId));
 out.push('BEGIN;');
-const recycleTasks = tasks.filter(t => !t.parentId && !hasChild.has(t.id)).filter((_, i) => i === 9 || i === 33);
+// 任务：已开工的叶子任务（连带剔除其依赖，见上方 recycleTasks 说明）
 recycleTasks.forEach((t, i) => softDeleteBatch('task', 'pm_task', t, t.title, day(-(2 + i * 3))));
-if (risks[1]) softDeleteBatch('risk', 'pm_risk', risks[1], risks[1].desc, day(-6));
-if (documents[2]) {
-  const doc = documents[2];
+// 风险 / 问题 / 变更 / 里程碑 / 工时 / 文档：各 1~2 条，回收站按类型筛选与恢复链路都能演示
+[risks.find((r, i) => i % 29 === 4), risks.find((r, i) => i % 43 === 7)].forEach((r, i) => {
+  if (r) softDeleteBatch('risk', 'pm_risk', r, r.desc, day(-(5 + i * 4)));
+});
+const recycleIssue = issues.find((x, i) => i % 23 === 6);
+if (recycleIssue) softDeleteBatch('issue', 'pm_issue', recycleIssue, recycleIssue.title, day(-11));
+const recycleChange = changes.find((c, i) => i % 31 === 8);
+if (recycleChange) softDeleteBatch('change', 'pm_change', recycleChange, recycleChange.title, day(-13));
+[milestones.find((m, i) => i % 17 === 5), milestones.find((m, i) => i % 27 === 9)].forEach((m, i) => {
+  if (m) softDeleteBatch('milestone', 'pm_milestone', m, m.name, day(-(7 + i * 3)));
+});
+[worklogs.find((w, i) => i % 53 === 12), worklogs.find((w, i) => i % 61 === 9)].forEach((w, i) => {
+  if (w) softDeleteBatch('worklog', 'pm_worklog', w, `${w.user.name} ${ds(w.date)} ${w.hours}h`, day(-(3 + i * 5)));
+});
+[documents.find((d, i) => i % 19 === 8), documents.find((d, i) => i % 13 === 5)].forEach((doc, i) => {
+  if (!doc) return;
   const vers = docVersions.filter(v => v.documentId === doc.id).map(v => v.id);
-  softDeleteBatch('document', 'pm_document', doc, doc.name, day(-9), { pm_doc_version: vers });
-}
+  softDeleteBatch('document', 'pm_document', doc, doc.name, day(-(9 + i * 3)), { pm_doc_version: vers });
+});
 out.push('COMMIT;');
 
 function healthReason(s) {
@@ -985,6 +1325,8 @@ function businessCase(s) {
 }
 
 writeFileSync(OUT, out.join('\n') + '\n', 'utf8');
-console.log('projects', projects.length, 'tasks', tasks.length, 'worklogs', worklogs.length, 'risks', risks.length,
-  'issues', issues.length, 'changes', changes.length, 'snapshots', snapshots.length, 'notifications', notifications.length);
+console.log('projects', projects.length, 'tasks', tasks.length, 'deps', depRows.length, 'worklogs', worklogs.length,
+  'comments', comments.length, 'attachments', attachments.length, 'activities', activities.length, 'risks', risks.length,
+  'issues', issues.length, 'changes', changes.length, 'snapshots', snapshots.length, 'notifications', notifications.length,
+  'baselines', baselines.length, 'baselineItems', baselineItems.length, 'taskUsers', taskUsers.length, 'costs', costs.length);
 console.log('sql bytes', Buffer.byteLength(out.join('\n')));

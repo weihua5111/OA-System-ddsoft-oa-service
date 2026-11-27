@@ -160,9 +160,13 @@ public class AnswerAssembler {
 
         Map<Long, String> authorNames = new HashMap<>();
         if (!authorIds.isEmpty()) {
-            userService.selectListByIds(new ArrayList<>(authorIds)).forEach(u ->
+            List<UserDTO> users = userService.selectListByIds(new ArrayList<>(authorIds));
+            if (users != null) {
+                for (UserDTO u : users) {
                     authorNames.put(u.getUserId(),
-                            StringUtils.hasText(u.getNickName()) ? u.getNickName() : u.getUserName()));
+                            StringUtils.hasText(u.getNickName()) ? u.getNickName() : u.getUserName());
+                }
+            }
         }
         Map<Long, String> categoryNames = new HashMap<>();
         if (!categoryIds.isEmpty()) {

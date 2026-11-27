@@ -3,8 +3,10 @@ package org.flowengine.answer.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.answer.application.dto.CategoryCmd;
+import org.flowengine.answer.application.dto.CategoryVO;
 import org.flowengine.answer.application.dto.QuestionQuery;
 import org.flowengine.answer.application.dto.QuestionVO;
+import org.flowengine.answer.application.dto.TagVO;
 import org.flowengine.answer.domain.common.PageResult;
 import org.flowengine.answer.domain.entity.QaCategory;
 import org.flowengine.answer.domain.entity.QaTag;
@@ -24,7 +26,7 @@ import java.util.List;
  * 事务注解只放本层 public 写方法；入参手写 if + ServiceException。
  *
  * <p>分类 CRUD：name 非空≤50、未删除范围重名抛；删除保护 countByCategory&gt;0 抛
- * 「分类下存在问题，禁止删除」（brief 逐字）。标签删除走软删，question_tag 关联保留——
+ * 「分类下存在问题，禁止删除」（需求说明逐字）。标签删除走软删，question_tag 关联保留——
  * 历史问题标签显示经 TagRepository.selectByIds 过滤已删（T4 口径），不做级联。
  *
  * <p>问题治理：列表复用 QuestionApplicationService.page（同一批量组装管线，禁 N+1）；
@@ -41,7 +43,7 @@ public class AnswerAdminApplicationService {
     private final QuestionRepository questionRepository;
     private final QuestionApplicationService questionApplicationService;
 
-    /** 分类名称上限（brief：name 非空≤50） */
+    /** 分类名称上限（需求说明：name 非空≤50） */
     private static final int NAME_MAX = 50;
     /** 分页上限（设计书 §4.2 分页一律带上限） */
     private static final int PAGE_SIZE_MAX = 100;
@@ -52,9 +54,9 @@ public class AnswerAdminApplicationService {
 
     // ==================== 分类 CRUD ====================
 
-    /** 管理端分类列表：含停用（selectEnabled 只给元数据/发布侧），sort 升序 */
-    public List<QaCategory> listCategories() {
-        return categoryRepository.selectAll();
+    /** 管理端分类列表：含停用（selectEnabled 只给元数据/发布侧），sort 升序；VO 出参禁实体直出 */
+    public List<CategoryVO> listCategories() {
+        return categoryRepository.selectAll().stream().map(CategoryVO::from).toList();
     }
 
     /** 新增分类：name 非空≤50、重名抛；sort 缺省 0、status 缺省启用；返回雪花 id */
@@ -96,7 +98,7 @@ public class AnswerAdminApplicationService {
         categoryRepository.update(c);
     }
 
-    /** 删除分类（软删）：分类下存在未删除问题时禁删（brief 逐字文案） */
+    /** 删除分类（软删）：分类下存在未删除问题时禁删（需求说明逐字文案） */
     @Transactional(rollbackFor = Exception.class)
     public void deleteCategory(Long id) {
         requireCategory(id);
@@ -108,16 +110,17 @@ public class AnswerAdminApplicationService {
 
     // ==================== 标签管理 ====================
 
-    /** 管理端标签分页：keyword 按名模糊，透传仓储 */
-    public PageResult<QaTag> pageTags(String keyword, int pageNum, int pageSize) {
+    /** 管理端标签分页：keyword 按名模糊，透传仓储；VO 出参禁实体直出 */
+    public PageResult<TagVO> pageTags(String keyword, int pageNum, int pageSize) {
         int pn = Math.max(1, pageNum);
         int ps = pageSize < 1 ? 10 : Math.min(pageSize, PAGE_SIZE_MAX);
-        return tagRepository.page(keyword, pn, ps);
+        PageResult<QaTag> p = tagRepository.page(keyword, pn, ps);
+        return PageResult.of(p.getRows().stream().map(TagVO::from).toList(), p.getTotal(), pn, ps);
     }
 
     /**
      * 删除标签（软删）：question_tag 关联保留——历史问题标签显示经 selectByIds 过滤已删，
-     * 不做关联级联（brief Step 1 口径）。
+     * 不做关联级联（需求说明 Step 1 口径）。
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteTag(Long id) {

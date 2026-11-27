@@ -1,8 +1,8 @@
 package org.flowengine.answer.application.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.answer.domain.entity.QaCategory;
-import org.flowengine.answer.domain.entity.QaTag;
+import org.flowengine.answer.application.dto.CategoryVO;
+import org.flowengine.answer.application.dto.TagVO;
 import org.flowengine.answer.domain.repository.CategoryRepository;
 import org.flowengine.answer.domain.repository.TagRepository;
 import org.springframework.stereotype.Service;
@@ -21,16 +21,16 @@ public class MetaApplicationService {
     private final CategoryRepository categoryRepository;
     private final TagRepository tagRepository;
 
-    /** 热门标签条数（brief：前 20） */
+    /** 热门标签条数（需求说明：前 20） */
     private static final int HOT_TAG_LIMIT = 20;
 
-    /** 启用分类（status='0'），sort 升序 */
-    public List<QaCategory> enabledCategories() {
-        return categoryRepository.selectEnabled();
+    /** 启用分类（status='0'），sort 升序；VO 出参禁实体直出 */
+    public List<CategoryVO> enabledCategories() {
+        return categoryRepository.selectEnabled().stream().map(CategoryVO::from).toList();
     }
 
-    /** 热门标签：use_count 降序前 20 */
-    public List<QaTag> hotTags() {
-        return tagRepository.selectHot(HOT_TAG_LIMIT);
+    /** 热门标签：use_count 降序前 20；VO 出参禁实体直出 */
+    public List<TagVO> hotTags() {
+        return tagRepository.selectHot(HOT_TAG_LIMIT).stream().map(TagVO::from).toList();
     }
 }

@@ -48,7 +48,7 @@ public class QuestionController {
     private final QuestionApplicationService questionApplicationService;
     private final AnswerApplicationService answerApplicationService;
 
-    /** 问题广场分页：tab=latest/hot/bounty/unanswered + 分类/标签/关键词筛选 */
+    /** 问题广场分页：tab=latest/hot/bounty/unanswered + 分类/标签/关键词/状态筛选 */
     @SaCheckPermission("answer:question:list")
     @GetMapping("/list")
     public R<PageResultVO<QuestionVO>> list(@RequestParam(defaultValue = "1") Integer pageNum,
@@ -56,6 +56,7 @@ public class QuestionController {
                                             @RequestParam(required = false) String tab,
                                             @RequestParam(required = false) String categoryId,
                                             @RequestParam(required = false) String tagId,
+                                            @RequestParam(required = false) String status,
                                             @RequestParam(required = false) String keyword) {
         QuestionQuery query = new QuestionQuery();
         query.setPageNum(pageNum);
@@ -63,6 +64,7 @@ public class QuestionController {
         query.setTab(tab);
         query.setCategoryId(AnswerIds.parse(categoryId));
         query.setTagId(AnswerIds.parse(tagId));
+        query.setStatus(status);
         query.setKeyword(keyword);
         return R.ok(toVO(questionApplicationService.page(query, LoginHelper.getUserId())));
     }

@@ -44,7 +44,7 @@ import static org.mockito.Mockito.when;
 /**
  * 评论应用服务测试（Task 8）。
  * 20261126-chenweihua：纯 Mockito 单测，mock 全部仓储端口与 UserService/NoticeSender，不触库不触容器。
- * brief 四类钉死：closed 禁评抛 / 自评论不发通知 verify never / replyToId 不存在抛 /
+ * 需求说明四类钉死：closed 禁评抛 / 自评论不发通知 verify never / replyToId 不存在抛 /
  * answer 目标所属问题 closed 也禁评 / deleteComment 陌生人抛；
  * pageComments 批量 authorName + replyTo 姓名各一次批量查询（禁 N+1），pageSize 上限 100。
  */
@@ -288,6 +288,23 @@ class CommentApplicationServiceTest {
         ArgumentCaptor<QaComment> captor = ArgumentCaptor.forClass(QaComment.class);
         verify(commentRepository).insert(captor.capture());
         assertEquals(REPLY_CID, captor.getValue().getReplyToId());
+    }
+
+    @Test
+    @DisplayName("publishComment replyToId 跨目标拒绝：问题评论不能回复回答下的评论")
+    void publishReplyToCrossTargetRejected() {
+        when(questionRepository.selectById(QID)).thenReturn(question());
+        QaComment answerComment = comment(REPLY_CID, ANSWERER, null);
+        answerComment.setTargetType("answer");
+        answerComment.setTargetId(AID);
+        when(commentRepository.selectById(REPLY_CID)).thenReturn(answerComment);
+
+        CommentPublishCmd cmd = cmd("question", "501");
+        cmd.setReplyToId(String.valueOf(REPLY_CID));
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.publishComment(cmd, COMMENTER, "李四"));
+        assertEquals("只能回复同一目标下的评论", ex.getMessage());
+        verify(commentRepository, never()).insert(any(QaComment.class));
     }
 
     // ==================== deleteComment ====================

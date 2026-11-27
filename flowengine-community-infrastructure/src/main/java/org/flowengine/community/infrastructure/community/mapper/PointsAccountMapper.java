@@ -11,10 +11,10 @@ public interface PointsAccountMapper extends BaseMapper<PointsAccountPO> {
     /** 冻结积分：frozen + amount, available - amount；要求 available >= amount（条件保证） */
     int freezePoints(@Param("userId") Long userId, @Param("amount") int amount);
 
-    /** 把已冻结积分转可用（答主收货） */
+    /** 解冻退还：frozen - amount, available + amount；要求 frozen >= amount，返回 0 即余额不足 */
     int settleFrozen(@Param("userId") Long userId, @Param("amount") int amount);
 
-    /** 退还冻结：frozen - amount, total - amount（提问者放弃悬赏） */
+    /** 消费冻结：frozen - amount, total - amount（采纳结算时提问者侧支出，积分转移给答主） */
     int debitFromFrozen(@Param("userId") Long userId, @Param("amount") int amount);
 
     /** 直接加可用积分（答主奖励） */

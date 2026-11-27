@@ -29,16 +29,18 @@
           AND COALESCE(available_points, 0) >= #{amount}
     </update>
 
-    <!-- 结算：frozen - amount, total 持平，答主 total + amount, available + amount -->
+    <!-- 解冻退还：frozen - amount, available + amount, total 持平；要求 frozen >= amount（条件保证，影响 0 行即不足） -->
     <update id="settleFrozen">
         UPDATE community_points_account
-        SET frozen_points     = GREATEST(0, COALESCE(frozen_points, 0) - #{amount}),
+        SET frozen_points     = COALESCE(frozen_points, 0) - #{amount},
             available_points  = COALESCE(available_points, 0) + #{amount},
             version           = COALESCE(version, 0) + 1,
             update_time       = CURRENT_TIMESTAMP
         WHERE user_id = #{userId}
+          AND COALESCE(frozen_points, 0) >= #{amount}
     </update>
 
+    <!-- 消费冻结：frozen - amount, total - amount（悬赏被采纳结算时提问者侧支出，积分转给答主） -->
     <update id="debitFromFrozen">
         UPDATE community_points_account
         SET total_points      = GREATEST(0, COALESCE(total_points, 0) - #{amount}),
@@ -66,7 +68,7 @@
         WHERE user_id = #{userId}
     </update>
 
-    <!-- 扣减可用与总积分（问答悬赏转移扣回）：无余额充足守卫，允许扣成负数（设计书 §4.4 用户拍板） 20261126-chenweihua -->
+    <!-- 扣减可用与总积分（问答悬赏转移扣回）：无余额充足守卫，允许扣成负数（设计书 §4.4 已确认） 20261126-chenweihua -->
     <update id="debitAvailable">
         UPDATE community_points_account
         SET total_points      = COALESCE(total_points, 0) - #{amount},

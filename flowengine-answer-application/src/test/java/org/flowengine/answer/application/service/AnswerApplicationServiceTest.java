@@ -30,6 +30,7 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -58,7 +59,7 @@ import static org.mockito.Mockito.when;
 /**
  * 回答应用服务测试（Task 7）。
  * 20261126-chenweihua：纯 Mockito 单测，mock 全部仓储端口与跨域服务，不触库不触 Spring 容器。
- * 重点钉住采纳更换积分转移五类口径（brief Step 1）：非作者抛 / 首次采纳 active 结算 /
+ * 重点钉住采纳更换积分转移五类口径（需求说明 Step 1）：非作者抛 / 首次采纳 active 结算 /
  * 已结算更换双扣双发且不再 settleAnswer / 重复采纳零记账 / 无悬赏更换只转 10；
  * 补控制器裁决：closed 拒采纳、delete 级联软删回答评论、被采纳回答删除置空并扣回积分
  * （settled 双扣 10+悬赏且 bountyStatus 不变防双发；closed 保持 closed 不重开；resolved 无悬赏只扣 10 回 open）。
@@ -336,6 +337,52 @@ class AnswerApplicationServiceTest {
     }
 
     @Test
+    @DisplayName("publish 入库前清洗富文本：script/onclick 被移除，正文保留")
+    void publishSanitizesContentBeforePersist() {
+        when(questionRepository.selectById(QID)).thenReturn(question());
+        stubAnswerInsertBackfill();
+        AnswerPublishCmd cmd = publishCmd();
+        cmd.setContent("<p onclick=\"alert(1)\">正常正文<script>alert(2)</script></p>");
+
+        service.publish(cmd, NEW_ANSWERER, "李四");
+
+        ArgumentCaptor<QaAnswer> captor = ArgumentCaptor.forClass(QaAnswer.class);
+        verify(answerRepository).insert(captor.capture());
+        String saved = captor.getValue().getContent();
+        assertFalse(saved.contains("<script"), "script 标签必须被清洗");
+        assertFalse(saved.contains("onclick"), "事件属性必须被清洗");
+        assertTrue(saved.contains("正常正文"), "正常文本必须保留");
+    }
+
+    @Test
+    @DisplayName("publish 并发双写撞唯一索引：转业务提示，不记积分不发通知")
+    void publishDuplicateKeyRaceRejected() {
+        when(questionRepository.selectById(QID)).thenReturn(question());
+        doThrow(new DuplicateKeyException("uq_qa_answer_author"))
+                .when(answerRepository).insert(any(QaAnswer.class));
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.publish(publishCmd(), NEW_ANSWERER, "李四"));
+
+        assertEquals("你已回答过该问题，请编辑原回答", ex.getMessage());
+        verifyNoInteractions(pointsService, noticeSender);
+    }
+
+    @Test
+    @DisplayName("publish 同题同作者已有回答：拒绝重复发布，零落库零积分")
+    void publishDuplicateAnswerRejected() {
+        when(questionRepository.selectById(QID)).thenReturn(question());
+        when(answerRepository.countByQuestionAndAuthor(QID, NEW_ANSWERER)).thenReturn(1L);
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.publish(publishCmd(), NEW_ANSWERER, "李四"));
+
+        assertEquals("你已回答过该问题，请编辑原回答", ex.getMessage());
+        verify(answerRepository, never()).insert(any(QaAnswer.class));
+        verifyNoInteractions(pointsService, noticeSender);
+    }
+
+    @Test
     @DisplayName("publish closed 问题拒绝；questionId 空/非法拒绝；均不落库")
     void publishClosedOrInvalidQuestionRejected() {
         QaQuestion closed = question();
@@ -351,6 +398,20 @@ class AnswerApplicationServiceTest {
         invalid.setQuestionId("abc");
         assertThrows(ServiceException.class, () -> service.publish(invalid, NEW_ANSWERER, "李四"));
 
+        verify(answerRepository, never()).insert(any(QaAnswer.class));
+        verifyNoInteractions(pointsService);
+    }
+
+    @Test
+    @DisplayName("publish 正文超长拒绝（50000 上限），不落库不记积分")
+    void publishRejectsOversizeContent() {
+        when(questionRepository.selectById(QID)).thenReturn(question());
+        AnswerPublishCmd huge = publishCmd();
+        huge.setContent("字".repeat(50001));
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.publish(huge, NEW_ANSWERER, "李四"));
+        assertEquals("回答正文不能超过50000字", ex.getMessage());
         verify(answerRepository, never()).insert(any(QaAnswer.class));
         verifyNoInteractions(pointsService);
     }
@@ -493,6 +554,8 @@ class AnswerApplicationServiceTest {
         verify(answerRepository).updateContent(captor.capture());
         assertEquals("改后 正文", captor.getValue().getContentText());
         assertEquals(NEW_ANSWERER, captor.getValue().getUpdateBy());
+        // 清空附件后必须写 '[]' 而非 NULL：列 NOT NULL DEFAULT '[]'，显式 NULL 会 500
+        assertEquals("[]", captor.getValue().getAttachments());
 
         assertThrows(ServiceException.class, () -> service.update(AID, cmd, VIEWER));
         verify(answerRepository, times(1)).updateContent(any(QaAnswer.class));
@@ -600,7 +663,7 @@ class AnswerApplicationServiceTest {
         verify(likeRepository, never()).selectLikedTargetIds(anyLong(), anyString(), anyList());
     }
 
-    // ==================== myAnswers（Task 10 补：T6 brief 划给 T7、T7 遗漏，此处闭环） ====================
+    // ==================== myAnswers（Task 10 补：T6 需求说明划给 T7、T7 遗漏，此处闭环） ====================
 
     @Test
     @DisplayName("myAnswers 批量组装：问题标题一次 selectByIds、姓名/赞各一次批量查询，questionTitle 映射")

@@ -9,6 +9,7 @@ import org.flowengine.answer.application.dto.QuestionQuery;
 import org.flowengine.answer.application.dto.QuestionUpdateCmd;
 import org.flowengine.answer.application.dto.QuestionVO;
 import org.flowengine.answer.application.support.AnswerAssembler;
+import org.flowengine.answer.application.support.HtmlSanitizer;
 import org.flowengine.answer.domain.common.PageResult;
 import org.flowengine.answer.domain.entity.QaAnswer;
 import org.flowengine.answer.domain.entity.QaCategory;
@@ -79,6 +80,8 @@ public class QuestionApplicationService {
 
     /** 标题上限（设计书 §4 提问校验） */
     private static final int TITLE_MAX = 200;
+    /** 正文原样上限：content 为 text 列不设库约束，应用层挡超长 HTML 防存储/渲染放大 */
+    private static final int CONTENT_MAX = 50000;
     /** 标签个数上限 */
     private static final int TAGS_MAX = 5;
     /** 单个标签字数上限 */
@@ -103,10 +106,8 @@ public class QuestionApplicationService {
             throw new ServiceException("提问信息不能为空");
         }
         String title = validateTitle(cmd.getTitle());
-        String contentText = stripHtml(cmd.getContent());
-        if (!StringUtils.hasText(contentText)) {
-            throw new ServiceException("问题正文不能为空");
-        }
+        String content = HtmlSanitizer.sanitize(cmd.getContent());
+        String contentText = validateContent(content);
         requireEnabledCategory(cmd.getCategoryId());
         List<String> tags = normalizeTags(cmd.getTags());
 
@@ -134,7 +135,7 @@ public class QuestionApplicationService {
         LocalDateTime now = LocalDateTime.now();
         QaQuestion q = new QaQuestion();
         q.setTitle(title);
-        q.setContent(cmd.getContent());
+        q.setContent(content);
         q.setContentText(contentText);
         q.setCategoryId(cmd.getCategoryId());
         q.setAuthorId(userId);
@@ -256,14 +257,12 @@ public class QuestionApplicationService {
             throw new ServiceException("问题已关闭，禁止编辑");
         }
         String title = validateTitle(cmd.getTitle());
-        String contentText = stripHtml(cmd.getContent());
-        if (!StringUtils.hasText(contentText)) {
-            throw new ServiceException("问题正文不能为空");
-        }
+        String content = HtmlSanitizer.sanitize(cmd.getContent());
+        String contentText = validateContent(content);
         requireEnabledCategory(cmd.getCategoryId());
 
         q.setTitle(title);
-        q.setContent(cmd.getContent());
+        q.setContent(content);
         q.setContentText(contentText);
         q.setCategoryId(cmd.getCategoryId());
         q.setUpdateBy(userId);
@@ -294,19 +293,37 @@ public class QuestionApplicationService {
     /**
      * 删除问题（软删）：作者或管理员；级联逐一对账（设计书 §4.2）——
      * question/answers/comments（softDeleteByQuestionId 已含回答的评论）/question_tag/likes（问题+回答）/collects/invites。
+     *
+     * <p>删除前必须结清 active 悬赏：到期任务是 del_flag='0' 范围扫描，软删后永远扫不到，
+     * 冻结积分将无补偿地永久滞留。退还走 refundIfActive 幂等守卫（=1 才退），与关闭/到期同口径。
+     * 标签 use_count 按删除前关联关系逐个回减，保持管理端使用次数与真实关联一致。
      */
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, Long userId, boolean isAdmin) {
         QaQuestion q = requireQuestion(id);
         q.assertEditableBy(userId, isAdmin);
-        // 回答 id 必须先取：softDeleteByQuestionId 之后列表查询全部过滤，回答点赞将无法定位
+        if (BountyStatus.ACTIVE.getCode().equals(q.getBountyStatus())
+                && questionRepository.refundIfActive(id) == 1) {
+            int points = q.getBountyPoints() == null ? 0 : q.getBountyPoints();
+            if (!pointsService.refundReward(q.getAuthorId(), id, points, authorName(q.getAuthorId()))) {
+                throw new ServiceException("退还冻结积分失败");
+            }
+        }
+        // 回答 id 与标签 id 必须先取：软删后列表查询全部过滤，将无法定位关联行
         List<Long> answerIds = answerRepository.selectByQuestionId(id).stream().map(QaAnswer::getId).toList();
-        questionRepository.softDeleteById(id);
+        List<Long> tagIds = questionTagRepository.selectTagIdsByQuestionId(id);
+        // 条件软删影响 0 行 = 已被并发删除：短路，防重复回减标签 use_count
+        if (questionRepository.softDeleteById(id) == 0) {
+            return;
+        }
         // 顺序不可调换：评论级联依赖 del_flag='0' 的回答 ids（CommentRepositoryImpl 先查回答再拼 OR），
         // 若先软删回答，同事务读己写会查回空 ids，回答下的评论全部残留。必须先删评论、后删回答。
         commentRepository.softDeleteByQuestionId(id);
         answerRepository.softDeleteByQuestionId(id);
         questionTagRepository.softDeleteByQuestionId(id);
+        for (Long tagId : tagIds) {
+            tagRepository.incrUseCount(tagId, -1);
+        }
         likeRepository.softDeleteByTarget(TargetType.QUESTION.getCode(), id);
         likeRepository.softDeleteByTargets(TargetType.ANSWER.getCode(), answerIds);
         collectRepository.softDeleteByQuestionId(id);
@@ -415,6 +432,18 @@ public class QuestionApplicationService {
         return trimmed;
     }
 
+    /** 正文校验：原样长度上限→抽纯文本非空；返回检索用纯文本 */
+    private static String validateContent(String html) {
+        if (html != null && html.length() > CONTENT_MAX) {
+            throw new ServiceException("问题正文不能超过" + CONTENT_MAX + "字");
+        }
+        String contentText = stripHtml(html);
+        if (!StringUtils.hasText(contentText)) {
+            throw new ServiceException("问题正文不能为空");
+        }
+        return contentText;
+    }
+
     private QaCategory requireEnabledCategory(Long categoryId) {
         if (categoryId == null) {
             throw new ServiceException("请选择问题分类");
@@ -483,7 +512,7 @@ public class QuestionApplicationService {
 
     /**
      * 去标签抽纯文本（供 ILIKE/pg_trgm 检索）。
-     * 20261126-chenweihua：grep 核实仓内无 jsoup 依赖，按 brief 裁决用正则私有方法，不新引依赖；
+     * 20261126-chenweihua：grep 核实仓内无 jsoup 依赖，按需求说明裁决用正则私有方法，不新引依赖；
      * 先剥标签再还原常见实体（&amp; 最后还原，避免二次转义链），空白折叠为单空格。
      */
     private static String stripHtml(String html) {
@@ -491,7 +520,10 @@ public class QuestionApplicationService {
             return "";
         }
         String text = html.replaceAll("<[^>]+>", " ");
-        text = text.replace("&nbsp;", " ")
+        // 清洗后 &nbsp; 可能已是字面量 NBSP（U+00A0），Java \s 不匹配它，先归一为普通空格
+        text = text.replace('\u00A0', ' ')
+                .replace("&#160;", " ")
+                .replace("&nbsp;", " ")
                 .replace("&lt;", "<")
                 .replace("&gt;", ">")
                 .replace("&quot;", "\"")
