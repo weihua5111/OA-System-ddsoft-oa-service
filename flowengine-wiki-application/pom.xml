@@ -12,71 +12,58 @@
     </parent>
 
     <artifactId>flowengine-wiki-application</artifactId>
+    <description>FlowEngine 企业百科应用服务层</description>
 
+    <!-- 20261127-chenweihua：应用层只注入 domain 的 Repository 端口；
+         infrastructure 依赖仅为运行期装配（Spring 扫到实现类），编译期不引用任何 PO/Mapper。 -->
     <dependencies>
-        <!-- FlowEngine Wiki Domain -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-wiki-domain</artifactId>
             <version>6.0.0</version>
         </dependency>
-
-        <!-- FlowEngine Wiki Infrastructure -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-wiki-infrastructure</artifactId>
             <version>6.0.0</version>
         </dependency>
-
-        <!-- FlowEngine Common -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
-
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-redis</artifactId>
-        </dependency>
-
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
-
-        <!-- Spring Boot -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
         </dependency>
-
+        <!-- 20261127-chenweihua：标签 JSON 串的解析/序列化用 common-json 的 JsonUtils；
+             入站富文本清洗用 common-core 的 WhitelistUtils（OWASP 策略）。 -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-validation</artifactId>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-json</artifactId>
         </dependency>
-
-        <!-- ThreadPool -->
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-context</artifactId>
-        </dependency>
-
-        <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
-
-        <!-- Jackson -->
         <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
-
-        <!-- MapStruct Plus -->
         <dependency>
-            <groupId>io.github.linpeilie</groupId>
-            <artifactId>mapstruct-plus-spring-boot-starter</artifactId>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -92,16 +79,6 @@
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
                             <version>${lombok.version}</version>
-                        </path>
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok-mapstruct-binding</artifactId>
-                            <version>${lombok-mapstruct-binding.version}</version>
-                        </path>
-                        <path>
-                            <groupId>io.github.linpeilie</groupId>
-                            <artifactId>mapstruct-plus-processor</artifactId>
-                            <version>${mapstruct-plus.version}</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>

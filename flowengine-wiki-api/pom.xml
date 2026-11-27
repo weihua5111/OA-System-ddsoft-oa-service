@@ -12,104 +12,43 @@
     </parent>
 
     <artifactId>flowengine-wiki-api</artifactId>
+    <description>FlowEngine 企业百科接口层</description>
 
-    <description>FlowEngine 知识库API模块</description>
-
+    <!-- 20261127-chenweihua：Controller 零业务，只依赖 application 服务（ArchUnit R5）。 -->
     <dependencies>
-        <!-- FlowEngine Wiki Domain -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-wiki-domain</artifactId>
-            <version>6.0.0</version>
-        </dependency>
-
-        <!-- FlowEngine Wiki Infrastructure -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-wiki-infrastructure</artifactId>
-            <version>6.0.0</version>
-        </dependency>
-
-        <!-- FlowEngine Wiki Application -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-wiki-application</artifactId>
             <version>6.0.0</version>
         </dependency>
-
-        <!-- FlowEngine Common -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
-
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
-
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-mybatis</artifactId>
-        </dependency>
-
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
-
-        <!-- Spring Boot -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
-
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-validation</artifactId>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
         </dependency>
-
-        <!-- Knife4j API文档 -->
-        <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-            <version>${knife4j.version}</version>
-        </dependency>
-
-        <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
-
-        <!-- Jackson -->
         <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <proc>full</proc>
-                    <annotationProcessorPaths combine.children="override">
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                            <version>${lombok.version}</version>
-                        </path>
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok-mapstruct-binding</artifactId>
-                            <version>${lombok-mapstruct-binding.version}</version>
-                        </path>
-                    </annotationProcessorPaths>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 </project>

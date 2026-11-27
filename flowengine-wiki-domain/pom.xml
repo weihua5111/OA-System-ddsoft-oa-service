@@ -12,30 +12,39 @@
     </parent>
 
     <artifactId>flowengine-wiki-domain</artifactId>
+    <description>FlowEngine 企业百科领域模块</description>
 
+    <!-- 20261127-chenweihua：照 flowengine-answer-domain 形态。domain 必须纯净——
+         不得出现 MyBatis 注解/Mapper/PO，持久化只能通过本模块的 Repository 端口。 -->
     <dependencies>
-        <!-- FlowEngine Domain -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-domain</artifactId>
         </dependency>
-
-        <!-- FlowEngine Common -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
-
-        <!-- MyBatis Plus -->
+        <!-- 20261127-chenweihua：分页外壳 PageResultVO 放 domain 模块（VO 是前后端契约，
+             application 与 api 都要引用；放 api 会让 application 反向依赖 api）。 -->
         <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
         </dependency>
-
-        <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 
@@ -45,6 +54,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
+                    <!-- 20261127-chenweihua：根 pom 的 processor 列表含 mapstruct-plus-processor，
+                         fork 模式下会报「找不到符号 getter」，故收敛为只跑 lombok（同 answer-domain）。 -->
                     <proc>full</proc>
                     <annotationProcessorPaths combine.children="override">
                         <path>

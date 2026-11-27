@@ -255,16 +255,16 @@
             <artifactId>flowengine-okr-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
-        <!-- 20261126-chenweihua：问答系统（api 传递依赖 application，显式声明保证反应堆顺序；
-             infrastructure 经 application 传递进入运行时装配） -->
+        <!-- 20261127-chenweihua：企业百科（空间/目录/文档）。api 传递依赖 application 与 infrastructure，
+             显式声明 application 保证反应堆构建顺序，避免 wiki-api 先于 application 构建失败 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-answer-api</artifactId>
+            <artifactId>flowengine-wiki-api</artifactId>
             <type>jar</type>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-answer-application</artifactId>
+            <artifactId>flowengine-wiki-application</artifactId>
             <type>jar</type>
         </dependency>
         <!-- 20261026-chenweihua：CRM 客户关系管理中台（api 传递依赖 application，显式声明保证反应堆顺序） -->
