@@ -72,6 +72,25 @@ public class ProcessInstanceConfigService {
      */
     private static final String SHARED_FORM_ID_PREFIX = "share_";
 
+    /*
+     * 20261127-chenweihua：无「表单版本」概念的表单类型码，取值与流程设计器
+     * FormManagementPanel 的 FORM_TYPE_* / DOCUMENT_TYPE_ONLINE 常量对齐。
+     *
+     * 超级表单（6）、oa-office（7）、在线文档模板（2 + documentType=5）这三类的 formId
+     * 是设计器造的虚拟 ID（sf_<实例ID> / oaq_<文件ID> / doc_<文件ID>），form_design 表里
+     * 没有对应的版本记录，设计器落库时 formVersion 恒为空串。若拿「formId 与 formVersion
+     * 必须成对」去卡它们，正常配置会被判成半配置，整个详情页直接 500（用户已配好 oa-office
+     * 表单却打不开步骤，实测复现）。
+     */
+    /** 超级表单：绑定的是超级表单实例，版本由实例自身管理 */
+    private static final String FORM_TYPE_SUPER_FORM = "6";
+    /** oa-office：文档内嵌内容控件的 quire 表单，唯一标识是绑定的文档副本 */
+    private static final String FORM_TYPE_OA_OFFICE = "7";
+    /** 文档 */
+    private static final String FORM_TYPE_DOCUMENT = "2";
+    /** 文档类型=在线文档模板（只有这一种文档没有版本） */
+    private static final String DOCUMENT_TYPE_ONLINE = "5";
+
     /** 20261105-chenweihua：按钮配置面板（流程定义设置页的 ButtonConfigPanel）保存的五个办理角色，与其契约一致。 */
     private static final List<String> BUTTON_ROLE_KEYS = List.of(
             "sponsor", "signUser", "tempSignUser", "ccSignUser", "assignUser");
@@ -924,8 +943,11 @@ public class ProcessInstanceConfigService {
         // 共享表单的数据行属于源步骤，详情页取数口径是「顶层 shareStepId 非空 → 读源步骤」；
         // 若某步骤只共享了一张表单（formList 只有一项），详情页走单表单分支、只认顶层字段，
         // 漏搬 shareStepId 就会按本步骤去读，读到的永远是空行。
+        // 20261127-chenweihua：type / documentType 也要提升——「formId 与 formVersion 成对」
+        // 的校验必须能识别出 oa-office(7)、超级表单(6)、在线文档模板(2+documentType=5)
+        // 这三类本来就没有版本号，否则它们的正常配置会被误判成半配置（详见 validateFormIdVersionPair）。
         for (String key : new String[] {"formId", "formName", "formVersion", "fields",
-                "shareStepId", "shareStepName"}) {
+                "shareStepId", "shareStepName", "type", "documentType"}) {
             if (picked.containsKey(key)) {
                 formConfig.put(key, picked.get(key));
             }
@@ -1006,6 +1028,13 @@ public class ProcessInstanceConfigService {
      *
      * <p>两者都为空 = 该步骤没配表单，属正常空态，放过。
      * 一个有一个没有 = 配置写了一半，前端会退回去加载表单最新版本，必须报错。</p>
+     *
+     * <p><b>20261127-chenweihua：无版本概念的表单不参与这条校验。</b>
+     * 超级表单(6)、oa-office(7)、在线文档模板(2+documentType=5) 的 formId 是设计器造的
+     * 虚拟 ID（sf_/oaq_/doc_ 前缀），库里没有 form_design 版本记录，formVersion 恒为空串。
+     * 原先一律按「缺 formVersion」报 500，用户明明配好了 oa-office 表单，点开步骤却看到
+     * 「表单配置不完整：已配置 formId=oaq_430，但缺少 formVersion」，整个详情页打不开
+     * （loadProfile 请求直接 500）。这些类型的版本号本就不存在，要求它等于判正常配置为坏配置。</p>
      */
     private void validateFormIdVersionPair(Map<String, Object> formConfig, String stepId) {
         String formId = str(formConfig.get("formId"));
@@ -1015,8 +1044,28 @@ public class ProcessInstanceConfigService {
         if (hasId == hasVersion) {
             return;
         }
+        // 没有 version 的这一半，只有在「该表单本该有版本」时才是配置缺失
+        if (hasId && isVersionlessForm(formConfig)) {
+            return;
+        }
         log.error("表单配置不成对: stepId={}, formId={}, formVersion={}", stepId, formId, formVersion);
         throw WorkflowBusinessException.formConfigIncomplete(stepId, formId, formVersion);
+    }
+
+    /**
+     * 该表单是否「本来就没有版本号」。
+     *
+     * <p>20261127-chenweihua：判断依据是设计器落库的表单项 {@code type}（配置自身的声明，
+     * 不靠 formId 前缀猜），formList 默认项的类型已由 {@link #promoteDefaultFormItem} 提升到顶层。
+     * 老配置顶层没有 type 时按「有版本」处理，保持原有严格口径不变。</p>
+     */
+    private boolean isVersionlessForm(Map<String, Object> formConfig) {
+        String type = str(formConfig.get("type"));
+        if (FORM_TYPE_SUPER_FORM.equals(type) || FORM_TYPE_OA_OFFICE.equals(type)) {
+            return true;
+        }
+        // 文档类只有「在线文档模板」没有版本；ck/tinymce/ueditor 文档仍按 form_design 版本走
+        return FORM_TYPE_DOCUMENT.equals(type) && DOCUMENT_TYPE_ONLINE.equals(str(formConfig.get("documentType")));
     }
 
     private static String str(Object value) {
