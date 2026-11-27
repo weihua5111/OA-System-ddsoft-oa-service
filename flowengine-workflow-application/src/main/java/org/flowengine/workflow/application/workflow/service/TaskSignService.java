@@ -41,6 +41,8 @@ public class TaskSignService {
     private final SysUserMapper sysUserMapper;
     private final TempSignUserMapper tempSignUserMapper;
     private final TaskSupportService taskSupportService;
+    /** 20261127-chenweihua：加签/临时经办人要同步「当前办理人」列（fe_wf_inst_step.deal_user） */
+    private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
 
     /**
      * 加签 - 添加会签办理人
@@ -237,6 +239,12 @@ public class TaskSignService {
 
         tempSignUserMapper.insert(tempSignUser);
 
+        // 20261127-chenweihua：加签/临时经办人 = 给「当前进行中的步骤」增加一个经办人。
+        // 原实现只写 fe_wf_temp_sign_user + Flowable candidate，而待办列表读的是
+        // fe_wf_step_sign_user，被加签人根本看不到这条待办、也没有本步骤办理权限。
+        // 这里补一条真实的经办人待办行（user_type=2），并同步「当前办理人」列。
+        addPendingTempHandlerRow(task, targetUserId);
+
         // 在Flowable中为任务添加候选用户
         flowableEngineService.addCandidateUser(taskId, targetUserId);
 
@@ -257,6 +265,81 @@ public class TaskSignService {
 
         log.info("添加临时会签人成功: tempSignUserId={}, targetUserId={}", tempSignUserId, targetUserId);
         return tempSignUserId;
+    }
+
+    /**
+     * 20261127-chenweihua：为「被加签人」补一条本步骤的经办人待办（fe_wf_step_sign_user）。
+     *
+     * <p><b>为什么需要</b>：加签的业务语义是「给当前正在进行的步骤增加多一个经办人」。
+     * 待办列表、办理权限、当前办理人三处都只认 fe_wf_step_sign_user；
+     * 只写 fe_wf_temp_sign_user 的话，被加签人在列表上看不到这条待办，也无法办理。
+     *
+     * <p>细节：
+     * <ul>
+     *   <li>user_type=2（经办人），主办人仍是原办理人，不改变步骤主办；</li>
+     *   <li>复用同一条 Flowable 任务（task_id 与原待办一致），办理时走同一 taskId；</li>
+     *   <li>temp_status=1 标记「临时加签产生」，便于和步骤原有经办人区分；</li>
+     *   <li>sort_no 排在本步骤现有行之后；已存在同人未办行时直接跳过（避免重复待办/唯一索引冲突）。</li>
+     * </ul>
+     *
+     * @param task         当前待办行（提供 instId/stepId/taskId/procKey/版本信息）
+     * @param targetUserId 被加签人
+     */
+    private void addPendingTempHandlerRow(StepSignUserPO task, String targetUserId) {
+        String instId = task.getInstid();
+        String stepId = task.getStepid();
+        List<StepSignUserPO> rows = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+
+        // 该用户在本步骤已有未办行 → 不需要再插（否则会同人重复待办）
+        boolean alreadyPending = rows != null && rows.stream().anyMatch(r -> targetUserId.equals(r.getUserId())
+                && (r.getDealStatus() == null || r.getDealStatus() == 0));
+        if (alreadyPending) {
+            log.info("[加签] 该用户已是本步骤未办办理人，跳过插入待办: instId={}, stepId={}, userId={}",
+                    instId, stepId, targetUserId);
+            return;
+        }
+
+        int maxSortNo = 0;
+        if (rows != null) {
+            for (StepSignUserPO row : rows) {
+                if (row.getSortNo() != null && row.getSortNo() > maxSortNo) {
+                    maxSortNo = row.getSortNo();
+                }
+            }
+        }
+
+        StepSignUserPO pendingRow = new StepSignUserPO();
+        pendingRow.setStepSignUserId(UUID.randomUUID().toString().replace("-", ""));
+        pendingRow.setInstid(instId);
+        pendingRow.setProcKey(task.getProcKey());
+        pendingRow.setStepid(stepId);
+        pendingRow.setUserId(targetUserId);
+        pendingRow.setUserType(2);          // 2-经办人
+        pendingRow.setSortNo(maxSortNo + 1);
+        pendingRow.setDealStatus(0);         // 0-待办理
+        pendingRow.setCreateTime(LocalDateTime.now());
+        pendingRow.setShowStatus(1);
+        pendingRow.setJumpStatus(0);
+        pendingRow.setTempStatus(1);         // 临时加签产生
+        pendingRow.setTransferStatus(0);
+        pendingRow.setTaskId(task.getTaskId());
+        pendingRow.setDelFlag(0);
+        pendingRow.setProcVersion(task.getProcVersion());
+        pendingRow.setModelId(task.getModelId());
+        stepSignUserMapper.insertIgnore(pendingRow);
+
+        // 同步 fe_wf_inst_step.deal_user（列表「当前办理人」取自这一列）
+        java.util.LinkedHashSet<String> handlerIds = new java.util.LinkedHashSet<>();
+        if (rows != null) {
+            for (StepSignUserPO row : rows) {
+                if ((row.getDealStatus() == null || row.getDealStatus() == 0)
+                        && row.getUserId() != null && !row.getUserId().isBlank()) {
+                    handlerIds.add(row.getUserId());
+                }
+            }
+        }
+        handlerIds.add(targetUserId);
+        instStepMapper.updatePendingCurhandler(instId, stepId, String.join(",", handlerIds));
     }
 
     public String addTempSignUserByInstStep(String instId, String stepId, String targetUserId, String userId, String opinion) {

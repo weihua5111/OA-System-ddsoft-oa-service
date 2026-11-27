@@ -32,6 +32,8 @@ public class ProcessInstanceApplicationService {
     private final ProcessInstanceDraftService draftService;
     private final ProcessInstanceDisplayService displayService;
     private final ProcessInstanceConfigService configService;
+    /** 20261127-chenweihua：彻底删除（物理清理）走独立服务，避免主服务里堆 17 张表的级联删除 */
+    private final ProcessInstancePurgeService purgeService;
 
     // 20261018-chenweihua（H-3）：读侧归属校验。此前本方法只按 instId 查实例，
     // 任何登录用户遍历 instId 即可读取全租户审批实例详情，与写侧 16 处
@@ -309,6 +311,19 @@ public class ProcessInstanceApplicationService {
      */
     public void deleteProcessInst(String instId, String reason, String operatorId) {
         lifecycleService.deleteProcessInst(instId, reason, operatorId);
+    }
+
+    /**
+     * 20261127-chenweihua：彻底删除流程实例（物理删除，不可恢复）。
+     *
+     * <p>原 /thorough-delete 端点调的是 {@link #deleteProcessInst}（逻辑删除，只置
+     * delete_status=1 并删引擎实例），业务表行还在、列表也没过滤该标记，
+     * 用户看到的就是「彻底删除没效果」。现在改走 {@link ProcessInstancePurgeService}：
+     * 删引擎 + 逐张清理实例关联表 + 物理删主表，删完在监控/审批/工作台都查不到，
+     * 从消息通知等外部链接进入详情页会提示流程已删除。
+     */
+    public void thoroughDeleteProcessInst(String instId, String operatorId) {
+        purgeService.purgeInstance(instId, operatorId);
     }
 
     /**

@@ -532,7 +532,8 @@ public class WorkflowTaskFrontendCompatController {
         vo.setInstId(po.getInstId());
         vo.setProcKey(po.getProcKey());
         vo.setProcId(po.getProcId());
-        vo.setInstName(po.getProcessName() != null ? po.getProcessName() : po.getName());
+        // 20261127-chenweihua：instName 取实例标题（name，与详情页同源），流程定义名只作兜底
+        vo.setInstName(po.getName() != null && !po.getName().isBlank() ? po.getName() : po.getProcessName());
         vo.setSn(po.getSn());
         vo.setStatus(po.getStatus());
         vo.setUrgency(po.getUrgency());
@@ -717,7 +718,10 @@ public class WorkflowTaskFrontendCompatController {
                 TaskVO vo = new TaskVO();
                 vo.setInstId(inst.getInstId());
                 // InstInfo 领域模型没有 PO 的 getTitle() 别名，直接用 name 列
-                vo.setInstName(inst.getProcessName() != null ? inst.getProcessName() : inst.getName());
+                // 20261127-chenweihua：instName 必须是实例标题（fe_wf_inst_info.name，与详情页同源），
+                // 只有标题为空（未配置标题表达式）时才回落到流程定义名 process_name
+                vo.setInstName(inst.getName() != null && !inst.getName().isBlank()
+                        ? inst.getName() : inst.getProcessName());
                 vo.setSn(inst.getSn());
                 vo.setProcId(inst.getProcId());
                 vo.setProcKey(inst.getProcKey());
@@ -1454,7 +1458,8 @@ public class WorkflowTaskFrontendCompatController {
         vo.setTaskId(inst.getTaskid());
         vo.setInstId(inst.getInstId());
         vo.setProcKey(inst.getProcId());
-        vo.setInstName(inst.getProcessName() != null ? inst.getProcessName() : inst.getName());
+        // 20261127-chenweihua：instName 取实例标题（name，与详情页同源），流程定义名只作兜底
+        vo.setInstName(inst.getName() != null && !inst.getName().isBlank() ? inst.getName() : inst.getProcessName());
         vo.setStepId(inst.getStepid());
         vo.setStepName(inst.getCurrentStepName());
         // 20260801-修复：申请人 = 流程发起人真名（前端"申请人"列显示）：
@@ -1513,9 +1518,12 @@ public class WorkflowTaskFrontendCompatController {
         vo.setTaskId(cc.getTaskId());
         vo.setInstId(cc.getInstId());
         // name / instName（标题优先，流程名兜底）
-        String name = cc.getTitle();
-        String procName = inst != null ? firstNonBlank(inst.getProcessName(), inst.getName()) : null;
-        vo.setInstName(name != null ? name : procName);
+        // 20261127-chenweihua：优先取实例当前标题（fe_wf_inst_info.name，与详情页同源），
+        // 抄送记录里的 title 只是抄送当时的快照，可能已过期，故排在实例标题之后
+        String name = firstNonBlank(inst != null ? inst.getName() : null,
+                cc.getTitle(),
+                inst != null ? inst.getProcessName() : null);
+        vo.setInstName(name);
         // sn / status / urgency / startdate（从 inst_info 补全）
         if (inst != null) {
             vo.setSn(inst.getSn());
@@ -1713,7 +1721,12 @@ public class WorkflowTaskFrontendCompatController {
         if (resolvedTargetUserId == null || resolvedTargetUserId.isBlank()) {
             return R.<String>fail("目标用户ID不能为空");
         }
-        taskApplicationService.addSign(resolvedInstId, resolvedStepId, resolvedTargetUserId, resolvedUserId);
+        // 20261127-chenweihua：加签语义统一为「给当前进行中的步骤增加一个经办人」，
+        // 与监控页「增加临时经办人」走完全同一条链路（写临时会签记录 + 补经办人待办 +
+        // Flowable 候选 + 意见 + 操作日志）。原实现只加 Flowable 候选用户，
+        // 被加签人在待办列表里看不到任务，也无法办理。
+        taskApplicationService.addTempSignUserByInstStep(resolvedInstId, resolvedStepId,
+                resolvedTargetUserId, resolvedUserId, "加签");
         // 20260718-记录操作日志
         recordTaskLog(resolvedInstId, resolvedStepId, null, resolvedUserId, "ADD_SIGN",
                 "加签至用户=" + resolvedTargetUserId, "SUCCESS");

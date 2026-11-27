@@ -464,7 +464,9 @@ public class ProcessInstanceController {
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("彻底删除流程实例(路径兼容): instId={}, userId={}", instId, userId);
-        processInstanceApplicationService.deleteProcessInst(instId, "thorough-delete", userId);
+        // 20261127-chenweihua：彻底删除改为真·物理删除（删引擎实例 + 全部实例关联表 + 主表），
+        // 原来调的是 deleteProcessInst（只置 delete_status=1），列表仍能查到，用户看到「没效果」。
+        processInstanceApplicationService.thoroughDeleteProcessInst(instId, userId);
         // 20260718-记录操作日志
         recordMonitorLog(instId, null, userId, "THOROUGH_DELETE", "监控彻底删除流程", "SUCCESS");
         return R.ok();
