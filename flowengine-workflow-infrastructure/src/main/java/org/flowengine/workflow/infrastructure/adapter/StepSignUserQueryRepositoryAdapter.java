@@ -50,4 +50,34 @@ public class StepSignUserQueryRepositoryAdapter implements StepSignUserQueryRepo
     public long countDoneByUserIdStatus1(String userId) {
         return stepSignUserMapper.countDoneByUserIdStatus1(userId);
     }
+
+    /**
+     * 20261127-chenweihua（收回规则变更）：实际下推人。SQL 口径由 Mapper 维护，
+     * 这里只把「每实例一行」的结果转成 instId → userId 的索引。
+     */
+    @Override
+    public java.util.Map<String, String> lastPusherUserIds(java.util.List<String> instIds) {
+        java.util.Map<String, String> result = new java.util.HashMap<>();
+        if (instIds == null || instIds.isEmpty()) {
+            return result;
+        }
+        for (var po : stepSignUserMapper.selectLastPusherByInstIds(instIds)) {
+            // PO 的实例ID兼容 getter 是 getInstid()（无 getInstId()），沿用旧 oa-jees 命名
+            if (po != null && po.getInstid() != null && po.getUserId() != null) {
+                result.putIfAbsent(po.getInstid(), po.getUserId());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 20261127-chenweihua（收回规则变更）：当前步骤已读实例集合。
+     */
+    @Override
+    public java.util.Set<String> listReadInstIdsAtCurrentStep(java.util.List<String> instIds) {
+        if (instIds == null || instIds.isEmpty()) {
+            return java.util.Set.of();
+        }
+        return new java.util.HashSet<>(stepSignUserMapper.selectReadInstIdsAtCurrentStep(instIds));
+    }
 }

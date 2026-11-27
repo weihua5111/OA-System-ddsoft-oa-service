@@ -313,6 +313,21 @@ public class TaskVO {
     private Integer takeBack;
 
     /**
+     * 20261127-chenweihua（收回功能规则变更）：本行所属实例当前登录用户能否收回。
+     *
+     * <p>规则：提交后、下一步骤主办人/经办人<b>未阅读</b>前，只有
+     * <b>实际把流程从上一环节下推到当前环节的人</b>能把流程收回到上一步骤；
+     * 同一步骤的其他经办人、流程已结束、下一步骤已读，都不能收回。</p>
+     *
+     * <p>由 {@code TaskFrontendCompatQueryService#enrichTaskDisplay} 批量计算后回填。
+     * 前端只在 {@code canWithdraw === true} 时渲染【收回】按钮（按实例判断，各 Tab 一致）；
+     * 这只是显示口径，最终以后端 {@code /workflow/task/withdraw} 的强校验为准。</p>
+     */
+    @Schema(description = "是否可收回（按实例判断，true 才显示收回按钮）")
+    @com.fasterxml.jackson.annotation.JsonProperty("canWithdraw")
+    private Boolean canWithdraw;
+
+    /**
      * 20260717-新增：定时提交时间（来自 inst_timing_submit_rule）
      */
     @Schema(description = "定时提交时间")

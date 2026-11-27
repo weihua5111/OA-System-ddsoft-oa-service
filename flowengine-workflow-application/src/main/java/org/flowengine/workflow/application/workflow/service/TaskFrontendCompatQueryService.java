@@ -62,6 +62,12 @@ public class TaskFrontendCompatQueryService {
     /** 20261112-业务类型兜底要用「流程定义 → 分类」，走领域仓储不直连 Mapper */
     private final WorkflowModelRepository workflowModelRepository;
     private final CategoryRepository categoryRepository;
+    /**
+     * 20261127-chenweihua：收回按钮要按「当前登录人是否实际下推人」判断，
+     * 登录态取 {@code TaskSupportService#resolveLoginUserId()}（与撤回、提交等写链路同一口径，
+     * 不能信任前端传的 userId）。
+     */
+    private final TaskSupportService taskSupportService;
 
     // ==================== 批量计数（/task/counts、/task/counts/formId） ====================
 
@@ -356,6 +362,73 @@ public class TaskFrontendCompatQueryService {
                 task.setBusinessType(categoryNames.get(task.getProcKey()));
             }
         }
+        // 4) 20261127-chenweihua：回填「能否收回」，口径见 batchCanWithdraw
+        Map<String, Boolean> canWithdraw = batchCanWithdraw(tasks);
+        for (TaskVO task : tasks) {
+            task.setCanWithdraw(Boolean.TRUE.equals(canWithdraw.get(task.getInstId())));
+        }
+    }
+
+    /**
+     * 20261127-chenweihua（收回功能规则变更）：批量计算每行能否收回。
+     *
+     * <p><b>业务规则</b>（用户 20261127 明确）：流程提交后、下一步骤的主办人/经办人
+     * <b>还没阅读</b>之前，只有<b>实际把流程从本步骤下推到下一步骤的那个人</b>
+     * 可以把流程收回到上一步骤。因此：
+     * <ul>
+     *   <li>不是下推人（含同一步骤的其他经办人）→ 不能收回；</li>
+     *   <li>下一步骤已有人阅读 → 不能收回；</li>
+     *   <li>流程已结束（已完成/已退回/已作废）→ 不能收回；</li>
+     *   <li>不能收回的，前端不渲染【收回】按钮。</li>
+     * </ul>
+     * 收回按<b>实例</b>判断，与"这行代表哪个 Tab 的哪一步"无关，所以五个列表统一在这里回填。
+     *
+     * <p><b>性能</b>：整页只发两条批量 SQL（下推人一条、已读一条），
+     * 且第二步只在「本页确实有自己是下推人的实例」时才查，不做逐行查询、不调 Flowable。
+     * IN 列表按 {@value #INST_INFO_QUERY_BATCH} 条分片（与实例批量补全同一批大小）。
+     *
+     * @param tasks 当前页任务列表（非空，调用方已判空）
+     * @return instId → 能否收回；取不到登录态时返回空 Map（即全部不可收回）
+     */
+    private Map<String, Boolean> batchCanWithdraw(List<TaskVO> tasks) {
+        // 登录态优先：收回资格与"当前登录人"强相关，取不到就一律不给收回入口
+        String loginUserId = taskSupportService.resolveLoginUserId();
+        if (isBlank(loginUserId)) {
+            return Map.of();
+        }
+        List<String> instIds = tasks.stream()
+                .map(TaskVO::getInstId)
+                .filter(id -> !isBlank(id))
+                .distinct()
+                .collect(Collectors.toList());
+        if (instIds.isEmpty()) {
+            return Map.of();
+        }
+        // 1) 谁是实际下推人：没有可收回上一步的实例不会出现在这里
+        Map<String, String> pushers = new LinkedHashMap<>();
+        for (int from = 0; from < instIds.size(); from += INST_INFO_QUERY_BATCH) {
+            List<String> part = instIds.subList(from, Math.min(from + INST_INFO_QUERY_BATCH, instIds.size()));
+            pushers.putAll(stepSignUserQueryRepository.lastPusherUserIds(part));
+        }
+        // 2) 只保留"当前登录人就是下推人"的实例，其余直接判定不可收回
+        List<String> mine = pushers.entrySet().stream()
+                .filter(e -> loginUserId.equals(e.getValue()))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+        if (mine.isEmpty()) {
+            return Map.of();
+        }
+        // 3) 下一步骤已有人阅读 → 不能收回（已读口径：sign_user.read_time 非空）
+        Set<String> readInstIds = new LinkedHashSet<>();
+        for (int from = 0; from < mine.size(); from += INST_INFO_QUERY_BATCH) {
+            List<String> part = mine.subList(from, Math.min(from + INST_INFO_QUERY_BATCH, mine.size()));
+            readInstIds.addAll(stepSignUserQueryRepository.listReadInstIdsAtCurrentStep(part));
+        }
+        Map<String, Boolean> result = new LinkedHashMap<>(mine.size());
+        for (String instId : mine) {
+            result.put(instId, !readInstIds.contains(instId));
+        }
+        return result;
     }
 
     /** 原始办理人串：{@code curhandler} 优先，兼容只设了别名字段 {@code currentHandler} 的接口 */

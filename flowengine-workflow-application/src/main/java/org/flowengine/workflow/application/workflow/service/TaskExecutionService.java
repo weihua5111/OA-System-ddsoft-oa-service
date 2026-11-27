@@ -815,18 +815,24 @@ public class TaskExecutionService {
     }
 
     /**
-     * 撤回流程 - 发起人撤回自己发起的流程
-     * 只能撤回尚未办结的、自己发起的流程
-     * <p>
-     * 开发时间: 2026-09-05
+     * 收回（撤回）流程 —— 把流程从当前步骤退回到上一步骤。
+     *
+     * <p><b>20261127-chenweihua 规则变更</b>：原规则为「只有流程发起人才能撤回自己发起的流程」，
+     * 现改为：流程提交后、当前步骤的主办人/经办人<b>还没阅读</b>之前，只有
+     * <b>实际把流程从上一环节下推到当前环节的人</b>才能收回上一步骤。
+     * 同一步骤的其他经办人、下一步骤已读、流程已结束，均不允许收回。
+     * 服务端在这里强校验（列表按钮显隐只是展示口径，不能替代校验）。
+     *
+     * <p>开发时间: 2026-09-05
      * 作者: chenweihua
      * 更新时间: 2026-09-07 添加并发控制
-     * <p>
-     * 调用引擎层的撤回方法，通过 Flowable 动态节点迁移机制实现真正的流程回退。
+     * 更新时间: 2026-11-27 收回资格由「仅发起人」改为「实际下推人 + 下一步骤未读」
+     *
+     * <p>调用引擎层的撤回方法，通过 Flowable 动态节点迁移机制实现真正的流程回退。
      * 使用幂等性服务防止并发撤回。
      *
      * @param instId 流程实例ID
-     * @param userId 撤回操作人ID（必须是发起人）
+     * @param userId 撤回操作人ID（必须是该实例当前步骤的实际下推人）
      * @param opinion 撤回意见
      */
     @Transactional(rollbackFor = Exception.class)
@@ -855,9 +861,40 @@ public class TaskExecutionService {
                 throw new WorkflowBusinessException("流程实例不存在: " + instId);
             }
 
-            // 验证撤回操作人是否是流程发起人
-            if (instInfo.getStarter() == null || !instInfo.getStarter().equals(userId)) {
-                throw new WorkflowBusinessException("只有流程发起人才能撤回流程");
+            // ==================== 20261127-chenweihua 收回规则变更 ====================
+            // 原规则（2026-09-05 ~ 2026-11-26）：只有流程发起人才能撤回自己的流程。
+            // 新规则（2026-11-27 用户明确）：流程提交后、当前步骤（即下一步骤）的主办人/经办人
+            // 【还没阅读】之前，只有【实际把流程从上一环节下推到当前环节的人】才能收回到上一步骤。
+            //   - 同一步骤的其他经办人不是实际下推人 → 不能收回；
+            //   - 下一步骤的主办人/经办人有一人已阅读 → 不能收回；
+            //   - 流程已结束（3-已完成 / 9-已退回 / 99-已作废）→ 不能收回。
+            // 列表页的按钮显隐由 TaskFrontendCompatQueryService#enrichTaskDisplay 用同一口径批量计算，
+            // 但那只影响显示；这里是服务端强校验，绕过前端直接调接口同样拦得住。
+            Integer instStatus = instInfo.getStatus();
+            if (instStatus != null && (instStatus == 3 || instStatus == 9 || instStatus == 99)) {
+                throw new WorkflowBusinessException("流程已结束，不能收回");
+            }
+
+            // 1) 实际下推人：已办行中步骤不等于当前步骤、办理时间最晚的那位（会签取最后办理的人）
+            List<String> instIds = List.of(instId);
+            String pusherUserId = null;
+            for (StepSignUserPO pusherRow : stepSignUserMapper.selectLastPusherByInstIds(instIds)) {
+                if (pusherRow != null && instId.equals(pusherRow.getInstid())) {
+                    pusherUserId = pusherRow.getUserId();
+                    break;
+                }
+            }
+            if (pusherUserId == null || pusherUserId.isBlank()) {
+                throw new WorkflowBusinessException("没有可收回的上一步骤");
+            }
+            if (!pusherUserId.equals(userId)) {
+                throw new WorkflowBusinessException("只有将流程提交到当前步骤的办理人才能收回");
+            }
+
+            // 2) 当前步骤（= 收回要退掉的下一步骤）已有人阅读 → 不允许收回。
+            //    已读口径沿用 fe_wf_step_sign_user.read_time：详情页打开时会 markRead。
+            if (!stepSignUserMapper.selectReadInstIdsAtCurrentStep(instIds).isEmpty()) {
+                throw new WorkflowBusinessException("当前步骤的办理人已阅读流程，不能收回");
             }
 
             // 调用引擎层的撤回方法

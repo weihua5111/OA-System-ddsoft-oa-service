@@ -399,4 +399,61 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      */
     @Delete("DELETE FROM fe_wf_step_sign_user WHERE inst_id IN (SELECT inst_id FROM fe_wf_inst_info WHERE proc_key = #{procKey})")
     int deleteByProcKey(@Param("procKey") String procKey);
+
+    /**
+     * 20261127-chenweihua（收回功能规则变更）：批量取每个实例「实际下推人」。
+     *
+     * <p><b>口径</b>：把流程从上一环节推进到<b>当前环节</b>的那个人。
+     * 取该实例已办（deal_status=1）且 step_id 不等于 inst_info.current_step_id 的签字行里
+     * deal_time 最大的一行 —— 会签时最后一个办理的人才真正触发下推，所以按时间取最后一位；
+     * 驳回/退回场景同样成立：最后办理的那一行就是发起回退的人，也就是把流程推到当前环节的人。
+     *
+     * <p>同时要求流程未结束（status 非 3-已完成 / 9-已退回 / 99-已作废），
+     * 已结束实例直接不出现在结果里，调用方据此判定「不能收回」。
+     *
+     * <p><b>为什么走业务表而不是 Flowable 历史任务</b>：列表每页都要判一次，
+     * 一条批量 SQL 就能覆盖整页；逐实例查 Flowable 会把一次列表请求放大成 N 次引擎往返。
+     *
+     * @param instIds 实例ID列表（调用方保证非空，过长时由调用方分片）
+     * @return 每个实例最多一行，且只有 inst_id / user_id 有值
+     */
+    @Select("<script>" +
+            "SELECT inst_id, user_id FROM ( " +
+            "  SELECT s.inst_id, s.user_id, " +
+            "         ROW_NUMBER() OVER (PARTITION BY s.inst_id ORDER BY s.deal_time DESC, s.id DESC) rn " +
+            "  FROM fe_wf_step_sign_user s " +
+            "  JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
+            "  WHERE s.inst_id IN " +
+            "  <foreach collection='instIds' item='instId' open='(' separator=',' close=')'>#{instId}</foreach> " +
+            "    AND s.deal_status = 1 AND s.deal_time IS NOT NULL " +
+            "    AND s.step_id != i.current_step_id " +
+            "    AND i.status NOT IN (3, 9, 99) " +
+            "    AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            ") t WHERE t.rn = 1" +
+            "</script>")
+    List<StepSignUserPO> selectLastPusherByInstIds(@Param("instIds") List<String> instIds);
+
+    /**
+     * 20261127-chenweihua（收回功能规则变更）：批量取「下一步骤已有人阅读」的实例。
+     *
+     * <p>收回的前提之一是<b>当前环节（即收回要退掉的那个下一步骤）的主办人/经办人都还没阅读流程</b>。
+     * 已读口径沿用 {@code fe_wf_step_sign_user.read_time}：只要下一步骤有任意一个办理人
+     * 打开过流程详情（详情页会调用 markRead 写入 read_time），就算已读，不允许收回。
+     *
+     * <p>用 {@code step_id = i.current_step_id} 做关联而不是让调用方逐个实例传步骤ID：
+     * 一页可能有几十个不同步骤，逐实例拼参数会把一条 SQL 拆成 N 条；
+     * 且以 inst_info.current_step_id 为准可以避免前端行上的 stepId 与实例实际所在步骤不一致时误判。
+     *
+     * @param instIds 实例ID列表（调用方保证非空，过长时由调用方分片）
+     * @return 已读的实例ID（去重）
+     */
+    @Select("<script>" +
+            "SELECT DISTINCT s.inst_id FROM fe_wf_step_sign_user s " +
+            "JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
+            "WHERE s.inst_id IN " +
+            "<foreach collection='instIds' item='instId' open='(' separator=',' close=')'>#{instId}</foreach> " +
+            "  AND s.step_id = i.current_step_id AND s.read_time IS NOT NULL " +
+            "  AND (s.del_flag = 0 OR s.del_flag IS NULL)" +
+            "</script>")
+    List<String> selectReadInstIdsAtCurrentStep(@Param("instIds") List<String> instIds);
 }

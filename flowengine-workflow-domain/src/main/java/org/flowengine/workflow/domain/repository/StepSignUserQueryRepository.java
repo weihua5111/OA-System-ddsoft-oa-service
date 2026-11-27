@@ -51,4 +51,27 @@ public interface StepSignUserQueryRepository {
      * @return 实例数
      */
     long countDoneByUserIdStatus1(String userId);
+
+    /**
+     * 20261127-chenweihua（收回规则变更）：批量取每个实例「实际下推人」。
+     *
+     * <p>口径见 {@code StepSignUserMapper#selectLastPusherByInstIds}：已办行中
+     * 步骤不等于当前步骤、办理时间最晚的那位，就是把流程推进到当前环节的人。
+     * 只返回流程未结束（status 非 3/9/99）的实例。
+     *
+     * @param instIds 实例ID列表，允许为 null / 空
+     * @return instId → 下推人 userId；没有可收回上一步的实例不包含在内
+     */
+    java.util.Map<String, String> lastPusherUserIds(java.util.List<String> instIds);
+
+    /**
+     * 20261127-chenweihua（收回规则变更）：批量取「当前步骤已有人阅读」的实例。
+     *
+     * <p>已读口径为 {@code fe_wf_step_sign_user.read_time} 非空：当前步骤（收回要退掉的那个
+     * 下一步骤）只要有一个主办人/经办人打开过流程详情，就一定不能收回。
+     *
+     * @param instIds 实例ID列表，允许为 null / 空
+     * @return 已读实例ID集合（不会为 null）
+     */
+    java.util.Set<String> listReadInstIdsAtCurrentStep(java.util.List<String> instIds);
 }
