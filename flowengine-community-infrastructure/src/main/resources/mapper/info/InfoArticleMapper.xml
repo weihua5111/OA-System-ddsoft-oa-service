@@ -161,16 +161,6 @@
         <if test="params.bannerFlag != null and params.bannerFlag != ''">
             AND a.banner_flag = #{params.bannerFlag}
         </if>
-        <!--
-          videoFlag 是字符串，OGNL 里单字符单引号字面量（如 1 加单引号）会被解析成 Character，
-          String 与 Character 比较恒为 false，视频/图文筛选会静默失效，故这里必须用双引号写字符串。
-        -->
-        <if test='params.videoFlag == "1"'>
-            AND a.video_type IS NOT NULL AND a.video_type != ''
-        </if>
-        <if test='params.videoFlag == "0"'>
-            AND (a.video_type IS NULL OR a.video_type = '')
-        </if>
         <if test="params.special != null and params.special != ''">
             AND a.special = #{params.special}
         </if>
@@ -227,12 +217,6 @@
         </if>
         <if test="params.bannerFlag != null and params.bannerFlag != ''">
             AND a.banner_flag = #{params.bannerFlag}
-        </if>
-        <if test='params.videoFlag == "1"'>
-            AND a.video_type IS NOT NULL AND a.video_type != ''
-        </if>
-        <if test='params.videoFlag == "0"'>
-            AND (a.video_type IS NULL OR a.video_type = '')
         </if>
         <if test="params.special != null and params.special != ''">
             AND a.special = #{params.special}
@@ -332,12 +316,6 @@
         FROM info_article a
         WHERE a.del_flag = '0'
           AND (a.audit_status = '1' OR a.need_audit = '0')
-          <if test='videoFlag == "1"'>
-          AND a.video_type IS NOT NULL AND a.video_type != ''
-          </if>
-          <if test='videoFlag == "0"'>
-          AND (a.video_type IS NULL OR a.video_type = '')
-          </if>
           AND a.column_id IN
           <foreach collection="ids" item="id" open="(" separator="," close=")">
               #{id}
@@ -364,12 +342,6 @@
         FROM info_article a
         WHERE a.del_flag = '0'
           AND (a.audit_status = '1' OR a.need_audit = '0')
-          <if test='videoFlag == "1"'>
-          AND a.video_type IS NOT NULL AND a.video_type != ''
-          </if>
-          <if test='videoFlag == "0"'>
-          AND (a.video_type IS NULL OR a.video_type = '')
-          </if>
           AND a.class_id IN
           <foreach collection="ids" item="id" open="(" separator="," close=")">
               #{id}

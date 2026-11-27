@@ -97,7 +97,6 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         params.put("topFlag", query.getTopFlag());
         params.put("eliteFlag", query.getEliteFlag());
         params.put("bannerFlag", query.getBannerFlag());
-        params.put("videoFlag", query.getVideoFlag());
         params.put("special", query.getSpecial());
         params.put("readFlag", query.getReadFlag());
         params.put("collectFlag", query.getCollectFlag());

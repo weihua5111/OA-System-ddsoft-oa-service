@@ -293,20 +293,20 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> getColumnCounts(List<String> columnIds, String currentUserId, String videoFlag) {
+    public List<Map<String, Object>> getColumnCounts(List<String> columnIds, String currentUserId) {
         if (columnIds == null || columnIds.isEmpty()) {
             return Collections.emptyList();
         }
-        return articleMapper.selectColumnCounts(columnIds, currentUserId, videoFlag);
+        return articleMapper.selectColumnCounts(columnIds, currentUserId);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> getClassCounts(List<String> classIds, String currentUserId, String videoFlag) {
+    public List<Map<String, Object>> getClassCounts(List<String> classIds, String currentUserId) {
         if (classIds == null || classIds.isEmpty()) {
             return Collections.emptyList();
         }
-        return articleMapper.selectClassCounts(classIds, currentUserId, videoFlag);
+        return articleMapper.selectClassCounts(classIds, currentUserId);
     }
 
     // ==================== 私有辅助方法 ====================

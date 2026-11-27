@@ -106,14 +106,12 @@ public class InfoInteractionController {
      * 对齐旧系统 getInfoColumnNum 接口，返回 [{columnId, counts, unRead}]
      *
      * @param columnIds 栏目ID列表（逗号分隔）
-     * @param videoFlag 视频标志（1仅视频 0仅图文，不传则不限）
      */
     @GetMapping("/column-counts")
     @RateLimiter(name = "communityCommonLimiter")
-    public R<?> columnCounts(@RequestParam String columnIds,
-                             @RequestParam(required = false) String videoFlag) {
+    public R<?> columnCounts(@RequestParam String columnIds) {
         List<String> ids = Arrays.asList(columnIds.split(","));
-        return R.ok(interactionService.getColumnCounts(ids, LoginHelper.getUserIdStr(), videoFlag));
+        return R.ok(interactionService.getColumnCounts(ids, LoginHelper.getUserIdStr()));
     }
 
     /**
@@ -122,13 +120,11 @@ public class InfoInteractionController {
      * 对齐旧系统 getInfoClassNum 接口，返回 [{classId, counts, unRead}]
      *
      * @param classIds  分类ID列表（逗号分隔）
-     * @param videoFlag 视频标志（1仅视频 0仅图文，不传则不限）
      */
     @GetMapping("/class-counts")
     @RateLimiter(name = "communityCommonLimiter")
-    public R<?> classCounts(@RequestParam String classIds,
-                            @RequestParam(required = false) String videoFlag) {
+    public R<?> classCounts(@RequestParam String classIds) {
         List<String> ids = Arrays.asList(classIds.split(","));
-        return R.ok(interactionService.getClassCounts(ids, LoginHelper.getUserIdStr(), videoFlag));
+        return R.ok(interactionService.getClassCounts(ids, LoginHelper.getUserIdStr()));
     }
 }

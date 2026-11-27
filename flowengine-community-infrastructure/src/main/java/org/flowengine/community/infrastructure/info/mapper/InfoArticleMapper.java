@@ -30,7 +30,6 @@ public interface InfoArticleMapper extends BaseMapper<InfoArticlePO> {
      *   <li>topFlag     置顶标志</li>
      *   <li>eliteFlag   加精标志</li>
      *   <li>bannerFlag  轮播标志</li>
-     *   <li>videoFlag   视频文章标志（1查视频 0查图文）</li>
      *   <li>special     专题ID</li>
      *   <li>visibleUsers 可见用户ID白名单（List，配合 del_flag 过滤）</li>
      *   <li>offset/limit 分页偏移与条数</li>
@@ -84,24 +83,20 @@ public interface InfoArticleMapper extends BaseMapper<InfoArticlePO> {
      *
      * @param ids           栏目ID列表
      * @param currentUserId 当前登录用户ID（为空则未读=总数）
-     * @param videoFlag     视频标志（1仅视频 0仅图文 null不限）
      * @return [{columnId, counts, unRead}]
      */
     List<Map<String, Object>> selectColumnCounts(@Param("ids") List<String> ids,
-                                                  @Param("currentUserId") String currentUserId,
-                                                  @Param("videoFlag") String videoFlag);
+                                                  @Param("currentUserId") String currentUserId);
 
     /**
      * 按分类分组统计文章总数和当前用户未读数（角标用）
      *
      * @param ids           分类ID列表
      * @param currentUserId 当前登录用户ID
-     * @param videoFlag     视频标志
      * @return [{classId, counts, unRead}]
      */
     List<Map<String, Object>> selectClassCounts(@Param("ids") List<String> ids,
-                                                 @Param("currentUserId") String currentUserId,
-                                                 @Param("videoFlag") String videoFlag);
+                                                 @Param("currentUserId") String currentUserId);
 
     /**
      * 统计：按文章表的 column_id 分组计数（柱状图/饼图用）

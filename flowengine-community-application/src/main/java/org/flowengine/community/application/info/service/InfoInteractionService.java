@@ -85,18 +85,16 @@ public interface InfoInteractionService {
      *
      * @param columnIds     栏目ID列表
      * @param currentUserId 当前登录用户ID（为空则未读=总数）
-     * @param videoFlag     视频标志（1仅视频 0仅图文 null不限）
      * @return [{columnId, counts, unRead}]
      */
-    List<Map<String, Object>> getColumnCounts(List<String> columnIds, String currentUserId, String videoFlag);
+    List<Map<String, Object>> getColumnCounts(List<String> columnIds, String currentUserId);
 
     /**
      * 按分类统计文章总数和未读数（角标）
      *
      * @param classIds      分类ID列表
      * @param currentUserId 当前登录用户ID
-     * @param videoFlag     视频标志
      * @return [{classId, counts, unRead}]
      */
-    List<Map<String, Object>> getClassCounts(List<String> classIds, String currentUserId, String videoFlag);
+    List<Map<String, Object>> getClassCounts(List<String> classIds, String currentUserId);
 }

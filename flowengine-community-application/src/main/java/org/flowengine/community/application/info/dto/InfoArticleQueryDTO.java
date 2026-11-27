@@ -55,10 +55,6 @@ public class InfoArticleQueryDTO {
     @Schema(description = "轮播标志")
     private String bannerFlag;
 
-    /** 视频过滤：1查视频文章 0查图文文章 空=不限 */
-    @Schema(description = "视频过滤：1视频 0图文")
-    private String videoFlag;
-
     /** 专题ID（专题详情页文章列表） */
     @Schema(description = "专题ID")
     private String special;
