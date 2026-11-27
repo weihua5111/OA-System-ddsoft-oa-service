@@ -2,6 +2,7 @@ package org.flowengine.answer.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,11 +45,14 @@ public class TagRepositoryImpl implements TagRepository {
     }
 
     @Override
-    public int insert(QaTag t) {
+    public boolean insertIfAbsent(QaTag t) {
         QaTagPO po = toPO(t);
-        int rows = mapper.insert(po);
-        t.setId(po.getId());
-        return rows;
+        po.setId(IdWorker.getId());
+        int rows = mapper.insertIgnore(po);
+        if (rows == 1) {
+            t.setId(po.getId());
+        }
+        return rows == 1;
     }
 
     @Override
@@ -98,7 +102,7 @@ public class TagRepositoryImpl implements TagRepository {
     public PageResult<QaTag> page(String keyword, int pageNum, int pageSize) {
         LambdaQueryWrapper<QaTagPO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(QaTagPO::getDelFlag, NOT_DELETED)
-                .like(StringUtils.isNotBlank(keyword), QaTagPO::getName, keyword)
+                .apply(StringUtils.isNotBlank(keyword), "name LIKE {0}", "%" + SqlLikeEscapes.escape(keyword) + "%")
                 .orderByDesc(QaTagPO::getUseCount)
                 .orderByDesc(QaTagPO::getCreateTime);
         Page<QaTagPO> p = mapper.selectPage(new Page<>(pageNum, Math.min(pageSize, 100)), wrapper);

@@ -2,6 +2,7 @@ package org.flowengine.answer.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.answer.domain.entity.QaQuestionTag;
@@ -37,9 +38,12 @@ public class QuestionTagRepositoryImpl implements QuestionTagRepository {
         int rows = 0;
         for (Long tagId : tagIds) {
             QaQuestionTagPO po = new QaQuestionTagPO();
+            po.setId(IdWorker.getId());
             po.setQuestionId(questionId);
             po.setTagId(tagId);
-            rows += mapper.insert(po);
+            po.setDelFlag(NOT_DELETED);
+            po.setCreateTime(LocalDateTime.now());
+            rows += mapper.insertIgnore(po);
         }
         return rows;
     }

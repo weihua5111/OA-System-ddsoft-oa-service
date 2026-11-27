@@ -3,6 +3,7 @@ package org.flowengine.answer.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.answer.domain.entity.QaQuestion;
+import org.flowengine.answer.domain.enums.QuestionStatus;
 import org.flowengine.answer.domain.repository.QuestionRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.community.application.community.service.PointsService;
@@ -47,7 +48,7 @@ public class BountyApplicationService {
             throw new ServiceException("仅提问者可设置悬赏");
         }
         // 20261127-裁决D：closed/resolved 均拒——已关闭/已解决的问题不允许再冻结积分设赏
-        if (!"open".equals(q.getStatus())) {
+        if (!QuestionStatus.OPEN.getCode().equals(q.getStatus())) {
             throw new ServiceException("问题已关闭或已解决，禁止设置悬赏");
         }
         if (deadline == null) {
@@ -64,7 +65,11 @@ public class BountyApplicationService {
             // 裁决：禁裸抛底层异常——余额不足统一包装为业务异常
             throw new ServiceException("积分不足，无法悬赏");
         }
-        questionRepository.updateBounty(q);
+        // 条件落库抢占（bounty_status 仍为 none 才生效）：并发 setBounty 时后到者影响 0 行，
+        // 抛异常令其刚冻结的这笔随事务回滚，防双冻结
+        if (questionRepository.updateBounty(q) == 0) {
+            throw new ServiceException("该问题已设置过悬赏");
+        }
     }
 
     /**

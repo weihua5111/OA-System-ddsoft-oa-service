@@ -87,6 +87,7 @@ class BountyApplicationServiceTest {
     void setBountySuccess() {
         QaQuestion q = question("none");
         when(questionRepository.selectById(QID)).thenReturn(q);
+        when(questionRepository.updateBounty(any())).thenReturn(1);
         LocalDateTime deadline = future();
 
         service.setBounty(QID, 50, deadline, AUTHOR, AUTHOR_NAME);
@@ -99,6 +100,19 @@ class BountyApplicationServiceTest {
         assertEquals(50, saved.getBountyPoints());
         assertEquals("active", saved.getBountyStatus());
         assertEquals(deadline, saved.getBountyDeadline());
+    }
+
+    @Test
+    @DisplayName("并发抢占：条件 UPDATE 影响 0 行抛已设过，冻结随事务回滚不双扣")
+    void setBountyConcurrentPreemptedThrows() {
+        when(questionRepository.selectById(QID)).thenReturn(question("none"));
+        when(questionRepository.updateBounty(any())).thenReturn(0);
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.setBounty(QID, 50, future(), AUTHOR, AUTHOR_NAME));
+
+        assertEquals("该问题已设置过悬赏", ex.getMessage());
+        verify(pointsService, times(1)).freezeReward(AUTHOR, QID, 50, AUTHOR_NAME);
     }
 
     @Test

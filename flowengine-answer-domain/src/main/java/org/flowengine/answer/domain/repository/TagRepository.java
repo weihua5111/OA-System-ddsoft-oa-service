@@ -14,7 +14,11 @@ public interface TagRepository {
 
     QaTag selectByName(String name);
 
-    int insert(QaTag t);
+    /**
+     * 原子幂等插入（ON CONFLICT DO NOTHING）：true=本次插入成功（id 已回填）；
+     * false=同名标签已被并发请求创建，调用方需重新 selectByName 取回。
+     */
+    boolean insertIfAbsent(QaTag t);
 
     /** 使用次数原子增减（SET use_count = use_count + delta） */
     int incrUseCount(Long id, int delta);

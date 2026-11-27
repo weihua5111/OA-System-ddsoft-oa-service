@@ -9,6 +9,7 @@ import org.flowengine.answer.application.dto.QuestionUpdateCmd;
 import org.flowengine.answer.application.dto.QuestionVO;
 import org.flowengine.answer.application.support.AnswerAssembler;
 import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.answer.domain.entity.QaAnswer;
 import org.flowengine.answer.domain.entity.QaCategory;
 import org.flowengine.answer.domain.entity.QaCollect;
 import org.flowengine.answer.domain.entity.QaQuestion;
@@ -243,8 +244,8 @@ class QuestionApplicationServiceTest {
         doAnswer(inv -> {
             QaTag t = inv.getArgument(0);
             t.setId(12L);
-            return 1;
-        }).when(tagRepository).insert(any(QaTag.class));
+            return true;
+        }).when(tagRepository).insertIfAbsent(any(QaTag.class));
 
         Long id = service.publish(cmd, AUTHOR, "张三");
 
@@ -259,7 +260,7 @@ class QuestionApplicationServiceTest {
         assertEquals(AUTHOR, saved.getAuthorId());
 
         ArgumentCaptor<QaTag> tagCaptor = ArgumentCaptor.forClass(QaTag.class);
-        verify(tagRepository).insert(tagCaptor.capture());
+        verify(tagRepository).insertIfAbsent(tagCaptor.capture());
         assertEquals("Spring", tagCaptor.getValue().getName());
         assertEquals(0, tagCaptor.getValue().getUseCount());
         verify(questionTagRepository).insertBatch(QID, List.of(11L, 12L));
@@ -347,11 +348,11 @@ class QuestionApplicationServiceTest {
     @DisplayName("like 已赞再赞：直接返回，不重复插记录不重复计数")
     void likeAlreadyLikedIdempotent() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
-        when(likeRepository.exists(VIEWER, "question", QID)).thenReturn(true);
+        when(likeRepository.insertIfAbsent(any())).thenReturn(false);
 
         service.like(QID, VIEWER);
 
-        verify(likeRepository, never()).insert(any());
+        verify(likeRepository, times(1)).insertIfAbsent(any());
         verify(questionRepository, never()).incrLikeCount(anyLong(), anyInt());
     }
 
@@ -359,15 +360,17 @@ class QuestionApplicationServiceTest {
     @DisplayName("like 首赞：插记录 + incrLikeCount(+1) 仅一次；unlike 未赞直接返回")
     void likeNewIncrementsOnceAndUnlikeNoop() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
-        when(likeRepository.exists(VIEWER, "question", QID)).thenReturn(false);
+        when(likeRepository.insertIfAbsent(any())).thenReturn(true);
 
         service.like(QID, VIEWER);
 
-        verify(likeRepository, times(1)).insert(any());
+        verify(likeRepository, times(1)).insertIfAbsent(any());
         verify(questionRepository, times(1)).incrLikeCount(QID, 1);
 
+        // 未赞时条件更新影响 0 行，不扣计数
+        when(likeRepository.softDelete(VIEWER, "question", QID)).thenReturn(0);
         service.unlike(QID, VIEWER);
-        verify(likeRepository, never()).softDelete(anyLong(), anyString(), anyLong());
+        verify(likeRepository, times(1)).softDelete(VIEWER, "question", QID);
         verify(questionRepository, never()).incrLikeCount(QID, -1);
     }
 
@@ -375,7 +378,7 @@ class QuestionApplicationServiceTest {
     @DisplayName("unlike 已赞：softDelete + incrLikeCount(-1) 各一次")
     void unlikeAlreadyLikedDecrements() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
-        when(likeRepository.exists(VIEWER, "question", QID)).thenReturn(true);
+        when(likeRepository.softDelete(VIEWER, "question", QID)).thenReturn(1);
 
         service.unlike(QID, VIEWER);
 
@@ -388,12 +391,12 @@ class QuestionApplicationServiceTest {
     @DisplayName("collect 首藏计数 +1，已藏再藏幂等；点赞收藏均不计积分")
     void collectIdempotentNoPoints() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
-        when(collectRepository.exists(VIEWER, QID)).thenReturn(false, true);
+        when(collectRepository.insertIfAbsent(any())).thenReturn(true, false);
 
         service.collect(QID, VIEWER);
         service.collect(QID, VIEWER);
 
-        verify(collectRepository, times(1)).insert(any());
+        verify(collectRepository, times(2)).insertIfAbsent(any());
         verify(questionRepository, times(1)).incrCollectCount(QID, 1);
         verify(pointsService, never()).grantReward(anyLong(), anyString(), anyString(), anyLong(), anyInt(), anyString());
     }
@@ -402,7 +405,7 @@ class QuestionApplicationServiceTest {
     @DisplayName("uncollect 已藏：softDelete + incrCollectCount(-1) 各一次")
     void uncollectAlreadyCollectedDecrements() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
-        when(collectRepository.exists(VIEWER, QID)).thenReturn(true);
+        when(collectRepository.softDelete(VIEWER, QID)).thenReturn(1);
 
         service.uncollect(QID, VIEWER);
 
@@ -421,6 +424,8 @@ class QuestionApplicationServiceTest {
         q.setBountyPoints(30);
         when(questionRepository.selectById(QID)).thenReturn(q);
         when(questionRepository.refundIfActive(QID)).thenReturn(1);
+        when(questionRepository.closeById(QID)).thenReturn(1);
+        when(pointsService.refundReward(AUTHOR, QID, 30, "张三")).thenReturn(true);
         when(userService.selectListByIds(List.of(AUTHOR))).thenReturn(List.of(user(AUTHOR, "张三")));
 
         service.close(QID, AUTHOR, false);
@@ -437,6 +442,7 @@ class QuestionApplicationServiceTest {
         q.setBountyPoints(30);
         when(questionRepository.selectById(QID)).thenReturn(q);
         when(questionRepository.refundIfActive(QID)).thenReturn(0);
+        when(questionRepository.closeById(QID)).thenReturn(1);
 
         service.close(QID, AUTHOR, false);
         verify(pointsService, never()).refundReward(anyLong(), anyLong(), anyInt(), anyString());
@@ -448,9 +454,15 @@ class QuestionApplicationServiceTest {
     // ==================== delete：七表级联 ====================
 
     @Test
-    @DisplayName("delete 级联软删：question/answers/comments/tag 关联/likes/collects/invites 逐表对账")
+    @DisplayName("delete 级联软删：question/answers/comments/tag 关联/likes(问题+回答)/collects/invites 逐表对账")
     void deleteCascadesAllTables() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, AUTHOR));
+        when(questionRepository.softDeleteById(QID)).thenReturn(1);
+        QaAnswer a1 = new QaAnswer();
+        a1.setId(301L);
+        QaAnswer a2 = new QaAnswer();
+        a2.setId(302L);
+        when(answerRepository.selectByQuestionId(QID)).thenReturn(List.of(a1, a2));
 
         service.delete(QID, AUTHOR, false);
 
@@ -459,6 +471,8 @@ class QuestionApplicationServiceTest {
         verify(commentRepository).softDeleteByQuestionId(QID);
         verify(questionTagRepository).softDeleteByQuestionId(QID);
         verify(likeRepository).softDeleteByTarget("question", QID);
+        // 回答点赞不在 question 口径内，必须按回答 id 批量清理，否则删问题后留下活跃孤儿行
+        verify(likeRepository).softDeleteByTargets("answer", List.of(301L, 302L));
         verify(collectRepository).softDeleteByQuestionId(QID);
         verify(inviteRepository).softDeleteByQuestionId(QID);
         // 顺序钉死：评论级联依赖 del_flag='0' 的回答 ids，先删回答会同事务读己写查空、回答评论残留
@@ -581,8 +595,8 @@ class QuestionApplicationServiceTest {
         doAnswer(inv -> {
             QaTag t = inv.getArgument(0);
             t.setId(13L);
-            return 1;
-        }).when(tagRepository).insert(any(QaTag.class));
+            return true;
+        }).when(tagRepository).insertIfAbsent(any(QaTag.class));
 
         QuestionUpdateCmd cmd = new QuestionUpdateCmd();
         cmd.setTitle("新标题");

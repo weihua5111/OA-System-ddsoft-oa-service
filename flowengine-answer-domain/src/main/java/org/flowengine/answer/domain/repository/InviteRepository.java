@@ -10,7 +10,8 @@ import org.flowengine.answer.domain.entity.QaInvite;
  */
 public interface InviteRepository {
 
-    int insert(QaInvite i);
+    /** 原子幂等插入（ON CONFLICT DO NOTHING）：true=本次插入成功，false=已邀过（并发/重试） */
+    boolean insertIfAbsent(QaInvite i);
 
     boolean exists(Long questionId, Long inviteeId);
 

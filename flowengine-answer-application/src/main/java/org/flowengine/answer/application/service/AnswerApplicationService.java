@@ -233,6 +233,14 @@ public class AnswerApplicationService {
         }
         QaAnswer a = requireAnswer(id);
         assertAuthor(a, userId);
+        // closed 为终态只读：问题关闭后其下回答一并冻结（与新回答禁入同口径）
+        QaQuestion parent = questionRepository.selectById(a.getQuestionId());
+        if (parent == null) {
+            throw new ServiceException("问题不存在或已删除");
+        }
+        if (QuestionStatus.CLOSED.getCode().equals(parent.getStatus())) {
+            throw new ServiceException("问题已关闭，禁止编辑回答");
+        }
         String contentText = stripHtml(cmd.getContent());
         if (!StringUtils.hasText(contentText)) {
             throw new ServiceException("回答正文不能为空");
@@ -261,7 +269,10 @@ public class AnswerApplicationService {
         assertAuthor(a, userId);
         commentRepository.softDeleteByTarget(TargetType.ANSWER.getCode(), id);
         likeRepository.softDeleteByTarget(TargetType.ANSWER.getCode(), id);
-        answerRepository.softDeleteById(id);
+        // 条件软删影响 0 行 = 已被并发删除：直接返回，绝不再走扣回账务（防双扣）
+        if (answerRepository.softDeleteById(id) == 0) {
+            return;
+        }
         questionRepository.incrAnswerCount(a.getQuestionId(), -1);
         if (ACCEPTED.equals(a.getIsAccepted())) {
             QaQuestion q = questionRepository.selectById(a.getQuestionId());
@@ -293,7 +304,8 @@ public class AnswerApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void accept(Long qid, Long aid, Long operatorId, String operatorName) {
-        QaQuestion q = requireQuestion(qid);
+        // FOR UPDATE 行锁：并发采纳/更换采纳串行化，防两次请求都读到 acceptedAnswerId=null 后双发积分
+        QaQuestion q = requireQuestionForUpdate(qid);
         if (QuestionStatus.CLOSED.getCode().equals(q.getStatus())) {
             throw new ServiceException("问题已关闭，禁止采纳");
         }
@@ -351,13 +363,10 @@ public class AnswerApplicationService {
 
     // ==================== 点赞 / 取消（幂等，不计积分） ====================
 
-    /** 点赞：已赞再赞直接返回（幂等）；首赞 insert + incrLikeCount(+1) */
+    /** 点赞：ON CONFLICT DO NOTHING 单语句幂等；插入成功才 +1 */
     @Transactional(rollbackFor = Exception.class)
     public void like(Long aid, Long userId) {
         requireAnswer(aid);
-        if (likeRepository.exists(userId, TargetType.ANSWER.getCode(), aid)) {
-            return;
-        }
         QaLike like = new QaLike();
         like.setUserId(userId);
         like.setTargetType(TargetType.ANSWER.getCode());
@@ -365,18 +374,18 @@ public class AnswerApplicationService {
         like.setDelFlag(NOT_DELETED);
         like.setCreateBy(userId);
         like.setCreateTime(LocalDateTime.now());
-        likeRepository.insert(like);
-        answerRepository.incrLikeCount(aid, 1);
+        if (likeRepository.insertIfAbsent(like)) {
+            answerRepository.incrLikeCount(aid, 1);
+        }
     }
 
-    /** 取消点赞：未赞直接返回（幂等）；已赞 softDelete + incrLikeCount(-1) */
+    /** 取消点赞：条件更新影响 0 行即未赞/已被并发取消，直接返回不扣计数 */
     @Transactional(rollbackFor = Exception.class)
     public void unlike(Long aid, Long userId) {
         requireAnswer(aid);
-        if (!likeRepository.exists(userId, TargetType.ANSWER.getCode(), aid)) {
+        if (likeRepository.softDelete(userId, TargetType.ANSWER.getCode(), aid) == 0) {
             return;
         }
-        likeRepository.softDelete(userId, TargetType.ANSWER.getCode(), aid);
         answerRepository.incrLikeCount(aid, -1);
     }
 
@@ -387,6 +396,18 @@ public class AnswerApplicationService {
             throw new ServiceException("问题ID不能为空");
         }
         QaQuestion q = questionRepository.selectById(id);
+        if (q == null) {
+            throw new ServiceException("问题不存在");
+        }
+        return q;
+    }
+
+    /** 行锁读取问题（须在 @Transactional 内调用，锁持有到事务提交） */
+    private QaQuestion requireQuestionForUpdate(Long id) {
+        if (id == null) {
+            throw new ServiceException("问题ID不能为空");
+        }
+        QaQuestion q = questionRepository.selectByIdForUpdate(id);
         if (q == null) {
             throw new ServiceException("问题不存在");
         }

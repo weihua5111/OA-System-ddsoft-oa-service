@@ -2,6 +2,7 @@ package org.flowengine.answer.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,11 +34,14 @@ public class InviteRepositoryImpl implements InviteRepository {
     private static final String ANSWERED = "answered";
 
     @Override
-    public int insert(QaInvite i) {
+    public boolean insertIfAbsent(QaInvite i) {
         QaInvitePO po = toPO(i);
-        int rows = mapper.insert(po);
-        i.setId(po.getId());
-        return rows;
+        po.setId(IdWorker.getId());
+        int rows = mapper.insertIgnore(po);
+        if (rows == 1) {
+            i.setId(po.getId());
+        }
+        return rows == 1;
     }
 
     @Override

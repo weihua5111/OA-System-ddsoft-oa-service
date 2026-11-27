@@ -15,7 +15,8 @@ public interface CollectRepository {
 
     boolean exists(Long userId, Long questionId);
 
-    int insert(QaCollect c);
+    /** 原子幂等插入（ON CONFLICT DO NOTHING）：true=本次插入成功，false=已收藏 */
+    boolean insertIfAbsent(QaCollect c);
 
     int softDelete(Long userId, Long questionId);
 

@@ -7,6 +7,7 @@ import org.flowengine.answer.application.dto.AttachmentVO;
 import org.flowengine.answer.application.support.NoticeSender;
 import org.flowengine.answer.domain.common.PageResult;
 import org.flowengine.answer.domain.entity.QaAnswer;
+import org.flowengine.answer.domain.entity.QaLike;
 import org.flowengine.answer.domain.entity.QaQuestion;
 import org.flowengine.answer.domain.repository.AnswerRepository;
 import org.flowengine.answer.domain.repository.CommentRepository;
@@ -47,6 +48,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -110,6 +112,8 @@ class AnswerApplicationServiceTest {
         service = new AnswerApplicationService(questionRepository, answerRepository,
                 commentRepository, likeRepository, inviteRepository, pointsService,
                 userService, noticeSender);
+        // 默认软删成功；delete 成功路径依赖行数守卫放行，禁用路径用 verify 断言未触达
+        lenient().when(answerRepository.softDeleteById(anyLong())).thenReturn(1);
     }
 
     // ==================== 夹具 ====================
@@ -165,7 +169,7 @@ class AnswerApplicationServiceTest {
     @Test
     @DisplayName("accept 非提问者：抛 ServiceException，零记账零落库")
     void acceptByNonAuthorThrows() {
-        when(questionRepository.selectById(QID)).thenReturn(question());
+        when(questionRepository.selectByIdForUpdate(QID)).thenReturn(question());
 
         ServiceException ex = assertThrows(ServiceException.class,
                 () -> service.accept(QID, AID, VIEWER, "路人"));
@@ -180,7 +184,7 @@ class AnswerApplicationServiceTest {
     void acceptClosedQuestionRejected() {
         QaQuestion q = question();
         q.setStatus("closed");
-        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(questionRepository.selectByIdForUpdate(QID)).thenReturn(q);
 
         ServiceException ex = assertThrows(ServiceException.class,
                 () -> service.accept(QID, AID, ASKER, "张三"));
@@ -192,10 +196,10 @@ class AnswerApplicationServiceTest {
     @Test
     @DisplayName("accept 问题不存在 / 回答不存在或不属于该问题：均拒绝")
     void acceptMissingQuestionOrAnswerRejected() {
-        when(questionRepository.selectById(QID)).thenReturn(null);
+        when(questionRepository.selectByIdForUpdate(QID)).thenReturn(null);
         assertThrows(ServiceException.class, () -> service.accept(QID, AID, ASKER, "张三"));
 
-        when(questionRepository.selectById(QID)).thenReturn(question());
+        when(questionRepository.selectByIdForUpdate(QID)).thenReturn(question());
         when(answerRepository.selectById(AID)).thenReturn(null);
         assertThrows(ServiceException.class, () -> service.accept(QID, AID, ASKER, "张三"));
 
@@ -212,7 +216,7 @@ class AnswerApplicationServiceTest {
         QaQuestion q = question();
         q.setBountyStatus("active");
         q.setBountyPoints(30);
-        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(questionRepository.selectByIdForUpdate(QID)).thenReturn(q);
         when(answerRepository.selectById(AID)).thenReturn(answer(AID, NEW_ANSWERER));
         when(userService.selectListByIds(anyList())).thenReturn(List.of(user(NEW_ANSWERER, "李四")));
 
@@ -240,7 +244,7 @@ class AnswerApplicationServiceTest {
         q.setBountyStatus("settled");
         q.setBountyPoints(30);
         q.setAcceptedAnswerId(OLD_AID);
-        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(questionRepository.selectByIdForUpdate(QID)).thenReturn(q);
         when(answerRepository.selectById(AID)).thenReturn(answer(AID, NEW_ANSWERER));
         when(answerRepository.selectById(OLD_AID)).thenReturn(answer(OLD_AID, OLD_ANSWERER));
         when(userService.selectListByIds(anyList()))
@@ -274,7 +278,7 @@ class AnswerApplicationServiceTest {
         QaQuestion q = question();
         q.setStatus("resolved");
         q.setAcceptedAnswerId(AID);
-        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(questionRepository.selectByIdForUpdate(QID)).thenReturn(q);
 
         service.accept(QID, AID, ASKER, "张三");
 
@@ -289,7 +293,7 @@ class AnswerApplicationServiceTest {
         QaQuestion q = question();
         q.setStatus("resolved");
         q.setAcceptedAnswerId(OLD_AID);
-        when(questionRepository.selectById(QID)).thenReturn(q);
+        when(questionRepository.selectByIdForUpdate(QID)).thenReturn(q);
         when(answerRepository.selectById(AID)).thenReturn(answer(AID, NEW_ANSWERER));
         when(answerRepository.selectById(OLD_AID)).thenReturn(answer(OLD_AID, OLD_ANSWERER));
         when(userService.selectListByIds(anyList()))
@@ -476,7 +480,10 @@ class AnswerApplicationServiceTest {
     @Test
     @DisplayName("update 仅作者：去标签纯文本 + updateContent；非作者拒绝")
     void updateAuthorOnlyAndStripsHtml() {
-        when(answerRepository.selectById(AID)).thenReturn(answer(AID, NEW_ANSWERER));
+        QaAnswer editable = answer(AID, NEW_ANSWERER);
+        editable.setQuestionId(QID);
+        when(answerRepository.selectById(AID)).thenReturn(editable);
+        when(questionRepository.selectById(QID)).thenReturn(question());
         AnswerPublishCmd cmd = new AnswerPublishCmd();
         cmd.setContent("<p>改后&nbsp;正文</p>");
 
@@ -491,18 +498,36 @@ class AnswerApplicationServiceTest {
         verify(answerRepository, times(1)).updateContent(any(QaAnswer.class));
     }
 
+    @Test
+    @DisplayName("update closed 问题下的回答：终态冻结，拒绝且不落库")
+    void updateRejectedWhenQuestionClosed() {
+        QaAnswer a = answer(AID, NEW_ANSWERER);
+        a.setQuestionId(QID);
+        when(answerRepository.selectById(AID)).thenReturn(a);
+        QaQuestion closed = question();
+        closed.setStatus("closed");
+        when(questionRepository.selectById(QID)).thenReturn(closed);
+        AnswerPublishCmd cmd = new AnswerPublishCmd();
+        cmd.setContent("<p>还想改</p>");
+
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.update(AID, cmd, NEW_ANSWERER));
+        assertEquals("问题已关闭，禁止编辑回答", ex.getMessage());
+        verify(answerRepository, never()).updateContent(any(QaAnswer.class));
+    }
+
     // ==================== like / unlike 幂等（不计积分） ====================
 
     @Test
     @DisplayName("like 首赞 +1 仅一次，已赞再赞幂等；不计积分")
     void likeIdempotentNoPoints() {
         when(answerRepository.selectById(AID)).thenReturn(answer(AID, NEW_ANSWERER));
-        when(likeRepository.exists(VIEWER, "answer", AID)).thenReturn(false, true);
+        // ON CONFLICT DO NOTHING：首插成功=true，再点=false（已赞）
+        when(likeRepository.insertIfAbsent(any(QaLike.class))).thenReturn(true, false);
 
         service.like(AID, VIEWER);
         service.like(AID, VIEWER);
 
-        verify(likeRepository, times(1)).insert(any());
+        verify(likeRepository, times(2)).insertIfAbsent(any(QaLike.class));
         verify(answerRepository, times(1)).incrLikeCount(AID, 1);
         verifyNoInteractions(pointsService);
     }
@@ -511,12 +536,13 @@ class AnswerApplicationServiceTest {
     @DisplayName("unlike 已赞 -1 仅一次，未赞直接返回")
     void unlikeIdempotent() {
         when(answerRepository.selectById(AID)).thenReturn(answer(AID, NEW_ANSWERER));
-        when(likeRepository.exists(VIEWER, "answer", AID)).thenReturn(true, false);
+        // 条件更新影响 1 行=本次取消成功，0 行=未赞/已被并发取消
+        when(likeRepository.softDelete(VIEWER, "answer", AID)).thenReturn(1, 0);
 
         service.unlike(AID, VIEWER);
         service.unlike(AID, VIEWER);
 
-        verify(likeRepository, times(1)).softDelete(VIEWER, "answer", AID);
+        verify(likeRepository, times(2)).softDelete(VIEWER, "answer", AID);
         verify(answerRepository, times(1)).incrLikeCount(AID, -1);
         verify(answerRepository, never()).incrLikeCount(AID, 1);
     }

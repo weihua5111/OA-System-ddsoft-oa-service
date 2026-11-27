@@ -91,10 +91,6 @@ public class InviteApplicationService {
         }
 
         for (Long inviteeId : invitees) {
-            // (question_id, invitee_id) 局部唯一：已邀过幂等跳过，零 insert 零通知
-            if (inviteRepository.exists(qid, inviteeId)) {
-                continue;
-            }
             QaInvite invite = new QaInvite();
             invite.setQuestionId(qid);
             invite.setInviterId(inviterId);
@@ -103,7 +99,10 @@ public class InviteApplicationService {
             invite.setDelFlag(NOT_DELETED);
             invite.setCreateBy(inviterId);
             invite.setCreateTime(LocalDateTime.now());
-            inviteRepository.insert(invite);
+            // ON CONFLICT DO NOTHING：已邀过（含并发撞唯一索引）影响 0 行，零通知，幂等跳过
+            if (!inviteRepository.insertIfAbsent(invite)) {
+                continue;
+            }
             noticeSender.sendQuestionNotice(inviterName + " 邀请你回答问题「" + q.getTitle() + "」",
                     inviteeId, inviterId, qid);
         }

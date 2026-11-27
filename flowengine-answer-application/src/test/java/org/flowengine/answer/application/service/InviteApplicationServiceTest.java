@@ -108,12 +108,12 @@ class InviteApplicationServiceTest {
     @DisplayName("invite 成功：去重+剔除作者本人，逐条 insert(pending) + 逐人通知（afterCommit 走 NoticeSender）")
     void inviteDedupSkipsAuthorAndNotifiesEach() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, "如何报销差旅费"));
-        when(inviteRepository.exists(eq(QID), anyLong())).thenReturn(false);
+        when(inviteRepository.insertIfAbsent(any())).thenReturn(true);
 
         service.invite(QID, List.of(ASKER, INVITEE1, INVITEE1, INVITEE2), ASKER, "张三");
 
         ArgumentCaptor<QaInvite> captor = ArgumentCaptor.forClass(QaInvite.class);
-        verify(inviteRepository, times(2)).insert(captor.capture());
+        verify(inviteRepository, times(2)).insertIfAbsent(captor.capture());
         List<Long> invitees = captor.getAllValues().stream().map(QaInvite::getInviteeId).toList();
         assertEquals(List.of(INVITEE1, INVITEE2), invitees);
         for (QaInvite saved : captor.getAllValues()) {
@@ -144,16 +144,16 @@ class InviteApplicationServiceTest {
     }
 
     @Test
-    @DisplayName("invite 重复邀请幂等：exists=true 跳过 insert 与通知，新人正常邀请（brief）")
+    @DisplayName("invite 重复邀请幂等：insertIfAbsent=false 跳过通知，新人正常邀请（brief）")
     void inviteDuplicateIdempotentSkip() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, "如何报销差旅费"));
-        when(inviteRepository.exists(QID, INVITEE1)).thenReturn(true);
-        when(inviteRepository.exists(QID, INVITEE2)).thenReturn(false);
+        // ON CONFLICT DO NOTHING：已邀返回 false，新人返回 true
+        when(inviteRepository.insertIfAbsent(any())).thenReturn(false, true);
 
         service.invite(QID, List.of(INVITEE1, INVITEE2), ASKER, "张三");
 
         ArgumentCaptor<QaInvite> captor = ArgumentCaptor.forClass(QaInvite.class);
-        verify(inviteRepository, times(1)).insert(captor.capture());
+        verify(inviteRepository, times(2)).insertIfAbsent(captor.capture());
         assertEquals(INVITEE2, captor.getValue().getInviteeId());
         verify(noticeSender, times(1)).sendQuestionNotice(anyString(), eq(INVITEE2), eq(ASKER), eq(QID));
         verify(noticeSender, never()).sendQuestionNotice(anyString(), eq(INVITEE1), anyLong(), anyLong());
@@ -192,7 +192,7 @@ class InviteApplicationServiceTest {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, "如何报销差旅费"));
         service.invite(QID, List.of(ASKER, ASKER), ASKER, "张三");
 
-        verify(inviteRepository, never()).insert(any(QaInvite.class));
+        verify(inviteRepository, never()).insertIfAbsent(any(QaInvite.class));
         verifyNoInteractions(noticeSender);
     }
 
@@ -200,12 +200,12 @@ class InviteApplicationServiceTest {
     @DisplayName("invite 第三人发起：问题作者与邀请人本人均被剔除，不给自己/提问者发邀请")
     void inviteByThirdPartySkipsAuthorAndSelf() {
         when(questionRepository.selectById(QID)).thenReturn(question(QID, "如何报销差旅费"));
-        when(inviteRepository.exists(QID, INVITEE2)).thenReturn(false);
+        when(inviteRepository.insertIfAbsent(any())).thenReturn(true);
 
         service.invite(QID, List.of(ASKER, INVITEE1, INVITEE2), INVITEE1, "李四");
 
         ArgumentCaptor<QaInvite> captor = ArgumentCaptor.forClass(QaInvite.class);
-        verify(inviteRepository, times(1)).insert(captor.capture());
+        verify(inviteRepository, times(1)).insertIfAbsent(captor.capture());
         assertEquals(INVITEE2, captor.getValue().getInviteeId());
         assertEquals(INVITEE1, captor.getValue().getInviterId());
         verify(noticeSender, times(1)).sendQuestionNotice(anyString(), eq(INVITEE2), eq(INVITEE1), eq(QID));

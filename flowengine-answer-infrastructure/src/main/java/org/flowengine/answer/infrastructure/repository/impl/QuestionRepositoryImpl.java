@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.answer.domain.common.PageResult;
 import org.flowengine.answer.domain.entity.QaQuestion;
+import org.flowengine.answer.domain.enums.BountyStatus;
 import org.flowengine.answer.domain.enums.QuestionStatus;
 import org.flowengine.answer.domain.repository.QuestionRepository;
 import org.flowengine.answer.infrastructure.mapper.QaQuestionMapper;
@@ -48,6 +49,18 @@ public class QuestionRepositoryImpl implements QuestionRepository {
         wrapper.eq(QaQuestionPO::getId, id)
                 .eq(QaQuestionPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
+        return toDomain(mapper.selectOne(wrapper));
+    }
+
+    @Override
+    public QaQuestion selectByIdForUpdate(Long id) {
+        if (id == null) {
+            return null;
+        }
+        LambdaQueryWrapper<QaQuestionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(QaQuestionPO::getId, id)
+                .eq(QaQuestionPO::getDelFlag, NOT_DELETED)
+                .last("FOR UPDATE");
         return toDomain(mapper.selectOne(wrapper));
     }
 
@@ -101,6 +114,8 @@ public class QuestionRepositoryImpl implements QuestionRepository {
         LambdaUpdateWrapper<QaQuestionPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(QaQuestionPO::getId, q.getId())
                 .eq(QaQuestionPO::getDelFlag, NOT_DELETED)
+                // 只允许 none→active 一次：并发 setBounty 时后到者影响 0 行，防双冻结
+                .eq(QaQuestionPO::getBountyStatus, BountyStatus.NONE.getCode())
                 .set(QaQuestionPO::getBountyPoints, q.getBountyPoints())
                 .set(QaQuestionPO::getBountyStatus, q.getBountyStatus())
                 .set(QaQuestionPO::getBountyDeadline, q.getBountyDeadline());
@@ -112,6 +127,8 @@ public class QuestionRepositoryImpl implements QuestionRepository {
         LambdaUpdateWrapper<QaQuestionPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(QaQuestionPO::getId, id)
                 .eq(QaQuestionPO::getDelFlag, NOT_DELETED)
+                // closed 幂等短路：重复关闭影响 0 行，调用方据此不重复走退还
+                .ne(QaQuestionPO::getStatus, QuestionStatus.CLOSED.getCode())
                 .set(QaQuestionPO::getStatus, QuestionStatus.CLOSED.getCode())
                 .set(QaQuestionPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
@@ -176,8 +193,10 @@ public class QuestionRepositoryImpl implements QuestionRepository {
     @Override
     public PageResult<QaQuestion> page(String tab, Long categoryId, Long tagId, String keyword, String status,
                                        int pageNum, int pageSize) {
+        // 关键词中的 % _ \ 是 LIKE 通配语法，转义后才交给 ILIKE，防语义篡改与全表扫
+        String safeKeyword = keyword == null || keyword.isBlank() ? keyword : SqlLikeEscapes.escape(keyword);
         Page<QaQuestionPO> p = mapper.page(new Page<>(pageNum, Math.min(pageSize, 100)),
-                tab, categoryId, tagId, keyword, status);
+                tab, categoryId, tagId, safeKeyword, status);
         return PageResult.of(p.getRecords().stream().map(this::toDomain).toList(),
                 p.getTotal(), pageNum, pageSize);
     }
@@ -188,7 +207,9 @@ public class QuestionRepositoryImpl implements QuestionRepository {
         if (grams.isEmpty() || limit <= 0) {
             return List.of();
         }
-        return mapper.similarByTitle(grams, limit).stream().map(this::toDomain).toList();
+        // gram 取自用户标题，同样含通配字符可能，进 SQL 前统一转义
+        List<String> safeGrams = grams.stream().map(SqlLikeEscapes::escape).toList();
+        return mapper.similarByTitle(safeGrams, limit).stream().map(this::toDomain).toList();
     }
 
     @Override

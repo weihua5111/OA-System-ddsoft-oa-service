@@ -17,6 +17,12 @@ public interface QuestionRepository {
     QaQuestion selectById(Long id);
 
     /**
+     * 事务内行锁读取（SELECT ... FOR UPDATE）：采纳/更换采纳的资金路径入口，
+     * 串行化并发采纳，防 acceptedAnswerId 判空竞态导致双发积分。必须在事务内调用。
+     */
+    QaQuestion selectByIdForUpdate(Long id);
+
+    /**
      * 批量取未删除问题：我的收藏页按收藏分页批量回查问题用，禁 N+1（Task 6 消费）。
      * ids 为空时返回空列表；返回顺序不保证，调用方按业务序重排。
      */

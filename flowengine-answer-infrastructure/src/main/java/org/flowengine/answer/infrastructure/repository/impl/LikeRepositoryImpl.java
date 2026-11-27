@@ -2,6 +2,7 @@ package org.flowengine.answer.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.answer.domain.entity.QaLike;
@@ -43,11 +44,15 @@ public class LikeRepositoryImpl implements LikeRepository {
     }
 
     @Override
-    public int insert(QaLike like) {
+    public boolean insertIfAbsent(QaLike like) {
         QaLikePO po = toPO(like);
-        int rows = mapper.insert(po);
-        like.setId(po.getId());
-        return rows;
+        // 自定义 @Insert 不经 MyBatis-Plus 注入的 IdType.ASSIGN_ID，雪花 id 在仓储侧生成
+        po.setId(IdWorker.getId());
+        int rows = mapper.insertIgnore(po);
+        if (rows == 1) {
+            like.setId(po.getId());
+        }
+        return rows == 1;
     }
 
     @Override
@@ -67,6 +72,20 @@ public class LikeRepositoryImpl implements LikeRepository {
         LambdaUpdateWrapper<QaLikePO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(QaLikePO::getTargetType, targetType)
                 .eq(QaLikePO::getTargetId, targetId)
+                .eq(QaLikePO::getDelFlag, NOT_DELETED)
+                .set(QaLikePO::getDelFlag, DELETED)
+                .set(QaLikePO::getUpdateTime, LocalDateTime.now());
+        return mapper.update(null, wrapper);
+    }
+
+    @Override
+    public int softDeleteByTargets(String targetType, List<Long> targetIds) {
+        if (targetIds == null || targetIds.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<QaLikePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(QaLikePO::getTargetType, targetType)
+                .in(QaLikePO::getTargetId, targetIds)
                 .eq(QaLikePO::getDelFlag, NOT_DELETED)
                 .set(QaLikePO::getDelFlag, DELETED)
                 .set(QaLikePO::getUpdateTime, LocalDateTime.now());

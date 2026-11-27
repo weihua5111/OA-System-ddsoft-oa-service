@@ -10,6 +10,7 @@ import org.flowengine.answer.application.dto.QuestionUpdateCmd;
 import org.flowengine.answer.application.dto.QuestionVO;
 import org.flowengine.answer.application.support.AnswerAssembler;
 import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.answer.domain.entity.QaAnswer;
 import org.flowengine.answer.domain.entity.QaCategory;
 import org.flowengine.answer.domain.entity.QaCollect;
 import org.flowengine.answer.domain.entity.QaLike;
@@ -250,6 +251,10 @@ public class QuestionApplicationService {
         }
         QaQuestion q = requireQuestion(id);
         q.assertEditableBy(userId, false);
+        // closed 为终态只读：关闭后内容不可再改（与回答冻结口径一致）
+        if (QuestionStatus.CLOSED.getCode().equals(q.getStatus())) {
+            throw new ServiceException("问题已关闭，禁止编辑");
+        }
         String title = validateTitle(cmd.getTitle());
         String contentText = stripHtml(cmd.getContent());
         if (!StringUtils.hasText(contentText)) {
@@ -287,13 +292,15 @@ public class QuestionApplicationService {
     }
 
     /**
-     * 删除问题（软删）：作者或管理员；七表级联逐一对账（设计书 §4.2）——
-     * question/answers/comments（softDeleteByQuestionId 已含回答的评论）/question_tag/likes/collects/invites。
+     * 删除问题（软删）：作者或管理员；级联逐一对账（设计书 §4.2）——
+     * question/answers/comments（softDeleteByQuestionId 已含回答的评论）/question_tag/likes（问题+回答）/collects/invites。
      */
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, Long userId, boolean isAdmin) {
         QaQuestion q = requireQuestion(id);
         q.assertEditableBy(userId, isAdmin);
+        // 回答 id 必须先取：softDeleteByQuestionId 之后列表查询全部过滤，回答点赞将无法定位
+        List<Long> answerIds = answerRepository.selectByQuestionId(id).stream().map(QaAnswer::getId).toList();
         questionRepository.softDeleteById(id);
         // 顺序不可调换：评论级联依赖 del_flag='0' 的回答 ids（CommentRepositoryImpl 先查回答再拼 OR），
         // 若先软删回答，同事务读己写会查回空 ids，回答下的评论全部残留。必须先删评论、后删回答。
@@ -301,6 +308,7 @@ public class QuestionApplicationService {
         answerRepository.softDeleteByQuestionId(id);
         questionTagRepository.softDeleteByQuestionId(id);
         likeRepository.softDeleteByTarget(TargetType.QUESTION.getCode(), id);
+        likeRepository.softDeleteByTargets(TargetType.ANSWER.getCode(), answerIds);
         collectRepository.softDeleteByQuestionId(id);
         inviteRepository.softDeleteByQuestionId(id);
     }
@@ -315,23 +323,27 @@ public class QuestionApplicationService {
         QaQuestion q = requireQuestion(qid);
         q.assertEditableBy(userId, isAdmin);
         q.close();
-        questionRepository.closeById(qid);
+        // closeById 带 status<>closed 条件：重复/并发关闭影响 0 行，终态幂等，直接短路不做退还
+        if (questionRepository.closeById(qid) == 0) {
+            return;
+        }
         if (BountyStatus.ACTIVE.getCode().equals(q.getBountyStatus())
                 && questionRepository.refundIfActive(qid) == 1) {
             int points = q.getBountyPoints() == null ? 0 : q.getBountyPoints();
-            pointsService.refundReward(q.getAuthorId(), qid, points, authorName(q.getAuthorId()));
+            // refundReward=false 表示 debitFromFrozen 影响 0 行（冻结已被并发消费）：
+            // 与 refundOne 同口径抛异常回滚，防「状态已 refunded 而积分滞留」的无补偿窗口
+            if (!pointsService.refundReward(q.getAuthorId(), qid, points, authorName(q.getAuthorId()))) {
+                throw new ServiceException("退还冻结积分失败");
+            }
         }
     }
 
     // ==================== 点赞 / 收藏（幂等，不计积分） ====================
 
-    /** 点赞：已赞再赞直接返回（幂等）；首赞 insert + incrLikeCount(+1) */
+    /** 点赞：ON CONFLICT DO NOTHING 单语句幂等；插入成功才 +1，并发重复点赞不产生计数漂移 */
     @Transactional(rollbackFor = Exception.class)
     public void like(Long qid, Long userId) {
         requireQuestion(qid);
-        if (likeRepository.exists(userId, TargetType.QUESTION.getCode(), qid)) {
-            return;
-        }
         QaLike like = new QaLike();
         like.setUserId(userId);
         like.setTargetType(TargetType.QUESTION.getCode());
@@ -339,46 +351,43 @@ public class QuestionApplicationService {
         like.setDelFlag(NOT_DELETED);
         like.setCreateBy(userId);
         like.setCreateTime(LocalDateTime.now());
-        likeRepository.insert(like);
-        questionRepository.incrLikeCount(qid, 1);
+        if (likeRepository.insertIfAbsent(like)) {
+            questionRepository.incrLikeCount(qid, 1);
+        }
     }
 
-    /** 取消点赞：未赞直接返回（幂等）；已赞 softDelete + incrLikeCount(-1) */
+    /** 取消点赞：条件更新影响 0 行即「未赞/已被并发取消」，直接返回不扣计数 */
     @Transactional(rollbackFor = Exception.class)
     public void unlike(Long qid, Long userId) {
         requireQuestion(qid);
-        if (!likeRepository.exists(userId, TargetType.QUESTION.getCode(), qid)) {
+        if (likeRepository.softDelete(userId, TargetType.QUESTION.getCode(), qid) == 0) {
             return;
         }
-        likeRepository.softDelete(userId, TargetType.QUESTION.getCode(), qid);
         questionRepository.incrLikeCount(qid, -1);
     }
 
-    /** 收藏：已藏再藏直接返回（幂等）；首藏 insert + incrCollectCount(+1) */
+    /** 收藏：ON CONFLICT DO NOTHING 单语句幂等；插入成功才 +1 */
     @Transactional(rollbackFor = Exception.class)
     public void collect(Long qid, Long userId) {
         requireQuestion(qid);
-        if (collectRepository.exists(userId, qid)) {
-            return;
-        }
         QaCollect c = new QaCollect();
         c.setUserId(userId);
         c.setQuestionId(qid);
         c.setDelFlag(NOT_DELETED);
         c.setCreateBy(userId);
         c.setCreateTime(LocalDateTime.now());
-        collectRepository.insert(c);
-        questionRepository.incrCollectCount(qid, 1);
+        if (collectRepository.insertIfAbsent(c)) {
+            questionRepository.incrCollectCount(qid, 1);
+        }
     }
 
-    /** 取消收藏：未藏直接返回（幂等）；已藏 softDelete + incrCollectCount(-1) */
+    /** 取消收藏：条件更新影响 0 行即「未藏/已被并发取消」，直接返回不扣计数 */
     @Transactional(rollbackFor = Exception.class)
     public void uncollect(Long qid, Long userId) {
         requireQuestion(qid);
-        if (!collectRepository.exists(userId, qid)) {
+        if (collectRepository.softDelete(userId, qid) == 0) {
             return;
         }
-        collectRepository.softDelete(userId, qid);
         questionRepository.incrCollectCount(qid, -1);
     }
 
@@ -451,13 +460,21 @@ public class QuestionApplicationService {
         for (String name : names) {
             QaTag tag = tagRepository.selectByName(name);
             if (tag == null) {
-                tag = new QaTag();
-                tag.setName(name);
-                tag.setUseCount(0);
-                tag.setDelFlag(NOT_DELETED);
-                tag.setCreateBy(userId);
-                tag.setCreateTime(LocalDateTime.now());
-                tagRepository.insert(tag);
+                QaTag created = new QaTag();
+                created.setName(name);
+                created.setUseCount(0);
+                created.setDelFlag(NOT_DELETED);
+                created.setCreateBy(userId);
+                created.setCreateTime(LocalDateTime.now());
+                if (tagRepository.insertIfAbsent(created)) {
+                    ids.add(created.getId());
+                    continue;
+                }
+                // 并发下同名标签已被其他请求创建：ON CONFLICT 未插入，重查取回对方 id
+                tag = tagRepository.selectByName(name);
+                if (tag == null) {
+                    throw new ServiceException("标签创建失败，请重试");
+                }
             }
             ids.add(tag.getId());
         }

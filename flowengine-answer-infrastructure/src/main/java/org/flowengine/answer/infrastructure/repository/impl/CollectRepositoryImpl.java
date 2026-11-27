@@ -2,6 +2,7 @@ package org.flowengine.answer.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,11 +45,14 @@ public class CollectRepositoryImpl implements CollectRepository {
     }
 
     @Override
-    public int insert(QaCollect c) {
+    public boolean insertIfAbsent(QaCollect c) {
         QaCollectPO po = toPO(c);
-        int rows = mapper.insert(po);
-        c.setId(po.getId());
-        return rows;
+        po.setId(IdWorker.getId());
+        int rows = mapper.insertIgnore(po);
+        if (rows == 1) {
+            c.setId(po.getId());
+        }
+        return rows == 1;
     }
 
     @Override
