@@ -92,9 +92,10 @@ public class ArticleApplicationService {
         Long spaceId = WikiIdText.parse(q.getSpaceId(), "空间ID");
         Long categoryId = WikiIdText.parse(q.getCategoryId(), "目录ID");
         String keyword = validateKeyword(q.getKeyword());
+        String status = validateStatusFilter(q.getStatus(), mine, isAdmin);
         List<Long> categoryIds = expandCategoryIds(spaceId, categoryId);
         PageResult<WikiArticle> p = articleRepository.page(spaceId, categoryIds,
-                mine ? viewerId : null, keyword, null, !mine,
+                mine ? viewerId : null, keyword, status, status == null && !mine,
                 ORDER_HOT.equals(q.getOrder()) ? ORDER_HOT : "latest", pageNum, pageSize);
         return PageResult.of(assembler.toVOList(p.getRows(), viewerId, isAdmin),
                 p.getTotal(), pageNum, pageSize);
@@ -522,6 +523,28 @@ public class ArticleApplicationService {
             throw new ServiceException("变更说明不能超过" + CHANGE_NOTE_MAX + "字");
         }
         return trimmed;
+    }
+
+    /**
+     * 状态过滤校验。
+     * 20261128-chenweihua：留空走默认口径（前台只出已发布）；查非 published 状态
+     * 必须是「自己的文档」或持有治理权限，否则可用 status=archived 绕过可见性。
+     */
+    private static String validateStatusFilter(String status, boolean mine, boolean isAdmin) {
+        if (!StringUtils.hasText(status)) {
+            return null;
+        }
+        String normalized = status.trim();
+        boolean valid = WikiArticleStatus.DRAFT.getCode().equals(normalized)
+                || WikiArticleStatus.PUBLISHED.getCode().equals(normalized)
+                || WikiArticleStatus.ARCHIVED.getCode().equals(normalized);
+        if (!valid) {
+            throw new ServiceException("文档状态参数不正确");
+        }
+        if (!mine && !isAdmin && !WikiArticleStatus.PUBLISHED.getCode().equals(normalized)) {
+            throw new ServiceException("无权查看该状态的文档");
+        }
+        return normalized;
     }
 
     private static String validateKeyword(String keyword) {

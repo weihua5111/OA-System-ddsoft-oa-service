@@ -50,6 +50,7 @@ public class WikiArticleController {
                                            @RequestParam(required = false) String categoryId,
                                            @RequestParam(required = false) String keyword,
                                            @RequestParam(required = false) String order,
+                                           @RequestParam(required = false) String status,
                                            @RequestParam(required = false) Boolean mine) {
         ArticleQuery query = new ArticleQuery();
         query.setPageNum(pageNum);
@@ -58,6 +59,7 @@ public class WikiArticleController {
         query.setCategoryId(categoryId);
         query.setKeyword(keyword);
         query.setOrder(order);
+        query.setStatus(status);
         query.setMine(mine);
         return R.ok(toVO(articleApplicationService.page(query, LoginHelper.getUserId(), isAdmin())));
     }
