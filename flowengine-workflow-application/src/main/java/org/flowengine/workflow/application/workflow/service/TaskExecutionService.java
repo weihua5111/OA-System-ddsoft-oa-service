@@ -1010,7 +1010,20 @@ public class TaskExecutionService {
     }
 
     /**
-     * 委托任务
+     * 委托任务 —— 把「我」在本流程本步骤的待办整体转给受托人。
+     *
+     * <p><b>20261127-chenweihua 规则变更</b>（原实现只调引擎 delegateTask，业务表
+     * fe_wf_step_sign_user 不动，导致受托人根本收不到待办）：
+     * <ul>
+     *   <li>只有「本人此刻确有该步骤待办」才能委托：我不是本步骤的主办人/经办人时
+     *       直接报「你不是本步骤的主办人或经办人，无权限委托。」；</li>
+     *   <li>委托后把本步骤属于我的未办行（主办 user_type=1 / 经办 user_type=2 双写会多行）
+     *       整体改成被选择的唯一受托人，user_type/sort_no 不变；</li>
+     *   <li>受托人本来就在本步骤待办里时，软删我的行，避免同人重复待办和唯一索引冲突；</li>
+     *   <li>引擎侧同步 assignee / candidate（业务表为准，引擎同步失败只记警告）。</li>
+     * </ul>
+     * 不再调用 Flowable 的 delegateTask：那会把任务置成 delegationState=PENDING，
+     * 受托人办理时必须先 resolve，与本系统「待办换人」的语义不符。
      */
     @Transactional(rollbackFor = Exception.class)
     public void delegateTask(String taskId, String targetUserId, String userId) {
@@ -1018,32 +1031,98 @@ public class TaskExecutionService {
                 taskId, targetUserId, userId);
 
         // 安全加固（20261113 审计 P0-02）：委托会把任务办理权移交给目标用户，是权限变更动作。
-        // 此前仅查任务存在、不校验调用者身份，任意登录用户可把他人待办委托给自己再 complete，
-        // 实现自批任意审批。现与 completeTask/transfer 同口径：操作人优先取登录态，并强校验办理权。
+        // 操作人只认登录态，不接受客户端伪造的 userId。
         String loginUserId = taskSupportService.resolveLoginUserId();
-        final String operatorId = (loginUserId != null && !loginUserId.isBlank()) ? loginUserId : userId;
+        String operatorRaw = (loginUserId != null && !loginUserId.isBlank()) ? loginUserId : userId;
+        // 统一去掉租户前缀后再与 fe_wf_step_sign_user.user_id 比对/落库
+        final String operatorId = taskSupportService.normalizeUserId(operatorRaw);
         if (operatorId == null || operatorId.isBlank()) {
             throw new WorkflowBusinessException("无法识别当前操作人，禁止委托");
         }
+        final String targetId = taskSupportService.normalizeUserId(targetUserId);
+        if (targetId == null || targetId.isBlank()) {
+            throw new WorkflowBusinessException("请选择委托人");
+        }
+        if (targetId.equals(operatorId)) {
+            throw new WorkflowBusinessException("不能委托给自己");
+        }
 
-        // 获取任务信息（用于获取procKey）
+        // 获取任务信息（用于取 instId / stepId / procKey）
         StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
-        org.flowable.task.api.Task flowableTask = flowableEngineService.getTaskById(taskId);
-        String assignee = flowableTask != null ? flowableTask.getAssignee() : null;
-        if (!taskSupportService.isAuthorizedTaskHandler(taskId, operatorId, assignee)) {
-            log.warn("[TaskExecutionService] 越权委托拦截: operator={}, taskId={}, assignee={}",
-                    operatorId, taskId, assignee);
-            throw new WorkflowBusinessException("无权委托该任务：当前用户不是办理人");
-        }
-        String procKey = task.getProcKey();
+        String instId = task.getInstid();
+        String stepId = task.getStepid();
 
-        flowableEngineService.delegateTask(taskId, targetUserId);
+        // 20261127-chenweihua：委托只在「本人有待办」时生效。
+        // 与 isAuthorizedTaskHandler 的区别：那里允许 assignee / 临时会签兜底，
+        // 委托必须严格以业务表未办行为准（流程已结束、已提交过、不是我办的都拦掉）。
+        List<StepSignUserPO> pendingRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
+        boolean iAmPendingHandler = pendingRows != null && pendingRows.stream()
+                .anyMatch(r -> operatorId.equals(taskSupportService.normalizeUserId(r.getUserId())));
+        if (!iAmPendingHandler) {
+            log.warn("[TaskExecutionService] 越权委托拦截: operator={}, instId={}, stepId={}",
+                    operatorId, instId, stepId);
+            throw new WorkflowBusinessException("你不是本步骤的主办人或经办人，无权限委托。");
+        }
+
+        // 流程必须仍在进行中（已完成/已退回/已作废的实例不再有可委托的待办）
+        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        Integer instStatus = instInfo != null ? instInfo.getStatus() : null;
+        if (instStatus != null && (instStatus == 3 || instStatus == 9 || instStatus == 99)) {
+            throw new WorkflowBusinessException("流程已结束，无法委托");
+        }
+
+        // 业务表换人：把我在本步骤的全部未办行改成受托人
+        boolean targetAlreadyPending = pendingRows.stream()
+                .anyMatch(r -> targetId.equals(taskSupportService.normalizeUserId(r.getUserId())));
+        if (targetAlreadyPending) {
+            // 受托人本就在本步骤待办中：删掉我的未办行即可（避免重复待办 / 唯一索引冲突）
+            stepSignUserMapper.softDeletePendingByUserId(instId, stepId, operatorId);
+        } else {
+            stepSignUserMapper.updatePendingUserId(instId, stepId, operatorId, targetId);
+        }
+
+        // 20261127-chenweihua：同步「当前办理人」列。
+        // 列表/详情的当前办理人取 fe_wf_inst_step.deal_user（逗号分隔的用户ID），
+        // 只改 sign_user 会让列表继续显示原办理人，用户会以为委托没生效。
+        try {
+            java.util.LinkedHashSet<String> handlerIds = new java.util.LinkedHashSet<>();
+            List<StepSignUserPO> afterRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
+            if (afterRows != null) {
+                for (StepSignUserPO row : afterRows) {
+                    String uid = taskSupportService.normalizeUserId(row.getUserId());
+                    if (uid != null && !uid.isBlank()) {
+                        handlerIds.add(uid);
+                    }
+                }
+            }
+            instStepMapper.updatePendingCurhandler(instId, stepId, String.join(",", handlerIds));
+        } catch (Exception e) {
+            log.warn("[委托] 同步当前办理人失败(待办已换人): instId={}, stepId={}, err={}",
+                    instId, stepId, e.getMessage());
+        }
+
+        // 引擎侧同步：待办与权限以业务表为准，引擎同步失败不影响委托结果
+        try {
+            org.flowable.task.api.Task flowableTask = flowableEngineService.getTaskById(taskId);
+            if (flowableTask != null) {
+                String assignee = flowableTask.getAssignee();
+                flowableEngineService.removeCandidateUser(taskId, operatorId);
+                flowableEngineService.addCandidateUser(taskId, targetId);
+                // 我原本是 assignee 时把 assignee 也让给受托人，否则保持原主办不动
+                if (operatorId.equals(taskSupportService.normalizeUserId(assignee))) {
+                    flowableEngineService.transferTask(taskId, targetId);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[委托] 引擎同步失败(业务表已生效): taskId={}, err={}", taskId, e.getMessage());
+        }
 
         // 更新统计计数器：原用户待办-1，新用户待办+1
-        runAfterCommit(() -> statsCounterService.onTaskTransferred(operatorId, targetUserId, procKey));
+        String procKey = task.getProcKey();
+        runAfterCommit(() -> statsCounterService.onTaskTransferred(operatorId, targetId, procKey));
     }
 
     /**

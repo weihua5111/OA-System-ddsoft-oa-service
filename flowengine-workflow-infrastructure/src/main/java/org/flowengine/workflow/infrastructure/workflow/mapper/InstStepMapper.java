@@ -127,6 +127,21 @@ public interface InstStepMapper extends BaseMapper<InstStepPO> {
                        @Param("dealUser") String dealUser);
 
     /**
+     * 20261127-chenweihua（委托功能）：更新「当前办理人」。
+     *
+     * <p>流程列表/详情的「当前办理人」列取的是 {@code fe_wf_inst_step.deal_user}
+     * （见 selectCurrentStepsByInstIds 的 curhandler），委托只改 fe_wf_step_sign_user
+     * 时这一列会继续显示原办理人，前端看列表就会以为委托没生效，因此必须同步。
+     * deal_user 存的是逗号分隔的用户ID，口径与 SubmitPostProcessService#buildCurhandler 一致。
+     */
+    @Update("UPDATE fe_wf_inst_step SET deal_user = #{dealUser} " +
+            "WHERE inst_id = #{instId} AND step_id = #{stepId} AND deal_time IS NULL " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    int updatePendingCurhandler(@Param("instId") String instId,
+                                @Param("stepId") String stepId,
+                                @Param("dealUser") String dealUser);
+
+    /**
      * 20260731-新增：批量同步 Flowable 历史任务到 inst_step（按实例）
      * 用于 detail 加载时回填"走过哪些步骤"——fe_wf_inst_step 表历史可能漏写。
      */

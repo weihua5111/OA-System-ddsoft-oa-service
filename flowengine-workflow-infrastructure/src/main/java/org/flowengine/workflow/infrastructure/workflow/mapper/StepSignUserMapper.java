@@ -254,6 +254,35 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     int softDeletePendingByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
 
     /**
+     * 20261127-chenweihua（委托功能）：把「我」在该步骤的未办待办行整体改成受托人。
+     *
+     * <p>用户要求：委托后「本流程本步骤我（主办或经办）改为被选择的唯一委托人」，
+     * 即不是 Flowable 的 delegate（会留 delegationState=PENDING，办理端必须 resolve），
+     * 而是把待办归属直接换人。主办/经办双写会产生两行，这里一次全改，user_type/sort_no 保持不变。
+     *
+     * <p>前提：调用方已确认受托人在该步骤没有未办行（否则会撞部分唯一索引
+     * uk_sign_inst_step_user_type），有冲突时走 {@link #softDeletePendingByUserId}。
+     */
+    @Update("UPDATE fe_wf_step_sign_user SET user_id = #{targetUserId} " +
+            "WHERE inst_id = #{instId} AND step_id = #{stepId} AND user_id = #{sourceUserId} " +
+            "AND deal_status = 0 AND (del_flag = 0 OR del_flag IS NULL)")
+    int updatePendingUserId(@Param("instId") String instId,
+                            @Param("stepId") String stepId,
+                            @Param("sourceUserId") String sourceUserId,
+                            @Param("targetUserId") String targetUserId);
+
+    /**
+     * 20261127-chenweihua（委托功能）：受托人本来就是该步骤的未办办理人时，
+     * 直接软删「我」的未办行即可（受托人已有待办，再改一行会造成同人重复待办/唯一索引冲突）。
+     */
+    @Update("UPDATE fe_wf_step_sign_user SET del_flag = 1 " +
+            "WHERE inst_id = #{instId} AND step_id = #{stepId} AND user_id = #{userId} " +
+            "AND deal_status = 0 AND (del_flag = 0 OR del_flag IS NULL)")
+    int softDeletePendingByUserId(@Param("instId") String instId,
+                                  @Param("stepId") String stepId,
+                                  @Param("userId") String userId);
+
+    /**
      * 20261015-chenweihua：待办插入，遇并发重复直接跳过而不抛异常。
      * <p>为什么需要它：fe_wf_step_sign_user 上有部分唯一索引
      * uk_sign_inst_step_user_type (inst_id, step_id, user_id, user_type) WHERE del_flag = 0，

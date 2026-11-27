@@ -262,7 +262,12 @@ public class TaskSupportService {
         return null;
     }
 
-    private static String normalizeUserId(String userId) {
+    /**
+     * 用户ID归一化：去掉租户前缀（形如 {@code 123:456} → {@code 456}）。
+     * 20261127-chenweihua：由 private 放宽到包内可见——委托（TaskExecutionService#delegateTask）
+     * 需要用同一口径比对登录态与 fe_wf_step_sign_user.user_id，避免两套归一化规则导致误判。
+     */
+    static String normalizeUserId(String userId) {
         if (userId == null || userId.isBlank()) {
             return userId;
         }
