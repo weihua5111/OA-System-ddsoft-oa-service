@@ -884,6 +884,17 @@ public class ProcessInstanceConfigService {
         normalizeSharedFormIds(result, ownerStepId);
         promoteDefaultFormItem(result);
         validateFormIdVersionPair(result, ownerStepId);
+        // 20261127-chenweihua：回填「这份配置归属的步骤」。
+        // 物理业务表（fe_frm_*）的数据行按 (inst_id, step_id) 唯一：详情页读表单数据时
+        // 必须用与写入时完全相同的 step_id，否则读不到行——表现为「暂存提示成功、
+        // 刷新后表单一片空白」。前端 FormBody 一直按 formConfig.currentStepId 取数，
+        // 注释也声称这里会回填，但此前从未写入，于是读请求的 stepId 恒为空，
+        // 后端 FormDataSaveService.loadFormData 直接拒绝（不 fallback 到 legacy）。
+        // ownerStepId 就是本次实际取配置的步骤（用户点击的步骤 / 当前办理步骤），
+        // 与保存时 detail.vue 用的 currentStepId 同源；库里若残留同名字段一并覆盖为权威值。
+        if (ownerStepId != null) {
+            result.put("currentStepId", ownerStepId);
+        }
         return result;
     }
 
