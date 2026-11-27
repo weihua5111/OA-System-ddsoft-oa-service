@@ -45,6 +45,16 @@ public class SlowLogController {
 
     private static final DateTimeFormatter DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /** 客户端超时上报去重窗口：同用户 + 同接口 + 同事件，窗口内只落一条 */
+    private static final long TIMEOUT_DEDUP_WINDOW_MS = 60_000L;
+
+    /** 去重表条目上限：超过后先清过期项，避免故障期无限增长 */
+    private static final int TIMEOUT_DEDUP_MAX_ENTRIES = 5000;
+
+    /** key = 用户|接口|事件，value = 上次落库时间戳（毫秒） */
+    private final java.util.concurrent.ConcurrentHashMap<String, Long> timeoutReportSeen =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     private final SlowLogQueryService queryService;
     private final SlowLogWriter slowLogWriter;
     private final SlowLogProperties properties;
@@ -96,7 +106,8 @@ public class SlowLogController {
     /**
      * 浏览器超时上报（前端旁路调用，不走 axios 拦截器）。
      *
-     * <p>全局提示做了节流，一轮故障只弹一条；这里按请求逐条落库，不做耗时二次过滤。
+     * <p>全局提示做了节流，一轮故障只弹一条；落库侧再做一次 60 秒同接口去重
+     * （见 {@link #isDuplicateTimeoutReport}），避免一次后端重启把同一接口刷成几百条。
      * 记录与后端慢请求共用 trace_id：请求真的到了后端时，两边能用同一个 ID 对上；
      * 请求卡在浏览器排队或压根没发出时，这条记录本身就是唯一证据。
      */
@@ -112,7 +123,19 @@ public class SlowLogController {
             body.setTraceId(java.util.UUID.randomUUID().toString().replace("-", ""));
         }
 
-        SlowLogRecord record = SlowLogBuilder.fromClientTimeout(body, currentUserId(), currentUsername(),
+        Long userId = currentUserId();
+        // 20261128-chenweihua：同一「用户 + 接口 + 事件」在 60 秒内只落一条。
+        // 后端重启/断网期间，浏览器会把同一条 30s 超时对同一接口反复上报，
+        // 实测 7 天 8516 条记录里绝大多数是同接口重复（单小时最多 712 条），
+        // 它们不带来任何新信息，只会把真实慢接口挤出列表首页。
+        // 去重只影响落库，日志仍然逐条打，排查时在服务端日志里能看全。
+        if (isDuplicateTimeoutReport(userId, body)) {
+            log.info("[客户端证据] 重复上报已合并（60s 内同用户同接口同事件）traceId={} 接口={} 事件={}",
+                    body.getTraceId(), body.getUri(), body.getEventType());
+            return R.ok(false);
+        }
+
+        SlowLogRecord record = SlowLogBuilder.fromClientTimeout(body, userId, currentUsername(),
                 resolveClientIp(request));
         slowLogWriter.enqueue(record);
         log.warn("[客户端证据] {} {} {} 等待 {}ms（事件等待 {}ms，配置超时 {}ms）traceId={} 页面={} 原因：{}",
@@ -120,6 +143,24 @@ public class SlowLogController {
                 record.getHttpMethod(), record.getUri(), record.getTotalMs(), body.getWaitedMs(),
                 body.getTimeoutMs(), record.getTraceId(), record.getSlowestMapper(), record.getRootCause());
         return R.ok(true);
+    }
+
+    /**
+     * 超时上报去重判定。
+     *
+     * <p>20261128-chenweihua：用「上次上报时间」的并发 Map 做 60 秒窗口，
+     * 不引入缓存组件也不占内存：条目只在真实上报时增长，超过上限时顺手清一遍过期项。
+     */
+    private boolean isDuplicateTimeoutReport(Long userId, ClientTimeoutReport body) {
+        long now = System.currentTimeMillis();
+        String key = userId + "|" + body.getUri() + "|"
+                + (body.getEventType() == null ? "TIMEOUT" : body.getEventType());
+        if (timeoutReportSeen.size() > TIMEOUT_DEDUP_MAX_ENTRIES) {
+            // 故障期条目会短时膨胀，这里只做过期清理，不做全量重建，避免把正在生效的窗口丢掉
+            timeoutReportSeen.entrySet().removeIf(entry -> now - entry.getValue() > TIMEOUT_DEDUP_WINDOW_MS);
+        }
+        Long last = timeoutReportSeen.put(key, now);
+        return last != null && now - last < TIMEOUT_DEDUP_WINDOW_MS;
     }
 
     // ==================== 页面级耗时（20261118-chenweihua） ====================
