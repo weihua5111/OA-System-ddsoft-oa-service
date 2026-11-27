@@ -7,6 +7,7 @@ import org.flowengine.workflow.domain.gateway.SysUserProfileGateway;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -147,7 +148,8 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
             // 优先用 user_id 查
             if (numericId != null) {
                 String nick = querySingleString(
-                        "SELECT nick_name FROM sys_user WHERE user_id = ? AND del_flag = 0", numericId);
+                        "SELECT nick_name FROM sys_user WHERE user_id = ? "
+                                + "AND (del_flag = '0' OR del_flag IS NULL)", numericId);
                 if (nick != null) {
                     return nick;
                 }
@@ -155,7 +157,8 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
             // 再用 user_name 查（兼容 userId 实际是 loginName 的场景）。
             // 注意这里用原始入参 userId，不剥前缀 —— 与原实现一致。
             return querySingleString(
-                    "SELECT nick_name FROM sys_user WHERE user_name = ? AND del_flag = 0", userId);
+                    "SELECT nick_name FROM sys_user WHERE user_name = ? "
+                            + "AND (del_flag = '0' OR del_flag IS NULL)", userId);
         } catch (Exception e) {
             log.warn("[SysUserProfileGateway] findNickName 查询失败: userId={}, err={}", userId, e.getMessage());
             return null;
@@ -201,21 +204,31 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
         // 拼进 IN 列表会让 PostgreSQL 直接抛 invalid input syntax，把整批 500 条一起带崩。
         // 这类值本来也命中不了 user_id 列（原实现同样查不到），提前过滤掉只是把
         // 「整批失败」收敛成「该 key 缺失」，调用方按原口径兜底，行为等价。
-        List<String> numericKeys = distinct.stream()
-                .filter(SysUserProfileGatewayAdapter::isNumeric)
-                .collect(Collectors.toList());
-        if (numericKeys.isEmpty()) {
+        // 20261127-chenweihua：必须转成 Long 再下发参数。原来把 String 直接塞进 IN (?,?)，
+        // pgjdbc 按 varchar 传参，而 PostgreSQL 没有 bigint = varchar 的隐式转换，整句报
+        // "operator does not exist: bigint = character varying"（bad SQL grammar，位置 IN 列表），
+        // 异常被下面的 catch 吞成一条 WARN，结果是查名永远为空、调用方兜底成原始 ID，
+        // 「当前办理人」列于是显示 1、2124125530114437121 这种数字串（实测复现）。
+        List<Long> numericIds = new ArrayList<>(distinct.size());
+        for (String key : distinct) {
+            Long userId = parseUserId(key);
+            if (userId != null) {
+                numericIds.add(userId);
+            }
+        }
+        if (numericIds.isEmpty()) {
             return result;
         }
         // 20261015-P1-7b：批量补姓名。只查 nick_name / user_name 两列，
         // 与 findRealName 的回落口径保持一致（nick_name 为空回落 user_name）。
-        for (int from = 0; from < numericKeys.size(); from += IN_BATCH_SIZE) {
-            int to = Math.min(from + IN_BATCH_SIZE, numericKeys.size());
-            List<String> part = numericKeys.subList(from, to);
+        for (int from = 0; from < numericIds.size(); from += IN_BATCH_SIZE) {
+            int to = Math.min(from + IN_BATCH_SIZE, numericIds.size());
+            List<Long> part = numericIds.subList(from, to);
             try {
                 List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                         "SELECT user_id, nick_name, user_name FROM sys_user " +
-                                "WHERE user_id IN (" + placeholders(part.size()) + ") AND del_flag = 0",
+                                "WHERE user_id IN (" + placeholders(part.size()) + ") " +
+                                "AND (del_flag = '0' OR del_flag IS NULL)",
                         part.toArray());
                 for (Map<String, Object> row : rows) {
                     String key = strVal(row.get("user_id"));
@@ -256,6 +269,25 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
             sb.append('?');
         }
         return sb.toString();
+    }
+
+    /**
+     * 数值形态的 user_id 入参转成 bigint 主键值；非数值或超出 bigint 范围返回 {@code null}。
+     *
+     * <p>20261127-chenweihua：返回值用于 JDBC 参数绑定，必须是数值类型。
+     * 传 String 会让 pgjdbc 按 varchar 下发，PostgreSQL 没有 bigint = varchar 的隐式转换，
+     * {@code WHERE user_id IN (?,?)} 直接报 operator does not exist，整批查名失败。</p>
+     */
+    private static Long parseUserId(String value) {
+        if (!isNumeric(value)) {
+            return null;
+        }
+        try {
+            return Long.valueOf(value);
+        } catch (NumberFormatException e) {
+            // 形如 "99999999999999999999" 超出 bigint 范围：库里不可能存在，按缺失处理
+            return null;
+        }
     }
 
     /**
