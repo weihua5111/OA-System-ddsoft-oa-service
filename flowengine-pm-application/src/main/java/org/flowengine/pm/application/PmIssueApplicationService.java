@@ -8,6 +8,8 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
+import org.flowengine.pm.application.support.PmBizSeqAllocator;
+import org.flowengine.pm.application.support.PmRecycleRecorder;
 import org.flowengine.pm.application.support.PmNoticeSender;
 import org.flowengine.pm.application.support.PmPermissionChecker;
 import org.flowengine.pm.domain.model.entity.PmIssue;
@@ -40,7 +42,9 @@ public class PmIssueApplicationService {
     private final PmIssueRepository issueRepository;
     private final PmPermissionChecker permission;
     private final PmActivityRecorder activityRecorder;
+    private final PmRecycleRecorder recycleRecorder;
     private final PmNoticeSender noticeSender;
+    private final PmBizSeqAllocator bizSeq;
 
     public IPage<PmIssue> page(Integer pageNum, Integer pageSize, Long projectId, String status, String priority) {
         if (projectId == null) {
@@ -96,9 +100,7 @@ public class PmIssueApplicationService {
         if (!STATUSES.contains(status)) {
             throw new ServiceException("问题状态只能是 open/in_progress/resolved/closed");
         }
-        LambdaQueryWrapper<PmIssue> cw = new LambdaQueryWrapper<>();
-        cw.eq(PmIssue::getProjectId, entity.getProjectId());
-        entity.setIssueCode("I-" + (issueRepository.selectCount(cw) + 1));
+        entity.setIssueCode(bizSeq.nextCode(entity.getProjectId(), PmBizSeqAllocator.Kind.ISSUE));
         entity.setIssueType(issueType);
         entity.setPriority(priority);
         entity.setStatus(status);
@@ -230,6 +232,8 @@ public class PmIssueApplicationService {
         }
         issueRepository.deleteByIds(ids);
         for (PmIssue issue : issues) {
+            recycleRecorder.record(issue.getProjectId(), "issue", issue.getId(), issue.getTitle(),
+                    Map.of("pm_issue", List.of(issue.getId())));
             activityRecorder.record(issue.getProjectId(), "issue", issue.getId(), "delete", null);
         }
     }

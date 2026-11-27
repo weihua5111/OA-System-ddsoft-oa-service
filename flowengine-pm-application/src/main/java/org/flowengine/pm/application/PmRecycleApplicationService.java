@@ -73,6 +73,9 @@ public class PmRecycleApplicationService {
     public Map<String, Object> restore(Long id) {
         PmRecycle batch = requireBatch(id);
         requireManage(batch.getProjectId());
+        if ("project".equals(batch.getTargetType())) {
+            requireProjectCodeFree(batch.getTargetId());
+        }
         Map<String, List<Long>> cascade = parseCascade(batch.getCascadeJson());
         int rows = 0;
         for (Map.Entry<String, List<Long>> e : cascade.entrySet()) {
@@ -115,10 +118,37 @@ public class PmRecycleApplicationService {
             }
             if ("project".equals(batch.getTargetType())) {
                 recycleRepository.purgeRows("pm_project", List.of(batch.getTargetId()));
+                // 活动流/每日快照无 del_flag，物理清理阶段按项目整体清除
+                recycleRepository.purgeByProject("pm_activity", batch.getTargetId());
+                recycleRepository.purgeByProject("pm_daily_snapshot", batch.getTargetId());
             }
             activityRecorder.record(batch.getProjectId(), batch.getTargetType(), batch.getTargetId(), "purge", null);
         }
         recycleRepository.deleteByIds(ids);
+    }
+
+    /** 恢复前检查编号占用：项目编号/项目键为业务唯一标识，与在用项目冲突时拒绝恢复而非静默重号 */
+    private void requireProjectCodeFree(Long projectId) {
+        PmProject deleted = projectRepository.selectByIdIncludeDeleted(projectId);
+        if (deleted == null) {
+            throw new ServiceException("待恢复项目已不存在，请刷新回收站");
+        }
+        if (deleted.getProjectCode() != null) {
+            LambdaQueryWrapper<PmProject> cw = new LambdaQueryWrapper<>();
+            cw.eq(PmProject::getProjectCode, deleted.getProjectCode());
+            PmProject live = projectRepository.selectList(cw).stream().findFirst().orElse(null);
+            if (live != null) {
+                throw new ServiceException("存在同编号的在用项目「" + live.getName() + "」（" + deleted.getProjectCode() + "），请先处理后再恢复", 409);
+            }
+        }
+        if (deleted.getProjectKey() != null) {
+            LambdaQueryWrapper<PmProject> kw = new LambdaQueryWrapper<>();
+            kw.eq(PmProject::getProjectKey, deleted.getProjectKey());
+            PmProject live = projectRepository.selectList(kw).stream().findFirst().orElse(null);
+            if (live != null) {
+                throw new ServiceException("项目键 " + deleted.getProjectKey() + " 已被在用项目「" + live.getName() + "」占用，请先处理后再恢复", 409);
+            }
+        }
     }
 
     private PmRecycle requireBatch(Long id) {

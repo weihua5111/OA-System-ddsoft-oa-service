@@ -30,6 +30,9 @@ public interface PmProjectRepository {
     /** 回收站鉴权用：含已逻辑删项目（项目批次删除后成员同批被删，常规查询无法判负责人） */
     PmProject selectByIdIncludeDeleted(Long id);
 
+    /** 同编号前缀的项目（含已删行）：编号分配取历史最大值，删除不回收单号 */
+    List<PmProject> selectByCodePrefixIncludeDeleted(String prefix);
+
     /** 回收站列表用：我负责的项目（含已逻辑删），仅取鉴权/展示所需轻量列 */
     List<PmProject> selectByManagerIdIncludeDeleted(Long managerId);
 }

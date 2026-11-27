@@ -8,6 +8,7 @@ import org.flowengine.pm.domain.model.entity.PmTask;
 import org.flowengine.pm.domain.repository.PmIssueRepository;
 import org.flowengine.pm.domain.repository.PmRiskRepository;
 import org.flowengine.pm.domain.repository.PmTaskRepository;
+import org.flowengine.pm.application.support.PmBizSeqAllocator;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -53,9 +54,17 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
     private PmIssueRepository issueRepository;
     @Mock
     private PmTaskRepository taskRepository;
+    @Mock
+    private PmBizSeqAllocator bizSeq;
 
     @InjectMocks
     private PmRiskApplicationService service;
+
+    @org.junit.jupiter.api.BeforeEach
+    void stubCodes() {
+        when(bizSeq.nextCode(PROJECT_ID, PmBizSeqAllocator.Kind.RISK)).thenReturn("R-001");
+        when(bizSeq.nextCode(PROJECT_ID, PmBizSeqAllocator.Kind.ISSUE)).thenReturn("I-001");
+    }
 
     private void stubProject(String configJson) {
         PmProject p = project("active");
@@ -98,7 +107,6 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
     void insert_scoreComputedByMatrixIgnoringManualInput() {
         stubProject(BASE_CONFIG_JSON);
         stubResponseTask();
-        when(riskRepository.selectCount(any())).thenReturn(0L);
         when(riskRepository.insert(any(PmRisk.class))).thenAnswer(inv -> {
             inv.getArgument(0, PmRisk.class).setId(RISK_ID);
             return 1;
@@ -114,7 +122,7 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
 
         assertEquals(15, entity.getScore());
         assertEquals("red", entity.getLevel());
-        assertEquals("R-1", entity.getRiskCode());
+        assertEquals("R-001", entity.getRiskCode());
         assertEquals("open", entity.getStatus());
         assertNull(entity.getIssueId(), "issueId 只由 to-issue 回填");
         // 缺省责任人 = 当前登录人
@@ -135,7 +143,6 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void insert_yellowAt8NeedsNoResponseTask() {
         stubProject(BASE_CONFIG_JSON);
-        when(riskRepository.selectCount(any())).thenReturn(0L);
         PmRisk entity = cmd(2, 4);
 
         service.insert(entity);
@@ -147,7 +154,6 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void insert_greenBelow8() {
         stubProject(BASE_CONFIG_JSON);
-        when(riskRepository.selectCount(any())).thenReturn(0L);
         PmRisk entity = cmd(2, 3);
 
         service.insert(entity);
@@ -161,7 +167,6 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
         // 项目配置 red=10：2×5=10 默认口径是黄，按配置应为红
         stubProject(configWith("\"riskThresholds\":{\"red\":10,\"yellow\":5}"));
         stubResponseTask();
-        when(riskRepository.selectCount(any())).thenReturn(0L);
         PmRisk entity = cmd(2, 5);
         entity.setResponseTaskId(TASK_ID);
 
@@ -222,7 +227,6 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void insert_assignToOtherSendsNotice() {
         stubProject(BASE_CONFIG_JSON);
-        when(riskRepository.selectCount(any())).thenReturn(0L);
         when(riskRepository.insert(any(PmRisk.class))).thenAnswer(inv -> {
             inv.getArgument(0, PmRisk.class).setId(RISK_ID);
             return 1;
@@ -317,7 +321,6 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
         PmRisk risk = existing(5, 3, "red");
         risk.setDescription("长".repeat(150));
         when(riskRepository.selectById(RISK_ID)).thenReturn(risk);
-        when(issueRepository.selectCount(any())).thenReturn(0L);
         when(issueRepository.insert(any(PmIssue.class))).thenAnswer(inv -> {
             inv.getArgument(0, PmIssue.class).setId(ISSUE_ID);
             return 1;
@@ -331,7 +334,7 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
         verify(issueRepository).insert(issue.capture());
         assertEquals(100, issue.getValue().getTitle().length());
         assertEquals("P0", issue.getValue().getPriority());
-        assertEquals("I-1", issue.getValue().getIssueCode());
+        assertEquals("I-001", issue.getValue().getIssueCode());
         assertEquals(RISK_ID, issue.getValue().getRiskId());
         assertEquals("open", issue.getValue().getStatus());
         assertEquals(2L, issue.getValue().getOwnerId());
@@ -347,7 +350,6 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
     void toIssue_yellowMapsToP1() {
         PmRisk risk = existing(2, 4, "yellow");
         when(riskRepository.selectById(RISK_ID)).thenReturn(risk);
-        when(issueRepository.selectCount(any())).thenReturn(0L);
         when(issueRepository.insert(any(PmIssue.class))).thenAnswer(inv -> {
             inv.getArgument(0, PmIssue.class).setId(ISSUE_ID);
             return 1;
@@ -375,7 +377,6 @@ class PmRiskApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void toIssue_versionConflictReturns409() {
         when(riskRepository.selectById(RISK_ID)).thenReturn(existing(2, 3, "green"));
-        when(issueRepository.selectCount(any())).thenReturn(0L);
         when(issueRepository.insert(any(PmIssue.class))).thenAnswer(inv -> {
             inv.getArgument(0, PmIssue.class).setId(ISSUE_ID);
             return 1;

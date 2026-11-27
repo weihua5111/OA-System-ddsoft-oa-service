@@ -5,6 +5,7 @@ import org.flowengine.pm.domain.model.entity.PmChange;
 import org.flowengine.pm.domain.model.entity.PmProject;
 import org.flowengine.pm.domain.repository.PmChangeRepository;
 import org.flowengine.pm.domain.repository.PmTaskRepository;
+import org.flowengine.pm.application.support.PmBizSeqAllocator;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,9 +48,16 @@ class PmChangeApplicationServiceTest extends PmApplicationTestSupport {
     private PmChangeRepository changeRepository;
     @Mock
     private PmTaskRepository taskRepository;
+    @Mock
+    private PmBizSeqAllocator bizSeq;
 
     @InjectMocks
     private PmChangeApplicationService service;
+
+    @org.junit.jupiter.api.BeforeEach
+    void stubCodes() {
+        when(bizSeq.nextCode(PROJECT_ID, PmBizSeqAllocator.Kind.CHANGE)).thenReturn("C-001");
+    }
 
     /** 五项影响评估齐全的变更 */
     private static PmChange fullCmd() {
@@ -85,7 +93,6 @@ class PmChangeApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void insert_happyPendingWithCodeAndManagerNotice() {
         stubProjectManager(1L);
-        when(changeRepository.selectCount(any())).thenReturn(0L);
         when(changeRepository.insert(any(PmChange.class))).thenAnswer(inv -> {
             inv.getArgument(0, PmChange.class).setId(CHANGE_ID);
             return 1;
@@ -98,7 +105,7 @@ class PmChangeApplicationServiceTest extends PmApplicationTestSupport {
         Long id = service.insert(entity);
 
         assertEquals(CHANGE_ID, id);
-        assertEquals("C-1", entity.getChangeCode());
+        assertEquals("C-001", entity.getChangeCode());
         assertEquals("pending", entity.getStatus());
         assertNull(entity.getDecidedId());
         assertNull(entity.getBaselineId());

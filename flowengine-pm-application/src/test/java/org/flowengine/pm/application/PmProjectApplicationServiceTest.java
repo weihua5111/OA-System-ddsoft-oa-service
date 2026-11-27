@@ -94,8 +94,12 @@ class PmProjectApplicationServiceTest extends PmApplicationTestSupport {
     void create_generatesStructuredCodeAndCopiesTemplate() {
         PmProjectType type = type();
         when(typeRepository.selectById(10L)).thenReturn(type);
-        // 第一次 count 编号流水=2，第二次 count key 流水=5
-        when(projectRepository.selectCount(any())).thenReturn(2L, 5L);
+        String year = String.valueOf(Year.now().getValue());
+        // 历史最大值：编号流水 2、项目键流水 5（含已删项目，删除不回收单号）
+        PmProject old = new PmProject();
+        old.setProjectCode("SW-" + year + "-0002");
+        old.setProjectKey("SW5");
+        when(projectRepository.selectByCodePrefixIncludeDeleted("SW")).thenReturn(java.util.List.of(old));
         when(projectRepository.insert(any(PmProject.class))).thenAnswer(inv -> {
             inv.getArgument(0, PmProject.class).setId(PROJECT_ID);
             return 1;
@@ -107,7 +111,6 @@ class PmProjectApplicationServiceTest extends PmApplicationTestSupport {
         Long id = service.create(cmd);
 
         assertEquals(PROJECT_ID, id);
-        String year = String.valueOf(Year.now().getValue());
         assertEquals("SW-" + year + "-0003", cmd.getProjectCode());
         assertEquals("SW6", cmd.getProjectKey());
         assertEquals("SW", cmd.getTypeCode());
@@ -130,7 +133,7 @@ class PmProjectApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void create_insertsOwnerMember() {
         when(typeRepository.selectById(10L)).thenReturn(type());
-        when(projectRepository.selectCount(any())).thenReturn(0L);
+        when(projectRepository.selectByCodePrefixIncludeDeleted("SW")).thenReturn(java.util.List.of());
         when(projectRepository.insert(any(PmProject.class))).thenAnswer(inv -> {
             inv.getArgument(0, PmProject.class).setId(PROJECT_ID);
             return 1;

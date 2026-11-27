@@ -54,7 +54,11 @@ public class PmTaskApplicationService {
     private final PmMilestoneRepository milestoneRepository;
     private final PmBaselineRepository baselineRepository;
     private final PmBaselineItemRepository baselineItemRepository;
+    private final PmIterationRepository iterationRepository;
     private final PmCalendarRepository calendarRepository;
+    private final PmCommentRepository commentRepository;
+    private final PmAttachmentRepository attachmentRepository;
+    private final PmWorklogRepository worklogRepository;
     private final PmActivityRepository activityRepository;
     private final PmRecycleRepository recycleRepository;
     private final PmPermissionChecker permission;
@@ -111,6 +115,7 @@ public class PmTaskApplicationService {
         LambdaQueryWrapper<PmTask> w = new LambdaQueryWrapper<>();
         w.eq(PmTask::getProjectId, projectId);
         w.eq(iterationId != null, PmTask::getIterationId, iterationId);
+        applySecurityFilter(w, projectId);
         w.orderByAsc(PmTask::getRank);
         List<PmTask> tasks = taskRepository.selectList(w);
         ProgressRollup.Rollup rollup = progressRollup.rollup(tasks);
@@ -216,6 +221,19 @@ public class PmTaskApplicationService {
             throw new ServiceException("任务不存在或已被删除");
         }
         return t;
+    }
+
+    private void updateTaskOrConflict(PmTask patch, Integer version) {
+        if (taskRepository.updateWithVersion(patch, version) == 0) {
+            throw new ServiceException("任务已被其他人修改，请刷新后重试", 409);
+        }
+    }
+
+    private void requireIterationInProject(Long iterationId, Long projectId) {
+        PmIteration it = iterationRepository.selectById(iterationId);
+        if (it == null || !projectId.equals(it.getProjectId())) {
+            throw new ServiceException("迭代不存在或不属于该项目");
+        }
     }
 
     // ===================== 写入 =====================
@@ -549,16 +567,40 @@ public class PmTaskApplicationService {
             LambdaQueryWrapper<PmTaskUser> uw = new LambdaQueryWrapper<>();
             uw.in(PmTaskUser::getTaskId, subtree);
             List<Long> userIds = taskUserRepository.selectList(uw).stream().map(PmTaskUser::getId).toList();
+            // 任务下的评论/附件/工时随任务同批进回收站，恢复任务时一并还原
+            LambdaQueryWrapper<PmComment> cw = new LambdaQueryWrapper<>();
+            cw.eq(PmComment::getProjectId, t.getProjectId())
+              .eq(PmComment::getTargetType, "task")
+              .in(PmComment::getTargetId, subtree);
+            List<Long> commentIds = commentRepository.selectList(cw).stream().map(PmComment::getId).toList();
+            LambdaQueryWrapper<PmAttachment> aw = new LambdaQueryWrapper<>();
+            aw.eq(PmAttachment::getProjectId, t.getProjectId())
+              .eq(PmAttachment::getTargetType, "task")
+              .in(PmAttachment::getTargetId, subtree);
+            List<Long> attachmentIds = attachmentRepository.selectList(aw).stream().map(PmAttachment::getId).toList();
+            LambdaQueryWrapper<PmWorklog> ww = new LambdaQueryWrapper<>();
+            ww.in(PmWorklog::getTaskId, subtree);
+            List<Long> worklogIds = worklogRepository.selectList(ww).stream().map(PmWorklog::getId).toList();
             taskRepository.deleteByIds(subtree);
             depRepository.deleteByIds(depIds);
             taskUserRepository.deleteByIds(userIds);
+            commentRepository.deleteByIds(commentIds);
+            attachmentRepository.deleteByIds(attachmentIds);
+            worklogRepository.deleteByIds(worklogIds);
             PmRecycle r = new PmRecycle();
             r.setProjectId(t.getProjectId());
             r.setTargetType("task");
             r.setTargetId(id);
             r.setTargetName(t.getTitle());
             try {
-                r.setCascadeJson(MAPPER.writeValueAsString(Map.of("pm_task", subtree, "pm_task_dep", depIds, "pm_task_user", userIds)));
+                Map<String, List<Long>> cascade = new LinkedHashMap<>();
+                cascade.put("pm_task", subtree);
+                cascade.put("pm_task_dep", depIds);
+                cascade.put("pm_task_user", userIds);
+                cascade.put("pm_comment", commentIds);
+                cascade.put("pm_attachment", attachmentIds);
+                cascade.put("pm_worklog", worklogIds);
+                r.setCascadeJson(MAPPER.writeValueAsString(cascade));
             } catch (Exception e) {
                 log.error("[PmTask] 级联清单序列化失败", e);
             }
@@ -591,26 +633,33 @@ public class PmTaskApplicationService {
                 switch (action == null ? "" : action) {
                     case "status" -> transition(id, (String) payload.get("status"), null);
                     case "assignee" -> {
-                        PmTask at = requireTask(id);
-                        permission.require(at.getProjectId(), "task:assign");
+                        PmTask t = requireTask(id);
+                        permission.requireWritable(t.getProjectId());
+                        permission.require(t.getProjectId(), "task:assign");
                         PmTask patch = new PmTask();
                         patch.setId(id);
                         Long uid = Long.valueOf(String.valueOf(payload.get("assigneeId")));
                         patch.setAssigneeId(uid);
-                        PmTask t = requireTask(id);
                         patch.setAssigneeName(memberName(t.getProjectId(), uid));
                         patch.setUpdateBy(LoginHelper.getUserIdStr());
                         patch.setUpdateTime(LocalDateTime.now());
-                        taskRepository.updateWithVersion(patch, null);
+                        updateTaskOrConflict(patch, t.getVersion());
                     }
                     case "iteration" -> {
+                        PmTask t = requireTask(id);
+                        permission.requireWritable(t.getProjectId());
+                        permission.require(t.getProjectId(), "task:edit");
+                        Object it = payload.get("iterationId");
+                        Long iterationId = it == null ? null : Long.valueOf(String.valueOf(it));
+                        if (iterationId != null) {
+                            requireIterationInProject(iterationId, t.getProjectId());
+                        }
                         PmTask patch = new PmTask();
                         patch.setId(id);
-                        Object it = payload.get("iterationId");
-                        patch.setIterationId(it == null ? null : Long.valueOf(String.valueOf(it)));
+                        patch.setIterationId(iterationId);
                         patch.setUpdateBy(LoginHelper.getUserIdStr());
                         patch.setUpdateTime(LocalDateTime.now());
-                        taskRepository.updateWithVersion(patch, null);
+                        updateTaskOrConflict(patch, t.getVersion());
                     }
                     case "delete" -> delete(List.of(id));
                     default -> throw new ServiceException("未知批量操作：" + action);

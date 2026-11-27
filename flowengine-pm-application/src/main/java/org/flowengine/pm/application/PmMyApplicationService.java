@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -66,6 +67,11 @@ public class PmMyApplicationService {
             }
             filtered.add(t);
         }
+        // 工作队列口径：未完成在前，按计划结束日升序（无日期沉底），同日期新任务优先
+        filtered.sort(Comparator
+                .comparing((PmTask t) -> "done".equals(t.getStatusCategory()) || "closed".equals(t.getStatusCategory()))
+                .thenComparing(t -> t.getPlannedEnd() == null ? LocalDate.MAX : t.getPlannedEnd())
+                .thenComparing(PmTask::getCreateTime, Comparator.nullsLast(Comparator.reverseOrder())));
         int total = filtered.size();
         int from = Math.min((pn - 1) * ps, total);
         int to = Math.min(from + ps, total);

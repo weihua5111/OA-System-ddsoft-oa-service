@@ -8,6 +8,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
+import org.flowengine.pm.application.support.PmRecycleRecorder;
 import org.flowengine.pm.application.support.PmNoticeSender;
 import org.flowengine.pm.application.support.PmPermissionChecker;
 import org.flowengine.pm.domain.model.entity.PmDocDir;
@@ -60,6 +61,7 @@ public class PmDocApplicationService {
     private final PmMilestoneRepository milestoneRepository;
     private final PmPermissionChecker permission;
     private final PmActivityRecorder activityRecorder;
+    private final PmRecycleRecorder recycleRecorder;
     private final PmNoticeSender noticeSender;
 
     // ==================== 目录 ====================
@@ -441,11 +443,23 @@ public class PmDocApplicationService {
         documentRepository.deleteByIds(ids);
         LambdaQueryWrapper<PmDocVersion> vw = new LambdaQueryWrapper<>();
         vw.in(PmDocVersion::getDocumentId, ids);
-        List<Long> versionIds = docVersionRepository.selectList(vw).stream().map(PmDocVersion::getId).toList();
+        List<PmDocVersion> versions = docVersionRepository.selectList(vw);
+        List<Long> versionIds = versions.stream().map(PmDocVersion::getId).toList();
         if (!versionIds.isEmpty()) {
             docVersionRepository.deleteByIds(versionIds);
         }
+        Map<Long, List<Long>> versionsByDoc = versions.stream()
+                .collect(Collectors.groupingBy(PmDocVersion::getDocumentId,
+                        Collectors.mapping(PmDocVersion::getId, Collectors.toList())));
         for (PmDocument doc : docs) {
+            // 版本行与文档同批次，恢复时一并回 del_flag=0
+            Map<String, List<Long>> cascade = new LinkedHashMap<>();
+            cascade.put("pm_document", List.of(doc.getId()));
+            List<Long> docVersions = versionsByDoc.get(doc.getId());
+            if (docVersions != null && !docVersions.isEmpty()) {
+                cascade.put("pm_doc_version", docVersions);
+            }
+            recycleRecorder.record(doc.getProjectId(), "document", doc.getId(), doc.getName(), cascade);
             activityRecorder.record(doc.getProjectId(), "document", doc.getId(), "delete", null);
         }
     }

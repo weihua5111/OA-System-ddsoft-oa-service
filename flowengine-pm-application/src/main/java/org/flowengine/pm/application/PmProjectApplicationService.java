@@ -67,6 +67,8 @@ public class PmProjectApplicationService {
     private final PmRuleRepository ruleRepository;
     private final PmBaselineRepository baselineRepository;
     private final PmBaselineItemRepository baselineItemRepository;
+    private final PmStakeholderRepository stakeholderRepository;
+    private final PmNotificationRepository notificationRepository;
     private final PmActivityRepository activityRepository;
     private final PmRecycleRepository recycleRepository;
     private final PmPermissionChecker permission;
@@ -159,14 +161,15 @@ public class PmProjectApplicationService {
         PmConfigModel config = PmConfigs.parse(type.getConfigJson());
         String typeCode = type.getTypeCode();
         String year = String.valueOf(Year.now().getValue());
-        LambdaQueryWrapper<PmProject> cw = new LambdaQueryWrapper<>();
-        cw.likeRight(PmProject::getProjectCode, typeCode + "-" + year + "-");
-        long seq = projectRepository.selectCount(cw) + 1;
-        entity.setProjectCode(typeCode + "-" + year + "-" + String.format("%04d", seq));
-        LambdaQueryWrapper<PmProject> kw = new LambdaQueryWrapper<>();
-        kw.likeRight(PmProject::getProjectKey, typeCode);
-        long keySeq = projectRepository.selectCount(kw) + 1;
-        entity.setProjectKey(typeCode + keySeq);
+        String codePrefix = typeCode + "-" + year + "-";
+        long maxCode = 0;
+        long maxKey = 0;
+        for (PmProject old : projectRepository.selectByCodePrefixIncludeDeleted(typeCode)) {
+            maxCode = Math.max(maxCode, numericSuffix(old.getProjectCode(), codePrefix));
+            maxKey = Math.max(maxKey, numericSuffix(old.getProjectKey(), typeCode));
+        }
+        entity.setProjectCode(codePrefix + String.format("%04d", maxCode + 1));
+        entity.setProjectKey(typeCode + (maxKey + 1));
         entity.setTypeCode(typeCode);
         entity.setTemplateVersion(type.getVersion());
         // 建项拷贝实例化并锁定模板版本：类型升级只影响新项目
@@ -496,6 +499,8 @@ public class PmProjectApplicationService {
             cascade.put("pm_rule", collectIds(ruleRepository.selectByProjectId(id), PmRule::getId));
             cascade.put("pm_baseline", collectIds(baselineRepository.selectByProjectId(id), PmBaseline::getId));
             cascade.put("pm_baseline_item", collectIds(baselineItemRepository.selectByProjectId(id), PmBaselineItem::getId));
+            cascade.put("pm_stakeholder", collectIds(stakeholderRepository.selectByProjectId(id), PmStakeholder::getId));
+            cascade.put("pm_notification", collectIds(notificationRepository.selectByProjectId(id), PmNotification::getId));
             taskRepository.deleteByIds(taskIds);
             taskDepRepository.deleteByIds(cascade.get("pm_task_dep"));
             memberRepository.deleteByIds(cascade.get("pm_member"));
@@ -517,6 +522,8 @@ public class PmProjectApplicationService {
             ruleRepository.deleteByIds(cascade.get("pm_rule"));
             baselineRepository.deleteByIds(cascade.get("pm_baseline"));
             baselineItemRepository.deleteByIds(cascade.get("pm_baseline_item"));
+            stakeholderRepository.deleteByIds(cascade.get("pm_stakeholder"));
+            notificationRepository.deleteByIds(cascade.get("pm_notification"));
             projectRepository.deleteByIds(List.of(id));
 
             PmRecycle r = new PmRecycle();
@@ -536,6 +543,22 @@ public class PmProjectApplicationService {
             r.setCreateTime(LocalDateTime.now());
             recycleRepository.insert(r);
             activityRecorder.record(id, "project", id, "delete", null);
+        }
+    }
+
+    /** 编号尾部数字；非数字后缀按 0 处理，避免历史脏数据阻断分配 */
+    private static long numericSuffix(String code, String prefix) {
+        if (code == null || !code.startsWith(prefix)) {
+            return 0;
+        }
+        String tail = code.substring(prefix.length());
+        if (tail.isEmpty() || !tail.chars().allMatch(Character::isDigit)) {
+            return 0;
+        }
+        try {
+            return Long.parseLong(tail);
+        } catch (NumberFormatException e) {
+            return 0;
         }
     }
 

@@ -11,6 +11,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.excel.utils.ExcelUtil;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
+import org.flowengine.pm.application.support.PmBizSeqAllocator;
 import org.flowengine.pm.application.support.PmConfigs;
 import org.flowengine.pm.application.support.PmPermissionChecker;
 import org.flowengine.pm.domain.model.config.PmConfigModel;
@@ -73,6 +74,7 @@ public class PmIoApplicationService {
     private final PmWorklogRepository worklogRepository;
     private final PmPermissionChecker permission;
     private final PmActivityRecorder activityRecorder;
+    private final PmBizSeqAllocator bizSeq;
     private final WorkflowValidator workflowValidator = new WorkflowValidator();
     private final RiskMatrix riskMatrix = new RiskMatrix();
 
@@ -552,11 +554,9 @@ public class PmIoApplicationService {
     }
 
     private void insertRisk(Long projectId, PmConfigModel config, RiskPlan plan) {
-        LambdaQueryWrapper<PmRisk> cw = new LambdaQueryWrapper<>();
-        cw.eq(PmRisk::getProjectId, projectId);
         PmRisk risk = new PmRisk();
         risk.setProjectId(projectId);
-        risk.setRiskCode("R-" + (riskRepository.selectCount(cw) + 1));
+        risk.setRiskCode(bizSeq.nextCode(projectId, PmBizSeqAllocator.Kind.RISK));
         risk.setDescription(plan.row.getDescription().trim());
         risk.setCategory(trimToNull(plan.row.getCategory()));
         risk.setProbability(plan.probability);

@@ -8,6 +8,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
+import org.flowengine.pm.application.support.PmRecycleRecorder;
 import org.flowengine.pm.application.support.PmNoticeSender;
 import org.flowengine.pm.application.support.PmPermissionChecker;
 import org.flowengine.pm.domain.model.entity.PmMilestone;
@@ -36,6 +37,7 @@ public class PmMilestoneApplicationService {
     private final PmMilestoneRepository milestoneRepository;
     private final PmPermissionChecker permission;
     private final PmActivityRecorder activityRecorder;
+    private final PmRecycleRecorder recycleRecorder;
     private final PmNoticeSender noticeSender;
 
     public IPage<PmMilestone> page(Long projectId, Integer pageNum, Integer pageSize) {
@@ -142,6 +144,8 @@ public class PmMilestoneApplicationService {
         }
         milestoneRepository.deleteByIds(ids);
         for (PmMilestone m : milestones) {
+            recycleRecorder.record(m.getProjectId(), "milestone", m.getId(), m.getName(),
+                    Map.of("pm_milestone", List.of(m.getId())));
             activityRecorder.record(m.getProjectId(), "milestone", m.getId(), "delete", null);
         }
     }

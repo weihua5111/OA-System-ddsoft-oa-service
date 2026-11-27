@@ -8,6 +8,8 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
+import org.flowengine.pm.application.support.PmBizSeqAllocator;
+import org.flowengine.pm.application.support.PmRecycleRecorder;
 import org.flowengine.pm.application.support.PmConfigs;
 import org.flowengine.pm.application.support.PmNoticeSender;
 import org.flowengine.pm.application.support.PmPermissionChecker;
@@ -49,8 +51,10 @@ public class PmRiskApplicationService {
     private final PmTaskRepository taskRepository;
     private final PmPermissionChecker permission;
     private final PmActivityRecorder activityRecorder;
+    private final PmRecycleRecorder recycleRecorder;
     private final PmRuleEngine ruleEngine;
     private final PmNoticeSender noticeSender;
+    private final PmBizSeqAllocator bizSeq;
     private final RiskMatrix riskMatrix = new RiskMatrix();
 
     public IPage<PmRisk> page(Integer pageNum, Integer pageSize, Long projectId, String status, String level) {
@@ -107,9 +111,7 @@ public class PmRiskApplicationService {
         if (entity.getResponseTaskId() != null) {
             requireTaskInProject(entity.getResponseTaskId(), entity.getProjectId());
         }
-        LambdaQueryWrapper<PmRisk> cw = new LambdaQueryWrapper<>();
-        cw.eq(PmRisk::getProjectId, entity.getProjectId());
-        entity.setRiskCode("R-" + (riskRepository.selectCount(cw) + 1));
+        entity.setRiskCode(bizSeq.nextCode(entity.getProjectId(), PmBizSeqAllocator.Kind.RISK));
         entity.setScore(scored.score());
         entity.setLevel(scored.level());
         entity.setStatus(status);
@@ -215,11 +217,9 @@ public class PmRiskApplicationService {
             case "yellow" -> "P1";
             default -> "P2";
         };
-        LambdaQueryWrapper<PmIssue> iw = new LambdaQueryWrapper<>();
-        iw.eq(PmIssue::getProjectId, risk.getProjectId());
         PmIssue issue = new PmIssue();
         issue.setProjectId(risk.getProjectId());
-        issue.setIssueCode("I-" + (issueRepository.selectCount(iw) + 1));
+        issue.setIssueCode(bizSeq.nextCode(risk.getProjectId(), PmBizSeqAllocator.Kind.ISSUE));
         issue.setTitle(title);
         issue.setDescription(risk.getDescription());
         issue.setIssueType("general");
@@ -268,6 +268,8 @@ public class PmRiskApplicationService {
         }
         riskRepository.deleteByIds(ids);
         for (PmRisk risk : risks) {
+            recycleRecorder.record(risk.getProjectId(), "risk", risk.getId(), risk.getDescription(),
+                    Map.of("pm_risk", List.of(risk.getId())));
             activityRecorder.record(risk.getProjectId(), "risk", risk.getId(), "delete", null);
         }
     }

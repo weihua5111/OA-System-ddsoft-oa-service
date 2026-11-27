@@ -59,6 +59,9 @@ public class PmProject implements Serializable {
     private BigDecimal budgetTotal;
     private Long currentStageId;
     private Integer taskSeq;
+    private Integer riskSeq;
+    private Integer issueSeq;
+    private Integer changeSeq;
     private String reviewNote;
     private Integer version;
 

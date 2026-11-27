@@ -36,6 +36,9 @@ public interface PmRecycleRepository {
     /** 级联物理清理：DELETE 指定表 ids（立即清理，不可恢复）。table 仅限级联白名单 */
     int purgeRows(String table, List<Long> ids);
 
+    /** 按项目物理清理无 del_flag 的流水表（活动流/每日快照）：仅清理不可恢复，白名单内校验表名 */
+    int purgeByProject(String table, Long projectId);
+
     /** 批次行物理删除（pm_recycle 无 del_flag，恢复/清理后批次即消失） */
     int deleteByIds(List<Long> ids);
 }

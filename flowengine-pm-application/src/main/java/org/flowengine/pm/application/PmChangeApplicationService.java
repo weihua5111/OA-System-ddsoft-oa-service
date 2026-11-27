@@ -9,6 +9,8 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
+import org.flowengine.pm.application.support.PmBizSeqAllocator;
+import org.flowengine.pm.application.support.PmRecycleRecorder;
 import org.flowengine.pm.application.support.PmNoticeSender;
 import org.flowengine.pm.application.support.PmPermissionChecker;
 import org.flowengine.pm.domain.model.entity.PmChange;
@@ -41,7 +43,9 @@ public class PmChangeApplicationService {
     private final PmTaskRepository taskRepository;
     private final PmPermissionChecker permission;
     private final PmActivityRecorder activityRecorder;
+    private final PmRecycleRecorder recycleRecorder;
     private final PmNoticeSender noticeSender;
+    private final PmBizSeqAllocator bizSeq;
 
     public IPage<PmChange> page(Integer pageNum, Integer pageSize, Long projectId, String status) {
         if (projectId == null) {
@@ -86,9 +90,7 @@ public class PmChangeApplicationService {
         if (entity.getImplementTaskId() != null) {
             requireTaskInProject(entity.getImplementTaskId(), entity.getProjectId());
         }
-        LambdaQueryWrapper<PmChange> cw = new LambdaQueryWrapper<>();
-        cw.eq(PmChange::getProjectId, entity.getProjectId());
-        entity.setChangeCode("C-" + (changeRepository.selectCount(cw) + 1));
+        entity.setChangeCode(bizSeq.nextCode(entity.getProjectId(), PmBizSeqAllocator.Kind.CHANGE));
         entity.setStatus("pending");
         // 决议字段只由 decide 写入；baselineId 由基线重设回填
         entity.setDecidedId(null);
@@ -224,6 +226,8 @@ public class PmChangeApplicationService {
         }
         changeRepository.deleteByIds(ids);
         for (PmChange change : changes) {
+            recycleRecorder.record(change.getProjectId(), "change", change.getId(), change.getTitle(),
+                    Map.of("pm_change", List.of(change.getId())));
             activityRecorder.record(change.getProjectId(), "change", change.getId(), "delete", null);
         }
     }

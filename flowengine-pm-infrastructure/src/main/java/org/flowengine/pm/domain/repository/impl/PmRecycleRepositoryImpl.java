@@ -50,6 +50,10 @@ public class PmRecycleRepositoryImpl implements PmRecycleRepository {
     private final PmRuleMapper ruleMapper;
     private final PmBaselineMapper baselineMapper;
     private final PmBaselineItemMapper baselineItemMapper;
+    private final PmStakeholderMapper stakeholderMapper;
+    private final PmNotificationMapper notificationMapper;
+    private final PmActivityMapper activityMapper;
+    private final PmDailySnapshotMapper dailySnapshotMapper;
 
     @Override
     public PmRecycle selectById(Long id) {
@@ -141,6 +145,22 @@ public class PmRecycleRepositoryImpl implements PmRecycleRepository {
     }
 
     @Override
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public int purgeByProject(String table, Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        BaseMapper target = switch (table == null ? "" : table) {
+            case "pm_activity" -> activityMapper;
+            case "pm_daily_snapshot" -> dailySnapshotMapper;
+            default -> throw new ServiceException("未知流水表，拒绝操作：" + table);
+        };
+        QueryWrapper<Object> wrapper = new QueryWrapper<>();
+        wrapper.eq("project_id", projectId);
+        return target.delete(wrapper);
+    }
+
+    @Override
     public int deleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
@@ -177,6 +197,8 @@ public class PmRecycleRepositoryImpl implements PmRecycleRepository {
             case "pm_rule" -> ruleMapper;
             case "pm_baseline" -> baselineMapper;
             case "pm_baseline_item" -> baselineItemMapper;
+            case "pm_stakeholder" -> stakeholderMapper;
+            case "pm_notification" -> notificationMapper;
             default -> throw new ServiceException("未知级联表，拒绝操作：" + table);
         };
     }

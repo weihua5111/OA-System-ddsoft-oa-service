@@ -60,8 +60,9 @@ public class PmResourceApplicationService {
         LocalDate from = requireDate(dateFrom, "dateFrom");
         LocalDate to = requireDate(dateTo, "dateTo");
         validateRange(from, to);
+        // 全员视角：容量名单 ∪ 区间内有在办任务的成员，不能退化成「仅当前用户」
         List<Long> users = userIds == null || userIds.isEmpty()
-                ? List.of(LoginHelper.getUserId()) : userIds.stream().distinct().toList();
+                ? trackedUsers(from, to) : userIds.stream().distinct().toList();
         List<PmTask> tasks = crossProjectTasks(users, from, to);
         Map<Long, String> names = new HashMap<>();
         for (PmTask t : tasks) {
@@ -297,6 +298,7 @@ public class PmResourceApplicationService {
                     throw new ServiceException("任务不存在或已被删除");
                 }
                 permission.requireWritable(task.getProjectId());
+                permission.require(task.getProjectId(), "task:edit");
                 PmTask patch = new PmTask();
                 patch.setId(taskId);
                 patch.setPlannedStart(newStart);
@@ -326,6 +328,27 @@ public class PmResourceApplicationService {
         out.put("failed", list.size() - applied);
         out.put("results", results);
         return out;
+    }
+
+    /** 全员名单：有容量设置的人 ∪ 区间内有在办任务的负责人（去重保序） */
+    private List<Long> trackedUsers(LocalDate from, LocalDate to) {
+        Set<Long> out = new java.util.LinkedHashSet<>();
+        for (PmCapacity c : capacityRepository.selectList(new LambdaQueryWrapper<>())) {
+            if (c.getUserId() != null) {
+                out.add(c.getUserId());
+            }
+        }
+        LambdaQueryWrapper<PmTask> w = new LambdaQueryWrapper<>();
+        w.select(PmTask::getAssigneeId);
+        w.notIn(PmTask::getStatusCategory, List.of("done", "closed"));
+        w.isNotNull(PmTask::getPlannedStart).isNotNull(PmTask::getPlannedEnd);
+        w.le(PmTask::getPlannedStart, to).ge(PmTask::getPlannedEnd, from);
+        for (PmTask t : taskRepository.selectList(w)) {
+            if (t.getAssigneeId() != null) {
+                out.add(t.getAssigneeId());
+            }
+        }
+        return out.stream().limit(200).toList();
     }
 
     /** 跨项目未完成任务：planned 区间与查询区间相交 */

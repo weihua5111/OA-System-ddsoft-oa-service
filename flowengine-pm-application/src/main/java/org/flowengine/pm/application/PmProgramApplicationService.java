@@ -20,8 +20,10 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 项目集应用服务（20261127-chenweihua）
@@ -48,6 +50,9 @@ public class PmProgramApplicationService {
     public List<Map<String, Object>> tree() {
         List<PmProgram> all = programRepository.selectList(new LambdaQueryWrapper<PmProgram>()
                 .orderByAsc(PmProgram::getSortNo));
+        // 20261127-chenweihua：树节点直接带项目数（含子组合，口径同 overview 的 projectCount）。
+        // 一次查全部项目的所属组合再自底向上累加，避免前端为每个节点各调一次 overview。
+        Map<Long, Integer> projectCounts = countProjectsByProgram(all);
         Map<Long, Map<String, Object>> nodes = new HashMap<>();
         for (PmProgram p : all) {
             Map<String, Object> n = new HashMap<>();
@@ -57,6 +62,7 @@ public class PmProgramApplicationService {
             n.put("status", p.getStatus());
             n.put("ownerName", p.getOwnerName());
             n.put("parentId", p.getParentId() == null ? null : String.valueOf(p.getParentId()));
+            n.put("projectCount", projectCounts.getOrDefault(p.getId(), 0));
             n.put("children", new ArrayList<Map<String, Object>>());
             nodes.put(p.getId(), n);
         }
@@ -72,6 +78,40 @@ public class PmProgramApplicationService {
             }
         }
         return roots;
+    }
+
+    /**
+     * 20261127-chenweihua：按组合统计项目数（含子组合）。
+     * 只取 program_id 一列，再逐条向祖先累加；组合层级≤3，另带环兜底防止脏数据死循环。
+     */
+    private Map<Long, Integer> countProjectsByProgram(List<PmProgram> all) {
+        List<PmProject> projects = projectRepository.selectList(
+                new LambdaQueryWrapper<PmProject>().select(PmProject::getProgramId));
+        Map<Long, Integer> direct = new HashMap<>();
+        for (PmProject p : projects) {
+            if (p.getProgramId() != null) {
+                direct.merge(p.getProgramId(), 1, Integer::sum);
+            }
+        }
+        if (direct.isEmpty()) {
+            return direct;
+        }
+        Map<Long, Long> parentOf = new HashMap<>();
+        for (PmProgram p : all) {
+            if (p.getParentId() != null) {
+                parentOf.put(p.getId(), p.getParentId());
+            }
+        }
+        Map<Long, Integer> totals = new HashMap<>();
+        for (Map.Entry<Long, Integer> e : direct.entrySet()) {
+            Set<Long> seen = new HashSet<>();
+            Long cur = e.getKey();
+            while (cur != null && seen.add(cur)) {
+                totals.merge(cur, e.getValue(), Integer::sum);
+                cur = parentOf.get(cur);
+            }
+        }
+        return totals;
     }
 
     public PmProgram get(Long id) {

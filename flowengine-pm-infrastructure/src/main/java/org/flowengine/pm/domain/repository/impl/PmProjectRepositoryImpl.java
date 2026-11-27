@@ -107,6 +107,9 @@ public class PmProjectRepositoryImpl implements PmProjectRepository {
                .set(patch.getBudgetTotal() != null, PmProject::getBudgetTotal, patch.getBudgetTotal())
                .set(patch.getCurrentStageId() != null, PmProject::getCurrentStageId, patch.getCurrentStageId())
                .set(patch.getTaskSeq() != null, PmProject::getTaskSeq, patch.getTaskSeq())
+               .set(patch.getRiskSeq() != null, PmProject::getRiskSeq, patch.getRiskSeq())
+               .set(patch.getIssueSeq() != null, PmProject::getIssueSeq, patch.getIssueSeq())
+               .set(patch.getChangeSeq() != null, PmProject::getChangeSeq, patch.getChangeSeq())
                .set(patch.getReviewNote() != null, PmProject::getReviewNote, patch.getReviewNote())
                .set(PmProject::getUpdateBy, patch.getUpdateBy())
                .set(PmProject::getUpdateTime, patch.getUpdateTime())
@@ -125,6 +128,15 @@ public class PmProjectRepositoryImpl implements PmProjectRepository {
                .set(PmProject::getDelFlag, DELETED)
                .set(PmProject::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
+    }
+
+    @Override
+    public List<PmProject> selectByCodePrefixIncludeDeleted(String prefix) {
+        LambdaQueryWrapper<PmProject> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(PmProject::getId, PmProject::getProjectCode, PmProject::getProjectKey);
+        wrapper.and(w -> w.likeRight(PmProject::getProjectCode, prefix)
+                .or().likeRight(PmProject::getProjectKey, prefix));
+        return mapper.selectList(wrapper);
     }
 
     @Override
