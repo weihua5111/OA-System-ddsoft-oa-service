@@ -10,6 +10,7 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstHoldUpMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.InstRelatedDataMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstinfoUeditorStampMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcOpinionMapper;
@@ -18,8 +19,6 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper
 import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WfUrgeRecordMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowRelatedDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowStampUsageMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +37,15 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>删除后：待办/已办/我的申请/抄送/监控/工作台都查不到该实例；
  * 从消息通知等外部链接进入详情页时，实例已不存在，前端展示「流程已删除」。
+ *
+ * <p><b>20261128-chenweihua：清理清单只保留库里真实存在的表</b>
+ * 原清单里的 {@code fe_workflow_related_data} 与 {@code fe_workflow_stamp_usage} 两张表
+ * <b>从来没有被建过</b>（所有建表脚本里都搜不到，库里也不存在）：它们是「关联数据」「盖章位置」
+ * 两套历史命名留下的空壳 Mapper，真实数据分别落在 {@code fe_wf_inst_related_data} 与
+ * {@code fe_wf_instinfo_ueditor_stamp}。
+ * 照着幽灵表名发 DELETE 会得到 {@code relation "..." does not exist}，在 MyBatis 里表现为
+ * {@code BadSqlGrammarException} → {@code DataAccessException} → 全局处理返回 500「数据访问异常，请稍后重试」；
+ * 又因为整个方法在一个事务里，前面已经删掉的行全部回滚 —— 用户看到的是「既没删掉、还报错」。
  *
  * @author chenweihua
  * @since JDK 25
@@ -61,12 +69,12 @@ public class ProcessInstancePurgeService {
     private final HistoricTaskMapper historicTaskMapper;
     private final WfSubscribeMapper wfSubscribeMapper;
     private final WfSubscribeNotifyMapper wfSubscribeNotifyMapper;
-    private final WorkflowRelatedDataMapper workflowRelatedDataMapper;
+    /** 关联数据：真实表 fe_wf_inst_related_data（按 inst_id 定位） */
+    private final InstRelatedDataMapper instRelatedDataMapper;
     private final InstinfoUeditorStampMapper instinfoUeditorStampMapper;
     private final InstHoldUpMapper instHoldUpMapper;
     private final InstBackMapper instBackMapper;
     private final WfUrgeRecordMapper wfUrgeRecordMapper;
-    private final WorkflowStampUsageMapper workflowStampUsageMapper;
 
     /**
      * 彻底删除一个流程实例（物理删除，不可恢复）。
@@ -75,7 +83,7 @@ public class ProcessInstancePurgeService {
      * <ol>
      *   <li>复用 {@code deleteProcessInst}：校验实例存在、删 Flowable 实例、置 delete_status=1；</li>
      *   <li>按 inst_id 清理实例级关联表（抄送/意见/附件/步骤/待办/临时会签/转办/历史任务/
-     *       订阅/相关数据/印章/挂起/退回/催办/印章使用）；</li>
+     *       订阅/订阅通知/关联数据/印章位置/挂起/退回/催办）；</li>
      *   <li>物理删除 fe_wf_inst_info 主表行。</li>
      * </ol>
      * 全部在一个事务里，任何一步失败都整体回滚，不会留下「一半删一半留」的脏数据。
@@ -104,12 +112,15 @@ public class ProcessInstancePurgeService {
         historicTaskMapper.deleteByInstId(instId);              // fe_wf_historic_task 历史任务
         wfSubscribeMapper.deleteByInstId(instId);               // fe_wf_subscribe 订阅
         wfSubscribeNotifyMapper.deleteByInstId(instId);         // fe_wf_subscribe_notify 订阅通知
-        workflowRelatedDataMapper.deleteByInstId(instId);       // fe_workflow_related_data 关联数据
-        instinfoUeditorStampMapper.deleteByInstId(instId);      // fe_wf_instinfo_ueditor_stamp 印章
+        instRelatedDataMapper.deleteByInstId(instId);              // fe_wf_inst_related_data 关联数据
+        instinfoUeditorStampMapper.deleteByInstId(instId);      // fe_wf_instinfo_ueditor_stamp 印章位置
         instHoldUpMapper.deleteByInstId(instId);                // fe_wf_inst_hold_up 挂起
         instBackMapper.deleteByInstId(instId);                  // fe_wf_inst_back 退回
         wfUrgeRecordMapper.deleteByInstId(instId);              // fe_wf_urge_record 催办
-        workflowStampUsageMapper.deleteByInstId(instId);        // fe_workflow_stamp_usage 印章使用
+        // 20261128-chenweihua：这里不再清「印章使用」。
+        // 库里真实存在的是 fe_wf_stamp_usage（fe_workflow_stamp_usage 从未建表），它按
+        // 「业务类型 + 业务ID」记录印章被哪个单据引用，没有 inst_id，与实例不是一对一，
+        // 按实例删会误伤别的业务；实例级盖章数据已由上面的 fe_wf_instinfo_ueditor_stamp 覆盖。
 
         // 3) 主表物理删除
         int deleted = instInfoMapper.physicalDeleteByInstId(instId);

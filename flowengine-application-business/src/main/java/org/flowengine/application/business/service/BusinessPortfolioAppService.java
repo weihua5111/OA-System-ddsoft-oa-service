@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.business.domain.po.FeBusinessPortfolioPO;
-import org.flowengine.business.domain.po.FeBusinessSpecialPO;
 import org.flowengine.application.business.domain.vo.BusinessPortfolioCreateDTO;
 import org.flowengine.application.business.domain.vo.BusinessPortfolioQueryDTO;
 import org.flowengine.application.business.domain.vo.BusinessPortfolioUpdateDTO;
@@ -71,17 +70,6 @@ public class BusinessPortfolioAppService {
 
         BusinessPortfolioVO vo = convertPortfolioToVO(po);
 
-        if (cn.hutool.core.util.StrUtil.isNotBlank(po.getBusinessIds())) {
-            List<Long> specialIds = parseLongList(po.getBusinessIds());
-            if (!specialIds.isEmpty()) {
-                List<FeBusinessSpecialPO> specials =
-                        portfolioRepository.selectSpecialsByIds(specialIds);
-                if (!specials.isEmpty()) {
-                    vo.setSpecialId(specials.get(0).getId());
-                    vo.setSpecialName(specials.get(0).getSpecialName());
-                }
-            }
-        }
 
         return vo;
     }

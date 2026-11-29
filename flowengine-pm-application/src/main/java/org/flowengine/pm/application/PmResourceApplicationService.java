@@ -7,6 +7,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmPermissionChecker;
+import org.flowengine.pm.application.support.PmResourceScope;
 import org.flowengine.pm.domain.model.entity.PmCalendar;
 import org.flowengine.pm.domain.model.entity.PmCapacity;
 import org.flowengine.pm.domain.model.entity.PmLeave;
@@ -54,6 +55,7 @@ public class PmResourceApplicationService {
     private final PmLeaveRepository leaveRepository;
     private final PmCalendarRepository calendarRepository;
     private final PmPermissionChecker permission;
+    private final PmResourceScope resourceScope;
     private final PmActivityRecorder activityRecorder;
 
     public List<Map<String, Object>> workload(List<Long> userIds, Long deptId, String dateFrom, String dateTo) {
@@ -62,7 +64,12 @@ public class PmResourceApplicationService {
         validateRange(from, to);
         // 全员视角：容量名单 ∪ 区间内有在办任务的成员，不能退化成「仅当前用户」
         List<Long> users = userIds == null || userIds.isEmpty()
-                ? trackedUsers(from, to) : userIds.stream().distinct().toList();
+                ? trackedUsers(from, to) : resourceScope.filterRequested(userIds);
+        // 数据范围：非 superadmin 只看「我负责项目的成员 ∪ 我本人」，越界入参已在上一步拒绝
+        Set<Long> allowed = resourceScope.visibleUserIds();
+        if (allowed != null) {
+            users = users.stream().filter(allowed::contains).toList();
+        }
         List<PmTask> tasks = crossProjectTasks(users, from, to);
         Map<Long, String> names = new HashMap<>();
         for (PmTask t : tasks) {
@@ -120,6 +127,7 @@ public class PmResourceApplicationService {
     }
 
     public PmCapacity capacityGet(Long userId) {
+        resourceScope.requireUser(userId);
         LambdaQueryWrapper<PmCapacity> w = new LambdaQueryWrapper<>();
         w.eq(PmCapacity::getUserId, userId);
         PmCapacity existing = capacityRepository.selectList(w).stream().findFirst().orElse(null);
@@ -138,6 +146,7 @@ public class PmResourceApplicationService {
         if (cmd.getUserId() == null) {
             throw new ServiceException("userId 不能为空");
         }
+        resourceScope.requireUser(cmd.getUserId());
         if (cmd.getWeeklyHours() == null || cmd.getWeeklyHours().compareTo(BigDecimal.ONE) < 0
                 || cmd.getWeeklyHours().compareTo(BigDecimal.valueOf(80)) > 0) {
             throw new ServiceException("周工时必须在 1–80 之间");
@@ -172,8 +181,19 @@ public class PmResourceApplicationService {
         if (from != null && to != null && from.isAfter(to)) {
             throw new ServiceException("开始日期不能晚于结束日期");
         }
+        if (userId != null) {
+            resourceScope.requireUser(userId);
+        }
         LambdaQueryWrapper<PmLeave> w = new LambdaQueryWrapper<>();
         w.eq(userId != null, PmLeave::getUserId, userId);
+        Set<Long> allowed = userId == null ? resourceScope.visibleUserIds() : null;
+        if (allowed != null) {
+            // 未指定成员时按数据范围收敛；空集表示看不到任何人的请假，返回空而不是全量
+            if (allowed.isEmpty()) {
+                return List.of();
+            }
+            w.in(PmLeave::getUserId, allowed);
+        }
         w.ge(from != null, PmLeave::getLeaveDate, from);
         w.le(to != null, PmLeave::getLeaveDate, to);
         w.orderByAsc(PmLeave::getLeaveDate);
@@ -185,6 +205,7 @@ public class PmResourceApplicationService {
         if (cmd.getUserId() == null || cmd.getLeaveDate() == null) {
             throw new ServiceException("成员与请假日期不能为空");
         }
+        resourceScope.requireUser(cmd.getUserId());
         if (cmd.getHours() == null || cmd.getHours().compareTo(BigDecimal.ZERO) < 0
                 || cmd.getHours().compareTo(BigDecimal.valueOf(24)) > 0) {
             throw new ServiceException("请假小时数必须在 0–24 之间");
@@ -212,6 +233,14 @@ public class PmResourceApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的请假记录");
         }
+        LambdaQueryWrapper<PmLeave> w = new LambdaQueryWrapper<>();
+        w.in(PmLeave::getId, ids);
+        List<Long> owners = leaveRepository.selectList(w).stream()
+                .map(PmLeave::getUserId).filter(java.util.Objects::nonNull).distinct().toList();
+        if (owners.size() != ids.size()) {
+            throw new ServiceException("请假记录不存在或已被删除，请刷新后重试");
+        }
+        owners.forEach(resourceScope::requireUser);
         leaveRepository.deleteByIds(ids);
     }
 
@@ -232,6 +261,7 @@ public class PmResourceApplicationService {
         LocalDate from = requireDate(dateFrom, "dateFrom");
         LocalDate to = requireDate(dateTo, "dateTo");
         validateRange(from, to);
+        resourceScope.requireUser(userId);
         List<PmTask> tasks = crossProjectTasks(List.of(userId), from, to);
         if (tasks.isEmpty()) {
             return List.of();

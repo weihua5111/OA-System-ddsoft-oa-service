@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
+@Service("portalPortalThemeOptionApplicationService")
 @RequiredArgsConstructor
 public class PortalThemeOptionApplicationService {
 
@@ -40,3 +40,4 @@ public class PortalThemeOptionApplicationService {
         themeMapper.deleteById(id);
     }
 }
+

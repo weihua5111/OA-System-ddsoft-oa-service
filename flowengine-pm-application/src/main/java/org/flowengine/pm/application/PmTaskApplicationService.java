@@ -722,6 +722,7 @@ public class PmTaskApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public String rank(Long id, String beforeId, String afterId) {
         PmTask t = requireTask(id);
+        permission.requireWritable(t.getProjectId());
         permission.require(t.getProjectId(), "task:edit");
         String before = beforeId == null ? null : requireTask(parseIdLocal(beforeId)).getRank();
         String after = afterId == null ? null : requireTask(parseIdLocal(afterId)).getRank();

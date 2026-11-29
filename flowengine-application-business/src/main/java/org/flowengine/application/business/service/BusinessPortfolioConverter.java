@@ -1,12 +1,10 @@
 package org.flowengine.application.business.service;
 
 import org.flowengine.business.domain.po.FeBusinessPortfolioPO;
-import org.flowengine.business.domain.po.FeBusinessSpecialPO;
 import org.flowengine.application.business.domain.vo.BusinessPortfolioCreateDTO;
 import org.flowengine.application.business.domain.vo.BusinessPortfolioQueryDTO;
 import org.flowengine.application.business.domain.vo.BusinessPortfolioUpdateDTO;
 import org.flowengine.application.business.domain.vo.BusinessPortfolioVO;
-import org.flowengine.application.business.domain.vo.BusinessSpecialVO;
 import org.mapstruct.*;
 import org.mapstruct.MappingConstants;
 
@@ -80,13 +78,4 @@ public interface BusinessPortfolioConverter {
     /**
      * 专题PO转换为VO
      */
-    @Mapping(target = "status", expression = "java(po.getEnabled() != null && po.getEnabled() ? 1 : 0)")
-    @Mapping(target = "requireLogin", expression = "java(po.getRequireLogin() != null && po.getRequireLogin() ? 1 : 0)")
-    @Mapping(target = "businessConfig", ignore = true)
-    @Mapping(target = "icon", ignore = true)
-    @Mapping(target = "specialCode", ignore = true)
-    @Mapping(target = "specialType", ignore = true)
-    @Mapping(target = "portfolioCount", ignore = true)
-    @Mapping(target = "coverImage", ignore = true)
-    BusinessSpecialVO toSpecialVO(FeBusinessSpecialPO po);
 }

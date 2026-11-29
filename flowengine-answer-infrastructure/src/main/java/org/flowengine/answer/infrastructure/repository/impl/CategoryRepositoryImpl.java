@@ -20,7 +20,7 @@ import java.util.List;
  */
 @Slf4j
 @RequiredArgsConstructor
-@Repository
+@Repository("answerCategoryRepositoryImpl")
 public class CategoryRepositoryImpl implements CategoryRepository {
 
     private final QaCategoryMapper mapper;

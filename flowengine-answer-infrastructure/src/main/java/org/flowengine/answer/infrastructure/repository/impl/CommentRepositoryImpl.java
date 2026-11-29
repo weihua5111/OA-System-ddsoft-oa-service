@@ -28,7 +28,7 @@ import java.util.Objects;
  */
 @Slf4j
 @RequiredArgsConstructor
-@Repository
+@Repository("answerCommentRepositoryImpl")
 public class CommentRepositoryImpl implements CommentRepository {
 
     private final QaCommentMapper mapper;

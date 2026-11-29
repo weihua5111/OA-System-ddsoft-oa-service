@@ -65,30 +65,6 @@ public class OaCaffeineConfig {
     }
 
     /**
-     * 项目列表缓存 (L1)
-     */
-    @Bean("projectListCache")
-    public Cache<String, Object> projectListCache() {
-        return Caffeine.newBuilder()
-                .maximumSize(1000)
-                .expireAfterWrite(2, TimeUnit.MINUTES)
-                .recordStats()
-                .build();
-    }
-
-    /**
-     * 项目详情缓存 (L1)
-     */
-    @Bean("projectDetailCache")
-    public Cache<String, Object> projectDetailCache() {
-        return Caffeine.newBuilder()
-                .maximumSize(500)
-                .expireAfterWrite(5, TimeUnit.MINUTES)
-                .recordStats()
-                .build();
-    }
-
-    /**
      * 会议列表缓存 (L1)
      */
     @Bean("meetingListCache")

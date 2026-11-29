@@ -62,9 +62,9 @@ import org.springframework.context.annotation.Import;
     CalendarShareRepositoryImpl.class,
     // 20261117：会议子域（MeetingRepositoryImpl / MeetingAttendeeRepositoryImpl）已随会议模块去重删除，
     // 会议数据统一由 flowengine-admin-api 的 /fe/oameeting/* 读写
-    ProjectMemberRepositoryImpl.class,
-    ProjectRepositoryImpl.class,
-    ProjectTaskRepositoryImpl.class,
+    // 20261128-chenweihua：旧项目管理（/fe/oa-c/project）已整体下线，随之下线
+    // ProjectRepositoryImpl / ProjectMemberRepositoryImpl / ProjectTaskRepositoryImpl 三个仓储
+    // 以及 ProjectQueryServiceImpl / ProjectCommandServiceImpl 两个领域服务。
     // 20261115：Knowledge 子域（文库/知识库，三前端零调用）已整体删除，
     // 原 KnowledgeAttachment/Category/ColumnRepositoryImpl 三个 @Import 一并移除
     // Testpaper 子域仓储实现
@@ -73,8 +73,6 @@ import org.springframework.context.annotation.Import;
     TestpaperWarehouseRepositoryImpl.class,
     TestpaperWarehouseItemRepositoryImpl.class,
     // Domain Service 实现（解耦 Application 层对 Infrastructure 的直接依赖）
-    ProjectQueryServiceImpl.class,
-    ProjectCommandServiceImpl.class,
     OaCacheServiceImpl.class,
     // 20261115：KnowledgeColumnUserServiceImpl 已随 Knowledge 子域删除
     TestpaperUserAnswerServiceImpl.class,

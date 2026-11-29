@@ -27,7 +27,7 @@ import java.util.Map;
  * · 计数聚合走 Mapper 的两条 GROUP BY 注解 SQL，一页目录/空间只打一次库。
  */
 @RequiredArgsConstructor
-@Repository
+@Repository("wikiArticleRepositoryImpl")
 public class ArticleRepositoryImpl implements ArticleRepository {
 
     private final WikiArticleMapper mapper;
@@ -292,3 +292,4 @@ public class ArticleRepositoryImpl implements ArticleRepository {
         return po;
     }
 }
+

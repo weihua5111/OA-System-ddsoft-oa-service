@@ -7,10 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.business.domain.repository.BusinessPortfolioRepository;
 import org.flowengine.appbusiness.persistence.mapper.FeBusinessPortfolioMapper;
 import org.flowengine.appbusiness.persistence.mapper.FeBusinessConfigMapper;
-import org.flowengine.appbusiness.persistence.mapper.FeBusinessSpecialMapper;
 import org.flowengine.business.domain.po.FeBusinessPortfolioPO;
 import org.flowengine.business.domain.po.FeBusinessConfigPO;
-import org.flowengine.business.domain.po.FeBusinessSpecialPO;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -27,8 +25,6 @@ public class BusinessPortfolioRepositoryImpl implements BusinessPortfolioReposit
 
     private final FeBusinessPortfolioMapper portfolioMapper;
     private final FeBusinessConfigMapper configMapper;
-    private final FeBusinessSpecialMapper specialMapper;
-
     @Override
     public IPage<FeBusinessPortfolioPO> selectPage(Page<FeBusinessPortfolioPO> page, FeBusinessPortfolioPO dto) {
         return portfolioMapper.selectPortfolioPage(page, dto);
@@ -79,25 +75,9 @@ public class BusinessPortfolioRepositoryImpl implements BusinessPortfolioReposit
     }
 
     @Override
-    public List<FeBusinessSpecialPO> selectSpecialsByIds(List<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return List.of();
-        }
-        return specialMapper.selectList(
-            new LambdaQueryWrapper<FeBusinessSpecialPO>()
-                .in(FeBusinessSpecialPO::getId, ids)
-        );
-    }
-
-    @Override
     public Integer selectConfigCount() {
         Long count = configMapper.selectCount(null);
         return count != null ? count.intValue() : 0;
-    }
-
-    @Override
-    public FeBusinessSpecialPO selectSpecialById(Long id) {
-        return specialMapper.selectSpecialById(id);
     }
 
     @Override
@@ -115,3 +95,4 @@ public class BusinessPortfolioRepositoryImpl implements BusinessPortfolioReposit
         portfolioMapper.deleteById(id);
     }
 }
+

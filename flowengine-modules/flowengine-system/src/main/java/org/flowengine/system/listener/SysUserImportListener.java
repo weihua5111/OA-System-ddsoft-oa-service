@@ -19,6 +19,7 @@ import org.flowengine.system.domain.bo.SysUserBo;
 import org.flowengine.system.domain.vo.SysUserImportVo;
 import org.flowengine.system.domain.vo.SysUserVo;
 import org.flowengine.system.service.ISysConfigService;
+import org.flowengine.system.service.ISysDeptService;
 import org.flowengine.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,6 +35,8 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
 
     private final ISysUserService userService;
 
+    private final ISysDeptService deptService;
+
     private final String password;
 
     private final Boolean isUpdateSupport;
@@ -48,6 +51,7 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
     public SysUserImportListener(Boolean isUpdateSupport) {
         String initPassword = SpringUtils.getBean(ISysConfigService.class).selectConfigByKey("sys.user.initPassword");
         this.userService = SpringUtils.getBean(ISysUserService.class);
+        this.deptService = SpringUtils.getBean(ISysDeptService.class);
         this.password = BCrypt.hashpw(initPassword);
         this.isUpdateSupport = isUpdateSupport;
         this.operUserId = LoginHelper.getUserId();
@@ -61,6 +65,8 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
             if (ObjectUtil.isNull(sysUser)) {
                 SysUserBo user = BeanUtil.toBean(userVo, SysUserBo.class);
                 ValidatorUtils.validate(user);
+                // 20261128-chenweihua 校验部门存在性：模板部门编号可能引用已删除/不存在的部门，前置拦截避免外键约束异常
+                checkDeptExists(user.getDeptId());
                 user.setPassword(password);
                 user.setCreateBy(operUserId);
                 userService.insertUser(user);
@@ -71,6 +77,8 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
                 SysUserBo user = BeanUtil.toBean(userVo, SysUserBo.class);
                 user.setUserId(userId);
                 ValidatorUtils.validate(user);
+                // 20261128-chenweihua 校验部门存在性：模板部门编号可能引用已删除/不存在的部门，前置拦截避免外键约束异常
+                checkDeptExists(user.getDeptId());
                 userService.checkUserAllowed(user.getUserId());
                 userService.checkUserDataScope(user.getUserId());
                 user.setUpdateBy(operUserId);
@@ -90,6 +98,15 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
             }
             failureMsg.append(msg).append(message);
             log.error(msg, e);
+        }
+    }
+
+    /**
+     * 20261128-chenweihua 校验导入的部门是否存在；不存在则抛出异常计入失败行，避免落库触发外键约束
+     */
+    private void checkDeptExists(Long deptId) {
+        if (ObjectUtil.isNotNull(deptId) && ObjectUtil.isNull(this.deptService.selectDeptById(deptId))) {
+            throw new ServiceException("部门编号 " + deptId + " 不存在，请检查");
         }
     }
 

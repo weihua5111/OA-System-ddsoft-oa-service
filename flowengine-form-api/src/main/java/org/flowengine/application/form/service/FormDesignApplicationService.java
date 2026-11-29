@@ -17,13 +17,10 @@ import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;
 // 20261013-chenweihua: 建表状态可观测
 import org.flowengine.form.application.formdata.FormTableSyncStatusService;
-import org.flowengine.form.application.formmarket.dto.FormMarketPublishDTO;
-import org.flowengine.form.application.formmarket.service.IFormMarketAppService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
@@ -63,14 +60,6 @@ public class FormDesignApplicationService {
      */
     @Autowired(required = false)
     private FormTableSyncStatusService tableSyncStatusService;
-    /**
-     * 20260730-新增：表单市场应用服务。saveForm 保存后调用其 syncFromFormDesign()，
-     * 根据 shelvesMarket/recommend/boutique/selected/useMost/justIn 等标记自动
-     * 上架 / 下架 fe_form_market 记录。
-     * 用 @Autowired(required = false) 让没有 form-market 模块的环境也能跑。
-     */
-    @Autowired(required = false)
-    private IFormMarketAppService formMarketAppService;
 
     /**
      * 设计器钩子专用线程池：
@@ -182,58 +171,7 @@ public class FormDesignApplicationService {
         }
 
         FormDesign saved = repository.save(formDesign);
-        // 20260730-新增：保存成功后钩入表单市场，shelvesMarket='1' 时自动上架
-        syncMarketAfterSave(saved, userName);
         return convertToVO(saved);
-    }
-
-    /**
-     * 20260730-新增：表单保存后的市场同步钩子。
-     * <p>
-     * 触发逻辑：
-     *   1) 调用 IFormMarketAppService.syncFromFormDesign(dto)
-     *   2) 任何异常都仅 WARN，不影响主保存事务（用户不应因为市场同步失败而无法保存表单）
-     * <p>
-     * 为什么用 try/catch 而非 @Transactional(propagation=REQUIRES_NEW)：
-     *   - saveForm 已经在事务里，钩子失败时回滚主保存会破坏数据一致性
-     *   - 用户的保存操作优先于市场同步，宁可市场数据落后，下次保存或后台任务补齐
-     */
-    private void syncMarketAfterSave(FormDesign saved, String userName) {
-        if (formMarketAppService == null || saved == null) return;
-        try {
-            FormMarketPublishDTO dto = new FormMarketPublishDTO();
-            dto.setFormId(saved.getFormId() == null ? null : String.valueOf(saved.getFormId()));
-            dto.setFormName(saved.getFormName());
-            dto.setDescription(saved.getDescription());
-            dto.setIntroduce(saved.getIntroduce());
-            dto.setCoverImage(saved.getCover());
-            dto.setPreview(saved.getPreview());
-            dto.setFormGroup(saved.getFormGroup());
-            dto.setMarketGroup(saved.getMarketGroup());
-            dto.setPrice(parsePrice(saved.getPricing()));
-            dto.setPricingTime(saved.getPricingTime());
-            dto.setCanTry(saved.getCanTry());
-            dto.setRecommend(saved.getRecommend());
-            dto.setBoutique(saved.getBoutique());
-            dto.setSelected(saved.getSelected());
-            dto.setUseMost(saved.getUseMost());
-            dto.setJustIn(saved.getJustIn());
-            dto.setShelvesMarket(saved.getShelvesMarket());
-            dto.setIndustry(saved.getIndustry());
-            dto.setType(saved.getType());
-            dto.setFormVersion(saved.getFormVersion());
-            dto.setCreateBy(userName);
-            formMarketAppService.syncFromFormDesign(dto);
-        } catch (Exception e) {
-            log.warn("[FormDesign -> FormMarket] 同步失败（不影响主保存）: formId={}, err={}",
-                    saved.getFormId(), e.getMessage());
-        }
-    }
-
-    private BigDecimal parsePrice(String s) {
-        if (s == null || s.isBlank()) return BigDecimal.ZERO;
-        try { return new BigDecimal(s.trim()); }
-        catch (NumberFormatException ignore) { return BigDecimal.ZERO; }
     }
 
     /**

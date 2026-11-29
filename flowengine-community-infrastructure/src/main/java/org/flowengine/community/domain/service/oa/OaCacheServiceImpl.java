@@ -38,10 +38,6 @@ public class OaCacheServiceImpl implements OaCacheService {
     private final com.github.benmanes.caffeine.cache.Cache<String, Object> taskDetailCache;
     @Qualifier("taskStatCache")
     private final com.github.benmanes.caffeine.cache.Cache<String, Object> taskStatCache;
-    @Qualifier("projectListCache")
-    private final com.github.benmanes.caffeine.cache.Cache<String, Object> projectListCache;
-    @Qualifier("projectDetailCache")
-    private final com.github.benmanes.caffeine.cache.Cache<String, Object> projectDetailCache;
     @Qualifier("meetingListCache")
     private final com.github.benmanes.caffeine.cache.Cache<String, Object> meetingListCache;
     @Qualifier("meetingDetailCache")
@@ -74,8 +70,6 @@ public class OaCacheServiceImpl implements OaCacheService {
     private static final long L1_TTL_TASK_LIST = 30;
     private static final long L1_TTL_TASK_DETAIL = 60;
     private static final long L1_TTL_TASK_STAT = 30;
-    private static final long L1_TTL_PROJECT_LIST = 60;
-    private static final long L1_TTL_PROJECT_DETAIL = 120;
     private static final long L1_TTL_MEETING_LIST = 30;
     private static final long L1_TTL_MEETING_DETAIL = 60;
     private static final long L1_TTL_MEETING_ROOM = 300;
@@ -146,14 +140,7 @@ public class OaCacheServiceImpl implements OaCacheService {
         log.debug("OaCache L1 evict by pattern: {}", pattern);
     }
 
-    public void evictProjectCache(String projectId) {
-        evictProjectListCache();
-        evictProjectDetailCache(projectId);
-    }
-
     public void evictPattern(String pattern) {
-        projectListCache.invalidateAll();
-        projectDetailCache.invalidateAll();
         evictL2ByPattern(pattern);
         log.debug("OaCache evict by pattern: {}", pattern);
     }
@@ -170,14 +157,6 @@ public class OaCacheServiceImpl implements OaCacheService {
 
     public String taskStatKey(String suffix) {
         return OaConstants.CACHE_TASK_STAT + suffix;
-    }
-
-    public String projectListKey(String suffix) {
-        return OaConstants.CACHE_PROJECT_LIST + suffix;
-    }
-
-    public String projectDetailKey(String id) {
-        return OaConstants.CACHE_PROJECT_DETAIL + id;
     }
 
     public String meetingListKey(String suffix) {
@@ -301,34 +280,6 @@ public class OaCacheServiceImpl implements OaCacheService {
 
     public void setToL1TaskStat(String key, Object value, int ttlSeconds) {
         setToL1(taskStatCache, key, value, ttlSeconds);
-    }
-
-    // ============== 项目缓存快捷方法 ==============
-
-    public Object getProjectListFromL1(String key) {
-        return getFromL1(projectListCache, key);
-    }
-
-    public void setProjectListToL1(String key, Object value) {
-        setToL1(projectListCache, key, value, L1_TTL_PROJECT_LIST);
-    }
-
-    public void evictProjectListCache() {
-        projectListCache.invalidateAll();
-        evictL2ByPattern(OaConstants.CACHE_PROJECT_LIST + "*");
-    }
-
-    public Object getProjectDetailFromL1(String key) {
-        return getFromL1(projectDetailCache, key);
-    }
-
-    public void setProjectDetailToL1(String key, Object value) {
-        setToL1(projectDetailCache, key, value, L1_TTL_PROJECT_DETAIL);
-    }
-
-    public void evictProjectDetailCache(String id) {
-        evictL1(projectDetailCache, projectDetailKey(id));
-        evictL2(projectDetailKey(id));
     }
 
     // ============== 会议缓存快捷方法 ==============

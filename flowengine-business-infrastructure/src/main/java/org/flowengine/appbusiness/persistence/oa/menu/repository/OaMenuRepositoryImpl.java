@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  * @author ChenWeihua
  */
 @Slf4j
-@Repository
+@Repository("businessOaMenuRepositoryImpl")
 @RequiredArgsConstructor
 public class OaMenuRepositoryImpl implements OaMenuRepository {
 
@@ -198,3 +198,4 @@ public class OaMenuRepositoryImpl implements OaMenuRepository {
         log.debug("保存菜单访问日志: menuId={}, userId={}", dto.menuId(), dto.userId());
     }
 }
+

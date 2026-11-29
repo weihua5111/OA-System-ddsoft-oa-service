@@ -36,10 +36,10 @@
         <module>../flowengine-carousel-api</module>
 
         <!-- 话题模块的四个子模块 -->
-        <module>../flowengine-topic-domain</module>
-        <module>../flowengine-topic-infrastructure</module>
-        <module>../flowengine-topic-application</module>
-        <module>../flowengine-topic-api</module>
+
+
+
+
 
         <!-- 通知公告模块的四个子模块 -->
         <module>../flowengine-notice-domain</module>

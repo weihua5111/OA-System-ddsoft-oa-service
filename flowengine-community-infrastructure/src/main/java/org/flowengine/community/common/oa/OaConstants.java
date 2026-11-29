@@ -17,10 +17,6 @@ public final class OaConstants {
     public static final String CACHE_TASK_DETAIL = "oa:task:detail:";
     /** 任务统计缓存前缀 */
     public static final String CACHE_TASK_STAT = "oa:task:stat:";
-    /** 项目列表缓存前缀 */
-    public static final String CACHE_PROJECT_LIST = "oa:project:list:";
-    /** 项目详情缓存前缀 */
-    public static final String CACHE_PROJECT_DETAIL = "oa:project:detail:";
     /** 会议列表缓存前缀 */
     public static final String CACHE_MEETING_LIST = "oa:meeting:list:";
     /** 会议详情缓存前缀 */

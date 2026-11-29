@@ -69,7 +69,8 @@ public class GlobalSearchApplicationService {
     private static final String P_OA_MEETING = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_oa_meeting_participant mp WHERE mp.meeting_id::text = fe_oa_meeting.id::text AND mp.tenant_id::text = fe_oa_meeting.tenant_id::text AND mp.user_id::text = ? AND mp.del_flag::text = '0'))";
     private static final String P_MEETING_MINUTES = "(host_user_id::text = ? OR create_by::text = ? OR (','||participants||',')::text LIKE '%,'||?||',%')";
     private static final String P_STUDIO = "(create_by::text = ? OR EXISTS(SELECT 1 FROM studio_member sm WHERE sm.project_id::text = studio_project.id::text AND sm.tenant_id::text = studio_project.tenant_id::text AND sm.user_id::text = ? AND sm.del_flag::text = '0'))";
-    private static final String P_OA_PROJECT = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_oa_project_member pm WHERE pm.project_id::text = fe_oa_project.id::text AND pm.tenant_id::text = fe_oa_project.tenant_id::text AND pm.user_id::text = ? AND pm.del_flag::text = '0'))";
+    // 20261128-chenweihua：旧项目表 fe_oa_project 已下线，项目搜索改查新 PM 的 pm_project / pm_member
+    private static final String P_OA_PROJECT = "(create_by::text = ? OR EXISTS(SELECT 1 FROM pm_member mm WHERE mm.project_id::text = pm_project.id::text AND mm.tenant_id::text = pm_project.tenant_id::text AND mm.user_id::text = ? AND mm.del_flag::text = '0'))";
     private static final String P_FILE = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_file_manager_share s JOIN fe_file_manager_share_user su ON su.share_id::text = s.id::text WHERE s.file_id::text = fe_file_manager.id::text AND s.tenant_id::text = fe_file_manager.tenant_id::text AND s.del_flag::text = '0' AND su.user_id::text = ? AND su.tenant_id::text = fe_file_manager.tenant_id::text) OR EXISTS(SELECT 1 FROM fe_file_manager_auth a WHERE a.file_id::text = fe_file_manager.id::text AND a.tenant_id::text = fe_file_manager.tenant_id::text AND a.auth_obj_id::text = ?))";
     private static final String P_OSS = "create_by::text = ?";
     private static final String P_NOTE = "(user_id::text = ? OR create_by::text = ? OR EXISTS(SELECT 1 FROM fe_note_share ns WHERE ns.note_id::text = fe_note.id::text AND ns.tenant_id::text = fe_note.tenant_id::text AND ns.note_share_people::text = ?) OR EXISTS(SELECT 1 FROM fe_note_auth na WHERE na.note_id::text = fe_note.id::text AND na.tenant_id::text = fe_note.tenant_id::text AND na.auth_user_id::text = ?))";
@@ -688,18 +689,23 @@ public class GlobalSearchApplicationService {
         }
     }
 
+    /**
+     * 项目搜索。
+     * 20261128-chenweihua：数据源由 fe_oa_project 切换为 pm_project，
+     * 列映射：project_no → project_code、project_name → name、project_type → type_code。
+     */
     private List<SearchResultDTO.ProjectSearchItem> queryOaProjects(String like) {
-        String sql = "SELECT id, project_no, project_name, description, project_type, status, manager_id, progress, create_time " +
-            "FROM fe_oa_project WHERE del_flag = '0' AND " +
-            "(project_no ILIKE ? OR project_name ILIKE ? OR description ILIKE ?) " +
+        String sql = "SELECT id, project_code, name, description, type_code, status, manager_id, progress, create_time " +
+            "FROM pm_project WHERE del_flag = '0' AND " +
+            "(project_code ILIKE ? OR name ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
             return participateQuery(P_OA_PROJECT, sql,  (rs, rowNum) -> new SearchResultDTO.ProjectSearchItem(
                 String.valueOf(rs.getLong("id")),
-                safeText(rs.getString("project_no")),
-                safeText(rs.getString("project_name")),
+                safeText(rs.getString("project_code")),
+                safeText(rs.getString("name")),
                 truncate(safeText(rs.getString("description")), 200),
-                safeText(rs.getString("project_type")),
+                safeText(rs.getString("type_code")),
                 safeText(rs.getString("status")),
                 safeText(rs.getString("manager_id")),
                 rs.getInt("progress"),
@@ -707,7 +713,7 @@ public class GlobalSearchApplicationService {
                 "oa"
             ), like, like, like);
         } catch (Exception e) {
-            log.warn("搜索fe_oa_project失败: {}", e.getMessage());
+            log.warn("搜索pm_project失败: {}", e.getMessage());
             return Collections.emptyList();
         }
     }

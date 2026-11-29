@@ -63,9 +63,13 @@ public class PmBudgetApplicationService {
         w.eq(PmBudgetItem::getProjectId, projectId);
         w.orderByAsc(PmBudgetItem::getCreateTime);
         List<PmBudgetItem> items = budgetItemRepository.selectList(w);
-        // 契约「成本字段需管理预算权限」：承诺成本对无 budget:manage 者隐藏（仅出参遮蔽，不落库）
+        // 契约「成本字段需管理预算权限」：金额类字段对无 budget:manage 者整体遮蔽（仅出参遮蔽，不落库）
+        // 20261128-chenweihua：原实现只遮 committedAmount，plannedAmount 仍外泄，等于成本口径对访客全开
         if (!permission.hasPerm(projectId, "budget:manage")) {
-            items.forEach(i -> i.setCommittedAmount(null));
+            items.forEach(i -> {
+                i.setPlannedAmount(null);
+                i.setCommittedAmount(null);
+            });
         }
         return items;
     }

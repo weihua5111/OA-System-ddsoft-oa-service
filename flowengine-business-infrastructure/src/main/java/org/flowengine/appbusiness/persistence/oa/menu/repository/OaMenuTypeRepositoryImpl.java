@@ -20,7 +20,7 @@ import java.util.Optional;
  * @author ChenWeihua
  */
 @Slf4j
-@Repository
+@Repository("businessOaMenuTypeRepositoryImpl")
 @RequiredArgsConstructor
 public class OaMenuTypeRepositoryImpl implements OaMenuTypeRepository {
 
@@ -101,3 +101,4 @@ public class OaMenuTypeRepositoryImpl implements OaMenuTypeRepository {
         log.debug("设置菜单类型为默认: typeId={}", id);
     }
 }
+

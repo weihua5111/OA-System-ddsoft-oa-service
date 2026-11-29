@@ -29,9 +29,6 @@ public class BusinessPortfolioPreviewVO {
     @Schema(description = "组合描述")
     private String description;
 
-    @Schema(description = "专题信息")
-    private BusinessSpecialVO special;
-
     @Schema(description = "配置列表")
     private List<BusinessConfigVO> configs;
 

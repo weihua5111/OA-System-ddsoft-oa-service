@@ -24,7 +24,7 @@ import java.util.Map;
  * 20261127-chenweihua：一个空间一次取全量目录、内存组树（百级节点，避免递归 SQL）；
  * 移动目录（改 parentId）必须做环路校验，否则父子互相指会让树渲染死循环。
  */
-@Service
+@Service("wikiCategoryApplicationService")
 @RequiredArgsConstructor
 public class CategoryApplicationService {
 

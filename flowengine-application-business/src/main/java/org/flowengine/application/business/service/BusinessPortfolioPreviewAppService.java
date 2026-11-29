@@ -6,10 +6,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.business.domain.po.FeBusinessConfigPO;
 import org.flowengine.business.domain.po.FeBusinessPortfolioPO;
-import org.flowengine.business.domain.po.FeBusinessSpecialPO;
 import org.flowengine.application.business.domain.vo.BusinessConfigVO;
 import org.flowengine.application.business.domain.vo.BusinessPortfolioPreviewVO;
-import org.flowengine.application.business.domain.vo.BusinessSpecialVO;
 import org.flowengine.business.domain.repository.BusinessPortfolioRepository;
 import org.flowengine.common.exception.BusinessException;
 import org.flowengine.common.security.SecurityContext;
@@ -52,17 +50,6 @@ public class BusinessPortfolioPreviewAppService {
         preview.setPortfolioName(po.getPortfolioName());
         preview.setIcon(po.getPreviewImage());
         preview.setDescription(po.getDescription());
-
-        if (cn.hutool.core.util.StrUtil.isNotBlank(po.getBusinessIds())) {
-            List<Long> specialIds = parseLongList(po.getBusinessIds());
-            if (!specialIds.isEmpty()) {
-                FeBusinessSpecialPO special = portfolioRepository.selectSpecialById(specialIds.get(0));
-                if (special != null) {
-                    BusinessSpecialVO specialVO = converter.toSpecialVO(special);
-                    preview.setSpecial(specialVO);
-                }
-            }
-        }
 
         List<BusinessConfigVO> configs = getPortfolioConfigsInternal(id);
         preview.setConfigs(configs);

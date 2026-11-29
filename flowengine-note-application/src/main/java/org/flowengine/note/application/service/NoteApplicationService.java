@@ -14,7 +14,7 @@ import java.util.List;
  * Application service for note operations
  */
 @Slf4j
-@Service
+@Service("noteNoteApplicationService")
 @RequiredArgsConstructor
 public class NoteApplicationService {
 
@@ -244,3 +244,4 @@ public class NoteApplicationService {
         );
     }
 }
+

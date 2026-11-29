@@ -150,11 +150,16 @@ public class PmRecycleRepositoryImpl implements PmRecycleRepository {
         if (projectId == null) {
             return 0;
         }
-        BaseMapper target = switch (table == null ? "" : table) {
-            case "pm_activity" -> activityMapper;
-            case "pm_daily_snapshot" -> dailySnapshotMapper;
-            default -> throw new ServiceException("未知流水表，拒绝操作：" + table);
-        };
+        BaseMapper target;
+        if ("pm_activity".equals(table)) {
+            // 审计表默认禁删（触发器兜底），物理清理前在事务内显式放开
+            mapper.allowActivityPurge();
+            target = activityMapper;
+        } else if ("pm_daily_snapshot".equals(table)) {
+            target = dailySnapshotMapper;
+        } else {
+            throw new ServiceException("未知流水表，拒绝操作：" + table);
+        }
         QueryWrapper<Object> wrapper = new QueryWrapper<>();
         wrapper.eq("project_id", projectId);
         return target.delete(wrapper);

@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @RequiredArgsConstructor
-@Repository
+@Repository("answerLikeRepositoryImpl")
 public class LikeRepositoryImpl implements LikeRepository {
 
     private final QaLikeMapper mapper;

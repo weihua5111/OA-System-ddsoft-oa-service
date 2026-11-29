@@ -20,15 +20,12 @@ import java.util.Objects;
 /**
  * 项目域网关实现（跨域只读通道）。
  *
- * <p>20261010-chenweihua：方案 v3.1 §1.2 P3 —— OKR 只读直连 fe_oa_project，不经 Controller。
- *
- * <p><b>为什么直连表也不走项目域的 Service</b>：项目域存在两条并行路径
- * （/oa/project 空壳与 /fe/oa-c/project），契约未收敛。若现在依赖其中一条，
- * 项目域收敛时 OKR 要跟着改。直连表把耦合压到「一张表的列名」这一最稳定的层次，
+ * <p>20261128-chenweihua：旧项目表 fe_oa_project 已随旧项目管理模块下线，
+ * 本网关改读新 PM 模块的 pm_project，仍保持「只读直连表、不经 Controller」的方式：
+ * 项目域接口仍在演进，直连表把耦合压到「一张表的列名」这一最稳定的层次，
  * 且<u>只读</u>，不会对项目数据产生副作用。
  *
- * <p><b>本类刻意不做的事</b>：不修复项目域的路径断裂、不代建项目、不改项目进度。
- * 那是项目域治理专项的范围。
+ * <p><b>本类刻意不做的事</b>：不代建项目、不改项目进度，那是项目域的范围。
  */
 @Slf4j
 @Component
@@ -49,7 +46,7 @@ public class OkrProjectGatewayImpl implements OkrProjectGateway {
         if (ids.isEmpty()) {
             return Map.of();
         }
-        // del_flag 实测为 varchar，'0' 为未删；类型与 OKR 自身表一致但与外域 collab_task 的 int 不同
+        // pm_project.del_flag 为 char(1)，'0' 为未删
         LambdaQueryWrapper<OaProjectReadPO> wrapper = new LambdaQueryWrapper<OaProjectReadPO>()
                 .in(OaProjectReadPO::getId, ids)
                 .eq(OaProjectReadPO::getDelFlag, "0");
@@ -88,11 +85,7 @@ public class OkrProjectGatewayImpl implements OkrProjectGateway {
 
     /**
      * PO → 只读投影。
-     *
-     * <p>20261010-chenweihua：managerId 在项目域是 varchar，这里转 Long。
-     * 转换放在网关内是刻意的——类型不规范是项目域的问题，
-     * 不该让 OKR 的领域模型跟着用 String 传人员 id。
-     * 非数字内容记 debug 后置空：宁可丢一个展示用的负责人，也不要因此让整个列表报错。
+     * pm_project 的 manager_id 本身就是 bigint，无需再做字符串解析。
      */
     private OkrProjectBriefDTO toBrief(OaProjectReadPO po) {
         OkrProjectBriefDTO dto = new OkrProjectBriefDTO();
@@ -102,47 +95,28 @@ public class OkrProjectGatewayImpl implements OkrProjectGateway {
         dto.setProgress(po.getProgress());
         dto.setStatus(po.getStatus());
         dto.setStatusLabel(projectStatusLabel(po.getStatus()));
-        dto.setManagerId(parseLongSafely(po.getManagerId()));
+        dto.setManagerId(po.getManagerId());
         dto.setStartDate(po.getStartDate());
         dto.setEndDate(po.getEndDate());
         dto.setBudget(po.getBudget());
         return dto;
     }
 
-    /** 项目状态中文名。项目域状态为自由字符串，未知值原样返回，不臆造映射 */
+    /** 项目状态中文名。PM 状态是固定的英文码，未知值原样返回，不臆造映射 */
     private String projectStatusLabel(String status) {
         if (!StringUtils.hasText(status)) {
             return "未知";
         }
         return switch (status) {
-            case "0" -> "未开始";
-            case "1" -> "进行中";
-            case "2" -> "已完成";
-            case "3" -> "已暂停";
-            case "4" -> "已取消";
             case "draft" -> "草稿";
-            case "running", "in_progress" -> "进行中";
-            case "done", "finished", "completed" -> "已完成";
-            case "paused" -> "已暂停";
-            case "cancelled", "canceled" -> "已取消";
+            case "pending_review" -> "待评审";
+            case "reviewing" -> "评审中";
+            case "approved" -> "已立项";
+            case "rejected" -> "已驳回";
+            case "active" -> "进行中";
+            case "archived" -> "已归档";
+            case "cancelled" -> "已取消";
             default -> status;
         };
-    }
-
-    /**
-     * 宽松解析 Long。
-     * 20261010-chenweihua：项目域 manager_id 是 varchar，历史数据可能混入空串或非数字。
-     * 抛异常会让「项目选择器」整页不可用，而负责人只是展示字段，故降级为 null + debug 日志。
-     */
-    private Long parseLongSafely(String raw) {
-        if (!StringUtils.hasText(raw)) {
-            return null;
-        }
-        try {
-            return Long.valueOf(raw.trim());
-        } catch (NumberFormatException e) {
-            log.debug("项目负责人 id 非数字，已置空：{}", raw);
-            return null;
-        }
     }
 }

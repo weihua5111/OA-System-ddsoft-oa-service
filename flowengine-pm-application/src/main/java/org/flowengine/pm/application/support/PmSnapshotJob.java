@@ -30,13 +30,11 @@ import org.flowengine.pm.domain.repository.PmRiskRepository;
 import org.flowengine.pm.domain.repository.PmTaskRepository;
 import org.flowengine.pm.domain.service.EvmCalculator;
 import org.flowengine.pm.domain.service.ProgressRollup;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -79,7 +77,7 @@ public class PmSnapshotJob {
     private final PmNoticeSender noticeSender;
     private final PmActivityRecorder activityRecorder;
     private final PmHealthEvaluator healthEvaluator;
-    private final StringRedisTemplate stringRedisTemplate;
+    private final PmJobRunner jobRunner;
     private final EvmCalculator evmCalculator = new EvmCalculator();
     private final ProgressRollup progressRollup = new ProgressRollup();
 
@@ -88,7 +86,7 @@ public class PmSnapshotJob {
     @Scheduled(cron = "0 0 2 * * ?")
     public void dailySnapshot() {
         try {
-            if (!tryLock("snapshot")) {
+            if (!jobRunner.begin("snapshot")) {
                 return;
             }
             LocalDate today = LocalDate.now();
@@ -104,8 +102,10 @@ public class PmSnapshotJob {
                     log.error("[PmSnapshot] 项目快照失败 projectId={}", p.getId(), e);
                 }
             }
+            jobRunner.finish("snapshot", null);
             log.info("[PmSnapshot] 每日快照完成：{}/{} 个项目", done, projects.size());
         } catch (Exception e) {
+            jobRunner.finish("snapshot", e);
             log.error("[PmSnapshot] 每日快照任务失败", e);
         }
     }
@@ -117,7 +117,7 @@ public class PmSnapshotJob {
     @Scheduled(cron = "0 30 2 * * ?")
     public void correctiveCheck() {
         try {
-            if (!tryLock("corrective")) {
+            if (!jobRunner.begin("corrective")) {
                 return;
             }
             LambdaQueryWrapper<PmProject> w = new LambdaQueryWrapper<>();
@@ -158,7 +158,9 @@ public class PmSnapshotJob {
                     log.error("[PmSnapshot] 纠偏检查失败 projectId={}", p.getId(), e);
                 }
             }
+            jobRunner.finish("corrective", null);
         } catch (Exception e) {
+            jobRunner.finish("corrective", e);
             log.error("[PmSnapshot] 纠偏检查任务失败", e);
         }
     }
@@ -365,7 +367,7 @@ public class PmSnapshotJob {
     @Scheduled(cron = "0 30 8 * * ?")
     public void dueReminder() {
         try {
-            if (!tryLock("due-reminder")) {
+            if (!jobRunner.begin("due-reminder")) {
                 return;
             }
             LocalDate today = LocalDate.now();
@@ -413,8 +415,10 @@ public class PmSnapshotJob {
                 noticeSender.send(t.getAssigneeId(), t.getProjectId(), event, title, content, "task", t.getId());
                 sent++;
             }
+            jobRunner.finish("due-reminder", null);
             log.info("[PmSnapshot] 到期提醒完成：发送 {} 条", sent);
         } catch (Exception e) {
+            jobRunner.finish("due-reminder", e);
             log.error("[PmSnapshot] 到期提醒任务失败", e);
         }
     }
@@ -424,7 +428,7 @@ public class PmSnapshotJob {
     @Scheduled(cron = "0 40 8 * * ?")
     public void issueEscalation() {
         try {
-            if (!tryLock("issue-escalation")) {
+            if (!jobRunner.begin("issue-escalation")) {
                 return;
             }
             LocalDate today = LocalDate.now();
@@ -468,8 +472,10 @@ public class PmSnapshotJob {
                     escalated++;
                 }
             }
+            jobRunner.finish("issue-escalation", null);
             log.info("[PmSnapshot] 问题超期升级完成：{} 个问题", escalated);
         } catch (Exception e) {
+            jobRunner.finish("issue-escalation", e);
             log.error("[PmSnapshot] 问题超期升级任务失败", e);
         }
     }
@@ -479,7 +485,7 @@ public class PmSnapshotJob {
     @Scheduled(cron = "0 0 3 * * ?")
     public void recycleCleanup() {
         try {
-            if (!tryLock("recycle-cleanup")) {
+            if (!jobRunner.begin("recycle-cleanup")) {
                 return;
             }
             LocalDateTime cutoff = LocalDateTime.now().minusDays(30);
@@ -509,8 +515,10 @@ public class PmSnapshotJob {
                     log.error("[PmSnapshot] 回收站批次清理失败 recycleId={} targetType={}", batch.getId(), batch.getTargetType(), e);
                 }
             }
+            jobRunner.finish("recycle-cleanup", null);
             log.info("[PmSnapshot] 回收站清理完成：{}/{} 个批次", cleaned, batches.size());
         } catch (Exception e) {
+            jobRunner.finish("recycle-cleanup", e);
             log.error("[PmSnapshot] 回收站清理任务失败", e);
         }
     }
@@ -529,13 +537,6 @@ public class PmSnapshotJob {
     }
 
     // ===================== 公共 =====================
-
-    /** 多实例防重：拿不到日锁即跳过（锁 2 小时自动过期，失败实例不阻塞次日） */
-    private boolean tryLock(String name) {
-        String key = "pm:job:" + name + ":" + LocalDate.now();
-        Boolean ok = stringRedisTemplate.opsForValue().setIfAbsent(key, "1", Duration.ofHours(2));
-        return Boolean.TRUE.equals(ok);
-    }
 
     private Map<Long, PmProject> activeProjects(List<Long> projectIds) {
         if (projectIds.isEmpty()) {

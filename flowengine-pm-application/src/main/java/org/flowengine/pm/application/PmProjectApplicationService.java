@@ -85,14 +85,27 @@ public class PmProjectApplicationService {
                 PmProject::getPriority, PmProject::getHealth, PmProject::getManagerId, PmProject::getManagerName,
                 PmProject::getSponsorName, PmProject::getPlannedStart, PmProject::getPlannedEnd, PmProject::getProgress,
                 PmProject::getBudgetTotal, PmProject::getCreateTime);
-        permission.applyListVisibility(w);
+        // 20261128-chenweihua：列表口径含私有项目摘要行（内容仍仅成员），保密项目零出现
+        permission.applySummaryVisibility(w);
         w.like(StringUtils.isNotBlank(name), PmProject::getName, name);
         w.eq(StringUtils.isNotBlank(status), PmProject::getStatus, status);
         w.eq(StringUtils.isNotBlank(typeCode), PmProject::getTypeCode, typeCode);
         w.eq(programId != null, PmProject::getProgramId, programId);
         w.eq(managerId != null, PmProject::getManagerId, managerId);
         w.orderByDesc(PmProject::getCreateTime);
-        return projectRepository.selectPage(new Page<>(pn, ps), w);
+        IPage<PmProject> page = projectRepository.selectPage(new Page<>(pn, ps), w);
+        // 私有项目非成员只给摘要：成本类字段不外泄（与详情/导出口径一致）
+        page.getRecords().forEach(p -> {
+            if (!permission.canReadContent(p)) {
+                p.setBudgetTotal(null);
+            }
+        });
+        return page;
+    }
+
+    /** 能力协商（20261128-chenweihua）：前端据此裁剪按钮，避免「全按钮可见、点击 403」 */
+    public Map<String, Object> capabilities(Long id) {
+        return permission.capabilities(id);
     }
 
     public PmProject get(Long id) {

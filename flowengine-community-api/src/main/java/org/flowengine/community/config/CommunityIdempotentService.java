@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @since JDK 25
  */
 @Slf4j
-@Component
+@Component("communityApiIdempotentService")
 public class CommunityIdempotentService {
 
     private final AtomicInteger counter = new AtomicInteger(0);
@@ -69,3 +69,4 @@ public class CommunityIdempotentService {
         return true;
     }
 }
+

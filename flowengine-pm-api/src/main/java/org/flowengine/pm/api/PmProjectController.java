@@ -63,6 +63,21 @@ public class PmProjectController {
         return R.ok(projectService.overview(longId));
     }
 
+    /**
+     * 能力协商（20261128-chenweihua）：返回当前用户在该项目的角色、权限点、可见性与可写状态。
+     * 前端用 v-pm-perm / usePmCaps 裁剪按钮与列，避免「全按钮可见、点击 403」。
+     * 只读接口，用 query 权限即可——非成员也要能拿到「不可见」的判定结果。
+     */
+    @SaCheckPermission("pm:project:query")
+    @GetMapping("/{id}/capabilities")
+    public R<Map<String, Object>> capabilities(@PathVariable String id) {
+        Long longId = PmIds.parse(id);
+        if (longId == null) {
+            return R.fail("ID格式错误");
+        }
+        return R.ok(projectService.capabilities(longId));
+    }
+
     @SaCheckPermission("pm:project:add")
     @PostMapping
     public R<String> add(@RequestBody PmProject entity) {

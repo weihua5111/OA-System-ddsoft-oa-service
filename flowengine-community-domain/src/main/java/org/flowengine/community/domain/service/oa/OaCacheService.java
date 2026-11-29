@@ -13,20 +13,6 @@ package org.flowengine.community.domain.service.oa;
  */
 public interface OaCacheService {
 
-    // ==================== 项目缓存快捷方法 ====================
-
-    Object getProjectListFromL1(String key);
-
-    void setProjectListToL1(String key, Object value);
-
-    void evictProjectListCache();
-
-    Object getProjectDetailFromL1(String key);
-
-    void setProjectDetailToL1(String key, Object value);
-
-    void evictProjectDetailCache(String id);
-
     // ==================== 会议缓存快捷方法 ====================
 
     Object getMeetingListFromL1(String key);
@@ -44,10 +30,6 @@ public interface OaCacheService {
     // ==================== 通用缓存操作 ====================
 
     void evictPattern(String pattern);
-
-    String projectListKey(String suffix);
-
-    String projectDetailKey(String id);
 
     String taskListKey(String suffix);
 
@@ -258,6 +240,4 @@ public interface OaCacheService {
     void evictL2ByPattern(String pattern);
 
     void evictL1ByPattern(String pattern);
-
-    void evictProjectCache(String projectId);
 }

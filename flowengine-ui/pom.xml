@@ -35,7 +35,7 @@
         <!-- 20261115-chenweihua：考试管理系统（四层聚合，决策 E1 后端落地） -->
         <module>../flowengine-exam</module>
         <module>../flowengine-super-form</module>
-        <module>../flowengine-panel</module>
+
         <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（四层聚合） -->
         <module>../flowengine-studio</module>
         <!-- 20261007-chenweihua：综合预约服务系统（四层聚合，五形态合一） -->
@@ -52,6 +52,7 @@
         <module>../flowengine-hr</module>
         <!-- 20261126-chenweihua：问答系统（四层聚合，问题/回答/评论/邀请/悬赏） -->
         <module>../flowengine-answer</module>
+
         <!-- 20261127-chenweihua：通用项目管理模块（四层聚合，16 域 35 表） -->
         <module>../flowengine-pm</module>
     </modules>

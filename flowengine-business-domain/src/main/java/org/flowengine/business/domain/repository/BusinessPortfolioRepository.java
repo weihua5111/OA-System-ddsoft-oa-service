@@ -2,7 +2,6 @@ package org.flowengine.business.domain.repository;
 
 import org.flowengine.business.domain.po.FeBusinessPortfolioPO;
 import org.flowengine.business.domain.po.FeBusinessConfigPO;
-import org.flowengine.business.domain.po.FeBusinessSpecialPO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -53,20 +52,9 @@ public interface BusinessPortfolioRepository {
     List<FeBusinessConfigPO> selectConfigsByEnabled();
 
     /**
-     * 根据专题ID列表查询专题
-     * 用于组合详情中关联专题名称
-     */
-    List<FeBusinessSpecialPO> selectSpecialsByIds(List<Long> ids);
-
-    /**
      * 查询所有配置数量（用于组合统计）
      */
     Integer selectConfigCount();
-
-    /**
-     * 根据专题ID查询专题（用于组合详情中关联专题名称）
-     */
-    FeBusinessSpecialPO selectSpecialById(Long id);
 
     /**
      * 插入业务组合

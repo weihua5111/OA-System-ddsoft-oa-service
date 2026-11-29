@@ -1,4 +1,0 @@
-org.flowengine.topic.config.TopicAutoConfiguration
-org.flowengine.topic.config.TopicVirtualThreadConfig
-org.flowengine.topic.config.TopicCaffeineConfig
-org.flowengine.topic.config.TopicRateLimiterConfig

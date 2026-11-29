@@ -65,13 +65,12 @@ public class ModelApplicationService {
     private final ProcTaskMapper procTaskMapper;
     private final WfSubscribeMapper wfSubscribeMapper;
     private final WfSubscribeNotifyMapper wfSubscribeNotifyMapper;
-    private final WorkflowRelatedDataMapper workflowRelatedDataMapper;
+    private final InstRelatedDataMapper instRelatedDataMapper;
     private final InstinfoUeditorStampMapper instinfoUeditorStampMapper;
     private final InstHoldUpMapper instHoldUpMapper;
     private final InstBackMapper instBackMapper;
     private final WfUrgeRecordMapper wfUrgeRecordMapper;
     private final DraftMapper draftMapper;
-    private final WorkflowStampUsageMapper workflowStampUsageMapper;
     /** 模型定义级 Mapper */
     private final BootSettingsMapper bootSettingsMapper;
     private final FlowButtonConfigMapper flowButtonConfigMapper;
@@ -1174,12 +1173,14 @@ public class ModelApplicationService {
             historicTaskMapper.deleteByInstId(instId);             // fe_wf_historic_task
             wfSubscribeMapper.deleteByInstId(instId);              // fe_wf_subscribe（按 inst_id）
             wfSubscribeNotifyMapper.deleteByInstId(instId);       // fe_wf_subscribe_notify
-            workflowRelatedDataMapper.deleteByInstId(instId);      // fe_workflow_related_data
+            instRelatedDataMapper.deleteByInstId(instId);         // fe_wf_inst_related_data
             instinfoUeditorStampMapper.deleteByInstId(instId);    // fe_wf_instinfo_ueditor_stamp
             instHoldUpMapper.deleteByInstId(instId);              // fe_wf_inst_hold_up
             instBackMapper.deleteByInstId(instId);                 // fe_wf_inst_back
             wfUrgeRecordMapper.deleteByInstId(instId);            // fe_wf_urge_record
-            workflowStampUsageMapper.deleteByInstId(instId);       // fe_workflow_stamp_usage
+            // 20261128-chenweihua：不再清「印章使用」——真实表是 fe_wf_stamp_usage（fe_workflow_stamp_usage
+            // 从未建表），它按「业务类型 + 业务ID」记录引用关系、没有 inst_id，按实例删会误伤别的业务；
+            // 实例级盖章位置已由上面的 fe_wf_instinfo_ueditor_stamp 覆盖。
         }
         log.info("【彻底删除】instId 级实例关联数据清理完成，共清理 {} 个实例", allInstIds.size());
 
