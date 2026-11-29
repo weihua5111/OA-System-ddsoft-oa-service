@@ -1,5 +1,7 @@
 package org.flowengine.infrastructure.im.cache;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -59,15 +61,14 @@ public class ImMultiLevelCacheService {
     // ==================== 写入 ====================
 
     /**
-     * 写入缓存（L1 + L2 Redis，无 TTL，Redis 持久化）。
+     * 写入缓存（L1 + L2 Redis）。
+     *
+     * <p>20261129 P1 治理：旧实现 L2 不设 TTL，长期运行的 IM 会话键只增不减，
+     * 是 Redis 内存持续上涨的隐患。现统一给默认 10 分钟 TTL；
+     * 需要长期保留的调用方请显式使用 {@link #setWithTtl(String, Object, long, TimeUnit)} 指定更长周期。</p>
      */
     public void set(String key, Object value) {
-        cache.put(key, value);
-        try {
-            redisTemplate.opsForValue().set(key, value);
-        } catch (Exception e) {
-            log.warn("[ImMultiLevelCache] L2 Redis set 失败, key={}, 仅保留 L1: {}", key, e.getMessage());
-        }
+        setWithTtl(key, value, 10, TimeUnit.MINUTES);
     }
 
     /**
@@ -192,7 +193,7 @@ public class ImMultiLevelCacheService {
 
         // L2 Redis 清理
         try {
-            Set<String> keys = redisTemplate.keys(pattern + "*");
+            Set<String> keys = RedisUtils.keys(pattern + "*");
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
                 log.info("[ImMultiLevelCache] evictPattern cacheName={}, pattern={}, L1Removed={}, L2Removed={}",

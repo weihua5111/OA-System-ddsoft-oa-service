@@ -62,24 +62,28 @@ class CleanModulesDomainPurityRulesTests {
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void home_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(HOME);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void home_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(HOME);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void configuration_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(CONFIGURATION);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void configuration_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(CONFIGURATION);
     }
@@ -88,48 +92,56 @@ class CleanModulesDomainPurityRulesTests {
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void note_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(NOTE);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void note_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(NOTE);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void notice_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(NOTICE);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void notice_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(NOTICE);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void formanalysis_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(FORMANALYSIS);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void formanalysis_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(FORMANALYSIS);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void oaproject_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(OAPROJECT);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void oaproject_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(OAPROJECT);
     }
@@ -140,18 +152,21 @@ class CleanModulesDomainPurityRulesTests {
     // 迁到 ..infrastructure.repository.impl。三条规则实测全绿,故一并开启(R3 在本批中仅 reservation 可开)。
     @Test
     @Tag("dev")
+    @Tag("ci")
     void reservation_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(RESERVATION);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void reservation_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(RESERVATION);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void reservation_domain_should_not_depend_on_mybatis_plus() {
         RulesCatalog.domainShallNotDependOnMybatisPlus().check(RESERVATION);
     }
@@ -160,18 +175,21 @@ class CleanModulesDomainPurityRulesTests {
     // 领域层零 MyBatis-Plus 依赖。三条规则建域即开,不做事后整改。
     @Test
     @Tag("dev")
+    @Tag("ci")
     void crm_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(CRM);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void crm_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(CRM);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void crm_domain_should_not_depend_on_mybatis_plus() {
         RulesCatalog.domainShallNotDependOnMybatisPlus().check(CRM);
     }
@@ -180,18 +198,21 @@ class CleanModulesDomainPurityRulesTests {
     // 领域层零 MyBatis-Plus 依赖。三条规则建域即开,不做事后整改。
     @Test
     @Tag("dev")
+    @Tag("ci")
     void partner_domain_should_not_contain_Mapper_types() {
         RulesCatalog.domainShallNotContainMapper().check(PARTNER);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void partner_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(PARTNER);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void partner_domain_should_not_depend_on_mybatis_plus() {
         RulesCatalog.domainShallNotDependOnMybatisPlus().check(PARTNER);
     }

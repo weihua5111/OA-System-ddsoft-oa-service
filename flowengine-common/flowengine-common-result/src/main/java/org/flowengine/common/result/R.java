@@ -3,7 +3,14 @@ package org.flowengine.common.result;
 import java.io.Serializable;
 
 /**
- * 统一响应结果
+ * 统一响应结果（历史第二套 R）。
+ *
+ * <p>20261129 P1 治理说明：项目中同时存在 {@code org.flowengine.common.core.domain.R}
+ * 与本类，前者已被 609 个文件使用，是本项目的主流响应类型；本类主要留在 workflow-api 等
+ * 历史模块中。<b>两套并存是迁移期现状，不是两套不同语义</b>：新代码一律使用
+ * {@code common.core.domain.R}，本类只做兼容性保留，后续按模块逐步迁移后删除。
+ * 本类与 core 版本 API 不完全等价（后者有 isSuccess(R)/okMsg/fail(T) 等静态方法），
+ * 迁移时不能简单全局替换 import。</p>
  *
  * @param <T> 数据类型
  * @author 陈伟华

@@ -16,6 +16,7 @@ import org.flowengine.avue.domain.model.entity.FeAvueBinding;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.application.formdata.FormTableManagerService;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -282,6 +283,13 @@ public class AvueDataService {
         placeholders.add("?::timestamp");
         args.add(0);
         placeholders.add("?::smallint");
+        // 20261129 P0-4：与 appendRowScope 同口径落库租户值，避免写入后自己读不到。
+        // values 来自字段白名单，正常不含 tenant_id；这里再防一次重名列。
+        if (!columns.contains("tenant_id")) {
+            columns.add("tenant_id");
+            args.add(TenantHelper.getTenantIdOrDefault());
+            placeholders.add("?::varchar");
+        }
         return new InsertPlan(columns, placeholders, args);
     }
 
@@ -393,6 +401,12 @@ public class AvueDataService {
      * 数据可见范围：self 只看自己建的，dept 看本部门，all 不过滤
      */
     private void appendRowScope(FeAvueBinding binding, StringBuilder where, List<Object> args) {
+        // 20261129 P0-4：row_scope=all 只表示「同租户内不过滤创建人/部门」，绝不等于跨租户放行。
+        // fe_frm_* 动态表豁免 MP 租户拦截器，这里是无条件的第一道租户谓词，
+        // page/get/update/delete/汇总共用一个收口点，避免逐个方法遗漏。
+        where.append(" AND tenant_id = ? ");
+        args.add(TenantHelper.getTenantIdOrDefault());
+
         String scope = binding.getRowScope();
         if ("dept".equals(scope)) {
             where.append(" AND dept_id = ? ");

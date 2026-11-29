@@ -22,7 +22,11 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 会议纪要服务实现类
@@ -42,8 +46,33 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
     @Override
     public List<MeetingMinutesVO> getMeetingMinutesList(String meetingId) {
         List<OaMeetingMinutesEntity> minutesList = minutesMapper.selectByMeetingId(meetingId);
+        if (minutesList == null || minutesList.isEmpty()) {
+            return new ArrayList<>();
+        }
 
-        List<MeetingMinutesVO> result = new ArrayList<>();
+        // 20261129 P1 治理：批量预取创建人，消除循环内 sysUserMapper.selectById（N+1）
+        Set<Long> userIds = new HashSet<>();
+        List<String> minutesIds = new ArrayList<>(minutesList.size());
+        for (OaMeetingMinutesEntity m : minutesList) {
+            minutesIds.add(m.getId());
+            if (StringUtils.hasText(m.getCreateBy())) {
+                try {
+                    userIds.add(Long.parseLong(m.getCreateBy().replace("admin_", "")));
+                } catch (NumberFormatException ignore) {
+                    // 历史非数字创建人：保持原样展示
+                }
+            }
+        }
+        Map<Long, SysUserEntity> userMap = userIds.isEmpty() ? Map.of()
+            : sysUserMapper.selectBatchIds(userIds).stream()
+                .collect(Collectors.toMap(SysUserEntity::getUserId, u -> u, (a, b) -> a));
+
+        // 20261129 P1 治理：议程一次批量查询后分组，消除循环内 findByMinutesId（N+1）
+        Map<String, List<OaMeetingMinutesAgendaEntity>> agendaMap = agendaRepository
+            .findByMinutesIds(minutesIds).stream()
+            .collect(Collectors.groupingBy(OaMeetingMinutesAgendaEntity::getMinutesId));
+
+        List<MeetingMinutesVO> result = new ArrayList<>(minutesList.size());
         for (OaMeetingMinutesEntity m : minutesList) {
             MeetingMinutesVO vo = new MeetingMinutesVO();
             vo.setId(m.getId());
@@ -58,7 +87,7 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
             if (StringUtils.hasText(m.getCreateBy())) {
                 try {
                     Long createById = Long.parseLong(m.getCreateBy().replace("admin_", ""));
-                    SysUserEntity user = sysUserMapper.selectById(createById);
+                    SysUserEntity user = userMap.get(createById);
                     if (user != null) {
                         vo.setCreateById(user.getUserId());
                         vo.setCreateByName(user.getUserName());
@@ -68,8 +97,8 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
                 }
             }
 
-            // 获取议程详情
-            List<OaMeetingMinutesAgendaEntity> agendas = agendaRepository.findByMinutesId(m.getId());
+            // 获取议程详情（已批量预取）
+            List<OaMeetingMinutesAgendaEntity> agendas = agendaMap.getOrDefault(m.getId(), List.of());
 
             List<MeetingMinutesVO.AgendaDetailVO> agendaDetailList = new ArrayList<>();
             for (OaMeetingMinutesAgendaEntity a : agendas) {

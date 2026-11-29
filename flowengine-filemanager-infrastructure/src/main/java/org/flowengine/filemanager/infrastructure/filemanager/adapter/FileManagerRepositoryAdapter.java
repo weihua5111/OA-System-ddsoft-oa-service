@@ -33,6 +33,16 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public List<FileLibrary> findByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return fileManagerMapper.selectByIds(ids).stream()
+                .map(this::convertToDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public FileLibrary save(FileLibrary fileLibrary) {
         FeFileManagerPO po = convertToPO(fileLibrary);
         fileManagerMapper.insert(po);

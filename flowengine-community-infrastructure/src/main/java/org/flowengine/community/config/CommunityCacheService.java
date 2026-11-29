@@ -1,5 +1,7 @@
 package org.flowengine.community.config;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -93,7 +95,7 @@ public class CommunityCacheService {
 
     public void evictArticleListCache() {
         String pattern = CommunityRedisConfig.CACHE_ARTICLE + "list:*";
-        Set<String> keys = communityRedisTemplate.keys(pattern);
+        Set<String> keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             communityRedisTemplate.delete(keys);
         }
@@ -122,7 +124,7 @@ public class CommunityCacheService {
 
     public void evictQuestionListCache() {
         String pattern = CommunityRedisConfig.CACHE_QUESTION + "list:*";
-        Set<String> keys = communityRedisTemplate.keys(pattern);
+        Set<String> keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             communityRedisTemplate.delete(keys);
         }
@@ -177,7 +179,7 @@ public class CommunityCacheService {
 
     public void evictActivityListCache() {
         String pattern = CommunityRedisConfig.CACHE_ACTIVITY + "list:*";
-        Set<String> keys = communityRedisTemplate.keys(pattern);
+        Set<String> keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             communityRedisTemplate.delete(keys);
         }
@@ -201,7 +203,7 @@ public class CommunityCacheService {
 
     public void evictNoticeList(Long userId) {
         String pattern = CommunityRedisConfig.CACHE_NOTICE + "list:" + userId + ":*";
-        Set<String> keys = communityRedisTemplate.keys(pattern);
+        Set<String> keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             communityRedisTemplate.delete(keys);
         }
@@ -233,7 +235,7 @@ public class CommunityCacheService {
     // ==================== 通用缓存操作 ====================
 
     public void evictByPrefix(String prefix) {
-        Set<String> keys = communityRedisTemplate.keys(prefix);
+        Set<String> keys = RedisUtils.keys(prefix);
         if (keys != null && !keys.isEmpty()) {
             communityRedisTemplate.delete(keys);
         }
@@ -360,7 +362,7 @@ public class CommunityCacheService {
         try {
             questionnaireListCache.invalidateAll();
             String pattern = CommunityRedisConfig.CACHE_QUESTIONNAIRE + "list:*";
-            Set<String> keys = communityRedisTemplate.keys(pattern);
+            Set<String> keys = RedisUtils.keys(pattern);
             if (keys != null && !keys.isEmpty()) {
                 communityRedisTemplate.delete(keys);
             }
@@ -686,7 +688,7 @@ public class CommunityCacheService {
         try {
             ebookListCache.invalidateAll();
             String pattern = CommunityRedisConfig.CACHE_EBOOK + "list:*";
-            Set<String> keys = communityRedisTemplate.keys(pattern);
+            Set<String> keys = RedisUtils.keys(pattern);
             if (keys != null && !keys.isEmpty()) {
                 communityRedisTemplate.delete(keys);
             }
@@ -758,7 +760,7 @@ public class CommunityCacheService {
     public void evictWeiboListCache() {
         try {
             weiboListCache.invalidateAll();
-            var keys = communityRedisTemplate.keys(CACHE_WEIBO + "list:*");
+            var keys = RedisUtils.keys(CACHE_WEIBO + "list:*");
             if (keys != null && !keys.isEmpty()) {
                 communityRedisTemplate.delete(keys);
             }

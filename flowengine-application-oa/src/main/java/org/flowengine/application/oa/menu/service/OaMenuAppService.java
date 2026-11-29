@@ -1,5 +1,7 @@
 package org.flowengine.application.oa.menu.service;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.community.common.util.BatchValidationUtils;
 import org.flowengine.domain.model.oa.menu.aggregate.OaMenu;
@@ -20,6 +22,7 @@ import org.dromara.sms4j.api.entity.SmsResponse;
 import org.dromara.sms4j.core.factory.SmsFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
@@ -27,6 +30,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.security.SecureRandom;
 import java.util.LinkedHashMap;
@@ -55,6 +60,7 @@ public class OaMenuAppService {
     private final OaMenuCacheService cacheService;
     private final StringRedisTemplate redisTemplate;
     private final PasswordEncoder passwordEncoder;
+    private final CacheManager cacheManager;
 
     private static final String MENU_VERIFY_KEY_PREFIX = "oa:menu:verify:";
     private static final String MENU_VERIFY_SMS_KEY_PREFIX = "oa:menu:sms:";
@@ -253,10 +259,8 @@ public class OaMenuAppService {
     /**
      * 批量修改菜单排序
      */
-    @Caching(evict = {
-            @CacheEvict(value = "oa:menu:tree", allEntries = true),
-            @CacheEvict(value = "oa:menu:detail", allEntries = true)
-    })
+    // 20261129 P1 治理：缓存失效必须在事务提交后执行，避免回滚后缓存已被清空、
+    // 以及并发读把旧数据回填进缓存。@Caching 在方法进入前失效（先于提交），故移除。
     @Transactional(rollbackFor = Exception.class)
     public void batchUpdateSort(OaMenuBatchSortDTO dto, String operator) {
         if (dto.sortList() == null || dto.sortList().isEmpty()) {
@@ -275,6 +279,14 @@ public class OaMenuAppService {
         }
 
         log.info("批量修改菜单排序成功: count={}", dto.sortList().size());
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                Optional.ofNullable(cacheManager.getCache("oa:menu:tree")).ifPresent(org.springframework.cache.Cache::clear);
+                Optional.ofNullable(cacheManager.getCache("oa:menu:detail")).ifPresent(org.springframework.cache.Cache::clear);
+            }
+        });
     }
 
     // ==================== 多级菜单管理 ====================
@@ -433,7 +445,7 @@ public class OaMenuAppService {
      * 清除菜单验证状态
      */
     public void clearMenuVerify(Long menuId) {
-        Set<String> keys = redisTemplate.keys(MENU_VERIFY_KEY_PREFIX + menuId + ":*");
+        Set<String> keys = RedisUtils.keys(MENU_VERIFY_KEY_PREFIX + menuId + ":*");
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
             log.info("清除菜单验证缓存: menuId={}", menuId);

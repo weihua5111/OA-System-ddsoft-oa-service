@@ -2,6 +2,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * 20260401-完善-文件日志服务
@@ -560,11 +562,16 @@ public class FeFileLogService {
      */
     private String getFileFullPath(Long fileId) {
         List<Long> chain = fileAuthService.getInheritChain(fileId);
+        if (chain == null || chain.isEmpty()) {
+            return "";
+        }
+        // 20261129 P1：整条继承链一次查回，消除循环内 findById（N+1）
+        Map<Long, FileLibrary> libraries = fileManagerRepository.findByIds(chain).stream()
+            .collect(Collectors.toMap(FileLibrary::getId, f -> f, (a, b) -> a));
         StringBuilder path = new StringBuilder();
         for (int i = 0; i < chain.size(); i++) {
-            var file = fileManagerRepository.findById(chain.get(i));
-            if (file.isPresent()) {
-                var fileLibrary = file.get();
+            FileLibrary fileLibrary = libraries.get(chain.get(i));
+            if (fileLibrary != null) {
                 if (i > 0) path.append("/");
                 path.append(fileLibrary.getFileName());
             }
@@ -598,14 +605,26 @@ public class FeFileLogService {
         if (logs == null || logs.isEmpty()) {
             return;
         }
+        // 20261129 P1：先收集缺失文件名的 ID，一次批量查询后回填（消除循环内 findById）
+        Set<Long> missingIds = new HashSet<>();
+        for (Map<String, Object> log : logs) {
+            if ((log.get("fileShowName") == null || ((String) log.get("fileShowName")).isEmpty())
+                    && log.get("fileId") != null) {
+                missingIds.add(((Number) log.get("fileId")).longValue());
+            }
+        }
+        if (missingIds.isEmpty()) {
+            return;
+        }
+        Map<Long, String> nameMap = fileManagerRepository.findByIds(new ArrayList<>(missingIds)).stream()
+            .collect(Collectors.toMap(FileLibrary::getId, FileLibrary::getFileName, (a, b) -> a));
         for (Map<String, Object> log : logs) {
             if (log.get("fileShowName") == null || ((String) log.get("fileShowName")).isEmpty()) {
-                // 根据fileId查询文件名
                 Long fileId = log.get("fileId") != null ? ((Number) log.get("fileId")).longValue() : null;
                 if (fileId != null) {
-                    var file = fileManagerRepository.findById(fileId);
-                    if (file.isPresent()) {
-                        log.put("fileShowName", file.get().getFileName());
+                    String fileName = nameMap.get(fileId);
+                    if (fileName != null) {
+                        log.put("fileShowName", fileName);
                     }
                 }
             }

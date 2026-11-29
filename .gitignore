@@ -4,7 +4,7 @@
 #  src 为空，仅含被忽略的 target/ 与 .flattened-pom.xml 构建产物，
 #  Maven 不识别、git 不跟踪，已全部删除。涉及 carousel/configuration/
 #  dynamic/filemanager/formtabledocument/market/notice/portal/search/
-#  service/tool/topic/topology/vote/oaproject 等模块）
+#  service/tool/topic/vote/oaproject 等模块）
 
 ######################################################################
 # Build Tools / 编译产物（打包编译的不要进仓库）

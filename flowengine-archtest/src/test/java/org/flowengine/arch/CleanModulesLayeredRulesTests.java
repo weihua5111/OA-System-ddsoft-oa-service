@@ -101,6 +101,7 @@ class CleanModulesLayeredRulesTests {
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void home_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(HOME);
     }
@@ -110,18 +111,21 @@ class CleanModulesLayeredRulesTests {
     @Disabled("oaproject 应用层整改期:R4 仍有 1542 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
+    @Tag("ci")
     void oaproject_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(OAPROJECT);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void configuration_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(CONFIGURATION);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void carousel_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(CAROUSEL);
     }
@@ -130,6 +134,7 @@ class CleanModulesLayeredRulesTests {
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void note_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(NOTE);
     }
@@ -137,12 +142,14 @@ class CleanModulesLayeredRulesTests {
     // notice 域 R4 整改完成(2026-09-04 SysNoticeOptionsServiceImpl 改用 SysOptionsRepository 端口),实测 0 处反向依赖,纳入强校验
     @Test
     @Tag("dev")
+    @Tag("ci")
     void notice_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(NOTICE);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void report_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(REPORT);
     }
@@ -181,6 +188,7 @@ class CleanModulesLayeredRulesTests {
     @Disabled("workflow 应用层整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
+    @Tag("ci")
     void workflow_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(WORKFLOW);
     }
@@ -201,6 +209,7 @@ class CleanModulesLayeredRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void workflow_batch1_scheduler_model_stepsetting_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructureIn(
                 "org.flowengine.workflow.application.workflow.scheduler..",
@@ -220,6 +229,7 @@ class CleanModulesLayeredRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void workflow_batch2_component_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructureIn(
                 "org.flowengine.workflow.application.component..").check(WORKFLOW);
@@ -233,6 +243,7 @@ class CleanModulesLayeredRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void workflow_batch3_definition_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructureIn(
                 "org.flowengine.workflow.application.definition..").check(WORKFLOW);
@@ -248,6 +259,7 @@ class CleanModulesLayeredRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void workflow_batch4_portal_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructureIn(
                 "org.flowengine.workflow.application.portal..").check(WORKFLOW);
@@ -265,6 +277,7 @@ class CleanModulesLayeredRulesTests {
     @Disabled("A0-2 第5批 converter 改期:523 条边全是转换器签名里的 PO 类型引用,正解(换领域模型签名)以第 6/7 批 Service 切端口为前置,20261014 已定随迁收尾")
     @Test
     @Tag("dev")
+    @Tag("ci")
     void workflow_batch5_converter_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructureIn(
                 "org.flowengine.workflow.application.workflow.converter..").check(WORKFLOW);
@@ -294,6 +307,7 @@ class CleanModulesLayeredRulesTests {
             + "长期红灯会使整条分层门禁失去意义，按本文件惯例显式挂账，待该批归零后解除")
     @Test
     @Tag("dev")
+    @Tag("ci")
     void workflow_batch6_service_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructureInExcept(
                 "org.flowengine.workflow.application.workflow.service..",
@@ -305,6 +319,7 @@ class CleanModulesLayeredRulesTests {
     // 说明：此测试验证 CQRS 模式的合理性，统计类和复杂查询服务可以依赖 infrastructure 层
     @Test
     @Tag("dev")
+    @Tag("ci")
     void workflow_cqrs_query_service_exemption() {
         // 暂时跳过此测试，因为当前 workflow 域仍有大量 infrastructure 依赖
         // 待后续逐步清理后启用
@@ -316,6 +331,7 @@ class CleanModulesLayeredRulesTests {
     @Disabled("filemanager 应用层整改期:R4 仍有 27 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
+    @Tag("ci")
     void filemanager_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(FILEMANAGER);
     }
@@ -325,6 +341,7 @@ class CleanModulesLayeredRulesTests {
     @Disabled("community 应用层整改期:R4 仍有 15 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
+    @Tag("ci")
     void community_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(COMMUNITY);
     }
@@ -334,12 +351,14 @@ class CleanModulesLayeredRulesTests {
     @Disabled("market 应用层整改期:R4 仍有 13 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
+    @Tag("ci")
     void market_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(MARKET);
     }
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void formanalysis_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(FORMANALYSIS);
     }
@@ -349,6 +368,7 @@ class CleanModulesLayeredRulesTests {
     // (+ infrastructure 实现),应用层不再穿透;实测 application→infrastructure 反向依赖为 0。
     @Test
     @Tag("dev")
+    @Tag("ci")
     void reservation_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(RESERVATION);
     }
@@ -356,6 +376,7 @@ class CleanModulesLayeredRulesTests {
     // reservation 接口层只依赖 application 服务,不直连 infrastructure
     @Test
     @Tag("dev")
+    @Tag("ci")
     void reservation_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.reservation.api..").check(RESERVATION);
     }
@@ -365,6 +386,7 @@ class CleanModulesLayeredRulesTests {
     // 这三条规则从第一天就纳入强校验,避免像 oaproject/workflow 那样事后补 1500+ 处整改。
     @Test
     @Tag("dev")
+    @Tag("ci")
     void okr_domain_should_be_pure() {
         RulesCatalog.domainShallNotContainMapper().check(OKR);
         RulesCatalog.domainShallNotContainPO().check(OKR);
@@ -373,6 +395,7 @@ class CleanModulesLayeredRulesTests {
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void okr_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(OKR);
     }
@@ -380,6 +403,7 @@ class CleanModulesLayeredRulesTests {
     // okr 接口层只依赖 application 服务,不直连 infrastructure
     @Test
     @Tag("dev")
+    @Tag("ci")
     void okr_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.okr.api..").check(OKR);
     }
@@ -388,6 +412,7 @@ class CleanModulesLayeredRulesTests {
     // 全部持久化落在 infrastructure。这四条规则从第一天就纳入强校验,避免事后整改。
     @Test
     @Tag("dev")
+    @Tag("ci")
     void crm_domain_should_be_pure() {
         RulesCatalog.domainShallNotContainMapper().check(CRM);
         RulesCatalog.domainShallNotContainPO().check(CRM);
@@ -396,6 +421,7 @@ class CleanModulesLayeredRulesTests {
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void crm_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(CRM);
     }
@@ -403,6 +429,7 @@ class CleanModulesLayeredRulesTests {
     // crm 接口层只依赖 application 服务,不直连 infrastructure
     @Test
     @Tag("dev")
+    @Tag("ci")
     void crm_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.crm.api..").check(CRM);
     }
@@ -411,6 +438,7 @@ class CleanModulesLayeredRulesTests {
     // 全部持久化落在 infrastructure。这四条规则从第一天就纳入强校验,避免事后整改。
     @Test
     @Tag("dev")
+    @Tag("ci")
     void partner_domain_should_be_pure() {
         RulesCatalog.domainShallNotContainMapper().check(PARTNER);
         RulesCatalog.domainShallNotContainPO().check(PARTNER);
@@ -419,6 +447,7 @@ class CleanModulesLayeredRulesTests {
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void partner_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(PARTNER);
     }
@@ -426,6 +455,7 @@ class CleanModulesLayeredRulesTests {
     // partner 接口层只依赖 application 服务,不直连 infrastructure
     @Test
     @Tag("dev")
+    @Tag("ci")
     void partner_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.partner.api..").check(PARTNER);
     }
@@ -435,6 +465,7 @@ class CleanModulesLayeredRulesTests {
     // 这三条规则从第一天就纳入强校验,避免像 oaproject/workflow 那样事后补 1500+ 处整改。
     @Test
     @Tag("dev")
+    @Tag("ci")
     void answer_domain_should_be_pure() {
         RulesCatalog.domainShallNotContainMapper().check(ANSWER);
         RulesCatalog.domainShallNotContainPO().check(ANSWER);
@@ -443,6 +474,7 @@ class CleanModulesLayeredRulesTests {
 
     @Test
     @Tag("dev")
+    @Tag("ci")
     void answer_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(ANSWER);
     }
@@ -450,6 +482,7 @@ class CleanModulesLayeredRulesTests {
     // answer 接口层只依赖 application 服务,不直连 infrastructure
     @Test
     @Tag("dev")
+    @Tag("ci")
     void answer_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.answer.api..").check(ANSWER);
     }

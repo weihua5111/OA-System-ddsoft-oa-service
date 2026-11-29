@@ -1,5 +1,7 @@
 package org.flowengine.community.config;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import com.google.common.hash.BloomFilter;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -111,7 +113,7 @@ public class CommunityBloomFilterConfig {
      */
     private void warmUpFilter(BloomFilter<String> filter, String pattern) {
         try {
-            Set<String> keys = communityStringRedisTemplate.keys(pattern);
+            Set<String> keys = RedisUtils.keys(pattern);
             if (keys != null) {
                 for (String key : keys) {
                     // 从key中提取ID

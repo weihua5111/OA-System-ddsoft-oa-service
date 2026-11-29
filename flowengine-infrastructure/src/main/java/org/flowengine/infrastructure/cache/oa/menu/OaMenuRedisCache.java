@@ -1,5 +1,7 @@
 package org.flowengine.infrastructure.cache.oa.menu;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.domain.model.oa.menu.aggregate.OaMenu;
@@ -289,7 +291,7 @@ public class OaMenuRedisCache {
 
     private void clearKeysByPattern(String pattern) {
         try {
-            var keys = redisTemplate.keys(pattern);
+            var keys = RedisUtils.keys(pattern);
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
             }

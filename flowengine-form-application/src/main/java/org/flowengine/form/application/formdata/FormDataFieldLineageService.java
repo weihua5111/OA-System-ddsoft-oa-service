@@ -2,6 +2,7 @@ package org.flowengine.form.application.formdata;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -52,8 +53,10 @@ public class FormDataFieldLineageService {
         List<FrmPhysicalTablePO> tables;
         try {
             tables = jdbcTemplate.query(
+                // 20261129 P0-4：元数据表虽然走 MP 时有租户拦截，但这里是 JdbcTemplate 直连，
+                // 必须显式带租户谓词，否则可跨租户枚举表单物理表。
                 "SELECT id, form_key, table_name, form_version FROM fe_frm_physical_table"
-                    + " WHERE form_key = ? ORDER BY form_version ASC LIMIT " + MAX_VERSIONS,
+                    + " WHERE form_key = ? AND tenant_id = ? ORDER BY form_version ASC LIMIT " + MAX_VERSIONS,
                 (rs, i) -> {
                     FrmPhysicalTablePO po = new FrmPhysicalTablePO();
                     po.setId(rs.getLong("id"));
@@ -61,7 +64,7 @@ public class FormDataFieldLineageService {
                     po.setTableName(rs.getString("table_name"));
                     po.setFormVersion(rs.getInt("form_version"));
                     return po;
-                }, safeKey);
+                }, safeKey, TenantHelper.getTenantIdOrDefault());
         } catch (Exception e) {
             log.error("[FieldLineage] 查物理表版本失败 formKey={}", safeKey, e);
             return out;
@@ -95,8 +98,9 @@ public class FormDataFieldLineageService {
     private String resolveDbColumnByTableId(Long tableId, String field) {
         try {
             List<String> cols = jdbcTemplate.queryForList(
-                "SELECT db_column FROM fe_frm_field_meta WHERE table_id = ? AND field_name = ? LIMIT 1",
-                String.class, tableId, field);
+                "SELECT db_column FROM fe_frm_field_meta"
+                    + " WHERE table_id = ? AND field_name = ? AND tenant_id = ? LIMIT 1",
+                String.class, tableId, field, TenantHelper.getTenantIdOrDefault());
             if (!cols.isEmpty()) {
                 return cols.get(0);
             }
@@ -111,8 +115,9 @@ public class FormDataFieldLineageService {
     private String queryLifecycle(Long tableId, String field) {
         try {
             List<String> ls = jdbcTemplate.queryForList(
-                "SELECT lifecycle FROM fe_frm_field_meta WHERE table_id = ? AND field_name = ? LIMIT 1",
-                String.class, tableId, field);
+                "SELECT lifecycle FROM fe_frm_field_meta"
+                    + " WHERE table_id = ? AND field_name = ? AND tenant_id = ? LIMIT 1",
+                String.class, tableId, field, TenantHelper.getTenantIdOrDefault());
             return ls.isEmpty() ? null : ls.get(0);
         } catch (Exception e) {
             log.error("[FieldLineage] 查 lifecycle 失败 tableId={}, field={}", tableId, field, e);
@@ -146,8 +151,8 @@ public class FormDataFieldLineageService {
             Long c = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tableName)
                     + " WHERE " + FormTableManagerService.quoteIdent(column) + " IS NOT NULL"
-                    + "   AND del_flag = 0",
-                Long.class);
+                    + "   AND del_flag = 0 AND tenant_id = ?",
+                Long.class, TenantHelper.getTenantIdOrDefault());
             return c == null ? 0L : c;
         } catch (Exception e) {
             log.error("[FieldLineage] 统计列非空行数失败 table={}, column={}", tableName, column, e);

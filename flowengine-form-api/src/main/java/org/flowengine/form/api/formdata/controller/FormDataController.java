@@ -299,6 +299,8 @@ public class FormDataController {
      * 迁移状态（管理员）
      */
     @GetMapping("/migrate/status")
+    // 20261129 P1：类注释已声明 migrate* 需 workflow:formTable:migrate，此前漏加注解。
+    @SaCheckPermission("workflow:formTable:migrate")
     public R<MigrationStatusVO> migrationStatus() {
         MigrationStatusVO vo = new MigrationStatusVO();
         try {
@@ -491,7 +493,8 @@ public class FormDataController {
         }
         int version = req.getFormVersion() == null ? 1 : req.getFormVersion();
         boolean isDraft = req.getIsDraft() == null || req.getIsDraft();
-        String operator = req.getOperator() != null ? req.getOperator() : SecurityContext.getCurrentUsername();
+        // 20261129 P1：operator 是审计字段，不能由客户端自报（否则可伪造操作人）。
+        String operator = SecurityContext.getCurrentUsername();
 
         FormDataSaveService.SaveResult result = saveService.saveStandalone(
             req.getFormKey(), version, req.getFormData(), isDraft, operator);

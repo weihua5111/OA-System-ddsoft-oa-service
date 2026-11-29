@@ -2,6 +2,7 @@ package org.flowengine.admin.domain.model.meeting.repository;
 
 import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesAgendaEntity;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +29,14 @@ public interface OaMeetingMinutesAgendaRepository {
      * @return 议程列表
      */
     List<OaMeetingMinutesAgendaEntity> findByMinutesId(String minutesId);
+
+    /**
+     * 批量按纪要 ID 查询议程（20261129 P1：消除列表页 N+1）。
+     *
+     * @param minutesIds 纪要 ID 集合
+     * @return 议程列表，按纪要 ID 与 id 升序
+     */
+    List<OaMeetingMinutesAgendaEntity> findByMinutesIds(Collection<String> minutesIds);
 
     /**
      * 保存纪要议程

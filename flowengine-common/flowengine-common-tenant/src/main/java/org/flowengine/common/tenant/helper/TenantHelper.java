@@ -371,7 +371,17 @@ public class TenantHelper {
         if (StringUtils.isNotBlank(tenantId)) {
             return tenantId;
         }
-        String fallback = SpringUtils.getProperty("tenant.default-tenant-id", "000000");
+        String fallback = null;
+        try {
+            fallback = SpringUtils.getProperty("tenant.default-tenant-id", "000000");
+        } catch (Exception e) {
+            // 无 Spring 上下文（单测、异步线程、启动阶段）时 Hutool 的实现可能返回 null 或直接抛错。
+            // 绝不能把 null 交给调用方拼进 SQL：tenant_id = NULL 恒不成立，会变成"数据写了查不到"。
+            log.warn("[Tenant] 读取 tenant.default-tenant-id 失败，使用内置兜底 000000: {}", e.getMessage());
+        }
+        if (StringUtils.isBlank(fallback)) {
+            fallback = "000000";
+        }
         log.debug("[Tenant] 当前上下文无登录态，租户回落到默认租户: {}", fallback);
         return fallback;
     }

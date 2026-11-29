@@ -79,8 +79,12 @@ public class PlusTenantLineHandler implements TenantLineHandler {
         // 动态表的读写走 JdbcTemplate + 字段白名单（FormDataRepository），
         // 本就不经过 MP 租户拦截器链；而一旦将来有代码路径让这些表进入 MP 视野，
         // 拦截器会注入 StringValue('000000')，与历史 bigint 类型冲突
-        // （invalid input syntax for type bigint）。租户隔离由业务层的
-        // form_key + dept_id 维度保证，不依赖 MP 拦截器。
+        // （invalid input syntax for type bigint）。
+        // 20261129 P0-4：租户隔离不再依赖 form_key + dept_id 的间接保证，
+        // 所有访问 fe_frm_* 的 JdbcTemplate 路径必须在 SQL 中显式带 tenant_id 谓词，
+        // 并在写入时落库 tenant_id（见 FormDataRepository / AvueDataService /
+        // FormDataReportService / FormDataFieldLineageService）。新增动态表访问路径时
+        // 必须同步补租户条件，不能依赖本拦截器兜底。
         if (isFormDataTable(tableName)) {
             return true;
         }

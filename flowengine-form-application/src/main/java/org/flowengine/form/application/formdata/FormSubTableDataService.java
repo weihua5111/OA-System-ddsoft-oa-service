@@ -1,6 +1,7 @@
 package org.flowengine.form.application.formdata;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +41,9 @@ public class FormSubTableDataService {
     private static final String INSERT_SQL =
         "INSERT INTO %s (inst_id, step_id, form_key, form_version, row_no, %s, "
         + "create_by, create_time, update_by, update_time, del_flag, tenant_id) "
-        + "VALUES (?, ?, ?, ?, ?, %s, ?, CURRENT_TIMESTAMP, ?, CURRENT_TIMESTAMP, 0, 0)";
+        // 20261129 P0-4：原实现把 tenant_id 硬编码为 0（bigint 时代遗留），
+        // 现行列为 varchar(20) 且默认租户为 000000，导致子表行带错租户、主表带租户时读不回来。
+        + "VALUES (?, ?, ?, ?, ?, %s, ?, CURRENT_TIMESTAMP, ?, CURRENT_TIMESTAMP, 0, ?)";
 
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
@@ -69,8 +72,10 @@ public class FormSubTableDataService {
                 schema.getFormKey(), field.getFieldName(), schema.getFormVersion());
             List<Object> rows = toRows(formData.get(field.getFieldName()));
             // 先删后插：全量替换语义（无级联依赖、无外键，直接 DELETE）
+            // 20261129 P0-4：先删后插必须限定租户，否则知道 inst_id 就能删跨租户子表行。
             jdbcTemplate.update("DELETE FROM " + FormTableManagerService.quoteIdent(subName)
-                + " WHERE inst_id = ? AND step_id = ?", instId, stepId);
+                + " WHERE inst_id = ? AND step_id = ? AND tenant_id = ?",
+                instId, stepId, TenantHelper.getTenantIdOrDefault());
             if (rows.isEmpty()) {
                 continue;
             }
@@ -84,7 +89,7 @@ public class FormSubTableDataService {
             for (Object rowObj : rows) {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> row = (Map<String, Object>) rowObj;
-                Object[] params = new Object[7 + field.getSubFields().size()];
+                Object[] params = new Object[8 + field.getSubFields().size()];
                 params[0] = instId;
                 params[1] = stepId;
                 params[2] = schema.getFormKey();
@@ -94,8 +99,9 @@ public class FormSubTableDataService {
                 for (FormSchema.FieldSchema s : field.getSubFields()) {
                     params[idx++] = serializeBizValue(row.get(s.getFieldName()));
                 }
+                params[params.length - 3] = execBy;
                 params[params.length - 2] = execBy;
-                params[params.length - 1] = execBy;
+                params[params.length - 1] = TenantHelper.getTenantIdOrDefault();
                 batch.add(params);
             }
             jdbcTemplate.batchUpdate(sql, batch);
@@ -116,8 +122,9 @@ public class FormSubTableDataService {
             try {
                 List<Map<String, Object>> list = jdbcTemplate.queryForList(
                     "SELECT * FROM " + FormTableManagerService.quoteIdent(subName)
-                        + " WHERE inst_id = ? AND step_id = ? AND del_flag = 0 ORDER BY row_no ASC",
-                    instId, stepId);
+                        + " WHERE inst_id = ? AND step_id = ? AND del_flag = 0 AND tenant_id = ?"
+                        + " ORDER BY row_no ASC",
+                    instId, stepId, TenantHelper.getTenantIdOrDefault());
                 result.put(field.getFieldName(),
                     list.isEmpty() ? new ArrayList<>() : list.stream()
                         .map(FormSubTableDataService::toSubRowValue)

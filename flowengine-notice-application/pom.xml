@@ -54,6 +54,16 @@
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
+        <!-- SSE / WebSocket 消息推送（SysNoticeApplicationService 引用 common.sse.utils / common.websocket.utils） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-sse</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-websocket</artifactId>
+        </dependency>
+
         <!-- MyBatis-Plus ORM -->
         <dependency>
             <groupId>com.baomidou</groupId>

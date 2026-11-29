@@ -24,6 +24,9 @@ public interface FileManagerRepository {
      */
     Optional<FileLibrary> findById(Long id);
 
+    /** 20261129 P1：批量按 ID 查询，避免列表场景逐条查库。 */
+    List<FileLibrary> findByIds(List<Long> ids);
+
     /**
      * 保存文件
      * @param fileLibrary 文件库实体

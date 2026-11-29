@@ -574,6 +574,19 @@
         WHERE id = #{id} AND del_flag = '0'
     </select>
 
+    <!-- 20261129 P1：批量按 ID 查询，消除日志列表/路径拼接中的 N+1 -->
+    <select id="selectByIds" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
+        SELECT id, file_name, file_size, file_type, file_suffix, file_href, file_path,
+               file_parent_id, file_floor, file_parent_path, file_orig_url, version_num,
+               recycle_flag, file_num, library_flag, library_id, is_public, description,
+               tags, cover_url, icon, color, library_type, sort_order, status, remark,
+               is_top, download, browse_count, file_exists, file_exists_check_time,
+               create_by, create_time, update_by, update_time, tenant_code
+        FROM fe_file_manager
+        WHERE del_flag = '0' AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
     <!-- 20260328-陈伟华-根据文件编号查询 -->
     <select id="selectByFileNum" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
         SELECT * FROM fe_file_manager

@@ -127,24 +127,16 @@
         </dependency>
 
     <!--
-        【架构原则】API 层仅依赖 Domain 层，Infra/App 实现通过 @Import 自动注入。
-        依赖层次（严格单向）：
+        【架构原则】API 层以 Domain 契约为主，为 Controller 编译需要保留
+        application 层依赖（Controller 直接引用其中的 DTO 与 Service 接口）。
+        依赖层次：
             API -> Domain <- Application <- Infrastructure
-        API 层禁止直接依赖 Application / Infrastructure 层。
-        20260706-重大修复 IncompatibleClassChangeError：
-        本 POM 在此声明 flowengine-community-application 依赖（scope=compile）
-        避免 admin 直接依赖 application 时被传递拉进 classpath。
-        两个模块存在同名同包不同实现的 service 类型：
-          - flowengine-community-api 提供 *Service 接口（@Service 标注的实现类（stub）
-          - flowengine-community-application 提供 *ServiceImpl 实现类
-        JVM 类加载器扫描 classpath 时（顺序未定义），先找到 @Service 版本的 stub class
-        加载 application 的 Impl 时会得到 IncompatibleClassChangeError：
-          "class XxxService has interface XxxService as super class"
-        解决方式：
-          1) 依赖保留为 compile（编译期需要它，否则 controller 找不到 service 类型）
-          2) 加上 <optional>true</optional>，运行时不下游消费者传递依赖它
-             并确保 community-application 在 classpath 上排在 community-api 之前
-             这样类加载器先加载到 application 的 interface 版本（而非 api 的 class stub）
+        20261129-收敛说明（替代原 20260706 IncompatibleClassChangeError 修复注释）：
+        api 与 application 间 43 组同 FQCN 重复类（39 DTO + 4 Service 接口）已全部收敛，
+        classpath 上仅剩 application 唯一版本，IncompatibleClassChangeError / NoSuchMethodError
+        条件已消除，无需再依赖 classpath 顺序规避。
+        <optional>true</optional> 保留：本依赖不向 server 等下游传递，
+        server 侧对 application / infrastructure 的显式依赖是运行时所需，不受影响。
     -->
 
     <!-- FlowEngine 社区领域层（唯一业务依赖） -->

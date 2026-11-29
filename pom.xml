@@ -83,14 +83,22 @@
         <!--
             开发时间：2026-10-05
             作者：chenweihua
-            说明：surefire 通过 <groups>${profiles.active}</groups> 做 JUnit5 @Tag 分组过滤。
-                  profiles.active 的值最终由激活的 profile 决定：dev profile 带
-                  activeByDefault=true，所以不带 -P 时实际是 dev 分组，而不是下面这个默认值。
-                  测试类需要打 @Tag("dev") 才会在默认构建里被执行；只打其他标签会被整类
-                  过滤掉，表现为 "Tests run: 0" + BUILD SUCCESS（静默通过）。
-                  排查方式：mvn -X 看 properties used 里的 profiles.active。
+            说明：                  20261129 起 surefire 改由 <groups>${test.groups}</groups> 做 JUnit5 @Tag 过滤，
+                  不再复用 profiles.active。下方 profiles.active 仅保留给环境配置使用。
+                  旧机制的问题：dev profile 带 activeByDefault=true，显式 -Pci 时失效并回落到
+                  local，导致只打 @Tag("dev") 的测试被整类过滤，出现
+                  "Tests run: 0" + BUILD SUCCESS（静默通过）。排查方式：mvn -X 看
+                  properties used 里的 test.groups。
         -->
         <profiles.active>local</profiles.active>
+        <!--
+            20261129 P1 治理：测试分组与环境 profile 解耦。
+            原 surefire 用 ${profiles.active} 做 JUnit5 @Tag 过滤：dev 是 activeByDefault，
+            显式激活 -Pci 后该 profile 失效、回落到 local，大量 dev 标签测试静默不跑。
+            现统一由 test.groups 控制，默认跑 local+dev 全部标签；CI 再加 ci 标签。
+            需要临时只跑一组时用 -Dtest.groups=dev 覆盖。
+        -->
+        <test.groups>local,dev</test.groups>
         <jacoco.version>0.8.16</jacoco.version>
 
         <!-- Caffeine 本地缓存版本 (Spring Boot BOM未包含，使用 ${caffeine.version} 引用) -->
@@ -177,6 +185,7 @@
             <id>ci</id>
             <properties>
                 <skipTests>false</skipTests>
+                <test.groups>local,dev,ci</test.groups>
             </properties>
             <build>
                 <plugins>
@@ -1365,11 +1374,6 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-topology-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-filemanager-domain</artifactId>
                 <version>6.0.0</version>
             </dependency>
@@ -1744,8 +1748,8 @@
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
                     <argLine>-Dfile.encoding=UTF-8</argLine>
-                    <!-- 使用profiles.active分组执行单元测试@Tag标记 -->
-                    <groups>${profiles.active}</groups>
+                    <!-- 20261129：由 test.groups 控制 @Tag 过滤，不再与 profiles.active 耦合 -->
+                    <groups>${test.groups}</groups>
                     <!-- 设为默认环境 -->
                     <excludedGroups>exclude</excludedGroups>
                 </configuration>

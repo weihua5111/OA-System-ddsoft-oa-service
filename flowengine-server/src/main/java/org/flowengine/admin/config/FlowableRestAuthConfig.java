@@ -1,6 +1,5 @@
 package org.flowengine.admin.config;
 
-import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.SaTokenException;
 import cn.dev33.satoken.stp.StpUtil;
 import jakarta.servlet.Filter;
@@ -10,65 +9,45 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.flowengine.common.core.constant.TenantConstants;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.io.IOException;
+import java.util.Locale;
 
 /**
- * Flowable 官方 REST 端点的登录校验。
+ * Flowable 官方 REST 端点的认证与授权护栏。
  *
- * <p><b>20261017-chenweihua-安全加固（N-48，审计报告 P0）</b>
- *
- * <p><b>漏洞现状</b>：{@code flowable-spring-boot-starter-rest} 会注册自己的 DispatcherServlet
+ * <p><b>背景</b>：{@code flowable-spring-boot-starter-rest} 注册了自己的 DispatcherServlet
  * （{@code /process-api}、{@code /cmmn-api}、{@code /dmn-api}、{@code /event-registry-api}、{@code /idm-api}）。
- * 而本项目的认证完全依赖 Sa-Token 拦截器，它是靠 {@code WebMvcConfigurer#addInterceptors} 注册的，
- * <b>只作用于主 DispatcherServlet</b>，覆盖不到这些子 servlet；
- * 同时 {@code application.yml} 里 {@code flowable.idm.rest.auth-enabled: false}
- * 又关掉了 Flowable 自带的 Basic 认证。两层防护都没有，等于匿名即可：
- * <ul>
- *   <li>{@code POST /process-api/repository/deployments} 部署任意 BPMN（流程定义内可携带表达式、脚本任务）</li>
- *   <li>{@code POST /process-api/runtime/process-instances} 以任意身份启动流程</li>
- *   <li>{@code DELETE /process-api/runtime/process-instances/{id}} 终止他人流程</li>
- *   <li>{@code GET /idm-api/users} 读取 IDM 用户表</li>
- * </ul>
+ * 本项目的 Sa-Token 拦截器只挂在真实 DispatcherServlet 上，覆盖不到这些子 servlet；
+ * 同时 {@code flowable.idm.rest.auth-enabled: false} 又关掉了 Flowable 自带的 Basic 认证。
+ * 因此此前这些端点存在匿名部署 BPMN（表达式/脚本任务 → RCE）、读取 IDM 用户表等风险。
  *
- * <p><b>为什么用 Servlet Filter，而不是 Spring Security 的 SecurityFilterChain</b>：
+ * <p><b>20261129 加固（审计报告 P0-01 遗留项）</b>：原来的过滤器只做 {@code checkLogin()}，
+ * 且依赖子 servlet 中的 {@code RequestContextHolder}；运行时实测该上下文在子 servlet 中读不到
+ * 登录态，出现「有效 token 与匿名都返回 401」的 fail-closed 假象。一旦有人"修好"上下文读取，
+ * 权限缺口就会立刻暴露。现在改为：
  * <ol>
- *   <li><b>过滤器的作用域</b>：Servlet Filter 由 Servlet 容器在 DispatcherServlet 路由<b>之前</b>执行，
- *       对<b>所有</b> servlet 生效（含 Flowable 注入的那 5 个子 servlet）；
- *       而 Spring Security 的 SecurityFilterChain 虽然也是过滤器，但一旦写
- *       {@code anyRequest().authenticated()} 就会出事 —— 本项目禁用了 httpBasic/formLogin，
- *       又没有 Spring Security 侧的认证过滤器，Spring Security 根本不知道 Sa-Token 的登录态，
- *       结果是<b>连已登录用户也会一律 401</b>（前端 oa-web/src/service/api/flowable-rest.ts
- *       正是走统一 request 封装带 Authorization 头调这些端点的）。</li>
- *   <li><b>架构一致性</b>：本项目是「Sa-Token 认证 + 自定义注解鉴权」，Spring Security 仅提供
- *       PasswordEncoder，SecurityConfig 本身就是 {@code anyRequest().permitAll()} 的空壳。
- *       用 Sa-Token 做校验才与既有架构一致，也不引入第二套认证体系。</li>
+ *   <li>直接从请求头读取 {@code Authorization: Bearer <token>}，用
+ *       {@code StpUtil.getLoginIdByToken(token)} 解析登录态，不再依赖 servlet 上下文；</li>
+ *   <li>所有端点必须已登录；</li>
+ *   <li>流程/DMN/CMMN 的<b>模型与部署写操作</b>必须持有 {@code flow:model:deploy} 权限码，
+ *       超管角色直接放行；</li>
+ *   <li>{@code /idm-api/**} 仅超管可访问。</li>
  * </ol>
  *
- * <p><b>兼容性</b>：过滤器只做 {@code StpUtil.checkLogin()}，与主链路同一个 Sa-Token 会话；
- * 前端携带的 {@code Authorization: Bearer <token>} 头可被正常识别
- * （见 {@code common-satoken.yml} 的 token-name/token-prefix/is-read-header）。
- * 因此登录用户行为不变，仅把匿名访问挡在外面。
- *
- * <p><b>如需放行</b>：确有外部系统需要匿名直连某些 Flowable 端点时，请在下方
- * {@link #FLOWABLE_SERVLET_PATHS} 之外单独加一条带 {@code doFilterInternal} 白名单判断的过滤器，
- * 不要把这里的 checkLogin 去掉。
+ * <p>运行态（流程实例查询、任务办理等）仍保持登录即可访问，避免影响前端既有集成。
  *
  * @author chenweihua
  */
 @Configuration
 public class FlowableRestAuthConfig {
 
-    /**
-     * Flowable 8 starter-rest 注册的子 servlet 路径。
-     * 来源：本文件类注释与 application.yml 顶部关于 flowable 的说明，二者需保持一致。
-     */
+    /** Flowable 8 starter-rest 注册的子 servlet 路径，与 application.yml 顶部说明保持一致。 */
     private static final String[] FLOWABLE_SERVLET_PATHS = {
             "/process-api",
             "/cmmn-api",
@@ -77,8 +56,20 @@ public class FlowableRestAuthConfig {
             "/idm-api"
     };
 
+    /** 模型定义/部署类写操作的路径前缀；这些端点可提交带表达式的 BPMN/DMN，必须收权。 */
+    private static final String[] DEFINITION_WRITE_PREFIXES = {
+            "/process-api/repository/",
+            "/cmmn-api/repository/",
+            "/dmn-api/repository/",
+            "/event-registry-api/repository/"
+    };
+
+    private static final String DEPLOY_PERMISSION = "flow:model:deploy";
+    private static final String TOKEN_HEADER = "Authorization";
+    private static final String TOKEN_PREFIX = "Bearer ";
+
     /**
-     * 注册 Flowable REST 登录校验过滤器。
+     * 注册 Flowable REST 认证过滤器。
      * <p>每个路径同时注册「精确匹配」与「前缀匹配」两种 pattern：Flowable 内部
      * 再分发子路径（如 /process-api/repository/deployments），只注册精确匹配会漏。
      */
@@ -96,23 +87,33 @@ public class FlowableRestAuthConfig {
         return registration;
     }
 
-    /**
-     * 只做登录校验，不做权限码校验 —— Flowable 的操作权限沿用其自身的流程模型，
-     * 这里仅补上此前完全缺失的「必须已登录」这一层。
-     *
-     * <p>20261017-chenweihua-审计加固：原实现直接 {@code StpUtil.checkLogin()} 且只 catch
-     * {@link NotLoginException}，有两个会打成 500 而不是 401 的风险：
-     * <ol>
-     *   <li>Sa-Token 的 {@code getRequest()} 走 {@code RequestContextHolder}，而该 ThreadLocal
-     *       默认由 DispatcherServlet 在<b>过滤器之后</b>才填充。若此处上下文尚未就绪，
-     *       抛出的是 {@code NotWebContextException}（它继承 {@code SaTokenException}，<b>不是</b>
-     *       {@code NotLoginException}），原 catch 接不住 → 直接 500，且登录用户同样失败。</li>
-     *   <li>项目内 {@code TenantHelper#isSaTokenContextReady()} 正是为「上下文未就绪」写的防御，
-     *       说明该状态在本项目确实会出现。</li>
-     * </ol>
-     * 因此这里先自行填充 {@code ServletRequestAttributes}（上下文本就绪时是幂等覆盖），
-     * 并把兜底放宽到 {@link SaTokenException}，使过滤器在任何上下文状态下都只产出 401、不产出 500。
-     */
+    /** 从 Authorization 头解析 token；兼容带/不带 Bearer 前缀两种写法。 */
+    static String resolveToken(HttpServletRequest request) {
+        String header = request.getHeader(TOKEN_HEADER);
+        if (header == null || header.isBlank()) {
+            return null;
+        }
+        String token = header.trim();
+        if (token.regionMatches(true, 0, TOKEN_PREFIX, 0, TOKEN_PREFIX.length())) {
+            token = token.substring(TOKEN_PREFIX.length()).trim();
+        }
+        return token.isEmpty() ? null : token;
+    }
+
+    /** 是否是对流程/DMN/CMMN 定义与部署的写操作。 */
+    static boolean isDefinitionWrite(String requestUri, String method) {
+        String upper = method == null ? "" : method.toUpperCase(Locale.ROOT);
+        if ("GET".equals(upper) || "HEAD".equals(upper) || "OPTIONS".equals(upper)) {
+            return false;
+        }
+        for (String prefix : DEFINITION_WRITE_PREFIXES) {
+            if (requestUri.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static class FlowableRestAuthFilter implements Filter {
 
         @Override
@@ -120,21 +121,46 @@ public class FlowableRestAuthConfig {
                 throws IOException, ServletException {
             HttpServletRequest req = (HttpServletRequest) request;
             HttpServletResponse resp = (HttpServletResponse) response;
-            RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(req, resp));
-            try {
-                StpUtil.checkLogin();
-            } catch (SaTokenException e) {
-                // 覆盖 NotLoginException（未登录）与 NotWebContextException（上下文未就绪）两类，
-                // 二者对本过滤器而言都意味着「不能确认已登录」，一律 401。
-                // 只回固定文案，不回显 e.getMessage()：异常信息里可能带 token 片段
-                resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                resp.setContentType("application/json;charset=UTF-8");
-                resp.getWriter().write("{\"code\":401,\"msg\":\"未登录或登录状态已失效\"}");
-                return;
-            } finally {
-                RequestContextHolder.resetRequestAttributes();
+
+            String token = resolveToken(req);
+            Object loginId = null;
+            if (token != null) {
+                try {
+                    loginId = StpUtil.getLoginIdByToken(token);
+                } catch (SaTokenException e) {
+                    loginId = null;
+                }
             }
+            if (loginId == null) {
+                write(resp, HttpServletResponse.SC_UNAUTHORIZED, "未登录或登录状态已失效");
+                return;
+            }
+
+            boolean superAdmin = StpUtil.hasRole(loginId, TenantConstants.SUPER_ADMIN_ROLE_KEY);
+            String uri = req.getRequestURI();
+
+            // IDM 用户表只允许超管读取/修改
+            if (uri.startsWith("/idm-api") && !superAdmin) {
+                write(resp, HttpServletResponse.SC_FORBIDDEN, "无权限访问 Flowable IDM 接口");
+                return;
+            }
+
+            // 定义与部署写操作：必须持有 flow:model:deploy，或为超管
+            if (isDefinitionWrite(uri, req.getMethod())
+                    && !superAdmin
+                    && !StpUtil.hasPermission(loginId, DEPLOY_PERMISSION)) {
+                write(resp, HttpServletResponse.SC_FORBIDDEN, "无权限操作 Flowable 模型与部署");
+                return;
+            }
+
             chain.doFilter(request, response);
+        }
+
+        /** 只回固定文案，不回显异常信息：异常信息里可能带 token 片段。 */
+        private static void write(HttpServletResponse resp, int status, String message) throws IOException {
+            resp.setStatus(status);
+            resp.setContentType("application/json;charset=UTF-8");
+            resp.getWriter().write("{\"code\":" + status + ",\"msg\":\"" + message + "\"}");
         }
     }
 }

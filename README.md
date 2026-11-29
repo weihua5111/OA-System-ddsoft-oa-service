@@ -377,7 +377,7 @@ oa-service/                             # 后端主仓库
 
 - 启动入口为 `flowengine-server`（端口 8083）；监控为独立进程 `flowengine-monitor-admin`（端口 8848，Spring Boot Admin 4.1.5）。
 - 合同管理（contract）不是独立模块，而是 `flowengine-application-oa` 下的业务子域；日历协作属 OA 应用层与预约（reservation）范畴，均无独立模块。
-- 已下线模块：代码生成器（RuoYi 6.X 起能力下线）、定时任务调度（由 SnailJob 接管）、topology（拓扑）。溯源见 `docs/20260903-被排除模块诊断与处置报告.md`。
+- 已下线模块：代码生成器（RuoYi 6.X 起能力下线）、定时任务调度（由 SnailJob 接管）。溯源见 `docs/20260903-被排除模块诊断与处置报告.md`。
 - 各模块代码量、Controller 数与标准化状态的完整清单见 `docs/20260825-模块架构说明书.md`。
 
 ### 技术栈

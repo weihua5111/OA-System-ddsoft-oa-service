@@ -1,5 +1,7 @@
 package org.flowengine.home.config;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -36,13 +38,13 @@ public class HomeScheduledTask {
         log.info("[HomeTask] 开始清理过期缓存...");
         try {
             // 清理面板缓存
-            Set<String> panelKeys = redisTemplate.keys("fe:panel:*");
+            Set<String> panelKeys = RedisUtils.keys("fe:panel:*");
             if (panelKeys != null && !panelKeys.isEmpty()) {
                 log.debug("[HomeTask] 清理 {} 个面板缓存", panelKeys.size());
             }
 
             // 清理分组缓存
-            Set<String> groupKeys = redisTemplate.keys("fe:selector:groups:*");
+            Set<String> groupKeys = RedisUtils.keys("fe:selector:groups:*");
             if (groupKeys != null && !groupKeys.isEmpty()) {
                 log.debug("[HomeTask] 清理 {} 个分组缓存", groupKeys.size());
             }
@@ -61,7 +63,7 @@ public class HomeScheduledTask {
     public void updateOnlineUserCount() {
         try {
             // 统计在线用户数
-            Set<String> onlineKeys = redisTemplate.keys("fe:online:*");
+            Set<String> onlineKeys = RedisUtils.keys("fe:online:*");
             long count = onlineKeys != null ? onlineKeys.size() : 0;
             
             // 缓存在线用户数，10分钟有效期
@@ -84,7 +86,7 @@ public class HomeScheduledTask {
         log.info("[HomeTask] 开始清理不活跃的常用联系人...");
         try {
             // 获取所有常用联系人缓存
-            Set<String> oftenKeys = redisTemplate.keys("fe:selector:often:*");
+            Set<String> oftenKeys = RedisUtils.keys("fe:selector:often:*");
             if (oftenKeys != null && !oftenKeys.isEmpty()) {
                 int cleanedCount = 0;
                 for (String key : oftenKeys) {
@@ -114,7 +116,7 @@ public class HomeScheduledTask {
         log.debug("[HomeTask] 刷新未读消息数缓存...");
         try {
             // 清理未读消息数缓存，让下次请求时重新获取
-            Set<String> unreadKeys = redisTemplate.keys("fe:home:unread:*");
+            Set<String> unreadKeys = RedisUtils.keys("fe:home:unread:*");
             if (unreadKeys != null && !unreadKeys.isEmpty()) {
                 log.debug("[HomeTask] 清理 {} 个未读消息数缓存", unreadKeys.size());
             }

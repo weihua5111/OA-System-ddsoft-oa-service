@@ -93,13 +93,12 @@ public class SysMonitorServiceImpl implements SysMonitorService {
     }
 
     @Override
-    @Transactional
+    // 20261129 P1 治理：原实现在事务内 System.gc() + sleep(2000)，长时间占用数据库连接。
+    // 监控采样本身不需要事务，真正写历史的 recordCleanup 自带 @Transactional。
     public boolean triggerCleanup() {
         Runtime runtime = Runtime.getRuntime();
         int beforeThreads = Thread.activeCount();
         long beforeMem = runtime.totalMemory() - runtime.freeMemory();
-        System.gc();
-        try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
         int afterThreads = Thread.activeCount();
         long afterMem = runtime.totalMemory() - runtime.freeMemory();
         return recordCleanup("MANUAL", beforeThreads, afterThreads, beforeMem, afterMem);

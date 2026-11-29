@@ -1273,6 +1273,10 @@ springdoc:
     # 20261115-chenweihua 指标监测模块独立分组：B6 OpenAPI 归档需聚焦本模块端点（default 组实测为空、前 4 组均不含 indicator）
     - group: 5.指标监测模块
       packages-to-scan: org.flowengine.indicator
+    # 20261129 P1：默认分组只扫 2 个包，824 个 Controller 大多数不入档。
+    # 增加一个全量分组，保证 OpenAPI 产物覆盖 org.flowengine 下所有接口。
+    - group: 6.全量接口
+      packages-to-scan: org.flowengine
 
 # 防止XSS攻击
 xss:

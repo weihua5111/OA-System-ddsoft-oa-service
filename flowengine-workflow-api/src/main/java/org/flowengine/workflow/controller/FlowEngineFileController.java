@@ -1,5 +1,7 @@
 package org.flowengine.workflow.controller;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.FlowEngineFileUploadUtils;
@@ -38,6 +40,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/flowengine/file")
 @RequiredArgsConstructor
+// 20261129 P1：原类无任何鉴权注解，文件读写入口裸露。类级要求登录，写操作再叠加权限码。
+@SaCheckLogin
 public class FlowEngineFileController {
 
     private final ISysOssService ossService;
@@ -50,6 +54,7 @@ public class FlowEngineFileController {
      * @return 上传结果
      */
     @PostMapping("/upload")
+    @SaCheckPermission("workflow:attachment:upload")
     public R<Map<String, Object>> upload(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "module", defaultValue = "common") String module) {
@@ -85,6 +90,7 @@ public class FlowEngineFileController {
      * @return 删除结果
      */
     @DeleteMapping("/delete")
+    @SaCheckPermission("workflow:attachment:delete")
     public R<Void> delete(@RequestParam String relativePath) {
         log.info("[FlowEngineFileController] 删除文件: relativePath={}", relativePath);
 
@@ -103,6 +109,7 @@ public class FlowEngineFileController {
      * @return 检查结果
      */
     @GetMapping("/exists")
+    @SaCheckPermission("workflow:attachment:query")
     public R<Boolean> exists(@RequestParam String relativePath) {
         boolean exists = FlowEngineFileUploadUtils.exists(relativePath);
         return R.ok(exists);
@@ -115,6 +122,7 @@ public class FlowEngineFileController {
      * @return 访问URL
      */
     @GetMapping("/url")
+    @SaCheckPermission("workflow:attachment:query")
     public R<String> getUrl(@RequestParam String relativePath) {
         String url = FlowEngineFileUploadUtils.getAccessUrl(relativePath);
         return R.ok(url);
@@ -129,6 +137,7 @@ public class FlowEngineFileController {
      * @return 预览URL
      */
     @GetMapping("/preview")
+    @SaCheckPermission("workflow:attachment:query")
     public R<String> getPreviewUrl(@RequestParam String relativePath) {
         // 预览URL就是访问URL，本地存储直接可访问
         String previewUrl = FlowEngineFileUploadUtils.getAccessUrl(relativePath);
@@ -144,6 +153,7 @@ public class FlowEngineFileController {
      * @return 下载URL
      */
     @GetMapping("/download")
+    @SaCheckPermission("workflow:attachment:query")
     public R<String> getDownloadUrl(@RequestParam Long ossId) {
         // 返回后端下载接口
         String downloadUrl = "/resource/oss/download/" + ossId;

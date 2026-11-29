@@ -1,5 +1,7 @@
 package org.flowengine.admin.application.service;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.system.menu.domain.SysMenuExtend;
@@ -272,7 +274,7 @@ public class SysMenuVerifyService {
      */
     public void clearVerifyCache(Long menuId, Long userId) {
         String pattern = VERIFY_CACHE_PREFIX + menuId + "*";
-        Set<String> keys = redisTemplate.keys(pattern);
+        Set<String> keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
             log.info("清除验证缓存, menuId={}, keys={}", menuId, keys.size());
@@ -284,7 +286,7 @@ public class SysMenuVerifyService {
      */
     public void clearAllVerifyCache() {
         String pattern = VERIFY_CACHE_PREFIX + "*";
-        Set<String> keys = redisTemplate.keys(pattern);
+        Set<String> keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
             log.info("清除所有验证缓存, keys={}", keys.size());

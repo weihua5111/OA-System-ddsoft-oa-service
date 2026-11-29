@@ -80,7 +80,10 @@ ENV TZ=Asia/Shanghai \
     # snail-job 客户端端口：配置里写的是 2${server.port}，即 28083。
     SNAIL_PORT=28083 \
     # 堆参数。生产按机器内存调整；默认值够单机跑。
-    JAVA_OPTS="-Xms512m -Xmx2048m -XX:MaxMetaspaceSize=512m"
+    # 20261129 P0-3：hs_err_pid28212.log 记录过 native malloc 失败（C2 CompilerThread0
+    # 触发、堆约 8.5GB）。这里显式限制堆/元空间/线程栈，并开启 NMT，
+    # 使 native 内存可观测；oa-entrypoint.sh 还会按容器内存上限自动推导 -Xmx。
+    JAVA_OPTS="-Xms512m -Xmx2048m -XX:MaxMetaspaceSize=512m -Xss512k -XX:NativeMemoryTracking=summary"
 
 # 目录规划：
 #   /flowengine/server      应用工作目录（jar + 日志 + temp）

@@ -1,5 +1,7 @@
 package org.flowengine.community.domain.service.oa;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.community.common.oa.OaConstants;
@@ -129,7 +131,7 @@ public class OaCacheServiceImpl implements OaCacheService {
     }
 
     public void evictL2ByPattern(String pattern) {
-        var keys = redisTemplate.keys(pattern);
+        var keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
             log.debug("OaCache L2 evict by pattern: {}", pattern);

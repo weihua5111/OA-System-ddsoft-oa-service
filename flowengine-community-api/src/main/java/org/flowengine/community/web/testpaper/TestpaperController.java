@@ -72,7 +72,7 @@ public class TestpaperController {
     public R<?> submit(@Valid @RequestBody AnswerSubmitDTO dto) {
         String userId = this.getCurrentUserId();
         String userName = this.getCurrentUserName();
-        log.info("[Testpaper] \u63d0\u4ea4\u7b54\u6848, testpaperId={}, userId={}", (Object)dto.getTestpaperId(), (Object)userId);
+        log.info("[Testpaper] \u63d0\u4ea4\u7b54\u6848, testpaperId={}, userId={}", (Object)dto.testpaperId(), (Object)userId);
         this.testpaperService.submitAnswer(dto, userId, userName);
         return R.ok();
     }

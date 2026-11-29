@@ -38,6 +38,15 @@ public record TestpaperSaveDTO(
         List<Long> deletedQuestionIds
 ) {
     /**
+     * 以指定ID返回副本（用于更新场景，record保持不可变）
+     */
+    public TestpaperSaveDTO withId(Long newId) {
+        return new TestpaperSaveDTO(newId, title, description, totalScore, passScore, timeLimit,
+                isShuffle, showAnswer, answerShowMode, seeAllScore, backgroundPhoto, remindMode,
+                remindTime, scoreGrade, authAllUser, authUsers, questions, deletedQuestionIds);
+    }
+
+    /**
      * 题目DTO
      */
     public record QuestionDTO(

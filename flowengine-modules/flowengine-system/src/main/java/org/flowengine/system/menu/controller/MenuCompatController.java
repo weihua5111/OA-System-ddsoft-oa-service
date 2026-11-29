@@ -1683,24 +1683,6 @@ public class MenuCompatController {
         return result;
     }
 
-    // 20260519-陈伟华-菜单管理100%对齐：挂载菜单类型配置到configs数组
-    private void attachConfigs(SysMenuType menuType) {
-        if (menuType == null || menuType.getTypeId() == null) {
-            return;
-        }
-        SysMenuTypeConfig config = menuTypeConfigMapper.selectByMenuTypeId(menuType.getTypeId());
-        if (config != null) {
-            menuType.setConfigs(new ArrayList<>(List.of(config)));
-            if (menuType.getDisplayType() == null) menuType.setDisplayType(config.getDisplayType());
-            if (menuType.getEffectPage() == null) menuType.setEffectPage(config.getEffectPage());
-            if (menuType.getFloatPosition() == null) menuType.setFloatPosition(config.getFloatPosition());
-            if (menuType.getIsMovable() == null) menuType.setIsMovable(config.getIsMovable());
-            if (menuType.getIsCollapsed() == null) menuType.setIsCollapsed(config.getIsCollapsed());
-        } else {
-            menuType.setConfigs(new ArrayList<>());
-        }
-    }
-
     // 20260519-陈伟华-菜单管理100%对齐：保存菜单类型配置数组，优先取configs，兼容单字段回退
     private void syncMenuTypeConfigs(Long menuTypeId, Map<String, Object> params) {
         if (menuTypeId == null || params == null) {
@@ -1775,179 +1757,6 @@ public class MenuCompatController {
         wrapper.apply("CAST(type AS TEXT) = {0}", text);
     }
 
-    private SysMenuType findMenuTypeByTypeColumn(Long id) {
-        if (id == null) return null;
-        QueryWrapper<SysMenuType> wrapper = new QueryWrapper<>();
-        applyTypeTextEquals(wrapper, id);
-        wrapper.last("LIMIT 1");
-        return sysMenuTypeMapper.selectOne(wrapper);
-    }
-
-    private SysMenuType buildCopiedMenuType(SysMenuType source, String newName) {
-        SysMenuType target = new SysMenuType();
-        target.setName(newName);
-        target.setStatus(firstNonBlank(source.getStatus(), "1"));
-        target.setIsDefault("0");
-        target.setSubNameOne(source.getSubNameOne());
-        target.setSubNameTwo(source.getSubNameTwo());
-        target.setSubNameTre(source.getSubNameTre());
-        target.setSubNameOneColor(source.getSubNameOneColor());
-        target.setColor(source.getColor());
-        target.setMenuLocal(source.getMenuLocal());
-        target.setLayout(source.getLayout());
-        target.setIconPath(source.getIconPath());
-        target.setIconLocal(source.getIconLocal());
-        target.setImgList(source.getImgList());
-        target.setFontSize(source.getFontSize());
-        target.setMore(source.getMore());
-        target.setMoreCounts(source.getMoreCounts());
-        target.setMoreCss(source.getMoreCss());
-        target.setPushType(source.getPushType());
-        target.setPointUrl(source.getPointUrl());
-        target.setWindowWidth(source.getWindowWidth());
-        target.setWindowHeight(source.getWindowHeight());
-        target.setDisplayType(source.getDisplayType());
-        target.setEffectPage(source.getEffectPage());
-        target.setFloatPosition(source.getFloatPosition());
-        target.setIsMovable(source.getIsMovable());
-        target.setIsCollapsed(source.getIsCollapsed());
-        target.setContextMenuId(source.getContextMenuId());
-        target.setOrderNum(source.getOrderNum());
-        target.setRemark(source.getRemark());
-        target.setType(String.valueOf(System.currentTimeMillis()));
-        target.setCreateBy(source.getCreateBy());
-        target.setUpdateBy(source.getUpdateBy());
-        target.setDelFlag("0");
-        return target;
-    }
-
-    private void copyMenuNodesAndExt(Long sourceTypeId, String sourceTypeColumn, Long targetTypeId) {
-        if (sourceTypeId == null && (sourceTypeColumn == null || sourceTypeColumn.isBlank())) {
-            return;
-        }
-
-        QueryWrapper<SysMenuEntity> wrapper = new QueryWrapper<>();
-        wrapper.eq("del_flag", "0");
-        if (sourceTypeId != null) {
-            applyTypeTextEquals(wrapper, sourceTypeId);
-        } else {
-            applyTypeTextEquals(wrapper, sourceTypeColumn);
-        }
-        wrapper.orderByAsc("parent_id").orderByAsc("sort");
-        List<SysMenuEntity> sourceMenus = sysMenuMapper.selectList(wrapper);
-        if (sourceMenus.isEmpty()) {
-            return;
-        }
-
-        Map<Long, Long> idMap = new LinkedHashMap<>();
-        for (SysMenuEntity sourceMenu : sourceMenus) {
-            SysMenuEntity copied = new SysMenuEntity();
-            copied.setMenuName(sourceMenu.getMenuName());
-            copied.setParentId(sourceMenu.getParentId());
-            copied.setTypeId(targetTypeId);
-            copied.setSort(sourceMenu.getSort());
-            copied.setPath(sourceMenu.getPath());
-            copied.setComponent(sourceMenu.getComponent());
-            copied.setRouteName(sourceMenu.getRouteName());
-            copied.setIsFrame(sourceMenu.getIsFrame());
-            copied.setIsCache(sourceMenu.getIsCache());
-            copied.setMenuType(sourceMenu.getMenuType());
-            copied.setVisible(sourceMenu.getVisible());
-            copied.setStatus(sourceMenu.getStatus());
-            copied.setPerms(sourceMenu.getPerms());
-            copied.setIcon(sourceMenu.getIcon());
-            copied.setDelFlag("0");
-            copied.setRemark(sourceMenu.getRemark());
-            copied.setHref(sourceMenu.getHref());
-            copied.setTarget(sourceMenu.getTarget());
-            copied.setTopMenuId(sourceMenu.getTopMenuId());
-            copied.setAppIcon(sourceMenu.getAppIcon());
-            copied.setIsFolding(sourceMenu.getIsFolding());
-            copied.setFoldingType(sourceMenu.getFoldingType());
-            copied.setMenuAddress(sourceMenu.getMenuAddress());
-            copied.setMenuCategory(sourceMenu.getMenuCategory());
-            copied.setIsShow(sourceMenu.getIsShow());
-            copied.setHasChildren(sourceMenu.getHasChildren());
-            copied.setCreateBy(sourceMenu.getCreateBy());
-            copied.setUpdateBy(sourceMenu.getUpdateBy());
-            copied.setCreateTime(java.time.LocalDateTime.now());
-            copied.setUpdateTime(java.time.LocalDateTime.now());
-            sysMenuMapper.insert(copied);
-            idMap.put(sourceMenu.getMenuId(), copied.getMenuId());
-        }
-
-        for (SysMenuEntity sourceMenu : sourceMenus) {
-            Long newId = idMap.get(sourceMenu.getMenuId());
-            if (newId == null) continue;
-            Long oldParent = sourceMenu.getParentId();
-            if (oldParent != null && idMap.containsKey(oldParent)) {
-                SysMenuEntity updater = new SysMenuEntity();
-                updater.setMenuId(newId);
-                updater.setParentId(idMap.get(oldParent));
-                updater.setUpdateTime(java.time.LocalDateTime.now());
-                sysMenuMapper.updateById(updater);
-            }
-
-            SysMenuExtend ext = sysMenuExtendMapper.selectByMenuId(sourceMenu.getMenuId());
-            if (ext != null) {
-                SysMenuExtend copiedExt = new SysMenuExtend();
-                copiedExt.setMenuId(newId);
-                copiedExt.setVerifyType(ext.getVerifyType());
-                copiedExt.setVerifyPassword(ext.getVerifyPassword());
-                copiedExt.setVerifyCacheMinutes(ext.getVerifyCacheMinutes());
-                copiedExt.setVerifyUserIds(ext.getVerifyUserIds());
-                copiedExt.setVerifyDeptIds(ext.getVerifyDeptIds());
-                copiedExt.setVerifyRoleIds(ext.getVerifyRoleIds());
-                copiedExt.setSelectedColor(ext.getSelectedColor());
-                copiedExt.setSelectedFontSize(ext.getSelectedFontSize());
-                copiedExt.setSelectedFontWeight(ext.getSelectedFontWeight());
-                copiedExt.setBackgroundColor(ext.getBackgroundColor());
-                copiedExt.setFontSize(ext.getFontSize());
-                copiedExt.setIconType(ext.getIconType());
-                copiedExt.setMicroscale(ext.getMicroscale());
-                copiedExt.setMicroscaleUrl(ext.getMicroscaleUrl());
-                copiedExt.setMicroscaleMethod(ext.getMicroscaleMethod());
-                copiedExt.setMicroscaleInterval(ext.getMicroscaleInterval());
-                copiedExt.setBadgeFormat(ext.getBadgeFormat());
-                copiedExt.setBadgePosition(ext.getBadgePosition());
-                copiedExt.setContextMenuId(ext.getContextMenuId());
-                copiedExt.setMoreType(ext.getMoreType());
-                copiedExt.setMoreUrl(ext.getMoreUrl());
-                copiedExt.setMoreCss(ext.getMoreCss());
-                copiedExt.setExtData(ext.getExtData());
-                copiedExt.setCreateBy(ext.getCreateBy());
-                copiedExt.setUpdateBy(ext.getUpdateBy());
-                copiedExt.setCreateTime(java.time.LocalDateTime.now());
-                copiedExt.setUpdateTime(java.time.LocalDateTime.now());
-                sysMenuExtendMapper.insert(copiedExt);
-            }
-        }
-    }
-
-    private void copyMenuTypeConfig(Long sourceTypeId, Long targetTypeId) {
-        if (sourceTypeId == null || targetTypeId == null) return;
-        SysMenuTypeConfig sourceConfig = menuTypeConfigMapper.selectByMenuTypeId(sourceTypeId);
-        if (sourceConfig == null) return;
-
-        SysMenuTypeConfig copied = new SysMenuTypeConfig();
-        copied.setMenuTypeId(targetTypeId);
-        copied.setDisplayType(sourceConfig.getDisplayType());
-        copied.setEffectPage(sourceConfig.getEffectPage());
-        copied.setFloatPosition(sourceConfig.getFloatPosition());
-        copied.setIsMovable(sourceConfig.getIsMovable());
-        copied.setIsCollapsed(sourceConfig.getIsCollapsed());
-        copied.setDelFlag("0");
-        copied.setCreateBy(sourceConfig.getCreateBy());
-        copied.setUpdateBy(sourceConfig.getUpdateBy());
-        copied.setCreateTime(java.time.LocalDateTime.now());
-        copied.setUpdateTime(java.time.LocalDateTime.now());
-        menuTypeConfigMapper.insert(copied);
-    }
-
-    private String firstNonBlank(String first, String fallback) {
-        return (first != null && !first.isBlank()) ? first : fallback;
-    }
-
     private String getString(Map<String, Object> map, String key) {
         Object value = map.get(key);
         return value != null ? value.toString() : null;
@@ -1994,18 +1803,6 @@ public class MenuCompatController {
             return null;
         }
     }
-
-    private Long tryParseLong(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        try {
-            return Long.parseLong(value.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
     private Map<String, Object> parseExtData(String extDataJson) {
         if (extDataJson == null || extDataJson.isBlank()) {
             return new LinkedHashMap<>();
@@ -2168,4 +1965,3 @@ public class MenuCompatController {
         return result;
     }
 }
-

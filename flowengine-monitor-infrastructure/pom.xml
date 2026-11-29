@@ -21,6 +21,12 @@
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
+        <!-- 依赖 WebSocket 公共模块（WebSocketSessionHolder/WebSocketMonitor/WebSocketConnectionEvent） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-websocket</artifactId>
+        </dependency>
+
         <!-- 依赖监控领域层 -->
         <dependency>
             <groupId>org.flowengine</groupId>

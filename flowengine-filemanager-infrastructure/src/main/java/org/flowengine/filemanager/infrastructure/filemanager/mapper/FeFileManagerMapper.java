@@ -21,6 +21,9 @@ public interface FeFileManagerMapper {
      */
     FeFileManagerPO selectById(@Param("id") Long id);
 
+    /** 20261129 P1：批量按 ID 查询（XML 定义），用于消除 N+1。 */
+    List<FeFileManagerPO> selectByIds(@Param("ids") List<Long> ids);
+
     /** 按统一文件访问路径查询最新有效记录，供图片在线预览使用。 */
     @org.apache.ibatis.annotations.Select("""
         SELECT * FROM fe_file_manager

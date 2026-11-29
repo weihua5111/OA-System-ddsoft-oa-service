@@ -22,10 +22,29 @@ jobs:
           cache: maven
       - name: Verify with ArchUnit gate
         run: ./mvnw -B -ntp verify -Pci
-      - name: Duplicate FQN guard
-        # 存量重复类清理完成前仅收集信息，不作为阻断门禁
-        continue-on-error: true
-        run: ./mvnw -B -ntp validate -Parch-guard
+      - name: Assert architecture tests actually executed
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+
+          reports = glob.glob('flowengine-archtest/target/surefire-reports/TEST-*.xml')
+          tests = 0
+          failures = 0
+          for path in reports:
+              root = ET.parse(path).getroot()
+              tests += int(root.get('tests', '0'))
+              failures += int(root.get('failures', '0')) + int(root.get('errors', '0'))
+          print(f'archtest reports={len(reports)} tests={tests} failures={failures}')
+          if not reports or tests == 0 or failures:
+              raise SystemExit('architecture gate did not execute cleanly')
+          PY
+      - name: Duplicate FQN source guard
+        # 源码级同 FQN 门禁：存量 46 个重复类冻结在基线中，新增重复类直接失败。
+        run: python3 docs/tools/check_duplicate_fqns.py
+      - name: Redis KEYS guard
+        # 裸 KEYS 会阻塞 Redis；统一走 RedisUtils.keys() 的 SCAN 实现。
+        run: python3 docs/tools/check_no_bare_redis_keys.py
 
   secrets:
     name: Secret scan

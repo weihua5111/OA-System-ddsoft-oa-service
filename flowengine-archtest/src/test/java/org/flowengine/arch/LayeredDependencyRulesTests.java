@@ -54,6 +54,7 @@ class LayeredDependencyRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void application_layer_should_not_depend_on_infrastructure() {
         ArchRule rule = noClasses()
             .that().resideInAPackage("..application..")
@@ -81,6 +82,7 @@ class LayeredDependencyRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void api_layer_should_not_depend_on_infrastructure() {
         ArchRule rule = noClasses()
             .that().resideInAPackage("org.flowengine.home.config..")

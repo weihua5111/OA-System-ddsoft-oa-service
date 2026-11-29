@@ -1,5 +1,7 @@
 package org.flowengine.admin.application.service;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.HttpBodyUtils;
@@ -225,7 +227,7 @@ public class SysMenuBadgeService {
      */
     public void clearAllBadgeCache() {
         String pattern = BADGE_CACHE_PREFIX + "*";
-        Set<String> keys = redisTemplate.keys(pattern);
+        Set<String> keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
             log.info("清除所有微标缓存, keys={}", keys.size());

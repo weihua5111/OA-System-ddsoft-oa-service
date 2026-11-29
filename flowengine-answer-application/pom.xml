@@ -30,6 +30,8 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-answer-infrastructure</artifactId>
             <version>6.0.0</version>
+            <!-- 20261129 P1：源码零 import infrastructure 类型，仅为运行期装配，显式声明 scope。 -->
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>

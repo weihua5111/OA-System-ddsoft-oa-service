@@ -62,6 +62,7 @@ class DomainPurityRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void domain_layers_should_not_contain_Mapper_types() {
         ArchRule rule = classes()
             .that().resideInAPackage("..domain..")
@@ -79,6 +80,7 @@ class DomainPurityRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void domain_layers_should_not_contain_PO_types() {
         ArchRule rule = classes()
             .that().resideInAPackage("..domain..")
@@ -98,6 +100,7 @@ class DomainPurityRulesTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     void domain_layer_should_not_depend_on_mybatis_plus() {
         ArchRule rule = noClasses()
             .that().resideInAPackage("..domain..")

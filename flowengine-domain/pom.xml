@@ -33,12 +33,9 @@
             <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
 
-        <!-- 新增：flowengine-system（ISysUserService 接口返回 SysUserVo 等类型） 修复：flowengine-system-domain 已删除，使用 flowengine-system 代替 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-system</artifactId>
-            <version>6.0.0</version>
-        </dependency>
+        <!-- 20261129 P1 治理：已删除对 flowengine-system 的依赖。
+             核查 flowengine-domain 全部源码仅 Javadoc 提及 org.flowengine.system，无任何 import；
+             该依赖含 Mapper/Service 实现，属于基础设施层，留在 domain 会破坏分层边界。 -->
 
         <!-- 依赖：JSON 序列化支持 -->
         <dependency>

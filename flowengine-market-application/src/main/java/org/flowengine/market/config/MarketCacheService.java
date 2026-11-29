@@ -1,5 +1,7 @@
 package org.flowengine.market.config;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -131,7 +133,7 @@ public class MarketCacheService {
         try {
             bookListCache.invalidateAll();
             String pattern = MarketConstants.CACHE_KEY_BOOK + "list:*";
-            Set<String> keys = redisTemplate.keys(pattern);
+            Set<String> keys = RedisUtils.keys(pattern);
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
             }
@@ -206,7 +208,7 @@ public class MarketCacheService {
         try {
             questionListCache.invalidateAll();
             String pattern = MarketConstants.CACHE_KEY_QUESTION + "list:*";
-            Set<String> keys = redisTemplate.keys(pattern);
+            Set<String> keys = RedisUtils.keys(pattern);
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
             }
@@ -281,7 +283,7 @@ public class MarketCacheService {
         try {
             wikiListCache.invalidateAll();
             String pattern = MarketConstants.CACHE_KEY_ENTRY + "list:*";
-            Set<String> keys = redisTemplate.keys(pattern);
+            Set<String> keys = RedisUtils.keys(pattern);
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
             }
@@ -356,7 +358,7 @@ public class MarketCacheService {
 
     public void evictByPrefix(String prefix) {
         try {
-            Set<String> keys = redisTemplate.keys(prefix);
+            Set<String> keys = RedisUtils.keys(prefix);
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
             }
@@ -725,7 +727,7 @@ public class MarketCacheService {
         try {
             forumPostListCache.invalidateAll();
             String pattern = MarketConstants.CACHE_KEY_FORUM + "page:*";
-            Set<String> keys = redisTemplate.keys(pattern);
+            Set<String> keys = RedisUtils.keys(pattern);
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
             }

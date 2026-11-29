@@ -7,6 +7,7 @@ import org.flowengine.admin.domain.model.meeting.repository.OaMeetingMinutesAgen
 import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMinutesAgendaMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,6 +33,18 @@ public class OaMeetingMinutesAgendaRepositoryAdapter implements OaMeetingMinutes
     public List<OaMeetingMinutesAgendaEntity> findByMinutesId(String minutesId) {
         LambdaQueryWrapper<OaMeetingMinutesAgendaEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OaMeetingMinutesAgendaEntity::getMinutesId, minutesId)
+               .orderByAsc(OaMeetingMinutesAgendaEntity::getId);
+        return oaMeetingMinutesAgendaMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<OaMeetingMinutesAgendaEntity> findByMinutesIds(Collection<String> minutesIds) {
+        if (minutesIds == null || minutesIds.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<OaMeetingMinutesAgendaEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(OaMeetingMinutesAgendaEntity::getMinutesId, minutesIds)
+               .orderByAsc(OaMeetingMinutesAgendaEntity::getMinutesId)
                .orderByAsc(OaMeetingMinutesAgendaEntity::getId);
         return oaMeetingMinutesAgendaMapper.selectList(wrapper);
     }

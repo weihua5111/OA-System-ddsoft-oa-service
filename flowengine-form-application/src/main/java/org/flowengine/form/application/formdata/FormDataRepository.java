@@ -227,6 +227,10 @@ public class FormDataRepository {
         // 用 MyBatis-Plus 的 IdWorker 是为了和 PO 的 IdType.ASSIGN_ID 用同一套雪花算法。
         // 已存在的行（走 ON CONFLICT UPDATE）不会被更新 id，见下面 DO UPDATE 的跳过逻辑。
         safeData.putIfAbsent("id", IdWorker.getId());
+        // 20261129 P0-4：fe_frm_* 动态数据表豁免 MP 租户拦截器，租户值必须在这里落库。
+        // 调用方显式传入 tenant_id 时保留原值；未传时回落到当前登录租户（无登录态回落默认租户）。
+        // 漏了这一步会让后续带 tenant_id 谓词的读查询查不到刚写入的数据。
+        safeData.putIfAbsent("tenant_id", TenantHelper.getTenantIdOrDefault());
 
         // 构造 UPSERT SQL
         Map<String, String> typeCastMap = new HashMap<>();
@@ -278,8 +282,8 @@ public class FormDataRepository {
                 try {
                     existCount = jdbcTemplate.queryForObject(
                         "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tableName)
-                            + " WHERE form_key = ? AND biz_key = ? AND del_flag = 0",
-                        Integer.class, formKey, safeData.get("biz_key"));
+                            + " WHERE form_key = ? AND biz_key = ? AND del_flag = 0 AND tenant_id = ?",
+                        Integer.class, formKey, safeData.get("biz_key"), TenantHelper.getTenantIdOrDefault());
                 } catch (Exception ignore) {
                     // biz_key 列可能还没建（迁移未执行），不影响主流程
                 }
@@ -490,9 +494,11 @@ public class FormDataRepository {
             return Collections.emptyMap();
         }
         try {
+            // 20261129 P0-4：fe_frm_* 豁免 MP 租户拦截器，独立填报的 biz_key 读回必须显式带租户谓词。
             String sql = "SELECT * FROM " + FormTableManagerService.quoteIdent(tableName)
-                + " WHERE form_key = ? AND biz_key = ? AND del_flag = 0";
-            List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, formKey, bizKey);
+                + " WHERE form_key = ? AND biz_key = ? AND del_flag = 0 AND tenant_id = ?";
+            List<Map<String, Object>> list = jdbcTemplate.queryForList(
+                sql, formKey, bizKey, TenantHelper.getTenantIdOrDefault());
             if (list.isEmpty()) {
                 return Collections.emptyMap();
             }
@@ -591,10 +597,11 @@ public class FormDataRepository {
     public boolean softDelete(String formKey, int version, String instId) {
         String tableName = tableManager.getTableName(formKey, version);
         if (tableName == null) return false;
+        // 20261129 P0-4：软删同样必须限定租户，否则知道 inst_id 就能跨租户删除他人表单数据。
         int rows = jdbcTemplate.update(
             "UPDATE " + FormTableManagerService.quoteIdent(tableName) +
-                " SET del_flag = 1, update_time = ? WHERE inst_id = ?",
-            LocalDateTime.now(), instId
+                " SET del_flag = 1, update_time = ? WHERE inst_id = ? AND tenant_id = ?",
+            LocalDateTime.now(), instId, TenantHelper.getTenantIdOrDefault()
         );
         return rows > 0;
     }

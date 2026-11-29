@@ -5,7 +5,7 @@
 # 【这个脚本干什么】
 #   1) 「物化」：把通过 bind mount 挂进来的宿主 jar / Flyway 迁移脚本，
 #      先复制成容器本地文件系统上的文件，再启动 JVM；
-#   2) 启动 JVM（参数与改造前的 ENTRYPOINT 完全一致，未增减任何 flag）。
+#   2) 按容器内存上限推导安全堆大小，并启动 JVM（含 native 内存追踪与 GC 日志）。
 #
 # 【为什么要物化 —— 冷启动慢的第一主因】
 #   开发环境用 bind mount 把 D:\dev\oa-service 里本地打包的 jar 挂进容器，
@@ -84,8 +84,39 @@ stage_to_local() {
 stage_to_local "${OA_JAR_SRC:-}" "${APP_DIR}/app.jar" "app.jar"
 stage_to_local "${OA_MIGRATIONS_SRC:-}" "${MIGRATIONS_DIR}" "Flyway 迁移脚本"
 
+# ---- 1.5) 内存护栏（20261129 P0-3） ----
+# hs_err_pid28212.log 记录过 native malloc 失败：当时未显式设置 -Xmx，
+# 默认堆按机器内存取到约 8.5GB，heap + metaspace + 线程栈 + 直接内存
+# 一起把 native heap 挤爆。这里按 cgroup 内存上限的 60% 推导安全堆；
+# 调用方已显式设置 -Xmx 时只提示、不覆盖。
+MEM_LIMIT_FILE=""
+if [ -r /sys/fs/cgroup/memory.max ]; then
+  MEM_LIMIT_FILE=/sys/fs/cgroup/memory.max
+elif [ -r /sys/fs/cgroup/memory/memory.limit_in_bytes ]; then
+  MEM_LIMIT_FILE=/sys/fs/cgroup/memory/memory.limit_in_bytes
+fi
+if [ -n "${MEM_LIMIT_FILE}" ]; then
+  mem_limit="$(cat "${MEM_LIMIT_FILE}" 2>/dev/null || true)"
+  case "${mem_limit}" in
+    ""|max|9223372036854771712) mem_limit="" ;;
+  esac
+  if [ -n "${mem_limit}" ]; then
+    safe_heap_mb="$(awk -v m="${mem_limit}" 'BEGIN { printf "%d", m * 60 / 100 / 1048576 }')"
+    if [ "${safe_heap_mb}" -gt 256 ]; then
+      case "${JAVA_OPTS}" in
+        *-Xmx*)
+          echo "[oa-entrypoint] JAVA_OPTS 已显式设置 -Xmx（按容器内存推导建议 ${safe_heap_mb}m）"
+          ;;
+        *)
+          JAVA_OPTS="${JAVA_OPTS} -Xmx${safe_heap_mb}m"
+          echo "[oa-entrypoint] 按容器内存上限自动设置 -Xmx${safe_heap_mb}m"
+          ;;
+      esac
+    fi
+  fi
+fi
+
 # ---- 2) 启动 JVM ----
-# 下面这串 flag 与改造前 Dockerfile 里的 ENTRYPOINT 一字不差，只是搬到了脚本里。
 # 【JAVA_OPTS 故意不加引号】它是「-Xms.. -Xmx.. -XX..」这样的多段字符串，
 #   需要按空格拆成多个 argv；加引号会变成一个非法参数。调用方只传纯 flag，
 #   不要在里面放带空格的值。
@@ -97,5 +128,7 @@ exec java -Djava.security.egd=file:/dev/./urandom \
   -Dfile.encoding=UTF-8 \
   -Duser.timezone=Asia/Shanghai \
   -XX:+HeapDumpOnOutOfMemoryError \
+  -XX:HeapDumpPath="${APP_DIR}/logs/" \
+  -Xlog:gc*:file="${APP_DIR}/logs/gc.log:time,uptime,level,tags:filecount=5,filesize=20m" \
   ${JAVA_OPTS} \
   -jar "${APP_DIR}/app.jar"

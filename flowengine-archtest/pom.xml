@@ -223,10 +223,14 @@
 
             <!--
                 Surefire 强制执行本模块测试,即使根 pom 的 skipTests=true 也跑。
-                -Pci 时由根 profile 进一步确保门禁不被旁路。
-                注意:不设 <groups> 配置项,改由 -Dgroups=anything-but-empty
-                命令行在调用方强制覆盖根 pom 的 <groups>${profiles.active}</groups>。
-                空字符串在 surefire 内部会被视为「所有测试都不匹配」,触发 No tests to run。
+
+                20261129 修复:原注释要求调用方传 -Dgroups=anything-but-empty,
+                但 .github/workflows/ci.yml 实际只执行 verify -Pci、没有传该参数,
+                根 pom 的 <groups>${profiles.active}</groups> 在 -Pci 下回落到 local,
+                而本模块 61 个测试全是 @Tag("dev"),结果是 Tests run: 0 静默通过。
+                现在显式固定 <groups>ci</groups>(子模块配置覆盖父 pom),
+                测试类同时打 @Tag("dev") 与 @Tag("ci"),CI 与本地各自可跑。
+                其他模块不受影响,仍按根 pom 的 profiles.active 分组。
             -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -234,6 +238,7 @@
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
                     <skipTests>false</skipTests>
+                    <groups>ci</groups>
                 </configuration>
             </plugin>
         </plugins>

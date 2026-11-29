@@ -111,7 +111,8 @@ public class SysDatabaseBackupServiceImpl implements SysDatabaseBackupService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    // 20261129 P1 治理：gzip 落盘、清理旧文件都是长耗时 IO，不应占用数据库事务。
+    // 单行 insert/update 各自提交；synchronized 已保证单实例串行，跨实例需另配分布式锁。
     public synchronized SysDatabaseBackupRecord createFullBackup(String databaseName, String triggerType) {
         String actualDatabase = resolveDatabaseName();
         if (databaseName != null && !databaseName.isBlank() && !databaseName.equals(actualDatabase)) {

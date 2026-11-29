@@ -24,8 +24,12 @@
         </dependency>
 
         <!-- ========== Infrastructure 层（表单 Mapper + PO + 缓存） ========== -->
-        <!-- 修复：flowengine-form-application 需要直接依赖 flowengine-form-infrastructure
-             因为 Application 层代码中引用了 Mapper 接口（如 FormMarketMapper、FormTemplateMapper 等） -->
+        <!-- 20261129 P1 治理记为待办：本模块仍有 12 个 Application 源文件直接 import
+             infrastructure 的 Mapper/PO（如 FormMarketMapper、FormTemplateMapper、
+             FrmFieldRenameMapService、FormDataRepository、FormDataReportService 等），
+             违反 R4「application 不得依赖 infrastructure」。整改方案：在 domain 定义 Repository
+             端口，在 infrastructure 实现，application 改为注入端口后再移除本依赖。
+             在整改完成前不要误判为"已合规"，也不要新增直接 import。 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-form-infrastructure</artifactId>
@@ -77,6 +81,12 @@
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+
+        <!-- 翻译模块（测试代码引用 TranslationConfig 及 TranslationImpl，需显式声明） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-translation</artifactId>
         </dependency>
 
         <!-- ========== Spring Boot 核心依赖 ========== -->

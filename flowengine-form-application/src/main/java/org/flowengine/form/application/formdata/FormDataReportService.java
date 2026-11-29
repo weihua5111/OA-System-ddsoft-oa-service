@@ -1,6 +1,7 @@
 package org.flowengine.form.application.formdata;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.mapper.FrmDdlLogMapper;
 import org.flowengine.form.infrastructure.mapper.FrmMigrationLogMapper;
 import org.flowengine.form.infrastructure.mapper.FrmPhysicalTableMapper;
@@ -85,15 +86,18 @@ public class FormDataReportService {
                 try {
                     exists = tableManager.checkTableExistsCached(tname);
                     if (exists) {
+                        // 20261129 P0-4：动态数据表豁免 MP 租户拦截器，统计口径也必须限于当前租户。
+                        String tenantId = TenantHelper.getTenantIdOrDefault();
                         Long a = jdbcTemplate.queryForObject(
-                            "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tname),
-                            Long.class
+                            "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tname)
+                                + " WHERE tenant_id = ?",
+                            Long.class, tenantId
                         );
                         allCount = a == null ? 0L : a;
                         Long act = jdbcTemplate.queryForObject(
                             "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tname)
-                                + " WHERE del_flag = 0",
-                            Long.class
+                                + " WHERE del_flag = 0 AND tenant_id = ?",
+                            Long.class, tenantId
                         );
                         activeCount = act == null ? 0L : act;
                     }
@@ -230,8 +234,9 @@ public class FormDataReportService {
         out.write((csvLine(columns) + "\r\n").getBytes(StandardCharsets.UTF_8));
 
         // 2. 流式读 + 写（RowCallbackHandler）
+        // 20261129 P0-4：CSV 导出是行级读取，必须显式带租户谓词。
         String sql = "SELECT * FROM " + FormTableManagerService.quoteIdent(tableName)
-            + " WHERE del_flag = 0 ORDER BY id";
+            + " WHERE del_flag = 0 AND tenant_id = ? ORDER BY id";
         jdbcTemplate.query(sql, rs -> {
             try {
                 List<String> vals = new ArrayList<>(columns.size());
@@ -243,7 +248,7 @@ public class FormDataReportService {
             } catch (Exception e) {
                 throw new RuntimeException("写入 CSV 行失败", e);
             }
-        });
+        }, TenantHelper.getTenantIdOrDefault());
     }
 
     /** 把 list 转成 CSV 一行（不含换行符） */

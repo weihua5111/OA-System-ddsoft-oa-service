@@ -2,6 +2,7 @@ package org.flowengine.form.application.formdata;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.application.formdata.dto.RetiredFieldVO;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -140,8 +141,9 @@ public class FieldLifecycleQueryService {
         try {
             Integer cnt = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FILTER (WHERE " + FormTableManagerService.quoteIdent(dbColumn) + " IS NOT NULL) "
-                    + "FROM " + FormTableManagerService.quoteIdent(tableName),
-                Integer.class);
+                    + "FROM " + FormTableManagerService.quoteIdent(tableName)
+                    + " WHERE tenant_id = ?",
+                Integer.class, TenantHelper.getTenantIdOrDefault());
             return cnt == null ? 0 : cnt;
         } catch (Exception e) {
             // 表被归档/删除/列不存在都不该让整个列表接口失败

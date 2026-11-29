@@ -1,5 +1,7 @@
 package org.flowengine.admin.application.service;
 
+
+import org.flowengine.common.redis.utils.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.entity.SysContextMenu;
@@ -191,7 +193,7 @@ public class SysContextMenuService {
      */
     public void clearCacheByMenuType(Long contextMenuId) {
         String pattern = CONTEXT_MENU_CACHE_PREFIX + "*";
-        Set<String> keys = redisTemplate.keys(pattern);
+        Set<String> keys = RedisUtils.keys(pattern);
         if (keys != null && !keys.isEmpty()) {
             redisTemplate.delete(keys);
         }

@@ -100,6 +100,7 @@ class ArchScanTargetIntegrityTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     @DisplayName("archtest 每组 importAll 必须都能真的导入到类（防「漏声明依赖」假红）")
     void everyImportAllGroupMustProduceClasses() {
         Map<String, List<String>> groups = collectImportAllGroups();
@@ -135,6 +136,7 @@ class ArchScanTargetIntegrityTests {
      */
     @Test
     @Tag("dev")
+    @Tag("ci")
     @DisplayName("archtest 扫描前缀必须对应仓库中真实存在的模块（防「前缀写错」）")
     void everyScannedPackageMustMatchAModuleDirectory() {
         Set<String> projectDirs = listProjectDirectories();
