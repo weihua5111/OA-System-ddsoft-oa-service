@@ -89,21 +89,21 @@ effective-*.xml
 /start-app.bat
 /start-spring-boot.bat
 
-# 20261020-chenweihua：docs/env 的一键配置脚本用「模板 + 填值文件」两段式，
-# 模板 flowengine.env.example 入库，运维真正填了值（含生产口令/密钥）的
-# flowengine.env 必须忽略 —— 它由脚本首次运行时自动从模板复制生成。
-# 同目录还可能落地 ~/.flowengine-env 之类的备份，一并挡住。
+# 20261020-chenweihua：docs/env 的一键配置脚本用「模板 + 填值文件」两段式。
+# 20261129 起 docs/ 已整体排除，模板若需分发请勿放在 docs/ 下；
+# 下列两条保留为纵深防御，防止将来误放开 docs/ 时把生产口令带入库。
 docs/env/flowengine.env
 docs/env/*.env.bak-*
 
 ######################################################################
 # 项目内数据/工具目录（按要求不提交）
 #
-# doc/ 与 docs/ 目录（含模块级）纳入版本库，不排除
-!doc/
-!docs/
-!*/doc/
-!*/docs/
+# 20261129-chenweihua：doc/ 与 docs/ 目录（含模块级）不纳入版本库，一律排除。
+# 此前这里是 !doc/ !docs/ !*/doc/ !*/docs/ 的放行例外（要求入库），
+# 现按最新口径反转为排除；历史提交已从所有分支与标签中清除，本地文件保留。
+/docs/
+*/doc/
+*/docs/
 
 /sql/
 # 20261017-chenweihua：script/ 不再整体忽略，但只放行 Flyway 真正读取的迁移目录。
@@ -131,14 +131,10 @@ docs/env/*.env.bak-*
 # 20261017-chenweihua：原注释写「db 目录（flyway 迁移）例外」是错的 —— Flyway 的
 # locations 指向 script/ddl/postgresql/migrations，db/migration/ 根本不会被执行。
 # 现把例外改为放行真正的迁移目录，db/ 的例外一并保留（历史文件已在库中）。
-# doc/、docs/ 下的 .sql 例外（文档内嵌的 DDL/数据脚本，随文档一起入库）
+# 20261129-chenweihua：doc/、docs/ 已整体排除，不再单独放行其下 .sql。
 **/*.sql
 !**/db/**
 !/script/ddl/postgresql/migrations/**/*.sql
-!/doc/**/*.sql
-!/docs/**/*.sql
-!*/doc/**/*.sql
-!*/docs/**/*.sql
 
 # N4-08：显式排除 migrations/backup 子树。本条必须排在上面的
 # !/script/ddl/postgresql/migrations/**/*.sql 放行规则之后（gitignore 后匹配者胜）；
