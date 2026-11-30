@@ -1033,17 +1033,49 @@ public class FlowableEngineService {
      * 根据业务Key查找流程实例ID
      */
     public String findProcInstIdByBusinessKey(String businessKey) {
-        ProcessInstance pi = runtimeService.createProcessInstanceQuery()
-                .processInstanceBusinessKey(businessKey)
-                .singleResult();
-        if (pi != null) {
-            return pi.getId();
+        if (businessKey == null || businessKey.isBlank()) {
+            return null;
         }
-        HistoricProcessInstance hpi = processEngine.getHistoryService()
+        // 20261130-chenweihua：singleResult 在同一 businessKey 存在多条历史实例时会抛
+        // TooManyResultsException，终止/挂起链路会把它误当成「反查失败」而跳过引擎动作。
+        // 运行时实例按定义唯一，取首条即可；历史表同键可能有多次重发记录，显式按结束时间倒序取最新。
+        List<ProcessInstance> running = runtimeService.createProcessInstanceQuery()
+                .processInstanceBusinessKey(businessKey)
+                .list();
+        if (!running.isEmpty()) {
+            return running.get(0).getId();
+        }
+        List<HistoricProcessInstance> historic = processEngine.getHistoryService()
                 .createHistoricProcessInstanceQuery()
                 .processInstanceBusinessKey(businessKey)
-                .singleResult();
-        return hpi != null ? hpi.getId() : null;
+                .list();
+        if (historic.isEmpty()) {
+            return null;
+        }
+        HistoricProcessInstance latest = historic.get(0);
+        for (HistoricProcessInstance candidate : historic) {
+            if (candidate.getEndTime() == null
+                    || (latest.getEndTime() != null && candidate.getStartTime() != null
+                    && latest.getStartTime() != null && candidate.getStartTime().after(latest.getStartTime()))) {
+                latest = candidate;
+            }
+        }
+        return latest.getId();
+    }
+
+    /**
+     * 20261130-chenweihua：判断引擎实例是否仍在运行时表中。
+     *
+     * <p>不能用历史表 endTime==null 代替：历史表查询异常被吞成 null 时会静默判成「已结束」，
+     * 终止/删除链路因此跳过引擎动作，业务表却继续提交终态，形成状态分裂。</p>
+     */
+    public boolean isProcessInstanceRunning(String processInstanceId) {
+        if (processInstanceId == null || processInstanceId.isBlank()) {
+            return false;
+        }
+        return runtimeService.createProcessInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .count() > 0;
     }
 
     /**

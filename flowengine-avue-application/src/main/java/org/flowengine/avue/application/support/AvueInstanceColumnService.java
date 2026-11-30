@@ -45,7 +45,9 @@ public class AvueInstanceColumnService {
         String placeholders = String.join(",", ids.stream().map(s -> "?").toArray(String[]::new));
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                 "SELECT inst_id, status, current_step_name, starter FROM fe_wf_inst_info "
-                        + "WHERE inst_id IN (" + placeholders + ") AND del_flag = 0", ids.toArray());
+                        // 20261130-chenweihua：软删除实例不参与业务表格的流程状态/处理人补全
+                        + "WHERE inst_id IN (" + placeholders + ") AND del_flag = 0 "
+                        + "AND (delete_status = 0 OR delete_status IS NULL)", ids.toArray());
         for (Map<String, Object> row : rows) {
             String instId = str(row.get("inst_id"));
             if (instId == null) {

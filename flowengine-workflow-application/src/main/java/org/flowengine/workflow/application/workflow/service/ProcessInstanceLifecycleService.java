@@ -315,23 +315,32 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        if (ProcessInstance.STATUS_SUSPENDED.equals(instance.getStatus())) {
+        // 20261130-chenweihua：挂起是独立的 hold_up_status 列，不是 status 的一个取值。
+        // 原实现调 instance.suspend() 写 status="SUSPENDED"，而 ProcessInstanceStatusEnum
+        // 根本没有 SUSPENDED（枚举注释已明确「挂起不单独占一个状态码」），
+        // 写库映射直接抛 IllegalArgumentException，事务回滚 → 挂起从来没成功过。
+        if (instance.getHoldUpStatus() != null && instance.getHoldUpStatus() == 1) {
             log.warn("流程实例已挂起: instId={}", instId);
             throw new WorkflowBusinessException("流程实例已挂起");
         }
+        if (instance.getDeleteStatus() != null && instance.getDeleteStatus() == 1) {
+            throw new WorkflowBusinessException("流程已删除，无法挂起");
+        }
 
-        // 补正同源缺陷）：引擎侧要的是 procInstId，不是业务 instId。
-        // 原实现直传 instId，Flowable 会因「找不到该 ID 的实例」抛异常，本方法必然失败。
+        // 引擎侧要的是 procInstId，不是业务 instId。
         String procInstId = resolveProcInstId(instId);
         try {
             flowableEngineGateway.suspendProcessInstance(procInstId);
-            instance.suspend();
-            processInstanceRepository.update(instance);
-            log.info("挂起流程实例成功: instId={}, procInstId={}", instId, procInstId);
         } catch (Exception e) {
-            log.error("挂起流程实例失败: instId={}, procInstId={}", instId, procInstId, e);
-            throw new WorkflowBusinessException("挂起流程实例失败: " + e.getMessage());
+            // 业务冻结标记才是「不允许办理」的权威开关（写入守卫与提交守卫都读它）。
+            // 引擎侧实例已结束/ID 失配时不能让管理员完全无法冻结流程，故降级为告警并继续落库。
+            log.warn("引擎侧挂起失败，仍按业务冻结处理: instId={}, procInstId={}, err={}",
+                    instId, procInstId, e.getMessage());
         }
+        instance.setHoldUpStatus(1);
+        instance.setUpdateTime(LocalDateTime.now());
+        processInstanceRepository.update(instance);
+        log.info("挂起流程实例成功: instId={}, procInstId={}, holdUpStatus=1", instId, procInstId);
     }
 
     /**
@@ -351,17 +360,23 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        // 补正同源缺陷）：同 suspend，引擎侧只认 procInstId。
+        if (instance.getDeleteStatus() != null && instance.getDeleteStatus() == 1) {
+            throw new WorkflowBusinessException("流程已删除，无法激活，请先恢复流程");
+        }
+
+        // 20261130-chenweihua：与 suspend 对称，解冻只清 hold_up_status，
+        // 不能把业务阶段 status 强行改回 RUNNING(2)（原本把 status=1 申请中的实例也改坏了）。
         String procInstId = resolveProcInstId(instId);
         try {
             flowableEngineGateway.activateProcessInstance(procInstId);
-            instance.activate();
-            processInstanceRepository.update(instance);
-            log.info("激活流程实例成功: instId={}, procInstId={}", instId, procInstId);
         } catch (Exception e) {
-            log.error("激活流程实例失败: instId={}, procInstId={}", instId, procInstId, e);
-            throw new WorkflowBusinessException("激活流程实例失败: " + e.getMessage());
+            log.warn("引擎侧激活失败，仍按业务解冻处理: instId={}, procInstId={}, err={}",
+                    instId, procInstId, e.getMessage());
         }
+        instance.setHoldUpStatus(0);
+        instance.setUpdateTime(LocalDateTime.now());
+        processInstanceRepository.update(instance);
+        log.info("激活流程实例成功: instId={}, procInstId={}, holdUpStatus=0", instId, procInstId);
     }
 
     /**
@@ -385,6 +400,9 @@ public class ProcessInstanceLifecycleService {
 
         instance.setStatus(ProcessInstance.STATUS_TERMINATED);
         instance.setEndTime(LocalDateTime.now());
+        // 20261130-chenweihua：终止是终态，冻结标记一并清掉，避免详情页同时显示「已终止」和「已冻结」
+        instance.setHoldUpStatus(0);
+        instance.setUpdateTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
         // 管理员终止也是终态，冻结运行时快照。
         // 必须在 update 之后——快照要靠刚写进去的 status=9 才能走「已结束」分支。
@@ -429,19 +447,24 @@ public class ProcessInstanceLifecycleService {
     }
 
     /**
-     * 08 自审修正）：业务 instId → 引擎 procInstId 的折算。
+     * 业务 instId → 引擎 procInstId 的折算。
      *
-     * <p>反查查不到时退回原值：兼容「inst_id 就是 procInstId」的历史设计，
-     * 与 {@code WorkflowStartStepApplicationService} 的既有兜底保持同一口径。
-     * 折算本身失败不抛异常 —— 后续的 {@code isInstanceRunningInEngine} 仍会给出结论。
+     * <p>20261130-chenweihua：反查异常不能再吞掉后回退业务 instId——引擎 ID_ 与
+     * businessKey 本就不同，回退会让后续运行态判定恒为 false，表现为「终止成功但没停」。
+     * 查不到实例（引擎侧已结束/已清理）仍回退原值，由运行态查询给出「未运行」结论；
+     * 真正查询异常则抛出，交上层按失败处理。</p>
      */
     private String resolveProcInstId(String instId) {
         try {
             String real = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
-            return (real == null || real.isBlank()) ? instId : real;
-        } catch (Exception e) {
-            log.warn("反查引擎流程实例ID失败，按原值继续: instId={}, err={}", instId, e.getMessage());
+            if (real != null && !real.isBlank()) {
+                return real;
+            }
+            log.warn("按 businessKey 未反查到引擎实例ID，按原值继续: instId={}", instId);
             return instId;
+        } catch (Exception e) {
+            log.error("反查引擎流程实例ID失败: instId={}, err={}", instId, e.getMessage(), e);
+            throw new WorkflowBusinessException("查询流程运行状态失败: " + e.getMessage(), e);
         }
     }
 
@@ -491,7 +514,10 @@ public class ProcessInstanceLifecycleService {
             throw new WorkflowBusinessException("当前流程实例状态不是已终止，无法重启");
         }
 
-        instance.activate();
+        // 20261130-chenweihua：重启 = 状态回到进行中 + 解冻，统一走领域方法。
+        // 原来靠 activate() 改 status、再手动清 hold_up_status；activate 已修正为只清冻结标记，
+        // 必须显式用 restart() 才能把终止态改回进行中，否则重启后流程仍是 9=已终止。
+        instance.restart();
         processInstanceRepository.update(instance);
         log.info("重启流程实例成功: instId={}", instId);
     }
@@ -528,30 +554,19 @@ public class ProcessInstanceLifecycleService {
     }
 
     /**
-     * 彻底删除流程实例
-     * 
+     * 逻辑删除流程实例（兼容 /process/deleteLogic）
+     *
      * @param instId 流程实例ID
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteLogic(String instId) {
-        log.info("彻底删除流程实例: instId={}", instId);
-        
-        if (instId == null || instId.isBlank()) {
-            throw new IllegalArgumentException(WorkflowErrorCode.FLOW_INST_CHANGE_URGENCY_ID_NULL.getMessage());
-        }
+        log.info("逻辑删除流程实例（兼容 /process/deleteLogic）: instId={}", instId);
 
-        ProcessInstance instance = processInstanceRepository.findById(instId)
-                .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
-
-        try {
-            instance.setStatus("2"); // 2=彻底删除
-            instance.setUpdateTime(LocalDateTime.now());
-            processInstanceRepository.update(instance);
-            log.info("彻底删除流程实例成功: instId={}, deleteStatus=2", instId);
-        } catch (Exception e) {
-            log.error("彻底删除流程实例失败: instId={}", instId, e);
-            throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_DELETE_FAIL.getMessage());
-        }
+        // 20261130-chenweihua：这条兼容接口原先只写 delete_status=1，引擎实例仍在跑、
+        // 待办继续派发，和监控页「删除」语义不一致；统一委托给 deleteProcessInst，
+        // 由它按 businessKey 反查 procInstId 并挂起引擎，恢复时才能靠 activate 继续办理。
+        // 同类内部调用不另开事务，外层 @Transactional 已覆盖整段。
+        deleteProcessInst(instId, "deleteLogic（兼容接口）", null);
     }
 
     /**
@@ -572,22 +587,19 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        // 引擎删除失败不再"记个 warn 就继续"。
-        // 原实现 catch 住引擎异常后照常把业务表标成已删除，于是引擎里实例还在跑、
-        // 待办继续派发，业务表却说已删除——两边状态分裂，且用户以为删干净了。
-        // 只有"引擎里本来就已结束"这种幂等情形才允许跳过引擎调用。
-        // 自审修正：判定与删除都要用引擎 procInstId，不能用业务 instId。
+        // 20261130-chenweihua：软删除只是「从用户可见范围移除 + 冻结」，
+        // 不能把引擎实例物理删掉，否则管理员恢复后引擎里已无实例，流程永远无法继续办理。
+        // 彻底删除才走 ProcessInstancePurgeService；这里只做引擎侧挂起，恢复时再激活。
         String procInstId = resolveProcInstId(instId);
-        boolean runningInEngine = flowableEngineGateway.isInstanceRunningInEngine(procInstId);
-        if (runningInEngine) {
-            try {
-                flowableEngineGateway.deleteProcessInstance(procInstId, reason);
-            } catch (Exception e) {
-                log.error("Flowable引擎删除失败，业务状态不予提交: instId={}, procInstId={}", instId, procInstId, e);
-                throw new WorkflowBusinessException("删除流程失败: " + e.getMessage(), e);
+        try {
+            if (flowableEngineGateway.isInstanceRunningInEngine(procInstId)) {
+                flowableEngineGateway.suspendProcessInstance(procInstId);
+                log.info("软删除已冻结引擎实例: instId={}, procInstId={}", instId, procInstId);
             }
-        } else {
-            log.info("实例在引擎中已结束，跳过引擎删除: instId={}, procInstId={}", instId, procInstId);
+        } catch (Exception e) {
+            // 业务删除标记是用户可见性的权威开关，引擎挂起失败只记录告警，不阻断隐藏
+            log.warn("软删除时引擎挂起失败，业务删除标记照常提交: instId={}, procInstId={}, err={}",
+                    instId, procInstId, e.getMessage());
         }
 
         try {
@@ -670,6 +682,8 @@ public class ProcessInstanceLifecycleService {
 
         instance.setStatus(ProcessInstance.STATUS_TERMINATED); // 经枚举映射落库为 9=已终止
         instance.setEndTime(LocalDateTime.now());
+        // 20261130-chenweihua：终止即终态，解除冻结标记，与 terminate 保持一致
+        instance.setHoldUpStatus(0);
         instance.setUpdateTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
         // status=9 已是终态，update 之后冻结运行时快照（与 terminate 同口径）

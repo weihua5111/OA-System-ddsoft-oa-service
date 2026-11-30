@@ -32,6 +32,8 @@ public class ProcessInstanceManagementService {
     private final InstInfoMapper instInfoMapper;
     private final DraftMapper draftMapper;
     private final FlowableEngineService flowableEngineService;
+    // 20261130-chenweihua：软删除统一走生命周期服务，避免这份兼容实现再写错 delete_status 或漏挂引擎
+    private final ProcessInstanceLifecycleService processInstanceLifecycleService;
 
     /**
      * 物理删除流程实例
@@ -114,23 +116,11 @@ public class ProcessInstanceManagementService {
     public boolean deleteLogic(String instId, String reason) {
         log.info("逻辑删除流程实例: instId={}, reason={}", instId, reason);
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
-
-        po.setDeleteStatus(2);
-        po.setUpdateTime(LocalDateTime.now());
-
-        int updated = instInfoMapper.updateById(po);
-
-        if (updated > 0) {
-            log.info("逻辑删除流程实例成功: instId={}", instId);
-            return true;
-        } else {
-            log.warn("逻辑删除流程实例失败: instId={}", instId);
-            return false;
-        }
+        // 20261130-chenweihua：原实现写 delete_status=2（前端只认 1）且不碰引擎，
+        // 一旦这条兼容接口被启用，就会出现「列表还看得见 + 引擎还在跑」的分裂状态。
+        // 统一委托生命周期服务：写 delete_status=1 并按 businessKey 反查挂起引擎实例。
+        processInstanceLifecycleService.deleteProcessInst(instId, reason, null);
+        return true;
     }
 
     /**

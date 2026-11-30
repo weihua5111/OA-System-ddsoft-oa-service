@@ -141,15 +141,15 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
 
     /**
      * {@inheritDoc}
-     * <p>这里的布尔判断是<b>类型收敛</b>：调用方原本对引擎返回的
-     * {@code HistoricProcessInstance} 只做 {@code != null && getEndTime() == null}，
-     * 该引擎类型不能漏进 domain，故在适配器内就地求值。
-     * 判断逻辑与原调用点逐字一致，不额外捕获异常（异常照原样上抛，由调用方 try/catch）。
+     *
+     * <p>20261130-chenweihua：原实现查历史表并按 {@code endTime == null} 判定，
+     * 而 {@code getHistoricProcessInstance} 内部把异常吞成 null，任何查询故障都会被
+     * 误判成「实例已结束」，终止/删除链路因此静默跳过引擎动作。改查运行时表，
+     * 只回答「引擎里是否还活着」这一个问题，异常原样上抛由调用方处理。</p>
      */
     @Override
     public boolean isInstanceRunningInEngine(String processInstanceId) {
-        var historic = flowableEngineService.getHistoricProcessInstance(processInstanceId);
-        return historic != null && historic.getEndTime() == null;
+        return flowableEngineService.isProcessInstanceRunning(processInstanceId);
     }
 
     /** {@inheritDoc} 单参原样转交。 */

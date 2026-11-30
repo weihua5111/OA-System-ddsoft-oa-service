@@ -1,5 +1,6 @@
 package org.flowengine.workflow.application.workflow.service;
 
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.infrastructure.workflow.mapper.AttachmentMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.HistoricTaskMapper;
@@ -16,6 +17,7 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper
 import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WfUrgeRecordMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
@@ -49,8 +52,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 @Tag("local")
 class ProcessInstancePurgeServiceTest {
 
+    // 20261130-chenweihua：彻底删除改为直接终止引擎实例，不再复用生命周期服务的软删除
     @Mock
-    private ProcessInstanceLifecycleService lifecycleService;
+    private FlowableEngineGateway flowableEngineGateway;
     @Mock
     private InstInfoMapper instInfoMapper;
     @Mock
@@ -106,8 +110,13 @@ class ProcessInstancePurgeServiceTest {
     /** 关联数据要走真实表 fe_wf_inst_related_data（按 inst_id 定位） */
     @Test
     void purgeShouldCleanRelatedDataByInstId() {
+        when(instInfoMapper.selectByInstId("inst-1")).thenReturn(new InstInfoPO());
+        when(flowableEngineGateway.findProcInstIdByBusinessKey("inst-1")).thenReturn("proc-1");
+        when(flowableEngineGateway.isInstanceRunningInEngine("proc-1")).thenReturn(true);
+
         purgeService.purgeInstance("inst-1", "admin");
 
+        verify(flowableEngineGateway).stopProcessInstance("proc-1", "thorough-delete");
         verify(instRelatedDataMapper).deleteByInstId("inst-1");
         verify(instinfoUeditorStampMapper).deleteByInstId("inst-1");
         verify(instInfoMapper).physicalDeleteByInstId("inst-1");
@@ -116,8 +125,11 @@ class ProcessInstancePurgeServiceTest {
     /** 引擎侧删除失败时不再往下删表，避免半截删除落到库里 */
     @Test
     void purgeShouldStopWhenEngineDeleteFails() {
+        when(instInfoMapper.selectByInstId("inst-1")).thenReturn(new InstInfoPO());
+        when(flowableEngineGateway.findProcInstIdByBusinessKey("inst-1")).thenReturn("proc-1");
+        when(flowableEngineGateway.isInstanceRunningInEngine("proc-1")).thenReturn(true);
         org.mockito.Mockito.doThrow(new RuntimeException("引擎删除失败"))
-                .when(lifecycleService).deleteProcessInst("inst-1", "thorough-delete", "admin");
+                .when(flowableEngineGateway).stopProcessInstance("proc-1", "thorough-delete");
 
         assertThrows(RuntimeException.class, () -> purgeService.purgeInstance("inst-1", "admin"));
 

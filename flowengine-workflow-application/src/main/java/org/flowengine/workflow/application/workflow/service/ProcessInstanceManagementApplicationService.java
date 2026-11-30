@@ -40,6 +40,8 @@ public class ProcessInstanceManagementApplicationService {
     private final IProcessInstanceManagementDomainService managementDomainService;
     private final ProcessInstanceRepository processInstanceRepository;
     private final FlowableEngineService flowableEngineService;
+    // 20261130-chenweihua：软删除统一走生命周期服务，避免这份兼容实现再写错 delete_status 或漏挂引擎
+    private final ProcessInstanceLifecycleService processInstanceLifecycleService;
 
     /**
      * 物理删除流程实例
@@ -94,15 +96,12 @@ public class ProcessInstanceManagementApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteLogic(String instId, String reason) {
         log.info("应用服务-逻辑删除流程实例: instId={}, reason={}", instId, reason);
-        
-        // 使用域服务进行逻辑删除
-        boolean success = managementDomainService.executeLogicalDeletion(instId, 2);
-        
-        if (success) {
-            log.info("逻辑删除流程实例成功: instId={}", instId);
-        }
-        
-        return success;
+
+        // 20261130-chenweihua：原实现调 executeLogicalDeletion(instId, 2)，
+        // 既写错 delete_status（前端只认 1），也不挂起引擎。
+        // 统一委托生命周期服务：按 businessKey 反查 procInstId、挂起引擎、写 delete_status=1。
+        processInstanceLifecycleService.deleteProcessInst(instId, reason, null);
+        return true;
     }
 
     /**

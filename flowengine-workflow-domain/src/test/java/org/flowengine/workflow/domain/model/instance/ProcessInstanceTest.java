@@ -5,6 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -71,18 +72,36 @@ class ProcessInstanceTest {
     }
 
     @Test
-    @DisplayName("暂停后可恢复为运行状态")
-    void shouldSuspendAndActivate() {
+    @DisplayName("挂起冻结只改 hold_up_status，不改业务阶段 status")
+    void shouldHoldUpAndUnholdUpWithoutChangingStatus() {
         ProcessInstance instance = ProcessInstance.builder()
                 .status(ProcessInstance.STATUS_RUNNING)
                 .build();
 
-        instance.suspend();
-        assertThat(instance.getStatus()).isEqualTo(ProcessInstance.STATUS_SUSPENDED);
-        assertThat(instance.isRunning()).isFalse();
-
-        instance.activate();
+        instance.holdUp();
+        assertThat(instance.isHeldUp()).isTrue();
+        assertThat(instance.getHoldUpStatus()).isEqualTo(1);
         assertThat(instance.getStatus()).isEqualTo(ProcessInstance.STATUS_RUNNING);
         assertThat(instance.isRunning()).isTrue();
+
+        instance.unholdUp();
+        assertThat(instance.isHeldUp()).isFalse();
+        assertThat(instance.getHoldUpStatus()).isEqualTo(0);
+        assertThat(instance.getStatus()).isEqualTo(ProcessInstance.STATUS_RUNNING);
+    }
+
+    @Test
+    @DisplayName("终止实例重启后回到进行中并解冻")
+    void shouldRestartTerminatedInstance() {
+        ProcessInstance instance = ProcessInstance.builder()
+                .status(ProcessInstance.STATUS_TERMINATED)
+                .holdUpStatus(1)
+                .endTime(LocalDateTime.now())
+                .build();
+
+        instance.restart();
+        assertThat(instance.getStatus()).isEqualTo(ProcessInstance.STATUS_RUNNING);
+        assertThat(instance.getEndTime()).isNull();
+        assertThat(instance.isHeldUp()).isFalse();
     }
 }

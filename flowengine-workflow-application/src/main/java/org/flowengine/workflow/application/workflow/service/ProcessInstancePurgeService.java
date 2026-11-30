@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.mapper.AttachmentMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
@@ -53,8 +54,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ProcessInstancePurgeService {
 
-    /** 既有的实例删除能力：负责 Flowable 引擎侧删除与存在性校验 */
-    private final ProcessInstanceLifecycleService lifecycleService;
+    // 20261130-chenweihua：物理删除单独走引擎网关终止实例，不再复用软删除方法
+    private final FlowableEngineGateway flowableEngineGateway;
 
     private final InstInfoMapper instInfoMapper;
     private final InstStepMapper instStepMapper;
@@ -79,7 +80,7 @@ public class ProcessInstancePurgeService {
      *
      * <p>步骤：
      * <ol>
-     *   <li>复用 {@code deleteProcessInst}：校验实例存在、删 Flowable 实例、置 delete_status=1；</li>
+     *   <li>校验实例存在，并按 businessKey 反查后终止 Flowable 引擎实例；</li>
      *   <li>按 inst_id 清理实例级关联表（抄送/意见/附件/步骤/待办/临时会签/转办/历史任务/
      *       订阅/订阅通知/关联数据/印章位置/挂起/退回/催办）；</li>
      *   <li>物理删除 fe_wf_inst_info 主表行。</li>
@@ -96,8 +97,18 @@ public class ProcessInstancePurgeService {
         }
         log.info("[彻底删除] 开始: instId={}, operatorId={}", instId, operatorId);
 
-        // 1) 引擎侧删除 + delete_status=1（实例不存在时这里会抛「流程实例不存在」）
-        lifecycleService.deleteProcessInst(instId, "thorough-delete", operatorId);
+        // 20261130-chenweihua：不能复用 deleteProcessInst —— 它现在只「软删除 + 引擎挂起」，
+        // 物理删除必须真正终止引擎实例，否则业务表删干净了 Flowable 里还在跑。
+        var inst = instInfoMapper.selectByInstId(instId);
+        if (inst == null) {
+            throw new WorkflowBusinessException("流程实例不存在 " + instId);
+        }
+        String procInstId = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
+        if (procInstId != null && !procInstId.isBlank()
+                && flowableEngineGateway.isInstanceRunningInEngine(procInstId)) {
+            flowableEngineGateway.stopProcessInstance(procInstId, "thorough-delete");
+            log.info("[彻底删除] 引擎实例已终止: instId={}, procInstId={}", instId, procInstId);
+        }
 
         // 2) 实例级关联表物理清理（顺序：明细表 → 主流程表）
         instCCMapper.deleteByInstId(instId);                    // fe_wf_inst_cc 抄送

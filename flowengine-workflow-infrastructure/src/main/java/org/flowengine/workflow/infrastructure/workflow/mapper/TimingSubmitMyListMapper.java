@@ -32,6 +32,7 @@ public interface TimingSubmitMyListMapper {
             LEFT JOIN fe_wf_inst_info i ON ts.inst_id = i.inst_id
             WHERE ts.submit_user = #{userId}
               AND (ts.del_flag = 0 OR ts.del_flag IS NULL)
+              AND (i.inst_id IS NULL OR (i.delete_status = 0 OR i.delete_status IS NULL))
             ORDER BY ts.create_time DESC
             LIMIT #{limit} OFFSET #{offset}
             """)
@@ -46,8 +47,10 @@ public interface TimingSubmitMyListMapper {
      */
     @Select("""
             SELECT COUNT(*) FROM fe_wf_timing_submit ts
+            LEFT JOIN fe_wf_inst_info i ON ts.inst_id = i.inst_id
             WHERE ts.submit_user = #{userId}
               AND (ts.del_flag = 0 OR ts.del_flag IS NULL)
+              AND (i.inst_id IS NULL OR (i.delete_status = 0 OR i.delete_status IS NULL))
             """)
     long countMyTimingSubmitList(@Param("userId") String userId);
 }

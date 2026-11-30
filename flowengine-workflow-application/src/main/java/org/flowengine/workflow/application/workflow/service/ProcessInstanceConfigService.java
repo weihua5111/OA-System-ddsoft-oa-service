@@ -252,6 +252,12 @@ public class ProcessInstanceConfigService {
         InstInfo instInfo = instInfoRepository.findByInstId(instId)
                 .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(instId));
 
+        // 20261130-chenweihua：软删除实例业务表仍在，历史消息链接会走进这里；
+        // 必须在渲染详情之前挡掉，提示管理员恢复而不是展示空壳页面
+        if (instInfo.getDeleteStatus() != null && instInfo.getDeleteStatus() == 1) {
+            throw WorkflowBusinessException.instanceDeleted(instId);
+        }
+
         // 填充基本信息
         builder.name(instInfo.getName())
                 .sn(instInfo.getSn())

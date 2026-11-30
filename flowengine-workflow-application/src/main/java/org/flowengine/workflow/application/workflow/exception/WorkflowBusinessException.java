@@ -162,6 +162,23 @@ public class WorkflowBusinessException extends RuntimeException {
     }
 
     /**
+     * 410 流程实例已被软删除，只有管理员恢复后才能继续访问。
+     *
+     * <p>与 INSTANCE_NOT_FOUND 分开：用户从历史消息链接进来必须知道是「已删除」而不是
+     * 「系统故障/不存在」，且提示要明确给出恢复途径。</p>
+     */
+    public static WorkflowBusinessException instanceDeleted(String instId) {
+        return new WorkflowBusinessException("INSTANCE_DELETED",
+            "流程已删除，请联系管理员恢复：instId=" + instId);
+    }
+
+    /** 409 流程已挂起冻结，不允许办理或写入业务数据。 */
+    public static WorkflowBusinessException instanceFrozen(String instId) {
+        return new WorkflowBusinessException("INSTANCE_FROZEN",
+            "流程已经冻结不允许办理：instId=" + instId);
+    }
+
+    /**
      * 500 实例版本解析不出可用的步骤配置。
      *
      * <p>：产品明确要求「不能加载其他非此版本的配置，

@@ -3,6 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.springframework.stereotype.Service;
 
@@ -77,7 +78,13 @@ public class ProcessInstanceApplicationService {
      */
     public InstInfoVO getByInstId(String instId) {
         accessGuard.assertReadableWithSession(instId);
-        return basicService.getByIdAsVO(instId);
+        InstInfoVO vo = basicService.getByIdAsVO(instId);
+        // 20261130-chenweihua：软删除实例仍留在业务表供监控恢复，普通入口必须挡住；
+        // 放在判权之后，避免用错误差异枚举哪些 instId 存在
+        if (vo != null && vo.getDeleteStatus() != null && vo.getDeleteStatus() == 1) {
+            throw WorkflowBusinessException.instanceDeleted(instId);
+        }
+        return vo;
     }
 
     // ==================== 生命周期管理（委托给生命周期服务） ====================
@@ -107,7 +114,9 @@ public class ProcessInstanceApplicationService {
      * 删除流程实例（逻辑删除）
      */
     public void delete(String instId, String userId) {
-        basicService.delete(instId);
+        // 20261130-chenweihua：原实现走 basicService.delete 只把 status 改成 CANCELLED(4)，
+        // delete_status 仍为 0，监控页既不显示「已删除」也无法走恢复流程；统一改为逻辑删除
+        deleteProcessInst(instId, "监控删除", userId);
     }
 
     /**
@@ -128,7 +137,9 @@ public class ProcessInstanceApplicationService {
      * 恢复流程实例
      */
     public void restore(String instId) {
-        lifecycleService.restart(instId);
+        // 20261130-chenweihua：监控页「恢复」针对 delete_status=1 的实例，
+        // 原实现调 restart 只认 status=9，删除态恢复必然失败；改走删除态恢复
+        restoreProcessInst(instId, null);
     }
 
     // ==================== 查询相关（委托给查询服务） ====================

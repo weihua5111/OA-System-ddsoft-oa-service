@@ -157,6 +157,7 @@
         WHERE starter = #{starter}
           AND status = #{status}
           AND (del_flag = 0 OR del_flag IS NULL)
+          AND (delete_status = 0 OR delete_status IS NULL)
         ORDER BY create_time DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
@@ -173,6 +174,7 @@
         FROM fe_wf_inst_info
         WHERE starter = #{starter}
           AND (del_flag = 0 OR del_flag IS NULL)
+          AND (delete_status = 0 OR delete_status IS NULL)
         ORDER BY create_time DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
@@ -186,6 +188,7 @@
         SELECT starter AS "userId", COUNT(*) AS "count"
         FROM fe_wf_inst_info
         WHERE (del_flag = 0 OR del_flag IS NULL)
+          AND (delete_status = 0 OR delete_status IS NULL)
           AND starter IN
         <foreach collection="starters" item="s" open="(" separator="," close=")">
             #{s}

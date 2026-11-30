@@ -131,7 +131,9 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "SELECT " + COLS_BASE + " " +
             "FROM fe_wf_inst_info WHERE inst_id IN " +
             "<foreach collection='instIds' item='id' open='(' separator=',' close=')'>#{id}</foreach> " +
-            "AND (del_flag = 0 OR del_flag IS NULL)" +
+            "AND (del_flag = 0 OR del_flag IS NULL) " +
+            // 20261130-chenweihua：软删除实例不得进入审批/我的流程/工作台的列表补全
+            "AND (delete_status = 0 OR delete_status IS NULL)" +
             "</script>")
     List<InstInfoPO> selectByInstIds(@Param("instIds") List<String> instIds);
 
@@ -158,7 +160,8 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      * 用于"我的申请"tab 总数 / 高级统计的 total 分母。
      */
     @Select("SELECT COUNT(*) FROM fe_wf_inst_info " +
-            "WHERE starter = #{starter} AND (del_flag = 0 OR del_flag IS NULL)")
+            "WHERE starter = #{starter} AND (del_flag = 0 OR del_flag IS NULL) " +
+            "AND (delete_status = 0 OR delete_status IS NULL)")
     long countByStarter(@Param("starter") String starter);
 
     /**
@@ -170,6 +173,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     @Select("<script>" +
             "SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
             "WHERE starter = #{starter} AND (del_flag = 0 OR del_flag IS NULL) " +
+            "AND (delete_status = 0 OR delete_status IS NULL) " +
             "<if test='keyword != null and keyword != \"\"'>" +
             " AND (process_name LIKE CONCAT('%', #{keyword}, '%') OR name LIKE CONCAT('%', #{keyword}, '%'))" +
             "</if>" +
@@ -190,6 +194,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     @Select("<script>" +
             "SELECT COUNT(*) FROM fe_wf_inst_info " +
             "WHERE starter = #{starter} AND (del_flag = 0 OR del_flag IS NULL) " +
+            "AND (delete_status = 0 OR delete_status IS NULL) " +
             "<if test='keyword != null and keyword != \"\"'>" +
             " AND (process_name LIKE CONCAT('%', #{keyword}, '%') OR name LIKE CONCAT('%', #{keyword}, '%'))" +
             "</if>" +
@@ -216,7 +221,9 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      * <p>：改用 {@link #COLS_BASE}（分页列表不取大列，同 {@code selectByStatus}）。</p>
      */
     @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
-            "WHERE proc_id = #{procId} ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
+            // 20261130-chenweihua：外部系统按流程定义查实例列表时同样不能返回软删除实例
+            "WHERE proc_id = #{procId} AND (delete_status = 0 OR delete_status IS NULL) " +
+            "AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
     List<InstInfoPO> selectByProcIdWithPage(@Param("procId") String procId, @Param("offset") int offset, @Param("limit") int limit);
 
     /**
@@ -502,6 +509,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "      WHERE s.user_id = #{userId} AND s.deal_status = 0 " +
             "        AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
             "        AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "        AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "        AND i.status = 1 " +
             "    UNION ALL " +
             "    SELECT s.inst_id AS inst_id FROM fe_wf_step_sign_user s " +
@@ -509,6 +517,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "      WHERE s.user_id = #{userId} AND s.deal_status = 1 " +
             "        AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
             "        AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "        AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "        AND i.status = 1 " +
             "    UNION ALL " +
             "    SELECT i.inst_id AS inst_id FROM fe_wf_inst_info i " +
@@ -521,6 +530,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "      WHERE c.cc_to_user_id = #{userId} " +
             "        AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             "        AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "        AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "        AND i.status = 1 " +
             "    UNION ALL " +
             "    SELECT c.inst_id AS inst_id FROM fe_wf_inst_cc c " +
@@ -528,6 +538,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "      WHERE c.cc_form_user_id = #{userId} " +
             "        AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             "        AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "        AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "        AND i.status = 1 " +
             "  ) t WHERE t.inst_id IS NOT NULL " +
             ") u")
@@ -538,7 +549,8 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      */
     @Select("SELECT COUNT(*) FROM fe_wf_inst_info " +
             "WHERE starter = #{starter} AND status = 3 " +
-            "AND (del_flag = 0 OR del_flag IS NULL)")
+            "AND (del_flag = 0 OR del_flag IS NULL) " +
+            "AND (delete_status = 0 OR delete_status IS NULL)")
     long countDoneByStarter(@Param("starter") String starter);
 
     // ==================== 20260803 新增 ====================
@@ -556,6 +568,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "WHERE s.user_id = #{userId} " +
             "  AND s.deal_status = 1 " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "  AND i.status NOT IN (3, 9, 99)")
     long countDoneRunningByUserId(@Param("userId") String userId);
 
@@ -571,7 +584,8 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "  AND s.user_id = #{userId} " +
             "  AND s.deal_status = 0 " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
-            "  AND (s.del_flag = 0 OR s.del_flag IS NULL)")
+            "  AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL)")
     long countTodoByFormIdAndUserId(@Param("formId") String formId,
                                     @Param("userId") String userId);
 
@@ -595,6 +609,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "  AND s.deal_status = 1 " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
             "  AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "  AND i.status NOT IN (3, 9, 99)")
     long countDoneRunningByFormIdAndUserId(@Param("formId") String formId,
                                            @Param("userId") String userId);
@@ -608,6 +623,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "  AND c.cc_to_user_id = #{userId} " +
             "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "  AND i.status NOT IN (3, 9, 99)")
     long countCcToUserRunningByFormId(@Param("formId") String formId,
                                       @Param("userId") String userId);
@@ -621,6 +637,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "  AND c.cc_form_user_id = #{userId} " +
             "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "  AND i.status NOT IN (3, 9, 99)")
     long countCcFromUserRunningByFormId(@Param("formId") String formId,
                                         @Param("userId") String userId);

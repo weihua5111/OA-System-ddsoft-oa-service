@@ -216,9 +216,12 @@ public interface FlowableEngineGateway {
      * 判断流程实例当前是否仍在引擎中运行（未结束）。
      *
      * <p><b>为什么是这个签名</b>：调用方原本拿引擎的
-     * {@code org.flowable.engine.history.HistoricProcessInstance} 只做
+     * {@code org.flowable.engine.history.HistoricProcessInstance} 做
      * {@code histInst != null && histInst.getEndTime() == null} 判断，
      * Flowable 类型不能漏进 domain，故收敛为布尔语义。
+     *
+     * <p>20261130-chenweihua：实现侧改查运行时实例表，历史表查询失败被吞成 null 时会
+     * 静默判成「已结束」，导致终止/删除跳过引擎动作。本方法只回答「引擎里是否还活着」。
      *
      * @param processInstanceId 流程实例 ID
      * @return {@code true} 表示引擎中存在该实例且尚未结束；不存在或已结束返回 {@code false}

@@ -102,11 +102,52 @@ public class ProcessInstance {
         }
     }
 
-    public void suspend() {
-        this.status = STATUS_SUSPENDED;
+    /**
+     * 挂起冻结：独立列 hold_up_status，不改业务阶段 status。
+     *
+     * <p>20261130-chenweihua：库里 1=申请中/2=办理中/3=已完成/4=已取消/9=已终止，
+     * 没有「SUSPENDED」对应的状态码。旧实现写 status="SUSPENDED" 会在落库映射时抛异常，
+     * 生产链路已改为直接写 hold_up_status；这里把领域语义一并纠正，避免误用。
+     */
+    public void holdUp() {
+        this.holdUpStatus = 1;
+        this.updateTime = LocalDateTime.now();
     }
 
-    public void activate() {
+    /** 解冻：只清 hold_up_status，不动业务阶段 status。20261130-chenweihua */
+    public void unholdUp() {
+        this.holdUpStatus = 0;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /** 20261130-chenweihua：是否处于冻结状态 */
+    public boolean isHeldUp() {
+        return this.holdUpStatus != null && this.holdUpStatus == 1;
+    }
+
+    /** 终止后重启：业务阶段回到进行中并解冻。20261130-chenweihua */
+    public void restart() {
         this.status = STATUS_RUNNING;
+        this.endTime = null;
+        this.holdUpStatus = 0;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /**
+     * @deprecated 20261130-chenweihua：挂起走独立的 hold_up_status，
+     * 改用 {@link #holdUp()}；本方法旧实现写 status="SUSPENDED" 会落库失败。
+     */
+    @Deprecated
+    public void suspend() {
+        holdUp();
+    }
+
+    /**
+     * @deprecated 20261130-chenweihua：解冻只清 hold_up_status，改用 {@link #unholdUp()}；
+     * 终止后重启请用 {@link #restart()}，原来靠本方法把 status 改回 RUNNING 的语义已拆出。
+     */
+    @Deprecated
+    public void activate() {
+        unholdUp();
     }
 }

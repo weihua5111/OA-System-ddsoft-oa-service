@@ -606,6 +606,17 @@ public class TaskExecutionService {
             if (t == null) {
                 throw new WorkflowBusinessException("任务不存在或已完成: " + taskId);
             }
+            // 20261130-chenweihua：办理入口此前只校验办理人身份，软删除/挂起的实例
+            // 从 API 直调仍能提交；这里按真实任务反查实例状态，统一挡住
+            var inst = instInfoMapper.selectByTaskId(realTaskId);
+            if (inst != null && inst.getDeleteStatus() != null && inst.getDeleteStatus() == 1) {
+                throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                        .instanceDeleted(inst.getInstId());
+            }
+            if (inst != null && inst.getHoldUpStatus() != null && inst.getHoldUpStatus() == 1) {
+                throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                        .instanceFrozen(inst.getInstId());
+            }
             if (operatorId == null || operatorId.isBlank()) {
                 throw new WorkflowBusinessException("无法识别当前操作人，禁止提交");
             }
@@ -653,6 +664,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void rejectTask(String taskId, String opinion, String userId) {
+        assertTaskInstanceOperable(taskId);
         long startTime = System.currentTimeMillis();
         traceContext.newSpan("task:reject");
         traceContext.setUserId(userId);
@@ -731,6 +743,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void rejectTaskToStep(String taskId, String targetStepId, String opinion, String userId) {
+        assertTaskInstanceOperable(taskId);
         log.info("驳回到指定步骤: taskId={}, targetStepId={}, opinion={}, userId={}",
                 taskId, targetStepId, opinion, userId);
 
@@ -837,6 +850,18 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void withdrawProcess(String instId, String userId, String opinion) {
+        // 20261130-chenweihua：软删除/冻结实例的撤回同样不许绕过
+        InstInfoPO targetInst = instInfoMapper.selectByInstId(instId);
+        if (targetInst != null) {
+            if (targetInst.getDeleteStatus() != null && targetInst.getDeleteStatus() == 1) {
+                throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                        .instanceDeleted(instId);
+            }
+            if (targetInst.getHoldUpStatus() != null && targetInst.getHoldUpStatus() == 1) {
+                throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                        .instanceFrozen(instId);
+            }
+        }
         log.info("撤回流程: instId={}, userId={}, opinion={}", instId, userId, opinion);
 
         // 安全加固（20261113 审计 P1-08）：撤回操作人必须取登录态，覆盖前端传入的 userId。
@@ -977,6 +1002,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void claimTask(String taskId, String userId) {
+        assertTaskInstanceOperable(taskId);
         log.info("签收任务: taskId={}, userId={}", taskId, userId);
         StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
         if (task == null) {
@@ -1000,6 +1026,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void unclaimTask(String taskId) {
+        assertTaskInstanceOperable(taskId);
         log.info("[取消签收] taskId={}", taskId);
         if (taskId == null || taskId.isBlank()) {
             throw new WorkflowBusinessException("任务ID不能为空");
@@ -1027,6 +1054,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void delegateTask(String taskId, String targetUserId, String userId) {
+        assertTaskInstanceOperable(taskId);
         log.info("委托任务: taskId={}, targetUserId={}, userId={}",
                 taskId, targetUserId, userId);
 
@@ -1126,6 +1154,30 @@ public class TaskExecutionService {
     }
 
     /**
+     * 20261130-chenweihua：所有任务写动作的公共准入校验。
+     *
+     * <p>软删除 / 挂起冻结的实例即使列表已隐藏，只要有人直调任务接口仍可能推进流程；
+     * 这里统一按真实任务反查实例状态并挡住，避免每个入口各写一份漏掉其中一个。</p>
+     */
+    private void assertTaskInstanceOperable(String taskId) {
+        if (taskId == null || taskId.isBlank()) {
+            return;
+        }
+        InstInfoPO inst = instInfoMapper.selectByTaskId(taskId);
+        if (inst == null) {
+            return;
+        }
+        if (inst.getDeleteStatus() != null && inst.getDeleteStatus() == 1) {
+            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                    .instanceDeleted(inst.getInstId());
+        }
+        if (inst.getHoldUpStatus() != null && inst.getHoldUpStatus() == 1) {
+            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                    .instanceFrozen(inst.getInstId());
+        }
+    }
+
+    /**
      * 完成任务办理
      *
      * @param taskId 任务ID
@@ -1133,6 +1185,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handleCompleteTask(String taskId, TaskCompleteRequest request) {
+        assertTaskInstanceOperable(taskId);
         log.info("完成任务办理: taskId={}, comment={}", taskId, request.getComment());
 
         // 构建变量
@@ -1177,6 +1230,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handleDelegateTask(String taskId, TaskDelegateRequest request) {
+        assertTaskInstanceOperable(taskId);
         log.info("转交任务: taskId={}, targetUserId={}, reason={}",
                 taskId, request.getUserId(), request.getReason());
 
@@ -1207,6 +1261,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handleBackTask(String taskId, TaskBackRequest request) {
+        assertTaskInstanceOperable(taskId);
         log.info("退回任务: taskId={}, targetStepKey={}, reason={}",
                 taskId, request.getTargetStepKey(), request.getReason());
 
@@ -1242,6 +1297,7 @@ public class TaskExecutionService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handleRejectTask(String taskId, TaskRejectRequest request) {
+        assertTaskInstanceOperable(taskId);
         log.info("驳回任务: taskId={}, opinion={}", taskId, request.getOpinion());
 
         if (request.getTargetStepId() != null && !request.getTargetStepId().isEmpty()) {

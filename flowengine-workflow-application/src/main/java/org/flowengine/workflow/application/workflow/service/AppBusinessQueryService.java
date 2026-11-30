@@ -181,6 +181,8 @@ public class AppBusinessQueryService {
         List<Map<String, Object>> starterRows = namedJdbc.queryForList(
                 "SELECT i.starter, COUNT(*) AS cnt FROM fe_wf_inst_info i"
                         + " WHERE i.proc_key = :procKey AND COALESCE(i.del_flag, 0) = 0"
+                        // 20261130-chenweihua：软删除实例不得进入业务表格筛选下拉
+                        + " AND COALESCE(i.delete_status, 0) = 0"
                         + " AND i.starter IS NOT NULL AND i.starter <> ''"
                         + " GROUP BY i.starter ORDER BY cnt DESC LIMIT 200",
                 params);
@@ -214,6 +216,8 @@ public class AppBusinessQueryService {
                 "SELECT DISTINCT COALESCE(NULLIF(i.business_type, ''), :modelCategory) AS value"
                         + " FROM fe_wf_inst_info i"
                         + " WHERE i.proc_key = :procKey AND COALESCE(i.del_flag, 0) = 0"
+                        // 20261130-chenweihua：软删除实例不得进入业务分类筛选
+                        + " AND COALESCE(i.delete_status, 0) = 0"
                         + " AND COALESCE(NULLIF(i.business_type, ''), :modelCategory) <> ''"
                         + " ORDER BY value",
                 new MapSqlParameterSource("procKey", procKey)
@@ -222,6 +226,8 @@ public class AppBusinessQueryService {
         List<String> stepNames = queryStringList(
                 "SELECT DISTINCT i.current_step_name FROM fe_wf_inst_info i"
                         + " WHERE i.proc_key = :procKey AND COALESCE(i.del_flag, 0) = 0"
+                        // 20261130-chenweihua：软删除实例不得进入步骤名筛选
+                        + " AND COALESCE(i.delete_status, 0) = 0"
                         + " AND i.current_step_name IS NOT NULL AND i.current_step_name <> ''"
                         + " ORDER BY i.current_step_name", params);
 
@@ -257,7 +263,9 @@ public class AppBusinessQueryService {
                               List<FieldColumn> fieldColumns, MapSqlParameterSource params,
                               String modelCategory) {
         StringBuilder where = new StringBuilder(
-                " WHERE i.proc_key = :procKey AND COALESCE(i.del_flag, 0) = 0");
+                " WHERE i.proc_key = :procKey AND COALESCE(i.del_flag, 0) = 0"
+                        // 20261130-chenweihua：软删除实例不应出现在业务表格列表与计数中
+                        + " AND COALESCE(i.delete_status, 0) = 0");
         params.addValue("procKey", procKey);
 
         if (StringUtils.hasText(query.getTitle())) {
@@ -702,6 +710,8 @@ public class AppBusinessQueryService {
                         + " FROM fe_wf_step_sign_user s"
                         + " JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id"
                         + " WHERE s.inst_id IN (:instIds) AND COALESCE(s.del_flag, 0) = 0"
+                        // 20261130-chenweihua：软删除实例不能渲染【办理】按钮
+                        + " AND COALESCE(i.delete_status, 0) = 0"
                         + " AND COALESCE(s.deal_status, 0) = 0 AND i.status = 1"
                         + " AND s.task_id IS NOT NULL AND s.task_id <> ''"
                         + " AND (s.user_id = :uid OR s.user_id = 'sys_user:' || :uid)"

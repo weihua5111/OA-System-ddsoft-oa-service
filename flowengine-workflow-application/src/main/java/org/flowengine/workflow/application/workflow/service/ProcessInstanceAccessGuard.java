@@ -225,6 +225,16 @@ public class ProcessInstanceAccessGuard {
             // 否则会盖掉更具体的错误信息
             return;
         }
+        // 20261130-chenweihua：软删除与挂起冻结都必须挡在业务写入之前，
+        // 否则列表隐藏了实例，接口调用方仍可直接写意见/附件/表单数据
+        if (instInfo.getDeleteStatus() != null && instInfo.getDeleteStatus() == 1) {
+            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                    .instanceDeleted(instId);
+        }
+        if (instInfo.getHoldUpStatus() != null && instInfo.getHoldUpStatus() == 1) {
+            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                    .instanceFrozen(instId);
+        }
         Integer status = instInfo.getStatus();
         if (ProcessInstanceStatusEnum.isTerminal(status)) {
             log.warn("实例已结束，业务写入被拒绝: instId={}, status={}", instId, status);

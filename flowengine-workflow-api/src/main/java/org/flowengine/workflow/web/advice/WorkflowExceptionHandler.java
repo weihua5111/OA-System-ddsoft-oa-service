@@ -75,7 +75,11 @@ public class WorkflowExceptionHandler {
                  "PROC_NOT_ALL_DRAFT",
                  "PROC_VERSION_FROZEN"    -> HttpStatus.CONFLICT;                   // 409
             // 实例已结束还来改业务数据，是状态冲突而非服务故障。
-            case "INSTANCE_ALREADY_ENDED" -> HttpStatus.CONFLICT;                   // 409
+            case "INSTANCE_ALREADY_ENDED",
+                 // 流程已挂起冻结：状态冲突，不是服务端故障
+                 "INSTANCE_FROZEN"        -> HttpStatus.CONFLICT;                   // 409
+            // 软删除的实例对普通用户等同于已消失，但保留可诊断的 410 语义
+            case "INSTANCE_DELETED"      -> HttpStatus.GONE;                       // 410
             // 越权访问必须是 403。用 500 会让监控看板把它当服务端故障，
             // 而且前端会走「未知错误」提示，用户不知道自己只是没权限。
             case "INSTANCE_ACCESS_DENIED" -> HttpStatus.FORBIDDEN;                  // 403

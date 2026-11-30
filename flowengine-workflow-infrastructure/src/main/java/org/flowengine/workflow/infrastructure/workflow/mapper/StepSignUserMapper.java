@@ -103,7 +103,10 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
             "           COALESCE(s.deal_time, s.create_time) AS sort_time, " +
             "           ROW_NUMBER() OVER (PARTITION BY s.inst_id, s.step_id, s.user_id ORDER BY s.id DESC) AS rn " +
             "    FROM fe_wf_step_sign_user s " +
+            "    LEFT JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
+            // 20261130-chenweihua：软删除实例不能出现在已办列表，计数同步过滤
             "    WHERE s.user_id = #{userId} AND s.deal_status = 1 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "      AND (i.inst_id IS NULL OR (i.delete_status = 0 OR i.delete_status IS NULL)) " +
             "  ) u WHERE u.rn = 1 " +
             "  UNION ALL " +
             // ② ：本人发起过的流程也应在【我已办理】中可见，
@@ -162,11 +165,16 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      */
     @Select("SELECT COUNT(*) FROM ( " +
             "  SELECT s.inst_id, s.step_id, s.user_id FROM fe_wf_step_sign_user s " +
+            "  LEFT JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
+            // 20261130-chenweihua：计数口径必须与 selectDoneByUserId 同步，软删除实例不计入已办角标
             "  WHERE s.user_id = #{userId} AND s.deal_status = 1 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
+            "    AND (i.inst_id IS NULL OR (i.delete_status = 0 OR i.delete_status IS NULL)) " +
             "  GROUP BY s.inst_id, s.step_id, s.user_id " +
             "  UNION ALL " +
             "  SELECT i.inst_id, i.current_step_id, i.starter FROM fe_wf_inst_info i " +
             "  WHERE i.starter = #{userId} " +
+            // 20261130-chenweihua：本人发起分支同样要排除软删除实例，否则列表 0 行但角标仍计数
+            "    AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "    AND NOT EXISTS ( " +
             "      SELECT 1 FROM fe_wf_step_sign_user s2 " +
             "      WHERE s2.inst_id = i.inst_id AND s2.user_id = #{userId} " +
@@ -190,7 +198,9 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
             "  SELECT i2.inst_id FROM fe_wf_inst_info i2 WHERE i2.starter = #{userId} " +
             ") x " +
             "JOIN fe_wf_inst_info i ON i.inst_id = x.inst_id " +
-            "WHERE (i.del_flag = 0 OR i.del_flag IS NULL) AND i.status = 1")
+            // 20261130-chenweihua：软删除实例不得计入「我已办理」进行中角标，两个分支都经此 JOIN 统一过滤
+            "WHERE (i.del_flag = 0 OR i.del_flag IS NULL) AND i.status = 1 " +
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL)")
     long countDoneByUserIdStatus1(@Param("userId") String userId);
 
     /**

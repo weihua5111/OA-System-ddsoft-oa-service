@@ -26,10 +26,15 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             "AND (del_flag = 0 OR del_flag IS NULL)")
     List<InstCCPO> selectByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
 
-    @Select("SELECT * FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY cc_time DESC")
+    @Select("SELECT * FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (del_flag = 0 OR del_flag IS NULL) " +
+            // 20261130-chenweihua：软删除实例的抄送不再展示；实例行缺失的历史数据仍保留
+            "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = fe_wf_inst_cc.inst_id AND i.delete_status = 1) " +
+            "ORDER BY cc_time DESC")
     List<InstCCPO> selectByUserId(@Param("userId") String userId);
 
-    @Select("SELECT * FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (read_status = 0 OR read_status IS NULL) AND (del_flag = 0 OR del_flag IS NULL) ORDER BY cc_time DESC")
+    @Select("SELECT * FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (read_status = 0 OR read_status IS NULL) AND (del_flag = 0 OR del_flag IS NULL) " +
+            "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = fe_wf_inst_cc.inst_id AND i.delete_status = 1) " +
+            "ORDER BY cc_time DESC")
     List<InstCCPO> selectUnreadByUserId(@Param("userId") String userId);
 
     int markAsRead(@Param("ccId") Long ccId);
@@ -78,7 +83,10 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
     @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE cc_form_user_id = #{userId}")
     long countCcFromUser(@Param("userId") String userId);
 
-    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (read_status = 0 OR read_status IS NULL)")
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c WHERE c.cc_to_user_id = #{userId} " +
+            "AND (c.read_status = 0 OR c.read_status IS NULL) " +
+            // 20261130-chenweihua：未读角标不能把软删除实例算进去
+            "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = c.inst_id AND i.delete_status = 1)")
     long countUnreadByCcUserId(@Param("userId") String userId);
 
     /**
@@ -91,6 +99,8 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             "WHERE c.cc_to_user_id = #{userId} " +
             "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            // 20261130-chenweihua：软删除实例不得计入抄送列表与角标
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "  AND i.status NOT IN (3, 9, 99)")
     long countCcToUserRunning(@Param("userId") String userId);
 
@@ -104,6 +114,8 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             "WHERE c.cc_to_user_id = #{userId} " +
             "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            // 20261130-chenweihua：软删除实例不得计入抄送列表与角标
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "  AND i.status = 1")
     long countCcToUserRunningStatus1(@Param("userId") String userId);
 
@@ -116,6 +128,8 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             "WHERE c.cc_form_user_id = #{userId} " +
             "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            // 20261130-chenweihua：软删除实例不得计入抄送列表与角标
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "  AND i.status NOT IN (3, 9, 99)")
     long countCcFromUserRunning(@Param("userId") String userId);
 
@@ -128,6 +142,8 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             "WHERE c.cc_form_user_id = #{userId} " +
             "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            // 20261130-chenweihua：软删除实例不得计入抄送列表与角标
+            "  AND (i.delete_status = 0 OR i.delete_status IS NULL) " +
             "  AND i.status = 1")
     long countCcFromUserRunningStatus1(@Param("userId") String userId);
 
@@ -193,6 +209,7 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             FROM fe_wf_inst_cc c
             LEFT JOIN fe_wf_inst_info i ON c.inst_id = i.inst_id
             WHERE c.cc_to_user_id = #{userId} AND (c.del_flag = 0 OR c.del_flag IS NULL)
+              AND (i.inst_id IS NULL OR (i.delete_status = 0 OR i.delete_status IS NULL))
             ORDER BY c.cc_time DESC
             LIMIT #{limit} OFFSET #{offset}
             """)
@@ -212,6 +229,7 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             FROM fe_wf_inst_cc c
             LEFT JOIN fe_wf_inst_info i ON c.inst_id = i.inst_id
             WHERE c.cc_form_user_id = #{userId} AND (c.del_flag = 0 OR c.del_flag IS NULL)
+              AND (i.inst_id IS NULL OR (i.delete_status = 0 OR i.delete_status IS NULL))
             ORDER BY c.cc_time DESC
             LIMIT #{limit} OFFSET #{offset}
             """)
