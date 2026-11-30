@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 渠道结构节点仓储端口（契约 03 卷通用资源 channelTree / 附录 A.33，owner 档）。
- * 20261116-chenweihua：树形资源——分页只分根节点（parent_id IS NULL），total=根数；
+ * 树形资源——分页只分根节点（parent_id IS NULL），total=根数；
  * 子孙由应用层用 selectAllByOwner 组装；删除级联逻辑删子孙。
  */
 public interface FePartnerChannelNodeRepository {

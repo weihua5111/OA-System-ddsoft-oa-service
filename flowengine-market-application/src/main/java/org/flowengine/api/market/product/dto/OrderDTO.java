@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 /**
  * 订单详情 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "订单详情")
 @Data

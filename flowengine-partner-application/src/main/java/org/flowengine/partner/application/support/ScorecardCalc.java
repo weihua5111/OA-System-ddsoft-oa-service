@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * 记分卡派生口径（契约 05 卷 §5.3：等级阈值由后端算，前端不自行判定）。
- * 20261116-chenweihua：阈值与 demo/performance.ts 完全同套——
+ * 阈值与 demo/performance.ts 完全同套——
  * 默认权重 质量.25/交付.25/成本.2/服务.15/合规.15；等级 A≥90 B≥80 C≥70 D≥60 E≥0；
  * 加权总分保留 1 位小数；环比 |delta|≤1 视为持平（TREND_FLAT_DELTA）。
  *

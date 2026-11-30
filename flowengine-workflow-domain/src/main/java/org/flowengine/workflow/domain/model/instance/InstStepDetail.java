@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * 隔断 application 层对 infrastructure 的 InstStepPO/InstStepMapper 依赖
  * （与 {@link InstStepBrief} 同源的只读模型，后者只承载"当前待办步骤摘要"三字段）。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 public class InstStepDetail {

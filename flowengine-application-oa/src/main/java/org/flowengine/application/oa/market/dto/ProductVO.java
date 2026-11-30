@@ -8,7 +8,6 @@ import java.util.Objects;
 /**
  * 产品VO
  *
- * @author 陈伟华
  */
 public class ProductVO implements Serializable {
 

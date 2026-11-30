@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 伙伴邀请列表查询条件（契约 01 卷资源 invitation，owner 档）。
- * 20261115-chenweihua：收敛依据是 inviter_id（表无 partner_id/dept 列）：
+ * 收敛依据是 inviter_id（表无 partner_id/dept 列）：
  * 超管 scope=all 不收敛；其余情形（含非超管的 dept/all）一律收敛到当前 userId。
  */
 @Data

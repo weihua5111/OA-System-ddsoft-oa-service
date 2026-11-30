@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * 邮件模板仓储端口（BP-07）。
  *
- * <p>20261102-chenweihua：与短信模板同构，只是字段多一个「模板正文」。
+ * <p>：与短信模板同构，只是字段多一个「模板正文」。
  */
 public interface FeCrmEmailTemplateRepository {
 

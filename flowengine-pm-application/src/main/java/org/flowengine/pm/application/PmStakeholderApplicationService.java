@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 干系人应用服务（20261127-chenweihua，契约 05 §5）
+ * 干系人应用服务（，契约 05 §5）
  * <p>
  * 权力/利益方格数据源：influence/interest 各 1–5，越界即拒——方格定位失真比缺数据更糟。
  */

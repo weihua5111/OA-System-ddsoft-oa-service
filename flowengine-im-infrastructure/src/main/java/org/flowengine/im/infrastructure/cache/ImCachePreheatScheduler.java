@@ -28,8 +28,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * <p>兜底策略：每天凌晨3点强制刷新，保证数据一致性
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 @Slf4j
 @Component
@@ -295,7 +293,7 @@ public class ImCachePreheatScheduler {
         deleteByScan("im:msg:*", 10000);
     }
 
-    /** 20260911-修复：SCAN 分批删 key，避免 KEYS 阻塞 */
+    /** SCAN 分批删 key，避免 KEYS 阻塞 */
     private void deleteByScan(String pattern, int maxKeys) {
         try {
             Set<String> keys = redisTemplate.execute((org.springframework.data.redis.core.RedisCallback<Set<String>>) connection -> {

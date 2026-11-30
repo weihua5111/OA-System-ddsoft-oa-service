@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * 退出流程族应用服务（契约 05 卷 §5.8 / 附录 A.100.17，真源 demo/exit.ts + governance.ts exitChecklist）。
  *
- * <p>20261116-chenweihua：一个族服务管 exitCase/successorPlan/recoveryItem 三资源（audit/商机族先例）。
+ * <p>：一个族服务管 exitCase/successorPlan/recoveryItem 三资源（audit/商机族先例）。
  * 契约穷尽写端点：案件创建/提交/审批/取消/启动/完成 + 承接方案创建/确认/生效 + 回收项登记/启动；
  * 补全 removeSuccessor/recoverItem/writeOffItem 三 demo 动作（附录 C），否则回收项无法结清、complete 永不可达。
  * 读面补充三 list + 前置清单 checklist（后端算，7 项 partner 级跨域聚合）。

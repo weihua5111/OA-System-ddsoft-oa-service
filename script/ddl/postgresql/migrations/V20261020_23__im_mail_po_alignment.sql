@@ -1,5 +1,4 @@
 -- 站内信三表 PO/表结构对齐
--- 20261017-chenweihua
 --
 -- 背景：补齐 ImMailServiceImpl 空壳时核对出两类 PO 与实表的不一致：
 --   1) ImMailbox / ImMailCompose 实体没有 title、overview 两个字段，三张表也没有这两列。

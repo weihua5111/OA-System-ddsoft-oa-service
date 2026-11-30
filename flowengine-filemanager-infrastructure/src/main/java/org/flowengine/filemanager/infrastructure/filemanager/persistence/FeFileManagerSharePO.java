@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-文件分享 PO
+ * 文件分享 PO
  */
 @Data
 @TableName("fe_file_manager_share")

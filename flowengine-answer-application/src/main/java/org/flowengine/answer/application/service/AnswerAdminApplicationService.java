@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 问答管理端应用服务（Task 10，设计书 §4.3 AnswerAdminController）。
- * 20261126-chenweihua：只注入 Repository 端口 + QuestionApplicationService（ArchUnit R4 零 *Mapper）；
+ * 只注入 Repository 端口 + QuestionApplicationService（ArchUnit R4 零 *Mapper）；
  * 事务注解只放本层 public 写方法；入参手写 if + ServiceException。
  *
  * <p>分类 CRUD：name 非空≤50、未删除范围重名抛；删除保护 countByCategory&gt;0 抛

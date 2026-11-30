@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 考勤组应用服务接口（资源 attendanceGroup）。
- * 20261117-chenweihua：kind 白名单 fixed/scheduled/free；memberIds/deptIds JSON 整块透传。
+ * kind 白名单 fixed/scheduled/free；memberIds/deptIds JSON 整块透传。
  */
 public interface HrAttendanceGroupApplicationService {
 

@@ -11,7 +11,7 @@ import java.time.LocalTime;
 
 /**
  * 时段例外（对排班的临时覆盖）。
- * 20261007-chenweihua：对应 fe_rsv_slot_exception。
+ * 对应 fe_rsv_slot_exception。
  *
  * <p><b>存在的理由</b>：排班规则是长期的（每周一三五），现实里总有临时变动
  * （某天全馆停电、某天门诊加号、临时停诊）。若每次都去改排班规则，

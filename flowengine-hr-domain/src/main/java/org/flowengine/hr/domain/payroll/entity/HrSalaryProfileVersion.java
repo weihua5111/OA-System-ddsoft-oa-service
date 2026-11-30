@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 定薪版本（表 hr_salary_profile_version，V20261117_08）。
- * 20261117-chenweihua：历史版本链，调薪单据驱动 FR-CORE-15 联动；契约无 parentId，
+ * 历史版本链，调薪单据驱动 FR-CORE-15 联动；契约无 parentId，
  * 链按 profile_id + effect_date 时序承接（复合索引）；items 为各项金额快照 JSON 整块 text。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

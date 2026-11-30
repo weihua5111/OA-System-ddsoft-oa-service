@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 搜索历史仓储接口
  *
- * @author 陈伟华
  */
 public interface SearchHistoryRepository {
 

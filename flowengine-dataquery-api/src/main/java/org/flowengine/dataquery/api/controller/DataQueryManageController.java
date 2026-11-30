@@ -38,7 +38,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * 数据查询系统管理端接口。
  *
- * <p>20261116-chenweihua：Controller 只做「收参 → 转发 → 组装返回」。
+ * <p>：Controller 只做「收参 → 转发 → 组装返回」。
  * 文件先整体读进内存（上限 1 万行，量级只有几 MB），避免把 InputStream 的生命周期
  * 交给应用层，也不会因为 try-with-resources 位置写错而提前关流。
  */
@@ -146,7 +146,7 @@ public class DataQueryManageController {
     @SaCheckPermission("dataquery:manage:list")
     @GetMapping("/open-link/{id}")
     public R<String> openLink(@PathVariable String id) {
-        // 20261116-chenweihua：必须用两参 R.ok(msg, data)。单参 R.ok(String)
+        // 必须用两参 R.ok(msg, data)。单参 R.ok(String)
         // 在本项目 R 类型里绑定到「消息」重载，值会落到 msg、data 为 null，
         // 前端拼出来就是 ${origin}null（实测表现为公开页 404/401）。
         return R.ok("操作成功", manageService.openLink(id));

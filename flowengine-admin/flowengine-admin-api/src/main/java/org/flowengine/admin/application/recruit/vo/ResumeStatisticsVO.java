@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 简历统计VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "简历统计VO")

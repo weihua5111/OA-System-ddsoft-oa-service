@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261013-chenweihua: 列类型变更安全矩阵（F2.6）。
+ * 列类型变更安全矩阵（F2.6）。
  *
  * <h2>为什么改列类型最危险</h2>
  * <p>{@code ALTER TABLE … ALTER COLUMN … TYPE …} 会<b>对全表存量数据</b>做转换。
@@ -26,7 +26,6 @@ import java.util.regex.Pattern;
  * <p>本类是<b>纯函数</b>，不依赖数据库，因此可以穷举矩阵做单测 ——
  * 而这恰恰是最该被测的部分，因为一条错误的「放行」就是一次静默的数据损坏。</p>
  *
- * @author chenweihua
  */
 public final class ColumnTypeChangeMatrix {
 
@@ -41,7 +40,7 @@ public final class ColumnTypeChangeMatrix {
     }
 
     /**
-     * 20261013-chenweihua: 类型归一化 —— 把 PG 的类型名压成便于比较的键。
+     * 类型归一化 —— 把 PG 的类型名压成便于比较的键。
      *
      * <p><b>不硬编码类型 OID</b>：PG 里 varchar=1043、text=25、jsonb=3802，
      * 写错版本或写错数字就会报「操作符不存在: character varying = integer」
@@ -109,7 +108,7 @@ public final class ColumnTypeChangeMatrix {
     }
 
     /**
-     * 20261013-chenweihua: 判定一次类型变更是否<b>硬禁止</b>。
+     * 判定一次类型变更是否<b>硬禁止</b>。
      *
      * <p>只有 JSONB 与非 JSONB 之间的互转属于硬禁止 ——
      * 这类转换要么解析失败，要么把字符串悄悄变成结构化数据，
@@ -132,7 +131,7 @@ public final class ColumnTypeChangeMatrix {
     }
 
     /**
-     * 20261013-chenweihua: 判定类型变更是否<b>需要存量兼容性检查</b>。
+     * 判定类型变更是否<b>需要存量兼容性检查</b>。
      *
      * <p>「安全变更」（varchar→text、numeric→varchar、smallint→bigint）也需要检查，
      * 因为判断本身是<b>基于类型名</b>的，而存量数据可能已经不符合预期形态
@@ -147,7 +146,7 @@ public final class ColumnTypeChangeMatrix {
     }
 
     /**
-     * 20261013-chenweihua: 判定类型变更的<b>风险等级</b>，供前端提示与日志分级使用。
+     * 判定类型变更的<b>风险等级</b>，供前端提示与日志分级使用。
      *
      * @return {@link Risk} 枚举
      */
@@ -180,7 +179,7 @@ public final class ColumnTypeChangeMatrix {
     }
 
     /**
-     * 20261013-chenweihua: 判断归一化类型是否属于数值类型。
+     * 判断归一化类型是否属于数值类型。
      *
      * <p>必须覆盖带精度的写法（{@code numeric(18,4)}）——
      * 只判 {@code Set.contains("numeric")} 会让 {@code integer → numeric(18,4)}
@@ -200,7 +199,7 @@ public final class ColumnTypeChangeMatrix {
             "real", "double precision");
 
     /**
-     * 20261013-chenweihua: 数值类型加宽判定。
+     * 数值类型加宽判定。
      *
      * <p>整数类型按<b>秩</b>比较：smallint(1) &lt; integer(2) &lt; bigint(3)，
      * 目标秩≥ 源秩即加宽。</p>
@@ -241,7 +240,7 @@ public final class ColumnTypeChangeMatrix {
     }
 
     /**
-     * 20261013-chenweihua: 带精度 numeric 的等效秩。
+     * 带精度 numeric 的等效秩。
      *
      * <p>排在裸 numeric 之上、double precision 之下 ——
      * 带 {@code (p,s)} 的 numeric 有明确的取值范围，比裸 numeric 更受限。</p>

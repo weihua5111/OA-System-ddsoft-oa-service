@@ -18,8 +18,6 @@ import java.util.Map;
 /**
  * 应用市场Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

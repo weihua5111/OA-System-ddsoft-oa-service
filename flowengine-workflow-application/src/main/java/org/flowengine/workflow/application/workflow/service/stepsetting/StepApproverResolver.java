@@ -35,8 +35,6 @@ import java.util.Optional;
  *   <li>硬阻塞发生在"判断是否有审批人"语义，不发生在"用户组解析"语义——后者仍交给现有逻辑</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Component
@@ -45,7 +43,7 @@ public class StepApproverResolver {
 
     private final StepSettingRepository legacyRepository;
     private final ObjectMapper objectMapper;
-    /** 20261126-chenweihua：预选人员统一解析（配置值→ctx），resolveRoleList 委派入口 */
+    /** 预选人员统一解析（配置值→ctx），resolveRoleList 委派入口 */
     private final StepUserConfigResolveService stepUserConfigResolveService;
 
     /** 用于把 legacy 表读出的 user_config 字符串解析为 Map */
@@ -54,7 +52,7 @@ public class StepApproverResolver {
     /**
      * 取 step 配置的原始 userConfig 字符串（legacy 字段）。
      * <p>PR #5 起：v3 表已 DROP（fe_wf_step_setting_v3 不再存在），本方法只走 legacy 表（fe_wf_step_setting_legacy）。
-     * <p>20260805-P0-fix：必须传 procVersion，按 (modelId, procVersion, stepId) 三元组精确读取。
+     * <p>：必须传 procVersion，按 (modelId, procVersion, stepId) 三元组精确读取。
      * 旧接口缺 procVersion 走 findLatest 会跨版本读错。
      *
      * @return JSON 字符串；step 无配置 → 抛 STEP_HAS_NO_APPROVER
@@ -130,7 +128,7 @@ public class StepApproverResolver {
     /**
      * 高阶封装：直接拿到解析后的"主办人 + 经办人引用列表"。
      * <p>如果 step 未配置 → 抛错；调用方无需判空。
-     * <p>20260805-P0-fix：必须传 procVersion，按三元组精确读取。
+     * <p>：必须传 procVersion，按三元组精确读取。
      */
     public ApproverRefs loadAndExtract(String modelId, Integer procVersion, String stepId) {
         String json = loadUserConfigJson(modelId, procVersion, stepId);
@@ -147,7 +145,7 @@ public class StepApproverResolver {
     }
 
     /**
-     * 20260805-P0-fix (#23)：高级封装 —— 从 step 配置展开"完整的主办人 + 经办人"用户列表。
+     * fix (#23)：高级封装 —— 从 step 配置展开"完整的主办人 + 经办人"用户列表。
      * <p>流程：loadUserConfigJson(三键) → parse JSON → 逐项 userGroup 调 UserResolveAppService → 拼接。
      * <p>调用方（如 SubmitPostProcessService）只需一行代码即可拿到"实际可用的用户 ID 列表"。
      *
@@ -202,7 +200,7 @@ public class StepApproverResolver {
     private void resolveRoleList(Object listObj, String groupKey, String userKey,
                                  String stepId, String starterId, String instId, Map<String, Object> formData,
                                  List<String> outList) {
-        // 20261126-chenweihua 改走统一解析：原实现把原始数组 String.valueOf 塞进 userIds/deptIds，
+        // 改走统一解析：原实现把原始数组 String.valueOf 塞进 userIds/deptIds，
         // 对象元素得 "{id=..}" 脏串；指定步骤型误用当前步骤；角色/职位/表单字段/条件用户配置值全丢
         UserResolveContext ctx = UserResolveContext.builder()
                 .instId(instId)
@@ -221,7 +219,7 @@ public class StepApproverResolver {
     }
 
     /**
-     * 20260805-P0-fix (#23)：解析后的"实际可用用户"结果。
+     * fix (#23)：解析后的"实际可用用户"结果。
      */
     public record ResolvedApprovers(List<String> sponsorUsers, List<String> participantUsers) {
         public boolean isEmpty() {

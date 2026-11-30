@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * 与 {@link QuickOpinion} 是两张表：本模型一行 = 一个意见分组（用户自建或系统默认），
  * QuickOpinion 一行 = 分组下的一条意见短语。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

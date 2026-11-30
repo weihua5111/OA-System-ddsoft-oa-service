@@ -7,11 +7,9 @@ import java.math.BigDecimal;
 
 /**
  * 驾驶舱流程指标（契约 06 卷 §6.7，附录 A ProcessMetrics）。
- * 20261117-chenweihua：avgEvalDays 用真实报告出具时间（evaluation.updateTime）− 投标截止（非演示近似）；
+ * avgEvalDays 用真实报告出具时间（evaluation.updateTime）− 投标截止（非演示近似）；
  * avgPublicityDays 无数据回退法定下限 3；比率 4 位。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

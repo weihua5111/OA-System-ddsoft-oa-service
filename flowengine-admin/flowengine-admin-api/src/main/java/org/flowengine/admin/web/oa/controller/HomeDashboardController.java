@@ -16,8 +16,6 @@ import java.util.List;
  * 首页仪表盘REST API
  * 暴露前端期望的路径: /dashboard, /task, /backlog, /quick-app
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("feHomeDashboardController")

@@ -27,8 +27,7 @@ import java.util.stream.Collectors;
  * - 不泄露系统内部细节
  * - 记录完整异常堆栈
  *
- * @author 陈伟华
- * @note 20260412-迁移：原 OaprojectGlobalExceptionHandler（flowengine-oapproject父pom）
+ * ：原 OaprojectGlobalExceptionHandler（flowengine-oapproject父pom）
  */
 @RestControllerAdvice(basePackages = "org.flowengine.oaproject")
 public class OaprojectGlobalExceptionHandler {

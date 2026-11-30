@@ -15,8 +15,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * 负责统计数据的查询与聚合，实现类属于 Infrastructure 层，
  * 通过 Domain 层定义的 {@link ProcessInstanceStatisticsVO} 值对象返回结果。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Service

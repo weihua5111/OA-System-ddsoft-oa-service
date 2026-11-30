@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 编制接口（B0 核心域资源 headcount）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
+ * 映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读 hr:core:roster:list，写 hr:core:headcount:edit；不臆造 CRUD 码。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  * 编制调整流水（hr_headcount_log）由应用服务内部追加，B0 映射表无该资源行，不建独立端点。

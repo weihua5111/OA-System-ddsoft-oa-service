@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 费用。
- * 20261026-chenweihua：费用是被报销单「吃掉」的单据，
+ * 费用是被报销单「吃掉」的单据，
  * reimbursementId 回填的是审批通过后的报销单，status 随之从未报销变已报销，
  * 两者必须同时写入 —— 只改其中一个会出现「费用显示已报销但找不到对应报销单」。
  *

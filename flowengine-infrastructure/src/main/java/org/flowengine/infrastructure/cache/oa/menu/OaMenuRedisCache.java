@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
  *   <li>所有菜单类型：oa:menu:types:all</li>
  * </ul>
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Component

@@ -20,7 +20,6 @@ import java.util.List;
 /**
  * 轮播图服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

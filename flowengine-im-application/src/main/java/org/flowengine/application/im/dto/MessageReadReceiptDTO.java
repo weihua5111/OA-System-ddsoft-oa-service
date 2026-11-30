@@ -9,8 +9,6 @@ import jakarta.validation.constraints.Size;
  * <p>
  * 用于处理消息已读回执请求
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 public record MessageReadReceiptDTO(
     @NotBlank(message = "消息ID不能为空")

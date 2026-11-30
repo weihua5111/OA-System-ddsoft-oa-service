@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 激励交易流水仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：列表 owner 收敛；selectByPeriodAndType 为公司全量（计提引擎取数）。
+ * 列表 owner 收敛；selectByPeriodAndType 为公司全量（计提引擎取数）。
  */
 @RequiredArgsConstructor
 @Repository

@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * <p>替代 collab_task.read_flag 的任务级全局标志：分配/抄送时生成应读名单，
  * 每人独立已读状态，支撑「未读 24h 二次提醒」与管理者批量查看。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_read")

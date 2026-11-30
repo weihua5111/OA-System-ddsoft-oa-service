@@ -5,9 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-表单设计 VO（视图对象）
+ * 表单设计 VO（视图对象）
  *
- * @author 陈伟华
  */
 @Schema(description = "表单设计")
 public class FormDesignVO implements Serializable {

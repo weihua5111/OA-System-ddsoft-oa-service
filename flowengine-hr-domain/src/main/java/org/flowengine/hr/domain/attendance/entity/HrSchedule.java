@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * 排班（表 hr_schedule，V20261117_04）。
- * 20261117-chenweihua：契约 date 字段映射 work_date 列（date 为 SQL 类型名，COMMENT 注明）；
+ * 契约 date 字段映射 work_date 列（date 为 SQL 类型名，COMMENT 注明）；
  * 排班组成员逐日班次，周末无排班行=休。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
@@ -42,7 +42,7 @@ public class HrSchedule implements Serializable {
     private Long userId;
 
     /** 排班日期 yyyy-MM-dd（契约 date 字段映射此列，date 为 SQL 类型名） */
-    // 20261117-chenweihua B4-T4：@JsonProperty("date") 对齐 attendance.ts HrSchedule.date 契约键（保留字改名出参别名）。
+    // B4-T4：@JsonProperty("date") 对齐 attendance.ts HrSchedule.date 契约键（保留字改名出参别名）。
     @JsonProperty("date")
     private LocalDate workDate;
 

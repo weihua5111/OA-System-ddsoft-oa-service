@@ -10,8 +10,6 @@ import org.flowengine.business.domain.po.FeBusinessPortfolioPO;
 /**
  * 业务组合Mapper接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface FeBusinessPortfolioMapper extends BaseMapper<FeBusinessPortfolioPO> {

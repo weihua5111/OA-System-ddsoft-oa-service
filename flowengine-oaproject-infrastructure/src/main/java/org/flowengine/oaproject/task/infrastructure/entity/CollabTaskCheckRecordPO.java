@@ -13,12 +13,10 @@ import java.time.LocalDateTime;
 /**
  * 检查事项的定时检查记录（collab_task_check_record）
  *
- * <p>20261023-chenweihua：一条检查事项（collab_task_checklist）按周期产生多条检查记录，
+ * <p>：一条检查事项（collab_task_checklist）按周期产生多条检查记录，
  * 历史记录只追加不覆盖，便于追溯每次检查的结论；taskId 冗余落库是为了任务维度
  * 直接聚合「到期未检查 / 已检查次数」，避免 checklist 与 record 两表联查。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_check_record")

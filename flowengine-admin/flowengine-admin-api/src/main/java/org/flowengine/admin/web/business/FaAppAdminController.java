@@ -39,7 +39,6 @@ import java.util.Map;
  *   GET  /admin/bus/application/group/treeData 应用分类树（app_classify 体系）
  *   POST /sys/menu/getMenuType                菜单类型列表（fa-app 菜单选择器数据源）
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feFaAppAdminController")

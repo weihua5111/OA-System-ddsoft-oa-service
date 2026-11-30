@@ -13,7 +13,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261003-chenweihua：G1 字段三步迁移的执行记录
+ * G1 字段三步迁移的执行记录
  * <p>
  * 为什么值得单独一张表：迁移改的是物理结构，出错时"当时执行了什么、能否原路退回"
  * 必须可审计——forward_sql 在执行前落盘、rollback_sql 同记录存档，

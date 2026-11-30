@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 协同任务查询 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskQueryDTO(
         @Min(1) Integer pageNo,
@@ -22,7 +20,7 @@ public record OaTaskQueryDTO(
         LocalDateTime dueStart,
         LocalDateTime dueEnd,
         String tag,
-        // 20261115-chenweihua P1-10：原 toQuery 丢弃的筛选条件补齐（仅逾期/仅阻塞/风险/类型/父任务）
+        //  P1-10：原 toQuery 丢弃的筛选条件补齐（仅逾期/仅阻塞/风险/类型/父任务）
         Boolean overdueOnly,
         Boolean blockedOnly,
         Boolean riskOnly,

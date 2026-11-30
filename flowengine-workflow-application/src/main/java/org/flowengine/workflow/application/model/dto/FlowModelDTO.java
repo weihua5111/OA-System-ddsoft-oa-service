@@ -51,7 +51,7 @@ public class FlowModelDTO {
     private String bpmnXmlHash;
 
     /**
-     * 20260730-best practice：乐观锁版本号。
+     * practice：乐观锁版本号。
      * 每次 updateBpmnXmlWithRev 自动 +1。前端保存 BPMN 时必须带回这个值；
      * 后端校验失败 → 409 → 前端提示用户"已被他人修改"。
      */
@@ -61,7 +61,7 @@ public class FlowModelDTO {
     /**
      * 分类ID，指向 fe_wf_category.id。
      * <p>
-     * 20261017-chenweihua：序列化成字符串而不是 JSON number。fe_wf_category.id 既有
+     * 序列化成字符串而不是 JSON number。fe_wf_category.id 既有
      * 1/2/3/4 这种小值，也有 2065033820499853313 这种 19 位雪花 ID，超出 JS Number
      * 安全上限 2^53。序列化成 number 会被 axios 静默截断（2065033820499853313 →
      * 2065033820499853300），前端再原样回传就落到一个不存在的分类上，
@@ -102,7 +102,7 @@ public class FlowModelDTO {
     private LocalDateTime lastUpdateTime;
 
     /**
-     * 20260730-best practice：协作状态指示器需要。
+     * practice：协作状态指示器需要。
      * <p>
      * 前端进入编辑器时拉 fetchModelDetail 拿到这两个字段 →
      *   - "X 分钟前由 Y 修改"（显示给用户）

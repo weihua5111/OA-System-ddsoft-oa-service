@@ -20,8 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>
  * 配置开关：flowengine.admin.virtualthread.enabled（默认true）
  *
- * @author ChenWeihua
- * @note 20260402-郑文浩新增，JDK 25虚拟线程配置
+ * ，JDK 25虚拟线程配置
  */
 @AutoConfiguration
 public class AdminVirtualThreadConfig {

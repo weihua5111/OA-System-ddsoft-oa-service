@@ -1,4 +1,4 @@
--- 20261115-chenweihua：P2-07 文件评论表（楼中楼 + @提及）。
+-- P2-07 文件评论表（楼中楼 + @提及）。
 -- parent_id 为空=顶层评论，非空=对某评论的回复；at_users 存被@用户ID逗号串。
 CREATE TABLE IF NOT EXISTS fe_file_comment (
     id          BIGINT PRIMARY KEY,

@@ -10,9 +10,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260723-表单物理业务表注册
  * 一张物理表 = 一行；元数据记录 formKey/version → tableName 的映射
- * @author 陈伟华
  */
 @Data
 @TableName(value = "fe_frm_physical_table", autoResultMap = true)

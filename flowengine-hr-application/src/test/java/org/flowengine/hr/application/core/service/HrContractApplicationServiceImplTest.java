@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 合同校验单测（覆盖清单 #4 + #10）。
+ * T7 合同校验单测（覆盖清单 #4 + #10）。
  * 钉住：签署≤起始≤到期（等值边界放行）；非法日期中文拒绝；contractStatus 五值白名单外拒绝；
  * create 服务端定 draft/active 缺省；update 先读后改不碰 userId/审批字段、合并后再验日期序；
  * updateById=0 冲突文案。selectExpiring 区间口径见 HrContractRepositoryImplTest（真跑 wrapper）。

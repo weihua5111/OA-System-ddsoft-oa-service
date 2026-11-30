@@ -34,7 +34,6 @@ import org.springframework.stereotype.Service;
 /**
  * Email authentication strategy
  *
- * @author Michelle.Chung
  */
 @Slf4j
 @Service("email" + IAuthStrategy.BASE_NAME)
@@ -67,14 +66,14 @@ public class EmailAuthStrategy implements IAuthStrategy {
         model.setActiveTimeout(client.getActiveTimeout());
         model.setExtra(LoginHelper.TENANT_KEY, loginUser.getTenantId());
         model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
-        // 20261002-chenweihua：补齐 userId/username/dept extra（须在 StpUtil.login 前设置），
+        // 补齐 userId/username/dept extra（须在 StpUtil.login 前设置），
         // 与 LoginHelper.login() 口径一致，否则会话重建取不到 userId 导致权限为空
         model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
         model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
         model.setExtra(LoginHelper.DEPT_KEY, loginUser.getDeptId());
         model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
         StpUtil.login(loginUser.getLoginId(), model);
-        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token
+        // 会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token
         LoginHelper.cacheLoginUser(loginUser);
 
         LoginVo loginVo = new LoginVo();
@@ -105,7 +104,7 @@ public class EmailAuthStrategy implements IAuthStrategy {
 
     private SysUserVo loadUserByEmail(String email) {
         SysUserVo user = userMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getEmail, email));
-        // 20261018-安全加固（SEC-01-01，账户枚举）：与 PasswordAuthStrategy 同口径处理。
+        // 与 PasswordAuthStrategy 同口径处理。
         // 邮箱登录原会把「邮箱不存在」原样回显，与「验证码错误」形成枚举通道。
         if (ObjectUtil.isNull(user)) {
             log.info("Login user: {} not found", email);

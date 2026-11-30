@@ -36,10 +36,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * 伙伴变更请求单元测试（05 卷 §5.9 E6：提交守卫序＋伙伴名文案 / 审批 SoD＋状态守卫 / 实施守卫＋文案 / 分页）。
- * 20261116-chenweihua：仓储用 Mockito mock（无 version，不做乐观锁），仅 stub 各路径实际调用方法。
+ * 仓储用 Mockito mock（无 version，不做乐观锁），仅 stub 各路径实际调用方法。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

@@ -24,11 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 库存报表通用资源接口（契约 03 卷通用资源 stockReport / 附录 A.40：/partner/stockReport）。
  *
- * <p>20261116-chenweihua：桥接简化形状，通用 CRUD；库存健康度 0–1 校验在服务层。
+ * <p>：桥接简化形状，通用 CRUD；库存健康度 0–1 校验在服务层。
  * 接口形状统一 GET list / GET {id} / POST / PUT / DELETE；list 直接返回 TableDataInfo（顶层 rows）。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerStockReportController")

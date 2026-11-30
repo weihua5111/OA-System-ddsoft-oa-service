@@ -34,7 +34,7 @@ public class InstStepCacheController {
     @Operation(summary = "清除用户缓存", description = "清除用户相关的缓存")
     public R<Void> clearUserCache(
             @Parameter(description = "用户ID（缺省取登录态；显式指定他人仅管理员）") @RequestParam(required = false) String userId) {
-        // 20261017-R2B(R2-062)：缺省清自己缓存；显式传他人 userId 仅管理员，防清他人缓存
+        // 缺省清自己缓存；显式传他人 userId 仅管理员，防清他人缓存
         boolean explicit = userId != null && !userId.isBlank();
         if (explicit && !SecurityUtils.isAdmin()) {
             throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "仅管理员可清除其他用户缓存");

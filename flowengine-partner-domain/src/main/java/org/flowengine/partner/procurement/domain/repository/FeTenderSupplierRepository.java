@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 投标供应商仓储端口（契约 06 卷 §6.5）。20261117-chenweihua：selectAll 供黑名单数/供应商集中度指标。
+ * 投标供应商仓储端口（契约 06 卷 §6.5）。：selectAll 供黑名单数/供应商集中度指标。
  */
 public interface FeTenderSupplierRepository {
 

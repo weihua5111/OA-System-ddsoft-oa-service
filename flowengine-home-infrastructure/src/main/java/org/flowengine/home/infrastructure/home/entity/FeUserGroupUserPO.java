@@ -19,8 +19,6 @@ import java.time.LocalDateTime;
  * 当前在 Mapper 中主要通过参数绑定写入，{@code insertGroupUser} 使用
  * {@code ON CONFLICT} 适配 PostgreSQL 与 MySQL，保证幂等加入分组。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Data
 @TableName("fe_user_group_user")

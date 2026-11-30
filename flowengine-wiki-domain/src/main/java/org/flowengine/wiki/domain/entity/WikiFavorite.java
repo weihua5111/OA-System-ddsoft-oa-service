@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 文档收藏关系。
- * 20261127-chenweihua：(user_id, article_id) 局部唯一；取消收藏走软删，
+ * (user_id, article_id) 局部唯一；取消收藏走软删，
  * 再次收藏由唯一索引 + ON CONFLICT 保证幂等（不需要先物理删）。
  */
 @Data

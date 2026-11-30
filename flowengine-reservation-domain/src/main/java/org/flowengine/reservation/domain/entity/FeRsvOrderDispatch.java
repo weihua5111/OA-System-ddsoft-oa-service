@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 派单记录。
- * 20261007-chenweihua：一单可被派多次（首派被拒 → 转派 → 再转派），故按 seq 递增留痕，
+ * 一单可被派多次（首派被拒 → 转派 → 再转派），故按 seq 递增留痕，
  * 而不是只记最后一次——「这个单到底被几个人推过」是工作台复盘与 SLA 申诉的唯一依据。
  *
  * <p>hit_trace 存规则链的命中链路（候选、策略、排序依据），
@@ -45,7 +45,7 @@ public class FeRsvOrderDispatch implements Serializable {
     private Long toUserId;
 
     /** 命中链路 JSON，供工作台解释「为什么派给他」。
-     * 20261009-audit：列类型为 jsonb，普通 String 字段会被 MyBatis-Plus 按 varchar 绑定，
+     * 列类型为 jsonb，普通 String 字段会被 MyBatis-Plus 按 varchar 绑定，
      * PG 报 "jsonb 但表达式为 character varying"。与 FeRsvCatalog.pack 同款修复：走 JsonbTypeHandler 以 OTHER 绑定。 */
     private String hitTrace;
 

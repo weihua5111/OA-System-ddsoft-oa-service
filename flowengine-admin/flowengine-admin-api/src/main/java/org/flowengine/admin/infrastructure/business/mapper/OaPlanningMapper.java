@@ -14,7 +14,6 @@ import java.util.Map;
  * 承载 flow-setting.vue / demo-mode.vue 的时间/文件/用户存储计划
  * content 列存整条计划 JSON 文本；planning_type: time|file|user
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface OaPlanningMapper {

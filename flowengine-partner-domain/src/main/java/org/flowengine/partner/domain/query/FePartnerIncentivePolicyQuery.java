@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 激励政策列表查询条件（契约 04 卷通用资源 incentivePolicy / 附录 A.49，company 档）。
- * 20261116-chenweihua：公司档无归属收敛。
+ * 公司档无归属收敛。
  */
 @Data
 @Accessors(chain = true)

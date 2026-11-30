@@ -8,7 +8,6 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261107-chenweihua
  * OKR 目标协作人（fe_okr_objective_collaborator）。
  *
  * <p>协作人是「只读可见」而非共同负责人：目标依旧只有一个 owner（多人共责等于无人负责），

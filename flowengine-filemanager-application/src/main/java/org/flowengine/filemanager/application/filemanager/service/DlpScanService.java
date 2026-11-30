@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261115-chenweihua：P2-04 DLP 敏感内容检测（轻量正则引擎，无外部依赖）。
+ * 04 DLP 敏感内容检测（轻量正则引擎，无外部依赖）。
  *
  * <p>对文本类文件扫描身份证 / 手机号 / 银行卡等敏感模式，命中即在文件标签上打「敏感」标记，
  * 供后续「敏感文件禁外链/禁下载」策略（清单 P2-04 联动项）使用。Office/PDF 正文抽取需 Tika，

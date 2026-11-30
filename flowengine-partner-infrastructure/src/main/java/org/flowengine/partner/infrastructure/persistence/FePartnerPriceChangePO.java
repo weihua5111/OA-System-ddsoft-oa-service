@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_price_change 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua。
  */
 @Data
 @Accessors(chain = true)

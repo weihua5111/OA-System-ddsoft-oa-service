@@ -34,11 +34,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 招标公告应用服务契约口径测试（契约 06 卷 §6.5.2 发布公告）。
- * 20261117-chenweihua：钉住发布守卫序（公告不存在/仅草稿可发布）、candidate 类 publicityUntil=now+3 日、
+ * 钉住发布守卫序（公告不存在/仅草稿可发布）、candidate 类 publicityUntil=now+3 日、
  * 非 candidate 不写公示截止、blocked 审计先落、成功审计 role=buyer。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

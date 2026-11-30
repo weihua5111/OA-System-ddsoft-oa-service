@@ -1,5 +1,5 @@
 -- =====================================================================
--- 20261017-chenweihua：补齐考勤管理端权限串（attendance:admin:*）
+-- 补齐考勤管理端权限串（attendance:admin:*）
 --
 -- 背景（后端安全审计 N-49 / P0）：
 --   /attendance/** 原先在 security.excludes 里整段放行，导致
@@ -27,7 +27,7 @@ BEGIN;
 -- 一、权限串播种（menu_type = 'F' 按钮型，parent_id = 0 表示挂在根下，
 --     不出现在菜单树上，只承担权限判定，与 system:role:* 的用法一致）
 --
--- 20261017-chenweihua-审计修正：menu_id 原用 9810/9811/9812，与已入库的
+-- menu_id 原用 9810/9811/9812，与已入库的
 -- db/migration/20261017_oa_c_permissions.sql（oa:product:categoryList /
 -- categoryRemove / edit，正好占用这三个 id）冲突。守卫只按 perms 去重，
 -- 目标库若跑过那份种子，守卫成立、INSERT 仍会撞主键 → 配合 Flyway

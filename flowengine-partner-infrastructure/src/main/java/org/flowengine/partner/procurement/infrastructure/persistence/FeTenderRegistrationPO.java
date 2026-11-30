@@ -11,7 +11,7 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 报名持久化对象（fe_tender_registration，迁移 58）。20261117-chenweihua：applied_at timestamp；documents text JSON。
+ * 报名持久化对象（fe_tender_registration，迁移 58）。：applied_at timestamp；documents text JSON。
  * qualify_result/reject_reason 资格审查可清空 ⇒ ALWAYS（全局 NOT_NULL 会省略 null）。附录未列 version。
  */
 @Data

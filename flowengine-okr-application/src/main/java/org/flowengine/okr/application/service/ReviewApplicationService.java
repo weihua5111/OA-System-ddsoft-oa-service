@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 复盘应用服务（方案 §4 M11，5 项：四维复盘、提交、学习库分享、检索、下季度改进追踪）。
  *
- * <p>20261010-chenweihua：复盘的四个维度（做得好 / 不足 / 学到的 / 下季度改进）
+ * <p>：复盘的四个维度（做得好 / 不足 / 学到的 / 下季度改进）
  * 在库里是四列而非一个长文本，因为学习库的检索要按维度进行。
  * 「哪些团队在『不足』里都写了跨部门协作不畅」这类问题，全文模糊匹配答不好。
  *
@@ -24,7 +24,7 @@ import java.util.List;
  * 但「提交」是一个承诺——提交后进入学习库、可被引用，因此提交时校验四维齐全，
  * 且提交后不再允许退回草稿态（防止已引用的复盘被悄悄改空）。
  *
- * <p><b>20261010-chenweihua（M10 数据权限：部分接入的取舍）</b>：本服务<b>不</b>注入
+ * <p><b> 数据权限：部分接入的取舍）</b>：本服务<b>不</b>注入
  * {@code OkrDataScopeResolver}，理由与 Cycle/ChangeLog 不同，这里更微妙：
  * <ul>
  *   <li>{@code library} / {@code searchLibrary} 是<b>刻意跨团队共享</b>的功能——
@@ -49,7 +49,7 @@ public class ReviewApplicationService {
 
     /**
      * 可检索的维度白名单。
-     * 20261010-chenweihua：用 List 而不是 enum，因为这只是一个参数校验用的集合，
+     * 用 List 而不是 enum，因为这只是一个参数校验用的集合，
      * 引入 enum 会多一层「怎么把字符串转 enum 再转回来」的噪声。
      */
     private static final List<String> SEARCHABLE_DIMENSIONS =
@@ -60,7 +60,7 @@ public class ReviewApplicationService {
     /**
      * 保存草稿（新建或更新）。
      *
-     * <p>20261010-chenweihua：id 为空则新建，否则更新。已提交的复盘不允许退回草稿——
+     * <p>：id 为空则新建，否则更新。已提交的复盘不允许退回草稿——
      * 它可能已被别处引用，退稿会让引用方凭空指向一份「不存在」的复盘。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -100,7 +100,7 @@ public class ReviewApplicationService {
     /**
      * 提交复盘。
      *
-     * <p>20261010-chenweihua：四个维度全部必填。缺「不足」的复盘对组织毫无价值——
+     * <p>：四个维度全部必填。缺「不足」的复盘对组织毫无价值——
      * 复盘的产出恰恰是「哪里没做好」以及「下季度怎么改」，
      * 只写成绩的那叫汇报，不叫复盘。
      */
@@ -181,7 +181,7 @@ public class ReviewApplicationService {
     /**
      * 学习库（全公司可见的已提交复盘）。
      *
-     * <p>20261010-chenweihua：limit 非法时回落默认值而不是抛异常——
+     * <p>：limit 非法时回落默认值而不是抛异常——
      * 学习库是看板上的一个卡片，不该因为一个查询参数写错就整页报错。
      */
     public List<FeOkrReview> library(int limit) {
@@ -192,7 +192,7 @@ public class ReviewApplicationService {
     /**
      * 学习库检索（方案 §4 M9「学习库」的检索能力，S6 补齐）。
      *
-     * <p>20261010-chenweihua：<b>为什么必须有检索</b>——不能检索的学习库只是一份
+     * <p>：<b>为什么必须有检索</b>——不能检索的学习库只是一份
      * 没人会读的归档。学习库的全部价值在于「下次遇到同类问题能翻到上次怎么解决的」，
      * 而这要求能按内容找，至少能按「不足」维度找。
      *
@@ -239,7 +239,7 @@ public class ReviewApplicationService {
     /**
      * 判断一条复盘是否命中。
      *
-     * <p>20261010-chenweihua：用 {@code contains} 的<b>朴素包含</b>而不是正则或分词——
+     * <p>：用 {@code contains} 的<b>朴素包含</b>而不是正则或分词——
      * 中文分词要引第三方库且会带来「为什么这个词搜不到」的不可预期性，
      * 而对「跨部门」「排期」这类复盘里真实出现的词，朴素包含足够。
      */
@@ -274,7 +274,7 @@ public class ReviewApplicationService {
     /**
      * 「复制上季」的参考材料（方案 §4 M9 第 3 项）。
      *
-     * <p>20261010-chenweihua：<b>本方法刻意只返回「参考材料」，不返回可复制的实体</b>。
+     * <p>：<b>本方法刻意只返回「参考材料」，不返回可复制的实体</b>。
      * 一个自然的实现是「把上季的 O/KR 整行复制成本季的新行」，但那会踩两个坑：
      * ① 进度污染：上季的 current_value/progress 若被带过来，新季度一开始就带着
      *    上季的完成度，考核分母直接错，而且不报错、只是分数莫名其妙偏高；
@@ -316,7 +316,7 @@ public class ReviewApplicationService {
     /**
      * 上季参考材料。
      *
-     * <p>20261010-chenweihua：<b>字段刻意只有「来源周期 / 复盘份数 / 要点文本」</b>，
+     * <p>：<b>字段刻意只有「来源周期 / 复盘份数 / 要点文本」</b>，
      * 没有任何进度或指标数值。有一条测试专门扫描本 record 的字段名，
      * 出现 progress/currentValue 就变红——因为「复制上季」把上季完成度带进新季
      * 是本模块最容易发生、且不会报错的一种错。

@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * 回答仓储实现。
- * 20261126-chenweihua：clearAccepted/markAccepted 配对支撑「采纳更换」（先清旧再立新，
+ * clearAccepted/markAccepted 配对支撑「采纳更换」（先清旧再立新，
  * 同事务由应用层保证）；详情页分页按 is_accepted DESC, like_count DESC, create_time ASC
  * （采纳置顶，char(1) '1' &gt; '0' 字典序即采纳在前）。
  */

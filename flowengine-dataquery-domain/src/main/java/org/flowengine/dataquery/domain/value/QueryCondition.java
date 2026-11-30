@@ -9,7 +9,7 @@ import java.io.Serializable;
 
 /**
  * 一次查询的单个条件（列下标 + 用户输入值）。
- * 20261116-chenweihua：用 idx 而非列名传参，避免重名列与大小写差异带来的歧义。
+ * 用 idx 而非列名传参，避免重名列与大小写差异带来的歧义。
  */
 @Data
 @NoArgsConstructor

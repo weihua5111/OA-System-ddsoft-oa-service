@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 /**
  * BI导出服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

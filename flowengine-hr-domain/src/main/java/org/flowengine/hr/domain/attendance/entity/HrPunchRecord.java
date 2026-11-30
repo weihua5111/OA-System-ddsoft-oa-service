@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 打卡记录（表 hr_punch_record，V20261117_04）。
- * 20261117-chenweihua：契约 time 字段映射 punch_time 列（time 为 SQL 类型名，COMMENT 注明）；
+ * 契约 time 字段映射 punch_time 列（time 为 SQL 类型名，COMMENT 注明）；
  * source 区分手工补登/导入/设备。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
@@ -41,7 +41,7 @@ public class HrPunchRecord implements Serializable {
     private Long userId;
 
     /** 打卡时刻 yyyy-MM-dd HH:mm:ss（契约 time 字段映射此列，time 为 SQL 类型名） */
-    // 20261117-chenweihua B4-T4：@JsonProperty("time") 对齐 attendance.ts HrPunchRecord.time 契约键
+    // B4-T4：@JsonProperty("time") 对齐 attendance.ts HrPunchRecord.time 契约键
     // （punchTime 为保留字改名列名；照 B3 HrInterview 先例，出入参同名，根治 punch.vue b.time TypeError）。
     @JsonProperty("time")
     private LocalDateTime punchTime;

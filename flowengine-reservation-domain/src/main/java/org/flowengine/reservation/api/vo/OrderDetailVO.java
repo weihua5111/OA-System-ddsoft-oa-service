@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * 预约单详情出参（进度 + 时间轴 + 表单快照 + 可执行动作）。
- * 20261007-chenweihua：字段与前端 {@code Api.Reservation.OrderDetail} 对应。
+ * 字段与前端 {@code Api.Reservation.OrderDetail} 对应。
  *
  * <p><b>actions 由后端算好而不是前端判断</b>：能不能受理、能不能改约取决于
  * 服务配置（九项开关 + 规则表）与当前状态，前端若自己判就得把整套配置拉下来再实现一遍规则，

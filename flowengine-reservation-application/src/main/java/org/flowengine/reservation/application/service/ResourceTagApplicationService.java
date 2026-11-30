@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 资源标签应用服务。
- * 20261007-chenweihua：P2 需要资源标签支撑派单能力匹配（skill/region/level），
+ * P2 需要资源标签支撑派单能力匹配（skill/region/level），
  * 此前只有 DDL 没有仓储与接口。
  * 标签与资源同生命周期：保存即对某资源全量替换（先删后插，事务内），
  * 避免逐条增删造成半套标签的中间态。

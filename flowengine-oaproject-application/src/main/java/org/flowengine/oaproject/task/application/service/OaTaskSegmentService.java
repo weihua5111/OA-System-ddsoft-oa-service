@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 任务拆分段服务（B-P2-06 甘特拆条）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskSegmentService {
 

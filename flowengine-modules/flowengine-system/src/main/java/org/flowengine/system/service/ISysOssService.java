@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * 文件上传 服务层
  *
- * @author 陈伟华
  */
 public interface ISysOssService {
 
@@ -44,7 +43,7 @@ public interface ISysOssService {
     String selectUrlByIds(String ossIds);
 
     /**
-     * 20260729-重构：新增带 module 参数的重载，让上游（FlowEngineFileController）能复用
+     * 新增带 module 参数的重载，让上游（FlowEngineFileController）能复用
      * FlowEngineFileUploadUtils 写盘 + sys_oss 入库，避免旧版本双写盘 + 入库模块错位的 bug。
      */
     SysOssVo upload(MultipartFile file, String module);

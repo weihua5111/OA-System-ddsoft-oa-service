@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 竞争对手持久化对象（fe_crm_competitor）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在基础设施侧，领域实体保持纯 JavaBean。

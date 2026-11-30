@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua：B4-T1 ReportRules 六报表列对账 + 行投影 + 掩码钉死
+ * T1 ReportRules 六报表列对账 + 行投影 + 掩码钉死
  * （逐字对照前端真源 D:\dev\oa-web\src\views\hr\analysis\report\definitions.ts
  * REPORT_COLUMNS L74-140 / 各 buildXxxRows / reportMonths L260 / maskReportRows L293）。
  * 列键/列题/salary 标记逐字一致；手机恒掩码、身份证/银行卡/住址整列不进报表；

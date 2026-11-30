@@ -36,7 +36,6 @@ import static org.mockito.Mockito.when;
  * 流水 delta 为负且 bizType=QA_REVOKE；grantReward 流水 delta 为正；
  * amount&lt;=0 两方法均直接返回 true 且不触库。
  * <p>
- * 20261126-chenweihua
  */
 @Tag("dev")
 @Tag("local")

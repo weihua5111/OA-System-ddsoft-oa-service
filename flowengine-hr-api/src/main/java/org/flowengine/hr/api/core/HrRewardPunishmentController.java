@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 奖惩接口（B0 核心域资源 rewardPunishment）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
+ * 映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读 hr:core:roster:list，写 hr:core:rp:edit；不臆造 CRUD 码。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
@@ -42,7 +42,7 @@ public class HrRewardPunishmentController {
                                                   @RequestParam(defaultValue = "10") int pageSize,
                                                   HrRewardPunishmentQuery query) {
         PageResult<HrRewardPunishment> result = rewardPunishmentService.page(pageNum, pageSize, query);
-        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（实体 @JsonIgnore），照 B2/B3 先例。
+        // B4-T4：VO 承接 createBy/createTime 审计公共列（实体 @JsonIgnore），照 B2/B3 先例。
         return new TableDataInfo<>(result.getRows().stream().map(HrRewardPunishmentVo::from).toList(), result.getTotal());
     }
 

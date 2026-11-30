@@ -43,8 +43,6 @@ import static org.mockito.Mockito.when;
  * <p>说明：这里 mock 的是<b>第三方静态 HTTP 门面</b>（{@code HttpRequest.get}），不是被测类自身逻辑——
  * {@code queryByApi} 的分派、JSON 解析、降级返回全部走真实代码，不是假绿。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)

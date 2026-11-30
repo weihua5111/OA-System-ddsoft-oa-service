@@ -30,7 +30,7 @@ import java.util.function.Predicate;
 /**
  * 合同子资源应用服务（发票 / 任务 / 工单 / 变更 / 结算 / 收付款记录）
  *
- * <p>20261104-chenweihua 与 {@link SysContractAppService} 分开：主表服务管的是「合同生命周期」
+ * <p> 与 {@link SysContractAppService} 分开：主表服务管的是「合同生命周期」
  * （状态机、审批、提醒、统计），这里管的是「挂在合同上的明细行」，两者的变更原因完全不同，
  * 合并成一个千余行的文件后谁也找不到谁。</p>
  *
@@ -295,7 +295,7 @@ public class SysContractSubAppService {
     /**
      * 删除工单。
      *
-     * <p>20261105-chenweihua 起要先清它的回复，否则工单没了、时间轴却留在库里：
+     * <p> 起要先清它的回复，否则工单没了、时间轴却留在库里：
      * 回复只能按 work_order_id 查，工单一删就再也定位不到那批行（口径同 {@link #removeTask}）。</p>
      */
     @Transactional(rollbackFor = Exception.class)
@@ -331,7 +331,7 @@ public class SysContractSubAppService {
     /**
      * 追加一条回复。
      *
-     * <p>20261105-chenweihua 需求「任何人都可以一直回复」：这里不校验合同可见性、不校验
+     * <p> 需求「任何人都可以一直回复」：这里不校验合同可见性、不校验
      * 是不是处理人、也不限条数与频次，所以调用方的 Controller 挂的是 {@code @SaCheckLogin}
      * 而不是 {@code oa:contract:*} 权限码——挂权限码的话，销售、外包这类没有合同编辑权的
      * 账号在工单下点提交只会拿到 403，需求当场就废了。剩下的校验只有两条硬约束：

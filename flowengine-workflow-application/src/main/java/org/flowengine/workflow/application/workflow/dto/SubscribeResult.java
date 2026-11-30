@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 /**
  * 订阅结果DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

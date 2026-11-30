@@ -18,8 +18,6 @@ import org.flowengine.workflow.domain.model.value.ProcessInstanceStatisticsVO;
  * {@code getCacheHitRate / recordCacheHit / recordCacheMiss} 是基础设施侧的内部计数，
  * 当前无 application 调用方，刻意不搬。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface WorkflowStatisticsGateway {
 

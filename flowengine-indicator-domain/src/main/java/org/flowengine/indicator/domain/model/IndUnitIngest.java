@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 单位出数统计（契约 UnitIngest）。
  */
 @Data

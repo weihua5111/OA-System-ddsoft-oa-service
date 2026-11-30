@@ -28,8 +28,6 @@ import java.util.List;
  * 事后追查的成本是又一次审计。权限码未登记进 {@code sys_menu}，因此默认
  * fail-closed（除超级管理员外无人可用），正好符合「未启用模块不应被使用」的预期。
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Tag(name = "报表管理", description = "报表的创建、执行、导出等功能")
 @RestController

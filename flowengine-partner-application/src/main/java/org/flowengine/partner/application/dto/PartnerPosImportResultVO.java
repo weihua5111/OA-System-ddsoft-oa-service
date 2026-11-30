@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * POS 文件解析出参（契约 04 卷 §4.4：{ total, success, errors: [{ row, reason }] }）。
- * 20261116-chenweihua：row 为物理行号（表头为第 1 行）；成功行不自动写激励交易流水
+ * row 为物理行号（表头为第 1 行）；成功行不自动写激励交易流水
  * （契约未要求，§4.9 注明）；解析结果同时回写导入记录的统计列与状态。
  */
 @Data

@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.avue.domain.model.entity.AvueFieldRef;
 
 /**
- * 20261003-chenweihua：列数据引用 Mapper
+ * 列数据引用 Mapper
  */
 @Mapper
 public interface AvueFieldRefMapper extends BaseMapper<AvueFieldRef> {

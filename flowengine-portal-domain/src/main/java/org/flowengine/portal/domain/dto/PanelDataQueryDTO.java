@@ -12,7 +12,6 @@ import java.io.Serializable;
 /**
  * 面板数据查询DTO
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor

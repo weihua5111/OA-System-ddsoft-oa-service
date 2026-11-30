@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 门户订单状态（契约 05 卷 §5.6 专项族 portal，字典 portal_order_status）。
- * 20261116-chenweihua：真源 demo/portal.ts PortalOrderStatus / orderStatusLabel。
+ * 真源 demo/portal.ts PortalOrderStatus / orderStatusLabel。
  * 命名避让人：04 卷履约订单已占用 PartnerOrderStatusEnum，门户订单专项用 PartnerPortalOrderStatusEnum。
  * draft 草稿 → submitted 待确认 → confirmed 已确认 → shipped 已发货 → received 已收货；cancelled 已取消。
  * confirmed/shipped 由平台渠道/履约侧落，门户自助只做 submit/cancel/confirm-receive。

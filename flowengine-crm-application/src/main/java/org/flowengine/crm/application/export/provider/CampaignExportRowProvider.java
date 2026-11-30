@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * 营销活动导出取数。
  *
- * <p>20261026-chenweihua：走营销活动仓储分页查询（零 XML、零裸 SQL），
+ * <p>：走营销活动仓储分页查询（零 XML、零裸 SQL），
  * 筛选条件映射成 CampaignQuery；导出的范围必须与营销活动列表页看到的完全一致。
  */
 @Component("crmCampaignExportRowProvider")
@@ -32,7 +32,7 @@ public class CampaignExportRowProvider extends AbstractCrmExportRowProvider<Camp
     /**
      * 列表数据权限收敛（契约 §2.2），口径与 {@code CampaignApplicationService} 一致。
      *
-     * <p>20261106-chenweihua：这里原先只 import 了解析器却没调用 ——
+     * <p>：这里原先只 import 了解析器却没调用 ——
      * 导出是全量取数，页面收敛而导出不收敛，等于把别人名下的活动整份写进文件带走。
      */
     private void applyOwnerScope(CampaignQuery query) {

@@ -50,7 +50,6 @@ import java.util.List;
  * 差异处理/复核/付款确认/抵扣的成功文案由服务给出，用 R.okMsg 原样回前端。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerSettlementController")

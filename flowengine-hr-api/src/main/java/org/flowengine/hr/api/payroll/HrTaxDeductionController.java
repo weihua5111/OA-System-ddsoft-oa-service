@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 个税专项附加扣除接口（B2 薪酬福利域资源 taxDeduction）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
+ * 映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
  * T1 登记 menu_id 12430-12435）：读 hr:payroll:salary:view（薪资资源读挂 SALARY_VIEW 是 R49 门控边界，
  * 映射表逐字；扣除额为政策定额非薪资派生，掩码口径不适用——T3 类注 T5 C1 裁决，门控仍按表挂码）；
  * 写 hr:pay:edit（审核 toggle 走 update，口径变更服务层重置 reviewed）。

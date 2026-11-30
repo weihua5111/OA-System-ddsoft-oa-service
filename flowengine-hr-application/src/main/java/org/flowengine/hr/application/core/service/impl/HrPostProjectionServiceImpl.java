@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 岗位只读投影应用服务实现。
- * 20261117-chenweihua：岗位主数据真源 sys_post（实表无 del_flag 列），人事侧只读无写端点。
+ * 岗位主数据真源 sys_post（实表无 del_flag 列），人事侧只读无写端点。
  */
 @Service("hrPostProjectionService")
 @RequiredArgsConstructor

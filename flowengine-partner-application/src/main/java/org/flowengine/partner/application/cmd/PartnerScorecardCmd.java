@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 新建记分卡入参（契约 05 卷 §5.3 POST /partner/performance/scorecard）。
  *
- * <p>20261116-chenweihua：守卫序 伙伴必选 → 伙伴存在于主档 → 周期必填；
+ * <p>：守卫序 伙伴必选 → 伙伴存在于主档 → 周期必填；
  * 新建强制 status=scoring、默认权重、五维零分（demo createScorecard 逐字）。</p>
  */
 @Data

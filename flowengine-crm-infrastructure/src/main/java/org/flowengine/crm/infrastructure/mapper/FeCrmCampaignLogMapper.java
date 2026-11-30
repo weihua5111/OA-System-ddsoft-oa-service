@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmCampaignLogPO;
 
 /**
- * 20261030-chenweihua
  * CRM 营销活动日志 Mapper。
  *
  * <p>零 XML、零裸 SQL：条件由仓储实现用条件构造器拼装，

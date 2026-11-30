@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 
 /**
  * 基础设施层基类
- * @author ChenWeihua
  */
 @Data
 public abstract class BaseEntityPO {

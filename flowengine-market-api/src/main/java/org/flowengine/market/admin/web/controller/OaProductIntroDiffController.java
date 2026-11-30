@@ -24,8 +24,6 @@ import java.util.List;
 /**
  * 产品自定义配置 Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "产品自定义配置管理", description = "产品自定义配置管理")

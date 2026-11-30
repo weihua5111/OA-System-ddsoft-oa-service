@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 薪酬纯规则层（静态无状态，禁引仓储/store/Spring 依赖；实体入参仅消费字段不触库）。
- * 20261117-chenweihua：逐字移植前端语义真源——
+ * 逐字移植前端语义真源——
  * D:\dev\oa-web\src\views\hr\demo\logic-payroll.ts（round2/cumulativeTax/monthTax/socialBaseClamp/
  * socialPersonal/calcGross/overtimePayFromMonthly + TAX_BRACKETS 七级距与月计薪常量）。
  *

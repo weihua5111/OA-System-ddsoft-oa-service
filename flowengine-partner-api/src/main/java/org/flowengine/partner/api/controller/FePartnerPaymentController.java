@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
  * POST 映射付款申请、PUT 映射财务复核；付款确认/退票等动作走专项 /partner/settlement/payment/*。
  * 付款记录承载财务审批轨迹，不提供 DELETE（删除语义在 demo 与契约中均不存在）。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerPaymentController")

@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：绑定配置读写（表格 ↔ 表单 / 流程步骤表单）
+ * 绑定配置读写（表格 ↔ 表单 / 流程步骤表单）
  */
 @RequiredArgsConstructor
 @RestController

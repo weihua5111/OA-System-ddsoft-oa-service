@@ -24,9 +24,8 @@ import java.util.stream.Collectors;
  * Studio 事件应用服务（文档 34 E9 / T19）
  * <p>
  * 读写模式：按页一次 SELECT；保存走 upserts + deleteIds 增量，改 1 条只写 1 行。
- * 写路径校验 page∈project 且非回收站，防跨页 IDOR。20260923-chenweihua
+ * 写路径校验 page∈project 且非回收站，防跨页 IDOR。
  *
- * @author chenweihua
  */
 @RequiredArgsConstructor
 @Service
@@ -80,7 +79,7 @@ public class StudioEventApplicationService {
         String userId = LoginHelper.getUserIdStr();
         LocalDateTime now = LocalDateTime.now();
 
-        // 一次拉齐 delete + update 涉及的行，避免 N+1。20260923-chenweihua
+        // 一次拉齐 delete + update 涉及的行，避免 N+1。
         List<Long> lookupIds = new ArrayList<>(deleteIds.size() + upserts.size());
         lookupIds.addAll(deleteIds);
         for (StudioEventUpsertGuard item : upserts) {
@@ -107,7 +106,7 @@ public class StudioEventApplicationService {
     }
 
     /**
-     * 页面必须属于请求中的 projectId，且不在回收站。20260923-chenweihua
+     * 页面必须属于请求中的 projectId，且不在回收站。
      */
     private void assertPageInProject(Long pageId, Long projectId) {
         StudioPage page = studioPageRepository.selectById(pageId);
@@ -134,7 +133,7 @@ public class StudioEventApplicationService {
         return map;
     }
 
-    /** 删除前核对归属，禁止借 deleteIds 跨页软删。20260923-chenweihua */
+    /** 删除前核对归属，禁止借 deleteIds 跨页软删。 */
     private void assertEventIdsBelong(List<Long> ids, Long pageId, Long projectId,
                                       Map<Long, StudioEvent> existingById) {
         for (Long id : ids) {

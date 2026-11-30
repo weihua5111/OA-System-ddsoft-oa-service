@@ -9,7 +9,7 @@ import java.security.SecureRandom;
 /**
  * 验证码随机源（密码学安全）
  *
- * <p>20261019-安全整改（L-7 同类问题的遗漏项）：验证码属于凭据，必须用密码学安全的随机源。
+ * <p> 同类问题的遗漏项）：验证码属于凭据，必须用密码学安全的随机源。
  * 项目内 {@code OaMenuAppService} 的短信验证码已按该口径换成 {@link SecureRandom}，
  * 但图形验证码与邮箱验证码仍在用 Hutool 的生成器，而 Hutool 的
  * {@code RandomUtil.getRandom()} 返回的是 {@link java.util.concurrent.ThreadLocalRandom}
@@ -32,7 +32,6 @@ import java.security.SecureRandom;
  * 换掉随机源。这样 {@code verify()} 的比对语义、长度字段等全部沿用原实现，
  * 前端渲染与后端比对逻辑一行都不用改。</p>
  *
- * @author 陈伟华
  */
 public final class SecureCaptchaGenerator {
 

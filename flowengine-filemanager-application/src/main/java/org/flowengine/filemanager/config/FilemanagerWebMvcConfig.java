@@ -5,7 +5,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * 20261115-chenweihua：P1-07 注册文件管理限流拦截器。
+ * 07 注册文件管理限流拦截器。
  * 仅覆盖文件管理相关路径，不影响其它模块。限流器选择与开关见 {@link FilemanagerRateLimitInterceptor}。
  */
 @Configuration

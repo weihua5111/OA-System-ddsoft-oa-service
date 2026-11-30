@@ -18,7 +18,7 @@ import java.util.Set;
 
 /**
  * 周期性预约模板应用服务。
- * 20261007-chenweihua：P2-25。与运行域 {@code submitRecurring} 的一次性展开互补——
+ * 25。与运行域 {@code submitRecurring} 的一次性展开互补——
  * 那条路径是用户当场提交就立刻建出全部子单，本服务是模板落库后由每日任务补齐。
  *
  * <p><b>两种模式各自适用的场景</b>：

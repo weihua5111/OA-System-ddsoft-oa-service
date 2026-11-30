@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 知识库条目。
- * 20261007-chenweihua：对应 fe_rsv_kb。
+ * 对应 fe_rsv_kb。
  *
  * <p><b>价值定位</b>：知识库是让重复问题不再重复处理的唯一载体。
  * 它与「工单记录」的区别在于工单记录是流水（每单不同），

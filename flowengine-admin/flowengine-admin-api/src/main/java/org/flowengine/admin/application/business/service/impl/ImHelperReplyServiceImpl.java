@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * IM 聊天回复服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

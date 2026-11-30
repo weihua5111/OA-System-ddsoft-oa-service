@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20260426-陈伟华-IM会话Controller
+ * IM会话Controller
  * <p>
  * 高性能版会话接口 (/fe/im/session/*)
  * 对齐前端 V2 API：
@@ -32,7 +32,6 @@ import java.util.Set;
  * - /fe/im/session/unpin         - 取消置顶
  * - /fe/im/session/unread       - 获取未读会话列表
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM会话接口", description = "会话管理：列表、置顶、免打扰、删除")
@@ -86,7 +85,7 @@ public class ImSessionController {
             @Parameter(description = "目标用户ID/群ID") @RequestParam String toUserId,
             @Parameter(description = "会话类型 friend/group") @RequestParam(required = false, defaultValue = "friend") String type) {
         try {
-            // 20261001-audit: 透传会话类型 —— removeSession 双参版本按 type 清理对应会话（friend/group）
+            // 透传会话类型 —— removeSession 双参版本按 type 清理对应会话（friend/group）
             sessionService.removeSession(toUserId, type);
             return R.ok();
         } catch (Exception e) {

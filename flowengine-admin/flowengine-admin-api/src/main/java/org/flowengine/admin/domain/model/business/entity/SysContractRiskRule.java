@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * 合同风险自动识别规则实体
  *
- * <p>20261106-chenweihua 全局规则表（不挂合同），供 {@code GET /risk/{contractId}/scan}
+ * <p> 全局规则表（不挂合同），供 {@code GET /risk/{contractId}/scan}
  * 读取后结合合同实际数据（到期、逾期、收付比例）扫出候选风险。notify_users 存 JSON 串
  * （用户ID数组），前端负责序列化，数据库只存原文不进实体翻译。</p>
  */

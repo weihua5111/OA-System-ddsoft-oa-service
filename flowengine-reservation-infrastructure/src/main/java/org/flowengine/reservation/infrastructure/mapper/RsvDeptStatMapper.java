@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 部门统计只读 Mapper。
- * 20261007-chenweihua：P3-21。独立成一个 Mapper 而不是挂到 {@code FeRsvOrderMapper} 上，
+ * 21。独立成一个 Mapper 而不是挂到 {@code FeRsvOrderMapper} 上，
  * 是因为后者的约定是「只继承 BaseMapper、不写任何 SQL」——那条约定保证了
  * 「del_flag 在哪里过滤」只有仓储实现一处答案。聚合 SQL 天然要写，故另开一个只读 Mapper，
  * 让它与写路径彻底分开，也便于将来把统计挪到只读库。

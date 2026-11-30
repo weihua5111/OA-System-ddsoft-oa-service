@@ -8,7 +8,7 @@ import org.flowengine.partner.application.dto.PartnerIncentiveCostVO;
 
 /**
  * 统一激励专项动作服务（契约 04 卷 §4.2，路径前缀 /partner/incentive）。
- * 20261116-chenweihua：试算绝不落库；执行计提覆盖同政策旧记录；
+ * 试算绝不落库；执行计提覆盖同政策旧记录；
  * 确认无前置守卫（demo 同源）；兑现须已确认且幂等；成本单一口径（计提 + 价格保护）。
  */
 public interface FePartnerIncentiveService {

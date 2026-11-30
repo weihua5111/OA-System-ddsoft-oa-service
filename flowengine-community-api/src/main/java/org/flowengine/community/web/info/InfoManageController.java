@@ -20,8 +20,6 @@ import java.util.Map;
  * 管理端能力：文章管理列表、审核流、置顶/加精/轮播/热门开关。
  * 权限边界：简单审核模式，鉴权由上游 Sa-Token 拦截控制，本层只做业务处理。
  *
- * @author flowengine
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/fe/info-c/manage")
@@ -153,7 +151,7 @@ public class InfoManageController {
     /**
      * 统计数据（部门分布、近7天趋势、热门排行）
      * <p>
-     * 20261106-chenweihua-统计是全组织口径的聚合（含发布人分布），原先无判定会让普通员工看到
+     * 统计是全组织口径的聚合（含发布人分布），原先无判定会让普通员工看到
      * 他人发文量与阅读排行，与本类其余管理接口的权限口径补齐。
      */
     @GetMapping("/stat")

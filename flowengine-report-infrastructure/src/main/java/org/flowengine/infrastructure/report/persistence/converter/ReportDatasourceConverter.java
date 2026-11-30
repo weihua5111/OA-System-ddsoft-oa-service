@@ -13,8 +13,6 @@ import java.util.List;
 /**
  * 报表数据源 PO-Domain 转换器
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING,
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

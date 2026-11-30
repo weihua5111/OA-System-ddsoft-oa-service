@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 任务度量报表（P2-10）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/metric")

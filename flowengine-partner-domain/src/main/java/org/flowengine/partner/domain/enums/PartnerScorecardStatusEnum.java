@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 记分卡评估流程状态（契约 05 卷 §5.3 / 附录 A.100.10，performance.ts ScorecardStatus）。
- * 20261116-chenweihua：scoring 评分中 → reviewing 待复核 → published 已发布；
+ * scoring 评分中 → reviewing 待复核 → published 已发布；
  * 复核通过仍停 reviewing（带 reviewedAt），发布才置 published；复核打回回 scoring。
  */
 @Getter

@@ -16,9 +16,8 @@ import java.util.List;
 
 /**
  * WebSocket 心跳检测和超时清理定时任务
- * 20250515-陈伟华-增强：主动发送 Ping + 超时清理
+ * 增强：主动发送 Ping + 超时清理
  *
- * @author zendwang
  */
 @Slf4j
 @Component
@@ -30,7 +29,7 @@ public class WebSocketHeartbeatTask {
 
     /**
      * 主动发送 Ping 心跳（每 30 秒执行一次）
-     * 20250515-陈伟华-新增：服务端主动发送 Ping，检测客户端存活
+     * 新增：服务端主动发送 Ping，检测客户端存活
      */
     @Scheduled(fixedRate = 30000)
     public void sendHeartbeat() {
@@ -59,7 +58,7 @@ public class WebSocketHeartbeatTask {
 
     /**
      * 定时清理超时连接（每分钟执行一次）
-     * 20250515-陈伟华-增强：同时清理限流器过期数据
+     * 增强：同时清理限流器过期数据
      */
     @Scheduled(fixedRate = 60000)
     public void cleanTimeoutSessions() {

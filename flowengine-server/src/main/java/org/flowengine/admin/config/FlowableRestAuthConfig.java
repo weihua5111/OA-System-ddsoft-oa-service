@@ -42,7 +42,6 @@ import java.util.Locale;
  *
  * <p>运行态（流程实例查询、任务办理等）仍保持登录即可访问，避免影响前端既有集成。
  *
- * @author chenweihua
  */
 @Configuration
 public class FlowableRestAuthConfig {

@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 自由流抄送实体（表 fe_avue_freeflow_cc）
- * 20261003-chenweihua：抄送人只读知会，不参与处理；写本表，绝不写 fe_wf_inst_cc
+ * 抄送人只读知会，不参与处理；写本表，绝不写 fe_wf_inst_cc
  * （方案 5.3 红线：自由流与流程引擎零耦合）。
  */
 @Data

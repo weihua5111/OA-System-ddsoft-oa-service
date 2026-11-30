@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_joint_solution 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：our_share/partner_share 比率 numeric(9,6)，amount 万元 numeric(18,2)。
+ * our_share/partner_share 比率 numeric(9,6)，amount 万元 numeric(18,2)。
  */
 @Data
 @Accessors(chain = true)

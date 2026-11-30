@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 未读数量 DTO
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Data
 @Schema(description = "未读数量响应")

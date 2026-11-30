@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 价盘新建入参（契约 03 卷 §3.4 POST /partner/pricebook，附录 A.100.6）。
- * 20261116-chenweihua：价盘族不建契约外通用 CRUD，本 cmd 只用于新建；
+ * 价盘族不建契约外通用 CRUD，本 cmd 只用于新建；
  * status 服务端置 draft，promo 三字段新建时置 null，version 置 1。
  * 价格变更一律走 change / change/review 审批动作，不直接改价。
  */

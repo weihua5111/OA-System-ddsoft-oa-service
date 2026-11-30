@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20260405-PDF转换记录 Mapper
+ * Mapper
  */
 @Mapper
 public interface PdfConversionRecordMapper extends BaseMapper<PdfConversionRecordPO> {

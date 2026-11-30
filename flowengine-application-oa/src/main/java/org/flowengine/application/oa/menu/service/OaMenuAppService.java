@@ -44,8 +44,7 @@ import java.util.stream.Collectors;
  * <p>
  * 处理业务领域服务
  *
- * @author ChenWeihua
- * @note 20260411-重构：依赖领域接口 OaMenuCacheService（而非 Infrastructure 具体实现类），
+ * ：依赖领域接口 OaMenuCacheService（而非 Infrastructure 具体实现类），
  *       遵循 DDD 依赖倒置原则。Infrastructure 实现通过 Spring AutoConfiguration 自动注入。
  */
 @Service

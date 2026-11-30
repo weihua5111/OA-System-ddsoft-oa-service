@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 伙伴邀请应用服务（契约 01 卷资源 invitation，owner 档）。
- * 20261115-chenweihua：DELETE 语义是「取消」（仅 pending 可取消，置 cancelled 而非逻辑删）。
+ * DELETE 语义是「取消」（仅 pending 可取消，置 cancelled 而非逻辑删）。
  */
 public interface FePartnerInvitationService {
 

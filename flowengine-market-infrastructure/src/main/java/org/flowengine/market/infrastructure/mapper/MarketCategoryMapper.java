@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 分类信息Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface MarketCategoryMapper extends BaseMapper<MarketCategoryPO> {

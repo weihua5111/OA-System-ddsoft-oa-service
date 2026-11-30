@@ -23,7 +23,6 @@ import java.util.List;
  * 而本项目使用 19 位雪花 ID，在 JSON 反序列化 / URL 参数传递时必然丢失精度。
  * 后端用 String 接收后再用 Long.valueOf() 精确转换，彻底规避此问题。
  *
- * @author FlowEngine Team
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -41,7 +40,7 @@ public class AvueConfigController {
      * @param configName 配置名称（模糊查询）
      * @param status     状态
      */
-    // 20261003-chenweihua：配置接口此前无任何鉴权，补权限码（权限点已在 20261003_chenweihua_avue_permissions.sql 登记）
+    // 配置接口此前无任何鉴权，补权限码（权限点已在 20261003_chenweihua_avue_permissions.sql 登记）
     @SaCheckPermission("avue:config:query")
     @GetMapping("/list")
     public R<TableDataInfo<AvueConfig>> list(
@@ -83,7 +82,7 @@ public class AvueConfigController {
     /**
      * 修改配置
      * <p>
-     * 20261114-chenweihua：入参可带 version（读取详情时拿到的值），服务端据此做乐观锁校验；
+     * 入参可带 version（读取详情时拿到的值），服务端据此做乐观锁校验；
      * 命中冲突返回 code=409，前端提示重新加载，避免后写者静默覆盖前者。
      * 返回更新后的版本号，前端存下来供下次保存使用，省掉一次详情回查。
      */

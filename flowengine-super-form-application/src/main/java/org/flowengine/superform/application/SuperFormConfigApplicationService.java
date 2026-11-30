@@ -20,7 +20,7 @@ import java.util.List;
  * 编排领域对象与仓储，提供 CRUD 业务能力。职责单一：仅负责配置管理的数据流转，
  * 不含跨域逻辑（主表表单 / 选择表格的名称展示交给前端用各自数据源反查）。
  *
- * 20261107-chenweihua：新增超级表单配置应用服务。
+ * 新增超级表单配置应用服务。
  */
 @RequiredArgsConstructor
 @Service
@@ -54,7 +54,7 @@ public class SuperFormConfigApplicationService {
         if (StringUtils.isBlank(entity.getStatus())) {
             entity.setStatus("0");
         }
-        // 20261108-chenweihua：标题栏显示与评论默认开启（浏览器批注要求默认开）
+        // 标题栏显示与评论默认开启（浏览器批注要求默认开）
         if (StringUtils.isBlank(entity.getShowTitle())) {
             entity.setShowTitle("1");
         }
@@ -103,7 +103,7 @@ public class SuperFormConfigApplicationService {
         if (entity.getBindBusiness() != null) {
             existing.setBindBusiness(entity.getBindBusiness());
         }
-        // 20261108-chenweihua：协作相关的开关与名单都允许「清空」，
+        // 协作相关的开关与名单都允许「清空」，
         //   所以按 null 判断而不是 isNotBlank —— 否则把评论标签清空后保存不掉。
         if (entity.getShowTitle() != null) {
             existing.setShowTitle(entity.getShowTitle());

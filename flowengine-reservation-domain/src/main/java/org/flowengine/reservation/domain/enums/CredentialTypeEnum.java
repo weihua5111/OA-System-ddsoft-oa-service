@@ -2,7 +2,7 @@ package org.flowengine.reservation.domain.enums;
 
 /**
  * 数字凭证类型枚举
- * 20261007-chenweihua：依据功能方案 §5.11 定义。
+ * 依据功能方案 §5.11 定义。
  *
  * <p>访客通行码、报名电子票、服务核销码<b>共用一张凭证表</b>，靠本枚举区分。
  * 合规基线：明文姓名与证件号绝不进入 token 与二维码 payload，只放随机令牌与签名串。

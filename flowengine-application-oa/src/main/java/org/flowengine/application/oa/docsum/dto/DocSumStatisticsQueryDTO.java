@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 工作纪实统计查询DTO
  *
- * @author 陈伟华
  */
 public class DocSumStatisticsQueryDTO implements Serializable {
 

@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 伙伴 QBR 季度业务评审接口（契约 01 卷资源 qbrReview，owner 档子资源）。
- * 20261116-chenweihua：list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
+ * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
  *
  * <p>路径用契约通用桥接名 /partner/qbrReview；权限点 partner:qbr-review:* 见迁移 27
  * （menu 12086~12092），改进项/发布分别用专用 partner:qbr-review:item / :publish。

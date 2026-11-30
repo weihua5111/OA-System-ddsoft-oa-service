@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 问答元数据应用服务（Task 10，设计书 §4.3 MetaController）。
- * 20261126-chenweihua：只读转发仓储端口（ArchUnit R4 零 *Mapper），无事务无校验——
+ * 只读转发仓储端口（ArchUnit R4 零 *Mapper），无事务无校验——
  * 启用分类（发布问题下拉）与热门标签前 20（广场标签云）都是登录即可读的元数据。
  */
 @Service

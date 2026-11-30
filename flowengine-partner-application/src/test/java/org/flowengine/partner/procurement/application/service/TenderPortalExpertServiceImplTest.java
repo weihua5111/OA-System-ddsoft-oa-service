@@ -31,11 +31,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 专家/评委工作台契约口径测试（契约 06 卷 §6.6）。
- * 20261117-chenweihua：钉住委员会成员身份过滤、非本人委员会 overview 返回 null / bidOptions 空（不泄露他人评审）、
+ * 钉住委员会成员身份过滤、非本人委员会 overview 返回 null / bidOptions 空（不泄露他人评审）、
  * 匿名编号「投标人 {bidId尾3位}」、权重文案百分比、主任委员/评委角色、回避提示、本人打分与偏离计数。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 产品订单核销 VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class OaProductOrderWriteOffVo implements Serializable {

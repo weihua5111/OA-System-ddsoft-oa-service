@@ -19,9 +19,6 @@ import java.util.stream.Collectors;
  * <p>
  * 协调 Domain 层服务，处理业务流程
  *
- * @author 陈伟华
- * @since JDK 25
- * @date 2026-04-13
  */
 @Slf4j
 @Service

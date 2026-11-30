@@ -17,8 +17,6 @@ import java.util.List;
 /**
  * 多版本基线Controller（B-P2-05）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/baseline")

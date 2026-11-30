@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
  * WebSocket连接事件监听器
  * 监听WebSocket连接事件并记录到数据库
  *
- * @author weihua
  */
 @Slf4j
 @Component

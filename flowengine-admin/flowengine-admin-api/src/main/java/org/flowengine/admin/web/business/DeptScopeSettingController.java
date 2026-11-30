@@ -15,7 +15,6 @@ import java.util.List;
  * 部门配置控制器
  * 路径：/system/deptScopeSetting
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

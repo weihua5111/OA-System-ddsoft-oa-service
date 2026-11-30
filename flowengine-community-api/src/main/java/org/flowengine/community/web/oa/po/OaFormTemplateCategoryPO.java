@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 /**
  * OA表单模板分类 PO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class OaFormTemplateCategoryPO {

@@ -15,7 +15,6 @@ import java.math.BigDecimal;
  * status 枚举校验（draft/approved/sourced），缺省 draft。工作流流转（reqWf）由前端 PUT 改 status，
  * 后端不做状态机守卫。修改必带 id/version，null 字段不改。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerRequisitionCmd implements Serializable {

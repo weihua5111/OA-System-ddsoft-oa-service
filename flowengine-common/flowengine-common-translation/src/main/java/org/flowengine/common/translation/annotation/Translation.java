@@ -9,7 +9,6 @@ import java.lang.annotation.*;
 /**
  * 通用翻译注解
  *
- * @author 陈伟华
  */
 @Inherited
 @Retention(RetentionPolicy.RUNTIME)

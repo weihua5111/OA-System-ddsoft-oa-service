@@ -33,12 +33,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 门户注册申请应用服务契约口径测试（契约 05 卷 §5.6 / 附录 A.100.15，真源 demo/identity.ts）。
- * 20261116-chenweihua：钉住注册守卫序与缺省值（submitted/fixHistory=[]/submittedAt 今日/admissionId AD-雪花）、
+ * 钉住注册守卫序与缺省值（submitted/fixHistory=[]/submittedAt 今日/admissionId AD-雪花）、
  * 附件 JSON 落库、审批守卫序（驳回必填理由）、通过缺省结论与自定义审核人（缺省登录态）、驳回记录理由、
  * 乐观锁冲突、列表状态过滤与分页归一。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

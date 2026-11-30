@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 提醒接口（B0 核心域资源 reminder）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
+ * 映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读 hr:core:roster:list，写 hr:core:profile:edit；不臆造 CRUD 码。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  * handled 标记走通用 update；自动生成（生日/合同到期扫描）属 B0-T6。

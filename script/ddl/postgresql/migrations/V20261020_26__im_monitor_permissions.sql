@@ -1,4 +1,4 @@
--- 20260912：IM 运维权限种子（适配本库 sys_menu 实表：无 order_num，create_by 为 bigint）
+-- IM 运维权限种子（适配本库 sys_menu 实表：无 order_num，create_by 为 bigint）
 -- 父菜单：系统监控 parent_id=2；按钮权限挂在「在线用户」109 下（同 monitor 功能权限风格）
 
 BEGIN;

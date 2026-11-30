@@ -10,7 +10,6 @@ import java.util.Objects;
  * 动态字段聚合根
  * 负责管理动态表单字段的定义和验证规则
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

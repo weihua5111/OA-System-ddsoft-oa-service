@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-用户浏览足迹服务
  */
 @Slf4j
 @Service
@@ -25,7 +24,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-记录浏览足迹
      *
      * @param userId       用户ID
      * @param browseType   浏览类型: file/folder/library
@@ -59,7 +57,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-记录文件浏览足迹（自动识别设备类型）
      */
     @Transactional(rollbackFor = Exception.class)
     public Long recordFileBrowse(String userId, Long fileId, String ipAddress, String userAgent) {
@@ -68,7 +65,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-记录文件夹浏览足迹
      */
     @Transactional(rollbackFor = Exception.class)
     public Long recordFolderBrowse(String userId, Long folderId, String ipAddress, String userAgent) {
@@ -77,7 +73,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-记录知识库浏览足迹
      */
     @Transactional(rollbackFor = Exception.class)
     public Long recordLibraryBrowse(String userId, Long libraryId, String ipAddress, String userAgent) {
@@ -86,7 +81,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-获取浏览历史（分页）
      *
      * @param userId    用户ID
      * @param browseType 浏览类型（可选）
@@ -104,14 +98,12 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-获取最近浏览记录（去重）
      */
     public List<Map<String, Object>> getRecentBrowse(String userId, int limit) {
         return browseMapper.selectRecentBrowseDistinct(userId, limit);
     }
 
     /**
-     * 20260603-清除用户所有浏览历史
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean clearBrowseHistory(String userId) {
@@ -121,7 +113,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-清除用户指定类型的浏览历史
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean clearBrowseHistoryByType(String userId, String browseType) {
@@ -131,7 +122,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-清除用户指定天数之前的浏览历史
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean clearOldBrowseHistory(String userId, int days) {
@@ -142,7 +132,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-获取浏览统计（按类型）
      */
     public Map<String, Object> getBrowseStats(String userId) {
         List<Map<String, Object>> stats = browseMapper.selectBrowseStatsByType(userId);
@@ -155,7 +144,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-更新浏览时长
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateBrowseDuration(Long browseId, Integer duration, String userId) {
@@ -171,7 +159,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-根据UserAgent检测设备类型
      */
     private String detectDeviceType(String userAgent) {
         if (userAgent == null || userAgent.isEmpty()) {
@@ -188,7 +175,6 @@ public class FeUserBrowseService {
     }
 
     /**
-     * 20260603-获取单条浏览记录
      */
     public FeUserBrowsePO getBrowseById(Long id) {
         return browseMapper.selectById(id);

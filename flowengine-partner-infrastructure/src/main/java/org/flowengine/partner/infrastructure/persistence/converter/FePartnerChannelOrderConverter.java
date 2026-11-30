@@ -10,7 +10,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * FePartnerChannelOrder 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：日期口径在边界显式转换（契约 yyyy-MM-dd，实体 String，PO LocalDate）。
+ * 日期口径在边界显式转换（契约 yyyy-MM-dd，实体 String，PO LocalDate）。
  */
 public final class FePartnerChannelOrderConverter {
 

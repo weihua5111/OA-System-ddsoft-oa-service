@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 跟进方式。
- * 20261026-chenweihua：跟进方式决定跟进记录的默认时效提醒（到访与电话的复访周期不同），
+ * 跟进方式决定跟进记录的默认时效提醒（到访与电话的复访周期不同），
  * 枚举收敛后前端加字段不用改库结构。
  */
 public enum FollowTypeEnum {

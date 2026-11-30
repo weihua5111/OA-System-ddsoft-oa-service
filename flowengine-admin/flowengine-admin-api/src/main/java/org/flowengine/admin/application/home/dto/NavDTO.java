@@ -7,8 +7,6 @@ import lombok.Data;
  * 平台导航DTO
  * 对应前端 AffairsPlatformNavPanel 组件
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "平台导航DTO")

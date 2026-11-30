@@ -5,7 +5,6 @@ import org.flowengine.app.web.domain.vo.SystemUserConfigVo;
 /**
  * 用户配置服务接口
  *
- * @author flowengine
  */
 public interface ISystemUserConfigService {
 

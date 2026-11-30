@@ -5,7 +5,6 @@ import lombok.Data;
 /**
  * 统计数据 DTO
  *
- * @author 陈伟华 Team
  */
 @Data
 public class StatisticsDTO {

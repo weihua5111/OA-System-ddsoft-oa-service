@@ -16,8 +16,6 @@ import java.util.regex.Pattern;
  * 3. 支持敏感词分类
  * 4. 前端+后端双重过滤
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Slf4j
 @Service

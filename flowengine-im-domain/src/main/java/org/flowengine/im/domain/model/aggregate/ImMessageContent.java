@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * ImMessageContent - Instant Message Content Aggregate Root
  *
- * @author 陈伟华
  */
 public class ImMessageContent implements Serializable {
 

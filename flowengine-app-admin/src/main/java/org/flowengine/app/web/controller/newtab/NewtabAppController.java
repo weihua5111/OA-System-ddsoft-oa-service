@@ -23,7 +23,6 @@ import java.util.List;
 /**
  * 新标签页应用管理
  *
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "新标签页应用管理", description = "应用管理：创建、更新、删除、查询")

@@ -3,12 +3,10 @@ package org.flowengine.filemanager.domain.model.filemanager.aggregate;
 import java.time.LocalDateTime;
 
 /**
- * 20260402-文件分享聚合根
  * 对应表: fe_file_manager_share
  *
  * 文件分享实体，管理文件的分享功能和权限控制
  *
- * @author 陈伟华
  */
 public class FileShare {
 
@@ -219,7 +217,6 @@ public class FileShare {
     // ==================== 聚合根业务方法 ====================
 
     /**
-     * 20260402-创建私密分享
      *
      * @param shareCode 分享码
      * @param fileId 文件ID
@@ -255,7 +252,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-创建公共分享
      *
      * @param shareCode 分享码
      * @param fileId 文件ID
@@ -290,7 +286,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-创建多文件分享
      *
      * @param shareCode 分享码
      * @param fileIds 文件ID列表
@@ -319,7 +314,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-检查分享是否有效
      *
      * @return true 表示分享有效
      */
@@ -342,7 +336,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-检查是否已过期
      *
      * @return true 表示已过期
      */
@@ -351,7 +344,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-检查是否需要密码
      *
      * @return true 表示需要密码
      */
@@ -360,7 +352,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-验证密码
      *
      * @param inputPassword 输入的密码
      * @return true 表示密码正确
@@ -373,7 +364,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-检查是否允许下载
      *
      * @return true 表示允许下载
      */
@@ -382,7 +372,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-检查是否允许编辑
      *
      * @return true 表示允许编辑
      */
@@ -391,7 +380,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-检查是否允许另存为
      *
      * @return true 表示允许另存为
      */
@@ -400,7 +388,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-增加查看次数
      */
     public void incrementViewCount() {
         if (this.viewCount == null) {
@@ -410,35 +397,30 @@ public class FileShare {
     }
 
     /**
-     * 20260402-启用下载权限
      */
     public void enableDownload() {
         this.btnDown = FLAG_YES;
     }
 
     /**
-     * 20260402-禁用下载权限
      */
     public void disableDownload() {
         this.btnDown = FLAG_NO;
     }
 
     /**
-     * 20260402-启用编辑权限
      */
     public void enableEdit() {
         this.btnEdit = FLAG_YES;
     }
 
     /**
-     * 20260402-禁用编辑权限
      */
     public void disableEdit() {
         this.btnEdit = FLAG_NO;
     }
 
     /**
-     * 20260402-更新过期时间
      *
      * @param days 新增天数
      */
@@ -453,21 +435,18 @@ public class FileShare {
     }
 
     /**
-     * 20260402-设置永不过期
      */
     public void setNeverExpire() {
         this.expireTime = null;
     }
 
     /**
-     * 20260402-标记删除
      */
     public void markDeleted() {
         this.delFlag = "1";
     }
 
     /**
-     * 20260402-获取剩余有效天数
      *
      * @return 剩余天数（-1表示永不过期，0表示已过期）
      */
@@ -480,7 +459,6 @@ public class FileShare {
     }
 
     /**
-     * 20260402-获取分享状态描述
      *
      * @return 分享状态描述
      */

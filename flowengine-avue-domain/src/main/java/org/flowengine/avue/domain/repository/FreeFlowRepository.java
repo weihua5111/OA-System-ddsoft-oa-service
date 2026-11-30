@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * 自由流仓储（inst/task/cc 一个聚合一个仓储接口）
- * 20261003-chenweihua：只暴露服务编排所需的粗粒度动作；并发正确性靠两条 CAS：
+ * 只暴露服务编排所需的粗粒度动作；并发正确性靠两条 CAS：
  * finishTask 的 action=pending 谓词锁任务行，casAdvanceInstance 的 current_task_id
  * 谓词防指针被抢跳。
  */
@@ -36,7 +36,7 @@ public interface FreeFlowRepository {
     /**
      * 队列下一棒（环形取棒）：取 seq 严格大于 currentSeq 的最早 pending 任务；
      * 无则回环取全局 seq 最小的 pending 任务。
-     * 20261003-chenweihua P1-2：原实现只取"全局最小 pending"，多继承人转交
+     * P1-2：原实现只取"全局最小 pending"，多继承人转交
      * （如 A 转交 [X,Y]，X/seq4、Y/seq5）后 X 同意会跳回原队列 B/seq2，批次顺序
      * 错乱。改为以"当前棒 seq"为锚：先看后继（同批继承人优先），无后继回环
      * 回原队列剩余棒次，保证每批注入任务内部按序消化、批间按创建顺序续接。
@@ -63,7 +63,7 @@ public interface FreeFlowRepository {
     /** 批量解析用户显示名（best-effort，失败返回空 Map 不抛出） */
     Map<String, String> resolveNames(Collection<String> userIds);
 
-    // ==================== G5 增强（20261003-chenweihua：撤回 / 催办 / 超时） ====================
+    // ==================== G5 增强（：撤回 / 催办 / 超时） ====================
 
     /**
      * 撤回实例 CAS：实例必须仍 open、指针仍指向 expectTaskId，且该任务尚未被处理（pending）。

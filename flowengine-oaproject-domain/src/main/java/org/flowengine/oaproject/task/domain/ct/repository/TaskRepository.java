@@ -6,7 +6,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：任务仓储接口（ct 重构 T0-02/T0-05）
+ * 任务仓储接口（ct 重构 T0-02/T0-05）
  * 应用层只依赖本接口；乐观锁冲突由实现抛出，应用层转 ServiceException。
  */
 public interface TaskRepository {

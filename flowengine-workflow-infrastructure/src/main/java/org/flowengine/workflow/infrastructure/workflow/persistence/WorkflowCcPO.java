@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 流程抄送持久化对象
  * 对应 fe_wf_cc 表
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_cc")

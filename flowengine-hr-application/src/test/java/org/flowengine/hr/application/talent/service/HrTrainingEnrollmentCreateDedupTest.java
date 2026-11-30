@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T6 培训报名三键查重排除 cancelled 口径钉死（enrollment.vue resolveEnroll）。
+ * T6 培训报名三键查重排除 cancelled 口径钉死（enrollment.vue resolveEnroll）。
  * 既有 HrTrainingEnrollmentCancelTest 只覆盖取消动作，本类补 create 防重语义：
  * 三键 (planId,courseId,userId) 命中非取消态报名 → 拒重复报名零写入；命中 cancelled → 不占防重/名额，
  * 放行重新报名（取消即释放，库级部分唯一索引排除 cancelled 同口径）。

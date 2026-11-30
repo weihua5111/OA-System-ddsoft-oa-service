@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 预览一次拉齐包（P2-T29-02）：项目 + 全页 content + 画布 + 文件夹。
  * 替代冷路径 N+1 getPage，便于边缘/浏览器按 revision ETag 缓存。
- * 20260923-chenweihua
  */
 @Data
 public class StudioPreviewBundle {

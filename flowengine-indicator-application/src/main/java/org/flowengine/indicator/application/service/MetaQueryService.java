@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 元数据读应用服务（B1：组织树 / 健康检查；B2：单位换算）。只注入 Repository 端口。
  */
 @Slf4j
@@ -65,7 +64,7 @@ public class MetaQueryService {
 
     /**
      * 健康检查（契约 health：HealthInfo）。time 用 ISO-8601，与演示态 toISOString 一致。
-     * 20261115-chenweihua 按任务书 §7.5 覆盖三依赖：数据库/缓存/实时通道。
+     * 按任务书 §7.5 覆盖三依赖：数据库/缓存/实时通道。
      * 任一不可达抛 503（ok=false 不得返回 200），模块 advice 映真实 5xx，
      * 前端 DS.testConnection catch 即判接口态不可连；健康时 ok=true（200）并附各依赖状态。
      */
@@ -74,7 +73,7 @@ public class MetaQueryService {
         health.setService("indicator-monitor");
         health.setTime(Instant.now().toString());
         // 数据库探针：复用已注入的全局配置仓储，轻量且不引入新依赖。
-        // 20261115-chenweihua TenantHelper.dynamic 显式默认租户——探针无登录态（@SaIgnore），
+        // TenantHelper.dynamic 显式默认租户——探针无登录态（@SaIgnore），
         // 不显式指定时租户处理器回落并打 WARN，每次探活刷屏（与 SSE 广播线程同一手法）
         try {
             TenantHelper.dynamic(TenantConstants.DEFAULT_TENANT_ID, () -> unitConversionRepository.findAll());

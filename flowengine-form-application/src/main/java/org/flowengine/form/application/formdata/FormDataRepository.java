@@ -18,7 +18,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 20260723-表单物理业务表 数据仓储
+ * 数据仓储
  *
  * 职责：对动态物理表（fe_frm_<formKey>_<v>）做 CRUD
  *   - 字段值做类型安全转换（前端可能传 string、number、bool）
@@ -26,7 +26,6 @@ import java.util.stream.Collectors;
  *   - 业务列（前端的 form 字段）按 f_<fieldName> 入库
  *   - 使用 UPSERT（ON CONFLICT）保证幂等
  *
- * @author 陈伟华
  */
 @Service
 public class FormDataRepository {
@@ -34,12 +33,12 @@ public class FormDataRepository {
     private static final Logger log = LoggerFactory.getLogger(FormDataRepository.class);
 
     /**
-     * 20260724-新增：物理表调试日志开关（与 FormDataSaveService.DEBUG 同源）
+     * 物理表调试日志开关（与 FormDataSaveService.DEBUG 同源）
      */
     private static final boolean DEBUG = org.flowengine.form.application.formdata.FormDataSaveService.DEBUG;
 
     /**
-     * 20261013-chenweihua: 系统列白名单（两个 upsert 共用）
+     * 系统列白名单（两个 upsert 共用）
      *
      * <p>这份名单必须与建表模板里的系统列保持同步。少加一个（如 {@code biz_key}），
      * 后果是调用方传入该列时被 {@link #filterToAllowedColumns} 当成非法列静默丢弃：
@@ -88,12 +87,12 @@ public class FormDataRepository {
     @Deprecated
     @Transactional
     public boolean upsertByInstId(String formKey, int version, String instId, Map<String, Object> bizData) {
-        // 20260801-源处理：弃用。不带 stepId 的入口已废除，调用方必须传 stepId。
+        // 弃用。不带 stepId 的入口已废除，调用方必须传 stepId。
         throw new IllegalArgumentException("upsertByInstId 已废弃，必须改用 upsertByInstIdAndStepId(formKey, version, instId, stepId, bizData) —— 表单绑定到步骤，不能没有 stepId");
     }
 
     /**
-     * 20260724-新增：按 (inst_id, step_id) 双键 UPSERT
+     * 按 (inst_id, step_id) 双键 UPSERT
      *
      * 替代原来的 upsertByInstId（仅按 inst_id）。
      * 关键差异：
@@ -118,7 +117,7 @@ public class FormDataRepository {
         if (instId == null || instId.isBlank()) {
             throw new IllegalArgumentException("instId 不能为空");
         }
-        // 20260801-源处理：表单绑定到步骤，stepId 必传。不允许 fallback 'legacy'。
+        // 表单绑定到步骤，stepId 必传。不允许 fallback 'legacy'。
         if (stepId == null || stepId.isBlank()) {
             throw new IllegalArgumentException("stepId 不能为空（表单绑定到具体步骤）");
         }
@@ -128,7 +127,7 @@ public class FormDataRepository {
             return false;
         }
 
-        // 20261013-chenweihua：字段白名单与系统列白名单抽到共用方法，与 upsertByBizKey 保持一致。
+        // 字段白名单与系统列白名单抽到共用方法，与 upsertByBizKey 保持一致。
         //   两处各写一份白名单是典型的「改了一处忘了另一处」隐患：
         //   业务字段判定一旦漂移，同一个字段在流程链路能存、在独立链路存不进去，
         //   而且没有任何报错——只是字段静默丢失。
@@ -153,7 +152,7 @@ public class FormDataRepository {
     }
 
     /**
-     * 20261013-chenweihua: 按业务主键 upsert（表单驱动场景）
+     * 按业务主键 upsert（表单驱动场景）
      *
      * <p>与 {@link #upsertByInstIdAndStepId} 的区别：后者要求流程上下文（instId + stepId 都非空），
      * 本方法只要求一个与流程无关的 bizKey，因此可在没有任何流程实例的场景下写入
@@ -204,7 +203,7 @@ public class FormDataRepository {
     }
 
     /**
-     * 20261013-chenweihua: 两个 upsert 共用的执行体
+     * 两个 upsert 共用的执行体
      *
      * <p>抽出这个方法的原因是：SQL 拼装里藏着两处极容易写错的细节 ——
      * ① 各类列的 {@code ?::type} 占位符强转；② ON CONFLICT 里必须跳过
@@ -221,7 +220,7 @@ public class FormDataRepository {
     private boolean doUpsert(String tableName, String formKey, int version,
                              Map<String, Object> safeData, List<FrmFieldMetaPO> fieldMetas,
                              List<String> conflictColumns, String conflictPredicate, String debugLabel) {
-        // 20261110-chenweihua：物理表 id 是 BIGINT NOT NULL 且没有默认值（F9.2 已去掉 BIGSERIAL），
+        // 物理表 id 是 BIGINT NOT NULL 且没有默认值（F9.2 已去掉 BIGSERIAL），
         // 而下面拼 SQL 的列清单只来自业务字段白名单，天然不含 id。
         // 不在这里补一个雪花 ID，任何一次 INSERT 都会报 23502「null value in column "id"」。
         // 用 MyBatis-Plus 的 IdWorker 是为了和 PO 的 IdType.ASSIGN_ID 用同一套雪花算法。
@@ -244,20 +243,20 @@ public class FormDataRepository {
         sql.append(String.join(", ", cols.stream().map(FormTableManagerService::quoteIdent).toArray(String[]::new)));
         sql.append(") VALUES (");
         sql.append(String.join(", ", buildPlaceholders(cols, typeCastMap)));
-        // 20260724-重构：ON CONFLICT 子句改用冲突列（inst_id+step_id 或 form_key+biz_key）
+        // ON CONFLICT 子句改用冲突列（inst_id+step_id 或 form_key+biz_key）
         //   - 共享模式：所有共享步骤 stepId 相同 → 命中同一行 UPDATE
         //   - 独立模式：每个步骤 stepId 不同 → 各自 INSERT/UPDATE
         //   - biz_key 模式：与流程无关，同一业务数据始终落在同一行
         sql.append(") ON CONFLICT (")
            .append(String.join(", ", conflictColumns.stream().map(FormTableManagerService::quoteIdent).toArray(String[]::new)))
            .append(")");
-        // 20261014-chenweihua：部分唯一索引必须带上与索引定义一致的谓词，否则 PG 推断不到它。
+        // 部分唯一索引必须带上与索引定义一致的谓词，否则 PG 推断不到它。
         if (conflictPredicate != null && !conflictPredicate.isBlank()) {
             sql.append(" WHERE ").append(conflictPredicate);
         }
         sql.append(" DO UPDATE SET ");
         // 不更新 create_time 和 create_by：见 doUpsert 的 Javadoc
-        // 20261110-chenweihua：id 是主键，冲突更新时也不能改（否则等于把既有主键换掉）
+        // id 是主键，冲突更新时也不能改（否则等于把既有主键换掉）
         List<String> updateClauses = new ArrayList<>();
         for (String c : cols) {
             if (c.equals("id") || c.equals("create_time") || c.equals("create_by")) continue;
@@ -275,7 +274,7 @@ public class FormDataRepository {
             log.debug("[FormDataRepository] UPSERT 成功: table={}, {}, rows={}",
                 tableName, debugLabel, rows);
 
-            // 20260724-新增：物理表调试日志（区分 INSERT vs UPDATE）
+            // 物理表调试日志（区分 INSERT vs UPDATE）
             if (DEBUG) {
                 // 先检查写入前是否存在（best-effort，不影响性能）
                 Integer existCount = null;
@@ -305,7 +304,7 @@ public class FormDataRepository {
     }
 
     /**
-     * 20261013-chenweihua: 按字段白名单过滤并做类型安全转换
+     * 按字段白名单过滤并做类型安全转换
      *
      * <p>白名单 = 物理表元数据里的业务列（f_xxx）+ 固定系统列。白名单之外的一律丢弃：
      * 这是防 SQL 注入与字段污染的第一道闸门（列名会直接拼进 SQL 文本）。</p>
@@ -349,7 +348,7 @@ public class FormDataRepository {
     }
 
     /**
-     * 20261013-chenweihua: 生成 VALUES 段的占位符
+     * 生成 VALUES 段的占位符
      *
      * <p>这一段是本类最不能动的代码。列值是 {@code Object}，JDBC 传给 PG 时
      * 只能推断成 text，于是 PG 会报「column "f_xxx" is of type numeric but expression is of type text」。
@@ -366,11 +365,11 @@ public class FormDataRepository {
                 }
                 if (c.equals("form_version")) return "?::int";
                 if (c.equals("del_flag")) return "?::smallint";
-                // 20261013-变更：tenant_id 已由 BIGINT 改为 VARCHAR(20)，
+                // tenant_id 已由 BIGINT 改为 VARCHAR(20)，
                 // 强转若还写 ?::bigint，PG 直接报 invalid input syntax for type bigint。
                 // 见 V20261013__frm_tenant_id_varchar.sql。
                 if (c.equals("tenant_id")) return "?::varchar";
-                // 20261013-新增：biz_key 是新增的 varchar 系统列。
+                // biz_key 是新增的 varchar 系统列。
                 // 不加显式强转时，PG 可能把它推成 text，与 varchar 比较时报
                 // 「操作符不存在: character varying = text」。
                 if (c.equals("biz_key")) return "?::varchar";
@@ -380,7 +379,7 @@ public class FormDataRepository {
                 case "JSONB": return "?::jsonb";
                 case "TIMESTAMP": return "?::timestamp";
                 case "DATE": return "?::date";
-                // 20261013-新增：TIME 是本次映射表新增的类型（timePicker 落 TIME）
+                // TIME 是本次映射表新增的类型（timePicker 落 TIME）
                 case "TIME": return "?::time";
                 case "BIGINT": return "?::bigint";
                 case "NUMERIC": return "?::numeric";
@@ -400,12 +399,12 @@ public class FormDataRepository {
      *   - 失败兜底返回 empty map
      */
     public Map<String, Object> findByInstId(String formKey, int version, String instId) {
-        // 20260724-兼容层：老调用方没传 stepId → 返回 'legacy' 行（与写入兼容）
+        // 老调用方没传 stepId → 返回 'legacy' 行（与写入兼容）
         return findByInstIdAndStepId(formKey, version, instId, "legacy");
     }
 
     /**
-     * 20260724-新增：按 (inst_id, step_id) 双键查询
+     * 按 (inst_id, step_id) 双键查询
      *
      * 关键设计：
      *   - 共享模式读：传 shareStepId（即源步骤 ID）→ 读源步骤的数据
@@ -425,7 +424,7 @@ public class FormDataRepository {
             log.warn("[FormDataRepository] instId 为空 formKey={}", formKey);
             return Collections.emptyMap();
         }
-        // 20260801-源处理：stepId 为空不允许 fallback 'legacy'，直接返回空
+        // stepId 为空不允许 fallback 'legacy'，直接返回空
         // （fallback 会让不同步骤读到同一行的'legacy'数据，互相覆盖）
         if (stepId == null || stepId.isBlank()) {
             log.warn("[FormDataRepository] stepId 为空 formKey={}, instId={}", formKey, instId);
@@ -474,7 +473,7 @@ public class FormDataRepository {
     }
 
     /**
-     * 20261013-chenweihua: 按业务主键查一行（表单驱动场景）
+     * 按业务主键查一行（表单驱动场景）
      *
      * <p>与 {@link #findByInstIdAndStepId} 的区别：后者要求流程上下文，
      * 本方法只要求 biz_key，因此独立填报等无流程场景也能读回自己的数据。</p>

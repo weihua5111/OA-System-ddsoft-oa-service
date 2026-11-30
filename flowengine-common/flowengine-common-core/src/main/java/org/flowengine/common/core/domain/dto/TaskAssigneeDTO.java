@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 /**
  * 任务受让人
  *
- * @author AprilWind
  */
 @Data
 @NoArgsConstructor
@@ -28,9 +27,6 @@ public class TaskAssigneeDTO implements Serializable {
      */
     private Long total = 0L;
 
-    /**
-     *
-     */
     private List<TaskHandler> list;
 
     public TaskAssigneeDTO(Long total, List<TaskHandler> list) {

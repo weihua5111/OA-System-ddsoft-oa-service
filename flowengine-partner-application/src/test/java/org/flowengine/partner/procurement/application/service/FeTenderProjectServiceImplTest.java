@@ -35,10 +35,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 招标项目应用服务契约口径测试（契约 06 卷 §6.5.1/§6.5.3）。
- * 20261117-chenweihua：钉住详情聚合（项目+标段+公告+里程碑）、未找到文案、CRUD 外壳、分页归一。
+ * 钉住详情聚合（项目+标段+公告+里程碑）、未找到文案、CRUD 外壳、分页归一。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

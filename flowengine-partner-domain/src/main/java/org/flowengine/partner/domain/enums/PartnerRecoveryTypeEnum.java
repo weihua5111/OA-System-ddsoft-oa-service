@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 资产回收项类型（契约 05 卷 §5.8 专项族 exit，字典 recovery_type）。
- * 20261116-chenweihua：真源 demo/exit.ts RecoveryType / recoveryTypeLabel。
+ * 真源 demo/exit.ts RecoveryType / recoveryTypeLabel。
  */
 @Getter
 public enum PartnerRecoveryTypeEnum {

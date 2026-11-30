@@ -6,7 +6,7 @@ import java.io.Serializable;
 
 /**
  * 客户转移入参（契约 §4.1 POST /crm/customer/{id}/transfer）。
- * 20261026-chenweihua：ownerName/deptName 冗余随归属一起落库 ——
+ * ownerName/deptName 冗余随归属一起落库 ——
  * 客户列表要显示「谁负责」，每次回查用户表就是 N+1。
  */
 @Data

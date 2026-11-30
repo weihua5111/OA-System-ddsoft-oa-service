@@ -25,7 +25,6 @@ import java.util.Map;
 /**
  * 简历服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -82,7 +81,7 @@ public class ResumeServiceImpl implements ResumeService {
         ResumeEntity entity = resumeRepository.findById(dto.getId())
                 .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
 
-        // 20261017-安全整改（F-08）：仅本人或持 recruit:resume:edit 权限者可修改
+        // 仅本人或持 recruit:resume:edit 权限者可修改
         if (!LoginHelper.getUserId().equals(entity.getUserId())
                 && !StpUtil.hasPermission("recruit:resume:edit")) {
             throw new ServiceException("只能修改本人投递的简历");
@@ -115,7 +114,7 @@ public class ResumeServiceImpl implements ResumeService {
         ResumeEntity entity = resumeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
 
-        // 20261017-安全整改（F-08）：仅本人或持 recruit:resume:remove 权限者可删除
+        // 仅本人或持 recruit:resume:remove 权限者可删除
         if (!LoginHelper.getUserId().equals(entity.getUserId())
                 && !StpUtil.hasPermission("recruit:resume:remove")) {
             throw new ServiceException("只能删除本人投递的简历");

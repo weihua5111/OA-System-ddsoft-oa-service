@@ -25,7 +25,6 @@ import java.util.concurrent.Executors;
  *
  * <p>页面独占相关的三种帧：claim（上行，抢占某页编辑权）、claimed（下行，抢占成功回执）、
  * readonly（下行，本页归他人、你转只读）、unlocked（下行，广播本页已释放）。
- * 20261030-chenweihua
  */
 @Slf4j
 @Component
@@ -43,7 +42,6 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      *   <li>flush 是把房间内存压实入库的落库动作，不携带页面内容，也不改谁持有编辑权。
      * </ul>
      * presence / view / ping 是展示与心跳帧，多人各看各的，本就不该互斥。
-     * 20261006-chenweihua
      */
     private static final Set<String> WRITABLE_TYPES = Set.of("op");
 
@@ -52,7 +50,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      *
      * <p>与前端的 blockedLocal 对齐：那边只对 content 判页占用、comment 直接放行，
      * 两边口径必须一致，否则会出现「前端放行、服务端拦下」的错配 ——
-     * 用户只是想留评论，却收到 readonly 帧并把自己的页锁死。20261006-chenweihua
+     * 用户只是想留评论，却收到 readonly 帧并把自己的页锁死。
      *
      * <p>清单来自 CollabApplier 实际支持的 kind，减去两个 comment.*。
      * 前端还会发 page.upsert / page.delete / document.patch，但它们在 CollabApplier 里
@@ -69,11 +67,11 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
     );
 
     private final StudioCollabApplicationService collabService;
-    /** 页面级编辑独占。规则在领域层，本类只做帧拦截与回帧，不含判定规则。20261006-chenweihua */
+    /** 页面级编辑独占。规则在领域层，本类只做帧拦截与回帧，不含判定规则。 */
     private final CollabEditLock editLock;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ConcurrentHashMap<String, Set<WebSocketSession>> rooms = new ConcurrentHashMap<>();
-    /** 房间级串行发送队列：op 帧 fan-out 经它保证房间内总序（见 G5-3）。20261001-chenweihua */
+    /** 房间级串行发送队列：op 帧 fan-out 经它保证房间内总序（见 G5-3）。 */
     private final ConcurrentHashMap<String, ExecutorService> roomSenders = new ConcurrentHashMap<>();
     /**
      * 各会话通过 claim 帧显式抢占到的页：sessionId → pageId 集合。
@@ -82,7 +80,6 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      * 先 {@code acquire} 占页、后 {@code submit} 校角色，若以「持有页锁」为准，
      * 任何 viewer 只要发出一条内容 op 就能顺手拿到整页写权限 —— 那是绕过产品权限模型的提权。
      * 记在显式的 claim 动作上，权限只在用户点了「抢占编辑权」之后才放开，且只放这一页。
-     * 20261030-chenweihua
      *
      * <p>键是会话 id（不是 userId）：与页锁同口径，同一用户两个标签页算两个人。
      * 条目只随会话断开回收（见 afterConnectionClosed），被顶掉时该页即时摘除。
@@ -111,14 +108,14 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         join.put("role", role);
         broadcast(projectId, join.toString(), session);
         // 先把房间现有的人一次性发给新人：名单以服务端 join/leave 为权威，
-        // 新人不必靠「对方下一次移动光标」才知道房间里还有谁。20261001-chenweihua
+        // 新人不必靠「对方下一次移动光标」才知道房间里还有谁。
         send(session, buildRoster(projectId, session).toString());
     }
 
     /**
      * 房间在线名单：本房间里其他会话的身份 + 最近一次位置/视角。
      *
-     * <p>20261001-chenweihua：前端原来用「8 秒内没收到活动就把这个人从名单摘掉」来兜没有 leave 的异常断线，
+     * <p>：前端原来用「8 秒内没收到活动就把这个人从名单摘掉」来兜没有 leave 的异常断线，
      * 副作用是对方只要静止 8 秒就从在线名单与画布上消失（人其实还在房里）。
      * 名单的权威改到服务端：join 时补名单、断开时广播 leave，前端不再按活动度过期。
      * 带上最近一次坐标，是为了让对方静止时画布上的光标仍停在最后位置而不是消失。
@@ -151,7 +148,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
 
     /**
      * 记住这个会话最近一次位置/视角，供 buildRoster 使用。
-     * 只留前端 notePeer 需要的字段：presence 帧带真实光标坐标，view 帧只带视角。20261001-chenweihua
+     * 只留前端 notePeer 需要的字段：presence 帧带真实光标坐标，view 帧只带视角。
      */
     private void rememberPresence(WebSocketSession session, String type, ObjectNode frame) {
         ObjectNode state = session.getAttributes().get("presence") instanceof ObjectNode stored
@@ -194,27 +191,26 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         // sentIds 里那条 op 永不释放、也不会重发，等于永久丢改动。
         // 帧在进本方法前已被容器整帧读入，这里再做长度拦截也省不下内存，
         // 所以尺寸口径统一交给 StudioCollabApplicationService 的 MAX_OP_CHARS 判，
-        // 它返回的是带 clientOpId 的 reject，客户端才知道该回退整体落库。20260929-chenweihua
+        // 它返回的是带 clientOpId 的 reject，客户端才知道该回退整体落库。
         JsonNode root = objectMapper.readTree(message.getPayload());
         String type = root.path("t").asText("");
         // 内容帧的页号嵌在 op 对象内、不在帧顶层。读错位置会取到空串，
-        // canWrite 会把它当「无页号的帧」直接放行，锁就形同虚设。20261006-chenweihua
-        // 20261030-chenweihua：提到方法级，因为下面 submit 那一支的提权判定（roleForWrite）也要用同一个页号。
+        // canWrite 会把它当「无页号的帧」直接放行，锁就形同虚设。
+        // 提到方法级，因为下面 submit 那一支的提权判定（roleForWrite）也要用同一个页号。
         String opPageId = root.path("op").path("pageId").asText("");
         // 页面级独占：改这一页的人必须是该页的持有者。拦截放在 submit 之前 ——
         // 让被拦的 op 根本不进房间，客户端收到 readonly 后自己回退本地改动。
         // 只拦写帧：presence / view 是展示态，多人各看各的，不该互斥。
-        // 20261006-chenweihua
         if (WRITABLE_TYPES.contains(type)) {
             JsonNode op = root.path("op");
             // 只有改内容的 op 才占页。评论不进锁：留评论不覆盖对方的内容，
-            // 若评论也占页，用户只是想批注却会把自己的页锁死。20261006-chenweihua
+            // 若评论也占页，用户只是想批注却会把自己的页锁死。
             boolean claimsPage = CLAIMING_KINDS.contains(op.path("kind").asText(""));
             if (claimsPage) {
                 CollabEditLock.Verdict verdict = editLock.canWrite(projectId, opPageId, session.getId(), this::isSessionAlive);
                 // 判定里清掉了陈旧锁（持有者已离线）→ 这一页当场可写。
                 // 必须广播解除：那些会话正是因此前收到 readonly 而卡在只读的，
-                // 不通知它们就等于让页面在无人编辑时也一直只读。20261006-chenweihua
+                // 不通知它们就等于让页面在无人编辑时也一直只读。
                 if (!verdict.releasedPages().isEmpty()) {
                     broadcastUnlocked(projectId, verdict.releasedPages());
                 }
@@ -241,7 +237,6 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
                 // G5-3：op fan-out 必须经房间级串行队列发送，否则并发提交下
                 // 不同 session 收到同一批 op 的顺序按 TCP 逐条保证、跨条不保证，
                 // 快一点的客户端可能先看到 seq=N+1 再看到 seq=N，前端 seq 单调校验直接崩。
-                // 20261001-chenweihua
                 broadcastOrdered(projectId, out.toString(), null);
             } else {
                 send(session, out.toString());
@@ -257,7 +252,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         }
         if ("flush".equals(type)) {
             // 显式落库：客户端点「保存」或「预览」时要求立刻把房间内存页压实进库，
-            // 并等这条 ack 才继续。20260930-chenweihua：
+            // 并等这条 ack 才继续。：
             // 协作期间整页内容只在服务端内存，靠定时压实最快也要 COMPACT_DELAY_MS 才落库，
             // 不等就打开预览，预览页读库读到的必然是几秒前的旧内容。
             // 这里必须等写库真正返回后再回帧 —— ack 就是「服务器已持久化」的凭证。
@@ -268,7 +263,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
                 seq = collabService.compactNow(projectId);
                 persisted = seq >= 0;
             } catch (Exception e) {
-                // 20261007-chenweihua：异常只进入统一日志，避免标准输出和堆栈脱离 trace 采集。
+                // 异常只进入统一日志，避免标准输出和堆栈脱离 trace 采集。
                 log.error("[StudioCollab] flush 处理异常: projectId={}, requestId={}, error={}",
                         projectId, requestId, e.getMessage(), e);
                 seq = -1;
@@ -348,18 +343,18 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
                 if (sender != null) {
                     sender.shutdown();
                 }
-                // 没人立刻压实并卸内存房间。20260920-chenweihua
+                // 没人立刻压实并卸内存房间。
                 collabService.releaseRoom(projectId);
                 // 房间空了，该项目的页锁也一并回收，避免长期运行累积无用条目。
-                // 此刻没有别的会话，无人需要被通知解除。20261006-chenweihua
+                // 此刻没有别的会话，无人需要被通知解除。
                 editLock.releaseProject(projectId);
             }
         }
         // 无论房间是否已空都要释放这个会话占的页 —— 他可能占着某一页，
         // 而房间里还有别人在看着那一页。放在 if 外面，否则会漏掉这种常见情形。
         // 释放后必须广播解除帧：被解除的那些页面是靠 readonly 帧转只读的，
-        // 只在「自己的写入被受理」时才解除，而它们写不了 —— 于是会永久卡在只读。20261006-chenweihua
-        // 提权记录与会话同生命周期：会话不会再回来，这里的集合留着就是泄漏。20261030-chenweihua
+        // 只在「自己的写入被受理」时才解除，而它们写不了 —— 于是会永久卡在只读。
+        // 提权记录与会话同生命周期：会话不会再回来，这里的集合留着就是泄漏。
         claimedPages.remove(session.getId());
         List<String> released = editLock.releaseAll(projectId, session.getId());
         broadcastUnlocked(projectId, released);
@@ -374,7 +369,6 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      *
      * <p>走房间队列而不是直接广播：解除必须排在仍在途的 op 之后，否则客户端可能在
      * 同一次渲染里先看到「本页可写」、再收到对方那条还没落地的 op，闪一下又被覆盖回去。
-     * 20261006-chenweihua
      */
     private void broadcastUnlocked(String projectId, List<String> pageIds) {
         for (String pageId : pageIds) {
@@ -397,7 +391,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      * <p>两条回帧都必须排进房间串行队列（见 {@link #sendOrderedTo}），不能就地直发：
      * 抢占帧与它要越过的那些 op 来自不同连接，直发会插到对方已受理的 op 之前，
      * 于是被抢者先收到「你已只读」、随后才收到自己那几条改动的 ack —— 这个顺序在本机
-     * 不可能出现，前端会拿着过期基线继续改。20261030-chenweihua
+     * 不可能出现，前端会拿着过期基线继续改。
      */
     private void claimEditLock(WebSocketSession session, String projectId, String pageId) {
         if (pageId.isEmpty()) {
@@ -426,7 +420,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      *
      * <p>只在 submit 这一处放大，不改会话属性里的 role：那是成员表里的真实角色，
      * 分享链接、成员名单、grant 判定都得照它来。放大的范围由 pageId 限定 ——
-     * 换一页、或者这一页再被别人抢走，立刻回到原角色。20261030-chenweihua
+     * 换一页、或者这一页再被别人抢走，立刻回到原角色。
      */
     private String roleForWrite(WebSocketSession session, String pageId, String role) {
         Set<String> pages = claimedPages.get(session.getId());
@@ -438,7 +432,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      * 定向发一帧，但仍排进房间串行队列。
      *
      * <p>给「只发给某一个人、却必须与在途 op 同序」的控制帧用。直接 send 会插到队列前面，
-     * 顺序语义就废了（见 {@link #claimEditLock}）。20261030-chenweihua
+     * 顺序语义就废了（见 {@link #claimEditLock}）。
      */
     private void sendOrderedTo(String projectId, String json, String sessionId) {
         // 先认人再取队列：房间已经空了时，不该为一条注定发不出去的帧重建发送线程（那线程无人回收）
@@ -467,7 +461,6 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
     /**
      * 取房间串行发送线程（懒创建）。op/baseline/member/join/leave 等需要总序的帧都走这里。
      * 单线程 daemon：队列只是「排序点」，同一房间的帧按入队顺序发出，顺序语义优先于吞吐。
-     * 20261001-chenweihua
      */
     private ExecutorService senderFor(String projectId) {
         return roomSenders.computeIfAbsent(projectId, id -> Executors.newSingleThreadExecutor(runnable -> {
@@ -477,7 +470,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         }));
     }
 
-    /** 经房间队列串行广播：同一房间内的帧到达顺序 = 入队顺序（总序）。20261001-chenweihua */
+    /** 经房间队列串行广播：同一房间内的帧到达顺序 = 入队顺序（总序）。 */
     private void broadcastOrdered(String projectId, String json, WebSocketSession except) {
         Set<WebSocketSession> set = rooms.get(projectId);
         if (set == null) {
@@ -496,7 +489,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
 
     /**
      * 直接在当前线程广播：只用于 presence/view 这类「丢了可接受、乱序无感」的帧。
-     * 高频路径不进队列，避免排队线程拖慢总序帧；G5-3。20261001-chenweihua
+     * 高频路径不进队列，避免排队线程拖慢总序帧；G5-3。
      */
     private void broadcast(String projectId, String json, WebSocketSession except) {
         Set<WebSocketSession> set = rooms.get(projectId);
@@ -517,7 +510,6 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      *
      * <p>以 rooms 成员关系为准，而不是直接问 {@code session.isOpen()}：只有进过 rooms 的
      * 才算本应用的人，对一个陌生 sessionId 问 isOpen 可能拿到别的连接的状态。
-     * 20261006-chenweihua
      */
     private boolean isSessionAlive(String sessionId) {
         for (Set<WebSocketSession> set : rooms.values()) {
@@ -535,7 +527,6 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
      *
      * <p>带上持有者会话 id 与用户名，是为了让提示语能说清是谁在编辑，用户好判断刷新后
      * 能不能马上接着改；拿不到名字时 holder 为空，前端退化成通用文案。
-     * 20261006-chenweihua
      */
     private ObjectNode readonlyFrame(WebSocketSession session, String projectId, String pageId) {
         String holderSessionId = editLock.ownerOf(projectId, pageId);
@@ -580,7 +571,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         return value == null ? "" : String.valueOf(value);
     }
 
-    /** 握手 sinceSeq；空或非法返回 null（整份快照）。20260920-chenweihua */
+    /** 握手 sinceSeq；空或非法返回 null（整份快照）。 */
     private static Long parseSinceSeq(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;

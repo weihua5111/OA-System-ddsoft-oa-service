@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261116-chenweihua：状态机全路径单测（ct 重构 T0-04）
+ * 状态机全路径单测（ct 重构 T0-04）
  * 方案镜像 V20261116_34 种子矩阵；重点覆盖旁路封堵与守卫。
  */
 @Tag("dev")

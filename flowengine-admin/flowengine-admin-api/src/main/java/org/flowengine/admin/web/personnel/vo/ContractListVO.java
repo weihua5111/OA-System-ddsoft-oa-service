@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 合同列表响应 VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "合同列表响应")

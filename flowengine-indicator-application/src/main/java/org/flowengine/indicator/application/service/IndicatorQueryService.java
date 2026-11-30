@@ -46,7 +46,6 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 指标基础读应用服务（B1：列表/详情/序列/单位/构成）。
  * 只注入 Repository 端口（规范 §5.4：出现任何 *Mapper 字段即违规）。
  * 派生值/趋势/灯色全部读时现算（IndCalculator 纯静态算法），

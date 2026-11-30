@@ -13,15 +13,13 @@ import java.util.List;
  * SQL / API 两类数据源的实际执行（参数化改写、HTTP 调用）留在 application 层，
  * 本端口只负责"取到数据源定义本身"。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface StepFormDataSourceRepository {
 
     /**
      * 按数据源ID查询数据源定义。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code StepFormDataSourceMapper.selectByDataSourceId} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code StepFormDataSourceMapper.selectByDataSourceId} 自定义 SQL，
      * 条件 {@code data_source_id = ?} 逐字保留（不过滤 del_flag，原调用点亦如此）。
      *
      * @param dataSourceId 数据源ID
@@ -32,7 +30,7 @@ public interface StepFormDataSourceRepository {
     /**
      * 按步骤ID查询数据源定义列表。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code StepFormDataSourceMapper.selectByStepId}。
+     * 2 第 6 批：等价转发 {@code StepFormDataSourceMapper.selectByStepId}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 Mapper 方法既无 {@code @Select} 也无 XML 映射，
      * 运行时由 MyBatis 抛 BindingException。此处原样转发以保持行为等价。
@@ -45,7 +43,7 @@ public interface StepFormDataSourceRepository {
     /**
      * 按流程ID查询数据源定义列表。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code StepFormDataSourceMapper.selectByProcId}。
+     * 2 第 6 批：等价转发 {@code StepFormDataSourceMapper.selectByProcId}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 Mapper 方法既无 {@code @Select} 也无 XML 映射。
      *
@@ -57,7 +55,7 @@ public interface StepFormDataSourceRepository {
     /**
      * 新增数据源定义。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code StepFormDataSourceMapper.insertDataSource}。
+     * 2 第 6 批：等价转发 {@code StepFormDataSourceMapper.insertDataSource}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 Mapper 方法既无 {@code @Insert} 也无 XML 映射。
      *
@@ -69,7 +67,7 @@ public interface StepFormDataSourceRepository {
     /**
      * 更新数据源定义。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code StepFormDataSourceMapper.updateDataSource}。
+     * 2 第 6 批：等价转发 {@code StepFormDataSourceMapper.updateDataSource}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 Mapper 方法既无 {@code @Update} 也无 XML 映射。
      *
@@ -81,7 +79,7 @@ public interface StepFormDataSourceRepository {
     /**
      * 按数据源ID删除。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code StepFormDataSourceMapper.deleteByDataSourceId}。
+     * 2 第 6 批：等价转发 {@code StepFormDataSourceMapper.deleteByDataSourceId}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 Mapper 方法既无 {@code @Delete} 也无 XML 映射。
      *

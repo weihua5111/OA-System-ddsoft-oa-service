@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 流程模板应用服务测试。
- * 20261007-chenweihua：覆盖「编码唯一、版本递增、步骤全量替换、删除级联、step_key/executor 白名单」。
+ * 覆盖「编码唯一、版本递增、步骤全量替换、删除级联、step_key/executor 白名单」。
  */
 @Tag("dev")
 @DisplayName("流程模板：编码唯一 / 步骤全量替换 / 白名单校验")

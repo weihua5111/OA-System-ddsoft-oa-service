@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 智能分配与抢单池服务（B-P3-03）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskClaimService {
 

@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 资源标签接口。
- * 20261007-chenweihua：路径挂 /reservation/resource-tag/**，权限码
+ * 路径挂 /reservation/resource-tag/**，权限码
  * reservation:config:resource:{list|add|edit|remove}。
  * 标签与资源同生命周期，保存为对某资源的全量替换（先删后插）。
  */

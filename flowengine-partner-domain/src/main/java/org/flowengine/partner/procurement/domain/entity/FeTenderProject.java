@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 招标项目（契约 06 卷 §6.5，表 fe_tender_project，附录 A.100.25 TenderProject）。
- * 20261117-chenweihua：纯 POJO；对外字段以附录为准。附录未列 version ⇒ 无 version、不做乐观锁。
+ * 纯 POJO；对外字段以附录为准。附录未列 version ⇒ 无 version、不做乐观锁。
  * orgId 外部组织引用键（org01–org06，String）；milestones/lotIds 落 text 列挂 JsonTextSerializer 出参数组。
  * createdAt 日期粒度 yyyy-MM-dd；金额万元 BigDecimal plain。
  */

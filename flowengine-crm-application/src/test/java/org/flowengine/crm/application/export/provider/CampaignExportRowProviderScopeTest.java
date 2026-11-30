@@ -22,7 +22,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua（审计 C-3）：营销活动导出取数的数据范围接线。
+ * C-3）：营销活动导出取数的数据范围接线。
  *
  * <p>这个 Provider 原先 import 了 {@code CrmDataScopeResolver} 却一次没调 ——
  * 「打算接、接到一半停了」的痕迹。页面收敛而导出全量，等于把别人名下的活动

@@ -28,7 +28,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T6 契约 null 归一回归（T4 跟踪③，补 T5 缺口）。
+ * T6 契约 null 归一回归（T4 跟踪③，补 T5 缺口）。
  * 既有 HrSalaryMaskVoTest 覆盖 offer VO processInstanceId null→''，本类补 perfPlan/trainingPlan：
  * 二者无独立 VO，归一在应用服务 detail/page 出参处理（normalizeContract）——DB null → 出参 ''，
  * 非空原样透传，不回写库。删掉 normalizeContract 或漏掉 page 行归一本类用例必红。

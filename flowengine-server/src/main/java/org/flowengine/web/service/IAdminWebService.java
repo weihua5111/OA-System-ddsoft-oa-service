@@ -10,7 +10,6 @@ import org.flowengine.web.service.dto.StatisticsDTO;
 /**
  * AdminWeb 管理后台服务接口
  *
- * @author 陈伟华 Team
  */
 public interface IAdminWebService {
 

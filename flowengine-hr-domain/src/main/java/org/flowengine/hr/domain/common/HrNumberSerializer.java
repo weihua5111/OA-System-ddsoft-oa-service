@@ -7,7 +7,7 @@ import tools.jackson.databind.ValueSerializer;
 
 /**
  * HR 数值序列化器：把比率/金额/计数按 <b>JSON number</b> 输出（照 CrmNumberSerializer 先例）。
- * 20261117-chenweihua B4-T4：全局 JacksonConfig（NumberAsStringSerializer）把所有 Number 出成字符串
+ * B4-T4：全局 JacksonConfig（NumberAsStringSerializer）把所有 Number 出成字符串
  * （雪花 id 防精度丢失的存量口径），但冻结 DTO HrSocialScheme（types/api/hr/payroll.ts L39-51）的
  * 嵌套比率/基数是 number——前端 source.ts AMOUNT_FIELDS 金额归一只覆盖顶层拍平键（pensionUnit…），
  * 嵌套出参（pension.unit…）归一失配会串型。故嵌套 VO 的数值字段显式标注本序列化器，

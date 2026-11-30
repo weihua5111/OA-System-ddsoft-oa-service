@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 
 /**
  * 候选人应用服务实现。
- * 20261117-chenweihua：字段门照 candidate.vue candidateFieldsError（姓名必填/11 位大陆手机号/
+ * 字段门照 candidate.vue candidateFieldsError（姓名必填/11 位大陆手机号/
  * 邮箱格式/渠道白名单）；去重门照 candidateDupError（手机/邮箱全库唯一，编辑排除自身——
  * 重复档案会分裂面试/评价时间线）；blacklistHit 服务端按当前 P0 hr_blacklist 手机精确比对即时计算
  * （logic.ts blacklistHit L100-102 口径，resolveCandidate「不吃模型残留旧标记」），命中不拦截保存
@@ -40,7 +40,7 @@ import java.util.regex.Pattern;
  * <p>邮箱去重查询口径：T2 仓储 selectPage 过滤集无 email 列（name/phone/channel），本层按
  * 500/页翻页扫描比对（演示量级候选人档案；不改仓储——需求说明禁改；如需根治后续任务扩仓储过滤维度）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrCandidateApplicationService")
 @RequiredArgsConstructor
@@ -149,7 +149,7 @@ public class HrCandidateApplicationServiceImpl implements HrCandidateApplication
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

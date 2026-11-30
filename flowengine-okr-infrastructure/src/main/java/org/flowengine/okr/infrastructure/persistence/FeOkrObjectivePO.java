@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261010-chenweihua
  * OKR 目标 O持久化对象（fe_okr_objective）。
  * 规范 §5.3：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  *
@@ -38,7 +37,7 @@ public class FeOkrObjectivePO {
      * 目标说明：服务层是无条件覆盖（{@code exist.setDescription(objective.getDescription())}），
      * 但全局 updateStrategy=NOT_NULL 会让 updateById 跳过 null 列，
      * 于是「把说明框删空再保存」清不掉旧值。按列声明 ALWAYS（3.5.17 里等价于早先的 IGNORED）
-     * 让覆盖语义落到实处（口径同 FeOkrPlanPO / FeOkrKeyResultPO，20261110-chenweihua）。
+     * 让覆盖语义落到实处（口径同 FeOkrPlanPO / FeOkrKeyResultPO，。
      */
     @TableField(value = "description", updateStrategy = FieldStrategy.ALWAYS)
     private String description;
@@ -64,20 +63,20 @@ public class FeOkrObjectivePO {
     private String isPublic;
 
     /**
-     * 可见性档位（20261110-chenweihua 新增，需求 8）。
+     * 可见性档位（ 新增，需求 8）。
      * 列名 visibility，与领域实体同名同义，取值见 ObjectiveVisibilityEnum。
      */
     private String visibility;
 
-    /** 目标附件 JSON 数组，列名 attach_json（20261107-chenweihua 新增） */
+    /** 目标附件 JSON 数组，列名 attach_json（ 新增） */
     @TableField("attach_json")
     private String attachJson;
 
-    /** 参与人 JSON 数组，列名 participant_json（20261107-chenweihua 新增） */
+    /** 参与人 JSON 数组，列名 participant_json（ 新增） */
     @TableField("participant_json")
     private String participantJson;
 
-    /** 抄送人 JSON 数组，列名 cc_json（20261107-chenweihua 新增） */
+    /** 抄送人 JSON 数组，列名 cc_json（ 新增） */
     @TableField("cc_json")
     private String ccJson;
 

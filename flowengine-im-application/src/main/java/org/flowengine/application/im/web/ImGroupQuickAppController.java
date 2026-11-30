@@ -16,12 +16,11 @@ import java.util.List;
 /**
  * 群应用管理Controller
  *
- * <p>20261016-chenweihua：补上类级 {@code @SaCheckLogin}。IM 其余 Controller 均已加，
+ * <p>：补上类级 {@code @SaCheckLogin}。IM 其余 Controller 均已加，
  * 本类此前只依赖全局拦截器，属于遗漏；同时把 {@code String.valueOf(getCurrentUserId())}
  * 换成带校验的取法——原写法在取不到登录用户时会得到字符串 {@code "null"} 并写进
  * {@code create_by}/{@code update_by}，留下一条归属为 "null" 的脏数据。</p>
  *
- * @author 陈伟华
  */
 @SaCheckLogin
 @RestController

@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 流程统计DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class FlowCountDTO implements Serializable {

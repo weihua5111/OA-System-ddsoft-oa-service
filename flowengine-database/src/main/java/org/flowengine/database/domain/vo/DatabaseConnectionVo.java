@@ -12,7 +12,6 @@ import java.io.Serializable;
  *
  * <p>适配前端 types.ts 中的 DatabaseConnection 接口
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)
@@ -59,7 +58,7 @@ public class DatabaseConnectionVo implements Serializable {
     /**
      * 密码（前端: password，不返回给前端）
      *
-     * <p>20261019-安全审计整改项#33：本注释早就写着「不返回给前端」，但字段上没有任何强制手段，
+     * <p>：本注释早就写着「不返回给前端」，但字段上没有任何强制手段，
      * {@code selectPage} 的 {@code VoResultMap} 也照常映射了 {@code password}，
      * 于是 GET /database/conn/list 的每一行都带着加密密文下发。
      * 现在从 SQL 的 SELECT 列表与 resultMap 中一并删除该列，这里再加一道 @JsonIgnore 兜底：

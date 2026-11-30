@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 /**
  * 价格详情VO
  *
- * @author ChenWeihua
  */
 @Data
 public class PriceDetailVO implements Serializable {

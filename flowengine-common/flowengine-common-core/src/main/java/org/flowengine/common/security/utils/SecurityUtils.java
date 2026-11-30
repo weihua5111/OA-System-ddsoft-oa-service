@@ -5,7 +5,6 @@ import cn.dev33.satoken.stp.StpUtil;
 /**
  * 安全工具类
  *
- * @author 陈伟华
  */
 public class SecurityUtils {
 
@@ -24,7 +23,7 @@ public class SecurityUtils {
      * 而 StpUtil.getLoginIdAsLong() 解析的是 loginId（即 userType:userId 格式），
      * 后者会抛 NumberFormatException。优先从 extra 里拿。
      * <p>
-     * 20260917-chenweihua：getExtra 在未挂上 JWT StpLogic 时会抛 ApiDisabledException，
+     * getExtra 在未挂上 JWT StpLogic 时会抛 ApiDisabledException，
      * 不能只 catch NumberFormatException，否则整条请求被 GlobalExceptionHandler 打成未知异常。
      * 与 LoginHelper.getExtra / getDeptId 一致：extra 失败则走 session / loginId 兜底。
      */

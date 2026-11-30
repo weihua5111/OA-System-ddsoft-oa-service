@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * IM群组成员持久化对象
  *
- * @author 陈伟华
- * @date 2026-04-13
  */
 @Data
 @EqualsAndHashCode

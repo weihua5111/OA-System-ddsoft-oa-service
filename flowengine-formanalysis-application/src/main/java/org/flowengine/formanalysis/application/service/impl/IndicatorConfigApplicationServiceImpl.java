@@ -20,8 +20,8 @@ import java.util.stream.Collectors;
 
 /**
  * 指标配置应用服务实现
- * 
- * 20260417-陈伟华-表单分析模块：指标配置应用服务实现
+ *
+ * 表单分析模块：指标配置应用服务实现
  */
 @Slf4j
 @Service

@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 微博视图对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "微博视图对象")

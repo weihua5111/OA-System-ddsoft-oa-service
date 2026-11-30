@@ -7,10 +7,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConfiguration;
 
 /**
- * @author guangxin
- * @date 2023/1/18
  *
- * <p><b>20261019-限流链路核查：本类自项目初始化起就从未生效过（SEC-21-01）</b><br>
+ * <p><b>：本类自项目初始化起就从未生效过（SEC-21-01）</b><br>
  * 下面的 {@code @ConditionalOnProperty} 没有 {@code matchIfMissing = true}，
  * 而 {@code flowengine.ratelimiter.enabled} 在全仓所有 yml / yaml / properties 中从未出现过
  * （{@code git log -S 'ratelimiter' -- '*.yml' '*.yaml' '*.properties'} 只命中初始提交里的那条 autoconfigure 排除行，

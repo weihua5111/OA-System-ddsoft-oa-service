@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 集成连接状态（契约 05 卷 §5.9 专项族 integration，字典 integration_status）。
- * 20261116-chenweihua：真源 demo/integration.ts IntegrationStatus / integrationStatusLabel。
+ * 真源 demo/integration.ts IntegrationStatus / integrationStatusLabel。
  * 输出状态由 PartnerIntegrationCalc.judgeStatus 派生（成功率 + 失败次数 + 启用态），种子列仅留痕。
  */
 @Getter

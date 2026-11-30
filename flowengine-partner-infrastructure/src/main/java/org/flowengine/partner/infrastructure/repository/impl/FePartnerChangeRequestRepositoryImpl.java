@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 变更申请仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：submit/review/implement ⇒ insert + update（无 version，不做乐观锁）；无删除端点。
+ * submit/review/implement ⇒ insert + update（无 version，不做乐观锁）；无删除端点。
  * 默认序 submittedAt DESC → id ASC（DB 分页）。
  */
 @RequiredArgsConstructor

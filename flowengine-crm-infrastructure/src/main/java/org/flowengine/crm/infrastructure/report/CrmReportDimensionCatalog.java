@@ -20,7 +20,7 @@ import org.flowengine.crm.infrastructure.report.CrmReportSource;
 /**
  * 维度型报表的定义（8 张）。
  *
- * <p>20261030-chenweihua：这一组报表的共同点是「按客户的一个属性把指标摊开」，
+ * <p>：这一组报表的共同点是「按客户的一个属性把指标摊开」，
  * 其中「回款总额」来自回款单表 —— 回款单上只有 customer_id，没有城市 / 行业，
  * 所以按客户取回两组明细，在内存里按客户映射到维度再合计（{@link MergeMode#BY_CUSTOMER}）。
  */

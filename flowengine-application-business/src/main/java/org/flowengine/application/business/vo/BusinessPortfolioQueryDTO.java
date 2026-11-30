@@ -6,7 +6,6 @@ import lombok.Data;
 /**
  * 业务组合查询DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "业务组合查询DTO")

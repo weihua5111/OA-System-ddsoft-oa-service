@@ -11,9 +11,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-轮播图详情VO
+ * 轮播图详情VO
  *
- * @author 陈伟华
  */
 @Schema(description = "轮播图详情")
 public class CarouselVO implements Serializable {

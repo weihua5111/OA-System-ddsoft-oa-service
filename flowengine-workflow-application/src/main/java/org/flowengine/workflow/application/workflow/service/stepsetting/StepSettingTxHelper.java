@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * 步骤配置独立事务读取辅助 —— 20260805-P0-fix (#11) 配套。
+ * 步骤配置独立事务读取辅助 ——  (#11) 配套。
  *
  * <p>解决：StepSettingCommandApplicationService.insertOne 失败转 update 时，
  * 在当前 REPEATABLE_READ 事务下，findOne 看不到其他事务刚提交的行。
@@ -20,8 +20,6 @@ import java.util.Optional;
  * <p>独立成 Component 是因为 Spring 自调用（self-invocation）不会触发 @Transactional 代理，
  * 把方法搬到另一个 Bean 才能真正生效。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Component

@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 转换器<b>字段完整性</b>测试。
  *
- * <p>20261106-chenweihua：本模块的转换器全是手写逐字段赋值（规范 §5.3 不引 MapStruct）。
+ * <p>：本模块的转换器全是手写逐字段赋值（规范 §5.3 不引 MapStruct）。
  * 手写映射最典型的两类缺陷都在这里：
  * <ol>
  *   <li><b>漏字段</b>——加列时只加了 PO 和 DDL，忘了加转换；界面表现为该字段永远为空，

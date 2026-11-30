@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261106-chenweihua（审计 B4）：内存分页导出的越界批次测试。
+ * B4）：内存分页导出的越界批次测试。
  *
  * <p>意图：业绩提成与员工绩效两个导出把全量取回内存后再切片，原先各写一遍
  * {@code (pageNum - 1) * pageSize}。两个 int 相乘，前端传 {@code pageNum=30000000}

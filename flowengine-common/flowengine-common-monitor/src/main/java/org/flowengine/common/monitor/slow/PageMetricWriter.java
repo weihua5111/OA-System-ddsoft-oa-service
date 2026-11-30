@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 页面耗时异步落库器（20261118-chenweihua）。
+ * 页面耗时异步落库器（。
  *
  * <p>与 {@link SlowLogWriter} 同构，独立一条队列与线程，理由有两点：
  * <ol>

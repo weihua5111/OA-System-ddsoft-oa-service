@@ -13,7 +13,6 @@ import java.util.Optional;
  * 轮播图领域服务
  * 负责轮播图的业务逻辑处理
  *
- * @author 陈伟华 Team
  */
 @Slf4j
 public class CarouselDomainService {

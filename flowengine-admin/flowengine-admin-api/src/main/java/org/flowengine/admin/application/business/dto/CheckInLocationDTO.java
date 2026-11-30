@@ -10,7 +10,6 @@ import java.io.Serializable;
  * 考勤位置配置DTO
  * 前后端对齐 - 适配前端 clock-setting.vue 的 CheckInLocationItem 类型
  *
- * @author FlowEngine对齐开发
  */
 @Data
 @Accessors(chain = true)

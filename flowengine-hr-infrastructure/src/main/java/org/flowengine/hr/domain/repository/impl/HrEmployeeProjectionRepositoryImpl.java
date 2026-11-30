@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 员工/部门/岗位只读投影仓储实现。
- * 20261117-chenweihua：分页用 MyBatis-Plus Page（PaginationInnerInterceptor 物理分页），
+ * 分页用 MyBatis-Plus Page（PaginationInnerInterceptor 物理分页），
  * 出参收敛为领域 PageResult，不把 IPage 泄漏到端口签名（照 T3 仓储同构口径）。
  */
 @RequiredArgsConstructor

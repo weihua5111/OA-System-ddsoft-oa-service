@@ -33,8 +33,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * }
  * ```
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @Component

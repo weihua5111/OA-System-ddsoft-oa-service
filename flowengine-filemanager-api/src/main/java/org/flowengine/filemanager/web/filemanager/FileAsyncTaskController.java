@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 20260417-异步任务 Controller
+ * Controller
  * 简化实现：移除对FeAsyncDeleteService的直接依赖
  * 对应oa-jees…系统：FileManagerDeleteController
  */
@@ -31,7 +31,6 @@ public class FileAsyncTaskController {
     }
 
     /**
-     * 20260417-异步删除文件或文件夹到回收站
      * 适用于大量文件，立即返回任务ID，前端可轮询查询进度
      */
     @PostMapping("/delete")
@@ -66,7 +65,6 @@ public class FileAsyncTaskController {
     }
 
     /**
-     * 20260417-查询异步删除任务进度
      */
     @GetMapping("/progress")
     public R<Map<String, Object>> getProgress(@RequestParam String taskId) {
@@ -91,7 +89,6 @@ public class FileAsyncTaskController {
     }
 
     /**
-     * 20260417-取消异步删除任务
      */
     @PostMapping("/cancel")
     public R<Boolean> cancelTask(@RequestParam String taskId) {
@@ -113,7 +110,6 @@ public class FileAsyncTaskController {
     }
 
     /**
-     * 20260417-获取用户的所有删除任务
      */
     @GetMapping("/list")
     public R<List<FeAsyncTaskPO>> listTasks() {

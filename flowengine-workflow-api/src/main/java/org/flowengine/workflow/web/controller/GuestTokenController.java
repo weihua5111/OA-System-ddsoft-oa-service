@@ -16,8 +16,6 @@ import java.util.Map;
  * 访客Token控制器 *
  * API前缀: /guest
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

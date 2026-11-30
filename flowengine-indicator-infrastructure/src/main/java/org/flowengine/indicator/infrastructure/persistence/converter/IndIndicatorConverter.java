@@ -13,7 +13,6 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 指标字典 PO ↔ 领域模型。SQL 敏感词换名列在此映射回契约字段：
  * precisionVal→precision、indLevel→level。boards/tech/semantics 三个 JSON 文本字段
  * 用共享 ObjectMapper 解析（线程安全）；calibers/relations 不在主表，由应用层另行装配。

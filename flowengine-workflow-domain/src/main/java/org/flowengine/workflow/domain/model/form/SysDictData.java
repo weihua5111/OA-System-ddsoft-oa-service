@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * 本模型服务于"表单数据源引用系统字典"这一条链路：步骤表单数据源 sourceType = 3 时
  * 需要按 dictType 取候选项。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

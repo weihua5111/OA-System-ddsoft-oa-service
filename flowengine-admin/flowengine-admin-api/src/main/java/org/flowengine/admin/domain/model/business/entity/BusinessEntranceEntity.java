@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
  * 业务新建入口配置实体（sys_business_entrance）
  * 承载 add-business-setting.vue 的业务入口配置
  *
- * @author ChenWeihua
  */
 @Data
 public class BusinessEntranceEntity {

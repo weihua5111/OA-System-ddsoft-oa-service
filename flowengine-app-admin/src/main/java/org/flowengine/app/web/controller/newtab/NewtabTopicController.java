@@ -20,7 +20,6 @@ import java.util.List;
 /**
  * 新标签页专题管理
  *
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "新标签页专题管理", description = "专题管理：创建、更新、删除、查询")

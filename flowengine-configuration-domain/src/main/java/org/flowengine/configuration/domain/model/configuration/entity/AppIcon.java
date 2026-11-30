@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-应用图标实体
+ * 应用图标实体
  * 迁移自 jeespring-framework AppIcon
  */
 @Data

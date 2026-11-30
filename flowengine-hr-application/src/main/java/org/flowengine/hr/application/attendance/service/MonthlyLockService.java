@@ -2,7 +2,7 @@ package org.flowengine.hr.application.attendance.service;
 
 /**
  * 月报锁定服务（B1-T5，前端 attendance-effects.ts lockMonthly/unlockMonthly 同语义，TC-ATT-10）。
- * 20261117-chenweihua：锁定/解锁幂等短路；locked/lockedBy/lockedTime 三字段成组维护；
+ * 锁定/解锁幂等短路；locked/lockedBy/lockedTime 三字段成组维护；
  * 锁定后该人该月日汇总重算/月报刷新/单据生效一律拒绝（门禁在聚合/联动服务内把关）。
  * hr:att:lock 权限 Controller 复核。
  *

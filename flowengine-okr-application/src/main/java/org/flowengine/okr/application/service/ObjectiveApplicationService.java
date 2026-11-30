@@ -39,7 +39,7 @@ import java.util.Set;
 /**
  * 目标应用服务（方案 §4 M2，8 项：对齐树、权重校验、唯一 owner、数量建议、放弃必填原因）。
  *
- * <p>20261010-chenweihua：只注入 Repository 端口（规范 §5.4）。
+ * <p>：只注入 Repository 端口（规范 §5.4）。
  * 目标进度不单独落库维护，而是<b>由下属 KR 的进度推算后回显</b>——
  * 落库就得在每次打卡、每次增删 KR 时同步，漏一处就出现「O 的进度与 KR 对不上」的幽灵数据。
  */
@@ -52,7 +52,7 @@ public class ObjectiveApplicationService {
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrCycleRepository cycleRepository;
     /**
-     * 20261107-chenweihua：协作人与回复都挂在目标上，但都不属于目标表本身，
+     * 协作人与回复都挂在目标上，但都不属于目标表本身，
      * 因此在应用层组合维护（目标删除时级联软删），不把两张关联表塞进目标仓储。
      */
     private final FeOkrObjectiveCollaboratorRepository collaboratorRepository;
@@ -111,7 +111,7 @@ public class ObjectiveApplicationService {
         if (objective.getProgress() == null) {
             objective.setProgress(0);
         }
-        // 20261110-chenweihua（需求 8）：可见性档位。作者没选就是默认档 dept_sub，
+        // 8）：可见性档位。作者没选就是默认档 dept_sub，
         // 与既有「本部门及下级」的数据权限口径同形，新建目标的默认可见人群不因加这列而变。
         // 例外：旧客户端只传 is_public=1（加档位之前的「公开墙」开关），这里翻成 public_wall，
         // 否则反推会把 is_public 置 0，等于把这条目标从公开墙上摘下来——那是改坏既有功能。
@@ -119,7 +119,7 @@ public class ObjectiveApplicationService {
                 ? assertVisibility(objective.getVisibility())
                 : isPublic(objective) ? ObjectiveVisibilityEnum.PUBLIC_WALL : ObjectiveVisibilityEnum.DEFAULT);
         Long id = objectiveRepository.insert(objective);
-        // 20261107-chenweihua：协作人是目标的附属关系，必须与目标在同一事务内落库；
+        // 协作人是目标的附属关系，必须与目标在同一事务内落库；
         // null 视为「未传、不设置」，空数组由前端显式提交以清空。
         if (objective.getCollaboratorIds() != null) {
             collaboratorRepository.replace(id, objective.getCollaboratorIds());
@@ -131,7 +131,7 @@ public class ObjectiveApplicationService {
 
     /**
      * 更新目标。
-     * 20261010-chenweihua：放弃态是终态，不允许再改回进行中；归档周期整体只读。
+     * 放弃态是终态，不允许再改回进行中；归档周期整体只读。
      */
     @Transactional(rollbackFor = Exception.class)
     public void update(FeOkrObjective objective) {
@@ -159,7 +159,7 @@ public class ObjectiveApplicationService {
         exist.setObjectiveType(objective.getObjectiveType());
         exist.setProjectId(objective.getProjectId());
         exist.setProjectNo(objective.getProjectNo());
-        // 20261110-chenweihua（需求 8）：可见性与 is_public 一起按档位落，
+        // 8）：可见性与 is_public 一起按档位落，
         // null = 旧客户端没带档位字段，此时保持既有档位、is_public 沿用原来的逐字段覆盖语义。
         if (objective.getVisibility() != null) {
             ObjectiveVisibilityEnum requested = assertVisibility(objective.getVisibility());
@@ -174,12 +174,12 @@ public class ObjectiveApplicationService {
         } else {
             exist.setIsPublic(objective.getIsPublic());
         }
-        // 20261107-chenweihua：null = 旧客户端没带该字段，保持既有附件不动；
+        // null = 旧客户端没带该字段，保持既有附件不动；
         // 空串或 "[]" 才是用户把附件全部删掉的显式清空。
         if (objective.getAttachJson() != null) {
             exist.setAttachJson(objective.getAttachJson());
         }
-        // 20261107-chenweihua：参与人/抄送人与附件同一覆盖语义——null 表示未传，
+        // 参与人/抄送人与附件同一覆盖语义——null 表示未传，
         // "[]" 表示用户清空名单；直接置 null 会把编辑标题这类无关操作顺手清空名单。
         if (objective.getParticipantJson() != null) {
             exist.setParticipantJson(objective.getParticipantJson());
@@ -189,7 +189,7 @@ public class ObjectiveApplicationService {
         }
         exist.setSortOrder(objective.getSortOrder());
         objectiveRepository.update(exist);
-        // 20261107-chenweihua：协作人全量覆盖（编辑弹框总是提交完整名单）；
+        // 协作人全量覆盖（编辑弹框总是提交完整名单）；
         // null 表示旧客户端未带该字段，保持既有协作人不动，避免「改标题顺手清空协作人」。
         if (objective.getCollaboratorIds() != null) {
             collaboratorRepository.replace(exist.getId(), objective.getCollaboratorIds());
@@ -201,7 +201,7 @@ public class ObjectiveApplicationService {
     /**
      * 修改目标可见性（需求 8：「后面也可以修改可见性」）。
      *
-     * <p>20261110-chenweihua：<b>为什么单独开一个端点，而不是让前端把整条目标再 update 一遍</b>——
+     * <p>：<b>为什么单独开一个端点，而不是让前端把整条目标再 update 一遍</b>——
      * 详情页上改档位是一个「只动这一项」的小动作。走整表 update 需要前端把标题、负责人、
      * 权重、附件、协作人全部原样回传，少传一个字段就被覆盖成空；而权限校验也会连带
      * 变成「能不能改标题」那一套。单端点只校验档位本身，改动面与回滚面都最小。
@@ -255,7 +255,7 @@ public class ObjectiveApplicationService {
     /**
      * 查目标详情，越权访问抛异常（方案 §4 M10 数据权限）。
      *
-     * <p>20261010-chenweihua：<b>这里必须抛异常而不是返回 null</b>。
+     * <p>：<b>这里必须抛异常而不是返回 null</b>。
      * 返回 null 会让调用方把「无权看」当成「不存在」，继续往下走变成空指针，
      * 把一个权限问题伪装成数据问题——排查成本天差地别。
      * 实际可读性按「部门命中 或 本人负责」判定：OKR 里本人负责的目标
@@ -267,7 +267,7 @@ public class ObjectiveApplicationService {
         // 公开墙的目标对全公司可见，这是方案 §4 M10 明确要求的例外。
         // 这里的判定必须与 listByCycle / page 完全一致：若列表放行、详情拦截，
         // 用户会看到一条点进去就报错的目标，且报错理由是「无权」——比看不到更令人困惑。
-        // 20261110-chenweihua（需求 8）：口径收进 readableBy，三条读路径共用同一个谓词。
+        // 8）：口径收进 readableBy，三条读路径共用同一个谓词。
         boolean collaborator = scope.userId() != null
                 && collaboratorRepository.exists(exist.getId(), scope.userId());
         if (!readableBy(exist, scope, collaborator, new HashMap<>())) {
@@ -281,7 +281,7 @@ public class ObjectiveApplicationService {
     /**
      * 单个目标在当前登录人可见范围内吗——{@link #detail} 那道拦截的谓词版，只给布尔、不抛异常。
      *
-     * <p>20261110-chenweihua：计划层（{@code PlanApplicationService}）按 KR 反查「所属目标可不可见」
+     * <p>：计划层（{@code PlanApplicationService}）按 KR 反查「所属目标可不可见」
      * 时需要这个答案。六档可见性只应有一处实现，所以这里只是把已有的私有谓词 {@code readableBy}
      * 开一个只读入口，而不是在别的服务里再抄一份判定。
      *
@@ -300,7 +300,7 @@ public class ObjectiveApplicationService {
     /**
      * 批量版可读判定：返回入参目标中当前用户可读的那部分 id。
      *
-     * <p>20261110-chenweihua（审计 C5）：打卡列表/统计侧要复用六档可见性，但逐条走
+     * <p> C5）：打卡列表/统计侧要复用六档可见性，但逐条走
      * {@link #readable} 会把「我是不是协作人」查 N 遍、部门子树递归也算 N 遍。
      * 这里把两次共享取数提出来（协作人名单一次 IN、部门子树一份缓存），判据本身
      * 仍是同一个 {@link #readableBy}，不存在两套口径漂移。
@@ -330,9 +330,9 @@ public class ObjectiveApplicationService {
 
     /**
      * 查对齐树（某周期全量目标，按父子装配）。
-     * 20261010-chenweihua：一次取回整个周期再在内存装配，避免逐层查库的 N+1。
+     * 一次取回整个周期再在内存装配，避免逐层查库的 N+1。
      *
-     * <p>20261010-chenweihua（M10 接线）：取回后<b>在内存里按可见范围过滤</b>，
+     * <p> 接线）：取回后<b>在内存里按可见范围过滤</b>，
      * 而不是把范围下推到 SQL —— 对齐树必须保持父子完整，把子节点过滤掉会
      * 留下指向不可见父节点的悬空节点；先取全树再滤，可保证滤完的结构仍然是树。
      *
@@ -345,7 +345,7 @@ public class ObjectiveApplicationService {
         }
         List<FeOkrObjective> all = objectiveRepository.selectByCycleId(cycleId);
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
-        // 20261107-chenweihua：可见性判定只认「当前用户是否在该目标的协作人名单里」，
+        // 可见性判定只认「当前用户是否在该目标的协作人名单里」，
         // 不能用「该目标有没有协作人」——后者会让所有带协作人的目标对全公司可见。
         // 展示用的协作人名单另用一次批量查询回填，避免逐条查询的 N+1。
         Set<Long> myCollaboratorObjectiveIds = new HashSet<>(
@@ -354,7 +354,7 @@ public class ObjectiveApplicationService {
                 all.stream().map(FeOkrObjective::getId).toList());
         // 公开墙上的目标（is_public='1'）对全公司可见，这是方案 §4 M10 明确要求的例外，
         // 因此不能简单按部门一刀切——否则公开墙就永远看不到别的部门的目标。
-        // 20261110-chenweihua（需求 8）：换成与 detail 同一个谓词，一个周期里
+        // 8）：换成与 detail 同一个谓词，一个周期里
         // 按 distinct 归属部门缓存部门子树，避免逐行递归查库（同周期通常只有几个部门）。
         Map<Long, List<Long>> subtreeCache = new HashMap<>();
         return all.stream()
@@ -366,7 +366,7 @@ public class ObjectiveApplicationService {
     /**
      * 分页查目标（按当前登录人的数据范围收窄）。
      *
-     * <p>20261010-chenweihua（M10 接线）：<b>三处同时下手，缺一不可</b>——
+     * <p> 接线）：<b>三处同时下手，缺一不可</b>——
      * <ol>
      *   <li>未登录 / 账号无部门时直接返回空页，不能把空集合丢给 SQL；
      *       空 {@code IN ()} 会被 MyBatis-Plus 忽略，等于取消过滤、全公司可见；</li>
@@ -375,7 +375,7 @@ public class ObjectiveApplicationService {
      *       「不传 = 看我能看的全部」，不是「不传 = 看全部」。</li>
      * </ol>
      *
-     * <p>20261110-chenweihua（需求 8）：<b>可见性档位的判定放在内存里，与 detail / listByCycle
+     * <p> 8）：<b>可见性档位的判定放在内存里，与 detail / listByCycle
      * 共用 {@link #readableBy}，没有下推 SQL</b>。三条读路径口径一致是分页能不能信的前提；
      * 下推之后 total 由「部门条件」算、行数由「部门条件 ∪ 可见性条件」筛，
      * 前端会看到自相矛盾的分页条，而且列表放行、详情拦截是最糟的体验。
@@ -388,7 +388,7 @@ public class ObjectiveApplicationService {
             // 明确「查不到」而不是「不过滤」——这两者在 SQL 层只差一个 if，风险却相反
             return PageResult.empty(pageNum, pageSize);
         }
-        // 20261107-chenweihua：SELF 档位不再把 ownerId 强制成当前用户后直接下推 SQL，
+        // SELF 档位不再把 ownerId 强制成当前用户后直接下推 SQL，
         // 否则「我协作的目标」会被 owner_id 条件整条排除。改为传 scopeUserId，
         // 由仓储构造 (owner_id = 我 OR id IN 我的协作目标) 的嵌套 OR 组。
         Long scopeUserId = null;
@@ -399,7 +399,7 @@ public class ObjectiveApplicationService {
             myCollaboratorObjectiveIds = collaboratorRepository.selectObjectiveIdsByUserId(scope.userId());
         }
         if (scope.scope() == OkrDataScopeEnum.DEPT && cycleId != null) {
-            // 20261110-chenweihua（需求 8）：DEPT 档位且带了周期 → 一律走内存统一谓词。
+            // 8）：DEPT 档位且带了周期 → 一律走内存统一谓词。
             // 原先按「有没有传 deptId」分成 SQL 直查与内存过滤两条路，而这两条路的
             // 可见性口径不可能一致：SQL 直查那条既拦不住 private/specified 的收窄，
             // 也拿不到跨部门的共享放大，total 还会与行数对不上。
@@ -424,7 +424,7 @@ public class ObjectiveApplicationService {
 
     /**
      * 批量回填协作人名单（仅内存字段），列表渲染不再逐条查询。
-     * 20261107-chenweihua：分页 rows 通常几十条，一次 IN 查询即可。
+     * 分页 rows 通常几十条，一次 IN 查询即可。
      */
     private void fillCollaborators(List<FeOkrObjective> rows) {
         if (rows == null || rows.isEmpty()) {
@@ -440,11 +440,11 @@ public class ObjectiveApplicationService {
     /**
      * 按统一可读性谓词在内存里分页（DEPT 档位 + 带周期时的默认路径）。
      *
-     * <p>20261010-chenweihua：为什么不下推成 SQL 的 {@code IN (多个部门)}：分页总数（total）
+     * <p>：为什么不下推成 SQL 的 {@code IN (多个部门)}：分页总数（total）
      * 必须与过滤后的结果集一致，而 selectPage 的 total 是按未过滤条件算的，两者会对不上，
      * 前端会看到「共 50 条但只有 3 行」。宁可多取一次内存分页，也不要一个自相矛盾的分页条。
      *
-     * <p>20261110-chenweihua（需求 8）：可见性同理，而且更要命——它是一条 OR 上去的叠加条件
+     * <p> 8）：可见性同理，而且更要命——它是一条 OR 上去的叠加条件
      * （跨部门的共享）外加一条会盖掉部门放行的收窄条件，下推 SQL 就等于把 {@link #readableBy}
      * 复制一遍到 Wrapper 里，两份判定必然漂移。
      */
@@ -498,7 +498,7 @@ public class ObjectiveApplicationService {
 
     /**
      * 校验入参档位，未知码直接拒绝。
-     * 20261110-chenweihua：写入侧必须严（拼错的码落库后会变成「未声明」，
+     * 写入侧必须严（拼错的码落库后会变成「未声明」，
      * 悄悄按既有口径放行，作者以为设成了「仅自己」）；读取侧必须宽（见 {@link #readableBy}）。
      */
     private ObjectiveVisibilityEnum assertVisibility(String code) {
@@ -512,7 +512,7 @@ public class ObjectiveApplicationService {
     /**
      * 按档位落可见性，并同步 is_public。
      *
-     * <p>20261110-chenweihua：<b>is_public 由档位反推，不留两个真源</b>。
+     * <p>：<b>is_public 由档位反推，不留两个真源</b>。
      * 之前公开墙只有 is_public 一列，加上档位后若两者各写各的，就会出现
      * 「档位是 company、is_public 却是 1」——公开墙列表按 is_public 取数、
      * 详情页按档位显示文案，同一条目标在两处说法不一。
@@ -538,7 +538,7 @@ public class ObjectiveApplicationService {
     /**
      * 目标可读性<b>统一谓词</b>：M10 数据权限 ∪ 需求 8 可见性档位。
      *
-     * <p>20261110-chenweihua：<b>detail / listByCycle / page 三条读路径必须都走这里</b>。
+     * <p>：<b>detail / listByCycle / page 三条读路径必须都走这里</b>。
      * 三条路径各写一遍条件是数据权限最常见的失效方式——改了一处忘两处时，
      * 表现为「列表里能看见、点进去报无权」，比看不见更让人困惑（既有注释也这么警告过）。
      *
@@ -625,7 +625,7 @@ public class ObjectiveApplicationService {
             throw new ServiceException("该目标下还有 " + children.size() + " 条关键结果，请先处理后再删除");
         }
         objectiveRepository.deleteById(id);
-        // 20261107-chenweihua：目标删除时级联软删两张附属表，避免留下指向已删目标的孤儿协作人/回复
+        // 目标删除时级联软删两张附属表，避免留下指向已删目标的孤儿协作人/回复
         collaboratorRepository.replace(id, List.of());
         replyRepository.deleteByObjectiveId(id);
         changeRecorder.recordDelete(OkrChangeRecorder.TYPE_OBJECTIVE, id, exist.getCycleId(), exist, null);
@@ -634,7 +634,7 @@ public class ObjectiveApplicationService {
     /**
      * 修改对齐（换父目标）。
      *
-     * <p>20261106-chenweihua：对齐树的「解除对齐 / 改对齐」原先<b>没有任何落库入口</b>——
+     * <p>：对齐树的「解除对齐 / 改对齐」原先<b>没有任何落库入口</b>——
      * {@link #update} 逐字段覆盖时刻意没带 parentId（前端传了也不生效），
      * 于是页面上的「解除对齐」按钮点完只弹一句成功，树在下次刷新后原样回来。
      * 补这个入口而不是把 update 改成顺带写 parentId，理由有两条：
@@ -701,7 +701,7 @@ public class ObjectiveApplicationService {
     /**
      * 被移动节点的整棵子树重算 level。
      *
-     * <p>20261106-chenweihua：用「当前层 + 直接子节点」的 BFS 而不是递归 CTE——
+     * <p>：用「当前层 + 直接子节点」的 BFS 而不是递归 CTE——
      * OKR 的对齐树实际深度不超过 4 层，而每层的直接子节点走 {@code selectByParentId}
      * 命中 (parent_id, del_flag) 索引，比一次性把整周期载入内存再装配更省。
      * 每个被改动的节点单独留痕：变更页要能回答「这条子目标为什么从第 3 层变成第 4 层」。
@@ -727,7 +727,7 @@ public class ObjectiveApplicationService {
     /**
      * 断言 candidate 不是 target 的后代（含 target 自身），否则换父会成环。
      *
-     * <p>20261106-chenweihua：判据取「candidate 的祖先链里有没有 target」，
+     * <p>：判据取「candidate 的祖先链里有没有 target」，
      * 但沿祖先链往上要走 parent_id 的逐条查询且无法防住脏数据里已有的环，
      * 因此改为自 target 向下做一次带 visited 的 BFS：向下扫一遍既是后代集合，
      * 也天然对已存在的环免疫（visited 命中即停）。
@@ -759,7 +759,7 @@ public class ObjectiveApplicationService {
 
     /**
      * 数量建议（方案 §4 M2：数量建议，软约束）。
-     * 20261010-chenweihua：返回 Optional 而非抛异常——建议是提示不是门禁，
+     * 返回 Optional 而非抛异常——建议是提示不是门禁，
      * 抛异常会让用户无法保存一个「不合理但确实需要」的目标。
      *
      * @param cycleId 周期
@@ -785,7 +785,7 @@ public class ObjectiveApplicationService {
 
     /**
      * 按下属 KR 推算目标进度（纯展示，不落库）。
-     * 20261010-chenweihua：用 KR 权重加权平均。KR 全部无有效三值时返回 0 而非抛错——
+     * 用 KR 权重加权平均。KR 全部无有效三值时返回 0 而非抛错——
      * 新建目标还没填 KR 数值是最常见的状态，此时整个目标列表不该因此报错。
      *
      * @param objectiveId 目标主键
@@ -796,7 +796,7 @@ public class ObjectiveApplicationService {
     }
 
     /**
-     * 目标进度口径的<b>本体</b>：按 KR 权重加权求平均（20261110-chenweihua 从
+     * 目标进度口径的<b>本体</b>：按 KR 权重加权求平均（ 从
      * {@link #calcProgress(Long)} 原样抽出，取数与算法分离，算法只留一份）。
      *
      * <p><b>为什么单独抽出这个方法</b>：「目标进度 = 其下 KR 按权重加权」这条口径同时被
@@ -841,7 +841,7 @@ public class ObjectiveApplicationService {
 
     /**
      * 校验同级权重合计不超过 100。
-     * 20261010-chenweihua：不校验则权重形同虚设——各目标权重随意填时，
+     * 不校验则权重形同虚设——各目标权重随意填时，
      * 加权汇总会系统性偏移，且偏差随目标数增长而放大。
      *
      * @param cycleId  周期

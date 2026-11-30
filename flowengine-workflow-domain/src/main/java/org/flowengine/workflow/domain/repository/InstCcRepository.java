@@ -8,15 +8,13 @@ import java.util.List;
 /**
  * 流程实例抄送仓储接口（domain 端口）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 InstCcApplicationService 对 infrastructure
+ * <p> 第 6 批新增：把 InstCcApplicationService 对 infrastructure
  * InstCCMapper/InstCCPO 的依赖收敛为领域语义，出参统一复用领域模型 {@link InstCc}。
  * 只放当前真正被调用的方法（绞杀者模式），后续调用点迁移时按需追加到接口末尾。
  *
  * <p>删除可见性（{@code del_flag = 0 OR del_flag IS NULL}）、
  * BaseMapper 的 id 生成/逻辑删除语义全部由 infrastructure 侧适配器决定，端口不再重复表达。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface InstCcRepository {
 
@@ -156,7 +154,7 @@ public interface InstCcRepository {
     /**
      * 统计某用户作为抄送接收人的有效记录数（仅未删除），供门户抄送角标使用。
      * <p>
-     * 20261014-A0-2 第 6 批追加：WorkflowBadgeApplicationService 原直连
+     * 2 第 6 批追加：WorkflowBadgeApplicationService 原直连
      * {@code InstCCMapper.countCcToUserActive}，收敛到本端口，SQL 口径原样转发。
      *
      * @param userId 被抄送人ID
@@ -164,7 +162,7 @@ public interface InstCcRepository {
      */
     long countCcToUserActive(String userId);
 
-    // ==================== 20261015-P1-7b：前端任务兼容接口下沉 ====================
+    // ==================== ：前端任务兼容接口下沉 ====================
     // WorkflowTaskFrontendCompatController 的 /task/counts 原直连 InstCCMapper 的 4 个计数。
     // 四个口径两两配对：status NOT IN (3,9,99)（含挂起）与 status = 1（精确进行中），
     // cc_to_user_id（抄送我的）与 cc_form_user_id（我抄送的）。SQL 逐字转发，不改口径。

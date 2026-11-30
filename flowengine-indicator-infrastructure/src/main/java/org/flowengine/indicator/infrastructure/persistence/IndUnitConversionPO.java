@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.math.BigDecimal;
 
 /**
- * 20261115-chenweihua
  * 单位换算持久化对象（ind_unit_conversion）。from/to 是 SQL 敏感词，列名 from_unit/to_unit。
  */
 @Data

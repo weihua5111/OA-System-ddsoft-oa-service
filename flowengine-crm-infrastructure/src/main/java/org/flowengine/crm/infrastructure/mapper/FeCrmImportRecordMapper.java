@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmImportRecordPO;
 
 /**
- * 20261026-chenweihua
  * CRM 导入记录 Mapper。
  *
  * <p>零 XML、零裸 SQL：全部查询由基础设施侧的仓储实现用条件构造器拼装，

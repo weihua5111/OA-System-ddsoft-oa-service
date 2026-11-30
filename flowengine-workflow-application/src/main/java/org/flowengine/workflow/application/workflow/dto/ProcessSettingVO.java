@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 流程设置VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

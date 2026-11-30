@@ -9,8 +9,6 @@ import java.util.List;
  * 紧急程度枚举
  * 用于流程实例的紧急程度管理
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Getter
 public enum WorkflowUrgencyLevelEnum {

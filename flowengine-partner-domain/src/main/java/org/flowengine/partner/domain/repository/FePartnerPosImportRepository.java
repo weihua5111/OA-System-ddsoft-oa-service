@@ -8,7 +8,7 @@ import java.util.Collection;
 
 /**
  * POS 导入记录仓储端口（契约 04 卷通用资源 posImport / 附录 A.54，owner 档）。
- * 20261116-chenweihua：owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
+ * owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
  */
 public interface FePartnerPosImportRepository {
 

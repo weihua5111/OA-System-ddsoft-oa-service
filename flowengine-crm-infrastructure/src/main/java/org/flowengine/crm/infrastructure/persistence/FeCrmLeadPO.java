@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 销售线索持久化对象（fe_crm_lead）。
  * 规范 §1.1：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  */
@@ -39,7 +38,7 @@ public class FeCrmLeadPO {
 
     private String contactEmail;
 
-    /** 20261102-chenweihua（BP-12）：尊称 / 角色 / 部门职务 / 固定电话 / 传真 / 微信 / QQ */
+    /** 尊称 / 角色 / 部门职务 / 固定电话 / 传真 / 微信 / QQ */
     private String honorific;
 
     private String role;

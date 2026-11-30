@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_channel_node 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：children 为应用层组装的展示结构，不落库。
+ * children 为应用层组装的展示结构，不落库。
  */
 @Data
 @Accessors(chain = true)

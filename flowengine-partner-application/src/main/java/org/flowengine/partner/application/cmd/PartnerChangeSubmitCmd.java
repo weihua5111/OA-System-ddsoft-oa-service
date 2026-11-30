@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 变更提交入参（契约 05 卷 §5.9 POST /partner/change，真源 demo/change.ts ChangeInput）。
- * 20261116-chenweihua：partnerId/type/category/title/reason/impact/submitter 必填（type/impact 按附录枚举校验，比 demo 严）；
+ * partnerId/type/category/title/reason/impact/submitter 必填（type/impact 按附录枚举校验，比 demo 严）；
  * fieldName/oldValue/newValue 可空（trim 后空串归 null）。缺省 status=pending、编号后端生成、提交日期当日。
  */
 @Data

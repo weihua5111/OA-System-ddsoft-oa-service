@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 联合商机快照新增/修改入参（契约 05 卷 §5.1 桥接 jointOpp / 附录 A.48，owner 档）。
- * 20261116-chenweihua：owner 为业务负责人文本（缺省空串）；crmOpp 缺省空串；
+ * owner 为业务负责人文本（缺省空串）；crmOpp 缺省空串；
  * amount 缺省 0（万元）；stage 仅 lead/proposal/negotiation/won/lost，缺省 lead。
  */
 @Data

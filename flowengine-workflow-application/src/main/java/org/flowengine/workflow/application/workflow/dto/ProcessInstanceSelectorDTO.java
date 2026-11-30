@@ -10,8 +10,6 @@ import lombok.NoArgsConstructor;
  * 流程实例选择器数据查询DTO
  * 用于获取实例选择器数据（下拉选择流程实例）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

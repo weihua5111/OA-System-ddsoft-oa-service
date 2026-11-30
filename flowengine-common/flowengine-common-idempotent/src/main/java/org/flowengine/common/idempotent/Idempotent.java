@@ -13,7 +13,6 @@ import java.lang.annotation.*;
  * {@code public Result<Void> submit(Long userId, Long formId) { ... }}
  * </pre>
  *
- * @author 陈伟华
  */
 @Inherited
 @Target(ElementType.METHOD)

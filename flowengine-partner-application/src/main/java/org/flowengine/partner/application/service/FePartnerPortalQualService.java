@@ -7,7 +7,7 @@ import org.flowengine.partner.domain.entity.FePartnerPortalQual;
 
 /**
  * 门户资质应用服务（契约 05 卷 §5.6 专项族 portal）。
- * 20261116-chenweihua：list 读面（PvPortalQuals.vue 消费）+ create 提交 + resubmit 驳回重提。
+ * list 读面（PvPortalQuals.vue 消费）+ create 提交 + resubmit 驳回重提。
  */
 public interface FePartnerPortalQualService {
 

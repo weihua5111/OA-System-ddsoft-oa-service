@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260329-陈伟华-弹窗实体
+ * 弹窗实体
  * 迁移自 jeespring-framework/bouncingFrame/BouncingFrame.java
  */
 @Data

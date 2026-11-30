@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 工时接口（20261127-chenweihua，契约 05 §11）
+ * 工时接口（，契约 05 §11）
  */
 @Slf4j
 @RequiredArgsConstructor

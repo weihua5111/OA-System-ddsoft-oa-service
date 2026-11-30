@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * POS 导入记录应用服务实现（契约 04 卷 §4.4 / 附录 A.54，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；import 动作真解析 CSV（表头 sku,date,qty,amount），
+ * 只注入 Repository 端口；import 动作真解析 CSV（表头 sku,date,qty,amount），
  * 逐行校验（列数 / SKU 非空 / 日期 yyyy-MM-dd / 数量非负整数 / 金额非负数），
  * 错误行按物理行号返回（表头为第 1 行，每行取首个错误原因）。
  *

@@ -43,7 +43,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 评论应用服务测试（Task 8）。
- * 20261126-chenweihua：纯 Mockito 单测，mock 全部仓储端口与 UserService/NoticeSender，不触库不触容器。
+ * 纯 Mockito 单测，mock 全部仓储端口与 UserService/NoticeSender，不触库不触容器。
  * 需求说明四类钉死：closed 禁评抛 / 自评论不发通知 verify never / replyToId 不存在抛 /
  * answer 目标所属问题 closed 也禁评 / deleteComment 陌生人抛；
  * pageComments 批量 authorName + replyTo 姓名各一次批量查询（禁 N+1），pageSize 上限 100。

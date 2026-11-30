@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 配额上限调整入参（契约 04 卷 §4.6.6 POST /partner/quota/adjust）。
- * 20261116-chenweihua：新上限不能为负、不能低于已占用；写 change_log adjust 留痕。
+ * 新上限不能为负、不能低于已占用；写 change_log adjust 留痕。
  */
 @Data
 public class PartnerQuotaAdjustCmd implements Serializable {

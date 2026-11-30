@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 商机里程碑状态（契约 05 卷 §5.2 / 附录 A.100.9，opportunity.ts Milestone）。
- * 20261116-chenweihua：pending / done 两值；
+ * pending / done 两值；
  * 与 02 卷交付里程碑 PartnerMilestoneStatusEnum（pending/doing/done/delayed）是两套形状，不复用。
  */
 @Getter

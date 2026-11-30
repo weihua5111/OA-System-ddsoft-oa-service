@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接简化门店状态（契约 03 卷 partner_store_open_status，附录 A.47 Store.status）。
- * 20261116-chenweihua：桥接 store 与专项 terminalStore 是两套形状，状态词汇不同
+ * 桥接 store 与专项 terminalStore 是两套形状，状态词汇不同
  * （open vs active），分枚举收敛避免混用。
  */
 @Getter

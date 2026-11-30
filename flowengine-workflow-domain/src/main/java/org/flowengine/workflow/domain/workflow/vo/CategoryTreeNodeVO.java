@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 分类树节点VO - 用于前端树形组件
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public record CategoryTreeNodeVO(
     /** 节点ID */

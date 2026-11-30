@@ -8,8 +8,6 @@ import java.time.LocalDateTime;
 /**
  * 角色读取模型
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Data
 @Accessors(chain = true)

@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 
 /**
- * 20260706-陈伟华-表单字段视图对象
+ * 表单字段视图对象
  * <p>
  * 用于在 {@code /admin/formDesign/getFormFields} 接口中向前端返回表单设计器里定义的所有字段。
  * 该 VO 字段命名与前端 {@code FormManagementPanel.vue} 中
@@ -13,7 +13,6 @@ import java.io.Serializable;
  * 以便前端无需再二次包装即可直接渲染"组件属性设置"表格。
  * </p>
  *
- * @author 陈伟华
  */
 @Schema(description = "表单字段")
 public class FormFieldVO implements Serializable {

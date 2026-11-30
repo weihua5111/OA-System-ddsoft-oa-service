@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 流程实例步骤领域模型（对应 fe_wf_inst_step 表，全字段）。
  *
- * <p>20261014-A0-2 第 6 批新增：ProcessMonitorDataService.getTimeline 与
+ * <p> 第 6 批新增：ProcessMonitorDataService.getTimeline 与
  * ProcessMonitorApplicationService.getInstStepDealInfo 从直连 infrastructure
  * InstStepMapper/InstStepPO 改为走 {@code InstStepQueryRepository} 端口后，PO 不再出 infrastructure。
  *
@@ -26,8 +26,6 @@ import java.time.LocalDateTime;
  * <p>与 {@link InstStepBrief}（当前待办摘要三字段）、{@link InstStepDetail}（时间线展示子集）
  * 的关系：本类是全字段版本，用于需要把整行原样交给前端的场景。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

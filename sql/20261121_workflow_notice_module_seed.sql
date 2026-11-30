@@ -1,4 +1,4 @@
--- 20261121-chenweihua：流程待办/抄送通知接入内部消息中心（fe_oa_notice）的功能编码种子。
+-- 流程待办/抄送通知接入内部消息中心（fe_oa_notice）的功能编码种子。
 -- 背景：通知页(/notification/notification)与铃铛列表按 fe_oa_notice.function_code
 -- join fe_oa_notice_module 取功能名作为条目标签；流程待办/抄送落库时 function_code
 -- 分别为 201/204（见 ImWorkflowNoticeBridgeService），原表只有 01/02/9999 模块行，

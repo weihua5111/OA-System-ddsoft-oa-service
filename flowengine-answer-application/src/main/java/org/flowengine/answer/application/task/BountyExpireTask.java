@@ -16,11 +16,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261126-悬赏到期退还定时任务（Task 9，仿 FeShareCleanupTask 形态）。
+ * 9，仿 FeShareCleanupTask 形态）。
  * 每小时扫描到期未结算悬赏（bounty_status='active' AND bounty_deadline &lt; now），
  * 幂等退还提问者冻结积分。
  *
- * <p>20261127-裁决C：任务方法本身不开大事务（批处理隔离）——每题的认领+退还收进
+ * <p>：任务方法本身不开大事务（批处理隔离）——每题的认领+退还收进
  * {@link BountyApplicationService#refundOne} 的独立事务：认领 UPDATE 与 refundReward
  * 同生共死，退还失败认领随事务回滚（悬赏回到 active），下轮重扫自然重试，
  * 消除「认领成功但退还失败→冻结滞留」窗口。refundOne 必须经 Spring 代理注入调用，
@@ -46,7 +46,7 @@ public class BountyExpireTask {
     }
 
     /**
-     * 20261126-每小时执行：到期未采纳悬赏退还提问者。
+     * 到期未采纳悬赏退还提问者。
      * public 供单测直调（不起调度器）。
      */
     @Scheduled(fixedDelay = 3600000)

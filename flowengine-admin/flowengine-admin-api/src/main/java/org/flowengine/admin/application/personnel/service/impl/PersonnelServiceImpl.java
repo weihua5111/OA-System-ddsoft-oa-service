@@ -23,7 +23,6 @@ import java.util.stream.Collectors;
 /**
  * 人员管理 Service 实现（增强版）
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -799,7 +798,7 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     /**
      * 生成工资单编号
-     * 
+     *
      * @return 工资单编号
      */
     private String generateWageNo() {
@@ -808,7 +807,7 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     /**
      * 生成合同编号
-     * 
+     *
      * @return 合同编号
      */
     private String generateContractNo() {
@@ -824,7 +823,7 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     /**
      * 计算工资明细
-     * 
+     *
      * @param item 工资明细项
      */
     private void calculateWageItem(WageItemPO item) {
@@ -856,7 +855,7 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     /**
      * 非空值处理
-     * 
+     *
      * @param val BigDecimal值
      * @return 非空的BigDecimal值
      */

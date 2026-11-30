@@ -17,16 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260604-100%对齐j系统API路径
  * 文件分享功能Controller
  * 路径改为 /admin/file_share/private (避免与 AdminFileManagerController 冲突)
- * 
+ *
  * j系统API路径（实际路径）：
  * - GET  /admin/file_share/private/getMeShareFile   - 我分享的文件
  * - GET  /admin/file_share/private/getToMeShare    - 分享给我的文件
  * - POST /admin/file_share/private/shareToUser     - 分享给用户
  * - GET  /admin/file_share/private/readShareDir     - 标记已读
- * 
+ *
  * j系统返回结构：
  * - getMeShareFile:  { code: '0', data: { fileDatas: [{ fileManager: {...} }, ...] } }
  * - getToMeShare:    { code: '0', data: { fileDatas: [...], hasUnRead: true/false } }
@@ -45,8 +44,8 @@ public class FileSharePrivateController {
     }
 
     /**
-     * 20260604-100%对齐：我分享的文件
-     * 
+     * 我分享的文件
+     *
      * j系统路径: GET /admin/file_manager/private/getMeShareFile
      * j系统返回: { code: '0', data: { fileDatas: [{ fileManager: {...} }, ...] } }
      */
@@ -57,10 +56,10 @@ public class FileSharePrivateController {
             String userId = LoginHelper.getUserIdStr();
             log.info("[我分享的文件] userId={}", userId);
             
-            // 20260604-100%对齐：调用Service获取数据
+            // 调用Service获取数据
             Map<String, Object> result = authShareService.findMyShareListForOld(userId);
             
-            // 20260604-100%对齐：包装成j系统返回格式 { fileDatas: [...] }
+            // 包装成j系统返回格式 { fileDatas: [...] }
             // 其中每个元素的 fileManager 包含文件详情
             return R.ok(result);
         } catch (Exception e) {
@@ -70,8 +69,8 @@ public class FileSharePrivateController {
     }
 
     /**
-     * 20260604-100%对齐：分享给我的文件
-     * 
+     * 分享给我的文件
+     *
      * j系统路径: GET /admin/file_manager/private/getToMeShare
      * j系统返回: { code: '0', data: { fileDatas: [...], hasUnRead: true/false } }
      */
@@ -82,10 +81,10 @@ public class FileSharePrivateController {
             String userId = LoginHelper.getUserIdStr();
             log.info("[分享给我的文件] userId={}", userId);
             
-            // 20260604-100%对齐：调用Service获取数据
+            // 调用Service获取数据
             Map<String, Object> result = authShareService.findToMeShareListForOld(userId);
             
-            // 20260604-100%对齐：返回 hasUnRead 全局未读状态
+            // 返回 hasUnRead 全局未读状态
             return R.ok(result);
         } catch (Exception e) {
             log.error("[分享给我的文件] 失败", e);
@@ -94,8 +93,8 @@ public class FileSharePrivateController {
     }
 
     /**
-     * 20260604-100%对齐：分享文件给指定用户
-     * 
+     * 分享文件给指定用户
+     *
      * j系统路径: POST /admin/file_manager/private/shareToUser
      * j系统参数: { fileId, users: [id1, id2...], pcAccessUrl: '/file', appAccessUrl: '/FileSystem' }
      * j系统返回: { code: '0', message: '文件分享成功' }
@@ -111,7 +110,7 @@ public class FileSharePrivateController {
                     request.getFileId(), request.getUsers(), request.getPcAccessUrl(), 
                     request.getAppAccessUrl(), userId);
             
-            // 20260604-100%对齐：支持 users 数组参数
+            // 支持 users 数组参数
             Map<String, Object> result = authShareService.shareToUsersForOld(
                     request.getFileId(),
                     request.getUsers(),
@@ -132,11 +131,11 @@ public class FileSharePrivateController {
     }
 
     /**
-     * 20260604-100%对齐：标记分享文件夹已读
-     * 
+     * 标记分享文件夹已读
+     *
      * j系统路径: GET /admin/file_manager/private/readShareDir
      * j系统行为: 进入文件夹时自动调用
-     * 
+     *
      * @param shareId 分享ID
      */
     @Operation(summary = "标记分享已读", description = "标记分享给我的文件夹为已读状态")
@@ -157,7 +156,7 @@ public class FileSharePrivateController {
     }
 
     /**
-     * 20260604-100%对齐：分享给用户请求参数
+     * 分享给用户请求参数
      */
     public static class ShareToUserRequest {
         /** 文件ID */

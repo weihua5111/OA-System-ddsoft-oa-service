@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 用户扩展保存DTO
  *
- * @author ChenWeihua
  */
 public record SysUserExtendSaveDTO(
         Long userId,

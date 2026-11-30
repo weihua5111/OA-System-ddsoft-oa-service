@@ -13,7 +13,7 @@ import javax.sql.DataSource;
 /**
  * 数据库管理模块配置
  *
- * <p>20261013-chenweihua: 本类挂载 {@code @PropertySource} 有两个必要原因，
+ * <p>: 本类挂载 {@code @PropertySource} 有两个必要原因，
  * 不是随手加的装饰：</p>
  * <ol>
  *   <li><b>让 application-database.yml 真正生效</b>。Spring Boot 默认只加载
@@ -44,7 +44,6 @@ import javax.sql.DataSource;
  * 文件里其余键（{@code max-rows}、{@code query-timeout}、{@code read-only.*} 等）
  * 目前无人读取，属「配置先行」，加载它们不产生副作用。</p>
  *
- * @author 陈伟华
  */
 @Configuration
 @MapperScan(value = "org.flowengine.database.mapper", nameGenerator = FullyQualifiedBeanNameGenerator.class)
@@ -54,7 +53,7 @@ import javax.sql.DataSource;
 public class DatabaseConfig {
 
     /**
-     * 20261013-chenweihua: 数据编辑审计专用的 JdbcTemplate。
+     * 数据编辑审计专用的 JdbcTemplate。
      *
      * <p><b>为什么单独定义一个而不是复用默认 JdbcTemplate</b>：
      * 审计写入必须与被操作的业务连接<b>物理隔离</b>。批量更新失败时要整批回滚，

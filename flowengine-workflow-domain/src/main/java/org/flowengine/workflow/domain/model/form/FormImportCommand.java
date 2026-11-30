@@ -5,8 +5,6 @@ import java.io.Serializable;
 /**
  * 表单导入命令（Domain 层）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public record FormImportCommand(
         String name,

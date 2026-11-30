@@ -23,7 +23,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 指标字典仓储实现。过滤口径与演示层 matchIndicator 一致；
  * q 用 LOWER(...) LIKE {0} 预编译参数（仓库既有 apply 模式，值走占位符无注入）。
  * 无 sort 时 DB 分页；有 sort 时带上限取回由应用层内存排序（字典量级小，

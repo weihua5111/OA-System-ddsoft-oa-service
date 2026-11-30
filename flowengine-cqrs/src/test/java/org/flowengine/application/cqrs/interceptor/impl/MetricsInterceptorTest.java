@@ -16,8 +16,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * MetricsInterceptor 单元测试
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-07-25
  */
 @DisplayName("MetricsInterceptor 测试")
 @Tag("dev")

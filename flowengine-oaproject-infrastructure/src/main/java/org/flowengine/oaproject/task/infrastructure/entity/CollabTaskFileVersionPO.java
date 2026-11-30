@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 文件版本持久化实体（collab_task_file_version，B-P3-05）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_file_version")

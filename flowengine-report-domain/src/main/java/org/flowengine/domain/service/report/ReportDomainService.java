@@ -17,8 +17,6 @@ import java.util.Optional;
  * 报表领域服务
  * 处理报表相关的领域逻辑
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Slf4j
 @RequiredArgsConstructor

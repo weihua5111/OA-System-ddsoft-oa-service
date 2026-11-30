@@ -6,7 +6,6 @@ import java.util.List;
 /**
  * 首页数据 DTO
  *
- * @author 陈伟华 Team
  */
 @Data
 public class HomeDataDTO {

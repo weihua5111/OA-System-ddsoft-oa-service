@@ -14,8 +14,8 @@ import java.util.stream.Collectors;
 
 /**
  * 指标配置仓储实现
- * 
- * 20260417-陈伟华-表单分析模块：指标配置仓储适配器实现
+ *
+ * 表单分析模块：指标配置仓储适配器实现
  */
 @Component
 @RequiredArgsConstructor

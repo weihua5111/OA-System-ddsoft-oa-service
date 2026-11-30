@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 提交快照仓储接口（domain 端口，对应 fe_wf_submit_snapshot 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 SubmitSnapshotService 对 infrastructure
+ * <p> 第 6 批新增：把 SubmitSnapshotService 对 infrastructure
  * SubmitSnapshotMapper/SubmitSnapshotPO 的依赖收敛为领域语义，
  * 出参用领域模型 {@link SubmitSnapshot}。只放当前真正被调用的方法。
  *
@@ -15,8 +15,6 @@ import java.util.List;
  * {@code CURRENT_TIMESTAMP} 与 {@code ORDER BY created_at DESC}），
  * 适配器原样转发，不改写为 BaseMapper 语义。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface SubmitSnapshotRepository {
 

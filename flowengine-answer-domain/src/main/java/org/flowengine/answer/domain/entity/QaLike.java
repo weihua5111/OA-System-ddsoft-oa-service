@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 点赞记录。
- * 20261126-chenweihua：纯 POJO，字段与 qa_like 迁移列一一对应；
+ * 纯 POJO，字段与 qa_like 迁移列一一对应；
  * (user_id, target_type, target_id) 局部唯一——冲突即视为已赞，幂等不重复计数。
  */
 @Data

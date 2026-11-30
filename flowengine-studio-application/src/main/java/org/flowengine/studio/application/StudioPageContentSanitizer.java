@@ -12,9 +12,8 @@ import lombok.extern.slf4j.Slf4j;
  * 权威源已是 {@code studio_event} / {@code studio_variable}；content 再嵌会双写漂移。
  * 前端 omit 仍可能被旧客户端绕过，服务端保存时再 strip 一层。
  * <p>
- * 解析失败则原样返回（不挡保存）。20260923-chenweihua
+ * 解析失败则原样返回（不挡保存）。
  *
- * @author chenweihua
  */
 @Slf4j
 final class StudioPageContentSanitizer {
@@ -32,7 +31,7 @@ final class StudioPageContentSanitizer {
         if (content == null || content.isBlank()) {
             return content;
         }
-        // 热路径：干净页（FE 已 omit）不含键名则跳过整树 parse。20260923-chenweihua
+        // 热路径：干净页（FE 已 omit）不含键名则跳过整树 parse。
         if (!content.contains("\"events\"") && !content.contains("\"variables\"")) {
             return content;
         }

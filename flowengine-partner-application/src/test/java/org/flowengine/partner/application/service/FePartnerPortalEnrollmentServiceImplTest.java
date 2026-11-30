@@ -35,11 +35,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 课程报名应用服务契约口径测试（契约 05 卷 §5.6 / 附录 A.100.14，真源 demo/portal.ts）。
- * 20261116-chenweihua：钉住报名守卫序与缺省值、过期记录不算重复、推进守卫序、过期惰性置 expired、
+ * 钉住报名守卫序与缺省值、过期记录不算重复、推进守卫序、过期惰性置 expired、
  * 进度 +25 累加文案、满 100 自动结业颁证（certNo/certValidTo）、乐观锁冲突、列表身份裁剪与分页归一。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

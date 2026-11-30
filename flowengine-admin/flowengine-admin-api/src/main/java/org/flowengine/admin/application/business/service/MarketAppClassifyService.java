@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 市场应用分类 服务实现
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service

@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 伙伴敏感字段变更应用服务接口（契约 01 卷资源 sensitiveChange，owner 档子资源）。
- * 20261116-chenweihua：双人复核 + 冷静期 + 通知旧联系人（防 BEC 诈骗）。
+ * 双人复核 + 冷静期 + 通知旧联系人（防 BEC 诈骗）。
  *
  * <p><b>期满流转 = 读时惰性判定</b>：list / detail / approve / reject 入口先 settle
  * （cooling 且 effectAt&lt;=now → effective + 写主档 + 流水），不依赖定时任务。

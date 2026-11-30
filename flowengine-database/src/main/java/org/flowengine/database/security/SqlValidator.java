@@ -39,7 +39,6 @@ import java.util.regex.Pattern;
  * <p>提供SQL注入检测、危险SQL拦截、性能保护等功能。
  * 确保SQL执行的绝对安全，防止数据泄露和数据库破坏。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Component
@@ -65,7 +64,7 @@ public class SqlValidator {
     // ==================== 危险SQL模式 ====================
 
     /**
-     * 20261113-chenweihua：解析失败兜底分支的语句首关键词白名单（QUERY/DML/DDL）。
+     * 解析失败兜底分支的语句首关键词白名单（QUERY/DML/DDL）。
      * \b 防 SELECTX 之类前缀伪装；WITH 放行 CTE 查询（夹带写操作由 AST 分支递归判定，
      * 解析失败时兜底分支另有注入/危险关键字检查）。
      */
@@ -81,7 +80,7 @@ public class SqlValidator {
      * 与 DANGEROUS_PATTERNS 分开管理，是因为这类语句对 DBA 属于正常维护动作，
      * 一刀切禁止反而会逼人绕过；这里默认拒绝，确需维护时由运维显式开启开关。
      *
-     * <p>20261013-chenweihua：这两个列表里的模式<b>只在 SQL 解析失败时</b>才用得上。
+     * <p>：这两个列表里的模式<b>只在 SQL 解析失败时</b>才用得上。
      * 解析成功时一律以 AST 判定语句类型，不再用正则匹配关键字 ——
      * 正则分不清「字符串字面量里的 DROP」和「真正的 DROP 语句」。</p>
      */
@@ -90,7 +89,7 @@ public class SqlValidator {
     /**
      * 注入检测模式。
      *
-     * <p>20261013-chenweihua：这些模式<b>全部退化为解析失败时的兜底</b>。
+     * <p>：这些模式<b>全部退化为解析失败时的兜底</b>。
      * 保留它们的唯一理由是：解析器不认识某些方言时，不能因为「解析不了」就放行。
      * 解析成功时不再跑这些正则 —— 尤其原先那两条注释匹配
      * （单行 {@code --} 与块注释 {@code /* ... *&#47;}），
@@ -167,7 +166,7 @@ public class SqlValidator {
     /**
      * 完整SQL校验
      *
-     * <p><b>20261013-chenweihua 改造说明（F6.1）</b>：</p>
+     * <p><b> 改造说明（F6.1）</b>：</p>
      * <ol>
      *   <li><b>多语句检测</b>：改用 JSqlParser 的 {@code parseStatements}。
      *       原实现数分号，且只判断分号后一个字符是否引号 ——
@@ -229,7 +228,7 @@ public class SqlValidator {
                         && cteContainsWrite(select)) {
                     kind = StatementKind.DML;
                 }
-                // 20261113-chenweihua：语句类型白名单（oa-web 安全审计 M7 后端收口）。
+                // 语句类型白名单（oa-web 安全审计 M7 后端收口）。
                 // 原实现只拦 DML/DDL，DCL（GRANT/REVOKE）与 OTHER（SET/CALL/事务控制）
                 // 解析成功即放行——持 execute 权限者可提权改库配置。正则兜底分支虽有
                 // GRANT 拦截，AST 分支不能反而更宽。白名单外一律拒绝。
@@ -249,7 +248,7 @@ public class SqlValidator {
         // ============ 分支 2：解析失败，走正则兜底 ============
         log.warn("SQL 解析失败，已按保守策略拒绝或降级校验: {}", parseError);
 
-        // 2.0 20261113-chenweihua：语句类型白名单（与 AST 分支同口径，oa-web 审计 M7）。
+        // 2.0 ：语句类型白名单（与 AST 分支同口径，oa-web 审计 M7）。
         //     JSqlParser 不认 PG 的 SET/CALL 等语法，解析失败会落到本分支——
         //     兜底若只查危险关键字，DCL/OTHER 反而比 AST 分支更宽。按首关键词判定，宁可误拒。
         if (!ALLOWED_STATEMENT_HEAD.matcher(trimmedSql).find()) {
@@ -306,7 +305,7 @@ public class SqlValidator {
     /**
      * 校验只读SQL（仅允许SELECT）
      *
-     * <p><b>20261013-chenweihua（F6.1）</b>：改用 AST 判定「是不是纯查询」。
+     * <p><b>：改用 AST 判定「是不是纯查询」。
      * 原实现用 {@code upperSql.startsWith("SELECT")} 判断，
      * 对 {@code WITH ... SELECT}（CTE）、{@code (SELECT ...)} 这类写法都会误判为「非查询」而拒绝。
      * 更危险的是它<b>不解析</b>，于是 {@code SELECT 1; DROP TABLE x} 若以 SELECT 开头就能混过去
@@ -418,7 +417,7 @@ public class SqlValidator {
     }
 
     /**
-     * 20261013-chenweihua: 按 AST 判定语句类别。
+     * 按 AST 判定语句类别。
      *
      * <p>不用正则判首关键字：{@code WITH ... SELECT} 是查询不是 DDL，
      * {@code WITH ... INSERT} 是 DML 不是查询 —— 这两类在关键字正则下都会判错。
@@ -456,7 +455,7 @@ public class SqlValidator {
     }
 
     /**
-     * 20261013-chenweihua: 按 AST 识别破坏性 DDL。
+     * 按 AST 识别破坏性 DDL。
      *
      * <p>比正则可靠之处：{@code SELECT 'DROP TABLE x' AS s} 这种
      * 「字符串里含 DROP」的语句不会被误判 ——
@@ -525,7 +524,7 @@ public class SqlValidator {
     }
 
     /**
-     * 20261013-chenweihua: 检查 CTE（{@code WITH ...}）里是否藏了写操作。
+     * 检查 CTE（{@code WITH ...}）里是否藏了写操作。
      *
      * <p>为什么必须递归：实测 {@code WITH t AS (INSERT INTO log … RETURNING *)
      * SELECT * FROM t} 被解析成一个 {@code PlainSelect} ——
@@ -589,7 +588,7 @@ public class SqlValidator {
     }
 
     /**
-     * 20261013-chenweihua: 粗略统计分号（<b>仅解析失败时使用</b>）。
+     * 粗略统计分号（<b>仅解析失败时使用</b>）。
      *
      * <p>这个方法有已知缺陷（分不清字符串里的分号），
      * 正因如此它只作为兜底 —— 解析成功时用 {@code parseStatements} 的准确结果。
@@ -735,7 +734,7 @@ public class SqlValidator {
     }
 
     /**
-     * 20261013-chenweihua: 取异常信息第一行。
+     * 取异常信息第一行。
      *
      * <p>JSqlParser 的报错带完整 ANTLR 语法期望列表（实测有 30 多行），
      * 全塞进给用户的消息里既刷屏又淹没真正有用的「哪一行哪个 token 出错」。</p>

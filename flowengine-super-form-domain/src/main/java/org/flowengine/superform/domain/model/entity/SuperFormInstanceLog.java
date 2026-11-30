@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 /**
  * 超级表单实例操作日志实体
  * <p>
- * 20261108-chenweihua：新增操作日志——记录主表表单字段与各业务页签数据的
+ * 新增操作日志——记录主表表单字段与各业务页签数据的
  * 新建/编辑/删除，以及实例的访问与分享。
  * 表结构见 script/ddl/postgresql/migrations/V20261108_03__super_form_collab_extend.sql。
  */

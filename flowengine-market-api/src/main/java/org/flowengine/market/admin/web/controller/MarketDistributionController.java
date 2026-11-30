@@ -22,8 +22,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 市场分配 Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "市场分配管理", description = "市场分配管理")

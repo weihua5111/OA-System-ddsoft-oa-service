@@ -27,8 +27,6 @@ import static org.mockito.Mockito.*;
  * 表单数据保存服务测试
  * 测试表单数据保存业务流程：独立步骤/共享步骤双模式
  *
- * @author 陈伟华
- * @since 2026-09-07
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

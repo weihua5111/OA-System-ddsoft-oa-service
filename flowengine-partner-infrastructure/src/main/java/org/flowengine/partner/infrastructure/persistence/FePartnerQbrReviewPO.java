@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 伙伴 QBR 评审持久化对象（fe_partner_qbr_review，迁移 26）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  *

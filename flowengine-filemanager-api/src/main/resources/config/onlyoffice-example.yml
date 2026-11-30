@@ -45,7 +45,6 @@ flowengine:
     file-base-path: /data/flowengine/files
 
     # ==================== 预览服务配置 ====================
-    # 20260405-新增预览服务配置
 
     # 是否启用预览服务
     preview-enabled: true

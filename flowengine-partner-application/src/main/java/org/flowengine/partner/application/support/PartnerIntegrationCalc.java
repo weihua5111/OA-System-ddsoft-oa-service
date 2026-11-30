@@ -2,7 +2,7 @@ package org.flowengine.partner.application.support;
 
 /**
  * 外部集成纯计算（契约 05 卷 §5.9 专项族 integration，真源 demo/integration.ts successRateOf / judgeStatus）。
- * 20261116-chenweihua：纯函数、无状态、不依赖 Spring。
+ * 纯函数、无状态、不依赖 Spring。
  *
  * <p>成功率 = (syncCount − failCount) / syncCount（0–1）；syncCount 为 0/null 按 1 兜底（无同步视为健康）。
  * 状态判定（口径单一来源 judgeStatus）：未启用 → paused；失败次数 ≥ SYNC_FAIL_DISCONNECT(3) → disconnected；

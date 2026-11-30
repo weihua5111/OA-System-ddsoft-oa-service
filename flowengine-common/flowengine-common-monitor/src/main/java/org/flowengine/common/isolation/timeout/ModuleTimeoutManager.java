@@ -37,8 +37,6 @@ import java.util.function.Supplier;
  * });
  * </pre>
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "flowengine.isolation.timeout", name = "enabled", havingValue = "true", matchIfMissing = true)

@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 价格保护申请仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：列表 owner 收敛；成本聚合 selectAll 为公司全量。
+ * 列表 owner 收敛；成本聚合 selectAll 为公司全量。
  */
 @RequiredArgsConstructor
 @Repository

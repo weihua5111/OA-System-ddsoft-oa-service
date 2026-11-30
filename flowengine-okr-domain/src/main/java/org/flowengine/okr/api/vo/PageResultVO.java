@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 分页结果出参。
- * 20261010-chenweihua：复用 reservation 域已冻结的字段名（rows/pageNum/pageSize/total），
+ * 复用 reservation 域已冻结的字段名（rows/pageNum/pageSize/total），
  * 与前端 OKR 页面取值逐字段对应。
  *
  * <p><b>为什么放 domain 模块而非 api 模块</b>：VO 是前后端契约定义，application 与 api
@@ -43,7 +43,7 @@ public class PageResultVO<T> implements Serializable {
 
     /**
      * 组装分页结果。
-     * 20261010-chenweihua：rows 允许传 null 并在此归一为空列表——
+     * rows 允许传 null 并在此归一为空列表——
      * MyBatis-Plus 无匹配记录时可能返回 null，直接透传会让前端 {@code rows.map()} 抛错整页白屏，
      * 而列表页空态反而是最常见的场景，必须在这里兜住。
      */

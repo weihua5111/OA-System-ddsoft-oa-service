@@ -25,8 +25,6 @@ import java.util.Map;
  *   <li>异常统一转交全局异常处理器,Controller 不做异常处理</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Slf4j
 @RestController

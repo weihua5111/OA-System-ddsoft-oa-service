@@ -9,7 +9,7 @@ import org.apache.ibatis.builder.MapperBuilderAssistant;
 /**
  * 让 MyBatis-Plus 的 Lambda 条件包装器在<b>不启动 Spring、不连库</b>的前提下能渲染出 SQL 文本。
  *
- * <p>20261106-chenweihua：网关用 {@code LambdaQueryWrapper} 构造查询条件，列名是运行期由
+ * <p>：网关用 {@code LambdaQueryWrapper} 构造查询条件，列名是运行期由
  * lambda 反查 {@code TableInfo} 缓存得到的；单测里没有 Mapper 注册过程，缓存是空的，
  * 直接调 {@code getSqlSegment()} 会抛「can not find TableInfo」。
  * 而「这条查询到底带了哪些条件」正是网关测试要断言的东西——比如外域表必须带

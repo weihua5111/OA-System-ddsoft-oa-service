@@ -8,7 +8,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20261013-chenweihua: 物理表同步状态
+ * 物理表同步状态
  *
  * <p>存在的意义：建表是异步的，{@code ensurePhysicalTableAsync} 失败只打 WARN，
  * 用户点了保存看到「成功」但表可能根本没建起来。这张表让该状态<b>可被前端轮询</b>。</p>
@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  * <p>列名用 {@code created_time}/{@code updated_time}（不是 create_time），
  * 与 {@link FrmPhysicalTablePO} 及全库 {@code fe_*} 系列保持一致。</p>
  *
- * @author chenweihua
  */
 @Data
 @TableName("fe_frm_table_sync_status")

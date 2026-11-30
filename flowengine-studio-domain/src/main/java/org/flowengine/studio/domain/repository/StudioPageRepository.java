@@ -7,27 +7,26 @@ import java.util.List;
 /**
  * Studio 页面仓储接口（DDD Domain 层）
  *
- * @author chenweihua
  */
 public interface StudioPageRepository {
 
     /**
      * 查询某项目的页面列表（不含回收站、不含 content）。
-     * 20260916-chenweihua: 刻意不返回 content 字段 —— 列表接口只需页码/名称/尺寸，
+     * 刻意不返回 content 字段 —— 列表接口只需页码/名称/尺寸，
      * 而 content 单页可达数 MB，全量返回会让列表接口变成慢接口。
      */
     List<StudioPage> selectListByProject(Long projectId);
 
     /**
      * 预览包专用：活跃页含 content，按 sortOrder。
-     * 仅供 preview-bundle，禁止挂到编辑器列表。20260923-chenweihua（P2-T29-02）
+     * 仅供 preview-bundle，禁止挂到编辑器列表。
      */
     List<StudioPage> selectListWithContentByProject(Long projectId);
 
-    /** 项目下回收站页面（deleted_at 非空），按删除时间倒序。20260922-chenweihua */
+    /** 项目下回收站页面（deleted_at 非空），按删除时间倒序。 */
     List<StudioPage> selectTrashByProject(Long projectId);
 
-    /** 某画布下未进回收站的页面数（删页保底用）。20260922-chenweihua */
+    /** 某画布下未进回收站的页面数（删页保底用）。 */
     int countActiveByCanvas(Long canvasId);
 
     /** 查询页面详情（含 content；含回收站内未彻底删除的） */
@@ -40,7 +39,7 @@ public interface StudioPageRepository {
     int updateById(StudioPage entity);
 
     /**
-     * 20260916-chenweihua: 带版本号的乐观锁更新，编辑器保存内容走这条路径。
+     * 带版本号的乐观锁更新，编辑器保存内容走这条路径。
      * 编辑器是长会话场景，两个标签页同时编辑同一页面时，静默覆盖会直接丢数据。
      */
     int updateWithRevision(StudioPage entity);
@@ -54,13 +53,13 @@ public interface StudioPageRepository {
     /** 查询项目下页面的最大修订号（preview-bundle ETag 用；仅活跃页） */
     Integer selectMaxRevisionByProject(Long projectId);
 
-    /** 软进回收站：写 deleted_at。20260922-chenweihua */
+    /** 软进回收站：写 deleted_at。 */
     int softDeleteByIds(List<Long> ids);
 
-    /** 从回收站恢复。20260922-chenweihua */
+    /** 从回收站恢复。 */
     int restoreByIds(List<Long> ids);
 
-    /** 回收站彻底删除：del_flag=1。20260922-chenweihua */
+    /** 回收站彻底删除：del_flag=1。 */
     int purgeByIds(List<Long> ids);
 
     /** 批量逻辑删除（级联/兼容旧调用 → 与 softDelete 区分，直接 del_flag） */

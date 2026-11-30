@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 /**
  * 记分卡环比（契约 05 卷 §5.3 派生口径，performance.ts trendOf）。
- * 20261116-chenweihua：delta 保留 1 位小数；|delta| ≤ 1 视为持平（TREND_FLAT_DELTA），
+ * delta 保留 1 位小数；|delta| ≤ 1 视为持平（TREND_FLAT_DELTA），
  * 避免 0.1 分抖动被读成趋势。direction 取 up / flat / down。
  */
 @Data

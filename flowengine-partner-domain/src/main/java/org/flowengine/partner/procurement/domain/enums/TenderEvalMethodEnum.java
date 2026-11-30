@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 评标办法（契约 06 卷 §6.2，字典 tender_eval_method）。
- * 20261117-chenweihua：真源 demo/procurement.ts evalMethodLabel / weightsOf。
+ * 真源 demo/procurement.ts evalMethodLabel / weightsOf。
  */
 @Getter
 public enum TenderEvalMethodEnum {

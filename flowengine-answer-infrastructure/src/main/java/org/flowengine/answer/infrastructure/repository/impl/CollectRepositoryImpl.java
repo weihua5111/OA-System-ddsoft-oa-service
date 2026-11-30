@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 /**
  * 收藏仓储实现。
- * 20261126-chenweihua：(user_id, question_id) 局部唯一防重复收藏；
+ * (user_id, question_id) 局部唯一防重复收藏；
  * selectCollectedQuestionIds 一次 IN 查回本页已收藏集合，列表页组装 collected 标记禁 N+1（Task 6 消费）。
  */
 @Slf4j

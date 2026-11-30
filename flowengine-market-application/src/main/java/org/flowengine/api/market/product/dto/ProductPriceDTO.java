@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 /**
  * 产品价格 DTO（规格）
  *
- * @author 陈伟华
  */
 @Schema(description = "产品价格规格")
 @Data

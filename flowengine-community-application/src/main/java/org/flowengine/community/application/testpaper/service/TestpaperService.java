@@ -7,8 +7,6 @@ import java.util.Map;
 /**
  * 试卷服务接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface TestpaperService {
 

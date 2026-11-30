@@ -7,11 +7,9 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCheckRecord
 /**
  * 检查事项定时检查记录 Mapper
  *
- * <p>20261023-chenweihua：无自定义 SQL，全部走 LambdaQueryWrapper，
+ * <p>：无自定义 SQL，全部走 LambdaQueryWrapper，
  * 由 {@code @MapperScan("org.flowengine.**.mapper")} 自动注册。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskCheckRecordMapper extends BaseMapper<CollabTaskCheckRecordPO> {

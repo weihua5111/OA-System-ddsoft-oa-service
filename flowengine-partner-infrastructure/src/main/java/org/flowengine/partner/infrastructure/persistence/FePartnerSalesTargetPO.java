@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_sales_target 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：partner_id 可空（附录外最小增量，achievement 统计用）。
+ * partner_id 可空（附录外最小增量，achievement 统计用）。
  */
 @Data
 @Accessors(chain = true)

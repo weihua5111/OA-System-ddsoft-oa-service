@@ -63,7 +63,6 @@ import java.io.IOException;
  *       以满足 {@code transactionAdvisor(...)} 的依赖注入，并使 {@code @Transactional} 生效</li>
  * </ul>
  *
- * @author 陈伟华
  */
 @Slf4j
 @Configuration
@@ -88,7 +87,7 @@ public class MybatisPlusConfig {
     /**
      * 把租户拦截器挂到插件链上
      *
-     * <p>20261018-chenweihua：取不到拦截器时必须 fail-fast，不能吞掉。
+     * <p>：取不到拦截器时必须 fail-fast，不能吞掉。
      * TenantConfig 上带 {@code @ConditionalOnProperty("tenant.enable", havingValue = "true")}，
      * 配置写着启用多租户却没挂上插件时，若静默跳过，应用照常启动、全站功能照常可用，
      * 唯独租户隔离整个不生效：所有跨租户的读写全部放行，且启动日志里没有任何线索。
@@ -136,12 +135,12 @@ public class MybatisPlusConfig {
         factoryBean.setConfiguration(configuration);
 
         // 注册 MyBatis-Plus 拦截器链（多租户/数据权限/分页/乐观锁）
-        // 20261117-chenweihua：慢 SQL 采集拦截器挂在插件链上（未注册实现时零成本短路），
+        // 慢 SQL 采集拦截器挂在插件链上（未注册实现时零成本短路），
         // 只记耗时不改 SQL —— 与分页/租户插件同处 Executor 层，属纯旁路观测。
-        // 20261118-chenweihua：StatementHandler 层只计 JDBC 语句本身的执行耗时，
+        // StatementHandler 层只计 JDBC 语句本身的执行耗时，
         // Executor 层再以此为准，避免把拿连接/线程调度算成「SQL 慢」。
         //
-        // 20261123-chenweihua：演示模式写拦截挂在 Executor 层，与 MP 插件链并列。
+        // 演示模式写拦截挂在 Executor 层，与 MP 插件链并列。
         // 用 ObjectProvider 而不是强制依赖：单测/窄上下文里没有 DemoModeGuard Bean 时保持原行为，
         // 真实应用里该 Bean 由 common-core 的 @Component 扫描注册。
         DemoModeGuard demoModeGuard = demoModeGuardProvider.getIfAvailable();
@@ -236,7 +235,7 @@ public class MybatisPlusConfig {
             globalConfigMap.put(key, globalConfig);
         }
 
-        // 20261030-chenweihua：把 SqlSessionFactory 回填给 MP 的 GlobalConfig。
+        // 把 SqlSessionFactory 回填给 MP 的 GlobalConfig。
         // MyBatis-Plus 原本是在自带的 MybatisSqlSessionFactoryBean 里做 globalConfig.setSqlSessionFactory(...)，
         // 本项目为了接管 Mapper 命名冲突改用 MyBatis-Spring 的原生 SqlSessionFactoryBean 手工装配，
         // 这一步就没人做了 —— GlobalConfig.sqlSessionFactory 始终为 null。
@@ -353,7 +352,7 @@ public class MybatisPlusConfig {
      * 把容器里所有 JdbcTemplate（含 {@code @Bean("auditJdbcTemplate")} 这类额外实例）
      * 换成受演示模式守卫的版本，业务代码零改动。
      *
-     * <p>20261123-chenweihua：必须是 static——后处理器要在其它 Bean 初始化之前注册，
+     * <p>：必须是 static——后处理器要在其它 Bean 初始化之前注册，
      * 否则它自己的 Bean 跟本配置类创建的 Bean 都会漏掉。
      */
     @Bean

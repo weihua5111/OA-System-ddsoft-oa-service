@@ -9,12 +9,10 @@ import java.time.LocalDateTime;
 /**
  * IM 用户公钥持久化对象（对应表 im_user_public_key）
  *
- * <p>20261016-chenweihua：原映射写的是 fe_im_user_public_key 且带有表里并不存在的
+ * <p>：原映射写的是 fe_im_user_public_key 且带有表里并不存在的
  * key_type 列，写入必失败；此处按实际表结构逐列对齐，多一列少一列都会让
  * MyBatis-Plus 生成非法 SQL。</p>
  *
- * @author chenweihua
- * @date 2026-10-16
  */
 @Data
 @TableName("im_user_public_key")

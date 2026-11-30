@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 数据行编辑请求体（B2 行内编辑）。
+ * 数据行编辑请求体（B2 行内编辑）。
  *
  * <p><b>为什么用 {@code Map<String,Object>} 而不是 {@code JsonNode}</b>：
  * Spring Boot 4 的 {@code @RequestBody} 走 Jackson 3（{@code tools.jackson}），
@@ -23,7 +23,6 @@ import java.util.Map;
  * <p>值里可能混有嵌套 JSONB（本身是 JSON 字符串）与 {@code null}，
  * 因此统一用 Object 承载，由 Service 层按列的真实类型逐个转换。</p>
  *
- * @author chenweihua
  */
 @Data
 public class RowUpdateDTO implements Serializable {

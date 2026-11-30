@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 绩效任务（表 hr_perf_task，V20261117_11）。
- * 20261117-chenweihua：方案×员工×期间；自评→上级评→校准→确认状态机
+ * 方案×员工×期间；自评→上级评→校准→确认状态机
  * pending/selfDone/managerDone/calibrated/confirmed；同期间同人生成去重由应用层保证；
  * grade 阈值 S≥90/A≥80/B≥70/C≥60/D&lt;60 冻结（gradeOf 由应用层），未评 DTO 空串原样存取不转 null；
  * 本人自助查看页面/接口侧强制本人。

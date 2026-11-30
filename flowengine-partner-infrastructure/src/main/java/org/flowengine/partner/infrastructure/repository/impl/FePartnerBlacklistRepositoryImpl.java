@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 伙伴黑名单/灰名单仓储实现。
- * 20261115-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）。
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）。
  * 列表收敛 partner_id IN (可访问伙伴集合)：scopePartnerIds 为 null 时不收敛（超管 all）。
  * selectActiveByPartnerId 与部分唯一索引 uk_partner_blacklist_active 同口径（del_flag=0 且 status=active）。
  */

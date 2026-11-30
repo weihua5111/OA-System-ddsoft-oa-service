@@ -11,8 +11,6 @@ import java.util.List;
  *
  * <p>归属基础设施层。SQL 实际定义在同名 XML（{@code FeHomePanelMapper.xml}）。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Mapper
 public interface FeHomePanelMapper {

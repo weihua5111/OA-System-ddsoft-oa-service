@@ -11,7 +11,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvBiPanelPO;
 
 /**
  * BI 面板仓储实现。
- * 20261009-chenweihua：layout 是 jsonb 列，原先靠 XML 手写 {@code ::jsonb} cast。
+ * layout 是 jsonb 列，原先靠 XML 手写 {@code ::jsonb} cast。
  * 现改由 PO 上的 {@code @TableField(typeHandler = JsonbTypeHandler.class)} 承担，
  * 写路径回到 MP 自动 insert/updateById（规范 §5.7 零 XML）。
  */

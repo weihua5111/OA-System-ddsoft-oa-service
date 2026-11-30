@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 流程收藏Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface WfFavoriteMapper extends BaseMapper<WfFavoritePO> {

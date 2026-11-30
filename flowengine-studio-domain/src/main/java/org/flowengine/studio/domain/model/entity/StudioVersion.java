@@ -18,10 +18,9 @@ import java.time.LocalDateTime;
  * 对应数据库表 studio_version。只增不改，用于「保存版本 / 恢复到版本」。
  * 独立成表而非塞进 studio_page，是为了避免主表膨胀、并支持版本单独清理。
  *
- * 20260916-chenweihua: 本实体没有 updateBy/updateTime —— 快照语义上不可修改，
+ * 本实体没有 updateBy/updateTime —— 快照语义上不可修改，
  * 保留这两个字段会给人「可以改历史版本」的错误暗示。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

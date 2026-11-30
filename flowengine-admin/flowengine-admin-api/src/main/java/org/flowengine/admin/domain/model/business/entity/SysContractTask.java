@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * 合同任务实体（前端 {@code TaskItem}）
  *
- * <p>20261104-chenweihua {@link #commentCount} 是 {@code exist = false} 的派生字段：
+ * <p> {@link #commentCount} 是 {@code exist = false} 的派生字段：
  * 评论数写进主表列就成了第二个真相，删评论漏一次计数页面就永久偏大；
  * 列表取完后用一条 GROUP BY 现算（见 SysContractSubAppService#listTasks），
  * 一次查询拿全所有任务的条数，不会随任务数增长变成 N+1。</p>

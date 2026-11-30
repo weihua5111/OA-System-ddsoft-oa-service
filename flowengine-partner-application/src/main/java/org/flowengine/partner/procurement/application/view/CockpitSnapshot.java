@@ -8,11 +8,9 @@ import java.util.List;
 
 /**
  * 驾驶舱一次性快照（契约 06 卷 §6.7，附录 A CockpitSnapshot）。
- * 20261117-chenweihua：页面只消费这一份快照，后端一次算全 8 组（overview/categories/trend/efficiency/
+ * 页面只消费这一份快照，后端一次算全 8 组（overview/categories/trend/efficiency/
  * process/supplier/risk/identity），禁止页面多处重复计算。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

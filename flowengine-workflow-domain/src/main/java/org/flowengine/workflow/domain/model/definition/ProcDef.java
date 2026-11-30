@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  * {@code ProcessDefinitionQueryRepository} 承载的 fe_wf_process_definition（部署侧）
  * 不是同一张表，三者不可合并。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

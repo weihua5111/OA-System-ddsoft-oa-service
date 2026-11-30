@@ -1,7 +1,7 @@
 package org.flowengine.domain.model.form.vo;
 
 /**
- * 20260328-陈伟华-表单字段信息值对象
+ * 表单字段信息值对象
  * 迁移自 jeespring-formdesign/FormFieldVo.java
  */
 public record FormFieldVO(

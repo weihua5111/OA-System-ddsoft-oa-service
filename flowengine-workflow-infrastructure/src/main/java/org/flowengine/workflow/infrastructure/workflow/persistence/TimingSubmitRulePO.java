@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * 定时提交规则配置实体
  * 用于存储流程模型的定时提交规则配置，支持多条定时规则和步骤默认值
  *
- * @author 陈伟华
- * @since 2026-07-14
  */
 @Data
 @TableName("fe_wf_timing_submit_rule")

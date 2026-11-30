@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * @param relationType 关联类型
  * @param remark      备注
  * @param createTime  创建时间
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskRelationVO(
         Long id,

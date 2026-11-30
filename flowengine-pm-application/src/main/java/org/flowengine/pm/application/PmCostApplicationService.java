@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 费用记录应用服务（20261127-chenweihua，B8 契约 05 §17）
+ * 费用记录应用服务（，B8 契约 05 §17）
  * <p>
  * 手工费用 amount 可正可负（负数即红冲）；source 固定 manual——工时归集（source=worklog）
  * 由 B6 审批链路写入，本服务只读不改不删，保证 AC 归集口径可追溯。

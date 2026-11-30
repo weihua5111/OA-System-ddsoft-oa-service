@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
  * 只做 PO 与领域模型逐字段互转（手写，禁反射/BeanUtils），SQL 过滤条件一字不加不减。
  * 本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -37,7 +35,7 @@ public class FlowLedgerColumnRepositoryAdapter implements FlowLedgerColumnReposi
     }
 
     /**
-     * 按台账配置ID查询（20261014-A0-2 第 6 批：等价转发 selectByConfigId 的 XML SQL）。
+     * 按台账配置ID查询（ 第 6 批：等价转发 selectByConfigId 的 XML SQL）。
      */
     @Override
     public List<FlowLedgerColumn> findByConfigId(String configId) {
@@ -45,7 +43,7 @@ public class FlowLedgerColumnRepositoryAdapter implements FlowLedgerColumnReposi
     }
 
     /**
-     * 按台账配置ID批量查询（20261014-A0-2 第 6 批：等价转发 selectByConfigIds 自定义 SQL）。
+     * 按台账配置ID批量查询（ 第 6 批：等价转发 selectByConfigIds 自定义 SQL）。
      */
     @Override
     public List<FlowLedgerColumn> findByConfigIds(List<String> configIds) {
@@ -56,7 +54,7 @@ public class FlowLedgerColumnRepositoryAdapter implements FlowLedgerColumnReposi
     }
 
     /**
-     * 批量新增（20261014-A0-2 第 6 批：等价转发 batchInsert 的 XML SQL）。
+     * 批量新增（ 第 6 批：等价转发 batchInsert 的 XML SQL）。
      */
     @Override
     public int batchInsert(List<FlowLedgerColumn> columns) {
@@ -69,7 +67,7 @@ public class FlowLedgerColumnRepositoryAdapter implements FlowLedgerColumnReposi
     }
 
     /**
-     * 按台账配置ID物理删除（20261014-A0-2 第 6 批：等价转发 deleteByConfigId 的 DELETE SQL）。
+     * 按台账配置ID物理删除（ 第 6 批：等价转发 deleteByConfigId 的 DELETE SQL）。
      */
     @Override
     public int deleteByConfigId(String configId) {

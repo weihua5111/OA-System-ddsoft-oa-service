@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 配额占用/释放流水仓储端口（契约 04 卷专项 X2，company 档随配额）。
- * 20261116-chenweihua：只插不改；countOccupy 为占用幂等闸（quotaId+orderNo）。
+ * 只插不改；countOccupy 为占用幂等闸（quotaId+orderNo）。
  */
 public interface FePartnerQuotaUsageRepository {
 

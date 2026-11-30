@@ -30,8 +30,6 @@ import java.util.List;
  * 注册位置：在 {@code MybatisPlusConfig.sqlSessionFactory()} 中通过
  * {@code factoryBean.setTypeHandlers(...)} 显式注册，避免依赖 MyBatis 自动扫描。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 public class JsonStringListTypeHandler extends BaseTypeHandler<List<String>> {

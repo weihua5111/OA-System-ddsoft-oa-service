@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 故障分类树与知识库测试。
- * 20261007-chenweihua：选故障码同时定下走哪档 SLA，
+ * 选故障码同时定下走哪档 SLA，
  * 且删除父节点会让子树变孤儿，所以环检测与删除校验必须钉住。
  */
 @Tag("dev")

@@ -25,7 +25,7 @@ import java.util.Map;
 
 /**
  * 回款计划仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
+ * 显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
  * 否则「查已删除数据」这类运维查询无处安放，而计划作废后确实需要查。
  */
 @RequiredArgsConstructor
@@ -145,7 +145,7 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
 
     /**
      * 查询条件拼装。
-     * 20261026-chenweihua：status 与 statuses 同时存在时取并集 —— 前端筛选框是单选、
+     * status 与 statuses 同时存在时取并集 —— 前端筛选框是单选、
      * 而逾期清单需要多状态，两个入口最终落到同一条 SQL，避免两套口径。
      */
     private LambdaQueryWrapper<FeCrmPaymentPlanPO> buildWrapper(PaymentPlanQuery query) {
@@ -156,12 +156,12 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
         }
         wrapper.eq(query.getCustomerId() != null, FeCrmPaymentPlanPO::getCustomerId, query.getCustomerId())
                 .eq(query.getOrderId() != null, FeCrmPaymentPlanPO::getOrderId, query.getOrderId())
-                // 20261030-chenweihua（BP-11）：按本页订单一次性取回款计划，算逾期天数用
+                // 按本页订单一次性取回款计划，算逾期天数用
                 .in(query.getOrderIds() != null && !query.getOrderIds().isEmpty(),
                         FeCrmPaymentPlanPO::getOrderId, query.getOrderIds())
                 .eq(query.getOwnerId() != null, FeCrmPaymentPlanPO::getOwnerId, query.getOwnerId())
                 .ge(query.getDateStart() != null, FeCrmPaymentPlanPO::getPlanDate, query.getDateStart())
-                // 20261030-chenweihua（BP-11）：部门（财务域「下属」页签）与回款期次
+                // 部门（财务域「下属」页签）与回款期次
                 .eq(query.getDeptId() != null, FeCrmPaymentPlanPO::getDeptId, query.getDeptId())
                 .eq(query.getPeriod() != null, FeCrmPaymentPlanPO::getPeriod, query.getPeriod())
                 .le(query.getDateEnd() != null, FeCrmPaymentPlanPO::getPlanDate, query.getDateEnd());
@@ -175,7 +175,7 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
             wrapper.eq(FeCrmPaymentPlanPO::getStatus, query.getStatus());
         }
 
-        // 20261030-chenweihua（BP-11）：逾期筛选 —— 已过计划日且未收齐的期次。
+        // 逾期筛选 —— 已过计划日且未收齐的期次。
         // 「未收齐」包含部分回款：只回了一部分也是没回齐。
         if (Boolean.TRUE.equals(query.getOverdueOnly())) {
             wrapper.lt(FeCrmPaymentPlanPO::getPlanDate, LocalDate.now())

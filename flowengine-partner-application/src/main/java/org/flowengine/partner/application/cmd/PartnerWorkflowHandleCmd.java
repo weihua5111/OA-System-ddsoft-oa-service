@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 统一审批处理入参（契约 05 卷 §5.9 POST /partner/workflow/task/{id}/handle，真源 demo/workflow.ts approve/reject/delegate/withdraw）。
- * 20261116-chenweihua：四动作统一 cmd——action=approve/reject/delegate/withdraw；
+ * 四动作统一 cmd——action=approve/reject/delegate/withdraw；
  * approve/reject 用 actor+opinion；delegate 用 actor+delegateTo+opinion(可空，空回落「转办处理」)；withdraw 用 actor+reason。
  * 各动作守卫逐条拦截（非 join），文案逐字复刻 demo。
  */

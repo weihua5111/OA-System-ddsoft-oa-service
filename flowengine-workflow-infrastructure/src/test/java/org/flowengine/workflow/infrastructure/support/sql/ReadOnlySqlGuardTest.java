@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * ReadOnlySqlGuard 单元测试。
  * <p>
- * 20261013-本测试只断言「该拒绝的抛 IllegalArgumentException / 该放行的通过」这一对外行为，
+ * IllegalArgumentException / 该放行的通过」这一对外行为，
  * 不断言 scan()/identifiers() 等内部方法被调用与否，避免把实现细节钉死在测试里。
  */
 @Tag("dev")

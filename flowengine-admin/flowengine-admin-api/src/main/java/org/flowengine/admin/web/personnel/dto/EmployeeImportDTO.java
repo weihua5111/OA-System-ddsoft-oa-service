@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 员工批量导入请求 DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "员工批量导入请求")

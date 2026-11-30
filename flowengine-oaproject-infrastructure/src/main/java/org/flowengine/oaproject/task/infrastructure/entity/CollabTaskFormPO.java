@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 公开任务收集表单（P2-15）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName(value = "collab_task_form", autoResultMap = true)

@@ -10,7 +10,6 @@ import java.util.Optional;
  * <p>
  * DDD 领域层定义的仓储接口，由基础设施层（Infrastructure）实现。
  *
- * @author 陈伟华
  */
 public interface FormTemplateRepository {
 

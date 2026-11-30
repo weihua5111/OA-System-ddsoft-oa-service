@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 退出审批入参（契约 05 卷 §5.8 POST /partner/exit/{id}/approve，真源 demo/exit.ts ExitApproveInput）。
- * 20261116-chenweihua：approver/opinion；审批人不得与发起人相同（不相容职务分离），意见必填。
+ * approver/opinion；审批人不得与发起人相同（不相容职务分离），意见必填。
  */
 @Data
 @Accessors(chain = true)

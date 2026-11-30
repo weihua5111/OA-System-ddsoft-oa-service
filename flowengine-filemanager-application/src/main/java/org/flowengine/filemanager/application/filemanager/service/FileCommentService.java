@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261115-chenweihua：P2-07 文件评论服务（楼中楼 + @提及）。
+ * 07 文件评论服务（楼中楼 + @提及）。
  * 查看需文件可读权限；发表/删除需归属或编辑权限（删除仅限本人评论或文件所有者）。
  */
 @Slf4j

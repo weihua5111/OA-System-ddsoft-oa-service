@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * 采购域转换器共享助手（日期/时间格式化、权重 Map↔四列、handover 对象↔JSON）。
- * 20261117-chenweihua：契约日期 yyyy-MM-dd、时间戳 yyyy-MM-dd HH:mm:ss（demo ISO 由后端规范化）。
+ * 契约日期 yyyy-MM-dd、时间戳 yyyy-MM-dd HH:mm:ss（demo ISO 由后端规范化）。
  * 解析失败抛业务异常（HTTP 200 + code 500 + 中文 msg）；权重 Map 用 LinkedHashMap 保 price/tech/commercial/delivery 序。
  */
 public final class TenderConverterSupport {

@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：寻源域应用服务契约口径测试（契约 02 卷 §2.2/§2.3/§2.4）。
+ * 寻源域应用服务契约口径测试（契约 02 卷 §2.2/§2.3/§2.4）。
  * 仓储用内存 fake，登录态用 mockStatic(LoginHelper)，不起 Spring、不碰数据库。
  * 钉住：草稿默认值与预估金额、邀请/报价/定标/取消状态机、份额合计=1、理由必填、
  * 同伙伴报价去重覆盖、评分刷新、version 纪律、owner 档范围守卫、桥接投影。

@@ -3,7 +3,6 @@ package org.flowengine.common.core.constant;
 /**
  * 租户常量信息
  *
- * @author 陈伟华
  */
 public interface TenantConstants {
 

@@ -12,11 +12,11 @@ import java.util.Optional;
 
 /**
  * 预览兜底服务
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：当kkFileView预览失败时，提供前端预览配置作为兜底方案
- * 20260909-chenweihua-统一异常处理：使用ServiceException替代ServiceException
+ * 统一异常处理：使用ServiceException替代ServiceException
  */
 @Slf4j
 @Service
@@ -27,7 +27,7 @@ public class PreviewFallbackService {
 
     /**
      * 获取前端兜底配置
-     * 
+     *
      * @param fileId 文件ID
      * @return 兜底配置
      */
@@ -63,7 +63,7 @@ public class PreviewFallbackService {
 
     /**
      * 根据文件后缀名确定前端预览类型
-     * 
+     *
      * @param fileSuffix 文件后缀
      * @param fileName 文件名
      * @return 预览类型

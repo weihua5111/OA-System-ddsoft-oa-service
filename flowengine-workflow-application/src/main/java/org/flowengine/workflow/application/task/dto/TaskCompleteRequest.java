@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 任务完成请求
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

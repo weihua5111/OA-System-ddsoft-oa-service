@@ -8,7 +8,6 @@ import org.flowengine.admin.domain.model.community.entity.PointsAccountEntity;
 /**
  * 积分账户 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface PointsAccountMapper extends BaseMapper<PointsAccountEntity> {

@@ -17,8 +17,6 @@ import java.time.LocalDateTime;
  *
  * <p>归属基础设施层（Infrastructure），与表 {@code fe_user_group} 一一对应。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Data
 @TableName("fe_user_group")

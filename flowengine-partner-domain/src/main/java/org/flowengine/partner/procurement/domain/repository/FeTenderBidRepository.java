@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 投标仓储端口（契约 06 卷 §6.5/§6.6）。20261117-chenweihua：供应商工作台按 supplierId 过滤本人投标。
+ * 投标仓储端口（契约 06 卷 §6.5/§6.6）。：供应商工作台按 supplierId 过滤本人投标。
  */
 public interface FeTenderBidRepository {
 

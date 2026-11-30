@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 回款计划持久化对象（fe_crm_payment_plan）。
  * 表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO（领域层红线 R1/R3）。
  *

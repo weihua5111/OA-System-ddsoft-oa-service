@@ -79,11 +79,11 @@ public class TaskExecutionService {
     private final SubmitSnapshotService submitSnapshotService;
     private final TraceContext traceContext;
     private final TaskSupportService taskSupportService;
-    // 20261121-chenweihua：D3 会签（协同工作）运行时门槛
+    // D3 会签（协同工作）运行时门槛
     private final CollaborationGateService collaborationGateService;
-    // 20261121-chenweihua：D2 自动化条件运行时路由
+    // D2 自动化条件运行时路由
     private final AutomationRouteService automationRouteService;
-    // 20261126-chenweihua：步骤跳过自动推进需读步骤 userConfig.skip
+    // 步骤跳过自动推进需读步骤 userConfig.skip
     private final org.flowengine.workflow.application.workflow.service.stepsetting.StepApproverResolver stepApproverResolver;
     private final ObjectMapper objectMapper;
 
@@ -98,7 +98,7 @@ public class TaskExecutionService {
      *   <li>触发抄送 + 写操作日志 + 触发步骤附加操作</li>
      * </ul>
      *
-     * @return 20261121-chenweihua：D3 会签场景下"仅记录意见不推进流程"时返回提示文案
+     * @return ：D3 会签场景下"仅记录意见不推进流程"时返回提示文案
      *         （前端据此展示"会签意见已记录"）；正常推进流程返回 null。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -111,7 +111,7 @@ public class TaskExecutionService {
             log.info("完成任务: taskId={}, action={}",
                     taskId, dto.getActionType());
 
-            // 20260731-新增：根据 dto.actionType 路由到不同分支
+            // 根据 dto.actionType 路由到不同分支
             //   - "reject"：驳回（按 rejectMode 分流到"上一步"/"指定步"）
             //   - "free"  ：自由提交（动作同 next，仅是 selectedStep 来自不同来源）
             //   - "next"  / 空：原"通过提交到下一步"主流程
@@ -139,7 +139,7 @@ public class TaskExecutionService {
             }
             String procKey = task != null ? task.getProcKey() : null;
 
-            // 20261121-chenweihua：D3 会签门槛 —— 按步骤"协同工作"配置决定本次提交是
+            // D3 会签门槛 —— 按步骤"协同工作"配置决定本次提交是
             // "推进流程"还是"仅记录会签意见"（顺序审批拦截 / 主办人提交门槛 / 无主办人推进规则）。
             // 返回非 null 表示仅记录意见：此时不得调用引擎 complete，直接把提示文案回传前端。
             String collabMessage = collaborationGateService.checkAndMaybeRecord(task, userId, dto);
@@ -147,7 +147,7 @@ public class TaskExecutionService {
                 return collabMessage;
             }
 
-            // 20261121-chenweihua：D2 自动化条件决策 —— 在引擎推进前求值步骤 automation_config
+            // D2 自动化条件决策 —— 在引擎推进前求值步骤 automation_config
             // （此时表单数据已暂存落库）。条件不满足且配置了"提示错误"时拦截提交；
             // 无配置/求值失败返回 null，按默认流程走，不影响提交主链路。
             AutomationRouteService.RouteDecision route = task != null
@@ -173,7 +173,7 @@ public class TaskExecutionService {
             if (dto.getSponsor() != null) {
                 variables.put("sponsor", dto.getSponsor());
             }
-            // 20261121-chenweihua：透传提交弹框最终选择的抄送人（需求 1.3：抄送人以提交时最终选择为准）。
+            // 透传提交弹框最终选择的抄送人（需求 1.3：抄送人以提交时最终选择为准）。
             // 注意 null 与空串语义不同：null=未传（后端用步骤预设 copyList）；空串=用户显式清空（不抄送）。
             // 因此这里只判 null，不能用 isBlank 过滤，否则"清空抄送"会退化成"沿用预设"。
             if (dto.getCcUserIds() != null) {
@@ -182,7 +182,7 @@ public class TaskExecutionService {
             if (dto.getHandleType() != null) {
                 variables.put("handleType", dto.getHandleType());
             }
-            // 20261121-chenweihua：D2 自动化条件结果=抄送 —— 把配置的抄送人并入提交变量。
+            // D2 自动化条件结果=抄送 —— 把配置的抄送人并入提交变量。
             // 用户在提交弹框已选抄送人时取并集（去重）；未选时以自动化配置为准
             // （此时覆盖步骤预设 copyList：自动化配置优先级高于预设）。
             if (route != null && route.ccUserIds != null) {
@@ -206,7 +206,7 @@ public class TaskExecutionService {
             // 1) Flowable 完成任务
             flowableEngineService.completeTask(taskId, variables);
 
-            // 20261121-chenweihua：D2 自动化条件定向跳转 —— 引擎按默认连线走到的步骤若与
+            // D2 自动化条件定向跳转 —— 引擎按默认连线走到的步骤若与
             // 决策目标不一致，用 changeState 校正到目标步骤。必须在 processAfterSubmit
             // 写下一步待办之前执行，待办才会落到目标步骤。
             if (route != null && route.nextStepId != null && task != null) {
@@ -229,7 +229,7 @@ public class TaskExecutionService {
                     if (updated > 0) {
                         log.info("[完成任务] 更新待办状态为已办: taskId={}, userId={}", taskId, userId);
                     } else {
-                        // 20261015-chenweihua：updateByTaskIdAndUserId 已带 deal_status = 0 前置条件，
+                        // updateByTaskIdAndUserId 已带 deal_status = 0 前置条件，
                         // 返回 0 只有两种可能：待办不存在（已被删除/从未写入），或它已经是已办（重复提交）。
                         // 原代码对这个结果完全不处理，等于吞掉了「Flowable 已推进但本表没有可流转记录」的
                         // 不一致信号：这条链路再往下不会再报任何错，用户只会看到待办凭空消失。
@@ -242,20 +242,20 @@ public class TaskExecutionService {
                             taskId, userId, e.getMessage(), e);
                     throw new WorkflowBusinessException("完成任务失败：更新待办状态异常 — " + e.getMessage());
                 }
-                // 20261121-chenweihua：D3 持久化本次提交的审批意见。
+                // D3 持久化本次提交的审批意见。
                 // 此前审批意见只靠前端"暂存"落库，用户填完意见直接提交时意见会丢失，
                 // 会签意见可见性（signOpinionOption）也无从谈起。opinion 为空时内部不写。
                 collaborationGateService.writeOpinion(task, userId, dto.getOpinion(), dto.getApprovalResult());
-                // 20261121-chenweihua：D3 步骤推进后关闭同任务其余未办行（或签/强制提交场景），
+                // D3 步骤推进后关闭同任务其余未办行（或签/强制提交场景），
                 // 防止其他经办人的待办残留。单人步骤无其余行，为空操作。
                 stepSignUserMapper.closePendingByTaskId(taskId, userId);
             }
 
-            // 20260731-新增：★★★ 把当前步骤的 deal_time 写入 fe_wf_inst_step
+            // ★★★ 把当前步骤的 deal_time 写入 fe_wf_inst_step
             //   旧版代码完全没写，导致步骤条永远停在"申请"。
             //   必须在 initNextStepSignUser 之前完成，否则新步骤会先创建、老步骤还是空的。
             //
-            // 20260731-根因说明：完整的"提交后处理"必须 atomic 地更新以下 6 张表：
+            // 完整的"提交后处理"必须 atomic 地更新以下 6 张表：
             //   1. fe_wf_step_sign_user  → deal_status=1（已完成，已在 1.5 步做）
             //   2. fe_wf_inst_step       → deal_time=now（当前步骤流转，本步做）
             //   3. fe_wf_inst_info       → current_step_name=下一步（initNextStepSignUser 内部做）
@@ -273,7 +273,7 @@ public class TaskExecutionService {
                         log.info("[完成任务] 更新当前步骤 deal_time 成功: instId={}, stepId={}, userId={}",
                                 currentInstId, task.getStepid(), userId);
                     } else {
-                        // 20260731-健壮性：updateDealTime 返回 0 有两种情况：
+                        // updateDealTime 返回 0 有两种情况：
                         //   1) inst_step 已有 deal_time（已处理过，幂等 OK）
                         //   2) inst_step 完全没有该步骤记录（历史脏数据）
                         // 用 selectByInstIdAndStepId 区分。
@@ -304,7 +304,7 @@ public class TaskExecutionService {
             }
 
             // 2) 更新统计计数器：任务完成，待办-1，已办+1
-            // 20261015-chenweihua：移到事务提交之后执行。
+            // 移到事务提交之后执行。
             // 原写法在事务提交前就改了 Redis 计数，而下面第 4 步的提交后处理会抛异常，
             // 届时 DB 回滚而 Redis 不回滚，待办数永久少 1、已办数永久多 1。
             if (userId != null) {
@@ -332,19 +332,19 @@ public class TaskExecutionService {
                 throw new WorkflowBusinessException("提交后处理失败: " + e.getMessage());
             }
 
-            // 20261121-chenweihua：D2 自动化条件结果=通知用户（引擎推进后逐人发送，
+            // D2 自动化条件结果=通知用户（引擎推进后逐人发送，
             // sendNotice 内部吞异常，不影响提交主链路）
             if (route != null && task != null) {
                 automationRouteService.sendNotice(route, task.getInstid());
             }
 
-            // 4.4 20261126-chenweihua：步骤跳过自动推进——仅通过/正常提交时检查，
+            // 4.4 ：步骤跳过自动推进——仅通过/正常提交时检查，
             // 驳回/退回的目标步骤不自动跳过（否则退回发起人会被二次跳过）
             if (dto.getApprovalResult() == null || dto.getApprovalResult() == 1) {
                 autoSkipNextSteps(currentInstId, task != null ? task.getStepid() : null);
             }
 
-            // 20260731-新增：主流程成功后立即采集快照（在主事务内，确保数据可见）
+            // 主流程成功后立即采集快照（在主事务内，确保数据可见）
             //   快照表本身用 REQUIRES_NEW，主事务回滚也不影响快照落地。
             try {
                 String snapInstId = currentInstId;
@@ -369,7 +369,7 @@ public class TaskExecutionService {
     }
 
     /**
-     * 20261126-chenweihua：步骤跳过运行时自动推进。
+     * 步骤跳过运行时自动推进。
      * <p>提交后逐个检查当前活动步骤的 userConfig.skip；仅当步骤待办为单人且命中条件时，
      * 系统代该办理人提交（写"系统自动跳过"意见 + 标记已办 + 引擎推进 + 提交后处理），
      * 循环直到无命中，上限 20 防循环跳过。多人步骤保持人工办理。
@@ -446,7 +446,7 @@ public class TaskExecutionService {
         log.warn("[步骤跳过] 达到自动推进上限20，停止: instId={}", instId);
     }
 
-    /** 20261126-chenweihua：skip 条件判定（rows 为当前步骤全部签字行，prevStepId 为刚完成的步骤） */
+    /** skip 条件判定（rows 为当前步骤全部签字行，prevStepId 为刚完成的步骤） */
     private boolean skipMatched(String skip, String handler, String starterId,
                                 List<StepSignUserPO> rows, String instId, String prevStepId) {
         switch (skip) {
@@ -476,7 +476,7 @@ public class TaskExecutionService {
         }
     }
 
-    /** 20261126-chenweihua：读步骤 userConfig.skip；无配置/未设置返回 null（不跳过） */
+    /** 读步骤 userConfig.skip；无配置/未设置返回 null（不跳过） */
     private String loadSkipFlag(String modelId, Integer procVersion, String stepId) {
         if (modelId == null || modelId.isBlank() || procVersion == null) {
             return null;
@@ -491,7 +491,7 @@ public class TaskExecutionService {
     }
 
     /**
-     * 20260731-新增：根据 dto.rejectMode 路由到对应驳回实现。
+     * 根据 dto.rejectMode 路由到对应驳回实现。
      * <ul>
      *   <li>source  → rejectTask（退回上一步）</li>
      *   <li>target  → rejectTaskToStep（退回指定步，需 dto.nextStepId 作为目标 stepId）</li>
@@ -537,7 +537,7 @@ public class TaskExecutionService {
     /**
      * 操作人授权校验：确认「当前操作人」有权对该任务执行操作。
      *
-     * <p>20261018-安全加固：驳回入口此前完全跳过 {@link #verifyBeforeSubmit(String, TaskActionDTO)}。
+     * <p>：驳回入口此前完全跳过 {@link #verifyBeforeSubmit(String, TaskActionDTO)}。
      * 该方法位于 completeTask 的 actionType 分支之后，而 reject 分支在其之前就 return 了，
      * 于是 {@code POST /workflow/task/reject}、{@code /reject/to-step} 以及 completeTask 的
      * reject 分支三条路径都只校验「任务是否存在」，任意登录用户可把他人单据驳回到任意步骤。
@@ -599,7 +599,7 @@ public class TaskExecutionService {
         String loginUserId = taskSupportService.resolveLoginUserId();
         String operatorId = loginUserId != null ? loginUserId
                 : (dto != null ? dto.getUserId() : null);
-        // 20260723-新增：虚拟 taskId 纠错（由 BPMN fallback 生成的 taskId 无法直接用于 Flowable API）
+        // 虚拟 taskId 纠错（由 BPMN fallback 生成的 taskId 无法直接用于 Flowable API）
         String realTaskId = taskSupportService.resolveRealTaskId(taskId, operatorId);
         try {
             org.flowable.task.api.Task t = flowableEngineService.getTaskById(realTaskId);
@@ -621,7 +621,7 @@ public class TaskExecutionService {
             throw new WorkflowBusinessException("提交前校验失败: " + e.getMessage());
         }
 
-        // ============ 20260803-修复：严格校验目标步骤必须实际选择主办人或经办人 ============
+        // ============ ：严格校验目标步骤必须实际选择主办人或经办人 ============
         // 【产品规则】任何提交动作（下一步 / 退回 / 自由提交）的目标步骤，
         // 主办人 + 经办人 合并后必须至少有一个可办理人。这是最后兜底，
         // 即使前端校验被绕过（接口调用方绕过 UI），后端也要拦住。
@@ -634,7 +634,7 @@ public class TaskExecutionService {
         }
         boolean hasSponsor = dto.getSponsor() != null && !dto.getSponsor().isBlank();
         boolean hasParticipants = dto.getParticipants() != null && !dto.getParticipants().isBlank();
-        // 20260803-修复：兼容外部接口使用 targetUserId 字段的场景
+        // 兼容外部接口使用 targetUserId 字段的场景
         boolean hasTargetUserId = dto.getTargetUserId() != null && !dto.getTargetUserId().isBlank();
         if (!hasSponsor && !hasParticipants && !hasTargetUserId) {
             log.warn("[TaskExecutionService] 提交拦截：目标步骤 {} 主办人、经办人、目标用户均为空，taskId={}",
@@ -666,7 +666,7 @@ public class TaskExecutionService {
                 throw new WorkflowBusinessException("任务不存在: " + taskId);
             }
 
-            // 20261018-安全加固：校验当前操作人确实是该任务办理人。
+            // 校验当前操作人确实是该任务办理人。
             // 此前本方法只校验任务存在，任意登录用户可对任意 taskId 发起驳回。
             verifyOperatorAuthorized(taskId, userId);
 
@@ -687,7 +687,7 @@ public class TaskExecutionService {
             opinionRecord.setCreateTime(java.time.LocalDateTime.now());
             opinionMapper.insert(opinionRecord);
 
-            // 20260801-新增：写驳回操作日志到 fe_wf_operate_log（之前一直漏写，导致日志面板看不到驳回记录）
+            // 写驳回操作日志到 fe_wf_operate_log（之前一直漏写，导致日志面板看不到驳回记录）
             try {
                 ProcessOperateLogPO logPO = new ProcessOperateLogPO();
                 logPO.setId(IdWorker.getId());
@@ -739,7 +739,7 @@ public class TaskExecutionService {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
-        // 20261018-安全加固：校验当前操作人确实是该任务办理人。
+        // 校验当前操作人确实是该任务办理人。
         // targetStepId 完全由调用方控制，若不做人校验，等于把「把他人单据驳回到任意步骤」
         // 的能力开放给了任意登录用户。
         verifyOperatorAuthorized(taskId, userId);
@@ -774,7 +774,7 @@ public class TaskExecutionService {
      * @return 可驳回的节点列表
      */
     /**
-     * 20260731-修复：获取可驳回的步骤列表（真正实现）。
+     * 获取可驳回的步骤列表（真正实现）。
      * <p>
      * 修复点：
      *   - 旧实现仅返回空列表，前端"驳回指定步"功能不可用。
@@ -798,7 +798,7 @@ public class TaskExecutionService {
     }
 
     /**
-     * 20260731-新增：取"退回上一步"的唯一候选步骤（来源步骤）。
+     * 取"退回上一步"的唯一候选步骤（来源步骤）。
      * <p>
      * - 由 FlowableEngineService.getPreviousSourceStep 实现，
      *   如果当前任务是流程第一步（无来源步骤），返回 null，前端应提示"没有上一步"。
@@ -817,7 +817,7 @@ public class TaskExecutionService {
     /**
      * 收回（撤回）流程 —— 把流程从当前步骤退回到上一步骤。
      *
-     * <p><b>20261127-chenweihua 规则变更</b>：原规则为「只有流程发起人才能撤回自己发起的流程」，
+     * <p><b> 规则变更</b>：原规则为「只有流程发起人才能撤回自己发起的流程」，
      * 现改为：流程提交后、当前步骤的主办人/经办人<b>还没阅读</b>之前，只有
      * <b>实际把流程从上一环节下推到当前环节的人</b>才能收回上一步骤。
      * 同一步骤的其他经办人、下一步骤已读、流程已结束，均不允许收回。
@@ -861,7 +861,7 @@ public class TaskExecutionService {
                 throw new WorkflowBusinessException("流程实例不存在: " + instId);
             }
 
-            // ==================== 20261127-chenweihua 收回规则变更 ====================
+            // ====================  收回规则变更 ====================
             // 原规则（2026-09-05 ~ 2026-11-26）：只有流程发起人才能撤回自己的流程。
             // 新规则（2026-11-27 用户明确）：流程提交后、当前步骤（即下一步骤）的主办人/经办人
             // 【还没阅读】之前，只有【实际把流程从上一环节下推到当前环节的人】才能收回到上一步骤。
@@ -915,7 +915,7 @@ public class TaskExecutionService {
 
             log.info("撤回流程成功: instId={}", instId);
         } finally {
-            // 20261015-chenweihua：锁必须在事务完成之后才释放，不能在这里直接放。
+            // 锁必须在事务完成之后才释放，不能在这里直接放。
             // Java 的 finally 先于 Spring 事务代理的 commit 执行，锁一释放下一个线程就能拿到它，
             // 此时本事务的写还没落地：T2 在 READ COMMITTED 下读到的仍是旧数据，
             // 「实例不存在 / 不是发起人」这些校验会基于过期快照全部通过 —— 并发撤回等于没互斥。
@@ -1012,7 +1012,7 @@ public class TaskExecutionService {
     /**
      * 委托任务 —— 把「我」在本流程本步骤的待办整体转给受托人。
      *
-     * <p><b>20261127-chenweihua 规则变更</b>（原实现只调引擎 delegateTask，业务表
+     * <p><b> 规则变更</b>（原实现只调引擎 delegateTask，业务表
      * fe_wf_step_sign_user 不动，导致受托人根本收不到待办）：
      * <ul>
      *   <li>只有「本人此刻确有该步骤待办」才能委托：我不是本步骤的主办人/经办人时
@@ -1055,7 +1055,7 @@ public class TaskExecutionService {
         String instId = task.getInstid();
         String stepId = task.getStepid();
 
-        // 20261127-chenweihua：委托只在「本人有待办」时生效。
+        // 委托只在「本人有待办」时生效。
         // 与 isAuthorizedTaskHandler 的区别：那里允许 assignee / 临时会签兜底，
         // 委托必须严格以业务表未办行为准（流程已结束、已提交过、不是我办的都拦掉）。
         List<StepSignUserPO> pendingRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
@@ -1084,7 +1084,7 @@ public class TaskExecutionService {
             stepSignUserMapper.updatePendingUserId(instId, stepId, operatorId, targetId);
         }
 
-        // 20261127-chenweihua：同步「当前办理人」列。
+        // 同步「当前办理人」列。
         // 列表/详情的当前办理人取 fe_wf_inst_step.deal_user（逗号分隔的用户ID），
         // 只改 sign_user 会让列表继续显示原办理人，用户会以为委托没生效。
         try {

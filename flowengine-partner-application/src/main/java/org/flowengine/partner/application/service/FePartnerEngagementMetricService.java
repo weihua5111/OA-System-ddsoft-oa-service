@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 伙伴参与度指标应用服务接口（契约 01 卷资源 engagementMetric，owner 档子资源）。
- * 20261116-chenweihua：无专用动作端点，走通用桥接；create 缺省按种子公式算 activeScore、
+ * 无专用动作端点，走通用桥接；create 缺省按种子公式算 activeScore、
  * 按阈值算 level；update 不强制重算（忠实 demo saveEngagement）。
  * 本资源是 GET /partner/info/health 健康度行的键。
  */

@@ -9,8 +9,6 @@ import lombok.Data;
  * （inst_id / step_name / curhandler），由 InstStepQueryRepository 端口返回，
  * 隔断 application 层对 infrastructure 的 InstStepPO/InstStepMapper 依赖。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 public class InstStepBrief {

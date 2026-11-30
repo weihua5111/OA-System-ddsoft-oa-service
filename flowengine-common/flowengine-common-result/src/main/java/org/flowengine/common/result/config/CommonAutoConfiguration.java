@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Bean;
 /**
  * FlowEngine 统一响应自动配置
  *
- * @author 陈伟华
  */
 @AutoConfiguration
 public class CommonAutoConfiguration {

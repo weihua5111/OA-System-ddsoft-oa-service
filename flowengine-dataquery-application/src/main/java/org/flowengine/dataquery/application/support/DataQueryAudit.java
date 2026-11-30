@@ -6,7 +6,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 /**
  * 审计字段取值。
  *
- * <p>20261116-chenweihua：LoginHelper 在无登录态（匿名公开页、异步线程）时会抛异常，
+ * <p>：LoginHelper 在无登录态（匿名公开页、异步线程）时会抛异常，
  * 所以这里统一 try-catch 兜底返回 null。业务代码里到处写 try-catch 只会淹掉真正的错误。
  */
 @Slf4j

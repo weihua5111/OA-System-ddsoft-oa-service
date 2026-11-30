@@ -1,8 +1,8 @@
 -- ============================================================================
--- V20261026_01 CRM 客户关系管理中台 schema（20261026-chenweihua）
+-- V20261026_01 CRM 客户关系管理中台 schema（
 --
 -- 依据原型：D:\dev\oa-web\TEM013 - AxureUX客户关系管理系统中台原型模板 v1.1(AxureShop) 2
--- 依据文档：docs/20261026-CMR模块-前后端对接契约.md（唯一契约基准）
+-- 依据文档：docs/
 -- 目标库  ：PostgreSQL 18.6 @ localhost:5432 / db=postgres
 --
 -- 幂等性：全部 CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS，

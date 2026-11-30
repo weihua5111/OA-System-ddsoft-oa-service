@@ -32,7 +32,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 多态评论应用服务（20261127-chenweihua，契约 05 §19）
+ * 多态评论应用服务（，契约 05 §19）
  * <p>
  * projectId 一律从目标对象反查，杜绝跨项目挂评论；mentions 入参解析后去重发通知，
  * 同一评论同一人只一条；删除仅本人或项目负责人（superadmin 视为 owner）。

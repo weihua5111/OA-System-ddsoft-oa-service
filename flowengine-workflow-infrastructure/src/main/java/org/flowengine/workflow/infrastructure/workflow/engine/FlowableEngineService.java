@@ -247,7 +247,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20260731-新增：查询历史任务（流程已结束的任务在历史表）。
+     * 查询历史任务（流程已结束的任务在历史表）。
      * @param taskId Flowable 任务ID
      * @return HistoricTaskInstance 或 null
      */
@@ -360,7 +360,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20260801-bug-fix：批量按 deploymentId 集合查 deployment.category_。
+     * fix：批量按 deploymentId 集合查 deployment.category_。
      * 避免在循环里单点查 act_re_deployment 触发 N+1。
      *
      * @param deploymentIds 流程定义关联的 deploymentId 集合
@@ -373,7 +373,7 @@ public class FlowableEngineService {
         }
         try {
             // Flowable in 查询：一次 SQL 拿全
-            // 20260801-修复: Flowable 新版 deploymentIds(Collection) 已收紧成 deploymentIds(List), 入参转成 ArrayList
+            // Flowable 新版 deploymentIds(Collection) 已收紧成 deploymentIds(List), 入参转成 ArrayList
             java.util.List<org.flowable.engine.repository.Deployment> deps = repositoryService
                     .createDeploymentQuery()
                     .deploymentIds(new java.util.ArrayList<>(deploymentIds))
@@ -393,7 +393,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20260801-bug-fix：批量按 deploymentId 集合查 deploymentTime（用于排序）。
+     * fix：批量按 deploymentId 集合查 deploymentTime（用于排序）。
      * 避免在循环里 singleResult 触发 N+1。
      *
      * @param deploymentIds 流程定义关联的 deploymentId 集合
@@ -405,7 +405,7 @@ public class FlowableEngineService {
             return result;
         }
         try {
-            // 20260801-修复: Flowable 新版 deploymentIds(Collection) 已收紧成 deploymentIds(List), 入参转成 ArrayList
+            // Flowable 新版 deploymentIds(Collection) 已收紧成 deploymentIds(List), 入参转成 ArrayList
             java.util.List<org.flowable.engine.repository.Deployment> deps = repositoryService
                     .createDeploymentQuery()
                     .deploymentIds(new java.util.ArrayList<>(deploymentIds))
@@ -427,7 +427,7 @@ public class FlowableEngineService {
     /**
      * 设置流程变量（兼容 execution / processInstance）
      * <p>
-     * 20260724-改：原先直接调 runtimeService.setVariable(executionId, ...)，
+     * 原先直接调 runtimeService.setVariable(executionId, ...)，
      *   当 executionId 是 processInstanceId（草稿阶段或无活动 execution 时）会抛
      *   "execution xxx doesn't exist"，整个草稿事务回滚，InstInfoPO 也没保存。
      * <p>
@@ -713,7 +713,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20261121-chenweihua：D2 自动化条件定向跳转——把引擎当前活动任务校正到目标步骤。
+     * D2 自动化条件定向跳转——把引擎当前活动任务校正到目标步骤。
      *
      * <p>在 completeTask 正常推进引擎之后调用：引擎按 BPMN 默认连线走到的步骤若与
      * 自动化条件决策的目标步骤不一致，用 changeState 把活动任务迁移到目标步骤
@@ -934,7 +934,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20260815-新增：批量获取任务对应的流程实例ID
+     * 批量获取任务对应的流程实例ID
      */
     public Map<String, String> getProcessInstanceIdsByTaskIds(List<String> taskIds) {
         if (taskIds == null || taskIds.isEmpty()) {
@@ -951,7 +951,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20260815-新增：根据流程实例ID获取流程定义Key
+     * 根据流程实例ID获取流程定义Key
      */
     public String getProcessDefinitionKeyByInstanceId(String processInstanceId) {
         ProcessInstance pi = runtimeService.createProcessInstanceQuery()
@@ -1049,7 +1049,7 @@ public class FlowableEngineService {
     /**
      * 列出流程实例的活动任务
      *
-     * <p>20261015-chenweihua：补 {@code orderByTaskCreateTime().asc()}。
+     * <p>：补 {@code orderByTaskCreateTime().asc()}。
      * 为什么必须排序：PostgreSQL 不保证无 ORDER BY 查询的返回顺序，同一个查询在不同执行计划下
      * 顺序可能变化。调用方是按 {@code list.get(0)} 取"下一步骤代表"的，顺序不确定就意味着
      * 并行网关场景下到底给哪个分支创建待办是不确定的 —— 表现为"同一流程有时有两条待办、
@@ -1205,7 +1205,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20261018-chenweihua：判断用户在该实例上是否承担过任务（已办或在办）。
+     * 判断用户在该实例上是否承担过任务（已办或在办）。
      * 用 count 而非 list()：只需要「有没有」，不需要把整段历史实例的实体拉进 JVM。
      * 刻意不加 .finished()，理由见端口注释。
      */
@@ -1328,7 +1328,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20261110-chenweihua：按任务ID取「流程定义中全部用户任务」，供"自由提交"选择目标步骤。
+     * 按任务ID取「流程定义中全部用户任务」，供"自由提交"选择目标步骤。
      *
      * <p>修复背景：TaskNextStepService#getAllSubmitableSteps 之前把 taskId 传给了
      * {@link #getAllUserTasksOfProcess(String)}（该方法的入参是 processInstanceId），
@@ -1357,7 +1357,7 @@ public class FlowableEngineService {
     }
 
     /**
-     * 20261110-chenweihua：按当前任务计算「下一步骤」，严格沿 BPMN 出线推导。
+     * 按当前任务计算「下一步骤」，严格沿 BPMN 出线推导。
      *
      * <p>修复背景：TaskNextStepService 曾把 taskId 传给
      * {@link #getNextStepInfos(String, Map)} 的 processDefinitionId 参数，查不到流程定义
@@ -1402,7 +1402,7 @@ public class FlowableEngineService {
     /**
      * 递归收集下一批用户任务（或流程结束标记）。
      *
-     * <p>20261110-chenweihua：这里刻意<b>不做条件表达式求值</b>。
+     * <p>：这里刻意<b>不做条件表达式求值</b>。
      * 一是表达式求值需要流程变量，UI 阶段变量往往还没齐；二是分支裁决本来就由
      * Flowable 在 completeTask 时完成，这里只需要把"当前节点出线上能到达的下一批
      * 用户任务"如实列给用户 —— 一个或多个，符合业务直觉，也不会因为变量缺失

@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 群文件分页结果。
  *
- * @author 陈伟华
  */
 @Data
 @Builder

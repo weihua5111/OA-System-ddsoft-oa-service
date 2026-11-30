@@ -23,7 +23,6 @@ import java.util.Optional;
  * <p>
  * Infrastructure layer repository implementation for corner UI customization
  *
- * @author 陈伟华
  */
 @Slf4j
 @Repository

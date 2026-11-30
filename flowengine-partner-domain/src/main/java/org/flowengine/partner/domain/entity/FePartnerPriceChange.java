@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 价格变更申请（契约 03 卷 §3.4 / 附录 A.100.6，真源 demo/pricebook.ts PriceChange）。
- * 20261116-chenweihua：oldValue 为申请时字段值快照（promoPrice 为 null 时记 0）；
+ * oldValue 为申请时字段值快照（promoPrice 为 null 时记 0）；
  * oldPromoStart/oldPromoEnd 为旧促销期快照 ——「只改期不改价」的变更要能展示期变化，
  * 且审批回写后旧值仍可追溯。审批通过才回写价盘。
  */

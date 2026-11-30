@@ -19,8 +19,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * - 路径映射
  * - 静态资源映射
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @Configuration
@@ -67,7 +65,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     }
 
     /**
-     * 20260515-陈伟华-配置静态资源映射：将 /files/** 映射到本地文件系统
+     * 配置静态资源映射：将 /files/** 映射到本地文件系统
      * 用于 IM 图片、文件等静态资源的访问
      */
     @Override

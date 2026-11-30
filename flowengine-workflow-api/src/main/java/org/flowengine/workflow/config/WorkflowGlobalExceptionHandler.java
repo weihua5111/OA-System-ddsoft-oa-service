@@ -27,14 +27,13 @@ import java.util.stream.Collectors;
  * - 不混淆系统内外部细节；
  * - 记录完整异常堆栈。
  *
- * @author ChenWeihua
- * @note 20260402-新增：统一异常处理
+ * ：统一异常处理
  */
 @Slf4j
 @RestControllerAdvice(basePackages = "org.flowengine.workflow.web")
 public class WorkflowGlobalExceptionHandler {
 
-    // 20261029-chenweihua：原先此处有 @ExceptionHandler(WorkflowBusinessException.class)
+    // 原先此处有 @ExceptionHandler(WorkflowBusinessException.class)
     // （domain 层那个），但与本类和公共 GlobalExceptionHandler 都无 @Order，
     // 命中谁取决于 bean 注册顺序，实际上这段代码从未生效。
     // 现已迁到带 @Order(100) 的 WorkflowDomainExceptionHandler 独占处理，

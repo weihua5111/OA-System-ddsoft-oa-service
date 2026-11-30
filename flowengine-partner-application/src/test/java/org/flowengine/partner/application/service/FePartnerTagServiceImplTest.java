@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：伙伴标签应用服务契约口径测试（契约 01 卷资源 tag，company 档）。
+ * 伙伴标签应用服务契约口径测试（契约 01 卷资源 tag，company 档）。
  * 钉住：company 档不收敛、标签名唯一、version 纪律、固定文案逐字。
  */
 @ExtendWith(MockitoExtension.class)

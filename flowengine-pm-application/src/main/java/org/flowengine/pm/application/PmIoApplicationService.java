@@ -47,7 +47,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 导入导出应用服务（20261127-chenweihua，契约 05 §26，B12）
+ * 导入导出应用服务（，契约 05 §26，B12）
  * <p>
  * dry-run 与 import 共用同一套逐行校验：dry-run 0 入库只出报告；import 全过才入库，有错整体拒绝。
  * 任务编号走项目 task_seq 计数器（照 PmTaskApplicationService），状态取工作流初始态；

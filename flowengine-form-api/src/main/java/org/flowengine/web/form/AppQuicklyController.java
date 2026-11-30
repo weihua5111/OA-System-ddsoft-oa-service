@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260402-快捷应用 Controller
+ * Controller
  * 前端API: /sys/form/appQuickly/*
  */
 @RestController
@@ -28,7 +28,6 @@ public class AppQuicklyController {
     private final AppQuicklyService appQuicklyService;
 
     /**
-     * 20260402-查询快捷应用列表
      */
     @PostMapping("/list")
     @SaCheckLogin
@@ -45,7 +44,6 @@ public class AppQuicklyController {
     }
 
     /**
-     * 20260402-保存快捷应用
      */
     @PostMapping("/save")
     @SaCheckLogin
@@ -65,7 +63,6 @@ public class AppQuicklyController {
     }
 
     /**
-     * 20260402-删除快捷应用
      */
     @PostMapping("/del")
     @SaCheckLogin

@@ -9,7 +9,6 @@ import lombok.EqualsAndHashCode;
 /**
  * 参数配置表 sys_config
  *
- * @author 陈伟华
  */
 
 @Data

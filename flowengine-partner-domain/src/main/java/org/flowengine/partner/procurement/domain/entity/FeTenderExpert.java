@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 评标专家（契约 06 卷 §6.5，表 fe_tender_expert，附录 A.100.25 TenderExpert）。
- * 20261117-chenweihua：status active/idle/disabled；drawCount 累计抽取次数（成功 +1）。
+ * status active/idle/disabled；drawCount 累计抽取次数（成功 +1）。
  * avoidHistory {supplierId,reason}[] 落 text 列（抽取命中本标段投标供应商则剔除）。附录未列 version。
  */
 @Data

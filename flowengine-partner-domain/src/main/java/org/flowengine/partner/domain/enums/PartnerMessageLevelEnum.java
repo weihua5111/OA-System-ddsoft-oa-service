@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 站内信级别（契约 05 卷 §5.9 专项族 notify，字典 message_level）。
- * 20261116-chenweihua：真源 demo/notify.ts MessageLevel / messageLevelLabel。
+ * 真源 demo/notify.ts MessageLevel / messageLevelLabel。
  */
 @Getter
 public enum PartnerMessageLevelEnum {

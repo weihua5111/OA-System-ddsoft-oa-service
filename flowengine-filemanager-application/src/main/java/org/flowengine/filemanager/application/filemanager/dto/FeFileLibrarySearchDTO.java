@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
 /**
- * 20260428-文库内搜索请求 DTO
+ * DTO
  */
 @Schema(description = "文库内搜索请求")
 public class FeFileLibrarySearchDTO {

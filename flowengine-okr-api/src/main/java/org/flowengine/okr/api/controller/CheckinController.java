@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 打卡接口（方案 §4 M4）。
- * 20261010-chenweihua：打卡是 KR 进度的唯一写入口，故除读接口外全部需要 edit 权限。
+ * 打卡是 KR 进度的唯一写入口，故除读接口外全部需要 edit 权限。
  */
 @Slf4j
 @RestController("okrCheckinController")
@@ -46,7 +46,7 @@ public class CheckinController {
     /**
      * 某 KR 的打卡历史（打卡日历）。
      *
-     * <p>20261110-chenweihua（日打卡）：granularity 可选，week/day 只回该粒度，
+     * <p>：granularity 可选，week/day 只回该粒度，
      * 不传回全部——老页面不传参也必须看到和以前一样的结果，故不给默认值。
      *
      * @param keyResultId KR 主键
@@ -61,7 +61,7 @@ public class CheckinController {
 
     /**
      * 打卡日历（按周铺格，未打卡周次也占位）。
-     * 20261010-chenweihua：与 /history 的区别——history 只回有记录的周次（明细），
+     * 与 /history 的区别——history 只回有记录的周次（明细），
      * calendar 铺满整个周期（视图）。前端画日历要的是后者，用 history 自己补空格
      * 会在「周期中途改变总周数」时补错。
      *
@@ -86,7 +86,7 @@ public class CheckinController {
 
     /**
      * 提交打卡（同时回写 KR 的当前值/进度/建议分）。
-     * 20261110-chenweihua：入参多一个 granularity（week 周卡 / day 日卡），
+     * 入参多一个 granularity（week 周卡 / day 日卡），
      * 不传按周卡处理，老前端不用改也能继续用；路径与权限码刻意不动。
      */
     @SaCheckPermission("okr:checkin:add")

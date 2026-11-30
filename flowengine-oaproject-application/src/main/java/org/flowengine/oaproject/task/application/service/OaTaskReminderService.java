@@ -3,8 +3,6 @@ package org.flowengine.oaproject.task.application.service;
 /**
  * 任务提醒调度服务（P1-01 三档递进提醒 + P1-06 未读回执提醒）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskReminderService {
 

@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 /**
  * 菜单复制DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuCopyDTO(
         @NotBlank(message = "源类型ID不能为空")

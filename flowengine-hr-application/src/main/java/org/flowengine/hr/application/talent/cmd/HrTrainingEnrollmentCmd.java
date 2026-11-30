@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 /**
  * 培训报名新增/修改入参（前端 HrTrainingEnrollment，types/api/hr/talent.ts L117-126）。
- * 20261117-chenweihua：create=报名（enrollment.vue resolveEnroll 口径：仅启用中计划、课程属计划组合、
+ * create=报名（enrollment.vue resolveEnroll 口径：仅启用中计划、课程属计划组合、
  * 员工在职且落适用部门、三键 (planId,courseId,userId) 非取消态防重、名额每计划每课程 10 人非取消计数
  * ——DTO 冻结无名额字段，演示口径常量承接，真实名额待计划字段接入），服务端置 status=enrolled、
  * score/credits=0、certificate=[]，均不接受入参；update 承载状态机（enrolled→attended 签到 /

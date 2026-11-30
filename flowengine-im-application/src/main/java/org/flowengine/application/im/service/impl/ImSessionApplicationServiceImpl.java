@@ -38,7 +38,7 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
         if (sessions.isEmpty()) return new ArrayList<>();
 
         Map<String, String> targetIdToQueryId = new HashMap<>();
-        // 20261128-chenweihua：原来这段用 peek + map 对同一个 toUserId 连调两次 resolveSysUserId，
+        // 原来这段用 peek + map 对同一个 toUserId 连调两次 resolveSysUserId，
         // 且每次调用都要现编译一次正则（会话多时是纯浪费）；改为一次解析、LinkedHashSet 去重。
         // 用 LinkedHashSet 而不是 HashSet：保持「先出现的会话先出现」的顺序，
         // 拼出来的 IN 参数顺序与改造前一致，便于排查 SQL 时对照。
@@ -301,7 +301,7 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
     }
 
     /**
-     * 20261128-chenweihua：会话列表按会话数循环调用 resolveSysUserId，
+     * 会话列表按会话数循环调用 resolveSysUserId，
      * 原来每次都 Pattern.compile 一遍；抽成常量只编译一次。
      */
     private static final java.util.regex.Pattern DIGITS_PATTERN = java.util.regex.Pattern.compile("(\\d+)");

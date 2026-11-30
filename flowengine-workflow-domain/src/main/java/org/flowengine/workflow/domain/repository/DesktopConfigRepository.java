@@ -13,10 +13,8 @@ import java.util.Optional;
  * 可见性过滤（{@code status = 1}、{@code is_default = 1}、{@code user_id IS NULL}）与排序
  * 完全由 infrastructure 侧决定，端口不再重复表达。
  * <p>
- * 20261013-A0-2 lane A：方法按 DesktopConfigApplicationService 的实际用法逐个长出，不增不减。
+ * 2 lane A：方法按 DesktopConfigApplicationService 的实际用法逐个长出，不增不减。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface DesktopConfigRepository {
 

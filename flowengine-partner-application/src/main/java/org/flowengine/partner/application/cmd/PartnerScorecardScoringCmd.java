@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * 记分卡提交评分入参（契约 05 卷 §5.3 POST /partner/performance/scorecard/{id}/scoring）。
  *
- * <p>20261116-chenweihua：守卫序 状态允许评分 → 权重合计=100% → 每维得分 0-100；
+ * <p>：守卫序 状态允许评分 → 权重合计=100% → 每维得分 0-100；
  * 通过后置 reviewing，评分人取登录昵称（demo submitScoring 逐字）。</p>
  */
 @Data

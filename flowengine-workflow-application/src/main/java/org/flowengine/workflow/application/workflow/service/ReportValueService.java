@@ -24,7 +24,7 @@ public class ReportValueService {
     /**
      * 报表取数网关（domain 端口）。
      *
-     * 20261015-P1-5b：原先本服务注入 JdbcTemplate 直查 form_data_flow_id_conversion /
+     * 5b：原先本服务注入 JdbcTemplate 直查 form_data_flow_id_conversion /
      * oa_inst_info 并执行动态拼装的聚合 SQL，属架构审计 P1-5 点名的应用层持有 JDBC 细节。
      * 现统一走 domain 端口，SQL 与元数据查询全部下移到 infrastructure。
      *

@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 业绩目标仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导，
@@ -159,7 +158,7 @@ public class FeCrmTargetRepositoryImpl implements FeCrmTargetRepository {
 
     /**
      * 归属人过滤。
-     * 20261026-chenweihua：成员目标按人收敛，但部门/公司目标的归属人存的是该部门或公司的代表 id，
+     * 成员目标按人收敛，但部门/公司目标的归属人存的是该部门或公司的代表 id，
      * 一并按「归属人 = 当前用户」过滤会把所有部门/公司目标对所有人隐藏，
      * 所以带上「或范围为部门/公司」的分支，把这两类目标放出来（契约 §3 的口径）。
      */

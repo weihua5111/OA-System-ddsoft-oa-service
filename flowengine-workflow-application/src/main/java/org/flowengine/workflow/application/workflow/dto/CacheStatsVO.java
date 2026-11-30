@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
  * 缓存统计结果VO (class)
  * 用于返回缓存统计信息
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

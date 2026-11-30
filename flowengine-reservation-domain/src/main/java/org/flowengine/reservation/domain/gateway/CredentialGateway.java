@@ -2,7 +2,7 @@ package org.flowengine.reservation.domain.gateway;
 
 /**
  * 数字凭证端口（运行域 → 凭证子域）。
- * 20261007-chenweihua：凭证的签发、撤销、重签由 P5（A5）实现，运行域只在状态流转的
+ * 凭证的签发、撤销、重签由 P5（A5）实现，运行域只在状态流转的
  * 关键节点调用，不碰 fe_rsv_credential 的字段。
  *
  * <p><b>三个动作对应的业务时机</b>：

@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 指标关系（契约 IndicatorRelation）：构成/关联/层级。
  */
 @Data

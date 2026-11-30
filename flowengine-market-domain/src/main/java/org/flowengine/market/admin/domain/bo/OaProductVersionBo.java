@@ -11,8 +11,6 @@ import java.math.BigDecimal;
 /**
  * 产品版本 BO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

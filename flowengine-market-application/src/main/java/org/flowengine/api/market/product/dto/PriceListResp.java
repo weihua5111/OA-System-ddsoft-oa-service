@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 价格列表响应 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "价格列表响应")
 @Data

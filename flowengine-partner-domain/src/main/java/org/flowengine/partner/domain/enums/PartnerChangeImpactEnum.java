@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 变更影响程度（契约 05 卷 §5.9 专项族 change，字典 change_impact）。
- * 20261116-chenweihua：真源 demo/change.ts ChangeImpact / changeImpactLabel。
+ * 真源 demo/change.ts ChangeImpact / changeImpactLabel。
  */
 @Getter
 public enum PartnerChangeImpactEnum {

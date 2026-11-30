@@ -30,7 +30,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T6 培训报名仓储行为级钉死（T2 Minor-5）。
+ * T6 培训报名仓储行为级钉死（T2 Minor-5）。
  * updateById 显式乐观锁 WHERE revision=? AND del_flag='0' + SET revision+1，mapper 返 0 仓储透传 0
  * （调用方据此报版本冲突，不得静默吞）；id/revision 缺失直接 0 行不打库。
  * selectByPlanId/selectByUserId 是三键防重与名额计数的取数前提（应用层据此排除 cancelled），

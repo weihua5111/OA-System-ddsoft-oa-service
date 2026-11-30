@@ -27,7 +27,7 @@ public class StepFrontendController {
 
     private final OpinionApplicationService opinionApplicationService;
     private final OpinionFrontendConverter opinionFrontendConverter;
-    // 20261016-chenweihua：拼接取数改走应用层后，本类不再需要 JdbcTemplate 与 ObjectMapper。
+    // 拼接取数改走应用层后，本类不再需要 JdbcTemplate 与 ObjectMapper。
     // 原先 splicing 接口在本层用 JdbcTemplate 直查 fe_wf_step_setting_legacy，
     // 既越过分层，又因为主键传错而恒返回空（详见 splicing 方法注释）。
     private final ProcessInstanceConfigService processInstanceConfigService;
@@ -38,7 +38,7 @@ public class StepFrontendController {
      *
      * <p>数据源：{@code fe_wf_step_setting_legacy.splicing_config}（PR #5 起 v3 表已 DROP）。</p>
      *
-     * <p>20261016-chenweihua：改为按 {@code instId + stepId} 取数，解析逻辑下沉到
+     * <p>：改为按 {@code instId + stepId} 取数，解析逻辑下沉到
      * {@code ProcessInstanceConfigService.getSplicingList}。
      * 原实现在本 Controller 里用 JdbcTemplate 直查，存在三个叠加缺陷导致恒返回空：
      * modelId 传的是 modelKey 而非 fe_wf_model.id、无 proc_version 谓词、
@@ -75,10 +75,10 @@ public class StepFrontendController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId,
             @Parameter(description = "用户名") @RequestParam(required = false) String userName,
             @Parameter(description = "意见类型") @RequestParam(required = false, defaultValue = "approve") String opinionType,
-            // 20260720-新增：审批结果（1=同意 / 2=不同意），多选用逗号分隔
+            // 审批结果（1=同意 / 2=不同意），多选用逗号分隔
             @RequestParam(required = false) String approvalResult) {
         log.info("添加审批意见: instId={}, stepId={}, userId={}", instId, stepId, userId);
-        // 20260729-修复：根因 —— LoginHelper.getUserId()/getUsername() 走的是
+        // 根因 —— LoginHelper.getUserId()/getUsername() 走的是
         // StpUtil.getExtra() (token payload)，而 getLoginUser() 走的是 Redis 缓存。
         // 项目里 LoginHelper.getLoginUser() 能拿到完整数据（诊断日志显示 userId=1, userName=admin, nickname=超级Li），
         // 但 getUserId()/getUsername() 返回 null —— 因为 token extra 里没存这两个字段。
@@ -106,7 +106,7 @@ public class StepFrontendController {
                 org.flowengine.common.satoken.utils.LoginHelper.getUserId(),
                 org.flowengine.common.satoken.utils.LoginHelper.getUsername(),
                 luSummary);
-            // 20260729-修复：把反射拿到的值赋给入参
+            // 把反射拿到的值赋给入参
             if ((userId == null || userId.isBlank()) && luUserId != null && !"null".equals(luUserId)) {
                 userId = luUserId;
             }
@@ -118,7 +118,7 @@ public class StepFrontendController {
         } catch (Exception e) {
             log.warn("[addOpinion-diag] LoginHelper 读取异常: {}", e.getMessage());
         }
-        // 20260720-修复：兜底用 LoginHelper（向前兼容旧 token extra 里有数据的情况）
+        // 兜底用 LoginHelper（向前兼容旧 token extra 里有数据的情况）
         if (userId == null || userId.isBlank()) {
             try {
                 Object uid = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
@@ -142,7 +142,7 @@ public class StepFrontendController {
             } catch (Exception ignore) {
             }
         }
-        // 20260729-修复：前端未传、且 LoginHelper 也拿不到时,userName 可能仍是 null/空串,
+        // 前端未传、且 LoginHelper 也拿不到时,userName 可能仍是 null/空串,
         // 落库会触发 fe_wf_opinion.user_name NOT NULL 约束。这里打 warn 便于追踪,
         // 真正的兜底由 OpinionApplicationService.addOpinion 完成(强制默认占位)。
         if (userName == null || userName.isBlank()) {
@@ -150,13 +150,13 @@ public class StepFrontendController {
                     instId, stepId, userId);
         }
         Opinion po = opinionApplicationService.addOpinion(instId, stepId, content, userId, userName, opinionType);
-        // 20260720-新增：写入审批结果（1=同意 / 2=不同意）
+        // 写入审批结果（1=同意 / 2=不同意）
         if (approvalResult != null && !approvalResult.isBlank()) {
             try {
                 String first = approvalResult.split(",")[0].trim();
                 Integer ar = Integer.parseInt(first);
                 if (ar == 1 || ar == 2) {
-                    // 20260721-修复：service 已写入库；重新读出以返回最新值给前端，避免 VO 仍带旧 approvalResult。
+                    // service 已写入库；重新读出以返回最新值给前端，避免 VO 仍带旧 approvalResult。
                     Opinion updated = opinionApplicationService.updateOpinionApprovalResult(po.getOpinionId(), ar);
                     if (updated != null) po = updated;
                 }
@@ -164,7 +164,7 @@ public class StepFrontendController {
                 log.warn("解析 approvalResult 失败: raw={}, err={}", approvalResult, e.getMessage());
             }
         }
-        // 20260729-修复：用 OpinionFrontendVO 而不是 OpinionVO 返回，
+        // 用 OpinionFrontendVO 而不是 OpinionVO 返回，
         // 字段名严格对齐前端 FlowOpinionItem (username/startime/postime/...)。
         return R.ok(opinionFrontendConverter.toFrontendVO(po));
     }
@@ -175,7 +175,7 @@ public class StepFrontendController {
         log.info("添加审批意见(JSON): instId={}, userId={}, hasAttachment={}",
                 request.getInstId(), request.getUserId(),
                 request.getAttachments() != null && !request.getAttachments().isBlank());
-        // 20260729-修复：JSON 接口没有自动从 query 取 userId/userName，这里兜底取当前登录用户，
+        // JSON 接口没有自动从 query 取 userId/userName，这里兜底取当前登录用户，
         // 与 /addopinion 行为对齐，避免 service 落库时 userName=null 触发 NOT NULL 约束。
         String resolvedUserId = request.getUserId();
         String resolvedUserName = request.getUserName();
@@ -199,13 +199,13 @@ public class StepFrontendController {
                 resolvedUserName,
                 request.getOpinionType(),
                 request.getAttachments());
-        // 20260720-新增：写入审批结果（1=同意 / 2=不同意，多选用逗号分隔）
+        // 写入审批结果（1=同意 / 2=不同意，多选用逗号分隔）
         if (request.getApprovalResult() != null && !request.getApprovalResult().isBlank()) {
             try {
                 String first = request.getApprovalResult().split(",")[0].trim();
                 Integer ar = Integer.parseInt(first);
                 if (ar == 1 || ar == 2) {
-                    // 20260721-修复：service 已写入库；重新读出以返回最新值给前端，避免 VO 仍带旧 approvalResult。
+                    // service 已写入库；重新读出以返回最新值给前端，避免 VO 仍带旧 approvalResult。
                     Opinion updated = opinionApplicationService.updateOpinionApprovalResult(po.getOpinionId(), ar);
                     if (updated != null) po = updated;
                 }
@@ -259,12 +259,12 @@ public class StepFrontendController {
         log.info("获取意见列表: instId={}, stepId={}", instId, stepId);
         List<Opinion> poList;
         if (stepId != null && !stepId.isEmpty()) {
-            // 20261016-chenweihua：原按 stepId 单查，instId 被丢弃 → 跨实例串意见。改用组合查询。
+            // 原按 stepId 单查，instId 被丢弃 → 跨实例串意见。改用组合查询。
             poList = opinionApplicationService.getOpinionsByInstIdAndStepId(instId, stepId);
         } else {
             poList = opinionApplicationService.getOpinionsByInstId(instId);
         }
-        // 20260729-修复：OpinionVO 字段名与前端 FlowOpinionItem 完全不同（userName vs username 等），
+        // OpinionVO 字段名与前端 FlowOpinionItem 完全不同（userName vs username 等），
         // 必须用 OpinionFrontendConverter 转成前端能识别的字段。
         List<OpinionFrontendVO> voList = opinionFrontendConverter.toFrontendVOListFromDomain(poList);
         return R.ok(voList);
@@ -278,9 +278,9 @@ public class StepFrontendController {
         private String userId;
         private String userName;
         private String opinionType;
-        /** 20260720-新增：意见附件 JSON 字符串 */
+        /** 意见附件 JSON 字符串 */
         private String attachments;
-        /** 20260720-新增：审批结果（1=同意 / 2=不同意，多选用逗号分隔） */
+        /** 审批结果（1=同意 / 2=不同意，多选用逗号分隔） */
         private String approvalResult;
     }
 }

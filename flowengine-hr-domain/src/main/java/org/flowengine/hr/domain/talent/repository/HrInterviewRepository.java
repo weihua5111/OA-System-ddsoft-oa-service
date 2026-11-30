@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 面试记录仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）——状态机推进并发安全靠它兜底；
  * 终面状态与 Offer 状态自洽由应用层保证。
  */

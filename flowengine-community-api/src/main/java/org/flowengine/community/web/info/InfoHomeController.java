@@ -22,8 +22,6 @@ import java.util.Map;
  * 一次请求聚合门户首屏所需数据，减少前端并发请求数；
  * 各子项均为只读查询，未登录时可匿名访问（可见范围由 Service 层控制）。
  *
- * @author flowengine
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/fe/info-c/home")

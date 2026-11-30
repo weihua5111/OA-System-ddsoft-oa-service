@@ -4,7 +4,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 20260328-陈伟华-表单设计模块配置属性
+ * 表单设计模块配置属性
  */
 @Data
 @ConfigurationProperties(prefix = "flowengine.form")

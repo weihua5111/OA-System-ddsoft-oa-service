@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 搜索分享Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface FeSearchShareMapper extends BaseMapper<FeSearchSharePO> {

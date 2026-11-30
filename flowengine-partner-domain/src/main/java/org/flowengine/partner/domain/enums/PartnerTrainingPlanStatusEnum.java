@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 培训计划状态（契约 05 卷 §5.5 / 附录 A.100.12，training.ts TrainingPlanStatus）。
- * 20261116-chenweihua：planned 待启动 → in_progress 进行中 → completed 已完成 / cancelled 已取消。
+ * planned 待启动 → in_progress 进行中 → completed 已完成 / cancelled 已取消。
  * 与桥接培训快照 FePartnerTraining 是两套形状，不复用。
  */
 @Getter

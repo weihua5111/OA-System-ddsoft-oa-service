@@ -29,7 +29,7 @@ public class SysIconController {
     private final SysIconService iconService;
 
     /**
-     * 20261123-chenweihua：文件"业务确认"标记端口（可选注入，缺失时跳过确认不影响主流程）。
+     * 文件"业务确认"标记端口（可选注入，缺失时跳过确认不影响主流程）。
      */
     private final org.springframework.beans.factory.ObjectProvider<
             org.flowengine.common.core.file.FileReferenceMarker> fileReferenceMarker;

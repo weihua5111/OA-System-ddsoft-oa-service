@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 回款方式。
- * 20261026-chenweihua：取值来自契约 §3.7，收款方式决定财务对账口径，
+ * 取值来自契约 §3.7，收款方式决定财务对账口径，
  * 枚举集中在此避免各端各写字符串。
  */
 public enum PaymentMethodEnum {

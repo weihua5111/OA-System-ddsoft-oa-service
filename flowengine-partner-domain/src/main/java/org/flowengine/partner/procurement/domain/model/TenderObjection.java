@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 定标异议（附录 Award.objections 元素）。
- * 20261117-chenweihua：at(yyyy-MM-dd)/reason/result?（处理结论）。
+ * MM-dd)/reason/result?（处理结论）。
  */
 @Data
 @Accessors(chain = true)

@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261106-chenweihua：OKR 变更留痕（changelog）独立权限点
+-- OKR 变更留痕（changelog）独立权限点
 --
 -- 背景：
 --   ChangeLogController 的 4 个端点此前全部复用 okr:cycle:query。

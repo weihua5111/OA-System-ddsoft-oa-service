@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 快照指标值解析测试。
- * 20261007-chenweihua：这个解析器此前在两个应用服务里各抄一份，且已经漂移
+ * 这个解析器此前在两个应用服务里各抄一份，且已经漂移
  * （BI 那份用long 承接，把0.25 截成 0）。收口后必须有测试钉住口径，
  * 否则下一次「顺手改成 long」又会静默把比率类指标清零。
  */

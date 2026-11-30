@@ -25,8 +25,6 @@ import java.math.BigDecimal;
  * 回显侧若未同步暴露到 {@code FlowModelDTO}，MapStruct 会
  * {@code unmappedTargetPolicy = ERROR} 直接编译失败。
  *
- * @author chenweihua
- * @since 2026-10-15
  */
 @Data
 @Schema(description = "流程模型业务表单字段（新建/编辑弹窗唯一事实来源）")
@@ -38,7 +36,7 @@ public class ModelBusinessFields {
     /**
      * 分类ID，指向 fe_wf_category.id（bigint）。
      * <p>
-     * 20261017-chenweihua：JSON 里以字符串下发（FlowModelDTO 上加了 ToStringSerializer），
+     * JSON 里以字符串下发（FlowModelDTO 上加了 ToStringSerializer），
      * 入参两种形态都收——Jackson 对数字串到 Long 的强制转换默认开启，
      * 前端保持传字符串即可，不要在前端做 Number() 转换：
      * fe_wf_category.id 存在 19 位雪花 ID，Number() 会截断末位。

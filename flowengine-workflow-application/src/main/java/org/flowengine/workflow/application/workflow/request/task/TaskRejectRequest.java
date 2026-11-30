@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 /**
  * 任务驳回请求
  *
- * @author ChenWeihua
  */
 @Data
 @NoArgsConstructor

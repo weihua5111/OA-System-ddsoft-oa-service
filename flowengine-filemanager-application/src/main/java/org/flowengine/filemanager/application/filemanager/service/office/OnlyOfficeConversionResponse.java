@@ -6,7 +6,6 @@ import java.util.List;
 /**
  * OnlyOffice 转换响应 DTO
  *
- * @author 陈伟华
  */
 public class OnlyOfficeConversionResponse implements Serializable {
 

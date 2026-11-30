@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 伙伴合同/客户关联接口（契约 01 卷资源 contractRel，owner 档子资源）。
- * 20261115-chenweihua：list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
+ * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
  * 合同关联与客户关联共用本资源，contractType 区分，不另建客户关联接口。
  */
 @Slf4j

@@ -23,8 +23,6 @@ import java.time.LocalDateTime;
  * （字段含 {@code assigneeExpression/formKey/tenantId} 等，31 字段），与本类（38 字段）不是同一张表，
  * 两者刻意分属 {@code persistence.step} 与 {@code persistence} 两个包，互不干扰。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_step_definition")
@@ -60,7 +58,7 @@ public class StepDefinitionPO implements Serializable {
     private String stepType;
 
     /** 步骤顺序 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private Integer stepOrder;
 
@@ -82,12 +80,12 @@ public class StepDefinitionPO implements Serializable {
     // ==================== 时限配置 ====================
 
     /** 时限（分钟） */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private Integer dueDate;
 
     /** 超时动作 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private String timeoutAction;
 
@@ -102,14 +100,14 @@ public class StepDefinitionPO implements Serializable {
     private String formId;
 
     /** 表单自定义路径*/
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private String formCustomPath;
 
     // ==================== 操作配置 ====================
 
     /** 操作按钮配置（JSON）*/
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private String actionConfigs;
 
@@ -129,36 +127,36 @@ public class StepDefinitionPO implements Serializable {
     private Boolean allowTransfer;
 
     /** 允许加签 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private Boolean allowAddSign;
 
     /** 允许减签 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private Boolean allowRemoveSign;
 
     // ==================== 会签配置 ====================
 
     /** 会签策略: ALL-全部通过, ONE-一人通过即通过, MAJORITY-多数通过 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private String signStrategy;
 
     /** 多实例子类型: NONE-非多实例, PARALLEL-并行, SEQUENTIAL-串行 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private String multiInstanceType;
 
     /** 会签完成条件表达式*/
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private String signCompleteCondition;
 
     // ==================== 监听器配置 ====================
 
     /** 执行监听器（JSON数组，）*/
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private String executionListeners;
 
@@ -169,7 +167,7 @@ public class StepDefinitionPO implements Serializable {
     // ==================== 排序和状态 ====================
 
     /** 排序号*/
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private Integer sortOrder;
 
@@ -197,7 +195,7 @@ public class StepDefinitionPO implements Serializable {
     private Integer delFlag;
 
     /** 备注 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @TableField(exist = false)
     private String remark;
 }

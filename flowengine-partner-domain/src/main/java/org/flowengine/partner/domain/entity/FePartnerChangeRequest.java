@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 变更申请（契约 05 卷 §5.9 专项族 change，表 fe_partner_change_request，迁移 52）。
- * 20261116-chenweihua：种子 18 条 cr01–cr18（id 9241–9258），运行期 submit/review/implement。
+ * 种子 18 条 cr01–cr18（id 9241–9258），运行期 submit/review/implement。
  *
  * <p>纯 POJO；对外字段以附录 A.100.21 为准
  * （id/changeNo/partnerId/type/category/title/fieldName?/oldValue?/newValue?/reason/impact/submitter/

@@ -9,8 +9,6 @@ import java.math.BigDecimal;
 /**
  * 个人效率分析VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class UserEfficiencyVo implements Serializable {

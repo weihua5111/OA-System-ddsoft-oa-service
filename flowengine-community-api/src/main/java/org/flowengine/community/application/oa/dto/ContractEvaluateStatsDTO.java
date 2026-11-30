@@ -7,8 +7,6 @@ import java.math.BigDecimal;
 /**
  * 合同评价统计DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class ContractEvaluateStatsDTO implements Serializable {

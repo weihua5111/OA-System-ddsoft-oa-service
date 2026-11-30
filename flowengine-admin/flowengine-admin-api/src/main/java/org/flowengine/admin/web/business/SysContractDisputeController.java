@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * 合同纠纷案件（Tab23）
  *
- * <p>20261106-chenweihua 说明：</p>
+ * <p> 说明：</p>
  * <ul>
  *   <li><b>路径以前端为准</b>：与 {@code oa-web/src/views/_business/contract/contract/detail/
  *       components/ContractDisputeTab.vue} 的数据来源逐条对齐，纠纷 / 证据 / 进度三组子资源各自独立。</li>

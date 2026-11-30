@@ -9,11 +9,9 @@ import java.util.List;
 
 /**
  * 驾驶舱供应商指标（契约 06 卷 §6.7，附录 A SupplierMetric）。
- * 20261117-chenweihua：top5 name 返回供应商名称（非 id）；newApproved 取 identity 族注册通过数；
+ * top5 name 返回供应商名称（非 id）；newApproved 取 identity 族注册通过数；
  * top5Share = TOP5 成交额 ÷ 成交总额（4 位）。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

@@ -11,7 +11,6 @@ import java.util.concurrent.*;
 /**
  * 线程池配置
  *
- * @author 陈伟华
  **/
 @Slf4j
 @AutoConfiguration

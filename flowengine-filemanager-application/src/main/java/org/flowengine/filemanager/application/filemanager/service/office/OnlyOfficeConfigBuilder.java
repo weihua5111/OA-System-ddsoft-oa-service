@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20260405-OnlyOffice 配置构建器
+ * 配置构建器
  * 负责构建 OnlyOffice 所需的配置结构
  */
 @Slf4j
@@ -109,7 +109,7 @@ public class OnlyOfficeConfigBuilder {
             tokenClaims.put("type", type);
             tokenClaims.put("documentType", documentType);
 
-            // 20261026-chenweihua-改：DS 7.1+ 起，token payload 的结构变了，
+            // DS 7.1+ 起，token payload 的结构变了，
             // 8.2 时代那套扁平写法（key/documentUrl/type）在 DS 10.0 上会被直接拒绝。
             //
             // 【DS 侧的报错是逐条推进的，能直接看出它到底要什么】
@@ -133,7 +133,7 @@ public class OnlyOfficeConfigBuilder {
 
             Map<String, Object> editorConfigClaims = new HashMap<>();
             editorConfigClaims.put("callbackUrl", callbackUrl);
-            // 20261026-chenweihua-补：editorConfig.mode 与 callbackUrl 一样是 DS 7.1+ 的必填项。
+            // editorConfig.mode 与 callbackUrl 一样是 DS 7.1+ 的必填项。
             // 【现场】编辑会话在 DS docservice 日志里报：
             //   auth missing required parameter editorConfig.mode (since 7.1 version)
             // 【为什么只读会话不报】view 会话 DS 校验宽松，编辑会话要据此判断「这个会话能不能写」，
@@ -157,7 +157,7 @@ public class OnlyOfficeConfigBuilder {
         if ("edit".equals(mode)) {
             onlyOfficeService.addFileKey(Long.parseLong(request.getFileId()), documentKey);
         }
-        // 20261026-chenweihua-补：记录本次会话的编辑者。
+        // 记录本次会话的编辑者。
         // 【为什么现在要记】DS 的保存回调是服务器到服务器请求，浏览器登录态不在这条链路上，
         //   回调侧拿不到「是谁改的」；而版本号更新要写 fe_file_manager.update_by，
         //   不记的话「最后修改人」只能写死一个假值。这里在打开会话时把 userId 存下来，
@@ -205,12 +205,12 @@ public class OnlyOfficeConfigBuilder {
     /**
      * 判断文档类型
      *
-     * <p>20261025-chenweihua-补 pdf：DS 10.0 里 pdf 是<b>独立的文档类型</b>，
+     * <p> pdf：DS 10.0 里 pdf 是<b>独立的文档类型</b>，
      * 不是 text。原先 pdf 会落到兜底的 "text"，配上 {@code fileType=pdf} 送进 DS，
      * DS 会按「一个叫 pdf 的文本文件」去解析 → 打开失败或显示异常。
      * pdf 在 {@code viewedDocs} 里（只读），所以它确实会走到这里，必须判对。</p>
      *
-     * <p>20261026-chenweihua-改：取值改成 DS 8+ 的新名字
+     * <p>：取值改成 DS 8+ 的新名字
      * {@code word / cell / slide / pdf / diagram}。</p>
      *
      * <p><b>为什么必须改</b>：DS 的 {@code api.js} 里写死了这条规则 ——
@@ -253,7 +253,7 @@ public class OnlyOfficeConfigBuilder {
     /**
      * 构建 DS 回源下载 URL
      *
-     * <p>20261025-chenweihua-重写：URL 必须自带 {@code fileId + sign + expires}。</p>
+     * <p>：URL 必须自带 {@code fileId + sign + expires}。</p>
      *
      * <p><b>原实现的错在哪</b>：原方法在 baseUrl 后面拼的是 {@code authType=2&userId=xxx}。
      * 这两个参数下载端点根本不认 —— 端点要的是 {@code filePath} 与签名，
@@ -305,7 +305,7 @@ public class OnlyOfficeConfigBuilder {
     }
 
     /**
-     * 20261025-chenweihua-改造：构建协同模式配置。
+     * 改造：构建协同模式配置。
      *
      * <p><b>为什么改成 fast</b>：本项目原先要的是「独占编辑」—— 一份文档同时只有一个人改，
      * 靠的是 DS 的 strict 协同模式 + 服务端一把 Redis 编辑锁，两道一起用。
@@ -330,7 +330,7 @@ public class OnlyOfficeConfigBuilder {
     /**
      * 构建自定义配置
      *
-     * <p>20261025-chenweihua：各开关改为读配置，不再写死。</p>
+     * <p>：各开关改为读配置，不再写死。</p>
      *
      * <p><b>为什么这些开关值得做成配置</b>：它们直接决定「打开文档要加载多少东西」。
      * 聊天、评论、最近文件、反馈各自对应 DS 的一批资源（插件包 + 初始化请求）。
@@ -356,7 +356,7 @@ public class OnlyOfficeConfigBuilder {
     }
 
     /**
-     * 20261025-chenweihua-新增：构建文档权限（DS 的 document.permissions）。
+     * 新增：构建文档权限（DS 的 document.permissions）。
      *
      * <p><b>这是"只读用户不能打开成可编辑"的那道闸</b>：
      * 权限判定在服务端做（{@code FeFileAuthShareService.canEdit}），
@@ -388,7 +388,7 @@ public class OnlyOfficeConfigBuilder {
     }
 
     /**
-     * 20261026-chenweihua-新增：把 {@link OfficeEditorConfigDTO.PermissionsDTO} 转成 token payload 用的 Map。
+     * 新增：把 {@link OfficeEditorConfigDTO.PermissionsDTO} 转成 token payload 用的 Map。
      *
      * <p><b>为什么不能直接用字符串或数组</b>：DS 7.1+ 的 {@code document.permissions} 是
      * <b>权限字段 → 布尔值</b> 的映射（如 {@code {"edit":false,"review":false}}），
@@ -411,7 +411,7 @@ public class OnlyOfficeConfigBuilder {
     }
 
     /**
-     * 20261025-chenweihua-新增：构建审阅配置（DS 的 editorConfig.customization.review）。
+     * 新增：构建审阅配置（DS 的 editorConfig.customization.review）。
      *
      * <p><b>为什么是这个节点</b>：DS 10.0 的 CHANGELOG 明确写着移除了废弃的
      * {@code customization.trackChanges} / {@code customization.reviewDisplay} /
@@ -441,7 +441,7 @@ public class OnlyOfficeConfigBuilder {
     }
 
     /**
-     * 20261025-chenweihua-新增：构建聊天开关（DS 8 的对象形式）。
+     * 新增：构建聊天开关（DS 8 的对象形式）。
      *
      * <p>与 {@code customization.chat}（旧版布尔形式）一起下发，
      * 这样同一个配置项在 DS 7 与 DS 8 上都生效。</p>
@@ -453,7 +453,7 @@ public class OnlyOfficeConfigBuilder {
     }
 
     /**
-     * 20261025-chenweihua-新增：构建评论开关（DS 8 的对象形式）。
+     * 新增：构建评论开关（DS 8 的对象形式）。
      *
      * <p>评论插件是 DS 里最重的一块：它要单独加载插件包、初始化批注面板，
      * 还要额外拉一份（多半是空的）评论列表。独占编辑场景下这部分纯属白等。</p>

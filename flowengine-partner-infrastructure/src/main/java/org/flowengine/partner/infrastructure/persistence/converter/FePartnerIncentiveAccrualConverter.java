@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerIncentiveAccru
 
 /**
  * FePartnerIncentiveAccrual 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：calcTime 为 varchar(10) 文本列，直映不转 LocalDate。
+ * calcTime 为 varchar(10) 文本列，直映不转 LocalDate。
  */
 public final class FePartnerIncentiveAccrualConverter {
 

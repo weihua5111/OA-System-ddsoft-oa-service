@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 项目统计VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class BiProjectStatVo implements Serializable {

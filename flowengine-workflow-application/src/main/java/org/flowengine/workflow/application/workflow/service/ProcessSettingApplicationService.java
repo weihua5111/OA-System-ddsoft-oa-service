@@ -19,8 +19,6 @@ import java.util.Map;
 /**
  * 流程设置应用服务 - 提供启动设置功能
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

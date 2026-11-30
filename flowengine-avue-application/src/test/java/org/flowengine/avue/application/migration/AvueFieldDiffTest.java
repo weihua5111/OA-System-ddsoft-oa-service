@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261003-chenweihua：G1 漂移检测规则测试。
+ * G1 漂移检测规则测试。
  * <p>
  * 意图：物理表与设计态 schema 对不上时只有三种真相——改名、删除、改类型。
  * 检测错一步，迁移就把还在用的列归档掉，所以判定规则必须钉死：

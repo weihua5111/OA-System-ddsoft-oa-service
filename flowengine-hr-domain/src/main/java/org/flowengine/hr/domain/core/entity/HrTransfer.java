@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 
 /**
  * 异动单（调部门/调岗/调级/调薪/兼岗）（表 hr_transfer，V20261117_01）。
- * 20261117-chenweihua：types/beforeData/afterData 是 JSON 整块 text 列（契约 before/after 字段，避开保留字）。
+ * types/beforeData/afterData 是 JSON 整块 text 列（契约 before/after 字段，避开保留字）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；
@@ -49,7 +49,7 @@ public class HrTransfer implements Serializable {
     private String types;
 
     /** 异动前快照 JSON 文本 {deptId, postId, levelId, salary}（契约 before 字段） */
-    // 20261117-chenweihua B4-T4：@JsonProperty("before")/("after") 对齐 core.ts HrTransfer.before/after 契约键（保留字改名出参别名）。
+    // B4-T4：@JsonProperty("before")/("after") 对齐 core.ts HrTransfer.before/after 契约键（保留字改名出参别名）。
     @JsonProperty("before")
     @JsonSerialize(using = JsonBlockSerializer.class)
     @JsonDeserialize(using = JsonBlockDeserializer.class)
@@ -68,7 +68,7 @@ public class HrTransfer implements Serializable {
     private String reason;
 
     /** 单据状态（契约 status 字段映射此列）：draft / pending / approved / rejected / cancelled / effected */
-    // 20261117-chenweihua B4-T4：@JsonProperty("status") 对齐 core.ts HrDocBase.status 契约键（approvalStatus→status 出参别名）。
+    // B4-T4：@JsonProperty("status") 对齐 core.ts HrDocBase.status 契约键（approvalStatus→status 出参别名）。
     @JsonProperty("status")
     private String approvalStatus;
 

@@ -19,8 +19,6 @@ import java.time.LocalDateTime;
  * 注意先前 Entity/PO 字段不一致（Entity 用了 userId/favoriteUserId，PO 用了 favoriteType/favoriteUrl 等），本类按
  * 当前 fe_user_favorite 表实际列名收敛到唯一的字段集合。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Data
 @TableName("fe_user_favorite")

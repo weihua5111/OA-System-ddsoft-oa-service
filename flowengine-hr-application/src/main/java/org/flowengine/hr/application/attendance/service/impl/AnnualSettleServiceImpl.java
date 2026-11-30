@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 /**
  * 离职年假结算服务实现（前端 attendance-effects.ts L658-673 settleAnnualOnLeave 逐字口径，
  * 手动兜底路径 leave-balance.vue saveSettle L278-354 同语义）。
- * 20261117-chenweihua：单事务原子成对写 settle 流水 + quota 收敛（不经通用 CRUD，裁决红线）；
+ * 单事务原子成对写 settle 流水 + quota 收敛（不经通用 CRUD，裁决红线）；
  * 幂等守卫=该账本已有 settle 流水即跳过（saveSettle 以 kind=settle 判重同口径）；
  * 在途冻结（frozen&gt;0）跳过——冻结是审批中预留，在途单据未决就关闭余额会让后续扣减落空，
  * 由余额页手动结算兜底（入口仅对离职员工开放）；已休超折算不倒扣（settleAnnual 钳 0，规则层承载）。

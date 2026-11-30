@@ -8,7 +8,6 @@ import java.io.Serializable;
 /**
  * 订单发货DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class OrderShipDTO implements Serializable {

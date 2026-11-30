@@ -6,8 +6,8 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-文件权限 PO
- * 20260401-完善：添加loggerAuth日志读取权限
+ * 文件权限 PO
+ * 添加loggerAuth日志读取权限
  */
 @Data
 @TableName("fe_file_manager_auth")

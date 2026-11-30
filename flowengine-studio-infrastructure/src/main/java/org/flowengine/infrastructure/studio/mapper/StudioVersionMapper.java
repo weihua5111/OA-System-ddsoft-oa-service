@@ -7,7 +7,6 @@ import org.flowengine.studio.domain.model.entity.StudioVersion;
 /**
  * Studio 版本快照 Mapper
  *
- * @author chenweihua
  */
 @Mapper
 public interface StudioVersionMapper extends BaseMapper<StudioVersion> {

@@ -6,7 +6,7 @@ import org.flowengine.answer.infrastructure.persistence.QaAnswerPO;
 
 /**
  * 问答回答 Mapper。
- * 20261126-chenweihua：纯 CRUD，无非平凡 SQL——条件查询全走 LambdaQueryWrapper，无 XML。
+ * 纯 CRUD，无非平凡 SQL——条件查询全走 LambdaQueryWrapper，无 XML。
  */
 @Mapper
 public interface QaAnswerMapper extends BaseMapper<QaAnswerPO> {

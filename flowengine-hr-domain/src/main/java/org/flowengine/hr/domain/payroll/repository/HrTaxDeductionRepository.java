@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 个税专项附加扣除仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）；
  * 仅 reviewed=true 且年度匹配的记录参与累计预扣（过滤由应用层/查询条件承接）。
  */

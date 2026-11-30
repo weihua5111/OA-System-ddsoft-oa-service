@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261116-chenweihua
  * FePartnerPortalEnrollment 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * enrolledAt/completedAt/certValidTo 契约 yyyy-MM-dd（demo 日期粒度），实体 String 承接，PO LocalDate 落库。
  */

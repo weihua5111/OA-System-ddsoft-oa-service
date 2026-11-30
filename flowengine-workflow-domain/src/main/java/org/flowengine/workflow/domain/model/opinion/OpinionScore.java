@@ -7,12 +7,10 @@ import java.time.LocalDateTime;
 /**
  * 意见评分领域模型（对应 fe_workflow_opinion_score 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：OpinionScoreApplicationService 由直连
+ * <p> 第 6 批新增：OpinionScoreApplicationService 由直连
  * OpinionScoreMapper 改为走 OpinionScoreRepository 端口后，PO 不再出
  * infrastructure，按 OpinionScorePO 字段集（含顺序）平移到领域模型。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 public class OpinionScore {

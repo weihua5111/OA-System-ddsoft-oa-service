@@ -8,7 +8,7 @@ import java.util.Collection;
 
 /**
  * 返利政策仓储端口（契约 04 卷通用资源 rebatePolicy / 附录 A.37，company 档）。
- * 20261116-chenweihua：公司档无归属收敛，通用 CRUD。
+ * 公司档无归属收敛，通用 CRUD。
  */
 public interface FePartnerRebatePolicyRepository {
 

@@ -25,8 +25,6 @@ import java.util.function.Function;
  *
  * @param <T> table 泛型
  * @param <V> vo 泛型
- * @author 陈伟华
- * @since 2021-05-13
  */
 @SuppressWarnings("unchecked")
 public interface BaseMapperPlus<T, V> extends BaseMapper<T> {

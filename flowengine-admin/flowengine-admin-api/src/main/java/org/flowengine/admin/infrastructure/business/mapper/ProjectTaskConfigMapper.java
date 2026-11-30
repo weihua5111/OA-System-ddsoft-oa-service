@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 项目任务配置 Mapper 接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface ProjectTaskConfigMapper extends BaseMapper<ProjectTaskConfig> {

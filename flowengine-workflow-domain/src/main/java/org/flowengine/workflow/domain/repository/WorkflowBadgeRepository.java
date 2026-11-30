@@ -9,8 +9,6 @@ import java.util.List;
  * <p>
  * 封装 fe_workflow_badge 表的读写，应用层通过此接口管理角标，不直接依赖 Mapper/PO。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface WorkflowBadgeRepository {
 

@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 表格分页数据对象
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor

@@ -1,4 +1,4 @@
--- 20261003-chenweihua：自由流增强（G5 撤回 / 催办 / 超时）增量列
+-- 自由流增强（G5 撤回 / 催办 / 超时）增量列
 -- 意图：D1 三表已按 20261003_chenweihua_avue_freeflow.sql 落地，本脚本只做增量扩展、
 --       不重建表。全部 ADD COLUMN IF NOT EXISTS 幂等，可重跑。
 --       撤回不新增列（实例 status 复用 varchar(16) 空间，值 recalled），终态任务动作复用

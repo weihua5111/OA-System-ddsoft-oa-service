@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261115-chenweihua：伙伴主档对外 JSON 形状测试（契约 00 卷 / 附录 A.0）。
+ * 伙伴主档对外 JSON 形状测试（契约 00 卷 / 附录 A.0）。
  *
  * <p>三条铁律在这里钉住：
  * <ol>

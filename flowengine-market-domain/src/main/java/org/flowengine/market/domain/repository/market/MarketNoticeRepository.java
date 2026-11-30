@@ -11,8 +11,6 @@ import java.util.Optional;
  * 定义市场公告聚合根的持久化操作接口，位于领域层。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface MarketNoticeRepository {
 

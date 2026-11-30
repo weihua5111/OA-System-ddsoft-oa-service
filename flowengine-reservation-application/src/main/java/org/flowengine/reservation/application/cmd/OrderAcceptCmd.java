@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 
 /**
  * 受理入参（预约受理 / 受理驳回）。
- * 20261009-audit 补齐：状态机定义了 Action.ACCEPT/REJECT（验收清单 §4 第246/259行）
+ * 补齐：状态机定义了 Action.ACCEPT/REJECT（验收清单 §4 第246/259行）
  * 但此前没有任何接口能触发"受理"，前端在 submitted 且无审批时会下发 accept/reject 动作，
  * 点击无落点——属「接口未实现」缺口，本期补上。
  *

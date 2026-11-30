@@ -8,7 +8,6 @@ import java.util.List;
  * 系统通知模块（SysNoticeModule）仓储接口
  * 定义消息模块配置的持久化操作
  *
- * @author 陈伟华 Team
  */
 public interface SysModuleRepository {
 

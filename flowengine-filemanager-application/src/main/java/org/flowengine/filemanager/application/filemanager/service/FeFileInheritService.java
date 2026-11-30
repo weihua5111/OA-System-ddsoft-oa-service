@@ -15,11 +15,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 20260401-完善-文件权限继承服务
+ * 文件权限继承服务
  * 100%实现：子文件自动继承父文件夹权限、继承链管理
  * 对应oa-jees…系统：FileAuthOperation (继承部分)
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
@@ -41,7 +41,6 @@ public class FeFileInheritService {
     private static final int INHERIT_CACHE_HOURS = 24;
 
     /**
-     * 20260904-为文件/文件夹设置继承权限
      * 将父文件夹的权限自动继承给子文件
      */
     @Transactional(rollbackFor = Exception.class)
@@ -112,7 +111,6 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260904-移除继承权限
      * 当父文件夹权限变更时，可选择移除子文件的继承权限
      */
     @Transactional(rollbackFor = Exception.class)
@@ -147,7 +145,6 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260401-更新继承权限
      * 当父文件夹权限变更时，同步更新子文件的继承权限
      */
     @Transactional(rollbackFor = Exception.class)
@@ -160,7 +157,6 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260904-获取继承链
      * 返回从根目录到指定文件的权限继承路径
      */
     public List<Long> getInheritChain(Long fileId) {
@@ -177,7 +173,6 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260401-获取继承链上的所有权限
      */
     public List<FileAuth> getInheritChainAuths(Long fileId) {
         List<Long> chain = getInheritChain(fileId);
@@ -194,7 +189,6 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260401-检查用户对文件的最终权限
      * 综合文件本身的权限和继承的权限
      */
     public Map<String, Boolean> getFinalPermissions(Long fileId, String targetUserId, String targetType) {
@@ -242,7 +236,6 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260401-批量设置继承权限
      * 为多个文件/文件夹设置继承权限
      */
     @Transactional(rollbackFor = Exception.class)
@@ -255,7 +248,6 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260401-清除文件的所有继承权限
      * 只保留文件自身的权限
      */
     @Transactional(rollbackFor = Exception.class)
@@ -275,7 +267,6 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260904-检查权限（考虑继承）
      */
     public boolean checkInheritedPermission(Long fileId, String authType, String targetId, String permission) {
         // 先检查直接权限
@@ -305,7 +296,6 @@ public class FeFileInheritService {
     // ==================== 缓存管理 ====================
 
     /**
-     * 20260401-清除继承缓存
      */
     private void clearInheritCache(Long fileId) {
         String cacheKey = INHERIT_CACHE_KEY + fileId;

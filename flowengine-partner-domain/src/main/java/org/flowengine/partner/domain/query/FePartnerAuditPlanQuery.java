@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 审核计划列表查询条件（契约 05 卷 §5.7 audit 族读面补充 / 附录 A.100.16）。
- * 20261116-chenweihua：audit 三表无 owner_id/dept_id 列，不做 owner 三档收敛（契约 §5.7 未定义读面）。
+ * audit 三表无 owner_id/dept_id 列，不做 owner 三档收敛（契约 §5.7 未定义读面）。
  */
 @Data
 @Accessors(chain = true)

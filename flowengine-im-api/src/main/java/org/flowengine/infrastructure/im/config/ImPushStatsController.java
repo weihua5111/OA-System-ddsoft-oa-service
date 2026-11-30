@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * FlowEngine IM 推送统计控制器（运维）
  * <p>
- * 20260912：仅运维可看集群连接/背压；{@code monitor:im:stats} 或已有 {@code monitor:websocket:list}。
+ * 仅运维可看集群连接/背压；{@code monitor:im:stats} 或已有 {@code monitor:websocket:list}。
  * <p>
  * 接口说明：
  * - GET /fe/im/push/stats/websocket - WebSocket 连接统计
@@ -26,8 +26,6 @@ import java.util.Map;
  * - GET /fe/im/push/stats/all - 全部统计数据
  * - GET /fe/im/push/stats/health - 健康概览
  *
- * @author ChenWeihua
- * @since 2026-04-06
  */
 @RestController
 @RequestMapping("/fe/im/push/stats")

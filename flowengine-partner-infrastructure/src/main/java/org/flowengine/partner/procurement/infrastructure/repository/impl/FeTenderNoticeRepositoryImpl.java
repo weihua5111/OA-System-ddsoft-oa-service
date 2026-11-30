@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 招标公告仓储实现（06 卷）。20261117-chenweihua：公开公告经 query(status=published,scope=public) 裁剪；默认 publishAt 倒序。
+ * 招标公告仓储实现（06 卷）。：公开公告经 query(status=published,scope=public) 裁剪；默认 publishAt 倒序。
  */
 @RequiredArgsConstructor
 @Repository

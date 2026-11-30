@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-陈伟华-文件过滤规则 DTO
+ * 文件过滤规则 DTO
  */
 @Schema(description = "文件过滤规则")
 public class FeFilteringRuleDTO implements Serializable {

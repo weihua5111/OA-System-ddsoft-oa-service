@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * 20261003-chenweihua：G4 计算公式表达式引擎测试（红→绿第一弹）
+ * G4 计算公式表达式引擎测试（红→绿第一弹）
  * <p>
  * 意图：引擎是纯函数（入参决定出参、零副作用），所有边界必须一次钉死：
  * 1. 优先级与括号：先乘除后加减、括号优先、嵌套括号；

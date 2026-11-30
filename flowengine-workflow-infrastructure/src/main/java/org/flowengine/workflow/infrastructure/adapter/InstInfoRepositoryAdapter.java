@@ -22,8 +22,6 @@ import java.util.stream.Collectors;
  * 流程实例信息仓储适配器（DDD Infrastructure 层）
  * 通过 InstInfoMapper 操作 fe_wf_inst_info 表
  *
- * @author 陈伟华
- * @date 2026-09-04
  * @update 2026-09-05 扩展业务字段查询方法实现
  */
 @Component
@@ -136,7 +134,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 全局搜索：按关键词模糊搜索流程实例。
      * <p>
-     * 20261013-A0-2：条件逐条等价于原 GlobalSearchApplicationService 里那段 Wrapper——
+     * 2：条件逐条等价于原 GlobalSearchApplicationService 里那段 Wrapper——
      * {@code eq(del_flag, 0) AND eq(delete_status, 0) AND (name LIKE kw OR sn LIKE kw OR proc_key LIKE kw)
      * ORDER BY create_time DESC LIMIT n}。
      * Wrapper 只能出现在 infrastructure：它要引用 {@code InstInfoPO::getName} 这类 PO 方法引用，
@@ -164,7 +162,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按流程定义ID分页查询实例（文档导出用）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 DocumentProcessingService 直连
+     * 2 第 6 批：原 DocumentProcessingService 直连
      * {@code instInfoMapper.selectByProcIdWithPage}，自定义 SQL 原样转发，不加条件。
      */
     @Override
@@ -181,7 +179,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 分页查询全部实例（文档导出/自由流程列表用）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 DocumentProcessingService / FreeFlowApplicationService 直连
+     * 2 第 6 批：原 DocumentProcessingService / FreeFlowApplicationService 直连
      * {@code instInfoMapper.selectAll}，自定义 SQL 原样转发，不加条件。
      */
     @Override
@@ -198,7 +196,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按导出数据范围分页查询实例。
      * <p>
-     * 20261015-chenweihua（P1-05）：条件全部下推到 SQL，数据边界由数据库保证。
+     * 05）：条件全部下推到 SQL，数据边界由数据库保证。
      * starterIds 非空时才拼 {@code starter IN (...)}；空集合按"不限"处理，
      * 与 {@link org.flowengine.workflow.domain.repository.InstInfoRepository#findForExport} 的契约一致。
      */
@@ -219,7 +217,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 插入流程实例。
      * <p>
-     * 20261014-A0-2 第 6 批：原 FreeFlowApplicationService / ProcessInstanceDraftService 直连
+     * 2 第 6 批：原 FreeFlowApplicationService / ProcessInstanceDraftService 直连
      * {@code instInfoMapper.insert}。领域模型转 PO 后原样插入，MP 默认策略
      * （id 为 null 时 ASSIGN_ID 生成、仅插入非 null 字段）不变。
      */
@@ -231,10 +229,10 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按 instId 更新状态。
      * <p>
-     * 20261014-A0-2 第 6 批：原 FreeFlowApplicationService 直连
+     * 2 第 6 批：原 FreeFlowApplicationService 直连
      * {@code instInfoMapper.updateStatus}，两个参数原样转交。
      * <p>
-     * 20261015-chenweihua：返回值由 void 改为 int（影响行数）。
+     * 返回值由 void 改为 int（影响行数）。
      * 调用方原本无法判断实例是否存在、是否已被逻辑删除，只能在 Java 侧先查后写。
      */
     @Override
@@ -245,7 +243,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按发起人分页查询。
      * <p>
-     * 20261014-A0-2 第 6 批：原 FreeFlowApplicationService 直连
+     * 2 第 6 批：原 FreeFlowApplicationService 直连
      * {@code instInfoMapper.selectByStarter}，三个参数原样转交。
      */
     @Override
@@ -262,7 +260,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按 instId 整记录更新。
      * <p>
-     * 20261014-A0-2 第 6 批：原 FreeFlowApplicationService 直连
+     * 2 第 6 批：原 FreeFlowApplicationService 直连
      * {@code instInfoMapper.updateByInstId}，领域模型转 PO 后原样转交。
      */
     @Override
@@ -273,7 +271,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按主键更新（MP updateById 语义，仅更新非 null 字段）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessInstanceDraftService 直连
+     * 2 第 6 批：原 ProcessInstanceDraftService 直连
      * {@code instInfoMapper.updateById}，领域模型转 PO 后原样转交。
      */
     @Override
@@ -284,7 +282,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按条件组合查询。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessInstanceQueryService 的 5 处 Wrapper 直连
+     * 2 第 6 批：原 ProcessInstanceQueryService 的 5 处 Wrapper 直连
      * （queryPage / queryMonitorPage / getSelectorDataInstList / getMyRelateInstList 两路）
      * 收敛到此。Wrapper 构建逐条对应迁移前各调用点的条件，MP 类型引用只能出现在本层。
      */
@@ -314,7 +312,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按条件组合统计（不含分页）。
      *
-     * <p>20261022-chenweihua 修复：COUNT 查询必须去掉 ORDER BY。
+     * <p> 修复：COUNT 查询必须去掉 ORDER BY。
      * 原实现直接复用 {@link #buildCriteriaWrapper}，而它会按
      * {@code orderByStartimeDesc} 追加 {@code orderByDesc(startime)}。
      * {@code selectCount} 不像 {@code selectPage} 那样经过
@@ -343,7 +341,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按 procKey 查询单条（订阅/收藏场景）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 SubscriptionApplicationService 直连
+     * 2 第 6 批：原 SubscriptionApplicationService 直连
      * {@code instInfoMapper.selectByProcKey}，自定义 SQL 原样转发。
      */
     @Override
@@ -357,7 +355,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 柱状图：按流程定义统计实例数量。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService 直连
+     * 2 第 6 批：原 ProcessMonitorReportService 直连
      * {@code instInfoMapper.countGroupByProcDefForHistogram}，自定义 SQL 原样转发。
      */
     @Override
@@ -368,7 +366,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 饼图：按状态统计实例占比。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService 直连
+     * 2 第 6 批：原 ProcessMonitorReportService 直连
      * {@code instInfoMapper.countGroupByStatusForPieChart}，自定义 SQL 原样转发。
      */
     @Override
@@ -379,7 +377,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 月度统计：按月统计工作数据。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService 直连
+     * 2 第 6 批：原 ProcessMonitorReportService 直连
      * {@code instInfoMapper.countMonthlyWorkData}，自定义 SQL 原样转发。
      */
     @Override
@@ -390,7 +388,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 月度统计：按月统计已办理数量。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService 直连
+     * 2 第 6 批：原 ProcessMonitorReportService 直连
      * {@code instInfoMapper.countMonthlyHandledData}，自定义 SQL 原样转发。
      */
     @Override
@@ -401,7 +399,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按删除状态 + 发起时间区间查询（月度统计）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService.getMonthlyWorkData(year, month)
+     * 2 第 6 批：原 ProcessMonitorReportService.getMonthlyWorkData(year, month)
      * 里那段 Wrapper 收敛到此，条件逐条对应：{@code eq(delete_status) + ge/le(start_time)}，
      * 不加 del_flag、不排序，与迁移前 {@code selectList} 行为一致。
      */
@@ -423,7 +421,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按「状态 IN 列表 + 删除状态」统计。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessInstanceStatisticsService 直连
+     * 2 第 6 批：原 ProcessInstanceStatisticsService 直连
      * {@code selectCount(in(status).eq(deleteStatus))}，条件逐条对应，不加 del_flag。
      */
     @Override
@@ -438,7 +436,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 统计实例总数。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessCategoryApplicationService 直连
+     * 2 第 6 批：原 ProcessCategoryApplicationService 直连
      * {@code instInfoMapper.countAll()}，自定义 SQL 原样转发。
      */
     @Override
@@ -449,7 +447,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 统计某发起人的已办实例数。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessCategoryApplicationService 直连
+     * 2 第 6 批：原 ProcessCategoryApplicationService 直连
      * {@code instInfoMapper.countDoneByStarter(me)}，自定义 SQL 原样转发。
      */
     @Override
@@ -460,7 +458,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 统计某发起人的待办实例数。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessCategoryApplicationService 直连
+     * 2 第 6 批：原 ProcessCategoryApplicationService 直连
      * {@code instInfoMapper.countTodoByStarter(me)}，自定义 SQL 原样转发。
      */
     @Override
@@ -471,7 +469,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 按 procKey + 发起时间区间查询（startime 倒序）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorApplicationService.getInstTypeDealList 直连
+     * 2 第 6 批：原 ProcessMonitorApplicationService.getInstTypeDealList 直连
      * {@code LambdaQueryWrapper + selectList}，条件与排序逐字搬移：三个可选条件均「非空白才追加」，
      * 固定追加 {@code orderByDesc(start_time)}，不加 del_flag / delete_status 过滤。
      * <p>时间解析（{@link #parseDateTime(String)}）照搬迁移前该类的私有方法实现，
@@ -545,7 +543,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     }
 
     /**
-     * 20261015-P1-7a：等价转发 {@code InstInfoMapper.countGroupByProcKey}。
+     * 7a：等价转发 {@code InstInfoMapper.countGroupByProcKey}。
      */
     @Override
     public List<Map<String, Object>> countGroupByProcKey() {
@@ -553,7 +551,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     }
 
     /**
-     * 20261015-P1-7a：转发 {@code InstInfoMapper.countGroupByDept}。
+     * 7a：转发 {@code InstInfoMapper.countGroupByDept}。
      * <p>
      * 注意 Mapper 方法名为 {@code countGroupByDept}、端口方法名为 {@code countGroupByStarter}：
      * 二者指向同一条 SQL（{@code GROUP BY starter}），端口名按真实分组维度命名。
@@ -564,7 +562,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     }
 
     /**
-     * 20261015-P1-7a：转发 {@code InstInfoMapper.countGroupByStarter}。
+     * 7a：转发 {@code InstInfoMapper.countGroupByStarter}。
      * <p>
      * 注意 Mapper 方法名为 {@code countGroupByStarter}、端口方法名为
      * {@code countGroupByProcKeyOrdered}：该 SQL 实际按 {@code proc_key} 分组，
@@ -575,7 +573,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         return instInfoMapper.countGroupByStarter();
     }
 
-    // ==================== 20261015-P1-7b：前端任务兼容接口下沉 ====================
+    // ==================== ：前端任务兼容接口下沉 ====================
 
     /**
      * 按发起人 + 关键词 + 流水号分页查询。
@@ -749,7 +747,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * PO 转领域模型（搜索场景）——在 {@link #toDomain(InstInfoPO)} 之上补齐发起/更新时间。
      * <p>
-     * 20261013-A0-2：全局搜索结果项要展示 start_time 与 update_time，而这两个字段此前只有
+     * 2：全局搜索结果项要展示 start_time 与 update_time，而这两个字段此前只有
      * 搜索路径需要，故不改动既有 toDomain 的字段集合，只在这里补两个字段，避免影响其它调用方。
      */
     private InstInfo toSearchDomain(InstInfoPO po) {
@@ -768,9 +766,9 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
      * 开发时间：2026-09-05
      * 作者：chenweihua
      * 更新：添加业务字段映射（urgency/businessType/businessKey/formId/frmVer/taskid）
-     * 更新：20261014-A0-2 第 6 批 追加 processName/num/holdUpStatus/timeOutStatus 映射
+     * 更新： 第 6 批 追加 processName/num/holdUpStatus/timeOutStatus 映射
      *       （FreeFlow/草稿/监控列表路径需要，字段名与 PO 逐字一致）
-     * 更新：20261014-A0-2 第 6 批 追加 workNameExpression/stepFormInfo/excel 地址字段/stepid/tenantId 映射
+     * 更新： 第 6 批 追加 workNameExpression/stepFormInfo/excel 地址字段/stepid/tenantId 映射
      *       （ProcessInstanceQueryService 的 VO 字段集与旧 PO→VO 映射逐字对齐）
      * 说明：将 InstInfoPO 转换为 InstInfo 领域模型，包含所有业务字段
      */
@@ -827,7 +825,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     /**
      * 领域模型转持久化对象（写路径：insert / updateByInstId / updateById）。
      * <p>
-     * 20261014-A0-2 第 6 批新增：手写逐字段互转，禁反射/BeanUtils。
+     * 2 第 6 批新增：手写逐字段互转，禁反射/BeanUtils。
      * 字段集对齐旧代码"service 直接构造/修改 PO"时实际触及的列，
      * 未映射的列（work_name_expression / step_form_info / excel_* / tenant_id 等）
      * 保持 null，与旧 PO 直连时这些列不被 SET 的行为一致。
@@ -864,11 +862,11 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         po.setCreateTime(info.getCreateTime());
         po.setUpdateTime(info.getUpdateTime());
         po.setDelFlag(info.getDelFlag());
-        // 20261016-chenweihua：随领域字段一并补上写路径。
+        // 随领域字段一并补上写路径。
         // updateById 的默认 FieldStrategy.NOT_NULL 语义不变——procVersion 为 null 时不进 UPDATE 语句，
         // 与本方法其余字段的历史行为一致，不会误清空已有值。
         po.setProcVersion(info.getProcVersion());
-        // 20261121-修复：快照字段此前在 toPO 中被整体遗漏，导致
+        // 快照字段此前在 toPO 中被整体遗漏，导致
         // ProcessInstanceSnapshotService 日志打印"已首次写入"，实际 UPDATE 语句里根本没有这些列，
         // fe_wf_inst_info.snapshot_* 恒为 NULL（StepSelector 取不到默认办理人、审批不弹窗失效、
         // 在途实例配置无法冻结）。这里补齐读/写对称的全部快照列。

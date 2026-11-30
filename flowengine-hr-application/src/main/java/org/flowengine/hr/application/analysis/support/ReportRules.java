@@ -26,7 +26,7 @@ import java.util.TreeSet;
 
 /**
  * 报表中心标准报表纯构建器（B4-T1，静态无状态）。
- * 20261117-chenweihua：逐字移植前端真源
+ * 逐字移植前端真源
  * D:\dev\oa-web\src\views\hr\analysis\report\definitions.ts（REPORT_COLUMNS L74 六报表列定义 /
  * buildRosterRows L150 / buildTransferRows L165 / buildAttendanceRows L186 / buildPayrollRows L209 /
  * buildRecruitRows L229 / buildTrainingRows L241 / reportMonths L260 / buildReport L270 /

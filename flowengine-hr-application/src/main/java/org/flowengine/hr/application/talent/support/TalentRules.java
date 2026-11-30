@@ -9,7 +9,7 @@ import java.util.Objects;
 
 /**
  * 招聘绩效培训纯规则层（静态无状态，禁引仓储/store/Spring 依赖；入参仅消费字段不触库）。
- * 20261117-chenweihua：逐字移植前端语义真源——
+ * 逐字移植前端语义真源——
  * D:\dev\oa-web\src\views\hr\demo\logic-talent.ts（num/round2/validateWeights/weightedScore/
  * gradeOf/distributionCheck/funnelRates/creditsSum 六函数 + 两守卫）。
  *

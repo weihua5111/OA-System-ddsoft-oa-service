@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 服务树测试（审计 P2-6）。
- * 20261009-chenweihua：fe_rsv_service 此前既无 parent_id 也无 category_path，
+ * fe_rsv_service 此前既无 parent_id 也无 category_path，
  * 服务只能平铺，后台无法把「体检 → 入职体检 / 年度体检」做成两级。
  * 只加两个列而不维护 category_path 等于没加——路径靠 id 逐级拼出来，
  * 不维护就永远是空串，「查某分类下的全部服务」只能靠递归自连接。

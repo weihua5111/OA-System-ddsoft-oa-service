@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 受约人工作台接口。
- * 20261007-chenweihua：功能方案 §9.3 的 {@code POST /reservation/provider/{taskId}/handle}。
+ * 功能方案 §9.3 的 {@code POST /reservation/provider/{taskId}/handle}。
  *
  * <p>受约人端以「待办」为入口而不是以「订单」为入口——一个受约人同时手上有若干单，
  * 他关心的是「现在该我做什么」，而不是「订单表里有什么」。因此路径用 taskId 而非 orderId。

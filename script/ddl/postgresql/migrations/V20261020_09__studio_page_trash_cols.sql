@@ -1,4 +1,3 @@
--- 20260922-chenweihua
 -- 页面回收站：与画布一致，用 deleted_at 软删；del_flag 留给彻底删除
 
 ALTER TABLE public.studio_page

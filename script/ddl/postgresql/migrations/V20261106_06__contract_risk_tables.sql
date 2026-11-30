@@ -1,5 +1,5 @@
 -- ============================================================
--- 20261106-chenweihua 合同风险预警域（WP02，Tab9）三张表
+-- 合同风险预警域（WP02，Tab9）三张表
 -- 1. sys_contract_risk：风险主表。level 不建列同义词——「风险值」由服务端
 --    probability*impact 现算并按阈值 20/15/10 推导 level（阈值只存一处：
 --    SysContractRiskAppService），库里只落 risk_value 派生列供列表排序/统计；

@@ -8,9 +8,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * 20260330-文件管理模块-定时任务配置
+ * 定时任务配置
  * 遵循《SpringBoot 大型企业后台高性能架构约束文档》
- * 
+ *
  * 定时任务：
  * 1. 清理过期分片上传记录（每小时）
  * 2. 清理过期预览缓存（每小时）
@@ -30,7 +30,6 @@ public class FileManagerScheduledTask {
     }
 
     /**
-     * 20260330-清理过期分片上传记录
      * 每小时执行一次
      * 开发时间：2026-09-10
      * 作者：chenweihua
@@ -49,7 +48,6 @@ public class FileManagerScheduledTask {
     }
 
     /**
-     * 20260330-清理过期预览缓存
      * 每小时执行一次，清理7天前的预览缓存
      */
     @Scheduled(fixedDelay = 3600000)

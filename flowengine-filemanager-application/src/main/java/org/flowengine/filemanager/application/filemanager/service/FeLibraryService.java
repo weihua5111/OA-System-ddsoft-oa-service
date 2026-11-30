@@ -13,13 +13,12 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
- * 20260401-文库管理服务
- * 20260604-100%对齐：实现j系统API完全兼容
+ * 实现j系统API完全兼容
  * - 使用 "dir" 作为目录类型标识
  * - 返回 dirs/tabFiles 结构
  * - 支持14个文库配置参数
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
@@ -34,13 +33,12 @@ public class FeLibraryService {
         this.fileAuthRepository = fileAuthRepository;
     }
 
-    /** 20260604-100%对齐：目录标志使用 "dir" */
+    /** 目录标志使用 "dir" */
     private static final String FILE_TYPE_DIR = "dir";
 
     // ==================== 文库基础管理 ====================
 
     /**
-     * 20260904-创建文库（支持14个配置参数）
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createLibrary(String libraryName, String description, String userId, String userName, Map<String, Object> extraSettings) {
@@ -90,8 +88,7 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-更新文库（支持14个配置参数）
-     * 20260910-完善：支持扩展配置更新
+     * 支持扩展配置更新
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateLibrary(Long libraryId, String libraryName, String description, String userId, Map<String, Object> extraSettings) {
@@ -218,7 +215,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-查询文库列表
      */
     public List<Map<String, Object>> findLibraryList(String userId) {
         List<Map<String, Object>> libraries = fileManagerRepository.selectLibraryList(userId);
@@ -226,7 +222,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-查询文库详情
      */
     public Map<String, Object> findLibraryDetail(Long libraryId, String userId) {
         List<Map<String, Object>> files = fileManagerRepository.selectFileList(
@@ -250,7 +245,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-删除文库（软删除）
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteLibrary(Long libraryId, String userId) {
@@ -312,7 +306,7 @@ public class FeLibraryService {
     // ==================== 栏目管理 ====================
 
     /**
-     * 20260904-创建栏目（使用 "dir" 类型）
+     * "dir" 类型）
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createColumn(Long libraryId, String columnName, String userId, String userName) {
@@ -341,7 +335,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-查询栏目列表
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -351,7 +344,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-更新栏目
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateColumn(Long columnId, String columnName, String userId) {
@@ -411,7 +403,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-删除栏目
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteColumn(Long columnId, String userId) {
@@ -473,27 +464,27 @@ public class FeLibraryService {
     // ==================== 文库聚合查询 ====================
 
     /**
-     * 20260604-100%对齐：获取文库完整信息（聚合查询）
+     * 获取文库完整信息（聚合查询）
      */
     public Map<String, Object> getLibraryFullInfo(Long libraryId, String userId) {
         Map<String, Object> detail = findLibraryDetail(libraryId, userId);
 
-        // 20260604-100%对齐：获取栏目信息（dirs）
+        // 获取栏目信息（dirs）
         List<Map<String, Object>> dirs = findColumnList(libraryId, userId);
         detail.put("dirs", dirs);
         detail.put("columnCount", dirs.size());
 
-        // 20260604-100%对齐：获取文件信息（tabFiles）
+        // 获取文件信息（tabFiles）
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> files = (List<Map<String, Object>>) detail.get("files");
         detail.put("tabFiles", files != null ? files : List.of());
 
-        // 20260604-100%对齐：统计各类型文件数量
+        // 统计各类型文件数量
         if (files != null) {
             Map<String, Long> typeStats = new HashMap<>();
             for (Map<String, Object> file : files) {
                 String fileType = (String) file.get("file_type");
-                // 20260604-100%对齐：使用 "dir" 而非 "folder"
+                // 使用 "dir" 而非 "folder"
                 if (fileType != null && !FILE_TYPE_DIR.equals(fileType)) {
                     typeStats.merge(fileType, 1L, Long::sum);
                 }
@@ -505,7 +496,7 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260604-100%对齐：获取用户所有文库完整信息
+     * 获取用户所有文库完整信息
      */
     public List<Map<String, Object>> getAllLibraryFullInfo(String userId) {
         List<Map<String, Object>> libraries = findLibraryList(userId);
@@ -520,10 +511,9 @@ public class FeLibraryService {
         return result;
     }
 
-    // ==================== 文库文件管理 (20260604-新增) ====================
+    // ==================== 文库文件管理 ( ====================
 
     /**
-     * 20260904-在文库中搜索文件
      */
     public List<Map<String, Object>> searchFilesInLibrary(Long libraryId, String fileName, String userId) {
         List<Map<String, Object>> allFiles = fileManagerRepository.selectFileList(
@@ -544,7 +534,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-获取子文件夹列表（栏目）
      * 返回 fileType === "dir" 的记录
      */
     public List<Map<String, Object>> findChildDirs(Long libraryId, String userId) {
@@ -562,7 +551,7 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-获取子文件列表（非 dir 类型）
+     * dir 类型）
      * 如果 columnId 不为空，则获取该栏目下的文件
      */
     public List<Map<String, Object>> findChildFiles(Long libraryId, Long columnId, String userId) {
@@ -589,24 +578,24 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260604-100%对齐：获取文库完整信息（聚合接口）
+     * 获取文库完整信息（聚合接口）
      * 返回 dirs（栏目）+ tabFiles（文件）+ 文库配置属性
      */
     public Map<String, Object> getLibraryFullInfo(Long libraryId, String userId, int tabPageSize, boolean needCovers) {
         // 获取文库基本信息
         Map<String, Object> detail = findLibraryDetail(libraryId, userId);
 
-        // 20260604-100%对齐：获取栏目列表（dirs）
+        // 获取栏目列表（dirs）
         List<Map<String, Object>> dirs = findChildDirs(libraryId, userId);
         detail.put("dirs", dirs);
         detail.put("columnCount", dirs.size());
 
-        // 20260604-100%对齐：获取文件列表（tabFiles）
+        // 获取文件列表（tabFiles）
         List<Map<String, Object>> tabFiles = findChildFiles(libraryId, null, userId);
         detail.put("tabFiles", tabFiles);
         detail.put("fileCount", tabFiles.size());
 
-        // 20260604-100%对齐：Tab分页参数
+        // Tab分页参数
         detail.put("tabPageSize", tabPageSize);
         detail.put("needCovers", needCovers);
 
@@ -614,7 +603,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-获取文件预览信息
      */
     public Map<String, Object> getFilePreviewInfo(Long fileId, String userId) {
         Map<String, Object> previewInfo = new HashMap<>();
@@ -654,7 +642,6 @@ public class FeLibraryService {
     }
 
     /**
-     * 20260904-删除文库文件
      */
     @Transactional(rollbackFor = Exception.class)
     public int deleteLibraryFiles(List<Long> fileIds, String userId) {
@@ -714,7 +701,7 @@ public class FeLibraryService {
         return count;
     }
 
-    // ==================== 文库权限管理 (20260604-新增) ====================
+    // ==================== 文库权限管理 ( ====================
 
     /**
      * 获取文库权限列表

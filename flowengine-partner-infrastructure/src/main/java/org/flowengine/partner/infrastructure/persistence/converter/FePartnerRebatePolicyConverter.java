@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerRebatePolicyPO
 
 /**
  * FePartnerRebatePolicy 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：全文本/枚举列，无日期转换。
+ * 全文本/枚举列，无日期转换。
  */
 public final class FePartnerRebatePolicyConverter {
 

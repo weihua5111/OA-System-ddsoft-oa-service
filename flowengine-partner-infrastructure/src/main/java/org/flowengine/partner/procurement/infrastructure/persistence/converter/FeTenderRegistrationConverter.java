@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderRegistration;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderRegistrationPO;
 
 /**
- * 投标报名实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：appliedAt 带小时边界转换；documents JSON 透传。
+ * 投标报名实体 ↔ PO 转换器（06 卷，手写）。：appliedAt 带小时边界转换；documents JSON 透传。
  */
 public final class FeTenderRegistrationConverter {
 

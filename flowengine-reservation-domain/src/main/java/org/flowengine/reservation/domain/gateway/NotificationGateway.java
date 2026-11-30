@@ -2,7 +2,7 @@ package org.flowengine.reservation.domain.gateway;
 
 /**
  * 通知端口（运行域 → 通知基础设施）。
- * 20261007-chenweihua：运行域在各流转节点触发通知，但<b>不关心怎么发</b>——
+ * 运行域在各流转节点触发通知，但<b>不关心怎么发</b>——
  * 站内信、短信、邮件、企业 IM 的通道选择与模板渲染都在配置域（fe_rsv_notify_tpl）。
  *
  * <p>本端口只承诺一件事：调用后一定会落一条 fe_rsv_notification。

@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * OKR 目标仓储。
- * 20261010-chenweihua：领域层端口，不泄漏 MyBatis 类型。
+ * 领域层端口，不泄漏 MyBatis 类型。
  */
 public interface FeOkrObjectiveRepository {
 
@@ -33,7 +33,7 @@ public interface FeOkrObjectiveRepository {
     /**
      * 分页查询，可按周期/负责人/状态过滤。
      *
-     * <p>20261107-chenweihua 追加两个数据范围参数，用于「协作人可查看」：
+     * <p> 追加两个数据范围参数，用于「协作人可查看」：
      * <ul>
      *   <li>{@code scopeUserId}：非空表示 SELF 档位，按「本人负责 <b>或</b> 协作」收窄；</li>
      *   <li>{@code collaboratorObjectiveIds}：调用方预先算好的协作目标集合，仅与
@@ -57,7 +57,7 @@ public interface FeOkrObjectiveRepository {
     long countByCycleAndOwner(Long cycleId, Long ownerId);
 
     /**
-     * DISTINCT 全部目标中出现过的部门 id（20261104-chenweihua 联调补端点）。
+     * DISTINCT 全部目标中出现过的部门 id（ 联调补端点）。
      * 用于团队下拉——OKR 模块不维护独立团队表，部门从目标反推。
      */
     List<Long> selectDistinctDeptIds();

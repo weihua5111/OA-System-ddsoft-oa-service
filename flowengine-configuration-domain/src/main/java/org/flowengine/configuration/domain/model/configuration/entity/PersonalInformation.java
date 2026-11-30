@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-个人信息实体
+ * 个人信息实体
  * 迁移自 jeespring-framework PersonalInformation
  */
 @Data

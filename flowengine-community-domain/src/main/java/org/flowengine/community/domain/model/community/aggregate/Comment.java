@@ -11,8 +11,6 @@ import java.util.Objects;
  * 评论是社区模块的聚合根，包含评论的完整业务逻辑。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class Comment {
 

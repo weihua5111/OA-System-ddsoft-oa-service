@@ -15,9 +15,7 @@ import java.util.List;
 /**
  * Studio 事件仓储实现
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -74,7 +72,7 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
     }
 
     /**
-     * 20260923-chenweihua: 与页面保存同口径的乐观锁。
+     * 与页面保存同口径的乐观锁。
      * 协作下两会话改同一事件时，后写者必须收到冲突而不是静默覆盖动作链。
      */
     @Override
@@ -134,7 +132,7 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
         if (pageIds == null || pageIds.isEmpty()) {
             return 0;
         }
-        // 与页恢复配套：把该页已软删事件一并恢复。进站前用户自删的也会回来，可接受。20260923-chenweihua
+        // 与页恢复配套：把该页已软删事件一并恢复。进站前用户自删的也会回来，可接受。
         LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
         wrapper.in(StudioEvent::getPageId, pageIds)
                .eq(StudioEvent::getDelFlag, DELETED)

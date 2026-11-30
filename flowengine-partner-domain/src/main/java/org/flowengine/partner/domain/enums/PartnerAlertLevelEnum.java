@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 监控告警级别（契约 05 卷 §5.7 专项族 audit，字典 alert_level）。
- * 20261116-chenweihua：真源 demo/audit.ts AlertLevel / alertLevelLabel。
+ * 真源 demo/audit.ts AlertLevel / alertLevelLabel。
  * high 高 / medium 中 / low 低。
  */
 @Getter

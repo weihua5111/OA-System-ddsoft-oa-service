@@ -30,7 +30,6 @@ import java.util.List;
  * status 枚举校验（draft/sent/confirmed/disputed），缺省 draft。
  * 工作流流转（recWf）由前端 PUT 改 status，后端不做状态机守卫（demo 无守卫）。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @Service("partnerReconciliationService")

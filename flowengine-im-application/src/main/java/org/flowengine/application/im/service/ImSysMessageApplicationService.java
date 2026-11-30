@@ -18,9 +18,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * 20260328-陈伟华-新增：系统消息应用服务
+ * 新增：系统消息应用服务
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service
@@ -37,7 +36,7 @@ public class ImSysMessageApplicationService {
     }
 
     /**
-     * 20261109-chenweihua：带跳转地址的发送。
+     * 带跳转地址的发送。
      * <p>
      * 旧的 sendSysMessage 没有 contentUrl 参数，业务系统消息（如「XX 把你分享的超级表单给你」）
      * 需要点击后进详情页，只能绕开它自己拼 —— 这里补一个重载，老调用方行为不变。
@@ -60,7 +59,7 @@ public class ImSysMessageApplicationService {
     }
 
     /**
-     * 20261109-chenweihua：落库 + 实时推送一条系统消息。
+     * 落库 + 实时推送一条系统消息。
      * <p>
      * 为什么必须实时推：站内信已经有一条 WS 推送（type=1），但那条只到通知中心/铃铛；
      * IM 侧要能在用户不打开通知中心时立刻收到（弹窗 + 角标 +1）。
@@ -74,7 +73,7 @@ public class ImSysMessageApplicationService {
         return dto;
     }
 
-    /** 20261109-chenweihua：系统消息实时推送帧 */
+    /** 系统消息实时推送帧 */
     private void pushToUser(String toUserId, SysMessageDTO dto) {
         if (toUserId == null || toUserId.isBlank() || dto == null) return;
         Map<String, Object> push = new LinkedHashMap<>(8);

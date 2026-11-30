@@ -10,8 +10,6 @@ import java.util.List;
  * @param dataScope      数据范围 self本人/dept部门/all全部
  * @param visibleFields  当前用户可见的敏感字段白名单
  * @param commentScope   评论可见范围 self/all
- * @author 陈伟华
- * @since JDK 25
  */
 public record TaskPermScopeVO(
         Long userId,

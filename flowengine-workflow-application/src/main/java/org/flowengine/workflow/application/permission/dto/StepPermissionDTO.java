@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 步骤权限配置DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class StepPermissionDTO implements Serializable {

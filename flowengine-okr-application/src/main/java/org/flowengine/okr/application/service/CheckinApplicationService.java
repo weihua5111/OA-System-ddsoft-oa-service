@@ -41,7 +41,7 @@ import java.util.Set;
 /**
  * 打卡应用服务（方案 §4 M4，6 项：周打卡、补卡、信心度、阻塞登记、漏填提醒、打卡历史）。
  *
- * <p>20261010-chenweihua：<b>本类是 KR 进度的唯一合法写入口</b>。
+ * <p>：<b>本类是 KR 进度的唯一合法写入口</b>。
  * 全系统只有 {@link #submit} 与 {@link #updateCurrentValue} 能改
  * {@code fe_okr_key_result.current_value}，再由它推算 progress 与建议分。
  * 任务完成、项目进度都只是只读展示，永远流不到这里。
@@ -67,7 +67,7 @@ public class CheckinApplicationService {
     private final org.flowengine.okr.domain.repository.FeOkrPlanRepository planRepository;
     private final org.flowengine.okr.domain.repository.FeOkrTaskLinkRepository taskLinkRepository;
     /**
-     * 六档可见性的唯一实现所在。20261110-chenweihua（审计 C5）：打卡侧原先只有
+     * 六档可见性的唯一实现所在。 C5）：打卡侧原先只有
      * 「公开墙 + 部门 + 负责人」三判据，目标选了 company / specified 的 KR 在打卡列表、
      * 日历里看不到，而计划树看得到 —— 同一份数据两套口径迟早漂移，故这里复用同一谓词。
      * 追加在字段末尾，让四处手写构造点各补一个实参。
@@ -75,7 +75,7 @@ public class CheckinApplicationService {
     private final ObjectiveApplicationService objectiveApplicationService;
 
     /**
-     * 日打卡占位周次。20261110-chenweihua：cycle_week 列是 NOT NULL DEFAULT 0，
+     * 日打卡占位周次。：cycle_week 列是 NOT NULL DEFAULT 0，
      * 而合法周次永远 ≥1（{@link #validateWeek} 把关），所以 0 天然落进日历铺格、
      * 漏填提醒、周卡查重三处查询的条件之外。用 0 而不是把该列改成可空，是为了
      * 不动存量列定义——改可空会让所有按周取数的地方多一层判空，风险大于收益。
@@ -85,16 +85,16 @@ public class CheckinApplicationService {
     /**
      * 提交打卡（周卡 / 日卡，由 {@code checkin.granularity} 决定，缺省按周卡）。
      *
-     * <p>20261010-chenweihua：校验顺序刻意从「便宜且确定性高」到「贵」——
+     * <p>：校验顺序刻意从「便宜且确定性高」到「贵」——
      * 先判空、再判周次、再查库。这样绝大多数错误输入不触发任何 DB 往返。
      *
-     * <p>20261110-chenweihua：周卡与日卡只共享「KR 存在、周期未归档」这两条前置，
+     * <p>：周卡与日卡只共享「KR 存在、周期未归档」这两条前置，
      * 去重与回写各走各的判据。日卡刻意不占用周次格子（cycle_week 落 0），因为
      * 日历铺格、漏填提醒、最新信心度三处存量逻辑都按 cycle_week 取数——日卡一旦
      * 带上真实周次，就会出现「打了 5 张日卡却被判定为本周已汇报、日历第 3 周
      * 显示成某张日卡的值」，而这两类口径在产品上是明确不重复的。
      *
-     * <p>20261110-chenweihua：新增「打卡关联计划任务」校验（{@link #assertPlanTaskMatched}）——
+     * <p>：新增「打卡关联计划任务」校验（{@link #assertPlanTaskMatched}）——
      * KR 一旦上了计划层，打卡就必须说明推进的是哪条计划/任务；没有计划的历史 KR 不受影响。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -116,10 +116,10 @@ public class CheckinApplicationService {
             validateWeek(checkin.getCycleWeek());
         }
 
-        // 20261110-chenweihua（审计 C3）：写侧也要过可见性。打卡是 KR 进度的唯一写入口，
+        // C3）：写侧也要过可见性。打卡是 KR 进度的唯一写入口，
         // 原先任何持 okr:checkin:edit 的人都能凭 krId 给别的部门的关键结果提交读数并覆盖当前值。
         FeOkrKeyResult kr = requireKeyResultReadable(checkin.getKeyResultId());
-        // 20261110-chenweihua：五级结构下「打卡要关联计划任务」，见方法注释
+        // 五级结构下「打卡要关联计划任务」，见方法注释
         assertPlanTaskMatched(checkin, kr);
 
         FeOkrCycle cycle = requireCycle(kr.getCycleId(), checkin.getCycleWeek());
@@ -127,7 +127,7 @@ public class CheckinApplicationService {
         if (CycleStatusEnum.ARCHIVED.getCode().equals(cycle.getStatus())) {
             throw new ServiceException("周期已归档，不能再打卡");
         }
-        // 20261110-chenweihua（审计 C4）：week_count 可空（迁移前的存量行、只填了起止日期的周期），
+        // C4）：week_count 可空（迁移前的存量行、只填了起止日期的周期），
         // 判空必须前置 —— 原先先解包比较再判 >0，空值周期一打卡就 NPE 变 500。
         // 与 calendar() 里「null 当 0 处理」的口径统一：没设总周数就不做上界校验。
         if (!dayCard && cycle.getWeekCount() != null && cycle.getWeekCount() > 0
@@ -188,7 +188,7 @@ public class CheckinApplicationService {
     }
 
     /**
-     * 打卡关联计划/任务的归属校验（20261110-chenweihua）。
+     * 打卡关联计划/任务的归属校验（。
      *
      * <p>产品规则：「kr 有打卡要关联计划任务」。落地为三条判据：
      * <ol>
@@ -234,11 +234,11 @@ public class CheckinApplicationService {
     /**
      * 修正已提交打卡的指标值（改错数、补录实测值）。
      *
-     * <p>20261010-chenweihua：只允许改 currentValue 与描述性字段，<b>不允许改周次</b>——
+     * <p>：只允许改 currentValue 与描述性字段，<b>不允许改周次</b>——
      * 改周次等于把一条记录搬进另一周的统计，会让两周的历史都变，且没有审计痕迹。
      * 真要换周次应当删掉重打（留下删除记录）。
      *
-     * <p>20261110-chenweihua：改值不再无条件回写 KR 当前值，被修正的记录必须自己就是最新读数，
+     * <p>：改值不再无条件回写 KR 当前值，被修正的记录必须自己就是最新读数，
      * 判据见 {@link #isFreshestCorrection}。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -248,7 +248,7 @@ public class CheckinApplicationService {
         FeOkrKeyResult kr = requireKeyResultReadable(exist.getKeyResultId());
         validateMetricValue(kr, new FeOkrCheckin().setCurrentValue(currentValue));
 
-        // 20261110-chenweihua：修正读数走的是这条口，原先绕过了 submit 里的「最新读数」判据 ——
+        // 修正读数走的是这条口，原先绕过了 submit 里的「最新读数」判据 ——
         // 管理员改一笔上个月的历史读数，就会把 KR 当前值冲回旧数；而当前值一旦错位，进度、
         // 状态、达成风险全跟着错，且事后没有任何入口能看出错在哪一步。
         boolean freshestReading = isFreshestCorrection(exist);
@@ -264,7 +264,7 @@ public class CheckinApplicationService {
     /**
      * 修正历史读数时该不该回写 KR 当前值：只有被修正的这条本身就是最新读数才回写。
      *
-     * <p>20261110-chenweihua：打卡日期为空的是日粒度上线前的存量行（无从判断新旧），
+     * <p>：打卡日期为空的是日粒度上线前的存量行（无从判断新旧），
      * 按上线前的语义照常回写，同时省掉一次历史查询。非空时取该 KR 的读数历史比一次最大
      * 打卡日期 —— 这是本方法唯一多出来的查询，命中 idx_okr_checkin_kr，行数受周期周数封顶。
      */
@@ -278,7 +278,7 @@ public class CheckinApplicationService {
 
     /**
      * 更新打卡的文字与信心度（不改指标值）。
-     * 20261010-chenweihua：与 updateCurrentValue 分开是因为二者风险不同——
+     * 与 updateCurrentValue 分开是因为二者风险不同——
      * 改数值会牵动评分，改描述不会。合成一个方法会让「只改描述」也走上重算评分的路径。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -297,7 +297,7 @@ public class CheckinApplicationService {
     /**
      * 查某 KR 的打卡历史，按周次升序（打卡日历按周排列）。
      *
-     * <p>20261010-chenweihua（M10 接线）：打卡历史逐周带<b>指标读数、信心度、
+     * <p> 接线）：打卡历史逐周带<b>指标读数、信心度、
      * 进度描述</b>，是比 KR 列表更细的绩效过程数据——一个部门的能力短板
      * 从「连续几周低信心度 + 描述里的困难」里一眼可见。因此跨部门必须拦住。
      */
@@ -308,7 +308,7 @@ public class CheckinApplicationService {
     /**
      * 查某 KR 的打卡历史，可按粒度过滤。
      *
-     * <p>20261110-chenweihua（日打卡）：{@code granularity} 为空返回全部——老页面只看得到
+     * <p>：{@code granularity} 为空返回全部——老页面只看得到
      * 周卡的那个结果不能因为新增筛选参数而改变；前端日打卡 tab 传 day 只拉日卡。
      * 过滤放在内存里而不进仓储：本方法本来就一次取该 KR 的全部打卡（行数受周期周数
      * 与天数天然封顶），为此加一个带粒度参数的端口方法要让所有实现和测试桩跟着改签名，
@@ -339,7 +339,7 @@ public class CheckinApplicationService {
 
     /**
      * 最新信心度。
-     * 20261010-chenweihua：返回 Optional 而非 null 或抛异常——
+     * 返回 Optional 而非 null 或抛异常——
      * 「还没打过卡」是完全正常的状态（周期刚开始），调用方不应为此写 try/catch。
      *
      * <p>M10 接线：<b>本方法刻意「失败即空」而不是抛异常</b>，与 history 的处理相反。
@@ -365,7 +365,7 @@ public class CheckinApplicationService {
         // 「最新一条」必须比到日粒度：日打卡模式下同一周会有 5~7 条记录，它们的 cycleWeek 相同，
         // 而 selectByKeyResultId 是按 (cycle_week, id) 升序返回的。
         // 只比 cycleWeek 时 Stream.max 对「相等」保留先出现的元素，于是取到的是本周<b>第一次</b>打卡
-        // —— 风险信号读到的信心度永远是周一那条，周中恶化了也看不出来（20261110-chenweihua 审计 B9）。
+        // —— 风险信号读到的信心度永远是周一那条，周中恶化了也看不出来（ 审计 B9）。
         return checkinRepository.selectByKeyResultId(keyResultId).stream()
                 .filter(c -> StringUtils.hasText(c.getConfidence()))
                 .max(FeOkrCheckin.BY_SUBMIT_ASC)
@@ -375,9 +375,9 @@ public class CheckinApplicationService {
     /**
      * 分页查打卡。
      *
-     * <p>20261010-chenweihua（M10 接线）：先取可见 KR 集合，再按集合过滤。
+     * <p> 接线）：先取可见 KR 集合，再按集合过滤。
      *
-     * <p>20261110-chenweihua（审计 B4）：可见集合改为<b>下推成 SQL 的 {@code IN}</b>，
+     * <p> B4）：可见集合改为<b>下推成 SQL 的 {@code IN}</b>，
      * 不再「取 10 万行 → 内存 filter → 手工 subList」。旧写法有两个代价：
      * 一是每次翻页都把整个周期的打卡行（接入日打卡后可达数万行）搬进 JVM 再丢掉，
      * 二是 total 只能取内存条数，一旦真超过扫描上限就会静默少一页。
@@ -402,7 +402,7 @@ public class CheckinApplicationService {
             return checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId, null);
         }
         if (cycleId == null) {
-            // 20261110-chenweihua（审计 C1）：原先这里「没有周期 = 不加可见限制」，
+            // C1）：原先这里「没有周期 = 不加可见限制」，
             // 等于任何拿到该入口的用户都能翻全公司打卡。可见性判定必须以「可枚举的 KR 集合」
             // 为单位，而跨周期枚举 KR 集合的代价与越权面都不划算，故直接拒绝：
             // 前端所有打卡取数都经 useOkrPage，取数前必已 ensureCycleLoaded，正常调用永远带周期，
@@ -419,11 +419,11 @@ public class CheckinApplicationService {
     /**
      * 取 KR 并断言它在当前可见范围内，不存在与无权合并为同一句拒绝。
      *
-     * <p>20261010-chenweihua：KR 部门为空时回退到所属目标，与
+     * <p>：KR 部门为空时回退到所属目标，与
      * {@code KeyResultApplicationService.detail} 同一口径——两处不一致会出现
      * 「KR 详情打不开、但它的打卡历史能翻」这种绕过路径。
      *
-     * <p>20261110-chenweihua（审计 C2 / C3）：这是打卡侧<b>读写两侧共用</b>的唯一准入口——
+     * <p> C2 / C3）：这是打卡侧<b>读写两侧共用</b>的唯一准入口——
      * 读侧（history / calendar）与写侧（submit / 改值 / 改文案 / 删卡）必须同一口径，
      * 否则「日历能打开、列表看不到」这类绕过路径会一直存在；写侧按 id 直改更是直接的 IDOR。
      * 返回实体而不是 void：改值、回写进度这些路径本来就要用这行 KR，分开查是白多一次往返。
@@ -444,7 +444,7 @@ public class CheckinApplicationService {
     /**
      * 写侧（改值 / 改文案 / 删卡）的公共前置：打卡 id 必填且记录存在。
      *
-     * <p>20261110-chenweihua（审计 C3）：这三处原先各自 {@code selectById} 后直接改库，
+     * <p> C3）：这三处原先各自 {@code selectById} 后直接改库，
      * 凭 id 就能动别人的历史读数。这里只负责「记录在不在」，「归不归你管」由调用方紧接着
      * 用 {@link #requireKeyResultReadable} 判 —— 分开写是因为改值路径本来就要用那行 KR 实体，
      * 合进一个方法反而会让不需要 KR 的删卡路径多背一个返回值。
@@ -467,7 +467,7 @@ public class CheckinApplicationService {
      * （{@link ObjectiveApplicationService#readableObjectiveIds} 内部批量取，部门子树共享缓存），
      * 与周期内目标/KR 的数量无关。
      *
-     * <p>20261110-chenweihua（审计 C5→C10）：判定本体抽到 {@link OkrKeyResultVisibility}，
+     * <p> C5→C10）：判定本体抽到 {@link OkrKeyResultVisibility}，
      * 打卡 / 计划 / 任务关联 / KR 四条读路径共用同一份口径；
      * 本类只保留「把父目标取到手」这部分，批量路径仍靠外面的 Map 复用，不退化成 N+1。
      */
@@ -508,7 +508,7 @@ public class CheckinApplicationService {
     /**
      * 打卡日历（方案 §4 M4 第 3 项）。
      *
-     * <p>20261010-chenweihua：日历必须<b>铺满周期全部周次</b>，未打卡的周次也要占格。
+     * <p>：日历必须<b>铺满周期全部周次</b>，未打卡的周次也要占格。
      * 只返回有打卡的周次会让日历变成一份普通列表——日历的价值恰恰在于
      * 「一眼看出第 4、7、9 周是空的」，缺格会让使用者误以为那几周不存在。
      *
@@ -533,7 +533,7 @@ public class CheckinApplicationService {
         if (keyResultId == null) {
             throw new ServiceException("关键结果 id 不能为空");
         }
-        // 20261110-chenweihua（审计 C2）：旧口径在这里只判「KR 存不存在」，等于绕过整条可见性链路
+        // C2）：旧口径在这里只判「KR 存不存在」，等于绕过整条可见性链路
         // ——任何人凭 KR id 就能翻到别人关键结果的逐周读数与信心度。
         // 日历铺格后面还要用 kr.getCycleId() 与 kr.getWeekCount() 之外的周期字段，故复用
         // requireKeyResultReadable 拿回的实体：它比原先多查一次 objective，但把「存在性」
@@ -575,7 +575,7 @@ public class CheckinApplicationService {
         return cells;
     }
 
-    /** 逻辑删除打卡。20261010-chenweihua：删卡不回滚 KR 的 currentValue 是刻意的—— */
+    /** 逻辑删除打卡。：删卡不回滚 KR 的 currentValue 是刻意的—— */
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
         FeOkrCheckin exist = requireEditableCheckin(id);
@@ -588,7 +588,7 @@ public class CheckinApplicationService {
     /**
      * 回写 KR 的当前值、进度与建议分。
      *
-     * <p>20261010-chenweihua：三个字段必须一起写。只写 currentValue 不写 progress，
+     * <p>：三个字段必须一起写。只写 currentValue 不写 progress，
      * 列表页与详情页会显示不同的达成度；不写 score，评分会停留在上一次打卡的旧值。
      */
     private void backfillKeyResult(FeOkrKeyResult kr, BigDecimal currentValue) {
@@ -606,7 +606,7 @@ public class CheckinApplicationService {
     }
 
     /**
-     * 解析打卡粒度。20261110-chenweihua：空值按周打卡处理，绝不因为「前端还不知道这个新字段」
+     * 解析打卡粒度。：空值按周打卡处理，绝不因为「前端还不知道这个新字段」
      * 而报错——老页面、老调用方、定时任务和存量测试全部按周卡口径提交，不传粒度是常态。
      * 非法值必须明确拒绝：静默按 week 收下会把 "daily" 这种笔误写成周卡，
      * 占掉那一周的周卡名额，症状是「明明打过日卡，本周打卡却提示已打卡」。
@@ -624,7 +624,7 @@ public class CheckinApplicationService {
     /**
      * 判断这张日卡是不是该 KR「最新的指标读数」，决定它能不能回写 KR.current_value。
      *
-     * <p>20261110-chenweihua：<b>判据是打卡日期，不是 cycle_week，也不是「只有周卡才写」</b>。
+     * <p>：<b>判据是打卡日期，不是 cycle_week，也不是「只有周卡才写」</b>。
      * 原实现无条件覆盖，一旦日卡也走这条路径就会出现：负责人周五交了周卡报 80，
      * 周一想起补记上周三的日卡报 50，KR 当前值被这张过期记录冲回 50，看板、评分、
      * 排名全跟着倒退，且没有任何提示。按日期比就同时保住两端——
@@ -667,7 +667,7 @@ public class CheckinApplicationService {
 
     /**
      * 数值型 KR 必须有本次指标值。
-     * 20261010-chenweihua：里程碑/布尔型跳过——它们的「达成」是打勾而非数值，
+     * 里程碑/布尔型跳过——它们的「达成」是打勾而非数值，
      * 强行要求数值会逼用户填 0 或 1，反而污染进度推算。
      */
     private void validateMetricValue(FeOkrKeyResult kr, FeOkrCheckin checkin) {
@@ -694,7 +694,7 @@ public class CheckinApplicationService {
 
     /**
      * 打卡日历的一格（一周）。
-     * 20261010-chenweihua：record 而非实体——这是一次查询的投影，不落库。
+     * record 而非实体——这是一次查询的投影，不落库。
      *
      * @param cycleWeek    第几周
      * @param checked      该周是否已打卡

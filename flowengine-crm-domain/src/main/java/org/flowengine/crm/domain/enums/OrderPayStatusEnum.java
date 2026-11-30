@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 订单付款状态。
- * 20261026-chenweihua：付款线独立于审批线 —— 审批通过的订单也可能先付定金，
+ * 付款线独立于审批线 —— 审批通过的订单也可能先付定金，
  * 混进一个状态字段会让「审批通过」这个事实被后续回款动作冲掉。
  */
 public enum OrderPayStatusEnum {

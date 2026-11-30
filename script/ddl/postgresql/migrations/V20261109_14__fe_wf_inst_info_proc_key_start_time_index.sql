@@ -1,4 +1,4 @@
--- 20261109-chenweihua 应用配置-业务表格查询性能索引
+-- 应用配置-业务表格查询性能索引
 --
 -- 背景：
 --   应用配置「预览业务表格」按流程实例分页（AppBusinessQueryService#queryPage），

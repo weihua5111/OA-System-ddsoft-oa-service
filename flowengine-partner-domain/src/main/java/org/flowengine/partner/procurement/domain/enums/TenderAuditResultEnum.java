@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 审计结果（契约 06 卷 §6.10，字典 tender_audit_result）。
- * 20261117-chenweihua：真源 demo/procurement.ts auditResultLabel。成功与拦截都写审计。
+ * 真源 demo/procurement.ts auditResultLabel。成功与拦截都写审计。
  */
 @Getter
 public enum TenderAuditResultEnum {

@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderDocument;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderDocumentPO;
 
 /**
- * 制度文件实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：effective 日期粒度边界转换。
+ * 制度文件实体 ↔ PO 转换器（06 卷，手写）。：effective 日期粒度边界转换。
  */
 public final class FeTenderDocumentConverter {
 

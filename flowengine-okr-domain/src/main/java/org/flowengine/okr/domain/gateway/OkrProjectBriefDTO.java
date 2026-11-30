@@ -9,7 +9,7 @@ import java.time.LocalDate;
 
 /**
  * 项目简要信息（跨域只读投影）。
- * 20261010-chenweihua：OKR 侧对项目域的只读视图。
+ * OKR 侧对项目域的只读视图。
  *
  * <p>依据方案 v3.1 §1.2 P3 决策：OKR 通过网关<b>只读直连表</b> fe_oa_project，
  * 不经任何项目 Controller（绕开 /oa/project 空壳与 /fe/oa-c/project 社区域的路径争议）。

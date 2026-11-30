@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 考勤月报（表 hr_attendance_monthly，V20261117_04）。
- * 20261117-chenweihua：每人每月一条（部分唯一索引 WHERE del_flag='0'），锁定后禁改（重算与编辑均拒绝，规则层把关），作为 P2 薪酬输入；
+ * 每人每月一条（部分唯一索引 WHERE del_flag='0'），锁定后禁改（重算与编辑均拒绝，规则层把关），作为 P2 薪酬输入；
  * month 非保留字保留原名（varchar(7) 'yyyy-MM'）；should_days 当月只算到今日；actual_days=应出勤-旷工-请假小时/8（可含 0.5）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

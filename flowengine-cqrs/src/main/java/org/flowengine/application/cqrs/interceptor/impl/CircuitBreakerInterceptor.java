@@ -27,8 +27,6 @@ import java.util.concurrent.atomic.LongAdder;
  * <p>
  * 滑动窗口：每个命令类型独立维护一个计数器。
  *
- * @author 陈伟华
- * @since 2026-07-25
  */
 @Slf4j
 @RequiredArgsConstructor

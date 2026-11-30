@@ -13,8 +13,6 @@ import java.util.Map;
 /**
  * 产品订单 Service接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface IOaProductOrderService {
 

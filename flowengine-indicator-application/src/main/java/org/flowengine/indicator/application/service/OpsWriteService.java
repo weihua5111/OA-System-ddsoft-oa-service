@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 运营域写应用服务（B4：工单新建/流转、督办操作、考核评分、场景关注、收藏、订阅保存/启停，8 端点）。
  * 只注入 Repository 端口；校验手写 if＋ServiceException；事务内审计＋写后缓存失效。
  *

@@ -6,8 +6,6 @@ import java.io.Serializable;
 /**
  * 表单编码值对象（Domain 层）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class FormCodeVO implements Serializable {

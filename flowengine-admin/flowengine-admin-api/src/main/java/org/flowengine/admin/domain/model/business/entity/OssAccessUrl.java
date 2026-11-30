@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 文件访问 URL（永久 + 临时）
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

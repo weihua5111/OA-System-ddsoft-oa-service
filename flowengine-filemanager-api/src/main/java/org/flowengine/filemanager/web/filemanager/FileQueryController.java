@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260401-文件查询控制器
  * 高性能拆分：使用独立FeFileQueryService
  */
 @Slf4j
@@ -111,7 +110,7 @@ public class FileQueryController {
     }
 
     /**
-     * 20261026-chenweihua：侧栏入口计数（全部文件/最近使用/收藏/常用/我分享的/分享给我/回收站）。
+     * 侧栏入口计数（全部文件/最近使用/收藏/常用/我分享的/分享给我/回收站）。
      * 独立接口而不是塞进列表响应：侧栏在切换目录、搜索、翻页时都不该重新拉计数。
      */
     @GetMapping("/sidebar-counts")

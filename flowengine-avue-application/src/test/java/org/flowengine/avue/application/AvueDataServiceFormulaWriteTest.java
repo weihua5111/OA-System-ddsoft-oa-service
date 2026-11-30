@@ -37,7 +37,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261003-chenweihua：G4 公式/汇总在数据服务层的接线单测。
+ * G4 公式/汇总在数据服务层的接线单测。
  * <p>
  * 意图：钉死 G4 三条写链路契约（与引擎纯函数单测区分，本类只验证接线行为）——
  * ①新增/导入：物化公式列由表达式重算覆写后落库，非物化公式列从提交数据剔除；

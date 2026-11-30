@@ -30,9 +30,9 @@ public class FreeFlowApplicationService {
 
     private final FlowableEngineGateway flowableEngineGateway;
     private final InstInfoRepository instInfoRepository;
-    // 20261016-chenweihua：自由流结束/取消时冻结运行时快照
+    // 自由流结束/取消时冻结运行时快照
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
-    // 20261017-R2B(R2-042)：办理人归属校验 / 登录态解析
+    // 办理人归属校验 / 登录态解析
     private final TaskSupportService taskSupportService;
     private final FlowableEngineService flowableEngineService;
 
@@ -113,7 +113,7 @@ public class FreeFlowApplicationService {
         instInfo.setProcId(definitionId);
         instInfo.setProcKey(definitionId);
         instInfo.setBusinessType("freeflow");
-        // 20260801-修复：fe_wf_inst_info.num 是 NOT NULL，必须赋值
+        // fe_wf_inst_info.num 是 NOT NULL，必须赋值
         instInfo.setNum("NUM" + idSuffix.substring(0, 16));
         // 约束说明：当前库表没有独立自由流程扩展字段，这里把补充信息落到 businessKey，
         // 保证不改表结构也能还原“申请原因+目标办理人”。
@@ -159,7 +159,7 @@ public class FreeFlowApplicationService {
             throw new WorkflowBusinessException("当前流程状态不允许审批");
         }
 
-        // 20261017-R2B(R2-042)：审批前校验当前登录人是否为该任务办理人，防越权审批他人自由流程
+        // 审批前校验当前登录人是否为该任务办理人，防越权审批他人自由流程
         String operatorId = taskSupportService.resolveLoginUserId();
         if (operatorId == null || operatorId.isBlank()) {
             throw new WorkflowBusinessException("无法识别当前操作人，禁止审批");
@@ -181,7 +181,7 @@ public class FreeFlowApplicationService {
 
         if ("pass".equalsIgnoreCase(approvalResult) || "agree".equalsIgnoreCase(approvalResult)) {
             instInfoRepository.updateStatus(instId, 3);
-            // 20261016-chenweihua：自由流审批同样要走结束快照，否则这条结束路径没有溯源数据
+            // 自由流审批同样要走结束快照，否则这条结束路径没有溯源数据
             processInstanceSnapshotService.persistEndSnapshot(instId);
         } else if ("reject".equalsIgnoreCase(approvalResult) || "disagree".equalsIgnoreCase(approvalResult)) {
             instInfoRepository.updateStatus(instId, 9);
@@ -192,7 +192,7 @@ public class FreeFlowApplicationService {
     }
 
     public List<Map<String, Object>> getFreeFlowApplyList(String userId, int page, int size) {
-        // 20261017-R2B(R2-042)：忽略客户端传入 userId，统一取登录态，防读取他人申请记录
+        // 忽略客户端传入 userId，统一取登录态，防读取他人申请记录
         String currentUserId = taskSupportService.resolveLoginUserId();
         if (currentUserId == null || currentUserId.isBlank()) {
             throw new WorkflowBusinessException("无法识别当前用户");
@@ -256,7 +256,7 @@ public class FreeFlowApplicationService {
             throw new WorkflowBusinessException("当前流程状态不允许取消");
         }
 
-        // 20261017-R2B(R2-042)：仅发起人或管理员可取消，不信任客户端传入身份
+        // 仅发起人或管理员可取消，不信任客户端传入身份
         String operatorId = taskSupportService.resolveLoginUserId();
         boolean isStarter = operatorId != null && normalizedUserIdEquals(operatorId, po.getStarter());
         if (!SecurityUtils.isAdmin() && !isStarter) {
@@ -264,7 +264,7 @@ public class FreeFlowApplicationService {
         }
 
         instInfoRepository.updateStatus(instId, 4);
-        // 20261016-chenweihua：取消也是终态，同样冻结运行时快照。
+        // 取消也是终态，同样冻结运行时快照。
         // 必须在 updateByInstId 之前调——那一步会把整个 po 回写，
         // 顺序颠倒会让快照写进去的字段被随后的整体更新覆盖掉。
         processInstanceSnapshotService.persistEndSnapshot(instId);
@@ -275,7 +275,7 @@ public class FreeFlowApplicationService {
     }
 
     /**
-     * 20261017-R2B(R2-042)：比较两个用户 ID，忽略 userType: 前缀差异。
+     * 042)：比较两个用户 ID，忽略 userType: 前缀差异。
      */
     private static boolean normalizedUserIdEquals(String a, String b) {
         return stripUserId(a).equals(stripUserId(b));

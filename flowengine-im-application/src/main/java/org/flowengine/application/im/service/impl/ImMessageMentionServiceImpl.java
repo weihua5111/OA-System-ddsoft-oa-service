@@ -20,9 +20,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * 20261106-chenweihua：IM 消息@提及应用服务实现。
+ * IM 消息@提及应用服务实现。
  *
- * @author chenweihua
  */
 @Slf4j
 @Service

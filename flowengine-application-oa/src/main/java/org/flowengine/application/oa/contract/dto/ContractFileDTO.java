@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 合同文件DTO
  *
- * @author 陈伟华
  */
 public class ContractFileDTO implements Serializable {
 

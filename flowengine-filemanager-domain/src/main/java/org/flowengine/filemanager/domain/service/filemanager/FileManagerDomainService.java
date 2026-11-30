@@ -13,12 +13,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * 20260402-文件管理领域服务
  *
  * 封装文件管理相关的领域逻辑，包括文件操作、分享、权限等
  * 协调多个聚合根和仓储之间的交互
  *
- * @author 陈伟华
  */
 public class FileManagerDomainService {
 
@@ -34,7 +32,6 @@ public class FileManagerDomainService {
     // ==================== 文件操作记录领域操作 ====================
 
     /**
-     * 20260402-记录文件访问
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -59,7 +56,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-记录文件下载
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -84,7 +80,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-记录文件编辑
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -109,7 +104,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-记录文件删除
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -132,7 +126,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-记录权限更新
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -157,7 +150,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-获取文件的操作记录
      *
      * @param fileId 文件ID
      * @param limit 返回数量
@@ -169,7 +161,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-获取用户的未读通知
      *
      * @param userId 用户ID
      * @return 未读通知列表
@@ -180,7 +171,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-统计用户未读通知数量
      *
      * @param userId 用户ID
      * @return 未读数量
@@ -190,7 +180,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-批量标记通知为已读
      *
      * @param recordIds 记录ID列表
      * @return 更新数量
@@ -203,7 +192,6 @@ public class FileManagerDomainService {
     // ==================== 文件分享领域操作 ====================
 
     /**
-     * 20260402-创建私密分享
      *
      * @param fileId 文件ID
      * @param password 提取密码（可选）
@@ -226,7 +214,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-创建公共分享
      *
      * @param fileId 文件ID
      * @param shareRange 分享范围
@@ -248,7 +235,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-创建多文件分享
      *
      * @param fileIds 文件ID列表
      * @param password 提取密码（可选）
@@ -270,7 +256,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-访问分享链接
      *
      * @param shareCode 分享码
      * @param password 提取密码（如果需要）
@@ -303,7 +288,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-取消分享
      *
      * @param shareId 分享ID
      * @return true 表示取消成功
@@ -324,7 +308,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-更新分享权限
      *
      * @param shareId 分享ID
      * @param allowDownload 是否允许下载
@@ -349,7 +332,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-延长分享有效期
      *
      * @param shareId 分享ID
      * @param days 延长天数
@@ -371,7 +353,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-获取用户的分享列表
      *
      * @param createBy 创建人
      * @param limit 返回数量
@@ -383,7 +364,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-获取文件的所有有效分享
      *
      * @param fileId 文件ID
      * @return 有效分享列表
@@ -396,7 +376,6 @@ public class FileManagerDomainService {
     // ==================== 文件统计领域操作 ====================
 
     /**
-     * 20260402-获取文件访问统计
      *
      * @param fileId 文件ID
      * @return 访问统计数据
@@ -412,7 +391,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-获取用户的文件操作统计
      *
      * @param userId 用户ID
      * @param days 统计天数
@@ -437,7 +415,6 @@ public class FileManagerDomainService {
     // ==================== 辅助方法 ====================
 
     /**
-     * 20260402-生成唯一的分享码
      *
      * @return 唯一的分享码
      */
@@ -450,7 +427,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-获取文件类型信息
      *
      * @param fileName 文件名称
      * @return 文件类型
@@ -460,7 +436,6 @@ public class FileManagerDomainService {
     }
 
     /**
-     * 20260402-判断文件是否可预览
      *
      * @param fileName 文件名称
      * @return true 表示可预览
@@ -473,7 +448,6 @@ public class FileManagerDomainService {
     // ==================== 内部类：访问结果 ====================
 
     /**
-     * 20260402-分享访问结果
      */
     public static class ShareAccessResult {
         private final boolean success;
@@ -528,7 +502,6 @@ public class FileManagerDomainService {
     // ==================== 内部类：访问统计 ====================
 
     /**
-     * 20260402-文件访问统计数据
      */
     public static class FileAccessStatistics {
         private final Long fileId;
@@ -563,7 +536,6 @@ public class FileManagerDomainService {
     // ==================== 内部类：用户统计 ====================
 
     /**
-     * 20260402-用户文件操作统计数据
      */
     public static class UserFileStatistics {
         private final String userId;

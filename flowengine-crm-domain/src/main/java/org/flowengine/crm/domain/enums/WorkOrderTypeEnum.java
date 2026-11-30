@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * CRM 工单类型。
- * 20261026-chenweihua：类型只有三个且长期稳定，放枚举里做白名单校验，
+ * 类型只有三个且长期稳定，放枚举里做白名单校验，
  * 避免历史脏数据（比如前端拼错的 "aftersale"）混进列表导致统计口径分裂。
  */
 public enum WorkOrderTypeEnum {

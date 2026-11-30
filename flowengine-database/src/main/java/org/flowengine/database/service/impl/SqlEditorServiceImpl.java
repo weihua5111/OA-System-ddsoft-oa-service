@@ -35,7 +35,6 @@ import java.util.regex.Pattern;
 /**
  * SQL编辑器服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -49,12 +48,12 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     private final DynamicDataSourceRegistry dataSourceRegistry;
     private final org.flowengine.database.security.DatabasePasswordEncryptor passwordEncryptor;
 
-    // 20261013-chenweihua: 动态表单物理表的 Web DDL 保护闸门。
+    // 动态表单物理表的 Web DDL 保护闸门。
     // 缺了它，SQL 工作台就能对 fe_frm_fd_*_v1 执行 ALTER/DROP，
     //    元数据 fe_frm_field_meta 与物理列漂移后表单功能整体不可用且无法自愈。
     private final DynamicTableGuard dynamicTableGuard;
 
-    // 20261013-chenweihua: PG 建表 DDL 生成器（原先 getTableDDL 对 PG 返回 null）。
+    // PG 建表 DDL 生成器（原先 getTableDDL 对 PG 返回 null）。
     private final PostgresDdlGenerator postgresDdlGenerator;
 
     // 默认超时时间(毫秒)
@@ -62,10 +61,10 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     // 默认最大返回行数
     private static final int DEFAULT_MAX_ROWS = 1000;
 
-    // ==================== 20261013-chenweihua: SQL 执行保护阈值 ====================
+    // ==================== : SQL 执行保护阈值 ====================
 
     /**
-     * 20261013-chenweihua: 单次查询允许读取的最大行数（硬上限）。
+     * 单次查询允许读取的最大行数（硬上限）。
      *
      * <p><b>推导依据</b>：单行 ResultSet 的内存占用按 8KB 估算（JSONB / TEXT 大字段可能更大，
      * 但超长字段本身就该被截断展示，见 {@link #MAX_CELL_LENGTH}）。JVM 堆在容器里通常是
@@ -79,7 +78,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     private static final int MAX_RESULT_ROWS = 50_000;
 
     /**
-     * 20261013-chenweihua: 单个单元格最大展示长度。
+     * 单个单元格最大展示长度。
      *
      * <p><b>推导依据</b>：响应体会被 JSON 序列化后整个塞进 HTTP 响应，
      * 前端要存进 Vue 响应式对象（会再复制一份）。一个单元格 8KB 时，
@@ -87,14 +86,14 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
      */
     private static final int MAX_CELL_LENGTH = 8_192;
 
-    /** 20261013-chenweihua: JDBC 驱动单次 fetch 的行数。500 兼顾往返次数与单批内存。 */
+    /** JDBC 驱动单次 fetch 的行数。500 兼顾往返次数与单批内存。 */
     private static final int FETCH_SIZE = 500;
 
-    /** 20261013-chenweihua: 默认页大小 */
+    /** 默认页大小 */
     private static final int DEFAULT_PAGE_SIZE = 100;
 
     /**
-     * 20261013-chenweihua: 最大页大小。
+     * 最大页大小。
      *
      * <p><b>推导依据</b>：防止前端传 {@code pageSize=1000000} 绕过 {@link #MAX_RESULT_ROWS}。
      * 1000 行 × 8KB ≈ 8MB 响应体，已是单次交互的合理上限。</p>
@@ -352,7 +351,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                 }
             }
         } else if ("POSTGRESQL".equalsIgnoreCase(conn.getConnectionType())) {
-            // 20261013-chenweihua: PG 原来走 else 分支返回 null ⇒ 主库（就是 PG）
+            // PG 原来走 else 分支返回 null ⇒ 主库（就是 PG）
             // 完全拿不到 DDL，「查看建表语句」是个死功能。这里补上 PG 分支。
             String sch = schema != null && !schema.isBlank()
                     ? schema
@@ -389,7 +388,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                 if (!validation.passed()) {
                     return SqlResultVo.failure(validation.message(), System.currentTimeMillis() - startTime);
                 }
-                // 20261013-chenweihua: 透传分页参数（旧前端不传时由 service 兜默认值）
+                // 透传分页参数（旧前端不传时由 service 兜默认值）
                 result = executeQueryPaged(
                         bo.getConnectionId(), bo.getSql(),
                         bo.getPageNum() != null ? bo.getPageNum() : 1,
@@ -427,7 +426,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
             return SqlResultVo.failure("连接不存在", 0L);
         }
 
-        // ==================== 20261013-chenweihua: 参数夹取（防前端传非法值） ====================
+        // ==================== : 参数夹取（防前端传非法值） ====================
         // 必须用 Integer 接住再判空：形参已是 int，若前端不传就是 0，
         //    但方法内若误用 int 直接判 null 会编译不过；这里显式兜住全部非法值。
         int safePageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
@@ -437,7 +436,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         JdbcTemplate jdbcTemplate = createJdbcTemplate(connectionId);
 
         try {
-            // ==================== 20261013-chenweihua: 流式执行 ====================
+            // ==================== : 流式执行 ====================
             //
             // 原实现是 jdbcTemplate.queryForList(sql) 全量加载后才 subList 截断，
             //    对内存零保护 —— SELECT * FROM 百万行表 直接 OOM。
@@ -449,7 +448,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
             String effectiveSql = applyRowLimitHint(sql);
             int offset = (safePageNum - 1) * safePageSize;
 
-            // 20261013-chenweihua: 扫描上限要多取 1 行作「探测行」。
+            // 扫描上限要多取 1 行作「探测行」。
             //
             // 原写法是 offset + pageSize 刚好停在本页末尾，于是永远无法回答
             // 「后面还有没有」—— 只能靠猜，直接后果是 total 恒等于
@@ -480,7 +479,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         } catch (Exception e) {
             long executeTime = System.currentTimeMillis() - startTime;
 
-            // 20261013-chenweihua: 超时必须单独识别，且不能只靠异常类型
+            // 超时必须单独识别，且不能只靠异常类型
             //
             // 实测教训：这里用的是裸 JDBC Connection/PreparedStatement，不走 JdbcTemplate，
             // 所以 Spring 的 SQLExceptionTranslator 不会把它翻成 QueryTimeoutException，
@@ -505,7 +504,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     }
 
     /**
-     * 20261013-chenweihua: 沿 cause 链判断是否为查询超时
+     * 沿 cause 链判断是否为查询超时
      *
      * <p>SQLState {@code 57014} 是 SQL 标准里的 {@code query_canceled}，
      * PostgreSQL 的 {@code statement_timeout} 与 MySQL 的
@@ -531,7 +530,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     }
 
     /**
-     * 20261013-chenweihua: 流式查询的中间产物
+     * 流式查询的中间产物
      *
      * <p>单独抽出来是因为 {@code executeQueryPaged} 已经太长，
      * 且这 4 个值需要在成功/失败两条路径上都可见。</p>
@@ -562,7 +561,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     }
 
     /**
-     * 20261013-chenweihua: 用 JDBC 游标流式读取指定页的数据
+     * 用 JDBC 游标流式读取指定页的数据
      *
      * <p>核心约束：<b>内存中只保留 [offset, offset+pageSize) 这一段</b>。
      * 通过 {@code setMaxRows(offset + pageSize)} 让驱动在服务端就停住，
@@ -614,7 +613,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                     info.setScale(meta.getScale(i));
                     columns.add(info);
                 }
-                // 20261013-chenweihua: 先清空再装入 —— columns 是 final 引用但内容可增
+                // 先清空再装入 —— columns 是 final 引用但内容可增
                 result.columns.clear();
                 result.columns.addAll(columns);
 
@@ -627,7 +626,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                     scanned++;
                 }
 
-                // 20261013-chenweihua: total 语义必须诚实，不能报假总数。
+                // total 语义必须诚实，不能报假总数。
                 //
                 // 判据是「有没有读到探测行」，这是事实而非猜测：
                 //
@@ -671,7 +670,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     }
 
     /**
-     * 20261013-chenweihua: 判断本次读取是否被硬上限截断
+     * 判断本次读取是否被硬上限截断
      *
      * <p>判据：驱动已返回 {@code maxScanRows} 行（说明可能还有更多），
      * 且 {@code maxScanRows} 是被 MAX_RESULT_ROWS 夹住的（不是自然读完）。</p>
@@ -686,7 +685,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     }
 
     /**
-     * 20261013-chenweihua: 把当前 ResultSet 行读成 Map，单元格超长则截断
+     * 把当前 ResultSet 行读成 Map，单元格超长则截断
      *
      * <p>列名重复时（{@code SELECT a.id, b.id FROM ...}）用 {@code 列名_序号} 兜底，
      * 否则后一列会静默覆盖前一列，用户看不到数据。</p>
@@ -708,7 +707,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     }
 
     /**
-     * 20261013-chenweihua: 单元格值长度保护
+     * 单元格值长度保护
      *
      * <p>超长时返回 {@code 前 8192 字符 + 截断标记}。不抛异常 —— 运维查数据时
      * 看到截断标记比看到报错有用。</p>
@@ -725,7 +724,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     }
 
     /**
-     * 20261013-chenweihua: 给 SELECT 追加服务端行数限制提示
+     * 给 SELECT 追加服务端行数限制提示
      *
      * <p><b>关键：这里绝不改写 SQL。</b> 试图字符串拼接 LIMIT 会踩一堆坑
      * （已有 LIMIT / 末尾分号 / UNION / CTE / 注释结尾）。
@@ -744,7 +743,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     }
 
     /**
-     * 20261013-chenweihua: 日志里不打印超长 SQL，避免刷爆日志文件
+     * 日志里不打印超长 SQL，避免刷爆日志文件
      */
     private String truncateForLog(String sql) {
         if (sql == null) {
@@ -769,7 +768,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
             return SqlResultVo.failure(validation.message(), 0L);
         }
 
-        // ==================== 20261013-chenweihua: 动态表单表 DDL 保护 ====================
+        // ==================== : 动态表单表 DDL 保护 ====================
         //
         // 必须在真正执行前拦截，且在服务层而不是只靠前端禁用按钮：
         //    SQL 工作台是用户直接写 ALTER TABLE … DROP COLUMN 的入口，
@@ -921,7 +920,7 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                 connection.getQueryTimeout() != null ? connection.getQueryTimeout() : 30000
         );
 
-        // 20261123-chenweihua：SQL 工作台直接改外部库，绕过 MyBatis 插件链，故走受演示模式守卫的实例
+        // SQL 工作台直接改外部库，绕过 MyBatis 插件链，故走受演示模式守卫的实例
         return org.flowengine.common.mybatis.demo.DemoModeJdbcTemplate.wrap(dataSource);
     }
 

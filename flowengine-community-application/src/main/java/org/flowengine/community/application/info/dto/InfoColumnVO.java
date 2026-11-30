@@ -11,8 +11,6 @@ import java.util.List;
  * <p>ID 字段是雪花ID，超出 JS 安全整数范围；全局 Jackson 已配
  * write-numbers-as-strings，下发时即为字符串，前端按 string 处理。</p>
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

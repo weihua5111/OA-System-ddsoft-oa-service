@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * 放在 infrastructure 层是为了让 Mapper 不再反向依赖 application 层的 VO，
  * 由应用服务负责 PO → VO 的转换。
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Data
 public class TimingSubmitMyListPO {

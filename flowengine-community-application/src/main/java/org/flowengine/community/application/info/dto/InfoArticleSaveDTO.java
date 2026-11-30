@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * <p>
  * 编辑时传入 id；发布时 id 为空由服务端生成。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter
@@ -96,7 +94,7 @@ public class InfoArticleSaveDTO {
     @Schema(description = "可见角色白名单")
     private String showCompanyRole;
 
-    // ========== 20260826-对齐旧表 cms_article 字段补回 ==========
+    // ==========  cms_article 字段补回 ==========
 
     /** 外部链接（外链文章，填了则前端直接跳转） */
     @Schema(description = "外部链接")
@@ -150,7 +148,7 @@ public class InfoArticleSaveDTO {
     @Schema(description = "生效结束时间")
     private LocalDateTime endDate;
 
-    // ========== 20260826-对齐旧 article_info 字段（按发布文章图截图 1:1 还原） ==========
+    // ==========  article_info 字段（按发布文章图截图 1:1 还原） ==========
 
     /** 封面类型（none/attach/big/three/cover_big/title_h/comment_open/comment_close） */
     @Schema(description = "封面类型")
@@ -200,7 +198,7 @@ public class InfoArticleSaveDTO {
     @Schema(description = "附件列表")
     private String files;
 
-    // ========== 20260826-活动/视频联动字段 ==========
+    // ==========  ==========
     /** 活动名称 */
     @Schema(description = "活动名称")
     private String activityName;
@@ -232,7 +230,7 @@ public class InfoArticleSaveDTO {
     @Schema(description = "视频简介")
     private String videoIntro;
 
-    // ========== 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）==========
+    // ==========  article_info 字段（评论/活动作品/视频级联）==========
 
     /** 评论开关（0开 1关，独立于 needAudit） */
     @Schema(description = "评论开关（0开 1关）")

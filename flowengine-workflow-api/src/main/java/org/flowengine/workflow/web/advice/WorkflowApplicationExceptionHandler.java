@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * 20261029-chenweihua：application 层 {@link WorkflowBusinessException} 的专属异常处理器。
+ * application 层 {@link WorkflowBusinessException} 的专属异常处理器。
  *
  * <p><b>解决的问题</b>：流程详情页 {@code /workflow/process/instance/profile} 在步骤没配
  * 操作按钮时抛
@@ -51,8 +51,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * 不带 {@code RuntimeException}/{@code Exception} 兜底，改动面严格限定在
  * 「应用层业务异常不再落全局堆栈」这一件事上。</p>
  *
- * @author ChenWeihua
- * @since 2026-10-29
  * @see WorkflowDomainExceptionHandler 同档位的 domain 层版本
  */
 @Slf4j

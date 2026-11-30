@@ -7,7 +7,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-首页设置VO
+ * 首页设置VO
  */
 @Data
 @Schema(description = "首页设置")

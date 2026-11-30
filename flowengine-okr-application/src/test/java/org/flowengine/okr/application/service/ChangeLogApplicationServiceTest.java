@@ -19,10 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 变更留痕应用服务测试。
  *
- * <p>20261010-chenweihua：留痕的价值全在「完整性」——漏记一条，
+ * <p>：留痕的价值全在「完整性」——漏记一条，
  * 复盘时那段历史就断档。因此测试重点是「哪些操作必须留痕」以及「原因必填」。
  *
- * <p>20261106-chenweihua：内存桩换用 {@link OkrTestChangeRecorder.InMemoryChangeLogRepository}
+ * <p>：内存桩换用 {@link OkrTestChangeRecorder.InMemoryChangeLogRepository}
  * ——自动留痕接线后各服务测试都需要同一份桩，两处各写一遍必然出现行为不一致。
  */
 @Tag("dev")

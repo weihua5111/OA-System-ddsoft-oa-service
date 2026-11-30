@@ -8,8 +8,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <p>
  * 用于配置门户扩展模块的启用状态和相关参数
  *
- * @author 陈伟华
- * @date 2026-04-03
  */
 @Data
 @ConfigurationProperties(prefix = "flowengine.portal")

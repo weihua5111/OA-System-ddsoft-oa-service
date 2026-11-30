@@ -6,7 +6,7 @@ import org.flowengine.im.infrastructure.persistence.po.ImMessageMentionPO;
 import java.util.List;
 
 /**
- * 20261106-chenweihua：IM 消息@提及应用服务。
+ * IM 消息@提及应用服务。
  * <p>
  * 单独成服务而非塞进 {@code ImMessageApplicationServiceImpl}（已 1400+ 行），
  * 是为了让「提及」的权限口径、成员过滤、明细落库、未读清零只有一份实现——

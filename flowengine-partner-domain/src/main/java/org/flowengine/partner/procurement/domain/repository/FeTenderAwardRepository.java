@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 定标仓储端口（契约 06 卷 §6.5）。20261117-chenweihua：每标段一条定标记录，selectByLotId 单条；selectAll 供成交/集中度指标。
+ * 定标仓储端口（契约 06 卷 §6.5）。：每标段一条定标记录，selectByLotId 单条；selectAll 供成交/集中度指标。
  */
 public interface FeTenderAwardRepository {
 

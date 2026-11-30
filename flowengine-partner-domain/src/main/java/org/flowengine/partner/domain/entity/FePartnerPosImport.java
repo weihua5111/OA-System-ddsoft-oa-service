@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * POS 导入记录（契约 04 卷通用资源 posImport / 附录 A.54，真源 demo/incentive.ts PosImport）。
- * 20261116-chenweihua：owner 档独立归属；import 动作真解析 CSV 并回写统计。
+ * owner 档独立归属；import 动作真解析 CSV 并回写统计。
  */
 @Data
 @Accessors(chain = true)

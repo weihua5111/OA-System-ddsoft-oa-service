@@ -16,8 +16,6 @@ import java.util.List;
  * 导航REST API
  * 提供平台导航列表
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("feNavController")

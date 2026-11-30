@@ -15,7 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261013-chenweihua: 动态表单物理表的 Web DDL 保护（本批次最重要的安全约束）
+ * 动态表单物理表的 Web DDL 保护（本批次最重要的安全约束）
  *
  * <h2>为什么需要它</h2>
  * <p>动态表单的物理表由表单设计器（{@code FormTableManagerService}）独占管理，
@@ -76,7 +76,6 @@ import java.util.regex.Pattern;
  * <p>本类所有不确定的情形一律<b>拒绝</b>（fail-closed）。
  * 误拒的代价是用户换个写法；漏放的代价是元数据与物理表永久漂移。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Component
@@ -85,7 +84,7 @@ public class DynamicTableGuard {
     // ==================== 常量 ====================
 
     /**
-     * 20261013-chenweihua: 动态表单表的固定前缀。
+     * 动态表单表的固定前缀。
      *
      * <p>与 {@code FormTableManagerService.TABLE_PREFIX} 保持一致（该常量值为 {@code "fe_frm_"}）。
      * 此处<b>重复定义而非跨模块引用</b>：flowengine-form-* 是表单代理独占的模块，
@@ -94,7 +93,7 @@ public class DynamicTableGuard {
     public static final String DYNAMIC_TABLE_PREFIX = "fe_frm_";
 
     /**
-     * 20261013-chenweihua: 元数据表<b>精确</b>名单 —— 这些是普通业务表，必须放行。
+     * 元数据表<b>精确</b>名单 —— 这些是普通业务表，必须放行。
      *
      * <p>用精确匹配（{@code Set.contains}）而不是清单里示例代码的 {@code startsWith}。
      * 原因：{@code fe_frm_physical_table_evil_backup} 会被 {@code startsWith} 误判为元数据表而放行，
@@ -113,7 +112,7 @@ public class DynamicTableGuard {
             "fe_frm_migration_log");      // 字段迁移日志
 
     /**
-     * 20261013-chenweihua: 动态数据表形态 {@code fe_frm_<formKey>_v<n>}。
+     * 动态数据表形态 {@code fe_frm_<formKey>_v<n>}。
      *
      * <p>用于识别「这是表单数据表」并给出针对性提示；判定受保护时<b>不依赖</b>本正则
      * （默认拒绝策略更严，见类注释第3 条）。formKey 经
@@ -124,7 +123,7 @@ public class DynamicTableGuard {
             Pattern.compile("^fe_frm_[a-z0-9_]+_v\\d+$");
 
     /**
-     * 20261013-chenweihua: 词法扫描用的标识符 token。
+     * 词法扫描用的标识符 token。
      *
      * <p>覆盖带引号（{@code "..."}）、带schema 限定、带下划线数字的标识符。</p>
      */
@@ -132,7 +131,7 @@ public class DynamicTableGuard {
             Pattern.compile("\"?[a-zA-Z_][a-zA-Z0-9_$]*\"?(?:\\.[a-zA-Z_][a-zA-Z0-9_$]*)?");
 
     /**
-     * 20261013-chenweihua: 词法扫描直接找 fe_frm_ 开头的 token。
+     * 词法扫描直接找 fe_frm_ 开头的 token。
      *
      * <p>比通用 IDENTIFIER_TOKEN 更省事：只关心 fe_frm_ 家族，其他表名不必提取。</p>
      */
@@ -140,7 +139,7 @@ public class DynamicTableGuard {
             Pattern.compile("\"?(fe_frm_[a-zA-Z0-9_$]+)\"?");
 
     /**
-     * 20261013-chenweihua: 允许触碰动态数据表的语句类型（纯 DML/DQL）。
+     * 允许触碰动态数据表的语句类型（纯 DML/DQL）。
      *
      * <p>采用<b>允许清单</b>而非「DDL 黑名单」：不在清单里的一律按 DDL 拒绝。
      * 原因见类注释「失败方向」—— 黑名单需要穷举，而 {@code CREATE TRIGGER} 这类
@@ -160,7 +159,7 @@ public class DynamicTableGuard {
     // ==================== 对外：单表名判定 ====================
 
     /**
-     * 20261013-chenweihua: 表名是否为「受保护的动态表单数据表」。
+     * 表名是否为「受保护的动态表单数据表」。
      *
      * <p>判定顺序见类注释：非 fe_frm_ 前缀 → 否；命中元数据清单 → 否；其余 fe_frm_* → 是。</p>
      *
@@ -180,7 +179,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 表名是否匹配动态数据表形态 {@code fe_frm_<formKey>_v<n>}。
+     * 表名是否匹配动态数据表形态 {@code fe_frm_<formKey>_v<n>}。
      *
      * <p>仅用于生成更精准的错误提示（区分「这是表单数据表」与「这是 fe_frm_ 命名空间内的未知表」），
      * <b>不参与</b>是否拒绝的判定 —— 判定走 {@link #isProtectedDynamicTable} 的默认拒绝。</p>
@@ -191,7 +190,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 标识符归一化 —— 去引号、去 schema 前缀、转小写。
+     * 标识符归一化 —— 去引号、去 schema 前缀、转小写。
      *
      * <p>三步都必要，缺一即被绕过：
      * <ul>
@@ -223,7 +222,7 @@ public class DynamicTableGuard {
     // ==================== 对外：结构操作断言 ====================
 
     /**
-     * 20261013-chenweihua: 结构操作前的强制断言 —— 受保护的动态表一律拒绝。
+     * 结构操作前的强制断言 —— 受保护的动态表一律拒绝。
      *
      * <p><b>调用位置</b>：{@code ITableObjectService} 实现里<b>每一个</b>结构操作方法的第一行，
      * 详见 {@code TableObjectServiceImpl}。</p>
@@ -250,7 +249,7 @@ public class DynamicTableGuard {
     // ==================== 对外：SQL 语句判定 ====================
 
     /**
-     * 20261013-chenweihua: SQL 语句级拦截 —— 禁止对动态数据表执行结构变更。
+     * SQL 语句级拦截 —— 禁止对动态数据表执行结构变更。
      *
      * <p>供 SQL 工作台（{@code /database/sql/execute}）在真正执行前调用。</p>
      *
@@ -272,7 +271,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 找出 SQL 中所有「对受保护动态表做结构变更」的表名。
+     * 找出 SQL 中所有「对受保护动态表做结构变更」的表名。
      *
      * <p>正常应返回空列表；返回非空即为违规。抽成公有方法是为了让单测能直接断言，
      * 而不必每次都靠捕获异常。</p>
@@ -319,7 +318,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 判断语句是否属于「允许触碰动态数据表」的纯数据操作。
+     * 判断语句是否属于「允许触碰动态数据表」的纯数据操作。
      *
      * <p>用类名白名单而非「是不是 DDL」的黑名单 —— 后者需要穷举所有语句类型，
      * 而 {@code CREATE TRIGGER} 连类名都是 {@code UnsupportedStatement}，
@@ -338,7 +337,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 解析器路径 —— 取出语句涉及的表名（已过保护判定）。
+     * 解析器路径 —— 取出语句涉及的表名（已过保护判定）。
      *
      * <p>实测 {@code TablesNamesFinder.getTableList} 对 {@code CREATE INDEX} 会直接抛异常
      * （「Finding tables from CreateIndex is not supported」），必须单独 try住，
@@ -366,7 +365,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 词法路径 —— 在去掉注释与字符串字面量的文本里找 fe_frm_ 表名。
+     * 词法路径 —— 在去掉注释与字符串字面量的文本里找 fe_frm_ 表名。
      *
      * <p>必须先剥离注释与字面量，否则
      * {@code SELECT 'fe_frm_fd_1_v1'}（一次完全合法的数据读取）
@@ -392,7 +391,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 解析不可用时的兜底判定。
+     * 解析不可用时的兜底判定。
      *
      * <p><b>为什么不能只看整段文本的首关键字</b>：实测
      * {@code WITH t AS (SELECT 1) DROP TABLE fe_frm_fd_1_v1} 会让 JSqlParser
@@ -421,7 +420,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 全段搜索 DDL/DCL 关键字（兜底用，宁可误判成 DDL 也不漏）。
+     * 全段搜索 DDL/DCL 关键字（兜底用，宁可误判成 DDL 也不漏）。
      *
      * <p>用「词边界 + 后跟分隔符」双重约束，避免把
      * {@code createtable_x}、{@code drop_flag} 这类标识符当成 DDL 关键字。</p>
@@ -456,7 +455,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: DDL/DCL 关键字集合（兜底判定用，宁可多判成 DDL 也不漏）。
+     * DDL/DCL 关键字集合（兜底判定用，宁可多判成 DDL 也不漏）。
      *
      * <p>只覆盖「会改变表结构或权限」的关键字。{@code COMMENT} 也在列，
      * 因为 {@code COMMENT ON TABLE …} 改的是表/列元数据，
@@ -467,7 +466,7 @@ public class DynamicTableGuard {
             "grant", "revoke");
 
     /**
-     * 20261013-chenweihua: 剥离 SQL 注释与字符串/标识符字面量。
+     * 剥离 SQL 注释与字符串/标识符字面量。
      *
      * <p>用逐字符状态机而不是正则，因为正则分不清
      * {@code --} 是「注释开始」还是「减号减号」、
@@ -579,7 +578,7 @@ public class DynamicTableGuard {
     }
 
     /**
-     * 20261013-chenweihua: 批量校验一批列名/表名标识符（供 Service 层复用）。
+     * 批量校验一批列名/表名标识符（供 Service 层复用）。
      *
      * @param tableName 表名
      * @return 归一化后的表名，便于调用方直接拼 SQL

@@ -7,8 +7,6 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstHoldUpPO;
 /**
  * 流程实例挂起Mapper - 对应 fe_wf_inst_hold_up 表
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface InstHoldUpMapper extends BaseMapper<InstHoldUpPO> {

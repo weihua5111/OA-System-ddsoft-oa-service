@@ -12,9 +12,7 @@ import java.math.BigDecimal;
 /**
  * ImReplyRating Mapper
  *
- * @author ChenWeihua
- * @date 2026-05-10
- * 
+ *
  * 注意：XML 中已定义 checkUserRated, countLikes, countDislikes, sumScore, countRatings
  */
 @Mapper

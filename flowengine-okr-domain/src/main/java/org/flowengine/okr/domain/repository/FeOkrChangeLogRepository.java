@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 变更留痕仓储。
- * 20261010-chenweihua：领域层端口。留痕只增不改，故无 update 方法。
+ * 领域层端口。留痕只增不改，故无 update 方法。
  */
 public interface FeOkrChangeLogRepository {
 

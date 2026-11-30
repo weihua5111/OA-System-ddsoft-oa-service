@@ -6,9 +6,8 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260409-ChenWeihua-新增：事件版本迁移记录持久化对象
+ * 新增：事件版本迁移记录持久化对象
  *
- * @author ChenWeihua
  */
 @Data
 @TableName("domain_event_migrations")

@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 伙伴资质证照应用服务接口（契约 00 卷命名）。
- * 20261115-chenweihua：owner 档子资源，归属借父伙伴推导。
+ * owner 档子资源，归属借父伙伴推导。
  */
 public interface FePartnerQualificationService {
 

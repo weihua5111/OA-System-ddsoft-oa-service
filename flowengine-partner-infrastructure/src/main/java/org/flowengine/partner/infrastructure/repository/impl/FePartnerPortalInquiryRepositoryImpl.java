@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 门户询价仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：门户身份裁剪——selectPage 按 partnerId 过滤（非空时）。
+ * 门户身份裁剪——selectPage 按 partnerId 过滤（非空时）。
  */
 @RequiredArgsConstructor
 @Repository

@@ -3,7 +3,7 @@ package org.flowengine.application.im.dto;
 import java.time.LocalDateTime;
 
 /**
- * 20260401-陈伟华-新增：自定义列表DTO
+ * 新增：自定义列表DTO
  */
 public record CustomListDTO(
     String customListId,

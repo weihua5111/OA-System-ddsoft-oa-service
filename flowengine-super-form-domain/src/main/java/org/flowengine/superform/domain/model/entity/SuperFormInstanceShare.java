@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 /**
  * 超级表单实例分享关系实体
  * <p>
- * 20261108-chenweihua：新增分享能力——实例可分享给指定人员，被分享人可阅读该实例。
+ * 新增分享能力——实例可分享给指定人员，被分享人可阅读该实例。
  * 表结构见 script/ddl/postgresql/migrations/V20261108_03__super_form_collab_extend.sql。
  */
 @Data

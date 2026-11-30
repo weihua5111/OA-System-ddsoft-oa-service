@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_marketing_campaign 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：start_date/end_date 为 date 列；owner 为业务负责人列（与 owner_id 并存）。
+ * start_date/end_date 为 date 列；owner 为业务负责人列（与 owner_id 并存）。
  */
 @Data
 @Accessors(chain = true)

@@ -19,8 +19,6 @@ import java.util.stream.Collectors;
  * 将 MonitorStatPO 转换为领域模型 MonitorStat，通过 MonitorStatMapper 操作 fe_wf_monitor_stat 表。
  * Wrapper 构建逐条对应迁移前 ProcessMonitorStatService 各调用点的条件。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

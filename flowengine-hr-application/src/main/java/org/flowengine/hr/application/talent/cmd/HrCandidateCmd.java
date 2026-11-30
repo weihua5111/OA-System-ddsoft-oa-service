@@ -11,7 +11,7 @@ import java.io.Serializable;
 
 /**
  * 候选人新增/修改入参（前端 HrCandidate，types/api/hr/talent.ts L30-41）。
- * 20261117-chenweihua：blacklistHit 服务端按当前 P0 黑名单即时计算（candidate.vue resolveCandidate
+ * blacklistHit 服务端按当前 P0 黑名单即时计算（candidate.vue resolveCandidate
  * 「不吃模型残留旧标记」口径），不接受入参；talentId 沉淀人才库归 T5 专用端点，通用 CRUD 不写；
  * createTime 落公共列由审计承接；tags JSON 整块透传（缺省 []）；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */

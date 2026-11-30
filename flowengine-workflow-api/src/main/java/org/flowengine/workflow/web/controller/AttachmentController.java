@@ -50,7 +50,7 @@ public class AttachmentController {
 
     /**
      * 上传流程附件
-     * 20260729-对齐 doc/FILE_UPLOAD_GUIDE.md：
+     * doc/FILE_UPLOAD_GUIDE.md：
      *   - 物理文件改走 FlowEngineFileUploadUtils 统一工具类
      *   - 必须带 module 参数（默认 workflow，可在 controller 上额外补 module，详见 customUploadAttachment）
      *   - 元数据存 attachment 表 fileUrl（relativePath），下载时由 getDownloadUrl 拼接 fileAccessUrl 前缀
@@ -68,7 +68,7 @@ public class AttachmentController {
     }
 
     /**
-     * 20260729-新增：自定义模块上传，用于业务方把附件归到专属模块（如 form / common）。
+     * 自定义模块上传，用于业务方把附件归到专属模块（如 form / common）。
      */
     @PostMapping("/uploadWithModule")
     @Operation(summary = "登记附件-指定模块", description = "与 /upload 一致但允许指定 module")
@@ -85,7 +85,7 @@ public class AttachmentController {
 
     /**
      * 内部辅助：登记元数据。
-     * 20261123-chenweihua：字节流已由统一入口 {@code /admin/file_upload/direct} 写盘，
+     * 字节流已由统一入口 {@code /admin/file_upload/direct} 写盘，
      * 本方法不再接收 MultipartFile，只校验 fileHref 归属并落 attachment 表。
      * 事务一致性：metadata 入库失败时删除已写盘文件，避免"孤儿文件"。
      */
@@ -97,7 +97,7 @@ public class AttachmentController {
         // 1. fileHref 必须是统一入口产出、且落在该模块目录下的相对路径
         String relPath = FileStorageUtils.requireValidHref(fileHref, module);
 
-        // 20261018-chenweihua：上传人身份只认登录态（与 addattach 的 N-05 加固口径一致），
+        // 上传人身份只认登录态（与 addattach 的 N-05 加固口径一致），
         // 不再硬编码 "system"，否则审计链失真且上传者删除分支永远匹配不到本人。
         String loginName = CurrentUser.id();
         String userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();

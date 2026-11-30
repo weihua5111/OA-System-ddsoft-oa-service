@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261026-chenweihua-流程实例日历查询服务
+ * 流程实例日历查询服务
  *
  * <p>日历视图要把「流程实例」画成有起止的时间条：
  * <ul>
@@ -30,8 +30,6 @@ import java.util.Set;
  * <p>可见范围与「流程审批」页的「全部」Tab 同口径：个人五路并集
  * （待办 ∪ 已办 ∪ 我的申请 ∪ 抄送我的 ∪ 我抄送的），按实例去重。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -108,7 +106,7 @@ public class FlowCalendarApplicationService {
      *
      * <p>口径与「流程审批」页的「全部」Tab 一致：待办 ∪ 已办 ∪ 我的申请 ∪ 抄送我的 ∪ 我抄送的。
      *
-     * <p>20261112-chenweihua-性能优化：待办、已办两路改走「只取实例ID」的轻量方法。
+     * <p>：待办、已办两路改走「只取实例ID」的轻量方法。
      * 原先调 {@code getMyTasks/getMyDoneTasks} 拿完整 TaskVO，只为读其中一个 instId，
      * 却连带把两套列表富化（批量实例 + 当前办理人 + sys_user 姓名 + 步骤按钮配置 + Jackson）
      * 全跑一遍，结果整体丢弃。本方法后续本来就要用这批 instId 走
@@ -158,11 +156,11 @@ public class FlowCalendarApplicationService {
                                                 LocalDateTime endTime) {
         FlowCalendarInstanceVO vo = new FlowCalendarInstanceVO();
         vo.setInstId(inst.getInstId());
-        // 20261127-chenweihua：日历条的标题必须与流程详情页同源 ——
+        // 日历条的标题必须与流程详情页同源 ——
         // 优先 fe_wf_inst_info.name（「工作名称配置」的标题表达式求值写入，详情页 profile.name 就是它），
         // 取不到（未配置表达式）才回落到流程定义名 process_name。
         // 原实现把顺序写反了：先取 process_name，导致日历上只显示「请假申请」，
-        // 而详情页显示「请假申请行政管理WF20261127-…」，同一实例两处标题不一致。
+        // 而详情页显示「请假申请行政管理WF，同一实例两处标题不一致。
         vo.setTitle(inst.getName() != null && !inst.getName().isBlank()
                 ? inst.getName()
                 : inst.getProcessName());
@@ -179,7 +177,7 @@ public class FlowCalendarApplicationService {
         vo.setEndTime(formatTime(endTime));
         vo.setTaskId(inst.getTaskid());
         vo.setFormId(inst.getFormId());
-        // 20261027-chenweihua-补：前端点日历上的流程条要在新窗口打开流程详情，
+        // 前端点日历上的流程条要在新窗口打开流程详情，
         // 详情页 URL 的 definitionId 段用的就是流程键（与审批列表「查看详情」同口径）。
         vo.setProcKey(inst.getProcKey());
         return vo;

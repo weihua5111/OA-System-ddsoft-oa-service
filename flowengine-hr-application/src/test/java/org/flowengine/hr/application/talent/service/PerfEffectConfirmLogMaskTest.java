@@ -44,7 +44,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T6 confirmPerf 调薪建议留痕写入侧掩码钉死（R49，补 T5 缺口）。
+ * T6 confirmPerf 调薪建议留痕写入侧掩码钉死（R49，补 T5 缺口）。
  * 既有 PerfEffectServiceImplTest 覆盖了出参建议金额按 SALARY_VIEW 掩码，但未钉死 changeLog
  * 写入侧掩码——台账对 CHANGELOG_VIEW 可见而 SALARY_VIEW 未必持有，建议薪资金段必须在写入侧即掩码。
  * 本类持 SALARY_VIEW（出参明文）仍断言留痕 before/after 恒「****」不含明文，且 DB 建议行薪资为明文真源

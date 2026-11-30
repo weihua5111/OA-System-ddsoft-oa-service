@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 服务可约性配置（运行域视角）。
- * 20261007-chenweihua：运行域不关心服务长什么样，只关心「这一单能不能约、约了之后怎么走」。
+ * 运行域不关心服务长什么样，只关心「这一单能不能约、约了之后怎么走」。
  * 本对象就是这条边界——由配置域装配好交给运行域，运行域不读 fe_rsv_service 的任何字段。
  *
  * <p><b>为什么整包传而不是每次现查一个字段</b>：下单校验要连着读十几项配置（提前期、取消时限、
@@ -106,7 +106,7 @@ public final class ServiceBookingProfile {
 
     /**
      * 全默认档：仅在配置域尚未就绪或数据缺失时由本地兜底实现返回。
-     * 20261007-chenweihua：口径取「全环节开启 + 规则宽松」，
+     * 口径取「全环节开启 + 规则宽松」，
      * 宁可让流程多走几步被人拦下，也不要因为默认关闭把该审批、该确认的环节悄悄跳过去。
      */
     public static ServiceBookingProfile fallback(Long serviceId, BizFormEnum bizForm) {

@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 面试安排服务接口
  *
- * @author 陈伟华
  */
 public interface InterviewService {
 

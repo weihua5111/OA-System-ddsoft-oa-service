@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 自动化规则（P2-12）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/automation")

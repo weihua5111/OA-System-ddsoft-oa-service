@@ -45,7 +45,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T5 OfferEffectService 联动钉死（前端 talent-effects.ts acceptOffer/
+ * T5 OfferEffectService 联动钉死（前端 talent-effects.ts acceptOffer/
  * depositOfferTalent + offer.vue offerAction 同语义）：状态门/过期门/候选人门先于写、幂等短路零写入、
  * 入职投影幂等键 candidateId、effected 复用不回改、人才沉淀 tags/来源/跟进/talentId 回填、留痕薪资掩码。
  */

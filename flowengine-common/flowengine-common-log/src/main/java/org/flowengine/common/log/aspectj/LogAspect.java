@@ -8,8 +8,6 @@ import org.aspectj.lang.reflect.MethodSignature;
 /**
  * 鎿嶄綔鏃ュ織璁板綍
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class LogAspect {
 

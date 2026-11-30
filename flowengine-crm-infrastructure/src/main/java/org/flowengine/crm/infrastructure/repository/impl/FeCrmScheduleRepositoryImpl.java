@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 /**
  * CRM 日程仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
+ * 显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
  * 因为 @TableLogic 会让「查已删除数据」这类运维查询无处安放，而删日程后确实需要查。
  */
 @RequiredArgsConstructor
@@ -122,7 +122,7 @@ public class FeCrmScheduleRepositoryImpl implements FeCrmScheduleRepository {
 
     /**
      * 组装查询条件。
-     * 20261026-chenweihua：所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
+     * 所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
      * 日期区间落在 start_time 上 —— 日历视图按「某一天有哪些日程」定位。
      */
     private LambdaQueryWrapper<FeCrmSchedulePO> buildWrapper(ScheduleQuery query) {

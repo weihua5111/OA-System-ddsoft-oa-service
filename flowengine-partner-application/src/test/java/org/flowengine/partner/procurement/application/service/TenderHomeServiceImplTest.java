@@ -50,11 +50,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 首页内容与投诉建议契约口径测试（契约 06 卷 §6.8）。
- * 20261117-chenweihua：钉住资讯/投诉倒序、制度升序、help 形状 desc、contact 空安全、stats 实时计数、
+ * 钉住资讯/投诉倒序、制度升序、help 形状 desc、contact 空安全、stats 实时计数、
  * 投诉标题 4–50 / 内容 10–500 两条文案逐字、成功受理回雪花 id 且状态 accepted。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

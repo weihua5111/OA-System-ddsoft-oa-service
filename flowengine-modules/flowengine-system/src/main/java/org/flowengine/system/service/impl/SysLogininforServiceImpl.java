@@ -35,7 +35,6 @@ import java.util.Map;
 /**
  * 系统访问日志情况信息 服务层处理
  *
- * @author 陈伟华
  */
 @RequiredArgsConstructor
 @Slf4j
@@ -55,7 +54,6 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
     public void recordLogininfor(LogininforEvent logininforEvent) {
         HttpServletRequest request = logininforEvent.getRequest();
         final UserAgent userAgent = UserAgentUtils.parse(request);
-        // 20261127-chenweihua-踢出/顶替下线事件带被下线会话的登录环境快照：
         // 事件发生在操作者的请求里，request 的 IP/UA 是操作者的，落库须优先取快照
         final org.flowengine.common.core.domain.dto.UserOnlineDTO session = logininforEvent.getSession();
         // 事件可能由非 Web 线程触发（request 为空），此时 IP 留空，由 AddressUtils 归为"未知"
@@ -134,7 +132,7 @@ public class SysLogininforServiceImpl implements ISysLogininforService {
     }
 
     /**
-     * 20261127-chenweihua-分页查询指定账号自己的登录与退出日志。
+     * 分页查询指定账号自己的登录与退出日志。
      * 账号精确匹配（like 会把 admin2 这类前缀相同的账号也带出来），按入库序号倒序即时间倒序。
      */
     @Override

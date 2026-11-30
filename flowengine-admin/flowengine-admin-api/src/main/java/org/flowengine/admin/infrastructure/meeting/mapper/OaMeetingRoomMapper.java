@@ -12,7 +12,6 @@ import org.flowengine.admin.domain.model.meeting.entity.OaMeetingRoomEntity;
 /**
  * 会议室Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface OaMeetingRoomMapper extends BaseMapper<OaMeetingRoomEntity> {

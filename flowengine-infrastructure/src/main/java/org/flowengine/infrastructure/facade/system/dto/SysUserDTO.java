@@ -9,8 +9,6 @@ import java.io.Serializable;
  * 隔离 dromara.system.domain 对核心业务的影响，
  * 仅暴露FlowEngine 服务所需的最小字段集合
  *
- * @author ChenWeihua
- * @date 2026-04-05
  */
 public record SysUserDTO(
     Long userId,

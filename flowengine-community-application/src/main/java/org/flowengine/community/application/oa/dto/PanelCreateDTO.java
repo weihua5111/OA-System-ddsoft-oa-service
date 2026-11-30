@@ -5,8 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 /**
  * 面板创建DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record PanelCreateDTO(
     @NotBlank(message = "面板类型不能为空")

@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * 销售线索新增/修改入参。
- * 20261026-chenweihua：convertedCustomerId/convertTime/followupCount/lastFollowupTime 是系统维护的
+ * convertedCustomerId/convertTime/followupCount/lastFollowupTime 是系统维护的
  * 转换与聚合痕迹，允许客户端写入等于允许伪造「已转客户」的事实，故应用层会覆盖它们。
  */
 @Data
@@ -36,7 +36,7 @@ public class LeadCmd implements Serializable {
     private String contactEmail;
 
     /**
-     * 20261102-chenweihua（BP-12）：联系人属性七件套。
+     * 12）：联系人属性七件套。
      *
      * <p>原型《线索详情》《添加线索》都要这七项，此前线索表没有这几列。
      */

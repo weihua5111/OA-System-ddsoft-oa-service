@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * 导出记录应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>条数不由前端决定</b>：导出条数由导出任务回填，
@@ -32,7 +32,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmExportRecordApplicationService")
@@ -62,7 +62,7 @@ public class ExportRecordApplicationService {
     /**
      * 列表数据权限收敛（契约 §2.2）：导出记录用 creator_id 记「谁发起的」，口径写进 creatorId。
      *
-     * <p>20261106-chenweihua（审计 C-2）：只收列表，不给 update/detail 加行级守卫 ——
+     * <p> C-2）：只收列表，不给 update/detail 加行级守卫 ——
      * 导出记录的进度、成功、失败是异步导出任务在回填的，那条线程不一定带得上登录态，
      * 加了守卫会把正在跑的导出任务挡在自己的记录外面。
      */
@@ -88,7 +88,7 @@ public class ExportRecordApplicationService {
 
     /**
      * 新建导出记录。
-     * 20261026-chenweihua：模块必填 —— 没有模块就没法说清导出的数据是哪一块，
+     * 模块必填 —— 没有模块就没法说清导出的数据是哪一块，
      * 记录列表里一堆分不清出处的行等于没有记录。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -121,7 +121,7 @@ public class ExportRecordApplicationService {
 
     /**
      * 修改导出记录。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -168,7 +168,7 @@ public class ExportRecordApplicationService {
     /**
      * 回写导出进度（后台导出任务用）。
      *
-     * <p>20261026-chenweihua：进度是前端唯一的进度条依据 ——
+     * <p>：进度是前端唯一的进度条依据 ——
      * 没有它用户只能看到「处理中」三个字，不知道是在跑还是卡住了。
      * 处理中最多到 99，成功时统一置 100。
      */
@@ -210,7 +210,7 @@ public class ExportRecordApplicationService {
     /**
      * 后台线程里改导出记录（忽略租户条件）。
      *
-     * <p>20261026-chenweihua：导出文件是在后台线程生成的，后台线程没有登录态，
+     * <p>：导出文件是在后台线程生成的，后台线程没有登录态，
      * 租户拦截器会按默认租户过滤 —— 非默认租户下这次读写会命中 0 行，
      * 导出记录就永远停在「处理中」，用户看着转圈直到放弃。
      * 这里按主键改自己刚建的那条记录，忽略租户条件是对的。

@@ -17,7 +17,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvOrderTracePO;
 
 /**
  * 轨迹与变更记录仓储实现。
- * 20261007-chenweihua：轨迹表没有 del_flag，也不提供更新方法——
+ * 轨迹表没有 del_flag，也不提供更新方法——
  * 审计数据一旦可改就失去意义，所以本实现刻意不暴露 update。
  * 变更记录同理：改约前后值若能被改写，「这个名额为什么被占了两次」就再也查不清了。
  */

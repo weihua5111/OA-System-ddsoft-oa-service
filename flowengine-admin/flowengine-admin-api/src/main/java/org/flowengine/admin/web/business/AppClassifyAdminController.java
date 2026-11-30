@@ -27,7 +27,6 @@ import java.util.List;
  * 路径：/sys/appClassify/*
  * 参照oa-jees… AppClassifyController实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

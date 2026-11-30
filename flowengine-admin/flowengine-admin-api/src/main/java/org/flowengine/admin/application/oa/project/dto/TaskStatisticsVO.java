@@ -9,8 +9,6 @@ import java.io.Serializable;
  * 前端任务统计VO
  * 与前端 home.ts TaskStatistics 接口对齐
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TaskStatisticsVO implements Serializable {

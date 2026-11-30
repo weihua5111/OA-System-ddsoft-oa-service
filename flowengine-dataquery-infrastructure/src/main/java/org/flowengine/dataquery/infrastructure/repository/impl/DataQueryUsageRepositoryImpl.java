@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 次数计数仓储实现。
- * 20261116-chenweihua：ensureRow 采用「查 → 插 → 撞唯一索引就重查」，
+ * ensureRow 采用「查 → 插 → 撞唯一索引就重查」，
  * 而不是 PG 的 ON CONFLICT —— ON CONFLICT 子句会被全局租户拦截器的 SQL 重写影响，
  * 这里用最朴素、行为可预期的写法。
  */

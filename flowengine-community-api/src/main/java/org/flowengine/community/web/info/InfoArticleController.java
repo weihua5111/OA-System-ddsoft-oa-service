@@ -19,8 +19,6 @@ import java.util.List;
  * 门户列表、详情无需登录（可见范围在 Service 层用当前用户ID过滤）；
  * 发布/编辑/删除/分享需要登录态（LoginHelper 获取当前用户）。
  *
- * @author flowengine
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/fe/info-c/article")

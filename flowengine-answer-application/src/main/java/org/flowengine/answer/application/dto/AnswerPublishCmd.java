@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 回答入参命令（发布/编辑共用）。
- * 20261126-chenweihua：Task 7 按需求说明——questionId 以 String 承载（前端雪花 id 防精度丢失），
+ * Task 7 按需求说明——questionId 以 String 承载（前端雪花 id 防精度丢失），
  * 应用层解析为 Long；编辑时 questionId 忽略（回答不允许挪问题）。
  * 校验（问题存在且未关闭、正文非空）在应用服务手写 if + ServiceException。
  */

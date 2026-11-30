@@ -7,8 +7,6 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.BootSettingsP
 /**
  * 引导配置Mapper - 与j前端 trunk 100%对齐
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface BootSettingsMapper extends BaseMapper<BootSettingsPO> {

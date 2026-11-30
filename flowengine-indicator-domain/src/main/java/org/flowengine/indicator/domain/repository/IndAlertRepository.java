@@ -12,7 +12,6 @@ import org.flowengine.indicator.domain.model.IndRuleTemplate;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 告警治理仓储端口（规则/模板/结果/静默/抑制/路由）。
  */
 public interface IndAlertRepository {

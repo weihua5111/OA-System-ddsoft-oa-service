@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 提货配额仓储端口（契约 04 卷专项 X2 / 附录 A.58，company 档）。
- * 20261116-chenweihua：公司档无归属收敛；双闸授信联动需按伙伴聚合全部生效配额。
+ * 公司档无归属收敛；双闸授信联动需按伙伴聚合全部生效配额。
  */
 public interface FePartnerQuotaRepository {
 

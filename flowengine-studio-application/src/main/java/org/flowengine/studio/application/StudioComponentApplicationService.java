@@ -18,14 +18,13 @@ import java.util.List;
  * 管理「主组件」定义。画布上的实例节点不落在本表 —— 实例只存 componentId 与覆盖差异，
  * 主体结构随页面 content 一起保存，因此这里不参与编辑器的高频保存路径。
  *
- * @author chenweihua
  */
 @RequiredArgsConstructor
 @Service
 public class StudioComponentApplicationService {
 
     private final StudioComponentRepository studioComponentRepository;
-    /** 20261001-audit（G4-4）：组件归属校验统一入口 */
+    /** 组件归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
 
     /** 组件名称长度上限，与建表语句的 VARCHAR(200) 对齐 */
@@ -53,7 +52,7 @@ public class StudioComponentApplicationService {
     /**
      * 创建主组件
      * <p>
-     * 20260916-chenweihua: mainNodeId 必填且同项目内唯一。它是画布节点到本表的关联键，
+     * mainNodeId 必填且同项目内唯一。它是画布节点到本表的关联键，
      * 一个画布节点对应两条组件定义时，「重置实例覆盖」这类操作的结果将取决于查询顺序，行为不可预期。
      * 这里用「查项目内列表判重」而不是加唯一索引 —— 本表是逻辑删除，
      * 被删除的历史行仍会占用唯一索引键，反而会让正常创建失败。
@@ -65,7 +64,7 @@ public class StudioComponentApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        // 20261001-audit（G4-4）：新增组件必须归属当前用户项目
+        // 新增组件必须归属当前用户项目
         studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         validate(entity, true);
         checkMainNodeUnique(entity.getProjectId(), entity.getMainNodeId(), null);
@@ -91,7 +90,7 @@ public class StudioComponentApplicationService {
         }
         // 先取存量：前端可能只传要改的字段，projectId / mainNodeId 缺失时要用存量值补全再做校验
         StudioComponent exist = selectById(entity.getId());
-        // 20261001-audit（G4-4）：selectById 已带归属校验，此处无需重复
+        // selectById 已带归属校验，此处无需重复
         if (entity.getProjectId() == null) {
             entity.setProjectId(exist.getProjectId());
         }
@@ -111,7 +110,7 @@ public class StudioComponentApplicationService {
     /**
      * 批量删除主组件
      * <p>
-     * 20260916-chenweihua: 只逻辑删除组件定义，不去改页面 content 里的实例节点。
+     * 只逻辑删除组件定义，不去改页面 content 里的实例节点。
      * content 是前端自有的 JSON 结构，后端不解析、不重写；前端在拿到删除结果后自行清理画布实例，
      * 否则后端每改一次 content 都要完整反序列化数 MB 快照，代价远高于收益。
      */

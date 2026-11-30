@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 薪酬核算明细仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）——签收/重算并发安全靠它兜底；
  * 工资条=本人明细+计税过程（hr:pay:payslip 本人强制，越权防护由应用层承接）。
  */

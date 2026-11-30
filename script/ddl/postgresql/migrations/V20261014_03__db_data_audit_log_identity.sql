@@ -1,4 +1,4 @@
--- 20261014-chenweihua：db_data_audit_log.id 改为自增（identity）
+-- db_data_audit_log.id 改为自增（identity）
 --
 -- 背景（清单 F3.5 / 验收总表 A10）：
 --   建表脚本 db/migration/20261013_chenweihua_web_database_admin.sql 里 id 只写了

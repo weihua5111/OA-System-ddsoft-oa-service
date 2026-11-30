@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 跨版本查询请求体（批次 B7 / F7.1）
+ * 跨版本查询请求体（批次 B7 / F7.1）
  *
  * <p>Boot 4 跨 Jackson 大版本：本类字段全部用 JDK 基础类型与
  * {@code Map}/{@code List}，<b>不使用 Jackson 2 的 JsonNode</b>。
@@ -14,7 +14,6 @@ import java.util.Map;
  * DTO 里出现 Jackson 2 的 JsonNode 会直接抛 {@code InvalidDefinitionException}，
  * 该接口 100% 失败。</p>
  *
- * @author chenweihua
  */
 @Data
 public class CrossVersionQueryRequest {

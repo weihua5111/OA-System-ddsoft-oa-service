@@ -7,7 +7,7 @@ package org.flowengine.okr.domain.enums;
  * {@link CheckinGranularityEnum} 不是一回事 —— 打卡记的是指标读数，报告记的是叙述性正文，
  * 两边各自演进，故本枚举不共用它的 code。
  *
- * <p>20261110-chenweihua：新增，配合 fe_okr_report。
+ * <p>：新增，配合 fe_okr_report。
  */
 public enum ReportTypeEnum {
 

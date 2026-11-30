@@ -24,8 +24,6 @@ import java.util.List;
  * OA任务管理Controller
  * 提供任务的基础CRUD、多视图查询、状态操作等功能
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task")
@@ -67,7 +65,7 @@ public class OaTaskController extends OaTaskBaseController {
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     public R<?> getTaskDetail(@PathVariable Long id) {
         long start = System.currentTimeMillis();
-        // 20261120-chenweihua 改调三参重载，查看详情同时写查看日志
+        // 改调三参重载，查看详情同时写查看日志
         OaTaskVO vo = taskService.getTaskDetail(id, getCurrentUserId(), getCurrentUserName());
         log.info("[Performance] TaskDetail query, id={}, cost={}ms", id, System.currentTimeMillis() - start);
         return R.ok(vo);
@@ -80,7 +78,7 @@ public class OaTaskController extends OaTaskBaseController {
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     public R<?> getTaskByTaskNo(@PathVariable String taskNo) {
         OaTaskVO vo = taskService.getTaskByTaskNo(taskNo);
-        // 20261120-chenweihua 同 detail/{id}：经三参重载统一记录查看日志（先按编号取 id）
+        // 同 detail/{id}：经三参重载统一记录查看日志（先按编号取 id）
         vo = taskService.getTaskDetail(vo.id(), getCurrentUserId(), getCurrentUserName());
         return R.ok(vo);
     }
@@ -88,7 +86,7 @@ public class OaTaskController extends OaTaskBaseController {
     /**
      * 查询直接子任务列表（任务分解 / 检查事项关联子任务下拉用）
      *
-     * <p>20261023-chenweihua：只返回 parent_id = taskId 的一层子任务，
+     * <p>：只返回 parent_id = taskId 的一层子任务，
      * 详情抽屉打开时按需拉取，不参与主列表分页，因此不加权限（与 detail 同级读权限）。
      */
     @GetMapping("/children/{taskId}")
@@ -154,7 +152,7 @@ public class OaTaskController extends OaTaskBaseController {
     /**
      * 更新任务状态
      *
-     * 20261023-chenweihua reason 可选：抽屉与监控台改状态时填写的原因此前被丢弃，
+     * reason 可选：抽屉与监控台改状态时填写的原因此前被丢弃，
      * 传下来由 service 并入日志 action_desc 留痕
      */
     @PutMapping("/status/{id}")

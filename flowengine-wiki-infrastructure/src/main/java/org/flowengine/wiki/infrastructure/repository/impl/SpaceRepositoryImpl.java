@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 空间仓储实现。
- * 20261127-chenweihua：update 只 set 允许列，防整行覆盖；所有语句都带 del_flag='0'。
+ * update 只 set 允许列，防整行覆盖；所有语句都带 del_flag='0'。
  */
 @RequiredArgsConstructor
 @Repository

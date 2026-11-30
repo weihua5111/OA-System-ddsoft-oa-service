@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：任务查询对象（ct 重构 T0-05，多视图同源的唯一查询契约）
+ * 任务查询对象（ct 重构 T0-05，多视图同源的唯一查询契约）
  * 列表/看板/甘特/日历共用；分页强制上限由仓储实施。
  */
 @Data

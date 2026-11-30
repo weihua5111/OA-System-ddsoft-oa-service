@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * 模板分类（BP-07）。
  *
- * <p>20261102-chenweihua：原型《模板分类管理》面板的表头是 6 列 ——
+ * <p>：原型《模板分类管理》面板的表头是 6 列 ——
  * 分类名称 / 模板数量 / 启用分类 / 创建人员 / 创建时间 / 操作，
  * 前端此前只画了前 3 列，后两列在这里补齐。
  *
@@ -42,7 +42,7 @@ public class CrmTemplateCategoryVO implements Serializable {
     /**
      * 是否启用。
      *
-     * <p><b>20261102-chenweihua：出参是 boolean</b> ——
+     * <p><b>：出参是 boolean</b> ——
      * 库里是 {@code char(1)} 的 '0' / '1'，但契约附录 A.2 规定「标志位 JSON 一律 boolean」，
      * 这条以前在本 VO 上漏了（出的是字符串），前端只能自己判 {@code dto.enabled === '1'} ——
      * 漏判一次开关就永远显示成「停用」，而且不报错。

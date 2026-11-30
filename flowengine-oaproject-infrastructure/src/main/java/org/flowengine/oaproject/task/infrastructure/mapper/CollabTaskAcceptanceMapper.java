@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAcceptanceP
 /**
  * 任务验收单 Mapper（B-P1-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskAcceptanceMapper extends BaseMapper<CollabTaskAcceptancePO> {

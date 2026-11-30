@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 20260328-陈伟华-轮播图仓储接口
+ * 轮播图仓储接口
  */
 public interface CarouselRepository {
 

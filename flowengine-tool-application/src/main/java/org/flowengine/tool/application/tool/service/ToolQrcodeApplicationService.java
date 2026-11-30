@@ -24,7 +24,7 @@ import com.google.zxing.EncodeHintType;
 import com.google.zxing.qrcode.QRCodeWriter;
 
 /**
- * 20260329-陈伟华-二维码应用服务
+ * 二维码应用服务
  * 迁移自 jeespring-framework/qrcode/
  */
 @Slf4j

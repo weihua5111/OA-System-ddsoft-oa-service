@@ -6,7 +6,6 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260603-批量还原结果DTO
  */
 @Data
 @Schema(description = "批量还原结果")

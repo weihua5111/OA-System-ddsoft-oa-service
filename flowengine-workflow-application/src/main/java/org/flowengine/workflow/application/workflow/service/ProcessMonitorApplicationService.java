@@ -36,11 +36,9 @@ import java.util.UUID;
  * 作者：chenweihua
  * 说明：此服务重构为门面模式，委托给专门的子服务处理具体职责，
  *       保持原有接口兼容性；原先直连的 3 个 Mapper（InstInfo / InstStep / ProcessOperateLog）
- *       已于 20261014-A0-2 第 6 批改为走 domain 端口，
+ *       已于  第 6 批改为走 domain 端口，
  *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -66,7 +64,7 @@ public class ProcessMonitorApplicationService {
     private final FlowMetrics flowMetrics;
     private final TraceContext traceContext;
 
-    // 20261017-chenweihua-清理：本类原有 redisTemplate 字段与 5 个 CACHE_KEY_* 常量，
+    // 本类原有 redisTemplate 字段与 5 个 CACHE_KEY_* 常量，
     // 全库检索确认均为「只有声明、没有使用」的死代码（监控看板全程不过 Redis）。
     // 其中两处曾被 monitorStartProcess / countInstStepDealNum 用作缓存键，
     // 而那两个方法的键里拼的是客户端可控的 me，已随签名错位一并删除。
@@ -232,7 +230,7 @@ public class ProcessMonitorApplicationService {
     /**
      * 统计申请办理数量
      */
-    // 20261018-QA(10)：原 procId 形参被丢弃未使用（直接转发 dataService.countApplicationDoInstNum(me)），删除该形参
+    // 原 procId 形参被丢弃未使用（直接转发 dataService.countApplicationDoInstNum(me)），删除该形参
     public Map<String, Object> countApplicationDoInstNum(String me) {
         return dataService.countApplicationDoInstNum(me);
     }
@@ -407,7 +405,7 @@ public class ProcessMonitorApplicationService {
     /**
      * 监控流程启动
      *
-     * <p>20261017-chenweihua-修复（原实现的三处问题）：
+     * <p>：
      * <ol>
      *   <li><b>签名与调用方错位</b>：调用方（ProcessMonitorController#monitorStartProcess /
      *       #monitorStartProcessCompat / #statistics、InstStepController#monitorStartProcess）传的是
@@ -421,7 +419,7 @@ public class ProcessMonitorApplicationService {
      *       监控看板也从不过 Redis，故整段缓存逻辑删除。</li>
      * </ol>
      *
-     * <p>20261018-chenweihua-口径落地：签名已与调用方对齐为
+     * <p>：签名已与调用方对齐为
      * {@code (procKey, startDate, endDate, starter)}，并接上真实查询 ——
      * 此前返回的 {@link LocalDateTime#now()} 与硬编码 {@code "STARTED"} 已删除。
      * 聚合口径与返回字段见方法体注释。
@@ -434,7 +432,7 @@ public class ProcessMonitorApplicationService {
         result.put("startDate", startDate);
         result.put("endDate", endDate);
 
-        // 20261018-chenweihua-口径落地：原先此处没有任何查询，返回的是 now() + 硬编码 "STARTED"，
+        // 原先此处没有任何查询，返回的是 now() + 硬编码 "STARTED"，
         // 即接口宣称「统计启动数量、趋势」实为编造数据。现在改为真实聚合，口径如下：
         //   total       —— 区间内启动的实例总数
         //   trend       —— 按天聚合 [{date, count}]，即「启动趋势」
@@ -518,7 +516,7 @@ public class ProcessMonitorApplicationService {
     /**
      * 统计实例步骤办理数量
      *
-     * <p>20261017-chenweihua-修复：
+     * <p>：
      * <ol>
      *   <li><b>签名与调用方错位</b>：调用方（ProcessMonitorController#countInstStepDealNum /
      *       #countInstStepDealNumCompat）传的是 {@code (procId, startDate, endDate, me)}，而本方法形参是
@@ -529,7 +527,7 @@ public class ProcessMonitorApplicationService {
      *       且键里拼的是被错位污染的 {@code instId/stepId}，故整段缓存逻辑删除。</li>
      * </ol>
      *
-     * <p>20261018-chenweihua-口径落地：签名已对齐为 {@code (procKey, startDate, endDate, starter)}，
+     * <p>：签名已对齐为 {@code (procKey, startDate, endDate, starter)}，
      * 并在 {@code ProcessOperateLogRepository} 补了
      * {@code countGroupByStepIdForProcKey}（JOIN + GROUP BY 单次聚合，不是按实例逐个查的 N+1）。
      * 此前那句「查询条件无意义」的取数已删除。
@@ -546,7 +544,7 @@ public class ProcessMonitorApplicationService {
         result.put("startDate", startDate);
         result.put("endDate", endDate);
 
-        // 20261018-chenweihua-口径落地：原先这里把调用方的 (procId, startDate, endDate, me)
+        // 原先这里把调用方的 (procId, startDate, endDate, me)
         // 错位塞进 (instId, stepId, userId, procDefKey)，四个参数全错位后
         // 又拿「实例ID」当 procKey 去查 —— 查出来的东西与调用方要的完全不是一回事。
         // 现在按端点真正的语义重做：某流程在日期区间内，每个步骤各办了多少件。
@@ -605,7 +603,7 @@ public class ProcessMonitorApplicationService {
     /**
      * 获取实例类型办理列表
      *
-     * <p>20261017-chenweihua-核实：本方法<b>没有参数错位 bug</b>。调用方传
+     * <p>：本方法<b>没有参数错位 bug</b>。调用方传
      * {@code (procId, startDate, endDate, me)}，与方法体实际使用的
      * {@code (procDefKey, startTime, endTime)} 恰好一一对应，查询
      * {@code findByProcKeyAndStartimeOrderByStartimeDesc(procDefKey, startTime, endTime)} 口径正确。

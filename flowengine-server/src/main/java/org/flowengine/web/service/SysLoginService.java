@@ -52,7 +52,6 @@ import java.util.function.Supplier;
 /**
  * 登录校验方法
  *
- * @author 陈伟华
  */
 @RequiredArgsConstructor
 @Slf4j
@@ -82,9 +81,9 @@ public class SysLoginService {
      */
     public void socialRegister(AuthUser authUserData) {
         String authId = authUserData.getSource() + authUserData.getUuid();
-        // 20260323-陈伟华-优化：使用 MapStruct 替代 Hutool BeanUtil.toBean()，编译期生成代码性能更优
+        // 使用 MapStruct 替代 Hutool BeanUtil.toBean()，编译期生成代码性能更优
         SysSocialBo bo = MapstructUtils.convert(authUserData, SysSocialBo.class);
-        // 20260323-陈伟华-优化：使用 MapStruct 替代 Hutool BeanUtil.copyProperties()，编译期生成代码性能更优
+        // 使用 MapStruct 替代 Hutool BeanUtil.copyProperties()，编译期生成代码性能更优
         MapstructUtils.convert(authUserData.getToken(), bo);
         Long userId = LoginHelper.getUserId();
         bo.setUserId(userId);
@@ -127,7 +126,7 @@ public class SysLoginService {
                 // 超级管理员 登出清除动态租户
                 TenantHelper.clearDynamic();
             }
-            // 20261127-chenweihua-退出日志改由 UserActionListener.doLogout 统一记录：
+            // UserActionListener.doLogout 统一记录：
             // 覆盖 SSO 登出等所有 logout 路径，且避免与此处重复写两条
         } catch (NotLoginException ignored) {
         } finally {
@@ -158,7 +157,7 @@ public class SysLoginService {
 
     /**
      * 构建登录用户
-     * 20260909-陈伟华-添加权限调试日志
+     * 添加权限调试日志
      */
     public LoginUser buildLoginUser(SysUserVo user) {
         LoginUser loginUser = new LoginUser();
@@ -215,7 +214,7 @@ public class SysLoginService {
     /**
      * 登录校验
      *
-     * <p>20261018-安全加固（SEC-01-01，账户枚举）：本方法只在用户已加载成功后才会被调用，
+     * <p>，账户枚举）：本方法只在用户已加载成功后才会被调用，
      * 因此 retryLimitCount / retryLimitExceed 两条消息天然是「该账号存在」的信号——
      * 攻击者连发 maxRetryCount 次错密即可据「是否提示已锁定」反查账号是否存在，
      * 绕过其余入口已做的文案统一。现统一抛出 user.password.not.match，
@@ -266,7 +265,7 @@ public class SysLoginService {
         if (!TenantHelper.isEnable()) {
             return;
         }
-        // 20261013-chenweihua：这四处原来写成 new TenantException("tenant.xxx")，
+        // 这四处原来写成 new TenantException("tenant.xxx")，
         // 那是defaultMessage 构造（code=null）。而 BaseException.getMessage() 的逻辑是
         //     code 非空 → MessageUtils.message(code) 查 i18n；否则直接用 defaultMessage
         // 于是这里把 i18n key 塞进了 defaultMessage，code 为 null，i18n 压根不会被查，

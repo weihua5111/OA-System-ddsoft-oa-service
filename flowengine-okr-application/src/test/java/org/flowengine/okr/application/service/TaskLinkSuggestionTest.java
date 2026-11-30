@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * M11 防误判联动提示测试（方案 §二 红线）。
  *
- * <p>20261010-chenweihua：这是 S5 最核心的一组测试。方案 §二给了联动提示的三条规则：
+ * <p>：这是 S5 最核心的一组测试。方案 §二给了联动提示的三条规则：
  * ① 关联任务全部完成 → 提示「请更新当前指标值」；
  * ② 关联任务/项目逾期 → KR 进风险看板（信号，非结论）；
  * ③ KR 信心度 at-risk → 关联任务打风险提示。
@@ -58,7 +58,7 @@ class TaskLinkSuggestionTest {
         linkRepo = new StubLinkRepository();
         krRepo = new StubKeyResultRepository();
         taskGateway = new StubTaskGateway();
-        // 20261010-chenweihua：本类测关联语义与红线（任务完成率不得回流 KR），
+        // 本类测关联语义与红线（任务完成率不得回流 KR），
         // 数据权限不参与，故传空目标仓库 + ALL 档位；权限接线由 TaskLinkDataScopeTest 覆盖。
         // 末位是目标服务：KR 可见性统一走「目标六档可读 ⇒ KR 可读」，本类是 ALL 档位，不参与命题
         service = new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,

@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 伙伴采购贡献仓储端口（契约 05 卷 §5.10 专项族 analytics）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 投影只读（analytics/list、concentration、peer，无增删改）⇒ 无 insert/update/delete。
  * RFM/强度/风险等派生由服务层跨域合成+内存排序+分页，仓储只负责取原始贡献（禁止 N+1）。
  */

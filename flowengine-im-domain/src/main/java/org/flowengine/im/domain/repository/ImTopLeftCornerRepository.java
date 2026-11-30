@@ -11,7 +11,6 @@ import java.util.Optional;
 /**
  * ImTopLeftCorner Repository
  *
- * @author 陈伟华
  */
 public interface ImTopLeftCornerRepository {
 

@@ -1,4 +1,4 @@
--- 20260912：IM 库结构落地（PostgreSQL）
+-- IM 库结构落地（PostgreSQL）
 -- 1) conversation_seq 列（B5 原子取号依赖）
 -- 2) 强化 client_msg_id 部分唯一索引（忽略空串 + 已删）
 -- 3) 读游标表（若不存在）

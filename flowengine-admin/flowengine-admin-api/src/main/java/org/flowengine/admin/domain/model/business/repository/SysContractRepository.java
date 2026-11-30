@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 合同仓储
  *
- * 20261104-chenweihua 分页返回沿用本仓库既有约定（见 OaMeetingRepository、AssetFlowRepository），
+ * 分页返回沿用本仓库既有约定（见 OaMeetingRepository、AssetFlowRepository），
  * 直接暴露 IPage，避免为多一层分页壳再写一次转换。
  *
  * 性能约定：主表与三张子表一律「按合同ID集合批量查、批量写」，
@@ -42,7 +42,7 @@ public interface SysContractRepository {
     /**
      * 按编号取一条未删除的合同（导入时据此判断该行是新增还是更新）。
      *
-     * <p>20261104-chenweihua 不复用 existsNo，是因为它只回 boolean，而导入需要主键才能把
+     * <p> 不复用 existsNo，是因为它只回 boolean，而导入需要主键才能把
      * 「编号已存在」转成更新；编号为空时直接返回 null，不做无意义的库查询。</p>
      */
     SysContractInfo findByNo(String no);
@@ -59,7 +59,7 @@ public interface SysContractRepository {
 
     /**
      * 批量改父合同ID：parentId 传 null 表示解除关联。
-     * 20261104-chenweihua 单独开这个方法，是因为 MyBatis-Plus 的 updateById 会忽略实体里的 null 字段，
+     * 单独开这个方法，是因为 MyBatis-Plus 的 updateById 会忽略实体里的 null 字段，
      * 用它置空 parent_id 会静默不生效，表现为「子合同取消关联后仍然挂着」。
      */
     int updateParentIds(Collection<Long> ids, Long parentId);

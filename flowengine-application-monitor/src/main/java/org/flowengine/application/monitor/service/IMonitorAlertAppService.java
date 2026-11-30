@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 监控告警应用服务接口
  *
- * @author 陈伟华
  */
 public interface IMonitorAlertAppService {
 

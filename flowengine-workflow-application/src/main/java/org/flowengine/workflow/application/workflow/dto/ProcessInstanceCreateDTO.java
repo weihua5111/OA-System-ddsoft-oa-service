@@ -10,8 +10,6 @@ import java.util.Map;
 /**
  * 流程实例创建DTO（启动流程）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

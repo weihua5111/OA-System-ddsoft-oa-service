@@ -36,7 +36,7 @@ import java.util.Set;
 
 /**
  * 伙伴复审计划应用服务（契约 01 卷资源 reviewPlan，owner 档子资源）。
- * 20261116-chenweihua：只注入 Repository 端口（复审端口 + 主档端口 + 资质端口 + 流水端口）。
+ * 只注入 Repository 端口（复审端口 + 主档端口 + 资质端口 + 流水端口）。
  *
  * <p><b>通用 PUT 仅枚举校验、无状态机守卫</b>（02 卷通用约定）：pending→in_progress 无专用端点，
  * 只能走通用 PUT。完成走 complete 动作：仅 in_progress 可完成、notes 必填、score 0~100，

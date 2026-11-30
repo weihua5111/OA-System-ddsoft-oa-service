@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * BI图表配置实体
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("bi_chart_config")

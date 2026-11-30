@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 服务环节开关值对象（九项）
- * 20261007-chenweihua：依据功能方案 §4.4/§5.5 定义，是「一套内核跑五种业务」的核心。
+ * 依据功能方案 §4.4/§5.5 定义，是「一套内核跑五种业务」的核心。
  *
  * <p>九项开关决定了状态机在流转时<b>跳过哪些步骤</b>，而不是在业务代码里写 if 分支。
  * 例如会议室预约 needServiceForm=false、needReview=false，状态从 CONFIRMED 直接到 READY；
@@ -42,7 +42,7 @@ public final class ServiceFlowConfig {
 
     /**
      * 全开默认值：走完整十步闭环（对外服务默认口径）。
-     * 20261007-chenweihua：不用「全关」做默认值——全关会让单据提交后直接跳到归档，
+     * 不用「全关」做默认值——全关会让单据提交后直接跳到归档，
      * 属于危险状态，配置缺失时宁可多走几步。
      */
     public static ServiceFlowConfig allEnabled() {
@@ -51,7 +51,7 @@ public final class ServiceFlowConfig {
 
     /**
      * 按数据库 char(1) 字段解析。
-     * 20261007-chenweihua：'1' 视为开启、'0' 视为关闭，null 与其他值按关闭处理。
+     * '1' 视为开启、'0' 视为关闭，null 与其他值按关闭处理。
      * 存量脏数据（null）不应让流程卡住，按关闭能让链路继续走到终点。
      */
     public static ServiceFlowConfig of(String accept, String dispatch, String providerConfirm,

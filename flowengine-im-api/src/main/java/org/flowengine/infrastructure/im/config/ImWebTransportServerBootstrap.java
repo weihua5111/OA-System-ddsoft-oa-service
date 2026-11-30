@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * 20260911-新增：可选真实 WebTransport（HTTP/3/QUIC）服务端启动器。
+ * 可选真实 WebTransport（HTTP/3/QUIC）服务端启动器。
  * <p>
  * 客户端：{@code new WebTransport("https://host:port/path?token=xxx")}
  * 或首包 {@code {"type":"auth","token":"..."}}。禁止仅靠 userId 伪造身份。
@@ -67,7 +67,7 @@ public class ImWebTransportServerBootstrap {
     private String activeProfiles;
 
     /**
-     * 20261120-chenweihua：默认对"平台不支持"直接跳过。
+     * 默认对"平台不支持"直接跳过。
      * 仅当确认自己的 Windows 上 quiche 原生库可用时，才把它置 true 强行尝试（有崩 JVM 风险）。
      */
     @Value("${flowengine.im.webtransport.allow-unsupported-platform:false}")
@@ -108,7 +108,7 @@ public class ImWebTransportServerBootstrap {
             log.warn("[WT-Server] {}", lastError.get());
             return;
         }
-        // 20261120-chenweihua：先判平台，再谈证书。
+        // 先判平台，再谈证书。
         // 原来直接进 buildSslContext，结果是 Quiche 静态初始化抛 UnsatisfiedLinkError，
         // 被 catch(Throwable) 记成 ERROR 并打印 200 行栈 —— 平台上根本起不来，属必然失败。
         //
@@ -202,7 +202,7 @@ public class ImWebTransportServerBootstrap {
     }
 
     /**
-     * 20261120-chenweihua：平台可用性判定。
+     * 平台可用性判定。
      * <p>
      * 依据实测（不是猜测）：JDK 25 + Windows 下直接 {@code System.load} 该 dll 会
      * {@code EXCEPTION_ACCESS_VIOLATION} 崩 JVM。因此 Windows 一律不启动，
@@ -255,7 +255,6 @@ public class ImWebTransportServerBootstrap {
 
         invokeBuilder(builder, "port", new Class[]{int.class}, port);
         invokeBuilder(builder, "ssl", new Class[]{String.class, String.class}, sslKeyPath, sslCertPath);
-        // 20261006-chenweihua-一次传入全部来源，此前在循环里逐个调用。
         // 底层 allowedOrigins(List) 是「赋值」而非累加（javap 确认 putfield 直接
         // 覆盖 allowedOrigins 字段），循环里 N 次调用只有最后一个来源真正生效——
         // 配了 6~10 个来源，实际只认最后一个，表现是「明明配了却仍被判非法跨域」。

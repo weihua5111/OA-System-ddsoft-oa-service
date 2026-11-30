@@ -7,9 +7,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 建表 / 改表定义（前端联调冻结契约）。
+ * 建表 / 改表定义（前端联调冻结契约）。
  *
- * @author chenweihua
  */
 @Data
 public class TableDefineDTO implements Serializable {

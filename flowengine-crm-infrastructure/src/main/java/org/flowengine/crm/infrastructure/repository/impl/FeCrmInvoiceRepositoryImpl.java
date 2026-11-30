@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * 发票仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
  */
 @RequiredArgsConstructor
 @Repository
@@ -149,14 +149,14 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
         }
         wrapper.eq(query.getCustomerId() != null, FeCrmInvoicePO::getCustomerId, query.getCustomerId())
                 .eq(query.getOrderId() != null, FeCrmInvoicePO::getOrderId, query.getOrderId())
-                // 20261030-chenweihua（BP-09）：批量汇总「已开票金额」时按本页订单 id 一次查出来
+                // 批量汇总「已开票金额」时按本页订单 id 一次查出来
                 .in(query.getOrderIds() != null && !query.getOrderIds().isEmpty(),
                         FeCrmInvoicePO::getOrderId, query.getOrderIds())
                 .eq(query.getOwnerId() != null, FeCrmInvoicePO::getOwnerId, query.getOwnerId())
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmInvoicePO::getStatus, query.getStatus())
                 .eq(StringUtils.isNotBlank(query.getInvoiceType()), FeCrmInvoicePO::getInvoiceType, query.getInvoiceType())
                 .ge(query.getDateStart() != null, FeCrmInvoicePO::getInvoiceDate, query.getDateStart())
-                // 20261030-chenweihua（BP-11）：部门（财务域「下属」页签）与订单归属人
+                // 部门（财务域「下属」页签）与订单归属人
                 .eq(query.getDeptId() != null, FeCrmInvoicePO::getDeptId, query.getDeptId())
                 .eq(query.getOrderOwnerId() != null, FeCrmInvoicePO::getOrderOwnerId, query.getOrderOwnerId())
                 .le(query.getDateEnd() != null, FeCrmInvoicePO::getInvoiceDate, query.getDateEnd());

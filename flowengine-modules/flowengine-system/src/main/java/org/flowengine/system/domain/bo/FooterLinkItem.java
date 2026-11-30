@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 页脚链接项
  *
- * @author 陈伟华
- * @date 2026-08-12
  */
 @Data
 public class FooterLinkItem implements Serializable {

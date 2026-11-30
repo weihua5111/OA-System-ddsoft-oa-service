@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：伙伴跟进记录应用服务契约口径测试（契约 01 卷资源 follow，owner 档子资源）。
+ * 伙伴跟进记录应用服务契约口径测试（契约 01 卷资源 follow，owner 档子资源）。
  * 钉住：归属借父伙伴推导、followType 枚举（含空值均拒）、content 必填、followerName 缺省昵称、
  * createTime 系统维护、create 副作用维护父伙伴 lastFollowTime（版本冲突仅 warn 不回滚跟进）、
  * version 纪律、固定文案逐字。

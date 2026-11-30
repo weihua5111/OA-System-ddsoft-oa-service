@@ -8,7 +8,6 @@ import org.flowengine.admin.domain.model.community.entity.QuestionnaireQuestionE
 /**
  * 问卷题目Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface QuestionnaireQuestionMapper extends BaseMapper<QuestionnaireQuestionEntity> {

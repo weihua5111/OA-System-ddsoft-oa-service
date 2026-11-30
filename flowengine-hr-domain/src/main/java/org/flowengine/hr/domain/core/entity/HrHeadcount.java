@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 人事编制（部门×岗位×年度）（表 hr_headcount，V20261117_01）。
- * 20261117-chenweihua：dept_id×post_id×year 未删除内唯一（部分索引 uk_hr_headcount）。
+ * dept_id×post_id×year 未删除内唯一（部分索引 uk_hr_headcount）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 客户关怀持久化对象（fe_crm_customer_care）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在基础设施侧，领域实体保持纯 JavaBean。
@@ -40,7 +39,7 @@ public class FeCrmCustomerCarePO {
 
     /**
      * 归属人：冗余自关联客户的 owner_id。
-     * 20261106-chenweihua（审计 C-2）：关怀提醒的归属就是「这个客户归谁」，
+     * C-2）：关怀提醒的归属就是「这个客户归谁」，
      * 本表原先没有这一列，列表想按人收敛也没有列可筛，只能全量放出去。
      * 公海客户没有归属人，这里留空 —— 非超管看不到，是预期行为。
      */
@@ -57,7 +56,7 @@ public class FeCrmCustomerCarePO {
 
     /**
      * 处理时间。
-     * 20261026-chenweihua：updateStrategy 用 ALWAYS —— 默认的 NOT_NULL 策略会把 null 直接跳过，
+     * updateStrategy 用 ALWAYS —— 默认的 NOT_NULL 策略会把 null 直接跳过，
      * 「撤销处理」要把处理时间、处理人清空才能真正写回数据库，
      * 否则状态退回未处理了，处理痕迹还留在行上，界面上自相矛盾。
      */
@@ -78,7 +77,7 @@ public class FeCrmCustomerCarePO {
 
     /**
      * 接收号码或邮件地址（BP-07）。
-     * 20261102-chenweihua：updateStrategy 用 ALWAYS —— 撤销处理要把这一列清空，
+     * updateStrategy 用 ALWAYS —— 撤销处理要把这一列清空，
      * 默认的 NOT_NULL 策略会把 null 跳过，于是「撤销了但还留着上次发到哪个地址」。
      */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)

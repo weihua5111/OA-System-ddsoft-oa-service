@@ -16,7 +16,6 @@ import java.util.List;
 /**
  * 应用分类树形结构VO
  *
- * @author ChenWeihua
  */
 @Data
 @Getter

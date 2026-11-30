@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 快捷应用DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "快捷应用DTO")

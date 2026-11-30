@@ -10,12 +10,11 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 /**
- * 20260908-新增：IM通道测试服务
+ * IM通道测试服务
  * <p>
- * 20260911-修复：连通性改为读取本机会话注册表/配置；吞吐与成功率显式标注为 mock，
+ * 连通性改为读取本机会话注册表/配置；吞吐与成功率显式标注为 mock，
  * 避免运维把占位指标当真实压测结果。
  *
- * @author chenweihua, 2026-09-08
  */
 @Slf4j
 @Service

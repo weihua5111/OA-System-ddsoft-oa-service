@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * 流程定义版本快照领域模型
  * 对应 fe_wf_process_definition 表，承载 ADR-0010 版本化快照全量字段
  *
- * @author weihua
- * @date 2026-09-04
  */
 @Data
 @Builder

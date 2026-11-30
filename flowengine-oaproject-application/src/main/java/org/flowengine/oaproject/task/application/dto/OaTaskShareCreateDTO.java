@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
  * @param password     访问密码（可空）
  * @param expireTime   过期时间（可空=永久）
  * @param watermark    是否加水印 1开/0关
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskShareCreateDTO(
         Long createTaskId,

@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 组织树仓储实现。ind_org 无 del_flag（组织不逻辑删），按 sort_no 升序返回平铺行。
  */
 @RequiredArgsConstructor

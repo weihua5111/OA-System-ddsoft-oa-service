@@ -28,7 +28,6 @@ import java.util.List;
  * - /fe/im/cloudSync/sessions     - 获取同步会话列表
  * - /fe/im/cloudSync/delete        - 删除同步记录
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM云同步接口", description = "云同步：跨设备消息同步、公钥管理")

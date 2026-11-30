@@ -22,7 +22,6 @@ import java.util.List;
 /**
  * 轮播图管理控制器
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -182,7 +181,7 @@ public class CarouselController {
         return R.fail("导入失败");
     }
 
-    // 20261123-chenweihua：原 {@code POST /fe/admin/carousel/upload} 已删除。
+    // 原 {@code POST /fe/admin/carousel/upload} 已删除。
     // 它是个空实现（不打日志以外什么都不做、固定返回空列表），三个前端仓调用次数均为 0；
     // 轮播图上传统一走 {@code /system/carousel/image/upload}（有图片后缀白名单）
     // 或通用入口 {@code /admin/file_upload/direct?type=carousel}。

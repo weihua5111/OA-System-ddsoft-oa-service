@@ -5,7 +5,7 @@ import java.util.concurrent.ExecutorService;
 /**
  * CRM 导出任务的执行器。
  *
- * <p>20261026-chenweihua：单独包一层而不是直接注入 {@link ExecutorService} ——
+ * <p>：单独包一层而不是直接注入 {@link ExecutorService} ——
  * 容器里有多个 {@code ExecutorService} 类型的 Bean（工作流、编排、命令各一个），
  * 按类型注入会歧义，按名字注入又得用 {@code @Qualifier} 把「是哪个池」这件事写进字段上。
  * 用一个专属类型把这个池包起来，构造注入就能按类型唯一确定，不会有歧义。

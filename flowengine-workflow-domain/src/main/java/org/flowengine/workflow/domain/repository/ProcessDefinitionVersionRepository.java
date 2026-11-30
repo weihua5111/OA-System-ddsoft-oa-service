@@ -9,8 +9,6 @@ import java.util.Optional;
  * 流程定义版本快照仓储接口（DDD 端口）
  * 封装 fe_wf_process_definition 表的版本化快照操作
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 public interface ProcessDefinitionVersionRepository {
 

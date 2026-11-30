@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 价格保护申请（契约 04 卷通用资源 priceProtection / 附录 A.52，真源 demo/incentive.ts PriceProtection）。
- * 20261116-chenweihua：owner 档独立归属；opinion 为审批意见附加列（契约外扩展，文档注明）。
+ * owner 档独立归属；opinion 为审批意见附加列（契约外扩展，文档注明）。
  */
 @Data
 @Accessors(chain = true)

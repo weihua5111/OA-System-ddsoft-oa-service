@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 慢请求 / 慢 SQL 记录（落库 + 查询 + 导出共用）。
  *
- * <p>20261117-chenweihua：字段设计的取舍是"让排查能一步走到根因"——
+ * <p>：字段设计的取舍是"让排查能一步走到根因"——
  * <ul>
  *   <li>{@code totalMs / sqlMs / otherMs} 三段耗时，直接看出时间花在 SQL 还是别处；</li>
  *   <li>{@code sqlCount} + {@code slowestMapper} + {@code slowestSql}，指向具体哪条语句；</li>

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 资产回收项状态（契约 05 卷 §5.8 专项族 exit，字典 recovery_status）。
- * 20261116-chenweihua：真源 demo/exit.ts RecoveryStatus / recoveryStatusLabel / isRecoverySettled。
+ * 真源 demo/exit.ts RecoveryStatus / recoveryStatusLabel / isRecoverySettled。
  * pending 待回收 → processing 回收中 → recovered 已回收；pending/processing 可 written_off 已核销。
  * 结清口径 = recovered | written_off（完成退出门禁要求回收项全部结清）。
  */

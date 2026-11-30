@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261116-chenweihua：CPM 计算器单测（ct 重构 T0-06，经典网络图用例）
+ * CPM 计算器单测（ct 重构 T0-06，经典网络图用例）
  */
 @Tag("dev")
 class CpmCalculatorTest {

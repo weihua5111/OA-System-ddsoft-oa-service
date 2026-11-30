@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 菜单类型服务接口
  *
- * @author 陈伟华
  */
 public interface SysMenuTypeService {
 

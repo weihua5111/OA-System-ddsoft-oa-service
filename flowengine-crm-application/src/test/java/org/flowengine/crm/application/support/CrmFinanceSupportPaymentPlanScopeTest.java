@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261106-chenweihua（审计 B5）：回款计划数据范围口径测试。
+ * B5）：回款计划数据范围口径测试。
  *
  * <p>意图：这里钉的是「回款计划与其余财务单据同一口径」。此前
  * {@code preparePaymentPlanQuery} 什么都不做，而导出取数走它、列表走应用服务，

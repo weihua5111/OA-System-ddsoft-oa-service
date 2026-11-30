@@ -33,8 +33,6 @@ import static org.mockito.Mockito.when;
  *   <li><b>不吞异常</b>：引擎抛什么就往上抛什么，适配器不 try-catch、不降级、不返回默认值。</li>
  * </ol>
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FlowableEngineGatewayAdapter 委托契约")

@@ -35,7 +35,7 @@ import java.util.List;
 
 /**
  * 伙伴 QBR 季度业务评审应用服务（契约 01 卷资源 qbrReview，owner 档子资源）。
- * 20261116-chenweihua：只注入 Repository 端口（QBR 端口 + 主档端口）。
+ * 只注入 Repository 端口（QBR 端口 + 主档端口）。
  *
  * <p>create 强制 status='draft' / items=[]（demo addQbr 逐字）；item 动作按 item.id upsert
  * （存在整项替换、不存在追加，demo saveQbrItem 逐字）；publish 置 published 无守卫（demo publishQbr 逐字）。

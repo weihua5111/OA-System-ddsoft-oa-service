@@ -23,8 +23,6 @@ import java.util.UUID;
  * - 抄送查询与统计
  * - 阅读状态管理
  * - 抄送通知发送 *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

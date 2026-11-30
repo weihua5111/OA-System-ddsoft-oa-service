@@ -13,7 +13,7 @@ import java.io.StringReader;
 /**
  * jsonb 对象形状文本的出参序列化器。
  *
- * <p>20261102-chenweihua：{@link JsonbTextSerializer} 对空文本输出 {@code []}，
+ * <p>：{@link JsonbTextSerializer} 对空文本输出 {@code []}，
  * 那对数组形状的列是对的；但自动祝福配置的 {@code customer_filters} 是
  * <b>对象</b>形状（客户状态 / 类型 / 星级 / 来源 / 规模 / 关注状态 六个键），
  * 空值按 {@code []} 输出的话，前端 {@code Object.keys(filters)} 会拿到数组下标，
@@ -48,7 +48,7 @@ public class JsonbObjectTextSerializer extends ValueSerializer<String> {
     /**
      * 整段文本是否是合法的 JSON 对象。
      *
-     * <p>20261102-chenweihua：必须逐 token 走完，只看第一个 token 的话
+     * <p>：必须逐 token 走完，只看第一个 token 的话
      * {@code {1,}} 这种残缺文本会被判为合法，写进响应后整条 JSON 解析失败。
      *
      * <p>走 {@code createParser(Reader)} 而不是 {@code createParser(String)}：

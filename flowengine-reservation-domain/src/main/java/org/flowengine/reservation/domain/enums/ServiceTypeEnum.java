@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 
 /**
  * 服务资源类型（库存语义）枚举
- * 20261007-chenweihua：依据功能方案 §8.1.2 与任务清单 P1-6b 定义。
+ * 依据功能方案 §8.1.2 与任务清单 P1-6b 定义。
  *
  * <p>解决什么问题：{@code fe_rsv_service.service_type} 曾是与
  * {@code fe_rsv_resource.resource_type} 同义的裸 String（取值 person/asset/virtual），

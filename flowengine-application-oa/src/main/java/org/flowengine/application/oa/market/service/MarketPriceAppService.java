@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 市场产品价格应用服务接口
  *
- * @author 陈伟华
  */
 public interface MarketPriceAppService {
 

@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 参保登记接口（B2 薪酬福利域资源 socialEnrollment）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
+ * 映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
  * T1 登记 menu_id 12430-12435）：读 hr:payroll:salary:view（缴费基数为薪资派生数据，
  * 薪资资源读挂 SALARY_VIEW 是 R49 门控边界）；写 hr:pay:edit。
  * endMonth 空串=在缴不作筛选值（T3 isNotBlank 纪律核实）；listActiveByUserId 为 T5 核算 enrollmentOf

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 我的工作接口（20261127-chenweihua，契约 05 §29，登录即可）
+ * 我的工作接口（，契约 05 §29，登录即可）
  */
 @Slf4j
 @RequiredArgsConstructor

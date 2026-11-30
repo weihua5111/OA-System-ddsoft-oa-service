@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 人才跟进追加入参（B4-T4 Important-1 根治：专用端点 POST /hr/talent/{id}/follow）。
- * 20261117-chenweihua：前端 talent.vue addFollow 只提交 text；time/by 服务端赋值
+ * 前端 talent.vue addFollow 只提交 text；time/by 服务端赋值
  * （followTime=now / followBy=登录昵称，审计防伪造，照 OfferEffectServiceImpl 沉淀口径），
  * 不接受客户端携带——通用 HrTalentCmd 无 follows 字段，跟进写不走通用 update（静默丢数据根治）。
  */

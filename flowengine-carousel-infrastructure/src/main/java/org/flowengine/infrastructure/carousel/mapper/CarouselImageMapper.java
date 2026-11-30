@@ -8,7 +8,7 @@ import org.flowengine.domain.model.carousel.entity.CarouselImage;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-轮播图图片 Mapper 接口
+ * 轮播图图片 Mapper 接口
  */
 @Mapper
 public interface CarouselImageMapper extends BaseMapper<CarouselImage> {

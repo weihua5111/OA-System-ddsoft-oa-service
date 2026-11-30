@@ -7,8 +7,6 @@ import org.flowengine.im.domain.model.entity.ImSensitiveWord;
 /**
  * IM敏感词Mapper
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Mapper
 public interface ImSensitiveWordMapper extends BaseMapper<ImSensitiveWord> {

@@ -35,8 +35,6 @@ import static org.mockito.Mockito.when;
  *
  * <p>不启动 Spring：仓储与端口全 mock，不启动容器也不连库。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ModelDesignApplicationService 部署行为（切端口后）")

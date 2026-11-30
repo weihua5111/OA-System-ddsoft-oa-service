@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * 场景配置包应用服务。
- * 20261007-chenweihua：D-1 补齐 /reservation/catalog/{page,save,remove}，对齐 §1.4 冻结契约。
+ * 1 补齐 /reservation/catalog/{page,save,remove}，对齐 §1.4 冻结契约。
  * 此前 fe_rsv_catalog 整表后端缺失（无实体/仓储/服务/控制器），后台「场景配置包」页整体 404。
  *
  * <p><b>code 是 NOT NULL 列但后台页不维护</b>：新增时若前端未给 code，由本服务自动生成

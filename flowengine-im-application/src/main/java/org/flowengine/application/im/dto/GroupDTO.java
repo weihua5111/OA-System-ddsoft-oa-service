@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 群组信息响应 DTO
  *
- * @author ChenWeihua
  */
 @Data
 @Builder

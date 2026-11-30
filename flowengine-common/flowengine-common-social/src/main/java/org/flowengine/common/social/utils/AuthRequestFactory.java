@@ -12,7 +12,6 @@ import org.flowengine.common.social.config.properties.SocialLoginConfigPropertie
 /**
  * JustAuth 授权请求工厂
  *
- * @author thiszhc
  */
 public class AuthRequestFactory {
 

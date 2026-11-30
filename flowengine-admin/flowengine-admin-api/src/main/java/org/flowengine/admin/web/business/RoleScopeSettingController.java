@@ -15,7 +15,6 @@ import java.util.List;
  * 角色配置控制器
  * 路径：/system/roleScopeSetting
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

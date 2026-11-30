@@ -21,13 +21,11 @@ import java.util.Map;
 /**
  * IM消息推送服务实现
  * <p>
- * 20260911-修复：{@code pushWithFallback} 统一走 {@link ImRealtimePushService}
+ * {@code pushWithFallback} 统一走 {@link ImRealtimePushService}
  * （WebSocket + SSE + Polling），修复「HTTP 发信、WS 在线收不到」；失败再写离线队列。
  * <p>
- * 20260912：离线仅写 {@link ImOfflineQueueService}（Redis List）。
+ * 离线仅写 {@link ImOfflineQueueService}（Redis List）。
  *
- * @author FlowEngine
- * @date 2026-08-07
  */
 @Slf4j
 @Service
@@ -56,7 +54,7 @@ public class ImPushServiceImpl implements ImPushService {
     @Override
     @Async("imPushExecutor")
     public void pushToWebSocketAsync(MessageDTO message) {
-        // 20260911：与 pushWithFallback 对齐，走三通道门面（方法名历史遗留）
+        // 与 pushWithFallback 对齐，走三通道门面（方法名历史遗留）
         pushWithFallback(message, message.getToUserId());
     }
 
@@ -107,7 +105,7 @@ public class ImPushServiceImpl implements ImPushService {
                 fallbackToOffline(message);
             }
 
-            // 20260911：同账号多端同步——发信方其它浏览器/Tab 也要立刻看到自己发出的消息。
+            // 同账号多端同步——发信方其它浏览器/Tab 也要立刻看到自己发出的消息。
             String fromId = message.getFromId();
             if (fromId != null && !fromId.isBlank() && !fromId.equals(toUserId)) {
                 Map<String, Object> senderPayload = ImRealtimePayloadBuilder.build(message, toUserId);
@@ -179,7 +177,7 @@ public class ImPushServiceImpl implements ImPushService {
         copy.setFromUsername(source.getFromUsername());
         copy.setFromUserPhoto(source.getFromUserPhoto());
         copy.setToUserId(toUserId);
-        // 20261109-chenweihua：群消息离线副本必须带上群ID，否则前端按发送人ID当群ID查名册
+        // 群消息离线副本必须带上群ID，否则前端按发送人ID当群ID查名册
         copy.setGroupId(source.getGroupId());
         copy.setType(source.getType());
         copy.setContent(source.getContent());

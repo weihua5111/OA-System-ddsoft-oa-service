@@ -13,7 +13,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261003-chenweihua：Avue 列的取值来源（数据引用）
+ * Avue 列的取值来源（数据引用）
  * <p>
  * ref_config 只允许结构化字段映射，禁止自由 SQL 片段——运行时拼 SQL 的入口一旦放开，
  * 等于把任意查询能力交给了前端配置，因此列名一律走白名单校验。

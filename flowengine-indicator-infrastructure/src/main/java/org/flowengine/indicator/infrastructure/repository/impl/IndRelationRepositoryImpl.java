@@ -12,7 +12,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 指标关系仓储实现。按 id 升序即种子插入序（REL-{id}-1 关联在前、REL-{id}-2 构成在后）。
  */
 @RequiredArgsConstructor

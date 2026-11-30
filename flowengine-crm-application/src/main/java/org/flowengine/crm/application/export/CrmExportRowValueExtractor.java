@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 导出行取值器：按列 key 从实体里取值并转成可写进 CSV 的字符串。
  *
- * <p>20261026-chenweihua：
+ * <p>：
  * <ul>
  *   <li><b>取值用 getter 反射</b>：列 key 是前端发过来的（用户自己在列设置里挑的），
  *       后端不可能为「用户可能挑的任何列」写死取值代码；反射一次后缓存 Method，
@@ -91,7 +91,7 @@ public class CrmExportRowValueExtractor {
             return flag ? "是" : "否";
         }
         if (value instanceof String text) {
-            // 20261103-chenweihua（BP-10）：列自带的文案表优先 ——
+            // 列自带的文案表优先 ——
             // 前端渲染这一列用的就是这张表，导出文件必须与屏幕一致。
             if (labels != null) {
                 String label = labels.get(text);

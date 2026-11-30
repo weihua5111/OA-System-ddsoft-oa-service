@@ -21,7 +21,7 @@ import java.util.Map;
  * orderReceivedQty / orderProgress / orderDelayDays / isDelayedOrder / otifRate /
  * qualityPassRate / avgDeliveryDays / milestoneDelayDays）。
  *
- * <p>20261115-chenweihua：进度、逾期、OTIF、一次合格率、平均交付周期等判定口径
+ * <p>：进度、逾期、OTIF、一次合格率、平均交付周期等判定口径
  * <b>只允许出现在这里，页面与服务不得自算</b>。内部用 double 运算与前端 JS Number 口径一致，
  * 落库前按 HALF_UP 收敛到约定小数位（金额万元 4 位、比率 0–1 保留 4 位）。
  * items 为 text JSON 列，解析失败按空数组兜底。日期差用 LocalDate（yyyy-MM-dd 无时分，

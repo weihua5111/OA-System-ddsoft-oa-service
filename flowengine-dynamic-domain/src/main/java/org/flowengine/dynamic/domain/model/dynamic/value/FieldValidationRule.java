@@ -7,7 +7,6 @@ import java.util.Objects;
  * 字段验证规则值对象
  * 定义字段的验证规则和错误提示
  *
- * @author 陈伟华 Team
  */
 public class FieldValidationRule {
 

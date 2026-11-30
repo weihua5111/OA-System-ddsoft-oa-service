@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261107-chenweihua-工作情况回复保存请求
+ * 工作情况回复保存请求
  *
  * <p>与前端详情页「回复」草稿结构一一对应。mentions 里的每个用户
  * 会被服务端自动加为日程协同人（等同时分享的落点）。</p>

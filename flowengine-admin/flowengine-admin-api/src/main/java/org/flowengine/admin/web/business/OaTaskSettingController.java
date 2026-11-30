@@ -21,9 +21,8 @@ import java.util.Map;
  * OA任务设置控制器
  * 路径：/admin/oatask/*
  * 承载 task-setting.vue 的任务超时提醒/任务权限配置，
- * 20261002-补齐：原 404 接口，KV 落库 sys_personal_config，保存失败返回 fail（杜绝假成功）
+ * 原 404 接口，KV 落库 sys_personal_config，保存失败返回 fail（杜绝假成功）
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feOaTaskSettingController")
@@ -65,7 +64,7 @@ public class OaTaskSettingController {
 
     /**
      * 保存任务提醒选项（body 为完整数组）
-     * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
+     * 真实落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/oatask/saveTaskNoticeOption")
@@ -116,7 +115,7 @@ public class OaTaskSettingController {
 
     /**
      * 保存任务权限（body 为 {ckList, jkList}）
-     * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
+     * 真实落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/oatask/saveTaskAuth")

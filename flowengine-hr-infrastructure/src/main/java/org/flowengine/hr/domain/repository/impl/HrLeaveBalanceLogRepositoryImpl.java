@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 假期余额账本仓储实现。
- * 20261117-chenweihua：显式 del_flag 条件（不加 @TableLogic）。<b>只写不改</b>：不提供 update/deleteByIds（照 B0 log 口径）。
+ * 显式 del_flag 条件（不加 @TableLogic）。<b>只写不改</b>：不提供 update/deleteByIds（照 B0 log 口径）。
  */
 @RequiredArgsConstructor
 @Repository

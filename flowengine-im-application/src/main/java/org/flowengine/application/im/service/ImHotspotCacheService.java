@@ -26,8 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * IM热点缓存服务
  *
- * @author 陈伟华
- * @note 20260401-陈伟华-新增：热点缓存机制
+ * ：热点缓存机制
  */
 @Service
 public class ImHotspotCacheService {

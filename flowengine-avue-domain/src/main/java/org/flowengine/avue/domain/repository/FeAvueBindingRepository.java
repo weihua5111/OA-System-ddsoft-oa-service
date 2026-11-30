@@ -3,7 +3,7 @@ package org.flowengine.avue.domain.repository;
 import org.flowengine.avue.domain.model.entity.FeAvueBinding;
 
 /**
- * 20261003-chenweihua：绑定关系仓储
+ * 绑定关系仓储
  */
 public interface FeAvueBindingRepository {
 

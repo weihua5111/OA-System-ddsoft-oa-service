@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接销售订单状态（契约 03 卷 partner_sell_order_status，附录 A.39 SellOrder.status）。
- * 20261116-chenweihua：sellOrder.status 取值收敛到此枚举；§3.6 未列，按附录 A 补齐。
+ * sellOrder.status 取值收敛到此枚举；§3.6 未列，按附录 A 补齐。
  */
 @Getter
 public enum PartnerSellOrderStatusEnum {

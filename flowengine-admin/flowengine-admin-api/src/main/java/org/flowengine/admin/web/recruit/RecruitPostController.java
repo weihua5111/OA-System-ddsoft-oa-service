@@ -21,9 +21,8 @@ import java.util.List;
 /**
  * 招聘管理REST API - 招聘信息
  *
- * @author 陈伟华
  * <p>
- * 20261017-安全整改（F-10）：写操作补 recruit:post:* 权限码；
+ * 10）：写操作补 recruit:post:* 权限码；
  * 公开招聘的只读端点用 @SaIgnore 显式放行（原注释声明的“无需登录”此前并未落地）。
  */
 @Slf4j

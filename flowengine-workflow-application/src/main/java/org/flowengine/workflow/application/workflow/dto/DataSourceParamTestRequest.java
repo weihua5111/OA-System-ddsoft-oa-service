@@ -11,8 +11,6 @@ import lombok.NoArgsConstructor;
  * 数据源参数测试请求DTO
  * 用于保存并测试数据源连接参数
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

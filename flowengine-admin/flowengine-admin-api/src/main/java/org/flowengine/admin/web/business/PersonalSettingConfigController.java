@@ -33,11 +33,10 @@ import java.util.Map;
  * 参照oa-jees… SystemConfigController、RegisterSettingsController、
  * OaProductOrderSettingController、DatabaseUpdatesVersionController实现
  * <p>
- * 20261002-整改：原 8 个配置接口为 TODO 空实现（保存返回成功但实际不落库，
+ * 原 8 个配置接口为 TODO 空实现（保存返回成功但实际不落库，
  * 造成前端"假成功"）。现统一改为 KV 存储 sys_personal_config 真实落库：
  * 保存成功才返回 success，落库失败返回 fail，读取真实回源。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -69,7 +68,7 @@ public class PersonalSettingConfigController {
     /**
      * 获取系统基础配置（首页Logo/水印/系统配置等）
      * 参照旧：/admin/sys/systemConfig/index + /admin/sys/systemConfig/save
-     * 20261002-整改：从 sys_personal_config(system_config) 真实回源
+     * 从 sys_personal_config(system_config) 真实回源
      */
     @SaCheckLogin
     @GetMapping("/system/config/getSystemConfig")
@@ -90,7 +89,7 @@ public class PersonalSettingConfigController {
 
     /**
      * 保存系统基础配置
-     * 20261002-整改：整包 JSON 落库，写库失败返回 fail（杜绝假成功）
+     * 整包 JSON 落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/system/config/saveBasicsConfig")
@@ -111,7 +110,7 @@ public class PersonalSettingConfigController {
 
     /**
      * 获取应用Logo
-     * 20261002-整改：从 sys_personal_config(app_logo) 真实回源
+     * 从 sys_personal_config(app_logo) 真实回源
      */
     @SaCheckLogin
     @GetMapping("/system/config/getAppLogo")
@@ -132,7 +131,7 @@ public class PersonalSettingConfigController {
 
     /**
      * 保存应用Logo
-     * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
+     * 真实落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/system/config/saveAppLogo")
@@ -155,7 +154,7 @@ public class PersonalSettingConfigController {
     /**
      * 获取登录注册配置
      * 参照旧：RegisterSettingsController - /admin/registerSettings
-     * 20261002-整改：从 sys_personal_config(register_settings) 真实回源
+     * 从 sys_personal_config(register_settings) 真实回源
      */
     @SaCheckLogin
     @GetMapping("/system/config/getRegisterSettings")
@@ -176,7 +175,7 @@ public class PersonalSettingConfigController {
 
     /**
      * 保存登录注册配置
-     * 20261002-整改：整包 JSON 落库，写库失败返回 fail（杜绝假成功）
+     * 整包 JSON 落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/system/config/saveRegisterSettings")
@@ -198,7 +197,7 @@ public class PersonalSettingConfigController {
     /**
      * 获取APP版本配置
      * 参照旧：DatabaseUpdatesVersionController - /admin/sys/databaseUpdatesVersion/getAll
-     * 20261002-整改：从 sys_personal_config(app_version) 真实回源
+     * 从 sys_personal_config(app_version) 真实回源
      */
     @SaCheckLogin
     @GetMapping("/system/appVersion/getAllVersion")
@@ -220,7 +219,7 @@ public class PersonalSettingConfigController {
     /**
      * 保存APP版本配置（新增或更新）
      * 参照旧：DatabaseUpdatesVersionController - /admin/sys/databaseUpdatesVersion/add
-     * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
+     * 真实落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/system/appVersion/addVersion")
@@ -237,11 +236,11 @@ public class PersonalSettingConfigController {
         }
     }
 
-    // ==================== 设备许可配置（20261002-新增真实落库 KV 接口） ====================
+    // ==================== 设备许可配置（ KV 接口） ====================
 
     /**
      * 获取设备许可配置（PC/桌面端/移动端使用限制）
-     * 20261002-新增：前端 device-license-setting.vue 已切换至此接口。
+     * 前端 device-license-setting.vue 已切换至此接口。
      * 原 /config/updateInfo 固定 id=1 更新 sys_configuration，
      * 但该表无 pc_user_role/zm_user_role/iphone_user_role 列，会静默丢弃造成假成功。
      */
@@ -264,7 +263,7 @@ public class PersonalSettingConfigController {
 
     /**
      * 保存设备许可配置（PC/桌面端/移动端设置项，合并写库，不覆盖未提交项）
-     * 20261002-新增：真实落库，写库失败返回 fail（杜绝假成功）
+     * 真实落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/system/device-license/save")

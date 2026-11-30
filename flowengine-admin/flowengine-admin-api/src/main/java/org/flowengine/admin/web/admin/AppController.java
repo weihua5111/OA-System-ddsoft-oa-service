@@ -26,7 +26,6 @@ import java.util.List;
 /**
  * 应用系统管理 REST API
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feSysAppController")

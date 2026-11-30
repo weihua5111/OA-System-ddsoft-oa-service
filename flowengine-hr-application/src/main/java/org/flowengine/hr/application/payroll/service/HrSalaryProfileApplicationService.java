@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 定薪档案应用服务接口（资源 salaryProfile）。
- * 20261117-chenweihua：每人一条（FR-PAY-02 部分唯一索引兜底 + 服务层前置查重「该员工已有定薪档案，请走调薪」）；
+ * PAY-02 部分唯一索引兜底 + 服务层前置查重「该员工已有定薪档案，请走调薪」）；
  * create=定薪生首版，update=调薪生新版本（effect_date 链，旧版本不删），currentVersionId 按生效日推导
  * （salary-profile.vue resolveCurrentVersionId：≤今天最新、同日取后写入者、全未来回落）；
  * userId/structureId 创建后不可迁移。通用 CRUD 无副作用（B1 裁决红线）：定薪/调薪留痕归调用方成对写或

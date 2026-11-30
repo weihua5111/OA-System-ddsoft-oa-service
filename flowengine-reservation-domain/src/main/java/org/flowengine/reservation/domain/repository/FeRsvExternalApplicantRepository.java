@@ -4,7 +4,7 @@ import org.flowengine.reservation.domain.entity.FeRsvExternalApplicant;
 
 /**
  * 外部申请人仓储。
- * 20261007-chenweihua：外部人员走「手机号 + 验证码」免登，
+ * 外部人员走「手机号 + 验证码」免登，
  * 手机号就是他在这套系统里的唯一身份，所以查重与取号都必须以 mobile 为键，
  * 绝不能落到 sys_user 上——外部人员一旦进组织架构，会出现在通讯录、
  * 可被分配到内部流程，清理成本极高。

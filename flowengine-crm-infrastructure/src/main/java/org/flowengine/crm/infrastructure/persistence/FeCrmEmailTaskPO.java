@@ -13,7 +13,6 @@ import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 邮件群发持久化对象（fe_crm_email_task）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在基础设施侧，领域实体保持纯 JavaBean。
@@ -53,7 +52,7 @@ public class FeCrmEmailTaskPO {
     /**
      * 审核四列与发送三列统一用 updateStrategy = ALWAYS。
      *
-     * <p>20261102-chenweihua：全局 updateStrategy 是 NOT_NULL（common-mybatis.yml），
+     * <p>：全局 updateStrategy 是 NOT_NULL（common-mybatis.yml），
      * null 字段直接不进 SET 子句 —— 「撤销」要把审核痕迹清空、
      * 「发送」要把到达数写成 0，这两处都靠 null 表达，
      * 不标 ALWAYS 的话撤回了却还挂着上一轮的审核人，页面上自相矛盾。

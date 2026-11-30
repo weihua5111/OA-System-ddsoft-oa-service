@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 流程定义Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface ProcDefMapper extends BaseMapper<ProcDefPO> {

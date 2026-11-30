@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 报备归因类型（契约 04 卷 §4.7 deal_attribution）。
- * 20261116-chenweihua：sourced 伙伴带来 / influenced 伙伴协助。
+ * sourced 伙伴带来 / influenced 伙伴协助。
  */
 @Getter
 public enum PartnerDealAttributionEnum {

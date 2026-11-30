@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 知识库条目仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：契约 list 无筛选参数，selectPage 不带 query；只读投影无归属收敛。
+ * 契约 list 无筛选参数，selectPage 不带 query；只读投影无归属收敛。
  */
 @RequiredArgsConstructor
 @Repository

@@ -11,8 +11,6 @@ import java.util.List;
  * @param reportCount  该周期汇报条数
  * @param reviewedCount 已批阅条数
  * @param reports      该周期汇报明细
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskTeamSummaryVO(
         Long userId,

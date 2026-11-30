@@ -7,9 +7,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 索引定义。
+ * 索引定义。
  *
- * @author chenweihua
  */
 @Data
 public class IndexDefineDTO implements Serializable {

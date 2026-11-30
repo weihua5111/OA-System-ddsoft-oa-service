@@ -23,8 +23,6 @@ import java.util.List;
 
 /**
  * 订阅与收藏应用服务- 负责订阅和收藏业务流编排 *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -212,7 +210,7 @@ public class SubscriptionApplicationService {
         return subscriptionGateway.isFavorited(userId, type, procKey, instId);
     }
 
-    // ==================== 领域模型 → VO（20261014-A0-2 第 6 批，复刻原 PO→VO 映射） ====================
+    // ==================== 领域模型 → VO（ 第 6 批，复刻原 PO→VO 映射） ====================
 
     /**
      * 订阅领域模型转 VO（映射口径与迁移前 WorkflowPOConverter.toSubscribeVO 逐字一致：

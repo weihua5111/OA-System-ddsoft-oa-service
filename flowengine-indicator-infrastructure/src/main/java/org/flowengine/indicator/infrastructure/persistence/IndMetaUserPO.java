@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 责任人清单持久化对象（ind_meta_user）。
  */
 @Data

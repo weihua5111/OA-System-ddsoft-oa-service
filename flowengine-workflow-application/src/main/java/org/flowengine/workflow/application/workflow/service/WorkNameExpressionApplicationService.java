@@ -27,8 +27,6 @@ import java.util.Objects;
  *   <li>校验失败抛 {@link IllegalStateException}，由 Controller 映射为 {@code R.fail} 并保留回滚状态。</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -135,7 +133,7 @@ public class WorkNameExpressionApplicationService {
         Integer autoBeginNumber = cmd.getAutoBeginNumber() == null ? 1 : cmd.getAutoBeginNumber();
         Integer autoNumberLength = cmd.getAutoNumberLength() == null ? 0 : cmd.getAutoNumberLength();
         String workNameExpression = cmd.getWorkNameExpression() == null ? "" : cmd.getWorkNameExpression();
-        // 20261121-chenweihua：前端弹窗不传 maxNumber，原先默认 0 会在 upsert 时把计数器清零，
+        // 前端弹窗不传 maxNumber，原先默认 0 会在 upsert 时把计数器清零，
         // 导致 {N} 自动编号每次保存配置后从头计数产生重号；为 null 时保留库中当前值。
         Integer maxNumber = cmd.getMaxNumber();
         if (maxNumber == null) {

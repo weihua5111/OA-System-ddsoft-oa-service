@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 回款单命令对象。
- * 20261026-chenweihua：字段对齐 fe_crm_payment 的业务列（审计列由框架填充，前端不提交）。
+ * 字段对齐 fe_crm_payment 的业务列（审计列由框架填充，前端不提交）。
  *
  * <p>status 与 approvalId 服务端不采信前端传值 —— 单据状态只能由提交/审批动作推进，
  * 否则前端改一下 status 就能绕过审批直接变成「已通过」，审批流形同虚设。

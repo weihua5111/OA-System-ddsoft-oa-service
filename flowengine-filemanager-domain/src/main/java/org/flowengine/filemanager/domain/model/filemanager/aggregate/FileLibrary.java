@@ -3,12 +3,10 @@ package org.flowengine.filemanager.domain.model.filemanager.aggregate;
 import java.time.LocalDateTime;
 
 /**
- * 20260402-文件库聚合根
  * 对应表: fe_file_manager
  *
  * 文件管理实体，代表云盘中的一个文件或文件夹
  *
- * @author 陈伟华
  */
 public class FileLibrary {
 
@@ -414,7 +412,6 @@ public class FileLibrary {
     // ==================== 聚合根业务方法 ====================
 
     /**
-     * 20260402-创建文件
      *
      * @param fileName 文件名称
      * @param fileSize 文件大小
@@ -449,7 +446,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-创建文件夹
      *
      * @param folderName 文件夹名称
      * @param parentId 父目录ID
@@ -478,7 +474,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-检查是否为文件夹
      *
      * @return true 表示是文件夹
      */
@@ -487,7 +482,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-检查是否为文件
      *
      * @return true 表示是文件
      */
@@ -496,7 +490,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-检查是否已删除
      *
      * @return true 表示已删除
      */
@@ -505,7 +498,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-检查是否在回收站
      *
      * @return true 表示在回收站
      */
@@ -514,7 +506,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-检查是否为公开文件
      *
      * @return true 表示公开
      */
@@ -523,7 +514,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-标记删除
      */
     public void markDeleted() {
         this.delFlag = FLAG_YES;
@@ -531,7 +521,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-移入回收站
      */
     public void moveToRecycleBin() {
         this.recycleFlag = FLAG_YES;
@@ -539,7 +528,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-从回收站恢复
      */
     public void restoreFromRecycleBin() {
         this.recycleFlag = FLAG_NO;
@@ -547,7 +535,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-永久删除
      */
     public void permanentDelete() {
         this.delFlag = FLAG_YES;
@@ -555,7 +542,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-重命名
      *
      * @param newName 新名称
      */
@@ -567,7 +553,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-移动文件
      *
      * @param newParentId 新父目录ID
      * @param newFloor 新层级
@@ -581,7 +566,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-更新文件大小
      *
      * @param newSize 新大小
      */
@@ -591,7 +575,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-递增版本号
      */
     public void incrementVersion() {
         if (this.versionNum == null) {
@@ -603,7 +586,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-设置公开属性
      *
      * @param isPublic 是否公开
      */
@@ -613,7 +595,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-设置描述
      *
      * @param description 描述内容
      */
@@ -623,7 +604,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-设置标签
      *
      * @param tags 标签（JSON格式）
      */
@@ -633,7 +613,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-设置文件URL
      *
      * @param href 访问URL
      * @param origUrl 原始URL
@@ -645,7 +624,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-获取文件扩展名
      *
      * @return 扩展名（不含点）
      */
@@ -657,7 +635,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-获取可读的文件大小
      *
      * @return 可读的文件大小字符串
      */
@@ -679,7 +656,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-获取完整路径
      *
      * @return 完整路径
      */
@@ -691,7 +667,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-检查是否可以移动到目标目录
      *
      * @param targetParentId 目标父目录ID
      * @return true 表示可以移动
@@ -707,7 +682,6 @@ public class FileLibrary {
     }
 
     /**
-     * 20260402-检查是否可以被当前用户删除
      *
      * @param userId 用户ID
      * @param isOwner 是否为所有者

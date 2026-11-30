@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 员工花名册/档案只读投影行（sys_user + sys_user_extension + sys_dept + sys_user_post/sys_post）。
- * 20261117-chenweihua：不建第二份员工表 —— 员工主数据真源是 sys_user，本视图仅 join 投影。
+ * 不建第二份员工表 —— 员工主数据真源是 sys_user，本视图仅 join 投影。
  * 字段名以主数据真源为准（core.ts 注释同口径），前端 id/name/phone 等别名由适配层映射。
  *
  * <p>列别名一律小写下划线（PG 折叠未加引号别名，驼峰别名会让 mapUnderscoreToCamelCase 失配）；
@@ -32,7 +32,7 @@ public class HrEmployeeView implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** sys_user.user_id */
-    // 20261117-chenweihua B4-T4：@JsonProperty 对齐 core.ts HrEmployee.id/name/phone 契约键
+    // B4-T4：@JsonProperty 对齐 core.ts HrEmployee.id/name/phone 契约键
     // （主数据投影列名 userId/nickName/phonenumber，前端冻结 DTO 消费 id/name/phone；B0「适配层映射」未落地，后端出参别名承接）。
     @JsonProperty("id")
     @JsonSerialize(using = ToStringSerializer.class)

@@ -13,8 +13,6 @@ import java.util.Map;
  * 隔离外部依赖，提供稳定的内部接口
  * 封装人员档案、工作经历、家庭成员等查询操作
  *
- * @author ChenWeihua
- * @date 2026-04-05
  */
 public interface AdminPersonnelFacade {
 

@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 慢 SQL 采集实现（由 monitor 模块注册给 MyBatis 拦截器）。
  *
- * <p>20261117-chenweihua：两条出路——
+ * <p>：两条出路——
  * <ul>
  *   <li><b>处于 HTTP 请求内</b>：只往 {@link SlowLogContext} 累计，不落库。
  *       落不落库由请求结束时统一判定（否则一次请求 50 条 SQL 会写 50 行，把表刷成流水账）；</li>

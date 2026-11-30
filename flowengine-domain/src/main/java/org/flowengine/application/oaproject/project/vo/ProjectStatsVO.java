@@ -7,7 +7,6 @@ import java.io.Serializable;
 /**
  * 项目统计VO
  *
- * @author 陈伟华
  */
 @Data
 public class ProjectStatsVO implements Serializable {

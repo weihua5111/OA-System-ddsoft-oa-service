@@ -4,7 +4,6 @@ import org.flowengine.okr.infrastructure.persistence.FeOkrObjectivePO;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
 
 /**
- * 20261010-chenweihua
  * FeOkrObjective 领域实体 ↔ 持久化对象转换器（规范 §5.3：映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  * 手写转换：本模块注解处理器只挂 lombok，不引 MapStruct 处理器链。
  */
@@ -34,7 +33,7 @@ public final class FeOkrObjectiveConverter {
         entity.setProjectId(po.getProjectId());
         entity.setProjectNo(po.getProjectNo());
         entity.setIsPublic(po.getIsPublic());
-        // 20261110-chenweihua：可见性档位（需求 8），漏映射会让所有目标都退化成「未声明」
+        // 可见性档位（需求 8），漏映射会让所有目标都退化成「未声明」
         entity.setVisibility(po.getVisibility());
         entity.setAttachJson(po.getAttachJson());
         entity.setParticipantJson(po.getParticipantJson());

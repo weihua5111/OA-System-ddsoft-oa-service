@@ -5,7 +5,6 @@ package org.flowengine.common.redis.diagnostics;
  * <p>
  * 用于把 Redisson / Lettuce 抛出的晦涩异常翻译成人能看懂的原因。
  *
- * @author 陈伟华
  */
 public enum RedisFailureKind {
 

@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderAward;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderAwardPO;
 
 /**
- * 定标与公示实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：approvedAt 带小时、公示起止日期；
+ * 定标与公示实体 ↔ PO 转换器（06 卷，手写）。：approvedAt 带小时、公示起止日期；
  * handover 类型化子对象 ↔ JSON text（null 安全）；objections JSON 透传。
  */
 public final class FeTenderAwardConverter {

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * 工单导出取数。
  *
- * <p>20261026-chenweihua：走工单仓储分页查询（零 XML、零裸 SQL），
+ * <p>：走工单仓储分页查询（零 XML、零裸 SQL），
  * 筛选条件映射成 WorkOrderQuery；导出的范围必须与工单列表页看到的完全一致。
  */
 @Component("crmWorkOrderExportRowProvider")
@@ -32,7 +32,7 @@ public class WorkOrderExportRowProvider extends AbstractCrmExportRowProvider<Wor
     /**
      * 列表数据权限收敛（契约 §2.2），口径与工单应用服务一致。
      *
-     * <p>20261106-chenweihua：页面上看不到的工单不能出现在导出文件里。
+     * <p>：页面上看不到的工单不能出现在导出文件里。
      * 点名了发起人/受理人的筛选（页签或主管查下属）同样豁免，理由见应用服务。
      */
     private void applyOwnerScope(WorkOrderQuery query) {

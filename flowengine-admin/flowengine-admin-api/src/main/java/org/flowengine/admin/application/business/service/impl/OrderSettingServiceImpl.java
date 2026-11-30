@@ -18,7 +18,6 @@ import java.util.List;
 /**
  * 订单设置服务实现
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service

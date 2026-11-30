@@ -21,10 +21,9 @@ import java.util.*;
  * 应用分类/首页/个人设置控制器
  * 路径：/admin/application/*、/admin/questions/*、/admin/setSystem/*
  * 承载 app-classify-setting.vue 的应用列表、首页设置、个人信息，
- * 20261002-补齐：原 404 接口，KV 落库 sys_personal_config（app_persion/app_index_setting），
+ * 原 404 接口，KV 落库 sys_personal_config（app_persion/app_index_setting），
  * 保存必须 merge 旧值（前端每次只传部分字段），写库失败返回 fail（杜绝假成功）
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feApplicationSettingController")
@@ -91,7 +90,7 @@ public class ApplicationSettingController {
 
     /**
      * 保存个人信息（merge 写回）
-     * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
+     * 真实落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/application/savePersion")
@@ -136,7 +135,7 @@ public class ApplicationSettingController {
 
     /**
      * 保存首页设置（merge 写回，前端每次只传部分字段）
-     * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
+     * 真实落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/application/saveIndexSetting")
@@ -222,7 +221,7 @@ public class ApplicationSettingController {
                 try {
                     List<?> list = objectMapper.readValue(s, List.class);
                     if (list != null) {
-                        // 20261002-整改：removeIf 返回值不再丢弃；仅当确有元素被移除时才写回并标记
+                        // removeIf 返回值不再丢弃；仅当确有元素被移除时才写回并标记
                         boolean changed = list.removeIf(item -> {
                             if (item instanceof Map<?, ?> m) {
                                 Object itemId = m.get("id");

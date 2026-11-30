@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 帮助中心仓储实现（06 卷）。20261117-chenweihua：零裸 SQL。
+ * 帮助中心仓储实现（06 卷）。：零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

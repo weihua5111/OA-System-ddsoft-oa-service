@@ -11,8 +11,6 @@ import java.util.Optional;
  * 隔离 dromara.system.domain 对核心业务的影响，
  * 提供 FlowEngine 服务所需的最小用户查询接口。
  *
- * @author ChenWeihua
- * @date 2026-04-05
  */
 public interface SysUserFacade {
 

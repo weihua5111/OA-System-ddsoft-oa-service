@@ -23,8 +23,6 @@ import java.util.stream.Collectors;
  * <p>通过 {@link InstStepMapper} 操作 fe_wf_inst_step 表，PO→领域模型手写逐字段转换，
  * 禁反射/BeanUtils。本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -35,7 +33,7 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     /**
      * 按一组 instId 批量查询当前待办步骤摘要。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessInstanceQueryService 直连
+     * 2 第 6 批：原 ProcessInstanceQueryService 直连
      * {@code instStepMapper.selectCurrentStepsByInstIds}，自定义 SQL 原样转发，空列表不下发 SQL。
      */
     @Override
@@ -55,7 +53,7 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     /**
      * 按 instId 查询该实例的全部步骤（时间线展示用）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessInstanceDisplayService 直连
+     * 2 第 6 批：原 ProcessInstanceDisplayService 直连
      * {@code instStepMapper.selectByInstId}，自定义 SQL 原样转发，空/空白 instId 不下发 SQL。
      */
     @Override
@@ -100,7 +98,7 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     /**
      * 按实例ID查询时间线步骤（全字段）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorDataService.getTimeline 直连
+     * 2 第 6 批：原 ProcessMonitorDataService.getTimeline 直连
      * {@code LambdaQueryWrapper + selectList}，条件与排序逐字搬移：
      * {@code inst_id = ? AND del_flag = 0} + {@code orderByAsc(sort_no).orderByAsc(receive_time)}。
      * 原代码对 instId 只做了外层 isBlank 判空（返回 emptyList），Wrapper 内无空值分支，
@@ -125,7 +123,7 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     /**
      * 按实例ID + 步骤ID查询步骤（全字段，不排序）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorApplicationService.getInstStepDealInfo 直连
+     * 2 第 6 批：原 ProcessMonitorApplicationService.getInstStepDealInfo 直连
      * {@code LambdaQueryWrapper + selectList}，两个条件均为「非空白才追加」，无排序、无 del_flag 过滤。
      */
     @Override
@@ -152,7 +150,7 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     }
 
     /**
-     * 20261026-chenweihua-新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
+     * 新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
      *
      * <p>转发 {@code InstStepMapper.selectLatestDealTimesByInstIds}（MAX(deal_time) 分组），
      * 空列表不下发 SQL；未办理过任何步骤的实例不会出现在结果里。
@@ -188,7 +186,7 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     /**
      * 按实例ID + 步骤ID查询单条步骤（含 form_data）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 FormDataApplicationService / WorkflowFormRuntimeApplicationService
+     * 2 第 6 批：原 FormDataApplicationService / WorkflowFormRuntimeApplicationService
      * 直连 {@code instStepMapper.selectByInstIdAndStepId}，自定义 SQL 原样转发，
      * 不加 isBlank 之外的任何短路，以保持与旧代码完全一致的下发行为。
      */
@@ -200,7 +198,7 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     /**
      * 按实例ID查询全部步骤（全字段模型）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 WorkflowFormRuntimeApplicationService.resolveStep 直连
+     * 2 第 6 批：原 WorkflowFormRuntimeApplicationService.resolveStep 直连
      * {@code instStepMapper.selectByInstId}，自定义 SQL 原样转发（不含 form_data 列，
      * 故出参 formData 恒为 null，与迁移前一致）。
      */

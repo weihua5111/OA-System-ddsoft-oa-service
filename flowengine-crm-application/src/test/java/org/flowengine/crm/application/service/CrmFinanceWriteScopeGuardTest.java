@@ -34,7 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua（审计 B1，CWE-639）：五张财务单据单条操作的越权收口测试。
+ * B1，CWE-639）：五张财务单据单条操作的越权收口测试。
  *
  * <p>意图：财务单据的列表接口一直按数据范围收敛，但 {@code detail / update / remove /
  * submit / approve / docDetail} 全走同一个 {@code requireExists → selectById}，

@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 标段仓储实现（06 卷）。20261117-chenweihua：显式 del_flag；selectByProjectId(s) 供项目详情聚合；零裸 SQL。
+ * 标段仓储实现（06 卷）。：显式 del_flag；selectByProjectId(s) 供项目详情聚合；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

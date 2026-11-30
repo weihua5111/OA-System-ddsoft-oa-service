@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * 把一条操作应用到内存页。不重算布局。同字段以后到的操作为准。
- * 20260920-chenweihua / 20260921 cells 收成矩形字符串矩阵
+ * / 20260921 cells 收成矩形字符串矩阵
  */
 public final class CollabApplier {
 
@@ -21,21 +21,21 @@ public final class CollabApplier {
             "sizeH", "sizeV", "absolute", "layoutOrder", "aspectLock", "isMask"
     );
 
-    /** 子对象合并写：前端 setNodeStyle / setNodeProps 等就是按 key 合并，不能整值替换。20260929-chenweihua */
+    /** 子对象合并写：前端 setNodeStyle / setNodeProps 等就是按 key 合并，不能整值替换。 */
     private static final Set<String> MERGE_FIELDS = Set.of(
             "style", "props", "autoLayout", "constraints", "baselineGrid"
     );
 
-    /** 整值替换写：前端对应 setter 直接整体赋值（null 表示删字段）。20260929-chenweihua */
+    /** 整值替换写：前端对应 setter 直接整体赋值（null 表示删字段）。 */
     private static final Set<String> REPLACE_FIELDS = Set.of(
             "overrides", "events", "bindings", "condition", "repeat", "layoutGrids", "responsive",
-            // 元素超链接：整值替换、null 即删字段，与 events 同口径。20261005-chenweihua
+            // 元素超链接：整值替换、null 即删字段，与 events 同口径。
             "link"
     );
 
     /**
      * page.patch 认得的字段。前端 emitCollab('page.patch') 发过的全集，
-     * 两边必须一字不差，否则收的一方会漏字段。20260929-chenweihua
+     * 两边必须一字不差，否则收的一方会漏字段。
      */
     private static final Set<String> PAGE_FIELDS = Set.of(
             "name", "background", "guides", "components", "comments",
@@ -88,7 +88,7 @@ public final class CollabApplier {
         }
         // 文档级字段（画布底色）：房间只有页，没有文档层，这里不改内存页，
         // 只当"已受理"放行给广播与断线补发；真正落库由发起端的 HTTP 库保存负责，
-        // 所以不能在这里 reject —— reject 会让发起端以为没生效、其他端也收不到。20260929-chenweihua
+        // 所以不能在这里 reject —— reject 会让发起端以为没生效、其他端也收不到。
         if ("document.patch".equals(kind)) {
             JsonNode fields = payload.get("fields");
             if (fields == null || !fields.isObject() || !fields.has("background")) {
@@ -117,7 +117,7 @@ public final class CollabApplier {
             return "reject";
         }
         // 先整表校验字段名。以前认不得的字段是"跳过然后返回 ok"，
-        // 内存页少写了一块，收的一端永远不知道，之后压实还会把它写回库里盖掉新值。20260929-chenweihua
+        // 内存页少写了一块，收的一端永远不知道，之后压实还会把它写回库里盖掉新值。
         Iterator<String> names = fields.fieldNames();
         while (names.hasNext()) {
             if (!PAGE_FIELDS.contains(names.next())) {
@@ -144,7 +144,7 @@ public final class CollabApplier {
         if (fields.has("comments") && fields.get("comments").isArray()) {
             page.set("comments", fields.get("comments").deepCopy());
         }
-        // 以下字段前端用 null 表示"删掉这个键"，这里跟它同一口径。20260929-chenweihua
+        // 以下字段前端用 null 表示"删掉这个键"，这里跟它同一口径。
         if (fields.has("workspaceBackground")) {
             putTextOrRemove(page, "workspaceBackground", fields.get("workspaceBackground"));
         }
@@ -245,7 +245,7 @@ public final class CollabApplier {
         }
         // 先整表校验字段名，再逐字段写。认不得的字段整条拒掉 ——
         // 旧实现是跳过不认识的字段后返回 ok，等于对客户端撒谎：内存页少写一块，
-        // 之后压实把这半份内容写回库，两边内容就再也对不上了。20260929-chenweihua
+        // 之后压实把这半份内容写回库，两边内容就再也对不上了。
         Iterator<String> names = fields.fieldNames();
         while (names.hasNext()) {
             if (!knownNodeField(names.next())) {
@@ -342,7 +342,7 @@ public final class CollabApplier {
     /**
      * 把页里 components 的表格格子收成矩形。
      * 供「房间按需从库补页」复用：补进来的页和 baseline/upsert 进来的页必须是同一形状，
-     * 否则同一页在不同来源下 cells 结构不同，后续 patch 比对会一直判成有变化。20261001-chenweihua
+     * 否则同一页在不同来源下 cells 结构不同，后续 patch 比对会一直判成有变化。
      */
     public static void sealPageComponents(ObjectNode page) {
         if (page.has("components") && page.get("components").isArray()) {
@@ -350,7 +350,7 @@ public final class CollabApplier {
         }
     }
 
-    /** 房间页里按 id 取组件；没有这个组件时返回 null。20261001-chenweihua */
+    /** 房间页里按 id 取组件；没有这个组件时返回 null。 */
     public static ObjectNode findComponent(ObjectNode page, String id) {
         if (id == null || id.isEmpty() || !page.has("components") || !page.get("components").isArray()) {
             return null;
@@ -381,7 +381,7 @@ public final class CollabApplier {
         return value == null || value.isNull() ? "" : value.asText();
     }
 
-    /** 与前端 normalizeCells 同一形状：矩形、最多 30×20、空表回默认 4×4。20260921-chenweihua */
+    /** 与前端 normalizeCells 同一形状：矩形、最多 30×20、空表回默认 4×4。 */
     private static void sealComponentList(ArrayNode components) {
         for (JsonNode item : components) {
             if (item instanceof ObjectNode node) {

@@ -8,8 +8,6 @@ import java.util.Objects;
  * 问卷选项是问卷模块的聚合根，包含选项的完整业务逻辑。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class QsOption {
 

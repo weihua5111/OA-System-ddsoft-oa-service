@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 凭证过期任务。
- * 20261007-chenweihua：P5。过了 validTo 的在用凭证批量置 expired——
+ * P5。过了 validTo 的在用凭证批量置 expired——
  * 不依赖核验时兜底判断（核验会拒，但状态不落库会让管理端筛选/BI 统计口径失真）。
  * 每 10 分钟一次：凭证过期是分钟级容忍的业务，没必要秒级扫表。
  */

@@ -14,7 +14,7 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 
 /**
- * 20260405-OnlyOffice 配置启用类
+ * 配置启用类
  * <p>
  * 配置开关：flowengine.filemanager.onlyoffice.enabled（默认true）
  */
@@ -24,7 +24,7 @@ import java.util.HexFormat;
 public class OnlyOfficeConfig {
 
     /**
-     * 20261017-chenweihua-修复启动失败：原先这个监听方法写成
+     * 修复启动失败：原先这个监听方法写成
      * {@code logJwtPairingState(OnlyOfficeProperties properties)}，应用启动直接失败：
      * {@code IllegalStateException: argument type mismatch}。
      * <p>
@@ -42,7 +42,7 @@ public class OnlyOfficeConfig {
     private final Environment environment;
 
     /**
-     * 20261115-chenweihua：P0-08 源码内公开兜底密钥。与 application.yml 的 jwt-secret 兜底值一致。
+     * 08 源码内公开兜底密钥。与 application.yml 的 jwt-secret 兜底值一致。
      * 该值随源码公开分发，能算出任意合法签名，生产环境绝不允许停留在它上面。
      */
     private static final String PUBLIC_FALLBACK_JWT_SECRET = "flowengine-onlyoffice-jwt-default-secret";
@@ -53,7 +53,7 @@ public class OnlyOfficeConfig {
     }
 
     /**
-     * 20261115-chenweihua：P0-08 生产环境密钥硬化（fail-fast）。
+     * 08 生产环境密钥硬化（fail-fast）。
      * prod profile 下若 jwt-secret 仍为空或停留在公开兜底值，直接让启动失败——
      * 把「配错密钥静默可用」改成「启动即报错」，避免生产带着公开密钥运行。
      * dev/test 不受影响（application-dev.yml 已对齐真源，本地零配置照旧能跑）。
@@ -75,7 +75,7 @@ public class OnlyOfficeConfig {
     }
 
     /**
-     * 20261017-chenweihua-安全加固（N-02 可观测性）；20261018 更新为配对开关模型：
+     * 安全加固（N-02 可观测性）；20261018 更新为配对开关模型：
      * 启动后显式播报 OnlyOffice 的 JWT 配对状态。
      *
      * <p><b>为什么需要</b>：入站回调的 JWT 校验（N-02）原先写成
@@ -106,7 +106,7 @@ public class OnlyOfficeConfig {
         if (!properties.isEnabled()) {
             return;
         }
-        // 20261114-chenweihua：打印密钥指纹（sha256 前 8 位十六进制），用于和 Document Server 侧比对。
+        // 打印密钥指纹（sha256 前 8 位十六进制），用于和 Document Server 侧比对。
         //
         // 【为什么必须打指纹，不能只打「已配置」】
         //   此前只有在 jwt-secret 为空时才告警，「非空」一律打 info。而 application.yml 的兜底值
@@ -141,7 +141,7 @@ public class OnlyOfficeConfig {
     }
 
     /**
-     * 20261114-chenweihua：密钥指纹（sha256 前 4 字节 = 8 位十六进制）。
+     * 密钥指纹（sha256 前 4 字节 = 8 位十六进制）。
      *
      * <p>只用于两端「是不是同一份密钥」的相等性比对：不可逆、不泄露密钥本身。
      * 空值返回 {@code (空)}，与「有值但不同」在日志上仍可区分。</p>

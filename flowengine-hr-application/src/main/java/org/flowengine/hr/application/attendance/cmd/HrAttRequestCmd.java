@@ -11,7 +11,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 考勤单据新增/修改入参（前端 HrAttRequest，types/api/hr/attendance.ts L75-87）。
- * 20261117-chenweihua：五类单据 leave/businessTrip/outing/overtime/punchFix 统一；
+ * 五类单据 leave/businessTrip/outing/overtime/punchFix 统一；
  * startTime/endTime 'YYYY-MM-DD HH:mm[:ss]' 字符串透传（服务层 normalizeDatetime 归一）；
  * hours 服务端经 requestHours 计算落库、overtimeRate 生效以 dayKind 实时推导（T5）、
  * 单据审批字段（status/processInstanceId/approvedBy/approvedTime/approvalComment）服务端维护，均不接受入参；

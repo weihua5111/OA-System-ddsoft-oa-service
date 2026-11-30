@@ -31,8 +31,6 @@ import java.util.concurrent.atomic.AtomicReference;
  *   <li>使用 {@code double} 直接存储令牌数（无精度损失）</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-07-25
  */
 @Slf4j
 @RequiredArgsConstructor

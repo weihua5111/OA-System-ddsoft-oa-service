@@ -41,8 +41,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * });
  * </pre>
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "flowengine.isolation.circuit-breaker", name = "enabled", havingValue = "true", matchIfMissing = true)

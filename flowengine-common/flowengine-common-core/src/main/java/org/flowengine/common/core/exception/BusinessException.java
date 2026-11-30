@@ -3,7 +3,6 @@ package org.flowengine.common.core.exception;
 /**
  * 业务异常
  *
- * @author 陈伟华
  */
 public class BusinessException extends RuntimeException {
 

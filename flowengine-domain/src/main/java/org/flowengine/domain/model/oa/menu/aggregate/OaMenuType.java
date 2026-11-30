@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * - 管理菜单分类信息
  * - 支持多套菜单体系
  *
- * @author ChenWeihua
  */
 @Getter
 public class OaMenuType extends AggregateRoot<OaMenuType> {

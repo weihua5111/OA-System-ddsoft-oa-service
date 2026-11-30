@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * CRM 工单状态机。
- * 20261026-chenweihua：状态机写在枚举上而不是散落在服务层的 if 里，
+ * 状态机写在枚举上而不是散落在服务层的 if 里，
  * 否则「哪些流转合法」这件事会在完结接口、退回接口、编辑接口三处各写一遍，
  * 必然出现两处口径不一致，线上表现为「明明能完结却提示状态不允许」。
  *
@@ -48,7 +48,7 @@ public enum WorkOrderStatusEnum {
 
     /**
      * 判断能否流转到目标状态。
-     * 20261026-chenweihua：非法流转一律拒绝，不做「静默纠正」，
+     * 非法流转一律拒绝，不做「静默纠正」，
      * 否则调用方会以为自己改成功了，实际库里还是旧状态，问题被推迟到更晚才暴露。
      */
     public boolean canTransitionTo(WorkOrderStatusEnum target) {

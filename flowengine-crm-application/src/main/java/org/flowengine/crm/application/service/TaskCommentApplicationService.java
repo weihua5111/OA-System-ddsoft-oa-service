@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 /**
  * CRM 任务评论应用服务（两级回复，免审核）。
- * 20261123-chenweihua：参照信息平台文章评论（InfoReplyServiceImpl）做同一套交互，
+ * 参照信息平台文章评论（InfoReplyServiceImpl）做同一套交互，
  * 但任务评论不做审核 —— 发表即可见。只注入 Repository 端口与任务应用服务（规范 §1.1）。
  *
  * <p>权限口径：
@@ -83,7 +83,7 @@ public class TaskCommentApplicationService {
 
     /**
      * 发表评论 / 回复。
-     * 20261123-chenweihua：免审核直接可见；replyId 归一到一级评论 ——
+     * 免审核直接可见；replyId 归一到一级评论 ——
      * 回复二级评论时挂到它的一级父级下，保证永远只有两级。
      */
     @Transactional(rollbackFor = Exception.class)

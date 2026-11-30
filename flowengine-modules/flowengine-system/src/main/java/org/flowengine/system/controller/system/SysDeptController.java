@@ -24,7 +24,6 @@ import java.util.List;
 /**
  * 部门信息
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor

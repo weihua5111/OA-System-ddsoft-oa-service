@@ -1,5 +1,5 @@
 -- =============================================================================
--- 伙伴关系管理系统 · 05 卷 Batch E7 · 360 分析贡献 contribution（20261116-chenweihua）
+-- 伙伴关系管理系统 · 05 卷 Batch E7 · 360 分析贡献 contribution（
 -- 契约：05-机会服务与治理域.md §5.10（P2 360 分析）；附录 A.100.24（PartnerAnalytics）；demo analytics.ts CONTRIB_ROWS
 -- 表：fe_partner_contribution（伙伴采购贡献快照，partner_id 主键——附录 A.100.24 无 id、无 version）
 -- 裁决：

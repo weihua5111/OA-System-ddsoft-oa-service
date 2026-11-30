@@ -31,8 +31,6 @@ import java.util.stream.Collectors;
  * <p>推荐算法：对任务技能要求，若全部候选（用户技能）匹配，按「命中数优先、在办负载低者优先」打分，
  * 负载取自用户在抢单池/在办任务中的活跃占用数。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskClaimServiceImpl implements OaTaskClaimService {

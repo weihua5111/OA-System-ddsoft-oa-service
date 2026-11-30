@@ -25,8 +25,6 @@ import java.util.HexFormat;
  *
  * <p>首字节 {@code v} 是协议标识（RFC 7232 弱 etag 不强制；本项目用强 etag 但保留版本前缀便于将来切换）。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Component

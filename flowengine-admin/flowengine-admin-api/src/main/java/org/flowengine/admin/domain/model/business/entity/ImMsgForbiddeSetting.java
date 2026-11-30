@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * IM设置 - 禁用IM配置（设置页 8.6）
  * <p>对应前端 im-config.vue 的 forbiddenSet 配置项，前端通过 /admin/imMsgForbiddeSetting/* 读写。</p>
  *
- * @author WorkBuddy
  */
 @Data
 @Accessors(chain = true)

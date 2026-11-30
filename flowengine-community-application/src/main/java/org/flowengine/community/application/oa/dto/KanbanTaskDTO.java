@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 看板任务DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record KanbanTaskDTO(
     String id,

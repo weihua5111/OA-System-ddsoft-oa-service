@@ -30,7 +30,7 @@ import java.util.List;
 
 /**
  * 导出记录接口。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
  *
  * <p><b>全量导出是异步任务</b>：{@code POST /crm/export-record/export} 建一条 processing 记录
  * 就返回 id，文件在后台线程池里生成；前端轮询 {@code GET /crm/export-record/{id}} 看进度，
@@ -98,7 +98,7 @@ public class ExportRecordController {
     /**
      * 创建全量导出任务。
      *
-     * <p>20261026-chenweihua：立刻返回导出记录 id，不等文件生成完成 ——
+     * <p>：立刻返回导出记录 id，不等文件生成完成 ——
      * 全量导出可能上万行，同步做会让请求挂几十秒，用户只看到转圈，
      * 还不知道任务到底成没成。
      */
@@ -125,7 +125,7 @@ public class ExportRecordController {
     /**
      * 拼 Content-Disposition。
      *
-     * <p>20261026-chenweihua：文件名是中文，ASCII 的 filename 段给老客户端兜底，
+     * <p>：文件名是中文，ASCII 的 filename 段给老客户端兜底，
      * filename* 按 RFC 5987 编码给现代浏览器 —— 只写 ASCII 段的话中文名会变成乱码。
      */
     private String contentDisposition(String fileName) {

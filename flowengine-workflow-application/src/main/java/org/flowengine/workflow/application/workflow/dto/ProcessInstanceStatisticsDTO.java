@@ -8,8 +8,6 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
  * 流程实例统计信息DTO
  * 用于返回实例数量统计结果
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @AutoMapper(target = InstInfoPO.class)

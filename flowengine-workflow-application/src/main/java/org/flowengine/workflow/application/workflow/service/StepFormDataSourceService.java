@@ -44,7 +44,7 @@ public class StepFormDataSourceService {
     /**
      * 步骤表单自定义 SQL 数据源查询网关（domain 端口）。
      *
-     * 20261015-P1-5b：原先本类注入 JdbcTemplate 直接执行「流程设计者配置的 SQL」，
+     * 5b：原先本类注入 JdbcTemplate 直接执行「流程设计者配置的 SQL」，
      * 属架构审计 P1-5 点名的应用层持有 JDBC 细节。SQL 执行与字典兜底查询整体下移到
      * infrastructure 适配器，本类只保留「解析配置 / 参数化 / 结果整形」这些业务逻辑。
      */

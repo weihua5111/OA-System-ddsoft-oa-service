@@ -5,13 +5,11 @@ import java.util.List;
 /**
  * OA任务汇报VO
  *
- * <p>20261023-chenweihua：保留原有语义混乱的历史字段（orderId 实为 taskId、
+ * <p>：保留原有语义混乱的历史字段（orderId 实为 taskId、
  * reportDate 实为批阅文案、workContent 实为 content）以免破坏既有调用方，
  * 同时追加一组语义明确的新字段供任务详情「汇报」面板使用；
  * 新增字段全部由 PO 直接映射，不做联表，姓名走反范式的 submitterName。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskReportVO(
     Long id,
@@ -45,7 +43,7 @@ public record OaTaskReportVO(
     Boolean reviewApproved,
     String reviewComment,
     /**
-     * 20261023-chenweihua：评价人ID必须随VO下发。reviewerName 落库的是登录名
+     * 评价人ID必须随VO下发。reviewerName 落库的是登录名
      * （LoginHelper.getUsername()，如 admin），前端统一按「昵称优先」的口径显示姓名时
      * 只能靠 userId 反查选人接口缓存，缺了它就只能退回显示 admin，与同一条汇报的
      * 汇报人（疯狂的狮子Li）产生口径分裂。

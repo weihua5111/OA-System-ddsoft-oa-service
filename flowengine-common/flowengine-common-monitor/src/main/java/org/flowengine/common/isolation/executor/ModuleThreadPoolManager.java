@@ -38,8 +38,6 @@ import java.util.concurrent.ThreadPoolExecutor;
  * // 或直接使用 @Async("module:workflow:task")
  * </pre>
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "flowengine.isolation.thread-pool", name = "enabled", havingValue = "true", matchIfMissing = true)

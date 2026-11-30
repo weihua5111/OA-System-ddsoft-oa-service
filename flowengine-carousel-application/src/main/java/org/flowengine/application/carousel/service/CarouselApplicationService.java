@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 20260328-陈伟华-轮播图应用服务
+ * 轮播图应用服务
  * 封装轮播图相关的业务用例
  */
 @Slf4j
@@ -27,7 +27,7 @@ public class CarouselApplicationService {
     // ==================== 轮播图基础操作 ====================
 
     /**
-     * 20260328-陈伟华-查询轮播图列表
+     * 查询轮播图列表
      */
     public List<CarouselListVO> findList(String name, Integer status) {
         Carousel query = new Carousel();
@@ -39,7 +39,7 @@ public class CarouselApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询轮播图详情
+     * 查询轮播图详情
      */
     public CarouselVO getDetail(Long id) {
         Optional<Carousel> carouselOpt = repository.findById(id);
@@ -55,7 +55,7 @@ public class CarouselApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-新建轮播图
+     * 新建轮播图
      */
     @Transactional
     public Long add(CarouselAddDTO dto, String userId) {
@@ -72,7 +72,7 @@ public class CarouselApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-更新轮播图
+     * 更新轮播图
      */
     @Transactional
     public boolean update(CarouselUpdateDTO dto, String userId) {
@@ -96,7 +96,7 @@ public class CarouselApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除轮播图
+     * 删除轮播图
      */
     @Transactional
     public boolean deleteById(Long id) {
@@ -104,7 +104,7 @@ public class CarouselApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-更新轮播图状态
+     * 更新轮播图状态
      */
     @Transactional
     public boolean updateStatus(Long id, Integer status) {
@@ -114,7 +114,7 @@ public class CarouselApplicationService {
     // ==================== 轮播图图片操作 ====================
 
     /**
-     * 20260328-陈伟华-添加图片到轮播图
+     * 添加图片到轮播图
      */
     @Transactional
     public Long addImage(CarouselImageAddDTO dto, String userId) {
@@ -135,7 +135,7 @@ public class CarouselApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-更新图片信息
+     * 更新图片信息
      */
     @Transactional
     public boolean updateImage(CarouselImageUpdateDTO dto, String userId) {
@@ -159,7 +159,7 @@ public class CarouselApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除图片
+     * 删除图片
      */
     @Transactional
     public boolean deleteImage(Long id) {
@@ -167,7 +167,7 @@ public class CarouselApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-批量更新图片排序
+     * 批量更新图片排序
      */
     @Transactional
     public boolean sortImages(Long carouselId, List<Long> imageIds) {

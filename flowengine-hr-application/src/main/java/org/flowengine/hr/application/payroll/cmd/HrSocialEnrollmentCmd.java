@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 参保登记新增/修改入参（前端 HrSocialEnrollment，types/api/hr/payroll.ts L53-60）。
- * 20261117-chenweihua：create 应用层幂等（FR-PAY-06 口径：同员工在缴参保查重，
+ * create 应用层幂等（FR-PAY-06 口径：同员工在缴参保查重，
  * social-enrollment.vue resolveEnroll「该员工已有在缴参保记录，请先停缴」）；基数经 socialBaseClamp
  * 按方案上下限钳制落库（TC-PAY-03）；endMonth 空串=在缴原样存取不转 null（T1 COMMENT 口径）。
  * userId/schemeId/startMonth 创建后不可迁移（换方案走停缴+重新登记，历史参保保留）。revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。

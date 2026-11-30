@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 测试连接结果VO
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

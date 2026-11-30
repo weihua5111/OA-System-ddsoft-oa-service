@@ -10,8 +10,6 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
  * 实例选择器数据DTO
  * 用于流程实例选择器组件的数据返回
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

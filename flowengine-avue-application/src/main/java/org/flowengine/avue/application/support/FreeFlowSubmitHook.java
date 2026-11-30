@@ -5,7 +5,7 @@ import org.flowengine.avue.application.freeflow.AvueFreeFlowApplicationService;
 import org.springframework.stereotype.Component;
 
 /**
- * 20261003-chenweihua：行为 B「自由流」提交钩子
+ * 行为 B「自由流」提交钩子
  * <p>
  * 业务行写库后，把行交棒给自由流引擎（建实例 + 首棒队列 + 抄送）。
  * 与业务行同事务：apply 抛异常（如收件人为空）时，外围事务一起回滚，

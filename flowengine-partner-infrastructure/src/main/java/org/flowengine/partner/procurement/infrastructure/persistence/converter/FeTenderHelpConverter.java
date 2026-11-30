@@ -4,7 +4,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderHelp;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderHelpPO;
 
 /**
- * 帮助中心实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：对外 desc ↔ DB 列 description（避 SQL 保留字）。
+ * 帮助中心实体 ↔ PO 转换器（06 卷，手写）。：对外 desc ↔ DB 列 description（避 SQL 保留字）。
  */
 public final class FeTenderHelpConverter {
 

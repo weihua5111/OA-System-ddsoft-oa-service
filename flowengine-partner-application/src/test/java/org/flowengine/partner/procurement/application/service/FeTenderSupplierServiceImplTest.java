@@ -27,10 +27,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 投标供应商应用服务契约口径测试（契约 06 卷 §6.5.1/§6.5.3）。
- * 20261117-chenweihua：钉住 CRUD 外壳文案、创建审计列与回 id、删除空列表不落库、分页归一。
+ * 钉住 CRUD 外壳文案、创建审计列与回 id、删除空列表不落库、分页归一。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

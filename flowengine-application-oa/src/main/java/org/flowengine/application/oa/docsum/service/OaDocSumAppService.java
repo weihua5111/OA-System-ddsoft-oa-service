@@ -5,7 +5,6 @@ import org.flowengine.application.oa.docsum.dto.*;
 /**
  * 工作纪实应用服务接口
  *
- * @author 陈伟华
  */
 public interface OaDocSumAppService {
 

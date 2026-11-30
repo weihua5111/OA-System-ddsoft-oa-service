@@ -5,8 +5,6 @@ import cn.hutool.core.util.EscapeUtil;
 /**
  * HTML 转义工具类
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public final class HtmlEscapeUtils {
 

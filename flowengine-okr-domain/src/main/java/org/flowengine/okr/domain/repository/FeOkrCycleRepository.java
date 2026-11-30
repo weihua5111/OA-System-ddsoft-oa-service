@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * OKR 周期仓储。
- * 20261010-chenweihua：领域层只认这个端口，不认 Mapper（规范 §5.4）。
+ * 领域层只认这个端口，不认 Mapper（规范 §5.4）。
  */
 public interface FeOkrCycleRepository {
 
@@ -34,7 +34,7 @@ public interface FeOkrCycleRepository {
 
     /**
      * 将除指定 id 外的所有周期 is_current 置 0。
-     * 20261010-chenweihua：当前周期全局唯一是业务约束，靠先查全表再逐条更新会并发写重，
+     * 当前周期全局唯一是业务约束，靠先查全表再逐条更新会并发写重，
      * 交给一条 UPDATE 语句在库层完成。
      *
      * @param keepId 保留为当前周期的 id

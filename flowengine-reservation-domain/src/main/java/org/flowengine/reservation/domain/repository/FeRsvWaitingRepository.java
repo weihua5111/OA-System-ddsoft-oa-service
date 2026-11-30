@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 候补队列仓储。
- * 20261007-chenweihua：候补的难点在「并发递补」——一个时段释放一个名额时，
+ * 候补的难点在「并发递补」——一个时段释放一个名额时，
  * 可能有多个取消同时发生，必须保证同一个人不会被通知两次、也不会被两个人同时递补。
  * 因此递补的通知动作也走条件更新（status 从 waiting 变 offered），
  * 影响行数 0 就说明这条已经被别人处理了，直接跳过。
@@ -84,7 +84,7 @@ public interface FeRsvWaitingRepository {
 
     /**
      * 对某时段的候补序号加互斥锁（须在事务内调用，锁随事务结束释放）。
-     * 20261007-chenweihua：{@link #nextSeq} 取的是 {@code MAX(seq)+1}，
+     * {@link #nextSeq} 取的是 {@code MAX(seq)+1}，
      * 并发加入候补会算出同一序号，导致「前面还有几位」算错。
      *
      * @param slotId 时段主键

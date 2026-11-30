@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 产品分类 VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class OaProductCategoryVo implements Serializable {

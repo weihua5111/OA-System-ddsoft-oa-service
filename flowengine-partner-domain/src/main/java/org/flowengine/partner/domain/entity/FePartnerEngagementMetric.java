@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴参与度指标（契约 01 卷资源 engagementMetric，表 fe_partner_engagement_metric）。
- * 20261116-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
  * 本资源是 GET /partner/info/health 健康度行的键（demo buildHealthRows 逐字：gdb.engagement.map）。
  *
  * <p>纯 POJO；对外字段以附录 A.17 为准

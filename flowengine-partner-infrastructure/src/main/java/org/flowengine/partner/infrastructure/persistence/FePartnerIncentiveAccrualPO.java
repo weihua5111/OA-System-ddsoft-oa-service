@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_incentive_accrual 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：calc_time 为 varchar(10) 文本列。
+ * calc_time 为 varchar(10) 文本列。
  */
 @Data
 @Accessors(chain = true)

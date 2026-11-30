@@ -6,7 +6,6 @@ import lombok.Data;
 /**
  * OSS对象存储 配置属性
  *
- * @author 陈伟华
  */
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)

@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260402-应用分类服务接口
  * 定义应用分类相关的业务用例
  */
 public interface AppClassifyService {

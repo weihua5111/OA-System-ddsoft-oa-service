@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 通知记录持久化实体（collab_task_notify，B-P3-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_notify")

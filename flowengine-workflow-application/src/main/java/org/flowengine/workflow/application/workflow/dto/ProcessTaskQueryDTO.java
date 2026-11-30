@@ -7,8 +7,6 @@ import java.util.Map;
 /**
  * 流程任务查询DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "流程任务查询参数")
 public class ProcessTaskQueryDTO {

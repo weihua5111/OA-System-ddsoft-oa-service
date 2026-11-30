@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 通知公告（契约 NoticeItem）。按公告日期倒序返回。
  */
 @Data

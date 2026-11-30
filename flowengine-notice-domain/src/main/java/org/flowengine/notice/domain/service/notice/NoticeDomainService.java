@@ -15,7 +15,6 @@ import java.util.Optional;
  * 通知公告领域服务
  * 负责通知公告的业务逻辑处理
  *
- * @author 陈伟华 Team
  */
 @Service
 public class NoticeDomainService {

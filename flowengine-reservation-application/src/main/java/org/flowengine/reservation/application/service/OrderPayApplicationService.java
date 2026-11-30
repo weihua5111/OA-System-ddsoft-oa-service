@@ -15,7 +15,7 @@ import java.util.Set;
 
 /**
  * 支付 / 退费应用服务。
- * 20261007-chenweihua：P5。本期不做三方网关直连，只做「状态机 + 渠道占位 +
+ * P5。本期不做三方网关直连，只做「状态机 + 渠道占位 +
  * 线下收款确认 + 退费规则」：
  * <pre>
  *   支付方向 pay：     pending → success（失败终态 failed）

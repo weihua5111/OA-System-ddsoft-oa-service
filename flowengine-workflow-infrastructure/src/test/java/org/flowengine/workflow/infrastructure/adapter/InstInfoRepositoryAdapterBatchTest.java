@@ -33,8 +33,6 @@ import static org.mockito.Mockito.when;
  * 不得改用 {@code selectList + lambdaQuery} 之类自行拼条件——那正是"顺手优化掉
  * {@code OR del_flag IS NULL}"的入口，改了就会把 del_flag IS NULL 的历史脏数据静默过滤掉。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)

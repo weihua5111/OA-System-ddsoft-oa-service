@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 20261116-chenweihua：ct 生成类定时任务（T0-07：循环任务生成/日报自动预填）
+ * ct 生成类定时任务（T0-07：循环任务生成/日报自动预填）
  *
  * <p>循环生成以 last_gen_date 水位幂等；日报预填以 (author,work_date,task) 判重。
  * 两者均先取事务级咨询锁，多实例不重复生成。

@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 题目 VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "题目VO")

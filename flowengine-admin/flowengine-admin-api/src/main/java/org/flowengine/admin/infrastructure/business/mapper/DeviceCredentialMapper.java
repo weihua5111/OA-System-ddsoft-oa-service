@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Update;
 import org.flowengine.admin.domain.model.business.entity.DeviceCredential;
 
 /**
- * 官方客户端设备凭据 Mapper（20261121-chenweihua）。
+ * 官方客户端设备凭据 Mapper（。
  */
 @Mapper
 public interface DeviceCredentialMapper extends BaseMapper<DeviceCredential> {

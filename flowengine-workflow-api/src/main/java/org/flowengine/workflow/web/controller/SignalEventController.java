@@ -28,7 +28,7 @@ public class SignalEventController {
     @Operation(summary = "发送信号事件（指定执行实例）")
     @PostMapping("/send")
     public R sendSignal(@RequestBody SignalSendDTO dto) {
-        // 20261017-R2B(R2-054)：定向发信号属引擎管理动作，flow:signal:manage 未注册，内联管理员守卫
+        // 定向发信号属引擎管理动作，flow:signal:manage 未注册，内联管理员守卫
         assertSignalAdmin();
         try {
             Map<String, Object> result = signalEventService.sendSignal(
@@ -47,7 +47,7 @@ public class SignalEventController {
     @Operation(summary = "全局广播信号事件")
     @PostMapping("/broadcast")
     public R broadcastSignal(@RequestBody SignalBroadcastDTO dto) {
-        // 20261017-R2B(R2-054)：全局广播信号属引擎管理动作，内联管理员守卫
+        // 全局广播信号属引擎管理动作，内联管理员守卫
         assertSignalAdmin();
         try {
             Map<String, Object> result = signalEventService.sendSignalGlobal(

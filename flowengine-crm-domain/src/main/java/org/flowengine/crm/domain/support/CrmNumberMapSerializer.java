@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * CRM 报表行的 Map 序列化器。
  *
- * <p>20261030-chenweihua：项目全局 Jackson 配置（{@code flowengine-common-json} 的
+ * <p>：项目全局 Jackson 配置（{@code flowengine-common-json} 的
  * {@code JacksonConfig}）把所有 {@code Number} 统一序列化成<b>字符串</b>，
  * 那是存量模块的历史口径。但 CRM 契约要求金额 / 计数是 JSON number ——
  * 前端表格要按金额排序，字符串排序会把 900 排到 1000 前面，

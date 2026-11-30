@@ -43,7 +43,7 @@ public interface ImMailboxMapper extends BaseMapper<ImMailbox> {
     /**
      * 判断某用户是否为该邮件的收件人，<b>不过滤 del_flag</b>。
      * <p>
-     * 20261017-chenweihua：授权判据与可见性状态必须解耦。
+     * 授权判据与可见性状态必须解耦。
      * 「我是不是收件人」是这封邮件的固有事实；「我是否把它从收件箱删了」是用户自己的操作。
      * 若授权走带 del_flag='0' 的 selectByMailId，就会出现：
      * <ul>

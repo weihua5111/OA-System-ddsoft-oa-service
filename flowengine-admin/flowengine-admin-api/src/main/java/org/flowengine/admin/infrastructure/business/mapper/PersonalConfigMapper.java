@@ -7,7 +7,6 @@ import org.flowengine.admin.domain.model.business.entity.PersonalConfigEntity;
 /**
  * 个人设置-系统配置 KV Mapper
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface PersonalConfigMapper extends BaseMapper<PersonalConfigEntity> {

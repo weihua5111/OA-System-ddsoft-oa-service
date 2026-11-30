@@ -12,7 +12,6 @@ import java.util.UUID;
  * 通知公告聚合根
  * 负责管理通知公告的完整生命周期
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

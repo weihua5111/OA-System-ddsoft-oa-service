@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * 培训报名应用服务实现。
- * 20261117-chenweihua：报名门照 enrollment.vue resolveEnroll（L145-169）逐门——仅启用中计划可报名/
+ * 报名门照 enrollment.vue resolveEnroll（L145-169）逐门——仅启用中计划可报名/
  * 课程属计划组合/员工在职（regular/probation）/落计划适用部门/三键 (planId,courseId,userId) 非取消态
  * 防重（「该员工已报名此课程，请勿重复报名」；uk_hr_training_enrollment 部分唯一索引库级兜底，
  * 并发窗口由库级唯一索引拒绝——T2 口径）/名额校验。
@@ -53,7 +53,7 @@ import java.util.List;
  * - 档案培训记录：完成登记（attended→completed）后应沉淀 hr_training_record 档案培训记录，
  *   该表未建（schema 冻结不臆造），此处注释预留——建表后在完成登记分支补档案写入；
  * - 自助取消：cancel 专用端点已落地（本人或 TRN_EDIT 维护权，enrolled→cancelled 释放名额）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrTrainingEnrollmentApplicationService")
 @RequiredArgsConstructor
@@ -217,7 +217,7 @@ public class HrTrainingEnrollmentApplicationServiceImpl implements HrTrainingEnr
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

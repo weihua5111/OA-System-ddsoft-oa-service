@@ -7,7 +7,6 @@ import org.flowengine.admin.domain.model.business.entity.CmsArticle;
 /**
  * CMS 文章 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface CmsArticleMapper extends BaseMapper<CmsArticle> {

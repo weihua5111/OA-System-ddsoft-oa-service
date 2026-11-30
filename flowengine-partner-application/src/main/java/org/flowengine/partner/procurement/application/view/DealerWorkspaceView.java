@@ -8,11 +8,9 @@ import java.util.List;
 
 /**
  * 渠道商工作台投影（契约 06 卷 §6.6，附录 A DealerWorkspaceView）。
- * 20261117-chenweihua：按 partnerId 聚合伙伴域投影（授权/库存/POS/促销/返利/对账）+ 本人待办；
+ * 按 partnerId 聚合伙伴域投影（授权/库存/POS/促销/返利/对账）+ 本人待办；
  * 摘要 + 入口，明细跳转伙伴域既有页面，不重做明细接口；无授权时 authStatus = 未申请。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

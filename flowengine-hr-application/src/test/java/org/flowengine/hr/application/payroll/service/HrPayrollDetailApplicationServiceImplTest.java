@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T6 核算明细只读服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
+ * T6 核算明细只读服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
  * 钉住：receiptTime null→空串互映射（未签收）与已签收格式化 yyyy-MM-dd HH:mm:ss；
  * taxProcess/items JSON 整块原样透传（桥接归 VO 注解，JsonBlockRoundTripTest 已钉出参形状）；
  * listByUserMonth 工资条本人查询投影（T5 端点消费）；runId/userId/receipt 过滤透传与页参收敛。

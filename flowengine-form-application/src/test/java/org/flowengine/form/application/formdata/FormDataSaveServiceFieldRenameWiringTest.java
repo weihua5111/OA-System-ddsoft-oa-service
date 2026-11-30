@@ -25,7 +25,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261013-chenweihua：F5.3 同名字段关联 —— 读路径接线测试。
+ * F5.3 同名字段关联 —— 读路径接线测试。
  *
  * <p><b>守护的不变式</b>：用户删掉「备注」(Fabc) 又新建「备注」(Fxyz)，
  * 若建立关联，新组件必须读到 {@code f_Fabc} 里的历史值。

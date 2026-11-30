@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 配件耗材测试。
- * 20261007-chenweihua：库存扣减只认条件更新的影响行数，
+ * 库存扣减只认条件更新的影响行数，
  * 与时段库存同源——先查后写会让两个维修单领出两倍配件。
  */
 @Tag("dev")

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * BI 大屏指标 / 图表配置。
- * 20261007-chenweihua：P5，对应功能方案 §8.3.34 与表 fe_rsv_bi_metric。
+ * P5，对应功能方案 §8.3.34 与表 fe_rsv_bi_metric。
  * metricKey 由代码侧 metric registry 注册，新增指标只加配置不改表；params 为 jsonb String。
  */
 @Data

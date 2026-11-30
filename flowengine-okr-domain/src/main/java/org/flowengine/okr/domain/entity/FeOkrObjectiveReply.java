@@ -11,7 +11,6 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261107-chenweihua
  * OKR 目标回复（fe_okr_objective_reply）。
  *
  * <p>一条回复同时承载「工作汇报」与「进展状态」：内容、附件、完成情况、相关目标。
@@ -48,7 +47,7 @@ public class FeOkrObjectiveReply implements Serializable {
 
     /**
      * 回复人昵称（展示字段，<b>无对应表列</b>）。
-     * 20261107-chenweihua：与 FeOkrObjective.ownerName 同口径，走 @Translation 命中用户缓存，
+     * 与 FeOkrObjective.ownerName 同口径，走 @Translation 命中用户缓存，
      * 列表全量返回也不会产生 N+1。
      */
     @Translation(type = TransConstant.USER_ID_TO_NICKNAME, mapper = "createBy")

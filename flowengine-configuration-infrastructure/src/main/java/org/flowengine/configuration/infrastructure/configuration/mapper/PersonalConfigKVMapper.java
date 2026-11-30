@@ -12,7 +12,6 @@ import org.apache.ibatis.annotations.Select;
  * B 组 /config/* 业务配置（waga/contract/record/memberChannl/address/appIndex/loginUrl/appUrlSetting）真实落库，
  * 保存失败返回受影响行数，杜绝"假成功"。
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface PersonalConfigKVMapper {
@@ -24,7 +23,7 @@ public interface PersonalConfigKVMapper {
     String selectValue(@Param("configKey") String configKey);
 
     /**
-     * 20261002-整改：批量读取配置值（findConfig 单请求 6 次 KV 查询压缩为 1 次 IN 查询）
+     * 批量读取配置值（findConfig 单请求 6 次 KV 查询压缩为 1 次 IN 查询）
      * 返回 key -> value 映射；命中行只有 config_key/config_value 两列即够
      */
     @Select({"<script>",
@@ -35,7 +34,7 @@ public interface PersonalConfigKVMapper {
     List<java.util.Map<String, String>> selectBatch(@Param("keys") List<String> keys);
 
     /**
-     * 20261002-整改：原子 upsert（PG 部分唯一索引 uk_sys_personal_config_key 兜底并发双插）
+     * 原子 upsert（PG 部分唯一索引 uk_sys_personal_config_key 兜底并发双插）
      * 存在则更新、不存在则插入，单条语句完成，消除先 update 后 insert 的竞态窗口
      */
     @Insert("INSERT INTO sys_personal_config (id, config_key, config_value, description, create_by, create_time, update_by, update_time, del_flag) "

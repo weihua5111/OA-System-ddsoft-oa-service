@@ -27,11 +27,10 @@ import java.math.BigDecimal;
 /**
  * 销售目标通用资源接口（契约 03 卷通用资源 target / 附录 A.34 + §3.5：/partner/target）。
  *
- * <p>20261116-chenweihua：接口形状统一 GET list / GET {id} / POST / PUT / DELETE；
+ * <p>：接口形状统一 GET list / GET {id} / POST / PUT / DELETE；
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。
  * 附加 GET /achievement?partnerId=&period=：达成率（比率 0–1，后端算）。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerSalesTargetController")

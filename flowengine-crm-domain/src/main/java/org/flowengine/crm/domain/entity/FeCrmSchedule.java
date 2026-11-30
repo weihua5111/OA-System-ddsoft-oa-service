@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 日程。
- * 20261026-chenweihua：日程与任务的最大差别是「有确定的起止时间点」，
+ * 日程与任务的最大差别是「有确定的起止时间点」，
  * 因此日历视图按 start_time 定位到某一天，列表的日期区间筛选也落在 start_time 上。
  *
  * <p>本实体是纯 POJO，不带任何 MyBatis 注解；表映射在 infrastructure 侧的 PO + Converter。

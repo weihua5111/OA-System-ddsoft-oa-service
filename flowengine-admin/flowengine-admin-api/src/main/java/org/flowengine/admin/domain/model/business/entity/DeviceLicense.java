@@ -10,8 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 个人设置 - 设备许可配置实体
- * 
- * @author ChenWeihua
+ *
  */
 @Data
 @Accessors(chain = true)

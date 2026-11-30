@@ -47,7 +47,7 @@ import static org.mockito.Mockito.when;
 /**
  * 工作台待办查询测试（Tab 语义与数据范围）。
  *
- * <p>20261007-chenweihua：这组用例锁的是一个已经上线的越权缺陷。
+ * <p>：这组用例锁的是一个已经上线的越权缺陷。
  * 受约人工作台四个 Tab（pending_confirm / pending_service / serving / finished）
  * 原先既没被后端 switch 识别、也没带 relatedUserId，导致四个 Tab 拿到的都是全量订单——
  * 页面上看不出任何异常，却让任何登录用户看到全部单据。这类问题没有异常可抓，

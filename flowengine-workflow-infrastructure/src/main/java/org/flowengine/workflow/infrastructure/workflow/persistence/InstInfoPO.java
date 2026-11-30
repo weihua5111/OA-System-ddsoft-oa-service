@@ -25,7 +25,7 @@ public class InstInfoPO {
     /**
      * 流程名称（fe_wf_inst_info.process_name）。
      * <p>
-     * 20260723-新增：业务上「流程名称」通常用 process_name 列，name 列历史上只是为了兼容
+     * 业务上「流程名称」通常用 process_name 列，name 列历史上只是为了兼容
      * 老接口的"流程标题"用了 process_name 的别名。某些查询/导出/详情页只读 process_name，
      * 老历史数据没写 process_name 时它会显示空——这里新发起流程同步双写两列，旧历史数据
      * 暂不迁移（前端已做兜底）。
@@ -59,7 +59,7 @@ public class InstInfoPO {
     /**
      * 紧急程度中文名（fe_wf_inst_info.urgency_name）。
      *
-     * <p>20261016-chenweihua：此列在库里一直存在且历史数据有值，但 PO 从未映射它，
+     * <p>：此列在库里一直存在且历史数据有值，但 PO 从未映射它，
      * 详情页只能拿 {@code urgency} 编码在代码里现推（{@code resolveUrgencyName}），
      * 而那个 switch 在全仓有 5 份、口径还不一致。映射上来后，详情页直接读这一列，
      * 只有列为空时才回退推导。</p>

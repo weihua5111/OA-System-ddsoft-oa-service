@@ -49,7 +49,7 @@ public class FeRsvOrderPayRepositoryImpl implements FeRsvOrderPayRepository {
 
     /**
      * 状态推进。
-     * 20261009-chenweihua：原先走 XML（规范 §5.7 要求零 XML），改用条件构造器表达同一语义：
+     * 原先走 XML（规范 §5.7 要求零 XML），改用条件构造器表达同一语义：
      * <ul>
      *   <li>{@code expectStatus} 谓词原样保留——没有它就会出现并发回退与重复回调；</li>
      *   <li>原 SQL 的 {@code paid_time = CASE WHEN next='success' THEN COALESCE(#{timePoint}, now()) ELSE paid_time END}

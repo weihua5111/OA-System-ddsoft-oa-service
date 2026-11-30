@@ -11,8 +11,6 @@ import org.springframework.stereotype.Component;
  * <p>
  * 应用启动时从数据库加载敏感词库
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Slf4j
 @Component

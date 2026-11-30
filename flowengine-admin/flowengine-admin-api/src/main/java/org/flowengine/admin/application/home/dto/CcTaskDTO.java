@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 抄送我的任务DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "抄送我的任务DTO")

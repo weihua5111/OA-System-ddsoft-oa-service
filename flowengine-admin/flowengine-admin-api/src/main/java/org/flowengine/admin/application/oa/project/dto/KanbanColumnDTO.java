@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 看板列DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class KanbanColumnDTO implements Serializable {

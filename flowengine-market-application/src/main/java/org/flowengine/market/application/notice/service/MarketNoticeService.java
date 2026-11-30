@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 市场公告服务接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface MarketNoticeService {
 

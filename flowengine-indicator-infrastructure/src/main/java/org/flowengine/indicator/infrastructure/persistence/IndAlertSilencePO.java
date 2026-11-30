@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 静默窗口持久化对象（ind_alert_silence）。
  */
 @Data

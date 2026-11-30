@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 服务范围地理围栏与资产测试。
- * 20261007-chenweihua：距离算法按纬度做东西向修正，
+ * 距离算法按纬度做东西向修正，
  * 不修正会让高纬度地区距离偏大近一倍、围栏整体外扩，而现象只是「边界不准」。
  */
 @Tag("dev")

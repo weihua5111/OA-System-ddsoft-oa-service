@@ -36,8 +36,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * });
  * </pre>
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "flowengine.isolation.retry", name = "enabled", havingValue = "true", matchIfMissing = true)

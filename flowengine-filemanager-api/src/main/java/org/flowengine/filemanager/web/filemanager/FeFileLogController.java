@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260428-文件日志 Controller (FE端)
+ * Controller (FE端)
  * 提供文件下载日志记录、文库搜索、树形目录等接口
  */
 @Slf4j
@@ -34,7 +34,6 @@ public class FeFileLogController {
     }
 
     /**
-     * 20260428-记录文件下载日志并返回下载URL
      * POST /fe/file/log/download
      *
      * @param fileId 文件ID（必填）
@@ -78,7 +77,6 @@ public class FeFileLogController {
     }
 
     /**
-     * 20260428-文库内搜索文件
      * GET /fe/file/library/search
      *
      * @param libraryId 文库ID（必填）
@@ -114,7 +112,6 @@ public class FeFileLogController {
     }
 
     /**
-     * 20260428-获取树形目录
      * POST /fe/file/tree
      *
      * @param parentId 父目录ID（可选，null表示获取整棵树）
@@ -148,7 +145,6 @@ public class FeFileLogController {
     }
 
     /**
-     * 20260428-获取客户端真实IP
      */
     private String getClientIp(HttpServletRequest request) {
         String ip = request.getHeader("X-Forwarded-For");

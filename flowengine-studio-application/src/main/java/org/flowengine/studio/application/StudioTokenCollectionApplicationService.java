@@ -20,14 +20,13 @@ import java.util.List;
  * 变量类型的演进比后端发布频繁得多，后端一旦开始校验结构，
  * 每次前端新增一种变量类型都会变成一次后端改版。
  *
- * @author chenweihua
  */
 @RequiredArgsConstructor
 @Service
 public class StudioTokenCollectionApplicationService {
 
     private final StudioTokenCollectionRepository studioTokenCollectionRepository;
-    /** 20261001-audit（G4-4）：变量集合归属校验统一入口 */
+    /** 变量集合归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
 
     /** 集合名称长度上限，与建表语句的 VARCHAR(200) 对齐 */
@@ -73,11 +72,11 @@ public class StudioTokenCollectionApplicationService {
     /**
      * 更新变量集合（含 tokens）
      * <p>
-     * 20260916-chenweihua: 只读集合一律拒绝更新。
+     * 只读集合一律拒绝更新。
      * isReadonly 的语义是「内置集合」，其取值由代码维护，
      * 若允许前端改写，下次前端升级时会与内置定义冲突，且用户改过的值会被静默覆盖。
      * <p>
-     * 20260919-chenweihua: 文档 07 §4.5 规定内置集合「可改值不可删」。
+     * 文档 07 §4.5 规定内置集合「可改值不可删」。
      * 因此只读集合允许改 modes / tokens 字面量，仍禁止改名与改只读标记。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -89,7 +88,7 @@ public class StudioTokenCollectionApplicationService {
         if (exist == null) {
             throw new ServiceException("变量集合不存在或已被删除");
         }
-        // 20261001-audit（G4-4）：更新前校验集合归属
+        // 更新前校验集合归属
         studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         boolean readonly = "1".equals(exist.getIsReadonly());
         if (readonly) {
@@ -113,7 +112,6 @@ public class StudioTokenCollectionApplicationService {
 
     /**
      * 批量删除变量集合。内置只读集合拒绝删除（文档 07 §4.5）。
-     * 20260919-chenweihua
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
@@ -125,7 +123,7 @@ public class StudioTokenCollectionApplicationService {
             if (exist == null) {
                 continue;
             }
-            // 20261001-audit（G4-4）：删除前校验集合归属
+            // 删除前校验集合归属
             studioAccessGuard.assertProjectAccessible(exist.getProjectId());
             if ("1".equals(exist.getIsReadonly())) {
                 throw new ServiceException("内置变量集合不能删除");

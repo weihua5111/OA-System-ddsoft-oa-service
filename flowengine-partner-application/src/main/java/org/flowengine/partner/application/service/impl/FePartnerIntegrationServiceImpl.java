@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter;
 /**
  * 外部集成应用服务实现（契约 05 卷 §5.9 专项族 integration / 附录 A.100.19，真源 demo/integration.ts）。
  *
- * <p>20261116-chenweihua：只注入 Repository 端口（00 卷分层铁律）。仅 list+sync（无 retryLog/toggleIntegration）。
+ * <p>：只注入 Repository 端口（00 卷分层铁律）。仅 list+sync（无 retryLog/toggleIntegration）。
  * status 输出经 PartnerIntegrationCalc.judgeStatus 派生（list 逐行重算；种子 nominal 列仅留痕）。
  * sync 守卫：不存在「集成接口不存在」（demo 静默 return，后端加守卫）、已暂停「{name} 已暂停，请先开启后再同步」；
  * 否则 syncCount += SYNC_BATCH(32)、lastSyncAt 当前时间（yyyy-MM-dd HH:mm），返回「{name} 同步完成：32 条成功」。

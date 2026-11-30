@@ -24,7 +24,6 @@ import java.util.*;
  * - 部门统计（按部门统计）
  * - 发起人统计
  *
- * @author flowengine
  */
 @Slf4j
 @RestController
@@ -35,7 +34,7 @@ public class WorkflowStatisticsController {
 
     private final ProcessInstanceStatisticsApplicationService statisticsService;
     private final ProcessInstanceApplicationService processInstanceService;
-    // 20261015-P1-7a：原先本类还注入了 InstInfoMapper，自行调 countGroupBy* 取报表行。
+    // 原先本类还注入了 InstInfoMapper，自行调 countGroupBy* 取报表行。
     // 这三组报表已下沉到 ProcessInstanceStatisticsApplicationService（数据访问走 InstInfoRepository 端口），
     // 本层只做响应包装与异常兜底。
 

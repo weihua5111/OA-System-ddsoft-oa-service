@@ -6,7 +6,7 @@ import org.flowengine.okr.infrastructure.persistence.OkrDeptScopePO;
 /**
  * 部门树只读 Mapper（数据权限用）。
  *
- * <p>20261010-chenweihua：只 SELECT，OKR 不写 sys_dept 任何一个字段。
+ * <p>：只 SELECT，OKR 不写 sys_dept 任何一个字段。
  * 部门是系统级主数据，业务模块改它属于越权，这里连更新方法都不声明，
  * 从 API 层面杜绝误写。
  *

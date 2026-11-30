@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 /**
  * 可退回步骤VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "可退回步骤VO")
 public record BackableStepVO(

@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 平台详情 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaPlatformDetailMapper extends BaseMapper<OaPlatformDetailPO> {

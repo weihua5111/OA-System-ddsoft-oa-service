@@ -26,7 +26,7 @@ import java.util.List;
 
 /**
  * 激励交易流水应用服务实现（契约 04 卷专项族 incentive / 附录 A.50，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；txnType 收 sell_in/sell_out/invoice 三值
+ * 只注入 Repository 端口；txnType 收 sell_in/sell_out/invoice 三值
  * （invoice 不参与计提引擎取数）；必填口径按 DDL NN 列（partnerId/txnType/period/product/sourceDoc/txnDate）；
  * txnDate 服务层先校验 yyyy-MM-dd（与 Converter 同文案）；修改部分更新 + version 乐观锁。
  */

@@ -15,8 +15,6 @@ import java.util.List;
 /**
  * 步骤操作配置Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface StepOperationConfigMapper extends BaseMapper<StepOperationConfigPO> {

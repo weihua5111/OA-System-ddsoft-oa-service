@@ -49,7 +49,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T5 PerfEffectService 联动钉死（前端 talent-effects.ts confirmPerf/
+ * T5 PerfEffectService 联动钉死（前端 talent-effects.ts confirmPerf/
  * perfCoefficientOf + calibration.vue 同语义）：confirmed 幂等短路、calibrated 门、等级限方案集、
  * 系数表、连续优秀调薪建议（定薪真源基数排除绩效建议/幂等键/无基数不臆造/掩码）、处分提示、
  * 校准批量落位 + 分布对照警示不阻断 + 终态冻结 + 同等级幂等跳过。

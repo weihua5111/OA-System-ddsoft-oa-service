@@ -33,7 +33,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261115-chenweihua
  * 指标域写应用服务（B4：新建/更新/删除/启停/提示语/目标/口径/关系，8 端点）。
  * 只注入 Repository 端口（规范 §5.4）；校验手写 if＋ServiceException（禁 @Valid）；
  * 事务只放应用层 public 写方法；每个写操作事务内审计留痕＋写后缓存失效（任务书 §7.1/§7.4）。

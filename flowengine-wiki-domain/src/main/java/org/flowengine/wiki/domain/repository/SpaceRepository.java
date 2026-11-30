@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 空间仓储端口。
- * 20261127-chenweihua：领域层只声明能力，持久化细节在 infrastructure 实现；
+ * 领域层只声明能力，持久化细节在 infrastructure 实现；
  * 所有查询自动排除 del_flag='1'，调用方不需要也不允许自己拼删除条件。
  */
 public interface SpaceRepository {

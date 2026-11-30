@@ -10,7 +10,7 @@ import java.io.Serializable;
 
 /**
  * 认证门禁总表行（契约 05 卷 §5.5 闸门后端判定，training.ts GateRow 逐字 12 字段）。
- * 20261116-chenweihua：行以生态认证为键（每证一行）；requiredDone/requiredTotal 必修有效结业门数；
+ * 行以生态认证为键（每证一行）；requiredDone/requiredTotal 必修有效结业门数；
  * gold/compliance 闸门判定由后端算好返回，前端只展示；complianceRequired 是否触发合规门禁。
  */
 @Data

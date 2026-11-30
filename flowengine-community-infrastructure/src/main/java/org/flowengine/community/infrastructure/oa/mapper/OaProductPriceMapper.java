@@ -7,8 +7,6 @@ import org.flowengine.community.infrastructure.oa.persistence.OaProductPricePO;
 /**
  * OA商品价格Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaProductPriceMapper extends BaseMapper<OaProductPricePO> {

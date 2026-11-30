@@ -22,8 +22,6 @@ import java.util.Map;
  * - 支持延迟消息、定时消息
  * - 提供消息追踪能力
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @Component

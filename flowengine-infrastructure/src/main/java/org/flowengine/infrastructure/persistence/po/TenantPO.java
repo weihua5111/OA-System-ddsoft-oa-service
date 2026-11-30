@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 /**
  * 租户持久化对象（读模型专用）
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 public class TenantPO {
 

@@ -19,7 +19,7 @@ public interface INewtabPageSettingsService extends IService<NewtabPageSettings>
     NewtabPageSettingsVo getMatched();
 
     /**
-     * 保存或更新当前用户的个人页面设置（20261020-chenweihua 新增）。
+     * 保存或更新当前用户的个人页面设置（ 新增）。
      *
      * 背景：页面设置原本只有「管理员维护的全局配置」一条路，create/update 带管理员门禁，
      * get-matched 取的是 is_default 最大的一行（全局默认），普通用户在桌面端改页面设置

@@ -28,8 +28,7 @@ import java.util.stream.Collectors;
  * - 不混淆系统内部细节
  * - 记录完整异常堆栈
  *
- * @author ChenWeihua
- * @note 20260402-新增：统一异常处理
+ * ：统一异常处理
  */
 @Slf4j
 @RestControllerAdvice(basePackages = "org.flowengine.infrastructure")

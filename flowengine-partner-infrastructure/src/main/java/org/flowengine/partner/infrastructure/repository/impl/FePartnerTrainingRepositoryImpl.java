@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 培训记录快照仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：排序字段 date 映射 training_date 列；owner/dept 范围由应用服务收敛后传入。
+ * 排序字段 date 映射 training_date 列；owner/dept 范围由应用服务收敛后传入。
  */
 @RequiredArgsConstructor
 @Repository

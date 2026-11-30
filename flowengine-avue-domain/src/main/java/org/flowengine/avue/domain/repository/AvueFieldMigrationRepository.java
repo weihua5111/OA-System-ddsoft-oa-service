@@ -5,7 +5,7 @@ import org.flowengine.avue.domain.model.entity.AvueFieldMigration;
 import java.util.List;
 
 /**
- * 20261003-chenweihua：G1 迁移执行记录仓储
+ * G1 迁移执行记录仓储
  */
 public interface AvueFieldMigrationRepository {
 

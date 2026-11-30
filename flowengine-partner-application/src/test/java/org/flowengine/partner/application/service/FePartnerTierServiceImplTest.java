@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261116-chenweihua：伙伴 Kraljic 分层应用服务的契约口径测试（契约 01 卷资源 partnerTier）。
+ * 伙伴 Kraljic 分层应用服务的契约口径测试（契约 01 卷资源 partnerTier）。
  *
  * <p>钉住的关键规则：quadrant 缺省按采购额/风险分判定（demo quadrantOf）、
  * quadrant 触发 7 政策字段重算（显式政策字段被覆盖）、update 动作 reason 必填落 remark、

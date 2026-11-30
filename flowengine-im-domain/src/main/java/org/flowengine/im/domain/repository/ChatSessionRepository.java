@@ -9,7 +9,6 @@ import java.util.Optional;
 /**
  * IM 聊天会话仓储接口
  *
- * @author ChenWeihua
  */
 public interface ChatSessionRepository {
 

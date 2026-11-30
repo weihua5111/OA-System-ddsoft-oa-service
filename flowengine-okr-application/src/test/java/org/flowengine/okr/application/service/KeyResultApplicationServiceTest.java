@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verify;
 
 /**
  * 关键结果服务测试。
- * 20261010-chenweihua：覆盖方案 §4 M3 的 9 项里最关键的三条：
+ * 覆盖方案 §4 M3 的 9 项里最关键的三条：
  * ① <b>基线必填</b>（方案 §4 M4）——不填基线则任何进步都算达成，评分失去意义；
  * ② <b>4 种指标类型的方向默认值</b>——decrease 型不显式声明方向会算出反的进度；
  * ③ <b>进度由三值推算，不接受外部直接赋值</b>——这是「任务完成 ≠ KR 达成」红线的守卫点。
@@ -46,7 +46,7 @@ class KeyResultApplicationServiceTest {
     private StubCycleRepository cycleRepository;
     private OkrTestChangeRecorder changeTrace;
     /**
-     * 计划层的桩：KR 删除要级联清理计划与任务关联（20261110-chenweihua 审计 B3），
+     * 计划层的桩：KR 删除要级联清理计划与任务关联（ 审计 B3），
      * 这里只关心「有没有调 removeByKr」，计划层自身行为由 PlanApplicationServiceTest 覆盖。
      */
     private PlanApplicationService planService;
@@ -55,7 +55,7 @@ class KeyResultApplicationServiceTest {
     /**
      * 新建 KR 有一道「仅目标负责人或参与人」的闸门，它读的是 {@code LoginHelper}。
      *
-     * <p>20261110-chenweihua：单测没有 SaToken 上下文，取到的登录人是 null，
+     * <p>：单测没有 SaToken 上下文，取到的登录人是 null，
      * 于是本类所有走 {@code create()} 的用例都在闸门处被拒，报的是「未获取到登录用户」
      * 而不是各条用例本来要验证的那条规则（归档只读、留痕字段、进度推算…全被同一条挡住）。
      * 这里把登录人固定成 1 号目标的负责人 100，让每条用例回到自己的命题上；
@@ -77,7 +77,7 @@ class KeyResultApplicationServiceTest {
         objectiveRepository.insert(newObjective(1L));
         cycleRepository.insert(newCycle(1L, "active"));
         changeTrace = new OkrTestChangeRecorder();
-        // 20261010-chenweihua：本类测的是 KR 写路径（进度三值推算、任务完成≠KR 达成），
+        // 本类测的是 KR 写路径（进度三值推算、任务完成≠KR 达成），
         // 数据权限不该干扰它们，故注入 ALL 档位的 Resolver——相当于「有全公司权限的人」。
         // 数据权限自身的接线由 KeyResultDataScopeTest 单独覆盖。
         // 最后一个参数是计划层服务：createWithPlans 走真实现（见 PlanApplicationServiceTest），
@@ -249,7 +249,7 @@ class KeyResultApplicationServiceTest {
     /**
      * 归档只读收口（方案 §4 M1「归档后全周期只读」）。
      *
-     * <p>20261010-chenweihua：这组用例是<b>补漏</b>来的。原先归档守卫只写在
+     * <p>：这组用例是<b>补漏</b>来的。原先归档守卫只写在
      * CycleApplicationService（周期自身）与 ObjectiveApplicationService（目标）上，
      * 而 KR 的 create/update/remove/calcAndFillProgress 四个写方法一个守卫都没有 ——
      * 归档周期下的 KR 可以被随意改标题、改目标值，甚至再补一次打卡把进度改掉，
@@ -402,7 +402,7 @@ class KeyResultApplicationServiceTest {
     /**
      * 新建闸门「仅目标负责人或参与人可新建 KR」的专门覆盖。
      *
-     * <p>20261110-chenweihua：这道闸门在 ef0cf8ec 落进主流程时没有配套用例，
+     * <p>：这道闸门在 ef0cf8ec 落进主流程时没有配套用例，
      * 结果是本类所有 create() 用例先在闸门处被拦、报的却是登录人问题（见 {@code loginHelper} 注释）。
      * 「负责人放行」这条由各用例默认登录人（100 = 1 号目标负责人）已经覆盖，这里补齐另外三面。
      */
@@ -445,7 +445,7 @@ class KeyResultApplicationServiceTest {
     /**
      * 按更新入参契约拼一份「表单」实体。
      *
-     * <p>20261106-chenweihua：不能直接改仓储取出的实例——替身仓储返回同一个对象，
+     * <p>：不能直接改仓储取出的实例——替身仓储返回同一个对象，
      * 改它等于把「改动前」一起改了，留痕 diff 永远为空，测试会假绿。
      */
     private FeOkrKeyResult formOf(Long id) {

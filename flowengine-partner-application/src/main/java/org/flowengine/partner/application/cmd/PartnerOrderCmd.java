@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 采购订单建单入参（契约 02 卷 §2.3，附录 A.100.3）。
  *
- * <p>20261115-chenweihua：兼容两种形状 —— 契约 {@code items:[{sku,name,qty,price}]} 数组 + promiseDate，
+ * <p>：兼容两种形状 —— 契约 {@code items:[{sku,name,qty,price}]} 数组 + promiseDate，
  * 与前端 demo createOrder 的单条 {@code product/sku/qty/unitPrice/promisedDate}（未传 items 时按单条建一行）。
  * poNo/status/orderDate/totalAmount/deliveryAddress/changeCount 为系统维护字段，不接受客户端入参。
  */

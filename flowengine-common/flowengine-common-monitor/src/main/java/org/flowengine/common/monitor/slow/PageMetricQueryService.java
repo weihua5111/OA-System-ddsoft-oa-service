@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 页面耗时查询服务（20261118-chenweihua）。
+ * 页面耗时查询服务（。
  *
  * <p>同样走 JdbcTemplate 直查：监控表读取不能经过 MyBatis 插件链，
  * 否则"打开看板的请求"会被自己再采集一次。

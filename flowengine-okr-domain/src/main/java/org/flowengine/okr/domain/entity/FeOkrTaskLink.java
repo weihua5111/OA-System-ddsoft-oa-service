@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 任务关联（KR ↔ 任务多对多）。
- * 20261010-chenweihua：方案 §1.3 方案 C —— 自建关联表，任务域零侵入。
+ * 方案 §1.3 方案 C —— 自建关联表，任务域零侵入。
  *
  * <p><b>task_id 用 Long(bigint)</b> 对齐 collab_task.id。不用 collab_task_relation：
  * 其 external_no 是 varchar，承载不了雪花 bigint，且那是任务域所有的表，
@@ -64,7 +64,7 @@ public class FeOkrTaskLink implements Serializable {
 
     /**
      * 任务标题（<b>仅内存</b>，不落库）。
-     * 20261010-chenweihua：用于日志与失败定位。刻意不映射到数据库列——
+     * 用于日志与失败定位。刻意不映射到数据库列——
      * 任务标题归任务域所有，在 OKR 侧存一份副本会在任务改名后不一致，
      * 与「OKR 对任务只读」的边界冲突。需要时经 OkrTaskGateway 实时取。
      */

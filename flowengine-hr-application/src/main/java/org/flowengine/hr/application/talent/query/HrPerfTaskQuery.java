@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 绩效任务列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：items JSON 整块列与得分/okrRef 列不作过滤；grade 空串=未评不作过滤；
+ * items JSON 整块列与得分/okrRef 列不作过滤；grade 空串=未评不作过滤；
  * 本人自助查看强制本人由 T4 接口层裁决。
  */
 @Data

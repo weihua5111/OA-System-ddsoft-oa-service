@@ -22,13 +22,12 @@ import java.util.Map;
 /**
  * 问题管理（栏目管理 / 分类管理）控制器
  * <p>
- * 20261104-chenweihua：新增，供问题管理页面栏目、分类的读写，数据来自知识库表
+ * 新增，供问题管理页面栏目、分类的读写，数据来自知识库表
  * knowledge_column / knowledge_class / knowledge_column_user / knowledge_class_user。
  * 与 ApplicationSettingController 中已有的 getListColumn、getListClass（读 info_column、
  * fe_cms_category，个人设置-应用分类在用）完全独立，互不影响。
  * 统一只校验登录态，不校验权限码（权限码库中不存在，加 @SaCheckPermission 会 403）。
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("questionKnowledgeController")
@@ -39,7 +38,7 @@ public class QuestionKnowledgeController {
     private final QuestionKnowledgeService questionKnowledgeService;
 
     /**
-     * 20261104-chenweihua：新增，栏目列表
+     * 新增，栏目列表
      * 元素键：id（数值）、moduleId（字符串）、name、sort、managerAuth、userList
      * userList 元素键：userId、userName、type（1可发布 2可查看 3管理人员 4审批人员）、user{id,name}
      */
@@ -51,7 +50,7 @@ public class QuestionKnowledgeController {
     }
 
     /**
-     * 20261104-chenweihua：新增，保存栏目（id 为空新增）；users 非 null 时整体覆盖栏目人权限
+     * 新增，保存栏目（id 为空新增）；users 非 null 时整体覆盖栏目人权限
      */
     @SaCheckLogin
     @PostMapping("/admin/questions/saveColumn")
@@ -70,7 +69,7 @@ public class QuestionKnowledgeController {
     }
 
     /**
-     * 20261104-chenweihua：新增，软删除栏目及其人权限
+     * 新增，软删除栏目及其人权限
      */
     @SaCheckLogin
     @GetMapping("/admin/questions/delColumn")
@@ -85,7 +84,7 @@ public class QuestionKnowledgeController {
     }
 
     /**
-     * 20261104-chenweihua：新增，分类列表
+     * 新增，分类列表
      * 元素键：id（数值）、columnId（数值，可为 null）、columnName、moduleId（字符串）、name、sort、
      * managerAuth、userList（结构同栏目）
      */
@@ -97,7 +96,7 @@ public class QuestionKnowledgeController {
     }
 
     /**
-     * 20261104-chenweihua：新增，保存分类（id 为空新增）；users 非 null 时整体覆盖分类人权限
+     * 新增，保存分类（id 为空新增）；users 非 null 时整体覆盖分类人权限
      * 所属栏目（columnId）与所属模块（moduleId）均非必填，只校验名称
      */
     @SaCheckLogin
@@ -117,7 +116,7 @@ public class QuestionKnowledgeController {
     }
 
     /**
-     * 20261104-chenweihua：新增，软删除分类及其人权限
+     * 新增，软删除分类及其人权限
      */
     @SaCheckLogin
     @GetMapping("/admin/questions/delClass")

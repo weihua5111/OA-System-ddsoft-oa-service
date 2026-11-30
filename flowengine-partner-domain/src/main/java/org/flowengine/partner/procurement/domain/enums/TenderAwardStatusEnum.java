@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 定标与公示状态（契约 06 卷 §6.2，字典 tender_award_status）。
- * 20261117-chenweihua：真源 demo/procurement.ts awardStatusLabel。
+ * 真源 demo/procurement.ts awardStatusLabel。
  * approving→approved→notified→publicity→archived；objected 异议处理旁路。
  */
 @Getter

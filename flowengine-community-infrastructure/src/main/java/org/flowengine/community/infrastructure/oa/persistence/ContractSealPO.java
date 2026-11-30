@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 合同用印登记 PO（新表 fe_oa_contract_seal，一期新建）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("fe_oa_contract_seal")

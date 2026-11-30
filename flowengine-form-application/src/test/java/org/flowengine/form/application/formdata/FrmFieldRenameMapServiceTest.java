@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261013-chenweihua: 字段关联映射测试（批次 B5 / F5.3 F5.4）
+ * 字段关联映射测试（批次 B5 / F5.3 F5.4）
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *

@@ -12,7 +12,6 @@ import java.math.BigDecimal;
  * <p>prevId 非空即「不合格重新送检」：仅不合格记录可复送、须同一伙伴，round 自动 +1。
  * category 缺省 material；校验失败逐条 join「；」前缀「送检被拦截：」。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerSampleSubmitCmd implements Serializable {

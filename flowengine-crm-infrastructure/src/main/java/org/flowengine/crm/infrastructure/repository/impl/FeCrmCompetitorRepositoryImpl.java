@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 竞争对手仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导。

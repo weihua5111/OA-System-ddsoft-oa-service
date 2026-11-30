@@ -28,7 +28,6 @@ import org.springframework.web.bind.annotation.RestController;
  * list 直接返回 TableDataInfo（顶层 rows）。工作流流转（recWf）由前端 PUT 改 status。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerReconciliationController")

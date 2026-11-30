@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 积分账户 VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "积分账户VO")

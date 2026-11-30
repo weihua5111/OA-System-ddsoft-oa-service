@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 按月份分组的聚合结果。
- * 20261026-chenweihua：月份在取数层就折成 yyyy-MM ——
+ * 月份在取数层就折成 yyyy-MM ——
  * 按日期分组会一天一行，一年三百多行既撑爆分组上限，前端还要再折一次月。
  */
 @Data
@@ -25,7 +25,7 @@ public class CrmMonthStat implements Serializable {
 
     /**
      * 该月预计成交的商机数。
-     * 20261027-chenweihua：销售预测分析页要「时间 / 商机数量 / 预计销售金额 / 概率金额」四列，
+     * 销售预测分析页要「时间 / 商机数量 / 预计销售金额 / 概率金额」四列，
      * 少了数量这一列就只能看金额分布，看不出「金额高是因为单价高还是因为单子多」。
      */
     private Long count;

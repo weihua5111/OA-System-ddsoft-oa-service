@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * 邮件群发应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>状态只有审核动作能推进</b>：新增与修改都不接受前端把状态改成「已发送 / 待发送」，
@@ -36,7 +36,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmEmailTaskApplicationService")
@@ -47,7 +47,7 @@ public class EmailTaskApplicationService {
 
     /**
      * 邮件模板仓储（BP-07）。
-     * 20261102-chenweihua：群发任务要记下用的是哪个邮件模板，
+     * 群发任务要记下用的是哪个邮件模板，
      * 这里用它校验模板真实存在（只注入 Repository 端口，规范 R4）。
      */
     private final FeCrmEmailTemplateRepository emailTemplateRepository;
@@ -63,7 +63,7 @@ public class EmailTaskApplicationService {
 
     /**
      * 分页查邮件群发。
-     * 20261106-chenweihua（审计 C-2）：群发记录的归属列是 creator_id，口径写进这个已有列；
+     * C-2）：群发记录的归属列是 creator_id，口径写进这个已有列；
      * 审核页签（带 auditStatus）豁免，理由同短信群发 —— 审核人看的是别人提交的队列。
      */
     public PageResult<FeCrmEmailTask> page(int pageNum, int pageSize, EmailTaskQuery query) {
@@ -83,7 +83,7 @@ public class EmailTaskApplicationService {
 
     /**
      * 新建邮件群发。
-     * 20261026-chenweihua：任务编号由服务端按雪花 id 生成而不是让前端传 ——
+     * 任务编号由服务端按雪花 id 生成而不是让前端传 ——
      * 前端传的编号会被并发提交撞号，撞号后没法判断是哪条任务。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -125,7 +125,7 @@ public class EmailTaskApplicationService {
 
     /**
      * 修改邮件群发。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      *
      * <p>状态与审核结论不在这里改：它们只由审核动作推进。
@@ -174,7 +174,7 @@ public class EmailTaskApplicationService {
     /**
      * 提交邮件群发审核。
      *
-     * <p>20261026-chenweihua：提交是审核的前置动作 —— 原型里「未提交」和「待审核」是两个状态，
+     * <p>：提交是审核的前置动作 —— 原型里「未提交」和「待审核」是两个状态，
      * 少了这一步，发起人可以直接把任务丢进审核队列，审核人就分不清是「刚提交」还是「顶来的」。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -192,7 +192,7 @@ public class EmailTaskApplicationService {
     /**
      * 撤销邮件群发。
      *
-     * <p>20261026-chenweihua：待审核 / 待发送的任务在真正发出去之前都能撤 ——
+     * <p>：待审核 / 待发送的任务在真正发出去之前都能撤 ——
      * 一旦发出去就撤不回来了，客户已经收到内容。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -213,7 +213,7 @@ public class EmailTaskApplicationService {
     }
     /**
      * 审核邮件群发（契约 §4.5 POST /crm/email-task/{id}/audit）。
-     * 20261026-chenweihua：只有「待审核」的任务能审 —— 已发送或已驳回的任务再审一次没有业务意义；
+     * 只有「待审核」的任务能审 —— 已发送或已驳回的任务再审一次没有业务意义；
      * 驳回必须写原因，否则发起人收到一个「未通过」却不知道要改什么。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -245,7 +245,7 @@ public class EmailTaskApplicationService {
     /**
      * 发送邮件群发（BP-07）。
      *
-     * <p>20261102-chenweihua：此前 {@code MassSendStatusEnum.SENT} 全工程没有写入点，
+     * <p>：此前 {@code MassSendStatusEnum.SENT} 全工程没有写入点，
      * 也没有 /send 端点 ⇒ 审核通过后任务永远停在「待发送」，
      * 原型的「已发送 / 发送时间 / 到达数量」三列永远空着。
      *
@@ -273,7 +273,7 @@ public class EmailTaskApplicationService {
     /**
      * 邮件模板校验：模板必须存在。
      *
-     * <p>20261102-chenweihua：不校验的话前端传一个不存在的模板 id 也能存下来，
+     * <p>：不校验的话前端传一个不存在的模板 id 也能存下来，
      * 详情页的「邮件模板」那一行就会指向一条查不到的记录。
      *
      * @param templateId 模板 id，可为 null（不引用模板）
@@ -326,7 +326,7 @@ public class EmailTaskApplicationService {
 
     /**
      * 新增时的状态取值校验。
-     * 20261026-chenweihua：只放行「未提交」与「待审核」两档 ——
+     * 只放行「未提交」与「待审核」两档 ——
      * 「待发送 / 已发送 / 未通过」都是服务端推进出来的中间态或终态，
      * 让前端在新增时就能写进去，等于给了一条绕过审核直接造出已发送记录的路径。
      */
@@ -396,7 +396,7 @@ public class EmailTaskApplicationService {
     /**
      * 状态是否允许编辑。
      *
-     * <p>20261026-chenweihua：待审核、待发送、已发送的任务一律不可编辑 ——
+     * <p>：待审核、待发送、已发送的任务一律不可编辑 ——
      * 审核人正在看的内容被发起人改掉，审核结论就失去意义；已发送的内容更不能改。
      */
     private void requireEditable(FeCrmEmailTask task) {
@@ -412,7 +412,7 @@ public class EmailTaskApplicationService {
     /**
      * 状态是否允许删除。
      *
-     * <p>20261026-chenweihua：待审核与待发送不能删 —— 这两个状态的任务还可能被审核或发送，
+     * <p>：待审核与待发送不能删 —— 这两个状态的任务还可能被审核或发送，
      * 删了就等于把在途的动作悄悄掐掉；已发送反而可以删（内容已经发出去了，留着只是历史）。
      */
     private void requireRemovable(FeCrmEmailTask task) {

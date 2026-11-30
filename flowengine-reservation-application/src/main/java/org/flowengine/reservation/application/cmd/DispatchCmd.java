@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 
 /**
  * 人工派单入参。
- * 20261007-chenweihua：P3-7。resourceId 与 toUserId 二选一，前者是「派给哪个资源」，
+ * 7。resourceId 与 toUserId 二选一，前者是「派给哪个资源」，
  * 后者是「派给哪个人」——资源可能是一个人（医生）、也可能是一间会议室，
  * 而会议室没有 userId，所以两者都要能表达，由应用层归一成同一个受约人。
  *

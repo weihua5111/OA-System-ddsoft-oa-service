@@ -8,8 +8,6 @@ package org.flowengine.community.domain.service.oa;
  * Application 层通过此接口使用缓存功能，不直接依赖 Infrastructure。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaCacheService {
 

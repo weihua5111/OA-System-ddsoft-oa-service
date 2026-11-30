@@ -18,7 +18,6 @@ import java.util.List;
 /**
  * 招聘信息服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

@@ -8,7 +8,7 @@ import java.util.Collection;
 
 /**
  * 持续监控告警仓储端口（契约 05 卷 §5.7 专项族 audit）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 告警系统/KYB 派生，契约无 create 端点 ⇒ 端口不含 insert。读面补充按 partnerId/status/level/source 过滤。
  */
 public interface FePartnerMonitorAlertRepository {

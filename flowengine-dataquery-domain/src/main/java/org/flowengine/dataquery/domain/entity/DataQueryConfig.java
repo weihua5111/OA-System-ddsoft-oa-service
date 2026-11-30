@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 数据查询系统配置（表 fe_data_query）。
  *
- * <p>20261116-chenweihua：纯 POJO，不带任何 MyBatis / Jackson 注解 —— 表映射在
+ * <p>：纯 POJO，不带任何 MyBatis / Jackson 注解 —— 表映射在
  * infrastructure 的 PO，对外形状在 application 的 VO，领域层不感知持久化与序列化。
  */
 @Data

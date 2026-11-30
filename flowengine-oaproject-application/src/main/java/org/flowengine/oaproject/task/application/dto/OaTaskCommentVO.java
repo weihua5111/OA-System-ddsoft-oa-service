@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 评论视图对象（20261115-chenweihua 补齐前端契约：原仅 id/comment/userName，
+ * 评论视图对象（ 补齐前端契约：原仅 id/comment/userName，
  * 导致前端点赞数/时间/楼中楼/@提及全部落空）
  */
 public record OaTaskCommentVO(

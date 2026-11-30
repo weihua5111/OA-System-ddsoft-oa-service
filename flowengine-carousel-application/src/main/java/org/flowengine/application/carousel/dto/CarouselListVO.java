@@ -8,9 +8,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-轮播图列表项VO
+ * 轮播图列表项VO
  *
- * @author 陈伟华
  */
 @Schema(description = "轮播图列表项")
 public class CarouselListVO implements Serializable {

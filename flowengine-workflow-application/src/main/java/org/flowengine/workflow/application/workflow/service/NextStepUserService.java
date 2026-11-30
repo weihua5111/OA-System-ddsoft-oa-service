@@ -16,10 +16,9 @@ import java.util.stream.Collectors;
  * 下一步用户服务
  * 用于获取下一步骤的用户信息，并按部门分组返回
  *
- * 20261014-A0-2 第 6 批：SysUserMapper/SysDeptMapper 直连收敛为
+ * 2 第 6 批：SysUserMapper/SysDeptMapper 直连收敛为
  * {@link SysUserRepository} / {@link SysDeptRepository} 两个既有领域端口（均为复用，未新建）。
  *
- * @author system
  */
 @Service
 @RequiredArgsConstructor

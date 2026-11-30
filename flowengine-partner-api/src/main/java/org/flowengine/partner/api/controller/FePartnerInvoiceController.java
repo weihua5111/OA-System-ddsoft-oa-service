@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
  * 列表返回简化投影（invNo/recNo/supplier/含税金额/税率/三单 ok 标志 + 状态映射
  * registered/matched/mismatched），详情返回完整形。开票校验与专项完全一致。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerInvoiceController")

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 表数据行编辑控制器（B2）。
+ * 表数据行编辑控制器（B2）。
  *
  * <p><b>存在的理由</b>：Web 数据库管理最常用的场景是「查数据发现问题 → 直接改数据」，
  * 而不是写 SQL。在此之前只能靠手写 SQL 改，操作不可预览、不可审计。</p>
@@ -32,7 +32,6 @@ import java.util.Map;
  * <h2>权限注解必须内联字面量（《规范》§5.8）</h2>
  * <p>数组初始化不是编译期常量表达式，抽成 String[] 常量会编译失败。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Validated
@@ -172,7 +171,7 @@ public class TableDataController {
     }
 
     /**
-     * 20261013-chenweihua: 取真实来源 IP。
+     * 取真实来源 IP。
      *
      * <p>不复用 {@code SqlEditorController.getClientIp()} ——
      * 那个方法名不副实，实际返回的是 {@code StpUtil.getTokenValue()}，

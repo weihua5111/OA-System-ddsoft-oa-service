@@ -109,7 +109,7 @@ public class SysIconServiceImpl implements SysIconService {
     @Override
     @Transactional
     public SysIcon registerIcon(String fileName, String fileHref, Long userId, String userName, String category) {
-        // 20261123-chenweihua：本方法只做业务登记，字节来自统一入口。
+        // 本方法只做业务登记，字节来自统一入口。
         // 仍然守住图标场景的约束：必须落在 avatar 模块目录、必须是图片后缀——
         // avatar 在 security.excludes 里是匿名可读静态映射，放 html/svg 进去等于同源存储型 XSS。
         String href = FileStorageUtils.requireValidHref(fileHref, FileStorageUtils.MODULE_AVATAR);

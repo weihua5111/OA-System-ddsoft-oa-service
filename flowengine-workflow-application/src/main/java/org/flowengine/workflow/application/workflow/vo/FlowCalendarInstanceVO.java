@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261026-chenweihua-流程实例日历条目 VO
+ * 流程实例日历条目 VO
  *
  * <p>日历视图要把流程实例画成「有起止的时间条」：
  * <ul>
@@ -19,8 +19,6 @@ import lombok.Data;
  *   <li>{@code timeOutStatus}：0-未超时 / 1-即将超时（预警）/ 2-已超时。</li>
  * </ul>
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "流程实例日历条目")
@@ -78,7 +76,7 @@ public class FlowCalendarInstanceVO {
     /**
      * 流程键（对应 fe_wf_model.model_key）
      *
-     * <p>20261027-chenweihua-补：前端「点击日历上的流程条 → 新窗口打开流程详情」要用它当
+     * <p>：前端「点击日历上的流程条 → 新窗口打开流程详情」要用它当
      * {@code definitionId}。审批列表页的「查看详情」也是用
      * {@code definitionId = procKey ?? procId} 拼 {@code /workflow/form-detail/{instId}/{definitionId}}，
      * 这里必须给同一个值，否则详情页取不到表单定义。

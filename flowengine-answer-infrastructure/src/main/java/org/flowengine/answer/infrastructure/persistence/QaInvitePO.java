@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261126-chenweihua
  * 邀请回答持久化对象（qa_invite）——字段与 V20261126_01 迁移列一一对应。
  * (question_id, invitee_id) 局部唯一防重复邀请；status=pending/answered。
  */

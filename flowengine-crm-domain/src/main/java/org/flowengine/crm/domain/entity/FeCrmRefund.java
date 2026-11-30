@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 退款单。
- * 20261026-chenweihua：退款同样走审批，审批单 biz_type='refund'，
+ * 退款同样走审批，审批单 biz_type='refund'，
  * 单据状态与审批单状态逐字一致，便于审批中心统一处理。
  *
  * <p>本实体为纯 POJO，<b>不带任何 MyBatis 注解</b>（领域层红线 R1/R3）。

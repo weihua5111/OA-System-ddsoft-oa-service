@@ -35,8 +35,6 @@ import java.util.Map;
  *
  * <p>写入端点（save / diff）见 PR #2。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @RestController
@@ -53,11 +51,11 @@ public class StepSettingQueryController {
      * <p>URL 与前端 {@code fetchGetStepSetting} 完全一致：
      * <pre>GET /workflow/step/setting/get?modelId=42&stepId=Activity_0abc&procVersion=8&tab=basic</pre>
      *
-     * <p>20260805-P0-fix：必须传 procVersion，按 (modelId, procVersion, stepId) 三元组精确读取。
+     * <p>：必须传 procVersion，按 (modelId, procVersion, stepId) 三元组精确读取。
      * 历史代码缺 procVersion 走 findLatest(modelId, stepId) 会跨版本"读错"——同一 stepId 在不同版本
      * 配置不一样时（如 v3 还没配置、v4 已配置），前端打开 v3 看到的是 v4 的数据，误覆盖丢失。
      *
-     * <p>20261105-chenweihua：未命中返回 200 + 空 VO，与 batch-get 的 emptyStepIds 同口径；
+     * <p>：未命中返回 200 + 空 VO，与 batch-get 的 emptyStepIds 同口径；
      * 「配置行不存在」是编辑器的正常初始态，不能让懒加载 Tab 因 404 中断。
      */
     @GetMapping("/get")
@@ -143,7 +141,7 @@ public class StepSettingQueryController {
      * <p>用途：前端把 BPMN 节点 ID 集合与本接口结果做 diff，得到"已配置 / 未配置"分类，
      * 用于编辑器左侧树渲染。{@code GET /workflow/step/setting/active-step-ids?modelId=42}</p>
      *
-     * <p>20261016-chenweihua：补 {@code procVersion}。
+     * <p>：补 {@code procVersion}。
      * 原实现 SQL 里硬编码 {@code MAX(proc_version)}，返回的是「该 model 任意版本里配过的 stepId 并集」。
      * 但 fe_wf_step_setting_legacy 的唯一键是 (model_id, proc_version, step_id)——
      * 不同版本可以有不同 step 集合。编辑器打开 V1 时拿到 V8 的 stepId 并集，

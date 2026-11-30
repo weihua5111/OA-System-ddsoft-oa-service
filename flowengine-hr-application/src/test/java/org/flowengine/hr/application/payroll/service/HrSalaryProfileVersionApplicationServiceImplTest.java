@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T6 定薪版本服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
+ * T6 定薪版本服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
  * 钉住：只读契约——接口仅 page/detail 无写方法（版本链由 salaryProfile 定薪/调薪内部 appendVersion 生成，
  * 独立写端点会绕过档案 currentVersionId 推导直改版本链）；profileId/effectDate/sourceDoc 过滤透传；
  * effectDate 经 HrDates 解析（非法格式中文异常）；页参收敛（0/9999→1/500）。

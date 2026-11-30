@@ -30,7 +30,7 @@ import java.util.List;
 
 /**
  * 录用 Offer 应用服务实现。
- * 20261117-chenweihua：字段门照 offer.vue offerFieldsError/resolveOffer（候选人/职位/职级存在、
+ * 字段门照 offer.vue offerFieldsError/resolveOffer（候选人/职位/职级存在、
  * 入职日/有效期正则+历法双门、有效期不得晚于入职日——接受须先于入职）；薪资门照 resolveSalary
  * （非负有效数字，null 先拦防 Number(null)=0 伪装合法）；postId 服务端由职位关联需求推导
  * （resolveOffer postId=demand.postId，防客户端臆造）。
@@ -38,10 +38,10 @@ import java.util.List;
  * <p>create 置 draft；通用 update/remove 仅 draft 可改/可删（「仅草稿状态可编辑」+ 头注释
  * 「仅草稿可编辑/可删除」）；送审/发出/接受/拒绝/过期动作、accepted 入职双投影（OFR4）、
  * 过期门（OFR6）均归 T5 OfferEffectService 专用端点。
- * 20261117-chenweihua B3-T5 薪资字段级掩码（R49）：list/detail 出参经 HrOfferVo 拷贝掩码
+ * B3-T5 薪资字段级掩码（R49）：list/detail 出参经 HrOfferVo 拷贝掩码
  * （无 SALARY_VIEW → salary null，禁改原实体）；create/update 携带薪资且无 SALARY_VIEW 拒。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动（留痕归 T5 专用端点）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrOfferApplicationService")
 @RequiredArgsConstructor
@@ -159,7 +159,7 @@ public class HrOfferApplicationServiceImpl implements HrOfferApplicationService 
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

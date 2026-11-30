@@ -11,7 +11,7 @@ import java.io.Serializable;
 
 /**
  * 部门只读投影行（sys_user 域 sys_dept，人事侧不写部门主数据）。
- * 20261117-chenweihua：B0 部门资源只读 —— 写端点属系统管理域，人事不建第二份部门表。
+ * B0 部门资源只读 —— 写端点属系统管理域，人事不建第二份部门表。
  * leader 实表是用户 id，负责人姓名经 join sys_user 投影为 leaderName。
  */
 @Data
@@ -22,7 +22,7 @@ public class HrDeptView implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** sys_dept.dept_id */
-    // 20261117-chenweihua B4-T4：@JsonProperty("id")/("name") 对齐 core.ts HrDept.id/name 契约键
+    // B4-T4：@JsonProperty("id")/("name") 对齐 core.ts HrDept.id/name 契约键
     // （主数据投影列名 deptId/deptName，前端冻结 DTO 消费 id/name；B0 注释「适配层映射」未落地，后端出参别名承接）。
     @JsonProperty("id")
     @JsonSerialize(using = ToStringSerializer.class)

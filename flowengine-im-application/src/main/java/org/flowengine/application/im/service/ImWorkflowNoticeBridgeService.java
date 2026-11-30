@@ -18,7 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.LocalDateTime;
 
 /**
- * 20261121-chenweihua：流程待办/抄送通知 → 「内部消息中心 + IM 助手好友消息」桥接服务。
+ * 流程待办/抄送通知 → 「内部消息中心 + IM 助手好友消息」桥接服务。
  *
  * <p>背景：流程通知原先只写 fe_wf_subscribe_notify + WebSocket 实时推送，
  * 而顶栏铃铛列表、/notification/notification 通知页只读 fe_oa_notice，IM 会话只读 im_message，
@@ -38,7 +38,6 @@ import java.time.LocalDateTime;
  * 任一渠道失败只记 warn，不回滚调用方（流程发起/提交）主事务，也不影响另一渠道落库。
  * 两渠道均尊重接收人在「/svc/basic → 通知」里的渠道开关（msg / im，未配置默认开）。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service

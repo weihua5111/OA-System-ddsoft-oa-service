@@ -7,8 +7,6 @@ import java.util.List;
  *
  * @param createTaskId  任务ID
  * @param skillTags     任务技能要求（可空）
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskClaimCreateDTO(
         Long createTaskId,

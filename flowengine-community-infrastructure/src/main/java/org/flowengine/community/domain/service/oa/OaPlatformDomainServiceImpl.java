@@ -24,8 +24,6 @@ import java.util.concurrent.TimeUnit;
 /**
  * 平台管理服务实现（Infrastructure Domain Service）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

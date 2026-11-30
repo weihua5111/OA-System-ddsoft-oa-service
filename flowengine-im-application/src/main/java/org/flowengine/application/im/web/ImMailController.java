@@ -204,7 +204,7 @@ public class ImMailController {
     /**
      * 取当前登录用户，取不到就 401。
      * <p>
-     * 20261017-chenweihua：/my/* 系列原先直接 {@code LoginHelper.getUserId()}，
+     * /my/* 系列原先直接 {@code LoginHelper.getUserId()}，
      * 而它在登录标识非法时返回 null（LoginHelper 自身注释已写明）。null 传进
      * Service 后的 assertSelf 会判定成「不是本人」→ 抛「无权访问他人的收件箱」，
      * 把<b>身份解析失败</b>误报成<b>越权</b>：用户明明已登录却收到无权提示，

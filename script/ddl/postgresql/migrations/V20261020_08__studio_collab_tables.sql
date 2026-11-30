@@ -1,5 +1,4 @@
 -- 在线协作：操作日志与房间快照。页 id 用前端字符串，不依赖雪花页 id。
--- 20260920-chenweihua
 
 CREATE TABLE IF NOT EXISTS studio_collab_op (
     id            bigserial PRIMARY KEY,

@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  * 定时提交规则仓储适配器
  * 通过 TimingSubmitRuleMapper 操作 fe_wf_timing_submit_rule 表
  *
- * @author weihua
- * @date 2026-09-04
  */
 @Component
 @RequiredArgsConstructor

@@ -10,7 +10,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * FePartnerCertification 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：validTo 对外 yyyy-MM-dd 文本 ↔ valid_to date 列显式转换（A.43）。
+ * validTo 对外 yyyy-MM-dd 文本 ↔ valid_to date 列显式转换（A.43）。
  */
 public final class FePartnerCertificationConverter {
 

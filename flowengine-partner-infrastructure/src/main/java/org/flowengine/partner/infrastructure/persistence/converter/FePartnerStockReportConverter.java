@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerStockReportPO;
 
 /**
  * FePartnerStockReport 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：无日期列，两侧同形直传。
+ * 无日期列，两侧同形直传。
  */
 public final class FePartnerStockReportConverter {
 

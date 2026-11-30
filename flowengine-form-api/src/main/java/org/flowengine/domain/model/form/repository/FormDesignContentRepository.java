@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 20260328-陈伟华-表单设计内容仓储接口
+ * 表单设计内容仓储接口
  * 按领域对象拆分，单一职责
  */
 public interface FormDesignContentRepository {
@@ -37,7 +37,7 @@ public interface FormDesignContentRepository {
     boolean deleteByVersion(Integer version);
 
     /**
-     * 20260628-陈伟华-根据表单ID和版本号删除（新增，供 saveContent 做 upsert 用）
+     * 根据表单ID和版本号删除（新增，供 saveContent 做 upsert 用）
      */
     boolean deleteByFormIdAndVersion(Integer formId, Integer version);
 

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 字段生命周期查询 Controller（清单 B1 / F1.5）
+ * 字段生命周期查询 Controller（清单 B1 / F1.5）
  *
  * <p><b>落位说明（与需求说明写的路径不同，以实际包结构为准）</b>：
  * 清单写的是 {@code flowengine-form-application/.../org/flowengine/web/formdata/}，
@@ -26,7 +26,6 @@ import java.util.List;
  * 放进 flowengine-form-application 的 org.flowengine.web.formdata 则是新建一个
  * 与现有约定不一致的包。故跟随现有结构。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @RestController
@@ -37,7 +36,7 @@ public class FormFieldLifecycleController {
     private final FieldLifecycleQueryService lifecycleQueryService;
 
     /**
-     * 20261013-chenweihua: 查该版本全部字段元数据（含 lifecycle）
+     * 查该版本全部字段元数据（含 lifecycle）
      *
      * @param formKey     表单 key，如 fd_6
      * @param formVersion 版本号
@@ -55,7 +54,7 @@ public class FormFieldLifecycleController {
     }
 
     /**
-     * 20261013-chenweihua: 跨版本查全部退役字段（供「同名字段关联」对话框用）
+     * 跨版本查全部退役字段（供「同名字段关联」对话框用）
      *
      * <p>路由顺序说明：{@code /retired/{formKey}} 与 {@code /{formKey}/{formVersion}}
      * 不冲突 —— 前者第二段是字面量 {@code retired}，后者第一段是 formKey，

@@ -7,7 +7,7 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 20260405-PDF页面信息 DTO
+ * DTO
  */
 @Data
 @Builder

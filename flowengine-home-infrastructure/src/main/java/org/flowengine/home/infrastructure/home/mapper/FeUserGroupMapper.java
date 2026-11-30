@@ -11,8 +11,6 @@ import java.util.List;
  *
  * <p>归属基础设施层，与表 {@code fe_user_group} 对应；返回 PO 完整字段。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Mapper
 public interface FeUserGroupMapper {

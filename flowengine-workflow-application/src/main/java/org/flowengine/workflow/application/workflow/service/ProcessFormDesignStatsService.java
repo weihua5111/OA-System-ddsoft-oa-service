@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
  * 开发时间：2026-09-05
  * 作者：chenweihua
  * 
- * @author ChenWeihua
- * @since JDK 25
  * @update 2026-09-05 重构为使用FormDesignRepository替代FormDesignMapper
  */
 @Service

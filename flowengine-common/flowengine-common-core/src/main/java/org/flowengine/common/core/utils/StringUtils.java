@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
  * <p>此处改为「显式转发」：类内自持全部方法，内部统一用 hutool {@code StrUtil} 实现，
  * 语义与 lang3 严格对齐，调用方零改动，且从根上切断对 lang3 废弃 API 的引用。</p>
  *
- * @author 陈伟华
- * @since 2026-10-05 去掉 lang3 继承，改为自持转发（chenweihua）
  */
 public class StringUtils {
 
@@ -425,7 +423,6 @@ public class StringUtils {
     // ============================ 以下为自持转发实现 ============================
     // 说明：原继承 org.apache.commons.lang3.StringUtils 的常用方法，在此显式补齐。
     // 内部统一使用 hutool StrUtil 实现，语义与原 lang3 版本对齐，且不引入任何废弃 API。
-    // @since 2026-10-05 @author chenweihua
 
     /**
      * 判断字符序列是否为空或仅含空白（等价 lang3 {@code isBlank}）

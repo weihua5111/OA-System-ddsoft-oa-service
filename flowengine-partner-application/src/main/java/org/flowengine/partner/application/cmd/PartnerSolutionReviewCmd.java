@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 联合方案审批入参（契约 05 卷 §5.2 POST /partner/opportunity/solution/{id}/review）。
  *
- * <p>20261116-chenweihua：仅 reviewing 可审批；复核人不得与提交人相同（防自批自审）；
+ * <p>：仅 reviewing 可审批；复核人不得与提交人相同（防自批自审）；
  * approve=true 时再过一遍分成校验，不通过拦截；approve 缺省/null 按驳回处理。</p>
  */
 @Data

@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 排班仓储实现。
- * 20261117-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
  */
@@ -106,7 +106,7 @@ public class HrScheduleRepositoryImpl implements HrScheduleRepository {
         wrapper.eq(HrSchedule::getUserId, userId)
                 .eq(HrSchedule::getWorkDate, workDate)
                 .eq(HrSchedule::getDelFlag, NOT_DELETED)
-                // 20261117-chenweihua（T5 承接 T2 审查 Minor-2）：id 倒序 tie-breaker——同人同日多行时
+                // 承接 T2 审查 Minor-2）：id 倒序 tie-breaker——同人同日多行时
                 // 确定性取最新排班行（库无唯一索引，LIMIT 1 无排序时取行不确定）
                 .orderByDesc(HrSchedule::getId)
                 .last("LIMIT 1");

@@ -8,7 +8,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20261013-chenweihua: 字段关联映射（新建同名字段 → 历史退役字段）
+ * 字段关联映射（新建同名字段 → 历史退役字段）
  *
  * <p>解决的问题：用户删了「备注」组件又新建一个同名的「备注」，
  * 由于物理表列不删，新组件会读到<b>新列的空值</b>，而用户期望看到历史值。
@@ -17,7 +17,6 @@ import java.time.LocalDateTime;
  * <p>语义澄清：本表<b>不记录物理列改名</b>。物理列始终保留原名，
  * 关联只影响"新字段名 → 读哪一列"的映射方向。</p>
  *
- * @author chenweihua
  */
 @Data
 @TableName("fe_frm_field_rename_map")

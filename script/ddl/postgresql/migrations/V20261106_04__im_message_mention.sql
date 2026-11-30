@@ -1,4 +1,4 @@
--- 20261106-chenweihua：IM @提及（mention）能力
+-- IM @提及（mention）能力
 -- 为什么要独立明细表：@我列表与「有人@我」徽标是按 (user_id, is_read) 的高频条件查询，
 -- 放进 im_message.ext_data 的 JSON 里无法走索引，会话一多必然慢查询。
 -- im_message 上仍冗余两列，供消息渲染时直接取被@名单，避免每条消息回查明细表。

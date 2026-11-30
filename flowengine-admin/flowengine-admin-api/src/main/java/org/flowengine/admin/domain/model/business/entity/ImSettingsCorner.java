@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * <p>对应前端 im-config.vue 的 imTopLeftList 配置项，前端通过 /admin/imTopLeftCornerCustom/* 读写。
  * 注意：与 V2 角标表 im_top_left_corner 字段模型不同（本表为快捷链接自定义），二者并存互不冲突。</p>
  *
- * @author WorkBuddy
  */
 @Data
 @Accessors(chain = true)

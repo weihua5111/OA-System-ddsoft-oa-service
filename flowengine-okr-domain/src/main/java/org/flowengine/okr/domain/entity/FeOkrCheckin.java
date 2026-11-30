@@ -15,7 +15,7 @@ import java.util.Comparator;
 
 /**
  * 每周打卡记录。
- * 20261010-chenweihua：KR 进度唯一的合法写入口。
+ * KR 进度唯一的合法写入口。
  *
  * <p>cycle_week 落库而非按 checkin_date 反算：补卡场景下打卡时间与归属周次必然不一致
  * （周三补上周的卡），反算会把补的卡算进当前周，导致「上周缺卡」的统计永远修不掉。
@@ -73,7 +73,7 @@ public class FeOkrCheckin implements Serializable {
 
     /**
      * 打卡粒度：week 周打卡 / day 日打卡，取值见 {@code CheckinGranularityEnum}。
-     * 20261110-chenweihua：同表两口径靠它区分去重规则——周卡按 (KR, 周次) 唯一，
+     * 同表两口径靠它区分去重规则——周卡按 (KR, 周次) 唯一，
      * 日卡按 (KR, 打卡日期) 唯一；缺了这一列，一张日卡就会把该周的周卡名额占掉。
      */
     private String granularity;

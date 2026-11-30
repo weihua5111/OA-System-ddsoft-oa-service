@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 变更申请列表查询条件（契约 05 卷 §5.9 change 读面 / 附录 A.100.21，真源 demo/change.ts）。
- * 20261116-chenweihua：partnerId/type/status/impact/keyword 过滤；默认排序 submittedAt DESC → id ASC（DB 分页）。
+ * partnerId/type/status/impact/keyword 过滤；默认排序 submittedAt DESC → id ASC（DB 分页）。
  */
 @Data
 @Accessors(chain = true)

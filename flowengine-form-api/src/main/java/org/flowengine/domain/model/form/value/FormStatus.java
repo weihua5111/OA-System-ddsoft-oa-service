@@ -3,12 +3,10 @@ package org.flowengine.domain.model.form.value;
 import lombok.Getter;
 
 /**
- * 20260402-表单状态值对象
  *
  * 表示表单的不同状态，包括草稿、发布、禁用等
  * 值对象是不可变的，只能通过工厂方法创建
  *
- * @author 陈伟华
  */
 @Getter
 public enum FormStatus {
@@ -42,7 +40,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-根据状态码获取枚举
      *
      * @param code 状态码
      * @return 对应的枚举值，如果未找到则返回null
@@ -60,7 +57,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-根据状态码获取枚举，如果未找到则返回默认值
      *
      * @param code 状态码
      * @param defaultStatus 默认状态
@@ -72,7 +68,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-检查是否为草稿状态
      *
      * @param code 状态码
      * @return true 表示是草稿
@@ -82,7 +77,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-检查是否为已发布状态
      *
      * @param code 状态码
      * @return true 表示已发布
@@ -92,7 +86,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-检查是否为可用状态（草稿或已发布）
      *
      * @param code 状态码
      * @return true 表示可用
@@ -102,7 +95,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-检查是否已删除
      *
      * @param code 状态码
      * @return true 表示已删除
@@ -112,7 +104,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-检查是否可编辑
      *
      * @param code 状态码
      * @return true 表示可编辑
@@ -122,7 +113,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-检查是否可发布
      *
      * @param code 状态码
      * @return true 表示可发布
@@ -132,7 +122,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-检查是否可禁用
      *
      * @param code 状态码
      * @return true 表示可禁用
@@ -142,7 +131,6 @@ public enum FormStatus {
     }
 
     /**
-     * 20260402-从整数值创建状态
      *
      * @param value 整数值
      * @return 对应的枚举值

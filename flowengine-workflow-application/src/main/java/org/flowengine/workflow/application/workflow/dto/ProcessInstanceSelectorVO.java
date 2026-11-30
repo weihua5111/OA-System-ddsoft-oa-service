@@ -10,8 +10,6 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
  * 选择器VO (class)
  * 用于实例选择器返回的简化数据
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

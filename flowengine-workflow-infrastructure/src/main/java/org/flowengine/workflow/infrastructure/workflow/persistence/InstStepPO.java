@@ -54,7 +54,7 @@ public class InstStepPO {
     }
 
     /**
-     * 20260522-对齐jiusys：当前办理人字段
+     * 当前办理人字段
      * 对应jiusys oa_inst_step.curhandler 字段
      * 多人用逗号分隔，例如："user1,user2,user3"
      * 注：fe_wf_inst_step 表中无此列，标记为非持久化字段

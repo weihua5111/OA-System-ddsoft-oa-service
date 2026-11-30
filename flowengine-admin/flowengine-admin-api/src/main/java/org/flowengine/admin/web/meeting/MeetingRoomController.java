@@ -21,7 +21,6 @@ import java.util.List;
 /**
  * 会议室管理控制器
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

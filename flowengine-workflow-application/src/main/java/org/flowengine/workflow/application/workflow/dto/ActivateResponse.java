@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 /**
  * 恢复操作响应DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Schema(description = "恢复操作响应")
 public record ActivateResponse(

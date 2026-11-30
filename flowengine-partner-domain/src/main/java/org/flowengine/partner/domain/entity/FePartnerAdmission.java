@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴准入申请（契约 01 卷资源 admission，表 fe_partner_admission）。
- * 20261115-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导；
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导；
  * partnerId 可为空（邀请转正前的孤儿申请，仅超管可见/可操作）。
  *
  * <p>纯 POJO；对外字段以附录 A.4 为准

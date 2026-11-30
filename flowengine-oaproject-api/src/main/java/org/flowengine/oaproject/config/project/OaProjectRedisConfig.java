@@ -27,7 +27,6 @@ import org.slf4j.LoggerFactory;
  * 2026-09-11：Spring Boot 4 / Spring Data Redis 已移除
  * {@code Jackson2JsonRedisSerializer}，改用 {@link RedisSerializer#json()}。
  *
- * @author 陈伟华
  */
 @Configuration
 public class OaProjectRedisConfig {

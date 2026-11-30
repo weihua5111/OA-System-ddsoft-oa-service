@@ -30,7 +30,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T3 修复轮 R1（Important-2，兑现 T2 Minor-2 承诺）定薪版本仓储行为级单测。
+ * T3 修复轮 R1（Important-2，兑现 T2 Minor-2 承诺）定薪版本仓储行为级单测。
  * 照 B1 口径纯单测无 Spring/无库：@BeforeAll 灌 TableInfo（lambda 缓存坑），mock Mapper 捕获 wrapper，
  * 断言真实渲染出的 SQL 条件与参数。钉死：乐观锁 WHERE revision=? AND del_flag='0' + SET revision+1
  * （mapper 返 0 仓储必须透传 0，调用方据此报版本冲突）；selectByProfileId 版本链推导前提

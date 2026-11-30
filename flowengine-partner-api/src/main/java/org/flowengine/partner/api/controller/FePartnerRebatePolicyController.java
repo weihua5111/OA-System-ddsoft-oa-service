@@ -24,11 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 返利政策通用资源接口（契约 04 卷通用资源 rebatePolicy / 附录 A.37：/partner/rebatePolicy）。
  *
- * <p>20261116-chenweihua：company 档——跨分公司统一，无归属列、豁免 owner 收敛。
+ * <p>：company 档——跨分公司统一，无归属列、豁免 owner 收敛。
  * 接口形状统一 GET list / GET {id} / POST / PUT / DELETE；list 直接返回 TableDataInfo（顶层 rows）。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerRebatePolicyController")

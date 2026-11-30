@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 
 /**
  * 趋势分析持久化对象
- * 
- * 20260417-陈伟华-表单分析模块：趋势分析数据库映射对象
+ *
+ * 表单分析模块：趋势分析数据库映射对象
  */
 @Data
 @TableName("fe_trend_analysis")

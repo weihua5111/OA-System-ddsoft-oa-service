@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 伙伴分类应用服务接口（契约 00 卷命名：FePartner{资源}Service + Impl）。
- * 20261115-chenweihua：company 档通用 CRUD，无 owner 收敛。
+ * company 档通用 CRUD，无 owner 收敛。
  */
 public interface FePartnerCategoryService {
 

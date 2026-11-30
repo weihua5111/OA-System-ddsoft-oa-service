@@ -12,8 +12,6 @@ import org.springframework.stereotype.Component;
  * <p>每天 00:30 扫描启用的重复规则，命中当日周期且间隔已到的生成新实例；
  * 水位 lastGenDate 保证同规则同日不重复生成。异常不中断应用。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class OaTaskRecurrenceJob {

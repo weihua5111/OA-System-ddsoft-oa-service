@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 短信记录仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导。
@@ -132,7 +131,7 @@ public class FeCrmSmsRecordRepositoryImpl implements FeCrmSmsRecordRepository {
 
     /**
      * 查询条件拼装：查询条件为 null 时只保留未删除条件。
-     * 20261026-chenweihua：日期区间落在发送时间上 —— 这一列是短信记录的业务时刻且有索引，
+     * 日期区间落在发送时间上 —— 这一列是短信记录的业务时刻且有索引，
      * 「某段时间发了多少条短信」是这张表最主要的用法。
      */
     private LambdaQueryWrapper<FeCrmSmsRecordPO> buildWrapper(SmsRecordQuery query) {

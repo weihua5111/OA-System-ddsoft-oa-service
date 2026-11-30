@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：任务查询应用服务（ct 重构 T0-05，多视图同源读路径）
+ * 任务查询应用服务（ct 重构 T0-05，多视图同源读路径）
  * 数据范围服务端强制（fail-closed）；分页上限由 TaskQuery/仓储实施；统计走 SQL 聚合。
  */
 @Service

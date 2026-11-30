@@ -10,7 +10,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 伙伴变更流水持久化对象（fe_partner_change_log）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * create_time 即契约「变更时间 createTime」；reason_code 是内部列（N10）；remark 列不在对外形状，不映射。

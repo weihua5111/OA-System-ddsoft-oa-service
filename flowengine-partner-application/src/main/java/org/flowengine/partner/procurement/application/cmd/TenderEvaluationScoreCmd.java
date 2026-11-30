@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 /**
  * 评审打分入参（契约 06 卷 §6.5.2 POST /partner/procurement/evaluation/score）。
- * 20261117-chenweihua：expertId/bidId 评委与投标；四项分数按权重算总分；按 expertId+bidId 覆盖 upsert。
+ * expertId/bidId 评委与投标；四项分数按权重算总分；按 expertId+bidId 覆盖 upsert。
  */
 @Data
 @Accessors(chain = true)

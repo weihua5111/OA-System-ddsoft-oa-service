@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 部门数据权限只读端口实现。
- * 20261009-audit：从 {@code OrderDataScopeSupport} 拆出，让应用层只依赖领域端口
+ * 从 {@code OrderDataScopeSupport} 拆出，让应用层只依赖领域端口
  * {@link DeptScopeRepository}，不再穿透到 infrastructure（规范 §5.4）。
  */
 @RequiredArgsConstructor

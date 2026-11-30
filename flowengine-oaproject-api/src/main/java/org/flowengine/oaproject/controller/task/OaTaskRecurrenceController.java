@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 周期任务Controller（B-P2-06）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/recurrence")

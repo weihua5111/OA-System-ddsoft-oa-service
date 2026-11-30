@@ -25,8 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>
  * 配置开关：flowengine.filemanager.hikari.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260910-优化：新增动态调整、监控增强功能
+ * ：新增动态调整、监控增强功能
  */
 @Slf4j
 @EnableScheduling

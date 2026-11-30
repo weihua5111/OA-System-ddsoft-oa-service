@@ -8,7 +8,6 @@ import java.io.Serializable;
 /**
  * Redis 服务器信息 VO
  *
- * @author 陈伟华
  */
 @Data
 public class RedisServerInfoVo implements Serializable {

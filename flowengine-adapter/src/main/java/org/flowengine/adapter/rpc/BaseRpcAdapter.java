@@ -22,8 +22,6 @@ import java.util.concurrent.CompletableFuture;
  * - 提供超时、重试、熔断能力
  * - 统一日志记录和异常处理
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @Component

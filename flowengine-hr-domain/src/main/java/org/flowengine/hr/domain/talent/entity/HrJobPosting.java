@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 职位发布（表 hr_job_posting，V20261117_11）。
- * 20261117-chenweihua：招聘需求对外发布；薪资区间 numeric(12,2) 元/月，
+ * 招聘需求对外发布；薪资区间 numeric(12,2) 元/月，
  * 展示侧薪资掩码（hr:payroll:salary:view）与 Offer 薪资落区间校验由应用层控制；
  * 状态机 open/paused/closed。
  *

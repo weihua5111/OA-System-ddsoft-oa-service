@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 抄送任务查询参数
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "抄送任务查询参数")

@@ -19,8 +19,7 @@ import java.time.Duration;
  * - 每个模块的高并发接口必须添加独立的限流规则
  * - 核心业务接口需添加独立的熔断规则
  *
- * @author 陈伟华
- * @note 20260402-新增：JDK 25限流配置
+ * ：JDK 25限流配置
  */
 @Slf4j
 @Configuration

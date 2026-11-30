@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 /**
  * 项目查询DTO
  *
- * @author 陈伟华
  */
 @Data
 public class ProjectQueryDTO implements Serializable {

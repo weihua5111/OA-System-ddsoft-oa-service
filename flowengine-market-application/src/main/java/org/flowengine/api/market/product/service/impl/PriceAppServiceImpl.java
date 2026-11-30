@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 /**
  * 价格应用服务实现类
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

@@ -1,7 +1,7 @@
 package org.flowengine.filemanager.domain.model.filemanager.repository;
 
 /**
- * 20261115-chenweihua：P1-08 内容寻址存储对象仓储接口（物理去重 + 引用计数）。
+ * 08 内容寻址存储对象仓储接口（物理去重 + 引用计数）。
  */
 public interface FileStorageObjectRepository {
 

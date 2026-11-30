@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 问卷调查实体 - 对应表 community_questionnaire
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

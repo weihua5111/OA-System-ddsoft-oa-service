@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 库存快照应用服务实现（契约 04 卷通用资源 stockSnapshot / 附录 A.53，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；value 为库存价值（万元，DDL 列 stock_value）；
+ * 只注入 Repository 端口；value 为库存价值（万元，DDL 列 stock_value）；
  * 必填口径按 DDL NN 列（partnerId/period/sku/product）；数量/价值/库龄缺省 0；
  * 修改部分更新 + version 乐观锁。
  */

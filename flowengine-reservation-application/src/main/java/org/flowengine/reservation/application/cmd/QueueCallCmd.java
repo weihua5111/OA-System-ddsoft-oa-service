@@ -2,7 +2,7 @@ package org.flowengine.reservation.application.cmd;
 
 /**
  * 叫号入参。
- * 20261007-chenweihua：P3-10。windowId 记录在哪个窗口叫的，
+ * 10。windowId 记录在哪个窗口叫的，
  * 大屏与现场指引都靠它显示「请到 3 号窗口」。
  *
  * <p>用票号而不是主键定位：手册 §1.4 冻结的是 {@code ticketNo,windowId}，

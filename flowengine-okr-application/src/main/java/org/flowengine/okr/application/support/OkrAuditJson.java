@@ -10,7 +10,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 /**
  * OKR 审计快照的 JSON 编解码（留痕表 jsonb 列的唯一序列化出口）。
  *
- * <p>20261106-chenweihua：抽成独立类而不是留在 OkrChangeRecorder 里，因为有<b>两个</b>使用方，
+ * <p>：抽成独立类而不是留在 OkrChangeRecorder 里，因为有<b>两个</b>使用方，
  * 且它们的使用方向相反：
  * ①{@code OkrChangeRecorder} 把 Java 值<b>编码</b>成 jsonb 文本；
  * ②{@code ChangeLogApplicationService} 对手动补记接口送进来的文本做<b>合法性校验</b>。

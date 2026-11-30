@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * 20261117-chenweihua：B0-T7 纯工具规则单测（覆盖清单 #4 日期解析 / #9 薪资掩码 / 调薪基数）。
+ * T7 纯工具规则单测（覆盖清单 #4 日期解析 / #9 薪资掩码 / 调薪基数）。
  * 钉住：薪资掩码固定「****」不按位打星（防量级推断）；null 保持空串、0 也算有值；
  * latestSalary 排除「绩效建议」来源、无记录回退 0；日期空白→null（清空语义）、非法→中文异常。
  */

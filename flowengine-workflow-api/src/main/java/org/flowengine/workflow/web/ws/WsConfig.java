@@ -13,8 +13,6 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 /**
  * v3.0 WS 配置 —— 注册 {@link ConfigChangeWsHandler} 并订阅所有 Redis config:* 频道
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Configuration
 @EnableWebSocket

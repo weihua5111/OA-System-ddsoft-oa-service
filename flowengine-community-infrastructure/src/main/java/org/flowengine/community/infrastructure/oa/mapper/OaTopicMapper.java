@@ -10,8 +10,6 @@ import org.flowengine.community.infrastructure.oa.persistence.OaTopicPO;
 /**
  * OA专题Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaTopicMapper extends BaseMapper<OaTopicPO> {

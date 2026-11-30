@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 资源负载接口（20261127-chenweihua，契约 05 §25）
+ * 资源负载接口（，契约 05 §25）
  */
 @Slf4j
 @RequiredArgsConstructor

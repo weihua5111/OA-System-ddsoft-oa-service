@@ -17,7 +17,7 @@ import java.util.Map;
 
 /**
  * 知识库条目应用服务（契约 05 卷 §5.4 专项族 service，只读投影）。
- * 20261116-chenweihua：只注入 Repository 端口（知识库端口 + 工单端口）。
+ * 只注入 Repository 端口（知识库端口 + 工单端口）。
  *
  * <p>usageCount/hot 派生口径逐字搬 demo kbUsage / PvTicketKb.vue：
  * 引用次数＝全部未删除工单 kbIds 含该条目 id 的工单数（实时聚合，不是人工计数）；

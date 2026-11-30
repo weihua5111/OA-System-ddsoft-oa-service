@@ -28,8 +28,7 @@ import java.util.concurrent.TimeUnit;
  * - Redis中的活跃群组数据
  * - 热点消息数据
  *
- * @author 陈伟华
- * @note 2026-04-06-优化预热策略以获得最佳性能
+ * 2026-04-06-优化预热策略以获得最佳性能
  */
 @Component
 public class ImCacheWarmUpService implements ApplicationRunner {
@@ -138,7 +137,7 @@ public class ImCacheWarmUpService implements ApplicationRunner {
     private void warmUpOnlineUsers() {
         log.info("[IM-CacheWarmUp] 加载在线用户信息...");
         try {
-            // 20260911-修复：SCAN 替代 KEYS
+            // SCAN 替代 KEYS
             Set<String> onlineUserKeys = ImRedisKeyScanner.scan(redisTemplate, "im:user:online:*", 1000);
             int count = warmInto(userInfoCache, onlineUserKeys);
             log.info("[IM-CacheWarmUp] 在线用户信息缓存预热完成，共预热 {} 条", count);

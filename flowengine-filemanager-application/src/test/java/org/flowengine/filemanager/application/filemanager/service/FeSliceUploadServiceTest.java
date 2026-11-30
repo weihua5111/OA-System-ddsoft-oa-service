@@ -165,7 +165,7 @@ class FeSliceUploadServiceTest {
         verify(fileManagerRepository).selectFileByMd5(TEST_MD5, TEST_USER_ID);
     }
 
-    // ==================== Redis Set 分片集合（20261005-chenweihua 原子化改造） ====================
+    // ==================== Redis Set 分片集合（ 原子化改造） ====================
 
     @Test
     void getUploadedSlices_whenRedisSetNotEmpty_shouldReadAtomically() {

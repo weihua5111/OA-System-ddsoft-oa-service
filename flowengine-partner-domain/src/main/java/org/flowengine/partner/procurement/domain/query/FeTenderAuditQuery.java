@@ -4,7 +4,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 流程审计列表查询（契约 06 卷 §6.5.1/§6.10）。20261117-chenweihua：result/action/role 过滤；keyword 操作人/对象模糊。
+ * 流程审计列表查询（契约 06 卷 §6.5.1/§6.10）。：result/action/role 过滤；keyword 操作人/对象模糊。
  */
 @Data
 @Accessors(chain = true)

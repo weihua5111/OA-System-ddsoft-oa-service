@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * OA任务工时填报与审批Controller（B-P1-04）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/worklog")

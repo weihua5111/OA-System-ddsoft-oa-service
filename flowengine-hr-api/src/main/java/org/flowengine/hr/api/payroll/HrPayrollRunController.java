@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 薪酬核算单接口（B2 薪酬福利域资源 payrollRun）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
+ * 映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
  * T1 登记 menu_id 12430-12435）：读 hr:pay:view。
  * B2-T5 补动作端点：create/run/approve/archive/pay 均挂 hr:pay:run（核算/发放同码，前端 guard R31 口径），
  * 状态门/幂等/本人强制在服务层（PayrollRunService）；银行导出挂 hr:pay:export（银行文件含明文，独立码）。

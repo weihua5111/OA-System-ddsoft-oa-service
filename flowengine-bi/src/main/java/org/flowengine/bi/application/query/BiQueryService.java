@@ -20,8 +20,6 @@ import org.flowengine.bi.application.query.vo.WorkflowStatQueryVO;
  *   <li>动态查询条件通过 DTO 封装，不允许在实现类中硬编码业务表字段</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface BiQueryService {
 

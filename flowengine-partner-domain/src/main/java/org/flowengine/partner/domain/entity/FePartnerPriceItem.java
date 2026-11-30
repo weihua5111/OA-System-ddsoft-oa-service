@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 价盘 SKU（契约 03 卷 §3.4 / 附录 A.100.6，真源 demo/pricebook.ts PriceItem）。
- * 20261116-chenweihua：层级 标准价 ≥ 渠道价 ≥ 授权价；促销价 null＝无促销，
+ * 层级 标准价 ≥ 渠道价 ≥ 授权价；促销价 null＝无促销，
  * 有值时必须 ≥ 授权价且 < 渠道价。policyId 绑定返利/激励政策（授权价必须绑政策）。
  * updatedBy/updatedAt 是业务字段（映射 biz_updated_by/biz_updated_at，yyyy-MM-dd）。
  * company 档：价盘跨分公司统一，不做 owner 收敛。

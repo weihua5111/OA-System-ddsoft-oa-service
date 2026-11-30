@@ -7,8 +7,6 @@ import lombok.Data;
  * 数据中心汇总数据DTO
  * 包含任务统计和流程统计
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "数据中心汇总数据DTO")

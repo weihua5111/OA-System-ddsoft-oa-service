@@ -6,12 +6,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 20260402-表单字段类型值对象
  *
  * 定义表单设计中支持的字段类型
  * 值对象是不可变的，只能通过工厂方法创建
  *
- * @author 陈伟华
  */
 @Getter
 public enum FieldType {
@@ -154,7 +152,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-根据类型编码获取枚举
      *
      * @param code 类型编码
      * @return 对应的枚举值，如果未找到则返回null
@@ -172,7 +169,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-根据类型名称获取枚举
      *
      * @param name 类型名称
      * @return 对应的枚举值，如果未找到则返回null
@@ -190,7 +186,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否为文本输入类型
      *
      * @param code 类型编码
      * @return true 表示是文本类型
@@ -201,7 +196,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否为日期时间类型
      *
      * @param code 类型编码
      * @return true 表示是日期时间类型
@@ -212,7 +206,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否为选择类型
      *
      * @param code 类型编码
      * @return true 表示是选择类型
@@ -223,7 +216,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否为文件上传类型
      *
      * @param code 类型编码
      * @return true 表示是文件上传类型
@@ -234,7 +226,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否为组织机构选择类型
      *
      * @param code 类型编码
      * @return true 表示是组织机构选择类型
@@ -245,7 +236,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否为编辑器类型
      *
      * @param code 类型编码
      * @return true 表示是编辑器类型
@@ -256,7 +246,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否需要存储值
      *
      * @param code 类型编码
      * @return true 表示需要存储值
@@ -267,7 +256,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否支持默认值
      *
      * @param code 类型编码
      * @return true 表示支持默认值
@@ -278,7 +266,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-获取所有输入类型
      *
      * @return 输入类型列表
      */
@@ -287,7 +274,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-获取所有日期时间类型
      *
      * @return 日期时间类型列表
      */
@@ -296,7 +282,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-获取所有选择类型
      *
      * @return 选择类型列表
      */
@@ -305,7 +290,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-获取所有上传类型
      *
      * @return 上传类型列表
      */
@@ -314,7 +298,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-获取所有编辑器类型
      *
      * @return 编辑器类型列表
      */
@@ -323,7 +306,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-获取所有组织机构选择类型
      *
      * @return 组织机构选择类型列表
      */
@@ -332,7 +314,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否为数值类型
      *
      * @param code 类型编码
      * @return true 表示是数值类型
@@ -342,7 +323,6 @@ public enum FieldType {
     }
 
     /**
-     * 20260402-检查是否为布尔类型
      *
      * @param code 类型编码
      * @return true 表示是布尔类型

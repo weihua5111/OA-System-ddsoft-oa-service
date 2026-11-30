@@ -28,7 +28,6 @@ import java.util.List;
 /**
  * 系统用户自定义导入
  *
- * @author 陈伟华
  */
 @Slf4j
 public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo> implements ExcelListener<SysUserImportVo> {
@@ -65,7 +64,7 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
             if (ObjectUtil.isNull(sysUser)) {
                 SysUserBo user = BeanUtil.toBean(userVo, SysUserBo.class);
                 ValidatorUtils.validate(user);
-                // 20261128-chenweihua 校验部门存在性：模板部门编号可能引用已删除/不存在的部门，前置拦截避免外键约束异常
+                // 校验部门存在性：模板部门编号可能引用已删除/不存在的部门，前置拦截避免外键约束异常
                 checkDeptExists(user.getDeptId());
                 user.setPassword(password);
                 user.setCreateBy(operUserId);
@@ -77,7 +76,7 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
                 SysUserBo user = BeanUtil.toBean(userVo, SysUserBo.class);
                 user.setUserId(userId);
                 ValidatorUtils.validate(user);
-                // 20261128-chenweihua 校验部门存在性：模板部门编号可能引用已删除/不存在的部门，前置拦截避免外键约束异常
+                // 校验部门存在性：模板部门编号可能引用已删除/不存在的部门，前置拦截避免外键约束异常
                 checkDeptExists(user.getDeptId());
                 userService.checkUserAllowed(user.getUserId());
                 userService.checkUserDataScope(user.getUserId());
@@ -102,7 +101,7 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
     }
 
     /**
-     * 20261128-chenweihua 校验导入的部门是否存在；不存在则抛出异常计入失败行，避免落库触发外键约束
+     * 校验导入的部门是否存在；不存在则抛出异常计入失败行，避免落库触发外键约束
      */
     private void checkDeptExists(Long deptId) {
         if (ObjectUtil.isNotNull(deptId) && ObjectUtil.isNull(this.deptService.selectDeptById(deptId))) {

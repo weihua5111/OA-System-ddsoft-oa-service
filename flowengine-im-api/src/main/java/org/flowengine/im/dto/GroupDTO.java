@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * Group DTO (for IM API layer)
  *
- * @author 陈伟华
  */
 @Data
 @AllArgsConstructor

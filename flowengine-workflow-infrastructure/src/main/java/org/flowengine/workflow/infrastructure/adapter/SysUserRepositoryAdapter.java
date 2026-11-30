@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
  * 将 SysUserPO 转换为领域模型 SysUser，
  * 隔断 application 层对 infrastructure 持久化对象的直接依赖。
  *
- * @author weihua
- * @date 2026-09-04
  */
 @Component
 @RequiredArgsConstructor
@@ -26,7 +24,7 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
 
     private final SysUserMapper sysUserMapper;
 
-    /** 20261121-chenweihua：{R} 角色名求值需要联查 sys_role，复用同域 SysRoleMapper */
+    /** {R} 角色名求值需要联查 sys_role，复用同域 SysRoleMapper */
     private final SysRoleMapper sysRoleMapper;
 
     @Override
@@ -36,7 +34,7 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
     }
 
     /**
-     * 20261121-chenweihua：查询用户角色名称列表，等价转发 SysRoleMapper 自定义 SQL。
+     * 查询用户角色名称列表，等价转发 SysRoleMapper 自定义 SQL。
      */
     @Override
     public List<String> findRoleNamesByUserId(Long userId) {
@@ -50,7 +48,7 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
     /**
      * 批量查询。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessInstanceQueryService 直连
+     * 2 第 6 批：原 ProcessInstanceQueryService 直连
      * {@code sysUserMapper.selectByUserIds}，自定义 SQL 原样转发，空列表不下发 SQL。
      */
     @Override
@@ -70,7 +68,7 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
     /**
      * 批量按部门ID查询。
      * <p>
-     * 20261014-A0-2 第 6 批：原 DeptUserTreeService 直连 {@code sysUserMapper.selectByDeptIds}，
+     * 2 第 6 批：原 DeptUserTreeService 直连 {@code sysUserMapper.selectByDeptIds}，
      * 自定义 SQL 原样转发（含其 {@code ORDER BY u.dept_id, u.user_id}），空列表不下发 SQL。
      */
     @Override
@@ -90,7 +88,7 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
     /**
      * 按登录名或昵称查询。
      * <p>
-     * 20261016-chenweihua：为详情页补发起人姓名/部门而扩展。{@code fe_wf_inst_info.starter}
+     * 为详情页补发起人姓名/部门而扩展。{@code fe_wf_inst_info.starter}
      * 在 ExternalUseService 路径下写的是 loginName（甚至字面量 "guest"），不是数字 ID，
      * 只有本方法能吃下这种形态。复用 Mapper 里既有的 selectByUserNameOrNickName，不新增 SQL。
      */

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua：B3-T6 TalentRules 纯函数边界钉死（逐字对照前端真源
+ * T6 TalentRules 纯函数边界钉死（逐字对照前端真源
  * D:\dev\oa-web\src\views\hr\demo\logic-talent.ts + __tests__\logic-talent.spec.ts）。
  * 既有 TalentRulesPerfCoefficientTest 只覆盖 perfCoefficientOf，本类补齐其余六函数边界：
  * 权重容差含等号/raw 判定防 round2 先行放宽、加权不归一化、等级阈值含等号归高档/末档兜底/空 ratios、

@@ -16,7 +16,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvServiceRulePO;
 
 /**
  * 服务规则仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同门户配置仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同门户配置仓储。
  */
 @RequiredArgsConstructor
 @Repository
@@ -86,7 +86,7 @@ public class FeRsvServiceRuleRepositoryImpl implements FeRsvServiceRuleRepositor
     /**
      * 资源级规则覆盖服务级规则。
      *
-     * 20261007-chenweihua：fe_rsv_service_rule 的 30 个业务列全部 NOT NULL，
+     * fe_rsv_service_rule 的 30 个业务列全部 NOT NULL，
      * 意味着资源级规则一旦存在就是一份<b>完整</b>配置，不存在"只改一个字段"的中间态。
      * 因此这里不做逐字段回落，只补一个可空列——
      * reminder_config（提醒配置 jsonb）。未配提醒的资源级规则应继承服务级的，
@@ -102,7 +102,7 @@ public class FeRsvServiceRuleRepositoryImpl implements FeRsvServiceRuleRepositor
 
     /**
      * 逐字段复制服务规则。
-     * 20261007-chenweihua：不用 BeanUtils.copyProperties 是因为它连 null 一起复制，
+     * 不用 BeanUtils.copyProperties 是因为它连 null 一起复制，
      * 源对象里每个未显式赋值的 Integer 字段都会变成 null 覆盖掉目标对象——
      * 用在这里会把一条完整的资源级规则清空成只剩主键。
      */

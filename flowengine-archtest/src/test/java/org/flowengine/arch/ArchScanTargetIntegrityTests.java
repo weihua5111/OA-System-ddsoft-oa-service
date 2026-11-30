@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 架构门禁自检：确保「被扫描的模块」在 pom 里真的声明了依赖。
  *
- * <p>20261010-chenweihua：起因是一次真实的假红。给 OKR 域加完 archtest 规则后，
+ * <p>：起因是一次真实的假红。给 OKR 域加完 archtest 规则后，
  * 规则报的是 {@code failed to check any classes}——看起来像规则写错，
  * 实际原因是 {@code flowengine-archtest/pom.xml} 没声明 {@code flowengine-okr-*} 四个 jar，
  * ArchUnit 的 {@code importPackages("org.flowengine.okr..")} 导入了<b>空集</b>，
@@ -58,7 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <hr>
  *
- * <p><b>20261010-chenweihua 首次启用本自检时的实测结论（重要，不要"修"回去）</b>：
+ * <p><b> 首次启用本自检时的实测结论（重要，不要"修"回去）</b>：
  * 本自检一上线就在 TOPOLOGY / FILEMANAGER / COMMUNITY / MARKET 四个分组失败，
  * 核对后确认<b>不是自检误报，而是仓库里真实存在的「假绿」</b>：
  * <ul>
@@ -85,7 +85,7 @@ class ArchScanTargetIntegrityTests {
 
     /**
      * 提取 importPackages 中声明的包前缀。
-     * 20261010-chenweihua：只抓形如 {@code "org.flowengine.xxx.."} 的字面量——
+     * 只抓形如 {@code "org.flowengine.xxx.."} 的字面量——
      * 刻意不解析 Java 语法，因为这里要防的是「人手写前缀时漏了一个」，
      * 正则足以覆盖，且不引 JavaParser 这种重依赖。
      */
@@ -125,7 +125,7 @@ class ArchScanTargetIntegrityTests {
 
     /**
      * 每个扫描前缀都必须能对应到仓库里真实存在的模块目录。
-     * 20261010-chenweihua：防的是另一个方向——规则里写了「org.flowengine.foo..」
+     * 防的是另一个方向——规则里写了「org.flowengine.foo..」
      * 但仓库根本没有 foo 模块（或改名后没同步），
      * 此时前述 isEmpty 检查也会失败，但原因完全不同（不是缺 jar 依赖，是前缀写错）。
      * 分开断言是为了让失败信息能直接指出该修哪一边。
@@ -159,7 +159,7 @@ class ArchScanTargetIntegrityTests {
     /**
      * 解析规则测试类，产出「importAll 分组名 → 该组的扫面前缀列表」。
      *
-     * <p>20261010-chenweihua：刻意采用「先按分号切分语句、再在语句上找 importAll」
+     * <p>：刻意采用「先按分号切分语句、再在语句上找 importAll」
      * 的方式，而不是直接用 {@code importAll\(...\)} 去正则抓括号——因为实参串里
      * 本身含有引号与括号字符，用非贪婪括号匹配容易在注释或字符串里错配。
      * 切分语句后每个 importAll 调用必然完整落在一条语句内，解析结果可复现。
@@ -191,7 +191,7 @@ class ArchScanTargetIntegrityTests {
 
     /**
      * 把源码切成语句片段。
-     * 20261010-chenweihua：用「按分号切分」而不是逐字符扫描——本类只关心
+     * 用「按分号切分」而不是逐字符扫描——本类只关心
      * importAll 调用与它前面的注解，字符串里的分号在本文件里不存在，
      * 简单切分足够且更易读。切分时把每段的上文（上一个分号到本段）一并保留，
      * 这样能读到紧邻的 {@code @Disabled} 注解。
@@ -221,7 +221,7 @@ class ArchScanTargetIntegrityTests {
 
     /**
      * 判断前缀能否对应到某个模块目录。
-     * 20261010-chenweihua：本仓库布局有三套，必须逐个枚举候选：
+     * 本仓库布局有三套，必须逐个枚举候选：
      * <ul>
      *   <li>模式 A/C：{@code org.flowengine.xxx..} → 模块 {@code flowengine-xxx-*}</li>
      *   <li>模式 B：{@code org.flowengine.application.xxx..} →
@@ -281,7 +281,7 @@ class ArchScanTargetIntegrityTests {
 
     /**
      * 读取规则测试类源码。
-     * 20261010-chenweihua：测试的工作目录是模块根（flowengine-archtest/），
+     * archtest/），
      * 但为稳妥起见也尝试从上级目录找——避免因 surefire 工作目录配置变化而假失败。
      */
     private String readRulesTestSource() {
@@ -323,7 +323,7 @@ class ArchScanTargetIntegrityTests {
     /**
      * 生成可操作的中文修复指引，而不是让后来者对着一句断言失败发呆。
      *
-     * <p>20261010-chenweihua：指引只写「该补哪个 artifact」是没用的——
+     * <p>：指引只写「该补哪个 artifact」是没用的——
      * 本仓库 artifactId 与包名不一一对应（模式 B 的 {@code application.carousel}
      * 对应 artifact {@code flowengine-carousel-application}），照包名猜出来的 id 多半不存在。
      * 所以改成两条可执行的排查动作：先确认模块是否存在，再补依赖。

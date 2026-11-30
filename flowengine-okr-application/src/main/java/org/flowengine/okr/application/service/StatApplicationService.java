@@ -39,7 +39,7 @@ import java.util.Set;
  * 统计应用服务（方案 §4 M8，8 项：雷达图、团队切换、侧栏、组织下钻、对齐树、
  * 达成分布、质量分析、导出）。S4 验收标准：<b>雷达图数值与库中数据逐项一致</b>。
  *
- * <p>20261010-chenweihua：本类<b>只做取数，不做算法</b>。所有加权、分桶、占比
+ * <p>：本类<b>只做取数，不做算法</b>。所有加权、分桶、占比
  * 都委托给 {@link StatAggregator}（纯静态、可穷举单测）。放在这里写的话
  * 「逐项一致」这条验收就只能靠人肉比对。
  *
@@ -73,13 +73,13 @@ public class StatApplicationService {
             DIM_CHECKIN_RATE, DIM_BLOCKER_FREE_RATE);
 
     /**
-     * 跨周期趋势默认周期数（20261110-chenweihua）：与前端趋势图「一屏 8 个点、
+     * 跨周期趋势默认周期数（：与前端趋势图「一屏 8 个点、
      * 标签不重叠」的排版约定对齐，故取 8；调用方（前端周期下拉）可显式覆盖。
      */
     private static final int TREND_DEFAULT_LIMIT = 8;
 
     /**
-     * 跨周期趋势上限（20261110-chenweihua）：本方法按「每周期一次 summary + 一次 radar」
+     * 跨周期趋势上限（：本方法按「每周期一次 summary + 一次 radar」
      * 取数（见 {@link #cycleTrend} 注释里的取舍），上限就是查询次数的上限，
      * 24 个点对应「两年季度 ×2 或约半年周度」，再多趋势图自己也读不出来。
      */
@@ -218,7 +218,7 @@ public class StatApplicationService {
         List<Long> krIds = krs.stream().map(FeOkrKeyResult::getId).toList();
 
         // 每个 KR 取其「最新一次」打卡。
-        // 20261110-chenweihua（审计 B9）：判据从 weekOf(c) > weekOf(exist) 换成 BY_SUBMIT_ASC ——
+        // B9）：判据从 weekOf(c) > weekOf(exist) 换成 BY_SUBMIT_ASC ——
         // 只比周次时，同一周内的多条日打卡会被当成等价，先遍历到的那条胜出，
         // 而 selectByKeyResultIds 是升序返回的，于是「最新」实际取成了本周<b>最早</b>那条，
         // 质量看板的信心度分布整体滞后到周一。
@@ -254,11 +254,11 @@ public class StatApplicationService {
     /**
      * 对齐树（方案 §4 M8「对齐树」）。按 parent_id 组装，父已放弃则整棵子树不可见。
      *
-     * <p>20261010-chenweihua：父被放弃时子节点<b>不作为顶层浮现</b>。
+     * <p>：父被放弃时子节点<b>不作为顶层浮现</b>。
      * 让它们浮上来会产生一批「无父的二级节点」，在树视图里看起来像根目标，
      * 使用者会以为公司顶层多了几个战略目标。
      *
-     * <p>20261010-chenweihua（M10 接线）：<b>可见性过滤发生在组装树之前</b>，
+     * <p> 接线）：<b>可见性过滤发生在组装树之前</b>，
      * 且被过滤掉的目标不会把子节点「顶」成根节点——否则跨部门的子目标会以
      * 根目标的形式浮上来，看上去像公司多了几个战略目标。
      * 这与「父被放弃则整棵子树不可见」用的是同一套判定，可复用同一段逻辑。
@@ -329,7 +329,7 @@ public class StatApplicationService {
     /**
      * 评分表导出（方案 §4 M8「导出」）。
      *
-     * <p>20261010-chenweihua：返回逐 KR 的明细行，<b>不生成文件流</b>。
+     * <p>：返回逐 KR 的明细行，<b>不生成文件流</b>。
      * 文件格式（Excel/CSV/前端打印）是前端与运维的选择；后端一旦硬编码一种格式，
      * 改格式就要动后端发版，而这类改动本来只该改前端。
      *
@@ -385,11 +385,11 @@ public class StatApplicationService {
     /**
      * 取周期内可见（未放弃目标之下）的 KR，并按部门收窄。
      *
-     * <p>20261010-chenweihua：<b>先按目标状态过滤，再按部门过滤</b>。
+     * <p>：<b>先按目标状态过滤，再按部门过滤</b>。
      * KR 的 deptId 未填时继承目标，因此两边都要判——只判 KR 会漏掉继承来的部门，
      * 只判目标会漏掉 KR 被单独指定到别的部门的情况。
      *
-     * <p>20261010-chenweihua（M10 接线）：<b>本方法是统计看板唯一的取数闸门</b>，
+     * <p> 接线）：<b>本方法是统计看板唯一的取数闸门</b>，
      * radar / distribution / quality / exportRows / alignmentTree 全部经此。
      * 所以数据权限接在这一处，就等于同时护住五个端点——看板会聚合全量数据，
      * 是越权读收益最高的地方，也是最不该依赖「每个端点都记得自己过滤」的地方。
@@ -465,7 +465,7 @@ public class StatApplicationService {
     }
 
     /**
-     * 看板汇总（20261104-chenweihua 联调补端点）。
+     * 看板汇总（ 联调补端点）。
      *
      * <p>返回 Dashboard 顶部一眼可见的六个数字：目标总数、KR 总数、三档信心度计数、
      * 平均得分。口径与 {@link #radar} / {@link #distribution} 一致——
@@ -513,7 +513,7 @@ public class StatApplicationService {
     }
 
     /**
-     * 跨周期趋势（20261110-chenweihua，「周期统计图」需求）。
+     * 跨周期趋势（，「周期统计图」需求）。
      *
      * <p><b>本方法存在的唯一理由，也是它最重要的一条约束：同一个数字在「统计分析」页
      * 只能有一个值。</b>所以它刻意<b>不写任何聚合逻辑</b>，而是逐周期复用
@@ -570,7 +570,7 @@ public class StatApplicationService {
     }
 
     /**
-     * 目标逐周进度曲线（20261110-chenweihua，「周期统计图」需求）。
+     * 目标逐周进度曲线（，「周期统计图」需求）。
      *
      * <p><b>progress 复用目标当前进度的加权口径</b>：
      * {@link ObjectiveApplicationService#weightedProgress}，也就是详情页/列表上那个进度条
@@ -674,7 +674,7 @@ public class StatApplicationService {
     }
 
     /**
-     * 看板汇总数据（20261104-chenweihua）。
+     * 看板汇总数据（。
      *
      * @param objectiveCount 可见目标数（已排除放弃目标）
      * @param krCount        可见 KR 数
@@ -734,7 +734,7 @@ public class StatApplicationService {
     }
 
     /**
-     * 跨周期趋势的单行（20261110-chenweihua，{@link #cycleTrend}）。
+     * 跨周期趋势的单行（，{@link #cycleTrend}）。
      *
      * <p>数字全部来自被复用的 {@link #summary} / {@link #radar}，本记录不做任何换算或补值：
      * 三个取值（avgScore / achievementRate / checkinRate）都是 0-1 区间，
@@ -759,7 +759,7 @@ public class StatApplicationService {
     }
 
     /**
-     * 目标逐周进度曲线的单行（20261110-chenweihua，{@link #objectiveWeeklyTrend}）。
+     * 目标逐周进度曲线的单行（，{@link #objectiveWeeklyTrend}）。
      *
      * @param cycleWeek    周期第 N 周（从 1 起，与周卡的 cycle_week 同一编号体系）
      * @param weekStart    该周起始日（周期开始日 + (N-1)×7 天，与 week_count 推算同口径）

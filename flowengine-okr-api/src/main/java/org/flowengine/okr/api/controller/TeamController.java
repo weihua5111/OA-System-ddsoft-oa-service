@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 团队下拉接口（20261104-chenweihua 联调补端点）。
+ * 团队下拉接口（ 联调补端点）。
  *
  * <p>用途：目标表单「所属团队」下拉。OKR 模块无独立团队表，
  * 数据从 fe_okr_objective 反推部门 id；正式版应接 sys_dept 域。

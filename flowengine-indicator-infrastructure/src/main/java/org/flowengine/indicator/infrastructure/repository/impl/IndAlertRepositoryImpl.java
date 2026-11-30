@@ -30,7 +30,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 告警治理仓储实现。分页口径与演示层一致：无 sort 时 DB 分页，有 sort 时带上限取回由应用层内存排序。
  */
 @RequiredArgsConstructor

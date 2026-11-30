@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 集成系统类型（契约 05 卷 §5.9 专项族 integration，字典 integration_kind）。
- * 20261116-chenweihua：真源 demo/integration.ts IntegrationKind / integrationKindLabel。
+ * 真源 demo/integration.ts IntegrationKind / integrationKindLabel。
  */
 @Getter
 public enum PartnerIntegrationKindEnum {

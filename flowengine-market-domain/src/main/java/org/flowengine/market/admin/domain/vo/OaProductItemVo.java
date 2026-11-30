@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 产品项 VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class OaProductItemVo implements Serializable {

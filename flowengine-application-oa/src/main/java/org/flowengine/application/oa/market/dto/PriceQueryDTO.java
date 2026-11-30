@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 价格查询DTO
  *
- * @author 陈伟华
  */
 public class PriceQueryDTO implements Serializable {
 

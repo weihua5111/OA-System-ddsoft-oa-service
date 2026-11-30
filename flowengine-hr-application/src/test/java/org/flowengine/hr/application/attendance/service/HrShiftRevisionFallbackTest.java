@@ -20,7 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua B4-T4：考勤域 revision 回退先读值钉死（照 core HrHeadcount/payroll HrSalaryStructure 同构）。
+ * B4-T4：考勤域 revision 回退先读值钉死（照 core HrHeadcount/payroll HrSalaryStructure 同构）。
  * 冻结 DTO 无 revision 字段——cmd 无 revision 回退先读值更新成功；
  * mock updateById 返 0 仍抛冲突（两并发同读 rev N，先提交者 N+1，后者 WHERE N 失败）——乐观锁并发语义不削弱。
  */

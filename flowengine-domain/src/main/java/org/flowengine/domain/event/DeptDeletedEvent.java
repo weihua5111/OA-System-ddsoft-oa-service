@@ -6,8 +6,6 @@ import lombok.Getter;
 /**
  * 部门删除领域事件
  *
- * @author 陈伟华
- * @since 2026-04-11
  */
 @Getter
 public class DeptDeletedEvent extends DomainEvent {

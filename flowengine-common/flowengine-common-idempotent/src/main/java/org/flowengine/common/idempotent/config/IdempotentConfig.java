@@ -8,7 +8,6 @@ import org.springframework.data.redis.connection.RedisConfiguration;
 /**
  * 幂等功能配置
  *
- * @author 陈伟华
  */
 @AutoConfiguration(after = RedisConfiguration.class)
 public class IdempotentConfig {

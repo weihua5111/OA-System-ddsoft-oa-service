@@ -18,8 +18,6 @@ import org.slf4j.LoggerFactory;
  *
  * <p>开发时间：2026-09-11 — 审计确认无调用面，标记废弃；保留类仅为避免外部反射/文档链接断裂。
  *
- * @author ChenWeihua
- * @since JDK 25
  * @deprecated 使用 ProcessRejectDomainService / FlowableEngineService 退回 API
  */
 @Deprecated(forRemoval = true, since = "2026-09-11")

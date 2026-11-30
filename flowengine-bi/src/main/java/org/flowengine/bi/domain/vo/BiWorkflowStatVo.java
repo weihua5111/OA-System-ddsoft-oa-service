@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 流程统计VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class BiWorkflowStatVo implements Serializable {

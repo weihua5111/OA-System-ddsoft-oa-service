@@ -44,7 +44,7 @@ import java.io.IOException;
 /**
  * 全局异常处理器
  *
- * <p>20261018-chenweihua-安全整改（M-14）：把「回显异常原文」与「回显固定文案」分成两类，
+ * <p>：把「回显异常原文」与「回显固定文案」分成两类，
  * 只改后者。判据是这条 message 是不是开发者写给使用者看的：</p>
  *
  * <p>保持回显的：ServiceException / BaseException / UserException / BusinessException
@@ -60,7 +60,6 @@ import java.io.IOException;
  * <p>代价如实说明：线上排障不再能从响应体直接看到根因，须看服务端日志
  * （本类所有分支都带请求 URI 与完整堆栈，日志侧信息不丢）。</p>
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestControllerAdvice
@@ -86,7 +85,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 20260506-陈伟华-静默处理 NoHandlerFoundException，避免前端调用不存在接口时后端报错
+     * 静默处理 NoHandlerFoundException，避免前端调用不存在接口时后端报错
      */
     @ExceptionHandler(NoHandlerFoundException.class)
     @ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
@@ -97,7 +96,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 20260917-chenweihua：Spring 6 在静态资源映射开启时，未匹配到 Controller 会抛
+     * Spring 6 在静态资源映射开启时，未匹配到 Controller 会抛
      * NoResourceFoundException（不再是 NoHandlerFoundException），原先落到未知异常 ERROR。
      * 与 NoHandlerFoundException 同样按 404 静默返回。
      */
@@ -123,7 +122,7 @@ public class GlobalExceptionHandler {
     /**
      * 模块化业务异常（BaseException 子类）
      *
-     * 20261013-chenweihua-新增。
+     * 新增。
      *
      * 背景：TenantException / FileException 都继承 BaseException（→ RuntimeException），
      * 而本类原先只按UserException / ServiceException 这些具体子类注册 handler，
@@ -153,7 +152,7 @@ public class GlobalExceptionHandler {
 
     /**
      * 验证码已过期
-     * 20260511-陈伟华-修复：添加专门的处理，返回友好的错误提示给前端刷新验证码
+     * 修复：添加专门的处理，返回友好的错误提示给前端刷新验证码
      */
     @ExceptionHandler(CaptchaExpireException.class)
     public R<Void> handleCaptchaExpireException(CaptchaExpireException e, HttpServletRequest request) {
@@ -164,7 +163,7 @@ public class GlobalExceptionHandler {
 
     /**
      * 验证码错误
-     * 20260511-陈伟华-修复：添加专门的处理，返回友好的错误提示给前端刷新验证码
+     * 修复：添加专门的处理，返回友好的错误提示给前端刷新验证码
      */
     @ExceptionHandler(CaptchaException.class)
     public R<Void> handleCaptchaException(CaptchaException e, HttpServletRequest request) {
@@ -195,7 +194,7 @@ public class GlobalExceptionHandler {
 
     /**
      * 权限不足异常
-     * 
+     *
      * 开发时间：2026-09-07
      * 作者：chenweihua
      * 说明：权限异常由于角色/权限配置问题导致，非代码实现问题
@@ -303,7 +302,7 @@ public class GlobalExceptionHandler {
             log.debug("请求地址'{}',客户端已断开: {}", requestURI, e.getMessage());
             return null;
         }
-        // 20261025-chenweihua：请求体 JSON 非法被包装成 RuntimeException 时，按 400 处理。
+        // 请求体 JSON 非法被包装成 RuntimeException 时，按 400 处理。
         // 【为什么要加这一段】JsonUtils.parseObject 用 new RuntimeException(e) 把 Jackson 的
         //   JsonParseException 包了一层，而本类为 JsonParseException / HttpMessageNotReadableException
         //   都注册了 400 的 handler —— 但真正抛出来的是外层 RuntimeException，两个 handler 都匹配不上，
@@ -321,7 +320,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 20261025-chenweihua-新增：沿 cause 链找 JSON 解析类异常（最多 5 层）。
+     * 新增：沿 cause 链找 JSON 解析类异常（最多 5 层）。
      *
      * <p><b>为什么要找</b>：本类对 {@code JsonParseException} / {@code HttpMessageNotReadableException}
      * 都注册了「400 请求格式错误」的 handler，但工具类（{@code JsonUtils.parseObject}）

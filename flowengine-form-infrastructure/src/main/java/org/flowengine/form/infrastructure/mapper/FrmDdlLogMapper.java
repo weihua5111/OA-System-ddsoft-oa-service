@@ -6,8 +6,7 @@ import org.flowengine.form.infrastructure.persistence.po.FrmDdlLogPO;
 import org.springframework.stereotype.Repository;
 
 /**
- * 20260723-DDL 审计 Mapper
- * @author 陈伟华
+ * 审计 Mapper
  */
 @Mapper
 @Repository

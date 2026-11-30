@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 新闻DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "新闻DTO")

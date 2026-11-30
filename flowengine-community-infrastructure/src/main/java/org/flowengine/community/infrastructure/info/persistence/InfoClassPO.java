@@ -10,8 +10,6 @@ import lombok.Setter;
  * <p>
  * 分类挂在栏目下，文章可直接归属到分类。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

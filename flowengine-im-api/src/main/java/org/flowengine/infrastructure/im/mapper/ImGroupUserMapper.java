@@ -7,9 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 20260328-新增，群组成員Mapper
  *
- * @author ChenWeihua
  */
 public interface ImGroupUserMapper extends BaseMapper<ImGroupUserPO> {
 

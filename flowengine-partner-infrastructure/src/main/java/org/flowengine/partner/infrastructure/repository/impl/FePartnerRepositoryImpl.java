@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 伙伴主档仓储实现。
- * 20261115-chenweihua：显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic（契约 00 卷），
+ * 显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic（契约 00 卷），
  * 逻辑删除后仍需支持运维查询与合并追溯。
  *
  * <p><b>role/grade 筛选用 LIKE 打 text 列</b>：roles 是 JSON 文本，

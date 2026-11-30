@@ -9,9 +9,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260723-数据迁移日志
  * 记录 Flowable act_ru_variable / act_hi_varinst → 物理业务表 的迁移过程
- * @author 陈伟华
  */
 @Data
 @TableName("fe_frm_migration_log")

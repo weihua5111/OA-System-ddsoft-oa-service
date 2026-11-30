@@ -23,7 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * 20261115-chenweihua：P1-04 批量 / 文件夹打包下载（企业网盘必备，原模块完全缺失）。
+ * 04 批量 / 文件夹打包下载（企业网盘必备，原模块完全缺失）。
  *
  * <p>流式 ZipOutputStream 直写响应：逐文件读 8KB 缓冲写出，内存恒定，避免整包驻留导致 OOM。
  * 每个文件独立做 canDownload 鉴权（与单文件下载同口径），无权文件跳过。

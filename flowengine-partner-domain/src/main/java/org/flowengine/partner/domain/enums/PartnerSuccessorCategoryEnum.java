@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 承接方案分类（契约 05 卷 §5.8 专项族 exit，字典 successor_category）。
- * 20261116-chenweihua：真源 demo/exit.ts SuccessorCategory / successorCategoryLabel。
+ * 真源 demo/exit.ts SuccessorCategory / successorCategoryLabel。
  */
 @Getter
 public enum PartnerSuccessorCategoryEnum {

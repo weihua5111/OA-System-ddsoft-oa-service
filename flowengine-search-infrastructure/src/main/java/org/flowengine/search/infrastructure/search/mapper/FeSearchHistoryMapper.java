@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 搜索历史Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface FeSearchHistoryMapper extends BaseMapper<FeSearchHistoryPO> {

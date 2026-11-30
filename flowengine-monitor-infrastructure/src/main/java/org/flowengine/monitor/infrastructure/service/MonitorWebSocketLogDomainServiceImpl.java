@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * WebSocket日志领域服务实现
  *
- * @author weihua
  */
 @Slf4j
 @Service

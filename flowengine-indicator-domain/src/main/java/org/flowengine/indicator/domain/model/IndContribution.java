@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 贡献度分解行（契约 ContributionRow）。比率类指标跨维度不可加，
  * 界面标注「按偏离量分解」，算法不区分类型。
  */

@@ -16,10 +16,8 @@ import java.util.List;
 
 /**
  * 最近使用应用Controller
- * 20260515-陈伟华-最近使用应用管理接口
+ * 最近使用应用管理接口
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Tag(name = "最近使用应用管理", description = "最近使用应用：查询、记录、清空")
@@ -33,7 +31,7 @@ public class NewtabRecentAppController {
 
     /**
      * 查询最近使用应用列表
-     * 20260515-陈伟华-按最后使用时间倒序返回
+     * 按最后使用时间倒序返回
      */
     @SaCheckLogin
     @GetMapping("/list")
@@ -47,7 +45,7 @@ public class NewtabRecentAppController {
 
     /**
      * 记录应用使用
-     * 20260515-陈伟华-每次打开应用时调用
+     * 每次打开应用时调用
      */
     @SaCheckLogin
     @PostMapping("/record")
@@ -61,7 +59,7 @@ public class NewtabRecentAppController {
 
     /**
      * 清空最近使用
-     * 20260515-陈伟华-清空当前用户的最近使用记录
+     * 清空当前用户的最近使用记录
      */
     @SaCheckLogin
     @DeleteMapping("/clear")

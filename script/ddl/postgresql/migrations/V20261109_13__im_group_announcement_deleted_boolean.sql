@@ -1,4 +1,4 @@
--- 20261109-chenweihua：修正群公告逻辑删除列类型
+-- 修正群公告逻辑删除列类型
 -- 背景：V20261109_06 把 deleted 建成 SMALLINT，但 ImGroupAnnouncement.deleted 是 Boolean，
 --       MyBatis-Plus 生成的 SQL 为 "deleted = ?" 且参数为 boolean，PostgreSQL 报
 --       "operator does not exist: smallint = boolean"，公告列表/详情整体不可用。

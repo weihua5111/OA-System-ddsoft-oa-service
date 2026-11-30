@@ -3,7 +3,6 @@ package org.flowengine.common.log.enums;
 /**
  * 业务操作类型
  *
- * @author 陈伟华
  */
 public enum BusinessType {
     /**

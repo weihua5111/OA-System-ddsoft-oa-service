@@ -24,9 +24,8 @@ import java.util.Map;
 /**
  * 应用列表控制器（personal-setting basics.vue / service-config-setting.vue / add-business-setting.vue 消费）
  * 路径：/system/application/list、/system/application/groupTree
- * 20261002-补齐：原 404 接口，返回 fe_app 表数组（前端 fetchGetApplicationList 期望 res.data 为数组）
+ * 原 404 接口，返回 fe_app 表数组（前端 fetchGetApplicationList 期望 res.data 为数组）
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feSystemApplicationController")

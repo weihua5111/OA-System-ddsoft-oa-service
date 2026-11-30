@@ -11,8 +11,6 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
  *
  * <p>模块开关：flowengine.adapter.enabled=false 可整体禁用适配器层自动装配。
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @AutoConfiguration
 @ConfigurationPropertiesScan

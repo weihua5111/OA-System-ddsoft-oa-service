@@ -14,8 +14,6 @@ import lombok.NoArgsConstructor;
  * 与 {@link SysUser}（sys_user）不是同一张表：{@code SysDept} 一行 = 一个部门节点，
  * 支撑部门树的父子关系（{@code parentId}）构建。
  *
- * @author chenweihua
- * @date 2026-10-14
  */
 @Data
 @Builder

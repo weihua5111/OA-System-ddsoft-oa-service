@@ -9,8 +9,6 @@ package org.flowengine.domain.model.im.value;
  * - 线程安全工厂方法提供不变对象
  * - 自定义equals/hashCode 基于 code 字段比较
  *
- * @author ChenWeihua
- * @date 2026-04-05
  */
 public record ReadState(
     int code,

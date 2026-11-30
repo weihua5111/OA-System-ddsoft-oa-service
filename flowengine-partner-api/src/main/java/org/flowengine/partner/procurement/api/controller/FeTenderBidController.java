@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 投标接口（契约 06 卷 §6.5.1 读 + §6.5.2 递交/撤回）。
  *
- * <p>20261117-chenweihua：递交/撤回成功文案经 R.okMsg 原样回传；逾期拒收由服务层先落痕再报 code500。
+ * <p>：递交/撤回成功文案经 R.okMsg 原样回传；逾期拒收由服务层先落痕再报 code500。
  * 权限段 partner:procurement:bid:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

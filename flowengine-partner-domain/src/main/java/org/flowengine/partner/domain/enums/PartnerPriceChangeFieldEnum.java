@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 价格变更字段（契约 03 卷 §3.6 partner_price_change_field）。
- * 20261116-chenweihua：四值含 standardPrice —— demo PriceChangeField 类型只有三值，
+ * 四值含 standardPrice —— demo PriceChangeField 类型只有三值，
  * 但契约 §3.6 明确列 standardPrice 且 demo 层级投影代码预留了标准价位，按契约补齐；
  * 变更 standardPrice 时层级投影以新值替换标准价（demo 未覆盖的契约扩展，实现状态节注明）。
  */

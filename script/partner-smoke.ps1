@@ -60,7 +60,7 @@ $resources = @(
   'incentivePolicy','incentiveTxn','incentiveAccrual','priceProtection','stockSnapshot','posImport','marketingCampaign','offPortalDeal'
 )
 $deferred = @('kybCheck')
-# 20261117-mavis：激励域三资源后端钉住契约 04 §4.2 族路径（与前端 api/partner.ts 同映射）；
+# 激励域三资源后端钉住契约 04 §4.2 族路径（与前端 api/partner.ts 同映射）；
 # 其余资源名即路径段。list 一律带 scope=all（超管全量，对齐演示态显示全部）。
 $pathMap = @{ incentivePolicy='incentive/policy'; incentiveTxn='incentive/txn'; incentiveAccrual='incentive/accrual' }
 Write-Output '==== 56 通用资源 list 顶层 rows 核验（scope=all） ===='

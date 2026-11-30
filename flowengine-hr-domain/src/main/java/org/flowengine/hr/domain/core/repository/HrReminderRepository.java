@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 人事提醒（生日/周年/转正/合同/证照/退休）仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）。
  */
 public interface HrReminderRepository {
@@ -27,6 +27,6 @@ public interface HrReminderRepository {
     /** 整行更新（显式 revision 乐观锁，业务列全量 SET），返回影响行数：0 表示版本冲突或已删除 */
     int updateById(HrReminder entity);
 
-    /** 批量逻辑删除（显式 UPDATE del_flag，update_by 记录操作人 operator；20261117-chenweihua 审查 T3 Minor#5），返回影响行数 */
+    /** 批量逻辑删除（显式 UPDATE del_flag，update_by 记录操作人 operator； 审查 T3 Minor#5），返回影响行数 */
     int deleteByIds(List<Long> ids, String operator);
 }

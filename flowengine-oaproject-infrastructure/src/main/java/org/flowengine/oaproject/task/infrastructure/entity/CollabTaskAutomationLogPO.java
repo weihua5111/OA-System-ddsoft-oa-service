@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 自动化执行日志（P2-12）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_automation_log")

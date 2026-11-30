@@ -11,7 +11,6 @@ import java.io.Serializable;
  *
  * <p>用于新建连接时的连接测试
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

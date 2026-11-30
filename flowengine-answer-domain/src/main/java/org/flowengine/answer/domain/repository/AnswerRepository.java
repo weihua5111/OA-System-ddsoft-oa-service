@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 回答仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  * clearAccepted/markAccepted 配对支撑「采纳更换」：先清旧再立新，同事务由应用层保证。
  */
 public interface AnswerRepository {

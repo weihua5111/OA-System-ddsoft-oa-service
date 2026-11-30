@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * CRM 任务类型。
- * 20261026-chenweihua：普通任务与跟进任务的区别是「是否绑定业务对象」，
+ * 普通任务与跟进任务的区别是「是否绑定业务对象」，
  * 跟进任务必须带 biz_type / biz_id，落库时按此校验，避免产生挂不上任何对象的假跟进任务。
  */
 public enum TaskTypeEnum {

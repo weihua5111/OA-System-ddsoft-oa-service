@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 标签仓储实现。
- * 20261126-chenweihua：selectByName + insert 支撑「按名找或建」，name 局部唯一索引兜底并发重名；
+ * selectByName + insert 支撑「按名找或建」，name 局部唯一索引兜底并发重名；
  * incrUseCount 走 setSql 原子增减；热门标签按 use_count 降序。
  */
 @Slf4j

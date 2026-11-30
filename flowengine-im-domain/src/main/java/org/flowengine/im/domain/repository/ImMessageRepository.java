@@ -10,7 +10,6 @@ import java.util.Optional;
  * IM 消息仓储接口（flowengine-im-domain）
  * 定义消息持久化操作，供领域服务使用
  *
- * @author 陈伟华
  */
 public interface ImMessageRepository {
 
@@ -161,7 +160,7 @@ public interface ImMessageRepository {
     List<ImMessage> findBySessionId(String sessionId);
 
     /**
-     * 20261109-chenweihua：查询群会话中的图片/视频/文件消息，供「历史群文件回填」使用。
+     * 查询群会话中的图片/视频/文件消息，供「历史群文件回填」使用。
      * <p>群会话的 session_id 就是 groupId；只取带文件地址的附件消息，避免全量加载文本消息。
      *
      * @param sessionId 群会话ID（即群ID）
@@ -170,7 +169,7 @@ public interface ImMessageRepository {
     List<ImMessage> findFileMessagesBySessionId(String sessionId);
 
     /**
-     * 20261109-chenweihua：分页查询群会话中的附件消息，供「未绑定群文件夹」的群直接展示群文件。
+     * 分页查询群会话中的附件消息，供「未绑定群文件夹」的群直接展示群文件。
      * <p>翻页在 SQL 侧完成，避免把整个群的历史消息拉进内存。
      *
      * @param sessionId 群会话ID（即群ID）
@@ -182,7 +181,7 @@ public interface ImMessageRepository {
     List<ImMessage> findFileMessagesBySessionIdPage(String sessionId, String keyword, int offset, int limit);
 
     /**
-     * 20261109-chenweihua：统计群会话中的附件消息总数（与分页查询同条件）。
+     * 统计群会话中的附件消息总数（与分页查询同条件）。
      */
     long countFileMessagesBySessionId(String sessionId, String keyword);
 

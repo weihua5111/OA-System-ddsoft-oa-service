@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 预约单列表项出参。
- * 20261007-chenweihua：字段与前端 {@code Api.Reservation.Order} 逐项对应，
+ * 字段与前端 {@code Api.Reservation.Order} 逐项对应，
  * 两边任何一方不得单方面改名——前端取值失败是静默的（渲染成空单元格），
  * 不会报错，只会表现为「列表页有些列是空的」。
  *
@@ -28,7 +28,7 @@ public class OrderVO implements Serializable {
 
     /**
      * 受约人待办主键，接单/拒单入口（provider 页按钮调用 handle 接口）。
-     * 20261009-audit 补齐：此前列表不回 taskId，前端 provider 页无法发起
+     * 补齐：此前列表不回 taskId，前端 provider 页无法发起
      * POST /reservation/provider/{taskId}/handle，受约人承接动作走不通。
      * 仅受约人 Tab（pending_confirm 等）填充，台账等列表为 null。
      */

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260401-文件权限继承 Controller
+ * Controller
  * 实现：子文件自动继承父文件夹权限
  *
  * <p><b>20261018 安全加固（F-12）</b>：{@code /final-permissions} 的 {@code targetUserId}
@@ -35,7 +35,6 @@ public class FileInheritController {
     }
 
     /**
-     * 20260401-设置继承权限
      */
     @PostMapping("/apply")
     public R<?>  inheritPermissions(@RequestBody Map<String, Object> params) {
@@ -52,7 +51,6 @@ public class FileInheritController {
     }
 
     /**
-     * 20260401-移除继承权限
      */
     @PostMapping("/remove")
     public R<?>  removeInheritedPermissions(@RequestBody Map<String, Object> params) {
@@ -69,7 +67,6 @@ public class FileInheritController {
     }
 
     /**
-     * 20260401-更新继承权限
      */
     @PostMapping("/update")
     public R<?>  updateInheritedPermissions(@RequestBody Map<String, Object> params) {
@@ -86,7 +83,6 @@ public class FileInheritController {
     }
 
     /**
-     * 20260401-获取继承链
      */
     @GetMapping("/chain")
     public R<?>  getInheritChain(@RequestParam Long fileId) {
@@ -100,7 +96,6 @@ public class FileInheritController {
     }
 
     /**
-     * 20260401-获取最终权限
      */
     @GetMapping("/final-permissions")
     public R<?>  getFinalPermissions(
@@ -133,7 +128,6 @@ public class FileInheritController {
     }
 
     /**
-     * 20260401-批量设置继承权限
      */
     @PostMapping("/batch-apply")
     public R<?>  batchInheritPermissions(@RequestBody Map<String, Object> params) {
@@ -151,7 +145,6 @@ public class FileInheritController {
     }
 
     /**
-     * 20260401-清除继承权限
      */
     @DeleteMapping("/clear")
     public R<?>  clearInheritedOnly(@RequestParam Long fileId) {

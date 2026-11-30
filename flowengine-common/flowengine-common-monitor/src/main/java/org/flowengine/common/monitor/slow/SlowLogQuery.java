@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 慢日志查询条件（GET/POST 共用，Spring 按表单/查询参数绑定）。
  *
- * <p>20261117-chenweihua：默认按 {@code totalMs} 倒序，前端"按顺序排序慢的记录"即默认视图，
+ * <p>：默认按 {@code totalMs} 倒序，前端"按顺序排序慢的记录"即默认视图，
  * 无需在页面上再点一次排序。
  */
 @Data

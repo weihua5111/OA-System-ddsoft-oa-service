@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 价盘应用服务（契约 03 卷 §3.4 专项族 pricebook，company 档）。
- * 20261116-chenweihua：价盘跨分公司统一，豁免 owner 收敛；不建契约外通用 CRUD，
+ * 价盘跨分公司统一，豁免 owner 收敛；不建契约外通用 CRUD，
  * 价格修改一律走 change / change/review 审批动作。
  */
 public interface FePartnerPricebookService {

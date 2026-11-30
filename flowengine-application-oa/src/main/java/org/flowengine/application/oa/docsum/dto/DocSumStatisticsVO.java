@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 工作纪实统计VO
  *
- * @author 陈伟华
  */
 public class DocSumStatisticsVO implements Serializable {
 

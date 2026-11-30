@@ -26,8 +26,6 @@ import java.util.stream.Collectors;
  *
  * <p>审计级只读，不提供任何删除方法。diff 通过对比 beforeValue/afterValue 得出。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskLogServiceImpl implements OaTaskLogService {
@@ -50,7 +48,7 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
     @Override
     public void record(Long taskId, String actionType, String desc,
                        String before, String after, Long operatorId, String operatorName) {
-        // 20261120-chenweihua 与 OaTaskServiceImpl.writeLog 同口径：逐字段落审计表，
+        // 与 OaTaskServiceImpl.writeLog 同口径：逐字段落审计表，
         // 事务随调用方（调用方须在操作成功后调用，失败不记日志）
         CollabTaskLogPO log = new CollabTaskLogPO();
         log.setTaskId(taskId);

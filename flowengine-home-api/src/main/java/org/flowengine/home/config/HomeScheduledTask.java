@@ -15,8 +15,8 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260328-陈伟华-首页模块定时任务
- * 
+ * 首页模块定时任务
+ *
  * 高性能设计：
  * 1. 定期清理过期缓存
  * 2. 统计在线用户数
@@ -30,7 +30,7 @@ public class HomeScheduledTask {
     private final RedisTemplate<String, Object> redisTemplate;
 
     /**
-     * 20260328-陈伟华-清理过期缓存
+     * 清理过期缓存
      * 每天凌晨3点执行
      */
     @Scheduled(cron = "0 0 3 * * ?")
@@ -56,7 +56,7 @@ public class HomeScheduledTask {
     }
 
     /**
-     * 20260328-陈伟华-统计在线用户数
+     * 统计在线用户数
      * 每5分钟执行一次
      */
     @Scheduled(cron = "0 */5 * * * ?")
@@ -78,7 +78,7 @@ public class HomeScheduledTask {
     }
 
     /**
-     * 20260328-陈伟华-清理不活跃的常用联系人
+     * 清理不活跃的常用联系人
      * 每周日凌晨2点执行
      */
     @Scheduled(cron = "0 0 2 ? * SUN")
@@ -108,7 +108,7 @@ public class HomeScheduledTask {
     }
 
     /**
-     * 20260328-陈伟华-刷新未读消息数缓存
+     * 刷新未读消息数缓存
      * 每小时执行一次
      */
     @Scheduled(cron = "0 0 * * * ?")
@@ -126,7 +126,7 @@ public class HomeScheduledTask {
     }
 
     /**
-     * 20260328-陈伟华-记录用户在线状态
+     * 记录用户在线状态
      * 用户每次访问时调用
      */
     public void recordUserOnline(String userId) {

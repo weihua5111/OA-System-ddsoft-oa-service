@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 社保公积金方案仓储实现。
- * 20261117-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
  * 比率列为 0~1 小数 BigDecimal（DTO 嵌套 {unit, personal} 拍平列），基数上下限钳位由应用层规则承接。

@@ -27,7 +27,7 @@ public interface SysRoleMapper extends BaseMapper<SysRolePO> {
     List<Long> selectRoleIdsByUserId(@Param("userId") Long userId);
 
     /**
-     * 20261121-chenweihua：查询用户角色名称列表（工作名称表达式 {R} 占位符求值用）。
+     * 查询用户角色名称列表（工作名称表达式 {R} 占位符求值用）。
      * 过滤已删除角色，口径与 selectUserIdsByRoleId 的 del_flag 判断一致。
      */
     @Select("SELECT r.role_name FROM sys_role r "

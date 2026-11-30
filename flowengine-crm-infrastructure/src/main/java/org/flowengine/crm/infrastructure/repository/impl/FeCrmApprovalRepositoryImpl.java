@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 审批单仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导，
@@ -58,7 +57,7 @@ public class FeCrmApprovalRepositoryImpl implements FeCrmApprovalRepository {
             Map.entry("status", FeCrmApprovalPO::getStatus),
             Map.entry("bizAmount", FeCrmApprovalPO::getBizAmount),
             Map.entry("applicantName", FeCrmApprovalPO::getApplicantName),
-            // 20261103-chenweihua（BP-03）：办公申请单专有列也进排序白名单 ——
+            // 办公申请单专有列也进排序白名单 ——
             // 原型的每一列表头都能排序，这些列此前只存在于 jsonb 里，排序做不了。
             Map.entry("leaveType", FeCrmApprovalPO::getLeaveType),
             Map.entry("leaveDays", FeCrmApprovalPO::getLeaveDays),
@@ -185,14 +184,14 @@ public class FeCrmApprovalRepositoryImpl implements FeCrmApprovalRepository {
                         query.getDateStart() == null ? null : query.getDateStart().atStartOfDay())
                 .le(query.getDateEnd() != null, FeCrmApprovalPO::getApplyTime,
                         query.getDateEnd() == null ? null : query.getDateEnd().atTime(LocalTime.MAX))
-                // 20261103-chenweihua（BP-03）：审批时间区间（九张审批页都有这个筛选位）
+                // 审批时间区间（九张审批页都有这个筛选位）
                 .ge(query.getApproveDateStart() != null, FeCrmApprovalPO::getApproveTime,
                         query.getApproveDateStart() == null ? null : query.getApproveDateStart().atStartOfDay())
                 .le(query.getApproveDateEnd() != null, FeCrmApprovalPO::getApproveTime,
                         query.getApproveDateEnd() == null ? null : query.getApproveDateEnd().atTime(LocalTime.MAX))
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w.like(FeCrmApprovalPO::getSerialNo, query.getKeyword())
                         .or().like(FeCrmApprovalPO::getBizName, query.getKeyword()))
-                // 20261103-chenweihua（BP-03）：办公申请单专有筛选位。
+                // 办公申请单专有筛选位。
                 // 等值位用 eq，文本位用 like —— 原型的筛选语义就是「等于」与「包含」。
                 .eq(StringUtils.isNotBlank(query.getLeaveType()), FeCrmApprovalPO::getLeaveType, query.getLeaveType())
                 .eq(query.getLeaveDays() != null, FeCrmApprovalPO::getLeaveDays, query.getLeaveDays())

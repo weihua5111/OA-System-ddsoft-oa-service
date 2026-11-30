@@ -12,7 +12,6 @@ import java.util.Map;
  * <p>此类为 FlowEngine 系统的 Social 配置属性桩实现，仅用于编译兼容性。
  * 实际的 Social 配置由 ruoyi-common-social 模块提供，本类不注册为 Spring Bean。
  *
- * @author thiszhc
  */
 @Data
 @ConfigurationProperties(prefix = "justauth")

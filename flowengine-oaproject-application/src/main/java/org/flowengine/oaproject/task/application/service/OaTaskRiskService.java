@@ -6,8 +6,6 @@ import org.flowengine.oaproject.task.application.dto.OaTaskRiskVO;
 /**
  * 任务风险事件服务（B-P2-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskRiskService {
 

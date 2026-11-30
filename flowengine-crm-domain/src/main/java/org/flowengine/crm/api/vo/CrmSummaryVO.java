@@ -10,7 +10,7 @@ import java.io.Serializable;
 
 /**
  * 综合数据统计出参。
- * 20261026-chenweihua：字段名与前端 src/types/api/crms.ts 的 CrmSummaryVO 逐字段对齐。
+ * 字段名与前端 src/types/api/crms.ts 的 CrmSummaryVO 逐字段对齐。
  *
  * <p><b>attendanceCount</b>：事实源在宿主 attendance 模块的打卡记录表
  * （CRM 域不重复建考勤表 —— 造第二份同义表就是造第二个事实源）。

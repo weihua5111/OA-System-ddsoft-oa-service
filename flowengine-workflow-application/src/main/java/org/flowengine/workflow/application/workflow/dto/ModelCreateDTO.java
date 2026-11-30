@@ -15,8 +15,6 @@ import lombok.NoArgsConstructor;
  * 本类只声明「模型本体字段」——它们由 BPMN 编辑器等其它链路维护，
  * 不属于新建业务弹窗的提交范围。
  *
- * @author chenweihua
- * @since 2026-10-15
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

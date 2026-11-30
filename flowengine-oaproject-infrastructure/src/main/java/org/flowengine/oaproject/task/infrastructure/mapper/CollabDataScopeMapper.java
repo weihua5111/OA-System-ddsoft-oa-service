@@ -12,8 +12,6 @@ import java.util.List;
  * <p>跨域表访问收敛在本 Mapper 单一边界，仅 SELECT sys_dept / sys_role_dept，
  * 不写系统表。部门及以下用 ancestors 路径匹配（RuoYi 约定）。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabDataScopeMapper {

@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 /**
  * 通用报表顶部统计条的一项。
  *
- * <p>20261030-chenweihua：value 用 BigDecimal 而不是 Object ——
+ * <p>：value 用 BigDecimal 而不是 Object ——
  * 项目全局 Jackson 配置把所有 Number 序列化成字符串，
  * 前端拿到字符串会原样显示、不走金额与百分比格式化（见 {@code formatStat}），
  * 所以这里用属性级序列化器强制输出 JSON number。

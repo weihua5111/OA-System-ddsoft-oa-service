@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 20260426-陈伟华-IM关注/好友Controller
+ * IM关注/好友Controller
  * <p>
  * 高性能版关注接口 (/fe/im/attention/*)
  * 对齐前端 API：
@@ -26,7 +26,6 @@ import java.util.List;
  * - /fe/im/attention/list    - 获取关注列表
  * - /fe/im/attention/session - 移除会话
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM关注/好友接口", description = "关注关系管理：添加、取消、列表")
@@ -80,7 +79,7 @@ public class ImAttentionController {
     @GetMapping("/list")
     @Operation(summary = "获取关注列表", description = "获取当前用户关注的所有用户列表")
     public R<List<org.flowengine.application.im.dto.AttentionDTO>> getAttentionList() {
-        // 20261016-chenweihua-安全加固：取登录用户必须放在 try 之外，否则 NotLoginException 会被
+        // 取登录用户必须放在 try 之外，否则 NotLoginException 会被
         // catch (Exception) 吞掉再回 200，未登录状态依旧被掩盖。
         String userId = requireLoginUserId();
         try {
@@ -111,14 +110,13 @@ public class ImAttentionController {
     /**
      * 取当前登录用户 ID，取不到即视为未登录。
      *
-     * <p>20261016-chenweihua-安全加固：原实现用 {@code Class.forName} 反射调 {@code LoginHelper.getUserId()}，
+     * <p>：原实现用 {@code Class.forName} 反射调 {@code LoginHelper.getUserId()}，
      * 任何异常都被 catch 后返回 null，上层再用「200 + 空列表」兜底，等于把「未登录」伪装成「没有关注任何人」，
      * 前端无法区分登录过期。这里改用已注入的 {@code ImSecurityUtil}，取不到直接抛 401。</p>
      *
      * <p>本项目 Sa-Token 的 {@code NotLoginException} 没有单参构造，必须带 loginType + type，
      * 由全局 handler 映射成 401。</p>
      *
-     * @author chenweihua @date 2026-10-16
      */
     private String requireLoginUserId() {
         Long userId = securityUtil.getCurrentUserId();

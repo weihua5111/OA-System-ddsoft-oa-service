@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 抄送阅读时间统计DTO
  * 
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

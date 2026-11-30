@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 步骤配置应用服务
  *
- * <p>20260802-清理：原类里 StepConfigDTO / StepConfigSaveRequest / BatchStepConfigSaveRequest /
+ * <p>：原类里 StepConfigDTO / StepConfigSaveRequest / BatchStepConfigSaveRequest /
  * CopyStepConfigRequest 4 个 DTO 及其支撑方法（getStepConfig / saveStepConfig / batchSaveConfig /
  * copyStepConfig / getProcessSteps / deleteStepConfig）都是从未被前端 / 后端其他模块调用的
  * "空实现 / 返回 hardcoded dummy" 死代码，连带 BasicConfig / OpinionConfig / TimeLimitConfig /
@@ -26,8 +26,6 @@ import java.util.List;
  * getOaVStepsByModelId / saveOaVStep / deleteOaVStep / getWorkNameExpressions /
  * saveWorkNameExpression / deleteWorkNameExpression）。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

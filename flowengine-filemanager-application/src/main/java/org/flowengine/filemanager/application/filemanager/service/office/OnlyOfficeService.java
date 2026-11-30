@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260405-OnlyOffice 服务类
+ * 服务类
  * 处理文件编辑锁、缓存管理等
  */
 @Slf4j
@@ -39,13 +39,13 @@ public class OnlyOfficeService {
     private static final String PREFIX_FILE_KEY = "filemanager:onlyoffice:key:";
     private static final String PREFIX_TEMP_FILE = "filemanager:onlyoffice:temp:";
     private static final String PREFIX_UPLOAD_LOCK = "filemanager:onlyoffice:lock:upload:";
-    /** 20261026-chenweihua：会话 → 编辑者用户ID 映射（回调侧用来记录操作人） */
+    /** 会话 → 编辑者用户ID 映射（回调侧用来记录操作人） */
     private static final String PREFIX_EDITOR_USER = "filemanager:onlyoffice:editor:";
 
     /**
      * 获取文件编辑锁状态
      *
-     * <p>20261025-chenweihua：返回值从固定的 "1" 改为锁持有者串（{@code userId:userName}），
+     * <p>：返回值从固定的 "1" 改为锁持有者串（{@code userId:userName}），
      * 让上层能告诉用户「谁正在编辑」而不只是「有人在编辑」。</p>
      */
     public Object getFileEditSign(Long fileId) {
@@ -56,7 +56,7 @@ public class OnlyOfficeService {
     /**
      * 添加文件编辑锁，并记录持有者。
      *
-     * <p>20261025-chenweihua：原实现只写死 "1"，只知道「有人在编辑」不知道是谁，
+     * <p>：原实现只写死 "1"，只知道「有人在编辑」不知道是谁，
      * 前端无法给出「张三正在编辑，请稍后」这类提示。改为写入 {@code userId:userName}。</p>
      *
      * @param fileId   文件 ID
@@ -70,7 +70,7 @@ public class OnlyOfficeService {
     }
 
     /**
-     * 20261025-chenweihua：续期编辑锁，不改动持有者。
+     * 续期编辑锁，不改动持有者。
      *
      * <p>DS 在文档处于编辑中时会周期性地回调 status=1，这属于心跳而非「有人新开了文档」。
      * 若心跳也走 {@link #addFileEditSign} 就会把持有者冲掉，
@@ -88,7 +88,7 @@ public class OnlyOfficeService {
     }
 
     /**
-     * 20261025-chenweihua：拼装锁持有者串。
+     * 拼装锁持有者串。
      *
      * <p>用 {@code userId:userName} 而不是 JSON：这份值只用于展示编辑者，
      * 不参与任何鉴权判定，结构越简单越不容易出解析歧义。
@@ -101,7 +101,7 @@ public class OnlyOfficeService {
     }
 
     /**
-     * 20261025-chenweihua：取编辑锁持有者的用户 ID，用于「是不是我自己」的判断。
+     * 取编辑锁持有者的用户 ID，用于「是不是我自己」的判断。
      */
     public String getFileEditLockHolderUserId(Long fileId) {
         Object holder = getFileEditSign(fileId);
@@ -114,7 +114,7 @@ public class OnlyOfficeService {
     }
 
     /**
-     * 20261025-chenweihua：取编辑锁持有者的展示名。
+     * 取编辑锁持有者的展示名。
      */
     public String getFileEditLockHolderName(Long fileId) {
         Object holder = getFileEditSign(fileId);
@@ -184,7 +184,7 @@ public class OnlyOfficeService {
     }
 
     /**
-     * 20261026-chenweihua：记录本次编辑会话的发起人（用户ID）。
+     * 记录本次编辑会话的发起人（用户ID）。
      *
      * <p><b>为什么需要</b>：DS 的回调是<b>服务器到服务器</b>的请求，浏览器那头的登录态
      * 不在这条链路上 ⇒ 回调处理器拿不到「是谁改的」。
@@ -209,7 +209,7 @@ public class OnlyOfficeService {
     }
 
     /**
-     * 20261026-chenweihua：取本次编辑会话的发起人（用户ID）。
+     * 取本次编辑会话的发起人（用户ID）。
      *
      * @param documentKey 文档会话Key
      * @return 编辑者用户ID；取不到时返回 null（调用方决定兜底值）
@@ -223,7 +223,7 @@ public class OnlyOfficeService {
     }
 
     /**
-     * 20261026-chenweihua：删除会话的编辑者记录（会话结束时清理）。
+     * 删除会话的编辑者记录（会话结束时清理）。
      */
     public void delFileEditorUser(String documentKey) {
         if (StrUtil.isBlank(documentKey)) {
@@ -285,7 +285,7 @@ public class OnlyOfficeService {
     /**
      * 生成唯一的文档Key
      *
-     * <p>20261025-chenweihua：改为<b>稳定 key</b>，不再每次 open 都换新的。</p>
+     * <p>：改为<b>稳定 key</b>，不再每次 open 都换新的。</p>
      *
      * <p><b>为什么这是必须改的</b>：DS 用 {@code document.key} 判定「是不是同一个编辑会话」。
      * key 每次都变的话，DS 会给每个打开者各建一份独立会话 —— 表现为两个后果：</p>

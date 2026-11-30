@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261106-chenweihua：「提及我的消息」分页结果（GET /fe/im/message/mention/list）
+ * 「提及我的消息」分页结果（GET /fe/im/message/mention/list）
  */
 @Data
 @Builder

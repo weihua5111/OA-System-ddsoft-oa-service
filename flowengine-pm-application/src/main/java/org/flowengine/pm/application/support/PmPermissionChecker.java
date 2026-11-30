@@ -22,13 +22,13 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 项目级权限唯一入口（20261127-chenweihua）
+ * 项目级权限唯一入口（
  * <p>
  * 依赖：PmProjectRepository（项目行）/ PmMemberRepository（成员行）/ PmConfigs（角色权限解析）。
  * 被依赖：全部 PM 应用服务的读写入口（78 处 permission.require*）。
  * 约束：列表、搜索、导出、报表必须走本类的可见性方法，禁止各自拼 SQL——口径漂移即越权。
  * <p>
- * 20261128-chenweihua 生产加固：
+ * 生产加固：
  * 1) 角色快照按项目缓存 60s（成员/配置变更显式 evict），把「每次判定 3 次查询 + 解析 config_json」
  *    收敛为「1 次主键查询 + 内存命中」——千项目列表页原本 3N 次 SQL，现为 N 次；
  * 2) 三档可见性拆成「列表摘要」与「内容」两套口径：私有项目非成员可在列表看到摘要行，
@@ -134,7 +134,7 @@ public class PmPermissionChecker {
     }
 
     /**
-     * 项目列表口径（20261128-chenweihua）：公开 + 私有（仅摘要） + 我参与。
+     * 项目列表口径（：公开 + 私有（仅摘要） + 我参与。
      * 与内容口径的差异只体现在「私有项目对非成员显示摘要行」，保密项目仍零出现。
      * 调用方必须按 canReadContent 决定是否回填描述/成本等正文字段。
      */
@@ -169,7 +169,7 @@ public class PmPermissionChecker {
     }
 
     /**
-     * 能力协商快照（20261128-chenweihua）：前端据此裁剪按钮/列/菜单，避免「全按钮可见、点击 403」。
+     * 能力协商快照（：前端据此裁剪按钮/列/菜单，避免「全按钮可见、点击 403」。
      * 返回的 perms 已展开通配符；非成员返回空集且 contentVisible=false。
      */
     public Map<String, Object> capabilities(Long projectId) {

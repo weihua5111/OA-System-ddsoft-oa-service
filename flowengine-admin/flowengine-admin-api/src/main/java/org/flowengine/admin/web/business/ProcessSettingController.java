@@ -19,10 +19,9 @@ import java.util.Map;
  * 流程详情设置控制器
  * 路径：/system/process/*
  * 承载 process.vue / flow-setting.vue 的流程详情界面配置（宽度/插件/WPS/文件服务器/通知等）
- * 20261002-补齐：原 404 接口，KV 落库 sys_personal_config（process_config），
+ * 原 404 接口，KV 落库 sys_personal_config（process_config），
  * 保存必须 merge 旧值（前端每次只传部分字段，全量覆盖会丢字段）
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feProcessSettingController")
@@ -67,7 +66,7 @@ public class ProcessSettingController {
     /**
      * 保存流程详情配置（merge 写回，不覆盖未提交字段）
      * 前端每次只传 {id, 某几个字段}：先读旧 KV，合并后整体写回，杜绝丢字段
-     * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
+     * 真实落库，写库失败返回 fail（杜绝假成功）
      */
     @SaCheckPermission("system:config:edit")
     @PostMapping("/system/process/saveConfig")

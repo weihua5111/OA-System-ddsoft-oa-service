@@ -27,8 +27,6 @@ import java.util.stream.Collectors;
  * 负责用例编排、事件边界、跨领域协作
  * 按照DDD架构，调用域服务完成核心业务逻辑
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

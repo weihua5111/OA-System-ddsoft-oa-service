@@ -9,8 +9,6 @@ import org.springframework.cache.CacheManager;
 /**
  * 缓存操作工具类
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @SuppressWarnings(value = {"unchecked"})

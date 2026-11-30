@@ -13,10 +13,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 采购域时间工具契约口径测试（契约 06 卷铁律：日期 yyyy-MM-dd、时间戳 yyyy-MM-dd HH:mm:ss）。
- * 20261117-chenweihua：钉住格式、空安全解析（非法不抛异常）、截止判断（空/非法不误拦）、自然日差。
+ * 钉住格式、空安全解析（非法不抛异常）、截止判断（空/非法不误拦）、自然日差。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Tag("dev")
 @Tag("local")

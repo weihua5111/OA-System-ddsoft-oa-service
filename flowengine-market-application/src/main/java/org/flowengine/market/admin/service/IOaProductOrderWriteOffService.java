@@ -7,8 +7,6 @@ import org.flowengine.market.admin.domain.entity.OaProductOrderWriteOff;
 /**
  * 产品订单核销 Service接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface IOaProductOrderWriteOffService {
 

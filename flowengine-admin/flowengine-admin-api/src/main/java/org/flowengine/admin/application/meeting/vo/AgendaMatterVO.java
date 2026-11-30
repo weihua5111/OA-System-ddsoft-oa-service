@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 议程事项VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "议程事项VO")

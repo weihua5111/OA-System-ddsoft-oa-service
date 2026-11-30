@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * 创建任务请求DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "创建任务请求DTO")

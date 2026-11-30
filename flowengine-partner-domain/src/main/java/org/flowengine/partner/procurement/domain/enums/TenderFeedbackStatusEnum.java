@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 投诉建议状态（契约 06 卷 §6.8，字典 tender_feedback_status）。
- * 20261117-chenweihua：真源 demo/procurement-home.ts FEEDBACK_STATUS_LABEL。
+ * 真源 demo/procurement-home.ts FEEDBACK_STATUS_LABEL。
  * accepted→processing→replied（后台回复/推进预留）。
  */
 @Getter

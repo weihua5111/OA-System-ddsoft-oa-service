@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 价格稽查违规应用服务（契约 03 卷通用资源 violation / 附录 A.41，owner 档）。
- * 20261116-chenweihua：桥接简化形状，通用 CRUD。
+ * 桥接简化形状，通用 CRUD。
  */
 public interface FePartnerPriceViolationService {
 

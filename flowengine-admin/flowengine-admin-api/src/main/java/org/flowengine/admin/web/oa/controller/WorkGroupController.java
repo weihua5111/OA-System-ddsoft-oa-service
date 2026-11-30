@@ -17,8 +17,6 @@ import java.util.List;
  * 工作小组REST API
  * 提供工作小组列表和小组成员进度
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("feWorkGroupController")

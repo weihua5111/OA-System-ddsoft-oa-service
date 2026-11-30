@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 /**
- * 20260328-陈伟华-业务应用服务
+ * 业务应用服务
  * 封装业务应用相关的业务用例
- * 
+ *
  * 注意：以下功能需要与 AppModule 应用模块集成后方可使用
  */
 @Service
@@ -21,8 +21,8 @@ public class FormApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FormApplicationService.class);
 
     /**
-     * 20260328-陈伟华-根据ID列表查询应用
-     * 
+     * 根据ID列表查询应用
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.findByIds(ids)
      */
@@ -32,8 +32,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询应用列表
-     * 
+     * 查询应用列表
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.findList(appName, appGroup, appShowStatus)
      */
@@ -44,8 +44,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-分页查询应用
-     * 
+     * 分页查询应用
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.findPage(query)
      */
@@ -62,8 +62,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取带角标的应用列表
-     * 
+     * 获取带角标的应用列表
+     *
      * 功能待实现：需要注入 AppService 和 BadgeService
      * 依赖：appService.findSubscriptList(userId, query)
      */
@@ -77,8 +77,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取批量角标数量
-     * 
+     * 获取批量角标数量
+     *
      * 功能待实现：需要注入 BadgeService
      * 依赖：badgeService.getBatchCount(appIds)
      */
@@ -88,8 +88,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取角标列表（无角标）
-     * 
+     * 获取角标列表（无角标）
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.findNoSubscriptList(userId, query)
      */
@@ -103,8 +103,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取置顶应用列表
-     * 
+     * 获取置顶应用列表
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.findTopList(userId, query)
      */
@@ -115,8 +115,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-保存应用
-     * 
+     * 保存应用
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.save(appData)
      */
@@ -127,8 +127,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除应用
-     * 
+     * 删除应用
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.delete(ids)
      */
@@ -139,8 +139,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询最近使用的应用
-     * 
+     * 查询最近使用的应用
+     *
      * 功能待实现：需要注入 AppUsageService
      * 依赖：appUsageService.findRecent(userId, source)
      */
@@ -153,8 +153,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-插入最近使用应用
-     * 
+     * 插入最近使用应用
+     *
      * 功能待实现：需要注入 AppUsageService
      * 依赖：appUsageService.recordUsage(userId, appId)
      */
@@ -164,8 +164,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取应用详情
-     * 
+     * 获取应用详情
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.getById(id)
      */
@@ -177,8 +177,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-根据UUID获取应用
-     * 
+     * 根据UUID获取应用
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.getByUuid(uuid)
      */
@@ -190,8 +190,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-更新排序
-     * 
+     * 更新排序
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.updateSortNo(ids, sortNos)
      */
@@ -202,8 +202,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-保存我的应用
-     * 
+     * 保存我的应用
+     *
      * 功能待实现：需要注入 MyAppService
      * 依赖：myAppService.save(userId, appId)
      */
@@ -214,8 +214,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除我的应用
-     * 
+     * 删除我的应用
+     *
      * 功能待实现：需要注入 MyAppService
      * 依赖：myAppService.delete(userId, appId)
      */
@@ -226,8 +226,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取我的应用列表
-     * 
+     * 获取我的应用列表
+     *
      * 功能待实现：需要注入 MyAppService
      * 依赖：myAppService.findMyApps(userId)
      */
@@ -237,8 +237,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取应用角标数量
-     * 
+     * 获取应用角标数量
+     *
      * 功能待实现：需要注入 BadgeService
      * 依赖：badgeService.getCount(appId)
      */
@@ -248,8 +248,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-置顶应用
-     * 
+     * 置顶应用
+     *
      * 功能待实现：需要注入 AppService
      * 依赖：appService.pinTop(userId, pinnedApps)
      */
@@ -259,8 +259,8 @@ public class FormApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取角标列表（APP专用）
-     * 
+     * 获取角标列表（APP专用）
+     *
      * 功能待实现：需要注入 AppService 和 BadgeService
      * 依赖：appService.findAppSubscriptList(userId, query)
      */

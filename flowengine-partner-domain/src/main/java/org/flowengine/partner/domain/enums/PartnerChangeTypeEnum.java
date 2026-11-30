@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 变更类型（契约 05 卷 §5.9 专项族 change，字典 change_type）。
- * 20261116-chenweihua：真源 demo/change.ts ChangeType / changeTypeLabel。
+ * 真源 demo/change.ts ChangeType / changeTypeLabel。
  * info 信息变更（basic/contact/qualification/address）；ecn 工程变更 ECN（process/material/drawing/package）。
  */
 @Getter

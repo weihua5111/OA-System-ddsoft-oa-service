@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.notify;
 /**
  * 通知等级（前端弹窗颜色 / 站内列表 Tag 颜色统一来源）。
  *
- * <p>20260804-新增：在 NotificationApplicationService 内部集中定义，
+ * <p>：在 NotificationApplicationService 内部集中定义，
  * 写进 WebSocket payload 的 level 字段，让前端按此映射 naive-ui 的 NNotification type。</p>
  */
 public enum NotifyLevel {

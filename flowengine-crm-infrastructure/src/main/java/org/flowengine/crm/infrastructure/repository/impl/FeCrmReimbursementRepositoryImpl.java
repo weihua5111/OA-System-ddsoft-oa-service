@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * 报销单仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
  */
 @RequiredArgsConstructor
 @Repository
@@ -142,7 +142,7 @@ public class FeCrmReimbursementRepositoryImpl implements FeCrmReimbursementRepos
 
     /**
      * 查询条件拼装。
-     * 20261026-chenweihua：apply_time 是 timestamp，dateEnd 用「次日 00:00 开区间」比较 ——
+     * apply_time 是 timestamp，dateEnd 用「次日 00:00 开区间」比较 ——
      * 用 le(23:59:59) 的写法会在有毫秒精度时漏掉当天最后一条申请。
      */
     private LambdaQueryWrapper<FeCrmReimbursementPO> buildWrapper(ReimbursementQuery query) {

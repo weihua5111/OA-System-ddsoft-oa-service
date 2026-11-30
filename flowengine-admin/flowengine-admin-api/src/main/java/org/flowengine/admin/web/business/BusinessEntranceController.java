@@ -20,7 +20,6 @@ import java.util.List;
  * 承载 add-business-setting.vue 的业务入口配置，真实落库 sys_business_entrance，
  * 保存/删除均以数据库影响行数判定成功失败（杜绝假成功）
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feBusinessEntranceController")

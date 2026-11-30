@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 积分流水实体 - 对应表 community_points_record
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

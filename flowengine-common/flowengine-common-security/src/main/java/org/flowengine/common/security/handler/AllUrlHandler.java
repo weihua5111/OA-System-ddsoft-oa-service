@@ -15,7 +15,6 @@ import java.util.regex.Pattern;
 /**
  * 获取所有Url配置
  *
- * @author 陈伟华
  */
 @Slf4j
 @Data

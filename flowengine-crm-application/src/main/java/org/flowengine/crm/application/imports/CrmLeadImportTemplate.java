@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 /**
  * 线索导入模板（BP-06）。
  *
- * <p>20261102-chenweihua：表头按线索域的字段排。
+ * <p>：表头按线索域的字段排。
  *
  * <p><b>判重口径</b>：线索的业务身份是线索名称（{@code assertLeadNameUnique}），
  * 所以同名线索 ⇒ 更新那一条（warning 提醒）；
@@ -93,7 +93,7 @@ public class CrmLeadImportTemplate implements CrmImportTemplate {
     );
 
     private final FeCrmLeadRepository leadRepository;
-    /** 20261102-chenweihua：新建 / 修改线索走应用服务，与手工新建共用同一套默认值与审计口径 */
+    /** 新建 / 修改线索走应用服务，与手工新建共用同一套默认值与审计口径 */
     private final LeadApplicationService leadApplicationService;
 
     @Override
@@ -195,14 +195,14 @@ public class CrmLeadImportTemplate implements CrmImportTemplate {
         cmd.setCity(value(values, F_CITY));
         cmd.setPosition(value(values, F_POSITION));
         cmd.setRemark(value(values, F_REMARK));
-        // 20261102-chenweihua：留空的列在更新时不覆盖 ——
+        // 留空的列在更新时不覆盖 ——
         // 拿默认值去覆盖会把「已转客户」的线索退回「新线索」。
         cmd.setSource(resolveSource(value(values, F_SOURCE), creating));
         cmd.setStatus(resolveStatus(value(values, F_STATUS), creating));
         cmd.setLevel(resolveLevel(value(values, F_LEVEL), creating));
 
         try {
-            // 20261102-chenweihua：复用线索应用服务的新建/修改，
+            // 复用线索应用服务的新建/修改，
             // 不自己拼实体 —— 线索编号、归属、建档流水这些口径必须与手工新建一致。
             if (creating) {
                 leadApplicationService.create(cmd);

@@ -8,8 +8,6 @@ import java.time.LocalDateTime;
  * 表单设计值对象（Domain 层）
  * 与外部 FormDesignDTO 解耦，仅包含表单设计的核心属性。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class FormDesignVO implements Serializable {

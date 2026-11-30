@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 薪酬核算明细应用服务实现（只读）。
- * 20261117-chenweihua：写经 T5 核算服务（逐人明细产出/重算原位替换/签收登记均归 T5 专用端点，
+ * 写经 T5 核算服务（逐人明细产出/重算原位替换/签收登记均归 T5 专用端点，
  * 前端不双写派生数据 refreshMonthly 先例）；本服务仅 page/detail + listByUserMonth 工资条本人查询预留
  * （T5 端点消费，仓储 selectByUserMonth 两步查询：month→未删除 runIds→IN 过滤，两步均 del_flag='0'）。
  * receiptTime null→空串互映射（T1 COMMENT）；hr:pay:payslip 本人强制越权防护归 T4 权限层，

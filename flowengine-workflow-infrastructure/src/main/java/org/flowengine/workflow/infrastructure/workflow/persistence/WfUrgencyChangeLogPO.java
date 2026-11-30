@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 
 /**
  * 紧急程度变更日志持久化对象 - 对应 fe_wf_urgency_change_log 表
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_urgency_change_log")

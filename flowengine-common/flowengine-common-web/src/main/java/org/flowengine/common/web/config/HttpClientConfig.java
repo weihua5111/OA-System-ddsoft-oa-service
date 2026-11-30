@@ -13,12 +13,11 @@ import java.time.Duration;
  * 通用 Web 配置
  * <p>提供 HttpClient、PasswordEncoder、RestTemplate 三个全局 Bean。
  * <p>
- * 20261019：原注释写「提供 HttpClient、PasswordEncoder、RedisTemplate 等全局 Bean」，
+ * 原注释写「提供 HttpClient、PasswordEncoder、RedisTemplate 等全局 Bean」，
  * 但本类的 {@code redisTemplate} 定义已被删除（它一直被 RedisConfig 的同名 Bean 静默覆盖，
  * 从未真正生效）。详见本类末尾的说明。RedisTemplate 归 {@code flowengine-common-redis} 的
  * {@code RedisConfig} 独家所有，本包不再定义。
  *
- * @author 陈伟华
  */
 @Configuration
 public class HttpClientConfig {
@@ -51,7 +50,7 @@ public class HttpClientConfig {
         return new RestTemplate();
     }
 
-    // 20261019-删除本类原有的 redisTemplate(@Bean) 定义。
+    // redisTemplate(@Bean) 定义。
     //
     // 【为什么它是死代码】本类只有 @Configuration（不是 @AutoConfiguration），但落在
     // DromaraApplication 的 scanBasePackages="org.flowengine" 内，会被组件扫描当作

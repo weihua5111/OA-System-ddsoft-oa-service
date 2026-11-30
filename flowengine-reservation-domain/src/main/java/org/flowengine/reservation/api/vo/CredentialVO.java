@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 凭证出参。
- * 20261007-chenweihua：P0 §1.4 冻结字段——含 qrUrl/qrExpireAt/status/validFrom/validTo。
+ * P0 §1.4 冻结字段——含 qrUrl/qrExpireAt/status/validFrom/validTo。
  * 字段名与前端 {@code Api.Reservation.Credential} 逐字段对应，勿改命名。
  */
 @Data

@@ -5,7 +5,7 @@ import org.flowengine.reservation.domain.valueobject.ServiceBookingProfile;
 
 /**
  * 服务配置查询端口（运行域 → 配置域）。
- * 20261007-chenweihua：运行域只能通过本端口拿到服务的可约性与流程配置，
+ * 运行域只能通过本端口拿到服务的可约性与流程配置，
  * 不得直接读 fe_rsv_service / fe_rsv_service_rule 等配置域表。
  *
  * <p><b>为什么要划这条边界</b>：配置域的表结构会随后台配置项持续演进（本轮就多出了

@@ -17,9 +17,8 @@ import java.util.Map;
  * <p>
  * 提供性能监控数据查询接口
  *
- * @author 陈伟华
- * @note 20260910-新增：性能监控接口
- * @note 20261116-chenweihua：三个监控组件都受 @ConditionalOnProperty 控制（hikari / 缓存一致性 /
+ * ：性能监控接口
+ * ：三个监控组件都受 @ConditionalOnProperty 控制（hikari / 缓存一致性 /
  *       性能分析默认关闭），原来用 @RequiredArgsConstructor 声明为必填构造器依赖，开关关闭时
  *       Spring 无 Bean 可注入 → 创建本 Controller 直接抛 UnsatisfiedDependencyException，
  *       连带 /v3/api-docs 与 Knife4j 整页 500。改为 ObjectProvider 可选注入：

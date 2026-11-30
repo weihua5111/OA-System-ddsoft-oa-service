@@ -10,7 +10,6 @@ import lombok.EqualsAndHashCode;
 /**
  * OSS对象存储对象
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

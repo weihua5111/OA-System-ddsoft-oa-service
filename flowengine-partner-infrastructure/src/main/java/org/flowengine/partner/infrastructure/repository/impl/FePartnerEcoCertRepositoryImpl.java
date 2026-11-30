@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 生态认证仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：子资源无归属列，归属借父伙伴主档在应用层守卫；契约未定义 list 端点。
+ * 子资源无归属列，归属借父伙伴主档在应用层守卫；契约未定义 list 端点。
  */
 @RequiredArgsConstructor
 @Repository

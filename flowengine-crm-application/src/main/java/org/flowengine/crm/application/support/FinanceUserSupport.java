@@ -5,7 +5,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 
 /**
  * 财务域当前登录人读取。
- * 20261026-chenweihua：复用项目既有的 LoginHelper，不自造 ThreadLocal ——
+ * 复用项目既有的 LoginHelper，不自造 ThreadLocal ——
  * 每个域各造一套登录上下文必然出现「有的域拿得到、有的域拿不到」的诡异不一致。
  *
  * <p>取不到登录人时一律返回 null 而不是抛异常：定时任务、种子脚本、单元测试都会在无登录态下调用服务，

@@ -25,14 +25,12 @@ import java.util.concurrent.TimeoutException;
 /**
  * FlowEngine IM 遗留 Redis Pub/Sub + Stream 推送服务。
  * <p>
- * <b>20260911-收敛</b>：与业务主路径脱节——主发信请使用
+ * <b>：与业务主路径脱节——主发信请使用
  * {@code org.flowengine.application.im.service.ImPushService}
  * → {@code ImRealtimePushService}（WS/SSE/Polling + 集群桥）。
  * 本类默认不装配（需显式 {@code flowengine.im.legacy-pubsub-push-enabled=true}），
  * 且依赖 Redis Stream（生产 Redis 3.2 通常不可用）。
  *
- * @author ChenWeihua
- * @since 2026-08-07
  * @deprecated 使用 application 层 {@code ImPushService} / {@code ImRealtimePushService}
  */
 @Deprecated(since = "2026-09-11", forRemoval = true)

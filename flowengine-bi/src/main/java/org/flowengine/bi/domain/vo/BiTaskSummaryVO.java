@@ -8,8 +8,6 @@ import java.io.Serializable;
  * <p>
  * 与业务模块解耦的聚合视图，仅包含BI展示所需的字段
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class BiTaskSummaryVO implements Serializable {
 

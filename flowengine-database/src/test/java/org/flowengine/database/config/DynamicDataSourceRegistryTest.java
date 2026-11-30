@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
- * 20261014-chenweihua: 数据源标识格式的回归护栏（FE5.4）。
+ * 数据源标识格式的回归护栏（FE5.4）。
  *
  * <p>为什么单独为一行字符串拼接写测试：FE5.4 的缺陷不是「忘了关连接池」，
  * 而是 {@code "db_conn_" + connectionId} 这行拼接散落在 5 个类里各写一遍，

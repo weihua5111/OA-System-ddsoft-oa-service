@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 退出案件持久化对象（fe_partner_exit_case，迁移 48）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * initiated_at/approved_at/started_at/completed_at/cancelled_at 是 date 列（demo 日期粒度），用 LocalDate 落库。

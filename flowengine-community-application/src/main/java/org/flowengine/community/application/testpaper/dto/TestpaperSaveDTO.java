@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 试卷保存DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record TestpaperSaveDTO(
         Long id,

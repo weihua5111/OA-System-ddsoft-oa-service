@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * 运行域领域服务的 Bean 装配。
- * 20261007-chenweihua：这几个类刻意不加 {@code @Component}——
+ * 这几个类刻意不加 {@code @Component}——
  * 它们是无状态纯计算的领域服务，属于领域层，领域层不应依赖 Spring 注解
  * （编码规范 §0.1 的「与技术栈少耦合」正是指这类地方：将来换框架时这几个类一行不用改）。
  *

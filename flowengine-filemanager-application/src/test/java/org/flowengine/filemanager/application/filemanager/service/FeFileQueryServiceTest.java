@@ -24,12 +24,11 @@ import static org.mockito.Mockito.*;
 
 /**
  * 文件查询服务测试
- * 覆盖 20261005-P1 改造：
+ * 覆盖  改造：
  *   - 分页下沉 SQL：root/children 走 selectXxxPage/selectXxxCount，total 为 SQL count 口径
  *   - 浏览计数节流：findById 缓存未命中路径同窗口内只递增一次浏览数
  *   - 缩略图地址：图片文件附加 thumbHref（走缩略图端点），非图片不附加
  *
- * @author chenweihua
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -45,7 +44,7 @@ class FeFileQueryServiceTest {
     @Mock
     private FeFileManagerCacheService cacheService;
 
-    // 20261026-chenweihua：侧栏计数依赖的两个仓储，构造器新增参数后测试需补齐
+    // 侧栏计数依赖的两个仓储，构造器新增参数后测试需补齐
     @Mock
     private FileUserRecordRepository userRecordRepository;
 

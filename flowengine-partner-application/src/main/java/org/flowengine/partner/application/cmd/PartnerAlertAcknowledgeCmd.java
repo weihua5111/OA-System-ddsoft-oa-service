@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 认领告警入参（契约 05 卷 §5.7 POST /partner/audit/alert/{id}/acknowledge，真源 demo/audit.ts acknowledgeAlert）。
- * 20261116-chenweihua：id 走路径；handler 认领人必填。
+ * id 走路径；handler 认领人必填。
  */
 @Data
 @Accessors(chain = true)

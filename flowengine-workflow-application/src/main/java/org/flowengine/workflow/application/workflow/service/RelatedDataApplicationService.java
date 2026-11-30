@@ -24,8 +24,6 @@ import java.util.List;
  * - Data type filtering
  * - Batch operations
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

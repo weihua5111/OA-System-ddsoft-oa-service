@@ -12,11 +12,10 @@ import java.util.Map;
 
 /**
  * 个人设置-系统配置 KV 仓储实现。
- * 20261010-chenweihua：纯粹的适配器——把 {@link PersonalConfigKVMapper} 的访问
+ * 纯粹的适配器——把 {@link PersonalConfigKVMapper} 的访问
  * 收拢到 infrastructure 一侧，让应用层不再穿透。SQL 与 upsert 语义完全沿用 Mapper，
  * 本类不做任何业务判断。
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Repository

@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 合同风险Mapper
  *
- * <p>20261106-chenweihua 单行读写走 MyBatis-Plus 条件构造器（同子资源族），只有三个
+ * <p> 单行读写走 MyBatis-Plus 条件构造器（同子资源族），只有三个
  * 「一次扫描出多口径」的聚合走 XML（同主表 Mapper 的 FILTER 手法），见
  * SysContractRiskMapper.xml：filter 子句在 PG 一次扫描里出全部口径，替代逐指标查一遍。</p>
  */

@@ -3,7 +3,6 @@ package org.flowengine.search.common.constant;
 /**
  * 搜索模块常量
  *
- * @author 陈伟华
  */
 public final class SearchConstants {
 

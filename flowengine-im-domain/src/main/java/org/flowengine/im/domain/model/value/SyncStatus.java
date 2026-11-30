@@ -11,8 +11,6 @@ import java.util.Objects;
  * - 线程安全工厂方法提供不变对象
  * - 自定义equals/hashCode 基于 code 字段比较
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 public record SyncStatus(
     String code,

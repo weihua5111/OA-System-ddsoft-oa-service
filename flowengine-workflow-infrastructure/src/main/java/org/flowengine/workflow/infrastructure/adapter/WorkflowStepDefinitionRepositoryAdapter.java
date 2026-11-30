@@ -14,15 +14,13 @@ import java.util.stream.Collectors;
  * 流程步骤定义仓储适配器（DDD Infrastructure 层）
  * 通过 {@link WorkflowStepDefinitionMapper} 操作 {@code fe_workflow_step_definition} 表。
  * <p>
- * 20261014-A0-2 第 6 批：application 层不再穿透 Mapper/PO。
+ * 2 第 6 批：application 层不再穿透 Mapper/PO。
  * <p>
  * <b>薄委托</b>：本类只做 PO ↔ 领域模型互转，SQL 口径一字不加不减——
  * {@code del_flag} 过滤、{@code ORDER BY step_order ASC} 等全部留在 Mapper 里。
  * <p>
  * 刻意不加 {@code @Primary}：本端口目前只有这一个实现，不需要用 @Primary 掩盖未来的多实现冲突。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

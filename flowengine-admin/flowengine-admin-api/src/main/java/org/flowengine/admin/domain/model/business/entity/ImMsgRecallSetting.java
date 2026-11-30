@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * IM设置 - 可撤回配置（设置页 8.3）
  * <p>对应前端 im-config.vue 的 recallSet 配置项，前端通过 /admin/imMsgRecallSetting/* 读写。</p>
  *
- * @author WorkBuddy
  */
 @Data
 @Accessors(chain = true)

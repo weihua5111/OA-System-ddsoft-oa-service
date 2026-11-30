@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
  * IM 提示词日志控制器（只读 + IM 内部写入）
  * 路径：/system/im/helper/reply/log
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260706-陈伟华-表单设计 JSON 解析工具
+ * 表单设计 JSON 解析工具
  * <p>
  * 用于把表单设计器保存的 JSON 内容（{@code form_content} 字段）解析为字段列表，
  * 供 {@code /admin/formDesign/getFormFields} 接口输出。
@@ -34,7 +34,6 @@ import java.util.Map;
  * </ul>
  * </p>
  *
- * @author 陈伟华
  */
 public final class FormFieldParser {
 

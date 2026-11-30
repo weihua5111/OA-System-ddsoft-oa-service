@@ -20,8 +20,6 @@ import java.time.LocalDateTime;
  * NOT NULL 列必须在 PO 里有对应字段，否则 MyBatis-Plus 自动 INSERT 时不会写这些列，
  * 进而触发 NOT NULL 约束、污染外层事务，导致流程启动失败。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_task")
@@ -42,7 +40,7 @@ public class ProcTaskPO {
     /**
      * 流程实例 ID（fe_wf_task.process_instance_id，NOT NULL）。
      * <p>
-     * 20260723-新增：之前该字段在 PO 里缺失，MyBatis-Plus 自动 INSERT 时不会写它，
+     * 之前该字段在 PO 里缺失，MyBatis-Plus 自动 INSERT 时不会写它，
      * 而表里又是 NOT NULL，导致 Flowable 启动流程时（{@code FlowableTaskEventListener.handleTaskCreated}）
      * 插入 fe_wf_task 直接抛 {@code null value in column "process_instance_id"} 异常，
      * 进而污染外层事务，连带 fe_wf_inst_info 也回滚（用户点【在线办理】后页面看似报错、数据库也没生成实例）。
@@ -55,7 +53,7 @@ public class ProcTaskPO {
     /**
      * 流程定义 Key（fe_wf_task.definition_key，NOT NULL）。
      * <p>
-     * 20260723-新增：与 processInstanceId 同一次修复，PO 缺少 definition_key 字段，
+     * 与 processInstanceId 同一次修复，PO 缺少 definition_key 字段，
      * MyBatis-Plus 自动 INSERT 不会写它，导致 NOT NULL 约束失败。
      * 该字段内容取自 Flowable taskInfo.processDefinitionId（形如 {@code model_xxx:2:yyy}）的冒号前段。
      */

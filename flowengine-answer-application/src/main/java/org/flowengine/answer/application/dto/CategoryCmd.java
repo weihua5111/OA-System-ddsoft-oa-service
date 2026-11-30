@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 分类管理入参命令（新增/编辑共用，Task 10）。
- * 20261126-chenweihua：只承载允许编辑的字段（name/sort/status），
+ * 只承载允许编辑的字段（name/sort/status），
  * 与 CategoryRepository.update 的列口径一致——tenantId/delFlag/审计字段不经请求体改动。
  * 校验（name 非空≤50、重名抛、status 白名单）在 AnswerAdminApplicationService 手写 if + ServiceException。
  */

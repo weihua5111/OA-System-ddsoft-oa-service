@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 验证发现项入参（契约 05 卷 §5.7 POST /partner/audit/finding/{id}/verify，真源 demo/audit.ts VerifyInput）。
- * 20261116-chenweihua：id 走路径；verifier 必填且不得与整改责任人相同；pass=true 通过置 verified，
+ * id 走路径；verifier 必填且不得与整改责任人相同；pass=true 通过置 verified，
  * pass=false 退回 open 并清空 rectifyNote。
  */
 @Data

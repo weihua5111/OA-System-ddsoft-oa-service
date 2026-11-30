@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260330-文件管理-文件预览缓存 PO
+ * 文件预览缓存 PO
  */
 @Data
 @TableName("fe_file_preview_cache")

@@ -3,7 +3,6 @@ package org.flowengine.common.core.constant;
 /**
  * 通用常量信息
  *
- * @author 陈伟华
  */
 public interface Constants {
 
@@ -64,7 +63,7 @@ public interface Constants {
 
     /**
      * 验证码有效期（分钟）
-     * 20260511-陈伟华-修复：验证码2分钟太短，用户还没填完表单就过期了
+     * 修复：验证码2分钟太短，用户还没填完表单就过期了
      */
     Integer CAPTCHA_EXPIRATION = 5;
 

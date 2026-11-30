@@ -40,7 +40,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 转正生效联动单测（覆盖清单 #6 + #9 薪资留痕掩码）。
+ * T7 转正生效联动单测（覆盖清单 #6 + #9 薪资留痕掩码）。
  * 钉住：仅试用期可转正（R37 跨单重复生效拒绝零写入）；formalDate 空兜底今天并回填；
  * 职级写 extension.job_level_id（0 行回退建档）；调薪 >0 才写沿革；salary 留痕前后值写入侧「****」；
  * sys_user.formal_date 同步；回写 effected；幂等零写；乐观锁冲突文案。

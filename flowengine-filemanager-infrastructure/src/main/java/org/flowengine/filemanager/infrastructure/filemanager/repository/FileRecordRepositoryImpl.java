@@ -13,8 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 20260429-文件记录仓储实现
- * 
+ *
  * 注意：此实现已被 FileRecordRepositoryAdapter 替代
  * 文件管理域DDD重构后，使用适配器模式实现仓储接口
  */

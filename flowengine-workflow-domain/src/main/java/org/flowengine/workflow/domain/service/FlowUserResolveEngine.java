@@ -24,8 +24,6 @@ import java.util.stream.Collectors;
  * - 批量数据加载: 减少数据库往返次数
  * - 延迟计算: 仅在真正需要时计算结果
  * 
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 public class FlowUserResolveEngine {

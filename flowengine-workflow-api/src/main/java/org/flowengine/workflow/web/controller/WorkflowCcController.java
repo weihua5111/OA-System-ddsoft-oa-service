@@ -21,8 +21,6 @@ import java.util.List;
 /**
  * 流程抄送控制器
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

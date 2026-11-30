@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * Kraljic 分层象限（契约 01 卷 §1.5 partner_tier）。
- * 20261116-chenweihua：partnerTier.quadrant 取值收敛到此枚举，后端不得另立同义值。
+ * partnerTier.quadrant 取值收敛到此枚举，后端不得另立同义值。
  * label 逐字取 demo governance.ts quadrantLabel。
  */
 @Getter

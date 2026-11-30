@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 /**
  * 时段库存应用服务（占用 / 释放 / 生成 / 查询）。
- * 20261007-chenweihua：本类是「预约系统最要命的问题」——超卖——的唯一防线。
+ * 本类是「预约系统最要命的问题」——超卖——的唯一防线。
  * 全系统只有这里能写 booked_count，且只经由 FeRsvSlotRepository 的条件更新方法。
  *
  * <p><b>为什么占用路径里一次查询都没有</b>：任何「先 select 出容量、在Java 里比较、
@@ -445,7 +445,7 @@ public class SlotInventoryApplicationService {
      * @return 实际插入的条数
      */
     private int insertSkipDuplicate(List<FeRsvSlot> slots) {
-        // 20261007-chenweihua 审计修复：原实现拿第一条的 resourceId 查已存在集合，
+        // 审计修复：原实现拿第一条的 resourceId 查已存在集合，
         // 而候选里可含多个资源（多条规则各自 resourceId），其余资源的已有时段查不到，
         // 只能撞唯一约束兜底——insertBatch 整批一条语句时一个冲突会让该资源本批新时段全部丢失。
         // 按 resourceId 分组各自预过滤，返回计数才准确。
@@ -511,7 +511,7 @@ public class SlotInventoryApplicationService {
 
     /**
      * 时段库存视图。
-     * 20261007-chenweihua：单独建VO 而不是直接返回实体，
+     * 单独建VO 而不是直接返回实体，
      * 是为了把 remain（派生值，只存在于响应里）与实体里的持久化列区分开——
      * 前端看到 remain 就知道它不是库里的数，不会误以为「改了库里的 remain 就能改余量」。
      */

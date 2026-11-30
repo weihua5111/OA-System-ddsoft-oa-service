@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 订单统计VO
  *
- * @author ChenWeihua
  */
 @Data
 public class OrderStatisticsVO implements Serializable {

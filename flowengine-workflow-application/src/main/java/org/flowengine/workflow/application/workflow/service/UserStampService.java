@@ -24,8 +24,6 @@ import java.util.Map;
 /**
  * User stamp service
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

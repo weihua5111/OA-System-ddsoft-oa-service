@@ -14,8 +14,6 @@ import java.util.Map;
 /**
  * 信息文章服务（发布/列表/详情/编辑/删除/审核/运营/查询）
  *
- * @author flowengine
- * @since JDK 25
  */
 public interface InfoArticleService {
 

@@ -8,7 +8,6 @@ import lombok.Data;
 /**
  * 订单查询 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "订单查询条件")
 @Data

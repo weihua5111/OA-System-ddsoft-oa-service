@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 培训闸门与指标接口（契约 05 卷 §5.5：闸门判定在后端 complianceApplies/complianceRiskPartners）。
  *
- * <p>20261116-chenweihua：gate/list 认证门禁总表（每证一行，TableDataInfo 顶层 rows）；
+ * <p>：gate/list 认证门禁总表（每证一行，TableDataInfo 顶层 rows）；
  * metrics 培训域指标卡（R 单对象）。嵌套 /partner/training/gate 两段路径，避开桥接 /partner/training/{id} 通配。
  * 权限段 partner:training:list。</p>
  */

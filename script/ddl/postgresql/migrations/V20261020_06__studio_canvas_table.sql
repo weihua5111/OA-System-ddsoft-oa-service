@@ -1,4 +1,3 @@
--- 20260918-chenweihua
 -- Studio 画布表 + 页面归属（文档 17 方案 B / N1）
 -- 对齐 live 表名 studio_project / studio_page（非文档 02 旧名 studio_document）
 

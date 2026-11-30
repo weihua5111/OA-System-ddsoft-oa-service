@@ -7,8 +7,6 @@ import org.flowengine.common.core.exception.ServiceException;
  * <p>
  * 用于验证批量操作的参数，防止数据量过大导致性能问题。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class BatchValidationUtils {
 

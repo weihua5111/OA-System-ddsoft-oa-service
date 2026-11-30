@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 凭证签发与门禁核验测试。
- * 20261007-chenweihua：P5 审计补测。重点覆盖四个此前完全没有测试守护的地方——
+ * P5 审计补测。重点覆盖四个此前完全没有测试守护的地方——
  * revoke 的 version 谓词、checkout 的只留痕语义、静态码 HMAC 密钥缺失时的拒绝行为、
  * 核销重试的兜底分支。这几条都是并发正确性的最后一环，靠人工读代码读不出来。
  */
@@ -57,7 +57,7 @@ class CredentialApplicationServiceTest {
         credentialRepository = new StubCredentialRepository();
         accessLogRepository = new StubAccessLogRepository();
 
-        // 20261018：换码与查询类接口统一先走 assertHolder 做凭证归属校验，它第一件事就是查订单。
+        // 换码与查询类接口统一先走 assertHolder 做凭证归属校验，它第一件事就是查订单。
         // 这里必须给出订单，否则 refreshDynamicToken 会在断言前抛「预约单不存在」，
         // 表现为待测的换码逻辑根本没被执行到。
         orderRepository = Mockito.mock(FeRsvOrderRepository.class);

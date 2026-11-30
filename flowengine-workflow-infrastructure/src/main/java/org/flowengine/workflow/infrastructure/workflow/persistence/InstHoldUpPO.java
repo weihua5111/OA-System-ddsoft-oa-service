@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 流程实例挂起持久化对象 - 对应 fe_wf_inst_hold_up 表
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_inst_hold_up")

@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * 服务配置端口的默认实现。
- * 20261007-chenweihua：运行域要跑起来必须能读到服务的九项开关与规则，
+ * 运行域要跑起来必须能读到服务的九项开关与规则，
  * 而配置域（P2）尚未提供运行域视角的端口，故在此装配。
  *
  * <p><b>为什么不直读 Mapper</b>：本实现只注入配置域的<b>仓储接口</b>
@@ -49,7 +49,7 @@ public class DefaultServiceConfigGateway implements ServiceConfigGateway {
     private final FeRsvServiceRuleRepository serviceRuleRepository;
     private final FeRsvDispatchRuleRepository dispatchRuleRepository;
     /**
-     * 20261009-audit：新增依赖，用于读门户 default_config 里的单号前缀。
+     * 新增依赖，用于读门户 default_config 里的单号前缀。
      * 原先前缀硬取形态默认值，运营在门户后台改noPrefix 不生效。
      */
     private final FeRsvPortalRepository portalRepository;
@@ -174,7 +174,7 @@ public class DefaultServiceConfigGateway implements ServiceConfigGateway {
     /**
      * 解析单号前缀：门户 default_config 优先，其次形态默认，最后常量兜底。
      *
-     * <p>20261009-audit：原先这里只有形态默认一档，{@code fe_rsv_portal.default_config}
+     * <p>：原先这里只有形态默认一档，{@code fe_rsv_portal.default_config}
      * 里的 {@code noPrefix} 从来没被读过——运营在门户后台把前缀改掉不生效，
      * 而 {@code BizFormEnum} 与 {@code ServiceBookingProfile} 的注释都写着
      * 「二者取其一，门户优先」。注释承诺了口径，代码没兑现。
@@ -216,7 +216,7 @@ public class DefaultServiceConfigGateway implements ServiceConfigGateway {
 
     /**
      * 由服务行装配九项环节开关。
-     * 20261007-chenweihua：用 {@code ServiceFlowConfig.of} 而不是直接 new，
+     * 用 {@code ServiceFlowConfig.of} 而不是直接 new，
      * 是为了让「'1' 才算开、null 与脏值都算关」这条口径只有一处实现。
      */
     private ServiceFlowConfig buildFlowConfig(FeRsvService service) {
@@ -254,7 +254,7 @@ public class DefaultServiceConfigGateway implements ServiceConfigGateway {
 
     /**
      * 解析 jsonb 数组字符串为标签列表。
-     * 20261007-chenweihua：这里用最朴素的分隔而不是引 Jackson：
+     * 这里用最朴素的分隔而不是引 Jackson：
      * 标签值是运营手填的短字符串，不含转义引号，为它引入一次完整反序列化
      * 会让每次派单都付一次对象树构建的代价，且异常路径还得处理。
      */

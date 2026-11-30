@@ -12,7 +12,6 @@ import org.flowengine.admin.domain.model.community.entity.QuestionnaireEntity;
 /**
  * 问卷调查Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface QuestionnaireMapper extends BaseMapper<QuestionnaireEntity> {

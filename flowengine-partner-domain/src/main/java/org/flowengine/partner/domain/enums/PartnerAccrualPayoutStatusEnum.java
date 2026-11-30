@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 计提兑现状态（契约 04 卷 §4.7 accrual_payout_status）。
- * 20261116-chenweihua：accrued 已计提 / confirmed 伙伴已确认 / paid 已付款 / deducted 已抵扣。
+ * accrued 已计提 / confirmed 伙伴已确认 / paid 已付款 / deducted 已抵扣。
  */
 @Getter
 public enum PartnerAccrualPayoutStatusEnum {

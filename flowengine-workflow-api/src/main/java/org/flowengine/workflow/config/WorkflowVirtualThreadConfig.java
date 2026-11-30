@@ -14,8 +14,6 @@ import java.util.concurrent.TimeUnit;
  * 
  * 【强制定义】所有高并发 I/O 操作必须使用虚拟线程
  * 
- * @author ChenWeihua
- * @since JDK 25
  */
 @Configuration
 public class WorkflowVirtualThreadConfig {

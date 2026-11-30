@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 任务拆分段Controller（B-P2-06 甘特拆条）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/segment")

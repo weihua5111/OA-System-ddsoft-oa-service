@@ -11,7 +11,6 @@ import java.util.UUID;
  * 轮播项聚合根
  * 负责管理轮播图的单个图片/视频项
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260329-陈伟华-二维码 Controller
+ * 二维码 Controller
  * 迁移自 jeespring-framework/qrcode/QRCodeController.java
  */
 @Slf4j

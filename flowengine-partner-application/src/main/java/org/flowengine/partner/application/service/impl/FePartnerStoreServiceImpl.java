@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 门店档案应用服务实现（契约 03 卷通用资源 store / 附录 A.47，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；桥接简化形状，与专项终端门店
+ * 只注入 Repository 端口；桥接简化形状，与专项终端门店
  * （channel/store）是两个资源。必填口径按 DDL NN 列（dealer/name/city），
  * 面积缺省 0、status 缺省 open；修改部分更新 + version 乐观锁。
  */

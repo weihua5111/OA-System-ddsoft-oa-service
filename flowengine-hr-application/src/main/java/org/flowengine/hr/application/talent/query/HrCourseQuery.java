@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 培训课程列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：description 长文本、课时/学分列与 attachments JSON 整块列不作过滤。
+ * description 长文本、课时/学分列与 attachments JSON 整块列不作过滤。
  */
 @Data
 @Accessors(chain = true)

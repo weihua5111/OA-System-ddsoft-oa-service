@@ -12,8 +12,6 @@ import java.util.Map;
  * 定时提交规则配置请求DTO
  * 用于保存流程模型的定时提交规则配置
  *
- * @author 陈伟华 Developer
- * @since 2026-07-14
  */
 @Schema(description = "定时提交规则配置请求")
 public class TimingSubmitRuleRequest {

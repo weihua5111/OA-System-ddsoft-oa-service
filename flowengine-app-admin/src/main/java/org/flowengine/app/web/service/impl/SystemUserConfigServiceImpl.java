@@ -17,7 +17,6 @@ import java.util.Set;
 /**
  * 用户配置服务实现
  *
- * @author flowengine
  */
 @Slf4j
 @Service
@@ -47,13 +46,13 @@ public class SystemUserConfigServiceImpl extends ServiceImpl<SystemUserConfigMap
         "browser-float",                 // 悬浮球当前生效值
         "browser-blacklist-whitelist",   // 黑白名单当前生效值
         "browser-access-monitoring",     // 访问监控当前生效值
-        // 20261020-chenweihua-oa-electron 的「应用布局态」：
+        // 的「应用布局态」：
         // modules/app store 的暗色模式 / 布局 / 组件尺寸 / 固定菜单 / Element 主题色。
         // 这几项原先只落 wsCache（localStorage），换电脑登录同一账号不会跟着走，
         // 而水印颜色（useWatermark）、ECharts 主题（Echart.vue）、分页尺寸（Pagination）
         // 都直接读它们，属于真实的跨机不同步。
         "app-ui-state",
-        // 20261020-chenweihua-oa-electron 的「协议同意状态」：
+        // 的「协议同意状态」：
         // 登录页的「已阅读并同意」勾选，原先只落 localStorage 的 eulaAgreed，
         // 换电脑登录同一账号要重新勾一次。它是用户主动选择（不是凭据/连接参数/运维数据），
         // 按「数据都存后台」的口径应当跟着账号走，故接这条通用 per-user 通道。

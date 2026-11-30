@@ -35,7 +35,7 @@ import java.util.List;
 
 /**
  * 退款单应用服务。
- * 20261026-chenweihua：与回款单同构，只是审批单 biz_type 不同（refund），
+ * 与回款单同构，只是审批单 biz_type 不同（refund），
  * 差别在于退款不冲减回款计划 —— 计划记的是「应收」，
  * 退款冲减的是订单实收额，两者是不同的账，两边都改会让应收与实收互相抵消。
  *
@@ -43,7 +43,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmRefundApplicationService")
@@ -56,29 +56,29 @@ public class RefundApplicationService {
 
     /**
      * 订单仓储（BP-11）。
-     * 20261030-chenweihua：退款的归属部门取自所属订单（与历史回填口径一致）。
+     * 退款的归属部门取自所属订单（与历史回填口径一致）。
      */
     private final FeCrmOrderRepository orderRepository;
 
     /**
      * 财务域公共支持（BP-11）。
-     * 20261030-chenweihua：数据权限口径收在这里，应用服务与导出取数共用同一份。
+     * 数据权限口径收在这里，应用服务与导出取数共用同一份。
      */
     private final CrmFinanceSupport financeSupport;
 
     /**
-     * 20261104-chenweihua（BP-04）：审批动作流水。
+     * 04）：审批动作流水。
      * 退款单详情页的动态区此前只有前端硬拼的两条（已提交 / 审批结果），现在由这里写的轨迹渲染。
      */
     private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 审批轨迹） */
+    /** 统一单据详情（状态 + 可执行动作 + 审批轨迹） */
     private final CrmDocDetailApplicationService docDetailApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：审批人指派（部门负责人 = 一级审批人） */
+    /** 审批人指派（部门负责人 = 一级审批人） */
     private final CrmApproverResolver approverResolver;
 
-    /** 20261104-chenweihua（BP-04）：审批越权守卫（已指派 ⇒ 必须是指派人） */
+    /** 审批越权守卫（已指派 ⇒ 必须是指派人） */
     private final CrmApprovalActorGuard approvalActorGuard;
 
     /** 审批单的业务类型：退款 */
@@ -105,7 +105,7 @@ public class RefundApplicationService {
     /**
      * 单据详情（BP-04）：单据主体 + 当前状态 + 可执行动作 + 审批轨迹。
      *
-     * <p>20261104-chenweihua（BP-04）：原先页面要自己调「退款单 + 审批单 + 轨迹」三四个接口，
+     * <p>：原先页面要自己调「退款单 + 审批单 + 轨迹」三四个接口，
      * 再在前端拼「现在能做什么」；这里一次给全，状态与动作的判定口径与服务端一致。
      *
      * @param id 退款单 id
@@ -144,7 +144,7 @@ public class RefundApplicationService {
         refund.setContactName(cmd.getContactName());
         refund.setDescription(cmd.getDescription());
         refund.setDelFlag("0");
-        // 20261030-chenweihua（BP-11）：归属部门取所属订单的部门（与历史回填口径一致）
+        // 归属部门取所属订单的部门（与历史回填口径一致）
         FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
         refund.setDeptId(order != null && order.getDeptId() != null
                 ? order.getDeptId() : FinanceUserSupport.currentDeptId());
@@ -195,7 +195,7 @@ public class RefundApplicationService {
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261123-chenweihua：退款方式 / 联系人 / 退款描述是列表里的三列，Cmd 补齐后允许清空
+        // 退款方式 / 联系人 / 退款描述是列表里的三列，Cmd 补齐后允许清空
         if (cmd.getMethod() != null) {
             exist.setMethod(cmd.getMethod());
         }
@@ -234,7 +234,7 @@ public class RefundApplicationService {
         approval.setBizId(refund.getId());
         approval.setBizName(refund.getCustomerName());
         approval.setBizAmount(refund.getAmount());
-        // 20261103-chenweihua（BP-03）：写表单快照 ——
+        // 写表单快照 ——
         // 审批列表《退款审批》页的「关联订单 / 退款方式 / 退款日期」三列取自快照，
         // 此前这里什么都不写，那三列在页面上永远是「—」。
         approval.setFormData(buildRefundFormData(refund));
@@ -243,7 +243,7 @@ public class RefundApplicationService {
         approval.setDeptId(FinanceUserSupport.currentDeptId());
         approval.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
         approval.setApplyTime(LocalDateTime.now());
-        // 20261104-chenweihua（BP-04）：指派一级审批人（申请人所在部门负责人）。
+        // 指派一级审批人（申请人所在部门负责人）。
         // 此前这一步整个缺位 —— 审批单不写 current_approver_id，
         // 于是「谁能审批」只看权限码，任何持 crm:refund:approve 的人都能批任意退款单。
         assignApprover(approval, FinanceUserSupport.currentUserId(), refund.getDeptId());
@@ -251,11 +251,11 @@ public class RefundApplicationService {
 
         refund.setApprovalId(approvalId);
         refund.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
-        // 20261030-chenweihua（BP-11）：提交时间 = 单据提交进入审批的时刻（不回填历史单据）
+        // 提交时间 = 单据提交进入审批的时刻（不回填历史单据）
         refund.setApplyTime(LocalDateTime.now());
         refundRepository.update(refund);
 
-        // 20261104-chenweihua（BP-04）：写审批轨迹（退款单动态区的第一条）
+        // 写审批轨迹（退款单动态区的第一条）
         // fromStatus 取提交前的真实状态：草稿是 unsubmitted，被否决/被驳回/被撤销后重提是 rejected/returned/revoked
         recordFlow(refund.getId(), approvalId, CrmFlowActionEnum.SUBMIT.getCode(),
                 docStatus.getCode(), FinanceApprovalStatusEnum.APPROVING.getCode(), null);
@@ -264,7 +264,7 @@ public class RefundApplicationService {
     /**
      * 退款单表单快照（BP-03）。
      *
-     * <p>20261103-chenweihua：审批人看的是提交那一刻的退款单内容。
+     * <p>：审批人看的是提交那一刻的退款单内容。
      * 键名与前端《退款审批》页的列定义一一对应（approvalMeta.ts）。
      */
     private String buildRefundFormData(FeCrmRefund refund) {
@@ -286,13 +286,13 @@ public class RefundApplicationService {
         if (!FinanceApprovalStatusEnum.APPROVING.getCode().equals(refund.getStatus())) {
             throw new ServiceException("退款单不处于审批中状态，不能审批");
         }
-        // 20261104-chenweihua（BP-04）：审批人身份校验收敛到共享守卫。
+        // 审批人身份校验收敛到共享守卫。
         // 财务域此前压根没有这一步，而提交时也不写 currentApproverId ——
         // 「谁能审批」100% 只看权限码，任何持 crm:refund:approve 的人都能批任意退款单。
         FeCrmApproval approval = findApproval(refund.getApprovalId());
         approvalActorGuard.assertCanApprove(approval, FinanceUserSupport.currentUserId(), "退款单");
         refund.setStatus(target.getCode());
-        // 20261030-chenweihua（BP-11）：退款单没有 approve_time 列（原型《退款管理》也没有「审批时间」列），
+        // 退款单没有 approve_time 列（原型《退款管理》也没有「审批时间」列），
         // 审批时间只落在审批单上 —— 不给退款单硬造一个没有来源的时间。
         refundRepository.update(refund);
 
@@ -302,7 +302,7 @@ public class RefundApplicationService {
         approval.setApproveRemark(cmd.getRemark());
         approvalRepository.update(approval);
 
-        // 20261104-chenweihua（BP-04）：写审批轨迹（退款单动态区）
+        // 写审批轨迹（退款单动态区）
         recordFlow(refund.getId(), refund.getApprovalId(), toFlowAction(target),
                 FinanceApprovalStatusEnum.APPROVING.getCode(), target.getCode(), cmd.getRemark());
     }
@@ -337,7 +337,7 @@ public class RefundApplicationService {
     /**
      * 指派一级审批人（BP-04）。
      *
-     * <p>20261104-chenweihua（BP-04）：按「申请人所在部门负责人」指派。
+     * <p>：按「申请人所在部门负责人」指派。
      * 宿主 {@code sys_dept.leader} 就是这个来源，没有就不指派（退回旧口径并告警）。
      */
     private void assignApprover(FeCrmApproval approval, Long applicantId, Long deptId) {
@@ -352,7 +352,7 @@ public class RefundApplicationService {
     /**
      * 写一条审批轨迹（BP-04）。
      *
-     * <p>20261104-chenweihua（BP-04）：写轨迹失败不阻断主流程 ——
+     * <p>：写轨迹失败不阻断主流程 ——
      * 审批已经发生的事，不能因为记账失败被回滚。
      */
     private void recordFlow(Long docId, Long approvalId, String action, String fromStatus, String toStatus, String remark) {
@@ -370,7 +370,7 @@ public class RefundApplicationService {
     /**
      * 审批结果 → 轨迹动作。
      *
-     * <p>20261104-chenweihua（BP-04）：审批结果编码（approved / rejected / returned）
+     * <p>：审批结果编码（approved / rejected / returned）
      * 与轨迹动作编码（approve / reject / return）不是同一套词 ——
      * 前者说「结果落在哪个状态」，后者说「发生了什么动作」。
      *
@@ -407,7 +407,7 @@ public class RefundApplicationService {
         if (exist == null) {
             throw new ServiceException("退款单不存在或已删除");
         }
-        // 20261106-chenweihua（审计 B1，CWE-639）：与回款/发票/费用同因同治，口径见 CrmScopeGuard
+        // B1，CWE-639）：与回款/发票/费用同因同治，口径见 CrmScopeGuard
         CrmScopeGuard.assertScope(exist, "退款单",
                 FeCrmRefund::getId,
                 FeCrmRefund::getOwnerId,
@@ -439,7 +439,7 @@ public class RefundApplicationService {
     /**
      * 列表查询前的准备：数据权限收敛。
      *
-     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * <p>：口径收在 {@link CrmFinanceSupport}，
      * 应用服务与导出取数共用同一份。
      */
     private RefundQuery prepareQuery(RefundQuery query) {

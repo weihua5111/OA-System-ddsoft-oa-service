@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Size;
 /**
  * ImAutoReplyExpandSettingSaveDTO - Auto Reply Expand Setting Create DTO
  *
- * @author ChenWeihua
  */
 public record ImAutoReplyExpandSettingSaveDTO(
     @NotBlank(message = "settingName is required")

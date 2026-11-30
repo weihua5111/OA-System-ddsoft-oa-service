@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 部门管理 服务层
  *
- * @author 陈伟华
  */
 public interface ISysDeptService {
 

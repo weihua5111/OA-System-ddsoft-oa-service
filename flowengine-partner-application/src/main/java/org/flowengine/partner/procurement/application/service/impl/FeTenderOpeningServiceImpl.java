@@ -10,7 +10,7 @@ import org.flowengine.partner.procurement.domain.repository.FeTenderOpeningRepos
 import org.springframework.stereotype.Service;
 
 /**
- * 开标记录应用服务实现（契约 06 卷 §6.5.1 只读投影）。20261117-chenweihua：只注入 Repository 端口。
+ * 开标记录应用服务实现（契约 06 卷 §6.5.1 只读投影）。：只注入 Repository 端口。
  */
 @Slf4j
 @Service("tenderOpeningService")

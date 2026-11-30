@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 外部集成接口（契约 05 卷 §5.9 专项族 integration，表 fe_partner_integration，迁移 51）。
- * 20261116-chenweihua：种子 6 条 it01–it06（id 9231–9236），运行期手动同步累加 syncCount。
+ * 种子 6 条 it01–it06（id 9231–9236），运行期手动同步累加 syncCount。
  *
  * <p>纯 POJO；对外字段以附录 A.100.19 为准
  * （id/kind/name/direction/status/frequency/lastSyncAt/syncCount/failCount/endpoint/enabled/owner）。

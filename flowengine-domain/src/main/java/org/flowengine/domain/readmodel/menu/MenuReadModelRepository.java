@@ -7,8 +7,7 @@ import org.flowengine.common.result.PageResult;
 /**
  * 菜单读模型仓储接口
  *
- * @author 陈伟华
- * @note 20260410-新增：菜单读模型仓储
+ * ：菜单读模型仓储
  */
 public interface MenuReadModelRepository {
 

@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 伙伴邀请接口（契约 01 卷资源 invitation，owner 档）。
- * 20261115-chenweihua：list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
+ * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
  * POST 即「发送邀请」（生成 token/inviteNo + 有效期）；
  * DELETE /{ids} 的契约语义是「取消邀请」（仅 pending 可取消，置 cancelled 而非逻辑删）。
  */

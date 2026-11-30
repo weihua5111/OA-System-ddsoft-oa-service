@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * 通用报表的取数结果。
  *
- * <p>20261030-chenweihua：rows 用动态键（{@code Map<String, Object>}）而不是固定 interface ——
+ * <p>：rows 用动态键（{@code Map<String, Object>}）而不是固定 interface ——
  * 39 张报表的列各不相同，为每张报表写一个 interface 既写不完也没法复用。
  * 列的 key 集合由 {@link CrmReportColumn} 声明，取数方保证每行都带上这些 key。
  */

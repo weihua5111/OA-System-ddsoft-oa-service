@@ -23,7 +23,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 治理域写应用服务（B4：规则保存/启停、静默、抑制、路由，5 端点）。
  * 只注入 Repository 端口；校验手写 if＋ServiceException；事务内审计＋写后缓存失效。
  *

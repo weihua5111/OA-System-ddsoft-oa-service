@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * SQL执行日志服务接口
  *
- * @author 陈伟华
  */
 public interface ISqlLogService extends IService<SqlExecuteLog> {
 

@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * 合同管理
  *
- * <p>20261104-chenweihua 说明：</p>
+ * <p> 说明：</p>
  * <ul>
  *   <li>原实现依赖的 {@code SysContractService} 在本仓不存在（全仓 0 命中），端点也只在
  *       {@code /fe/business/contract} 下，而前端 {@code api.ts} 全部打
@@ -202,7 +202,7 @@ public class SysContractController {
     /**
      * 按当前筛选条件导出，与列表同一套口径。
      *
-     * 20261104-chenweihua 用 POST + 表单参数而非 GET：前端全站导出统一走
+     * 用 POST + 表单参数而非 GET：前端全站导出统一走
      * useDownload().download()（src/hooks/business/download.ts），它只发
      * application/x-www-form-urlencoded 的请求体，与 SysUserController.export 同形；
      * 声明成 GET 会得到一个 405，而筛选条件一多还会顶破 URL 长度限制。

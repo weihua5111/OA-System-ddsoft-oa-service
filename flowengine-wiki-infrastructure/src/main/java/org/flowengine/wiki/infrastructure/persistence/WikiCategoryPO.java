@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261127-chenweihua
  * 百科目录持久化对象（fe_wiki_category）。parent_id=0 为一级目录。
  */
 @Data

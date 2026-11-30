@@ -14,8 +14,6 @@ import java.util.Map;
 /**
  * 报表模块全局异常处理
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Slf4j
 @RestControllerAdvice

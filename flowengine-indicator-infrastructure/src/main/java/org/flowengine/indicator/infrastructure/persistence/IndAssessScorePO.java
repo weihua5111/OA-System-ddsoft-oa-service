@@ -9,7 +9,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 考核评分持久化对象（ind_assess_score）。
  */
 @Data

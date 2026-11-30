@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 /**
  * 原表格文件持久化对象（fe_data_query_source）。
  *
- * <p>20261117-chenweihua：query_id 直接作主键（IdType.INPUT），一套查询系统一份文件；
+ * <p>：query_id 直接作主键（IdType.INPUT），一套查询系统一份文件；
  * content 用 byte[] 承接 PG 的 bytea，由 MyBatis 默认 ByteArrayTypeHandler 完成映射。
  */
 @Data

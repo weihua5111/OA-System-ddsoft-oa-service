@@ -15,8 +15,6 @@ import lombok.NoArgsConstructor;
  * {@code formType} 由 BPMN 编辑器等其它链路维护，业务弹窗不提交它们，
  * 因此更新时必须保持「传了才改、没传不动」的语义，绝不能被 null 覆盖。
  *
- * @author chenweihua
- * @since 2026-10-15
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

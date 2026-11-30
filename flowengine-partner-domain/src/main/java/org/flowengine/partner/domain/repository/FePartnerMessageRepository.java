@@ -8,7 +8,7 @@ import java.util.Collection;
 
 /**
  * 站内信仓储端口（契约 05 卷 §5.9 专项族 notify）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 站内信只追加不修改、已读态只翻转不删除 ⇒ 无 insert/update/delete，仅分页读 + 标记已读。
  */
 public interface FePartnerMessageRepository {

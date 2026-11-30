@@ -11,8 +11,6 @@ import java.util.Arrays;
  * - Static factory methods provide centralized construction
  * - Custom equals/hashCode based on code field
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 public record TargetType(
     String code,

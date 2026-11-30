@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 /**
  * 合同统计聚合行
  *
- * 20261104-chenweihua MyBatis 无法把结果集映射进 record（无 setter），故聚合 SQL 的返回类型
+ * MyBatis 无法把结果集映射进 record（无 setter），故聚合 SQL 的返回类型
  * 统一为可变 bean，由仓储适配器转成 SysContractRepository 里对外的 record。
  * 集中在一个文件里用内部类承载，避免为 6 个只在仓储内部出现的行对象铺 6 个文件。
  */

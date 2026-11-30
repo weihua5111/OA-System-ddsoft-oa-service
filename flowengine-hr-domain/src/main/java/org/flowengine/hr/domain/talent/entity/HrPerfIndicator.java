@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 绩效指标（表 hr_perf_indicator，V20261117_11）。
- * 20261117-chenweihua：取数口径+权重上下限（百分数 0~100）；方案引用时权重须落区间且合计 100
+ * 取数口径+权重上下限（百分数 0~100）；方案引用时权重须落区间且合计 100
  * 由应用层校验（PP2 权重 90 校验靶）；适用序列中文枚举照 B0 hr_job_level.sequence 逐字。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

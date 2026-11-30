@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 人才库跟进记录（表 hr_talent_follow，V20261117_01）。
- * 20261117-chenweihua：契约 time/text/by 字段映射 follow_time/content/follow_by 列（保留字规避）。
+ * 契约 time/text/by 字段映射 follow_time/content/follow_by 列（保留字规避）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；
@@ -40,7 +40,7 @@ public class HrTalentFollow implements Serializable {
     private Long talentId;
 
     /** 跟进时间（契约 time 字段映射此列） */
-    // 20261117-chenweihua B4-T4：@JsonProperty 对齐 core.ts HrTalent.follows[] 的 time/text/by 契约键（保留字改名出参别名）。
+    // B4-T4：@JsonProperty 对齐 core.ts HrTalent.follows[] 的 time/text/by 契约键（保留字改名出参别名）。
     @JsonProperty("time")
     private LocalDateTime followTime;
 

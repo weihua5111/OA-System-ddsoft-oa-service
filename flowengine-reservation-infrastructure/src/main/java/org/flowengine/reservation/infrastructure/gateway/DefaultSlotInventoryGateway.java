@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 时段库存端口的默认实现。
- * 20261007-chenweihua：配置域（P2-13/P2-14）的 SlotInventoryService 尚未交付，
+ * 13/P2-14）的 SlotInventoryService 尚未交付，
  * 但「占位不能超卖」是运行域的核心正确性，不能先留空实现等对方。
  * 因此这里用一条条件更新把语义做全，A2 的实现上线后本 Bean 自动让位。
  *
@@ -31,7 +31,7 @@ public class DefaultSlotInventoryGateway implements SlotInventoryGateway {
 
     /**
      * 单次占位的最大份数。
-     * 20261007-chenweihua：取 1000 是为了挡住明显异常的入参（如前端传了 999999），
+     * 取 1000 是为了挡住明显异常的入参（如前端传了 999999），
      * 避免一条 UPDATE 把 booked_count 顶穿 capacity 之后又被后续条件更新回滚，
      * 白白锁住整行。
      */

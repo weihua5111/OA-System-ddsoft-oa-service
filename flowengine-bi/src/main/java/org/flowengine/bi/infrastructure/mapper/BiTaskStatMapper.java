@@ -20,8 +20,6 @@ import java.util.Map;
  *   <li>所有聚合查询仅返回统计所需列，不返回业务敏感列（如描述、附件等）</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface BiTaskStatMapper {

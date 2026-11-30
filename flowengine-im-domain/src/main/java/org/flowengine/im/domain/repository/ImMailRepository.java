@@ -10,7 +10,6 @@ import java.util.Optional;
 /**
  * IM邮件仓储接口
  *
- * @author 陈伟华
  */
 public interface ImMailRepository {
 

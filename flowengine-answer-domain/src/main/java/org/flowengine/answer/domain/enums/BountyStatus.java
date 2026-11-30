@@ -2,7 +2,7 @@ package org.flowengine.answer.domain.enums;
 
 /**
  * 悬赏状态机。
- * 20261126-chenweihua：问答系统重构设计说明书 §4.2——none→active→settled/refunded，单向；
+ * 问答系统重构设计说明书 §4.2——none→active→settled/refunded，单向；
  * active 才可结算/退还；结算/退还后不可再设悬赏（一题一悬赏）。
  * 状态码与库表 qa_question.bounty_status varchar(10) 逐字对应，禁止在服务层散落字符串字面量。
  */

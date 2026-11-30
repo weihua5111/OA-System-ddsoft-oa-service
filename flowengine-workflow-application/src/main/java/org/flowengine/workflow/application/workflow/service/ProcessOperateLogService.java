@@ -20,8 +20,6 @@ import java.util.Map;
  * 开发时间：2026-09-05
  * 作者：chenweihua
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -43,7 +41,7 @@ public class ProcessOperateLogService {
                                               String endDate,
                                               Integer pageNo,
                                               Integer pageSize) {
-        // 20260718-修复：fe_wf_operate_log 表无 del_flag/operator_name/operate_content 列
+        // fe_wf_operate_log 表无 del_flag/operator_name/operate_content 列
         // 1) 不再过滤 del_flag（操作日志表无该字段）
         // 2) 操作人模糊查询改用 operator 字段（账号），展示用姓名通过关联 sys_user 实现
         // 3) 内容模糊查询改用 comment 字段
@@ -53,7 +51,7 @@ public class ProcessOperateLogService {
                 instId, stepId, userName, content, startDate, endDate);
 
         List<Map<String, Object>> rows = records.stream().map(po -> {
-            // 20260718-修复：返回字段映射对齐 fe_wf_operate_log 真实列
+            // 返回字段映射对齐 fe_wf_operate_log 真实列
             // - userName 映射 operator（账号；展示姓名需另通过 sys_user 关联，本接口先保留账号）
             // - content 映射 comment（操作内容/意见）
             // - operateType 映射 action（动作类型）
@@ -127,7 +125,7 @@ public class ProcessOperateLogService {
     /**
      * 添加操作日志（兼容重载-包含IP地址）
      *
-     * <p>20261110-chenweihua：第 11 个参数在签名里叫 ipAddress，但历史调用方（附件上传/删除、
+     * <p>：第 11 个参数在签名里叫 ipAddress，但历史调用方（附件上传/删除、
      * 抄送、相关数据、意见评分、紧急程度、工作名称等十余处）实际传的是「变更明细 JSON」。
      * 短 JSON 侥幸塞进 ip_address(varchar(64))，长一点就 value too long，整条日志写不进去，
      * 调用方又只用 warn 吞掉异常，于是表现为「操作成功但日志缺失」或页面直接报错。</p>
@@ -169,7 +167,7 @@ public class ProcessOperateLogService {
     }
 
     /**
-     * 20261110-chenweihua：写入带操作人姓名与变更明细的操作日志。
+     * 写入带操作人姓名与变更明细的操作日志。
      *
      * <p><b>为什么单独起方法名而不是再加重载</b>：调用方传入的顺序是
      * {@code (instId, stepId, taskId, action, userId, userName, content, opinion,
@@ -320,7 +318,7 @@ public class ProcessOperateLogService {
                         record.put("operateTime", logRow.getOperateTime());
                         record.put("createTime", logRow.getCreateTime());
                         record.put("createBy", logRow.getCreateBy());
-                        // 20261110-chenweihua：补上变更明细。日志面板的"字段变更/附件增删/意见变化"
+                        // 补上变更明细。日志面板的"字段变更/附件增删/意见变化"
                         // 全部来自这一列，漏掉它前端只能看到一句摘要，等于把详情丢了。
                         record.put("extraData", logRow.getExtraData());
                         return record;
@@ -428,7 +426,7 @@ public class ProcessOperateLogService {
                         record.put("operateTime", logRow.getOperateTime());
                         record.put("createTime", logRow.getCreateTime());
                         record.put("createBy", logRow.getCreateBy());
-                        // 20261110-chenweihua：补上变更明细。日志面板的"字段变更/附件增删/意见变化"
+                        // 补上变更明细。日志面板的"字段变更/附件增删/意见变化"
                         // 全部来自这一列，漏掉它前端只能看到一句摘要，等于把详情丢了。
                         record.put("extraData", logRow.getExtraData());
                         return record;

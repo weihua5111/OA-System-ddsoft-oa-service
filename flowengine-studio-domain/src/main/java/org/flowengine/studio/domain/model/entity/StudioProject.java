@@ -19,14 +19,13 @@ import java.time.LocalDateTime;
  * 对应数据库表 studio_project。一个项目对应一个可在编辑器中打开的文档，
  * 内含一至多个页面（studio_page）。
  *
- * 20260916-chenweihua: 两条项目级约定必须遵守
+ * 两条项目级约定必须遵守
  * 1. 主键是 19 位雪花 ID，JavaScript Number 最大安全整数仅 2^53-1（16 位），
  *    必须用 ToStringSerializer 序列化为字符串，否则前端拿到的 ID 末位会丢精度。
  * 2. delFlag 不使用 @TableLogic 注解 —— 本项目 MybatisPlusConfig 手动创建 SqlSessionFactory，
  *    全局 logic-delete-field 配置可能未被读取，@TableLogic 的行为不确定。
  *    改为在仓储层用 LambdaUpdateWrapper 显式处理逻辑删除，跨版本行为可控。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)
@@ -75,7 +74,6 @@ public class StudioProject implements Serializable {
      * 项目级组件库 JSON：{ defs, sets, tokens }。
      * 与画布实例 ID 共用同一套前端字符串 id，避免雪花表与节点引用脱节。
      * 关系表 studio_component / token 仍供独立库面板与日后团队库使用。
-     * 20260919-chenweihua
      */
     private String libraryJson;
 
@@ -97,7 +95,7 @@ public class StudioProject implements Serializable {
     /**
      * 该项目的页面数，不落库，只在列表查询时回填。
      * <p>
-     * 20261002-chenweihua：列表页卡片要显示「N 页」。原先前端对每一行再发一次
+     * 列表页卡片要显示「N 页」。原先前端对每一行再发一次
      * /project/{id}/pageCount，一页 24 张卡就是 25 个请求（实测单条 3～44ms，
      * 整批累计约 300ms 的 DB 往返）。改成列表查完一次 GROUP BY 把页数批量带回来，
      * 请求数降到 1。{@code exist = false} 保证它不参与 insert / update。

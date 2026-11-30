@@ -11,7 +11,6 @@ import org.flowengine.admin.domain.model.community.entity.CollectedWorksItemEnti
 /**
  * 作品集作品项Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface CollectedWorksItemMapper extends BaseMapper<CollectedWorksItemEntity> {

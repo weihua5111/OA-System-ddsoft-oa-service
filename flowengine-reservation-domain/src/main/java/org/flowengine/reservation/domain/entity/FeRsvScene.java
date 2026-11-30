@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 预约服务场景分类。
- * 20261007-chenweihua：P2-27 聚合时需要读场景级feature_flags，
+ * 27 聚合时需要读场景级feature_flags，
  * 而本表此前只有 DDL 没有实体与仓储。
  *
  * <p><b>featureFlags 是场景级差异配置而非服务级</b>：同一场景下的所有服务共享一套开关，

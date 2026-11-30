@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * 邮件群发导出取数。
  *
- * <p>20261026-chenweihua：走邮件群发仓储分页查询（零 XML、零裸 SQL），
+ * <p>：走邮件群发仓储分页查询（零 XML、零裸 SQL），
  * 筛选条件映射成 EmailTaskQuery；导出的范围必须与邮件群发列表页看到的完全一致。
  */
 @Component("crmEmailTaskExportRowProvider")
@@ -33,7 +33,7 @@ public class EmailTaskExportRowProvider extends AbstractCrmExportRowProvider<Ema
     /**
      * 列表数据权限收敛（契约 §2.2），口径与邮件群发应用服务一致。
      *
-     * <p>20261106-chenweihua：带 auditStatus 的审核视图豁免收敛 —— 审核人导出的就是待审队列，
+     * <p>：带 auditStatus 的审核视图豁免收敛 —— 审核人导出的就是待审队列，
      * 按创建人收会把要审的单子挡在文件外。
      */
     private void applyOwnerScope(EmailTaskQuery query) {

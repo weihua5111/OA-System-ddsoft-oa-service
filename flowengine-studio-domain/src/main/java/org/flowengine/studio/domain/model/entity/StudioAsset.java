@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  * 对应数据库表 studio_asset。文件本体由既有文件服务承载，本表只登记引用与元信息，
  * 避免把二进制内容灌进业务库。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

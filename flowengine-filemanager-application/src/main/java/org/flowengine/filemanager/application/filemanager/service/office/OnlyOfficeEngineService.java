@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261025-chenweihua-新增：OnlyOffice 引擎可用性服务。
+ * 新增：OnlyOffice 引擎可用性服务。
  *
  * <p><b>它解决什么问题</b>：前端要实现「启用了 OnlyOffice 就全局走 OnlyOffice，
  * 没启用/DS 挂了就走原来的预览链」，就必须先知道「OnlyOffice 现在能不能用」。</p>
@@ -48,7 +48,7 @@ public class OnlyOfficeEngineService {
     private volatile long cacheExpireAt;
     private volatile String lastMessage = "";
     /**
-     * 20261025-chenweihua-抖动抑制：连续失败次数。
+     * 抖动抑制：连续失败次数。
      *
      * <p><b>为什么需要它</b>：DS 的健康检查是一次真实网络往返，
      * 文档正在转换时它会明显变慢（实测能顶到秒级），偶尔一次超时就翻脸的话，
@@ -58,17 +58,17 @@ public class OnlyOfficeEngineService {
     private final java.util.concurrent.atomic.AtomicInteger consecutiveFailures =
             new java.util.concurrent.atomic.AtomicInteger(0);
     /**
-     * 20261025-chenweihua-抖动抑制：上一次真实探活结论。
+     * 抖动抑制：上一次真实探活结论。
      *
      * <p>探活失败但未达阈值时沿用它（不把用户从 OnlyOffice 踢出去）。</p>
      */
     private volatile Boolean lastConclusion;
-    /** 20261025-chenweihua：上一次真正发出探活请求的时刻（毫秒）。 */
+    /** 上一次真正发出探活请求的时刻（毫秒）。 */
     private volatile long lastProbeAt;
-    /** 20261025-chenweihua：上一次探活的结果；null 表示还没探过。 */
+    /** 上一次探活的结果；null 表示还没探过。 */
     private volatile Boolean lastProbeResult;
     /**
-     * 20261025-chenweihua：端点配置自检结果缓存。
+     * 端点配置自检结果缓存。
      *
      * <p>配置是启动时读定的，不会中途变，所以算一次就够 ——
      * 而这个方法会被前端的引擎状态接口频繁调用，每次都重算三遍 URI 解析纯属浪费。</p>
@@ -85,7 +85,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261025-chenweihua：OnlyOffice 引擎当前是否可用。
+     * OnlyOffice 引擎当前是否可用。
      *
      * <p>结果带缓存，缓存未过期时直接复用，避免每次打开文件都打一次网络。</p>
      *
@@ -110,7 +110,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261025-chenweihua-新增：真正去 DS 打一次健康检查。
+     * 新增：真正去 DS 打一次健康检查。
      */
     private boolean probe(String apiUrl) {
         String healthPath = StrUtil.blankToDefault(properties.getHealthCheckPath(), "/healthcheck");
@@ -141,7 +141,7 @@ public class OnlyOfficeEngineService {
             return handleProbeFailure(url, "探活被中断");
         } catch (Exception e) {
             String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-            // 20261110-chenweihua-交叉验证：/healthcheck 会真去查 DS 内部的 postgres / redis / 转换器，
+            // /healthcheck 会真去查 DS 内部的 postgres / redis / 转换器，
             // 它超时只能证明「DS 这会儿答得慢」，不能证明「用户打不开文档」。
             // 实测本机 OA 数据库连接池被耗尽的那三分钟里，/healthcheck 连续 18 轮超时，
             // 旧逻辑据此判「DS 真故障」并广播不可用，日志还建议重启容器 ——
@@ -163,7 +163,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261110-chenweihua-新增：DS 的 SDK 脚本此刻能否下载（探活超时后的交叉验证）。
+     * 新增：DS 的 SDK 脚本此刻能否下载（探活超时后的交叉验证）。
      *
      * <p><b>为什么能当判据</b>：这份 {@code api.js} 是前端加载编辑器的第一块砖 ——
      * {@code office-sdk.ts#getOnlyOfficeSdkUrl} 拼的就是同一个地址。
@@ -200,7 +200,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261025-chenweihua-抖动抑制：探活失败的处理。
+     * 抖动抑制：探活失败的处理。
      *
      * <p><b>为什么要「连续失败 N 次」才判死</b>：单次超时不能等同于 DS 挂了。
      * DS 正在转换文档时 {@code /healthcheck} 会慢到超过阈值，
@@ -230,7 +230,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261025-chenweihua-新增：强制打一次探活，忽略缓存。
+     * 新增：强制打一次探活，忽略缓存。
      *
      * <p><b>谁在用</b>：① 后台监控线程（要的是「此刻的真实状态」，不能用缓存）；
      * ② 前端在用户<b>正要打开文件</b>时（此时最该立刻知道 DS 能不能用，
@@ -261,7 +261,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261025-chenweihua-新增：上一次探活的结果（不触发新探活）。
+     * 新增：上一次探活的结果（不触发新探活）。
      *
      * <p>给后台监控线程判断「状态是否变化」用：只有本次结果与上次不同才值得
      * 记日志、通知前端 —— 否则每 10 秒一条日志会把日志刷爆。</p>
@@ -270,13 +270,13 @@ public class OnlyOfficeEngineService {
         return lastProbeResult;
     }
 
-    /** 20261025-chenweihua-新增：上一次真正发出探活请求的时刻（毫秒），没探过是 0。 */
+    /** 上一次真正发出探活请求的时刻（毫秒），没探过是 0。 */
     public long getLastProbeAt() {
         return lastProbeAt;
     }
 
     /**
-     * 20261025-chenweihua-新增：供前端查询的引擎状态快照。
+     * 新增：供前端查询的引擎状态快照。
      *
      * <p>前端靠这一份数据决定「走 OnlyOffice 还是走原来的预览链」，
      * 以及「哪些扩展名归 OnlyOffice 管」。扩展名清单来自后端配置，
@@ -288,7 +288,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261025-chenweihua-新增：引擎状态快照，可要求绕过缓存重新探活。
+     * 新增：引擎状态快照，可要求绕过缓存重新探活。
      *
      * @param forceRefresh true 时忽略缓存，真正去打一次 DS 健康检查。
      *        <p>【为什么要这个口子】前端拿到的是「若干秒前的结论」。
@@ -309,10 +309,10 @@ public class OnlyOfficeEngineService {
         map.put("message", lastMessage == null ? "" : lastMessage);
         map.put("cached", cachedAvailable != null && System.currentTimeMillis() < cacheExpireAt);
         map.put("expireAt", cacheExpireAt);
-        // 20261025-chenweihua：把「上次真实探活时刻」也带上，
+        // 把「上次真实探活时刻」也带上，
         // 前端能据此判断手上这份结论有多旧（排查「为什么明明修好了却还不行」）。
         map.put("lastProbeAt", lastProbeAt);
-        // 20261025-chenweihua-新增：把端点配置自检结论一并带出去。
+        // 把端点配置自检结论一并带出去。
         // 【为什么前端也要知道】地址配歪时 DS 是「健康」的（/healthcheck 返回 true），
         // 于是 available 会是 true，前端照常把用户推进 OnlyOffice 编辑器 ——
         // 用户能打开、能编辑，就是存不进去。自检结论能让前端有机会提前提示。
@@ -322,7 +322,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261025-chenweihua-新增：三个 OnlyOffice 端点的配置自检结论。
+     * 新增：三个 OnlyOffice 端点的配置自检结论。
      *
      * <p>结果只算一次就缓存：配置启动时读定，不存在中途变化，
      * 而这个方法会被前端的引擎状态接口频繁调用。</p>
@@ -344,7 +344,7 @@ public class OnlyOfficeEngineService {
     }
 
     /**
-     * 20261025-chenweihua-新增：判断某个扩展名归不归 OnlyOffice 管。
+     * 新增：判断某个扩展名归不归 OnlyOffice 管。
      *
      * <p>供后端自身在别处判断时使用；前端走 {@link #getEngineStatus()} 拿清单。</p>
      */

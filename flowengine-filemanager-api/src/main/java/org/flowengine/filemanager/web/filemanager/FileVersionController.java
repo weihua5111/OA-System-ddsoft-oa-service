@@ -21,7 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua：P1-01 文件历史版本 REST 端点。
+ * 01 文件历史版本 REST 端点。
  *
  * <p>版本服务（createVersion/getVersionList/restoreVersion）早已存在但<b>无任何 REST 暴露</b>，
  * 前端也没有版本入口，导致「在线编辑覆盖写不可回滚」。本控制器把既有能力接到生产：

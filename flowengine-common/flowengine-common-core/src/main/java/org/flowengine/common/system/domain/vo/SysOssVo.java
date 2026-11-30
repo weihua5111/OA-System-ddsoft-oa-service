@@ -8,7 +8,6 @@ import java.io.Serializable;
 /**
  * OSS上传结果视图对象（存根实现）
  *
- * @author Michelle.Chung
  */
 @Data
 public class SysOssVo implements Serializable {

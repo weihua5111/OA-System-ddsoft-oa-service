@@ -1,5 +1,5 @@
 -- =============================================================================
--- 伙伴关系管理系统 · 05 卷 Batch E6 · 站内信 notify（20261116-chenweihua）
+-- 伙伴关系管理系统 · 05 卷 Batch E6 · 站内信 notify（
 -- 契约：05-机会服务与治理域.md §5.9；附录 A.100.18（Message）；demo notify.ts MESSAGE_ROWS
 -- 表：fe_partner_message（站内信，无 version 列——附录 A.100.18 未列 version）
 -- 裁决：

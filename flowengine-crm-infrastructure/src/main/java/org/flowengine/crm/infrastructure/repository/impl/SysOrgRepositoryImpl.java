@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261104-chenweihua
  * 组织架构只读端口实现（BP-04）。
  *
  * <p>零 XML、零裸 SQL：用 BaseMapper + LambdaQueryWrapper 读宿主的 sys_dept / sys_user。

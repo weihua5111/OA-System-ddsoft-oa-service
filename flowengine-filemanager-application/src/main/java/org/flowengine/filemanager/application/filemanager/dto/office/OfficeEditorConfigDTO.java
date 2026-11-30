@@ -3,7 +3,7 @@ package org.flowengine.filemanager.application.filemanager.dto.office;
 import java.util.List;
 
 /**
- * 20260405-OnlyOffice 编辑器配置 DTO
+ * 编辑器配置 DTO
  */
 public class OfficeEditorConfigDTO {
 
@@ -56,7 +56,7 @@ public class OfficeEditorConfigDTO {
         private String url;
         private FileInfoDTO fileInfo;
         /**
-         * 20261025-chenweihua-新增：文档权限，对应 DS 的 document.permissions。
+         * 新增：文档权限，对应 DS 的 document.permissions。
          *
          * <p>只读 / 可编辑的区别靠 {@code edit}；「修订不可删除」靠 {@code review}。</p>
          */
@@ -105,7 +105,7 @@ public class OfficeEditorConfigDTO {
     }
 
     /**
-     * 20261025-chenweihua-新增：文档权限，对应 DS 的 {@code document.permissions}。
+     * 新增：文档权限，对应 DS 的 {@code document.permissions}。
      *
      * <p><b>官方口径（DS 审阅文档）</b>：</p>
      * <ul>
@@ -143,7 +143,7 @@ public class OfficeEditorConfigDTO {
     }
 
     /**
-     * 20261025-chenweihua-新增：审阅相关配置，对应 DS 的 {@code editorConfig.customization.review}。
+     * 新增：审阅相关配置，对应 DS 的 {@code editorConfig.customization.review}。
      *
      * <p><b>写法说明</b>：DS 10.0 的 CHANGELOG 明确写着移除了废弃的
      * {@code customization.trackChanges} / {@code customization.reviewDisplay} /
@@ -238,14 +238,14 @@ public class OfficeEditorConfigDTO {
         private CoEditingDTO coEditing;
         private String lang;
         /**
-         * 20261025-chenweihua-新增：聊天开关，对应 DS 的 editorConfig.chat.show。
+         * 新增：聊天开关，对应 DS 的 editorConfig.chat.show。
          *
          * <p>DS 8.x 用对象形式控制聊天；旧版用 customization.chat 布尔。
          * 两个都下发，保证不同 DS 版本都生效。</p>
          */
         private ChatDTO chat;
         /**
-         * 20261025-chenweihua-新增：评论开关，对应 DS 的 editorConfig.comments.show。
+         * 新增：评论开关，对应 DS 的 editorConfig.comments.show。
          *
          * <p>评论是 DS 里最重的插件（独立插件包 + 批注面板 + 空评论列表请求）。
          * 独占编辑场景里没人写也没人看，关掉能明显缩短打开文档的等待。</p>
@@ -310,7 +310,7 @@ public class OfficeEditorConfigDTO {
     }
 
     /**
-     * 20261025-chenweihua-新增：聊天开关。
+     * 新增：聊天开关。
      */
     public static class ChatDTO {
         private Boolean show;
@@ -331,7 +331,7 @@ public class OfficeEditorConfigDTO {
     }
 
     /**
-     * 20261025-chenweihua-新增：评论开关。
+     * 新增：评论开关。
      */
     public static class CommentsDTO {
         private Boolean show;
@@ -352,7 +352,7 @@ public class OfficeEditorConfigDTO {
     }
 
     /**
-     * 20261025-chenweihua-新增：协同模式配置，对应 DS 的 editorConfig.coEditing。
+     * 新增：协同模式配置，对应 DS 的 editorConfig.coEditing。
      *
      * <p>不传这个节点，DS 一律按 fast（多人可同时改同一段落）处理。</p>
      */
@@ -417,12 +417,12 @@ public class OfficeEditorConfigDTO {
         private Boolean chat;
         private Boolean feedback;
         /**
-         * 20261025-chenweihua-新增：评论开关（旧版字段，DS 8 读 editorConfig.comments.show，
+         * 新增：评论开关（旧版字段，DS 8 读 editorConfig.comments.show，
          * 两个一起下发是为了兼容不同 DS 版本）。
          */
         private Boolean comments;
         /**
-         * 20261025-chenweihua-新增：自动保存开关。
+         * 新增：自动保存开关。
          *
          * <p>关掉后编辑器不再周期性地把改动推给后端，改为用户主动保存时推。
          * 独占编辑 + 只读预览场景下这能明显减少回源次数；
@@ -430,7 +430,7 @@ public class OfficeEditorConfigDTO {
          */
         private Boolean autosave;
         /**
-         * 20261025-chenweihua-新增：审阅配置，对应 DS 的 {@code editorConfig.customization.review}。
+         * 新增：审阅配置，对应 DS 的 {@code editorConfig.customization.review}。
          *
          * <p>DS 10.0 起只能用这个节点，旧的 {@code customization.trackChanges} 等已被移除。</p>
          */

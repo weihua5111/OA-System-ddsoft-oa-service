@@ -19,8 +19,6 @@ import java.time.LocalDateTime;
  * 表里另外保留了 {@code use_count} 与 {@code last_use_time} 列，
  * 触发频繁联系人提升时由 {@code FeUserOftenRepositoryImpl} 自动递增。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Data
 @TableName("fe_user_often")

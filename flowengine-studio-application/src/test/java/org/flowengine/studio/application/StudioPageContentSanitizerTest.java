@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 页面 content strip 单测（审计 B5-①）。20260923-chenweihua
+ * 页面 content strip 单测（审计 B5-①）。
  */
 @Tag("dev")
 @Tag("local")
@@ -46,7 +46,7 @@ class StudioPageContentSanitizerTest {
 
     @Test
     void skipsParseWhenNoEventKeys() {
-        // 干净页：无 "events"/"variables" 键，应原串返回（同引用）。20260923-chenweihua
+        // 干净页：无 "events"/"variables" 键，应原串返回（同引用）。
         String raw = "{\"nodes\":[{\"id\":\"n1\",\"name\":\"box\"}],\"view\":{\"zoom\":1}}";
         assertTrue(raw == StudioPageContentSanitizer.stripRuntimeEvents(raw));
     }

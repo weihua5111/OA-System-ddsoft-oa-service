@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * 评标专家应用服务实现（契约 06 卷 §6.5.1/§6.5.2/§6.5.3）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
+ * 评标专家应用服务实现（契约 06 卷 §6.5.1/§6.5.2/§6.5.3）。：只注入 Repository 端口 + 审计支撑。
  * 抽取判定序：标段存在 → 单数 → ≥5 → 评标预建 → 不重复组建 → 库容 → 种子洗牌 + 回避剔除 → 凑满 count。
  * 先校验委员会人数再给被抽专家 drawCount+1（避免校验失败时浪费更新）；洗牌 Collections.shuffle(seed) 可复现。
  */

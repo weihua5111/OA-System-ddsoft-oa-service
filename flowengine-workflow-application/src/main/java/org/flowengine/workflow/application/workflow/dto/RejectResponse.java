@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 /**
  * 退回响应DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "退回响应")
 public record RejectResponse(

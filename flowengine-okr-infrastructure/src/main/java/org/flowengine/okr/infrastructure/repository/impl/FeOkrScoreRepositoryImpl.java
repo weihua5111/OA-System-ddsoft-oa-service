@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 评分仓储实现。
- * 20261010-chenweihua：deleteByKeyResultId 用于「重新结算」清旧分 —— 物理删除而非软删，
+ * deleteByKeyResultId 用于「重新结算」清旧分 —— 物理删除而非软删，
  * 因为重新结算被视为「同一次结算的修正」，留多条历史分会让「这条 KR 到底几分」出现歧义；
  * 真正的历史追踪由 fe_okr_change_log 承担。
  */

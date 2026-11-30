@@ -11,7 +11,6 @@ import java.util.List;
  * @param evidence 判断依据（Redis 服务端原话或底层异常信息）
  * @param fixes    修复建议
  *
- * @author 陈伟华
  */
 public record RedisDiagnosis(
         RedisFailureKind kind,

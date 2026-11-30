@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
 /**
  * 表单字段属性链接应用服务
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

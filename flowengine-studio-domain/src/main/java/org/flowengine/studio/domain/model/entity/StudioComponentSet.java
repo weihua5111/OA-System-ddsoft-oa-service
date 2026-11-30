@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  * 对应数据库表 studio_component_set。一个组件集管理若干主组件（即变体成员），
  * 变体轴定义如 {"Size":["S","M","L"],"State":["Default","Hover"]} 共 6 个成员。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 项目成员应用服务（20261127-chenweihua，契约 05 §4）
+ * 项目成员应用服务（，契约 05 §4）
  * <p>
  * 批量加入重复跳过并回报；负责人（owner）禁移除禁降级——项目必须有且仅有一个负责人。
  * 移除后权限即时失效：PmPermissionChecker 按成员表实时判定，无需额外清理。

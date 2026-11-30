@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 终端门店仓储端口（契约 03 卷 §3.3 store/list + expand/close/reopen）。
- * 20261116-chenweihua：契约无门店 create/update/delete 端点，门店主数据由运维导入；
+ * 契约无门店 create/update/delete 端点，门店主数据由运维导入；
  * 端口只暴露动作所需的读与整行更新。父伙伴 owner 档子资源。
  */
 public interface FePartnerTerminalStoreRepository {

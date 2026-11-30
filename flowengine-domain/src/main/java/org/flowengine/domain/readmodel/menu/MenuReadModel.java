@@ -7,8 +7,7 @@ import java.time.LocalDateTime;
 /**
  * 菜单读模型（只读快照）
  *
- * @author 陈伟华
- * @note 20260410-新增：菜单读模型
+ * ：菜单读模型
  */
 @Data
 @Builder

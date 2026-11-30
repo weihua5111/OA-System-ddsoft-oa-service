@@ -21,7 +21,6 @@ import org.flowengine.workflow.infrastructure.sys.persistence.SysDeptExtendPO;
  *   <li>返回单行（最多两列），极快</li>
  * </ul>
  *
- * @since 2026-08-06
  */
 @Mapper
 public interface SysDeptExtendMapper {

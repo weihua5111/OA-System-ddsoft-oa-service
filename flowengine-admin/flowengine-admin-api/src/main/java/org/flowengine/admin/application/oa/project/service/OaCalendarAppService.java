@@ -41,7 +41,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 20261106-chenweihua-个人日历应用服务
+ * 个人日历应用服务
  *
  * 依赖：CalendarEventRepository（domain 接口，实现在 community-infrastructure）
  * 被依赖：OaCalendarController

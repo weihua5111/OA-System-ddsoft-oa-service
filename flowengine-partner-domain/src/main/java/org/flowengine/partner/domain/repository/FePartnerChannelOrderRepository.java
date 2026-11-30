@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 渠道订单仓储端口（契约 03 卷 §3.2 order / order/settle）。
- * 20261116-chenweihua：渠道订单只经下单/结清动作产生与流转，契约无台账 list 端点。
+ * 渠道订单只经下单/结清动作产生与流转，契约无台账 list 端点。
  */
 public interface FePartnerChannelOrderRepository {
 

@@ -38,8 +38,6 @@ import java.util.Objects;
  *
  * <p>Key 格式：idempotent:{methodName}:{bizKey}
  *
- * @author ChenWeihua
- * @since JDK 25
  * @see Idempotent
  * @see IdempotentException
  */
@@ -85,7 +83,7 @@ public class IdempotentAspect {
             // 业务失败必须释放幂等键：一次真实的失败请求若把键留到 TTL 过期，
             // 后续 30 秒内的合法重试会全被挡在外面，用户看到"请勿重复提交"而非真正的失败原因。
             //
-            // 20261015-chenweihua：释放时机改为「事务回滚完成之后」。
+            // 释放时机改为「事务回滚完成之后」。
             // 本切面默认包在 @Transactional 外层（Controller 上的注解，事务在 Service 内部开启），
             // 因此 catch 块执行时事务尚未回滚 —— 此刻直接 delete 键，会出现如下竞态：
             //   T1 释放键 → T2 立刻抢到键并读到「脏」旧数据 → T1 的事务才回滚，T2 的结果基于错误快照。

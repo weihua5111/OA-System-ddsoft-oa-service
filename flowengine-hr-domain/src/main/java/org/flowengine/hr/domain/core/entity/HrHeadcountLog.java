@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 编制调整留痕（表 hr_headcount_log，V20261117_01）。
- * 20261117-chenweihua：只写不改：端口刻意不提供 update/delete。createTime 是业务字段「调整时间」，映射 create_time 列。
+ * 只写不改：端口刻意不提供 update/delete。createTime 是业务字段「调整时间」，映射 create_time 列。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

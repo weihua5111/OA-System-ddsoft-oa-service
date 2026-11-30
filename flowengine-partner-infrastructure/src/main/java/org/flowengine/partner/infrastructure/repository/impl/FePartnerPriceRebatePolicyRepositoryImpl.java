@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 
 /**
  * 返利政策仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：政策主数据由迁移种子维护，契约无政策 CRUD/list 端点，只暴露按主键读。
+ * 政策主数据由迁移种子维护，契约无政策 CRUD/list 端点，只暴露按主键读。
  */
 @RequiredArgsConstructor
 @Repository

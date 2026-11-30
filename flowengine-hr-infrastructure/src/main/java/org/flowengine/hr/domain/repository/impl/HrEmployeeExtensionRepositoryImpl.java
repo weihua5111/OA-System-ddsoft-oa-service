@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * 员工扩展信息只写仓储实现（sys_user_extension 四列）。
- * 20261117-chenweihua：id 用 IdWorker 雪花（与实体 ASSIGN_ID 同一发号器）；
+ * id 用 IdWorker 雪花（与实体 ASSIGN_ID 同一发号器）；
  * 审计列存登录用户 id 字符串（HrAudit 口径在应用层取值后传入）；租户列由拦截器追加。
  */
 @RequiredArgsConstructor

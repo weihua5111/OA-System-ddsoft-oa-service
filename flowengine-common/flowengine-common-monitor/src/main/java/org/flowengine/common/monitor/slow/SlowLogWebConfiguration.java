@@ -6,7 +6,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /**
  * 慢接口拦截器的 MVC 注册。
  *
- * <p>20261117-chenweihua：<b>刻意不加 {@code @Configuration}/{@code @Component}</b>。
+ * <p>：<b>刻意不加 {@code @Configuration}/{@code @Component}</b>。
  * 只由 {@link SlowLogConfiguration} 用 {@code @Bean} 注册一次：
  * <ul>
  *   <li>若加了 @Configuration，monitor 包被组件扫描时会再生成一个同名 Bean，

@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
  *
  * <p>提供数据库连接的配置管理功能。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -50,7 +49,7 @@ public class DatabaseConnController {
     /**
      * 获取启用的连接列表
      *
-     * <p>20261019-安全审计整改项#33：本接口直接返回实体，而 {@code selectEnabledList} 走的是
+     * <p>：本接口直接返回实体，而 {@code selectEnabledList} 走的是
      * {@code BaseResultMap}（含 password），此前没有像 {@link #getConnection} 那样置空，
      * 于是 GET /database/conn/enabled 会把所有启用连接的密码密文整批下发。
      * 调用方只有 SQL 执行页的连接下拉框，只需要 id/名称/类型，不需要密码。</p>

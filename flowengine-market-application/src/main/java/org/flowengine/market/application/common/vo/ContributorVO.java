@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 贡献者排行榜VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "贡献者排行榜VO")

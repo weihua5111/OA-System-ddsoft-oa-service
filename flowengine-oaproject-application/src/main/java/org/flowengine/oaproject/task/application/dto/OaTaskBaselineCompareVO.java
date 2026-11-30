@@ -13,8 +13,6 @@ package org.flowengine.oaproject.task.application.dto;
  * @param field     差异字段（planStart/planEnd/progress/status）
  * @param baseValue 基准值
  * @param targetValue 对比值
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskBaselineCompareVO(
         Long baseId,

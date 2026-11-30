@@ -14,8 +14,6 @@ import java.time.LocalDate;
  * @param workDate 工时日期
  * @param hours    填报工时(小时)
  * @param content  工作内容说明
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskWorklogCreateDTO(
         @NotNull Long taskId,

@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 报表导出出参（B4-T1，GET /hr/report/{key}/export）。
- * 20261117-chenweihua：导出照前端 report.vue onExport 口径——只投影勾选列、
+ * 导出照前端 report.vue onExport 口径——只投影勾选列、
  * null 落空串、薪资列与预览同一掩码投影（****）；文件形态 CSV（UTF-8 BOM，
  * 实施计划 B4-T1「ExcelJS 后端等价或 CSV 照前端口径」裁决，hr 模块不引 excel 依赖），
  * content 由前端 Blob 落盘（银行导出 bankExport R<Vo> 先例同形态）。

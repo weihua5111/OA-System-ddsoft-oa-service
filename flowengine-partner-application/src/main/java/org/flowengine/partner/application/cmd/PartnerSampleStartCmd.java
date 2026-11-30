@@ -10,7 +10,6 @@ import java.io.Serializable;
  *
  * <p>动作入参不带 version（与 PartnerInvoiceMatchCmd 同口径）。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerSampleStartCmd implements Serializable {

@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
  * 实现 NoticeRepository 接口，委托 NoticeMapper 操作 notice_announcement 表。
  * NoticeMapper 的 XML resultMap / @Select 直接映射到 Notice 聚合根（无 PO 包装层）。
  *
- * @author 陈伟华
- * @date 2026-04-13
  */
 @Repository("flowengineNoticeRepositoryImpl")
 @RequiredArgsConstructor

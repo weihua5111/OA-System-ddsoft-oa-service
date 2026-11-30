@@ -3,7 +3,6 @@ package org.flowengine.common.core.constant;
 /**
  * 返回状态码
  *
- * @author 陈伟华
  */
 public interface HttpStatus {
     /**

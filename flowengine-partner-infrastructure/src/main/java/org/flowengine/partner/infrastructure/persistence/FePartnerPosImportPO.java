@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_pos_import 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：import_time 为 varchar(10) 文本列。
+ * import_time 为 varchar(10) 文本列。
  */
 @Data
 @Accessors(chain = true)

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 报备来源渠道（契约 04 卷 §4.7 deal_source）。
- * 20261116-chenweihua：email 邮件 / link 链接 / im 即时通讯。
+ * email 邮件 / link 链接 / im 即时通讯。
  */
 @Getter
 public enum PartnerDealSourceEnum {

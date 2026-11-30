@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 计提试算入参（契约 04 卷 §4.2 POST /partner/incentive/simulate，绝不落库）。
- * 20261116-chenweihua：partnerIds 可选，限定试算范围（计算后后置过滤）。
+ * partnerIds 可选，限定试算范围（计算后后置过滤）。
  */
 @Data
 public class PartnerAccrualSimulateCmd implements Serializable {

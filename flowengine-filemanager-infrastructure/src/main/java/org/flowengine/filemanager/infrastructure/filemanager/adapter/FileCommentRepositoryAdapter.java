@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 20261115-chenweihua：P2-07 文件评论仓储适配器。
+ * 07 文件评论仓储适配器。
  */
 @Component
 @RequiredArgsConstructor

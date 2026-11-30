@@ -18,8 +18,6 @@ import java.util.List;
 /**
  * Bookmark application service
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

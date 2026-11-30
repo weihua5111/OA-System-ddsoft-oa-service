@@ -7,8 +7,6 @@ import org.flowengine.community.infrastructure.info.persistence.InfoSystemConfig
 /**
  * 信息系统配置 Mapper
  *
- * @author flowengine
- * @since JDK 25
  */
 @Mapper
 public interface InfoSystemConfigMapper extends BaseMapper<InfoSystemConfigPO> {

@@ -20,7 +20,6 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 /**
  * SSE 控制器
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController
@@ -73,7 +72,7 @@ public class SseController implements DisposableBean {
      * 通过 Token 从 Redis 获取 userId
      * 与 LoginHelper.login() 中存入 Redis 的 key 一致
      *
-     * 20260511-陈伟华-新增：解决 Token 验证后无法获取用户信息的问题
+     * 新增：解决 Token 验证后无法获取用户信息的问题
      */
     private Long resolveUserIdByToken(String token) {
         try {
@@ -92,7 +91,7 @@ public class SseController implements DisposableBean {
      * 创建错误 SSE Emitter
      * 返回错误信息后自动关闭连接，让前端 EventSource 触发 onerror 并自动重试
      *
-     * 20260511-陈伟华-新增：解决 SSE 接口异常时 GlobalExceptionHandler 无法返回 JSON 的问题
+     * 新增：解决 SSE 接口异常时 GlobalExceptionHandler 无法返回 JSON 的问题
      * 修复：不再抛出异常，避免触发 GlobalExceptionHandler
      */
     private SseEmitter createErrorEmitter(String errorCode) {

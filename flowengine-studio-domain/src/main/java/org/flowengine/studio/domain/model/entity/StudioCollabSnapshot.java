@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 
 /**
  * 房间压实后的页快照。加入时下发，避免重放全部历史。
- * 20260920-chenweihua
  */
 @Data
 @TableName("studio_collab_snapshot")

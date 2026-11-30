@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
  * 笔记仓储适配器实现（DDD Infrastructure 层）
  * 通过 NoteMapper 操作 fe_note 表。
  * <p>
- * 20261013-A0-2 lane A 架构整改：application 层不再穿透 Mapper/PO。
+ * 2 lane A 架构整改：application 层不再穿透 Mapper/PO。
  * <p>
  * <b>薄委托</b>：本类只做 PO ↔ 领域模型互转，SQL 过滤条件一字不加不减——
  * {@code del_flag = 0}、{@code ORDER BY is_top DESC, update_time DESC}、
@@ -23,8 +23,6 @@ import java.util.stream.Collectors;
  * <p>
  * 刻意不加 {@code @Primary}：本端口目前只有这一个实现，不需要用 @Primary 掩盖未来的多实现冲突。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -35,7 +33,7 @@ public class NoteRepositoryAdapter implements NoteRepository {
     @Override
     public Note insert(Note note) {
         NotePO po = convertToPO(note);
-        // 20261013-A0-2 Mapper#insert 会把 MP ASSIGN_ID 生成的主键回填到 po 上，
+        // Mapper#insert 会把 MP ASSIGN_ID 生成的主键回填到 po 上，
         // 转回领域模型后返回，调用方才能拿到新增记录的 id
         noteMapper.insert(po);
         return convertToDomain(po);
@@ -93,7 +91,7 @@ public class NoteRepositoryAdapter implements NoteRepository {
 
     @Override
     public int incrementViewCount(Long id) {
-        // 20261013-A0-2 保持 Mapper 里的 view_count = view_count + 1 数据库侧自增，
+        // 保持 Mapper 里的 view_count = view_count + 1 数据库侧自增，
         // 不上提为"先查再+1再写"，否则并发访问会丢更新
         return noteMapper.incrementViewCount(id);
     }

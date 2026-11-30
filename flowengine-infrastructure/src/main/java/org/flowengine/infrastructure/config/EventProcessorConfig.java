@@ -9,7 +9,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
- * 20260409-ChenWeihua-新增：事件处理器线程池配置
+ * 新增：事件处理器线程池配置
  *
  * 用于异步处理领域事件，提高系统吞吐量。
  *
@@ -17,7 +17,6 @@ import java.util.concurrent.ThreadPoolExecutor;
  * - 使用 JDK 25 Virtual Threads 优化 IO 密集型任务
  * - 独立线程池，避免影响其他业务
  *
- * @author ChenWeihua
  */
 @Configuration
 @EnableAsync

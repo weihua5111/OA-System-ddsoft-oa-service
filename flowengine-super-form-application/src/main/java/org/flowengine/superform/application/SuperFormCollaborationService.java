@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 /**
  * 超级表单实例协作应用服务（DDD Application 层）
  * <p>
- * 20261108-chenweihua：承载浏览器批注里的三类协作能力——
+ * 承载浏览器批注里的三类协作能力——
  * ① 负责人 / 协作人（谁有权编辑主表表单、谁能评论、谁能增删改各页签自己的数据）；
  * ② 分享（把实例分享给指定人员，被分享人可阅读）；
  * ③ 操作日志与评论。
@@ -61,7 +61,7 @@ public class SuperFormCollaborationService {
     private static final int MAX_PAGE_SIZE = 200;
 
     /**
-     * 20261109-chenweihua：站内信的通知模块/功能编码。
+     * 站内信的通知模块/功能编码。
      * <p>
      * 取「9999 系统消息」这个已启用的模块（fe_oa_notice_module 中 option_type='1' 的行），
      * 这样通知中心的「系统消息」页签能收到；function 同样用 9999，
@@ -84,7 +84,7 @@ public class SuperFormCollaborationService {
     /**
      * 当前用户对某实例的权限。
      * <p>
-     * 20261108-chenweihua：权限判定只有一处入口——详情接口把它返回给前端，
+     * 权限判定只有一处入口——详情接口把它返回给前端，
      * 前端据此决定「编辑 / 日志 / 分享 / 评论」按钮的显示与可用性，
      * 后端在写操作时也用同一套口径复核一遍，避免只靠前端隐藏。
      */
@@ -148,7 +148,7 @@ public class SuperFormCollaborationService {
     /**
      * 页签数据新增权限：创建人、负责人、协作人都可以新增。
      * <p>
-     * 20261109-chenweihua：协作人新增的行归自己所有（create_by = 当前用户），
+     * 协作人新增的行归自己所有（create_by = 当前用户），
      * 所以允许新增；被分享人只有只读权限，不能往实例里塞数据。
      */
     public void requireRowCreatable(SuperFormInstance instance) {
@@ -162,7 +162,7 @@ public class SuperFormCollaborationService {
     /**
      * 页签数据修改/删除权限。
      * <p>
-     * 20261109-chenweihua：创建人与负责人可以改任意行；协作人只能改自己创建的行
+     * 创建人与负责人可以改任意行；协作人只能改自己创建的行
      * （与详情页「协作人只看自己的数据」口径一致）；其余角色（被分享人等）一律拒绝。
      *
      * @param rowCreatorId 目标行的创建人；新增场景传 null（此时只校验能不能新增）
@@ -187,7 +187,7 @@ public class SuperFormCollaborationService {
     /**
      * 更新负责人与协作人。
      * <p>
-     * 20261108-chenweihua：负责人与协作人都是实例级的（不是配置级）——
+     * 负责人与协作人都是实例级的（不是配置级）——
      * 同一份配置下的每个实例可以有自己的负责人与协作人。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -248,10 +248,10 @@ public class SuperFormCollaborationService {
     /**
      * 分享实例给指定人员。
      * <p>
-     * 20261108-chenweihua：已分享过的人不重复插入（表上有唯一约束，
+     * 已分享过的人不重复插入（表上有唯一约束，
      * 直接插会撞约束报错），这里先查再插。
      * <p>
-     * 20261109-chenweihua：新增分享成功的人要发通知（站内信 + IM），
+     * 新增分享成功的人要发通知（站内信 + IM），
      * 文案「张三把XXX分享给你，请查收。」，点击消息进实例详情页。
      * 只有本次真正新增的分享对象才通知 —— 已经分享过的人重复分享不算新事件，
      * 否则每次点「添加人员」都会把老同事再骚扰一遍。
@@ -293,12 +293,12 @@ public class SuperFormCollaborationService {
     }
 
     /**
-     * 20261109-chenweihua：给新分享的人发通知。
+     * 给新分享的人发通知。
      * <p>
      * 文案：{分享人姓名}把{超级表单名}分享给你，请查收。
      * 点击跳实例详情页（contentUrl），前端用新窗口打开。
      * <p>
-     * 20261110-chenweihua：两处加固（审计项 B/C）。
+     * 两处加固（审计项 B/C）。
      * <ol>
      *   <li><b>事务提交后再投递</b>：原来在 share() 的事务里直接发通知，
      *       分享事务一旦回滚，通知却已经发出去 —— 接收人点进详情页却看不到实例，
@@ -362,7 +362,7 @@ public class SuperFormCollaborationService {
     /**
      * 写一条操作日志。
      * <p>
-     * 20261108-chenweihua：日志写失败不能影响主流程（例如详情页打开），
+     * 日志写失败不能影响主流程（例如详情页打开），
      * 所以这里吞掉异常只记 warn。
      */
     public void writeLog(Long instanceId, String action, String targetType, String targetId,
@@ -456,7 +456,7 @@ public class SuperFormCollaborationService {
         if (StringUtils.isBlank(content)) {
             throw new ServiceException("评论内容不能为空");
         }
-        // 20261108-chenweihua：前端只传 @人员 的 ID 时，姓名在这里按 sys_user 补齐，
+        // 前端只传 @人员 的 ID 时，姓名在这里按 sys_user 补齐，
         //   免得评论详情里只能显示一串数字。
         List<String> resolvedNames = mentionNames;
         if ((resolvedNames == null || resolvedNames.isEmpty()) && mentionIds != null && !mentionIds.isEmpty()) {
@@ -565,7 +565,7 @@ public class SuperFormCollaborationService {
     /**
      * 批量取用户昵称
      * <p>
-     * 20261108-chenweihua：sys_user.user_id 是 bigint，而分享表/日志表存的是 varchar 用户 ID，
+     * sys_user.user_id 是 bigint，而分享表/日志表存的是 varchar 用户 ID，
      * 直接把字符串 ID 绑进 IN 会让 PG 报「operator does not exist: bigint = character varying」
      * （被 Spring 包装成 BadSqlGrammarException）。这里先转成 Long 再绑定，
      * 顺便跳过雪花 ID 之外的脏值，避免一条脏数据把整个详情页打挂。
@@ -601,7 +601,7 @@ public class SuperFormCollaborationService {
     /**
      * 用户 ID 字符串转 Long。
      * <p>
-     * 20261108-chenweihua：sys_user.user_id 是 bigint，分享表里的历史字符串 ID 只要不是纯数字
+     * sys_user.user_id 是 bigint，分享表里的历史字符串 ID 只要不是纯数字
      * 就不可能命中任何用户，直接返回 null 让调用方跳过，不让 PG 抛语法错误。
      */
     private static Long parseUserId(String raw) {
@@ -637,7 +637,7 @@ public class SuperFormCollaborationService {
             case "delete" -> "删除";
             case "view" -> "访问";
             case "share" -> "分享";
-            // 20261110-chenweihua：通知投递失败也留一条痕，运维能查到"发了但没送到"
+            // 通知投递失败也留一条痕，运维能查到"发了但没送到"
             case "share_notice_failed" -> "通知失败";
             default -> action;
         };

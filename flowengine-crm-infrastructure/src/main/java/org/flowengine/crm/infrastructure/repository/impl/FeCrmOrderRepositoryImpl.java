@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 订单仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导，
@@ -100,7 +99,7 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
     public PageResult<FeCrmOrder> selectPage(int pageNum, int pageSize, OrderQuery query) {
         LambdaQueryWrapper<FeCrmOrderPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmOrderPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmOrderPO::getId, FeCrmOrderPO::getCreateTime);
@@ -113,7 +112,7 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
     public List<FeCrmOrder> selectList(OrderQuery query) {
         LambdaQueryWrapper<FeCrmOrderPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmOrderPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmOrderPO::getId, FeCrmOrderPO::getCreateTime);
@@ -187,7 +186,7 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        // 20261105-chenweihua（BP-14）：只改 is_top 一列，不走整行 update ——
+        // 只改 is_top 一列，不走整行 update ——
         // 整行 update 会把调用方没带上的字段按旧值写回去，容易踩掉并发修改。
         LambdaUpdateWrapper<FeCrmOrderPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.set(FeCrmOrderPO::getIsTop, flag)

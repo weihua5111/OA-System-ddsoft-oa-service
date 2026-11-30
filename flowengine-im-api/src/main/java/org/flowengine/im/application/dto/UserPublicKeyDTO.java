@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 用户公钥DTO
  *
- * <p>20261017-chenweihua：原 keyType 字段已删除。im_user_public_key 表没有该列，
+ * <p>：原 keyType 字段已删除。im_user_public_key 表没有该列，
  * 该字段在全仓没有任何一处被赋值或读取（唯一构造点 ImCloudSyncService.toPublicKeyDTO
  * 只 set 了 userId/publicKey/enabled），前端也从未消费它，只是个恒为 null 的 JSON 噪声。
  * 与其加列把它变"能用"，不如删掉 —— 没有真实需求支撑的字段留着就是误导。

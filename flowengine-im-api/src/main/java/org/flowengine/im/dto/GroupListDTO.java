@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * Group List DTO
  *
- * @author 陈伟华
  */
 @Data
 @Builder

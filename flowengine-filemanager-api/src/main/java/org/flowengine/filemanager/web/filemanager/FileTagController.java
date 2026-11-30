@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua：P2-08 文件标签字典端点（列表/新建/删除）。
+ * 08 文件标签字典端点（列表/新建/删除）。
  */
 @Slf4j
 @RestController

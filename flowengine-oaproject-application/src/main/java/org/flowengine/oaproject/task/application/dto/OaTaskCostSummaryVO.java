@@ -12,8 +12,6 @@ import java.util.Map;
  * @param overrun      是否超支（实际>预估）
  * @param overrunBy    超支金额（负值=未超支时为0）
  * @param byCostType   按成本类型汇总 {labor: {amount, est}}
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskCostSummaryVO(
         Long taskId,

@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 价格政策（契约 03 卷通用资源 pricePolicy / 附录 A.36，真源 demo/business.ts PricePolicy）。
- * 20261116-chenweihua：<b>company 档</b> —— 价格政策跨分公司统一（契约 §3.1 明示），
+ * <b>company 档</b> —— 价格政策跨分公司统一（契约 §3.1 明示），
  * 无 owner/dept 列，列表与单条操作豁免 owner 收敛。五档价格＋最低限价，单位元。
  */
 @Data

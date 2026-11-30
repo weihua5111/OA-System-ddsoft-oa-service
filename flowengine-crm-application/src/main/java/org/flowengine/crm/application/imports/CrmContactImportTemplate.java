@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 /**
  * 联系人导入模板（BP-06）。
  *
- * <p>20261102-chenweihua：表头按联系人域的字段排（原型只有一个共享的《批量导入》面板，
+ * <p>：表头按联系人域的字段排（原型只有一个共享的《批量导入》面板，
  * 每个域的列由本域实体决定）。
  *
  * <p><b>判重口径与客户模板不同</b>：联系人的业务身份是手机号，不是姓名 ——
@@ -109,7 +109,7 @@ public class CrmContactImportTemplate implements CrmImportTemplate {
 
     private final FeCrmContactRepository contactRepository;
     private final FeCrmCustomerRepository customerRepository;
-    /** 20261102-chenweihua：新建 / 修改联系人走应用服务，与手工新建共用同一套默认值与审计口径 */
+    /** 新建 / 修改联系人走应用服务，与手工新建共用同一套默认值与审计口径 */
     private final ContactApplicationService contactApplicationService;
 
     @Override
@@ -234,11 +234,11 @@ public class CrmContactImportTemplate implements CrmImportTemplate {
         cmd.setBirthday(parseDate(value(values, F_BIRTHDAY)));
 
         try {
-            // 20261102-chenweihua：复用联系人应用服务的新建/修改，
+            // 复用联系人应用服务的新建/修改，
             // 不自己拼实体 —— 联系人编号、归属人、建档流水这些口径必须与手工新建一致。
             FeCrmContact exist = contactRepository.selectByPhone(cmd.getPhone());
             boolean creating = exist == null;
-            // 20261102-chenweihua：留空的列在更新时不覆盖（与客户模板同一条纪律）——
+            // 留空的列在更新时不覆盖（与客户模板同一条纪律）——
             // 拿「未知」去覆盖别人填好的性别，比不改更糟。
             cmd.setGender(resolveGender(value(values, F_GENDER), creating));
             if (creating) {
@@ -256,7 +256,7 @@ public class CrmContactImportTemplate implements CrmImportTemplate {
     /**
      * 性别取值：认中文与英文码。
      *
-     * <p>20261102-chenweihua：留空时新建给「未知」、更新给 null ——
+     * <p>：留空时新建给「未知」、更新给 null ——
      * 更新给 null 是「这一列不改」，给「未知」是把别人填好的性别抹掉。
      */
     private String resolveGender(String value, boolean creating) {
@@ -319,7 +319,7 @@ public class CrmContactImportTemplate implements CrmImportTemplate {
     /**
      * 日期文本 → LocalDate；格式不对返回 null（validate 阶段已报错）。
      *
-     * <p>20261102-chenweihua：这里不能反过来调 isDate ——
+     * <p>：这里不能反过来调 isDate ——
      * isDate 调 parseDate、parseDate 又调 isDate 就是无限递归，
      * 碰到一个填了生日的行就直接 StackOverflowError（预览接口 500）。
      */

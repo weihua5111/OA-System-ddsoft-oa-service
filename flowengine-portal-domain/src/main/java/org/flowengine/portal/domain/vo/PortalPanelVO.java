@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 面板配置VO
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor

@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 联合方案仓储端口（契约 05 卷 §5.2 opportunity 族 / 附录 A.100.9，owner 档）。
- * 20261116-chenweihua：契约未定义方案 list 端点，selectPage 仅留标准分页形状（无查询条件）。
+ * 契约未定义方案 list 端点，selectPage 仅留标准分页形状（无查询条件）。
  */
 public interface FePartnerJointSolutionRepository {
 

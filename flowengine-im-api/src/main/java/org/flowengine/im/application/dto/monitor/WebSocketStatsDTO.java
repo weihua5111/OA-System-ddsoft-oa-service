@@ -4,8 +4,6 @@ package org.flowengine.im.application.dto.monitor;
  * WebSocket Connection Statistics DTO
  * Tracks WebSocket and SSE connection metrics
  *
- * @author 陈伟华
- * @since 2026-05-10
  */
 public record WebSocketStatsDTO(
     int activeWebSocketConnections,

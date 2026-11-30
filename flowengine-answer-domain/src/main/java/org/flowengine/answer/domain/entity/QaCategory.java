@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 问答分类。
- * 20261126-chenweihua：纯 POJO，字段与 qa_category 迁移列一一对应；
+ * 纯 POJO，字段与 qa_category 迁移列一一对应；
  * status char(1)（0 启用 / 1 停用），删除保护（分类下有题禁删）由应用层
  * 调 QuestionRepository.countByCategory 判定。
  */

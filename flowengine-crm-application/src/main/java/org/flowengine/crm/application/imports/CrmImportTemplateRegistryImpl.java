@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 导入模板注册表实现（BP-06）。
  *
- * <p>20261102-chenweihua：把所有 {@link CrmImportTemplate} 收进来，
+ * <p>：把所有 {@link CrmImportTemplate} 收进来，
  * 按模板键索引 —— 新增一个模块只要加一个 {@code @Component} 实现，
  * 这里不用改。
  *

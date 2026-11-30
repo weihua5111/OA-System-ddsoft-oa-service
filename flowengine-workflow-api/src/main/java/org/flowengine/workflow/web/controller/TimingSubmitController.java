@@ -33,8 +33,6 @@ import org.springframework.web.bind.annotation.*;
  *   <li>GET /api/workflow/timing-submit/my - 获取当前用户的定时提交列表</li>
  * </ul>
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -43,15 +41,15 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "定时提交管理", description = "流程定时提交相关接口")
 public class TimingSubmitController {
 
-    /** 20260723-共享 ObjectMapper：用于校验 draftData 合法性 */
+    /**  ObjectMapper：用于校验 draftData 合法性 */
     private static final ObjectMapper SHARED_OBJECT_MAPPER = new ObjectMapper();
 
     private final TimingSubmitApiService timingSubmitApiService;
-    /** 20260723-简化：直接调 ProcessInstanceApplicationService（内部已含表单数据持久化），不再使用 ManagementService */
+    /** 直接调 ProcessInstanceApplicationService（内部已含表单数据持久化），不再使用 ManagementService */
     private final ProcessInstanceApplicationService processInstanceApplicationService;
 
     // ============================================================
-    // 20260721-新增：补全前端 detail.vue 调用的缺失接口
+    // 补全前端 detail.vue 调用的缺失接口
     // ============================================================
 
     /**

@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 阻塞项应用服务测试。
  *
- * <p>20261010-chenweihua：阻塞项是「负面事件」，测试重点是状态流转是否被约束住，
+ * <p>：阻塞项是「负面事件」，测试重点是状态流转是否被约束住，
  * 以及升级语义是否保留历史（撤回升级不能抹掉曾经升级过的事实）。
  */
 @Tag("dev")
@@ -51,7 +51,7 @@ class BlockerApplicationServiceTest {
         krRepo = new StubKeyResultRepository();
         cycleRepo = new StubCycleRepository();
         changeTrace = new OkrTestChangeRecorder();
-        // 20261010-chenweihua：本类测阻塞项状态流转与升级历史，数据权限不参与；
+        // 本类测阻塞项状态流转与升级历史，数据权限不参与；
         // 注入 ALL 档位保持原有断言口径不变。
         service = new BlockerApplicationService(blockerRepo, krRepo, cycleRepo, Scopes.permissive(),
                 changeTrace.recorder());
@@ -216,7 +216,7 @@ class BlockerApplicationServiceTest {
     /**
      * 归档只读收口（方案 §4 M1）。
      *
-     * <p>20261010-chenweihua：与 KR 一样，阻塞项的 raise/escalate/withdrawEscalation/
+     * <p>：与 KR 一样，阻塞项的 raise/escalate/withdrawEscalation/
      * resolve/markResolving/close/remove 七个写方法原先一个归档守卫都没有。
      * 归档季度下还能「新登记一个阻塞」「把已了结的阻塞改回处理中」，
      * 等于归档周期内的执行轨迹仍可被重写。
@@ -291,7 +291,7 @@ class BlockerApplicationServiceTest {
         }
 
         /**
-         * 20261106-chenweihua：升级原先是七个写方法里唯一漏掉归档守卫的一个，
+         * 升级原先是七个写方法里唯一漏掉归档守卫的一个，
          * 结果是已归档季度的阻塞还能被推给上级（上级看到也无法处理）。补守卫的同时补这条钉子。
          */
         @Test

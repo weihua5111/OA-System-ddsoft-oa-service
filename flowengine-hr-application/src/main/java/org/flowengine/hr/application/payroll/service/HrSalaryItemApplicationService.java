@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 薪资项应用服务接口（资源 salaryItem）。
- * 20261117-chenweihua：kind 白名单 earning/deduction；同结构内不重名；金额非负 round2；
+ * kind 白名单 earning/deduction；同结构内不重名；金额非负 round2；
  * 公式点号变量白名单门照 structure/formula.ts（TC-PAY-01）；structureId 归属不可迁移。
  * 通用 CRUD 无副作用（B1 裁决红线）；被定薪版本引用的薪资项禁删守卫在前端页面层（removedItemBlocked），
  * 照 B0 通用 CRUD 口径服务层不加引用守卫。

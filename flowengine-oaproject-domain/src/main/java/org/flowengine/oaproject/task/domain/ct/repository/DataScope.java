@@ -3,7 +3,7 @@ package org.flowengine.oaproject.task.domain.ct.repository;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：数据范围契约（ct 重构 T0-05）
+ * 数据范围契约（ct 重构 T0-05）
  *
  * <p>由应用层从宿主 sys_role.data_scope 解析后传入，仓储据此强制过滤：
  * all=true 不加限制；否则 负责人=我 OR 创建人=我 OR 成员表 EXISTS OR 部门 IN 范围。

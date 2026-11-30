@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 变更管理接口（契约 05 卷 §5.9 专项族 change：/partner/change，list + 提交 + {id}/review + {id}/implement）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * 权限：list → partner:change:list；提交 → partner:change:add；review/implement → partner:change:edit（菜单迁移随收尾批补）。
  * 提交回成功文案 R.okMsg（demo submitChange 返回 boolean 非 id，契约明列文案 ⇒ 不回 id）；review 契约未列文案 ⇒ R.ok()；
  * implement 回含单号与生效日期的成功文案 R.okMsg。id 路径按 String 接收经 PartnerIds 转 Long；cmd 体 required=false 透传。</p>

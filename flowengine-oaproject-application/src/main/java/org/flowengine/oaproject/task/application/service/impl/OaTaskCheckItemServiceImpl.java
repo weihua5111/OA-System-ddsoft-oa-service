@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
  * <p>接口参数以 content 承载检查项标题，持久化字段为 title；
  * checked：0未勾 1已勾；sortOrder 用于排序。
  *
- * <p>20261023-chenweihua：
+ * <p>：
  * <ol>
  *   <li>检查事项必须关联「直接子任务」（collab_task.parent_id = 任务 id），
  *       否则拒绝新建 —— 这是用户明确要求的不变式，也是唯一能给出可读错误的位置
@@ -49,8 +49,6 @@ import java.util.stream.Collectors;
  *       不依赖后端定时器：到期判定由前端按 next_check_date 与今天比较完成。</li>
  * </ol>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -122,7 +120,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         po.setSortOrder(nextSortOrder(dto.taskId()));
         po.setCreateBy(userId);
         checklistMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：新建检查事项
+        // 补操作日志：新建检查事项
         taskLogService.record(dto.taskId(), "checklist", "新建检查事项", null, dto.content(),
                 userId, LoginHelper.getUsername());
         return po.getId();
@@ -132,14 +130,14 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     @Transactional(rollbackFor = Exception.class)
     public void updateCheckItem(Long id, OaTaskCheckItemCreateDTO dto, Long userId) {
         CollabTaskChecklistPO po = requireItem(id);
-        // 20261120：仅新建人可编辑；历史数据 createBy 为空时放行，避免旧事项无人能改
+        // 仅新建人可编辑；历史数据 createBy 为空时放行，避免旧事项无人能改
         if (po.getCreateBy() != null && !po.getCreateBy().equals(userId)) {
             throw new ServiceException("只有新建人才能编辑该检查事项");
         }
         if (dto.subTaskId() != null) {
             assertSubTaskBelongsToTask(po.getTaskId(), dto.subTaskId());
         }
-        // 20261120：编辑支持全部字段。用 LambdaUpdateWrapper 显式 set 列——
+        // 编辑支持全部字段。用 LambdaUpdateWrapper 显式 set 列——
         // 检查人/截止日/下次检查日传 null 即清空（updateById 默认忽略 null 字段，清不掉）；
         // 子任务/周期非 null 才更新，防止部分字段调用误清关联
         checklistMapper.update(null, new LambdaUpdateWrapper<CollabTaskChecklistPO>()
@@ -150,7 +148,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
                 .set(CollabTaskChecklistPO::getNextCheckDate, parseDate(dto.nextCheckDate(), "下次检查日期"))
                 .set(CollabTaskChecklistPO::getDueDate, parseDate(dto.dueDate(), "截止日期"))
                 .set(CollabTaskChecklistPO::getAssigneeId, dto.assigneeId()));
-        // 20261120-chenweihua 补操作日志：更新检查事项（before 取旧标题）
+        // 补操作日志：更新检查事项（before 取旧标题）
         taskLogService.record(po.getTaskId(), "checklist", "更新检查事项", po.getTitle(), dto.content(),
                 userId, LoginHelper.getUsername());
     }
@@ -158,20 +156,20 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     @Override
     public void toggleCheckItem(Long id, boolean isChecked, Long userId, String userName) {
         CollabTaskChecklistPO po = requireItem(id);
-        // 20261120-chenweihua 先捕获切换前状态，供操作日志 before/after 展示
+        // 先捕获切换前状态，供操作日志 before/after 展示
         String before = po.getChecked() != null && po.getChecked() == 1 ? "已勾选" : "未勾选";
         // 手工勾选只改 checked，不动 next_check_date：到期提示由前端对已勾选项忽略即可，
         // 在此改写计划日期会让「定时检查」的节奏被一次手工勾选打乱
         po.setChecked(isChecked ? 1 : 0);
         checklistMapper.updateById(po);
-        // 20261120-chenweihua 补操作日志：切换检查项状态
+        // 补操作日志：切换检查项状态
         taskLogService.record(po.getTaskId(), "checklist", "切换检查项状态", before,
                 isChecked ? "已勾选" : "未勾选", userId, userName);
     }
 
     @Override
     public void deleteCheckItem(Long id, Long userId) {
-        // 20261120-chenweihua 先取标题/任务ID，删除成功后补操作日志
+        // 先取标题/任务ID，删除成功后补操作日志
         CollabTaskChecklistPO po = checklistMapper.selectById(id);
         checklistMapper.deleteById(id);
         if (po != null) {
@@ -197,7 +195,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
                 checklistMapper.updateById(po);
             }
         }
-        // 20261120-chenweihua 补操作日志：检查项排序
+        // 补操作日志：检查项排序
         if (logTaskId != null) {
             taskLogService.record(logTaskId, "checklist", "检查项排序", null,
                     "共" + items.size() + "项", userId, LoginHelper.getUsername());
@@ -226,7 +224,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
             po.setCreateBy(userId);
             checklistMapper.insert(po);
         }
-        // 20261120-chenweihua 补操作日志：批量新建检查事项
+        // 补操作日志：批量新建检查事项
         taskLogService.record(taskId, "checklist", "批量新建检查事项", null,
                 String.join("、", contents), userId, LoginHelper.getUsername());
     }
@@ -258,13 +256,13 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         checklistMapper.update(null, new LambdaUpdateWrapper<CollabTaskChecklistPO>()
                 .eq(CollabTaskChecklistPO::getId, item.getId())
                 .set(CollabTaskChecklistPO::getNextCheckDate, next)
-                // 20261023-chenweihua checked 只代表「该事项是否终结」，不能由一轮检查结果决定：
+                // checked 只代表「该事项是否终结」，不能由一轮检查结果决定：
                 // checked 的前端语义是划线完成，而「检查结果」按钮与「今日待检查」提示都排斥已勾选项，
                 // 若周期项一次通过就置 1，下一轮到期时按钮会被永久禁用、再也无法填写；
                 // 因此只有 ONCE 项（填完即终结、next 已置空）才跟随本次结论改写 checked，
                 // 周期项保持原值，终结由用户手工勾选完成
                 .set(CollabTaskChecklistPO::getChecked, once ? (finished == 1 ? 1 : 0) : item.getChecked()));
-        // 20261120-chenweihua 补操作日志：新增检查记录
+        // 补操作日志：新增检查记录
         taskLogService.record(item.getTaskId(), "checkrecord", "新增检查记录", null, dto.result(),
                 userId, userName);
         return record.getId();
@@ -361,7 +359,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
                 po.getNextCheckDate() == null ? null : po.getNextCheckDate().format(DATE_FORMAT),
                 po.getDueDate() == null ? null : po.getDueDate().format(DATE_FORMAT),
                 po.getAssigneeId(),
-                // 20261120：新建人 id 透出给前端，控制「编辑」按钮仅新建人可见
+                // 新建人 id 透出给前端，控制「编辑」按钮仅新建人可见
                 po.getCreateBy());
     }
 

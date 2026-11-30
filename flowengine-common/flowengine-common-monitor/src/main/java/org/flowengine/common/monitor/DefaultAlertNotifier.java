@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
  * <p>将告警信息以 ERROR 级别输出到日志，作为默认的告警通知方式。
  * 如果存在其他 AlertNotifier 实现（钉钉、飞书等），此实现会被跳过。
  *
- * @author 陈伟华
  * @see AlertNotifier
  */
 @Slf4j

@@ -1,5 +1,4 @@
 -- 为 10 张预约运行/明细表补齐 6 个审计列
--- 20261009-chenweihua
 -- 背景：手册 §0.4 要求所有业务表带 tenant_id 与 6 个审计列
 --   （create_by/create_time/update_by/update_time/del_flag/tenant_id）。
 --   tenant_id 已由 TenantColumnBootstrap 启动时 ALTER 补齐，但另5 个审计列

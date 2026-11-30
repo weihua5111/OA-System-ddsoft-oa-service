@@ -32,7 +32,6 @@ import java.util.Arrays;
 /**
  * 个人信息 业务处理
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor
@@ -86,7 +85,7 @@ public class SysProfileController extends BaseController {
      * @param bo 新旧密码
      */
     @RepeatSubmit
-    // 20261113-chenweihua：@ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
+    // @ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping("/updatePwd")
     public R<Void> updatePwd(@Validated @RequestBody SysUserPasswordBo bo) {

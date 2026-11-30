@@ -6,7 +6,6 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerMdfApplyPO;
 
 /**
  * fe_partner_mdf_apply Mapper（零 XML、零裸 SQL，契约 00 §4）。
- * 20261116-chenweihua。
  */
 @Mapper
 public interface FePartnerMdfApplyMapper extends BaseMapper<FePartnerMdfApplyPO> {

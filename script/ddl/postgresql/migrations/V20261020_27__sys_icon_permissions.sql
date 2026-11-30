@@ -1,4 +1,4 @@
--- 20261002-chenweihua：图标管理（SysIconController /fe/business/icon）权限码种子
+-- 图标管理（SysIconController /fe/business/icon）权限码种子
 -- 背景：controller 使用 system:icon:list/query/add/edit/remove 五个权限码，
 --       但 sys_menu 从未登记，非超管角色无法被分配该功能权限。
 -- 约定：与 20260912_im_monitor_permissions.sql 同风格——幂等（WHERE NOT EXISTS）、

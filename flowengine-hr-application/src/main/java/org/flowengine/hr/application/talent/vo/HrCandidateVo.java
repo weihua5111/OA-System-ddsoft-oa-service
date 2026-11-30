@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 候选人出参（契约 HrCandidate，types/api/hr/talent.ts L30-41）。
- * 20261117-chenweihua：B3-T2 审查 Minor-4 承接（照 B2 HrPayrollRunVo 先例）——契约 createTime
+ * T2 审查 Minor-4 承接（照 B2 HrPayrollRunVo 先例）——契约 createTime
  * 落实体公共列（@JsonIgnore），出参必须经本 VO 显式回填，否则前端列表创建时刻为空；
  * createTime 格式化 yyyy-MM-dd HH:mm:ss（契约字符串）；契约无 createBy，不扩字段。
  * 空串↔null 互映射（T1 COMMENT）：talentId 未沉淀 DB null → DTO 空串（字符串出参防精度丢失）；

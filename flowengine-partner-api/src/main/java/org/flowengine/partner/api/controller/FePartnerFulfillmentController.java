@@ -46,7 +46,6 @@ import java.util.List;
  * 质检与变更审批的成功文案由服务给出（拒收/让步留痕/已登记、变更回写），用 R.okMsg 原样回前端。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerFulfillmentController")

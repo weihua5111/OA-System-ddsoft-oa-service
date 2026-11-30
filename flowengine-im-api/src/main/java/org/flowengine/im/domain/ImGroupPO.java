@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * IM群组实体类
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true, exclude = "delFlagInt")

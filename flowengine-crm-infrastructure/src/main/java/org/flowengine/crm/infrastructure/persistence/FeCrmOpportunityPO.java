@@ -14,7 +14,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 商机持久化对象（fe_crm_opportunity）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在 infrastructure 侧，领域实体保持纯 POJO。

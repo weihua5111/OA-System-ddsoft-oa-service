@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 消息阅读记录仓储接口
  *
- * @author ChenWeihua
  */
 public interface MessageReadRepository {
 

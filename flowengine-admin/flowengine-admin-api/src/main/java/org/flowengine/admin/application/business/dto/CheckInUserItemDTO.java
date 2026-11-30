@@ -11,7 +11,6 @@ import java.util.List;
  * 考勤人员时间组项DTO
  * 对应前端: setList 中的项
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

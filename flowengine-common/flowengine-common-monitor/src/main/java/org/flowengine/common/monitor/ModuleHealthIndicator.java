@@ -29,8 +29,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   <li>flowengine_module_status: 模块状态 (1=启用, 0=禁用)</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @AutoConfiguration
 @Slf4j

@@ -14,7 +14,6 @@ import java.math.BigDecimal;
  * <p>合格率=合格/(合格+不合格)，0–1 保留 4 位，无已出结论记录为 null；
  * pendingOverdue=待验收且送检至今超过 SAMPLE_PENDING_DAYS（5 天）的记录数。</p>
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

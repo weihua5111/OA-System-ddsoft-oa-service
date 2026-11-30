@@ -29,7 +29,7 @@ import java.util.List;
 /**
  * 变更申请应用服务实现（契约 05 卷 §5.9 专项族 change / 附录 A.100.21，真源 demo/change.ts）。
  *
- * <p>20261116-chenweihua：只注入 Repository 端口（00 卷分层铁律），另注入既有 partner 端口解析提交文案伙伴简称（不改它）。
+ * <p>：只注入 Repository 端口（00 卷分层铁律），另注入既有 partner 端口解析提交文案伙伴简称（不改它）。
  * 状态机 pending →（review）approved/rejected；approved →（implement）implemented。业务规则逐条复刻 demo：
  * submit 必填门禁 join 文案（type/impact 按附录必填枚举校验，比 demo 严，插入位置 type 在 partnerId 后、impact 在 reason 后）、
  * 编号 CR-年份-完整雪花（demo 尾 4 位会碰撞）、缺省 pending、提交日期当日、trim 标题/原因/提交人/分类、fieldName/oldValue/newValue trim||null；

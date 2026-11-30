@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 联系人决策链角色（契约 01 卷 §1.5 partner_decision_role）。
- * 20261115-chenweihua：contact.decisionRole 取值收敛到此枚举，后端不得另立同义值。
+ * contact.decisionRole 取值收敛到此枚举，后端不得另立同义值。
  */
 @Getter
 public enum PartnerDecisionRoleEnum {

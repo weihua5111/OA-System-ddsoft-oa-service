@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 20260401-Excel数据处理 Controller
+ * Controller
  * 实现：Excel数据选择器、数据读取、导出功能
  */
 @Slf4j
@@ -96,7 +96,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260401-读取Excel数据
      */
     @GetMapping("/read")
     public R<?> readExcelData(
@@ -119,7 +118,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260401-读取Excel子表数据
      */
     @GetMapping("/read-subtable")
     public R<?> readSubTableExcelData(
@@ -140,7 +138,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260401-获取工作表列表
      */
     @GetMapping("/sheets")
     public R<?>  getSheetNames(@RequestParam String filePath) {
@@ -154,7 +151,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260401-保存数据选择器
      */
     @PostMapping("/data-selector/save")
     public R<?>  saveDataSelector(@RequestBody Map<String, Object> params) {
@@ -179,7 +175,7 @@ public class FileExcelController {
     }
 
     /**
-     * 20260604-获取数据选择器列表（兼容前端 /fe/excel/dataSelector/list）
+     * /fe/excel/dataSelector/list）
      */
     @GetMapping("/dataSelector/list")
     public R<?> getDataSelectorListCompat() {
@@ -187,7 +183,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260401-获取数据选择器列表
      */
     @GetMapping("/data-selector/list")
     public R<?>  getDataSelectorList() {
@@ -202,7 +197,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260401-导出Excel
      */
     @PostMapping("/export")
     public R<?>  exportExcel(@RequestBody Map<String, Object> params) {
@@ -229,7 +223,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260401-根据条件导出
      */
     @PostMapping("/export-by-condition")
     public R<?>  exportByCondition(@RequestBody Map<String, Object> params) {
@@ -256,7 +249,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260401-下载导出的Excel
      */
     @GetMapping("/download/{fileName}")
     public void downloadExcel(@PathVariable String fileName, HttpServletResponse response) {
@@ -281,7 +273,6 @@ public class FileExcelController {
     // ==================== 20260603 Excel单元格位置和子表功能 ====================
 
     /**
-     * 20260603-保存Excel单元格位置
      * POST /fe/file/excel/cell-position/save
      */
     @PostMapping("/cell-position/save")
@@ -303,7 +294,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260603-获取Excel单元格位置
      * GET /fe/file/excel/cell-position
      */
     @GetMapping("/cell-position")
@@ -321,7 +311,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260603-删除Excel单元格位置
      * DELETE /fe/file/excel/cell-position
      */
     @DeleteMapping("/cell-position")
@@ -339,7 +328,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260603-保存子表配置
      * POST /fe/file/excel/subtable/save
      */
     @PostMapping("/subtable/save")
@@ -361,7 +349,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260603-获取子表配置
      * GET /fe/file/excel/subtable/{id}
      */
     @GetMapping("/subtable/{id}")
@@ -380,7 +367,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260603-获取文件的所有子表配置
      * GET /fe/file/excel/subtable/file/{fileId}
      */
     @GetMapping("/subtable/file/{fileId}")
@@ -397,7 +383,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260603-删除子表配置
      * DELETE /fe/file/excel/subtable/{id}
      */
     @DeleteMapping("/subtable/{id}")
@@ -418,7 +403,6 @@ public class FileExcelController {
     }
 
     /**
-     * 20260603-删除指定行范围的子表数据
      * DELETE /fe/file/excel/subtable/range
      */
     @DeleteMapping("/subtable/range")

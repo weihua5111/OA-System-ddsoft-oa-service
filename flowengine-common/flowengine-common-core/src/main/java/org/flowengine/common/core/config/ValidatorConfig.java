@@ -11,7 +11,6 @@ import java.util.Properties;
 /**
  * 校验框架配置类
  *
- * @author 陈伟华
  */
 public class ValidatorConfig {
 

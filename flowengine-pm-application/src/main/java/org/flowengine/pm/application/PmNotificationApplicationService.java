@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 /**
- * 通知中心应用服务（20261127-chenweihua，B10，契约 05 §22）
+ * 通知中心应用服务（，B10，契约 05 §22）
  * <p>
  * 本人数据隔离：所有读写强制 user_id=当前登录人，无 pm 权限码（登录即可）。
  */

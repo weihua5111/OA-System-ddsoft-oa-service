@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-动态表单设计器控制器
+ * 动态表单设计器控制器
  */
 @Slf4j
 @RestController
@@ -28,7 +28,7 @@ public class DynamicFormController {
     // ==================== 表管理 ====================
 
     /**
-     * 20260328-陈伟华-分页查询动态表
+     * 分页查询动态表
      */
     @GetMapping("/table/list")
     public R<Map<String, Object>> getTableList(
@@ -45,7 +45,7 @@ public class DynamicFormController {
     }
 
     /**
-     * 20260328-陈伟华-获取表详情
+     * 获取表详情
      */
     @GetMapping("/table/detail/{signName}")
     public R<Map<String, Object>> getTableDetail(@PathVariable String signName) {
@@ -59,7 +59,7 @@ public class DynamicFormController {
     }
 
     /**
-     * 20260328-陈伟华-创建动态表
+     * 创建动态表
      */
     // R2-F-09：DDL 建表属管理端 Schema 操作，模块无已注册权限点，按规范用管理员内联守卫
     @PostMapping("/table/create")
@@ -78,7 +78,7 @@ public class DynamicFormController {
     }
 
     /**
-     * 20260328-陈伟华-更新动态表
+     * 更新动态表
      */
     @PostMapping("/table/update")
     public R<Void> updateTable(@RequestBody FeDynamicTablePO table) {
@@ -96,7 +96,7 @@ public class DynamicFormController {
     }
 
     /**
-     * 20260328-陈伟华-删除动态表
+     * 删除动态表
      */
     @PostMapping("/table/delete/{signName}")
     public R<Void> deleteTable(@PathVariable String signName) {
@@ -115,7 +115,7 @@ public class DynamicFormController {
     // ==================== 字段管理 ====================
 
     /**
-     * 20260328-陈伟华-添加字段
+     * 添加字段
      */
     @PostMapping("/attribute/add")
     public R<Long> addAttribute(@RequestBody FeDynamicAttributePO attr) {
@@ -133,7 +133,7 @@ public class DynamicFormController {
     }
 
     /**
-     * 20260328-陈伟华-删除字段
+     * 删除字段
      */
     @PostMapping("/attribute/delete/{attrId}")
     public R<Void> deleteAttribute(@PathVariable Long attrId) {
@@ -150,7 +150,7 @@ public class DynamicFormController {
     }
 
     /**
-     * 20260328-陈伟华-导入Excel生成字段
+     * 导入Excel生成字段
      */
     @PostMapping("/attribute/import")
     public R<List<FeDynamicAttributePO>> importFromExcel(
@@ -186,7 +186,7 @@ public class DynamicFormController {
     // ==================== 按钮管理 ====================
 
     /**
-     * 20260328-陈伟华-添加按钮
+     * 添加按钮
      */
     @PostMapping("/button/add")
     public R<Long> addButton(@RequestBody FeDynamicButtonPO button) {
@@ -204,7 +204,7 @@ public class DynamicFormController {
     }
 
     /**
-     * 20260328-陈伟华-删除按钮
+     * 删除按钮
      */
     @PostMapping("/button/delete/{buttonId}")
     public R<Void> deleteButton(@PathVariable Long buttonId) {
@@ -223,7 +223,7 @@ public class DynamicFormController {
     // ==================== 辅助接口 ====================
 
     /**
-     * 20260328-陈伟华-获取数据类型
+     * 获取数据类型
      */
     @GetMapping("/dataTypes")
     public R<Map<String, String>> getDataTypes() {

@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 搜索收藏Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface FeSearchFavoriteMapper extends BaseMapper<FeSearchFavoritePO> {

@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 短信群发统计投影（fe_crm_sms_task）。
  *
  * <p><b>为什么单独建一个投影而不复用业务侧的持久化对象</b>：

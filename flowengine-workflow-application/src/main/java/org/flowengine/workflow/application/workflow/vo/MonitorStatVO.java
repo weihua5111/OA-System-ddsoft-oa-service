@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 流程监控统计VO - 用于Controller层返回
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class MonitorStatVO {

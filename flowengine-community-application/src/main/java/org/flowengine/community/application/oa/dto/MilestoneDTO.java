@@ -5,8 +5,6 @@ import java.time.LocalDate;
 /**
  * 里程碑DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record MilestoneDTO(
     String id,

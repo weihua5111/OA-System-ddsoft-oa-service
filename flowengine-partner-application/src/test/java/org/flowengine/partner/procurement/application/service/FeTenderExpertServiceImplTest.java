@@ -43,11 +43,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 评标专家应用服务契约口径测试（契约 06 卷 §6.5.2 抽取专家，P5 四种拦截 + 可复现）。
- * 20261117-chenweihua：钉住抽取七连守卫序、种子洗牌可复现、回避剔除与回避人数文案、
+ * 钉住抽取七连守卫序、种子洗牌可复现、回避剔除与回避人数文案、
  * 凑不满拦截时不累加 drawCount、disabled 不参与、首人 chair、drawBatch/drawSeed 口径。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

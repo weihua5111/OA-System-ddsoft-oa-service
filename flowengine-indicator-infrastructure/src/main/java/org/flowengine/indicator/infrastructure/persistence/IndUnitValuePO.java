@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 单位口径聚合持久化对象（ind_unit_value）。cur/cum/cumLast/planCum 由采集链路刷新，
  * units 端点直接消费，不再演示态哈希抖动。
  */

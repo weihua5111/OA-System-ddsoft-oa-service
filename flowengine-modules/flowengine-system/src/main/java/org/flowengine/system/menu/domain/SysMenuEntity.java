@@ -23,7 +23,7 @@ public class SysMenuEntity implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    // 20261016-陈伟华-大数 ID 一律序列化为字符串：
+    // ID 一律序列化为字符串：
     //   menu_id/parent_id/type 是 19 位雪花 ID，超出 JS Number.MAX_SAFE_INTEGER(2^53-1)，
     //   以 JSON number 下发会在浏览器 JSON.parse 阶段不可逆地丢精度
     //   （2056661566607929346 落到 double 是 ...344，字符串化后成为 ...300，库里已出现过该脏值），
@@ -131,7 +131,7 @@ public class SysMenuEntity implements Serializable {
     /** 是否在菜单中显示（0=隐藏，1=显示） */
     private Integer isShow;
 
-    // 20260718-陈伟华-新增：打开方式（由用户在菜单节点编辑时选择：self=当前窗口、newPage=新窗口、modal=弹窗）
+    // 打开方式（由用户在菜单节点编辑时选择：self=当前窗口、newPage=新窗口、modal=弹窗）
     /** 打开方式 */
     @TableField("open_way")
     private String openWay;

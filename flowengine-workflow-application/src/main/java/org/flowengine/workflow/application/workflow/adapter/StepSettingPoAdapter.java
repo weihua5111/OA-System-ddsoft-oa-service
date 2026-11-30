@@ -8,8 +8,6 @@ import org.flowengine.workflow.domain.model.definition.StepSetting;
  * 步骤配置适配器 —— PR #5 复盘修复版。
  * <p>v3 路径已废弃（PO + Mapper + Repository 全部删除），本类只保留 legacy PO 适配。
  *
- * @author weihua
- * @since 2026-08-05
  */
 public class StepSettingPoAdapter {
 

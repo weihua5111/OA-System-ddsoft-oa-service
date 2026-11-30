@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
  * <p>
  * Infrastructure layer persistence object for corner UI customization
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -28,7 +27,7 @@ public class ImTopLeftCornerPO extends BaseEntity implements Serializable {
     /**
      * 左上角配置 ID（{@code left_corner_id} 的旧别名，等价于 {@link #id}）
      * <p>
-     * 20261022-修复：表 {@code im_top_left_corner} 无此列（旧别名只存在于
+     * 表 {@code im_top_left_corner} 无此列（旧别名只存在于
      * {@code im_settings_corner} 表）。不加 {@code exist = false} 时 MyBatis-Plus 会把它
      * 当成真实列拼进 SELECT，导致 {@code 错误: 字段 "left_corner_id" 不存在}。
      * 与 {@link ImCustomListPO} 的同类旧字段处理方式一致。
@@ -51,7 +50,7 @@ public class ImTopLeftCornerPO extends BaseEntity implements Serializable {
     /**
      * 前端应用面板分区: top / rightTop / rightCenter / rightBottom
      * <p>
-     * 20261017-chenweihua-新增。与 {@code cornerPosition} 是两套独立语义:
+     * 新增。与 {@code cornerPosition} 是两套独立语义:
      * 前者是角标在屏幕上的几何位置, 后者是 IM 右侧面板里归到哪一区,
      * 由配置方直接填前端原值(数据驱动), 不做互相推断。
      * 口径见 {@link org.flowengine.im.domain.model.value.FrontZone}。

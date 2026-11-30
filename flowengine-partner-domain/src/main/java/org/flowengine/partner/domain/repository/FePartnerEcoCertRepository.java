@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 生态认证仓储端口（契约 05 卷 §5.2 opportunity 族子资源 / 附录 A.100.9）。
- * 20261116-chenweihua：归属借父伙伴主档推导，表无 owner_id/dept_id 列；契约未定义 list 端点。
+ * 归属借父伙伴主档推导，表无 owner_id/dept_id 列；契约未定义 list 端点。
  */
 public interface FePartnerEcoCertRepository {
 

@@ -13,8 +13,6 @@ import java.util.UUID;
 /**
  * OA看板应用服务
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

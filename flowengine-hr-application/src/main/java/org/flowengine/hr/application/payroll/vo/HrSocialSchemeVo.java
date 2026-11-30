@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 /**
  * 社保公积金方案出参（契约 HrSocialScheme，types/api/hr/payroll.ts L39-51，嵌套形状）。
- * 20261117-chenweihua B4-T4：实体为拍平 10 比率列（B2-T1 裁决，schema V20261117_08），
+ * B4-T4：实体为拍平 10 比率列（B2-T1 裁决，schema V20261117_08），
  * 冻结 DTO 是嵌套 {unit, personal}——别名无法改形状（b4-t4-contract-report §3.2），
  * 照 HrPayrollRunVo/HrContractVo 先例在 Controller 边界做 entity→VO 只读投影
  * （应用服务/仓储签名不动，既有单测零改动）。social-scheme.vue pairText(s.pension)（L36/L41）

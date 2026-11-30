@@ -3,7 +3,6 @@ package org.flowengine.common.core.utils.file;
 /**
  * 媒体类型工具类
  *
- * @author 陈伟华
  */
 public class MimeTypeUtils {
     public static final String IMAGE_PNG = "image/png";

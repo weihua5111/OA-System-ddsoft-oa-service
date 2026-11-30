@@ -6,7 +6,7 @@ import org.flowengine.partner.domain.entity.FePartnerPortalEnrollment;
 
 /**
  * 课程报名应用服务（契约 05 卷 §5.6 专项族 portal）。
- * 20261116-chenweihua：报名回新 id；推进回成功文案（demo pushToast 逐字）；
+ * 报名回新 id；推进回成功文案（demo pushToast 逐字）；
  * 业务失败一律 ServiceException（HTTP 200 + code=500 + 中文 msg 原样弹用户）。
  * 门户身份裁剪：列表按 partnerId 过滤。
  */

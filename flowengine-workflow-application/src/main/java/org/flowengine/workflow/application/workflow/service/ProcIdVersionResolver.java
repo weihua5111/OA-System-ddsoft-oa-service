@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 /**
  * 流程版本号解析工具。
  *
- * <p>20261016-chenweihua：<code>fe_wf_inst_info.proc_id</code> 存的是 Flowable 的流程定义 ID，
+ * <p>：<code>fe_wf_inst_info.proc_id</code> 存的是 Flowable 的流程定义 ID，
  * 格式固定为 <code>{modelKey}:{version}:{deploymentId}</code>，业务版本号取中间那段，
  * 与 <code>fe_wf_step_setting_legacy.proc_version</code> 对齐。</p>
  *

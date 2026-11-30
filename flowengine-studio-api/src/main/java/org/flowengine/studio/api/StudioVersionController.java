@@ -14,16 +14,15 @@ import java.util.List;
 /**
  * Studio 版本快照 REST 接口
  * <p>
- * 20260916-chenweihua: 「恢复」用 POST 而不是 PUT —— 它不是在改版本记录本身，
+ * 「恢复」用 POST 而不是 PUT —— 它不是在改版本记录本身，
  * 而是以该版本为源去覆盖页面内容，对调用方来说是一次「触发动作」而非「替换资源」。
  * <p>
- * 20261009-chenweihua: 「恢复」补@CacheEvict。restore 会经
+ * 「恢复」补@CacheEvict。restore 会经
  * {@code studioPageApplicationService.update} 覆盖 studio_page.content，
  * 而 content 正是 StudioPreviewBundle.pages 的字段之一——原先不失效缓存，
  * 恢复版本后预览仍显示恢复前的旧内容（最长5 分钟）。
  * save（存版本）只写 studio_version 表、不进 bundle，故不加失效。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -52,7 +51,7 @@ public class StudioVersionController {
     @PostMapping
     public R<String> add(@RequestBody StudioVersion entity) {
         Long id = studioVersionService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 

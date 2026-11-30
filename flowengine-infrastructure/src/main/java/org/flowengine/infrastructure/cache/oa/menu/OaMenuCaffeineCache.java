@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
  * 性能指标：P99 < 80ms, TPS > 1500
  * Caffeine作为本地缓存，提供极低的访问延迟
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Component

@@ -10,7 +10,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 20261111-chenweihua：组件类型 ↔ 列类型/值口径单测（B 线 T0-11/T0-12 验收）。
+ * 组件类型 ↔ 列类型/值口径单测（B 线 T0-11/T0-12 验收）。
  *
  * <p>重点覆盖「转换失败写 NULL 不炸整批」：契约允许单字段脏值，但物理列写不进去时必须降级。</p>
  */

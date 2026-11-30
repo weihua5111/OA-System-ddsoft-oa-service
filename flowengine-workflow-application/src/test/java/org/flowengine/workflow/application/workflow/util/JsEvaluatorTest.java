@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * JsEvaluator 安全校验单元测试
  *
- * <p>20261106-chenweihua-审计整改（BE-06）：审计要求「保留受限引擎的前提下，
+ * <p>：审计要求「保留受限引擎的前提下，
  * 补单测覆盖 isSafeExpression 绕过 payload」。本测试通过反射调用私有静态
  * {@code isSafeExpression}（避免依赖 JVM 是否内置 JS 引擎，只验证安全判定本身），
  * 并从黑盒侧断言 {@code eval} 对危险表达式一律拒绝（原样返回、不执行）。

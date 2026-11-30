@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 营销活动。
- * 20261026-chenweihua：活动是一次有起止时间、有预算的营销投放，
+ * 活动是一次有起止时间、有预算的营销投放，
  * 状态只能经状态流转接口变更 —— 绕过状态机直接改状态，会留下「预算已花但状态还是未开始」的活动，
  * 事后对账时看不出这笔钱花在哪个阶段的投放上。
  *
@@ -79,7 +79,7 @@ public class FeCrmCampaign implements Serializable {
 
     /**
      * 实际收入。
-     * 20261030-chenweihua：只有负责人做了「总结活动」才有值，未总结时为 0；
+     * 只有负责人做了「总结活动」才有值，未总结时为 0；
      * 与实际花费一起算出实际回报率，页面上据此区分「还没总结」与「总结后收益为零」。
      */
     @JsonSerialize(using = CrmNumberSerializer.class)

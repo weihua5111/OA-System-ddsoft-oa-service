@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * 工作报告导出取数。
  *
- * <p>20261026-chenweihua：走工作报告仓储分页查询（零 XML、零裸 SQL），
+ * <p>：走工作报告仓储分页查询（零 XML、零裸 SQL），
  * 筛选条件映射成 WorkReportQuery；导出的范围必须与工作报告列表页看到的完全一致。
  */
 @Component("crmWorkReportExportRowProvider")
@@ -32,7 +32,7 @@ public class WorkReportExportRowProvider extends AbstractCrmExportRowProvider<Wo
     /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径与 工作报告应用服务一致 ——
+     * <p>：口径与 工作报告应用服务一致 ——
      * 导出的范围必须与列表页看到的相同，否则用户导出来的就是页面上看不到的数据。
      */
     private void applyOwnerScope(WorkReportQuery query) {

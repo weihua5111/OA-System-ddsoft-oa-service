@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 /**
  * 退回请求DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "退回请求")
 public record RejectRequest(

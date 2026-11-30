@@ -25,8 +25,6 @@ import java.util.List;
  * 另有 getInstanceSubscribers / getProcessSubscribers / getUserFavoritesByFolder
  * 三个方法当前无 application 调用方，刻意不搬进端口；后续按需逐个加。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface SubscriptionGateway {
 
@@ -110,7 +108,7 @@ public interface SubscriptionGateway {
     /**
      * 按「用户 + 类型 + 目标」查询单条订阅（用于读取订阅详情与状态）。
      *
-     * <p>20261015-A0-2 第 7 批新增：ExternalUseLegacyController 的旧端 /use/subscribe
+     * <p> 第 7 批新增：ExternalUseLegacyController 的旧端 /use/subscribe
      * 与 /use/getSubscription 原先直连 {@code WfSubscribeMapper.selectByUserAndTarget}。
      * 与 {@link #isSubscribed} 的差别在于 <b>status 由调用方决定</b>：
      * 旧端 /use/subscribe 只认 ACTIVE（避免重复建订阅），
@@ -126,7 +124,7 @@ public interface SubscriptionGateway {
     /**
      * 按订阅ID查询订阅。
      *
-     * <p>20261015-A0-2 第 7 批新增：沿用 {@code WfSubscribeMapper.selectBySubscribeId}
+     * <p> 第 7 批新增：沿用 {@code WfSubscribeMapper.selectBySubscribeId}
      * 语义（不额外过滤 del_flag），未命中返回 null。
      */
     WfSubscribe findSubscribeById(String subscribeId);
@@ -134,7 +132,7 @@ public interface SubscriptionGateway {
     /**
      * 按订阅ID取消订阅（定向置为 INACTIVE）。
      *
-     * <p>20261015-A0-2 第 7 批新增：旧端 /use/unsubscribe 是「按 subscriptionId 直接取消」，
+     * <p> 第 7 批新增：旧端 /use/unsubscribe 是「按 subscriptionId 直接取消」，
      * 与 {@link #unsubscribe} 的「按业务键查 ACTIVE 再取消」不是同一个入口。
      * 实现上只更新 status / unsubscribeTime / updateTime 三列，
      * 不整行快照覆盖，避免把并发期间的其它列改动冲掉。

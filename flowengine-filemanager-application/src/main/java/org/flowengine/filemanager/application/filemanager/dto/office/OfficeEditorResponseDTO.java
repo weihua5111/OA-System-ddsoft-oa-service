@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 20260405-Office 编辑器响应 DTO
+ * 编辑器响应 DTO
  */
 @Data
 @Builder

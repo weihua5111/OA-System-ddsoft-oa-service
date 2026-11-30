@@ -9,7 +9,6 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 趋势序列（契约 TrendSeries）。cum/yoy 用 Double 承载可空元素：未出数月份输出 null，图表自然断点。
  * forecast/anomalies 是可选字段：/series 端点不带（视图从 /grain 端点合并），NON_NULL 自动省略键。
  * 数值序列必须按 JSON number 输出：全局 Number→String 口径会把装箱 Double 元素变字符串，

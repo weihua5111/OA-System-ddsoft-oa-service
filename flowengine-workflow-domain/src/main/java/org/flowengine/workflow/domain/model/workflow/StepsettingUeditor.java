@@ -10,15 +10,13 @@ import java.time.LocalDateTime;
 /**
  * 编辑器组建设置领域模型（对应 fe_wf_stepsetting_ueditor 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：InstinfoUeditorService 从直连 infrastructure
+ * <p> 第 6 批新增：InstinfoUeditorService 从直连 infrastructure
  * StepsettingUeditorMapper/StepsettingUeditorPO 改为走
  * {@code StepsettingUeditorRepository} 端口后，PO 不再出 infrastructure。
  * 字段与 {@code StepsettingUeditorPO} 逐字同名同序（含 required / sort），
  * 因为 {@code getStepsettingUeditor} 的返回值会被 Controller 转 VO 交给前端，
  * 改名即破坏 JSON 契约。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

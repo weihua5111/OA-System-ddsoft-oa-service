@@ -22,13 +22,11 @@ import java.util.List;
 
 /**
  * 门户待办派生支撑（契约 06 卷 §6.6/§6.9，identity 族 PendingTodo 形状）。
- * 20261117-chenweihua：待办为视图形状不建表（05 卷仅落地注册/审核，无账号/身份/待办表），
+ * 待办为视图形状不建表（05 卷仅落地注册/审核，无账号/身份/待办表），
  * 由采购域真实待办状态派生——供应商：待审报名（applied/qualifying）+ 资格合格后未缴保证金；
  * 专家：委员会含本人且未出报告的评标；渠道商/生态伙伴无采购侧待办源 → 空态。
  * 派生待办恒为 open；dueAt 取标段截止；allTodos 供驾驶舱 identityMetrics 计数。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Component
 @RequiredArgsConstructor

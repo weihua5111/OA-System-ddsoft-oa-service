@@ -10,7 +10,6 @@ import java.util.Map;
 /**
  * 监控仪表盘应用服务接口
  *
- * @author 陈伟华
  */
 public interface IMonitorDashboardAppService {
 

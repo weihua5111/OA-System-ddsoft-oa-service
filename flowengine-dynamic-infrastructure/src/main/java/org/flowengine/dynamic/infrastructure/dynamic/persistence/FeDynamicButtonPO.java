@@ -6,7 +6,7 @@ import java.io.Serial;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-动态按钮配置实体
+ * 动态按钮配置实体
  */
 @Data
 @TableName("fe_dynamic_button")

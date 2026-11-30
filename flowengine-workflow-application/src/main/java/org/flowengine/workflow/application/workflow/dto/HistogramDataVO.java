@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
  * 柱状图统计数据VO
  * 用于展示各流程定义的使用次数
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

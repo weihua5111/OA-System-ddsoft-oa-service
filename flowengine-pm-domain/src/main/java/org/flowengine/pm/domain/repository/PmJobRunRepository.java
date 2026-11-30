@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * PM 定时任务运行记录仓储（20261128-chenweihua）
+ * PM 定时任务运行记录仓储（
  * <p>
  * 职责：抢占当日分片执行权、落执行结果、供运维重跑与观测。
  * 约束：唯一键 (job_name, run_date, shard_no) 由 pm_job_run 保证，抢占必须是原子的 upsert。

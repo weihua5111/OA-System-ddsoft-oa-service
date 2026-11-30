@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 门户外报备新增/修改入参（契约 04 卷通用资源 offPortalDeal / 附录 A.56，owner 档）。
- * 20261116-chenweihua：status 由 accept 动作落（submitted/accepted/rejected），通用修改不收；
+ * status 由 accept 动作落（submitted/accepted/rejected），通用修改不收；
  * 归因调整走 attribution 动作（带 100% 合计守卫），通用修改仅运维修正基础字段。
  * submittedAt 为 yyyy-MM-dd 字符串；attributionPercent 为 0–100 百分数。
  */

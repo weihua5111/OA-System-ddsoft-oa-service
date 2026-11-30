@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 表单字段属性链接保存请求
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(name = "FormFieldAttriLinkSaveRequest", description = "表单字段属性链接保存请求")

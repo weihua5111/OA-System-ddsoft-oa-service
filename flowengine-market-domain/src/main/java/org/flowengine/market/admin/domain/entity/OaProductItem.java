@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * 产品项实体
  * 对应前端 ProductItem 类型
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("oa_product_item")

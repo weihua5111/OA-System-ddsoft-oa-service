@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * IM 聊天回复（is_default=1 表示不匹配回复）
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

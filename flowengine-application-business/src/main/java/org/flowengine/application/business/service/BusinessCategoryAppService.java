@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 /**
  * 配置分类服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

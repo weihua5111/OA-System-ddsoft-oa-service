@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 激励计提台账新增/修改入参（契约 04 卷专项族 incentive / 附录 A.51，owner 档）。
- * 20261116-chenweihua：常规新增/修改走通用 CRUD（运维修正口径）；
+ * 常规新增/修改走通用 CRUD（运维修正口径）；
  * 计提生成走 run 动作、确认/兑现走 confirm/settle 动作。
  * payoutStatus 四值 accrued/confirmed/paid/deducted，缺省 accrued；payoutType 缺省 deduct。
  */

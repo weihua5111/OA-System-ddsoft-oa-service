@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 预约单资源关联。
- * 20261007-chenweihua：一场服务可能是「主刀医生 + 助手护士」「主讲人 + 助教」，
+ * 一场服务可能是「主刀医生 + 助手护士」「主讲人 + 助教」，
  * 主受约人同时冗余在 fe_rsv_order.assignee_user_id（列表页免联表），
  * 协作者只在本表，用 resource_role 区分主次。
  */

@@ -12,7 +12,6 @@ import java.util.Map;
  * <p>
  * 定义持久化契约，由 Infrastructure 层实现。
  *
- * @author chenweihua
  */
 public interface StudioProjectRepository {
 
@@ -33,7 +32,7 @@ public interface StudioProjectRepository {
     int updateById(StudioProject entity);
 
     /**
-     * 20260916-chenweihua: 带版本号的乐观锁更新。
+     * 带版本号的乐观锁更新。
      * WHERE 带 revision，SET 里 revision+1；返回 0 表示版本冲突（并发覆盖被阻止）。
      */
     int updateWithRevision(StudioProject entity);
@@ -50,7 +49,7 @@ public interface StudioProjectRepository {
     /**
      * 批量统计各项目的页面数（列表页用）。
      *
-     * 20261002-chenweihua：列表页要显示每个项目的「N 页」。原先前端逐行调单条 count，
+     * 列表页要显示每个项目的「N 页」。原先前端逐行调单条 count，
      * 一页 24 张卡就是 24 次额外往返（实测累计约 300ms）。改成一次 GROUP BY 全部带回来。
      *
      * @return projectId -> 页数；没有页面的项目不出现在结果里，调用方按缺省 0 处理

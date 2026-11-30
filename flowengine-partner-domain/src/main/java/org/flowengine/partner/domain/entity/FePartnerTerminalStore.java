@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 专项终端门店（契约 03 卷 §3.3 / 附录 A.100.4，真源 demo/channel.ts TerminalStore）。
- * 20261116-chenweihua：status 取 demo 真源 active/closed/renovating（§3.6 的 normal 为漂移）；
+ * status 取 demo 真源 active/closed/renovating（§3.6 的 normal 为漂移）；
  * lines 为已铺产品线 JSON 数组（sell-out 下单校验依据）；铺货率＝coveredSkus/targetSkus。
  * 契约未提供门店创建端点，运行期数据需运维导入（见 03 卷实现状态节）。
  */

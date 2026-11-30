@@ -5,7 +5,6 @@ import java.io.Serial;
 /**
  * 验证码错误异常类
  *
- * @author 陈伟华
  */
 public class CaptchaException extends UserException {
 

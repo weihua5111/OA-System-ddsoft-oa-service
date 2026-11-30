@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 
 /**
  * 文档应用服务（企业百科核心）。
- * 20261127-chenweihua：只注入仓储端口 + 空间/目录服务 + 组装器，不出现 Mapper；
+ * 只注入仓储端口 + 空间/目录服务 + 组装器，不出现 Mapper；
  * 事务注解只放 public 写方法；所有入参手写 if + ServiceException。
  *
  * <p>三条不可违背的业务口径：
@@ -108,7 +108,7 @@ public class ArticleApplicationService {
 
     /**
      * 详情（可关闭阅读计数）。
-     * 20261127-chenweihua：编辑页需要拿原始 HTML 回填，若也计阅读，
+     * 编辑页需要拿原始 HTML 回填，若也计阅读，
      * 作者每次编辑都会把自己的文档多刷一次阅读量；故编辑入口传 countRead=false。
      */
     public ArticleDetailVO detail(Long id, Long viewerId, boolean isAdmin, boolean countRead) {
@@ -527,7 +527,7 @@ public class ArticleApplicationService {
 
     /**
      * 状态过滤校验。
-     * 20261128-chenweihua：留空走默认口径（前台只出已发布）；查非 published 状态
+     * 留空走默认口径（前台只出已发布）；查非 published 状态
      * 必须是「自己的文档」或持有治理权限，否则可用 status=archived 绕过可见性。
      */
     private static String validateStatusFilter(String status, boolean mine, boolean isAdmin) {

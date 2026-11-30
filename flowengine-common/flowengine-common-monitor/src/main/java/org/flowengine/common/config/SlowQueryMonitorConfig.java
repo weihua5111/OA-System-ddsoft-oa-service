@@ -10,7 +10,6 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>启用慢查询监控相关的配置属性和组件。
  *
- * @author 陈伟华
  * @see SlowQueryProperties
  * @see SlowQueryAspect
  */

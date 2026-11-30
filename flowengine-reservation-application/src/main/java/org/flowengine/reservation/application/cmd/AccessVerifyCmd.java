@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 门禁核验入参。
- * 20261007-chenweihua：P0 §1.4 冻结字段——{token?, dynamicToken?, idNo?, gateId, verifyMode, deviceIp}。
+ * P0 §1.4 冻结字段——{token?, dynamicToken?, idNo?, gateId, verifyMode, deviceIp}。
  * 核验终端（门禁设备/闸机面板）免登录调用，凭 token 定位凭证。
  */
 @Data

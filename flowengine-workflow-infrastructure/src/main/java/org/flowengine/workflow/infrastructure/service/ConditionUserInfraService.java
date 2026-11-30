@@ -25,8 +25,6 @@ import java.util.stream.Collectors;
  * 实现 ConditionUserDomainService 接口
  * 移动自原 domain.service.ConditionUserDomainService。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 public class ConditionUserInfraService implements ConditionUserDomainService {

@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 认证快照应用服务（契约 05 卷 §5.1 桥接 certification / 附录 A.43，owner 档）。
- * 20261116-chenweihua：level 为认证等级自由文本；列表与单条操作均做 scope 收敛。
+ * level 为认证等级自由文本；列表与单条操作均做 scope 收敛。
  */
 public interface FePartnerCertificationService {
 

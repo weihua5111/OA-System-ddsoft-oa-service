@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 /**
  * 价格变更日志 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "价格变更日志")
 @Data

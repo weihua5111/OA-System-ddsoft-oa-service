@@ -6,8 +6,6 @@ import lombok.experimental.Accessors;
 /**
  * 角色状态统计结果 DTO
  *
- * @author 陈伟华
- * @since 2026-06-03
  */
 @Data
 @Accessors(chain = true)

@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 指标关系持久化对象（ind_relation）。业务码主键 varchar（REL-I01-1）。
  */
 @Data

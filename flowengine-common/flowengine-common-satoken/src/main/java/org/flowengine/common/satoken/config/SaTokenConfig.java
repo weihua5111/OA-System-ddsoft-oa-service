@@ -25,7 +25,6 @@ import org.springframework.core.env.Profiles;
 /**
  * sa-token 配置
  *
- * @author 陈伟华
  */
 @Slf4j
 @AutoConfiguration
@@ -37,7 +36,7 @@ public class SaTokenConfig {
     // 杜绝「环境变量被设成空串 → 静默回落公开密钥 → 任意 loginId 伪造」的认证绕过链。
 
     /**
-     * 20261113-chenweihua（oa-web 安全审计 E1）：已随源码公开的 dev 默认密钥。
+     * web 安全审计 E1）：已随源码公开的 dev 默认密钥。
      * common-satoken.yml 不再提供该默认值，仅 application-dev.yml 保留 dev 降级；
      * 非 dev profile 解析到它一律 fail-fast，防生产误用 dev 配置启动。
      */
@@ -45,11 +44,11 @@ public class SaTokenConfig {
 
     /**
      * Sa-Token 整合 jwt (混合模式)
-     * 20260507-陈伟华-修复：StpLogicJwtForSimple 不存储 extra，改用 StpLogicJwtForMixin
+     * 修复：StpLogicJwtForSimple 不存储 extra，改用 StpLogicJwtForMixin
      * - JWT 存储基础验证信息（loginId）
      * - Redis 存储额外数据（extra: userId, userName 等）
      * <p>
-     * 20260917-chenweihua：lazy-initialization 下若 SaBeanInject 未及时把 StpLogic 写入 SaManager，
+     * initialization 下若 SaBeanInject 未及时把 StpLogic 写入 SaManager，
      * 运行时仍是默认 StpLogic，调用 getExtra 会抛 ApiDisabledException。
      * 创建 Bean 时显式 StpUtil.setStpLogic，并禁止本 Bean 延迟初始化，保证 JWT 模式就绪。
      */
@@ -64,7 +63,7 @@ public class SaTokenConfig {
     }
 
     /**
-     * 20260917-chenweihua：上下文就绪后再写一次密钥。
+     * 上下文就绪后再写一次密钥。
      * 原因：环境变量 SA_TOKEN_JWT_SECRET(_KEY) 若被设成空串，Spring 解析
      * ${VAR:default} 时会用空串而不是 default；SaBeanInject 也可能在本配置之后
      * 再次覆盖 SaManager，启动末尾再兜底一次最稳。
@@ -123,7 +122,7 @@ public class SaTokenConfig {
                     "[安全] JWT 签名密钥未配置：请设置 SA_TOKEN_JWT_SECRET_KEY（或 sa-token.jwt-secret-key）。"
                     + "拒绝以空密钥/公开默认密钥启动，防止伪造任意用户 token。生成方式：openssl rand -hex 32");
         }
-        // 20261113-chenweihua（审计 E1）：公开 dev 默认值仅限 dev profile（本地回环开发实例）
+        // E1）：公开 dev 默认值仅限 dev profile（本地回环开发实例）
         if (PUBLIC_DEV_SECRET.equals(secret)) {
             if (!environment.acceptsProfiles(Profiles.of("dev"))) {
                 throw new IllegalStateException(

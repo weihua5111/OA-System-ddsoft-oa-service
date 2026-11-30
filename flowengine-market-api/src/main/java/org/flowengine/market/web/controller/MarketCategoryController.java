@@ -14,8 +14,6 @@ import java.util.List;
 /**
  * 分类信息Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

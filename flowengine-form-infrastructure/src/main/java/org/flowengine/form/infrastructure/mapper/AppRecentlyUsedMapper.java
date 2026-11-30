@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 最近使用应用 Mapper
  *
- * @author 陈伟华
  */
 public interface AppRecentlyUsedMapper extends BaseMapper<AppRecentlyUsedPO> {
 
@@ -24,7 +23,7 @@ public interface AppRecentlyUsedMapper extends BaseMapper<AppRecentlyUsedPO> {
     AppRecentlyUsedPO selectByUserIdAndAppId(@Param("userId") String userId, @Param("appId") String appId);
 
     /**
-     * 20261118-chenweihua：点击计数原子累加（无则插入、有则 click_nums+1），
+     * 点击计数原子累加（无则插入、有则 click_nums+1），
      * 依赖唯一索引 (user_id, app_id)，并发点击不丢次数
      */
     int upsertClick(@Param("id") String id, @Param("userId") String userId,

@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 员工 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface EmployeeMapper extends BaseMapper<EmployeePO> {

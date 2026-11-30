@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-表单关注表
+ * 表单关注表
  * 用于记录用户关注的表单
  */
 @Data

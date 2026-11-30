@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 单据状态机单测（覆盖清单 #2，action 端点服务路径）。
+ * T7 单据状态机单测（覆盖清单 #2，action 端点服务路径）。
  * 钉住：draft→pending→approved 合法链；非法迁移零写入；approve/reject 服务端写审批人/时间/意见；
  * effect 不走此入口；乐观锁冲突整体拒绝且不留痕；状态变更留痕 entity=doc field=status。
  * effected 幂等由各 EffectService 承载（见对应生效服务单测）。

@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 自定义报表定义持久化实体（collab_task_report_def，B-P4-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_report_def")

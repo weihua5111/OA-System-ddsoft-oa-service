@@ -30,7 +30,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T3 修复轮 R1（Important-2）薪酬明细仓储行为级单测。
+ * T3 修复轮 R1（Important-2）薪酬明细仓储行为级单测。
  * 照 B1 口径纯单测无 Spring/无库：灌 TableInfo + mock Mapper 捕获 wrapper 断言渲染结构。
  * 钉死 selectByUserMonth 两步查询（明细表无 month 列，工资条本人查询 T5 消费）：
  * run 侧 month+del_flag='0' 只取 id；detail 侧 user_id+run_id IN+del_flag='0'；

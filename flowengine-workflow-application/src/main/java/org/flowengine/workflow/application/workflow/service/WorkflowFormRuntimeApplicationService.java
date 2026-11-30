@@ -24,7 +24,7 @@ public class WorkflowFormRuntimeApplicationService {
     private final InstInfoRepository instInfoRepository;
     private final InstStepQueryRepository instStepQueryRepository;
     private final ObjectMapper objectMapper;
-    /** 20261121-chenweihua：表单保存后补齐工作名称表达式中的表单字段占位符 */
+    /** 表单保存后补齐工作名称表达式中的表单字段占位符 */
     private final WorkNameEvaluationService workNameEvaluationService;
 
     public Map<String, Object> buildRuntimePayload(Long formId, String mode, Boolean readonly, String instId, String stepId, String schemaJson) {
@@ -86,7 +86,7 @@ public class WorkflowFormRuntimeApplicationService {
         }
         instStepQueryRepository.updateById(targetStep);
 
-        // 20261121-chenweihua：表单数据落库后刷新工作名称（未配置表达式的实例内部直接返回）
+        // 表单数据落库后刷新工作名称（未配置表达式的实例内部直接返回）
         workNameEvaluationService.refreshOnFormDataSaved(instId);
 
         Map<String, Object> payload = new LinkedHashMap<>();

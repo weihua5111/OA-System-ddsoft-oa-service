@@ -49,8 +49,6 @@ import static org.mockito.Mockito.when;
  * 双 @Tag 是必须的：根 pom 的 surefire groups 取 ${profiles.active}，而 dev profile 是 activeByDefault，
  * 只标 local 时默认构建会把本类过滤成 0 个用例且不报错。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Tag("dev")
 @Tag("local")

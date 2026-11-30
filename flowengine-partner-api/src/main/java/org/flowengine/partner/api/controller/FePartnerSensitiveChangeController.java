@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 伙伴敏感字段变更接口（契约 01 卷资源 sensitiveChange，owner 档子资源）。
- * 20261116-chenweihua：list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
+ * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
  *
  * <p>路径用契约通用桥接名 /partner/sensitiveChange；权限点沿用迁移 11 的 kebab-case
  * 资源段 partner:sensitive-change:*（menu 12074~12080），审批通过/驳回分别用

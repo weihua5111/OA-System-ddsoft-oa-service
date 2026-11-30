@@ -1,4 +1,4 @@
--- 20261003-chenweihua：Avue 可视化表格（配置器 + 运行时数据）权限码种子
+-- Avue 可视化表格（配置器 + 运行时数据）权限码种子
 -- 背景：AvueConfigController 此前没有任何权限注解，/avue/config/* 对已登录用户全开；
 --       本次新增的 /avue/meta/** /avue/binding/** /avue/data/** 又带上了 avue:crud:* 等注解，
 --       未在 sys_menu 登记前，除超管外任何角色都拿不到这些功能。

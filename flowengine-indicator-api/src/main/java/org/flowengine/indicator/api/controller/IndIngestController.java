@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 采集链路写接口（实时接入阶段：实时值批量采集 ＋ 首页统计快照刷新）。
  * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §5.1）。
  * 这两个端点供采集链路/集成方推数，非前端演示契约；权限码独立（非 admin 角色需菜单种子授权）。

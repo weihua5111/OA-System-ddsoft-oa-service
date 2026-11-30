@@ -53,7 +53,7 @@ import java.util.Set;
 /**
  * 寻源域应用服务实现（契约 02 卷 §2.2/§2.3/§2.4）。
  *
- * <p>20261115-chenweihua：业务规则精确复刻前端 demo/sourcing.ts 真源 ——
+ * <p>：业务规则精确复刻前端 demo/sourcing.ts 真源 ——
  * 询价草稿→邀请报价→提交报价（同伙伴去重覆盖）→评分→定标（份额合计=1、理由必填、
  * 旧授标整体替换、中标 quote→awarded 其余→rejected）→取消（已定标禁止）。
  * 派生口径（总价/节约/评分）统一走 {@link SourcingCalc}，页面不得自算。

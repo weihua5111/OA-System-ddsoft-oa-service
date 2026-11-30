@@ -74,7 +74,7 @@ class ImTypingServiceImplTest {
         ImGroupMember m1 = mock(ImGroupMember.class);
         ImGroupMember m2 = mock(ImGroupMember.class);
         ImGroupMember m3 = mock(ImGroupMember.class);
-        // 20261028-chenweihua：ImGroupMember.userId 已对齐库列 bigint，改为 Long 口径 mock。
+        // ImGroupMember.userId 已对齐库列 bigint，改为 Long 口径 mock。
         when(m1.getUserId()).thenReturn(100L);
         when(m2.getUserId()).thenReturn(200L);
         when(m3.getUserId()).thenReturn(300L);

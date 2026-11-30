@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 员工学历信息 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface EmployeeEducationMapper extends BaseMapper<EmployeeEducationPO> {

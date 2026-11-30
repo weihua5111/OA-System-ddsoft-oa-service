@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 
 /**
  * 培训闸门与指标应用服务（契约 05 卷 §5.5：闸门判定在后端）。
- * 20261116-chenweihua：只注入 Repository 端口（认证/报名/课程/主档/计划/考试）。
+ * 只注入 Repository 端口（认证/报名/课程/主档/计划/考试）。
  * 一次性批量加载认证 + 报名 + 课程并按伙伴分组（避免 N+1），主档批量 selectByIds。
  *
  * <p>gateRows 逐字搬 demo gateRows（每证一行，requiredDone/requiredTotal/gold/compliance/

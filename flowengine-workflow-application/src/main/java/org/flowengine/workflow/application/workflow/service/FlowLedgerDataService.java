@@ -31,7 +31,7 @@ public class FlowLedgerDataService {
     private final ObjectMapper objectMapper;
 
     /**
-     * 20261013-可靠性整改(T2)：调用外部台账 API 的读超时（毫秒）。
+     * 调用外部台账 API 的读超时（毫秒）。
      * <p>推导：改造前用的是 hutool 单参版 {@code HttpUtil.get(url)}，它内部取
      * {@code HttpGlobalConfig.getTimeout()}，而该全局默认值是 {@code -1}，
      * 即<b>不设超时</b>——下游不响应时会一直占住线程（虚拟线程下会拖垮整个用例流程）。

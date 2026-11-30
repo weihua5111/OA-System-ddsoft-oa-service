@@ -35,7 +35,7 @@ import java.util.Map;
  * 写入与删除仍走各域既有能力（各域的字段校验、审核流程、状态机都在那边），
  * 本类只负责读与关联登记。
  *
- * 20261108-chenweihua：新增超级表单业务记录 tab 统一读取。
+ * 新增超级表单业务记录 tab 统一读取。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -48,7 +48,7 @@ public class SuperFormRecordQueryService {
     /**
      * 任务表可过滤列白名单。
      * <p>
-     * 20261108-chenweihua：任务列表页的查询条（状态 / 优先级 / 负责人 / 仅逾期 / 仅阻塞）
+     * 任务列表页的查询条（状态 / 优先级 / 负责人 / 仅逾期 / 仅阻塞）
      * 在实例 tab 里必须同样生效，条件名沿用前端 TaskQuery 的字段名。
      * <p>
      * 「仅逾期」= 计划截止时间已过且未进入完成态（6 已完成 / 8 已取消 / 9 已结束）；
@@ -90,7 +90,7 @@ public class SuperFormRecordQueryService {
     /**
      * 列表分页
      *
-     * @param onlyMine 20261108-chenweihua：协作人（且不是创建人/负责人）只能看到自己创建的记录，
+     * @param onlyMine ：协作人（且不是创建人/负责人）只能看到自己创建的记录，
      *                  过滤在关联表的 create_by 上做——关联表记的就是「谁在这个实例里建的这条记录」，
      *                  各业务表的创建人列名不统一（creator_id / user_id / create_by），用它最稳。
      */
@@ -158,7 +158,7 @@ public class SuperFormRecordQueryService {
         whereArgs.addAll(filterClause.args());
 
         // COUNT 语句里没有 SELECT 段，不能带上 SELECT 段的占位符参数
-        //    （20261108-chenweihua：信息 tab 的 readFlag 子查询有一个 ?，
+        //    （：信息 tab 的 readFlag 子查询有一个 ?，
         //      混进 COUNT 会导致参数个数不匹配 → 数据访问异常）
         Long total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + table.table() + where,
                 Long.class, whereArgs.toArray());
@@ -193,7 +193,7 @@ public class SuperFormRecordQueryService {
     /**
      * 业务表的取数口径。
      * <p>
-     * 20261108-chenweihua：查询列一律用 AS 给出 camelCase 别名，
+     * 查询列一律用 AS 给出 camelCase 别名，
      * 与各业务域 VO 的字段名保持一致——前端要拿同一套行对象去渲染
      * 原业务页面复用的表格组件，字段名对不上就没法复用。
      */
@@ -269,7 +269,6 @@ public class SuperFormRecordQueryService {
     /**
      * 行归一化：JSON 文本列解析成数组 + 补负责人姓名。
      * <p>
-     * 20261108-chenweihua：
      * <ul>
      *   <li>各域把多值字段（参与人/抄送人/标签）存成 JSON 文本，
      *       原页面由 MyBatis 的 TypeHandler 转成 List；这里走 JdbcTemplate，
@@ -309,7 +308,7 @@ public class SuperFormRecordQueryService {
     /**
      * 批量补负责人 / 创建人姓名。
      * <p>
-     * 20261108-chenweihua：一条 SQL 取回本页所有用户，映射回各行——
+     * 一条 SQL 取回本页所有用户，映射回各行——
      * 逐行查用户表就是 N+1，规范明确禁止。
      *
      * @param rows       行数据
@@ -373,7 +372,7 @@ public class SuperFormRecordQueryService {
     /**
      * 按列白名单拼过滤条件。
      * <p>
-     * 20261108-chenweihua：实例 tab 复用各业务域原页面的查询条，
+     * 实例 tab 复用各业务域原页面的查询条，
      * 原页面的筛选条件（如任务列表页的「状态 / 优先级 / 负责人 / 仅逾期 / 仅阻塞」）
      * 必须在实例里同样生效，否则用户会看到「勾了筛选但结果没变」。
      * <p>

@@ -3,7 +3,6 @@ package org.flowengine.common.redis.handler;
 /**
  * Redis Key前缀处理器
  *
- * @author 陈伟华
  */
 public class KeyPrefixHandler {
 

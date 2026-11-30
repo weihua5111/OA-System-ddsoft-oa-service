@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260401-文件操作记录 PO
+ * PO
  * 对应oa-jees…系统：FileRecordVo
  */
 @Data
@@ -55,7 +55,7 @@ public class FeFileRecordPO implements Serializable {
 
     private LocalDateTime readTime;
 
-    // 20260604-100%对齐：目标文件名称（用于目录日志显示 #目标文件名称#）
+    // 目标文件名称（用于目录日志显示 #目标文件名称#）
     private String fileShowName;
 
     private String tenantCode;
@@ -131,7 +131,7 @@ public class FeFileRecordPO implements Serializable {
     public LocalDateTime getReadTime() { return readTime; }
     public void setReadTime(LocalDateTime readTime) { this.readTime = readTime; }
 
-    // 20260604-100%对齐：目标文件名称getter/setter
+    // 目标文件名称getter/setter
     public String getFileShowName() { return fileShowName; }
     public void setFileShowName(String fileShowName) { this.fileShowName = fileShowName; }
 

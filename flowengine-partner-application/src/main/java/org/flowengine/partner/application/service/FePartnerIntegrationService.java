@@ -7,7 +7,7 @@ import org.flowengine.partner.domain.query.FePartnerIntegrationQuery;
 /**
  * 外部集成应用服务（契约 05 卷 §5.9 专项族 integration / 附录 A.100.19，真源 demo/integration.ts）。
  *
- * <p>20261116-chenweihua：契约仅 list+sync 端点（C.18 retryLog/toggleIntegration 为 demo-only，不实现；
+ * <p>：契约仅 list+sync 端点（C.18 retryLog/toggleIntegration 为 demo-only，不实现；
  * 无 SyncLog/FieldMapping 端点 ⇒ 不建 log/mapping 表）。status 输出经 judgeStatus 派生（种子 nominal 列仅留痕）。
  * sync 累加 SYNC_BATCH(32) 条 + lastSyncAt 当前时间，返回「{name} 同步完成：32 条成功」。</p>
  */

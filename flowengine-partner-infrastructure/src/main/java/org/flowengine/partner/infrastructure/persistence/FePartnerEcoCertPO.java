@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_eco_cert 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：子资源无 owner_id/dept_id 列，归属借父伙伴主档；日期列 date。
+ * 子资源无 owner_id/dept_id 列，归属借父伙伴主档；日期列 date。
  */
 @Data
 @Accessors(chain = true)

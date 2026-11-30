@@ -8,12 +8,12 @@ import java.math.BigDecimal;
 
 /**
  * 社保公积金方案新增/修改入参（前端 HrSocialScheme，types/api/hr/payroll.ts L39-51）。
- * 20261117-chenweihua：DTO 嵌套 {unit, personal} 拍平为 *_unit/*_personal（照 schema V20261117_08
+ * DTO 嵌套 {unit, personal} 拍平为 *_unit/*_personal（照 schema V20261117_08
  * COMMENT，injury/maternity 仅 unit 个人不缴）；比率 0-1 小数（numeric(8,4)）；
  * 同城市同年度唯一（social-scheme.vue saveScheme「该城市该年度已有社保方案」同口径，服务层前置查重）。
  * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  *
- * <p>20261117-chenweihua B4-T4：入参双形状——冻结 DTO 嵌套键（pension/medical/unemployment/
+ * <p> B4-T4：入参双形状——冻结 DTO 嵌套键（pension/medical/unemployment/
  * injury/maternity/housingFund，social-scheme.vue toScheme L145-159 实际提交形状）经下方嵌套
  * 属性承接；拍平键（pensionUnit…，表单模型键 L61-70）经既有同名属性直落（别名兼容语义的落点：
  * 嵌套对象键无法用 @JsonAlias 别名到标量键，故双形状以「嵌套属性 + 拍平同名属性」并存承接）。

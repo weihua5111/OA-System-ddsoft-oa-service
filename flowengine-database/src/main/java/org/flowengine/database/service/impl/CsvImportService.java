@@ -26,7 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: CSV 流式导入（F7.2）。
+ * CSV 流式导入（F7.2）。
  *
  * <h2>三条硬约束</h2>
  * <ol>
@@ -39,7 +39,6 @@ import java.util.Map;
  *       那是最糟的情况：用户以为导完了，实际上少了一部分。</li>
  * </ol>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -60,7 +59,7 @@ public class CsvImportService {
     private static final int BATCH_SIZE = 500;
 
     /**
-     * 20261013-chenweihua: 导入结果。
+     * 导入结果。
      *
      * <p>{@code success + failed == totalRows} 是硬约束，
      * 由 {@link #importCsv} 断言。</p>
@@ -89,7 +88,7 @@ public class CsvImportService {
     }
 
     /**
-     * 20261013-chenweihua: CSV 导入（流式 + 逐行校验）。
+     * CSV 导入（流式 + 逐行校验）。
      *
      * @param file       上传的 CSV 文件
      * @param connectionId 目标连接
@@ -212,7 +211,7 @@ public class CsvImportService {
     }
 
     /**
-     * 20261013-chenweihua: CSV 行解析（支持带引号字段与字段内逗号）。
+     * CSV 行解析（支持带引号字段与字段内逗号）。
      *
      * <p>不能用 {@code line.split(",")}：字段里出现逗号（比如备注"a,b"）
      * 就会把一行拆成两列，数据错位写入<b>相邻的列</b>——
@@ -281,7 +280,7 @@ public class CsvImportService {
                 connection.getConnectionTimeout() != null ? connection.getConnectionTimeout() : 30000,
                 connection.getQueryTimeout() != null ? connection.getQueryTimeout() : 30000
         );
-        // 20261123-chenweihua：CSV 导入是外部库的批量写，绕过 MyBatis 插件链，故走受演示模式守卫的实例
+        // CSV 导入是外部库的批量写，绕过 MyBatis 插件链，故走受演示模式守卫的实例
         return org.flowengine.common.mybatis.demo.DemoModeJdbcTemplate.wrap(dataSource);
     }
 

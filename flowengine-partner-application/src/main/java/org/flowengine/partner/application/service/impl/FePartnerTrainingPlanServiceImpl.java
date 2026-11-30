@@ -29,7 +29,7 @@ import java.util.List;
 
 /**
  * 培训计划应用服务（契约 05 卷 §5.5 专项族 training）。
- * 20261116-chenweihua：只注入 Repository 端口（计划端口 + 报名端口 + 课程端口）。
+ * 只注入 Repository 端口（计划端口 + 报名端口 + 课程端口）。
  *
  * <p>创建守卫序逐字搬 demo checkPlan：伙伴→课程→负责人→目标日期（空/早于今天）→活跃计划重复，
  * 外壳「培训计划创建被拦截：」+ join「；」。缺省 planned/createdAt=今日/version=1，

@@ -11,8 +11,6 @@ import java.util.Objects;
  * 文章是社区模块的核心聚合根，包含文章的完整业务逻辑。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class Article {
 

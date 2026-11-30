@@ -39,8 +39,6 @@ import java.util.Map;
  * 会把字符串 id 强制转成 Number 导致末位漂移（例如 2065119089227857921 → 2065119089227858000）。
  * 服务端始终用 String 接，再用 {@link ModelIdResolver} 解析为 Long，避免精度丢失。</p>
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -56,7 +54,7 @@ public class FlowModelController {
     /**
      * 把前端传来的 id 解析成 fe_wf_model.id（Long）。
      *
-     * <p>20261015-A0-2 第 7 批：原先这里有一份与本类外 {@code ModelIdResolver} 重复的
+     * <p> 第 7 批：原先这里有一份与本类外 {@code ModelIdResolver} 重复的
      * 四分支解析实现（且两处兜底行为已漂移），现统一委托给 {@code ModelIdResolver}，
      * 消除同一语义的两套实现与随之而来的维护分叉。
      */
@@ -67,7 +65,7 @@ public class FlowModelController {
     // ==================== 图片字段语义 ====================
 
     /**
-     * 20261017-chenweihua：cover / preview / createImage 三个字段的契约是
+     * cover / preview / createImage 三个字段的契约是
      * <b>相对路径</b>（形如 {@code workflow/2026-07/xxx.png}），不是 sys_oss 主键。
      * 契约在 {@code WorkflowModelPO}、{@code ModelBusinessFields} 的字段注释和
      * 前端 {@code ProcessDefAddModal.toRelPath()} 三处一致声明。

@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * OA看板管理REST API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("feOaKanbanController")

@@ -13,8 +13,6 @@ import java.io.Serializable;
  * 迁移时不能简单全局替换 import。</p>
  *
  * @param <T> 数据类型
- * @author 陈伟华
- * @since JDK 25
  */
 public class R<T> implements Serializable {
 

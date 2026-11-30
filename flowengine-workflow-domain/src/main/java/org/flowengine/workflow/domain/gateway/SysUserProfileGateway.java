@@ -19,8 +19,6 @@ import java.util.Map;
  * <p><b>为什么用 record 而非实体</b>：本端口调用方只需要昵称、头像、部门三个标量，
  * 引入 {@code SysUser} 实体会把大量无关字段与 ORM 语义带进应用层。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface SysUserProfileGateway {
 
@@ -31,7 +29,7 @@ public interface SysUserProfileGateway {
      * @param avatar     头像字段原值（sys_user.avatar，通常是 ossId，也可能是直链 URL；
      *                   转 URL 由调用方结合 OSS 服务完成，本端口不做转换）
      * @param department 部门名（优先 sys_dept.dept_name —— sys_user.department_name 实测为空串）
-     * @param userName   登录名（sys_user.user_name）。20261015-P1-7b 补充：
+     * @param userName   登录名（sys_user.user_name）。 补充：
      *                   「申请人」这类列在昵称为空时需要回落显示登录名，缺了这一列
      *                   调用方只能退化成显示 userId 数字串
      * @param company    所属公司名（20261110 补充：部门树顶层节点名，即 sys_dept 祖先链第一个非 0 节点）

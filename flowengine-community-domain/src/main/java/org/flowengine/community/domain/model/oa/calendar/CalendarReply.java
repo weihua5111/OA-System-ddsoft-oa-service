@@ -3,14 +3,12 @@ package org.flowengine.community.domain.model.oa.calendar;
 import java.time.LocalDateTime;
 
 /**
- * 20261107-chenweihua-日程工作情况回复（详情页时间轴，类似评论）
+ * 日程工作情况回复（详情页时间轴，类似评论）
  *
  * <p>字段与前端 CalendarWorkComment 一一对应：内容、进行中/已完成状态、
  * 附件 JSON、被 @ 人员 JSON。附件与 @ 名单以 JSON 文本列存库（与 OKR 目标回复同口径），
  * 序列化/反序列化在基础设施层完成，领域模型只透传文本。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class CalendarReply {
 

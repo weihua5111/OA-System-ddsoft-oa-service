@@ -52,7 +52,6 @@ import java.util.Map;
 /**
  * 文件上传 服务层实现
  *
- * @author 陈伟华
  */
 @RequiredArgsConstructor
 @Service
@@ -203,7 +202,7 @@ public class SysOssServiceImpl implements ISysOssService, OssService {
     }
 
     /**
-     * 20260729-重构：上传 MultipartFile 到本地磁盘，并保存文件信息到数据库。
+     * 上传 MultipartFile 到本地磁盘，并保存文件信息到数据库。
      * 改动：
      *   1. 入参增加 module，让上游（FlowEngineFileController）按需指定模块（以前强制写 common）。
      *   2. 替换调用链：当 module 已写出文件时，不再二次调用 FlowEngineFileUploadUtils。

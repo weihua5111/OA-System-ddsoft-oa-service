@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 信号事件日志Mapper接口
  *
- * @author 陈伟华 Backup Implementation
- * @since JDK 25
  */
 @Mapper
 public interface SignalLogMapper extends BaseMapper<SignalLogPO> {

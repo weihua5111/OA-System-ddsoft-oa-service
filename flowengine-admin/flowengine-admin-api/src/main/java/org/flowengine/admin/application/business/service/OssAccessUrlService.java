@@ -5,7 +5,6 @@ import org.flowengine.admin.application.vo.OssAccessUrlVO;
 /**
  * 文件访问 URL 服务
  *
- * @author 陈伟华
  */
 public interface OssAccessUrlService {
 

@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  * <p>任务截止日写入负责人日程（source_type='collab_task' 幂等 upsert）；
  * 同步是旁路副作用，失败仅记日志不影响任务主流程。会议集成按用户指示维持暂缓。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class OaTaskCalendarSync {

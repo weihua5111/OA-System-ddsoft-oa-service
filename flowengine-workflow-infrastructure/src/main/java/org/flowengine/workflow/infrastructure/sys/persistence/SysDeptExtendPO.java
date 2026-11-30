@@ -9,7 +9,6 @@ import lombok.Data;
  *
  * <p>字段对应 sys_dept 表的 (dept_id, leader, deputy_leader, clerk)。
  *
- * @since 2026-08-06
  */
 @Data
 public class SysDeptExtendPO {

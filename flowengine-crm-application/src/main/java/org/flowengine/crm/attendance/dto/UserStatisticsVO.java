@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 用户考勤统计 VO
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "用户考勤统计")

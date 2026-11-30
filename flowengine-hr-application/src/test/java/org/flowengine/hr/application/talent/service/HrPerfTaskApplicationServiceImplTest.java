@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T3 修复轮 R1 Important-2 钉死——calibrated/confirmed 终态任务
+ * T3 修复轮 R1 Important-2 钉死——calibrated/confirmed 终态任务
  * 通用 update 全冻结（含同状态 remark/okrRef 分支）：终态是档案系数与调薪建议依据，
  * 前端无编辑入口，防绕过漂移。删掉 update 终态守卫本用例必红（同状态分支会放行 remark）。
  */
@@ -92,7 +92,7 @@ class HrPerfTaskApplicationServiceImplTest {
 
     @Test
     void update_cmd无revision_回退先读值更新成功() {
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
+        // B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
         when(perfTaskRepository.selectById(TASK)).thenReturn(task("pending"));
         when(perfTaskRepository.updateById(any())).thenReturn(1);
         HrPerfTaskCmd cmd = new HrPerfTaskCmd();

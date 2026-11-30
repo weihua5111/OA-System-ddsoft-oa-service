@@ -12,7 +12,7 @@ import java.time.LocalTime;
 
 /**
  * 时段规则（排班模板）。
- * 20261007-chenweihua：对应 fe_rsv_slot_rule，是「规则」而非「时段」本身——
+ * 对应 fe_rsv_slot_rule，是「规则」而非「时段」本身——
  * 它描述"每周一三五 9:00-12:00 每 30 分钟一档，每档 1 个名额"这样的模板，
  * 由时段生成任务据此把具体时段铺进 fe_rsv_slot 库存表。
  *

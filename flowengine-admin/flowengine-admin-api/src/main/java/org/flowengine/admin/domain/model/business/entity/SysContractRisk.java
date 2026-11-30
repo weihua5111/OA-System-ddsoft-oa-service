@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 /**
  * 合同风险预警实体
  *
- * <p>20261106-chenweihua 字段与方案 §5 WP02 表列逐一对应，靠 MyBatis-Plus 驼峰自动映射直出
+ * <p> 字段与方案 §5 WP02 表列逐一对应，靠 MyBatis-Plus 驼峰自动映射直出
  * JSON，不写 VO（同 {@link SysContractInvoice} 头注）：categoryName/levelName/statusName
  * 码值中文名不建列（规范铁律 5），由 {@code SysContractRiskAppService} 现算返回。</p>
  *

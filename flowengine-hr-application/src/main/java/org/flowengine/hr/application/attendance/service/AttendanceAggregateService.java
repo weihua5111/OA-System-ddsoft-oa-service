@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 /**
  * 考勤聚合服务（B1-T5，前端 attendance-effects.ts recalcDaily/refreshMonthly 同语义）。
- * 20261117-chenweihua：日汇总是派生投影（打卡+生效单据→judgePunch/leaveHours），upsert by (userId,workDate)
+ * 日汇总是派生投影（打卡+生效单据→judgePunch/leaveHours），upsert by (userId,workDate)
  * 保留行 id；月报以日汇总为唯一输入（aggregateDaily），overtimeHours 从已生效加班单据按 payHours 回填；
  * 已锁定月报拒绝刷新/重算（TC-ATT-09，锁定计数冻结为 P2 薪酬输入）。派生投影不写变更台账（留痕在源头）。
  */

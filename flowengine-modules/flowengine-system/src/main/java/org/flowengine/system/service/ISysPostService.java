@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 岗位信息 服务层
  *
- * @author 陈伟华
  */
 public interface ISysPostService {
 

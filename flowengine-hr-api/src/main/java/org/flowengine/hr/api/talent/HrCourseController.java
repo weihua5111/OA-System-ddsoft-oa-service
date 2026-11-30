@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 培训课程接口（B3 招聘绩效培训域资源 course）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:trn:* 2 码，T1 登记 menu_id 12446-12447）：
+ * 映射依据——码值真源前端 perms.ts（hr:trn:* 2 码，T1 登记 menu_id 12446-12447）：
  * 读 hr:trn:view / 写 hr:trn:edit（course.vue 页面级 TRN_VIEW 守卫+写入口 TRN_EDIT，
  * 演示态收窄 hrAdmin 属前端展示门，后台态按码走后端限权）。
  * 出参实体透传（JsonBlock 桥接实体已标注；契约无 createBy/createTime，Minor-4 不涉及本资源）。

@@ -10,13 +10,11 @@ import java.util.List;
  *
  * <p>复用既有审计表 {@code collab_task_log}，提供查询/导出与统一写入口，禁止删除（审计留痕）。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskLogService {
 
     /**
-     * 20261120-chenweihua 统一操作日志写入口：各任务服务在操作成功后调用，
+     * 统一操作日志写入口：各任务服务在操作成功后调用，
      * 与 OaTaskServiceImpl 既有 writeLog 同口径（字段/时间语义一致），审计只增不删。
      *
      * @param taskId       任务ID

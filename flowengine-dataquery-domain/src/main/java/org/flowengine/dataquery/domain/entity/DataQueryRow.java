@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * 表格行数据（表 fe_data_query_data）。
  *
- * <p>20261116-chenweihua：vals 用「列下标字符串 → 单元格文本」，
+ * <p>：vals 用「列下标字符串 → 单元格文本」，
  * 而不是「列名 → 值」—— 表头允许重名，按名称存会互相覆盖。
  */
 @Data

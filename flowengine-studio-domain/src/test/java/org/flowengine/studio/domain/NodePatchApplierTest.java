@@ -22,9 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   ④ 非 nodes 顶层字段（comments/view/background）原样保留；
  *   ⑤ 坏数据拒绝：content 非对象 / upserts 缺 id 都抛 IllegalArgumentException。
  *
- * 20261006-chenweihua
  *
- * 20261009-chenweihua：补@Tag("local")。
+ * 补@Tag("local")。
  * 本仓库 surefire 用 <groups>${profiles.active}</groups> 做分组过滤，匹配不到任何 @Tag
  * 就默认跑 0 个用例 —— 之前这个类没有 @Tag，mvn test 与 -Plocal test 都是
  * 「Tests run: 0、BUILD SUCCESS」，看着绿其实一次都没跑过（本轮改签名后才发现）。
@@ -42,7 +41,7 @@ class NodePatchApplierTest {
     /**
      * 轻量负载：仅含 id 与几何，够测合入即可。
      *
-     * 20261009-chenweihua：返回 JSON 字符串而非 JsonNode —— apply 的入参已从
+     * 返回 JSON 字符串而非 JsonNode —— apply 的入参已从
      * Jackson 节点改成字符串（跨 Jackson 大版本，见 NodePatchApplier 类注释）。
      * 断言侧仍用 Jackson 2 读回结果，那部分是纯校验，不受影响。
      */
@@ -67,7 +66,7 @@ class NodePatchApplierTest {
                 Set.of());
         JsonNode root = MAPPER.readTree(out);
         assertEquals(3, root.get("nodes").size());
-        // 追加在末尾：原 [a,c] + b ⇒ [a,c,b]。20261006-chenweihua
+        // 追加在末尾：原 [a,c] + b ⇒ [a,c,b]。
         assertEquals("b", root.get("nodes").get(2).get("id").asText());
         assertEquals(300, root.get("nodes").get(2).get("left").asInt());
     }

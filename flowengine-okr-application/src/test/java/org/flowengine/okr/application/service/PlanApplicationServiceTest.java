@@ -643,7 +643,7 @@ class PlanApplicationServiceTest {
 
     /**
      * 任务关联内存桩。
-     * 20261110-chenweihua：原来只实现读，因为本类不断言关联写入（那是 decompose 自己的命题）；
+     * 原来只实现读，因为本类不断言关联写入（那是 decompose 自己的命题）；
      * KR 级联清理（{@code removeByKr}）要断言「逐行解绑」，故补上 deleteById 的记账。
      */
     private static final class Links implements FeOkrTaskLinkRepository {

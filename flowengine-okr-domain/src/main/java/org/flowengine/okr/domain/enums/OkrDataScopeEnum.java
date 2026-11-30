@@ -3,7 +3,7 @@ package org.flowengine.okr.domain.enums;
 /**
  * OKR 数据权限范围（方案 §4 M10「自建 sys_dept 数据权限」）。
  *
- * <p>20261010-chenweihua：与 reservation 域的 DataScopeEnum 同构但<b>刻意不共用</b>。
+ * <p>：与 reservation 域的 DataScopeEnum 同构但<b>刻意不共用</b>。
  * 抽到 common 会让两个业务域的数据权限口径被强行绑定——reservation 要加一种
  * 「仅本服务相关」的模式时，OKR 会被迫理解一个与它无关的概念。
  * 各域自持枚举、按同一套语义实现，是更松的耦合。
@@ -19,7 +19,7 @@ public enum OkrDataScopeEnum {
     /**
      * 本部门及全部下级可见。
      *
-     * <p>20261010-chenweihua：这是<b>默认档位，也是解析失败时的兜底档位</b>。
+     * <p>：这是<b>默认档位，也是解析失败时的兜底档位</b>。
      * 为什么兜底选它而不是选更严的「仅本人」：OKR 的可见性语义天然是团队级的——
      * 一个部门的月度目标如果只有负责人自己看得到，这个功能就没有存在意义了，
      * 而目标墙上写着「团队目标」却点不进去会让人觉得系统坏了。

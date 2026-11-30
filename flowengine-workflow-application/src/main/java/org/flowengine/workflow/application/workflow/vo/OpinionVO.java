@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 审批意见VO - 用于Controller层返回
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class OpinionVO {
@@ -31,7 +29,7 @@ public class OpinionVO {
     private Integer delFlag;
     private String attachmentUrl;
     /**
-     * 20260720-新增：意见附件 JSON 数组字符串。
+     * 意见附件 JSON 数组字符串。
      * 与 OpinionPO.attachments 对齐，前端可直接解析展示附件列表。
      */
     private String attachments;

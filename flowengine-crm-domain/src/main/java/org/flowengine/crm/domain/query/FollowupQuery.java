@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 跟进记录列表查询条件。
- * 20261026-chenweihua：筛选项取自契约 §4.2（bizType/bizId/followType/creatorId/dateStart/dateEnd）。
+ * 筛选项取自契约 §4.2（bizType/bizId/followType/creatorId/dateStart/dateEnd）。
  *
  * <p><b>没有 ownerId</b>：跟进记录是「谁做的跟进」，归属字段是 creator_id 而非 owner_id，
  * 套用其他实体的固定 ownerId 会让人以为可以按负责人筛跟进，实际库里没有这一列。

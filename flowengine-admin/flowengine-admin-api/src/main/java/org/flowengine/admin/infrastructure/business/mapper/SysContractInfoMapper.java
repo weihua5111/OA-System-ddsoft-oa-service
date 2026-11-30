@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 合同信息Mapper
  *
- * <p>20261104-chenweihua：原有的三条裸 SQL 均写成 del_flag = 0，而该列是 varchar(2)，
+ * <p>：原有的三条裸 SQL 均写成 del_flag = 0，而该列是 varchar(2)，
  * PostgreSQL 下 varchar 与 integer 比较直接报错，且 SELECT * 违反规范；
  * 条件查询改由仓储层用 LambdaQueryWrapper 方法引用拼装，故此处只保留 BaseMapper。</p>
  *

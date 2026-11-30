@@ -21,7 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261113-chenweihua：协同控制面安全回归线。
+ * 协同控制面安全回归线。
  * 授权（读闸门/读写角色）、票据（scope/失效）、relay 密钥、room 白名单、快照上限，
  * 任何一条放宽都等于越权，故逐条断言。
  */

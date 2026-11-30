@@ -13,8 +13,6 @@ import java.util.Optional;
  * 逻辑删除过滤（{@code del_flag = 0}）、排序（{@code ORDER BY create_time DESC}）、
  * 软删的 {@code CURRENT_TIMESTAMP} 取值完全由 infrastructure 侧决定，端口不再重复表达。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface FormMacroRepository {
 

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 统一审批状态（契约 05 卷 §5.9 专项族 workflow，字典 approval_status）。
- * 20261116-chenweihua：真源 demo/workflow.ts ApprovalStatus / approvalStatusLabel / isOpenTask。
+ * 真源 demo/workflow.ts ApprovalStatus / approvalStatusLabel / isOpenTask。
  * pending 待提交 / in_progress 审批中 为待办（isOpen）；approved/rejected/delegated/withdrawn 为已处理。
  */
 @Getter

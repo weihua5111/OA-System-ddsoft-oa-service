@@ -27,7 +27,6 @@ import static org.flowengine.common.websocket.constant.WebSocketConstants.LOGIN_
 /**
  * WebSocket握手请求的拦截器
  *
- * @author zendwang
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -90,7 +89,7 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
                     null);
             }
 
-            // 20250515-陈伟华-新增：连接限流检查
+            // 连接限流检查
             String clientIp = getClientIp(request);
             if (!WebSocketConnectionLimiter.allowConnection(loginUser.getUserId(), clientIp)) {
                 log.warn("WebSocket 连接被限流拒绝: userId={}, ip={}", loginUser.getUserId(), clientIp);
@@ -117,7 +116,7 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
 
     /**
      * 获取客户端真实 IP
-     * 20250515-陈伟华-新增：支持代理场景
+     * 新增：支持代理场景
      */
     private String getClientIp(ServerHttpRequest request) {
         if (request instanceof ServletServerHttpRequest servletRequest) {

@@ -21,7 +21,7 @@ import java.util.Collection;
 /**
  * 多租户 Redis 缓存管理器
  *
- * <p>20261009-chenweihua：替代 TenantSpringCacheManager（原 ConcurrentMapCacheManager 实现），
+ * <p>：替代 TenantSpringCacheManager（原 ConcurrentMapCacheManager 实现），
  * 将全局 Spring Cache 默认管理器迁移至 Redis，保留多租户 key 前缀隔离。
  *
  * <p>核心设计：
@@ -34,7 +34,6 @@ import java.util.Collection;
  *   <li>transactionAware：事务提交后才执行缓存删除，避免事务回滚后缓存已空</li>
  * </ul>
  *
- * @author 陈伟华
  */
 @Slf4j
 public class TenantRedisCacheManager implements CacheManager {
@@ -89,12 +88,10 @@ public class TenantRedisCacheManager implements CacheManager {
         }
         String tenantId = TenantHelper.getTenantId();
         if (StringUtils.isBlank(tenantId)) {
-            // 20260908-陈伟华-租户ID为空时记录详细信息
             log.error("无法获取有效的租户id -> Null, cacheName={}, loginStatus={}, loginId={}",
                     name,
                     LoginHelper.isLogin(),
                     LoginHelper.isLogin() ? StpUtil.getLoginIdAsString() : "未登录");
-            // 20260908-陈伟华-租户ID为空时抛出异常，确保问题被暴露，必须正确设置租户ID
             throw new IllegalStateException("无法获取有效的租户ID，缓存名称: " + name + "，登录状态: " + LoginHelper.isLogin());
         }
         if (StringUtils.startsWith(name, tenantId)) {

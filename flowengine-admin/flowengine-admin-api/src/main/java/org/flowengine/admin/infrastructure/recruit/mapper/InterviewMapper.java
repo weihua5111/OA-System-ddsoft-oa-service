@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 面试安排Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface InterviewMapper extends BaseMapper<InterviewEntity> {

@@ -46,7 +46,7 @@ public class WorkflowStampService {
     private final TaskSupportService taskSupportService;
 
     /**
-     * 20261019-安全加固（SEC-02-02）：当前登录用户 ID，<b>只来自登录态</b>。
+     * 02-02）：当前登录用户 ID，<b>只来自登录态</b>。
      *
      * <p>取不到时直接抛错（fail-closed），不做任何降级放行。
      */
@@ -64,7 +64,7 @@ public class WorkflowStampService {
     }
 
     /**
-     * 20261019-安全加固（SEC-02-02）：断言印章属于当前登录人。
+     * 02-02）：断言印章属于当前登录人。
      *
      * <p><b>为什么必须以登录态为准、而不是控制器传进来的 userId</b>：
      * 原实现里 {@code deleteStamp}/{@code setDefaultStamp} 这类确实做了归属比对，
@@ -82,7 +82,7 @@ public class WorkflowStampService {
     }
 
     /**
-     * 20261019-安全加固（SEC-02-02）：按 id 取印章并校验归属，取不到直接抛错。
+     * 02-02）：按 id 取印章并校验归属，取不到直接抛错。
      */
     private WorkflowStamp requireOwnedStamp(Long stampId, String action) {
         WorkflowStamp stamp = stampRepository.selectById(stampId);
@@ -106,7 +106,7 @@ public class WorkflowStampService {
      * 新增不产生失效，改删按主键精确失效；setDefault 会连带清除该用户其他印章的默认标记
      * （受影响键集合未知），保留整命名空间失效。
      *
-     * <p>20261019-安全加固（SEC-02-02）：本类原先在 {@code getById} 上有
+     * <p>：本类原先在 {@code getById} 上有
      * {@code @Cacheable(key = "'id:' + #stampId")}，该缓存<b>已移除</b>——
      * 缓存键只含资源 id、不含调用者身份，命中时方法体不执行，写在方法体内的归属校验
      * 会被整体跳过。移除后本类只保留 {@code @CacheEvict}，用于让 v2 侧
@@ -115,7 +115,7 @@ public class WorkflowStampService {
     private static final String CACHE_NAME = "workflow:stamp";
 
     /**
-     * 20261019-安全加固（SEC-02-02）：忽略入参 userId，一律取登录态。
+     * 02-02）：忽略入参 userId，一律取登录态。
      *
      * <p>原实现直接 {@code selectByUserId(userId)}，userId 来自请求参数
      * ⇒ 任意登录用户可传他人 id 列出他人全部印章。
@@ -128,7 +128,7 @@ public class WorkflowStampService {
     }
 
     /**
-     * 20261019-安全加固（SEC-02-02）：补归属校验，并<b>移除 {@code @Cacheable}</b>。
+     * 02-02）：补归属校验，并<b>移除 {@code @Cacheable}</b>。
      *
      * <p><b>为什么必须去掉缓存</b>：原缓存键是 {@code 'id:' + #stampId}，只按资源 id 命中。
      * 一旦命中，Spring <b>直接返回缓存值、方法体根本不执行</b> ——
@@ -153,7 +153,7 @@ public class WorkflowStampService {
      * 开发时间：2026-10-05
      * 作者：chenweihua
      *
-     * <p>20261019-安全加固（SEC-02-02）：userId 一律取登录态，忽略入参。
+     * <p>：userId 一律取登录态，忽略入参。
      * 原实现把请求参数直接写进 {@code stamp.setUserId(userId)}，
      * 任意登录用户可冒名在他人名下创建印章（并可配合 {@code isDefault} 影响他人默认章）。
      */
@@ -162,7 +162,7 @@ public class WorkflowStampService {
         log.info("Register stamp: stampName={}, stampType={}, operator={} (入参 userId={} 已忽略), href={}",
                 stampName, stampType, current, userId, fileHref);
 
-        // 20261123-chenweihua：印章图片字节由统一入口 /admin/file_upload/direct 写盘，
+        // 印章图片字节由统一入口 /admin/file_upload/direct 写盘，
         // 本方法只校验 fileHref 归属（workflow 模块、后缀为图片）并登记到 workflow_stamp。
         String stampPath = FileStorageUtils.requireValidHref(fileHref, FileStorageUtils.MODULE_WORKFLOW);
         String suffix = FileSecurityValidator.extractSuffix(stampPath);
@@ -196,7 +196,7 @@ public class WorkflowStampService {
     /**
      * Update stamp
      *
-     * <p>20261019-安全加固（SEC-02-02）：补归属校验。原实现按 dto.getId() 取到就改，
+     * <p>：补归属校验。原实现按 dto.getId() 取到就改，
      * 任意登录用户可改他人印章的名称/类型/尺寸。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -217,7 +217,7 @@ public class WorkflowStampService {
     /**
      * Delete stamp
      *
-     * <p>20261019-安全加固（SEC-02-02）：补归属校验。原实现<b>完全没有归属比对</b>，
+     * <p>：补归属校验。原实现<b>完全没有归属比对</b>，
      * 任意登录用户持 {@code workflow:stamp:edit} 即可删除他人印章，
      * 且 {@code FileUtil.del} 会把对方印章图片一并从磁盘删掉。
      */
@@ -238,7 +238,7 @@ public class WorkflowStampService {
     /**
      * Set default stamp
      *
-     * <p>20261019-安全加固（SEC-02-02）：补归属校验。原实现无归属比对，
+     * <p>：补归属校验。原实现无归属比对，
      * 且 {@code clearDefaultByUserId(stamp.getUserId())} 会连带清掉
      * <b>印章所有者</b>的其他默认标记 ⇒ 可远程把他人默认章清空。
      */
@@ -256,7 +256,7 @@ public class WorkflowStampService {
     /**
      * Use stamp
      *
-     * <p>20261019-安全加固（SEC-02-02）：两处收敛到登录态。
+     * <p>：两处收敛到登录态。
      * <ol>
      *   <li>用印的印章必须属于当前登录人（原实现完全不查印章归属，
      *       可拿他人印章盖在自己的流程上）；</li>
@@ -283,7 +283,7 @@ public class WorkflowStampService {
 
         usage = usageRepository.insert(usage);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     dto.getInstId(), dto.getStepId(), null,

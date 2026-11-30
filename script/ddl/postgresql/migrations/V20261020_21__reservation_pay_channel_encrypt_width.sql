@@ -1,5 +1,5 @@
 -- P2-26 支付渠道敏感字段加密所需的列宽修正
--- 20261007-chenweihua：加密方案落地的前置条件，不是可选项。
+-- 加密方案落地的前置条件，不是可选项。
 --
 -- 为什么必须改：fe_rsv_pay_channel 原来按明文长度给的列宽，装不下密文。
 -- AesStringTypeHandler 输出 base64(iv || ciphertext || tag)，

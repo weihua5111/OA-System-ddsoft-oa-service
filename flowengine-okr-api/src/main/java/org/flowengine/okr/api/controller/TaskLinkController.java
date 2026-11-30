@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 任务关联接口（方案 §4 M9）。
- * 20261010-chenweihua：<b>本控制器刻意不提供「把任务完成度同步到 KR 进度」的端点</b>。
+ * <b>本控制器刻意不提供「把任务完成度同步到 KR 进度」的端点</b>。
  * 任务完成情况只以信号形式返回（/signal），是否更新 KR 由人经打卡决定。
  */
 @Slf4j
@@ -40,7 +40,7 @@ public class TaskLinkController {
 
     /**
      * 关联任务完成情况信号：{关联任务总数, 已完成数}。
-     * 20261010-chenweihua：命名与语义都刻意避开「进度」二字——
+     * 命名与语义都刻意避开「进度」二字——
      * 一旦叫 progress，就会有人把它填进 KR 的 progress 字段，红线失守。
      */
     @SaCheckPermission("okr:link:list")
@@ -51,7 +51,7 @@ public class TaskLinkController {
 
     /**
      * 防误判联动提示（M11）。
-     * 20261010-chenweihua：文案由后端生成，前端不得自行拼接——
+     * 文案由后端生成，前端不得自行拼接——
      * 否则「什么算完成」「何时该催打卡」这两条红线口径会在各页面各写一遍。
      * 本端点<b>只读</b>，不会改 KR 的任何字段，也没有「同步进度」这类兄弟端点。
      */
@@ -100,10 +100,10 @@ public class TaskLinkController {
 
     /**
      * 一键拆解：把 KR 拆成若干任务，建在任务域并自动挂回本 KR（M11）。
-     * 20261010-chenweihua：这是 OKR 侧唯一向任务域写入的端点，因此单独用 :link 权限
+     * 这是 OKR 侧唯一向任务域写入的端点，因此单独用 :link 权限
      * （不是 :list）——能看不能建的角色不应拿到它。
      *
-     * <p>20261110-chenweihua：planId 可选——给了就把任务建在该计划下（关联行写 plan_id），
+     * <p>：planId 可选——给了就把任务建在该计划下（关联行写 plan_id），
      * 不传即老口径「任务只挂 KR」，历史页面与定时任务一行都不用改；
      * 给了但不属于本 KR 时由服务层拒绝，否则任务会落到另一棵计划树的分支里。
      */
@@ -117,7 +117,7 @@ public class TaskLinkController {
 
     /**
      * 挂载任务并校验周期一致性（M11「周期任务」）。
-     * 20261010-chenweihua：taskCycleId 允许不传——任务域不保证每个任务都有周期，
+     * taskCycleId 允许不传——任务域不保证每个任务都有周期，
      * 缺失放行、不一致才拒绝。
      */
     @SaCheckPermission("okr:link:link")

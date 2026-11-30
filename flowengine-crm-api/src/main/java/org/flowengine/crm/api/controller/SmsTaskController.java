@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 短信群发接口。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
  */
 @Slf4j
 @RestController("crmSmsTaskController")
@@ -108,7 +108,7 @@ public class SmsTaskController {
     /**
      * 发送短信群发（待发送 → 已发送）。
      *
-     * <p>20261102-chenweihua：落库模拟，未接真实通道（BP-06 才对接通道）。
+     * <p>：落库模拟，未接真实通道（BP-06 才对接通道）。
      */
     @SaCheckPermission("crm:sms-task:send")
     @PostMapping("/{id}/send")

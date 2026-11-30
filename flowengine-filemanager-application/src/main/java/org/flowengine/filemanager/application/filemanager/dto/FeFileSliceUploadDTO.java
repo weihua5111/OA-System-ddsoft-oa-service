@@ -8,9 +8,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20260330-文件管理-分片上传 DTO
+ * 分片上传 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "分片上传")
 public record FeFileSliceUploadDTO(

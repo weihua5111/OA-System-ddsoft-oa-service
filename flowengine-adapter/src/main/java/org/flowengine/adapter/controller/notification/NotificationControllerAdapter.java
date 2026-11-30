@@ -23,8 +23,6 @@ import org.springframework.web.bind.annotation.*;
  * - 作为 HTTP 输入适配器，将 HTTP 请求转换为应用服务调用
  * - 只负责参数接收、校验、调用、返回，不含业务逻辑
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @RestController

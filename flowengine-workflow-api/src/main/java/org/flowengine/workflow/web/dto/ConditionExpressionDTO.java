@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 条件表达式DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(name = "ConditionExpressionDTO", description = "条件表达式DTO")

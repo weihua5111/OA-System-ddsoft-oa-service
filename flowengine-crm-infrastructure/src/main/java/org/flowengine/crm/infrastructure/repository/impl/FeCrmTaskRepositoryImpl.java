@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 /**
  * CRM 任务仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
+ * 显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
  * 因为 @TableLogic 会让「查已删除数据」这类运维查询无处安放，而删任务后确实需要查。
  */
 @RequiredArgsConstructor
@@ -122,7 +122,7 @@ public class FeCrmTaskRepositoryImpl implements FeCrmTaskRepository {
 
     /**
      * 组装查询条件。
-     * 20261026-chenweihua：所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
+     * 所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
      * 日期区间落在 deadline 上 —— 办公域看任务关心的是「这段时间内到期的事」。
      */
     private LambdaQueryWrapper<FeCrmTaskPO> buildWrapper(TaskQuery query) {

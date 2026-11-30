@@ -15,7 +15,6 @@ import java.util.List;
  * 通讯录整体配置控制器（默认级别 + 三类人员范围）
  * 路径：/system/addressSetting
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

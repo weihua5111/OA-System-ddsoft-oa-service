@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 编制调整留痕仓储实现。
- * 20261117-chenweihua：显式 del_flag 条件（不加 @TableLogic）。<b>只写不改</b>：不提供 update/deleteByIds。
+ * 显式 del_flag 条件（不加 @TableLogic）。<b>只写不改</b>：不提供 update/deleteByIds。
  */
 @RequiredArgsConstructor
 @Repository

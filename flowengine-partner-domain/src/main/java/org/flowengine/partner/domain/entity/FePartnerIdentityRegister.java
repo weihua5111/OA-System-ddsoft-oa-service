@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门户注册申请（契约 05 卷 §5.6 专项族 identity，表 fe_partner_identity_register）。
- * 20261116-chenweihua：注册前主体数据（无 partnerId / 无 qualified 闸），不补业务种子。
+ * 注册前主体数据（无 partnerId / 无 qualified 闸），不补业务种子。
  *
  * <p>纯 POJO；对外字段以附录 A.100.15 为准
  * （id/role/partySnapshot/attachments/status/conclusion/rejectReason/fixHistory/submittedAt/decidedAt/decidedBy/admissionId）。

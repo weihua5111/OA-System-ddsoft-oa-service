@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 库存报表（契约 03 卷通用资源 stockReport / 附录 A.40，真源 demo/business.ts StockReport）。
- * 20261116-chenweihua：health 为数值型健康度（非枚举，不建字典）。owner 档独立归属。
+ * health 为数值型健康度（非枚举，不建字典）。owner 档独立归属。
  */
 @Data
 @Accessors(chain = true)

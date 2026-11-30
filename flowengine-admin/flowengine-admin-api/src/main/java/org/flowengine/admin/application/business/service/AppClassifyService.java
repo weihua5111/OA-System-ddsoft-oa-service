@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 应用分类服务接口
  *
- * @author 陈伟华
  */
 public interface AppClassifyService {
 

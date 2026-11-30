@@ -26,7 +26,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 投标保证金应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
+ * 投标保证金应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。：只注入 Repository 端口 + 审计支撑。
  * 缴纳校验序：报名→项目→金额>0→上限（估算价×2%+容差）→保证金记录存在；退还仅已核验，利息 4 位。
  */
 @Slf4j

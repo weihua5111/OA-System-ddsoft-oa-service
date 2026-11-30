@@ -10,8 +10,6 @@ import java.io.Serializable;
 /**
  * 打卡请求DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "打卡请求DTO")

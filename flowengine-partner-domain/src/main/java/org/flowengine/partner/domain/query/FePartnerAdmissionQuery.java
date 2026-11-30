@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 伙伴准入申请列表查询条件（契约 01 卷资源 admission，owner 档）。
- * 20261115-chenweihua：scope=mine|dept|all 经父伙伴归属收敛；
+ * scope=mine|dept|all 经父伙伴归属收敛；
  * partnerId 为空的孤儿申请仅超管 all 可见（非超管列表按 partner_id IN 收敛自然排除）。
  */
 @Data

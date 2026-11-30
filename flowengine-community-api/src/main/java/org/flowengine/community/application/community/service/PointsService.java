@@ -116,7 +116,7 @@ public class PointsService {
     /**
      * 关闭/超时/删除问题 → 退还冻结积分（frozen → available，total 不变）。
      *
-     * <p>20261127-chenweihua：退还必须用 settleFrozen；此前误用 debitFromFrozen（frozen 与 total 同减）
+     * <p>：退还必须用 settleFrozen；此前误用 debitFromFrozen（frozen 与 total 同减）
      * 会把冻结积分销毁而可用余额不回升，E2E 实测 total 随退还下降 20 积分。
      * 影响 0 行即 frozen 不足，返回 false 由调用方决定回滚。
      */
@@ -137,7 +137,6 @@ public class PointsService {
      *  1. 确保账户存在
      *  2. total + amount, available + amount
      *  3. 写 bizType 流水（正 delta）
-     * 20261126-chenweihua
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean grantReward(Long userId, String userName, String bizType, Long refId, int amount, String remark) {
@@ -155,7 +154,6 @@ public class PointsService {
      *  1. 确保账户存在
      *  2. total - amount, available - amount（可为负，设计书 §4.4 已确认）
      *  3. 写 QA_REVOKE 流水（负 delta）
-     * 20261126-chenweihua
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean revokeSettle(Long userId, String userName, Long refId, int amount, String remark) {
@@ -224,7 +222,7 @@ public class PointsService {
             case "ANSWER_REWARD"  -> "回答奖励";
             case "DAILY_SIGN"     -> "每日签到";
             case "ADMIN_ADJUST"   -> "管理员调整";
-            // 问答重构积分口径 20261126-chenweihua
+            // 问答重构积分口径
             case "QA_ASK"         -> "发布提问";
             case "QA_ANSWER"      -> "发布回答";
             case "QA_ACCEPTED"    -> "回答被采纳";

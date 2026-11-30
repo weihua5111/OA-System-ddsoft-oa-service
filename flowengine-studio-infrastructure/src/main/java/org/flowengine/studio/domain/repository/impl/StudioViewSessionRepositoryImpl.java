@@ -42,7 +42,7 @@ public class StudioViewSessionRepositoryImpl implements StudioViewSessionReposit
     @Override
     public int upsert(StudioViewSession entity) {
         if (entity.getUserId() == null || entity.getProjectId() == null || entity.getPageId() == null) {
-            // 20261001-chenweihua: 三维定位任一缺失即无法落库，显式告警而非静默吞掉，
+            // 三维定位任一缺失即无法落库，显式告警而非静默吞掉，
             // 便于定位「视口没保存」的调用方问题（正常路径由 Service 层校验拦截，此为双保险）
             log.warn("[StudioViewSession] upsert 跳过：user/project/page 不完整 user={}, project={}, page={}",
                     entity.getUserId(), entity.getProjectId(), entity.getPageId());
@@ -54,12 +54,12 @@ public class StudioViewSessionRepositoryImpl implements StudioViewSessionReposit
         }
         entity.setDelFlag(NOT_DELETED);
         entity.setUpdateTime(LocalDateTime.now());
-        // 20260930-chenweihua: ON CONFLICT 原子 upsert，消除「先 update 失败再 insert」的并发竞态
+        // ON CONFLICT 原子 upsert，消除「先 update 失败再 insert」的并发竞态
         return studioViewSessionMapper.upsert(entity);
     }
 
     /**
-     * 20261002-chenweihua: 删项目级联清视口。与其余子表一致走 del_flag 逻辑删除，
+     * 删项目级联清视口。与其余子表一致走 del_flag 逻辑删除，
      * 不做物理删 —— 误删项目时还能靠回滚脚本把视口捞回来。
      */
     @Override

@@ -9,9 +9,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260723-表单物理表字段元数据
  * 记录物理表里每一列的来源（前端字段、组件类型、PG 类型）
- * @author 陈伟华
  */
 @Data
 @TableName("fe_frm_field_meta")
@@ -55,7 +53,7 @@ public class FrmFieldMetaPO {
     private String widgetType;
 
     /**
-     * 20261013-chenweihua: 字段生命周期
+     * 字段生命周期
      *
      * <p>ACTIVE=生效中；RETIRED=设计器已删该组件但物理列保留（历史数据仍在）；
      * DISABLED=人工停用，不参与展示与校验。</p>

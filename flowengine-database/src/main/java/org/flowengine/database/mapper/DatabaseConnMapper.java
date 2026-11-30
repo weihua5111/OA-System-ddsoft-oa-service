@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 数据库连接Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface DatabaseConnMapper extends BaseMapper<DatabaseConnection> {

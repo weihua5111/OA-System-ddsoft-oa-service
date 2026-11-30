@@ -6,7 +6,6 @@ import org.flowengine.admin.web.personnel.dto.ImportResultDTO;
 /**
  * 人员导入导出服务接口
  *
- * @author 陈伟华
  */
 public interface PersonnelImportExportService {
 

@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 部门数据权限只读端口。
- * 20261009-audit：原先应用层直接依赖 infrastructure 的 {@code OrderDataScopeSupport}
+ * 原先应用层直接依赖 infrastructure 的 {@code OrderDataScopeSupport}
  * 来查部门，破坏了「application 不得依赖 infrastructure」的分层约束（规范 §5.4）。
  * 部门信息是预约域的只读外部主数据，按领域端口建模后，应用层只认这个接口，
  * 具体怎么查（MyBatis、缓存、RPC）由基础设施实现决定。

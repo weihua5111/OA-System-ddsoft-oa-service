@@ -73,7 +73,7 @@ public class PlanController {
     /**
      * 新建单条计划（body 里的 {@code krId} 必填、{@code tasks} 至少一条）。
      *
-     * <p>20261110-chenweihua：与 {@code /okr/keyResult/createWithPlan} 同一条服务链路，
+     * <p>：与 {@code /okr/keyResult/createWithPlan} 同一条服务链路，
      * 因此同样受「每个计划要有具体的支撑任务」约束——计划建出来却没有任务，
      * 树上就是一个点不开的空分支，产品规则明确不允许这种状态存在。
      * 后续给已有计划补任务走 {@code POST /okr/link/decompose?planId=}。

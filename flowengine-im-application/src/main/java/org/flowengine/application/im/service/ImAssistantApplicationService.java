@@ -9,7 +9,6 @@ import java.util.Map;
  * 小助手应用服务接口（DDD Application 层）
  * 封装小助手相关业务逻辑：获取助手列表、配置、接待人等
  *
- * @author 陈伟华
  */
 public interface ImAssistantApplicationService {
 

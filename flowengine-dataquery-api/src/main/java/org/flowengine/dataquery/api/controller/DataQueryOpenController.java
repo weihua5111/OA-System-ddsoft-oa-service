@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 公开查询页接口（免登录）。
  *
- * <p>20261116-chenweihua：类级 @SaIgnore + 逐方法 @SaIgnore（规范 §9 要求两处口径一致，
+ * <p>：类级 @SaIgnore + 逐方法 @SaIgnore（规范 §9 要求两处口径一致，
  * 只写类级会被后续「按方法鉴权」的改造悄悄打开缺口）。已登记 docs/WhitelistEndpoints.md。
  *
  * <p>返回值一律 R，业务状态用 code 表达（1001 次数用完 / 1002 已过期 / 1003 已停用 /

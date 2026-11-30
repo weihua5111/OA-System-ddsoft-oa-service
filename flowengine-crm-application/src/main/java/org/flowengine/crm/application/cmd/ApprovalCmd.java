@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * 审批单命令对象。
- * 20261026-chenweihua：只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
+ * 只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
  * delFlag/tenantId/version）由服务端维护，前端提交一律忽略 —— 前端能改审计列的话，
  * 「谁在什么时候建的这条审批单」就成了可以被伪造的东西。
  *

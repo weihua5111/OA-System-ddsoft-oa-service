@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 排期与关键路径引擎（20261127-chenweihua）
+ * 排期与关键路径引擎（
  * <p>
  * 前推法 ES/EF + 后推法 LS/LF，总浮动 = LS − ES（工作日），关键路径 = 浮动 0 的任务链。
  * 依赖语义照 MS Project：FS 完成-开始 / SS 开始-开始 / FF 完成-完成 / SF 开始-完成，lag 负值=提前量。

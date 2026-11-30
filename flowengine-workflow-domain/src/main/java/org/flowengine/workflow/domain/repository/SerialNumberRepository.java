@@ -12,8 +12,6 @@ import java.util.Optional;
  * 删除可见性（{@code del_flag = 0 OR del_flag IS NULL}）完全由 infrastructure 侧决定，
  * 端口不再重复表达。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface SerialNumberRepository {
 
@@ -55,7 +53,7 @@ public interface SerialNumberRepository {
      * CAS 语义：仅当库里的 current_sequence 仍等于 expectedValue 时才写入 newValue，
      * 影响行数为 0 即表示被其他线程抢先改过，调用方据此重试。
      * <p>
-     * 20261013-A0-2 该方法的 {@code COALESCE(current_sequence, 0)} 比对（current_sequence
+     * 2 该方法的 {@code COALESCE(current_sequence, 0)} 比对（current_sequence
      * 首次使用前为 NULL）是并发正确性的一部分，SQL 一字不得改写、也不得下沉为读-改-写：
      * 拆成「先查再判断再写」会把单条 UPDATE 的原子性变成竞态。
      *

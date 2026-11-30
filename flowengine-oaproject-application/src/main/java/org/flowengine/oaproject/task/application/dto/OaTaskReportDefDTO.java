@@ -10,8 +10,6 @@ package org.flowengine.oaproject.task.application.dto;
  * @param projectId   关联项目（scope=project）
  * @param scheduleCron 订阅调度cron（空=不订阅）
  * @param enabled     是否启用 1/0
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskReportDefDTO(
         Long id,

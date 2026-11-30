@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 价格保护申请新增/修改入参（契约 04 卷通用资源 priceProtection / 附录 A.52，owner 档）。
- * 20261116-chenweihua：create 时 status/applyTime/applicant 由后端落（submitted/今天/登录展示名），
+ * create 时 status/applyTime/applicant 由后端落（submitted/今天/登录展示名），
  * opinion 走 settle 动作；diffAmount 可空（空则按 (origPrice-newPrice)*stockQty 计）。
  * protectFrom/protectTo 为 yyyy-MM-dd 字符串（PO 层 date 列）。
  */

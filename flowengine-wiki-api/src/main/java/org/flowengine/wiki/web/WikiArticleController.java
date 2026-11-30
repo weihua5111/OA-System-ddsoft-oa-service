@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * 百科文档接口。
- * 20261127-chenweihua：读端点全员可用（登录态）；写端点挂 wiki:article:edit（默认发给启用角色）；
+ * 读端点全员可用（登录态）；写端点挂 wiki:article:edit（默认发给启用角色）；
  * 治理端点（归档/置顶/精华）挂 wiki:admin:edit。
  *
  * <p>isAdmin 口径：超级管理员或持有 wiki:admin:edit 的人——用于放行「编辑/阅读他人未发布文档」，

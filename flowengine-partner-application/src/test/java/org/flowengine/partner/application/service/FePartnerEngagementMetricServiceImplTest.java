@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261116-chenweihua：伙伴参与度指标应用服务的契约口径测试（契约 01 卷资源 engagementMetric）。
+ * 伙伴参与度指标应用服务的契约口径测试（契约 01 卷资源 engagementMetric）。
  *
  * <p>钉住的关键规则：create 缺省按 demo 种子公式算 activeScore
  * （min(100, round(loginDays*1.6 + profile*0.2 + training*0.25 + asset*0.2 − response*0.15))，

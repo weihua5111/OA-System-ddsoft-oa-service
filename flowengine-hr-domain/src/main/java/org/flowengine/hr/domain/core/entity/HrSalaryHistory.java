@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * 薪资沿革（表 hr_salary_history，V20261117_01）。
- * 20261117-chenweihua：只写不改（入职定薪/转正调薪/异动调薪生效时写入）：端口刻意不提供 update/delete。salary 展示侧按 hr:payroll:salary:view 掩码。
+ * 只写不改（入职定薪/转正调薪/异动调薪生效时写入）：端口刻意不提供 update/delete。salary 展示侧按 hr:payroll:salary:view 掩码。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

@@ -13,12 +13,10 @@ import java.util.stream.Collectors;
 /**
  * 意见评分仓储适配器实现。
  *
- * <p>20261014-A0-2 第 6 批新增：领域模型 {@link OpinionScore} 与持久化模型
+ * <p> 第 6 批新增：领域模型 {@link OpinionScore} 与持久化模型
  * {@link OpinionScorePO} 之间手写逐字段互转，通过 {@link OpinionScoreMapper} 落库。
  * 不使用反射/BeanUtils，不吞异常。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

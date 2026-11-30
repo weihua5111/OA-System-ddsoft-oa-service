@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 单用户催办响应DTO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "单用户催办响应")
 public record UrgeSingleUserResponse(

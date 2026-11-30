@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 20260401-陈伟华-新增：自定义列表和角标服务
+ * 新增：自定义列表和角标服务
  */
 @Service
 @RequiredArgsConstructor

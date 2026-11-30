@@ -25,18 +25,18 @@ import java.util.regex.Pattern;
 
 /**
  * 员工参保登记应用服务实现。
- * 20261117-chenweihua：create 应用层幂等（FR-PAY-06 口径：参保范围无唯一约束，仓储不兜底）——
+ * create 应用层幂等（FR-PAY-06 口径：参保范围无唯一约束，仓储不兜底）——
  * 同员工在缴（endMonth=''）参保查重，social-enrollment.vue resolveEnroll L183「该员工已有在缴参保记录，
  * 请先停缴」逐字口径（用户级在缴唯一蕴含需求说明同 user+scheme 查重，停缴后可重新登记历史保留）。
  * 基数经 PayrollRules.socialBaseClamp 按方案上下限钳制落库（TC-PAY-03 U8/U9）；
  * endMonth 空串=在缴原样存取不转 null（T1 COMMENT）；停缴月不得早于起缴月（saveStop L330）。
  * userId/schemeId/startMonth 创建后不可迁移（换方案走停缴+重新登记）。
- * 20261117-chenweihua 修复轮 R1：update 停缴→在缴恢复同查用户级在缴唯一（排除自身），防双在缴双扣。
+ * 修复轮 R1：update 停缴→在缴恢复同查用户级在缴唯一（排除自身），防双在缴双扣。
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，参保/停缴/基数调整留痕
  * 由前端成对写或 T5 专用端点原子写（基数掩码照 HrMasks.salary）；展示门控 hr:payroll:salary:view 归 T4。
  * 年度基数批量调整前端逐笔 update 编排（saveAdjust），本服务单笔 update 重钳制承接。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSocialEnrollmentApplicationService")
 @RequiredArgsConstructor
@@ -50,7 +50,7 @@ public class HrSocialEnrollmentApplicationServiceImpl implements HrSocialEnrollm
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "参保登记不存在或已删除";
     private static final String DUPLICATE_MSG = "该员工已有在缴参保记录，请先停缴";
-    /** 20261117-chenweihua 修复轮 R1（Important-1）：停缴恢复在缴另有在缴即拒，防双在缴→T5 社保双扣 */
+    /**  修复轮 R1（Important-1）：停缴恢复在缴另有在缴即拒，防双在缴→T5 社保双扣 */
     private static final String RESTORE_CONFLICT_MSG = "该员工已有在缴参保记录，不可恢复";
     private static final String STATUS_REGULAR = "regular";
     private static final String STATUS_PROBATION = "probation";
@@ -151,7 +151,7 @@ public class HrSocialEnrollmentApplicationServiceImpl implements HrSocialEnrollm
         }
         if (cmd.getEndMonth() != null) {
             if (cmd.getEndMonth().isBlank()) {
-                // 20261117-chenweihua 修复轮 R1（Important-1）：已停缴记录清空停缴月=恢复在缴，
+                // 修复轮 R1（Important-1）：已停缴记录清空停缴月=恢复在缴，
                 // 复用 create 的用户级在缴查重（listActiveByUserId 排除自身 id）——另有在缴即拒，
                 // 否则双在缴击穿唯一口径→T5 社保双扣；本就在缴（''）幂等落库不查重
                 if (StringUtils.isNotBlank(exist.getEndMonth())
@@ -172,7 +172,7 @@ public class HrSocialEnrollmentApplicationServiceImpl implements HrSocialEnrollm
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

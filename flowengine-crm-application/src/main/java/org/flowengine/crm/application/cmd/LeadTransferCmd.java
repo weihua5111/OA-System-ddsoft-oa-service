@@ -6,7 +6,7 @@ import java.io.Serializable;
 
 /**
  * 销售线索转移入参（契约 §4.2 POST /crm/lead/{id}/transfer）。
- * 20261026-chenweihua：线索表没有 dept_name 列，故只带 deptId；
+ * 线索表没有 dept_name 列，故只带 deptId；
  * 转移原因同样只落日志。
  */
 @Data

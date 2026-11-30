@@ -19,8 +19,6 @@ import java.util.concurrent.TimeUnit;
  * 分类统计服务
  * 兼容前端 /procate/* 统计接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

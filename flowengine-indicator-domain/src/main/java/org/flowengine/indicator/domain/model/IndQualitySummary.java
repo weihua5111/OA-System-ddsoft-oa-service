@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 质量汇总（契约 QualitySummary）。counts 是「四性→灯色→数量」两层映射，
  * 数值必须保持 JSON number，全局 Number→String 会把嵌套 Map 数值变字符串，须显式处理。
  */

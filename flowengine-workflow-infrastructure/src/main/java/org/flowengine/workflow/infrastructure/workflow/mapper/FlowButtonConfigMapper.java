@@ -16,8 +16,6 @@ import java.util.List;
  * 流程按钮配置Mapper
  * 继承BaseMapper，支持MyBatis-Plus单表操作
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface FlowButtonConfigMapper extends BaseMapper<FlowButtonConfigPO> {

@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 问题详情 VO。
- * 20261126-chenweihua：照 Task 13 前端契约 QuestionDetailVO extends QuestionVO，
+ * 照 Task 13 前端契约 QuestionDetailVO extends QuestionVO，
  * 追加富文本正文与解析后的附件列表（attachments JSON 串→List&lt;AttachmentVO&gt;）。
  */
 @Data

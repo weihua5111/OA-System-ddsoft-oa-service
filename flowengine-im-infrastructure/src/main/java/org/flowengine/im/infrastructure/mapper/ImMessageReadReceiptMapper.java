@@ -11,12 +11,10 @@ import java.util.List;
 /**
  * 消息已读回执 Mapper（表 im_message_read_receipt）
  *
- * <p>20261020-chenweihua-让 IM 已读回执真正落库。</p>
+ * <p> IM 已读回执真正落库。</p>
  *
  * <p>用注解式 SQL，与本模块 {@code ImConversationReadCursorMapper} 的写法保持一致。</p>
  *
- * @author chenweihua
- * @date 2026-10-20
  */
 public interface ImMessageReadReceiptMapper extends BaseMapper<ImMessageReadReceiptPO> {
 
@@ -30,7 +28,7 @@ public interface ImMessageReadReceiptMapper extends BaseMapper<ImMessageReadRece
     /**
      * 批量查多条消息的已读人（一次查询，替代逐条 MGET）
      *
-     * <p>20261020-chenweihua-原实现少了 IN 后面的一对括号：
+     * <p> IN 后面的一对括号：
      * {@code WHERE msg_id IN <foreach …>} 展开成 {@code WHERE msg_id IN ?}，
      * PostgreSQL 直接报「语法错误 在 "$1" 或附近的」⇒ 每次批量读已读回执都抛一次
      * 数据库异常，再由上层 catch 住回退 Redis。

@@ -9,9 +9,8 @@ import org.flowengine.domain.event.DomainEvent;
 import java.time.LocalDateTime;
 
 /**
- * 20260409-ChenWeihua-新增：领域事件持久化对象
+ * 新增：领域事件持久化对象
  *
- * @author ChenWeihua
  */
 @Data
 @TableName("domain_events")
@@ -92,7 +91,7 @@ public class DomainEventPO {
     private Boolean deleted;
 
     /**
-     * 20260409-ChenWeihua-新增：从领域事件转换为持久化对象
+     * 新增：从领域事件转换为持久化对象
      */
     public static DomainEventPO fromDomainEvent(DomainEvent event) {
         DomainEventPO po = new DomainEventPO();
@@ -121,7 +120,7 @@ public class DomainEventPO {
     }
 
     /**
-     * 20260409-ChenWeihua-接口：标识事件源可获取租户ID
+     * 接口：标识事件源可获取租户ID
      */
     public interface HasTenant {
         String getTenantId();

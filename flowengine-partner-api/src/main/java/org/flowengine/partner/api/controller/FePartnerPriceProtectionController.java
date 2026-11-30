@@ -25,11 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 价格保护接口（契约 04 卷 §4.3 / 附录 A.52：/partner/priceProtection）。
  *
- * <p>20261116-chenweihua：owner 档。create 守卫保护期/库存范围/库存数量（契约比 demo 严格从契约）；
+ * <p>：owner 档。create 守卫保护期/库存范围/库存数量（契约比 demo 严格从契约）；
  * settle 审批/结算（approved/rejected/settled），已结算幂等拦截。
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerPriceProtectionController")

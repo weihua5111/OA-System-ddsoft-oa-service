@@ -13,7 +13,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.LocalDateTime;
 
 /**
- * PM 通知发送器（20261127-chenweihua，照 answer NoticeSender 范例）
+ * PM 通知发送器（，照 answer NoticeSender 范例）
  * <p>
  * 自有通知中心落库 + 通用站内推送；事务提交后才推送，失败只记日志不回滚业务。
  */

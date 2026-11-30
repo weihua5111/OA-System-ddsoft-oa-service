@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * 项目表只读投影（pm_project）。
  *
- * <p>20261128-chenweihua：旧项目表 fe_oa_project 已随旧项目管理模块下线，
+ * <p>：旧项目表 fe_oa_project 已随旧项目管理模块下线，
  * OKR 的「关联项目」改读新 PM 模块的 pm_project，仍然只读、不经 Controller。
  *
  * <p><b>为什么只读</b>：OKR 只需项目名称/编号/进度/状态做展示，不写项目。

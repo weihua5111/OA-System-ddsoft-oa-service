@@ -20,7 +20,7 @@ import java.util.Map;
  *
  * <p><b>20261018 安全加固（M-02）</b>：本控制器此前零权限注解，任意登录用户即可
  * 「保存一段任意 SQL → 按 ID 执行 → 原样取回结果」，等价于全库可读的 SQL 执行器
- * （详见 {@code docs/20261017-后端全面安全审计报告-合并版-v2.md} M-02）。
+ * （详见 {@code docs/ M-02）。
  * 现按「设计期 / 运行期」拆分权限：
  * <ul>
  *   <li>写操作（save / batch-save / delete）→ {@code workflow:datasource:edit}，

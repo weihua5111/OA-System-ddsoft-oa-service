@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 服务工单状态（契约 05 卷 §5.4 / 附录 A.100.11，service.ts TicketStatus）。
- * 20261116-chenweihua：五状态 SLA 流转（与桥接工单 open/assigned/resolved 是两套形状）：
+ * 五状态 SLA 流转（与桥接工单 open/assigned/resolved 是两套形状）：
  * open → processing ⇄ pending → resolved → closed，closed 可 reopen 回 processing。
  */
 @Getter

@@ -9,8 +9,6 @@ import java.math.BigDecimal;
 /**
  * 任务排名VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TaskRankingVo implements Serializable {

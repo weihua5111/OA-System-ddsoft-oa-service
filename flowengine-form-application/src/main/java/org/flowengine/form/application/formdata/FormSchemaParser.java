@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 /**
- * 20260723-Form Schema 解析器
+ * Schema 解析器
  *
  * 解析源：
  *   1. form_design_content.form_content (form-design v4 JSON)
@@ -20,7 +20,6 @@ import java.util.*;
  *
  * 解析目标：{@link FormSchema}（统一的字段定义）
  *
- * @author 陈伟华
  */
 @Service
 public class FormSchemaParser {
@@ -78,7 +77,7 @@ public class FormSchemaParser {
     }
 
     /**
-     * 20260723-新增：直接解析 formContent JSON（避免读 DB 竞态，用于设计器 hook）
+     * 直接解析 formContent JSON（避免读 DB 竞态，用于设计器 hook）
      *
      * 用途：表单发布/编辑后，前端把 formContent 字符串直接传进来解析，
      *       保证 async 线程不读不到尚未 commit 的内容。
@@ -142,7 +141,7 @@ public class FormSchemaParser {
                 f.setDbLength(asInt(m.get("dbLength")));
                 f.setDbDecimal(asInt(m.get("dbDecimal")));
                 f.setNullable(asInt(m.get("nullable")));
-                // 20261003-G2 行级子表物理化：快照回读 physical / subFields（保持后续 DDL/级联不漂移）
+                // 行级子表物理化：快照回读 physical / subFields（保持后续 DDL/级联不漂移）
                 Object physical = m.get("physical");
                 f.setPhysical(Boolean.TRUE.equals(physical) ? Boolean.TRUE : Boolean.FALSE);
                 @SuppressWarnings("unchecked")
@@ -204,7 +203,7 @@ public class FormSchemaParser {
                 String widgetType = textOrNull(f, "type");
                 if (widgetType == null || widgetType.isBlank()) widgetType = "input";
 
-                // 20261013-新增：透传 props.type，让映射表能识别控件内部形态。
+                // 透传 props.type，让映射表能识别控件内部形态。
                 // 实测：form-create 的 input 靠 props.type 区分 textarea/password，
                 // datePicker 靠 props.type 区分 date/datetimerange。不透传会把
                 // 多行文本建成 VARCHAR(255) 造成截断、把区间选择建成单值列。
@@ -224,7 +223,7 @@ public class FormSchemaParser {
                 boolean required = f.path("$required").asBoolean(false);
                 fs.setNullable(required ? 0 : 1);
                 fs.setOrdinal(ord++);
-                // 20261003-G2 行级子表物理化：tableForm 组件标记 physical:true 时解析子表内部字段
+                // 行级子表物理化：tableForm 组件标记 physical:true 时解析子表内部字段
                 // 结构：rule.children[] = tableFormColumn，列内 children[] = 实际字段 rule
                 if ("tableForm".equals(widgetType) && f.path("physical").asBoolean(false)) {
                     fs.setPhysical(Boolean.TRUE);
@@ -245,7 +244,7 @@ public class FormSchemaParser {
     }
 
     /**
-     * 20261003-G2 行级子表物理化：解析 tableForm 子表内部字段
+     * 行级子表物理化：解析 tableForm 子表内部字段
      *
      * form_content 结构（form-create v4）：
      *   rule.children[] = tableFormColumn（一列一个容器，props.label 为列标题）
@@ -278,7 +277,7 @@ public class FormSchemaParser {
                 String sw = textOrNull(sub, "type");
                 if (sw == null || sw.isBlank()) sw = "input";
 
-                // 20261013-与主表单解析保持一致：子表内部同样透传 props.type
+                // 子表内部同样透传 props.type
                 String subPropsType = sub.path("props").path("type").isMissingNode()
                     || sub.path("props").path("type").isNull()
                     ? null : sub.path("props").path("type").asText();

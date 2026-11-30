@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 线索状态。
- * 20261026-chenweihua：converted 是终态 —— 线索一旦转成客户，主体就迁移到了 fe_crm_customer，
+ * converted 是终态 —— 线索一旦转成客户，主体就迁移到了 fe_crm_customer，
  * 再把状态改回 following 会出现两份主体各自演进、金额与跟进无法合并的分裂数据。
  */
 public enum LeadStatusEnum {

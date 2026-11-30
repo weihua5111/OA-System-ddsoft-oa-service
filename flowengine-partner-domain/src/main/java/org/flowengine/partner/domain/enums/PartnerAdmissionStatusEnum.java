@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 准入申请状态（契约 01 卷 §1.5 admission_status）。
- * 20261115-chenweihua：admission.status 取值收敛到此枚举；只有 submitted 可审核。
+ * admission.status 取值收敛到此枚举；只有 submitted 可审核。
  */
 @Getter
 public enum PartnerAdmissionStatusEnum {

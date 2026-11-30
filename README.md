@@ -431,7 +431,7 @@ oa-service/                             # 后端主仓库
 ### 开发规范要点
 
 1. **DDD 四层结构**：已完成标准化的业务模块按 `flowengine-XXX-{domain,infrastructure,application,api}` 四子模块切分，依赖方向 `api → application → domain ← infrastructure`，反向依赖由 ArchUnit 门禁拦截。
-2. **注释只写原因**：中文注释说明「为什么这么写」，不留 `@author` / `@since` / 生成标识等流水标签。
+2. **注释只写原因**：中文注释说明「为什么这么写」，不留作者、日期等流水标签。
 3. **不排除模块**：根 pom 中被注释的 `<module>` 段不接受「暂不可用」作为长期状态——要么修好，要么删除。
 4. **架构门禁**：`flowengine-archtest` 模块执行 R1–R5 五条规则；新增模块后须确认规则未被破坏。
 5. **数据库变更走 Flyway**：新增建表 / 改表一律写 `script/ddl/postgresql/migrations` 迁移脚本；已应用的迁移禁止修改内容（Flyway 按全文 checksum 校验），新结构用新版本号。

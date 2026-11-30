@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261116-chenweihua
  * FePartnerQbrReview 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * reviewDate 契约 yyyy-MM-dd，实体 String 承接，PO LocalDate 落库；
  * items 是 text JSON 文本，原样映射（形状校验在应用层）。

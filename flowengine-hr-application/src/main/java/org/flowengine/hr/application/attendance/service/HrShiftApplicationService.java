@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 班次应用服务接口（资源 shift）。
- * 20261117-chenweihua：上下班时刻 HH:mm 格式校验；先读后改/乐观锁照 B0。
+ * 上下班时刻 HH:mm 格式校验；先读后改/乐观锁照 B0。
  */
 public interface HrShiftApplicationService {
 

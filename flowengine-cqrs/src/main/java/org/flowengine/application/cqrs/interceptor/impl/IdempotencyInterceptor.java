@@ -27,8 +27,6 @@ import java.util.Map;
  *   <li>IdempotentService 是可选依赖：通过 ApplicationContext 获取，找不到则跳过</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-07-25
  */
 @Slf4j
 @RequiredArgsConstructor

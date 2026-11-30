@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 外部集成列表查询条件（契约 05 卷 §5.9 integration 读面 / 附录 A.100.19）。
- * 20261116-chenweihua：kind/status/keyword 过滤；默认排序 createTime DESC → id ASC（种子 createTime 相等即 id 升序＝种子序）。
+ * kind/status/keyword 过滤；默认排序 createTime DESC → id ASC（种子 createTime 相等即 id 升序＝种子序）。
  */
 @Data
 @Accessors(chain = true)

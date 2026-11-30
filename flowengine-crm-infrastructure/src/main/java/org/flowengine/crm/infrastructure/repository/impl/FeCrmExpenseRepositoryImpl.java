@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * 费用仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
  */
 @RequiredArgsConstructor
 @Repository
@@ -155,7 +155,7 @@ public class FeCrmExpenseRepositoryImpl implements FeCrmExpenseRepository {
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmExpensePO::getStatus, query.getStatus())
                 .eq(StringUtils.isNotBlank(query.getExpenseType()), FeCrmExpensePO::getExpenseType, query.getExpenseType())
                 .ge(query.getDateStart() != null, FeCrmExpensePO::getExpenseDate, query.getDateStart())
-                // 20261030-chenweihua（BP-11）：部门（财务域「下属」页签）与费用名称
+                // 部门（财务域「下属」页签）与费用名称
                 .eq(query.getDeptId() != null, FeCrmExpensePO::getDeptId, query.getDeptId())
                 .like(StringUtils.isNotBlank(query.getExpenseName()), FeCrmExpensePO::getExpenseName, query.getExpenseName())
                 .le(query.getDateEnd() != null, FeCrmExpensePO::getExpenseDate, query.getDateEnd());

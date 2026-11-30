@@ -52,7 +52,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 20261115-chenweihua
  * 运营台账仓储实现。关注状态与订阅都按当前登录用户过滤（租户隔离由框架处理，不显式加 tenant 条件）。
  */
 @RequiredArgsConstructor
@@ -143,7 +142,7 @@ public class IndOpsRepositoryImpl implements IndOpsRepository {
         }
         java.time.LocalDateTime now = IndWriteSupport.now();
         String tenantId = IndWriteSupport.tenantId();
-        // 20261115-chenweihua 一次主键 IN 判存在＋Db 批量写，替代逐条 selectById→update/insert
+        // 一次主键 IN 判存在＋Db 批量写，替代逐条 selectById→update/insert
         // （500 条曾=1000 次 SQL 往返，任务书 §7.2 高频写须批量插入）。
         // 为什么用 Db 而不是 BaseMapper.insert(Collection)：后者走 MybatisBatch 独立会话自行 commit，
         // 会脱离调用方事务（审计写不同回滚）；Db 走 SpringCompatibleSet，BATCH 会话经

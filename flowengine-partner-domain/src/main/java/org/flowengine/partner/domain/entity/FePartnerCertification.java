@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 认证快照（契约 05 卷 §5.1 桥接 certification / 附录 A.43，真源 demo/business.ts Certification）。
- * 20261116-chenweihua：owner 档；与专项生态认证 FePartnerEcoCert 是两套形状，不复用。
+ * owner 档；与专项生态认证 FePartnerEcoCert 是两套形状，不复用。
  */
 @Data
 @Accessors(chain = true)

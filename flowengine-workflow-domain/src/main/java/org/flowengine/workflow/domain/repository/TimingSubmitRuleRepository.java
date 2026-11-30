@@ -9,8 +9,6 @@ import java.util.Optional;
  * 定时提交规则仓储接口（DDD 端口）
  * 封装 fe_wf_timing_submit_rule 表操作
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 public interface TimingSubmitRuleRepository {
 

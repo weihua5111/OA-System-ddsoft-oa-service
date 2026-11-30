@@ -19,7 +19,7 @@ import java.util.Set;
 /**
  * 流程实例启动成功事件监听器。
  *
- * <p>20260724-新增：三层防御 L3 副作用层 —— 在主事务 commit 之后异步执行通知 / 抄送 / WebSocket 推送。
+ * <p>：三层防御 L3 副作用层 —— 在主事务 commit 之后异步执行通知 / 抄送 / WebSocket 推送。
  *
  * <p>注解组合：
  * <ul>
@@ -36,8 +36,6 @@ import java.util.Set;
  * 监听器自身抛异常会被 Spring 异步框架吃掉 → 业务主表不受影响。
  * 如需重试可加 {@code @Retryable}（Spring Retry）；本次先不引入，保持依赖最小化。
  *
- * @author 陈伟华
- * @since 2026-07-24
  */
 @Slf4j
 @Component
@@ -47,7 +45,7 @@ public class InstanceStartedEventListener {
     private final NotificationApplicationService notificationApplicationService;
     private final EventCcApplicationService eventCcApplicationService;
     private final InstInfoRepository instInfoRepository;
-    // 20261111-chenweihua：复用提交后处理的抄送逻辑，触发"第一个用户任务"自己的抄送配置
+    // 复用提交后处理的抄送逻辑，触发"第一个用户任务"自己的抄送配置
     private final SubmitPostProcessService submitPostProcessService;
 
     /**
@@ -99,7 +97,7 @@ public class InstanceStartedEventListener {
         String processName = (instInfo != null && instInfo.getName() != null && !instInfo.getName().isBlank())
                 ? instInfo.getName()
                 : event.getFirstStepName();
-        // 20261121-chenweihua：事件未携带首步骤名（firstStepName 为 null）时兜底用实例当前步骤名，
+        // 事件未携带首步骤名（firstStepName 为 null）时兜底用实例当前步骤名，
         // 避免新建流程的待办通知文案出现"当前节点:null"。
         String stepName = (event.getFirstStepName() != null && !event.getFirstStepName().isBlank())
                 ? event.getFirstStepName()
@@ -111,7 +109,7 @@ public class InstanceStartedEventListener {
             if (userId == null || userId.isBlank()) {
                 continue;
             }
-            // 20261121-chenweihua：新建人若本身就是首步骤主办/经办，不给自己发待办通知（需求明确排除发起人）
+            // 新建人若本身就是首步骤主办/经办，不给自己发待办通知（需求明确排除发起人）
             if (userId.equals(event.getStarterId())) {
                 continue;
             }
@@ -149,7 +147,7 @@ public class InstanceStartedEventListener {
     /**
      * 触发"第一个用户任务步骤"自己的抄送配置。
      *
-     * <p>20261111-chenweihua-新增：原先只有"提交某个步骤、进入下一步"时才会调用
+     * <p>：原先只有"提交某个步骤、进入下一步"时才会调用
      * {@code SubmitPostProcessService#triggerStepCc}，引擎启动后实例停在第一个 UserTask 时
      * 没有任何代码去读该步骤的 user_config.copyList，导致：
      * "第一个步骤配了抄送人，但被抄送人的【抄送我的】里永远没有这条流程"。
@@ -177,7 +175,7 @@ public class InstanceStartedEventListener {
             }
             String stepName = (instInfo.getCurrentStepName() != null && !instInfo.getCurrentStepName().isBlank())
                     ? instInfo.getCurrentStepName() : event.getFirstStepName();
-            // 20261121-chenweihua：新建首步骤无提交弹框选择，variables 传 null → 沿用步骤预设 copyList
+            // 新建首步骤无提交弹框选择，variables 传 null → 沿用步骤预设 copyList
             int count = submitPostProcessService.triggerStepCc(
                     event.getInstId(), stepId, stepName, instInfo.getTaskid(), event.getStarterId(), null, null);
             log.info("[L3] 首步骤抄送完成: instId={}, stepId={}, count={}",

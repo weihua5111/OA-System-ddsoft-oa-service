@@ -22,7 +22,6 @@ import java.util.Map;
 /**
  * 招聘管理REST API - 招聘统计
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController("feRecruitStatisticsController")

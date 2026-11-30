@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 分类树VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

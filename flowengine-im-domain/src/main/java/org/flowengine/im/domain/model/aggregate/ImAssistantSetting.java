@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * ImAssistantSetting - AI Assistant Configuration Aggregate Root
  *
- * @author 陈伟华
  */
 public class ImAssistantSetting implements Serializable {
 

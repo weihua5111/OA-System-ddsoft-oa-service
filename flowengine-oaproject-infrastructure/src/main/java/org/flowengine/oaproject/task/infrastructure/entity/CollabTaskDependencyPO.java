@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 任务依赖持久化实体（collab_task_dependency，前驱/后继 FS/SS/FF/SF）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_dependency")

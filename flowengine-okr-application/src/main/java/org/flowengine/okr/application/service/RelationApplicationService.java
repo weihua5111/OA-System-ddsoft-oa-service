@@ -79,7 +79,7 @@ public class RelationApplicationService {
         // 源侧恒为 OKR 对象，必须存在；目标侧只有 objective / key_result 才落到 OKR 表校验，
         // 项目/日程/流程实例/合同/客户在 OKR 域没有读网关（跨域直查违反规范 §5.4），故只认类型不校验存在性
         Long sourceParentId = requireStructureParent(sourceType, sourceId);
-        // 20261110-chenweihua：写路径同样要过可见性断言。原先只校验存在性，等于「知道 id 就能往
+        // 写路径同样要过可见性断言。原先只校验存在性，等于「知道 id 就能往
         // 别人私有目标上挂关联」——关联行本身没有内容，但挂上去这件事改的是别人的目标。
         // 放在存在性校验之后：不存在要说成「不存在」，不能因为顺带取不到权限就说成「无权」。
         assertSourceReadable(sourceType, sourceId);
@@ -133,7 +133,7 @@ public class RelationApplicationService {
         if (existing == null) {
             throw new ServiceException("关联不存在或已删除");
         }
-        // 20261110-chenweihua：先确认源对象可读再删。只按关联 id 删除的话，任何人拿到一个 id
+        // 先确认源对象可读再删。只按关联 id 删除的话，任何人拿到一个 id
         // 就能摘掉别人私有目标上的关联，而删掉的关联在别人的列表里直接消失，事后无从察觉。
         assertSourceReadable(existing.getSourceType(), existing.getSourceId());
         relationRepository.deleteById(id);

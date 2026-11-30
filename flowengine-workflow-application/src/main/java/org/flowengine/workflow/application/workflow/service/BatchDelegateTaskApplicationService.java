@@ -29,8 +29,6 @@ import java.util.concurrent.TimeUnit;
  * 批量代理任务应用服务
  * 提供并行批量转交任务功能，支持高并发场景
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

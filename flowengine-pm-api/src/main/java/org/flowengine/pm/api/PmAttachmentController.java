@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 多态附件接口（20261127-chenweihua，契约 05 §20）
+ * 多态附件接口（，契约 05 §20）
  */
 @Slf4j
 @RequiredArgsConstructor

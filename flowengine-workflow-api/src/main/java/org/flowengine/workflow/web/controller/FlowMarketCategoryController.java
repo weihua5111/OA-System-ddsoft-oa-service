@@ -25,10 +25,9 @@ import java.util.Objects;
 /**
  * 流程市场/表单市场的"分类"公共接口
  *
- * <p>20260731-陈伟华-统一改用 sys_app_classify 作为分类数据源（来自分类管理 /app-classify 的业务类型），
+ * <p> sys_app_classify 作为分类数据源（来自分类管理 /app-classify 的业务类型），
  *  覆盖之前字典 / custom 表的实现。</p>
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController

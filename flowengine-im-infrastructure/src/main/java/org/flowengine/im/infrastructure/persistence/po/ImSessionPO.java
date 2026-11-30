@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * IM会话持久化对象
  *
- * @author 陈伟华
- * @date 2026-04-13
  */
 @Data
 @EqualsAndHashCode
@@ -34,9 +32,9 @@ public class ImSessionPO implements Serializable {
     private String lastMessageType;
     private LocalDateTime lastMessageTime;
     private Integer unreadCount;
-    /** 20261106-chenweihua：@提及未读条数，与 unreadCount 语义独立 */
+    /** @提及未读条数，与 unreadCount 语义独立 */
     private Integer mentionUnread;
-    /** 20261106-chenweihua：按用户「清空聊天记录」的水印，读取消息时用它过滤，null=从未清空 */
+    /** 按用户「清空聊天记录」的水印，读取消息时用它过滤，null=从未清空 */
     private LocalDateTime clearTime;
     private String isTop;
     private String isMuted;

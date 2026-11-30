@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * 自动祝福功能设置入参（BP-07）。
  *
- * <p>20261102-chenweihua：对应原型《生日自动祝福功能设置》《节假日自动祝福功能设置》
+ * <p>：对应原型《生日自动祝福功能设置》《节假日自动祝福功能设置》
  * 的整张表单。
  *
  * <p><b>customerFilters 用 Object 承接</b>：前端按对象提交

@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * 假期余额账本（表 hr_leave_balance_log，V20261117_04）。
- * 20261117-chenweihua：只写不改：端口刻意不提供 update/delete（照 B0 log 口径）；
+ * 只写不改：端口刻意不提供 update/delete（照 B0 log 口径）；
  * 契约 time 字段映射 log_time 列（time 为 SQL 类型名，COMMENT 注明）；
  * amount 发生额恒正数（天），方向由 kind 表达；grant 合计=quota、deduct 合计=used 可对账。
  *
@@ -49,7 +49,7 @@ public class HrLeaveBalanceLog implements Serializable {
     private BigDecimal amount;
 
     /** 发生时刻（契约 time 字段映射此列，time 为 SQL 类型名） */
-    // 20261117-chenweihua B4-T4：@JsonProperty("time") 对齐 attendance.ts HrLeaveBalanceLog.time 契约键（保留字改名出参别名）。
+    // B4-T4：@JsonProperty("time") 对齐 attendance.ts HrLeaveBalanceLog.time 契约键（保留字改名出参别名）。
     @JsonProperty("time")
     private LocalDateTime logTime;
 

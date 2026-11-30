@@ -42,7 +42,6 @@ import java.util.Set;
 /**
  * 绩效结果联动服务实现（前端 talent-effects.ts confirmPerf + calibration.vue 同语义，
  * 单事务原子写入：前置校验全部先于写入，冲突/失败零写入）。
- * 20261117-chenweihua：
  * - confirm：calibrated→confirmed + grade 限方案等级集 + perfCoefficientOf 系数（TalentRules
  *   单一出口，行自身 grade 求值不读投影）；confirmed 幂等短路零写入。
  * - 员工绩效投影挂点（perfGrade/perfCoefficient/perfPeriod + 周期单调守卫）：hr_employee/extension

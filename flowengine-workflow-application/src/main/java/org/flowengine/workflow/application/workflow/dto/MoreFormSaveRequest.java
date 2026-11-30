@@ -24,7 +24,6 @@ import java.io.Serializable;
  * }
  * ```
  *
- * @author 2026-07-22 参照旧后端 srjeeping WorkFlowMoreFormParam 实现
  */
 @Data
 @Schema(description = "关联表单保存请求参数")

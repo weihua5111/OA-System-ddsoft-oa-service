@@ -6,7 +6,6 @@ import org.flowengine.im.domain.ImUnreadCountPO;
 
 /**
  * IM閺堫亣顕板☉鍫熶紖鐠佲剝鏆烳apper閹恒儱褰? *
- * @author 陈伟华
  */
 @Mapper
 public interface ImUnreadCountMapper extends BaseMapper<ImUnreadCountPO> {

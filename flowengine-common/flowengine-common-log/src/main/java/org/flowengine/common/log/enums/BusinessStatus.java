@@ -3,7 +3,6 @@ package org.flowengine.common.log.enums;
 /**
  * 操作状态
  *
- * @author 陈伟华
  */
 public enum BusinessStatus {
     /**

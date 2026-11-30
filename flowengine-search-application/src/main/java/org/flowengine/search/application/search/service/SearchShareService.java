@@ -15,7 +15,6 @@ import java.util.Map;
 /**
  * 搜索分享服务
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

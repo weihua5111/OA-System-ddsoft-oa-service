@@ -18,7 +18,6 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * 文件上传Factory
  *
- * @author 陈伟华
  */
 @Slf4j
 public class OssFactory {

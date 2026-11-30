@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 项目集应用服务（20261127-chenweihua）
+ * 项目集应用服务（
  * <p>
  * 组合进度=子项目按预算加权（无预算退化工期天数），禁止简单平均。
  */
@@ -50,7 +50,7 @@ public class PmProgramApplicationService {
     public List<Map<String, Object>> tree() {
         List<PmProgram> all = programRepository.selectList(new LambdaQueryWrapper<PmProgram>()
                 .orderByAsc(PmProgram::getSortNo));
-        // 20261127-chenweihua：树节点直接带项目数（含子组合，口径同 overview 的 projectCount）。
+        // 树节点直接带项目数（含子组合，口径同 overview 的 projectCount）。
         // 一次查全部项目的所属组合再自底向上累加，避免前端为每个节点各调一次 overview。
         Map<Long, Integer> projectCounts = countProjectsByProgram(all);
         Map<Long, Map<String, Object>> nodes = new HashMap<>();
@@ -81,7 +81,7 @@ public class PmProgramApplicationService {
     }
 
     /**
-     * 20261127-chenweihua：按组合统计项目数（含子组合）。
+     * 按组合统计项目数（含子组合）。
      * 只取 program_id 一列，再逐条向祖先累加；组合层级≤3，另带环兜底防止脏数据死循环。
      */
     private Map<Long, Integer> countProjectsByProgram(List<PmProgram> all) {

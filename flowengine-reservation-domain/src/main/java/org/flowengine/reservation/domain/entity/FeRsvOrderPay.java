@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 支付 / 退费流水。
- * 20261007-chenweihua：P5，对应功能方案 §8.2.38 与表 fe_rsv_order_pay。
+ * P5，对应功能方案 §8.2.38 与表 fe_rsv_order_pay。
  *
  * <p>本期不做三方网关直连（涉及商户号/对账/合规），只做「支付状态机 +
  * 渠道占位 + 线下收款确认 + 退费规则」，真实网关通过 payChannel + tradeNo 占位，

@@ -8,7 +8,6 @@ import java.util.Optional;
 /**
  * ImHotspotCache Repository
  *
- * @author 陈伟华
  */
 public interface ImHotspotCacheRepository {
 

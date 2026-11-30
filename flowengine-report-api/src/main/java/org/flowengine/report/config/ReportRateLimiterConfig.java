@@ -10,8 +10,6 @@ import java.time.Duration;
 /**
  * 报表模块限流配置
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Configuration
 public class ReportRateLimiterConfig {

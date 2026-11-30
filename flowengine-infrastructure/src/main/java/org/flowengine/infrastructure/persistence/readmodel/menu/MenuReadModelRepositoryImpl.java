@@ -14,10 +14,8 @@ import java.util.Optional;
 /**
  * 菜单读模型仓储实现
  * <p>
- * 20260409-新增：CQRS 读端实现，所有方法仅查询 ReadModel，不涉及任何写操作。
+ * CQRS 读端实现，所有方法仅查询 ReadModel，不涉及任何写操作。
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务104
  */
 @Slf4j
 @Repository("menuReadModelRepository")

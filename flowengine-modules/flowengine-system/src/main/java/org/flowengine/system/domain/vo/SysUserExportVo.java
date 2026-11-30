@@ -15,7 +15,6 @@ import java.util.Date;
 /**
  * 用户对象导出VO
  *
- * @author 陈伟华
  */
 
 @Data

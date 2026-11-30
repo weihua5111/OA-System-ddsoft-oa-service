@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261116-chenweihua：伙伴健康度合成的纯计算测试（真源 demo governance.ts buildHealthRows）。
+ * 伙伴健康度合成的纯计算测试（真源 demo governance.ts buildHealthRows）。
  * 钉住 GRADE_SCORE A95/B85/C70/D55/E35、perfOf 角色匹配与缺省 C、
  * complianceOf 四类扣分（失效×20/临期×8/逾期复审×20/pending 敏感×15）与 clamp、
  * riskOf 黑名单 40/冻结 20 + 分层风险×0.3 cap100、healthScore=clamp(0.5×perf+0.5×compliance−risk)、

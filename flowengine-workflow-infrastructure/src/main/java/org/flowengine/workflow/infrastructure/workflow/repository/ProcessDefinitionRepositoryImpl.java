@@ -56,7 +56,7 @@ public class ProcessDefinitionRepositoryImpl implements ProcessDefinitionReposit
 
     @Override
     public List<ProcessDefinition> findByCategory(Long categoryId) {
-        // 20261017-chenweihua：领域模型的 categoryId 已随 fe_wf_model.category_id 迁移为 Long，
+        // 领域模型的 categoryId 已随 fe_wf_model.category_id 迁移为 Long，
         // 但本类映射的 fe_wf_process_definition.category_id 列仍是 varchar，
         // 因此在 mapper 边界做一次 Long -> String 转换（只序列化不解析，恒不抛异常）。
         List<ProcessDefinitionPO> list = processDefinitionMapper.selectByCategoryId(

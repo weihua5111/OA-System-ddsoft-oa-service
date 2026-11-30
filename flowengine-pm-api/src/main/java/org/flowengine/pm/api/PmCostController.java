@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 费用记录接口（20261127-chenweihua，契约 05 §17，权限码复用 budget:*）
+ * 费用记录接口（，契约 05 §17，权限码复用 budget:*）
  */
 @Slf4j
 @RequiredArgsConstructor

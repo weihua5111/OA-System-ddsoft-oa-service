@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
- * 20260723-表单物理业务表 DDL 引擎（核心）
+ * DDL 引擎（核心）
  *
  * 职责：
  *   1. 解析 form schema（form_design.form_content JSON）
@@ -40,7 +40,6 @@ import java.util.stream.Collectors;
  *   - 所有 DDL 操作都写 fe_frm_ddl_log
  *   - 字段物理列<b>永不 DROP</b>，组件删除只置 lifecycle=RETIRED（方案 §6.3）
  *
- * @author 陈伟华
  */
 @Service
 public class FormTableManagerService {
@@ -87,7 +86,7 @@ public class FormTableManagerService {
     static {
         // 值 = [dbType, defaultLength, defaultDecimal]
         //
-        // 20261013-重建：键全部取自前端真实控件注册表
+        // 键全部取自前端真实控件注册表
         //   D:\dev\oa-web\src\views\FormCreate\form-create-src\config\rule\*.js 中的 const name
         //   （不是猜的，是逐个文件读出来的；form-create v4 用 element-plus 系命名，
         //     与 element-ui 系的 elInput/elDatePicker 完全不同）
@@ -190,7 +189,7 @@ public class FormTableManagerService {
     /**
      * widgetType 家族兜底规则（精确键未命中时按「包含」匹配）。
      *
-     * <p>20261013-新增。存在的理由：element-plus / element-ui 两代控件命名体系并存，
+     * <p>。存在的理由：element-plus / element-ui 两代控件命名体系并存，
      * 单靠枚举维护必然再次漏配（如 fe_rsv_* 那次）。规则能把新控件家族
      * 一次性覆盖掉，而不是每加一个控件就补一个键。</p>
      *
@@ -319,10 +318,10 @@ public class FormTableManagerService {
     private final FrmFieldMetaMapper fieldMetaMapper;
     private final ObjectMapper objectMapper;
 
-    /** 20261013-chenweihua: 所有动态表 DDL 的唯一出口（收口 + 审计） */
+    /** 所有动态表 DDL 的唯一出口（收口 + 审计） */
     private final JdbcTemplateDdlExecutor ddlExecutor;
 
-    /** 20261013-chenweihua: 借连接加会话级锁用（不直接用 jdbcTemplate 借，避免与锁连接混淆） */
+    /** 借连接加会话级锁用（不直接用 jdbcTemplate 借，避免与锁连接混淆） */
     private final javax.sql.DataSource dataSource;
 
     /** 表名缓存：formKey → (version → tableName) */
@@ -385,7 +384,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 带触发来源的建表入口（供审计区分 DESIGNER_SAVE / FORM_PUBLISH / MIGRATION）
+     * 带触发来源的建表入口（供审计区分 DESIGNER_SAVE / FORM_PUBLISH / MIGRATION）
      *
      * @param schema        表单 schema
      * @param triggerSource 触发来源，见 {@link JdbcTemplateDdlExecutor} TRIGGER_* 常量
@@ -433,7 +432,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 真正的建表编排（原 ensurePhysicalTable 主体）
+     * 真正的建表编排（原 ensurePhysicalTable 主体）
      *
      * <p>拆出来是因为「持锁」与「建表」必须分离：前者管连接生命周期，后者管业务编排。
      * 合成一个方法会让 try-with-resources 的作用域覆盖到元数据事务，
@@ -459,7 +458,7 @@ public class FormTableManagerService {
             return tableName;
         }
 
-        // 20260724-修复：元数据缺失但物理表已存在（之前 JSONB 报错导致元数据没写进去，
+        // 元数据缺失但物理表已存在（之前 JSONB 报错导致元数据没写进去，
         //              但 DDL 已 CREATE TABLE 成功的情况），直接补元数据 + 字段元数据，不重建
         if (existing == null && tableExists) {
             log.warn("[FormTableManager] 元数据缺失但物理表已存在，补写元数据 formKey={}, version={}, table={}",
@@ -535,7 +534,7 @@ public class FormTableManagerService {
     private static final int LOCK_TIMEOUT_SECONDS = 10;
 
     /**
-     * 20261013-chenweihua: {@link #generateCreateTableSql} 的 static 包装（供单测）
+     * {@link #generateCreateTableSql} 的 static 包装（供单测）
      *
      * <p>建表 SQL 生成是纯函数（无 DB 交互），但原方法是实例方法（历史原因）。
      * 单测要验证「建表模板含哪些列」「有没有 DROP COLUMN」这些不变量，
@@ -547,13 +546,13 @@ public class FormTableManagerService {
             .generateCreateTableSql(tableName, schema);
     }
 
-    /** 20261013-chenweihua: {@link #generateAddColumnSql} 的 static 包装（供单测） */
+    /** {@link #generateAddColumnSql} 的 static 包装（供单测） */
     static String generateAddColumnSqlStatic(String tableName, FormSchema.FieldSchema f) {
         return new FormTableManagerService(null, null, null, null, null, null)
             .generateAddColumnSql(tableName, f);
     }
 
-    /** 20261013-chenweihua: {@link #generateIndexSqls} 的 static 包装（供单测） */
+    /** {@link #generateIndexSqls} 的 static 包装（供单测） */
     static List<String> generateIndexSqlsStatic(String tableName) {
         return new FormTableManagerService(null, null, null, null, null, null)
             .generateIndexSqls(tableName);
@@ -563,7 +562,7 @@ public class FormTableManagerService {
     private static final long LOCK_POLL_INTERVAL_MS = 50L;
 
     /**
-     * 20261013-chenweihua: 会话级 advisory lock（原实现是空壳，见方法体说明）
+     * 会话级 advisory lock（原实现是空壳，见方法体说明）
      *
      * <p>为什么不能用 pg_advisory_xact_lock：本类的 DDL 在<b>事务外</b>执行
      * （PG 的 DDL 不能回滚），事务提交瞬间 xact_lock 就释放了，
@@ -613,7 +612,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 释放会话级 advisory lock
+     * 释放会话级 advisory lock
      *
      * <p>必须在与加锁<b>相同</b>的连接上调用，否则解锁失败（返回 false）
      * 且该锁会一直持有到那条连接的会话结束 —— 表现为「之后所有该 formKey 的保存都卡 10 秒超时」。</p>
@@ -634,7 +633,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: formKey → advisory lock 键
+     * formKey → advisory lock 键
      *
      * <p>必须显式 ::bigint：{@code hashtext()} 返回 int4，
      * 而 {@code pg_advisory_lock(bigint)} 只有一个单参重载，
@@ -681,7 +680,7 @@ public class FormTableManagerService {
             po.setUpdatedTime(LocalDateTime.now());
             int affected = physicalTableMapper.insertWithJsonb(po);
             // affected = 1：插入成功；affected = 0：ON CONFLICT (form_key, form_version) DO NOTHING 命中
-            // 20260724-改：直接走手写 XML（带 ::jsonb cast），不再依赖 MP 自动 SQL，
+            // 直接走手写 XML（带 ::jsonb cast），不再依赖 MP 自动 SQL，
             //             同时 ON CONFLICT 兜底并发场景，避免 DuplicateKeyException
             if (affected > 0) {
                 return po;
@@ -757,7 +756,7 @@ public class FormTableManagerService {
                 fm.setDefaultValue(f.getDefaultValue());
                 fm.setOrdinal(nextOrdinal);
                 fm.setWidgetType(f.getWidgetType());
-                // 20261013-chenweihua（B1/F1.2）：新插入的字段一律 ACTIVE
+                // 新插入的字段一律 ACTIVE
                 fm.setLifecycle(FieldLifecycle.ACTIVE.name());
                 fm.setCreatedTime(LocalDateTime.now());
                 try {
@@ -856,7 +855,7 @@ public class FormTableManagerService {
 
         // 系统列
         //
-        // 20261013-chenweihua（F9.2）：id 由 BIGSERIAL 改为 BIGINT，不用序列。
+        // id 由 BIGSERIAL 改为 BIGINT，不用序列。
         //   理由：序列在多实例部署下产生争用，且与 PO 的 IdType.ASSIGN_ID 语义不一致
         //   （V20261013_02__frm_table_sync_status.sql 注释里已记录过这个历史教训）。
         //   PRIMARY KEY 用表级约束写在括号末尾，与下面的 UNIQUE 约束并列。
@@ -887,7 +886,7 @@ public class FormTableManagerService {
             }
         }
 
-        // 20261013-chenweihua: 业务主键 + JSONB 兜底列（方案 §10.1、§6.4）
+        // 业务主键 + JSONB 兜底列（方案 §10.1、§6.4）
         //   biz_key —— 业务主键，让数据可脱离流程实例独立存在。
         //              流程场景 = {instId}:{stepId}；独立场景 = standalone:{uuid}
         //   f_ext   —— 兜底列，DDL 失败时数据先进这里，补偿成功后提升为真实列。
@@ -907,14 +906,14 @@ public class FormTableManagerService {
         sb.append("    update_time     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,\n");
         sb.append("    submit_time     TIMESTAMP,\n");
         sb.append("    del_flag        SMALLINT     NOT NULL DEFAULT 0,\n");
-        // 20261013-变更：tenant_id 由 BIGINT DEFAULT 0 改为 VARCHAR(20) DEFAULT '000000'。
+        // tenant_id 由 BIGINT DEFAULT 0 改为 VARCHAR(20) DEFAULT '000000'。
         // 与全库 700+ 表（含 fe_frm_physical_table 等元数据表）对齐。
         // 原类型不一致没暴露，是因为动态表读写全走 JdbcTemplate 绕开了 MP 租户拦截器链；
         // 一旦动态表进入 MP 视野，拦截器注入的 StringValue('000000') 会让 PG 报
         // invalid input syntax for type bigint。存量表已由
         // V20261013__frm_tenant_id_varchar.sql 迁移（36 行数据 0 值归一为 '000000'）。
         sb.append("    tenant_id       VARCHAR(20)  NOT NULL DEFAULT '000000',\n");
-        // 20261013-chenweihua（F9.2）：主键约束从内联 BIGSERIAL PRIMARY KEY 移到这里，
+        // 主键约束从内联 BIGSERIAL PRIMARY KEY 移到这里，
         //   这样 id 列本身可以不带序列默认值。
         sb.append("    CONSTRAINT ").append(quoteIdent(generatePrimaryKeyName(tableName))).append(" PRIMARY KEY (id),\n");
         sb.append("    CONSTRAINT ").append(quoteIdent(generateUniqueConstraintName(tableName))).append(" UNIQUE (inst_id, step_id)\n");
@@ -925,7 +924,7 @@ public class FormTableManagerService {
     /**
      * 生成 CREATE INDEX SQL
      *
-     * <p>20261013-chenweihua（F9.1）索引策略收敛：7 个 → 2 个。</p>
+     * <p>：7 个 → 2 个。</p>
      *
      * <p><b>收敛依据（硬规则，不是维护中的清单）</b>：
      * 本表所有<b>业务列一律以 {@code f_} 开头</b>（见 COLUMN_PREFIX），
@@ -953,7 +952,7 @@ public class FormTableManagerService {
             + " ON " + quoteIdent(tableName) + " (form_id, form_version)");
         sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_create_time")
             + " ON " + quoteIdent(tableName) + " (create_time DESC) WHERE del_flag = 0");
-        // 20261014-chenweihua（A5 实测暴露的缺口）：biz_key 部分唯一索引。
+        // 实测暴露的缺口）：biz_key 部分唯一索引。
         // 之前只建在存量 6 张表上（来源不明，代码里查无此串），新建表完全没有它 ⇒
         // FormDataRepository.upsertByBizKey 的 ON CONFLICT (form_key, biz_key) 推断不到唯一索引，
         // PG 报 42P10 ⇒ 新建表单的「非流程场景写入」100% 失败。
@@ -965,7 +964,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261014-chenweihua: 生成 biz_key 部分唯一索引名（与 upsertByBizKey 的冲突目标配套）
+     * 生成 biz_key 部分唯一索引名（与 upsertByBizKey 的冲突目标配套）
      *
      * <p>命名规则刻意与存量 6 张表上已有的索引保持一致：{@code uk_frm_biz_} + 表名去掉
      * {@code fe_frm_} 前缀，例如 {@code fe_frm_fd_6_v1 → uk_frm_biz_fd_6_v1}。
@@ -993,7 +992,7 @@ public class FormTableManagerService {
      * 问题：simpleTableNameSuffix 截断后短名可能碰撞，导致 PG 建约束时报 "constraint already exists"。
      * 修复：使用 shortHash(tableName)（4 字符），保证唯一性。
      *
-     * 20260724-变更：从 uk_frm_<hash>_inst 改成 uk_frm_<hash>_inst_step
+     * 从 uk_frm_<hash>_inst 改成 uk_frm_<hash>_inst_step
      *   - 原约束 UNIQUE(inst_id) 不支持"同一表单在不同步骤独立保存"
      *   - 新约束 UNIQUE(inst_id, step_id) 支持：
      *       a) 共享：所有共享步骤的 step_id 都填"源步骤" → 同一行
@@ -1004,7 +1003,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 生成主键约束名（F9.2 把主键从内联语法改为表级约束时需要）
+     * 生成主键约束名（F9.2 把主键从内联语法改为表级约束时需要）
      *
      * <p>必须显式命名：PG 对未命名约束会自动生成 {@code <table>_pkey}，
      * 那样所有动态表的主键约束名就成了 {@code fe_frm_fd_6_v1_pkey} 这种带表名的形式，
@@ -1104,7 +1103,7 @@ public class FormTableManagerService {
                 try { return Short.toString(Short.parseShort(val)); }
                 catch (Exception e) { return "0"; }
             default:
-                // 20261018-chenweihua-安全整改（L-2）：统一走 stringLiteral，
+                // 统一走 stringLiteral，
                 // 由它把「服务端 standard_conforming_strings 必须为 on」这个隐式
                 // 前提换成显式的反斜杠拒绝。VARCHAR/TEXT/JSONB/DATE/TIMESTAMP
                 // 以及未知类型都落到这里，语义与原先逐分支翻倍完全一致。
@@ -1139,7 +1138,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 执行 DDL（带审计 + 触发来源）
+     * 执行 DDL（带审计 + 触发来源）
      *
      * <p>所有 DDL 一律经 {@link JdbcTemplateDdlExecutor#execute} 出口，
      * 不再直接调 jdbcTemplate.execute —— 这是 F6.4「DDL 执行器收口」的目的：
@@ -1171,7 +1170,7 @@ public class FormTableManagerService {
 
         // ===== 装饰性 DDL：COMMENT + INDEX（不抛异常，主 DDL 已成功） =====
         if ("CREATE_TABLE".equals(ddlType)) {
-            // 20261014-chenweihua: 表注释改发自描述协议（设计 §5.3，验收项 A3）。
+            // 表注释改发自描述协议（设计 §5.3，验收项 A3）。
             // 原实现直接写表单标题（schema.getFormName()），
             // 「元数据表丢失时凭 obj_description LIKE 'FORMDATA|%' 反推归属」的协议从未落地。
             // 标题不丢：追加在协议尾部 title= 段；反查 SQL 按 split_part 位置取
@@ -1202,7 +1201,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261014-chenweihua: 自描述表注释（设计文档 §5.3，验收项 A3）
+     * 自描述表注释（设计文档 §5.3，验收项 A3）
      *
      * <p>格式：{@code FORMDATA|formKey=fd_6|slug=fd_6|rev=1|oid=28461|driver=form-physical-table/2.0|title=报销单}
      * 用途：元数据表丢失时，运维可凭 {@code obj_description(c.oid) LIKE 'FORMDATA|%'} 反查表的归属，
@@ -1273,7 +1272,7 @@ public class FormTableManagerService {
             fm.setDefaultValue(f.getDefaultValue());
             fm.setOrdinal(existingFields.size() + 1);
             fm.setWidgetType(f.getWidgetType());
-            // 20261013-chenweihua（B1/F1.2）：ADD COLUMN 的新字段一律 ACTIVE
+            // ADD COLUMN 的新字段一律 ACTIVE
             fm.setLifecycle(FieldLifecycle.ACTIVE.name());
             fm.setCreatedTime(LocalDateTime.now());
             fieldMetaMapper.insert(fm);
@@ -1285,7 +1284,7 @@ public class FormTableManagerService {
     // ===================== 字段生命周期（B1 / F1.4） =====================
 
     /**
-     * 20261013-chenweihua: 识别退役字段（方案 §6.1 / §6.3）
+     * 识别退役字段（方案 §6.1 / §6.3）
      *
      * <p>物理列<b>永不 DROP</b>。组件从设计器删掉后：
      * ① 旧 schema 里有、新 schema 里没有 ⇒ lifecycle 置 RETIRED
@@ -1318,7 +1317,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 同步字段 lifecycle（退役 + 复活）
+     * 同步字段 lifecycle（退役 + 复活）
      *
      * <p>在增量同步路径（表已存在）调用，做两件事：</p>
      * <ol>
@@ -1378,7 +1377,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 更新单个字段的生命周期
+     * 更新单个字段的生命周期
      *
      * <p>用 JdbcTemplate 直写而不是 MP 的 updateById：这里只需要改一个列，
      * 走 MP 会把整行所有字段都带上（updated_time 等），并发下反而互相覆盖。</p>
@@ -1493,7 +1492,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261018-chenweihua-安全整改（L-2）：DDL 字符串字面量的唯一构造入口。
+     * 安全整改（L-2）：DDL 字符串字面量的唯一构造入口。
      *
      * <p><b>原实现的隐式前提</b>：把 {@code '} 翻倍成 {@code ''} 是否安全，取决于
      * 服务端 {@code standard_conforming_strings}。该 GUC 在 PG 9.1 起默认为 on，
@@ -1518,7 +1517,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20260724-新增：从 formKey 反推 formId
+     * 从 formKey 反推 formId
      *
      * formKey 约定：
      *   - form_design 来源：  fd_<formId>           → "123"
@@ -1537,7 +1536,7 @@ public class FormTableManagerService {
     /**
      * 字符串值转义（不含两侧引号，由调用方自行包裹）
      *
-     * <p>20261018-chenweihua-安全整改（L-2）：在翻倍之外显式拒绝反斜杠与 NUL。
+     * <p>：在翻倍之外显式拒绝反斜杠与 NUL。
      * 翻倍是否充分取决于服务端 {@code standard_conforming_strings}，把它关掉时
      * 反斜杠会重新成为转义符；这里让含反斜杠的值直接进不来，该前提就不再成立。</p>
      */
@@ -1623,7 +1622,7 @@ public class FormTableManagerService {
     // ===================== 归档能力（B9 / F9.3） =====================
 
     /**
-     * 20261013-chenweihua: 把物理表转为只读（归档）
+     * 把物理表转为只读（归档）
      *
      * <p><b>为什么需要</b>（方案 RK1）：一版本一表 ⇒ 100 表单 × 10 版本 = 1000 张表。
      * 老版本的表几乎不再写入，但它们仍占着连接、索引、备份体积与运维注意力。
@@ -1669,7 +1668,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 解除只读（取消归档）
+     * 解除只读（取消归档）
      *
      * <p>与 {@link #archiveTable} 对称。保留它不是为了「归档错了能改」，
      * 而是因为归档是<b>可逆操作</b>这一点本身能降低运维的心理负担 ——
@@ -1696,7 +1695,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 判断表是否已归档（只读）
+     * 判断表是否已归档（只读）
      */
     public boolean isTableArchived(String tableName) {
         if (tableName == null || tableName.isBlank() || !checkTableExists(tableName)) {
@@ -1714,7 +1713,7 @@ public class FormTableManagerService {
     }
 
     /**
-     * 20261013-chenweihua: 按「保留最近 N 个版本」批量归档
+     * 按「保留最近 N 个版本」批量归档
      *
      * @param formKey       表单 key
      * @param keepRecentN   保留最近的几个版本不归档；≤0 表示全部归档
@@ -1771,7 +1770,7 @@ public class FormTableManagerService {
     /**
      * widget 类型 → DB 类型（静态方法，供 FormSchemaParser 调用）
      *
-     * <p>20261013-重构为四级查找，替代原来「精确键 → 驼峰转下划线 → 兜底」三级：</p>
+     * <p>，替代原来「精确键 → 驼峰转下划线 → 兜底」三级：</p>
      * <ol>
      *   <li>精确键命中静态表</li>
      *   <li>驼峰转下划线后命中（兼容 snake_case 调用方）</li>
@@ -1794,7 +1793,7 @@ public class FormTableManagerService {
     /**
      * widget 类型 + props.type → DB 类型。
      *
-     * <p>20261013-新增。实测发现 form-create 的 input 控件用 props.type 区分形态：
+     * <p>。实测发现 form-create 的 input 控件用 props.type 区分形态：
      * {@code type=input} + {@code props.type=textarea} 是多行文本，
      * 按 VARCHAR(255) 建列会把长文本截断。</p>
      *
@@ -1877,7 +1876,7 @@ public class FormTableManagerService {
     /**
      * 家族规则匹配：按「包含」语义 + 权重优先选取。
      *
-     * <p>20261013-三次真实失败后定稿的算法。演进过程值得留着，因为每个坑都不是显而易见的：</p>
+     * <p>。演进过程值得留着，因为每个坑都不是显而易见的：</p>
      * <ol>
      *   <li>v1 只做 startsWith → {@code someRichEditorPro} 漏（家族名在中间）</li>
      *   <li>v2 改成首尾双向 → {@code dateRangeX} 漏（尾部还有版本后缀）</li>

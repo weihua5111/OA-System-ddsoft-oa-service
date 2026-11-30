@@ -16,7 +16,7 @@ import java.util.Date;
  * 兼容 {@code timestamp} 与 {@code timestamp with time zone} 两种列型的
  * {@link LocalDateTime} 类型转换器。
  *
- * <p>20261020-chenweihua-为什么需要它：</p>
+ * <p>：</p>
  * <p>MyBatis 自带的 {@code LocalDateTimeTypeHandler} 读列走的是
  * {@code rs.getObject(columnName, LocalDateTime.class)}。这个重载在 PostgreSQL 驱动上
  * <b>只对 {@code timestamp without time zone} 有效</b>；列是 {@code timestamptz} 时直接抛：</p>
@@ -36,13 +36,13 @@ import java.util.Date;
  * <p>即：{@code rs.getObject()}（不带类型）对两种列型都返回 {@code java.sql.Timestamp}，
  * 再调 {@code toLocalDateTime()} 即可，两种列型通吃，且不需要改表结构。</p>
  *
- * <p>20261020-chenweihua-为什么不全局注册：全局替换会改变所有
+ * <p>：全局替换会改变所有
  * {@code LocalDateTime} 字段的读取路径，影响面远超本次问题。
  * 本转换器只在确实需要容错的字段上用
  * {@code @TableField(typeHandler = ...)} 局部挂载，
  * 并配合 {@code @TableName(autoResultMap = true)} 让 MyBatis-Plus 生效。</p>
  *
- * <p>20261020-chenweihua-与 DDL 修正的关系：{@code newtab_recent_app.last_use_time}
+ * <p> DDL 修正的关系：{@code newtab_recent_app.last_use_time}
  * 的列型根因已由 {@code db/migration/20261020_newtab_last_use_time_timezone_fix.sql}
  * 转成 {@code timestamp without time zone}，与全库其余表对齐。
  * 本转换器保留，作用有两层：
@@ -50,8 +50,6 @@ import java.util.Date;
  * 二是给以后万一再出现带时区的业务时间列提供现成可用的字段级容错，
  * 不必等到排查出转换矩阵才动手。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class TolerantLocalDateTimeTypeHandler extends BaseTypeHandler<LocalDateTime> {
 

@@ -19,7 +19,6 @@ import java.util.Map;
 /**
  * IM 提示词服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

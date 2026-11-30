@@ -18,10 +18,8 @@ import java.util.List;
 
 /**
  * 快捷应用Controller
- * 20260515-陈伟华-快捷应用管理接口
+ * 快捷应用管理接口
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Tag(name = "快捷应用管理", description = "快捷应用：查询、添加、删除、排序")
@@ -35,7 +33,7 @@ public class NewtabQuickAppController {
 
     /**
      * 查询当前用户的快捷应用列表
-     * 20260515-陈伟华-按排序号升序返回
+     * 按排序号升序返回
      */
     @SaCheckLogin
     @GetMapping("/list")
@@ -48,7 +46,7 @@ public class NewtabQuickAppController {
 
     /**
      * 批量保存快捷应用
-     * 20260515-陈伟华-先删除旧数据，再批量插入新数据
+     * 先删除旧数据，再批量插入新数据
      */
     @SaCheckLogin
     @PostMapping("/batch-save")
@@ -62,7 +60,7 @@ public class NewtabQuickAppController {
 
     /**
      * 添加快捷应用
-     * 20260515-陈伟华-添加单个快捷应用
+     * 添加单个快捷应用
      */
     @SaCheckLogin
     @PostMapping("/add")
@@ -74,7 +72,7 @@ public class NewtabQuickAppController {
 
     /**
      * 删除快捷应用
-     * 20260515-陈伟华-从快捷栏移除应用
+     * 从快捷栏移除应用
      */
     @SaCheckLogin
     @DeleteMapping("/delete")
@@ -87,7 +85,7 @@ public class NewtabQuickAppController {
 
     /**
      * 更新排序
-     * 20260515-陈伟华-拖拽排序后更新
+     * 拖拽排序后更新
      */
     @SaCheckLogin
     @PutMapping("/update-sort")

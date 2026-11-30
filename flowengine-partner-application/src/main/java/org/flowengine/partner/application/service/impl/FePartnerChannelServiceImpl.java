@@ -41,7 +41,7 @@ import java.util.List;
 
 /**
  * 渠道门店与报单应用服务实现（契约 03 卷 §3.3 专项族 channel）。
- * 20261116-chenweihua：只注入 Repository 端口；demo/channel.ts 守卫序与文案逐字复刻。
+ * 只注入 Repository 端口；demo/channel.ts 守卫序与文案逐字复刻。
  *
  * <p><b>归属</b>：父伙伴 owner 档子资源（门店/报单/POS 表无 owner 列），
  * 列表经 {@link PartnerSubResourceScope} 收敛，单条操作走 {@link PartnerScopeGuard#assertScope}。

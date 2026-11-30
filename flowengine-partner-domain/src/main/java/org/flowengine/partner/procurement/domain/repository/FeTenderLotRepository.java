@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 标段仓储端口（契约 06 卷 §6.5）。20261117-chenweihua：selectByProjectId(s) 供项目详情聚合 lotIds。
+ * 标段仓储端口（契约 06 卷 §6.5）。：selectByProjectId(s) 供项目详情聚合 lotIds。
  */
 public interface FeTenderLotRepository {
 

@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261126-chenweihua
  * 问题-标签关联持久化对象（qa_question_tag）——字段与 V20261126_01 迁移列一一对应。
  * (question_id, tag_id) 局部唯一；列表页按 questionIds 批量取回组装，禁 N+1。
  */

@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * 伙伴 Kraljic 分层应用服务（契约 01 卷资源 partnerTier，owner 档子资源）。
- * 20261116-chenweihua：只注入 Repository 端口（分层端口 + 主档端口）。
+ * 只注入 Repository 端口（分层端口 + 主档端口）。
  *
  * <p><b>归属借父伙伴推导</b>：分层表无 owner_id/dept_id 列，列表经 {@link PartnerSubResourceScope}
  * 收敛，单条操作加载父伙伴后走 {@link PartnerScopeGuard#assertScope}。

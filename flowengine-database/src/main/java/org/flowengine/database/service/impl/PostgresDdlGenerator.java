@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: PostgreSQL 建表 DDL 生成器（F4.1）。
+ * PostgreSQL 建表 DDL 生成器（F4.1）。
  *
  * <h2>为什么需要它</h2>
  * <p>原 {@code SqlEditorServiceImpl.getTableDDL()} 只实现了 MySQL 的
@@ -33,7 +33,6 @@ import java.util.Map;
  * 它对 {@code varchar(64)}、{@code numeric(18,4)}、{@code integer[]}、
  * {@code USER-DEFINED} 类型都能给出正确结果。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Component
@@ -43,7 +42,7 @@ public class PostgresDdlGenerator {
     private static final String DEFAULT_SCHEMA = "public";
 
     /**
-     * 20261013-chenweihua: 生成建表 DDL。
+     * 生成建表 DDL。
      *
      * @param jdbc   连到目标库的 JdbcTemplate
      * @param schema schema 名，null 取 public
@@ -169,7 +168,7 @@ public class PostgresDdlGenerator {
         // 用 pg_get_constraintdef 而不是自己拼：它输出的是 PG 认定的规范写法，
         //    对复合主键、外键的列顺序、ON DELETE 动作都能正确还原。
         //
-        // 20261014-chenweihua 修复：必须排除 contype='n'（NOT NULL 约束）。
+        // 修复：必须排除 contype='n'（NOT NULL 约束）。
         //    pg_get_constraintdef 对 NOT NULL 返回的是 NOT NULL id —— 这是列约束的写法，
         //    而这里把它当表级约束拼进 CREATE TABLE 的约束行 ⇒ 生成
         //        CREATE TABLE t ("id" bigint NOT NULL, ..., NOT NULL id, PRIMARY KEY (id));
@@ -223,7 +222,7 @@ public class PostgresDdlGenerator {
     }
 
     /**
-     * 20261013-chenweihua: 去掉 DDL 片段中指向本表的 schema 限定。
+     * 去掉 DDL 片段中指向本表的 schema 限定。
      *
      * <p>只处理 {@code ON <schema>.<table>} 与 {@code <schema>.<table>} 两种形态，
      * 且只替换<b>恰好等于本 schema</b> 的前缀 —— 指向别的 schema 的表（如外键引用的
@@ -241,7 +240,7 @@ public class PostgresDdlGenerator {
     }
 
     /**
-     * 20261013-chenweihua: 取该表<b>独占拥有</b>的序列（serial / bigserial 列）。
+     * 取该表<b>独占拥有</b>的序列（serial / bigserial 列）。
      *
      * <p>只取 {@code dep.d} 为 true 的序列：那是真正「属于这张表」的序列
      * （由 {@code serial} / {@code bigserial} 自动创建并被该表依赖）。
@@ -302,7 +301,7 @@ public class PostgresDdlGenerator {
     }
 
     /**
-     * 20261013-chenweihua: 类型名归一化（供单测与调用方参考）。
+     * 类型名归一化（供单测与调用方参考）。
      *
      * <p>本类生成 DDL 时<b>不需要</b>这个方法 —— 因为直接用了
      * {@code format_type}，拿到的一���是 PG 的规范写法。

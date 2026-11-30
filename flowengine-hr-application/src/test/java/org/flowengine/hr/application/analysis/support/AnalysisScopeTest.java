@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B4-T1 数据权限子树口径钉死（逐字对照前端 dashboard.vue L36-83 /
+ * T1 数据权限子树口径钉死（逐字对照前端 dashboard.vue L36-83 /
  * report.vue L26-70：canManageAll=PERF_CALIBRATE 持有者、parentId 闭包子树、
  * 解析不到档案=空集不泄露、byUser 全档案归口、候选人需求→发布单→面试/Offer 链路归口）。
  * 把子树误判成全量/把空集误判成全量/链路归口漏段，本类对应用例必红。

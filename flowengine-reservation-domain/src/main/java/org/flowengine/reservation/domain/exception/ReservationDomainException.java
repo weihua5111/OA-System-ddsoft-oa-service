@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 
 /**
  * 预约领域业务异常工厂
- * 20261007-chenweihua：领域规则校验失败时统一从这里取异常实例。
+ * 领域规则校验失败时统一从这里取异常实例。
  *
  * <p>用静态工厂而不是自定义异常子类，原因有二：
  * <ul>

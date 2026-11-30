@@ -22,8 +22,6 @@ import java.util.List;
 /**
  * Synchronization record and device controller
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 @Slf4j
 @Tag(name = "IM synchronization", description = "Synchronization record and device management")
@@ -182,7 +180,7 @@ public class ImSyncController {
                 return R.fail(401, "User not logged in");
             }
 
-            // 20261016-chenweihua-安全加固：原实现取到 userId 后只把 deviceId 传给 service，没有做归属校验，
+            // 原实现取到 userId 后只把 deviceId 传给 service，没有做归属校验，
             // 任意登录用户都能刷新他人设备心跳。照搬 getDeviceDetail 的归属校验写法，不自造响应码风格。
             SyncDeviceDTO device = syncService.getDeviceDetail(deviceId);
             if (device == null) {
@@ -215,7 +213,7 @@ public class ImSyncController {
                 return R.fail(401, "User not logged in");
             }
 
-            // 20261016-chenweihua-安全加固：原实现取到 userId 后只把 deviceId 传给 service，没有做归属校验，
+            // 原实现取到 userId 后只把 deviceId 传给 service，没有做归属校验，
             // 任意登录用户都能注销他人设备。照搬 getDeviceDetail 的归属校验写法，不自造响应码风格。
             SyncDeviceDTO device = syncService.getDeviceDetail(deviceId);
             if (device == null) {

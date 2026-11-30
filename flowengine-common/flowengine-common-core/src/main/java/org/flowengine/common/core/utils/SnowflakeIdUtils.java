@@ -7,8 +7,6 @@ import org.flowengine.common.core.exception.ServiceException;
 /**
  * 雪花算法工具类
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class SnowflakeIdUtils {
 

@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 首页初始化DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class HomeInitDTO implements Serializable {

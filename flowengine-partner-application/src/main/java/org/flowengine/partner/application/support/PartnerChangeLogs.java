@@ -7,7 +7,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 伙伴变更流水构造工具（系统副作用留痕专用）。
- * 20261115-chenweihua：准入审核 / 黑名单列入 / 解禁等动作的副作用统一经此构造流水实体，
+ * 准入审核 / 黑名单列入 / 解禁等动作的副作用统一经此构造流水实体，
  * 再由各服务注入 {@code FePartnerChangeLogRepository.insert} 写入 ——
  * 绕过 changelog 应用服务的范围校验（副作用的合法性已由动作本身校验）。
  *

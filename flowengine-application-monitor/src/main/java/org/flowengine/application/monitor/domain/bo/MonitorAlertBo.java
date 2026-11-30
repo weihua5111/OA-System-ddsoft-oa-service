@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 监控告警查询对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "监控告警查询对象")

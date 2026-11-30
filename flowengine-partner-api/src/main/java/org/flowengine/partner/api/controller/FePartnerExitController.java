@@ -35,7 +35,7 @@ import java.util.List;
 /**
  * 退出流程族接口（契约 05 卷 §5.8：/partner/exit，穷尽写端点 + 读面补充三 list + 前置清单）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * 族级复用标准动词权限（audit/商机族先例）：三 list + checklist → partner:exit:list；案件/承接/回收创建 → partner:exit:add；
  * 其余动作 → partner:exit:edit（菜单迁移随收尾批补）。create 案件/承接/回收回新 id（R.ok("操作成功", id)）；
  * submit 回含阻塞项数的成功文案（R.okMsg，阻塞数后端算）；checklist 回 R&lt;List&gt;（后端算 7 项）；纯动作 R.ok()。

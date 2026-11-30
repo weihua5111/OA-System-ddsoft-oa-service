@@ -26,7 +26,6 @@ import java.util.Optional;
  * 被依赖：FlowHallConfigApplicationService（只经 FlowHallConfigRepository 接口）
  * 约束：JSON 编解码只允许出现在这一层 —— application.definition 包受 ArchUnit R4 门禁，不得引用 infrastructure
  *
- * 20261104-chenweihua
  *
  * 写库前把 null 归一为 ''/0/[]/{} ：表的业务列全部 NOT NULL，
  * 而 MyBatis-Plus 默认字段策略会整列省略 null 值 —— 不归一的话

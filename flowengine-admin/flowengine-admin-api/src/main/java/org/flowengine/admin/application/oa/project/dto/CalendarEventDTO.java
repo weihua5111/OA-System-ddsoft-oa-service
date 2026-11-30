@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 日历事件DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class CalendarEventDTO implements Serializable {

@@ -18,7 +18,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 /**
  * 工单优先级判定规则仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同门户配置仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同门户配置仓储。
  */
 @RequiredArgsConstructor
 @Repository

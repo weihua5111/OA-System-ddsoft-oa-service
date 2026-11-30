@@ -8,13 +8,11 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 
 /**
- * 20261107-chenweihua-日程工作情况回复PO（fe_oa_calendar_reply）
+ * 日程工作情况回复PO（fe_oa_calendar_reply）
  *
  * <p>attach_json / mention_json 是 TEXT 列存 JSON 文本，PO 用 String 原样读写；
  * 不挂 JsonbTypeHandler —— 那是 jsonb 列专用，TEXT 列挂它反而改变落库语义。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

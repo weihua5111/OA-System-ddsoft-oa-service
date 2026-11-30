@@ -13,8 +13,6 @@ import java.util.List;
 /**
  * 群公告已读记录Mapper。
  *
- * @author 陈伟华
- * @date 2026-11-09
  */
 @Mapper
 public interface ImGroupAnnouncementReadMapper extends BaseMapper<ImGroupAnnouncementRead> {

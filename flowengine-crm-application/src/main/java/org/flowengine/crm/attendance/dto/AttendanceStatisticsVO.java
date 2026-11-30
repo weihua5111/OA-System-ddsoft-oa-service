@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 考勤统计 VO
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "考勤统计信息")

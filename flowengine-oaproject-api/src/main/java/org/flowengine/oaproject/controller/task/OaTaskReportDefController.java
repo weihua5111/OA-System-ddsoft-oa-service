@@ -17,8 +17,6 @@ import java.util.Map;
 /**
  * 自定义报表Controller（B-P4-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/report-def")

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接联合商机阶段（契约 05 卷 §5.1 / 附录 A.48，business.ts JointOpp）。
- * 20261116-chenweihua：lead / proposal / negotiation / won / lost。
+ * lead / proposal / negotiation / won / lost。
  */
 @Getter
 public enum PartnerJointOppStageEnum {

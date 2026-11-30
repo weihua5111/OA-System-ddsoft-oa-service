@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 绩效任务仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）——自评→上级评→校准→确认
  * 状态机推进并发安全靠它兜底；同期间同人生成去重与 gradeOf 阈值判定由应用层。
  */

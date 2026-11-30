@@ -30,7 +30,7 @@ public interface AttendanceDailySummaryRepository {
     List<AttendanceDailySummary> findByDeptIdAndDateRange(Long deptId, String startDate, String endDate);
 
     /**
-     * 20261031-chenweihua 管理端全员考勤统计用：一次查回区间内的每日汇总。
+     * 管理端全员考勤统计用：一次查回区间内的每日汇总。
      *
      * <p>注意本方法不按部门过滤：attendance_daily_summary 没有 dept_id，
      * 按部门筛选只能先由打卡明细里的 dept_id 定出人员，再从返回的行里挑这些人的 ——

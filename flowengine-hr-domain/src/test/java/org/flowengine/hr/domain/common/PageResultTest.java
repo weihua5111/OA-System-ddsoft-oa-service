@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua：B0-T7 分页外壳纯规则测试。
+ * T7 分页外壳纯规则测试。
  * 钉住：rows 允许为空但绝不为 null（空态白屏防线）；empty 工厂 total=0；of 透传分页参数。
  */
 @Tag("dev")

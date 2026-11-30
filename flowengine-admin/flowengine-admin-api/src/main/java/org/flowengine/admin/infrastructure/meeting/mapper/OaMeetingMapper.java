@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * 会议Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface OaMeetingMapper extends BaseMapper<OaMeetingEntity> {

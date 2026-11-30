@@ -18,8 +18,6 @@ import java.util.List;
 /**
  * OA任务检查清单Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/checklist")
@@ -76,7 +74,7 @@ public class OaTaskCheckItemController extends OaTaskBaseController {
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:check-item:edit")
     public R<?> updateCheckItem(@PathVariable Long id, @RequestBody OaTaskCheckItemCreateDTO dto) {
-        // 20261120：编辑传整个 DTO（标题/子任务/周期/日期/检查人），仅新建人可编辑的校验在服务层
+        // 编辑传整个 DTO（标题/子任务/周期/日期/检查人），仅新建人可编辑的校验在服务层
         checkItemService.updateCheckItem(id, dto, getCurrentUserId());
         return R.ok();
     }
@@ -119,7 +117,7 @@ public class OaTaskCheckItemController extends OaTaskBaseController {
     /**
      * 批量添加检查项（整批共用一个子任务）
      *
-     * <p>20261023-chenweihua：新增必填 subTaskId，与单条新增保持同一条不变式。
+     * <p>：新增必填 subTaskId，与单条新增保持同一条不变式。
      */
     @PostMapping("/batch/add/{taskId}")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)

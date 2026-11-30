@@ -3,7 +3,7 @@ package org.flowengine.common.satoken.whitelist;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * 自定义登录入口的动态免登录白名单 SPI（20261013-chenweihua）
+ * 自定义登录入口的动态免登录白名单 SPI（
  *
  * <p>【解决什么问题】</p>
  * 管理员在 /svc/login-settings 把登录风格设为「全自定义」并填写一个站内路由后，
@@ -29,7 +29,6 @@ import jakarta.servlet.http.HttpServletRequest;
  *       页面级接口（如按 pageId 查事件）必须校验该页属于被配置的项目。</li>
  * </ol>
  *
- * @author chenweihua
  */
 public interface LoginEntryWhitelist {
 

@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 培训报名仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）——状态机推进并发安全靠它兜底；
  * 防重口径为三键唯一 (plan_id, course_id, user_id) WHERE del_flag='0' 部分唯一索引库级兜底
  * （需求说明 (plan_id,user_id) 措辞与冻结种子「同人同计划 3 门课」冲突，以种子为准，见 V20261117_11 头注释差异 1）；

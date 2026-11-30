@@ -49,7 +49,6 @@ import java.util.*;
 /**
  * 用户 业务层处理
  *
- * @author 陈伟华
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -453,7 +452,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
                 .set(SysUser::getPhonenumber, user.getPhonenumber())
                 .set(SysUser::getEmail, user.getEmail())
                 .set(SysUser::getSex, user.getSex())
-                // 20261028-兼容层拆除后补：个人资料同时放开地址/微信号更新（sys_user.address/wechat 原生字段）
+                // 个人资料同时放开地址/微信号更新（sys_user.address/wechat 原生字段）
                 .set(ObjectUtil.isNotNull(user.getAddress()), SysUser::getAddress, user.getAddress())
                 .set(ObjectUtil.isNotNull(user.getWechat()), SysUser::getWechat, user.getWechat())
                 .eq(SysUser::getUserId, user.getUserId()));

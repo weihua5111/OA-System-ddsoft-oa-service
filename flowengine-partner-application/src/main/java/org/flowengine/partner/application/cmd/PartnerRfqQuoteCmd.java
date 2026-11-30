@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 提交报价入参（契约 02 卷 §2.3，附录 A.100.1）。
  *
- * <p>20261115-chenweihua：兼容契约 {@code lines:[{sku,price,lead}]} 与 demo 单条 {@code price}
+ * <p>：兼容契约 {@code lines:[{sku,price,lead}]} 与 demo 单条 {@code price}
  * （未传 lines 时把单价铺到该 RFQ 的全部明细行）。同 RFQ 同伙伴非 rejected 报价去重覆盖。
  * quotedAt/validUntil/status/score 为系统维护字段。
  */

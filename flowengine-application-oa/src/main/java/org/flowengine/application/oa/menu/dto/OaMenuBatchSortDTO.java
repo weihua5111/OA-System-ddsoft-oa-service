@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 菜单批量排序DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuBatchSortDTO(
         @NotEmpty(message = "排序列表不能为空")

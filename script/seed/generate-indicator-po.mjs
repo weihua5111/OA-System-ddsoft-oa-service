@@ -1,4 +1,4 @@
-// 20261115-chenweihua 指标治理 PO 生成器（一次性工具）
+// 指标治理 PO 生成器（一次性工具）
 // 依据 V20261115_15__indicator_core.sql 的建表字段批量生成 PO，避免手抄漏字段。
 // 类型映射：varchar/text/char -> String；numeric -> BigDecimal；integer -> Integer；
 //           bigint -> Long；timestamp -> LocalDateTime。
@@ -398,7 +398,6 @@ for (const [table, cls, desc, cols] of tables) {
 ${importBlock}
 
 /**
- * 20261115-chenweihua
  * ${desc}持久化对象（${table}）。
  */
 @Data

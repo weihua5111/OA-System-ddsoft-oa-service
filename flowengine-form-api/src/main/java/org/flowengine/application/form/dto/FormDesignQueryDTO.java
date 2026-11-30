@@ -7,9 +7,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-表单分页查询DTO
+ * 表单分页查询DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "表单分页查询")
 public class FormDesignQueryDTO implements Serializable {

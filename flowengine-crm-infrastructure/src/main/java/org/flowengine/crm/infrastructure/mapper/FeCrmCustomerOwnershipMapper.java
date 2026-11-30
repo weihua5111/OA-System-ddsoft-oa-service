@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmCustomerOwnershipPO;
 
 /**
- * 20261103-chenweihua（BP-10）
+ * 10）
  * CRM 客户归属变更流水 Mapper。
  *
  * <p>零 XML、零裸 SQL：全部查询由 infrastructure 侧的仓储实现用条件构造器拼装，

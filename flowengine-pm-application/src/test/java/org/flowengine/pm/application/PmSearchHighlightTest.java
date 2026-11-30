@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 搜索高亮契约（20261128-chenweihua）：
+ * 搜索高亮契约（：
  * ①命中关键词用 &lt;em&gt; 包裹；②标题中的 HTML 必须转义后再高亮——
  * 否则「&lt;img onerror&gt;」这类标题会被 v-html 直接执行（存储型 XSS）；
  * ③无命中时整体转义返回，前端仍可安全渲染。

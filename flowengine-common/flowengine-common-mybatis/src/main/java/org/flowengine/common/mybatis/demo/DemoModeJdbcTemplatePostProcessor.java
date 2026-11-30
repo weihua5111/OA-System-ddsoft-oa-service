@@ -7,7 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * 把容器里的 {@link JdbcTemplate} 统一换成 {@link DemoModeJdbcTemplate}。
  *
- * <p>20261123-chenweihua：为什么用 BeanPostProcessor 而不是在配置类里自己声明一个
+ * <p>：为什么用 BeanPostProcessor 而不是在配置类里自己声明一个
  * {@code JdbcTemplate} Bean。本仓除 Spring Boot 自动配置的那个实例外，还有
  * {@code @Bean("auditJdbcTemplate")} 这样的额外实例（{@code DatabaseConfig}），
  * 自己声明只能覆盖其中一个；后处理器覆盖全部，且业务代码一个字段都不用改。

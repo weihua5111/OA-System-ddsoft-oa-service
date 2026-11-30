@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 渠道结构节点列表查询条件（契约 03 卷通用资源 channelTree / 附录 A.33，owner 档）。
- * 20261116-chenweihua：scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId；
+ * scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId；
  * 分页只分根节点，子孙由应用层组装。
  */
 @Data

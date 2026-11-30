@@ -5,7 +5,6 @@ import java.io.Serial;
 /**
  * OSS异常类
  *
- * @author 陈伟华
  */
 public class OssException extends RuntimeException {
 

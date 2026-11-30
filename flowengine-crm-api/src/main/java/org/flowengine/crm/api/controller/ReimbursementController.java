@@ -24,11 +24,11 @@ import java.util.List;
 
 /**
  * CRM 报销单接口。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @RestController("crmReimbursementController")

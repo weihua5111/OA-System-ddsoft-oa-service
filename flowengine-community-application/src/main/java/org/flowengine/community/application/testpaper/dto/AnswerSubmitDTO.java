@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 答案提交DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record AnswerSubmitDTO(
         @NotNull(message = "试卷ID不能为空")

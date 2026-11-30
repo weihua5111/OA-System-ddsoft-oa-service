@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 激励政策（契约 04 卷通用资源 incentivePolicy / 附录 A.49，真源 demo/incentive.ts IncentivePolicy）。
- * 20261116-chenweihua：公司档（无归属收敛）。desc 映射 policy_desc 列（避开 SQL 保留字）。
+ * 公司档（无归属收敛）。desc 映射 policy_desc 列（避开 SQL 保留字）。
  * 分卷正文 tiers/validFrom/validTo/scope 为字段漂移，以附录 A + demo 形状为准。
  */
 @Data

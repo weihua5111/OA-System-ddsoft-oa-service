@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 项目五分类（契约 06 卷 §6.2，字典 tender_category）。
- * 20261117-chenweihua：真源 demo/procurement.ts projectCategoryLabel。
+ * 真源 demo/procurement.ts projectCategoryLabel。
  */
 @Getter
 public enum TenderCategoryEnum {

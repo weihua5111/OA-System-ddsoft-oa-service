@@ -4,7 +4,7 @@ import java.lang.annotation.*;
 
 /**
  * 分级限流注解
- * 
+ *
  * <p>用于方法级别限流控制，支持5个优先级等级：
  * <ul>
  *   <li>{@link Priority#P0} - 极高优先级：200次/秒，核心交易场景</li>
@@ -13,28 +13,26 @@ import java.lang.annotation.*;
  *   <li>{@link Priority#P3} - 低优先级：20次/秒，统计报表场景</li>
  *   <li>{@link Priority#P4} - 极低优先级：10次/秒，后台任务场景</li>
  * </ul>
- * 
+ *
  * <p>使用示例：
  * <pre>
  * // 默认P2普通优先级
  * {@code @RateLimit}
  * public PageResult<Article> list(ArticleQueryDTO query) { ... }
- * 
+ *
  * // P0极高优先级 - 支付场景
  * {@code @RateLimit(priority = RateLimit.Priority.P0, message = "支付请求过于频繁")}
  * public void pay(PayDTO payDTO) { ... }
- * 
+ *
  * // P1高优先级 - 评论场景
  * {@code @RateLimit(priority = RateLimit.Priority.P1, message = "评论过于频繁")}
  * public void comment(CommentDTO comment) { ... }
- * 
+ *
  * // P3低优先级 - 导出场景
  * {@code @RateLimit(priority = RateLimit.Priority.P3, message = "导出任务较多，请稍后再试")}
  * public void export(ExportDTO export) { ... }
  * </pre>
- * 
- * @author 陈伟华
- * @since 2026-04-03
+ *
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
@@ -59,8 +57,7 @@ public @interface RateLimit {
     
     /**
      * 优先级枚举
-     * 
-     * @author 陈伟华
+     *
      */
     enum Priority {
         /** 极高优先级：200次/秒，核心交易（支付、下单、充值） */

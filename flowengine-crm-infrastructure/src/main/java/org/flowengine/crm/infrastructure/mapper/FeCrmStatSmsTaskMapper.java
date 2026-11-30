@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmStatSmsTaskPO;
 
 /**
- * 20261026-chenweihua
  * CRM 短信群发统计投影 Mapper。
  *
  * <p>零 XML、零裸 SQL：统计取数全部由仓储实现用条件构造器拼装，

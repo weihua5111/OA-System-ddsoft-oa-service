@@ -2,7 +2,7 @@ package org.flowengine.okr.domain.enums;
 
 /**
  * 阻塞项状态。
- * 20261010-chenweihua：方案 §4 M5「三选一强制决策、升级」。
+ * 方案 §4 M5「三选一强制决策、升级」。
  */
 public enum BlockerStatusEnum {
 

@@ -4,8 +4,6 @@ package org.flowengine.workflow.common.exception;
  * 幂等性冲突异常
  * 当检测到重复请求时抛出此异常
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public class IdempotentException extends RuntimeException {
 

@@ -13,8 +13,6 @@ import java.util.List;
  * <p>
  * 注意：本表主键为 {@code linkId}（无 {@code id} 字段），故按主键定位的方法名均带 linkId 前缀。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface FormFieldAttriLinkRepository {
 

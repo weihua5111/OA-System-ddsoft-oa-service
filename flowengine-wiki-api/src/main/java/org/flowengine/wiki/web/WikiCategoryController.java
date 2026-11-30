@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 百科目录接口。
- * 20261127-chenweihua：树查询全员可用；增删改挂 wiki:category:edit。
+ * 树查询全员可用；增删改挂 wiki:category:edit。
  */
 @RestController("wikiCategoryController")
 @RequestMapping("/wiki/category")

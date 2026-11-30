@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * 统计看板接口（方案 §4 M8，S4 交付项）。
  *
- * <p>20261010-chenweihua：所有端点都是<b>纯读</b>且<b>幂等</b>，统一用 GET，
+ * <p>：所有端点都是<b>纯读</b>且<b>幂等</b>，统一用 GET，
  * 不用 POST —— 看板会被前端定时刷新，POST 会被某些网关的幂等策略重复执行，
  * 也会让日志里灌满看不出区别的"写"请求。
  *
@@ -78,7 +78,7 @@ public class StatController {
     }
 
     /**
-     * 看板汇总（20261104-chenweihua 联调补端点）。
+     * 看板汇总（ 联调补端点）。
      * 返回目标数/KR 数/三档信心度/平均分，供 Dashboard 顶部一眼展示。
      */
     @SaCheckPermission("okr:stat:query")
@@ -89,7 +89,7 @@ public class StatController {
     }
 
     /**
-     * 跨周期趋势（20261110-chenweihua，「周期统计图」需求）。
+     * 跨周期趋势（，「周期统计图」需求）。
      * GET /okr/stat/trend?deptId=&limit= → 按周期开始日期<b>升序</b>的最近 limit 个周期。
      *
      * <p>与上面五个查询端点的差别只在横轴：这里是「周期」，那里是「KR」。
@@ -111,7 +111,7 @@ public class StatController {
     }
 
     /**
-     * 目标逐周进度曲线（20261110-chenweihua，「周期统计图」需求）。
+     * 目标逐周进度曲线（，「周期统计图」需求）。
      * GET /okr/stat/objectiveTrend?objectiveId= → 该目标所属周期内逐周的目标加权进度。
      *
      * <p>每周只喂「截至该周（含）每条 KR 最后一次周卡写入的值」，加权算法复用目标当前进度
@@ -129,7 +129,7 @@ public class StatController {
     /**
      * 评分表导出（方案 §4 M8「导出」）。
      *
-     * <p>20261010-chenweihua：单独权限 {@code okr:stat:export}。
+     * <p>：单独权限 {@code okr:stat:export}。
      * 返回明细行而非文件流——文件格式（Excel/CSV）是前端与运维的选择，
      * 后端只负责把「算好的口径」吐出来，避免后端硬编码一种格式后
      * 改格式要动后端。

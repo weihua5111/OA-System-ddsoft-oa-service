@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 应用分类 Mapper
  *
- * @author 陈伟华
  */
 public interface AppClassifyMapper extends BaseMapper<AppClassifyPO> {
 

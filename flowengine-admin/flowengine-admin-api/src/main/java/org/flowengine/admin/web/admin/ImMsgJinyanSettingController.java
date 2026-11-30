@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
  * IM设置 - 全局禁言配置（设置页 8.5）
  * <p>对应前端 fetchSaveJinyanSet / fetchDeleteJinyanSet，URL 前缀与参数名沿用前端约定。</p>
  *
- * @author WorkBuddy
  */
 @Slf4j
 @RestController("feImMsgJinyanSettingController")

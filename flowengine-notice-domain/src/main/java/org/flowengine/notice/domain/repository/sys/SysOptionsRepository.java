@@ -14,8 +14,6 @@ import java.util.List;
  * {@code boolean} 而非 {@code void}，与 MyBatis {@code int rowsAffected > 0} 语义
  * 对齐，便于应用层直接判成功/失败（避免调用方再做空判断）。
  *
- * @author 陈伟华 Team
- * @date 2026-04-13
  * @modified 2026-09-04 陈伟华 新增 selectList/selectById，insert/updateById/deleteById 改为 boolean，承接 R4 整改（notice 域 8 处反向依赖清零）
  */
 public interface SysOptionsRepository {

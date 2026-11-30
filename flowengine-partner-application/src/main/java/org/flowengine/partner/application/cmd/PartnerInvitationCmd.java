@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 伙伴邀请发送/修改入参（契约 01 卷资源 invitation，附录 A.6）。
- * 20261115-chenweihua：POST 即「发送邀请」动作（契约 §1.3）：
+ * POST 即「发送邀请」动作（契约 §1.3）：
  * 邮箱/手机号格式校验、同联系人 pending 未过期查重；token/inviteNo/有效期由服务端生成。
  * status 由服务端维护（发送置 pending，取消走 DELETE 语义），不接受客户端入参；
  * inviterId/inviterName 服务端取登录态；version 修改必带。

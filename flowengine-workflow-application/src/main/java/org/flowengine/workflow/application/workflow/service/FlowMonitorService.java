@@ -19,8 +19,6 @@ import java.util.stream.Collectors;
  * 4. 性能剖析 - 方法级性能分析
  * 5. 异常聚合 - 基于模板的异常归类
  * 
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 public class FlowMonitorService {

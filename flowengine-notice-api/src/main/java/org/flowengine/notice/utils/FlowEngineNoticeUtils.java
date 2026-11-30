@@ -27,7 +27,6 @@ import java.util.Map;
  * - contentUrl    PC端跳转地址
  * - appContentUrl APP端跳转地址
  *
- * @author 陈伟华 Team
  */
 public final class FlowEngineNoticeUtils {
 

@@ -10,14 +10,12 @@ import java.util.List;
 /**
  * 定时提交列表 Mapper
  *
- * <p>20261015-下沉：本类原位于 application 层（application.workflow.mapper），
+ * <p>：本类原位于 application 层（application.workflow.mapper），
  * 因 Mapper 属于数据访问设施，按 DDD 分层应归属 infrastructure。
  * 同时把返回类型从 application 层 VO 换成 infrastructure 层 PO
  * （{@link TimingSubmitMyListPO}），避免 infrastructure → application 的反向依赖。
  * SQL 与分页语义保持原样，零行为变更。
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Mapper
 public interface TimingSubmitMyListMapper {

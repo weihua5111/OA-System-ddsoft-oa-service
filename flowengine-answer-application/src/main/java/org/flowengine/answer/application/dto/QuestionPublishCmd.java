@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 提问入参命令。
- * 20261126-chenweihua：Task 6 按设计书 §4 补全 tags/attachments/bounty 字段；
+ * Task 6 按设计书 §4 补全 tags/attachments/bounty 字段；
  * 校验（标题≤200、标签≤5 每个≤20 字、悬赏截止晚于当前）在应用服务手写 if + ServiceException。
  * 应用层 DTO 不承载表映射注解，落库形态由 infrastructure 侧 PO 负责。
  */

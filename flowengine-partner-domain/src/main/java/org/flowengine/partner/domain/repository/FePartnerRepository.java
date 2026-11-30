@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 伙伴主档仓储端口。
- * 20261115-chenweihua：领域层只认这个端口，不认 Mapper（契约 00 卷分层纪律 R1/R2/R3）。
+ * 领域层只认这个端口，不认 Mapper（契约 00 卷分层纪律 R1/R2/R3）。
  */
 public interface FePartnerRepository {
 

@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * 每个流程定义可配置多条工作名称表达式，用户发起流程时按默认表达式
  * 生成工作名称（如"报销审批-张三-20260904"）。
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Data
 @NoArgsConstructor

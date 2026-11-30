@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 /**
  * 销售排名出参。
- * 20261026-chenweihua：ownerId 是雪花 id，JSON 侧必须是字符串 ——
+ * ownerId 是雪花 id，JSON 侧必须是字符串 ——
  * 19 位十进制数超出 JS number 的安全整数范围，按 number 传过去会丢精度。
  *
  * <p>deptName 允许为空：商机表与订单表只冗余了部门 id，没冗余部门名，
@@ -66,7 +66,7 @@ public class CrmRankVO implements Serializable {
     private Integer count;
 
     /* ------------------------------------------------------------------
-     * 以下字段是 20261031-chenweihua 为「8 个指标集」补的。
+     * 以下字段是  为「8 个指标集」补的。
      * 原来 VO 只有 amount / count 两列，8 个指标集里 7 个拿不到自己的口径，
      * 全部回落成成交额排行 —— 同一个数字换 7 个名字展示。
      * 与该指标无关的字段保持 null（前端显示「—」），不填 0：
@@ -191,7 +191,7 @@ public class CrmRankVO implements Serializable {
     /**
      * 签到次数（打卡记录条数，事实源：宿主 attendance_checkin_record）。
      *
-     * <p>20261031-chenweihua（BP-05 收尾）：原先恒为 null，因为当时还没有考勤数据源；
+     * <p> 收尾）：原先恒为 null，因为当时还没有考勤数据源；
      * 现在口径已接通。仍然是 {@code Integer} 而不是 int ——
      * 「源不可用」要能表达成 null（页面显示「—」），而不是填 0 说「没人签到」。
      */

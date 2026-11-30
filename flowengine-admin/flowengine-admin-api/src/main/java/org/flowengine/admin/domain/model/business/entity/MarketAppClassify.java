@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * 个人设置 - 市场应用分类配置实体
  * 参考旧版AppTypeSetting实现
  *
- * @author ChenWeihua
  */
 @Data
 @TableName("sys_market_app_classify")

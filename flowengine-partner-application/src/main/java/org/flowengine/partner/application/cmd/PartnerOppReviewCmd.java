@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 商机复盘补录入参（契约 05 卷 §5.2 POST /partner/opportunity/{id}/review）。
  *
- * <p>20261116-chenweihua：仅已关闭且无复盘的商机可补录；result 取商机当前 stage，不改商机。
+ * <p>：仅已关闭且无复盘的商机可补录；result 取商机当前 stage，不改商机。
  * 动作 cmd 不带 version。</p>
  */
 @Data

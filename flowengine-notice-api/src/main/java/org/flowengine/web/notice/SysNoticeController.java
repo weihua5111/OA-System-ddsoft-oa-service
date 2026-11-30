@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-站内信/消息通知 REST
+ * 站内信/消息通知 REST
  * 路径对齐oa-jees…系统/admin/oanotice，支持/oa/api/admin/oanotice
  */
 @RestController("flowengineNoticeController")
@@ -304,7 +304,7 @@ public class SysNoticeController {
                 return R.fail("optionType不能为空");
             }
             String uid = LoginHelper.getUserIdStr();
-            // 20261121-chenweihua：透传 moduleCode/functionCode/content/pageNo/pageSize（此前被丢弃，
+            // 透传 moduleCode/functionCode/content/pageNo/pageSize（此前被丢弃，
             // 导致通知页各 tab 过滤与分页失效）；返回 {data: 当前页, totalCount: 总数}
             return R.ok(noticeService.findPcTotalNoticeList(uid, req.getOptionType(), req.getReadFlag(),
                     req.getModuleCode(), req.getFunctionCode(), req.getContent(), req.getPageNo(), req.getPageSize()));

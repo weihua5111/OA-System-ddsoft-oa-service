@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  * 笔记操作记录仓储适配器实现（DDD Infrastructure 层）
  * 通过 NoteRecordMapper 操作 fe_note_record 表。
  * <p>
- * 20261013-A0-2 lane A 架构整改：application 层不再穿透 Mapper/PO。
+ * 2 lane A 架构整改：application 层不再穿透 Mapper/PO。
  * <p>
  * <b>薄委托</b>：本类只做 PO ↔ 领域模型互转，SQL 过滤条件一字不加不减——
  * {@code ORDER BY create_time DESC LIMIT n} 全部留在 Mapper 里，
@@ -22,8 +22,6 @@ import java.util.stream.Collectors;
  * <p>
  * 刻意不加 {@code @Primary}：本端口目前只有这一个实现，不需要用 @Primary 掩盖未来的多实现冲突。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -34,7 +32,7 @@ public class NoteRecordRepositoryAdapter implements NoteRecordRepository {
     @Override
     public NoteRecord insert(NoteRecord record) {
         NoteRecordPO po = convertToPO(record);
-        // 20261013-A0-2 Mapper#insert 会把 MP ASSIGN_ID 生成的主键回填到 po 上，
+        // Mapper#insert 会把 MP ASSIGN_ID 生成的主键回填到 po 上，
         // 转回领域模型后返回，与 Mapper#insert 的"回填到入参"语义等价且更显式
         noteRecordMapper.insert(po);
         return convertToDomain(po);

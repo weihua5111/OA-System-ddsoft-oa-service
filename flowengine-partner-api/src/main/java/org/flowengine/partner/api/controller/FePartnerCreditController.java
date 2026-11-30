@@ -27,11 +27,10 @@ import java.math.BigDecimal;
 /**
  * 授信台账通用资源接口（契约 03 卷通用资源 credit / 附录 A.35 + §3.5：/partner/credit）。
  *
- * <p>20261116-chenweihua：接口形状统一 GET list / GET {id} / POST / PUT / DELETE；
+ * <p>：接口形状统一 GET list / GET {id} / POST / PUT / DELETE；
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。
  * 附加 GET /occupied?partnerId=：已占用额度（03 卷口径＝open 渠道订单合计，04 卷补配额占用）。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerCreditController")

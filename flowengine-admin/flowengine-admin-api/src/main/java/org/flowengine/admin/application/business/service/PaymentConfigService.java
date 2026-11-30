@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 支付配置服务接口
  *
- * @author 陈伟华
  */
 public interface PaymentConfigService {
 

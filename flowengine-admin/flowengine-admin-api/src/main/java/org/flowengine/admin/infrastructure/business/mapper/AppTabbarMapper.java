@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * App端TabBar配置 Mapper 接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface AppTabbarMapper extends BaseMapper<AppTabbar> {

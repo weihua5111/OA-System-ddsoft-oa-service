@@ -15,8 +15,6 @@ import java.util.List;
  * 专题REST API
  * 提供首页专题列表
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("feTopicController")

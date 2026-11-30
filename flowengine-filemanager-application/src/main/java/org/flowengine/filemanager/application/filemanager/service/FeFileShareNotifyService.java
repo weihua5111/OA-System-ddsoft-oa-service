@@ -10,10 +10,10 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
- * 20260401-完善-文件分享通知服务
+ * 文件分享通知服务
  * 100%实现：创建分享时通知被分享用户
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
@@ -32,8 +32,7 @@ public class FeFileShareNotifyService {
     private static final String NOTICE_TYPE_SHARE_REVOKED = "share_revoked";
 
     /**
-     * 20260904-发送分享通知
-     * 
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：修复NPE风险
@@ -56,7 +55,6 @@ public class FeFileShareNotifyService {
     }
 
     /**
-     * 20260401-发送撤销分享通知
      */
     public void sendRevokeNotification(Long shareId, String revokeUserId, String revokeUserName,
                                        List<String> targetUserIds, Long fileId, String fileName) {
@@ -70,7 +68,6 @@ public class FeFileShareNotifyService {
     }
 
     /**
-     * 20260401-发送文件分享到期提醒
      */
     public void sendExpireReminder(Long shareId, String shareUserId, List<String> targetUserIds,
                                     Long fileId, String fileName, int remainingDays) {
@@ -85,7 +82,6 @@ public class FeFileShareNotifyService {
     }
 
     /**
-     * 20260401-构建分享通知内容
      */
     private String buildShareNoticeContent(String shareUserName, String fileName, String shareTitle) {
         StringBuilder content = new StringBuilder();
@@ -99,7 +95,6 @@ public class FeFileShareNotifyService {
     }
 
     /**
-     * 20260401-发送实时通知
      */
     private void sendRealTimeNotification(String targetUserId, String type, String title,
                                           String content, Long shareId) {
@@ -116,7 +111,6 @@ public class FeFileShareNotifyService {
     }
 
     /**
-     * 20260401-获取用户未读分享通知数
      */
     public long getUnreadShareNoticeCount(String userId) {
         String key = "notice:unread:share:" + userId;
@@ -125,7 +119,6 @@ public class FeFileShareNotifyService {
     }
 
     /**
-     * 20260401-获取用户的分享通知列表
      */
     public List<Map<String, Object>> getShareNotices(String userId, int page, int pageSize) {
         String key = "notice:unread:share:" + userId;

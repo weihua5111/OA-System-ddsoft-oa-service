@@ -19,8 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * IM 自动回复应用服务
  * 支持关键字匹配、模糊匹配、精确匹配
  *
- * @author ChenWeihua
- * @note JDK 25 + Lombok proc=full 兼容：手动声明 Logger
+ * JDK 25 + Lombok proc=full 兼容：手动声明 Logger
  */
 @Service
 @RequiredArgsConstructor

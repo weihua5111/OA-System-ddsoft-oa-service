@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 支付渠道配置接口。
- * 20261007-chenweihua：P2-26。
+ * 26。
  *
  * <p><b>所有出参一律是 {@link PayChannelVO}，不返回 {@link FeRsvPayChannel}</b>：
  * 实体带明文敏感字段（TypeHandler 已解密），直接返回等于把商户号与证书路径

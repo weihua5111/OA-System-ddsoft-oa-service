@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 /**
  * 质检通用桥接投影（契约附录 A.23，/partner/qualityCheck 简化形）。
  *
- * <p>20261115-chenweihua：与专项完整形（FePartnerQualityCheck）共用 fe_partner_quality_check 表。
+ * <p>：与专项完整形（FePartnerQualityCheck）共用 fe_partner_quality_check 表。
  * qcNo=质检单号（按 id 生成），asnNo 关联解析，material=订单首行物料名，
  * sampleSize=检验数量，passRate=(检验−不合格)/检验，result 映射到桥接枚举（pass/concession/reject）。
  */

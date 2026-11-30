@@ -7,8 +7,6 @@ import org.flowengine.common.mybatis.core.page.PageQuery;
 /**
  * 专题 Bo
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

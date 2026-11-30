@@ -73,14 +73,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua B2-T5：薪酬核算联动单测。对拍真源 payroll-effects.ts
+ * B2-T5：薪酬核算联动单测。对拍真源 payroll-effects.ts
  * createRun L266 / runPayroll L311 / advance L418 / payRun L457 + payslip.vue signReceipt +
  * bank-export.vue onExport。钉住：同月同 scope 集合等价幂等门（TC-PAY-09）、draftId 重试幂等、
  * 锁定门整批阻断（TC-ATT-10）、异常分级（TC-PAY-08）、加班费不重复乘倍率（T2）、
  * 累计预扣 prepaid 取 paid/archived 明细 cumulativeTax 非 Σtax（P2-R4/C1）、钳 0 不退税（TC-PAY-05）、
  * 中途入职任职月数（TC-PAY-06）、无 run 月份定薪投影、重算原位替换、状态机门+幂等短路、
  * 签收本人强制（TC-SEC-01）、银行导出整批合计断言（TC-PAY-11）、留痕薪资金段掩码（T5 C1）。
- * R1（20261117-chenweihua）补钉：同月交叉 scope 交集拒/不相交放行/草稿交叉不拦、
+ * R1（：同月交叉 scope 交集拒/不相交放行/草稿交叉不拦、
  * 草稿工资条签收拒、mine 排除 draft run 明细与孤儿明细。
  */
 @ExtendWith(MockitoExtension.class)
@@ -912,7 +912,7 @@ class PayrollRunServiceImplTest {
     @Test
     void 签收_孤儿明细拒绝_零写入零留痕() {
         try (MockedStatic<LoginHelper> ignored = login()) {
-            // T7 Nit-1（20261117-chenweihua）：run 缺失孤儿明细拒签，与 myPayslips 排除孤儿口径对称
+            // T7 Nit-1（：run 缺失孤儿明细拒签，与 myPayslips 排除孤儿口径对称
             HrPayrollDetail d = detail(1L, "12000", "142.50", "142.50");
             when(payrollDetailRepository.selectById(1L)).thenReturn(d);
             when(payrollRunRepository.selectById(RUN)).thenReturn(null);

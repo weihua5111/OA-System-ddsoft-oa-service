@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
  * 为什么要快照而不是每次去解析 avue 配置：avue 配置随时可改，若运行时实时解析，
  * 已建实例的列会跟着变，历史数据错位。快照让实例的行表在首次使用时一次性固化。
  *
- * 20261108-chenweihua：新增超级表格定义实体。
+ * 新增超级表格定义实体。
  */
 @Data
 @Accessors(chain = true)

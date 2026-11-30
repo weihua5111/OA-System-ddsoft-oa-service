@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 应用分页查询DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "应用分页查询DTO")

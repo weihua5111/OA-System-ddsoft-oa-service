@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * @param endTime   分段结束
  * @param progress  分段进度 0-100
  * @param sortOrder 排序号
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskSegmentDTO(
         @NotNull(message = "任务ID不能为空") Long taskId,

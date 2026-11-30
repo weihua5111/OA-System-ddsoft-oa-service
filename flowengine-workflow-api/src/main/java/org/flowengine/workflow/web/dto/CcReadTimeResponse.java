@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 抄送阅读时间响应DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(name = "CcReadTimeResponse", description = "抄送阅读时间响应")
 public record CcReadTimeResponse(

@@ -3,7 +3,7 @@ package org.flowengine.filemanager.domain.model.filemanager.value;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua：P1-10 高级筛选查询条件（全局搜索专用）。
+ * 10 高级筛选查询条件（全局搜索专用）。
  * 之所以引入查询对象而不是继续往 searchAllFiles 上追加参数：
  * 时间/大小区间 + 排序共 6 个新参数，逐层透传会让方法签名膨胀到 11 参，
  * 收拢成一个对象后仓储/Mapper 签名稳定，后续再加筛选维度不用改接口。

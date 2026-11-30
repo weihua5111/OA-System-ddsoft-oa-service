@@ -30,12 +30,12 @@ public class SysUserContact implements Serializable {
     private String name;
 
     /** 性别 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String sex;
 
     /** 年龄 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String age;
 
@@ -46,7 +46,7 @@ public class SysUserContact implements Serializable {
     private String phone;
 
     /** 通讯地址 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String address;
 

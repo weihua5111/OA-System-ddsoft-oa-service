@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 关键结果 KR 仓储。
- * 20261010-chenweihua：领域层端口。
+ * 领域层端口。
  */
 public interface FeOkrKeyResultRepository {
 

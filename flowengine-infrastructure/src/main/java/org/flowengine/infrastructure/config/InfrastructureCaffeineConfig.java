@@ -17,9 +17,8 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 配置开关：flowengine.infrastructure.cache.enabled（默认true）
  *
- * @author ChenWeihua
- * @note 20260402-新增，L1 Caffeine本地缓存实现
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * ，L1 Caffeine本地缓存实现
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -58,7 +57,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：10000条
      * - TTL：15分钟
      * - 适用：菜单多级缓存
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -79,7 +78,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：5000条
      * - TTL：15分钟
      * - 适用：菜单信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -100,7 +99,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：5000条
      * - TTL：30分钟
      * - 适用：部门信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -121,7 +120,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：10000条
      * - TTL：10分钟
      * - 适用：用户信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -142,7 +141,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：2000条
      * - TTL：30分钟
      * - 适用：角色信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -191,7 +190,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：1000条
      * - TTL：30分钟
      * - 适用：租户信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -214,7 +213,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：1000条
      * - TTL：30分钟
      * - 适用：租户基本信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -235,7 +234,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：5000条
      * - TTL：30分钟
      * - 适用：部门实体
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -256,7 +255,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：10000条
      * - TTL：10分钟
      * - 适用：用户实体
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -277,7 +276,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：2000条
      * - TTL：30分钟
      * - 适用：角色实体
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -298,7 +297,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：5000条
      * - TTL：15分钟
      * - 适用：菜单实体
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -319,7 +318,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：20000条
      * - TTL：10分钟
      * - 适用：关注关系
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -340,7 +339,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：5000条
      * - TTL：10分钟
      * - 适用：群组实体
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -361,7 +360,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：50000条
      * - TTL：5分钟
      * - 适用：消息实体
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -382,7 +381,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：10000条
      * - TTL：5分钟
      * - 适用：会话实体
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -403,7 +402,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：20000条
      * - TTL：10分钟
      * - 适用：系统消息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -426,7 +425,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：5000条（读模型比聚合根轻量）
      * - TTL：5分钟（读模型更新频繁，需较短TTL）
      * - 适用：用户 ReadModel 查询
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -447,7 +446,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：1000条
      * - TTL：10分钟
      * - 适用：角色 ReadModel 查询
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -468,7 +467,7 @@ public class InfrastructureCaffeineConfig {
      * - 容量：3000条
      * - TTL：10分钟
      * - 适用：部门 ReadModel 查询（树形数据较大）
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -505,7 +504,7 @@ public class InfrastructureCaffeineConfig {
      * - TTL：15分钟
      * - 适用：OA菜单数据
      * - 迁移自 flowengine-api 模块
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -527,7 +526,7 @@ public class InfrastructureCaffeineConfig {
      * - TTL：30分钟
      * - 适用：OA菜单类型数据
      * - 迁移自 flowengine-api 模块
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -549,7 +548,7 @@ public class InfrastructureCaffeineConfig {
      * - TTL：10分钟
      * - 适用：OA菜单验证数据
      * - 迁移自 flowengine-api 模块
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -571,7 +570,7 @@ public class InfrastructureCaffeineConfig {
      * - TTL：15分钟
      * - 适用：系统扩展数据
      * - 迁移自 flowengine-api 模块
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>

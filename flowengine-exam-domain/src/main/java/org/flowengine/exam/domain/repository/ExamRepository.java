@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * 考试管理统一仓储接口（DDD Domain 层）。
  * <p>
- * 20261115-chenweihua：13 个资源共享同一 CRUD 形态（标量列 + data JSON），用资源名分派的统一仓储，
+ * 13 个资源共享同一 CRUD 形态（标量列 + data JSON），用资源名分派的统一仓储，
  * 避免 13 套近乎相同的仓储接口/实现。Infrastructure 层按资源名路由到对应 Mapper，
  * 用 QueryWrapper 字符串列名跨表统一过滤（del_flag/id 等列名各表一致）。
  */

@@ -33,9 +33,6 @@ import java.util.List;
 /**
  * 对象存储配置Service业务层处理
  *
- * @author 陈伟华
- * @author 孤舟烟雨
- * @date 2021-08-13
  */
 @Slf4j
 @RequiredArgsConstructor

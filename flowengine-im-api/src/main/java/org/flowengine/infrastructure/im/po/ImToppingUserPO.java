@@ -7,9 +7,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-ChenWeihua-Add, IM Topping User PO for im_topping_user table
- * @author ChenWeihua
- * @note JDK 25 + Lombok proc=full - getter/setter
+ * Add, IM Topping User PO for im_topping_user table
+ * JDK 25 + Lombok proc=full - getter/setter
  */
 @TableName("im_topping_user")
 public class ImToppingUserPO {

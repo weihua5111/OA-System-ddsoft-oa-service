@@ -11,10 +11,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * 演示模式判定的行为基线：读不误杀、写不漏拦、白名单按表名生效。
  *
- * 20261123-chenweihua：这些用例就是「删掉守卫会复现什么」的反删验证——
+ * 这些用例就是「删掉守卫会复现什么」的反删验证——
  * 关掉开关必须完全放行，打开开关必须拦住每一条业务表写入。
  */
-// 20261123-chenweihua：根 pom 的 surefire 用 <groups>${profiles.active}</groups> 过滤用例，
+// 根 pom 的 surefire 用 <groups>${profiles.active}</groups> 过滤用例，
 // 而不带 -P 时激活的是 dev profile（activeByDefault），groups 实为 dev。
 // 只打 local 标签会让本类被过滤掉、显示「Tests run: 0」，故同时打 dev 与 local。
 @Tag("dev")

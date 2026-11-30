@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 门户配置接口。
- * 20261007-chenweihua：P0 §1.4 冻结的签名——路径挂 /reservation/portal/**，
+ * P0 §1.4 冻结的签名——路径挂 /reservation/portal/**，
  * 权限码 reservation:config:portal:*，分页参数 pageNum/pageSize 从 1 开始。
  */
 @Slf4j

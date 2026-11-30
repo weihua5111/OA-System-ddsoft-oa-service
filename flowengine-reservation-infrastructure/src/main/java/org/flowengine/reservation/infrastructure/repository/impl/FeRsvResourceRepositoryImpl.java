@@ -16,7 +16,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 /**
  * 受约资源仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件与显式逻辑删除，与门户/服务仓储一致，
+ * 显式 del_flag 条件与显式逻辑删除，与门户/服务仓储一致，
  * 避免 BaseMapper 的 updateById/deleteById 漏掉 del_flag 谓词而误删/误改已删除行。
  */
 @RequiredArgsConstructor

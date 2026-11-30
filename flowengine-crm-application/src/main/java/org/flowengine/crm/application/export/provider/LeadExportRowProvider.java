@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * 线索导出取数。
  *
- * <p>20261026-chenweihua：走线索仓储分页查询（零 XML、零裸 SQL），
+ * <p>：走线索仓储分页查询（零 XML、零裸 SQL），
  * 筛选条件映射成 LeadQuery；导出的范围必须与线索列表页看到的完全一致。
  */
 @Component("crmLeadExportRowProvider")
@@ -32,7 +32,7 @@ public class LeadExportRowProvider extends AbstractCrmExportRowProvider<LeadQuer
     /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径与 线索应用服务一致 ——
+     * <p>：口径与 线索应用服务一致 ——
      * 导出的范围必须与列表页看到的相同，否则用户导出来的就是页面上看不到的数据。
      */
     private void applyOwnerScope(LeadQuery query) {

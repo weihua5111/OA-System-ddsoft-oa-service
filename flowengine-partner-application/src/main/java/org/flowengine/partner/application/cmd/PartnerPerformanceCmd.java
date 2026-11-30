@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 绩效快照新增/修改入参（契约 05 卷 §5.1 桥接 performance / 附录 A.31，owner 档）。
- * 20261116-chenweihua：supplier 是供应商名称文本（非 id 引用）；Q/C/D/S/total/trend 缺省 0；
+ * supplier 是供应商名称文本（非 id 引用）；Q/C/D/S/total/trend 缺省 0；
  * grade 为等级自由文本（A–E），缺省空串。
  */
 @Data

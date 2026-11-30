@@ -36,7 +36,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 运营台账读接口（B3）：工单/督办/考核/对标/场景/实时/采集/溯源/责任人/日志/公告/待办/首页/订阅/渠道。
  * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §5.1）。
  */

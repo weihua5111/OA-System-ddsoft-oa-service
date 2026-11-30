@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261127-chenweihua
  * 百科文档持久化对象（fe_wiki_article）。
  * tags 为 JSON 数组字符串；content 为已清洗 HTML，content_text 为去标签纯文本。
  */

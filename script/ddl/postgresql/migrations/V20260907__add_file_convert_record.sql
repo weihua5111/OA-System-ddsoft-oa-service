@@ -2,7 +2,6 @@
 -- 作者：chenweihua
 -- 说明：创建文件转换记录表，用于记录文件转换状态和结果
 
--- 20261018-chenweihua-修正本迁移此前从未执行过、且一执行就会失败的两个问题：
 --   1. CREATE TABLE 缺 IF NOT EXISTS，重放时报「表已存在」；
 --   2. 索引名 idx_status / idx_type 是全库通用的短名，而 PostgreSQL 的索引名在
 --      schema 内是唯一的 —— idx_status 已被 sys_database_connection 占用，

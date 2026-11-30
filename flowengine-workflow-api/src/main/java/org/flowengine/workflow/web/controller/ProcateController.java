@@ -43,8 +43,6 @@ import java.util.stream.Collectors;
  *   <li>GET /procate/monitorCateTree —— ProcessMonitorApplicationService.getMonitorCateTree()</li>
  * </ul>
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

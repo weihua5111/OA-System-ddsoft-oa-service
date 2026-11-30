@@ -29,8 +29,6 @@ import java.util.Map;
  * - 批量保存虚拟步骤
  * - 复制虚拟步骤
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

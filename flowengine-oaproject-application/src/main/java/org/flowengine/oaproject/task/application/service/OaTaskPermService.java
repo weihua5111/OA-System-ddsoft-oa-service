@@ -8,8 +8,6 @@ import org.flowengine.oaproject.task.application.dto.TaskPermScopeVO;
  * <p>角色来源采用扩展点设计：默认经 {@link #roleOf(Long)} 从会话读取，未配置时回退 MEMBER；
  * 如需对接真实 RBAC，重写 roleOf 即可，不影响调用方。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskPermService {
 

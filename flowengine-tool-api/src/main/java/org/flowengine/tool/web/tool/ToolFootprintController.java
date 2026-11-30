@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260329-陈伟华-浏览足迹 Controller
+ * 浏览足迹 Controller
  * 迁移自 jeespring-framework/footprint/FootprintController.java
  */
 @Slf4j

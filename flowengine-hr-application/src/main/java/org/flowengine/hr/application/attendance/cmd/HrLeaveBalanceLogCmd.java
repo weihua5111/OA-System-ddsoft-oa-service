@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 假期余额账本追加入参（前端 HrLeaveBalanceLog，types/api/hr/attendance.ts L64-71）。
- * 20261117-chenweihua：只增不改不删（照 B0 只增三表口径，仓储端口无 update/delete）；
+ * 只增不改不删（照 B0 只增三表口径，仓储端口无 update/delete）；
  * 契约 time 字段映射实体 logTime 列；amount 发生额恒正数（天），方向由 kind 表达；
  * 操作人服务端取登录人（防伪造），不接受入参。
  */

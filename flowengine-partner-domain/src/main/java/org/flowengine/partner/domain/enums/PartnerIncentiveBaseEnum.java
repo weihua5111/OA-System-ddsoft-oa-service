@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 统一激励计提基准（契约 04 卷 §4.7 incentive_base）。
- * 20261116-chenweihua：sell_out＝契约 sell-through 动销，create 缺省。
+ * sell_out＝契约 sell-through 动销，create 缺省。
  */
 @Getter
 public enum PartnerIncentiveBaseEnum {

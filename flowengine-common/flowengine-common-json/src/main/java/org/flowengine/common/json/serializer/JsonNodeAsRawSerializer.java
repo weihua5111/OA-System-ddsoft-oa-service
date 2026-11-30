@@ -46,7 +46,6 @@ import tools.jackson.databind.ValueSerializer;
  * 数值节点保持原始字面量，不受本模块 Number→String 全局规则影响（那是给 ID 精度用的，
  * JSON 列内部不应被改写类型）。
  *
- * @author 陈伟华
  */
 public class JsonNodeAsRawSerializer extends ValueSerializer<JsonNode> {
 

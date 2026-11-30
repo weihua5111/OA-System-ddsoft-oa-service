@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 场景关注持久化对象（ind_scene_follow）。
  */
 @Data

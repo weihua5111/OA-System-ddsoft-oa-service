@@ -5,7 +5,7 @@ import org.flowengine.dataquery.domain.entity.DataQuerySource;
 /**
  * 查询系统原表格文件仓储端口（实现见 infrastructure）。
  *
- * <p>20261117-chenweihua：领域层只关心「按 queryId 存/取/删原文件」，
+ * <p>：领域层只关心「按 queryId 存/取/删原文件」，
  * bytea 映射、租户条件、物理删除等持久化细节留在 infrastructure。
  */
 public interface DataQuerySourceRepository {

@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 主页轮播图查询请求对象
  *
- * @author ChenWeihua
- * @since 2026-04-02
  */
 @Schema(description = "主页轮播图查询请求对象")
 public class HomeCarouselQueryDTO {

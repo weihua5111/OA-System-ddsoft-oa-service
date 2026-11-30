@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Bean;
 /**
  * SSE 自动装配
  *
- * @author 陈伟华
  */
 @AutoConfiguration
 @ConditionalOnProperty(value = "sse.enabled", havingValue = "true")

@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 轮播图 Mapper 接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface CarouselMapper extends BaseMapper<CarouselEntity> {

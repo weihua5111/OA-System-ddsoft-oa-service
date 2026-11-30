@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 订单列表响应
  *
- * @author 陈伟华
  */
 public class OrderListResp extends PageDTO implements Serializable {
 

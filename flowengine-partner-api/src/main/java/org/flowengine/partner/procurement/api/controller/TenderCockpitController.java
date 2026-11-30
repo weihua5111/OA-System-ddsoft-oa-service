@@ -18,10 +18,8 @@ import java.util.List;
 
 /**
  * 采购驾驶舱与指标（契约 06 卷 §6.7 / §6.9，内部看板，需登录）。
- * 20261117-chenweihua：快照一次算全 8 组 28 指标；字典/漏斗/待办计数辅助读。
+ * 快照一次算全 8 组 28 指标；字典/漏斗/待办计数辅助读。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Slf4j
 @SaCheckLogin

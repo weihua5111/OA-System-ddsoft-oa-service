@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 外部集成接口（契约 05 卷 §5.9 专项族 integration：/partner/integration，list + {id}/sync）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows，status 输出派生）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows，status 输出派生）。
  * 权限：list → partner:integration:list；sync → partner:integration:edit（菜单迁移随收尾批补）。
  * sync 回含同步条数的成功文案 R.okMsg。id 路径按 String 接收经 PartnerIds 转 Long。
  * 契约仅 list+sync（retryLog/toggleIntegration 为 demo-only，不实现）。</p>

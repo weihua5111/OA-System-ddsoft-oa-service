@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-表格数据 Controller
+ * 表格数据 Controller
  * 迁移自 jeespring-formdesign/FormTableDataController.java
  */
 @RestController
@@ -24,7 +24,7 @@ public class FormTableDataController {
     private final FormTableDataApplicationService formTableDataService;
 
     /**
-     * 20260328-陈伟华-打开表格关联的表单
+     * 打开表格关联的表单
      */
     @GetMapping("/openTableForm")
     public R<Map<String, Object>> openTableForm(
@@ -41,7 +41,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-保存表格数据
+     * 保存表格数据
      */
     @PostMapping("/save")
     public R<String> save(@RequestBody Map<String, Object> params) {
@@ -65,7 +65,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-删除表格数据
+     * 删除表格数据
      */
     @DeleteMapping("/delete")
     public R<Void> delete(@RequestParam String id) {
@@ -84,7 +84,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-查询表格数据列表
+     * 查询表格数据列表
      */
     @GetMapping("/findList")
     public R<List<Map<String, Object>>> findList(
@@ -102,7 +102,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-分页查询表格数据
+     * 分页查询表格数据
      */
     @GetMapping("/findPage")
     public R<Map<String, Object>> findPage(
@@ -122,7 +122,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-获取用户任务数量
+     * 获取用户任务数量
      */
     @GetMapping("/getUserTaskNum")
     public R<Map<String, Integer>> getUserTaskNum(
@@ -139,7 +139,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-获取当前审批人
+     * 获取当前审批人
      */
     @GetMapping("/getApproverUser")
     public R<List<Map<String, Object>>> getApproverUser(
@@ -155,7 +155,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-获取操作日志列表
+     * 获取操作日志列表
      */
     @GetMapping("/getFormTableUserLogList")
     public R<Map<String, Object>> getFormTableUserLogList(
@@ -174,7 +174,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-获取申请信息
+     * 获取申请信息
      */
     @GetMapping("/getApplyInfo")
     public R<Map<String, Object>> getApplyInfo(@RequestParam String dataId) {
@@ -188,7 +188,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-获取所有表格信息
+     * 获取所有表格信息
      *
      * <p>20261117：type 兼容旧调用方缺失参数。旧前端取值 1=全部、2=我发起的、3=我待办的、
      * 4=抄送我的、5=我已办理的；缺失时按 1（全部）处理，避免 MissingServletRequestParameterException
@@ -209,7 +209,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-获取所有表格总数
+     * 获取所有表格总数
      */
     @GetMapping("/getAllTableTotalNum")
     public R<Map<String, Object>> getAllTableTotalNum() {
@@ -224,7 +224,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-获取表格详情页参数
+     * 获取表格详情页参数
      */
     @GetMapping("/getAllTableDetailsParameter")
     public R<Map<String, Object>> getAllTableDetailsParameter(@RequestParam Integer formId) {
@@ -238,7 +238,7 @@ public class FormTableDataController {
     }
 
     /**
-     * 20260328-陈伟华-打开APP表单
+     * 打开APP表单
      */
     @GetMapping("/openAppForm")
     public R<String> openAppForm(

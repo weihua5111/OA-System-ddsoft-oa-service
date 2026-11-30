@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260329-陈伟华-浏览足迹实体
+ * 浏览足迹实体
  * 迁移自 jeespring-framework/footprint/FootprintEntity.java
  */
 @Data

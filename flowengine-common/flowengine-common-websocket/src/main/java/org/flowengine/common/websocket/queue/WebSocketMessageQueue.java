@@ -9,15 +9,14 @@ import java.util.concurrent.*;
 
 /**
  * WebSocket 消息发送队列
- * 20250515-陈伟华-新增：防止消息丢失，提高发送可靠性
- * 
+ * 新增：防止消息丢失，提高发送可靠性
+ *
  * 功能说明：
  * 1. 异步发送消息，不阻塞业务线程
  * 2. 消息队列缓存，防止瞬时高并发丢消息
  * 3. 发送失败自动重试
  * 4. 背压控制，防止内存溢出
  *
- * @author ChenWeihua
  */
 @Slf4j
 public class WebSocketMessageQueue {

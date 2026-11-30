@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * 绩效记分卡（契约 05 卷 §5.3 专项族 performance，表 fe_partner_scorecard）。
- * 20261116-chenweihua：五维评分 → 加权总分 → 绩效等级 → 评分/复核/发布流转。
+ * 五维评分 → 加权总分 → 绩效等级 → 评分/复核/发布流转。
  *
  * <p>纯 POJO；对外字段以附录 A.100.10 为准
  * （id/partnerId/period/prevPeriod/status/weights/scores/prevScores/scorer/scoredAt/scoreOpinion/

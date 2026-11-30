@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 会议管理服务接口
  *
- * @author 陈伟华
  */
 public interface IMeetingService {
 

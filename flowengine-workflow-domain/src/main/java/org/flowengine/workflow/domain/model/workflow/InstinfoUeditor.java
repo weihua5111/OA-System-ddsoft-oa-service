@@ -10,14 +10,12 @@ import java.time.LocalDateTime;
 /**
  * 文档编辑器内容领域模型（对应 fe_wf_instinfo_ueditor 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：InstinfoUeditorService 从直连 infrastructure
+ * <p> 第 6 批新增：InstinfoUeditorService 从直连 infrastructure
  * InstinfoUeditorMapper/InstinfoUeditorPO 改为走 {@code InstinfoUeditorRepository} 端口后，
  * PO 不再出 infrastructure。字段与 {@code InstinfoUeditorPO} 逐字同名同序，
  * 因为 {@code getLatestVersion}/{@code getAllVersions} 的返回值会被 Controller
  * 经 WorkflowPOConverter 转成 VO 交给前端，改名即破坏 JSON 契约。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

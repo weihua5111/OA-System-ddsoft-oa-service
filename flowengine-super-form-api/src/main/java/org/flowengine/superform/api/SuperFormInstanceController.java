@@ -29,7 +29,7 @@ import java.util.Map;
  * <p>
  * ID 安全：路径参数统一用 String 接收再转 Long——雪花 ID 用 Number 必然丢失精度。
  *
- * 20261108-chenweihua：新增超级表单实例接口。
+ * 新增超级表单实例接口。
  * 权限：暂未挂 @SaCheckPermission——权限点需由 sys_menu 种子数据登记后方可拦截，
  * 先行放开以保证接口可联调；生产环境应补充 superform:instance:* 权限码并分配角色。
  */
@@ -72,7 +72,7 @@ public class SuperFormInstanceController {
     /**
      * 刷新物理表列名缓存
      * <p>
-     * 20261110-chenweihua：列名带 5 分钟缓存（省 pg_catalog 查询），
+     * 列名带 5 分钟缓存（省 pg_catalog 查询），
      * 表单新增字段后点一下「刷新字段」即可立刻看到新列。
      *
      * @param configId 配置 ID

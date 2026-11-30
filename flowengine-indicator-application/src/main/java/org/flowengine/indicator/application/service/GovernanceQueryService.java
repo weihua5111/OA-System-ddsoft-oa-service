@@ -37,14 +37,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 20261115-chenweihua
  * 治理读应用服务（B3：告警治理 + 数据质量）。只注入 Repository 端口（规范 §5.4）。
  *
  * <p>关键口径：
  * <ul>
  *   <li>告警结果排序：先按灯色从差到好（LAMP_RANK 同前端 lamp.ts），再按用户 sort，最后分页；</li>
  *   <li>质量汇总 closeRate = closed/total*100（1 位），无问题时取 100；</li>
- *   <li>20261115-chenweihua newToday 取问题发现日等于「当日」的条数（当日＝真实系统日期，动态口径）。</li>
+ *   <li> newToday 取问题发现日等于「当日」的条数（当日＝真实系统日期，动态口径）。</li>
  * </ul>
  */
 @Slf4j
@@ -71,7 +70,7 @@ public class GovernanceQueryService {
     /** 闭环状态（与前端演示层 qualitySummary 的 closed 判定一致） */
     private static final String CLOSED_STATUS = "已闭环";
 
-    /** 20261115-chenweihua 当日问题发现的判定基准日：取真实系统当日（接口态动态口径，不再固定演示日 2026-10-28） */
+    /**  当日问题发现的判定基准日：取真实系统当日（接口态动态口径，不再固定演示日 2026-10-28） */
     private static String today() {
         return java.time.LocalDate.now().toString();
     }

@@ -16,7 +16,7 @@ import org.flowengine.partner.domain.query.FePartnerMonitorAlertQuery;
 /**
  * 专项合规审计族应用服务（契约 05 卷 §5.7 / 附录 A.100.16，真源 demo/audit.ts）。
  *
- * <p>20261116-chenweihua：一个族服务管 auditPlan/finding/monitorAlert 三资源（商机族先例）。
+ * <p>：一个族服务管 auditPlan/finding/monitorAlert 三资源（商机族先例）。
  * 契约穷尽写端点：计划创建/启动/完成/取消 + 发现项登记/整改/验证/关闭 + 告警认领/解除；
  * 读面补充三 list（契约 §5.7 未定义读面，audit 无 owner 列不做三档收敛）。
  * monitorAlert 契约无 create 端点（系统/KYB 派生）。</p>

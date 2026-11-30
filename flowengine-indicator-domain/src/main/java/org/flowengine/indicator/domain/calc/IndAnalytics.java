@@ -9,7 +9,6 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 智能分析算法（逐行移植前端 data/analytics.ts）：异常检测 / 贡献度 / 元监控。
  * 只用可解释的统计方法，不引入 ML 依赖；纯静态不写状态。
  * 方法论：滚动均值+标准差基线；有同比序列时用「去年同期×同比因子」季节基线；

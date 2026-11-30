@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 进度推算器测试。
- * 20261010-chenweihua：ProgressCalculator 是 KR 进度条与打卡日历的唯一口径来源。
+ * ProgressCalculator 是 KR 进度条与打卡日历的唯一口径来源。
  * 三个必须钉死的边界——
  * ① <b>0 基线不除零</b>：start=0 且 target=0 时任何算法都会抛 ArithmeticException，
  *    而「从 0 到 0」在业务上恰恰是最常见的无效配置（新建 KR 未填数），必须返回 0 而不是崩；

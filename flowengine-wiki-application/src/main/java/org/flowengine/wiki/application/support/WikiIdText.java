@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 
 /**
  * 字符串 id → Long 的解析。
- * 20261127-chenweihua：雪花 id 在前后端一律以字符串传输，入参因此是 String；
+ * 雪花 id 在前后端一律以字符串传输，入参因此是 String；
  * 格式非法统一抛业务异常（可读、可定位），不把 NumberFormatException 漏到接口层。
  */
 public final class WikiIdText {

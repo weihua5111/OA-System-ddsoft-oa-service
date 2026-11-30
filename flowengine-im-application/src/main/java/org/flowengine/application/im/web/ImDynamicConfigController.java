@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 /**
- * 20260908-新增：IM动态配置管理控制器
+ * IM动态配置管理控制器
  * <p>
- * 20260912：补鉴权——原无登录校验，可改集群规模；需 {@code monitor:im:config} 或 {@code monitor:websocket:edit}。
+ * 补鉴权——原无登录校验，可改集群规模；需 {@code monitor:im:config} 或 {@code monitor:websocket:edit}。
  * <p>
  * 功能说明：
  * 1. 查看当前动态配置状态
@@ -24,7 +24,6 @@ import java.util.Map;
  * 4. 触发配置检查和调整
  * 5. 重置配置为默认值
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @RestController

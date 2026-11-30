@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261127-chenweihua
  * 文档收藏持久化对象（fe_wiki_favorite）。
  */
 @Data

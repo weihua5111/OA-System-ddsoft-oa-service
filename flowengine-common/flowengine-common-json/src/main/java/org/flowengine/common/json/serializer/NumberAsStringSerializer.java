@@ -22,7 +22,6 @@ import tools.jackson.databind.ValueSerializer;
  * <p>兼容：升级 Jackson 3 大版本时只需确认 {@code ValueSerializer} 与
  * {@code SerializationContext} 包路径未变；本类无任何 Jackson 2 依赖。
  *
- * @author 陈伟华
  */
 public class NumberAsStringSerializer extends ValueSerializer<Number> {
 

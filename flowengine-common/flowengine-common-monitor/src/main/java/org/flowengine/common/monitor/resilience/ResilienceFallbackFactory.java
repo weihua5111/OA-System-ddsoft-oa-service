@@ -20,7 +20,6 @@ import java.util.function.BiFunction;
  *   <li>可追溯：降级时打印模块名、操作名、异常原因</li>
  * </ul>
  *
- * @author 陈伟华
  * @see ResilienceExecutor
  */
 @Slf4j

@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261126-chenweihua
  * 问答问题持久化对象（qa_question）——字段与 V20261126_01 迁移列一一对应。
  * 规范 §5.3：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  *

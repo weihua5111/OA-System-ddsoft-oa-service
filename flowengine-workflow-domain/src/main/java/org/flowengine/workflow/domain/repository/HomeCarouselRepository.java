@@ -12,10 +12,8 @@ import java.util.Optional;
  * <p>
  * 逻辑删除可见性（{@code del_flag = 0}）与排序完全由 infrastructure 侧决定，端口不再重复表达。
  * <p>
- * 20261013-A0-2 lane A：方法按 HomeCarouselApplicationService 的实际用法逐个长出，不增不减。
+ * 2 lane A：方法按 HomeCarouselApplicationService 的实际用法逐个长出，不增不减。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface HomeCarouselRepository {
 

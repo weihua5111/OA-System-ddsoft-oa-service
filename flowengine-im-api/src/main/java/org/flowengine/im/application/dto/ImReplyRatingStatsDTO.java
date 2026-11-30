@@ -3,8 +3,6 @@ package org.flowengine.im.application.dto;
 /**
  * Reply Rating Statistics DTO
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 public record ImReplyRatingStatsDTO(
     String targetType,

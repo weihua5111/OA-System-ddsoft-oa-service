@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 伙伴 Kraljic 分层应用服务接口（契约 01 卷资源 partnerTier，owner 档子资源）。
- * 20261116-chenweihua：通用 CRUD + 分层调整动作（reason 必填、quadrant 触发政策字段重算）。
+ * 通用 CRUD + 分层调整动作（reason 必填、quadrant 触发政策字段重算）。
  */
 public interface FePartnerTierService {
 

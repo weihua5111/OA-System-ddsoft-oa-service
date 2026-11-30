@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 职级应用服务接口（资源 jobLevel，照 partner 应用服务分层）。
- * 20261117-chenweihua：更新先读后改（仓储整行 SET），乐观锁冲突抛业务异常。
+ * 更新先读后改（仓储整行 SET），乐观锁冲突抛业务异常。
  */
 public interface HrJobLevelApplicationService {
 

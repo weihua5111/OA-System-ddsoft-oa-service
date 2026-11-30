@@ -5,7 +5,7 @@ import org.flowengine.domain.model.form.vo.FormDesignWarningVO;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-表单预警仓储接口
+ * 表单预警仓储接口
  * 按领域对象拆分，单一职责
  */
 public interface FormWarningRepository {

@@ -22,8 +22,7 @@ import java.time.Duration;
  * <p>
  * 配置开关：flowengine.ratelimiter.enabled（默认true）
  *
- * @author ChenWeihua
- * @note 20260402-新增，JDK 25限流配置
+ * ，JDK 25限流配置
  */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "flowengine.ratelimiter", name = "enabled", havingValue = "true", matchIfMissing = true)
@@ -39,7 +38,7 @@ public class AdminRateLimiterConfig {
      * 全仓<b>零个</b> {@code @RateLimiter(name = "admin:login")} 调用点，
      * 这个限流器注册了但没有任何端点使用它 ⇒ 实际不产生任何限流效果。
      *
-     * <p><b>20261019-限流链路核查订正</b>：上一版注释把本条写成
+     * <p><b>：上一版注释把本条写成
      * 「{@code RateLimiterAspect} 是否注册取决于 SEC-21-01 的开关，全仓无赋值 ⇒ 同一条链」——<b>这是错的</b>。
      * 仓库里有<b>两套互不相干的注解</b>，本文件这一套走的是 resilience4j：
      * <ul>

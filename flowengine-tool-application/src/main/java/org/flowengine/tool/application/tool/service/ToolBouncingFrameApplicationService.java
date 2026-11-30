@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20260329-陈伟华-弹窗应用服务
+ * 弹窗应用服务
  * 迁移自 jeespring-framework/bouncingFrame/
  */
 @Service

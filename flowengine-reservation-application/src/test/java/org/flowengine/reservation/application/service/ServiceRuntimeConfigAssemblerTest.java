@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 运行时配置聚合测试。
- * 20261007-chenweihua：重点验三处口径翻译——时段模型、needDoubleConfirm 合成、
+ * 重点验三处口径翻译——时段模型、needDoubleConfirm 合成、
  * featureFlags 的场景/门户优先级。这是 A4 唯一数据来源，翻译错了前端整站渲染都错。
  */
 @Tag("dev")

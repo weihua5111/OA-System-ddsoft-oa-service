@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 渠道结构节点应用服务（契约 03 卷通用资源 channelTree / 附录 A.33，owner 档）。
- * 20261116-chenweihua：树形资源——分页只分根节点（total=根数），子孙由服务端组装；
+ * 树形资源——分页只分根节点（total=根数），子孙由服务端组装；
  * 删除级联逻辑删子孙；修改时 parentId 不可变更。
  */
 public interface FePartnerChannelNodeService {

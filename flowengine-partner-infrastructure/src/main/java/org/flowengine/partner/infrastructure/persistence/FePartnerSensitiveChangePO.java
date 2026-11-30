@@ -10,7 +10,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 伙伴敏感变更持久化对象（fe_partner_sensitive_change）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  *

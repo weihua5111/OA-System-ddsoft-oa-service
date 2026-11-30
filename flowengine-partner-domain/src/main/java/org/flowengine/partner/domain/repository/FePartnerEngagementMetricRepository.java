@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 伙伴参与度指标仓储端口（契约 00 卷分层纪律）。
- * 20261116-chenweihua：owner 档子资源，列表收敛由应用层算出可访问伙伴 id 集合后传入。
+ * owner 档子资源，列表收敛由应用层算出可访问伙伴 id 集合后传入。
  * 本资源是 health 健康度行的键，selectByPartnerIds 供批量加载。
  */
 public interface FePartnerEngagementMetricRepository {

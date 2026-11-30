@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 /**
  * 任务风险事件视图对象（B-P2-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskRiskVO(
         Long id,

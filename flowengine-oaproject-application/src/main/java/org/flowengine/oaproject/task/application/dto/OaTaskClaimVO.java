@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * @param status      1可认领/0已领取
  * @param claimTime   认领时间
  * @param createTime  发布时间
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskClaimVO(
         Long id,

@@ -9,9 +9,8 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-轮播图图片VO
+ * 轮播图图片VO
  *
- * @author 陈伟华
  */
 @Schema(description = "轮播图图片")
 public class CarouselImageVO implements Serializable {

@@ -10,7 +10,6 @@ import org.flowengine.infrastructure.im.po.ImAutoWelcomePO;
 /**
  * ImAutoWelcomeMapper - Auto Welcome Message Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImAutoWelcomeMapper extends BaseMapper<ImAutoWelcomePO> {

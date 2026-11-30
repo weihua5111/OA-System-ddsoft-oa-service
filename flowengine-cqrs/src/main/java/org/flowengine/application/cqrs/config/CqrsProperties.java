@@ -6,8 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * CQRS 配置属性
  *
- * @author 陈伟华 
- * @since 2026-07-25
  */
 @Data
 @ConfigurationProperties(prefix = "flowengine.cqrs")

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 变更留痕。
- * 20261010-chenweihua：before/after 用 JSONB 存快照而非逐字段建列。
+ * before/after 用 JSONB 存快照而非逐字段建列。
  *
  * <p>逐字段建列意味着每次给业务表加字段都要同步改留痕表，那是永无止境的迁移；
  * JSONB 让留痕表对业务字段完全免疫。代价是无法在库层按字段建索引查询，

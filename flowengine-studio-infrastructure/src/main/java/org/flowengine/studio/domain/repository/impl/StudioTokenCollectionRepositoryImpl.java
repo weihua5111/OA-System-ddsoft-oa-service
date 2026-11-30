@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * Studio 变量集合仓储实现（DDD Infrastructure 层）
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor

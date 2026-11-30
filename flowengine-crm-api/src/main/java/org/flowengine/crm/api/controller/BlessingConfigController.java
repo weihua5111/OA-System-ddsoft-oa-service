@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 自动祝福功能设置接口（BP-07）。
  *
- * <p>20261102-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
+ * <p>：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
  *
  * <p><b>按档位取 / 按档位存</b>：生日档与节假日档是两张页面，但共用一张表，
  * 所以路径上带 configKind（birthday / holiday），不传就不知道是哪一页。
@@ -33,7 +33,7 @@ public class BlessingConfigController {
     /**
      * 取某一档的自动祝福配置。
      *
-     * <p>20261102-chenweihua：还没保存过时返回一份默认配置而不是 404 ——
+     * <p>：还没保存过时返回一份默认配置而不是 404 ——
      * 页面打开就要有初值，「没保存过」是正常状态。
      */
     @SaCheckPermission("crm:blessing-config:query")
@@ -45,7 +45,7 @@ public class BlessingConfigController {
     /**
      * 保存某一档的自动祝福配置（按档位 upsert）。
      *
-     * <p>20261102-chenweihua：页面上只有「保存」一个动作，没有「新增」，
+     * <p>：页面上只有「保存」一个动作，没有「新增」，
      * 所以传不传 id 都落到同一条记录上。
      */
     @SaCheckPermission("crm:blessing-config:edit")

@@ -65,7 +65,7 @@ public interface SysUserMapper extends BaseMapper<SysUserPO> {
     /**
      * 批量按用户 ID 查询用户（用于列表页「创建人」等姓名列的批量回填，避免 N+1）。
      *
-     * <p>20261102-bug-fix：原写法在 {@code @Select} 注解 SQL 里直接使用了 {@code <foreach>} 标签，
+     * <p>：原写法在 {@code @Select} 注解 SQL 里直接使用了 {@code <foreach>} 标签，
      * 但 MyBatis 的注解 SQL 默认按「纯文本 SQL」解析，<b>不会</b>识别 XML 动态标签；
      * 只有把整条 SQL 用 {@code <script>} 包裹，MyBatis 才会走 XMLScriptBuilder 展开 {@code <foreach>}。
      * 之前未包裹导致下发的 SQL 里带有字面量
@@ -74,7 +74,7 @@ public interface SysUserMapper extends BaseMapper<SysUserPO> {
      * 表现为流程定义列表「创建人」列永远为空。
      *
      * <p>userIds 元素形如 "1"、"2"（由上游把 fe_wf_model.create_by 的 {@code sys_user:1} 归一化得到）。
-     * <p>20261102-bug-fix2：{@code sys_user.user_id} 是 bigint，而参数经 MyBatis 绑定后是 varchar，
+     * <p>：{@code sys_user.user_id} 是 bigint，而参数经 MyBatis 绑定后是 varchar，
      * PostgreSQL <b>不会</b>在 {@code bigint = varchar} 上做隐式转换，会直接报
      * {@code operator does not exist: bigint = character varying}（列表「创建人」依旧为空）。
      * 因此显式写成 {@code CAST(#{id} AS bigint)}：既让比较可解析，又能继续命中 user_id 索引。

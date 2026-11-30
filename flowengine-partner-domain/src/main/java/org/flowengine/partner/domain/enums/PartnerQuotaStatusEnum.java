@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 提货配额状态（契约 04 卷 §4.7 quota_status）。
- * 20261116-chenweihua：active 生效 / frozen 冻结 / expired 过期 / closed 结束。
+ * active 生效 / frozen 冻结 / expired 过期 / closed 结束。
  */
 @Getter
 public enum PartnerQuotaStatusEnum {

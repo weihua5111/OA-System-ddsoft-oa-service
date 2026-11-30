@@ -40,7 +40,7 @@ import static org.mockito.Mockito.verify;
  * {@link ProcessOperationService#ccProcess} 的批量写行为规约测试。
  *
  * <p><b>被测行为</b>：抄送 N 个目标用户必须<b>一次</b>批量提交，而不是循环内逐条 insert。
- * 依据《20261006-项目编码规范-定制版》§4.3「批量写用 batch 接口，禁止逐条提交」——
+ * 依据《 batch 接口，禁止逐条提交」——
  * 逐条写在 N=100 时是 100 次数据库往返，且会把事务拉长到不可控。
  *
  * <p><b>为什么 N=100 那条用例是核心</b>：它是「批量」与「逐条」的唯一可观测分界。
@@ -51,8 +51,6 @@ import static org.mockito.Mockito.verify;
  * <p>其余 10 个 Mapper / 引擎依赖必须全部 mock：本类的构造器注入是 {@code @RequiredArgsConstructor}
  * 全参注入，缺一个就会拿到 null，虽然本用例只走抄送分支，但保持与真实构造一致更利于后续扩展。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -107,7 +105,7 @@ class ProcessOperationServiceCcProcessTest {
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
-        // 20261017-R2B：抄送发起人取登录态而非 DTO.fromUserId，
+        // 抄送发起人取登录态而非 DTO.fromUserId，
         // 这里让登录态与 DTO 一致，字段对齐断言继续有效
         org.mockito.Mockito.lenient().when(taskSupportService.resolveLoginUserId()).thenReturn(FROM_USER);
     }

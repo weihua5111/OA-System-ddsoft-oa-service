@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * WebSocket连接事件
  *
- * @author weihua
  */
 @Data
 public class WebSocketConnectionEvent implements Serializable {

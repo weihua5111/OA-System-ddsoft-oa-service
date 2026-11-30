@@ -16,7 +16,6 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * 带干扰线、波浪、圆的验证码
  *
- * @author 陈伟华
  */
 public class WaveAndCircleCaptcha extends AbstractCaptcha {
 

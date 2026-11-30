@@ -1,5 +1,5 @@
 -- =====================================================================
--- 20261005-陈伟华：补建 fe_file_record（文件操作审计日志表）PostgreSQL DDL
+-- 补建 fe_file_record（文件操作审计日志表）PostgreSQL DDL
 -- 背景：T7 已将关键写操作（分享创建/删除/下载/移动等）接线到 FeFileLogService，
 --       该服务通过 MyBatis-Plus insert 落库 fe_file_record；
 --       原系统为 MySQL，迁移 PostgreSQL 时该表缺失，后端重启加载新契约后

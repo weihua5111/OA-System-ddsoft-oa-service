@@ -28,7 +28,6 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>与专项 /partner/fulfillment/asn 共用 fe_partner_asn 表与应用服务（无需独立 fe_partner_delivery 表），
  * 列表返回简化投影（poNo/supplier 关联解析 + 状态映射 + 发运合计 + 首行批次），详情返回完整形。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerDeliveryController")

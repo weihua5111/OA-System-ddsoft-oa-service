@@ -16,7 +16,6 @@ import java.util.List;
  * Domain Service处理业务逻辑，Application Service处理事务边界。
  * </p>
  *
- * @author 陈伟华 Team
  */
 @Service
 @RequiredArgsConstructor

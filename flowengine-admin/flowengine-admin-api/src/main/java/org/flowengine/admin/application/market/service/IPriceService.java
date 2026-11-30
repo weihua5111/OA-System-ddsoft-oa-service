@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 价格管理服务接口
  *
- * @author ChenWeihua
  */
 public interface IPriceService {
 

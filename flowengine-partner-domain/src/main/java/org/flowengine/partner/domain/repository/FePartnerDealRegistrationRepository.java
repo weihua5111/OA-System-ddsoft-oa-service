@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 商机报备快照仓储端口（契约 05 卷 §5.1 桥接 dealReg / 附录 A.44，owner 档）。
- * 20261116-chenweihua：owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
+ * owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
  */
 public interface FePartnerDealRegistrationRepository {
 

@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  * <p>本模型取代 infrastructure 层的 StepSettingPO，application 层通过
  * StepSettingRepository 端口操作步骤配置，不再直接依赖 Mapper/PO。
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Data
 @Builder

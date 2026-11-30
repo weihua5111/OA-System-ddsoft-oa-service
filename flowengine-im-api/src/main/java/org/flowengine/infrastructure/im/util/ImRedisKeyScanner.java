@@ -10,7 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * 20260911-新增：用 SCAN 替代 KEYS，避免阻塞 Redis。
+ * 用 SCAN 替代 KEYS，避免阻塞 Redis。
  */
 public final class ImRedisKeyScanner {
 

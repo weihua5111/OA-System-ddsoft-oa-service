@@ -20,9 +20,9 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 20260321-陈伟华-轮询传输服务
+ * 轮询传输服务
  * <p>
- * 20260911：待推送消息改为 Redis List（跨实例可读）；长轮询唤醒走 Pub/Sub。
+ * 待推送消息改为 Redis List（跨实例可读）；长轮询唤醒走 Pub/Sub。
  * 本机 ConcurrentHashMap 仅作 Redis 不可用时的降级。
  */
 @Slf4j

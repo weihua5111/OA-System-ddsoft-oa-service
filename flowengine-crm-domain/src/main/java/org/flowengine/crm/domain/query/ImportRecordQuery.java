@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 导入记录查询条件。
- * 20261026-chenweihua：筛选位放在领域层，基础设施层的仓储实现与应用层都要用。
+ * 筛选位放在领域层，基础设施层的仓储实现与应用层都要用。
  *
  * <p><b>归属口径落在 creator_id 上</b>：导入记录表没有 owner_id 列，「这条导入是谁做的」
  * 记在 creator_id（且有索引），所以数据范围用 {@link #scope} + {@link #creatorId} 表达，

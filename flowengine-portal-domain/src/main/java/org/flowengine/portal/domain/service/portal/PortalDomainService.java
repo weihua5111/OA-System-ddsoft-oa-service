@@ -13,7 +13,6 @@ import java.util.Optional;
  * 门户领域服务
  * 负责门户页面的业务逻辑处理
  *
- * @author 陈伟华 Team
  */
 @Slf4j
 public class PortalDomainService {

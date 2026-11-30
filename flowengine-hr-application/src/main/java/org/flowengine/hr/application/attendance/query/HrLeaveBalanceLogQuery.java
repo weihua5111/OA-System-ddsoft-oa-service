@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 假期余额账本列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：流水抽屉按 balanceId 倒序（前端 leave-balance-logs 口径）。
+ * 流水抽屉按 balanceId 倒序（前端 leave-balance-logs 口径）。
  */
 @Data
 @Accessors(chain = true)

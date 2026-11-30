@@ -26,8 +26,6 @@ import java.util.stream.Collectors;
  * <p>刻意不加 {@code @Primary}：本端口目前只有这一个实现，不需要用 @Primary 掩盖未来的多实现冲突。
  * 也不吞异常：Mapper 抛什么就往上抛什么。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

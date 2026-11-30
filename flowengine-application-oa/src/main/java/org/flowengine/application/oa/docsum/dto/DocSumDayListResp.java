@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 日工作纪实列表响应
  *
- * @author 陈伟华
  */
 public class DocSumDayListResp implements Serializable {
 

@@ -7,8 +7,6 @@ import org.flowengine.application.im.dto.MessageWithdrawDTO;
  * <p>
  * 负责处理消息撤回功能，包括权限检查、时间窗口检查、撤回状态更新等
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 public interface ImMessageWithdrawService {
 

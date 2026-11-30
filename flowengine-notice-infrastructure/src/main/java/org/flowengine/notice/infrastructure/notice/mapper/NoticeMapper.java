@@ -12,8 +12,6 @@ import org.flowengine.notice.domain.model.notice.aggregate.Notice;
  * 操作 notice_announcement 表，对应 Notice 聚合根。
  * 基于 MyBatis-Plus BaseMapper 提供标准 CRUD。
  *
- * @author 陈伟华
- * @date 2026-04-13
  */
 public interface NoticeMapper extends BaseMapper<Notice> {
 

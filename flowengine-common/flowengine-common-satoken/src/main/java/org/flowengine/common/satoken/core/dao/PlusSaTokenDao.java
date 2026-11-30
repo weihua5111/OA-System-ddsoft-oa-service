@@ -19,7 +19,6 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * SaTokenDaoBySessionFollowObject 是 SaTokenDao 子集简化了session方法处理
  *
- * @author 陈伟华
  */
 public class PlusSaTokenDao implements SaTokenDaoBySessionFollowObject {
 
@@ -36,7 +35,7 @@ public class PlusSaTokenDao implements SaTokenDaoBySessionFollowObject {
     private static final String SESSION_KEY_MARK = ":session:";
 
     /**
-     * 20261014-chenweihua：会话对象（SaSession）禁止走 JVM 本地缓存。
+     * 会话对象（SaSession）禁止走 JVM 本地缓存。
      *
      * <p><b>症状</b>：同一账号并发登录/续期时抛
      * {@code KryoException: java.util.ConcurrentModificationException}

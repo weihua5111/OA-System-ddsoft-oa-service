@@ -25,7 +25,6 @@ import org.flowengine.common.tenant.handler.TenantDynamicHandler;
  * <p>
  * 监听用户登录、退出等事件，记录在线用户信息到 Redis
  *
- * @author 陈伟华
  */
 @Slf4j
 public class UserActionListener implements SaTokenListener {
@@ -56,7 +55,7 @@ public class UserActionListener implements SaTokenListener {
             String username = Convert.toStr(loginModel.getExtra(LoginHelper.USER_NAME_KEY));
             String tenantId = Convert.toStr(loginModel.getExtra(LoginHelper.TENANT_KEY));
             dto.setUserName(username);
-            // 20261127-chenweihua-快照租户ID：下线日志（退出/被踢/被顶替）按会话所属租户落库
+            // 下线日志（退出/被踢/被顶替）按会话所属租户落库
             dto.setTenantId(tenantId);
             // 设备类型取原生 deviceType（sa-token 1.46 起为 JWT 保留字段，不再走 extra），不取 clientid ——
             // clientid 存的是 sys_client.client_id（32 位十六进制），写进 clientKey 会让在线用户监控
@@ -98,7 +97,7 @@ public class UserActionListener implements SaTokenListener {
                 log.debug("user doLogin, userId:{}, username:{}", loginId, username);
             }
         } catch (Exception e) {
-            // 20260802-修复：应用关闭时 Redisson 已被销毁，但 Tomcat 还在重用线程处理
+            // 应用关闭时 Redisson 已被销毁，但 Tomcat 还在重用线程处理
             //   残留请求（如刷页时登录过期触发的"重新登录"），此时会抛 RedissonShutdownException。
             //   这是正常的关停时序冲突，不是真正的 bug —— 降级为 debug 并抑制 stack trace。
             String errName = e.getClass().getName();
@@ -113,8 +112,8 @@ public class UserActionListener implements SaTokenListener {
 
     /**
      * 退出登录时触发
-     * <p>20261017-R3-006：同步删除 online_tokens 在线记录，否则监控界面要等 TTL 自然到期才消失。</p>
-     * <p>20261127-chenweihua：退出统一在此留痕（覆盖 /auth/logout、SSO 登出等所有 logout 路径），
+     * <p>：同步删除 online_tokens 在线记录，否则监控界面要等 TTL 自然到期才消失。</p>
+     * <p>：退出统一在此留痕（覆盖 /auth/logout、SSO 登出等所有 logout 路径），
      * SysLoginService.logout 里的旧记录点已移除，避免一次退出写两条日志。</p>
      */
     @Override
@@ -127,8 +126,8 @@ public class UserActionListener implements SaTokenListener {
 
     /**
      * 被踢出时触发
-     * <p>20261017-R3-006：同步删除 online_tokens 在线记录。</p>
-     * <p>20261127-chenweihua：设备管理"下线/退出其他设备"、管理员强退都走踢出，此前不留痕，现补齐。</p>
+     * <p>：同步删除 online_tokens 在线记录。</p>
+     * <p>：设备管理"下线/退出其他设备"、管理员强退都走踢出，此前不留痕，现补齐。</p>
      */
     @Override
     public void doKickout(String loginType, Object loginId, String tokenValue) {
@@ -139,8 +138,8 @@ public class UserActionListener implements SaTokenListener {
 
     /**
      * 被顶替时触发
-     * <p>20261017-R3-006：旧会话被顶替失效，同步删除其 online_tokens 在线记录。</p>
-     * <p>20261127-chenweihua：顶替下线同样属于"退出"，补齐日志。</p>
+     * <p>：旧会话被顶替失效，同步删除其 online_tokens 在线记录。</p>
+     * <p>：顶替下线同样属于"退出"，补齐日志。</p>
      */
     @Override
     public void doReplaced(String loginType, Object loginId, String tokenValue) {
@@ -150,7 +149,7 @@ public class UserActionListener implements SaTokenListener {
     }
 
     /**
-     * 20261127-chenweihua-记录会话下线日志（退出/被踢/被顶替统一入口）。
+     * 记录会话下线日志（退出/被踢/被顶替统一入口）。
      * <p>身份（账号/租户）取 Redis 在线快照；快照缺失（已过期/已清理）时跳过，不阻断下线本身。</p>
      *
      * @param tokenValue  被下线的会话 token

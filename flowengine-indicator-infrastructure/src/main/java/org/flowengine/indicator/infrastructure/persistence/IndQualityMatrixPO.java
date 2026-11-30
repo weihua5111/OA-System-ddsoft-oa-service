@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 质量矩阵持久化对象（ind_quality_matrix）。
  */
 @Data

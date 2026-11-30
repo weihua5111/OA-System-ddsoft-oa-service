@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * IM Session DTO
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

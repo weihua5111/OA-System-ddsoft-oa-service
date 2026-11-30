@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 价格稽查违规新增/修改入参（契约 03 卷通用资源 violation / 附录 A.41）。
- * 20261116-chenweihua：status 缺省 open；penalty 缺省空串；归属缺省取当前登录人。
+ * status 缺省 open；penalty 缺省空串；归属缺省取当前登录人。
  */
 @Data
 public class PartnerPriceViolationCmd implements Serializable {

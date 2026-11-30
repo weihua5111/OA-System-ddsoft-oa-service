@@ -15,8 +15,6 @@ import java.util.List;
 /**
  * 排行榜信息Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

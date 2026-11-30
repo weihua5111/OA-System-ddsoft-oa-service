@@ -13,7 +13,7 @@ import java.time.Duration;
 /**
  * Teable WebClient 装配（照 flowengine-adapter 的 HTTP 客户端范式）。
  *
- * 20261113-chenweihua：Authorization 头在客户端统一注入（Bearer API token），
+ * Authorization 头在客户端统一注入（Bearer API token），
  * 转发路径不带任何凭据参数；超时与内存上限显式设定，防大响应打爆堆。
  */
 @Configuration

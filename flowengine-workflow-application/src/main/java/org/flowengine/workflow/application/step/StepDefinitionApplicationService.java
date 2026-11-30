@@ -26,14 +26,12 @@ import java.security.SecureRandom;
 /**
  * 步骤定义应用服务
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service("stepDefinitionApplicationFacade")
 @RequiredArgsConstructor
 public class StepDefinitionApplicationService {
 
-    /** 20261018-chenweihua-安全整改（L-7）：ID/物理文件名后缀改用密码学安全随机源。 */
+    /** ID/物理文件名后缀改用密码学安全随机源。 */
     /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
     private static final SecureRandom ID_RANDOM = new SecureRandom();
 
@@ -42,7 +40,7 @@ public class StepDefinitionApplicationService {
     private final StepDefinitionMapper stepDefinitionMapper;
     /** PR #4 替代 v3 表：所有 step setting 读改走 legacy 表 */
     private final StepSettingRepository stepSettingLegacyRepository;
-    /** 20261012-chenweihua：从 BPMN 回填真实步骤名（step_name 落库时写成了 step_id） */
+    /** 从 BPMN 回填真实步骤名（step_name 落库时写成了 step_id） */
     private final BpmnStepNameResolver bpmnStepNameResolver;
 
     private static final String STATUS_DRAFT = "DRAFT";
@@ -127,7 +125,7 @@ public class StepDefinitionApplicationService {
         // 关键：把每一步保存到 fe_wf_step_setting.step_set 的 JSON 带回前端，
         // 解决「保存后刷新配置丢失」的问题。
         fillStepSetting(result);
-        // 20261012-chenweihua：用 BPMN 的 name 回填"其实是 step_id"的 step_name。
+        // 用 BPMN 的 name 回填"其实是 step_id"的 step_name。
         // 见 BpmnStepNameResolver 的类注释：步骤名有三个来源且历史上互不同步，
         // fe_wf_step_definition.step_name 实测全是 step_id，前端步骤设置页据此渲染标签页，
         // 于是用户看到的是 Activity_06zu5b0 而不是"申请填单"。权威名称只在 BPMN 里。

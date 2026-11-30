@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 通话记录统计投影（fe_crm_call_record）。
  *
  * <p>与短信 / 邮件群发投影同理由：统计只需要条数与删除标记，

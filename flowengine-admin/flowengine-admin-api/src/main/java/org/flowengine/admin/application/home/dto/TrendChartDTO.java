@@ -9,8 +9,6 @@ import java.util.List;
  * 趋势图数据DTO
  * 用于柱状图展示
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "趋势图数据DTO")

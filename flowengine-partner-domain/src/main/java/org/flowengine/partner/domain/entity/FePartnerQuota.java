@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 提货配额（契约 04 卷通用资源 quota / 附录 A.58，真源 demo/quota.ts Quota，专项 X2）。
- * 20261116-chenweihua：公司档（无归属收敛）。updatedBy/updatedAt 为业务字段，
+ * 公司档（无归属收敛）。updatedBy/updatedAt 为业务字段，
  * 映射 biz_updated_by/biz_updated_at（先例 FePartnerAuthorization），与审计列分离。
  */
 @Data

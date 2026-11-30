@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * 文档字节接口（基路径 /fe/file/office/mini）+ 多引擎路由（/fe/file/office/route）。
  *
- * <p>20261111-chenweihua：oa-office 首通道复用本组的 GET/PUT 二进制契约，
+ * <p>：oa-office 首通道复用本组的 GET/PUT 二进制契约，
  * 保存即覆盖同一个 fileId 的原文件，不新增端点。</p>
  *
  * <p>Controller 只做转发与参数收口，编排在 MiniOfficeService。
@@ -198,7 +198,7 @@ public class MiniOfficeController {
     }
 
     /**
-     * 20261127-chenweihua：裸字节读取端点的业务异常 → HTTP 状态映射。
+     * 裸字节读取端点的业务异常 → HTTP 状态映射。
      * 记录已软删/不存在、物理内容缺失归 404；无访问权限归 403；其余未预期业务异常仍按 500。
      * 前端 bridge 只判 {@code res.ok}，非 2xx 即进入“文档读取失败”友好空态，不依赖响应体文案。
      */

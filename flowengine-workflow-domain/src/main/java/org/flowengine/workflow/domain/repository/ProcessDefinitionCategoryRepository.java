@@ -21,15 +21,13 @@ import java.util.List;
  * <p>过滤条件必须与迁移前调用点逐字一致，不得"顺手"追加条件（例如不得在 del_flag 上加
  * {@code OR IS NULL}），以保证行为等价。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface ProcessDefinitionCategoryRepository {
 
     /**
      * 按分类ID查询流程定义列表。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code ProcessDefinitionMapper.selectByCategoryId} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code ProcessDefinitionMapper.selectByCategoryId} 自定义 SQL，
      * 条件与排序逐字保留，不追加任何额外过滤。
      *
      * @param categoryId 分类ID
@@ -40,7 +38,7 @@ public interface ProcessDefinitionCategoryRepository {
     /**
      * 查询全部流程定义（无条件、无排序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 {@code processDefinitionMapper.selectList(null)} 直连——
+     * 2 第 6 批：等价替换原 {@code processDefinitionMapper.selectList(null)} 直连——
      * 即「不加任何 WHERE 条件、不排序」的全表查询；{@code del_flag} 过滤仍由调用方在内存里做
      * （迁移前原代码亦是在 Java 侧 {@code filter(delFlag == null || delFlag == 0)}），
      * 端口不把它下推到 SQL。

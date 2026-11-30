@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B1-T6 月报锁定单测（覆盖清单 #14 lockMonthly/unlockMonthly）。
+ * T6 月报锁定单测（覆盖清单 #14 lockMonthly/unlockMonthly）。
  * 对拍真源 attendance-effects.ts lockMonthly L593/unlockMonthly L624。钉住：locked/lockedBy/lockedTime
  * 三列写入（lockedBy=登录账号而非前端演示 'HR'）、解锁清空、幂等短路零写、无登录态兜底 system、
  * 乐观锁冲突文案。锁定后 effect/recalc/refresh 三门禁分别在 AttRequestEffectServiceImplTest

@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * @param status     状态 1有效/0已撤销
  * @param viewCount  访问次数
  * @param createBy   创建人
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskShareVO(
         Long shareId,

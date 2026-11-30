@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 考勤单据应用服务接口（资源 attRequest）。
- * 20261117-chenweihua：create 走 requestModelError 模型校验 + requestHours 计算落 hours，状态置 draft；
+ * create 走 requestModelError 模型校验 + requestHours 计算落 hours，状态置 draft；
  * submit/approve/effect 动作 T5 建；通用 update 仅 draft/rejected 可改（前端 use-request-drawer editable 口径），
  * 不碰 userId/审批字段/overtimeRate（生效以 dayKind 实时推导，T5）；契约 status 映射 approvalStatus 列。
  */

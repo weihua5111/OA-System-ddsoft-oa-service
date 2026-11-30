@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * WebSocket限流配置 服务层
  *
- * @author 陈伟华
  */
 public interface ISysWebsocketConfigService {
 

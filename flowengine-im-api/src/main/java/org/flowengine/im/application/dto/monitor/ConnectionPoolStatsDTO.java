@@ -4,8 +4,6 @@ package org.flowengine.im.application.dto.monitor;
  * Connection Pool Statistics DTO
  * Tracks HikariCP database connection pool metrics
  *
- * @author 陈伟华
- * @since 2026-05-10
  */
 public record ConnectionPoolStatsDTO(
     String poolName,

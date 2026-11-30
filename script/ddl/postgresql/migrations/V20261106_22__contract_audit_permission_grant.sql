@@ -1,5 +1,5 @@
 -- ============================================================
--- 20261106-chenweihua 补登 oa:contract:audit 权限点（DEF-01）
+-- 补登 oa:contract:audit 权限点（DEF-01）
 -- 背景：
 --   SysContractSubController.java:237 的审批变更端点已使用 @SaCheckPermission("oa:contract:audit")，
 --   但 sys_menu 实测只有 add/edit/list/query/remove/submit 六个 oa:contract:* 权限码，

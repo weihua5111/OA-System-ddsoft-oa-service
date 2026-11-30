@@ -7,7 +7,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** 20261113-chenweihua：oa-office 协同房间快照，room 为主键（office:&lt;fileId&gt;），一文档一行 */
+/** oa-office 协同房间快照，room 为主键（office:&lt;fileId&gt;），一文档一行 */
 @Data
 @TableName("oa_office_collab_room")
 public class CollabRoomPO {

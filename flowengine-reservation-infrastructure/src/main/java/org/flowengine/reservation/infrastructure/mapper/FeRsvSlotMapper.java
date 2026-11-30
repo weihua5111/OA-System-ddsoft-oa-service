@@ -13,7 +13,7 @@ import org.flowengine.reservation.domain.entity.FeRsvSlot;
 
 /**
  * 时段库存 Mapper。
- * 20261007-chenweihua：条件扣减 / 释放必须写在这层，因为它们是
+ * 条件扣减 / 释放必须写在这层，因为它们是
  * 「一次数据库往返内完成判定与写入」的原子操作，LambdaUpdateWrapper 表达不了
  * （它拼不出 booked_count + n <= capacity 这种列间比较），硬用会退化成先查后写。
  */
@@ -29,7 +29,7 @@ public interface FeRsvSlotMapper extends BaseMapper<FeRsvSlotPO> {
      *       数据库先加行级锁再算条件，两个并发事务里只有一个能让条件成立，
      *       另一个的影响行数必然是 0。这是唯一可靠的判据，先查后写在任何隔离级别下都有窗口。</li>
      *   <li>必须扣 {@code locked_count}，与 {@link #reserveAll} 同口径。
-     *       20261009-audit：原先这里是 {@code booked_count + count <= capacity}，
+     *       原先这里是 {@code booked_count + count <= capacity}，
      *       账面余量没把锁定算进去，于是「余量 1 且这1 个已被别人锁定」时本条仍会放行，
      *       把别人正在处理中的份额抢走且不报错。锁定是别的事务已扣下的预留，
      *       两条占用路径对同一种状态给出不同答案，就是超卖的定义。</li>
@@ -66,7 +66,7 @@ public interface FeRsvSlotMapper extends BaseMapper<FeRsvSlotPO> {
      * PG 在 {@code UPDATE ... FROM (VALUES (?, ?))} 里拿不到参数类型，
      * 不 cast 会直接报 could not determine data type of parameter。
      *
-     * <p>20261009-audit：SET 子句里的目标列<b>不能带关系名限定</b>。
+     * <p>：SET 子句里的目标列<b>不能带关系名限定</b>。
      * 原先这里写成 {@code s.version = s.version + 1, s.update_time = NOW()}，
      * PG 直接报「SET target columns cannot be qualified with the relation name」——
      * 这条语句从未在真库上执行成功过，多时段预约（团体、连号）走到批量路径必然 SQL 报错。

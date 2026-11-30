@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 /**
  * 单号前缀取值：门户 default_config.noPrefix 优先，其次形态默认。
  *
- * <p>20261009-audit：{@code DefaultServiceConfigGateway#load} 原先硬取
+ * <p>：{@code DefaultServiceConfigGateway#load} 原先硬取
  * {@code bizForm.getOrderNoPrefix()}，即五形态写死在枚举里的 RSV/ENR/WO/RP/OS。
  * 门户表里的 {@code default_config.noPrefix} 从来没被读过——运营在后台把前缀改成
  * {@code YYZC}，单号仍打出 RSV，改了不生效。而 {@code BizFormEnum} 与

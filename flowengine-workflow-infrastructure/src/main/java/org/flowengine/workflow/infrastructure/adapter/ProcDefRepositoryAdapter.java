@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
  * 将 ProcDefPO 与领域模型 ProcDef 逐字段互转，通过 ProcDefMapper 操作 fe_wf_proc_def 表。
  * Wrapper 构建逐条对应迁移前 ProcessDefineApplicationService 各调用点的条件。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

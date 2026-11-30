@@ -26,25 +26,24 @@ import java.util.concurrent.TimeUnit;
  * IM 自研 SSE 长连接服务（唯一热路径）。
  * 与 {@code flowengine-common-sse} 无关；im-api 已移除对该模块的依赖，避免双栈空推。
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service
 public class ImSseService {
 
-    /** 20260908-优化：SSE超时时间（毫秒）：60分钟（支持长时间连接） */
+    /** SSE超时时间（毫秒）：60分钟（支持长时间连接） */
     private static final long SSE_TIMEOUT_MS = 60 * 60 * 1000L;
 
-    /** 20260908-优化：心跳间隔（毫秒）：20秒（更频繁的心跳，更快检测断线） */
+    /** 心跳间隔（毫秒）：20秒（更频繁的心跳，更快检测断线） */
     private static final long HEARTBEAT_INTERVAL_MS = 20 * 1000L;
 
-    /** 20260908-优化：心跳超时（毫秒）：60秒无心跳则判定为断线 */
+    /** 心跳超时（毫秒）：60秒无心跳则判定为断线 */
     private static final long HEARTBEAT_TIMEOUT_MS = 60 * 1000L;
 
-    /** 20260908-新增：动态配置服务 */
+    /** 动态配置服务 */
     private final ImDynamicConfigService dynamicConfigService;
 
-    /** 20260911-新增：多实例 presence */
+    /** 多实例 presence */
     private final ImClusterPushBridge clusterPushBridge;
     /** 延迟取 WS 注册表，避免与 Registry→Sse 形成构造环 */
     private final ObjectProvider<ImWebSocketSessionRegistry> wsRegistryProvider;
@@ -52,10 +51,10 @@ public class ImSseService {
     /** 上线列表单次推送上限，避免 O(在线数) 打爆新连接 */
     private static final int MAX_ONLINE_LIST_PUSH = 200;
 
-    /** 20260908-优化：用户连接映射：userId -> 连接列表（使用ConcurrentLinkedQueue，写多读少场景性能更好） */
+    /** 用户连接映射：userId -> 连接列表（使用ConcurrentLinkedQueue，写多读少场景性能更好） */
     private final ConcurrentHashMap<String, ConcurrentLinkedQueue<UserSseConnection>> userConnections = new ConcurrentHashMap<>();
 
-    /** 20260908-优化：群组成员映射：groupId -> 成员 userId 列表（使用ConcurrentLinkedQueue） */
+    /** 群组成员映射：groupId -> 成员 userId 列表（使用ConcurrentLinkedQueue） */
     private final ConcurrentHashMap<String, ConcurrentLinkedQueue<String>> groupMembers = new ConcurrentHashMap<>();
 
     /** ObjectMapper for JSON serialization */
@@ -64,16 +63,16 @@ public class ImSseService {
     /** 连接计数器 */
     private final AtomicInteger totalConnections = new AtomicInteger(0);
 
-    /** 20260526-新增：心跳定时任务执行器（使用 ScheduledExecutorService） */
+    /** 心跳定时任务执行器（使用 ScheduledExecutorService） */
     private ScheduledExecutorService heartbeatExecutor;
 
-    /** 20260526-新增：连接清理定时任务执行器 */
+    /** 连接清理定时任务执行器 */
     private ScheduledExecutorService cleanupExecutor;
 
-    /** 20260908-优化：异步发送执行器，避免阻塞主线程 */
+    /** 异步发送执行器，避免阻塞主线程 */
     private ScheduledExecutorService asyncSendExecutor;
 
-    /** 20260526-新增：事件发布器（用于通知 WebSocket 用户上下线） */
+    /** 事件发布器（用于通知 WebSocket 用户上下线） */
     private ApplicationEventPublisher eventPublisher;
 
     public ImSseService(ApplicationEventPublisher eventPublisher,
@@ -89,7 +88,7 @@ public class ImSseService {
     // ========== 生命周期管理 ==========
 
     /**
-     * 20260526-新增：初始化心跳和清理任务
+     * 初始化心跳和清理任务
      */
     @PostConstruct
     public void init() {
@@ -115,7 +114,7 @@ public class ImSseService {
         cleanupExecutor.scheduleAtFixedRate(this::cleanupStaleConnections, 5, 5, TimeUnit.MINUTES);
         log.info("[SSE] 连接清理任务已启动，间隔: 5分钟");
 
-        // 20260908-优化：创建异步发送执行器（使用动态配置）
+        // 创建异步发送执行器（使用动态配置）
         int asyncSendThreads = dynamicConfigService.getCurrentConfig().getSseAsyncSendThreads();
         asyncSendExecutor = Executors.newScheduledThreadPool(asyncSendThreads, r -> {
             Thread t = new Thread(r, "im-sse-async-send");
@@ -137,7 +136,7 @@ public class ImSseService {
     }
 
     /**
-     * 20260526-新增：关闭执行器
+     * 关闭执行器
      */
     @PreDestroy
     public void shutdown() {
@@ -167,7 +166,7 @@ public class ImSseService {
             }
         }
 
-        // 20260908-优化：关闭异步发送执行器
+        // 关闭异步发送执行器
         if (asyncSendExecutor != null && !asyncSendExecutor.isShutdown()) {
             asyncSendExecutor.shutdown();
             try {
@@ -184,9 +183,9 @@ public class ImSseService {
     }
 
     /**
-     * 20260526-新增：清理超时的连接
+     * 清理超时的连接
      * 处理浏览器崩溃、网络中断等导致的僵尸连接
-     * 20260526-修复：添加异常处理，防止异常传播导致清理任务终止
+     * 添加异常处理，防止异常传播导致清理任务终止
      */
     private void cleanupStaleConnections() {
         try {
@@ -234,7 +233,7 @@ public class ImSseService {
     /**
      * 创建SSE连接（兼容前端 /mmLayIMData/sse/connect）
      * <p>
-     * 20260912-P0：必须带有效 token；userId 以 token 解析结果为准，禁止客户端自报 sessionId 冒充。
+     * 必须带有效 token；userId 以 token 解析结果为准，禁止客户端自报 sessionId 冒充。
      *
      * @param sessionId  客户端声称的用户ID（仅与 token 做一致性校验）
      * @param token      Sa-Token
@@ -271,7 +270,7 @@ public class ImSseService {
                 userId, k -> new ConcurrentLinkedQueue<>()
         );
 
-        // 20261122-chenweihua：限额检查前先挤掉同 Tab 实例的旧连接。
+        // 限额检查前先挤掉同 Tab 实例的旧连接。
         // 页面刷新/切换传输策略时浏览器侧 EventSource 已关闭，但 dev 代理未必把断开
         // 传给后端，旧连接的心跳写入仍"成功"（lastHeartbeat 持续刷新），清理任务永远
         // 轮不到它，僵尸越攒越多，同一用户的新连接最终被上限拒绝（429）。
@@ -310,7 +309,7 @@ public class ImSseService {
         emitter.onCompletion(() -> removeConnection(userId, connection));
         emitter.onTimeout(() -> {
             removeConnection(userId, connection);
-            // 20261017-chenweihua：超时后必须显式 complete。
+            // 超时后必须显式 complete。
             // 背景：SSE_TIMEOUT_MS 是 1 小时，到点后 Spring 的
             // TimeoutDeferredResultProcessingInterceptor 会检查「异步结果是否已设置」，
             // 没设置就把 AsyncRequestTimeoutException 设为错误结果。该异常无人处理，
@@ -336,10 +335,10 @@ public class ImSseService {
             log.warn("[SSE] 发送欢迎消息失败: {}", e.getMessage());
         }
 
-        // 20260526-新增：发送所有在线用户列表给新连接用户
+        // 发送所有在线用户列表给新连接用户
         sendOnlineUsersList(userId);
 
-        // 20260526-新增：通知其他用户该用户已上线
+        // 通知其他用户该用户已上线
         broadcastUserOnlineStatus(userId, "online");
 
         log.info("[SSE] 用户{}创建连接，当前连接数: {}, 总连接数: {}",
@@ -349,11 +348,11 @@ public class ImSseService {
     }
 
     /**
-     * 20260526-新增：发送所有在线用户列表给指定用户
+     * 发送所有在线用户列表给指定用户
      */
     private void sendOnlineUsersList(String userId) {
         try {
-            // 20260526-修复：先给自己发送上线消息（让用户自己的会话显示为在线）
+            // 先给自己发送上线消息（让用户自己的会话显示为在线）
             sendEvent(userId, ImPushTypeConstants.USER_LOGIN, Map.of(
                     "type", ImPushTypeConstants.USER_LOGIN,
                     "userId", userId,
@@ -382,7 +381,7 @@ public class ImSseService {
     }
 
     /**
-     * 20260526-新增：广播用户上下线状态给所有用户（除自己外）
+     * 广播用户上下线状态给所有用户（除自己外）
      * 同时发布事件通知 WebSocket 用户
      */
     private void broadcastUserOnlineStatus(String userId, String status) {
@@ -426,17 +425,17 @@ public class ImSseService {
     /**
      * 移除连接
      *
-     * 20260526-修复：捕获所有异常，防止异常传播到 Tomcat 线程池
-     * 20260526-新增：移除连接后广播用户下线状态
+     * 捕获所有异常，防止异常传播到 Tomcat 线程池
+     * 移除连接后广播用户下线状态
      */
     private void removeConnection(String userId, UserSseConnection connection) {
         try {
             ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
-            // 20261122-chenweihua：移除失败（已被同 Tab 挤掉/清理任务移除）时直接返回，
+            // 移除失败（已被同 Tab 挤掉/清理任务移除）时直接返回，
             // 保证幂等——原实现无条件扣减计数，重复回调会把 totalConnections 扣成负数。
             if (connections != null && connections.remove(connection)) {
                 totalConnections.decrementAndGet();
-                // 20261127-chenweihua：摘除注册后必须显式 complete 结束异步请求。
+                // 摘除注册后必须显式 complete 结束异步请求。
                 // 客户端断开时心跳/推送写失败只走到这里摘注册，emitter 在容器视角仍"打开"，
                 // Tomcat 随后经 AsyncListener.onError 进入 ERROR dispatch，StandardHostValve
                 // 会把 status<400 强制置 500（setAppCommitted(false) 使其对已提交响应也生效），
@@ -509,7 +508,7 @@ public class ImSseService {
 
     /**
      * 推送用户上下线状态（type=user_login）
-     * 20260526-新增：发布事件通知 WebSocket 用户
+     * 发布事件通知 WebSocket 用户
      */
     public void pushUserOnlineStatus(String userId, String status) {
         Map<String, Object> msg = Map.of(
@@ -519,7 +518,7 @@ public class ImSseService {
         );
         // 广播给所有 SSE 在线用户
         broadcast("user_login", msg);
-        // 20260526-新增：发布事件通知 WebSocket 用户
+        // 发布事件通知 WebSocket 用户
         if (eventPublisher != null) {
             eventPublisher.publishEvent(new UserOnlineStatusEvent(userId, status));
             log.debug("[SSE] pushUserOnlineStatus 已发布 UserOnlineStatusEvent: userId={}, status={}", userId, status);
@@ -553,8 +552,8 @@ public class ImSseService {
 
     /**
      * 通用消息推送（推送给指定用户的所有连接）
-     * 20260526-修复：增强异常处理，防止 IOException 传播
-     * 20260908-优化：改为异步发送，避免阻塞主线程
+     * 增强异常处理，防止 IOException 传播
+     * 改为异步发送，避免阻塞主线程
      */
     public void pushMessage(String userId, Map<String, Object> message) {
         ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
@@ -573,7 +572,7 @@ public class ImSseService {
 
         String eventName = message.getOrDefault("type", "message").toString();
         for (UserSseConnection conn : connections) {
-            // 20260908-优化：异步发送，避免阻塞
+            // 异步发送，避免阻塞
             asyncSendExecutor.submit(() -> {
                 try {
                     // 不设置事件名称，让前端 onmessage 能接收到
@@ -592,7 +591,7 @@ public class ImSseService {
 
     /**
      * 推送消息给指定连接的指定事件
-     * 20260526-修复：去掉事件名称让前端 onmessage 能接收
+     * 去掉事件名称让前端 onmessage 能接收
      */
     public void pushMessage(String userId, String event, Object data) {
         ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
@@ -620,7 +619,7 @@ public class ImSseService {
 
     /**
      * 发送指定事件给用户（通用）
-     * 20260526-修复：增强异常处理，去掉事件名称让前端 onmessage 能接收
+     * 增强异常处理，去掉事件名称让前端 onmessage 能接收
      */
     public void sendEvent(String userId, String eventName, Object data) {
         ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
@@ -648,7 +647,7 @@ public class ImSseService {
 
     /**
      * 广播消息给所有在线用户
-     * 20260526-修复：去掉事件名称让前端 onmessage 能接收
+     * 去掉事件名称让前端 onmessage 能接收
      */
     public void broadcast(String eventName, Map<String, Object> message) {
         String json;
@@ -676,7 +675,7 @@ public class ImSseService {
 
     /**
      * 广播群组消息（只推送给群成员）
-     * 20260807-修复：真正只推送给群成员
+     * 真正只推送给群成员
      */
     public void broadcastGroupMessage(String groupId, Map<String, Object> message) {
         String eventName = message.getOrDefault("type", "message").toString();
@@ -691,7 +690,7 @@ public class ImSseService {
         // 获取群成员列表
         ConcurrentLinkedQueue<String> members = groupMembers.get(groupId);
         if (members == null || members.isEmpty()) {
-            // 20260911-修复：成员表空时禁止全员广播（隐私泄漏）；应由调用方先 syncGroupMembers 或改走查库推送
+            // 成员表空时禁止全员广播（隐私泄漏）；应由调用方先 syncGroupMembers 或改走查库推送
             log.warn("[SSE] 群组无成员或成员列表未初始化，丢弃群广播以防泄漏: groupId={}, type={}",
                     groupId, eventName);
             return;
@@ -722,7 +721,7 @@ public class ImSseService {
     }
 
     /**
-     * 20260807-新增：添加用户到群组
+     * 添加用户到群组
      */
     public void addUserToGroup(String groupId, String userId) {
         ConcurrentLinkedQueue<String> members = groupMembers.computeIfAbsent(groupId, k -> new ConcurrentLinkedQueue<>());
@@ -733,7 +732,7 @@ public class ImSseService {
     }
 
     /**
-     * 20260807-新增：从群组移除用户
+     * 从群组移除用户
      */
     public void removeUserFromGroup(String groupId, String userId) {
         ConcurrentLinkedQueue<String> members = groupMembers.get(groupId);
@@ -744,7 +743,7 @@ public class ImSseService {
     }
 
     /**
-     * 20260807-新增：同步群组成员（从数据库加载）
+     * 同步群组成员（从数据库加载）
      * @param groupId 群组ID
      * @param memberIds 成员ID列表
      */
@@ -755,7 +754,7 @@ public class ImSseService {
     }
 
     /**
-     * 20260807-新增：获取群组成员数（在线）
+     * 获取群组成员数（在线）
      */
     public int getOnlineGroupMemberCount(String groupId) {
         ConcurrentLinkedQueue<String> members = groupMembers.get(groupId);
@@ -849,7 +848,7 @@ public class ImSseService {
     }
 
     /**
-     * 20260908-新增：响应动态配置变更
+     * 响应动态配置变更
      */
     public void onDynamicConfigChanged() {
         ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
@@ -878,7 +877,7 @@ public class ImSseService {
 
     /**
      * 发送心跳（由定时任务调用）
-     * 20260526-修复：添加异常处理，防止 IOException 传播
+     * 添加异常处理，防止 IOException 传播
      */
     private void sendHeartbeat() {
         long now = System.currentTimeMillis();

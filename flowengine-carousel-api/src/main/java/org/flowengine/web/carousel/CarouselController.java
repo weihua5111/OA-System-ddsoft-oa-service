@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-轮播图管理 Controller
+ * 轮播图管理 Controller
  * 提供轮播图管理的 RESTful API 接口
  *
  * 写端点统一由 carousel:manage 权限码授权。原先叠加的「仅超管」硬守卫与权限码

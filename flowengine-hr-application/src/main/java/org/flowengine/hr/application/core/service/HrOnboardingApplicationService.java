@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 入职单应用服务接口（资源 onboarding）。
- * 20261117-chenweihua：单据审批字段服务端维护；生效联动（建账号/回填工号）属 T6，不在本服务。
+ * 单据审批字段服务端维护；生效联动（建账号/回填工号）属 T6，不在本服务。
  */
 public interface HrOnboardingApplicationService {
 

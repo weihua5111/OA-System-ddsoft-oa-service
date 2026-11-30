@@ -11,8 +11,6 @@ import java.util.List;
  * 查询条件（userId / delFlag / eventType / readStatus 过滤 + createTime 倒序）与分页全部
  * 下沉到 infrastructure 侧的适配器，端口只描述"要什么"。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface WfSubscribeNotifyRepository {
 
@@ -79,7 +77,7 @@ public interface WfSubscribeNotifyRepository {
     /**
      * 标记指定通知为已读
      *
-     * <p>20261019-安全加固（SEC-02-03）：新增 {@code userId} 归属条件。
+     * <p>：新增 {@code userId} 归属条件。
      * 原签名只有 notificationId，SQL 的 WHERE 仅 {@code notify_id + del_flag}，
      * 任何登录用户拿他人 notifyId 即可把别人的消息改成已读。
      * 归属不匹配时影响行数为 0，由调用方按「未命中」处理。
@@ -109,7 +107,7 @@ public interface WfSubscribeNotifyRepository {
     /**
      * 按订阅ID查询通知流水（不分页）。
      * <p>
-     * 20261015-P1-7a：为收敛 {@code SubscribeController#getSubscribeMessages} 对
+     * 7a：为收敛 {@code SubscribeController#getSubscribeMessages} 对
      * {@code WfSubscribeNotifyMapper.selectBySubscribeId} 的直接调用而新增。
      * 该接口的过滤（userId 归属）与分页原先在 Controller 里用 Stream + subList 自写，
      * 现由应用服务在领域模型上完成，端口只负责「按订阅ID取全量」。
@@ -122,7 +120,7 @@ public interface WfSubscribeNotifyRepository {
     /**
      * 查询指定通知在指定用户名下是否存在（用于「标记已读」前的归属校验）。
      * <p>
-     * 20261015-P1-7a：为收敛 {@code SubscribeController#markAsRead} 里
+     * 7a：为收敛 {@code SubscribeController#markAsRead} 里
      * {@code LambdaQueryWrapper.eq(notifyId).eq(userId).eq(delFlag,0).last("LIMIT 1")} 而新增。
      * 原写法把「该通知是否属于当前用户且未删除」的判断拼在 SQL 里，这里保持同一语义。
      *

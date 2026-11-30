@@ -15,13 +15,11 @@ import java.util.LinkedHashMap;
 /**
  * 短信发送器
  *
- * <p>20261020-chenweihua-新增。</p>
+ * <p>。</p>
  *
  * <p>把 SMS4J 的调用细节收在一处：业务侧只管「发个验证码」，
  * 供应商配置的取法、模板选择、成功判定都在这里。</p>
  *
- * @author chenweihua
- * @date 2026-10-20
  */
 @Slf4j
 @RequiredArgsConstructor

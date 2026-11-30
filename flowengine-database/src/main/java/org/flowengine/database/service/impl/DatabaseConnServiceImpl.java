@@ -32,7 +32,6 @@ import java.util.Map;
 /**
  * 数据库连接服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -198,7 +197,7 @@ public class DatabaseConnServiceImpl extends ServiceImpl<DatabaseConnMapper, Dat
     }
 
     /**
-     * 20261014-chenweihua: 事务提交后再摘除数据源缓存（FE5.4）。
+     * 事务提交后再摘除数据源缓存（FE5.4）。
      *
      * <p>为什么不在事务内直接关：{@link com.zaxxer.hikari.HikariDataSource#close()} 会真正断开到
      * 目标库的 TCP 连接，是阻塞 I/O —— 放在事务里会拉长事务持有连接的时长（《规范》§3.1）。

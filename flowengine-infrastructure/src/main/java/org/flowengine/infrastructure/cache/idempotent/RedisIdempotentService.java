@@ -14,8 +14,6 @@ import java.time.Duration;
  * Key 格式：idempotent:command:{idempotentKey}
  * Result Key 格式：idempotent:result:{idempotentKey}
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务110
  */
 @Slf4j
 @Service

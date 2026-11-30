@@ -24,8 +24,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * - 推送积压消息数统计
  * - 推送积压持续时间
  * - 批量推送统计
- * @author ChenWeihua
- * @since 2026-04-06
  */
 @Service
 @RequiredArgsConstructor

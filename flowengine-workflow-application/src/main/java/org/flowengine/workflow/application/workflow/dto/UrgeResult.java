@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 催办结果DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

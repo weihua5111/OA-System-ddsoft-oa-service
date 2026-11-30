@@ -8,7 +8,6 @@ import java.math.RoundingMode;
 import java.util.Objects;
 
 /**
- * 20261010-chenweihua
  * KR 进度推算（纯静态，不依赖 Spring / 数据库 / 时间）。
  *
  * <p><b>依赖</b>：KrDirectionEnum、KrMetricTypeEnum
@@ -76,7 +75,7 @@ public final class ProgressCalculator {
     /**
      * 生成进度描述文本，供列表页与卡片展示。
      *
-     * <p>20261010-chenweihua：形参刻意<b>不含 start</b>。基线只影响百分比推算，
+     * <p>：形参刻意<b>不含 start</b>。基线只影响百分比推算，
      * 不影响「当前/目标」这段展示文本；把 start 也塞进签名会让调用点出现
      * 三个连续 BigDecimal 参数，传错顺序编译器不会报错（上一版就因此把
      * 60 传成了 base，展示出「0/100」）。少一个参数就少一处可传错的位。

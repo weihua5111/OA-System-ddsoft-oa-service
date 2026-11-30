@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 员工/部门/岗位只读投影 Mapper（跨表 join，@Select 注解零 XML，照 AddressPermissionMapper 先例）。
- * 20261117-chenweihua：列别名一律小写下划线 —— PG 把未加引号别名折叠成小写，
+ * 列别名一律小写下划线 —— PG 把未加引号别名折叠成小写，
  * 驼峰别名会让 mapUnderscoreToCamelCase 映射失配（技能坑⑦）。
  *
  * <p>主岗位取 COALESCE(extension.primary_post_id, min(sys_user_post.post_id))：
@@ -24,7 +24,7 @@ import java.util.List;
  * extension.user_id 无唯一约束（实测仅普通索引），join 以 max(id) 收敛单行，
  * 防止脏数据导致花名册行翻倍 / detail selectOne 抛 TooManyResultsException。
  *
- * <p>20261117-chenweihua：注解 SQL 被 MyBatis 当 XML 片段解析，比较运算符禁用裸 &lt;（如 &lt;&gt;）——
+ * <p>：注解 SQL 被 MyBatis 当 XML 片段解析，比较运算符禁用裸 &lt;（如 &lt;&gt;）——
  * 启动期 SAXParseException 直接炸 mapper 注册（实测崩溃），不等值一律 !=（PG 等价）；
  * 回归守卫见 HrMapperAnnotationSqlXmlTest。
  */
@@ -32,7 +32,7 @@ import java.util.List;
 public interface HrEmployeeProjectionMapper {
 
     // ==================== 派生字段子查询片段（T6 投影补全） ====================
-    // 20261117-chenweihua：派生字段一律相关子查询取单值（LIMIT 1），不 join 单据表 —— 避免行翻倍。
+    // 派生字段一律相关子查询取单值（LIMIT 1），不 join 单据表 —— 避免行翻倍。
     // 「最近生效」排序口径：业务日期倒序（NULLS LAST）+ id 倒序兜底同日多单。
     // hr_* 表带 tenant_id 且不在 tenant.excludes，租户拦截器对整个语句（含子查询）统一追加条件。
 

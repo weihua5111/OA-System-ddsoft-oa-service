@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 培训计划接口（契约 05 卷 §5.5：/partner/training/plan，list/create/start/complete/cancel）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows），
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows），
  * 派生逾期字段由后端填充。create 回新 id（R.ok("操作成功", id)）；状态机动作回成功文案（R.okMsg）。
  * 权限段 partner:training:list/add/edit（与桥接 training 同段，菜单迁移随收尾批补）。
  * 与桥接 /partner/training（文本快照）是两套形状；id 路径按 String 接收经 PartnerIds 转 Long。</p>

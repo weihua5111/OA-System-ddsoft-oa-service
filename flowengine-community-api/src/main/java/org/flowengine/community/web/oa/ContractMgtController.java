@@ -27,8 +27,6 @@ import java.util.Map;
  *
  * <p>独立前缀 /fe/oa-c/mgt-contract，不改动存量半残合同链；Controller 只转发，规则在服务层。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

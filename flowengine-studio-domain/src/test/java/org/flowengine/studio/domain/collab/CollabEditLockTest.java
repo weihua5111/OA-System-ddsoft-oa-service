@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 页面级编辑独占单测。
  *
- * 20261006-chenweihua
  *
  * 重点保护两件事，都是「错了会静默卡死用户」那一类：
  *   1. releaseAll 必须回出真正释放的页 id。接口层靠它广播解除帧；一旦回空，

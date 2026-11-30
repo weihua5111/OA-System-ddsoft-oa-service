@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * <p>承载任务间关联与外部单据关联两种维度：
  * target_type=task 时用 target_task_id；target_type=external 时用 external_no/external_type。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_relation")

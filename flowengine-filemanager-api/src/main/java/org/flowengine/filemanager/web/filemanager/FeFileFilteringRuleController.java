@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-陈伟华-文件过滤规则 Controller
+ * 文件过滤规则 Controller
  */
 @Slf4j
 @RestController
@@ -25,7 +25,6 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-保存过滤规则
      *
      * @param dto 过滤规则DTO
      */
@@ -42,7 +41,6 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-获取过滤规则
      *
      * @param ruleId 规则ID
      */
@@ -61,7 +59,6 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-获取文件的所有规则
      *
      * @param fileId 文件ID（可选，为空表示获取全局规则）
      */
@@ -82,7 +79,6 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-根据权限对象获取规则
      *
      * @param supportObjId 权限对象ID
      * @param supportObjType 权限对象类型: 1=用户 2=角色 3=部门
@@ -101,7 +97,6 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-删除过滤规则
      *
      * @param ruleId 规则ID
      */
@@ -117,7 +112,6 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-根据文件ID删除所有规则
      *
      * @param fileId 文件ID
      */
@@ -133,7 +127,7 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-应用过滤规则-检查文件是否通过
+     * 检查文件是否通过
      *
      * @param fileName 文件名
      * @param fileSize 文件大小（字节）
@@ -169,7 +163,6 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-批量应用过滤规则到文件列表
      *
      * @param files 文件列表（每个文件包含fileName, fileSize, fileSuffix字段）
      * @param roleIds 角色ID列表（逗号分隔）
@@ -201,7 +194,6 @@ public class FeFileFilteringRuleController {
     }
 
     /**
-     * 20260603-获取过滤失败原因
      *
      * @param fileName 文件名
      * @param fileSize 文件大小

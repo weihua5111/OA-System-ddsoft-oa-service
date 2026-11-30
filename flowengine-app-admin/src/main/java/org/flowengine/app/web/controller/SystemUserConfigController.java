@@ -17,7 +17,6 @@ import java.util.Map;
  * 用户配置管理（/svc/basic 设置页：基础/通知/IM/悬浮/右键菜单/工作台设置）
  * <p>每用户每种配置类型一条记录，configContent 存储完整 JSON。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @Tag(name = "用户配置管理", description = "/svc/basic 设置页配置的 CRUD 接口")

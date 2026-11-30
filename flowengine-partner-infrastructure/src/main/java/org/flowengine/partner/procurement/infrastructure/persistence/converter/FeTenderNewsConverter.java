@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderNews;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderNewsPO;
 
 /**
- * 门户资讯实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：publishAt 日期粒度边界转换。
+ * 门户资讯实体 ↔ PO 转换器（06 卷，手写）。：publishAt 日期粒度边界转换。
  */
 public final class FeTenderNewsConverter {
 

@@ -18,7 +18,7 @@ import org.flowengine.crm.infrastructure.report.CrmReportSource;
 /**
  * 业务域型报表的定义（9 张）。
  *
- * <p>20261030-chenweihua：这一组报表的共同点是「跨业务域取数」——
+ * <p>：这一组报表的共同点是「跨业务域取数」——
  * 成交金额要把目标表和订单表并起来，办公数据统计要把审批、任务、工作报告三张表并起来。
  */
 final class CrmReportDomainCatalog {

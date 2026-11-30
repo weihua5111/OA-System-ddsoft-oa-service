@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 抢单池条目出参。
- * 20261007-chenweihua：字段与前端 {@code Api.Reservation.GrabPoolItem} 对应。
+ * 字段与前端 {@code Api.Reservation.GrabPoolItem} 对应。
  * remainSec 由后端算而不是让前端拿 grabDeadline 自己减当前时间：
  * 前端时钟可能不准（用户手动改过系统时间），倒计时会显示成负数或几小时，
  * 而用户会据此判断「还来得及吗」。

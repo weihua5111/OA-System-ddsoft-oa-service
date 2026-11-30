@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 招标项目应用服务（契约 06 卷 §6.5.1 读 + §6.5.3 主档 CRUD 预留）。
- * 20261117-chenweihua：附录未列 version ⇒ 不做乐观锁；删除一律逻辑删。
+ * 附录未列 version ⇒ 不做乐观锁；删除一律逻辑删。
  */
 public interface FeTenderProjectService {
 

@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  *
  * <p>同一张表承载两种维度：user_id 为用户技能；task_id 为任务技能要求。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_skill_tag")

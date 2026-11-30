@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * ImAutoReplyExpandSettingPO - Auto Reply Expand Setting Persistent Object
  *
- * @author ChenWeihua
  */
 @Data
 @TableName("fe_im_auto_reply_expand_setting")

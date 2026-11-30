@@ -35,7 +35,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 评标应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
+ * 评标应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。：只注入 Repository 端口 + 审计支撑。
  * 打分：委员会成员校验 → 加权总分（2 位）→ 按 expertId+bidId upsert → 偏离度（>0.08 notice/>0.15 warn，3 位）按 expertId upsert。
  * 报告：每评委×每投标都打分才允许；推荐最高总分候选人；评标/标段/项目转 reported/awarding。
  */

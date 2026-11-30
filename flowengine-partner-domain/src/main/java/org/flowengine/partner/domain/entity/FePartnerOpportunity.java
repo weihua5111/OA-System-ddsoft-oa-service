@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 专项商机（契约 05 卷 §5.2 opportunity 族 / 附录 A.100.9，真源 demo/opportunity.ts Opportunity）。
- * 20261116-chenweihua：owner 档，自有归属列；owner 为我方负责人文本列（与归属 ownerId 并存）；
+ * owner 档，自有归属列；owner 为我方负责人文本列（与归属 ownerId 并存）；
  * 与桥接 FePartnerJointOpportunity 是两套形状，不复用。日期对外 yyyy-MM-dd 文本。
  */
 @Data

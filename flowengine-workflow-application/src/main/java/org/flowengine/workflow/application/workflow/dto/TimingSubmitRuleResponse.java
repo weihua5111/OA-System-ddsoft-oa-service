@@ -10,8 +10,6 @@ import java.util.Map;
  * 定时提交规则配置响应DTO
  * 用于返回流程模型的定时提交规则配置
  *
- * @author 陈伟华 Developer
- * @since 2026-07-14
  */
 @Schema(description = "定时提交规则配置响应")
 public class TimingSubmitRuleResponse {

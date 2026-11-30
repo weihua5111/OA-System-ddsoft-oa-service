@@ -7,11 +7,9 @@ import java.time.LocalDateTime;
 /**
  * 搜索历史领域模型（对应 fe_search_history 表）
  * <p>
- * 20261013-A0-2 lane：字段与 SearchHistoryPO 逐字同名同序，
+ * 2 lane：字段与 SearchHistoryPO 逐字同名同序，
  * 仅是为了让 application 层不再穿透 infrastructure 的 PO，本身不承载额外行为。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class SearchHistory {

@@ -1,5 +1,5 @@
 -- =============================================================================
--- 伙伴关系管理系统 · 05 卷 Batch E7 · 财务健康 finance（20261116-chenweihua）
+-- 伙伴关系管理系统 · 05 卷 Batch E7 · 财务健康 finance（
 -- 契约：05-机会服务与治理域.md §5.10（P2 X4）；附录 A.100.23（PartnerFinance）；demo finance.ts FINANCE_ROWS
 -- 表：fe_partner_finance（伙伴财务快照，partner_id 主键——附录 A.100.23 无 id、无 version、无 partnerName）
 -- 裁决：

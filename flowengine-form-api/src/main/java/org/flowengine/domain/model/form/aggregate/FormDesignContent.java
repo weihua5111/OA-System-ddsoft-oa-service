@@ -8,11 +8,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 20260628-陈伟华-表单设计内容聚合根
+ * 表单设计内容聚合根
  *
  * 封装表单的 JSON 设计稿，按 (formId, formVersion) 唯一标识
  *
- * @author Cursor (20260628 完整实现)
  */
 @Data
 @Builder

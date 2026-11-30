@@ -69,7 +69,7 @@ public class NotificationController {
     @Operation(summary = "标记已读", description = "将指定通知标记为已读")
     public R<Void> markAsRead(
             @Parameter(description = "通知ID") @RequestParam String notificationId) {
-        // 20261017-R2B(R2-047)：归属校验用登录态 userId，防枚举 ID 标记他人通知已读
+        // 归属校验用登录态 userId，防枚举 ID 标记他人通知已读
         String userId = StpUtil.getLoginIdAsString();
         log.info("标记通知为已读: notificationId={}", notificationId);
         notificationApplicationService.markAsRead(notificationId, userId);
@@ -112,7 +112,7 @@ public class NotificationController {
     @PostMapping("/delete")
     @Operation(summary = "删除通知(兼容)")
     public R<Void> deleteNotification(@RequestParam String notificationId) {
-        // 20261017-R2B(R2-047)：归属校验用登录态 userId，防枚举 ID 删除他人通知
+        // 归属校验用登录态 userId，防枚举 ID 删除他人通知
         notificationApplicationService.deleteNotification(notificationId, StpUtil.getLoginIdAsString());
         return R.ok();
     }

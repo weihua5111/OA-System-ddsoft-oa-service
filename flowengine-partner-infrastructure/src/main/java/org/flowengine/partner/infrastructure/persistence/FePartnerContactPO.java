@@ -10,7 +10,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 伙伴联系人持久化对象（fe_partner_contact）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * is_primary 用 PG boolean，Boolean 包装类型直接映射（字段名 isPrimary → 列 is_primary）。

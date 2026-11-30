@@ -18,8 +18,6 @@ import java.util.List;
 /**
  * 报表设计器控制器
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Slf4j
 @RestController

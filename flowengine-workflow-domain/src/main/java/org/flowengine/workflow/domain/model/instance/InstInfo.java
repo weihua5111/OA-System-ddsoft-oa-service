@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 仅包含分类统计场景所需的字段，后续阶段扩展实例管理时再补全。
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Data
 @NoArgsConstructor
@@ -75,7 +73,7 @@ public class InstInfo {
     /**
      * 紧急程度中文名（fe_wf_inst_info.urgency_name）。
      *
-     * <p>20261016-chenweihua：与 urgency 成对存在。写侧统一落「编码 + 中文名」，
+     * <p>：与 urgency 成对存在。写侧统一落「编码 + 中文名」，
      * 读侧优先用中文名、为空才回退编码推导——避免全仓 5 份口径不一的 switch 影响展示。</p>
      */
     private String urgencyName;
@@ -100,7 +98,7 @@ public class InstInfo {
     /**
      * 启动时引用的流程配置版本号（fe_wf_inst_info.proc_version）。
      *
-     * <p>20261016-chenweihua：此前本领域模型漏了这个字段，导致 PO → 领域的转换把它丢掉，
+     * <p>：此前本领域模型漏了这个字段，导致 PO → 领域的转换把它丢掉，
      * 详情页只能从 {@code proc_id} 字符串里解析版本号，没有第二个来源可供交叉校验
      * （实测库里存在 {@code proc_id=...:8:...} 但 {@code proc_version=2} 的矛盾行）。
      * 补上后，{@code ProcessInstanceConfigService} 可以比对两者，不一致时报错而不是猜。</p>
@@ -138,7 +136,7 @@ public class InstInfo {
     /** 本实例启动时的快照 SHA-256 */
     private String snapshotHash;
 
-    // ==================== 20261013-A0-2 新增 ====================
+    // ====================  新增 ====================
     // 全局搜索的"实例"结果项要展示发起时间(start_time)与更新时间(update_time)，
     // 原 GlobalSearchApplicationService 直接读 InstInfoPO 拿这两个值；
     // 改成走领域端口后 PO 不再出 infrastructure，故在此补上这两个只读字段，
@@ -150,7 +148,7 @@ public class InstInfo {
     /** 更新时间（fe_wf_inst_info.update_time） */
     private LocalDateTime updateTime;
 
-    // ==================== 20261014-A0-2 第 6 批新增 ====================
+    // ====================  第 6 批新增 ====================
     // 背景：DocumentProcessingService / FreeFlowApplicationService / ProcessInstanceDraftService /
     // ProcessInstanceQueryService / SubscriptionApplicationService 五个 application service
     // 从直连 InstInfoMapper 改为走 InstInfoRepository 端口后，PO 不再出 infrastructure，
@@ -171,7 +169,7 @@ public class InstInfo {
     /** 超时状态: 0-未超时, 1-已超时 */
     private Integer timeOutStatus;
 
-    // 20261014-A0-2 第 6 批补充（ProcessInstanceQueryService 迁移需要）：
+    // 第 6 批补充（ProcessInstanceQueryService 迁移需要）：
     // InstInfoVO 的字段集与旧 PO→VO 映射逐字对齐，以下字段名与 PO 拼写一致，
     // 保证 queryPage/监控列表返回前端的 VO 行为不变。
 

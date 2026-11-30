@@ -35,7 +35,6 @@ import java.util.Map;
  * 日期差用 LocalDate（yyyy-MM-dd 无时分，与 demo 的 Math.round(ms/86400000) 等价）；
  * today 由调用方注入便于单测。</p>
  *
- * @author flowengine
  */
 public final class SettlementCalc {
 

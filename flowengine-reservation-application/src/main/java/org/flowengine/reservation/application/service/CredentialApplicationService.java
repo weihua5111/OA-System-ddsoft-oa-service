@@ -34,7 +34,7 @@ import java.util.Set;
 
 /**
  * 凭证应用服务。
- * 20261007-chenweihua：P5 核心服务——签发、动态码刷新、扫码核验、门禁核验、
+ * P5 核心服务——签发、动态码刷新、扫码核验、门禁核验、
  * 一次性核销、撤销，全部围绕「短时效 dynamicToken + 实时状态校验 + 一次性核销」
  * 三重防伪机制。
  *
@@ -111,7 +111,7 @@ public class CredentialApplicationService {
         String qrMode = "static_inline".equals(cmd.getQrMode()) ? "static_inline" : "dynamic";
         String consumeMode = "auto".equals(cmd.getConsumeMode()) ? "auto" : "once";
 
-        // 20261007-chenweihua：手写 SQL 绕过了 MP 的 ASSIGN_ID 自动发号，
+        // 手写 SQL 绕过了 MP 的 ASSIGN_ID 自动发号，
         // id/version/del_flag 必须显式赋值——它们是 NOT NULL 列，
         // 显式 NULL 会击穿 DDL DEFAULT（审计修复：原实现直接插 NULL 必炸）
         FeRsvCredential c = new FeRsvCredential()

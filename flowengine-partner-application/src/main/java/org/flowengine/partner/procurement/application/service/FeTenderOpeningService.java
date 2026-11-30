@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderOpening;
 import org.flowengine.partner.procurement.domain.query.FeTenderOpeningQuery;
 
 /**
- * 开标记录应用服务（契约 06 卷 §6.5.1 只读；开标动作在标段服务）。20261117-chenweihua。
+ * 开标记录应用服务（契约 06 卷 §6.5.1 只读；开标动作在标段服务）。。
  */
 public interface FeTenderOpeningService {
 

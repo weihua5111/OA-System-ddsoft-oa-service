@@ -16,7 +16,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvWaitingPO;
 
 /**
  * 候补队列仓储实现。
- * 20261007-chenweihua：{@link #offer} 用条件更新而不是直接 updateById，
+ * {@link #offer} 用条件更新而不是直接 updateById，
  * 原因与抢单一致——时段释放时可能同时触发多次递补，
  * 若两个线程都读到「首位是 waiting」，就会给同一个人发两条递补通知并各占一个名额。
  * 条件更新让第二个线程影响行数为 0，直接跳过。
@@ -68,7 +68,7 @@ public class FeRsvWaitingRepositoryImpl implements FeRsvWaitingRepository {
     public int nextSeq(Long slotId) {
         // 取当前最大序号 +1。并发下两人可能拿到同一个序号，靠唯一约束 (slot_id, user_id) 与
         // 递补时的条件更新兜底——序号只是排队顺序的展示，重复序号不会导致名额多发。
-        // 20261007-chenweihua 补充：调用方（joinWaiting）已先取 lockSeq 的时段级互斥锁，
+        // 补充：调用方（joinWaiting）已先取 lockSeq 的时段级互斥锁，
         // 因此本方法的「读最大值」与随后的「插入」在同一把锁内，不再产生重复序号。
         LambdaQueryWrapper<FeRsvWaitingPO> wrapper = new LambdaQueryWrapper<>();
         wrapper.select(FeRsvWaitingPO::getSeq)

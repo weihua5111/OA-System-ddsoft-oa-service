@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * 预览包缓存失效器：按项目精确失效 {@code studioPreviewBundle}。
  * <p>
- * 20261027-chenweihua：新增。起因是「第二次编辑后打开预览仍是旧内容」——
+ * 新增。起因是「第二次编辑后打开预览仍是旧内容」——
  * 协作会话期间整页内容只在服务端房间内存里，落库由 {@code StudioCollabApplicationService#doCompact}
  * 直接写 {@code studio_page.content}，走的是 Mapper 而不是带 {@code @CacheEvict} 的 Controller 接口。
  * 于是库已经更新、预览包缓存却还是旧的，直到 5 分钟 TTL 到期才恢复。

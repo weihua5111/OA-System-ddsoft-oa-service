@@ -34,8 +34,6 @@ import java.util.*;
  * 6. getCcTaskPage - 分页获取用户抄送任务
  * 7. deleteCc - 删除抄送记录
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -43,9 +41,9 @@ import java.util.*;
 public class InstCcApplicationService {
 
     private final InstCcRepository instCcRepository;
-    // 20260723-新增：抄送通知服务，每写一条 fe_wf_inst_cc 立刻发通知给抄送人
+    // 抄送通知服务，每写一条 fe_wf_inst_cc 立刻发通知给抄送人
     private final NotificationApplicationService notificationApplicationService;
-    // 20260723-新增：实例信息查询，用于通知里展示 processName
+    // 实例信息查询，用于通知里展示 processName
     private final InstInfoRepository instInfoRepository;
     private final ProcessOperateLogService processOperateLogService;
 
@@ -251,7 +249,7 @@ public class InstCcApplicationService {
 
         List<CcResponse.CcUserInfo> successList = new ArrayList<>();
 
-        // 20260723-新增：用于通知里展示 processName / stepName
+        // 用于通知里展示 processName / stepName
         InstInfo instPo = instInfoRepository.findByInstId(instanceId).orElse(null);
         final String processName = (instPo != null && instPo.getProcessName() != null && !instPo.getProcessName().isBlank())
                 ? instPo.getProcessName()
@@ -297,7 +295,7 @@ public class InstCcApplicationService {
 
             successList.add(new CcResponse.CcUserInfo(ccUserId, null, cc.getId()));
 
-            // 20260723-新增：给抄送人发通知（三渠道统一：站内列表 + 消息中心 + WebSocket 实时弹窗）。
+            // 给抄送人发通知（三渠道统一：站内列表 + 消息中心 + WebSocket 实时弹窗）。
             // 注意：抄送通知不应影响主事务——任何异常仅记日志，不阻断抄送逻辑。
             try {
                 notificationApplicationService.sendCarbonCopyNotification(
@@ -308,7 +306,7 @@ public class InstCcApplicationService {
             }
         }
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
+        // 写操作日志到 fe_wf_operate_log，供前端日志面板展示。
         try {
             processOperateLogService.addInstOperateLog(
                     instanceId, request.stepId(), null,
@@ -456,7 +454,7 @@ public class InstCcApplicationService {
     public CcResponse deleteCc(Long ccId) {
         log.info("[抄送] 删除抄送: ccId={}", ccId);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             InstCc cc = instCcRepository.findById(ccId);
             if (cc != null) {

@@ -10,8 +10,6 @@ import java.util.Optional;
  * 定义附件的持久化操作聚合，遵循 DDD 仓储模式
  * 领域层定义接口，基础设施层负责实现
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface AttachmentRepository {
 
@@ -66,7 +64,7 @@ public interface AttachmentRepository {
     /**
      * 根据「实例ID + 步骤ID」查找附件列表（跨实例隔离后的正确口径）。
      *
-     * <p>20261016-chenweihua：{@code fe_wf_attachment.step_id} 存的是 BPMN 节点 ID，
+     * <p>：{@code fe_wf_attachment.step_id} 存的是 BPMN 节点 ID，
      * 所有流程实例共用同一个值。只按 stepId 查会把别的实例在该步骤下的附件一并返回，
      * 因此详情页这类同时持有 instId 与 stepId 的调用方必须走本方法。</p>
      *

@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 门户注册申请仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：注册前主体数据无 partnerId；selectPage 按 status 过滤（非空时），
+ * 注册前主体数据无 partnerId；selectPage 按 status 过滤（非空时），
  * 供注册进度/审核列表读面。
  */
 @RequiredArgsConstructor

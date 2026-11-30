@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 采购域审计留痕支撑（契约 06 卷 §6.10：成功与拦截都写，审计只增不改不删）。
- * 20261117-chenweihua：actor 从 token 派生（PartnerAudit），ip 取请求 IP（兜底 10.0.0.1），traceId 雪花生成。
+ * actor 从 token 派生（PartnerAudit），ip 取请求 IP（兜底 10.0.0.1），traceId 雪花生成。
  * 关键：record 用 REQUIRES_NEW 独立事务——动作校验失败抛 ServiceException 会回滚外层事务，
  * 但 blocked 审计必须落库（P2「审计表多一条 blocked」），故审计提交不受外层回滚影响。
  * rejectOverdueBid 同理独立事务：逾期递交「先落 rejected 状态再报 code500」（P4），状态与审计都须存活。

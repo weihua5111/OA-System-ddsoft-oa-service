@@ -22,7 +22,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
- * 20261115-chenweihua
  * SSE 实时值广播枢纽（B5，任务书 §4.3）。
  *
  * <p>为什么 data 行直接发 RealtimeItem[] 数组而不是任务书写的 {type,key,payload,at} 外壳：
@@ -43,7 +42,7 @@ import java.util.stream.Collectors;
  * 流结束自动降级轮询（5 秒），不会无限长连接；发送失败（IOException/IllegalStateException）
  * 即摘除死连接；心跳注释行每 20 秒防网关空闲断连（任务书要求 15~30 秒）。</p>
  *
- * <p>20261115-chenweihua 实现 IndRealtimeChannelHealth 端口（任务书 §7.5 健康检查覆盖实时通道）：
+ * <p> 实现 IndRealtimeChannelHealth 端口（任务书 §7.5 健康检查覆盖实时通道）：
  * 应用层不得反向 import api（分层规范 §5.4），故由 domain 定义探活契约、本枢纽实现。</p>
  */
 @Slf4j
@@ -165,7 +164,7 @@ public class IndSseHub implements IndRealtimeChannelHealth {
     }
 
     /**
-     * 20261115-chenweihua 实时通道探活（任务书 §7.5）：广播调度器未停机即存活。
+     * 实时通道探活（任务书 §7.5）：广播调度器未停机即存活。
      * 为什么不用连接数判定：0 连接是正常空闲态（无人订阅），不是故障。
      */
     @Override
@@ -173,7 +172,7 @@ public class IndSseHub implements IndRealtimeChannelHealth {
         return !scheduler.isShutdown();
     }
 
-    /** 20261115-chenweihua 在线连接数仅观测（CopyOnWriteArrayList.size 弱一致，运维观测足够） */
+    /**  在线连接数仅观测（CopyOnWriteArrayList.size 弱一致，运维观测足够） */
     @Override
     public int activeConnections() {
         return clients.size();

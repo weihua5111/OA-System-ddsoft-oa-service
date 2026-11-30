@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * 属持久化模型。原位于 {@code domain.step} 使领域模块硬依赖 MyBatis-Plus，
  * 按 P1-6 整改要求整体迁入 infrastructure。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_step_operation_config")

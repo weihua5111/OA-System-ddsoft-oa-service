@@ -36,7 +36,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 基线应用服务（20261127-chenweihua，B5 契约 05 §10）
+ * 基线应用服务（，B5 契约 05 §10）
  * <p>
  * freeze/reset 共用快照逻辑：全量任务计划四要素 + 里程碑计划日期落 pm_baseline_item，
  * version_no 项目内递增。reset 必须挂已批准变更单，保证基线漂移可追溯。
@@ -88,7 +88,7 @@ public class PmBaselineApplicationService {
         if (!"approved".equals(change.getStatus())) {
             throw new ServiceException("只有已批准的变更单才能用于重置基线");
         }
-        // 20261127-chenweihua：一张变更单只许重设一次基线，防止同一批准反复改基准
+        // 一张变更单只许重设一次基线，防止同一批准反复改基准
         if (change.getBaselineId() != null) {
             throw new ServiceException("该变更单已用于重设基线，不可重复使用");
         }

@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 物理表同步状态查询 Controller
+ * 物理表同步状态查询 Controller
  *
  * <p><b>存在的理由</b>：建表是异步的，前端点「保存」后需要知道
  * 「正在新建 / 创建成功 / 失败但数据安全」。原实现失败只打 WARN，用户完全无感。</p>
@@ -33,7 +33,6 @@ import java.util.Map;
  * 注意本模块用的是 {@code org.flowengine.common.core.domain.R}，
  * <b>不是</b> {@code common.result.R}（后者是 flowengine-database 用的）。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @RestController

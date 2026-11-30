@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 业绩目标应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>口径互斥在这里守</b>：月目标只能填月份、季目标只能填季度、年目标两者都为 0。
@@ -35,7 +35,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmTargetApplicationService")
@@ -75,7 +75,7 @@ public class TargetApplicationService {
 
     /**
      * 新建业绩目标。
-     * 20261026-chenweihua：目标编号由服务端按雪花 id 生成而不是让前端传 ——
+     * 目标编号由服务端按雪花 id 生成而不是让前端传 ——
      * 前端传的编号会被并发提交撞号，撞号后没法判断是哪条目标。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -119,7 +119,7 @@ public class TargetApplicationService {
 
     /**
      * 修改业绩目标。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -231,7 +231,7 @@ public class TargetApplicationService {
 
     /**
      * 归属校验。
-     * 20261026-chenweihua：归属人必填（范围为部门/公司时这一列存的是该部门或公司的代表 id）；
+     * 归属人必填（范围为部门/公司时这一列存的是该部门或公司的代表 id）；
      * 部门目标还必须指明是哪个部门 —— 部门目标挂在一个说不清是哪个部门的代表名下，
      * 部门维度的完成率直接算错，而且事后没法从数据里倒推出这条目标属于哪个部门。
      */
@@ -246,7 +246,7 @@ public class TargetApplicationService {
 
     /**
      * 周期口径互斥校验。
-     * 20261026-chenweihua：月目标只能用月份、季目标只能用季度、年目标两者都为 0 ——
+     * 月目标只能用月份、季目标只能用季度、年目标两者都为 0 ——
      * 两条口径同时有效时，「这条目标算 5 月还是算第二季度」没有答案，
      * 按周期汇总的完成率也就没法算，所以入库前直接拒掉。
      */
@@ -290,7 +290,7 @@ public class TargetApplicationService {
 
     /**
      * 目标值校验。
-     * 20261026-chenweihua：指标决定比的是金额还是数量，对应的那一列必须大于 0 ——
+     * 指标决定比的是金额还是数量，对应的那一列必须大于 0 ——
      * 成交金额指标配一个 0 的目标，完成率分母为 0，界面上就是一个除零的空白或 NaN，
      * 看不出是数据没填还是代码算错了。
      */
@@ -323,7 +323,7 @@ public class TargetApplicationService {
 
     /**
      * 数据权限收敛。
-     * 20261026-chenweihua：成员目标按登录人收敛，部门/公司级目标不过滤（契约 §3）——
+     * 成员目标按登录人收敛，部门/公司级目标不过滤（契约 §3）——
      * 这两类目标的归属人存的是部门/公司的代表 id 而不是某个人的 id，
      * 一并按「归属人 = 当前用户」过滤，会把所有部门/公司目标对所有人隐藏。
      */
@@ -335,7 +335,7 @@ public class TargetApplicationService {
         if (LoginHelper.isSuperAdmin()) {
             return effective;
         }
-        // 20261026-chenweihua：这里判断的是「目标口径」（成员 / 部门 / 公司），不是数据范围 ——
+        // 这里判断的是「目标口径」（成员 / 部门 / 公司），不是数据范围 ——
         // 部门与公司口径的目标对所有人可见，不做归属收敛；
         // 成员口径（或没指定口径）只给本人与同口径的共享目标。
         String targetScope = effective.getTargetScope();

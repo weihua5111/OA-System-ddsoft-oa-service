@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * @param fileSize    文件大小
  * @param fileType    文件类型
  * @param contentHash  内容摘要
- * @author 陈伟华
- * @since JDK 25
  */
 // 注意：record 组件名不能为 hashCode（与 Object.hashCode() 冲突），故命名为 contentHash
 public record OaTaskFileVersionVO(

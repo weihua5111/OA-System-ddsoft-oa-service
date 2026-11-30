@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 询价单新增/修改入参（契约 02 卷 §2.2，附录 A.100.1）。
  *
- * <p>20261115-chenweihua：兼容两种形状 —— 契约 {@code items:[{sku,name,qty,targetPrice}]} 数组，
+ * <p>：兼容两种形状 —— 契约 {@code items:[{sku,name,qty,targetPrice}]} 数组，
  * 与前端 demo createRfq 的单条 {@code qty/targetPrice}（未传 items 时按单条建一个明细）。
  * rfqNo/status/invitedCount/estAmount/createdAt 为系统维护字段，不接受客户端入参。
  * suppliers 非空时创建即邀请（invitedCount + 状态 quoting），否则草稿。

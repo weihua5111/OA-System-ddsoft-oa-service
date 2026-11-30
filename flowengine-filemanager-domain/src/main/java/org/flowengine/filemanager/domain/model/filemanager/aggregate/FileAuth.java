@@ -3,12 +3,10 @@ package org.flowengine.filemanager.domain.model.filemanager.aggregate;
 import java.time.LocalDateTime;
 
 /**
- * 20260904-文件权限聚合根
  * 对应表: fe_file_manager_auth
  *
  * 文件权限实体，管理用户对文件的访问权限
  *
- * @author 陈伟华
  */
 public class FileAuth {
 
@@ -244,7 +242,6 @@ public class FileAuth {
     // ==================== 聚合根业务方法 ====================
 
     /**
-     * 20260904-创建用户权限
      *
      * @param fileId 文件ID
      * @param userId 用户ID
@@ -276,7 +273,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-检查是否有读取权限
      *
      * @return true 表示有读取权限
      */
@@ -285,7 +281,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-检查是否有下载权限
      *
      * @return true 表示有下载权限
      */
@@ -294,7 +289,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-检查是否有编辑权限
      *
      * @return true 表示有编辑权限
      */
@@ -303,7 +297,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-检查是否有删除权限
      *
      * @return true 表示有删除权限
      */
@@ -312,7 +305,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-检查是否有创建权限
      *
      * @return true 表示有创建权限
      */
@@ -321,7 +313,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-检查是否为所有者
      *
      * @return true 表示是所有者
      */
@@ -330,7 +321,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-检查是否有日志读取权限
      *
      * @return true 表示有日志读取权限
      */
@@ -339,7 +329,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-检查是否为继承权限
      *
      * @return true 表示是继承权限
      */
@@ -348,7 +337,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-授予读取权限
      */
     public void grantReadAuth() {
         this.readAuth = FLAG_YES;
@@ -356,7 +344,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-撤销读取权限
      */
     public void revokeReadAuth() {
         this.readAuth = FLAG_NO;
@@ -364,7 +351,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-授予下载权限
      */
     public void grantDownAuth() {
         this.downAuth = FLAG_YES;
@@ -372,7 +358,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-撤销下载权限
      */
     public void revokeDownAuth() {
         this.downAuth = FLAG_NO;
@@ -380,7 +365,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-授予编辑权限
      */
     public void grantEditAuth() {
         this.editAuth = FLAG_YES;
@@ -388,7 +372,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-撤销编辑权限
      */
     public void revokeEditAuth() {
         this.editAuth = FLAG_NO;
@@ -396,7 +379,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-授予删除权限
      */
     public void grantDelAuth() {
         this.delAuth = FLAG_YES;
@@ -404,7 +386,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-撤销删除权限
      */
     public void revokeDelAuth() {
         this.delAuth = FLAG_NO;
@@ -412,7 +393,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-授予创建权限
      */
     public void grantCreateAuth() {
         this.createAuth = FLAG_YES;
@@ -420,7 +400,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-撤销创建权限
      */
     public void revokeCreateAuth() {
         this.createAuth = FLAG_NO;
@@ -428,7 +407,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-授予所有者权限
      */
     public void grantOwnerAuth() {
         this.ownerAuth = FLAG_YES;
@@ -436,7 +414,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-撤销所有者权限
      */
     public void revokeOwnerAuth() {
         this.ownerAuth = FLAG_NO;
@@ -444,7 +421,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-授予日志读取权限
      */
     public void grantLoggerAuth() {
         this.loggerAuth = FLAG_YES;
@@ -452,7 +428,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-撤销日志读取权限
      */
     public void revokeLoggerAuth() {
         this.loggerAuth = FLAG_NO;
@@ -460,7 +435,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-标记为继承权限
      */
     public void markAsInherited() {
         this.inheritFlag = FLAG_YES;
@@ -468,7 +442,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-标记为非继承权限
      */
     public void markAsNotInherited() {
         this.inheritFlag = FLAG_NO;
@@ -476,7 +449,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-授予全部权限
      */
     public void grantAllAuth() {
         this.readAuth = FLAG_YES;
@@ -490,7 +462,6 @@ public class FileAuth {
     }
 
     /**
-     * 20260904-撤销全部权限
      */
     public void revokeAllAuth() {
         this.readAuth = FLAG_NO;

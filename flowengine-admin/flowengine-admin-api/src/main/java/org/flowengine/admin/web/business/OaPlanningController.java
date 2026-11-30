@@ -21,9 +21,8 @@ import java.util.Map;
  * OA流程计划控制器
  * 路径：/admin/oa/planning/*
  * 承载 flow-setting.vue / demo-mode.vue 的时间/文件/用户存储计划配置，
- * 20261002-补齐：原 404 接口，落库 sys_oa_planning，保存失败返回 fail（杜绝假成功）
+ * 原 404 接口，落库 sys_oa_planning，保存失败返回 fail（杜绝假成功）
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feOaPlanningController")

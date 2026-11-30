@@ -33,7 +33,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261003-chenweihua：G1 迁移应用服务单测（TDD：先写测试定契约，再让实现满足它）
+ * G1 迁移应用服务单测（TDD：先写测试定契约，再让实现满足它）
  * <p>
  * 意图：plan/execute/rollback/history 四个行为的状态机与调用链不许漂移——
  * 状态不耦合（pending→done→rolled_back）、SQL 只重放存档脚本、CAS 失败即拒、

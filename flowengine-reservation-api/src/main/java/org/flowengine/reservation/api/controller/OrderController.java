@@ -29,7 +29,7 @@ import java.time.LocalDate;
 
 /**
  * 预约单接口。
- * 20261007-chenweihua：手册 §1.4 冻结的 A3 主入口——路径挂 {@code /reservation/order/**}，
+ * 手册 §1.4 冻结的 A3 主入口——路径挂 {@code /reservation/order/**}，
  * 权限码 {@code reservation:order:*}，分页参数 {@code pageNum/pageSize} 从 1 开始。
  *
  * <p>本类只做「参数接收 → 转发 → 组装返回」，不写任何业务规则。
@@ -90,7 +90,7 @@ public class OrderController {
 
     /**
      * 我的预约（申请人视角）。
-     * 20261007-chenweihua：与台账共用分页实现，只是把数据范围收敛到「与我相关」。
+     * 与台账共用分页实现，只是把数据范围收敛到「与我相关」。
      * 单开一个路径而不是让前端传 mine=true，是因为「我的」是权限语义而非筛选条件，
      * 用筛选参数表达会让越权风险随每个新入口扩散。
      *
@@ -148,7 +148,7 @@ public class OrderController {
 
     /**
      * 受理 / 受理驳回。
-     * 20261009-audit 补齐：验收清单要求 submitted→accepted（受理）与 submitted→rejected（驳回）
+     * 补齐：验收清单要求 submitted→accepted（受理）与 submitted→rejected（驳回）
      * 两个动作，此前无接口可触发。权限码复用 approval（同属管理员对订单的处置）。
      */
     @SaCheckPermission("reservation:order:approval")
@@ -168,7 +168,7 @@ public class OrderController {
 
     /**
      * 转派。
-     * 20261007-chenweihua：权限码与派单一致（都是「决定谁来做这单」），
+     * 权限码与派单一致（都是「决定谁来做这单」），
      * 单开一个 order:transfer 权限会让派单员多做一次授权申请才能用同一个能力。
      */
     @SaCheckPermission("reservation:workbench:dispatch")

@@ -10,7 +10,7 @@ import java.util.List;
  * <p>
  * 定义 SuperFormConfig 的持久化操作契约，由 Infrastructure 层实现。
  *
- * 20261107-chenweihua：新增超级表单配置模块仓储接口。
+ * 新增超级表单配置模块仓储接口。
  */
 public interface SuperFormConfigRepository {
 

@@ -37,8 +37,6 @@ import java.util.List;
  * @param watchers      关注人ID列表
  * @param readFlag      阅读标志
  * @param checklist     事项(可空)
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskVO(
         Long id,
@@ -75,7 +73,7 @@ public record OaTaskVO(
         String acceptanceCriteria,
         List<String> tags,
         List<Long> watchers,
-        // 20261022-chenweihua：相关目标 / 相关项目 / 监控人（多选，CSV 列反解为列表）
+        // 相关目标 / 相关项目 / 监控人（多选，CSV 列反解为列表）
         List<Long> goalIds,
         List<Long> projectIds,
         List<Long> monitorIds,

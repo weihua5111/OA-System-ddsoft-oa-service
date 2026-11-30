@@ -3,8 +3,6 @@ package org.flowengine.oaproject.task.application.dto;
 /**
  * 协同任务统计 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskStatisticsVO(
         long total,

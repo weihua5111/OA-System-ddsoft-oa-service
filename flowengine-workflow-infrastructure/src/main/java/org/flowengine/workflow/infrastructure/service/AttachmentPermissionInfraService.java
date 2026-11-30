@@ -20,8 +20,6 @@ import java.util.List;
  * 返回 domain 层定义的 {@link AttachmentPermission} 值对象。
  * 移动自原 domain.service.AttachmentPermissionDomainService。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 public class AttachmentPermissionInfraService {

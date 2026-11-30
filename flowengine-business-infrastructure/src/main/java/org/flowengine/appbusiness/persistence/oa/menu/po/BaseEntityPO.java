@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 基础持久化对象
  * 已从 flowengine-application 迁移至 flowengine-business-infrastructure
- * @author ChenWeihua
  */
 @Data
 public abstract class BaseEntityPO {

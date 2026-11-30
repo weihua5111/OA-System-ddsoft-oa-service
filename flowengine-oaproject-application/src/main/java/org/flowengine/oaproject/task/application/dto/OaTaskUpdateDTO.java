@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 更新协同任务请求 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskUpdateDTO(
         @NotNull(message = "任务ID不能为空") Long id,
@@ -32,7 +30,7 @@ public record OaTaskUpdateDTO(
         List<String> tags,
         List<Long> participantIds,
         List<Long> ccIds,
-        // 20261022-chenweihua：任务详情新增可输入项（实际开始 / 实际结束 / 实际工时）
+        // 任务详情新增可输入项（实际开始 / 实际结束 / 实际工时）
         // 与负责人手选、相关目标 / 相关项目多选关联；update_time 仍由服务端自动维护，不在此开放。
         Long ownerId,
         LocalDateTime actualStart,

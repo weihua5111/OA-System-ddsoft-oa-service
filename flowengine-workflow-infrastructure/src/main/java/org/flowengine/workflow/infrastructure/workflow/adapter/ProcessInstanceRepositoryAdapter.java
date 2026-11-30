@@ -199,7 +199,7 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
         po.setSn(instance.getSn());
         po.setBusinessKey(instance.getBusinessKey());
         po.setBusinessType(instance.getBusinessType());
-        // 20261016-chenweihua：原先是 Integer.parseInt(instance.getStatus())，
+        // 原先是 Integer.parseInt(instance.getStatus())，
         // 而 ProcessInstance.status 存的是领域语义名（"RUNNING"/"SUSPENDED"/"TERMINATED"/"CANCELLED"），
         // 与 fe_wf_inst_info.status 的 Integer 列对不上 —— 挂起/激活/终止/取消四条路径全部抛
         // NumberFormatException，且异常发生在 @Transactional 方法内，整笔事务回滚。

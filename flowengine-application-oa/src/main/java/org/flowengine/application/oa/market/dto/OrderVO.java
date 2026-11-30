@@ -8,7 +8,6 @@ import java.util.Objects;
 /**
  * 订单VO
  *
- * @author 陈伟华
  */
 public class OrderVO implements Serializable {
 

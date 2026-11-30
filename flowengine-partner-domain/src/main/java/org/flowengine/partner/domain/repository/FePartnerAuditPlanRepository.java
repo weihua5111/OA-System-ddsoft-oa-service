@@ -8,7 +8,7 @@ import java.util.Collection;
 
 /**
  * 审核计划仓储端口（契约 05 卷 §5.7 专项族 audit）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 读面补充按 partnerId/status/type/keyword 过滤（audit 无 owner 列，不做三档收敛）。
  */
 public interface FePartnerAuditPlanRepository {

@@ -7,7 +7,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 通知路由（契约 AlertRoute）。receivers 是字符串数组，不受全局 Number→String 影响。
  */
 @Data

@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20261026-chenweihua
  * FeCrmSmsTask 领域实体 ↔ 持久化对象转换器。
  *
  * <p>规范 R1/R2：映射落在基础设施侧，领域实体保持纯 JavaBean。
@@ -96,7 +95,7 @@ public final class FeCrmSmsTaskConverter {
 
     /**
      * jsonb 文本 → id 列表。
-     * 20261026-chenweihua：库里存的是历史写入的文本，脏数据不能拖垮整次查询，
+     * 库里存的是历史写入的文本，脏数据不能拖垮整次查询，
      * 解析失败按空列表处理并由调用方看到「没有目标名单」，而不是抛异常让列表页 500。
      */
     private static List<String> parseTargetIds(String json) {

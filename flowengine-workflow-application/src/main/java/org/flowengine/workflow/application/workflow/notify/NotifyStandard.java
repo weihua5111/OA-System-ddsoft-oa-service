@@ -16,7 +16,7 @@ import java.util.Set;
  *   <li>给出该事件类型要走哪些渠道（IN_APP / WEBSOCKET 必走；IM 按配置走）</li>
  * </ol>
  *
- * <p>20260804-新增：把之前散落在 5 个 sendXxx 方法里的字符串字面量
+ * <p>：把之前散落在 5 个 sendXxx 方法里的字符串字面量
  * 统一收敛到本类，便于后续运营统一调整文案 / 增加新事件。</p>
  *
  * <p><strong>使用样例：</strong></p>
@@ -99,7 +99,7 @@ public final class NotifyStandard {
             NotifyEventType.WORKFLOW_TODO,
             NotifyLevel.SUCCESS,
             MUST,
-            // 20261121-chenweihua：待办文案按需求统一为「你有一条"流程名称"请及时办理。」
+            // 待办文案按需求统一为「你有一条"流程名称"请及时办理。」
             "你有一条\"{0}\"请及时办理。",
             "当前节点:{0},请尽快处理"
     );
@@ -108,7 +108,7 @@ public final class NotifyStandard {
             NotifyEventType.CARBON_COPY,
             NotifyLevel.INFO,
             MUST,
-            // 20261121-chenweihua：抄送文案按需求统一为「有一条"流程名称"抄送给你，请及时查阅。」
+            // 抄送文案按需求统一为「有一条"流程名称"抄送给你，请及时查阅。」
             "有一条\"{0}\"抄送给你，请及时查阅。",
             "当前节点:{0}{1}"
     );

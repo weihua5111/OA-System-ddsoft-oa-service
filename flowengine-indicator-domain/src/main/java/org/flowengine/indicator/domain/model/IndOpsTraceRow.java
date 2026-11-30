@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 血缘溯源轨迹（契约 OpsTraceRow）。chain 是三段灯色（源系统/数据中心/平台）。
  */
 @Data

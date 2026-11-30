@@ -9,8 +9,6 @@ import java.util.Map;
 /**
  * 登录页面完整设置 VO
  *
- * @author 陈伟华
- * @date 2026-08-12
  */
 @Data
 public class LoginSettingsVo implements Serializable {

@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 /**
  * 业务配置VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "业务配置VO")

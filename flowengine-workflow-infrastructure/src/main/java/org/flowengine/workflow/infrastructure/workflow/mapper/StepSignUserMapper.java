@@ -12,7 +12,7 @@ import java.util.List;
 public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
 
     /**
-     * 20260723-补：根据 taskId 查询 step_sign_user 单条记录。
+     * 根据 taskId 查询 step_sign_user 单条记录。
      * 早期版本(改 mapper 之前)这里只写了接口声明没写 @Select 注解/没 XML，
      * 导致 MyBatis 启动时找不到 SQL → getNextSteps/complete 接口报 BindingException。
      * 这里补全注解。
@@ -25,7 +25,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     StepSignUserPO selectByTaskId(@Param("taskId") String taskId);
 
     /**
-     * 20261121-chenweihua：D1/D3 修复配套——按 taskId 查询该任务的全部办理人行。
+     * D1/D3 修复配套——按 taskId 查询该任务的全部办理人行。
      * 多人办理同一步骤（会签）时 fe_wf_step_sign_user 有多行（主办 user_type=1 + 经办 user_type=2），
      * selectByTaskId 只取 id 最小的一行，仅够"取任务元信息"用；授权校验与会签门槛判定
      * 必须基于全量行，故新增本方法。按 sort_no 排序供顺序/逆序会签按序判定。
@@ -40,14 +40,14 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     /**
      * 查询用户的待办签字列表。
      * <p>
-     * 20260723-业务变更：同人作为主办人(user_type=1)+经办人(user_type=2)在 fe_wf_step_sign_user
+     * 同人作为主办人(user_type=1)+经办人(user_type=2)在 fe_wf_step_sign_user
      * 表里会写 2 行（见 WorkflowStartStepApplicationService 的同人双写逻辑）。
      * 这里查询时要按 (inst_id, step_id, user_id) 去重，避免同人同一流程同一节点重复展示。
      * <p>
      * 用窗口函数 row_number() 而不用 GROUP BY，是因为 GROUP BY 不能直接选非聚合列；
      * row_number 在 PostgreSQL/MySQL 8.0+ 都支持，保留全部非聚合字段。
      */
-    // 20261111-chenweihua：待办只保留"流程仍停在用户任务步骤"的记录。
+    // 待办只保留"流程仍停在用户任务步骤"的记录。
     // 规则：流程处于开始/结束（含撤回=0、终止=9）时不应再有待办。
     // 历史实现只按 deal_status=0 查，终止/撤回的流程会残留待办，与业务语义不符。
     // LEFT JOIN + i.inst_id IS NULL 的兜底：实例行缺失属于历史脏数据，宁可展示也不静默吞掉。
@@ -67,7 +67,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     List<StepSignUserPO> selectByUserId(@Param("userId") String userId);
 
     /**
-     * 20260801-性能优化：待办计数（避免前端为拿 badge 数字拉全量列表）。
+     * 待办计数（避免前端为拿 badge 数字拉全量列表）。
      * SQL 与 selectByUserId 一致（GROUP BY 去重），只取 COUNT(*) 而不拿字段。
      */
     @Select("SELECT COUNT(*) FROM ( " +
@@ -82,9 +82,9 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
             ") t")
     long countTodoByUserId(@Param("userId") String userId);
     /**
-     * 20260723-业务变更：同人双写后的同人去重。
+     * 同人双写后的同人去重。
      *
-     * 20260801-业务规则变更：增加 del_flag=0 过滤。原因：
+     * 增加 del_flag=0 过滤。原因：
      *   1. 历史脏数据场景：流程被"软删除"（管理员在删除接口走的是 fe_wf_inst_step.fe_wf_inst_info.del_flag=1，
      *      但 fe_wf_step_sign_user 也会被级联清理为 del_flag=1）。
      *   2. 用户在"我已办理" / "全部" tab 仍能看到该流程（因为 selectDoneByUserId 不查 del_flag），
@@ -106,7 +106,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
             "    WHERE s.user_id = #{userId} AND s.deal_status = 1 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
             "  ) u WHERE u.rn = 1 " +
             "  UNION ALL " +
-            // ② 20261111-chenweihua-业务规则：本人发起过的流程也应在【我已办理】中可见，
+            // ② ：本人发起过的流程也应在【我已办理】中可见，
             //    即使他从没办理过任何步骤（例如接口/定时任务发起、发起人不在审批人里）。
             //    用任务主键/当前步骤/发起时间合成一条与 step_sign_user 同构的记录，
             //    NOT EXISTS 保证已办理过的实例不会被重复补一条。
@@ -138,7 +138,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     List<StepSignUserPO> selectByStepId(@Param("stepId") String stepId);
 
     /**
-     * 20261111-chenweihua：记录「首次打开详情」的阅读时间。
+     * 记录「首次打开详情」的阅读时间。
      *
      * <p>只更新当前用户在该实例该步骤上的待办行，且仅在 read_time 为空时写入，
      * 因此重复打开详情不会刷新时间，符合「第一次打开」的业务语义。
@@ -155,9 +155,9 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
 
     /**
      * 统计用户已办数量
-     * 20260801-业务规则变更：与 selectDoneByUserId 同步过滤 del_flag=0，
+     * 与 selectDoneByUserId 同步过滤 del_flag=0，
      * 否则计数会比列表多（前端 badge 数字与表格行数对不上）。
-     * 20261111-chenweihua：口径与列表同步为「办理过 ∪ 本人发起过」，
+     * 口径与列表同步为「办理过 ∪ 本人发起过」，
      * 已办理部分按 (inst_id, step_id, user_id) 去重，保证 total 与列表行数一致。
      */
     @Select("SELECT COUNT(*) FROM ( " +
@@ -176,11 +176,11 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     long countDoneByUserId(@Param("userId") String userId);
 
     /**
-     * 20260804-新增：我已办理中、对应流程 status===1（进行中）的实例数。
+     * 我已办理中、对应流程 status===1（进行中）的实例数。
      * 等价于 /task/done 列表里 status===1 的行数。
      * <p>与 countDoneByUserId 的差别：后者含 status=3/9/99（已结束流程），本方法精确 status=1。
      * <p>用 DISTINCT 去重：同人同一实例可能有 deal_status=1 的多条记录（多次会签等）。
-     * <p>20261111-chenweihua：与已办列表口径同步，把「本人发起过」的实例也计入运行中角标，
+     * <p>：与已办列表口径同步，把「本人发起过」的实例也计入运行中角标，
      * 否则「我已办理」列表有数据、角标却是 0。
      */
     @Select("SELECT COUNT(DISTINCT x.inst_id) FROM ( " +
@@ -205,7 +205,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
 
     /**
      * 更新签字状态
-     * <p>20261015-chenweihua：补 deal_status=0 前置条件，转为 CAS。
+     * <p>：补 deal_status=0 前置条件，转为 CAS。
      * 为什么：并发重复提交时两次请求会命中同一条待办，没有前置条件时后写覆盖先写，
      * 调用方拿到的影响行数也无法区分「本次真的把待办转成已办」与「它本来就是已办」。
      * 唯一调用方 TaskExecutionService:156 恒传 dealStatus=1（未办→已办），加条件不改变其语义。
@@ -215,7 +215,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     int updateByTaskIdAndUserId(@Param("taskId") String taskId, @Param("userId") String userId, @Param("dealStatus") Integer dealStatus);
 
     /**
-     * 20261121-chenweihua：D3 步骤推进时关闭同任务其余未办行（保留操作人自己的行，
+     * D3 步骤推进时关闭同任务其余未办行（保留操作人自己的行，
      * 自己的行由 updateByTaskIdAndUserId 先行标记）。
      * <p>为什么需要：或签（任意经办人提交即推进）/ 主办人强制提交等场景下，
      * 其余经办人的 deal_status=0 行若不清理，会永远挂在他们的待办列表里，
@@ -227,14 +227,14 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     int closePendingByTaskId(@Param("taskId") String taskId, @Param("keepUserId") String keepUserId);
 
     /**
-     * 20261015-chenweihua：仅查询「未办」待办，供提交后处理的幂等守卫使用。
+     * 仅查询「未办」待办，供提交后处理的幂等守卫使用。
      * <p>为什么单独一个方法而不改 {@code selectByInstIdAndStepId}：后者有 7 个调用方
      * （TaskSignService / ProcessRejectApplicationService / SysRoleFacadeAdapter 等）需要已办记录，
      * 一旦加 deal_status 过滤会连带改变它们的语义。
      * <p>守卫必须只看未办：流程被驳回或循环回退到同一 step_id 时，历史已办记录会让守卫
      * 误判为「本步骤已有待办」而跳过创建，步骤将无人可办，流程永久挂起。
      */
-    // 20261126-chenweihua：SELECT 列表补充 proc_version / model_id（纯增量，不影响既有调用方）。
+    // SELECT 列表补充 proc_version / model_id（纯增量，不影响既有调用方）。
     // 监控转交重建待办行时需要沿用旧行的流程版本锁字段，避免新行落到错误的流程版本配置上。
     @Select("SELECT id, step_sign_user_id, inst_id, proc_key, step_id, user_id, user_type, sort_no, deal_status, " +
             "create_time, read_time, deal_time, show_status, jump_status, temp_status, transfer_status, " +
@@ -244,7 +244,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     List<StepSignUserPO> selectPendingByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
 
     /**
-     * 20261126-chenweihua：监控转交配套——软删除实例当前步骤的全部未办待办行。
+     * 监控转交配套——软删除实例当前步骤的全部未办待办行。
      * <p>部分唯一索引 uk_sign_inst_step_user_type 只约束 del_flag=0 的行，
      * 先软删旧行再插入新办理人行不会撞唯一约束；已办历史行（deal_status=1）不受影响。
      */
@@ -254,7 +254,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     int softDeletePendingByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
 
     /**
-     * 20261127-chenweihua（委托功能）：把「我」在该步骤的未办待办行整体改成受托人。
+     * 把「我」在该步骤的未办待办行整体改成受托人。
      *
      * <p>用户要求：委托后「本流程本步骤我（主办或经办）改为被选择的唯一委托人」，
      * 即不是 Flowable 的 delegate（会留 delegationState=PENDING，办理端必须 resolve），
@@ -272,7 +272,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
                             @Param("targetUserId") String targetUserId);
 
     /**
-     * 20261127-chenweihua（委托功能）：受托人本来就是该步骤的未办办理人时，
+     * 受托人本来就是该步骤的未办办理人时，
      * 直接软删「我」的未办行即可（受托人已有待办，再改一行会造成同人重复待办/唯一索引冲突）。
      */
     @Update("UPDATE fe_wf_step_sign_user SET del_flag = 1 " +
@@ -283,7 +283,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
                                   @Param("userId") String userId);
 
     /**
-     * 20261015-chenweihua：待办插入，遇并发重复直接跳过而不抛异常。
+     * 待办插入，遇并发重复直接跳过而不抛异常。
      * <p>为什么需要它：fe_wf_step_sign_user 上有部分唯一索引
      * uk_sign_inst_step_user_type (inst_id, step_id, user_id, user_type) WHERE del_flag = 0，
      * 会签场景下两个办理人同时提交会撞唯一约束。普通 insert 抛 DuplicateKeyException 后，
@@ -307,10 +307,10 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
 
     /**
      * 分页查询用户待办签字
-     * 20261111-chenweihua：与 selectByUserId 保持同一口径——只查仍在用户任务步骤中的流程，
+     * 与 selectByUserId 保持同一口径——只查仍在用户任务步骤中的流程，
      * 排除已撤回(0)/已结束(3)/已终止(9)的实例，避免已完结流程残留在待办。
      * <p>
-     * 20261121-chenweihua：D7 —— 补上与 selectByUserId / countTodoByUserId 一致的
+     * D7 —— 补上与 selectByUserId / countTodoByUserId 一致的
      * (inst_id, step_id, user_id) 去重（同人主办+经办双写会产生 2 行）。
      * 原实现不去重：列表出现重复待办，且与去重后的 count 不一致导致分页错位。
      * ROW_NUMBER 取 id 最小行，与 selectByUserId 的保留口径完全一致；
@@ -337,7 +337,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
                                                 @Param("offset") int offset,
                                                 @Param("limit") int limit);
 
-    // countTodoByUserId 已在第 56 行用 GROUP BY 去重版本实现(20260801-性能优化),
+    // countTodoByUserId 已在第 56 行用 GROUP BY 去重版本实现(,
     // 这里不再重复, 避免 "已在接口中定义" 错误。
 
     /**
@@ -351,7 +351,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     List<StepSignUserPO> selectByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
 
     /**
-     * 20260805-P0-fix (#20)：按 (instId, stepId, userType) 精确查询。
+     * fix (#20)：按 (instId, stepId, userType) 精确查询。
      * <p>用于 resolveStepSignUser 区分主办人 (user_type=1) 与经办人 (user_type=2)。
      * <p>为何不在 selectByInstIdAndStepId 内加 if 分支：user_type 多值场景下需要可重用，
      * 单独一个方法更清晰，也避免 MyBatis 注解 SQL 拼接的复杂性。
@@ -366,8 +366,8 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
                                                             @Param("userType") Integer userType);
 
     /**
-     * 20261126-chenweihua 步骤跳过/条件用户用：按 instId+stepId 读签字人最小列。
-     * 20261127-chenweihua 纠正：原注释称「表无 proc_key 列、复用即报错」系误报——
+     * 步骤跳过/条件用户用：按 instId+stepId 读签字人最小列。
+     * 纠正：原注释称「表无 proc_key 列、复用即报错」系误报——
      * 查库确认该列存在，exist=false 只影响 MP 自动 CRUD，不影响自定义 @Select。
      * 保留最小列查询的真实原因：判定仅需这 4 列，少取字段减少 IO。
      */
@@ -389,7 +389,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     /**
      * 更新催办次数
      * 用于催办功能
-     * <p>20261018-chenweihua（N3-11）：原 WHERE 仅 inst_id + user_id，会把已办理（deal_status=1）、
+     * <p>：原 WHERE 仅 inst_id + user_id，会把已办理（deal_status=1）、
      * 软删除（del_flag=1）的历史行也一并 +1，催办次数被摊到错误的行上。
      * 与 selectPendingByInstIdAndUserId 的待办口径对齐，只命中未办理且未软删的行。
      */
@@ -430,7 +430,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     int deleteByProcKey(@Param("procKey") String procKey);
 
     /**
-     * 20261127-chenweihua（收回功能规则变更）：批量取每个实例「实际下推人」。
+     * 批量取每个实例「实际下推人」。
      *
      * <p><b>口径</b>：把流程从上一环节推进到<b>当前环节</b>的那个人。
      * 取该实例已办（deal_status=1）且 step_id 不等于 inst_info.current_step_id 的签字行里
@@ -463,7 +463,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     List<StepSignUserPO> selectLastPusherByInstIds(@Param("instIds") List<String> instIds);
 
     /**
-     * 20261127-chenweihua（收回功能规则变更）：批量取「下一步骤已有人阅读」的实例。
+     * 批量取「下一步骤已有人阅读」的实例。
      *
      * <p>收回的前提之一是<b>当前环节（即收回要退掉的那个下一步骤）的主办人/经办人都还没阅读流程</b>。
      * 已读口径沿用 {@code fe_wf_step_sign_user.read_time}：只要下一步骤有任意一个办理人

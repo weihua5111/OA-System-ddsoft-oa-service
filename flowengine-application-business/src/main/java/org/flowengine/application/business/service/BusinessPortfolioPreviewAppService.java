@@ -21,7 +21,6 @@ import java.util.stream.Collectors;
 /**
  * 业务组合预览与配置服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

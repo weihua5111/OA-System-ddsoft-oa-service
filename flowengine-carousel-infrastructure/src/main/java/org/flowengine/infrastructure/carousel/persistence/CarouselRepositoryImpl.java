@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 20260328-陈伟华-轮播图仓储实现
+ * 轮播图仓储实现
  */
 @Slf4j
 @Repository

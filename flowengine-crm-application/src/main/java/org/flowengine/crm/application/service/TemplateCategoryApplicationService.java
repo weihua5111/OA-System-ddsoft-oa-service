@@ -25,7 +25,6 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261102-chenweihua
  * 模板分类应用服务（BP-07）。
  *
  * <p><b>只注入 Repository 端口</b>（规范 R4）：出现任何持久化实现字段即违规。
@@ -68,7 +67,7 @@ public class TemplateCategoryApplicationService {
     /**
      * 分类分页。
      *
-     * <p>20261104-chenweihua：契约 §4.9.2 约定了这个端点，此前没实现 ——
+     * <p>：契约 §4.9.2 约定了这个端点，此前没实现 ——
      * 前端 createCrudApi 展开出来的 page 指向的是一个不存在的路径，
      * 属于「契约写了、后端漏实现」的缺口。
      *
@@ -147,7 +146,7 @@ public class TemplateCategoryApplicationService {
     /**
      * 删除分类。
      *
-     * <p>20261102-chenweihua：分类下还挂着模板时不能删 ——
+     * <p>：分类下还挂着模板时不能删 ——
      * 删了之后那些模板就成了没有分类的孤儿，而原型《新建模板》面板里
      * 模板是要挂分类的。
      */
@@ -193,7 +192,7 @@ public class TemplateCategoryApplicationService {
     /**
      * 单行 → VO。
      *
-     * <p>20261104-chenweihua：从 toVoList 里拆出来 —— 详情端点只有一行，
+     * <p>：从 toVoList 里拆出来 —— 详情端点只有一行，
      * 但模板数量与创建人员姓名这两列的回填口径必须和列表完全一致，
      * 拆成两个地方写迟早会对不上。
      */
@@ -244,7 +243,7 @@ public class TemplateCategoryApplicationService {
     /**
      * 启用标志归一。
      *
-     * <p><b>20261102-chenweihua：这里原来是把入参原样写库</b>，
+     * <p><b>：这里原来是把入参原样写库</b>，
      * 而库里是 {@code char(1)} 的 '0' / '1'。前端传 {@code true}（JS 侧最自然的写法）时，
      * Jackson 会把 boolean 强转成字符串 {@code "true"} —— 四个字符塞进 char(1)，
      * PG 直接抛 {@code value too long for type character varying(1)}，

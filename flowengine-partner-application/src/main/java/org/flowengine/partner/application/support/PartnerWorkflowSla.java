@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * 统一审批 SLA 纯计算（契约 05 卷 §5.9 专项族 workflow，真源 demo/workflow.ts SLA_RULES / slaTextOf / slaStateOf）。
- * 20261116-chenweihua：纯函数、无状态、不依赖 Spring。
+ * 纯函数、无状态、不依赖 Spring。
  *
  * <p>时限上界取 maxDays：区间型规则（如询比价 T+5~10）允许提前完成，但超时判定用上界——
  * 超过 T+max 仍未处理才算超时，这样「临期」才有意义。剩余天数 = maxDays − 已过自然日（今天 − 提交日）。

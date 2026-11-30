@@ -13,8 +13,6 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 配置开关：flowengine.community.caffeine.enabled（默认true）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @AutoConfiguration
 @EnableCaching

@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 短信记录应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>发送状态只认枚举里的值</b>：失败率是营销侧的考核口径，
@@ -31,7 +31,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmSmsRecordApplicationService")
@@ -48,7 +48,7 @@ public class SmsRecordApplicationService {
 
     /**
      * 分页查短信记录。
-     * 20261106-chenweihua（审计 C-2）：归属列是 creator_id（谁发的），口径写进这个已有列；
+     * C-2）：归属列是 creator_id（谁发的），口径写进这个已有列；
      * 带 bizId 的查询（业务对象详情页里的短信页签）豁免，否则会把同事发的短信藏掉。
      */
     public PageResult<FeCrmSmsRecord> page(int pageNum, int pageSize, SmsRecordQuery query) {
@@ -68,7 +68,7 @@ public class SmsRecordApplicationService {
 
     /**
      * 新建短信记录。
-     * 20261026-chenweihua：发送时间缺省补当前时刻 —— 这一列是列表排序与时段统计的依据，
+     * 发送时间缺省补当前时刻 —— 这一列是列表排序与时段统计的依据，
      * 缺了这条记录就等于不存在。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -101,7 +101,7 @@ public class SmsRecordApplicationService {
 
     /**
      * 修改短信记录。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -157,7 +157,7 @@ public class SmsRecordApplicationService {
         if (record == null) {
             throw new ServiceException("短信记录不存在或已删除");
         }
-        // 20261106-chenweihua（审计 C-2）：列表收敛之后，按 id 的改/删必须同样收口，
+        // C-2）：列表收敛之后，按 id 的改/删必须同样收口，
         // 否则缝只是从「看得见改得动」挪到「看不见但照样改得动」。
         CrmScopeGuard.assertScope(record, "短信记录",
                 FeCrmSmsRecord::getId, FeCrmSmsRecord::getCreatorId, FeCrmSmsRecord::getDeptId,

@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 承接方案列表查询条件（契约 05 卷 §5.8 exit 族读面补充 / 附录 A.100.17）。
- * 20261116-chenweihua：exit 三表无 owner_id/dept_id 列，不做 owner 三档收敛（契约 §5.8 未定义读面）。
+ * exit 三表无 owner_id/dept_id 列，不做 owner 三档收敛（契约 §5.8 未定义读面）。
  */
 @Data
 @Accessors(chain = true)

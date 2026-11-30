@@ -1,5 +1,5 @@
 -- ============================================================================
--- V20261010_01 OKR 目标管理系统 schema（20261010-chenweihua）
+-- V20261010_01 OKR 目标管理系统 schema（
 --
 -- 依据文档：docs/OKR目标管理系统-方案-v3.1.md §3 数据模型（定稿）
 -- 目标库  ：PostgreSQL 18.6 @ localhost:5432 / db=postgres
@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS fe_okr_objective (
     progress      integer      NOT NULL DEFAULT 0,
     status        varchar(32)  NOT NULL DEFAULT 'draft',
     objective_type varchar(32) NOT NULL DEFAULT 'committed',
-    -- 20261010-chenweihua: project_id 用 bigint，对齐 fe_oa_project.id 实际类型（B套PO声明为String属不一致，勿跟随）
+    -- project_id 用 bigint，对齐 fe_oa_project.id 实际类型（B套PO声明为String属不一致，勿跟随）
     project_id    bigint,
     project_no    varchar(64),
     is_public     char(1)      NOT NULL DEFAULT '0',
@@ -275,7 +275,7 @@ CREATE TABLE IF NOT EXISTS fe_okr_score (
     suggest_score  numeric(5,4),
     final_score    numeric(5,4),
     score_level    varchar(16),
-    -- 20261010-chenweihua：引擎口径快照（基线/目标/当前三值），
+    -- 引擎口径快照（基线/目标/当前三值），
     -- 周期末复核时若发现分数异常，可据此还原当时输入而不用翻历史版本
     score_basis    jsonb,
     adjust_reason  varchar(512),

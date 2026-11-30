@@ -13,8 +13,6 @@ import java.util.Map;
 /**
  * 服务评价 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaServiceReviewMapper extends BaseMapper<OaServiceReviewPO> {

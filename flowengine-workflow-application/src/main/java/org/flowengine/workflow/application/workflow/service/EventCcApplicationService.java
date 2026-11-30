@@ -17,16 +17,15 @@ import java.util.stream.Collectors;
 /**
  * 流程事件抄送应用服务（开始事件 / 结束事件）
  *
- * <p>20260723-新增：流程定义里"开始事件"和"结束事件"也可以配置抄送人。
+ * <p>：流程定义里"开始事件"和"结束事件"也可以配置抄送人。
  * <ul>
  *   <li>开始事件抄送 —— 流程启动成功后立刻触发</li>
  *   <li>结束事件抄送 —— 流程办结（status=3）时触发</li>
  * </ul>
  *
- * <p>20261014-A0-2 第 6 批：StartEventCcMapper/EndEventCcMapper 直连收敛为
+ * <p> 第 6 批：StartEventCcMapper/EndEventCcMapper 直连收敛为
  * {@link StartEventCcRepository} / {@link EndEventCcRepository} 两个新建领域端口。
  *
- * @author 陈伟华 Team
  */
 @Slf4j
 @Service
@@ -67,7 +66,7 @@ public class EventCcApplicationService {
 
     /**
      * 触发结束事件抄送。流程办结（status=3）时调用。
-     * 20261121-P0-1：REQUIRES_NEW → REQUIRED。本方法在办结外层事务内被同步调用，
+     * 1：REQUIRES_NEW → REQUIRED。本方法在办结外层事务内被同步调用，
      * 抄送记录必须与 status=3 原子提交/回滚；独立事务会在外层回滚时留下
      * 「流程未办结但结束抄送已发」的脏数据。
      */

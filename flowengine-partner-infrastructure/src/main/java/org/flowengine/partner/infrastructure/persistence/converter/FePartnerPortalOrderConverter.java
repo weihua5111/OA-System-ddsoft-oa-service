@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261116-chenweihua
  * FePartnerPortalOrder 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 各 *_at 契约 yyyy-MM-dd（demo 日期粒度），实体 String 承接，PO LocalDate 落库。
  * price 是「元/件」BigDecimal，直接透传；订单金额（万元）仅前端派生，不落库。

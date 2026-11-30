@@ -6,9 +6,8 @@ import lombok.Data;
 import java.util.Set;
 
 /**
- * 20260324-陈伟华-新增：更新角色请求 DTO
+ * 新增：更新角色请求 DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class UpdateRoleCommand {

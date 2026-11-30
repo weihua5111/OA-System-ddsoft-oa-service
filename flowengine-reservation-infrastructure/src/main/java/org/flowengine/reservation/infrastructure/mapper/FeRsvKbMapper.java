@@ -8,7 +8,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvKbPO;
 
 /**
  * 知识库 Mapper。
- * 20261007-chenweihua：浏览与有用计数走单条累加，不做「先查后写再回填」。
+ * 浏览与有用计数走单条累加，不做「先查后写再回填」。
  */
 @Mapper
 public interface FeRsvKbMapper extends BaseMapper<FeRsvKbPO> {

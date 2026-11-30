@@ -7,7 +7,7 @@ import java.math.RoundingMode;
 import java.util.List;
 
 /**
- * 20261003-chenweihua：G4 汇总聚合器（纯静态工具、无状态）
+ * G4 汇总聚合器（纯静态工具、无状态）
  * <p>
  * 意图：把「一列值」收敛为展示值，语义与 FormulaEngine 聚合保持同口径：
  * null 与非数值忽略；全部无效 sum/avg/max/min 返回 null、count 返回 0；

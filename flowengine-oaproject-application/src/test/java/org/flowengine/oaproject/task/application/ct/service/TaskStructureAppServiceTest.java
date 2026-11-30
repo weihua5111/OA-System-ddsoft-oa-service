@@ -26,7 +26,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261116-chenweihua：结构服务单测（ct 重构 T0-05）
+ * 结构服务单测（ct 重构 T0-05）
  * 覆盖：层级防环、深度上限、依赖防环、树构建 O(n) 正确性。
  */
 @Tag("dev")

@@ -23,7 +23,6 @@ import java.util.List;
 /**
  * 操作日志记录
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -68,7 +67,7 @@ public class SysOperlogController extends BaseController {
     /**
      * 清理操作日志记录
      *
-     * <p>20261019-安全加固（SEC-13-01）：此前只要持有 {@code monitor:operlog:remove} 权限码
+     * <p>：此前只要持有 {@code monitor:operlog:remove} 权限码
      * 就能 {@code DELETE /monitor/operlog/clean} 清空整表。而本项目的应用账号同时具备业务数据
      * 删除权 —— 能删业务数据就能删审计痕迹，事后无法追责（任务书 13.7）。
      *

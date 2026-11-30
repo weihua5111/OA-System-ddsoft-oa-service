@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20260329-陈伟华-目录应用服务
+ * 目录应用服务
  * 迁移自 jeespring-framework/catalogue/
  */
 @Service

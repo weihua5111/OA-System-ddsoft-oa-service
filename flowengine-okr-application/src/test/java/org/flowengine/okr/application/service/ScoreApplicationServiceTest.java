@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 评分应用服务测试。
  *
- * <p>20261010-chenweihua：评分直接决定考核结果，本测试覆盖三条最容易出事的分支：
+ * <p>：评分直接决定考核结果，本测试覆盖三条最容易出事的分支：
  * ①零基线不得出分（否则 0→0 会被算成满分）；②两阶段评分（建议分 vs 定稿分）；
  * ③锁定后不可再改（锁定是终态，代表考核已归档）。
  */
@@ -49,7 +49,7 @@ class ScoreApplicationServiceTest {
         scoreRepo = new StubScoreRepository();
         krRepo = new StubKeyResultRepository();
         changeTrace = new OkrTestChangeRecorder();
-        // 20261010-chenweihua：本类测评分算法（零基线、两阶段、锁定终态），
+        // 本类测评分算法（零基线、两阶段、锁定终态），
         // 数据权限自身由 ScoreDataScopeTest 覆盖；这里用 ALL 档位避免干扰。
         service = new ScoreApplicationService(scoreRepo, krRepo, Scopes.permissive(),
                 changeTrace.recorder());
@@ -246,7 +246,7 @@ class ScoreApplicationServiceTest {
     /**
      * 周期评分表（方案 §4 M6「权重汇总、评分表导出」）。
      *
-     * <p>20261010-chenweihua：单 KR 的评分早已实现，但<b>周期级聚合一直没有</b>——
+     * <p>：单 KR 的评分早已实现，但<b>周期级聚合一直没有</b>——
      * 而考核真正要的是「这个季度、这个部门、这个目标，最后算出来多少分」。
      * 缺了这一层，评分表只能一行行看，无法回答任何汇总问题。
      *

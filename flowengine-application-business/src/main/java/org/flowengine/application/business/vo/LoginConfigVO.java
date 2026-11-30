@@ -6,7 +6,6 @@ import lombok.Data;
 /**
  * 登录配置VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "登录配置VO")

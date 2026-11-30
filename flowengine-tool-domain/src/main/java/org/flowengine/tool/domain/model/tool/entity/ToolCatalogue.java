@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260329-陈伟华-目录实体
+ * 目录实体
  * 迁移自 jeespring-framework/catalogue/Catalogue.java
  */
 @Data

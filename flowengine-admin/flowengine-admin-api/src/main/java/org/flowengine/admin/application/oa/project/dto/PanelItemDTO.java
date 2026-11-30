@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 面板数据项DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class PanelItemDTO implements Serializable {

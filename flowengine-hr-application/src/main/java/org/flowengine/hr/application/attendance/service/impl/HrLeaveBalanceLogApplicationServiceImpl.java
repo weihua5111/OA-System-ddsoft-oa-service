@@ -24,12 +24,12 @@ import java.util.List;
 
 /**
  * 假期余额账本应用服务实现（只增不改不删，照 B0 HrHeadcountLogApplicationServiceImpl 口径）。
- * 20261117-chenweihua：仓储端口无 update/delete，本服务只建 create+page；
+ * 仓储端口无 update/delete，本服务只建 create+page；
  * kind 白名单 grant/deduct/freeze/unfreeze/settle（前端 attendance.ts kind union）；
  * amount 恒正数（方向由 kind 表达，schema COMMENT 口径）；契约 time 映射 logTime 列，缺省当前时刻；
  * 操作人服务端取登录人（create_by，防伪造）。
  *
- * <p>20261117-chenweihua（B1-T3 修复轮 R1）：直增流水不参与余额闭环——本服务只 append 账本、不动余额，
+ * <p> 修复轮 R1）：直增流水不参与余额闭环——本服务只 append 账本、不动余额，
  * 余额+流水成对写责任归调用方（前端 leave-balance.vue 客户端编排 / T5 专用端点原子写）；
  * amount 统一 setScale(2, HALF_UP)（Minor-3，与余额服务 quota/used/frozen 两位小数口径一致）。
  */
@@ -42,7 +42,7 @@ public class HrLeaveBalanceLogApplicationServiceImpl implements HrLeaveBalanceLo
 
     private static final String FLAG_OFF = "0";
     private static final DateTimeFormatter DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    /** 20261117-chenweihua：账目类型五值白名单（与前端 attendance.ts HrLeaveBalanceLog.kind union 同口径） */
+    /** 账目类型五值白名单（与前端 attendance.ts HrLeaveBalanceLog.kind union 同口径） */
     private static final List<String> LOG_KINDS = List.of("grant", "deduct", "freeze", "unfreeze", "settle");
 
     @Override
@@ -73,7 +73,7 @@ public class HrLeaveBalanceLogApplicationServiceImpl implements HrLeaveBalanceLo
         if (StringUtils.isBlank(cmd.getKind()) || !LOG_KINDS.contains(cmd.getKind())) {
             throw new ServiceException("账目类型非法，应为 grant/deduct/freeze/unfreeze/settle");
         }
-        // 20261117-chenweihua B1-T6 Nit-B：先 setScale 再判正——0.001 这类亚分位入参若先判正后舍入，
+        // B1-T6 Nit-B：先 setScale 再判正——0.001 这类亚分位入参若先判正后舍入，
         // 会以 0.00 落库破坏「amount 恒正」不变量（方向由 kind 表达，0 额流水无意义）
         BigDecimal amount = cmd.getAmount() == null ? null : cmd.getAmount().setScale(2, RoundingMode.HALF_UP);
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {

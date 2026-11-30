@@ -8,10 +8,8 @@ import java.time.LocalDateTime;
 
 /**
  * 最近使用应用VO
- * 20260515-陈伟华-最近使用应用返回对象
+ * 最近使用应用返回对象
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Data
 public class NewtabRecentAppVo implements Serializable {

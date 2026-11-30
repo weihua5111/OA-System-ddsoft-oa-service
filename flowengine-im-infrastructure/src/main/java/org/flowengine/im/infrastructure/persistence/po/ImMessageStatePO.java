@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 对应数据库表 im_message_state
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Data
 @Builder

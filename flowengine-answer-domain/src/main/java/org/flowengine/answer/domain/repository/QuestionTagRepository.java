@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 问题-标签关联仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  * 编辑问题时先 softDeleteByQuestionId 再 insertBatch 全量重建（≤5 个标签，代价可忽略）。
  */
 public interface QuestionTagRepository {

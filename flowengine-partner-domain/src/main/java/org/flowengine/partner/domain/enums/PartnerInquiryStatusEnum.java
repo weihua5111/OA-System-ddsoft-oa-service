@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 门户询价状态（契约 05 卷 §5.6 专项族 portal，字典 inquiry_status）。
- * 20261116-chenweihua：真源 demo/portal.ts InquiryStatus / inquiryStatusLabel。
+ * 真源 demo/portal.ts InquiryStatus / inquiryStatusLabel。
  * submitted 待报价 → quoted 已报价 → closed 已成交（接受报价闭环）；expired 已过期。
  */
 @Getter

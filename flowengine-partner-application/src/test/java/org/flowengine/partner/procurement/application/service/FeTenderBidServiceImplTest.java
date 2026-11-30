@@ -30,12 +30,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 投标应用服务契约口径测试（契约 06 卷 §6.5.2 递交/撤回，P4 先落痕再报错）。
- * 20261117-chenweihua：钉住递交守卫序、逾期拒收（rejected + 拒收原因落库 + blocked 审计 + code500 文案）、
+ * 钉住递交守卫序、逾期拒收（rejected + 拒收原因落库 + blocked 审计 + code500 文案）、
  * 报价两位、version 递增（oldVersion+1）、撤回仅截止前。
  * 20261117 审计回归：递交/撤回 update 返回 0（陈旧版本冲突）⇒ 固定文案 + blocked 审计 + 不递增版本（修复丢失更新）。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

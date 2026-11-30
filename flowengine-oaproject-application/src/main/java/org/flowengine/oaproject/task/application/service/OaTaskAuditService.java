@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 任务提交审计服务（B-P1-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskAuditService {
 

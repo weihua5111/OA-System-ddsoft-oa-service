@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 招标项目仓储实现（06 卷）。20261117-chenweihua：显式 del_flag 条件与逻辑删除；零 XML、零裸 SQL；
+ * 招标项目仓储实现（06 卷）。：显式 del_flag 条件与逻辑删除；零 XML、零裸 SQL；
  * selectById 用 PK eq selectOne（主键唯一，免 .last）；排序走白名单内存安全列。
  */
 @RequiredArgsConstructor

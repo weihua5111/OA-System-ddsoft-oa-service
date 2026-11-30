@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 保证金仓储端口（契约 06 卷 §6.5/§6.6）。20261117-chenweihua：经报名关联供应商；selectAll 供逾期未退指标。
+ * 保证金仓储端口（契约 06 卷 §6.5/§6.6）。：经报名关联供应商；selectAll 供逾期未退指标。
  */
 public interface FeTenderDepositRepository {
 

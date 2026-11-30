@@ -1,5 +1,5 @@
 -- =============================================================================
--- 伙伴关系管理系统 · 05 卷 Batch E6 · 集成接口 integration（20261116-chenweihua）
+-- 伙伴关系管理系统 · 05 卷 Batch E6 · 集成接口 integration（
 -- 契约：05-机会服务与治理域.md §5.9；附录 A.100.19（Integration）；demo integration.ts integrationSeed
 -- 表：fe_partner_integration（集成接口，无 version 列、无 partner_id——附录 A.100.19 未列）
 -- 裁决：

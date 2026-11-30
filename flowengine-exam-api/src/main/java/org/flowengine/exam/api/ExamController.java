@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 考试管理系统 REST 接口（契约见 oa-web/docs/20261115-考试管理系统-后端契约文档-P0.md）。
+ * 考试管理系统 REST 接口（契约见 oa-web/docs/。
  * <p>
  * 通用 CRUD：/exam/{resource}/list|{id} + POST/PUT/DELETE；13 资源由 ExamCrudService 按名分派。
  * 动作端点：入场/答题/标记/违规/交卷/考试发布/状态流转/成绩发布/申诉/统计/批改。

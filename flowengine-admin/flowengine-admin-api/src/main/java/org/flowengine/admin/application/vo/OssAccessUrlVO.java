@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 文件访问 URL 响应 VO
  *
- * @author 陈伟华
  */
 @Data
 public class OssAccessUrlVO implements Serializable {

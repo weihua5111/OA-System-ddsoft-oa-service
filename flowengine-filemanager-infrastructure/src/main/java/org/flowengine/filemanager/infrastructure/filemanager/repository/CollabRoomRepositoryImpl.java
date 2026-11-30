@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 
-/** 20261113-chenweihua：协同房间快照仓储实现。relay 每房间单线程 debounce 写回，无并发 upsert 竞争 */
+/** 协同房间快照仓储实现。relay 每房间单线程 debounce 写回，无并发 upsert 竞争 */
 @Repository
 @RequiredArgsConstructor
 public class CollabRoomRepositoryImpl implements CollabRoomRepository {

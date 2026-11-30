@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * 通知渠道分发服务（站内信 + IM）
  * <p>
- * 20261109-chenweihua：把「发消息」这件事收口到一处，按接收人在
+ * 把「发消息」这件事收口到一处，按接收人在
  * 「/svc/basic → 通知」里的渠道开关决定发不发、发哪几个渠道：
  * <ul>
  *   <li>{@code msg} 关闭 → 不发站内信（内部消息中心里看不到）；</li>
@@ -23,7 +23,6 @@ import java.util.Map;
  * IM 通道的落地由 {@link ImNoticeDispatcher} 完成 —— 实现放在 IM 域，
  * 这里通过 {@link SysNoticeApplicationService} 反向依赖，避免通知域直接依赖 IM 基础设施。
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -85,7 +84,7 @@ public class SysNoticeChannelService {
         boolean imOn = isOn(switches, CHANNEL_IM);
 
         // 内部消息（站内信）
-        // 20261109-chenweihua：站内信落库后由 SysNoticeApplicationService 内部同步投 IM，
+        // 站内信落库后由 SysNoticeApplicationService 内部同步投 IM，
         // 这里不要再单独调 imDispatcher，否则同一条消息会在 IM 里出现两次。
         if (msgOn) {
             try {

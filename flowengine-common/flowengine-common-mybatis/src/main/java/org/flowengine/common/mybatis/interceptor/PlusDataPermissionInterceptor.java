@@ -29,7 +29,6 @@ import java.util.List;
 /**
  * 数据权限拦截器
  *
- * @author 陈伟华
  * @version 3.5.0
  */
 @Slf4j

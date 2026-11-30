@@ -20,8 +20,8 @@ import java.util.Map;
 
 /**
  * 组成分析 Controller
- * 
- * 20260417-陈伟华-表单分析模块：组成分析 HTTP 接口
+ *
+ * 表单分析模块：组成分析 HTTP 接口
  */
 @Slf4j
 @RestController

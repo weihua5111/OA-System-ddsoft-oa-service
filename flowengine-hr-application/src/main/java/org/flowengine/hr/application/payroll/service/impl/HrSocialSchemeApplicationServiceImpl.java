@@ -25,15 +25,15 @@ import java.util.function.Function;
 
 /**
  * 社保公积金方案应用服务实现。
- * 20261117-chenweihua：照 B0 通用 CRUD 四件套；模型校验照 social-scheme.vue schemeError（L165-178）——
+ * 照 B0 通用 CRUD 四件套；模型校验照 social-scheme.vue schemeError（L165-178）——
  * 年度 1970~2100、10 项比率 0-1 有效数字（NaN/null 先拦）、基数非负且下限≤上限；
  * 同城市同年度唯一（saveScheme「该城市该年度已有社保方案」，编辑排除自身）。
  * 比率落库 setScale(4, HALF_UP)（DB numeric(8,4)），基数 round2 到分（numeric(12,2)）。
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog（比例/上下限为城市政策参数
- * 非个人薪资，留痕不涉掩码口径）。20261117-chenweihua B2-T5：被参保登记引用的方案禁删守卫下沉服务层
+ * 非个人薪资，留痕不涉掩码口径）。 B2-T5：被参保登记引用的方案禁删守卫下沉服务层
  * （T4 Minor-2，social-scheme.vue removeScheme L264-267 同口径——删掉会让参保失去比例与上下限依据）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSocialSchemeApplicationService")
 @RequiredArgsConstructor
@@ -129,7 +129,7 @@ public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeAppli
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
@@ -229,7 +229,7 @@ public class HrSocialSchemeApplicationServiceImpl implements HrSocialSchemeAppli
     }
 
     /**
-     * 20261117-chenweihua B4-T4：入参双形状分解——嵌套分量优先（DTO 形状，toScheme 实际提交），
+     * B4-T4：入参双形状分解——嵌套分量优先（DTO 形状，toScheme 实际提交），
      * 嵌套对象或分量为 null 时回落拍平键（表单模型键直发兼容）；两者皆 null=null 不改，
      * 先读后改口径不变（分解只取值，落值/校验仍走 applyRate 同一门）。
      */

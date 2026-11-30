@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴间关系（契约 01 卷资源 relation，表 fe_partner_relation）。
- * 20261115-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
  *
  * <p>纯 POJO；对外字段以附录 A.10 为准
  * （id/partnerId/relatedPartnerId/relatedName/relationType/desc）。

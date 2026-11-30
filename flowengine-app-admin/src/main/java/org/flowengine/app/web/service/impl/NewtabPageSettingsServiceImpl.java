@@ -110,7 +110,7 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
     /**
      * 个人页面设置的行键：config_key = 'user:' + userId。
      *
-     * 20261020-chenweihua-为什么用 config_key 而不是 effective_user：
+     * 为什么用 config_key 而不是 effective_user：
      * 本表的 effective_user 存的是 JSON 数组文本（如 ["123"]），
      * 拿它做等值查只能退化成 LIKE 子串匹配（"1" 会命中 "11"、"21"），
      * 跟其它配置表那种纯字符串列不是一回事，不能照抄。
@@ -138,7 +138,6 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
 
         if (existing != null) {
             convertBoToEntity(bo, existing);
-            // 20261020-chenweihua-行键与归属一律以登录用户为准，不接受客户端覆盖：
             // 客户端若把 configKey 传成别的值，这一行就再也查不到了，
             // 下次保存会再插一行，表里堆出一串孤儿行。
             existing.setConfigKey(userConfigKey);
@@ -218,7 +217,7 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
     }
 
     private NewtabPageSettingsVo convertEntityToVo(NewtabPageSettings entity) {
-        // 20261020-chenweihua-空值守卫：get-current 在「该用户还没有个人行」时是正常业务场景
+        // get-current 在「该用户还没有个人行」时是正常业务场景
         // （首次进个人设置页必走这条路径），selectOne 返回 null 直接传进来会在这下面
         // entity.getEffectiveUser() 处抛 NPE，被 GlobalExceptionHandler 兜成 500 + ERROR 日志。
         // 在转换器入口一次性判空，get-current / get-matched / queryPage 所有调用方都受益，
@@ -226,7 +225,7 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
         if (entity == null) {
             return null;
         }
-        // 20261020-chenweihua-必须显式排除这 10 个字段，不能让 BeanUtil 自动拷贝。
+        // 10 个字段，不能让 BeanUtil 自动拷贝。
         //
         // 实体里它们是 JSON 文本（String），VO 里是 Map / List<Long>，
         // Hutool 的 BeanUtil.copyProperties 会尝试做类型转换，
@@ -256,7 +255,7 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
         if (StrUtil.isNotBlank(entity.getEffectiveRole())) {
             try { vo.setEffectiveRole(JSON.parseArray(entity.getEffectiveRole(), Long.class)); } catch (Exception e) { vo.setEffectiveRole(Collections.emptyList()); }
         }
-        // 20261020-chenweihua-7 个配置列一个都不能漏：原来只解析了 4 个，
+        // 个配置列一个都不能漏：原来只解析了 4 个，
         // topbarLeft / topbarRight / folder 三个在排除自动拷贝后会一直是 null。
         vo.setAppGridConfig(parseJsonMap(entity.getAppGridConfig()));
         vo.setDockConfig(parseJsonMap(entity.getDockConfig()));
@@ -270,7 +269,7 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
     }
 
     /**
-     * 20261020-chenweihua-JSON 文本 -> Map 的统一解析。
+     * JSON 文本 -> Map 的统一解析。
      *
      * <p>空串 / 空白 / null 一律返回 null（VO 字段留空，前端按「没有这一段配置」处理）；
      * 解析失败也返回 null 而不是抛异常——读路径上一次脏数据不该让整个接口 500。</p>

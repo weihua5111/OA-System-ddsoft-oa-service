@@ -8,8 +8,6 @@ import java.time.LocalDateTime;
 
 /**
  * 订阅通知记录持久化对象 - 对应 fe_wf_subscribe_notify 表
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_subscribe_notify")

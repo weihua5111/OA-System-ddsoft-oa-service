@@ -9,7 +9,7 @@ import java.time.LocalDate;
 
 /**
  * CRM 日程列表查询条件。
- * 20261026-chenweihua：日期区间落在 start_time 上 ——
+ * 日期区间落在 start_time 上 ——
  * 日历视图是按「某一天有哪些日程」定位的，落 end_time 上会让跨天日程在日历里漏格。
  */
 @Data

@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 评论DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record CommentDTO(
     String id,

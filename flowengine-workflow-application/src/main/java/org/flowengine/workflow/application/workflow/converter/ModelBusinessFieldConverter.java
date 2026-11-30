@@ -45,8 +45,6 @@ import org.mapstruct.factory.Mappers;
  * modelKey / modelEditorJson / formJson / formType 没有来源，MapStruct 不会生成赋值语句，
  * 因此业务弹窗保存不会误伤 BPMN XML 与表单配置。
  *
- * @author chenweihua
- * @since 2026-10-15
  */
 @Mapper(componentModel = "spring")
 public interface ModelBusinessFieldConverter {

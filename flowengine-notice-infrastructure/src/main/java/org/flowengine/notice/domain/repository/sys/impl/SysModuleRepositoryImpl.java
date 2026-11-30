@@ -15,8 +15,6 @@ import java.util.List;
  * <p>
  * 实现 SysModuleRepository 接口，委托 SysNoticeModuleMapper 操作数据库。
  *
- * @author 陈伟华
- * @date 2026-04-13
  */
 @Repository
 @RequiredArgsConstructor

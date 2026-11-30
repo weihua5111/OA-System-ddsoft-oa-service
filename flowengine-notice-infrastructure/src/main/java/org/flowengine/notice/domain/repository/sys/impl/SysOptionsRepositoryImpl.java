@@ -15,8 +15,6 @@ import java.util.List;
  * <p>
  * 实现 {@link SysOptionsRepository} 端口，委托 {@link SysNoticeOptionsMapper} 操作数据库。
  *
- * @author 陈伟华
- * @date 2026-04-13
  * @modified 2026-09-04 陈伟华 新增 selectList/selectById 实现；insert/updateById/deleteById 返回 boolean（rowsAffected > 0）
  */
 @Repository

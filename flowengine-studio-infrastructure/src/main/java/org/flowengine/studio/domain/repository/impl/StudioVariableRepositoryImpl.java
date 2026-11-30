@@ -15,9 +15,7 @@ import java.util.List;
 /**
  * Studio 变量仓储实现
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor

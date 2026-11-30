@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * SQL编辑器服务接口
  *
- * @author 陈伟华
  */
 public interface ISqlEditorService extends IService<SqlExecuteLog> {
 
@@ -101,7 +100,7 @@ public interface ISqlEditorService extends IService<SqlExecuteLog> {
                              Long userId, String userName, String ipAddress);
 
     /**
-     * 分页流式执行查询（20261013-chenweihua 新增）
+     * 分页流式执行查询（ 新增）
      *
      * <p>与 {@link #executeQuery} 的区别：只把当前页的行读进内存，
      * 配合驱动 {@code setMaxRows} 保护服务端内存。</p>

@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 存储小组的详细描述信息
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Getter
 @Setter

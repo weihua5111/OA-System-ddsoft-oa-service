@@ -11,7 +11,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 工作流校验单测（20261127-chenweihua）
+ * 工作流校验单测（
  */
 @Tag("dev")
 class WorkflowValidatorTest {

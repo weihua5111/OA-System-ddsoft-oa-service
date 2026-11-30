@@ -22,7 +22,7 @@ import java.util.Map;
 /**
  * Teable 多维表格代理控制器。
  *
- * 20261113-chenweihua：OA 侧统一入口 /teable/**——OA 鉴权（全局登录拦截）+
+ * OA 侧统一入口 /teable/**——OA 鉴权（全局登录拦截）+
  * 细粒度权限注解后转发 Teable open-api。API key 只存服务端（TeableApiClient 注入），
  * 前端与产物绝不持有；分享走 Teable shareId 能力凭证，OA token 不进第三方 URL。
  * 数据归 Teable 所有，响应透传 JsonNode（R 包装），分页/过滤下推 Teable。

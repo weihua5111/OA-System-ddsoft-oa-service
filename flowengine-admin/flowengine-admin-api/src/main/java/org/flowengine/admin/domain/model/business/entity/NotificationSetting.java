@@ -11,8 +11,7 @@ import java.time.LocalTime;
 
 /**
  * 个人设置 - 通知设置配置实体
- * 
- * @author ChenWeihua
+ *
  */
 @Data
 @Accessors(chain = true)

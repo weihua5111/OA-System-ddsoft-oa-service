@@ -4,7 +4,6 @@ import org.flowengine.reservation.domain.entity.FeRsvAsset;
 import org.flowengine.reservation.infrastructure.persistence.FeRsvAssetPO;
 
 /**
- * 20261009-chenweihua
  * FeRsvAsset 领域实体 ↔ 持久化对象转换器（规范 §5.3：映射落在 infrastructure 侧）。
  * 手写转换：本模块注解处理器只挂 lombok，不引 MapStruct 处理器链。
  */

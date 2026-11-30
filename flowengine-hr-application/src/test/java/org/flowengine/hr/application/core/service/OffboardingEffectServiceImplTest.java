@@ -43,7 +43,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 离职生效联动单测（覆盖清单 #8）。
+ * T7 离职生效联动单测（覆盖清单 #8）。
  * 钉住：交接门禁先于一切写入（handover JSON 未完成项整体拒绝，子表防御同口径）；
  * 停账号 updateUserStatus(id,"1")；active/expiring 合同逐份 terminated（其他状态跳过）；
  * 退休→retired 其他→left；leaveDate 兜底今天回填；幂等零写；乐观锁冲突文案。
@@ -71,7 +71,7 @@ class OffboardingEffectServiceImplTest {
     private HrChangeLogService changeLogService;
     @Mock
     private ISysUserService sysUserService;
-    /** 20261117-chenweihua B1-T5：年假结算联动接线（生效事务内调用，逐参数钉住见生效用例） */
+    /**  B1-T5：年假结算联动接线（生效事务内调用，逐参数钉住见生效用例） */
     @Mock
     private AnnualSettleService annualSettleService;
 
@@ -178,7 +178,7 @@ class OffboardingEffectServiceImplTest {
             assertEquals(OPERATOR, doc.getUpdateBy());
             verify(offboardingRepository).updateById(doc);
 
-            // 年假结算联动（20261117-chenweihua B1-T5 接线）：lastWorkDate 取离职单，sourceDoc 溯源本单
+            // 年假结算联动（ B1-T5 接线）：lastWorkDate 取离职单，sourceDoc 溯源本单
             verify(annualSettleService).settleAnnualOnLeave(USER, "2026-05-31", String.valueOf(DOC_ID));
         }
     }

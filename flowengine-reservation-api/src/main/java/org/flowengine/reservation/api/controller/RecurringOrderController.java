@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 周期预约接口。
- * 20261007-chenweihua：手册 §1.4 冻结 {@code POST /reservation/recurring/submit}，返回子单 id 列表。
+ * 手册 §1.4 冻结 {@code POST /reservation/recurring/submit}，返回子单 id 列表。
  *
  * <p>单开一个控制器而不是塞进 OrderController，是因为它的前缀不同（{@code /reservation/recurring}）。
  * 用类级 {@code @RequestMapping("/reservation")} 加方法级长路径也能实现，

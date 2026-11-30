@@ -12,7 +12,6 @@ import java.util.Map;
 /**
  * 任务详情DTO - 用于任务办理页面
  *
- * @author ChenWeihua
  */
 @Data
 @NoArgsConstructor

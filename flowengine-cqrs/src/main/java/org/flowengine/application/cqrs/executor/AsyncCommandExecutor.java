@@ -42,8 +42,6 @@ import java.util.concurrent.atomic.AtomicLong;
  *   <li>拒绝策略 = CallerRuns（背压）</li>
  * </ul>
  *
- * @author 陈伟华 Team
- * @since 2026-07-25
  */
 @Slf4j
 @Component

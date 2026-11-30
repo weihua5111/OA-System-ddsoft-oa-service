@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 价盘一致性结论行（契约 03 卷 §3.4 GET /partner/pricebook/consistency）。
- * 20261116-chenweihua：只输出有异常的 SKU（demo consistencyIssues 过滤 issues.length>0）。
+ * 只输出有异常的 SKU（demo consistencyIssues 过滤 issues.length>0）。
  */
 @Data
 @NoArgsConstructor

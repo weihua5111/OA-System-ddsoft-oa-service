@@ -37,11 +37,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 定标与公示应用服务契约口径测试（契约 06 卷 §6.5.2 异议受理/公示归档/移交合同/移交订单）。
- * 20261117-chenweihua：钉住异议理由必填与追加、有异议禁归档、归档标段/项目联动 awarded、
+ * 钉住异议理由必填与追加、有异议禁归档、归档标段/项目联动 awarded、
  * 移交草稿 id 口径（HT-/PO-{lotId}-01）、合同移交归档而订单移交不改状态、handover 保留既有字段。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

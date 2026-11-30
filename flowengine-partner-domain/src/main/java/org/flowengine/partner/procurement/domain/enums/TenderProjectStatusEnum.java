@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 项目/标段状态（契约 06 卷 §6.2/§6.4，字典 tender_project_status）。
- * 20261117-chenweihua：真源 demo/procurement.ts projectStatusLabel / stageIndex。
+ * 真源 demo/procurement.ts projectStatusLabel / stageIndex。
  * 主流程 draft→planning→published→registering→bidding→opening→evaluating→awarding→publicity→awarded→closed；
  * 旁路 cancelled/failed（stageIndex = -1）。
  */

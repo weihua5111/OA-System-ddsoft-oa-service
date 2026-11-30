@@ -22,8 +22,7 @@ import java.time.Duration;
  * <p>
  * 配置开关：flowengine.oaproject.ratelimiter.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260412-迁移：原 OaprojectRateLimiterConfig（flowengine-oapproject父pom）
+ * ：原 OaprojectRateLimiterConfig（flowengine-oapproject父pom）
  */
 @AutoConfiguration
 public class OaprojectRateLimiterConfig {

@@ -4,8 +4,6 @@ package org.flowengine.admin.application.oa.project.dto;
  * 排行榜条目DTO (JDK 25 record)
  * 使用record定义不可变数据传输对象
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record RankingDTO(
         /** 排名 */

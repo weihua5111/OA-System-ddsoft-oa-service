@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
- * 20260603-分享清理定时任务
  * 定期清理无效分享：过期的分享、文件已删除的分享
  */
 @Slf4j
@@ -22,7 +21,7 @@ public class FeShareCleanupTask {
     }
 
     /**
-     * 20260603-每天凌晨3点执行：清理无效分享
+     * 清理无效分享
      * 删除过期的分享和文件已删除的分享
      */
     @Scheduled(cron = "0 0 3 * * ?")
@@ -56,7 +55,7 @@ public class FeShareCleanupTask {
     }
 
     /**
-     * 20260603-每小时执行一次：检查并清理无效分享（快速检查）
+     * 检查并清理无效分享（快速检查）
      * 仅记录数量，不执行清理
      */
     @Scheduled(cron = "0 0 * * * ?")

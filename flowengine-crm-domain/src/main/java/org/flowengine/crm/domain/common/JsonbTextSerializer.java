@@ -10,7 +10,7 @@ import tools.jackson.databind.ValueSerializer;
 /**
  * jsonb 文本字段的出参序列化器。
  *
- * 20261026-chenweihua：领域实体按规范用 String 承接 jsonb（列的读写一律按文本处理），
+ * 领域实体按规范用 String 承接 jsonb（列的读写一律按文本处理），
  * 但契约 §2.1 规定对外形状是数组 / 对象。若把 String 原样输出，响应里会多一层引号，
  * 前端拿到的是 {@code "[]"} 这种字符串，按数组解析必然失败。
  *
@@ -52,7 +52,7 @@ public class JsonbTextSerializer extends ValueSerializer<String> {
 
     /**
      * 整段文本是否是合法 JSON。
-     * 20261026-chenweihua：必须逐 token 走完，只看第一个 token 的话
+     * 必须逐 token 走完，只看第一个 token 的话
      * {@code [1,]} 这种残缺文本会被判为合法，写进响应后整条 JSON 解析失败。
      */
     private boolean isValidJson(String value) {

@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 /**
  * 刷新令牌轮换宽限期单测。
  *
- * <p>20261009-chenweihua：修「已登录却偶发被弹回登录页」。根因是前端有三条各自独立的换发路径
+ * <p>：修「已登录却偶发被弹回登录页」。根因是前端有三条各自独立的换发路径
  * （守卫冷启动 / 401 重试 / 续期定时器），并发时会把同一个旧 cookie 发来两次；后端
  * {@code redeem()} 是「一次性消费并轮换」，后到的那次查不到记录就走 {@code clearCookie()}，
  * 而浏览器的 {@code Set-Cookie} 按响应到达顺序应用 —— 它会把先到那次刚写出的新 cookie 抹掉，
@@ -71,7 +71,7 @@ class RefreshTokenServiceTest {
         ValueOperations<String, String> ops = mock(ValueOperations.class);
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.get(anyString())).thenAnswer(inv -> store.get(inv.getArgument(0, String.class)));
-        // 20261014-chenweihua：生产代码的「一次性消费」已从 GET + DELETE 改为原子 GETDEL，
+        // 生产代码的「一次性消费」已从 GET + DELETE 改为原子 GETDEL，
         // 桩必须跟着改 —— 否则 getAndDelete 默认返回 null，所有换发都会被判成「票据失效」，
         // 用例成片假红（且是那种「看起来像业务坏了」的假红）。
         // Map#remove 的返回值语义正好等于 Redis GETDEL。
@@ -156,7 +156,7 @@ class RefreshTokenServiceTest {
     }
 
     /**
-     * 20261014-chenweihua：消费旧令牌必须是原子的 GETDEL。
+     * 消费旧令牌必须是原子的 GETDEL。
      *
      * <p>原实现是「GET 快照 → DELETE 键」两步，同一 cookie 的并发续期会双双读到快照、双双通过。
      * 实测（旧代码、本地后端）：同一张一次性 refresh cookie 并发 8 次 {@code /auth/refresh}，

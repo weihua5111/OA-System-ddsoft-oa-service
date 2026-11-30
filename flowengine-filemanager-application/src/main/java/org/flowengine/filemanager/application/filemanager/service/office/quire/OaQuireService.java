@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
- * 20261111-chenweihua：表单模式应用服务（B 线 T0-10～T0-13，契约 §5）。
+ * 表单模式应用服务（B 线 T0-10～T0-13，契约 §5）。
  *
  * <p>对外九个端点所需的编排都在这里：meta / components / publish / 字段权限读写 /
  * 值读写 / 设置密码 / 解锁。解析在 {@link OaQuireDocxParser}，建表与视图在

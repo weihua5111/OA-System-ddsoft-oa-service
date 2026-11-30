@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * 服务工单 SLA 纯计算（契约 05 卷 §5.4：SLA 时限由后端算，前端只展示 sla）。
- * 20261116-chenweihua：阈值与时限唯一来源 demo/service.ts（SLA_RESPONSE_HOURS /
+ * 阈值与时限唯一来源 demo/service.ts（SLA_RESPONSE_HOURS /
  * SLA_RESOLVE_HOURS / LOW_SCORE_MAX / SATISFACTION_TARGET / KB_HOT_USAGE），逐字搬运。
  *
  * <p>口径（demo 派生函数逐字）：

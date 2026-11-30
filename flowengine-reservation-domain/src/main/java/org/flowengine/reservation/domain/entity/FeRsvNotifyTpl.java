@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 通知模板。
- * 20261007-chenweihua：对应 fe_rsv_notify_tpl，一个事件（event_key）在不同渠道各配一条。
+ * 对应 fe_rsv_notify_tpl，一个事件（event_key）在不同渠道各配一条。
  *
  * <p><b>只落配置，不碰发送基础设施</b>：本表定义"什么事件、什么渠道、提前多久、发什么文案"，
  * 实际发送复用项目既有的短信/邮件/站内信通道，发送记录落 fe_rsv_notification。

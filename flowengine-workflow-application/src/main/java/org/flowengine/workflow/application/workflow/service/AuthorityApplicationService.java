@@ -13,8 +13,6 @@ import java.util.*;
 /**
  * 权限应用服务 - 提供流程权限管理功能
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

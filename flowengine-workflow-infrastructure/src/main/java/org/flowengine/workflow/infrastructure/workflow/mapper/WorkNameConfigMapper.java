@@ -22,8 +22,6 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.WorkNameConfi
  *   <li>所有 SQL 入口必须按 proc_id 唯一匹配，避免一次操作误更新多行。</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface WorkNameConfigMapper extends BaseMapper<WorkNameConfigPO> {
@@ -73,7 +71,7 @@ public interface WorkNameConfigMapper extends BaseMapper<WorkNameConfigPO> {
                              @Param("maxNumber") Integer maxNumber);
 
     /**
-     * 20261121-chenweihua：{N} 自动编号原子取号（工作名称表达式运行时求值用）。
+     * {N} 自动编号原子取号（工作名称表达式运行时求值用）。
      * <p>
      * 单条 {@code UPDATE ... RETURNING} 完成「取旧值 + 递增 + 写回」，并发发起时由
      * PostgreSQL 行锁串行化，保证不重号；{@code GREATEST} 保证首个编号不低于

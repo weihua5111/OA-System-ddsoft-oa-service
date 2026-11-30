@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * Bean 序列化修改器 解决 Null 被单独处理问题
  *
- * @author 陈伟华
  */
 public class TranslationBeanSerializerModifier extends BeanSerializerModifier {
 

@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 信息栏目/分类服务（首页栏目树、栏目/分类管理、角标计数）
  *
- * @author flowengine
- * @since JDK 25
  */
 public interface InfoColumnService {
 

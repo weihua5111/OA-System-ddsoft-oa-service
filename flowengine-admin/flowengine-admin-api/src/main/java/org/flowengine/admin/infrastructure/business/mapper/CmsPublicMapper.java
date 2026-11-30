@@ -11,7 +11,6 @@ import java.util.Map;
  * CMS 公共查询 Mapper（目录/栏目，供 /admin/questions/* 使用）
  * info_column：栏目（列）表；fe_cms_category：栏目分类表
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface CmsPublicMapper {

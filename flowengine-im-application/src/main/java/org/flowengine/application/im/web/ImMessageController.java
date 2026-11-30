@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260426-陈伟华-IM消息Controller
+ * IM消息Controller
  * <p>
  * 高性能版消息接口 (/fe/im/message/*)
  * 对齐前端 V2 API：
@@ -50,7 +50,6 @@ import java.util.Map;
  * - /fe/im/message/unread     - 获取未读数
  * - /fe/im/message/readInfo   - 获取已读人员
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM消息接口", description = "消息发送、历史查询、已读撤回")
@@ -183,7 +182,7 @@ public class ImMessageController {
     }
 
     /**
-     * 20261106-chenweihua：提及我的消息（分页）
+     * 提及我的消息（分页）
      */
     @SaCheckLogin
     @GetMapping("/mention/list")
@@ -204,7 +203,7 @@ public class ImMessageController {
     }
 
     /**
-     * 20261106-chenweihua：清零某会话的「有人@我」（幂等）
+     * 清零某会话的「有人@我」（幂等）
      */
     @SaCheckLogin
     @PostMapping("/mention/read")
@@ -394,13 +393,13 @@ public class ImMessageController {
     }
 
     /**
-     * 20260901-新增：清空指定会话的聊天记录（不物理删除，不删除会话本身）。
+     * 清空指定会话的聊天记录（不物理删除，不删除会话本身）。
      * <p>
      * 前端 /wecom 与浮动 IM 在【清空聊天记录】时只希望把当前会话的消息清掉，但保留会话本身继续使用。
      * 老接口 /fe/im/session/delete 删除的是整个会话，不满足该语义；本接口对标微信/企微的"清空聊天记录"。
      * </p>
      * <p>
-     * 20261106-chenweihua：语义修正为「只对调用者本人生效」。消息行在库里只有一行、
+     * 语义修正为「只对调用者本人生效」。消息行在库里只有一行、
      * 收发双方/全群共用，按行软删等于让一个人替所有人删掉了历史；现在改为在调用者自己的
      * im_session 行盖 clear_time 水印，读取侧按查看者过滤，同会话的其他人不受任何影响。
      * </p>
@@ -442,7 +441,7 @@ public class ImMessageController {
      *
      * <p><b>遗留接口，新代码不要新增类似上传接口。</b></p>
      *
-     * <p>全系统统一上传约定（见《docs/20260812-统一附件上传使用指南.md》）：</p>
+     * <p>全系统统一上传约定（见《docs/：</p>
      * <ul>
      *   <li>统一入口是 {@code POST /admin/file_upload/direct}（{@code upfile} + {@code type} 模块标识），
      *       返回 {@code {id, fileName, fileSize, fileType, fileHref}}。</li>
@@ -479,7 +478,7 @@ public class ImMessageController {
             int dot = originalName.lastIndexOf('.');
             if (dot > 0) suffix = originalName.substring(dot + 1).toLowerCase();
 
-            // 20261016-chenweihua：补后缀白名单。
+            // 补后缀白名单。
             // 原因：FileSecurityValidator 内置的是「危险后缀黑名单 + 魔数比对」，
             // 对既不在黑名单、又没有登记魔数的后缀（如 abc/zzz）整条放行，
             // 未登记后缀的文件会被原样落盘并可被静态映射直接访问，属于校验缺口。
@@ -489,7 +488,7 @@ public class ImMessageController {
                 return R.fail("不支持的文件类型: " + (suffix.isEmpty() ? "(无后缀)" : "." + suffix));
             }
 
-            // 20261017-chenweihua：白名单里 html/htm/xhtml/svg/xml 是放行的
+            // 白名单里 html/htm/xhtml/svg/xml 是放行的
             // （文件管理场景需要存文档，validate() 的魔数比对也认它们）。
             // 但 IM 上传落在 /im/** → basePath/im/ 的静态映射里、与应用同源，
             // 攻击者传一个 .html 或 .svg 就能在本站源下执行脚本，属存储型 XSS。
@@ -500,7 +499,7 @@ public class ImMessageController {
                 return R.fail("不支持的文件类型: ." + suffix);
             }
 
-            // 20261123-chenweihua：落盘统一走 FileStorageUtils.save。
+            // 落盘统一走 FileStorageUtils.save。
             // 原先这里手写 mkdirs + UUID_nano 命名 + Files.copy 再回退 transferTo，与合同、
             // 轮播图、图标、IM 语音/视频五处各写一遍同样的逻辑；统一后目录、命名、异常口径一处维护。
             org.flowengine.common.core.utils.FileStorageUtils.StoredFile stored =

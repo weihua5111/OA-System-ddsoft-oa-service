@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 价格变更审核入参（契约 03 卷 §3.4 POST /partner/pricebook/change/review）。
- * 20261116-chenweihua：与续期审核不同，价盘变更审核无「审批人≠申请人」守卫（demo 真源口径）；
+ * 与续期审核不同，价盘变更审核无「审批人≠申请人」守卫（demo 真源口径）；
  * approvedAt 服务端置当前日期。
  */
 @Data

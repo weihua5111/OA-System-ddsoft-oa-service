@@ -10,7 +10,6 @@ import java.io.Serializable;
  * 考勤地址DTO
  * 对应前端: addrList 中的项
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

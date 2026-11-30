@@ -17,15 +17,13 @@ import java.util.List;
  * 新增方法时，SQL 的过滤条件必须与 Mapper 上的 {@code @Select} 逐字一致，
  * 不得"顺手"追加条件，以保证行为等价。
  *
- * @author chenweihua
- * @date 2026-10-14
  */
 public interface SysDeptRepository {
 
     /**
      * 查询全部正常状态部门（按 dept_sort 升序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code SysDeptMapper.selectNormalDepts} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code SysDeptMapper.selectNormalDepts} 自定义 SQL，
      * 条件 {@code status = '0' AND (del_flag = '0' OR del_flag IS NULL)} 与
      * {@code ORDER BY dept_sort} 逐字保留。
      *
@@ -36,7 +34,7 @@ public interface SysDeptRepository {
     /**
      * 查询全部未删除部门（按 dept_sort 升序，不区分 status）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code SysDeptMapper.selectAllDepts} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code SysDeptMapper.selectAllDepts} 自定义 SQL，
      * 只保留 {@code (del_flag = '0' OR del_flag IS NULL)} 与 {@code ORDER BY dept_sort}，
      * 不追加 status 条件。
      *
@@ -47,7 +45,7 @@ public interface SysDeptRepository {
     /**
      * 按父部门ID查询子部门。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code SysDeptMapper.selectChildDeptIds} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code SysDeptMapper.selectChildDeptIds} 自定义 SQL，
      * 过滤条件与无排序限制的原实现一致（原 SQL 无 ORDER BY，顺序由数据库自行决定）。
      *
      * @param parentId 父部门ID
@@ -58,7 +56,7 @@ public interface SysDeptRepository {
     /**
      * 批量按父部门ID查询子部门（一次取回，调用方按 parentId 分组）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code SysDeptMapper.selectChildDeptIdsByParentIds}
+     * 2 第 6 批：等价转发 {@code SysDeptMapper.selectChildDeptIdsByParentIds}
      * 自定义 SQL，过滤条件与 {@link #findChildDeptsByParentId(Long)} 一致。
      *
      * @param parentIds 父部门ID列表，允许为 null 或空（此时返回空列表，不下发 SQL）
@@ -69,7 +67,7 @@ public interface SysDeptRepository {
     /**
      * 按部门ID批量查询。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code SysDeptMapper.selectByDeptIds} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code SysDeptMapper.selectByDeptIds} 自定义 SQL，
      * 条件 {@code dept_id IN (...) AND (del_flag = '0' OR del_flag IS NULL)} 逐字保留。
      *
      * @param deptIds 部门ID列表，允许为 null 或空（此时返回空列表，不下发 SQL）

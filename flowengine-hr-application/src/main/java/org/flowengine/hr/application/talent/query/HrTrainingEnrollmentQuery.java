@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 培训报名列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：certificate JSON 整块列与成绩/学分列不作过滤；
+ * certificate JSON 整块列与成绩/学分列不作过滤；
  * 本人自助查看强制本人由 T4 接口层裁决。
  */
 @Data

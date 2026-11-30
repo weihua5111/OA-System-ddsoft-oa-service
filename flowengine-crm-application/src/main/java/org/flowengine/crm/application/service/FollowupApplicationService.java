@@ -30,7 +30,7 @@ import java.util.List;
 
 /**
  * 跟进记录应用服务（契约 §4.2）。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §1.1：出现任何 *Mapper 字段即违规）。
  *
  * <p><b>跟进次数与最后跟进时间在写跟进时同步维护</b>：这两个值落在客户表上，
@@ -39,7 +39,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmFollowupApplicationService")
@@ -53,7 +53,7 @@ public class FollowupApplicationService {
     private final FeCrmLeadRepository leadRepository;
 
     /**
-     * 联系人仓储（20261102-chenweihua，BP-12）。
+     * 联系人仓储（，BP-12）。
      *
      * <p>跟进可以直接挂在联系人名下（FollowBizTypeEnum.CONTACT），
      * 冗余对象名称要按联系人档案回填。
@@ -61,7 +61,7 @@ public class FollowupApplicationService {
     private final FeCrmContactRepository contactRepository;
 
     /**
-     * 业务变更流水（20261102-chenweihua，BP-12）。
+     * 业务变更流水（，BP-12）。
      *
      * <p>写跟进要落一条「跟进」流水 —— 线索 / 联系人详情的「操作日志」页签
      * 才能看到「谁在什么时候写了一条跟进」。
@@ -83,7 +83,7 @@ public class FollowupApplicationService {
     /**
      * 跟进记录分页。
      *
-     * <p>20261106-chenweihua（审计 C-2）：本表归属列叫 creator_id（谁做的跟进），
+     * <p> C-2）：本表归属列叫 creator_id（谁做的跟进），
      * 此前因为「没有 owner_id 这个列名」而整域没接口径，列表页全量可见。
      * 口径写进 creatorId，与前端「按跟进人筛」是同一个条件；
      * 带 bizId 时豁免 —— 那是客户/商机详情页里的跟进页签，看的是这个业务对象的全部跟进，
@@ -147,7 +147,7 @@ public class FollowupApplicationService {
 
     /**
      * 修改跟进记录。
-     * 20261026-chenweihua：跟进归属（creatorId/creatorName）不可改 ——
+     * 跟进归属（creatorId/creatorName）不可改 ——
      * 「谁做的跟进」是事实，改了等于伪造跟进历史。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -193,7 +193,7 @@ public class FollowupApplicationService {
     /**
      * 维护客户表上的跟进次数与最后跟进时间。
      *
-     * <p>20261026-chenweihua：只在业务对象是客户时维护 ——
+     * <p>：只在业务对象是客户时维护 ——
      * 线索表也有 followup_count，但线索的跟进统计口径与客户不同，本轮不混在一起改。
      *
      * @param delta  +1 新增、-1 删除
@@ -223,10 +223,10 @@ public class FollowupApplicationService {
 
     /**
      * 回填冗余的跟进对象名称。
-     * 20261026-chenweihua：只对客户与线索回填 —— 商机与订单的仓储端口不在本模块内，
+     * 只对客户与线索回填 —— 商机与订单的仓储端口不在本模块内，
      * 跨域引用会形成 application → 其他域 infrastructure 的反向依赖。
      *
-     * <p>20261102-chenweihua（BP-12）：联系人也补上 ——
+     * <p>：联系人也补上 ——
      * 跟进可以直接挂在联系人名下（FollowBizTypeEnum.CONTACT），
      * 不回填的话联系人动态里显示的是空名字。
      */
@@ -259,7 +259,7 @@ public class FollowupApplicationService {
     /**
      * 写跟进落一条「跟进」流水。
      *
-     * <p>20261102-chenweihua（BP-12）：流水挂在被跟进的业务对象上
+     * <p>：流水挂在被跟进的业务对象上
      * （线索的流水挂线索、联系人的流水挂联系人）——
      * 挂在跟进记录自己身上，业务对象的「操作日志」页签就查不到了。
      */
@@ -322,7 +322,7 @@ public class FollowupApplicationService {
         if (exist == null) {
             throw new ServiceException("跟进记录不存在或已删除");
         }
-        // 20261106-chenweihua（审计 C-2）：列表收敛之后，按 id 的单条操作必须同样收口
+        // C-2）：列表收敛之后，按 id 的单条操作必须同样收口
         CrmScopeGuard.assertScope(exist, "跟进记录",
                 FeCrmFollowup::getId, FeCrmFollowup::getCreatorId, FeCrmFollowup::getDeptId,
                 null, null);

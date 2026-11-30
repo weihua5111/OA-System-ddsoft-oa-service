@@ -3,8 +3,6 @@ package org.flowengine.market.common;
 /**
  * 市场模块常量
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class MarketConstants {
 

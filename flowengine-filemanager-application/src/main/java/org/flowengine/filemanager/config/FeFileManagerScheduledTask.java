@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * 20260328-陈伟华-文件管理定时任务
+ * 文件管理定时任务
  * 用于清理过期数据
  */
 @Slf4j
@@ -18,14 +18,14 @@ import org.springframework.stereotype.Component;
 public class FeFileManagerScheduledTask {
 
     /**
-     * 20261115-chenweihua：P0-01 回收站清理改走应用服务。
+     * 01 回收站清理改走应用服务。
      * 原实现直调 recycleMapper.deleteExpired() 只删台账行，
      * 主表记录与物理文件永不回收；现联动软删主表并在事务提交后删物理文件。
      */
     private final FeFileOperationService fileOperationService;
     private final FeFileManagerShareMapper shareMapper;
     private final FeAsyncTaskMapper asyncTaskMapper;
-    // 20261123-chenweihua：统一上传入口的临时态回收
+    // 统一上传入口的临时态回收
     private final org.flowengine.filemanager.application.filemanager.service.FeFileTempStateService tempStateService;
 
     public FeFileManagerScheduledTask(FeFileOperationService fileOperationService,
@@ -39,7 +39,7 @@ public class FeFileManagerScheduledTask {
     }
 
     /**
-     * 20261123-chenweihua：每天凌晨 3 点回收"上传了但业务没登记"的临时态文件（超过 72 小时）。
+     * 每天凌晨 3 点回收"上传了但业务没登记"的临时态文件（超过 72 小时）。
      *
      * <p>与 2 点的回收站清理错开一小时，避免两个任务同时扫 {@code fe_file_manager}。</p>
      */
@@ -56,7 +56,7 @@ public class FeFileManagerScheduledTask {
     }
 
     /**
-     * 20260328-陈伟华-每天凌晨2点执行：清理过期回收站记录
+     * 每天凌晨2点执行：清理过期回收站记录
      * 回收站文件30天后自动清理
      */
     @Scheduled(cron = "0 0 2 * * ?")
@@ -72,7 +72,7 @@ public class FeFileManagerScheduledTask {
     }
 
     /**
-     * 20260328-陈伟华-每天凌晨3点执行：清理过期分享
+     * 每天凌晨3点执行：清理过期分享
      */
     @Scheduled(cron = "0 0 3 * * ?")
     public void cleanupExpiredShare() {
@@ -87,7 +87,7 @@ public class FeFileManagerScheduledTask {
     }
 
     /**
-     * 20260328-陈伟华-每天凌晨4点执行：清理过期异步任务（30天前已完成的任务）
+     * 每天凌晨4点执行：清理过期异步任务（30天前已完成的任务）
      */
     @Scheduled(cron = "0 0 4 * * ?")
     public void cleanupExpiredTasks() {

@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：伙伴间关系应用服务契约口径测试（契约 01 卷资源 relation，owner 档子资源）。
+ * 伙伴间关系应用服务契约口径测试（契约 01 卷资源 relation，owner 档子资源）。
  * 钉住：归属借父伙伴推导、relatedName 必填（relatedPartnerId 可空=外部未建档主体）、
  * relationType 枚举校验、partnerId 不可变更、version 纪律、固定文案逐字。
  */

@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 订单审批状态。
- * 20261026-chenweihua：与审批单的 status 同码，订单状态与审批单状态必须一致，
+ * 与审批单的 status 同码，订单状态与审批单状态必须一致，
  * 同码让「两边一致」不需要额外维护映射表，也杜绝了映射表漏维护导致的状态漂移。
  */
 public enum OrderStatusEnum {
@@ -48,7 +48,7 @@ public enum OrderStatusEnum {
 
     /**
      * 审批结果 → 订单状态。
-     * 20261026-chenweihua：只接受四个终态，approving 不是结果。
+     * 只接受四个终态，approving 不是结果。
      * 返回 null 表示这个审批结果没有对应的订单状态，调用方据此报错，
      * 而不是默默把订单留在原状态 —— 那会造出「审批已结束、订单还在审批中」的分裂数据。
      *

@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 发起退出入参（契约 05 卷 §5.8 POST /partner/exit，真源 demo/exit.ts ExitInput）。
- * 20261116-chenweihua：partnerId/type/reason/initiator/retainStrategy；缺省 status=draft，编号后端生成。
+ * partnerId/type/reason/initiator/retainStrategy；缺省 status=draft，编号后端生成。
  */
 @Data
 @Accessors(chain = true)

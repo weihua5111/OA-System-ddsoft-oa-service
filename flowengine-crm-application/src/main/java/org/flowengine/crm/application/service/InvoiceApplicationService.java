@@ -24,14 +24,14 @@ import java.util.List;
 
 /**
  * 发票应用服务。
- * 20261026-chenweihua：发票不参与审批流，只有「开具」与「作废」两态（契约 §3.7），
+ * 发票不参与审批流，只有「开具」与「作废」两态（契约 §3.7），
  * 所以这里没有 submit/approve，只有唯一的写动作 void。
  *
  * <p><b>数据权限口径</b>：发票是 owner 类资源（契约 §2.2），列表默认收敛到当前登录人。
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmInvoiceApplicationService")
@@ -42,13 +42,13 @@ public class InvoiceApplicationService {
 
     /**
      * 订单仓储（BP-11）。
-     * 20261030-chenweihua：发票的「订单归属人」「归属部门」都取自订单。
+     * 发票的「订单归属人」「归属部门」都取自订单。
      */
     private final FeCrmOrderRepository orderRepository;
 
     /**
      * 财务聚合列回填（BP-11）。
-     * 20261030-chenweihua：订单归属人不在发票表里，按本页 order_id 一次性取回。
+     * 订单归属人不在发票表里，按本页 order_id 一次性取回。
      */
     private final CrmFinanceSupport financeSupport;
 
@@ -100,7 +100,7 @@ public class InvoiceApplicationService {
         invoice.setRemark(cmd.getRemark());
         invoice.setRemarkInfo(cmd.getRemarkInfo());
         invoice.setDelFlag("0");
-        // 20261030-chenweihua（BP-11）：归属部门与订单归属人取自所属订单（与历史回填口径一致）
+        // 归属部门与订单归属人取自所属订单（与历史回填口径一致）
         FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
         invoice.setDeptId(order != null && order.getDeptId() != null
                 ? order.getDeptId() : FinanceUserSupport.currentDeptId());
@@ -110,7 +110,7 @@ public class InvoiceApplicationService {
 
     /**
      * 修改发票。
-     * 20261026-chenweihua：已作废的发票不允许再改 ——
+     * 已作废的发票不允许再改 ——
      * 作废是终态，允许继续编辑会让「作废票」重新变成有金额的有效票，统计口径失真。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -161,7 +161,7 @@ public class InvoiceApplicationService {
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261123-chenweihua：备注信息是列表里的独立列（与「票据内容」remark 并列），允许清空
+        // 备注信息是列表里的独立列（与「票据内容」remark 并列），允许清空
         if (cmd.getRemarkInfo() != null) {
             exist.setRemarkInfo(cmd.getRemarkInfo());
         }
@@ -179,7 +179,7 @@ public class InvoiceApplicationService {
 
     /**
      * 作废发票。
-     * 20261026-chenweihua：作废是状态流转而不是删除 ——
+     * 作废是状态流转而不是删除 ——
      * 发票一旦开出就必须在账上留痕（税务要求），删除会让「开过票」这件事彻底消失。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -195,7 +195,7 @@ public class InvoiceApplicationService {
     /**
      * 存在性 + 数据范围校验：不存在抛业务异常，越权抛 403。
      *
-     * <p>20261106-chenweihua（审计 B1，CWE-639）：列表按数据范围收敛，但 detail / update /
+     * <p> B1，CWE-639）：列表按数据范围收敛，但 detail / update /
      * remove / submit 全走这个 {@code selectById}，任何登录用户按 id 都能读改别人的发票。
      * 守卫加在唯一入口上，口径与列表同为 {@link CrmScopeGuard}；发票无公海/协作人语义。
      */
@@ -242,7 +242,7 @@ public class InvoiceApplicationService {
     /**
      * 列表查询前的准备：数据权限收敛。
      *
-     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * <p>：口径收在 {@link CrmFinanceSupport}，
      * 应用服务与导出取数共用同一份。
      */
     private InvoiceQuery prepareQuery(InvoiceQuery query) {

@@ -22,7 +22,7 @@ public class OfficeEngineProperties {
     public static final String ENGINE_ONLYOFFICE = "onlyoffice";
     /** mini-office 引擎标识 */
     public static final String ENGINE_MINI_OFFICE = "mini-office";
-    /** 20261111-chenweihua：oa-office 首通道引擎标识 */
+    /** oa-office 首通道引擎标识 */
     public static final String ENGINE_OA_OFFICE = "oa-office";
 
     /**

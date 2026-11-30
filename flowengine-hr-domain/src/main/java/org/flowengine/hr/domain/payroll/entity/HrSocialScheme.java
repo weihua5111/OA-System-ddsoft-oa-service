@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 社保公积金方案（表 hr_social_scheme，V20261117_08）。
- * 20261117-chenweihua：参保城市×生效年度；比率 0~1 小数（numeric(8,4)，如养老 0.16/0.08、公积金 0.12），
+ * 参保城市×生效年度；比率 0~1 小数（numeric(8,4)，如养老 0.16/0.08、公积金 0.12），
  * DTO 嵌套 {unit, personal} 拍平为 *_unit/*_personal 列（injury/maternity 仅 unit，个人不缴）；
  * baseMin/baseMax 为参保基数上下限（元），基数钳位 TC-PAY-03 U8/U9 边界。
  *

@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * 监控告警领域服务接口
  *
- * @author 陈伟华
  */
 public interface IMonitorAlertDomainService {
 

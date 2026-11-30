@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 系统水印配置实体
  *
- * @author 陈伟华
  */
 @Data
 @TableName("system_watermark_config")

@@ -13,8 +13,6 @@ import java.util.List;
  * <p>原直接注入 Infrastructure 组件的实现已移至 Infrastructure 层。
  * 真实实现为 {@code org.flowengine.workflow.infrastructure.service.ConditionUserInfraService}。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface ConditionUserDomainService {
 

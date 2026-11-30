@@ -21,7 +21,6 @@ import java.util.Set;
  * 接口文档配置
  * 基于 SpringDoc 3.x 重写
  *
- * @author 陈伟华
  */
 @AutoConfiguration
 @EnableConfigurationProperties(SpringDocProperties.class)

@@ -17,8 +17,6 @@ import java.util.List;
 /**
  * 产品自定义配置 Service实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

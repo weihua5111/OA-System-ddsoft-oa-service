@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * ImReplyRating PO - Reply Rating Persistence Object
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 @Data
 @TableName("im_reply_rating")

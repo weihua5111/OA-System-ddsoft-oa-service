@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * Studio 页面仓储实现（DDD Infrastructure 层）
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -30,7 +29,7 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
     private static final String NOT_DELETED = "0";
 
     /**
-     * 20260916-chenweihua: 列表刻意不查 content 字段。
+     * 列表刻意不查 content 字段。
      * content 单页可达数 MB，若随列表返回，打开一个有 20 页的项目会瞬间传输几十 MB，
      * 列表接口会退化成慢接口。编辑器只在真正打开某一页时才请求 content。
      */
@@ -53,7 +52,7 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
 
     /**
      * 预览包：含 content。编辑器列表仍走无 content 的 selectListByProject。
-     * 20260923-chenweihua（P2-T29-02）
+     * T29-02）
      */
     @Override
     public List<StudioPage> selectListWithContentByProject(Long projectId) {
@@ -112,7 +111,7 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
     }
 
     /**
-     * 20260916-chenweihua: 编辑器保存内容走这条路径。
+     * 编辑器保存内容走这条路径。
      * 编辑器是长会话场景（用户可能开着页面几小时），两个标签页同时编辑同一页面时，
      * 无版本校验的覆盖会直接吞掉另一个会话的改动，因此这里必须做乐观锁。
      */

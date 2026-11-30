@@ -29,8 +29,6 @@ import java.util.stream.Collectors;
  * 更严重的是 PG 事务在首个 SQL 失败后已 aborted，后续语句只会报 25P02
  * "当前事务被终止"，把一个明确的首因变成级联噪音。
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Slf4j
 @Repository
@@ -40,7 +38,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     private final StepSettingLegacyMapper mapper;
 
     /**
-     * 20261105-chenweihua：一次保存会逐 step 调用写方法，若每次都回表解析版本归属，
+     * 一次保存会逐 step 调用写方法，若每次都回表解析版本归属，
      * 会把一次批量写放大成 N 次额外查询。模型行与版本号的映射在行创建后即固定，
      * 短 TTL 足以覆盖"刚发布新版本"的窗口。
      */
@@ -50,7 +48,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     private record ResolvedModelId(String value, long expireAt) {}
 
     /**
-     * 20261105-chenweihua：把 (modelId, procVersion) 归一到真正承载该版本配置的模型行 ID。
+     * 把 (modelId, procVersion) 归一到真正承载该版本配置的模型行 ID。
      *
      * <p>编辑器切换版本时只改 procVersion，modelId 仍是最新版本那行的 ID；两者组合在
      * fe_wf_step_setting_legacy 里没有任何行，读会 404、写会在错误的 model_id 下另起一份配置，
@@ -81,7 +79,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         return resolved;
     }
 
-    /** 20261105-chenweihua：写路径同步归一物理归属，proc_id 与 model_id 保持同口径。 */
+    /** 写路径同步归一物理归属，proc_id 与 model_id 保持同口径。 */
     private void applyResolvedModelId(StepSetting setting) {
         if (setting == null || isBlank(setting.getModelId()) || setting.getProcVersion() == null) {
             return;
@@ -94,7 +92,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     }
 
     /**
-     * 20261105-chenweihua：复制源按「配置实际挂在哪个模型行」解析，不能套用目标侧的
+     * 复制源按「配置实际挂在哪个模型行」解析，不能套用目标侧的
      * (modelKey, 版本) 归一 —— 草稿与发布行常共享 modelKey 和版本号，归一会把 src
      * 折成 tgt，复制退化成自我复制，草稿阶段保存的配置永远带不过来。
      */
@@ -173,7 +171,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     }
 
     /**
-     * 20261016-chenweihua：按版本列 stepId，避免 {@link #listActiveStepIds(String)}
+     * 按版本列 stepId，避免 {@link #listActiveStepIds(String)}
      * 用 MAX(proc_version) 聚合全版本并集导致跨版本串配置。
      */
     @Override

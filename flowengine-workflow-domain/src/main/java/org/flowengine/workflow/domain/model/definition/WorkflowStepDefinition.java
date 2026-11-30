@@ -13,11 +13,9 @@ import java.time.LocalDateTime;
  * 字段与 {@code WorkflowStepDefinitionPO} 逐字同名同序（id → updateTime），
  * 无 PO 后缀、无 MyBatis-Plus 注解，保持领域层零框架依赖。
  * <p>
- * 20261014-A0-2 第 6 批：{@code WorkflowStepDefinitionService} 的数据访问由
+ * 2 第 6 批：{@code WorkflowStepDefinitionService} 的数据访问由
  * {@code WorkflowStepDefinitionMapper} 收敛到 {@code WorkflowStepDefinitionRepository} 端口。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

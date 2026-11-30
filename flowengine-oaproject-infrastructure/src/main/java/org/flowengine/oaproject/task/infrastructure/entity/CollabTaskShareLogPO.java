@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 分享访问日志持久化实体（collab_task_share_log，B-P3-01，审计级不可删）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_share_log")

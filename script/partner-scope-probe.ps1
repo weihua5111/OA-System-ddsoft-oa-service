@@ -1,4 +1,4 @@
-# 20261117-mavis scope root-cause probe (ASCII output, no BOM needed)
+# scope root-cause probe (ASCII output, no BOM needed)
 # Confirms: blank scope -> mine -> owner_id=admin(1); seed owner_id=NULL -> empty.
 # scope=all (superadmin) -> full view. Prints total/rows per scope variant.
 param([string]$Base = 'http://localhost:8084')

@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 预警规则模板持久化对象（ind_rule_template）。
  */
 @Data

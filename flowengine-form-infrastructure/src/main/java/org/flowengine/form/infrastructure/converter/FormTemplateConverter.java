@@ -10,8 +10,6 @@ import java.util.List;
  * <p>
  * 使用 MapStruct 实现 FormTemplate PO ↔ Domain 双向转换。
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface FormTemplateConverter {

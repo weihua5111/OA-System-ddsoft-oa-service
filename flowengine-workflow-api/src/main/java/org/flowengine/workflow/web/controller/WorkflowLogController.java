@@ -29,8 +29,6 @@ import java.util.Map;
  *   <li>9.6 业务日志 (2个接口)</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -130,7 +128,7 @@ public class WorkflowLogController {
     @Operation(summary = "启用日志", description = "启用日志记录(按时间秒)")
     public R<Map<String, Object>> enableLog(
             @Parameter(description = "持续秒数") @RequestParam(required = false) Integer seconds) {
-        // 20261017-R2B(R2-051)：启停审计/性能日志属管理操作，system:log:manage 未注册，内联管理员守卫
+        // 启停审计/性能日志属管理操作，system:log:manage 未注册，内联管理员守卫
         assertLogManageAdmin();
         log.info("启用日志, seconds={}", seconds);
         return R.ok(workflowLogService.enableLog(seconds));
@@ -142,7 +140,7 @@ public class WorkflowLogController {
     @PostMapping("/admin/disable")
     @Operation(summary = "禁用日志", description = "禁用日志记录")
     public R<Map<String, Object>> disableLog() {
-        // 20261017-R2B(R2-051)：禁用日志属管理操作，内联管理员守卫
+        // 禁用日志属管理操作，内联管理员守卫
         assertLogManageAdmin();
         log.info("禁用日志");
         return R.ok(workflowLogService.disableLog());
@@ -156,7 +154,7 @@ public class WorkflowLogController {
     public R<Map<String, Object>> setBusinessLog(
             @Parameter(description = "模块名称") @RequestParam String module,
             @Parameter(description = "日志级别") @RequestParam String level) {
-        // 20261017-R2B(R2-051)：配置业务日志属管理操作，内联管理员守卫
+        // 配置业务日志属管理操作，内联管理员守卫
         assertLogManageAdmin();
         log.info("设置业务日志, module={}, level={}", module, level);
         return R.ok(workflowLogService.setBusinessLog(module, level));
@@ -180,14 +178,14 @@ public class WorkflowLogController {
     public R<Map<String, Object>> setPerformanceLog(
             @Parameter(description = "模块名称") @RequestParam String module,
             @Parameter(description = "日志级别") @RequestParam String level) {
-        // 20261017-R2B(R2-051)：配置性能日志属管理操作，内联管理员守卫
+        // 配置性能日志属管理操作，内联管理员守卫
         assertLogManageAdmin();
         log.info("设置性能日志, module={}, level={}", module, level);
         return R.ok(workflowLogService.setPerformanceLog(module, level));
     }
 
     /**
-     * 20261017-R2B(R2-051)：日志启停/配置管理，system:log:manage 未注册，内联管理员守卫。
+     * 051)：日志启停/配置管理，system:log:manage 未注册，内联管理员守卫。
      */
     private void assertLogManageAdmin() {
         if (!SecurityUtils.isAdmin()) {

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 流程模板。
- * 20261007-chenweihua：对应 fe_rsv_flow_template。
+ * 对应 fe_rsv_flow_template。
  * 步骤级超时/执行人配置的容器；服务（fe_rsv_service.flow_template_id）绑定后，
  * 状态机环节的编排改由模板步骤驱动，未绑定则回落九个 need_* 开关。
  */

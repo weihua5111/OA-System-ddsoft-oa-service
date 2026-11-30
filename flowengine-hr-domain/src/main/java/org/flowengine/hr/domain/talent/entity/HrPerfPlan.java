@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 绩效方案（表 hr_perf_plan，V20261117_11）。
- * 20261117-chenweihua：周期×部门范围×指标权重×等级强制分布；激活前权重合计须 100 由应用层
+ * 周期×部门范围×指标权重×等级强制分布；激活前权重合计须 100 由应用层
  * validateWeights 校验（PP2 草稿 90 校验靶）；等级比例需求定值 S10/A20/B40/C20/D10 合计 100，
  * 校准超限提示由应用层；状态机 draft/active/closed；审批预留对接 Flowable。
  *

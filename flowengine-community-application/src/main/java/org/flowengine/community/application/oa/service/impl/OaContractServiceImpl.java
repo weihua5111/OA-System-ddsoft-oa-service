@@ -15,8 +15,6 @@ import java.util.Map;
  * OA合同服务实现
  * <p>通过 ContractRepository 防腐接口访问数据，移除对 Infrastructure Mapper/PO 的直接依赖。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

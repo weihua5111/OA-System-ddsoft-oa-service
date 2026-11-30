@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20261003-chenweihua：物理表元信息解析（字段白名单的唯一来源）
+ * 物理表元信息解析（字段白名单的唯一来源）
  * <p>
  * 数据执行器拼 SQL 时只能信任 fe_frm_field_meta 里登记过的列名，所以这里把
  * "formKey + version → 物理表 + 字段列表"收敛成一处，避免每个调用点各查一遍、

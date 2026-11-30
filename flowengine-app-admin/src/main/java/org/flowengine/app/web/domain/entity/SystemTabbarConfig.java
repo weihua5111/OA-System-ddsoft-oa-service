@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 系统标签栏配置实体
  *
- * @author 陈伟华
  */
 @Data
 @TableName("system_tabbar_config")

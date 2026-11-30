@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 服务开始 / 结束入参。
- * 20261007-chenweihua：P3-15。action 取 start / finish 两个值，
+ * 15。action 取 start / finish 两个值，
  * 而不是拆成两个接口——两者字段完全相同，拆开只会让前端多写一份表单与校验。
  *
  * @param orderId    订单主键

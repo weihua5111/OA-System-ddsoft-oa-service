@@ -55,7 +55,7 @@ import java.util.List;
 /**
  * 专项商机族应用服务实现（契约 05 卷 §5.2 / 附录 A.100.9，真源 demo/opportunity.ts）。
  *
- * <p>20261116-chenweihua：只注入 Repository 端口（00 卷分层铁律）。六资源一个族服务
+ * <p>：只注入 Repository 端口（00 卷分层铁律）。六资源一个族服务
  * （Fulfillment/Settlement 先例）：opportunity/lead/jointSolution 为 owner 档自有归属列，
  * milestone/winReview 归属借父商机、ecoCert 归属借父伙伴主档。
  * 业务规则逐条复刻 demo：阶段推进链、关闭必填复盘、线索转化回写、方案分成校验

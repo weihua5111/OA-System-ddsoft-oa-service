@@ -33,7 +33,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /**
  * 权限安全配置
  *
- * @author 陈伟华
  */
 
 @Slf4j
@@ -44,7 +43,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class SecurityConfig implements WebMvcConfigurer {
 
     private final SecurityProperties securityProperties;
-    /** 20261022-用户级统一空闲时钟：鉴权通过后校验并续签（见 UserPresenceService） */
+    /** 鉴权通过后校验并续签（见 UserPresenceService） */
     private final UserPresenceService userPresenceService;
     @Value("${sse.path:/sse}")
     private String ssePath;
@@ -63,7 +62,7 @@ public class SecurityConfig implements WebMvcConfigurer {
     private boolean enforceClientId;
 
     /**
-     * 20261013-chenweihua：自定义登录入口的动态免登录白名单（可选 Bean）。
+     * 自定义登录入口的动态免登录白名单（可选 Bean）。
      *
      * <p>由按需引入的特性模块提供（如 Studio 把预览页配成登录页时，放行预览页要拉的
      * 只读接口）。common 层不假设任何实现存在：没有实现时字段为 null，
@@ -103,7 +102,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                         HttpServletRequest request = ServletUtils.getRequest();
                         HttpServletResponse response = ServletUtils.getResponse();
                         response.setContentType(SaTokenConsts.CONTENT_TYPE_APPLICATION_JSON);
-                        // 20261013-chenweihua：未登录时先问「自定义登录入口」动态白名单。
+                        // 未登录时先问「自定义登录入口」动态白名单。
                         // 管理员把登录风格配成「全自定义」并指向某个站内页面（典型：Studio 预览页）
                         // 时，该页面要拉的只读接口对匿名用户必须可达，否则用户被送到一个 401 白屏页。
                         // 已登录请求不走这一问（isLogin 为真直接跳过），行为与原来完全一致。
@@ -142,7 +141,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                             }
                         }
 
-                        // 20261022-chenweihua-用户级统一空闲时钟：框架的 active-timeout 按 token
+                        // 框架的 active-timeout 按 token
                         // 各算各的，桌面/webview/浏览器各持一张 token，任一端的活跃操作不能续签
                         // 另一端的空闲窗口，用户「一直在用却被判过期」。这里在鉴权通过后改由后台
                         // 统一计算：同一账号所有设备共享一条活跃时间线，窗口由
@@ -156,7 +155,7 @@ public class SecurityConfig implements WebMvcConfigurer {
             // 排除不需要拦截的路径
             .excludePathPatterns(securityProperties.getExcludes())
             .excludePathPatterns(ssePath)
-            // 20261121-chenweihua：显式置 0，让登录校验先于设备准入（order=1）执行，
+            // 显式置 0，让登录校验先于设备准入（order=1）执行，
             // 未登录请求得到 401 而不是设备验签 403，前端静默续期链路才不会被打断。
             .order(0);
     }

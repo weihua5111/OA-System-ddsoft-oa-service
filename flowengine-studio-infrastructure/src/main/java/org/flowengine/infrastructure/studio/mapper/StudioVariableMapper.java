@@ -7,9 +7,7 @@ import org.flowengine.studio.domain.model.entity.StudioVariable;
 /**
  * Studio 变量 Mapper
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 @Mapper
 public interface StudioVariableMapper extends BaseMapper<StudioVariable> {

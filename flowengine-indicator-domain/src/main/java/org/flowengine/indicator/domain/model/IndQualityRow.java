@@ -7,7 +7,6 @@ import lombok.Data;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 质量矩阵行（契约 QualityRow）。cells 是「四性→灯色」映射（green/yellow/red/gray）。
  */
 @Data

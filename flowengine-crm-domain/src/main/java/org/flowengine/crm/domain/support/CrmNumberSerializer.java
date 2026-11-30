@@ -8,7 +8,7 @@ import tools.jackson.databind.ValueSerializer;
 /**
  * CRM 数值序列化器：把金额 / 计数按 <b>JSON number</b> 输出。
  *
- * 20261026-chenweihua（契约附录 A.4）：
+ * A.4）：
  * <p>项目全局 Jackson 配置（{@code flowengine-common-json} 的 {@code JacksonConfig}）会把
  * 所有 {@code Number} 统一序列化成<b>字符串</b>，那是存量模块的历史口径。
  * 但 CRM 契约要求金额 / 计数是 JSON number —— 前端表格要按金额排序，

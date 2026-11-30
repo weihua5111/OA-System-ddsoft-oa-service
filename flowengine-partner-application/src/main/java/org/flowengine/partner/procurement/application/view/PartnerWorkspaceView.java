@@ -8,10 +8,8 @@ import java.util.List;
 
 /**
  * 生态伙伴工作台投影（契约 06 卷 §6.6，附录 A PartnerWorkspaceView）。
- * 20261117-chenweihua：报备/联合营销/分润/工单/培训摘要 + 本人待办；明细跳转伙伴域既有页面。
+ * 报备/联合营销/分润/工单/培训摘要 + 本人待办；明细跳转伙伴域既有页面。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

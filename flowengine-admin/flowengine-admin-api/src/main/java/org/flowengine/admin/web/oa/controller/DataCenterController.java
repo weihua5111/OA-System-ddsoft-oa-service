@@ -19,8 +19,6 @@ import java.util.List;
  * 数据中心REST API
  * 提供统计卡片汇总、趋势图、分类占比等数据接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("feDataCenterController")

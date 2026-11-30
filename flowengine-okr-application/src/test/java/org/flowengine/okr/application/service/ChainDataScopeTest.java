@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * M12 链路视图的数据权限接线测试。
  *
- * <p>20261010-chenweihua：本类针对一个<b>极易被误判为「已加权限」</b>的场景。
+ * <p>：本类针对一个<b>极易被误判为「已加权限」</b>的场景。
  * {@code ChainController} 上早就写着 {@code @SaCheckPermission("okr:goal:list")}，
  * 看上去守卫齐全——但功能权限回答的是「你能否使用这个接口」，
  * 数据权限回答的是「你能看谁的数据」。两者是正交的两根轴，缺一根就等于没拦：
@@ -139,7 +139,7 @@ class ChainDataScopeTest {
     // ------------------------------------------------------------------
 
     /**
-     * 20261010-chenweihua：自成一体的夹具，刻意不复用 OkrChainApplicationServiceTest 的桩。
+     * 自成一体的夹具，刻意不复用 OkrChainApplicationServiceTest 的桩。
      * 复用会把「别人关心什么过滤条件」一并继承；权限用例一旦继承到放宽的桩，
      * 会静默变成假绿——而假绿的权限测试比没有权限测试更危险。
      */

@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 客户类型。
- * 20261026-chenweihua：code 与前端契约 §3.1 一一对应，中文 label 放在后端只为报错提示更贴近业务，
+ * code 与前端契约 §3.1 一一对应，中文 label 放在后端只为报错提示更贴近业务，
  * 列表页展示用的 label 由前端维护。
  */
 public enum CustomerTypeEnum {

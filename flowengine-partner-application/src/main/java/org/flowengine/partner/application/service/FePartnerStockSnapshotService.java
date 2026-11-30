@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 库存快照应用服务（契约 04 卷通用资源 stockSnapshot / 附录 A.53，owner 档）。
- * 20261116-chenweihua：value 为库存价值（万元）；列表与单条操作均做 scope 收敛。
+ * value 为库存价值（万元）；列表与单条操作均做 scope 收敛。
  */
 public interface FePartnerStockSnapshotService {
 

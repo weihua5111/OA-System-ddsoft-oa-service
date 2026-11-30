@@ -3,8 +3,6 @@ package org.flowengine.domain.model.permission.value;
 /**
  * 菜单类型值对象
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 public enum MenuType {
 

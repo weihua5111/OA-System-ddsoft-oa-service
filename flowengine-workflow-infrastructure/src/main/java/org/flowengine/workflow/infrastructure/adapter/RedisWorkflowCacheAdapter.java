@@ -20,8 +20,6 @@ import java.util.function.Supplier;
  * <p>注意：应使用 flowengine-common-redis 中的 {@link RedisUtils}（提供 Spring Bean 支持），
  * 而非 ruoyi-common-redis 中的工具类。
  *
- * @author 陈伟华
- * @since 2026-04-12 阶段二十七
  */
 @Component
 public class RedisWorkflowCacheAdapter implements WorkflowCachePort {

@@ -3,7 +3,7 @@ package org.flowengine.form.application.formdata;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 表单数据的行级过滤条件（值对象）
+ * 表单数据的行级过滤条件（值对象）
  *
  * <p>与 OKR 域的 {@code OkrDataScopeFilter} 同构但<b>刻意不复用</b>：
  * 跨模块依赖会把两个业务的权限口径绑在一起，改一边就可能悄悄改掉另一边。
@@ -18,7 +18,6 @@ import java.util.List;
  * @param deptIds   可见部门 ID 列表（ALL / SELF 档位下无意义）
  * @param userId    当前登录用户 ID（仅 SELF 档位使用）
  * @param userName  当前登录用户名（SELF 档位按 starter 过滤时使用）
- * @author chenweihua
  */
 public record FormDataScopeFilter(FormDataScopeEnum scope, List<String> deptIds,
                                   Long userId, String userName) {

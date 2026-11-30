@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：伙伴黑名单/灰名单应用服务契约口径测试（契约 01 卷资源 blacklist，owner 档子资源）。
+ * 伙伴黑名单/灰名单应用服务契约口径测试（契约 01 卷资源 blacklist，owner 档子资源）。
  * 钉住：列入副作用（主档 blacklisted + 流水原因码 blacklist，灰名单同口径——契约优先于 demo）、
  * 同伙伴 active 查重中文文案、解禁副作用（主档 blacklisted→frozen 而非 qualified）、
  * 仅 active 可解禁、通用 update 不碰 status、version 纪律、固定文案逐字。

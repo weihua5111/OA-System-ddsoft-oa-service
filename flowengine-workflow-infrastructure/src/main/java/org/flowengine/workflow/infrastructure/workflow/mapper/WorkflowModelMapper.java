@@ -42,11 +42,11 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     WorkflowModelPO selectByModelKeyIncludeDeleted(@Param("modelKey") String modelKey);
 
     /**
-     * 20260801-bug-fix：批量按 modelKey 集合查询 fe_wf_model（包括软删）。
+     * fix：批量按 modelKey 集合查询 fe_wf_model（包括软删）。
      * 用于避免在循环里 selectByModelKeyIncludeDeleted 触发 N+1。
      * 注意：同一个 modelKey 可能有多行（历史版本），这里返回所有匹配行。
      *
-     * <p>20260804-改进：ORDER BY 让 latest_version=TRUE 行排在最前，
+     * <p>：ORDER BY 让 latest_version=TRUE 行排在最前，
      *          调用方用 HashMap.put(modelKey, model) 时优先保留最新版本（避免拿到历史行的旧 category_id）。
      */
     @Select("<script>" +
@@ -89,7 +89,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
 
     /**
      * 根据模型Key查询最新版本。
-     * <p>20260730-FIX：必须用 latest_version=TRUE 作为主过滤条件，
+     * <p>：必须用 latest_version=TRUE 作为主过滤条件，
      * 而非仅靠 ORDER BY version DESC——因为部署失败时可能遗留 latest_version=FALSE 的残同行，
      * 这种行 version 可能最大，但绝不是"最新版本"。
      */
@@ -109,7 +109,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
      * 查询指定 model_key 的最大 proc_version（仅已部署行；草稿行 proc_version=NULL 不参与）。
      * 直接取 MAX，不依赖 latest_version 标志，不依赖 ORDER BY，最可靠。
      * <p>
-     * 20260730-best practice：草稿与部署分离后，本查询只关心已部署版本。
+     * practice：草稿与部署分离后，本查询只关心已部署版本。
      * 配合 V20260730 的 partial unique index（uk_model_key_deployed_proc_version），
      * 部署时的版本号竞争通过 INSERT ON CONFLICT 原子抢号解决，不再需要 FOR UPDATE。
      */
@@ -119,7 +119,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     Integer selectMaxProcVersionByModelKey(@Param("modelKey") String modelKey);
 
     /**
-     * 20260730-best practice：原子抢号插入新部署版本行。
+     * practice：原子抢号插入新部署版本行。
      * <p>
      * 用 PG 特有的 INSERT ... ON CONFLICT ... DO NOTHING：
      *   - model_key + proc_version 的 partial unique index（仅对 is_draft=FALSE 生效）
@@ -129,7 +129,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
      * 调用方循环：影响 0 行就重读 MAX +1 再 INSERT，最多重试 N 次。
      * 无需 @Transactional、无需 PG 行锁，跨实例、跨数据源都安全。
      * <p>
-     * 20261103-chenweihua-bug-fix【不要加回 RETURNING id】：
+     * bug-fix【不要加回 RETURNING id】：
      * 本方法原先写成 "INSERT ... DO NOTHING RETURNING id" 且返回 Long，注释里假定
      * MyBatis 会把 RETURNING 的那一列作为方法返回值。实际不会：
      *   - @Insert 属于 SqlCommandType.INSERT，MyBatis 走 Executor.update()，
@@ -173,7 +173,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     int insertNewVersionIfAbsent(@Param("po") WorkflowModelPO po);
 
     /**
-     * 20260730-best practice：BPMN XML 乐观锁写入。
+     * practice：BPMN XML 乐观锁写入。
      * <p>
      * SQL：UPDATE WHERE id=? AND rev=? AND del_flag=0 → SET bpmn_xml=?, rev=rev+1, ...
      * 影响行 = 1 表示成功；= 0 表示 rev 不匹配（被别人改过）或记录不存在 → 抛 409。
@@ -255,7 +255,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     /**
      * 更新模型外部使用状态
      *
-     * 20261102-修正：external_use 列是 integer（db/baseline/schema-baseline-20261018.sql:13389），
+     * external_use 列是 integer（db/baseline/schema-baseline-20261018.sql:13389），
      * 而调用方传的是 "0"/"1" 字符串；pgjdbc 默认把 setString 的参数按 varchar 下发，
      * PG 又没有 varchar → integer 的隐式转换，直写 external_use = #{externalUse} 会报
      * "operator does not exist: integer = character varying"，所以这里显式 CAST。
@@ -386,7 +386,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     int clearBpmnXmlHash(@Param("id") Long id);
 
     /**
-     * 20260729-版本化部署：按 proc_definition_db_id 精确查询 1 行 fe_wf_model。
+     * 按 proc_definition_db_id 精确查询 1 行 fe_wf_model。
      * 由 deploy() 写入，deploy 时同步设值。
      * <p>
      * 关键场景：每个 fe_wf_model 行在 deploy() 中保存了 proc_definition_db_id = act_re_procdef.id_。
@@ -398,7 +398,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     WorkflowModelPO selectByProcDefinitionDbId(@Param("procDefinitionDbId") Long procDefinitionDbId);
 
     /**
-     * 20260729-版本化部署：默认方法封装"按 proc_def_id 反查 → 找不到就按 modelKey 取最新"的兜底链。
+     * 默认方法封装"按 proc_def_id 反查 → 找不到就按 modelKey 取最新"的兜底链。
      * <p>
      * 兜底分支处理历史数据（deploy 没写过 proc_definition_db_id）。
      */
@@ -431,7 +431,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
     /**
      * v3.0：原子插入新版本并返回 id。
      * 用 PG 的 INSERT ... RETURNING id；触发器保证 proc_version 唯一（PG 主键序列）。
-     * <p>20261103-chenweihua-todo：这里的"返回 id"其实拿不到 —— MyBatis 对 @Insert 只返回
+     * <p>：这里的"返回 id"其实拿不到 —— MyBatis 对 @Insert 只返回
      * JDBC update count（带 RETURNING 的语句在 PgJDBC 下恒为 -1），语义与
      * {@link #insertNewVersionIfAbsent} 修掉的坑完全相同。当前唯一的调用方
      * {@code ProcessPublisher} 没有任何在线入口（v3 控制器已下线），改它只能靠猜，

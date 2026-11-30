@@ -13,7 +13,6 @@ import java.math.BigDecimal;
  * 二者皆可（supplierId 优先）。status/deductions/paymentSuspended/处理留痕为系统维护字段，
  * 不接受客户端入参。修改仅允许「待匹配」发票的基础信息（见服务实现）。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerInvoiceCmd implements Serializable {

@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 预览保鲜指纹（响应体几百字节）。
- * 20261028-chenweihua：预览页本地缓存（IndexedDB）的保鲜判定 ——
+ * 预览页本地缓存（IndexedDB）的保鲜判定 ——
  * 前端拿 fingerprint 与自己缓存里存的值比对，一致则直接渲染本地 bundle，
  * 不一致才重新拉取完整 preview-bundle。
  *
@@ -15,7 +15,6 @@ import lombok.Data;
  * <p>字段全部输出为字符串：19 位雪花 ID 与 MD5 都不允许经过
  * JavaScript Number（精度丢失），项目里 write-numbers-as-strings 同样口径。</p>
  *
- * @author chenweihua
  */
 @Data
 public class StudioPreviewFingerprint {

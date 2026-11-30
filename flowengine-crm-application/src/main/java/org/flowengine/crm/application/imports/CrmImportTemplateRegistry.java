@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 导入模板注册表（BP-06）。
  *
- * <p>20261102-chenweihua：每个支持的模块提供一个 {@link CrmImportTemplate} 实现，
+ * <p>：每个支持的模块提供一个 {@link CrmImportTemplate} 实现，
  * 这里把它们收集起来 —— 应用层只认「按模块键取模板」这一件事，
  * 不关心具体有几种模块；前端问「客户模板的表头是什么」也走同一条路。
  *

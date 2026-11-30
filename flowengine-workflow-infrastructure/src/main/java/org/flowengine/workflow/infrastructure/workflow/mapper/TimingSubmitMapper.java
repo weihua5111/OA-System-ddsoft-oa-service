@@ -33,7 +33,7 @@ public interface TimingSubmitMapper extends BaseMapper<TimingSubmitPO> {
                                               @Param("limit") int limit);
 
     /**
-     * 20261015-chenweihua：CAS 抢占，把 pending 原子地推进到 executing。
+     * CAS 抢占，把 pending 原子地推进到 executing。
      * <p>为什么必须条件更新而不是「先 select 判断状态、再 updateById」：
      * 调度器每分钟扫描一次且为多实例部署，两台节点可能同时读到同一条 pending 记录，
      * 先判断后更新在并发下两边都会通过状态检查并各自执行一遍，
@@ -50,7 +50,7 @@ public interface TimingSubmitMapper extends BaseMapper<TimingSubmitPO> {
     int casPendingToExecuting(@Param("id") String id, @Param("now") LocalDateTime now);
 
     /**
-     * 20261018-chenweihua（N3-14）：CAS 把 executing 原子地置为 failed。
+     * 14）：CAS 把 executing 原子地置为 failed。
      * <p>原实现先 selectById、再 setStatus("failed")、updateById 整行覆盖：
      * 异常抛出与标记之间，记录可能已被重试改回 pending，或被其他节点推进为 completed，
      * 整行覆盖会把这些新状态抹掉。条件更新只在仍是 executing 时命中 1 行；

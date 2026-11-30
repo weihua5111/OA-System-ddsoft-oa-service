@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 最近使用应用仓储实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Repository
@@ -59,7 +58,7 @@ public class AppRecentlyUsedRepositoryImpl implements AppRecentlyUsedRepository 
 
     @Override
     public void recordClick(String userId, String appId, String source) {
-        // 20261118-chenweihua：id 只在首次插入时用到，冲突分支走 click_nums+1，
+        // id 只在首次插入时用到，冲突分支走 click_nums+1，
         // 由数据库 ON CONFLICT 原子完成，不做「先查再插/改」避免并发丢计数
         appRecentlyUsedMapper.upsertClick(java.util.UUID.randomUUID().toString(),
                 userId, appId, source == null ? "" : source);

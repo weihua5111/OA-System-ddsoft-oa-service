@@ -22,8 +22,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 2. 用户ID快速存在性判断
  * 3. 群组ID快速存在性判断
  *
- * @author 陈伟华
- * @note 2026-04-06-布隆过滤器统计与监控服务
+ * 2026-04-06-布隆过滤器统计与监控服务
  */
 @Service
 public class ImBloomFilterService {

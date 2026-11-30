@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 面试记录列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：scores JSON 整块列与 comment/location/时刻列不作过滤。
+ * scores JSON 整块列与 comment/location/时刻列不作过滤。
  */
 @Data
 @Accessors(chain = true)

@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 个人设置 - 样式配置实体（用户统一的肤/新建流程样式/工作应用样式/菜单折叠样式）
  * 参照若依 CSSSetting 实现
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

@@ -38,11 +38,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 供应商工作台契约口径测试（契约 06 卷 §6.6，P8 身份隔离）。
- * 20261117-chenweihua：钉住按 supplierId 服务端过滤（A 查 B 返回空）、channel 转文案、保证金经报名关联、
+ * 钉住按 supplierId 服务端过滤（A 查 B 返回空）、channel 转文案、保证金经报名关联、
  * 品类准入 + 黑名单判定 eligible 与文案、预算只给 budgetHint、待办委托派生支撑。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

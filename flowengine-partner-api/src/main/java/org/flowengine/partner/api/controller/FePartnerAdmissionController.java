@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 伙伴准入申请接口（契约 01 卷资源 admission，owner 档子资源）。
- * 20261115-chenweihua：list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
+ * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
  * 审核动作 POST /review 用专用权限 partner:admission:review（迁移 11 menu 12023）。
  */
 @Slf4j

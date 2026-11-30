@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 渠道订单仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：金额合计在 Java 侧 reduce（零裸 SQL 纪律），订单量级下可接受。
+ * 金额合计在 Java 侧 reduce（零裸 SQL 纪律），订单量级下可接受。
  */
 @RequiredArgsConstructor
 @Repository

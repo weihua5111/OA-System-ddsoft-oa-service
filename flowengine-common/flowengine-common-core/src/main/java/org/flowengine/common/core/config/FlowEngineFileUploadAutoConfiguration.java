@@ -13,7 +13,6 @@ import jakarta.annotation.PostConstruct;
  *
  * <p>在应用启动时初始化文件上传工具类的配置
  *
- * @author 陈伟华
  */
 @Slf4j
 @Configuration

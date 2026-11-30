@@ -15,8 +15,6 @@ import java.util.concurrent.ThreadPoolExecutor;
  * <p>
  * 为 @Async 注解提供独立的线程池，避免阻塞主业务线程。
  *
- * @author FlowEngine
- * @date 2026-08-07
  */
 @Slf4j
 @Configuration

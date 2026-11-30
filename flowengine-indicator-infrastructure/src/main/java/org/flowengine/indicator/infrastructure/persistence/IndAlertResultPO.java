@@ -9,7 +9,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 告警结果持久化对象（ind_alert_result）。
  */
 @Data

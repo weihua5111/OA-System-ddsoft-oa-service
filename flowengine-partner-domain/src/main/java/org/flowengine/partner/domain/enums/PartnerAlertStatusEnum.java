@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 监控告警状态（契约 05 卷 §5.7 专项族 audit，字典 alert_status）。
- * 20261116-chenweihua：真源 demo/audit.ts AlertStatus / alertStatusLabel。
+ * 真源 demo/audit.ts AlertStatus / alertStatusLabel。
  * open 待处理 → acknowledged 已认领 → resolved 已解除（open/acknowledged 均可直接解除）。
  */
 @Getter

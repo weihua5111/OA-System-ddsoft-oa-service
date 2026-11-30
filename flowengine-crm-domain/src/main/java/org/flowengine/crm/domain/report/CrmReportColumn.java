@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 通用报表的一列定义。
  *
- * <p>20261030-chenweihua：列的 key 与 title 必须与前端定义表
+ * <p>：列的 key 与 title 必须与前端定义表
  * （{@code src/views/crms/stat/report/registry.ts}）逐字一致 ——
  * 前端表格是按 key 取值渲染的，对不上就是整列空白。
  */

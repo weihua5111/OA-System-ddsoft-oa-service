@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 /**
- * 20260405-嵌入预览服务
  * 方案二：嵌入预览模式
  * 提供iframe嵌入、弹窗预览、全屏预览等功能
  */

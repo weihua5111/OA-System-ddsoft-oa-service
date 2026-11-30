@@ -11,7 +11,6 @@ import org.flowengine.indicator.domain.repository.IndOpsRepository;
 import org.springframework.stereotype.Component;
 
 /**
- * 20261115-chenweihua
  * 写操作审计留痕（任务书 §7.4：21 个写端点全部写 ind_ops_log）。
  * 在写服务的事务内调用：审计失败随事务回滚，不允许「写成功但没留痕」。
  * 操作人/部门取认证上下文（LoginHelper），IP 取请求上下文，不读前端自证头（§7.3）。

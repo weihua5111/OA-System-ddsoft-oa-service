@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * IM设置 - 聊天监控配置（设置页 8.4）
  * <p>对应前端 im-config.vue 的 monitoringSet 配置项，前端通过 /admin/imMsgMonitoringSetting/* 读写。</p>
  *
- * @author WorkBuddy
  */
 @Data
 @Accessors(chain = true)

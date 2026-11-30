@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAttachmentP
 /**
  * 任务附件 Mapper。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskAttachmentMapper extends BaseMapper<CollabTaskAttachmentPO> {

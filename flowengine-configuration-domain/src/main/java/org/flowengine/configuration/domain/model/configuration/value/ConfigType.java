@@ -4,7 +4,6 @@ package org.flowengine.configuration.domain.model.configuration.value;
  * 配置类型枚举值对象
  * 定义配置项的数据类型
  *
- * @author 陈伟华 Team
  */
 public enum ConfigType {
 

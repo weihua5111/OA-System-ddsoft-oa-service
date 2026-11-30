@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 抄送任务VO - Application层使用
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(name = "CcTaskVO", description = "抄送任务VO")
 public record CcTaskVO(

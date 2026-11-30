@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerPosMonthlyPO;
 
 /**
  * FePartnerPosMonthly 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：month 为 yyyy-MM 字符串，两侧同形直传，无日期边界转换。
+ * month 为 yyyy-MM 字符串，两侧同形直传，无日期边界转换。
  */
 public final class FePartnerPosMonthlyConverter {
 

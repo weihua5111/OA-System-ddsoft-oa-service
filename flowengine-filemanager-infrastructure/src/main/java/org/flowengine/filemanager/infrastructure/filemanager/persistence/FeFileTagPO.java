@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua：P2-08 文件标签字典 PO。
+ * 08 文件标签字典 PO。
  */
 @Data
 @TableName("fe_file_tag")

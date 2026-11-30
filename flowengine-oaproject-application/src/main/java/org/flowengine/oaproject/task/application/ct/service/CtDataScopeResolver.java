@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 20261116-chenweihua：数据范围解析器（ct 重构 T0-05）
+ * 数据范围解析器（ct 重构 T0-05）
  *
  * <p>接宿主正式角色数据权限（sys_role.data_scope 经 LoginUser.roles 携带）：
  * 1=全部 / 2=自定义部门 / 3=本部门 / 4=本部门及以下 / 5=仅本人；多角色取最宽。

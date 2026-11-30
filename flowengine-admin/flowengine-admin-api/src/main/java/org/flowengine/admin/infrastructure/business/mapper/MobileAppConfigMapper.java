@@ -9,7 +9,6 @@ import org.flowengine.admin.domain.model.business.entity.MobileAppConfig;
 /**
  * 移动端整体配置 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface MobileAppConfigMapper extends BaseMapper<MobileAppConfig> {

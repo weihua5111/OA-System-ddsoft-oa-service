@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 业务配置仓储实现（Infrastructure 层）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Repository
 @RequiredArgsConstructor

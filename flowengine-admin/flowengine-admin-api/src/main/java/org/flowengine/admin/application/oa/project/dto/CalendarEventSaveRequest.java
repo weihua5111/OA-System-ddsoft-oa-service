@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261106-chenweihua-个人日历保存请求
+ * 个人日历保存请求
  *
  * <p>创建与编辑共用：编辑时 id 由路径传入，请求体不重复携带。
  * 时间统一使用本地时间字符串（yyyy-MM-dd HH:mm:ss），不引入时区换算。</p>

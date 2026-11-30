@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 任务关联应用服务测试（方案 §4 M9，最易出错的一块）。
  *
- * <p>20261010-chenweihua：本测试重点守住 M9 的两条红线：
+ * <p>：本测试重点守住 M9 的两条红线：
  * ① 关联绝不改变 KR 的 currentValue / progress（否则退化成「任务完成即 KR 达成」）；
  * ② 重复关联必须被挡住（唯一索引在库层，应用层也要给出可读错误）。
  */
@@ -47,7 +47,7 @@ class TaskLinkApplicationServiceTest {
         linkRepo = new StubLinkRepository();
         krRepo = new StubKeyResultRepository();
         taskGateway = new StubTaskGateway();
-        // 20261010-chenweihua：本类测关联语义与红线（任务完成率不得回流 KR），
+        // 本类测关联语义与红线（任务完成率不得回流 KR），
         // 数据权限不参与，故传空目标仓库 + ALL 档位；权限接线由 TaskLinkDataScopeTest 覆盖。
         // 末位是目标服务：KR 可见性统一走「目标六档可读 ⇒ KR 可读」，本类是 ALL 档位，不参与命题
         service = new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,

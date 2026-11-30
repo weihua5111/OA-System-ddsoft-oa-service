@@ -1,7 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.dto.office;
 
 /**
- * 20260405-OnlyOffice 回调请求 DTO
+ * 回调请求 DTO
  */
 public class OfficeCallbackDTO {
 

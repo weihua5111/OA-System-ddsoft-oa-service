@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 录用 Offer 应用服务接口（资源 offer）。
- * 20261117-chenweihua：create 置 draft，postId 由职位关联需求推导（防客户端臆造）；
+ * create 置 draft，postId 由职位关联需求推导（防客户端臆造）；
  * 薪资非负有效数字、有效期不得晚于入职日（offer.vue resolveOffer 口径）；
  * 通用 update/remove 仅 draft 可改/可删；送审/发出/接受/拒绝/过期动作与 accepted 入职双投影、
  * 过期门均归 T5 OfferEffectService 专用端点；通用 CRUD 无副作用不写 changeLog（B1/B2 裁决红线）。

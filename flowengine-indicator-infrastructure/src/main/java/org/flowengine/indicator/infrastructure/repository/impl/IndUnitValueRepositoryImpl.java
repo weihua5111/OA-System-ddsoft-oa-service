@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 单位口径聚合仓储实现。
  */
 @RequiredArgsConstructor

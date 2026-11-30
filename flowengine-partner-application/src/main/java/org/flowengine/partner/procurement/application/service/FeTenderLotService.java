@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 标段应用服务（契约 06 卷 §6.5.1 读/摘要 + §6.5.2 开标/定标 + §6.5.3 主档 CRUD）。
- * 20261117-chenweihua：开标后预建空评标记录（供抽取）；定标须已有评标报告。
+ * 开标后预建空评标记录（供抽取）；定标须已有评标报告。
  */
 public interface FeTenderLotService {
 

@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 薪资沿革应用服务实现（只增不改不删）。
- * 20261117-chenweihua：薪资敏感字段，展示侧掩码由 Controller/权限层负责（B0-T5）；
+ * 薪资敏感字段，展示侧掩码由 Controller/权限层负责（B0-T5）；
  * 仓储端口无 update/delete，本服务只建 create+page+按员工列表。
  */
 @Service("hrSalaryHistoryApplicationService")

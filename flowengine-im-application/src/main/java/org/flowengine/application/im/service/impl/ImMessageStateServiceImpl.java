@@ -36,8 +36,6 @@ import static org.flowengine.application.im.service.ImMessageStateService.Messag
  * 提供同步和异步的状态记录方法
  * 使用DTO转换器解决DDD分层架构依赖问题
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Slf4j
 @Service
@@ -124,7 +122,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
                                  String deviceId, Long userId, String instanceId) {
         // 异步记录状态，不阻塞主流程。
         //
-        // 20261017-审计澄清：审计报告曾把本方法记为「@Async 自调用失效」的缺陷，这是误判。
+        // 审计报告曾把本方法记为「@Async 自调用失效」的缺陷，这是误判。
         // 方向本来就正确 —— @Async 标注在 public 方法上、由外部调用方经 Spring 代理触发，
         // 方法内部调 recordState 是「异步方法里做同步事」，不是自调用失效。
         //

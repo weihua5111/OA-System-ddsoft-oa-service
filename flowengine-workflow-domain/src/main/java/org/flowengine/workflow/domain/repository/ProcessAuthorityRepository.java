@@ -9,8 +9,6 @@ import java.util.Map;
  * 流程权限仓储接口（DDD 端口）
  * 封装 fe_wf_process_authority 表查询操作
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 public interface ProcessAuthorityRepository {
 

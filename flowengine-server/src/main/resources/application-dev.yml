@@ -1,15 +1,15 @@
 --- # 开发环境配置
-# 20261020-chenweihua-配置瘦身：本文件只保留「与通用段 application.yml 取值不同」或
+# 本文件只保留「与通用段 application.yml 取值不同」或
 # 「通用段根本没有」的项。此前重复抄写的 sa-token.jwt-secret-key、redis 密码/超时、
 # kkFileView 十余个与通用段完全同值的键都已删除 —— profile 覆盖是「属性级」的，
 # 同值项删掉后生效值不变（仍由 application.yml 提供），精简不带来任何行为变化。
 # 需要本地差异化时，在这里显式加键覆盖即可。
 spring:
-  # 优雅停机超时时间（20261115-与 prod 同构，环境变量可调；dev 默认 15s，prod 默认 30s）
+  # 优雅停机超时时间（ prod 同构，环境变量可调；dev 默认 15s，prod 默认 30s）
   lifecycle:
     timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:15s}
 
---- # 接口文档暴露面（20261115-与 prod 同构：同一环境变量，默认值按环境区分）
+--- # 接口文档暴露面（ prod 同构：同一环境变量，默认值按环境区分）
 # dev 默认开启方便本地联调；prod 默认关闭（fail-closed）。两边配置项与环境变量名一致。
 springdoc:
   api-docs:
@@ -18,7 +18,7 @@ knife4j:
   production: ${KNIFE4J_PRODUCTION:false}
 
 --- # Sa-Token JWT 密钥（dev 专属降级，审计 E1）
-# 20261113-chenweihua：common-satoken.yml 的公开默认密钥已删除（开源后任何人可伪造 JWT）。
+# common-satoken.yml 的公开默认密钥已删除（开源后任何人可伪造 JWT）。
 # 本降级只在 dev profile 生效（生产 Docker 固定 SPRING_PROFILES_ACTIVE=prod，不读本文件），
 # 生产必须设 SA_TOKEN_JWT_SECRET_KEY，否则 SaTokenConfig fail-fast 拒启动。
 # 沿用原 dev 默认值，保证本地存量会话/refresh token 不因密钥变更失效。
@@ -27,7 +27,7 @@ sa-token:
   jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
 
 --- # 数据库管理模块（F6.4 密钥外置）
-# 20261013-chenweihua：本地开发显式降级到内置密钥，否则整个 /database/** 不可用。
+# 本地开发显式降级到内置密钥，否则整个 /database/** 不可用。
 #
 # 症状与根因：application-database.yml 里 allow-default-key 恒为 false（生产要求），
 # 而本机没有注入 DB_PASSWORD_KEY ⇒ DatabasePasswordEncryptor 构造器抛异常。
@@ -40,7 +40,7 @@ sa-token:
 # 写法沿用本文件既有的 ${ENV:dev默认值} 惯例（同 sa-token.jwt-secret-key）。
 database:
   encrypt:
-    # 20261115-与 prod 同口径同默认值（环境变量可调）。
+    #  prod 同口径同默认值（环境变量可调）。
     allow-default-key: ${DB_ALLOW_DEFAULT_KEY:true}
 
 --- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
@@ -50,7 +50,7 @@ database:
 # 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
 # 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值
 #
-# 20261109-补充：Spring Boot Admin client 默认关闭（以下配置全部注释）
+# Spring Boot Admin client 默认关闭（以下配置全部注释）
 #   - 演示站 / 生产环境不需要监控，开启后会向 Admin Server 注册并暴露内部状态
 #   - 如需本地排查问题，手动取消注释并启动 flowengine-monitor-admin 模块即可
 #   - 生产环境绝对不要开启，除非你确定 Admin Server 只在内网访问且用了强密码
@@ -73,7 +73,7 @@ database:
 # 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
 # 使用方式：设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值
 snail-job:
-  # 20261025-chenweihua-Docker 部署：容器里连不到调度中心时用 SNAIL_JOB_ENABLED=false 关掉，
+  #  部署：容器里连不到调度中心时用 SNAIL_JOB_ENABLED=false 关掉，
   # 否则客户端会持续重连刷日志；本机没起 SnailJob 服务时也是同一个现象。
   enabled: ${SNAIL_JOB_ENABLED:true}
   # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
@@ -81,9 +81,9 @@ snail-job:
   # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql sj_group_config 表
   token: ${SNAIL_JOB_TOKEN:SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT}
   server:
-    # 20261025-chenweihua-Docker 部署：容器内的 localhost 指向容器自己，
+    #  部署：容器内的 localhost 指向容器自己，
     #   连不到本机的 SnailJob 调度中心，地址改为可被环境变量覆盖。
-    # 20261114-配置对齐：与 prod 同口径——SNAIL_JOB_SERVER_* 优先，旧名 SNAIL_JOB_HOST /
+    # 与 prod 同口径——SNAIL_JOB_SERVER_* 优先，旧名 SNAIL_JOB_HOST /
     #   SNAIL_JOB_HTTP_URL 兜底兼容；port 也放开环境变量（原来 dev 写死、prod 可覆盖，不对齐）。
     host: ${SNAIL_JOB_SERVER_HOST:${SNAIL_JOB_HOST:127.0.0.1}}
     port: ${SNAIL_JOB_PORT:17888}
@@ -125,12 +125,12 @@ spring:
         master:
           type: ${spring.datasource.type}
           driverClassName: org.postgresql.Driver
-          # 20261019-安全加固（SEC-22-02）：去掉 MySQL 语义参数（useUnicode / characterEncoding /
+          # 去掉 MySQL 语义参数（useUnicode / characterEncoding /
           # useSSL / autoReconnect 均属 MySQL Connector/J，pgjdbc 不识别），改用 pgjdbc 真正认的
           # sslmode。本地库默认不开 TLS，故显式写 disable —— 这与原 useSSL=false 的意图一致，
           # 只是原参数是惰性的、从未真正生效。生产环境请见 application-prod.yml 的同名说明。
           url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=disable}
-          # 20261114-配置对齐：username 也放开环境变量（原写死 postgres，prod 可注入，不对齐）
+          # username 也放开环境变量（原写死 postgres，prod 可注入，不对齐）
           username: ${SPRING_DATASOURCE_USERNAME:postgres}
           password: ${SPRING_DATASOURCE_PASSWORD:1258zaq}
 #        # 从库数据源
@@ -160,12 +160,12 @@ spring:
 #          username: SA
 #          password: root
       hikari:
-        # 20260329-优化：高并发场景连接池配置提升
-        # 20261110-chenweihua：单位提醒——本段所有 *Timeout、maxLifetime、keepaliveTime 的单位都是毫秒
+        # 高并发场景连接池配置提升
+        # 单位提醒——本段所有 *Timeout、maxLifetime、keepaliveTime 的单位都是毫秒
         # （HikariCP 原生口径，dynamic-datasource 只是逐属性反射转写），不是秒。
         # prod 里曾按秒写过（connectionTimeout: 30、idleTimeout: 600），结果是 30 低于 HikariCP 的 250ms
         # 下限被直接丢弃、600 被 validate() 重置成默认值，配置空转却看起来「已优化」。改这里别踩同一个坑。
-        # 20261114-配置对齐：全部改为「环境变量优先、默认值不变」，与 prod 用同一套
+        # 全部改为「环境变量优先、默认值不变」，与 prod 用同一套
         # DATASOURCE_* 变量名；dev 默认值维持本机原调优值，不设变量时行为零变化。
         # 最大连接池数量（根据CPU核数*2计算，建议值20-50）
         maxPoolSize: ${DATASOURCE_MAX_POOL_SIZE:100}
@@ -183,7 +183,7 @@ spring:
         keepaliveTime: ${DATASOURCE_KEEPALIVE_TIME:30000}
         # 连接泄漏检测阈值（60秒）
         leak-detection-threshold: ${DATASOURCE_LEAK_DETECTION_THRESHOLD:60000}
-        # 连接测试查询（20261115-与 prod 统一为 HikariCP 规范字段名 connectionTestQuery；
+        # 连接测试查询（ prod 统一为 HikariCP 规范字段名 connectionTestQuery；
         # 原 connection-test-query 不是 dynamic-datasource 反射绑定的字段名，实际未生效）
         connectionTestQuery: SELECT 1
 
@@ -192,30 +192,29 @@ spring:
   # Spring Boot 4 使用 data 层级
   data:
     redis:
-      # 20261020-chenweihua-配置瘦身：password / timeout 与通用段完全同值，已删，由 application.yml 提供。
-      # 20261025-chenweihua-Docker 部署：host 改为可被 SPRING_REDIS_HOST 覆盖。
+      # password / timeout 与通用段完全同值，已删，由 application.yml 提供。
+      #  部署：host 改为可被 SPRING_REDIS_HOST 覆盖。
       # 【为什么这一项必须放开】容器里 localhost 指向容器自己，连不到 Redis 容器；
       #   打包部署时必须用 SPRING_REDIS_HOST=oa-redis 指向 Docker 网络里的服务名。
       #   port / database 继续保留字面值：容器部署用的端口与库号与本机一致，不存在漂移。
       # 默认值与本文件一致，所以不设环境变量时两种写法生效值相同。
       host: ${SPRING_REDIS_HOST:localhost}
-      # 20261114-配置对齐：port 放开环境变量（与通用段/prod 同口径）
+      # port 放开环境变量（与通用段/prod 同口径）
       port: ${SPRING_REDIS_PORT:6379}
-      # 20261025-chenweihua-改为可被环境变量覆盖：
       #   【为什么需要】Docker 部署的 oa-service 与本机 IDEA 的开发实例会连同一个 Redis。
       #   共用同一个库号会互相顶掉登录态（同一账号在两边登录，后登录的会把先登录的踢下线），
       #   编辑锁也会互相抢。给两边分配不同库号即可互不干扰（Redis 默认 16 个库，够用）。
       #   【实测】Redisson 客户端也跟着 spring.data.redis.database 走，
       #   所以改这一项 = Spring Data 与 Redisson 一起隔离，不用改第二处。
       database: ${SPRING_REDIS_DATABASE:2}
-      # 20261115-与 prod 同构：显式声明密码项（prod 为 fail-closed 无默认值，dev 保留本地默认）。
+      #  prod 同构：显式声明密码项（prod 为 fail-closed 无默认值，dev 保留本地默认）。
       password: ${SPRING_REDIS_PASSWORD:1258zaq}
       ssl:
         enabled: false
       # Spring Boot 4 连接池配置
       lettuce:
         pool:
-          # 20261115-与 prod 同名同口径（REDIS_LETTUCE_*），默认值不变。
+          #  prod 同名同口径（REDIS_LETTUCE_*），默认值不变。
           min-idle: ${REDIS_LETTUCE_MIN_IDLE:5}
           max-idle: ${REDIS_LETTUCE_MAX_IDLE:10}
           max-active: ${REDIS_LETTUCE_MAX_ACTIVE:20}
@@ -231,7 +230,7 @@ flowengine:
   redis:
     # 开发机常与 IDE / 前端构建抢 CPU，JVM 停顿易让心跳定时器误判超时，命令超时放宽到 15s
     # （生产默认 10000 以便快速失败，见 application-prod.yml）
-    # 20261114-配置对齐：四项均放开环境变量（REDIS_CLIENT_*），与 prod 同名同口径；
+    # 四项均放开环境变量（REDIS_CLIENT_*），与 prod 同名同口径；
     # 两环境默认值保留各自原值，不设变量时行为零变化。
     timeout: ${REDIS_CLIENT_TIMEOUT:15000}
     connect-timeout: ${REDIS_CLIENT_CONNECT_TIMEOUT:10000}
@@ -241,7 +240,7 @@ flowengine:
     ping-connection-interval: ${REDIS_CLIENT_PING_CONNECTION_INTERVAL:60000}
 
 --- # mail 邮件发送
-# 20261114-配置对齐：与 prod 同构——开关与服务器参数均放开环境变量，默认值不变。
+# 与 prod 同构——开关与服务器参数均放开环境变量，默认值不变。
 mail:
   enabled: ${MAIL_ENABLED:false}
   host: ${MAIL_HOST:smtp.163.com}
@@ -281,7 +280,7 @@ sms:
     config1:
       # 框架定义的厂商名称标识，标定此配置是哪个厂商，详细请看厂商标识介绍部分
       supplier: alibaba
-      # 20261114-配置对齐：凭据放开环境变量（SMS_ALI_*），与 prod 同名；默认仍是占位值
+      # 凭据放开环境变量（SMS_ALI_*），与 prod 同名；默认仍是占位值
       # 有些称为accessKey有些称之为apiKey，也有称为sdkKey或者appId。
       access-key-id: ${SMS_ALI_ACCESS_KEY_ID:您的accessKey}
       # 称为accessSecret有些称之为apiSecret
@@ -300,7 +299,7 @@ sms:
 --- # 三方授权
 justauth:
   # 前端外网访问地址
-  # 20261025-chenweihua-Docker 部署：容器内 localhost 指向容器自己，
+  #  部署：容器内 localhost 指向容器自己，
   #   打包部署时用 JUSTAUTH_ADDRESS 指向前端真实访问地址。
   address: ${JUSTAUTH_ADDRESS:http://localhost:80}
   type:
@@ -314,7 +313,7 @@ justauth:
       redirect-uri: ${justauth.address}/social-callback?source=maxkey
     topiam:
       # topiam 服务器地址
-      # 20261025-chenweihua-Docker 部署：容器内 127.0.0.1 指向容器自己，
+      #  部署：容器内 127.0.0.1 指向容器自己，
       #   打包部署时用 TOPIAM_SERVER_URL 指向真实可达地址。
       server-url: ${TOPIAM_SERVER_URL:http://127.0.0.1:1898/api/v1/authorize/y0q**********spq*********8ol}
       client-id: 449c4*******937**********759
@@ -331,7 +330,7 @@ justauth:
       client-secret: 1f7d08********5b7********29e
       redirect-uri: ${justauth.address}/social-callback?source=weibo
     gitee:
-      # 20261018-chenweihua-安全整改：此前 client-id / client-secret 为真值入库，
+      # 此前 client-id / client-secret 为真值入库，
       # 且是本段唯一未做掩码的「真实第三方应用」凭据。改为环境变量驱动 + 掩码默认值：
       # 有 GITEE_CLIENT_ID / GITEE_CLIENT_SECRET 时用环境变量，没有时用下方默认值，
       # 应用照常启动（默认值与本段其余三方登录同为掩码占位，该 provider 无法完成 OAuth 授权）。
@@ -393,7 +392,7 @@ justauth:
 --- # kkFileView文件预览配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
-# 20261020-chenweihua-配置瘦身：enabled / server-url / cache-enabled / cache-dir /
+# enabled / server-url / cache-enabled / cache-dir /
 # cache-expire-days / convert.* / load-control.* / preview.max-file-size /
 # supported-formats 与通用段 application.yml 完全同值，已从本文件删除（生效值不变）。
 # 这里只保留真正随环境变化的 auto-start。
@@ -402,7 +401,7 @@ kkfileview:
   # true: 主项目启动时自动启动kkFileView，关闭时自动关闭
   # false: kkFileView需要手动启动
   auto-start: false
-  # 20261115-与 prod 同构：显式声明缓存目录与预览上限（取值沿用通用段默认，行为不变）。
+  #  prod 同构：显式声明缓存目录与预览上限（取值沿用通用段默认，行为不变）。
   # prod 缓存目录为 /opt/flowengine/kkfileview、预览上限 100MB；dev 用通用段默认。
   cache-dir: ${KKFILEVIEW_CACHE_DIR:/tmp/flowengine/kkfileview}
   preview:
@@ -412,7 +411,7 @@ kkfileview:
 # 通用段 application.yml 里是空的（fail-closed，不放行任何来源），
 # 本地开发的跨域端口在这里单独放开，避免生产环境跟着带上 localhost。
 #
-# 20261006-chenweihua-修登录 403 Invalid CORS request：
+#  403 Invalid CORS request：
 # 症状是 dev server 跑在 9528 时登录报 403，而同机器跑在 9527 的另一个实例正常。
 # 根因是 vite.config.mts 早期没开 strictPort，端口被占用就静默递增；
 # 浏览器 Origin 带的是真实端口，白名单只有 9527 时该实例所有请求都被判非法跨域。
@@ -426,7 +425,7 @@ kkfileview:
 #   -d '{"username":"x","password":"y"}'   → 期望 200，403 即表示本机端口未列入
 flowengine:
   cors:
-    # 20261019-chenweihua-白名单补字面量 null：oa-electron 桌面端打包态渲染层跑在
+    #  null：oa-electron 桌面端打包态渲染层跑在
     # file:// 下，浏览器对跨域 XHR 一律送 Origin: null（无法枚举进白名单的具体域名），
     # 且 20261019 起 Electron 侧 webSecurity 已恢复 true，CORS 真实生效——不补这项
     # 桌面端所有请求（含登录）都被判非法跨域 403，表现为「登录后后端服务不可用」。
@@ -435,13 +434,13 @@ flowengine:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530,http://localhost:3000,http://127.0.0.1:3000,http://localhost:8083,null}
   im:
     webtransport:
-      # 20261006-chenweihua-与 cors 同理按环境分置。WebTransport 握手由独立端口
+      #  cors 同理按环境分置。WebTransport 握手由独立端口
       # （4433）承载，但它同样校验 Origin，且此处配的是浏览器 dev server 的来源，
       # 不是 WebTransport 自己的端口 —— 漏了 9527/9528 会被判非法跨域。
       allowed-origins: ${IM_WEBTRANSPORT_ALLOWED_ORIGINS:https://localhost:443,https://127.0.0.1:443,http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530}
 
 --- # OnlyOffice JWT 密钥（dev 直跑默认值与本地 Document Server 对齐）
-# 20261114-chenweihua：本文件只在 dev profile 生效（默认 SPRING_PROFILES_ACTIVE=dev）。
+# 本文件只在 dev profile 生效（默认 SPRING_PROFILES_ACTIVE=dev）。
 #
 # 【为什么必须有这一段】
 #   本地直跑（IDEA Run Configuration）不走 docker compose，compose 的 env_file 对它无效，
@@ -461,14 +460,14 @@ flowengine:
 #   3) 重启后端 + 重建 DS 容器（DS 必须 --force-recreate 才会按新 env 重写 local.json）
 #   启动日志会打印密钥指纹（sha256 前 8 位），两端指纹对得上才说明真的配对了。
 flowengine:
-  # 20261115-与 prod 同构：显式声明预览令牌项（prod fail-closed 无默认值，dev 保留本地默认）。
+  #  prod 同构：显式声明预览令牌项（prod fail-closed 无默认值，dev 保留本地默认）。
   preview:
     token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
   onlyoffice:
     jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:FlowEngine-OA-OnlyOffice-JWT-2026}}
   file:
     cover:
-      # 20261114-chenweihua：文档封面要用 LibreOffice 把 Office 文档真实渲染成 PDF 再取第一页。
+      # 文档封面要用 LibreOffice 把 Office 文档真实渲染成 PDF 再取第一页。
       # 转换服务跑在 oa-docker 的 libreoffice-converter 容器里，只绑 127.0.0.1:8090，
       # 宿主机直连即可；容器化部署（prod profile）不读本文件，由 compose 注入服务名。
       #
@@ -480,7 +479,7 @@ flowengine:
       # 一次性开关：启动即补生成全部存量封面。
       # 存量已在 2026-11-14 补齐（85 个），这里保持 false；确需重跑时临时改 true 或注入同名环境变量。
       backfill-on-startup: ${FILE_COVER_BACKFILL_ON_STARTUP:false}
---- # 本地 dev：缩短冷启动窗口（20261117-chenweihua）
+--- # 本地 dev：缩短冷启动窗口（
 # 【为什么】每次重启后端要 86~328s，期间前端请求排队顶穿 10s，弹「后台未返回响应」。
 #   Flyway 每次启动都要对 254 条历史脚本做一遍解析 + checksum 校验，是纯等待型开销。
 #
@@ -490,14 +489,14 @@ flowengine:
 spring:
   flyway:
     validate-on-migrate: false
---- # 启动迁移开关（20261117-chenweihua）
+--- # 启动迁移开关（
 # 表单历史数据迁移挂在 ApplicationReadyEvent 上，启动即在后台写库，并与刚就绪的用户请求
 # 抢连接/CPU —— 是「启动完头两分钟慢」的一部分。本机数据早已迁完，dev 关掉；
 # prod 不配这一段，默认 true，行为不变。
 flowengine:
   form:
     migration-on-startup: false
---- # 本地 dev：Tomcat 访问日志（20261117-chenweihua）
+--- # 本地 dev：Tomcat 访问日志（
 # 【为什么】「前端 10s 超时」这类问题，请求被客户端放弃时业务日志里什么都留不下
 #   （SlowLog 只在请求结束时落库）。访问日志带 %D（处理耗时，微秒）+ %{X-Trace-Id}i，
 #   被放弃的请求也能对上号：能直接看到「哪条请求、耗时多少、是否 499/500」。

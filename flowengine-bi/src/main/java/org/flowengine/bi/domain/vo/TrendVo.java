@@ -9,8 +9,6 @@ import java.math.BigDecimal;
 /**
  * 趋势数据VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TrendVo implements Serializable {

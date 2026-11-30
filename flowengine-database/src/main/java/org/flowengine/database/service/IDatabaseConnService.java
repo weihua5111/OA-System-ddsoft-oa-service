@@ -14,7 +14,6 @@ import java.util.Map;
 /**
  * 数据库连接服务接口
  *
- * @author 陈伟华
  */
 public interface IDatabaseConnService extends IService<DatabaseConnection> {
 

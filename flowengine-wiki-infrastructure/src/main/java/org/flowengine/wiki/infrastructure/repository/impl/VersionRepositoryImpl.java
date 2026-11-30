@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 版本仓储实现。
- * 20261127-chenweihua：只追加不改写——版本快照是历史事实，任何 update 都是审计事故。
+ * 只追加不改写——版本快照是历史事实，任何 update 都是审计事故。
  */
 @RequiredArgsConstructor
 @Repository

@@ -15,8 +15,6 @@ import java.util.Map;
 /**
  * 信息系统配置 Service 实现
  *
- * @author flowengine
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

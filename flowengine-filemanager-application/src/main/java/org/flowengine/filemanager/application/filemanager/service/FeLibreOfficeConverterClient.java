@@ -15,7 +15,7 @@ import java.io.File;
 import java.nio.file.Files;
 
 /**
- * 20261114-chenweihua：LibreOffice 转换容器客户端。
+ * LibreOffice 转换容器客户端。
  *
  * <p>封面生成需要把 Office 文档渲染成真实排版，最靠谱的方式是 LibreOffice。
  * 生产上 LibreOffice 跑在独立容器（oa-docker 的 libreoffice-converter），只在 compose
@@ -24,8 +24,6 @@ import java.nio.file.Files;
  * <p>约定：{@code flowengine.file.cover.converter-url} 为空即视为未部署该容器，
  * 直接返回 null 让上层降级，不影响应用启动。</p>
  *
- * @author chenweihua
- * @since 2026-11-14
  */
 @Slf4j
 @Component

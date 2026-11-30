@@ -10,7 +10,6 @@ import org.springframework.beans.factory.ObjectProvider;
 /**
  * 字典翻译实现
  *
- * @author 陈伟华
  */
 @TranslationType(type = TransConstant.DICT_TYPE_TO_LABEL)
 public class DictTypeTranslationImpl implements TranslationInterface<String> {

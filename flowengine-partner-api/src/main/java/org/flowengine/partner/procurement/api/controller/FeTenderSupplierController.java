@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 投标供应商接口（契约 06 卷 §6.5.1 读 + §6.5.3 主档 CRUD）。
  *
- * <p>20261117-chenweihua：create 回新 id（R.ok("操作成功", id)）；删除逻辑删。
+ * <p>：create 回新 id（R.ok("操作成功", id)）；删除逻辑删。
  * 权限段 partner:procurement:supplier:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

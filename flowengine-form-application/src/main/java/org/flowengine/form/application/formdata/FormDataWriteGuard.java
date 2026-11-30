@@ -3,7 +3,7 @@ package org.flowengine.form.application.formdata;
 /**
  * 表单数据写入策略钩子（由流程模块实现）。
  *
- * <p>20261016-chenweihua：产品要求「流程结束后唯一能更新的是流程日志」。
+ * <p>：产品要求「流程结束后唯一能更新的是流程日志」。
  * 表单数据落 {@code fe_frm_*} 物理表，而该写入逻辑在 {@code flowengine-form-application} 模块，
  * 流程实例状态（{@code fe_wf_inst_info.status}）却归 workflow 模块管——
  * 两个模块<b>互不依赖</b>（form 不依赖 workflow，反向加依赖会形成分层倒置）。</p>

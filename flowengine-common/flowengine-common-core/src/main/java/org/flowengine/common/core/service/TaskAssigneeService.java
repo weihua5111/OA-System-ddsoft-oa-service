@@ -6,7 +6,6 @@ import org.flowengine.common.core.domain.model.TaskAssigneeBody;
 /**
  * 工作流设计器获取任务执行人
  *
- * @author 陈伟华
  */
 public interface TaskAssigneeService {
 

@@ -13,7 +13,6 @@ import org.springframework.context.annotation.Configuration;
  * Search模块 Redisson配置
  * 提供分布式锁和缓存支持
  *
- * @author 陈伟华
  */
 @Slf4j
 @Configuration

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 故障分类树 Mapper。
- * 20261007-chenweihua：祖先链用递归 CTE 一次查完，不在内存里展开整棵树。
+ * 祖先链用递归 CTE 一次查完，不在内存里展开整棵树。
  */
 @Mapper
 public interface FeRsvFaultCodeMapper extends BaseMapper<FeRsvFaultCodePO> {

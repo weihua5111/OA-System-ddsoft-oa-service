@@ -19,9 +19,8 @@ import java.util.concurrent.CompletableFuture;
 /**
  * IM消息队列服务 - 集成Redis Stream
  *
- * @author 陈伟华
- * @note 20260401-陈伟华-新增：Redis Stream消息队列集成
- * @note 20260807-添加 @ConditionalOnProperty，Redis < 5.0 时不注册（依赖 ImStreamProducerService 也基于 Stream）
+ * ：Redis Stream消息队列集成
+ *  @ConditionalOnProperty，Redis < 5.0 时不注册（依赖 ImStreamProducerService 也基于 Stream）
  */
 // 【2026-08-07】当前 Redis 服务端版本 3.2.10 不支持 Stream 命令，必须保持 stream-enabled=false。
 //   关闭后调用方（ImMessageDispatchServiceImpl、NotificationApplicationService 反射调用）需要容忍 bean 缺失。

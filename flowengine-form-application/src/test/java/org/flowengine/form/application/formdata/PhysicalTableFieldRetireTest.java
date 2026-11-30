@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261014-chenweihua: A8 —— 设计器删组件后「列不 DROP、lifecycle=RETIRED、历史值不丢」的真实库验证
+ * A8 —— 设计器删组件后「列不 DROP、lifecycle=RETIRED、历史值不丢」的真实库验证
  *
  * <p>开发时间：2026-10-14，作者：chenweihua</p>
  *

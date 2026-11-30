@@ -5,7 +5,7 @@ import java.util.Map;
 /**
  * 通知渠道开关配置仓储端口（读用户级通知设置）
  * <p>
- * 20261109-chenweihua：用户在「/svc/basic → 通知」里配置的三个渠道开关
+ * 用户在「/svc/basic → 通知」里配置的三个渠道开关
  * （IM通知 / 短信通知 / 内部消息）落库在 {@code system_user_config} 表，
  * {@code config_type='notification'}，{@code config_content} 是 JSON：
  * <pre>{"im":true,"sms":false,"msg":true}</pre>
@@ -14,7 +14,6 @@ import java.util.Map;
  * 关掉「IM 通知」或「内部消息」，站内信与 IM 推送照发不误。
  * 本端口把这份配置暴露给发送侧，让「关了就不通知」真正生效。
  *
- * @author chenweihua
  */
 public interface SysNoticeChannelRepository {
 

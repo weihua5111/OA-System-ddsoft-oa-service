@@ -11,10 +11,10 @@ import org.springframework.stereotype.Component;
 /**
  * 退款单导出取数。
  *
- * <p>20261026-chenweihua：走退款单仓储分页查询（零 XML、零裸 SQL），
+ * <p>：走退款单仓储分页查询（零 XML、零裸 SQL），
  * 筛选条件映射成 RefundQuery；导出的范围必须与退款单列表页看到的完全一致。
  *
- * <p>20261030-chenweihua（BP-11）：数据权限口径交给 {@link CrmFinanceSupport}，
+ * <p>：数据权限口径交给 {@link CrmFinanceSupport}，
  * 与列表页共用同一份实现。
  */
 @Component("crmRefundExportRowProvider")

@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 复盘仓储。
- * 20261010-chenweihua：领域层端口。
+ * 领域层端口。
  */
 public interface FeOkrReviewRepository {
 
@@ -23,7 +23,7 @@ public interface FeOkrReviewRepository {
     /**
      * 查学习库全部（is_shared='1' 且已提交），供应用层做维度检索。
      *
-     * <p>20261010-chenweihua：<b>为什么不在 SQL 里做 LIKE 过滤</b>——
+     * <p>：<b>为什么不在 SQL 里做 LIKE 过滤</b>——
      * 复盘的四个维度（做得好/不足/学到的/改进）都是大文本，检索要支持
      * 「在某个指定维度里找」这种复合条件。SQL 侧拼四个 OR LIKE 会让
      * SQL 片段随维度增减而改，且无法按相关度排序。

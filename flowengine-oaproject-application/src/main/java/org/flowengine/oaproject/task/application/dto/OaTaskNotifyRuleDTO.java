@@ -13,8 +13,6 @@ import java.time.LocalTime;
  * @param advanceDays 提前N天
  * @param mergeFlag   是否合并 1/0
  * @param enabled     是否启用 1/0
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskNotifyRuleDTO(
         Long ruleId,

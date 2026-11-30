@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
  * <p>
  * 处理监控会话的业务逻辑
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -55,7 +54,7 @@ public class ImMonitoringOperationDomainService {
         po.setTargetUserId(targetUserId);
         po.setStatus(STATUS_ACTIVE);
         po.setCreateTime(LocalDateTime.now());
-        // 20261017-chenweihua：本表不在 tenant.strict-tables 清单，无登录态时租户拦截器
+        // 本表不在 tenant.strict-tables 清单，无登录态时租户拦截器
         // 会放行不补列，不显式赋值就落进默认租户、随后按真实租户查不到自己刚写的记录。
         po.setTenantId(TenantHelper.getTenantIdOrDefault());
 

@@ -9,11 +9,11 @@ import java.time.LocalDate;
 
 /**
  * CRM 工单列表查询条件。
- * 20261026-chenweihua：查询条件放在领域层而不是 application 层，
+ * 查询条件放在领域层而不是 application 层，
  * 因为 infrastructure 的仓储实现要按同一份条件拼 LambdaQueryWrapper，
  * 放 application 就得让基础设施反向依赖应用层，依赖方向倒转。
  *
- * <p><b>口径字段的设计（20261106-chenweihua 修正）</b>：原型《10. 工单管理》的分类页签是
+ * <p><b>口径字段的设计（ 修正）</b>：原型《10. 工单管理》的分类页签是
  * 「全部工单 / 我发起的 / 我处理的 / 抄送给我的」，所以工单的归属<b>不是一个列</b>：
  * creator_id 是发起人、handler_id 是处理人，且 handler_id 允许为空（未分配）。
  * 此前只有一个 ownerId，且注释与实现各说一套（注释映射处理人、实现落到 handler_id 后又与

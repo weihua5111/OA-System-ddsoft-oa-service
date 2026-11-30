@@ -7,7 +7,6 @@ import org.flowengine.admin.domain.model.business.entity.ImHelperWelcome;
 /**
  * IM 开场白 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImHelperWelcomeMapper extends BaseMapper<ImHelperWelcome> {

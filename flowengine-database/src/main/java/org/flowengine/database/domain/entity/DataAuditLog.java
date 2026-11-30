@@ -11,7 +11,7 @@ import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 20261013-chenweihua: 数据编辑审计记录（F3.5）。
+ * 数据编辑审计记录（F3.5）。
  *
  * <h2>为什么必须记「改前值」</h2>
  * <p>只记改后值等于没审计 —— 数据被误改后无法追溯原始内容，
@@ -19,7 +19,6 @@ import java.util.Date;
  *
  * <p>对应物理表 {@code db_data_audit_log}（由本批次的迁移脚本创建）。</p>
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)
@@ -75,7 +74,7 @@ public class DataAuditLog implements Serializable {
     private Date createTime;
 
     /**
-     * 20261013-chenweihua: 构建成功审计记录。
+     * 构建成功审计记录。
      */
     public static DataAuditLog success(Long connectionId, String tableName, String operation,
                                        String pkValues, String beforeValue, String afterValue,
@@ -97,7 +96,7 @@ public class DataAuditLog implements Serializable {
     }
 
     /**
-     * 20261013-chenweihua: 构建失败审计记录。
+     * 构建失败审计记录。
      *
      * <p>失败也要落审计：批量回滚场景下「谁试图改了什么但没改成」
      * 恰恰是最需要留痕的信息。</p>

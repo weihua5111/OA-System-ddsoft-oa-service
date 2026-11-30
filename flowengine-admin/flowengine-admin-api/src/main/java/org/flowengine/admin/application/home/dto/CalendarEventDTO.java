@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 日历日程DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "日历日程DTO")

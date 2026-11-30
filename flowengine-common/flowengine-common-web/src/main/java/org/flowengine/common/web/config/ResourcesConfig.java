@@ -16,7 +16,6 @@ import java.util.Date;
 /**
  * 通用配置
  *
- * @author 陈伟华
  */
 @AutoConfiguration
 public class ResourcesConfig {
@@ -50,7 +49,7 @@ public class ResourcesConfig {
      * 需要放开真实域名时设置环境变量 CORS_ORIGINS 即可，例如：
      * CORS_ORIGINS=https://domain1.com,https://domain2.com
      * <p>
-     * 20260926-陈伟华-修复 9527 登录 403：
+     * 修复 9527 登录 403：
      * 原先环境变量缺失时固定回落 DEFAULT_ALLOWED_ORIGINS（仅 5173），既不读 application.yml，
      * 也与 flowengine-adapter 的 WebMvcConfig 配置源不一致，导致 CORS 白名单补充 9527 后仍不生效。
      * 现与环境变量未设置时回落到 application.yml 的 flowengine.cors.allowed-origins，

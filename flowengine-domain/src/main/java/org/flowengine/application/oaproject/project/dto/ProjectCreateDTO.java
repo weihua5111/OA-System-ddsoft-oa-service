@@ -7,7 +7,6 @@ import java.io.Serializable;
 /**
  * 项目创建DTO
  *
- * @author 陈伟华
  */
 @Data
 public class ProjectCreateDTO implements Serializable {

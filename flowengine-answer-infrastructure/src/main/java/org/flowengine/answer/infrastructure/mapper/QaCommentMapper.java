@@ -6,7 +6,7 @@ import org.flowengine.answer.infrastructure.persistence.QaCommentPO;
 
 /**
  * 问答评论 Mapper。
- * 20261126-chenweihua：纯 CRUD，无非平凡 SQL——条件查询全走 LambdaQueryWrapper，无 XML。
+ * 纯 CRUD，无非平凡 SQL——条件查询全走 LambdaQueryWrapper，无 XML。
  */
 @Mapper
 public interface QaCommentMapper extends BaseMapper<QaCommentPO> {

@@ -12,7 +12,6 @@ import java.util.Optional;
 /**
  * IM 消息仓储接口
  *
- * @author ChenWeihua
  */
 public interface MessageRepository {
 

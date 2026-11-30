@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
-// 20261018-chenweihua：原先导入的是 domain 层的同名类
+// 原先导入的是 domain 层的同名类
 // org.flowengine.workflow.domain.service.WorkflowBusinessException。两者不是同一个类型，
 // 全仓存在两个 @ExceptionHandler 各自认一个：
 //   · WorkflowExceptionHandler        匹配 application 层 → 真 HTTP 状态码（404/403/412…）

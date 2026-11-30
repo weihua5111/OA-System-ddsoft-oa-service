@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 /**
  * 联系人仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，不加 @TableLogic。
+ * 显式 del_flag 条件与显式逻辑删除，不加 @TableLogic。
  */
 @RequiredArgsConstructor
 @Repository
@@ -150,7 +150,7 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
 
     /**
      * 汇总批量更新的影响行数。
-     * 20261026-chenweihua：驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
+     * 驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
      * 直接求和会把一次成功的批量更新算成 0 行，调用方会误判为「没改到」。
      */
     private int sumAffected(List<BatchResult> results) {
@@ -178,7 +178,7 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
 
     /**
      * 统计同手机号联系人数。
-     * 20261026-chenweihua：只算 del_flag='0' 的记录 —— 已删除的联系人不占号码，
+     * 只算 del_flag='0' 的记录 —— 已删除的联系人不占号码，
      * 否则删掉重录会撞上自己留下的旧号。
      */
     @Override
@@ -196,7 +196,7 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
 
     /**
      * 按手机号查联系人（只查未删除）。
-     * 20261102-chenweihua（BP-06）：批量导入联系人时用它判重 ——
+     * 06）：批量导入联系人时用它判重 ——
      * 联系人的业务身份是手机号，同名不同人太常见，按姓名判重会错并。
      */
     @Override
@@ -215,7 +215,7 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
 
     /**
      * 统计同邮箱联系人数。
-     * 20261026-chenweihua：只算 del_flag='0' 的记录，理由与手机号统计一致。
+     * 只算 del_flag='0' 的记录，理由与手机号统计一致。
      */
     @Override
     public long countByEmail(String email, Long excludeId) {
@@ -232,7 +232,7 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
 
     /**
      * 统计同微信号联系人数。
-     * 20261026-chenweihua：只算 del_flag='0' 的记录，理由与手机号统计一致。
+     * 只算 del_flag='0' 的记录，理由与手机号统计一致。
      */
     @Override
     public long countByWechat(String wechat, Long excludeId) {
@@ -249,9 +249,9 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
 
     /**
      * 组装查询条件。
-     * 20261026-chenweihua：分页与列表两条路径复用同一份条件组装，口径不分叉。
+     * 分页与列表两条路径复用同一份条件组装，口径不分叉。
      *
-     * <p>20261101-chenweihua（BP-08）：补齐原型筛选栏的其余筛选项 ——
+     * <p>：补齐原型筛选栏的其余筛选项 ——
      * 角色 / 生日区间 / 最后联系区间 / 所属客户最后跟进区间。
      * 此前前端把这些参数发过来了，但 Query 里没有对应字段，Spring 绑定不上就静默忽略，
      * 表现是「点了筛选没反应」。

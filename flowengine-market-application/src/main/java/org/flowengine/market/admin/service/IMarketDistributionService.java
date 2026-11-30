@@ -7,8 +7,6 @@ import org.flowengine.market.admin.domain.entity.MarketDistribution;
 /**
  * 市场分配 Service接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface IMarketDistributionService {
 

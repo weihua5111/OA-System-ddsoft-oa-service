@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * 合同工单实体（前端 {@code WorkOrderItem}）
  *
- * <p>20261104-chenweihua 三个 {@code *Name} 与 {@code slaOverdue} 都是 {@code exist = false}
+ * <p> 三个 {@code *Name} 与 {@code slaOverdue} 都是 {@code exist = false}
  * 的派生字段，理由同 SysContractTask#commentCount：名称是码值的纯函数、超时是
  * expectTime + status 的纯函数，入库会造出第二个真相，且改码值时无人回填旧行。</p>
  */

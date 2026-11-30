@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 客户来源。
- * 20261026-chenweihua：来源是客户「怎么来的」的归因口径，契约 §3.1 已固定六个取值，
+ * 来源是客户「怎么来的」的归因口径，契约 §3.1 已固定六个取值，
  * 新增来源会让来源统计的分母口径变化，故按白名单校验而不是自由文本。
  */
 public enum CustomerSourceEnum {

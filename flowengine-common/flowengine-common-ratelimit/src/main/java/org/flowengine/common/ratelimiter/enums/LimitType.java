@@ -3,7 +3,6 @@ package org.flowengine.common.ratelimiter.enums;
 /**
  * 限流类型
  *
- * @author 陈伟华
  */
 
 public enum LimitType {

@@ -24,8 +24,6 @@ import java.util.List;
  * - 用户可以给自己的常用流程/表单加书签
  * - 查询、添加、删除书签
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

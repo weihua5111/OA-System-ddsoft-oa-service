@@ -32,8 +32,6 @@ import java.util.Objects;
  * 动作：notify / set_field（优先级/风险级）/ assign / create_subtask。
  * 每次执行落日志（成功/失败+原因），失败不中断主流程。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {

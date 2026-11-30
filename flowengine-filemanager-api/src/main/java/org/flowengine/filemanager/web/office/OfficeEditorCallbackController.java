@@ -32,7 +32,7 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260405-Office 编辑器回调控制器
+ * 编辑器回调控制器
  * 处理 OnlyOffice Document Server 的回调请求
  */
 @Slf4j
@@ -44,20 +44,20 @@ public class OfficeEditorCallbackController {
     private final OnlyOfficeService onlyOfficeService;
     private final OnlyOfficeUtil onlyOfficeUtil;
     /**
-     * 20261026-chenweihua-改：文件<b>主表</b>仓储（fe_file_manager）。
+     * 改：文件<b>主表</b>仓储（fe_file_manager）。
      * 原先注入的是 {@code FileRecordRepository}（操作日志表 fe_file_record），
      * 用文件 id 去查它必然查不到 ⇒ 版本号从未 +1。详见 {@link #updateFileVersion}。
      */
     private final FileManagerRepository fileManagerRepository;
-    /** 20261005-chenweihua：文件存储端口，统一落盘/删除入口 */
+    /** 文件存储端口，统一落盘/删除入口 */
     private final FileStorage fileStorage;
-    /** 20261115-chenweihua：P0-02 覆盖保存前归档旧内容，误保存可回滚 */
+    /** P0-02 覆盖保存前归档旧内容，误保存可回滚 */
     private final org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService fileManagerEnhancedService;
-    /** 20261018-chenweihua-安全加固（M-11）：回调回源下载的字节上限 */
+    /** 回调回源下载的字节上限 */
     private final int maxDownloadSize;
 
     /**
-     * 20261026-chenweihua：回调侧写 {@code fe_file_manager.update_by} 时的兜底操作人标识。
+     * 回调侧写 {@code fe_file_manager.update_by} 时的兜底操作人标识。
      * DS 回调是服务器到服务器请求，正常情况下能从 Redis 取到真实编辑者；
      * 取不到时写这个明确的系统标识，而不是留空（留空会让「最后修改人」变成空白）。
      */
@@ -79,10 +79,9 @@ public class OfficeEditorCallbackController {
     }
 
     /**
-     * 20260405-回调处理(POST方式)
-     * 20260907-chenweihua-安全加固：修复CODE-H5，删除重复的callback方法，保留现代的callbackPost方法
+     * 安全加固：修复CODE-H5，删除重复的callback方法，保留现代的callbackPost方法
      *
-     * <p><b>20261025-chenweihua-补 {@code @SaIgnore}</b>：这是 OnlyOffice Document Server
+     * <p><b> {@code @SaIgnore}</b>：这是 OnlyOffice Document Server
      * 打过来的<b>服务器到服务器</b>回调，DS 不带 OA 的浏览器登录态。
      * 而 {@code security.excludes} 按 F-01 安全整改已不再整段排除业务前缀，
      * 全局 Sa-Token 拦截器会把这条回调挡在门外 ⇒ DS 收到框架级 401，
@@ -108,17 +107,16 @@ public class OfficeEditorCallbackController {
 
         Map<String, Object> result = new HashMap<>();
 
-        // 20261017-chenweihua-安全加固（N-02，审计报告 P0）：补 OnlyOffice JWT 校验。
+        // P0）：补 OnlyOffice JWT 校验。
         // 根因：OnlyOfficeConfigBuilder#buildConfiguration 在 isTokenEnabled() 为真时
         // 已经用同一份 jwtSecret 给 DS 下发了 config.token（出站签名），但入站回调
         // 从未被调用到 —— 当时 verifyToken 确实是零调用点。于是任何登录用户都能
         // 伪造 status=2 + 任意 url 的回调，让服务端回源下载并落盘（SSRF → 任意文件写）。
         //
-        // 20261018-chenweihua-订正注释（本段此前仍写着「全项目零调用点」，而调用就在下方
         // 若干行，是过时描述，会让后续维护者误判该守卫仍然失效而重复加固）：
         // 现状是 verifyToken 有且仅有下面这一处调用点，由 require-callback-token 决定是否强制。
         //
-        // 20261018-改为由 require-callback-token 控制是否强制：
+        // require-callback-token 控制是否强制：
         // 原写法「isTokenEnabled() 为真就校验」隐含假设「本端有密钥 ⇒ DS 一定会回传 token」，
         // 但那只在 DS 侧也开了 token 时成立。DS 没开时回调体里没有 token 字段，
         // 一旦强制校验会把所有保存回调拒掉，表现为「文档编辑后存不进去」。
@@ -143,7 +141,7 @@ public class OfficeEditorCallbackController {
                 return result;
             }
         } else {
-            // 20261025-chenweihua：@SaIgnore 之后自己把关，强度与改造前持平。
+            // @SaIgnore 之后自己把关，强度与改造前持平。
             // 【为什么不能直接放行】改造前这条回调必须带 OA 登录态（Sa-Token 拦截器拦的），
             //   匿名调用者是进不来的。@SaIgnore 把拦截器摘掉后若不补这道闸，
             //   匿名者就能伪造 status=2 + url 触发回源下载落盘（SSRF → 任意文件写），
@@ -175,7 +173,7 @@ public class OfficeEditorCallbackController {
         }
 
         try {
-            // 20261026-chenweihua-补：把 status 一起打出来。
+            // 把 status 一起打出来。
             // 【为什么要打】DS 的回调有 1/2/4/6 四种状态，而这四种在下面走的是完全不同的分支
             //   （1=编辑中、2=可保存（会话结束）、4=关闭无改动、6=强制保存（会话继续））。
             //   之前这行只打 key 与 fileId，于是「回调进来了但什么都没发生 / 保存失败」这两种情况
@@ -249,7 +247,7 @@ public class OfficeEditorCallbackController {
     /**
      * 处理正在编辑状态
      *
-     * <p>20261025-chenweihua：不再续期独占编辑锁。</p>
+     * <p>：不再续期独占编辑锁。</p>
      *
      * <p>独占编辑取消后（改为 DS 官方默认的协同编辑），服务端不再登记编辑锁，
      * 这里续期一个不存在的锁只是白白往 Redis 写一次。
@@ -265,7 +263,7 @@ public class OfficeEditorCallbackController {
     /**
      * 处理准备保存状态
      *
-     * <p>20261026-chenweihua-改：区分「保存完是否清会话映射」。
+     * <p>：区分「保存完是否清会话映射」。
      * {@code status=2} 表示文档保存完毕、会话就此结束 ⇒ 可以清掉映射；
      * {@code status=6} 是 DS 的<b>强制保存</b>，<b>会话还在继续</b>
      * （用户可能接着改，DS 还会再发下一次强制保存）⇒ 这时把映射删掉，
@@ -295,7 +293,7 @@ public class OfficeEditorCallbackController {
             return 1;
         }
 
-        // 20261115-chenweihua：P0-02 覆盖落盘前先归档旧内容（fe_file_version 历史快照）。
+        // P0-02 覆盖落盘前先归档旧内容（fe_file_version 历史快照）。
         // 归档失败必须拒绝本次保存（返回 1 由 DS 重试），否则旧内容被覆盖后永久丢失。
         try {
             Long archiveFileId = Long.parseLong(callbackData.getFileId());
@@ -313,7 +311,7 @@ public class OfficeEditorCallbackController {
             return 1;
         }
 
-        // 20261017-chenweihua-安全加固：原此处调用 executeCallbackMethod(callbackData)，
+        // 原此处调用 executeCallbackMethod(callbackData)，
         // 按请求参数反射执行任意类任意方法，已随该方法一并删除。
         // 保存后的处理固定走下面两步，不接受外部指定实现类。
 
@@ -339,7 +337,7 @@ public class OfficeEditorCallbackController {
     /**
      * 处理编辑并保存状态
      *
-     * <p>20261026-chenweihua-改：DS 的强制保存（status=6）会话并未结束，
+     * <p>：DS 的强制保存（status=6）会话并未结束，
      * 因此走 {@code handleReadyToSave(callbackData, false)} —— 落盘照做，会话映射不清。</p>
      */
     private int handleEditingAndSaved(OfficeCallbackDTO callbackData) throws Exception {
@@ -354,11 +352,11 @@ public class OfficeEditorCallbackController {
         InputStream inputStream = null;
 
         try {
-            // 20261018-chenweihua-安全加固（M-11）：downloadUrl 来自回调请求体，是不可信输入。
+            // downloadUrl 来自回调请求体，是不可信输入。
             // require-callback-token 默认为 false，此时任何登录用户都能伪造 status=2 +
             // 任意 url 让服务端回源下载并落盘。不校验主机就是把内网与云元数据一并敞开。
             //
-            // 20261026-chenweihua-改：resolveCallbackDownloadUrl 做两件事 ——
+            // resolveCallbackDownloadUrl 做两件事 ——
             //   ① 校验（主机/协议/锚点，api-url 没配时退回 SsrfGuard）；
             //   ② 归位（同源代理部署下，DS 回传的地址带的是前端站点主机 + 代理前缀，
             //      这里把 DS 缓存路径抠出来、主机换成已配置的 DS 地址）。
@@ -371,7 +369,7 @@ public class OfficeEditorCallbackController {
             connection.setConnectTimeout(30000);
             connection.setReadTimeout(30000);
             connection.setRequestMethod("GET");
-            // 20261018-chenweihua：HttpURLConnection 默认跟随重定向，
+            // HttpURLConnection 默认跟随重定向，
             // 一次指向 DS 主机的合法请求可以被 302 带到 127.0.0.1，绕开上面的主机校验
             connection.setInstanceFollowRedirects(false);
 
@@ -383,7 +381,7 @@ public class OfficeEditorCallbackController {
 
             inputStream = connection.getInputStream();
 
-            // 20261018-chenweihua-安全加固（M-11）：原先直接把响应流交给 fileStorage.write，
+            // 原先直接把响应流交给 fileStorage.write，
             // 没有字节上限。伪造一个指向大文件的 url 就能把磁盘写满。
             // 读到上限 +1 字节用于判定超限；超限直接放弃本次下载，不落半个文件。
             byte[] content = HttpBodyUtils.readLimitedBytes(inputStream, maxDownloadSize);
@@ -392,7 +390,7 @@ public class OfficeEditorCallbackController {
                 return false;
             }
 
-            // 20261005-chenweihua：落盘改走存储端口（自动创建父目录），下载流由本方法负责关闭
+            // 落盘改走存储端口（自动创建父目录），下载流由本方法负责关闭
             fileStorage.write(new ByteArrayInputStream(content), fileUrl);
 
             log.info("文件下载并保存成功: fileUrl={}, bytes={}", fileUrl, content.length);
@@ -410,7 +408,7 @@ public class OfficeEditorCallbackController {
     }
 
     /**
-     * 20261017-chenweihua-安全加固（N-02）：从回调请求中取出 Document Server 回传的 JWT。
+     * 安全加固（N-02）：从回调请求中取出 Document Server 回传的 JWT。
      * <p>OnlyOffice 的回调约定是把 token 放在 POST body 的 {@code token} 字段；
      * 部分部署/反向代理改用 {@code Authorization: Bearer xxx} 头，故两处都取，取到即用。
      *
@@ -432,7 +430,7 @@ public class OfficeEditorCallbackController {
     }
 
     /**
-     * 20261017-chenweihua-安全加固：原 executeCallbackMethod(反射执行 callbackMethod 参数指定的任意类任意方法) 已整体删除。
+     * 安全加固：原 executeCallbackMethod(反射执行 callbackMethod 参数指定的任意类任意方法) 已整体删除。
      *
      * <p>删除原因：callbackMethod 是裸 {@code @RequestParam}，未经任何白名单即流入
      * {@code Class.forName(className).newDeclaredConstructor().newInstance()} +
@@ -450,7 +448,7 @@ public class OfficeEditorCallbackController {
     /**
      * 更新文件版本号
      *
-     * <p><b>20261026-chenweihua-修：这里原先查的是错的那张表。</b></p>
+     * <p><b>：这里原先查的是错的那张表。</b></p>
      *
      * <p><b>原实现</b>：{@code fileRecordRepository.findById(fileId)} ⇒ 拿 {@code FileRecord}
      * 递增后 save。</p>
@@ -479,7 +477,7 @@ public class OfficeEditorCallbackController {
             Long id = Long.parseLong(fileId);
             Optional<FileLibrary> fileOpt = fileManagerRepository.findById(id);
             if (fileOpt.isEmpty()) {
-                // 20261026-chenweihua：文件不存在（可能已被删除）时不要静默跳过，
+                // 文件不存在（可能已被删除）时不要静默跳过，
                 // 记一条 warn —— 「保存成功但版本号没动」是最难查的一类问题。
                 log.warn("文件版本更新跳过: 文件不存在, fileId={}", fileId);
                 return;
@@ -511,7 +509,7 @@ public class OfficeEditorCallbackController {
             if (StrUtil.isNotBlank(callbackData.getKey())) {
                 onlyOfficeService.delFileUrl(callbackData.getKey());
                 onlyOfficeService.delTempFileUrl(callbackData.getKey());
-                // 20261026-chenweihua：会话结束，编辑者记录一并清理
+                // 会话结束，编辑者记录一并清理
                 onlyOfficeService.delFileEditorUser(callbackData.getKey());
             }
 
@@ -525,7 +523,7 @@ public class OfficeEditorCallbackController {
             if (callbackData.getTempFileType() != null && callbackData.getTempFileType() == 1) {
                 Object tempUrl = onlyOfficeService.getTempFileUrl(callbackData.getKey());
                 if (tempUrl != null) {
-                    // 20261005-chenweihua：删除改走存储端口（文件不存在视为成功）
+                    // 删除改走存储端口（文件不存在视为成功）
                     fileStorage.delete(tempUrl.toString());
                     log.info("临时文件已删除: {}", tempUrl);
                 }

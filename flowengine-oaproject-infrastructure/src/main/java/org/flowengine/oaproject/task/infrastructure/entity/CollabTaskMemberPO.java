@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 任务协作者/成员持久化实体（collab_task_member）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_member")

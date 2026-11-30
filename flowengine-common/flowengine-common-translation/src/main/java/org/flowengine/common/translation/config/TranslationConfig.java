@@ -21,7 +21,6 @@ import java.util.Map;
 /**
  * 翻译模块配置类
  *
- * @author 陈伟华
  */
 @Slf4j
 @AutoConfiguration

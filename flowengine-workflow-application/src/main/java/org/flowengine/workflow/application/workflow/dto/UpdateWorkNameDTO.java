@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
 /**
  * 更新工作名称DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

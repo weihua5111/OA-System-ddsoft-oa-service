@@ -8,7 +8,6 @@ import java.util.Objects;
  * <p>
  * Represents a user's membership in a custom list.
  *
- * @author 陈伟华
  */
 public class ImCustomListUser {
 

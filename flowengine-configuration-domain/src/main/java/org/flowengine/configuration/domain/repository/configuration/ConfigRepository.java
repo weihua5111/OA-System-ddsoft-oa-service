@@ -10,7 +10,6 @@ import java.util.Optional;
  * 配置仓储接口
  * 定义系统配置的持久化操作
  *
- * @author 陈伟华 Team
  */
 public interface ConfigRepository {
 

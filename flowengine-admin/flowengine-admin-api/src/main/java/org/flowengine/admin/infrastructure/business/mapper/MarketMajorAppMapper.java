@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 市场专业应用 Mapper 接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface MarketMajorAppMapper extends BaseMapper<MarketMajorApp> {

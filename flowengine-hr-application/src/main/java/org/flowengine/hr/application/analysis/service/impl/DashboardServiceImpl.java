@@ -57,7 +57,7 @@ import java.util.function.BiFunction;
 
 /**
  * 驾驶舱聚合应用服务实现（B4-T1）。
- * 20261117-chenweihua：逐字承接前端 dashboard.vue 页面侧编排——基准日/月/季本地日历口径
+ * 逐字承接前端 dashboard.vue 页面侧编排——基准日/月/季本地日历口径
  * （L45-47）、近 6 个月轴（L49-56）、deptManager 本部门子树（AnalysisScope，L36-83）、
  * 漏斗链路归口（L106-130）、预警现算+已处理按 id 合并窗口定值 30 天（L133-143）、
  * 成本卡/成本图 SALARY_VIEW 掩码（L159-164/L278-283）。聚合取数经 AnalysisPages

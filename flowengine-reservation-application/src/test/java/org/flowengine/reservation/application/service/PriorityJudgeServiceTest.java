@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 优先级自动判定测试。
- * 20261007-chenweihua：本类的判定结果直接决定走哪档 SLA，
+ * 本类的判定结果直接决定走哪档 SLA，
  * 判错一档的后果是按宽松时限处理真实紧急事件，所以边界必须逐条钉住。
  */
 @Tag("dev")

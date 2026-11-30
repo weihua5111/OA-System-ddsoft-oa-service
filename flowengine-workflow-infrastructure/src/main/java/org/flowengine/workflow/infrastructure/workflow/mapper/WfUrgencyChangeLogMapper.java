@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 紧急程度变更日志Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface WfUrgencyChangeLogMapper extends BaseMapper<WfUrgencyChangeLogPO> {

@@ -61,7 +61,7 @@ public class HomeCarouselApplicationService {
         carousel.setCreateBy(operator);
         carousel.setCreateTime(LocalDateTime.now());
         carousel.setDelFlag(0);
-        // 20261013-A0-2 端口返回"insert 后含回填 id"的领域模型，id 在这里取
+        // 端口返回"insert 后含回填 id"的领域模型，id 在这里取
         return carouselRepository.insert(carousel).getId();
     }
 

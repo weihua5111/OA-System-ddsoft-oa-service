@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_opportunity 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：owner 为我方负责人文本列（与归属 owner_id 并存）；日期列 date。
+ * owner 为我方负责人文本列（与归属 owner_id 并存）；日期列 date。
  */
 @Data
 @Accessors(chain = true)

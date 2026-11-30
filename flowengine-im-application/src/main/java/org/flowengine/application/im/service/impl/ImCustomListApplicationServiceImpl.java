@@ -20,7 +20,6 @@ import java.util.UUID;
 /**
  * ImCustomListApplicationService Implementation
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

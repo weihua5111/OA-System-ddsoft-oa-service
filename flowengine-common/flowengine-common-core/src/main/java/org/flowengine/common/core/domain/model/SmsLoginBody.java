@@ -7,7 +7,6 @@ import lombok.EqualsAndHashCode;
 /**
  * 短信登录对象
  *
- * @author 陈伟华
  */
 
 @Data

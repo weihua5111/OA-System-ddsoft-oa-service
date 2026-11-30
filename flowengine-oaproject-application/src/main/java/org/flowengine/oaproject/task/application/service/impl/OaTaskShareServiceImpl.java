@@ -29,8 +29,6 @@ import java.util.stream.Collectors;
  *
  * <p>令牌校验遵循「过期即失效、撤销即停用、密码一致才放行」，支持水印与访问日志留痕。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskShareServiceImpl implements OaTaskShareService {
@@ -73,7 +71,7 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
         po.setViewCount(0);
         po.setCreateBy(userId);
         shareMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：创建分享
+        // 补操作日志：创建分享
         taskLogService.record(dto.createTaskId(), "share", "创建分享", null, po.getPermission(),
                 userId, LoginHelper.getUsername());
         return po.getToken();
@@ -98,7 +96,7 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
         po.setStatus(0);
         po.setCreateBy(userId);
         shareMapper.updateById(po);
-        // 20261120-chenweihua 补操作日志：撤销分享
+        // 补操作日志：撤销分享
         taskLogService.record(po.getTaskId(), "share", "撤销分享", "有效", "已撤销",
                 userId, LoginHelper.getUsername());
     }

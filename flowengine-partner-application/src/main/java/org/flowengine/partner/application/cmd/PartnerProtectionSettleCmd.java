@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 价格保护审批/结算入参（契约 04 卷 §4.3 POST /partner/priceProtection/{id}/settle）。
- * 20261116-chenweihua：status 仅 approved/rejected/settled；
+ * status 仅 approved/rejected/settled；
  * 已结算（settled）重复调用返回明确 msg（幂等，不重复抵扣）；opinion 落附加列。
  */
 @Data

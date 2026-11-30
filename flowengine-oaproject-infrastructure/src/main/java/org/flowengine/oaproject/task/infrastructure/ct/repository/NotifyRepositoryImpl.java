@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 20261116-chenweihua：通知仓储实现（ct 重构 T0-07）
+ * 通知仓储实现（ct 重构 T0-07）
  * mergeKey 判重一次批量查询（根治旧每用户每档查通知表的 N+1）。
  */
 @Repository

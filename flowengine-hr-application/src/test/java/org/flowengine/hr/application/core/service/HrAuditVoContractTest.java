@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua B4-T4：审计公共列 VO 承接钉死（照 B2 HrPayrollRunVo / B3 HrRecruitDemandVo 先例）。
+ * B4-T4：审计公共列 VO 承接钉死（照 B2 HrPayrollRunVo / B3 HrRecruitDemandVo 先例）。
  * 冻结 DTO HrDocBase/HrBlacklist 期望 createBy/createTime 出参，实体公共列 @JsonIgnore，必须经 VO 显式回填。
  * 应用 ObjectMapper 口径：VO 序列化含 createBy/createTime（createTime yyyy-MM-dd HH:mm:ss）+ status（单据），
  * 不含 approvalStatus 内部键。request.vue createTime 排序 / blacklist.vue 录入人时间列消费由此保障。

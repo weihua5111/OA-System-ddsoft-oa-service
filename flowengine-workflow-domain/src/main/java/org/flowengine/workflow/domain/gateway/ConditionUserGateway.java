@@ -24,8 +24,6 @@ import java.util.List;
  * <p><b>绞杀者模式</b>：只搬 {@code ConditionUserAppService} 真实调用的 4 个方法，
  * 与基础设施侧一一对应，不多不少。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface ConditionUserGateway {
 

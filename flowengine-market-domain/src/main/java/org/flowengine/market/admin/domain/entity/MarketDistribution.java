@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 市场分配实体
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("market_distribution")

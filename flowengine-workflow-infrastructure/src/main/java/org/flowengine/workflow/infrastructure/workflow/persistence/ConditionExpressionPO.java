@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 
 /**
  * 条件表达式持久化对象 - 对应 fe_wf_condition_expr 表
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_condition_expr")

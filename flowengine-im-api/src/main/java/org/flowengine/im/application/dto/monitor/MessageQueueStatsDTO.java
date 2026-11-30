@@ -4,8 +4,6 @@ package org.flowengine.im.application.dto.monitor;
  * Message Queue Statistics DTO
  * Tracks Redis Stream message queue metrics
  *
- * @author 陈伟华
- * @since 2026-05-10
  */
 public record MessageQueueStatsDTO(
     String streamKey,

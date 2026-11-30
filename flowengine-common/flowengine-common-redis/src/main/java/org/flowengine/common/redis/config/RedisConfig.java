@@ -26,7 +26,6 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 /**
  * Redis配置类
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor

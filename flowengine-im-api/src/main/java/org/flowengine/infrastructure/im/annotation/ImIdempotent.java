@@ -7,8 +7,6 @@ import java.lang.annotation.*;
  * <p>
  * 用于标记需要进行幂等性控制的方法，防止重复操作
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)

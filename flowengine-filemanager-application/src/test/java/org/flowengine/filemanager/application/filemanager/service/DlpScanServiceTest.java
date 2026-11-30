@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261115-chenweihua：P2-04 DLP 敏感检测正则回归。
+ * 04 DLP 敏感检测正则回归。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

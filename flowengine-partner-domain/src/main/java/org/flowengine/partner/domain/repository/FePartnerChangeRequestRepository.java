@@ -6,7 +6,7 @@ import org.flowengine.partner.domain.query.FePartnerChangeRequestQuery;
 
 /**
  * 变更申请仓储端口（契约 05 卷 §5.9 专项族 change）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * submit/review/implement 三动作 ⇒ insert + update（无 version，不做乐观锁）；无删除端点。
  */
 public interface FePartnerChangeRequestRepository {

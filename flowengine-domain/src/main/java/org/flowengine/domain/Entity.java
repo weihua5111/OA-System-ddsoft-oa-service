@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * 20260324-陈伟华-新增：DDD 实体基类
+ * 新增：DDD 实体基类
  *
  * 实体（Entity）vs 聚合根（AggregateRoot）：
  * - 实体有唯一标识，其生命周期与聚合根独立
@@ -23,7 +23,6 @@ import java.util.Objects;
  * - 实体可以持有值对象作为属性
  *
  * @param <T> 实体类型
- * @author ChenWeihua
  */
 @Getter
 public abstract class Entity<T> implements Serializable {
@@ -32,34 +31,34 @@ public abstract class Entity<T> implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 20260324-陈伟华-实体唯一标识
+     * 实体唯一标识
      * 与聚合根 ID 不同，实体 ID 仅在聚合内部唯一
      */
     private String entityId;
 
     /**
-     * 20260324-陈伟华-所属聚合根ID
+     * 所属聚合根ID
      * 用于快速定位实体所属的聚合根
      */
     private Long aggregateId;
 
     /**
-     * 20260324-陈伟华-创建时间
+     * 创建时间
      */
     private LocalDateTime createTime;
 
     /**
-     * 20260324-陈伟华-更新时间
+     * 更新时间
      */
     private LocalDateTime updateTime;
 
     /**
-     * 20260324-陈伟华-实体版本号（乐观锁）
+     * 实体版本号（乐观锁）
      */
     private Long version;
 
     /**
-     * 20260324-陈伟华-初始化实体
+     * 初始化实体
      *
      * @param aggregateId 所属聚合根ID
      * @param entityId 实体唯一标识（可使用 UUID）
@@ -74,7 +73,7 @@ public abstract class Entity<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-更新实体状态
+     * 更新实体状态
      * 每次状态变更时调用
      */
     protected void updateEntity() {
@@ -83,14 +82,14 @@ public abstract class Entity<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-获取实体类型
+     * 获取实体类型
      *
      * @return 实体类型
      */
     protected abstract Class<T> getType();
 
     /**
-     * 20260324-陈伟华-判断是否为同一实体
+     * 判断是否为同一实体
      * 基于 entityId 判断
      *
      * @param other 其他实体
@@ -109,7 +108,7 @@ public abstract class Entity<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-判断实体是否属于指定聚合根
+     * 判断实体是否属于指定聚合根
      *
      * @param aggregateId 聚合根ID
      * @return true=属于
@@ -119,7 +118,7 @@ public abstract class Entity<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-判断实体是否新建
+     * 判断实体是否新建
      *
      * @return true=新建
      */

@@ -13,8 +13,6 @@ import java.util.UUID;
  * 本类不继承 Spring 的 ApplicationEvent，以保持领域层的纯净性。
  * 事件发布由应用层通过 DomainEventPublisher 统一处理。
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 public abstract class DomainEvent implements Serializable {
 

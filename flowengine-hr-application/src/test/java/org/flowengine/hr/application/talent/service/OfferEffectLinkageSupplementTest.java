@@ -45,7 +45,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T6 OfferEffect 联动补充（补 T5 字段映射/沉淀 reason 缺口）。
+ * T6 OfferEffect 联动补充（补 T5 字段映射/沉淀 reason 缺口）。
  * 既有 OfferEffectServiceImplTest 覆盖状态门/过期门/幂等/部分映射，本类补：
  * accept 入职单 candidate→onboarding 完整字段映射（phone/levelId/plannedEntryDate/employeeNo/checklist）、
  * deposit rejected/expired 两 reason 新建人才跟进文案与留痕 sourceDoc 区分。

@@ -17,8 +17,6 @@ import java.util.Map;
 /**
  * web的调用时间统计拦截器
  *
- * @author 陈伟华
- * @since 3.3.0
  */
 @Slf4j
 public class PlusWebInvokeTimeInterceptor implements HandlerInterceptor {

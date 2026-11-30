@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 赢单/丢单复盘仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：一个商机一条，selectByOppId 供补录守卫；契约未定义 list 端点。
+ * 一个商机一条，selectByOppId 供补录守卫；契约未定义 list 端点。
  */
 @RequiredArgsConstructor
 @Repository

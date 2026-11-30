@@ -13,7 +13,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261003-chenweihua：Avue 表格的数据来源绑定
+ * Avue 表格的数据来源绑定
  * <p>
  * 为什么单独一张表而不是塞进 avue_config.option_json：
  * option_json 是人工微调产物，"从来源同步字段"会重写它，绑定关系若混在其中必然被覆盖；

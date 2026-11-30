@@ -24,7 +24,6 @@ import java.util.Map;
  * 人员管理 Controller（增强版）
  * 涵盖：员工档案、工资管理、合同管理、人事统计
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -225,7 +224,7 @@ public class PersonnelController {
     @SaCheckPermission("personnel:wage:publish")
     @PutMapping("/wage/{id}/publish")
     public R<Void> publishWage(@PathVariable String id) {
-        // 20261029-S-7安全加固：发布人身份不再采信客户端自报的 user_id/user_name 请求头。
+        // 发布人身份不再采信客户端自报的 user_id/user_name 请求头。
         // 为什么：这两个 @RequestHeader(required=false) 参数可被任意登录用户伪造，
         // 而端点本身已有 @SaCheckPermission 保证「已登录且具备发布权限」，
         // 身份完全可以取自登录态——原写法等于让薪资发布记录的操作人可被写成任何人名，

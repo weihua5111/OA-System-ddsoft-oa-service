@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 伙伴 Kraljic 分层新增/修改入参（契约 01 卷资源 partnerTier 通用桥接）。
- * 20261116-chenweihua：同时用作 POST /partner/partnerTier/update 动作的 patch 类型
+ * 同时用作 POST /partner/partnerTier/update 动作的 patch 类型
  * （Partial&lt;PartnerTier&gt; 语义：非 null 字段才应用；patch 里的 id/partnerId/version 被忽略）。
  *
  * <p>quadrant 非空时触发 policyOf 重算 7 政策字段（tierCode/tierName/governanceLevel/

@@ -32,10 +32,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * 伙伴统一审批待办单元测试（05 卷 §5.9 E6 X3：SLA 派生＋内存排序分页 / handle 四分支守卫序＋SoD＋轨迹追加＋成功文案）。
- * 20261116-chenweihua：仓储用 Mockito mock（无 version，不做乐观锁）；SLA 用相对日期保确定性。
+ * 仓储用 Mockito mock（无 version，不做乐观锁）；SLA 用相对日期保确定性。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

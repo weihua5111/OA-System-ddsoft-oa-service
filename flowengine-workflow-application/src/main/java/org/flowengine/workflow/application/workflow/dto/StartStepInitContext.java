@@ -43,7 +43,7 @@ public class StartStepInitContext {
     private Map<String, Object> variables;
 
     /**
-     * 业务版本号（20260729-版本化部署）：用于把 step_sign_user 锁到启动时的版本。
+     * 业务版本号（：用于把 step_sign_user 锁到启动时的版本。
      * 即使后续部署了新版本，老实例的 step_sign_user 仍带旧 version，不会被新版本覆盖。
      */
     private Integer procVersion;

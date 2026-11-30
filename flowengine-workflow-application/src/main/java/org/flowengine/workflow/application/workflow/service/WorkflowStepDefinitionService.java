@@ -28,7 +28,7 @@ public class WorkflowStepDefinitionService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowStepDefinitionService.class);
 
     /**
-     * 20261014-A0-2 第 6 批：数据访问由 WorkflowStepDefinitionMapper 收敛到
+     * 2 第 6 批：数据访问由 WorkflowStepDefinitionMapper 收敛到
      * WorkflowStepDefinitionRepository 端口（fe_workflow_step_definition 表）。
      */
     private final WorkflowStepDefinitionRepository stepDefinitionRepository;

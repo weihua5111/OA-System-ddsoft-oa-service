@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 评分仓储。
- * 20261010-chenweihua：领域层端口。
+ * 领域层端口。
  */
 public interface FeOkrScoreRepository {
 

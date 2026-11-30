@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * 与 {@link StartEventCc} 是两张表：前者是流程办结（status=3）时触发的抄送配置，
  * 后者是流程启动成功后触发的抄送配置。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

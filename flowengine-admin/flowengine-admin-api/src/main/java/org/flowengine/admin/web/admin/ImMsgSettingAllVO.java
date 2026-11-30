@@ -10,7 +10,6 @@ import java.util.List;
  * IM设置全量聚合返回对象
  * <p>前端 im-config.vue 的 loadAllData 一次性加载全部 8 个子功能配置，本 VO 与之字段一一对应。</p>
  *
- * @author WorkBuddy
  */
 @Data
 public class ImMsgSettingAllVO implements Serializable {

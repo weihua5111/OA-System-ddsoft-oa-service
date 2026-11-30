@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * Base Entity
  *
- * @author 陈伟华
  */
 @Data
 public class BaseEntity implements Serializable {

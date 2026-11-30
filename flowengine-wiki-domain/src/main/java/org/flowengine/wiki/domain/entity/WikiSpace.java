@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 企业百科空间（知识库）聚合根。
- * 20261127-chenweihua：纯 POJO（禁 MyBatis 注解），字段与 fe_wiki_space 迁移列一一对应。
+ * 纯 POJO（禁 MyBatis 注解），字段与 fe_wiki_space 迁移列一一对应。
  * 停用的空间对普通成员不可见，但文章保留、作者/管理员仍可从「我的文档」进入。
  */
 @Data

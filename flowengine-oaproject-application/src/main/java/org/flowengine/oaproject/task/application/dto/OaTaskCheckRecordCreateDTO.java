@@ -7,11 +7,9 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 定时检查记录创建入参
  *
- * <p>20261023-chenweihua：一次检查只追加记录、不覆盖历史；
+ * <p>：一次检查只追加记录、不覆盖历史；
  * checkDate 为空取当天，保存后服务层会按检查周期顺延下一次的 next_check_date。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskCheckRecordCreateDTO(
         @NotNull Long checkItemId,

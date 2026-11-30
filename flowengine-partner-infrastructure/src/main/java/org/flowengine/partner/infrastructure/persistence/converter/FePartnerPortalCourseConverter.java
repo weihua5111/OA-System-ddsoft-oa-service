@@ -4,7 +4,6 @@ import org.flowengine.partner.domain.entity.FePartnerPortalCourse;
 import org.flowengine.partner.infrastructure.persistence.FePartnerPortalCoursePO;
 
 /**
- * 20261116-chenweihua
  * FePartnerPortalCourse 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 课程目录无日期字段；category 中文标签、required 布尔直接映射。
  */

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 考勤月报接口（B1 考勤假期域资源 attendanceMonthly，派生投影，P2 薪酬输入）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
+ * 映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
  * 读 hr:att:view；无通用写端点（refresh/lock/unlock 动作端点 T5 已建：refresh→hr:att:edit、
  * lock/unlock→hr:att:lock，前端 refreshMonthly/lockMonthly R31 同码；locked/lockedBy/lockedTime
  * 由 MonthlyLockService 维护，T3 无写方法不建）。
@@ -55,7 +55,7 @@ public class HrAttendanceMonthlyController {
         return R.ok(attendanceMonthlyService.detail(HrIds.parse(id)));
     }
 
-    /** 月报刷新（20261117-chenweihua T5）：daily 聚合→monthly upsert，锁定行跳过，overtimeHours 单据回填 */
+    /** 月报刷新（ T5）：daily 聚合→monthly upsert，锁定行跳过，overtimeHours 单据回填 */
     @SaCheckPermission("hr:att:edit")
     @PostMapping("/refresh")
     public R<Void> refresh(@RequestParam String month) {

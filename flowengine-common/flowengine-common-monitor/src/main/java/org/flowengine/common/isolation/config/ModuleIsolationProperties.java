@@ -10,8 +10,6 @@ import org.springframework.stereotype.Component;
  * 提供模块级缓存、线程池、限流器的配置管理。
  * 配置前缀: flowengine.isolation
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @Data
 @Component

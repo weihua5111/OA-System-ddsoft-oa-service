@@ -40,7 +40,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua-个人日历应用服务测试
+ * 个人日历应用服务测试
  *
  * 覆盖：区间查询与关键词过滤、重复事件窗口展开、全天归一化、归属校验、删除。
  */
@@ -52,7 +52,7 @@ class OaCalendarAppServiceTest {
     @Mock
     private CalendarEventRepository repository;
 
-    /** 20261107：应用服务新增协同人 / 回复两个依赖，测试必须同步声明，否则 @InjectMocks 注入为 null */
+    /** 应用服务新增协同人 / 回复两个依赖，测试必须同步声明，否则 @InjectMocks 注入为 null */
     @Mock
     private CalendarCollaboratorRepository collaboratorRepository;
 

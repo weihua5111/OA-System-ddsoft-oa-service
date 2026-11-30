@@ -99,7 +99,7 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     /**
      * 查询用户未读消息（使用 XML 定义）
      * <p>
-     * 20261106-chenweihua：userId 必须是 Long。im_message.to_user_id 是 bigint，
+     * userId 必须是 Long。im_message.to_user_id 是 bigint，
      * 按 String 绑定会让 PostgreSQL 报「operator does not exist: bigint = character varying」，
      * 未读类接口因此整条 500（viewerId 不参与 bigint 比较，仍是 String）。
      */
@@ -183,7 +183,7 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     List<ImMessagePO> selectBySessionIdAll(@Param("sessionId") String sessionId);
 
     /**
-     * 20261109-chenweihua：查询群会话中的图片/视频/文件消息，供历史群文件回填。
+     * 查询群会话中的图片/视频/文件消息，供历史群文件回填。
      * chat_type/group 与 content_type 走 im_message 现有索引；再用 ext_data LIKE 排除无附件地址的脏数据。
      */
     @Select("""
@@ -198,7 +198,7 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     List<ImMessagePO> selectFileMessagesBySessionId(@Param("sessionId") String sessionId);
 
     /**
-     * 20261109-chenweihua：分页查询群附件消息（未绑定群文件夹的群直接以聊天记录充当群文件）。
+     * 分页查询群附件消息（未绑定群文件夹的群直接以聊天记录充当群文件）。
      * <p>keyword 匹配 ext_data（其中包含 fileName/fileUrl），为空表示不过滤；
      * 排序用 send_time 倒序，最新文件排在最前，与文件管理列表口径一致。
      */
@@ -219,7 +219,7 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
                                                         @Param("limit") int limit);
 
     /**
-     * 20261109-chenweihua：群附件消息总数（与分页查询同条件）。
+     * 群附件消息总数（与分页查询同条件）。
      */
     @Select("""
         SELECT COUNT(*) FROM im_message

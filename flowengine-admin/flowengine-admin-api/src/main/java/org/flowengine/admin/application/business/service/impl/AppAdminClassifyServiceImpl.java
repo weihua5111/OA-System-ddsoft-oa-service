@@ -196,7 +196,7 @@ public class AppAdminClassifyServiceImpl implements AppAdminClassifyService {
     }
 
     /**
-     * 20261109-chenweihua：本实体没有继承 BaseEntity，全局自动填充器对这类实体的 updateFill
+     * 本实体没有继承 BaseEntity，全局自动填充器对这类实体的 updateFill
      * 只补 update_time、不补 update_by；而 sys_app_admin_classify.update_by 是 NOT NULL 列，
      * 直接调用 deleteById 做逻辑删除会生成 update_by = null 导致删除失败。
      * 这里改为显式带上 update_by/update_time 的逻辑删除，一条 SQL 完成。

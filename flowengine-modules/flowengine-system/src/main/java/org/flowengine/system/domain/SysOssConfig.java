@@ -9,7 +9,6 @@ import org.flowengine.common.mybatis.core.domain.BaseEntity;
 /**
  * 对象存储配置对象 sys_oss_config
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

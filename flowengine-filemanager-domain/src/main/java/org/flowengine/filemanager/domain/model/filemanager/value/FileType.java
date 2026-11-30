@@ -1,12 +1,10 @@
 package org.flowengine.filemanager.domain.model.filemanager.value;
 
 /**
- * 20260402-文件类型值对象
  *
  * 定义系统中支持的文件类型分类
  * 值对象是不可变的，只能通过工厂方法创建
  *
- * @author 陈伟华
  */
 public enum FileType {
 
@@ -82,7 +80,6 @@ public enum FileType {
     public String[] getExtensions() { return extensions; }
 
     /**
-     * 20260402-根据文件扩展名获取文件类型
      *
      * @param extension 文件扩展名（不含点）
      * @return 对应的文件类型
@@ -106,7 +103,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-根据文件名称获取文件类型
      *
      * @param fileName 文件名称
      * @return 对应的文件类型
@@ -126,7 +122,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-检查是否为文档类型
      *
      * @param extension 文件扩展名
      * @return true 表示是文档类型
@@ -137,7 +132,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-检查是否为图片类型
      *
      * @param extension 文件扩展名
      * @return true 表示是图片类型
@@ -147,7 +141,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-检查是否为音频类型
      *
      * @param extension 文件扩展名
      * @return true 表示是音频类型
@@ -157,7 +150,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-检查是否为视频类型
      *
      * @param extension 文件扩展名
      * @return true 表示是视频类型
@@ -167,7 +159,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-检查是否为压缩文件类型
      *
      * @param extension 文件扩展名
      * @return true 表示是压缩文件类型
@@ -177,7 +168,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-检查是否为代码类型
      *
      * @param extension 文件扩展名
      * @return true 表示是代码类型
@@ -187,7 +177,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-检查是否支持预览
      *
      * @param extension 文件扩展名
      * @return true 表示支持预览
@@ -198,7 +187,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-检查是否为可编辑文件
      *
      * @param extension 文件扩展名
      * @return true 表示可编辑
@@ -209,7 +197,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-获取MIME类型
      *
      * @param extension 文件扩展名
      * @return MIME类型字符串
@@ -290,7 +277,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-获取常用图片扩展名
      *
      * @return 图片扩展名数组
      */
@@ -299,7 +285,6 @@ public enum FileType {
     }
 
     /**
-     * 20260402-获取常用文档扩展名
      *
      * @return 文档扩展名数组
      */

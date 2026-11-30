@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 假期余额（表 hr_leave_balance，V20261117_04）。
- * 20261117-chenweihua：员工×假期类型×年度唯一（部分唯一索引 WHERE del_flag='0'）；
+ * 员工×假期类型×年度唯一（部分唯一索引 WHERE del_flag='0'）；
  * 单位统一「天」（调休 8 小时折算 1 天，半天 0.5）；余额=quota-used-frozen；frozen 审批中冻结，驳回/取消解冻，生效转 used。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

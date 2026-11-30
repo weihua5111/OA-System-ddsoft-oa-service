@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 工作报告。
- * 20261026-chenweihua：日报 / 周报 / 月报的唯一区别是「覆盖周期」，
+ * 日报 / 周报 / 月报的唯一区别是「覆盖周期」，
  * 所以周期落在 period_start / period_end 两个日期上，而不是靠提交时间去猜。
  *
  * <p>submitter_id 是报告的归属人（提交人），工位上等同于 owner；
@@ -60,7 +60,7 @@ public class FeCrmWorkReport implements Serializable {
     /**
      * 接收人 id。
      *
-     * <p>20261031-chenweihua（BP-13）：原型《报告统计》有「提交给我的」这一档，
+     * <p>：原型《报告统计》有「提交给我的」这一档，
      * 要按「这份报告是提交给我的」过滤，就得有「接收人」这一列 ——
      * 只有提交人、没有接收人，这一档永远查不出东西。
      */

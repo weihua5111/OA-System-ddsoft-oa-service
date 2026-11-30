@@ -19,7 +19,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 20261007-chenweihua
  * Studio AI 请求的有界资源闸门。
  *
  * 依赖：Spring 配置、JDK 并发工具

@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20260329-陈伟华-选项卡应用服务
+ * 选项卡应用服务
  * 迁移自 jeespring-framework/tabs/
  */
 @Service

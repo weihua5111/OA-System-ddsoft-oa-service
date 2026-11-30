@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 门户注册申请入参（契约 05 卷 §5.6 POST /partner/identity/register，RegisterInput）。
- * 20261116-chenweihua：真源 demo/identity.ts RegisterInput。
+ * 真源 demo/identity.ts RegisterInput。
  * unifiedCode/contact 收入参但不落库（demo submitRegister 忽略，Party 创建属 06 卷）。
  */
 @Data

@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 /**
  * 投诉建议持久化对象（06 卷 §6.8.2；表 fe_tender_feedback）。at 为 timestamp；status 默认 accepted。
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

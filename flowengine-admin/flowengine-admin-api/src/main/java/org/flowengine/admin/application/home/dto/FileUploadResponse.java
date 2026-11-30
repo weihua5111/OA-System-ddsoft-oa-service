@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 文件上传响应DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "文件上传响应DTO")

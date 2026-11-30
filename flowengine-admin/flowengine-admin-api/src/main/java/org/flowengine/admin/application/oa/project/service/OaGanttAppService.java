@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * OA甘特图应用服务
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

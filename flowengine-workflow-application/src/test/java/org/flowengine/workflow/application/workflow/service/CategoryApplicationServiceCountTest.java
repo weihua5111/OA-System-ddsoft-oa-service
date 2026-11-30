@@ -43,8 +43,6 @@ import static org.mockito.Mockito.when;
  * <p><b>已知盲区</b>：{@code del_flag} / {@code suspension_state} 的筛选与分组计数发生在
  * infrastructure 的 adapter 里，本类 mock 掉端口后无法覆盖，那部分由 adapter 侧的单测覆盖。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)

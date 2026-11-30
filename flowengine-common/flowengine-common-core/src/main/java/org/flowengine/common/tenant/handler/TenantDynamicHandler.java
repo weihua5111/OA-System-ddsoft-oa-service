@@ -9,7 +9,6 @@ package org.flowengine.common.tenant.handler;
  * <p>
  * 定义在 core 模块中，satoken 和 tenant 都依赖 core，因此均可访问此接口。
  *
- * @author 陈伟华
  */
 @FunctionalInterface
 public interface TenantDynamicHandler {

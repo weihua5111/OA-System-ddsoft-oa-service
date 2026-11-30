@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 发现项状态（契约 05 卷 §5.7 专项族 audit，字典 finding_status）。
- * 20261116-chenweihua：真源 demo/audit.ts FindingStatus / findingStatusLabel。
+ * 真源 demo/audit.ts FindingStatus / findingStatusLabel。
  * open 待整改 → rectifying 整改中 → verified 已验证 → closed 已关闭；验证未通过退回 open。
  */
 @Getter

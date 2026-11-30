@@ -9,8 +9,6 @@ import java.util.List;
  * <p>
  * 封装 fe_wf_timing_submit 表的读写操作，应用层通过此接口访问定时提交记录，不直接依赖 Mapper/PO。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface InstTimingSubmitRepository {
 

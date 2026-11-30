@@ -15,8 +15,6 @@ import org.springframework.context.annotation.ComponentScan;
  *   <li>默认启用 (matchIfMissing=true)</li>
  * </ul>
  *
- * @author 陈伟华
- * @date 2026-04-07
  */
 @Slf4j
 @AutoConfiguration

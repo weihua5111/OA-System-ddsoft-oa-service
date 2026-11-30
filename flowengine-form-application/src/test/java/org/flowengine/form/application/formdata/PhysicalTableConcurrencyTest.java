@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261014-chenweihua: A14 —— 并发保存只建一张表（F6.1 会话级 advisory lock 的真实库验证）
+ * A14 —— 并发保存只建一张表（F6.1 会话级 advisory lock 的真实库验证）
  *
  * <p>开发时间：2026-10-14，作者：chenweihua</p>
  *

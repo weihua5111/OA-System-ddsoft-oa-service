@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * M10 数据权限接线测试：<b>打卡 / 任务关联 / 中期干预</b>三条链路。
  *
- * <p>20261010-chenweihua：这三条链路此前都没有任何数据权限判定，且都<b>不属于</b>
+ * <p>：这三条链路此前都没有任何数据权限判定，且都<b>不属于</b>
  * 「一看就很敏感」的类型，因此最容易被漏掉：
  * <ul>
  *   <li><b>打卡历史</b>：逐周指标读数 + 信心度 + 进度描述。单看一条无害，
@@ -279,7 +279,7 @@ class CheckinTaskInterventionDataScopeTest {
     // ------------------------------------------------------------------
 
     /**
-     * 20261010-chenweihua：一个夹具同时装配三条链路的桩，因为它们共享同一套
+     * 一个夹具同时装配三条链路的桩，因为它们共享同一套
      * KR / 目标数据。但每条链路的桩<b>各自独立实现</b>，不互借。
      */
     private static final class Fx {
@@ -342,7 +342,7 @@ class CheckinTaskInterventionDataScopeTest {
         }
 
         CheckinApplicationService checkinService() {
-            // 20261110-chenweihua：计划层空桩——本类测数据范围，不带计划，新校验不触发
+            // 计划层空桩——本类测数据范围，不带计划，新校验不触发
             return new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
                     objRepo, resolver, OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks(),
                     Scopes.ignoreVisibility());
@@ -356,7 +356,7 @@ class CheckinTaskInterventionDataScopeTest {
         /**
          * 真实的目标服务（六档判据）。
          *
-         * <p>20261110-chenweihua（审计 C10 延伸）：任务关联的 KR 可读性收敛成
+         * <p> C10 延伸）：任务关联的 KR 可读性收敛成
          * 「所属目标六档可读 ⇒ KR 可读」，这里必须是<b>真服务</b>——换成
          * {@code Scopes.ignoreVisibility()} 那种桩会把「他部门目标全公司可见」这类
          * 放行分支一律判成不可读，而本类正是要锁这条分支，用桩等于假绿。
@@ -600,7 +600,7 @@ class CheckinTaskInterventionDataScopeTest {
          * 与真实实现一致：可见集合是 {@code CheckinApplicationService} 算好后传下来的，
          * 桩这边只负责「按下推的集合过滤 + 给出与之一致的 total」。
          *
-         * <p>20261110-chenweihua（审计 B4）：服务不再「取 10 万行自己 filter」，而是把可见集合
+         * <p> B4）：服务不再「取 10 万行自己 filter」，而是把可见集合
          * 下推给这里，所以桩必须实现这个条件，否则用例会因为多返回了无权行而假通过。
          * null = 不加限制；空集合 = 空页（复刻真实实现的短路）。
          */

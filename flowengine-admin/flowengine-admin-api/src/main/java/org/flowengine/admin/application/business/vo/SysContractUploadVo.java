@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * 合同附件上传结果
  *
- * <p>20261104-chenweihua 说明：字段名固定为 name/url/relativeUrl，与前端
+ * <p> 说明：字段名固定为 name/url/relativeUrl，与前端
  * {@code uploadContractFile} 的返回类型一致。上传阶段只把文件写到磁盘、不写库，
  * 附件记录随合同表单整体保存才入库，这样用户「上传后又不保存」不会留下孤儿数据。</p>
  */

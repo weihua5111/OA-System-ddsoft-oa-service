@@ -32,7 +32,7 @@ import java.util.List;
 
 /**
  * CRM 工单应用服务。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §1.1：出现任何 *Mapper 字段即违规）。
  *
  * <p><b>状态机只在应用层落一次</b>：完结 / 退回 / 转办三个动作都走
@@ -40,7 +40,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmWorkOrderApplicationService")
@@ -50,12 +50,12 @@ public class WorkOrderApplicationService {
     private final FeCrmWorkOrderRepository workOrderRepository;
 
     /**
-     * 20261104-chenweihua（BP-04）：工单操作流水。
+     * 04）：工单操作流水。
      * 工单详情页的动态区此前只能写死文案（「待后端补流水表后才能逐条还原」）。
      */
     private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 操作轨迹） */
+    /** 统一单据详情（状态 + 可执行动作 + 操作轨迹） */
     private final CrmDocDetailApplicationService docDetailApplicationService;
 
     /** 分页上限：防止前端传 pageSize=100000 把整表拖出来 */
@@ -72,9 +72,9 @@ public class WorkOrderApplicationService {
 
     /**
      * 工单分页。
-     * 20261026-chenweihua：pageSize 强制收敛到 200 —— 不设上限的话
+     * pageSize 强制收敛到 200 —— 不设上限的话
      * 一次误操作就能把几十万行工单全查出来拖垮数据库。
-     * 20261106-chenweihua（审计 C-2 / M-4）：工单的归属在两个列上（发起人 creator_id、
+     * C-2 / M-4）：工单的归属在两个列上（发起人 creator_id、
      * 受理人 handler_id），所以口径写进 visibleToId 由仓储拼成 (creator_id=? OR handler_id=?)；
      * 前端三个页签走各自的显式列（我发起的→creatorId，我处理的→handlerId），
      * 显式条件优先于口径，见 CrmDataScopeResolver 规则一。
@@ -99,7 +99,7 @@ public class WorkOrderApplicationService {
     /**
      * 单据详情（BP-04）：工单主体 + 状态 + 可执行动作 + 操作轨迹。
      *
-     * <p>20261104-chenweihua：工单没有审批单，所以轨迹为空数组而不是 null；
+     * <p>：工单没有审批单，所以轨迹为空数组而不是 null；
      * 可执行动作按工单状态机（pending / returned / finished）给出。
      */
     public CrmDocDetailVO docDetail(Long id) {
@@ -115,7 +115,7 @@ public class WorkOrderApplicationService {
 
     /**
      * 新建工单。
-     * 20261026-chenweihua：编号允许前端不传，由服务端生成 ——
+     * 编号允许前端不传，由服务端生成 ——
      * 工单编号要唯一且可排序，让前端各自拼字符串必然出现重号。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -151,7 +151,7 @@ public class WorkOrderApplicationService {
 
     /**
      * 修改工单。
-     * 20261026-chenweihua：状态变更在这里也走状态机判定 ——
+     * 状态变更在这里也走状态机判定 ——
      * 否则前端直接改 status 就能绕过「被退回不可直接完结」这条规则。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -192,7 +192,7 @@ public class WorkOrderApplicationService {
 
     /**
      * 逻辑删除工单。
-     * 20261026-chenweihua：待处理不可删除 —— 工单刚建出来还没人接，
+     * 待处理不可删除 —— 工单刚建出来还没人接，
      * 处理人还没开始做事就把单子删掉，抄送人和发起人都收不到任何交代，
      * 只能靠「工单去哪了」去问人。
      */
@@ -208,7 +208,7 @@ public class WorkOrderApplicationService {
 
     /**
      * 完结工单：status=finished，回填 finish_time 与 process_result。
-     * 20261026-chenweihua：只有 pending 能完结 —— 被退回（returned）的工单
+     * 只有 pending 能完结 —— 被退回（returned）的工单
      * 说明处理过程有问题，必须先退回 pending 重新处理，不能一步跳到完结。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -222,7 +222,7 @@ public class WorkOrderApplicationService {
         exist.setFinishTime(LocalDateTime.now());
         exist.setProcessResult(cmd == null ? null : cmd.getResult());
         workOrderRepository.update(exist);
-        // 20261104-chenweihua（BP-04）：记操作轨迹（工单动态区）
+        // 记操作轨迹（工单动态区）
         recordFlow(exist, CrmFlowActionEnum.FINISH.getCode(),
                 WorkOrderStatusEnum.PENDING.getCode(), WorkOrderStatusEnum.FINISHED.getCode(),
                 cmd == null ? null : cmd.getResult());
@@ -241,7 +241,7 @@ public class WorkOrderApplicationService {
         exist.setStatus(WorkOrderStatusEnum.RETURNED.getCode());
         exist.setRemark(cmd == null ? null : cmd.getRemark());
         workOrderRepository.update(exist);
-        // 20261104-chenweihua（BP-04）：记操作轨迹（工单动态区）
+        // 记操作轨迹（工单动态区）
         recordFlow(exist, CrmFlowActionEnum.RETURN_ORDER.getCode(),
                 WorkOrderStatusEnum.PENDING.getCode(), WorkOrderStatusEnum.RETURNED.getCode(),
                 cmd == null ? null : cmd.getRemark());
@@ -249,7 +249,7 @@ public class WorkOrderApplicationService {
 
     /**
      * 转他人处理：只改处理人，不改状态。
-     * 20261026-chenweihua：remark 追加而不是覆盖 ——
+     * remark 追加而不是覆盖 ——
      * 退回原因写在同一个字段里，覆盖掉就再也看不到工单为什么被打回。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -266,7 +266,7 @@ public class WorkOrderApplicationService {
         exist.setHandlerName(cmd.getHandlerName());
         exist.setRemark(appendRemark(exist.getRemark(), cmd.getRemark()));
         workOrderRepository.update(exist);
-        // 20261104-chenweihua（BP-04）：记操作轨迹（转办不改状态，前后状态相同）
+        // 记操作轨迹（转办不改状态，前后状态相同）
         recordFlow(exist, CrmFlowActionEnum.TRANSFER_HANDLER.getCode(),
                 current.getCode(), current.getCode(),
                 "转交给 " + cmd.getHandlerName() + (cmd.getRemark() == null ? "" : "：" + cmd.getRemark()));
@@ -331,7 +331,7 @@ public class WorkOrderApplicationService {
 
     /**
      * 生成工单编号：WO + 雪花 ID。
-     * 20261026-chenweihua：用雪花 ID 而不是「时间戳 + 随机数」——
+     * 用雪花 ID 而不是「时间戳 + 随机数」——
      * 雪花 ID 天然全局唯一且单调递增，编号按创建顺序排序时不需要再拼时间戳，
      * 随机后缀在并发建单下仍存在理论撞号。
      */
@@ -358,7 +358,7 @@ public class WorkOrderApplicationService {
         if (exist == null) {
             throw new ServiceException("工单不存在或已删除");
         }
-        // 20261106-chenweihua（审计 C-2）：受理人算第二归属位 —— 售后与发起部门常不在同一个部门，
+        // C-2）：受理人算第二归属位 —— 售后与发起部门常不在同一个部门，
         // 只按发起人收口会把「接单→处理→完结」这条链路整个挡掉。
         CrmScopeGuard.assertScope(exist, "工单",
                 FeCrmWorkOrder::getId, FeCrmWorkOrder::getCreatorId, FeCrmWorkOrder::getHandlerId,

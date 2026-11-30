@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 启动流程请求DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "启动流程请求DTO")

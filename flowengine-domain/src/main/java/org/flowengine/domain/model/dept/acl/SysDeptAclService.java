@@ -14,7 +14,6 @@ import java.util.Optional;
  * 该接口由 {@code flowengine-system-infrastructure} 模块实现，
  * 委托 flowengine-system 的 ISysDeptService 获取数据。
  *
- * @author 陈伟华
  */
 public interface SysDeptAclService {
 

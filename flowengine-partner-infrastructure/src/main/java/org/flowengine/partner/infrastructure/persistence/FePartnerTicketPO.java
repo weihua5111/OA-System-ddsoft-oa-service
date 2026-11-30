@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_ticket 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：partner 为名称文本列（A.29）；与专项 SLA 工单 fe_partner_service_ticket 两套形状。
+ * partner 为名称文本列（A.29）；与专项 SLA 工单 fe_partner_service_ticket 两套形状。
  */
 @Data
 @Accessors(chain = true)

@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 业绩目标持久化对象（fe_crm_target）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在基础设施侧，领域实体保持纯 JavaBean。

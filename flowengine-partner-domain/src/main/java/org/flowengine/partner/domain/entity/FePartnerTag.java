@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴标签（契约 01 卷资源 tag，表 fe_partner_tag）。
- * 20261115-chenweihua：自定义标签 + 多标签分群，name 未删除内唯一。
+ * 自定义标签 + 多标签分群，name 未删除内唯一。
  *
  * <p><b>company 档</b>：公司级基础字典，跨部门共享，豁免 owner 收敛（契约 01 卷 §1.1/§1.6）。
  *

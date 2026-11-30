@@ -1,12 +1,11 @@
 # 开发环境配置
 server:
-  # 20260324-陈伟华-SSO集成：修改端口为 8083，避免与 trunk (8080) 冲突
-  # 20261025-chenweihua-改为可被环境变量覆盖：
+  # 修改端口为 8083，避免与 trunk (8080) 冲突
   #   【为什么需要】后端容器化部署后，宿主 8083 被 oa-service 容器占着，
   #   本机 IDEA 里的开发实例想同时跑就只能换端口。
   #   不设 SERVER_PORT 时仍然是 8083，本机开发行为一个字都没变。
   port: ${SERVER_PORT:8083}
-  # 20261102-chenweihua-开启优雅停机（修后端容器 Exited(137)）
+  # Exited(137)）
   # 【症状】oa-service 反复以 exit 137 退出。137 = 128 + 9(SIGKILL)，
   #   而 docker inspect 里 State.OOMKilled=false，所以不是内存超限被 cgroup 杀，
   #   是「停机超时被 Docker 强杀」。
@@ -94,7 +93,7 @@ captcha:
   numberLength: 1
   # 字符验证码长度
   charLength: 4
-  # 短信验证码配置（20261020-chenweihua）
+  # 短信验证码配置（
   # 与邮件验证码是两条独立通道：邮件用 MailUtils，短信走 SMS4J。
   # 要真正发得出短信，需同时满足：
   #   1) 下面 enabled 打开；
@@ -121,7 +120,7 @@ logging:
     org.mybatis.spring.mapper: error
     org.apache.fury: warn
 # 【临时-权限链路排障】以下三项曾打印 process_authority 相关 mapper 的实际 SQL 参数和结果，
-    # 20261106-chenweihua-审计整改（BE-07）：已关闭 —— 生产无需排障时 DEBUG 级别会把
+    # 已关闭 —— 生产无需排障时 DEBUG 级别会把
     # SQL 参数与权限链路明细打进日志，属 BE-07 明令收敛项。需要重新排障时临时取消注释：
     # org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper: DEBUG
     # org.flowengine.workflow.application.workflow.service.ProcessAuthorityService: DEBUG
@@ -180,12 +179,12 @@ spring:
     # 启用延迟初始化，提升启动速度（Bean在首次使用时才初始化）
     # 关键Bean通过@Lazy(false)强制立即初始化，确保前端连接时立即可用
     lazy-initialization: true
-    # 20260909-陈伟华-修复：lazy-initialization 导致 SaBeanInject 未实例化，sa-token 自定义
+    # lazy-initialization 导致 SaBeanInject 未实例化，sa-token 自定义
     # StpLogic(JWT)/StpInterface/SaTokenDao 等 Bean 无法注入 SaManager，运行时退化为默认模式
     # （登录返回 UUID token 而非 JWT，请求全部 401 认证失败）。
-    # 20260917-chenweihua：补充排除 SaTokenConfig / getStpLogicJwt，与代码里 @Lazy(false)+setStpLogic 双保险
+    # 补充排除 SaTokenConfig / getStpLogicJwt，与代码里 @Lazy(false)+setStpLogic 双保险
     #
-    # 20261007-chenweihua：上面这项配置在 Spring Boot 4 已不存在，写在这里是无效的（配置元数据里
+    # 上面这项配置在 Spring Boot 4 已不存在，写在这里是无效的（配置元数据里
     # 只剩 spring.main.lazy-initialization），排除规则实际从未生效，运行期 sa-token 一直退化为内置默认值
     # （token 名 satoken、cookie 鉴权打开 → 前端 Authorization: Bearer 全部 401）。
     # 排除规则已改为编程式实现，见 FlowEngineSaTokenConfig#saTokenLazyInitExcludeFilter，此处不再重复配置。
@@ -202,7 +201,7 @@ spring:
   # 排除 Redisson 的自动配置（其内部引用了已被 Spring Boot 4 移除的类）
   # 排除 lock4j 的 Redisson 自动配置（Redisson 与 Spring Boot 4 暂不兼容）
   #
-  # 20261019-限流链路核查：原 exclude 列表第 1 项（原 application.yml:164）「排除 resilience4j 限流自动配置」已删除，原因是它从未生效。
+  # 原 exclude 列表第 1 项（原 application.yml:164）「排除 resilience4j 限流自动配置」已删除，原因是它从未生效。
   #   原写法：io.github.resilience4j.springboot.autoconfigure.ratelimiter.RateLimiterAutoConfiguration
   #   真实类：io.github.resilience4j.springboot3.ratelimiter.autoconfigure.RateLimiterAutoConfiguration
   #   （resilience4j-spring-boot3 的 2.2.0 与 2.3.0 均为 springboot3 包路径；本仓库无 spring-boot2 构件）
@@ -216,7 +215,7 @@ spring:
     exclude:
       - com.baomidou.lock.spring.boot.autoconfigure.RedissonLockAutoConfiguration
       - com.baomidou.lock.spring.boot.autoconfigure.LockAutoConfiguration
-  # 20260825-新增：Redis 连接配置（供 OA 项目模块 Redisson 客户端使用）
+  # Redis 连接配置（供 OA 项目模块 Redisson 客户端使用）
   # 开发时间：2026-09-07
   # 作者：chenweihua
   # 安全加固：Redis密码支持环境变量配置，优先使用环境变量，否则使用开发环境默认值
@@ -235,7 +234,7 @@ spring:
   #       否则会去 spring.datasource.url 找，但那里只有 dynamic-datasource 配置, Flyway 解析不了。
   flyway:
     enabled: true
-    # 20261007-chenweihua-修复 Flyway 迁移从未执行的问题：
+    # Flyway 迁移从未执行的问题：
     # 项目使用 dynamic-datasource，spring.datasource.url 不存在，Spring Boot 的 Flyway
     # 自动配置拿不到数据源会静默退出（启动日志无任何 flyway 输出，flyway_schema_history 长期停留在 6 条）。
     # 按本块上方注释与 ADR 0013 的要求，显式绑定 master 数据源 URL/账号，复用与 master 相同的环境变量占位符。
@@ -249,7 +248,6 @@ spring:
     baseline-description: "FlowEngine Reborn baseline - flyway_schema_history 初始化"
     validate-on-migrate: true
     clean-disabled: true  # 禁止 flyway clean, 防止误删库
-    # 20261025-chenweihua-允许「已应用但本地文件缺失」的迁移。
     # 【为什么】flyway_schema_history 里有 3 条记录（1.0.3 / 1.0.3.1 / 20260728），
     #   但对应 .sql 文件在仓库里已找不到了（历史清理时删除）。
     #   Flyway 默认校验遇到这种「applied migration not resolved locally」会直接
@@ -259,14 +257,14 @@ spring:
     #   其余校验（checksum 一致性）保持开启。
     ignore-migration-patterns:
       - "*:missing"
-    # 20261018-chenweihua：归档 db/migration 下的历史迁移后，这些版本号（如 20260409、20260805）
+    # 归档 db/migration 下的历史迁移后，这些版本号（如 20260409、20260805）
     # 低于本库已应用的 20260924。Flyway 默认 out-of-order=false，遇到「已应用版本之后又出现
     # 更小版本」的未应用迁移会直接拒绝启动，因此这里开启按序补跑。
     # 归档进来的迁移均已逐个做过「事务内试跑 + 回滚」验证，对现有库是幂等 no-op。
     out-of-order: true
     placeholder-replacement: false  # PG 原生 SQL 里的 ${} 是 PG 变量, 不让 Flyway 替换
   threads:
-    # 20260323-陈伟华-优化：开启虚拟线程（JDK 21+ 支持），大幅提升 IO 密集型任务吞吐量
+    # 开启虚拟线程（JDK 21+ 支持），大幅提升 IO 密集型任务吞吐量
     # 虚拟线程相比平台线程：创建成本低（微秒级 vs 毫秒级）、内存占用少（数百字节 vs 1MB）
     # 适用场景：高并发 HTTP 调用、数据库查询、文件 IO 等 IO 密集型任务
     virtual:
@@ -303,7 +301,7 @@ spring:
     # 国际化资源文件路径
     basename: i18n/messages
   profiles:
-    # 20261017-chenweihua-安全审计说明（N-08）：这一行是整套安全配置的「总开关」。
+    # 这一行是整套安全配置的「总开关」。
     # 下面这行保持 dev 默认值，本地开发开箱即用、不需要任何额外配置。
     #
     # 【为什么值得知悉】若生产部署时没有设置 SPRING_PROFILES_ACTIVE，应用会以 dev profile
@@ -377,17 +375,17 @@ sa-token:
   # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
   is-share: false
   # jwt秘钥 (至少32字符，建议使用随机字符串)
-  # 20261017-chenweihua-安全审计补充（P0-01）：取值规则是「设了环境变量就用环境变量，
+  # 取值规则是「设了环境变量就用环境变量，
   #   没设就用下面的默认值」，两种情况都能正常启动，默认无需任何额外配置。
   #   想要更强的密钥时，自行设置 SA_TOKEN_JWT_SECRET_KEY 覆盖即可
-  #   （生成方式见 docs/20261017-生产部署安全指南.md §1.1）。
+  #   （生成方式见 docs/ §1.1）。
   #   需知悉：默认值随源码库公开分发，拿到代码的人可用它签发任意 loginId 的 JWT。
-  # 20260507-修复：设置默认值避免空值导致 token 验证失败
-  # 20260917-chenweihua：统一环境变量名为 SA_TOKEN_JWT_SECRET_KEY；
+  # 设置默认值避免空值导致 token 验证失败
+  # 统一环境变量名为 SA_TOKEN_JWT_SECRET_KEY；
   # 若该变量被设成空串，Spring 不会回落 default（会得到空密钥），SaTokenConfig 会再兜底一次
   jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
   # Token 超时时间（秒）—— 登录态「绝对有效期」，默认 2 小时（7200）。
-  # 20261020-chenweihua：由写死数字改为环境变量优先，规则与仓库其它项一致：
+  # 由写死数字改为环境变量优先，规则与仓库其它项一致：
   #   设了 SA_TOKEN_TIMEOUT 就用它，没设就用冒号后面的默认值，本地开箱即用。
   #   本项只放在通用段，application-dev.yml / application-prod.yml 都不重复配置，
   #   要按环境差异化时再在对应 profile 里覆盖。
@@ -395,18 +393,17 @@ sa-token:
   #   flowengine.auth.access-timeout（见下方 flowengine.auth 注释）。
   timeout: ${SA_TOKEN_TIMEOUT:7200}
   # Token 活跃超时时间（秒）—— 框架侧「按 token 空闲失效」，-1 表示禁用。
-  # 20261017-R3-004：原先 -1 禁用空闲超时，窃取到的 token 在 2h 绝对有效期内始终可用；
+  # 原先 -1 禁用空闲超时，窃取到的 token 在 2h 绝对有效期内始终可用；
   # 长连接（SSE/WebSocket）握手走短时效连接票据，不依赖 token 的活跃续签，故收紧为 1800 不影响。
-  # 20261020-chenweihua：同样改为环境变量优先（SA_TOKEN_ACTIVE_TIMEOUT）。
-  # 20261022-chenweihua：默认值 1800 改回 -1，空闲失效整体上收给后台统一计算 ——
+  # 同样改为环境变量优先（SA_TOKEN_ACTIVE_TIMEOUT）。
+  # 默认值 1800 改回 -1，空闲失效整体上收给后台统一计算 ——
   #   框架这套按 token 各计各的，而桌面/webview/浏览器各持一张 token（is-share=false），
   #   任一端的活跃操作不能续签另一端的空闲窗口，用户「一直在用却被判过期」。
   #   统一口径见 flowengine.auth.idle-timeout（UserPresenceService）。
   #   确需回到旧行为（按 token 计）时设 SA_TOKEN_ACTIVE_TIMEOUT=1800 覆盖即可。
   active-timeout: ${SA_TOKEN_ACTIVE_TIMEOUT:-1}
-  # 20260908-陈伟华-启用JWT以支持extra扩展参数，now-timeout为0时启用JWT模式
   now-timeout: 0
-  # 20261017-chenweihua（N-51，用户决策整段删除）：原此处有一整段 sa-token.excludes，
+  # 原此处有一整段 sa-token.excludes，
   # 经核实是死配置——SaTokenConfig 把 sa-token.* 绑定到 cn.dev33.satoken.config.SaTokenConfig，
   # 而该类没有 excludes 属性，整段绑定后被静默丢弃，从未生效过（危害是误导维护者
   # 以为 /auth/*、/ws-redis/** 等已全局排除，从而判断这些接口不需要额外防护）。
@@ -417,10 +414,10 @@ sa-token:
 # security配置
 security:
   # 排除路径（无需登录即可访问）
-  # 20261017-安全整改（F-01）：只保留"确实无法携带登录态"的基础路径与登录入口；
+  # 只保留"确实无法携带登录态"的基础路径与登录入口；
   # 业务模块前缀一律不再整段排除，改为只放行其静态文件路径（见下方 /*/*.* 段）。
   # 原因：前缀式排除会让整条 SaInterceptor 不执行，模块内所有 @SaCheckPermission 一并失效，
-  # 匿名即可增删改业务数据（详见 docs/20261017-后端安全审计报告.md F-01）。
+  # 匿名即可增删改业务数据（详见 docs/ F-01）。
   # 如个别业务端点确需匿名访问，请逐方法标注 @SaIgnore 并说明理由，不要再加前缀排除。
   excludes:
     - /*.html
@@ -431,28 +428,28 @@ security:
     - /error
     - /*/api-docs
     - /*/api-docs/**
-    # 20261018-chenweihua-安全整改（L-5）：删除僵尸排除规则 /studio/collab。
+    # 删除僵尸排除规则 /studio/collab。
     # 它是 WebSocket 端点，全仓无对应 HTTP 控制器映射，excludePathPatterns 对它本就不生效，
     # 留着只会让维护者误以为该端点免登录 —— 实际鉴权在 StudioCollabWebSocketConfig
     # 的 HandshakeInterceptor 上（要求携带有效票据）。
-    # 20261017-R3-009：删除死规则 /api/performance（全仓无对应控制器映射）；
+    # 删除死规则 /api/performance（全仓无对应控制器映射）；
     # 真实租户下拉端点为 /auth/tenant/list（AuthController 类级 @SaIgnore 放行），
     # 原 /api/tenant/list 全仓无映射，属失效白名单，一并删除。
-    # 20261016-chenweihua-安全加固：删除 /ws-redis/** 排除（重复出现两次）。
+    # 删除 /ws-redis/** 排除（重复出现两次）。
     # 该端点是 Redis 命令终端，握手请求必须走 Sa-Token 登录校验。
-    # 20261018-chenweihua-安全加固（M-3）：原为整段前缀 /fe/im/transport/**，
+    # 原为整段前缀 /fe/im/transport/**，
     # 命中 excludePathPatterns 后 SaInterceptor 整条不执行，控制器上的类级
     # @SaCheckLogin 一并成为死注解，8 个诊断端点匿名可达（已实测 200 满数据，
     # 泄露 instanceId / JVM 版本 / WebTransport 端口 / token 传参位置）。
     # 只保留确实无法携带登录态的 SSE 握手端点，其余回归全局登录校验。
-    # 20261018-chenweihua（M-4/L-6）：以下三条与控制器上的方法级 @SaIgnore 重复，
+    # 以下三条与控制器上的方法级 @SaIgnore 重复，
     # 保留作为双保险。登录入口一旦失效波及全部用户，而 @SaIgnore 能否让 SaInterceptor
     # 短路取决于 Sa-Token 版本行为，这里不承担这个风险。
     - /auth/code
     - /auth/login
     - /api/login
     - /fe/im/transport/sse/connect
-    # 20261029-安全审计整改（SEC-29-01）：删除全部 12 条 /fa/** 僵尸排除项。
+    # 删除全部 12 条 /fa/** 僵尸排除项。
     # 背景：flowengine-appfa-compat 兼容层已于 20261028 整体拆除（见根 pom.xml 注释），
     # appfa 移动端改为直连原生接口（/fe/**、/auth/**，见 appfa/vite.config.js 代理表）。
     # 后端已无任何 /fa 前缀的控制器映射，这些排除项全部空转（请求 404）。
@@ -473,7 +470,7 @@ security:
     # - /fa/api/learning/**
     # - /fa/admin/FileUploadServer/uploadFile
     # 若未来重新引入 /fa 兼容层，按 F-01 教训逐端点精确枚举，并说明每条为何必须匿名。
-    # 20261016-chenweihua-安全加固：删除此处的 /ws-redis/** 排除。
+    # 删除此处的 /ws-redis/** 排除。
     # Redis WebSocket CLI 不再免认证，且默认不注册（flowengine.redis-console.enabled=false）。
     # 开发时间：2026-09-07
     # 作者：chenweihua
@@ -488,7 +485,7 @@ security:
     # 影响：所有工作流业务接口现在需要登录认证
     # 例外：流程图图片接口仍需排除（<img>标签无法携带token）
     # - /workflow/**
-    # 20261017-安全整改（F-01）：静态资源目录改为「只放行文件路径」，不再放行整个前缀。
+    # 静态资源目录改为「只放行文件路径」，不再放行整个前缀。
     #
     # 背景：WebMvcConfig#addResourceHandlers 把 27 个上传目录全部映射成 /{module}/**，
     # 而这些前缀同时被业务控制器占用（如 /carousel/list、/wiki/article/1、/im/mail/inbox）。
@@ -526,14 +523,14 @@ security:
     - /library/*/*.*
     - /cms/*/*.*
     - /note/*/*.*
-    # 20261104-chenweihua 合同附件：与上面同一套口径，只放行 {module}/{yyyy-MM}/{file} 形态的
+    # 合同附件：与上面同一套口径，只放行 {module}/{yyyy-MM}/{file} 形态的
     # 带扩展名文件路径。附件由 <a href> / window.open 直接打开，浏览器不会带 Authorization 头，
     # 不登记就会 401；文件名是 UUID，不可枚举，危害面与既有 22 个模块一致。
     - /contract/*/*.*
-    # 20260909-新增：分片上传接口需要认证（不排除）
+    # 分片上传接口需要认证（不排除）
     # 原因：分片上传涉及文件上传操作，需要用户登录认证
     # - /admin/file_upload/**
-    # 20261017-chenweihua-安全加固（N-49，审计报告 P0）：删除 /attendance/** 排除。
+    # P0）：删除 /attendance/** 排除。
     # 原因：该前缀把 /attendance/admin/** 的增删改一并放行 —— AttendanceAdminController
     # 的 @SaCheck 注解数为 0，且命中 excludes 后整条 SaInterceptor 不执行（补注解也无效），
     # 导致未登录即可创建/删除任意考勤地点与规则，可用于设置任意 GPS 打卡点。
@@ -541,7 +538,7 @@ security:
     # （见 AttendanceAdminController 的 attendance:admin:* 注解）。
     # 原规则（已删除）：
     # - /attendance/**
-    # 20261017-chenweihua-安全加固（N-48，审计报告 P0）：删除失效的 /flowable-api/** 僵尸规则。
+    # P0）：删除失效的 /flowable-api/** 僵尸规则。
     # 真实路径是 /process-api /cmmn-api /dmn-api /event-registry-api /idm-api（见本文件上方注释），
     # 该 pattern 与真实路径完全不匹配，既没排除也没鉴权，只会误导后续维护者。
     # 这些路径由 Flowable 自己的 DispatcherServlet 提供、Sa-Token 拦截器覆盖不到，
@@ -550,8 +547,8 @@ security:
     # 原规则（已失效，保留痕迹）：
     # - /flowable-api/**
     # - /flowable-api/*
-    # 20260706-陈伟华-阶段 3.3 验证：临时放行 community / OA 业务接口，便于联调验证 delegate 真实数据通路
-    # 20261016-chenweihua-安全加固：该「联调临时放行」已直接删除 /fe/oa-c/** 排除规则。
+    # 3.3 验证：临时放行 community / OA 业务接口，便于联调验证 delegate 真实数据通路
+    # 该「联调临时放行」已直接删除 /fe/oa-c/** 排除规则。
     # 后果为 /fe/oa-c/** 下 16 个控制器全部匿名可达，且部分接口在取不到登录人时
     # 兜底使用 userId=1（租户管理员），等于匿名请求以最高权限身份执行写操作。
     # 如联调确需免登录，请按「最小路径 + 明确期限 + 单独 profile」方式重新申请，不要恢复 /**。
@@ -561,7 +558,7 @@ security:
     # 原因：<img>标签发起请求无法携带 Authorization 头，后端无需强制登录即可返回 PNG 图片
     # - /workflow/model/image/**
     - /workflow/model/image/**
-    # 登录页面设置：20261018-安全加固，此处原有的两条路径排除已删除。
+    # 登录页面设置：，此处原有的两条路径排除已删除。
     # 原因：excludePathPatterns 按「路径前缀」匹配，不区分 HTTP 方法，
     # /system/loginSettings 与 /system/loginSettings/template/** 同时放行了
     # 注解本该拦截的 PUT（保存设置）与 DELETE（恢复默认），
@@ -582,7 +579,7 @@ tenant:
   # 兜底租户号：无登录态的请求（开放接口、异步线程）按此租户过滤与写入。
   # 默认 000000 与初始化数据的默认租户一致；多租户部署用环境变量覆盖为主租户号。
   default-tenant-id: ${TENANT_DEFAULT_TENANT_ID:000000}
-  # strict-tables 已删除（20261018-chenweihua，M-8 安全整改）
+  # strict-tables 已删除（，M-8 安全整改）
   # 原用途：无登录态时只对清单内的表做租户过滤，清单外整表放行。
   # 取消 PlusTenantLineHandler 的 fail-open 之后，无登录态与有登录态走同一套
   # tenant.excludes 判定，本配置不再被任何代码读取，属死配置。
@@ -619,14 +616,14 @@ tenant:
     # 图标库为全局共享（不按租户隔离，与 sys_icon_collection 表无 tenant_id 列保持一致）
     - sys_icon
     - sys_icon_collection
-    # 20261018-chenweihua（M-8）：表单模板市场，按其业务语义（模板对所有租户公开上架、
+    # 表单模板市场，按其业务语义（模板对所有租户公开上架、
     # 带 market_status/review_status/recommend/price 等市场字段）属全局共享内容。
     # 该表是全库普查中唯一 tenant_id 未回填的表（实测 4 行，tenant_id 全为空串），
     # 取消无登录态 fail-open 之前必须在此登记，否则模板市场在匿名态会查不到内容。
     - fe_form_market
-    # 20261018-chenweihua-安全整改（H-6）：预约模块 fe_rsv_* 的 52 条排除已全部移除。
+    # 预约模块 fe_rsv_* 的 52 条排除已全部移除。
     #
-    # 【原注释为何是错的】原 20261009-fix 写的是「按 DDD schema 设计不含租户列
+    # 【原注释为何是错的】原  写的是「按 DDD schema 设计不含租户列
     # （20261007_reservation_schema.sql 无 tenant 字段）」，并称强加条件会导致预约接口 500。
     # 2026-10-18 实测推翻了这个前提：
     #   · fe_rsv_* 表共 52 张，带 tenant_id 列的也是 52 张（character varying NOT NULL，类型一致）；
@@ -637,7 +634,7 @@ tenant:
     #
     # 【移除后行为】按 tenant.default-tenant-id（000000）过滤，与移除前对这 176 行数据
     # 的可见结果完全一致（无一行会被过滤掉），但别的租户往后写入的数据不再对本租户可见。
-    # 20261009-fix：日志/备份/演示类表不参与租户隔离（数据量巨大或使用默认值无意义，
+    # 日志/备份/演示类表不参与租户隔离（数据量巨大或使用默认值无意义，
     # 统一由 default-tenant-id 兜底写入或本就不应带租户条件），从第二批开始加入排除，
     # 避免拦截器为其强加 tenant_id 条件导致冗余查列或写入默认值污染。
     - sys_database_backup_config
@@ -653,7 +650,7 @@ tenant:
 
 flowengine:
   # ── 演示模式（全局只读）─────────────────────────────────────────────
-  # 20261123-chenweihua：演示站对外展示时，任何人都不能改数据，但读接口必须照常可用。
+  # 演示站对外展示时，任何人都不能改数据，但读接口必须照常可用。
   # 判定不在 HTTP 方法上做（本仓 POST 里混着大量查询，一律拦会把列表页、预览页打成空白），
   # 而是下沉到 SQL 语义层：MyBatis Executor + JdbcTemplate 各自拦写语句，
   # 另有一个 Servlet Filter 兜住「不写库、先写盘 / 绕开 Mapper」的入口。
@@ -672,7 +669,7 @@ flowengine:
     allow-tables: ${DEMO_MODE_ALLOW_TABLES:sys_logininfor,sys_oper_log,sys_menu_access_log,sys_slow_log,sys_slow_page,sys_monitor_alert,sys_monitor_cleanup_history}
     message: ${DEMO_MODE_MESSAGE:演示环境已开启只读模式，禁止新增、修改、删除数据}
   # ── Teable 多维表格集成 ─────────────────────────────────────────────
-  # 20261113-chenweihua：API key 只存服务端（env TEABLE_API_KEY 注入），前端不持有。
+  # API key 只存服务端（env TEABLE_API_KEY 注入），前端不持有。
   # api-key 无默认值：未配置时代理 fail-closed 拒绝转发。api-url 指向 Teable nest
   # backend（默认本机 3001）；未部署 Teable 的环境可 enabled=false 关闭集成。
   teable:
@@ -682,7 +679,7 @@ flowengine:
     timeout-seconds: ${TEABLE_TIMEOUT_SECONDS:30}
     metadata-cache-ttl-seconds: ${TEABLE_METADATA_CACHE_TTL:60}
   # ── 登录凭据有效期 ──────────────────────────────────────────────────
-  # 20261020-chenweihua：这两个键此前只存在于 Java 的 @Value 默认值里
+  # 这两个键此前只存在于 Java 的 @Value 默认值里
   #   （RefreshTokenService#refreshTimeout / #accessTimeout），三个 yml 里都搜不到，
   #   想调登录时长只能改代码重新打包。现显式落到通用段，规则与其它项一致：
   #   「有环境变量就用环境变量，没有就用这里的默认值」；
@@ -705,7 +702,7 @@ flowengine:
   #   而持有刷新票据的正常用户无感知（前端到期前自动续期）。
   #
   # 【idle-timeout】用户级统一空闲窗口，单位秒，默认 2592000 = 30 天；-1 关闭该机制。
-  #   20261022-chenweihua：空闲失效从「Sa-Token 按 token 各计各的」上收为「后台按用户统一
+  #   空闲失效从「Sa-Token 按 token 各计各的」上收为「后台按用户统一
   #   计算并下发」——同一账号在桌面/webview/浏览器各持一张 token，旧口径下任一端的活跃
   #   操作不能续签另一端的空闲窗口（用户一直在用系统却被判过期）。现在由
   #   UserPresenceService 以 auth:idle:<tenant>:<userId> 为键维护单一 Redis 哨兵键，
@@ -725,7 +722,7 @@ flowengine:
     refresh-timeout: ${FLOWENGINE_AUTH_REFRESH_TIMEOUT:604800}
     access-timeout: ${FLOWENGINE_AUTH_ACCESS_TIMEOUT:1800}
     idle-timeout: ${FLOWENGINE_AUTH_IDLE_TIMEOUT:2592000}
-    # 20261121-chenweihua：显式落键（历史坑：enforce-clientid 只在 Java 默认值里，运维填了环境变量看不出是否生效）
+    # 显式落键（历史坑：enforce-clientid 只在 Java 默认值里，运维填了环境变量看不出是否生效）
     enforce-clientid: ${FLOWENGINE_AUTH_ENFORCE_CLIENTID:false}
     # 官方客户端准入：默认全关；先 enabled=true/enforce=false 观察，再 enforce=true 收紧
     device-attest:
@@ -738,7 +735,7 @@ flowengine:
       # 生产必填：官方安装包签名者证书指纹（SHA256，多个逗号分隔）。留空=不校验签名者，仅用于灰度
       required-signer-fingerprints: ${FLOWENGINE_AUTH_DEVICE_ATTEST_SIGNERS:}
   # ── 弱默认密钥自检 ──────────────────────────────────────────────────
-  # 20261029-安全加固：ProdSecretGuard 在启动期检查 5 项敏感配置（JWT 密钥 / 文件下载签名密钥 /
+  # ProdSecretGuard 在启动期检查 5 项敏感配置（JWT 密钥 / 文件下载签名密钥 /
   #   OSS 签名密钥 / 数据源口令 / Actuator 口令）是否仍是随源码分发的默认值，并在日志里汇总列出。
   #
   # 【默认行为 = 只告警，不影响启动】配置一律保持「有环境变量用环境变量、没有就用默认值」的
@@ -746,7 +743,7 @@ flowengine:
   #
 # 【strict-prod-secrets】true 时，prod profile 下若仍有默认密钥则拒绝启动（fail-closed）；
   #   dev / local 永远只告警，本地开发体验不受影响。
-  #   20261106-chenweihua-审计整改（BE-02）：默认值由 false 改为 true ——
+  #   默认值由 false 改为 true ——
   #   生产环境必须显式注入全部密钥环境变量才能启动，这是审计验收标准
   #   「未设环境变量启动失败」的落地；本地开发仍只告警，不受影响。
   #   需要在无密钥的生产/预发环境临时放行时，显式设 SECURITY_STRICT_PROD_SECRETS=false。
@@ -765,7 +762,7 @@ flowengine:
     # 跨域来源属部署相关信息，各环境的白名单写在各自的 application-<env>.yml，
     # 生产环境必须用环境变量注入真实域名，不要把本地开发端口带进去。
     #
-    # 20260930-chenweihua-修复登录 403 Invalid CORS request：
+    # 403 Invalid CORS request：
     # 此前这里写的是 ${CORS_ALLOWED_ORIGINS:本地开发白名单}。占位符默认值本身
     # 不是问题，问题是它落在通用段里，导致生产环境也会带上localhost 端口；
     # 且当时的排查只覆盖了「配置项配成什么」，没覆盖「dev server 实际跑在哪个端口」
@@ -774,7 +771,7 @@ flowengine:
     # 现改为按环境分置：开发端口在 application-dev.yml，生产靠环境变量注入。
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   ratelimiter:
-    # 20261019-限流链路核查：此前本开关从未出现在任何配置里（yml/yaml/properties 全无），
+    # 此前本开关从未出现在任何配置里（yml/yaml/properties 全无），
     # 而 org.flowengine.common.ratelimiter.config.RateLimiterConfig 上的
     # @ConditionalOnProperty(prefix="flowengine.ratelimiter", name="enabled", havingValue="true")
     # 没有 matchIfMissing ⇒ 条件不成立 ⇒ 切面 Bean 从未注册
@@ -805,7 +802,7 @@ flowengine:
     #    不受本开关影响（它一直在工作）。本开关只管 RuoYi 自研的这 4 处。
     enabled: ${FLOWENGINE_RATELIMITER_ENABLED:true}
   onlyoffice:
-    # 20261018-chenweihua：此前 flowengine.onlyoffice 在任何生效配置里都不存在，
+    # 此前 flowengine.onlyoffice 在任何生效配置里都不存在，
     # 只有 src/main/resources/config/onlyoffice-example.yml 里有示例值，而 Spring Boot
     # 不加载那个文件。结果 jwt-secret 恒为空 → OnlyOfficeUtil#isTokenEnabled() 恒 false →
     # OfficeEditorCallbackController 的 N-02 JWT 守卫静默失效。
@@ -817,7 +814,7 @@ flowengine:
     #         DS 没开的话回调里根本没有 token，后端无从校验。
     #   所以入站校验由 require-callback-token 单独控制。
     #
-    # 【20261026-chenweihua：默认值改为 true】
+    # 【：默认值改为 true】
     #   改动的依据（已实测）：DS 侧 token 三件套都是开着的 ——
     #     local.json: services.CoAuthoring.token.enable.request.outbox = true
     #                 services.CoAuthoring.token.outbox.inBody = true
@@ -840,7 +837,7 @@ flowengine:
     #   下面的默认值开箱即用，两端直接跑。是否换成长度更足、随机生成的密钥由你决定；
     #   替换时 jwt 是 HMAC-SHA256，两端必须整对一致，只换一端会导致验签失败。
     enabled: ${ONLYOFFICE_ENABLED:true}
-    # 20261025-chenweihua：api-url 补开箱默认值。
+    # api-url 补开箱默认值。
     # 默认值指向本机 Docker Desktop 里的 DS 容器（宿主 8078 -> 容器 80）。
     # 【为什么必须是 host.docker.internal 而不是 localhost】
     #   DS 回调时回传给本服务的下载地址，其 host 由 DS 自己的 HOST 环境变量决定；
@@ -850,7 +847,7 @@ flowengine:
     # 【生产部署】DS 与本服务不在同一台机器时，用环境变量改成实际可达地址，
     #   并同步把 DS 侧的 HOST 环境变量改成同一个 host，两边必须一字不差。
     api-url: ${ONLYOFFICE_API_URL:http://host.docker.internal:8078}
-    # 20261111-chenweihua-密钥取值顺序改为「JWT_SECRET 优先」：
+    # 优先」：
     # 【为什么要动这行】OnlyOffice 用 HS256 对称签名，本端与 DS 容器必须是同一个值，
     #   只改一端的表现是「编辑器加载出来了却连不上 DS、点文件名等于没反应」。
     #   本次容器化排障的根因正是两端各存了一份：DS 侧写死在它的 compose 里，
@@ -863,7 +860,7 @@ flowengine:
     # 【注意】不要把本行改回 ${ONLYOFFICE_JWT_SECRET:...} 单变量形式 —— 容器里
     #   现在注入的是 JWT_SECRET，改回去会静默用回默认密钥，又跟 DS 不一致。
     #
-    # 20261114-chenweihua：本行的兜底值只保证「启动不报错」，它不是密钥真源，别指望它和 DS 对上
+    # 本行的兜底值只保证「启动不报错」，它不是密钥真源，别指望它和 DS 对上
     # 【本机 IDEA 直跑怎么接真源】本机不走 docker compose，compose 的 env_file 对它无效
     #   ⇒ 必须自己把环境变量注入进来（三选一，推荐第一条）：
     #     · IDEA 装 EnvFile 插件：Run Configuration → EnvFile → 勾 Use EnvFile →
@@ -879,25 +876,24 @@ flowengine:
     jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:flowengine-onlyoffice-jwt-default-secret}}
     require-callback-token: ${ONLYOFFICE_REQUIRE_CALLBACK_TOKEN:true}
     edition: ${ONLYOFFICE_EDITION:community}
-    # 20261025-chenweihua：回调地址补默认值。
+    # 回调地址补默认值。
     # 这是 DS 回调本服务的地址，必须是 DS 容器能访问到的 地址，
     # 所以不能用 localhost（容器内的 localhost 指向 DS 自己）。
     callback-url: ${ONLYOFFICE_CALLBACK_URL:http://host.docker.internal:8083/fe/file/office/callback}
-    # 20261025-chenweihua：回源地址补默认值，指向新增的按 fileId+签名下载端点。
+    # 回源地址补默认值，指向新增的按 fileId+签名下载端点。
     # 【为什么不复用 /fe/file/office-download/download】那个端点按 filePath 下载，
     #   而物理路径是部署相关形态（本地磁盘绝对路径 / 对象存储对象键），
     #   绝对路径还会被路径根校验直接拒掉；改用 fileId 后协议与部署解耦。
     file-download-url: ${ONLYOFFICE_FILE_DOWNLOAD_URL:http://host.docker.internal:8083/fe/file/office-download/document}
-    # 20261025-chenweihua-协同模式配置（原先整段缺失，DS 只能按默认 fast 处理，
+    # 只能按默认 fast 处理，
     #   即多人可同时改同一段落，与「一份文档同时只有一个人改」的独占编辑预期不符）。
     #   strict = 严谨模式：同一文档只允许一个人真正编辑，第二个人进来是只读视图；
     #   fast   = 快速模式：多人可同时编辑，需要服务端另有合并算法兜底。
-    # 20261025-chenweihua-改默认值：需求更正为「用官方默认的协同编辑」，
+    # 需求更正为「用官方默认的协同编辑」，
     #   所以默认改成 fast（官方默认行为），并允许用户在编辑器里自行切换。
     co-editing-mode: ${ONLYOFFICE_CO_EDITING_MODE:fast}
     # 是否允许用户在编辑器内自行切换协同模式。true 时用户在「文件 → 高级设置 → 协作」能看到切换入口。
     co-editing-change: ${ONLYOFFICE_CO_EDITING_CHANGE:true}
-    # 20261025-chenweihua-审阅（修订）相关。
     # 【强制审阅】打开可编辑文档时直接进入审阅模式，所有改动记为修订而不是直接改写正文。
     #   对应 DS 的 editorConfig.customization.review.trackChanges。
     #   【写法注意】DS 10.0 已移除废弃的 customization.trackChanges，
@@ -916,22 +912,22 @@ flowengine:
     # 回源下载签名的有效期（秒）。DS 拉文档发生在用户打开编辑器那一刻，
     # 过期后重开会重新签发；但也不能太短 —— DS 内部排队转换可能已经超过这个时长。
     download-sign-expire-seconds: ${ONLYOFFICE_DOWNLOAD_SIGN_EXPIRE_SECONDS:300}
-    # 20261018-chenweihua-安全加固（M-11）：DS 保存回调里的 url 由服务端回源下载，
+    # DS 保存回调里的 url 由服务端回源下载，
     # 原先没有字节上限，伪造一个指向大文件的 url 就能把磁盘写满。
     # 默认 50MB，与 kkfileview.preview.max-file-size 对齐；文档更大就调大这个值。
     max-callback-download-size: ${ONLYOFFICE_MAX_CALLBACK_DOWNLOAD_SIZE:52428800}
-    # 20261025-chenweihua-引擎健康检查（前端靠它决定「走 OnlyOffice 还是走原来的预览链」）。
+    # OnlyOffice 还是走原来的预览链」）。
     # DS 8.x 的 /healthcheck 返回纯文本 true/false，未就绪时也是 200，所以判活必须看响应体。
     health-check-path: ${ONLYOFFICE_HEALTH_CHECK_PATH:/healthcheck}
     # 探活超时。DS 不可达时不能让它一直挂着，否则前端要等很久才回退。
-    # 20261025-chenweihua-由 2000 调到 5000：DS 的 /healthcheck 会真去查 postgres/redis/转换器，
+    # 2000 调到 5000：DS 的 /healthcheck 会真去查 postgres/redis/转换器，
     # 文档正在转换时这一步明显变慢，2 秒一过就被判成「引擎不可用」→ 整个系统静默回落到旧预览链。
     health-check-timeout-ms: ${ONLYOFFICE_HEALTH_CHECK_TIMEOUT_MS:5000}
-    # 20261025-chenweihua-抖动抑制：连续失败几次才判定引擎不可用。
+    # 连续失败几次才判定引擎不可用。
     # 单次超时只说明「这一次没赶上」，不等于 DS 挂了；达到阈值才广播「不可用」，
     # 避免用户点文件时在「进 OnlyOffice」和「进旧预览」之间反复横跳。
     health-check-failure-threshold: ${ONLYOFFICE_HEALTH_CHECK_FAILURE_THRESHOLD:2}
-    # 20261110-chenweihua-探活交叉验证：/healthcheck 超时后，再看一眼这份 SDK 脚本能否下载。
+    # /healthcheck 超时后，再看一眼这份 SDK 脚本能否下载。
     # 【为什么要有这一项】/healthcheck 会真去查 DS 内部的 postgres/redis/转换器，
     #   OA 侧数据库连接池被耗尽的那三分钟里它连续 18 轮超时，旧逻辑据此判「DS 真故障」并广播不可用，
     #   还建议重启容器 —— 实际 nginx/docservice 都活着，编辑器完全正常，纯属误报。
@@ -943,12 +939,11 @@ flowengine:
     sdk-check-path: ${ONLYOFFICE_SDK_CHECK_PATH:/web-apps/apps/api/documents/api.js}
     # 探活结果缓存时长（秒）。DS 不可用时每次打开都探一次，用户会先多等一个超时。
     status-cache-seconds: ${ONLYOFFICE_STATUS_CACHE_SECONDS:30}
-    # 20261025-chenweihua：后台探活间隔（秒）。
+    # 后台探活间隔（秒）。
     # 【为什么需要】只靠「用户打开文件时顺便探活」的话，DS 在服务启动时不可用、
     #   之后才被拉起来，恢复要等用户操作才能被发现。
     #   后台按这个节奏自己探，状态一变就记日志并通知前端。
     monitor-interval-seconds: ${ONLYOFFICE_MONITOR_INTERVAL_SECONDS:10}
-    # 20261025-chenweihua-编辑器提速开关。
     # 【为什么这四项默认关】独占编辑场景下聊天/评论/最近文件/反馈都用不上，
     #   但它们各自对应 DS 的一批资源（插件包 + 额外初始化请求），会直接拖慢「打开文档」。
     #   需要多人共编带评论时，把对应的环境变量置 true 即可，不用改代码重新发版。
@@ -960,7 +955,7 @@ flowengine:
     customization-forcesave: ${ONLYOFFICE_CUSTOMIZATION_FORCESAVE:true}
     # 自动保存 = 用户改完不点保存直接关页面会不会丢。默认沿用 DS 原行为（开）。
     customization-autosave: ${ONLYOFFICE_CUSTOMIZATION_AUTOSAVE:true}
-  # 20261026：多引擎 Office 路由。文件用哪个编辑器打开以本配置为唯一权威，
+  # 多引擎 Office 路由。文件用哪个编辑器打开以本配置为唯一权威，
   # 前端「新建/打开」统一先问 GET /fe/file/office/route，不在任何端写死清单；
   # 切换引擎只改这里的值（环境变量可覆盖），前端零改动。
   office:
@@ -969,7 +964,7 @@ flowengine:
       docx: ${OFFICE_ENGINE_DOCX:oa-office}
       xlsx: ${OFFICE_ENGINE_XLSX:oa-office}
       pptx: ${OFFICE_ENGINE_PPTX:oa-office}
-    # 20261111-chenweihua：oa-office 是静态产物，后端不探活；关掉即整体回退既有双引擎
+    # oa-office 是静态产物，后端不探活；关掉即整体回退既有双引擎
     oa-office-enabled: ${OA_OFFICE_ENABLED:true}
     mini-office:
       enabled: ${MINI_OFFICE_ENABLED:true}
@@ -977,17 +972,17 @@ flowengine:
       base-path: ${MINI_OFFICE_BASE_PATH:/mini-office}
       # 覆盖保存 PUT 的字节上限（oa-office 与既有通道共用），与 onlyoffice 回调下载上限对齐（50MB）
       max-file-size: ${MINI_OFFICE_MAX_FILE_SIZE:52428800}
-    # 20261113-chenweihua：oa-office 协同控制面。CRDT 同步在 Node relay（同 OnlyOffice DS 先例），
+    # oa-office 协同控制面。CRDT 同步在 Node relay（同 OnlyOffice DS 先例），
     # 后端发票据、按 filemanager 授权定读写、快照落 PG。relay-secret 须与 relay 的 COLLAB_SECRET 同值；
     # 留空=协同入口不开放（enter 回 503），fail-closed，不学 onlyoffice 放默认密钥。
     collab:
       relay-secret: ${OFFICE_COLLAB_RELAY_SECRET:}
       ws-url: ${OFFICE_COLLAB_WS_URL:ws://127.0.0.1:8790}
   studio:
-    # 20261001-chenweihua：协作免登录收窄——默认拒绝访客，握手必须携带有效 token
+    # 协作免登录收窄——默认拒绝访客，握手必须携带有效 token
     collab:
       allow-guest: ${STUDIO_COLLAB_ALLOW_GUEST:false}
-    # 20261007-chenweihua：AI SSE 使用有界线程池，避免突发请求创建无界线程。
+    # AI SSE 使用有界线程池，避免突发请求创建无界线程。
     # global-max-concurrency 限制同时运行的模型调用数；queue-capacity 只吸收短时突发，队列满时明确拒绝。
     # tenant/user 限制覆盖运行中与排队中的请求，避免单个租户占满全局资源。
     # 注：原独立顶层 flowengine 块与其余 flowengine 配置重复，已并入本块（20261007 联调修复）。
@@ -997,7 +992,7 @@ flowengine:
       tenant-max-concurrency: ${STUDIO_AI_TENANT_MAX_CONCURRENCY:4}
       user-max-concurrency: ${STUDIO_AI_USER_MAX_CONCURRENCY:2}
       request-timeout-ms: ${STUDIO_AI_REQUEST_TIMEOUT_MS:320000}
-  # 20261123-chenweihua：WorkAi 智能办公助手（前端 /workai）。
+  # WorkAi 智能办公助手（前端 /workai）。
   # 【凭证纪律】base-url / api-key / model-key 一律从环境变量注入，仓库里只保留空默认值：
   #   开发期用开发者本机环境变量（Key 不进仓库），生产由部署方 admin 在后台配置后覆盖。
   #   给空默认值不是「缺省不安全」，而是「没配就明确不可用」——/workai/models 会返回空列表，
@@ -1030,14 +1025,14 @@ flowengine:
       empty-policy: allow
   # 文件预览（fe 文件中心在线预览）
   preview:
-    # 20261018-chenweihua-修复启动失败：安全整改 F-06 把 @Value 的硬编码默认值去掉了，
+    # 安全整改 F-06 把 @Value 的硬编码默认值去掉了，
     # 并在 FeFilePreviewService 加了 @PostConstruct fail-fast，但三个 profile 都没配这个键。
     # 缺配置时该 @PostConstruct 直接抛 IllegalStateException，
     # 表现为启动期 UnsatisfiedDependencyException（feFilePreviewService → fileManagerScheduledTask），
     # 报错信息与真实原因完全对不上号，排查成本很高。
     #
     # 这里给基线一个仅限本机的弱默认值，保证 dev/本地能起来；
-    # 20261020-chenweihua-配置瘦身：application-prod.yml 原先重复配置了逐字符相同的值，
+    # application-prod.yml 原先重复配置了逐字符相同的值，
     # 属于「不会变的值」，已删除，生产同样回落到本行 —— 生效值与之前完全一致。
     # 正式部署请用环境变量注入强随机值覆盖：FLOWENGINE_PREVIEW_TOKEN_SECRET=$(openssl rand -hex 32)
     # 环境变量优先于本默认值。
@@ -1052,7 +1047,7 @@ flowengine:
     # 主路径：ImRealtimePushService（WS/SSE/Poll + 集群 Pub/Sub 扇出）+ ImOfflineQueueService（List 离线）。
     # stream-enabled=true 且 Redis 5.0+ 时，pushWithFallback 会并行写 Stream（不参与送达判定）。
     stream-enabled: false
-    # 【敏感词过滤】20260912-新增：支持敏感词过滤，可配置开关
+    # 【敏感词过滤】：支持敏感词过滤，可配置开关
     sensitive-word:
       enabled: false  # 默认关闭，配置敏感词后设为true
       replace-char: '***'  # 敏感词替换字符
@@ -1072,7 +1067,7 @@ flowengine:
       automatic-reconnect: true  # 自动重连
       max-inflight: 10  # 最大飞行窗口
     # 【WebTransport】已开启：独立 UDP/QUIC 4433；证书见 certs/webtransport
-    # 20261025-chenweihua-Docker 部署：容器里没有 Windows 证书路径，
+    # 部署：容器里没有 Windows 证书路径，
     #   打包部署时用 IM_WEBTRANSPORT_ENABLED=false 关掉本功能，
     #   证书路径也改为可被环境变量覆盖（IM_WEBTRANSPORT_SSL_KEY_PATH / _CERT_PATH）。
     webtransport-enabled: ${IM_WEBTRANSPORT_ENABLED:true}
@@ -1083,7 +1078,7 @@ flowengine:
       # 容器或固定部署目录用 IM_WEBTRANSPORT_SSL_KEY_PATH / IM_WEBTRANSPORT_SSL_CERT_PATH 覆盖。
       ssl-key-path: ${IM_WEBTRANSPORT_SSL_KEY_PATH:${user.dir}/certs/webtransport/localhost-key.pem}
       ssl-cert-path: ${IM_WEBTRANSPORT_SSL_CERT_PATH:${user.dir}/certs/webtransport/localhost.pem}
-      # 20261006-chenweihua-按环境分置：此前这里把开发端口（5173）写死在通用段，
+      # 此前这里把开发端口（5173）写死在通用段，
       # 生产环境也跟着带上，与 flowengine.cors 同样的毛病。改由各环境自己给：
       # 开发见 application-dev.yml，生产见 application-prod.yml。
       allowed-origins: ${IM_WEBTRANSPORT_ALLOWED_ORIGINS:https://localhost:443,https://127.0.0.1:443}
@@ -1096,7 +1091,7 @@ flowengine:
       allowed-origin-patterns: '${IM_WS_ALLOWED_ORIGIN_PATTERNS:${flowengine.cors.allowed-origins:}}'
     # 【遗留开关】legacy-stomp-enabled / legacy-pubsub-push-enabled 默认 false；主路径仅 RealtimePush
     # LayIM HTTP 入口已删；STOMP/legacy PubSub 仅显式开关启用
-    # 【动态配置总开关】20260908-新增：支持根据在线用户数动态调整配置
+    # 【动态配置总开关】：支持根据在线用户数动态调整配置
     dynamic-config-enabled: true  # 默认开启动态配置
     dynamic-config:
       # 配置调整模式：auto（自动）、manual（手动）
@@ -1219,7 +1214,7 @@ mybatis-encryptor:
   publicKey:
   privateKey:
 
-# api接口加密 —— 20261113-chenweihua 已退役（oa-web 安全审计 M12/E4）
+# api接口加密 ——  已退役（oa-web 安全审计 M12/E4）
 # 退役原因：浏览器持 RSA 私钥=保密性归零；AES-ECB 无语义安全；演示密钥对随源码泄露。
 # 口径冲突修复：原 enabled:true 强制 @ApiEncrypt 接口带加密头，而前端 VITE_APP_ENCRYPT=N
 # 不发头 → register/resetPwd/租户新增/updatePwd 四接口必 403。现关闭全局加密，
@@ -1230,14 +1225,14 @@ api-decrypt:
   enabled: false
   # AES 加密头标识
   headerFlag: encrypt-key
-  # 20261113-chenweihua：演示密钥对已删除（随源码分发即泄露，git 历史清理见 oa-web 清史脚本）。
+  # 演示密钥对已删除（随源码分发即泄露，git 历史清理见 oa-web 清史脚本）。
   # 保留空占位：enabled=false 时 ApiDecryptAutoConfiguration 不装配，密钥不被消费；
   # 未来若重启加密，必须 env 注入独立密钥对，fail-closed。
   publicKey: '${API_PUBLIC_KEY:}'
   privateKey: '${API_PRIVATE_KEY:}'
 
 springdoc:
-  # 20261116-chenweihua：本项目是纯 Java 工程，Kotlin 支持只会带来副作用。
+  # 本项目是纯 Java 工程，Kotlin 支持只会带来副作用。
   # 打开 /v3/api-docs 时 springdoc 的 KotlinDeprecatedPropertyCustomizer 会走
   # kotlin-reflect 解析响应模型；IM 语音/视频接口返回 fastjson2 的 JSONObject，
   # 其 Kotlin 元数据里的 containsKey(String..String?) 联合类型无法被 kotlin-reflect
@@ -1270,7 +1265,7 @@ springdoc:
       packages-to-scan: org.flowengine.system
     - group: 4.代码生成模块
       packages-to-scan: org.flowengine.generator
-    # 20261115-chenweihua 指标监测模块独立分组：B6 OpenAPI 归档需聚焦本模块端点（default 组实测为空、前 4 组均不含 indicator）
+    # 指标监测模块独立分组：B6 OpenAPI 归档需聚焦本模块端点（default 组实测为空、前 4 组均不含 indicator）
     - group: 5.指标监测模块
       packages-to-scan: org.flowengine.indicator
     # 20261129 P1：默认分组只扫 2 个包，824 个 Controller 大多数不入档。
@@ -1288,11 +1283,11 @@ xss:
     - /auth/**
     - /dev-api/auth/**
     - /formdesign/save
-    # 20260619-陈伟华-流程模型保存：body 是 BPMN XML，含大量 <bpmn:*> 标签，
+    # body 是 BPMN XML，含大量 <bpmn:*> 标签，
     # 走 XssHttpServletRequestWrapper 会被 HtmlUtil.cleanHtmlTag 全部剥掉，xmlLen 2001 → 282。
     - /flow/model/**
     - /flowable/rest/models/**
-    # 20260629-陈伟华-表单设计器：formContent 是 JSON 字符串（含 ", {, } 等），
+    # formContent 是 JSON 字符串（含 ", {, } 等），
     # 走 XssHttpServletRequestWrapper 会被 OWASP HTML Sanitizer 实体化成 &#34; {&#34;rule&#34;:[]}，
     # 刷新时 JSON.parse 直接报错。整组接口跳过 XSS 过滤。
     - /admin/formDesign/formContentSave
@@ -1301,7 +1296,7 @@ xss:
     - /admin/formDesign/formUpdate
     - /admin/formDesign/**
     - /dev-api/admin/formDesign/**
-    # 20260729-陈伟华-审批意见：opinionTxt 是用户纯文本意见（含中文全角字符 ， 。 等），
+    # opinionTxt 是用户纯文本意见（含中文全角字符 ， 。 等），
     # 走 XssHttpServletRequestWrapper 会被 OWASP HTML Sanitizer entity 化成 &#xff0c; &#xff1f;，
     # 数据库存的是 &#xff0c; 字面量而非原字符，整组接口跳过 XSS 过滤。
     - /workflow/step/addopinion
@@ -1311,27 +1306,27 @@ xss:
     - /workflow/step/opinionsList
     - /workflow/inststep/opinions
     - /workflow/inststep/opinionsList
-    # 20260729-陈伟华-草稿保存：draftData 是已 JSON.stringify 的字符串（含 \u003c、\u003e、\u0026 等被 Jackson escape 过的字符），
+    # draftData 是已 JSON.stringify 的字符串（含 \u003c、\u003e、\u0026 等被 Jackson escape 过的字符），
     # 走 XssHttpServletRequestWrapper.sanitizeJsonValues 解析 → sanitize → 重新序列化，会把里面的字符 HTML entity 化成 &lt; &gt; &amp;，
     # 后端再次 Jackson.readTree(draftData) 报 "Unexpected character '&' (code 38): was expecting double-quote to start field name"。
     - /workflow/saveDraftCallback
-    # 20260729-陈伟华-操作日志：extraData 是 JSON 字符串（存表单/附件/人员变化详情），
+    # extraData 是 JSON 字符串（存表单/附件/人员变化详情），
     # 走 XssHttpServletRequestWrapper.sanitizeJsonValues 会把里面的 " HTML entity 化成 &#34;，
     # 数据库存的是 &#34; 字面量而非原 "，前端日志面板渲染 JSON.parse 直接报错。整组接口跳过 XSS 过滤。
     - /workflow/process/addInstOperateLog
     - /workflow/inststep/addInstOperateLog
     - /workflow/step/addInstOperateLog
-    # 20260814-陈伟华-服务页配置：configJson 是 JSON 字符串（含 ", {, } 等），
+    # configJson 是 JSON 字符串（含 ", {, } 等），
     # 走 XssHttpServletRequestWrapper 会被 OWASP HTML Sanitizer entity 化成 &#34;，
     # 数据库存的是 &#34; 字面量而非原 "，编辑回显 JSON.parse 直接报错。整组接口跳过 XSS 过滤。
     - /system/servicePageConfig/**
-    # 20261109-chenweihua-企业微信服务页配置：serviceHtml 是 Tiptap 富文本 HTML，
+    # serviceHtml 是 Tiptap 富文本 HTML，
     # 走 XssHttpServletRequestWrapper 会被整段 cleanHtmlTag 剥成纯文本，段落/图片永久丢失。
     # 安全口径不放宽：保存侧 WecomServicesConfigServiceImpl 已用 XssSanitizer.sanitizeRichText
     # 做标签白名单清洗，读侧服务页再过 sanitizeRichTextHtml 才 v-html，与 hall/config、文章发布同一处置。
     - /system/wecomServicesConfig/**
     - /dev-api/system/wecomServicesConfig/**
-    # 20261104-chenweihua-流程使用帮助配置：basicInfo 是 Tiptap 富文本 HTML（<p>/<strong>/<img> 等），
+    # basicInfo 是 Tiptap 富文本 HTML（<p>/<strong>/<img> 等），
     # 走 XssHttpServletRequestWrapper 会对整段 JSON body 执行 HtmlUtil.cleanHtmlTag，
     # 实测 <p>E2E富文本</p><p>第二段含<img …/></p> 被剥成「E2E富文本第二段含」，格式与图片永久丢失；
     # title/tags 里的 < > 同样被吃掉。该接口只写入本页面自己渲染的配置内容，
@@ -1340,7 +1335,7 @@ xss:
     # （vite 代理会剥掉前缀，但直连 8083 或网关保留前缀的部署下 servletPath 含 /dev-api）。
     - /workflow/definition/hall/config
     - /dev-api/workflow/definition/hall/config
-    # 20261104-chenweihua-CRM 整组豁免：
+    # 整组豁免：
     # XssFilter 对非 GET/DELETE 的 JSON body 整体执行 HtmlUtil.cleanHtmlTag(json)，
     # 也就是说请求体里的每一个 HTML 标签都会被静默剥掉，且接口照样返回 200、无任何报错。
     # CRM 里已经有两个富文本字段踩在这上面：
@@ -1356,7 +1351,7 @@ xss:
     #   不能再依赖这个豁免兜底。
     - /crm/**
     - /dev-api/crm/**
-    # 20261106-chenweihua-信息平台文章发布/编辑：articleContent 是 TipTap（PC）与
+    # articleContent 是 TipTap（PC）与
     # 段落拼装（appfa 手机端）产出的富文本 HTML，同样会被整段 cleanHtmlTag 剥光 ——
     # appfa 的正文是 <p>转义文本</p> + <p><img src=…></p>，豁免前图片标签会连图一起丢，
     # 用户只看到「发的图片没了」。与 /crm/**、/workflow/definition/hall/config 同一处置。
@@ -1376,7 +1371,7 @@ lock4j:
   expire: 30000
 
 --- # Actuator 监控端点的配置项
-# 20260907-chenweihua-安全加固：生产环境仅暴露health，修复SEC-M4
+# 生产环境仅暴露health，修复SEC-M4
 # 安全警告：生产环境禁止暴露所有端点，仅暴露健康检查
 management:
   endpoints:
@@ -1425,9 +1420,9 @@ websocket:
   # 不再回落到通配 "*"：握手票据能挡住伪造身份，但挡不住跨站发起的握手。
   # 需要临时放开全部来源时注入 WEBSOCKET_ALLOWED_ORIGINS=*。
   allowedOrigins: ${WEBSOCKET_ALLOWED_ORIGINS:}
-  # 20260908-优化：心跳检测间隔（秒），默认 30 秒（服务端主动发送 Ping）
+  # 心跳检测间隔（秒），默认 30 秒（服务端主动发送 Ping）
   heartbeatInterval: 30
-  # 20260908-优化：连接超时阈值（秒），超过此时间未收到心跳则清理，默认 90 秒
+  # 连接超时阈值（秒），超过此时间未收到心跳则清理，默认 90 秒
   connectionTimeout: 90
   # 是否强制要求客户端传入 instanceId，默认 false（服务端自动生成）
   # 设为 true 时，客户端未传 instanceId 会拒绝握手
@@ -1442,7 +1437,7 @@ kkfileview:
   # 是否自动启动kkFileView进程
   # true: 主项目启动时自动启动kkFileView，关闭时自动关闭
   # false: kkFileView需要手动启动
-  # 20261025-chenweihua-Docker 部署：容器里没有 kkFileView 的本机进程可拉起，
+  # 部署：容器里没有 kkFileView 的本机进程可拉起，
   #   打包部署时用 KKFILEVIEW_AUTO_START=false 关掉自动拉起，
   #   再用 KKFILEVIEW_SERVER_URL 指向真正提供服务的地址（容器服务名或宿主机端口）。
   auto-start: ${KKFILEVIEW_AUTO_START:true}

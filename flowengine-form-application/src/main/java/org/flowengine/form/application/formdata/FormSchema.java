@@ -5,12 +5,11 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20260723-表单字段 Schema（从 form_design.form_content 或 fe_wf_model.form_json 解析得到）
+ * Schema（从 form_design.form_content 或 fe_wf_model.form_json 解析得到）
  *
  * 一个字段 = 一个 {@link FieldSchema}
  * 一次保存 = 一份 {@link FormSchema}
  *
- * @author 陈伟华
  */
 @Data
 public class FormSchema {
@@ -63,13 +62,13 @@ public class FormSchema {
         private Integer ordinal;
 
         /**
-         * 20261003-G2 行级子表物理化：是否物理化为独立子表（tableForm 组件 rule 顶层标记 physical:true）
+         * 行级子表物理化：是否物理化为独立子表（tableForm 组件 rule 顶层标记 physical:true）
          * 缺省 false = 走旧 JSONB 主表列，行为完全不变
          */
         private Boolean physical;
 
         /**
-         * 20261003-G2 行级子表物理化：子表内部字段定义（tableForm.children[tableFormColumn].children 解析结果）
+         * 行级子表物理化：子表内部字段定义（tableForm.children[tableFormColumn].children 解析结果）
          * 仅 physical=true 时非空，列顺序即表内列顺序
          */
         private List<FieldSchema> subFields;

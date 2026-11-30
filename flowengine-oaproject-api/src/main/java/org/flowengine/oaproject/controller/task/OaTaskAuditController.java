@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * OA任务提交审计Controller（B-P1-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/audit")

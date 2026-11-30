@@ -12,7 +12,6 @@ import jakarta.servlet.http.HttpServletRequest;
  * 辅助统计信息，客户端用什么方式调用（脚本、SDK、非 Web 线程）不该让在线用户记录和登录日志
  * 整体失败，因此统一在这里做空值兜底。
  *
- * @author 陈伟华
  */
 public class UserAgentUtils {
 

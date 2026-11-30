@@ -30,7 +30,6 @@ import java.util.Map;
  * 一段白话诊断横幅（地址、原因、修复建议），而不是只甩一行
  * {@code ApplicationContextException: Failed to start bean 'redisMessageListenerContainer'}。
  *
- * @author 陈伟华
  */
 public class StartupProgressListener implements ApplicationListener<ApplicationEvent>, EnvironmentAware {
 

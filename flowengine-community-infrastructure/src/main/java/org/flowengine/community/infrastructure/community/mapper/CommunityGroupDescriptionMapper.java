@@ -8,8 +8,6 @@ import org.flowengine.community.infrastructure.community.persistence.CommunityGr
 /**
  * 社区小组描述 Mapper 接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CommunityGroupDescriptionMapper extends BaseMapper<CommunityGroupDescriptionPO> {

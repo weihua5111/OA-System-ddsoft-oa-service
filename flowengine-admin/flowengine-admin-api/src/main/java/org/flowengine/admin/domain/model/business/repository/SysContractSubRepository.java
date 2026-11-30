@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * 合同子资源仓储（发票 / 任务 / 工单 / 变更 / 结算 / 收付款记录）
  *
- * <p>20261104-chenweihua 为什么单开一个端口而不塞进 {@link SysContractRepository}：</p>
+ * <p> 为什么单开一个端口而不塞进 {@link SysContractRepository}：</p>
  * <ul>
  *   <li>主表端口已有 30 多个方法，再把六组 28 个接口需要的读写并进去就是 70 个方法的巨型接口，
  *       改一处要通读全文件；按「主表 + 明细」和「子资源」分开，两边各自一眼看完。</li>
@@ -186,7 +186,7 @@ public interface SysContractSubRepository {
     /**
      * 删除合同时一并逻辑删除十三张子表。
      *
-     * <p>20261104-chenweihua 必须带 task_comment 与 change_diff：这两张没有 contract_id 的话
+     * <p> 必须带 task_comment 与 change_diff：这两张没有 contract_id 的话
      * 就得先查任务ID/变更ID 再 IN 删除，合同多时会踩 IN 长度上限，也会留下孤儿行。</p>
      */
     void deleteAllByContractIds(Collection<Long> contractIds);

@@ -17,9 +17,8 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 配置开关：flowengine.form.cache.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260402-新增：L1 Caffeine本地缓存实现
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * ：L1 Caffeine本地缓存实现
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -67,7 +66,7 @@ public class FormCaffeineConfig {
      * - 容量：5000条
      * - TTL：15分钟
      * - 适用：表单设计信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -88,7 +87,7 @@ public class FormCaffeineConfig {
      * - 容量：10000条
      * - TTL：5分钟
      * - 适用：表单数据内容
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -109,7 +108,7 @@ public class FormCaffeineConfig {
      * - 容量：1000条
      * - TTL：30分钟
      * - 适用：表单分组信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -130,7 +129,7 @@ public class FormCaffeineConfig {
      * - 容量：5000条
      * - TTL：10分钟
      * - 适用：应用基本信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -151,7 +150,7 @@ public class FormCaffeineConfig {
      * - 容量：500条
      * - TTL：30分钟
      * - 适用：应用分类信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -172,7 +171,7 @@ public class FormCaffeineConfig {
      * - 容量：5000条
      * - TTL：2分钟
      * - 适用：最近使用的应用
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -193,7 +192,7 @@ public class FormCaffeineConfig {
      * - 容量：3000条
      * - TTL：5分钟
      * - 适用：快速访问应用
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -214,7 +213,7 @@ public class FormCaffeineConfig {
      * - 容量：2000条
      * - TTL：30分钟
      * - 适用：表单字段版本
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -235,7 +234,7 @@ public class FormCaffeineConfig {
      * - 容量：1000条
      * - TTL：15分钟
      * - 适用：预警规则信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>

@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * 依赖说明：avue 的列结构存在 avue_config.option_json 里，本服务在建表那一刻读一次
  * 并固化快照，之后读写行数据不再依赖 avue 运行时。
  *
- * 20261108-chenweihua：新增超级表格物理表管理。
+ * 新增超级表格物理表管理。
  */
 @Slf4j
 @RequiredArgsConstructor

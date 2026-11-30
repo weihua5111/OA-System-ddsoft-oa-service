@@ -18,9 +18,7 @@ import java.util.Optional;
  * 委托 flowengine-domain 中定义的 ISysUserService 接口实现功能，
  * 将 SysUserVo 转换为领域层的 DTO。
  *
- * @author 陈伟华
- * @date 2026-04-08
- * @note 20260412-修复 P0-4：移除对 flowengine-system 的依赖，改为依赖 flowengine-domain 的接口
+ *  P0-4：移除对 flowengine-system 的依赖，改为依赖 flowengine-domain 的接口
  */
 @Slf4j
 @Service

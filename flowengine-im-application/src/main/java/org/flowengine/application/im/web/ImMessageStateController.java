@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * IM消息状态控制器
  * <p>
- * 20260912：ACK 强制使用登录用户，禁止 body 伪造 userId。
+ * ACK 强制使用登录用户，禁止 body 伪造 userId。
  */
 @Slf4j
 @Validated

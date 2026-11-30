@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 发票。
- * 20261026-chenweihua：发票只能作废不能删除（status='voided'），
+ * 发票只能作废不能删除（status='voided'），
  * 作废态与开具态必须分开存，否则统计口径无法区分「没开票」和「开了又废了」。
  *
  * <p>本实体为纯 POJO，<b>不带任何 MyBatis 注解</b>（领域层红线 R1/R3）。
@@ -101,7 +101,7 @@ public class FeCrmInvoice implements Serializable {
     /**
      * 订单归属人姓名。
      *
-     * <p>20261030-chenweihua（BP-11）：按 order_owner_id 取订单归属人的姓名，由应用层回填。
+     * <p>：按 order_owner_id 取订单归属人的姓名，由应用层回填。
      */
     private String orderOwnerName;
 

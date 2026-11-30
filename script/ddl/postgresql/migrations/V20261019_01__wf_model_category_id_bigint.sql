@@ -1,4 +1,4 @@
--- 20261019-chenweihua fe_wf_model.category_id 由 varchar 迁移为 bigint
+-- fe_wf_model.category_id 由 varchar 迁移为 bigint
 --
 -- 为什么要迁：
 --   fe_wf_category 有两个容易混淆的列：

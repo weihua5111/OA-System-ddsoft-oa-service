@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 血缘溯源轨迹持久化对象（ind_ops_trace）。
  */
 @Data

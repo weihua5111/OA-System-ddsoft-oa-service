@@ -7,7 +7,6 @@ import org.flowengine.admin.domain.model.business.entity.OrderSettingEntity;
 /**
  * 订单设置 Mapper 接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface OrderSettingMapper extends BaseMapper<OrderSettingEntity> {

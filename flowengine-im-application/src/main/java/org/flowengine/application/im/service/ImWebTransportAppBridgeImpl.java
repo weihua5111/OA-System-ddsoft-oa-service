@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 20260911-新增：WebTransport 鉴权与上行分发（对齐 WS 业务语义）。
+ * WebTransport 鉴权与上行分发（对齐 WS 业务语义）。
  */
 @Slf4j
 @Service

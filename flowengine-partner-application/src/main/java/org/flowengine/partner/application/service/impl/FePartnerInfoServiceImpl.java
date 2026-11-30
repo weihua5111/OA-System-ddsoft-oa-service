@@ -75,7 +75,7 @@ import java.util.stream.Collectors;
 
 /**
  * 伙伴主档应用服务（契约 01 卷资源 info）。
- * 20261115-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （契约 00 卷：应用服务出现任何 *Mapper 字段即违规）。
  *
  * <p><b>status 是状态机，不是可随意改的字段</b>：通用 update 不碰 status ——

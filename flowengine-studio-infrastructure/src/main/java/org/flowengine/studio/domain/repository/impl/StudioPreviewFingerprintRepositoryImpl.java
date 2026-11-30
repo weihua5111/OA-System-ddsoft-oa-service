@@ -12,7 +12,6 @@ import java.util.HexFormat;
 
 /**
  * 预览数据指纹仓储实现（DDD Infrastructure 层）。
- * 20261028-chenweihua
  *
  * <p>【实时聚合、刻意不加服务端缓存】：指纹是「数据是否已变」的权威判定，
  * 一旦被缓存，缓存窗口内的编辑保存就会让前端误判「没变」而继续渲染旧快照 ——
@@ -23,7 +22,6 @@ import java.util.HexFormat;
  * 这里再兜一层「当前时间戳散列」——指纹必然与任何历史值不同，
  * 前端因此走全量重拉。宁可多拉一次，不可错用旧缓存。</p>
  *
- * @author chenweihua
  */
 @Repository
 @RequiredArgsConstructor

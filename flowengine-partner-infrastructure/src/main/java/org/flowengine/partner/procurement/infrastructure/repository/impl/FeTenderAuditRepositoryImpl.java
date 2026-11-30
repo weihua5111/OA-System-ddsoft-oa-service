@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 流程审计仓储实现（06 卷）。20261117-chenweihua：append-only ⇒ 仅 insert + 读，无 update/delete；默认 at 倒序；零裸 SQL。
+ * 流程审计仓储实现（06 卷）。：append-only ⇒ 仅 insert + 读，无 update/delete；默认 at 倒序；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

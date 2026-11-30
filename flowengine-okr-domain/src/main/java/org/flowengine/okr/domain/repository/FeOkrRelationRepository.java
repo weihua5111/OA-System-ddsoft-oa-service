@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * OKR 通用关联仓储（fe_okr_relation）。
- * <p>20261110-chenweihua：领域层端口，实现走 MyBatis-Plus 在 infrastructure。
+ * <p>：领域层端口，实现走 MyBatis-Plus 在 infrastructure。
  * <p>端口只暴露本功能真正用到的四种操作：按源查列表、按源+目标查重、插入、按 id 软删。
  * 不提供 update —— 关联没有可编辑字段，改关联的语义就是「删了再加」，
  * 与其留一个永远没人调（或调错）的整行更新，不如不声明。

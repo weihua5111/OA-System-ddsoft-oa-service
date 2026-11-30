@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 退款单命令对象。
- * 20261026-chenweihua：字段对齐 fe_crm_refund 的业务列（审计列由框架填充，前端不提交）。
+ * 字段对齐 fe_crm_refund 的业务列（审计列由框架填充，前端不提交）。
  *
  * <p>status 与 approvalId 服务端不采信前端传值 —— 退款状态只能由提交/审批动作推进。
  */
@@ -59,7 +59,7 @@ public class RefundCmd {
     /**
      * 退款方式（转账 / 现金 / 支票 / 其它，取值域与付款方式一致）。
      *
-     * <p>20261123-chenweihua：表与实体都有 method 列、列表也有「退款方式」列，
+     * <p>：表与实体都有 method 列、列表也有「退款方式」列，
      * Cmd 却没收 —— 表单填了进不了库，这一列永远「—」。
      */
     private String method;

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua：P2-07 文件评论端点（列表/发表/删除）。
+ * 07 文件评论端点（列表/发表/删除）。
  */
 @Slf4j
 @RestController

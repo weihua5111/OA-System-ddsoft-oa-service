@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 公告类型（契约 06 卷 §6.2，字典 tender_notice_type）。
- * 20261117-chenweihua：真源 demo/procurement.ts noticeTypeLabel（11 类，含比价/出售/询比价信息型）。
+ * 真源 demo/procurement.ts noticeTypeLabel（11 类，含比价/出售/询比价信息型）。
  */
 @Getter
 public enum TenderNoticeTypeEnum {

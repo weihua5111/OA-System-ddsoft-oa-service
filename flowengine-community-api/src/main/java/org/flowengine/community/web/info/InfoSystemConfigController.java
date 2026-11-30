@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 信息系统配置接口
  *
- * @author flowengine
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/fe/info-c/system")
@@ -25,7 +23,7 @@ public class InfoSystemConfigController {
     }
 
     /**
-     * 20261106-chenweihua-配置写入口原先无判定，任何登录用户都能覆写 home_config / publish_config，
+     * 配置写入口原先无判定，任何登录用户都能覆写 home_config / publish_config，
      * 而 publish_config 决定全站文章的栏目归属，属于全局配置。与同包 InfoManageController 沿用
      * LoginHelper 管理员口径一致（模块内没有已注册的 info:* 权限点，新增未注册权限点会全员 403）。
      */

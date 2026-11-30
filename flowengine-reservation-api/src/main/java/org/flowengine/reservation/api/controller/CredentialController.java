@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 数字凭证接口。
- * 20261007-chenweihua：P0 §1.4 冻结路径——
+ * P0 §1.4 冻结路径——
  * GET /reservation/credential/{orderId}、POST /reservation/qr/refresh/{orderId}。
  * 签发/撤销走内部编排（A3 订单流转调用应用服务），不在此暴露写接口，
  * 避免「绕过订单状态直接发证」的口子。

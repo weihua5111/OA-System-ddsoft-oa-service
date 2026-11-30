@@ -19,10 +19,8 @@ import java.util.stream.Collectors;
 
 /**
  * 应用角标Controller
- * 20260515-陈伟华-应用角标管理接口
+ * 应用角标管理接口
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Tag(name = "应用角标管理", description = "应用角标：批量查询、单个查询")
@@ -36,7 +34,7 @@ public class NewtabAppBadgeController {
 
     /**
      * 批量获取应用角标
-     * 20260515-陈伟华-前端异步调用，不阻塞应用列表加载
+     * 前端异步调用，不阻塞应用列表加载
      */
     @SaCheckLogin
     @GetMapping("/batch")
@@ -47,7 +45,6 @@ public class NewtabAppBadgeController {
             return R.fail("应用ID列表不能为空");
         }
 
-        // 20260515-陈伟华-解析应用ID列表
         List<Long> idList = Arrays.stream(appIds.split(","))
                 .map(String::trim)
                 .filter(StrUtil::isNotBlank)
@@ -58,14 +55,13 @@ public class NewtabAppBadgeController {
             return R.fail("应用ID列表不能为空");
         }
 
-        // 20260515-陈伟华-批量查询角标
         Map<Long, Integer> badgeMap = appBadgeService.getBatchBadge(idList);
         return R.ok(badgeMap);
     }
 
     /**
      * 获取单个应用角标
-     * 20260515-陈伟华-实时查询单个应用的角标数量
+     * 实时查询单个应用的角标数量
      */
     @SaCheckLogin
     @GetMapping("/single")

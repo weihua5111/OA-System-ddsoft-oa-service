@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261123-chenweihua：统一上传入口的"临时态"维护。
+ * 统一上传入口的"临时态"维护。
  *
  * <p>生命周期：统一入口上传成功 → {@link #markTemp} 打 temp=1 → 业务登记成功
  * {@link #markReferenced} 置 0 → 未登记且超过 72h 的由 {@link #purgeExpired} 回收行 + 物理文件。

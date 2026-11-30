@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 授权等级（契约 03 卷 §3.6 partner_auth_grade，真源 demo/authorization.ts AuthGrade）。
- * 20261116-chenweihua：authorization.grade 取值收敛到此枚举，后端不得另立同义值。
+ * authorization.grade 取值收敛到此枚举，后端不得另立同义值。
  */
 @Getter
 public enum PartnerAuthGradeEnum {

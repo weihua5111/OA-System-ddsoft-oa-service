@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 承接方案（契约 05 卷 §5.8 专项族 exit，表 fe_partner_successor_plan）。
- * 20261116-chenweihua：运行期产生，不补业务种子。
+ * 运行期产生，不补业务种子。
  *
  * <p>纯 POJO；对外字段以附录 A.100.17 为准
  * （id/exitId/partnerId/successorId/category/share/status/note/createdAt/confirmedAt）。

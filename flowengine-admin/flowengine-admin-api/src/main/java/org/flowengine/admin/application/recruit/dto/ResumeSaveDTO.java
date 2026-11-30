@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 简历保存/更新DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "简历保存/更新DTO")

@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * 个人设置 - App端TabBar配置实体（uniapp配置）
  * 参考若依 AppIcon实现
  *
- * @author ChenWeihua
  */
 @Data
 @TableName("sys_app_tabbar")

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260605-表单明细数据 VO
+ * VO
  * 用于表单明细数据查询结果
  */
 @Data

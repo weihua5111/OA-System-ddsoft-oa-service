@@ -5,7 +5,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.office.FeOfficePdfConversionPO;
 
 /**
- * 20260405-PDF转换记录Mapper
  */
 @Mapper
 public interface FeOfficePdfConversionMapper extends BaseMapper<FeOfficePdfConversionPO> {

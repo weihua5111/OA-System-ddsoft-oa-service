@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
  * 价格实体
  * 对应前端价格管理模块 - index.vue
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

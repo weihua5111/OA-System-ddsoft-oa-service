@@ -2,7 +2,7 @@ package org.flowengine.hr.application.talent.service;
 
 /**
  * Offer 跨域联动服务（B3-T5，FR-REC-05）。
- * 20261117-chenweihua：前端语义真源 D:\dev\oa-web\src\views\hr\demo\talent-effects.ts
+ * 前端语义真源 D:\dev\oa-web\src\views\hr\demo\talent-effects.ts
  * acceptOffer(L43)/depositOfferTalent(L122) + offer.vue offerAction 状态机的后端单事务承接。
  * 通用 CRUD 无副作用红线：状态流转/入职投影/人才沉淀/留痕只在本专用服务写。
  */

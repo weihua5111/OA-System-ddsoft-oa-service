@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 任务关联仓储实现。
- * 20261010-chenweihua：双向索引（KR→任务、任务→KR）都已建，两个方向的查询都走索引。
+ * 双向索引（KR→任务、任务→KR）都已建，两个方向的查询都走索引。
  * 解绑用逻辑删（del_flag），配合库上唯一索引含 del_flag 条件，解绑后可重新挂载。
  */
 @RequiredArgsConstructor

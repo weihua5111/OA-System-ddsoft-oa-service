@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
-/** pm_stage 实体（20261127-chenweihua：PM 通用项目管理） */
+/** pm_stage 实体（：PM 通用项目管理） */
 @Data
 @Accessors(chain = true)
 @TableName("pm_stage")

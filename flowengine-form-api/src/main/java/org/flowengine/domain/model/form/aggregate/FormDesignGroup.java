@@ -10,11 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20260628-陈伟华-表单设计分类聚合根
+ * 表单设计分类聚合根
  *
  * 树形结构分类，用于组织表单（指标分类 / 表单分类）
  *
- * @author Cursor (20260628 完整实现)
  */
 @Data
 @Builder

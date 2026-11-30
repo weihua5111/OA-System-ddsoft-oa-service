@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * IM设置 - 消息存储时长配置（设置页 8.2）
  * <p>对应前端 im-config.vue 的 msgSaveTime 配置项，前端通过 /admin/imMsgSaveSetting/* 读写。</p>
  *
- * @author WorkBuddy
  */
 @Data
 @Accessors(chain = true)

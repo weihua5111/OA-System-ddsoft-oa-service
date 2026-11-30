@@ -36,8 +36,6 @@ import java.util.List;
  *   <li>快照行由 PG trigger fe_wf_process_definition_immutable 保护，禁止修改内容列</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Service
 public class ProcessPublisher {
@@ -45,7 +43,7 @@ public class ProcessPublisher {
     private static final Logger log = LoggerFactory.getLogger(ProcessPublisher.class);
 
     /**
-     * 20261014-A0-2 第 6 批：数据访问由 WorkflowModelMapper 收敛到领域端口 WorkflowModelRepository。
+     * 2 第 6 批：数据访问由 WorkflowModelMapper 收敛到领域端口 WorkflowModelRepository。
      */
     private final WorkflowModelRepository modelRepository;
     /**

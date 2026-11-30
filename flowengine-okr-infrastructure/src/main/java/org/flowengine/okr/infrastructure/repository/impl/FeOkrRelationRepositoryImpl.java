@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * OKR 通用关联仓储实现。
- * 20261110-chenweihua：读一律带 del_flag='0'，删除走软删，与模块内其它仓储实现同构。
+ * 读一律带 del_flag='0'，删除走软删，与模块内其它仓储实现同构。
  */
 @RequiredArgsConstructor
 @Repository

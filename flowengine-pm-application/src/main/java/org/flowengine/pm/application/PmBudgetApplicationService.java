@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 预算与挣值应用服务（20261127-chenweihua，B8 契约 05 §16）
+ * 预算与挣值应用服务（，B8 契约 05 §16）
  * <p>
  * BAC=Σ预算行 planned_amount；AC=Σ费用记录（含红冲负数，工时归集由 B6 写入）；
  * 任务预算权重按估时占比分摊 BAC，PV 用最新基线明细摊布、EV 用任务 progress。
@@ -64,7 +64,7 @@ public class PmBudgetApplicationService {
         w.orderByAsc(PmBudgetItem::getCreateTime);
         List<PmBudgetItem> items = budgetItemRepository.selectList(w);
         // 契约「成本字段需管理预算权限」：金额类字段对无 budget:manage 者整体遮蔽（仅出参遮蔽，不落库）
-        // 20261128-chenweihua：原实现只遮 committedAmount，plannedAmount 仍外泄，等于成本口径对访客全开
+        // 原实现只遮 committedAmount，plannedAmount 仍外泄，等于成本口径对访客全开
         if (!permission.hasPerm(projectId, "budget:manage")) {
             items.forEach(i -> {
                 i.setPlannedAmount(null);
@@ -343,7 +343,7 @@ public class PmBudgetApplicationService {
     }
 
 
-    /** 20261127-chenweihua：挣值历史趋势（每日快照 PV/EV/AC），供前端三线折线 */
+    /** 挣值历史趋势（每日快照 PV/EV/AC），供前端三线折线 */
     public java.util.List<java.util.Map<String, Object>> evmTrend(Long projectId, LocalDate from, LocalDate to) {
         permission.requireView(projectId);
         com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<org.flowengine.pm.domain.model.entity.PmDailySnapshot> w =

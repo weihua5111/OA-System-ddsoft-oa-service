@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 目标服务测试。
- * 20261010-chenweihua：覆盖方案 §4 M2 的 8 项里最容易写错的三条硬规则——
+ * 覆盖方案 §4 M2 的 8 项里最容易写错的三条硬规则——
  * ① 唯一 owner 必填（多人共责等于无人负责，方案明确定稿 NOT NULL）；
  * ② 同级权重合计必须 = 100（不校验则权重形同虚设，加权汇总会系统性偏移）；
  * ③ 放弃必须填原因（不填则「为什么不做」在复盘时无据可查）。
@@ -51,11 +51,11 @@ class ObjectiveApplicationServiceTest {
         cycleRepository = new StubCycleRepository();
         cycleRepository.insert(newCycle(1L));
         changeTrace = new OkrTestChangeRecorder();
-        // 20261010-chenweihua：本类测的是写路径（创建/权重/归档只读），
+        // 本类测的是写路径（创建/权重/归档只读），
         // 数据权限不该干扰它们，故注入一个 ALL 档位的 Resolver——
         // 相当于「有全公司权限的人」，这是写路径的常规前提。
         // 数据权限自身的接线由 OkrDataScopeWiringTest 单独覆盖。
-        // 20261107-chenweihua：写路径不涉及协作人与回复两张关联表，注入空实现即可。
+        // 写路径不涉及协作人与回复两张关联表，注入空实现即可。
         service = new ObjectiveApplicationService(objectiveRepository, keyResultRepository,
                 cycleRepository, OkrTestRelationRepos.emptyCollaborators(),
                 OkrTestRelationRepos.emptyReplies(), Scopes.permissive(), changeTrace.recorder());
@@ -441,7 +441,7 @@ class ObjectiveApplicationServiceTest {
     /**
      * 按更新入参的契约拼一份「表单」实体。
      *
-     * <p>20261106-chenweihua：不能直接改仓储里取出的实例——本测试的替身仓储返回同一个对象，
+     * <p>：不能直接改仓储里取出的实例——本测试的替身仓储返回同一个对象，
      * 改它等于把「改动前」一起改了，留痕器的 diff 永远为空，留痕测试会假绿。
      * 真实仓储每次 select 都新建对象，所以必须传副本。
      */

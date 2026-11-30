@@ -11,8 +11,6 @@ import java.util.Map;
  *
  * <p>一期不接审批流、不做 AI 审查、不重建用户权限；复用现有 sa-token。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaContractMgtService {
 

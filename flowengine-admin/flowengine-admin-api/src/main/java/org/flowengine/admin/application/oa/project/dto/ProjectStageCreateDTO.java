@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 项目阶段创建DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class ProjectStageCreateDTO implements Serializable {

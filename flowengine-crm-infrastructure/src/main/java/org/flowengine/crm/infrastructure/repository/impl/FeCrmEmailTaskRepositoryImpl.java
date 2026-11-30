@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 邮件群发仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导。
@@ -133,7 +132,7 @@ public class FeCrmEmailTaskRepositoryImpl implements FeCrmEmailTaskRepository {
 
     /**
      * 查询条件拼装：查询条件为 null 时只保留未删除条件。
-     * 20261026-chenweihua：日期区间落在创建时间上而不是发送时间上 ——
+     * 日期区间落在创建时间上而不是发送时间上 ——
      * 列表里绝大多数是还没发的任务，这些任务没有发送时间，按发送时间筛会把它们整批筛掉。
      */
     private LambdaQueryWrapper<FeCrmEmailTaskPO> buildWrapper(EmailTaskQuery query) {
@@ -157,7 +156,7 @@ public class FeCrmEmailTaskRepositoryImpl implements FeCrmEmailTaskRepository {
     /**
      * 审核状态筛选（与短信群发同一口径）。
      *
-     * 20261027-chenweihua：all = 排除未提交；pending = 待审核；approved = 审核通过（待发送 / 已发送）；rejected = 审核否决。
+     * all = 排除未提交；pending = 待审核；approved = 审核通过（待发送 / 已发送）；rejected = 审核否决。
      */
     private void applyAuditStatus(LambdaQueryWrapper<FeCrmEmailTaskPO> wrapper, String auditStatus) {
         if (StringUtils.isBlank(auditStatus)) {

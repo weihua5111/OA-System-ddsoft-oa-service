@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerQuotaUsagePO;
 
 /**
  * FePartnerQuotaUsage 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：只追加流水，无 remark/归属列；occurAt 为文本列直映。
+ * 只追加流水，无 remark/归属列；occurAt 为文本列直映。
  */
 public final class FePartnerQuotaUsageConverter {
 

@@ -13,8 +13,6 @@ import java.util.List;
  * 导致运行时 Invalid bound statement 异常。这里把核心方法改成 MyBatis 注解 SQL，
  * 彻底脱离对 xml 的依赖。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface StepDefinitionMapper extends BaseMapper<StepDefinitionPO> {

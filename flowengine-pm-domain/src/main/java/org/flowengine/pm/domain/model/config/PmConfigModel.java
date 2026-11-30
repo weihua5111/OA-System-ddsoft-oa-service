@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 项目类型配置模型（20261127-chenweihua）
+ * 项目类型配置模型（
  * <p>
  * 对应 pm_project_type.config_json / pm_project.config_json 的六份配置。
  * 建项时整块拷贝实例化并锁定 template_version，类型升级只影响新项目。

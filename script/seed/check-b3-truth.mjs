@@ -1,4 +1,4 @@
-// 20261115-chenweihua B3 冒烟证据真值抽查：契约形状 + DB 真值计数 + 分页/排序口径。
+// B3 冒烟证据真值抽查：契约形状 + DB 真值计数 + 分页/排序口径。
 // 证据文件由 indicator-smoke.ps1 落盘（无 BOM UTF-8）。用法：node script/seed/check-b3-truth.mjs
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -9,7 +9,6 @@ import org.flowengine.admin.domain.model.business.entity.ColumnEntity;
  *
  * <p>2026-08-08 新增：用于支撑 /system/column/* 接口，详见 ColumnEntity 注释。</p>
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ColumnMapper extends BaseMapper<ColumnEntity> {

@@ -65,7 +65,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 提问应用服务测试（Task 6）。
- * 20261126-chenweihua：纯 Mockito 单测，mock 全部仓储端口与跨域服务，不触库不触 Spring 容器。
+ * 纯 Mockito 单测，mock 全部仓储端口与跨域服务，不触库不触 Spring 容器。
  * 重点钉住四类口径：publish 积分不足不落库（verify insert never）、like/collect 幂等、
  * close 带 active 悬赏走 refundIfActive 守卫退还、delete 七表级联软删逐一对账。
  *

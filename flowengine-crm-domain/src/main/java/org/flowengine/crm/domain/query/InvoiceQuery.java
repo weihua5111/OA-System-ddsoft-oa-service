@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 发票查询条件。
- * 20261026-chenweihua：放 domain 层是因为基础设施层的仓储实现与应用层都要用它。
+ * 放 domain 层是因为基础设施层的仓储实现与应用层都要用它。
  */
 @Data
 @Accessors(chain = true)
@@ -33,7 +33,7 @@ public class InvoiceQuery {
 
     /**
      * 多个订单 id（批量汇总用）。
-     * 20261030-chenweihua（BP-09）：订单列表要显示「已开票金额」，
+     * 09）：订单列表要显示「已开票金额」，
      * 一次把本页所有订单 id 传进来查一次，而不是每行查一次。
      */
     private List<Long> orderIds;

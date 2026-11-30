@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 首页任务DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "首页任务DTO")

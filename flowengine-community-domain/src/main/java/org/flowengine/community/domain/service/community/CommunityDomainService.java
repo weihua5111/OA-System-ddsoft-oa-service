@@ -16,8 +16,6 @@ import java.util.Optional;
  * 处理跨多个聚合根的业务逻辑，协调文章和评论之间的交互。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class CommunityDomainService {

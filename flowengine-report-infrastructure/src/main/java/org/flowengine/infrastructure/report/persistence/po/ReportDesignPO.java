@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 报表设计持久化对象
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Data
 @NoArgsConstructor

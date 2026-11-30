@@ -8,7 +8,6 @@ import java.util.List;
  * IM关注/好友领域服务接口
  * 定义关注关系相关的核心业务逻辑
  *
- * @author 陈伟华
  */
 public interface ImAttentionDomainService {
 

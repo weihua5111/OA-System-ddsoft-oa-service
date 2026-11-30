@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * 超级表单实例操作日志仓储实现（DDD Infrastructure 层）
  * <p>
- * 20261108-chenweihua：新增操作日志仓储实现。
+ * 新增操作日志仓储实现。
  */
 @Slf4j
 @RequiredArgsConstructor

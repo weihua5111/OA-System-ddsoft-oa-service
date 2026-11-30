@@ -6,7 +6,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 指标更新补丁（契约 Partial&lt;Indicator&gt;）。全部字段装箱/可空：
  * null 表示「本次不改」，只应用非 null 字段（演示层 Object.assign 语义）。
  * 不复用 IndIndicator 接收补丁：其 dir/base/target/precision 是 primitive，

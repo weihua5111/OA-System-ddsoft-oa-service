@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 公共 meta 接口（20261127-chenweihua，契约 05 §30，登录即可）
+ * 公共 meta 接口（，契约 05 §30，登录即可）
  */
 @Slf4j
 @RequiredArgsConstructor

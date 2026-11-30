@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 评论 VO（前后端契约，设计书 §5.3）。
- * 20261126-chenweihua：Task 8——id/targetId/authorId/replyToId 一律 String（write-numbers-as-strings 口径）；
+ * Task 8——id/targetId/authorId/replyToId 一律 String（write-numbers-as-strings 口径）；
  * authorName/replyToName 批量组装禁 N+1；createTime 格式化 yyyy-MM-dd HH:mm:ss。
  */
 @Data

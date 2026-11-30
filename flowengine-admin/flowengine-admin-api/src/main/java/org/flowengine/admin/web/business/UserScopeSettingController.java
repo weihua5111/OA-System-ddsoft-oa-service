@@ -15,7 +15,6 @@ import java.util.List;
  * 用户配置控制器（默认用户 / 用户权限）
  * 路径：/system/userScopeSetting
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

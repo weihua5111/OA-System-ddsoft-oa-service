@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 激励计提单（契约 04 卷通用资源 incentiveAccrual / 附录 A.51，真源 demo/incentive.ts IncentiveAccrual）。
- * 20261116-chenweihua：owner 档独立归属；由计提引擎生成，confirm/settle 动作经专项族 incentive。
+ * owner 档独立归属；由计提引擎生成，confirm/settle 动作经专项族 incentive。
  */
 @Data
 @Accessors(chain = true)

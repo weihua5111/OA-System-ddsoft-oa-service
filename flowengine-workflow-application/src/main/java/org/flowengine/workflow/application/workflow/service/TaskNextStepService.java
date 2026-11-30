@@ -47,11 +47,11 @@ public class TaskNextStepService {
     private final ObjectMapper objectMapper;
     private final StepSignUserMapper stepSignUserMapper;
     private final TaskSupportService taskSupportService;
-    // 20261121-chenweihua：D3 会签（协同工作）运行时门槛
+    // D3 会签（协同工作）运行时门槛
     private final CollaborationGateService collaborationGateService;
-    // 20261121-chenweihua：D2 自动化条件运行时路由
+    // D2 自动化条件运行时路由
     private final AutomationRouteService automationRouteService;
-    // 20261126-chenweihua：预选人员统一解析（配置值→ctx），替代本类原先只认 user 型 id 的局部逻辑
+    // 预选人员统一解析（配置值→ctx），替代本类原先只认 user 型 id 的局部逻辑
     private final org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService stepUserConfigResolveService;
 
     /**
@@ -62,7 +62,7 @@ public class TaskNextStepService {
     public List<NextStepVO> getNextSteps(String taskId, Map<String, Object> variables) {
         log.info("获取下一节点（含用户数据）: taskId={}", taskId);
 
-        // 20260731-修复：必须先走 resolveRealTaskId，把虚拟 taskId 纠错为真实 Flowable taskId，
+        // 必须先走 resolveRealTaskId，把虚拟 taskId 纠错为真实 Flowable taskId，
         // 否则 step_sign_user 里只有 instId 而没有虚拟 taskId 时会返回空。
         String realTaskId = taskSupportService.resolveRealTaskId(taskId, null);
         log.info("getNextSteps 纠错后: raw={}, real={}", taskId, realTaskId);
@@ -75,7 +75,7 @@ public class TaskNextStepService {
             procKey = task.getProcKey();
             instId = task.getInstid();
         } else {
-            // 20260802-修复：step_sign_user.task_id 历史上写的是虚拟格式 stepId_UUID16
+            // step_sign_user.task_id 历史上写的是虚拟格式 stepId_UUID16
             //    （早期 initStartStep 还没学会拿真实 taskId 时写的）。当用户用真实 taskId
             //    来查时，selectByTaskId 会查不到 —— 此时改用 "按 guessedStepId 反查" 兜底：
             //    - 解析 taskId 头的 BPMN activityId（Activity_xxx / Task_xxx）
@@ -124,7 +124,7 @@ public class TaskNextStepService {
                     org.flowable.task.api.Task fbTask = flowableEngineService.getTaskById(realTaskId);
                     if (fbTask != null) {
                         String fbProcInstId = fbTask.getProcessInstanceId();
-                        // 20260802-修复：fbTask.getProcessInstanceId() 是 procInstId（数字），
+                        // fbTask.getProcessInstanceId() 是 procInstId（数字），
                         //   但 fe_wf_inst_info.inst_id 是 businessKey（UUID）。必须用
                         //   findProcInstIdByBusinessKey 把 procInstId 反查回 businessKey，
                         //   否则后续查 inst_info 会查不到，ctx.instId 也会带错值。
@@ -173,7 +173,7 @@ public class TaskNextStepService {
         }
 
         // 3. 从 Flowable 引擎沿 BPMN 出线推导下一批节点（用纠错后的真实 taskId）
-        //    20261110-chenweihua：原实现调 getNextStepInfos(taskId, variables)，而该方法的
+        //    原实现调 getNextStepInfos(taskId, variables)，而该方法的
         //    入参是 processDefinitionId —— 拿 taskId 去查流程定义必然为 null，导致恒返回空列表，
         //    前端据此误判"流程已结束"。改为按任务真正沿 BPMN 出线推导。
         List<Map<String, Object>> baseStepInfos = flowableEngineService.getNextStepInfosByTaskId(realTaskId, variables);
@@ -182,7 +182,7 @@ public class TaskNextStepService {
             return Collections.emptyList();
         }
 
-        // 20261121-chenweihua：D2 自动化条件 —— best-effort 按条件决策过滤下一步列表，
+        // D2 自动化条件 —— best-effort 按条件决策过滤下一步列表，
         // 让提交弹框只展示条件命中的目标步骤。此时表单数据可能尚未暂存完整，
         // 提交时 completeTask 会再权威求值一次；本处求值失败不影响下一步列表返回。
         if (instId != null && task != null) {
@@ -280,7 +280,7 @@ public class TaskNextStepService {
                 stepUserFlags = new HashMap<>();
             }
 
-            // 【20260802-产品规则】allowSelectUser 即使后端返回 true，只要默认人员为空，
+            // 【 即使后端返回 true，只要默认人员为空，
             // 前端 StepSelector.vue 会强制视为"不允许自选"（见 isAddAllowed 注释）。
             NextStepVO vo = NextStepVO.builder()
                 .stepId(stepId)
@@ -289,7 +289,7 @@ public class TaskNextStepService {
                 .defaultStep(false)
                 .showSponsor(getBoolOrDefault(stepUserFlags, "showSponsor", true))
                 .showParticipant(getBoolOrDefault(stepUserFlags, "showParticipant", true))
-                // 20260802-调整：抄送人产品规则"始终显示"——后端默认改为 true（前端也会兜底为 true）
+                // 抄送人产品规则"始终显示"——后端默认改为 true（前端也会兜底为 true）
                 .showCopyUser(getBoolOrDefault(stepUserFlags, "showCopyUser", true))
                 // allowSelectUser: 控制是否可增删人员，缺省 true
                 .allowSelectUser(getBoolOrDefault(stepUserFlags, "allowSelectUser", true))
@@ -299,7 +299,7 @@ public class TaskNextStepService {
                 .autoNextStep(getBoolOrDefault(stepUserFlags, "autoNextStep", false))
                 // noParticipantStrategy: 找不到经办人处理策略
                 .noParticipantStrategy(getStringOrDefault(stepUserFlags, "noParticipantStrategy", "alert"))
-                // 20261126-chenweihua：默认勾选缺省 true（存量无此键的配置保持"按预设选中"），false 才只列不选
+                // 默认勾选缺省 true（存量无此键的配置保持"按预设选中"），false 才只列不选
                 .checkSponsor(getBoolOrDefault(stepUserFlags, "checkSponsor", true))
                 .checkParticipantUser(getBoolOrDefault(stepUserFlags, "checkParticipantUser", true))
                 .checkCopyUser(getBoolOrDefault(stepUserFlags, "checkCopyUser", true))
@@ -351,7 +351,7 @@ public class TaskNextStepService {
             result.add(vo);
         }
 
-        // 20261121-chenweihua：D3 标记"本次提交仅记录会签意见"——
+        // D3 标记"本次提交仅记录会签意见"——
         // 有主办人时的经办人 / 无主办人时未轮到推进的经办人，前端据此跳过下一步人员选择直接提交。
         boolean recordOnly = collaborationGateService.willRecordOnly(realTaskId, taskSupportService.resolveLoginUserId());
         for (NextStepVO vo : result) {
@@ -396,7 +396,7 @@ public class TaskNextStepService {
         map.put("autoNextStep", vo.getAutoNextStep());
         // noParticipantStrategy: 找不到经办人处理策略
         map.put("noParticipantStrategy", vo.getNoParticipantStrategy());
-        // 20261126-chenweihua：默认勾选/跳过/找不到经办人配置透传前端
+        // 默认勾选/跳过/找不到经办人配置透传前端
         map.put("checkSponsor", vo.getCheckSponsor());
         map.put("checkParticipantUser", vo.getCheckParticipantUser());
         map.put("checkCopyUser", vo.getCheckCopyUser());
@@ -413,7 +413,7 @@ public class TaskNextStepService {
     }
 
     /**
-     * 20260731-新增：取"自由提交"步骤列表——流程定义中所有 UserTask。
+     * 取"自由提交"步骤列表——流程定义中所有 UserTask。
      * <p>
      * 包装 getAllUserTasksOfProcess，纠错真实 taskId 后委托给底层。
      * 排除 startEvent / endEvent / gateway / serviceTask 等非 userTask 节点。
@@ -427,7 +427,7 @@ public class TaskNextStepService {
             String resolvedTaskId = taskSupportService.resolveRealTaskId(taskId, null);
 
             // 1. 获取基础任务信息
-            // 20260803-修复：必须用 resolvedTaskId 而不是原始 taskId。
+            // 必须用 resolvedTaskId 而不是原始 taskId。
             // 理由：resolveRealTaskId 内部会按"Flowable 直查 → step_sign_user 精确查 →
             //       guessedStepId 反查 → procInstId 反查"逐步纠错，确保返回的
             //       resolvedTaskId 在 step_sign_user / Flowable 引擎里都能命中。
@@ -445,7 +445,7 @@ public class TaskNextStepService {
             }
 
             // 2. 获取流程所有 UserTask（只含基本信息）
-            //    20261110-chenweihua：原实现调 getAllUserTasksOfProcess(processInstanceId)，
+            //    原实现调 getAllUserTasksOfProcess(processInstanceId)，
             //    传入的却是 taskId，查不到任何历史任务 → 自由提交候选恒为空。
             List<Map<String, Object>> baseUserTasks = flowableEngineService.getAllUserTasksByTaskId(resolvedTaskId);
             if (baseUserTasks == null || baseUserTasks.isEmpty()) {
@@ -518,10 +518,10 @@ public class TaskNextStepService {
                 // boolean 字段全部从 inst_info.snapshot_step_settings.doc.userConfig 取，缺省值按业务规则兜底
                 enriched.put("showSponsor", getBoolOrDefault(stepUserFlags, "showSponsor", true));
                 enriched.put("showParticipant", getBoolOrDefault(stepUserFlags, "showParticipant", true));
-                // 20260802-调整：抄送人产品规则"始终显示"——后端默认改为 true（前端也会兜底为 true）
+                // 抄送人产品规则"始终显示"——后端默认改为 true（前端也会兜底为 true）
                 enriched.put("showCopyUser", getBoolOrDefault(stepUserFlags, "showCopyUser", true));
                 // allowSelectUser: 控制是否可增删人员，缺省 true
-                // 【20260802-产品规则】即使 allowSelectUser=true，只要默认人员（sponsorList/participantList/copyList）为空，
+                // 【 allowSelectUser=true，只要默认人员（sponsorList/participantList/copyList）为空，
                 // 前端 StepSelector.vue 仍会强制视为"不允许自选"——不显示 + 按钮、不允许提交时选人。
                 // 后端这里照原样返回即可，不强制覆写（后端无业务判断必要，由前端 isAddAllowed() 统一处理）。
                 enriched.put("allowSelectUser", getBoolOrDefault(stepUserFlags, "allowSelectUser", true));
@@ -530,7 +530,7 @@ public class TaskNextStepService {
                 // autoNextStep / noParticipantStrategy 同样从 stepSetting.user_config 取
                 enriched.put("autoNextStep", getBoolOrDefault(stepUserFlags, "autoNextStep", false));
                 enriched.put("noParticipantStrategy", getStringOrDefault(stepUserFlags, "noParticipantStrategy", "alert"));
-                // 20261126-chenweihua：与 getNextSteps 同口径透传默认勾选/跳过/找不到经办人配置
+                // 与 getNextSteps 同口径透传默认勾选/跳过/找不到经办人配置
                 enriched.put("checkSponsor", getBoolOrDefault(stepUserFlags, "checkSponsor", true));
                 enriched.put("checkParticipantUser", getBoolOrDefault(stepUserFlags, "checkParticipantUser", true));
                 enriched.put("checkCopyUser", getBoolOrDefault(stepUserFlags, "checkCopyUser", true));
@@ -657,7 +657,7 @@ public class TaskNextStepService {
      */
     private List<String> resolveGroupList(Object listObj, String groupKey, String userKey,
                                           UserResolveContext ctx, UserResolveAppService userResolveService) {
-        // 20261126-chenweihua 改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
+        // 改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
         // 指定步骤/角色/职位/部门/表单字段/条件用户的配置值全被丢弃（ctx 恒空），
         // 且指定步骤型误用当前步骤顶替配置步骤
         return stepUserConfigResolveService.resolveList(listObj, groupKey, userKey, ctx);
@@ -680,7 +680,7 @@ public class TaskNextStepService {
                 "showSponsor", "showParticipant", "showCopyUser",
                 "allowSelectUser", "noDialog", "noPopModel",
                 "autoNextStep",
-                // 20261126-chenweihua：默认勾选标志（步骤【用户设置】保存键）
+                // 默认勾选标志（步骤【用户设置】保存键）
                 "checkSponsor", "checkParticipantUser", "checkCopyUser"
             };
             for (String k : keys) {
@@ -690,7 +690,7 @@ public class TaskNextStepService {
                 else if (v instanceof Number) result.put(k, ((Number) v).intValue() != 0);
                 else result.put(k, Boolean.parseBoolean(v.toString()));
             }
-            // 20261126-chenweihua：noPopModel 是前端步骤设置保存的"审批不弹窗"键，运行时消费 noDialog，
+            // noPopModel 是前端步骤设置保存的"审批不弹窗"键，运行时消费 noDialog，
             // 这里归一，避免两个出口各读各的漏配置
             if (Boolean.TRUE.equals(result.get("noPopModel"))) {
                 result.put("noDialog", true);
@@ -702,7 +702,7 @@ public class TaskNextStepService {
                     result.put(k, v.toString());
                 }
             }
-            // 20261126-chenweihua：前端只存 handleType 时按语义映射 noParticipantStrategy：
+            // 前端只存 handleType 时按语义映射 noParticipantStrategy：
             // '4'不允许提交→error 拦截；'1'/'2'/'5'后端有兜底解析→skip 不拦前端；未设置保持 alert
             Object handleType = result.get("handleType");
             if (handleType != null && result.get("noParticipantStrategy") == null) {
@@ -715,7 +715,7 @@ public class TaskNextStepService {
     }
 
     /**
-     * 20260802-新增：从 flags Map 读 boolean，缺失或非 boolean 则返回默认值。
+     * 从 flags Map 读 boolean，缺失或非 boolean 则返回默认值。
      */
     private Boolean getBoolOrDefault(Map<String, Object> flags, String key, boolean defaultValue) {
         Object v = flags.get(key);
@@ -725,7 +725,7 @@ public class TaskNextStepService {
     }
 
     /**
-     * 20260802-新增：从 flags Map 读 String，缺失则返回默认值。
+     * 从 flags Map 读 String，缺失则返回默认值。
      */
     private String getStringOrDefault(Map<String, Object> flags, String key, String defaultValue) {
         Object v = flags.get(key);

@@ -17,15 +17,13 @@ import java.util.List;
  * 写侧方法刻意保持"参数摊平"形态，与 Mapper 上的 {@code insertOaStep / updateOaStep} 一一对应，
  * 不在端口层包装成整实体传入，以免掩盖这两个方法是自定义 SQL 而非 MP 通用写法。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface OaStepRepository {
 
     /**
      * 按模型ID查询 OA 步骤列表。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code OaStepMapper.selectByModelId}（XML 自定义 SQL）。
+     * 2 第 6 批：等价转发 {@code OaStepMapper.selectByModelId}（XML 自定义 SQL）。
      *
      * @param modelid 模型ID
      * @return 步骤列表；未命中返回空列表
@@ -35,7 +33,7 @@ public interface OaStepRepository {
     /**
      * 按主键查询 OA 步骤。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 MyBatis-Plus BaseMapper.selectById。
+     * 2 第 6 批：等价转发 MyBatis-Plus BaseMapper.selectById。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该走法不区分软删除，
      * 命中已逻辑删除的行时会把 delFlag=1 的记录交给调用方。原调用点本就如此，此处保持等价。
@@ -48,7 +46,7 @@ public interface OaStepRepository {
     /**
      * 新增 OA 步骤。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code OaStepMapper.insertOaStep} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code OaStepMapper.insertOaStep} 自定义 SQL，
      * 列与参数逐字保留。
      *
      * @param modelid 模型ID
@@ -63,7 +61,7 @@ public interface OaStepRepository {
     /**
      * 更新 OA 步骤。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code OaStepMapper.updateOaStep} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code OaStepMapper.updateOaStep} 自定义 SQL，
      * 列与参数逐字保留。
      *
      * @param id      主键
@@ -79,7 +77,7 @@ public interface OaStepRepository {
     /**
      * 按主键删除 OA 步骤（软删除）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code OaStepMapper.deleteById}（XML 自定义 SQL）。
+     * 2 第 6 批：等价转发 {@code OaStepMapper.deleteById}（XML 自定义 SQL）。
      *
      * @param id 主键
      * @return 受影响行数

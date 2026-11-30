@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 分页响应基类
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor

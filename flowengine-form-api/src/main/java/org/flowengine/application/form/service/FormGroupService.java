@@ -17,7 +17,6 @@ import java.util.Optional;
  * 表单分组服务 - FormDesignGroup操作
  * 按业务域拆分，单一职责
  *
- * @author 陈伟华 Refactor
  */
 @Service
 @RequiredArgsConstructor

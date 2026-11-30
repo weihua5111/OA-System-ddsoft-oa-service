@@ -3,7 +3,7 @@ package org.flowengine.filemanager.domain.service.filemanager.event;
 import java.time.LocalDateTime;
 
 /**
- * 20261005-chenweihua：文件领域事件基类。
+ * 文件领域事件基类。
  *
  * <p>意图：把「文件发生了什么事」从主流程中解耦出来，供审计日志、搜索索引、通知等
  * 消费方按需订阅。事件本身只承载事实（谁、对哪个文件、做了什么），不携带任何
@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * {@code ApplicationEventPublisher} 可直接发布任意 POJO，无需继承
  * {@code ApplicationEvent}，因此领域层仍不依赖 Spring。</p>
  *
- * @author chenweihua
- * @since 2026-10-05
  */
 public sealed interface FileDomainEvent
         permits FileDeletedEvent, FileRecycledEvent, FileRestoredEvent,

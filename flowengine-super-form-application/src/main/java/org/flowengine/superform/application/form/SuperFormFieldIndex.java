@@ -29,7 +29,7 @@ import java.util.Set;
  *   <li>配置里也允许直接写字段 ID，两种写法都认。</li>
  * </ul>
  *
- * 20261108-chenweihua：新增主表表单字段索引。
+ * 新增主表表单字段索引。
  */
 @Slf4j
 public final class SuperFormFieldIndex {
@@ -41,7 +41,7 @@ public final class SuperFormFieldIndex {
     private final Map<String, String> fieldTitleMap = new LinkedHashMap<>();
 
     /**
-     * 20261110-chenweihua：密码类字段的字段 ID。
+     * 密码类字段的字段 ID。
      * <p>
      * 密码字段一旦进了「列表列 / 搜索项」，实例列表就会明文展示口令、
      * 而且能按口令搜——这两条都不是业务需要，是把口令摊开给人看。
@@ -95,7 +95,7 @@ public final class SuperFormFieldIndex {
                     collect(children);
                 }
             }
-            // 20261109：布局容器（表格布局 fcTable / 卡片 / 折叠面板 / 标签页等）自身没有 field/title，
+            // 布局容器（表格布局 fcTable / 卡片 / 折叠面板 / 标签页等）自身没有 field/title，
             // 真实控件放在 children 数组里；dynamic 的 children 是对象，控件在 children.column 里。
             // 不展开这两处，主表单用了表格布局时标题字段/折叠字段会解析不到。
             JsonNode childNodes = item.get("children");
@@ -163,7 +163,7 @@ public final class SuperFormFieldIndex {
     /**
      * 是否是密码类字段。
      * <p>
-     * 20261110-chenweihua：列表列与搜索项要排除它——口令明文进列表/可被搜，
+     * 列表列与搜索项要排除它——口令明文进列表/可被搜，
      * 都不是业务需要。
      */
     public boolean isPasswordField(String field) {

@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 分页结果出参。
- * 20261007-chenweihua：依据开发手册 §1.6.2 冻结的字段名，
+ * 依据开发手册 §1.6.2 冻结的字段名，
  * 与前端 {@code src/typings/api/reservation.d.ts} 的 {@code Api.Reservation.PageListResult<T>} 逐字段对应。
  *
  * <p><b>为什么本类不直接复用项目里已有的 {@code PageResult} / {@code TableDataInfo}</b>：
@@ -47,7 +47,7 @@ public class PageResultVO<T> implements Serializable {
 
     /**
      * 组装分页结果。
-     * 20261007-chenweihua：rows 允许传 null 并在此归一为空列表——
+     * rows 允许传 null 并在此归一为空列表——
      * MyBatis-Plus 在无匹配记录时可能返回 null，直接透传会让前端 {@code rows.map()} 抛
      * 「无法读取 null 的属性」而整页白屏，列表页空态反而是最常见的场景，必须在这里兜住。
      *
@@ -68,7 +68,7 @@ public class PageResultVO<T> implements Serializable {
 
     /**
      * 空结果。
-     * 20261007-chenweihua：给「无权访问」「条件非法」等需要返回分页结构但没有数据的场景使用，
+     * 给「无权访问」「条件非法」等需要返回分页结构但没有数据的场景使用，
      * 保持出参形状不变，前端不必为此写两套解析分支。
      *
      * @param pageNum  当前页码

@@ -7,7 +7,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 组织树节点（契约 Org：id/name/level/children）。
  * 字段名与前端 types/api/indicator.ts 完全一致，直接序列化即为契约形状，不做二次映射。
  */

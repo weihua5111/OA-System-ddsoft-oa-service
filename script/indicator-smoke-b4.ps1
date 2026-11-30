@@ -44,7 +44,7 @@ Write-Output "LOGIN_OK token_len=$($token.Length)"
 
 $script:fail = 0
 $script:caseNo = 0
-# 20261115-chenweihua 运行戳：规则唯一键含 scene、静默按时间窗判重叠，二者无删除端点，
+# 运行戳：规则唯一键含 scene、静默按时间窗判重叠，二者无删除端点，
 # 用每跑唯一的 scene/时间窗避免重跑撞既有残留（首跑净库与重跑结果一致）。
 $runStamp = Get-Date -Format 'yyyyMMddHHmmss'
 function Run-Case {

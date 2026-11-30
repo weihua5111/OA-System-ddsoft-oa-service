@@ -8,10 +8,10 @@ import java.math.BigDecimal;
 
 /**
  * 假期余额新增/修改入参（前端 HrLeaveBalance，types/api/hr/attendance.ts L54-62）。
- * 20261117-chenweihua：单位统一「天」（8 小时折算 1 天）；员工×类型×年度唯一（DB 部分唯一索引 +
+ * 单位统一「天」（8 小时折算 1 天）；员工×类型×年度唯一（DB 部分唯一索引 +
  * 服务层前置校验中文提示）；userId/leaveTypeId/year 创建后不可迁移（账本归属防护，照 B0）。
  * reason 为调整原因（非 DTO 字段）：预留调用方成对写/专用端点消费（leave-balance.vue 客户端编排 /
- * T5 联动服务原子写），本服务纯 CRUD 不消费不落流水（20261117-chenweihua B1-T6 Minor-A，
+ * T5 联动服务原子写），本服务纯 CRUD 不消费不落流水（ B1-T6 Minor-A，
  * 裁决红线：通用 CRUD 无副作用留痕，防成对写双份流水）。
  * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */

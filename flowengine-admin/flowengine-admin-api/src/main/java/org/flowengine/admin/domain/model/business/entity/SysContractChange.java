@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * 合同变更申请实体（前端 {@code ChangeItem}）
  *
- * <p>20261104-chenweihua diffList 是 exist = false 的派生字段：只有变更详情接口需要差异明细，
+ * <p> diffList 是 exist = false 的派生字段：只有变更详情接口需要差异明细，
  * 列表接口带上它就得为每张变更单再查一次子表（N+1）。详情单独走一次 IN 查询装配。</p>
  */
 @Data

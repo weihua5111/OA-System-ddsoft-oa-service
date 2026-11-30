@@ -17,10 +17,8 @@ import java.util.List;
 
 /**
  * 应用权限Controller
- * 20260515-陈伟华-应用权限管理接口
+ * 应用权限管理接口
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Tag(name = "应用权限管理", description = "应用权限：保存、删除、查询、检查")
@@ -41,7 +39,7 @@ public class NewtabAppPermissionController {
 
     /**
      * 保存应用权限
-     * 20260515-陈伟华-保存应用的用户、部门、角色权限
+     * 保存应用的用户、部门、角色权限
      */
     @SaCheckLogin
     @PostMapping("/save")
@@ -61,7 +59,7 @@ public class NewtabAppPermissionController {
 
     /**
      * 删除应用权限
-     * 20260515-陈伟华-删除应用的所有权限配置
+     * 删除应用的所有权限配置
      */
     @SaCheckLogin
     @DeleteMapping("/delete")
@@ -77,7 +75,7 @@ public class NewtabAppPermissionController {
 
     /**
      * 查询应用权限
-     * 20260515-陈伟华-查询应用配置的权限列表
+     * 查询应用配置的权限列表
      */
     @SaCheckLogin
     @GetMapping("/get")
@@ -90,7 +88,7 @@ public class NewtabAppPermissionController {
 
     /**
      * 检查用户是否有应用权限
-     * 20260515-陈伟华-判断当前用户是否有权限访问该应用
+     * 判断当前用户是否有权限访问该应用
      */
     @SaCheckLogin
     @GetMapping("/has-permission")
@@ -103,7 +101,7 @@ public class NewtabAppPermissionController {
 
     /**
      * 权限保存请求
-     * 20260515-陈伟华-应用权限保存请求参数
+     * 应用权限保存请求参数
      */
     public record PermissionSaveRequest(
             Long appId,

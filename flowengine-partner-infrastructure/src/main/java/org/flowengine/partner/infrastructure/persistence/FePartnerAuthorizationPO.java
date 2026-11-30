@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_authorization 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：regions/lines 为 JSON text 列；biz_updated_by/biz_updated_at 是业务列，
+ * regions/lines 为 JSON text 列；biz_updated_by/biz_updated_at 是业务列，
  * 与审计列 update_by/update_time 不同；partnerName 展示冗余不落库。
  */
 @Data

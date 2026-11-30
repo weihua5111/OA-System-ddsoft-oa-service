@@ -23,8 +23,6 @@ import java.util.Objects;
  *   <li>NNNN - 序号（4 位数字）</li>
  * </ul>
  *
- * @author 陈伟华 
- * @since 2026-07-25
  */
 @Getter
 public enum CommandResultCode {

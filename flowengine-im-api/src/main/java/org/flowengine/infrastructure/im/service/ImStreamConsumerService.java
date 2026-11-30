@@ -23,9 +23,8 @@ import java.util.concurrent.Executors;
  *
  * <p><b>Redis 版本要求：5.0+</b>，否则 XREADGROUP/XADD 不可用，开启 stream-enabled 会持续报错。
  *
- * @author 陈伟华
- * @note 20260401-ChenWeihua-Add, Redis Stream message consumer service
- * @note 20260807-补充 Redis 5.0+ 版本要求注释；当前是死代码（无外部引用），升级 Redis 后再清理
+ * , Redis Stream message consumer service
+ *  Redis 5.0+ 版本要求注释；当前是死代码（无外部引用），升级 Redis 后再清理
  */
 @Service
 @ConditionalOnProperty(prefix = "flowengine.im", name = "stream-enabled", havingValue = "true", matchIfMissing = false)

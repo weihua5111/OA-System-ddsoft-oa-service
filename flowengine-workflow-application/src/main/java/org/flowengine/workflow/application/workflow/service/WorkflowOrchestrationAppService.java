@@ -14,7 +14,6 @@ import java.util.Map;
 /**
  * 流程编排应用服务
  * 负责流程相关的复制粘贴业务逻辑编排，包括事件管理 *
- * @author ChenWeihua
  */
 @Service
 @RequiredArgsConstructor

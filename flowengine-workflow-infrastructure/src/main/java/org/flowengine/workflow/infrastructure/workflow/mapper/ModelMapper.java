@@ -52,7 +52,7 @@ public interface ModelMapper extends BaseMapper<ModelPO> {
     int updateModelExternalUse(@Param("id") Long id, @Param("externalUse") String externalUse);
 
     /**
-     * 20261102-新增：按「模型引用」读外部使用开关（fe_wf_model.external_use，0-否 1-是，可能为 NULL）。
+     * 否 1-是，可能为 NULL）。
      *
      * 为什么单开一条只查一列的 SQL，而不是复用 selectByModelId：
      *   1) ModelPO 没有映射 external_use 字段，加字段要动 resultMap / Base_Column_List，
@@ -76,7 +76,7 @@ public interface ModelMapper extends BaseMapper<ModelPO> {
     Integer selectExternalUseByModelRef(@Param("modelRef") String modelRef);
 
     /**
-     * 20261102-新增：按主键取模型业务键（model_key），单列查询。
+     * 按主键取模型业务键（model_key），单列查询。
      *
      * 匿名发起链路上，前端新建流程 URL 带的是 fe_wf_model.id，而 proc_info 只认
      * proc_id / modelid / key；要用它反查 proc_info，得先拿到同一模型的 model_key
@@ -89,7 +89,7 @@ public interface ModelMapper extends BaseMapper<ModelPO> {
     String selectModelKeyById(@Param("id") long id);
 
     /**
-     * 20261102-新增：按业务键取「优先模型行」的主键（单列查询）。
+     * 按业务键取「优先模型行」的主键（单列查询）。
      *
      * 老数据的 proc_info.modelid 存的是哨兵 '-1'（见发布链路历史实现），既不能按主键查
      * 也不能按 model_key 查，会让匿名发起在「流程模型不存在」上死掉。这里按业务键挑一行：

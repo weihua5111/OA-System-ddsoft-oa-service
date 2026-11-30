@@ -10,11 +10,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 采购域计算支撑契约口径测试（契约 06 卷 §6.3 阈值 + §6.5.2 计算口径，真源 demo/procurement.ts）。
- * 20261117-chenweihua：钉住保证金上限基数（估算价×2%）、容差比较、利息 4 位、加权总分 2 位、
+ * 钉住保证金上限基数（估算价×2%）、容差比较、利息 4 位、加权总分 2 位、
  * 偏离阈值（>0.08 notice / >0.15 warn，边界不触发）、预算四档文案（en-dash）、权重装配。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Tag("dev")
 @Tag("local")

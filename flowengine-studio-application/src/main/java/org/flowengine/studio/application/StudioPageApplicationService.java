@@ -22,9 +22,8 @@ import java.util.Set;
  * Studio 页面应用服务（DDD Application 层）
  * <p>
  * 承载编辑器的核心读写路径：页面列表、页面内容保存、页面排序。
- * 页进回收站 / 恢复 / 彻底删除时级联事件与页面变量。20260923-chenweihua
+ * 页进回收站 / 恢复 / 彻底删除时级联事件与页面变量。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -34,11 +33,11 @@ public class StudioPageApplicationService {
     private final StudioPageRepository studioPageRepository;
     private final StudioEventRepository studioEventRepository;
     private final StudioVariableRepository studioVariableRepository;
-    /** 20261001-audit（G4-4）：页面归属校验统一入口 */
+    /** 页面归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
 
     /**
-     * 20260916-chenweihua: 单页内容字符数上限。
+     * 单页内容字符数上限。
      * 2000 节点的快照约 0.5–2MB，8MB 已留出 4 倍余量。
      * 设上限是为了防止异常数据（如误把大量图片 dataURL 写进节点）拖垮数据库与网络。
      * 这里用字符数而非字节数判断 —— 转成字节要完整复制一次大字符串，代价不值得；
@@ -54,7 +53,7 @@ public class StudioPageApplicationService {
     /**
      * 默认页面名，新建页面未指定名称时使用。
      * <p>
-     * 20261002-chenweihua: 与画布、文件夹各自持有默认名是同一口径 ——
+     * 与画布、文件夹各自持有默认名是同一口径 ——
      * 默认文案由后端决定，前端新建时不必自己拼一个再发过来。
      * 取值与建项目时首个页面用的名字保持一致。
      */
@@ -69,7 +68,7 @@ public class StudioPageApplicationService {
         return studioPageRepository.selectListByProject(projectId);
     }
 
-    /** 预览包：含 content。20260923-chenweihua（P2-T29-02）；G4-4 校验项目归属 */
+    /** 预览包：含 content。；G4-4 校验项目归属 */
     public List<StudioPage> selectListWithContentByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
@@ -80,7 +79,7 @@ public class StudioPageApplicationService {
 
     /**
      * 查询项目下页面的最大修订号（preview-bundle ETag 用）。
-     * 20261001-audit：页面保存只递增页面 revision，ETag 若不涉及它，只改页面不动项目时
+     * 页面保存只递增页面 revision，ETag 若不涉及它，只改页面不动项目时
      * 会被 304 缓存命中旧内容，故 ETag 需组合项目 revision 与页面最大 revision。
      */
     public int selectMaxPageRevision(Long projectId) {
@@ -105,10 +104,10 @@ public class StudioPageApplicationService {
     /**
      * 新建页面（G4-4：必须属于当前用户的项目）
      * <p>
-     * 20260916-chenweihua: sortOrder 由服务端统一分配（取当前最大值 +1），
+     * sortOrder 由服务端统一分配（取当前最大值 +1），
      * 不接受前端传入 —— 并发新建时前端各自算出的序号会撞车，导致排序不稳定。
      * <p>
-     * 20261002-chenweihua: 名称改为缺省兜底，与画布、文件夹一致。
+     * 名称改为缺省兜底，与画布、文件夹一致。
      * 原先缺名直接抛「页面名称不能为空」，逼着前端自己拼一个默认名再发过来，
      * 结果默认文案的真相源落在前端 —— 后端常量改了前端不会跟。
      */
@@ -144,7 +143,7 @@ public class StudioPageApplicationService {
             // 空页面内容用空数组结构占位，前端拿到后可直接解析，不必判 null
             entity.setContent("{\"nodes\":[],\"components\":[],\"tokenCollections\":[]}");
         } else {
-            // 新建若带了内嵌事件，同样 strip，避免首存双写。20260923-chenweihua
+            // 新建若带了内嵌事件，同样 strip，避免首存双写。
             entity.setContent(StudioPageContentSanitizer.stripRuntimeEvents(entity.getContent()));
             if (entity.getContent().length() > MAX_CONTENT_CHARS) {
                 throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
@@ -157,23 +156,23 @@ public class StudioPageApplicationService {
     /**
      * 更新页面（含内容快照）
      * <p>
-     * 20260916-chenweihua: 这是编辑器调用最频繁的接口，做两件事：
+     * 这是编辑器调用最频繁的接口，做两件事：
      * 1. 内容大小校验 —— 超限直接拒绝并给出可理解的提示，而不是让数据库报错；
      * 2. 乐观锁 —— revision 不匹配说明另一会话已保存过，此时抛异常让前端提示用户，
      *    绝不静默覆盖（编辑器是长会话，静默覆盖会真实丢数据）。
      * <p>
-     * 20260916-chenweihua: 必须返回保存后的新 revision。
+     * 必须返回保存后的新 revision。
      * 乐观锁每成功一次就把 revision 加 1，若前端拿不到新值，它第二次保存仍会带上旧值，
      * 结果必然命中「已被其他会话修改」—— 编辑器只能保存一次。
      * 让写接口把新的并发令牌回给调用方，是乐观锁能连续工作的前提。
      * <p>
-     * 20260923-chenweihua: 落库前 strip content 内 events/variables（独立表为权威源，防双写）。
+     * 落库前 strip content 内 events/variables（独立表为权威源，防双写）。
      *
      * @return 保存后的新 revision
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioPage entity) {
-        // 20261013-chenweihua: 这里原作者刻意用 System.out.println，
+        // 这里原作者刻意用 System.out.println，
         //    因为 logback-plus.xml 的 console appender 配了 <level>ERROR</level>，
         //    log.info/debug 在控制台不上屏。
         //    但 System.out 不受日志框架管控：不能按包调级别、不能落文件、
@@ -188,7 +187,7 @@ public class StudioPageApplicationService {
             log.debug("[StudioPage] 保存失败: 页面ID不能为空");
             throw new ServiceException("页面ID不能为空");
         }
-        // 20261001-audit（G4-4）：更新前校验页面所属项目归属
+        // 更新前校验页面所属项目归属
         StudioPage exist = studioPageRepository.selectById(entity.getId());
         if (exist == null) {
             log.debug("[StudioPage] 保存失败: 页面不存在或已被删除, pageId=" + entity.getId());
@@ -306,7 +305,7 @@ public class StudioPageApplicationService {
     /**
      * 批量更新页面排序
      *
-     * 20260916-chenweihua: 排序不参与乐观锁 —— 它只影响列表顺序，
+     * 排序不参与乐观锁 —— 它只影响列表顺序，
      * 与内容编辑互不冲突，若加版本校验会让"拖动排序"这种轻操作频繁失败。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -329,7 +328,7 @@ public class StudioPageApplicationService {
                 log.warn("[StudioPage] 跳过非法排序参数: {}", item);
                 continue;
             }
-            // 20261001-audit（G4-4）：排序也是写操作，逐条校验归属
+            // 排序也是写操作，逐条校验归属
             StudioPage p = studioPageRepository.selectById(id);
             if (p == null) {
                 continue;
@@ -339,7 +338,7 @@ public class StudioPageApplicationService {
         }
     }
 
-    /** 批量软删进回收站（画布内至少留一页；G4-4 校验页面归属）。20260922-chenweihua */
+    /** 批量软删进回收站（画布内至少留一页；G4-4 校验页面归属）。 */
     @Transactional(rollbackFor = Exception.class)
     public void softDeleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
@@ -354,7 +353,7 @@ public class StudioPageApplicationService {
             if (page.getCanvasId() == null) {
                 throw new ServiceException("页面缺少归属画布");
             }
-            // 20261001-audit（G4-4）：删除前校验页面归属
+            // 删除前校验页面归属
             studioAccessGuard.assertProjectAccessible(page.getProjectId());
             deletePerCanvas.merge(page.getCanvasId(), 1, Integer::sum);
         }
@@ -365,11 +364,11 @@ public class StudioPageApplicationService {
             }
         }
         studioPageRepository.softDeleteByIds(ids);
-        // 进回收站后仍可能被 GET 读到孤儿行；一并软删，恢复时再拉回。20260923-chenweihua
+        // 进回收站后仍可能被 GET 读到孤儿行；一并软删，恢复时再拉回。
         cascadeSoftDeleteRuntime(ids);
     }
 
-    /** 回收站列表。20260922-chenweihua；G4-4 校验项目归属 */
+    /** 回收站列表。；G4-4 校验项目归属 */
     public List<StudioPage> selectTrashByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
@@ -378,7 +377,7 @@ public class StudioPageApplicationService {
         return studioPageRepository.selectTrashByProject(projectId);
     }
 
-    /** 从回收站恢复。20260922-chenweihua；G4-4 校验页面归属 */
+    /** 从回收站恢复。；G4-4 校验页面归属 */
     @Transactional(rollbackFor = Exception.class)
     public void restoreByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
@@ -392,7 +391,7 @@ public class StudioPageApplicationService {
         cascadeRestoreRuntime(ids);
     }
 
-    /** 回收站彻底删除。20260922-chenweihua；G4-4 校验页面归属 */
+    /** 回收站彻底删除。；G4-4 校验页面归属 */
     @Transactional(rollbackFor = Exception.class)
     public void purgeByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
@@ -402,7 +401,7 @@ public class StudioPageApplicationService {
             StudioPage p = studioPageRepository.selectById(id);
             return p == null ? null : p.getProjectId();
         }, "页面");
-        // 进站时已软删过；再跑一遍幂等，覆盖「未级联的旧数据」。20260923-chenweihua
+        // 进站时已软删过；再跑一遍幂等，覆盖「未级联的旧数据」。
         cascadeSoftDeleteRuntime(ids);
         studioPageRepository.purgeByIds(ids);
     }

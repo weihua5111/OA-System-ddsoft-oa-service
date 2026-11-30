@@ -13,8 +13,6 @@ import java.util.Map;
 /**
  * 平台管理 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaPlatformMapper extends BaseMapper<OaPlatformPO> {

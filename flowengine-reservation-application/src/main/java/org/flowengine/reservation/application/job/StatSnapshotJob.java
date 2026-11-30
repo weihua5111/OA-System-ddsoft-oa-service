@@ -10,7 +10,7 @@ import java.time.LocalDate;
 
 /**
  * 统计快照定时任务。
- * 20261007-chenweihua：P5。hourly 每小时刷当日（BI 近实时曲线），
+ * P5。hourly 每小时刷当日（BI 近实时曲线），
  * daily 每天 01:10 补算昨日（跨日最终口径，留 10 分钟错峰避免与整点任务抢锁）。
  * upsert 幂等，任务重跑/补跑无副作用。
  */

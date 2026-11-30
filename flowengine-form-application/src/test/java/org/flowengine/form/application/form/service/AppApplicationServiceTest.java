@@ -23,8 +23,6 @@ import static org.mockito.Mockito.*;
  * 应用应用服务测试
  * 测试应用业务流程：查询、分页、角标统计等
  *
- * @author 陈伟华
- * @since 2026-09-07
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

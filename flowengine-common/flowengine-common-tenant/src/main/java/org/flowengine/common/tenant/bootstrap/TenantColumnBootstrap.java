@@ -30,7 +30,6 @@ import java.util.regex.Pattern;
  * ALTER TABLE ADD COLUMN IF NOT EXISTS。全程幂等、带锁超时、单事务执行，
  * 已存在列的表零开销跳过。</p>
  *
- * @author 陈伟华
  */
 @Slf4j
 @Component

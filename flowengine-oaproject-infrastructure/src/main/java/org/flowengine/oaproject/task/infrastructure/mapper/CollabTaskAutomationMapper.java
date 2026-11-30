@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAutomationP
 /**
  * 自动化规则（P2-12） Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskAutomationMapper extends BaseMapper<CollabTaskAutomationPO> {

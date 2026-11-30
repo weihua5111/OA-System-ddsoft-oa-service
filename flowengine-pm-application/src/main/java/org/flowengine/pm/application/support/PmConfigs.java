@@ -7,7 +7,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.pm.domain.model.config.PmConfigModel;
 
 /**
- * 项目配置 JSON 解析（20261127-chenweihua）
+ * 项目配置 JSON 解析（
  * <p>
  * config_json 是整块读写的 text 列；解析开启 FAIL_ON_TRAILING_TOKENS，
  * "{}{}" 这类尾随垃圾必须报错而不是落库后加载时炸。

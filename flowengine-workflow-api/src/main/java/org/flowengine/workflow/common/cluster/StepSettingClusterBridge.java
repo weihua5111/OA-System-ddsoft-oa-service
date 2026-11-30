@@ -41,8 +41,6 @@ import java.util.function.BiConsumer;
  * <p>Redis 不可用时：{@link #start()} 捕获异常并降级为"单实例模式"（本机投递照常工作），
  * {@link #publish(String, Integer)} 捕获异常只记日志 —— <strong>绝不影响保存主链路</strong>。
  *
- * @author chenweihua
- * @since 2026-10-05
  */
 @Slf4j
 @Component

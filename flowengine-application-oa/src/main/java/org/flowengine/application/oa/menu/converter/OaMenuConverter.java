@@ -13,7 +13,6 @@ import java.util.List;
  * OA菜单对象转换器
  * 已从 flowengine-infrastructure 迁移至 flowengine-application
  *
- * @author ChenWeihua
  */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING,
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

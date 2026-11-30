@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 
 /**
  * IM Session Key PO for session key management
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

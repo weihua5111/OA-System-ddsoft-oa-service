@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 价格稽查违规（契约 03 卷通用资源 priceViolation / 附录 A.41，真源 demo/business.ts PriceViolation）。
- * 20261116-chenweihua：owner 档独立归属。status 取值 open/appeal/penalized（PartnerViolationStatusEnum）。
+ * owner 档独立归属。status 取值 open/appeal/penalized（PartnerViolationStatusEnum）。
  */
 @Data
 @Accessors(chain = true)

@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * 流程权限领域模型
  * 对应 fe_wf_process_authority 表
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Data
 @Builder

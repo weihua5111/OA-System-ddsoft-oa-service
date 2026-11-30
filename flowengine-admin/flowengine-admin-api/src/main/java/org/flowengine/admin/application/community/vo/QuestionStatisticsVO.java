@@ -10,7 +10,6 @@ import java.util.Map;
 /**
  * 问题统计VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "问题统计VO")

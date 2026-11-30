@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * <p>
  * 封装项目统计查询的动态筛选条件，用于 BI 层向业务 Mapper 传递过滤参数。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class ProjectStatQueryDTO implements Serializable {

@@ -107,7 +107,7 @@ public final class AiHttpSupport {
         try {
             addresses = InetAddress.getAllByName(host);
         } catch (UnknownHostException e) {
-            // 20261018-chenweihua：解析失败必须拒绝，不能放行。
+            // 解析失败必须拒绝，不能放行。
             // 原实现是 warn 一句就 return，等于「校验不了就不校验」，
             // 而 baseUrl 由用户在界面填写，放行就把 SSRF 的判断权交给了 DNS。
             // 解析不出来的域名随后的真实请求同样连不上，提前拒绝不损失可用性。
@@ -124,7 +124,7 @@ public final class AiHttpSupport {
     /**
      * 逐个地址判定是否放行。
      *
-     * <p>20261018-chenweihua：地址分类统一交给 {@link SsrfGuard}，本类只额外表达
+     * <p>：地址分类统一交给 {@link SsrfGuard}，本类只额外表达
      * 「本机地址在 http 下放行」这一条 AI 场景专属例外（Ollama 等本地模型服务只提供 http）。
      *
      * <p>原实现自己判网段，漏了两类地址：{@code ::ffff:169.254.169.254} 这类 IPv4 映射地址

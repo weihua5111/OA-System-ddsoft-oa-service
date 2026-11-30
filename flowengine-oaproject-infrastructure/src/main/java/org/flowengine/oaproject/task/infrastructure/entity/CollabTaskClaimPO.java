@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 抢单池持久化实体（collab_task_claim，B-P3-03）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_claim")

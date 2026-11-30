@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20261003-chenweihua：Avue 表格 ↔ 数据来源 的绑定读写
+ * Avue 表格 ↔ 数据来源 的绑定读写
  * <p>
  * 每次数据请求都要先解析"这张表的数据从哪来"，所以解析结果按 configId 缓存，
  * 保存绑定时定向失效——避免每页查询都多一次绑定表查询。
@@ -132,7 +132,7 @@ public class AvueBindingService {
             if (!stepExists(vo.getFlowId(), vo.getStepKey())) {
                 throw new ServiceException("流程步骤不存在：" + vo.getStepKey());
             }
-            // 20261104-chenweihua：流程表单隐含「发起流程」，这里把它做成服务端不变量而不是前端约定。
+            // 流程表单隐含「发起流程」，这里把它做成服务端不变量而不是前端约定。
             // 原先新建行为与列来源是两条独立的轴，能存出"流程表单 + 普通新增"这种不自洽组合：
             // 列来自步骤表单，点新增却直接写业务表，流程根本没人发起。
             // procKey 一律由 flowId 反查流程定义 key，不接受前端传值——否则界面上会出现
@@ -170,7 +170,7 @@ public class AvueBindingService {
     }
 
     /**
-     * 20261104-chenweihua：读取侧归一化——历史存量里流程表单的 add_behavior 大多是 crud
+     * 读取侧归一化——历史存量里流程表单的 add_behavior 大多是 crud
      * （当时两条轴互不关联），实时预览据此仍会渲染成普通新增。
      * 在 resolve 这一处出口统一改写，运行时的 AvueDataService 与配置页的 toVO 走的是同一条链，
      * 因此老配置不用重新保存、界面上的「发起流程」按钮和后端行为立即一致；

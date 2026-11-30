@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.*;
  * <p>
  * 回复浏览匿名可读；发布/删除需要登录态。
  *
- * @author flowengine
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/fe/info-c/reply")

@@ -25,7 +25,6 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261102-chenweihua
  * 短信模板应用服务（BP-07）。
  *
  * <p><b>只注入 Repository 端口</b>（规范 R4）。
@@ -33,7 +32,7 @@ import java.util.Set;
  * <p><b>模板内容 65 字上限在服务端兜</b>：原型新建面板里写了这条限制，
  * 但前端字数计数只是提示 —— 只靠前端限制，改个请求就能塞超长内容进去。
  *
- * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：短信模板是公司级素材库
+ * <p><b>列表不按登录人收敛</b>（ 审计 C-2 豁免档）：短信模板是公司级素材库
  * （表里只有 template_content / category_id 与 create_by，没有任何归属列），
  * 群发时所有发起人都要从同一批模板里选；按录入人收敛只会让人重复建同一条模板。
  */
@@ -60,7 +59,7 @@ public class SmsTemplateApplicationService {
     /**
      * 模板分页。
      *
-     * <p>20261102-chenweihua：直接出 VO 而不是领域实体 ——
+     * <p>：直接出 VO 而不是领域实体 ——
      * 原型《短信模板》列表有一列「创建人员」，实体上只有 createBy（用户 id），
      * 姓名要去组织表查；VO 才是这一列的契约形状。
      */
@@ -82,7 +81,7 @@ public class SmsTemplateApplicationService {
     /**
      * 模板库选择面板用的选项列表。
      *
-     * <p>20261102-chenweihua：原型《从短信模板库选择》面板有
+     * <p>：原型《从短信模板库选择》面板有
      * 「模板内容 / 所属分类 / 操作（使用·复制）」三列，
      * 所以这里要带上分类名，不是只有一串模板内容。
      */

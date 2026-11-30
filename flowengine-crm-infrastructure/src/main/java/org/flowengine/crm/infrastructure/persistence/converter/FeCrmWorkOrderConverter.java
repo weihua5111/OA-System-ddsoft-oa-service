@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261026-chenweihua
  * FeCrmWorkOrder 领域实体 ↔ 持久化对象转换器（规范 §1.1：映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  * 手写转换：本模块注解处理器只挂 lombok，不引 MapStruct 处理器链。
  */
@@ -100,7 +99,7 @@ public final class FeCrmWorkOrderConverter {
 
     /**
      * 逻辑删除：只置 del_flag，不动其它列。
-     * 20261026-chenweihua：删除走单列 UPDATE 而不是整行 update ——
+     * 删除走单列 UPDATE 而不是整行 update ——
      * 整行更新会把并发修改的字段用旧值覆盖回去，删一条工单顺手改掉它的处理结果。
      */
     public static FeCrmWorkOrderPO toDeletedPO(FeCrmWorkOrder entity) {

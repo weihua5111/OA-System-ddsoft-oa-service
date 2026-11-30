@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 成本台账视图（B-P4-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskCostVO(
         Long id,

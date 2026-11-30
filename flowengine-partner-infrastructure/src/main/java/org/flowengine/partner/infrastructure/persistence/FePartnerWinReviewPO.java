@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_win_review 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：子资源无 owner_id/dept_id 列，归属借父商机；amount 为商机金额快照。
+ * 子资源无 owner_id/dept_id 列，归属借父商机；amount 为商机金额快照。
  */
 @Data
 @Accessors(chain = true)

@@ -17,11 +17,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 培训与考试纯计算单测（契约 05 卷 §5.5，真源 demo/training.ts 常量与闸门函数）。
- * 20261116-chenweihua：钉住通过线 80/补考 3 次/金牌 2 门/合规课 CMP-401/合规适用 certified+，
+ * 钉住通过线 80/补考 3 次/金牌 2 门/合规课 CMP-401/合规适用 certified+，
  * 逾期严格大于、证书有效边界、必修有效结业计数、金牌/合规门禁逐字文案、考试裁决剩余机会、比率四位与空样本。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @Tag("dev")
 @Tag("local")

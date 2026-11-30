@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261123-chenweihua
  * CRM 任务评论点赞持久化对象（fe_crm_task_comment_like）。
  * 唯一索引 (comment_id, user_id) 防重复点赞；取消点赞物理删除，故无 del_flag。
  */

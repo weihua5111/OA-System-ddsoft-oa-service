@@ -27,19 +27,17 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * 20260408-PDF封面生成服务
  * 使用Apache PDFBox渲染PDF第一页为封面图
  *
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
- * 20260909-chenweihua-统一异常处理：使用ServiceException替代RuntimeException
- * @author weihua
+ * 使用 Repository 接口替代直接依赖 Mapper
+ * 统一异常处理：使用ServiceException替代RuntimeException
  */
 @Slf4j
 @Service
 public class FePdfCoverService {
 
     private final FileManagerRepository fileManagerRepository;
-    /** 20261005-chenweihua：文件存储端口，替代直接落盘的 FileStorageUtils */
+    /** 文件存储端口，替代直接落盘的 FileStorageUtils */
     private final FileStorage fileStorage;
 
     private static final int DEFAULT_COVER_WIDTH = 190;
@@ -52,7 +50,6 @@ public class FePdfCoverService {
     }
 
     /**
-     * 20260904-生成单个PDF封面
      *
      * @param fileId 文件ID
      * @param coverWidth 封面宽度
@@ -156,7 +153,7 @@ public class FePdfCoverService {
 
             BufferedImage thumbnail = resizeImage(originalImage, targetWidth, targetHeight);
 
-            // 20261005-chenweihua：封面落盘改走存储端口，按 pdf 模块 + 年月分类（对应原 MODULE_PDF）
+            // 封面落盘改走存储端口，按 pdf 模块 + 年月分类（对应原 MODULE_PDF）
             String saveDir = fileStorage.ensureDirectory("pdf");
             String coverFileName = pdfFile.getName().replace(".pdf", "_cover.jpg")
                     .replace(".PDF", "_cover.jpg");
@@ -170,7 +167,7 @@ public class FePdfCoverService {
 
     /**
      * 压缩保存图片，确保文件大小不超过限制
-     * 20261005-chenweihua：输出改走存储端口 writeBytes，去掉直接的 FileOutputStream
+     * 输出改走存储端口 writeBytes，去掉直接的 FileOutputStream
      */
     private void saveWithSizeLimit(BufferedImage image, String coverFullPath, int maxSize, float initialQuality) throws Exception {
         float q = initialQuality;
@@ -250,7 +247,7 @@ public class FePdfCoverService {
 
     /**
      * 解析文件路径
-     * 20261005-chenweihua：判存走存储端口，基线改用 fileStorage.basePath()
+     * 判存走存储端口，基线改用 fileStorage.basePath()
      */
     private String resolveFilePath(String fileHref, String filePath) {
         if (filePath != null && !filePath.isEmpty() && fileStorage.exists(filePath)) {
@@ -275,7 +272,7 @@ public class FePdfCoverService {
 
     /**
      * 将文件路径转换为URL
-     * 20261005-chenweihua：基线改用 fileStorage.basePath()
+     * 基线改用 fileStorage.basePath()
      */
     private String convertPathToUrl(String absolutePath) {
         if (absolutePath == null) return null;
@@ -288,7 +285,6 @@ public class FePdfCoverService {
     }
 
     /**
-     * 20260904-更新文件的封面URL
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：封面写入 FileLibrary.cover，仓储映射到 cover_url

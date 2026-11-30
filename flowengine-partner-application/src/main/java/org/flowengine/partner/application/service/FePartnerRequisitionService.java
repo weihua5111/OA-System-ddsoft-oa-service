@@ -13,7 +13,6 @@ import java.util.List;
  * <p>srm.vue 通用实体工作区消费的独立 owner 档。工作流流转（reqWf：draft→approved→sourced）
  * 由前端 PUT 改 status，后端只做枚举合法性校验，不做状态机守卫（demo 无守卫）。</p>
  *
- * @author flowengine
  */
 public interface FePartnerRequisitionService {
 

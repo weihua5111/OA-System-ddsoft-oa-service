@@ -39,9 +39,9 @@ public class ProcessApplicationService {
     private final TimingSubmitMapper timingSubmitMapper;
     private final InstFavoriteMapper instFavoriteMapper;
     private final InstSubscribeMapper instSubscribeMapper;
-    /** 20261015-chenweihua（P1-05）：导出数据范围要含"本部门"，需按 deptId 取成员；该门面由 api 模块适配 sys_dept/sys_user。 */
+    /** 导出数据范围要含"本部门"，需按 deptId 取成员；该门面由 api 模块适配 sys_dept/sys_user。 */
     private final UserResolveDomainService.SysDeptFacade sysDeptFacade;
-    /** 20261121-chenweihua：流水号统一走编号配置生成（键=模型主键，各发起路径共用） */
+    /** 流水号统一走编号配置生成（键=模型主键，各发起路径共用） */
     private final SerialNumberApplicationService serialNumberApplicationService;
     private final WorkflowModelMapper workflowModelMapper;
 
@@ -60,13 +60,13 @@ public class ProcessApplicationService {
         InstInfoPO instInfo = new InstInfoPO();
         instInfo.setInstId(generateInstId());
         instInfo.setName(dto.getTitle() != null ? dto.getTitle() : procInfo.getName());
-        // 20261121-chenweihua：流水号统一走编号配置生成（键=模型主键），替代「SN」+毫秒占位号
+        // 流水号统一走编号配置生成（键=模型主键），替代「SN」+毫秒占位号
         var serialModel = workflowModelMapper.selectByModelKey(dto.getProcKey());
         instInfo.setSn(serialNumberApplicationService.generateSerialNumber(
                 serialModel != null && serialModel.getId() != null ? String.valueOf(serialModel.getId()) : procInfo.getModelid(),
                 instInfo.getInstId()));
         instInfo.setStarter(userId);
-        // 20261016-chenweihua：原默认值写字面量 "NORMAL"，与域枚举 WorkflowUrgencyLevelEnum 的
+        // 原默认值写字面量 "NORMAL"，与域枚举 WorkflowUrgencyLevelEnum 的
         // GENERAL("general", ...) 口径不一致。后果是详情页 resolveUrgencyName 的 switch 认不出
         // "NORMAL"，走 default 分支把原始英文码直接显示给用户。
         // 此处改为按枚举取编码与中文名，两列一起落库，读侧不再需要猜。
@@ -329,14 +329,14 @@ public class ProcessApplicationService {
     /**
      * 导出流程数据。
      * <p>
-     * 20261015-审计整改（P1-05）：不再信任客户端传入的用户标识，身份从服务端认证上下文解析；
+     * 05）：不再信任客户端传入的用户标识，身份从服务端认证上下文解析；
      * 数据范围收敛为——管理员可全量导出，其余登录人只能导出「本人 + 本部门」发起的实例，
      * 且必须显式指定 flowId（禁止"猜不到 flowId 就全量导出"的兜底路径）。
      * <p>
-     * 20261015-chenweihua 补本部门维度，并把范围/日期/分页一起下推到 SQL
+     * 补本部门维度，并把范围/日期/分页一起下推到 SQL
      * （见 DocumentProcessingService#queryFlowData 与 InstInfoRepository#findForExport）。
      * <p>
-     * 20261015-chenweihua 修正身份口径：fe_wf_inst_info.starter 存的是<b>数字用户 ID</b>
+     * 修正身份口径：fe_wf_inst_info.starter 存的是<b>数字用户 ID</b>
      * （实测值形如 "1"），不是 Sa-Token 登录标识 "sys_user:1"。原实现拿
      * {@code StpUtil.getLoginIdAsString()} 去比 starter，永远不相等，
      * 结果是非管理员导出恒为空。这里统一取 {@code LoginHelper.getUserId()} 折算成字符串。
@@ -379,7 +379,7 @@ public class ProcessApplicationService {
     }
 
     /**
-     * 20261015-chenweihua（P1-05）：组装非管理员导出的发起人白名单 = 本人 + 本部门成员。
+     * 05）：组装非管理员导出的发起人白名单 = 本人 + 本部门成员。
      *
      * <p>为什么连本部门一起给：OA 的流程数据天然是部门内流转的，只给「本人」会让
      * 部门主管完全看不到下属发起的单子，导出功能形同虚设；但范围必须由服务端从
@@ -414,7 +414,7 @@ public class ProcessApplicationService {
                         deptId, e.getMessage());
                 return scope;
             }
-            // 20261015-chenweihua 自审修正：SysDeptFacadeAdapter 内部把异常吞掉并返回空集合，
+            // 自审修正：SysDeptFacadeAdapter 内部把异常吞掉并返回空集合，
             // 上面那个 catch 实际几乎不会触发 —— 「拿到空集合」才是部门维度失效的真实信号。
             // 一个人既然有 deptId，他自己就该出现在部门成员列表里，空列表说明门面出了问题。
             // 不记日志的话，运维只会看到「导出的数据莫名其妙少了一大片」，无从排查。

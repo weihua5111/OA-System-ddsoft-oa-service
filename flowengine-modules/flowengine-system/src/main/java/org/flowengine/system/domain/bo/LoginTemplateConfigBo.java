@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * 单个登录模板配置 BO
  *
- * @author 陈伟华
- * @date 2026-08-12
  */
 @Data
 @AutoMapper(target = LoginTemplateConfigVo.class)
@@ -139,7 +137,7 @@ public class LoginTemplateConfigBo implements Serializable {
     // ── 全自定义（templateId = custom 时生效，其余模板忽略）──
     /**
      * 自定义登录页路由（站内路径，如 /studio/preview/xxx/yyy）。
-     * <p>20261013-chenweihua：未登录访问系统、或登录状态失效时直接落地到该路由，
+     * <p>：未登录访问系统、或登录状态失效时直接落地到该路由，
      * 不经过内置 /login。为空字符串时前端回退到内置登录页。</p>
      */
     private String customRoute;

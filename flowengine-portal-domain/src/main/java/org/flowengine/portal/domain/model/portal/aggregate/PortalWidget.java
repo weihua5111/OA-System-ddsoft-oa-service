@@ -11,7 +11,6 @@ import java.util.UUID;
  * 门户组件聚合根
  * 负责管理门户页面的组件配置
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

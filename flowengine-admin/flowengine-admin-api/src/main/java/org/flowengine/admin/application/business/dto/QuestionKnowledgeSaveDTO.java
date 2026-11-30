@@ -7,11 +7,10 @@ import java.util.List;
 /**
  * 问题管理-栏目/分类保存入参
  * <p>
- * 20261104-chenweihua：新增。saveColumn 与 saveClass 共用本结构，
+ * 新增。saveColumn 与 saveClass 共用本结构，
  * 分类保存时 columnId 有值、栏目保存时 columnId 为 null。
  * users 为 null 表示不改动已有人权限；为空列表表示清空。
  *
- * @author ChenWeihua
  */
 @Data
 public class QuestionKnowledgeSaveDTO {
@@ -39,7 +38,7 @@ public class QuestionKnowledgeSaveDTO {
 
     /**
      * 人权限条目
-     * 20261104-chenweihua：新增
+     * 新增
      */
     @Data
     public static class UserItem {

@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * OSS对象
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor

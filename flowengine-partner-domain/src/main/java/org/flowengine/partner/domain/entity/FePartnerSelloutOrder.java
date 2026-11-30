@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 终端报单（sell-out 订单，契约 03 卷 §3.3 / 附录 A.100.4，真源 demo/channel.ts SelloutOrder）。
- * 20261116-chenweihua：状态机 pending→shipped→received→returned；
+ * 状态机 pending→shipped→received→returned；
  * 退货把金额计入伙伴当月 POS returns（动销与退货率同源）。
  */
 @Data

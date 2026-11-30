@@ -11,8 +11,6 @@ import java.util.Objects;
  * - Static factory methods provide centralized construction entry
  * - Custom equals/hashCode based on code field comparison
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 public record CustomListType(
     String code,

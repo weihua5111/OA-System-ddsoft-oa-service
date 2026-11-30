@@ -13,7 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260908-新增：IM动态配置监控服务
+ * IM动态配置监控服务
  * <p>
  * 功能说明：
  * 1. 定期监控在线用户数变化
@@ -26,7 +26,6 @@ import java.util.concurrent.TimeUnit;
  * - 当用户数跨越规模边界时触发配置调整
  * - 使用滞后因子避免频繁调整
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service

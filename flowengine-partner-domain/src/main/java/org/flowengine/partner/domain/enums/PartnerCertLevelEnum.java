@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 生态认证等级（契约 05 卷 §5.2 / 附录 A.100.9，opportunity.ts CertLevel）。
- * 20261116-chenweihua：registered / certified / gold / strategic。
+ * registered / certified / gold / strategic。
  */
 @Getter
 public enum PartnerCertLevelEnum {

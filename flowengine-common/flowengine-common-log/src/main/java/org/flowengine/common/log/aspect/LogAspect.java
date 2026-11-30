@@ -33,7 +33,6 @@ import java.util.*;
 /**
  * 操作日志记录处理
  *
- * @author 陈伟华
  */
 @Slf4j
 @Aspect

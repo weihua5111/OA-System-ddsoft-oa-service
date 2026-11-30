@@ -15,7 +15,6 @@ import java.util.List;
  * IM 开场白控制器
  * 路径：/system/im/helper/welcome
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

@@ -15,7 +15,6 @@ import java.util.List;
  * 菜单配置控制器
  * 路径：/system/menuScopeSetting
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

@@ -33,8 +33,8 @@ import java.util.List;
 
 /**
  * 伙伴主档接口（契约 01 卷资源 info，00 卷 §2 通用接口形状）。
- * 20261115-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则。
- * 20261116-chenweihua：01 卷尾部 7 个专用端点补齐（360/{id}、stats、status、
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则。
+ * 01 卷尾部 7 个专用端点补齐（360/{id}、stats、status、
  * duplicate-check、merge、role/grade、health）；动作权限用迁移 11 的专用点
  * partner:info:status / :merge / :grade（menu 12005~12007），只读端点复用 list/query。
  *

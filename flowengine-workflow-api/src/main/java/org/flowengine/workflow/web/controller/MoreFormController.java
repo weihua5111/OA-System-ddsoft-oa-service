@@ -39,7 +39,6 @@ import java.util.Map;
  * - 所有接口需要 workflow:moreForm:query 或 workflow:moreForm:add 权限
  * - 操作日志由前端 FormDetail 组件在保存成功后调用 fetchAddInstOperateLog 记录
  *
- * @author 2026-07-22 参照旧后端 srjeeping WorkFlowInstController 实现
  */
 @Slf4j
 @RestController

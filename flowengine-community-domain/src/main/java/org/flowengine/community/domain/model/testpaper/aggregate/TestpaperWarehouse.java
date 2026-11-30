@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 试卷仓库聚合根
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Getter
 @Setter

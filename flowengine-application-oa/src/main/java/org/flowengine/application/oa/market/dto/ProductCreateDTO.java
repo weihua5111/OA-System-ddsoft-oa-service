@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 产品创建/更新DTO
  *
- * @author 陈伟华
  */
 public class ProductCreateDTO implements Serializable {
 

@@ -24,7 +24,6 @@ import java.util.function.Supplier;
 /**
  * 租户助手
  *
- * @author 陈伟华
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,7 +34,7 @@ public class TenantHelper {
     /**
      * 请求级租户号记忆化的存储键。
      *
-     * <p>20261111-chenweihua：存在 SaToken 的请求存储（SaStorage）里，随请求销毁，
+     * <p>：存在 SaToken 的请求存储（SaStorage）里，随请求销毁，
      * 只在「同一次请求内」去重，不跨请求、不跨用户，因此不涉及数据新鲜度问题。</p>
      */
     private static final String REQUEST_TENANT_KEY = "requestTenantId";
@@ -140,7 +139,7 @@ public class TenantHelper {
         if (!isEnable()) {
             return;
         }
-        // 20261111-chenweihua：动态租户被改写，请求级租户号记忆化必须失效
+        // 动态租户被改写，请求级租户号记忆化必须失效
         invalidateRequestTenant();
         // SaToken 上下文未初始化时，视为未登录状态
         if (!isSaTokenContextReady() || !LoginHelper.isLogin() || !global) {
@@ -201,7 +200,7 @@ public class TenantHelper {
         if (!isEnable()) {
             return;
         }
-        // 20261111-chenweihua：动态租户被清除，请求级租户号记忆化必须失效
+        // 动态租户被清除，请求级租户号记忆化必须失效
         invalidateRequestTenant();
         // SaToken 上下文未初始化时，视为未登录状态
         if (!isSaTokenContextReady() || !LoginHelper.isLogin()) {
@@ -245,7 +244,7 @@ public class TenantHelper {
     /**
      * 获取当前租户id(动态租户优先)
      *
-     * <p>20261111-chenweihua-性能优化：请求级记忆化。</p>
+     * <p>：请求级记忆化。</p>
      *
      * <p>【为什么必须加这一层】MyBatis-Plus 的租户拦截器在改写一条 SQL 时，会对语句里
      * <b>每一个表引用</b>回调 {@code PlusTenantLineHandler.ignoreTable()} 与
@@ -295,8 +294,8 @@ public class TenantHelper {
     /**
      * 真正的租户号解析逻辑（动态租户 → LoginHelper → SaToken extra 兜底）。
      *
-     * <p>20260908-陈伟华-添加详细日志诊断租户ID获取失败问题；
-     * 20260908-陈伟华-修复：增加从 SaToken extra 直接获取租户ID的兜底逻辑。</p>
+     * <p>；
+     * 修复：增加从 SaToken extra 直接获取租户ID的兜底逻辑。</p>
      */
     private static String resolveTenantId() {
         // 1. 优先从动态租户获取
@@ -358,7 +357,7 @@ public class TenantHelper {
     /**
      * 取当前租户号，取不到时回落到配置的默认租户号。
      *
-     * <p>20261017-chenweihua：{@link #getTenantId()} 在无登录态场景（开放接口、异步线程、
+     * <p>：{@link #getTenantId()} 在无登录态场景（开放接口、异步线程、
      * 定时任务）会返回 null。而 MyBatis-Plus 的租户拦截器在
      * {@code PlusTenantLineHandler.getTenantId()} 里就是用 {@code tenant.default-tenant-id}
      * 做同样的兜底 —— 应用自己显式给实体写 tenant_id 时若写成 null，

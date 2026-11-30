@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261126-chenweihua
  * 问答评论持久化对象（qa_comment）——字段与 V20261126_01 迁移列一一对应。
  * target_type=question/answer 双目标多态；reply_to_id 预留楼中楼（当前平铺展示）。
  */

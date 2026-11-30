@@ -27,7 +27,7 @@ import java.util.Objects;
 
 /**
  * 转正生效联动服务实现（前端 hr-effects.ts effectRegularization 同语义，单事务原子写入）。
- * 20261117-chenweihua：幂等短路最先 → 状态门 → 员工存在 → 仅试用期可转正（R37，跨单重复生效拒绝，
+ * 幂等短路最先 → 状态门 → 员工存在 → 仅试用期可转正（R37，跨单重复生效拒绝，
  * 零写入）；formalDate 空值兜底今天（前端 regularDate || today 同口径）并回填单据。
  * empStatus 无落库列 —— 投影按「存在生效转正单」派生 regular，生效即自动转正式。
  * 职级写 extension.job_level_id；调薪写 hr_salary_history（>0 才写，前端同口径），

@@ -29,8 +29,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>
  * 配置开关：flowengine.filemanager.cache-consistency.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260910-新增：缓存一致性管理机制
+ * ：缓存一致性管理机制
  */
 @Slf4j
 @EnableScheduling

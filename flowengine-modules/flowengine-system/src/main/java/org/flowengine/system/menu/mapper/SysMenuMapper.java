@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 系统菜单Mapper接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface SysMenuMapper extends BaseMapper<SysMenuEntity> {

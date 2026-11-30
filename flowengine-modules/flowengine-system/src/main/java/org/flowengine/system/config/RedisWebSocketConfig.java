@@ -30,11 +30,10 @@ import java.util.Set;
  * <p>
  * 注册 /ws-redis/cli 端点，提供 Redis 命令交互终端
  *
- * @author 陈伟华
  */
 @Configuration
 @EnableWebSocket
-// 20261016-chenweihua-安全加固：该端点是「可直接执行 Redis 命令」的特权终端，
+// 该端点是「可直接执行 Redis 命令」的特权终端，
 // 原实现未加任何开关，等价于默认全环境开启。现改为默认不注册，必须显式配置
 // flowengine.redis-console.enabled=true 才会装配，避免测试/预发环境忘记关闭。
 @ConditionalOnProperty(prefix = "flowengine.redis-console", name = "enabled", havingValue = "true", matchIfMissing = false)
@@ -46,7 +45,7 @@ public class RedisWebSocketConfig implements WebSocketConfigurer {
     private final RedisWebSocketHandler redisWebSocketHandler;
 
     /**
-     * 20261016-chenweihua-安全加固：握手鉴权改为「连接票据」模式，注入票据服务。
+     * 安全加固：握手鉴权改为「连接票据」模式，注入票据服务。
      * 浏览器 WebSocket 发不出 Authorization 头，项目 sa-token 又是 is-read-cookie=false，
      * 在握手线程里直接调 StpUtil.checkLogin() 永远取不到令牌；若退而把长期令牌拼到 URL 上，
      * 又会把它写进浏览历史与代理访问日志。故与 common-websocket 的 PlusWebSocketInterceptor
@@ -55,7 +54,7 @@ public class RedisWebSocketConfig implements WebSocketConfigurer {
     private final ConnectionTicketService connectionTicketService;
 
     /**
-     * 20261016-chenweihua：允许的跨域来源，逗号分隔；留空 = 仅同源（Spring 默认行为）。
+     * 允许的跨域来源，逗号分隔；留空 = 仅同源（Spring 默认行为）。
      * 显式拒绝 "*"：那等价于任意站点都可向本端点发起握手。
      */
     @Value("${flowengine.redis-console.allowed-origins:}")
@@ -72,7 +71,7 @@ public class RedisWebSocketConfig implements WebSocketConfigurer {
                     org.springframework.http.server.ServerHttpResponse response,
                     WebSocketHandler wsHandler,
                     Map<String, Object> attributes) {
-                // 20261016-chenweihua-安全加固：握手阶段即完成鉴权。
+                // 握手阶段即完成鉴权。
                 // 原实现 beforeHandshake 只打 debug 日志后直接 return true，
                 // 认证被推迟到 afterConnectionEstablished（连接建立后才 close），
                 // 且依赖 WebSocket 线程内 Sa-Token 上下文可用——能否真正取到 token
@@ -101,7 +100,7 @@ public class RedisWebSocketConfig implements WebSocketConfigurer {
                     // 登录人随会话属性下沉给 handler：WebSocket 线程内没有 Sa-Token 上下文，
                     // handler 不能再依赖 StpUtil 取登录态（见 RedisWebSocketHandler 注释）。
                     attributes.put(WebSocketConstants.LOGIN_USER_KEY, loginUser);
-                    // 20261017-chenweihua-安全加固（A01-7 遗留项）：握手令牌同样下沉，
+                    // 遗留项）：握手令牌同样下沉，
                     // 供 handler 每条命令前复验登录态/吊销状态（revalidateSession）。
                     // 与 IM 模块同一范式（ImWebSocketServerConfig 的 attributes.put("token", granted)），
                     // 令牌只存服务端会话属性，绝不下发客户端。
@@ -126,7 +125,7 @@ public class RedisWebSocketConfig implements WebSocketConfigurer {
             }
         });
 
-        // 20261016-chenweihua-安全加固：原实现 setAllowedOriginPatterns("*")，
+        // 原实现 setAllowedOriginPatterns("*")，
         // 任意站点均可向本端点发起握手（跨站 WebSocket 劫持面）。
         // 未配置白名单时不调用该方法，保持 Spring 默认的同源校验。
         String[] origins = parseAllowedOrigins();

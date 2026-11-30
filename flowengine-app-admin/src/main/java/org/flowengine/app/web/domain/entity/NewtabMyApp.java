@@ -9,10 +9,8 @@ import java.io.Serializable;
 
 /**
  * 我的应用收藏表 newtab_my_app
- * 20260515-陈伟华-用户收藏的应用列表
+ * 用户收藏的应用列表
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -55,7 +53,7 @@ public class NewtabMyApp extends BaseEntity implements Serializable {
 
     /**
      * 是否置顶:0-否 1-是
-     * 20260515-陈伟华-支持应用置顶功能
+     * 支持应用置顶功能
      */
     private Integer isTop;
 

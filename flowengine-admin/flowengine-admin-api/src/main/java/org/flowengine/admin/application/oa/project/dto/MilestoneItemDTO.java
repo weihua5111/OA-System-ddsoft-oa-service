@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 里程碑DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class MilestoneItemDTO implements Serializable {

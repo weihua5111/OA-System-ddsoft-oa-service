@@ -54,7 +54,7 @@ public class GlobalSearchApplicationService {
     private static final int MAX_PAGE_SIZE = 100;
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    // 20261107-本人参与才可见：仅搜索到「本人新建/参与/写作」的数据，纠正在租户内互看他人合同/日程等隐私泄露。
+    // 仅搜索到「本人新建/参与/写作」的数据，纠正在租户内互看他人合同/日程等隐私泄露。
     // 规则：当前用户是 新建人(create_by/user_id/creator_id) 或 参与人(负责人/指派人/成员关系表/冗余成员列表/被共享人) 或 写作人(作者列) 时才出现在结果。
     // 访问权限仍由原数据的权限体系控制（可搜索 ≠ 可访问）。
     // 各表参与判定表达式，? 全会被填入当前登录用户ID（文本比较）；EXISTS 子查询均按 tenant_id 与父表对齐，防止跨租户串数据。
@@ -69,7 +69,7 @@ public class GlobalSearchApplicationService {
     private static final String P_OA_MEETING = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_oa_meeting_participant mp WHERE mp.meeting_id::text = fe_oa_meeting.id::text AND mp.tenant_id::text = fe_oa_meeting.tenant_id::text AND mp.user_id::text = ? AND mp.del_flag::text = '0'))";
     private static final String P_MEETING_MINUTES = "(host_user_id::text = ? OR create_by::text = ? OR (','||participants||',')::text LIKE '%,'||?||',%')";
     private static final String P_STUDIO = "(create_by::text = ? OR EXISTS(SELECT 1 FROM studio_member sm WHERE sm.project_id::text = studio_project.id::text AND sm.tenant_id::text = studio_project.tenant_id::text AND sm.user_id::text = ? AND sm.del_flag::text = '0'))";
-    // 20261128-chenweihua：旧项目表 fe_oa_project 已下线，项目搜索改查新 PM 的 pm_project / pm_member
+    // 旧项目表 fe_oa_project 已下线，项目搜索改查新 PM 的 pm_project / pm_member
     private static final String P_OA_PROJECT = "(create_by::text = ? OR EXISTS(SELECT 1 FROM pm_member mm WHERE mm.project_id::text = pm_project.id::text AND mm.tenant_id::text = pm_project.tenant_id::text AND mm.user_id::text = ? AND mm.del_flag::text = '0'))";
     private static final String P_FILE = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_file_manager_share s JOIN fe_file_manager_share_user su ON su.share_id::text = s.id::text WHERE s.file_id::text = fe_file_manager.id::text AND s.tenant_id::text = fe_file_manager.tenant_id::text AND s.del_flag::text = '0' AND su.user_id::text = ? AND su.tenant_id::text = fe_file_manager.tenant_id::text) OR EXISTS(SELECT 1 FROM fe_file_manager_auth a WHERE a.file_id::text = fe_file_manager.id::text AND a.tenant_id::text = fe_file_manager.tenant_id::text AND a.auth_obj_id::text = ?))";
     private static final String P_OSS = "create_by::text = ?";
@@ -691,7 +691,7 @@ public class GlobalSearchApplicationService {
 
     /**
      * 项目搜索。
-     * 20261128-chenweihua：数据源由 fe_oa_project 切换为 pm_project，
+     * 数据源由 fe_oa_project 切换为 pm_project，
      * 列映射：project_no → project_code、project_name → name、project_type → type_code。
      */
     private List<SearchResultDTO.ProjectSearchItem> queryOaProjects(String like) {
@@ -1012,7 +1012,7 @@ public class GlobalSearchApplicationService {
         }
         List<SearchResultDTO.CommunitySearchItem> result = new ArrayList<>();
 
-        // 20261126：community_question 旧问答表已随旧实现删除（问答统一由 flowengine-answer 承载），question 搜索分支移除
+        // community_question 旧问答表已随旧实现删除（问答统一由 flowengine-answer 承载），question 搜索分支移除
         String sql2 = "SELECT id, content, user_name, read_count, create_time " +
             "FROM community_weibo WHERE del_flag = '0' AND content ILIKE ? " +
             "ORDER BY create_time DESC";
@@ -1249,7 +1249,7 @@ public class GlobalSearchApplicationService {
     // ==================== 工具方法 ====================
 
     /**
-     * 20261018-chenweihua-安全整改（H-7）：本类全部搜索查询走 JdbcTemplate，
+     * 安全整改（H-7）：本类全部搜索查询走 JdbcTemplate，
      * 而 TenantLineInnerInterceptor 只改写 SqlSession 语句，两者互不相干 —— 修复前
      * 查询全无租户谓词，任意登录用户可跨租户检索项目、会议纪要、合同、用户等。
      *

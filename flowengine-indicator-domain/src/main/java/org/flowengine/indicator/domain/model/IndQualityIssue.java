@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 质量问题（契约 QualityIssue）。
  */
 @Data

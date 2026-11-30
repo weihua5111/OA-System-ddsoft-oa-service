@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 伙伴分类新增/修改入参（契约 01 卷资源 category，附录 A.11）。
- * 20261115-chenweihua：HTTP 边界用独立命令对象，不直接绑领域实体（实体带审计列与逻辑删位）。
+ * HTTP 边界用独立命令对象，不直接绑领域实体（实体带审计列与逻辑删位）。
  * 字段以附录 A 为准：parentId/name/code/type/sort；version 修改必带。remark 不在对外形状，不收。
  */
 @Data

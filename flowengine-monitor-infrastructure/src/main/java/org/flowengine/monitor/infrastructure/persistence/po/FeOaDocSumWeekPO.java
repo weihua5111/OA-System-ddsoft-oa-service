@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 周工作纪实实体
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

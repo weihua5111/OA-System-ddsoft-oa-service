@@ -10,14 +10,12 @@ import java.time.LocalDateTime;
 /**
  * 提交快照领域模型（对应 fe_wf_submit_snapshot 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：SubmitSnapshotService 从直连 infrastructure
+ * <p> 第 6 批新增：SubmitSnapshotService 从直连 infrastructure
  * SubmitSnapshotMapper/SubmitSnapshotPO 改为走 {@code SubmitSnapshotRepository} 端口后，
  * PO 不再出 infrastructure。字段与 {@code SubmitSnapshotPO} 逐字同名同序
  * （含 beforeJson / afterJson / dbStateJson / healthy / issues / createdAt），
  * 因为 {@code listSnapshots} 的返回值由 Controller 直接序列化给前端，改名即破坏 JSON 契约。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

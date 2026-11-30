@@ -19,9 +19,9 @@ import java.util.List;
 
 /**
  * 转正单应用服务实现。
- * 20261117-chenweihua：单据审批字段服务端维护（创建置 draft）；userId 归属不可迁移；
+ * 单据审批字段服务端维护（创建置 draft）；userId 归属不可迁移；
  * 生效联动（改职级/薪资/员工状态）属 T6。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrRegularizationApplicationService")
 @RequiredArgsConstructor
@@ -107,7 +107,7 @@ public class HrRegularizationApplicationServiceImpl implements HrRegularizationA
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 /**
  * 集中度分组明细项（契约 05 卷 §5.10 analytics/concentration，demo ConcentrationGroup.items 元素逐字）。
- * 20261116-chenweihua：share=该伙伴贡献额/角色总额（0–1）；level 按 share 判 normal/alert/critical（阈值 0.3/0.4）。
+ * share=该伙伴贡献额/角色总额（0–1）；level 按 share 判 normal/alert/critical（阈值 0.3/0.4）。
  */
 @Data
 @Accessors(chain = true)

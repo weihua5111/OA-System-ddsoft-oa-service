@@ -6,7 +6,7 @@ import org.flowengine.admin.domain.model.business.entity.DeviceCredential;
 import java.util.List;
 
 /**
- * 官方客户端准入服务（20261121-chenweihua）。
+ * 官方客户端准入服务（。
  */
 public interface DeviceAttestService {
 

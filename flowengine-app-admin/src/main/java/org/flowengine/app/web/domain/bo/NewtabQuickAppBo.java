@@ -7,10 +7,8 @@ import java.io.Serializable;
 
 /**
  * 快捷应用BO
- * 20260515-陈伟华-快捷应用业务对象
+ * 快捷应用业务对象
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Data
 public class NewtabQuickAppBo implements Serializable {

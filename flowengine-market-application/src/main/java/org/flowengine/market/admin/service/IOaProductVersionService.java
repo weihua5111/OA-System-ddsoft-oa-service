@@ -7,8 +7,6 @@ import org.flowengine.market.admin.domain.entity.OaProductVersion;
 /**
  * 产品版本 Service接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface IOaProductVersionService {
 

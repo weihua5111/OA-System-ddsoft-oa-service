@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * 竞争对手应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>列表不按登录人收敛</b>：竞争对手情报是全员共享的资料（契约 §3 未把它列为归属类资源），
@@ -28,7 +28,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmCompetitorApplicationService")
@@ -64,7 +64,7 @@ public class CompetitorApplicationService {
 
     /**
      * 新建竞争对手。
-     * 20261026-chenweihua：竞争对手编号由服务端按雪花 id 生成而不是让前端传 ——
+     * 竞争对手编号由服务端按雪花 id 生成而不是让前端传 ——
      * 前端传的编号会被并发提交撞号，撞号后没法判断是哪家竞争对手。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -103,7 +103,7 @@ public class CompetitorApplicationService {
 
     /**
      * 修改竞争对手。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)

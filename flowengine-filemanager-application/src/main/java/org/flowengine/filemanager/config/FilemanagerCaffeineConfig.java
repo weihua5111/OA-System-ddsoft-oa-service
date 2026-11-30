@@ -17,8 +17,7 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 配置开关：flowengine.filemanager.cache.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260402-新增：L1 Caffeine本地缓存实现
+ * ：L1 Caffeine本地缓存实现
  */
 @AutoConfiguration
 public class FilemanagerCaffeineConfig {

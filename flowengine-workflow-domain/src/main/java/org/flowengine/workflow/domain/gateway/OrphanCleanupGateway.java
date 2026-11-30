@@ -19,8 +19,6 @@ import java.util.Map;
  * <p><b>返回 Map 而非领域模型</b>：本端口的调用方只需要 inst_id / exec_id 这类标量，
  * 实体读回来只为判空是浪费（详见 Job 内注释）。返回列名固定，由实现侧保证。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface OrphanCleanupGateway {
 

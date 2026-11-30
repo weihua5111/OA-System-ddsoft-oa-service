@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * IM群组成员实体
  * 管理群组成员关系
  *
- * @author 陈伟华
  */
 @TableName("im_group_member")
 public class ImGroupMember implements Serializable {
@@ -25,7 +24,7 @@ public class ImGroupMember implements Serializable {
     /**
      * 成员用户 ID，落库到 {@code im_group_member.user_id}。
      *
-     * <p>20261028-chenweihua：类型由 String 收敛为 Long，与库列 {@code bigint NOT NULL} 对齐。
+     * <p>：类型由 String 收敛为 Long，与库列 {@code bigint NOT NULL} 对齐。
      * 本聚合自带 MyBatis-Plus 注解，并被 {@code BaseMapper<ImGroupMember>} 直接用于
      * insert / updateById（见 {@code ImGroupMemberRepositoryImpl#save} 与
      * {@code ImGroupRepositoryImpl#addMember}）。字段是 String 时 MP 选 StringTypeHandler
@@ -48,7 +47,7 @@ public class ImGroupMember implements Serializable {
     /**
      * 成员角色，落库到 {@code role} 列。
      *
-     * <p>20261016-chenweihua：统一口径为单词 {@code owner/admin/member}。
+     * <p>：统一口径为单词 {@code owner/admin/member}。
      * 此前本类对外暴露两套互不兼容的表示——{@link #getRole()} 吐 "owner/admin/member"，
      * 而 {@code GroupPosition.fromCode} 只认 "1/2/3"，任何一端写、另一端读都会退化成
      * 普通成员（群主会被静默降级）。现在 role 是唯一权威，position 改为由它派生。</p>
@@ -71,7 +70,7 @@ public class ImGroupMember implements Serializable {
     /**
      * 租户编号。
      * <p>
-     * 20261017-chenweihua：原先本聚合没有这个字段，而线上 {@code im_group_member.tenant_id}
+     * 原先本聚合没有这个字段，而线上 {@code im_group_member.tenant_id}
      * 是 {@code NOT NULL DEFAULT '000000'}。写路径靠 MP 租户拦截器补列，但拦截器在
      * 「无登录态且表不在 strict-tables 清单」时会直接放行不补 —— 那条路径下
      * 群成员会落进默认租户，而该租户用户随后按真实租户查 {@code selectByGroupId} 查不到

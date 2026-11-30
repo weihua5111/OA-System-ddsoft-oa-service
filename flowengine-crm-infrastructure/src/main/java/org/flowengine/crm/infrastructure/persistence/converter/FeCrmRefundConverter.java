@@ -4,7 +4,6 @@ import org.flowengine.crm.domain.entity.FeCrmRefund;
 import org.flowengine.crm.infrastructure.persistence.FeCrmRefundPO;
 
 /**
- * 20261026-chenweihua
  * FeCrmRefund 领域实体 ↔ 持久化对象转换器（映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  */
 public final class FeCrmRefundConverter {

@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 任务全文检索（P2-13）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/search")

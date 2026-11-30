@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 /**
  * 市场产品价格应用服务实现
  *
- * @author 陈伟华
  */
 @Service
 public class MarketPriceAppServiceImpl implements MarketPriceAppService {

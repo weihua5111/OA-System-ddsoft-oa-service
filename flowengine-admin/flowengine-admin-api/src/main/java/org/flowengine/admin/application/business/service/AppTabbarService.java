@@ -19,7 +19,6 @@ import java.util.List;
 /**
  * App端TabBar配置 服务实现
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service

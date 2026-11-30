@@ -31,7 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T6 社保方案服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
+ * T6 社保方案服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
  * 钉住：同城市同年度唯一（编辑排除自身；city 精确 equals 防「北京」误匹配「北京市」模糊命中）；
  * 年度 1970~2100 / 比率 0-1 点名 / 基数非负且下限≤上限（schemeError 口径）；
  * 比率 setScale(4, HALF_UP)、基数 round2 落库精度；被参保登记引用禁删（T5 守卫下沉）。

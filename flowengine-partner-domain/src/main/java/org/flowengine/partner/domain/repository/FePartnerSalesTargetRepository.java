@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 销售目标仓储端口（契约 03 卷通用资源 target / 附录 A.34，owner 档）。
- * 20261116-chenweihua：achievement 达成率按 partner_id+period 过滤后 sum(achieved)/sum(target)。
+ * achievement 达成率按 partner_id+period 过滤后 sum(achieved)/sum(target)。
  */
 public interface FePartnerSalesTargetRepository {
 

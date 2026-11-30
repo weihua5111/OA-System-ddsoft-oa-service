@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 职位发布接口（B3 招聘绩效培训域资源 jobPosting）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
+ * 映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
  * 读 hr:rec:view / 写 hr:rec:edit（posting.vue 页面级 REC_VIEW 守卫+写入口 REC_EDIT）。
  * pause/close 动作归 T5 专用端点，本层不建。
  * B3-T5：薪资区间字段级掩码（R49）归服务层 HrJobPostingVo（SALARY_VIEW 判定），本层透传 VO。

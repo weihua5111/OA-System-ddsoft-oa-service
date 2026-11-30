@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Configuration;
  * 提供共享的 Registry Bean，避免多个模块重复定义导致冲突。
  * 各模块的限流器和熔断器应引用这些共享的 Registry。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Configuration

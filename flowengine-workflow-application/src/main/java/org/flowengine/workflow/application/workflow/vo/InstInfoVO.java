@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
  * 流程实例视图对象 - 对应 InstInfoPO
  * 用于Controller层返回值，禁止在Controller中直接引用PO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class InstInfoVO {
@@ -20,20 +18,20 @@ public class InstInfoVO {
     private LocalDateTime startime;
     private String starter;
     /**
-     * 20260711-新增：申请人用户ID（通过 starter 关联 sys_user 查询得到）
+     * 申请人用户ID（通过 starter 关联 sys_user 查询得到）
      */
     private Long userId;
     /**
-     * 20260711-新增：申请人姓名（通过 starter 关联 sys_user.nick_name）
+     * 申请人姓名（通过 starter 关联 sys_user.nick_name）
      * 注意：不要使用 inst.name（流程名）作为申请人姓名
      */
     private String userName;
     /**
-     * 20260711-新增：申请人部门名称
+     * 申请人部门名称
      */
     private String deptName;
     /**
-     * 20260711-新增：当前步骤办理人（多人用逗号分隔），从 fe_wf_inst_step.curhandler 关联查询
+     * 当前步骤办理人（多人用逗号分隔），从 fe_wf_inst_step.curhandler 关联查询
      * 标识当前待办人 / 待审人。流程未流转时为空
      */
     private String curhandler;

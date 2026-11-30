@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_store 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：桥接门店档案，与专项 fe_partner_terminal_store 是两张表；
+ * 桥接门店档案，与专项 fe_partner_terminal_store 是两张表；
  * status 取值 open/closed/renovating。
  */
 @Data

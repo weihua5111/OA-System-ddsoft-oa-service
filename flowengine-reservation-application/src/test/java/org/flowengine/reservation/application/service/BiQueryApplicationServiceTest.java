@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * BI 大屏取数测试。
- * 20261007-chenweihua：P5 审计补测。三个重点——
+ * P5 审计补测。三个重点——
  * 比率类指标不能被截断成0（cancel_rate 原先恒为 0.00%）、
  * 全量行与部门行/服务行的 key 不能混（混了取数必错）、
  * 一个面板只查一次快照表（15 秒轮询 × 9 次查库会把设计收益全抵消）。

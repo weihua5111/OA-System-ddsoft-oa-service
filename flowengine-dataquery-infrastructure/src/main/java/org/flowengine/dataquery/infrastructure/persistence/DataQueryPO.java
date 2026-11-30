@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * 查询系统配置持久化对象（fe_data_query）。
  *
- * <p>20261116-chenweihua：三个列定义列是 jsonb，字段一律用 String 承接并显式挂
+ * <p>：三个列定义列是 jsonb，字段一律用 String 承接并显式挂
  * {@link JsonbTypeHandler}——PG 不接受 varchar 直接写入 jsonb（见该 handler 注释），
  * 结构演进频繁，也不宜强类型化成 Java 对象塞进 PO。
  */

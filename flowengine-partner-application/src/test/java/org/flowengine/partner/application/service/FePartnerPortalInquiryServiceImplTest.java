@@ -38,12 +38,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 门户询价应用服务契约口径测试（契约 05 卷 §5.6 / 附录 A.100.14，真源 demo/portal.ts）。
- * 20261116-chenweihua：钉住创建守卫序（门户准入→校验外壳「询价被拦截：」分号拼接）、缺省 submitted、
+ * 钉住创建守卫序（门户准入→校验外壳「询价被拦截：」分号拼接）、缺省 submitted、
  * 接受报价守卫序（仅已报价→报价过期）、跨资源生成待确认订单（price=quotedPrice??0、inquiryId 回填）并闭环 closed、
  * 乐观锁冲突不产生孤儿订单、列表身份裁剪与分页归一。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 伙伴复审计划持久化对象（fe_partner_review_plan）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * last/next_review_date 是 date 列，用 LocalDate 落库；process_inst_id 是审批预留列（决策 D1）。

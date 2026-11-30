@@ -5,7 +5,7 @@ import org.flowengine.reservation.domain.entity.FeRsvFlowTemplate;
 
 /**
  * 流程模板仓储。
- * 20261007-chenweihua：模板与步骤是父子关系，但各自独立仓储——
+ * 模板与步骤是父子关系，但各自独立仓储——
  * 步骤的读写走 FeRsvFlowStepRepository，模板的 CRUD 在这里。
  */
 public interface FeRsvFlowTemplateRepository {

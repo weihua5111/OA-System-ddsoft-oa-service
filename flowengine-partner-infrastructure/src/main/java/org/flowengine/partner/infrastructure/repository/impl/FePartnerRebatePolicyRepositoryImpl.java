@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 返利政策仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：company 档，无归属过滤。
+ * company 档，无归属过滤。
  */
 @RequiredArgsConstructor
 @Repository

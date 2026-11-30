@@ -7,9 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 表数据行编辑服务（B2）。
+ * 表数据行编辑服务（B2）。
  *
- * @author chenweihua
  */
 public interface ITableDataService {
 

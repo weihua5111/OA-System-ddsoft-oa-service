@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：任务创建命令（ct 重构 T0-05）
+ * 任务创建命令（ct 重构 T0-05）
  * 操作人/租户不由客户端传入，服务端登录态装配。
  */
 @Data

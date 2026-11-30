@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * Studio 评论 REST 接口
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -50,7 +49,7 @@ public class StudioCommentController {
     @PostMapping
     public R<String> add(@RequestBody StudioComment entity) {
         Long id = studioCommentService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
@@ -63,7 +62,7 @@ public class StudioCommentController {
 
     /**
      * 批量删除评论。顶层评论连带回复。
-     * 文档 08 §7.4.1 G3。20260919-chenweihua
+     * 文档 08 §7.4.1 G3。
      */
     @DeleteMapping("/{ids}")
     public R<Void> remove(@PathVariable String ids) {

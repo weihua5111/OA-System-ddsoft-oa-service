@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 领域层分页结果。
- * 20261126-chenweihua：照 okr 域同名类。仓储接口不能把 MyBatis 的 {@code IPage} 泄漏到签名里——
+ * 照 okr 域同名类。仓储接口不能把 MyBatis 的 {@code IPage} 泄漏到签名里——
  * 一旦泄漏，领域层就得 import MyBatis，而领域层要能脱离数据库框架被单测覆盖。
  *
  * <p>rows 允许为空但绝不为 null：列表页空态是最常见的场景，

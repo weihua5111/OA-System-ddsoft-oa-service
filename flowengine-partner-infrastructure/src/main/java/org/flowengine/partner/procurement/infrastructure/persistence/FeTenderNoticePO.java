@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 公告持久化对象（fe_tender_notice，迁移 58）。20261117-chenweihua：publish_at/register_deadline timestamp；
+ * 公告持久化对象（fe_tender_notice，迁移 58）。：publish_at/register_deadline timestamp；
  * publicity_until date；attachments text JSON。附录未列 version。零 XML、零裸 SQL。
  */
 @Data

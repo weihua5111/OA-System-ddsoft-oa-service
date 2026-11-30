@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 面试记录应用服务接口（资源 interview）。
- * 20261117-chenweihua：create 置 scheduled（契约 time 映射 interviewTime）；
+ * create 置 scheduled（契约 time 映射 interviewTime）；
  * update 承载状态机（interview.vue INTERVIEW_TRANSITIONS 口径）：仅已排期可编辑排期/登记评价
  * （scheduled→done，评分行/评语门），done→passed/failed 终面裁决；passed/failed 终态冻结；
  * remove 仅已排期可删；通用 CRUD 无副作用不写 changeLog（B1/B2 裁决红线）。

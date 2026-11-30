@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 当前在线会话
  *
- * @author 陈伟华
  */
 
 @Data
@@ -25,7 +24,7 @@ public class UserOnlineDTO implements Serializable {
     private Long userId;
 
     /**
-     * 租户ID（20261127-chenweihua-下线日志需要按会话所属租户落库，登录时一并快照）
+     * 租户ID（，登录时一并快照）
      */
     private String tenantId;
 

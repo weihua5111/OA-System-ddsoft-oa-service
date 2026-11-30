@@ -28,7 +28,6 @@ import java.util.List;
 /**
  * 文件上传 控制层
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor

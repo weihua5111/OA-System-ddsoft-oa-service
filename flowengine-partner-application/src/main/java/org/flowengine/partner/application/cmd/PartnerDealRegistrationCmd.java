@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 商机报备快照新增/修改入参（契约 05 卷 §5.1 桥接 dealReg / 附录 A.44，owner 档）。
- * 20261116-chenweihua：amount 缺省 0（万元）；expectedDate/protectUntil 为 yyyy-MM-dd 文本（可空）；
+ * amount 缺省 0（万元）；expectedDate/protectUntil 为 yyyy-MM-dd 文本（可空）；
  * status 仅 protected/expired/conflict/won，缺省 protected。
  */
 @Data

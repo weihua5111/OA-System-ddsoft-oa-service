@@ -13,7 +13,6 @@ import java.util.List;
  * - Orchestrates mail operations
  * - Transaction boundaries
  *
- * @author ChenWeihua
  */
 public interface ImMailService {
 

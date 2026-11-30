@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260401-完善-文件日志 Controller
+ * 文件日志 Controller
  * 100%实现：日志查询、日志统计、日志操作
  * 对应oa-jees…系统：FileManagerLogController
  */
@@ -27,7 +27,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-获取文件完整显示路径
      */
     @GetMapping("/file-path")
     public R<?>  getFileShowNameUrl(@RequestParam Long fileId) {
@@ -44,7 +43,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-获取文件夹日志
      * @param fileId 文件夹ID（可选，null表示根目录）
      * @param type 日志类型: 1-访问, 2-下载, 3-创建, 4-编辑, 5-权限更新, 6-移动, 7-删除
      */
@@ -65,7 +63,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-获取单个文件（夹）日志
      * @param fileId 文件ID
      * @param type 日志类型
      */
@@ -84,7 +81,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-分页查询日志
      */
     @GetMapping("/page")
     public R<?>  getLogsPage(
@@ -102,7 +98,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-添加文件操作日志
      */
     @PostMapping("/add")
     public R<?>  addLog(
@@ -125,7 +120,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-获取日志统计信息
      */
     @GetMapping("/statistics")
     public R<?>  getLogStatistics(
@@ -147,7 +141,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-获取热门文件
      */
     @GetMapping("/hot-files")
     public R<?> getHotFiles(
@@ -169,7 +162,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-检查日志读取权限
      */
     @GetMapping("/permission")
     public R<?>  checkLogPermission(@RequestParam Long fileId) {
@@ -184,7 +176,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-获取日志类型列表
      */
     @GetMapping("/types")
     public R<?>  getLogTypes() {
@@ -192,7 +183,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-标记日志已读
      */
     @PostMapping("/mark-read")
     public R<?>  markAsRead(@RequestBody Map<String, Object> params) {
@@ -207,7 +197,6 @@ public class FileLogController {
     }
 
     /**
-     * 20260401-批量标记日志已读
      */
     @PostMapping("/batch-mark-read")
     public R<?>  batchMarkAsRead(@RequestBody Map<String, Object> params) {

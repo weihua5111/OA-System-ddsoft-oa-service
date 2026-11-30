@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 薪资项（表 hr_salary_item，V20261117_08）。
- * 20261117-chenweihua：结构行项目（基本工资/岗位工资/绩效工资/加班费/津贴/提成/社保扣款/个税扣款）；
+ * 结构行项目（基本工资/岗位工资/绩效工资/加班费/津贴/提成/社保扣款/个税扣款）；
  * amount 为默认金额（元），核算流水线按公式计算项默认 0，实际金额以定薪版本 items 为准；
  * taxable/socialBase 为 PG boolean 直映 Boolean。
  *

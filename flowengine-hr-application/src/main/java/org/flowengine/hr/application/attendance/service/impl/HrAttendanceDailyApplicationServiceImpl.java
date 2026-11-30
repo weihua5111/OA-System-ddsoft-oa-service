@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 考勤日汇总应用服务实现（只读 page/detail）。
- * 20261117-chenweihua：日汇总是派生投影，写经 T5 聚合服务（前端 recalcDaily 后台态 no-op 同口径，
+ * 日汇总是派生投影，写经 T5 聚合服务（前端 recalcDaily 后台态 no-op 同口径，
  * 避免与后端聚合双写冲突）；契约 date 映射 workDate 列；留痕在源头写入（打卡/单据），重算本身不记台账。
  */
 @Service("hrAttendanceDailyApplicationService")

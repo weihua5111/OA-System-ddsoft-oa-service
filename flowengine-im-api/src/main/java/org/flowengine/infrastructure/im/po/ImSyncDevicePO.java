@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * Synchronization device persistence object
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 @Data
 @TableName("im_sync_device")

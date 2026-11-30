@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 任务拆分段持久化实体（collab_task_segment，B-P2-06 甘特拆条）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_segment")

@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 订单创建DTO
  *
- * @author 陈伟华
  */
 public class OrderCreateDTO implements Serializable {
 

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 伙伴 360 分析纯计算边界测试（契约 05 卷 §5.10 analytics，真源 demo/analytics.ts）。
- * 20261116-chenweihua：钉住 RFM 五分层判定序与 0.7/0.3 边界、强度分档 80/60、集中度 0.3/0.4 严格大于、
+ * 钉住 RFM 五分层判定序与 0.7/0.3 边界、强度分档 80/60、集中度 0.3/0.4 严格大于、
  * 对标评价 1.3/1.1/0.7/0.9 阈值序、中位数奇偶（偶数四舍五入）、归一化 max 至少 1、风险分各 max 分支与 cap100、
  * roles JSON 解析兜底。纯函数无 Spring，直接构造入参。
  */

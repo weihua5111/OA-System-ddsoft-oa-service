@@ -7,9 +7,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 外键定义。
+ * 外键定义。
  *
- * @author chenweihua
  */
 @Data
 public class ForeignKeyDTO implements Serializable {

@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261102-chenweihua
  * CRM 邮件模板持久化对象（fe_crm_email_template）。
  */
 @Data

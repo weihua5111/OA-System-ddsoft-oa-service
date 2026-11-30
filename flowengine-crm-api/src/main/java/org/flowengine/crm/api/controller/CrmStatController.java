@@ -34,7 +34,7 @@ import java.util.List;
 
 /**
  * CRM 统计接口。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
  *
  * <p>七个端点都是只读聚合，权限码统一为 {@code crm:stat:view} ——
  * 统计是全模块唯一一个「一个权限码覆盖一组接口」的地方：
@@ -108,7 +108,7 @@ public class CrmStatController {
     /**
      * 通用报表。
      *
-     * <p>20261030-chenweihua：报表域 39 张报表页全部走这一个端点 ——
+     * <p>：报表域 39 张报表页全部走这一个端点 ——
      * 逐张报表开一个端点会让接口层多出 39 个方法、前端也得跟着开 39 个请求，
      * 而报表之间的差别本来就只是「取哪张表、怎么分组、统计什么」。
      *
@@ -124,7 +124,7 @@ public class CrmStatController {
     /**
      * 客户成交率分析。
      *
-     * <p>20261031-chenweihua：原型《客户成交率分析》是 1~12 月的堆叠面积图
+     * <p>：原型《客户成交率分析》是 1~12 月的堆叠面积图
      * （首次成交率% / 续约率% / 流失率%），原先页面只有静态示例数据。
      */
     @SaCheckPermission("crm:stat:view")
@@ -138,7 +138,7 @@ public class CrmStatController {
     /**
      * 员工绩效（原型《员工绩效》20 列）。
      *
-     * <p>20261031-chenweihua（BP-05）：原先这一页是拿销售排名端点的三个口径在前端拼的，
+     * <p>：原先这一页是拿销售排名端点的三个口径在前端拼的，
      * 20 列里只填得出 6 列，其余永远显示「—」。这里一次给全。
      */
     @SaCheckPermission("crm:stat:view")
@@ -150,7 +150,7 @@ public class CrmStatController {
     /**
      * 业绩提成（原型《业绩提成》8 列）。
      *
-     * <p>20261031-chenweihua（BP-05a-2）：原先这一页只能拿到成交订单与成交金额，
+     * <p>：原先这一页只能拿到成交订单与成交金额，
      * 回款金额与提成合计永远显示「—」。这里一次给全。
      *
      * <p>行粒度 = 人 × 月，所以返回的是列表而不是分页对象；
@@ -165,7 +165,7 @@ public class CrmStatController {
     /**
      * 业务综合统计（按月 + 按指标）。
      *
-     * <p>20261031-chenweihua：指标下拉九项（跟进次数 / 跟进客户数 / 成交订单 / 成交金额 /
+     * <p>：指标下拉九项（跟进次数 / 跟进客户数 / 成交订单 / 成交金额 /
      * 成交产品总数 / 销售成本 / 销售利润 / 退款总额 / 回款总额）。
      */
     @SaCheckPermission("crm:stat:view")
@@ -181,7 +181,7 @@ public class CrmStatController {
     /**
      * 财务数据分析（按年 × 按月，成交金额 / 销售成本 / 销售利润三系列）。
      *
-     * <p>20261106-chenweihua：原型《财务数据分析》此前是静态示例数据（BP-13 未覆盖），
+     * <p>：原型《财务数据分析》此前是静态示例数据（BP-13 未覆盖），
      * 口径与《业务综合统计》的三个金额指标同源。
      */
     @SaCheckPermission("crm:stat:view")
@@ -195,7 +195,7 @@ public class CrmStatController {
     /**
      * 业务增长统计（按年 + 按月 + 按指标）。
      *
-     * <p>20261031-chenweihua：指标下拉八项，增长率口径有同比（yoy）与环比（mom）两种。
+     * <p>：指标下拉八项，增长率口径有同比（yoy）与环比（mom）两种。
      */
     @SaCheckPermission("crm:stat:view")
     @GetMapping("/biz-growth")

@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * 20260409-ChenWeihua-新增：事件版本迁移器
+ * 新增：事件版本迁移器
  *
  * 负责处理事件 schema 变更，支持：
  * - 事件版本升级
@@ -38,7 +38,6 @@ import java.util.function.Consumer;
  * - 可追溯：记录每次迁移的详情
  * - 可回滚：支持回滚到迁移前的状态
  *
- * @author ChenWeihua
  */
 @Component
 public class EventVersionMigrator {
@@ -66,7 +65,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-注册迁移规则
+     * 注册迁移规则
      *
      * @param eventType 事件类型
      * @param rule 迁移规则
@@ -77,7 +76,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-执行事件迁移
+     * 执行事件迁移
      *
      * @param eventType 事件类型
      * @param fromVersion 源版本
@@ -165,7 +164,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-迁移单个事件
+     * 迁移单个事件
      */
     private void migrateEvent(DomainEventPO event, String eventType, int fromVersion, int toVersion) {
         JSONObject json = JSONUtil.parseObj(event.getEventData());
@@ -182,7 +181,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-获取迁移历史
+     * 获取迁移历史
      *
      * @param eventType 事件类型
      * @return 迁移历史
@@ -196,7 +195,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-获取待处理的迁移
+     * 获取待处理的迁移
      *
      * @return 待处理的迁移列表
      */
@@ -209,7 +208,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-执行待处理的迁移
+     * 执行待处理的迁移
      */
     public void executePendingMigrations() {
         List<DomainEventMigrationPO> pending = getPendingMigrations();
@@ -227,7 +226,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-回滚迁移
+     * 回滚迁移
      *
      * @param migrationId 迁移ID
      */
@@ -255,7 +254,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-验证迁移结果
+     * 验证迁移结果
      *
      * @param eventType 事件类型
      * @param version 版本
@@ -301,7 +300,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-默认迁移规则
+     * 默认迁移规则
      */
     public static class DefaultMigrationRule implements MigrationRule {
         @Override
@@ -312,7 +311,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-迁移规则接口
+     * 迁移规则接口
      */
     @FunctionalInterface
     public interface MigrationRule {
@@ -326,7 +325,7 @@ public class EventVersionMigrator {
     }
 
     /**
-     * 20260409-ChenWeihua-迁移结果
+     * 迁移结果
      */
     public record MigrationResult(
         boolean success,
@@ -335,7 +334,7 @@ public class EventVersionMigrator {
     ) {}
 
     /**
-     * 20260409-ChenWeihua-迁移验证报告
+     * 迁移验证报告
      */
     public record MigrationValidationReport(
         String eventType,

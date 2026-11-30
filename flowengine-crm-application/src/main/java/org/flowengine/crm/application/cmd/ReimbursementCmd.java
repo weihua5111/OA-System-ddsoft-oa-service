@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 报销单命令对象。
- * 20261026-chenweihua：字段对齐 fe_crm_reimbursement 的业务列（审计列由框架填充，前端不提交）。
+ * 字段对齐 fe_crm_reimbursement 的业务列（审计列由框架填充，前端不提交）。
  *
  * <p>expenseIds 对应库里的 jsonb 数组（契约 §2.1），前端按 string[] 传。
  *

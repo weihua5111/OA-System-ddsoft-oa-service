@@ -10,7 +10,7 @@ import java.time.LocalDate;
 
 /**
  * 周期预约模板 Mapper。
- * 20261007-chenweihua：补齐坐标必须条件推进，多实例并发下靠它保证一天只生成一次。
+ * 补齐坐标必须条件推进，多实例并发下靠它保证一天只生成一次。
  */
 @Mapper
 public interface FeRsvRecurringTemplateMapper extends BaseMapper<FeRsvRecurringTemplatePO> {

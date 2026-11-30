@@ -46,7 +46,7 @@ import java.util.regex.Pattern;
  * 职责边界：具体业务规则（标题取值、折叠字段、bizKey 约定）在本类；
  * 跨域写入的具体动作交给各自域的服务，本类只负责编排顺序与失败回滚。
  *
- * 20261108-chenweihua：新增超级表单实例应用服务。
+ * 新增超级表单实例应用服务。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -127,7 +127,7 @@ public class SuperFormInstanceApplicationService {
         int safePageNum = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int safePageSize = pageSize == null || pageSize < 1 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
 
-        // 20261108-chenweihua：被分享人可以阅读实例，列表页要能筛出「分享给我的」
+        // 被分享人可以阅读实例，列表页要能筛出「分享给我的」
         List<Long> sharedInstanceIds = null;
         if ("shared".equalsIgnoreCase(StringUtils.trim(view == null ? null : view))) {
             sharedInstanceIds = superFormInstanceShareRepository.selectInstanceIdsByUserId(LoginHelper.getUserIdStr());
@@ -218,7 +218,7 @@ public class SuperFormInstanceApplicationService {
     /**
      * 刷新物理表列名缓存。
      * <p>
-     * 20261110-chenweihua：列名来自 pg_catalog 并带 5 分钟缓存，
+     * 列名来自 pg_catalog 并带 5 分钟缓存，
      * 表单里新增字段后，物理表要等保存数据时才建列，
      * 用户不想干等 5 分钟 —— 这里提供手动失效入口：
      * 失效后立刻重查并返回最新的列与搜索项，前端刷新即可看到新列。
@@ -247,7 +247,7 @@ public class SuperFormInstanceApplicationService {
      * <p>
      * 同时返回配置信息、主表表单内容与数据、tab 定义，供前端一次性渲染详情页。
      * <p>
-     * 20261108-chenweihua：额外返回协作相关信息（权限、标题栏开关、评论开关与标签、
+     * 额外返回协作相关信息（权限、标题栏开关、评论开关与标签、
      * 负责人与协作人），前端据此渲染标题栏的按钮与评论区；并顺手记一条「访问」日志。
      */
     public Map<String, Object> detail(Long instanceId) {
@@ -322,7 +322,7 @@ public class SuperFormInstanceApplicationService {
                 .setBizKey(bizKey)
                 .setTitle(resolveTitle(config, mainFormData))
                 .setStatus("0")
-                // 20261108-chenweihua：负责人默认是创建人（配置里指定了默认负责人才用它），
+                // 负责人默认是创建人（配置里指定了默认负责人才用它），
                 // 协作人默认取配置里的名单
                 .setOwnerId(StringUtils.isNotBlank(config.getDefaultOwner())
                         ? config.getDefaultOwner().trim()
@@ -349,7 +349,7 @@ public class SuperFormInstanceApplicationService {
      * <p>
      * 只改主表表单数据与标题；tab 记录不动（各自 tab 有独立的增删改入口）。
      * <p>
-     * 20261108-chenweihua：只有创建人与负责人能编辑主表表单，并自动记一条编辑日志。
+     * 只有创建人与负责人能编辑主表表单，并自动记一条编辑日志。
      */
     @Transactional(rollbackFor = Exception.class)
     public void update(Long instanceId, Map<String, Object> mainFormData) {
@@ -381,7 +381,7 @@ public class SuperFormInstanceApplicationService {
      * 只删实例与其关联记录；超级表格的行数据保留——物理表是按配置（表格）维度共享的，
      * 删实例时连带删行会误伤同一配置下的其它实例。
      * <p>
-     * 20261109-chenweihua：删之前逐个校验删除权限（仅创建人或负责人）。
+     * 删之前逐个校验删除权限（仅创建人或负责人）。
      * 之前只校验「实例存在」，等于任何登录用户都能删掉别人的实例。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -611,7 +611,7 @@ public class SuperFormInstanceApplicationService {
      * 解析不到字段（标题在表单里已不存在）就跳过——宁可少一列，
      * 也不能拼出物理表里根本不存在的列名。
      * <p>
-     * 20261110-chenweihua：密码类字段直接剔除。
+     * 密码类字段直接剔除。
      * 配置里把「密码输入框」勾成列表列/搜索项后，实例列表会明文展示口令、
      * 而且能按口令搜索——业务上不需要，只会把口令摊开。
      * 物理列与数据照旧保留，只是不再暴露到列表与搜索。
@@ -653,7 +653,7 @@ public class SuperFormInstanceApplicationService {
      * 物理表是数据保存时才建列的：配置里选中的字段可能还没在物理表里落过列，
      * 直接拼进 SQL 会让整个列表 500。
      * <p>
-     * 20261110-chenweihua：列名查询走 {@link SuperFormColumnCache}（带缓存 + 可手动刷新），
+     * 列名查询走 {@link SuperFormColumnCache}（带缓存 + 可手动刷新），
      * 避免每次列表查询都打 pg_catalog。
      */
     private Set<String> existingColumns(String tableName) {
@@ -730,7 +730,7 @@ public class SuperFormInstanceApplicationService {
     /**
      * 读主表物理表。
      * <p>
-     * 20261109-chenweihua：SQL 拼装下沉到 {@link SuperFormTableDataService} ——
+     * SQL 拼装下沉到 {@link SuperFormTableDataService} ——
      * 动态表（表名、列名运行期确定）的取数逻辑是这个模块唯一的入口，
      * 散在两个服务里迟早会改歪一边。
      * <p>

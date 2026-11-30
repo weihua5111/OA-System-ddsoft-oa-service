@@ -27,14 +27,14 @@ import java.util.stream.Collectors;
 /**
  * 变更留痕接口（方案 §4 M7）。
  *
- * <p>20261010-chenweihua：<b>全只读</b>——留痕由业务服务在变更时自动写入，
+ * <p>：<b>全只读</b>——留痕由业务服务在变更时自动写入，
  * 不存在「由前端提交一条变更记录」的场景。暴露写接口只会让留痕被伪造。
  *
- * <p>20261104-chenweihua：补充 POST 端点，仅用于「目标放弃、阻塞升级」等
+ * <p>：补充 POST 端点，仅用于「目标放弃、阻塞升级」等
  * 非新建操作的<b>手动补记</b>。正常业务变更仍由各 ApplicationService 自动 record()，
  * 前端不直接写这条链路。
  *
- * <p>20261106-chenweihua：权限点从 okr:cycle:query 拆出为 okr:changelog:list / :add。
+ * <p>：权限点从 okr:cycle:query 拆出为 okr:changelog:list / :add。
  * 留痕是审计证据，写端点与读端点共用只读权限等于「能看的人就能伪造」。
  */
 @Slf4j
@@ -75,11 +75,11 @@ public class ChangeLogController {
     }
 
     /**
-     * 手动补记一条变更留痕（20261104-chenweihua）。
+     * 手动补记一条变更留痕（。
      * 用于目标放弃、阻塞升级等<b>不产生新行</b>、因而没有被自动留痕覆盖的操作；
      * 各 ApplicationService 的自动留痕不走这里。
      *
-     * <p>20261106-chenweihua：两处收口——
+     * <p>：两处收口——
      * ①操作人只认登录态，不接受请求体里的 operatorId／operatorName。
      * 留痕要回答的第一个问题就是「谁改的」，让客户端自报等于允许把责任记在别人头上
      * （与 InterventionController 同口径，取不到登录人不静默回退）。

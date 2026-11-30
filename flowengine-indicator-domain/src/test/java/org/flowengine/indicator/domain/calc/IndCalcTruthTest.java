@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261115-chenweihua
  * 数值对拍单测（任务书 §9.2 全表＋边界守卫）。
  *
  * <p>为什么放 domain 且纯 JUnit：被测三个类是无状态静态算法，不碰库不起 Spring，

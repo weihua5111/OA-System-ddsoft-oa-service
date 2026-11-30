@@ -6,8 +6,6 @@ import lombok.Data;
  * 草稿信息DTO
  * 用于返回草稿详情
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class DraftDTO {

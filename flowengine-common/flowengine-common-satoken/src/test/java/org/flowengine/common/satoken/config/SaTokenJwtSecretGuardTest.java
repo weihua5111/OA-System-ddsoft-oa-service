@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * 20261113-chenweihua（oa-web 安全审计 E1）：JWT 密钥守卫回归。
+ * web 安全审计 E1）：JWT 密钥守卫回归。
  * <p>
  * 契约：空密钥 fail-fast；已公开的 dev 默认密钥仅限 dev profile；
  * 自定义密钥任意 profile 放行。防止「生产误用 dev 配置 → 任意 loginId 伪造」。

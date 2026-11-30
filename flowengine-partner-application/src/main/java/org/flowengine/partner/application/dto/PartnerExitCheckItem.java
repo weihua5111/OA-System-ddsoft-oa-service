@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * 退出前置检查清单项（契约 05 卷 §5.8 GET /partner/exit/{id}/checklist → R&lt;ExitCheckItem[]&gt;，
  * 真源 demo/governance.ts ExitCheckItem 逐字）。
- * 20261116-chenweihua：派生视图对象，不落库 —— 7 项 partner 级跨域聚合（order/invoice/incentive/
+ * 派生视图对象，不落库 —— 7 项 partner 级跨域聚合（order/invoice/incentive/
  * sensitive/review/kyb/qbr），任一项 blocked=true 则案件不可批准退出。
  */
 @Data

@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 发表任务评论入参。
- * 20261123-chenweihua：评论人 / 时间 / 标志位由服务端生成，前端只报内容与可选的父级、附件。
+ * 评论人 / 时间 / 标志位由服务端生成，前端只报内容与可选的父级、附件。
  */
 @Data
 public class TaskCommentCmd {

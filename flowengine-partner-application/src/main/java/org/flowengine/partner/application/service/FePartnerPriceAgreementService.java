@@ -13,7 +13,6 @@ import java.util.List;
  * <p>srm.vue 通用实体工作区消费的独立 owner 档，接口形状统一
  * GET list / GET {id} / POST / PUT / DELETE。无状态字段。</p>
  *
- * @author flowengine
  */
 public interface FePartnerPriceAgreementService {
 

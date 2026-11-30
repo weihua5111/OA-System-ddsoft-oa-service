@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 /**
  * 合同发票实体
  *
- * <p>20261104-chenweihua 字段与前端 {@code InvoiceItem}（types.ts:734）逐一对应，
+ * <p> 字段与前端 {@code InvoiceItem}（types.ts:734）逐一对应，
  * 靠 MyBatis-Plus 的驼峰自动映射直出 JSON，不写 VO：这一族子资源有六组二十八个接口，
  * 每组再配一套 VO + Convert 就是两百多行纯翻译代码，且前端加一个字段要改四处。</p>
  */

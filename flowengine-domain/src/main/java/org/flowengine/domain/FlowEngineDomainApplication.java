@@ -15,8 +15,6 @@ package org.flowengine.domain;
  *   <li>是整个系统的核心层，不应有外部依赖</li>
  * </ul>
  *
- * @author ChenWeihua
- * @date 2026-04-09
  * @see DomainArchitectureTest
  * @see DependencyRuleTest
  * @see DomainModelArchitectureTest

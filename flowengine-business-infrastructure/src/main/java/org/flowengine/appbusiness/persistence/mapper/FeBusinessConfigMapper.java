@@ -10,8 +10,6 @@ import org.flowengine.business.domain.po.FeBusinessConfigPO;
 /**
  * 业务配置Mapper接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface FeBusinessConfigMapper extends BaseMapper<FeBusinessConfigPO> {

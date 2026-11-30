@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 标签仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  * selectByName + insert 支撑「按名找或建」；name 局部唯一索引兜底并发重名。
  */
 public interface TagRepository {

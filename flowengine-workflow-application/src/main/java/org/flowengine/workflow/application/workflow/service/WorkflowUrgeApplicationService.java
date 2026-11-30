@@ -25,8 +25,6 @@ import java.util.Map;
  * 流程催办应用服务
  * 提供流程催办功能，支持催促全部待办人和单独催促一人
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -85,7 +83,7 @@ public class WorkflowUrgeApplicationService {
 
         log.info("催办完成: instId={}, successCount={}", dto.getInstId(), successCount);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
+        // 写操作日志到 fe_wf_operate_log，供前端日志面板展示。
         try {
             processOperateLogService.addInstOperateLog(
                     dto.getInstId(), null, null,
@@ -153,7 +151,7 @@ public class WorkflowUrgeApplicationService {
 
         log.info("单独催办完成: instId={}, userId={}, successCount={}", dto.getInstId(), dto.getUserId(), successCount);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     dto.getInstId(), null, null,

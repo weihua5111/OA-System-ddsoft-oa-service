@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * Studio 版本快照仓储实现（DDD Infrastructure 层）
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -30,7 +29,7 @@ public class StudioVersionRepositoryImpl implements StudioVersionRepository {
     private static final String NOT_DELETED = "0";
 
     /**
-     * 20260916-chenweihua: 列表不返回 snapshot 大字段。
+     * 列表不返回 snapshot 大字段。
      * 一个版本快照可达数 MB，若随列表返回，打开版本面板会拉取几十 MB 数据。
      * 只有用户点击「恢复该版本」时才按 id 单独取 snapshot。
      */
@@ -93,7 +92,7 @@ public class StudioVersionRepositoryImpl implements StudioVersionRepository {
     }
 
     /**
-     * 20260916-chenweihua: 删除项目下最旧的 N 个版本，用于版本数量上限控制。
+     * 删除项目下最旧的 N 个版本，用于版本数量上限控制。
      * 保留近 N 个快照即可满足回溯需求，无上限会让一个项目累积出上千个快照。
      */
     public int deleteOldestExceed(Long projectId, int keepCount) {

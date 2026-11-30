@@ -13,7 +13,6 @@ import java.util.List;
  * - Transaction boundaries
  * - No domain logic here
  *
- * @author 陈伟华
  */
 public interface ImTopLeftCornerApplicationService {
 

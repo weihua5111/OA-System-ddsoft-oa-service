@@ -21,7 +21,7 @@ public class StepSignUserPO {
     private String stepSignUserId;
 
     /**
-     * 20260801-修复：fe_wf_step_sign_user.step_sign_user_id 是 NOT NULL，
+     * fe_wf_step_sign_user.step_sign_user_id 是 NOT NULL，
      * 但"指定人员"等流程代码忘 setStepSignUserId 会触发 PG 唯一性+NOT NULL 错。
      * 这里手动重写 setter：调用方没传时自动生成 UUID。
      * @Data Lombok 不会重写已有 setter，因此本方法可生效。
@@ -40,7 +40,7 @@ public class StepSignUserPO {
     private String instId;
 
     /**
-     * 流程Key。20261127-chenweihua 纠正：查库确认 fe_wf_step_sign_user 实有 proc_key 列，
+     * 流程Key。 纠正：查库确认 fe_wf_step_sign_user 实有 proc_key 列，
      * 原注释「表中无此列」系误报。exist=false 仅让 MyBatis-Plus 自动 CRUD 跳过该列
      * （写入链路不维护它），自定义 @Select 仍正常查询并映射该列，两者不冲突。
      */
@@ -93,14 +93,14 @@ public class StepSignUserPO {
     private Integer delFlag;
 
     /**
-     * 业务版本号（20260729-版本化部署）：step_sign_user 创建时所属 fe_wf_model.proc_version。
+     * 业务版本号（：step_sign_user 创建时所属 fe_wf_model.proc_version。
      * 用于把待办锁到启动时的版本，避免新部署版本污染老实例的待办处理。
      */
     @TableField("proc_version")
     private Integer procVersion;
 
     /**
-     * 模型ID（20260729-版本化部署）：step_sign_user 创建时所属 fe_wf_model.id。
+     * 模型ID（：step_sign_user 创建时所属 fe_wf_model.id。
      * 冗余存储，便于按 model.id 反查对应版本的 step_setting 配置。
      */
     @TableField("model_id")

@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 资源标签（派单能力匹配主数据）。
- * 20261007-chenweihua：对应 fe_rsv_resource_tag。
+ * 对应 fe_rsv_resource_tag。
  * skill 技能 / region 区域 / level 等级三类标签挂在 fe_rsv_resource 上，
  * 派单侧按 (tag_type, tag_value) 直接匹配「谁有能力承接这个单」。
  * 注意本表<b>没有 del_flag 与审计时间字段</b>（DDL 即如此）：标签是资源的

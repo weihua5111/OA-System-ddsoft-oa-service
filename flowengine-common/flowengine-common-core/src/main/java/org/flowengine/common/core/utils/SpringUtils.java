@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 /**
  * spring工具类
  *
- * @author 陈伟华
  */
 @Component
 public final class SpringUtils extends SpringUtil {

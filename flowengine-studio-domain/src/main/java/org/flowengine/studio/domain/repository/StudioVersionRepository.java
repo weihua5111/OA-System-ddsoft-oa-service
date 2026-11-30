@@ -7,13 +7,12 @@ import java.util.List;
 /**
  * Studio 版本快照仓储接口（DDD Domain 层）
  *
- * @author chenweihua
  */
 public interface StudioVersionRepository {
 
     /**
      * 查询某项目的版本列表。
-     * 20260916-chenweihua: 不返回 snapshot 大字段，列表只需标签/时间/节点数。
+     * 不返回 snapshot 大字段，列表只需标签/时间/节点数。
      */
     List<StudioVersion> selectListByProject(Long projectId);
 

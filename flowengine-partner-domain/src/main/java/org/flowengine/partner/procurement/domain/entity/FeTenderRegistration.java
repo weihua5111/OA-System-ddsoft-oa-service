@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 投标报名（契约 06 卷 §6.5，表 fe_tender_registration，附录 A.100.25 Registration）。
- * 20261117-chenweihua：status applied/qualifying/qualified/rejected；channel invited/public。
+ * status applied/qualifying/qualified/rejected；channel invited/public。
  * rejectReason 仅本人可见（服务层裁剪）；documents string[] 落 text 列。附录未列 version。
  */
 @Data

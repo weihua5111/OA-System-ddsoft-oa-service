@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  * @param lastGenerateTime 最近生成时间
  * @param createTime       创建时间
  * @param updateTime       更新时间
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskReportDefVO(
         Long id,

@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 配额释放入参（契约 04 卷 §4.6.4 POST /partner/quota/release）。
- * 20261116-chenweihua：必须写原因与关联单号（退货/取消单）；释放额不得超过已占用。
+ * 必须写原因与关联单号（退货/取消单）；释放额不得超过已占用。
  */
 @Data
 public class PartnerQuotaReleaseCmd implements Serializable {

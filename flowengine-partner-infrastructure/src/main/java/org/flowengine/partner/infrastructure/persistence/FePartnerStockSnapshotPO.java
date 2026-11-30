@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_stock_snapshot 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：实体 value 映射 stock_value 列（避 SQL 关键字）。
+ * 实体 value 映射 stock_value 列（避 SQL 关键字）。
  */
 @Data
 @Accessors(chain = true)

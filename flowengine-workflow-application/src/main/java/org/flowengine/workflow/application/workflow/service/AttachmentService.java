@@ -43,7 +43,7 @@ public class AttachmentService {
     private final InstInfoRepository instInfoRepository;
     private final InstStepQueryRepository instStepQueryRepository;
     private final InstCcRepository instCcRepository;
-    // 20261016-chenweihua：参与人判定统一由 ProcessInstanceAccessGuard 提供，
+    // 参与人判定统一由 ProcessInstanceAccessGuard 提供，
     // 本类不再自行实现（原先有三份各自为政的 equals 比较，口径互不一致）。
     private final ProcessInstanceAccessGuard accessGuard;
     private final IOssUploadService ossUploadService;
@@ -52,7 +52,7 @@ public class AttachmentService {
 
     /**
      * 获取实例的附件
-     * <p>20261015-chenweihua：补实例级访问校验，详见 {@link #assertInstanceReadable(String)}。
+     * <p>：补实例级访问校验，详见 {@link #assertInstanceReadable(String)}。
      */
     public List<AttachmentVO> getAttachmentsByInstId(String instId) {
         assertInstanceReadable(instId);
@@ -65,7 +65,7 @@ public class AttachmentService {
     /**
      * 获取「实例 + 步骤」下的附件（详情页按生效步骤取数的正确口径）。
      *
-     * <p>20261016-chenweihua：产品要求公共附件按生效步骤隔离加载。
+     * <p>：产品要求公共附件按生效步骤隔离加载。
      * 原调用链在 stepId 非空时只按 stepId 查，把 instId 丢掉；
      * 而 step_id 是 BPMN 节点 ID，所有实例共用，等于把全公司同步骤的附件都取了回来。
      * {@link #getAttachmentsByStepId(String)} 保留给确实没有 instId 的旧调用方，
@@ -85,8 +85,8 @@ public class AttachmentService {
 
     /**
      * 获取步骤的附件
-     * <p>20261015-chenweihua：补实例级访问校验，详见 {@link #assertInstanceReadable(String)}。
-     * <p>20261016-chenweihua：注意本方法<b>不保证</b>返回的附件属于某一个实例——
+     * <p>：补实例级访问校验，详见 {@link #assertInstanceReadable(String)}。
+     * <p>：注意本方法<b>不保证</b>返回的附件属于某一个实例——
      * stepId 是 BPMN 节点 ID、全实例共用。持有 instId 的调用方请改用
      * {@link #getAttachmentsByInstIdAndStepId(String, String)}。
      */
@@ -97,7 +97,7 @@ public class AttachmentService {
         if (attachments.isEmpty()) {
             return List.of();
         }
-        // 20261015-chenweihua：改为校验全部附件所属实例，而非只看第一条。
+        // 改为校验全部附件所属实例，而非只看第一条。
         // stepId 与 instId 理论上是一对多里的同一个实例，但这条关系没有任何约束保证：
         // 附件表以 fileId 为主键、stepId 只是普通列，历史数据迁移或人工改库都可能让同一 stepId
         // 下混入多个 instId 的附件。原先只拿 get(0) 去校验，攻击者只要让目标实例的附件排在
@@ -116,7 +116,7 @@ public class AttachmentService {
     }
 
     /**
-     * 20261015-chenweihua：校验当前登录人是否有权访问该流程实例的附件。
+     * 校验当前登录人是否有权访问该流程实例的附件。
      *
      * <p>为什么必须补这道校验：Controller 上的 {@code @SaCheckPermission} 只回答
      * 「是否拥有附件模块的功能权限」，与「是不是这个流程实例的参与人」完全是两回事。
@@ -149,7 +149,7 @@ public class AttachmentService {
     }
 
     /**
-     * 20261015-chenweihua：判断当前登录人是否参与该流程实例（发起人 / 办理人 / 抄送人 / 上传者）。
+     * 判断当前登录人是否参与该流程实例（发起人 / 办理人 / 抄送人 / 上传者）。
      *
      * <p>统一口径：本方法就是 {@link #getPermission(String)} 里 canView 的判定依据，
      * 两处必须完全一致。修复前 {@code getPermission} 把「上传者」计入可读，
@@ -166,14 +166,14 @@ public class AttachmentService {
         if (uploaderLoginName != null && currentUserId.equals(uploaderLoginName)) {
             return true;
         }
-        // 20261016-chenweihua：委托给 ProcessInstanceAccessGuard。
+        // 委托给 ProcessInstanceAccessGuard。
         // 此前这里自己实现了一份 equals 比较，漏掉 starter 的 loginName 形态
         // 与 deal_user 的多人拼接串两种情况，与 getPermission 的口径也不一致。
         return accessGuard.rolesOf(instId, currentUserId).participant();
     }
 
     /**
-     * 20261015-chenweihua：取当前登录人ID；无登录会话（legacy 外部接口 / 内部调用）返回 null。
+     * 取当前登录人ID；无登录会话（legacy 外部接口 / 内部调用）返回 null。
      */
     private String currentLoginIdOrNull() {
         try {
@@ -226,7 +226,7 @@ public class AttachmentService {
     public AttachmentVO uploadAttachment(String instId, String procId, String stepId,
                                          String fileName, String fileUrl, Long fileSize,
                                          String loginName, String userName) {
-        // 20261016-chenweihua：已结束实例不允许再挂附件。
+        // 已结束实例不允许再挂附件。
         // 附件是业务事实的一部分，事后增删会让归档材料失真。
         accessGuard.assertWritable(instId);
         Attachment attachment = Attachment.builder()
@@ -245,7 +245,7 @@ public class AttachmentService {
 
         Attachment saved = attachmentRepository.save(attachment);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
+        // 写操作日志到 fe_wf_operate_log，供前端日志面板展示。
         try {
             processOperateLogService.addInstOperateLog(
                     instId, stepId, null,
@@ -265,7 +265,7 @@ public class AttachmentService {
 
     /**
      * 删除附件（软删除）
-     * <p>20261015-chenweihua：补归属校验。修复前只凭 fileId 删除，
+     * <p>：补归属校验。修复前只凭 fileId 删除，
      * 任意持有 workflow:attachment:delete 权限的登录用户都能删掉他人的流程附件。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -274,15 +274,15 @@ public class AttachmentService {
 
         Attachment existing = attachmentRepository.findByFileId(fileId).orElse(null);
         assertAttachmentMutable(existing, fileId);
-        // 20261016-chenweihua：已结束实例不允许删附件。
+        // 已结束实例不允许删附件。
         // existing 为 null 时不拦——记录都不存在了，没什么可冻结的，
         // 让 assertAttachmentMutable 照常报"附件不存在"更准确。
         if (existing != null) {
             accessGuard.assertWritable(existing.getInstId());
         }
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
-        // 20261015-chenweihua：日志用的实体直接复用上面已查出的 existing，不再二次 findByFileId。
+        // 写操作日志到 fe_wf_operate_log，供前端日志面板展示。
+        // 日志用的实体直接复用上面已查出的 existing，不再二次 findByFileId。
         // 原实现把同一条记录查了两遍（:202 一次给权限校验、:207 一次给日志），
         // 在写事务里多一次无谓的库往返，且两次查询之间记录可能被并发改掉、日志内容与校验对象不一致。
         try {
@@ -307,7 +307,7 @@ public class AttachmentService {
     /**
      * 删除附件（按路径）
      * 前端调用: DELETE /workflow/attachment/by-path?path=xxx
-     * <p>20261015-chenweihua：补归属校验。path 完全由前端控制且全局唯一，
+     * <p>：补归属校验。path 完全由前端控制且全局唯一，
      * 修复前可据此删除任意用户的附件。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -316,7 +316,7 @@ public class AttachmentService {
         Attachment attachment = attachmentRepository.findByFileUrl(path).orElse(null);
         assertAttachmentMutable(attachment, path);
         if (attachment != null) {
-            // 20261018-chenweihua：与 deleteAttachment 同一口径，已结束实例不允许再删附件。
+            // 与 deleteAttachment 同一口径，已结束实例不允许再删附件。
             accessGuard.assertWritable(attachment.getInstId());
             return attachmentRepository.delete(attachment.getFileId());
         }
@@ -335,7 +335,7 @@ public class AttachmentService {
     public boolean deleteAttachmentByPath(String instId, String filePath) {
         log.info("按路径删除附件: instId={}, filePath={}", instId, filePath);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     instId, null, null,
@@ -365,7 +365,7 @@ public class AttachmentService {
             return false;
         }
         assertAttachmentMutable(attachment, filePath);
-        // 20261016-chenweihua：已结束实例不允许删附件（放在归属校验之后）
+        // 已结束实例不允许删附件（放在归属校验之后）
         accessGuard.assertWritable(instId);
 
         // 删除 OSS 文件
@@ -381,7 +381,7 @@ public class AttachmentService {
 
     /**
      * 获取附件详情（按fileId）
-     * <p>20261015-chenweihua：补实例级访问校验。该方法是 download-url 接口的唯一数据来源，
+     * <p>：补实例级访问校验。该方法是 download-url 接口的唯一数据来源，
      * 修复前任意登录用户可拿到任意附件的下载地址。
      */
     public AttachmentVO getAttachmentByFileId(String fileId) {
@@ -410,7 +410,7 @@ public class AttachmentService {
             return;
         }
         if (attachment.getInstId() != null) {
-            // 20261016-chenweihua：与 getPermission / assertInstanceReadable 共用同一套口径，
+            // 与 getPermission / assertInstanceReadable 共用同一套口径，
             // 不再自己 equals 一遍 starter（那样会漏掉 loginName 形态的发起人）。
             if (accessGuard.rolesOf(attachment.getInstId(), currentUserId).starter()) {
                 return;
@@ -450,7 +450,7 @@ public class AttachmentService {
 
         // 4.2~4.4 三项判定收敛到 ProcessInstanceAccessGuard。
         //
-        // 20261016-chenweihua：原先此处与 assertInstanceReadable 各自实现了一份「是否参与人」，
+        // 原先此处与 assertInstanceReadable 各自实现了一份「是否参与人」，
         // 两处都用 equals 直接比 starter 与 deal_user，导致两个已知漏判：
         //   ① starter 有两套口径（主 UI 写数字用户 ID，ExternalUseService 写 loginName
         //      甚至字面量 "guest"），后者永远比不中 → 该实例的发起人看不到自己的附件；
@@ -479,7 +479,7 @@ public class AttachmentService {
         log.debug("附件权限判断: fileId={}, currentUser={}, isInitiator={}, isHandler={}, isCcUser={}, isUploader={}",
                 fileId, currentUserId, isInitiator, isHandler, isCcUser, isUploader);
 
-        // 20261015-chenweihua：改为显式 setter 赋值，不再用 7 参位置构造器。
+        // 改为显式 setter 赋值，不再用 7 参位置构造器。
         // 为什么：AttachmentPermissionVO 的字段顺序是
         // (attachmentId, initiator, handler, ccUser, uploader, canView, canDelete)，
         // 而这里原先传的是 (attachmentId, canRead, canWrite, canDelete, isHandler, isCcUser, isUploader)，

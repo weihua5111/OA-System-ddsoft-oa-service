@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 资源域数据范围（20261128-chenweihua）
+ * 资源域数据范围（
  * <p>
  * 依赖：PmMemberRepository（我参与的项目与角色）。
  * 被依赖：PmResourceApplicationService 的负载/容量/请假读写。

@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 持续监控告警仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：告警系统/KYB 派生，无 insert；读面补充按 partnerId/status/level/source 过滤。
+ * 告警系统/KYB 派生，无 insert；读面补充按 partnerId/status/level/source 过滤。
  */
 @RequiredArgsConstructor
 @Repository

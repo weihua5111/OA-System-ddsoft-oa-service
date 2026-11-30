@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 
 /**
  * 系统基类实体
- * @author ChenWeihua
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

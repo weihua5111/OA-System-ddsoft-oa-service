@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua：P1-03 文件存储配额 PO。
+ * 03 文件存储配额 PO。
  * quota_bytes：-1=不限制；>=0=上限字节数。已用容量实时 SUM，不落地。
  */
 @Data

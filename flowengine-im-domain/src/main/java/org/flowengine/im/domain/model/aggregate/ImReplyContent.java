@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 /**
  * ImReplyContent - Reply Content Aggregate Root
  *
- * @author 陈伟华
  */
 public class ImReplyContent implements Serializable {
 

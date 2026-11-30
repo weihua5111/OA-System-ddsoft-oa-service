@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderProject;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderProjectPO;
 
 /**
- * 招标项目实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：createdAt 日期粒度边界转换；JSON 数组原样透传。
+ * 招标项目实体 ↔ PO 转换器（06 卷，手写）。：createdAt 日期粒度边界转换；JSON 数组原样透传。
  */
 public final class FeTenderProjectConverter {
 

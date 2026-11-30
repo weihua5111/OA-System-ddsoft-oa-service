@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 20261115-chenweihua
  * 运营台账读应用服务（B3：考核/对标/场景/订阅/实时/采集/溯源/责任人/日志/公告/待办/首页）。
  * 只注入 Repository 端口（规范 §5.4）。
  *
@@ -162,7 +161,7 @@ public class OpsQueryService {
             return cached;
         }
         IndHomeSummary summary = opsRepository.findHomeStat();
-        // 20261115-chenweihua 快照行缺失（如当前租户尚无快照）兜底零值汇总——原先直接 NPE 把读接口打成 500（审计 L3）。
+        // 快照行缺失（如当前租户尚无快照）兜底零值汇总——原先直接 NPE 把读接口打成 500（审计 L3）。
         // ind_home_stat 主键全局唯一，多租户下第二租户读不到首租户行；现网实质单租户，复合主键属后续项，读侧先保证不崩。
         if (summary == null) {
             summary = new IndHomeSummary();

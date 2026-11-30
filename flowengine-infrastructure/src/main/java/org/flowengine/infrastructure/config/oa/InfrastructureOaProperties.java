@@ -9,8 +9,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <p>迁移自 flowengine-api 模块，遵循 DDD 架构分层规范：
  * 配置属性类属于 Infrastructure 层，不应放在 API 层。
  *
- * @author 陈伟华
- * @date 2026-04-07
  */
 @Data
 @ConfigurationProperties(prefix = "flowengine.oa")

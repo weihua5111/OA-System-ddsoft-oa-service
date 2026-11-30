@@ -45,8 +45,6 @@ import java.util.List;
  *   <li>他机写入 → {@code StepSettingChangeStreamController} 收到集群变更消息后按版本整体失效本机缓存</li>
  * </ul>
  *
- * @author chenweihua
- * @since 2026-10-05
  */
 @Slf4j
 @Service
@@ -172,7 +170,7 @@ public class StepSettingCacheService {
     private static final long LAYOUT_TTL_MILLIS = 120_000L;
 
     /**
-     * 20261111-chenweihua：步骤布局配置聚合结果缓存（本机内存）。
+     * 步骤布局配置聚合结果缓存（本机内存）。
      *
      * <p><b>缓存的是什么</b>：详情页打开/切换步骤时，{@code ProcessInstanceConfigService}
      * 会把该步骤的 form_config、button_config、6 个展示开关聚合成一份布局配置。

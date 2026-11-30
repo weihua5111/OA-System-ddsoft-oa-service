@@ -20,8 +20,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * IM消息评价服务
  *
- * @author 陈伟华
- * @note 20260401-陈伟华-新增：消息评价功能
+ * ：消息评价功能
  */
 @Service
 public class ImReplyEvaluationService {

@@ -3,7 +3,6 @@ package org.flowengine.im.domain.model.value;
 /**
  * Welcome Message Type - Type of welcome message
  *
- * @author 陈伟华
  */
 public enum WelcomeMessageType {
 

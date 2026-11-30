@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * 20261117-chenweihua：B3-T5 薪资字段级掩码 VO + 契约 null 归一钉死（R49）：
+ * T5 薪资字段级掩码 VO + 契约 null 归一钉死（R49）：
  * 无 SALARY_VIEW → salary/salaryMin/salaryMax null（禁改原实体）；持码明文；
  * offer processInstanceId/levelId/entryDate/expireDate DB null → 空串（string 契约同型归一）。
  */

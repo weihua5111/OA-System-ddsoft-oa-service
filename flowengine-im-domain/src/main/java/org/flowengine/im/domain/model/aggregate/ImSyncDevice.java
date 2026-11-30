@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
  * <p>
  * Domain aggregate for managing user devices for cloud synchronization
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 public class ImSyncDevice implements Serializable {
 

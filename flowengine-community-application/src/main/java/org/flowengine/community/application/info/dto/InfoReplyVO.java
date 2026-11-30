@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 信息回复 VO（两级回复树：一级回复含 replyChildren 子列表）
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 /**
- * 20261025-chenweihua：OnlyOffice 文档回源读取服务。
+ * OnlyOffice 文档回源读取服务。
  *
  * <p><b>职责</b>：把「DS 回源要拿到哪个文件的哪个版本」这件事收口到一处 ——
  * 验签、按 fileId 定位文件、解析物理路径、确认文件真的在。</p>
@@ -25,7 +25,6 @@ import java.util.Optional;
  * 已有 {@link FileStorage#resolvePhysicalPath} 统一了两者。本类不自己拼路径，
  * 避免再出现第二套「文件在哪」的判断口径。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -33,7 +32,7 @@ import java.util.Optional;
 public class OfficeDocumentFileService {
 
     /**
-     * 20261025-chenweihua：签名 subject 前缀。与校验侧共用同一常量语义，
+     * 签名 subject 前缀。与校验侧共用同一常量语义，
      * 避免两个类各写一个前缀导致验签恒失败。
      */
     private static final String SIGN_SUBJECT_PREFIX = "fileId:";
@@ -44,7 +43,7 @@ public class OfficeDocumentFileService {
     private final OnlyOfficeProperties properties;
 
     /**
-     * 20261025-chenweihua：解析 DS 回源时应当读取的文件物理路径。
+     * 解析 DS 回源时应当读取的文件物理路径。
      *
      * @param fileId  文件 ID
      * @param sign    请求携带的签名
@@ -66,7 +65,7 @@ public class OfficeDocumentFileService {
     }
 
     /**
-     * 20261025-chenweihua：按文件 ID 解析物理路径（不做鉴权，仅定位）。
+     * 按文件 ID 解析物理路径（不做鉴权，仅定位）。
      *
      * <p>供编辑器配置与回调落盘共用：两处都必须落到<b>同一个物理文件</b>上，
      * 否则会出现「DS 改的是 A、落盘写到 B」这种错位。</p>
@@ -97,7 +96,7 @@ public class OfficeDocumentFileService {
     }
 
     /**
-     * 20261025-chenweihua：生成某个文件的回源 URL（含签名），供编辑器配置里的 document.url 使用。
+     * 生成某个文件的回源 URL（含签名），供编辑器配置里的 document.url 使用。
      *
      * <p>签名有效期取配置项 {@code flowengine.onlyoffice.download-sign-expire-seconds}。
      * 取值不需要很长：DS 拉文档发生在用户打开编辑器的那一刻，

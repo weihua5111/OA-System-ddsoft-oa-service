@@ -34,7 +34,7 @@ import java.util.Map;
 
 /**
  * 定薪档案应用服务实现。
- * 20261117-chenweihua：每人一条（FR-PAY-02 部分唯一索引 uk_hr_salary_profile_user 兜底，服务层前置查重
+ * PAY-02 部分唯一索引 uk_hr_salary_profile_user 兜底，服务层前置查重
  * 中文提示——salary-profile.vue resolveDraft「该员工已有定薪档案，请走调薪」同口径）；仅在职可定薪
  * （regular/probation，empStatus 投影派生）。
  *
@@ -46,7 +46,7 @@ import java.util.Map;
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，定薪/调薪留痕由前端成对写
  * 或 T5 专用端点原子写（薪资金段掩码照 HrMasks.salary='****'）；展示门控 hr:payroll:salary:view 归 T4。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSalaryProfileApplicationService")
 @RequiredArgsConstructor
@@ -161,7 +161,7 @@ public class HrSalaryProfileApplicationServiceImpl implements HrSalaryProfileApp
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(operator);
         exist.setUpdateTime(now);

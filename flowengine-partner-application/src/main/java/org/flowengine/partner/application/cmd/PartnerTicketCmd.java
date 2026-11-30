@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 工单快照新增/修改入参（契约 05 卷 §5.1 桥接 ticket / 附录 A.29，owner 档）。
- * 20261116-chenweihua：partner 是伙伴名称文本；priority 缺省 medium，status 缺省 open，
+ * partner 是伙伴名称文本；priority 缺省 medium，status 缺省 open，
  * assignee 缺省空串。
  */
 @Data

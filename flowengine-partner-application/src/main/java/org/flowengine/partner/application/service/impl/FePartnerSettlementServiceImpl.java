@@ -70,7 +70,6 @@ import java.util.Map;
  * <p>与 demo 的两处后端守卫差异（均为财务安全收敛，已记录契约回填）：
  * ① 发票基础信息修改仅限「待匹配」状态；② 已付款或已有付款申请的发票不可删除。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @Service("partnerSettlementService")

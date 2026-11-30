@@ -7,7 +7,6 @@ import org.flowengine.studio.domain.model.entity.StudioTokenCollection;
 /**
  * Studio 变量集合 Mapper
  *
- * @author chenweihua
  */
 @Mapper
 public interface StudioTokenCollectionMapper extends BaseMapper<StudioTokenCollection> {

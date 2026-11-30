@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 招标公告接口（契约 06 卷 §6.5.1 读 + §6.5.2 发布 + §6.5.3 主档 CRUD）。
  *
- * <p>20261117-chenweihua：发布成功文案「公告已发布」经 R.okMsg 原样回传。
+ * <p>：发布成功文案「公告已发布」经 R.okMsg 原样回传。
  * 权限段 partner:procurement:notice:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

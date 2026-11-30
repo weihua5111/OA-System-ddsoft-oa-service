@@ -22,8 +22,6 @@ import java.time.Duration;
  * <p>
  * 熔断器：failureRateThreshold=50%, slowCallRateThreshold=80%
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Configuration
 public class Resilience4jConfig {

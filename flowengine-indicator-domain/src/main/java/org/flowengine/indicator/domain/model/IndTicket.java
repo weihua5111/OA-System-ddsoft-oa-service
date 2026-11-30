@@ -7,7 +7,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 工单（契约 Ticket）。flow 是四步流转；awaitConfirm 决定前端「确认/退回」按钮是否出现。
  */
 @Data

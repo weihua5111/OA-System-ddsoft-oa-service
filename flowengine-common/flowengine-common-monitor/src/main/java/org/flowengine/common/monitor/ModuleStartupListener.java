@@ -24,8 +24,6 @@ import java.util.stream.Collectors;
  *   <li>flowengine.monitor.enabled - 健康监控开关（默认true）</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @Configuration
 public class ModuleStartupListener {

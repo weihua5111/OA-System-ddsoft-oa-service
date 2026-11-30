@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 /**
  * 客户仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
+ * 显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
  * 因为 @TableLogic 会让「查已删除数据」这类运维查询无处安放，而客户被删除后确实需要查。
  */
 @RequiredArgsConstructor
@@ -101,7 +101,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
     public PageResult<FeCrmCustomer> selectPage(int pageNum, int pageSize, CustomerQuery query) {
         LambdaQueryWrapper<FeCrmCustomerPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmCustomerPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmCustomerPO::getId, FeCrmCustomerPO::getCreateTime);
@@ -114,7 +114,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
     public List<FeCrmCustomer> selectList(CustomerQuery query) {
         LambdaQueryWrapper<FeCrmCustomerPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmCustomerPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmCustomerPO::getId, FeCrmCustomerPO::getCreateTime);
@@ -160,7 +160,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
 
     /**
      * 汇总批量更新的影响行数。
-     * 20261026-chenweihua：驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
+     * 驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
      * 直接求和会把一次成功的批量更新算成 0 行，调用方会误判为「没改到」。
      */
     private int sumAffected(List<BatchResult> results) {
@@ -188,7 +188,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
 
     /**
      * 统计同名客户数。
-     * 20261026-chenweihua：只算 del_flag='0' 的记录 —— 已逻辑删除的客户不占名字，
+     * 只算 del_flag='0' 的记录 —— 已逻辑删除的客户不占名字，
      * 否则客户删除后这个名字就再也用不了；excludeId 用于改自身资料时排除自己。
      */
     @Override
@@ -206,7 +206,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
 
     /**
      * 组装查询条件。
-     * 20261026-chenweihua：查询条件与 Query 对象一一对应，集中在这一处组装，
+     * 查询条件与 Query 对象一一对应，集中在这一处组装，
      * 分页与列表两条路径复用同一份口径，避免「分页能筛出来、列表筛不出来」。
      */
     private LambdaQueryWrapper<FeCrmCustomerPO> buildWrapper(CustomerQuery query) {
@@ -225,7 +225,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
                 .eq(query.getIsPublic() != null, FeCrmCustomerPO::getIsPublic, CrmFlagSupport.toFlag(query.getIsPublic()))
                 .eq(query.getIsKey() != null, FeCrmCustomerPO::getIsKey, CrmFlagSupport.toFlag(query.getIsKey()))
                 .eq(query.getProtectFlag() != null, FeCrmCustomerPO::getProtectFlag, CrmFlagSupport.toFlag(query.getProtectFlag()))
-                // 20261103-chenweihua（BP-10）：垃圾客户只出现在垃圾客户页 ——
+                // 垃圾客户只出现在垃圾客户页 ——
                 // 不显式指定 isTrash 时一律排除，否则「我的客户」列表里会混进已作废的客户，
                 // 同一批客户在两个页签里各出现一次，条数还都对不上。
                 .eq(query.getIsTrash() != null, FeCrmCustomerPO::getIsTrash, CrmFlagSupport.toFlag(query.getIsTrash()))
@@ -235,7 +235,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
                 .and(StringUtils.isNotBlank(query.getKeyword()), w -> w
                         .like(FeCrmCustomerPO::getCustomerName, query.getKeyword())
                         .or().like(FeCrmCustomerPO::getCustomerNo, query.getKeyword()))
-                // 20261123-chenweihua：客户名称专用模糊条件（列表页筛选条最左侧搜索框），
+                // 客户名称专用模糊条件（列表页筛选条最左侧搜索框），
                 // 与 keyword（名称 OR 编号）是独立条件，同时传时按 AND 叠加
                 .like(StringUtils.isNotBlank(query.getCustomerName()),
                         FeCrmCustomerPO::getCustomerName, query.getCustomerName())
@@ -243,7 +243,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
                         query.getDateStart() == null ? null : query.getDateStart().atStartOfDay())
                 .le(query.getDateEnd() != null, FeCrmCustomerPO::getCreateTime,
                         query.getDateEnd() == null ? null : LocalDateTime.of(query.getDateEnd(), LocalTime.MAX))
-                // 20261026-chenweihua：原型主筛选行的「最后跟进」筛的是最后跟进时间，
+                // 原型主筛选行的「最后跟进」筛的是最后跟进时间，
                 // 与上面按创建时间的区间是两回事，各自独立过滤
                 .ge(query.getLastFollowupStart() != null, FeCrmCustomerPO::getLastFollowupTime, query.getLastFollowupStart())
                 .le(query.getLastFollowupEnd() != null, FeCrmCustomerPO::getLastFollowupTime, query.getLastFollowupEnd());
@@ -255,7 +255,7 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        // 20261105-chenweihua（BP-14）：只改 is_top 一列，不走整行 update ——
+        // 只改 is_top 一列，不走整行 update ——
         // 整行 update 会把调用方没带上的字段按旧值写回去，容易踩掉并发修改。
         LambdaUpdateWrapper<FeCrmCustomerPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.set(FeCrmCustomerPO::getIsTop, flag)

@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 产品详情 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "产品详情")
 @Data

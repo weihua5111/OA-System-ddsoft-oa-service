@@ -5,7 +5,6 @@ import lombok.experimental.Accessors;
 
 /**
  * 定薪档案列表查询条件（对齐仓储 selectPage 过滤能力，均精确匹配）。
- * 20261117-chenweihua。
  */
 @Data
 @Accessors(chain = true)

@@ -7,8 +7,6 @@ import java.time.format.DateTimeFormatter;
 /**
  * 操作日志查询DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class OperateLogQueryDTO {

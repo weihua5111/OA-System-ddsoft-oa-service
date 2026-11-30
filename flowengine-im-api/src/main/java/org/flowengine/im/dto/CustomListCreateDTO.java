@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Size;
 /**
  * Custom List Create Command
  *
- * @author 陈伟华
  */
 public record CustomListCreateDTO(
     @NotBlank(message = "List name is required")

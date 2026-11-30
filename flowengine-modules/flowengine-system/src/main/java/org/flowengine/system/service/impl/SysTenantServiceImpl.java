@@ -41,7 +41,6 @@ import java.util.*;
 /**
  * 租户Service业务层处理
  *
- * @author Michelle.Chung
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -214,7 +213,7 @@ public class SysTenantServiceImpl implements ISysTenantService {
         return true;
     }
 
-    /** 20261019-安全整改（L-7 同类问题的遗漏项）：租户 ID 属业务标识，随机源须为密码学安全。 */
+    /**  同类问题的遗漏项）：租户 ID 属业务标识，随机源须为密码学安全。 */
     private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     /**
@@ -224,7 +223,7 @@ public class SysTenantServiceImpl implements ISysTenantService {
      * @return 租户id
      */
     private String generateTenantId(List<String> tenantIds) {
-        // 20261019-安全整改：原用 Hutool RandomUtil.randomNumbers(6)，而 RandomUtil.getRandom()
+        // 原用 Hutool RandomUtil.randomNumbers(6)，而 RandomUtil.getRandom()
         // 内部是 ThreadLocalRandom（非密码学）。输出形状不变，仍是 6 位纯数字。
         StringBuilder sb = new StringBuilder(6);
         for (int i = 0; i < 6; i++) {

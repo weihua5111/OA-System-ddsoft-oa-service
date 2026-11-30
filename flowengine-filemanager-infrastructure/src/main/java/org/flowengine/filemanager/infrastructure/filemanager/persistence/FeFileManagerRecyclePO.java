@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-文件回收站 PO
+ * 文件回收站 PO
  */
 @Data
 @TableName("fe_file_manager_recycle")

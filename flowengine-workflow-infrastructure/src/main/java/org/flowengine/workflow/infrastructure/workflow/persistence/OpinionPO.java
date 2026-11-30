@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *    用 opinionType(Integer) + opinionTypeStr(String) 分离存储层与业务层。
  *    存储层(INSERT SELECT): opinionTypeStr → integer 列
  *    业务层(setOpinionType): 接收字符串，自动转换为 integer
- * 3. 20260724-修复：approval_result 列也是 integer，全系统传字符串，需要同样处理。
+ * 3. ：approval_result 列也是 integer，全系统传字符串，需要同样处理。
  */
 @Data
 @TableName("fe_wf_opinion")
@@ -64,7 +64,7 @@ public class OpinionPO {
     }
 
     /**
-     * 20260801-修复：fe_wf_opinion.opinion_id 是 NOT NULL，
+     * fe_wf_opinion.opinion_id 是 NOT NULL，
      * 但驳回/转发/加签/减签/撤回等 10+ 处业务代码忘 setOpinionId。
      * 这里在 setter 里做兜底：调用方没传 opinionId 时自动生成 UUID。
      * 业务侧如有特殊命名需求，可继续 setOpinionId("xxx") 覆盖。

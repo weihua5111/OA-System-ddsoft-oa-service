@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 质量规则持久化对象（ind_quality_rule）。
  */
 @Data

@@ -9,7 +9,6 @@ import org.flowengine.infrastructure.im.po.ImAutoReplyExpandSettingPO;
 /**
  * ImAutoReplyExpandSettingMapper - Auto Reply Expand Setting Mapper
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface ImAutoReplyExpandSettingMapper extends BaseMapper<ImAutoReplyExpandSettingPO> {

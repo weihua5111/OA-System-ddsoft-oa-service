@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 离职单应用服务接口（资源 offboarding）。
- * 20261117-chenweihua：handover JSON 整块透传；生效联动（停用账号/结算）属 T6，不在本服务。
+ * handover JSON 整块透传；生效联动（停用账号/结算）属 T6，不在本服务。
  */
 public interface HrOffboardingApplicationService {
 

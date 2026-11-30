@@ -1,4 +1,3 @@
--- 20261106-chenweihua-放宽文件授权对象类型列长度。
 -- 领域侧 FileAuth.AUTH_TYPE_USER/ROLE/DEPT 为单词口径，createAuthFromGrant 直接把 authObjType
 -- 写入 auth_type，而本列历史为 char(1)（存量 136 行是另一套数字码 '1'），
 -- 导致 /fe/file-manager/auth/grant 必然以 "value too long for type character(1)" 失败。

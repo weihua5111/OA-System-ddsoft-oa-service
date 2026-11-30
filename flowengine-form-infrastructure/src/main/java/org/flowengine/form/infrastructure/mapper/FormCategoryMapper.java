@@ -7,10 +7,8 @@ import org.flowengine.form.domain.model.aggregate.FormCategory;
 import java.util.List;
 
 /**
- * 20260730-陈伟华-表单分类 Mapper
+ * 表单分类 Mapper
  *
- * @author 陈伟华
- * @date 2026-04-16
  */
 @Mapper
 public interface FormCategoryMapper extends BaseMapper<FormCategory> {

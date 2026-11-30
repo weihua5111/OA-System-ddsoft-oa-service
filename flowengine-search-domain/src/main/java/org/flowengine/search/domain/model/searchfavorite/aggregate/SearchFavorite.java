@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 搜索收藏聚合根
  *
- * @author 陈伟华
  */
 @Getter
 public class SearchFavorite extends AggregateRoot<SearchFavorite> {

@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 员工基本资料修改入参（写路径转发 ISysUserService.updateUserProfile，不直接 UPDATE sys_user）。
- * 20261117-chenweihua：只开放 sys_user 原生可改字段；扩展表写端点 B0 不做（T6 生效服务再勘察）；
+ * 只开放 sys_user 原生可改字段；扩展表写端点 B0 不做（T6 生效服务再勘察）；
  * 账号/工号/部门/岗位/职级等主数据变更走系统管理域或单据生效联动，不在本 Cmd。
  * null 字段保持原值（updateUserProfile 对 phone/email/sex 是整列 SET，服务层先读后合并）。
  */
@@ -19,7 +19,7 @@ public class HrEmployeeProfileCmd implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 员工 sys_user.user_id（必填） */
-    // 20261117-chenweihua B4-T4：@JsonProperty 对齐 core.ts HrEmployee 契约入参键 id/name/phone
+    // B4-T4：@JsonProperty 对齐 core.ts HrEmployee 契约入参键 id/name/phone
     // （前端 profile.vue 以冻结 DTO 行 {...emp} 提交，键为 id/name/phone；反序列化映射到主数据列 userId/nickName/phonenumber）。
     @JsonProperty("id")
     private Long userId;

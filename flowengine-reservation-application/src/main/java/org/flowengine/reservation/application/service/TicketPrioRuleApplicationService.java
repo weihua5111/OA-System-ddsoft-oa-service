@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 工单优先级判定规则应用服务。
- * 20261007-chenweihua：D-1 补齐 /reservation/prio-rule/{page,save,remove}，对齐 §1.4。
+ * 1 补齐 /reservation/prio-rule/{page,save,remove}，对齐 §1.4。
  * 此前仅有仓储、无应用服务，后台「优先级规则」页 404。
  * 规则以「条件 → 优先级」声明，条件表达式落在 field_code/operator/value 三列，
  * 前端精简表单把整段条件塞进 condition 字段，由控制器翻译为这三列。

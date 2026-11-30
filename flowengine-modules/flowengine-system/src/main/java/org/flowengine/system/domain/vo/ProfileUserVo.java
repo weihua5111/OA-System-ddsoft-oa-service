@@ -12,7 +12,6 @@ import java.util.Date;
 /**
  * 用户信息视图对象 sys_user
  *
- * @author 陈伟华
  */
 @Data
 public class ProfileUserVo implements Serializable {
@@ -89,13 +88,13 @@ public class ProfileUserVo implements Serializable {
 
     /**
      * 地址
-     * 20261028-兼容层拆除后补：appfa 个人资料读取（sys_user.address 原生字段）
+     * appfa 个人资料读取（sys_user.address 原生字段）
      */
     private String address;
 
     /**
      * 微信号
-     * 20261028-兼容层拆除后补：appfa 个人资料读取（sys_user.wechat 原生字段）
+     * appfa 个人资料读取（sys_user.wechat 原生字段）
      */
     private String wechat;
 

@@ -3,8 +3,6 @@ package org.flowengine.common.core.xss;
 /**
  * XSS 防护常量
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public final class XssConstants {
 

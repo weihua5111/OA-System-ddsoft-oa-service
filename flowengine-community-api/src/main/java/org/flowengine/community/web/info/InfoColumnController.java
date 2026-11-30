@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.*;
  * 栏目查询为门户公开数据；维护操作（新增/编辑/删除）为管理端能力，
  * 鉴权由统一 Sa-Token 拦截/权限注解在网关或上游控制。
  *
- * @author flowengine
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/fe/info-c/column")

@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 责任人清单（契约 MetaUser）。
  */
 @Data

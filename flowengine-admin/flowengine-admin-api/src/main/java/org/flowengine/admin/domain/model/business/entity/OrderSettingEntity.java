@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 订单广告配置实体
  * 存储订单页面轮播图、应用选择、动态数据等配置
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

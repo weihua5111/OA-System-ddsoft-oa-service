@@ -20,8 +20,6 @@ import java.time.LocalDateTime;
  * {@code data.put("list", list)} 由 Jackson 直接序列化给前端，故字段集与顺序必须与原 PO 一致，
  * 不可增删。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

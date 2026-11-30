@@ -12,7 +12,6 @@ package org.flowengine.common.monitor;
  * {@code public class DingTalkAlertNotifier implements AlertNotifier { ... }}
  * </pre>
  *
- * @author 陈伟华
  * @see AlertNotification
  */
 public interface AlertNotifier {

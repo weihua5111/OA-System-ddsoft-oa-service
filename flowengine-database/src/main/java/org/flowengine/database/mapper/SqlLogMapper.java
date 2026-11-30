@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * SQL执行日志Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface SqlLogMapper extends BaseMapper<SqlExecuteLog> {

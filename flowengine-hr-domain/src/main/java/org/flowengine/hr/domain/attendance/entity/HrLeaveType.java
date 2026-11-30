@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 假期类型（表 hr_leave_type，V20261117_04）。
- * 20261117-chenweihua：年假/事假/病假/婚假/产假/陪产假/丧假/调休；
+ * 年假/事假/病假/婚假/产假/陪产假/丧假/调休；
  * pay_ratio 计薪比例 0~1（病假 0.6 为演示制度值）；annual_quota 仅年假 true（调休额度由加班折算写入）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

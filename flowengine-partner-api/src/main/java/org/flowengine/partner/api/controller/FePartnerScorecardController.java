@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 绩效记分卡接口（契约 05 卷 §5.3：/partner/performance/scorecard，穷尽 5 端点）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * 权限复用桥接 performance 资源段：list → partner:performance:list；create → partner:performance:add；
  * scoring/review/publish → partner:performance:edit。
  * create 回新 id（R.ok("操作成功", id)）；动作端点回成功文案（R.okMsg，复核打回也是成功响应）。

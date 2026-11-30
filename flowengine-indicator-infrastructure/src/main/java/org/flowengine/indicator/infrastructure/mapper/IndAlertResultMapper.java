@@ -5,7 +5,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.indicator.infrastructure.persistence.IndAlertResultPO;
 
 /**
- * 20261115-chenweihua
  * 告警结果 Mapper（ind_alert_result）。纯 CRUD，零 XML、零裸 SQL（规范 §5.7）。
  */
 @Mapper

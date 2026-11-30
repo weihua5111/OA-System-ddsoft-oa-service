@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261115-chenweihua
  * FePartnerQualification 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 日期口径在边界显式转换：契约 yyyy-MM-dd，实体 String 承接，PO LocalDate 落库；
  * 格式非法在这里报中文业务异常，不让 DateTimeParseException 泄漏成 500。

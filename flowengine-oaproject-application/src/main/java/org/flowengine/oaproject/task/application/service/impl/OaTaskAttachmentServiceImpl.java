@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
  * <p>真实文件落盘复用项目 file/file-library 能力；本服务负责保存任务与文件的
  * 映射记录、查询列表与生成下载地址。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service("oaProjectTaskAttachmentServiceImpl")
@@ -56,7 +54,7 @@ public class OaTaskAttachmentServiceImpl implements OaTaskAttachmentService {
         po.setUploadBy(userId);
         po.setUploadByName(userName);
         attachmentMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：上传附件
+        // 补操作日志：上传附件
         taskLogService.record(dto.taskId(), "attachment", "上传附件", null, dto.fileName(), userId, userName);
         return po.getId();
     }
@@ -64,7 +62,7 @@ public class OaTaskAttachmentServiceImpl implements OaTaskAttachmentService {
     @Override
     public void deleteAttachment(Long id, Long taskId, Long userId) {
         attachmentMapper.deleteById(id);
-        // 20261120-chenweihua 补操作日志：删除附件
+        // 补操作日志：删除附件
         taskLogService.record(taskId, "attachment", "删除附件", null, null, userId, LoginHelper.getUsername());
     }
 
@@ -74,7 +72,7 @@ public class OaTaskAttachmentServiceImpl implements OaTaskAttachmentService {
             return;
         }
         attachmentMapper.deleteBatchIds(ids);
-        // 20261120-chenweihua 补操作日志：删除附件（批量）
+        // 补操作日志：删除附件（批量）
         taskLogService.record(taskId, "attachment", "删除附件", null, ids.size() + "个",
                 userId, LoginHelper.getUsername());
     }

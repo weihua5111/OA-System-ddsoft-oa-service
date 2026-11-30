@@ -11,8 +11,6 @@ import lombok.Setter;
  * 这里是「当前登录用户视角」的字段。全员公告一行服务多人，PO 那列无法表达每个人
  * 各自的已读状态，必须由 info_notice_read 明细回填；个人消息一人一行，直接取 PO 的值。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

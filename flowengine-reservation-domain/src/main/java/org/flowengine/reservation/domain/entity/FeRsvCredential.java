@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 数字凭证 / 通行码（访客通行码 / 报名电子票 / 服务核销码统一）。
- * 20261007-chenweihua：P5，对应功能方案 §8.2.34 与表 fe_rsv_credential。
+ * P5，对应功能方案 §8.2.34 与表 fe_rsv_credential。
  *
  * <p>三类凭证共用一张表，靠 credentialType 区分——它们本质都是
  * 「确认/审批后下发的、带有效期与防伪签名的数字凭证」，分三张表只会把

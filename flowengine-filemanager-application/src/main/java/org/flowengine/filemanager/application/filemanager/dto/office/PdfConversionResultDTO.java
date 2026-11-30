@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 
 /**
- * 20260405-PDF转换结果 DTO
+ * DTO
  */
 @Schema(description = "PDF转换结果")
 public class PdfConversionResultDTO implements Serializable {

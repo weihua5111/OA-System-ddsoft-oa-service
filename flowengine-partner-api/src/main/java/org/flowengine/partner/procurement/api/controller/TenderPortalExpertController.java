@@ -22,11 +22,9 @@ import java.util.List;
 
 /**
  * 专家/评委工作台接口（契约 06 卷 §6.6，token 身份 = expert/judge）。
- * 20261117-chenweihua：expertId 由认证门户会话传入，服务端按委员会身份过滤；
+ * expertId 由认证门户会话传入，服务端按委员会身份过滤；
  * 投标人选项匿名编号（P9），不暴露供应商名；list 顶层 rows。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Slf4j
 @RestController("tenderPortalExpertController")

@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 服务分类视图对象
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "服务分类视图对象")

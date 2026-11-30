@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 员工列表分页响应 VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "员工列表分页响应")

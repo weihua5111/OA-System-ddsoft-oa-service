@@ -34,7 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T3 定薪档案服务单测（版本链核心）。
+ * T3 定薪档案服务单测（版本链核心）。
  * 钉住：一人一档查重（「该员工已有定薪档案，请走调薪」）；仅在职可定薪；定薪生首版并回填 currentVersionId；
  * 调薪生新版本旧版不删；currentVersionId 推导（≤今天最新、全未来回落原当前版，resolveCurrentVersionId 口径）；
  * userId/structureId 不可迁移；revision 冲突文案；金额行非负与结构归属门。
@@ -232,7 +232,7 @@ class HrSalaryProfileApplicationServiceImplTest {
 
     @Test
     void 调薪_cmd无revision_回退先读值更新成功() {
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
+        // B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
         HrSalaryProfileCmd cmd = cmd("2026-01-01", "9000");
         cmd.setId(PROFILE);
         when(salaryProfileRepository.selectById(PROFILE)).thenReturn(existProfile());

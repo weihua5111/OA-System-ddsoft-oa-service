@@ -7,14 +7,12 @@ import java.util.List;
 /**
  * 流程催办仓储接口（domain 端口，对应 fe_wf_inst_urge 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 SendMsgApplicationService 对 infrastructure
+ * <p> 第 6 批新增：把 SendMsgApplicationService 对 infrastructure
  * InstUrgeMapper/InstUrgePO 的依赖收敛为领域语义，
  * 入参用领域模型 {@link InstUrge}。只放当前真正被调用的方法。
  *
  * <p>本表带 {@code @TableLogic} 逻辑删除，逻辑删除语义由 infrastructure 侧适配器决定。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface InstUrgeRepository {
 
@@ -31,7 +29,7 @@ public interface InstUrgeRepository {
     /**
      * 按流程实例查询催办记录列表。
      *
-     * <p>20261015-A0-2 第 7 批新增：ExternalUseLegacyController 的旧端 /use/getUrgeCount
+     * <p> 第 7 批新增：ExternalUseLegacyController 的旧端 /use/getUrgeCount
      * 原先直连 {@code InstUrgeMapper.selectByInstId(instId).size()} 取条数。
      * 此处只提供列表查询，计数逻辑留在应用层 —— 避免为「查个数」在端口上
      * 再造一个语义虽小但需各自维护 SQL 的方法。

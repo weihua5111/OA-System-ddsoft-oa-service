@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * 样式配置 服务实现
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service

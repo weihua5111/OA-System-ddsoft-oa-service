@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 联系人持久化对象（fe_crm_contact）。
  * 规范 §1.1：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  */
@@ -42,7 +41,7 @@ public class FeCrmContactPO {
 
     private String email;
 
-    /** 20261102-chenweihua（BP-12）：固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进 */
+    /** 固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进 */
     private String tel;
 
     private String fax;

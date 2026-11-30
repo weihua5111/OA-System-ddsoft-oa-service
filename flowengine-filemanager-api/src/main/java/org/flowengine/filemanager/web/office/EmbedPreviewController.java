@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 20260405-嵌入预览控制器
  * 方案二：嵌入预览模式
  */
 @Slf4j
@@ -27,7 +26,7 @@ public class EmbedPreviewController {
 
     private final EmbedPreviewService embedPreviewService;
     private final OnlyOfficeProperties properties;
-    /** 20261114-chenweihua：生成 OnlyOffice 回源签名地址 */
+    /** 生成 OnlyOffice 回源签名地址 */
     private final OfficeDocumentFileService officeDocumentFileService;
 
     public EmbedPreviewController(EmbedPreviewService embedPreviewService,
@@ -39,7 +38,6 @@ public class EmbedPreviewController {
     }
 
     /**
-     * 20260405-获取嵌入预览配置
      */
     @GetMapping("/config")
     @Operation(summary = "获取嵌入预览配置", description = "获取完整的嵌入预览配置，前端用于初始化编辑器")
@@ -71,7 +69,6 @@ public class EmbedPreviewController {
     }
 
     /**
-     * 20260405-获取嵌入预览URL
      */
     @GetMapping("/url")
     @Operation(summary = "获取嵌入预览URL", description = "获取可用于iframe嵌入的预览URL")
@@ -113,7 +110,6 @@ public class EmbedPreviewController {
     }
 
     /**
-     * 20260405-获取下载URL
      */
     @GetMapping("/download")
     @Operation(summary = "获取下载URL", description = "获取嵌入预览模式的下载链接")
@@ -122,7 +118,7 @@ public class EmbedPreviewController {
             @Parameter(description = "文件URL") @RequestParam String fileUrl) {
         
         try {
-            // 20261114-chenweihua：这里必须返回带签名的回源地址。
+            // 这里必须返回带签名的回源地址。
             // 旧实现只拼 authType/userId，但 /fe/file/office-download/document 要求
             // fileId + sign + expires，调用方一访问就抛 MissingServletRequestParameterException
             // （Required request parameter 'fileId' ... is not present），即 14:09 那条后台报错。
@@ -141,7 +137,6 @@ public class EmbedPreviewController {
     }
 
     /**
-     * 20260405-批量获取嵌入预览配置
      */
     @PostMapping("/config/batch")
     @Operation(summary = "批量获取嵌入预览配置", description = "批量获取多个文件的嵌入预览配置")
@@ -166,7 +161,6 @@ public class EmbedPreviewController {
     }
 
     /**
-     * 20260405-获取只读预览配置（快速预览）
      */
     @GetMapping("/quick-preview")
     @Operation(summary = "快速只读预览", description = "快速获取只读预览配置，适合文件列表中的快速预览")

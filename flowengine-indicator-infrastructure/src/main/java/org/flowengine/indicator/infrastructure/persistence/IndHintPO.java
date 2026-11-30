@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 业务部门手工提示语持久化对象（ind_hint）。主键即 indicator_id（一指标一条，upsert）。
  */
 @Data

@@ -14,7 +14,6 @@ import org.flowengine.system.domain.SysSocial;
 /**
  * 社会化关系业务对象 sys_social
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor

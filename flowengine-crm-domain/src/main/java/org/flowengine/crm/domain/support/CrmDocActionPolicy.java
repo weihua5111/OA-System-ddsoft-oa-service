@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * CRM 单据「当前状态 → 可执行动作」策略（BP-04）。
  *
- * <p>20261104-chenweihua：这件事以前只有前端在做 ——
+ * <p>：这件事以前只有前端在做 ——
  * 订单靠一张变体表（detailVariants.ts 的 ORDER_VARIANT_META），
  * 工单和任务靠模板里的 v-if。前端算出来的显隐不是安全边界：
  * 猜错状态或直接调接口，服务端照样放行。

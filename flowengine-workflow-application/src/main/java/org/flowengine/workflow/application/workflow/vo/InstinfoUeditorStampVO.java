@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 文档编辑器印章VO - 用于Controller层返回
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class InstinfoUeditorStampVO {

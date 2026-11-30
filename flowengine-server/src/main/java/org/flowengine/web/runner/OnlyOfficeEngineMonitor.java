@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 20261025-chenweihua-新增：OnlyOffice 引擎状态监控。
+ * 新增：OnlyOffice 引擎状态监控。
  *
  * <p><b>它解决三个问题</b>：</p>
  * <ol>
@@ -50,7 +50,7 @@ public class OnlyOfficeEngineMonitor implements ApplicationRunner {
     private static final String SSE_TYPE = "onlyoffice-status";
 
     /**
-     * 20261026-chenweihua：连续多少轮不可用才升级成 ERROR 级告警。
+     * 连续多少轮不可用才升级成 ERROR 级告警。
      *
      * <p><b>为什么要分级</b>：DS 的健康检查是一次真实网络往返，
      * 文档正在转换时会慢到秒级，偶尔一次失败不代表 DS 挂了。
@@ -61,18 +61,18 @@ public class OnlyOfficeEngineMonitor implements ApplicationRunner {
     private static final int UNAVAILABLE_ERROR_ROUNDS = 3;
 
     /**
-     * 20261026-chenweihua：连续不可用的轮次。
+     * 连续不可用的轮次。
      *
      * <p>与 {@code lastBroadcastAvailable} 的区别：后者记的是「对外广播的状态」，
      * 只在状态翻转时变；这个记的是「连续失败了几轮」，即使对外状态没变也会累加。</p>
      */
     private volatile int unavailableRounds;
 
-    /** 20261026-chenweihua：引擎开始不可用的时刻（毫秒），0 表示当前可用。 */
+    /** 引擎开始不可用的时刻（毫秒），0 表示当前可用。 */
     private volatile long unavailableSinceAt;
 
     /**
-     * 20261025-chenweihua：上一次已广播的状态。
+     * 上一次已广播的状态。
      *
      * <p>用 {@code Boolean} 而不是 {@code boolean}：null 表示「还没广播过」，
      * 与「广播过 false（不可用）」区分开 —— 否则启动时若 DS 不可用，
@@ -82,7 +82,7 @@ public class OnlyOfficeEngineMonitor implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        // 20261025-chenweihua-新增：先做端点配置自检，再报引擎状态。
+        // 先做端点配置自检，再报引擎状态。
         // 【为什么放在最前面】地址配歪时 DS 依然是「健康」的，available 会是 true，
         // 报「引擎已就绪」会让人以为一切正常；而真正的故障（保存时抛
         // 「回调下载地址与已配置的 Document Server 主机不一致」）要到用户保存那一刻才出现。
@@ -103,7 +103,7 @@ public class OnlyOfficeEngineMonitor implements ApplicationRunner {
     }
 
     /**
-     * 20261025-chenweihua-新增：把端点配置自检结论打进启动日志。
+     * 新增：把端点配置自检结论打进启动日志。
      *
      * <p>用 log.error 而不是 log.warn：这类问题一旦存在，文档就存不进去，
      * 属于「必须改」而不是「可以留意」。</p>
@@ -122,7 +122,7 @@ public class OnlyOfficeEngineMonitor implements ApplicationRunner {
     }
 
     /**
-     * 20261025-chenweihua：后台定期探活，状态一变就记日志并通知前端。
+     * 后台定期探活，状态一变就记日志并通知前端。
      *
      * <p>{@code fixedDelayString} 从配置读，间隔可调；默认 10 秒。</p>
      */
@@ -133,7 +133,7 @@ public class OnlyOfficeEngineMonitor implements ApplicationRunner {
         boolean available = engineService.probeNow();
         Boolean previous = lastBroadcastAvailable;
 
-        // 20261026-chenweihua：分级告警 —— 状态没变也要累计「连续不可用轮次」。
+        // 分级告警 —— 状态没变也要累计「连续不可用轮次」。
         // 【为什么不打扰用户】DS 挂掉时前端会静默回落到原有预览链（底部有个小标签说明原因），
         //   不弹窗、不打断操作；告警只落在服务端日志里，运维看日志即可定位。
         if (available) {
@@ -179,7 +179,7 @@ public class OnlyOfficeEngineMonitor implements ApplicationRunner {
     }
 
     /**
-     * 20261025-chenweihua：把状态变化广播给前端。
+     * 把状态变化广播给前端。
      *
      * <p>走 {@link SseMessageUtils#publishAll(String)}：它是群发（不指定用户），
      * 而且经 Redis pub/sub 转发，多实例部署时每个实例上的连接都能收到。</p>

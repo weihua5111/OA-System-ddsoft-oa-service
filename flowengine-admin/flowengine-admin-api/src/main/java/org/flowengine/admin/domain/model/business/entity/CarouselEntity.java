@@ -17,7 +17,6 @@ import java.time.LocalDateTime;
  * 不匹配，MyBatis Plus 自动生成 SELECT/ORDER BY 时引用不存在的列触发
  * PSQLException: column "title" does not exist。本类已按真实表结构重写。</p>
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

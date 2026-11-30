@@ -56,7 +56,7 @@ import java.util.Map;
 /**
  * 通用报表仓储实现。
  *
- * <p>20261030-chenweihua：39 张报表走同一个端点，差异全部在
+ * <p>：39 张报表走同一个端点，差异全部在
  * {@link CrmReportCatalog} 的定义里，这个类只写一遍取数引擎。
  *
  * <p><b>零 XML、零裸 SQL</b>：全部用条件构造器拼装，SQL 表达式只出现在定义表里；
@@ -325,7 +325,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
         Segment segment = definition.getSegments().get(0);
         List<Map<String, Object>> rows = runSegment(segment, query, false, segment.getLimit(), 0);
         boolean byTime = definition.getProductTimeKey() != null;
-        // 20261031-chenweihua（BP-13）：按分类合并时，摊平文本的最后一列是一级分类名称
+        // 按分类合并时，摊平文本的最后一列是一级分类名称
         boolean byCategory = definition.getProductCategoryKey() != null;
         int minParts = byCategory ? 5 : 4;
         Map<String, Map<String, Object>> groups = new LinkedHashMap<>();
@@ -370,7 +370,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
             }
             Object value = entry.getValue();
             if (value == null) {
-                // 20261104-chenweihua：HashMap.merge 在 value 为 null 时直接抛 NPE
+                // HashMap.merge 在 value 为 null 时直接抛 NPE
                 // （HashMap.java:1364），压根不会调用 remapping 函数 —— 而 sumValues 本身
                 // 是能处理 null 的（文本保留先到的那个），所以问题出在 merge 的入参校验上。
                 //
@@ -396,7 +396,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
     /**
      * 计算派生列。
      *
-     * <p>20261030-chenweihua：占比、环比、名次、完成率都依赖多行之间的比较，
+     * <p>：占比、环比、名次、完成率都依赖多行之间的比较，
      * 放在 SQL 里要么写窗口函数要么写多段子查询，放在这里是几行代码 ——
      * 而且口径集中在一处，改口径只改这一处。
      */
@@ -593,7 +593,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
     /**
      * 按筛选条件拼查询构造器（不带 select 项）。
      *
-     * <p>20261030-chenweihua：条件一律走参数占位，请求参数不拼进 SQL 字符串。
+     * <p>：条件一律走参数占位，请求参数不拼进 SQL 字符串。
      */
     private QueryWrapper<Object> filtered(Scope scope, List<Condition> conditions, String dateColumn,
             CrmReportQuery query) {

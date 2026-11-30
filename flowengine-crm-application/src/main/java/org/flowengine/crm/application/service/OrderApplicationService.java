@@ -62,7 +62,7 @@ import org.flowengine.crm.domain.support.CrmFlagSupport;
 /**
  * 订单应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>订单状态与审批单状态同源</b>：提交审批建审批单并把订单置审批中，
@@ -71,7 +71,7 @@ import org.flowengine.crm.domain.support.CrmFlagSupport;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmOrderApplicationService")
@@ -83,7 +83,7 @@ public class OrderApplicationService {
     private final FeCrmApprovalRepository approvalRepository;
 
     /**
-     * 20261030-chenweihua（BP-09）：转移订单时按原型勾选的「选择类型」一并转移关联记录。
+     * 09）：转移订单时按原型勾选的「选择类型」一并转移关联记录。
      * 只注入 Repository 端口（规范 R4），不引其它模块的实现。
      */
     private final FeCrmOpportunityRepository opportunityRepository;
@@ -97,19 +97,19 @@ public class OrderApplicationService {
     private final CrmBizChangeLogApplicationService bizChangeLogApplicationService;
 
     /**
-     * 20261104-chenweihua（BP-04）：审批动作流水。
+     * 04）：审批动作流水。
      * 订单详情页的「订单动态」区此前只有前端硬拼的两条（已提交 / 审批结果），
      * 现在由这里写的轨迹渲染。
      */
     private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 审批轨迹） */
+    /** 统一单据详情（状态 + 可执行动作 + 审批轨迹） */
     private final CrmDocDetailApplicationService docDetailApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：审批人指派（部门负责人 = 一级审批人） */
+    /** 审批人指派（部门负责人 = 一级审批人） */
     private final CrmApproverResolver approverResolver;
 
-    /** 20261104-chenweihua（BP-04）：审批越权守卫（已指派 ⇒ 必须是指派人） */
+    /** 审批越权守卫（已指派 ⇒ 必须是指派人） */
     private final CrmApprovalActorGuard approvalActorGuard;
 
     /** 分页上限：超过这个条数的翻页请求一律截断，避免一次拉爆内存 */
@@ -124,7 +124,7 @@ public class OrderApplicationService {
     /** 审批单号前缀，最终编号 = 前缀 + 雪花 id */
     private static final String APPROVAL_NO_PREFIX = "APV";
 
-    /** 转移原因在备注里的留痕标记（20261030-chenweihua · BP-09） */
+    /** 转移原因在备注里的留痕标记（ · BP-09） */
     private static final String TRANSFER_TRACE_PREFIX = "[转交] ";
 
     /** 分页查订单 */
@@ -140,7 +140,7 @@ public class OrderApplicationService {
     /**
      * 回填「已回款金额 / 已开票金额」。
      *
-     * <p>20261030-chenweihua（BP-09）：这两列不是订单表上的列 ——
+     * <p>：这两列不是订单表上的列 ——
      * 回款单在 fe_crm_payment、发票在 fe_crm_invoice，与订单不在一张表里。
      * 原型《全部订单》的默认 8 列里有这两列，缺了它们表格就少了两列。
      *
@@ -198,7 +198,7 @@ public class OrderApplicationService {
 
     /**
      * 判断商机是否已经转过订单。
-     * 20261026-chenweihua：这里刻意不走数据范围收敛 ——
+     * 这里刻意不走数据范围收敛 ——
      * 「这个商机有没有订单」是单据本身的事实，跟当前登录人能不能看见那条订单无关；
      * 一旦收敛，非超管在别的同事名下有订单的商机就会被误判成「没转过」而允许删除。
      *
@@ -216,7 +216,7 @@ public class OrderApplicationService {
 
     /**
      * 新建订单。
-     * 20261026-chenweihua：订单号由服务端按雪花 id 生成而不是让前端传 ——
+     * 订单号由服务端按雪花 id 生成而不是让前端传 ——
      * 前端传的编号会被并发提交撞号，且撞号后没法判断是哪条单。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -261,7 +261,7 @@ public class OrderApplicationService {
 
     /**
      * 商机转订单。
-     * 20261026-chenweihua：客户、金额、产品、负责人全部从商机带过来，
+     * 客户、金额、产品、负责人全部从商机带过来，
      * 只补订单独有的下单日期 / 交付日期 / 备注 —— 这三样在商机里没有对应概念。
      *
      * @param opportunity 来源商机
@@ -301,7 +301,7 @@ public class OrderApplicationService {
 
     /**
      * 修改订单。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -370,7 +370,7 @@ public class OrderApplicationService {
     /**
      * 转移订单。
      *
-     * <p>20261030-chenweihua（BP-09）：三件事必须一起做完，缺一件都是「转移了一半」：
+     * <p>：三件事必须一起做完，缺一件都是「转移了一半」：
      * <ol>
      *   <li>改归属：订单的负责人换人；</li>
      *   <li>留痕：转移原因落到订单备注与变更流水（fe_crm_biz_change_log）——
@@ -419,7 +419,7 @@ public class OrderApplicationService {
 
     /**
      * 按原型勾选的「选择类型」把关联记录一并转移。
-     * 20261030-chenweihua（BP-09）：没勾选的类型一律不动。
+     * 09）：没勾选的类型一律不动。
      */
     private void transferRelatedRecords(FeCrmOrder order, OrderTransferCmd cmd) {
         List<String> types = cmd.getRelatedTypes();
@@ -543,7 +543,7 @@ public class OrderApplicationService {
 
     /**
      * 逻辑删除订单。
-     * 20261026-chenweihua：审批中和已通过不可删除 —— 审批通过的订单是营收与开票回款的依据，
+     * 审批中和已通过不可删除 —— 审批通过的订单是营收与开票回款的依据，
      * 删掉之后订单金额与回款计划永久对不上；审批中的删了，审批单会变成查无此单的孤儿审批。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -561,7 +561,7 @@ public class OrderApplicationService {
 
     /**
      * 提交审批。
-     * 20261026-chenweihua：建审批单与把订单置审批中在同一个事务里 ——
+     * 建审批单与把订单置审批中在同一个事务里 ——
      * 只建单不置状态的话，订单会一直停在「未提交」而审批单已在流转，
      * 审批人批完了，订单还是进不了下一步。
      *
@@ -596,7 +596,7 @@ public class OrderApplicationService {
         approval.setStatus(ApprovalStatusEnum.APPROVING.getCode());
         approval.setApplyTime(LocalDateTime.now());
         approval.setFormData(buildOrderFormData(order));
-        // 20261104-chenweihua（BP-04）：指派一级审批人（申请人所在部门负责人）。
+        // 指派一级审批人（申请人所在部门负责人）。
         // 此前这一步整个缺位 —— 审批单不写 current_approver_id，
         // 于是「谁能审批」只看权限码，任何持 crm:order:approve 的人都能批任意订单。
         assignApprover(approval, order.getOwnerId(), order.getDeptId());
@@ -607,7 +607,7 @@ public class OrderApplicationService {
         order.setUpdateBy(currentUserId());
         orderRepository.update(order);
 
-        // 20261104-chenweihua（BP-04）：写审批轨迹（订单动态区的第一条）
+        // 写审批轨迹（订单动态区的第一条）
         recordFlow(order.getId(), approval.getId(), CrmFlowActionEnum.SUBMIT.getCode(),
                 OrderStatusEnum.UNSUBMITTED.getCode(), OrderStatusEnum.APPROVING.getCode(), null);
         return approvalId;
@@ -616,7 +616,7 @@ public class OrderApplicationService {
     /**
      * 转他人审批（BP-04）。
      *
-     * <p>20261104-chenweihua：原型的阶段条有「1级审批 / 2级审批」两段，
+     * <p>：原型的阶段条有「1级审批 / 2级审批」两段，
      * 1 级审批人可以把单子转给 2 级审批人。此前页面上这个按钮是置灰的
      * （detailActions.ts 里写着「后端尚未提供」）。
      *
@@ -679,7 +679,7 @@ public class OrderApplicationService {
 
     /**
      * 审批订单。
-     * 20261026-chenweihua：审批单与订单一起改，审批结果编码与订单状态编码同源，
+     * 审批单与订单一起改，审批结果编码与订单状态编码同源，
      * 所以「审批通过 → 订单已通过」不需要额外映射表。
      *
      * @param id 订单 id
@@ -690,7 +690,7 @@ public class OrderApplicationService {
         FeCrmOrder order = requireExists(id);
         OrderStatusEnum current = OrderStatusEnum.ofCode(order.getOrderStatus());
         ApprovalActionEnum action = requireAction(cmd);
-        // 20261104-chenweihua（BP-04）：「已通过」的订单可以被驳回审批
+        // 「已通过」的订单可以被驳回审批
         // （原型的已通过变体里有「驳回审批」按钮，此前后端没有这条路径，
         //  页面上那个按钮是置灰的）。其余情况仍要求在审批中。
         boolean approvingNow = current != null && current.isApproving();
@@ -701,7 +701,7 @@ public class OrderApplicationService {
                     + "」不能执行「" + action.getLabel() + "」");
         }
         FeCrmApproval approval = returningApproved ? findLatestApproval(order.getId()) : findPendingApproval(order.getId());
-        // 20261104-chenweihua（BP-04）：审批人身份校验收敛到共享守卫。
+        // 审批人身份校验收敛到共享守卫。
         // 此前这段是订单域内联的「已配置则强制」—— 但提交时压根不写 currentApproverId，
         // 那段校验实际从未生效，「谁能审批」100% 只看权限码。
         approvalActorGuard.assertCanApprove(approval, currentUserId(), "订单");
@@ -715,7 +715,7 @@ public class OrderApplicationService {
         order.setUpdateBy(currentUserId());
         orderRepository.update(order);
 
-        // 20261104-chenweihua（BP-04）：写审批轨迹（订单动态区）
+        // 写审批轨迹（订单动态区）
         recordFlow(order.getId(), approval.getId(), toFlowAction(action),
                 current == null ? null : current.getCode(), action.getCode(), cmd.getRemark());
     }
@@ -723,7 +723,7 @@ public class OrderApplicationService {
     /**
      * 审批结果 → 轨迹动作。
      *
-     * <p>20261104-chenweihua（BP-04）：审批结果编码（approved / rejected / returned）
+     * <p>：审批结果编码（approved / rejected / returned）
      * 与轨迹动作编码（approve / reject / return）不是同一套词 ——
      * 前者说「结果落在哪个状态」，后者说「发生了什么动作」。
      */
@@ -740,7 +740,7 @@ public class OrderApplicationService {
     /**
      * 指派一级审批人（BP-04）。
      *
-     * <p>20261104-chenweihua：按「申请人所在部门负责人」指派。
+     * <p>：按「申请人所在部门负责人」指派。
      * 宿主 {@code sys_dept.leader} 就是这个来源，没有就不指派（退回旧口径并告警）。
      */
     private void assignApprover(FeCrmApproval approval, Long applicantId, Long deptId) {
@@ -782,7 +782,7 @@ public class OrderApplicationService {
     /**
      * 查这张订单最近一次的审批单（不论状态）。
      *
-     * <p>20261104-chenweihua（BP-04）：「驳回已通过的订单」要在已出结果的审批单上改状态，
+     * <p>：「驳回已通过的订单」要在已出结果的审批单上改状态，
      * findPendingApproval 只找审批中的，找不到。
      */
     private FeCrmApproval findLatestApproval(Long orderId) {
@@ -807,7 +807,7 @@ public class OrderApplicationService {
 
     /**
      * 订单表单快照。
-     * 20261026-chenweihua：审批人看的是提交那一刻的订单内容，
+     * 审批人看的是提交那一刻的订单内容，
      * 不是订单表当前值 —— 否则审批期间改了金额，批的是一个数、最终生效的是另一个数。
      */
     private String buildOrderFormData(FeCrmOrder order) {
@@ -900,7 +900,7 @@ public class OrderApplicationService {
 
     /**
      * jsonb 值转库里的 JSON 文本。
-     * 20261026-chenweihua：前端可能提交数组也可能提交 JSON 文本，
+     * 前端可能提交数组也可能提交 JSON 文本，
      * 这里统一成文本入库；提交不了结构化内容时直接报错，不要把半截内容静默存进去。
      */
     private String toJsonText(Object value, String defaultText) {
@@ -932,7 +932,7 @@ public class OrderApplicationService {
 
     /**
      * 转移痕迹追加到订单备注末尾。
-     * 20261030-chenweihua（BP-09）：原因既进变更流水，也进备注 ——
+     * 09）：原因既进变更流水，也进备注 ——
      * 流水的查询接口是后加的，而备注在订单列表页就能看到，
      * 两处都留是为了「谁在什么时候把这张单转走了、为什么」随手能查出来。
      */
@@ -977,7 +977,7 @@ public class OrderApplicationService {
         /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
      * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
      * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
      */
@@ -1000,7 +1000,7 @@ public class OrderApplicationService {
     /**
      * 置顶 / 取消置顶（BP-14）。
      *
-     * <p>20261105-chenweihua：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
+     * <p>：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
      * 此前库里没有置顶字段，前端只能如实提示「后端未接入」——
      * 现在补上：置顶是列表位置标记，置顶的记录在列表里排最前（排序口径见迁移 V20261105_01）。
      *

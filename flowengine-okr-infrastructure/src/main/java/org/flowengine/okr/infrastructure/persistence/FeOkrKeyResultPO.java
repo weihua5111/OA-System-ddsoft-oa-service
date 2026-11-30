@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261010-chenweihua
  * OKR 关键结果 KR持久化对象（fe_okr_key_result）。
  * 规范 §5.3：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  *
@@ -43,7 +42,7 @@ public class FeOkrKeyResultPO {
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String description;
 
-    /** KR 附件 JSON 数组，列名 attach_json（20261110-chenweihua 新增，与目标同构） */
+    /** KR 附件 JSON 数组，列名 attach_json（ 新增，与目标同构） */
     @TableField("attach_json")
     private String attachJson;
 

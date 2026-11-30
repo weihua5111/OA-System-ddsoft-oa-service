@@ -11,7 +11,7 @@ import java.util.Objects;
  * - Use record implementation
  * - Static factory methods provide centralized construction
  *
- * <p><b>20261017-chenweihua-新增</b>：本值对象存在的原因是分区口径此前无处落脚。
+ * <p><b>：本值对象存在的原因是分区口径此前无处落脚。
  * {@code ImAppController.getImAppList} 建好 top/rightTop/rightCenter/rightBottom 四个空分组后
  * 从不填充，而唯一能决定"某个应用属于哪个分区"的数据 {@code im_top_left_corner.corner_position}
  * 取值是 TOP_LEFT/TOP_RIGHT/BOTTOM_LEFT/BOTTOM_RIGHT —— 两套词表既不同名也不同数量
@@ -25,7 +25,6 @@ import java.util.Objects;
  * 该函数硬编码了下列 4 个 key 并按 top → rightTop → rightCenter → rightBottom 顺序消费。
  * 前端若新增分区，需同步本类与 {@code ck_im_top_left_corner_front_zone} 约束。
  *
- * @author 陈伟华
  */
 public record FrontZone(
     String code,

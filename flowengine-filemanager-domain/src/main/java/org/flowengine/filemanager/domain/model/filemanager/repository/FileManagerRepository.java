@@ -10,7 +10,7 @@ import java.util.Optional;
 
 /**
  * 文件管理仓储接口
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：文件管理的持久化操作，不包含业务逻辑
@@ -92,7 +92,7 @@ public interface FileManagerRepository {
                                  String createBy, Long libraryId, Long fileParentId);
 
     /**
-     * 20261005-陈伟华-按 MD5 查询文件（秒传去重，限定创建者）
+     * 按 MD5 查询文件（秒传去重，限定创建者）
      * @param fileMd5 文件 MD5
      * @param createBy 创建者 ID
      * @return 匹配的文件列表（最多 1 条）
@@ -126,7 +126,7 @@ public interface FileManagerRepository {
     Integer selectRootFilesCount(String userId, String recycleFlag);
 
     /**
-     * 20261026-chenweihua：统计本人可见的全部文件数（跨目录，不含回收站），供侧栏「全部文件」计数。
+     * 统计本人可见的全部文件数（跨目录，不含回收站），供侧栏「全部文件」计数。
      * @param userId 用户ID
      * @return 文件总数
      */
@@ -162,7 +162,7 @@ public interface FileManagerRepository {
     Integer selectChildFilesCount(Long parentId, String userId, String recycleFlag);
 
     /**
-     * 20261116-chenweihua：性能优化——递归查询文件夹下所有层级的文档（不含文件夹）。
+     * 性能优化——递归查询文件夹下所有层级的文档（不含文件夹）。
      * 单条递归 SQL 替代前端逐文件夹 BFS 的请求瀑布，权限口径与 selectChildFilesPage 一致。
      * @param parentId 起始文件夹ID
      * @param userId 用户ID
@@ -172,7 +172,7 @@ public interface FileManagerRepository {
     List<Map<String, Object>> selectDescendantFiles(Long parentId, String userId, int limit);
 
     /**
-     * 20261109-chenweihua：群文件列表（不做单文件权限过滤，权限由 IM 群成员校验控制）。
+     * 群文件列表（不做单文件权限过滤，权限由 IM 群成员校验控制）。
      * @param parentId 群文件夹目录ID
      * @param keyword  文件名关键字（可空）
      * @param offset   偏移量
@@ -182,12 +182,12 @@ public interface FileManagerRepository {
     List<Map<String, Object>> selectGroupFolderFiles(Long parentId, String keyword, int offset, int limit);
 
     /**
-     * 20261109-chenweihua：群文件总数（与 selectGroupFolderFiles 同 WHERE）。
+     * 群文件总数（与 selectGroupFolderFiles 同 WHERE）。
      */
     Integer selectGroupFolderFilesCount(Long parentId, String keyword);
 
     /**
-     * 20261109-chenweihua：目录下已有文件的访问地址，供历史群文件回填去重。
+     * 目录下已有文件的访问地址，供历史群文件回填去重。
      */
     List<String> selectHrefsByParent(Long parentId);
 
@@ -199,7 +199,7 @@ public interface FileManagerRepository {
     List<Map<String, Object>> selectAllFolders(String userId);
 
     /**
-     * 20261114-chenweihua：查询侧栏目录树用的可见文件扁平列表。
+     * 查询侧栏目录树用的可见文件扁平列表。
      * 只返回树渲染需要的最小字段，不做物理文件存在性检查。
      * @param userId 用户ID
      * @return 文件节点列表
@@ -298,7 +298,7 @@ public interface FileManagerRepository {
      * @param offset 偏移量
      * @param limit 限制数量
      * @return 文件列表
-     * @deprecated 20261115-chenweihua：P1-10 高级筛选改用查询对象重载；保留旧签名委托新方法，避免破坏既有调用方
+     * @deprecated ：P1-10 高级筛选改用查询对象重载；保留旧签名委托新方法，避免破坏既有调用方
      */
     @Deprecated
     default List<Map<String, Object>> searchAllFiles(String keyword, String fileType, String userId, int offset, int limit) {
@@ -312,7 +312,7 @@ public interface FileManagerRepository {
     }
 
     /**
-     * 20261115-chenweihua：P1-10 全局搜索（高级筛选：类型/时间区间/大小区间 + 服务端排序）
+     * 10 全局搜索（高级筛选：类型/时间区间/大小区间 + 服务端排序）
      * @param query 查询条件（含 ACL 用 userId、分页 offset/limit）
      * @return 文件列表
      */
@@ -324,7 +324,7 @@ public interface FileManagerRepository {
      * @param fileType 文件类型
      * @param userId 用户ID
      * @return 总数
-     * @deprecated 20261115-chenweihua：P1-10 高级筛选改用查询对象重载；保留旧签名委托新方法
+     * @deprecated ：P1-10 高级筛选改用查询对象重载；保留旧签名委托新方法
      */
     @Deprecated
     default Integer searchAllFilesCount(String keyword, String fileType, String userId) {
@@ -336,7 +336,7 @@ public interface FileManagerRepository {
     }
 
     /**
-     * 20261115-chenweihua：P1-10 全局搜索总数（与 searchAllFiles(query) 使用同一套筛选条件，保证分页 total 一致）
+     * 10 全局搜索总数（与 searchAllFiles(query) 使用同一套筛选条件，保证分页 total 一致）
      * @param query 查询条件
      * @return 总数
      */
@@ -478,46 +478,46 @@ public interface FileManagerRepository {
     int updateSortOrder(Long fileId, Integer sortOrder, String updateBy, LocalDateTime updateTime);
 
     /**
-     * 20261115-chenweihua：P0-01/P0-07 递归取子树全部节点ID（含根）
+     * 01/P0-07 递归取子树全部节点ID（含根）
      * @param rootId 子树根节点ID
      * @return 子树节点ID列表
      */
     List<Long> selectDescendantIds(Long rootId);
 
     /**
-     * 20261115-chenweihua：P0-07 递归取子树节点最小落位字段（含根）
+     * 07 递归取子树节点最小落位字段（含根）
      * @param rootId 子树根节点ID
      * @return [{id, fileParentId, fileName, fileType}...]
      */
     List<Map<String, Object>> selectTreeNodesByRoot(Long rootId);
 
     /**
-     * 20261115-chenweihua：P0-01 批量取物理路径（到期清理联动删磁盘文件）
+     * 01 批量取物理路径（到期清理联动删磁盘文件）
      * @param ids 文件ID列表
      * @return [{id, filePath, fileHref, fileType}...]
      */
     List<Map<String, Object>> selectPhysicalPathsByIds(List<Long> ids);
 
     /**
-     * 20261115-chenweihua：P0-07 定向更新落位派生列（层级/父路径）
+     * 07 定向更新落位派生列（层级/父路径）
      * @return 影响行数
      */
     int updatePlacement(Long fileId, Integer fileFloor, String fileParentPath, String updateBy, LocalDateTime updateTime);
 
     /**
-     * 20261115-chenweihua：P1-03 用户已用容量（不含回收站/已删除/文件夹）
+     * 03 用户已用容量（不含回收站/已删除/文件夹）
      * @param createBy 创建者ID
      * @return 已用字节数
      */
     Long sumFileSizeByCreateBy(String createBy);
 
     /**
-     * 20261115-chenweihua：P2-12 存储总览（文件数/总大小/文件夹数/用户数）
+     * 12 存储总览（文件数/总大小/文件夹数/用户数）
      */
     java.util.Map<String, Object> selectStorageOverview();
 
     /**
-     * 20261115-chenweihua：P2-12 按用户容量排行（前 N）
+     * 12 按用户容量排行（前 N）
      */
     java.util.List<java.util.Map<String, Object>> selectCapacityByUser(int limit);
 }

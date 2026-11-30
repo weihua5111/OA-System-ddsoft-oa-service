@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 价格应用服务接口
  *
- * @author 陈伟华
  */
 public interface IPriceAppService {
 

@@ -8,7 +8,6 @@ import org.flowengine.admin.application.community.vo.MicroblogVO;
 /**
  * 微博管理服务接口
  *
- * @author 陈伟华
  */
 public interface IMicroblogService {
 

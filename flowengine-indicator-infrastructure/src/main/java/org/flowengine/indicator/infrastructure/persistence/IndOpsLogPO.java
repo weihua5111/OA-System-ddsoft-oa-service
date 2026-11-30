@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 操作日志（写操作审计留痕）持久化对象（ind_ops_log）。
  */
 @Data

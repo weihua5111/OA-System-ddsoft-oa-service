@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 激励计提单仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：列表 owner 收敛；覆盖/成本聚合走公司全量方法。
+ * 列表 owner 收敛；覆盖/成本聚合走公司全量方法。
  */
 @RequiredArgsConstructor
 @Repository

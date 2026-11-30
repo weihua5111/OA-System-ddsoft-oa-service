@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * WebSocket连接日志Mapper
  *
- * @author weihua
  */
 @Mapper
 public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLog> {
@@ -44,7 +43,7 @@ public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLo
 
     /**
      * 清理过期数据
-     * 20260917-chenweihua：DELETE 必须用 @Delete；误用 @Select 时无结果集，返回 null，
+     * DELETE 必须用 @Delete；误用 @Select 时无结果集，返回 null，
      * 调用方拆箱 int 会 NPE。
      */
     @Delete("DELETE FROM sys_websocket_connection_log WHERE connect_time < #{beforeTime}")

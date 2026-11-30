@@ -14,7 +14,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvResourceTagPO;
 
 /**
  * 资源标签仓储实现。
- * 20261007-chenweihua：标签表无 del_flag，按主键/资源物理删除即可。
+ * 标签表无 del_flag，按主键/资源物理删除即可。
  */
 @RequiredArgsConstructor
 @Repository

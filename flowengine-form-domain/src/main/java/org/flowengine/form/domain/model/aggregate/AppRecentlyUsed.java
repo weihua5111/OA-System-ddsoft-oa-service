@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 最近使用应用值对象
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = false)

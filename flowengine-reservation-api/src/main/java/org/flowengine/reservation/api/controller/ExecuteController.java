@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 服务执行 / 服务记录 / 服务结果 / 评价接口。
- * 20261007-chenweihua：四组路径同属「履约」这一件事，故收在一个类里，
+ * 四组路径同属「履约」这一件事，故收在一个类里，
  * 用类级 {@code @RequestMapping("/reservation")} 加方法级完整路径表达。
  *
  * <p><b>路径里的 orderId 以路径参数为准</b>：请求体里可能也带 orderId（前端两处都填），

@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 员工综合档案保存 DTO（支持关联信息）
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "员工综合档案保存请求")

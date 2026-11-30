@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * IM敏感词管理服务
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Slf4j
 @Service

@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260603-文件阅读记录 PO
+ * PO
  */
 @Data
 @TableName("fe_file_reading_record")

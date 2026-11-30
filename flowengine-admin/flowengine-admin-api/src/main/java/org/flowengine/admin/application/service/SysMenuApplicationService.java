@@ -118,7 +118,7 @@ public class SysMenuApplicationService {
         menu.setMenuName(dto.getMenuName());
         menu.setParentId(dto.getParentId() != null ? dto.getParentId() : 0L);
         menu.setParentIds(parentIds);
-        // 20261015：菜单套归属。DTO 传了就落库；没传则从父菜单继承，
+        // 菜单套归属。DTO 传了就落库；没传则从父菜单继承，
         // 保证 F 按钮节点与它挂靠的页面菜单处于同一套（否则前端按套过滤时看不到它）。
         Long typeId = dto.getType();
         if (typeId == null && dto.getParentId() != null && dto.getParentId() > 0) {
@@ -196,7 +196,7 @@ public class SysMenuApplicationService {
         menu.setMenuName(dto.getMenuName());
         menu.setParentId(dto.getParentId() != null ? dto.getParentId() : 0L);
         menu.setParentIds(parentIds);
-        // 20261015：菜单套归属。显式传了用传入值，否则跟随父菜单；
+        // 菜单套归属。显式传了用传入值，否则跟随父菜单；
         // 传 0/负值视为「显式清空」，与「字段未传(null)」区分开。
         if (dto.getType() != null) {
             menu.setTypeId(dto.getType() > 0 ? dto.getType() : null);
@@ -295,7 +295,7 @@ public class SysMenuApplicationService {
         return tree;
     }
 
-    // 20260519-陈伟华-菜单管理100%对齐：兼容isShow字段整数化，支持0/1与旧布尔语义
+    // 兼容isShow字段整数化，支持0/1与旧布尔语义
     private Integer parseIsShow(String isShow) {
         if (isShow == null || isShow.isBlank()) {
             return 1;

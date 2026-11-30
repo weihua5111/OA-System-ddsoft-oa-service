@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 销售目标新增/修改入参（契约 03 卷通用资源 target / 附录 A.34）。
- * 20261116-chenweihua：金额万元；target / achieved 缺省 0；归属缺省取当前登录人。
+ * 金额万元；target / achieved 缺省 0；归属缺省取当前登录人。
  */
 @Data
 public class PartnerSalesTargetCmd implements Serializable {

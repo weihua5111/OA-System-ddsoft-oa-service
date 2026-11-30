@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 系统区域Mapper接口
  *
- * @author ChenWeihua
  */
 public interface SysAreaEntityMapper extends BaseMapper<SysAreaEntity> {
 

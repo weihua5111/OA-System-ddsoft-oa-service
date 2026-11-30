@@ -35,7 +35,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B1-T6 离职年假结算单测（覆盖清单 #15 settleAnnualOnLeave）。
+ * T6 离职年假结算单测（覆盖清单 #15 settleAnnualOnLeave）。
  * 对拍真源 attendance-effects.ts settleAnnualOnLeave L658。钉住：settle 流水 amount=折算应折薪天数
  * （非 quota−used 差额，P2 薪酬消费口径）、quota→used 关账、已有 settle 流水幂等跳过、
  * 在途冻结跳过、无账本返回 0、日期非法返回 0 不阻断离职主流程、非年假类型不消费。

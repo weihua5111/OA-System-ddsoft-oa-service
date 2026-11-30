@@ -14,7 +14,6 @@ import java.util.Date;
  * <p>记录所有SQL执行的历史信息，包括执行语句、执行耗时、影响行数、错误信息等。
  * 用于审计追踪和性能分析。
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

@@ -24,7 +24,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserP
 import org.springframework.stereotype.Service;
 
 /**
- * 20261121-chenweihua：D3 会签（步骤"协同工作" collaboration_config）运行时门槛。
+ * D3 会签（步骤"协同工作" collaboration_config）运行时门槛。
  *
  * <p>此前 collaboration_config 只做存取回显，运行时完全不消费，导致多人办理同一步骤时
  * 第一个人提交就把整个步骤推进了。本服务把配置真正落到提交链路上：
@@ -63,7 +63,7 @@ public class CollaborationGateService {
     private final NotificationApplicationService notificationApplicationService;
     private final TaskSupportService taskSupportService;
     private final ObjectMapper objectMapper;
-    // 20261121-chenweihua：步骤配置共享定位器（快照数组格式兼容 + legacy 表回退）
+    // 步骤配置共享定位器（快照数组格式兼容 + legacy 表回退）
     private final StepSettingDocLocator stepSettingDocLocator;
 
     /** 主办人 */
@@ -107,7 +107,7 @@ public class CollaborationGateService {
      */
     public CollabConfig loadConfig(String instId, String stepId) {
         CollabConfig cfg = new CollabConfig();
-        // 20261121-chenweihua：改用共享定位器读取。修复两个问题：
+        // 改用共享定位器读取。修复两个问题：
         // ① 快照主流格式是数组 [{stepId,doc}]，原实现按平铺 map root.get(stepId) 恒取不到，
         //    导致会签配置永远落默认值；② 老实例无快照 / 旧快照缺 collaborationConfig 列时
         //    原实现直接落默认值，现在回退 legacy 表按版本精确读取。
@@ -325,7 +325,7 @@ public class CollaborationGateService {
                 List<StepSignUserPO> latest = stepSignUserMapper.selectAllByTaskId(taskId);
                 StepSignUserPO next = firstPendingParticipant(filterParticipants(latest), cfg.signOrder);
                 if (next != null) {
-                    // 20261122-chenweihua：必须按业务列 inst_id 查询。fe_wf_inst_info 主键 id 是 bigint，
+                    // 必须按业务列 inst_id 查询。fe_wf_inst_info 主键 id 是 bigint，
                     // 用 selectById(instId) 会把 32 位 UUID 传给 bigint 主键，PostgreSQL 直接报
                     // "operator does not exist: bigint = character varying"；该异常被本方法的
                     // try/catch 吞掉后事务仍处于 aborted 状态，后续任何 SQL 都会报 25P02，
@@ -355,7 +355,7 @@ public class CollaborationGateService {
             return;
         }
         OpinionPO po = new OpinionPO();
-        // 20261121-chenweihua：opinion_id 带唯一约束且库默认值为空串，不显式赋值时
+        // opinion_id 带唯一约束且库默认值为空串，不显式赋值时
         // 多条意见会撞空串唯一键（表内已存在历史空串记录，第二次写入即报
         // duplicate key "fe_wf_opinion_opinion_id_key" 致整个提交事务回滚）。
         // 这里生成 32 位无横线 UUID，口径与 OpinionPO.setOpinionId 的兜底格式一致。

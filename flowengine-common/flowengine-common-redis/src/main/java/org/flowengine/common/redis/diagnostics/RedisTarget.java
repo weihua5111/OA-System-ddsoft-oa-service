@@ -5,7 +5,6 @@ import org.springframework.core.env.Environment;
 /**
  * Redis 连接目标（地址 + 库号 + 密码）
  *
- * @author 陈伟华
  */
 public record RedisTarget(String host, int port, int database, String password) {
 

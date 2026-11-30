@@ -7,8 +7,6 @@ import java.util.List;
 /**
  * 定时提交分页列表响应VO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "定时提交分页列表响应")
 public record TimingSubmitPageVO(

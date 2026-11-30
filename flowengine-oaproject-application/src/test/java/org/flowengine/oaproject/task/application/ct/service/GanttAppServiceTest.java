@@ -27,7 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261116-chenweihua：甘特服务单测（ct 重构 T0-06）
+ * 甘特服务单测（ct 重构 T0-06）
  * 核心断言：真实数据下 CPM 字段下发（旧系统仅 Mock 生效的假能力根治）。
  */
 @Tag("dev")

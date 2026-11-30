@@ -6,8 +6,6 @@ import lombok.Getter;
 /**
  * 用户更新事件
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Getter
 public class UserUpdatedEvent extends DomainEvent {

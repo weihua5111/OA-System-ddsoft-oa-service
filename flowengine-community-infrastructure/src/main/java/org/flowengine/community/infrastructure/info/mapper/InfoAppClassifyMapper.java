@@ -15,8 +15,6 @@ import java.util.Map;
  * 约束：sys_app_classify 是【新建文章栏目配置】的数据源，即信息栏目/子栏目的唯一口径；
  * 只做名称回查，不在本模块写入，写入入口仍是应用分类管理接口。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Mapper
 public interface InfoAppClassifyMapper {

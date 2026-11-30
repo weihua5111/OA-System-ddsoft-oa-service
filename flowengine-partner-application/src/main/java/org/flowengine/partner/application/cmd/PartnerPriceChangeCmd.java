@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 价格变更申请入参（契约 03 卷 §3.4 POST /partner/pricebook/change）。
- * 20261116-chenweihua：oldValue / oldPromoStart / oldPromoEnd 由服务端快照；
+ * oldValue / oldPromoStart / oldPromoEnd 由服务端快照；
  * applicant / appliedAt / status 服务端维护。field 取值见 price_change_field 枚举。
  */
 @Data

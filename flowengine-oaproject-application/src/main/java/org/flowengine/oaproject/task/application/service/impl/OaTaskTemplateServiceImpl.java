@@ -32,8 +32,6 @@ import java.util.Map;
  * <p>snapshot 结构：{task:{...}}, children:[{task:{...}, children:[...]}], checklists:[{...}]。
  * 日期以源任务 planStart 为基准存偏移天数，实例化时按今天重算。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {

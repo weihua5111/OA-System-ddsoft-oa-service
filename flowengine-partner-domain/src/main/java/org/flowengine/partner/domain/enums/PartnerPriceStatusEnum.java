@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 价盘状态（契约 03 卷 §3.6 partner_price_status，真源 demo/pricebook.ts PriceStatus）。
- * 20261116-chenweihua：priceItem.status 取值收敛到此枚举；草稿→启用（须绑政策且未过期）。
+ * priceItem.status 取值收敛到此枚举；草稿→启用（须绑政策且未过期）。
  */
 @Getter
 public enum PartnerPriceStatusEnum {

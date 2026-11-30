@@ -5,7 +5,6 @@ import org.flowengine.okr.domain.entity.FeOkrObjectiveReply;
 import java.util.List;
 
 /**
- * 20261107-chenweihua
  * 目标回复仓储（领域层端口）。
  */
 public interface FeOkrObjectiveReplyRepository {

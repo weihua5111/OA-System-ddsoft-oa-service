@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 伙伴准入申请仓储实现。
- * 20261115-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）。
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）。
  * 列表收敛 partner_id IN (可访问伙伴集合)：scopePartnerIds 为 null 时不收敛（超管 all，含孤儿申请）；
  * 非超管收敛后 partner_id 为空的孤儿申请自然被排除。
  */

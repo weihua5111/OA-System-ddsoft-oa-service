@@ -10,12 +10,12 @@ import java.time.LocalDateTime;
 
 /**
  * 商机列表查询条件。
- * 20261026-chenweihua：筛选位放在 domain 层，infrastructure 与 application 都要用；
+ * 筛选位放在 domain 层，infrastructure 与 application 都要用；
  * 放在 application 层会让基础设施层反向依赖应用层。
  *
  * <p>keyword / ownerId / deptId 是全模块统一筛选位，各实体只在此基础上追加自己的业务筛选列。
  *
- * <p><b>20261030-chenweihua（BP-09）：日期区间的口径拆开</b>。
+ * <p><b>：日期区间的口径拆开</b>。
  * 原型把两个日期位放在了一起，但它们落在不同的列上：
  * 「获取日期」= 商机进来的时间（create_time），
  * 「预计签单日期」= 预计成交的时间（expected_close_date）。
@@ -41,7 +41,7 @@ public class OpportunityQuery {
 
     /**
      * 获取日期下界（含），落在 create_time 上。
-     * 20261030-chenweihua（BP-09）：口径从 expected_close_date 改为 create_time，与原型「获取日期」一致。
+     * 09）：口径从 expected_close_date 改为 create_time，与原型「获取日期」一致。
      */
     private LocalDate dateStart;
 
@@ -65,7 +65,7 @@ public class OpportunityQuery {
 
     /**
      * 预计金额下界（含）。
-     * 20261026-chenweihua：金额区间是商机列表的必备筛选位，
+     * 金额区间是商机列表的必备筛选位，
      * 没有这两个字段时前端只能在当前页里过滤 —— 看着筛了，
      * 实际「共 120 条」和筛出来的 8 条对不上，用户会以为后端没筛。
      */
@@ -76,20 +76,20 @@ public class OpportunityQuery {
 
     /**
      * 商机来源。
-     * 20261030-chenweihua（BP-09）：visit / phone / online / referral / exhibition / other，
+     * 09）：visit / phone / online / referral / exhibition / other，
      * 与线索 / 客户来源同一套口径。
      */
     private String source;
 
     /**
      * 商机分类。
-     * 20261030-chenweihua（BP-09）：new_customer / old_customer / channel / inquiry。
+     * 09）：new_customer / old_customer / channel / inquiry。
      */
     private String category;
 
     /**
      * 商机类型。
-     * 20261030-chenweihua（BP-09）：product / service / renew。
+     * 09）：product / service / renew。
      */
     private String oppType;
 

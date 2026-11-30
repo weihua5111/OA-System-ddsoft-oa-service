@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 /**
  * Reply Rating Response DTO
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 public record ImReplyRatingResponseDTO(
     String ratingId,

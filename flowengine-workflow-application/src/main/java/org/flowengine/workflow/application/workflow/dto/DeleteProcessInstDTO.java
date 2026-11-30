@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
  * 删除流程实例请求DTO
  * 用于接收删除流程实例的请求参数
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

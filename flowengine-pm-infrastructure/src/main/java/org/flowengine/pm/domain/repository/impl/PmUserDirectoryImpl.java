@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Map;
 
-/** 轻量用户目录实现（20261127-chenweihua）：空白关键词视为不过滤，仍受 LIMIT 50 约束 */
+/** 轻量用户目录实现（：空白关键词视为不过滤，仍受 LIMIT 50 约束 */
 @Repository
 @RequiredArgsConstructor
 public class PmUserDirectoryImpl implements PmUserDirectory {

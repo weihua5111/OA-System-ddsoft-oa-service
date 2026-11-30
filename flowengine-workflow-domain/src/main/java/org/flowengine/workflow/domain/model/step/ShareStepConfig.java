@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * {@code ShareStepController} 的 4 个查询接口以驼峰键返回给前端，
  * 改名即破坏 REST API 契约。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

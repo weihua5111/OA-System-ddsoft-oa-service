@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 表单版本值对象（Domain 层）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class FormVersionVO implements Serializable {

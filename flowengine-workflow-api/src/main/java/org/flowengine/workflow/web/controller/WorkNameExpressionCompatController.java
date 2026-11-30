@@ -35,8 +35,6 @@ import org.springframework.web.bind.annotation.*;
  * 业务逻辑（事务、UPSERT、同事务内反查校验）全部下沉到
  * {@link WorkNameExpressionApplicationService}，本类只负责 HTTP 路由 + VO ↔ Command 转换。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("wfWorkNameExpressionCompatController")

@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 对外公开门户只读服务实现（契约 06 卷 §6.6）。20261117-chenweihua：只注入 Repository 端口；
+ * 对外公开门户只读服务实现（契约 06 卷 §6.6）。：只注入 Repository 端口；
  * 公告过滤照 demo publicNotices（published + resultOnly/type/types/keyword/category），publishAt 倒序 + limit；
  * registerDeadline 结果类置 null、有标段取标段口径；daysLeft 向上取整 ≥0。
  */

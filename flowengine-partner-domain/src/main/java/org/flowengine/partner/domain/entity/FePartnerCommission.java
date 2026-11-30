@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 佣金快照（契约 05 卷 §5.1 桥接 commission / 附录 A.45，真源 demo/business.ts Commission）。
- * 20261116-chenweihua：owner 档；rate 存 0–1（契约比率铁律）。
+ * owner 档；rate 存 0–1（契约比率铁律）。
  */
 @Data
 @Accessors(chain = true)

@@ -1,4 +1,4 @@
--- 20261128-chenweihua: 定时任务运维权限（pm:job:manage）
+-- 定时任务运维权限（pm:job:manage）
 -- 背景：PmAdminController 提供「运行记录查询 / 人工重跑」，属运维动作，只授予超级管理员角色。
 -- 幂等：按 perms 存在性判重，重放安全；不写 BEGIN/COMMIT（Flyway 自动包事务）。
 INSERT INTO sys_menu (menu_id, menu_name, parent_id, path, component, menu_type, sort, perms, status, del_flag,

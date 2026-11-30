@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 门户课程目录应用服务（契约 05 卷 §5.6 专项族 portal，只读 catalog）。
- * 20261116-chenweihua：只注入 Repository 端口；课程目录无派生字段，直接分页返回。
+ * 只注入 Repository 端口；课程目录无派生字段，直接分页返回。
  */
 @Service("partnerPortalCourseService")
 @RequiredArgsConstructor

@@ -17,13 +17,11 @@ import java.util.concurrent.TimeUnit;
 /**
  * OA模块缓存服务实现（Infrastructure Domain Service）
  * <p>
- * 20260706-陈伟华-阶段 3.3 完整实现：原 stub 实现只委托给被删除的 {@code config.OaCacheService}，
+ * 阶段 3.3 完整实现：原 stub 实现只委托给被删除的 {@code config.OaCacheService}，
  * 本类把真实缓存逻辑全部合并进这里，删除原 config 包下的重复 @Component 实现，
  * 解决双重 bean 冲突。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

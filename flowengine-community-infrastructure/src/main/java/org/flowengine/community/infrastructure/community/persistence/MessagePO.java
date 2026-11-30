@@ -9,8 +9,6 @@ import java.io.Serial;
 /**
  * 消息 PO - 对应表 fe_community_message
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

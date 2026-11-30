@@ -7,7 +7,6 @@ import lombok.Data;
 /**
  * 业务配置创建DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "业务配置创建DTO")

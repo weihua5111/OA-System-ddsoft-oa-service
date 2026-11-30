@@ -1,4 +1,4 @@
--- 20261115-chenweihua：P2-08 标签字典表（独立标签主数据）。
+-- P2-08 标签字典表（独立标签主数据）。
 -- 文件与标签的关联沿用 fe_file_manager.tags 逗号串（既有口径）；本表提供标签字典与颜色，
 -- 供标签云/筛选/标签驱动策略（如 DLP「敏感」标签自动禁外链）使用。
 CREATE TABLE IF NOT EXISTS fe_file_tag (

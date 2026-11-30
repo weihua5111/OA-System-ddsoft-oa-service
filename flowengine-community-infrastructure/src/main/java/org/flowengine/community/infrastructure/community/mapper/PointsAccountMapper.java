@@ -23,6 +23,6 @@ public interface PointsAccountMapper extends BaseMapper<PointsAccountPO> {
     /** 管理员手工调整（正加负减） */
     int adminAdjust(@Param("userId") Long userId, @Param("delta") int delta);
 
-    /** 扣减可用与总积分（问答悬赏转移扣回）：允许扣成负数，无余额充足守卫 20261126-chenweihua */
+    /** 扣减可用与总积分（问答悬赏转移扣回）：允许扣成负数，无余额充足守卫  */
     int debitAvailable(@Param("userId") Long userId, @Param("amount") int amount);
 }

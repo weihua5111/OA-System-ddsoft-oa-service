@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
  * - 增加握手鉴权拦截器 {@link CollabTaskWsAuthInterceptor}，未登录拒绝建立连接；
  * - allowedOriginPatterns 由通配 "*" 收紧为可配置白名单，默认仅放行本地开发来源。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Configuration
 @EnableWebSocket

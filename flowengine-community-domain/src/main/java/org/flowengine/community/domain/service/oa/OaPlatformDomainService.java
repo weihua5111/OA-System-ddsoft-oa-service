@@ -8,8 +8,6 @@ import java.util.Map;
 /**
  * 平台管理服务接口（Domain Service）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaPlatformDomainService {
 

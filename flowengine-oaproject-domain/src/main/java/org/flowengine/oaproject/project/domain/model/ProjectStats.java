@@ -7,8 +7,6 @@ import lombok.NoArgsConstructor;
 /**
  * 项目统计领域模型
  * 
- * @author 陈伟华
- * @since 2026-03-30
  */
 @Data
 @NoArgsConstructor

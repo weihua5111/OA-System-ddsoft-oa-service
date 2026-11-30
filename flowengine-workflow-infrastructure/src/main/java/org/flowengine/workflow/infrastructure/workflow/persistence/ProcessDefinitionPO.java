@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 流程定义持久化对象
  *
- * <p>20260724-扩展（ADR-0010 流程定义版本化快照）：
+ * <p> 流程定义版本化快照）：
  * <ul>
  *   <li>新增 model_id / model_key / deployment_id 关联字段</li>
  *   <li>新增 9 个 JSON 快照列（bpmn_xml_snapshot / step_settings_snapshot 等）</li>
@@ -18,8 +18,6 @@ import java.time.LocalDateTime;
  *   <li>原 definitionId 字段保留（指向 Flowable act_re_procdef.id_）</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-07-24
  */
 @Data
 @TableName("fe_wf_process_definition")

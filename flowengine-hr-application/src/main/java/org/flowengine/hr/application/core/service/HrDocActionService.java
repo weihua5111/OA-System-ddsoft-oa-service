@@ -2,7 +2,7 @@ package org.flowengine.hr.application.core.service;
 
 /**
  * 单据状态标记服务（B0「直接生效」路径的审批手动标记，需求 §6.1 / §9 审批预留）。
- * 20261117-chenweihua：状态机与前端 demo/logic.ts docTransition 完全同口径
+ * 状态机与前端 demo/logic.ts docTransition 完全同口径
  * （draft→submit→pending→approve/reject→approved/rejected；approved→effect 走各生效服务；
  * cancel/resubmit 照 TRANSITIONS 表）。approve/reject 的权限点 hr:core:approve 由 Controller
  * 写入口复核（R31），本服务只做状态机与数据规则。不接 Flowable，process_instance_id 恒空。

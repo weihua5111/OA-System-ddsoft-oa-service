@@ -5,7 +5,7 @@ import org.flowengine.avue.domain.model.entity.AvueFieldRef;
 import java.util.List;
 
 /**
- * 20261003-chenweihua：列数据引用仓储
+ * 列数据引用仓储
  */
 public interface AvueFieldRefRepository {
 

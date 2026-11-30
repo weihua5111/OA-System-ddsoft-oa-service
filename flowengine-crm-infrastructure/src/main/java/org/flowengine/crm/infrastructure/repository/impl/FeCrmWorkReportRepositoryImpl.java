@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 /**
  * CRM 工作报告仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
+ * 显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
  * 因为 @TableLogic 会让「查已删除数据」这类运维查询无处安放，而删报告后确实需要查。
  */
 @RequiredArgsConstructor
@@ -122,7 +122,7 @@ public class FeCrmWorkReportRepositoryImpl implements FeCrmWorkReportRepository 
 
     /**
      * 组装查询条件。
-     * 20261026-chenweihua：所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
+     * 所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
      * ownerId 与 submitterId 落在同一列上，两者同时传时以 ownerId 为准（通用查询外壳优先）。
      */
     private LambdaQueryWrapper<FeCrmWorkReportPO> buildWrapper(WorkReportQuery query) {
@@ -139,7 +139,7 @@ public class FeCrmWorkReportRepositoryImpl implements FeCrmWorkReportRepository 
         } else if (query.getSubmitterId() != null) {
             wrapper.eq(FeCrmWorkReportPO::getSubmitterId, query.getSubmitterId());
         }
-        // 20261031-chenweihua（BP-13）：报告统计三个页签各自的过滤条件
+        // 报告统计三个页签各自的过滤条件
         //   · recipient_id = 我 → 「提交给我的」
         //   · submitter_id != 我 → 「我下属的」（自己不算自己的下属）
         wrapper.eq(query.getRecipientId() != null, FeCrmWorkReportPO::getRecipientId, query.getRecipientId())

@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  * 对应数据库表 studio_component。画布上的主组件节点通过 mainNodeId 关联到此表，
  * 实例节点只存 componentId + 覆盖差异（overrides），渲染时惰性展开，不存副本。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

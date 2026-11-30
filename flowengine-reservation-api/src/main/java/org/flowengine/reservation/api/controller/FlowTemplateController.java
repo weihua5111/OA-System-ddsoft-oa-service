@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 流程模板接口。
- * 20261007-chenweihua：路径挂 /reservation/flow-template/**，权限码
+ * 路径挂 /reservation/flow-template/**，权限码
  * reservation:config:flow:{list|add|edit|remove}。
  * 模板与步骤作为一次保存提交（POST body 里 template + steps 同体），
  * 由 FlowTemplateApplicationService 在单事务内全量替换步骤。

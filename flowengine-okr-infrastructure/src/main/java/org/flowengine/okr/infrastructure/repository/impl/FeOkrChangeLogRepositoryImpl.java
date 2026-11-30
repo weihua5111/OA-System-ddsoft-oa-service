@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 变更留痕仓储实现。
- * 20261010-chenweihua：只增不改 —— 本类<b>不实现</b>任何 update/delete，
+ * 只增不改 —— 本类<b>不实现</b>任何 update/delete，
  * 留痕一旦可改就失去证据意义。
  */
 @RequiredArgsConstructor

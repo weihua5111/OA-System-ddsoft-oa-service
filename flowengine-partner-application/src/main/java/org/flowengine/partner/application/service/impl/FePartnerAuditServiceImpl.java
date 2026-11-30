@@ -40,7 +40,7 @@ import java.util.List;
 /**
  * 专项合规审计族应用服务实现（契约 05 卷 §5.7 / 附录 A.100.16，真源 demo/audit.ts）。
  *
- * <p>20261116-chenweihua：只注入 Repository 端口（00 卷分层铁律）。三资源一个族服务（商机族先例）。
+ * <p>：只注入 Repository 端口（00 卷分层铁律）。三资源一个族服务（商机族先例）。
  * 业务规则逐条复刻 demo：计划状态机（planned→in_progress→completed，planned/in_progress 可 cancelled）、
  * 发现项四态闭环（open→rectifying→verified→closed，验证未通过退回 open 清空 rectifyNote）、
  * 整改期限按严重度（RECTIFY_DAYS major30/minor60/observation90）、验证人≠整改责任人（不相容职务分离）、

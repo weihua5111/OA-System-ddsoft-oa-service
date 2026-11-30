@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 配件 / 耗材应用服务。
- * 20261007-chenweihua：维修结果录入时选配件计费。
+ * 维修结果录入时选配件计费。
  *
  * <p><b>库存为什么用 -1 哨兵而不是加一个布尔列</b>：加 is_stock_managed 会让
  * 「是否管库存」有两个来源（布尔列与 stock 取值），配成 false 但 stock 有值时，

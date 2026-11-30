@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 服务工单仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：契约 list 无筛选参数，selectPage 不带 query；
+ * 契约 list 无筛选参数，selectPage 不带 query；
  * 无归属列，不做 owner 收敛（服务流转跨部门，§5.13）。
  * selectAlive 仅供知识库引用次数聚合，不用于 list 端点。
  */

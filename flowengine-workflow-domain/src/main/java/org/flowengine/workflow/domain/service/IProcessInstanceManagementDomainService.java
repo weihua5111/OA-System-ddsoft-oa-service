@@ -7,8 +7,6 @@ import java.util.Map;
  * 流程实例管理领域服务接口
  * 定义流程实例生命周期管理的核心业务操作
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface IProcessInstanceManagementDomainService {
 

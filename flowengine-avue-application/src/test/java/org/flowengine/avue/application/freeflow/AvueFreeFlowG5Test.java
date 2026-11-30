@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * G5 自由流增强（撤回 / 催办 / 超时）服务层单测。
- * 20261003-chenweihua：按 TDD 红→绿交付——先钉死服务层行为契约再实现；
+ * 按 TDD 红→绿交付——先钉死服务层行为契约再实现；
  * 仓储层并发正确性（CAS）已在 FreeFlowRepositoryImpl 用参数化 SQL 保证，
  * 本测试只 Mock 仓储、聚焦服务编排与权限/状态校验，不连真实库。
  * <p>

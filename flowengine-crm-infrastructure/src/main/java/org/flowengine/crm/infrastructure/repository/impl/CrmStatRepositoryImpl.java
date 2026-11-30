@@ -95,7 +95,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * 20261026-chenweihua
  * CRM 统计聚合仓储实现。
  *
  * <p><b>依赖</b>：领域层的聚合端口与聚合结果对象；基础设施层各业务表的持久化接口。
@@ -190,7 +189,7 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
 
     /**
      * 订单事实行的行数上限。
-     * 20261031-chenweihua：成交率与销售成本都要逐单判断，取数时把订单整行拉回来在应用层算；
+     * 成交率与销售成本都要逐单判断，取数时把订单整行拉回来在应用层算；
      * 一家公司超过 5000 笔订单时后面的判断已无参考价值，取 500 也不够 ——
      * 这里给 5000，超出部分按订单日期升序被截掉（截掉的是尾部老单）。
      */
@@ -227,7 +226,7 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
 
     /**
      * 跟进的「到访」类型。
-     * 20261031-chenweihua：跟进类型没有枚举（类型会随业务增长变多，硬编码成枚举就得跟着改代码），
+     * 跟进类型没有枚举（类型会随业务增长变多，硬编码成枚举就得跟着改代码），
      * 这里只把排行榜要用到的「到访」拎成一个常量，避免它在 SQL 片段里裸奔。
      */
     private static final String FOLLOWUP_TYPE_VISIT = "visit";
@@ -594,7 +593,7 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
     /**
      * 取入职基准日期。
      *
-     * <p>20261031-chenweihua（BP-05a-2）：提成规则的时间档（第1年内 / 第2年内 /
+     * <p>：提成规则的时间档（第1年内 / 第2年内 /
      * 第3年内及以上）按入职年限算，而入职日期在实际数据里<b>整列都是空的</b> ——
      * 员工档案里的 {@code entry_date} 没人填，严格只用它的话，
      * 「时间规则」这一整条规则永远算不出结果，等于白实现。
@@ -1229,7 +1228,7 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
     /**
      * 按月聚合的取数参数。
      *
-     * <p>20261031-chenweihua：BP-13 的三个聚合端点（客户成交率分析 / 业务综合统计 /
+     * <p>：BP-13 的三个聚合端点（客户成交率分析 / 业务综合统计 /
      * 业务增长统计）全是「按月 + 按指标」，指标之间只差「取哪张表的哪一列」，
      * 所以把差异收进这个记录里，取数层只留一个通用入口。
      *
@@ -1259,7 +1258,7 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
                                                            Consumer<QueryWrapper<T>> extraFilters) {
         QueryWrapper<T> wrapper = new QueryWrapper<>();
         String monthExpr = "TO_CHAR(" + query.dateColumn() + ", 'YYYY-MM')";
-        // 20261031-chenweihua：选列必须一次给全。
+        // 选列必须一次给全。
         // MyBatis-Plus 的 select() 是「覆盖」语义（sqlSelect.setStringValue(String.join(",", columns))），
         // 不是「追加」—— 连续调三次只有最后一次生效，之前两次的列被整段丢掉。
         // 丢掉 stat_month 之后，下面 ORDER BY stat_month 用的别名就不存在了，
@@ -1308,7 +1307,7 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
 
     /**
      * 客户分析维度 → 分组列。
-     * 20261026-chenweihua：维度由前端传参，分组列必须从白名单里取 ——
+     * 维度由前端传参，分组列必须从白名单里取 ——
      * 把参数直接拼进 GROUP BY 等于对外开了一个拼接 SQL 的口子。
      * 维度取值由领域层的枚举封闭（{@link CrmCustomerDimensionEnum}），
      * 这里只负责把它翻译成列名，翻译不出来就回落到默认维度。
@@ -1374,7 +1373,7 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
 
     /**
      * 把一行聚合结果并进「成员 → 业务数量」的表里。
-     * 20261031-chenweihua：四个数量分四次查询取回，在应用层之前先按人合并，
+     * 四个数量分四次查询取回，在应用层之前先按人合并，
      * 免得应用层要做四轮拼表。
      *
      * @return 该成员的行；这一行没有归属人时返回 null（没有归属人的记录不进个人排名）

@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * IM未读消息计数实体类
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  * 将 FlowLedgerConfigPO 转换为领域模型 FlowLedgerConfig，
  * 通过 FlowLedgerConfigMapper 操作 fe_wf_ledger_config 表。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -31,7 +29,7 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
     }
 
     /**
-     * 按 configId 查询（20261014-A0-2 第 6 批：等价转发 selectByConfigId 的 XML SQL）。
+     * 按 configId 查询（ 第 6 批：等价转发 selectByConfigId 的 XML SQL）。
      */
     @Override
     public FlowLedgerConfig findByConfigId(String configId) {
@@ -39,7 +37,7 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
     }
 
     /**
-     * 按 flowId 查询列表（20261014-A0-2 第 6 批：等价转发 selectByFlowIdList 的 XML SQL）。
+     * 按 flowId 查询列表（ 第 6 批：等价转发 selectByFlowIdList 的 XML SQL）。
      */
     @Override
     public List<FlowLedgerConfig> findByFlowIdList(String flowId) {
@@ -53,7 +51,7 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
     }
 
     /**
-     * 按 URL 查询（20261014-A0-2 第 6 批：等价转发 selectByUrl 的 XML SQL，WHERE 落ledger_url 列）。
+     * 按 URL 查询（ 第 6 批：等价转发 selectByUrl 的 XML SQL，WHERE 落ledger_url 列）。
      */
     @Override
     public FlowLedgerConfig findByUrl(String url) {
@@ -61,7 +59,7 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
     }
 
     /**
-     * 新增（20261014-A0-2 第 6 批：等价转发 insertConfig 的 XML SQL）。
+     * 新增（ 第 6 批：等价转发 insertConfig 的 XML SQL）。
      */
     @Override
     public int insert(FlowLedgerConfig config) {
@@ -69,7 +67,7 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
     }
 
     /**
-     * 按 configId 更新（20261014-A0-2 第 6 批：等价转发 updateConfig 的 XML SQL）。
+     * 按 configId 更新（ 第 6 批：等价转发 updateConfig 的 XML SQL）。
      */
     @Override
     public int update(FlowLedgerConfig config) {
@@ -77,7 +75,7 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
     }
 
     /**
-     * 按 configId 物理删除（20261014-A0-2 第 6 批：等价转发 deleteByConfigId 的 DELETE SQL）。
+     * 按 configId 物理删除（ 第 6 批：等价转发 deleteByConfigId 的 DELETE SQL）。
      */
     @Override
     public int deleteByConfigId(String configId) {

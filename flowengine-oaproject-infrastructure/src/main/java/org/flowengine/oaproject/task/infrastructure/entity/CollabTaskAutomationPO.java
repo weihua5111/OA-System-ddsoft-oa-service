@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 自动化规则（P2-12）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName(value = "collab_task_automation", autoResultMap = true)

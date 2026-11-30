@@ -8,7 +8,6 @@ import org.flowengine.admin.domain.model.community.entity.MicroblogForwardEntity
 /**
  * 微博转发Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface MicroblogForwardMapper extends BaseMapper<MicroblogForwardEntity> {

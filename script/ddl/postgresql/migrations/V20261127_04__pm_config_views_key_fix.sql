@@ -1,4 +1,4 @@
--- 20261127-chenweihua: 种子配置 views.default 键名修正为 defaultView。
+-- 种子配置 views.default 键名修正为 defaultView。
 -- 为什么：PmConfigModel.Views 字段是 defaultView，Jackson 严格模式拒收未知字段 default，
 -- 会导致项目配置解析整体失败。仅替换 views 对象内的键名，幂等。
 BEGIN;

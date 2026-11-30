@@ -5,7 +5,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.indicator.infrastructure.persistence.IndLineageEdgePO;
 
 /**
- * 20261115-chenweihua
  * 血缘边 Mapper。纯 CRUD，零 XML、零裸 SQL（规范 §5.7）。
  */
 @Mapper

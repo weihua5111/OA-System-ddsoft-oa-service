@@ -8,7 +8,6 @@ import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesAgendaEn
 /**
  * 会议纪要议程Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface OaMeetingMinutesAgendaMapper extends BaseMapper<OaMeetingMinutesAgendaEntity> {

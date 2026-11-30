@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 干系人接口（20261127-chenweihua，契约 05 §5）
+ * 干系人接口（，契约 05 §5）
  */
 @Slf4j
 @RequiredArgsConstructor

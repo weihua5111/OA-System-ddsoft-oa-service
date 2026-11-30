@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 导出记录持久化对象（fe_crm_export_record）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在基础设施侧，领域实体保持纯 JavaBean。
@@ -38,7 +37,7 @@ public class FeCrmExportRecordPO {
 
     /**
      * 生成进度 0-100（processing 期间递增，success 为 100）。
-     * 20261026-chenweihua：列由迁移 V20261026_08 追加。
+     * 列由迁移 V20261026_08 追加。
      */
     private Integer progress;
 

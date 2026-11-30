@@ -10,7 +10,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * 20261013-chenweihua: 动态表 DDL 唯一执行出口（方案 §11.3 / 清单 B6 F6.4）
+ * 动态表 DDL 唯一执行出口（方案 §11.3 / 清单 B6 F6.4）
  *
  * <p><b>为什么要有这个类</b>：改造前 DDL 有多个生成 + 执行点
  * （FormTableManagerService / FormSubTableManagerService 各写各的 SQL），
@@ -30,7 +30,6 @@ import java.sql.Statement;
  * 把「被观测手段的开销」计进「被观测对象」，会让 DDL 耗时指标随审计表增长而漂移，
  * 到某个量级后运维会误判成「建表变慢了」而去查错误的方向。</p>
  *
- * @author chenweihua
  */
 @Component
 public class JdbcTemplateDdlExecutor {
@@ -73,7 +72,7 @@ public class JdbcTemplateDdlExecutor {
     /**
      * 执行一条 DDL 并写审计日志（带完整归属信息）。
      *
-     * <p>20261014-chenweihua（F6.4 收尾）：原三参重载的审计行
+     * <p> 收尾）：原三参重载的审计行
      * {@code form_key}/{@code form_version} 恒为 {@code null}、{@code executed_by} 恒为 {@code "system"}。
      * 子表路径（{@code FormSubTableManagerService}）原本<b>自己写审计</b>（带 formKey/version/execBy），
      * 若直接改成走本执行器会出现一条 DDL 两条审计；故补此重载，

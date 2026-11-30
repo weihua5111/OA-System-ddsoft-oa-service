@@ -13,8 +13,7 @@ import java.util.Map;
 /**
  * IM表情处理服务（遗留 STOMP 推送）
  * <p>
- * 20260912：仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
- * @author 陈伟华
+ * 仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
  * @deprecated 表情反应应走 {@code ImRealtimePushService}
  */
 @Deprecated

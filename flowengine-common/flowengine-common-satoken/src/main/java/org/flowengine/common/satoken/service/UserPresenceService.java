@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 
 /**
- * 用户级统一空闲时钟（20261022-chenweihua）
+ * 用户级统一空闲时钟（
  *
  * <p>背景：Sa-Token 的 {@code active-timeout}（空闲冻结）按 <b>token</b> 各自计时，而
  * 桌面端、webview、浏览器各自持有不同 token（is-share=false，每次登录/续期新建一张）。

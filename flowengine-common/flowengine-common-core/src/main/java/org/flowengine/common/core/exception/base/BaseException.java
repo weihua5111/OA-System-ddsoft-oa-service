@@ -12,7 +12,6 @@ import java.io.Serial;
 /**
  * 基础异常
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

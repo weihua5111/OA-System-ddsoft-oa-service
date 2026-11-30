@@ -18,7 +18,6 @@ import java.util.List;
 /**
  * 市场订单应用服务实现
  *
- * @author 陈伟华
  */
 @Service
 public class MarketOrderAppServiceImpl implements MarketOrderAppService {

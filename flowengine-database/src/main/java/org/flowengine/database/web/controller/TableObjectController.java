@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 表对象（表结构）管理控制器。
+ * 表对象（表结构）管理控制器。
  *
  * <p><b>存在的理由</b>：前端 {@code TableDesigner.vue} 保存时调的是
  * {@code /database/object/table/create}，此前<b>后端完全没有这个端点</b> ——
@@ -42,7 +42,6 @@ import java.util.Map;
  * <p>删表 / 删列 / truncate 三类不可逆操作必须显式传 {@code confirm=true}。
  * 前端弹窗可以被绕过（改代码、换客户端、发 curl），所以不能只靠前端。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Validated

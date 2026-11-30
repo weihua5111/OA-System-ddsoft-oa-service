@@ -6,9 +6,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20260330-文件管理-收藏请求 DTO
+ * 收藏请求 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "收藏请求")
 public record FeFileFavoriteDTO(

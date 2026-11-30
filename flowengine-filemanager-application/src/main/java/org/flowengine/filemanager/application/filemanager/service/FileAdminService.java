@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua：P2-12 管理控制台 + P2-10 异常行为告警。
+ * 12 管理控制台 + P2-10 异常行为告警。
  * 总览/容量排行为只读聚合；异常告警基于 fe_file_record 检测短时批量删除/下载。
  */
 @Slf4j

@@ -15,7 +15,6 @@ import java.util.Map;
 /**
  * 通知渠道开关配置仓储实现（PostgreSQL / MyBatis → system_user_config）
  *
- * @author chenweihua
  */
 @Slf4j
 @Repository

@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 周期应用服务测试。
- * 20261010-chenweihua：用内存替身仓储（不连库），只验服务层的业务规则。
+ * 用内存替身仓储（不连库），只验服务层的业务规则。
  * 重点覆盖四个容易写错、且出错后后果严重的规则：
  * ① 周次推算的边界（跨年、单日周期、非整数周）；
  * ② 当前周期全局唯一（设 A 为当前必须自动把 B 置否）；
@@ -310,7 +310,7 @@ class CycleApplicationServiceTest {
     /**
      * 从库里当前值拼一份「表单」实体。
      *
-     * <p>20261106-chenweihua：不能直接拿仓储里的实例改完再传回去——本测试的替身仓储返回的是
+     * <p>：不能直接拿仓储里的实例改完再传回去——本测试的替身仓储返回的是
      * <b>同一个对象</b>，改它就等于改了「改动前」的那份，留痕器取到的 before 快照已经是新值，
      * diff 永远为空，留痕测试会假绿。真实仓储每次 select 都新建对象，所以必须按真实契约传副本。
      */
@@ -330,7 +330,7 @@ class CycleApplicationServiceTest {
 
     /**
      * 内存替身仓储。
-     * 20261010-chenweihua：本测试只验业务规则，不验 SQL；用替身而非 Mockito mock
+     * 本测试只验业务规则，不验 SQL；用替身而非 Mockito mock
      * 是为了让「设当前周期后旧的那条真的被改了」这类状态变化可断言。
      */
     private static class StubCycleRepository implements FeOkrCycleRepository {

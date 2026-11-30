@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * Synchronization device Mapper
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 @Mapper
 public interface ImSyncDeviceMapper extends BaseMapper<ImSyncDevicePO> {

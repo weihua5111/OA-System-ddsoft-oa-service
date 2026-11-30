@@ -9,8 +9,6 @@ import java.io.Serializable;
  * 前端任务项VO
  * 与前端 home.ts TaskItem 接口对齐
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TaskItemVO implements Serializable {

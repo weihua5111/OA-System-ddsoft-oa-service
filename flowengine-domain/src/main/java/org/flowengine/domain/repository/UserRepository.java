@@ -8,7 +8,6 @@ import java.util.Optional;
 /**
  * 用户仓储接口
  *
- * @author 陈伟华
  */
 public interface UserRepository {
 

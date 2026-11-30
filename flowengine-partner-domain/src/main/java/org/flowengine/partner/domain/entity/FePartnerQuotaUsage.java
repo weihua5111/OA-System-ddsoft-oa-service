@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 配额占用/释放流水（契约 04 卷专项 X2，真源 demo/quota.ts QuotaUsage）。
- * 20261116-chenweihua：随配额公司档；同 quotaId+orderNo 的 occupy 流水部分唯一（幂等闸）。
+ * 随配额公司档；同 quotaId+orderNo 的 occupy 流水部分唯一（幂等闸）。
  */
 @Data
 @Accessors(chain = true)

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-文件复制规则 Controller
+ * Controller
  * 用于管理文件复制规则（定义旧版本文件的处理方式）
  */
 @Slf4j
@@ -26,7 +26,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-获取规则列表
      * GET /fe/file/copy-rule/list
      */
     @GetMapping("/list")
@@ -42,7 +41,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-获取规则详情
      * GET /fe/file/copy-rule/get
      */
     @GetMapping("/get")
@@ -60,7 +58,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-获取当前生效的规则
      * GET /fe/file/copy-rule/effective
      */
     @GetMapping("/effective")
@@ -74,7 +71,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-获取所有启用的规则
      * GET /fe/file/copy-rule/active
      */
     @GetMapping("/active")
@@ -88,7 +84,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-获取指定类型的规则
      * GET /fe/file/copy-rule/type
      */
     @GetMapping("/type")
@@ -102,7 +97,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-保存规则（新增或更新）
      * POST /fe/file/copy-rule/save
      */
     @PostMapping("/save")
@@ -136,7 +130,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-删除规则
      * POST /fe/file/copy-rule/delete
      */
     @PostMapping("/delete")
@@ -160,7 +153,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-启用/禁用规则
      * POST /fe/file/copy-rule/toggle-status
      */
     @PostMapping("/toggle-status")
@@ -184,7 +176,6 @@ public class FeFileCopyRuleController {
     }
 
     /**
-     * 20260603-应用规则（获取规则信息用于处理旧版本文件）
      * GET /fe/file/copy-rule/apply
      */
     @GetMapping("/apply")

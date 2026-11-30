@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 服务详情 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaServiceDetailMapper extends BaseMapper<OaServiceDetailPO> {

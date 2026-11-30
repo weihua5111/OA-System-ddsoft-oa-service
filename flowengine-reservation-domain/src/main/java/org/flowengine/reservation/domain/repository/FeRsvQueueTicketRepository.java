@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 排队叫号票仓储。
- * 20261007-chenweihua：叫号是现场高并发场景（一个大厅几十个窗口同时叫），
+ * 叫号是现场高并发场景（一个大厅几十个窗口同时叫），
  * 状态推进同样走条件更新：{@code status} 从 waiting 到 calling、从 calling 到 done/passed，
  * 影响行数 0 说明这张票刚被别的窗口处理了，必须返回明确提示而不是重复叫号。
  */
@@ -67,7 +67,7 @@ public interface FeRsvQueueTicketRepository {
 
     /**
      * 统计某队列在指定时刻之后已发出的票数（票号序号用）。
-     * 20261007-chenweihua：票号形如 {@code A1007003}（队列字母 + MMdd + 3 位序号），
+     * 票号形如 {@code A1007003}（队列字母 + MMdd + 3 位序号），
      * 序号必须来自「当天该队列已发多少张」这个计数。原实现用
      * {@code listQueue(...).size() + 1}，而 {@code listQueue} 有 200 条上限——
      * 当天第 201 张票开始序号回落，票号与已有票重复，而 {@code ticket_no} 上有唯一索引，
@@ -81,7 +81,7 @@ public interface FeRsvQueueTicketRepository {
 
     /**
      * 对某队列的取号序号加互斥锁（须在事务内调用，锁随事务结束释放）。
-     * 20261007-chenweihua：{@link #countSince} 与后续 {@code insert} 之间存在竞态，
+     * {@link #countSince} 与后续 {@code insert} 之间存在竞态，
      * 并发取号会算出同一序号而 {@code ticket_no} 上有唯一索引。
      * 调用方须在「算序号 + 插入」之前获取本锁。
      *

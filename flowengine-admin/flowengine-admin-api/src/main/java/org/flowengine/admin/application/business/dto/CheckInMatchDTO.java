@@ -10,7 +10,6 @@ import java.io.Serializable;
  * 考勤匹配配置DTO（月报相关）
  * 对应前端: checkInMatch
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

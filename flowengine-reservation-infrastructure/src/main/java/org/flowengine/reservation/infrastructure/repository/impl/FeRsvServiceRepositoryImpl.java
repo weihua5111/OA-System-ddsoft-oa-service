@@ -18,7 +18,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvServicePO;
 
 /**
  * 服务定义仓储实现。
- * 20261007-chenweihua：与门户配置同一套约定——显式 del_flag 条件、显式逻辑删除，
+ * 与门户配置同一套约定——显式 del_flag 条件、显式逻辑删除，
  * 不依赖 @TableLogic 自动拦截（本项目手工创建 SqlSessionFactory，全局逻辑删除配置未必生效）。
  *
  * <p>类放在 domain.repository.impl 包而非 infrastructure 包下，与门户配置保持一致：
@@ -163,7 +163,7 @@ public class FeRsvServiceRepositoryImpl implements FeRsvServiceRepository {
         // jsonb 列由实体上的 JsonbTypeHandler 处理，此处走 MP 自动 insert
         FeRsvServicePO _po = FeRsvServiceConverter.toPO(service);
         int rows = mapper.insert(_po);
-        // 20261009-audit：主键必须回填。ASSIGN_ID 生成在 PO 上，而 toPO 造的是新对象，
+        // 主键必须回填。ASSIGN_ID 生成在 PO 上，而 toPO 造的是新对象，
         // 不回填则调用方拿到的实体 id 恒为 null——新建服务返回的 id 是空，
         // 且 category_path 依赖 id 拼接，这里不回填路径就永远算不出来。
         service.setId(_po.getId());

@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 考试记录仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：治理视图跨伙伴（无归属列）；selectByPartnerAndCourse 供 attempt 累加与已通过判定；
+ * 治理视图跨伙伴（无归属列）；selectByPartnerAndCourse 供 attempt 累加与已通过判定；
  * selectAlive 供指标统计。
  */
 @RequiredArgsConstructor

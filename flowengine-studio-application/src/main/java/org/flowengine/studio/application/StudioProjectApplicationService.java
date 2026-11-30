@@ -28,7 +28,6 @@ import java.util.Map;
  * <p>
  * 编排领域对象与仓储，提供项目级 CRUD 能力。
  *
- * @author chenweihua
  */
 @RequiredArgsConstructor
 @Slf4j
@@ -36,27 +35,27 @@ import java.util.Map;
 public class StudioProjectApplicationService {
 
     private final StudioProjectRepository studioProjectRepository;
-    /** 20260916-chenweihua: 新建项目时自动创建首个页面，避免出现"有项目但无页面"的空壳状态 */
+    /** 新建项目时自动创建首个页面，避免出现"有项目但无页面"的空壳状态 */
     private final StudioPageApplicationService studioPageApplicationService;
-    /** 20260918-chenweihua: 建项同时建默认画布，页面挂 canvas_id（文档 17 N1） */
+    /** 建项同时建默认画布，页面挂 canvas_id（文档 17 N1） */
     private final StudioCanvasApplicationService studioCanvasApplicationService;
-    /** 20260918-chenweihua: 删项目级联删文件夹（文档 17 C9） */
+    /** 删项目级联删文件夹（文档 17 C9） */
     private final StudioFolderApplicationService studioFolderApplicationService;
-    /** 20261001-audit（G4-4）：项目及子资源归属校验统一入口 */
+    /** 项目及子资源归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
-    /** 20261001-audit（G4-3）：删项目级联补全 6 个子表，避免孤儿数据 */
+    /** 删项目级联补全 6 个子表，避免孤儿数据 */
     private final StudioVersionApplicationService studioVersionApplicationService;
     private final StudioCommentApplicationService studioCommentApplicationService;
     private final StudioAssetApplicationService studioAssetApplicationService;
     private final StudioComponentApplicationService studioComponentApplicationService;
     private final StudioComponentSetApplicationService studioComponentSetApplicationService;
     private final StudioTokenCollectionApplicationService studioTokenCollectionApplicationService;
-    /** 20261002-chenweihua: 协作数据（op / 快照 / 成员 / 分享）由协作服务自己持有，清理由它做 */
+    /** 协作数据（op / 快照 / 成员 / 分享）由协作服务自己持有，清理由它做 */
     private final StudioCollabApplicationService studioCollabApplicationService;
-    /** 20261002-chenweihua: 视口与项目级偏好原先不在级联范围，删项目会留孤儿 */
+    /** 视口与项目级偏好原先不在级联范围，删项目会留孤儿 */
     private final StudioViewSessionRepository studioViewSessionRepository;
     private final StudioProjectPreferenceRepository studioProjectPreferenceRepository;
-    /** 20261028-chenweihua: 预览保鲜指纹的三表聚合查询（浏览器端缓存的协商依据） */
+    /** 预览保鲜指纹的三表聚合查询（浏览器端缓存的协商依据） */
     private final StudioPreviewFingerprintRepository studioPreviewFingerprintRepository;
 
     /** 新建项目时的默认画布尺寸，对齐 1440×900 的常见桌面稿纸比例 */
@@ -84,7 +83,7 @@ public class StudioProjectApplicationService {
     public IPage<StudioProject> selectPage(Integer pageNum, Integer pageSize,
                                            String projectName, String projectType, String starred) {
         Page<StudioProject> page = new Page<>(pageNum, pageSize);
-        // 20261001-audit（G4-4）：非管理员只返回本人项目；管理员传 null 不过滤
+        // 非管理员只返回本人项目；管理员传 null 不过滤
         Long userId = LoginHelper.isAdmin() ? null : LoginHelper.getUserId();
         IPage<StudioProject> result = studioProjectRepository.selectPage(page, projectName, projectType, starred, userId);
         fillPageCount(result.getRecords());
@@ -94,7 +93,7 @@ public class StudioProjectApplicationService {
     /**
      * 回填列表行的页数。
      *
-     * 20261002-chenweihua：列表页卡片要显示「N 页」。原先由前端对每一行再发一次
+     * 列表页卡片要显示「N 页」。原先由前端对每一行再发一次
      * /project/{id}/pageCount —— 一页 24 张卡就是 25 个请求（后端日志实测：19:44:07 那批
      * 单条 3～44ms，整批累计约 300ms 的 DB 往返）。这里一次 GROUP BY 把本页所有页数带回来，
      * 请求数降到 1。页数只用于展示，不参与任何写路径。
@@ -110,7 +109,7 @@ public class StudioProjectApplicationService {
     }
 
     /**
-     * 预览保鲜指纹（20261028-chenweihua）。
+     * 预览保鲜指纹（。
      * <p>
      * 指纹 = md5(项目 revision | 项目内容长度 | 三表行集指纹)。
      * 三表（页/画布/文件夹）的 revision/update_time 聚合成表指纹后，必须再叠加
@@ -165,7 +164,7 @@ public class StudioProjectApplicationService {
 
     /**
      * 预览冷路径一次拉齐：项目 + 全页 content + 画布 + 文件夹。
-     * 20260923-chenweihua（P2-T29-02）
+     * T29-02）
      */
     public StudioPreviewBundle loadPreviewBundle(Long projectId) {
         StudioProject project = selectById(projectId);
@@ -180,10 +179,10 @@ public class StudioProjectApplicationService {
     /**
      * 新建项目
      * <p>
-     * 20260916-chenweihua: 建项目同时建首个空页面。原因是编辑器打开项目后必须立刻有页面可渲染，
+     * 建项目同时建首个空页面。原因是编辑器打开项目后必须立刻有页面可渲染，
      * 若让前端在打开时再补建，会出现"首次保存前页面不存在"的竞态。
      * <p>
-     * 20260918-chenweihua: 先建默认画布，首页挂 canvasId（文档 17）。
+     * 先建默认画布，首页挂 canvasId（文档 17）。
      *
      * @return 新项目 ID
      */
@@ -229,7 +228,7 @@ public class StudioProjectApplicationService {
     /**
      * 更新项目
      * <p>
-     * 20260916-chenweihua: 走乐观锁。项目元信息可能被两个入口同时改
+     * 走乐观锁。项目元信息可能被两个入口同时改
      * （编辑器内的重命名 / 列表页的收藏），无版本校验会互相覆盖。
      * <p>
      * 与页面保存同理，必须把新 revision 回给调用方：连续两次重命名时，
@@ -239,7 +238,7 @@ public class StudioProjectApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioProject entity) {
-        // 20261013-chenweihua: 这里原作者刻意用 System.out.println，
+        // 这里原作者刻意用 System.out.println，
         //    因为 logback-plus.xml 的 console appender 配了 <level>ERROR</level>，
         //    log.info/debug 在控制台不上屏。
         //    但 System.out 不受日志框架管控：不能按包调级别、不能落文件、
@@ -255,7 +254,7 @@ public class StudioProjectApplicationService {
             log.debug("[StudioSave] 项目保存失败: 项目ID不能为空");
             throw new ServiceException("项目ID不能为空");
         }
-        // 20261001-audit（G4-4）：更新前校验归属，防越权改名 / 改类型
+        // 更新前校验归属，防越权改名 / 改类型
         try {
             studioAccessGuard.assertProjectAccessible(entity.getId());
         } catch (Exception e) {
@@ -287,7 +286,7 @@ public class StudioProjectApplicationService {
     /**
      * 切换收藏状态
      * <p>
-     * 20260916-chenweihua: 收藏不参与乐观锁（见仓储实现注释），
+     * 收藏不参与乐观锁（见仓储实现注释），
      * 否则用户在编辑器里保存内容时点收藏会报"已被其他会话修改"。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -295,7 +294,7 @@ public class StudioProjectApplicationService {
         if (id == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        // 20261001-audit（G4-4）：收藏他人项目同样属于越权写操作
+        // 收藏他人项目同样属于越权写操作
         studioAccessGuard.assertProjectAccessible(id);
         if (!"0".equals(starred) && !"1".equals(starred)) {
             throw new ServiceException("收藏状态取值非法");
@@ -316,7 +315,7 @@ public class StudioProjectApplicationService {
 
     /**
      * 项目内页面的最大修订号（preview-bundle ETag 校验用）。
-     * 20261001-audit：页面保存只递增页面 revision，ETag 组合它后，
+     * 页面保存只递增页面 revision，ETag 组合它后，
      * 只改页面不动项目时 304 缓存也不会命中旧内容。
      */
     public int selectMaxPageRevision(Long projectId) {
@@ -325,7 +324,7 @@ public class StudioProjectApplicationService {
 
     /**
      * 项目内活跃画布的最大修订号（preview-bundle ETag 校验用）。
-     * 20261008-chenweihua：画布保存（含尺寸）只递增画布 revision，ETag 缺此维度时
+     * 画布保存（含尺寸）只递增画布 revision，ETag 缺此维度时
      * 改画布尺寸不会引起 ETag 变化，浏览器 304 会命中旧 bundle，预览拿到旧画布尺寸。
      */
     public int selectMaxCanvasRevision(Long projectId) {
@@ -335,16 +334,16 @@ public class StudioProjectApplicationService {
     /**
      * 批量删除项目
      * <p>
-     * 20260916-chenweihua: 级联逻辑删除项目下的全部页面。
+     * 级联逻辑删除项目下的全部页面。
      * 只删项目不删页面会留下大量孤儿页面数据，且这些页面的 content 快照可能很大，
      * 长期累积会显著膨胀数据库。
      * <p>
-     * 20260918-chenweihua: 同步级联删画布与文件夹（文档 17 C9）。
+     * 同步级联删画布与文件夹（文档 17 C9）。
      * <p>
-     * 20261001-audit（G4-3）：级联补全版本 / 评论 / 素材 / 组件 / 组件集 / 变量集合，
+     * 3）：级联补全版本 / 评论 / 素材 / 组件 / 组件集 / 变量集合，
      * 消除 6 张子表的孤儿数据；（G4-4）删除前逐项目校验归属。
      * <p>
-     * 20261002-chenweihua: 删除顺序改为「先删项目、校验影响行数，再级联子表」。
+     * 删除顺序改为「先删项目、校验影响行数，再级联子表」。
      * 原先先级联再删项目，且不看影响行数 —— 传入一个已被删除（或拼错）的 id 时，
      * 子表照样删一遍、项目更新影响 0 行，接口仍返回成功。前端拿不到失败就没有任何提示，
      * 用户看到卡片还在，只能得出「删不掉」的结论。现在这种情况直接报错，一次都不做。
@@ -374,7 +373,7 @@ public class StudioProjectApplicationService {
             studioComponentApplicationService.deleteByProjectId(id);
             studioComponentSetApplicationService.deleteByProjectId(id);
             studioTokenCollectionApplicationService.deleteByProjectId(id);
-            // 20261002-chenweihua: 补齐最后三处。视口与项目级偏好是纯数据，漏了只是孤儿；
+            // 补齐最后三处。视口与项目级偏好是纯数据，漏了只是孤儿；
             // 协作那四张表更麻烦 —— 它们背后还有服务端内存态，不清会被内存态写回来。
             studioViewSessionRepository.deleteByProjectId(id);
             studioProjectPreferenceRepository.deleteByProjectId(id);

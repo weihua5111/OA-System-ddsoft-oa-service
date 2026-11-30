@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 /**
  * 角色扩展详情DTO
  *
- * @author ChenWeihua
  */
 public record SysRoleExtendDetailDTO(
         Long extendId,

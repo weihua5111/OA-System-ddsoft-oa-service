@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 授信台账仓储端口（契约 03 卷通用资源 credit / 附录 A.35，owner 档）。
- * 20261116-chenweihua：授权新建副作用按 partner_id upsert（部分唯一索引保证一伙伴一行）。
+ * 授权新建副作用按 partner_id upsert（部分唯一索引保证一伙伴一行）。
  */
 public interface FePartnerCreditRepository {
 

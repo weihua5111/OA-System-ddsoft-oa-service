@@ -21,12 +21,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 20260902-新增：WebSocket 会话注册表。
+ * WebSocket 会话注册表。
  * <p>
- * 20260911-修复：去掉「每用户一个 SingleThreadExecutor」，改为共享有界发送池 +
+ * 去掉「每用户一个 SingleThreadExecutor」，改为共享有界发送池 +
  * 按 userId 串行锁，避免连接抖动时线程爆炸。
  * <p>
- * 20260911-修复：同账号多端（多浏览器/多 Tab）并存。原先 {@code Map&lt;userId, Session&gt;}
+ * 同账号多端（多浏览器/多 Tab）并存。原先 {@code Map&lt;userId, Session&gt;}
  * 后登录会覆盖先登录，导致另一端收不到实时消息；改为 per-user 连接集合扇出。
  * <p>
  * P2-16: 将CallerRunsPolicy改为拒绝策略+指标记录，队列满时触发离线兜底

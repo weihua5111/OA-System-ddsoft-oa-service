@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 伙伴准入申请新增/修改入参（契约 01 卷资源 admission，附录 A.4）。
- * 20261115-chenweihua：字段以附录 A 为准；version 修改必带。
+ * 字段以附录 A 为准；version 修改必带。
  * admissionNo 服务端生成不接受入参；reviewBy/reviewTime 由审核动作维护；
  * 修改时 partnerId 不可变更，status 是状态机（通用 update 不碰，流转走 review 动作）。
  */

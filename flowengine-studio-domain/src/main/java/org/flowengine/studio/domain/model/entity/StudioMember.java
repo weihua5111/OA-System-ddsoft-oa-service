@@ -7,7 +7,6 @@ import lombok.Data;
 
 /**
  * 项目成员。权限以这里为准。
- * 20260920-chenweihua
  */
 @Data
 @TableName("studio_member")

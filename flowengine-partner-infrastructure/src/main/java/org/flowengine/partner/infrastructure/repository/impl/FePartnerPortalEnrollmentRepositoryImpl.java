@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 课程报名仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：门户身份裁剪——selectPage 按 partnerId 过滤（非空时）；
+ * 门户身份裁剪——selectPage 按 partnerId 过滤（非空时）；
  * selectAliveByPartner 供培训闸门有效结业统计。
  */
 @RequiredArgsConstructor

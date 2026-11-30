@@ -13,12 +13,10 @@ import java.util.stream.Collectors;
 /**
  * 文档编辑器内容仓储适配器。
  *
- * <p>20261014-A0-2 第 6 批新增：领域模型 {@link InstinfoUeditor} 与持久化模型
+ * <p> 第 6 批新增：领域模型 {@link InstinfoUeditor} 与持久化模型
  * {@link InstinfoUeditorPO} 之间手写逐字段互转，通过 {@link InstinfoUeditorMapper} 落库。
  * 不使用反射/BeanUtils，不吞异常，不加 {@code @Primary}。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

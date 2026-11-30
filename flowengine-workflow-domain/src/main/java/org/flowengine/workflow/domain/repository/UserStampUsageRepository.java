@@ -18,15 +18,13 @@ import java.util.Map;
  * 四个查询方法的出参在 Mapper 侧本就是 {@code List<Map<String, Object>>}（自定义 SQL 的行映射），
  * 不是持久化对象，故端口原样保留 Map 形态，不额外包领域模型。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface UserStampUsageRepository {
 
     /**
      * 记录一次印章使用。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampUsageMapper.insert}（MyBatis-Plus BaseMapper 语义）。
+     * 2 第 6 批：等价转发 {@code UserStampUsageMapper.insert}（MyBatis-Plus BaseMapper 语义）。
      *
      * @param usage 使用记录领域模型（id 允许为 null，由存储端生成）
      * @return 受影响行数
@@ -36,7 +34,7 @@ public interface UserStampUsageRepository {
     /**
      * 分页查询用户的印章使用记录。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampUsageMapper.selectUsageListByUserId}。
+     * 2 第 6 批：等价转发 {@code UserStampUsageMapper.selectUsageListByUserId}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Select} 也无 XML 映射。
      *
@@ -51,7 +49,7 @@ public interface UserStampUsageRepository {
     /**
      * 按实例查询使用记录。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampUsageMapper.selectByInstance}。
+     * 2 第 6 批：等价转发 {@code UserStampUsageMapper.selectByInstance}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Select} 也无 XML 映射。
      *
@@ -64,7 +62,7 @@ public interface UserStampUsageRepository {
     /**
      * 按业务查询使用记录。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampUsageMapper.selectByBusiness}。
+     * 2 第 6 批：等价转发 {@code UserStampUsageMapper.selectByBusiness}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Select} 也无 XML 映射。
      *
@@ -77,7 +75,7 @@ public interface UserStampUsageRepository {
     /**
      * 按实例 + 步骤查询使用记录。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampUsageMapper.selectByInstanceAndStep}。
+     * 2 第 6 批：等价转发 {@code UserStampUsageMapper.selectByInstanceAndStep}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Select} 也无 XML 映射。
      *
@@ -90,7 +88,7 @@ public interface UserStampUsageRepository {
     /**
      * 按主键删除使用记录。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampUsageMapper.deleteById}
+     * 2 第 6 批：等价转发 {@code UserStampUsageMapper.deleteById}
      * （MyBatis-Plus BaseMapper 语义）。
      *
      * @param id 主键

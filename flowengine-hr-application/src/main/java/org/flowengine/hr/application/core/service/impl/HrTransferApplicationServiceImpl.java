@@ -19,9 +19,9 @@ import java.util.List;
 
 /**
  * 异动单应用服务实现。
- * 20261117-chenweihua：types/before/after JSON 整块 String 透传（before/after 映射 beforeData/afterData 列）；
+ * types/before/after JSON 整块 String 透传（before/after 映射 beforeData/afterData 列）；
  * 单据审批字段服务端维护（创建置 draft）；userId 归属不可迁移；生效联动属 T6。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrTransferApplicationService")
 @RequiredArgsConstructor
@@ -106,7 +106,7 @@ public class HrTransferApplicationServiceImpl implements HrTransferApplicationSe
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

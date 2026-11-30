@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 基线接口（20261127-chenweihua，契约 05 §10）
+ * 基线接口（，契约 05 §10）
  * <p>
  * 契约权限只有 query/freeze/reset 三档：删除属基线管理动作，归 reset 档。
  */

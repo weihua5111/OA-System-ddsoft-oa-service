@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * 漏掉任一前缀都会让 R4 因看不到 infra 类而假绿。所以每个域的 importPackages 都显式列出
  * 其 application 与 infrastructure 所在的全部子树。
  *
- * <p><b>20261010-chenweihua：本文件每个 importAll 分组的可见性由
+ * <p><b>：本文件每个 importAll 分组的可见性由
  * {@link ArchScanTargetIntegrityTests} 强制校验</b>——该自检会核对「规则里声明的每个分组
  * 是否真能导入到类」。新增/删除/改名域时若忘记同步 pom 依赖或漏删前缀，
  * 自检会直接给出该补哪个 artifact / 该删哪个前缀，不会再退化成 {@code failed to check any classes} 这种
@@ -40,7 +40,7 @@ class CleanModulesLayeredRulesTests {
     // 模式 A:org.flowengine.<domain>.* 单一子树,application/infrastructure 同根
     private static final JavaClasses HOME = importAll("org.flowengine.home..");
     private static final JavaClasses CONFIGURATION = importAll("org.flowengine.configuration..");
-    // 20261115：newscollect 域（flowengine-newscollect-*）已随内容域去重整体删除（三前端零调用），
+    // newscollect 域（flowengine-newscollect-*）已随内容域去重整体删除（三前端零调用），
     // NEWCOLLECT 扫面与对应测试方法一并移除，避免留下「前缀存在但仓库无此模块」的空扫面。
     private static final JavaClasses NOTE = importAll("org.flowengine.note..");
     private static final JavaClasses NOTICE = importAll("org.flowengine.notice..");
@@ -57,15 +57,15 @@ class CleanModulesLayeredRulesTests {
     // (domain / infrastructure / application / api 四模块同根,与 reservation 同布局)
     private static final JavaClasses OKR = importAll("org.flowengine.okr..");
 
-    // 20261026-chenweihua：crm 全部代码在 org.flowengine.crm.* 下
+    // crm 全部代码在 org.flowengine.crm.* 下
     // (domain / infrastructure / application / api 四模块同根,与 okr 同布局)
     private static final JavaClasses CRM = importAll("org.flowengine.crm..");
 
-    // 20261115-chenweihua：partner 全部代码在 org.flowengine.partner.* 下
+    // partner 全部代码在 org.flowengine.partner.* 下
     // (domain / infrastructure / application / api 四模块同根,与 crm 同布局)
     private static final JavaClasses PARTNER = importAll("org.flowengine.partner..");
 
-    // 20261126-chenweihua：answer 全部代码在 org.flowengine.answer.* 下
+    // answer 全部代码在 org.flowengine.answer.* 下
     // (domain / infrastructure / application / api 四模块同根,与 okr 同布局;
     // PageResultVO 照 okr 先例放 domain 模块的 org.flowengine.answer.api.vo 包)
     private static final JavaClasses ANSWER = importAll("org.flowengine.answer..");
@@ -80,11 +80,11 @@ class CleanModulesLayeredRulesTests {
             "org.flowengine.application.report..",
             "org.flowengine.report.application..",
             "org.flowengine.infrastructure.report..");
-    // 20261010-chenweihua：原 TOPOLOGY 分组已删除。topology 模块在 b77c7a89(2026-09-05) 被整体移除，
+    // 原 TOPOLOGY 分组已删除。topology 模块在 b77c7a89(2026-09-05) 被整体移除，
     // 当次提交只清理了 archtest/pom.xml 的 4 条依赖，漏删了这里的 importAll 与测试方法，
     // 于是留下一个「前缀存在但仓库无此模块」的空扫面（application/infrastructure 两前缀均导入 0 类）。
     // 该测试当时已被 @Disabled，所以假绿藏了很久。ArchScanTargetIntegrityTests 上线后即刻暴露。
-    // 20261115：vote 模块（flowengine-vote-domain/infrastructure/application/api）整体删除，
+    // vote 模块（flowengine-vote-domain/infrastructure/application/api）整体删除，
     // VOTE 扫面已无目标包。按上方 TOPOLOGY 的同样处理方式，一并移除 importAll 与对应测试方法，
     // 避免留下「前缀存在但仓库无此模块」的空扫面。
 
@@ -130,7 +130,7 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(CAROUSEL);
     }
 
-    // 20261115：newscollect 域 R4 测试已随 flowengine-newscollect-* 模块整体删除一并移除。
+    // newscollect 域 R4 测试已随 flowengine-newscollect-* 模块整体删除一并移除。
 
     @Test
     @Tag("dev")
@@ -158,7 +158,7 @@ class CleanModulesLayeredRulesTests {
     // 原测试留在这里只会扫一个不存在的包（导入 0 类），既无守护价值又掩盖了清理遗漏。
     // 相关说明见上方 VOTE 分组前的注释。
 
-    // 20261115：vote 域 R4 测试已随 flowengine-vote-* 模块整体删除一并移除（原 2026-09-04 起为强校验）。
+    // vote 域 R4 测试已随 flowengine-vote-* 模块整体删除一并移除（原 2026-09-04 起为强校验）。
 
     // workflow 域整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯
     // 2026-09-04 创建此测试以跟踪整改进度
@@ -292,7 +292,7 @@ class CleanModulesLayeredRulesTests {
      * <p>本批预计是迄今为止最大的一批：service 扁平包 131 个类，违规形态以
      * 「注入 Mapper + 方法签名返回 PO」为主，需先逐类判形态再分组派工。
      *
-     * <p><b>20261015-chenweihua 改回 {@code @Disabled}：把已知欠账显式挂账，让门禁重新可信。</b>
+     * <p><b> 改回 {@code @Disabled}：把已知欠账显式挂账，让门禁重新可信。</b>
      * 改之前的实况是「规则已开灯、但长期为红」——{@code 54e12231} 提交标题写着
      * 「A0-2 第6批 第一轮，违规 5574→4919」，即开灯时余量仍有数千条。
      * 一个长期红的门禁比没有门禁更糟：它训练所有人忽略红色，剩下 49 条用例也一起失去
@@ -408,7 +408,7 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.okr.api..").check(OKR);
     }
 
-    // 20261026-chenweihua：crm 域自建域起按端口/适配器分层 —— Application 只注入 domain 的 Repository 端口,
+    // crm 域自建域起按端口/适配器分层 —— Application 只注入 domain 的 Repository 端口,
     // 全部持久化落在 infrastructure。这四条规则从第一天就纳入强校验,避免事后整改。
     @Test
     @Tag("dev")
@@ -434,7 +434,7 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.crm.api..").check(CRM);
     }
 
-    // 20261115-chenweihua：partner 域自建域起按端口/适配器分层 —— Application 只注入 domain 的 Repository 端口,
+    // partner 域自建域起按端口/适配器分层 —— Application 只注入 domain 的 Repository 端口,
     // 全部持久化落在 infrastructure。这四条规则从第一天就纳入强校验,避免事后整改。
     @Test
     @Tag("dev")
@@ -460,7 +460,7 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.partner.api..").check(PARTNER);
     }
 
-    // 20261126-chenweihua：answer 域自建域起按端口/适配器分层（照 okr 强校验三条形态）——
+    // answer 域自建域起按端口/适配器分层（照 okr 强校验三条形态）——
     // Application 只注入 domain 的 Repository 端口,全部持久化落在 infrastructure。
     // 这三条规则从第一天就纳入强校验,避免像 oaproject/workflow 那样事后补 1500+ 处整改。
     @Test

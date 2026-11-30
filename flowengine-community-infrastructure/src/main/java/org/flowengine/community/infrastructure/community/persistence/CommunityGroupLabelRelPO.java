@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 存储文章与小组标签的关联关系
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Getter
 @Setter

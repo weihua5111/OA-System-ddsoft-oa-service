@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 价格列表响应
  *
- * @author 陈伟华
  */
 public class PriceListResp extends PageDTO implements Serializable {
 

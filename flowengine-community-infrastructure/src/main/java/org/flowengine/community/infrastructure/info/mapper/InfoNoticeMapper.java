@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 信息通知公告 Mapper
  *
- * @author flowengine
- * @since JDK 25
  */
 @Mapper
 public interface InfoNoticeMapper extends BaseMapper<InfoNoticePO> {

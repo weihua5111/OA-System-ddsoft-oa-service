@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * 伙伴列表排序白名单（契约 01 卷 §1.2：sort 非法回退默认序）。
  *
- * <p>20261115-chenweihua：与 crm 的 CrmSortSupport 同机制 ——
+ * <p>：与 crm 的 CrmSortSupport 同机制 ——
  * 白名单用「列引用」而不是「列名字符串」：
  * <ul>
  *   <li>列名写错 → 编译期就报「找不到符号」，不会拖到运行期才报 column does not exist；</li>

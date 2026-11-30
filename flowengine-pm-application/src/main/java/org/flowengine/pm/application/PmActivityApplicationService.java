@@ -12,7 +12,7 @@ import org.flowengine.pm.domain.repository.PmActivityRepository;
 import org.springframework.stereotype.Service;
 
 /**
- * 活动审计应用服务（20261127-chenweihua，契约 05 §21）
+ * 活动审计应用服务（，契约 05 §21）
  * <p>
  * append-only 只读：写入统一走 PmActivityRecorder，这里只提供项目内倒序分页。
  */

@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 甘特图任务DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class GanttTaskDTO implements Serializable {

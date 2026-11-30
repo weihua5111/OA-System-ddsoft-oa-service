@@ -23,12 +23,12 @@ import static org.mockito.Mockito.mockStatic;
 /**
  * 数据权限<b>解析</b>测试（方案 §4 M10）。
  *
- * <p>20261010-chenweihua：与 {@code OkrDataScopeFilterTest}（值对象语义）、
+ * <p>：与 {@code OkrDataScopeFilterTest}（值对象语义）、
  * {@code OkrDataScopeWiringTest}（服务是否接线）分工不同——
  * 本类只测「当前登录人 → 过滤条件」这一步翻译，
  * 尤其测那些从接口表现上看不出错、但口径已经偏了的分支。
  *
- * <p>20261106-chenweihua：补超管分支用例。此前 DEPT 档位对超管同样按部门收窄，
+ * <p>：补超管分支用例。此前 DEPT 档位对超管同样按部门收窄，
  * 超管打开 OKR 台账看到的是「自己部门那一小块」，验收时表现为列表近乎为空；
  * 而同构的 reservation 域早已显式放行。这条分支必须有用例钉住，
  * 否则下一次「统一收口数据权限」的重构很容易把它又抹掉。

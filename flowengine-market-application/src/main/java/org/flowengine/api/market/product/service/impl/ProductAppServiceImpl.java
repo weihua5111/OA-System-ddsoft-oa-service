@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
 /**
  * 产品应用服务实现类
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

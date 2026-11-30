@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_credit 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：实体 limit 映射 credit_limit 列；partner_id 部分唯一
+ * 实体 limit 映射 credit_limit 列；partner_id 部分唯一
  * （del_flag='0' AND partner_id IS NOT NULL），一伙伴一行。
  */
 @Data

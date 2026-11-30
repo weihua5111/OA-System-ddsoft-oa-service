@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * 引导配置持久化对象 - 与旧系统 trunk 100%对齐
  * 对应 fe_wf_guide_config 表
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_guide_config")

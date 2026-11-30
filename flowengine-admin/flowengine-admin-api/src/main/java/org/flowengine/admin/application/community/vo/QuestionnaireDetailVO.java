@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 问卷详情VO包含问题列表
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "问卷详情VO")

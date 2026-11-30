@@ -1,4 +1,4 @@
--- 20261109-chenweihua：补建 IM 审计日志表
+-- 补建 IM 审计日志表
 -- 背景：ImMessageAuditLog 实体/Mapper/Service 早已存在并用于消息发送、撤回、删除、已读审计，
 --       以及群管理操作审计（GROUP_* 操作），但仓库一直没有建表脚本，写审计会静默失败。
 -- 幂等：IF NOT EXISTS；extra_data 使用 TEXT（实体按 String 写入，避免 jsonb 类型绑定问题）。

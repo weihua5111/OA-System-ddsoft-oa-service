@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 销售订单新增/修改入参（契约 03 卷通用资源 sellOrder / 附录 A.39）。
- * 20261116-chenweihua：桥接简化形状，与专项渠道订单（authorization/order）是两个资源；
+ * 桥接简化形状，与专项渠道订单（authorization/order）是两个资源；
  * date 对应表列 order_date；status 缺省 pending；归属缺省取当前登录人。
  */
 @Data

@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 20261111-chenweihua：编辑密码与解锁令牌（B 线 T0-13，契约 §4.4.6 / §5.8 / §5.9）。
+ * 编辑密码与解锁令牌（B 线 T0-13，契约 §4.4.6 / §5.8 / §5.9）。
  *
  * <p>密码只存 PBKDF2 哈希（绝不写进 docx、不落明文）；解锁成功签发短时 HMAC 令牌，
  * 令牌里只有 fileId/userId/过期时间，不带任何权限信息 —— 权限仍以文件授权为准。</p>

@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 流程步骤。
- * 20261007-chenweihua：对应 fe_rsv_flow_step。
+ * 对应 fe_rsv_flow_step。
  * step_key 决定对应 need_* 开关（如 accept→need_accept、dispatch→need_dispatch）；
  * auto_skip=1 时该步骤自动跳过，不做人工确认。
  * 本表无 del_flag：步骤的生命周期完全跟随模板，模板删除时级联物理删除。

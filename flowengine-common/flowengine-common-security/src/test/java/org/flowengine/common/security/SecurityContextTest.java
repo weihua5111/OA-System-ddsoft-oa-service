@@ -12,7 +12,7 @@ import static org.mockito.Mockito.mockStatic;
 /**
  * {@link SecurityContext} 静态桥接方法的防回归测试。
  *
- * <p><b>20261015-chenweihua</b>：{@code getTenantId()} 曾写成 {@code return getTenantId();}。
+ * <p><b>：{@code getTenantId()} 曾写成 {@code return getTenantId();}。
  * 本类自己声明了同名方法，类内成员优先于 {@code import static LoginHelper.*}，
  * 于是该行调用的是自己 —— 任何一次调用都会 {@code StackOverflowError}。
  * 编译器不报错、单测也没有覆盖，属于「写对也不会被验证、写错也不会被发现」的位置。</p>

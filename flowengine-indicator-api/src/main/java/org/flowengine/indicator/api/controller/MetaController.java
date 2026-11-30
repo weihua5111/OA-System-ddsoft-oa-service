@@ -18,10 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 元数据接口（B1：组织树 / 健康检查；B2：单位换算表）。
  * health 用 @SaIgnore：前端 DS.testConnection 在登录前也要能探测接口态是否可连。
- * 20261115-chenweihua 探活数据库/缓存/实时通道三依赖（任务书 §7.5），任一不可达返回 503；
+ * 探活数据库/缓存/实时通道三依赖（任务书 §7.5），任一不可达返回 503；
  * 健康时返回 ok/service/time 并附 db/cache/realtimeConnections（纯增量，前端只读 ok/service/time）。
  */
 @Slf4j
@@ -49,7 +48,7 @@ public class MetaController {
         return R.ok(metaQueryService.unitConversions());
     }
 
-    /** 健康检查（契约 health：{ok, service, time}；20261115-chenweihua 追加 db/cache/realtimeConnections） */
+    /** 健康检查（契约 health：{ok, service, time}； 追加 db/cache/realtimeConnections） */
     @SaIgnore
     @GetMapping("/health")
     @Operation(summary = "健康检查（无需登录；探活数据库/缓存/实时通道，任一不可达返回 503）")

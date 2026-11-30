@@ -8,8 +8,6 @@ import lombok.Data;
 /**
  * Message Rating Request DTO
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 @Data
 public class MessageRatingRequestDTO {

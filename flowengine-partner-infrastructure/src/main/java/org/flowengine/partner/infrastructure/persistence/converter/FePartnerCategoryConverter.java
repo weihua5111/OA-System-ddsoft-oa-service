@@ -4,7 +4,6 @@ import org.flowengine.partner.domain.entity.FePartnerCategory;
 import org.flowengine.partner.infrastructure.persistence.FePartnerCategoryPO;
 
 /**
- * 20261115-chenweihua
  * FePartnerCategory 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 分类无业务日期字段（仅审计时间戳，两侧均 LocalDateTime 直传），故无日期解析边界。
  */

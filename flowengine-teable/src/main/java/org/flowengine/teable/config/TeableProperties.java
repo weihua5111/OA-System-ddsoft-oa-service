@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 /**
  * Teable 集成配置。
  *
- * 20261113-chenweihua：API key 只存服务端（env TEABLE_API_KEY 注入），
+ * API key 只存服务端（env TEABLE_API_KEY 注入），
  * 前端与产物绝不持有——原半成品把 OA token 拼进 Teable URL 是凭据外带（审计 M5）。
  * api-key 无默认值：未配置时客户端 fail-closed 拒绝转发，不静默降级。
  */

@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 提醒应用服务接口（资源 reminder）。
- * 20261117-chenweihua：自动生成（生日/合同到期等扫描）属 T6；B0 提供 CRUD 与 handled 标记。
+ * 自动生成（生日/合同到期等扫描）属 T6；B0 提供 CRUD 与 handled 标记。
  */
 public interface HrReminderApplicationService {
 

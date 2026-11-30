@@ -92,7 +92,7 @@ public class FlowModelApplicationService {
     private final SysUserRepository sysUserRepository;
     private final ObjectMapper objectMapper;
     /**
-     * 20260729-版本化部署：复制 step_setting 时使用。
+     * 复制 step_setting 时使用。
      */
     /**
  * PR #5 状态：所有 step setting 读写统一走 legacy repository
@@ -109,7 +109,7 @@ public class FlowModelApplicationService {
     private final PlatformTransactionManager transactionManager;
 
     /**
-     * 20260730-best practice：Redisson 分布式锁客户端。
+     * practice：Redisson 分布式锁客户端。
      * <p>
      * 用于 deployWithInfo() 跨实例串行化同一 modelKey 的部署。
      * 选用 Redis 锁而非 PG 行锁的原因：
@@ -286,7 +286,7 @@ public class FlowModelApplicationService {
      * </ul>
      * 修复历史：Flowable 8.0.0 已移除 BpmnJsonConverter，部署必须走 XML 路径，因此新增 bpmn_xml 字段。
      * <p>
-     * 20260730-best practice：rev 乐观锁。
+     * practice：rev 乐观锁。
      *   - request.getRev() 是客户端拉到这份 XML 时服务端的版本号
      *   - 写库 WHERE id=? AND rev=?，rev=服务端当前值才成功；否则 0 rows → 409
      *   - 成功后 rev 自动 +1，下一次保存必须带新 rev
@@ -568,7 +568,7 @@ public class FlowModelApplicationService {
      * 部署模型，返回完整版本信息（供前端确认框使用）
      * @return 包含 deploymentId, currentVersion, newVersion, skipped, message 的 Map
      * <p>
-     * 20260730-best practice：
+     * practice：
      *   - 不再 @Transactional 包整个方法（避免持锁过长）
      *   - 跨实例串行化：Redisson 分布式锁（tryLock 2s/30s）
      *   - 抢号原子化：insertNewVersionIfAbsent → INSERT ON CONFLICT DO NOTHING RETURNING id
@@ -649,7 +649,7 @@ public class FlowModelApplicationService {
         }
 
         // ==================== 版本化部署核心 ====================
-        // 20260730-best practice：
+        // practice：
         //   - 跨实例串行化：Redisson 分布式锁（tryLock 2s/30s）
         //   - 抢号原子化：insertNewVersionIfAbsent（PG ON CONFLICT DO NOTHING RETURNING id）
         //   - 无长事务：方法级无 @Transactional，每步独立 SQL
@@ -799,7 +799,7 @@ public class FlowModelApplicationService {
                 .status("published")
                 .bpmnXmlHash(newHash)
                 .delFlag(0)
-                // 20260801-bug-fix：部署动作的发起人 = 当前登录用户
+                // 部署动作的发起人 = 当前登录用户
                 .createBy(effectiveUserId)
                 .updateBy(effectiveUserId)
                 // procVersion / version 在下方重试循环内通过 setter 覆盖
@@ -814,7 +814,7 @@ public class FlowModelApplicationService {
         po.setLatestVersion(false);
 
         // 6) 提交：插入新版本 + 编辑行降级 + 老最新版本降级（一条 SQL 完成所有同 key 的降级）
-        //    20260730-best practice：原子抢号（INSERT ... ON CONFLICT DO NOTHING RETURNING id）
+        //    practice：原子抢号（INSERT ... ON CONFLICT DO NOTHING RETURNING id）
         //    - 抢到号：RETURNING id 不为 null，写库成功
         //    - 没抢到（极端情况，Redisson 锁失效/多 Redis 集群）：id=null → 重读 MAX+1 再 INSERT
         //    - 重试最多 3 次，避免死循环
@@ -952,7 +952,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
     }
 
     /**
-     * 20260801-bug-fix：解析当前登录用户 ID（用于新部署行的 createBy / updateBy）。
+     * fix：解析当前登录用户 ID（用于新部署行的 createBy / updateBy）。
      * <p>
      * 兜底链：SaToken → RuoYi LoginHelper → null（让调用方决定）
      * <p>
@@ -1056,7 +1056,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         // 软删除时同步清哈希
         workflowModelRepository.clearBpmnXmlHash(id);
 
-        // 20260727-级联软删 fe_wf_proc_info（fe_wf_proc_info.key = fe_wf_model.model_key）：
+        // fe_wf_proc_info（fe_wf_proc_info.key = fe_wf_model.model_key）：
         //   之前只软删 fe_wf_model 表，导致 ProcessInstanceApplicationService.startCore
         //   通过 procInfoRepository 查询（WHERE key=? AND del_flag=0）还能查到记录，
         //   流程发起页能继续发起已被删除的流程。新增的 logicDeleteByModelKey 把同一 modelKey
@@ -1111,7 +1111,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
             throw new WorkflowBusinessException("模型恢复失败: " + id);
         }
 
-        // 20260727-级联恢复 fe_wf_proc_info：与 delete() 路径对称，
+        // fe_wf_proc_info：与 delete() 路径对称，
         // 之前 delete 已把同一 modelKey 的 fe_wf_proc_info 软删过，这里恢复时再恢复回来，
         // 否则模型恢复了但 proc_info 仍是 del_flag=1，流程发起页仍会提示"流程不存在"。
         if (po.getModelKey() != null && !po.getModelKey().isBlank()) {
@@ -1161,7 +1161,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         // getElementsByTagName 在 namespace-aware DOM 中按 local name 匹配，但 BPMN-DI namespace
         // 前缀可能在某些 JDK/parser 版本下匹配失效，改用 XPath 更可靠。
         //
-        // 20261019-安全加固（SEC-03-09）：oldId 改为 XPath 变量绑定，不再拼进表达式字符串。
+        // oldId 改为 XPath 变量绑定，不再拼进表达式字符串。
         // 原写法 "@bpmnElement='" + oldId + "'" 中 oldId 来自待保存 BPMN XML 的
         // <process id="...">，即用户可控。构造 id="x' or '1'='1" 即可让表达式命中
         // 全部 BPMNPlane 节点，把整份文档的引用改成新 modelKey。
@@ -1360,7 +1360,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
                 "purge", operatorId, operatorName, operateIp,
                 "彻底删除模型，版本=" + po.getVersion());
 
-        // 20260727-物理删除 fe_wf_proc_info：purgeModel 之前只删 fe_wf_model，
+        // fe_wf_proc_info：purgeModel 之前只删 fe_wf_model，
         //   fe_wf_proc_info 中对应 modelKey 的所有版本记录残留，导致流程发起能查到孤儿 proc_info。
         //   这里与软删 delete() 的逻辑对称：purge 必须把 proc_info 也清掉，
         //   才能保证"不管软删还是真删都不能发起新实例"。
@@ -1747,7 +1747,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
     // ========== 私有方法 ==========
 
     private FlowModelDTO convertToDTO(WorkflowModel po) {
-        // 20261015-统一映射：业务字段搬运改由 ModelBusinessFieldConverter 按 ModelBusinessFields
+        // 业务字段搬运改由 ModelBusinessFieldConverter 按 ModelBusinessFields
         // 字段清单自动生成，不再手写 21 行 setXxx(getXxx())。
         // 该转换器对 DTO 用 unmappedTargetPolicy=ERROR：领域模型新增字段而本 DTO 未暴露时直接编译失败，
         // 杜绝「存进去了但编辑框不回显」这类静默不一致。

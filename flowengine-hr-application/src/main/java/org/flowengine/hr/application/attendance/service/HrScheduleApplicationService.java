@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 排班应用服务接口（资源 schedule）。
- * 20261117-chenweihua：同 (userId,workDate) 唯一性服务层收敛（审查 Issue5，DB 无唯一约束）；
+ * 同 (userId,workDate) 唯一性服务层收敛（审查 Issue5，DB 无唯一约束）；
  * userId 归属不可迁移；契约 date 映射 workDate 列。
  */
 public interface HrScheduleApplicationService {

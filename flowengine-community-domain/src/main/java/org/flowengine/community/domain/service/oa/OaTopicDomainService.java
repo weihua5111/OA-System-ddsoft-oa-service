@@ -6,8 +6,6 @@ import org.flowengine.community.domain.vo.TopicVO;
 /**
  * OA专题服务接口（Domain Service）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTopicDomainService {
 

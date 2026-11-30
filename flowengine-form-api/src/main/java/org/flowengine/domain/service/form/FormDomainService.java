@@ -14,12 +14,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 20260402-表单领域服务
  *
  * 封装表单相关的领域逻辑，包括表单设计、应用表单的创建、更新、发布等操作
  * 协调多个聚合根和仓储之间的交互
  *
- * @author 陈伟华
  */
 public class FormDomainService {
 
@@ -40,7 +38,6 @@ public class FormDomainService {
     // ==================== 表单设计领域操作 ====================
 
     /**
-     * 20260402-创建新的表单设计
      *
      * @param formName 表单名称
      * @param formGroup 表单分类
@@ -61,7 +58,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-保存表单设计内容
      *
      * @param formId 表单ID
      * @param formContent 表单内容（JSON）
@@ -91,7 +87,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-发布表单设计
      *
      * @param formId 表单ID
      * @return true 表示发布成功
@@ -114,7 +109,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-复制表单设计
      *
      * @param sourceFormId 源表单ID
      * @param newFormName 新表单名称
@@ -152,7 +146,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-导入表单设计
      *
      * @param formDesign 表单设计
      * @param formContent 表单内容
@@ -182,7 +175,6 @@ public class FormDomainService {
     // ==================== 应用表单领域操作 ====================
 
     /**
-     * 20260402-创建应用表单
      *
      * @param appName 应用名称
      * @param appGroup 分类ID
@@ -209,7 +201,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-关联业务流程
      *
      * @param appId 应用ID
      * @param busFlowId 业务流程ID
@@ -235,7 +226,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-显示应用
      *
      * @param appId 应用ID
      * @return true 表示操作成功
@@ -254,7 +244,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-隐藏应用
      *
      * @param appId 应用ID
      * @return true 表示操作成功
@@ -273,7 +262,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-批量显示应用
      *
      * @param appIds 应用ID列表
      * @return 成功数量
@@ -284,7 +272,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-批量隐藏应用
      *
      * @param appIds 应用ID列表
      * @return 成功数量
@@ -295,7 +282,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-删除应用
      *
      * @param appId 应用ID
      * @return true 表示删除成功
@@ -316,7 +302,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-移动应用到分类
      *
      * @param appId 应用ID
      * @param targetGroup 目标分类ID
@@ -330,7 +315,6 @@ public class FormDomainService {
     // ==================== 辅助方法 ====================
 
     /**
-     * 20260402-检查表单是否有效
      *
      * @param formId 表单ID
      * @return true 表示表单有效
@@ -351,7 +335,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-获取表单字段类型统计
      *
      * @param formId 表单ID
      * @return 字段类型统计信息
@@ -389,7 +372,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-验证表单设计内容
      *
      * @param formContent 表单内容（JSON）
      * @return 验证结果
@@ -412,7 +394,6 @@ public class FormDomainService {
     }
 
     /**
-     * 20260402-验证结果内部类
      */
     public static class ValidationResult {
         private final java.util.Map<String, String> errors = new java.util.HashMap<>();

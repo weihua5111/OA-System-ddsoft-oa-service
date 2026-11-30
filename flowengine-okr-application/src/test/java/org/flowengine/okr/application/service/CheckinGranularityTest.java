@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 打卡粒度（周卡 / 日卡）测试。
  *
- * <p>20261110-chenweihua：本类只盯两件事，因为它们是日打卡唯一会伤到存量的地方：
+ * <p>：本类只盯两件事，因为它们是日打卡唯一会伤到存量的地方：
  * <ol>
  *   <li><b>两套去重口径互不越界</b>——日卡不能占掉某周的周卡名额，周卡也不能挡住日卡；</li>
  *   <li><b>日卡不得把 KR 当前值冲回旧读数</b>——回写判据是打卡日期，不是「谁最后写入」。</li>
@@ -60,7 +60,7 @@ class CheckinGranularityTest {
         krRepo = new StubKeyResultRepository();
         StubCycleRepository cycleRepo = new StubCycleRepository();
         // 数据权限不参与本类用例，注入 ALL 档位；接线由 CheckinTaskInterventionDataScopeTest 覆盖
-        // 20261110-chenweihua：计划层空桩，本类不涉及「打卡关联计划」
+        // 计划层空桩，本类不涉及「打卡关联计划」
         service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
                 new StubObjectiveRepository(), Scopes.permissive(),
                 OkrTestPlanRepos.noPlans(), OkrTestPlanRepos.noLinks(), Scopes.ignoreVisibility());
@@ -380,7 +380,7 @@ class CheckinGranularityTest {
     // ---------- 内存桩 ----------
 
     /**
-     * 打卡桩。20261110-chenweihua：selectByKrAndWeek 刻意与生产实现同口径——
+     * 打卡桩。：selectByKrAndWeek 刻意与生产实现同口径——
      * 只在周卡行里找，日卡行永远不参与按周查重。桩若照单全收，
      * 「日卡挤占周卡名额」这个真正的缺陷就测不出来。
      */

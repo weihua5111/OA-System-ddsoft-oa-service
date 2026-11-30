@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
  * 移动端整体配置控制器（单例）
  * 路径：/system/mobileAppConfig
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

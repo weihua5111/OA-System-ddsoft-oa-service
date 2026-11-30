@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 项目阶段（子实体）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

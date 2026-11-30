@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 字段与 {@code WfSubscribeNotifyPO} 逐字同名同序，不做任何改名。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

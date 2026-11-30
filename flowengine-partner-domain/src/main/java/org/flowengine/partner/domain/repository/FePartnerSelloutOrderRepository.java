@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 终端动销订单仓储端口（契约 03 卷 §3.3 sellout + ship/receive/return）。
- * 20261116-chenweihua：父伙伴 owner 档子资源，列表收敛由应用层算出可访问伙伴 id 集合后传入。
+ * 父伙伴 owner 档子资源，列表收敛由应用层算出可访问伙伴 id 集合后传入。
  */
 public interface FePartnerSelloutOrderRepository {
 

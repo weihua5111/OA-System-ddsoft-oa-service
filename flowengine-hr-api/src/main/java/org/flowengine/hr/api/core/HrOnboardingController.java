@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 入职单接口（B0 核心域资源 onboarding）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
+ * 映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读 hr:core:roster:list，写 hr:core:onboarding:create；不臆造 CRUD 码。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  * T6 补生效端点（hr:core:onboarding:effect，perms.ts ONBOARDING_EFFECT 实存码）与
@@ -49,7 +49,7 @@ public class HrOnboardingController {
                                             @RequestParam(defaultValue = "10") int pageSize,
                                             HrOnboardingQuery query) {
         PageResult<HrOnboarding> result = onboardingService.page(pageNum, pageSize, query);
-        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（实体 @JsonIgnore），照 B2/B3 先例。
+        // B4-T4：VO 承接 createBy/createTime 审计公共列（实体 @JsonIgnore），照 B2/B3 先例。
         return new TableDataInfo<>(result.getRows().stream().map(HrOnboardingVo::from).toList(), result.getTotal());
     }
 

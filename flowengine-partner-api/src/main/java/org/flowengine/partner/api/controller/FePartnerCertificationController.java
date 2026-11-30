@@ -24,11 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 认证快照通用资源接口（契约 05 卷 §5.1 桥接 certification / 附录 A.43：/partner/certification）。
  *
- * <p>20261116-chenweihua：owner 档——列表经 PartnerDataScopeResolver 收敛（mine/dept/all），
+ * <p>：owner 档——列表经 PartnerDataScopeResolver 收敛（mine/dept/all），
  * 单条操作经 PartnerDocScopeGuard 守卫。list 直接返回 TableDataInfo（顶层 rows）。
  * 与专项生态认证 /partner/opportunity/cert 是两套形状，不复用。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerCertificationController")

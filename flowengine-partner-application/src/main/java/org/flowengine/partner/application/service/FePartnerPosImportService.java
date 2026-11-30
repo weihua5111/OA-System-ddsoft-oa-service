@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * POS 导入记录应用服务（契约 04 卷 §4.4 / 附录 A.54，owner 档）。
- * 20261116-chenweihua：import 动作真解析 CSV（表头 sku,date,qty,amount），
+ * import 动作真解析 CSV（表头 sku,date,qty,amount），
  * 逐行校验错误按物理行号返回；仅支持 .csv（忽略大小写），格式不支持抛异常不改状态。
  */
 public interface FePartnerPosImportService {

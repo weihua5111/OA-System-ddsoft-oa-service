@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 订单Mapper接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface OrderMapper extends BaseMapper<OrderEntity> {

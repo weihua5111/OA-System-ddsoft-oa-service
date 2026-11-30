@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 任务关联仓储。
- * 20261010-chenweihua：领域层端口。双向高频查询，索引按两个方向分别建。
+ * 领域层端口。双向高频查询，索引按两个方向分别建。
  */
 public interface FeOkrTaskLinkRepository {
 

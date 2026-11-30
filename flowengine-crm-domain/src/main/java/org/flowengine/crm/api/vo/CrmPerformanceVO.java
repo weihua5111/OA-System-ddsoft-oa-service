@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 /**
  * 业绩完成度出参。
- * 20261026-chenweihua：ownerId 是雪花 id，JSON 侧必须是字符串 ——
+ * ownerId 是雪花 id，JSON 侧必须是字符串 ——
  * 19 位十进制数超出 JS number 的安全整数范围，按 number 传过去会丢精度，
  * 前端拿到的 id 再回传查询就查不到这条目标。
  *

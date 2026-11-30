@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 /**
  * 超级表单实例评论实体
  * <p>
- * 20261108-chenweihua：新增评论——内容 + @人员 + 附件 + 标签。
+ * 新增评论——内容 + @人员 + 附件 + 标签。
  * 表结构见 script/ddl/postgresql/migrations/V20261108_03__super_form_collab_extend.sql。
  */
 @Data

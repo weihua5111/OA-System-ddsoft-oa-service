@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 知识库条目持久化对象（fe_partner_knowledge，迁移 40）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * updated_at 是 date 列（demo 种子日期粒度），用 LocalDate 落库。

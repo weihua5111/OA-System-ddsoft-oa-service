@@ -48,7 +48,7 @@ public class TaskSupportService {
     private final TempSignUserMapper tempSignUserMapper;
 
     /**
-     * 20260723-新增：taskId 纠错。
+     * taskId 纠错。
      * 当流程启动时未查到 Flowable 运行时任务（如启动异步/事件触发场景），会写"虚拟 taskId"到 step_sign_user。
      * 后续所有 Flowable API 调用（verify/complete/getNextSteps）需要真实 taskId。
      * 本方法从 step_sign_user 查到 instId，再从 Flowable 运行时表查到真实 taskId。
@@ -58,10 +58,10 @@ public class TaskSupportService {
      * @return 真实 Flowable taskId，若查不到则返回原始 taskId（让下游抛明确错误）
      */
     /**
-     * 20260731-修复：fe_wf_inst_info.inst_id 是作为 businessKey 传给 Flowable 的，
+     * fe_wf_inst_info.inst_id 是作为 businessKey 传给 Flowable 的，
      *                必须用 findProcInstIdByBusinessKey 反查真正的 procInstId，
      *                否则 listActiveTasksByInstanceId 会因为 PROC_INST_ID_ != inst_id 而返回空。
-     * 20260731-修复：新增 guessedStepId 推断，支持虚拟 taskId（stepId_UUID）反查。
+     * 新增 guessedStepId 推断，支持虚拟 taskId（stepId_UUID）反查。
      */
     String guessStepIdFromTaskId(String taskId) {
         if (taskId == null || taskId.isBlank()) return null;
@@ -162,7 +162,7 @@ public class TaskSupportService {
             return taskId;
         }
 
-        // 20260731-修复：fe_wf_inst_info.inst_id 是作为 businessKey 传给 Flowable 的，
+        // fe_wf_inst_info.inst_id 是作为 businessKey 传给 Flowable 的，
         //                必须用 findProcInstIdByBusinessKey 反查真正的 procInstId，
         //                否则 listActiveTasksByInstanceId 会因为 PROC_INST_ID_ != inst_id 而返回空。
         String realProcInstId = null;
@@ -204,14 +204,14 @@ public class TaskSupportService {
     }
 
     /**
-     * 20260723-新增：解析当前登录用户 ID（<b>裸 userId，与业务列 starter/create_by/operator 一致</b>）。
+     * 解析当前登录用户 ID（<b>裸 userId，与业务列 starter/create_by/operator 一致</b>）。
      * <ul>
      *   <li>入参 userId 非空：直接返回入参</li>
      *   <li>否则优先 {@code LoginHelper.getUserId()}（它先读登录态 Extra，再从 loginId 解析）</li>
      *   <li>都拿不到 → 返回 null（调用方按业务需要返回空集）</li>
      * </ul>
      *
-     * <p>20261017-chenweihua-修复：原实现把 {@code StpUtil.getLoginIdDefaultNull()} 排在
+     * <p>：原实现把 {@code StpUtil.getLoginIdDefaultNull()} 排在
      * {@code LoginHelper} 之前，而本项目的 loginId 是
      * {@code LoginUser#getLoginId()} 拼出来的 {@code userType + ":" + userId}
      * （形如 {@code sys_user:1001}）。只要处于登录态就先返回带前缀的值，
@@ -264,7 +264,7 @@ public class TaskSupportService {
 
     /**
      * 用户ID归一化：去掉租户前缀（形如 {@code 123:456} → {@code 456}）。
-     * 20261127-chenweihua：由 private 放宽到包内可见——委托（TaskExecutionService#delegateTask）
+     * 由 private 放宽到包内可见——委托（TaskExecutionService#delegateTask）
      * 需要用同一口径比对登录态与 fe_wf_step_sign_user.user_id，避免两套归一化规则导致误判。
      */
     static String normalizeUserId(String userId) {
@@ -281,7 +281,7 @@ public class TaskSupportService {
 
     /**
      * 记录任务操作日志
-     * 20260731-修复：之前是占位实现（只 log.debug，不写库）。
+     * 之前是占位实现（只 log.debug，不写库）。
      * 现在通过 ProcessOperateLogMapper.insertSafe 真正写入 fe_wf_operate_log 表，
      * 确保后端关键操作（加签/转发/委托/抄送等）都有审计记录。
      */
@@ -341,7 +341,7 @@ public class TaskSupportService {
             return true;
         }
         try {
-            // 20261121-chenweihua：D1 修复——多人办理同一步骤（会签）时 step_sign_user 有多行，
+            // D1 修复——多人办理同一步骤（会签）时 step_sign_user 有多行，
             // 原 selectByTaskId 只取 id 最小的一行，导致除首个办理人外其他人全被判"不是办理人"。
             // 改为取该任务全部行，逐行匹配当前操作人（仍要求该行未办理 deal_status=0）。
             List<StepSignUserPO> signs = stepSignUserMapper.selectAllByTaskId(taskId);

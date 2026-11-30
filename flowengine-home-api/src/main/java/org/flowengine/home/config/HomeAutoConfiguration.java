@@ -13,8 +13,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
  *   <li>默认启用 (matchIfMissing=true)</li>
  * </ul>
  *
- * @author 陈伟华
- * @date 2026-04-07
  */
 @AutoConfiguration
 @EnableConfigurationProperties(HomeProperties.class)

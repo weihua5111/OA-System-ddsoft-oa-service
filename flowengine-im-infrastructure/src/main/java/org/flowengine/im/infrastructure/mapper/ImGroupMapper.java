@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * IM群组 Mapper
  *
- * @author 陈伟华
- * @date 2026-04-13
  */
 @Mapper
 public interface ImGroupMapper extends BaseMapper<ImGroup> {

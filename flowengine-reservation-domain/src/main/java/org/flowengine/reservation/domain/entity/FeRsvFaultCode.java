@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 故障分类树。
- * 20261007-chenweihua：对应 fe_rsv_fault_code。
+ * 对应 fe_rsv_fault_code。
  *
  * <p><b>为什么用树而不是一张平表加类型字段</b>：故障分类天然分层
  * （硬件故障 / 打印设备 / 卡纸），层次带来两种真实需求——

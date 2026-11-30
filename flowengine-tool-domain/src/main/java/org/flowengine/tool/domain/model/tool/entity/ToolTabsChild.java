@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260329-陈伟华-选项卡子项实体
+ * 选项卡子项实体
  * 迁移自 jeespring-framework/tabs/TabsChild.java
  */
 @Data

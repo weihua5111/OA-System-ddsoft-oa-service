@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * IM 聊天回复 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImHelperReplyMapper extends BaseMapper<ImHelperReply> {

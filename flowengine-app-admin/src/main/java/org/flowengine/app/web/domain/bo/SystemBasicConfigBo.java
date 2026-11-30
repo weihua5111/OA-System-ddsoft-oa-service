@@ -29,7 +29,7 @@ public class SystemBasicConfigBo {
     private String mergeBarOrder;
     private Integer verticalTabMenu;
     private String newTabDefaultName;
-    /** 新标签页默认URL（20261019-chenweihua 新增，随基础配置整条存取） */
+    /** 新标签页默认URL（ 新增，随基础配置整条存取） */
     private String newTabDefaultUrl;
     private Integer titleBarHeight;
     private Integer tabBarHeight;
@@ -54,7 +54,7 @@ public class SystemBasicConfigBo {
     private String lockScreenBackground;
     private String selectedTabStyle;
 
-    // ========== 设置页全量生效配置（20261020-chenweihua 与实体29新列一一对应；数组类为JSON文本，布尔类1/0） ==========
+    // ========== 设置页全量生效配置（ 与实体29新列一一对应；数组类为JSON文本，布尔类1/0） ==========
     private String tabBarButtons;
     private Integer customButton;
     private String customButtons;

@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * 超级表单实例协作 REST 接口（分享 / 负责人与协作人 / 操作日志 / 评论）
  * <p>
- * 20261108-chenweihua：新增协作接口。
+ * 新增协作接口。
  * 与实例本身的增删改查（SuperFormInstanceController）分开，
  * 便于按业务语义划权限，也避免把那个控制器撑得过长。
  * <p>

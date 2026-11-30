@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 薪酬核算明细接口（B2 薪酬福利域资源 payrollDetail）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
+ * 映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
  * T1 登记 menu_id 12430-12435）：读 hr:payroll:salary:view（薪资资源读挂 SALARY_VIEW 是 R49 门控边界）。
  * 明细产出/重算原位替换归核算服务（无通用写端点）；B2-T5 补本人端点：
  * POST /{id}/receipt 签收 + GET /mine 本人工资条（B4-T2：receipt 入口 payslip/view 两码 OR，

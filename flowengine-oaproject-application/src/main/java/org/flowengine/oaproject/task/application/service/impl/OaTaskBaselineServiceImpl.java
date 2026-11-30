@@ -29,8 +29,6 @@ import java.util.stream.Collectors;
  *
  * <p>保存任务快照为 JSON，支持版本化保存、切换当前、字段级对比与删除。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {

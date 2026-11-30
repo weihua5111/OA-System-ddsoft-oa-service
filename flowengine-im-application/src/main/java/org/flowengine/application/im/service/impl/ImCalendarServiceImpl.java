@@ -19,7 +19,6 @@ import java.util.List;
  * - Delegates to domain repository
  * - Transaction management
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service

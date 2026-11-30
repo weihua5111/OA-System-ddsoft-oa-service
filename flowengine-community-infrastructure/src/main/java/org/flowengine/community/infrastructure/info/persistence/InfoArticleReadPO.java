@@ -18,8 +18,6 @@ import java.time.LocalDateTime;
  * 没有 create_time、create_by、update_by、update_time、del_flag（口径同 InfoArticleLikePO）；
  * 阅读发生时间一律用 read_time，不再冗余一个同值的 create_time。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

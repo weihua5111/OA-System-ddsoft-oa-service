@@ -48,7 +48,7 @@ public interface ImSessionMapper extends BaseMapper<ImSessionPO> {
     void batchIncrementUnreadCount(@Param("sessionIds") List<String> sessionIds);
 
     /**
-     * 20261106-chenweihua：@提及未读 +1 / 批量 +1 / 清零。
+     * @提及未读 +1 / 批量 +1 / 清零。
      * 独立于 unread_count 的三个语句——会话的全字段 update 不含该列，
      * 若靠 update PO 写回会把"有人@我"计数静默清零。
      */
@@ -70,7 +70,7 @@ public interface ImSessionMapper extends BaseMapper<ImSessionPO> {
                                                   @Param("ownerIds") List<String> ownerIds);
 
     /**
-     * 20261106-chenweihua：给会话打「已清空」水印（clear_time = NOW()）。
+     * 给会话打「已清空」水印（clear_time = NOW()）。
      * 清空聊天记录不再软删共享的消息行，只让清空者自己看不到水印之前的消息。
      */
     void markCleared(@Param("sessionId") String sessionId);

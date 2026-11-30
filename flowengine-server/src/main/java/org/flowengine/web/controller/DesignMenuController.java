@@ -19,7 +19,7 @@ import java.util.Map;
 /**
  * 菜单树查询控制器
  * <p>
- * 20261125：老设计器（yft-design，/menu/saveDesignPage、/menu/getDesignPage、
+ * 老设计器（yft-design，/menu/saveDesignPage、/menu/getDesignPage、
  * /menu/savePageVersion、/menu/getPageVersionList、/menu/deletePageVersion、
  * /menu/deleteDesignPage）已整体下线，相关接口与依赖一并移除。
  * 仅保留 Studio 综合设计工具仍在调用的菜单类型 / 菜单树查询。

@@ -19,8 +19,6 @@ import java.util.Map;
  * 表单宏控制器
  * API前缀: /workflow/form/macro
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

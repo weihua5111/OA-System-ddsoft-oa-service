@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * WebTransport 门面。
  * <p>
- * 20260911：<b>可以真用</b>——不是协议不行，而是需要：
+ * <b>可以真用</b>——不是协议不行，而是需要：
  * <ol>
  *   <li>本机安装 webtransport4j（pre-1.0，Maven Central 尚无稳定版）；</li>
  *   <li>{@code webtransport-enabled=true} + PEM 证书；</li>

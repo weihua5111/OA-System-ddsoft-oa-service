@@ -8,8 +8,6 @@ import org.springframework.stereotype.Component;
 /**
  * 项目领域服务（DDD核心）
  * 
- * @author 陈伟华
- * @since 2026-03-30
  */
 @RequiredArgsConstructor
 public class ProjectDomainService {

@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 /**
- * 投标应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
+ * 投标应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。：只注入 Repository 端口 + 审计支撑。
  * 逾期递交：rejectOverdueBid（独立事务落 rejected + 原因）+ blocked 审计，再抛 code500（P4 先落痕再报错）。
  * version 由 @Version updateById 自增，服务层同步返回值 oldVersion+1；撤回同样经乐观锁更新。
  * update 返回 0（陈旧版本冲突）⇒ 落 blocked 审计 + 报「数据已被其他会话修改，请刷新后重试」，不递增版本、不落 success。

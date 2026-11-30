@@ -9,8 +9,6 @@ import java.util.Map;
 /**
  * 自动化规则引擎（P2-12：触发器→动作）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskAutomationService {
 

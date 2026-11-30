@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 打卡记录列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：时间窗查询走仓储 selectByUserDateRange（T5 聚合用），分页过滤仅 userId/source。
+ * 时间窗查询走仓储 selectByUserDateRange（T5 聚合用），分页过滤仅 userId/source。
  */
 @Data
 @Accessors(chain = true)

@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 首页面板DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class HomePanelDTO implements Serializable {

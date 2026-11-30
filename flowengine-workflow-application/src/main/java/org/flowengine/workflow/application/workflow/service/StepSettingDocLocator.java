@@ -11,7 +11,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Service;
 
 /**
- * 20261121-chenweihua：步骤级配置列（collaboration_config / automation_config 等）
+ * 步骤级配置列（collaboration_config / automation_config 等）
  * 的运行时统一定位器，供 {@link CollaborationGateService}（D3 会签）与
  * {@link AutomationRouteService}（D2 自动化条件）复用。
  *
@@ -66,7 +66,7 @@ public class StepSettingDocLocator {
                 return fromSnapshot;
             }
             // 2) 回退 legacy 表（老实例无快照 / 旧快照缺该列）
-            // 20261122-chenweihua：老实例 proc_definition_db_id 可能为空（仅 modelid 有值，
+            // 老实例 proc_definition_db_id 可能为空（仅 modelid 有值，
             // 实测实例 1e389928 即如此），此时改用 modelid 定位 legacy 表，
             // 否则回退恒 miss → 会签/自动化配置落默认值，步骤配置对老实例不生效。
             String modelId = instInfo.getProcDefinitionDbId() != null

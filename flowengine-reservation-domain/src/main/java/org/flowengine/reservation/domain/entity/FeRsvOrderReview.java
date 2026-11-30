@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 服务评价。
- * 20261007-chenweihua：一单可同时评价服务与受约人，用 target_type + target_id 区分，
+ * 一单可同时评价服务与受约人，用 target_type + target_id 区分，
  * 唯一约束保证同一单对同一对象只能评价一次——重复评价会让平均分被刷且无法追溯。
  *
  * <p>is_anonymous 为真时，前台展示与统计都要隐去评价人，

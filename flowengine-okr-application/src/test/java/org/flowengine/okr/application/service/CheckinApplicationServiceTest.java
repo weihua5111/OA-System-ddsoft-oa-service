@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 打卡应用服务测试。
  *
- * <p>20261010-chenweihua：打卡是 KR 进度<b>唯一</b>的合法写入口，
+ * <p>：打卡是 KR 进度<b>唯一</b>的合法写入口，
  * 因此本测试的重点不是「能存进去」，而是「什么情况下必须存不进去」。
  */
 @Tag("dev")
@@ -52,9 +52,9 @@ class CheckinApplicationServiceTest {
         checkinRepo = new StubCheckinRepository();
         cycleRepo = new StubCycleRepository();
         krRepo = new StubKeyResultRepository();
-        // 20261010-chenweihua：本类测打卡写路径与「任务完成≠KR 达成」红线，
+        // 本类测打卡写路径与「任务完成≠KR 达成」红线，
         // 数据权限不参与，注入 ALL 档位；权限接线由 CheckinDataScopeTest 单独覆盖。
-        // 20261110-chenweihua：计划层用空桩——本类用例的 KR 都不带计划，
+        // 计划层用空桩——本类用例的 KR 都不带计划，
         // 新校验（有计划才要求选计划）保持不触发，老断言一字不改。
         service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
                 new StubObjectiveRepository(), Scopes.permissive(),
@@ -537,7 +537,7 @@ class CheckinApplicationServiceTest {
     }
 
     /**
-     * 20261010-chenweihua：打卡服务在 M10 接线后需要目标仓库（KR 无 dept 时回退判目标部门）。
+     * 打卡服务在 M10 接线后需要目标仓库（KR 无 dept 时回退判目标部门）。
      * 本类用例的 KR 都自带 dept 或走 ALL 档位，此桩只需「查不到就返回 null」这一行为，
      * 权限本身由 CheckinDataScopeTest 覆盖。
      */

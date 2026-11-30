@@ -22,7 +22,6 @@ import java.util.regex.Pattern;
  *
  * <p>未识别的 Problem 退化为"BPMN 流程图不合法，请检查后重试"，原始 message 放在括号里供日志排查。
  *
- * @author 陈伟华
  */
 public final class BpmnValidationExceptionTranslator {
 

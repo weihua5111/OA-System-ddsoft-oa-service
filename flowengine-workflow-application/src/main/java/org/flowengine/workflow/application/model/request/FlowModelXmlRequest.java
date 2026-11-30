@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * 保存模型XML请求
  * <p>
- * 20260730-best practice：新增 rev 乐观锁字段。
+ * practice：新增 rev 乐观锁字段。
  * 前端从 getById() 拿到当前 rev，每次 saveXml 必须带回来；
  * 后端 WHERE id=? AND rev=? 校验，0 rows → 409 Conflict。
  */

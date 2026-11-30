@@ -42,8 +42,6 @@ import java.util.stream.Collectors;
  * 每档每任务每天至多一条（mergeKey 含日期，发送前查当日已发记录去重，避免十分钟扫描造成轰炸）；
  * 免打扰/合并由 {@link OaTaskNotifyService#sendBatch} 统一处理。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskReminderServiceImpl implements OaTaskReminderService {

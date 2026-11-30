@@ -10,7 +10,6 @@ import org.flowengine.application.oa.market.dto.ProductCategoryCreateDTO;
 /**
  * 市场产品应用服务接口
  *
- * @author 陈伟华
  */
 public interface MarketProductAppService {
 

@@ -39,7 +39,6 @@ import org.springframework.stereotype.Service;
 /**
  * Password authentication strategy
  *
- * @author Michelle.Chung
  */
 @Slf4j
 @Service("password" + IAuthStrategy.BASE_NAME)
@@ -109,14 +108,14 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         model.setExtra(LoginHelper.OS_KEY, loginUser.getOs());
         model.setExtra(LoginHelper.IPADDR_KEY, ipaddr);
         model.setExtra(LoginHelper.LOGIN_LOCATION_KEY, loginLocation);
-        // 20261113：deviceType 已在上方 model.setDeviceType() 走 sa-token 原生字段；
+        // deviceType 已在上方 model.setDeviceType() 走 sa-token 原生字段；
         // 1.46 起它是 JWT 保留字，不能再 setExtra，否则抛 SaJwtException。
-        // 20261002-chenweihua：补 userId extra（必须在 StpUtil.login 之前设置才会写入 token），
+        // 补 userId extra（必须在 StpUtil.login 之前设置才会写入 token），
         // 与 LoginHelper.login() 口径一致，否则 rebuildLoginUserFromExtra() 取不到 userId 返回 null
         model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
-        // 20261002-chenweihua：补 username/nickname extra，使会话重建的字段完整度与 LoginHelper.login() 对齐
+        // 补 username/nickname extra，使会话重建的字段完整度与 LoginHelper.login() 对齐
         model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
-        // 20261104-chenweihua：上面这条注释写了 nickname，实际只落了 username，昵称一直缺。
+        // 上面这条注释写了 nickname，实际只落了 username，昵称一直缺。
         // LoginHelper.getNickName() 读的就是这个 extra，缺失时全站 30+ 处「操作人姓名」
         // （合同任务评论人、工单申请人、变更申请/审批人等）都会写成空。
         // 必须在 StpUtil.login 之前设置才会写进 token；Redis 会话缓存那条兜底路径
@@ -125,7 +124,7 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         model.setExtra(LoginHelper.DEPT_KEY, loginUser.getDeptId());
         model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
         StpUtil.login(loginUser.getLoginId(), model);
-        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token，消除永不过期的僵尸会话键
+        // 会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token，消除永不过期的僵尸会话键
         LoginHelper.cacheLoginUser(loginUser);
 
         LoginVo loginVo = new LoginVo();
@@ -160,7 +159,6 @@ public class PasswordAuthStrategy implements IAuthStrategy {
     private SysUserVo loadUserByUsername(String username) {
         SysUserVo user = userMapper
             .selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
-        // 20261018-安全加固（SEC-01-01，账户枚举）：
         // 原实现「用户不存在」抛 user.not.exists（文案还回显传入的账号），
         // 「密码错误」走另一条文案，两条不同响应即可批量筛出有效用户名；
         // 且 user.blocked 只对已存在的账号抛出，本身也是第三条枚举通道。

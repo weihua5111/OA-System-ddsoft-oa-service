@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 /**
  * 伙伴统计卡片（契约 01 卷 §1.2 GET /partner/info/stats，demo store.ts 口径逐字）。
- * 20261116-chenweihua：total=伙伴数；qualified=主档 qualified 数；
+ * total=伙伴数；qualified=主档 qualified 数；
  * pending=准入申请 submitted 数（不是伙伴状态）；expiring=资质 expiring|expired 记录数；
  * amount=Σ 主档 annualAmount（万元）。默认 scope=mine 收敛。
  */

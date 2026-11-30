@@ -41,11 +41,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 评标应用服务契约口径测试（契约 06 卷 §6.5.2 评审打分/出具报告）。
- * 20261117-chenweihua：钉住打分守卫序（委员会成员/报告已出具禁改）、加权总分、覆盖式 upsert、
+ * 钉住打分守卫序（委员会成员/报告已出具禁改）、加权总分、覆盖式 upsert、
  * 偏离度 warn 阈值与按 expertId upsert、报告全员完成门禁与推荐文案模板。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

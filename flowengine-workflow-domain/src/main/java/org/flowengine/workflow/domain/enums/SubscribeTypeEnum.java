@@ -5,8 +5,6 @@ import lombok.Getter;
 /**
  * 订阅类型枚举
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Getter
 public enum SubscribeTypeEnum {

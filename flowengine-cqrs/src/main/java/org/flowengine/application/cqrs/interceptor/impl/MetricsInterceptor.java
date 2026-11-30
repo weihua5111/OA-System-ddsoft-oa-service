@@ -21,8 +21,6 @@ import java.util.concurrent.TimeUnit;
  *   <li>afterCompletion：异常时也记录完成指标</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-07-25
  */
 @Slf4j
 @RequiredArgsConstructor

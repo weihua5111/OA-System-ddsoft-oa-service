@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 生效范围（人员 / 部门 / 角色）列的 CSV 精确匹配工具。
  *
- * <p>20261020-chenweihua-修复 get-matched 的子串误匹配（越权取到别人的配置）</p>
+ * <p> get-matched 的子串误匹配（越权取到别人的配置）</p>
  *
  * <p>背景：system_basic_config / system_theme_config / system_tabbar_config / system_watermark_config /
  * system_float_config / system_contextmenu_config / system_blacklist_whitelist_config /

@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 采集接入情况（契约 OpsIngestRow）。
  */
 @Data

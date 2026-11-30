@@ -11,8 +11,6 @@ import lombok.AllArgsConstructor;
  * workflow 域通过防腐层端口查询用户信息（昵称、登录名等），
  * 不直接依赖 infrastructure 层的 SysUserMapper/SysUserPO。
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Data
 @NoArgsConstructor

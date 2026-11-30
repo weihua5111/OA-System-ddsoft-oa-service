@@ -9,7 +9,6 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 监测场景（契约 Scene）。followed 是<b>按当前登录用户</b>关注的场景，不是演示态常量。
  */
 @Data

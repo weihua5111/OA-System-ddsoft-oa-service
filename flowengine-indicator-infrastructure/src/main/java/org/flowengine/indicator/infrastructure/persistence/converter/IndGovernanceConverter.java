@@ -14,7 +14,6 @@ import org.flowengine.indicator.infrastructure.persistence.IndUnitConversionPO;
 import java.math.BigDecimal;
 
 /**
- * 20261115-chenweihua
  * 治理类 PO ↔ 领域模型（关系/口径版本/血缘/单位换算）。
  * numeric ↔ double 只在边界转换，算法层全程 double 与前端 IEEE754 对齐。
  */

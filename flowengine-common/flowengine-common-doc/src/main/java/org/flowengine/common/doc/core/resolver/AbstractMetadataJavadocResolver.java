@@ -15,7 +15,6 @@ import java.util.function.Supplier;
  * 桥接类：从 org.flowengine.common.doc.core.resolver.AbstractMetadataJavadocResolver 复制
  *
  * @param <M> 元数据类型
- * @author 秋辞未寒
  */
 public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResolver {
 

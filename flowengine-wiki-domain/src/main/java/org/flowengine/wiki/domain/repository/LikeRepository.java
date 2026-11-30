@@ -7,7 +7,7 @@ import java.util.Set;
 
 /**
  * 点赞仓储端口。
- * 20261127-chenweihua：语义与收藏一致（幂等新增、按影响行数决定计数增减）。
+ * 语义与收藏一致（幂等新增、按影响行数决定计数增减）。
  */
 public interface LikeRepository {
 

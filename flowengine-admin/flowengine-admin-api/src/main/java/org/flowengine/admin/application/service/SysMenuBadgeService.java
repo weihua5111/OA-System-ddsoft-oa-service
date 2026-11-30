@@ -50,7 +50,7 @@ public class SysMenuBadgeService {
     /**
      * 微标响应体的读取上限。
      *
-     * <p>20261018-chenweihua：只需要从 JSON 里取一个 count 数字，
+     * <p>：只需要从 JSON 里取一个 count 数字，
      * 用 {@code BodyHandlers.ofString()} 会把整个响应体读进堆；
      * 微标地址由管理员配置，配一个返回超大 body 的地址即可打满堆。</p>
      */
@@ -133,7 +133,7 @@ public class SysMenuBadgeService {
         }
         
         try {
-            // 20261018-chenweihua：url 来自菜单上的微标配置、由服务端代为发起请求，
+            // url 来自菜单上的微标配置、由服务端代为发起请求，
             // 不校验就等于允许把请求打到内网与云元数据地址
             SsrfGuard.assertUrlAllowed(url);
 

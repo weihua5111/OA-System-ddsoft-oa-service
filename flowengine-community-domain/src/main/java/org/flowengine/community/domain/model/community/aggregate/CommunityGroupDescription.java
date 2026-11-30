@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 社区小组描述聚合根
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Getter
 @Setter

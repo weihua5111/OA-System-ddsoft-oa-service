@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 投标保证金接口（契约 06 卷 §6.5.1 读 + §6.5.2 缴纳/退还）。
  *
- * <p>20261117-chenweihua：缴纳/退还成功文案经 R.okMsg 原样回传。
+ * <p>：缴纳/退还成功文案经 R.okMsg 原样回传。
  * 权限段 partner:procurement:deposit:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

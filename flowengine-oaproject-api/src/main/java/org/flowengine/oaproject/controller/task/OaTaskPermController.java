@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 任务权限Controller（B-P4-04：字段/评论可见范围、数据范围）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/perm")

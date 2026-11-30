@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 问答回答。
- * 20261126-chenweihua：纯 POJO，字段与 qa_answer 迁移列一一对应；
+ * 纯 POJO，字段与 qa_answer 迁移列一一对应；
  * attachments 为 String 存 JSON 数组；is_accepted char(1)（0 否 / 1 是），
  * 采纳排序（is_accepted DESC, like_count DESC, create_time ASC）由仓储实现承担。
  */

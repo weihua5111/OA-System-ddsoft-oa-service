@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_quota 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：company 档；实体 updatedBy/updatedAt 映射 biz_updated_by/biz_updated_at。
+ * company 档；实体 updatedBy/updatedAt 映射 biz_updated_by/biz_updated_at。
  */
 @Data
 @Accessors(chain = true)

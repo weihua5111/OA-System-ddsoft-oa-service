@@ -38,14 +38,14 @@ public class FlowableModelEditorService {
     private final WorkflowModelMapper workflowModelMapper;
 
     /**
-     * 20261015-审计整改：模型级写授权。控制器上的功能权限注解只校验「能不能调用模型模块」，
+     * 模型级写授权。控制器上的功能权限注解只校验「能不能调用模型模块」，
      * 不校验「这个 modelId 是不是当前用户的」。保存/发布前统一调用，禁止登录用户之间
      * 互相改写、发布对方的流程模型。
      * <p>
      * 规则（fail-closed）：未登录直接拒绝；管理员（admin 角色或 userId=1）放行；
      * 模型创建人与当前登录人一致放行；创建人不可解析（如 "system" 或空）时仅管理员可写。
      * <p>
-     * 20261015-chenweihua 修正比较口径：fe_wf_model.create_by 存的是登录标识
+     * 修正比较口径：fe_wf_model.create_by 存的是登录标识
      * （Sa-Token 的 "sys_user:1" 形式，见 FlowModelApplicationService.resolveCurrentUserId），
      * 不是账号名。原实现拿 SecurityUtils.getUsername() 去比永远不相等，
      * 等于把创建者校验退化成"仅管理员可写"。改为双方统一折算成用户主键再比较，
@@ -75,7 +75,7 @@ public class FlowableModelEditorService {
         }
     }
 
-    /** 20261015-chenweihua：取当前登录用户主键；无登录态或解析失败时返回 null。 */
+    /** 取当前登录用户主键；无登录态或解析失败时返回 null。 */
     private Long currentUserIdOrNull() {
         try {
             return LoginHelper.getUserId();
@@ -85,7 +85,7 @@ public class FlowableModelEditorService {
     }
 
     /**
-     * 20261015-chenweihua：把 create_by 的存储形态折算成用户主键。
+     * 把 create_by 的存储形态折算成用户主键。
      * 兼容 "sys_user:1"（登录标识）与 "1"（纯主键）两种写法；
      * "system"、空串等非数字形态返回 null，交由调用方按 fail-closed 处理。
      */
@@ -161,7 +161,7 @@ public class FlowableModelEditorService {
             log.info("模型已保存到本地存储: {}", modelId);
 
         } catch (WorkflowBusinessException e) {
-            // 20261015-审计整改（P2-01）：失败统一抛业务异常，不再返回 status=error 的成功信封，
+            // 失败统一抛业务异常，不再返回 status=error 的成功信封，
             // 避免调用方按 HTTP 200 判定保存成功。
             throw e;
         } catch (Exception e) {
@@ -208,7 +208,7 @@ public class FlowableModelEditorService {
             return resultNode;
 
         } catch (WorkflowBusinessException e) {
-            // 20261015-审计整改（P2-01）：失败统一抛业务异常，不再返回 status=error 的
+            // 失败统一抛业务异常，不再返回 status=error 的
             // 成功信封，避免调用方按 HTTP 200 判定保存成功。
             throw e;
         } catch (Exception e) {
@@ -233,7 +233,7 @@ public class FlowableModelEditorService {
             if (localModel == null) {
                 throw new WorkflowBusinessException("模型不存在: " + modelId);
             }
-            // 20261015-审计整改：发布同样需要模型级写授权。
+            // 发布同样需要模型级写授权。
             assertModelWritable(localModel);
 
             // 2. 获取模型编辑器JSON
@@ -246,13 +246,13 @@ public class FlowableModelEditorService {
             org.flowable.engine.repository.Deployment deployment = repositoryService.createDeployment()
                     .name(localModel.getName())
                     .key(localModel.getKey())
-                    // 20261017-chenweihua：category_id 已迁移为 bigint，
+                    // category_id 已迁移为 bigint，
                     // 而 Flowable 的 Deployment.category 是字符串，这里只做一次形态转换。
                     .category(localModel.getCateid() != null ? String.valueOf(localModel.getCateid()) : "")
                     .addString(modelId + ".bpmn20.xml", editorJson)
                     .deploy();
 
-            // 20260801-bug-fix：发布到 Flowable 后，同步把版本号回写到业务表（fe_wf_proc_info、
+            // 发布到 Flowable 后，同步把版本号回写到业务表（fe_wf_proc_info、
             //   fe_wf_model），否则流程定义页（走 fe_wf_proc_info）、BPMN 编辑器顶部"当前版本"
             //   （走 fe_wf_model）显示的版本号都会比 Flowable 实际部署的旧，
             //   导致下次部署确认框错误地提示 "v2 → v3"，但其实已经部署到 v8。
@@ -266,7 +266,7 @@ public class FlowableModelEditorService {
             return resultNode;
 
         } catch (WorkflowBusinessException e) {
-            // 20261015-审计整改（P2-01）：发布失败不再包装成成功响应。
+            // 发布失败不再包装成成功响应。
             throw e;
         } catch (Exception e) {
             log.error("发布模型失败: {}", e.getMessage(), e);
@@ -333,7 +333,7 @@ public class FlowableModelEditorService {
                         if (modelVersion == null || modelVersion < flowableVersion) {
                             modelPo.setVersion(flowableVersion);
                             modelPo.setProcVersion(flowableVersion);
-                            // 20260801-bug-fix：先把同 model_key 下其他 latest_version=true 的行翻成 false，
+                            // 先把同 model_key 下其他 latest_version=true 的行翻成 false，
                             //   再把当前行置 true，确保同 key 下 latest_version 唯一
                             int cleared = workflowModelMapper.clearLatestVersion(
                                     modelPo.getKey(), currentId);

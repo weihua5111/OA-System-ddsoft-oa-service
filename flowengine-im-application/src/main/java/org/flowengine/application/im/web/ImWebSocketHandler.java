@@ -35,7 +35,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20260321-陈伟华-IM WebSocket处理器
+ * IM WebSocket处理器
  * <p>
  * 功能说明：
  * 1. 处理WebSocket连接建立/断开
@@ -47,13 +47,12 @@ import java.util.Set;
  *    - heartbeat: 心跳保活
  * 4. 连接管理：记录每个用户的WebSocket连接
  * <p>
- * 20260902-重构：连接表从本类的私有静态 Map 迁到 {@link ImWebSocketSessionRegistry}，
+ * 连接表从本类的私有静态 Map 迁到 {@link ImWebSocketSessionRegistry}，
  * 推送统一走 {@link ImRealtimePushService}。原因是原来只有本类能推 WebSocket，
  * 业务层（发消息、标记已读）推不了，导致 HTTP 路径产生的消息到不了 WebSocket 通道。
  * <p>
  * URL: ws://host/ws-im-native/websocket/{userId}
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Component
@@ -71,11 +70,11 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     private final ImSecurityUtil securityUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
     
-    // 20260908-新增：注入消息可靠性服务
+    // 注入消息可靠性服务
     private final ImMessageReliabilityService reliabilityService;
-    // 20260912-新增：正在输入状态
+    // 正在输入状态
     private final ImTypingService typingService;
-    // 20260912-新增：设备在线登记
+    // 设备在线登记
     private final ImDevicePresenceService devicePresenceService;
 
     // ========== 连接生命周期 ==========
@@ -97,7 +96,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         log.info(">>>> [WS] Step1: 用户{}建立WebSocket连接，当前WS连接数: {}", userId, wsRegistry.onlineCount());
 
         // 发送连接成功消息。
-        // 20261001-chenweihua：客户端可能在握手成功后半秒内就关掉标签页/刷新页面，此时 Tomcat 已关掉
+        // 客户端可能在握手成功后半秒内就关掉标签页/刷新页面，此时 Tomcat 已关掉
         // 底层 socket，sendMessage 会抛 IllegalStateException（"...session has been closed"）。异常一旦
         // 逃出本方法，ExceptionWebSocketHandlerDecorator 会再加一条 ERROR「Closing session due to
         // exception」并强制关会话，日志里就成了两条互相干扰的错误。这里把「发不出去」直接当成
@@ -114,7 +113,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         }
         log.info(">>>> [WS] Step2: 已发送open消息给{}", userId);
 
-        // 20260526-新增：发送所有在线用户列表给新连接的用户
+        // 发送所有在线用户列表给新连接的用户
         log.info(">>>> [WS] Step3: 开始调用sendOnlineUsersList给{}", userId);
         if (!sendOnlineUsersList(userId, session)) {
             log.info("[WS] 在线用户列表未发完即断线，跳过上线流程: userId={}", userId);
@@ -123,25 +122,25 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         }
         log.info(">>>> [WS] Step4: sendOnlineUsersList完成");
 
-        // 20260526-新增：广播用户上线状态给所有 WebSocket 连接
+        // 广播用户上线状态给所有 WebSocket 连接
         log.info(">>>> [WS] Step5: 开始广播上线状态");
         broadcastToWebSocket(userId, "online");
-        // 20260526-新增：同时通知 SSE 连接
+        // 同时通知 SSE 连接
         log.info(">>>> [WS] Step6: 开始通知SSE服务");
         sseService.pushUserOnlineStatus(userId, "online");
 
-        // 20260807-新增：用户上线时拉取离线消息
+        // 用户上线时拉取离线消息
         log.info(">>>> [WS] Step7: 开始拉取离线消息");
         try {
             messageEndpointService.replayOffline(userId);
-            // 20260908-新增：使用可靠性服务推送离线消息
+            // 使用可靠性服务推送离线消息
             reliabilityService.pushOfflineMessages(userId);
             log.info(">>>> [WS] Step8: 离线消息拉取完成");
         } catch (Exception e) {
             log.error("[WS] 拉取离线消息失败: userId={}, err={}", userId, e.getMessage());
         }
 
-        // 20260807-新增：同步用户所在的群组成员列表（需登录上下文）
+        // 同步用户所在的群组成员列表（需登录上下文）
         log.info(">>>> [WS] Step9: 开始同步群组成员");
         try {
             ImSaTokenBinder.runWithToken(extractToken(session), () -> syncUserGroups(userId));
@@ -154,7 +153,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * 20260807-新增：同步用户所在的群组成员列表
+     * 同步用户所在的群组成员列表
      */
     private void syncUserGroups(String userId) {
         try {
@@ -185,14 +184,14 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * 20260526-新增：发送所有在线用户列表给指定用户
+     * 发送所有在线用户列表给指定用户
      *
-     * 20261001-chenweihua：改为返回是否发完。对端在名单还没发完时就把连接关掉是常态
+     * 改为返回是否发完。对端在名单还没发完时就把连接关掉是常态
      * （浏览器关标签页/刷新），继续往下发只会继续失败；把结果交回调用方，让它收口。
      */
     private boolean sendOnlineUsersList(String userId, WebSocketSession session) {
         try {
-            // 20260526-修复：先给自己发送上线消息（让用户自己的会话显示为在线）
+            // 先给自己发送上线消息（让用户自己的会话显示为在线）
             String selfOnlineMsg = objectMapper.writeValueAsString(Map.of(
                     "type", ImPushTypeConstants.USER_LOGIN,
                     "userId", userId,
@@ -278,7 +277,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 return;
             }
 
-            // 20260911：上行业务依赖 LoginHelper，临时绑定握手时的 token
+            // 上行业务依赖 LoginHelper，临时绑定握手时的 token
             String token = extractToken(session);
             switch (type) {
                 case ImPushTypeConstants.FRIEND -> ImSaTokenBinder.runWithToken(token, () -> handleFriendMessage(userId, data, session));
@@ -286,7 +285,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 case ImPushTypeConstants.MSG_STATE -> ImSaTokenBinder.runWithToken(token, () -> handleMsgStateMessage(userId, data, session));
                 case ImPushTypeConstants.TYPING -> ImSaTokenBinder.runWithToken(token, () -> handleTypingMessage(userId, data));
                 case ImPushTypeConstants.HEARTBEAT -> handleHeartbeat(userId, session);
-                // 20261017-chenweihua：未知 type 原来只 log.debug 后静默丢弃。
+                // 未知 type 原来只 log.debug 后静默丢弃。
                 // 客户端发完就等回执，收不到任何东西就永远挂着，既不知道失败也不知道原因，
                 // 最后只能靠超时兜底，而超时点在业务层看不出来。
                 // 这里补一条 error 回包：回包文案固定，不把 type 原样回显，
@@ -305,16 +304,16 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     /**
      * WebSocket连接异常
      *
-     * 20260526-修复：添加 session 清理，防止僵尸连接残留
+     * 添加 session 清理，防止僵尸连接残留
      *
-     * 20261001-chenweihua：改为不向外抛任何异常。旧实现直接取 exception.getMessage()，
+     * 改为不向外抛任何异常。旧实现直接取 exception.getMessage()，
      * 且清理逻辑裸奔没有兜底，一旦 exception 为 null（底层容器直接掐断连接时会出现）
      * 或清理过程本身抛错，异常就会冒泡到 ExceptionWebSocketHandlerDecorator，
      * 由它再记一条 ERROR「Closing session due to exception」并强制关会话。
      * 于是日志里出现两条互相干扰的错误，真正原因被淹没。
      * 这里三处收口：日志 null 安全、清理单独 try/catch、会话仍开着才静默关闭。
      *
-     * 20261001-chenweihua：日志再分两档。浏览器刷新/关标签页时不会发关闭帧，Tomcat 读到 EOF
+     * 日志再分两档。浏览器刷新/关标签页时不会发关闭帧，Tomcat 读到 EOF
      * 抛 java.io.EOFException（无 message），旧代码只打 getMessage() 就成了「error=null」，
      * 每分钟几十条，真正的故障反而看不见。现在对端正常消失只留一行 info（对齐
      * PlusWebSocketHandler 的既有口径），其余仍按 warn 打全堆栈，便于定位。
@@ -334,7 +333,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 wsRegistry.unregister(userId, session);
                 log.info("[WS] 清理异常连接: userId={}, remaining={}, stillOnline={}",
                         userId, wsRegistry.onlineCount(), wsRegistry.isOnline(userId));
-                // 20260911：仅当该用户已无任何 WS 时再通知 SSE 占线踢出，避免多端互相踢
+                // 仅当该用户已无任何 WS 时再通知 SSE 占线踢出，避免多端互相踢
                 if (!wsRegistry.isOnline(userId)) {
                     sseService.pushOccupyUser(userId);
                 }
@@ -355,7 +354,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
     /**
      * WebSocket 连接远程关闭
-     * 20260526-新增：确保连接断开时正确清理
+     * 确保连接断开时正确清理
      */
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
@@ -371,7 +370,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             log.info("[WS] 用户{}断开连接，reason={}，remainingConnections={}，userStillOnline={}",
                     userId, status, wsRegistry.onlineCount(), stillOnline);
 
-            // 20260911：同账号多端——仅当该用户已无剩余 WS 时才广播 offline
+            // 同账号多端——仅当该用户已无剩余 WS 时才广播 offline
             if (!stillOnline) {
                 broadcastToWebSocket(userId, "offline");
                 sseService.pushUserOnlineStatus(userId, "offline");
@@ -382,7 +381,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     // ========== 消息处理 ==========
 
     /**
-     * 20261106-chenweihua：WS 帧 → 发送命令，整帧一次映射。
+     * WS 帧 → 发送命令，整帧一次映射。
      *
      * 原来这里是逐字段取值（content/contentType/会话对象/reply 五项），其余字段被静默丢弃，
      * 实测后果有三条：
@@ -421,7 +420,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             Long timestampVal = result.getTimestamp();
             long ts = timestampVal != null ? timestampVal : System.currentTimeMillis();
 
-            // 20260911-修复：sendMessage 事务后已通过 ImRealtimePushService 三通道推送，此处不再重复推送，避免双份消息
+            // sendMessage 事务后已通过 ImRealtimePushService 三通道推送，此处不再重复推送，避免双份消息
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", ImPushTypeConstants.ACK,
@@ -441,7 +440,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     /**
      * 处理群聊消息
      * <p>
-     * 20260902-修复：原来这里只有一句 {@code TODO: 实际应查询群成员列表，逐个推送}，
+     * 原来这里只有一句 {@code TODO: 实际应查询群成员列表，逐个推送}，
      * 实际靠 {@code sseService.broadcastGroupMessage} 广播了事——群成员里走 WebSocket 的人
      * 根本收不到群消息。现改为先查群成员再逐个投递，查不到成员时保留原广播逻辑兜底。
      */
@@ -454,7 +453,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             Long timestampVal = result.getTimestamp();
             long ts = timestampVal != null ? timestampVal : System.currentTimeMillis();
 
-            // 20260911-修复：群推送已由 sendMessage → pushWithFallback（查成员 + RealtimePush）完成，此处不再重复推送/全员广播
+            // 群推送已由 sendMessage → pushWithFallback（查成员 + RealtimePush）完成，此处不再重复推送/全员广播
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", ImPushTypeConstants.ACK,
@@ -474,7 +473,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     /**
      * 处理已读回执
      * <p>
-     * 20260902-新增：除了转发给原发送者，还要落一条已读记录，
+     * 除了转发给原发送者，还要落一条已读记录，
      * 否则 /fe/im/message/readInfo 查"谁读过这条消息"时拿不到 WS 通道上报的已读。
      */
     private void handleMsgStateMessage(String userId, Map<String, Object> data, WebSocketSession session) {
@@ -597,7 +596,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     /**
      * 传输错误是否属于「对端正常消失」这一类。
      *
-     * 20261001-chenweihua：以异常类型为主、文案为辅。浏览器刷新或关标签页时不会发关闭帧，
+     * 以异常类型为主、文案为辅。浏览器刷新或关标签页时不会发关闭帧，
      * Tomcat 读到 EOF 抛 java.io.EOFException（message 为 null），只按文案判断必然漏掉它，
      * 这正是老日志里「error=null」的来源；Connection reset 属于同类，一并收进来。
      * message 为 null 的其它异常不当作常见情况，仍要打堆栈，免得把真故障吞掉。
@@ -627,7 +626,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     /**
      * 安全发送：会话已关闭或底层写入失败时返回 false，绝不外抛。
      *
-     * 20261001-chenweihua：握手成功后客户端立刻消失时，Tomcat 已关掉 socket 而 Spring 还在
+     * 握手成功后客户端立刻消失时，Tomcat 已关掉 socket 而 Spring 还在
      * 往下走，sendMessage 会抛 IllegalStateException。此处吞掉并交回 false，
      * 由调用方收口，避免异常冒到 ExceptionWebSocketHandlerDecorator 再刷一条 ERROR。
      */
@@ -718,7 +717,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * 20260526-新增：广播用户上下线状态给所有 WebSocket 连接（除自己外）
+     * 广播用户上下线状态给所有 WebSocket 连接（除自己外）
      */
     private void broadcastToWebSocket(String userId, String status) {
         String msg;
@@ -738,7 +737,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
     /**
      * 监听用户在线状态变更事件（由 SSE 服务发布）
-     * 20260526-新增：确保 SSE 用户上线时 WebSocket 用户也能收到通知
+     * 确保 SSE 用户上线时 WebSocket 用户也能收到通知
      */
     @EventListener
     public void onUserOnlineStatus(UserOnlineStatusEvent event) {

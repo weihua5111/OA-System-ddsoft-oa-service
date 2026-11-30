@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * M9 复盘收口测试：学习库检索 + 复制上季。
  *
- * <p>20261010-chenweihua：方案 §4 M9 三项为「复盘记录、学习库、复制上季」。
+ * <p>：方案 §4 M9 三项为「复盘记录、学习库、复制上季」。
  * 前两项 S1 已有，本组测试针对的是<b>后两项的落地缺口</b>：
  *
  * <ul>
@@ -66,7 +66,7 @@ class ReviewLibraryAndCopyTest {
     }
 
     /**
-     * 20261010-chenweihua：复盘的「有效」口径统一到这一处。
+     * 复盘的「有效」口径统一到这一处。
      *
      * <p>学习库、按周期取、检索三条路径都必须用同一个定义（已提交 且 未删除）。
      * 三条路径各写一遍过滤条件，正是「桩与生产语义漂移」的来源——
@@ -243,7 +243,7 @@ class ReviewLibraryAndCopyTest {
 
         @Override
         public List<FeOkrReview> selectByCycleId(Long cycleId) {
-            // 20261010-chenweihua：真实现（FeOkrReviewMapper.selectByCycleId）只返回「已提交」的复盘，
+            // 真实现（FeOkrReviewMapper.selectByCycleId）只返回「已提交」的复盘，
             // 桩必须同口径，否则会出现「桩里看得见草稿、生产看不见」的假绿。
             return rows.stream().filter(r -> cycleId.equals(r.getCycleId()))
                     .filter(ReviewLibraryAndCopyTest::isEffective)

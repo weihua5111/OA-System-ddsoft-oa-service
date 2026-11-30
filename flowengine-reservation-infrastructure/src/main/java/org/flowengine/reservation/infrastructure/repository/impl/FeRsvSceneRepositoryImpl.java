@@ -18,7 +18,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 /**
  * 场景分类仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件，理由同维保计划仓储。
+ * 显式 del_flag 条件，理由同维保计划仓储。
  */
 @RequiredArgsConstructor
 @Repository

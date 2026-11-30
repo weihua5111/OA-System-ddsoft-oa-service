@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 部门扩展保存DTO
  *
- * @author ChenWeihua
  */
 public record SysDeptExtendSaveDTO(
         @NotNull(message = "部门ID不能为空")

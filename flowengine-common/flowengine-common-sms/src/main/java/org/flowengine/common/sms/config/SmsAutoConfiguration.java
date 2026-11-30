@@ -14,10 +14,9 @@ import org.springframework.context.annotation.Primary;
 /**
  * 短信配置类
  *
- * <p>20261020-chenweihua-补 {@link SmsCaptchaProperties} 与 {@link SmsCaptchaSender}，
+ * <p> {@link SmsCaptchaProperties} 与 {@link SmsCaptchaSender}，
  * 让短信验证码有可用的发送通道（此前 {@code GET /resource/sms/code} 直接返回「不支持」）。</p>
  *
- * @author Feng
  */
 @AutoConfiguration
 @EnableConfigurationProperties(SmsCaptchaProperties.class)

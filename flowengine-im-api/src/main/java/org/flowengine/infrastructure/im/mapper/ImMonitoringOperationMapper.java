@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * IM监控操作 Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImMonitoringOperationMapper extends BaseMapper<ImMonitoringOperationPO> {
@@ -21,7 +20,7 @@ public interface ImMonitoringOperationMapper extends BaseMapper<ImMonitoringOper
     /**
      * 根据用户ID查询监控列表
      * <p>
-     * 20261017-chenweihua：原来这四个自定义方法既没有 XML 也没有注解，
+     * 原来这四个自定义方法既没有 XML 也没有注解，
      * MyBatis 找不到对应语句，一旦被调用就是 BindingException，
      * 等于整条持久化链路从未真正跑通过。这里按 PO 的驼峰↔下划线映射补齐实现，
      * 与 ImMessageFavoriteMapper 一致用注解，不额外引入 XML。

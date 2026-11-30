@@ -22,8 +22,6 @@ import java.util.Map;
  * 也会把引擎 API 漏进 domain（domain 模块根本没有 flowable 依赖）。因此端口只暴露调用方真正需要的
  * 「部署 ID」这一个值，由适配器负责做外层类型 → 领域语义的收敛。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface FlowableEngineGateway {
 
@@ -65,7 +63,7 @@ public interface FlowableEngineGateway {
      */
     void undeployProcess(String processDefinitionKey);
 
-    // ==================== 20261014-A0-2 第 6 批新增 ====================
+    // ====================  第 6 批新增 ====================
     // 背景：FreeFlowApplicationService / ProcessInstanceDraftService / ProcessInstanceQueryService
     // 此前直接注入 FlowableEngineService 产生 application→infrastructure 反向依赖。
     // 按绞杀者范式，只把这三个 service 当前真正调用的引擎动作逐个提升为端口方法，
@@ -137,7 +135,7 @@ public interface FlowableEngineGateway {
     /**
      * 判断指定用户在该流程实例上是否承担过任务（已办或在办）。
      *
-     * <p>20261018-chenweihua：{@link #getHandledInstanceIds(String)} 只能回答
+     * <p>：{@link #getHandledInstanceIds(String)} 只能回答
      * 「这个人办过哪些实例」，答不了「这个人是不是这个实例的办理人」——
      * 调用方若拿它的返回值做成员判定，就得把该用户全部历史实例拉进内存才能取一个布尔值。
      * 访问控制是逐请求的高频路径，这里给一条按实例收敛的查询。</p>
@@ -182,7 +180,7 @@ public interface FlowableEngineGateway {
      */
     Map<String, Object> getVariables(String executionId);
 
-    // ==================== 20261014-A0-2 第 6 批（第二批新增） ====================
+    // ====================  第 6 批（第二批新增） ====================
     // 背景：ProcessInstanceLifecycleService 此前直接注入 FlowableEngineService，
     // 按绞杀者范式把它的引擎动作逐个提升为端口方法。返回类型一律收敛为 JDK 类型或 void。
 
@@ -230,7 +228,7 @@ public interface FlowableEngineGateway {
     /**
      * 由业务主键反查引擎侧真正的流程实例 ID。
      *
-     * <p>20261015-chenweihua（P1-08 自审修正）：必须存在这个转换。
+     * <p> 自审修正）：必须存在这个转换。
      * 启动时 {@code startProcessInstance} 传的是 {@code businessKey = fe_wf_inst_info.inst_id}，
      * Flowable 会自行分配 {@code ACT_HI_PROCINST.ID_}，两者<b>不相等</b>（实测库上
      * {@code ID_ = inst_id} 命中 0 行、{@code BUSINESS_KEY_ = inst_id} 命中全部）。

@@ -13,10 +13,9 @@ import java.util.Map;
 /**
  * IM 异步消息服务（STOMP / SimpMessagingTemplate 遗留路径）
  * <p>
- * 20260912：默认不下线装配；主路径已用 native WS / SSE / Polling。
+ * 默认不下线装配；主路径已用 native WS / SSE / Polling。
  * 仅当 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
  *
- * @author 陈伟华
  * @deprecated 使用 {@code ImRealtimePushService}
  */
 @Deprecated

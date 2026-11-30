@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 站内信分类（契约 05 卷 §5.9 专项族 notify，字典 message_category）。
- * 20261116-chenweihua：真源 demo/notify.ts MessageCategory / messageCategoryLabel。
+ * 真源 demo/notify.ts MessageCategory / messageCategoryLabel。
  */
 @Getter
 public enum PartnerMessageCategoryEnum {

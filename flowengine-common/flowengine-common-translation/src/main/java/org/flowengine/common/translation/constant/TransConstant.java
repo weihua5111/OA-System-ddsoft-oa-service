@@ -3,7 +3,6 @@ package org.flowengine.common.translation.constant;
 /**
  * 翻译常量
  *
- * @author 陈伟华
  */
 public interface TransConstant {
 

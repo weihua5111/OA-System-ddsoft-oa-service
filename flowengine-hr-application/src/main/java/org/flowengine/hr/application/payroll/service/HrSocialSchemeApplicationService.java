@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 社保公积金方案应用服务接口（资源 socialScheme）。
- * 20261117-chenweihua：同城市同年度唯一（服务层前置查重中文提示）；比率 0-1 校验；
+ * 同城市同年度唯一（服务层前置查重中文提示）；比率 0-1 校验；
  * 基数非负且下限≤上限（social-scheme.vue schemeError 逐字口径）。
  * 通用 CRUD 无副作用（B1 裁决红线）；被参保登记引用的方案禁删守卫在前端页面层（refCount），照 B0 口径。
  */

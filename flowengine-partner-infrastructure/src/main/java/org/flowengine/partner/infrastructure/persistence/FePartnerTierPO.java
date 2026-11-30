@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 伙伴 Kraljic 分层持久化对象（fe_partner_tier）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * 契约 updatedAt 字段由 Converter 映射 update_time 列，不另设列；remark 是分层调整原因留痕列。

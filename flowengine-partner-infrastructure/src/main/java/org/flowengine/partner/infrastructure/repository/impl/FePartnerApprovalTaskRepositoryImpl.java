@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 统一审批待办仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：SLA 排序为跨 source 派生计算（零裸 SQL）⇒ selectList 无分页（过滤 source/status/keyword，order id asc），
+ * SLA 排序为跨 source 派生计算（零裸 SQL）⇒ selectList 无分页（过滤 source/status/keyword，order id asc），
  * 由应用层内存 SLA 排序+分页。仅 task/list + handle ⇒ 无 insert/delete；handle 经 update（无 version，不做乐观锁）。
  */
 @RequiredArgsConstructor

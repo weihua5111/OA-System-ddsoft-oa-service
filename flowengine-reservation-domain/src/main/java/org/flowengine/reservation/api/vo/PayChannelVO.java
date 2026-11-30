@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 支付渠道配置对外视图。
- * 20261007-chenweihua：DDL 明确「任何 VO 不得回传原值」，本类<b>不声明</b>
+ * DDL 明确「任何 VO 不得回传原值」，本类<b>不声明</b>
  * merchantNo / appId / certPath / privateKeyPath 四个字段——
  * 不是靠赋 null，而是根本不存在这个字段，
  * 序列化时无论怎么用都不会把密文或明文带出去。

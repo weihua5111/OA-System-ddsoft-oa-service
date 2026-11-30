@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 作品集管理控制器
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController("feCollectedWorksController")

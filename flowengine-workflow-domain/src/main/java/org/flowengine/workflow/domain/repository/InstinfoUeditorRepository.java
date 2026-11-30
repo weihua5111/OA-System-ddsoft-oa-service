@@ -7,15 +7,13 @@ import java.util.List;
 /**
  * 文档编辑器内容仓储接口（domain 端口，对应 fe_wf_instinfo_ueditor 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 InstinfoUeditorService 对 infrastructure
+ * <p> 第 6 批新增：把 InstinfoUeditorService 对 infrastructure
  * InstinfoUeditorMapper/InstinfoUeditorPO 的依赖收敛为领域语义，
  * 出参用领域模型 {@link InstinfoUeditor}。只放当前真正被调用的方法。
  *
  * <p>删除可见性（{@code del_flag}）、BaseMapper 的 id 生成语义全部由 infrastructure
  * 侧适配器决定，端口不再重复表达。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface InstinfoUeditorRepository {
 

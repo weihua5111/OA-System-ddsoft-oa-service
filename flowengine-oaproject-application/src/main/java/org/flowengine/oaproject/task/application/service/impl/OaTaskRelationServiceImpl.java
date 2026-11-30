@@ -22,8 +22,6 @@ import java.util.stream.Collectors;
 /**
  * 关联单据服务实现（B-P4-03）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskRelationServiceImpl implements OaTaskRelationService {
@@ -57,7 +55,7 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
         relationMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：新增关联
+        // 补操作日志：新增关联
         taskLogService.record(dto.createTaskId(), "relation", "新增关联", null, dto.relationType(),
                 userId, LoginHelper.getUsername());
         return po.getId();
@@ -85,7 +83,7 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
 
     @Override
     public void delete(Long id) {
-        // 20261120-chenweihua 先取关联类型，删除成功后补操作日志（操作人取登录态）
+        // 先取关联类型，删除成功后补操作日志（操作人取登录态）
         CollabTaskRelationPO po = relationMapper.selectById(id);
         relationMapper.deleteById(id);
         if (po != null) {

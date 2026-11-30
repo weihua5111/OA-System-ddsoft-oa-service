@@ -7,12 +7,10 @@ import java.util.List;
 /**
  * 文档编辑器审阅记录仓储接口（domain 端口，对应 fe_wf_instinfo_ueditor_log 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 InstinfoUeditorService 对 infrastructure
+ * <p> 第 6 批新增：把 InstinfoUeditorService 对 infrastructure
  * InstinfoUeditorLogMapper/InstinfoUeditorLogPO 的依赖收敛为领域语义，
  * 出参用领域模型 {@link InstinfoUeditorLog}。只放当前真正被调用的方法。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface InstinfoUeditorLogRepository {
 

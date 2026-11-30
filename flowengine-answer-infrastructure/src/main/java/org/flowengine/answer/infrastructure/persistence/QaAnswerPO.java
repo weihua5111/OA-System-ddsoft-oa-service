@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261126-chenweihua
  * 问答回答持久化对象（qa_answer）——字段与 V20261126_01 迁移列一一对应。
  * attachments 为 text 列原样存取的 JSON 数组字符串；is_accepted char(1)（0 否 / 1 是）。
  */

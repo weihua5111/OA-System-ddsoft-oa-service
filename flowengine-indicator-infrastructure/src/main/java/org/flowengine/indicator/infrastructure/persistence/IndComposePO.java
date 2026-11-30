@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.math.BigDecimal;
 
 /**
- * 20261115-chenweihua
  * 构成持久化对象（ind_compose）。一行 = 一个构成项；ratio 存百分比（52 表示 52%），
  * value 读时按累计×ratio/100 现算不存库。
  */

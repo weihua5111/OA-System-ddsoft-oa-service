@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 业务配置分类实体
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

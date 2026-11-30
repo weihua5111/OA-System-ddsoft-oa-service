@@ -9,7 +9,6 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 首页汇总（契约 HomeSummary）。rate = ingested/total*100（保留 2 位）；
  * demoCount 是演示样例个数，接口态取 0；deptStats/unitIngest 来自落表 JSON。
  */

@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 价盘列表查询条件（契约 03 卷 §3.4 pricebook/list，company 档）。
- * 20261116-chenweihua：价盘跨分公司统一，无归属列、不做 scope 收敛（豁免理由见服务注释）。
+ * 价盘跨分公司统一，无归属列、不做 scope 收敛（豁免理由见服务注释）。
  */
 @Data
 @Accessors(chain = true)

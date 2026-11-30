@@ -6,7 +6,7 @@ import org.flowengine.avue.domain.model.entity.FreeFlowCc;
 
 /**
  * 自由流抄送 Mapper
- * 20261003-chenweihua：同包约定，单表 CRUD 由 BaseMapper 提供。
+ * 同包约定，单表 CRUD 由 BaseMapper 提供。
  */
 @Mapper
 public interface FreeFlowCcMapper extends BaseMapper<FreeFlowCc> {

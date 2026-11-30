@@ -6,7 +6,6 @@ import java.util.List;
 /**
  * 菜单信息 DTO
  *
- * @author 陈伟华 Team
  */
 @Data
 public class MenuInfoDTO {

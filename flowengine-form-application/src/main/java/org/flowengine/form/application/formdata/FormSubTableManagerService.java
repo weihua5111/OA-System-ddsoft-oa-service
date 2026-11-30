@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261003-G2 行级子表物理化 —— 子表 DDL 引擎
+ * 行级子表物理化 —— 子表 DDL 引擎
  *
  * 职责（单一）：
  *   1. 生成子表物理表名 fe_frm_&lt;formKey&gt;_&lt;field&gt;_v&lt;version&gt;（限长 60）
@@ -31,7 +31,6 @@ import java.util.Set;
  *   - 每次 saveFormData 低开销：有 physical 字段时仅一次快照 SELECT
  *   - DDL 审计写入 fe_frm_ddl_log（与主表引擎同表同格式，运维可查）
  *
- * @author chenweihua
  */
 @Service
 public class FormSubTableManagerService {
@@ -64,7 +63,7 @@ public class FormSubTableManagerService {
 
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
-    // 20261014-chenweihua（F6.4 收尾）：子表 DDL 改走统一执行器，见 executeSubDdl
+    // 收尾）：子表 DDL 改走统一执行器，见 executeSubDdl
     private final JdbcTemplateDdlExecutor ddlExecutor;
 
     @Autowired
@@ -131,7 +130,7 @@ public class FormSubTableManagerService {
         cols.put("update_by", "update_by VARCHAR(64)");
         cols.put("update_time", "update_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP");
         cols.put("del_flag", "del_flag SMALLINT NOT NULL DEFAULT 0");
-        // 20261013-变更：与主表引擎 FormTableManagerService 对齐为 VARCHAR(20)。
+        // 与主表引擎 FormTableManagerService 对齐为 VARCHAR(20)。
         // 子表列必须与主表同类型，否则子表 INSERT 会因类型不匹配失败。
         cols.put("tenant_id", "tenant_id VARCHAR(20) NOT NULL DEFAULT '000000'");
         return cols;
@@ -296,7 +295,7 @@ public class FormSubTableManagerService {
     /**
      * 执行子表 DDL + 写 ddl_log 审计（主 DDL 失败抛异常，审计失败仅 WARN）
      *
-     * <p>20261014-chenweihua（F6.4 收尾）：执行与审计全部收口到
+     * <p> 收尾）：执行与审计全部收口到
      * {@link JdbcTemplateDdlExecutor}。原实现自己 {@code jdbcTemplate.execute}
      * + 自己 INSERT 审计（10 列、无 {@code trigger_source}），
      * 与执行器的审计双写会留下两条记录，且这条 DDL 路径绕开了统一出口
@@ -310,7 +309,7 @@ public class FormSubTableManagerService {
             log.info("[FormSubTable] DDL 成功 {}: {}", ddlType, ddlSql);
         } catch (Exception e) {
             log.error("[FormSubTable] DDL 失败: {}", ddlSql, e);
-            // 20261014-chenweihua（《规范》§1.1）：异常统一 ServiceException，不裸抛运行时异常。
+            // 异常统一 ServiceException，不裸抛运行时异常。
             // 不把 e 作为第二参传入：ServiceException(String, Object...) 会走
             // StrFormatter.format，既丢 cause、又可能被 e.getMessage() 里的 {} 误当占位符；
             // 堆栈由上一行 log.error 保留（与本包 FrmFieldRenameMapService 写法一致）。

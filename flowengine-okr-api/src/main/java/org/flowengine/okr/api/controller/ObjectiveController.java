@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 目标接口（方案 §4 M2）。
- * 20261010-chenweihua：Controller 不含业务规则。
+ * Controller 不含业务规则。
  */
 @Slf4j
 @RestController("okrObjectiveController")
@@ -90,7 +90,7 @@ public class ObjectiveController {
 
     /**
      * 修改对齐（换父目标）。
-     * 20261106-chenweihua：parentId 不传或传 0 = 解除对齐（变顶层）。
+     * parentId 不传或传 0 = 解除对齐（变顶层）。
      * 独立端点而不是并入 /update：换父要连带重算子树层级、按新同级校验权重、防成环，
      * 与「改标题/改描述」不是一回事，见 {@code ObjectiveApplicationService#updateParent}。
      */
@@ -111,7 +111,7 @@ public class ObjectiveController {
 
     /**
      * 修改可见性档位（需求 8）。
-     * 20261110-chenweihua：详情页上「只改这一项」的入口，不重复提交整条目标，
+     * 详情页上「只改这一项」的入口，不重复提交整条目标，
      * 避免前端漏传某个字段被覆盖成空。权限沿用 okr:goal:edit（同一类动作，不新增权限码），
      * 「只有作者能改档位」这条更细的规则在服务层判，见 changeVisibility。
      */
@@ -149,7 +149,7 @@ public class ObjectiveController {
         objective.setParticipantJson(cmd.getParticipantJson());
         objective.setCcJson(cmd.getCcJson());
         objective.setSortOrder(cmd.getSortOrder());
-        // 20261110-chenweihua：补 collaboratorIds 的接线。Cmd 与服务层早就支持它，
+        // 补 collaboratorIds 的接线。Cmd 与服务层早就支持它，
         // 但这里一直是漏的，导致「协作人」在 HTTP 链路上被静默丢弃（只有单测能传进去）。
         // 需求 8 的「指定成员可见」就用这份名单，不接就等于该档位永远只有作者本人可见。
         objective.setCollaboratorIds(cmd.getCollaboratorIds());

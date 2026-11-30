@@ -11,7 +11,7 @@ import java.util.Set;
 /**
  * 流程实例启动成功事件。
  *
- * <p>20260724-新增：三层防御 L3 副作用层异步化 —— 当 {@code fe_wf_inst_info} +
+ * <p>：三层防御 L3 副作用层异步化 —— 当 {@code fe_wf_inst_info} +
  * {@code fe_wf_inst_step} + {@code fe_wf_step_sign_user} 三张业务表在一个主事务里 commit
  * 成功后，发布该事件。监听器 {@link InstanceStartedEventListener} 在
  * {@code AFTER_COMMIT} 阶段消费，处理通知 / 抄送 / WebSocket 推送等非核心副作用。
@@ -23,8 +23,6 @@ import java.util.Set;
  *   <li>如需重试，监听器内部加 Spring Retry 即可，不影响主链路。</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-07-24
  */
 @Data
 @Builder

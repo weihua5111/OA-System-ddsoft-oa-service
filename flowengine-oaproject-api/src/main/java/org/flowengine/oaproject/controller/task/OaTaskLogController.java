@@ -20,8 +20,6 @@ import java.util.List;
  *
  * <p>审计级只读：仅列表/diff/导出，不提供删除接口。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/log")

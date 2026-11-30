@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 导入记录仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导。
@@ -132,7 +131,7 @@ public class FeCrmImportRecordRepositoryImpl implements FeCrmImportRecordReposit
 
     /**
      * 查询条件拼装：查询条件为 null 时只保留未删除条件。
-     * 20261026-chenweihua：日期区间落在创建时间上而不是导入时间上 ——
+     * 日期区间落在创建时间上而不是导入时间上 ——
      * 导入时间是导入任务跑完才回填的，还在处理中的记录这一列是空的，
      * 按导入时间筛会把「处理中」的记录整批筛掉，用户看到的是「导入记录不见了」。
      */

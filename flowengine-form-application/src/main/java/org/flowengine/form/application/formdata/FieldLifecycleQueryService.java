@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 字段生命周期查询服务（清单 B1 / F1.5）
+ * 字段生命周期查询服务（清单 B1 / F1.5）
  *
  * <p>只读服务，不做任何写操作。职责是把 {@code fe_frm_field_meta.lifecycle}
  * 这一列变成用户能看懂的接口：</p>
@@ -26,7 +26,6 @@ import java.util.List;
  * （前者表里只有 table_id，没有 form_key），MP 的 QueryWrapper 表达多表连接很别扭。
  * 且 recordCount 需要按物理表逐个 count，那是动态 SQL，只能手写。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -39,7 +38,7 @@ public class FieldLifecycleQueryService {
     private static final DateTimeFormatter ISO8601 = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
     /**
-     * 20261013-chenweihua: 查该版本全部字段元数据（含 lifecycle）
+     * 查该版本全部字段元数据（含 lifecycle）
      *
      * @param formKey      表单 key
      * @param formVersion  版本
@@ -84,7 +83,7 @@ public class FieldLifecycleQueryService {
     }
 
     /**
-     * 20261013-chenweihua: 跨版本查全部退役字段（供「同名字段关联」对话框用）
+     * 跨版本查全部退役字段（供「同名字段关联」对话框用）
      *
      * @param formKey 表单 key
      * @return 该表单所有版本的退役字段，按版本倒序；无数据返回空列表，<b>不返回 null</b>
@@ -124,7 +123,7 @@ public class FieldLifecycleQueryService {
     }
 
     /**
-     * 20261013-chenweihua: 统计某物理列的非空行数
+     * 统计某物理列的非空行数
      *
      * <p>用 COUNT(*) FILTER 一次算出「非空行数」而不是 COUNT(列) 两次查询。
      * 两种写法在 PG 下性能相同，但 FILTER 只需扫一遍表，

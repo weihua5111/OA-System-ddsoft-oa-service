@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
 /**
  * 社区小组服务实现类
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

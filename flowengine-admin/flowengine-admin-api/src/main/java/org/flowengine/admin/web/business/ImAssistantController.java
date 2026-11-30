@@ -15,7 +15,6 @@ import java.util.List;
  * IM 小助手控制器
  * 路径：/system/im/assistant
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

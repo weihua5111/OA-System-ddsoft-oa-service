@@ -3,7 +3,7 @@ package org.flowengine.workflow.domain.model.instance;
 /**
  * 流程实例状态：领域语义 ↔ 数据库列值 的唯一映射。
  *
- * <p>20261016-chenweihua：修复 {@code ProcessInstanceRepositoryAdapter} 里的
+ * <p>：修复 {@code ProcessInstanceRepositoryAdapter} 里的
  * {@code Integer.parseInt(instance.getStatus())}。</p>
  *
  * <p><b>原缺陷</b>：{@code ProcessInstance.status} 是 String，领域常量用的是

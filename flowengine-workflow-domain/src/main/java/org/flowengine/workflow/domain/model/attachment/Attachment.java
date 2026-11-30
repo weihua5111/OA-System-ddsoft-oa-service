@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * 
  * 附件是流程实例的附属资源，包含文件元素数据信息
  * 遵循 DDD 聚合根模式，提供业务方法而非直接操作属性
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 
 /**
  * 趋势分析请求 DTO
- * 
- * 20260417-陈伟华-表单分析模块：趋势分析请求参数
+ *
+ * 表单分析模块：趋势分析请求参数
  */
 @Data
 @Builder

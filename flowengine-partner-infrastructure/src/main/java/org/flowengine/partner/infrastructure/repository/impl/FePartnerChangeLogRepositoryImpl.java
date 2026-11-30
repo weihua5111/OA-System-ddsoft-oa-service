@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 伙伴变更流水仓储实现。
- * 20261115-chenweihua：显式 del_flag 条件（不加 @TableLogic）。
+ * 显式 del_flag 条件（不加 @TableLogic）。
  * <b>只写不改</b>：不提供 update / deleteByIds（契约 01 卷 §1.6，端口层已杜绝）。
  * 列表收敛 partner_id IN (可访问伙伴集合)：scopePartnerIds 为 null 时不收敛（超管 all）。
  */

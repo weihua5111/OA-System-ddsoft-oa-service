@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 持续监控告警列表查询条件（契约 05 卷 §5.7 audit 族读面补充 / 附录 A.100.16）。
- * 20261116-chenweihua：按伙伴 / 状态 / 级别 / 来源过滤。
+ * 按伙伴 / 状态 / 级别 / 来源过滤。
  */
 @Data
 @Accessors(chain = true)

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴邀请（契约 01 卷资源 invitation，表 fe_partner_invitation）。
- * 20261115-chenweihua：owner 档 —— 收敛依据是内部列 inviter_id（表无 partner_id/dept 列）。
+ * owner 档 —— 收敛依据是内部列 inviter_id（表无 partner_id/dept 列）。
  *
  * <p>纯 POJO；对外字段以附录 A.6 为准
  * （id/inviteNo/partnerName/roleType/inviteeContact/inviteePhone/token/expireTime/status/inviterName）。

@@ -27,8 +27,6 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 负责处理消息撤回功能，包括权限检查、时间窗口检查、撤回状态更新等
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Slf4j
 @Service
@@ -40,7 +38,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
     private final StringRedisTemplate stringRedisTemplate;
     private final ImRealtimePushService realtimePushService;
     /**
-     * 20261027-chenweihua：移动端（appfa）实时推送出口。
+     * 移动端（appfa）实时推送出口。
      * 用 ObjectProvider 延迟获取：appfa 兼容层未部署时无实现，撤回主链路照常工作（与发消息一致）。
      */
     private final ObjectProvider<ImAppfaPushPort> appfaPushPortProvider;
@@ -219,7 +217,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
                 return true;
             }
 
-            // 20261106-chenweihua：群消息允许群主/管理员撤回他人消息（对标企微口径）；
+            // 群消息允许群主/管理员撤回他人消息（对标企微口径）；
             // 私聊仍只有发送者可撤回。时间窗口不在此判，由调用方 canWithdrawInWindow 把关。
             if (message.getChatType() != null && message.getChatType() == 1) {
                 String groupId = message.getToUserId() != null ? message.getToUserId() : message.getSessionId();
@@ -294,7 +292,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
     /**
      * 推送撤回通知
      * <p>
-     * 20261027-chenweihua：除了 PC 原生实时通道，额外桥接一份到移动端（appfa）通道，
+     * 除了 PC 原生实时通道，额外桥接一份到移动端（appfa）通道，
      * 否则「PC 撤回、手机仍显示原文」只能靠人工刷新。
      *
      * @param sessionId 会话ID：群聊时等于群ID，用于 to_user_id 缺失时兜底取对端
@@ -346,7 +344,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
     }
 
     /**
-     * 20261027-chenweihua：撤回事件桥接到移动端（appfa）实时通道。
+     * 撤回事件桥接到移动端（appfa）实时通道。
      * 移动端按 msgId 就地替换原消息，无需重新拉历史；离线用户由轮询/历史接口按 withdraw_time 兜底。
      */
     private void pushToAppfa(String msgId, Long userId, String peerId, boolean isGroupMessage) {

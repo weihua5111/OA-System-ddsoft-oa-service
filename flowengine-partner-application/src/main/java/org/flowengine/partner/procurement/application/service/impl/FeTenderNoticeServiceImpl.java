@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 招标公告应用服务实现（契约 06 卷 §6.5.1/§6.5.2/§6.5.3）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
+ * 招标公告应用服务实现（契约 06 卷 §6.5.1/§6.5.2/§6.5.3）。：只注入 Repository 端口 + 审计支撑。
  * 发布：草稿 → published + publishAt=now；candidate 类 publicityUntil=now+3 日。校验失败先落 blocked 审计再抛错。
  */
 @Slf4j

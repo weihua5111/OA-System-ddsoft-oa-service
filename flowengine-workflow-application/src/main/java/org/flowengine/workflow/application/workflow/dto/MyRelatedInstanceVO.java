@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
  * 我的相关流程实例VO
  * 用于返回与当前用户相关的流程实例列表（包括发起、办理、抄送的）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

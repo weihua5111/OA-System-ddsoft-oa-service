@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 问答元数据接口（Task 10，设计书 §4.3）。
- * 20261126-chenweihua：Controller 零业务——只接收→转发→组装。
+ * Controller 零业务——只接收→转发→组装。
  * 接口层只依赖 application 服务（ArchUnit R5），不直连 infrastructure。
  *
  * <p>权限口径（控制器裁决）：元数据属交互端点，不挂 @SaCheckPermission，靠 Sa-Token 全局登录校验。

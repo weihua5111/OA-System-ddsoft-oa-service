@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 伙伴查重结果（契约 01 卷 §1.2 POST /partner/info/duplicate-check）。
- * 20261116-chenweihua：全局查重不做 owner scope 收敛（唯一性是全局约束）；
+ * 全局查重不做 owner scope 收敛（唯一性是全局约束）；
  * creditCode 精确命中 similarity=1.0 且 exact=true；name 相似度 ≥0.8 命中；
  * 两者都传取并集按 id 去重。相似度 = 1 − levenshtein/maxLen（归一化编辑距离，契约收敛）。
  */

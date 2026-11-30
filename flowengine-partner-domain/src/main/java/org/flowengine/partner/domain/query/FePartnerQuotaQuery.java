@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 提货配额列表查询条件（契约 04 卷专项 X2 / 附录 A.58，company 档）。
- * 20261116-chenweihua：公司档无归属收敛；四维过滤伙伴+区域+产品线+期间。
+ * 公司档无归属收敛；四维过滤伙伴+区域+产品线+期间。
  */
 @Data
 @Accessors(chain = true)

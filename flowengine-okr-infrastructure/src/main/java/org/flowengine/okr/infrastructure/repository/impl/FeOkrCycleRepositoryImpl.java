@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 周期仓储实现。
- * 20261010-chenweihua：显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
+ * 显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
  * 因为 @TableLogic 会让「查已删除数据」这类运维查询无处安放，而删周期后确实需要查。
  */
 @RequiredArgsConstructor

@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * 2. 懒加载获取子节点
  * 3. 获取用户所在部门及上级部门
  *
- * 20261014-A0-2 第 6 批：SysDeptMapper/SysUserMapper 直连收敛为
+ * 2 第 6 批：SysDeptMapper/SysUserMapper 直连收敛为
  * {@link SysDeptRepository} / {@link SysUserRepository} 两个领域端口。
  */
 @Service

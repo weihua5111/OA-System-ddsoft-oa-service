@@ -9,8 +9,6 @@ import java.util.function.Supplier;
  * 
  * <p>遵循 DDD 依赖倒置原则：Domain 层定义接口，Infrastructure 层（Redis）实现。
  *
- * @author 陈伟华
- * @since 2026-04-12
  */
 public interface WorkflowCachePort {
 

@@ -26,7 +26,7 @@ import java.util.Set;
 /**
  * 阻塞项应用服务（方案 §4 M5，7 项：登记、分级、升级、解决、关闭、三选一强制决策、风险看板）。
  *
- * <p>20261010-chenweihua：阻塞项与打卡是两种截然不同的信号——
+ * <p>：阻塞项与打卡是两种截然不同的信号——
  * 打卡是<b>周期性正面汇报</b>（每周重置），阻塞是<b>事件性负面信号</b>（跨周存在直到被了结）。
  * 把二者混在一张表会让「本周打卡几次」和「当前有几个未了结阻塞」两个语义打架，
  * 所以独立成 fe_okr_blocker。
@@ -35,7 +35,7 @@ import java.util.Set;
  * 来推断「是否升级过」，这段历史就永久消失了。而「这个 KR 曾经升级过阻塞」正是复盘与
  * 复盘后追责时最该看到的信息，因此升级标记一旦置位就不再回落。
  *
- * <p><b>20261106-chenweihua（M7 自动留痕）</b>：阻塞的每个动作都留一行，且<b>按动作留痕而不是
+ * <p><b> 自动留痕）</b>：阻塞的每个动作都留一行，且<b>按动作留痕而不是
  * 按字段留痕</b>（升级 / 撤回 / 解决 / 关闭用 {@code record} 单字段，编辑类才用逐字段 diff）。
  * 原因：一次升级会同时改 escalated / escalate_to / escalate_time 三列，逐字段 diff 会写成三行，
  * 而「谁把它推给了谁」是一件事；解决与关闭的 change_reason 直接取业务填写的说明，
@@ -46,7 +46,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class BlockerApplicationService {
 
-    /** 合法严重程度。20261010-chenweihua：白名单式校验，不用 enum 是为了让前端能自由扩展文案 */
+    /** 合法严重程度。：白名单式校验，不用 enum 是为了让前端能自由扩展文案 */
     private static final Set<String> SEVERITIES = Set.of("low", "medium", "high", "critical");
 
     private final FeOkrBlockerRepository blockerRepository;
@@ -58,7 +58,7 @@ public class BlockerApplicationService {
     /**
      * 登记阻塞项。
      *
-     * <p>20261010-chenweihua：objectiveId/cycleId 继承自 KR，不接受调用方传入——
+     * <p>：objectiveId/cycleId 继承自 KR，不接受调用方传入——
      * 允许传入就等于允许把阻塞挂到别的目标下，风险看板会漏掉它真实的归属。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -103,10 +103,10 @@ public class BlockerApplicationService {
     /**
      * 升级到上级（进入上级风险看板）。
      *
-     * <p>20261010-chenweihua：已解决/已关闭的阻塞不允许升级——把一个已经了结的问题
+     * <p>：已解决/已关闭的阻塞不允许升级——把一个已经了结的问题
      * 推给上级只会制造无效告警，且上级看到后无法处理（问题已经没了）。
      *
-     * <p>20261106-chenweihua：补上归档只读守卫。本方法是五个写操作里唯一漏掉它的一个，
+     * <p>：补上归档只读守卫。本方法是五个写操作里唯一漏掉它的一个，
      * 结果是已归档季度的阻塞仍能被推给上级；同时留痕需要的周期 id 也从这里顺带取到，
      * 不必在写留痕时再查一次 KR。
      */
@@ -138,7 +138,7 @@ public class BlockerApplicationService {
     /**
      * 撤回升级。
      *
-     * <p>20261010-chenweihua：只清 escalateTo 与 escalateTime，
+     * <p>：只清 escalateTo 与 escalateTime，
      * <b>escalated 保持 '1'</b>——「曾经升级过」是事实，撤回的是升级动作而非历史。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -158,7 +158,7 @@ public class BlockerApplicationService {
     /**
      * 解决阻塞项。
      *
-     * <p>20261010-chenweihua：解决说明必填。无说明的「已解决」在复盘阶段毫无价值——
+     * <p>：解决说明必填。无说明的「已解决」在复盘阶段毫无价值——
      * 复盘要回答的是「当时是怎么解的」，一个光秃秃的 resolved 状态回答不了这个问题。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -181,7 +181,7 @@ public class BlockerApplicationService {
                 changeRecorder.json(beforeStatus), changeRecorder.json(blocker.getStatus()), resolveDesc);
     }
 
-    /** 标记处理中。20261010-chenweihua：单独方法而非通用 setStatus，避免绕过状态语义校验 */
+    /** 标记处理中。：单独方法而非通用 setStatus，避免绕过状态语义校验 */
     @Transactional(rollbackFor = Exception.class)
     public void markResolving(Long blockerId) {
         FeOkrBlocker blocker = requireExists(blockerId);
@@ -201,7 +201,7 @@ public class BlockerApplicationService {
 
     /**
      * 关闭阻塞项（承认不解决了）。
-     * 20261010-chenweihua：关闭也必须留原因——「不解决」在 OKR 复盘里是一个需要解释的决定，
+     * 关闭也必须留原因——「不解决」在 OKR 复盘里是一个需要解释的决定，
      * 不能是一条无声的状态变更。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -231,7 +231,7 @@ public class BlockerApplicationService {
 
     /**
      * 逻辑删除阻塞项。
-     * 20261010-chenweihua：误登记（填错 KR、重复登记）是常态，需要删除出口。
+     * 误登记（填错 KR、重复登记）是常态，需要删除出口。
      * 但已了结的阻塞项不建议删——它是复盘材料，删掉会让「这个季度遇到什么问题」缺失。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -245,7 +245,7 @@ public class BlockerApplicationService {
 
     /**
      * 风险看板：查周期内未了结的阻塞项。
-     * 20261010-chenweihua：只捞未了结的——已解决的挂在看板上会让风险面板永远不清零，
+     * 只捞未了结的——已解决的挂在看板上会让风险面板永远不清零，
      * 使用者会逐渐无视整个面板。
      */
     public List<FeOkrBlocker> listOpen(Long cycleId, Long deptId) {
@@ -261,7 +261,7 @@ public class BlockerApplicationService {
             return List.of();
         }
         List<FeOkrBlocker> rows = blockerRepository.selectOpenByCycle(cycleId, deptId);
-        // 20261010-chenweihua（M10 接线）：selectOpenByCycle 本身没有权限约束，
+        // 接线）：selectOpenByCycle 本身没有权限约束，
         // 只在 deptId 非空时才收窄。风险看板会把阻塞标题、影响描述这类
         // 敏感内容直接铺开，因此这里必须再按可见范围过滤一次。
         // 不用 narrowDeptIds 下推的原因：该仓库方法只接受单个 deptId，
@@ -272,7 +272,7 @@ public class BlockerApplicationService {
     /**
      * 取阻塞项所属周期。
      *
-     * <p>20261010-chenweihua：<b>经 KR 反查而不是直接用 blocker.cycleId</b>。
+     * <p>：<b>经 KR 反查而不是直接用 blocker.cycleId</b>。
      * blocker.cycle_id 是 raise() 时从 KR 复制下来的冗余列，历史数据或异常写入都可能为空；
      * KR 才是「这条阻塞属于哪个周期」的权威来源。用冗余列做守卫会有一个静默漏洞：
      * cycle_id 为空的行守卫直接放行，归档周期照样能被改。

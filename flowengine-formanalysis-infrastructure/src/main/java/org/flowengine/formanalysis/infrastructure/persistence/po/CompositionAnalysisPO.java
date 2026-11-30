@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 
 /**
  * 组成分析持久化对象
- * 
- * 20260417-陈伟华-表单分析模块：组成分析数据库映射对象
+ *
+ * 表单分析模块：组成分析数据库映射对象
  */
 @Data
 @TableName("fe_composition_analysis")

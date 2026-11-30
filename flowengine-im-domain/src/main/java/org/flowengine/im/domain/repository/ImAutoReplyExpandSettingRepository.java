@@ -8,7 +8,6 @@ import java.util.Optional;
 /**
  * ImAutoReplyExpandSetting Repository Interface
  *
- * @author ChenWeihua
  */
 public interface ImAutoReplyExpandSettingRepository {
 

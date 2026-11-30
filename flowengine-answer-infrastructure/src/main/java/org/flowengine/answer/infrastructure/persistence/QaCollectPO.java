@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261126-chenweihua
  * 收藏持久化对象（qa_collect）——字段与 V20261126_01 迁移列一一对应。
  * (user_id, question_id) 局部唯一防重复收藏；仅问题可收藏，无 target_type 列。
  */

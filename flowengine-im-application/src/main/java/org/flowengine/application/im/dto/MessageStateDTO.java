@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 用于application层传递消息状态数据，避免直接依赖infrastructure层的PO对象
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Data
 @Builder

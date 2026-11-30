@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 专题视图对象（Domain层使用）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TopicVO implements Serializable {

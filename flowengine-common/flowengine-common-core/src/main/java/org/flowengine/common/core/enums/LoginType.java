@@ -6,7 +6,6 @@ import lombok.Getter;
 /**
  * 登录类型
  *
- * @author 陈伟华
  */
 @Getter
 @AllArgsConstructor

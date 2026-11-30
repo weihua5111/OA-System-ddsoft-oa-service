@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：转换守卫（ct 重构 T0-04）
+ * 转换守卫（ct 重构 T0-04）
  *
  * <p>guard_json 契约：{"roles":["OWNER","PM"],"requiredFields":["description"],
  * "acceptanceRequired":true,"progressReviewedRequired":true,"remark":"..."}。

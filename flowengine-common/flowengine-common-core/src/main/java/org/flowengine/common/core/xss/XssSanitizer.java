@@ -21,8 +21,6 @@ import java.util.regex.Pattern;
  *   <li>RICH_TEXT - 富文本模式，允许富文本编辑器使用的标签</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public final class XssSanitizer {
 

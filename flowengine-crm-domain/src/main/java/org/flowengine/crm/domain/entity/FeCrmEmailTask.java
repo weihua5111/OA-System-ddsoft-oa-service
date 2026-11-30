@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * CRM 邮件群发。
- * 20261026-chenweihua：与短信群发同构但独立成表 ——
+ * 与短信群发同构但独立成表 ——
  * 两个渠道的发送链路、回执口径与保留期都不同，合表会让其中一边多出一堆恒为 null 的列。
  *
  * <p><b>target_ids 用 List&lt;String&gt; 承接</b>：库里是 jsonb 数组（契约 §2.1），前端按 string[] 解析。
@@ -47,7 +47,7 @@ public class FeCrmEmailTask implements Serializable {
     /**
      * 引用的邮件模板 id（BP-07）。
      *
-     * <p>20261102-chenweihua：原型《新建群发》有「从邮件模板库选择」入口，
+     * <p>：原型《新建群发》有「从邮件模板库选择」入口，
      * 《群发详情》邮件档也有「邮件模板：」这一行 —— 不记 template_id 就查不出这单用了哪个模板。
      */
     @JsonSerialize(using = ToStringSerializer.class)

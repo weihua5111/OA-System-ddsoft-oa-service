@@ -7,8 +7,6 @@ import lombok.Data;
 /**
  * 标签创建 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class LabelCreateDTO {

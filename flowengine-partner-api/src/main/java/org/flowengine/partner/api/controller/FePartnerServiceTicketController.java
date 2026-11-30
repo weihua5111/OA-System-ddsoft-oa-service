@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 服务工单接口（契约 05 卷 §5.4：/partner/service/ticket，穷尽 10 端点）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * 权限复用桥接 ticket 资源段：list → partner:ticket:list；create → partner:ticket:add；
  * 八个动作 → partner:ticket:edit（与 scorecard 复用 performance 段同口径，§5.13）。
  * create 回新 id（R.ok("操作成功", id)）；动作端点回成功文案（R.okMsg）。

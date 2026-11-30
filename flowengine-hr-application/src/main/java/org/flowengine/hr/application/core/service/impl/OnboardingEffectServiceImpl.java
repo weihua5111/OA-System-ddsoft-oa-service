@@ -28,7 +28,7 @@ import java.time.LocalDateTime;
 
 /**
  * 入职生效联动服务实现（前端 onboarding-effect.ts effectOnboarding 同语义，单事务原子写入）。
- * 20261117-chenweihua：前置校验全部先于写入（状态门/入职日期必填/工号唯一/账号手机唯一），
+ * 前置校验全部先于写入（状态门/入职日期必填/工号唯一/账号手机唯一），
  * 冲突/失败零写入；幂等短路最先（已 effected 直接返回）。
  *
  * <p>审批预留（需求 §9，Flowable 挂点）：审批接入后在此发起流程，审批回调驱动 effect；

@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
  * 将操作日志领域模型与持久化模型逐字段互转，通过 {@link ProcessOperateLogMapper} 操作 fe_wf_operate_log 表。
  * Wrapper 构建逐条对应迁移前 ProcessOperateLogService 各调用点的条件，MP 类型引用只允许出现在本层。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -109,7 +107,7 @@ public class ProcessOperateLogRepositoryAdapter implements ProcessOperateLogRepo
     /**
      * 按流程实例ID + 步骤实例ID + 操作人 查询（无排序）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorApplicationService.getInstStepDealInfo 直连
+     * 2 第 6 批：原 ProcessMonitorApplicationService.getInstStepDealInfo 直连
      * {@code LambdaQueryWrapper + selectList}，三个条件均为「非空白才追加」，无排序、无 del_flag 过滤。
      */
     @Override
@@ -121,7 +119,7 @@ public class ProcessOperateLogRepositoryAdapter implements ProcessOperateLogRepo
     /**
      * 按流程实例ID + 步骤实例ID + 操作人 统计（条件同上，不含分页与排序）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessMonitorApplicationService.countInstStepDealNum 直连
+     * 2 第 6 批：原 ProcessMonitorApplicationService.countInstStepDealNum 直连
      * {@code LambdaQueryWrapper + selectCount}，条件逐条一致。
      */
     @Override
@@ -133,7 +131,7 @@ public class ProcessOperateLogRepositoryAdapter implements ProcessOperateLogRepo
     /**
      * 按流程实例ID 统计操作日志条数。
      * <p>
-     * 20261014-A0-2 第 6 批：原 SubmitSnapshotService.captureSnapshot 取
+     * 2 第 6 批：原 SubmitSnapshotService.captureSnapshot 取
      * {@code selectByProcessInstanceId(instId)} 后只用了 {@code .size()}，
      * 这里照旧转发同一条自定义 SQL 再取 size，保证条数口径（含 ORDER BY）完全不变。
      */
@@ -144,7 +142,7 @@ public class ProcessOperateLogRepositoryAdapter implements ProcessOperateLogRepo
     }
 
     /**
-     * 20261018-chenweihua-新增：按「流程定义 + 操作时间区间」聚合各步骤办理次数。
+     * 新增：按「流程定义 + 操作时间区间」聚合各步骤办理次数。
      *
      * <p>口径与性能都已固化在 Mapper 的 SQL 里（JOIN + GROUP BY，单次查询），
      * 这里原样转发，不做二次加工，也不把结果转成领域对象 ——

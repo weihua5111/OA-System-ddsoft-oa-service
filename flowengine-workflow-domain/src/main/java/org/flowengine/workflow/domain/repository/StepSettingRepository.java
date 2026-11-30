@@ -19,8 +19,6 @@ import java.util.Optional;
  *   <li>Mapper 抛 SQL 异常由 Adapter 捕获后 log warn 返回空，不冒泡到 application 层</li>
  * </ul>
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 public interface StepSettingRepository {
 
@@ -43,7 +41,7 @@ public interface StepSettingRepository {
     /**
      * 列出指定版本下已配置的 stepId（去重）。
      *
-     * <p>20261016-chenweihua：{@link #listActiveStepIds(String)} 内部硬编码 {@code MAX(proc_version)}，
+     * <p>：{@link #listActiveStepIds(String)} 内部硬编码 {@code MAX(proc_version)}，
      * 返回的是全版本并集，会让调用方把别的版本才有的步骤误判为"本版本已配置"。
      * 编辑器按版本打开时必须走本方法。</p>
      *

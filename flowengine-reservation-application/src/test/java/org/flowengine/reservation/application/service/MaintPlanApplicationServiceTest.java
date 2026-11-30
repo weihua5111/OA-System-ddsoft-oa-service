@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 维保计划下次生成时间推算测试。
- * 20261007-chenweihua：日期推算是本类最容易出错的地方，且错了不抛异常——
+ * 日期推算是本类最容易出错的地方，且错了不抛异常——
  * 巡检计划悄悄不跑、或每天跑一次，都要等到现场没人巡检时才发现。
  */
 @Tag("dev")

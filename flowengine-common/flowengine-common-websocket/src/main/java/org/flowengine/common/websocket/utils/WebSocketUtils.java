@@ -31,7 +31,6 @@ import static org.flowengine.common.websocket.constant.WebSocketConstants.WEB_SO
 /**
  * 工具类
  *
- * @author zendwang
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -159,7 +158,7 @@ public class WebSocketUtils {
 
     /**
      * 向指定的WebSocket会话发送WebSocket消息对象
-     * 20261127-陈伟华-修复 TEXT_PARTIAL_WRITING 发送异常：
+     * 修复 TEXT_PARTIAL_WRITING 发送异常：
      * Tomcat 发送端点的状态机在半包写失败（客户端断网/慢客户端阻塞写）后不会复位，
      * 残留 TEXT_PARTIAL_WRITING 状态，该连接后续任何 sendText 都抛 IllegalStateException。
      * 旧逻辑 IOException 后重试 3 次，重试正好撞上损坏的状态机产生 ERROR；且失败后
@@ -192,7 +191,7 @@ public class WebSocketUtils {
     }
 
     /**
-     * 20261127-陈伟华-新增：关闭损坏的会话并清理映射。
+     * 新增：关闭损坏的会话并清理映射。
      * 主动 close 让客户端收到关闭帧后立即重连，避免死连接残留占用资源。
      */
     private static void closeAndUnregister(WebSocketSession session) {

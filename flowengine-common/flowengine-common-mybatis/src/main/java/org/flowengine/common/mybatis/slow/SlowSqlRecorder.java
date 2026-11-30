@@ -3,7 +3,7 @@ package org.flowengine.common.mybatis.slow;
 /**
  * 慢 SQL 采集桥梁。
  *
- * <p>20261117-chenweihua：MyBatis 层不反向依赖监控模块（否则 common-mybatis → common-monitor
+ * <p>：MyBatis 层不反向依赖监控模块（否则 common-mybatis → common-monitor
  * 会与 monitor 对 mybatis 的依赖形成环）。这里只留一个接口 + 静态注册点，
  * 由上层（flowengine-common-monitor）在启动时注册实现，未注册时拦截器整条链路短路。
  *

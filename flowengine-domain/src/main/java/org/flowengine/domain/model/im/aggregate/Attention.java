@@ -10,7 +10,6 @@ import java.util.Objects;
  * IM 关注/好友聚合根
  * 封装用户关注关系业务逻辑
  *
- * @author ChenWeihua
  */
 @Getter
 public class Attention {

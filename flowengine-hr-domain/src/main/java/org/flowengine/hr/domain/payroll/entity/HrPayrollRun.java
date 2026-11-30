@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 薪酬核算单（表 hr_payroll_run，V20261117_08）。
- * 20261117-chenweihua：期间×部门范围；FR-PAY-06 同期间同范围唯一有效核算单由应用层幂等校验
+ * PAY-06 同期间同范围唯一有效核算单由应用层幂等校验
  * （scope 为 JSON 列不建唯一索引）；状态机 draft/calculated/approved（预留）/paid/archived；
  * 契约 createBy/createTime 落公共列（实体公共列照 B1 加 @JsonIgnore，出参由应用层组装）；
  * voucher 为 FR-PAY-08 发放凭证附件 JSON（冻结 DTO 不含，出参契约不扩字段）。

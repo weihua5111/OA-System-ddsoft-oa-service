@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 /**
  * 超级表格定义仓储实现（DDD Infrastructure 层）
  * <p>
- * 20261108-chenweihua：新增超级表格定义仓储实现。
+ * 新增超级表格定义仓储实现。
  */
 @Slf4j
 @RequiredArgsConstructor

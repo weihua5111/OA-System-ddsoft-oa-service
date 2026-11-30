@@ -22,8 +22,6 @@ import java.util.stream.Collectors;
  * 流程实例生命周期管理服务
  * 提供实例的删除、恢复、终止、草案管理等生命周期操作
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -235,7 +233,7 @@ public class ProcessInstanceManagementService {
     }
 
     /**
-     * 20260721-降级：创建新草稿（表不存在时会抛异常，由调用方 catch 并降级处理）。
+     * 创建新草稿（表不存在时会抛异常，由调用方 catch 并降级处理）。
      */
     private String createNewDraft(DraftSaveRequest request) {
         String draftId = UUID.randomUUID().toString().replace("-", "");

@@ -35,7 +35,6 @@ import java.util.stream.IntStream;
  * List<Map<String, Object>> groups = results.get(1);
  * }</pre>
  *
- * @author 陈伟华
  * @see ResilienceFallbackFactory
  */
 @Slf4j

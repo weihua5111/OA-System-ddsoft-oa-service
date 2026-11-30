@@ -35,8 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *   "authorId": "user_xxx", "payload": {...} }
  * </pre>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Component
 public class ConfigChangeWsHandler extends TextWebSocketHandler implements MessageListener {

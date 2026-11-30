@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：Avue 列候选字段解析（R2-1 / R2-2）
+ * Avue 列候选字段解析（R2-1 / R2-2）
  * <p>
  * 两类来源统一出口：
  * 1. 常规表单——已发布的走 fe_frm_field_meta（物理列真实存在），未发布的解析 form_design_content JSON 兜底；
@@ -48,7 +48,7 @@ public class AvueMetaService {
     private final FormSchemaParser schemaParser;
     private final FormTableManagerService tableManager;
     /**
-     * 20261104-chenweihua：步骤下拉的中文名回填器，只在读侧使用、不落库。
+     * 步骤下拉的中文名回填器，只在读侧使用、不落库。
      * 复用 workflow 的 BpmnStepNameResolver，避免与步骤设置页出现两套名称兜底规则。
      */
     private final BpmnStepNameResolver bpmnStepNameResolver;
@@ -87,7 +87,7 @@ public class AvueMetaService {
     }
 
     /**
-     * 20261104-chenweihua：把"其实是 BPMN 节点 ID"的 step_name 回填成用户在流程设计器里录入的步骤名。
+     * 把"其实是 BPMN 节点 ID"的 step_name 回填成用户在流程设计器里录入的步骤名。
      * <p>根因：流程发布链路（{@code FlowModelApplicationService#doDeployWithLock}）只写 fe_wf_model
      * 与 fe_wf_proc_info，压根不写 fe_wf_step_definition；该表的行全靠步骤设置页提交时带上 stepName，
      * 前端没带时 MyBatis-Plus 的 NOT_NULL 策略直接把列省略 → step_name 为 NULL，

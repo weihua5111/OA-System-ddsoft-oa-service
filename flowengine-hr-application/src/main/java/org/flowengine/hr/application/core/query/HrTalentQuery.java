@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 人才列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：name 模糊，其余精确。
+ * name 模糊，其余精确。
  */
 @Data
 @Accessors(chain = true)

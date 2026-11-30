@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 迭代应用服务（20261127-chenweihua，B5 契约 05 §9）
+ * 迭代应用服务（，B5 契约 05 §9）
  * <p>
  * 三态 planning→active→closed；同项目仅一个 active；关闭时未完成项必须显式去向（待办/转迭代），
  * 关闭后只读。燃尽读每日快照 + 今日实时值，理想线按容量线性递减。

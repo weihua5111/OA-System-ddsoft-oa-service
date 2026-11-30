@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 右键菜单类型实体
- * 
+ *
  * <p>
  * 用于定义可复用的右键菜单配置，可绑定到多个菜单
  */
@@ -42,7 +42,7 @@ public class SysContextMenu implements Serializable {
     private List<SysContextMenuItem> items;
 
     /** 删除标记: 0-正常, 1-删除 */
-    // 20261022-chenweihua：实表的软删列名是 is_deleted（smallint），不是 del_flag；
+    // 实表的软删列名是 is_deleted（smallint），不是 del_flag；
     // 字段类型随列类型改为 Integer，否则 MyBatis-Plus 写入时会因参数类型与列类型不符而报错。
     @TableLogic
     @TableField("is_deleted")

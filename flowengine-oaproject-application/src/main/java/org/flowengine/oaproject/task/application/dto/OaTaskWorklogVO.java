@@ -18,8 +18,6 @@ import java.time.LocalDateTime;
  * @param auditUserName 审批人
  * @param auditComment 审批意见
  * @param auditTime    审批时间
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskWorklogVO(
         Long id,

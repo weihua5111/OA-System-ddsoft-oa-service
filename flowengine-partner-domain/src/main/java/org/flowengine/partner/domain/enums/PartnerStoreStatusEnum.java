@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 专项终端门店状态（契约 03 卷 partner_store_status，真源 demo/channel.ts StoreStatus）。
- * 20261116-chenweihua：契约 §3.6 写 normal/closed/renovating，但附录 A.100.4 引 demo 类型
+ * 契约 §3.6 写 normal/closed/renovating，但附录 A.100.4 引 demo 类型
  * 且 demo 全部动作以 active 判营业中 —— 按「语义以分卷+demo 为准」裁决取 active（漂移已在迁移 29 注明）。
  * 桥接简化门店（A.47 open/closed/renovating）另见 {@link PartnerStoreOpenStatusEnum}。
  */

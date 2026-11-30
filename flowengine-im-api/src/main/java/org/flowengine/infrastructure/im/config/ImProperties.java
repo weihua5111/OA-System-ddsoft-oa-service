@@ -6,7 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * FlowEngine IM 配置属性类
  * 用于配置IM模块的各项参数
  *
- * @author ChenWeihua
  */
 @ConfigurationProperties(prefix = "flowengine.im")
 public record ImProperties(
@@ -18,17 +17,17 @@ public record ImProperties(
     boolean sseEnabled,
     /** 启用Redis Stream消息队列（需要Redis 5.0+，否则设为false） */
     boolean streamEnabled,
-    /** 20260908-新增：启用MQTT传输通道（需要EMQX Broker） */
+    /** 启用MQTT传输通道（需要EMQX Broker） */
     boolean mqttEnabled,
-    /** 20260908-新增：启用WebTransport传输通道（实验性技术） */
+    /** 启用WebTransport传输通道（实验性技术） */
     boolean webtransportEnabled,
     /** SSE 连接超时时间配置（分钟）*/
     int sseTimeoutMinutes,
     /** SSE 心跳检测间隔时间配置（秒）*/
     int sseHeartbeatSeconds,
-    /** 20260908-新增：启用动态配置 */
+    /** 启用动态配置 */
     boolean dynamicConfigEnabled,
-    /** 20260908-新增：动态配置配置 */
+    /** 动态配置配置 */
     DynamicConfigProperties dynamicConfig
 ) {
     public ImProperties {
@@ -49,7 +48,7 @@ public record ImProperties(
 }
 
 /**
- * 20260908-新增：动态配置属性
+ * 动态配置属性
  */
 class DynamicConfigProperties {
     /** 配置调整模式：auto（自动）、manual（手动） */

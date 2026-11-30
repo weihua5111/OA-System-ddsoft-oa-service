@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 发票命令对象。
- * 20261026-chenweihua：字段对齐 fe_crm_invoice 的业务列（审计列由框架填充，前端不提交）。
+ * 字段对齐 fe_crm_invoice 的业务列（审计列由框架填充，前端不提交）。
  *
  * <p>status 服务端不采信前端传值 —— 已开具的发票只能通过「作废」动作变成已作废，
  * 直接改 status 会让作废动作失去唯一入口，统计口径随即失真。
@@ -63,7 +63,7 @@ public class InvoiceCmd {
     /**
      * 备注信息（原型列表里的独立列，与「票据内容」remark 并列）。
      *
-     * <p>20261123-chenweihua：实体/表有列、Cmd 没收 —— 表单一填就会丢。
+     * <p>：实体/表有列、Cmd 没收 —— 表单一填就会丢。
      */
     private String remarkInfo;
 }

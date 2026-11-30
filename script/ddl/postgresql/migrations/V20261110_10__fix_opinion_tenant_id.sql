@@ -1,4 +1,4 @@
--- 20261110-chenweihua：修复历史审批意见 tenant_id 为 NULL、导致详情页一条意见都查不出来的问题
+-- 修复历史审批意见 tenant_id 为 NULL、导致详情页一条意见都查不出来的问题
 -- 【问题】fe_wf_opinion.tenant_id 允许为空，insertOpinion 是自定义 INSERT（语句里已包含 tenant_id 列），
 --   多租户拦截器 PlusTenantLineHandler.ignoreInsert 看到列已存在就跳过补值，
 --   而应用层构造 Opinion 时没赋租户号，于是落库为 NULL。

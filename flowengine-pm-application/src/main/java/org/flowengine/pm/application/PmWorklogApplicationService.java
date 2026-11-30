@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 工时应用服务（20261127-chenweihua，契约 05 §11）
+ * 工时应用服务（，契约 05 §11）
  * <p>
  * 工时是成本闭环入口：create/红冲/删除即时联动任务 consumed/remaining（乐观锁+重试一次）；
  * approved 才按费率归集 pm_cost_record（红冲单 hours 为负 → 负数成本回退 AC）。

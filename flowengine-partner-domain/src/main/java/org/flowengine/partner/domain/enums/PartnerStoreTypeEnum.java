@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 终端门店类型（契约 03 卷 §3.6 partner_store_type，真源 demo/channel.ts StoreType）。
- * 20261116-chenweihua：terminalStore.type 取值收敛到此枚举。
+ * terminalStore.type 取值收敛到此枚举。
  */
 @Getter
 public enum PartnerStoreTypeEnum {

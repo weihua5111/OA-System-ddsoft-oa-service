@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * jsonb 列与领域对象之间的编解码（hutool JSON）。
  *
- * <p>20261116-chenweihua：PO 侧 jsonb 一律用 String 承接（配 JsonbTypeHandler），
+ * <p>：PO 侧 jsonb 一律用 String 承接（配 JsonbTypeHandler），
  * 转换只在这里做一次，避免四个仓储各写一套解析逻辑。
  * 解析失败不抛异常而是回退成空集合 —— 配置列解析不出来时应表现为「没有可选列」，
  * 而不是让整个列表/详情接口 500（历史脏数据不该拖垮页面）。

@@ -30,9 +30,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * 20260405-Office 文件下载控制器
+ * 文件下载控制器
  * <p>
- * 20261017-安全整改（F-03）：原实现仅做路径穿越防护，无身份与归属校验，
+ * 03）：原实现仅做路径穿越防护，无身份与归属校验，
  * 任意登录用户可遍历路径下载任意文件（含他人附件）。现改为双通道：
  * <ol>
  *   <li><b>签名通道</b>（OnlyOffice Document Server 回源）：URL 携带 sign+expires，
@@ -57,7 +57,7 @@ public class OfficeFileDownloadController {
     /**
      * 签名密钥。复用预览 token 的密钥配置（同域文件访问）。
      *
-     * <p>20261019-安全加固（SEC-06-01）：<b>订正上方原注释中一处不成立的描述</b>。
+     * <p>：<b>订正上方原注释中一处不成立的描述</b>。
      * 原注释称「缺配置时验签通道整体不可用（只记 error 拒绝放行）」——
      * 那只在配置为<b>空值</b>时成立，而此处兜底值非空，
      * {@link #verifySign} 里的 {@code StrUtil.isBlank} 分支<b>永远不会触发</b>。
@@ -70,12 +70,12 @@ public class OfficeFileDownloadController {
     private String signSecret;
 
     /**
-     * 20261019-安全加固（SEC-06-01）：兜底密钥字面量，仅用于判断当前是否仍在用公开默认值。
+     * 06-01）：兜底密钥字面量，仅用于判断当前是否仍在用公开默认值。
      */
     private static final String PUBLIC_FALLBACK_SECRET = "flowengine-preview-local-dev-only";
 
     /**
-     * 20261019-安全加固（SEC-06-01）：仍在用公开兜底密钥时启动即告警。
+     * 06-01）：仍在用公开兜底密钥时启动即告警。
      *
      * <p>该密钥直接参与本控制器的下载签名验签，是<b>已确认被鉴权链路消费</b>的凭据。
      * 与预览侧共用同一配置键，因此同一份配置、同一处告警即可覆盖两个消费点。
@@ -96,7 +96,7 @@ public class OfficeFileDownloadController {
     private final FeFileManagerMapper fileManagerMapper;
 
     /**
-     * 20261025-chenweihua：文档回源读取服务（验签 + 定位物理文件）。
+     * 文档回源读取服务（验签 + 定位物理文件）。
      *
      * <p>新增 {@code /document} 端点的实现方，替代原先「把物理路径当参数传」的做法：
      * 路径是部署相关的（本地磁盘是绝对路径、对象存储是对象键），
@@ -105,7 +105,7 @@ public class OfficeFileDownloadController {
      */
     private final OfficeDocumentFileService documentFileService;
 
-    /** 20261025-chenweihua：签名器，签发与校验共用同一实现。 */
+    /** 签名器，签发与校验共用同一实现。 */
     private final OfficeDownloadSigner downloadSigner;
 
     public OfficeFileDownloadController(FeFileManagerMapper fileManagerMapper,
@@ -117,7 +117,7 @@ public class OfficeFileDownloadController {
     }
 
     /**
-     * 20260405-下载 Office 文件
+     * Office 文件
      */
     @GetMapping("/download")
     @Operation(summary = "下载Office文件", description = "下载Office文件供OnlyOffice编辑器使用")
@@ -175,7 +175,7 @@ public class OfficeFileDownloadController {
     }
 
     /**
-     * 20261025-chenweihua-新增：按 fileId + 签名下载文档，供 OnlyOffice Document Server 回源。
+     * 新增：按 fileId + 签名下载文档，供 OnlyOffice Document Server 回源。
      *
      * <p><b>为什么单独开一个端点，而不是复用上面按 filePath 的那个</b>：</p>
      * <ol>
@@ -193,7 +193,7 @@ public class OfficeFileDownloadController {
      * <p>鉴权：签名 subject 为 {@code fileId:&lt;id&gt;}，
      * 与 {@code OfficeDocumentFileService} 的签发侧一致。</p>
      *
-     * <p><b>20261025-chenweihua-补 {@code @SaIgnore}</b>：这个端点是<b>服务器到服务器</b>的通道
+     * <p><b> {@code @SaIgnore}</b>：这个端点是<b>服务器到服务器</b>的通道
      * —— DS 回源时带的是文件签名，不带浏览器登录态。而 {@code security.excludes}
      * 按 F-01 安全整改的要求已经不再整段排除业务前缀，全局 Sa-Token 拦截器
      * 会把这条请求挡在门外 ⇒ DS 拿到的是框架级的 401「认证失败，无法访问系统资源」，
@@ -241,7 +241,6 @@ public class OfficeFileDownloadController {
     }
 
     /**
-     * 20260405-获取文件信息
      */
     @GetMapping("/info")
     @Operation(summary = "获取文件信息", description = "获取文件信息供OnlyOffice使用")
@@ -310,7 +309,7 @@ public class OfficeFileDownloadController {
      * 验签：HMAC-SHA256(filePath + ":" + expires)，常量时间比较，附带过期校验。
      */
     private boolean verifySign(String safePath, String sign, Long expires) {
-        // 20261025-chenweihua：验签实现收敛到 OfficeDownloadSigner。
+        // 验签实现收敛到 OfficeDownloadSigner。
         //
         // 原来这里自己算一遍 HMAC，而签发方（构建 document.url 的地方）也算一遍 ——
         // 两份实现只要有一处改了算法或拼接顺序，表现就是「文档打得开、下载永远 403」，

@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261116-chenweihua
  * FePartnerFinance 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * reportDate 契约 yyyy-MM-dd（demo 日期粒度），实体 String 承接，PO LocalDate 落库。
  * 派生字段（debtRatio/profitMargin/level/score/issues/advice）不落库 ⇒ 不映射，由服务层填充。

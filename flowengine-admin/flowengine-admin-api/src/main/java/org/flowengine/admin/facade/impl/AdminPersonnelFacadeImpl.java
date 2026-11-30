@@ -21,7 +21,6 @@ import java.util.Objects;
  * 隔离外部依赖，提供稳定的内部接口
  * 负责参数转换、Service调用、结果转换
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service

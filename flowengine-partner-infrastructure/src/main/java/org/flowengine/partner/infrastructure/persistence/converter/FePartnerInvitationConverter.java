@@ -10,7 +10,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261115-chenweihua
  * FePartnerInvitation 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * expireTime 是 timestamp 列：对外 yyyy-MM-dd HH:mm:ss；入参兼容前端表单的 yyyy-MM-dd（补零点）。
  * 格式非法在这里报中文业务异常，不让 DateTimeParseException 泄漏成 500。

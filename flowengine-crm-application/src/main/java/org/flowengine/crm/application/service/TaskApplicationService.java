@@ -34,7 +34,7 @@ import java.util.List;
 
 /**
  * CRM 任务应用服务。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §1.1：出现任何 *Mapper 字段即违规）。
  *
  * <p><b>数据权限</b>：任务是 owner 类资源，列表默认收敛到当前登录人。
@@ -43,7 +43,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmTaskApplicationService")
@@ -53,12 +53,12 @@ public class TaskApplicationService {
     private final FeCrmTaskRepository taskRepository;
 
     /**
-     * 20261104-chenweihua（BP-04）：任务操作流水。
+     * 04）：任务操作流水。
      * 任务详情页的动态区此前只能写死文案（「处理中 / 未能完成 / 取消」的流水待后端补表）。
      */
     private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 操作轨迹） */
+    /** 统一单据详情（状态 + 可执行动作 + 操作轨迹） */
     private final CrmDocDetailApplicationService docDetailApplicationService;
 
     /** 分页上限：防止前端传 pageSize=100000 把整表拖出来 */
@@ -75,7 +75,7 @@ public class TaskApplicationService {
 
     /**
      * 任务分页。
-     * 20261026-chenweihua：pageSize 强制收敛到 200 —— 不设上限的话
+     * pageSize 强制收敛到 200 —— 不设上限的话
      * 一次误操作就能把几十万行任务全查出来拖垮数据库。
      */
     public PageResult<FeCrmTask> page(int pageNum, int pageSize, TaskQuery query) {
@@ -98,7 +98,7 @@ public class TaskApplicationService {
     /**
      * 单据详情（BP-04）：任务主体 + 状态 + 可执行动作 + 操作轨迹。
      *
-     * <p>20261104-chenweihua：任务没有审批单，轨迹段是操作流水（完成 / 未完成 / 取消）。
+     * <p>：任务没有审批单，轨迹段是操作流水（完成 / 未完成 / 取消）。
      */
     public CrmDocDetailVO docDetail(Long id) {
         FeCrmTask task = requireExists(id);
@@ -113,7 +113,7 @@ public class TaskApplicationService {
 
     /**
      * 新建任务。
-     * 20261026-chenweihua：编号允许前端不传，由服务端生成 ——
+     * 编号允许前端不传，由服务端生成 ——
      * 任务编号要唯一且可排序，让前端各自拼字符串必然出现重号。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -143,7 +143,7 @@ public class TaskApplicationService {
         entity.setOwnerName(cmd.getOwnerName());
         entity.setDeptId(cmd.getDeptId());
         entity.setRemark(cmd.getRemark());
-        // 20261123-chenweihua：紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示，不做推送）
+        // 紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示，不做推送）
         entity.setPriority(cmd.getPriority());
         entity.setParticipants(cmd.getParticipants());
         entity.setRemindType(cmd.getRemindType());
@@ -154,7 +154,7 @@ public class TaskApplicationService {
 
     /**
      * 修改任务。
-     * 20261026-chenweihua：状态变更在这里也走状态机判定 ——
+     * 状态变更在这里也走状态机判定 ——
      * 否则前端直接改 status 就能把 finished / cancelled 的终态任务改回未开始。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -181,7 +181,7 @@ public class TaskApplicationService {
         exist.setOwnerName(cmd.getOwnerName());
         exist.setDeptId(cmd.getDeptId());
         exist.setRemark(cmd.getRemark());
-        // 20261123-chenweihua：四字段随编辑正常覆盖（两个编辑入口都走任务表单，四项必带值）；
+        // 四字段随编辑正常覆盖（两个编辑入口都走任务表单，四项必带值）；
         // 附件不在此覆盖 —— 登记/移除走独立端点，避免整行编辑把并发上传的附件冲掉。
         exist.setPriority(cmd.getPriority());
         exist.setParticipants(cmd.getParticipants());
@@ -208,7 +208,7 @@ public class TaskApplicationService {
 
     /**
      * 完成任务：status=finished，回填 finish_time 与 result。
-     * 20261026-chenweihua：finished / cancelled 是终态，不能再被「完成」覆盖 ——
+     * finished / cancelled 是终态，不能再被「完成」覆盖 ——
      * 终态被改写会让任务统计口径失真。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -226,7 +226,7 @@ public class TaskApplicationService {
         exist.setFinishTime(LocalDateTime.now());
         exist.setResult(cmd == null ? null : cmd.getResult());
         taskRepository.update(exist);
-        // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
+        // 记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_FINISH.getCode(),
                 current.getCode(), TaskStatusEnum.FINISHED.getCode(),
                 cmd == null ? null : cmd.getResult());
@@ -235,7 +235,7 @@ public class TaskApplicationService {
     /**
      * 开始处理任务：status=doing。
      *
-     * <p>20261104-chenweihua（BP-04）：任务状态机里 not_started → doing 是唯一一条正路，
+     * <p>：任务状态机里 not_started → doing 是唯一一条正路，
      * 但后端此前没有这条路径的端点 —— 页面上「未开始」的任务只能取消或删除，
      * 永远进不了「进行中」，而「处理任务 / 未能完成」两个动作都只在进行中才有意义。
      * 状态机允许、端点缺位，就是一条断掉的链。
@@ -249,7 +249,7 @@ public class TaskApplicationService {
         }
         exist.setStatus(TaskStatusEnum.DOING.getCode());
         taskRepository.update(exist);
-        // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
+        // 记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_START.getCode(),
                 current.getCode(), TaskStatusEnum.DOING.getCode(), null);
     }
@@ -257,7 +257,7 @@ public class TaskApplicationService {
     /**
      * 标记未完成：status=unfinished。
      *
-     * <p>20261104-chenweihua（BP-04）：此前页面上「未能完成」按钮调的是 finish 接口 ——
+     * <p>：此前页面上「未能完成」按钮调的是 finish 接口 ——
      * finish 只会把状态写成 finished，于是用户点「未能完成」、
      * 页面提示「已标记为未完成」，库里记的却是已完成。数据在骗人。
      * 任务状态机里本来就有 unfinished 这一态（doing / timeout / unfinished 都能回到 doing），
@@ -277,7 +277,7 @@ public class TaskApplicationService {
         exist.setStatus(TaskStatusEnum.UNFINISHED.getCode());
         exist.setResult(cmd == null ? null : cmd.getResult());
         taskRepository.update(exist);
-        // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
+        // 记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_UNFINISH.getCode(),
                 current.getCode(), TaskStatusEnum.UNFINISHED.getCode(),
                 cmd == null ? null : cmd.getResult());
@@ -295,7 +295,7 @@ public class TaskApplicationService {
         }
         exist.setStatus(TaskStatusEnum.CANCELLED.getCode());
         taskRepository.update(exist);
-        // 20261104-chenweihua（BP-04）：记操作轨迹（任务动态区）
+        // 记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_CANCEL.getCode(),
                 current.getCode(), TaskStatusEnum.CANCELLED.getCode(), null);
     }
@@ -307,7 +307,7 @@ public class TaskApplicationService {
 
     /**
      * 登记附件：文件本体已走统一上传（crm 目录），这里只把元数据追加进 attachments jsonb。
-     * 20261123-chenweihua：id / 上传人 / 上传时间由服务端生成，前端只报 name / url / size。
+     * id / 上传人 / 上传时间由服务端生成，前端只报 name / url / size。
      */
     @Transactional(rollbackFor = Exception.class)
     public void addAttachment(Long id, TaskAttachmentCmd cmd) {
@@ -332,7 +332,7 @@ public class TaskApplicationService {
 
     /**
      * 移除附件：按附件 id 从 jsonb 数组里过滤掉对应元素。
-     * 20261123-chenweihua：只删元数据登记，不删磁盘文件 —— 统一上传的文件
+     * 只删元数据登记，不删磁盘文件 —— 统一上传的文件
      * 可能被其它业务引用，物理删除归文件管理模块统一处理。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -419,7 +419,7 @@ public class TaskApplicationService {
 
     /**
      * 生成任务编号：TK + 雪花 ID。
-     * 20261026-chenweihua：用雪花 ID 而不是「时间戳 + 随机数」——
+     * 用雪花 ID 而不是「时间戳 + 随机数」——
      * 雪花 ID 天然全局唯一且单调递增，编号按创建顺序排序时不需要再拼时间戳，
      * 随机后缀在并发建单下仍存在理论撞号。
      */
@@ -430,7 +430,7 @@ public class TaskApplicationService {
         /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
      * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
      * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
      */
@@ -457,7 +457,7 @@ public class TaskApplicationService {
         if (exist == null) {
             throw new ServiceException("任务不存在或已删除");
         }
-        // 20261106-chenweihua（审计 C-2）：与日程同一处理 —— 列表按 owner_id（负责人）收敛，
+        //  C-2）：与日程同一处理 —— 列表按 owner_id（负责人）收敛，
         // 单条操作按「负责人或创建人」放行；只认负责人会让派发任务的人改不动自己派出去的单子。
         CrmScopeGuard.assertScope(exist, "任务",
                 FeCrmTask::getId, FeCrmTask::getOwnerId, FeCrmTask::getCreatorId,

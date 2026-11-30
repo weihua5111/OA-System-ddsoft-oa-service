@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 统一激励政策类型（契约 04 卷 §4.7 incentive_type，附录 A.49 真源五值）。
- * 20261116-chenweihua：含 price_protection；与价盘族 PartnerPolicyTypeEnum 四值是两套资源形状，不混用。
+ * 含 price_protection；与价盘族 PartnerPolicyTypeEnum 四值是两套资源形状，不混用。
  */
 @Getter
 public enum PartnerIncentiveTypeEnum {

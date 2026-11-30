@@ -10,7 +10,7 @@ import java.io.Serializable;
 /**
  * 用户简要信息（前端 {@code GET /system/user/info} 的返回契约）。
  *
- * <p>20261022-chenweihua 新增。此前前端 {@code oa-web/src/service/api/project.ts} 的
+ * <p> 新增。此前前端 {@code oa-web/src/service/api/project.ts} 的
  * {@code fetchUserInfo} 调用 {@code GET /system/user/info?userid=xxx}，
  * 但后端从未存在过该端点：路径被 {@code SysUserController#getInfo} 的
  * {@code @GetMapping({"/", "/{userId}"})} 吞掉，拿 {@code "info"} 去转 {@code Long}，
@@ -57,7 +57,7 @@ public class SysUserBriefVo implements Serializable {
     /**
      * 头像地址。
      *
-     * <p>20261022-chenweihua：声明为 {@code Long}（OSS 对象 ID）+ {@code @Translation}，
+     * <p>：声明为 {@code Long}（OSS 对象 ID）+ {@code @Translation}，
      * 由翻译器在序列化时换成可访问的 URL——与 {@code SysUserVo.avatar} 同一套机制。
      * 若在 Controller 里直接 {@code String.valueOf(avatar)}，前端拿到的是 OSS ID 数字串，
      * 不是能渲染的图片地址。

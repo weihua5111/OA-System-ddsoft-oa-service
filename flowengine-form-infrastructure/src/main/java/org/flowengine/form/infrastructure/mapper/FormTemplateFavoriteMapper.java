@@ -6,8 +6,6 @@ import org.flowengine.form.domain.model.aggregate.FormTemplateFavorite;
 /**
  * 表单模板收藏 Mapper
  *
- * @author 陈伟华
- * @date 2026-04-16
  */
 public interface FormTemplateFavoriteMapper extends BaseMapper<FormTemplateFavorite> {
 

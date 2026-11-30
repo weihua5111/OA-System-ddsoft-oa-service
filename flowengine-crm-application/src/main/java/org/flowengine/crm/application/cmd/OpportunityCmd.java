@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 商机命令对象。
- * 20261026-chenweihua：只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
+ * 只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
  * delFlag/tenantId/version）由服务端维护，前端提交一律忽略 —— 前端能改审计列的话，
  * 「谁在什么时候建的这条商机」就成了可以被伪造的东西。
  *
@@ -66,20 +66,20 @@ public class OpportunityCmd {
 
     /**
      * 商机来源。
-     * 20261030-chenweihua（BP-09）：口径与线索 / 客户来源一致
+     * 09）：口径与线索 / 客户来源一致
      * （visit / phone / online / referral / exhibition / other）。
      */
     private String source;
 
     /**
      * 商机分类。
-     * 20261030-chenweihua（BP-09）：new_customer / old_customer / channel / inquiry。
+     * 09）：new_customer / old_customer / channel / inquiry。
      */
     private String category;
 
     /**
      * 商机类型。
-     * 20261030-chenweihua（BP-09）：product / service / renew。
+     * 09）：product / service / renew。
      */
     private String oppType;
 

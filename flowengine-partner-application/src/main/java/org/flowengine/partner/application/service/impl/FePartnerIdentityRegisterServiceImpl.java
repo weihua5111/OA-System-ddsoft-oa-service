@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门户注册申请应用服务（契约 05 卷 §5.6 专项族 identity）。
- * 20261116-chenweihua：只注入 Repository 端口（注册端口）。注册前主体数据，无 partnerId / 无 qualified 闸。
+ * 只注入 Repository 端口（注册端口）。注册前主体数据，无 partnerId / 无 qualified 闸。
  *
  * <p>注册逐字搬 demo submitRegister：主体名称必填（「请填写企业或机构名称」）；
  * 缺省 status=submitted、fixHistory=[]（05 卷补正属 06）、submittedAt=今日（日期粒度，register-status.vue slice(0,10)）；

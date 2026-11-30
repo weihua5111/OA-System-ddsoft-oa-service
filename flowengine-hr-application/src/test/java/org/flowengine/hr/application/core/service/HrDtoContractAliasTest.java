@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua B4-T4：全量 DTO 契约保留字改名出参别名钉死（照 B3 HrInterviewTimeContractTest 先例）。
+ * B4-T4：全量 DTO 契约保留字改名出参别名钉死（照 B3 HrInterviewTimeContractTest 先例）。
  * 应用 ObjectMapper 口径（JacksonConfig jackson3JavaTimeCustomizer 同一构建，非裸 mapper）：
  * 每个改名字段——序列化实体→JSON 含冻结 DTO 键且不含内部旧键；反序列化 DTO 形状 payload→字段落值；往返闭合。
  * 删任一 @JsonProperty 别名本用例必红。覆盖 attendance.ts/core.ts 冻结 DTO 与后端实体/投影/ Cmd 的键名缝隙。

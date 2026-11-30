@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * 员工综合档案详情 VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "员工综合档案详情")

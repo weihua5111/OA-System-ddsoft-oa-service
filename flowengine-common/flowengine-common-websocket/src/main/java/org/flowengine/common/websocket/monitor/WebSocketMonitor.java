@@ -7,9 +7,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * WebSocket 监控统计
- * 20250515-陈伟华-新增：提供连接、消息、异常等统计数据
+ * 新增：提供连接、消息、异常等统计数据
  *
- * @author ChenWeihua
  */
 @Slf4j
 public class WebSocketMonitor {

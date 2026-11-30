@@ -2,7 +2,7 @@ package org.flowengine.reservation.domain.enums;
 
 /**
  * 工单优先级枚举
- * 20261007-chenweihua：依据功能方案 §4.7.4 定义，SLA 策略按优先级分档。
+ * 依据功能方案 §4.7.4 定义，SLA 策略按优先级分档。
  *
  * <p>P1 最高、P4 最低。多条优先级判定规则同时命中时取最严重者（P 值最小），
  * 原因见 PriorityJudgeService 的实现注释。

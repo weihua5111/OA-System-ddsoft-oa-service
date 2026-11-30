@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_price_protection 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：protect_from/protect_to 为 date 列；apply_time 为 varchar(10)；opinion 附加列。
+ * protect_from/protect_to 为 date 列；apply_time 为 varchar(10)；opinion 附加列。
  */
 @Data
 @Accessors(chain = true)

@@ -14,8 +14,6 @@ import java.util.Optional;
 /**
  * 角色读模型仓储实现
  *
- * @author ChenWeihua
- * @since 2026-04-09
  */
 @Slf4j
 @Repository("roleReadModelRepository")

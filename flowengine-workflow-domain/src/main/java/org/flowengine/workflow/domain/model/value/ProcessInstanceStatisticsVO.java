@@ -7,8 +7,6 @@ import lombok.Builder;
  * 流程实例统计值对象
  * 定义统计结果的领域模型，与外部 DTO 解耦。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

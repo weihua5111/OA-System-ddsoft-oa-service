@@ -69,7 +69,6 @@ import java.util.Map;
  * 订单行/发运行以 text JSON 列存储，形状遵循附录 A.100.3 OrderItem（product/sku/qty/unitPrice/amount）
  * 与 Asn.items（sku/qty/batch），统一用 Jackson 树模型读写。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @Service("partnerFulfillmentService")

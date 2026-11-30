@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260330-文件管理-用户文件记录 PO
+ * 用户文件记录 PO
  * 支持：最近访问(type=1)、常用(type=2)、收藏(type=3)
  */
 @Data
@@ -27,7 +27,7 @@ public class FeFileUserRecordPO implements Serializable {
     private Integer type;
 
     /**
-     * 20261026-chenweihua：本人对该文件的累计操作次数（访问/编辑/分享/下载）。
+     * 本人对该文件的累计操作次数（访问/编辑/分享/下载）。
      *
      * <p>最近使用不再用「时间」收录，而是用「次数」——
      * 只有反复在用的文件才值得出现在最近使用里，一次误点不算。</p>

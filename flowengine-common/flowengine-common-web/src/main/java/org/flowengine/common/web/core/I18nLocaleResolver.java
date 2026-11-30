@@ -9,7 +9,6 @@ import java.util.Locale;
 /**
  * 获取请求头国际化信息
  *
- * @author 陈伟华
  */
 public class I18nLocaleResolver implements LocaleResolver {
 

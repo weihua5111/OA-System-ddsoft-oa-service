@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-动态表配置实体
+ * 动态表配置实体
  */
 @Data
 @TableName("fe_dynamic_table")

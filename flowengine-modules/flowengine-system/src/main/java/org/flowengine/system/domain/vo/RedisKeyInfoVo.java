@@ -8,7 +8,6 @@ import java.io.Serializable;
 /**
  * Redis 键信息 VO
  *
- * @author 陈伟华
  */
 @Data
 public class RedisKeyInfoVo implements Serializable {

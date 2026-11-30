@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261003-chenweihua：G4 汇总列配置解析器（纯函数、无状态）
+ * G4 汇总列配置解析器（纯函数、无状态）
  * <p>
  * 意图：从 avue option_json 的 column[] 里挑出带汇总扩展位的列，
  * 映射为 SummaryColumn。配置位约定：{@code { "prop": "amount", "summary": "sum" }}。

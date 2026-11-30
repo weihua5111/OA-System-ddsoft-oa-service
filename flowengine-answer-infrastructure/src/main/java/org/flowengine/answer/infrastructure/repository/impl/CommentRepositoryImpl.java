@@ -21,7 +21,7 @@ import java.util.Objects;
 
 /**
  * 评论仓储实现。
- * 20261126-chenweihua：softDeleteByQuestionId 先查该问题全部回答 ids（注入 AnswerMapper 直查——
+ * softDeleteByQuestionId 先查该问题全部回答 ids（注入 AnswerMapper 直查——
  * 仓储实现同层可互注入 Mapper，比绕 AnswerRepository 转实体更简），再一条 UPDATE 软删
  * 「question 目标 + answer 目标 IN ids」两组评论；OR 用 and(w -&gt; ...) 收组，
  * 防 OR 扩散到 del_flag 守卫上（MyBatis-Plus 条件构造最常见的坑）。
@@ -48,7 +48,7 @@ public class CommentRepositoryImpl implements CommentRepository {
 
     @Override
     public List<QaComment> selectByIds(List<Long> ids) {
-        // 20261126-chenweihua：Task 8 pageComments 批量回查被回复评论（照 QuestionRepositoryImpl 同名口径）
+        // Task 8 pageComments 批量回查被回复评论（照 QuestionRepositoryImpl 同名口径）
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }

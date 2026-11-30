@@ -3,8 +3,6 @@ package org.flowengine.domain.service.dept;
 /**
  * 部门领域服务接口
  *
- * @author 陈伟华
- * @since 2026-04-11
  */
 public interface DeptDomainService {
 

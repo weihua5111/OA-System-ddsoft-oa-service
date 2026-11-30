@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 渠道商/生态伙伴工作台只读服务实现（契约 06 卷 §6.6）。20261117-chenweihua：只注入既有伙伴 Repository 端口
+ * 渠道商/生态伙伴工作台只读服务实现（契约 06 卷 §6.6）。：只注入既有伙伴 Repository 端口
  * + 待办支撑。20261117 审计优化（按最佳实践）：全部聚合源下推 DB 过滤，消除全表 500 截断——
  * id 源 POS/促销经 query.partnerId、工单经 selectAlive() 全量未删除（不分页）后按 partnerId 内存过滤兜底；
  * 名称源（库存/返利/对账/报备/分润/培训）经新增 selectByDealer/selectBySupplier/selectByPartner 精确名下推

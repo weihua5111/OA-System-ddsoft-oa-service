@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * SLA 策略。
- * 20261007-chenweihua：对应 fe_rsv_sla_policy。ITIL 的双时钟是本表的核心——
+ * 对应 fe_rsv_sla_policy。ITIL 的双时钟是本表的核心——
  * 「多久内响应」和「多久内解决」是两个独立承诺，必须分别计时、分别预警。
  *
  * <p><b>为什么必须拆成两个时钟</b>：真实工单里「已经响应但还没解决」是常态
@@ -112,7 +112,7 @@ public class FeRsvSlaPolicy implements Serializable {
 
     /**
      * 本策略是否至少配了一个时限。
-     * 20261007-chenweihua：两个时钟都为 0 的策略等于没有 SLA，
+     * 两个时钟都为 0 的策略等于没有 SLA，
      * 却会出现在「已配置策略」的列表里，运维以为配好了实际没人管。
      * 保存时用它挡住这种无效配置。
      */

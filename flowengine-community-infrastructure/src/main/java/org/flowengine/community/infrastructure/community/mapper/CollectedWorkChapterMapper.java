@@ -11,8 +11,6 @@ import org.flowengine.community.infrastructure.community.persistence.CollectedWo
  * 作品章节 Mapper
  * 对应表 oa_collected_work_chapter
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollectedWorkChapterMapper extends BaseMapper<CollectedWorkChapterPO> {

@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * CRM 报销单。
- * 20261026-chenweihua：expense_ids 在库里是 jsonb 数组（契约 §2.1），
+ * expense_ids 在库里是 jsonb 数组（契约 §2.1），
  * 领域层用 List&lt;String&gt; 承接而不是裸字符串 ——
  * 前端按 string[] 解析，裸字符串会让前端每次都要自己 split/json.parse，出错无提示。
  *

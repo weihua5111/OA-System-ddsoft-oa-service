@@ -9,7 +9,6 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
  * <p>
  * 配置开关：flowengine.admin.config.enabled（默认true）
  *
- * @author 陈伟华 Team
  */
 @AutoConfiguration
 public class AdminConfig {

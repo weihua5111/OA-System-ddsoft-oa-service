@@ -17,8 +17,6 @@ import org.springframework.web.bind.annotation.*;
  * 步骤操作配置 Controller
  * API前缀: /workflow/step/operation/config
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

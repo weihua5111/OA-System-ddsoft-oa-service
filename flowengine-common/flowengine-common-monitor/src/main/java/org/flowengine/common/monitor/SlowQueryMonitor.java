@@ -22,7 +22,6 @@ import java.lang.annotation.*;
  *   <li>极严重级：> extremeThreshold（默认5000ms）</li>
  * </ul>
  *
- * @author 陈伟华
  * @see SlowQueryAspect
  */
 @Inherited

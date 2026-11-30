@@ -3,7 +3,6 @@ package org.flowengine.im.domain.model.value;
 /**
  * Welcome Trigger Type - Trigger type for welcome messages
  *
- * @author 陈伟华
  */
 public enum WelcomeTriggerType {
 

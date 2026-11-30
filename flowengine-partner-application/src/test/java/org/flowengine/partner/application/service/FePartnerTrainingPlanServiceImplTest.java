@@ -35,11 +35,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 培训计划应用服务契约口径测试（契约 05 卷 §5.5 / 附录 A.100.12，真源 demo/training.ts）。
- * 20261116-chenweihua：钉住创建守卫序与缺省值、活跃计划重复拦截、状态机三动作守卫与文案、
+ * 钉住创建守卫序与缺省值、活跃计划重复拦截、状态机三动作守卫与文案、
  * 完成计划跨域结业门禁（未报名/学习中/报名过期点名）、派生逾期填充、乐观锁冲突、分页归一。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

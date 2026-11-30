@@ -16,7 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261113-chenweihua：oa-office 协同控制面。CRDT 同步在 Node relay（同 OnlyOffice DS 先例），
+ * office 协同控制面。CRDT 同步在 Node relay（同 OnlyOffice DS 先例），
  * 后端只发票据、按 filemanager 授权定读写、持久化快照。
  *
  * <p>enter 由登录用户调；handshake/snapshot 由 relay 凭共享密钥调（@SaIgnore 在 Controller）。

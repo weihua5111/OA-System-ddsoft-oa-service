@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 消息REST API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -31,7 +29,7 @@ public class MessageController {
     /**
      * 获取消息列表
      *
-     * <p>20260804-增强：支持 moduleCode / functionCode 参数过滤。
+     * <p>：支持 moduleCode / functionCode 参数过滤。
      *   - moduleCode=01, functionCode=201  → 业务待办
      *   - functionCode=204                → 抄送
      *   </p>

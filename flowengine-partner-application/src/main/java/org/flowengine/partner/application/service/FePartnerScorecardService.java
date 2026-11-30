@@ -9,7 +9,7 @@ import org.flowengine.partner.domain.entity.FePartnerScorecard;
 
 /**
  * 绩效记分卡应用服务（契约 05 卷 §5.3 专项族 performance，穷尽 5 端点）。
- * 20261116-chenweihua：list / create / scoring / review / publish。
+ * list / create / scoring / review / publish。
  *
  * <p>scoring/review/publish 返回成功文案（控制器 R.okMsg 原样弹用户）：
  * 复核打回也是成功响应（HTTP 200 + code 200），文案「复核未通过，已打回评分环节」；

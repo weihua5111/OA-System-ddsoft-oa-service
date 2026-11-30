@@ -6,7 +6,6 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerPriceProtectio
 
 /**
  * fe_partner_price_protection Mapper（零 XML、零裸 SQL，契约 00 §4）。
- * 20261116-chenweihua。
  */
 @Mapper
 public interface FePartnerPriceProtectionMapper extends BaseMapper<FePartnerPriceProtectionPO> {

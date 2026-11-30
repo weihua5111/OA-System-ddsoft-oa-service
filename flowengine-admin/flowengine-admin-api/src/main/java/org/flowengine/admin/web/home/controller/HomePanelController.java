@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * 首页面板管理REST API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

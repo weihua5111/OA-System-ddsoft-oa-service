@@ -12,15 +12,13 @@ import java.util.List;
  * <p>
  * 与 {@link OaStepRepository} 的拆分理由同 ProcessDefinitionQueryRepository：两张表语义不同。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface OaVStepRepository {
 
     /**
      * 按模型ID查询 OA 虚拟步骤列表。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code OaVStepMapper.selectByModelId}（XML 自定义 SQL）。
+     * 2 第 6 批：等价转发 {@code OaVStepMapper.selectByModelId}（XML 自定义 SQL）。
      *
      * @param modelid 模型ID
      * @return 虚拟步骤列表；未命中返回空列表
@@ -30,7 +28,7 @@ public interface OaVStepRepository {
     /**
      * 按主键查询 OA 虚拟步骤。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 MyBatis-Plus BaseMapper.selectById。
+     * 2 第 6 批：等价转发 MyBatis-Plus BaseMapper.selectById。
      *
      * @param id 主键
      * @return 虚拟步骤；无记录返回 null
@@ -40,7 +38,7 @@ public interface OaVStepRepository {
     /**
      * 新增 OA 虚拟步骤。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code OaVStepMapper.insertOaVStep} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code OaVStepMapper.insertOaVStep} 自定义 SQL，
      * 列与参数逐字保留。
      *
      * @param modelid       模型ID
@@ -60,7 +58,7 @@ public interface OaVStepRepository {
     /**
      * 更新 OA 虚拟步骤（不含 modelid / stepid / vstepid 三个定位字段，与原 Mapper 签名一致）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code OaVStepMapper.updateOaVStep} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code OaVStepMapper.updateOaVStep} 自定义 SQL，
      * 列与参数逐字保留。
      *
      * @param id            主键
@@ -78,7 +76,7 @@ public interface OaVStepRepository {
     /**
      * 按主键整条更新 OA 虚拟步骤（MyBatis-Plus updateById 语义：仅更新非 null 字段）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 OaStepApplicationService.deleteOavStep 里的
+     * 2 第 6 批：等价替换原 OaStepApplicationService.deleteOavStep 里的
      * {@code step.setDelFlag(1); step.setUpdateTime(now); oaVStepMapper.updateById(step);}。
      *
      * @param step 待更新的虚拟步骤（id 必须非空）
@@ -89,7 +87,7 @@ public interface OaVStepRepository {
     /**
      * 按虚拟步骤ID删除。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code OaVStepMapper.deleteByVStepId}（XML 自定义 SQL）。
+     * 2 第 6 批：等价转发 {@code OaVStepMapper.deleteByVStepId}（XML 自定义 SQL）。
      *
      * @param vstepid 虚拟步骤ID
      * @return 受影响行数

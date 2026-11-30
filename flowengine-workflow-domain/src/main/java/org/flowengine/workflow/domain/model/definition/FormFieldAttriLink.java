@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * <p>
  * 注意：本表主键是 {@code linkId}（没有 {@code id} 字段），端口方法命名需据此区分。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

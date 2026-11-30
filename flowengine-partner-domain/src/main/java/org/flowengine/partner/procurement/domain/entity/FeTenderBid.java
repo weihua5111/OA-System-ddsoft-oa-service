@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 投标文件（契约 06 卷 §6.5，表 fe_tender_bid，附录 A.100.25 Bid）。
- * 20261117-chenweihua：唯一带 version 的核心资源（新建 1，递交递增 + 乐观锁）。
+ * 唯一带 version 的核心资源（新建 1，递交递增 + 乐观锁）。
  * status draft/encrypted/submitted/opened/withdrawn/rejected/disqualified；逾期递交先落 rejected+原因再报 code500。
  * clarifications 澄清往来落 text 列；rejectReason 仅本人可见。encryptedAt/submittedAt 带小时。
  */

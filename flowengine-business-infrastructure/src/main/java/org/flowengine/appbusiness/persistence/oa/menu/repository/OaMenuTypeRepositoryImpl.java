@@ -17,7 +17,6 @@ import java.util.Optional;
  * OA菜单类型仓储实现
  * 已从 flowengine-application 迁移至 flowengine-business-infrastructure
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Repository("businessOaMenuTypeRepositoryImpl")

@@ -5,7 +5,7 @@ package org.flowengine.okr.domain.enums;
  * <p>源侧被硬性限制为 OKR 内的两类对象：关联是从目标/关键结果出发挂外部业务对象，
  * 反过来（项目 → 目标）不属于本功能，前端没有入口，若放开会让「谁对齐谁」失去唯一解释口径。
  * 库里存小写 code 字符串（与 blocker_status/confidence 等枚举列同一套约定，便于 SQL 直读）。
- * <p>20261110-chenweihua：新增，配合 fe_okr_relation。
+ * <p>：新增，配合 fe_okr_relation。
  */
 public enum RelationSourceTypeEnum {
 

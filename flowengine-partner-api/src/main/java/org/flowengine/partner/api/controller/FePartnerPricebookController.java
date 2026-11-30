@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * 价盘专项族接口（契约 03 卷 §3.4，路径前缀 /partner/pricebook，company 档）。
- * 20261116-chenweihua：不建契约外通用 CRUD——无 GET {id} / PUT / DELETE 端点，
+ * 不建契约外通用 CRUD——无 GET {id} / PUT / DELETE 端点，
  * 价格修改一律走 change / change/review 审批动作。list 直接返回 TableDataInfo（顶层 rows）；
  * 动作端点返回 R.ok(成功文案)（msg 字段）。
  * 权限复用迁移 29：changes→query，create/change→add，review/bind-policy/activate→edit，consistency→list。

@@ -5,7 +5,6 @@ import lombok.Data;
 /**
  * 验证码信息
  *
- * @author Michelle.Chung
  */
 @Data
 public class CaptchaVo {
@@ -24,7 +23,7 @@ public class CaptchaVo {
 
     /**
      * 验证码有效期（秒）
-     * 20260511-陈伟华-新增：前端倒计时显示
+     * 新增：前端倒计时显示
      */
     private Integer expireIn = 300;
 

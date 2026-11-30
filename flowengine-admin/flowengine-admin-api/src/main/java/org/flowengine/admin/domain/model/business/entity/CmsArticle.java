@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * CMS 文章（ArticleSelector 选择来源）
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

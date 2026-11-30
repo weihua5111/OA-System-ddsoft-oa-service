@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * 服务运行时配置出参。
- * 20261007-chenweihua：依据功能方案 §4.7 与开发手册 §1.6.1 冻结的字段名，
+ * 依据功能方案 §4.7 与开发手册 §1.6.1 冻结的字段名，
  * 与前端 {@code src/typings/api/reservation.d.ts} 的 {@code Api.Reservation.ServiceRuntimeConfig} 逐字段对应。
  *
  * <p><b>这个类是「配置驱动」承诺的兑现点，不是普通出参</b>：前台所有页面只允许读这里判断
@@ -141,7 +141,7 @@ public class ServiceRuntimeConfigVO implements Serializable {
 
     /**
      * SLA 双时钟策略。
-     * 20261007-chenweihua：单独抽成静态内部类而非平铺字段，是因为 SLA 本身是可选块，
+     * 单独抽成静态内部类而非平铺字段，是因为 SLA 本身是可选块，
      * 平铺会产出一堆恒为 null 的字段，前端每处判断都得先判空再取值。
      */
     @Data

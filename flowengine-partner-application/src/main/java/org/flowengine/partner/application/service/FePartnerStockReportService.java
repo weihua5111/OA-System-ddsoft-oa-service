@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 库存报表应用服务（契约 03 卷通用资源 stockReport / 附录 A.40，owner 档）。
- * 20261116-chenweihua：桥接简化形状，通用 CRUD。
+ * 桥接简化形状，通用 CRUD。
  */
 public interface FePartnerStockReportService {
 

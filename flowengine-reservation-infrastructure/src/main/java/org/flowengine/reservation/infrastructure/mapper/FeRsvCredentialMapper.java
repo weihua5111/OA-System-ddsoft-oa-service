@@ -7,7 +7,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvCredentialPO;
 
 /**
  * 数字凭证 Mapper。
- * 20261009-chenweihua：zones 是 jsonb 列，原先 insert/update 走手写 XML 加 {@code ::jsonb} cast；
+ * zones 是 jsonb 列，原先 insert/update 走手写 XML 加 {@code ::jsonb} cast；
  * 现改由 PO 上的 {@code @TableField(typeHandler = JsonbTypeHandler.class)} 处理，写路径回到 BaseMapper。
  *
  * <p><b>条件更新为何仍在 XML（规范 §5.7 的显式例外）</b>：四条语句统一带

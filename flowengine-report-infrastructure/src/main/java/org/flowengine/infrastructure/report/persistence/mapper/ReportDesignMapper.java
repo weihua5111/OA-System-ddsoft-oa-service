@@ -11,8 +11,6 @@ import org.flowengine.infrastructure.report.persistence.po.ReportDesignPO;
 /**
  * 报表设计 Mapper 接口
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Mapper
 public interface ReportDesignMapper extends BaseMapper<ReportDesignPO> {

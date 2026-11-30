@@ -8,7 +8,6 @@ import java.util.Optional;
 /**
  * ImMessageContent Repository
  *
- * @author 陈伟华
  */
 public interface ImMessageContentRepository {
 

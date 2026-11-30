@@ -5,10 +5,8 @@ import lombok.experimental.Accessors;
 
 /**
  * 投诉建议记录（契约 06 卷 §6.8，附录 A FeedbackRecord = FeedbackInput + id/at/status/reply?）。
- * 20261117-chenweihua：status accepted/processing/replied；reply 可空。
+ * status accepted/processing/replied；reply 可空。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

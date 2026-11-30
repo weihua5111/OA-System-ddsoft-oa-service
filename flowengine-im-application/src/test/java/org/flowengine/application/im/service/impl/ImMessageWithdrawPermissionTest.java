@@ -24,13 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua：撤回权限判定单测（补齐 ImMessageWithdrawServiceImpl 里
+ * 撤回权限判定单测（补齐 ImMessageWithdrawServiceImpl 里
  * 「管理员撤回权限」这条 TODO）。
  * <p>
  * 口径：发送者本人可撤回自己的消息；群聊里群主与管理员可代撤回他人消息；
  * 私聊的非发送者、群里的普通成员与非成员都不给权限。
  *
- * @author chenweihua
  */
 @Tag("dev")
 @Tag("local")

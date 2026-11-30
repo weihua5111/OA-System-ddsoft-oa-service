@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderOpening;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderOpeningPO;
 
 /**
- * 开标记录实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：openedAt 带小时；records/disqualified JSON 透传。
+ * 开标记录实体 ↔ PO 转换器（06 卷，手写）。：openedAt 带小时；records/disqualified JSON 透传。
  */
 public final class FeTenderOpeningConverter {
 

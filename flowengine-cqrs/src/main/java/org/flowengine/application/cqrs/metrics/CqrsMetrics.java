@@ -26,8 +26,6 @@ import java.util.concurrent.atomic.LongAdder;
  * <p>
  * 设计：纯内存实现，零外部依赖。如需接入 Micrometer/Prometheus，可在外部扩展。
  *
- * @author 陈伟华 
- * @since 2026-07-25
  */
 @Slf4j
 @Component

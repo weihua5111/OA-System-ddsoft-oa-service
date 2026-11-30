@@ -133,7 +133,7 @@ public class MiniOfficeService {
         String configured = officeProperties.resolveEngine(suffix);
         String wanted = configured;
         boolean oaEnabled = officeProperties.isOaOfficeEnabled();
-        // 20261111-chenweihua：首通道停用或该类型不在其支持面时回退既有双引擎逻辑，
+        // 首通道停用或该类型不在其支持面时回退既有双引擎逻辑，
         // 保证「点文件永远有一个能用的引擎」，而不是把编辑器打不开的类型硬塞给它
         if (OfficeEngineProperties.ENGINE_OA_OFFICE.equals(wanted) && (!oaEnabled || !SUPPORTED_TYPES.contains(suffix))) {
             wanted = OfficeEngineProperties.ENGINE_MINI_OFFICE;
@@ -483,7 +483,7 @@ public class MiniOfficeService {
     }
 
     /**
-     * 20261111-chenweihua：放开为 public 供问卷模板（quire）表单模式复用同一套权限口径。
+     * 放开为 public 供问卷模板（quire）表单模式复用同一套权限口径。
      * 打开/另存/路由都走这个方法，权限判定只能有一处实现，不能各链路各写一份。
      */
     public boolean hasViewPermission(Long fileId, String userId) {
@@ -491,7 +491,7 @@ public class MiniOfficeService {
     }
 
     /**
-     * 20261111-chenweihua：放开为 public 供问卷模板发布/写值/配置环节权限校验使用。
+     * 放开为 public 供问卷模板发布/写值/配置环节权限校验使用。
      */
     public boolean hasEditPermission(Long fileId, String userId) {
         return authShareService.canEdit(fileId, userId, LoginHelper.isAdmin());

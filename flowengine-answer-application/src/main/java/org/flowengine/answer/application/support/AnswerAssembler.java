@@ -32,7 +32,7 @@ import java.util.Set;
 
 /**
  * 问答 VO 组装器（Task 6）。
- * 20261126-chenweihua：用户姓名/分类名/标签/赞/藏全部批量查询后内存 Map 组装，禁 N+1——
+ * 用户姓名/分类名/标签/赞/藏全部批量查询后内存 Map 组装，禁 N+1——
  * 一页 10 条问题只打 6 次批量查询（users/categories/question_tag/tags/likes/collects），
  * 与行数无关。viewerId 为 null（未登录视角）时赞/藏标记恒 false，不打点赞收藏表。
  */

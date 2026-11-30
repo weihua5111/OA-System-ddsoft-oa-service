@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * 测试用数据权限构造器。
  *
- * <p>20261010-chenweihua：数据权限依赖 {@code LoginHelper} 取当前登录人，
+ * <p>：数据权限依赖 {@code LoginHelper} 取当前登录人，
  * 单测里没有登录上下文，直接 new {@code OkrDataScopeResolver} 会让所有
  * 查询链路都落到 {@code deniesAll}（拿不到 deptId / userId），
  * 于是一大批与本测试无关的用例会因为「查不到数据」而集体变红——
@@ -42,7 +42,7 @@ final class Scopes {
     /**
      * DEPT 档位 + 完整部门树，用于测目标可见性的 {@code dept} / {@code dept_sub} 两档。
      *
-     * <p>20261110-chenweihua（需求 8）：这两档要问「目标所在部门的子树里有没有我」，
+     * <p> 8）：这两档要问「目标所在部门的子树里有没有我」，
      * 而上面 {@link #forDept} 只给一份扁平的可见部门白名单、子树端口是空实现，
      * 于是那两条判定永远走「不放行」分支，放大语义测不到。
      * 本方法按 {@code deptTrees} 同时给出白名单与子树，两者取自同一份映射，
@@ -65,7 +65,7 @@ final class Scopes {
     /**
      * 仅本人（SELF 档位），并指定所在部门。
      *
-     * <p>20261110-chenweihua：个人视图里「仅本部门可见」的目标属于作者主动共享，
+     * <p>：个人视图里「仅本部门可见」的目标属于作者主动共享，
      * 要能判部门叠加，所以 SELF 也得带上 loginDeptId。
      */
     static OkrDataScopeResolver forUser(Long userId, Long deptId) {
@@ -95,7 +95,7 @@ final class Scopes {
 
         private FixedResolver(OkrDataScopeEnum scope, List<Long> visibleDeptIds, Long userId, Long deptId,
                               Map<Long, List<Long>> deptTrees) {
-            // 20261110-chenweihua（需求 8）：子树查询走真实父类的 resolveDeptSubtree，
+            // 8）：子树查询走真实父类的 resolveDeptSubtree，
             // 只有端口实现被替换成给定映射，这样「递归失败返回空集合、按不放行处理」
             // 这条 fail-closed 口径仍然是真实代码在守，而不是测试自己绕开。
             super(new FixedDeptScope(deptTrees));
@@ -126,7 +126,7 @@ final class Scopes {
     /**
      * 部门解析端口替身：按给定映射回答「本部门及下级」，不查库。
      *
-     * <p>20261010-chenweihua：早期版本这里恒返回空集合，因为当时没有测试需要子树。
+     * <p>：早期版本这里恒返回空集合，因为当时没有测试需要子树。
      * 空实现对 {@code forDept} 那类「白名单直接给定」的用例仍然够用（映射为空即等价于旧行为）。
      */
     private record FixedDeptScope(Map<Long, List<Long>> trees) implements OkrDeptScopeRepository {
@@ -149,11 +149,11 @@ final class Scopes {
     /**
      * 「六档可见性不参与本类命题」时的目标服务空桩。
      *
-     * <p>20261110-chenweihua（审计 C5）：打卡侧的 KR 可见性改为复用
+     * <p> C5）：打卡侧的 KR 可见性改为复用
      * {@link ObjectiveApplicationService#readable} 之后，{@code CheckinApplicationService}
      * 多了这个协作者；KR 详情与任务关联（审计 C10 延伸）也接上了同一份判据。
      *
-     * <p>20261110-chenweihua：<b>桩必须复刻「重构前 KR 侧对目标的那三条判据」</b>，
+     * <p>：<b>桩必须复刻「重构前 KR 侧对目标的那三条判据」</b>，
      * 不能留 Mockito 默认值。默认值一律返回 false / 空集，等价于「所属目标永远不可读」，
      * 于是 KR 侧只剩「部门 / 负责人」兜底那一条路可走；一旦某个用例的 KR 靠
      * 「目标可读」放行（他部门目标公开、公司档等），就会出现「生产放行、测试拒掉」
@@ -200,7 +200,7 @@ final class Scopes {
     /**
      * 空实现的目标仓库，供「本类不关心目标」的服务构造使用。
      *
-     * <p>20261010-chenweihua：M10 接线后，多个服务需要目标仓库仅为在
+     * <p>：M10 接线后，多个服务需要目标仓库仅为在
      * 「KR 自身 dept 为空时回退判目标部门」这一条路径上取值。
      * 若某个测试的所有 KR 都自带 dept（或走 ALL 档位），该路径根本不会触发，
      * 这时传一个只返回 null 的仓库即可——它<strong>不能</strong>被换成

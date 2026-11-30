@@ -48,7 +48,7 @@ import java.util.Map;
 
 /**
  * 客户应用服务（契约 §4.1）。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §1.1：出现任何 *Mapper 字段即违规）。
  *
  * <p><b>归属与公海是一套状态机，不是一组可随意改的字段</b>：归属只能经由 transfer / claim / to-public
@@ -61,7 +61,7 @@ import java.util.Map;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmCustomerApplicationService")
@@ -104,7 +104,7 @@ public class CustomerApplicationService {
     /**
      * 客户分页。
      *
-     * <p>20261026-chenweihua：列表按当前登录人收敛（契约 §2.2）——
+     * <p>：列表按当前登录人收敛（契约 §2.2）——
      * 不传归属人时只看自己的客户；显式查公海（isPublic='1'）时不做归属收敛，
      * 因为公海客户的 owner_id 无意义，收敛了公海就对所有人不可见。
      */
@@ -186,7 +186,7 @@ public class CustomerApplicationService {
 
     /**
      * 新增客户。
-     * 20261026-chenweihua：客户编号在服务端生成 —— 前端不传时若留空会撞库内 NOT NULL 约束，
+     * 客户编号在服务端生成 —— 前端不传时若留空会撞库内 NOT NULL 约束，
      * 让前端各自拼编号又会撞号；服务端统一用雪花号保证唯一。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -226,7 +226,7 @@ public class CustomerApplicationService {
         entity.setIsPublic(CrmFlagSupport.toFlag(cmd.getIsPublic(), FLAG_OFF));
         entity.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey(), FLAG_OFF));
         entity.setProtectFlag(CrmFlagSupport.toFlag(cmd.getProtectFlag(), FLAG_OFF));
-        // 20261103-chenweihua（BP-10）：开启保护时保护期起始日默认为今天
+        // 开启保护时保护期起始日默认为今天
         entity.setProtectStartDate(resolveProtectStart(null, cmd.getProtectStartDate(),
                 FLAG_ON.equals(entity.getProtectFlag())));
         entity.setProtectExpireDate(cmd.getProtectExpireDate());
@@ -251,7 +251,7 @@ public class CustomerApplicationService {
         }
         validateEnums(entity);
         Long customerId = customerRepository.insert(entity);
-        // 20261103-chenweihua（BP-10）：建档即第一条归属流水 + 第一条操作日志
+        // 建档即第一条归属流水 + 第一条操作日志
         recordOwnership(entity, null, null, CrmOwnershipActionEnum.CREATE.getCode(), "客户建档");
         recordChangeLog(entity, CrmChangeTypeEnum.CREATE.getCode(), "customerName", null,
                 entity.getCustomerName(), "客户建档");
@@ -260,7 +260,7 @@ public class CustomerApplicationService {
 
     /**
      * 修改客户资料。
-     * 20261026-chenweihua：只改「资料」，不改归属。归属（owner_id、dept_id、is_public）
+     * 只改「资料」，不改归属。归属（owner_id、dept_id、is_public）
      * 只能经 transfer / claim / to-public 变更，通用编辑改归属等于绕过客户保护；
      * 聚合值（跟进次数、成交次数、成交额、最后跟进时间）也不接受客户端入参。
      */
@@ -277,7 +277,7 @@ public class CustomerApplicationService {
         // 这条最普通的路径就能改写任意 id 的客户（类注释声明的归属状态机约束被绕过）
         assertScope(exist);
         assertCustomerNameUnique(cmd.getCustomerName(), cmd.getId());
-        // 20261103-chenweihua（BP-10）：改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
+        // 改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
         Map<String, String> oldValues = customerSnapshot(exist);
         exist.setCustomerNo(StringUtils.isBlank(cmd.getCustomerNo()) ? exist.getCustomerNo() : cmd.getCustomerNo());
         exist.setCustomerName(cmd.getCustomerName());
@@ -287,7 +287,7 @@ public class CustomerApplicationService {
         exist.setLevel(cmd.getLevel() == null ? exist.getLevel() : cmd.getLevel());
         String beforeStatus = exist.getStatus();
         exist.setStatus(StringUtils.isBlank(cmd.getStatus()) ? exist.getStatus() : cmd.getStatus());
-        // 20261031-chenweihua：状态变成「已流失」的那一刻记下流失时间 ——
+        // 状态变成「已流失」的那一刻记下流失时间 ——
         // 《客户成交率分析》的流失率按月算，缺这一列就只能拿 update_time 冒充，
         // 而资料改一次 update_time 就跟着变，客户会「在每个月流失一次」。
         applyLostTime(exist, beforeStatus);
@@ -308,7 +308,7 @@ public class CustomerApplicationService {
         exist.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey(), exist.getIsKey()));
         String beforeProtectFlag = exist.getProtectFlag();
         exist.setProtectFlag(CrmFlagSupport.toFlag(cmd.getProtectFlag(), exist.getProtectFlag()));
-        // 20261103-chenweihua（BP-10）：保护期起始日随保护开关联动 ——
+        // 保护期起始日随保护开关联动 ——
         // 开保护时补今天（已在保护期内的沿用原起始日），关保护时清空。
         exist.setProtectStartDate(resolveProtectStart(exist.getProtectStartDate(), cmd.getProtectStartDate(),
                 FLAG_ON.equals(exist.getProtectFlag())));
@@ -317,7 +317,7 @@ public class CustomerApplicationService {
         exist.setRemark(cmd.getRemark());
         validateEnums(exist);
         customerRepository.update(exist);
-        // 20261103-chenweihua（BP-10）：资料变更落流水 —— 客户详情「操作日志」页签的数据源
+        // 资料变更落流水 —— 客户详情「操作日志」页签的数据源
         bizChangeLogApplicationService.recordFieldChanges(
                 BIZ_TYPE, exist.getId(), exist.getCustomerName(), oldValues, customerSnapshot(exist));
         // 保护开关本身也是一次「资料变更」，单独记一条，页面上才看得出客户被保护/解保护
@@ -330,10 +330,10 @@ public class CustomerApplicationService {
     /**
      * 逻辑删除客户。
      *
-     * <p>20261026-chenweihua：删除前做客户保护校验 —— 保护期内的客户被删掉，
+     * <p>：删除前做客户保护校验 —— 保护期内的客户被删掉，
      * 线索/联系人/跟进就都失去了归属主体，保护语义形同虚设。
      *
-     * <p>20261026-chenweihua：删除权收在管理员手里，且管理员也只能清理垃圾客户 ——
+     * <p>：删除权收在管理员手里，且管理员也只能清理垃圾客户 ——
      * 客户是全量主数据，普通销售删一条客户等于抹掉整条业务链的入口；
      * 公海中的客户还可能被他人领取，替别人做这个决定不合适。
      */
@@ -343,7 +343,7 @@ public class CustomerApplicationService {
         assertIsSuperAdminForDelete();
         assertNotProtected(exist, "删除");
         assertDeletableScope(exist);
-        // 20261103-chenweihua（BP-10）：删除前留一条流水 ——
+        // 删除前留一条流水 ——
         // 客户被彻底删除后归属记录页签就再也查不到它了，这条流水是唯一的痕迹。
         recordChangeLog(exist, CrmChangeTypeEnum.OTHER.getCode(), "customerName",
                 exist.getCustomerName(), null, "客户被删除");
@@ -352,7 +352,7 @@ public class CustomerApplicationService {
 
     /**
      * 转移客户归属（契约 §4.1）。
-     * 20261026-chenweihua：转移同时把客户移出公海 —— 公海客户的 owner_id 无意义，
+     * 转移同时把客户移出公海 —— 公海客户的 owner_id 无意义，
      * 转移后它有了明确归属人，就不该继续出现在公海池里被重复领取。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -365,7 +365,7 @@ public class CustomerApplicationService {
         // 此前仅校验保护期，等于任意持 transfer 权限者可把他人客户转走
         assertScope(exist);
         assertNotProtected(exist, "转移");
-        // 20261103-chenweihua（BP-10）：改动前记下原归属 ——
+        // 改动前记下原归属 ——
         // 归属记录页签的「原来归属」列靠它
         Long beforeOwnerId = exist.getOwnerId();
         String beforeOwnerName = exist.getOwnerName();
@@ -374,7 +374,7 @@ public class CustomerApplicationService {
         exist.setDeptId(cmd.getDeptId());
         exist.setDeptName(cmd.getDeptName());
         exist.setIsPublic(FLAG_OFF);
-        // 20261103-chenweihua（BP-10）：从垃圾池里转走的客户就不再是垃圾客户了
+        // 从垃圾池里转走的客户就不再是垃圾客户了
         exist.setIsTrash(FLAG_OFF);
         customerRepository.update(exist);
         recordOwnership(exist, beforeOwnerId, beforeOwnerName,
@@ -388,12 +388,12 @@ public class CustomerApplicationService {
     /**
      * 移入公海（契约 §4.1）。
      *
-     * <p>20261026-chenweihua：清掉归属展示字段（owner_name/dept_id/dept_name），
+     * <p>：清掉归属展示字段（owner_name/dept_id/dept_name），
      * 但 <b>owner_id 保持原值</b> —— fe_crm_customer.owner_id 是 NOT NULL，置空会直接撞库约束；
      * 而公海口径下 owner_id 本就无意义（契约 §2.2），保留旧值不影响任何查询。
      * 若要求公海客户彻底没有归属，需要把该列改成可空或约定 0 占位（需主控决策）。
      *
-     * <p>20261026-chenweihua：协作人（team）一并清空 —— 客户回到公海就要能被重新领取，
+     * <p>：协作人（team）一并清空 —— 客户回到公海就要能被重新领取，
      * 留着上一轮的协作人等于让旧协作人跟着客户一起挂到新主人名下。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -402,7 +402,7 @@ public class CustomerApplicationService {
         // 安全整改（SEC-29-05）：移入公海会让客户可被任意人领取，等同剥夺原归属
         assertScope(exist);
         assertNotProtected(exist, "移入公海");
-        // 20261103-chenweihua（BP-10）：从垃圾池移回公海 —— 操作方式记「移出垃圾池」，
+        // 从垃圾池移回公海 —— 操作方式记「移出垃圾池」，
         // 「移入公海」和「移出垃圾池」是两件事，归属记录页签要能分开看。
         boolean fromTrash = FLAG_ON.equals(exist.getIsTrash());
         Long beforeOwnerId = exist.getOwnerId();
@@ -426,7 +426,7 @@ public class CustomerApplicationService {
     /**
      * 移入垃圾客户池（BP-10）。
      *
-     * <p>20261103-chenweihua（BP-10）：原型《客户流转与保护核心模型》
+     * <p>：原型《客户流转与保护核心模型》
      * 「删除（删除至垃圾客户池）」与《业务规则》5「公海中超过 N 天未跟进客户
      * 定时转垃圾客户」都要求垃圾客户是一个独立的池。
      *
@@ -460,13 +460,13 @@ public class CustomerApplicationService {
 
     /**
      * 从公海领取客户（契约 §4.1）。
-     * 20261026-chenweihua：归属改为当前登录人 —— 领取动作的语义就是「归我」，
+     * 归属改为当前登录人 —— 领取动作的语义就是「归我」，
      * 让客户端再传 ownerId 等于允许把别人的公海客户领走。
      */
     @Transactional(rollbackFor = Exception.class)
     public void claim(Long id) {
         FeCrmCustomer exist = requireExists(id);
-        // 20261103-chenweihua（BP-10）：垃圾池也能领取 ——
+        // 垃圾池也能领取 ——
         // 原型《客户流转与保护核心模型》把「领取垃圾客户」列为客户流入的一条正式路径。
         boolean fromPublic = FLAG_ON.equals(exist.getIsPublic());
         boolean fromTrash = FLAG_ON.equals(exist.getIsTrash());
@@ -495,7 +495,7 @@ public class CustomerApplicationService {
 
     /**
      * 设为重点客户（契约 §4.1）。
-     * 20261026-chenweihua：列表页上的快捷动作，单独开接口是为了让权限位与「编辑资料」解耦，
+     * 列表页上的快捷动作，单独开接口是为了让权限位与「编辑资料」解耦，
      * 只读岗位可以授权不了客户资料编辑但能切换重点标记。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -510,7 +510,7 @@ public class CustomerApplicationService {
         String beforeIsKey = exist.getIsKey();
         exist.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey()));
         customerRepository.update(exist);
-        // 20261103-chenweihua（BP-10）：重点标记也是一次资料变更，操作日志页签要能看到
+        // 重点标记也是一次资料变更，操作日志页签要能看到
         recordChangeLog(exist, CrmChangeTypeEnum.FIELD_CHANGE.getCode(), "isKey",
                 beforeIsKey, exist.getIsKey(), "重点客户标记变更");
     }
@@ -518,7 +518,7 @@ public class CustomerApplicationService {
     /**
      * 合并客户（契约 §4.1）：源客户的联系人与跟进记录迁到目标客户，源客户逻辑删除。
      *
-     * <p>20261026-chenweihua：迁移与删除在同一事务里 —— 先迁后删，任一步失败整体回滚，
+     * <p>：迁移与删除在同一事务里 —— 先迁后删，任一步失败整体回滚，
      * 否则会出现「源客户已删、联系人却还挂在它上面」的孤儿数据。
      *
      * <p>源客户的成交额/成交次数/跟进次数一并累加到目标客户：源客户被逻辑删除后不再进统计，
@@ -565,7 +565,7 @@ public class CustomerApplicationService {
             mergedFollowupCount += source.getFollowupCount() == null ? 0 : source.getFollowupCount();
             mergedDealCount += source.getDealCount() == null ? 0 : source.getDealCount();
             mergedAmount = mergedAmount.add(source.getTotalAmount() == null ? BigDecimal.ZERO : source.getTotalAmount());
-            // 20261103-chenweihua（BP-10）：源客户被合并掉之前留一条归属流水 ——
+            // 源客户被合并掉之前留一条归属流水 ——
             // 源客户随后就被逻辑删除了，这条流水是它「去了哪里」的唯一记录。
             recordOwnership(source, target.getOwnerId(), target.getOwnerName(),
                     source.getOwnerId(), source.getOwnerName(),
@@ -586,7 +586,7 @@ public class CustomerApplicationService {
         target.setTotalAmount((target.getTotalAmount() == null ? BigDecimal.ZERO : target.getTotalAmount())
                 .add(mergedAmount));
         customerRepository.update(target);
-        // 20261103-chenweihua（BP-10）：目标客户这边也留一条，页面上要能看出它合并了谁
+        // 目标客户这边也留一条，页面上要能看出它合并了谁
         recordChangeLog(target, CrmChangeTypeEnum.OTHER.getCode(), "customerName",
                 target.getCustomerName(), target.getCustomerName(),
                 "合并了 " + cmd.getSourceIds().size() + " 个客户");
@@ -596,7 +596,7 @@ public class CustomerApplicationService {
 
     /**
      * 批量编辑客户（契约 §4.1）。
-     * 20261026-chenweihua：批量写走 updateBatch —— 逐条 update 会把一次操作放大成 N 次数据库往返。
+     * 批量写走 updateBatch —— 逐条 update 会把一次操作放大成 N 次数据库往返。
      * patch 语义是「非空才覆盖」，否则批量改一个字段会把其余字段清空。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -615,7 +615,7 @@ public class CustomerApplicationService {
         // 安全整改（SEC-29-05）：批量编辑同样逐条校验数据范围，任一条越权即整体拒绝——
         // 静默跳过越权项会让用户以为「全部改成功了」，实际部分未生效
         assertScopeAll(entities);
-        // 20261103-chenweihua（BP-10）：批量编辑同样要落资料变更流水 ——
+        // 批量编辑同样要落资料变更流水 ——
         // 逐个客户先拍快照，改完再拍一份，两份一比就是改了哪几项。
         Map<Long, Map<String, String>> snapshots = new LinkedHashMap<>();
         for (FeCrmCustomer entity : entities) {
@@ -640,7 +640,7 @@ public class CustomerApplicationService {
             if (patch.getStatus() != null) {
                 String beforeStatus = entity.getStatus();
                 entity.setStatus(patch.getStatus());
-                // 20261031-chenweihua：与整单更新同口径 —— 状态变成「已流失」时记流失时间
+                // 与整单更新同口径 —— 状态变成「已流失」时记流失时间
                 applyLostTime(entity, beforeStatus);
             }
             if (patch.getIndustry() != null) {
@@ -680,7 +680,7 @@ public class CustomerApplicationService {
     /**
      * 客户字段快照。
      *
-     * <p>20261103-chenweihua（BP-10）：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
+     * <p>：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
      * 要先把改动前的值拍一份快照，改完再拍一份，两份一比就是改了哪几项。
      *
      * <p><b>不纳入 taxNo / bankAccount</b>：流水会被导出、会被复制到多处，
@@ -721,7 +721,7 @@ public class CustomerApplicationService {
     /**
      * 落一条归属变更流水。
      *
-     * <p>20261103-chenweihua（BP-10）：归属记录页签的「目前归属 / 原来归属」两列
+     * <p>：归属记录页签的「目前归属 / 原来归属」两列
      * 一次归属变更记一行 —— 拆成两行就成了「变更前 / 变更后」，读起来是另一张表。
      */
     private void recordOwnership(FeCrmCustomer customer, Long previousOwnerId, String previousOwnerName,
@@ -770,7 +770,7 @@ public class CustomerApplicationService {
     /**
      * 保护期起始日的落定口径。
      *
-     * <p>20261103-chenweihua（BP-10）：
+     * <p>：
      * <ul>
      *   <li>关闭保护 → 清空（保护期没了，还留着起始日会让人以为保护期在进行中）；</li>
      *   <li>开启保护且之前就在保护 → 沿用原起始日（保护期是连续的一段，不能每改一次资料就重新计时）；</li>
@@ -790,7 +790,7 @@ public class CustomerApplicationService {
     /**
      * 客户保护守卫：保护期内禁止移入公海/转移/删除。
      *
-     * <p>20261026-chenweihua：保护期按「protect_flag='1' 且 protect_expire_date 不早于今天」判定 ——
+     * <p>：保护期按「protect_flag='1' 且 protect_expire_date 不早于今天」判定 ——
      * 原型把保护期定义成一段有起止的窗口，只写了保护位却没写到期日的记录无法判断窗口是否仍在，
      * 按「未写到期日即不在保护期」处理，避免一条陈旧数据把客户永久锁死。
      */
@@ -807,7 +807,7 @@ public class CustomerApplicationService {
 
     /**
      * 客户名称唯一性校验。
-     * 20261026-chenweihua：同名客户会让「这条跟进/这笔订单属于谁」说不清，
+     * 同名客户会让「这条跟进/这笔订单属于谁」说不清，
      * 必须在写库前拦下来；排除自身是让「只改备注」这类编辑不被自己的旧值挡住。
      *
      * @param customerName 客户名称
@@ -824,7 +824,7 @@ public class CustomerApplicationService {
 
     /**
      * 删除权限校验：只有超管能删客户。
-     * 20261026-chenweihua：客户是全量主数据，删掉一条会让它名下的线索、联系人、
+     * 客户是全量主数据，删掉一条会让它名下的线索、联系人、
      * 跟进记录全部失去入口，而逻辑删除不可逆，普通销售的误删没有挽回余地。
      */
     private void assertIsSuperAdminForDelete() {
@@ -836,10 +836,10 @@ public class CustomerApplicationService {
     /**
      * 可删范围校验：管理员也只能清理垃圾客户。
      *
-     * <p>20261026-chenweihua：公海中的客户还可能被他人领取，删掉等于替别人做了决定；
+     * <p>：公海中的客户还可能被他人领取，删掉等于替别人做了决定；
      * 只有已流失的垃圾客户属于「没有主人、留着也没用」的存量。
      *
-     * <p>20261103-chenweihua（BP-10）：垃圾客户的口径扩成两个来源 ——
+     * <p>：垃圾客户的口径扩成两个来源 ——
      * 「状态=已流失」（业务上已经没戏了）与「已移入垃圾客户池」（人为作废）。
      * 两者都是「留着也没用」的存量；只有「活跃」的客户被删掉才会抹掉整条业务链。
      */
@@ -867,7 +867,7 @@ public class CustomerApplicationService {
     /**
      * 维护流失时间。
      *
-     * <p>20261031-chenweihua：状态变成「已流失」的那一刻记下流失时间；
+     * <p>：状态变成「已流失」的那一刻记下流失时间；
      * 从「已流失」改回其它状态时清掉 —— 客户已经回来了，留着旧时间会让统计继续把它算成流失。
      *
      * <p>历史已流失的客户这一项是 null（无可靠来源），统计时不算进任何月份的流失数。
@@ -915,7 +915,7 @@ public class CustomerApplicationService {
         /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
      * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
      * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
      */
@@ -923,7 +923,7 @@ public class CustomerApplicationService {
         if (query == null) {
             return;
         }
-        // 20261103-chenweihua（BP-10）：垃圾客户页查的是共享池，
+        // 垃圾客户页查的是共享池，
         // 不做归属收敛 —— 与公海口径一致（公海客户的 owner_id 本就无意义）。
         // 收敛了垃圾池，客户就没人领得走，原型里「领取垃圾客户」这条流入路径直接作废。
         if (Boolean.TRUE.equals(query.getIsTrash())) {
@@ -966,7 +966,7 @@ public class CustomerApplicationService {
      * {@code CrmDataScopeResolver} 注释里已经踩过的坑。</p>
      */
     private void assertScope(FeCrmCustomer customer) {
-        // 20261103-chenweihua（BP-10）：垃圾客户池是共享池，与公海一样对所有人可见可操作 ——
+        // 垃圾客户池是共享池，与公海一样对所有人可见可操作 ——
         // 垃圾客户页查的是全池（applyOwnerScope 对 isTrash 不做归属收敛），
         // 若这里还按归属拦，就会出现「列表里看得到、点进去 403」的口径分裂
         // （这正是 CrmScopeGuard 注释里说的那个坑）。
@@ -1013,7 +1013,7 @@ public class CustomerApplicationService {
     /**
      * 置顶 / 取消置顶（BP-14）。
      *
-     * <p>20261105-chenweihua：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
+     * <p>：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
      * 此前库里没有置顶字段，前端只能如实提示「后端未接入」——
      * 现在补上：置顶是列表位置标记，置顶的记录在列表里排最前（排序口径见迁移 V20261105_01）。
      *

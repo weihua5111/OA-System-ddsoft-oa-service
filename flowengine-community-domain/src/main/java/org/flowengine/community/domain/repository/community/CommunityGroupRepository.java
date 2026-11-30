@@ -8,8 +8,6 @@ import java.util.Optional;
 /**
  * 社区小组仓储接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface CommunityGroupRepository {
 

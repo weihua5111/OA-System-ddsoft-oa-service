@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 员工证照（表 hr_certificate，V20261117_01）。
- * 20261117-chenweihua：非单据，无审批字段；attachments 是 JSON 整块 text 列；expire_date 长期有效为空。
+ * 非单据，无审批字段；attachments 是 JSON 整块 text 列；expire_date 长期有效为空。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

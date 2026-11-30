@@ -20,7 +20,7 @@ import org.flowengine.application.form.dto.FormDetailDataVO;
 import org.flowengine.common.core.exception.ServiceException;
 
 /**
- * 20260328-陈伟华-Excel导入导出服务
+ * Excel导入导出服务
  * 迁移自 jeespring-formdesign 中的 Excel 导出功能
  */
 @Service
@@ -32,7 +32,7 @@ public class FormExcelService {
     private final FormDataReportApplicationService formDataReportService;
 
     /**
-     * 20260328-陈伟华-导出表单明细数据到 Excel
+     * 导出表单明细数据到 Excel
      */
     public void exportFormDetailData(Integer formId, String userId, String deptId,
                                      String startTime, String endTime, HttpServletResponse response) {
@@ -95,8 +95,8 @@ public class FormExcelService {
     }
 
     /**
-     * 20260328-陈伟华-导入表单数据
-     * 
+     * 导入表单数据
+     *
      * 功能待实现：需要与动态表引擎集成
      * 依赖：DynamicTableService.importData(formId, excelData)
      */

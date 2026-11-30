@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 部门统计数据VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class DeptStatVo implements Serializable {

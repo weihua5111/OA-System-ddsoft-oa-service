@@ -22,7 +22,6 @@ import java.util.Set;
  * - 保证菜单实体的业务一致性
  * - 管理子菜单集合
  *
- * @author ChenWeihua
  */
 @Getter
 public class OaMenu extends AggregateRoot<OaMenu> {
@@ -633,7 +632,7 @@ public class OaMenu extends AggregateRoot<OaMenu> {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：创建菜单并发布创建事件
+     * 新增：创建菜单并发布创建事件
      */
     public static OaMenu create(String menuName, Long parentId, Integer orderNum,
                                String path, String component, String menuType,
@@ -655,7 +654,7 @@ public class OaMenu extends AggregateRoot<OaMenu> {
         menu.initAggregate(createBy);
         menu.setDelFlag(false);
 
-        // 20260409-ChenWeihua-新增：注册菜单创建事件
+        // 注册菜单创建事件
         MenuCreatedEvent event = MenuCreatedEvent.builder()
                 .source(menu)
                 .aggregateId(menu.getId())
@@ -681,7 +680,7 @@ public class OaMenu extends AggregateRoot<OaMenu> {
     // ==================== 事件溯源：事件重放方法 ====================
 
     /**
-     * 20260409-ChenWeihua-新增：应用领域事件到菜单聚合根
+     * 新增：应用领域事件到菜单聚合根
      */
     @Override
     public void applyEvent(DomainEvent event) {
@@ -695,7 +694,7 @@ public class OaMenu extends AggregateRoot<OaMenu> {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：应用菜单创建事件
+     * 新增：应用菜单创建事件
      */
     private void applyMenuCreatedEvent(MenuCreatedEvent event) {
         // 类型转换：String -> Long

@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 小组详情 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Builder

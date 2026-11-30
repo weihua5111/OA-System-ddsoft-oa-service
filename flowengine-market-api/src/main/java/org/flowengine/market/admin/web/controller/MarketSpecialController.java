@@ -25,8 +25,6 @@ import java.util.List;
  * 专题管理 Controller
  * 支持服务专题、事项专题、系统专题
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "专题管理", description = "专题管理")

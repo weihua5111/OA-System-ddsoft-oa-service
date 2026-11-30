@@ -12,8 +12,6 @@ import java.util.stream.Collectors;
 /**
  * 协同任务 PO ↔ VO 转换器
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public final class TaskConverter {
 
@@ -138,7 +136,7 @@ public final class TaskConverter {
                 po.getAcceptanceCriteria(),
                 toStringList(po.getTags()),
                 toLongList(po.getWatchers()),
-                // 20261022-chenweihua：相关目标 / 相关项目 / 监控人（CSV 反解为列表）
+                // 相关目标 / 相关项目 / 监控人（CSV 反解为列表）
                 toLongList(po.getGoalIds()),
                 toLongList(po.getProjectIds()),
                 toLongList(po.getMonitorIds()),

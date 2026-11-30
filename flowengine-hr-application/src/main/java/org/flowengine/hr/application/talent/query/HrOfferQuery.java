@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 录用 Offer 列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：薪资与日期列不作过滤；薪资展示门控归 T4。
+ * 薪资与日期列不作过滤；薪资展示门控归 T4。
  */
 @Data
 @Accessors(chain = true)

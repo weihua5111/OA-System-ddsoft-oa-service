@@ -53,7 +53,7 @@ import static org.mockito.Mockito.when;
 /**
  * 受约人确认时改期/改人，必须与改约走同一套库存与凭证处理。
  *
- * <p>20261009-audit：{@code applyHostModify} 原先只改 startTime/endTime/resourceId
+ * <p>：{@code applyHostModify} 原先只改 startTime/endTime/resourceId
  * 就直接流转，全文没有任何库存与凭证调用。而语义完全相同的另外两条路径都做了：
  * <ul>
  *   <li>{@code reschedule}：释放旧时段 → 改 → 重建时段明细 → 占新时段 → 重签凭证</li>

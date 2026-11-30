@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261003-chenweihua：G4 公式字段级联计算器测试（红→绿第二弹）
+ * G4 公式字段级联计算器测试（红→绿第二弹）
  * <p>
  * 意图：FormulaEngine 一次只算单个表达式；页面在保存/回显时需要把一组公式字段
  * 按依赖连坐计算（金额依赖单价、数量；净额再依赖金额），并拦截配置层面的死结——

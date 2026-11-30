@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-数据选择器日志和用户管理服务
  * 对应j系统 HaoFileDataSelectorLogsService, HaoFileDataSelectorUserService
  */
 @Slf4j
@@ -32,7 +31,6 @@ public class FeDataSelectorLogService {
     // ==================== 日志操作 ====================
 
     /**
-     * 20260603-记录查询日志
      * 对应j系统 HaoFileDataSelectorLogsService.add()
      */
     @Transactional(rollbackFor = Exception.class)
@@ -59,7 +57,6 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-查询日志列表
      */
     public Map<String, Object> getLogsList(Long selectorId, String queryUserId, String keyword,
                                             String startDate, String endDate, int pageNo, int pageSize) {
@@ -79,7 +76,6 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-删除日志
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteLog(Long logId) {
@@ -88,7 +84,6 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-删除选择器的所有日志
      */
     @Transactional(rollbackFor = Exception.class)
     public int deleteLogsBySelector(Long selectorId) {
@@ -98,7 +93,6 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-清理过期日志
      */
     @Transactional(rollbackFor = Exception.class)
     public int cleanOldLogs(int days) {
@@ -110,7 +104,6 @@ public class FeDataSelectorLogService {
     // ==================== 用户授权操作 ====================
 
     /**
-     * 20260603-添加数据选择器授权用户
      */
     @Transactional(rollbackFor = Exception.class)
     public FeDataSelectorUserPO addUser(Long selectorId, String userId, String userName,
@@ -142,7 +135,6 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-批量添加授权用户
      */
     @Transactional(rollbackFor = Exception.class)
     public int batchAddUsers(Long selectorId, List<FeDataSelectorUserPO> users, String createBy) {
@@ -167,21 +159,18 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-查询选择器的授权用户列表
      */
     public List<FeDataSelectorUserPO> getUsersBySelector(Long selectorId) {
         return userMapper.selectBySelectorId(selectorId);
     }
 
     /**
-     * 20260603-查询用户有权限的选择器ID列表
      */
     public List<Long> getSelectorsByUser(String userId) {
         return userMapper.selectSelectorsByUserId(userId);
     }
 
     /**
-     * 20260603-检查用户是否有权限访问选择器
      */
     public boolean hasPermission(Long selectorId, String userId) {
         FeDataSelectorUserPO po = userMapper.selectBySelectorAndUser(selectorId, userId);
@@ -189,7 +178,6 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-删除授权用户
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteUser(Long userRelId) {
@@ -198,7 +186,6 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-删除选择器的所有授权用户
      */
     @Transactional(rollbackFor = Exception.class)
     public int deleteUsersBySelector(Long selectorId) {
@@ -208,7 +195,6 @@ public class FeDataSelectorLogService {
     }
 
     /**
-     * 20260603-根据选择器ID和用户ID删除授权
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteUserBySelectorAndUser(Long selectorId, String userId) {

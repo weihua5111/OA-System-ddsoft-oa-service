@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 /**
  * 文件处理工具类
  *
- * @author 陈伟华
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class FileUtils extends FileUtil {

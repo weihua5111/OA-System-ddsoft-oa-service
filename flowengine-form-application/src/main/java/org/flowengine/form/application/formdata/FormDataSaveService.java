@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 /**
- * 20260723-表单数据保存服务（核心编排）
  *
  * 职责：
  *   - 从流程实例（instId）反推 formKey + formVersion
@@ -24,7 +23,6 @@ import java.util.*;
  * 数据流：
  *   前端 → saveDraft/saveFormData → upsert 物理业务表 + 写 Flowable 变量 + 写 FeDraft
  *
- * @author 陈伟华
  */
 @Service
 public class FormDataSaveService {
@@ -32,7 +30,7 @@ public class FormDataSaveService {
     private static final Logger log = LoggerFactory.getLogger(FormDataSaveService.class);
 
     /**
-     * 20260724-新增：物理表调试日志开关
+     * 物理表调试日志开关
      *
      * 用途：在【暂存】/【提交】保存表单数据时，打印 formKey / 物理表名 / stepId / 命中行数，
      *       方便在多步骤 / 共享表单场景下核对数据落到了正确的表。
@@ -66,7 +64,7 @@ public class FormDataSaveService {
     private final FormSchemaParser schemaParser;
     private final ObjectMapper objectMapper;
     /**
-     * 20261016-chenweihua：实例结束后的写入冻结钩子，实现由 workflow 模块提供。
+     * 实例结束后的写入冻结钩子，实现由 workflow 模块提供。
      *
      * <p>用 {@code ObjectProvider} 可选注入：本模块不依赖 workflow，
      * 未部署 workflow 时 {@code getIfAvailable()} 返回 null，按原逻辑放行。</p>
@@ -74,7 +72,7 @@ public class FormDataSaveService {
     private final org.springframework.beans.factory.ObjectProvider<FormDataWriteGuard> writeGuard;
 
     /**
-     * 20261016-chenweihua：把写入冻结委托给流程侧的钩子。
+     * 把写入冻结委托给流程侧的钩子。
      *
      * <p>钩子不存在（未部署 workflow 模块）或抛出异常时<b>不吞</b>：
      * 吞掉等于冻结形同虚设，用户以为保存成功了其实一条指令都没进去。</p>
@@ -88,12 +86,12 @@ public class FormDataSaveService {
             guard.assertWritable(instId);
         }
     }
-    /** 20261003-G2：行级子表物理化（子表 DDL + 子表数据读写） */
+    /** 行级子表物理化（子表 DDL + 子表数据读写） */
     private final FormSubTableManagerService subTableManager;
     private final FormSubTableDataService subTableDataService;
-    /** 20261013-chenweihua（F5.3）：同名字段关联映射（读路径用它把值挂到新字段名下） */
+    /** 同名字段关联映射（读路径用它把值挂到新字段名下） */
     private final FrmFieldRenameMapService renameMapService;
-    /** 20261014-chenweihua（F6.4 收尾）：动态表 DDL 统一执行出口（执行 + 审计一处收口） */
+    /**  收尾）：动态表 DDL 统一执行出口（执行 + 审计一处收口） */
     private final JdbcTemplateDdlExecutor ddlExecutor;
 
     @Autowired
@@ -118,13 +116,13 @@ public class FormDataSaveService {
         this.subTableDataService = subTableDataService;
         this.renameMapService = renameMapService;
         this.ddlExecutor = ddlExecutor;
-        // 20261016-chenweihua：本类用手写构造器（不是 @RequiredArgsConstructor），
+        // 本类用手写构造器（不是 @RequiredArgsConstructor），
         // 新增依赖必须在这里显式赋值，否则字段恒为 null。
         this.writeGuard = writeGuard;
     }
 
     /**
-     * 20260724-重构：保存表单数据，支持"独立步骤 / 共享步骤"双模式
+     * 保存表单数据，支持"独立步骤 / 共享步骤"双模式
      *
      * 数据隔离语义：
      *   - 同一表单（formId 相等）被多个步骤使用时，可能有两种配置：
@@ -155,13 +153,13 @@ public class FormDataSaveService {
                                     String currentStepId, String shareStepId,
                                     String formKey, Integer formVersion,
                                     Map<String, Object> formData, boolean isDraft, String operator) {
-        // 20261016-chenweihua：已结束的流程实例不允许再改表单数据。
+        // 已结束的流程实例不允许再改表单数据。
         // 产品第 7 条：结束后唯一能更新的是流程日志。
         // 放在最前面：避免为一个注定要失败的保存白跑一遍建表检查与 upsert。
         assertInstanceWritable(instId);
 
-        // 20260801-原为 System.out.println 全量调试：便于追踪保存流程
-        // 20261013-chenweihua: 改走 log.debug。落 stdout 会绕过 logback 的级别与
+        // System.out.println 全量调试：便于追踪保存流程
+        // 改走 log.debug。落 stdout 会绕过 logback 的级别与
         // appender 配置（生产按 warn 过滤时它照样刷屏），且不带 instId 上下文无法定位。
         if (log.isDebugEnabled()) {
             log.debug("[FormDataSave] ========== saveFormData 入参 ==========");
@@ -191,7 +189,7 @@ public class FormDataSaveService {
         result.instId = instId;
         result.isDraft = isDraft;
 
-        // 20260801-源处理：表单绑定到具体步骤，currentStepId 必传。
+        // 表单绑定到具体步骤，currentStepId 必传。
         //   - shareStepId 非空 → 当前步骤是"共享指针"，数据写到 shareStepId 那行（共享源步骤）
         //   - shareStepId 空   → 当前步骤是"独立步骤"，数据写到 currentStepId 那行
         //   - currentStepId 都空 → 报错，不允许 fallback 到 'legacy'（之前 fallback 会让所有步骤写同一行，刷新后步骤间互相覆盖）
@@ -211,7 +209,7 @@ public class FormDataSaveService {
         result.effectiveStepId = effectiveStepId;
         result.sharedMode = isSharedMode;
 
-        // 20261013-chenweihua: instId 不再强制非空（方案 §10.1）
+        // instId 不再强制非空（方案 §10.1）
         //   原因：表单驱动的数据不必然有流程实例。独立填报、数据收集这类场景
         //   没有 instId，此前在这里直接返回失败 ⇒ 数据根本存不进物理表，
         //   用户需求「不管什么地方用这个表单新建的数据都保存到这个表中」无法实现。
@@ -219,7 +217,7 @@ public class FormDataSaveService {
         //   inst_id / step_id 降级为普通可空属性列；依赖 DB 侧 DROP NOT NULL
         //     （见 V20261013_21__frm_inst_id_nullable.sql）与 Agent A 的建表模板改造。
 
-        // 20260801-源处理：表单绑定到具体步骤，formKey/formVersion 都是必须的
+        // 表单绑定到具体步骤，formKey/formVersion 都是必须的
         //   - 都给：用入参值，不调 resolveFormKey（避免被错误覆盖）
         //   - 只有 formVersion 不给：用入参 formKey + po.getFormVersion() 兜底
         //   - 只有 formKey 不给（极少见）：用 resolveFormKey 推
@@ -264,7 +262,7 @@ public class FormDataSaveService {
         Map<String, Object> bizData = new LinkedHashMap<>();
 
         // 3. 准备业务数据
-        // 20261003-G2：解析一次 schema（供 physical 字段判定与子表级联；解析失败/无 schema → 旧行为完全不变）
+        // 解析一次 schema（供 physical 字段判定与子表级联；解析失败/无 schema → 旧行为完全不变）
         FormSchema schema = null;
         Set<String> physicalFieldNames = new HashSet<>();
         try {
@@ -304,7 +302,7 @@ public class FormDataSaveService {
         bizData.put("proc_id", procId == null ? "" : procId);     // VARCHAR 接受 null 但 putIfAbsent 更稳
         bizData.put("proc_key", procKey);
         bizData.put("task_id", taskId);
-        // 20260724-重构：step_id 写"有效步骤 ID"
+        // step_id 写"有效步骤 ID"
         //   - 共享模式（shareStepId 非空）：所有共享步骤都写 shareStepId → 同一行
         //   - 独立模式（shareStepId 空）：写当前步骤 currentStepId → 各步骤各一行
         // step_id 是 UNIQUE 约束的组成列，必须用 effectiveStepId 而不是 currentStepId
@@ -316,11 +314,11 @@ public class FormDataSaveService {
         bizData.put("data_status", isDraft ? "draft" : "submitted");
         bizData.put("create_by", operator == null ? "system" : operator);
         bizData.put("update_by", operator == null ? "system" : operator);
-        // 20260724-新增：写 form_id（之前没存，审计看不出"哪个 formId"）
+        // 写 form_id（之前没存，审计看不出"哪个 formId"）
         if (FormTableManagerService.extractFormIdFromFormKey(formKey) != null) {
             bizData.putIfAbsent("form_id", FormTableManagerService.extractFormIdFromFormKey(formKey));
         }
-        // 20260724-新增：写共享模式标记（审计 + 调试用）
+        // 写共享模式标记（审计 + 调试用）
         bizData.putIfAbsent("share_step_id", shareStepId == null || shareStepId.isBlank() ? "" : shareStepId);
         bizData.putIfAbsent("is_shared_form", isSharedMode ? "1" : "0");
         // submit_time 用 putIfAbsent：首次提交时设置，后续重新保存不覆盖（保留首次提交时间）
@@ -330,7 +328,7 @@ public class FormDataSaveService {
         bizData.putIfAbsent("create_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("update_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("del_flag", (short) 0);
-        // 20261018-chenweihua-安全整改（M-7）：tenant_id 由硬编码 '000000' 改为真实租户号。
+        // tenant_id 由硬编码 '000000' 改为真实租户号。
         // 动态数据表（fe_frm_<formKey>_v<n>）在 PlusTenantLineHandler#isFormDataTable 里被豁免，
         // 不经过 MP 租户拦截器，租户号只能在这里写；此前固定写 '000000' 等于
         // 所有租户的表单数据都归到默认租户，跨租户互相可见（CWE-284）。
@@ -390,7 +388,7 @@ public class FormDataSaveService {
         } else {
             log.info("[FormDataSave] 保存完成 formKey={}, version={}, table={}, instId={}, stepId={}, sharedMode={}, draft={}, ok={}, fields={}",
                 formKey, formVersion, tableName, instId, effectiveStepId, isSharedMode, isDraft, ok, bizData.size());
-            // 20261013-chenweihua: 逐字段打印原为 System.out，与上一行 log.info 完全重复，
+            // 逐字段打印原为 System.out，与上一行 log.info 完全重复，
             // 且落 stdout 绕过日志级别配置。降级为 debug，只在排查写入内容时开。
             if (log.isDebugEnabled()) {
                 int n = 0;
@@ -404,7 +402,7 @@ public class FormDataSaveService {
                 }
             }
         }
-        // 20260724-新增：物理表调试日志（多步骤 / 共享表单场景验证用）
+        // 物理表调试日志（多步骤 / 共享表单场景验证用）
         if (DEBUG) {
             log.info("[FormDataSave:DEBUG] ┌───────── 保存表单数据 ─────────");
             log.info("[FormDataSave:DEBUG] │ instId         = {}", instId);
@@ -425,11 +423,11 @@ public class FormDataSaveService {
             log.info("[FormDataSave:DEBUG] └──────────────────────────────────");
         }
 
-        // 20261003-G2：physical 子表级联保存（与主表同一事务）
+        // physical 子表级联保存（与主表同一事务）
         //   先保证子表存在（幂等建表/列同步），再全量替换行数据；
         //   失败抛 RuntimeException → @Transactional 整体回滚（主表 upsert 一并回滚）
         //
-        //   20261013-chenweihua：独立场景跳过子表级联。
+        //   独立场景跳过子表级联。
         //   子表以 (inst_id, step_id) 作为行定位键，而独立场景这两者都是 NULL ——
         //   强行级联会把所有独立场景的子表数据堆到同一行，且主表已经成功、
         //   只有子表报错，用户看到的是"表单存了但明细丢了"，比整体失败更难排查。
@@ -447,7 +445,7 @@ public class FormDataSaveService {
 
         // 5. 写 fe_wf_instance_draft（兼容旧逻辑）
         //    注意：写到草稿表如果失败不影响主流程（外层 try 隔离）
-        //    20261013-chenweihua：独立场景不写草稿表 ——
+        //    独立场景不写草稿表 ——
         //      该表以 business_key(=instId) 定位行，独立场景 instId 为 NULL，
         //      写进去会产生一堆无法区分的空键行。
         if (!standaloneRoute) {
@@ -458,7 +456,7 @@ public class FormDataSaveService {
     }
 
     // =================================================================
-    // 20261013-chenweihua: 脱离流程的表单数据读写（方案 §10.1 / 批次 B4 F4.6）
+    // 脱离流程的表单数据读写（方案 §10.1 / 批次 B4 F4.6）
     // =================================================================
 
     /**
@@ -489,7 +487,7 @@ public class FormDataSaveService {
     /**
      * 脱离流程的表单数据写入（可指定业务键）。
      *
-     * <p><b>20261108-chenweihua 新增重载</b>：超级表单实例的主表表单数据需要用
+     * <p><b> 新增重载</b>：超级表单实例的主表表单数据需要用
      * <b>约定的固定 bizKey</b>（形如 {@code superform:{instanceId}}）落库——
      * 实例表只存这一个 bizKey，之后靠它回读与更新这一行。原 5 参版本内部自己生成
      * {@code standalone:{uuid}}，调用方拿不到"我要指定键"的能力。</p>
@@ -549,7 +547,7 @@ public class FormDataSaveService {
 
         // ③ 系统列：绝不设置 inst_id / step_id / proc_id / task_id —— 保持 NULL，
         //    这正是"数据可脱离流程实例存在"的体现，也与 F4.4 放宽 NOT NULL 配套。
-        //    20261108-chenweihua：调用方指定 bizKey 时用它，为空才生成 standalone 键
+        //    调用方指定 bizKey 时用它，为空才生成 standalone 键
         //    （超级表单实例靠约定的固定键回读这一行，见 saveStandalone 的重载说明）。
         String bizKey = specifiedBizKey == null || specifiedBizKey.isBlank()
                 ? BizKeyGenerator.standalone()
@@ -567,7 +565,7 @@ public class FormDataSaveService {
         bizData.putIfAbsent("create_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("update_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("del_flag", (short) 0);
-        // 20261018-chenweihua-安全整改（M-7）：同上方，tenant_id 取真实租户号而非硬编码 '000000'。
+        // 同上方，tenant_id 取真实租户号而非硬编码 '000000'。
         // 保持字符串：动态表该列是 VARCHAR(20)，写数值直接报错。
         bizData.putIfAbsent("tenant_id", TenantHelper.getTenantIdOrDefault());
         result.bizKey = bizKey;
@@ -594,7 +592,7 @@ public class FormDataSaveService {
     }
 
     /**
-     * 20261013-chenweihua: 脱离流程的表单数据读取（按 biz_key）
+     * 脱离流程的表单数据读取（按 biz_key）
      *
      * <p>独立场景没有 instId，唯一能定位到行的就是 biz_key
      * （由 {@link #saveStandalone} 在保存时返回给调用方）。</p>
@@ -633,12 +631,12 @@ public class FormDataSaveService {
         public String instId;
         public Boolean isDraft;
         public String error;
-        /** 20260724-新增：有效步骤 ID（独立模式=currentStepId，共享模式=shareStepId） */
+        /** 有效步骤 ID（独立模式=currentStepId，共享模式=shareStepId） */
         public String effectiveStepId;
-        /** 20260724-新增：是否共享模式（true=共享到 shareStepId 那行，false=独立） */
+        /** 是否共享模式（true=共享到 shareStepId 那行，false=独立） */
         public Boolean sharedMode;
         /**
-         * 20261013-chenweihua：本次写入用的业务主键。
+         * 本次写入用的业务主键。
          *
          * <p>独立场景下调用方拿不到 biz_key 就无法后续读取/更新这一条数据
          * （独立场景没有 instId 可供定位），所以它必须回传给调用方。</p>
@@ -664,7 +662,7 @@ public class FormDataSaveService {
             if (schema != null && schema.getFields() != null && !schema.getFields().isEmpty()) {
                 tableManager.ensurePhysicalTable(schema);
             }
-            // 20260724-新增：UNIQUE 约束升级（老表 UNIQUE(inst_id) → UNIQUE(inst_id, step_id)）
+            // UNIQUE 约束升级（老表 UNIQUE(inst_id) → UNIQUE(inst_id, step_id)）
             //   - 老物理表 uk_frm_<hash>_inst 保留为兼容（不删除）
             //   - 新增 uk_frm_<hash>_inst_step 用于支持"步骤级独立/共享"
             //   - 幂等：检测到约束已存在时跳过
@@ -685,7 +683,7 @@ public class FormDataSaveService {
     }
 
     /**
-     * 20260724-新增：UNIQUE 约束升级（老物理表 UNIQUE(inst_id) → UNIQUE(inst_id, step_id)）
+     * UNIQUE 约束升级（老物理表 UNIQUE(inst_id) → UNIQUE(inst_id, step_id)）
      *
      * 幂等实现：
      *   1. 查询 pg_constraint 看新约束名是否已存在
@@ -737,7 +735,7 @@ public class FormDataSaveService {
         // 3. ADD CONSTRAINT
         String addSql = "ALTER TABLE " + quotedTable + " ADD CONSTRAINT " + quotedConstraint
             + " UNIQUE (inst_id, step_id)";
-        // 20261014-chenweihua（F6.4 收尾）：改走统一执行器。
+        // 收尾）：改走统一执行器。
         // 原实现裸 jdbcTemplate.execute 且不写审计 —— 这条 ALTER 在 fe_frm_ddl_log 里
         // 完全无记录，出问题时无法回答「约束是谁加的」；走执行器后审计自动补上。
         ddlExecutor.execute(addSql, tableName, JdbcTemplateDdlExecutor.TRIGGER_DESIGNER_SAVE);
@@ -793,7 +791,7 @@ public class FormDataSaveService {
                 formKey, instId, json, json, operator, operator,
                 java.time.LocalDateTime.now(), operator, java.time.LocalDateTime.now()
             );
-            // 20261013-chenweihua: 原为 System.out —— 草稿表属兼容逻辑，
+            // 原为 System.out —— 草稿表属兼容逻辑，
             // 成功走 debug 即可，失败已在 catch 里用 log.error 记录（含异常堆栈）。
             log.debug("[FormDataSave] fe_wf_instance_draft 写入/更新 {} 行 formKey={}, instId={}, jsonLen={}",
                 rows, formKey, instId, json.length());
@@ -858,7 +856,7 @@ public class FormDataSaveService {
     }
 
     /**
-     * 20260724-新增：从物理业务表加载数据（按 inst_id + step_id）
+     * 从物理业务表加载数据（按 inst_id + step_id）
      *
      * 共享/独立场景：
      *   - 独立模式：传 currentStepId → 读当前步骤的数据
@@ -867,11 +865,11 @@ public class FormDataSaveService {
      * 找不到（返回 empty map）→ 前端显示空白表单（首次填写）。
      */
     /**
-     * 20260801-源处理：表单绑定到具体步骤，加载时必须传 stepId。
+     * 表单绑定到具体步骤，加载时必须传 stepId。
      *   - stepId 为空 → 报错返回 empty（不 fallback 到 'legacy'，避免不同步骤读到同一行）
      */
     public Map<String, Object> loadFormData(String formKey, Integer formVersion, String instId, String stepId) {
-        // 20261013-chenweihua: 原为 System.out —— 读路径每次打开表单都会打，
+        // 原为 System.out —— 读路径每次打开表单都会打，
         // 落 stdout 既绕过日志级别又无结构，落 log.debug 便于按 instId 定位。
         log.debug("[FormDataSave.loadFormData] formKey={} formVersion={} instId={} stepId={}",
             formKey, formVersion, instId, stepId);
@@ -907,7 +905,7 @@ public class FormDataSaveService {
         log.debug("[FormDataSave.loadFormData] 返回 {} 个业务字段: {}",
             result.size(), result.isEmpty() ? "(空)" : String.join(",", result.keySet()));
 
-        // 20261003-G2：physical 子表回填
+        // physical 子表回填
         //   语义：物理化后子表是唯一事实源——有记录回填数组（覆盖主表），无记录回填空数组
         //   （「清空明细」生效，主表历史 JSONB 残留不再"复活"）；loadSubTables 查询失败
         //   的字段不放 key，此处保留主表原值（安全兜底）。
@@ -926,7 +924,7 @@ public class FormDataSaveService {
     }
 
     /**
-     * 20261013-chenweihua（F5.3）：把物理行按「同名字段关联映射」转成 {field → value}。
+     * 把物理行按「同名字段关联映射」转成 {field → value}。
      *
      * <p><b>为什么必须有这一步</b>：用户删掉「备注」(Fabc) 又新建「备注」(Fxyz)，
      * 两者在库里是两列。没接线时新字段去找 {@code f_Fxyz} —— 该列不存在，

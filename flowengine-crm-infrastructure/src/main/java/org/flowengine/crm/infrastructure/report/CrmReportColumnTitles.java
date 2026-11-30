@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * 通用报表的列文案与摘要文案。
  *
- * <p>20261030-chenweihua：本文件是生成产物，不要手改 ——
+ * <p>：本文件是生成产物，不要手改 ——
  * 生成器 {@code D:\dev\.work\gen-report-titles.mjs} 读的是前端定义表
  * {@code src/views/crms/stat/report/registry.ts}，那是 39 张报表的列与摘要文案的唯一出处。
  *

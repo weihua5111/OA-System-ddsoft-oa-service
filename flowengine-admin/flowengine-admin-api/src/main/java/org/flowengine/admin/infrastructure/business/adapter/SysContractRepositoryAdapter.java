@@ -26,7 +26,6 @@ import java.util.Set;
 /**
  * 合同仓储实现
  *
- * 20261104-chenweihua
  * 性能约定集中在本类落地：
  * 1. 列表查询排除 content/important/related 三个大文本列，列表页用不到，白搬几十KB/行；
  * 2. 子表一律按合同ID集合一次 IN 查询，不做逐合同查询；
@@ -58,7 +57,7 @@ public class SysContractRepositoryAdapter implements SysContractRepository {
 
     @Override
     public List<SysContractInfo> selectContractList(SysContractQuery query) {
-        // 20261104-chenweihua 不分页取数一律带 LIMIT，limit 缺省时也要夹到上限：
+        // 不分页取数一律带 LIMIT，limit 缺省时也要夹到上限：
         // 原写法只在 limit>0 时才加 LIMIT，而导出请求并不带 limit，等于整库读进内存再写 Excel。
         // 借分页插件下发 LIMIT，searchCount=false 省掉一次 COUNT 往返。
         Integer limit = query == null ? null : query.getLimit();
@@ -244,7 +243,7 @@ public class SysContractRepositoryAdapter implements SysContractRepository {
     /**
      * 按主键更新计划的全部业务列。
      *
-     * <p>20261104-chenweihua 不能直接用 updateById：MP 默认只更新非空字段，而付款计划的
+     * <p> 不能直接用 updateById：MP 默认只更新非空字段，而付款计划的
      * 付款条件、验收标准、结算方式等都是可选项，用户把内容删空保存后前端再查还是旧值——
      * 这类「改不掉」的坑只有在 SQL 里显式写 NULL 才能避开，逐列 set 是代价最小的写法。</p>
      *
@@ -347,7 +346,7 @@ public class SysContractRepositoryAdapter implements SysContractRepository {
                     .or().like(SysContractInfo::getPartyA, keyword)
                     .or().like(SysContractInfo::getPartyB, keyword));
         }
-        // 20261104-chenweihua 标题/编号改模糊：列表页这两个输入框是「搜索框」，
+        // 标题/编号改模糊：列表页这两个输入框是「搜索框」，
         // 用户只记得合同名的几个字、编号只输入 HT2026 前缀，等值匹配必然搜不到，
         // 表现就是「明明有数据却查出一张空表」。口径与下方 partyA/partyB 保持一致。
         // type/status/paymentType 等仍走等值：那些是下拉选项，值来自字典，不存在半截值。

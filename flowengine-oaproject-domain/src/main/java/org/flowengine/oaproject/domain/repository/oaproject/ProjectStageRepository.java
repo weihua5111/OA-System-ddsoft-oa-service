@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 项目阶段仓储接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface ProjectStageRepository extends Repository<ProjectStage, Long> {
 

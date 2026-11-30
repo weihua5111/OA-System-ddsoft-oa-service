@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 审批意见前端VO - 字段名严格对齐 ruoyi-plus-soybean-master FlowOpinionItem / FlowAttachment 接口契约。
  *
- * 20260729-新增：OpinionVO（后端Service用）和 FlowOpinionItem（前端 TypeScript 接口）
+ * OpinionVO（后端Service用）和 FlowOpinionItem（前端 TypeScript 接口）
  * 字段名完全不同，本 VO 负责把后端 OpinionPO 转成前端能直接渲染的格式：
  *   - userName   → username
  *   - startTime  → startime
@@ -38,7 +38,7 @@ public class OpinionFrontendVO {
     private String department;
 
     /**
-     * 所属公司（20261110-chenweihua 新增）。
+     * 所属公司（ 新增）。
      * <p>前端意见列表按「公司 · 部门 · 职位」展示；sys_user 的部门列实测为空，
      * 现由 SysUserProfileGateway 从 sys_dept 部门树补齐。
      */
@@ -46,7 +46,7 @@ public class OpinionFrontendVO {
     private String companyName;
 
     /**
-     * 职位/岗位（20261110-chenweihua 新增）。
+     * 职位/岗位（ 新增）。
      * <p>来源 sys_user_post → sys_post.post_name；没有分配岗位时为空，前端不显示该段。
      */
     @JsonProperty("postName")
@@ -118,7 +118,7 @@ public class OpinionFrontendVO {
         @JsonProperty("fileName")
         private String fileName;
         /**
-         * 20261110-chenweihua：前端提交意见时落库的附件 JSON 用的是 {url, name}，
+         * 前端提交意见时落库的附件 JSON 用的是 {url, name}，
          * 而本 VO 历史字段名是 {fileurl, filename}。加 @JsonAlias 让两种键名都能解析，
          * 否则新上传的附件在意见列表里取不到地址和文件名（表现为"提交后没有附件"）。
          */

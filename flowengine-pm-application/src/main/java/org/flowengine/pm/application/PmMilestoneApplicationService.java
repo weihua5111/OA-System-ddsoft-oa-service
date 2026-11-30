@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 里程碑应用服务（20261127-chenweihua，契约 05 §7）
+ * 里程碑应用服务（，契约 05 §7）
  * <p>
  * 达成判定=验收通过：accepted 才写 actual_date（当天）；验收结论只能走 accept，
  * 普通编辑不放开 acceptance_status/actual_date，防止绕过验收改写达成事实。

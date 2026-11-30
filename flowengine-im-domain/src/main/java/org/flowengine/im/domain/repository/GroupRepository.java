@@ -9,7 +9,6 @@ import java.util.Optional;
 /**
  * IM 群组仓储接口
  *
- * @author ChenWeihua
  */
 public interface GroupRepository {
 

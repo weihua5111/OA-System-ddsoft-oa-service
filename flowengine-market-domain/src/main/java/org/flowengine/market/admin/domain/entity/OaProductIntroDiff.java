@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 产品自定义配置实体
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("oa_product_intro_diff")

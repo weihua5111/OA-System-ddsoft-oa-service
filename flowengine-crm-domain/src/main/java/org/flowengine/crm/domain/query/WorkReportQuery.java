@@ -9,7 +9,7 @@ import java.time.LocalDate;
 
 /**
  * CRM 工作报告列表查询条件。
- * 20261026-chenweihua：ownerId 映射到 submitter_id（报告的提交人即它的归属人），
+ * ownerId 映射到 submitter_id（报告的提交人即它的归属人），
  * 因为报告表没有 owner_id 列，但通用查询外壳固定带 ownerId。
  * dateStart / dateEnd 落在 submit_time 上，与「这段时间提交的报告」这一使用场景一致。
  */
@@ -47,7 +47,7 @@ public class WorkReportQuery implements Serializable {
     /**
      * 提交关系（原型《报告统计》的三个页签）。
      *
-     * <p>20261031-chenweihua（BP-13）：submitted 我提交的 / received 提交给我的 /
+     * <p>：submitted 我提交的 / received 提交给我的 /
      * subordinate 我下属的。三个页签此前都跳同一个列表页，
      * 页签能切但筛不出东西 —— 这一档就是那三个页签各自的过滤条件。
      */

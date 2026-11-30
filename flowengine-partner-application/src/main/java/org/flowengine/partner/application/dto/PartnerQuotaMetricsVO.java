@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 配额顶部 KPI 出参（契约 04 卷 §4.6.1 GET /partner/quota/metrics，demo quotaMetrics 同源）。
- * 20261116-chenweihua：overCount 统计全部配额 ratio>1（不限 status）；
+ * overCount 统计全部配额 ratio>1（不限 status）；
  * warnCount 仅 active 且 0.8<=ratio<=1；usedTotal/limitTotal 仅 active 合计（scale1）；
  * usedRatio = 原始合计比值 scale4（limitTotal<=0 时 0）；
  * creditUsed/creditLimit 按 distinct 伙伴的生效配额占用合计 / 生效授权授信合计（scale1）。

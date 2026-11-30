@@ -11,7 +11,6 @@ import org.flowengine.admin.domain.model.community.entity.MicroblogCommentEntity
 /**
  * 微博评论Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface MicroblogCommentMapper extends BaseMapper<MicroblogCommentEntity> {

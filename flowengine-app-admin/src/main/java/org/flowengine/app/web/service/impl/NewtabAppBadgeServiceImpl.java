@@ -22,10 +22,8 @@ import java.util.concurrent.Executors;
 
 /**
  * 应用角标Service实现
- * 20260515-陈伟华-应用角标业务逻辑实现
+ * 应用角标业务逻辑实现
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Service
@@ -34,7 +32,6 @@ public class NewtabAppBadgeServiceImpl implements INewtabAppBadgeService {
 
     private final NewtabAppMapper appMapper;
     
-    // 20260515-陈伟华-RestTemplate用于调用外部接口
     @Autowired(required = false)
     private RestTemplate restTemplate;
 
@@ -44,7 +41,6 @@ public class NewtabAppBadgeServiceImpl implements INewtabAppBadgeService {
             return new HashMap<>();
         }
 
-        // 20260515-陈伟华-使用虚拟线程并行查询，提升性能
         Map<Long, Integer> result = new ConcurrentHashMap<>();
         
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -60,7 +56,6 @@ public class NewtabAppBadgeServiceImpl implements INewtabAppBadgeService {
                     }, executor))
                     .toList();
 
-            // 20260515-陈伟华-等待所有任务完成
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
         } catch (Exception e) {
             log.error("批量获取应用角标失败", e);
@@ -81,19 +76,17 @@ public class NewtabAppBadgeServiceImpl implements INewtabAppBadgeService {
 
     /**
      * 计算应用角标
-     * 20260515-陈伟华-根据应用类型计算角标数量
+     * 根据应用类型计算角标数量
      *
      * @param appId 应用ID
      * @return 角标数量
      */
     private Integer calculateBadge(Long appId) {
-        // 20260515-陈伟华-查询应用信息
         NewtabApp app = appMapper.selectById(appId);
         if (app == null) {
             return 0;
         }
 
-        // 20260515-陈伟华-暂时返回0，等待具体业务逻辑实现
         // TODO: 后续根据应用的实际字段实现角标计算
         // 需要在NewtabApp实体类中添加linkType、busFlowId、subscriptUrl等字段
         return 0;

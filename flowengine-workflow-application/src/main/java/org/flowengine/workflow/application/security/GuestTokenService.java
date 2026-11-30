@@ -19,8 +19,6 @@ import java.util.UUID;
  *
  * <p>会话与 Token 仅存 Redis（开发时间：2026-09-11 去掉 JVM ConcurrentHashMap，避免多实例不一致/泄漏）。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

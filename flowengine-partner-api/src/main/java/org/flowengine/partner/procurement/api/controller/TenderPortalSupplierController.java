@@ -18,11 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 供应商工作台接口（契约 06 卷 §6.6，token 身份 = supplier）。
- * 20261117-chenweihua：supplierId 由认证门户会话传入，服务端按身份过滤 + 投影裁剪（P8）；
+ * supplierId 由认证门户会话传入，服务端按身份过滤 + 投影裁剪（P8）；
  * 仅本人报名/投标/保证金/待办，list 顶层 rows。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Slf4j
 @RestController("tenderPortalSupplierController")

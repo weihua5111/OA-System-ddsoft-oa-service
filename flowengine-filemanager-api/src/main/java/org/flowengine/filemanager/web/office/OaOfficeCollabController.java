@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 20261113-chenweihua：oa-office 协同控制面接口。
+ * office 协同控制面接口。
  * enter 走全局 Sa-Token 登录校验；handshake/snapshot 只供 relay 凭 X-Relay-Secret 调用
  * （@SaIgnore 放行登录拦截，密钥校验在应用层），不在 security.excludes 里开匿名口。
  */

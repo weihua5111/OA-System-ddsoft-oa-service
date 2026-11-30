@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 
 /**
  * 流程模型VO - 用于Controller层返回
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class WorkflowModelVO {

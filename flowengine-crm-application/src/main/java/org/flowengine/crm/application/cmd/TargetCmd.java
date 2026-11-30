@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 
 /**
  * 业绩目标命令对象。
- * 20261026-chenweihua：只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
+ * 只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
  * delFlag/tenantId/version）由服务端维护，前端提交一律忽略。
  *
  * <p><b>已达成两列不接受前端传值</b>：达成情况由统计口径按目标周期回算后回填，

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 服务规则（预约/取消/改约/爽约/候补的阈值配置）。
- * 20261007-chenweihua：对应 fe_rsv_service_rule。
+ * 对应 fe_rsv_service_rule。
  *
  * <p><b>一条服务可配多条，按资源覆盖</b>：resource_id 为空是服务级默认规则，
  * 有值则是该资源（如某位医生）的覆盖规则。判定时先找资源级、找不到回落服务级——

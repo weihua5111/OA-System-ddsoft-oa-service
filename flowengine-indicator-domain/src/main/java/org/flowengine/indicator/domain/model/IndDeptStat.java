@@ -8,7 +8,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 部门统计（契约 DeptStat）。落表 JSON 反序列化后回填，数值保持 number。
  *
  * <p>字段不能叫 qRed/qYellow：Lombok 生成 setQRed 后 Jackson 按 Introspector.decapitalize

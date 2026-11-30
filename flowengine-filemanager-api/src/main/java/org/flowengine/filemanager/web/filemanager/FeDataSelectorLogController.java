@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-数据选择器日志和用户管理 Controller
+ * Controller
  * 对应j系统 HaoFileDataSelectorLogsController
  */
 @Slf4j
@@ -28,7 +28,6 @@ public class FeDataSelectorLogController {
     // ==================== 日志管理 ====================
 
     /**
-     * 20260603-获取日志列表
      * GET /fe/file/data-selector/logs
      */
     @GetMapping("/logs")
@@ -50,7 +49,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-删除日志
      * DELETE /fe/file/data-selector/logs/{logId}
      */
     @DeleteMapping("/logs/{logId}")
@@ -65,7 +63,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-删除选择器的所有日志
      * DELETE /fe/file/data-selector/logs/selector/{selectorId}
      */
     @DeleteMapping("/logs/selector/{selectorId}")
@@ -80,7 +77,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-清理过期日志
      * DELETE /fe/file/data-selector/logs/clean
      */
     @DeleteMapping("/logs/clean")
@@ -97,7 +93,6 @@ public class FeDataSelectorLogController {
     // ==================== 用户授权管理 ====================
 
     /**
-     * 20260603-获取选择器的授权用户列表
      * GET /fe/file/data-selector/users/{selectorId}
      */
     @GetMapping("/users/{selectorId}")
@@ -112,7 +107,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-查询用户有权限的选择器
      * GET /fe/file/data-selector/my-permissions
      */
     @GetMapping("/my-permissions")
@@ -128,7 +122,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-检查用户是否有权限
      * GET /fe/file/data-selector/check-permission
      */
     @GetMapping("/check-permission")
@@ -145,7 +138,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-添加授权用户
      * POST /fe/file/data-selector/users
      */
     @PostMapping("/users")
@@ -168,7 +160,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-批量添加授权用户
      * POST /fe/file/data-selector/users/batch
      */
     @PostMapping("/users/batch")
@@ -200,7 +191,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-删除授权用户
      * DELETE /fe/file/data-selector/users/{userRelId}
      */
     @DeleteMapping("/users/{userRelId}")
@@ -215,7 +205,6 @@ public class FeDataSelectorLogController {
     }
 
     /**
-     * 20260603-删除选择器的所有授权用户
      * DELETE /fe/file/data-selector/users/selector/{selectorId}
      */
     @DeleteMapping("/users/selector/{selectorId}")

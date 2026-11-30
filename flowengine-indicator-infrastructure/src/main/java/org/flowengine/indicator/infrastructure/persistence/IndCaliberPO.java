@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 口径持久化对象（ind_caliber，当前态）。布尔用 char(1) '0'/'1'，与仓库其余模块一致。
  */
 @Data

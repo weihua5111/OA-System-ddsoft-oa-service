@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 录用 Offer 新增/修改入参（前端 HrOffer，types/api/hr/talent.ts L54-65）。
- * 20261117-chenweihua：salary 非负有效数字（offer.vue resolveSalary 口径）；写入侧留痕薪资掩码
+ * salary 非负有效数字（offer.vue resolveSalary 口径）；写入侧留痕薪资掩码
  * 归 T5（薪资金段 maskSalary='****'），本 Cmd 明文承接；postId 服务端由职位关联需求推导
  * （resolveOffer postId=demand.postId，防客户端臆造），不接受入参；
  * entryDate/expireDate 'yyyy-MM-dd' 字符串透传（有效期不得晚于入职日），空串↔null 互映射；

@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * ImAutoReplySetting - Auto-Reply Configuration Aggregate Root
  *
- * @author 陈伟华
  */
 public class ImAutoReplySetting implements Serializable {
 

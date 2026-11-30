@@ -47,7 +47,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B1-T6 考勤聚合单测（覆盖清单 #12 recalcDaily / #13 refreshMonthly +
+ * T6 考勤聚合单测（覆盖清单 #12 recalcDaily / #13 refreshMonthly +
  * 加班计薪回填 backfillOvertimeHours）。对拍真源 attendance-effects.ts recalcDaily L368/
  * refreshMonthly L524/overtimePayHoursOf L530。钉住：upsert 存在 update 保留行 id/不存在 insert、
  * 锁定月拒重算（TC-ATT-09）、周末 rest、请假覆盖工时=窗口−覆盖、缺卡 missing 不计旷工、

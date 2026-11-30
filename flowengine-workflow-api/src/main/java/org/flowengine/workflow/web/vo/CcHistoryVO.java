@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 抄送历史记录VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(name = "CcHistoryVO", description = "抄送历史记录VO")
 public record CcHistoryVO(

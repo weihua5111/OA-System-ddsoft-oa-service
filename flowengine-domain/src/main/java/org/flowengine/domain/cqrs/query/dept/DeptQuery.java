@@ -7,8 +7,6 @@ import org.flowengine.domain.cqrs.query.IQuery;
 /**
  * 部门查询对象
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Data
 @Accessors(chain = true)

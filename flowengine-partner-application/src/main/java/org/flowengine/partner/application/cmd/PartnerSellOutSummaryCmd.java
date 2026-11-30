@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 动销汇总新增/修改入参（契约 03 卷通用资源 sellOut / 附录 A.46）。
- * 20261116-chenweihua：桥接简化形状，与专项终端动销订单（channel/sellout）是两个资源；
+ * 桥接简化形状，与专项终端动销订单（channel/sellout）是两个资源；
  * 金额万元，缺省 0；归属缺省取当前登录人。
  *
  * <p>命名说明：终端报单入参为 {@link PartnerSelloutCmd}——两者仅大小写差异（Sellout / SellOut），

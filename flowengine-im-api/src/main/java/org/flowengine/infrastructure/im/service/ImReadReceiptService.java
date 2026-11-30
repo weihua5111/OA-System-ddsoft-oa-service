@@ -25,8 +25,6 @@ import java.util.stream.Collectors;
  * <p>
  * 使用数据库事务保证数据一致性
  *
- * @author FlowEngine
- * @date 2026-08-07
  */
 @Slf4j
 @Service
@@ -151,7 +149,7 @@ public class ImReadReceiptService {
         }
 
         int successCount = 0;
-        // 20260911-修复：按会话分别统计成功条数，禁止把跨会话合计扣到每个会话
+        // 按会话分别统计成功条数，禁止把跨会话合计扣到每个会话
         Map<String, Integer> sessionSuccessCounts = new java.util.HashMap<>();
 
         // 批量已读：消息详情原本在循环里逐条 selectByMsgId，一次标记 N 条就是 N 次查询。

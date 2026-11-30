@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 人才库跟进记录仓储实现。
- * 20261117-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
  */
@@ -51,7 +51,7 @@ public class HrTalentFollowRepositoryImpl implements HrTalentFollowRepository {
 
     @Override
     public List<HrTalentFollow> selectByTalentIds(List<Long> talentIds) {
-        // 20261117-chenweihua B4-T4：talent list/detail 聚合装配批量口径——一次 IN 查询防 N+1
+        // B4-T4：talent list/detail 聚合装配批量口径——一次 IN 查询防 N+1
         if (talentIds == null || talentIds.isEmpty()) {
             return List.of();
         }

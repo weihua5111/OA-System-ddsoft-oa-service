@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 发现项严重度（契约 05 卷 §5.7 专项族 audit，字典 finding_severity）。
- * 20261116-chenweihua：真源 demo/audit.ts FindingSeverity / severityLabel / RECTIFY_DAYS。
+ * 真源 demo/audit.ts FindingSeverity / severityLabel / RECTIFY_DAYS。
  * 整改时限按严重度分级：重大 30 / 一般 60 / 观察 90（后端按同一张表算 due_date = opened_at + 时限）。
  */
 @Getter

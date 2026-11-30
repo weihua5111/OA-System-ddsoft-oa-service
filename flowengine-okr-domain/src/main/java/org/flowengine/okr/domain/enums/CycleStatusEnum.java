@@ -2,7 +2,7 @@ package org.flowengine.okr.domain.enums;
 
 /**
  * 周期状态机。
- * 20261010-chenweihua：方案 §4 M1「状态机、归档只读」。
+ * 方案 §4 M1「状态机、归档只读」。
  *
  * <p>四态<b>单向不可逆</b>：draft → active → scoring → archived。
  * 归档后全周期只读，这是「历史季度不可篡改」的落地方式。
@@ -46,7 +46,7 @@ public enum CycleStatusEnum {
 
     /**
      * 判断能否从当前状态流转到目标状态。
-     * 20261010-chenweihua：只允许前进一步或原地不动，禁止跳跃（draft 直接进 scoring）
+     * 只允许前进一步或原地不动，禁止跳跃（draft 直接进 scoring）
      * 与回退。实现写在枚举上而非服务层，是为了让「状态机」这件事有单一可信来源 ——
      * 服务层各写一遍 if 必然出现两处口径不一致。
      *

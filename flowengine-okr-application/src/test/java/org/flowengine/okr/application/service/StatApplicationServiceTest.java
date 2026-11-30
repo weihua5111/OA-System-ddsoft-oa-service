@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 统计应用服务测试（方案 §4 M8，S4 验收：雷达数值与库中数据逐项一致）。
  *
- * <p>20261010-chenweihua：本测试的重点不是「算得对不对」（那由
+ * <p>：本测试的重点不是「算得对不对」（那由
  * {@code StatAggregatorTest} 穷举保证），而是<b>取数范围对不对</b>——
  * 统计看板出错几乎都是取错了数据：
  * <ul>
@@ -68,7 +68,7 @@ class StatApplicationServiceTest {
         checkinRepo = new StubCheckinRepository();
         service = new StatApplicationService(cycleRepo, objectiveRepo, krRepo,
                 scoreRepo, blockerRepo, checkinRepo,
-                // 20261010-chenweihua：本类测取数口径（放弃子树、部门下钻、未评分处理），
+                // 本类测取数口径（放弃子树、部门下钻、未评分处理），
                 // 数据权限不该干扰，故给 ALL 档位。权限接线由 StatDataScopeTest 单独覆盖。
                 Scopes.permissive());
 
@@ -389,7 +389,7 @@ class StatApplicationServiceTest {
     }
 
     /**
-     * 跨周期趋势（20261110-chenweihua，「周期统计图」需求）。
+     * 跨周期趋势（，「周期统计图」需求）。
      *
      * <p>这组用例只盯三件最容易出事的地方：点的<b>顺序与数量</b>（趋势图错一个点就等于错）、
      * <b>null 与 0 的区分</b>（无数据画成 0 会被读成「这季度得了 0 分」）、
@@ -540,7 +540,7 @@ class StatApplicationServiceTest {
     }
 
     /**
-     * 目标逐周进度（20261110-chenweihua，「周期统计图」需求）。
+     * 目标逐周进度（，「周期统计图」需求）。
      *
      * <p>核心断言是「喂给加权算法的是截至该周的读数，不是今天的读数」：
      * 用例特意把 KR 落库的 currentValue 设成最后一周才出现的值，

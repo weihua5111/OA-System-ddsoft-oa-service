@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 定标与公示（契约 06 卷 §6.5，表 fe_tender_award，附录 A.100.25 Award）。
- * 20261117-chenweihua：status approving/approved/notified/publicity/objected/archived。
+ * status approving/approved/notified/publicity/objected/archived。
  * 公示期≥3 日（publicityStart/publicityEnd 日期粒度）；objections {at,reason,result?}[] 落 text 列。
  * handover 可选对象（类型化子对象，null 安全）：移交只回传 id 不写既有模块。附录未列 version。
  */

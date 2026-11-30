@@ -7,9 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
- * 20260330-文件管理-分片上传初始化 DTO
+ * 分片上传初始化 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "分片上传初始化")
 public class FeFileSliceInitDTO implements Serializable {

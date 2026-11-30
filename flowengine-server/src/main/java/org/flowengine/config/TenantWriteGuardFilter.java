@@ -50,8 +50,6 @@ import java.util.Set;
  *   <li>置 {@code enforce}，并把该项写进生产配置基线。</li>
  * </ol>
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 @Component

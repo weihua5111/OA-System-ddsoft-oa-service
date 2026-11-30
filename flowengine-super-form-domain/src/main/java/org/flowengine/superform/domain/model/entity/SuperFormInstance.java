@@ -24,7 +24,7 @@ import java.util.List;
  * 超级表格 tab 的行数据落在专属物理表 fe_sf_tbl_&lt;configId&gt;，
  * 不写入任何现有表，见 SuperFormTableDef。
  *
- * 20261108-chenweihua：新增超级表单实例实体，表结构见
+ * 新增超级表单实例实体，表结构见
  * script/ddl/postgresql/migrations/V20261108_01__super_form_instance.sql。
  */
 @Data
@@ -55,7 +55,7 @@ public class SuperFormInstance implements Serializable {
     /**
      * 负责人（用户 ID）。
      * <p>
-     * 20261108-chenweihua：默认取创建人，可在实例上改。
+     * 默认取创建人，可在实例上改。
      * 负责人与创建人一样有权编辑主表表单。
      */
     private String ownerId;
@@ -63,7 +63,7 @@ public class SuperFormInstance implements Serializable {
     /**
      * 协作人（用户 ID 逗号分隔）。
      * <p>
-     * 20261108-chenweihua：协作人在各业务页签只能增删改查自己创建的数据，
+     * 协作人在各业务页签只能增删改查自己创建的数据，
      * 并且可以在评论区发言，但不能编辑主表表单。
      */
     private String collaboratorIds;

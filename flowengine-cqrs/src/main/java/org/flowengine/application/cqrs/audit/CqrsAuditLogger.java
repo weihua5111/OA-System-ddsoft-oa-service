@@ -31,8 +31,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  *   <li>success、errorCode、message、elapsedMs（结果审计）</li>
  * </ul>
  *
- * @author 陈伟华 
- * @since 2026-07-25
  */
 @Slf4j
 @Component

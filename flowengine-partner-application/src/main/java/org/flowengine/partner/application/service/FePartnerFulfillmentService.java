@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * 履约域应用服务（契约 02 卷 §2.3 专项族 fulfillment + §2.1 通用桥接 purchaseOrder/delivery/qualityCheck）。
  *
- * <p>20261115-chenweihua：业务规则精确复刻前端 demo/fulfillment.ts 真源 ——
+ * <p>：业务规则精确复刻前端 demo/fulfillment.ts 真源 ——
  * 建单（草稿）→ 确认（落「订单确认」里程碑）→ 里程碑 → ASN 收货（回写累计收货量与订单状态）
  * → 质检（让步留痕、不合格拒收）→ 变更申请 → 审批回写订单。派生口径统一走 {@code FulfillmentCalc}。
  *

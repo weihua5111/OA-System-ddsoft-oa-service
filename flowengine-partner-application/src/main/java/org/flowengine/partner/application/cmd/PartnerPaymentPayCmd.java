@@ -11,7 +11,6 @@ import java.io.Serializable;
  * <p>requestId 兼容 id 两种命名（requestId 优先）。付款确认意见必填；
  * 确认后付款申请置 paid 并回写发票状态 paid。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerPaymentPayCmd implements Serializable {

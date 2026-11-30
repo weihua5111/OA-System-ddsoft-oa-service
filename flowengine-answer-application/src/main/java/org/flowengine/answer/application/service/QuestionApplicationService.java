@@ -50,7 +50,7 @@ import java.util.stream.Collectors;
 
 /**
  * 提问应用服务（Task 6，设计书 §4.2/§4.4）。
- * 20261126-chenweihua：只注入 Repository 端口 + PointsService/UserService/AnswerAssembler，
+ * 只注入 Repository 端口 + PointsService/UserService/AnswerAssembler，
  * 不出现任何 *Mapper（ArchUnit R4）；事务注解只放本层 public 写方法；入参手写 if + ServiceException。
  *
  * <p>积分口径：发布提问 +2（QA_ASK）；悬赏设置即冻结（freezeReward 余额不足抛
@@ -512,7 +512,7 @@ public class QuestionApplicationService {
 
     /**
      * 去标签抽纯文本（供 ILIKE/pg_trgm 检索）。
-     * 20261126-chenweihua：grep 核实仓内无 jsoup 依赖，按需求说明裁决用正则私有方法，不新引依赖；
+     * grep 核实仓内无 jsoup 依赖，按需求说明裁决用正则私有方法，不新引依赖；
      * 先剥标签再还原常见实体（&amp; 最后还原，避免二次转义链），空白折叠为单空格。
      */
     private static String stripHtml(String html) {

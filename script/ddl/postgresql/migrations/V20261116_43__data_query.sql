@@ -1,7 +1,7 @@
 -- ============================================================================
 -- V20261116_43 数据查询系统：配置 / 行数据 / 次数计数 / 查询日志（4 表）
 --
--- 依据：D:\dev\oa-web\docs\20261116-数据查询系统-需求与接口契约.md
+-- 依据：D:\dev\oa-web\docs\
 --
 -- 幂等：全部 CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS；
 --   不写 BEGIN/COMMIT（Flyway 自动包事务）；不含 DROP。

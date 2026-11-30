@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 元数据应用服务测试（Task 10）。
- * 20261126-chenweihua：纯 Mockito 单测——启用分类走 selectEnabled、热门标签钉死前 20（需求说明逐字）。
+ * 纯 Mockito 单测——启用分类走 selectEnabled、热门标签钉死前 20（需求说明逐字）。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 退出类型（契约 05 卷 §5.8 专项族 exit，字典 exit_type）。
- * 20261116-chenweihua：真源 demo/exit.ts ExitType / exitTypeLabel。
+ * 真源 demo/exit.ts ExitType / exitTypeLabel。
  */
 @Getter
 public enum PartnerExitTypeEnum {

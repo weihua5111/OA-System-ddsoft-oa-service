@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  * 不继承 CommunityBasePO：本表只有 id / article_id / user_id / user_name / create_time，
  * 没有 create_by、update_by、update_time、del_flag（口径同 InfoArticleLikePO）。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

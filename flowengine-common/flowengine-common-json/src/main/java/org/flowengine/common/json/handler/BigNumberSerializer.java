@@ -10,7 +10,6 @@ import java.io.IOException;
 /**
  * 超出 JS 最大最小值 处理
  *
- * @author 陈伟华
  */
 @JacksonStdImpl
 public class BigNumberSerializer extends NumberSerializer {

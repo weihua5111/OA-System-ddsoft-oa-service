@@ -10,7 +10,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 页面级耗时记录（20261118-chenweihua）。
+ * 页面级耗时记录（。
  *
  * <p><b>为什么要有这张表</b>：慢接口监控只看"单条请求 ≥1000ms"，而用户感知慢的典型形态是
  * "页面 3 秒、但每一条接口都只有 200~400ms"——10 条请求串起来就超阈值，单条永远不落库。

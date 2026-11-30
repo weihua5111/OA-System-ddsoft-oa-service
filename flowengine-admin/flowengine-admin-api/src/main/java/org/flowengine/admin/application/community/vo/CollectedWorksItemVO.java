@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 作品集项视图对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "作品集项视图对象")

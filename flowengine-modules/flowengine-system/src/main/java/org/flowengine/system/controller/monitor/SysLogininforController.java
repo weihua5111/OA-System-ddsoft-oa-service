@@ -25,7 +25,6 @@ import java.util.List;
 /**
  * 系统访问记录
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor
@@ -45,7 +44,7 @@ public class SysLogininforController extends BaseController {
     }
 
     /**
-     * 20261127-chenweihua-账号与安全：当前用户查询自己的登录与退出日志。
+     * 账号与安全：当前用户查询自己的登录与退出日志。
      * 不挂监控权限，仅走全局登录校验；账号强制取当前登录人，无法查询他人日志。
      */
     @GetMapping("/self")

@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 专项商机仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：keyword 对 title/oppNo/customerName 三列 OR 模糊；
+ * keyword 对 title/oppNo/customerName 三列 OR 模糊；
  * owner/dept 范围过滤值由应用服务经 PartnerDataScopeResolver 收敛后传入。
  */
 @RequiredArgsConstructor

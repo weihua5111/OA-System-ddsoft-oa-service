@@ -40,8 +40,6 @@ import java.util.Map;
  * }
  * </pre>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @RestControllerAdvice
 public class WorkflowExceptionHandler {
@@ -67,7 +65,7 @@ public class WorkflowExceptionHandler {
             case "ETAG_MISMATCH"          -> HttpStatus.PRECONDITION_FAILED;       // 412
             case "PROC_VERSION_NOT_FOUND",
                  "STEP_SETTING_NOT_FOUND",
-                 // 20261016-chenweihua：详情页实例查不到时新增的业务码，语义就是「资源不存在」，
+                 // 详情页实例查不到时新增的业务码，语义就是「资源不存在」，
                  // 走 500 会让监控看板把它当服务端故障报警。
                  "INSTANCE_NOT_FOUND"      -> HttpStatus.NOT_FOUND;                  // 404
             case "PROC_VERSION_NOT_DRAFT",
@@ -76,14 +74,14 @@ public class WorkflowExceptionHandler {
                  "PROC_CONTENT_UNCHANGED",
                  "PROC_NOT_ALL_DRAFT",
                  "PROC_VERSION_FROZEN"    -> HttpStatus.CONFLICT;                   // 409
-            // 20261016-chenweihua：实例已结束还来改业务数据，是状态冲突而非服务故障。
+            // 实例已结束还来改业务数据，是状态冲突而非服务故障。
             case "INSTANCE_ALREADY_ENDED" -> HttpStatus.CONFLICT;                   // 409
-            // 20261016-chenweihua：越权访问必须是 403。用 500 会让监控看板把它当服务端故障，
+            // 越权访问必须是 403。用 500 会让监控看板把它当服务端故障，
             // 而且前端会走「未知错误」提示，用户不知道自己只是没权限。
             case "INSTANCE_ACCESS_DENIED" -> HttpStatus.FORBIDDEN;                  // 403
             case "PROC_NO_STEPS",
                  "STEP_HAS_NO_APPROVER",
-                 // 20261121-chenweihua：目标步骤办理人为空属提交参数问题，400 而非 500
+                 // 目标步骤办理人为空属提交参数问题，400 而非 500
                  "STEP_HANDLER_EMPTY",
                  "BPMN_STEP_NOT_FOUND"    -> HttpStatus.BAD_REQUEST;                // 400
             default                       -> HttpStatus.INTERNAL_SERVER_ERROR;     // 500

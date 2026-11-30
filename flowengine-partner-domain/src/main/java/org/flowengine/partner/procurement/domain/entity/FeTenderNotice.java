@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 招标公告（契约 06 卷 §6.5，表 fe_tender_notice，附录 A.100.25 TenderNotice）。
- * 20261117-chenweihua：status draft/published/archived；scope public/invited。
+ * status draft/published/archived；scope public/invited。
  * 对外只返回 published 且 scope 允许公开（服务层裁剪）。publishAt/registerDeadline 带小时；publicityUntil 日期。
  * attachments {name,size}[] 落 text 列。附录未列 version。
  */

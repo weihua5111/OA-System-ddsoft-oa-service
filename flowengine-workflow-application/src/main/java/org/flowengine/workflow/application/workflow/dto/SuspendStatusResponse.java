@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 /**
  * 挂起状态响应DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Schema(description = "挂起状态响应")
 public record SuspendStatusResponse(

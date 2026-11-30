@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 站内信批量标记已读入参（契约 05 卷 §5.9 POST /partner/notify/message/read，真源 demo/notify.ts markRead）。
- * 20261116-chenweihua：ids 待标记的消息主键集合；null/空静默 no-op（不报错）。
+ * ids 待标记的消息主键集合；null/空静默 no-op（不报错）。
  */
 @Data
 @Accessors(chain = true)

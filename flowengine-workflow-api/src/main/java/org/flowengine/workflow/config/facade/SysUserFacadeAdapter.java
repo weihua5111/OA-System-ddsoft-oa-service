@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * 系统用户门面适配器 —— 20260805-P0-fix (#20) 重写完整版。
+ * 系统用户门面适配器 ——  (#20) 重写完整版。
  *
  * <p>原文件 5 个方法全是空实现（return null / emptyList），导致前端配的 18 种用户类型
  * 几乎全部解析不出用户。本版本对接真实数据库表：
@@ -34,8 +34,6 @@ import java.util.stream.Collectors;
  *
  * <p>健壮性：所有方法 try-catch 兜底，异常返回空集合/空字符串，绝不抛到调用方。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Component
@@ -183,7 +181,7 @@ public class SysUserFacadeAdapter implements UserResolveDomainService.SysUserFac
             if (info == null) {
                 return null;
             }
-            // 20260805-P0-fix：fe_wf_inst_info.starter 即 instInfoPO.starter
+            // fe_wf_inst_info.starter 即 instInfoPO.starter
             return info.getStarter();
         } catch (Exception e) {
             log.warn("[SysUserFacade] getFlowStarterByInstId 失败: instId={}, err={}", instId, e.getMessage(), e);

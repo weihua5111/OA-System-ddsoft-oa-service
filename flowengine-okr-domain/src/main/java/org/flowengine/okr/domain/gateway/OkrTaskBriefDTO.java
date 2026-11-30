@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 任务简要信息（跨域只读投影）。
- * 20261010-chenweihua：OKR 侧对任务域的只读视图，字段按展示所需最小化。
+ * OKR 侧对任务域的只读视图，字段按展示所需最小化。
  *
  * <p>为什么不直接返回任务的领域对象：那是任务域的模型，随其重构而变。
  * 只投影 OKR 真正要显示的 8 个字段，任务域改内部结构时这里不动。
@@ -62,7 +62,7 @@ public class OkrTaskBriefDTO implements Serializable {
 
     /**
      * 是否已完成。
-     * 20261010-chenweihua：由网关按任务域 9 态判定后回填，OKR 侧不自己解释状态码——
+     * 由网关按任务域 9 态判定后回填，OKR 侧不自己解释状态码——
      * 任务状态语义（9 态 vs 聚合根 4 态）是任务域的内部事务，OKR 侧解读必然出现口径分叉。
      */
     private Boolean finished;

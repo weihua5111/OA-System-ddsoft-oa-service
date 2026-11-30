@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * 统一收口「当前用户与目标项目是否同属」的判定，供各应用服务在
  * selectById / update / deleteByIds / insert 等入口复用，避免归属校验逻辑散落各处。
  * <p>
- * 规则（20261001-audit）：
+ * 规则（：
  * <ul>
  *   <li>管理员放行（isAdmin），保留运营管理能力；</li>
  *   <li>匿名 + 该项目是「全自定义」登录入口指向的项目，放行（20261014 新增，见下）；</li>
@@ -23,7 +23,6 @@ import org.springframework.stereotype.Component;
  *   <li>其余情况必须 createBy == 当前登录用户，否则拒绝。</li>
  * </ul>
  *
- * @author chenweihua
  */
 @Component
 @RequiredArgsConstructor
@@ -48,7 +47,7 @@ public class StudioAccessGuard {
         if (LoginHelper.isAdmin()) {
             return project;
         }
-        // 20261014-chenweihua：匿名预览让位。
+        // 匿名预览让位。
         //
         // 管理员把登录风格设为「全自定义」并指向 Studio 预览页时，未登录用户会被前端路由守卫
         // 直接送到该预览页，页面必需拉 preview-bundle 等项目数据；此刻没有登录用户可比对

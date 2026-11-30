@@ -12,8 +12,6 @@ import java.util.List;
  * <p>
  * 消息状态的数据访问层，使用MyBatis-Plus和注解映射
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Mapper
 public interface ImMessageStateMapper extends BaseMapper<ImMessageStatePO> {

@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260902-新增：已读记录服务实现（Redis 缓存 + 数据库落盘）。
+ * 已读记录服务实现（Redis 缓存 + 数据库落盘）。
  * <p>
  * 存储结构：
  * <ul>
@@ -38,7 +38,7 @@ import java.util.concurrent.TimeUnit;
  * 用一段带分隔符的字符串而不是 Hash 存明细，是因为明细只在这一个地方读写，
  * 单 key 一次 GET 比 Hash 的 hgetall 更省一次网络往返，且天然避免了 Hash 序列化器的类型问题。
  *
- * <p>20261020-chenweihua-已读回执改为落库。</p>
+ * <p>。</p>
  * <p>原实现只写 Redis，实例重启或缓存淘汰后「谁读了我发的消息」就查不到了。
  * 当时没落库是因为历史表 {@code im_msg_read_record.msg_id} 是 int8，
  * 而 {@code im_message.id} 是 varchar(64)，类型不兼容且改表要动生产库结构。
@@ -46,7 +46,6 @@ import java.util.concurrent.TimeUnit;
  * <b>Redis 不再是唯一副本</b>：写入时两边都写，读取时以数据库为准，
  * 数据库没有的（迁移期历史数据）再回退 Redis，兼容平滑。</p>
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service
@@ -67,7 +66,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     private final RedisTemplate<String, Object> imRedisTemplate;
 
     /**
-     * 20261020-chenweihua-回执落库用的 Mapper。
+     * 回执落库用的 Mapper。
      * <p>Redis 里的回执会随实例重启/缓存淘汰消失，「谁读了我发的消息」查不到就等于没有。
      * 这里是权威副本，Redis 退化为缓存。</p>
      */
@@ -76,7 +75,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     @Override
     public void recordRead(String msgId, String userId, String userName, String avatar) {
         if (msgId == null || msgId.isBlank() || userId == null || userId.isBlank()) return;
-        // 20261020-chenweihua-先落库：Redis 里的回执会随实例重启/缓存淘汰消失，
+        // Redis 里的回执会随实例重启/缓存淘汰消失，
         // 「谁读了我发的消息」查不到就等于没有。写库失败只记日志，不阻断标记已读主流程。
         persistToDatabase(msgId, userId, userName, avatar);
         try {
@@ -100,7 +99,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     @Override
     public List<Map<String, Object>> listReaders(String msgId) {
         if (msgId == null || msgId.isBlank()) return Collections.emptyList();
-        // 20261020-chenweihua-先读库：库里有就是权威值（Redis 只是缓存，可能已被淘汰）
+        // 库里有就是权威值（Redis 只是缓存，可能已被淘汰）
         List<Map<String, Object>> fromDb = loadReadersFromDb(Collections.singletonList(msgId)).get(msgId);
         if (fromDb != null && !fromDb.isEmpty()) {
             return fromDb;
@@ -137,7 +136,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
             return result;
         }
 
-        // 20261020-chenweihua-先查库：一次查询覆盖所有消息，库里有记录的直接用库里的
+        // 一次查询覆盖所有消息，库里有记录的直接用库里的
         Map<String, List<Map<String, Object>>> fromDb = loadReadersFromDb(validIds);
         List<String> redisIds = new ArrayList<>();
         for (String msgId : validIds) {
@@ -157,7 +156,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     }
 
     /**
-     * 20261020-chenweihua-原 Redis 批量查询逻辑，拆为私有方法。
+     * 原 Redis 批量查询逻辑，拆为私有方法。
      *
      * <p>回执落库后 Redis 退化为缓存：只有数据库里查不到的消息才需要回退到这里，
      * 用于兼容迁移期仍只存在 Redis 的历史数据。</p>
@@ -321,7 +320,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     @Override
     public void remove(String msgId) {
         if (msgId == null || msgId.isBlank()) return;
-        // 20261020-chenweihua-同步删库里的回执：消息撤回/删除后不该再查到已读人
+        // 消息撤回/删除后不该再查到已读人
         try {
             receiptMapper.deleteByMsgId(msgId);
         } catch (Exception e) {
@@ -377,7 +376,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     }
 
     /**
-     * 20261020-chenweihua-回执落库。
+     * 回执落库。
      *
      * <p>幂等：同一 (msg_id, user_id) 已存在时只更新阅读时间与昵称快照，不重复插入；
      * 表上有唯一索引 {@code uk_im_message_read_receipt} 兜底，
@@ -420,7 +419,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     }
 
     /**
-     * 20261020-chenweihua-批量读库。
+     * 批量读库。
      *
      * <p>返回的 map <b>只包含查到的 msgId</b>：查不到就不 put。
      * 这样调用方能区分「这条消息没有回执」与「这条消息有回执但列表为空」，
@@ -458,7 +457,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     }
 
     /**
-     * 20261020-chenweihua-库里的一行回执 → 前端 ReadRecord 结构，字段与 Redis 版完全一致。
+     * 库里的一行回执 → 前端 ReadRecord 结构，字段与 Redis 版完全一致。
      */
     private Map<String, Object> toReaderMap(ImMessageReadReceiptPO row) {
         Map<String, Object> reader = new LinkedHashMap<>();
@@ -473,7 +472,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     }
 
     /**
-     * 20261020-chenweihua-LocalDateTime → 毫秒数值。
+     * LocalDateTime → 毫秒数值。
      *
      * <p>表列是 without time zone，存的是本地时间，回落成毫秒时用系统默认时区，
      * 与 Redis 版写入的 {@code System.currentTimeMillis()} 口径一致。</p>

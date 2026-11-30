@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 权限配置DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class PermissionConfig implements Serializable {

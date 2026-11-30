@@ -12,8 +12,6 @@ import java.util.Map;
 /**
  * 试卷用户答案Mapper接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface TestpaperUserAnswerMapper extends BaseMapper<TestpaperUserAnswerPO> {

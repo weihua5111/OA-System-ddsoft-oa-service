@@ -66,14 +66,13 @@ import java.util.concurrent.TimeUnit;
 /**
  * Authentication controller
  *
- * <p>20261018-chenweihua-安全整改（M-4 / L-6）：类级 {@code @SaIgnore} 已删除。
+ * <p> / L-6）：类级 {@code @SaIgnore} 已删除。
  * 原先整个 {@code /auth/**} 都不进入 SaInterceptor，只有 3 个端点靠手写
  * {@code StpUtil.checkLogin()} 补偿 —— 谁在这个类里新增一个端点，默认就是匿名可达，
  * 而且代码里看不到任何提示。改为按方法标注：下面明确标了 {@code @SaIgnore} 的
  * 是确实必须匿名的（登录、注册、换票、登出），其余端点回归全局登录校验，
  * 新增端点默认需要登录。</p>
  *
- * @author 陈伟华
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -83,7 +82,7 @@ import java.util.concurrent.TimeUnit;
 public class AuthController {
 
     /**
-     * 20261113-chenweihua（审计 C）：连接票据合法用途集合。
+     * C）：连接票据合法用途集合。
      * 与前端换票调用点一一对应（IM/SSE/主 WS/Redis CLI/Studio 协同），
      * 握手侧按各自用途验票，杜绝一票跨用途复用。
      */
@@ -227,7 +226,7 @@ public class AuthController {
      * <p>access token 只保存在前端内存，刷新页面即丢失，靠此接口静默续期。
      * 刷新令牌一次性消费并轮换，登出即失效。</p>
      *
-     * <p>20261016-chenweihua：换发失败改为抛 NotLoginException（真 401），不再返回
+     * <p>：换发失败改为抛 NotLoginException（真 401），不再返回
      * HTTP 200 + 业务码 500。原因是前端的「静默续期 + 重试」只在两种情况下才会触发：
      * 一是 HTTP 401，二是业务码命中 VITE_SERVICE_EXPIRED_TOKEN_CODES。后者当前
      * 无人配置（.env 里根本没定义），数组为空，于是返回 200/500 会同时躲开这两条路径，
@@ -259,7 +258,7 @@ public class AuthController {
     }
 
     /**
-     * 为已有会话补发刷新票据（20261020-chenweihua）
+     * 为已有会话补发刷新票据（
      *
      * <p>统一登录中心（SSO）走的是「直接把 access token 交给前端」，本服务的
      * {@code /auth/login} 根本没被执行，于是 HttpOnly 的 {@code refresh_token} cookie
@@ -288,7 +287,7 @@ public class AuthController {
      * <p>本接口走的是普通 HTTP 请求，令牌在 Authorization 头里，不经过 URL。
      * /auth/** 被网关排除在登录校验之外，所以这里显式判一次登录态。</p>
      *
-     * <p>20261016-chenweihua：未登录一律抛 NotLoginException（真 401），不再返回
+     * <p>：未登录一律抛 NotLoginException（真 401），不再返回
      * HTTP 200 + 业务码 500。改的理由同 {@link #refresh()}：前端只有 HTTP 401 与
      * 「命中 VITE_SERVICE_EXPIRED_TOKEN_CODES」两条恢复路径，后者当前为空数组，
      * 200/500 会被两边同时跳过 —— SSE 票据永远换不到，页面卡在加载中且不会跳登录。
@@ -298,7 +297,7 @@ public class AuthController {
     @PostMapping("/connection-ticket")
     public R<Map<String, Object>> connectionTicket(@RequestParam String scope) {
         StpUtil.checkLogin();
-        // 20261113-chenweihua（审计 C）：票据按用途签发，握手侧验 scope，防一票跨用途复用
+        // C）：票据按用途签发，握手侧验 scope，防一票跨用途复用
         if (!CONNECTION_TICKET_SCOPES.contains(scope)) {
             return R.fail("非法的票据用途: " + scope);
         }
@@ -316,7 +315,7 @@ public class AuthController {
     /**
      * User registration
      */
-    // 20261113-chenweihua：@ApiEncrypt 已摘除（审计 E4 加密链路退役）——前端 VITE_APP_ENCRYPT=N
+    // @ApiEncrypt 已摘除（审计 E4 加密链路退役）——前端 VITE_APP_ENCRYPT=N
     // 不发加密头，原注解在 enabled:true 下使本接口必 403；传输安全交 TLS
     @SaIgnore
     @PostMapping("/register")
@@ -333,7 +332,7 @@ public class AuthController {
      *
      * @return tenant list
      */
-    // 20260630-flowengine-reborn-陈伟华：登录页 tenant/list 是页面前置调用，每开一次登录页/每点重试
+    // 登录页 tenant/list 是页面前置调用，每开一次登录页/每点重试
     // 都会发，原阈值 60s/100 次容易在前端 dev HMR 反复触发登录页时被锁。
     // 临时放宽到 60s/10000 次（实测几乎不会触发），不要关。
     @RateLimiter(time = 60, count = 10000, limitType = LimitType.IP)

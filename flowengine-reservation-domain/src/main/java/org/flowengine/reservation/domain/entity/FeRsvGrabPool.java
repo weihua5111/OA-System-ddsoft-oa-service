@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 抢单池。
- * 20261007-chenweihua：自动派单无人可派时，把单丢进池子让受约人自己抢，
+ * 自动派单无人可派时，把单丢进池子让受约人自己抢，
  * 比干等到 SLA 超时再告警有效得多。
  *
  * <p><b>先到先得靠一条条件更新保证</b>（见 FeRsvGrabPoolRepository#claim）：

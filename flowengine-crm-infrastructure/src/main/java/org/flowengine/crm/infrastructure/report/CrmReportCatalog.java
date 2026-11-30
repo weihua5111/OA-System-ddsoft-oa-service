@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * 通用报表的登记表。
  *
- * <p>20261030-chenweihua：39 张报表的 key 与前端定义表
+ * <p>：39 张报表的 key 与前端定义表
  * （{@code src/views/crms/stat/report/registry.ts} 的 {@code CRM_REPORT_KEYS}）逐字一致 ——
  * 前端是按 key 跳路由、按 key 取数的，对不上就是「路由能进、页面空白」。
  */

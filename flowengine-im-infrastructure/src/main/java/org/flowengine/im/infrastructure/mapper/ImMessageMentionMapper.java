@@ -6,7 +6,7 @@ import org.flowengine.im.infrastructure.persistence.po.ImMessageMentionPO;
 import java.util.List;
 
 /**
- * 20261106-chenweihua：IM 消息@提及明细 Mapper（表 im_message_mention）。
+ * IM 消息@提及明细 Mapper（表 im_message_mention）。
  */
 @Mapper
 public interface ImMessageMentionMapper {

@@ -17,8 +17,6 @@ import java.time.LocalDateTime;
  * @param suppressed 是否被免打扰抑制（仅入库不推送）
  * @param readTime   阅读时间
  * @param createTime 创建时间
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskNotifyVO(
         Long id,

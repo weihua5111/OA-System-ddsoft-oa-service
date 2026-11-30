@@ -12,8 +12,6 @@ import java.util.Map;
 /**
  * 通知记录 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface NoticeRecordMapper extends BaseMapper<NoticeRecordPO> {

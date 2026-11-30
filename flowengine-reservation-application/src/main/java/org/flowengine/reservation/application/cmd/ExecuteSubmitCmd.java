@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 服务执行提交入参（服务表单 + 结果一次提交）。
- * 20261007-chenweihua：P3-15/16。手册 §1.4 冻结为 {@code orderId,formData,resultData,attachments[]}，
+ * 15/16。手册 §1.4 冻结为 {@code orderId,formData,resultData,attachments[]}，
  * 即一次请求同时提交服务表单内容与结果——受约人在执行页上是「填完表单顺手录结果」一气呵成的，
  * 拆成两次请求会让「表单已提交但结果没录」成为一个常见的中间态，而系统对此没有任何提示。
  *

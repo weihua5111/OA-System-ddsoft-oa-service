@@ -20,8 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>
  * 配置开关：flowengine.filemanager.performance-analysis.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260910-新增：查询性能分析功能
+ * ：查询性能分析功能
  */
 @Slf4j
 @EnableScheduling

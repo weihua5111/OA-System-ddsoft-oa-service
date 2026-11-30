@@ -11,8 +11,7 @@ import java.util.regex.Pattern;
 
 /**
  * 个人设置 - IP白名单黑名单配置实体
- * 
- * @author ChenWeihua
+ *
  */
 @Data
 @Accessors(chain = true)

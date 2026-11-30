@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * 客户归属记录导出取数（BP-10）。
  *
- * <p>20261103-chenweihua：原型《客户详情》的「归属记录」页签有导出按钮。
+ * <p>：原型《客户详情》的「归属记录」页签有导出按钮。
  * 导出器按模块选行源 —— 此前这里挂的是 customer 模块，
  * 导出来的是客户而不是归属流水，列 key（ownerName / previousOwnerName…）
  * 在客户实体上根本不存在，导出文件会是一堆空列。
@@ -49,7 +49,7 @@ public class CustomerOwnershipExportRowProvider extends AbstractCrmExportRowProv
     /**
      * 校验当前导出发起人有权导出该客户的归属记录。
      *
-     * <p>20261103-chenweihua：导出在后台线程里跑，没有登录态 ——
+     * <p>：导出在后台线程里跑，没有登录态 ——
      * 但任务创建时已把发起人身份捕获进 {@code CrmLoginContext}，
      * 守卫会从那里读，口径与页面上看到的一致。
      */

@@ -16,8 +16,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 
  * 【强重要】使用 JDK 25 虚拟线程，提升高并发 I/O 性能
  * 
- * @author ChenWeihua
- * @since JDK 25
  */
 @Configuration
 public class WorkflowThreadPoolConfig {

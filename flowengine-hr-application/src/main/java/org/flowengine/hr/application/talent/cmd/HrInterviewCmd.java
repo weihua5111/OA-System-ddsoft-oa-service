@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 
 /**
  * 面试记录新增/修改入参（前端 HrInterview，types/api/hr/talent.ts L42-53）。
- * 20261117-chenweihua：契约 time 字段映射 interviewTime（time 为 SQL 类型名，schema COMMENT
+ * 契约 time 字段映射 interviewTime（time 为 SQL 类型名，schema COMMENT
  * 保留字口径，照 B1 punchTime 先例），'yyyy-MM-dd HH:mm[:ss]' 字符串透传，空串↔null 服务层互映射；
  * status 承载状态机推进（scheduled→done 评价登记 / done→passed|failed 终面裁决，
  * interview.vue INTERVIEW_TRANSITIONS 口径），创建服务端置 scheduled；
@@ -42,7 +42,7 @@ public class HrInterviewCmd implements Serializable {
 
     /**
      * 面试时刻 yyyy-MM-dd HH:mm[:ss]（契约 time 字段映射此名；创建必填，空串↔null 互映射）。
-     * 20261117-chenweihua 修复轮 R1：@JsonProperty("time") 对齐 talent.ts 契约键——
+     * 修复轮 R1：@JsonProperty("time") 对齐 talent.ts 契约键——
      * 前端提交 time，无别名则入参落 null 被排期门误拒。
      */
     @JsonProperty("time")

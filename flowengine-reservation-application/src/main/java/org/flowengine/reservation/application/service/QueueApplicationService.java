@@ -48,7 +48,7 @@ import java.util.List;
 
 /**
  * 排队与签到应用服务（P3-9 / P3-10 / P3-19）。
- * 20261007-chenweihua：承载候补队列、现场取号叫号、以及签到三个「现场感」最强的能力。
+ * 承载候补队列、现场取号叫号、以及签到三个「现场感」最强的能力。
  *
  * <p><b>为什么签到与叫号放在同一个服务</b>：它们共享同一件事实——「这个人到没到现场」。
  * 签到是「到了就记」，叫号是「到了但没接上」。分开实现会让过号判定去猜签到状态，
@@ -148,7 +148,7 @@ public class QueueApplicationService {
         bookingRuleValidator.validateWaitlistJoinable(profile,
             waitingRepository.countBySlotAndUser(cmd.slotId(), userId) > 0);
 
-        // 20261007-chenweihua：候补序号在时段级互斥锁内取。「前面还有几位」是用户决定
+        // 候补序号在时段级互斥锁内取。「前面还有几位」是用户决定
         // 「要不要等」的直接依据，两人拿到同一序号会让这个数字算错。
         // 加锁顺序与 takeTicket 无交叉（各自只取一把锁），不存在死锁。
         waitingRepository.lockSeq(cmd.slotId());
@@ -211,7 +211,7 @@ public class QueueApplicationService {
             order = createWalkInDraft(cmd);
         }
         String queueType = StringUtils.isBlank(cmd.queueType()) ? "default" : cmd.queueType();
-        // 20261007-chenweihua：先取队列级互斥锁，再算序号。「算序号」与「插入」必须在同一把锁内，
+        // 先取队列级互斥锁，再算序号。「算序号」与「插入」必须在同一把锁内，
         // 否则并发取号会算出同一序号，而 ticket_no 上有唯一索引 uk_rsv_queue_no，
         // 撞上就是一个数据库约束错（用户看到 500）。
         // 锁是事务级的，随本方法的事务提交自动释放，不需要手工解锁，也不会泄漏到下一个请求。
@@ -358,7 +358,7 @@ public class QueueApplicationService {
         BizFormEnum bizForm = profile.getBizForm() == null ? BizFormEnum.BOOKING : profile.getBizForm();
         LocalDateTime now = transitionSupport.now();
         FeRsvOrder order = new FeRsvOrder()
-            // 20261007-chenweihua：首插带当日种子（含软删行），不能写死 0——重启后本地序列归零会
+            // 首插带当日种子（含软删行），不能写死 0——重启后本地序列归零会
             // 撞 order_no 唯一索引，且 PG 事务撞键即中止，下方 catch 里的补查在 PG 上拿不到（25P02）。
             .setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(),
                 orderRepository.maxSeqCreatedSince(now.toLocalDate().atStartOfDay())))
@@ -392,14 +392,14 @@ public class QueueApplicationService {
 
     /**
      * 生成票号。
-     * 20261007-chenweihua：格式 {@code 队列字母 + MMdd + 3 位序号}，如 {@code A1007001}。
+     * 格式 {@code 队列字母 + MMdd + 3 位序号}，如 {@code A1007001}。
      * 带日期是为了让票号跨天不重号——大屏与窗口会同时出现昨天的遗留票，
      * 不带日期就会出现「两张 001 同时在队列里」。
      */
     private String nextTicketNo(String queueType) {
         String prefix = StringUtils.isBlank(queueType) ? "A"
             : queueType.substring(0, 1).toUpperCase();
-        // 20261007-chenweihua：序号取「当天该队列已发多少张」的计数，不再用
+        // 序号取「当天该队列已发多少张」的计数，不再用
         // listQueue(...).size()。后者有两处硬伤：listQueue 有 200 条上限，
         // 当天第 201 张票开始序号回落、与已有票号重复（ticket_no 上有唯一索引，取号会直接报错）；
         // 而且它把整行数据拉回来只为取个数。
@@ -558,7 +558,7 @@ public class QueueApplicationService {
 
     /**
      * 状态集合的只读出口。
-     * 20261007-chenweihua：签到与过号的可执行状态由状态机定义（它是唯一判定入口），
+     * 签到与过号的可执行状态由状态机定义（它是唯一判定入口），
      * 但状态机的实例是无状态纯计算对象，此处直接 new 一个来读集合，
      * 避免为了读两个常量集合把状态机注入成依赖（注入会让人以为这里也在做流转）。
      */

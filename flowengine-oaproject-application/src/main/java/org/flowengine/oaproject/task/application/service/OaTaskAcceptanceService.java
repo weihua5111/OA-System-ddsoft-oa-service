@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 任务验收服务（B-P1-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskAcceptanceService {
 

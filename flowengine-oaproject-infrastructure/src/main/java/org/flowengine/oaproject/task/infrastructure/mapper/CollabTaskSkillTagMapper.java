@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskSkillTagPO;
 /**
  * 技能标签 Mapper（B-P3-03）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskSkillTagMapper extends BaseMapper<CollabTaskSkillTagPO> {

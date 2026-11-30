@@ -5,10 +5,8 @@ import org.flowengine.community.domain.model.oa.calendar.CalendarReply;
 import java.util.List;
 
 /**
- * 20261107-chenweihua-日程工作情况回复仓储接口
+ * 日程工作情况回复仓储接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface CalendarReplyRepository {
 

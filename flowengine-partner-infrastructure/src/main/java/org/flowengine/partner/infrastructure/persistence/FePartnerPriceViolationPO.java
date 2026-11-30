@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_price_violation 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：status 取值 open/appeal/penalized；penalty 缺省空串。
+ * status 取值 open/appeal/penalized；penalty 缺省空串。
  */
 @Data
 @Accessors(chain = true)

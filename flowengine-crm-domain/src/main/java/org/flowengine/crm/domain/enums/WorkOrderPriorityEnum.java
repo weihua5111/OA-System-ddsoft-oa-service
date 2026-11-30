@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * CRM 工单优先级。
- * 20261026-chenweihua：优先级除了展示还要参与列表默认排序（urgent → high → normal → low），
+ * 优先级除了展示还要参与列表默认排序（urgent → high → normal → low），
  * 顺序必须固定，所以用枚举的声明顺序表达优先级高低而不是在 SQL 里写一串 CASE。
  */
 public enum WorkOrderPriorityEnum {

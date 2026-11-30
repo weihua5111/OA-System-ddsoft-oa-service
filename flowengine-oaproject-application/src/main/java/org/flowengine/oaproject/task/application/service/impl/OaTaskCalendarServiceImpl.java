@@ -22,8 +22,6 @@ import java.util.stream.Collectors;
  * <p>任务在 [min(planStart,dueDate), max(planEnd,dueDate)] 内逐日展开，按归属日期分组返回。
  * 对长跨度任务限制单次展开最多 366 天，避免接口被异常放大。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskCalendarServiceImpl implements OaTaskCalendarService {

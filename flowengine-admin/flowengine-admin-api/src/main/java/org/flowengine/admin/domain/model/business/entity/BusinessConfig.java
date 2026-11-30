@@ -11,8 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * 个人设置 - 业务配置实体（工资/合同/人事/实习）
- * 
- * @author ChenWeihua
+ *
  */
 @Data
 @Accessors(chain = true)

@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
  * 流程实例统计应用服务
  * 提供高性能的实例数量统计功能，支持缓存和特定优化。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -40,7 +38,7 @@ public class ProcessInstanceStatisticsApplicationService {
     private final WorkflowStatisticsGateway statisticsGateway;
 
     /**
-     * 20261015-P1-7a：为承接 WorkflowStatisticsController 的三组报表查询而新增。
+     * 7a：为承接 WorkflowStatisticsController 的三组报表查询而新增。
      * 报表走 domain 端口而非再加一个 gateway：分组统计的触发点只有报表页，
      * 且返回的就是裸行（列名即前端契约），再包一层 VO 只是空转。
      */

@@ -17,9 +17,8 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 配置开关：flowengine.home.cache.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260402-新增：L1 Caffeine本地缓存实现
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * ：L1 Caffeine本地缓存实现
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -55,7 +54,7 @@ public class HomeCaffeineConfig {
      * - 容量：5000条
      * - TTL：10分钟
      * - 适用：首页面板配置
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -76,7 +75,7 @@ public class HomeCaffeineConfig {
      * - 容量：10000条
      * - TTL：5分钟
      * - 适用：用户收藏数据
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -97,7 +96,7 @@ public class HomeCaffeineConfig {
      * - 容量：5000条
      * - TTL：15分钟
      * - 适用：用户分组数据
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -118,7 +117,7 @@ public class HomeCaffeineConfig {
      * - 容量：5000条
      * - TTL：5分钟
      * - 适用：用户常用功能
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -139,7 +138,7 @@ public class HomeCaffeineConfig {
      * - 容量：10000条
      * - TTL：10分钟
      * - 适用：用户选择器数据
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>

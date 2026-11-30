@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 资产回收项持久化对象（fe_partner_recovery_item，迁移 48）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * amount numeric(18,2)（万元）；quantity integer；settled_at 是 date 列（demo 日期粒度），用 LocalDate 落库。

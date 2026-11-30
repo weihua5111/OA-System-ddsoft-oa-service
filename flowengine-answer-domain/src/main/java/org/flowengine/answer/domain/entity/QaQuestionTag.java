@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 问题-标签关联。
- * 20261126-chenweihua：纯 POJO，字段与 qa_question_tag 迁移列一一对应；
+ * 纯 POJO，字段与 qa_question_tag 迁移列一一对应；
  * (question_id, tag_id) 局部唯一；列表页按 questionIds 批量取回组装，禁 N+1。
  */
 @Data

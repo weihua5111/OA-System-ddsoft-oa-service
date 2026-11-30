@@ -20,9 +20,9 @@ import java.util.List;
 
 /**
  * 职级应用服务实现（照 partner 审计/事务/乐观锁口径）。
- * 20261117-chenweihua：更新先读后改 —— 仓储 updateById 是整行 SET（null 覆盖），
+ * 更新先读后改 —— 仓储 updateById 是整行 SET（null 覆盖），
  * 只覆盖 Cmd 携带的可改字段；租户列由 TenantLineInnerInterceptor 统一注入（照 partner 口径不手工 set）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrJobLevelApplicationService")
 @RequiredArgsConstructor
@@ -102,7 +102,7 @@ public class HrJobLevelApplicationServiceImpl implements HrJobLevelApplicationSe
             exist.setRemark(cmd.getRemark());
         }
         validateSalaryBand(exist.getSalaryMin(), exist.getSalaryMax());
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

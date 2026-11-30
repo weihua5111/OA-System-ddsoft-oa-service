@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 回款计划命令对象。
- * 20261026-chenweihua：字段对齐 fe_crm_payment_plan 的业务列（审计列由框架填充，前端不提交）。
+ * 字段对齐 fe_crm_payment_plan 的业务列（审计列由框架填充，前端不提交）。
  *
  * <p>receivedAmount 与 status 虽在命令里，但服务端不采信前端传入值 ——
  * 已回金额只能由回款单审批通过累加，否则前端随手改一个数字就能把计划改成「已收齐」。

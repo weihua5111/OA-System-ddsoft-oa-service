@@ -34,10 +34,8 @@ import java.util.Set;
  * <p><b>已知残余风险</b>：本类先解析域名、再由 HTTP 客户端二次解析，理论上存在
  * DNS rebinding 窗口（解析结果在两次查询间变化）。要彻底消除需在连接层固定 IP，
  * 当前 HTTP 客户端（Hutool）不支持，故作为残余风险记录在
- * {@code docs/20261018-鉴权收口与M-02修复.md}。
+ * {@code docs/。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 public final class SsrfGuard {
@@ -152,7 +150,7 @@ public final class SsrfGuard {
     /**
      * 把 IPv4 映射的 IPv6 地址（{@code ::ffff:a.b.c.d}）还原成对应的 IPv4 地址。
      *
-     * <p>20261018-chenweihua：调用方需要按「是不是本机地址」做分支时必须先归一化。
+     * <p>：调用方需要按「是不是本机地址」做分支时必须先归一化。
      * {@code ::ffff:127.0.0.1} 的 {@code isLoopbackAddress()} 返回 false
      * （它被识别成 IPv6，而回环段是 {@code ::1}），不做还原就会把本机地址当成普通公网地址放行。</p>
      *

@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 口径保存补丁（契约 caliberSave 的 caliber：Partial&lt;IndicatorCaliber&gt; &amp; {name}）。
  * 不复用 IndCaliber 接收：其 isDefault/enabled/ingested 是 primitive boolean，
  * 反序列化缺省会落 false，无法区分「未传（保持原值）」与「显式改成 false」。

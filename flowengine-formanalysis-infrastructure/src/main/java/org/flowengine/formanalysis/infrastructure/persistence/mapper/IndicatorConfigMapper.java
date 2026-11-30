@@ -10,8 +10,8 @@ import java.util.List;
 
 /**
  * 指标配置 Mapper 接口
- * 
- * 20260417-陈伟华-表单分析模块：指标配置 MyBatis Mapper
+ *
+ * 表单分析模块：指标配置 MyBatis Mapper
  */
 @Mapper
 public interface IndicatorConfigMapper extends BaseMapper<IndicatorConfigPO> {

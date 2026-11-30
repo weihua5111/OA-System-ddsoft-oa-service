@@ -22,7 +22,6 @@ import org.springframework.stereotype.Component;
  *   <li>Release resources (database connections, thread pools, etc.)</li>
  * </ol>
  *
- * @author 陈伟华 Team
  * @see <a href="https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#web.undertow.shutdown">Undertow Graceful Shutdown</a>
  * @see <a href="https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#context-closing">Spring Boot Graceful Shutdown</a>
  */

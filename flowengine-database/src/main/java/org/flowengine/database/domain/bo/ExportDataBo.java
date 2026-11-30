@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 数据导出请求参数
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

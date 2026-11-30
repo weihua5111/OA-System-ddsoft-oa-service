@@ -72,7 +72,7 @@ import java.util.Set;
 
 /**
  * 预约单应用服务（P3 运行域主入口）。
- * 20261007-chenweihua：承载「提交 → 受理 → 派单 → 双确认 → 服务 → 结果 → 评价」这条主链，
+ * 承载「提交 → 受理 → 派单 → 双确认 → 服务 → 结果 → 评价」这条主链，
  * 以及取消 / 改约 / 审批 / 转派 / 重开五条支链。
  *
  * <p><b>本类只做三件事</b>：
@@ -96,7 +96,7 @@ public class OrderApplicationService {
 
     /**
      * 计入配额的有效单状态。
-     * 20261007-chenweihua：不含终态（取消/驳回/爽约/过期/已完成）——用户取消掉一单后
+     * 不含终态（取消/驳回/爽约/过期/已完成）——用户取消掉一单后
      * 应当能立刻再约，若把已取消单也算进「今日已约」，用户会看到「今日已达上限」
      * 却找不到是哪一单占的额度。
      */
@@ -113,7 +113,7 @@ public class OrderApplicationService {
 
     /**
      * 受约人工作台四 Tab。
-     * 20261007-chenweihua：这四个 Tab 语义是「我现在该做什么」，属个人待办，
+     * 这四个 Tab 语义是「我现在该做什么」，属个人待办，
      * 必须按当前登录人过滤；派单员三 Tab（pending_accept/pending_dispatch/sla_warn）
      * 是岗位待办，靠部门数据权限划范围，不在此列。
      */
@@ -145,7 +145,7 @@ public class OrderApplicationService {
     private final FeRsvFormDefRepository formDefRepository;
 
     /**
-     * 20261007-chenweihua 审计修复：周期预约的「跳过冲突」需要每期独立事务（见 submitIsolated）。
+     * 审计修复：周期预约的「跳过冲突」需要每期独立事务（见 submitIsolated）。
      * 通过 @Lazy 自注入拿到本类代理，保证 REQUIRES_NEW 传播真实生效；
      * 直接 this.submitIsolated() 调用绕过代理，传播行为不会改变。
      */
@@ -220,7 +220,7 @@ public class OrderApplicationService {
 
     /**
      * 提交周期预约（生成一串子单）。
-     * 20261007-chenweihua：父单只作分组容器，不占库存、不参与流转，故直接落在 draft 且永不推进；
+     * 父单只作分组容器，不占库存、不参与流转，故直接落在 draft 且永不推进；
      * 列表查询里会被排除（见仓储的 notInSql 条件），因此不会污染「我的预约」。
      *
      * @param cmd 周期预约入参
@@ -257,7 +257,7 @@ public class OrderApplicationService {
             try {
                 OrderSubmitCmd child = new OrderSubmitCmd(cmd.serviceId(), null, cmd.slotId(), null,
                     null, date.atStartOfDay(), null, quantity, cmd.applyData(), null, null, null, "portal");
-                // 20261007-chenweihua 审计修复：跳过冲突模式下每期必须独立事务。
+                // 审计修复：跳过冲突模式下每期必须独立事务。
                 // 原实现与外层共用一个物理事务，某期在「库存已扣、状态未落」的写库后阶段抛错
                 // 被 catch 后继续，已执行的数据不会回滚——会产生扣了库存却无单（或无库存的 draft 残单）。
                 // 独立事务让被跳过的期次干净回滚，成功的期次照常成立。
@@ -284,7 +284,7 @@ public class OrderApplicationService {
 
     /**
      * 分页查订单（台账 / 我的预约共用）。
-     * 20261007-chenweihua：数据权限由本方法覆盖式注入，不采信调用方传来的值——
+     * 数据权限由本方法覆盖式注入，不采信调用方传来的值——
      * 让 Controller 决定数据范围，等于把越权风险交给每个新加的接口，
      * 而只要有一处忘了传就静默变成全量可见。
      *
@@ -321,7 +321,7 @@ public class OrderApplicationService {
         assertVisible(order);
         ServiceBookingProfile profile = serviceConfigGateway.load(order.getServiceId());
         OrderDetailVO detail = voAssembler.toDetail(order, profile);
-        // 20261007-chenweihua：原实现是 detail.setDeptName(null)，等于把「申请人部门」这一栏
+        // 原实现是 detail.setDeptName(null)，等于把「申请人部门」这一栏
         // 永远置空。订单只存 applicant_dept_id，这里按 ID 换名字。
         // 查不到（部门已删）时保持 null，前端显示为空而不是显示一个部门 ID
         detail.setDeptName(deptScopeRepository.deptName(order.getApplicantDeptId()));
@@ -449,7 +449,7 @@ public class OrderApplicationService {
 
     /**
      * 受理 / 受理驳回（submitted → accepted / rejected）。
-     * 20261009-audit 补齐：验收清单 §4 要求受理动作（第246/259行），状态机也有
+     * 补齐：验收清单 §4 要求受理动作（第246/259行），状态机也有
      * Action.ACCEPT/REJECT，但此前没有任何接口能触发，前端收不到落点，属接口未实现缺口。
      * 受理通过后面向后续环节（派单/受约确认…）自动流转；驳回时释放库存并作废凭证，
      * 与审批驳回到 rejected 的处置保持一致。
@@ -526,7 +526,7 @@ public class OrderApplicationService {
             dispatchRepository.updateDispatch(pending);
         }
         order.setAssigneeUserId(newUserId).setResourceId(cmd.resourceId())
-            // 20261007-chenweihua：写姓名而不是 String.valueOf(newUserId)，
+            // 写姓名而不是 String.valueOf(newUserId)，
             // 否则前端「受约人」一栏显示成数字 ID
             .setProviderNameSnapshot(
                 providerNameSupport.resolve(order.getServiceId(), cmd.resourceId(), newUserId));
@@ -543,7 +543,7 @@ public class OrderApplicationService {
     /**
      * 管理员重开（全状态机唯一的逆向流转）。
      *
-     * <p><b>20261007-chenweihua 修正</b>：重开不只是「把状态改回去」。取消与审批驳回
+     * <p><b> 修正</b>：重开不只是「把状态改回去」。取消与审批驳回
      * 都调过 {@code releaseSlots}，名额已经还给库存了；重开若不重新占位，
      * 这张单就变成「有单没位」——同一时段可以被卖两次，而两边都持有合法单据，
      * 事后无法判定谁该让位。这是审计中唯一可能造成<b>数据不一致</b>的遗留项。
@@ -574,7 +574,7 @@ public class OrderApplicationService {
 
     /**
      * 判断重开是否需要重新占位。
-     * 20261007-chenweihua：只有「取消」与「审批驳回」两条路径调过 {@code releaseSlots}，
+     * 只有「取消」与「审批驳回」两条路径调过 {@code releaseSlots}，
      * 也只有它们需要把名额拿回来。爽约 / 过期 / 过号不改库存（名额仍算在这张单上），
      * 对它们再占一次会变成重复占用——从超卖修成超占，只是换了个方向出错。
      */
@@ -602,10 +602,10 @@ public class OrderApplicationService {
 
     /**
      * 工作台待办分页。
-     * 20261007-chenweihua：与台账共用查询与装配，只在数据范围上不同（工作台看本部门及下级），
+     * 与台账共用查询与装配，只在数据范围上不同（工作台看本部门及下级），
      * 这样「同一张单在台账与工作台显示的状态」永远一致。
      *
-     * <p>20261007-chenweihua（审计修复）：受约人四 Tab 原先与派单员三 Tab 共用本方法，
+     * <p>：受约人四 Tab 原先与派单员三 Tab 共用本方法，
      * 既不限「与谁相关」，也不被前端识别（后端只认三个 case）→ 任何登录用户打开受约人工作台，
      * 四个 Tab 拿到的都是全量订单，属于越权。这里按 Tab 语义分流：
      * 受约人四 Tab 强制限定 relatedUserId 为当前登录人。
@@ -638,7 +638,7 @@ public class OrderApplicationService {
             PageResultVO<OrderVO> result = page(OrderPageQuery.builder()
                 .bizForm(bizForm).orderNo(trimmedKeyword).applicantName(trimmedKeyword)
                 .workbenchTab(resolvedTab).relatedUserId(currentUserId).build(), page, size);
-            // 20261009-audit 补齐：受约人接单/拒单走 provider/{taskId}/handle，
+            // 补齐：受约人接单/拒单走 provider/{taskId}/handle，
             // 入口是待办主键。列表行补 taskId（按订单+受约人+待确认任务取），
             // 否则 provider 页按钮有动作却凑不出入参。
             if (result != null && result.getRows() != null && !result.getRows().isEmpty()) {
@@ -652,7 +652,7 @@ public class OrderApplicationService {
             }
             return result;
         }
-        // 20261009-audit 补齐：催办 POST /workbench/{taskId}/urge 的入口是待办主键，
+        // 补齐：催办 POST /workbench/{taskId}/urge 的入口是待办主键，
         // 派单员三 Tab 同样需要 taskId，否则前端有催办按钮却凑不出入参。
         // 派单员视角不做 assignee 过滤，取该单当前最早到期的一条 pending 任务即可。
         PageResultVO<OrderVO> result = page(OrderPageQuery.builder()
@@ -674,7 +674,7 @@ public class OrderApplicationService {
 
     /**
      * 受约人处理待办（接单 / 拒单 / 转派）。
-     * 20261007-chenweihua：受约人端以「待办」为入口而不是以「订单」为入口，
+     * 受约人端以「待办」为入口而不是以「订单」为入口，
      * 因为一个受约人同时手上有若干单，他关心的是「现在该我做什么」。
      *
      * @param taskId   待办主键
@@ -874,7 +874,7 @@ public class OrderApplicationService {
         LocalDateTime now = transitionSupport.now();
         BizFormEnum bizForm = profile.getBizForm() == null ? BizFormEnum.BOOKING : profile.getBizForm();
         FeRsvOrder order = new FeRsvOrder()
-            // 20261007-chenweihua：首插就带当日种子（含软删行，仓储已保证），不能写死 0——
+            // 首插就带当日种子（含软删行，仓储已保证），不能写死 0——
             // 应用重启后本地序列归零，写死 0 会生成 RSV...000001 与当日已有单撞唯一索引；
             // 且 PG 事务撞键即中止，insertOrderWithRetry 的补查种子在 PG 上拿不到（25P02）。
             .setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(),
@@ -935,7 +935,7 @@ public class OrderApplicationService {
 
     /**
      * 按 SLA 双时钟算截止时间。
-     * 20261007-chenweihua：本期只在服务配置带 SLA 时按固定分钟数推算，
+     * 本期只在服务配置带 SLA 时按固定分钟数推算，
      * 不实现「仅工作时间」的日历扣减——那需要节假日与作息表，属于配置域后续增强。
      * 先落一个可用的截止时间，比留空导致工作台的 sla_warn 永远为空要好。
      */
@@ -1050,7 +1050,7 @@ public class OrderApplicationService {
     /**
      * 受约人确认时的改期改人：改字段之外，还必须把库存与凭证跟过来。
      *
-     * <p>20261009-audit：原先这里只调 {@code applyHostModify} 改字段就流转，
+     * <p>：原先这里只调 {@code applyHostModify} 改字段就流转，
      * 而语义完全相同的 {@code reschedule}（释放旧时段 → 重建明细 → 占新时段 → 重签凭证）
      * 与 {@code reopen}（占位 → 重签凭证）都做了这两步。缺掉的后果不是数据不好看，
      * 而是两处可被利用的不一致：
@@ -1139,7 +1139,7 @@ public class OrderApplicationService {
 
     /**
      * 释放该单占用的时段库存。
-     * 20261007-chenweihua：原先还传了一个 {@code profile} 参数但方法体从未使用它——
+     * 原先还传了一个 {@code profile} 参数但方法体从未使用它——
      * 一个不用的参数会让读者以为「释放行为跟服务配置有关」而去配置里找开关，
      * 实际上释放是无条件的。去掉。
      */
@@ -1155,7 +1155,7 @@ public class OrderApplicationService {
 
     /**
      * 解析该单实际占用的时段 ID。
-     * 20261007-chenweihua：同时取「主时段 slot_id」与「明细表 fe_rsv_order_slot 里的多时段」，
+     * 同时取「主时段 slot_id」与「明细表 fe_rsv_order_slot 里的多时段」，
      * 因为一次预约可以跨多个时段，只释放主时段会把其余时段的名额永久锁死。
      * 释放与重新占位共用本方法，避免两处各写一份而漏掉某一路来源。
      */
@@ -1174,11 +1174,11 @@ public class OrderApplicationService {
 
     /**
      * 递补首位候补。
-     * 20261007-chenweihua：取消或驳回释放出名额后立刻通知候补，而不是等定时任务扫——
+     * 取消或驳回释放出名额后立刻通知候补，而不是等定时任务扫——
      * 用户刚取消就有人被通知上，名额的周转速度直接决定候补功能是否有意义。
      * 通知失败不影响取消本身（候补是附加收益，不是取消的前置条件）。
      *
-     * <p><b>20261007-chenweihua 修正</b>：原实现复用 {@code notifyQuietly(order, ...)}，
+     * <p><b> 修正</b>：原实现复用 {@code notifyQuietly(order, ...)}，
      * 而该方法一律发往 {@code order.getApplicantPhone()}——那是<b>刚取消的那个人</b>。
      * 结果是「谁取消谁收到『你候补的时段空出来了』」，真正的候补人一条都收不到，
      * 名额照旧空着直到过期。改为直接发往候补人（waiting.user_id）。
@@ -1302,7 +1302,7 @@ public class OrderApplicationService {
 
     /**
      * 展开周期日期。
-     * 20261007-chenweihua：上限 60 期——一次生成上百个订单既拖慢请求，
+     * 上限 60 期——一次生成上百个订单既拖慢请求，
      * 也几乎一定是用户把「每周一次」误选成了「每天一次」；拦下来让他改对，比生成后逐个取消好。
      */
     /**

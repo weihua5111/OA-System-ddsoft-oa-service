@@ -28,7 +28,6 @@ import java.util.List;
  * - /fe/im/monitoring/remove       - 移除监控
  * - /fe/im/monitoring/check        - 检查是否监控
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM监控会话接口", description = "监控会话管理：列表、添加、移除、查询")

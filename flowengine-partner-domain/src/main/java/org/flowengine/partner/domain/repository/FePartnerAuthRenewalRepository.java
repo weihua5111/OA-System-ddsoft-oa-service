@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 授权续期申请仓储端口（契约 03 卷 §3.2 renewal / renewal/review / {id}/renewals）。
- * 20261116-chenweihua：续期单只经动作产生与流转，无通用 CRUD。
+ * 续期单只经动作产生与流转，无通用 CRUD。
  */
 public interface FePartnerAuthRenewalRepository {
 

@@ -29,7 +29,7 @@ public interface AttachmentMapper extends BaseMapper<AttachmentPO> {
     List<AttachmentPO> selectByItemId(@Param("itemId") String itemId);
 
     /**
-     * 20261016-chenweihua：按「实例 + 步骤」查询。
+     * 按「实例 + 步骤」查询。
      *
      * <p>step_id 与意见表的 step_id 同理，存的是 BPMN 节点 ID，所有实例共用；
      * 只按 stepId 查会把别的流程实例在该步骤下的附件一并返回。详情页同时拿到了

@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 构成仓储实现。按 sort_no 升序返回存储行，分组装配在应用层。
  */
 @RequiredArgsConstructor

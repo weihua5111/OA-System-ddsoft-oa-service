@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * 退款单仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
  */
 @RequiredArgsConstructor
 @Repository
@@ -152,7 +152,7 @@ public class FeCrmRefundRepositoryImpl implements FeCrmRefundRepository {
                 .eq(query.getOwnerId() != null, FeCrmRefundPO::getOwnerId, query.getOwnerId())
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmRefundPO::getStatus, query.getStatus())
                 .ge(query.getDateStart() != null, FeCrmRefundPO::getRefundDate, query.getDateStart())
-                // 20261030-chenweihua（BP-11）：部门（财务域「下属」页签）/ 退款方式 / 提交时间
+                // 部门（财务域「下属」页签）/ 退款方式 / 提交时间
                 .eq(query.getDeptId() != null, FeCrmRefundPO::getDeptId, query.getDeptId())
                 .eq(StringUtils.isNotBlank(query.getMethod()), FeCrmRefundPO::getMethod, query.getMethod())
                 .ge(query.getApplyTimeStart() != null, FeCrmRefundPO::getApplyTime, query.getApplyTimeStart())

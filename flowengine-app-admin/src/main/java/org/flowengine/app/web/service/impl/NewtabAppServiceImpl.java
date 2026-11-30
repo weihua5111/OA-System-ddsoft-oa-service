@@ -24,7 +24,6 @@ import java.util.List;
 /**
  * 新标签页应用Service实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

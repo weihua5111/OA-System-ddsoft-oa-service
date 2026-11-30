@@ -10,9 +10,9 @@ import java.util.List;
 
 /**
  * 人才应用服务接口（资源 talent）。
- * 20261117-chenweihua：source/userId 身份字段不可迁移；跟进记录在 hr_talent_follow 子表。
- * 20261117-chenweihua B4-T4：list/detail 出参聚合 follows（HrTalentVo）；冻结 DTO 无 revision，编辑回退先读值。
- * 20261117-chenweihua B4-T4 Important-1：跟进追加走专用 addFollow（通用 update 无 follows 字段会静默丢数据）。
+ * source/userId 身份字段不可迁移；跟进记录在 hr_talent_follow 子表。
+ * B4-T4：list/detail 出参聚合 follows（HrTalentVo）；冻结 DTO 无 revision，编辑回退先读值。
+ * B4-T4 Important-1：跟进追加走专用 addFollow（通用 update 无 follows 字段会静默丢数据）。
  */
 public interface HrTalentApplicationService {
 

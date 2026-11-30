@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 巡检/ 预防性维护计划 Mapper。
- * 20261007-chenweihua：下次生成时间必须条件推进，多实例并发下靠它保证一轮只生成一次。
+ * 下次生成时间必须条件推进，多实例并发下靠它保证一轮只生成一次。
  */
 @Mapper
 public interface FeRsvMaintPlanMapper extends BaseMapper<FeRsvMaintPlanPO> {

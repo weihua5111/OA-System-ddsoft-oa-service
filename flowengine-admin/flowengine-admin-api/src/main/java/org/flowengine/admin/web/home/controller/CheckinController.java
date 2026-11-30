@@ -15,8 +15,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 考勤打卡REST API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

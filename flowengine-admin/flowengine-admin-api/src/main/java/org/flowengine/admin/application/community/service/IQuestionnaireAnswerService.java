@@ -8,7 +8,6 @@ import org.flowengine.admin.application.community.vo.AnswerVO;
 /**
  * 问卷答案服务接口
  *
- * @author 陈伟华
  */
 public interface IQuestionnaireAnswerService {
 

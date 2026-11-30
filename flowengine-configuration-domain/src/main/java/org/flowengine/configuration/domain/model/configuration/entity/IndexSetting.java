@@ -14,7 +14,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-首页设置实体
+ * 首页设置实体
  * 迁移自 jeespring-framework IndexSetting
  */
 @Data

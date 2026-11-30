@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 销售线索列表查询条件。
- * 20261026-chenweihua：筛选项取自契约 §4.2（status/source/level/ownerId/isPublic）。
+ * 筛选项取自契约 §4.2（status/source/level/ownerId/isPublic）。
  *
  * <p>dateStart/dateEnd 落在 create_time 上，与客户域保持同一口径：
  * 「某段时间新增了多少线索」是线索列表最常问的问题。
@@ -42,7 +42,7 @@ public class LeadQuery {
     private Boolean isPublic;
 
     /**
-     * 联系人角色（20261102-chenweihua，BP-12）。
+     * 联系人角色（，BP-12）。
      *
      * <p>normal / decider / sub_decider / business_decider / finance_decider / user / influencer。
      * 原型的高级搜索面板里有「角色」筛选位，此前因为线索表没有这一列而标灰；
@@ -51,7 +51,7 @@ public class LeadQuery {
     private String role;
 
     /**
-     * 尊称（20261102-chenweihua，BP-12）。
+     * 尊称（，BP-12）。
      *
      * <p>unknown / mr / ms。原型的高级搜索面板里也有「尊称」筛选位，
      * 与「角色」同一批解禁。
@@ -67,7 +67,7 @@ public class LeadQuery {
     /**
      * last_followup_time 下界（含），按最后跟进时间过滤。
      *
-     * <p>20261026-chenweihua：原型的线索列表主筛选行有一项「最后跟进」，
+     * <p>：原型的线索列表主筛选行有一项「最后跟进」，
      * 它筛的是「这段时间内跟进过的线索」——
      * 与 dateStart/dateEnd（按创建时间筛新增线索）是两件事，混用会把结果筛反。
      */

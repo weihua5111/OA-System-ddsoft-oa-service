@@ -13,9 +13,7 @@ import java.util.List;
 /**
  * Studio 事件 REST（文档 34 §11.4）
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor

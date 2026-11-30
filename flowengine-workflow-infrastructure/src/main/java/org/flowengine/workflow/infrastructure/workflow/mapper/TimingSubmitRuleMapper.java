@@ -14,8 +14,6 @@ import java.util.List;
  * 定时提交规则配置 Mapper
  * 用于查询和管理流程模型的定时提交规则配置
  *
- * @author 陈伟华
- * @since 2026-07-14
  */
 @Mapper
 public interface TimingSubmitRuleMapper extends BaseMapper<TimingSubmitRulePO> {

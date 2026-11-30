@@ -24,11 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 培训记录快照通用资源接口（契约 05 卷 §5.1 桥接 training / 附录 A.30：/partner/training）。
  *
- * <p>20261116-chenweihua：owner 档——列表经 PartnerDataScopeResolver 收敛（mine/dept/all），
+ * <p>：owner 档——列表经 PartnerDataScopeResolver 收敛（mine/dept/all），
  * 单条操作经 PartnerDocScopeGuard 守卫。list 直接返回 TableDataInfo（顶层 rows）。
  * 与专项培训计划 /partner/training/plan 是两套形状，不复用。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerTrainingController")

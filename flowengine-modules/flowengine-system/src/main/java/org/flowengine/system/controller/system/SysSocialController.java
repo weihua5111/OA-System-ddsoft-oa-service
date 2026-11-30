@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 社会化关系
  *
- * @author thiszhc
- * @date 2023-06-16
  */
 @Validated
 @RequiredArgsConstructor
@@ -30,7 +28,7 @@ public class SysSocialController extends BaseController {
     /**
      * 查询社会化关系列表
      *
-     * <p>20261019-安全审计整改项#34：本接口把当前登录用户自己的第三方绑定记录整份下发，
+     * <p>：本接口把当前登录用户自己的第三方绑定记录整份下发，
      * 而 {@link SysSocialVo} 携带的是一整套 OAuth 凭据 ——
      * {@code accessToken} / {@code refreshToken} / {@code idToken} / {@code oauthToken}
      * / {@code oauthTokenSecret} / {@code accessCode} / {@code code} / {@code macKey}。

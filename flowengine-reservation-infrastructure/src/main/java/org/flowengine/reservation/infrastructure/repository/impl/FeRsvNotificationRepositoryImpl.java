@@ -14,7 +14,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvNotificationPO
 
 /**
  * 通知发送记录仓储实现。
- * 20261007-chenweihua：待重试列表只取 {@code send_status = failed} 且重试次数未超限的记录，
+ * 待重试列表只取 {@code send_status = failed} 且重试次数未超限的记录，
  * 不含 pending——pending 是「还没发」而不是「发失败了」，
  * 把两者混在一起重试会导致同一条通知被并发发送两次。
  */

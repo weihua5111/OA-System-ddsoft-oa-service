@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 员工/部门/岗位只读投影仓储端口。
- * 20261117-chenweihua：员工主数据真源是 sys_user（不建第二份员工表），跨表 join 走
+ * 员工主数据真源是 sys_user（不建第二份员工表），跨表 join 走
  * infrastructure 的 @Select 注解 Mapper；应用层只注入本端口，不出现任何 *Mapper 字段。
  * 员工写路径不在本端口 —— 转发 ISysUserService，投影只读。
  */

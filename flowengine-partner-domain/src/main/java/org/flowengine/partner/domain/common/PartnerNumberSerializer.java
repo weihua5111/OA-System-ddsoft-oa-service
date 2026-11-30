@@ -8,7 +8,7 @@ import tools.jackson.databind.ValueSerializer;
 /**
  * 伙伴契约数值序列化器：把金额 / 比率 / 评分 / 计数 / 版本号按 <b>JSON number</b> 输出。
  *
- * <p>20261117-mavis：项目全局 Jackson 配置（{@code flowengine-common-json} 的 {@code JacksonConfig}）
+ * <p>：项目全局 Jackson 配置（{@code flowengine-common-json} 的 {@code JacksonConfig}）
  * 把所有装箱 {@code Number} 统一序列化成<b>字符串</b>（雪花 ID 防精度丢失的历史口径）。
  * 但伙伴契约 00 卷 §3 明确要求「金额 number，单位万元」「比率 number，0–1」，
  * 前端 demo/data.ts 也把 registerCapital/annualAmount/riskScore 声明为 number 并直接做算术

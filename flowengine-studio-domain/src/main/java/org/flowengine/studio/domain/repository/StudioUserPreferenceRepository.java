@@ -18,7 +18,7 @@ public interface StudioUserPreferenceRepository {
     /**
      * 原子保存偏好：已存在（未删）则覆盖 value + 审计字段，否则新增。
      * <p>
-     * 20260930-chenweihua：由 PostgreSQL ON CONFLICT 保证并发安全，
+     * 由 PostgreSQL ON CONFLICT 保证并发安全，
      * 替代「先查后写」的两段式；调用方无需关心该键是否已存在。
      *
      * @return 影响行数，恒为 1

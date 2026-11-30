@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_certification 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：validTo 对外 yyyy-MM-dd 文本 ↔ valid_to date 列显式转换（A.43）。
+ * validTo 对外 yyyy-MM-dd 文本 ↔ valid_to date 列显式转换（A.43）。
  */
 @Data
 @Accessors(chain = true)

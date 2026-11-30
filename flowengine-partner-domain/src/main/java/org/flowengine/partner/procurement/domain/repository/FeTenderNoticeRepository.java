@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 公告仓储端口（契约 06 卷 §6.5/§6.6）。20261117-chenweihua：对外公开公告经 query(status=published,scope=public) 裁剪。
+ * 公告仓储端口（契约 06 卷 §6.5/§6.6）。：对外公开公告经 query(status=published,scope=public) 裁剪。
  */
 public interface FeTenderNoticeRepository {
 

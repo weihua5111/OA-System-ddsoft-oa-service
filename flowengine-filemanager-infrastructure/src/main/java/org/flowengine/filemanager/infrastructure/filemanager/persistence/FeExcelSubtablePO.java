@@ -6,7 +6,6 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260603-Excel子表配置表
  * 对应j系统 hao_file_manager_excel_subtable
  */
 @Data

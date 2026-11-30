@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
  * - GET /system/checkIn/getCheckInOption - 获取考勤配置
  * - POST /system/checkIn/saveCheckInOption - 保存考勤配置
  *
- * @author FlowEngine对齐开发
  */
 @Slf4j
 @Validated

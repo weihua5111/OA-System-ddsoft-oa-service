@@ -20,7 +20,6 @@ import java.util.List;
  * - Transaction management
  * - No domain logic
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -124,7 +123,7 @@ public class ImTopLeftCornerApplicationServiceImpl implements ImTopLeftCornerApp
     /**
      * 按 id 取配置，不存在时直接拒绝。
      * <p>
-     * 20261017-chenweihua：原先 enable/disable 用 {@code findById().orElse(null)} 再判空，
+     * 原先 enable/disable 用 {@code findById().orElse(null)} 再判空，
      * 之后什么都不做就静默返回 200 —— 调用方分不清"成功了"和"这行根本不存在"。
      * 这里统一抛业务异常，让调用方拿到明确反馈。
      */
@@ -136,7 +135,7 @@ public class ImTopLeftCornerApplicationServiceImpl implements ImTopLeftCornerApp
     /**
      * 归属校验。
      * <p>
-     * 20261017-chenweihua：update/delete/enable/disable 原先只把 userId 当审计字段写进
+     * update/delete/enable/disable 原先只把 userId 当审计字段写进
      * update_by，从不与该行真正的 owner 比对，等于任意登录用户都能改/删/启停他人的左上角配置。
      * <p>
      * <b>为什么放在服务层而不是 Controller</b>：Controller 有 8 个入口，逐个贴校验迟早会漏

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 分类树类型（契约 01 卷 §1.5 partner_category_type）。
- * 20261115-chenweihua：采购品类 / 渠道类型双树，category.type 取值收敛到此枚举。
+ * 采购品类 / 渠道类型双树，category.type 取值收敛到此枚举。
  */
 @Getter
 public enum PartnerCategoryTypeEnum {

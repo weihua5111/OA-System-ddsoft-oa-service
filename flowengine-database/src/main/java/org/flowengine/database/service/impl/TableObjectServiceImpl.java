@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 20261013-chenweihua: 表对象（表结构）管理服务实现。
+ * 表对象（表结构）管理服务实现。
  *
  * <h2>本类的安全不变量（改动本类时必须逐条复核）</h2>
  * <ol>
@@ -42,7 +42,6 @@ import java.util.Set;
  * 在旧版本上语义不统一。逐条执行 + 显式回滚能让失败点精确到具体语句，
  * 用户能知道「到底是第几条没成功」，而不是收到一句笼统的「建表失败」。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -550,7 +549,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     // ==================== 私有工具 ====================
 
     /**
-     * 20261013-chenweihua: 构造类型子句（含长度/精度）。
+     * 构造类型子句（含长度/精度）。
      *
      * <p>{@code dataType} 先过 {@code validateDataType} 白名单，
      * 长度/精度只接受正整数并拼在括号里 —— 数字无法携带注入载荷，
@@ -608,7 +607,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     }
 
     /**
-     * 20261013-chenweihua: 查列的当前类型。
+     * 查列的当前类型。
      *
      * <p>用 {@code format_type(atttypid, atttypmod)} 而不是
      * {@code data_type + character_maximum_length} 手工拼 ——
@@ -675,7 +674,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     /** 表注释。DDL 里不能内联，必须单独 COMMENT；注释里的引号要转义 */
     private void commentTable(JdbcTemplate jdbc, String schema, String table, String comment) {
         jdbc.execute("COMMENT ON TABLE " + qualified(schema, table) + " IS "
-                // 20261014-chenweihua: 注释是自由文本，必须走字符串字面量转义。
+                // 注释是自由文本，必须走字符串字面量转义。
                 // 原实现用 validateDefaultValue（那是给「默认值字面量」用的白名单校验），
                 // 把中文/空格/括号的注释全判成非法；而且它要求字符串自带引号，
                 // 前端传纯文本必然失败 —— 表现为「建表 500，但表其实已经建好了」。
@@ -718,7 +717,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     }
 
     /**
-     * 20261013-chenweihua: 统一 DDL 执行入口（必写审计）。
+     * 统一 DDL 执行入口（必写审计）。
      *
      * <p>本类所有 DDL 都必须走这里，不允许有旁路。</p>
      */
@@ -729,7 +728,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
     }
 
     /**
-     * 20261013-chenweihua: 获取连接的 JdbcTemplate（与 SqlEditorServiceImpl 同源）。
+     * 获取连接的 JdbcTemplate（与 SqlEditorServiceImpl 同源）。
      */
     private JdbcTemplate jdbcTemplate(Long connectionId) {
         var connection = databaseConnService.getConnectionById(connectionId);
@@ -747,7 +746,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
                 connection.getConnectionTimeout() != null ? connection.getConnectionTimeout() : 30000,
                 connection.getQueryTimeout() != null ? connection.getQueryTimeout() : 30000
         );
-        // 20261123-chenweihua：表对象（DDL）直接作用于外部库，绕过 MyBatis 插件链，故走受演示模式守卫的实例
+        // 表对象（DDL）直接作用于外部库，绕过 MyBatis 插件链，故走受演示模式守卫的实例
         return org.flowengine.common.mybatis.demo.DemoModeJdbcTemplate.wrap(dataSource);
     }
 

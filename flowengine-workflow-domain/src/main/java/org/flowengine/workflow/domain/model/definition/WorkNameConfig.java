@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  * 不同的持久化实体：本模型承载「自动编号 + 工作名称表达式」的 upsert 配置，
  * 后者承载多条命名表达式记录，字段与语义均不相同。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

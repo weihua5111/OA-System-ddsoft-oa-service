@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * 短信模板仓储端口（BP-07）。
  *
- * <p>20261102-chenweihua：领域层只认端口（规范 R1/R2/R4）；
+ * <p>：领域层只认端口（规范 R1/R2/R4）；
  * 实现落在基础设施侧，用 MyBatis-Plus 的条件构造器查询，零 XML、零裸 SQL。
  */
 public interface FeCrmSmsTemplateRepository {

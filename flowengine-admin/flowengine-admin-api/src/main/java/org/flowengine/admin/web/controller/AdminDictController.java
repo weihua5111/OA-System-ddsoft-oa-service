@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * 字典数据接口（兼容前端 /admin/api/dict/* 路径）
  *
- * @author 陈伟华
  */
 @RestController
 @RequiredArgsConstructor

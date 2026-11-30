@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261003-chenweihua：G1 三步迁移的 SQL 生成规则测试。
+ * G1 三步迁移的 SQL 生成规则测试。
  * <p>
  * 意图：迁移脚本"先落盘再执行"，SQL 文本生成错库里就是错结构，所以钉死三条硬约定：
  * ①旧列下线只归档（RENAME 成 _arc_&lt;列&gt;_&lt;迁移id&gt;），正向脚本永不 DROP——数据可回滚；

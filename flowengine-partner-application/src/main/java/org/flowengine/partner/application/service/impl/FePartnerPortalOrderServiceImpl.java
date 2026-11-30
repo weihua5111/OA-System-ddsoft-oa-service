@@ -26,7 +26,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴订单应用服务（契约 05 卷 §5.6 专项族 portal）。
- * 20261116-chenweihua：只注入 Repository 端口（订单端口 + 价盘端口 + 主档端口）。
+ * 只注入 Repository 端口（订单端口 + 价盘端口 + 主档端口）。
  *
  * <p>创建守卫序逐字搬 demo createOrder：门户准入（合格伙伴，§5.13 门户闸一致适用）→
  * 目录内生效中产品（「请选择目录内生效中的产品」）→ 数量 &gt; 0（「下单数量必须大于 0」）；

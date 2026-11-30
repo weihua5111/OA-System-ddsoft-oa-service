@@ -18,7 +18,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 /**
  * 巡检 / 预防性维护计划仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同门户配置仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同门户配置仓储。
  */
 @RequiredArgsConstructor
 @Repository
@@ -112,7 +112,7 @@ public class FeRsvMaintPlanRepositoryImpl implements FeRsvMaintPlanRepository {
         LambdaQueryWrapper<FeRsvMaintPlanPO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FeRsvMaintPlanPO::getDelFlag, NOT_DELETED)
                 .eq(StringUtils.isNotBlank(status), FeRsvMaintPlanPO::getStatus, status)
-                // 20261007-chenweihua：关键字同时匹配 code 与 name——运营按编码找计划、
+                // 关键字同时匹配 code 与 name——运营按编码找计划、
                 // 按名称找计划都是常态；code 列已由迁移 V20261007_01 补齐。
                 .and(StringUtils.isNotBlank(keyword), w -> w
                         .like(FeRsvMaintPlanPO::getCode, keyword)

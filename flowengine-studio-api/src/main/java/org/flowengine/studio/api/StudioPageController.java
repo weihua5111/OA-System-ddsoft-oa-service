@@ -21,7 +21,6 @@ import java.util.Objects;
  * <p>
  * 编辑器的主要读写入口：页面列表、页面内容加载与保存、页面排序。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -54,29 +53,29 @@ public class StudioPageController {
     }
 
     /** 新建页面（返回字符串 ID）
-     * 20261008-chenweihua：新增页面改变项目结构，失效 preview-bundle 缓存。
+     * 新增页面改变项目结构，失效 preview-bundle 缓存。
      */
     @PostMapping
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioPage entity) {
         Long id = studioPageService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
     /**
      * 保存页面内容（含乐观锁与大小校验，编辑器调用最频繁的接口）
      * <p>
-     * 20260916-chenweihua: 返回保存后的新 revision 而不是空响应。
+     * 返回保存后的新 revision 而不是空响应。
      * 乐观锁每成功一次就把 revision 加 1，前端必须拿到新值才能继续下一次保存，
      * 否则第二次保存会带着已过期的版本号，直接报「已被其他会话修改」。
-     * 20261008-chenweihua：保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
+     * 保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
      * 前端保存 body 不含 projectId，故用 allEntries 全清（见 StudioCanvasController 说明）。
      */
     @PutMapping
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> edit(@RequestBody StudioPage entity) {
-        // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
+        // 保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
         log.debug("[StudioPage] PUT /studio/page 到达: pageId={}, revision={}",
                 entity.getId(), entity.getRevision());
         try {
@@ -93,12 +92,11 @@ public class StudioPageController {
      * 页面按 id 差分保存（方案 (b)）。
      * <p>
      * 请求体形如：{"id":"1859...","revision":12,"upserts":[{节点对象}...],"deletes":["rc_x"...],"view":{"x":0,"y":0,"zoom":1}}
-     * view 可选：视口有变时随补丁携带，不传则顶层 view 原样保留。20261006-chenweihua
+     * view 可选：视口有变时随补丁携带，不传则顶层 view 原样保留。
      * 只传新增/变更的完整节点与被删节点 id，服务端按 id 合入已有 content，走与整页 PUT 相同的乐观锁。
-     * 20261006-chenweihua
-     * 20261008-chenweihua：差分保存同样改变页面内容，保存后必须失效 preview-bundle 缓存。
+     * 差分保存同样改变页面内容，保存后必须失效 preview-bundle 缓存。
      *
-     * 20261009-chenweihua：这里把请求体里的 JsonNode（Jackson 3）转成 JSON 字符串再交给应用层。
+     * 这里把请求体里的 JsonNode（Jackson 3）转成 JSON 字符串再交给应用层。
      * 起因是跨 Jackson 大版本：请求体由 Spring 消息转换器（Boot 4 = tools.jackson）反序列化，
      * 而应用层/领域层的合并逻辑是 Jackson 2（com.fasterxml）。让两家的节点对象直接相交会抛
      * ClassCastException，所以在 HTTP 边界这里统一转成字符串——领域层从此只认字符串，
@@ -149,7 +147,7 @@ public class StudioPageController {
      *
      * 请求体形如：[{"id":"1859...","sortOrder":1},{"id":"1859...","sortOrder":2}]
      * ID 用字符串传入，服务端内部转 Long，避免前端精度丢失。
-     * 20261008-chenweihua：排序变化影响预览顺序，失效 preview-bundle 缓存。
+     * 排序变化影响预览顺序，失效 preview-bundle 缓存。
      */
     @PutMapping("/order")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
@@ -161,7 +159,7 @@ public class StudioPageController {
     /**
      * 批量软删进回收站
      * <p>
-     * 20261008-chenweihua：删除页面改变项目结构，失效 preview-bundle 缓存。
+     * 删除页面改变项目结构，失效 preview-bundle 缓存。
      */
     @DeleteMapping("/{ids}")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
@@ -175,7 +173,7 @@ public class StudioPageController {
         return R.ok();
     }
 
-    /** 回收站列表。20260922-chenweihua */
+    /** 回收站列表。 */
     @GetMapping("/trash/{projectId}")
     public R<List<StudioPage>> trash(@PathVariable String projectId) {
         Long longId = parseIdSafely(projectId);
@@ -187,8 +185,8 @@ public class StudioPageController {
     }
 
     /**
-     * 从回收站恢复。20260922-chenweihua
-     * 20261008-chenweihua：恢复页面改变项目结构，失效 preview-bundle 缓存。
+     * 从回收站恢复。
+     * 恢复页面改变项目结构，失效 preview-bundle 缓存。
      */
     @PutMapping("/restore/{ids}")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
@@ -202,8 +200,8 @@ public class StudioPageController {
     }
 
     /**
-     * 回收站彻底删除。20260922-chenweihua
-     * 20261008-chenweihua：彻底删除页面改变项目结构，失效 preview-bundle 缓存。
+     * 回收站彻底删除。
+     * 彻底删除页面改变项目结构，失效 preview-bundle 缓存。
      */
     @DeleteMapping("/purge/{ids}")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 受约资源（人/空间/物品/名额池）。
- * 20261007-chenweihua：对应 fe_rsv_resource。库存与展示两个维度分离——
+ * 对应 fe_rsv_resource。库存与展示两个维度分离——
  * 同一位工程师（person）既可以是某个服务的受约人（按 service_id 关联），也可以被多个服务复用。
  *
  * <p><b>resourceType 与 resourceKind 分工</b>：resourceType 是库存语义（person/asset/virtual），

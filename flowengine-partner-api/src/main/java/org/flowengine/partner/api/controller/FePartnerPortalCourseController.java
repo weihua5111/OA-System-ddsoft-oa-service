@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 门户课程目录接口（契约 05 卷 §5.6：/partner/portal/course，只读 catalog 仅 list 端点）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * 课程目录是附录 A.100.14 定义的资源（PvPortalTraining.vue 报名选课消费），提供只读 list；
  * §5.6 端点枚举仅列 inquiry/order/enrollment，course/list 为目录展示补充（§5.13）。
  * 权限段 partner:portal:list（门户域统一段，菜单迁移随收尾批补）。</p>

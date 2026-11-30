@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门店档案（契约 03 卷通用资源 store / 附录 A.47，真源 demo/business.ts Store）。
- * 20261116-chenweihua：owner 档独立归属。注意与专项 terminalStore（终端门店运营）是两个资源；
+ * owner 档独立归属。注意与专项 terminalStore（终端门店运营）是两个资源；
  * status 取值 open/closed/renovating（PartnerStoreOpenStatusEnum），与专项 active/closed/renovating 不同。
  */
 @Data

@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * SaToken异常处理器
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestControllerAdvice

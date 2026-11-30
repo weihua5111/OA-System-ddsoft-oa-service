@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 临时会签人VO - 用于Controller层返回
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class TempSignUserVO {

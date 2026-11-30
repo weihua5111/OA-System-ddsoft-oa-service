@@ -11,8 +11,6 @@ import org.springframework.stereotype.Component;
  *
  * <p>每天 03:00 对所有启用的订阅报表执行一次生成；异常不中断应用，仅记录告警日志。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class OaTaskReportDefJob {

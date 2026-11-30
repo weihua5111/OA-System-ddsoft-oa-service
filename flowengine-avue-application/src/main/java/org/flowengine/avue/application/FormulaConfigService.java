@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：G4 公式/汇总运行时配置装配服务
+ * G4 公式/汇总运行时配置装配服务
  * <p>
  * 意图：替数据服务层从 avue_config.option_json 里一次性解析出两类扩展配置——
  * 公式列（formula 扩展位）与汇总列（summary 扩展位），供 page/get 回显计算、

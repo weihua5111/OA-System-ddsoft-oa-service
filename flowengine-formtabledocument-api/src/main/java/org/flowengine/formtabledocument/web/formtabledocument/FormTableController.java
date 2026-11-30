@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260329-陈伟华-表格文档控制器
+ * 表格文档控制器
  * <p>
  * 遵循 DDD 架构约束束
  * - Controller 只负责接收 HTTP 请求、调用 AppService、返回结果
@@ -33,7 +33,7 @@ public class FormTableController {
     // ==================== 文档管理 ====================
 
     /**
-     * 20260329-陈伟华-查询所有文档列表
+     * 查询所有文档列表
      */
     @GetMapping("/document/list")
     public R<List<Map<String, Object>>> getDocumentList() {
@@ -47,7 +47,7 @@ public class FormTableController {
     }
 
     /**
-     * 20260329-陈伟华-获取文档详情
+     * 获取文档详情
      */
     @GetMapping("/document/detail/{docId}")
     public R<FormTableDocDetailVO> getDocumentDetail(@PathVariable Long docId) {
@@ -64,7 +64,7 @@ public class FormTableController {
     }
 
     /**
-     * 20260329-陈伟华-保存文档(创建或更新)
+     * 保存文档(创建或更新)
      */
     @PostMapping("/document/save")
     public R<Long> saveDocument(@RequestBody Map<String, Object> params) {
@@ -100,7 +100,7 @@ public class FormTableController {
     }
 
     /**
-     * 20260329-陈伟华-删除文档
+     * 删除文档
      */
     @PostMapping("/document/delete/{docId}")
     public R<Void> deleteDocument(@PathVariable Long docId) {
@@ -116,7 +116,7 @@ public class FormTableController {
     }
 
     /**
-     * 20260329-陈伟华-更新文档名称
+     * 更新文档名称
      */
     @PostMapping("/document/updateName")
     public R<Void> updateDocumentName(@RequestBody Map<String, Object> params) {
@@ -135,7 +135,7 @@ public class FormTableController {
     // ==================== 文档内容管理 ====================
 
     /**
-     * 20260329-陈伟华-获取文档内容
+     * 获取文档内容
      */
     @GetMapping("/content/{docId}")
     public R<Map<String, Object>> getDocumentContent(@PathVariable Long docId) {
@@ -155,7 +155,7 @@ public class FormTableController {
     }
 
     /**
-     * 20260329-陈伟华-保存文档内容
+     * 保存文档内容
      */
     @PostMapping("/content/save/{docId}")
     public R<Void> saveDocumentContent(
@@ -175,7 +175,7 @@ public class FormTableController {
     // ==================== 权限管理 ====================
 
     /**
-     * 20260329-陈伟华-获取我的文档权限列表
+     * 获取我的文档权限列表
      */
     @GetMapping("/permission/my")
     public R<List<Map<String, Object>>> getMyPermissions() {
@@ -190,7 +190,7 @@ public class FormTableController {
     }
 
     /**
-     * 20260329-陈伟华-校验编辑权限
+     * 校验编辑权限
      */
     @GetMapping("/permission/checkEdit/{docId}")
     public R<Boolean> checkEditPermission(@PathVariable Long docId) {
@@ -205,7 +205,7 @@ public class FormTableController {
     }
 
     /**
-     * 20260329-陈伟华-校验只读权限
+     * 校验只读权限
      */
     @GetMapping("/permission/checkRead/{docId}")
     public R<Boolean> checkReadPermission(@PathVariable Long docId) {

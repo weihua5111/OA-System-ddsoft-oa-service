@@ -6,8 +6,6 @@ import static org.flowengine.common.satoken.utils.LoginHelper.*;
  * Security Context - 提供当前线程的安全上下文信息
  * 桥接至 org.flowengine.common.satoken.utils.LoginHelper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class SecurityContext {
 
@@ -48,7 +46,7 @@ public class SecurityContext {
     /**
      * 获取当前登录用户的租户ID
      *
-     * <p><b>20261015-chenweihua 修复无限递归</b>：原实现写成 {@code return getTenantId();}，
+     * <p><b> 修复无限递归</b>：原实现写成 {@code return getTenantId();}，
      * 但本类自己就声明了 {@code getTenantId()}，类内成员优先于静态导入，
      * 于是这行代码调用的是自己 —— 一旦有人调用本方法即 {@code StackOverflowError}，
      * 且编译器不会报错、代码审查极易看漏（其余几个桥接方法没中招，

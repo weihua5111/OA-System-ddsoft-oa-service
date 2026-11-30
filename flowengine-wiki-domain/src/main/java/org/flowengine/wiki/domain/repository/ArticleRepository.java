@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * 文档仓储端口。
- * 20261127-chenweihua：列表查询用「只读条件对象」的方式会引入跨层 DTO，
+ * 列表查询用「只读条件对象」的方式会引入跨层 DTO，
  * 这里按 answer 域惯例用显式参数；排序口径只有 latest/hot 两种，由实现翻译成 SQL。
  */
 public interface ArticleRepository {

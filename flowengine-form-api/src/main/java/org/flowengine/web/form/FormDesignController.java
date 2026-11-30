@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-表单设计 Controller（兼容旧版 API）
+ * 表单设计 Controller（兼容旧版 API）
  * 迁移自 jeespring-formdesign/FormDesignController.java
  */
 @RestController
@@ -29,7 +29,7 @@ public class FormDesignController {
     // ==================== 表单基本信息操作 ====================
 
     /**
-     * 20260328-陈伟华-保存表单基本信息
+     * 保存表单基本信息
      * <p>
      * 加权限码：表单设计内容里可携带宏控件回调脚本，前端 macroCommon 会以 eval 执行它。
      * 因此"能写表单设计"实际上等价于"能在其他用户浏览器里执行 JS"，必须收口到授权角色，
@@ -50,7 +50,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-获取表单信息
+     * 获取表单信息
      */
     @GetMapping("/getFormInfo")
     public R<FormDesignVO> getFormInfo(@RequestParam Integer formId) {
@@ -68,7 +68,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-查询表单列表
+     * 查询表单列表
      */
     @GetMapping("/findFormList")
     public R<List<FormDesignVO>> findFormList(
@@ -86,7 +86,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-删除表单
+     * 删除表单
      */
     @SaCheckPermission("form:design:remove")
     @DeleteMapping("/formDelete")
@@ -107,8 +107,8 @@ public class FormDesignController {
     // ==================== 表单内容操作 ====================
 
     /**
-     * 20260328-陈伟华-保存表单内容
-     * 20260628-陈伟华-返回 {version}，便于前端确认实际保存的版本
+     * 保存表单内容
+     * 返回 {version}，便于前端确认实际保存的版本
      */
     // 与 formSave 同源：内容 JSON 含宏回调脚本，前端 eval 执行，必须鉴权
     @SaCheckPermission("form:design:edit")
@@ -129,7 +129,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-获取表单内容
+     * 获取表单内容
      */
     @GetMapping("/getFormContent")
     public R<String> getFormContent(
@@ -149,7 +149,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-获取表单内容（包含版本信息）
+     * 获取表单内容（包含版本信息）
      */
     @GetMapping("/getFormContentByFormId")
     public R<Map<String, Object>> getFormContentByFormId(@RequestParam Integer formId) {
@@ -171,7 +171,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-删除表单内容
+     * 删除表单内容
      */
     @SaCheckPermission("form:design:remove")
     @DeleteMapping("/formContentDelete")
@@ -194,7 +194,7 @@ public class FormDesignController {
     // ==================== 历史版本 ====================
 
     /**
-     * 20260328-陈伟华-获取表单版本列表
+     * 获取表单版本列表
      */
     @GetMapping("/getFormVersionList")
     public R<List<String>> getFormVersionList(@RequestParam Integer formId) {
@@ -208,7 +208,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-查看历史版本
+     * 查看历史版本
      */
     @GetMapping("/versionHistory")
     public R<Map<String, Object>> versionHistory(
@@ -225,7 +225,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-表单预览（包含动态数据）
+     * 表单预览（包含动态数据）
      */
     @GetMapping("/formContentView")
     public R<String> formContentView(
@@ -245,7 +245,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260706-陈伟华-获取表单字段列表（对齐前端 FormManagementPanel.vue 的调用）
+     * 获取表单字段列表（对齐前端 FormManagementPanel.vue 的调用）
      * <p>
      * 响应体：{@code R<List<FormFieldVO>>}，前端拿到的是 {@code { code, msg, data: [FormFieldVO] }}，
      * 经过 request 包装层解包后是 List<FormFieldVO>，FormManagementPanel 的 normalizeFormField()
@@ -266,7 +266,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-表单树形结构
+     * 表单树形结构
      */
     @GetMapping("/treeData")
     public R<List<Map<String, Object>>> treeData(
@@ -281,9 +281,9 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-表单分页列表
+     * 表单分页列表
      *
-     * 20261014-chenweihua：可见范围收敛在应用服务内完成——
+     * 可见范围收敛在应用服务内完成——
      * 管理员看全部，非管理员只看自己创建的（按 form_design.create_by 过滤）。
      */
     @PostMapping("/findFormPage")
@@ -298,7 +298,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20261014-chenweihua-当前登录用户是否为管理员
+     * 当前登录用户是否为管理员
      *
      * 用途：表单选择器（如项目配置页「绑定表单」）据此决定展示全部表单还是仅本人创建的表单，
      * 并给出对应提示文案。数据可见范围仍由后端强制控制，此接口仅用于前端展示层适配。
@@ -314,7 +314,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-趋势分析
+     * 趋势分析
      */
     @GetMapping("/formDataTrendAnalysis")
     public R<Map<String, Object>> formDataTrendAnalysis(
@@ -331,7 +331,7 @@ public class FormDesignController {
     }
 
     /**
-     * 20260328-陈伟华-获取宏控件值
+     * 获取宏控件值
      */
     @GetMapping("/getMacroValue")
     public R<String> getMacroValue(
@@ -349,9 +349,8 @@ public class FormDesignController {
     // ==================== 发布生命周期 ====================
 
     /**
-     * 20260405-发布表单
      * 包含：校验表单 JSON 完整性、版本控制、发布时间戳记录
-     * 
+     *
      * 状态流转：草稿(DRAFT) → 已发布(PUBLISHED) 或 已下线(DEPRECATED) → 已发布(PUBLISHED)
      */
     // 发布会把宏脚本推向所有填表用户，收口到授权角色
@@ -376,9 +375,8 @@ public class FormDesignController {
     }
 
     /**
-     * 20260405-下线表单
      * 将表单从已发布状态切换为已下线状态
-     * 
+     *
      * 状态流转：已发布(PUBLISHED) → 已下线(DEPRECATED)
      */
     @SaCheckPermission("form:design:edit")
@@ -402,7 +400,7 @@ public class FormDesignController {
     // ==================== 辅助方法 ====================
 
     /**
-     * 20260328-陈伟华-检查表单组件属性是否重复
+     * 检查表单组件属性是否重复
      */
     private boolean checkComponentProp(String formContent) {
         // 简化实现，假设无重复

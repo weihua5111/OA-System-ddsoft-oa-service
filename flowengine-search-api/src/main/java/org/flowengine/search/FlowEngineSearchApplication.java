@@ -10,7 +10,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 /**
  * FlowEngine Search 搜索模块启动类
  *
- * @author 陈伟华
  */
 @EnableAsync
 @EnableScheduling

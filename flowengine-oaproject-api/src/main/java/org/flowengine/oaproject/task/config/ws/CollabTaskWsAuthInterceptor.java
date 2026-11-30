@@ -19,8 +19,6 @@ import java.util.Map;
  * - 通过后把当前登录用户 ID 写入会话属性，handler 以该身份参与协作，
  *   不再信任客户端消息里自行声明的 userId/name，避免伪造身份混入。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class CollabTaskWsAuthInterceptor implements HandshakeInterceptor {

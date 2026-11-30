@@ -12,8 +12,6 @@ import java.util.Optional;
 /**
  * 会话读游标应用服务实现
  * 
- * @author ChenWeihua
- * @date 2026-09-12
  */
 @Slf4j
 @Service

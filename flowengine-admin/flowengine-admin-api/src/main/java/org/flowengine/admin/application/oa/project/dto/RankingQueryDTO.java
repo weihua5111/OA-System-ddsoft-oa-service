@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 排名查询DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class RankingQueryDTO implements Serializable {

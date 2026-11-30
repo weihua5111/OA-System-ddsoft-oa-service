@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261013-chenweihua: 业务主键生成器测试
+ * 业务主键生成器测试
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *

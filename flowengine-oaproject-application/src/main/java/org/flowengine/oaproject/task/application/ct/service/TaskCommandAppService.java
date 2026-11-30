@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 20261116-chenweihua：任务命令应用服务（ct 重构 T0-05）
+ * 任务命令应用服务（ct 重构 T0-05）
  *
  * <p>职责：创建/更新/删除/复制/转派/进度/阻塞。状态变更不在本服务——
  * 唯一入口是 TaskStateAppService（旁路封堵）。审计操作人一律服务端登录态。

@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 人事黑名单（入职查重依据）（表 hr_blacklist，V20261117_01）。
- * 20261117-chenweihua：attachments 是 JSON 整块 text 列；phone 是查重依据。
+ * attachments 是 JSON 整块 text 列；phone 是查重依据。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

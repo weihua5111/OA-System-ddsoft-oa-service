@@ -7,8 +7,6 @@ import java.time.LocalDate;
 /**
  * 报表创建DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record ReportCreateDTO(
     @NotBlank(message = "汇报内容不能为空")

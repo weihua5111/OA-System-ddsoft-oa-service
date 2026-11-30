@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门户联系信息（契约 06 卷 §6.8，表 fe_tender_contact，附录 PortalContact，单行配置）。
- * 20261117-chenweihua：hotline/email/address/hours/note；演示占位，生产由后台配置。对外剔除内部 id。
+ * hotline/email/address/hours/note；演示占位，生产由后台配置。对外剔除内部 id。
  */
 @Data
 @Accessors(chain = true)

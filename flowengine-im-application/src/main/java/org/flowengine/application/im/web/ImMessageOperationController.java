@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 消息撤回 / 已读 / ACK（legacy 路径 {@code /im/message}）。
- * 20260912：强制登录；ACK/已读/撤回均以当前登录用户为准，禁止 body 伪造 userId。
+ * 强制登录；ACK/已读/撤回均以当前登录用户为准，禁止 body 伪造 userId。
  */
 @RestController
 @RequestMapping("/im/message")
@@ -163,7 +163,7 @@ public class ImMessageOperationController {
     /**
      * 取当前登录用户 ID，取不到即视为未登录。
      *
-     * <p>20261016-陈伟华：原先抛 {@code IllegalStateException}，会被全局兜底 handler
+     * <p>：原先抛 {@code IllegalStateException}，会被全局兜底 handler
      * 映射成 <b>500</b>（{@code ApplicationGlobalExceptionHandler#handleRuntimeException}
      * 带 {@code @ResponseStatus(INTERNAL_SERVER_ERROR)}）。而「未登录」语义上必须是 <b>401</b>，
      * 前端据此才能立即停止请求 / 跳登录，500 只会触发无意义重试、刷 ERROR 日志。</p>
@@ -171,7 +171,6 @@ public class ImMessageOperationController {
      * <p>改用 Sa-Token 的 {@code NotLoginException}（本版本无单参构造，须带 loginType + type），
      * 由专门的 handler 映射成 401，与 {@code ImTransportController} 的同名私有方法保持一致。</p>
      *
-     * @author chenweihua @date 2026-10-16
      */
     private String requireLoginUserId() {
         String uid = securityUtil.getCurrentUserIdString();

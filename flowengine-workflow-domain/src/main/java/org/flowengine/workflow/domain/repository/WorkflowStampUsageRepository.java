@@ -16,15 +16,13 @@ import java.util.List;
  * 删除可见性（{@code del_flag = 0 OR del_flag IS NULL}）完全由 infrastructure 侧 Mapper 决定，
  * 端口不再重复表达。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface WorkflowStampUsageRepository {
 
     /**
      * 按流程实例ID查询盖章记录（创建时间倒序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code WorkflowStampUsageMapper.selectByInstId} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code WorkflowStampUsageMapper.selectByInstId} 自定义 SQL，
      * 过滤条件与排序逐字保留。
      *
      * @param instId 流程实例ID
@@ -35,7 +33,7 @@ public interface WorkflowStampUsageRepository {
     /**
      * 按流程实例ID + 步骤ID查询盖章记录（创建时间倒序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code WorkflowStampUsageMapper.selectByInstIdAndStepId} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code WorkflowStampUsageMapper.selectByInstIdAndStepId} 自定义 SQL，
      * 过滤条件与排序逐字保留。
      *
      * @param instId 流程实例ID
@@ -58,7 +56,7 @@ public interface WorkflowStampUsageRepository {
     /**
      * 按主键更新盖章记录（MyBatis-Plus updateById 语义：仅更新非 null 字段）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 WorkflowStampService.deleteUsage 里"新建只带 id + delFlag 的对象再 updateById"的写法。
+     * 2 第 6 批：等价替换原 WorkflowStampService.deleteUsage 里"新建只带 id + delFlag 的对象再 updateById"的写法。
      *
      * @param usage 盖章记录领域模型（id 必须非空）
      * @return 受影响行数

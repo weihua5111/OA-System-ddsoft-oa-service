@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 流程实例定时提交Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface InstTimingSubmitMapper extends BaseMapper<InstTimingSubmitPO> {

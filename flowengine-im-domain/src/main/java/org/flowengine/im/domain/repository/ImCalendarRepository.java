@@ -8,7 +8,6 @@ import java.util.Optional;
 /**
  * IM日历/日程仓储接口
  *
- * @author 陈伟华
  */
 public interface ImCalendarRepository {
 

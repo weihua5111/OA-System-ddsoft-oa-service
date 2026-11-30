@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 伙伴邀请仓储实现。
- * 20261115-chenweihua：显式 del_flag 条件（不加 @TableLogic）；无 deleteByIds ——
+ * 显式 del_flag 条件（不加 @TableLogic）；无 deleteByIds ——
  * DELETE 的契约语义是取消（置 cancelled），不是逻辑删。
  * 列表收敛 inviter_id = scopeInviterId：null 时不收敛（超管 all）。
  */

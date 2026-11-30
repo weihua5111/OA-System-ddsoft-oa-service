@@ -4,7 +4,6 @@ import org.flowengine.partner.domain.entity.FePartnerContact;
 import org.flowengine.partner.infrastructure.persistence.FePartnerContactPO;
 
 /**
- * 20261115-chenweihua
  * FePartnerContact 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 联系人无业务日期字段，审计时间戳两侧均 LocalDateTime 直传；isPrimary Boolean 直传。
  */

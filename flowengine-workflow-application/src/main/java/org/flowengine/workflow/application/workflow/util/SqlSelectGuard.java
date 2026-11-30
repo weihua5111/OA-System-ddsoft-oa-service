@@ -26,8 +26,6 @@ import java.util.regex.Pattern;
  * <p><b>它不能替代什么</b>：真正的根治是「不接受前端提交 SQL 文本，只接受数据集 ID」。
  * 本类是存量数据与设计期自由 SQL 的兜底，不能替代数据库侧的只读账号授权。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public final class SqlSelectGuard {
 

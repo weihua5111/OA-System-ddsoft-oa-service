@@ -7,7 +7,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 订阅（契约 Subscription）。channels/receivers 是字符串数组；
  * 订阅归属当前登录用户，不跨用户可见。
  */

@@ -11,8 +11,8 @@ import java.util.List;
 
 /**
  * 趋势分析 Mapper 接口
- * 
- * 20260417-陈伟华-表单分析模块：趋势分析 MyBatis Mapper
+ *
+ * 表单分析模块：趋势分析 MyBatis Mapper
  */
 @Mapper
 public interface TrendAnalysisMapper extends BaseMapper<TrendAnalysisPO> {

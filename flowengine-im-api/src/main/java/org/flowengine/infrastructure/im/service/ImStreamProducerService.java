@@ -34,8 +34,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * 【2026-08-07 修复】Stream Key 与消费者组名统一使用 ImRedisStreamConfig 常量，
  * 解决生产者/消费者 Key 不匹配导致消息无法消费的问题。
  *
- * @author 陈伟华
- * @since 2026-08-07
  */
 // 与 ImRedisStreamConfig 保持一致：仅当启用 Redis Stream 时才注册，避免 imStreamTemplate Bean 缺失导致启动失败
 // 【2026-08-07】当前 Redis 服务端版本 3.2.10 不支持 XREADGROUP/XADD 等 Stream 命令，必须保持 stream-enabled=false。

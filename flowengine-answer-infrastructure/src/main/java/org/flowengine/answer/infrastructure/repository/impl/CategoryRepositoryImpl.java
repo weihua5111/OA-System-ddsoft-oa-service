@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 分类仓储实现。
- * 20261126-chenweihua：删除保护（分类下有题禁删）由应用层调 QuestionRepository.countByCategory
+ * 删除保护（分类下有题禁删）由应用层调 QuestionRepository.countByCategory
  * 判定，本实现不做级联；update 只 set name/sort/status，防整行覆盖。
  */
 @Slf4j

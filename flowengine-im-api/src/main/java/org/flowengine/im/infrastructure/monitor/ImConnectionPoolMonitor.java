@@ -29,8 +29,6 @@ import java.util.concurrent.*;
  * IM Connection Pool Monitor
  * Monitors database connection pool, cache, and message queue statistics
  *
- * @author 陈伟华
- * @since 2026-05-10
  */
 @Component
 @Slf4j

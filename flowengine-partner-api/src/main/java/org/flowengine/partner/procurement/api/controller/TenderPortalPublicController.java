@@ -21,10 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 对外公开门户接口（契约 06 卷 §6.6 公开信息，无需登录）。
- * 20261117-chenweihua：服务端裁剪投影，不含预算/限价/他人报价/专家身份；list 顶层 rows。
+ * 服务端裁剪投影，不含预算/限价/他人报价/专家身份；list 顶层 rows。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Slf4j
 @RestController("tenderPortalPublicController")

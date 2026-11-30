@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerRebateSettleme
 
 /**
  * FePartnerRebateSettlement 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：policy/base 同名直映（A.38 文本政策名 + 基数）。
+ * policy/base 同名直映（A.38 文本政策名 + 基数）。
  */
 public final class FePartnerRebateSettlementConverter {
 

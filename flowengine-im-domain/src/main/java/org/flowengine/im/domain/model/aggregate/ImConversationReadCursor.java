@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * - 未读计算：根据游标计算未读消息数量
  * - 多设备同步：各设备共享同一个读游标
  *
- * @author ChenWeihua
- * @date 2026-09-12
  */
 public class ImConversationReadCursor implements Serializable {
 

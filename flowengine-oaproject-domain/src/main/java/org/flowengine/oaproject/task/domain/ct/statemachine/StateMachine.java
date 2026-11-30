@@ -3,7 +3,7 @@ package org.flowengine.oaproject.task.domain.ct.statemachine;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：状态机（ct 重构 T0-04）
+ * 状态机（ct 重构 T0-04）
  *
  * <p>唯一流转判定入口：转换必须显式存在于方案中（默认拒绝），再经守卫评估。
  * 应用层 TaskStateAppService 是唯一调用方；结项/验收/重开全部走此路径，

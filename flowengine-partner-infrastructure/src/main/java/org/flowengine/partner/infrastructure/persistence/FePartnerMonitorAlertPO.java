@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 持续监控告警持久化对象（fe_partner_monitor_alert，迁移 47）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * triggered_at/resolved_at 是 date 列（demo 日期粒度），用 LocalDate 落库。

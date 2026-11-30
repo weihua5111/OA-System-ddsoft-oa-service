@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 体外报备仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：列表 owner 收敛；受理守卫查询为公司全量（归因分桶不可按归属裁剪）。
+ * 列表 owner 收敛；受理守卫查询为公司全量（归因分桶不可按归属裁剪）。
  */
 @RequiredArgsConstructor
 @Repository

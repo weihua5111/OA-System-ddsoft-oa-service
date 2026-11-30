@@ -5,8 +5,6 @@ import lombok.Data;
 /**
  * 附件权限 VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class AttachmentPermissionVO {

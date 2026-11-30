@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 /**
  * 审批历史步骤DTO
  *
- * @author ChenWeihua
  */
 @Data
 @NoArgsConstructor

@@ -19,8 +19,6 @@ import java.util.stream.Collectors;
 /**
  * Flow button config application service
  *
- * @author ChenWeihua
- * @since JDK 25
  * @update 2026-09-05 重构为使用FlowButtonConfigRepository替代FlowButtonConfigMapper
  */
 @Service

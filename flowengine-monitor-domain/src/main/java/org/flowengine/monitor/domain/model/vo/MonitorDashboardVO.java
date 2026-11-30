@@ -10,7 +10,6 @@ import java.util.Map;
 /**
  * 监控仪表盘视图对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "监控仪表盘视图对象")

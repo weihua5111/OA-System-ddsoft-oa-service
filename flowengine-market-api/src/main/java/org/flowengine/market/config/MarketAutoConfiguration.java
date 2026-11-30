@@ -13,8 +13,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
  *   <li>默认禁用 (matchIfMissing=false)，需设置 flowengine.market.enabled=true 启用</li>
  * </ul>
  *
- * @author 陈伟华
- * @date 2026-04-03
  */
 @AutoConfiguration
 @EnableConfigurationProperties(MarketProperties.class)

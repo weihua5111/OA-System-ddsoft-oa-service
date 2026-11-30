@@ -3,7 +3,7 @@ package org.flowengine.oaproject.task.domain.ct.event;
 import org.flowengine.domain.event.DomainEvent;
 
 /**
- * 20261116-chenweihua：任务状态变更领域事件（ct 重构 T0-03）
+ * 任务状态变更领域事件（ct 重构 T0-03）
  * 副作用（活动日志/通知/自动化/度量）由应用层监听处理，状态机是唯一触发源。
  */
 public class TaskStatusChangedEvent extends DomainEvent {

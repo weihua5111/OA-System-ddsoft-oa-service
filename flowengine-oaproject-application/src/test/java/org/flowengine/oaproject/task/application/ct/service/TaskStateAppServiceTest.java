@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261116-chenweihua：状态唯一写入口单测（ct 重构 T0-04，Mockito 不连真实库）
+ * 状态唯一写入口单测（ct 重构 T0-04，Mockito 不连真实库）
  * 重点：旁路封堵、守卫装配、乐观锁冲突转业务异常、事件与留痕。
  */
 @Tag("dev")

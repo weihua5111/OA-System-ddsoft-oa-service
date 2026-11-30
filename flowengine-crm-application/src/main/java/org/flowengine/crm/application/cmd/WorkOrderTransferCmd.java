@@ -6,7 +6,7 @@ import java.io.Serializable;
 
 /**
  * 工单转办入参（契约 §4.5 POST /crm/work-order/{id}/transfer）。
- * 20261026-chenweihua：handlerName 冗余随转办一起落库 ——
+ * handlerName 冗余随转办一起落库 ——
  * 工单列表要显示「谁在处理」，每次回查用户表就是 N+1。
  */
 @Data

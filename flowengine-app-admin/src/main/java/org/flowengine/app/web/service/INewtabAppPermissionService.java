@@ -6,16 +6,14 @@ import java.util.List;
 
 /**
  * 应用权限Service接口
- * 20260515-陈伟华-应用权限管理业务逻辑层
+ * 应用权限管理业务逻辑层
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 public interface INewtabAppPermissionService {
 
     /**
      * 保存应用权限
-     * 20260515-陈伟华-保存应用的用户、部门、角色权限
+     * 保存应用的用户、部门、角色权限
      *
      * @param appId 应用ID
      * @param userIds 用户ID列表
@@ -27,7 +25,7 @@ public interface INewtabAppPermissionService {
 
     /**
      * 删除应用权限
-     * 20260515-陈伟华-删除应用的所有权限配置
+     * 删除应用的所有权限配置
      *
      * @param appId 应用ID
      * @return 是否成功
@@ -36,7 +34,7 @@ public interface INewtabAppPermissionService {
 
     /**
      * 查询应用权限
-     * 20260515-陈伟华-查询应用配置的权限列表
+     * 查询应用配置的权限列表
      *
      * @param appId 应用ID
      * @return 权限配置
@@ -45,7 +43,7 @@ public interface INewtabAppPermissionService {
 
     /**
      * 检查用户是否有应用权限
-     * 20260515-陈伟华-判断当前用户是否有权限访问该应用
+     * 判断当前用户是否有权限访问该应用
      *
      * @param appId 应用ID
      * @return 是否有权限
@@ -54,7 +52,7 @@ public interface INewtabAppPermissionService {
 
     /**
      * 过滤用户有权限的应用列表
-     * 20260515-陈伟华-根据用户权限过滤应用列表
+     * 根据用户权限过滤应用列表
      *
      * @param apps 应用列表
      * @return 过滤后的应用列表
@@ -63,7 +61,7 @@ public interface INewtabAppPermissionService {
 
     /**
      * 权限配置记录
-     * 20260515-陈伟华-应用权限配置数据结构
+     * 应用权限配置数据结构
      */
     record PermissionConfig(
             List<Long> userIds,

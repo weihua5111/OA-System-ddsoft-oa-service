@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 职级新增/修改入参（前端 HrJobLevel，core.ts）。
- * 20261117-chenweihua：code/name 必填；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）（乐观锁）；
+ * code/name 必填；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）（乐观锁）；
  * 审计列/逻辑删除位/租户列不接受客户端入参。
  */
 @Data

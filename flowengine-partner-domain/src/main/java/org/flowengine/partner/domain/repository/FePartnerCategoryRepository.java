@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 伙伴分类仓储端口（契约 00 卷分层纪律：领域层只认端口，不认 Mapper）。
- * 20261115-chenweihua：company 档，无归属收敛方法。
+ * company 档，无归属收敛方法。
  */
 public interface FePartnerCategoryRepository {
 

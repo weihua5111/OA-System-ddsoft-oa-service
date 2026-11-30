@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * 营销活动接口。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
  */
 @Slf4j
 @RestController("crmCampaignController")
@@ -100,7 +100,7 @@ public class CampaignController {
     /**
      * 活动总结（实际成本 / 实际收入 / 总结描述）。
      *
-     * <p>20261030-chenweihua：走独立端点而不是复用 /update ——
+     * <p>：走独立端点而不是复用 /update ——
      * 编辑与总结的权限与校验口径不同（只有负责人能总结），
      * 混在一个端点里，前端只要隐藏按钮就等于没有约束。
      */

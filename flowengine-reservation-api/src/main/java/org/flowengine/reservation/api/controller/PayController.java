@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 支付与退费接口。
- * 20261007-chenweihua：手册 §1.4 冻结 {@code /reservation/pay/**}，
+ * 手册 §1.4 冻结 {@code /reservation/pay/**}，
  * 权限码 {@code reservation:pay:confirm} / {@code reservation:pay:refund}。
  *
  * <p>本期只做线下收款确认与退费触发，不接三方支付网关——线上支付涉及回调验签、

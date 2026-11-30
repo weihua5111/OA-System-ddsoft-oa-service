@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 工单快照应用服务实现（契约 05 卷 §5.1 桥接 ticket / 附录 A.29，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；partner 为伙伴名称文本（非 id 引用）。
+ * 只注入 Repository 端口；partner 为伙伴名称文本（非 id 引用）。
  * 必填口径按 DDL NN 列（partner/type/title）；priority 缺省 medium、status 缺省 open、assignee 缺省空串；
  * 修改部分更新 + version 乐观锁。
  */

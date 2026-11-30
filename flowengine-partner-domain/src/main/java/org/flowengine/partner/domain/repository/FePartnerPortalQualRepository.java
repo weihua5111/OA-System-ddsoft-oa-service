@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 门户资质仓储端口（契约 05 卷 §5.6 专项族 portal）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 门户身份裁剪：selectPage 按 partnerId 过滤（非空时）；selectByPartner 供同名审核中重复判定。
  */
 public interface FePartnerPortalQualRepository {

@@ -29,12 +29,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T3 参保登记服务单测。
+ * T3 参保登记服务单测。
  * 钉住：应用层幂等（同员工在缴查重，用户级——异方案在缴也拒，前端 resolveEnroll 口径；停缴后可重新登记）；
  * 基数 socialBaseClamp 钳制落库（TC-PAY-03 U8/U9）；新登记 endMonth 恒 ''（在缴）原样存取不转 null；
  * 停缴月不得早于起缴月；月份有效年月门；基数调整重钳制；listActiveByUserId 在缴过滤。
- * 20261117-chenweihua 修复轮 R1：停缴→在缴恢复查重（另有在缴拒/无其他在缴放行/本就在缴幂等不查重）。
- * 20261117-chenweihua B2-T6（复审 Nit-1）：排除自身子句变异保护——并发已恢复自身在缴场景放行。
+ * 修复轮 R1：停缴→在缴恢复查重（另有在缴拒/无其他在缴放行/本就在缴幂等不查重）。
+ * B2-T6（复审 Nit-1）：排除自身子句变异保护——并发已恢复自身在缴场景放行。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -165,7 +165,7 @@ class HrSocialEnrollmentApplicationServiceImplTest {
 
     @Test
     void 恢复在缴_无其他在缴_endMonth空串原样落库不转null() {
-        // 20261117-chenweihua 修复轮 R1：原「停缴_endMonth空串」用例按新口径修正——
+        // 修复轮 R1：原「停缴_endMonth空串」用例按新口径修正——
         // 已停缴记录置 '' 即恢复在缴，须过用户级在缴查重（排除自身）；无其他在缴则放行原样落库
         when(socialEnrollmentRepository.selectById(ENROLLMENT)).thenReturn(enrollment(ENROLLMENT, SCHEME, "2026-02"));
         when(socialEnrollmentRepository.selectByUserId(USER)).thenReturn(
@@ -185,7 +185,7 @@ class HrSocialEnrollmentApplicationServiceImplTest {
 
     @Test
     void 恢复在缴_另有在缴_拒绝防双扣() {
-        // 20261117-chenweihua 修复轮 R1（Important-1）：已停缴记录恢复在缴时另有在缴（异方案也算）
+        // 修复轮 R1（Important-1）：已停缴记录恢复在缴时另有在缴（异方案也算）
         // 必须拒绝且不落库，否则双在缴击穿唯一→T5 社保双扣
         when(socialEnrollmentRepository.selectById(ENROLLMENT)).thenReturn(enrollment(ENROLLMENT, SCHEME, "2026-02"));
         when(socialEnrollmentRepository.selectByUserId(USER)).thenReturn(List.of(enrollment(400L, 92L, "")));
@@ -201,7 +201,7 @@ class HrSocialEnrollmentApplicationServiceImplTest {
 
     @Test
     void 恢复在缴_并发已恢复自身在缴_排除自身子句放行() {
-        // 20261117-chenweihua B2-T6（复审 Nit-1 变异保护）：selectById 返停缴态、selectByUserId 返自身
+        // B2-T6（复审 Nit-1 变异保护）：selectById 返停缴态、selectByUserId 返自身
         // endMonth=''（模拟并发窗口内本记录已被恢复在缴）——在缴名单唯一命中是自身，须排除放行；
         // 删掉 anyMatch 的 !exist.getId().equals(e.getId()) 子句会把自身误判他人→本用例必红
         when(socialEnrollmentRepository.selectById(ENROLLMENT)).thenReturn(enrollment(ENROLLMENT, SCHEME, "2026-02"));
@@ -221,7 +221,7 @@ class HrSocialEnrollmentApplicationServiceImplTest {
 
     @Test
     void 在缴记录_endMonth空串_幂等落库不查重() {
-        // 20261117-chenweihua 修复轮 R1：本就在缴（''）置 '' 为幂等 no-op，不触发恢复查重
+        // 修复轮 R1：本就在缴（''）置 '' 为幂等 no-op，不触发恢复查重
         when(socialEnrollmentRepository.selectById(ENROLLMENT)).thenReturn(enrollment(ENROLLMENT, SCHEME, ""));
         when(socialEnrollmentRepository.updateById(any())).thenReturn(1);
         HrSocialEnrollmentCmd cmd = new HrSocialEnrollmentCmd();

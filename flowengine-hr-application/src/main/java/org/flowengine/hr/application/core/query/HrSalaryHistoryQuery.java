@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 薪资沿革列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：userId/sourceDoc 精确。
+ * userId/sourceDoc 精确。
  */
 @Data
 @Accessors(chain = true)

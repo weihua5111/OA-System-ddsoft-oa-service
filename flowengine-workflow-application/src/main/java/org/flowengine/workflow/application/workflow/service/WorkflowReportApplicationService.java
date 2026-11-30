@@ -31,7 +31,7 @@ import java.util.function.Supplier;
 /**
  * 审批业务报表应用服务。
  *
- * <p>20261117-chenweihua：为「工作流 → 业务报表」页提供聚合数据。
+ * <p>：为「工作流 → 业务报表」页提供聚合数据。
  * 与旧 {@code WorkflowStatisticsController} / {@code flowengine-bi} 的统计接口完全独立，
  * 不改动它们的行为。</p>
  *

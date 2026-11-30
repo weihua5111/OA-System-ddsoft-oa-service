@@ -7,8 +7,6 @@ import org.flowengine.community.infrastructure.info.persistence.InfoArticleReply
 /**
  * 信息回复点赞 Mapper
  *
- * @author flowengine
- * @since JDK 25
  */
 @Mapper
 public interface InfoArticleReplyLikeMapper extends BaseMapper<InfoArticleReplyLikePO> {

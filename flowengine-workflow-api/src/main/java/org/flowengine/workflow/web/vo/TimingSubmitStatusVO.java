@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 定时提交状态VO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "定时提交状态")
 public record TimingSubmitStatusVO(

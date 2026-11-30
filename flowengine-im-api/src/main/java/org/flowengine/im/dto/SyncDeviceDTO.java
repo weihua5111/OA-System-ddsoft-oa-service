@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 /**
  * Synchronization device DTO
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 public record SyncDeviceDTO(
     Long id,

@@ -7,7 +7,7 @@ import org.flowengine.answer.infrastructure.persistence.QaCollectPO;
 
 /**
  * 收藏 Mapper。
- * 20261126-chenweihua：条件查询全走 LambdaQueryWrapper，无 XML；
+ * 条件查询全走 LambdaQueryWrapper，无 XML；
  * insertIgnore 走 ON CONFLICT DO NOTHING 做并发幂等收藏。
  */
 @Mapper

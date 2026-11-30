@@ -11,7 +11,6 @@ import java.util.Map;
 /**
  * SQL执行结果VO
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)
@@ -75,12 +74,12 @@ public class SqlResultVo implements Serializable {
      */
     private String errorMessage;
 
-    // ==================== 20261013-chenweihua: 分页与截断（前端联调冻结契约） ====================
+    // ==================== : 分页与截断（前端联调冻结契约） ====================
 
     /**
      * 总行数
      *
-     * <p>20261013-chenweihua: 语义已按「诚实优先」修正 ——</p>
+     * <p>: 语义已按「诚实优先」修正 ——</p>
      * <ul>
      *   <li><b>正常读完</b>（{@code truncated=false}）：本字段是<b>精确总数</b>，可用于分页器总页数计算</li>
      *   <li><b>触及 50000 硬上限</b>（{@code truncated=true}）：本字段为 <b>-1（未知）</b>，
@@ -94,7 +93,7 @@ public class SqlResultVo implements Serializable {
     /**
      * 结果是否被截断
      *
-     * <p>20261013-chenweihua: 触及 MAX_RESULT_ROWS(50000) 硬上限时为 true。
+     * <p>: 触及 MAX_RESULT_ROWS(50000) 硬上限时为 true。
      * <b>前端必须据此提示用户</b>，否则用户会以为看到的就是全部数据 ——
      * 在运维场景下这是危险的误解。</p>
      */
@@ -103,7 +102,7 @@ public class SqlResultVo implements Serializable {
     /**
      * 被截断掉的行数
      *
-     * <p>20261013-chenweihua: {@code -1} 表示确切行数未知（驱动只告诉我们「还有更多」）。
+     * <p>: {@code -1} 表示确切行数未知（驱动只告诉我们「还有更多」）。
      * 前端遇 -1 应显示「结果过多，仅展示前 N 条」而非具体数字。</p>
      */
     private Integer truncatedRows = 0;
@@ -203,7 +202,7 @@ public class SqlResultVo implements Serializable {
     }
 
     /**
-     * 20261013-chenweihua: 创建带分页/截断信息的成功查询结果
+     * 创建带分页/截断信息的成功查询结果
      *
      * <p>本工厂方法与旧 {@link #successQuery} 的区别：多带 {@code total} /
      * {@code truncated} / {@code truncatedRows}，供前端正确展示分页与截断提示。</p>

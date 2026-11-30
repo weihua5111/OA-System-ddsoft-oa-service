@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接商机报备状态（契约 05 卷 §5.1 / 附录 A.44，business.ts DealReg）。
- * 20261116-chenweihua：protected / expired / conflict / won。
+ * protected / expired / conflict / won。
  */
 @Getter
 public enum PartnerDealRegStatusEnum {

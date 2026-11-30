@@ -15,7 +15,6 @@ import org.flowengine.common.core.utils.reflect.ReflectUtils;
  * 适配 MyBatis-Plus 3.5.17：{@code postTableInfo} 返回类型由 {@code void} 改为 {@code TableInfo}，
  * 必须返回原 TableInfo 实例（链路式处理）。
  *
- * @author 陈伟华
  */
 public class PlusPostInitTableInfoHandler implements PostInitTableInfoHandler {
 

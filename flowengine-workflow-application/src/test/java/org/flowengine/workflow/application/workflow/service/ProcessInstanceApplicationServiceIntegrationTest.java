@@ -130,7 +130,7 @@ class ProcessInstanceApplicationServiceIntegrationTest {
     }
 
     /**
-     * 20261016-chenweihua：行为随产品第 5 条「取不到就报错」调整。
+     * 行为随产品第 5 条「取不到就报错」调整。
      *
      * <p>原断言是「空参数返回一个带默认按钮的 VO」——那正是本次要删掉的静默回退：
      * 缺实例 ID 时返回一套看起来正常、实则与任何配置无关的数据。

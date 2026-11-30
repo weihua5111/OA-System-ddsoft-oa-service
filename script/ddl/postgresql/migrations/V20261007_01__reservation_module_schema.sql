@@ -1,5 +1,5 @@
 -- ============================================================================
--- V20261007_01 预约模块 schema 正式收编进 flyway（20261007-chenweihua）
+-- V20261007_01 预约模块 schema 正式收编进 flyway（
 -- 背景：预约 52 表此前以 db/migration/*.sql 手工脚本形式存在，未走 flyway，
 --       环境重建只能靠人肉执行。本迁移把已验证过的四个 DDL 脚本按依赖顺序合并：
 --       1) reservation_schema（基础 52 表）  2) reservation_runtime_schema（运行域表/索引）
@@ -10,9 +10,9 @@
 -- ============================================================================
 
 -- ============================================================================
--- 20261007-chenweihua：综合预约服务系统 · 全量建表脚本（52 张）
+-- 综合预约服务系统 · 全量建表脚本（52 张）
 --
--- 依据文档：docs/20261007-综合预约服务系统功能方案.md §8 数据库设计
+-- 依据文档：docs/ §8 数据库设计
 -- 目标库  ：PostgreSQL 18.6 @ localhost:5432 / db=postgres
 -- 域划分  ：配置域 27 张（8.1）+ 运行域 23 张（8.2）+ BI 域 2 张（8.3）
 --
@@ -266,7 +266,7 @@ CREATE TABLE IF NOT EXISTS fe_rsv_slot (
     session_name  varchar(64),
     capacity      int         NOT NULL DEFAULT 0,
     booked_count  int         NOT NULL DEFAULT 0,
--- 20261007-chenweihua：remain 是 capacity/booked_count 的派生值，按手册 P2-16「remain 在 Java 侧算、
+-- remain 是 capacity/booked_count 的派生值，按手册 P2-16「remain 在 Java 侧算、
 -- 不落库」删除该列。落库会产生两个真相来源：扣减只改 booked_count 不改 remain 时，
 -- 两者必然漂移，且漂移后无法判断哪个是真值。查询时在 Java 侧算 capacity - booked_count - locked_count。
     locked_count  int         NOT NULL DEFAULT 0,
@@ -753,7 +753,7 @@ CREATE INDEX IF NOT EXISTS idx_rsv_pay_channel ON fe_rsv_pay_channel (channel, e
 -- ============ 以下为运行域 schema（fe_rsv_order 等） ============
 
 -- ============================================================================
--- 20261007-chenweihua：综合预约服务系统 · 运行域（23 张）与 BI 域（2 张）
+-- 综合预约服务系统 · 运行域（23 张）与 BI 域（2 张）
 --
 -- 配套文件：20261007_reservation_schema.sql（配置域 27 张）
 -- 拆两个文件的原因：单文件过长时部分工具链的 heredoc 写入会被中文引号截断，
@@ -1419,7 +1419,7 @@ ALTER TABLE fe_rsv_order ALTER COLUMN apply_data TYPE text USING apply_data::tex
 -- ============ 以下为 P3 运行时补丁（trace 时间列） ============
 
 -- ============================================================================
--- 20261007-chenweihua：P3 运行域补充脚本
+-- P3 运行域补充脚本
 --
 -- 背景：P0 的 20261007_reservation_runtime_schema.sql 里 fe_rsv_order_trace 只设计了
 --       「谁、做了什么、从什么状态到什么状态」，漏了「什么时候」。
@@ -1433,7 +1433,7 @@ ALTER TABLE fe_rsv_order ALTER COLUMN apply_data TYPE text USING apply_data::tex
 ALTER TABLE fe_rsv_order_trace ADD COLUMN IF NOT EXISTS create_time timestamp;
 COMMENT ON COLUMN fe_rsv_order_trace.create_time IS '轨迹发生时间，P3 补充：原设计遗漏，审计与时间轴必需';
 
--- ============ 维保计划 code 列（20261007-chenweihua 补齐 P3 原始设计） ============
+-- ============ 维保计划 code 列（ 补齐 P3 原始设计） ============
 -- 计划编码：供运营念/抄/检索（uk 部分索引兼底，历史行 NULL 不参与唯一判定）
 ALTER TABLE fe_rsv_maint_plan ADD COLUMN IF NOT EXISTS code varchar(64);
 COMMENT ON COLUMN fe_rsv_maint_plan.code IS '计划编码，可人工编码，唯一性由 uk_rsv_maint_plan_code 兼底（NULL 不参与）';

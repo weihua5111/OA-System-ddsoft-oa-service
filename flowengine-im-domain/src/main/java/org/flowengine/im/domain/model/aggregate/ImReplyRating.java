@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * Domain entity representing a user's rating (LIKE/DISLIKE) on a target.
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 public class ImReplyRating implements Serializable {
 

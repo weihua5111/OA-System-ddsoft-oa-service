@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 20261115-chenweihua
  * 专业能力读应用服务（B2：粒度/语义/口径/关系/血缘/因子/根因）。
  * 只注入 Repository 端口；序列/单位/构成复用 B1 的 IndicatorQueryService，
  * 保证同一份数据只有一条装配路径（避免两处口径漂移）。

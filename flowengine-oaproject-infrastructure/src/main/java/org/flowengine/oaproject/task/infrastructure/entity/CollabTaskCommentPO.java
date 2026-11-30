@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * <p>type：1普通评论 2总结评论 3完成评论；scope：inner 内部可见 / outer 外部可见；
  * atUsers 存 @提及用户ID的 JSON 数组字符串；likeCount 点赞数。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_comment")

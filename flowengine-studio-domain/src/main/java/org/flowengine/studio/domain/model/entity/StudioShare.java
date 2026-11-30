@@ -7,7 +7,6 @@ import lombok.Data;
 
 /**
  * 项目分享令牌。明文便于再次出示链接，校验走哈希。
- * 20260920-chenweihua
  */
 @Data
 @TableName("studio_share")

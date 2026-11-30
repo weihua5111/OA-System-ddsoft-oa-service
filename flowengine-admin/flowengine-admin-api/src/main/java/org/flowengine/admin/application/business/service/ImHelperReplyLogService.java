@@ -6,7 +6,6 @@ import org.flowengine.admin.domain.model.business.entity.ImHelperReplyLog;
 /**
  * IM 提示词日志服务（只读，写入由 IM 触发）
  *
- * @author 陈伟华
  */
 public interface ImHelperReplyLogService {
 

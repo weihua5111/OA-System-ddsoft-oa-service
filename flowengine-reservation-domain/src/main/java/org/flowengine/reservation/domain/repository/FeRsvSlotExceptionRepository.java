@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 时段例外仓储。
- * 20261007-chenweihua：领域层只认这个端口，不认 Mapper。
+ * 领域层只认这个端口，不认 Mapper。
  */
 public interface FeRsvSlotExceptionRepository {
 

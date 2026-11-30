@@ -6,7 +6,6 @@ import java.util.List;
 /**
  * 通知信息 DTO
  *
- * @author 陈伟华 Team
  */
 @Data
 public class NoticeInfoDTO {

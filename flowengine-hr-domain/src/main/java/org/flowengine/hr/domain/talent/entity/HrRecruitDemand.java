@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 招聘需求（表 hr_recruit_demand，V20261117_11）。
- * 20261117-chenweihua：部门×岗位×人数；超编需 overReason 特批说明（与 hr_headcount 编制比对由应用层判）；
+ * 部门×岗位×人数；超编需 overReason 特批说明（与 hr_headcount 编制比对由应用层判）；
  * 状态机 draft/pending/recruiting/closed；审批预留对接 Flowable；
  * 契约 createBy/createTime 落公共列（实体公共列照 B1/B2 加 @JsonIgnore，出参由应用层组装）。
  *

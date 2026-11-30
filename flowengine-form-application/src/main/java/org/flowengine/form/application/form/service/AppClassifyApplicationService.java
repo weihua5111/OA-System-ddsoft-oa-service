@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
  * 应用分类应用服务
  * 封装应用分类相关的业务用例
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service("formAppClassifyService")

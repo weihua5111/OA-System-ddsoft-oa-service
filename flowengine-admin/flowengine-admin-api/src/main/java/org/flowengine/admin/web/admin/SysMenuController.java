@@ -73,7 +73,7 @@ public class SysMenuController {
         return R.ok(menus);
     }
 
-    // 20261018-chenweihua-安全整改：本端点按调用方给定的 userId 返回其按钮级权限码，
+    // 本端点按调用方给定的 userId 返回其按钮级权限码，
     // 此前无权限注解，任意登录用户遍历 userId 即可拿到全租户的授权模型字典，
     // 为定向提权提供精确侦察素材，属 H-4 的主要暴露面。
     @GetMapping("/user/{userId}/perms")
@@ -140,7 +140,7 @@ public class SysMenuController {
         return R.ok(isUnique);
     }
 
-    // 20261018-chenweihua-安全整改：原先取不到登录态时兜底返回 1L / "admin"，
+    // 原先取不到登录态时兜底返回 1L / "admin"，
     // 即把「读不到」伪装成「你是超管」。此处改为 fail-closed，读不到就明确失败。
     @GetMapping("/current/userId")
     @Operation(summary = "获取当前登录用户ID")

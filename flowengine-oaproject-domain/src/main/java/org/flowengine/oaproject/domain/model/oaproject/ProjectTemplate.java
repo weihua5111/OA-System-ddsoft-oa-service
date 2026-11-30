@@ -10,8 +10,6 @@ import org.flowengine.domain.event.DomainEvent;
 /**
  * 项目模板聚合根
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 返利结算新增/修改入参（契约 04 卷通用资源 rebateSettlement / 附录 A.38，owner 档）。
- * 20261116-chenweihua：policy 是政策名称文本（非 id 引用）；base 为结算基数（万元）；
+ * policy 是政策名称文本（非 id 引用）；base 为结算基数（万元）；
  * status 仅 calc/confirmed/paid，缺省 calc。
  */
 @Data

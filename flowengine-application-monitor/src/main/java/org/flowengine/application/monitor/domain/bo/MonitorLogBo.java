@@ -10,7 +10,6 @@ import java.util.Date;
 /**
  * 监控日志查询对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "监控日志查询对象")

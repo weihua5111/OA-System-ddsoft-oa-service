@@ -18,7 +18,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvPortalPO;
 
 /**
  * 门户配置仓储实现。
- * 20261007-chenweihua：与 avue 模块同一套约定——显式 del_flag 条件、显式逻辑删除，
+ * 与 avue 模块同一套约定——显式 del_flag 条件、显式逻辑删除，
  * 不依赖 @TableLogic 自动拦截（本项目手工创建 SqlSessionFactory，全局逻辑删除配置未必生效）。
  *
  * <p>类放在 domain.repository.impl 包而非 infrastructure 包下，与 avue 保持一致：
@@ -38,7 +38,7 @@ public class FeRsvPortalRepositoryImpl implements FeRsvPortalRepository {
         if (StringUtils.isBlank(portalKey)) {
             return null;
         }
-        // 20261009-chenweihua：原先走 XML + 手写 resultMap。改为条件构造器后，
+        // 原先走 XML + 手写 resultMap。改为条件构造器后，
         // jsonb 列的读取由 PO 上的 JsonbTypeHandler（rs.getString）承担，
         // 不再需要「PGobject 自动映射不可靠」那套顾虑；投影仍只取这 5 列（规范 §5.7 零 XML）。
         LambdaQueryWrapper<FeRsvPortalPO> wrapper = new LambdaQueryWrapper<>();

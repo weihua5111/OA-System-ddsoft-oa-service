@@ -8,8 +8,8 @@ import java.util.Map;
 
 /**
  * 趋势分析应用服务接口
- * 
- * 20260417-陈伟华-表单分析模块：趋势分析应用服务接口
+ *
+ * 表单分析模块：趋势分析应用服务接口
  */
 public interface TrendAnalysisApplicationService {
 

@@ -6,7 +6,6 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerIncentiveAccru
 
 /**
  * fe_partner_incentive_accrual Mapper（零 XML、零裸 SQL，契约 00 §4）。
- * 20261116-chenweihua。
  */
 @Mapper
 public interface FePartnerIncentiveAccrualMapper extends BaseMapper<FePartnerIncentiveAccrualPO> {

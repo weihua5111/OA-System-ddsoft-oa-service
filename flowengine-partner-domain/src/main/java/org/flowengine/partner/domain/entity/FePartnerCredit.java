@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 授信台账（契约 03 卷通用资源 credit / 附录 A.35，真源 demo/business.ts Credit）。
- * 20261116-chenweihua：limit 映射 credit_limit 列（避开 SQL 保留字）。
+ * limit 映射 credit_limit 列（避开 SQL 保留字）。
  * partnerId 可空（demo 行无伙伴引用）；新建授权副作用按 partnerId upsert 本台账
  * （limit＝该伙伴全部 active 授权 creditLimit 之和）。(partner_id) 未删除且非空行唯一。
  * owner 档独立归属。

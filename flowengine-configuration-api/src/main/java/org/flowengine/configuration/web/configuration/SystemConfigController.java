@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟建-系统配置管理 Controller
+ * 系统配置管理 Controller
  * 提供系统配置管理的RESTful API 接口
  */
 @Slf4j
@@ -425,7 +425,7 @@ public class SystemConfigController {
     }
 
     /**
-     * 20261112-chenweihua：查询帮文库首页配置
+     * 查询帮文库首页配置
      * GET /config/findHelpDocs
      */
     @GetMapping("/findHelpDocs")
@@ -434,7 +434,7 @@ public class SystemConfigController {
     }
 
     /**
-     * 20261112-chenweihua：保存帮文库首页配置
+     * 保存帮文库首页配置
      * POST /config/saveHelpDocs
      */
     @PostMapping("/saveHelpDocs")

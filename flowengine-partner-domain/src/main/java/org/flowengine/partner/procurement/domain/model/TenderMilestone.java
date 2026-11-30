@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 项目里程碑（附录 Milestone，fe_tender_project.milestones JSON 元素）。
- * 20261117-chenweihua：key/label/at(done 日期 yyyy-MM-dd)/done。
+ * key/label/at(done 日期 yyyy-MM-dd)/done。
  */
 @Data
 @Accessors(chain = true)

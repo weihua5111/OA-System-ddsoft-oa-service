@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  * 不加实例外键列以免侵入既有表结构与查询。实例归属由本表表达：
  * 一行 = "某实例名下有某条某类型的业务记录"。
  *
- * 20261108-chenweihua：新增超级表单实例记录关联实体。
+ * 新增超级表单实例记录关联实体。
  */
 @Data
 @Accessors(chain = true)

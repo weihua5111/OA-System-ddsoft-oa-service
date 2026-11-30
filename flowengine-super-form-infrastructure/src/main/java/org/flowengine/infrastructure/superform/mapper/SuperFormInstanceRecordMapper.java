@@ -7,7 +7,7 @@ import org.flowengine.superform.domain.model.entity.SuperFormInstanceRecord;
 /**
  * 超级表单实例记录关联 Mapper
  * <p>
- * 20261108-chenweihua：新增超级表单实例记录关联 Mapper。
+ * 新增超级表单实例记录关联 Mapper。
  */
 @Mapper
 public interface SuperFormInstanceRecordMapper extends BaseMapper<SuperFormInstanceRecord> {

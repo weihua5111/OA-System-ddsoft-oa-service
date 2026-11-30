@@ -16,8 +16,6 @@ import java.util.concurrent.ThreadPoolExecutor;
  * - 拒绝策略使用 CallerRunsPolicy，避免任务丢失
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Configuration
 public class MarketThreadPoolConfig {

@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 审批历史步骤DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "审批历史步骤")

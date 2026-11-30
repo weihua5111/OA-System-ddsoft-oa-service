@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 抄送领域服务实现（infrastructure层）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Service

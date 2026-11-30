@@ -3,7 +3,7 @@ package org.flowengine.okr.domain.enums;
 /**
  * 目标可见性档位（需求 8：新建目标时作者可以设定「谁能看」，事后还能改）。
  *
- * <p>20261110-chenweihua：<b>它与 {@link OkrDataScopeEnum} 是两件不同的事，别混</b>。
+ * <p>：<b>它与 {@link OkrDataScopeEnum} 是两件不同的事，别混</b>。
  * <ul>
  *   <li>{@code OkrDataScopeEnum} 表达的是<b>我的管辖范围</b>——切换「我的 / 本团队 / 全公司」
  *       视角时，查询要按 sys_dept 树切多少刀，由登录身份决定，作者管不着；</li>
@@ -33,7 +33,7 @@ public enum ObjectiveVisibilityEnum {
     /**
      * 指定成员可见：负责人、创建人 + fe_okr_objective_collaborator 名单里的人。
      *
-     * <p>20261110-chenweihua：收窄档，<b>名单刻意复用协作人表，不新建可见性名单表</b>。
+     * <p>：收窄档，<b>名单刻意复用协作人表，不新建可见性名单表</b>。
      * 理由：协作人的语义本来就是「只读参与、不承担 owner 责任」，与本档要的受众完全一致；
      * 再建一张 fe_okr_objective_visibility_member 会让同一份名单有两个真源，
      * 改一处忘一处时，界面上显示的人与实际能看的人对不上——这类 bug 用户只能靠互相转发截图发现。
@@ -94,7 +94,7 @@ public enum ObjectiveVisibilityEnum {
     /**
      * 是否收窄档（能否盖掉既有放行）。
      *
-     * <p>20261110-chenweihua：<b>为什么只有 private / specified 允许收窄</b>——
+     * <p>：<b>为什么只有 private / specified 允许收窄</b>——
      * 这两档表达的是「我不想让别人看」，是作者的明确意愿，盖掉部门放行是它的本意。
      * 而 dept / dept_sub / company / public_wall 表达的是「我愿意共享到这一层」，
      * 把它们当成上限会顺手关掉<b>管辖关系</b>：部门经理本来就能看下属部门的目标，

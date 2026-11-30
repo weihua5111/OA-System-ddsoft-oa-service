@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 统计看板的数据权限接线测试（方案 §4 M10）。
  *
- * <p>20261010-chenweihua：<b>看板是越权读收益最高的地方</b>——
+ * <p>：<b>看板是越权读收益最高的地方</b>——
  * 它把全量数据聚合成几个数字，一个没接权限的看板等于给所有人开了一份
  * 全公司数据摘要，而且因为输出是聚合结果，泄密比明细列表更隐蔽、
  * 更难在 code review 里被看出来。
@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>本组测试覆盖五条经 {@code scopedKeyResults} 的端点
  * （radar / distribution / quality / export），以及单独取数的 alignmentTree。
  *
- * <p>20261110-chenweihua：新增的两个跨周期/逐周趋势端点（trend、objectiveTrend）
+ * <p>：新增的两个跨周期/逐周趋势端点（trend、objectiveTrend）
  * 同样在本组登记，因为它们都从 {@code scopedKeyResults} 取数：趋势端点最容易出的
  * 越权形态不是「多返回一个字段」，而是「横轴多几个点、每个点都是别人的数字」。
  *

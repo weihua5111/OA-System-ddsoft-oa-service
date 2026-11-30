@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 授信台账应用服务（契约 03 卷通用资源 credit / 附录 A.35 + §3.5 occupied，owner 档）。
- * 20261116-chenweihua：occupied 03 卷口径＝该伙伴未结清渠道订单合计；
+ * occupied 03 卷口径＝该伙伴未结清渠道订单合计；
  * 04 卷配额落地后补「配额已占用」部分（契约 §3.5 合计口径）。
  */
 public interface FePartnerCreditService {

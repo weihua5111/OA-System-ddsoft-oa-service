@@ -1,7 +1,7 @@
 package org.flowengine.form.domain.model.formdata;
 
 /**
- * 20261013-chenweihua: 表单字段生命周期
+ * 表单字段生命周期
  *
  * <p>设计原则（方案 §6.3）：物理列<b>永不 DROP</b>，组件删除只改元数据状态。
  * 这样做的目的是历史数据不丢 —— 组件删了但列还在，重新拖入同名组件即可复活。</p>
@@ -11,7 +11,6 @@ package org.flowengine.form.domain.model.formdata;
  * 而保留一列废弃数据的成本极低（PG 不扫描不统计的列不占空间），
  * 两害相权，保留列是明显更划算的一边。</p>
  *
- * @author chenweihua
  */
 public enum FieldLifecycle {
 

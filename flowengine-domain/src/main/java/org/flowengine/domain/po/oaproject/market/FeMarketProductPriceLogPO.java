@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 /**
  * 市场产品价格日志 PO（定义在 Domain 层）
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

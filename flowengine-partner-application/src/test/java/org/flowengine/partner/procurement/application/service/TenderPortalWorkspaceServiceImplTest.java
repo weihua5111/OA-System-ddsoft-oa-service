@@ -46,13 +46,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 渠道商/生态伙伴工作台契约口径测试（契约 06 卷 §6.6）。
- * 20261117-chenweihua：id 源按 partnerId 下推（POS/促销 query.partnerId、工单 selectAlive）、
+ * id 源按 partnerId 下推（POS/促销 query.partnerId、工单 selectAlive）、
  * 名称源按 FePartner.name 经 selectByDealer/selectBySupplier/selectByPartner 精确名下推 DB
  * （新增向后兼容查询方法，不改既有端口签名；DB 侧已过滤，桩只返回该伙伴匹配行）、
  * grade 取授权等级、无授权 authStatus 未申请、待办空态、未知伙伴返回 null。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * CRM 任务评论（两级回复，免审核）。
- * 20261123-chenweihua：参照信息平台文章评论（info_article_reply）做同一套交互，
+ * 参照信息平台文章评论（info_article_reply）做同一套交互，
  * 但任务评论不做审核 —— 发表即可见，实体上没有 auditStatus。
  *
  * <p>两级回复：一级 replyId 为空，二级 replyId 指向一级评论 ID。

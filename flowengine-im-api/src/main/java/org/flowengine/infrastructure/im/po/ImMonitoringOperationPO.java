@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
  * IM监控操作 PO
  * 用于记录用户之间的监控关系
  *
- * @author 陈伟华
  */
 @TableName("im_monitoring_operation")
 public class ImMonitoringOperationPO {
@@ -37,7 +36,7 @@ public class ImMonitoringOperationPO {
     /**
      * 租户编号。
      * <p>
-     * 20261017-chenweihua：与 ImGroupMember / ImUserPublicKeyPO 同口径。
+     * 与 ImGroupMember / ImUserPublicKeyPO 同口径。
      * im_monitoring_operation.tenant_id 是 NOT NULL DEFAULT '000000'，
      * 而本表不在 tenant.strict-tables 清单里 —— 无登录态场景下租户拦截器直接放行不补列，
      * 监控关系会落进默认租户，而租户用户按真实租户查 selectByUserId 就查不到，

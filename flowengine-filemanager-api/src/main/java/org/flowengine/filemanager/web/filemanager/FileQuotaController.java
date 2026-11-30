@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua：P1-03 存储配额端点。
+ * 03 存储配额端点。
  * GET /quota 返回当前用户已用/上限；POST /quota/set 管理员设置指定用户配额。
  */
 @Slf4j

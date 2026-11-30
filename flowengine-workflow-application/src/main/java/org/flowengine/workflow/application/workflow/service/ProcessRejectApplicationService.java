@@ -31,8 +31,6 @@ import java.util.stream.Collectors;
 /**
  * Process reject application service - responsible for reject business orchestration
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -67,7 +65,7 @@ public class ProcessRejectApplicationService {
                     instId, request.stepId(), request.userId(), request.userId(), request.opinion());
         }
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
+        // 写操作日志到 fe_wf_operate_log，供前端日志面板展示。
         // 构建详细 extraData，包含：退回前后步骤的主办人/经办人/抄送人、退回意见等。
         try {
             String extraData = buildRejectExtraData(instId, result, request);
@@ -101,7 +99,7 @@ public class ProcessRejectApplicationService {
 
     /**
      * 构建退回日志的操作内容（comment 字段）
-     * 20260801-修复：所有可能为 null 的字段必须用空串兜底，否则字符串拼接会变成
+     * 所有可能为 null 的字段必须用空串兜底，否则字符串拼接会变成
      * "从【null】退至【XXX】"，前端日志面板会显示生硬的"null"文本。
      */
     private String buildRejectContent(BackResult result, RejectRequest request) {

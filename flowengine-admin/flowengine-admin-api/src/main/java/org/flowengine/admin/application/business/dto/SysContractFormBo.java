@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 合同新增/编辑入参
  *
- * <p>20261104-chenweihua 说明：</p>
+ * <p> 说明：</p>
  * <ul>
  *   <li>字段命名以前端 {@code src/views/_business/contract/contract/types.ts} 的
  *       {@code ContractSaveRequest} 为唯一契约，不额外造 contractNo/contractName 之类的别名，

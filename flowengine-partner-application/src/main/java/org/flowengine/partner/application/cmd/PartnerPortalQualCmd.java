@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 门户资质提交入参（契约 05 卷 §5.6 POST /partner/portal/qual）。
- * 20261116-chenweihua：真源 demo/portal.ts submitQual input；partnerId 显式传入并校验存在 + qualified 门户闸。
+ * 真源 demo/portal.ts submitQual input；partnerId 显式传入并校验存在 + qualified 门户闸。
  */
 @Data
 @Accessors(chain = true)

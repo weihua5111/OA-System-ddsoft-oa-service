@@ -26,7 +26,6 @@ package org.flowengine.common.monitor.constant;
  *   <li>async.task        - 异步任务执行时长（Timer）</li>
  * </ul>
  *
- * @author 陈伟华
  */
 public final class MonitorMetricsConstants {
 

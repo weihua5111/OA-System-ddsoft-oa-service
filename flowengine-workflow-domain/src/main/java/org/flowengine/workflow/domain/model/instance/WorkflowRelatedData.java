@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * 字段与 {@code WorkflowRelatedDataPO} 逐字同名同序，不做任何改名。
  * 与 {@link InstRelatedData} 不是同一张表（后者对应 fe_wf_inst_related_data），二者不可合并。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

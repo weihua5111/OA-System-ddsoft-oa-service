@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 快捷应用仓储接口
  *
- * @author 陈伟华
  */
 public interface AppQuicklyRepository {
 

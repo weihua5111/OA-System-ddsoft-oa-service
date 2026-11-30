@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 官方客户端准入拦截器（20261121-chenweihua）。
+ * 官方客户端准入拦截器（。
  *
  * <p>刻意不使用 security.excludes 做白名单——历史教训 F-01：前缀式排除会让
  * SaInterceptor 整条不执行。这里用独立的 protected/excluded path 列表，
@@ -55,7 +55,7 @@ public class DeviceAttestInterceptor implements HandlerInterceptor {
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        // 20261121-chenweihua: 返回机器可识别的专用标记（code=4031 + deviceAttest=true），
+        // 返回机器可识别的专用标记（code=4031 + deviceAttest=true），
         // 让 oa-web 响应拦截器把它与普通权限 403 区分开，弹一次性友好引导而不是逐条
         // 「无权限访问（403）：GET /fe/...」技术文案。具体 reason 只留服务端日志，不暴露给用户。
         response.getWriter().write(

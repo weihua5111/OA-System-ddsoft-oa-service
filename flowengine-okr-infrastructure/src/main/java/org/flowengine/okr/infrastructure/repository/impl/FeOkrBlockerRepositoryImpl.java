@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 阻塞项仓储实现。
- * 20261010-chenweihua：selectOpenByCycle 只捞未了结（open/resolving），
+ * selectOpenByCycle 只捞未了结（open/resolving），
  * 已解决的不继续占风险看板 —— 看板要的是「现在需要管的事」，不是历史清单。
  */
 @RequiredArgsConstructor

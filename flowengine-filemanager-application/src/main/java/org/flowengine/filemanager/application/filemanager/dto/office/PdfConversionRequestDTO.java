@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
 
 /**
- * 20260405-PDF转换请求 DTO
+ * DTO
  */
 @Schema(description = "PDF转换请求")
 public class PdfConversionRequestDTO implements Serializable {

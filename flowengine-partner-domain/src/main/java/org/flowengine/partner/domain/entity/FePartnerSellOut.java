@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 动销汇总（契约 03 卷通用资源 sellOut / 附录 A.46，真源 demo/business.ts SellOut）。
- * 20261116-chenweihua：owner 档独立归属。注意与专项 selloutOrder（终端动销订单）是两个资源。
+ * owner 档独立归属。注意与专项 selloutOrder（终端动销订单）是两个资源。
  */
 @Data
 @Accessors(chain = true)

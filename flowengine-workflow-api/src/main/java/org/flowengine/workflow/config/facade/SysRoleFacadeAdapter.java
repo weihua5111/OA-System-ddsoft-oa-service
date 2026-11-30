@@ -15,7 +15,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * 系统角色门面适配器 —— 20260805-P0-fix (#20) 重写完整版。
+ * 系统角色门面适配器 ——  (#20) 重写完整版。
  *
  * <p>原文件 2 个方法全是空实现。补齐：
  * <ul>
@@ -25,8 +25,6 @@ import java.util.stream.Collectors;
  *
  * <p>性能：所有方法 try-catch 兜底，异常返回空集合。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Component
@@ -67,7 +65,7 @@ public class SysRoleFacadeAdapter implements UserResolveDomainService.SysRoleFac
             return Collections.emptyList();
         }
         try {
-            // 20260805-P0-fix (#20)：取 (instId, stepId) 下所有未删除的签字用户
+            // (#20)：取 (instId, stepId) 下所有未删除的签字用户
             // user_type=1 主办人、user_type=2 经办人 都算"步骤用户"
             List<StepSignUserPO> signUsers = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
             if (signUsers == null || signUsers.isEmpty()) {
@@ -91,7 +89,7 @@ public class SysRoleFacadeAdapter implements UserResolveDomainService.SysRoleFac
             return Collections.emptyList();
         }
         try {
-            // 20260805-P0-fix (#20)：按 user_type 精确过滤。
+            // (#20)：按 user_type 精确过滤。
             // mapper 已 selectByInstIdAndStepIdAndUserType 走 (inst_id, step_id, user_type) 索引。
             List<StepSignUserPO> signUsers = stepSignUserMapper.selectByInstIdAndStepIdAndUserType(instId, stepId, userType);
             if (signUsers == null || signUsers.isEmpty()) {
@@ -115,7 +113,7 @@ public class SysRoleFacadeAdapter implements UserResolveDomainService.SysRoleFac
             return Collections.emptySet();
         }
         try {
-            // 20260807-fix (#6)：查询该步骤下所有记录的 user_type 去重集合
+            // (#6)：查询该步骤下所有记录的 user_type 去重集合
             // 用于判断是否为旧数据（全部 user_type=1）
             List<StepSignUserPO> signUsers = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
             if (signUsers == null || signUsers.isEmpty()) {

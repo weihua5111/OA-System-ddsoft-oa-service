@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 字典表 数据层
  *
- * @author 陈伟华
  */
 public interface SysDictDataMapper extends BaseMapperPlus<SysDictData, SysDictDataVo> {
 

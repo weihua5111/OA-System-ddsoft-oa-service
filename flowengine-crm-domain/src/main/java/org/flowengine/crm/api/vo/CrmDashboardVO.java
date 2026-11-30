@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 /**
  * 工作台概览出参。
- * 20261026-chenweihua：字段名与前端 src/types/api/crms.ts 的 CrmDashboardVO 逐字段对齐 ——
+ * 字段名与前端 src/types/api/crms.ts 的 CrmDashboardVO 逐字段对齐 ——
  * 统计卡片对不上是最难查的一类联调问题，字段名一旦漂移只能靠肉眼比对响应体才能发现。
  *
  * <p><b>数值字段逐个标 CrmNumberSerializer</b>：项目全局 Jackson 配置把所有 Number 输出成字符串

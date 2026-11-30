@@ -4,7 +4,6 @@ import org.flowengine.okr.domain.entity.FeOkrObjectiveReply;
 import org.flowengine.okr.infrastructure.persistence.FeOkrObjectiveReplyPO;
 
 /**
- * 20261107-chenweihua
  * 目标回复领域实体 ↔ 持久化对象转换器（规范 §5.3：映射落在 infrastructure 侧）。
  * replierName / relatedObjectiveTitle 是仅内存字段，不参与映射。
  */

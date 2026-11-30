@@ -3,8 +3,6 @@ package org.flowengine.domain.model.role.value;
 /**
  * 数据权限范围值对象
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 public enum DataScope {
 

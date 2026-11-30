@@ -3,12 +3,10 @@ package org.flowengine.filemanager.domain.model.filemanager.value;
 import lombok.Getter;
 
 /**
- * 20260402-文件权限值对象
  *
  * 定义文件操作的各种权限类型
  * 值对象是不可变的，只能通过工厂方法创建
  *
- * @author 陈伟华
  */
 @Getter
 public enum FilePermission {
@@ -52,7 +50,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-根据权限编码获取枚举
      *
      * @param code 权限编码
      * @return 对应的枚举值，如果未找到则返回null
@@ -70,7 +67,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否具有某项权限
      *
      * @param flag 权限标志（0-无, 1-有）
      * @return true 表示有权限
@@ -80,7 +76,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否为所有者
      *
      * @param ownerFlag 所有者标志
      * @return true 表示是所有者
@@ -90,7 +85,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否可读取
      *
      * @param readFlag 读取标志
      * @return true 表示可读取
@@ -100,7 +94,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否可下载
      *
      * @param downFlag 下载标志
      * @return true 表示可下载
@@ -110,7 +103,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否可编辑
      *
      * @param editFlag 编辑标志
      * @return true 表示可编辑
@@ -120,7 +112,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否可删除
      *
      * @param delFlag 删除标志
      * @return true 表示可删除
@@ -130,7 +121,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否可创建
      *
      * @param createFlag 创建标志
      * @return true 表示可创建
@@ -140,7 +130,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否可读取日志
      *
      * @param loggerFlag 日志标志
      * @return true 表示可读取日志
@@ -150,7 +139,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查权限级别是否足够
      *
      * @param flag 权限标志
      * @param requiredLevel 所需级别
@@ -169,7 +157,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-获取权限掩码
      *
      * @param readFlag 读取标志
      * @param downFlag 下载标志
@@ -192,7 +179,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-检查是否具有所有权限
      *
      * @param readFlag 读取标志
      * @param downFlag 下载标志
@@ -211,7 +197,6 @@ public enum FilePermission {
     }
 
     /**
-     * 20260402-获取默认权限标志
      *
      * @param isOwner 是否为所有者
      * @return 权限标志数组

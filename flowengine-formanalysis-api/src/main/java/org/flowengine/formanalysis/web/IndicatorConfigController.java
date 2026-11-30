@@ -19,8 +19,8 @@ import java.util.Map;
 
 /**
  * 指标配置 Controller
- * 
- * 20260417-陈伟华-表单分析模块：指标配置 HTTP 接口
+ *
+ * 表单分析模块：指标配置 HTTP 接口
  */
 @Slf4j
 @RestController

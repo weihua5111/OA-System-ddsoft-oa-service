@@ -70,8 +70,6 @@ import static org.mockito.Mockito.when;
  *   <li>路由快照</li>
  * </ul>
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-07-25
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)

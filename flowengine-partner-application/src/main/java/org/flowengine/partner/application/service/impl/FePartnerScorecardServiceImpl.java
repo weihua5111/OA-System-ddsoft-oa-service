@@ -37,7 +37,7 @@ import java.util.Map;
 
 /**
  * 绩效记分卡应用服务（契约 05 卷 §5.3 专项族 performance）。
- * 20261116-chenweihua：只注入 Repository 端口（记分卡端口 + 主档端口）。
+ * 只注入 Repository 端口（记分卡端口 + 主档端口）。
  *
  * <p>create 强制 status=scoring / 默认权重 / 五维零分 / logs=[]（demo createScorecard 逐字）；
  * scoring 守卫序 状态 → 权重合计 → 每维得分（契约 §5.3），通过后置 reviewing；

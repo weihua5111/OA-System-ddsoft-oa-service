@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 会议室管理服务接口
  *
- * @author 陈伟华
  */
 public interface IMeetingRoomService {
 

@@ -1,4 +1,4 @@
--- 20261107-chenweihua：折叠字段 / 选择表格 / 绑定业务 改为多选
+-- 折叠字段 / 选择表格 / 绑定业务 改为多选
 -- 三者均以逗号分隔的字符串存储多个值：
 --   collapse_field  字段名列表（取自主表表单）
 --   table_id        avue_config 配置 ID 列表（原为 BIGINT 单值，现转 VARCHAR 容纳多 ID）

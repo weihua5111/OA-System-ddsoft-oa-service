@@ -11,7 +11,6 @@ import java.util.UUID;
  * 配置项聚合根
  * 负责管理系统配置项的定义和管理
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

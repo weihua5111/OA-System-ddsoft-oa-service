@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 门户外报备应用服务（契约 04 卷 §4.5 / 附录 A.56，owner 档）。
- * 20261116-chenweihua：受理守卫机会归因合计 ≤100%（排除自身、排除已驳回）
+ * 受理守卫机会归因合计 ≤100%（排除自身、排除已驳回）
  * 与同客户保护期唯一性；归因调整同守卫（文案无「不能受理」后缀）。
  */
 public interface FePartnerOffPortalDealService {

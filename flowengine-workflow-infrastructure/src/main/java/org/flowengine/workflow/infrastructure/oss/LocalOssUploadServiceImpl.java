@@ -17,7 +17,6 @@ import java.nio.file.Paths;
 /**
  * 本地文件存储实现
  *
- * @author ChenWeihua
  */
 @Service
 public class LocalOssUploadServiceImpl implements IOssUploadService {

@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 搜索索引配置持久化实体
  * 对应表: fe_search_index_config
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * 20261003-chenweihua：G4 汇总列配置解析器测试（红→绿第四弹）
+ * G4 汇总列配置解析器测试（红→绿第四弹）
  * <p>
  * 意图：表格列汇总配置同样挂在 avue 列扩展位——
  * {@code { prop: "amount", summary: "sum" }}。解析器只认聚合白名单

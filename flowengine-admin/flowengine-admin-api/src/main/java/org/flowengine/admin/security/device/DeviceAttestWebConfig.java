@@ -6,7 +6,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * 设备准入拦截器注册（20261121-chenweihua）。
+ * 设备准入拦截器注册（。
  *
  * <p>order=1 表示排在 SaInterceptor（order=0）之后：先判登录，再判设备，
  * 未登录请求优先得到 401 而不是设备验签错误，便于前端既有静默续期链路工作。

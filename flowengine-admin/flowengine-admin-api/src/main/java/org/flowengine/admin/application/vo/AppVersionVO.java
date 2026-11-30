@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 应用版本VO
  *
- * @author ChenWeihua
  */
 @Data
 @Schema(description = "应用版本VO")

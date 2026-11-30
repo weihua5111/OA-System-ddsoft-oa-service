@@ -16,8 +16,6 @@ import java.util.List;
  * 实现类位于 flowengine-application 层，由 Spring 依赖注入生效。
  * API 层通过此接口依赖 Domain 层，Application 层实现此接口，依赖方向符合 DDD/Clean Architecture。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface ProjectFacade {
 

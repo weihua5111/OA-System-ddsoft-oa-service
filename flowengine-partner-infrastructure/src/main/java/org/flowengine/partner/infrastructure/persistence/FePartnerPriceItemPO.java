@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_price_item 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：biz_updated_by/biz_updated_at 是业务列，与审计列 update_by/update_time 不同；
+ * biz_updated_by/biz_updated_at 是业务列，与审计列 update_by/update_time 不同；
  * sku 部分唯一索引（del_flag='0'）。
  */
 @Data

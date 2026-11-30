@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * 周期性预约模板。
- * 20261007-chenweihua：与运行域 {@code submitRecurring} 的一次性展开不同，
+ * 与运行域 {@code submitRecurring} 的一次性展开不同，
  * 本表是「模板持久化 + 每日补齐」——把规则存下来，由任务每天把当天该生成的期次补上。
  *
  * <p><b>为什么不是一次性展开 60 期全建单</b>：一次性展开会让用户三周前约的保洁

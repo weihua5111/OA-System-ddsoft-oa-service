@@ -15,7 +15,6 @@ import java.util.Set;
 
 /**
  * 徽章命名数据集。SQL 只写在这里，请求只带数据集 id，不接受裸 SQL。
- * 20260921-chenweihua
  */
 @Slf4j
 @Service

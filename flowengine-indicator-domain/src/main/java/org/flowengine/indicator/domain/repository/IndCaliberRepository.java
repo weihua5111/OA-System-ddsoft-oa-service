@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 口径仓储端口。列表页批量取口径（findByIndicatorIds）避免 N+1。
  */
 public interface IndCaliberRepository {

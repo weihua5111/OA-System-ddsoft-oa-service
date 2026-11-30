@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * 自动祝福功能设置（BP-07）。
  *
- * <p>20261102-chenweihua：对应原型《生日自动祝福功能设置》《节假日自动祝福功能设置》。
+ * <p>：对应原型《生日自动祝福功能设置》《节假日自动祝福功能设置》。
  *
  * <p>标志位一律出 boolean（契约「标志位 JSON 一律 boolean」）：
  * sms_enabled / email_enabled / enabled 三列在库里是 char(1) 的 '0' / '1'。

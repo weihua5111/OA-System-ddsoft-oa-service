@@ -39,7 +39,7 @@ public class TaskApplicationService {
     /**
      * 获取我的待办任务
      * <p>
-     * 20260723-修复：userId 为空（前端没传 / 没登录态）时，从 SaToken 安全上下文兜底取当前登录用户，
+     * userId 为空（前端没传 / 没登录态）时，从 SaToken 安全上下文兜底取当前登录用户，
      * 避免 {@code stepSignUserMapper.selectByUserId(null)} 在 PostgreSQL 下
      * 走 {@code WHERE user_id = NULL} 永远返回空集，导致「待我审批」Tab 始终显示 0 条。
      * <p>
@@ -50,7 +50,7 @@ public class TaskApplicationService {
     }
 
     /**
-     * 20261112-chenweihua：待办涉及的实例ID（轻量，不做列表富化）。
+     * 待办涉及的实例ID（轻量，不做列表富化）。
      *
      * <p>给日历这类「只要 instId」的场景用。分层约束：外部不得直接注入 {@code TaskQueryService}
      * （会跳过门面），所以这里照例做一行纯转发，不掺任何业务逻辑。
@@ -60,7 +60,7 @@ public class TaskApplicationService {
     }
 
     /**
-     * 20261112-chenweihua：已办涉及的实例ID（轻量，不做列表富化），口径同 {@link #getMyDoneTasks}。
+     * 已办涉及的实例ID（轻量，不做列表富化），口径同 {@link #getMyDoneTasks}。
      */
     public List<String> getMyDoneTaskInstIds(String userId, Integer page, Integer size) {
         return taskQueryService.getMyDoneTaskInstIds(userId, page, size);
@@ -94,7 +94,7 @@ public class TaskApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public String completeTask(String taskId, TaskActionDTO dto) {
-        // 20261121-chenweihua：D3 返回值透传 —— 会签"仅记录意见"时返回提示文案，正常推进返回 null
+        // D3 返回值透传 —— 会签"仅记录意见"时返回提示文案，正常推进返回 null
         return taskExecutionService.completeTask(taskId, dto);
     }
 
@@ -133,7 +133,7 @@ public class TaskApplicationService {
     }
 
     /**
-     * 20260731-修复：获取可驳回的步骤列表（真正实现）。
+     * 获取可驳回的步骤列表（真正实现）。
      * <p>
      * 修复点：
      *   - 旧实现仅返回空列表，前端"驳回指定步"功能不可用。
@@ -151,7 +151,7 @@ public class TaskApplicationService {
     }
 
     /**
-     * 20260731-新增：取"退回上一步"的唯一候选步骤（来源步骤）。
+     * 取"退回上一步"的唯一候选步骤（来源步骤）。
      * <p>
      * - 由 FlowableEngineService.getPreviousSourceStep 实现，
      *   如果当前任务是流程第一步（无来源步骤），返回 null，前端应提示"没有上一步"。
@@ -167,7 +167,7 @@ public class TaskApplicationService {
     }
 
     /**
-     * 20260731-新增：取"自由提交"步骤列表——流程定义中所有 UserTask。
+     * 取"自由提交"步骤列表——流程定义中所有 UserTask。
      * <p>
      * 包装 getAllUserTasksOfProcess，纠错真实 taskId 后委托给底层。
      * 排除 startEvent / endEvent / gateway / serviceTask 等非 userTask 节点。
@@ -272,7 +272,7 @@ public class TaskApplicationService {
      * 获取我的已办任务
      * 对应 flowsvc 的 /process/yiBan
      * <p>
-     * 20260723-修复：userId 为空时同样走 resolveCurrentUserId 兜底，与 getMyTasks 行为一致。
+     * userId 为空时同样走 resolveCurrentUserId 兜底，与 getMyTasks 行为一致。
      */
     public List<TaskVO> getMyDoneTasks(String userId, Integer page, Integer size) {
         return taskQueryService.getMyDoneTasks(userId, page, size);
@@ -281,7 +281,7 @@ public class TaskApplicationService {
     /**
      * 获取已办任务数量
      * <p>
-     * 20260723-修复：userId 为空时同样走 resolveCurrentUserId 兜底。
+     * userId 为空时同样走 resolveCurrentUserId 兜底。
      */
     public long getMyDoneTasksCount(String userId) {
         return taskQueryService.getMyDoneTasksCount(userId);
@@ -297,7 +297,7 @@ public class TaskApplicationService {
     }
 
     /**
-     * 20261126-chenweihua：监控转交——把实例当前步骤的全部待办办理人改派为指定的主办+经办。
+     * 监控转交——把实例当前步骤的全部待办办理人改派为指定的主办+经办。
      * 门面统一收口事务边界，Controller 一律经此进入（见类注释的调用约束）。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -593,7 +593,7 @@ public class TaskApplicationService {
     }
 
     /**
-     * 20260731-新增：流程数据完整性诊断。
+     * 流程数据完整性诊断。
      * <p>
      * 检查某实例相关的 6 张表是否数据齐全，用于端到端测试 / 排错。
      * 任何 @GetMapping("/diagnose") 都可以调用此接口查看流程状态。

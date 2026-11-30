@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 库存报表应用服务实现（契约 03 卷通用资源 stockReport / 附录 A.40，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；必填口径按 DDL NN 列（dealer/period），
+ * 只注入 Repository 端口；必填口径按 DDL NN 列（dealer/period），
  * 金额缺省 0；health 为比率 0–1（00 卷铁律，越界拦截）；修改部分更新 + version 乐观锁。
  */
 @Slf4j

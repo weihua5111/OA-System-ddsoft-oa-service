@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * Teable open-api 转发客户端。
  *
- * 20261113-chenweihua：所有 Teable 调用经此单一出口——
+ * 所有 Teable 调用经此单一出口——
  * ① API token 只在服务端注入 Authorization 头，转发路径与查询串不含凭据；
  * ② api-key 未配置时 fail-closed（明确报错，不静默降级）；
  * ③ Teable 错误响应映射为 ServiceException，状态码与消息透传给前端便于排障；

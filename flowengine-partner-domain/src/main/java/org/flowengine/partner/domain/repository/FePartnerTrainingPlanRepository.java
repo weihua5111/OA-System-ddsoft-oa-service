@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 培训计划仓储端口（契约 05 卷 §5.5 专项族 training / 附录 A.100.12）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 治理视图跨伙伴（无归属列）；selectByPartnerAndCourse 供活跃计划重复校验；selectAlive 供指标统计。
  */
 public interface FePartnerTrainingPlanRepository {

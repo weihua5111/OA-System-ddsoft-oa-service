@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * 任务表只读投影（collab_task）。
  *
- * <p>20261010-chenweihua：<b>本 PO 是 OKR 域对 collab_task 的唯一触点</b>，
+ * <p>：<b>本 PO 是 OKR 域对 collab_task 的唯一触点</b>，
  * 且只声明 OKR 实际用到的列（collab_task 共 45 列，这里只取 13 列）。
  *
  * <p><b>为什么只取 13 列而不是全表</b>：任务域正在演进（9 态 / 聚合根 4 态并存），

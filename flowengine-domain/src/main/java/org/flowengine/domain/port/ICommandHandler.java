@@ -27,8 +27,6 @@ import java.util.concurrent.CompletableFuture;
  * }
  * ```
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 public interface ICommandHandler<C, R> {
 

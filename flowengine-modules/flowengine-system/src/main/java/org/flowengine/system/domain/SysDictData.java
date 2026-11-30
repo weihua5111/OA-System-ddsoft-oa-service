@@ -10,7 +10,6 @@ import org.flowengine.common.tenant.core.TenantEntity;
 /**
  * 字典数据表 sys_dict_data
  *
- * @author 陈伟华
  */
 
 @Data

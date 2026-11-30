@@ -13,12 +13,10 @@ import java.time.LocalDateTime;
 /**
  * 任务事项/检查项持久化实体（collab_task_checklist）
  *
- * <p>20261023-chenweihua：检查事项必须关联直接子任务（subTaskId），并支持周期化检查
+ * <p>：检查事项必须关联直接子任务（subTaskId），并支持周期化检查
  * （checkCycle + nextCheckDate），到期后由定时检查记录 collab_task_check_record 落结果；
  * 原 checked 字段仅作「事项级完成」标记，与每次检查结果分离，避免历史记录被覆盖。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_checklist")

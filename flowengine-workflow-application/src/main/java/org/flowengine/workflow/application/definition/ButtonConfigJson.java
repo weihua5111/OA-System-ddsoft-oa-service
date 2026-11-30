@@ -7,8 +7,6 @@ import java.util.List;
  * 按钮配置JSON结构
  * 用于解析存储在数据库中的按钮配置JSON
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public class ButtonConfigJson implements Serializable {
     private static final long serialVersionUID = 1L;

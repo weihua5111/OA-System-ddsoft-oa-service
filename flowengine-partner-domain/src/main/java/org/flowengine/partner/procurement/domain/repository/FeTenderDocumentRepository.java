@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 制度文件仓储端口（契约 06 卷 §6.8）。20261117-chenweihua：首页法律法规栏与制度页共用一份。
+ * 制度文件仓储端口（契约 06 卷 §6.8）。：首页法律法规栏与制度页共用一份。
  */
 public interface FeTenderDocumentRepository {
 

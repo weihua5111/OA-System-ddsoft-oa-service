@@ -14,11 +14,11 @@ import java.util.Map;
 /**
  * 问题管理（知识库栏目 / 分类）专用 Mapper
  * <p>
- * 20261104-chenweihua：新增。只读写 knowledge_column / knowledge_class /
+ * 新增。只读写 knowledge_column / knowledge_class /
  * knowledge_column_user / knowledge_class_user 四张知识库表，
  * 不触碰 info_column、fe_cms_category（个人设置-应用分类在用，语义保持不变）。
  * <p>
- * 20261104-chenweihua：全部 SQL 按库中真实 DDL 显式写列，不复用 community 侧的
+ * 全部 SQL 按库中真实 DDL 显式写列，不复用 community 侧的
  * PO 与 XML，原因有两点，都是会导致运行期报错的硬伤：
  * 1. 人权限表 knowledge_column_user / knowledge_class_user 的真实列只有
  * id、column_id(class_id)、user_id、user_name、user_type、tenant_code、tenant_id，
@@ -29,7 +29,7 @@ import java.util.Map;
  * 所以 MyBatis-Plus 的通用 insert/updateById 也不能用。
  * 主表（栏目、分类）确有 del_flag 与审计列，仍按真实列名书写。
  * <p>
- * 20261104-chenweihua：列清单一律不写 tenant_id，由租户拦截器（tenant.enable=true，
+ * 列清单一律不写 tenant_id，由租户拦截器（tenant.enable=true，
  * 见 MybatisPlusConfig#registerTenantLineInterceptor）在 SELECT/UPDATE/DELETE 上自动补条件、
  * 在 INSERT 上自动补列值；人权限的 user_type 按原样字符串取出，转数值放在服务层，
  * 以免 SQL 里出现 ::int8 之类的 PostgreSQL 专有写法与拦截器解析冲突。
@@ -37,7 +37,6 @@ import java.util.Map;
  * 列表查询一次性把人权限行全部取出后在内存分组，避免按行查询产生 N+1。
  * PostgreSQL 下 map-underscore-to-camel-case 对 Map 结果不生效，驼峰键一律用双引号别名保留。
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface QuestionKnowledgeMapper {
@@ -45,7 +44,7 @@ public interface QuestionKnowledgeMapper {
     // ==================== 查询 ====================
 
     /**
-     * 20261104-chenweihua：新增，查询未删除的知识库栏目（按 sort、id 升序）
+     * 新增，查询未删除的知识库栏目（按 sort、id 升序）
      * 返回键：id（bigint→Long）、moduleId（varchar→String）、name、sort、managerAuth
      */
     @Select("SELECT c.id, c.module_id AS \"moduleId\", c.name, c.sort, c.manager_auth AS \"managerAuth\" "
@@ -53,7 +52,7 @@ public interface QuestionKnowledgeMapper {
     List<Map<String, Object>> selectKnowledgeColumnList();
 
     /**
-     * 20261104-chenweihua：新增，一次性查询全部栏目人权限，由调用方按 columnId 分组
+     * 新增，一次性查询全部栏目人权限，由调用方按 columnId 分组
      * 返回键：columnId（varchar）、userId、userName、userType（varchar，空串表示未设置，由服务层转数值）
      */
     @Select("SELECT u.column_id AS \"columnId\", u.user_id AS \"userId\", u.user_name AS \"userName\", "
@@ -61,7 +60,7 @@ public interface QuestionKnowledgeMapper {
     List<Map<String, Object>> selectAllKnowledgeColumnUsers();
 
     /**
-     * 20261104-chenweihua：新增，查询未删除的知识库分类（按 sort、id 升序）
+     * 新增，查询未删除的知识库分类（按 sort、id 升序）
      * 不连表取栏目名：column_id 是 varchar 且允许为空串，与 knowledge_column.id（bigint）
      * 直接关联需要类型转换，空串行会触发 invalid input syntax，故栏目名由服务层
      * 用 selectKnowledgeColumnList 的结果在内存映射，分类行本身一律保留。
@@ -73,7 +72,7 @@ public interface QuestionKnowledgeMapper {
     List<Map<String, Object>> selectKnowledgeClassList();
 
     /**
-     * 20261104-chenweihua：新增，一次性查询全部分类人权限，由调用方按 classId 分组
+     * 新增，一次性查询全部分类人权限，由调用方按 classId 分组
      * 返回键：classId（varchar）、userId、userName、userType（口径同栏目人权限）
      */
     @Select("SELECT u.class_id AS \"classId\", u.user_id AS \"userId\", u.user_name AS \"userName\", "
@@ -83,7 +82,7 @@ public interface QuestionKnowledgeMapper {
     // ==================== 栏目主表 ====================
 
     /**
-     * 20261104-chenweihua：新增，新增栏目（主键由服务层生成雪花ID，del_flag 固定 '0'）
+     * 新增，新增栏目（主键由服务层生成雪花ID，del_flag 固定 '0'）
      * manager_auth 库内是 varchar(7)，前端最多拼出 "1,2,3,4"（恰好 7 位）；
      * 超长时由 PostgreSQL 直接报错，服务层事务回滚、控制层返回失败，不会静默截断成脏数据。
      *
@@ -98,7 +97,7 @@ public interface QuestionKnowledgeMapper {
                      @Param("operator") String operator, @Param("now") LocalDateTime now);
 
     /**
-     * 20261104-chenweihua：新增，更新栏目（只改业务列与更新人/时间，del_flag='0' 保证不会复活已删数据）
+     * 新增，更新栏目（只改业务列与更新人/时间，del_flag='0' 保证不会复活已删数据）
      *
      * @return 受影响行数，0 表示栏目不存在或已删除
      */
@@ -110,7 +109,7 @@ public interface QuestionKnowledgeMapper {
                      @Param("operator") String operator, @Param("now") LocalDateTime now);
 
     /**
-     * 20261104-chenweihua：新增，软删除栏目（del_flag='1' 并记录更新人/更新时间）
+     * 新增，软删除栏目（del_flag='1' 并记录更新人/更新时间）
      * id 走 Long 参数，避免 PostgreSQL 下 bigint 与 varchar 参数比较报“operator does not exist”
      *
      * @return 受影响行数，0 表示栏目不存在
@@ -122,7 +121,7 @@ public interface QuestionKnowledgeMapper {
     // ==================== 栏目人权限 ====================
 
     /**
-     * 20261104-chenweihua：新增，插入一条栏目人权限
+     * 新增，插入一条栏目人权限
      * 表内无审计列与 del_flag，user_type 以字符串落库（varchar(20)）；
      * id 由服务层生成，避开 knowledge_column_user_id_seq 序列与实际主键不同源的问题。
      *
@@ -134,7 +133,7 @@ public interface QuestionKnowledgeMapper {
                          @Param("userName") String userName, @Param("userType") String userType);
 
     /**
-     * 20261104-chenweihua：新增，物理删除某栏目全部人权限
+     * 新增，物理删除某栏目全部人权限
      * 表内没有 del_flag，覆盖式重建与随栏目删除只能物理删，语义与该表原有实现一致。
      *
      * @return 受影响行数
@@ -145,7 +144,7 @@ public interface QuestionKnowledgeMapper {
     // ==================== 分类主表 ====================
 
     /**
-     * 20261104-chenweihua：新增，新增分类
+     * 新增，新增分类
      * column_id、module_id 在库里是 NOT NULL 的 varchar，前端未选择时由服务层落成空串。
      *
      * @return 受影响行数
@@ -159,7 +158,7 @@ public interface QuestionKnowledgeMapper {
                     @Param("operator") String operator, @Param("now") LocalDateTime now);
 
     /**
-     * 20261104-chenweihua：新增，更新分类
+     * 新增，更新分类
      *
      * @return 受影响行数，0 表示分类不存在或已删除
      */
@@ -171,7 +170,7 @@ public interface QuestionKnowledgeMapper {
                     @Param("operator") String operator, @Param("now") LocalDateTime now);
 
     /**
-     * 20261104-chenweihua：新增，软删除分类
+     * 新增，软删除分类
      *
      * @return 受影响行数，0 表示分类不存在
      */
@@ -182,7 +181,7 @@ public interface QuestionKnowledgeMapper {
     // ==================== 分类人权限 ====================
 
     /**
-     * 20261104-chenweihua：新增，插入一条分类人权限（列口径同栏目人权限）
+     * 新增，插入一条分类人权限（列口径同栏目人权限）
      *
      * @return 受影响行数
      */
@@ -192,7 +191,7 @@ public interface QuestionKnowledgeMapper {
                         @Param("userName") String userName, @Param("userType") String userType);
 
     /**
-     * 20261104-chenweihua：新增，物理删除某分类全部人权限
+     * 新增，物理删除某分类全部人权限
      *
      * @return 受影响行数
      */

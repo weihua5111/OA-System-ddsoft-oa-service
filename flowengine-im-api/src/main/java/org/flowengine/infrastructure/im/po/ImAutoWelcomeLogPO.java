@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * ImAutoWelcomeLogPO - Auto Welcome Message Send Log Persistence Object
  *
- * @author 陈伟华
  */
 @Data
 @TableName("im_auto_welcome_user_log")

@@ -8,7 +8,6 @@ import java.util.List;
  * IM系统消息领域服务接口
  * 定义系统通知相关的核心业务逻辑
  *
- * @author 陈伟华
  */
 public interface ImSysMessageDomainService {
 

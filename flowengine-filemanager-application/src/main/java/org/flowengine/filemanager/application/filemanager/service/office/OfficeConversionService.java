@@ -23,7 +23,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260405-Office文档转换服务
  * 提供文档到PDF/HTML/PNG的转换功能
  */
 @Slf4j
@@ -568,21 +567,18 @@ public class OfficeConversionService {
     }
 
     /**
-     * 20260407-查询转换状态（兼容方法）
      */
     public ConversionStatusDTO getStatus(String taskId) {
         return getConversionStatus(taskId);
     }
 
     /**
-     * 20260407-获取转换结果（兼容方法）
      */
     public ConversionResultDTO getResult(String taskId) {
         return getConversionResult(taskId);
     }
 
     /**
-     * 20260407-获取支持的格式
      */
     public SupportedFormatsDTO getSupportedFormats() {
         return SupportedFormatsDTO.builder()

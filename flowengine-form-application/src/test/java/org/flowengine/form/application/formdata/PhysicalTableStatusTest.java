@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261013-chenweihua: 物理表同步状态枚举测试
+ * 物理表同步状态枚举测试
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *

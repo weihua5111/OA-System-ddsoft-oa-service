@@ -3,7 +3,6 @@ package org.flowengine.common.result.constant;
 /**
  * 缓存 TTL 常量
  *
- * @author 陈伟华
  */
 public class CacheTTLConstants {
 

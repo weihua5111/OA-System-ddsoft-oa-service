@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 中期干预应用服务测试（方案 §4 M5）。
- * 20261010-chenweihua：本测试要钉死的核心约束有三条：
+ * 本测试要钉死的核心约束有三条：
  * <ol>
  *   <li><b>只对 CRITICAL 强制</b>——把 ATTENTION 也纳入强制会让「强制」贬值成形式</li>
  *   <li><b>决策必须留痕且原因必填</b>——中期决策是复盘时最关键的材料（"当时为什么砍掉它"）</li>
@@ -54,7 +54,7 @@ class MidTermInterventionServiceTest {
         cycleRepo = new StubCycleRepository();
         krRepo = new StubKeyResultRepository();
         changeLogRepo = new StubChangeLogRepository();
-        // 20261010-chenweihua：本类测健康检查与三选一强制决策，数据权限不参与，
+        // 本类测健康检查与三选一强制决策，数据权限不参与，
         // 故传空目标仓库 + ALL 档位；权限接线由 InterventionDataScopeTest 覆盖。
         service = new MidTermInterventionService(cycleRepo, krRepo, changeLogRepo,
                 Scopes.noObjectives(), Scopes.permissive());

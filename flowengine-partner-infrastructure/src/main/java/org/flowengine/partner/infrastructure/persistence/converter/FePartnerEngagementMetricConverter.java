@@ -4,7 +4,6 @@ import org.flowengine.partner.domain.entity.FePartnerEngagementMetric;
 import org.flowengine.partner.infrastructure.persistence.FePartnerEngagementMetricPO;
 
 /**
- * 20261116-chenweihua
  * FePartnerEngagementMetric 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 无日期业务字段（period 是自由文本期间），数值字段原样映射。
  */

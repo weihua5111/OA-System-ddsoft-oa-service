@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 步骤定义 Mapper 接口
  *
- * <p>20260724-扩展（ADR-0010）：新增按 model_key 反查全部 step_definition 的方法。
+ * <p>：新增按 model_key 反查全部 step_definition 的方法。
  */
 @Mapper
 public interface StepDefinitionMapper extends BaseMapper<StepDefinitionPO> {

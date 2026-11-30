@@ -14,9 +14,6 @@ import me.zhyd.oauth.request.AuthDefaultRequest;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.json.utils.JsonUtils;
 
-/**
- * @author lcry
- */
 @Slf4j
 public class AuthGiteaRequest extends AuthDefaultRequest {
 

@@ -19,8 +19,6 @@ import java.util.Map;
  * 收藏流程控制器
  * API前缀: /workflow/favorite
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

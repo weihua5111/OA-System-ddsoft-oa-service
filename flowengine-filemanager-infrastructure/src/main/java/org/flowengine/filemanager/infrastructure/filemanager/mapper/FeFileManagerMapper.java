@@ -9,15 +9,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-文件管理 Mapper
- * 
+ * 文件管理 Mapper
+ *
  * 注意：XML 中已定义大部分方法，请使用 XML 版本
  */
 @Mapper
 public interface FeFileManagerMapper {
 
     /**
-     * 20260330-根据ID查询（使用 XML 定义）
+     * XML 定义）
      */
     FeFileManagerPO selectById(@Param("id") Long id);
 
@@ -52,7 +52,7 @@ public interface FeFileManagerMapper {
     List<Map<String, Object>> selectTagsWithCount(@Param("userId") String userId);
 
     /**
-     * 20261017-安全整改（F-03）：按物理路径反查文件中心记录，用于 Office 下载的归属校验。
+     * 03）：按物理路径反查文件中心记录，用于 Office 下载的归属校验。
      */
     @org.apache.ibatis.annotations.Select("""
         SELECT * FROM fe_file_manager
@@ -62,7 +62,7 @@ public interface FeFileManagerMapper {
     FeFileManagerPO selectLatestByFilePath(@Param("filePath") String filePath);
 
     /**
-     * 20260328-陈伟华-分页查询文件列表（使用 XML 定义）
+     * 分页查询文件列表（使用 XML 定义）
      */
     List<Map<String, Object>> selectFileList(@Param("fileName") String fileName,
                                              @Param("fileType") String fileType,
@@ -74,7 +74,7 @@ public interface FeFileManagerMapper {
                                              @Param("limit") int limit);
 
     /**
-     * 20260328-陈伟华-查询文件列表总数（使用 XML 定义）
+     * 查询文件列表总数（使用 XML 定义）
      */
     Integer selectFileListCount(@Param("fileName") String fileName,
                                 @Param("fileType") String fileType,
@@ -84,19 +84,19 @@ public interface FeFileManagerMapper {
                                 @Param("fileParentId") Long fileParentId);
 
     /**
-     * 20261005-陈伟华-按 MD5 查询文件（秒传去重，限定创建者，排除回收站）
+     * 按 MD5 查询文件（秒传去重，限定创建者，排除回收站）
      */
     List<Map<String, Object>> selectFileByMd5(@Param("fileMd5") String fileMd5,
                                               @Param("createBy") String createBy);
 
     /**
-     * 20260328-陈伟华-查询根目录文件（使用 XML 定义）
+     * 查询根目录文件（使用 XML 定义）
      */
     List<Map<String, Object>> selectRootFiles(@Param("userId") String userId,
                                               @Param("recycleFlag") String recycleFlag);
 
     /**
-     * 20261005-陈伟华-P1-根目录文件分页查询（SQL 分页下沉，ORDER BY 与 selectRootFiles 一致）
+     * P1-根目录文件分页查询（SQL 分页下沉，ORDER BY 与 selectRootFiles 一致）
      */
     List<Map<String, Object>> selectRootFilesPage(@Param("userId") String userId,
                                                   @Param("recycleFlag") String recycleFlag,
@@ -104,27 +104,27 @@ public interface FeFileManagerMapper {
                                                   @Param("limit") int limit);
 
     /**
-     * 20261005-陈伟华-P1-根目录文件总数（与 selectRootFilesPage 同 WHERE，保证 total 口径一致）
+     * P1-根目录文件总数（与 selectRootFilesPage 同 WHERE，保证 total 口径一致）
      */
     Integer selectRootFilesCount(@Param("userId") String userId,
                                  @Param("recycleFlag") String recycleFlag);
 
     /**
-     * 20261026-chenweihua：侧栏「全部文件」计数。
+     * 侧栏「全部文件」计数。
      * 权限条件与 selectRootFilesCount 相同，但跨所有目录（不加 file_parent_id 限制），
      * 否则数字只等于根目录条目数，用户进入子目录后与直觉不符。
      */
     Integer countVisibleFiles(@Param("userId") String userId);
 
     /**
-     * 20260328-陈伟华-查询子目录文件（使用 XML 定义）
+     * 查询子目录文件（使用 XML 定义）
      */
     List<Map<String, Object>> selectChildFiles(@Param("parentId") Long parentId,
                                                @Param("userId") String userId,
                                                @Param("recycleFlag") String recycleFlag);
 
     /**
-     * 20261005-陈伟华-P1-子目录文件分页查询（SQL 分页下沉，ORDER BY 与 selectChildFiles 一致）
+     * P1-子目录文件分页查询（SQL 分页下沉，ORDER BY 与 selectChildFiles 一致）
      */
     List<Map<String, Object>> selectChildFilesPage(@Param("parentId") Long parentId,
                                                    @Param("userId") String userId,
@@ -133,14 +133,14 @@ public interface FeFileManagerMapper {
                                                    @Param("limit") int limit);
 
     /**
-     * 20261005-陈伟华-P1-子目录文件总数（与 selectChildFilesPage 同 WHERE，保证 total 口径一致）
+     * P1-子目录文件总数（与 selectChildFilesPage 同 WHERE，保证 total 口径一致）
      */
     Integer selectChildFilesCount(@Param("parentId") Long parentId,
                                   @Param("userId") String userId,
                                   @Param("recycleFlag") String recycleFlag);
 
     /**
-     * 20261116-chenweihua：性能优化——递归查询文件夹下所有层级的文档（不含文件夹）。
+     * 性能优化——递归查询文件夹下所有层级的文档（不含文件夹）。
      * 单条 WITH RECURSIVE SQL 替代前端逐文件夹 BFS 调 selectChildFilesPage 的请求瀑布，
      * 权限/物理缺失过滤口径与 selectChildFilesPage 一致，按层级浅→深排序，LIMIT 截断。
      */
@@ -149,7 +149,7 @@ public interface FeFileManagerMapper {
                                                     @Param("limit") int limit);
 
     /**
-     * 20261109-chenweihua：群文件列表（不做单个文件的权限过滤）。
+     * 群文件列表（不做单个文件的权限过滤）。
      * <p>群文件的可访问性由 IM 侧「是否群成员」统一控制，这里只按目录 + 关键字查询。
      *
      * @param parentId 群文件夹目录ID
@@ -164,23 +164,23 @@ public interface FeFileManagerMapper {
                                                      @Param("limit") int limit);
 
     /**
-     * 20261109-chenweihua：群文件总数（与列表同 WHERE）
+     * 群文件总数（与列表同 WHERE）
      */
     Integer selectGroupFolderFilesCount(@Param("parentId") Long parentId,
                                         @Param("keyword") String keyword);
 
     /**
-     * 20261109-chenweihua：查询目录下已有文件的访问地址，供历史群文件回填去重。
+     * 查询目录下已有文件的访问地址，供历史群文件回填去重。
      */
     List<String> selectHrefsByParent(@Param("parentId") Long parentId);
 
     /**
-     * 20260328-陈伟华-根据文件编号查询（使用 XML 定义）
+     * 根据文件编号查询（使用 XML 定义）
      */
     FeFileManagerPO selectByFileNum(@Param("fileNum") String fileNum);
 
     /**
-     * 20260328-陈伟华-根据原路径查询（使用 XML 定义）
+     * 根据原路径查询（使用 XML 定义）
      */
     FeFileManagerPO selectByOrigUrl(@Param("origUrl") String origUrl);
 
@@ -194,7 +194,6 @@ public interface FeFileManagerMapper {
     Long selectIdByPathOrHref(@Param("path") String path);
 
     /**
-     * 20260604-根据文件访问路径查询文件ID
      */
     FeFileManagerPO selectByFileHref(@Param("fileHref") String fileHref);
 
@@ -205,100 +204,98 @@ public interface FeFileManagerMapper {
     List<FeFileManagerPO> selectByFileHrefs(@Param("fileHrefs") List<String> fileHrefs);
 
     /**
-     * 20260604-根据文件路径查询文件ID（用于delToRecycle）
      */
     Long selectIdByPath(@Param("path") String path, @Param("userId") String userId);
 
     /**
-     * 20260328-陈伟华-插入文件（使用 XML 定义）
+     * 插入文件（使用 XML 定义）
      */
     int insert(FeFileManagerPO po);
 
     /**
-     * 20260328-陈伟华-更新文件（使用 XML 定义）
+     * 更新文件（使用 XML 定义）
      */
     int updateById(FeFileManagerPO po);
 
     /**
-     * 20260328-陈伟华-逻辑删除（使用 XML 定义）
+     * 逻辑删除（使用 XML 定义）
      */
     int deleteById(@Param("id") Long id);
 
     /**
-     * 20260603-批量删除文件（清空回收站用）
      */
     int batchDeleteByIds(@Param("ids") List<Long> ids);
 
     /**
-     * 20260328-陈伟华-批量更新回收标识（使用 XML 定义）
+     * 批量更新回收标识（使用 XML 定义）
      */
     int batchUpdateRecycleFlag(@Param("ids") List<Long> ids, @Param("recycleFlag") String recycleFlag);
 
     /**
-     * 20260328-陈伟华-查询所有文件夹（使用 XML 定义）
+     * 查询所有文件夹（使用 XML 定义）
      */
     List<Map<String, Object>> selectAllFolders(@Param("userId") String userId);
 
     /**
-     * 20261114-chenweihua-查询侧栏目录树用的可见文件扁平列表（使用 XML 定义）
+     * 查询侧栏目录树用的可见文件扁平列表（使用 XML 定义）
      * 只取树渲染需要的最小列，且不做物理文件存在性检查（全量逐条 stat 会拖慢侧栏）。
      */
     List<Map<String, Object>> selectAllTreeFiles(@Param("userId") String userId);
 
     /**
-     * 20260328-陈伟华-统计文件数量（使用 XML 定义）
+     * 统计文件数量（使用 XML 定义）
      */
     long countByCreateBy(@Param("createBy") String createBy);
 
     // ==================== 20260407 新增方法 ====================
 
     /**
-     * 20260407-查询子文件夹列表（使用 XML 定义）
+     * XML 定义）
      */
     List<Map<String, Object>> selectChildFolders(@Param("parentId") Long parentId, @Param("userId") String userId);
 
     /**
-     * 20260407-查询最近访问文件（使用 XML 定义）
+     * XML 定义）
      */
     List<Map<String, Object>> selectRecentFiles(@Param("userId") String userId, @Param("offset") int offset, @Param("limit") int limit);
 
     /**
-     * 20260407-查询最近访问文件总数（使用 XML 定义）
+     * XML 定义）
      */
     Integer selectRecentFilesCount(@Param("userId") String userId);
 
     /**
-     * 20260407-查询收藏/常用文件（使用 XML 定义）
+     * XML 定义）
      */
     List<Map<String, Object>> selectFavoriteFiles(@Param("userId") String userId, @Param("offset") int offset, @Param("limit") int limit);
 
     /**
-     * 20260407-查询收藏/常用文件总数（使用 XML 定义）
+     * XML 定义）
      */
     Integer selectFavoriteFilesCount(@Param("userId") String userId);
 
     /**
-     * 20260407-记录最近访问（使用 XML 定义）
+     * XML 定义）
      */
     int insertRecentAccess(@Param("userId") String userId, @Param("fileId") Long fileId);
 
     /**
-     * 20260407-在文库中按名称搜索文件（使用 XML 定义）
+     * XML 定义）
      */
     List<Map<String, Object>> selectFilesInLibraryByName(@Param("libraryId") Long libraryId, @Param("fileName") String fileName, @Param("userId") String userId);
 
     /**
-     * 20260407-查询文库列表（使用 XML 定义）
+     * XML 定义）
      */
     List<Map<String, Object>> selectLibraryList(@Param("userId") String userId);
 
     /**
-     * 20260407-查询栏目列表（文库下的文件夹）（使用 XML 定义）
+     * XML 定义）
      */
     List<Map<String, Object>> selectColumnList(@Param("libraryId") Long libraryId, @Param("userId") String userId);
 
     /**
-     * 20260428-在文库中搜索文件（分页）（使用 XML 定义）
+     * XML 定义）
      */
     List<Map<String, Object>> searchFilesInLibrary(@Param("libraryId") Long libraryId,
                                                   @Param("keyword") String keyword,
@@ -307,14 +304,14 @@ public interface FeFileManagerMapper {
                                                   @Param("limit") int limit);
 
     /**
-     * 20260428-在文库中搜索文件总数（使用 XML 定义）
+     * XML 定义）
      */
     Integer searchFilesInLibraryCount(@Param("libraryId") Long libraryId,
                                        @Param("keyword") String keyword,
                                        @Param("userId") String userId);
 
     /**
-     * 20260428-获取树形目录（递归获取子目录）（使用 XML 定义）
+     * XML 定义）
      */
     List<Map<String, Object>> selectFileTree(@Param("parentId") Long parentId,
                                              @Param("userId") String userId);
@@ -322,12 +319,12 @@ public interface FeFileManagerMapper {
     // ==================== 20260428 新增方法 ====================
 
     /**
-     * 20260428-更新文件置顶状态（使用 XML 定义）
+     * XML 定义）
      */
     int updateFileTop(@Param("fileId") Long fileId, @Param("isTop") String isTop, @Param("updateBy") String updateBy);
 
     /**
-     * 20260428-增加文件下载次数（使用 XML 定义）
+     * XML 定义）
      */
     int incrementDownloadCount(@Param("fileId") Long fileId);
 
@@ -366,90 +363,79 @@ public interface FeFileManagerMapper {
                       @Param("updateBy") String updateBy);
 
     /**
-     * 20260428-更新文件版本号（使用 XML 定义）
+     * XML 定义）
      */
     int updateVersionNum(@Param("fileId") Long fileId, @Param("versionNum") Integer versionNum, @Param("updateBy") String updateBy);
 
     /**
-     * 20260603-获取文件物理路径（使用 XML 定义）
+     * XML 定义）
      */
     String selectFilePath(@Param("fileId") Long fileId);
 
     // ==================== 20260603 全局文件搜索 ====================
 
     /**
-     * 20260603-全局搜索文件（分页）
      * 支持按文件名、文件类型、文件后缀搜索
      * 返回用户有权限访问的文件（自己创建的、公共的、已授权的）
      *
-     * 20261115-chenweihua：P1-10 高级筛选改为单查询对象入参（MyBatis 单 POJO 直接按属性取值，
+     * 10 高级筛选改为单查询对象入参（MyBatis 单 POJO 直接按属性取值，
      * XML 里 #{keyword} 等写法不用变），避免 11 个散参逐层透传。
      */
     List<Map<String, Object>> searchAllFiles(FileSearchQuery query);
 
     /**
-     * 20260603-全局搜索文件总数
-     * 20261115-chenweihua：P1-10 与 searchAllFiles 共用查询对象，保证 count 与列表筛选口径一致
+     * 10 与 searchAllFiles 共用查询对象，保证 count 与列表筛选口径一致
      */
     Integer searchAllFilesCount(FileSearchQuery query);
 
     // ==================== 20260603 浏览次数统计 ====================
 
     /**
-     * 20260603-增加文件浏览次数
      */
     int incrementBrowseCount(@Param("fileId") Long fileId);
 
     /**
-     * 20260603-获取文件浏览次数
      */
     Integer getBrowseCount(@Param("fileId") Long fileId);
 
     /**
-     * 20260603-重置文件浏览次数
      */
     int resetBrowseCount(@Param("fileId") Long fileId);
 
     /**
-     * 20260603-获取热门文件列表（按浏览次数排序）
      * @param limit 返回数量限制
      * @param offset 偏移量（分页用）
      */
     List<Map<String, Object>> selectHotFiles(@Param("limit") int limit, @Param("offset") int offset);
 
     /**
-     * 20260910-陈伟华：获取热门文件列表（重命名，适配Repository接口）
+     * 获取热门文件列表（重命名，适配Repository接口）
      * @param offset 偏移量
      * @param limit 每页大小
      */
     List<Map<String, Object>> getHotFiles(@Param("offset") int offset, @Param("limit") int limit);
 
     /**
-     * 20260603-获取热门文件总数
      */
     Integer selectHotFilesCount();
 
     // ==================== 20260909 文件存在状态检查 ====================
 
     /**
-     * 20260909-查询所有文件（用于定时任务全量检查）
      */
     List<Map<String, Object>> selectAllFiles();
 
     /**
-     * 20260909-更新文件存在状态
      */
     int updateFileExists(@Param("fileId") Long fileId, 
                         @Param("fileExists") int fileExists, 
                         @Param("checkTime") java.time.LocalDateTime checkTime);
 
     /**
-     * 20260910-批量更新文件存在状态
      */
     int batchUpdateFileExists(@Param("list") List<Map<String, Object>> updates);
 
     /**
-     * 20260910-分批查询文件
      */
     List<Map<String, Object>> selectFilesBatch(@Param("offset") int offset, @Param("batchSize") int batchSize);
 
@@ -471,22 +457,22 @@ public interface FeFileManagerMapper {
                         @Param("updateTime") java.time.LocalDateTime updateTime);
 
     /**
-     * 20261115-chenweihua：P0-01/P0-07 递归取子树全部节点ID（含根）
+     * 01/P0-07 递归取子树全部节点ID（含根）
      */
     List<Long> selectDescendantIds(@Param("rootId") Long rootId);
 
     /**
-     * 20261115-chenweihua：P0-07 递归取子树节点最小落位字段（含根）
+     * 07 递归取子树节点最小落位字段（含根）
      */
     List<Map<String, Object>> selectTreeNodesByRoot(@Param("rootId") Long rootId);
 
     /**
-     * 20261115-chenweihua：P0-01 批量取物理路径（到期清理联动删磁盘文件）
+     * 01 批量取物理路径（到期清理联动删磁盘文件）
      */
     List<Map<String, Object>> selectPhysicalPathsByIds(@Param("ids") List<Long> ids);
 
     /**
-     * 20261115-chenweihua：P0-07 定向更新落位派生列（层级/父路径）
+     * 07 定向更新落位派生列（层级/父路径）
      */
     int updatePlacement(@Param("fileId") Long fileId,
                         @Param("fileFloor") Integer fileFloor,
@@ -495,24 +481,24 @@ public interface FeFileManagerMapper {
                         @Param("updateTime") java.time.LocalDateTime updateTime);
 
     /**
-     * 20261115-chenweihua：P1-03 用户已用容量（不含回收站/已删除/文件夹）
+     * 03 用户已用容量（不含回收站/已删除/文件夹）
      */
     Long sumFileSizeByCreateBy(@Param("createBy") String createBy);
 
     /**
-     * 20261115-chenweihua：P2-12 存储总览（文件数/总大小/文件夹数/用户数）
+     * 12 存储总览（文件数/总大小/文件夹数/用户数）
      */
     java.util.Map<String, Object> selectStorageOverview();
 
     /**
-     * 20261115-chenweihua：P2-12 按用户容量排行（前 N）
+     * 12 按用户容量排行（前 N）
      */
     java.util.List<java.util.Map<String, Object>> selectCapacityByUser(@Param("limit") int limit);
 
     // ==================== 20261123 统一上传入口临时态 ====================
 
     /**
-     * 20261123-chenweihua：把统一入口上传的文件标记为临时态（temp=1）。
+     * 把统一入口上传的文件标记为临时态（temp=1）。
      * 只认 id，避免按 href 更新时误伤同名的历史行。
      */
     @org.apache.ibatis.annotations.Update("""
@@ -521,7 +507,7 @@ public interface FeFileManagerMapper {
     int markTempById(@Param("id") Long id);
 
     /**
-     * 20261123-chenweihua：业务登记成功后退出临时态（temp=0）。
+     * 业务登记成功后退出临时态（temp=0）。
      * 入参是同一路径的两种写法（带前导斜杠 / 不带），一次更新覆盖调用方的口径差异。
      */
     @org.apache.ibatis.annotations.Update("""
@@ -532,7 +518,7 @@ public interface FeFileManagerMapper {
     int markReferencedByHref(@Param("hrefA") String hrefA, @Param("hrefB") String hrefB);
 
     /**
-     * 20261123-chenweihua：取出到期未登记的临时态文件，供定时任务删除物理文件 + 回收台账行。
+     * 取出到期未登记的临时态文件，供定时任务删除物理文件 + 回收台账行。
      * 带 del_flag 过滤：已被逻辑删除的行不再参与回收，避免重复命中。
      */
     @org.apache.ibatis.annotations.Select("""

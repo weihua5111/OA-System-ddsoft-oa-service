@@ -11,8 +11,6 @@ import java.util.List;
  * 专题DTO
  * 对应前端 AffairsTopicPanel 组件
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "专题DTO")

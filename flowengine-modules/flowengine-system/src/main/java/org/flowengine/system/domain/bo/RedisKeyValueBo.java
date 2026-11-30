@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * Redis 键值操作 BO
  *
- * @author 陈伟华
  */
 @Data
 public class RedisKeyValueBo implements Serializable {

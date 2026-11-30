@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 预算与挣值接口（20261127-chenweihua，契约 05 §16）
+ * 预算与挣值接口（，契约 05 §16）
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -69,7 +69,7 @@ public class PmBudgetController {
         return R.ok(budgetService.summary(pid, eacMode));
     }
 
-    /** 20261127-chenweihua：挣值历史趋势（每日快照），契约补充端点 */
+    /** 挣值历史趋势（每日快照），契约补充端点 */
     @SaCheckPermission("pm:budget:query")
     @GetMapping("/evm-trend")
     public R<java.util.List<Map<String, Object>>> evmTrend(@RequestParam String projectId,

@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * BI 大屏查询应用服务。
- * 20261007-chenweihua：P5。大屏只读快照表，不碰订单表——大屏 15 秒轮询一次，
+ * P5。大屏只读快照表，不碰订单表——大屏 15 秒轮询一次，
  * 直查订单表会把业务库拖垮；快照由定时任务预聚合，这里只做取数与拼装。
  *
  * <p>出参 {@link BiPanelVO} 与前端 {@code Api.Reservation.BiPanel} 逐字段对应，
@@ -51,7 +51,7 @@ public class BiQueryApplicationService {
 
         LocalDate today = LocalDate.now();
         LocalDate trendFrom = today.minusDays(13);
-        // 20261007-chenweihua 审计修复：整个面板只查一次快照表。
+        // 审计修复：整个面板只查一次快照表。
         // 此前 buildKpis 里每个 KPI 各查「今天 + 昨天」两次（3×2=6 次），
         // 而 listByPeriod 返回的是区间内全部 metricKey 的行——同一批数据被反复取回又丢弃。
         // 大屏 15 秒轮询一次，9 次查询意味着每分钟 36 次查库，N+1 把

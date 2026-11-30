@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * 消息已读回执持久化对象（表 im_message_read_receipt）
  *
- * <p>20261020-chenweihua-让 IM 已读回执真正落库。</p>
+ * <p> IM 已读回执真正落库。</p>
  *
  * <p>背景：{@code ImReadRecordService} 的回执原先只存 Redis（30 天 TTL），
  * 应用重启/Redis 丢数据后「谁读了我发的消息」就查不到了。
@@ -23,8 +23,6 @@ import java.time.LocalDateTime;
  *
  * <p>对应建表脚本：{@code db/migration/20261020_im_message_read_receipt.sql}</p>
  *
- * @author chenweihua
- * @date 2026-10-20
  */
 @Getter
 @Setter

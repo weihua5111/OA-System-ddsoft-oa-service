@@ -5,9 +5,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * 20260324-陈伟华-新增：创建用户请求 DTO
+ * 新增：创建用户请求 DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class CreateUserCommand {

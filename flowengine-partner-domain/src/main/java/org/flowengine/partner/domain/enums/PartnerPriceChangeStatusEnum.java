@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 价格变更状态（契约 03 卷 §3.6 partner_price_change_status）。
- * 20261116-chenweihua：四值含 implemented —— demo 审批只产出 approved/rejected，
+ * 四值含 implemented —— demo 审批只产出 approved/rejected，
  * implemented 为契约预留值（服务不产出，迁移 29 字典已注明），枚举一并收敛防止前端另传。
  */
 @Getter

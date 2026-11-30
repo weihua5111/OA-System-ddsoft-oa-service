@@ -3,7 +3,7 @@ package org.flowengine.crm.domain.enums;
 /**
  * 自动祝福的联系人口径（BP-07）。
  *
- * <p>20261102-chenweihua：原型《自动祝福功能设置》的「客户联系人」只有两档 ——
+ * <p>：原型《自动祝福功能设置》的「客户联系人」只有两档 ——
  * 首要联系人 / 全部联系人。
  */
 public enum BlessingContactModeEnum {

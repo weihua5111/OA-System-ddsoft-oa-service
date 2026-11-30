@@ -3,8 +3,6 @@ package org.flowengine.workflow.application.portal.dto;
 /**
  * 笔记查询请求对象
  *
- * @author ChenWeihua
- * @since 2026-04-02
  */
 public class NoteQueryDTO {
 

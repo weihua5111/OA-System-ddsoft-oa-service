@@ -14,8 +14,6 @@ import java.lang.annotation.*;
  * }
  * </pre>
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
@@ -37,7 +35,7 @@ public @interface Idempotent {
     String key();
 
     /**
-     * 幂等业务域，20261015-chenweihua 新增。
+     * 幂等业务域， 新增。
      * <p>
      * 为什么需要：默认的幂等键是 {@code idempotent:{类名}.{方法名}:{key}}，
      * 同一个业务动作只要挂在不同 Controller 方法上就会生成不同的键，彼此互不感知。

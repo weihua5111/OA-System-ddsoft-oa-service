@@ -35,8 +35,6 @@ import static org.mockito.Mockito.when;
  * 本类是 A1-1「消除 application 层 Process definition 查询穿透」的行为基线：
  * 改造后六条用例全部保持通过，仅把「关联流程定义」的实现从 Mapper 换成领域查询端口。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)

@@ -27,8 +27,6 @@ import java.util.stream.Collectors;
  * 作者：chenweihua
  * 说明：此服务为查询侧统计服务，聚合统计查询统一走 domain 的 InstInfoRepository 端口，
  *       不再直接依赖 InstInfoMapper。
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @CQRSQueryService(reason = "聚合统计查询涉及复杂的数据分组和计算，不适合简单的Repository端口抽象")
@@ -235,7 +233,7 @@ public class ProcessInstanceStatisticsService {
 
         long startTime = System.currentTimeMillis();
 
-        // 20261015-chenweihua：parallelStream() → 专用有界线程池。
+        // parallelStream() → 专用有界线程池。
         // 为什么必须改：parallelStream 跑在 JVM 全局共享的 ForkJoinPool.commonPool 上，
         // 每个元素要做 7 次 DB 查询，100 个用户就是 700 次查询把 commonPool 占满，
         // 会连带饿死全应用其他 parallelStream 与 CompletableFuture.supplyAsync —— "优化版"比串行版更差。
@@ -274,7 +272,7 @@ public class ProcessInstanceStatisticsService {
         List<ProcessInstanceStatisticsDTO> statisticsList = new ArrayList<>();
         List<String> cacheMissUsers = new ArrayList<>();
 
-        // 20261015-chenweihua：原来逐次 RedisUtils.getCacheObject 是 N 次串行 RTT，
+        // 原来逐次 RedisUtils.getCacheObject 是 N 次串行 RTT，
         // 改用 Redisson RBuckets 一次管道取回全部 key，把 N 次往返压缩成 1 次。
         Map<String, ProcessInstanceStatisticsDTO> cachedMap = readCacheBatch(userIds);
         for (String userId : userIds) {
@@ -316,7 +314,7 @@ public class ProcessInstanceStatisticsService {
     /**
      * 批量统计入参校验。
      *
-     * <p>20261015-chenweihua：为什么必须有上限——这两个接口的入参是无限制的 {@code List<String>}，
+     * <p>：为什么必须有上限——这两个接口的入参是无限制的 {@code List<String>}，
      * 每个用户要跑 7 次 COUNT 查询，不做限制的话调用方一次传几千个用户就等于一次 DB 洪泛，
      * 且线程池再有界也会被队列堆满后触发背压打到调用线程上。这里在 service 层硬拦截，
      * 而不是只在 Controller 层加注解——服务内部编排场景同样需要有这道防线。
@@ -335,7 +333,7 @@ public class ProcessInstanceStatisticsService {
     /**
      * 一次 Redis 往返取回全部用户统计缓存。
      *
-     * <p>20261015-chenweihua：原来是 {@code for (userId : userIds) getCacheObject(key)}，
+     * <p>：原来是 {@code for (userId : userIds) getCacheObject(key)}，
      * 100 个用户就是 100 次串行 RTT，接口耗时里有一半花在来回网络上。
      * {@code RBuckets.get} 走管道一次拿到全部 key，且序列化方式与 {@code getCacheObject} 一致
      * （两者都用 Redisson 默认编解码器），不存在读串/反序列化不兼容的问题。

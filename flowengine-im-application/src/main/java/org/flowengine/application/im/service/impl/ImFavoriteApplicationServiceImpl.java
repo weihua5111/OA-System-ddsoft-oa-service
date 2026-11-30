@@ -32,7 +32,7 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
     /**
      * 深分页上限：最多翻到第 10 万条。
      * <p>
-     * 20261017-chenweihua：OFFSET 是要数据库先扫过再丢弃的，超过这个量级没有性能意义，
+     * OFFSET 是要数据库先扫过再丢弃的，超过这个量级没有性能意义，
      * 不设限等于允许构造 page 参数把数据库拖垮。上限值取业务上不可能触及的量级，
      * 正常用户永远碰不到，只拦恶意构造。
      */
@@ -128,7 +128,7 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
         if (userId == null) {
             return new Page<>(p, size);
         }
-        // 20261017-chenweihua：offset 改 long。
+        // offset 改 long。
         // 原来 (p - 1) * size 用 int，page=21500000、pageSize=100 时结果回绕成负数，
         // PostgreSQL 直接拒绝（OFFSET 不能为负），错误又被 Controller 的 catch(Exception)
         // 吞成"获取收藏列表失败"，本该是参数校验的问题被表现成数据库故障。
@@ -140,7 +140,7 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
         for (ImMessageFavoritePO row : rows) {
             list.add(toDto(row));
         }
-        // 20261017-chenweihua：这里是手写 LIMIT/OFFSET 查询，不是 MP 的 selectPage，
+        // 这里是手写 LIMIT/OFFSET 查询，不是 MP 的 selectPage，
         // total 不会被自动回填，必须显式 count 一次，否则前端分页控件拿不到总条数。
         // 代价是每次请求多一条 COUNT，走 user_id 索引（idx_im_fav_user_time），收藏量级下可忽略。
         Page<MessageFavoriteDTO> result = new Page<>(p, size);

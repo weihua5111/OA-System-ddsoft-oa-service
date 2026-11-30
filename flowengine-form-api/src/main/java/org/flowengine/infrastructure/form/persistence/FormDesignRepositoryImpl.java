@@ -26,14 +26,13 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 20260628-陈伟华-表单设计仓储实现（DDD 完整版）
+ * 表单设计仓储实现（DDD 完整版）
  *
  * 按领域对象拆分：
  * - 表单设计聚合根（FormDesign）的主操作
  * - 内容、分类、字段版本、预警、关注等操作委托给对应专用仓储
  * - 报表 / 仪表盘等大数据查询委托 FormDataReportMapper
  *
- * @author Cursor (20260628 完整实现)
  */
 @Repository
 @RequiredArgsConstructor
@@ -45,7 +44,6 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
     private final FormFollowMapper formFollowMapper;
     private final FormDataReportMapper formDataReportMapper;
 
-    // 20260628-委托给专用仓储，复用其完整实现
     private final FormDesignContentRepository contentRepository;
     private final FormDesignGroupRepository groupRepository;
     private final FormFieldVersionRepository fieldVersionRepository;
@@ -327,7 +325,7 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
 
     @Override
     public List<FormDesignGroup> findAllGroups(FormDesignGroup query) {
-        // 20260628-简化处理：query 暂不用于过滤，直接返回全量
+        // query 暂不用于过滤，直接返回全量
         return groupRepository.findAll();
     }
 
@@ -497,7 +495,7 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
         if (StringUtils.isNotBlank(query.getType())) {
             wrapper.eq(FormDesignPO::getType, query.getType());
         }
-        // 20260730-陈伟华-新增：上架市场过滤（表单市场专用）
+        // 上架市场过滤（表单市场专用）
         if (StringUtils.isNotBlank(query.getShelvesMarket())) {
             wrapper.eq(FormDesignPO::getShelvesMarket, query.getShelvesMarket());
         }

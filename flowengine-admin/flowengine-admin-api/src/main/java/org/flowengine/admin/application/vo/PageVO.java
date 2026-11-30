@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 分页结果VO
  *
- * @author ChenWeihua
  */
 @Data
 @Schema(description = "分页结果VO")

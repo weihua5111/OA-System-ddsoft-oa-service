@@ -5,7 +5,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * 20260405-PDF转换配置类
  * 用于配置PDF转换服务相关参数
  */
 @Data

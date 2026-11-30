@@ -19,7 +19,6 @@ import java.util.Map;
  * 被依赖：FlowHallConfigRepository / FlowHallConfigApplicationService / FlowHallConfigRepositoryAdapter
  * 约束：一个 definitionId 在同一租户下只对应一条未删除记录，由数据库部分唯一索引兜底
  *
- * 20261104-chenweihua
  *
  * 为什么数组/对象型字段一律用 List<Map> 与 Map，而不是逐一定义值对象：
  * 这份配置后端只做「整体存取」，字段结构完全由前端 hall-config/config.ts 决定且仍在持续演进

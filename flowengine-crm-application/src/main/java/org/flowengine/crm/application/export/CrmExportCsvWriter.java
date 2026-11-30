@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * CSV 写出器（只管 CSV 语法，不管取值）。
  *
- * <p>20261026-chenweihua：
+ * <p>：
  * <ul>
  *   <li><b>UTF-8 BOM</b>：Excel 打开没有 BOM 的 UTF-8 CSV 会按本地编码猜，中文全是乱码。
  *       BOM 由调用方在写首行前输出（{@link #BOM}）。</li>

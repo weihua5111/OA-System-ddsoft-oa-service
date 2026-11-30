@@ -29,14 +29,14 @@ import java.util.List;
 
 /**
  * 费用应用服务。
- * 20261026-chenweihua：费用本身不走审批（契约 §4.4 只有通用 CRUD），
+ * 费用本身不走审批（契约 §4.4 只有通用 CRUD），
  * 审批发生在报销单上；费用侧只提供「挂到哪张报销单」这一个关联动作。
  *
  * <p><b>数据权限口径</b>：费用是 owner 类资源（契约 §2.2），列表默认收敛到当前登录人。
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmExpenseApplicationService")
@@ -49,13 +49,13 @@ public class ExpenseApplicationService {
 
     /**
      * 订单仓储（BP-11）。
-     * 20261030-chenweihua：费用的归属部门取自所属订单（与历史回填口径一致）。
+     * 费用的归属部门取自所属订单（与历史回填口径一致）。
      */
     private final FeCrmOrderRepository orderRepository;
 
     /**
      * 财务域公共支持（BP-11）。
-     * 20261030-chenweihua：数据权限口径收在这里，应用服务与导出取数共用同一份。
+     * 数据权限口径收在这里，应用服务与导出取数共用同一份。
      */
     private final CrmFinanceSupport financeSupport;
 
@@ -99,7 +99,7 @@ public class ExpenseApplicationService {
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         expense.setRemark(cmd.getRemark());
         expense.setDelFlag("0");
-        // 20261030-chenweihua（BP-11）：归属部门取所属订单的部门（与历史回填口径一致）
+        // 归属部门取所属订单的部门（与历史回填口径一致）
         FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
         expense.setDeptId(order != null && order.getDeptId() != null
                 ? order.getDeptId() : FinanceUserSupport.currentDeptId());
@@ -108,7 +108,7 @@ public class ExpenseApplicationService {
 
     /**
      * 修改费用。
-     * 20261026-chenweihua：已报销的费用不允许改金额 ——
+     * 已报销的费用不允许改金额 ——
      * 报销单上的金额是按费用金额汇总出来的，改了费用不改报销单，两边就对不上了。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -177,7 +177,7 @@ public class ExpenseApplicationService {
 
     /**
      * 把费用关联到报销单。
-     * 20261026-chenweihua：关联同时写两个方向 ——
+     * 关联同时写两个方向 ——
      * 费用侧记 reimbursement_id、报销单侧补 expense_ids，
      * 只写一边会出现「费用认了这张报销单、报销单却没列这笔费用」，报销金额与明细永远对不上。
      */
@@ -215,7 +215,7 @@ public class ExpenseApplicationService {
     /**
      * 存在性 + 数据范围校验：不存在抛业务异常，越权抛 403。
      *
-     * <p>20261106-chenweihua（审计 B1，CWE-639）：与回款单/发票同一处缺陷 ——
+     * <p> B1，CWE-639）：与回款单/发票同一处缺陷 ——
      * 列表按数据范围收敛，按 id 的单条操作（detail / update / remove / submit）不收敛。
      * 口径与列表同为 {@link CrmScopeGuard}（费用的归属维度是 owner_id）。
      */
@@ -262,7 +262,7 @@ public class ExpenseApplicationService {
     /**
      * 列表查询前的准备：数据权限收敛。
      *
-     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * <p>：口径收在 {@link CrmFinanceSupport}，
      * 应用服务与导出取数共用同一份。
      */
     private ExpenseQuery prepareQuery(ExpenseQuery query) {

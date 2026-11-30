@@ -1,5 +1,5 @@
 -- ================================================================
--- 20261105-chenweihua：修复 V20261105_06 迁移留下的「按钮配置只有主办人有」缺陷
+-- 修复 V20261105_06 迁移留下的「按钮配置只有主办人有」缺陷
 -- ================================================================
 -- 【问题】
 --   V20261105_06 只给 sponsor.do 填了 13 个按钮，其余四个角色
@@ -76,7 +76,7 @@ built AS (
                     'label', b.label,
                     'value', (',' || rd.default_keys) LIKE ('%,' || b.key || ',%'),
                     'foldFlag', b.fold_flag,
-                    -- 20261105-chenweihua：不写 position。position 的语义是「上/下位置」
+                    -- 不写 position。position 的语义是「上/下位置」
                     -- （按钮配置面板存字符串 '1'/'2'），这里填数字 0 是把序号当位置用，
                     -- 会被详情页按「数字 2 = 折叠」的旧判定误判。留空 = 不指定位置。
                     'disabled', false
@@ -115,7 +115,7 @@ targets AS (
          OR jsonb_array_length(COALESCE(s.button_config::jsonb->'ccSignUser'->'done', '[]'::jsonb)) = 0
          OR jsonb_array_length(COALESCE(s.button_config::jsonb->'assignUser'->'do',   '[]'::jsonb)) = 0
          OR jsonb_array_length(COALESCE(s.button_config::jsonb->'assignUser'->'done', '[]'::jsonb)) = 0
-          -- 20261105-chenweihua：sponsor.done 为空也要进补齐范围（.06 只造了 do）
+          -- sponsor.done 为空也要进补齐范围（.06 只造了 do）
          OR jsonb_array_length(COALESCE(s.button_config::jsonb->'sponsor'->'done', '[]'::jsonb)) = 0
           )
 )
@@ -140,7 +140,7 @@ SET button_config = (
                                                  AND jsonb_array_length(COALESCE(t.cfg->'assignUser'->'done', '[]'::jsonb)) = 0
                                                THEN r_assign.doc ELSE t.cfg->'assignUser' END, true),
                  '{sponsor}',
-                 -- 20261105-chenweihua：sponsor 的 do/done 要分别判断。
+                 -- sponsor 的 do/done 要分别判断。
                  -- 原实现只看 do 是否为空就整体保留 sponsor，
                  -- 而 V20261105_06 造的是「do 有 13 项 + done 为空数组」，
                  -- 于是 do 非空 ⇒ 整体保留 ⇒ done 永远补不上，

@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 流程实例VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "流程实例响应对象")

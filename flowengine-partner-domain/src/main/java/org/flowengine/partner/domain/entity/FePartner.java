@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴主档（契约 01 卷资源 info，表 fe_partner）。
- * 20261115-chenweihua：伙伴是伙伴关系管理的核心主体，status 是生命周期状态机
+ * 伙伴是伙伴关系管理的核心主体，status 是生命周期状态机
  * （potential→registered→auditing→qualified→frozen→blacklisted→exited），
  * 流转只能经专用接口 POST /partner/info/status（必带原因、写 change_log），
  * 通用编辑不碰 status。

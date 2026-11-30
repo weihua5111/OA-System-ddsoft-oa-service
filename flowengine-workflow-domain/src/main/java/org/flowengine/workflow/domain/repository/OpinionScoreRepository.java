@@ -7,12 +7,10 @@ import java.util.List;
 /**
  * 意见评分仓储接口（domain 端口）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 OpinionScoreApplicationService 对
+ * <p> 第 6 批新增：把 OpinionScoreApplicationService 对
  * infrastructure OpinionScorePO/OpinionScoreMapper 的依赖收敛为领域语义，
  * 出参用领域模型 {@link OpinionScore}。只放当前真正被调用的方法。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface OpinionScoreRepository {
 

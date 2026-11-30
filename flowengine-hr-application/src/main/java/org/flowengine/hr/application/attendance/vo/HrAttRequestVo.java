@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 假勤单据出参（契约 HrAttRequest，types/api/hr/attendance.ts L75-87，extends HrDocBase）。
- * 20261117-chenweihua B4-T4：照 B2/B3 VO 先例回填 createBy/createTime 审计公共列（实体 @JsonIgnore）——
+ * B4-T4：照 B2/B3 VO 先例回填 createBy/createTime 审计公共列（实体 @JsonIgnore）——
  * request.vue 列表按 createTime.localeCompare 排序，缺则 TypeError；status 由 approvalStatus 承接；
  * startTime/endTime/approvedTime 格式化 yyyy-MM-dd HH:mm:ss（契约字符串）；attachments JSON 整块出参；
  * 空串↔null 互映射；revision/remark 保留。Controller 边界只读投影。

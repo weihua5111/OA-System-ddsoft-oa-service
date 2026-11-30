@@ -5,7 +5,6 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 写侧公共戳记：租户/操作人/时间。
  * 为什么显式 setTenantId：PlusTenantLineHandler.ignoreInsert 在 INSERT 已含 tenant_id 列时
  * 返回 true（不再自动补租户），PO 带 tenantId 字段就必须自己赋值，否则落 null 违反 NOT NULL。

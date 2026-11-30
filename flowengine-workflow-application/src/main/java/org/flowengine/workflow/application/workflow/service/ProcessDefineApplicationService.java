@@ -18,8 +18,6 @@ import java.util.List;
 /**
  * 流程定义应用服务
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

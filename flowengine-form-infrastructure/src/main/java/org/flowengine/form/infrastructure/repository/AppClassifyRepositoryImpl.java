@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 /**
  * 应用分类仓储实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Repository

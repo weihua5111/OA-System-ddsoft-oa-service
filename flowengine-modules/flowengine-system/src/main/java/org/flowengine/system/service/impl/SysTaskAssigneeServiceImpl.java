@@ -28,7 +28,6 @@ import java.util.Map;
 /**
  * 工作流设计器获取任务执行人
  *
- * @author 陈伟华
  */
 @RequiredArgsConstructor
 @Service

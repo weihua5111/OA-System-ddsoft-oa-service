@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261104-chenweihua 流程「使用帮助（办事指南）」配置表 fe_wf_hall_config
+-- 流程「使用帮助（办事指南）」配置表 fe_wf_hall_config
 --
 -- 依赖：无（全新表，不引用任何既有表的外键）
 -- 被依赖：org.flowengine.workflow.infrastructure.workflow.persistence.FlowHallConfigPO

@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-表单设计内容 PO（持久化对象）
+ * 表单设计内容 PO（持久化对象）
  * 迁移自 jeespring-formdesign/FormDesignContent.java
  */
 @TableName(value = "form_design_content", autoResultMap = true)

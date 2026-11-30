@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 培训计划应用服务接口（资源 trainingPlan）。
- * 20261117-chenweihua：create 置 draft；年度四位整数、课程必选且存在、预算非负、适用部门必选
+ * create 置 draft；年度四位整数、课程必选且存在、预算非负、适用部门必选
  * （training/plan.vue planFieldsError 口径，保存与启用共用）；通用 update/remove 仅 draft 可改/可删，
  * remove 另被报名引用禁删；启用/关闭动作归 T5（启用前复核数据门）；
  * 通用 CRUD 无副作用不写 changeLog（B1/B2 裁决红线）。

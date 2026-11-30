@@ -28,7 +28,6 @@ import java.util.List;
 /**
  * 公告 服务层实现
  *
- * @author 陈伟华
  */
 @RequiredArgsConstructor
 @Service

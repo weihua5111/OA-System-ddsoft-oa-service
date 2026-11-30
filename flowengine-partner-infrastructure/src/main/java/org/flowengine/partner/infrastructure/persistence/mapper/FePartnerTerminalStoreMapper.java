@@ -6,7 +6,6 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerTerminalStoreP
 
 /**
  * fe_partner_terminal_store Mapper（零 XML、零裸 SQL，契约 00 §4）。
- * 20261116-chenweihua。
  */
 @Mapper
 public interface FePartnerTerminalStoreMapper extends BaseMapper<FePartnerTerminalStorePO> {

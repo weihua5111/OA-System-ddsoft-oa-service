@@ -22,8 +22,6 @@ import java.time.LocalDateTime;
  * {@code org.flowengine.workflow.infrastructure.adapter.ForwardRecordRepositoryAdapter}
  * 内手写逐字段完成，不使用反射 / BeanUtils。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 public class ForwardRecord {

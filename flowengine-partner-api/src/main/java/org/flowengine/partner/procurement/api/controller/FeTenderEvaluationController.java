@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 评标接口（契约 06 卷 §6.5.1 读 + §6.5.2 评审打分/出具报告）。
  *
- * <p>20261117-chenweihua：打分出参 R&lt;EvalScore&gt;、报告出参 R&lt;Evaluation&gt;，成功文案经 R.okMsg 原样回传。
+ * <p>：打分出参 R&lt;EvalScore&gt;、报告出参 R&lt;Evaluation&gt;，成功文案经 R.okMsg 原样回传。
  * 权限段 partner:procurement:evaluation:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

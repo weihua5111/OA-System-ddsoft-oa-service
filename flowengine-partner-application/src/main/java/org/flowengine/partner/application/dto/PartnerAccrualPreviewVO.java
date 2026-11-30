@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 计提试算出参（契约 04 卷 §4.2 AccrualPreviewVO：{ lines, total }，绝不落库）。
- * 20261116-chenweihua：lines 每行 { partnerId, amount=计提额, basis=基数, detail=命中说明 }；
+ * lines 每行 { partnerId, amount=计提额, basis=基数, detail=命中说明 }；
  * total = Σ amount（scale4）。
  */
 @Data

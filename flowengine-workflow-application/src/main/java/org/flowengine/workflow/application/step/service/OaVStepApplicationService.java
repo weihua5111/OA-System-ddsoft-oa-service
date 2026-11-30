@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
  * OA虚拟步骤应用服务
  * <p>
  * 提供OA虚拟步骤的完整CRUD操作
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

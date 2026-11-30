@@ -25,7 +25,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261115-chenweihua
  * 运营读服务单测（审计整改 L3：快照行缺失兜底零值，不再 NPE 打成 500）。
  */
 @Tag("local")

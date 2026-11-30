@@ -10,7 +10,6 @@ import org.flowengine.common.tenant.helper.TenantHelper;
 /**
  * 多租户redis缓存key前缀处理
  *
- * @author 陈伟华
  */
 @Slf4j
 public class TenantKeyPrefixHandler extends KeyPrefixHandler {

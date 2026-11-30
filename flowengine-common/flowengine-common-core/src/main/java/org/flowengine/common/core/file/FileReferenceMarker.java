@@ -1,7 +1,7 @@
 package org.flowengine.common.core.file;
 
 /**
- * 20261123-chenweihua：文件"业务确认"标记端口。
+ * 文件"业务确认"标记端口。
  *
  * <p>存在的原因：文件统一入口（{@code POST /admin/file_upload/direct}）只负责落盘 + 写
  * {@code fe_file_manager}，业务登记（流程附件、任务附件、印章、图标、合同、轮播图）

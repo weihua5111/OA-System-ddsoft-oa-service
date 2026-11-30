@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * 字段与 {@code FormMacroPO} 逐字同名、顺序一致：一对一无增减，
  * 避免 PO↔领域模型互转时静默漏字段。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

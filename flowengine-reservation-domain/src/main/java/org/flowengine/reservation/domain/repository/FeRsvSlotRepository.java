@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 时段库存仓储。
- * 20261007-chenweihua：领域层只认这个端口，不认 Mapper。
+ * 领域层只认这个端口，不认 Mapper。
  * 扣减类方法（reserve/release）刻意放在仓储而非应用层，
  * 因为它们的价值恰恰在于「不暴露实体给调用方改」——只给一个扣减方法，
  * 调用方就不可能绕开条件更新去写 booked_count。

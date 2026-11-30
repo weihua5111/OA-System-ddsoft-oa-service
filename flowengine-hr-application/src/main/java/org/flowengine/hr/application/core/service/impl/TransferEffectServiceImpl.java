@@ -33,7 +33,7 @@ import java.util.Objects;
 
 /**
  * 异动生效联动服务实现（前端 hr-effects.ts effectTransfer 同语义，单事务原子写入）。
- * 20261117-chenweihua：幂等短路最先 → 状态门 → 员工存在；after_data 快照 {deptId, postId, levelId, salary}
+ * 幂等短路最先 → 状态门 → 员工存在；after_data 快照 {deptId, postId, levelId, salary}
  * 逐字段「有值且变化才写才留痕」（前端 TRANSFER_FIELDS 同口径）：
  * deptId→sys_user.dept_id、postId→sys_user_post（新主岗+原兼岗，旧主岗剔除）+extension.primary_post_id、
  * levelId→extension.job_level_id、salary>0 且与最新定薪不同→hr_salary_history。

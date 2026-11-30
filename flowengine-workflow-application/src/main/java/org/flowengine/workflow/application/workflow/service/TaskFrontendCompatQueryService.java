@@ -43,8 +43,6 @@ import java.util.stream.Collectors;
  *
  * <p>本类只承接「兼容路径原有的查询与补全动作」，不新增业务语义。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -59,11 +57,11 @@ public class TaskFrontendCompatQueryService {
     private final StepSignUserQueryRepository stepSignUserQueryRepository;
     private final InstStepQueryRepository instStepQueryRepository;
     private final SysUserProfileGateway sysUserProfileGateway;
-    /** 20261112-业务类型兜底要用「流程定义 → 分类」，走领域仓储不直连 Mapper */
+    /**  → 分类」，走领域仓储不直连 Mapper */
     private final WorkflowModelRepository workflowModelRepository;
     private final CategoryRepository categoryRepository;
     /**
-     * 20261127-chenweihua：收回按钮要按「当前登录人是否实际下推人」判断，
+     * 收回按钮要按「当前登录人是否实际下推人」判断，
      * 登录态取 {@code TaskSupportService#resolveLoginUserId()}（与撤回、提交等写链路同一口径，
      * 不能信任前端传的 userId）。
      */
@@ -307,7 +305,7 @@ public class TaskFrontendCompatQueryService {
     // ==================== 列表展示字段补全（当前办理人姓名 / 业务类型） ====================
 
     /**
-     * 20261112-chenweihua-给任务列表补两个「只用于展示」的字段，各接口返回前调一次即可。
+     * 给任务列表补两个「只用于展示」的字段，各接口返回前调一次即可。
      *
      * <p><b>1) currentHandlerName —— 当前办理人姓名</b><br>
      * 引擎把待办人写在 {@code fe_wf_inst_step.deal_user}，写入口径是登录态复合标示
@@ -362,7 +360,7 @@ public class TaskFrontendCompatQueryService {
                 task.setBusinessType(categoryNames.get(task.getProcKey()));
             }
         }
-        // 4) 20261127-chenweihua：回填「能否收回」，口径见 batchCanWithdraw
+        // 4) ：回填「能否收回」，口径见 batchCanWithdraw
         Map<String, Boolean> canWithdraw = batchCanWithdraw(tasks);
         for (TaskVO task : tasks) {
             task.setCanWithdraw(Boolean.TRUE.equals(canWithdraw.get(task.getInstId())));
@@ -370,7 +368,7 @@ public class TaskFrontendCompatQueryService {
     }
 
     /**
-     * 20261127-chenweihua（收回功能规则变更）：批量计算每行能否收回。
+     * 批量计算每行能否收回。
      *
      * <p><b>业务规则</b>（用户 20261127 明确）：流程提交后、下一步骤的主办人/经办人
      * <b>还没阅读</b>之前，只有<b>实际把流程从本步骤下推到下一步骤的那个人</b>
@@ -524,7 +522,7 @@ public class TaskFrontendCompatQueryService {
     }
 
     /**
-     * 20261121-chenweihua：D9 —— 批量解析 procKey → 分类ID（字符串）。
+     * D9 —— 批量解析 procKey → 分类ID（字符串）。
      * <p>
      * 抄送列表按分类过滤要用：实例本身不存 categoryId，分类挂在流程模型上
      * （fe_wf_model.category_id，即 fe_wf_category.id 数字主键），与前端分类树

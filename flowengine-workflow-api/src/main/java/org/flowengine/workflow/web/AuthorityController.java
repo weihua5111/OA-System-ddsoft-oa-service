@@ -48,7 +48,7 @@ public class AuthorityController {
     public R<Void> saveUserAuthorities(
             @Parameter(description = "流程定义ID") @RequestParam String flowId,
             @RequestBody List<Map<String, Object>> authorities) {
-        // 20261017-R2B(R2-038)：授权配置保存属管理动作，无已注册 edit 权限点，内联管理员守卫
+        // 授权配置保存属管理动作，无已注册 edit 权限点，内联管理员守卫
         assertAuthorityManageAdmin();
         log.info("保存用户权限: flowId={}, count={}", flowId, authorities.size());
         authorityApplicationService.saveUserAuthorities(flowId, authorities);
@@ -108,7 +108,7 @@ public class AuthorityController {
     }
 
     /**
-     * 20261017-R2B(R2-038)：授权配置保存属管理动作。模块内无已注册的
+     * 038)：授权配置保存属管理动作。模块内无已注册的
      * workflow:authority:edit 权限点（新增需数据库菜单配置，否则全员 403），
      * 按 fix-spec 权限点决策规则③内联管理员守卫；删除复用已注册的 workflow:authority:remove。
      */

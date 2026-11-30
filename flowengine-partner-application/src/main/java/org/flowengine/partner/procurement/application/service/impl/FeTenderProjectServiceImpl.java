@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 招标项目应用服务实现（契约 06 卷 §6.5.1/§6.5.3）。20261117-chenweihua：只注入 Repository 端口。
+ * 招标项目应用服务实现（契约 06 卷 §6.5.1/§6.5.3）。：只注入 Repository 端口。
  * 详情聚合项目 + 标段 + 公告 + 里程碑；主档 CRUD 预留（无 version）；删除逻辑删。
  */
 @Slf4j

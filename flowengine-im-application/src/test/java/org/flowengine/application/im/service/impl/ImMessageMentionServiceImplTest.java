@@ -34,9 +34,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua：@提及服务的设计口径单测（D4/D5/D6/D7 + 消息删除后的提及收口）。
+ * @提及服务的设计口径单测（D4/D5/D6/D7 + 消息删除后的提及收口）。
  *
- * @author chenweihua
  */
 @Tag("dev")
 @Tag("local")

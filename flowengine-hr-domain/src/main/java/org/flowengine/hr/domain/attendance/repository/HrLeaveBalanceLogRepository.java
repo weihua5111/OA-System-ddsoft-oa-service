@@ -5,7 +5,7 @@ import org.flowengine.hr.domain.common.PageResult;
 
 /**
  * 假期余额账本仓储端口。
- * 20261117-chenweihua：<b>只写不改</b> —— 端口刻意不提供 update/delete，从分层上杜绝账本被改写（照 B0 log 口径）。
+ * <b>只写不改</b> —— 端口刻意不提供 update/delete，从分层上杜绝账本被改写（照 B0 log 口径）。
  * 查询永远带 del_flag='0' 过滤（不用 @TableLogic）。
  */
 public interface HrLeaveBalanceLogRepository {

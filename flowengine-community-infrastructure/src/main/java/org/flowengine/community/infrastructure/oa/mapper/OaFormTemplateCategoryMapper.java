@@ -7,8 +7,6 @@ import org.flowengine.community.infrastructure.oa.persistence.OaFormTemplateCate
 /**
  * OA表单模板分类Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaFormTemplateCategoryMapper extends BaseMapper<OaFormTemplateCategoryPO> {

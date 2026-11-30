@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 文件版本服务（B-P3-05：历史/回溯/预览）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskFileVersionService {
 

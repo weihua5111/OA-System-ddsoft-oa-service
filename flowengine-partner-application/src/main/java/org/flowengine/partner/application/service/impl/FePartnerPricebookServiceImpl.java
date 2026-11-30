@@ -36,7 +36,7 @@ import java.util.List;
 
 /**
  * 价盘应用服务实现（契约 03 卷 §3.4 专项族 pricebook，company 档）。
- * 20261116-chenweihua：只注入 Repository 端口；demo/pricebook.ts 守卫序与文案逐字复刻。
+ * 只注入 Repository 端口；demo/pricebook.ts 守卫序与文案逐字复刻。
  *
  * <p><b>归属</b>：价盘跨分公司统一（company 档），无归属列、不做 scope 收敛；
  * 不建契约外通用 CRUD——价格修改一律走 change / change/review 审批动作，不直接改价。

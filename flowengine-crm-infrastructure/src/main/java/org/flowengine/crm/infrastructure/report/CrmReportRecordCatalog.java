@@ -17,7 +17,7 @@ import org.flowengine.crm.infrastructure.report.CrmReportSource;
 /**
  * 记录型报表的定义（12 张）。
  *
- * <p>20261030-chenweihua：这一组报表的共同点是「一段时间内产生的业务单据」，
+ * <p>：这一组报表的共同点是「一段时间内产生的业务单据」，
  * 所以口径统一为：按各自的业务时间列过滤，取窗口内的单据明细。
  * 业务时间列各不相同 ——
  * 线索 / 客户 / 商机 / 订单记录报表按创建时间，
@@ -189,7 +189,7 @@ final class CrmReportRecordCatalog {
     /**
      * 成交商机报表。
      *
-     * <p>20261030-chenweihua：「商机来源」这一列不提供取值 ——
+     * <p>：「商机来源」这一列不提供取值 ——
      * fe_crm_opportunity 表里没有 source 列（后端包 BP-09 补），
      * 页面上显示「—」而不是拿线索的来源冒充。
      */

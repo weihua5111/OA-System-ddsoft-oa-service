@@ -12,7 +12,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 单位换算仓储实现。全局配置按 id 升序（种子插入序）。
  */
 @RequiredArgsConstructor

@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 审核发现项持久化对象（fe_partner_audit_finding，迁移 47）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * opened_at/due_date/verified_at/closed_at 是 date 列（demo 日期粒度），用 LocalDate 落库。

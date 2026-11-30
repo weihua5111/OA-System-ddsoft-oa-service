@@ -14,8 +14,6 @@ import java.util.Map;
 /**
  * 服务使用记录 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaServiceUsageMapper extends BaseMapper<OaServiceUsagePO> {

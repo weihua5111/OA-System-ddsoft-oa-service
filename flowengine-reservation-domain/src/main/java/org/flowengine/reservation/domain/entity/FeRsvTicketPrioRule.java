@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 工单优先级自动判定规则。
- * 20261007-chenweihua：对应 fe_rsv_ticket_prio_rule。
+ * 对应 fe_rsv_ticket_prio_rule。
  *
  * <p><b>解决的问题</b>：报修时若让报修人自己选优先级，他一定选最高——
  * 于是所有人都是 P1，SLA 全部按最严的时限考核，指标失去区分度。

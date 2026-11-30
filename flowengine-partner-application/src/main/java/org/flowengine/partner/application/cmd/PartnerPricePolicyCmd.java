@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 价格政策新增/修改入参（契约 03 卷通用资源 pricePolicy / 附录 A.36，company 档）。
- * 20261116-chenweihua：价格政策跨分公司统一，无归属列；五档价格万元，缺省 0。
+ * 价格政策跨分公司统一，无归属列；五档价格万元，缺省 0。
  */
 @Data
 public class PartnerPricePolicyCmd implements Serializable {

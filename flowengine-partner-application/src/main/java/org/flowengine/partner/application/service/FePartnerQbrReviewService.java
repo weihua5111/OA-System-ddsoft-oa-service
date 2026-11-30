@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 伙伴 QBR 季度业务评审应用服务接口（契约 01 卷资源 qbrReview，owner 档子资源）。
- * 20261116-chenweihua：create 强制 draft/items=[]；item 按 item.id upsert；
+ * create 强制 draft/items=[]；item 按 item.id upsert；
  * publish 置 published 无守卫；未闭环口径 = open|doing。
  */
 public interface FePartnerQbrReviewService {

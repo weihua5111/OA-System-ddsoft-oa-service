@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 会议纪要Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface OaMeetingMinutesMapper extends BaseMapper<OaMeetingMinutesEntity> {

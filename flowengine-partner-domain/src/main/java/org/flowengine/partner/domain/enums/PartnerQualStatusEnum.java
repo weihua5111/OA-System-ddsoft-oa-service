@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 门户资质状态（契约 05 卷 §5.6 专项族 portal，字典 qual_status）。
- * 20261116-chenweihua：真源 demo/portal.ts QualStatus / qualStatusLabel。
+ * 真源 demo/portal.ts QualStatus / qualStatusLabel。
  * pending 审核中 → approved 已通过 / rejected 已驳回（驳回可重提回 pending）；expired 已过期。
  */
 @Getter

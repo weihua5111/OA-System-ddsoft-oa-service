@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261116-chenweihua：状态方案领域模型（ct 重构 T0-04）
+ * 状态方案领域模型（ct 重构 T0-04）
  *
  * <p>承载 ct_status + ct_transition 的配置快照。配置合法性在加载/保存时校验：
  * 终态（DONE/CANCELLED 类别）除显式重开转换外不得流出；不得存在孤岛状态。

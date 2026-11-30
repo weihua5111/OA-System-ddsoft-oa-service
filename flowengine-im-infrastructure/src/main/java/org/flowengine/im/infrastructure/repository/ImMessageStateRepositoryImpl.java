@@ -19,8 +19,6 @@ import java.util.stream.Collectors;
  * 实现消息状态的持久化操作，仅负责PO对象的CRUD操作
  * 领域对象的转换在application层完成
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Slf4j
 @Repository

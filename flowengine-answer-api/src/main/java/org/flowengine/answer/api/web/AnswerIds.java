@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 问答接口层雪花 ID 解析工具（Task 10，照脚手架 §6.3 StudioIds 先例）。
- * 20261126-chenweihua：雪花 ID 是 19 位，超 JS 最大安全整数（2^53-1），前端只能按字符串传输，
+ * 雪花 ID 是 19 位，超 JS 最大安全整数（2^53-1），前端只能按字符串传输，
  * 路径参数一律 String 接收再经本类还原 Long。
  *
  * <p><b>为什么放 web 包而非需求说明写的 api/support</b>：本类按需求说明钉死 package-private，

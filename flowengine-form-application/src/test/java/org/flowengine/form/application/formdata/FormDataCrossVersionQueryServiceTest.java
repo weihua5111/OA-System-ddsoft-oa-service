@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261013-chenweihua: 跨版本查询与超时保护测试（批次 B7 / F7.1）
+ * 跨版本查询与超时保护测试（批次 B7 / F7.1）
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *
@@ -49,7 +49,7 @@ class FormDataCrossVersionQueryServiceTest {
     @Mock
     private FormDataDataScopeResolver dataScopeResolver;
 
-    /** 20261014-chenweihua: 退役字段裁剪委托它（与单版本查询同一出口） */
+    /** 退役字段裁剪委托它（与单版本查询同一出口） */
     @Mock
     private FormDataQueryService queryService;
 

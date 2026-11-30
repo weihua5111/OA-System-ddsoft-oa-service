@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
  * 支付配置实体
  * 存储支付通道、微信等支付配置信息
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

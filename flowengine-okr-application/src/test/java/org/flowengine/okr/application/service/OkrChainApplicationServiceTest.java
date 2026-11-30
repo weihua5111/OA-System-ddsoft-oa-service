@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * M12 链路视图测试（KR → 任务 → 项目）。
  *
- * <p>20261010-chenweihua：方案 §四明确 M12「本期实做，非占位」，
+ * <p>：方案 §四明确 M12「本期实做，非占位」，
  * 而它的验收价值不在于「能查出三层」，而在于<b>把三层摆在一起时不许产生因果暗示</b>。
  * 链路视图是整条红线上最危险的一个界面：一旦把三层的进度并排显示成
  * 「任务 100% → 项目 100% → KR 还没动」，读者会本能地认为 KR 漏更新了。
@@ -60,7 +60,7 @@ class OkrChainApplicationServiceTest {
         linkRepo = new StubLinkRepository();
         taskGateway = new StubTaskGateway();
         projectGateway = new StubProjectGateway();
-        // 20261010-chenweihua：本类测链路组装与「不合并三层进度」的红线，
+        // 本类测链路组装与「不合并三层进度」的红线，
         // 数据权限不参与，故注入 ALL 档位；权限接线由 ChainDataScopeTest 单独覆盖。
         service = new OkrChainApplicationService(
                 objectiveRepo, krRepo, linkRepo, taskGateway, projectGateway, Scopes.permissive());

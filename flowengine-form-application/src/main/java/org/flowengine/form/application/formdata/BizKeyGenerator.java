@@ -3,7 +3,7 @@ package org.flowengine.form.application.formdata;
 import java.util.UUID;
 
 /**
- * 20261013-chenweihua: 业务主键（biz_key）生成
+ * 业务主键（biz_key）生成
  *
  * <p>为什么要 bizKey：原设计把 {@code (inst_id, step_id)} 当业务唯一键，导致数据必须挂在流程实例上，
  * 非流程场景（独立填报、数据收集）根本存不进去 —— {@code FormDataSaveService} 校验

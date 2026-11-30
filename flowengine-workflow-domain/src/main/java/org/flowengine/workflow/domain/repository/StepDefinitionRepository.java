@@ -9,8 +9,6 @@ import java.util.Optional;
  * 步骤定义仓储接口（DDD 端口）
  * 封装 fe_wf_step_definition 表查询操作
  *
- * @author 陈伟华
- * @date 2026-09-04
  * @update 2026-09-05 扩展方法以支持步骤配置模块
  */
 public interface StepDefinitionRepository {

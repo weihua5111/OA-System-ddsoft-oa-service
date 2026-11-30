@@ -7,8 +7,6 @@ import org.flowengine.market.admin.domain.entity.OaProductOrderRefund;
 /**
  * 产品订单退款 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaProductOrderRefundMapper extends BaseMapper<OaProductOrderRefund> {

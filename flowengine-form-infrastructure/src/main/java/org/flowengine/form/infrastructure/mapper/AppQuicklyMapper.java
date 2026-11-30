@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 快捷应用 Mapper
  *
- * @author 陈伟华
  */
 public interface AppQuicklyMapper extends BaseMapper<AppQuicklyPO> {
 

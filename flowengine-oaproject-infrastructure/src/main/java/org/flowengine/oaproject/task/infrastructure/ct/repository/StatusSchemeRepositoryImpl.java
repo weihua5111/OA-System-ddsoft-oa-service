@@ -15,7 +15,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：状态方案仓储实现（ct 重构 T0-04）
+ * 状态方案仓储实现（ct 重构 T0-04）
  * 一次加载方案+状态+转换三表快照（每表一条查询，无 N+1）。
  */
 @Repository

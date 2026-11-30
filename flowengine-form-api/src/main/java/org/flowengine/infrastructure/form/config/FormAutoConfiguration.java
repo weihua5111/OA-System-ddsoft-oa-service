@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
 /**
- * 20260328-陈伟华-表单设计模块自动配置
+ * 表单设计模块自动配置
  *
  * <p>可选加载配置：
  * <ul>
@@ -15,8 +15,6 @@ import org.springframework.context.annotation.ComponentScan;
  *   <li>默认启用 (matchIfMissing=true)</li>
  * </ul>
  *
- * @author 陈伟华
- * @date 2026-04-07
  */
 @AutoConfiguration
 @EnableConfigurationProperties(FormProperties.class)

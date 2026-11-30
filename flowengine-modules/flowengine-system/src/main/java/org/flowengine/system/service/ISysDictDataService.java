@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 字典 业务层
  *
- * @author 陈伟华
  */
 public interface ISysDictDataService {
 

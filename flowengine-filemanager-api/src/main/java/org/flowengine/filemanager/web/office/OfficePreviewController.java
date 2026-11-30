@@ -23,7 +23,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * 20260405-Office预览控制器
  * 方案一：转换API预览服务
  */
 @Slf4j
@@ -42,7 +41,6 @@ public class OfficePreviewController {
     }
 
     /**
-     * 20260405-转换文档为PDF（同步）
      */
     @PostMapping("/convert")
     @Operation(summary = "转换文档为PDF", description = "将Office文档同步转换为PDF格式")
@@ -68,7 +66,6 @@ public class OfficePreviewController {
     }
 
     /**
-     * 20260405-异步转换文档
      */
     @PostMapping("/convert-async")
     @Operation(summary = "异步转换文档", description = "异步转换文档，返回任务ID用于查询进度")
@@ -89,7 +86,6 @@ public class OfficePreviewController {
     }
 
     /**
-     * 20260405-查询转换状态
      */
     @GetMapping("/status/{taskId}")
     @Operation(summary = "查询转换状态", description = "根据任务ID查询文档转换进度")
@@ -107,7 +103,6 @@ public class OfficePreviewController {
     }
 
     /**
-     * 20260405-获取转换结果
      */
     @GetMapping("/result/{taskId}")
     @Operation(summary = "获取转换结果", description = "获取转换完成后的文件信息")
@@ -130,7 +125,6 @@ public class OfficePreviewController {
     }
 
     /**
-     * 20260405-下载转换后的文件
      */
     @GetMapping("/download/{fileName:.+}")
     @Operation(summary = "下载转换后的文件", description = "下载已转换的PDF/HTML文件")
@@ -162,7 +156,6 @@ public class OfficePreviewController {
     }
 
     /**
-     * 20260405-生成缩略图
      */
     @GetMapping("/thumbnail")
     @Operation(summary = "生成缩略图", description = "根据文件URL生成预览缩略图")
@@ -191,7 +184,6 @@ public class OfficePreviewController {
     }
 
     /**
-     * 20260405-获取支持的转换格式
      */
     @GetMapping("/supported-formats")
     @Operation(summary = "获取支持的转换格式", description = "获取文档转换服务支持的输入输出格式")

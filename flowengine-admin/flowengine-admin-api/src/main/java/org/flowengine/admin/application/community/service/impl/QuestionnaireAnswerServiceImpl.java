@@ -27,9 +27,8 @@ import java.util.Map;
 /**
  * 问卷答案服务实现类
  *
- * @author 陈伟华
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  * 注意：SysUserMapper 保留，因为 SysUser 属于系统域，不在本次 community 域重构范围内
  */
 @Slf4j

@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 
 /**
  * 用户扩展持久化对象
- * @author ChenWeihua
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

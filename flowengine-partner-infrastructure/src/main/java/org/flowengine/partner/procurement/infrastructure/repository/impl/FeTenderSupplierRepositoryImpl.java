@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 投标供应商仓储实现（06 卷）。20261117-chenweihua：selectAll 供黑名单数/集中度指标；blacklisted Boolean 过滤；零裸 SQL。
+ * 投标供应商仓储实现（06 卷）。：selectAll 供黑名单数/集中度指标；blacklisted Boolean 过滤；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

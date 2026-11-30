@@ -14,7 +14,6 @@ import java.math.BigDecimal;
  * amount 不能为负；status 枚举校验（apply/approved/refunded），缺省 apply。
  * 工作流流转（retWf）由前端 PUT 改 status，后端不做状态机守卫。修改必带 id/version。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerReturnOrderCmd implements Serializable {

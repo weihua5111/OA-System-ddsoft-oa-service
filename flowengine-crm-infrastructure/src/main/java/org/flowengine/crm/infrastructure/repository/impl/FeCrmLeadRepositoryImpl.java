@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 /**
  * 销售线索仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，不加 @TableLogic，
+ * 显式 del_flag 条件与显式逻辑删除，不加 @TableLogic，
  * 理由与客户仓储一致（客户/线索删除后仍需可查）。
  */
 @RequiredArgsConstructor
@@ -105,7 +105,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
     public PageResult<FeCrmLead> selectPage(int pageNum, int pageSize, LeadQuery query) {
         LambdaQueryWrapper<FeCrmLeadPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmLeadPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmLeadPO::getId, FeCrmLeadPO::getCreateTime);
@@ -118,7 +118,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
     public List<FeCrmLead> selectList(LeadQuery query) {
         LambdaQueryWrapper<FeCrmLeadPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmLeadPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmLeadPO::getId, FeCrmLeadPO::getCreateTime);
@@ -150,7 +150,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
 
     /**
      * 汇总批量更新的影响行数。
-     * 20261026-chenweihua：驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
+     * 驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
      * 直接求和会把一次成功的批量更新算成 0 行，调用方会误判为「没改到」。
      */
     private int sumAffected(List<BatchResult> results) {
@@ -178,7 +178,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
 
     /**
      * 统计同名线索数。
-     * 20261026-chenweihua：只算 del_flag='0' 的记录，理由与客户同名统计一致。
+     * 只算 del_flag='0' 的记录，理由与客户同名统计一致。
      */
     @Override
     public long countByLeadName(String leadName, Long excludeId) {
@@ -195,7 +195,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
 
     /**
      * 按线索名称查线索（只查未删除）。
-     * 20261102-chenweihua（BP-06）：批量导入线索时用它判重 ——
+     * 06）：批量导入线索时用它判重 ——
      * 同名线索多半是同一来源重复提交，重复入库会让跟进工作量翻倍。
      */
     @Override
@@ -214,7 +214,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
 
     /**
      * 统计同手机号线索数。
-     * 20261026-chenweihua：只算 del_flag='0' 的记录，理由与客户同名统计一致。
+     * 只算 del_flag='0' 的记录，理由与客户同名统计一致。
      */
     @Override
     public long countByContactPhone(String contactPhone, Long excludeId) {
@@ -231,7 +231,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
 
     /**
      * 按联系电话查线索（只查未删除）。
-     * 20261102-chenweihua（BP-06）：批量导入线索时用它判重 ——
+     * 06）：批量导入线索时用它判重 ——
      * 同一个号码挂在两条线索上，等于把同一个自然人算成两个商机。
      */
     @Override
@@ -250,7 +250,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
 
     /**
      * 统计同邮箱线索数。
-     * 20261026-chenweihua：只算 del_flag='0' 的记录，理由与客户同名统计一致。
+     * 只算 del_flag='0' 的记录，理由与客户同名统计一致。
      */
     @Override
     public long countByContactEmail(String contactEmail, Long excludeId) {
@@ -267,7 +267,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
 
     /**
      * 组装查询条件。
-     * 20261026-chenweihua：分页与列表两条路径复用同一份条件组装，口径不分叉。
+     * 分页与列表两条路径复用同一份条件组装，口径不分叉。
      */
     private LambdaQueryWrapper<FeCrmLeadPO> buildWrapper(LeadQuery query) {
         LambdaQueryWrapper<FeCrmLeadPO> wrapper = new LambdaQueryWrapper<>();
@@ -279,7 +279,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
                 .eq(StringUtils.isNotBlank(query.getSource()), FeCrmLeadPO::getSource, query.getSource())
                 .eq(query.getLevel() != null, FeCrmLeadPO::getLevel, query.getLevel())
                 .eq(query.getIsPublic() != null, FeCrmLeadPO::getIsPublic, CrmFlagSupport.toFlag(query.getIsPublic()))
-                // 20261102-chenweihua（BP-12）：角色 / 尊称是原型高级搜索面板里的两个筛选位，
+                // 角色 / 尊称是原型高级搜索面板里的两个筛选位，
                 // 此前因为线索表没有这两列而标灰；列补上后一并解禁
                 .eq(StringUtils.isNotBlank(query.getRole()), FeCrmLeadPO::getRole, query.getRole())
                 .eq(StringUtils.isNotBlank(query.getHonorific()), FeCrmLeadPO::getHonorific, query.getHonorific())
@@ -292,7 +292,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
                         query.getDateStart() == null ? null : query.getDateStart().atStartOfDay())
                 .le(query.getDateEnd() != null, FeCrmLeadPO::getCreateTime,
                         query.getDateEnd() == null ? null : LocalDateTime.of(query.getDateEnd(), LocalTime.MAX))
-                // 20261026-chenweihua：原型主筛选行的「最后跟进」筛的是最后跟进时间，
+                // 原型主筛选行的「最后跟进」筛的是最后跟进时间，
                 // 与上面按创建时间的区间是两回事，各自独立过滤
                 .ge(query.getLastFollowupStart() != null, FeCrmLeadPO::getLastFollowupTime, query.getLastFollowupStart())
                 .le(query.getLastFollowupEnd() != null, FeCrmLeadPO::getLastFollowupTime, query.getLastFollowupEnd());
@@ -304,7 +304,7 @@ public class FeCrmLeadRepositoryImpl implements FeCrmLeadRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        // 20261105-chenweihua（BP-14）：只改 is_top 一列，不走整行 update ——
+        // 只改 is_top 一列，不走整行 update ——
         // 整行 update 会把调用方没带上的字段按旧值写回去，容易踩掉并发修改。
         LambdaUpdateWrapper<FeCrmLeadPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.set(FeCrmLeadPO::getIsTop, flag)

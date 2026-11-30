@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 审批中心接口（契约 05 卷 §5.9 专项族 workflow：/partner/workflow，task/list + task/{id}/handle，X3）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows，SLA 权重内存排序+分页，逐条带 slaResult）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows，SLA 权重内存排序+分页，逐条带 slaResult）。
  * 权限：task/list → partner:workflow:list；handle → partner:workflow:edit（菜单迁移随收尾批补）。
  * handle 统一四动作 approve/reject/delegate/withdraw，回各动作成功文案 R.okMsg。
  * id 路径按 String 接收经 PartnerIds 转 Long；cmd 体 required=false 透传，null/动作守卫由服务层给出。</p>

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 配件 / 耗材。
- * 20261007-chenweihua：对应 fe_rsv_part。维修结果录入时按实际用量计费。
+ * 对应 fe_rsv_part。维修结果录入时按实际用量计费。
  *
  * <p><b>stock = -1 表示不管理库存</b>（DDL 注释已定）。
  * 用哨兵值而非加一个「是否管库存」字段，是为了不让人同时维护两个表达同一件事的列——

@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileQuotaPO;
 
 /**
- * 20261115-chenweihua：P1-03 文件存储配额 Mapper。
+ * 03 文件存储配额 Mapper。
  */
 @Mapper
 public interface FeFileQuotaMapper extends BaseMapper<FeFileQuotaPO> {

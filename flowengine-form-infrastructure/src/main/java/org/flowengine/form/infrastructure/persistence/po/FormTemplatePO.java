@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * <p>
  * 对应数据库表 fe_form_template。
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Getter
 @Setter

@@ -29,7 +29,7 @@ import java.util.Set;
 
 /**
  * 自由流仓储实现
- * 20261003-chenweihua：口径对齐同模块 AvueConfigRepositoryImpl——LambdaWrapper 全参数化、
+ * 口径对齐同模块 AvueConfigRepositoryImpl——LambdaWrapper 全参数化、
  * 显式逻辑删除条件、列表查询排除大字段。待办过滤用固定子查询（inSql 常量子句，无注入面）：
  * 任务必须"pending 且恰好被实例 current_task_id 指向"才是可办待办，未来棒次不提前暴露。
  * resolveNames 走 JdbcTemplate 直查 sys_user（avue 模块不依赖 system 模块，取不到时
@@ -269,7 +269,7 @@ public class FreeFlowRepositoryImpl implements FreeFlowRepository {
         }
     }
 
-    // ==================== G5 增强（20261003-chenweihua：撤回 / 催办 / 超时） ====================
+    // ==================== G5 增强（：撤回 / 催办 / 超时） ====================
 
     /**
      * 撤回 CAS 走一条参数化 UPDATE ... WHERE EXISTS：

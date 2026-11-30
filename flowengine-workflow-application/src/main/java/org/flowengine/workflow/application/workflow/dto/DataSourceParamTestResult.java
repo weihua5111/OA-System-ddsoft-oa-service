@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
  * 数据源参数测试结果DTO
  * 用于返回数据源连接测试结果。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

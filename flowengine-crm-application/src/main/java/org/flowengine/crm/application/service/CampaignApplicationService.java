@@ -30,7 +30,7 @@ import java.util.Set;
 /**
  * 营销活动应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>状态只能经状态流转接口变更</b>：新增与修改都不采信前端传的 status。
@@ -39,7 +39,7 @@ import java.util.Set;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmCampaignApplicationService")
@@ -59,7 +59,7 @@ public class CampaignApplicationService {
 
     /**
      * 允许的状态流转。
-     * 20261026-chenweihua：未开始 → 进行中，进行中 → 已结束，两条主链之外随时可以锁定或作废；
+     * 未开始 → 进行中，进行中 → 已结束，两条主链之外随时可以锁定或作废；
      * 已结束、已锁定、已作废都是终态，不能再流转 ——
      * 活动结束后再改状态，「按状态取数」的活动复盘就会前后不一致，
      * 同一个活动在不同报表里落进不同的桶，事后没人说得清哪份数据是真的。
@@ -96,7 +96,7 @@ public class CampaignApplicationService {
 
     /**
      * 新建营销活动。
-     * 20261026-chenweihua：活动编号由服务端按雪花 id 生成而不是让前端传 ——
+     * 活动编号由服务端按雪花 id 生成而不是让前端传 ——
      * 前端传的编号会被并发提交撞号，撞号后没法判断是哪场活动。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -118,7 +118,7 @@ public class CampaignApplicationService {
         campaign.setActualCount(cmd.getActualCount() == null ? 0 : cmd.getActualCount());
         campaign.setContent(cmd.getContent());
         campaign.setSummary(cmd.getSummary());
-        // 20261030-chenweihua：详情页概况信息要展示的列，新建时不填也要落 0 / null，
+        // 详情页概况信息要展示的列，新建时不填也要落 0 / null，
         // 否则库里的 NOT NULL 默认值与前端的空值判断会各说一套
         campaign.setAddress(cmd.getAddress());
         campaign.setExpectedIncome(cmd.getExpectedIncome() == null ? BigDecimal.ZERO : cmd.getExpectedIncome());
@@ -135,7 +135,7 @@ public class CampaignApplicationService {
 
     /**
      * 修改营销活动。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -208,7 +208,7 @@ public class CampaignApplicationService {
 
     /**
      * 逻辑删除营销活动。
-     * 20261026-chenweihua：未开始 / 进行中 / 已锁定的活动不可删除 ——
+     * 未开始 / 进行中 / 已锁定的活动不可删除 ——
      * 活动一旦启动就可能已经有客户、线索、商机挂在它下面，
      * 删掉活动等于让这些数据失去来处，复盘时对不上账。
      */
@@ -226,7 +226,7 @@ public class CampaignApplicationService {
 
     /**
      * 活动可编辑性判定。
-     * 20261026-chenweihua：已锁定 / 已结束 / 已终止的活动不允许再改 ——
+     * 已锁定 / 已结束 / 已终止的活动不允许再改 ——
      * 这三种状态代表活动已经封账，改了就没法解释投放数据跟最终的复盘结论为什么不一致。
      */
     private void assertEditable(FeCrmCampaign campaign) {
@@ -249,7 +249,7 @@ public class CampaignApplicationService {
 
     /**
      * 营销活动状态流转。
-     * 20261026-chenweihua：流转前先读当前状态再按状态机放行 ——
+     * 流转前先读当前状态再按状态机放行 ——
      * 不校验状态机就等于允许任意跳（比如未开始直接跳已结束），活动复盘时
      * 「跳过进行中的活动」这种投放根本不会发生，数据却显示它做完过一轮。
      *
@@ -281,7 +281,7 @@ public class CampaignApplicationService {
     /**
      * 活动总结。
      *
-     * <p>20261030-chenweihua：原型限定「仅活动负责人可总结」——
+     * <p>：原型限定「仅活动负责人可总结」——
      * 总结是负责人对这场投放的结论（实际成本 / 实际收入 / 复盘描述），
      * 谁都能写就等于没有责任人，事后没人能解释这份结论代表谁的口径。
      *
@@ -330,7 +330,7 @@ public class CampaignApplicationService {
         if (campaign == null) {
             throw new ServiceException("营销活动不存在或已删除");
         }
-        // 20261106-chenweihua：列表收敛拦不住直接按 id 打详情/修改/删除接口，
+        // 列表收敛拦不住直接按 id 打详情/修改/删除接口，
         // 单条操作必须自己判归属（口径与列表一致，见 CrmScopeGuard）
         CrmScopeGuard.assertScope(campaign, "营销活动",
                 FeCrmCampaign::getId, FeCrmCampaign::getOwnerId, FeCrmCampaign::getDeptId,
@@ -356,7 +356,7 @@ public class CampaignApplicationService {
 
     /**
      * 时间区间校验。
-     * 20261026-chenweihua：结束时间必须晚于开始时间 ——
+     * 结束时间必须晚于开始时间 ——
      * 反过来的活动在列表里按开始时间排序时永远排不到正确位置，
      * 而且「投放了多久」这类活动时长指标会算出负数。
      */
@@ -374,7 +374,7 @@ public class CampaignApplicationService {
 
     /**
      * 收入校验：不能为负。
-     * 20261030-chenweihua：收入的负值只可能来自误填 —— 退款走退款单，不在活动上冲减；
+     * 收入的负值只可能来自误填 —— 退款走退款单，不在活动上冲减；
      * 放过负收入会让实际回报率算出无意义的数字。
      */
     private void validateIncome(BigDecimal expectedIncome, BigDecimal actualIncome) {
@@ -384,7 +384,7 @@ public class CampaignApplicationService {
 
     /**
      * 非负校验（供上面两个方法复用）。
-     * 20261030-chenweihua：错误文案要指出具体是哪个金额 ——
+     * 错误文案要指出具体是哪个金额 ——
      * 「不能为负数」不带字段名时，用户在总结弹窗里填了三个金额根本不知道改哪个。
      */
     private void validateNonNegative(BigDecimal value, String label) {
@@ -401,12 +401,12 @@ public class CampaignApplicationService {
 
     /**
      * 数据权限收敛。
-     * 20261026-chenweihua：活动是归属类资源（契约 §3），列表默认收敛到当前登录人；
+     * 活动是归属类资源（契约 §3），列表默认收敛到当前登录人；
      * 调用方显式传了归属人就以传入值为准，超管看全量。
      */
     private CampaignQuery applyOwnerScope(CampaignQuery query) {
         CampaignQuery effective = query == null ? new CampaignQuery() : query;
-        // 20261106-chenweihua：原来是手写的「非超管就 ownerId=我」，完全不看 scope ——
+        // 原来是手写的「非超管就 ownerId=我」，完全不看 scope ——
         // 公海/下属/全部这三档在活动列表上等于不存在，且与竞品、客户域的口径分叉。
         // 活动表有 owner_id（负责人）与 dept_id，故两列都交给解析器收敛。
         CrmDataScopeResolver.resolve(

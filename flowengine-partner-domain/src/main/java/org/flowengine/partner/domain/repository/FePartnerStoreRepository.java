@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 门店档案仓储端口（契约 03 卷通用资源 store / 附录 A.47，owner 档）。
- * 20261116-chenweihua：桥接简化形状，通用 CRUD；与专项终端门店（channel/store）是两个资源。
+ * 桥接简化形状，通用 CRUD；与专项终端门店（channel/store）是两个资源。
  */
 public interface FePartnerStoreRepository {
 

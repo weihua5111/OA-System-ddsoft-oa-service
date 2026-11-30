@@ -127,7 +127,7 @@ public class DataOperationApplicationService {
                 dataOperation.setIsEnabled(dto.getIsEnabled() != null ? dto.getIsEnabled() : true);
                 dataOperation.setCreateBy(userId);
                 dataOperation.setUpdateBy(userId);
-                // 20261013-A0-2 时间戳仍在应用层逐次取（两处独立 now()），与整改前逐字一致；不下沉到适配器
+                // 时间戳仍在应用层逐次取（两处独立 now()），与整改前逐字一致；不下沉到适配器
                 dataOperation.setCreateTime(LocalDateTime.now());
                 dataOperation.setUpdateTime(LocalDateTime.now());
                 dataOperation.setDelFlag(0);
@@ -241,7 +241,7 @@ public class DataOperationApplicationService {
             body = value == null ? "{}" : String.valueOf(value);
         }
 
-        // 20261018-chenweihua：apiEndpoint 由流程设计者配置、服务端代为发起请求，
+        // apiEndpoint 由流程设计者配置、服务端代为发起请求，
         // 不校验就等于允许把请求打到内网服务与云元数据地址。与数据源查询共用同一个守卫。
         SsrfGuard.assertUrlAllowed(endpoint);
 
@@ -265,7 +265,7 @@ public class DataOperationApplicationService {
             if (statusCode < 200 || statusCode >= 300) {
                 throw new IllegalStateException("CALL_API响应异常, status=" + statusCode);
             }
-            // 20261018-chenweihua：lastApiResponse 会进流程上下文，响应体不设上限等于允许
+            // lastApiResponse 会进流程上下文，响应体不设上限等于允许
             // 上游往上下文里塞任意大小数据，有界读取避免把堆打满
             context.put("lastApiResponse", HttpBodyUtils.readLimited(response.body(), MAX_API_RESPONSE_BYTES, StandardCharsets.UTF_8));
             context.put("lastApiStatus", statusCode);

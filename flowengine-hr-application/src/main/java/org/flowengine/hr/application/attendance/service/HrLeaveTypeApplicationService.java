@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 假期类型应用服务接口（资源 leaveType）。
- * 20261117-chenweihua：minUnit 白名单 halfDay/hour；payRatio 0~1 范围校验。
+ * minUnit 白名单 halfDay/hour；payRatio 0~1 范围校验。
  */
 public interface HrLeaveTypeApplicationService {
 

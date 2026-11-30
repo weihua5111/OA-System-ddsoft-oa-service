@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 面试记录（表 hr_interview，V20261117_11）。
- * 20261117-chenweihua：候选人×职位×轮次；契约 time 字段映射 interview_time 列
+ * 候选人×职位×轮次；契约 time 字段映射 interview_time 列
  * （time 为 SQL 类型名，照 B1 punch_time 先例，DTO 空串与 null 应用层互映射）；
  * 终面状态与 Offer 状态自洽由应用层保证；状态机 scheduled/done/passed/failed。
  *
@@ -57,7 +57,7 @@ public class HrInterview implements Serializable {
 
     /**
      * 面试时刻 yyyy-MM-dd HH:mm:ss（契约 time 字段映射此列，time 为 SQL 类型名；DTO 空串与 null 应用层互映射）。
-     * 20261117-chenweihua 修复轮 R1：@JsonProperty("time") 对齐 talent.ts 契约键——
+     * 修复轮 R1：@JsonProperty("time") 对齐 talent.ts 契约键——
      * 出参实体透传（HrInterviewController list/detail），无别名则出参 interviewTime 不符契约；
      * Jackson 3（tools.jackson）注解仍用 com.fasterxml.jackson.annotation 包（仓内 JsonIgnore 同先例）。
      */

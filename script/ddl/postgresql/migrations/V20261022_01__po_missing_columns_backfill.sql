@@ -1,5 +1,4 @@
 -- PO 幽灵列补齐：代码里在用、实表却没有的列，按代码侧列名补上
--- 20261022-chenweihua
 --
 -- 背景：20261022 用 script/verify-po-table-columns.sh 做全仓「PO ↔ 实表列」体检，
 --   扫出 6 张表属于「表落后于代码」——PO 里有这些字段、Mapper 也按这些字段写 SQL，

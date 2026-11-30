@@ -6,10 +6,9 @@ import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 /**
- * 20260408-文件库查询 DTO
+ * DTO
  * 用于文件库列表的分页查询和条件筛选
  *
- * @author weihua
  */
 @Schema(description = "文件库查询请求")
 @Data

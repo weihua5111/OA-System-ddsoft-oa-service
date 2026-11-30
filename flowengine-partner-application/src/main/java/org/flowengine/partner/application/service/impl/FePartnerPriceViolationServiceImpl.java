@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 价格稽查违规应用服务实现（契约 03 卷通用资源 violation / 附录 A.41，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；必填口径按 DDL NN 列
+ * 只注入 Repository 端口；必填口径按 DDL NN 列
  * （dealer/type/batch/region），status 缺省 open、penalty 缺省空串；
  * 修改部分更新 + version 乐观锁。
  */

@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 字段与 {@code WorkflowCcPO} 逐字同名：前端按驼峰键取值，改名即破坏 API 契约。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

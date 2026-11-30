@@ -12,10 +12,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 门户学习纯计算单测（契约 05 卷 §5.6，真源 demo/portal.ts 常量与派生函数）。
- * 20261116-chenweihua：钉住学习过期严格大于 90 天边界、证书有效期 +365、临期窗口 [0,60]、日期解析防御。
+ * 钉住学习过期严格大于 90 天边界、证书有效期 +365、临期窗口 [0,60]、日期解析防御。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @Tag("dev")
 @Tag("local")

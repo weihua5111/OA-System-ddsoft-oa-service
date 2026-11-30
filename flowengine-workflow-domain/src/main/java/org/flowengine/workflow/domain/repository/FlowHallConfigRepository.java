@@ -11,7 +11,6 @@ import java.util.Optional;
  * 被依赖：FlowHallConfigApplicationService（只允许依赖本接口）
  * 约束：实现落在 infrastructure，租户过滤由 MyBatis 拦截器统一追加，接口不出现 tenantId 参数
  *
- * 20261104-chenweihua
  *
  * 方法刻意只有四个：这份配置按 definitionId 整体读写，
  * 既没有分页列表需求，也没有按区块取片段的场景，多定义一个方法就多一处要维护的 SQL。

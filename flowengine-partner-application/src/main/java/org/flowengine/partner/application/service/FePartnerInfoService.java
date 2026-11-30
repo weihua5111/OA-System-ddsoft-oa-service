@@ -17,8 +17,8 @@ import java.util.List;
 
 /**
  * 伙伴主档应用服务接口（契约 00 卷命名：FePartner{资源}Service + Impl）。
- * 20261115-chenweihua：P0 垂直切片先落通用 CRUD；
- * 20261116-chenweihua：01 卷尾部 7 个专用端点补齐（360 / stats / status /
+ * P0 垂直切片先落通用 CRUD；
+ * 01 卷尾部 7 个专用端点补齐（360 / stats / status /
  * duplicate-check / merge / role-grade / health，契约 01 卷 §1.2–§1.4）。
  */
 public interface FePartnerInfoService {

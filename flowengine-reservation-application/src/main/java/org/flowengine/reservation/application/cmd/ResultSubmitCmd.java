@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 提交服务结果入参。
- * 20261007-chenweihua：P3-16。resultDetail 承载随服务类型变化的结构化结果
+ * 16。resultDetail 承载随服务类型变化的结构化结果
  * （配件清单/费用明细/巡检项点），故用 JSON 字符串而不是强类型字段——
  * 强类型意味着每加一类服务都要改 DTO 与表结构。
  *

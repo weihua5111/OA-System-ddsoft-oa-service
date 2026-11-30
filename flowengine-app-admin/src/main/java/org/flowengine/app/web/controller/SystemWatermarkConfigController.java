@@ -21,7 +21,6 @@ import java.util.List;
 /**
  * 水印配置管理
  *
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "水印配置管理", description = "水印配置CRUD接口")
@@ -125,14 +124,14 @@ public class SystemWatermarkConfigController {
         return R.ok(vo);
     }
 
-    // 20261120-chenweihua：save-or-update / get-current 语义变更为「全局默认配置」的写/读
+    // save-or-update / get-current 语义变更为「全局默认配置」的写/读
     //（设置页「当前默认水印设置」表单），不再按登录用户读写个人行；
     // 个人差异由管理员建表格配置（is_default=0）按用户/部门/角色生效，客户端合并时表格优先。
     @SaCheckLogin
     @PostMapping("/save-or-update")
     @Operation(summary = "保存全局默认水印配置", description = "保存全局默认水印配置（is_default=1，每模块至多一行）")
     public R<Void> saveOrUpdate(@Valid @RequestBody SystemWatermarkConfigBo bo) {
-        // 20261120-chenweihua：全局默认对所有人共享，只允许管理员修改（普通用户表单只读），
+        // 全局默认对所有人共享，只允许管理员修改（普通用户表单只读），
         // 与 create/update/delete 同一门禁口径
         if (!isAdminOperator()) {
             return R.fail("无权限保存全局默认配置");

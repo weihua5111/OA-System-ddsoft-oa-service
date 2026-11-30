@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 任务树节点 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record TaskTreeVO(
         Long id,

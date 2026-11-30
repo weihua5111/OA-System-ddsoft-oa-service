@@ -36,7 +36,7 @@ import static org.mockito.Mockito.mockStatic;
 abstract class PmApplicationTestSupport {
 
     /**
-     * 20261127-chenweihua：MP lambda 列名靠 TableInfo 缓存，纯单测没有启动扫描过程，
+     * MP lambda 列名靠 TableInfo 缓存，纯单测没有启动扫描过程，
      * 服务内 LambdaQueryWrapper 会抛 MybatisPlusException——逐实体灌一次缓存。
      */
     @BeforeAll

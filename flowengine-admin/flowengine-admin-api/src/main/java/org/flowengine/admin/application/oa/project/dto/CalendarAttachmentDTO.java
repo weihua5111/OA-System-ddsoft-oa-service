@@ -7,7 +7,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20261107-chenweihua-日程附件（通用 OSS 上传返回的三要素）
+ * 日程附件（通用 OSS 上传返回的三要素）
  *
  * <p>ossId 用字符串：后端 Jackson 把数字序列化成字符串是全局约定，前端上传后拿到的也是字符串。</p>
  */

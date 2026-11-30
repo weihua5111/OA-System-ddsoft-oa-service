@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 投标保证金仓储实现（06 卷）。20261117-chenweihua：经报名关联供应商；selectAll 供逾期未退指标；零裸 SQL。
+ * 投标保证金仓储实现（06 卷）。：经报名关联供应商；selectAll 供逾期未退指标；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

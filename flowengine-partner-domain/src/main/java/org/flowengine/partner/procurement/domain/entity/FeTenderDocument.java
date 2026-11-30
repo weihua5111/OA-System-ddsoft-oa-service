@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 制度文件（契约 06 卷 §6.8，表 fe_tender_document，附录 PortalDocument）。
- * 20261117-chenweihua：对外形状 no/name/scope/effective（附录无 id，服务层映射视图剔除内部 id）。
+ * 对外形状 no/name/scope/effective（附录无 id，服务层映射视图剔除内部 id）。
  * effective 生效日期 yyyy-MM-dd。
  */
 @Data

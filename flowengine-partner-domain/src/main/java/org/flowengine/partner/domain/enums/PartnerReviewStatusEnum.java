@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 复审计划状态（契约 01 卷 §1.5 review_plan_status）。
- * 20261116-chenweihua：v1.1 修正 —— 以前端 ReviewStatus 为准 pending/in_progress/done/overdue，
+ * v1.1 修正 —— 以前端 ReviewStatus 为准 pending/in_progress/done/overdue，
  * 旧稿 doing 为笔误。label 逐字取 demo governance.ts reviewStatusLabel。
  */
 @Getter

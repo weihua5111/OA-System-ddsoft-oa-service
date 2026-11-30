@@ -100,14 +100,14 @@ public class SystemFloatConfigController {
         return R.ok(floatConfigService.getMatched(currentUser, currentDepartment, currentRole));
     }
 
-    // 20261120-chenweihua：save-or-update / get-current 语义变更为「全局默认配置」的写/读
+    // save-or-update / get-current 语义变更为「全局默认配置」的写/读
     //（设置页「当前默认悬浮设置」表单），不再按登录用户读写个人行；
     // 个人差异由管理员建表格配置（is_default=0）按用户/部门/角色生效，客户端合并时表格优先。
     @SaCheckLogin
     @PostMapping("/save-or-update")
     @Operation(summary = "保存全局默认悬浮配置")
     public R<Void> saveOrUpdate(@RequestBody SystemFloatConfigBo bo) {
-        // 20261120-chenweihua：全局默认对所有人共享，只允许管理员修改（普通用户表单只读），
+        // 全局默认对所有人共享，只允许管理员修改（普通用户表单只读），
         // 与 create/update/delete 同一门禁口径
         if (!isAdminOperator()) {
             return R.fail("无权限保存全局默认配置");

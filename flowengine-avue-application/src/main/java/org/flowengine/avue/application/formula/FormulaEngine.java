@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 20261003-chenweihua：G4 计算公式表达式引擎（纯函数、无状态、可单测）
+ * G4 计算公式表达式引擎（纯函数、无状态、可单测）
  * <p>
  * 意图：以运行时计算为主实现「单价 x 数量 = 金额」这类公式字段。
  * 引擎只做一件事：给定表达式与字段上下文，返回计算结果（BigDecimal / Long / null），

@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 岗位只读投影行（sys_post，人事侧不写岗位主数据）。
- * 20261117-chenweihua：B0 岗位资源只读；sys_post 实表没有 del_flag 列（勘察 information_schema），
+ * B0 岗位资源只读；sys_post 实表没有 del_flag 列（勘察 information_schema），
  * 过滤只能按 status，不能照搬 hr_* 表的 del_flag 口径。
  * 前端 HrPost.levelId/requiredCertTypes 在 sys_post 无对应列，T6 起以恒 null 字段占位对齐契约
  * （演示态专属字段，主数据扩展待后续决策，b0-t6 需求已确认）。
@@ -25,7 +25,7 @@ public class HrPostView implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** sys_post.post_id */
-    // 20261117-chenweihua B4-T4：@JsonProperty 对齐 core.ts HrPost.id/code/name/sort 契约键（主数据投影列名出参别名）。
+    // B4-T4：@JsonProperty 对齐 core.ts HrPost.id/code/name/sort 契约键（主数据投影列名出参别名）。
     @JsonProperty("id")
     @JsonSerialize(using = ToStringSerializer.class)
     private Long postId;

@@ -12,7 +12,6 @@ import java.io.IOException;
 /**
  * yml 配置源工厂
  *
- * @author 陈伟华
  */
 public class YmlPropertySourceFactory extends DefaultPropertySourceFactory {
 

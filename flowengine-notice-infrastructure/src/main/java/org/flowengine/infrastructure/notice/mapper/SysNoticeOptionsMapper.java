@@ -8,7 +8,6 @@ import org.flowengine.notice.domain.model.entity.SysNoticeOptions;
 import java.util.List;
 
 /**
- * 20260328-陈伟华
  */
 @Mapper
 public interface SysNoticeOptionsMapper extends BaseMapper<SysNoticeOptions> {

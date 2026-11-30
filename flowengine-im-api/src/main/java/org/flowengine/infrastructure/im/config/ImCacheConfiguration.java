@@ -18,10 +18,9 @@ import java.util.concurrent.TimeUnit;
  * 定义 IM 模块专用的 Caffeine 缓存和 Redis 模板。
  * 这些 bean 供 ImCacheWarmUpService 和其他 IM 服务使用。
  * <p>
- * 20260911：Spring Boot 4 / Spring Data Redis 已移除
+ * Spring Boot 4 / Spring Data Redis 已移除
  * {@code GenericJackson2JsonRedisSerializer}，改用 {@link RedisSerializer#json()}。
  *
- * @author 陈伟华
  */
 @Configuration
 public class ImCacheConfiguration {

@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderBid;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderBidPO;
 
 /**
- * 投标文件实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：encryptedAt/submittedAt 带小时；version 乐观锁透传。
+ * 投标文件实体 ↔ PO 转换器（06 卷，手写）。：encryptedAt/submittedAt 带小时；version 乐观锁透传。
  */
 public final class FeTenderBidConverter {
 

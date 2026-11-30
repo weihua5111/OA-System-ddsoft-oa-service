@@ -3,7 +3,6 @@ package org.flowengine.common.core.constant;
 /**
  * 全局的key常量 (业务无关的key)
  *
- * @author 陈伟华
  */
 public interface GlobalConstants {
 

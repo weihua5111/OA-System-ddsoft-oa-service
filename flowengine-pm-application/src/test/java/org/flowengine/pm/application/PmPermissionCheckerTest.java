@@ -37,7 +37,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 项目级权限判定契约（20261128-chenweihua）：
+ * 项目级权限判定契约（：
  * ①三档可见性：私有/保密项目内容仅成员可读，公开项目全员可读；
  * ②角色权限点：guest 只有 view，写权限点必须被拒；
  * ③角色快照缓存：同一项目重复判定不重复查成员表（原实现每次 3 次查询）；

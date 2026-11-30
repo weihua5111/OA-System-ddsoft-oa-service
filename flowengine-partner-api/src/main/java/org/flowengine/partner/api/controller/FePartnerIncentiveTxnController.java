@@ -24,11 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 激励交易流水通用资源接口（契约 04 卷 §4.2 专项族 incentive / 附录 A.50：/partner/incentive/txn）。
  *
- * <p>20261116-chenweihua：owner 档，列表与单条操作均做 scope 收敛。
+ * <p>：owner 档，列表与单条操作均做 scope 收敛。
  * 接口形状统一 GET list / GET {id} / POST / PUT / DELETE；list 直接返回 TableDataInfo（顶层 rows）。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerIncentiveTxnController")

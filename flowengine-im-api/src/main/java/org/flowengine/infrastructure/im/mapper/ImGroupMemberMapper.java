@@ -6,7 +6,6 @@ import org.flowengine.im.domain.ImGroupMemberPO;
 
 /**
  * IMgroup绮嶉幋鎰喅Mapper閹恒儱褰? *
- * @author 陈伟华
  */
 @Mapper
 public interface ImGroupMemberMapper extends BaseMapper<ImGroupMemberPO> {

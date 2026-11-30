@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 20261013-chenweihua: 流式 CSV 导出引擎（F7.1）。
+ * 流式 CSV 导出引擎（F7.1）。
  *
  * <h2>为什么必须流式</h2>
  * <p>原 {@code ExportController} 走的是 {@code sqlEditorService.executeQuery(...)}，
@@ -43,7 +43,6 @@ import java.util.Locale;
  * 但驱动可能已在服务端缓存了全部结果。真正可控的是裸 JDBC：
  * {@code TYPE_FORWARD_ONLY} + {@code setFetchSize} 让驱动分批取数。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -56,7 +55,7 @@ public class StreamingExportService {
     private final org.flowengine.database.security.SqlValidator sqlValidator;
 
     /**
-     * 20261013-chenweihua: JDBC 单次 fetch 的行数。
+     * JDBC 单次 fetch 的行数。
      *
      * <p>500 兼顾往返次数与单批内存：太小会因网络往返拖慢，
      * 太大则单批对象占用上升。实测 10 万行导出用 500 约 1s 内完成。</p>
@@ -64,7 +63,7 @@ public class StreamingExportService {
     private static final int FETCH_SIZE = 500;
 
     /**
-     * 20261013-chenweihua: 单个单元格写入 CSV 时的最大长度。
+     * 单个单元格写入 CSV 时的最大长度。
      *
      * <p>超长单元格（如一个大 JSONB 字段）如果原样写入，单行可能几十 MB，
      * 会让浏览器和 Excel 都卡死。这里截断并标注，让用户知道「这里被截了」。</p>
@@ -72,7 +71,7 @@ public class StreamingExportService {
     private static final int MAX_CELL_LENGTH = 8192;
 
     /**
-     * 20261013-chenweihua: 流式导出 CSV。
+     * 流式导出 CSV。
      *
      * @param bo       导出参数（连接ID / SQL / 文件名）
      * @param operator 操作人
@@ -135,7 +134,7 @@ public class StreamingExportService {
     }
 
     /**
-     * 20261013-chenweihua: 真正的流式导出主体（调用方已把 autoCommit 设为 false）。
+     * 真正的流式导出主体（调用方已把 autoCommit 设为 false）。
      */
     private long doStreamExport(Connection conn, String sql, ExportDataBo bo, OutputStream out)
             throws IOException, java.sql.SQLException {
@@ -181,7 +180,7 @@ public class StreamingExportService {
     }
 
     /**
-     * 20261013-chenweihua: 流式导出<b>整表</b>（供「导出这张表」使用）。
+     * 流式导出<b>整表</b>（供「导出这张表」使用）。
      *
      * <p>比 {@link #exportCsv} 更安全：表名与列名都来自服务端元数据查询，
      * 不接受前端传来的列名清单，避免拼出注入语句。</p>
@@ -245,7 +244,7 @@ public class StreamingExportService {
     }
 
     /**
-     * 20261013-chenweihua: 写一行 CSV。
+     * 写一行 CSV。
      *
      * <p>声明 {@code throws SQLException}：{@code rs.getObject(i)} 会抛，
      * 声明出来比在内部 catch 掉更好 —— 导出中途失败应该中断，

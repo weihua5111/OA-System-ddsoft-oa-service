@@ -27,7 +27,6 @@ import java.util.Set;
  * 离线补发（20260912）：主路径仅 {@link ImOfflineQueueService}（Redis List）。
  * 仍可选读取 Redis Stream / 内存空实现作兼容，按 msgId 去重。
  *
- * @author FlowEngine
  */
 @Slf4j
 @Service

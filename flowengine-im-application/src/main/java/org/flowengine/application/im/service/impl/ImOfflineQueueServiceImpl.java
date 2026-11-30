@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
- * 20260902-新增：Redis List 版离线队列实现。
+ * Redis List 版离线队列实现。
  * <p>
  * 用 RPUSH 入队、循环 LPOP 出队，配合 EXPIRE 做 TTL。选 List 而不是 ZSet/Sorted Set
  * 是因为离线补发只要求「按产生顺序取走再删」（FIFO：RPUSH + LPOP），List 语义最直接。
@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
  * {@code GenericJackson2JsonRedisSerializer} 且开了 default typing，直接塞 DTO 会在
  * 字段增减（尤其 LocalDateTime）时反序列化失败，用扁平字符串 Map 最稳。
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service
@@ -65,7 +64,7 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
         String key = QUEUE_PREFIX + userId;
         List<Map<String, String>> result = new ArrayList<>();
         try {
-            // 20260911-修复：LPOP 保证 FIFO（与 RPUSH 配对）；批量上限防止一次打满内存
+            // LPOP 保证 FIFO（与 RPUSH 配对）；批量上限防止一次打满内存
             final int maxBatch = 500;
             Object item;
             int n = 0;

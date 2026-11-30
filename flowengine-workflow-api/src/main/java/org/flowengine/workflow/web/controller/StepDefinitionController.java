@@ -26,8 +26,6 @@ import java.util.List;
  * 既无用户调用（前端用 {@code /workflow/step/setting/save}），又存在"假成功"误导前端风险。
  * 真实的步骤属性保存路径：{@code POST /workflow/step/setting/save}（见 {@link StepSettingCommandController}）。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

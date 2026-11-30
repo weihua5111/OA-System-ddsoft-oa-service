@@ -13,7 +13,7 @@ import java.util.Map;
 @Mapper
 public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
 
-    // ==================== 显式列清单（20261029-chenweihua 收敛为单一事实来源）====================
+    // ==================== 显式列清单（ 收敛为单一事实来源）====================
 
     /**
      * 小列集合：{@code fe_wf_inst_info} 除 7 个大文本列以外的<b>全部</b>被 PO 映射的列。
@@ -74,7 +74,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     /**
      * 按实例 ID 单条查询（流程详情页 / 各业务链路取实例的主入口）。
      *
-     * <p><b>20261029-chenweihua：列清单补上 {@code modelid} 与 {@code proc_version}。</b></p>
+     * <p><b>：列清单补上 {@code modelid} 与 {@code proc_version}。</b></p>
      *
      * <p>为什么必须补：这两列此前被显式列清单整个漏掉，MyBatis 填不进 PO，
      * {@code InstInfoRepositoryAdapter#toDomain} 又逐字映射 {@code po.getModelid()} /
@@ -93,7 +93,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      *       而从未生效，脏数据无声存在。</li>
      * </ol>
      *
-     * <p><b>20261029-chenweihua：列清单由手写改为引用 {@link #COLS_DETAIL}</b>，
+     * <p><b>：列清单由手写改为引用 {@link #COLS_DETAIL}</b>，
      * 单条与批量共用同一定义，杜绝再次分叉。本方法是「取回一个实例去执行/渲染详情」的入口，
      * 下游确实读大列（{@code snapshot_step_settings} 定下一步、{@code snapshot_*} 做
      * 启动快照写一次保护、{@code bpmn_xml_snapshot} 渲染流程图），所以这里用含大列的
@@ -114,7 +114,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      * （转 {@code InstInfoVO}，该 VO 本身没有 bpmn/快照字段）、
      * 孤儿实例巡检 {@code OrphanInstanceCleanupJob}。</p>
      *
-     * <p><b>20261029-chenweihua：与 {@link #selectByInstId(String)} 有意不同一清单，
+     * <p><b>：与 {@link #selectByInstId(String)} 有意不同一清单，
      * 这里用 {@link #COLS_BASE}（不含大列）。</b>原因分两面：
      * <ul>
      *   <li><b>必须补</b>：小列里的 {@code modelid}/{@code proc_version}/{@code form_id}/
@@ -135,7 +135,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "</script>")
     List<InstInfoPO> selectByInstIds(@Param("instIds") List<String> instIds);
 
-    // 20261029-chenweihua：改用 COLS_BASE（原手写清单漏 modelid/proc_version/form_id/frm_ver 等，
+    // 改用 COLS_BASE（原手写清单漏 modelid/proc_version/form_id/frm_ver 等，
     // 转出对象恒缺这些字段）；按 proc_key 取单条属查找类，不取大列
     @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
             "WHERE proc_key = #{procKey} AND (del_flag = 0 OR del_flag IS NULL)")
@@ -164,7 +164,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     /**
      * 根据发起人+关键字+流水号查询（SQL级别过滤）
      *
-     * <p>20261029-chenweihua：改用 {@link #COLS_BASE}。分页列表只读标题/流水号/发起人/状态等小列，
+     * <p>：改用 {@link #COLS_BASE}。分页列表只读标题/流水号/发起人/状态等小列，
      * 原手写清单还漏了 {@code modelid} 与 {@code form_id}/{@code frm_ver}，这里一并归口。</p>
      */
     @Select("<script>" +
@@ -213,7 +213,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     /**
      * 根据流程ID分页查询实例
      *
-     * <p>20261029-chenweihua：改用 {@link #COLS_BASE}（分页列表不取大列，同 {@code selectByStatus}）。</p>
+     * <p>：改用 {@link #COLS_BASE}（分页列表不取大列，同 {@code selectByStatus}）。</p>
      */
     @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
             "WHERE proc_id = #{procId} ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
@@ -222,7 +222,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     /**
      * 更新流程实例状态
      *
-     * <p>20261015-chenweihua：返回值由 {@code void} 改为 {@code int}，并补 {@code del_flag} 前置条件。
+     * <p>：返回值由 {@code void} 改为 {@code int}，并补 {@code del_flag} 前置条件。
      * 为什么：
      * <ol>
      *   <li>原签名返回 void，调用方无法区分「实例不存在」「已被逻辑删除」与「更新成功」，
@@ -239,7 +239,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     int updateStatus(@Param("instId") String instId, @Param("status") Integer status);
 
     /**
-     * 20261015-chenweihua：只更新挂起状态字段。
+     * 只更新挂起状态字段。
      *
      * <p>为什么不用 {@code updateById(整行快照)}：先行 SELECT 拿到整行再整行写回，期间若其他事务
      * 改了 {@code status} / {@code current_step_id}（例如流程办结），写回时会用旧值覆盖，
@@ -255,7 +255,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     /**
      * 根据业务键查询流程实例
      *
-     * <p>20261029-chenweihua：改用 {@link #COLS_BASE}。本方法是
+     * <p>：改用 {@link #COLS_BASE}。本方法是
      * {@code ProcessInstanceRepositoryAdapter#findByBusinessKey} 的取数入口，
      * 而 {@code convertToDomain} 会读 {@code po.getFormId()} / {@code po.getFrmVer()}——
      * 原清单两列都没取，转出的领域对象表单信息恒 null，这里归口后一次补齐。</p>
@@ -268,7 +268,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      * 根据任务ID查询流程实例
      * 开发时间：2026-09-05
      *
-     * <p>20261029-chenweihua：改用 {@link #COLS_BASE}，同 {@link #selectByBusinessKey(String)}：
+     * <p>：改用 {@link #COLS_BASE}，同 {@link #selectByBusinessKey(String)}：
      * 本方法是 {@code ProcessInstanceRepositoryAdapter#findByTaskId} 的取数入口，
      * 补齐原先缺失的 {@code form_id}/{@code frm_ver}/{@code modelid} 等小列。</p>
      */
@@ -397,13 +397,13 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     List<InstInfoPO> selectAll(@Param("offset") int offset, @Param("limit") int limit);
 
     /**
-     * 按导出数据范围分页查询实例（20261015-chenweihua P1-05）。
+     * 按导出数据范围分页查询实例（ P1-05）。
      *
-     * <p>20261015-chenweihua：把「流程 + 发起人范围 + 发起时间区间 + 分页」一次性下推 SQL。
+     * <p>：把「流程 + 发起人范围 + 发起时间区间 + 分页」一次性下推 SQL。
      * 为什么不能留在应用层过滤：发起人白名单是导出接口的数据权限边界，
      * 边界必须在数据库侧生效；日期区间同理，留在内存过滤意味着先加载上万条再丢弃。
      *
-     * <p>20261015-chenweihua：日期条件落在 {@code create_time} 上，与被替换掉的
+     * <p>：日期条件落在 {@code create_time} 上，与被替换掉的
      * {@code DocumentProcessingService.filterByDateRange} 保持同一列，避免下推 SQL
      * 时顺手改变导出结果的筛选口径（该口径与 DTO 字段名 startDate/endDate 的字面含义
      * 并不一致，属于既有行为，本次只做下推不改语义，差异已在审计报告中记录）。
@@ -414,7 +414,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      * <p>用 {@code <script>} 动态拼装：MyBatis 的 {@code <foreach>} 在注解式 {@code @Select} 下
      * 必须显式声明 script 包裹，否则 {@code <} 会被当成 XML 起始标签解析失败。
      *
-     * <p><b>20261015-chenweihua 自审修正：这里只取导出真正用到的 8 列，不用 {@code SELECT *}。</b>
+     * <p><b> 自审修正：这里只取导出真正用到的 8 列，不用 {@code SELECT *}。</b>
      * fe_wf_inst_info 上有 9 个 text 列，其中 {@code bpmn_xml_snapshot} 存的是<b>整份 BPMN XML</b>，
      * 另有 7 个 snapshot_* 步骤/表单/按钮/参与人/定时/引导 JSON。导出单页 LIMIT 10000，
      * 用 {@code SELECT *} 会把上万份 BPMN XML 与 JSON 快照搬进堆内存再逐行转领域对象，
@@ -443,9 +443,9 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     /**
      * 根据状态查询流程实例（分页）
      */
-    // 20261018-QA(14)：原 SELECT * 会把 bpmn_xml_snapshot 等大文本列一并取回，
+    // 原 SELECT * 会把 bpmn_xml_snapshot 等大文本列一并取回，
     // 改为与 selectByProcIdWithPage 一致的显式列清单（分页列表不需要快照大字段）
-    // 20261029-chenweihua：两份各自手写的清单归口到 COLS_BASE，同时补上原清单漏掉的小列
+    // 两份各自手写的清单归口到 COLS_BASE，同时补上原清单漏掉的小列
     @Select("SELECT " + COLS_BASE + " FROM fe_wf_inst_info " +
             "WHERE status = #{status} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
     List<InstInfoPO> selectByStatus(@Param("status") Integer status, @Param("offset") int offset, @Param("limit") int limit);
@@ -471,7 +471,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     long countTodoByStarter(@Param("starter") String starter);
 
     /**
-     * 20260804-新增：我发起的、对应流程 status===1（进行中）的实例数。
+     * 我发起的、对应流程 status===1（进行中）的实例数。
      * 等价于 /task/my-launch（/task/my-apply）列表里 status===1 的行数。
      * <p>与 countTodoByStarter 的差别：后者含挂起（status=2），本方法精确 status=1。
      */
@@ -481,7 +481,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     long countTodoByStarterStatus1(@Param("starter") String starter);
 
     /**
-     * 20260804-新增：个人"全部"tab 列表里 status===1（进行中）的实例数。
+     * 个人"全部"tab 列表里 status===1（进行中）的实例数。
      * 等价于 /task/all 列表里 status===1 的行数（即"五路并集去重后 status=1"）。
      * <p>实现思路：用 UNION ALL 把 5 路源合并成统一 inst_id 列表，外层 DISTINCT 保证同一流程只算一次。
      * 5 路源：
@@ -544,7 +544,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     // ==================== 20260803 新增 ====================
 
     /**
-     * 20260803-新增：查询用户已处理过但流程还在运行的实例数量。
+     * 查询用户已处理过但流程还在运行的实例数量。
      * 用于【我已办理】tab 右上角显示"未完成"角标。
      * <p>查询逻辑：
      * - fe_wf_step_sign_user.deal_status = 1（用户已处理）
@@ -562,7 +562,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     // ==================== 20260804 新增：formId 维度运行中统计 ====================
 
     /**
-     * 20260804-新增：某表单下当前用户的待办数（待办本身即运行中）。
+     * 某表单下当前用户的待办数（待办本身即运行中）。
      * formId 路径下的"待我审批"角标。
      */
     @Select("SELECT COUNT(*) FROM fe_wf_inst_info i " +
@@ -576,7 +576,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
                                     @Param("userId") String userId);
 
     /**
-     * 20260804-新增：某表单下我发起的"运行中"实例数。
+     * 某表单下我发起的"运行中"实例数。
      */
     @Select("SELECT COUNT(*) FROM fe_wf_inst_info " +
             "WHERE form_id = #{formId} AND starter = #{userId} " +
@@ -586,7 +586,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
                                      @Param("userId") String userId);
 
     /**
-     * 20260804-新增：某表单下我已办理的"运行中"实例数。
+     * 某表单下我已办理的"运行中"实例数。
      */
     @Select("SELECT COUNT(DISTINCT s.inst_id) FROM fe_wf_step_sign_user s " +
             "JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id " +
@@ -600,7 +600,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
                                            @Param("userId") String userId);
 
     /**
-     * 20260804-新增：某表单下抄送给我的"运行中"实例数。
+     * 某表单下抄送给我的"运行中"实例数。
      */
     @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c " +
             "JOIN fe_wf_inst_info i ON i.inst_id = c.inst_id " +
@@ -613,7 +613,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
                                       @Param("userId") String userId);
 
     /**
-     * 20260804-新增：某表单下我发起的抄送中"运行中"实例数。
+     * 某表单下我发起的抄送中"运行中"实例数。
      */
     @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c " +
             "JOIN fe_wf_inst_info i ON i.inst_id = c.inst_id " +
@@ -817,7 +817,7 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
                                                  @Param("version") Integer version);
 
     /**
-     * 20260801-新增：按"发起人 + 流程定义分类"分组统计当前用户作为发起人的有效流程实例数量。
+     * 按"发起人 + 流程定义分类"分组统计当前用户作为发起人的有效流程实例数量。
      * <p>用于左侧分类树角标（左树通常配合"我的申请"tab，按分类筛选）。
      * <p>统计口径：
      * <ul>

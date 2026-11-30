@@ -16,7 +16,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvPortalI18nPO;
 
 /**
  * 门户文案多语言仓储实现。
- * 20261007-chenweihua：本表全为标量列，BaseMapper 单表能力已覆盖，无手写 SQL。
+ * 本表全为标量列，BaseMapper 单表能力已覆盖，无手写 SQL。
  */
 @RequiredArgsConstructor
 @Repository
@@ -49,7 +49,7 @@ public class FeRsvPortalI18nRepositoryImpl implements FeRsvPortalI18nRepository 
     }
 
     /**
-     * 20261009-chenweihua：本方法原先自带 {@code @Transactional}，已按规范 §5.6 移除——
+     * 本方法原先自带 {@code @Transactional}，已按规范 §5.6 移除——
      * 事务边界只能由应用层 public 方法声明（调用方 {@code PortalApplicationService#saveCopy}
      * 已是 {@code @Transactional(rollbackFor = Exception.class)}）。仓储层重复声明属于
      * 越层设置事务边界，且会让「本方法能否独立成事务」变成实现细节，调用方无从判断。

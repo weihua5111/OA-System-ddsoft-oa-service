@@ -16,7 +16,7 @@ import java.util.List;
  * 1. 单表操作，无关联查询
  * 2. 逻辑删除，避免物理删除
  * 3. 支持批量操作
- * 
+ *
  * 注意：XML 中定义了 selectByUserId 和 selectByEmployeeStatus，其他方法使用注解
  */
 @Mapper
@@ -35,7 +35,7 @@ public interface SysUserExtensionMapper extends BaseMapper<SysUserExtension> {
 
     /**
      * 根据用户ID更新扩展信息（存在则更新，不存在则插入）
-     * <p>20261022-chenweihua：实表 sys_user_extension 已被重做为人事档案结构
+     * <p>：实表 sys_user_extension 已被重做为人事档案结构
      * （id/birth_date/nation/political/marital_status/blood_type/height/weight/
      * id_card/native_place/id_card_address/live_address/emergency_contact/emergency_phone/
      * id_card_front/id_card_back…），原 SQL 里的 extension_id、address、home_address、birthday、
@@ -122,7 +122,7 @@ public interface SysUserExtensionMapper extends BaseMapper<SysUserExtension> {
 
     /**
      * 根据扩展ID查询
-     * <p>20261022-chenweihua：实表主键列名是 id（没有 extension_id），原 WHERE 用 extension_id
+     * <p>：实表主键列名是 id（没有 extension_id），原 WHERE 用 extension_id
      * 会直接报「列不存在」。
      */
     @Select("SELECT * FROM sys_user_extension WHERE id = #{extensionId} AND del_flag = '0' LIMIT 1")
@@ -130,7 +130,7 @@ public interface SysUserExtensionMapper extends BaseMapper<SysUserExtension> {
 
     /**
      * 逻辑删除扩展信息
-     * <p>20261022-chenweihua：同上，主键列名是 id。
+     * <p>：同上，主键列名是 id。
      */
     @Update("UPDATE sys_user_extension SET del_flag = '1' WHERE id = #{extensionId}")
     int deleteByExtensionId(@Param("extensionId") Long extensionId);

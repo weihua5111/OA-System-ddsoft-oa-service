@@ -3,8 +3,6 @@ package org.flowengine.community.application.testpaper.dto;
 /**
  * 题库查询DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record WarehouseQueryDTO(
         String keyword,

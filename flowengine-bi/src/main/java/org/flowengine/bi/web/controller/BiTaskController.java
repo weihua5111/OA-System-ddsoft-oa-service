@@ -20,8 +20,6 @@ import java.util.Map;
 /**
  * BI任务统计Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

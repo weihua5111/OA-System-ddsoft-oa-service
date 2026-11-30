@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
 /**
  * 产品分类 Service实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

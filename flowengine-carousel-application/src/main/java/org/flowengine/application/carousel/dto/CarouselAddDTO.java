@@ -9,9 +9,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 /**
- * 20260328-陈伟华-新增轮播图DTO
+ * 新增轮播图DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "新增轮播图")
 public class CarouselAddDTO implements Serializable {

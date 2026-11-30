@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * WBS 任务接口（20261127-chenweihua，契约 05 §8）
+ * WBS 任务接口（，契约 05 §8）
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -12,8 +12,6 @@ import java.util.Map;
 /**
  * 消息 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface MessageMapper extends BaseMapper<MessagePO> {

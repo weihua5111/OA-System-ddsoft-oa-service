@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 销售目标应用服务实现（契约 03 卷通用资源 target / 附录 A.34 + §3.5 achievement，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；必填口径按 DDL NN 列（dealer/period），
+ * 只注入 Repository 端口；必填口径按 DDL NN 列（dealer/period），
  * 金额缺省 0；修改部分更新 + version 乐观锁。
  *
  * <p><b>achievement 口径</b>：按 partnerId+period 过滤后 sum(achieved)/sum(target)，

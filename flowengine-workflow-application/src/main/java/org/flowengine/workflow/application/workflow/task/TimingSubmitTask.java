@@ -16,7 +16,7 @@ import java.util.List;
  *
  * <p>使用 @Scheduled 每分钟扫描待执行的定时提交记录并执行。
  *
- * <p>执行模型（20261018-chenweihua 更正原「Virtual Threads 异步执行」的误导描述）:
+ * <p>执行模型（ 更正原「Virtual Threads 异步执行」的误导描述）:
  * <ul>
  *   <li>单线程 @Scheduled 定时触发，扫描到的记录在同一线程内<b>同步串行</b>循环处理，
  *       既不使用 Virtual Threads，也不做异步并发派发；</li>
@@ -26,8 +26,6 @@ import java.util.List;
  *   <li>单条异常时计数失败，并把仍处于 executing 的记录 CAS 置为 failed。</li>
  * </ul>
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Slf4j
 @Component
@@ -47,7 +45,7 @@ public class TimingSubmitTask {
         log.debug("定时提交调度器开始扫描待执行记录...");
 
         try {
-            // 20261015-chenweihua：改用 selectPendingSubmits。
+            // 改用 selectPendingSubmits。
             // 原来这里用 selectList 只按 status=pending 过滤，没有 submit_time 条件，
             // 设定为「明天 9:00 自动提交」的记录会在保存后的下一次扫描（本任务 60 秒一轮）就被执行掉；
             // 而且 selectList 无 LIMIT，会把全部 pending 记录一次性拉进内存再在循环里截断。
@@ -67,7 +65,7 @@ public class TimingSubmitTask {
 
             for (TimingSubmitPO submit : expiredList) {
                 try {
-                    // 20261015-chenweihua：状态流转统一交给 executeTimingSubmit，调度器不再自己改状态。
+                    // 状态流转统一交给 executeTimingSubmit，调度器不再自己改状态。
                     // 原来这里是先 updateById 把状态改成 executing，再调用 executeTimingSubmit；
                     // 而该方法开头校验「状态必须是 pending」，于是每次都在校验处直接 return，
                     // executeSubmit 从未被调用，调度器随后又把记录标成 completed ——

@@ -14,8 +14,6 @@ import java.util.UUID;
 /**
  * 会话读游标仓储实现
  * 
- * @author ChenWeihua
- * @date 2026-09-12
  */
 @Slf4j
 @Repository

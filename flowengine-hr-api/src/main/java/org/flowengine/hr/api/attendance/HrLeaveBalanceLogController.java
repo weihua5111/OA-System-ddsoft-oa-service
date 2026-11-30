@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 假期余额账本接口（B1 考勤假期域资源 leaveBalanceLog，hr_leave_balance_log 只增不改不删）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
+ * 映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
  * 读 hr:att:balance；无写端点（create 仅由余额写服务内部 append 留痕，刻意不暴露 POST/PUT/DELETE，
  * 任何人不得经接口改写余额流水，照 B0 changeLog 只增口径）。
  *

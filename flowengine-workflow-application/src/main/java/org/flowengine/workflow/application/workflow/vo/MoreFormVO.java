@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * 用于 profile.moreForms 接口返回给前端，
  * 前端据此渲染关联表单 tab 列表和打开 FormDetail 抽屉。
  *
- * @author 2026-07-22 新增
  */
 @Data
 @Schema(description = "关联表单视图对象")

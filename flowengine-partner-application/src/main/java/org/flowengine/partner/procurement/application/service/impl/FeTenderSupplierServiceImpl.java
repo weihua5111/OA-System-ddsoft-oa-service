@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 投标供应商应用服务实现（契约 06 卷 §6.5.1/§6.5.3）。20261117-chenweihua：只注入 Repository 端口。
+ * 投标供应商应用服务实现（契约 06 卷 §6.5.1/§6.5.3）。：只注入 Repository 端口。
  */
 @Slf4j
 @Service("tenderSupplierService")

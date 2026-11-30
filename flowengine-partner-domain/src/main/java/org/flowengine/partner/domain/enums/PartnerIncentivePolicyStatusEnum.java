@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 统一激励政策状态（契约 04 卷 §4.7 incentive_policy_status，四值含 paused）。
- * 20261116-chenweihua：与价盘族 PartnerPolicyStatusEnum 三值是两套资源形状；仅 active 可执行计提。
+ * 与价盘族 PartnerPolicyStatusEnum 三值是两套资源形状；仅 active 可执行计提。
  */
 @Getter
 public enum PartnerIncentivePolicyStatusEnum {

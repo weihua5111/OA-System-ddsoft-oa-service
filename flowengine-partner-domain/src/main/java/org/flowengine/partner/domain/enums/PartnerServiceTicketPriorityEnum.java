@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 服务工单优先级（契约 05 卷 §5.4 / 附录 A.100.11，service.ts TicketPriority）。
- * 20261116-chenweihua：四值（比桥接工单多 urgent）；驱动 SLA 响应/解决时限，
+ * 四值（比桥接工单多 urgent）；驱动 SLA 响应/解决时限，
  * create 防御性枚举校验（§5.13），时限常量见 ServiceCalc。
  */
 @Getter

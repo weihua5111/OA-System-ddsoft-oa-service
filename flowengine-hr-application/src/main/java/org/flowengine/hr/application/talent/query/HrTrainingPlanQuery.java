@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 培训计划列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：courseIds/scopeDeptIds JSON 整块列与预算列不作过滤。
+ * courseIds/scopeDeptIds JSON 整块列与预算列不作过滤。
  */
 @Data
 @Accessors(chain = true)

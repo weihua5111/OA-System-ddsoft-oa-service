@@ -21,8 +21,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 产品订单退款 Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "产品订单退款管理", description = "产品订单退款管理")

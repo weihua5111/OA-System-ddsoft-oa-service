@@ -18,8 +18,6 @@ import org.springframework.web.bind.annotation.*;
  * 编号配置 Controller
  * API前缀: /workflow/definition/serial/number
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

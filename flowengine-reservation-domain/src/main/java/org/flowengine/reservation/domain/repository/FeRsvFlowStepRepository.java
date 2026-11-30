@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 流程步骤仓储。
- * 20261007-chenweihua：步骤是模板的子文档，按模板整读整写（全量替换），
+ * 步骤是模板的子文档，按模板整读整写（全量替换），
  * 因此只暴露 listByTemplateId / deleteByTemplateId / insert / deleteById，
  * 不提供单步 update——改一个步骤 = 重存整组，避免局部更新带来的排序错乱。
  */

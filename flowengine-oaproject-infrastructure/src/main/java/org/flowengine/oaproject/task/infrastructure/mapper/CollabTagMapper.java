@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTagPO;
 /**
  * 标签字典（P2-05） Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTagMapper extends BaseMapper<CollabTagPO> {

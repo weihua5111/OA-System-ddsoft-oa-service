@@ -28,7 +28,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T5 契约 null 归一钉死（T4 跟踪③）——perfPlan/trainingPlan
+ * T5 契约 null 归一钉死（T4 跟踪③）——perfPlan/trainingPlan
  * processInstanceId DB null → 出参 ''（审批预留恒空，照 B2 VO 互映射口径，全域同型缝隙归一）。
  */
 @ExtendWith(MockitoExtension.class)

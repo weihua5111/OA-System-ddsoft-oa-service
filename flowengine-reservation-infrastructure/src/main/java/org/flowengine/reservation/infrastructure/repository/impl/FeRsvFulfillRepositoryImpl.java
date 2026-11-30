@@ -27,7 +27,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvOrderReviewPO;
 
 /**
  * 履约留痕仓储实现。
- * 20261007-chenweihua：服务记录与服务结果都是「一单一记录」（库里有部分唯一索引兜底），
+ * 服务记录与服务结果都是「一单一记录」（库里有部分唯一索引兜底），
  * 所以取数方法固定返回单条而不是列表——返回列表会诱导调用方写 {@code list.get(0)}，
  * 一旦哪天真的出现两条，取哪一条就成了未定义行为。
  */

@@ -17,8 +17,6 @@ import java.util.List;
 /**
  * 日历日程REST API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

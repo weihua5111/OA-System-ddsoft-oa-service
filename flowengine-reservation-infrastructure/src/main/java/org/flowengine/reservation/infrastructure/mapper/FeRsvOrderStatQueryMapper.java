@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 订单聚合只读 Mapper（P5 统计/BI 专用）。
- * 20261007-chenweihua：只 SELECT，不写 fe_rsv_order 一个字段——
+ * 只 SELECT，不写 fe_rsv_order 一个字段——
  * 订单写路径完全归 A3，这里读的是已提交数据，天然无并发冲突。
  *
  * <p><b>为何保留 XML（规范 §5.7「零 XML」的显式例外）</b>：本查询用

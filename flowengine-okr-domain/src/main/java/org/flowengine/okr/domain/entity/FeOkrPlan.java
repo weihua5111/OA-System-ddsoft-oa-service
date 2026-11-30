@@ -51,7 +51,7 @@ public class FeOkrPlan implements Serializable {
 
     /**
      * 附件 JSON 数组：[{"ossId":"..","name":"文件名","url":"访问路径"}]，列名 attach_json。
-     * 20261110-chenweihua：四级（目标/KR/计划/任务）都要能挂附件并在线预览，与目标/KR 同构。
+     * 四级（目标/KR/计划/任务）都要能挂附件并在线预览，与目标/KR 同构。
      */
     private String attachJson;
 

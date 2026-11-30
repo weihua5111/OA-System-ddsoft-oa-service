@@ -73,7 +73,7 @@ import java.util.stream.Collectors;
 /**
  * 退出流程族应用服务实现（契约 05 卷 §5.8 / 附录 A.100.17，真源 demo/exit.ts + governance.ts exitChecklist）。
  *
- * <p>20261116-chenweihua：只注入 Repository 端口（00 卷分层铁律）。三资源一个族服务（audit/商机族先例），
+ * <p>：只注入 Repository 端口（00 卷分层铁律）。三资源一个族服务（audit/商机族先例），
  * 另注入 partner/changeLog + 8 个清单源端口做跨域聚合与完成退出副作用。业务规则逐条复刻 demo：
  * 案件状态机（draft→checklist→approved→executing→completed，draft/checklist/approved 可 cancelled）、
  * 查重门禁（同伙伴进行中案件不可重复发起）、审批人≠发起人 + 意见必填 + 清单阻塞门禁、

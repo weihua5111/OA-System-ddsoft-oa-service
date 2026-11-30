@@ -11,7 +11,6 @@ import java.io.Serializable;
  * <p>action=supplement（补票挂账并挂起付款）/ return（退票作废）/ post（差异挂账允许付款）。
  * 处理说明兼容契约 note 与 demo remark 两种命名（note 优先）。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerInvoiceDiffCmd implements Serializable {

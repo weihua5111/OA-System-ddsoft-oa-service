@@ -49,7 +49,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 下单时指定受约资源必须校验可约性（审计 P3-2）。
- * 20261009-chenweihua：{@code ResourceQueryGateway#isAvailable} 这个方法一直存在，
+ * {@code ResourceQueryGateway#isAvailable} 这个方法一直存在，
  * 派单路径（DispatchApplicationService#loadCandidates）也确实用它过滤排休与停用，
  * 唯独「用户在下单时自己指定了受约人」这条路径不经过派单，于是完全没拦——
  * 单能建、钱能付，到人休假那天才发现没人来。

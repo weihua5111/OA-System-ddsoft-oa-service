@@ -26,7 +26,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * 20261111-chenweihua：docx 内容控件解析（B 线 T0-10，契约 §4.4.2）。
+ * docx 内容控件解析（B 线 T0-10，契约 §4.4.2）。
  *
  * <p><b>数据载体</b>：每个 {@code <w:sdt>} 的 {@code <w:tag w:val="...">} 里是一段 JSON：
  * {@code {"v":1,"sid":"oaq_7f3a2c","id":"fld_a1b2c3","type":"oaText","label":"申请编号",

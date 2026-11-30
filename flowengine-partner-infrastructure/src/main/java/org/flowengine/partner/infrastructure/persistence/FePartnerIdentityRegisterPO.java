@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 门户注册申请持久化对象（fe_partner_identity_register，迁移 46）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * attachments/fix_history 是 JSON 数组 text 列（String 承接）；submitted_at/decided_at 是 date 列，用 LocalDate 落库。

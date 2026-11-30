@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 投标仓储实现（06 卷）。20261117-chenweihua：@Version 乐观锁由 updateById 自动处理（冲突返回 0）；零裸 SQL。
+ * 投标仓储实现（06 卷）。：@Version 乐观锁由 updateById 自动处理（冲突返回 0）；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

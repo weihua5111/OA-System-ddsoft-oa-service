@@ -13,20 +13,18 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * 系统抄送门面适配器 —— 20260805-P0-fix (#20) 新建。
+ * 系统抄送门面适配器 ——  (#20) 新建。
  *
  * <p>原 ccUser 解析在 {@link org.flowengine.workflow.domain.service.UserResolveDomainService#resolveCcUser}
  * 是 placeholder。现在提供基于 fe_wf_inst_cc 的真实 SQL 查询。
  *
  * <p>性能：
  * <ul>
- *   <li>主键查询：走 (inst_id, step_id) 索引（20260805-P0 DB Schema 已加 idx_inst_cc_inst_step）</li>
+ *   <li>主键查询：走 (inst_id, step_id) 索引（ DB Schema 已加 idx_inst_cc_inst_step）</li>
  *   <li>结果 distinct（cc_to_user_id）</li>
  *   <li>异常兜底：返回空集合，绝不抛错</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Component
@@ -41,7 +39,7 @@ public class SysCcFacadeAdapter implements UserResolveDomainService.SysCcFacade 
             return Collections.emptyList();
         }
         try {
-            // 20260805-P0-fix：走 (inst_id, step_id) 复合索引 idx_inst_cc_inst_step
+            // 走 (inst_id, step_id) 复合索引 idx_inst_cc_inst_step
             List<InstCCPO> ccs = instCCMapper.selectByInstIdAndStepId(instId, stepId);
             if (ccs == null || ccs.isEmpty()) {
                 return Collections.emptyList();

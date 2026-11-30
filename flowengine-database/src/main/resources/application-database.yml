@@ -2,7 +2,7 @@
 # FlowEngine 数据库管理模块 - 配置文件
 # ===========================================================
 #
-# 20261013-chenweihua（F6.4 加密密钥外置）：
+# 加密密钥外置）：
 # 原先这里是 database.encrypt.key=FlowEngine@2026 —— 密钥硬编码在配置文件里，
 # 而配置文件是要进 git 的。密钥进 git 等于密钥公开：任何拿到仓库的人都能解密
 # sys_database_connection 表里的全部连接密码。
@@ -32,7 +32,7 @@ database:
     enable-log: true
     # 日志保留天数
     log-retention-days: 90
-    # 20261013-chenweihua：破坏性 DDL（DROP 表/删列/TRUNCATE）默认拒绝。
+    # 破坏性 DDL（DROP 表/删列/TRUNCATE）默认拒绝。
     #    需要维护时由运维临时置 true，模块启动时会打 WARN 告警留痕。
     allow-destructive-ddl: false
 

@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * 订单列表响应 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "订单列表响应")
 @Data

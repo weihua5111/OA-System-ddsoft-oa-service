@@ -10,7 +10,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * FePartnerMarketingCampaign 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：startDate/endDate 边界显式转换（date 列）；owner 业务负责人列直映。
+ * startDate/endDate 边界显式转换（date 列）；owner 业务负责人列直映。
  */
 public final class FePartnerMarketingCampaignConverter {
 

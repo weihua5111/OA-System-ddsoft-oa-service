@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_deal_registration 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：expectedDate/protectUntil 对外 yyyy-MM-dd 文本 ↔ date 列显式转换（A.44）。
+ * expectedDate/protectUntil 对外 yyyy-MM-dd 文本 ↔ date 列显式转换（A.44）。
  */
 @Data
 @Accessors(chain = true)

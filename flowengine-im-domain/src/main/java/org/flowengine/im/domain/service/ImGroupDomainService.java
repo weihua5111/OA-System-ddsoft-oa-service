@@ -10,7 +10,6 @@ import java.util.Optional;
  * IM群组领域服务接口
  * 定义群组相关的核心业务逻辑
  *
- * @author 陈伟华
  */
 public interface ImGroupDomainService {
 

@@ -8,7 +8,6 @@ import org.flowengine.admin.domain.model.community.entity.MicroblogLikeEntity;
 /**
  * 微博点赞Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface MicroblogLikeMapper extends BaseMapper<MicroblogLikeEntity> {

@@ -20,11 +20,11 @@ import java.util.List;
 
 /**
  * 假期类型应用服务实现。
- * 20261117-chenweihua：minUnit 白名单 halfDay/hour（前端 attendance.ts minUnit union）；
+ * minUnit 白名单 halfDay/hour（前端 attendance.ts minUnit union）；
  * payRatio 计薪比例 0~1（schema numeric(5,2) COMMENT 口径，病假 0.6 为演示制度值）；
  * 缺省值照 schema DEFAULT（paid true/payRatio 1/minUnit halfDay/needAttachment false/annualQuota false）；
  * 先读后改/审计/乐观锁照 B0。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrLeaveTypeApplicationService")
 @RequiredArgsConstructor
@@ -36,7 +36,7 @@ public class HrLeaveTypeApplicationServiceImpl implements HrLeaveTypeApplication
     private static final String MIN_UNIT_HALF_DAY = "halfDay";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "假期类型不存在或已删除";
-    /** 20261117-chenweihua：最小请假单位二值白名单（与前端 attendance.ts minUnit union 同口径） */
+    /** 最小请假单位二值白名单（与前端 attendance.ts minUnit union 同口径） */
     private static final List<String> MIN_UNITS = List.of("halfDay", "hour");
 
     @Override
@@ -122,7 +122,7 @@ public class HrLeaveTypeApplicationServiceImpl implements HrLeaveTypeApplication
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
@@ -151,7 +151,7 @@ public class HrLeaveTypeApplicationServiceImpl implements HrLeaveTypeApplication
         return exist;
     }
 
-    /** 20261117-chenweihua：照 B0 validateContractStatus 口径，非白名单值拒绝落库 */
+    /** 照 B0 validateContractStatus 口径，非白名单值拒绝落库 */
     private void validateMinUnit(String minUnit) {
         if (!MIN_UNITS.contains(minUnit)) {
             throw new ServiceException("最小请假单位非法，应为 halfDay/hour");

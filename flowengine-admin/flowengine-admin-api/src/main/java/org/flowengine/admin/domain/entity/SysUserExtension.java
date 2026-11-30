@@ -113,7 +113,7 @@ public class SysUserExtension implements Serializable {
     private String bloodType;
 
     /** 宗教信仰 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String religion;
 
@@ -124,12 +124,12 @@ public class SysUserExtension implements Serializable {
     private Integer weight;
 
     /** QQ号 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String qqId;
 
     /** 微信ID */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String wechatId;
 
@@ -140,77 +140,77 @@ public class SysUserExtension implements Serializable {
     private String emergencyPhone;
 
     /** 入职日期 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private LocalDateTime entryDate;
 
     /** 转正日期 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private LocalDateTime regularDate;
 
     /** 工作年限 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Integer workYears;
 
     /** 员工状态（0=在职，1=离职，2=实习） */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String employeeStatus;
 
     /** 离职日期 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private LocalDateTime leaveDate;
 
     /** 离职原因 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String leaveReason;
 
     // ==================== 合同信息 ====================
 
     /** 合同类型 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String contractType;
 
     /** 合同开始日期 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private LocalDateTime contractStartDate;
 
     /** 合同结束日期 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private LocalDateTime contractEndDate;
 
     /** 合同期限 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String contractPeriod;
 
     // ==================== 头像和签名 ====================
 
     /** 签名图片URL */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String signatureUrl;
 
     /** 电子照片URL */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String photoUrl;
 
     /** 身份证正面 */
-    // 20261022-chenweihua：实表无此列——身份证正反面在 sys_user.id_card_front / id_card_back，
+    // 实表无此列——身份证正反面在 sys_user.id_card_front / id_card_back，
     // 扩展表只存身份证号与户籍地址，不重复存图片地址。
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String idCardFrontUrl;
 
     /** 身份证反面 */
-    // 20261022-chenweihua：同上，实表无此列。
+    // 同上，实表无此列。
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String idCardBackUrl;
 

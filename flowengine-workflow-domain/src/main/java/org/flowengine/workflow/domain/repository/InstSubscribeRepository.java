@@ -17,15 +17,13 @@ import java.util.List;
  * <p>
  * 删除可见性（{@code del_flag = 0}）完全由 infrastructure 侧 Mapper 决定，端口不再重复表达。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface InstSubscribeRepository {
 
     /**
      * 检查某用户是否已订阅某实例。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstSubscribeMapper.existsByUserAndInst} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstSubscribeMapper.existsByUserAndInst} 自定义 SQL，
      * 条件 {@code inst_id = ? AND user_id = ? AND del_flag = 0} 逐字保留。
      *
      * @param instId 流程实例ID
@@ -37,7 +35,7 @@ public interface InstSubscribeRepository {
     /**
      * 新增订阅并返回带回填主键的实例。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 WorkflowSubscriptionApplicationService 里的
+     * 2 第 6 批：等价替换原 WorkflowSubscriptionApplicationService 里的
      * {@code instSubscribeMapper.insert(subscription)}（MyBatis-Plus BaseMapper 语义，
      * id 由 ASSIGN_ID 生成并回填）。
      *
@@ -49,7 +47,7 @@ public interface InstSubscribeRepository {
     /**
      * 更新订阅过期时间。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstSubscribeMapper.updateExpireTime} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstSubscribeMapper.updateExpireTime} 自定义 SQL，
      * {@code SET expire_time = ?, update_time = CURRENT_TIMESTAMP} 与 {@code del_flag = 0} 逐字保留。
      *
      * @param instId     流程实例ID
@@ -62,7 +60,7 @@ public interface InstSubscribeRepository {
     /**
      * 取消订阅（软删除）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstSubscribeMapper.unsubscribe} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code InstSubscribeMapper.unsubscribe} 自定义 SQL。
      *
      * @param instId 流程实例ID
      * @param userId 用户ID
@@ -73,7 +71,7 @@ public interface InstSubscribeRepository {
     /**
      * 统计某用户的订阅数量。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstSubscribeMapper.countByUser} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code InstSubscribeMapper.countByUser} 自定义 SQL。
      *
      * @param userId 用户ID
      * @return 订阅数量
@@ -83,7 +81,7 @@ public interface InstSubscribeRepository {
     /**
      * 分页查询某用户的订阅列表（创建时间倒序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstSubscribeMapper.selectByUserId} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstSubscribeMapper.selectByUserId} 自定义 SQL，
      * {@code LIMIT ? OFFSET ?} 与 {@code ORDER BY create_time DESC} 逐字保留。
      *
      * @param userId 用户ID
@@ -96,7 +94,7 @@ public interface InstSubscribeRepository {
     /**
      * 查询某实例的订阅者列表（创建时间倒序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstSubscribeMapper.selectByInstId} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code InstSubscribeMapper.selectByInstId} 自定义 SQL。
      *
      * @param instId 流程实例ID
      * @return 订阅者列表；未命中返回空列表
@@ -106,7 +104,7 @@ public interface InstSubscribeRepository {
     /**
      * 物理删除已过期且未软删除的订阅。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstSubscribeMapper.deleteExpired} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code InstSubscribeMapper.deleteExpired} 自定义 SQL。
      *
      * @param now 当前时间（SQL 侧比对 expire_time）
      * @return 受影响行数
@@ -116,7 +114,7 @@ public interface InstSubscribeRepository {
     /**
      * 按主键查询订阅（不区分是否已软删除）。
      * <p>
-     * 20261015-P1-7a：为收敛 {@code SubscribeController} 对 {@code InstSubscribeMapper.selectById}
+     * 7a：为收敛 {@code SubscribeController} 对 {@code InstSubscribeMapper.selectById}
      * 的直接调用而新增。语义等价 MyBatis-Plus BaseMapper.selectById —— 是否过滤 del_flag
      * 由调用方根据业务判断（取消/更新订阅前都要显式校验 del_flag）。
      *
@@ -128,7 +126,7 @@ public interface InstSubscribeRepository {
     /**
      * 仅更新订阅类型与更新时间（定向列更新）。
      * <p>
-     * 20261015-P1-7a：为收敛 {@code SubscribeController} 的 {@code updateById(整行快照)} 而新增。
+     * 7a：为收敛 {@code SubscribeController} 的 {@code updateById(整行快照)} 而新增。
      * 刻意不用「读整行 → 改字段 → 整行覆盖」的写法：整行覆盖会用 Controller 侧的旧快照
      * 覆盖掉并发变更（如 expire_time / del_flag），与 P1-4 认定的「丢失更新」同类。
      *

@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * M11 一键拆解测试（方案 §5.5）。
  *
- * <p>20261010-chenweihua：一键拆解是 M11 里唯一一处 OKR <b>向任务域写入</b>的能力，
+ * <p>：一键拆解是 M11 里唯一一处 OKR <b>向任务域写入</b>的能力，
  * 也是跨域风险最集中的地方。本组测试守三件事：
  * ① 拆解出的任务必须自动挂回原 KR（否则用户拆完还得手动挂一遍，功能等于没做）；
  * ② 拆解过程绝不改 KR 的任何指标字段（红线在「建任务」这条路径上同样成立）；
@@ -50,7 +50,7 @@ class TaskDecomposeTest {
         linkRepo = new StubLinkRepository();
         krRepo = new StubKeyResultRepository();
         taskGateway = new StubTaskGateway();
-        // 20261010-chenweihua：本类测关联语义与红线（任务完成率不得回流 KR），
+        // 本类测关联语义与红线（任务完成率不得回流 KR），
         // 数据权限不参与，故传空目标仓库 + ALL 档位；权限接线由 TaskLinkDataScopeTest 覆盖。
         // 末位是目标服务：KR 可见性统一走「目标六档可读 ⇒ KR 可读」，本类是 ALL 档位，不参与命题
         service = new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,

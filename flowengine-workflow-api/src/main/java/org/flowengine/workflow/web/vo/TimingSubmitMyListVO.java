@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 定时提交列表项VO - 用于用户自己的定时提交列表
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "定时提交列表项")
 public record TimingSubmitMyListVO(

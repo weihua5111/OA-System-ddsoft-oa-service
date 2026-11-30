@@ -17,12 +17,10 @@ import java.util.List;
  * 权限 Controller
  * API前缀: /flow/permission
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
-// 20261118-chenweihua：移除第三个前缀 /workflow/workflow/authority。
+// 移除第三个前缀 /workflow/workflow/authority。
 // 原因：该前缀与 ProcessAuthorityController 的前缀重复，两者的 POST /save 落到同一个
 // URL，属于同一 method+path 被两个 handler 声明（RouteMappingGuard 已报出）。前端实际调用的是
 // /workflow/authority/save（ProcessAuthorityController），本类的 /save 走 /flow/permission/save，

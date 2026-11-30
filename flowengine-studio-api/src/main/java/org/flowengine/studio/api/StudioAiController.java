@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class StudioAiController {
 
     /**
-     * 20261007-chenweihua：模型调用最长 5 分钟，略大于应用层 provider 的 60 秒默认连接超时。
+     * 模型调用最长 5 分钟，略大于应用层 provider 的 60 秒默认连接超时。
      * 超时由 emitter 回调取消任务，避免浏览器断开后上游请求继续占用线程。
      */
     private static final long DEFAULT_STREAM_TIMEOUT_MS = 320_000L;

@@ -13,15 +13,13 @@ import java.util.stream.Collectors;
 /**
  * 流程定义按分类查询端口适配器。
  *
- * <p>20261014-A0-2 第 6 批新增：通过 {@link ProcessDefinitionMapper} 操作
+ * <p> 第 6 批新增：通过 {@link ProcessDefinitionMapper} 操作
  * {@code fe_wf_process_definition} 表，PO 与领域模型 {@link ProcessDefinitionVersion}
  * 之间手写逐字段互转（禁反射/BeanUtils），不吞异常，不加 {@code @Primary}。
  *
  * <p>本仓同时存在 {@code ProcessDefinitionVersionRepositoryAdapter}，
  * 二者同表同模型、注入同一 Mapper，只是端口语义切分不同，故各自独立成类。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

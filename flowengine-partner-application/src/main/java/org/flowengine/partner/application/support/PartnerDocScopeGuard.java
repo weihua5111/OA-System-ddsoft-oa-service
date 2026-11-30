@@ -7,7 +7,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 /**
  * 通用单据数据范围守卫（契约 02 卷寻源/履约/结算域独立 owner 档）。
  *
- * <p>20261115-chenweihua：{@link PartnerScopeGuard} 只认 {@code FePartner} 主档；
+ * <p>：{@link PartnerScopeGuard} 只认 {@code FePartner} 主档；
  * 02 卷单据（询价单/报价/授标/订单/发票…）是独立 owner 档，不是伙伴子资源，
  * 故按归属字段通用守卫。口径与列表 {@link PartnerDataScopeResolver} 严格一致：
  * 超管（all）/ 归属人是自己（mine）/ 同部门（dept）。

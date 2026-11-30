@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 路径 id 解析工具（照 partner PartnerIds 同构）。
- * 20261117-chenweihua：契约规定 id 是字符串雪花（前端一律按字符串处理），
+ * 契约规定 id 是字符串雪花（前端一律按字符串处理），
  * Controller 路径参数按 String 接收后在这里转 Long ——
  * 不让 Spring 直接绑 Long，非法 id 会变成 400 类型转换错误而不是统一业务异常外壳。
  */

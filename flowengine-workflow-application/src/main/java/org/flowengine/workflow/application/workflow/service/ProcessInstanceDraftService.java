@@ -37,7 +37,7 @@ public class ProcessInstanceDraftService {
     private final InstInfoRepository instInfoRepository;
     private final ProcessOperateLogService processOperateLogService;
     private final org.flowengine.workflow.application.definition.SerialNumberApplicationService serialNumberApplicationService;
-    /** 20261121-chenweihua：流水号配置统一以模型主键为键，需按 procKey 反查模型 */
+    /** 流水号配置统一以模型主键为键，需按 procKey 反查模型 */
     private final org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
 
     /**
@@ -168,7 +168,7 @@ public class ProcessInstanceDraftService {
         instInfo.setStartime(LocalDateTime.now());
         instInfo.setCreateTime(LocalDateTime.now());
         instInfo.setNum("NUM" + System.currentTimeMillis());
-        // 20261121-chenweihua：流水号键统一为模型主键（与编号配置弹窗保存键一致、不随部署版本变化）；
+        // 流水号键统一为模型主键（与编号配置弹窗保存键一致、不随部署版本变化）；
         // 原取 selectByProcKey 任意旧实例行的 proc_id，键不确定导致编号配置命中混乱
         var serialModel = workflowModelMapper.selectByModelKey(dto.getProcKey());
         instInfo.setSn(serialNumberApplicationService.generateSerialNumber(

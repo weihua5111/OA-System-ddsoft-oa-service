@@ -16,7 +16,6 @@ import java.util.List;
 /**
  * 自定义租户处理器
  *
- * @author 陈伟华
  */
 @Slf4j
 @AllArgsConstructor
@@ -67,7 +66,7 @@ public class PlusTenantLineHandler implements TenantLineHandler {
 
     @Override
     public boolean ignoreTable(String tableName) {
-        // 20261013-新增：表单动态物理表前缀豁免（必须在所有分支之前判断）。
+        // 表单动态物理表前缀豁免（必须在所有分支之前判断）。
         //
         // 【为什么必须前缀豁免，不能靠 yml 的 tenant.excludes】
         // 动态表名是运行期生成的（fe_frm_<formKey>_v<n>），而 application.yml 的
@@ -89,7 +88,7 @@ public class PlusTenantLineHandler implements TenantLineHandler {
             return true;
         }
 
-        // 20261018-chenweihua-安全整改（M-8）：取消「无登录态时按表逐个放行」的 fail-open。
+        // 取消「无登录态时按表逐个放行」的 fail-open。
         //
         // 【原行为与它的代价】
         // 原实现分两条路：有登录态走 tenant.excludes；无登录态则只对 tenant.strict-tables

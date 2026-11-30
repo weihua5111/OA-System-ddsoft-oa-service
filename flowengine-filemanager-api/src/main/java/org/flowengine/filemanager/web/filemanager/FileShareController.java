@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260401-文件分享控制器
  * 高性能拆分：使用FeFileAuthShareService
  */
 @Slf4j
@@ -30,7 +29,7 @@ public class FileShareController {
     public R<?>  createShare(@RequestBody FeFileShareDTO dto) {
         try {
             String userId = LoginHelper.getUserIdStr();
-            // 20261111-chenweihua：createShare 新增分享人姓名入参——内部分享要给接收人发通知
+            // createShare 新增分享人姓名入参——内部分享要给接收人发通知
             String shareCode = authShareService.createShare(dto, userId, LoginHelper.getUsername());
             return R.ok(shareCode);
         } catch (Exception e) {
@@ -53,7 +52,7 @@ public class FileShareController {
             }
             List<Map<String, Object>> files = authShareService.findShareFiles(shareCode);
             Map<String, Object> result = new java.util.HashMap<>();
-            // 20261019-安全整改：隐藏口令。同库 DatabaseConnController#detail 已有「隐藏密码」的先例。
+            // 隐藏口令。同库 DatabaseConnController#detail 已有「隐藏密码」的先例。
             // 调用方在第 43 行已经自己传了 password 并通过了比对，响应里再回显一遍没有任何用途，
             // 却会随响应体落进浏览器历史、代理日志与前端埋点。取出比对所需的值后立即置空。
             share.setPassword(null);

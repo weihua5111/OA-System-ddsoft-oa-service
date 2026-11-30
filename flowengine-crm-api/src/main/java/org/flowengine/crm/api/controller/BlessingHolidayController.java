@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 节假日清单接口（BP-07）。
  *
- * <p>20261102-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
+ * <p>：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
  */
 @Slf4j
 @RestController("crmBlessingHolidayController")

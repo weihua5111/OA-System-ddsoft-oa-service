@@ -13,8 +13,6 @@ import lombok.NoArgsConstructor;
  * 与 {@link FlowLedgerConfig}（fe_wf_ledger_config，一行 = 一份台账配置）不是同一张表：
  * 本模型一行 = 一个列字段定义，通过 configId 外键指向台账配置。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

@@ -5,7 +5,6 @@ import java.io.Serial;
 /**
  * 文件名大小限制异常类
  *
- * @author 陈伟华
  */
 public class FileSizeLimitExceededException extends FileException {
 

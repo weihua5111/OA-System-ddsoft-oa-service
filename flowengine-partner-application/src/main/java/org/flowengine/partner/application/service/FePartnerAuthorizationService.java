@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 经销授权应用服务（契约 03 卷 §3.2 专项族 authorization，承接全部 /partner/authorization/* 路径）。
- * 20261116-chenweihua：父伙伴 owner 档子资源；动作类方法返回成功文案（控制器 R.ok(msg)）。
+ * 父伙伴 owner 档子资源；动作类方法返回成功文案（控制器 R.ok(msg)）。
  */
 public interface FePartnerAuthorizationService {
 

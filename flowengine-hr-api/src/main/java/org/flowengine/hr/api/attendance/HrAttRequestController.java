@@ -25,9 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 考勤单据接口（B1 考勤假期域资源 attRequest）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
+ * 映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
  * 读 hr:att:view；create/update/delete→hr:att:request（本人单据 CRUD 走申请码，非管理编辑码）；
- * 动作端点 T5 已建（20261117-chenweihua）：submit→hr:att:request，approve/reject/cancel/effect→hr:att:approve
+ * 动作端点 T5 已建（：submit→hr:att:request，approve/reject/cancel/effect→hr:att:approve
  * （审批侧特权动作，前端 request.vue onAction/effectDoc R31 同口径）；联动收敛在 AttRequestEffectService 单事务。
  * 模型校验/hours 计算/draft 置态/仅 draft、rejected 可改由应用服务收敛（T3）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
@@ -47,7 +47,7 @@ public class HrAttRequestController {
                                             @RequestParam(defaultValue = "10") int pageSize,
                                             HrAttRequestQuery query) {
         PageResult<HrAttRequest> result = attRequestService.page(pageNum, pageSize, query);
-        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（request.vue createTime 排序消费），照 B2/B3 先例。
+        // B4-T4：VO 承接 createBy/createTime 审计公共列（request.vue createTime 排序消费），照 B2/B3 先例。
         return new TableDataInfo<>(result.getRows().stream().map(HrAttRequestVo::from).toList(), result.getTotal());
     }
 
@@ -77,7 +77,7 @@ public class HrAttRequestController {
         return R.ok();
     }
 
-    /** 提交送审（20261117-chenweihua T5）：draft→pending + 请假冻结（余额不足拒绝，单事务原子） */
+    /** 提交送审（ T5）：draft→pending + 请假冻结（余额不足拒绝，单事务原子） */
     @SaCheckPermission("hr:att:request")
     @PostMapping("/{id}/submit")
     public R<Void> submit(@PathVariable String id) {
@@ -118,7 +118,7 @@ public class HrAttRequestController {
     }
 
     /**
-     * 重新提交（20261117-chenweihua B1-T6）：rejected→draft，照 B0 core resubmit 口径归申请码
+     * 重新提交（ B1-T6）：rejected→draft，照 B0 core resubmit 口径归申请码
      * （非审批特权动作，前端 request.vue R31 resubmit 复核申请权同口径）；再冻结由 submit 承载。
      */
     @SaCheckPermission("hr:att:request")

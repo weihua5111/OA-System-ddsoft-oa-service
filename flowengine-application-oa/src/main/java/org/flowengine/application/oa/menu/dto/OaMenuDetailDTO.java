@@ -6,7 +6,6 @@ import java.util.List;
 /**
  * 菜单详情DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuDetailDTO(
         Long menuId,

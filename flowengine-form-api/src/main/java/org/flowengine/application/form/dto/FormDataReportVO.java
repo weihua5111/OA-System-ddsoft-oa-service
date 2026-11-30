@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20260402-表单数据报表 VO
+ * VO
  * 迁移自 jeespring-formdesign/FormDesign.java
  */
 @Data

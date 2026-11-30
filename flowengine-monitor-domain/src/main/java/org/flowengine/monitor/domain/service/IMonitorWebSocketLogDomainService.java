@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * WebSocket日志领域服务接口
  *
- * @author weihua
  */
 public interface IMonitorWebSocketLogDomainService {
 

@@ -40,7 +40,6 @@ import java.util.List;
  * </ul>
  * 服务层 {@link ISysMenuService} 为角色/租户/权限/SSO 共享基础设施，保留。
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor

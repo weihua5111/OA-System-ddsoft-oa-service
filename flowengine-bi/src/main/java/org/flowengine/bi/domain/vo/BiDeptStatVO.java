@@ -10,8 +10,6 @@ import java.io.Serializable;
  * <p>
  * 与业务模块解耦的聚合视图
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class BiDeptStatVO implements Serializable {

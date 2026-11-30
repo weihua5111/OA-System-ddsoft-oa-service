@@ -13,8 +13,6 @@ import java.util.List;
 /**
  * 流程抄送Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface WorkflowCcMapper extends BaseMapper<WorkflowCcPO> {

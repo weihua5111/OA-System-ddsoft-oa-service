@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 /**
  * CRM 审批人指派解析器（BP-04）。
  *
- * <p>20261104-chenweihua：此前审批单创建时<b>从不写 current_approver_id</b> ——
+ * <p>：此前审批单创建时<b>从不写 current_approver_id</b> ——
  * 于是「谁能审批」100% 由权限码决定，任何持 {@code crm:order:approve} 的人
  * 都能批任意订单，包括自己提交的那张。订单服务里那段「审批人身份校验」因此是死代码：
  * 字段恒为 null，永远走「无值则放行」的分支。

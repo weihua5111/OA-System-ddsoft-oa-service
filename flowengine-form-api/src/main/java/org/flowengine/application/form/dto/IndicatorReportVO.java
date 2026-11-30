@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20260405-指标数据报表 VO
+ * VO
  */
 @Data
 @Schema(description = "指标数据报表返回对象")

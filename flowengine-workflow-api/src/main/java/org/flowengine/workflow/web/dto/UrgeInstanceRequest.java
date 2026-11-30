@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 /**
  * 催办流程请求DTO - 催办当前步骤所有待办人
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "催办流程请求")
 public record UrgeInstanceRequest(

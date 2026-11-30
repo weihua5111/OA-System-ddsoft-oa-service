@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 字段与 {@code InstTimingSubmitPO} 逐字同名同序，含非规范拼写不做改名。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

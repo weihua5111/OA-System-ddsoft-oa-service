@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * BI 面板出参。
- * 20261007-chenweihua：P0 冻结——与前端 {@code Api.Reservation.BiPanel} 逐字段对应
+ * P0 冻结——与前端 {@code Api.Reservation.BiPanel} 逐字段对应
  * （kpis/trend/rank/alerts 四段），前端大屏按此渲染，勿改结构。
  */
 @Data

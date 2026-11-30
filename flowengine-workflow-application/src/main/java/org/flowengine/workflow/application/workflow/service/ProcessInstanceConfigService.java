@@ -54,7 +54,7 @@ public class ProcessInstanceConfigService {
      * 说明：与前端 detail.vue {@code isEnded = status === 3 || 9 || 99} 严格对齐；
      *      非结束态一律按"进行中"处理（取当前所在步骤）。</p>
      *
-     * <p><b>20261016-chenweihua：补上 4（已取消）。</b>
+     * <p><b>：补上 4（已取消）。</b>
      * {@code FreeFlowApplicationService} 有 {@code updateStatus(instId, 4)}，
      * 而 4 不在原集合里 → 被取消的实例在详情页被判成"进行中"，
      * 于是走「当前办理中步骤」分支去找一个根本不存在的当前步骤。
@@ -67,13 +67,13 @@ public class ProcessInstanceConfigService {
     /**
      * 共享表单虚拟 ID 前缀，完整形态为 {@code share_<源步骤ID>_<原表单ID>}。
      *
-     * <p>20261016-chenweihua：由流程设计器「共享某步骤表单」时生成，form_design 表里没有这个 ID，
+     * <p>：由流程设计器「共享某步骤表单」时生成，form_design 表里没有这个 ID，
      * 必须还原成原表单 ID 后才能定位到真实表单。还原规则见 {@link #normalizeSharedFormIds}。</p>
      */
     private static final String SHARED_FORM_ID_PREFIX = "share_";
 
     /*
-     * 20261127-chenweihua：无「表单版本」概念的表单类型码，取值与流程设计器
+     * 无「表单版本」概念的表单类型码，取值与流程设计器
      * FormManagementPanel 的 FORM_TYPE_* / DOCUMENT_TYPE_ONLINE 常量对齐。
      *
      * 超级表单（6）、oa-office（7）、在线文档模板（2 + documentType=5）这三类的 formId
@@ -91,11 +91,11 @@ public class ProcessInstanceConfigService {
     /** 文档类型=在线文档模板（只有这一种文档没有版本） */
     private static final String DOCUMENT_TYPE_ONLINE = "5";
 
-    /** 20261105-chenweihua：按钮配置面板（流程定义设置页的 ButtonConfigPanel）保存的五个办理角色，与其契约一致。 */
+    /** 按钮配置面板（流程定义设置页的 ButtonConfigPanel）保存的五个办理角色，与其契约一致。 */
     private static final List<String> BUTTON_ROLE_KEYS = List.of(
             "sponsor", "signUser", "tempSignUser", "ccSignUser", "assignUser");
 
-    /** 20261105-chenweihua：同 Tab 的自定义按钮与操作按钮列表键。 */
+    /** 同 Tab 的自定义按钮与操作按钮列表键。 */
     private static final List<String> BUTTON_CUSTOM_LIST_KEYS = List.of(
             "sponsorBtnList", "signBtnList", "tempSignBtnList", "ccSignBtnList", "assignBtnList",
             "sponsorActionList", "signActionList", "tempSignActionList", "ccSignActionList", "assignActionList");
@@ -103,33 +103,33 @@ public class ProcessInstanceConfigService {
     private final InstInfoRepository instInfoRepository;
     private final StepSettingRepository stepSettingRepository;
     private final StepInstanceRepository stepInstanceRepository;
-    // 20261016-chenweihua：详情页要展示发起人姓名与部门。fe_wf_inst_info 只有 starter 一列，
+    // 详情页要展示发起人姓名与部门。fe_wf_inst_info 只有 starter 一列，
     // 且该列在项目里有两套口径（主 UI 写数字用户 ID、ExternalUseService 写 loginName），
     // 姓名与部门必须回查 sys_user。见 resolveStarterInfo。
     private final SysUserRepository sysUserRepository;
     /**
-     * 20261111-chenweihua：发起人部门兜底查询。
+     * 发起人部门兜底查询。
      *
      * <p>{@code sys_user.department_name} 是冗余列，历史上大部分账号为 NULL，
      * 只有一个 {@code dept_id}。此前直接取冗余列，导致详情页头部「部门」恒显示为「-」。
      * 这里在冗余列为空时按 dept_id 回查 sys_dept 取部门名称。</p>
      */
     private final org.flowengine.workflow.domain.repository.SysDeptRepository sysDeptRepository;
-    // 20261016-chenweihua：产品要求「非新建人/办理人/抄送人/管理员不得访问流程详情」。
+    // 产品要求「非新建人/办理人/抄送人/管理员不得访问流程详情」。
     // 原实现完全不做任何身份校验，任何登录用户凭 instId 即可查看任意流程。
     private final ProcessInstanceAccessGuard accessGuard;
-    // 20261016-chenweihua：已结束实例的配置优先读运行时快照（产品第 7 条）
+    // 已结束实例的配置优先读运行时快照（产品第 7 条）
     private final ProcessInstanceSnapshotService snapshotService;
-    // 20261016-P5：原注入的 FlowButtonConfigRepository 已随「按钮禁回退全局表」一并移除。
+    // 原注入的 FlowButtonConfigRepository 已随「按钮禁回退全局表」一并移除。
     // fe_wf_button_config 按 definitionId 聚合、不带版本与步骤维度，详情页读它就是「串配置」。
     // 该仓储本模块无其他调用方，删除后不影响其它功能。
-    // 20261015-P1-5b：原此处注入了 JdbcTemplate，但全类无任何调用点（死注入），
+    // 原此处注入了 JdbcTemplate，但全类无任何调用点（死注入），
     // 直接移除——既清理了无意义的 Spring 依赖，也避免它继续被架构审计算作
     // 「application 层持有 JDBC 句柄」的证据。
     private final org.flowengine.workflow.domain.repository.ProcessInstanceRepository processInstanceRepository;
     private final ProcessInstanceLifecycleService lifecycleService;
     /**
-     * 20261111-chenweihua：步骤布局配置缓存。
+     * 步骤布局配置缓存。
      *
      * <p>详情页每次打开、每切换一次步骤，都会把该步骤的 form_config / button_config / 展示开关
      * 重新聚合成一份布局配置。这份内容只由 {@code (modelId, 版本, 步骤)} 决定，
@@ -138,7 +138,7 @@ public class ProcessInstanceConfigService {
     private final StepSettingCacheService stepSettingCacheService;
 
     /**
-     * 20261110-chenweihua：OSS 服务（可选注入）。
+     * OSS 服务（可选注入）。
      *
      * <p>详情页顶部「发起人」头像此前一直是空值：{@code sys_user.avatar} 存的是 OSS 主键（Long），
      * 前端拿到 null 只能渲染兜底头像。这里把主键解析成可直接访问的 URL 后回填 userPhoto。
@@ -203,13 +203,13 @@ public class ProcessInstanceConfigService {
      *   <li><b>进行中流程</b> → 加载<b>当前所在步骤</b>的配置。</li>
      * </ol>
      *
-     * <p>20261016-chenweihua：按产品要求删除全部静默回退（回退默认布局 / 跨版本 listActive /
+     * <p>：按产品要求删除全部静默回退（回退默认布局 / 跨版本 listActive /
      * 回退全局按钮表 / 回退内置 13 个默认按钮），改为抛出可读的业务异常。
      * 原实现的危害：实例 V8 的配置缺失时页面照常渲染出一套内置默认值，
      * 用户会以为"配置已生效"，实际展示的是与配置无关的兜底数据，
      * 排查成本极高（本次实测即遇到该形态）。</p>
      *
-     * <p>20261105-chenweihua：新建流程在步骤设置里一条配置都没保存过，实例详情会被
+     * <p>：新建流程在步骤设置里一条配置都没保存过，实例详情会被
      * 「版本无步骤配置 → 步骤无配置 → 步骤无按钮」三处硬报错连环打断。空态放行只针对
      * 「按本实例版本查到 0 行」，不引入任何跨版本、默认布局或全局按钮的取值。</p>
      *
@@ -233,11 +233,11 @@ public class ProcessInstanceConfigService {
                         .variables(new HashMap<>());
 
         if (instId == null || instId.isBlank()) {
-            // 20261016-chenweihua：缺实例ID 属调用方错误，直接报错，不再返回空壳 VO
+            // 缺实例ID 属调用方错误，直接报错，不再返回空壳 VO
             throw WorkflowBusinessException.instanceNotFound("(empty)");
         }
 
-        // 20261018-chenweihua 修正：判权前置到实例查询之前。
+        // 修正：判权前置到实例查询之前。
         // 原注释（20261016）称「先确认实例存在再判权限，避免通过报错差异探测某个 instId
         // 是否存在」——该论证方向写反了，描述的正是这个顺序自身的缺陷：先查实例时，
         // 不存在的 instId 抛 instanceNotFound（404）、存在但非参与人抛 instanceAccessDenied（403），
@@ -260,7 +260,7 @@ public class ProcessInstanceConfigService {
                 .urgency(instInfo.getUrgency())
                 .urgencyName(resolveUrgencyName(instInfo.getUrgency(), instInfo.getUrgencyName()))
                 .starter(instInfo.getStarter())
-                // 20261016-chenweihua：开始时间取 start_time 列（领域字段名 startime），
+                // 开始时间取 start_time 列（领域字段名 startime），
                 // 不再用 create_time。两者当前实测相同，但语义不同（开始时间可被补录/修正），
                 // 一旦分离就会显示错误时间。create_time 是记录入库时刻。
                 .startTime(instInfo.getStartime() != null ?
@@ -268,7 +268,7 @@ public class ProcessInstanceConfigService {
                 .curStepId(instInfo.getCurrentStepId())
                 .curStepName(instInfo.getCurrentStepName())
                 .curTaskId(instInfo.getTaskid())
-                // 20261110-chenweihua：回填实例自身的模型ID，供前端画业务图取 BPMN XML
+                // 回填实例自身的模型ID，供前端画业务图取 BPMN XML
                 .modelId(instInfo.getModelid());
 
         // 发起人姓名 / 部门：fe_wf_inst_info 不存这两项，必须回查 sys_user
@@ -283,7 +283,7 @@ public class ProcessInstanceConfigService {
         builder.stepId(effectiveStepId);
 
         // 填充布局配置（版本严格对应 + 指定步骤）
-        // 20261016-chenweihua：原先整段包在 try-catch 里，任何异常都被吞成一套内置默认按钮，
+        // 原先整段包在 try-catch 里，任何异常都被吞成一套内置默认按钮，
         // 页面照常渲染但数据是假的。现在异常直接向上抛，由统一异常处理转成明确报错。
         Map<String, Object> tempProfile = new HashMap<>();
         enrichProfileLayoutConfig(tempProfile, instInfo, effectiveStepId);
@@ -306,7 +306,7 @@ public class ProcessInstanceConfigService {
     /**
      * 构建前端流程步骤列表（字段与前端 FlowStep 对齐）。
      *
-     * <p>20261016-chenweihua：改为「BPMN 全量节点 ∪ 运行时步骤行」合并。
+     * <p>：改为「BPMN 全量节点 ∪ 运行时步骤行」合并。
      * 原实现只读 {@code fe_wf_inst_step}，而该表<b>只记录已经走过的步骤</b>——
      * 实测 BPMN 有 7 个节点，inst_step 只有 3 行，结果步骤条上完全看不到未到达的步骤，
      * 用户无法预判后面还有几关，与产品第 2 条「根据流程图解析的步骤」不符。</p>
@@ -524,7 +524,7 @@ public class ProcessInstanceConfigService {
                     return (String) steps.get(i).get("stepDefinitionId");
                 }
             }
-            // 20261016-chenweihua：产品要求严格按字面执行——「不存在版本不符宁可回退的说法」。
+            // 产品要求严格按字面执行——「不存在版本不符宁可回退的说法」。
             // 已结束流程连一个已办步骤都没有，说明 fe_wf_inst_step 数据不完整；
             // 回退 current_step_id 属于"猜"，猜错就会把别的步骤的表单/按钮当成最后一步展示。
             // 实例状态是「已结束」但运行时步骤数据缺失，属于需要人来处理的数据问题，直接报错。
@@ -566,7 +566,7 @@ public class ProcessInstanceConfigService {
         builder.showRelatedDataFlag((Boolean) tempProfile.get("showRelatedDataFlag"));
         builder.showOpinionFlag((Boolean) tempProfile.get("showOpinionFlag"));
 
-        // 20261016-chenweihua：补搬原先漏掉的旗标。VO 上声明了 20+ 个开关，
+        // 补搬原先漏掉的旗标。VO 上声明了 20+ 个开关，
         // 原实现只搬 6 个，其余永远为 null → 前端一律走兜底默认值，
         // 表现为「在步骤设置里配了不生效」。
         //
@@ -574,7 +574,7 @@ public class ProcessInstanceConfigService {
         // 布局宽度类（formWith / flowWith / publicFileWith / opinionWith）与
         // headPosition / pcFormTitleShowFlag / showHoldUpFlag / showWithdrawFlag
         // 在 StepSetting 上找不到明确来源列——按「拿不准不猜」原则此处保持 null 走前端兜底，
-        // 已记入 docs《20261016-流程详情数据正确性优化任务清单.md》待确认来源列。
+        // 已记入 docs《。
         builder.opinionName((String) tempProfile.get("opinionName"))
                 .opinionTip((String) tempProfile.get("opinionTip"))
                 .opinionStyle((String) tempProfile.get("opinionStyle"))
@@ -620,11 +620,11 @@ public class ProcessInstanceConfigService {
      * 或「有配置行却找不到目标步骤」，一律抛业务异常让用户看到报错，
      * 绝不回退默认布局、绝不跨版本取最新、绝不回退全局按钮表。
      *
-     * <p>20261016-chenweihua：删除了原 try-catch 兜底与 modelId 为空时的默认布局。
+     * <p>：删除了原 try-catch 兜底与 modelId 为空时的默认布局。
      * 旧实现把任何异常吞掉后回填一套内置默认值，页面照常渲染，用户以为"配置生效了"，
      * 实际看到的是与配置无关的假数据。</p>
      *
-     * <p>20261105-chenweihua：新建流程从未保存过步骤配置时该版本就是 0 行，这是空态而非
+     * <p>：新建流程从未保存过步骤配置时该版本就是 0 行，这是空态而非
      * 版本读错；归一成空列表继续走，与「有配置行但各字段全空」走同一条既有路径，不新增兜底取值。</p>
      *
      * @param profile      输出参数
@@ -642,7 +642,7 @@ public class ProcessInstanceConfigService {
         // 按实例自身版本读取：proc_id 形如 model_xxx:8:15004（modelKey:version:deploymentId）
         Integer procVersion = resolveInstanceProcVersion(instInfo);
 
-        // 20261016-chenweihua：版本解析不出来就是数据本身有问题，直接报错。
+        // 版本解析不出来就是数据本身有问题，直接报错。
         // 原先这里 listActive(modelId) 取「全表最大版本」，等于把别的版本的配置
         // 套到本实例上——正是产品明确禁止的「加载其他非此版本的配置」。
         if (procVersion == null) {
@@ -654,7 +654,7 @@ public class ProcessInstanceConfigService {
         }
 
         /*
-         * 20261111-chenweihua-性能优化：布局配置命中本机缓存直接返回。
+         * 性能优化：布局配置命中本机缓存直接返回。
          *
          * 1) 布局配置只由 (modelId, procVersion, stepId) 决定，与具体实例、当前登录人无关，
          *    因此可以跨实例复用；
@@ -678,7 +678,7 @@ public class ProcessInstanceConfigService {
         // 版本严格对应：只认该版本的配置，不回退默认布局、不跨版本取最新
         List<StepSetting> settings = resolveSettingsForInstance(instInfo, procVersion);
         if (settings == null || settings.isEmpty()) {
-            // 20261105-chenweihua：0 行配置是「从未配置过」的正常空态（insertOne 约定空配置
+            // 0 行配置是「从未配置过」的正常空态（insertOne 约定空配置
             // 不落库），不是版本读错。归一成空列表后与「有行但字段全空」走同一条既有路径，
             // 不引入跨版本、默认布局或全局按钮的任何取值；WARN 保留定位线索。
             log.warn("实例版本无步骤配置，按空配置渲染: instId={}, modelId={}, procVersion={}",
@@ -686,7 +686,7 @@ public class ProcessInstanceConfigService {
             settings = Collections.emptyList();
         }
 
-        // 版本号交叉校验（20261016-chenweihua 补齐 5.6）。
+        // 版本号交叉校验（ 补齐 5.6）。
         // 起因：领域模型 InstInfo 此前漏了 procVersion 字段，PO→领域转换把它丢掉，
         // 版本号只剩 proc_id 一个来源，无法发现数据矛盾。现已补上领域字段 + 写库时回填。
         //
@@ -712,7 +712,7 @@ public class ProcessInstanceConfigService {
                     break;
                 }
             }
-            // 20261105-chenweihua：0 行配置时本就无从命中；只有「有行却找不到」才是传错 ID
+            // 0 行配置时本就无从命中；只有「有行却找不到」才是传错 ID
             if (!hit && !settings.isEmpty()) {
                 throw WorkflowBusinessException.instanceStepConfigMissing(
                         instInfo.getInstId(), procVersion, activeStepId);
@@ -748,7 +748,7 @@ public class ProcessInstanceConfigService {
             }
         }
 
-        // 20261111-chenweihua：聚合结果先写入独立的 layout 容器，再整体并入 profile。
+        // 聚合结果先写入独立的 layout 容器，再整体并入 profile。
         // 原因：缓存里只能存「与实例无关的布局键」。若直接把调用方传进来的 profile 放进缓存
         // （老接口 getProfile 的 profile 里还有 instId / name / status / startime 等实例字段），
         // 下一个命中缓存的实例就会把这些字段覆盖成上一次请求的实例数据。
@@ -762,7 +762,7 @@ public class ProcessInstanceConfigService {
         layout.put("showRelatedDataFlag", showRelatedDataFlag != null ? showRelatedDataFlag : true);
         layout.put("showOpinionFlag", showOpinionFlag != null ? showOpinionFlag : true);
 
-        // 20261016-chenweihua：其余开关原样搬运，值不做兜底。
+        // 其余开关原样搬运，值不做兜底。
         // 这些列没配就应该是 null，让前端走自己的默认值；
         // 在这里强行填 true/1 反而会让「没配」和「配成开启」无法区分。
         // scoped 已在上面收敛为「该版本该生效步骤」，正常只有一条；
@@ -790,7 +790,7 @@ public class ProcessInstanceConfigService {
         // 并入调用方 profile
         profile.putAll(layout);
 
-        // 20261111-chenweihua：运行中实例的布局配置写入本机缓存。
+        // 运行中实例的布局配置写入本机缓存。
         // 此刻聚合已全部完成，缓存里的 Map 只读共享，后续任何调用方都不得就地修改。
         if (layoutCacheable) {
             stepSettingCacheService.putLayout(modelId, procVersion, cacheStepId, layout);
@@ -810,7 +810,7 @@ public class ProcessInstanceConfigService {
      * @return 业务版本号；无法解析返回 null
      */
     private Integer resolveInstanceProcVersion(InstInfo instInfo) {
-        // 20261016-chenweihua：统一走 ProcIdVersionResolver，消掉本类与
+        // 统一走 ProcIdVersionResolver，消掉本类与
         // WorkflowStartStepApplicationService 里两份重复实现。
         return instInfo == null ? null : ProcIdVersionResolver.parseFromProcId(instInfo.getProcId());
     }
@@ -838,7 +838,7 @@ public class ProcessInstanceConfigService {
     /**
      * 构建表单配置。
      *
-     * <p>20261016-chenweihua：补一条「表单 ID 与表单版本必须成对出现」的校验。
+     * <p>：补一条「表单 ID 与表单版本必须成对出现」的校验。
      * 原实现把 {@code form_config} 原样透传，缺 {@code formVersion} 时前端会传
      * {@code version=-1}，表单侧 {@code FormDesignApplicationService.getContent} 见到
      * {@code version <= 0} 就走 {@code findByFormId} 取<b>最新</b>版本。
@@ -879,12 +879,12 @@ public class ProcessInstanceConfigService {
             }
         }
 
-        // 20261110-chenweihua：先还原共享表单虚拟 ID，再把 formList 的默认项提到顶层，
+        // 先还原共享表单虚拟 ID，再把 formList 的默认项提到顶层，
         // 最后才校验 formId/formVersion 成对——校验必须看提升后的最终值。
         normalizeSharedFormIds(result, ownerStepId);
         promoteDefaultFormItem(result);
         validateFormIdVersionPair(result, ownerStepId);
-        // 20261127-chenweihua：回填「这份配置归属的步骤」。
+        // 回填「这份配置归属的步骤」。
         // 物理业务表（fe_frm_*）的数据行按 (inst_id, step_id) 唯一：详情页读表单数据时
         // 必须用与写入时完全相同的 step_id，否则读不到行——表现为「暂存提示成功、
         // 刷新后表单一片空白」。前端 FormBody 一直按 formConfig.currentStepId 取数，
@@ -899,7 +899,7 @@ public class ProcessInstanceConfigService {
     }
 
     /**
-     * 20261110-chenweihua：把 {@code formList} 里默认表单的配置提升到 formConfig 顶层。
+     * 把 {@code formList} 里默认表单的配置提升到 formConfig 顶层。
      *
      * <p><b>为什么需要</b>：流程设计器保存步骤配置时，表单信息写在
      * {@code form_config.formList[]} 里（每项含 formId/formName/formVersion/fields/defaultForm），
@@ -927,7 +927,7 @@ public class ProcessInstanceConfigService {
             }
             @SuppressWarnings("unchecked")
             Map<String, Object> item2 = (Map<String, Object>) rawItem;
-            // 20261110-chenweihua：跳过「共享溯源标记」条目。
+            // 跳过「共享溯源标记」条目。
             // 历史配置里可能存在 type=-1 / shareOnlyRef=true / formId 以 __share_ref_ 开头的记录，
             // 它只表示「本步骤共享自 XXX 步骤」，不是真实表单；若被当成默认表单提升到顶层，
             // 详情页会拿一个虚拟 formId 去加载表单内容，必然失败。
@@ -950,11 +950,11 @@ public class ProcessInstanceConfigService {
             return;
         }
         // 只搬详情页真正消费的键；type=1 之类设计器私有字段保持原样留在 formList 项里。
-        // 20261110-chenweihua：shareStepId / shareStepName 必须一起提升。
+        // shareStepId / shareStepName 必须一起提升。
         // 共享表单的数据行属于源步骤，详情页取数口径是「顶层 shareStepId 非空 → 读源步骤」；
         // 若某步骤只共享了一张表单（formList 只有一项），详情页走单表单分支、只认顶层字段，
         // 漏搬 shareStepId 就会按本步骤去读，读到的永远是空行。
-        // 20261127-chenweihua：type / documentType 也要提升——「formId 与 formVersion 成对」
+        // type / documentType 也要提升——「formId 与 formVersion 成对」
         // 的校验必须能识别出 oa-office(7)、超级表单(6)、在线文档模板(2+documentType=5)
         // 这三类本来就没有版本号，否则它们的正常配置会被误判成半配置（详见 validateFormIdVersionPair）。
         for (String key : new String[] {"formId", "formName", "formVersion", "fields",
@@ -968,7 +968,7 @@ public class ProcessInstanceConfigService {
     /**
      * 判断 formList 里的一项是否是「真实可加载的业务表单」。
      *
-     * <p>20261110-chenweihua：设计器允许保存共享溯源标记（{@code type=-1} /
+     * <p>：设计器允许保存共享溯源标记（{@code type=-1} /
      * {@code shareOnlyRef=true} / formId 以 {@code __share_ref_} 开头），
      * 它只用于在配置界面提示「本步骤共享自 XXX 步骤」，form_design 表里没有对应表单。
      * 详情页/默认表单提升必须把它们排除，否则会拿虚拟 ID 去加载表单内容。</p>
@@ -987,7 +987,7 @@ public class ProcessInstanceConfigService {
     /**
      * 共享表单 ID 归一化：把虚拟 {@code share_<源步骤ID>_<原表单ID>} 还原成真实表单 ID。
      *
-     * <p>20261016-chenweihua：产品确认共享表单的口径是「表单本身共享源步骤，但各步骤可以有自己的设置」，
+     * <p>：产品确认共享表单的口径是「表单本身共享源步骤，但各步骤可以有自己的设置」，
      * 流程设计器据此把共享条目的 formId 改写成虚拟 ID（form_design 表里没有这个 ID），
      * 并在同一条目上写 {@code shareStepId}。前端此前靠"截最后一个下划线"反推原 ID——
      * 一旦原表单 ID 自身含下划线就会切错。这里把解析收敛到后端一处，前端直接读结果。</p>
@@ -1040,7 +1040,7 @@ public class ProcessInstanceConfigService {
      * <p>两者都为空 = 该步骤没配表单，属正常空态，放过。
      * 一个有一个没有 = 配置写了一半，前端会退回去加载表单最新版本，必须报错。</p>
      *
-     * <p><b>20261127-chenweihua：无版本概念的表单不参与这条校验。</b>
+     * <p><b>：无版本概念的表单不参与这条校验。</b>
      * 超级表单(6)、oa-office(7)、在线文档模板(2+documentType=5) 的 formId 是设计器造的
      * 虚拟 ID（sf_/oaq_/doc_ 前缀），库里没有 form_design 版本记录，formVersion 恒为空串。
      * 原先一律按「缺 formVersion」报 500，用户明明配好了 oa-office 表单，点开步骤却看到
@@ -1066,7 +1066,7 @@ public class ProcessInstanceConfigService {
     /**
      * 该表单是否「本来就没有版本号」。
      *
-     * <p>20261127-chenweihua：判断依据是设计器落库的表单项 {@code type}（配置自身的声明，
+     * <p>：判断依据是设计器落库的表单项 {@code type}（配置自身的声明，
      * 不靠 formId 前缀猜），formList 默认项的类型已由 {@link #promoteDefaultFormItem} 提升到顶层。
      * 老配置顶层没有 type 时按「有版本」处理，保持原有严格口径不变。</p>
      */
@@ -1086,7 +1086,7 @@ public class ProcessInstanceConfigService {
     /**
      * 构建按钮列表（操作按钮区 funList）。
      *
-     * <p>20261016-chenweihua：按产品要求「按钮从流程对应的版本的对应的步骤的按钮配置中获取。
+     * <p>：按产品要求「按钮从流程对应的版本的对应的步骤的按钮配置中获取。
      * 不能串了」，此处删除了两层跨版本 / 跨步骤的兜底：
      * <ol>
      *   <li>{@code fe_wf_button_config} 全局可见按钮表 —— 该表按 definitionId 聚合，
@@ -1096,7 +1096,7 @@ public class ProcessInstanceConfigService {
      * 现在只认 {@code step_setting_legacy.button_config}：解析失败（配置损坏）一律报错，
      * 「未配置 / 没启用任何按钮」按空列表渲染。
      *
-     * <p>20261105-chenweihua：新建流程的生效步骤本就没有 button_config，与「list 为空」
+     * <p>：新建流程的生效步骤本就没有 button_config，与「list 为空」
      * 「角色结构全未启用」同属正常空态。此前一律抛异常把整个详情页打断；改为返回空列表后
      * 仍不取任何默认按钮，页面上「这一步没按钮」是真实配置的结果，而非假数据。</p>
      *
@@ -1118,7 +1118,7 @@ public class ProcessInstanceConfigService {
                     throw WorkflowBusinessException.instanceStepButtonConfigMissing(
                             instId, procVersion, setting.getStepId());
                 }
-                // 20261105-chenweihua：五角色结构是按钮配置面板（ButtonConfigPanel）的唯一写入源，权威性高于 list。
+                // 五角色结构是按钮配置面板（ButtonConfigPanel）的唯一写入源，权威性高于 list。
                 // 旧实现「list 优先」有个致命后果：ButtonConfigPanel 保存时只写五角色结构、从不同步 list，
                 // 而前端是把整块 buttonConfig 原样回写，list 于是变成一份永远不更新的陈旧快照，
                 // 压过用户真实配置 ⇒ 步骤属性设置里勾了什么，详情页都显示另一批按钮。
@@ -1129,7 +1129,7 @@ public class ProcessInstanceConfigService {
                     return roleButtons;
                 }
                 if (buttonConfig.get("list") instanceof List) {
-                    // 20261110-chenweihua：list 也必须判空再返回。流程设计器对「从未打开过按钮配置」的
+                    // list 也必须判空再返回。流程设计器对「从未打开过按钮配置」的
                     // 步骤会持久化一份全空骨架（五角色 do/done 均为 []，list 也是 []），旧实现直接在
                     // 这里 return 空列表 ⇒ 详情页按钮区整块空白，还误报「后端未返回按钮配置」。
                     // 空 list 与「没配置」等价，继续往下走兜底默认按钮。
@@ -1141,12 +1141,12 @@ public class ProcessInstanceConfigService {
                 }
             }
         }
-        // 20261105-chenweihua：没配按钮是空态而非故障，不能抛异常；WARN 带配置行数，
+        // 没配按钮是空态而非故障，不能抛异常；WARN 带配置行数，
         // 便于区分「0 行配置」与「配了但没启用按钮」。
         String stepId = settings.isEmpty() ? "(empty)" : settings.get(0).getStepId();
         log.warn("生效步骤无可用按钮配置，按默认按钮渲染: instId={}, procVersion={}, stepId={}, settingRows={}",
                 instId, procVersion, stepId, settings.size());
-        // 20261110-chenweihua：空配置改为给最小可用按钮集。
+        // 空配置改为给最小可用按钮集。
         // 新建流程的步骤本来就没有 button_config，若直接返回空列表，详情页按钮区整块空白，
         // 发起人连提交入口都没有。这里取流程设计器按钮配置面板（ButtonConfigPanel）的默认启用项：
         // 提交 / 暂存 / 流程图 / 日志 / 流程详情，保证页面开箱可用；真正配了按钮时仍严格按配置取。
@@ -1154,7 +1154,7 @@ public class ProcessInstanceConfigService {
     }
 
     /**
-     * 20261110-chenweihua：按钮配置为空时的兜底按钮集。
+     * 按钮配置为空时的兜底按钮集。
      *
      * <p>与流程设计器按钮配置面板的默认启用项保持一致（submit / saveDraft / procImage /
      * instLog / instInfo）；foldFlag=false 的两项放在主按钮区，其余收进「更多」。</p>
@@ -1205,7 +1205,7 @@ public class ProcessInstanceConfigService {
     }
 
     /**
-     * 20261105-chenweihua：把按钮配置面板（ButtonConfigPanel）的五角色按钮结构拍平成详情页 funList。
+     * 把按钮配置面板（ButtonConfigPanel）的五角色按钮结构拍平成详情页 funList。
      *
      * <p>只收集 value=true 的已启用按钮，按 key 去重；角色待办/已办与自定义/操作按钮共用
      * 同一套字段。返回空表示"这一步确实没启用任何按钮"，由调用方按空列表渲染，
@@ -1262,7 +1262,7 @@ public class ProcessInstanceConfigService {
     /**
      * 构建默认按钮列表
      *
-     * <p>20261016-P5：详情页链路（{@link #getProfileDetail} → {@link #buildFunList}）已不再调用本方法，
+     * <p>：详情页链路（{@link #getProfileDetail} → {@link #buildFunList}）已不再调用本方法，
      * 只剩兼容旧接口的 {@link #getProfile} → {@link #applyDefaultLayoutConfig} 这一条无生产调用方的
      * 遗留路径在用。暂不删除：旧接口一旦被外部系统直接调用，删掉会变成编译期断裂。
      * 待旧接口整体下线后一并清理。</p>
@@ -1301,7 +1301,7 @@ public class ProcessInstanceConfigService {
     /**
      * 应用默认布局配置
      *
-     * <p>20261016-P5：详情页链路已删除全部调用（原先的「版本取不到就回退默认布局」正是产品
+     * <p>：详情页链路已删除全部调用（原先的「版本取不到就回退默认布局」正是产品
      * 明令禁止的行为）。当前仅 {@link #getProfile} 兼容旧接口在实例查不到时调用。
      * 与 {@link #buildDefaultFunList()} 一并保留，待旧接口下线后清理。</p>
      *
@@ -1378,7 +1378,7 @@ public class ProcessInstanceConfigService {
     /**
      * 回填发起人姓名与部门。
      *
-     * <p>20261016-chenweihua：产品要求头部信息里的「发起人、部门」从流程实例表取到并保证正确。
+     * <p>：产品要求头部信息里的「发起人、部门」从流程实例表取到并保证正确。
      * 但 fe_wf_inst_info 只有 {@code starter} 一列，没有姓名也没有部门，必须回查 sys_user。
      * 原实现直接不填，前端把 starter 的原始值渲染出来，实测顶部显示的是「1」。</p>
      *
@@ -1409,9 +1409,9 @@ public class ProcessInstanceConfigService {
             builder.starterName(displayName)
                     .userId(user.getUserId())
                     .userName(displayName)
-                    // 20261111-chenweihua：冗余列可能为空，按 dept_id 回查部门表兜底
+                    // 冗余列可能为空，按 dept_id 回查部门表兜底
                     .deptName(resolveDeptName(user))
-                    // 20261110-chenweihua：头像主键 → 可访问 URL，前端直接渲染，不再落到兜底图
+                    // 头像主键 → 可访问 URL，前端直接渲染，不再落到兜底图
                     .userPhoto(resolveAvatarUrl(user.getAvatar()));
         } catch (Exception e) {
             // 用户档案查询失败不影响流程详情主体
@@ -1420,7 +1420,7 @@ public class ProcessInstanceConfigService {
     }
 
     /**
-     * 20261111-chenweihua：解析发起人部门名称。
+     * 解析发起人部门名称。
      *
      * <p>优先用 {@code sys_user.department_name} 冗余列；为空时按 {@code dept_id}
      * 回查 sys_dept。两边都没有则返回 null，由前端渲染为「-」。
@@ -1457,7 +1457,7 @@ public class ProcessInstanceConfigService {
     }
 
     /**
-     * 20261110-chenweihua：把 {@code sys_user.avatar}（OSS 主键）解析成可直接访问的头像 URL。
+     * 把 {@code sys_user.avatar}（OSS 主键）解析成可直接访问的头像 URL。
      *
      * @param avatar OSS 主键；为空表示该用户没有设置头像
      * @return 头像 URL；无头像或 OSS 不可用时返回 null（前端落兜底头像）
@@ -1483,7 +1483,7 @@ public class ProcessInstanceConfigService {
      * @return 命中的用户；两种口径都没命中返回 null
      */
     private SysUser lookupUser(String starter) {
-        // 20261110-chenweihua：starter 还可能是「用户类型:用户ID」复合标示（如 sys_user:1），
+        // starter 还可能是「用户类型:用户ID」复合标示（如 sys_user:1），
         // 这是待办、抄送侧统一的用户定位格式。原实现只认纯数字与登录名，
         // 复合串一条都匹配不上，详情页头部就只能把 sys_user:1 原样渲染出来。
         // 这里先剥掉类型前缀，再按原来的两套口径查。
@@ -1515,7 +1515,7 @@ public class ProcessInstanceConfigService {
     /**
      * 取「实例版本 + 生效步骤」的拼接业务项列表。
      *
-     * <p>20261016-chenweihua：修复拼接恒返回空的三个叠加缺陷。原实现在 Controller 里用
+     * <p>：修复拼接恒返回空的三个叠加缺陷。原实现在 Controller 里用
      * JdbcTemplate 直查：
      * <ol>
      *   <li>{@code model_id} 传的是前端路由里的 modelKey（如 {@code model_1ae5c15f6d494001}），
@@ -1558,7 +1558,7 @@ public class ProcessInstanceConfigService {
 
         List<Map<String, Object>> result = new ArrayList<>();
         if (settings == null || settings.isEmpty()) {
-            // 20261105-chenweihua：拼接项是可选展示内容，但要区分「该版本 0 行配置」与
+            // 拼接项是可选展示内容，但要区分「该版本 0 行配置」与
             // 「有配置行、只是 stepId 没命中」。只对后者按版本补查一次 stepId 列表
             // （只查 ID、不带大 JSON，且与首次查询共用归一后的版本口径），
             // 命中说明传了别的版本或不存在的步骤 ID，仍按 profile 主链路口径报错。
@@ -1607,7 +1607,7 @@ public class ProcessInstanceConfigService {
     /**
      * 取本次要用的步骤配置来源：已结束实例优先用运行时快照，否则读实时表。
      *
-     * <p>20261016-chenweihua（产品第 7 条「结束后唯一运行时快照数据在」）：
+     * <p> 7 条「结束后唯一运行时快照数据在」）：
      * 已结束的流程不再受配置变更影响——流程定义被改、被删之后，
      * 历史实例的详情页仍然能按它自己结束那一刻的配置展示。</p>
      *
@@ -1655,7 +1655,7 @@ public class ProcessInstanceConfigService {
     /**
      * 紧急程度中文名解析。
      *
-     * <p>20261016-chenweihua：原实现是手写 switch（general/urgent/very_urgent），
+     * <p>：原实现是手写 switch（general/urgent/very_urgent），
      * 全仓同类 switch 有 5 份且口径不一致。已知后果：发起点
      * {@code ProcessApplicationService} 写的默认值是 "NORMAL"，老 switch 认不出，
      * 走 default 分支把英文码原样显示给用户。</p>

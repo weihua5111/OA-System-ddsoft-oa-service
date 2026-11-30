@@ -17,7 +17,6 @@ import java.util.List;
 /**
  * 业务类型Controller
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController

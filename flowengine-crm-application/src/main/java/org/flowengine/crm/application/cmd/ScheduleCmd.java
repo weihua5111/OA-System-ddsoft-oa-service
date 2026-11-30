@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 日程新增/修改入参。
- * 20261026-chenweihua：HTTP 边界用独立命令对象而非直接绑领域实体——
+ * HTTP 边界用独立命令对象而非直接绑领域实体——
  * 契约要求前端不提交审计列（createBy/createTime/updateBy/updateTime/delFlag/tenantId/version），
  * 直接绑实体会让这些列被前端随意覆写。
  */

@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 邀请回答记录。
- * 20261126-chenweihua：纯 POJO，字段与 qa_invite 迁移列一一对应；
+ * 纯 POJO，字段与 qa_invite 迁移列一一对应；
  * (question_id, invitee_id) 局部唯一防重复邀请，status=pending/answered。
  */
 @Data

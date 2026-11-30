@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
 /**
  * 订单应用服务实现类
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -170,7 +169,7 @@ public class OrderAppServiceImpl implements IOrderAppService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void writeoffOrder(OrderWriteoffDTO dto) {
-        // 20261019-安全整改：移除本行与下方「核销成功」处的 verifyCode 日志输出。
+        // 移除本行与下方「核销成功」处的 verifyCode 日志输出。
         // 核销码与短信验证码同属「临时凭据」——它就是 selectByVerifyCode 的查询键，
         // 谁拿到它就能替订单持有人完成核销。原写法在状态校验【之前】就打印了完整核销码，
         // 因此连已核销/核销失败的码也会留在日志里，暴露窗口远大于实际可用期。

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 导入记录。
- * 20261026-chenweihua：导入是一次「把一批外部数据塞进系统」的动作，
+ * 导入是一次「把一批外部数据塞进系统」的动作，
  * 成功多少条、失败多少条、失败原因是什么都要留痕 ——
  * 数据没导进去时没有这份记录，用户看到的是「导入了但什么都没发生」，
  * 连是哪一行被拒绝都不知道。
@@ -60,7 +60,7 @@ public class FeCrmImportRecord implements Serializable {
 
     /**
      * 导入模板键（BP-06）。
-     * 20261102-chenweihua：与 module 分开 —— module 是「导进哪个业务域」，
+     * 与 module 分开 —— module 是「导进哪个业务域」，
      * templateKey 是「按哪张模板解析」。今天两者同值，
      * 但同一业务域支持两套模板时（简版 / 完整版）必须能分开。
      */

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua：P1-03 文件存储配额仓储适配器。
+ * 03 文件存储配额仓储适配器。
  */
 @Component
 @RequiredArgsConstructor

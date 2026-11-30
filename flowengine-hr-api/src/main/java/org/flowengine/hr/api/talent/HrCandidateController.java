@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 候选人接口（B3 招聘绩效培训域资源 candidate）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
+ * 映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
  * 读 hr:rec:view / 写 hr:rec:edit（candidate.vue 页面级 REC_VIEW 守卫+写入口 REC_EDIT；涉隐私仅 REC 码可见）。
  * talentId 沉淀人才库（deposit）动作归 T5 专用端点，本层不建。
  * 出参 HrCandidateVo：T4 Minor-4 承接，createTime 公共列显式回填+talentId null→空串（照 B2 HrPayrollRunVo）。

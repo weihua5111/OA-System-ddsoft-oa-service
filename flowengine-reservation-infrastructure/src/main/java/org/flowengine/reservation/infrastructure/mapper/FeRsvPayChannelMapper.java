@@ -6,7 +6,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvPayChannelPO;
 
 /**
  * 支付渠道配置 Mapper。
- * 20261007-chenweihua：敏感字段的加解密由实体上的 TypeHandler 声明，本Mapper 不做任何处理。
+ * 敏感字段的加解密由实体上的 TypeHandler 声明，本Mapper 不做任何处理。
  *
  * <p>刻意不写 {@code SELECT} 注解 SQL：走selectList 时 MyBatis-Plus 会按实体上的
  * {@code @TableField(typeHandler = ...)} 逐字段套 handler，加密列才能透明解密。

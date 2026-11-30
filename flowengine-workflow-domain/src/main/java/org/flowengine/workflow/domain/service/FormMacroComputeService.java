@@ -21,8 +21,6 @@ import java.util.regex.Pattern;
  * - 日期函数: NOW, DATE, DATEDIFF, DATEADD
  * - 字段引用: {fieldId} 或 ${fieldId} 引用表单字段值
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 public class FormMacroComputeService {

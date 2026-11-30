@@ -11,8 +11,6 @@ import java.util.Optional;
  * 封装 fe_workflow_work_name_expression 表的 CRUD 操作，
  * 应用层通过此接口管理表达式配置，不直接依赖 Mapper/PO。
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 public interface WorkNameExpressionRepository {
 

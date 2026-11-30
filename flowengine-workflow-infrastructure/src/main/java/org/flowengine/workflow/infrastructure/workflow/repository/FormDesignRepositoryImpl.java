@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
 /**
  * 表单设计仓储实现
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Repository("workflowFormDesignRepositoryImpl")

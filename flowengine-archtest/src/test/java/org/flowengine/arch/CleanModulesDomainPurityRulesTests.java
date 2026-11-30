@@ -31,7 +31,7 @@ class CleanModulesDomainPurityRulesTests {
 
     private static final JavaClasses HOME = importAll("org.flowengine.home..");
     private static final JavaClasses CONFIGURATION = importAll("org.flowengine.configuration..");
-    // 20261115：newscollect 域（flowengine-newscollect-*）已随内容域去重整体删除（三前端零调用），
+    // newscollect 域（flowengine-newscollect-*）已随内容域去重整体删除（三前端零调用），
     // NEWCOLLECT 扫面与对应测试方法一并移除。
     private static final JavaClasses NOTE = importAll("org.flowengine.note..");
     private static final JavaClasses NOTICE = importAll("org.flowengine.notice..");
@@ -47,14 +47,14 @@ class CleanModulesDomainPurityRulesTests {
     private static final JavaClasses RESERVATION = importAll("org.flowengine.reservation..");
 
     /**
-     * 20261026-chenweihua：crm 域与 reservation/okr 同布局 ——
+     * crm 域与 reservation/okr 同布局 ——
      * domain 包名干净(实体为纯 POJO、持久化对象为 *PO 落在 infrastructure、
      * 仓储实现在 infrastructure.repository.impl),故 R1/R2/R3 三条都能开。
      */
     private static final JavaClasses CRM = importAll("org.flowengine.crm..");
 
     /**
-     * 20261115-chenweihua：partner 域与 crm 同布局 ——
+     * partner 域与 crm 同布局 ——
      * domain 包名干净(实体为纯 POJO、持久化对象为 *PO 落在 infrastructure、
      * 仓储实现在 infrastructure.repository.impl),故 R1/R2/R3 三条都能开。
      */
@@ -88,7 +88,7 @@ class CleanModulesDomainPurityRulesTests {
         RulesCatalog.domainShallNotContainPO().check(CONFIGURATION);
     }
 
-    // 20261115：newscollect 域 R1/R2 测试已随 flowengine-newscollect-* 模块整体删除一并移除。
+    // newscollect 域 R1/R2 测试已随 flowengine-newscollect-* 模块整体删除一并移除。
 
     @Test
     @Tag("dev")

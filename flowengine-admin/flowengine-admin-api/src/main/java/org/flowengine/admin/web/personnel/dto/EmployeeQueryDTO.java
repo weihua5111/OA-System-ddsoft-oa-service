@@ -12,7 +12,6 @@ import java.io.Serializable;
 /**
  * 员工档案查询请求 DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "员工档案查询请求")

@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 /**
  * 全量导出任务应用服务。
  *
- * <p>20261026-chenweihua：全量导出是异步任务（原型「导出处理中」面板）——
+ * <p>：全量导出是异步任务（原型「导出处理中」面板）——
  * 建一条 processing 记录就立刻把 id 返回给前端，文件在后台线程池里生成，
  * 前端轮询进度，看到 100 才出现「下载导出文件」。
  *
@@ -50,7 +50,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmExportApplicationService")
@@ -145,7 +145,7 @@ public class CrmExportApplicationService {
 
         // 后台生成文件：任务已落库，返回 id 后前端开始轮询进度
         Map<String, Object> query = cmd.getQuery();
-        // 20261026-chenweihua：请求线程里把「谁导的」捕获下来带进后台线程 ——
+        // 请求线程里把「谁导的」捕获下来带进后台线程 ——
         // 后台线程没有登录态，不带的话数据范围会收敛成恒不匹配的归属值，导出文件是空的
         CrmLoginContext loginContext = CrmLoginContext.capture();
         exportExecutor.execute(() -> loginContext.runWith(() -> runExport(id, module, columns, query, fileName)));
@@ -156,7 +156,7 @@ public class CrmExportApplicationService {
     /**
      * 准备下载：校验导出记录状态并解析文件路径。
      *
-     * <p>20261026-chenweihua：只有 success 的记录才能下载 ——
+     * <p>：只有 success 的记录才能下载 ——
      * 处理中的文件还没写完，失败的记录根本没有文件，
      * 让用户下到一个半截文件比直接报错更糟。
      */
@@ -300,7 +300,7 @@ public class CrmExportApplicationService {
     /**
      * 生成导出文件名。
      *
-     * <p>20261026-chenweihua：文件名会参与路径拼接，必须先剥掉路径分隔符与控制字符；
+     * <p>：文件名会参与路径拼接，必须先剥掉路径分隔符与控制字符；
      * 再拼时间戳保证同一模块多次导出的文件不互相覆盖。
      */
     private String buildFileName(String module, String rawName) {

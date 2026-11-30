@@ -12,8 +12,6 @@ import java.util.Map;
  * 流程实例Profile概要VO
  * 用于返回流程实例的聚合信息
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder
@@ -81,7 +79,7 @@ public class ProcessInstanceProfileVO {
     private String procId;
 
     /**
-     * 20261110-chenweihua：流程模型ID（fe_wf_inst_info.modelid）。
+     * 流程模型ID（fe_wf_inst_info.modelid）。
      * 业务图前端要用它调 /flow/model/{modelId}/xml 取 BPMN 画布，
      * 而请求参数 procId 在部分入口传的并不是模型ID（例如审批列表用 formId 顶替），
      * 因此这里回填实例自身记录、且与模型严格同源的 modelid。
@@ -111,7 +109,7 @@ public class ProcessInstanceProfileVO {
     private String taskId;
 
     /**
-     * 20260716-修复：前端 detail.vue 依赖 profile.steps[] 加载意见/附件/相关数据，
+     * 前端 detail.vue 依赖 profile.steps[] 加载意见/附件/相关数据，
      * 原实现未查 fe_wf_inst_step 表，导致 steps 为空，所有关联数据加载失败。
      * 用 List<Map> 而非 List<InstStepPO> 是因为前端 FlowStep 字段名与 InstStepPO 不同，
      * 由 ProcessInstanceApplicationService.getProfileDetail() 查询后做字段映射再填充。
@@ -120,7 +118,7 @@ public class ProcessInstanceProfileVO {
     private List<Map<String, Object>> steps;
 
     /**
-     * 20260716-新增：按钮列表（funList），由 enrichProfileLayoutConfig 填充。
+     * 按钮列表（funList），由 enrichProfileLayoutConfig 填充。
      * 每项结构：{ key, label, foldFlag, position, disabled }
      * - key: 按钮唯一标识（print/saveDraft/submit/sendBack/procImage/instLog/copyTo/holdUp/freeSubmit/instEnd/instInfo/entrust/withdraw/urge/addTempSignUser）
      * - label: 显示文本
@@ -132,14 +130,14 @@ public class ProcessInstanceProfileVO {
     private List<Map<String, Object>> funList;
 
     /**
-     * 20260720-新增：表单配置（formConfig），由 enrichProfileLayoutConfig 填充。
+     * 表单配置（formConfig），由 enrichProfileLayoutConfig 填充。
      * 用于前端 DynamicForm 组件渲染步骤关联的表单。
      * 结构：{ formId, formName, formVersion, formType, fields, tabs, ... }
      */
     @Schema(description = "表单配置，前端 detail.vue 依赖此字段渲染步骤关联的表单")
     private Map<String, Object> formConfig;
 
-    // ==================== 20260721-新增：布局/UI flag 字段集中区 ====================
+    // ==================== ：布局/UI flag 字段集中区 ====================
     //
     // 【数据来源】本区域所有字段全部来自 fe_wf_step_setting 表（PO: StepSetting），
     // 由 ProcessInstanceApplicationService.enrichProfileLayoutConfig() 读取并 put 到
@@ -288,7 +286,7 @@ public class ProcessInstanceProfileVO {
     @Schema(description = "挂起人姓名（数据源：fe_wf_inst_info 相关字段；当前 PO 无此列，留空给前端兜底）")
     private String holdUpUserName;
 
-    // ==================== 20260721-新增：流程当前步骤对齐字段 ====================
+    // ==================== ：流程当前步骤对齐字段 ====================
     //
     // 【数据来源】fe_wf_inst_info.current_step_id / current_step_name / taskid
     // (PO: InstInfoPO.getCurrentStepId/getCurrentStepName/getTaskid)

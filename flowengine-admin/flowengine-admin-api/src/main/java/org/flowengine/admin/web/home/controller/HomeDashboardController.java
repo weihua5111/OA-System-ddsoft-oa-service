@@ -18,8 +18,6 @@ import java.util.List;
  * 首页面板综合REST API
  * 整合用户信息、快捷应用、流程、消息、新闻公告、日历日程、会议、通讯录、考勤、任务等模块
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

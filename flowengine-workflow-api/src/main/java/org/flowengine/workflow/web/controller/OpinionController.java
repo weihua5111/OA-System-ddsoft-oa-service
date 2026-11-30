@@ -22,8 +22,6 @@ import java.util.Map;
 /**
  * 流程意见控制器 - 2.10 意见与评分
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

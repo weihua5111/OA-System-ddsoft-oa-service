@@ -2,7 +2,7 @@ package org.flowengine.answer.domain.enums;
 
 /**
  * 问题状态机。
- * 20261126-chenweihua：问答系统重构设计说明书 §3 qa_question.status（open/resolved/closed）。
+ * 问答系统重构设计说明书 §3 qa_question.status（open/resolved/closed）。
  * 真实领域代码（非占位）：Task 3 起在此基础上补流转校验与 TDD 边界覆盖。
  *
  * <p>open（待解决）→ resolved（已采纳解决）；closed（已关闭）为终态，

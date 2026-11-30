@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：表单控件类型 → avue column.type 映射
+ * 表单控件类型 → avue column.type 映射
  * <p>
  * 表单侧的控件类型是权威来源（同一个 VARCHAR 列，单选与单行文本在表格里应该长不一样），
  * 因此先按 widgetType 映射；未发布表单没有字段元数据，只能按 dbType 兜底。

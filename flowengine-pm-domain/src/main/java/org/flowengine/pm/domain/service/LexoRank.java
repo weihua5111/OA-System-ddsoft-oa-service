@@ -1,7 +1,7 @@
 package org.flowengine.pm.domain.service;
 
 /**
- * 字典序排序值（20261127-chenweihua）
+ * 字典序排序值（
  * <p>
  * 拖拽排序只改单条 rank，不重排全表。字符集 a-z；between(a,b) 生成严格介于两者之间的字符串，
  * a/b 可为 null（表示首/尾）。相邻无空间时追加字符扩展。

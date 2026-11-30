@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 销售目标（契约 03 卷通用资源 target / 附录 A.34，真源 demo/business.ts Target）。
- * 20261116-chenweihua：demo 行无 partnerId，但契约 achievement 端点按 partnerId 过滤，
+ * demo 行无 partnerId，但契约 achievement 端点按 partnerId 过滤，
  * 补可空 partnerId 持久化字段（附录形状之外的最小增量，实现状态节注明）。
  * 达成率＝sum(achieved)/sum(target)，比率 0–1，后端算。owner 档独立归属。
  */

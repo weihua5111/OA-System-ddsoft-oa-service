@@ -13,8 +13,6 @@ import java.util.Map;
  * 不直接依赖 Mapper/PO。查询条件（LambdaQueryWrapper 里的 eq/like/ge/le/orderBy）全部
  * 下沉到 infrastructure 侧的适配器，端口只描述"要什么"。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface ProcessOperateLogRepository {
 
@@ -151,7 +149,7 @@ public interface ProcessOperateLogRepository {
     /**
      * 按流程实例ID + 步骤实例ID + 操作人 查询操作日志（无排序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstStepDealInfo 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstStepDealInfo 里的
      * {@code LambdaQueryWrapper + selectList} 直连——三个条件均为「非空白才追加」的可选等值条件，
      * 不追加排序、不追加 del_flag 过滤（迁移前 {@code delFlag} 是非持久化字段，未参与查询）。
      * 与 {@link #findByInstIdAndStepIdOrderByOperateTimeDesc(String, String)}（按 operate_time 倒序、
@@ -168,7 +166,7 @@ public interface ProcessOperateLogRepository {
      * 按流程实例ID + 步骤实例ID + 操作人 统计操作日志数量（条件口径与
      * {@link #findByInstIdAndStepIdAndOperator(String, String, String)} 一致，不含分页与排序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorApplicationService.countInstStepDealNum 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorApplicationService.countInstStepDealNum 里的
      * {@code LambdaQueryWrapper + selectCount} 直连。
      *
      * @param instId   流程实例ID（可空）
@@ -181,7 +179,7 @@ public interface ProcessOperateLogRepository {
     /**
      * 按流程实例ID 查询操作日志条数。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 SubmitSnapshotService.captureSnapshot 里
+     * 2 第 6 批：等价替换原 SubmitSnapshotService.captureSnapshot 里
      * {@code processOperateLogMapper.selectByProcessInstanceId(...).size()} 的取数动作——
      * 自定义 SQL 原样转发（含 {@code ORDER BY create_time DESC}）后取 size，
      * 保证条数口径与迁移前完全一致。
@@ -194,7 +192,7 @@ public interface ProcessOperateLogRepository {
     /**
      * 按「流程定义 + 操作时间区间」统计各步骤的办理次数。
      *
-     * <p>20261018-chenweihua-新增：为 {@code ProcessMonitorController#countInstStepDealNum}
+     * <p>：为 {@code ProcessMonitorController#countInstStepDealNum}
      * 补齐查询能力。原有的 {@link #countByInstIdAndStepIdAndOperator} 是「按实例+步骤+人」，
      * {@link #countByProcessInstanceId} 是「按实例」，两者都表达不了监控看板要的
      * 「某流程在日期区间内每个节点各办了多少件」。

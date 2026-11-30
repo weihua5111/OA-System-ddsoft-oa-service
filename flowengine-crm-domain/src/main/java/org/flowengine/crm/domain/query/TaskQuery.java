@@ -9,7 +9,7 @@ import java.time.LocalDate;
 
 /**
  * CRM 任务列表查询条件。
- * 20261026-chenweihua：任务按 owner 收敛，ownerId 是数据权限过滤的落点；
+ * 任务按 owner 收敛，ownerId 是数据权限过滤的落点；
  * dateStart / dateEnd 落在 deadline 上 —— 办公域看任务关心的是「这段时间内到期的事」，
  * 落 start_time 上会让「上周到期但没开始」的任务永远查不出来。
  */
@@ -47,7 +47,7 @@ public class TaskQuery implements Serializable {
     /**
      * 关联业务类型（lead / customer / opportunity / order）。
      *
-     * 20261026-chenweihua：客户详情、商机详情这些页面的「新建任务」带着业务对象跳过来，
+     * 客户详情、商机详情这些页面的「新建任务」带着业务对象跳过来，
      * 没有这两个筛选位的话，任务列表只能显示全部任务，
      * 用户从客户详情点进去看到的却是一堆不相干的单子。
      */

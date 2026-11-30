@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 竞争对手命令对象。
- * 20261026-chenweihua：只承载业务列，审计列由服务端维护，前端提交一律忽略。
+ * 只承载业务列，审计列由服务端维护，前端提交一律忽略。
  */
 @Data
 public class CompetitorCmd {

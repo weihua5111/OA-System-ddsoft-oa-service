@@ -31,13 +31,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 全局搜索应用服务（20261127-chenweihua，契约 05 §28，B12）
+ * 全局搜索应用服务（，契约 05 §28，B12）
  * <p>
  * 依赖：五类实体仓储 + PmPermissionChecker（内容可见性）+ PmMemberRepository（我的项目角色）。
  * 被依赖：PmSearchController。
  * 约束：搜索结果的可见性必须与列表同口径，禁止各自拼条件——口径漂移即越权。
  * <p>
- * 20261128-chenweihua 生产加固（原实现 5 表 LIKE 全量入内存再切片，10 万任务下 P95 秒级且内存放大）：
+ * 生产加固（原实现 5 表 LIKE 全量入内存再切片，10 万任务下 P95 秒级且内存放大）：
  * 1) 每类按「类型内 Top-K」取数（K = offset + pageSize），用归并排序取全局窗口——
  *    对「按相关性/时间排序」的多路有序流，取每路前 K 条归并即可得到正确的全局前 K，内存上界 5K；
  * 2) 模糊匹配由 pg_trgm 的 gin 索引承接（见 V20261128_03），中文子串可用；

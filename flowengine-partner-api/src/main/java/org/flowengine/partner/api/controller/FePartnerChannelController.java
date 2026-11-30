@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 渠道门店与报单专项族接口（契约 03 卷 §3.3，路径前缀 /partner/channel）。
- * 20261116-chenweihua：契约无门店 create/update/delete 端点（门店主数据运维导入），
+ * 契约无门店 create/update/delete 端点（门店主数据运维导入），
  * 本控制器只承接三个 list 与报单/流转/扩铺/闭店/重开动作。
  * list 直接返回 TableDataInfo（顶层 rows）；动作端点返回 R.ok(成功文案)（msg 字段）。
  * 权限复用迁移 29：三 list→list，sellout→add，其余动作→edit。

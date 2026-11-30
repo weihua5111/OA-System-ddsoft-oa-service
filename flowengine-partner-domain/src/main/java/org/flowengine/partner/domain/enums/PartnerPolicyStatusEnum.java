@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 返利政策状态（契约 03 卷 partner_policy_status，附录 A.100.6 RebatePolicy.status）。
- * 20261116-chenweihua：priceRebatePolicy.status 取值收敛到此枚举；绑定政策只认 active。
+ * priceRebatePolicy.status 取值收敛到此枚举；绑定政策只认 active。
  */
 @Getter
 public enum PartnerPolicyStatusEnum {

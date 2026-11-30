@@ -13,11 +13,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 门户交易纯计算契约口径测试（契约 05 卷 §5.6，真源 demo/portal.ts portalPriceOf / isQuoteExpired）。
- * 20261116-chenweihua：钉住门户提货价（促销期内促销价否则渠道价、起止边界、缺促销兜底）、
+ * 钉住门户提货价（促销期内促销价否则渠道价、起止边界、缺促销兜底）、
  * 报价过期守卫（仅 quoted + 有效期非空 + 早于今日）、日期解析兜底。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @Tag("dev")
 @Tag("local")

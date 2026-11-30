@@ -19,8 +19,6 @@ import java.util.stream.Collectors;
 /**
  * 文件版本服务实现（B-P3-05）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
@@ -59,7 +57,7 @@ public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
         po.setUploadBy(userId);
         po.setUploadTime(LocalDateTime.now());
         versionMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：新增文件版本
+        // 补操作日志：新增文件版本
         taskLogService.record(dto.createTaskId(), "fileversion", "新增文件版本", null,
                 "V" + next + " " + dto.fileName(), userId, LoginHelper.getUsername());
         return po.getId();
@@ -82,7 +80,7 @@ public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
 
     @Override
     public void delete(Long id) {
-        // 20261120-chenweihua 先取文件名，删除成功后补操作日志（操作人取登录态）
+        // 先取文件名，删除成功后补操作日志（操作人取登录态）
         CollabTaskFileVersionPO po = versionMapper.selectById(id);
         versionMapper.deleteById(id);
         if (po != null) {

@@ -1,4 +1,4 @@
--- 20261109-chenweihua：补建群公告表
+-- 补建群公告表
 -- 背景：ImGroupAnnouncement 实体/Repository/Controller 代码早已存在，但仓库里一直没有建表脚本，
 --       运行期发布/查询群公告会报 relation "im_group_announcement" does not exist。
 -- 幂等：IF NOT EXISTS，重复执行不改变结果。

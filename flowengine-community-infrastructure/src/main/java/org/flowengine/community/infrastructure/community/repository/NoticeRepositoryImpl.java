@@ -13,8 +13,6 @@ import java.util.Optional;
 /**
  * 通知仓储实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Repository
 @RequiredArgsConstructor

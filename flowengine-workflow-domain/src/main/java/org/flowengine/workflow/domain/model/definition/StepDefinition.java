@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * 步骤定义领域模型
  * 对应 fe_wf_step_definition 表
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Data
 @Builder

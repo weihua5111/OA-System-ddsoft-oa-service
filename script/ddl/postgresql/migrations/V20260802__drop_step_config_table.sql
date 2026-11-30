@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20260802-陈伟华-DROP：废弃并删除 fe_wf_step_config 表。
+-- 废弃并删除 fe_wf_step_config 表。
 --
 -- 背景：
 --   该表设计上是为了存"步骤配置 + 步骤人员"，但实际从未被新接口正确写入：
@@ -16,7 +16,7 @@
 --     （由前端 UserConfigPanel.vue / fetchSaveStepSetting 写入）。
 --   - 步骤 boolean 配置（showSponsor/allowSelectUser/noDialog/autoNextStep/noParticipantStrategy）
 --     也读 fe_wf_step_setting.user_config JSON 字段，缺省值由 TaskApplicationService
---     兜底，详见 docs/20260802-步骤选择器用户配置脱钩问题修复.md。
+--     兜底，详见 docs/。
 --
 -- 兼容性：
 --   - 使用 DROP TABLE IF EXISTS 幂等可重入；
@@ -24,7 +24,7 @@
 -- =============================================================================
 
 -- =============================================================================
--- 20261025-chenweihua-调整：本次不删表，改为保留 fe_wf_step_config。
+-- 本次不删表，改为保留 fe_wf_step_config。
 --
 -- 【为什么改】原脚本要 DROP 这张表，重放 91 个历史迁移时若表里还留着数据会被清空。
 --   核查结论（2026-10-25，连 PostgreSQL 18.6 实测）：
@@ -47,7 +47,7 @@ BEGIN
 END $$;
 
 -- =============================================================================
--- 20261018-chenweihua-归档说明（本次把本文件从 db/migration 移入 Flyway 生效目录）
+-- db/migration 移入 Flyway 生效目录）
 --
 -- 为什么此前一直没执行：spring.flyway.locations 只覆盖
 -- filesystem:script/ddl/postgresql/migrations，而本文件此前位于

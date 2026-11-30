@@ -27,9 +27,8 @@ import java.util.Map;
  * 5.0 以下版本开启 {@code flowengine.im.stream-enabled=true} 会持续抛
  * "ERR unknown command 'XREADGROUP'" 异常。
  *
- * @author 陈伟华
- * @note 20260401-新增，基于Redis Stream的消息队列配置
- * @note 20260807-补充 Redis 5.0+ 版本要求注释
+ * ，基于Redis Stream的消息队列配置
+ *  Redis 5.0+ 版本要求注释
  */
 @Configuration
 @EnableScheduling

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 全局搜索接口（20261127-chenweihua，契约 05 §28，登录即可）
+ * 全局搜索接口（，契约 05 §28，登录即可）
  */
 @Slf4j
 @RequiredArgsConstructor

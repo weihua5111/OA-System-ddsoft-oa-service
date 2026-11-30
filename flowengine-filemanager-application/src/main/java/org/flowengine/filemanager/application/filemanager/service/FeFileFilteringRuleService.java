@@ -15,7 +15,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * 20260603-陈伟华-文件过滤规则服务
+ * 文件过滤规则服务
  */
 @Slf4j
 @Service
@@ -30,7 +30,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-保存或更新过滤规则
      */
     @Transactional(rollbackFor = Exception.class)
     public Long saveRule(FeFilteringRuleDTO dto, String userId) {
@@ -60,7 +59,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-获取过滤规则
      */
     public FeFilteringRuleDTO getRule(Long ruleId) {
         FeFileFilteringRulePO po = ruleMapper.selectById(ruleId);
@@ -71,7 +69,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-获取文件的所有规则
      */
     public List<FeFilteringRuleDTO> getRulesByFileId(Long fileId) {
         List<FeFileFilteringRulePO> list = ruleMapper.selectByFileId(fileId);
@@ -79,7 +76,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-获取全局规则
      */
     public List<FeFilteringRuleDTO> getGlobalRules() {
         List<FeFileFilteringRulePO> list = ruleMapper.selectGlobalRules();
@@ -87,7 +83,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-根据权限对象获取规则
      */
     public List<FeFilteringRuleDTO> getRulesBySupportObj(String supportObjId, String supportObjType) {
         List<FeFileFilteringRulePO> list = ruleMapper.selectBySupportObj(supportObjId, supportObjType);
@@ -95,7 +90,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-删除规则
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteRule(Long ruleId) {
@@ -103,7 +97,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-根据文件ID删除所有规则
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteRulesByFileId(Long fileId) {
@@ -112,7 +105,7 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-应用过滤规则-检查文件是否通过过滤
+     * 检查文件是否通过过滤
      *
      * @param fileName  文件名
      * @param fileSize  文件大小（字节）
@@ -160,7 +153,7 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-批量应用过滤规则-过滤文件列表
+     * 过滤文件列表
      *
      * @param files 文件列表（Map包含fileName, fileSize, fileSuffix字段）
      * @param userId 用户ID
@@ -181,7 +174,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-批量应用过滤规则到文件ID列表
      *
      * @param fileIds 文件ID列表
      * @param userId 用户ID
@@ -213,7 +205,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-获取过滤失败的原因
      *
      * @param fileName 文件名
      * @param fileSize 文件大小
@@ -241,7 +232,6 @@ public class FeFileFilteringRuleService {
     }
 
     /**
-     * 20260603-校验文件是否符合过滤规则
      *
      * @param dto 过滤规则DTO
      * @param fileName 文件名

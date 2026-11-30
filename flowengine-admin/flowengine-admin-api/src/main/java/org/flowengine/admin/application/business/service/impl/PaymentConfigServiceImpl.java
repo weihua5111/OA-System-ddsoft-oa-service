@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * 支付配置服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

@@ -46,7 +46,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 异动生效联动单测（覆盖清单 #7；修复轮 R1 主岗裁决同步）。
+ * T7 异动生效联动单测（覆盖清单 #7；修复轮 R1 主岗裁决同步）。
  * 钉住：after_data 逐字段「有值且变化才写才留痕」；deptId/postId 转发 updateUser
  * （postIds=新主岗+全部原岗−当前主岗，旧主岗剔除对齐前端 emp.postId=next/otherPostIds 不变）
  * + extension.primary_post_id=新主岗（无扩展行回退建档）；levelId 写 extension；

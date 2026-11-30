@@ -10,7 +10,6 @@ import java.util.Optional;
  * 通知公告仓储接口
  * 定义通知公告的持久化操作
  *
- * @author 陈伟华 Team
  */
 public interface NoticeRepository {
 

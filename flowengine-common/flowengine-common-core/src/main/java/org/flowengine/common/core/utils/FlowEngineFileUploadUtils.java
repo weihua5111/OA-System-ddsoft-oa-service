@@ -26,7 +26,6 @@ import java.util.UUID;
  * <p>访问URL: /{module}/{yyyy-MM}/xxx.png
  * <p>WebMvcConfig 已配置 /{module}/** -> file:{basePath}
  *
- * @author 陈伟华
  */
 @Slf4j
 public class FlowEngineFileUploadUtils {
@@ -237,9 +236,9 @@ public class FlowEngineFileUploadUtils {
      */
     public static FileUploadResult upload(MultipartFile file, String module, String yearMonth) {
         validateFile(file);
-        // 20260729-安全加固：防止 module 被传入用户控制的值，导致任意目录写。
+        // 防止 module 被传入用户控制的值，导致任意目录写。
         // 必须在工具类入口校验，前端任何传给 /flowengine/file/upload?module=xxx 的请求都会被拒绝。
-        // 20261123-chenweihua：白名单收敛到 FileStorageUtils（全仓唯一一份），
+        // 白名单收敛到 FileStorageUtils（全仓唯一一份），
         // 这里拿归一后的模块名落盘，历史别名（news）自动映射到现行目录。
         String resolvedModule = validateModule(module);
         validateYearMonth(yearMonth);
@@ -271,7 +270,7 @@ public class FlowEngineFileUploadUtils {
         if (file == null || !file.exists() || !file.isFile()) {
             throw new ServiceException("文件不存在或不是有效文件");
         }
-        // 20260729-安全加固：与 MultipartFile 版本一致校验 module
+        // 与 MultipartFile 版本一致校验 module
         String resolvedModule = validateModule(module);
         validateYearMonth(yearMonth);
         try {
@@ -509,7 +508,7 @@ public class FlowEngineFileUploadUtils {
     }
 
     /**
-     * 20260729-新增：校验 module 参数。
+     * 校验 module 参数。
      * 要求：
      *   1. 非空。
      *   2. 必须在模块白名单内（白名单唯一来源是 {@link FileStorageUtils}，本类不再自己维护一份）。
@@ -538,7 +537,7 @@ public class FlowEngineFileUploadUtils {
     }
 
     /**
-     * 20260729-新增：校验 yearMonth 形如 yyyy-MM，允许 null（走默认当前年月）。
+     * 校验 yearMonth 形如 yyyy-MM，允许 null（走默认当前年月）。
      */
     private static void validateYearMonth(String yearMonth) {
         if (yearMonth == null || yearMonth.isEmpty()) {

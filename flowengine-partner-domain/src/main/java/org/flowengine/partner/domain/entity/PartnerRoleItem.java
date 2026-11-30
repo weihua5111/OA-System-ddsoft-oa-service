@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 伙伴角色项（fe_partner.roles JSON 数组的元素，契约 01 卷 §1.2）。
- * 20261115-chenweihua：一个伙伴可同时拥有多个角色（供应商/经销商/…），
+ * 一个伙伴可同时拥有多个角色（供应商/经销商/…），
  * <b>每个角色带自己的 grade</b>（按角色独立评级），调级走 POST /partner/info/role/grade。
  *
  * <p>日期用 String（yyyy-MM-dd）：与主档同口径，格式不依赖 Jackson 全局日期配置。

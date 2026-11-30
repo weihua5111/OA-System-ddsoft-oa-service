@@ -2,7 +2,7 @@ package org.flowengine.reservation.application.cmd;
 
 /**
  * 附件入参。
- * 20261007-chenweihua：只传 sys_oss 主键与展示用的元信息，不传二进制。
+ * 只传 sys_oss 主键与展示用的元信息，不传二进制。
  * 文件上传走项目既有统一上传接口，预约域只登记引用——
  * 若在这里收文件，就等于又建了一条上传通道，附件清理与权限校验会出现两套逻辑。
  *

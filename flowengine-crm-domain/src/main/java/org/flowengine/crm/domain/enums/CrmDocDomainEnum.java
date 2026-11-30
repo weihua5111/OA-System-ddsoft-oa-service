@@ -3,7 +3,7 @@ package org.flowengine.crm.domain.enums;
 /**
  * CRM 单据域（BP-04）。
  *
- * <p>20261104-chenweihua：六个单据域共用一套「详情端点 + 动作策略 + 流水」的基础设施，
+ * <p>：六个单据域共用一套「详情端点 + 动作策略 + 流水」的基础设施，
  * 但各自的状态机不同（审批型：订单 / 回款 / 退款 / 报销；
  * 流程型：工单 / 任务）。本枚举是那套基础设施的路由键：
  * <b>code 同时用作审批轨迹表的 biz_type</b>，与 {@link ApprovalBizTypeEnum} 同码，
@@ -58,7 +58,7 @@ public enum CrmDocDomainEnum {
     /**
      * 状态码 → 状态中文。
      *
-     * <p>20261104-chenweihua：详情端点要给前端一个 statusLabel，
+     * <p>：详情端点要给前端一个 statusLabel，
      * 但文案得跟各域自己的状态枚举一致 —— 订单用 OrderStatusEnum、
      * 财务三单据用 FinanceApprovalStatusEnum、工单与任务各有自己的。
      * 在这里按域分发，是为了让「文案在哪定义」这件事只有一个答案。

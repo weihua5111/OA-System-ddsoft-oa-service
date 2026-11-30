@@ -20,7 +20,6 @@ import java.time.LocalDateTime;
  *
  * 表名：fe_wf_more_form（RuoYi V5 统一前缀）
  *
- * @author 2026-07-22 参照旧后端 srjeeping/formdesign FormDataMoreForm 实现
  */
 @Data
 @TableName("fe_wf_more_form")

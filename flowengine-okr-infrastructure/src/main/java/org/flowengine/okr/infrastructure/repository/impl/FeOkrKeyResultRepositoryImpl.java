@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * KR 仓储实现。
- * 20261010-chenweihua：selectByObjectiveIds 用于统计页批量装配，避免「一页 20 个目标 × 每目标查一次 KR」的 N+1。
+ * selectByObjectiveIds 用于统计页批量装配，避免「一页 20 个目标 × 每目标查一次 KR」的 N+1。
  */
 @RequiredArgsConstructor
 @Repository

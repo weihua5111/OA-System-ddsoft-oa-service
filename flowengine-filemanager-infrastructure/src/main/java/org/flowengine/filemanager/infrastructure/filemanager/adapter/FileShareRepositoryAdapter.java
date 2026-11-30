@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * 文件分享仓储适配器实现
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
@@ -119,7 +119,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20260910-chenweihua-按分享码查询分享文件列表
+     * 按分享码查询分享文件列表
      */
     @Override
     public java.util.List<java.util.Map<String, Object>> selectShareFiles(String shareCode) {
@@ -127,7 +127,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20261111-chenweihua-免登录分享：分享根节点列表
+     * 免登录分享：分享根节点列表
      */
     @Override
     public java.util.List<java.util.Map<String, Object>> selectAnonShareFiles(String shareCode) {
@@ -135,7 +135,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20261111-chenweihua-免登录分享：目录下一层子项
+     * 免登录分享：目录下一层子项
      */
     @Override
     public java.util.List<java.util.Map<String, Object>> selectAnonShareChildren(Long parentId) {
@@ -143,7 +143,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20260910-chenweihua-查询我发起的分享（分页）
+     * 查询我发起的分享（分页）
      */
     @Override
     public java.util.List<java.util.Map<String, Object>> selectMyShareList(String createBy, int offset, int limit) {
@@ -151,7 +151,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20260910-chenweihua-查询发给我的分享（分页）
+     * 查询发给我的分享（分页）
      */
     @Override
     public java.util.List<java.util.Map<String, Object>> selectToMeShareList(String userId, int offset, int limit) {
@@ -159,7 +159,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20261005-chenweihua-统计发给我的未读分享数（不分页）
+     * 统计发给我的未读分享数（不分页）
      */
     @Override
     public long countUnReadToMeShare(String userId) {
@@ -168,7 +168,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20261026-chenweihua-统计我发起的分享数（侧栏计数）
+     * 统计我发起的分享数（侧栏计数）
      */
     @Override
     public long countMyShare(String createBy) {
@@ -177,7 +177,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20261026-chenweihua-统计发给我的分享数（侧栏计数）
+     * 统计发给我的分享数（侧栏计数）
      */
     @Override
     public long countToMeShare(String userId) {
@@ -186,7 +186,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20260910-chenweihua-增加分享浏览次数
+     * 增加分享浏览次数
      */
     @Override
     public int incrementViewCount(String shareCode) {
@@ -194,7 +194,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20260910-chenweihua-按分享码删除分享
+     * 按分享码删除分享
      */
     @Override
     public int deleteByShareCode(String shareCode) {
@@ -202,7 +202,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20260910-chenweihua-删除文件已不存在的分享
+     * 删除文件已不存在的分享
      */
     @Override
     public int deleteByFileNotExists() {
@@ -210,7 +210,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20260910-chenweihua-统计过期分享数量
+     * 统计过期分享数量
      */
     @Override
     public int countExpired() {
@@ -218,7 +218,7 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
-     * 20260910-chenweihua-统计文件已删除的分享数量
+     * 统计文件已删除的分享数量
      */
     @Override
     public int countByFileNotExists() {

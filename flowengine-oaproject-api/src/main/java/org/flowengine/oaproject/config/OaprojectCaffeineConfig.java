@@ -18,9 +18,8 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 配置开关：flowengine.oaproject.cache.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260412-迁移：原 OaprojectCaffeineConfig（flowengine-oapproject父pom）
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * ：原 OaprojectCaffeineConfig（flowengine-oapproject父pom）
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -57,7 +56,7 @@ public class OaprojectCaffeineConfig {
      * - 容量：2000条
      * - TTL：10分钟
      * - 适用：项目基本信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -78,7 +77,7 @@ public class OaprojectCaffeineConfig {
      * - 容量：10000条
      * - TTL：2分钟
      * - 适用：任务列表查询
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -99,7 +98,7 @@ public class OaprojectCaffeineConfig {
      * - 容量：5000条
      * - TTL：5分钟
      * - 适用：任务详情查询
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -120,7 +119,7 @@ public class OaprojectCaffeineConfig {
      * - 容量：3000条
      * - TTL：10分钟
      * - 适用：会议基本信息
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
@@ -141,7 +140,7 @@ public class OaprojectCaffeineConfig {
      * - 容量：5000条
      * - TTL：5分钟
      * - 适用：会议日程查询
- * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * <p><b> 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
  * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
  * <ul>
  *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>

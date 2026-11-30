@@ -16,8 +16,6 @@ import java.util.function.Supplier;
  * 基于JavaDoc的SaToken权限解析器
  * 桥接类：从 org.flowengine.common.doc.core.resolver.SaTokenAnnotationMetadataJavadocResolver 复制
  *
- * @author echo
- * @author 秋辞未寒
  */
 @SuppressWarnings("unchecked")
 @Slf4j

@@ -24,7 +24,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *       static-prefix: /uploads/
  * </pre>
  *
- * @author 陈伟华
  */
 @Data
 @ConfigurationProperties(prefix = "flowengine.file.upload")

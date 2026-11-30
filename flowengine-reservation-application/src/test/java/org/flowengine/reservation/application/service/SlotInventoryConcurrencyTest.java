@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 时段库存并发压测：50 线程抢 10 个名额，断言恰好 10 个成功。
- * 20261007-chenweihua：防超卖唯一可信的验证方式。
+ * 防超卖唯一可信的验证方式。
  *
  * <p><b>为什么必须连真库跑</b>：防超卖是「数据库行锁 + 单条条件更新」的性质。
  * 用内存替身/mock 跑，测的是「我写的替身对不对」，与真实语义无关——
@@ -73,7 +73,7 @@ class SlotInventoryConcurrencyTest {
      * 而本测试要验证的是「这条 SQL 在并发下是否成立」，与框架无关。
      * 写成常量而非内联，是为了让改 SQL 时测试能立刻暴露差异。
      *
-     * <p>20261009-audit：容量谓词由 {@code booked_count + 1 <= capacity}
+     * <p>：容量谓词由 {@code booked_count + 1 <= capacity}
      * 改为 {@code capacity - booked_count - locked_count >= 1}（与 reserveAll 同口径，
      * 占用不得吃掉锁定中的名额）。本常量随同步更新，否则本压测验的就不是线上那条语句了。
      */
@@ -84,7 +84,7 @@ class SlotInventoryConcurrencyTest {
 
     /**
      * 对照组：真正的「先查后写」错误写法——两条独立语句。
-     * 20261007-chenweihua：这一段不是多余，是本测试的<b>有效性证明</b>——
+     * 这一段不是多余，是本测试的<b>有效性证明</b>——
      * 若连它都不超卖，说明 50 个线程根本没形成真实并发，
      * 那么「条件更新不超卖」的 PASS 结论就是假阳性，测试本身没有意义。
      *

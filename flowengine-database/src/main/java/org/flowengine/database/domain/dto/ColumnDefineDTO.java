@@ -7,12 +7,11 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 列定义（建表/改表共用）。
+ * 列定义（建表/改表共用）。
  *
  * <p>本项目不用 jakarta validation 做业务校验（《规范》§5.2：手写校验 + ServiceException），
  * 字段上不挂校验注解，实际校验在 Service 层逐项手写并给出中文提示。</p>
  *
- * @author chenweihua
  */
 @Data
 public class ColumnDefineDTO implements Serializable {

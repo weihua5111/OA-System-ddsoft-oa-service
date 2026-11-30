@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 授权续期审核入参（契约 03 卷 §3.2 POST /partner/authorization/renewal/review）。
- * 20261116-chenweihua：复核人不得等于申请人（服务层守卫）；
+ * 复核人不得等于申请人（服务层守卫）；
  * reviewedAt 服务端置当前日期。
  */
 @Data

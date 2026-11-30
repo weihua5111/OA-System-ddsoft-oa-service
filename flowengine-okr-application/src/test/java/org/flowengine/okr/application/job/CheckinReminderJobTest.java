@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 打卡漏填提醒测试。
  *
- * <p>20261010-chenweihua：本测试的重点是「谁是漏填者」的判定口径——
+ * <p>：本测试的重点是「谁是漏填者」的判定口径——
  * 算错会让提醒发错人（漏发 = 该催的没催，多发 = 已经填了还被催）。
  */
 @Tag("dev")

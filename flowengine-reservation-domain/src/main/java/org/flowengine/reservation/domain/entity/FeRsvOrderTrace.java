@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 流转轨迹（审计）。
- * 20261007-chenweihua：只追加、永不修改。任何状态变更必须落一条，
+ * 只追加、永不修改。任何状态变更必须落一条，
  * 包括定时任务（爽约/过号/过期）与管理员代操作——operator_role 区分来源，
  * 否则后台统计「人工处理量」会把系统自动流转算进去，指标失真。
  *
@@ -50,7 +50,7 @@ public class FeRsvOrderTrace implements Serializable {
 
     /**
      * 轨迹发生时间。
-     * 20261007-chenweihua：P0 建表时遗漏，由 20261007_reservation_p3_runtime_fix.sql 补上。
+     * P0 建表时遗漏，由 20261007_reservation_p3_runtime_fix.sql 补上。
      * 详情页时间轴与审计都需要它；靠雪花 ID 反推时间属于把实现细节当业务字段用，不做。
      */
     private LocalDateTime createTime;

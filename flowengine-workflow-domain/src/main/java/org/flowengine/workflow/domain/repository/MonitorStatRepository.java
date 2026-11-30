@@ -11,8 +11,6 @@ import java.util.List;
  * 封装 fe_wf_monitor_stat 表的查询操作，应用层通过此接口访问监控统计，不直接依赖 Mapper/PO。
  * 查询条件（LambdaQueryWrapper 里的 eq/ge/le/orderBy）全部下沉到 infrastructure 侧的适配器。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface MonitorStatRepository {
 

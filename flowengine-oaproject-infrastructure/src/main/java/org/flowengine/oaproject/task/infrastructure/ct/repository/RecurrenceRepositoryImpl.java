@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：循环任务仓储实现（ct 重构 T0-07）
+ * 循环任务仓储实现（ct 重构 T0-07）
  */
 @Repository
 @RequiredArgsConstructor

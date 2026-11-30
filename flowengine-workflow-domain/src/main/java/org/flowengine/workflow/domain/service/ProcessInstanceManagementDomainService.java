@@ -7,8 +7,6 @@ package org.flowengine.workflow.domain.service;
  * 真实实现为 {@code org.flowengine.workflow.infrastructure.service.ProcessInstanceManagementInfraService}。
  * 本接口保留用于兼容旧引用，继承自 {@link IProcessInstanceManagementDomainService}。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface ProcessInstanceManagementDomainService extends IProcessInstanceManagementDomainService {
 }

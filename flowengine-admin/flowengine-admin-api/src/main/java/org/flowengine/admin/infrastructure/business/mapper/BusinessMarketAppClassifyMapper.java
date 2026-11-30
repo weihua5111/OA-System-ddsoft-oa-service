@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 应用市场分类 Mapper 接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface BusinessMarketAppClassifyMapper extends BaseMapper<MarketAppClassify> {

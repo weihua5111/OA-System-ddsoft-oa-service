@@ -14,8 +14,6 @@ import java.util.Map;
 /**
  * 流程定义VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

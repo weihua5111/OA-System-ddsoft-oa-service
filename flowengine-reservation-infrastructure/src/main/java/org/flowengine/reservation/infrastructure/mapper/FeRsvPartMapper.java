@@ -8,7 +8,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvPartPO;
 
 /**
  * 配件 / 耗材 Mapper。
- * 20261007-chenweihua：库存扣减与时段库存同一条纪律——只走条件更新，绝不先查后写。
+ * 库存扣减与时段库存同一条纪律——只走条件更新，绝不先查后写。
  */
 @Mapper
 public interface FeRsvPartMapper extends BaseMapper<FeRsvPartPO> {

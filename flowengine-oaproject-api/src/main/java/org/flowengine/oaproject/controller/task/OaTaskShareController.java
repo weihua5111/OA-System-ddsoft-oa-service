@@ -17,8 +17,6 @@ import java.util.List;
 /**
  * 任务分享链接Controller（B-P3-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/share")

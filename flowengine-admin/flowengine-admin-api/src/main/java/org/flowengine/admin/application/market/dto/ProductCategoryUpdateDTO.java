@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 商品分类更新DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class ProductCategoryUpdateDTO implements Serializable {

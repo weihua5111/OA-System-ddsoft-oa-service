@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * Excel 读取器实现（BP-06）。
  *
- * <p>20261102-chenweihua：批量导入要读的是「表头 + 一堆行」，
+ * <p>：批量导入要读的是「表头 + 一堆行」，
  * 而 fastexcel 的常用写法是「映射成一个 VO」——
  * 但导入的模板是运行时才知道的（用户下的那份 Excel 表头是什么就按什么解析），
  * 没法用编译期确定的 VO 去接。
@@ -110,7 +110,7 @@ public class CrmExcelReaderImpl implements CrmExcelReaderPort {
     /**
      * 单元格值 → 文本。
      *
-     * <p>20261102-chenweihua：数字单元格要去掉多余的零与科学计数法 ——
+     * <p>：数字单元格要去掉多余的零与科学计数法 ——
      * Excel 里把手机号存成数字时读出来是 {@code 1.3900139E10}，
      * 直接 toString 会让「手机号格式不正确」这条校验永远触发。
      */

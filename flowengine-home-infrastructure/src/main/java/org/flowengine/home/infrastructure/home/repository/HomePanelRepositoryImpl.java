@@ -16,8 +16,6 @@ import java.util.List;
  * <p>将 MyBatis-Plus 持久化对象 {@link FeHomePanelPO} 与聚合根 {@link HomePanel} 互转，
  * 暴露给领域层与上层应用层。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Repository
 @RequiredArgsConstructor

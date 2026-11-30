@@ -30,8 +30,6 @@ import java.util.stream.Collectors;
  * 点赞/收藏/阅读为幂等操作（依赖表唯一索引，先查重再插入）。
  * 列表与详情均通过 Mapper 的 selectArticlePage / selectById 读取，动态条件参数化防注入。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -596,7 +594,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         vo.setCreateTime(toLocalDateTime(row.get("create_time")));
         vo.setUpdateTime(toLocalDateTime(row.get("update_time")));
         vo.setDelFlag((String) row.get("del_flag"));
-        // 20260826-补旧 cms_article 字段（与 InfoArticleVO 对齐）
+        // cms_article 字段（与 InfoArticleVO 对齐）
         vo.setLink((String) row.get("link"));
         vo.setColor((String) row.get("color"));
         vo.setImage((String) row.get("image"));
@@ -610,7 +608,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         vo.setViewConfig((String) row.get("view_config"));
         vo.setBeginDate(toLocalDateTime(row.get("begin_date")));
         vo.setEndDate(toLocalDateTime(row.get("end_date")));
-        // 20260826-补旧 article_info 字段（按发布文章图 1:1 还原）
+        // article_info 字段（按发布文章图 1:1 还原）
         vo.setCoverType((String) row.get("cover_type"));
         vo.setTags((String) row.get("tags"));
         vo.setIsSticky((String) row.get("is_sticky"));
@@ -623,7 +621,6 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         vo.setCoverBgImage((String) row.get("cover_bg_image"));
         vo.setSelectArticle((String) row.get("select_article"));
         vo.setFiles((String) row.get("files"));
-        // 20260826-活动/视频联动字段
         vo.setActivityName((String) row.get("activity_name"));
         vo.setActivityLocation((String) row.get("activity_location"));
         vo.setActivityStart(row.get("activity_start") == null ? null : row.get("activity_start").toString());
@@ -636,7 +633,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         Object vd = row.get("video_duration");
         vo.setVideoDuration(vd == null ? null : ((Number) vd).intValue());
         vo.setVideoIntro((String) row.get("video_intro"));
-        // 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）
+        // article_info 字段（评论/活动作品/视频级联）
         vo.setCommentSwitch((String) row.get("comment_switch"));
         vo.setUploadWorksFlag((String) row.get("upload_works_flag"));
         vo.setLayoutStyle((String) row.get("layout_style"));

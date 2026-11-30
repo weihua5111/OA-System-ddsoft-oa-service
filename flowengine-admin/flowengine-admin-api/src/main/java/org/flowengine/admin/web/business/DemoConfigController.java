@@ -27,7 +27,7 @@ public class DemoConfigController {
     /**
      * 获取演示模式配置
      *
-     * <p>20261019-安全审计整改项#36：三个读接口都直接返回 {@link DemoConfig} 实体，
+     * <p>：三个读接口都直接返回 {@link DemoConfig} 实体，
      * 而 {@code demoPassword} 既无 {@code @JsonIgnore}、也无 {@code @TableField} 写入策略，
      * 且该字段在库里是明文（对比 {@code DatabaseConnection} 至少还有 passwordEncryptor 加密）。
      * 凡是持有 {@code system:demo:list} / {@code system:demo:query} 的账号都能直接读到演示账号口令。</p>

@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 角色扩展保存DTO
  *
- * @author ChenWeihua
  */
 public record SysRoleExtendSaveDTO(
         @NotNull(message = "角色ID不能为空")

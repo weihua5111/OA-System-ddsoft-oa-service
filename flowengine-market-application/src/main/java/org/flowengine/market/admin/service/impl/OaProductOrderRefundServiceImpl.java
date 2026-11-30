@@ -17,8 +17,6 @@ import org.springframework.stereotype.Service;
 /**
  * 产品订单退款 Service实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

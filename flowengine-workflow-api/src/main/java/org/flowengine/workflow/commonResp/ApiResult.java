@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 统一响应封装
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "统一响应")

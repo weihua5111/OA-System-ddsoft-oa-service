@@ -8,7 +8,6 @@ import org.mapstruct.Mapper;
 /**
  * SysWebsocketConfig VO 到 PO 的转换器
  *
- * @author 陈伟华
  */
 @Mapper(componentModel = "spring",
     uses = {SysWebsocketConfigToSysWebsocketConfigVoMapper.class}

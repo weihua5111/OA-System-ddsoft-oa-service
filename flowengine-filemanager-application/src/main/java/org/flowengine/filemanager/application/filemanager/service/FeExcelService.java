@@ -20,7 +20,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
- * 20260401-Excel数据处理服务
  * 实现：Excel数据选择器、数据读取、导出功能
  */
 @Slf4j
@@ -43,7 +42,6 @@ public class FeExcelService {
     // ==================== Excel数据读取 ====================
 
     /**
-     * 20260401-读取Excel文件数据
      */
     public ExcelDataResult readExcelData(String filePath, int sheetIndex, int startRow, int endRow) {
         var result = new ExcelDataResult();
@@ -109,7 +107,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260401-读取Excel子表数据
      */
     public ExcelDataResult readSubTableExcelData(String filePath, String sheetName) {
         var result = new ExcelDataResult();
@@ -170,7 +167,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260401-获取Excel工作表列表
      */
     public List<String> getSheetNames(String filePath) {
         List<String> sheets = new ArrayList<>();
@@ -194,7 +190,6 @@ public class FeExcelService {
     // ==================== Excel导出 ====================
 
     /**
-     * 20260401-导出Excel数据
      */
     public String exportExcel(List<List<Object>> data, List<String> headers, String fileName) {
         String exportDir = "/tmp/flowengine/export/";
@@ -268,7 +263,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260401-根据查询条件导出数据
      */
     public String exportByCondition(String filePath, int sheetIndex, List<String> selectedColumns, String fileName) {
         ExcelDataResult data = readExcelData(filePath, sheetIndex, 0, -1);
@@ -346,7 +340,6 @@ public class FeExcelService {
     // ==================== 数据选择器 ====================
 
     /**
-     * 20260401-保存数据选择器配置
      * @param selectorName 选择器名称
      * @param filePath Excel文件路径
      * @param sheetIndex 工作表索引
@@ -398,7 +391,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260401-获取数据选择器列表
      * @param configDir 配置目录
      * @return 数据选择器配置列表
      */
@@ -433,7 +425,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260401-解析数据选择器配置
      */
     private DataSelectorConfig parseDataSelectorConfig(String json) {
         try {
@@ -465,7 +456,6 @@ public class FeExcelService {
     // ==================== 20260603 Excel单元格位置和子表功能 ====================
 
     /**
-     * 20260603-保存Excel单元格位置
      * 对应j系统 saveExcelOaCellPosition
      */
     public void saveExcelCellPosition(String uniqueId, String fileNum, String sheetName,
@@ -499,7 +489,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260603-获取Excel单元格位置
      * 对应j系统 getExcelOaCellPosition
      */
     public FeExcelCellPositionPO getExcelCellPosition(String uniqueId, String fileNum, String sheetName, String cellColmn) {
@@ -507,7 +496,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260603-删除Excel单元格位置
      * 对应j系统 delExcelOaCellOLAPosition
      */
     public void deleteExcelCellPosition(String fileNum, String sheetName, String cellColmn, Integer cellRowNum) {
@@ -517,7 +505,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260603-保存子表配置
      * 对应j系统 saveSubTableColumn
      */
     public void saveSubTableColumn(String fileId, String excelColumn, Integer startRowNum, Integer endRowNum) {
@@ -538,7 +525,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260603-查询子表配置
      * 对应j系统 findSubTableColumn
      */
     public FeExcelSubtablePO getSubTableColumn(Long id) {
@@ -546,7 +532,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260603-获取文件的所有子表配置
      * 对应j系统 findExcelSubTableColumn
      */
     public List<FeExcelSubtablePO> getSubTablesByFileId(String fileId) {
@@ -554,7 +539,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260603-检查子表配置是否存在
      * 对应j系统 findExcelSubTableColumn
      */
     public boolean hasSubTableConfig(String fileId, String excelColumn, Integer startRowNum, Integer endRowNum) {
@@ -563,7 +547,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260603-删除子表配置
      * 对应j系统 delSubTableColumnData
      */
     public void deleteSubTableColumn(Long id) {
@@ -572,7 +555,6 @@ public class FeExcelService {
     }
 
     /**
-     * 20260603-删除指定行范围的子表数据
      * 对应j系统 delAllSubTableColumnData
      */
     public void deleteSubTableColumnByRange(String fileId, String excelColumn, Integer rowNum) {

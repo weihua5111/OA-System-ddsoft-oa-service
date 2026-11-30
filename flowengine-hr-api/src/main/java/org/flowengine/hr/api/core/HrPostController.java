@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 岗位接口（B0 核心域资源 post，sys_post 只读投影）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
+ * 映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读 hr:core:roster:list；无写端点（岗位主数据写属系统管理域）。
  * list 直接返回 TableDataInfo（顶层 rows）；显式 bean 名。
  *

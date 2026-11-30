@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 返利政策类型（契约 03 卷 §3.6 partner_policy_type，真源 demo/pricebook.ts PolicyType）。
- * 20261116-chenweihua：priceRebatePolicy.type 取值收敛到此枚举。
+ * priceRebatePolicy.type 取值收敛到此枚举。
  */
 @Getter
 public enum PartnerPolicyTypeEnum {

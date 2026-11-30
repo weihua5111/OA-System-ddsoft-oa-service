@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 企业百科目录节点（空间内的多级树）。
- * 20261127-chenweihua：parentId=0 表示一级目录；树形结构不落物化路径，
+ * parentId=0 表示一级目录；树形结构不落物化路径，
  * 由应用层按 spaceId 一次取全量后内存组树（单空间目录量级为百级，无需递归 SQL）。
  */
 @Data

@@ -17,16 +17,16 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * devtools 热重启可视化心跳\uff08精简版\uff09\u3002
  *
- * <p>20260801-新增：让开发者改完代码后无需重启也能确认"devtools 已经触发重启、新代码已生效"\u3002
+ * <p>：让开发者改完代码后无需重启也能确认"devtools 已经触发重启、新代码已生效"\u3002
  *
- * <p>20260827-精简：删除首次启动时的 9 行大横幅\uff08与 StartupProgressListener / 启动成功 banner 重复\uff0c
+ * <p>：删除首次启动时的 9 行大横幅\uff08与 StartupProgressListener / 启动成功 banner 重复\uff0c
  * 且 devtools 未装时只能打 "NO" 没意义\uff09\u3002仅在 devtools 真触发容器热重启时才打 1 行简短提示\u3002
  *
  * <p>两个开关:
  *   flowengine.devtools.enabled    总开关
  *   flowengine.devtools.heartbeat  重启 banner\uff08默认 true\uff09
  *
- * <p>20261019-安全加固（SEC-17-08）：本类与 {@code DevToolsRequestTraceFilter} 读的是
+ * <p>：本类与 {@code DevToolsRequestTraceFilter} 读的是
  * <b>同一个</b> {@code flowengine.devtools.enabled} 键，此前两处声明的默认值并不一致
  * （本类 true、过滤器 true→改为 false）。共用一个开关却给两个默认值，
  * 会出现「以为关掉了 devtools、实际只关掉一半」的状态，排查时极易误判。
@@ -40,7 +40,6 @@ import java.util.concurrent.atomic.AtomicLong;
  *     heartbeat: true
  * </pre>
  *
- * @author devtools-auto (20260801)
  */
 @Component
 @Profile("!prod")
@@ -56,7 +55,7 @@ public class DevToolsHeartbeatListener {
     private volatile boolean readyFired = false;
 
     /**
-     * 20261019-安全加固（SEC-17-08）：默认值 true → false，与
+     * 17-08）：默认值 true → false，与
      * {@code DevToolsRequestTraceFilter} 的同名键保持一致（共用一个开关只能有一个默认值）。
      */
     @Value("${flowengine.devtools.enabled:false}")
@@ -65,17 +64,17 @@ public class DevToolsHeartbeatListener {
     @Value("${flowengine.devtools.heartbeat:true}")
     private boolean heartbeatEnabled;
 
-    /** 20260827-DCEVM 检测开关已废弃\uff0c保留 @Value 避免 yml 解析报错 */
+    /**  检测开关已废弃\uff0c保留 @Value 避免 yml 解析报错 */
     @Value("${flowengine.devtools.dcevm-detect:true}")
     @SuppressWarnings("unused")
     private boolean dcevmDetectEnabled = true;
 
-    /** 20260827-Environment 已不再使用\uff0c保留 @Autowired 以允 bean 装配失败 */
+    /**  已不再使用\uff0c保留 @Autowired 以允 bean 装配失败 */
     @Autowired
     @SuppressWarnings("unused")
     private Environment environment;
 
-    /** 20260827-精简：仅更新内部计数器\uff0c不再打印 9 行大横幅 */
+    /** 仅更新内部计数器\uff0c不再打印 9 行大横幅 */
     @EventListener(ApplicationReadyEvent.class)
     public void onApplicationReady(ApplicationReadyEvent event) {
         if (!devtoolsEnabled) return;
@@ -84,7 +83,7 @@ public class DevToolsHeartbeatListener {
         lastSpringStartTimeMs = System.currentTimeMillis();
     }
 
-    /** 20260827-精简：仅 1 行输出\uff08原 8 行分隔线+时间+累计+JVM+完工+空行\uff09 */
+    /** 仅 1 行输出\uff08原 8 行分隔线+时间+累计+JVM+完工+空行\uff09 */
     @EventListener(ContextRefreshedEvent.class)
     public void onContextRefreshed(ContextRefreshedEvent event) {
         if (!devtoolsEnabled || !heartbeatEnabled) return;

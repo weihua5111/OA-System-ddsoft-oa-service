@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 桥接销售订单（契约 03 卷通用资源 sellOrder / 附录 A.39，真源 demo/business.ts SellOrder）。
- * 20261116-chenweihua：date 映射 order_date 列（避开 SQL 保留字），yyyy-MM-dd。
+ * date 映射 order_date 列（避开 SQL 保留字），yyyy-MM-dd。
  * 与专项终端报单（fe_partner_sellout_order）是两套形状，勿混用。owner 档独立归属。
  */
 @Data

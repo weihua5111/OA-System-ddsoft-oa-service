@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * IM 离线消息服务。
  * <p>
- * 20260912：主持久化通道收敛为 {@link ImOfflineQueueService}（Redis List 信封）。
+ * 主持久化通道收敛为 {@link ImOfflineQueueService}（Redis List 信封）。
  * 内存 Map 仅作同进程补发加速缓存（有上限），不再依赖 Stream 双写。
  */
 @Slf4j
@@ -105,7 +105,7 @@ public class ImOfflineMessageServiceImpl implements ImOfflineMessageService {
 
     @Override
     public List<OfflineMessageDTO> listPending(String userId) {
-        // 20260912：内存队列已废弃；权威补发走 drainQueue(Redis List)
+        // 内存队列已废弃；权威补发走 drainQueue(Redis List)
         return List.of();
     }
 

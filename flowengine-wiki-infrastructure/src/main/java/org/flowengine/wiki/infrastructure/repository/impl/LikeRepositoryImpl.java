@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 /**
  * 点赞仓储实现。
- * 20261127-chenweihua：语义与收藏一致——幂等新增，返回 true 才给 like_count +1。
+ * 语义与收藏一致——幂等新增，返回 true 才给 like_count +1。
  */
 @RequiredArgsConstructor
 @Repository

@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 产品分类树VO
  *
- * @author ChenWeihua
  */
 @Data
 public class ProductCategoryTreeVO implements Serializable {

@@ -20,8 +20,6 @@ import java.util.List;
  * 1. findByFlowId: 根据流程ID查询引导配置
  * 2. saveBootSettings: 保存引导配置（新增或更新）
  * 
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Service

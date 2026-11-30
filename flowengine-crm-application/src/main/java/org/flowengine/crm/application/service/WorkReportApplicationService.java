@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * CRM 工作报告应用服务。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §1.1：出现任何 *Mapper 字段即违规）。
  *
  * <p><b>数据权限</b>：报告按提交人（owner）收敛。
@@ -32,7 +32,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmWorkReportApplicationService")
@@ -55,7 +55,7 @@ public class WorkReportApplicationService {
 
     /**
      * 工作报告分页。
-     * 20261026-chenweihua：pageSize 强制收敛到 200 —— 不设上限的话
+     * pageSize 强制收敛到 200 —— 不设上限的话
      * 一次误操作就能把几十万行报告全查出来拖垮数据库。
      */
     public PageResult<FeCrmWorkReport> page(int pageNum, int pageSize, WorkReportQuery query) {
@@ -77,7 +77,7 @@ public class WorkReportApplicationService {
 
     /**
      * 提交工作报告。
-     * 20261026-chenweihua：submitTime 落库而不是每次现算 ——
+     * submitTime 落库而不是每次现算 ——
      * 「已阅」判定、周期归档都以提交时刻为准，现算会让补交的报告落到错误的周期里。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -97,7 +97,7 @@ public class WorkReportApplicationService {
         entity.setWorkPlan(cmd.getWorkPlan());
         entity.setSubmitterId(cmd.getSubmitterId() != null ? cmd.getSubmitterId() : currentUserId());
         entity.setSubmitterName(cmd.getSubmitterName());
-        // 20261031-chenweihua（BP-13）：接收人必须在这里落库 ——
+        // 接收人必须在这里落库 ——
         // 「提交给我的」这一档就是按它过滤的；不落库的话那一档永远查不出东西。
         entity.setRecipientId(cmd.getRecipientId());
         entity.setRecipientName(cmd.getRecipientName());
@@ -113,7 +113,7 @@ public class WorkReportApplicationService {
 
     /**
      * 修改工作报告。
-     * 20261026-chenweihua：已阅（read）的报告不允许再改内容 ——
+     * 已阅（read）的报告不允许再改内容 ——
      * 上级批阅过的内容被悄悄改掉，阅批就失去了意义。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -134,7 +134,7 @@ public class WorkReportApplicationService {
         exist.setWorkPlan(cmd.getWorkPlan());
         exist.setSubmitterId(cmd.getSubmitterId());
         exist.setSubmitterName(cmd.getSubmitterName());
-        // 20261031-chenweihua（BP-13）：接收人跟着一起改，
+        // 接收人跟着一起改，
         // 否则「标记已阅」整条回传时会把接收人清掉，那一档就再也筛不出这份报告了。
         exist.setRecipientId(cmd.getRecipientId());
         exist.setRecipientName(cmd.getRecipientName());
@@ -184,7 +184,7 @@ public class WorkReportApplicationService {
 
     /**
      * 生成报告编号：WR + 雪花 ID。
-     * 20261026-chenweihua：用雪花 ID 而不是「时间戳 + 随机数」——
+     * 用雪花 ID 而不是「时间戳 + 随机数」——
      * 雪花 ID 天然全局唯一且单调递增，随机后缀在并发提交下仍存在理论撞号。
      */
     private String generateReportNo() {
@@ -194,13 +194,13 @@ public class WorkReportApplicationService {
         /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
      * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
      * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
      */
     private WorkReportQuery applyOwnerScope(WorkReportQuery query) {
         WorkReportQuery effective = query == null ? new WorkReportQuery() : query;
-        // 20261031-chenweihua（BP-13）：页签关系优先于通用数据范围收敛。
+        // 页签关系优先于通用数据范围收敛。
         // 【为什么】三个页签（我提交的 / 提交给我的 / 我下属的）各自有固定口径，
         // 而通用收敛默认把 ownerId 设成当前登录人 —— 也就是「我提交的」。
         // 不让关系口径优先的话，「提交给我的」会被收敛成「我提交的」，
@@ -224,7 +224,7 @@ public class WorkReportApplicationService {
     /**
      * 提交关系过滤（原型《报告统计》的三个页签）。
      *
-     * <p>20261031-chenweihua（BP-13）：
+     * <p>：
      * <ul>
      *   <li>submitted 我提交的 → 提交人 = 当前登录人；</li>
      *   <li>received 提交给我的 → 接收人 = 当前登录人；</li>
@@ -245,7 +245,7 @@ public class WorkReportApplicationService {
             case "submitted" -> query.setOwnerId(currentUserId);
             case "received" -> query.setRecipientId(currentUserId);
             case "subordinate" -> {
-                // 20261031-chenweihua（BP-13）：用户显式筛了部门就按用户筛的来，
+                // 用户显式筛了部门就按用户筛的来，
                 // 不然「提交部门」这个筛选位在这一档会完全不起作用（每次都被覆盖回本部门）。
                 if (query.getDeptId() == null) {
                     query.setDeptId(currentDeptId());
@@ -277,7 +277,7 @@ public class WorkReportApplicationService {
         if (exist == null) {
             throw new ServiceException("工作报告不存在或已删除");
         }
-        // 20261106-chenweihua（审计 C-2）：报告列表的三个页签分别是「提交人=我」「接收人=我」「本部门」，
+        // C-2）：报告列表的三个页签分别是「提交人=我」「接收人=我」「本部门」，
         // 守卫用同一组条件（提交人是归属位、接收人是受托位），否则批阅人打开自己该看的报告会 403，
         // 而别人的报告又能靠直接猜 id 读走。
         CrmScopeGuard.assertScope(exist, "工作报告",

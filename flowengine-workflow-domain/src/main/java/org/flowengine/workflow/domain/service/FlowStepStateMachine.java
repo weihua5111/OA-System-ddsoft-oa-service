@@ -21,8 +21,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * 4. 并发控制 - 乐观锁+版本号机制
  * 5. 可追溯性 - 完整的状态历史记录
  * 
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 public class FlowStepStateMachine {

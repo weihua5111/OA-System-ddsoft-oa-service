@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 任务模板（P2-03，snapshot 含子树/检查项/默认值/日期偏移）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName(value = "collab_task_template", autoResultMap = true)

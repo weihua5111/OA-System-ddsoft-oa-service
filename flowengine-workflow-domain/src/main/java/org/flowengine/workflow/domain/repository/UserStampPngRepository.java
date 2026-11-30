@@ -13,15 +13,13 @@ import java.util.List;
  * userId 为 Long），本端口落 fe_wf_user_stamp_png（用户印章，userId 为 String、图片地址列名为 stampUrl、
  * 无宽高列），两张表的列结构与语义都不同，混在一个接口里会让调用方误以为同源。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface UserStampPngRepository {
 
     /**
      * 按用户ID查询印章列表。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampPngMapper.selectListByUserId}。
+     * 2 第 6 批：等价转发 {@code UserStampPngMapper.selectListByUserId}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 Mapper 方法既无 {@code @Select} 也无 XML 映射，
      * 运行时由 MyBatis 抛 BindingException。此处原样转发以保持行为等价。
@@ -34,7 +32,7 @@ public interface UserStampPngRepository {
     /**
      * 按主键查询印章。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampPngMapper.selectById}。
+     * 2 第 6 批：等价转发 {@code UserStampPngMapper.selectById}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Select} 也无 XML 映射。
      *
@@ -46,7 +44,7 @@ public interface UserStampPngRepository {
     /**
      * 按用户ID查询默认印章。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampPngMapper.selectDefaultByUserId}。
+     * 2 第 6 批：等价转发 {@code UserStampPngMapper.selectDefaultByUserId}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Select} 也无 XML 映射。
      *
@@ -58,7 +56,7 @@ public interface UserStampPngRepository {
     /**
      * 清除用户的默认印章标志。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampPngMapper.clearDefaultByUserId}。
+     * 2 第 6 批：等价转发 {@code UserStampPngMapper.clearDefaultByUserId}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Select/@Update} 也无 XML 映射。
      *
@@ -70,7 +68,7 @@ public interface UserStampPngRepository {
     /**
      * 将指定印章设为默认。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampPngMapper.setDefaultById}。
+     * 2 第 6 批：等价转发 {@code UserStampPngMapper.setDefaultById}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Update} 也无 XML 映射。
      *
@@ -82,7 +80,7 @@ public interface UserStampPngRepository {
     /**
      * 新增印章并返回带回填主键的实例。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 UserStampService 里的
+     * 2 第 6 批：等价替换原 UserStampService 里的
      * {@code userStampPngMapper.insert(stamp); ... stamp.getId()}——
      * MyBatis-Plus ASSIGN_ID 把生成的主键回填到 PO 上，故返回实体供调用方直接取用。
      *
@@ -94,7 +92,7 @@ public interface UserStampPngRepository {
     /**
      * 按主键更新印章（MyBatis-Plus updateById 语义：仅更新非 null 字段）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 UserStampService.updateStamp 里的 {@code userStampPngMapper.updateById(stamp)}。
+     * 2 第 6 批：等价替换原 UserStampService.updateStamp 里的 {@code userStampPngMapper.updateById(stamp)}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：Mapper 上另有一个三参重载
      * {@code updateById(id, stampName, isDefault)} 与本方法名相同但无 SQL 定义；
@@ -109,7 +107,7 @@ public interface UserStampPngRepository {
     /**
      * 按主键 + 用户ID删除印章。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code UserStampPngMapper.deleteByIdAndUserId}。
+     * 2 第 6 批：等价转发 {@code UserStampPngMapper.deleteByIdAndUserId}。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该方法既无 {@code @Delete} 也无 XML 映射。
      *

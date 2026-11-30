@@ -109,7 +109,7 @@ public class WorkflowOperationCompatController {
     /**
      * 解析操作人。
      *
-     * <p>20261017-chenweihua-安全加固（N-05）：操作人<b>只</b>认登录态，请求体里的
+     * <p>：操作人<b>只</b>认登录态，请求体里的
      * userId / me / operatorId 一律忽略。原实现优先采信客户端传值，
      * 对 back 接口传 {@code operatorId=<他人ID>} 即可冒充他人退回任务。
      */

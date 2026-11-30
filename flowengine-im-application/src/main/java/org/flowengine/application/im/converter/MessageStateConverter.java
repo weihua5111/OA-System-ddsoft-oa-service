@@ -11,8 +11,6 @@ import java.util.stream.Collectors;
  * <p>
  * 负责在PO和DTO之间进行转换，解决DDD分层架构依赖问题
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 public class MessageStateConverter {
 

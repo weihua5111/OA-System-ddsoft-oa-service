@@ -33,8 +33,6 @@ import java.util.List;
  *   <li>{@link #maxUpdateTimeByModelId} 用 {@code MAX(update_time)}，配合 {@code idx_step_setting_model_id}</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Mapper
 public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
@@ -99,7 +97,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
     List<String> listActiveStepIds(@Param("modelId") String modelId);
 
     /**
-     * 20261016-chenweihua：按版本列 stepId。
+     * 按版本列 stepId。
      *
      * <p>{@link #listActiveStepIds} 用 {@code MAX(proc_version)} 聚合，返回的是全版本并集。
      * 编辑器打开某个具体版本时必须走本方法，否则会把别的版本才有的步骤算作"本版本已配置"，
@@ -131,7 +129,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
     LocalDateTime maxUpdateTimeByModelId(@Param("modelId") String modelId);
 
     /**
-     * 【20260806-Bug-#2 修复】按 (modelId, procVersion) 取该版本最近更新时间。
+     * 【 修复】按 (modelId, procVersion) 取该版本最近更新时间。
      * <p>原 {@link #maxUpdateTimeByModelId} 跨版本聚合，v1 编辑会让 v8 的 latest 时间戳变化 →
      * SSE 推送错乱（订阅者以为是 v8 变了）。现在按版本精确隔离。
      * <p>命中索引 {@code idx_step_setting_model_ver (model_id, proc_version)}。
@@ -150,7 +148,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
     Integer maxProcVersionByModelId(@Param("modelId") String modelId);
 
     /**
-     * 20261105-chenweihua：解析承载指定版本的模型行 ID。
+     * 解析承载指定版本的模型行 ID。
      *
      * <p>步骤配置唯一键是 (model_id, proc_version, step_id)，而 fe_wf_model 每个已部署版本
      * 是独立一行、各有雪花 ID。编辑器 URL 只带最新版本的 definitionId，版本下拉切换时只改
@@ -166,7 +164,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
                               @Param("procVersion") Integer procVersion);
 
     /**
-     * 20261105-chenweihua：模型行已被合并/删除的历史版本，只能从步骤配置表反查真实归属。
+     * 模型行已被合并/删除的历史版本，只能从步骤配置表反查真实归属。
      *
      * <p>V1/V2 在 fe_wf_model 里没有对应行，但配置挂在同 modelKey 的 V8 模型行下；
      * 优先返回与传入 ID 一致的那一行，避免把已有配置搬去别的模型 ID。
@@ -235,7 +233,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
     int insertDraft(@Param("po") StepSettingPO po);
 
     /**
-     * 【20260806-P1-fix #W2】批量 upsert：一次 SQL 把 N 条 step_setting 写入。
+     * 【 #W2】批量 upsert：一次 SQL 把 N 条 step_setting 写入。
      * <p>使用 PG 原生 ON CONFLICT (...) DO UPDATE 一次性合并"插入+冲突转更新"语义，
      * 比 for-loop 逐条执行快 1-2 个数量级（100 步保存约 50ms vs 500ms）。
      * <p>语义：与 insertDraft 一致，但 conflicts 时也更新（覆盖），保证前端最后保存的版本是最终值。

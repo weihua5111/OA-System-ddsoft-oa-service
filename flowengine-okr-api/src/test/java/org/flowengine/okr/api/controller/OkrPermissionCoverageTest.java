@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 /**
  * M11 越权测试：OKR 全部 Controller 的权限点覆盖检查。
  *
- * <p>20261010-chenweihua：<b>这个测试的形态是「穷举 + 断言」而不是「抽查」</b>，
+ * <p>：<b>这个测试的形态是「穷举 + 断言」而不是「抽查」</b>，
  * 因为越权的失败方式是「漏了一个端点」，而抽查永远发现不了漏掉的那个。
  *
  * <p><b>为什么用反射扫注解，而不是起 MockMvc 打请求</b>：
@@ -43,7 +43,7 @@ class OkrPermissionCoverageTest {
     /**
      * 全部 OKR Controller。
      *
-     * <p>20261010-chenweihua：<b>改为目录扫描而不是手写清单</b>。
+     * <p>：<b>改为目录扫描而不是手写清单</b>。
      * 原来手写 List.of(...) 时漏登记了 ChangeLogController 与 InterventionController，
      * 也就是说「防止新增控制器绕过本测试」的那道断言本身就在漏——典型的假绿。
      * 扫描源码目录后，新增 Controller 会被自动纳入，无需人工登记。

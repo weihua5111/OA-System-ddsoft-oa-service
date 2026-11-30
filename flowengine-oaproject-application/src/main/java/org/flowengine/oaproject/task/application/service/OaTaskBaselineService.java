@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 多版本基线服务（B-P2-05）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskBaselineService {
 

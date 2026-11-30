@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 单位换算（契约 UnitConversion）：目标单位 = 源值 × factor。
  */
 @Data

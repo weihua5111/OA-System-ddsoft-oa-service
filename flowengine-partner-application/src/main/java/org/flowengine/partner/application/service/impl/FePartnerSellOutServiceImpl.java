@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 动销汇总应用服务实现（契约 03 卷通用资源 sellOut / 附录 A.46，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；桥接简化形状，与专项终端动销订单
+ * 只注入 Repository 端口；桥接简化形状，与专项终端动销订单
  * （channel/sellout）是两个资源。必填口径按 DDL NN 列（dealer/period/sku），
  * 数量/金额缺省 0；修改部分更新 + version 乐观锁。
  *

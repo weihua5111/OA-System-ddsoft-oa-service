@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 回收批次记录器（20261127-chenweihua）：软删前后写 pm_recycle，使风险/问题/变更/里程碑/文档
+ * 回收批次记录器（：软删前后写 pm_recycle，使风险/问题/变更/里程碑/文档
  * 与项目、任务一样可在回收站恢复。级联键必须是 PmRecycleRepository 白名单表名。
  */
 @Slf4j

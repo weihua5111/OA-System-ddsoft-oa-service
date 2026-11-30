@@ -28,8 +28,6 @@ import java.util.List;
  *       config_json（ECharts完整配置过大）、remark（备注无统计价值）</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface BiReportMapper extends BaseMapper<BiReport> {

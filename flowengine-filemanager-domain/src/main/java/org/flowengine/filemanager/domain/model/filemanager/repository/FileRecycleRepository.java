@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * 文件回收站仓储接口
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：文件回收站的持久化操作，不包含业务逻辑
@@ -91,7 +91,7 @@ public interface FileRecycleRepository {
     int deleteExpired();
 
     /**
-     * 20261115-chenweihua：P0-01 查询已到期的回收站记录（分批）
+     * 01 查询已到期的回收站记录（分批）
      * @param limit 单批上限
      * @return 到期记录列表
      */

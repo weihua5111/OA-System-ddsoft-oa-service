@@ -6,7 +6,6 @@ import lombok.Data;
 /**
  * 登录验证信息
  *
- * @author Michelle.Chung
  */
 @Data
 public class LoginVo {
@@ -53,7 +52,7 @@ public class LoginVo {
 
     /**
      * 租户ID
-     * 20260908-陈伟华-添加租户ID字段，前端需要租户ID进行业务操作
+     * 添加租户ID字段，前端需要租户ID进行业务操作
      */
     @JsonProperty("tenant_id")
     private String tenantId;

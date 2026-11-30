@@ -10,7 +10,6 @@ import java.util.UUID;
 /**
  * 服务器实例 ID 工具类（用于集群场景下区分不同节点）
  *
- * @author zendwang
  */
 @Slf4j
 public class ServerIdUtils {

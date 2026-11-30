@@ -17,7 +17,6 @@ import java.util.*;
  *
  * <p>提供后台管理首页、系统信息、用户信息、菜单信息、通知信息、统计数据等接口。
  *
- * @author 陈伟华 Team
  */
 @Slf4j
 @RequiredArgsConstructor

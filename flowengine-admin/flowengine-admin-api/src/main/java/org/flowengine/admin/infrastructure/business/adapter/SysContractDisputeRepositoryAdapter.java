@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 合同纠纷域仓储适配器
  *
- * <p>20261106-chenweihua 实现约定与 {@link SysContractSubRepositoryAdapter} 完全一致：读走
+ * <p> 实现约定与 {@link SysContractSubRepositoryAdapter} 完全一致：读走
  * lambdaQuery 按合同/纠纷ID取全量；全列覆盖更新用显式 set（子表的 filePath、description、
  * nextStep 这类可选项用户真的会清空再保存，updateById 会静默忽略 null）；删纠纷在适配器内
  * 级联清理证据与进度两张子表，一条 UPDATE 一笔带走。</p>

@@ -10,7 +10,6 @@ import java.io.Serializable;
 /**
  * 商品创建DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class ProductCreateDTO implements Serializable {

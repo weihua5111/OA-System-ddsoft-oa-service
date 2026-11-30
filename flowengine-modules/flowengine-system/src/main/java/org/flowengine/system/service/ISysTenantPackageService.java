@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 租户套餐Service接口
  *
- * @author Michelle.Chung
  */
 public interface ISysTenantPackageService {
 

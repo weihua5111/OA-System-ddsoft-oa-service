@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 专家/评委工作台只读服务实现（契约 06 卷 §6.6）。20261117-chenweihua：只注入 Repository 端口 + 待办支撑；
+ * 专家/评委工作台只读服务实现（契约 06 卷 §6.6）。：只注入 Repository 端口 + 待办支撑；
  * 按委员会成员身份服务端过滤；overview/bid-options 非本人委员会 → 空（不泄露他人评审）；
  * 打分匿名编号「投标人 {bidId尾3位}」；权重文案 = 价格/技术/商务/交期 百分比。
  */

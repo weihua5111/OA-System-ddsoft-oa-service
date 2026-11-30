@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 单个流程实例的「彻底删除」（物理清理）。
  *
- * <p><b>20261127-chenweihua：为什么单独建这个服务</b>
+ * <p><b>：为什么单独建这个服务</b>
  * 监控页的「彻底删除」原先走 {@code ProcessInstanceLifecycleService#deleteProcessInst}，
  * 那里只做两件事：删 Flowable 实例 + 把 {@code fe_wf_inst_info.delete_status} 置 1。
  * 业务表行还在、列表查询也没过滤 delete_status，于是用户看到「删了等于没删」。
@@ -38,7 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>删除后：待办/已办/我的申请/抄送/监控/工作台都查不到该实例；
  * 从消息通知等外部链接进入详情页时，实例已不存在，前端展示「流程已删除」。
  *
- * <p><b>20261128-chenweihua：清理清单只保留库里真实存在的表</b>
+ * <p><b>：清理清单只保留库里真实存在的表</b>
  * 原清单里的 {@code fe_workflow_related_data} 与 {@code fe_workflow_stamp_usage} 两张表
  * <b>从来没有被建过</b>（所有建表脚本里都搜不到，库里也不存在）：它们是「关联数据」「盖章位置」
  * 两套历史命名留下的空壳 Mapper，真实数据分别落在 {@code fe_wf_inst_related_data} 与
@@ -47,8 +47,6 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code BadSqlGrammarException} → {@code DataAccessException} → 全局处理返回 500「数据访问异常，请稍后重试」；
  * 又因为整个方法在一个事务里，前面已经删掉的行全部回滚 —— 用户看到的是「既没删掉、还报错」。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -117,7 +115,7 @@ public class ProcessInstancePurgeService {
         instHoldUpMapper.deleteByInstId(instId);                // fe_wf_inst_hold_up 挂起
         instBackMapper.deleteByInstId(instId);                  // fe_wf_inst_back 退回
         wfUrgeRecordMapper.deleteByInstId(instId);              // fe_wf_urge_record 催办
-        // 20261128-chenweihua：这里不再清「印章使用」。
+        // 这里不再清「印章使用」。
         // 库里真实存在的是 fe_wf_stamp_usage（fe_workflow_stamp_usage 从未建表），它按
         // 「业务类型 + 业务ID」记录印章被哪个单据引用，没有 inst_id，与实例不是一对一，
         // 按实例删会误伤别的业务；实例级盖章数据已由上面的 fe_wf_instinfo_ueditor_stamp 覆盖。

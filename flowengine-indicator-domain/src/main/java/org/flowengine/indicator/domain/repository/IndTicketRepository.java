@@ -8,7 +8,6 @@ import org.flowengine.indicator.domain.model.IndTicket;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 工单与督办仓储端口。
  */
 public interface IndTicketRepository {

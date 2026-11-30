@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * 单条占用与批量占用的容量口径必须一致：都要扣掉锁定中的名额。
  *
- * <p>20261009-audit：{@code FeRsvSlotMapper#reserve} 的谓词是
+ * <p>：{@code FeRsvSlotMapper#reserve} 的谓词是
  * {@code booked_count + n <= capacity}，而 {@code #reserveAll} 是
  * {@code capacity - booked_count - locked_count >= n}。两条路径口径不同，
  * 后果是「有时段存在锁定名额时，走单条路径会把锁定中的名额吃掉且不报错」——
@@ -58,7 +58,7 @@ class SlotReserveLockedCountTest {
     /**
      * 批量占用的<b>正确</b>口径（SET 目标列不能带关系名限定）。
      *
-     * <p>20261009-audit：生产 {@code reserveAll} 把 {@code s.version}、{@code s.update_time}
+     * <p>：生产 {@code reserveAll} 把 {@code s.version}、{@code s.update_time}
      * 也写成了限定名，PG 直接报「SET target columns cannot be qualified with the relation name」——
      * 这条语句从未在真库上跑通过，多时段预约一旦走到批量路径就是 SQL 报错。
      * 本测试用修正后的语句作为「正确口径」基准，比对单条路径是否与之一致。

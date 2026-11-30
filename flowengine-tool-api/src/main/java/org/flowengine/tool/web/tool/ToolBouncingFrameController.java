@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 20260329-陈伟华-弹窗 Controller
+ * 弹窗 Controller
  * 迁移自 jeespring-framework/bouncingFrame/BFrameController.java
  */
 @Slf4j

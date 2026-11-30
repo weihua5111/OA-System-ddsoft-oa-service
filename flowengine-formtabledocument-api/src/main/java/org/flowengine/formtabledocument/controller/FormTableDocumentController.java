@@ -16,8 +16,6 @@ import java.util.Map;
 /**
  * 表格文档控制器
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

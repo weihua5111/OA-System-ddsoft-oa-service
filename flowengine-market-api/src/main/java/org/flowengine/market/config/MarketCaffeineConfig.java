@@ -16,8 +16,6 @@ import java.util.concurrent.TimeUnit;
  * - 适用：热点数据、不经常变更的配置
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Configuration
 public class MarketCaffeineConfig {

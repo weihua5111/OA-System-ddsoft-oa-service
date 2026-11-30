@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 热门搜索聚合根
  *
- * @author 陈伟华
  */
 @Getter
 public class SearchTrending extends AggregateRoot<SearchTrending> {

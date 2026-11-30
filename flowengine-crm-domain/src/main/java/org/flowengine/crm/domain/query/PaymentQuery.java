@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 回款单查询条件。
- * 20261026-chenweihua：放 domain 层是因为基础设施层的仓储实现与应用层都要用它。
+ * 放 domain 层是因为基础设施层的仓储实现与应用层都要用它。
  */
 @Data
 @Accessors(chain = true)
@@ -35,7 +35,7 @@ public class PaymentQuery {
 
     /**
      * 多个订单 id（批量汇总用）。
-     * 20261030-chenweihua（BP-09）：订单列表要显示「已回款金额」，
+     * 09）：订单列表要显示「已回款金额」，
      * 一次把本页所有订单 id 传进来查一次，而不是每行查一次。
      */
     private List<Long> orderIds;
@@ -70,7 +70,7 @@ public class PaymentQuery {
     /**
      * 逾期状态：normal 正常 / overdue 逾期。
      *
-     * <p>20261030-chenweihua（BP-11）：逾期是订单级属性（该订单的回款计划里有逾期期次），
+     * <p>：逾期是订单级属性（该订单的回款计划里有逾期期次），
      * 回款单表里没有这一列，故由应用层先查出逾期订单集合，再落到
      * {@link #overdueOrderIds} / {@link #excludeOverdueOrderIds} 上做两步查询。
      */

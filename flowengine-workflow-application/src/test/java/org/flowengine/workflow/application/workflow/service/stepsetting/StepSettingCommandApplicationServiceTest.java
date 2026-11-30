@@ -61,8 +61,6 @@ import static org.mockito.Mockito.when;
  * <p>不启动 Spring：仓储、model 端口、独立事务 helper 均为 mock；事件发布器不注入（保持 null），
  * 因此 save 不会触发 SSE 推送分支，测试聚焦"数据一致性"本身。
  *
- * @author chenweihua
- * @since 2026-10-05
  */
 @DisplayName("步骤配置写入服务（写路径）")
 @Tag("dev")

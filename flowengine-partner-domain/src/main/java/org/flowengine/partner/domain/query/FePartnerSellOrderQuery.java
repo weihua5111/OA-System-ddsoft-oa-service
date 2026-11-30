@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 销售订单列表查询条件（契约 03 卷通用资源 sellOrder / 附录 A.39，owner 档）。
- * 20261116-chenweihua：scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId。
+ * scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId。
  * 注意与专项渠道订单（authorization/order）是两个资源。
  */
 @Data

@@ -18,7 +18,6 @@ import java.util.List;
  *
  * [HIGH] Issue#3 Fix: 所有查询方法均支持 limit 参数，防止返回过多数据导致内存溢出。
  *
- * @author 2026-07-22 参照旧后端 srjeeping FormDataMoreFormDao 实现
  */
 @Mapper
 public interface MoreFormMapper extends BaseMapper<MoreFormPO> {

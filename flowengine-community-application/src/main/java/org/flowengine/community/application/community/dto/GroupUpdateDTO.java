@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 小组更新 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class GroupUpdateDTO {

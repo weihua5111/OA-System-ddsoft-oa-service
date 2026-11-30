@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 应用 Mapper
  *
- * @author 陈伟华
  */
 public interface AppMapper extends BaseMapper<AppPO> {
 

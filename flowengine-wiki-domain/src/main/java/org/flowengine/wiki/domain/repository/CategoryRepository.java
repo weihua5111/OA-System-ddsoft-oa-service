@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 目录仓储端口。
- * 20261127-chenweihua：一个空间一次取全量目录，树在应用层内存组装
+ * 一个空间一次取全量目录，树在应用层内存组装
  * （百级节点，避免递归 SQL 与多次往返）。
  */
 public interface CategoryRepository {

@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 提醒列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：userName 模糊，其余精确。
+ * userName 模糊，其余精确。
  */
 @Data
 @Accessors(chain = true)

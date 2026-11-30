@@ -5,8 +5,6 @@ import java.io.Serializable;
 /**
  * Result Code - 统一结果码接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface ResultCode {
 

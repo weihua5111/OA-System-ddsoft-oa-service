@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-表单设计分类 PO（持久化对象）
+ * 表单设计分类 PO（持久化对象）
  * 迁移自 jeespring-formdesign/FormDesignGroup.java
  */
 @TableName(value = "form_design_group", autoResultMap = true)

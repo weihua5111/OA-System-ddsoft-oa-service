@@ -26,8 +26,7 @@ import java.util.Properties;
  * <p>
  * 配置开关：flowengine.filemanager.performance-analysis.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260910-新增：MyBatis性能监控拦截器
+ * ：MyBatis性能监控拦截器
  */
 @Slf4j
 @Component

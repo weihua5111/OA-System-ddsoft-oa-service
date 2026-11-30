@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_lead 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：converted_opp_id 转化回写；日期列 date。
+ * converted_opp_id 转化回写；日期列 date。
  */
 @Data
 @Accessors(chain = true)

@@ -7,7 +7,6 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 用户配置 Mapper
  *
- * @author flowengine
  */
 @Mapper
 public interface SystemUserConfigMapper extends BaseMapper<SystemUserConfig> {

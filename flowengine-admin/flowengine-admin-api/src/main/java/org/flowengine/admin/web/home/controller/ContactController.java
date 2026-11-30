@@ -15,8 +15,6 @@ import java.util.List;
 /**
  * 通讯录REST API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

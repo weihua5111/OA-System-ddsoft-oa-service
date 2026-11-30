@@ -106,7 +106,7 @@ public interface InstStepMapper extends BaseMapper<InstStepPO> {
     long countDoneByDealUser(@Param("dealUser") String dealUser);
 
     /**
-     * 20260522-对齐jiusys：批量查询当前步骤的办理人
+     * 批量查询当前步骤的办理人
      * jiusysSQL：SELECT inst_id, curhandler FROM oa_inst_step WHERE inst_id IN (...) AND is_current=1
      * 
      * 对齐说明：
@@ -127,7 +127,7 @@ public interface InstStepMapper extends BaseMapper<InstStepPO> {
                        @Param("dealUser") String dealUser);
 
     /**
-     * 20261127-chenweihua（委托功能）：更新「当前办理人」。
+     * 更新「当前办理人」。
      *
      * <p>流程列表/详情的「当前办理人」列取的是 {@code fe_wf_inst_step.deal_user}
      * （见 selectCurrentStepsByInstIds 的 curhandler），委托只改 fe_wf_step_sign_user
@@ -142,7 +142,7 @@ public interface InstStepMapper extends BaseMapper<InstStepPO> {
                                 @Param("dealUser") String dealUser);
 
     /**
-     * 20260731-新增：批量同步 Flowable 历史任务到 inst_step（按实例）
+     * 批量同步 Flowable 历史任务到 inst_step（按实例）
      * 用于 detail 加载时回填"走过哪些步骤"——fe_wf_inst_step 表历史可能漏写。
      */
     @Select("SELECT step_instance_id, step_id, step_name, sort_no, receive_time, deal_time, deal_user " +
@@ -150,7 +150,7 @@ public interface InstStepMapper extends BaseMapper<InstStepPO> {
     List<InstStepPO> selectByInstIdActive(@Param("instId") String instId);
 
     /**
-     * 20261026-chenweihua-新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
+     * 新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
      *
      * <p>为什么不用 fe_wf_inst_info.update_time：实例表没有 end_time 列，update_time 只在
      * updateStatus（改 status）时才会被刷成 CURRENT_TIMESTAMP，退回/挂起等路径并不等于办结时刻，
@@ -172,7 +172,7 @@ public interface InstStepMapper extends BaseMapper<InstStepPO> {
     List<InstStepEndTimePO> selectLatestDealTimesByInstIds(@Param("instIds") List<String> instIds);
 
     /**
-     * 20260731-新增：插入步骤流转记录（如 initNextStepSignUser 内部已用，不重复）
+     * 插入步骤流转记录（如 initNextStepSignUser 内部已用，不重复）
      */
     @Insert("INSERT INTO fe_wf_inst_step(step_instance_id, inst_id, proc_id, step_id, step_name, sort_no, " +
             "receive_time, deal_time, deal_user, del_flag) VALUES(#{stepInstanceId}, #{instId}, #{procId}, " +

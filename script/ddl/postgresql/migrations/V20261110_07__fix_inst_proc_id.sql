@@ -1,4 +1,4 @@
--- 20261110-chenweihua：修复历史流程实例 proc_id 被写成模型主键的问题
+-- 修复历史流程实例 proc_id 被写成模型主键的问题
 -- 【问题】发起页（/workflow/start）只把模型主键 fe_wf_model.id 当作 procId 传给后端，
 --   后端未做规范化就直接落库，导致 fe_wf_inst_info.proc_id / fe_wf_inst_step.proc_id
 --   存成了纯数字（如 2084543768862633985）。这两个字段约定存 Flowable 定义 ID

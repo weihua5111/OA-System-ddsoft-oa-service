@@ -17,8 +17,6 @@ import java.util.concurrent.TimeUnit;
  * - 锁等待时间 3s，锁持有时间 30s
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

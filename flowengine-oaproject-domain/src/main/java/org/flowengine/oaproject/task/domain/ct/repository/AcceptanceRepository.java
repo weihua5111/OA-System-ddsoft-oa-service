@@ -5,7 +5,7 @@ import org.flowengine.oaproject.task.domain.ct.model.Acceptance;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：验收仓储接口（ct 重构 T0-04 守卫依赖；完整验收流程 M1）
+ * 验收仓储接口（ct 重构 T0-04 守卫依赖；完整验收流程 M1）
  */
 public interface AcceptanceRepository {
 

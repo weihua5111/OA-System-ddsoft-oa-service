@@ -16,7 +16,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvQueueTicketPO;
 
 /**
  * 排队叫号票仓储实现。
- * 20261007-chenweihua：{@link #updateStatus} 带状态谓词，
+ * {@link #updateStatus} 带状态谓词，
  * 因为叫号是「多个窗口同时点同一张票」的高发场景：
  * 若直接 updateById，两个窗口都会显示「正在呼叫 A003」，
  * 现场就会出现两个人同时被叫号、都站起来的情况。

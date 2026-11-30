@@ -6,7 +6,6 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 角色扩展持久化对象
- * @author ChenWeihua
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T6 perfTask 评分门正向对照（T3 复审 Minor）。
+ * T6 perfTask 评分门正向对照（T3 复审 Minor）。
  * 既有 HrPerfTaskApplicationServiceImplTest 只钉死 calibrated/confirmed 终态冻结（负向），
  * 本类补正向放行防守卫误扩大突变：pending 同状态 remark 仍可改（非终态同状态分支放行）、
  * pending→selfDone 自评门放行（评分 0~100 + 明细按真源快照合并）。

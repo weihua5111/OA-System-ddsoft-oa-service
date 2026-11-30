@@ -35,20 +35,20 @@ import java.util.Set;
 /**
  * 客户关怀应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>过期是查询期算出来的，不落库</b>：库里存的是未处理，
  * 「生日落在本月且今天已过生日」由仓储层翻译成过滤条件、由本层翻译成出参状态，
  * 两边用同一个判定口径（领域层的 CrmCareExpiry），否则会出现「筛出来的和显示的对不上」。
  *
- * <p><b>列表按登录人收敛</b>（20261106-chenweihua 补）：本表原先没有归属列，
+ * <p><b>列表按登录人收敛</b>（ 补）：本表原先没有归属列，
  * 提醒「归谁」无列可筛，只能全量放出去；现在归属从关联客户冗余成 owner_id / dept_id 两列，
  * 口径与客户域同一份实现（见 CrmDataScopeResolver），建单与改单时同步刷新。
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmCustomerCareApplicationService")
@@ -59,7 +59,7 @@ public class CustomerCareApplicationService {
 
     /**
      * 联系人仓储（BP-07）。
-     * 20261102-chenweihua：处理关怀时要落「接收号码或邮件地址」，
+     * 处理关怀时要落「接收号码或邮件地址」，
      * 地址从联系人资料里取（短信取手机号 / 邮件取邮箱），
      * 只注入 Repository 端口（规范 R4）。
      */
@@ -67,7 +67,7 @@ public class CustomerCareApplicationService {
 
     /**
      * 客户仓储。
-     * 20261106-chenweihua（审计 C-2）：关怀的归属要从关联客户继承（客户归谁，提醒就归谁），
+     * C-2）：关怀的归属要从关联客户继承（客户归谁，提醒就归谁），
      * 建单/改单时把 owner_id、dept_id 冗余进本表，查询期不再回表。
      */
     private final FeCrmCustomerRepository customerRepository;
@@ -80,7 +80,7 @@ public class CustomerCareApplicationService {
 
     /**
      * 允许的状态流转。
-     * 20261026-chenweihua：未处理 → 已处理/已忽略；已处理可以撤销回未处理（送错了要能改回来）；
+     * 未处理 → 已处理/已忽略；已处理可以撤销回未处理（送错了要能改回来）；
      * 已忽略与已过期都是终态 —— 已忽略说明这次提醒明确不送，再送一次是骚扰客户；
      * 已过期说明生日已经过了，再补处理没有意义。
      */
@@ -120,7 +120,7 @@ public class CustomerCareApplicationService {
 
     /**
      * 新建客户关怀。
-     * 20261026-chenweihua：状态一律从「未处理」起步，处理信息留空 ——
+     * 状态一律从「未处理」起步，处理信息留空 ——
      * 前端传了「已处理」也一律忽略，处理只能经处理动作发生，否则处理过没处理过在账上分不出来。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -151,7 +151,7 @@ public class CustomerCareApplicationService {
 
     /**
      * 修改客户关怀。
-     * 20261026-chenweihua：状态与处理三列不采信前端传值 ——
+     * 状态与处理三列不采信前端传值 ——
      * 状态只能经处理动作流转，处理信息也只能由那个动作写入。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -201,7 +201,7 @@ public class CustomerCareApplicationService {
 
     /**
      * 处理客户关怀。
-     * 20261026-chenweihua：处理动作一次性把「谁在什么时候处理了、祝福语是什么、走哪个渠道」写全 ——
+     * 处理动作一次性把「谁在什么时候处理了、祝福语是什么、走哪个渠道」写全 ——
      * 只改状态不写处理人，事后就分不出这条提醒到底是谁送的；
      * 撤销处理要把处理痕迹一起清掉，否则状态写着未处理、处理人却还挂着，界面上自相矛盾。
      *
@@ -251,7 +251,7 @@ public class CustomerCareApplicationService {
     /**
      * 落「接收号码或邮件地址」与「发送状态」两列（BP-07）。
      *
-     * <p>20261102-chenweihua：这两列是原型《祝福记录》表头里的两列，
+     * <p>：这两列是原型《祝福记录》表头里的两列，
      * 此前表上没有对应列，前端永远显示「—」。
      *
      * <p><b>只有「已处理」才写</b>：已忽略说明这次提醒明确不送，
@@ -280,7 +280,7 @@ public class CustomerCareApplicationService {
     /**
      * 接收地址取值：前端传了就用前端的，没传就按渠道从联系人资料里取。
      *
-     * <p>20261102-chenweihua：短信取手机号（没有手机号再取座机），
+     * <p>：短信取手机号（没有手机号再取座机），
      * 邮件取邮箱；电话 / 微信 / 上门拜访这些渠道没有「地址」可言，留空。
      * 一次只查一个联系人，不是 N+1。
      */
@@ -325,7 +325,7 @@ public class CustomerCareApplicationService {
         if (care == null) {
             throw new ServiceException("客户关怀不存在或已删除");
         }
-        // 20261106-chenweihua（审计 C-2）：列表收敛之后，按 id 的单条操作必须同样收口，
+        // C-2）：列表收敛之后，按 id 的单条操作必须同样收口，
         // 否则缝只是从「看得见改得动」挪到「看不见但照样改得动」。
         CrmScopeGuard.assertScope(care, "客户关怀",
                 FeCrmCustomerCare::getId, FeCrmCustomerCare::getOwnerId, FeCrmCustomerCare::getDeptId,
@@ -336,7 +336,7 @@ public class CustomerCareApplicationService {
     /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261106-chenweihua：本轮之前这里没有收敛，因为表里根本没有归属列；
+     * <p>：本轮之前这里没有收敛，因为表里根本没有归属列；
      * 列补上之后接入口径解析器，口径与客户/订单等域保持同一份实现。
      */
     private CustomerCareQuery applyOwnerScope(CustomerCareQuery query) {
@@ -357,7 +357,7 @@ public class CustomerCareApplicationService {
     /**
      * 归属从关联客户继承。
      *
-     * <p>20261106-chenweihua：客户被转移或释放到公海时这里会跟着刷新 ——
+     * <p>：客户被转移或释放到公海时这里会跟着刷新 ——
      * 关怀提醒「归谁」本来就是「客户归谁」，两边长期不一致就会出现
      * 「客户早不在我名下了，生日提醒还挂在我的待办里」。
      * 公海客户没有归属人，两列一起清空，非超管自然看不到，这是预期行为。
@@ -370,7 +370,7 @@ public class CustomerCareApplicationService {
 
     /**
      * 出参状态补上「已过期」。
-     * 20261026-chenweihua：库里没有过期这一列值（过期是查询期算出来的），
+     * 库里没有过期这一列值（过期是查询期算出来的），
      * 所以出参要在这里补上，否则前端拿到的是未处理，
      * 而这条记录其实已经过了生日 —— 列表页的状态标签会骗人。
      */

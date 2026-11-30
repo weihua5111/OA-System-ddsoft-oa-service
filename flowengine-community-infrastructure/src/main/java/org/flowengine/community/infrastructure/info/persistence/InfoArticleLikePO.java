@@ -19,8 +19,6 @@ import java.time.LocalDateTime;
  * 线上表现为点赞链路与 GET /fe/info-c/article/detail/{id} 500。
  * 取消点赞因此走物理删除，唯一索引不再需要部分索引条件。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

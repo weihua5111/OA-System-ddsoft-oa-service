@@ -35,8 +35,6 @@ import org.flowable.common.engine.api.io.InputStreamProvider;
  * 2026-09-04 DDD 整改：应用层改为通过 Repository 接口操作领域模型，
  * 不再直接依赖 ModelMapper/CategoryMapper 和 ModelPO/CategoryPO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

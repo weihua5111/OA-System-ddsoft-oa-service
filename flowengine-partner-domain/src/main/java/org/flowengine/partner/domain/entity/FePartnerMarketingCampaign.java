@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 联合营销活动（契约 04 卷通用资源 marketingCampaign / 附录 A.55，真源 demo/incentive.ts Campaign）。
- * 20261116-chenweihua：owner 档独立归属；owner 为业务负责人姓名字段（与归属 ownerId 并存）。
+ * owner 档独立归属；owner 为业务负责人姓名字段（与归属 ownerId 并存）。
  */
 @Data
 @Accessors(chain = true)

@@ -7,10 +7,8 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260402-应用分类权限持久化对象
  * 对应表: fe_app_classify_permission
  *
- * @author 陈伟华
  */
 @Data
 @TableName("fe_app_classify_permission")

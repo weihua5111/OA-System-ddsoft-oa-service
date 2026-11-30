@@ -4,8 +4,7 @@ package org.flowengine.domain.cqrs.idempotent;
  * 幂等性服务接口
  * 用于保证分布式环境下的幂等操作
  *
- * @author 陈伟华
- * @note 20260410-新增：幂等性服务接口
+ * ：幂等性服务接口
  */
 public interface IdempotentService {
 

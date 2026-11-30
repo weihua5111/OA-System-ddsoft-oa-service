@@ -20,7 +20,6 @@ import java.util.List;
 /**
  * 新标签页页面设置配置管理
  *
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "页面设置配置管理", description = "页面设置：创建、更新、删除、查询")
@@ -106,7 +105,7 @@ public class NewtabPageSettingsController {
     /**
      * 保存或更新当前用户的个人页面设置。
      *
-     * 20261020-chenweihua-补齐本端点：此前页面设置只有「管理员维护的全局配置」一条路
+     * 补齐本端点：此前页面设置只有「管理员维护的全局配置」一条路
      * （create/update 带 isAdminOperator 门禁），get-matched 取的是 is_default 最大的一行。
      * 普通用户在桌面端改页面设置只能改本机 localStorage，换台电脑就恢复成默认。
      * 这里开一条按用户键控（config_key='user:'+userId）的个人覆盖通道。
@@ -122,7 +121,7 @@ public class NewtabPageSettingsController {
     /**
      * 获取当前用户的个人页面设置；没有保存过返回 null（客户端回退到全局默认）。
      *
-     * 20261020-chenweihua-与 save-or-update 完全同口径选行，保证读写命中同一行。
+     * 与 save-or-update 完全同口径选行，保证读写命中同一行。
      */
     @SaCheckLogin
     @GetMapping("/get-current")

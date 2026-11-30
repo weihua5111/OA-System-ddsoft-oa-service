@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 
 /**
- * 20261003-chenweihua：绑定关系仓储实现
+ * 绑定关系仓储实现
  * <p>
  * 与 AvueConfigRepositoryImpl 同一套约定：显式 del_flag 条件、显式逻辑删除，
  * 不依赖 MyBatis-Plus 的 @TableLogic 自动拦截。

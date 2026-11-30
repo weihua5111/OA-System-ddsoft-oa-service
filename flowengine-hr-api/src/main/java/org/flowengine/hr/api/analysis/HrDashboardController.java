@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 驾驶舱接口（B4-T1，服务端聚合）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（ANALYSIS_VIEW='hr:analysis:view'，
+ * 映射依据——码值真源前端 perms.ts（ANALYSIS_VIEW='hr:analysis:view'，
  * 仅 hrAdmin/deptManager）；deptManager 本部门子树/成本 SALARY_VIEW 掩码在服务层承接
  * （DashboardServiceImpl），Controller 只挂查看码。显式 bean 名；只读聚合无入参。
  */

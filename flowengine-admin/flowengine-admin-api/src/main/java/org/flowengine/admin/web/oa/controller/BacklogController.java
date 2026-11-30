@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.*;
  * 待办统计REST API
  * 提供首页面板的待办统计数据
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("feBacklogController")

@@ -12,8 +12,6 @@ import org.springframework.stereotype.Component;
  * <p>每晚自动扫描未终结任务，识别逾期/滞后/久未更新/阻塞风险并落库，
  * 供 {@code /oa/task/risk} 列表查询与一键督办。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class OaTaskRiskScanTask {

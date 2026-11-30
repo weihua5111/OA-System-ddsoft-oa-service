@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * IM消息审计日志实体
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Data
 @TableName("im_message_audit_log")

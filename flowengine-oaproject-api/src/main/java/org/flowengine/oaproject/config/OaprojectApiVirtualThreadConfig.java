@@ -18,8 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * - 适用于项目任务、里程碑、文档管理等I/O密集型任务
  * - 每个虚拟线程占用约1KB栈空间（vs传统线程约1MB）
  *
- * @author 陈伟华
- * @note 20260402-陈伟华-新增：JDK 25虚拟线程配置
+ * ：JDK 25虚拟线程配置
  */
 @Configuration
 public class OaprojectApiVirtualThreadConfig {

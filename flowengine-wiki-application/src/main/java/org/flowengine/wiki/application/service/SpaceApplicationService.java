@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 空间应用服务。
- * 20261127-chenweihua：只注入仓储端口，不出现 Mapper；校验用 if + ServiceException（规范 §5.5）；
+ * 只注入仓储端口，不出现 Mapper；校验用 if + ServiceException（规范 §5.5）；
  * 事务注解只放 public 写方法。空间删除前必须空（无目录、无文档），否则文档会失去归属。
  */
 @Service

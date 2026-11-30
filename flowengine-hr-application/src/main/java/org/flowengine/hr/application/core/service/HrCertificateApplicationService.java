@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 证照应用服务接口（资源 certificate）。
- * 20261117-chenweihua：expireDate 是到期提醒依据，长期有效为空。
+ * expireDate 是到期提醒依据，长期有效为空。
  */
 public interface HrCertificateApplicationService {
 

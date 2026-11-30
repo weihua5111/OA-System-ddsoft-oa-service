@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 市场公告VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "市场公告VO")

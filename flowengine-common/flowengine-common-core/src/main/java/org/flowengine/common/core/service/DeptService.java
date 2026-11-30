@@ -8,7 +8,6 @@ import java.util.Map;
 /**
  * 通用 部门服务
  *
- * @author 陈伟华
  */
 public interface DeptService {
 

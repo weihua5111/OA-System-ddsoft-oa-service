@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 业务类型PO
  *
- * @author 陈伟华
  */
 @Data
 @TableName("market_business_type")

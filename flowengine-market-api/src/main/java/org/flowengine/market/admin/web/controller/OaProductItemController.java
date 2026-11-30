@@ -25,8 +25,6 @@ import java.util.Map;
  * 产品项管理 Controller
  * 对应前端: /market/product/price/list
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "产品项管理", description = "产品项管理")

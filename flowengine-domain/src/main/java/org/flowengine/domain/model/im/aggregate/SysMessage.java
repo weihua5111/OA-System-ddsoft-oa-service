@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
  * 系统消息聚合根
  * 用于小助手/系统通知消息
  *
- * @author ChenWeihua
  */
 @Getter
 public class SysMessage {

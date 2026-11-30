@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 回答 VO（前后端契约，设计书 §5.3）。
- * 20261126-chenweihua：Task 7——id/questionId/authorId 一律 String（write-numbers-as-strings 口径）；
+ * Task 7——id/questionId/authorId 一律 String（write-numbers-as-strings 口径）；
  * isAccepted/isLiked 为 boolean 直出，createTime 格式化 yyyy-MM-dd HH:mm:ss；
  * attachments 由 JSON 数组字符串解析为列表，解析失败回空列表（可读性优先）。
  */
@@ -21,7 +21,7 @@ public class AnswerVO {
 
     /**
      * 所属问题标题（可空）。
-     * 20261126-chenweihua：Task 10 补——「我的回答」页（GET /answer/question/my?type=answer）
+     * Task 10 补——「我的回答」页（GET /answer/question/my?type=answer）
      * 需要展示问题标题，批量回查组装；详情页回答分页（pageByQuestion）不填本字段（标题已在详情头）。
      */
     private String questionTitle;

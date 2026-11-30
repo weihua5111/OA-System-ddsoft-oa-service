@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261116-chenweihua：ct_task 全文检索 trgm 索引补建（T0-01 收尾）
+-- ct_task 全文检索 trgm 索引补建（T0-01 收尾）
 -- 背景：dev 库 pg_trgm 为半安装态（gin_trgm_ops 操作符类存在但 pg_extension
 --       未注册，CREATE EXTENSION 报 set_limit already exists），_33 容错块跳过。
 --       操作符类可用即可直接建 GIN 索引，无需注册扩展。

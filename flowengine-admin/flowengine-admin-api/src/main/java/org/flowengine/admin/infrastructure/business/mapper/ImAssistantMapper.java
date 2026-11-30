@@ -7,7 +7,6 @@ import org.flowengine.admin.domain.model.business.entity.ImAssistant;
 /**
  * IM 小助手 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImAssistantMapper extends BaseMapper<ImAssistant> {

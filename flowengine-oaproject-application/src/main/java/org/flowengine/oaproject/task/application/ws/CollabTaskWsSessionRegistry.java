@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
  * <p>按任务ID维护在线会话集合，提供加入/离开与广播能力；内存态、单机部署足够，
  * 不做跨节点消息分发（后续如多实例可替换为 Redis 发布订阅，接口保持不变）。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class CollabTaskWsSessionRegistry {

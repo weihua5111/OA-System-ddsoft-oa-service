@@ -10,7 +10,6 @@ package org.flowengine.infrastructure.im.common;
  * <p>
  * 注意：都是编译期常量，可以直接用在 switch 的 case 标签上。
  *
- * @author chenweihua @date 2026-10-17
  */
 public final class ImPushTypeConstants {
 
@@ -51,7 +50,7 @@ public final class ImPushTypeConstants {
     public static final String ERROR = "error";
 
     /**
-     * 20261109-chenweihua：系统消息（站内信同步到 IM 的那一条）
+     * 系统消息（站内信同步到 IM 的那一条）
      * <p>
      * 之前 IM 推送只有聊天/状态类帧，没有「业务系统消息」这一类，
      * 站内信实时投到 IM 时无处安放，只能退化成一个聊天帧，前端会把它当会话消息渲染。

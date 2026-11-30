@@ -16,8 +16,6 @@ import java.util.List;
  * JSON 清理辅助工具
  * <p>功能：只对 JSON 字符串值做 XSS 清理，保留 JSON 结构（[]、{}、:、,）不变
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 public final class JsonHelper {

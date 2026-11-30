@@ -7,7 +7,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * 挣值计算（20261127-chenweihua）
+ * 挣值计算（
  * <p>
  * PV=Σ(预算权重×截至今日基线排期应完成比例)；EV=Σ(预算权重×progress/100)；AC 由调用方归集
  * （已通过工时×费率+费用记录，含红冲负数）。分母为 0 返回 null（前端显示「—」），不报错。

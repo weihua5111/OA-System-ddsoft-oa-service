@@ -13,7 +13,6 @@ import java.util.UUID;
  * 轮播图聚合根
  * 负责管理轮播图的完整生命周期
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

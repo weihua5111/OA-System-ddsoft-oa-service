@@ -19,10 +19,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-表单数据报表 Controller
+ * 表单数据报表 Controller
  * 迁移自 jeespring-formdesign/FormDesignController.java 中的报表相关方法
  *
- * 20260405-增加指标管理图表相关接口
+ *
  */
 @RestController
 @RequiredArgsConstructor
@@ -38,7 +38,7 @@ public class FormDataReportController {
     // ==================== 指标管理图表接口 ====================
 
     /**
-     * 20260405-获取指标列表 (支持分类筛选、预警状态)
+     *  (支持分类筛选、预警状态)
      */
     @GetMapping("/indicator/list")
     public R<Map<String, Object>> indicatorList(
@@ -73,7 +73,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260405-获取指标详情
+     *
      */
     @GetMapping("/indicator/{id}")
     public R<FormDesign> getIndicator(@PathVariable Integer id) {
@@ -87,7 +87,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260405-配置指标 (预警阈值等)
+     *  (预警阈值等)
      */
     // R2-F-02：指标配置属表单管理写操作，复用同模块已注册权限点 form:design:edit（服务层归属校验由 FX-1 批次补充）
     @SaCheckPermission("form:design:edit")
@@ -104,7 +104,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260405-获取预警列表
+     *
      */
     @GetMapping("/indicator/warnings")
     public R<List<FormDesignWarningDTO>> getWarningList(@RequestParam Integer formId) {
@@ -118,7 +118,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260405-关注/取消关注指标
+     *
      */
     @PostMapping("/indicator/follow/{id}")
     public R<Boolean> toggleFollow(@PathVariable Integer id) {
@@ -133,7 +133,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260405-获取指标汇总数据
+     *
      */
     @GetMapping("/indicator/overview")
     public R<IndicatorOverviewVO> getIndicatorOverview(
@@ -151,7 +151,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260405-获取指标数据报表 (图表数据)
+     *  (图表数据)
      */
     @GetMapping("/indicator/report")
     public R<IndicatorReportVO> getIndicatorReport(
@@ -179,7 +179,7 @@ public class FormDataReportController {
     // ==================== 数据报表 ====================
 
     /**
-     * 20260328-陈伟华-表单数据权限检查
+     * 表单数据权限检查
      */
     @GetMapping("/formDataAuthority")
     public R<Boolean> formDataAuthority(@RequestParam Integer formId) {
@@ -194,7 +194,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260328-陈伟华-导出明细按钮权限检查
+     * 导出明细按钮权限检查
      */
     @GetMapping("/formDataExportDetailsButton")
     public R<Boolean> formDataExportDetailsButton(@RequestParam Integer formId) {
@@ -209,7 +209,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260328-陈伟华-获取表单数据报表
+     * 获取表单数据报表
      */
     @GetMapping("/formDataReport")
     public R<FormDataReportVO> formDataReport(@RequestParam Integer formId,
@@ -234,7 +234,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260605-陈伟华-组成分析
+     * 组成分析
      * 对表单填报数据进行统计分析，按配置字段分组聚合
      */
     @GetMapping("/formDataCompositionAnalysis")
@@ -262,7 +262,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260328-陈伟华-趋势分析
+     * 趋势分析
      */
     @GetMapping("/formDataTrendAnalysis")
     public R<FormDataReportVO> formDataTrendAnalysis(@RequestParam Integer formId,
@@ -285,7 +285,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260328-陈伟华-数据报表列表
+     * 数据报表列表
      */
     @GetMapping("/formDataReportList")
     public R<Map<String, Object>> formDataReportList(
@@ -319,7 +319,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260328-陈伟华-根据表单ID查询报表列表
+     * 根据表单ID查询报表列表
      */
     @GetMapping("/formDataReportListByFormId")
     public R<List<FormDesign>> formDataReportListByFormId(@RequestParam Integer formId) {
@@ -334,7 +334,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260605-陈伟华-指标配置明细数据
+     * 指标配置明细数据
      */
     @GetMapping("/formDetailData")
     public R<FormDetailDataVO> formDetailData(
@@ -360,7 +360,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260605-陈伟华-导出表单明细数据
+     * 导出表单明细数据
      */
     @GetMapping("/exportFormDetailData")
     public void exportFormDetailData(@RequestParam Integer formId,
@@ -388,7 +388,7 @@ public class FormDataReportController {
     // ==================== 关注功能 ====================
 
     /**
-     * 20260328-陈伟华-关注/取消关注表单
+     * 关注/取消关注表单
      */
     @PostMapping("/toggleFormFollow")
     public R<Boolean> toggleFormFollow(@RequestParam Integer formId) {
@@ -405,7 +405,7 @@ public class FormDataReportController {
     // ==================== 预警功能 ====================
 
     /**
-     * 20260328-陈伟华-获取预警设置
+     * 获取预警设置
      */
     @GetMapping("/getWarnings")
     public R<List<FormDesignWarningDTO>> getWarnings(@RequestParam Integer formId) {
@@ -419,7 +419,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260328-陈伟华-保存预警设置
+     * 保存预警设置
      */
     // R2-F-02：预警设置属表单管理写操作，复用同模块已注册权限点 form:design:edit
     @SaCheckPermission("form:design:edit")
@@ -439,7 +439,7 @@ public class FormDataReportController {
     // ==================== 权限管理 ====================
 
     /**
-     * 20260328-陈伟华-获取表单权限
+     * 获取表单权限
      */
     @GetMapping("/getPermission")
     public R<FormPermissionDTO> getPermission(@RequestParam Integer formId) {
@@ -453,7 +453,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260328-陈伟华-保存表单权限
+     * 保存表单权限
      */
     // R2-F-02：改写表单用户/部门/角色授权名单属高敏写操作，复用同模块已注册权限点 form:design:edit
     @SaCheckPermission("form:design:edit")
@@ -470,7 +470,7 @@ public class FormDataReportController {
     }
 
     /**
-     * 20260328-陈伟华-检查用户是否有表单权限
+     * 检查用户是否有表单权限
      */
     @GetMapping("/checkPermission")
     public R<Boolean> checkPermission(@RequestParam Integer formId) {
@@ -487,7 +487,7 @@ public class FormDataReportController {
     // ==================== Excel 导入导出 ====================
 
     /**
-     * 20260328-陈伟华-导入表单数据
+     * 导入表单数据
      */
     @PostMapping("/importFormData")
     public R<Map<String, Object>> importFormData(@RequestParam Integer formId,

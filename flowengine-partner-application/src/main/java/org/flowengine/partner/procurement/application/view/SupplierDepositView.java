@@ -8,8 +8,6 @@ import java.math.BigDecimal;
 /**
  * 供应商本人保证金投影（契约 06 卷 §6.6，附录 A SupplierDepositView）：经报名关联，仅本人。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

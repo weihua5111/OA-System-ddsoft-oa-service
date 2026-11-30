@@ -50,7 +50,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * PM 每日快照与定时任务（20261127-chenweihua，B10）
+ * PM 每日快照与定时任务（，B10）
  * <p>
  * 02:00 快照（active 项目 + active 迭代，幂等先查后插）；08:30 任务到期 T-3/T-1/逾期提醒；
  * 08:40 问题超期升级；03:00 回收站 30 天物理清理。
@@ -111,7 +111,7 @@ public class PmSnapshotJob {
     }
 
     /**
-     * 20261127-chenweihua：EAC>BAC×1.1 自动生成纠偏任务并指派 PM（FR-11.3）。
+     * EAC>BAC×1.1 自动生成纠偏任务并指派 PM（FR-11.3）。
      * 幂等：external_id=auto-corrective-{projectId} 唯一，存在即跳过；每日 02:30 跑。
      */
     @Scheduled(cron = "0 30 2 * * ?")

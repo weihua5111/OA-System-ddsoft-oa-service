@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 部门统计行出参。
- * 20261007-chenweihua：字段与前端 {@code Api.Reservation.DeptStat} 逐项对应。
+ * 字段与前端 {@code Api.Reservation.DeptStat} 逐项对应。
  *
  * <p>deptId 用 String：部门主键在部分租户下是雪花 ID，返回数字会被 JS 截断，
  * 表现为「导出里的部门 ID 与页面上的不是同一个」。

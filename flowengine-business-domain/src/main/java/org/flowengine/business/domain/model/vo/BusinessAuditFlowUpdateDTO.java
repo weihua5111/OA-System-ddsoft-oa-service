@@ -7,7 +7,6 @@ import lombok.Data;
 /**
  * 业务审核流程更新DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "业务审核流程更新DTO")

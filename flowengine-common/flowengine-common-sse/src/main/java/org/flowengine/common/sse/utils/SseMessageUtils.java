@@ -10,7 +10,6 @@ import org.flowengine.common.sse.dto.SseMessageDto;
 /**
  * SSE工具类
  *
- * @author 陈伟华
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

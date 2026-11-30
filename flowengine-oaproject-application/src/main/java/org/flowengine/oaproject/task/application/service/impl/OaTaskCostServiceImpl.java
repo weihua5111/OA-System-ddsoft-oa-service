@@ -24,8 +24,6 @@ import java.util.stream.Collectors;
 /**
  * 成本台账服务实现（B-P4-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskCostServiceImpl implements OaTaskCostService {
@@ -56,7 +54,7 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
         costMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：新增成本
+        // 补操作日志：新增成本
         taskLogService.record(dto.createTaskId(), "cost", "新增成本", null,
                 po.getAmount().toPlainString() + " " + po.getCurrency(), userId, LoginHelper.getUsername());
         return po.getId();
@@ -94,7 +92,7 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
 
     @Override
     public void delete(Long id) {
-        // 20261120-chenweihua 先取成本快照，删除成功后补操作日志（操作人取登录态）
+        // 先取成本快照，删除成功后补操作日志（操作人取登录态）
         CollabTaskCostPO po = costMapper.selectById(id);
         costMapper.deleteById(id);
         if (po != null) {

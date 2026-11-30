@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 任务评论/批示DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "任务评论/批示")

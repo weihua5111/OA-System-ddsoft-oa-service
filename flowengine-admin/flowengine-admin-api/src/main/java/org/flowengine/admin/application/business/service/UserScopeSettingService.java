@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 用户配置服务
  *
- * @author 陈伟华
  */
 public interface UserScopeSettingService {
 

@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴 QBR 季度业务评审（契约 01 卷资源 qbrReview，表 fe_partner_qbr_review）。
- * 20261116-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
  *
  * <p>纯 POJO；对外字段以附录 A.18 为准
  * （id/partnerId/period/reviewDate/attendees/score/status/summary/items）。

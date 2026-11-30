@@ -3,12 +3,10 @@ package org.flowengine.filemanager.domain.model.filemanager.aggregate;
 import java.time.LocalDateTime;
 
 /**
- * 20260402-文件记录聚合根
  * 对应表: fe_file_record
  *
  * 文件操作记录实体，记录用户对文件的各类操作行为
  *
- * @author 陈伟华
  */
 public class FileRecord {
 
@@ -315,7 +313,6 @@ public class FileRecord {
     // ==================== 聚合根业务方法 ====================
 
     /**
-     * 20260402-创建访问记录
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -347,7 +344,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-创建下载记录
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -376,7 +372,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-创建编辑记录
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -404,7 +399,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-创建权限更新记录
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -431,7 +425,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-创建删除记录
      *
      * @param fileId 文件ID
      * @param fileName 文件名称
@@ -458,7 +451,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-标记为已读
      */
     public void markAsRead() {
         this.readFlag = "1";
@@ -466,7 +458,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-标记为未读
      */
     public void markAsUnread() {
         this.readFlag = "0";
@@ -474,7 +465,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-检查是否为访问记录
      *
      * @return true 表示是访问记录
      */
@@ -483,7 +473,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-检查是否为下载记录
      *
      * @return true 表示是下载记录
      */
@@ -492,7 +481,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-检查是否为已读
      *
      * @return true 表示已读
      */
@@ -501,7 +489,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-获取记录类型描述
      *
      * @return 记录类型描述
      */
@@ -530,7 +517,6 @@ public class FileRecord {
     }
 
     /**
-     * 20260402-检查是否需要通知
      *
      * @return true 表示需要通知
      */

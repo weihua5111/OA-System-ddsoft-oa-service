@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 考试记录仓储端口（契约 05 卷 §5.5 专项族 training / 附录 A.100.12）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * selectByPartnerAndCourse 供考试次数累加与已通过判定；selectAlive 供指标统计。
  */
 public interface FePartnerExamRecordRepository {

@@ -18,12 +18,11 @@ import java.util.List;
  * <p>
  * 只增不改：保存版本时把页面当前内容整体留档，恢复时把留档原样写回页面。
  * <p>
- * 20260916-chenweihua: 后端把 snapshot 当作不透明字符串处理，不解析其内部结构。
+ * 后端把 snapshot 当作不透明字符串处理，不解析其内部结构。
  * 原因是快照结构与前端节点模型的演进速度绑定，后端一旦开始解析，
  * 前端每加一种节点类型都要跟着改后端。代价是「前端必须传入与页面 content 同构的 JSON」，
  * 该约束已写入接口文档。
  *
- * @author chenweihua
  */
 @RequiredArgsConstructor
 @Service
@@ -32,11 +31,11 @@ public class StudioVersionApplicationService {
     private final StudioVersionRepository studioVersionRepository;
     /** 恢复版本要写回页面内容，这里复用页面服务以继承其大小校验与乐观锁，而不是绕过它直接写库 */
     private final StudioPageApplicationService studioPageApplicationService;
-    /** 20261001-audit（G4-4）：版本归属校验统一入口 */
+    /** 版本归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
 
     /**
-     * 20260916-chenweihua: 快照字符数上限。
+     * 快照字符数上限。
      * 必须与 StudioPageApplicationService 的页面内容上限保持一致 ——
      * 若允许存下超限快照，恢复时会被页面服务拒绝，等于留了一个永远打不开的版本。
      */
@@ -67,7 +66,7 @@ public class StudioVersionApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        // 20261001-audit（G4-4）：新增版本快照必须归属当前用户项目
+        // 新增版本快照必须归属当前用户项目
         studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getSnapshot())) {
             throw new ServiceException("版本快照内容不能为空");
@@ -93,7 +92,7 @@ public class StudioVersionApplicationService {
     /**
      * 恢复到指定版本
      * <p>
-     * 20260916-chenweihua: 用页面当前的 revision 作为乐观锁条件写回，
+     * 用页面当前的 revision 作为乐观锁条件写回，
      * 这样「恢复」与「编辑器保存」走同一套并发保护 —— 恢复过程中若另一会话已保存过，
      * 会得到明确冲突提示而不是静默覆盖掉对方的内容。
      */
@@ -103,7 +102,7 @@ public class StudioVersionApplicationService {
         if (version == null) {
             throw new ServiceException("版本不存在或已被删除");
         }
-        // 20261001-audit（G4-4）：恢复版本前校验版本所属项目归属
+        // 恢复版本前校验版本所属项目归属
         studioAccessGuard.assertProjectAccessible(version.getProjectId());
         if (version.getPageId() == null) {
             throw new ServiceException("该版本为整文档快照，暂不支持恢复");
@@ -129,7 +128,7 @@ public class StudioVersionApplicationService {
     /**
      * 版本数量上限控制：只保留最近 VERSION_KEEP_COUNT 个
      * <p>
-     * 20260916-chenweihua: 清理紧跟保存执行，不交给定时任务 ——
+     * 清理紧跟保存执行，不交给定时任务 ——
      * 存版本是低频的用户手动操作，顺带清理的代价可以忽略；
      * 而定时任务会引入额外的调度配置与运维成本，收益不匹配。
      * 列表查询已按创建时间倒序，因此从第 VERSION_KEEP_COUNT 个之后即为溢出项。

@@ -7,12 +7,10 @@ import java.time.LocalDateTime;
 /**
  * 流程订阅领域模型（对应 fe_wf_subscribe 表只读子集）。
  *
- * <p>20261014-A0-2 第 6 批新增：SubscriptionApplicationService 从直连
+ * <p> 第 6 批新增：SubscriptionApplicationService 从直连
  * SubscriptionInfraService（返回 WfSubscribePO）改为走 SubscriptionGateway 端口后，
  * PO 不再出 infrastructure，按 PO 字段集（含拼写）平移到领域模型。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 public class WfSubscribe {

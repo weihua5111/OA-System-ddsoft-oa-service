@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * 20261111-chenweihua：编辑密码/令牌/解锁限流单测（B 线 T0-13 验收）。
+ * 编辑密码/令牌/解锁限流单测（B 线 T0-13 验收）。
  *
  * <p>令牌与密码都直接决定「谁能改文档」，这几条断言是安全回归线：
  * 盐随机、错密码不过、令牌不能跨文件/跨用户、失败 5 次必须被挡住。</p>

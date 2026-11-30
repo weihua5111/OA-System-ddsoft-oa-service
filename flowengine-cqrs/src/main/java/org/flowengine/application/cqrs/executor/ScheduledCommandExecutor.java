@@ -29,8 +29,6 @@ import java.util.function.Function;
  *   <li>可重试的延迟操作</li>
  * </ul>
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-07-25
  */
 @Slf4j
 @Component

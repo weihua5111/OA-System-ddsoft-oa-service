@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
  * 停止流程实例请求DTO (record)
  * 用于接收停止流程实例的请求参数
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

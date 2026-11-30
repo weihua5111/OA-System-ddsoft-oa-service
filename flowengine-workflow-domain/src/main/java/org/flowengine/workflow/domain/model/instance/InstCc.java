@@ -10,15 +10,13 @@ import java.time.LocalDateTime;
 /**
  * 流程实例抄送领域模型（对应 fe_wf_inst_cc 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：InstCcApplicationService /
+ * <p> 第 6 批新增：InstCcApplicationService /
  * WorkflowBadgeApplicationService 从直连 infrastructure InstCCMapper/InstCCPO
  * 改为走 {@code InstCcRepository} 端口后，PO 不再出 infrastructure。
  * 字段与 {@code InstCCPO} 逐字同名同序（含关联查询的非映射字段 procName/title/... ），
  * 因为 {@code getByUserId}/{@code getByInstId} 的返回值会被 Controller 直接序列化给前端，
  * 改名即破坏 JSON 契约。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

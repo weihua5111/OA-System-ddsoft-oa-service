@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 伙伴档案合并入参（契约 01 卷 §1.2 POST /partner/info/merge）。
- * 20261116-chenweihua：strategy=merge 保留主档（被合并方逻辑删 + 资质/合同/跟进转移）；
+ * strategy=merge 保留主档（被合并方逻辑删 + 资质/合同/跟进转移）；
  * keep_separate 仅建 relation（relationType='other'），不删档不转移。两种策略都写流水。
  * confirmQualified 为合格被合并方的显式确认标志（契约先行补充）。
  */

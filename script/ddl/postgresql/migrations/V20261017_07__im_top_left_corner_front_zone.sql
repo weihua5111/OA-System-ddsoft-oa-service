@@ -1,5 +1,5 @@
 -- =====================================================================
--- 20261017-chenweihua：im_top_left_corner 增加前端分区字段 front_zone
+-- im_top_left_corner 增加前端分区字段 front_zone
 --
 -- 背景（IM 模块审计 P1-6 尾项）：
 --   GET /fe/im/app/getImAppList 建好 top / rightTop / rightCenter / rightBottom

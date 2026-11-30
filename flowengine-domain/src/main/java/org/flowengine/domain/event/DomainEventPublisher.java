@@ -8,8 +8,6 @@ import org.springframework.stereotype.Component;
 /**
  * 领域事件发布器
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Component
 public class DomainEventPublisher {

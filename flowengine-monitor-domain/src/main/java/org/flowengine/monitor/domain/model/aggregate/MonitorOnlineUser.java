@@ -11,7 +11,6 @@ import java.util.Date;
 /**
  * 在线用户实体
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = false)

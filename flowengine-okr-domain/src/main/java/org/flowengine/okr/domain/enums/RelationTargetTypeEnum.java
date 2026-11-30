@@ -6,7 +6,7 @@ package org.flowengine.okr.domain.enums;
  * 是 OKR 外部业务对象，objective / key_result 用于「目标↔目标、KR↔KR」的横向对齐。
  * 外部对象只存 id 不校验存在性（OKR 域没有这些对象的读网关，跨域写/查违反规范 §5.4），
  * 因此这里的 code 同时是库里 target_type 列的取值白名单。
- * <p>20261110-chenweihua：新增，配合 fe_okr_relation。
+ * <p>：新增，配合 fe_okr_relation。
  */
 public enum RelationTargetTypeEnum {
 

@@ -21,7 +21,7 @@ import java.util.Map;
  * {@link StepFormSqlQueryGateway} 的 infrastructure 实现。
  *
  * <p><b>搬迁来源</b>：SQL 逐字来自 {@code StepFormDataSourceService} 的
- * {@code querySqlData} 与 {@code queryLocalDictData}（20261015-P1-5b）。
+ * {@code querySqlData} 与 {@code queryLocalDictData}（。
  *
  * <p><b>为什么两个方法的失败都降级为空列表而不抛出</b>：这两条路径的调用方是
  * 前端下拉框取数，原实现即「失败记 error 日志 + 返回空列表」，让页面渲染出空选项
@@ -40,8 +40,6 @@ import java.util.Map;
  * 刻意不改动共享的 {@code JdbcTemplate} Bean 的全局属性（那会影响全应用其它查询），
  * 只在本次语句上生效。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 @Component

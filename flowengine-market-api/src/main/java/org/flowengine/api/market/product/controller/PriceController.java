@@ -18,7 +18,6 @@ import java.util.List;
 /**
  * 价格管理接口
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController

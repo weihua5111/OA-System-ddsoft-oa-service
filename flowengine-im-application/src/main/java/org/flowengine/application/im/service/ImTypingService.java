@@ -7,8 +7,6 @@ import java.util.Map;
  * <p>
  * 用于处理用户输入状态的实时通知和查询
  *
- * @author chenweihua
- * @since 2026-09-12
  */
 public interface ImTypingService {
 

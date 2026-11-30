@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 签到接口。
- * 20261007-chenweihua：手册 §1.4 冻结 {@code POST /reservation/checkin}，权限「登录即可」。
+ * 手册 §1.4 冻结 {@code POST /reservation/checkin}，权限「登录即可」。
  *
  * <p>单开一个控制器而不是并入 QueueController，是因为签到的触发者是申请人自己
  * （扫码、定位、人工代签），而叫号是窗口人员操作，两者的权限与使用场景完全不同。

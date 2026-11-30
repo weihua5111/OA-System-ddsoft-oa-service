@@ -7,7 +7,6 @@ import org.flowengine.im.domain.ImMessagePO;
 /**
  * IM Message Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImMessageMapper extends BaseMapper<ImMessagePO> {

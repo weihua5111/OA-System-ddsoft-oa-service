@@ -25,9 +25,8 @@ import java.util.Map;
 /**
  * 招聘管理REST API - 简历管理
  *
- * @author 陈伟华
  * <p>
- * 20261017-安全整改（F-08）：HR 侧接口补 recruit:resume:* 权限码；
+ * 08）：HR 侧接口补 recruit:resume:* 权限码；
  * detail/update/delete 允许"本人投递"或持权限者访问，杜绝任意登录用户读写删他人简历。
  */
 @Slf4j

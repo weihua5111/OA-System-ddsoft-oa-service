@@ -17,7 +17,6 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 运营台账仓储端口（考核/场景/订阅/实时/采集/溯源/责任人/日志/公告）。
  */
 public interface IndOpsRepository {
@@ -38,7 +37,7 @@ public interface IndOpsRepository {
     List<IndRealtimeItem> findRealtimeItems();
 
     /**
-     * 20261115-chenweihua 按 id 精确取实时值（采集校验＋变更前快照用）。
+     * 按 id 精确取实时值（采集校验＋变更前快照用）。
      * 为什么不用 findRealtimeItems：任务书 §7.1 禁止接口里全表 SELECT，
      * 采集只关心本批 id，主键 IN 单查即可，空集合返回空列表不触库。
      */
@@ -47,7 +46,7 @@ public interface IndOpsRepository {
     /**
      * 批量 upsert 实时值（采集链路写入）：id 存在则合并更新非空字段（保留未提供的 name/unit/yoy/curve），
      * 否则新增。租户/更新时间戳由实现侧戳记，调用方只管业务字段。
-     * 20261115-chenweihua 实现须走批量通道（任务书 §7.2 高频写不得逐条同步写库），
+     * 实现须走批量通道（任务书 §7.2 高频写不得逐条同步写库），
      * 且与调用方事务同提交同回滚（审计留痕原子性）。
      */
     void upsertRealtime(List<IndRealtimeItem> items);

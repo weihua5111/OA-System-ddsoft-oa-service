@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * SpringDoc 配置属性
  *
- * @author 陈伟华
  */
 @ConfigurationProperties(prefix = "springdoc")
 public class SpringDocProperties {

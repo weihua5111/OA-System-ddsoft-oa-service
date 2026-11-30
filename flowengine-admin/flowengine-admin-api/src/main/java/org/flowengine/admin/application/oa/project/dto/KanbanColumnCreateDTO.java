@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 看板列创建DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class KanbanColumnCreateDTO implements Serializable {

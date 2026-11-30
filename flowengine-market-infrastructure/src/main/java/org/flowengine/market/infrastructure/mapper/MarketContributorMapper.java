@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * 贡献者信息Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface MarketContributorMapper extends BaseMapper<MarketContributorPO> {

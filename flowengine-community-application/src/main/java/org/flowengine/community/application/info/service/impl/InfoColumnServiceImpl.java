@@ -38,8 +38,6 @@ import java.util.stream.Collectors;
  * 约束：门户与发布可选栏目一律取 publish_config，配置为空即空树，不回退遗留表；
  * 两级结构 = 栏目（columnId）> 子栏目/分类（subIds），文章挂在两者上。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Slf4j
 @Service

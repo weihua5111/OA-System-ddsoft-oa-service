@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * Teable 多维表格代理服务。
  *
- * 20261113-chenweihua：数据归 Teable 所有，本服务只做编排——
+ * 数据归 Teable 所有，本服务只做编排——
  * ① base/table 元数据短缓存（Caffeine，TTL 可配）：列表高频读、Teable 侧改动低频，
  *    写操作后主动失效对应键，避免脏读；
  * ② record 查询参数白名单透传（filter/sort/projection/skip/take/viewId/search），

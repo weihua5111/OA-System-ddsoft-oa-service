@@ -14,8 +14,6 @@ import java.util.List;
  * - 批量查询支持
  * - 分页查询支持
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务104
  */
 @Mapper
 public interface MenuReadModelMapper {

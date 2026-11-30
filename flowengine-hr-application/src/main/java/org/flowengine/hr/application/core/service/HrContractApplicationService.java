@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 合同应用服务接口（资源 contract）。
- * 20261117-chenweihua：日期先后校验；单据审批字段服务端维护，通用 update 不覆盖。
+ * 日期先后校验；单据审批字段服务端维护，通用 update 不覆盖。
  */
 public interface HrContractApplicationService {
 

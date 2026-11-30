@@ -44,11 +44,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 投标报名应用服务契约口径测试（契约 06 卷 §6.5.2 报名/资格审查，真源 demo/procurement.ts）。
- * 20261117-chenweihua：钉住报名七连守卫序、缺省值（applied/public/默认材料）、保证金待缴记录联动、
+ * 钉住报名七连守卫序、缺省值（applied/public/默认材料）、保证金待缴记录联动、
  * 资格审查通过缺省结论 + 补建投标草稿（version 0，已有不重复）、不通过必填理由。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

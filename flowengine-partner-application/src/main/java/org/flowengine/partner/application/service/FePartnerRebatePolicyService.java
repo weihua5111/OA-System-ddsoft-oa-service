@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 返利政策应用服务（契约 04 卷通用资源 rebatePolicy / 附录 A.37，company 档）。
- * 20261116-chenweihua：返利政策跨分公司统一，无归属列、豁免 owner 收敛。
+ * 返利政策跨分公司统一，无归属列、豁免 owner 收敛。
  */
 public interface FePartnerRebatePolicyService {
 

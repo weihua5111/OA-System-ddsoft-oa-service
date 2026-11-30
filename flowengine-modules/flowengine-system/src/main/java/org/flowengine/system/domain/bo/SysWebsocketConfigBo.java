@@ -7,7 +7,6 @@ import org.flowengine.common.mybatis.core.domain.BaseEntity;
 /**
  * WebSocket限流配置业务对象
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = false)

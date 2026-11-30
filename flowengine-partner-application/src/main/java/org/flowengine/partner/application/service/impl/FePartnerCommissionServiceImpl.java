@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 佣金快照应用服务实现（契约 05 卷 §5.1 桥接 commission / 附录 A.45，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；deal 为关联商机名称文本（非 id 引用）。
+ * 只注入 Repository 端口；deal 为关联商机名称文本（非 id 引用）。
  * 必填口径按 DDL NN 列（partner/deal）；amount/rate 缺省 0；status 缺省 calc；
  * 修改部分更新 + version 乐观锁。
  */

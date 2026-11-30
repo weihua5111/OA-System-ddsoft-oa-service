@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 /**
  * 提交快照仓储适配器。
  *
- * <p>20261014-A0-2 第 6 批新增：领域模型 {@link SubmitSnapshot} 与持久化模型
+ * <p> 第 6 批新增：领域模型 {@link SubmitSnapshot} 与持久化模型
  * {@link SubmitSnapshotPO} 之间手写逐字段互转，通过 {@link SubmitSnapshotMapper} 落库。
  * 不使用反射/BeanUtils，不吞异常，不加 {@code @Primary}。
  *
@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
  * {@code CURRENT_TIMESTAMP} 生成），因此 {@code createdAt} 在 insert 路径上不做回写，
  * 与迁移前行为一致。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

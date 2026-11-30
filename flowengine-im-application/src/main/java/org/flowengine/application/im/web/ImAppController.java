@@ -26,7 +26,6 @@ import java.util.Map;
  * <p>
  * 兼容oa-jees…系统前端接口：GET /fe/im/app/getImAppList
  *
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "IM应用列表接口", description = "IM应用列表（兼容oa-jees…系统）")
@@ -44,11 +43,11 @@ public class ImAppController {
      * 前端期望格式：
      * [{ content: "top", appList: [...] }, { content: "rightTop", appList: [...] }, ...]
      * <p>
-     * 20261016-chenweihua：把写死的 {@code Long userId = null} 改为取当前登录用户。
+     * 把写死的 {@code Long userId = null} 改为取当前登录用户。
      * 原代码注释声称"使用 Header 中的用户ID"但根本没有读 Header，导致查询始终以
      * null 身份执行，结果不可预期且存在越权风险。
      * <p>
-     * <b>20261017-chenweihua：分区映射已按"数据驱动"落地</b>。
+     * <b>：分区映射已按"数据驱动"落地</b>。
      * 此前本方法建好 4 个分组后从不填充，恒返四组空数组，原因是分区口径无处落脚：
      * {@link org.flowengine.im.domain.model.value.CornerPosition} 取值是
      * TOP_LEFT/TOP_RIGHT/BOTTOM_LEFT/BOTTOM_RIGHT，前端契约（store/modules/systemDesign.ts
@@ -66,7 +65,7 @@ public class ImAppController {
     @GetMapping("/getImAppList")
     @Operation(summary = "获取IM应用列表", description = "获取当前用户所有应用，按区域分组")
     public R<?> getImAppList() {
-        // 20261017-chenweihua-修正：原先这段在 try 里，抛出的 NotLoginException 会被下面的
+        // 原先这段在 try 里，抛出的 NotLoginException 会被下面的
         // catch(Exception) 吞掉，最终回 HTTP 200 + body code 500 —— 前端不会跳登录，
         // 只会当成服务端故障反复重试。取身份必须放在 try 之外，让异常交给全局处理器转 401。
         Long userId = securityUtil.getCurrentUserId();

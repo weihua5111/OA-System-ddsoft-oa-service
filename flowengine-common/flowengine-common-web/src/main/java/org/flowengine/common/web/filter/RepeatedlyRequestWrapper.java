@@ -17,7 +17,6 @@ import java.io.InputStreamReader;
 /**
  * 构建可重复读取inputStream的request
  *
- * @author 陈伟华
  */
 public class RepeatedlyRequestWrapper extends HttpServletRequestWrapper {
     private final byte[] body;

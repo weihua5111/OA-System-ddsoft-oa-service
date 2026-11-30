@@ -33,7 +33,6 @@ import java.util.concurrent.TimeUnit;
  * }
  * </pre>
  *
- * @author 陈伟华
  * @see MonitorMetricsConstants
  */
 public final class MetricsUtil {

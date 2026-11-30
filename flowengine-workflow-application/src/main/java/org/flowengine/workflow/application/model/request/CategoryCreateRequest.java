@@ -7,8 +7,6 @@ import lombok.Data;
 /**
  * 分类创建请求
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "分类创建请求")

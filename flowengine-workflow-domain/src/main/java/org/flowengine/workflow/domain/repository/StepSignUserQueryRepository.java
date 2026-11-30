@@ -17,13 +17,11 @@ package org.flowengine.workflow.domain.repository;
  * <p>新增查询方法时，SQL 的过滤条件必须与迁移前的调用点逐字一致，不得「顺手」追加条件，
  * 以保证行为等价。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface StepSignUserQueryRepository {
 
     /**
-     * 20261126-chenweihua 按实例+步骤读全部签字人行（含已办/未办）。
+     * 按实例+步骤读全部签字人行（含已办/未办）。
      * 为什么新增：步骤跳过判定（历史处理过/上一步主办/经办）与条件用户
      * 「步骤审批人」比较都需要这份数据，此前应用层无端口可用只能直连 Mapper。
      * 口径：del_flag 正常行，不去重（主办+经办双写是两条不同 userType 语义）。
@@ -53,7 +51,7 @@ public interface StepSignUserQueryRepository {
     long countDoneByUserIdStatus1(String userId);
 
     /**
-     * 20261127-chenweihua（收回规则变更）：批量取每个实例「实际下推人」。
+     * 批量取每个实例「实际下推人」。
      *
      * <p>口径见 {@code StepSignUserMapper#selectLastPusherByInstIds}：已办行中
      * 步骤不等于当前步骤、办理时间最晚的那位，就是把流程推进到当前环节的人。
@@ -65,7 +63,7 @@ public interface StepSignUserQueryRepository {
     java.util.Map<String, String> lastPusherUserIds(java.util.List<String> instIds);
 
     /**
-     * 20261127-chenweihua（收回规则变更）：批量取「当前步骤已有人阅读」的实例。
+     * 批量取「当前步骤已有人阅读」的实例。
      *
      * <p>已读口径为 {@code fe_wf_step_sign_user.read_time} 非空：当前步骤（收回要退掉的那个
      * 下一步骤）只要有一个主办人/经办人打开过流程详情，就一定不能收回。

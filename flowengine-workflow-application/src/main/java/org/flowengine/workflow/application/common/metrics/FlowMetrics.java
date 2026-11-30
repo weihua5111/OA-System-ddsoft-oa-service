@@ -18,8 +18,6 @@ import java.util.function.Supplier;
  *   <li>flow.submit.duration - 提交耗时（timer）</li>
  * </ul>
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 public class FlowMetrics {

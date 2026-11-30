@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 佣金快照仓储端口（契约 05 卷 §5.1 桥接 commission / 附录 A.45，owner 档）。
- * 20261116-chenweihua：owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
+ * owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
  */
 public interface FePartnerCommissionRepository {
 

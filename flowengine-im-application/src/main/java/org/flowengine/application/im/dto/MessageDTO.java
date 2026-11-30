@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 聊天消息响应 DTO（结构化实时协议，非 LayIM）
  *
- * @author ChenWeihua
  */
 @Data
 @Builder
@@ -27,7 +26,7 @@ public class MessageDTO {
     private String toUserId;
     private String toUserName;
     /**
-     * 20261109-chenweihua：群消息所属群ID（单聊为 null）。
+     * 群消息所属群ID（单聊为 null）。
      * 群消息的 to_user_id 在库里为 NULL、会话ID即群ID；前端历史消息归一化只认 groupId，
      * 缺这个字段时会退化成用发送人ID当群ID，进而请求群成员接口拿到「您不是该群成员」。
      */
@@ -69,12 +68,12 @@ public class MessageDTO {
      */
     private String isWithdrawn;
     /**
-     * 20261106-chenweihua：被@用户 ID 列表（仅群聊有值）。
+     * 被@用户 ID 列表（仅群聊有值）。
      * 「是否@到我」由接收端用自身 ID 比对得出，服务端不写 per-recipient 字段：
      * 群消息推送体是一次构造、多端广播，无法在共享载荷里表达"对某个接收者的判定"。
      */
     private List<String> atUserIds;
-    /** 20261106-chenweihua：是否@所有人 */
+    /** 是否@所有人 */
     private Boolean atAll;
 
     // ====== fromId 显式访问器（避免 Windows 下 Lombok 与 getFromid 冲突） ======

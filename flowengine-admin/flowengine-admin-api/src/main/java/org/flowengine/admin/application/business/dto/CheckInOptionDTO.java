@@ -11,7 +11,6 @@ import java.util.List;
  * 考勤配置DTO
  * 前后端对齐 - 适配前端 clock-setting.vue 组件的 CheckInOption 类型
  *
- * @author FlowEngine对齐开发
  */
 @Data
 @Accessors(chain = true)

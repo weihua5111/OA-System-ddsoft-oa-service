@@ -17,7 +17,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvOrderPO;
 
 /**
  * 签到记录仓储实现。
- * 20261007-chenweihua：{@link #countNoshow} 统计的是「订单被标定为爽约」的次数，
+ * {@link #countNoshow} 统计的是「订单被标定为爽约」的次数，
  * 而爽约标记落在 fe_rsv_order.noshow_flag 上、签到记录本身并不区分爽约——
  * 所以这里按订单表统计，不是签到表。放在本仓储是因为调用方问的是「签到相关的爽约」，
  * 让它自己去订单仓储查反而更容易把口径写错。

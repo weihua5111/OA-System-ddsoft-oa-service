@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 保证金持久化对象（fe_tender_deposit，迁移 58）。20261117-chenweihua：各 At timestamp；interest numeric(18,4)。
+ * 保证金持久化对象（fe_tender_deposit，迁移 58）。：各 At timestamp；interest numeric(18,4)。
  * forfeit_reason 可清空 ⇒ ALWAYS。附录未列 version。零 XML、零裸 SQL。
  */
 @Data

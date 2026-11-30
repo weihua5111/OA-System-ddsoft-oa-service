@@ -1,5 +1,5 @@
 -- =====================================================================
--- V20261004-整改：业务新建入口配置真实落库（Flyway 正式迁移）
+-- V：业务新建入口配置真实落库（Flyway 正式迁移）
 -- 前端 add-business-setting.vue 使用 /system/business/entrance* 系列接口，
 -- 原为 404 空接口。本迁移在全新环境建表 sys_business_entrance，杜绝"假保存"。
 -- 由 db/migration/20261002_business_entrance.sql 提升为受 Flyway 管理的迁移。

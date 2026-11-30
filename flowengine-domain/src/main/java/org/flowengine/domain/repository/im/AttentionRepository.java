@@ -8,7 +8,6 @@ import java.util.Optional;
 /**
  * 关注仓储接口
  *
- * @author ChenWeihua
  */
 public interface AttentionRepository {
 

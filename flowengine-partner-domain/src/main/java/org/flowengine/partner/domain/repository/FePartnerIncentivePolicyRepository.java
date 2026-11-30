@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 激励政策仓储端口（契约 04 卷通用资源 incentivePolicy / 附录 A.49，company 档）。
- * 20261116-chenweihua：公司档无归属收敛；selectByIds 供成本 byType 归集（缺失/已软删跳过）。
+ * 公司档无归属收敛；selectByIds 供成本 byType 归集（缺失/已软删跳过）。
  */
 public interface FePartnerIncentivePolicyRepository {
 

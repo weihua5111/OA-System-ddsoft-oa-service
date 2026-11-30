@@ -15,9 +15,9 @@ import java.util.List;
  * <p>
  * view 是可选视口 {x,y,zoom}：视口提交去重后 pan/zoom 不触发保存，
  * 视口有变时随 patch 带上新值，避免服务端保留旧视口；不传则不动顶层 view。
- * 旧客户端不发该字段，语义不变。20261006-chenweihua
+ * 旧客户端不发该字段，语义不变。
  *
- * 20261009-chenweihua：JsonNode 从 com.fasterxml.jackson.databind 换成 tools.jackson.databind。
+ * JsonNode 从 com.fasterxml.jackson.databind 换成 tools.jackson.databind。
  * 本类型是 @RequestBody（见 StudioPageController#patch），由 Spring 的 HTTP 消息转换器反序列化；
  * Spring Boot 4 用的是 Jackson 3（tools.jackson），它按自己那套模块去认类型，
  * 拿到 Jackson 2 的 JsonNode 只当是个「无默认构造器的抽象 POJO」，于是每个请求都报
@@ -27,7 +27,6 @@ import java.util.List;
  * 本仓库其余 41 处Jackson 2 的 JsonNode 多为服务内部自行 readTree/序列化，不经消息转换器，
  * 不要连带批量替换；判据是「该类型是否出现在 @RequestBody 的入参形状里」。
  *
- * @author chenweihua
  */
 public class StudioPagePatchRequest {
 

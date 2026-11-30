@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * 激励计提台账应用服务实现（契约 04 卷专项族 incentive / 附录 A.51，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；通用 CRUD 为运维修正口径，
+ * 只注入 Repository 端口；通用 CRUD 为运维修正口径，
  * 计提生成/确认/兑现走 FePartnerIncentiveService 专项动作。
  * 必填口径按 DDL NN 列（policyId/partnerId/period/calcTime）；payoutStatus 缺省 accrued、
  * payoutType 缺省 deduct；修改部分更新 + version 乐观锁。

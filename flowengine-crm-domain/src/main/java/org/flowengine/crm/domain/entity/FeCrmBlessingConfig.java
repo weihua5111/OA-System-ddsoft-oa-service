@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * CRM 自动祝福功能设置（BP-07）。
  *
- * <p>20261102-chenweihua：生日档与节假日档共用一张表，用 {@code configKind} 区分。
+ * <p>：生日档与节假日档共用一张表，用 {@code configKind} 区分。
  * 原型两页的表单字段几乎完全相同（差异只有邮件标题文案与变量说明里的
  * {年龄} / {节日名}），拆两张表就得分叉两套 CRUD 与两套前端页面。
  *

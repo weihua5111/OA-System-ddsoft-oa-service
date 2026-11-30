@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 标段持久化对象（fe_tender_lot，迁移 58）。20261117-chenweihua：weights 拆四 numeric 列；截止带小时 timestamp。
+ * 标段持久化对象（fe_tender_lot，迁移 58）。：weights 拆四 numeric 列；截止带小时 timestamp。
  * 附录未列 version ⇒ 无 @Version。零 XML、零裸 SQL。
  */
 @Data

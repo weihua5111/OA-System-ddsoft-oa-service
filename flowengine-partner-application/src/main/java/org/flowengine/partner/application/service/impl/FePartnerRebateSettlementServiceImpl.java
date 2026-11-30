@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 返利结算应用服务实现（契约 04 卷通用资源 rebateSettlement / 附录 A.38，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；policy 为政策名称文本（非 id 引用），base 为结算基数。
+ * 只注入 Repository 端口；policy 为政策名称文本（非 id 引用），base 为结算基数。
  * 必填口径按 DDL NN 列（dealer/policy/period）；金额/比率缺省 0；status 缺省 calc；
  * 修改部分更新 + version 乐观锁。
  */

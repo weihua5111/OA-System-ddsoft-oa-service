@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 生态认证状态（契约 05 卷 §5.2 / 附录 A.100.9，opportunity.ts CertStatus）。
- * 20261116-chenweihua：active / expired / suspended；
+ * active / expired / suspended；
  * 与桥接认证快照 PartnerCertStatusEnum（active/expiring/expired）是两套枚举，不复用。
  */
 @Getter

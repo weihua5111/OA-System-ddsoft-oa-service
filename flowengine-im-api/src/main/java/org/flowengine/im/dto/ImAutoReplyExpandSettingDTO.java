@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 /**
  * ImAutoReplyExpandSettingDTO - Auto Reply Expand Setting Response DTO
  *
- * @author ChenWeihua
  */
 public record ImAutoReplyExpandSettingDTO(
     String settingId,

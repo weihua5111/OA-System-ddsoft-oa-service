@@ -6,7 +6,7 @@ package org.flowengine.okr.domain.enums;
  * 一天一条、同一周可有多条，且不归属任何周次格子。两者同表存放，靠这一列区分去重口径：
  * 不区分的话第一张日卡会把该周的周卡名额占掉，周卡再也打不进去。
  * <p>库里存小写 code 字符串（与 blocker_status/confidence 等枚举列同一套约定，便于 SQL 直读）。
- * <p>20261110-chenweihua：新增，配合 fe_okr_checkin.granularity。
+ * <p>：新增，配合 fe_okr_checkin.granularity。
  */
 public enum CheckinGranularityEnum {
 

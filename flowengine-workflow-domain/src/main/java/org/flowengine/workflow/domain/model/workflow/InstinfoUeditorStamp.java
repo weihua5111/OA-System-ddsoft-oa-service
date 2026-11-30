@@ -10,15 +10,13 @@ import java.time.LocalDateTime;
 /**
  * 文档编辑器印章领域模型（对应 fe_wf_instinfo_ueditor_stamp 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：InstinfoUeditorService 从直连 infrastructure
+ * <p> 第 6 批新增：InstinfoUeditorService 从直连 infrastructure
  * InstinfoUeditorStampMapper/InstinfoUeditorStampPO 改为走
  * {@code InstinfoUeditorStampRepository} 端口后，PO 不再出 infrastructure。
  * 字段与 {@code InstinfoUeditorStampPO} 逐字同名同序（含 width/height/rotation 等
  * 印章版式字段），因为 {@code getStampList} 的返回值会被 Controller 转 VO 交给前端，
  * 改名即破坏 JSON 契约。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

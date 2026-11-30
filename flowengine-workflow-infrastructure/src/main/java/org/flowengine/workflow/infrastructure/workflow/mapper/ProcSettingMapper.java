@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 流程设置Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface ProcSettingMapper extends BaseMapper<ProcSettingPO> {

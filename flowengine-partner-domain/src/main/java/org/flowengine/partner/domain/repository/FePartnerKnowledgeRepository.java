@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 知识库条目仓储端口（契约 05 卷 §5.4 专项族 service）。
- * 20261116-chenweihua：契约只读投影（仅 list 端点 + selectById 供 link-knowledge 校验）；
+ * 契约只读投影（仅 list 端点 + selectById 供 link-knowledge 校验）；
  * insert/update/deleteByIds 为端口完整性保留（后续期次补创建入口时用），本期服务层不调用。
  */
 public interface FePartnerKnowledgeRepository {

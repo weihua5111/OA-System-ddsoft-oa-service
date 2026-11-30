@@ -14,13 +14,12 @@ import java.util.List;
 /**
  * Studio 画布文件夹 REST（文档 17 C9）
  *
- * 20261009-chenweihua：三个写接口补@CacheEvict。
+ * 三个写接口补@CacheEvict。
  * 原因：StudioPreviewBundle 的 folders 字段来自本控制器所属的 studio_folder 表，
  * 而本控制器原先完全没有失效注解——新建/改名/删除文件夹后，preview-bundle
  * 仍返回5 分钟内的旧缓存，导致页面树与后端不一致。
  * 凡改动 project / pages / canvases / folders 四类数据的写接口，都必须失效该缓存。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -54,7 +53,7 @@ public class StudioFolderController {
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioFolder entity) {
         Long id = studioFolderService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 

@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 体外报备（契约 04 卷通用资源 offPortalDeal / 附录 A.56，真源 demo/incentive.ts OffPortalDeal）。
- * 20261116-chenweihua：owner 档独立归属；受理/归因动作含机会号归因合计 ≤100% 与保护期查重守卫。
+ * owner 档独立归属；受理/归因动作含机会号归因合计 ≤100% 与保护期查重守卫。
  */
 @Data
 @Accessors(chain = true)

@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 公告 信息操作处理
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor

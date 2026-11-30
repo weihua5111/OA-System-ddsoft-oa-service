@@ -5,8 +5,6 @@ import java.io.Serializable;
 /**
  * 表单设计保存命令（Domain 层）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public record FormDesignSaveCommand(
         Long id,

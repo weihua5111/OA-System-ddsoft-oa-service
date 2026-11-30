@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 专题视图对象
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "专题视图对象")

@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 /**
  * 销售预测出参。
- * 20261026-chenweihua：month 用 yyyy-MM 文本而不是日期类型 ——
+ * month 用 yyyy-MM 文本而不是日期类型 ——
  * 预测是按月成柱的，前端拿到 "2026-11" 直接当轴标签，
  * 传日期还得在前端再截一次，多一步转换就多一处格式不一致的机会。
  */
@@ -28,7 +28,7 @@ public class CrmForecastVO implements Serializable {
 
     /**
      * 该月预计成交的商机数。
-     * 20261027-chenweihua：销售预测分析页是「时间 / 商机数量 / 预计销售金额 / 概率金额」，
+     * 销售预测分析页是「时间 / 商机数量 / 预计销售金额 / 概率金额」，
      * 数量这一列让「金额变高」能分辨出是单子变多还是单价变高。
      */
     @Schema(description = "商机数量")

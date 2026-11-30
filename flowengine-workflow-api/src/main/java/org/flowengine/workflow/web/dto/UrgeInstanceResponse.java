@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 催办流程响应DTO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "催办流程响应")
 public record UrgeInstanceResponse(

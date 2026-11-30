@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 赢单/丢单复盘（契约 05 卷 §5.2 opportunity 族子资源 / 附录 A.100.9，真源 demo/opportunity.ts WinReview）。
- * 20261116-chenweihua：close 同步生成、review 补录，一个商机一条；归属借父商机推导，无 ownerId/deptId 列。
+ * close 同步生成、review 补录，一个商机一条；归属借父商机推导，无 ownerId/deptId 列。
  */
 @Data
 @Accessors(chain = true)

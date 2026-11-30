@@ -7,8 +7,6 @@ import lombok.NoArgsConstructor;
 /**
  * 保存工作名称表达式请求
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

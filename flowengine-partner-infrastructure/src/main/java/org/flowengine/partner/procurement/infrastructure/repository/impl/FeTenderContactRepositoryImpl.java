@@ -10,7 +10,7 @@ import org.flowengine.partner.procurement.infrastructure.persistence.mapper.FeTe
 import org.springframework.stereotype.Repository;
 
 /**
- * 门户联系信息仓储实现（06 卷）。20261117-chenweihua：单行配置，selectFirst 取首行（selectList+findFirst，免 .last）；零裸 SQL。
+ * 门户联系信息仓储实现（06 卷）。：单行配置，selectFirst 取首行（selectList+findFirst，免 .last）；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

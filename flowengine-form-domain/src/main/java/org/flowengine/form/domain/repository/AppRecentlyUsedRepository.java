@@ -5,7 +5,6 @@ import java.util.List;
 /**
  * 最近使用应用仓储接口
  *
- * @author 陈伟华
  */
 public interface AppRecentlyUsedRepository {
 
@@ -35,7 +34,7 @@ public interface AppRecentlyUsedRepository {
     void insert(String appId, String userId, String source);
 
     /**
-     * 20261118-chenweihua：记录一次应用点击（无则插入、有则次数+1，单条 SQL 原子完成）
+     * 记录一次应用点击（无则插入、有则次数+1，单条 SQL 原子完成）
      */
     void recordClick(String userId, String appId, String source);
 }

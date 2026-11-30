@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 菜单查询DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuQueryDTO(
         Long menuTypeId,

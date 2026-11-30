@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 价格保护状态（契约 04 卷 §4.7 protection_status）。
- * 20261116-chenweihua：draft / submitted 待审批 / approved 已批准 / settled 已兑付 / rejected 已驳回。
+ * draft / submitted 待审批 / approved 已批准 / settled 已兑付 / rejected 已驳回。
  */
 @Getter
 public enum PartnerProtectionStatusEnum {

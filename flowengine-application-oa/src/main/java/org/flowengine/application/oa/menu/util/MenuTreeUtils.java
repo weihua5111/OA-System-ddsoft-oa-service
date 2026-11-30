@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
  * <p>
  * 提供菜单树相关操作，包括扁平化、构建树形结构等
  *
- * @author ChenWeihua
  */
 public final class MenuTreeUtils {
 

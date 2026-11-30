@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261126-chenweihua 步骤【用户设置】预选人员统一解析入口。
+ *  步骤【用户设置】预选人员统一解析入口。
  * 依赖：UserResolveAppService（类型路由）、FormDataFacade（表单取值）、
  *       StepSignUserQueryRepository/InstCcRepository（步骤审批人/抄送人）、ConditionValueFacade（SQL/接口取数）。
  * 被依赖：TaskNextStepService（候选预览）、SubmitPostProcessService（提交兜底+抄送）、StepApproverResolver。

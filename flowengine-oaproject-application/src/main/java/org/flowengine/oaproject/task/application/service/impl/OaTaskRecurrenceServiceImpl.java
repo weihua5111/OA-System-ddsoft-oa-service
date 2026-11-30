@@ -33,8 +33,6 @@ import java.util.stream.Collectors;
 /**
  * 周期任务服务实现（B-P2-06 + P1-04 生成引擎）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskRecurrenceServiceImpl implements OaTaskRecurrenceService {

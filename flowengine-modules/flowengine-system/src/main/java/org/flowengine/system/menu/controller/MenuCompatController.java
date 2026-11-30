@@ -85,7 +85,7 @@ import java.util.regex.Pattern;
 public class MenuCompatController {
 
     private final SysMenuTypeService menuTypeService;
-    // 20261116-chenweihua：菜单访问弹框的判定与限次，计数落 sys_menu_popup_stat
+    // 菜单访问弹框的判定与限次，计数落 sys_menu_popup_stat
     private final SysMenuPopupService menuPopupService;
     private final SysMenuTypeConfigMapper menuTypeConfigMapper;
     private final SysMenuMapper sysMenuMapper;
@@ -176,11 +176,10 @@ public class MenuCompatController {
             types = menuTypeService.getNormalMenuTypes();
         }
 
-        // 20260527-陈伟华-将实体列表转为Map并处理大数ID，避免JS精度丢失
         List<Map<String, Object>> result = new ArrayList<>();
         for (SysMenuType type : types) {
             Map<String, Object> item = new LinkedHashMap<>();
-            // 20260527-陈伟华-关键：将typeId和id都转为字符串
+            // 将typeId和id都转为字符串
             String typeIdStr = type.getTypeId() == null ? null : String.valueOf(type.getTypeId());
             item.put("typeId", typeIdStr);
             item.put("id", typeIdStr);
@@ -189,11 +188,11 @@ public class MenuCompatController {
             item.put("orderNum", type.getOrderNum());
             item.put("status", type.getStatus());
             item.put("isDefault", type.getIsDefault());
-            // 20260527-陈伟华-设置默认菜单：前端choose字段映射到isDefault
+            // 前端choose字段映射到isDefault
             item.put("choose", "1".equals(type.getIsDefault()) ? 1 : 0);
             item.put("createBy", type.getCreateBy());
             item.put("createTime", type.getCreateTime());
-            // 20261117-chenweihua-应用按钮：回显类型级「更多设置」配置字段（编辑弹框 addStair.vue 依赖这些字段回显）
+            // 回显类型级「更多设置」配置字段（编辑弹框 addStair.vue 依赖这些字段回显）
             item.put("more", type.getMore());
             item.put("pushType", type.getPushType());
             item.put("moreCss", type.getMoreCss());
@@ -219,11 +218,9 @@ public class MenuCompatController {
         log.debug("[CompatAPI] POST /sys/menu/v2/getMenuType called, params={}", params);
         List<SysMenuType> types = menuTypeService.getNormalMenuTypes();
 
-        // 20260527-陈伟华-将菜单类型列表转为Map并处理大数ID
         List<Map<String, Object>> convertedTypes = new ArrayList<>();
         for (SysMenuType type : types) {
             Map<String, Object> item = new LinkedHashMap<>();
-            // 20260527-陈伟华-将typeId转为字符串
             item.put("typeId", type.getTypeId() == null ? null : String.valueOf(type.getTypeId()));
             item.put("name", type.getName());
             item.put("orderNum", type.getOrderNum());
@@ -231,7 +228,6 @@ public class MenuCompatController {
             item.put("isDefault", type.getIsDefault());
             item.put("createBy", type.getCreateBy());
             item.put("createTime", type.getCreateTime());
-            // 20260527-陈伟华-添加兼容字段
             item.put("id", item.get("typeId"));
             convertedTypes.add(item);
         }
@@ -247,7 +243,7 @@ public class MenuCompatController {
     @PostMapping("/menu/addMenuType")
     @SaCheckPermission("system:menu:add")
     @Transactional(rollbackFor = Exception.class)
-    // 20260816-性能优化-陈伟华：兼容写接口是前端"菜单类型增删改"的真实路径，绕过服务层 @CacheEvict，
+    // 兼容写接口是前端"菜单类型增删改"的真实路径，绕过服务层 @CacheEvict，
     // 需在此显式失效 sysMenuType 缓存，保证 getDefaultMenuType 缓存随数据更新及时刷新。
     @CacheEvict(value = "sysMenuType", allEntries = true)
     public R<Map<String, Object>> addMenuType(@RequestBody Map<String, Object> params) {
@@ -303,14 +299,13 @@ public class MenuCompatController {
 
         boolean success = editingId == null ? menuTypeService.addMenuType(menuType) : menuTypeService.updateMenuType(menuType);
 
-        // 20260519-陈伟华-菜单管理100%对齐：补齐菜单类型多配置(configs)落库，保持与旧jees-系统一致
+        // 补齐菜单类型多配置(configs)落库，保持与旧jees-系统一致
         if (success && menuType.getTypeId() != null) {
             syncMenuTypeConfigs(menuType.getTypeId(), params);
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
         if (success) {
-            // 20260527-陈伟华-将typeId转为字符串，避免JS精度丢失
             response.put("id", menuType.getTypeId() == null ? null : String.valueOf(menuType.getTypeId()));
             response.put("name", menuType.getName());
             response.put("code", "0");
@@ -320,11 +315,10 @@ public class MenuCompatController {
         }
     }
 
-    // 20260527-陈伟华-删除菜单类型接口，使用JdbcTemplate原生SQL
     @PostMapping("/menu/delMenuType")
     @SaCheckPermission("system:menu:remove")
     @Transactional(rollbackFor = Exception.class)
-    // 20260816-性能优化-陈伟华：删除菜单类型可能删除的是默认类型，需失效 sysMenuType 缓存，保证默认菜单及时刷新。
+    // 删除菜单类型可能删除的是默认类型，需失效 sysMenuType 缓存，保证默认菜单及时刷新。
     @CacheEvict(value = "sysMenuType", allEntries = true)
     public R<Void> delMenuType(@RequestBody Map<String, Object> params) {
         log.debug("[CompatAPI] POST /sys/menu/delMenuType called, params={}", params);
@@ -352,11 +346,11 @@ public class MenuCompatController {
         }
 
         try {
-            // 20260907-chenweihua-安全加固：参数化查询防止SQL注入，修复CODE-C4
+            // 参数化查询防止SQL注入，修复CODE-C4
             int rows = jdbcTemplate.update("DELETE FROM sys_menu_type WHERE type_id = ?", validatedId);
             log.debug("[CompatAPI] Delete affected rows: {}", rows);
             if (rows > 0) {
-                // 20260811-重构为 L1+L2：清指定 type 的缓存 + 全菜单缓存
+                // L1+L2：清指定 type 的缓存 + 全菜单缓存
                 menuCompatCache.evictMenuList(validatedId);
                 menuCompatCache.evictAllMenus();
                 log.debug("[MenuCompatCache] delMenuType evict typeId={}", validatedId);
@@ -370,11 +364,11 @@ public class MenuCompatController {
         }
     }
 
-    // 20260527-设置默认菜单：添加兼容接口，支持前端调用
+    // 添加兼容接口，支持前端调用
     @PutMapping("/menu/setDefaultMenuType")
     @SaCheckPermission("system:menu:edit")
     @Transactional(rollbackFor = Exception.class)
-    // 20260816-性能优化-陈伟华：切换默认菜单类型会改变 getDefaultMenuType 的结果，必须失效 sysMenuType 缓存，
+    // 切换默认菜单类型会改变 getDefaultMenuType 的结果，必须失效 sysMenuType 缓存，
     // 否则侧栏默认菜单会读到旧缓存，无法及时反映最新默认类型。
     @CacheEvict(value = "sysMenuType", allEntries = true)
     public R<Void> setDefaultMenuType(@RequestBody Map<String, Object> params) {
@@ -403,13 +397,12 @@ public class MenuCompatController {
             return R.fail("Invalid type_id format");
         }
 
-        // 20260527-陈伟华-直接用JdbcTemplate原生SQL更新，避免MyBatis-Plus字段映射问题
         log.debug("[CompatAPI] Executing raw SQL update with JdbcTemplate");
         try {
             // 先清空所有（PostgreSQL使用双引号包裹关键字避免冲突）
             int resetRows = jdbcTemplate.update("UPDATE sys_menu_type SET \"is_default\" = '0' WHERE \"is_default\" = '1'");
             log.debug("[CompatAPI] Reset {} rows", resetRows);
-            // 20260907-chenweihua-安全加固：参数化查询防止SQL注入，修复CODE-C4
+            // 参数化查询防止SQL注入，修复CODE-C4
             // 再设置新的默认
             int rows = jdbcTemplate.update("UPDATE sys_menu_type SET \"is_default\" = '1' WHERE type_id = ?", validatedId);
             log.debug("[CompatAPI] SQL update affected rows: {}", rows);
@@ -429,7 +422,7 @@ public class MenuCompatController {
     @GetMapping("/menu/copyAddMenuType")
     @SaCheckLogin
     @Transactional(rollbackFor = Exception.class)
-    // 20260816-性能优化-陈伟华：复制菜单类型会新增一套菜单类型，需失效 sysMenuType 缓存保持一致。
+    // 复制菜单类型会新增一套菜单类型，需失效 sysMenuType 缓存保持一致。
     @CacheEvict(value = "sysMenuType", allEntries = true)
     public R<Map<String, Object>> copyAddMenuType(
             @RequestParam("id") String id,
@@ -442,12 +435,10 @@ public class MenuCompatController {
             return R.fail("New name cannot be empty");
         }
 
-        // 20260527-陈伟华-复制菜单类型接口，使用JdbcTemplate原生SQL，避免字段映射问题
         try {
             // 安全加固（Semgrep SQL_INJECTION）：id 为外部字符串，强制按数字型 ID 解析后再拼接，
             // 阻断 type_id = <id> 数字型 SQL 注入；非数字输入由 NumberFormatException 统一走失败分支。
             long validatedId = Long.parseLong(id);
-            // 20260527-陈伟华-直接拼接ID，避免参数绑定问题
             List<Map<String, Object>> list = jdbcTemplate.queryForList(
                 "SELECT * FROM sys_menu_type WHERE type_id = " + validatedId);
             if (list == null || list.isEmpty()) {
@@ -463,8 +454,8 @@ public class MenuCompatController {
                 return R.fail("Menu type name already exists");
             }
 
-            // 20260527-陈伟华-复制菜单类型：完整复制所有字段
-            // 20261018-chenweihua-安全整改（L-1）：全部值改用 ? 占位符绑定。
+            // 完整复制所有字段
+            // 全部值改用 ? 占位符绑定。
             // 原实现手工把单引号翻倍拼进 SQL，在 MySQL 反斜杠转义或多字节字符集下可被绕过，
             // 且同方法里 :449/:493 已经是 ? 绑定，同一文件两套口径。列名仍取自下面的
             // 硬编码数组（标识符位置无法参数化），值一律走绑定。
@@ -496,13 +487,12 @@ public class MenuCompatController {
                         + "VALUES (?, '1', '0', ?, CURRENT_TIMESTAMP, " + valuePlaceholders + ")",
                 insertArgs.toArray());
 
-            // 20260527-陈伟华-获取新插入的菜单类型ID
             // 安全加固（Semgrep SQL_INJECTION）：同上，名称走参数绑定而非手工转义拼接。
             List<Map<String, Object>> newTypeList = jdbcTemplate.queryForList(
                 "SELECT type_id FROM sys_menu_type WHERE name = ? ORDER BY type_id DESC LIMIT 1", finalName);
             Long newTypeId = newTypeList.isEmpty() ? null : ((Number) newTypeList.get(0).get("type_id")).longValue();
 
-            // 20260527-陈伟华-复制节点菜单：将原菜单类型的菜单完整复制到新菜单类型
+            // 将原菜单类型的菜单完整复制到新菜单类型
             List<Map<String, Object>> sourceMenus = jdbcTemplate.queryForList(
                 "SELECT * FROM sys_menu WHERE del_flag = '0' AND type = " + validatedId);
             log.debug("[CompatAPI] Copy menus: found {} menus for type_id={}", sourceMenus.size(), id);
@@ -517,10 +507,8 @@ public class MenuCompatController {
                 // 新的parent_id：如果原parent_id在映射表中存在，用新的id；否则保持0
                 Long newParentId = oldNewMenuIdMap.containsKey(parentId) ? oldNewMenuIdMap.get(parentId) : 0L;
 
-                // 20260527-陈伟华-构建完整的菜单INSERT语句，复制所有字段
                 StringBuilder menuColumns = new StringBuilder("menu_name, parent_id, sort, path, component, query_param, is_frame, is_cache, menu_type, visible, status, perms, icon, type, href, target, is_show, del_flag, create_time");
 
-                // 20260527-陈伟华-获取下一个序列值用于后续ID映射（使用ASSIGN_ID方式直接用雪花ID）
                 Long nextMenuId = ((Number) jdbcTemplate.queryForObject(
                     "SELECT FLOOR(RANDOM() * 9007199254740992 + 9007199254740992)::bigint", Long.class)).longValue();
                 log.debug("[CompatAPI] Copy menu: generated menu_id={}, name={}", nextMenuId, menuName);
@@ -636,14 +624,11 @@ public class MenuCompatController {
                 // create_time
                 menuValues.append("CURRENT_TIMESTAMP");
 
-                // 20260527-陈伟华-在INSERT中指定menu_id
                 jdbcTemplate.update(
                     "INSERT INTO sys_menu (menu_id, " + menuColumns + ") VALUES (" + nextMenuId + ", " + menuValues + ")");
 
-                // 20260527-陈伟华-记录新插入的菜单ID用于父子关系映射
                 oldNewMenuIdMap.put(oldMenuId, nextMenuId);
 
-                // 20260527-陈伟华-复制菜单扩展信息（完整复制所有字段）
                 List<Map<String, Object>> extendList = jdbcTemplate.queryForList(
                     "SELECT * FROM sys_menu_extend WHERE menu_id = " + oldMenuId);
                 if (!extendList.isEmpty()) {
@@ -674,11 +659,10 @@ public class MenuCompatController {
             log.debug("[CompatAPI] Copy menus: copied {} menus to new type_id={}", oldNewMenuIdMap.size(), newTypeId);
 
             Map<String, Object> response = new LinkedHashMap<>();
-            // 20260527-陈伟华-将typeId转为字符串，避免JS精度丢失
             response.put("id", newTypeId == null ? null : String.valueOf(newTypeId));
             response.put("name", finalName);
 
-            // 20260811-重构为 L1+L2：复制菜单类型后使目标 type 的列表缓存失效 + 全菜单缓存
+            // L1+L2：复制菜单类型后使目标 type 的列表缓存失效 + 全菜单缓存
             if (newTypeId != null) {
                 menuCompatCache.evictMenuList(newTypeId);
                 menuCompatCache.evictAllMenus();
@@ -692,7 +676,7 @@ public class MenuCompatController {
     }
 
     /**
-     * 20260527-陈伟华-SQL注入防护：转义单引号
+     * SQL注入防护：转义单引号
      */
     private String escapeSql(String value) {
         if (value == null) return "";
@@ -711,7 +695,6 @@ public class MenuCompatController {
 
         for (SysMenuType menuType : menuTypes) {
             Map<String, Object> item = new LinkedHashMap<>();
-            // 20260527-陈伟华-将typeId转为字符串，避免JS精度丢失
             item.put("typeId", menuType.getTypeId() == null ? null : String.valueOf(menuType.getTypeId()));
             item.put("name", menuType.getName());
             item.put("type", menuType.getType());
@@ -790,9 +773,8 @@ public class MenuCompatController {
 
     // ==================== Menu Node API (/menu/* paths) ====================
 
-    // 20260527-陈伟华-根据菜单类型获取菜单列表
-    // 20260718-陈伟华-修复：改用 PreparedStatement 防止 SQL 注入（isShow 参数原直接拼接存在注入风险）
-    // 20260730-陈伟华-性能优化：接入 MenuCompatCache Caffeine L1 缓存，命中时跳过 DB + 字段映射
+    // 改用 PreparedStatement 防止 SQL 注入（isShow 参数原直接拼接存在注入风险）
+    // 接入 MenuCompatCache Caffeine L1 缓存，命中时跳过 DB + 字段映射
     @GetMapping("/menu/getMenuByMenuType")
     @SaCheckLogin
     public R<Map<String, Object>> getMenuByMenuType(
@@ -804,7 +786,7 @@ public class MenuCompatController {
 
         String typeValue = (type == null || type.isBlank()) ? null : type.trim();
 
-        // 20260730-陈伟华-性能优化：parentId 固定 0、isShow 未传 时才走缓存；
+        // parentId 固定 0、isShow 未传 时才走缓存；
         // 若带其它过滤条件，缓存意义不大，直接走 DB
         boolean cacheable = "0".equals(parentId) && (isShow == null || isShow.isBlank()) && typeValue != null;
 
@@ -824,18 +806,18 @@ public class MenuCompatController {
         }
 
         try {
-            // 20260718-陈伟华-使用 JdbcTemplate + PreparedStatement，避免字符串拼接导致 SQL 注入
+            // JdbcTemplate + PreparedStatement，避免字符串拼接导致 SQL 注入
             // 查询条件全部用 ? 占位符，由 JdbcTemplate 自动转义
             StringBuilder sql = new StringBuilder("SELECT * FROM sys_menu WHERE del_flag = '0'");
             List<Object> args = new ArrayList<>();
 
             if (typeValue != null) {
-                // 20260718-陈伟华-精确匹配：直接用 type 的字符串值
+                // 直接用 type 的字符串值
                 // 大数精度丢失时前端传 2059538178981732000，精确匹配查不到 → 配合前缀匹配兜底
                 sql.append(" AND (CAST(type AS TEXT) = ?");
                 args.add(typeValue);
                 // 如果 type 是 16 位以上数字，同时做前缀匹配（取前 14 位）兜底精度丢失场景
-                // 20261015-判定式与前缀长度改用 MenuCompatCache 的常量：缓存 key 归一（normalizeKey）
+                // MenuCompatCache 的常量：缓存 key 归一（normalizeKey）
                 // 与本处 SQL 兜底必须同源于同一个规则，否则二者对「同一个菜单套」的认定会漂移，
                 // 又会出现按 type 清不掉缓存的脏键
                 if (MenuCompatCache.isBigDecimalId(typeValue)) {
@@ -853,7 +835,7 @@ public class MenuCompatController {
             }
             sql.append(" ORDER BY parent_id ASC, sort ASC, menu_id ASC");
 
-            // 20260718-陈伟华-使用 PreparedStatement，args 顺序对应 ? 占位符，自动防注入
+            // PreparedStatement，args 顺序对应 ? 占位符，自动防注入
             final List<Object> queryArgs = args;
             List<Map<String, Object>> rawMenus = jdbcTemplate.query(
                 con -> {
@@ -899,7 +881,7 @@ public class MenuCompatController {
                 if (converted.get("open_way") != null) {
                     converted.put("openWay", converted.get("open_way"));
                 }
-                // 20260831-修复：route_name → routeName 驼峰别名，
+                // route_name → routeName 驼峰别名，
                 // 前端 getNodeRouteName 读取 node.routeName，缺少此别名导致 SPA 菜单导航降级到 path 跳转，
                 // 在 open_way=tab 场景下与标签页/KeepAlive 机制冲突出现骨架屏卡死。
                 if (converted.get("route_name") != null) {
@@ -908,7 +890,7 @@ public class MenuCompatController {
                 resultMenus.add(converted);
             }
 
-            // 20260822-陈伟华-修复：列表接口合并 sys_menu_extend.ext_data 中的扩展字段。
+            // 列表接口合并 sys_menu_extend.ext_data 中的扩展字段。
             // 侧栏/菜单预览消费本列表接口，但 structure/structureValue 等扩展字段只保存在
             // ext_data JSON（见 save 保存逻辑），单查 getMenu 会合并、列表此前遗漏，
             // 导致“图片/图文”结构的菜单在左侧菜单/预览中拿不到结构图片而不显示图标。
@@ -927,7 +909,7 @@ public class MenuCompatController {
                     Map<Long, Map<String, Object>> extDataByMenuId = new HashMap<>();
                     for (SysMenuExtend ext : sysMenuExtendMapper.selectByMenuIds(menuIdList)) {
                         if (ext != null && ext.getMenuId() != null) {
-                            // 20261118-chenweihua：「更多设置」开关(more)/样式(moreCss)/指定URL(pointUrl) 存在扩展表的列上，
+                            // 「更多设置」开关(more)/样式(moreCss)/指定URL(pointUrl) 存在扩展表的列上，
                             // 不在 ext_data JSON 里。顶栏应用按钮要在侧栏菜单树中判节点级开关，故并入同一份扩展数据一起下发。
                             Map<String, Object> extFields = parseExtData(ext.getExtData());
                             putIfPresent(extFields, "more", ext.getMoreType());
@@ -953,10 +935,10 @@ public class MenuCompatController {
                             "popUpWidth", "popUpHeight", "subNameOne", "subNameTwo", "subNameThree",
                             "urlType", "urlCorresponding", "backgroundColour", "selectedIcon",
                             "menuTypeId", "sysMenuTypeUsers",
-                            // 20261116-chenweihua：访问弹框配置需要随列表下发，侧栏点击时据此判断是否请求弹框判定
+                            // 访问弹框配置需要随列表下发，侧栏点击时据此判断是否请求弹框判定
                             "popupEnable", "popupText", "popupUrl", "popupStrategy",
                             "popupWeekday", "popupMonthDay", "popupLimit", "popupAutoClose",
-                            // 20261118-chenweihua：节点级顶栏应用按钮配置（更多设置=是 / 样式 / 指定URL / 按钮位置）
+                            // 节点级顶栏应用按钮配置（更多设置=是 / 样式 / 指定URL / 按钮位置）
                             "more", "moreCss", "pointUrl", "appPos"
                         }) {
                             mergeIfAbsent(menu, extDataMap, key);
@@ -971,7 +953,7 @@ public class MenuCompatController {
             result.put("bizContainerMenus", new ArrayList<>());
             long _t1 = System.currentTimeMillis();
 
-            // 20260730-陈伟华-性能优化：DB 命中后写入缓存，下次同 type 直接命中
+            // DB 命中后写入缓存，下次同 type 直接命中
             if (cacheable) {
                 menuCompatCache.putMenuList(typeValue, resultMenus);
                 log.info("[MenuCompat] getMenuByMenuType type={} hit=DB->CACHED cost={}ms size={} cacheStats=[{}]",
@@ -1002,7 +984,7 @@ public class MenuCompatController {
 
         SysMenuExtend ext = sysMenuExtendMapper.selectByMenuId(id);
 
-        // 20260519-陈伟华-菜单管理100%对齐：详情接口返回旧jees-系统字段命名，保证编辑弹窗字段完整回显
+        // 详情接口返回旧jees-系统字段命名，保证编辑弹窗字段完整回显
         Map<String, Object> result = toCompatMenuMap(menu, ext);
         return R.ok(result);
     }
@@ -1036,7 +1018,7 @@ public class MenuCompatController {
         menu.setComponent(getString(params, "component"));
         menu.setPerms(getString(params, "perms"));
         menu.setRemark(getString(params, "remark"));
-        // 20260718-陈伟华-新增：打开方式，支持用户自定义菜单点击后的跳转行为（self/newPage/modal 等）
+        // 打开方式，支持用户自定义菜单点击后的跳转行为（self/newPage/modal 等）
         menu.setOpenWay(getString(params, "openWay"));
 
         Object parentIdObj = params.get("parentId");
@@ -1051,11 +1033,11 @@ public class MenuCompatController {
             } catch (NumberFormatException ignored) {
             }
         }
-        // 20260520-陈伟华-菜单管理排障：记录保存时父节点解析结果，定位“提交选择了上级但落库成顶级”问题
+        // 记录保存时父节点解析结果，定位“提交选择了上级但落库成顶级”问题
         log.debug("[MenuNodeDebug][Save] incoming parentId={}, parentObj={}, resolved parentId={}",
             params.get("parentId"), params.get("parent"), menu.getParentId());
 
-        // 20260718-陈伟华-统一排序字段：只使用 sort（已删除 order_num 列）
+        // 只使用 sort（已删除 order_num 列）
         Object sortObj = params.get("sort");
         if (sortObj != null) {
             menu.setSort(sortObj instanceof Number
@@ -1083,23 +1065,22 @@ public class MenuCompatController {
         menu.setIsCache(getString(params, "isCache", "0"));
         menu.setMenuType(getString(params, "menuType", "C"));
         menu.setVisible(getString(params, "visible", "0"));
-        // 20261020-chenweihua-去掉无条件的 setCreateTime：SysMenuEntity.createTime 没有
+        // setCreateTime：SysMenuEntity.createTime 没有
         // @TableField(fill=...)，MP 的 updateById 会把非 null 字段全部回写，
         // 于是每次编辑菜单都把 create_time 刷成"此刻"（历史菜单的创建时间被静默篡改，
         // 按 create_time 排序/审计的地方跟着失真）。新增分支里已经单独 set，这里不需要兜底。
 
         Map<String, Object> response = new LinkedHashMap<>();
 
-        // 20260527-陈伟华-确保返回的ID是字符串，避免JS精度丢失
         boolean isUpdate = menu.getMenuId() != null;
-        // 20261020-chenweihua-修复缓存失效空转：oldTypeId 必须在 updateById 之前读。
+        // oldTypeId 必须在 updateById 之前读。
         // 原实现在 update 之后才 selectById，取回来的已经是新 typeId，
         // 于是 oldTypeId.equals(newTypeId) 恒成立，菜单从 typeA 迁到 typeB 时
         // 旧 type 的列表缓存永不清理（前端一直看脏数据直到 TTL 到期）。
         // 同类接口 updateSort 就是「先查 typeId 再更新」，此处与之对齐。
         Long oldTypeId = null;
         if (isUpdate) {
-            // 20260519-陈伟华-菜单管理100%对齐：更新仅回写前端传入字段，避免覆盖历史值
+            // 更新仅回写前端传入字段，避免覆盖历史值
             SysMenuEntity oldMenu = sysMenuMapper.selectById(menu.getMenuId());
             oldTypeId = oldMenu != null ? oldMenu.getTypeId() : null;
             menu.setUpdateTime(java.time.LocalDateTime.now());
@@ -1113,9 +1094,9 @@ public class MenuCompatController {
             log.debug("[CompatAPI] POST /menu/save inserted menu, id={}", menu.getMenuId());
         }
 
-        // 20260730-陈伟华-性能优化：菜单变更后使缓存失效，避免前端读到脏数据
+        // 菜单变更后使缓存失效，避免前端读到脏数据
         // 注意：编辑场景下若菜单从 typeA 迁移到 typeB，需要同时清两个 type 的缓存
-        // 20261020-chenweihua-入参没带 typeId 说明所属分组没动，按库里读到的原 type 精确失效即可，
+        // typeId 说明所属分组没动，按库里读到的原 type 精确失效即可，
         // 不必再退化成 evict(null)（那会清掉全部 L1 并做一次 Redis KEYS 扫描）。
         Long evictTypeId = menu.getTypeId() != null ? menu.getTypeId() : oldTypeId;
         if (oldTypeId != null && menu.getTypeId() != null && !oldTypeId.equals(menu.getTypeId())) {
@@ -1131,10 +1112,10 @@ public class MenuCompatController {
             menuCompatCache.evict(null);
         }
 
-        // 20260519-陈伟华-菜单管理100%对齐：扩展字段写入sys_menu_extend，补齐旧jees-系统新增表单字段落库
+        // 扩展字段写入sys_menu_extend，补齐旧jees-系统新增表单字段落库
         Long savedMenuId = menu.getMenuId();
         if (savedMenuId != null) {
-            // 20261020-chenweihua-合并重复查询：sys_menu_extend 的主键就是 menu_id
+            // sys_menu_extend 的主键就是 menu_id
             // （SysMenuExtend.menuId 标了 @TableId，XML 里 selectByMenuId 也只按 menu_id 过滤），
             // 所以它和 selectById(savedMenuId) 取的是同一行，原来一次保存要查两遍。
             // 只查一次，用 extExists 记住「库里有没有这行」，末尾据此决定 update 还是 insert。
@@ -1159,7 +1140,7 @@ public class MenuCompatController {
             ext.setMoreUrl(getString(params, "pointUrl", ext.getMoreUrl()));
             ext.setVerifyPassword(getString(params, "pwd", ext.getVerifyPassword()));
 
-            // 20260519-陈伟华-菜单管理100%对齐：旧版未结构化字段统一存入extData，确保字段不丢失
+            // 旧版未结构化字段统一存入extData，确保字段不丢失
             Map<String, Object> extDataMap = parseExtData(ext.getExtData());
             putIfPresent(extDataMap, "urlOpen", params.get("urlOpen"));
             putIfPresent(extDataMap, "openMode", params.get("openMode"));
@@ -1175,19 +1156,19 @@ public class MenuCompatController {
             putIfPresent(extDataMap, "structureValue", params.get("structureValue"));
             putIfPresent(extDataMap, "windowWidth", params.get("windowWidth"));
             putIfPresent(extDataMap, "windowHeight", params.get("windowHeight"));
-            // 20260519-陈伟华-菜单管理100%对齐：兼容旧版弹窗尺寸字段命名
+            // 兼容旧版弹窗尺寸字段命名
             putIfPresent(extDataMap, "popUpWidth", params.get("popUpWidth"));
             putIfPresent(extDataMap, "popUpHeight", params.get("popUpHeight"));
             putIfPresent(extDataMap, "subNameOne", params.get("subNameOne"));
             putIfPresent(extDataMap, "subNameTwo", params.get("subNameTwo"));
             putIfPresent(extDataMap, "subNameThree", params.get("subNameThree"));
             putIfPresent(extDataMap, "urlType", params.get("urlType"));
-            // 20260519-陈伟华-菜单管理100%对齐：保留旧版流程/应用/文章对应对象ID字段
+            // 保留旧版流程/应用/文章对应对象ID字段
             putIfPresent(extDataMap, "urlCorresponding", params.get("urlCorresponding"));
             putIfPresent(extDataMap, "backgroundColour", params.get("backgroundColour"));
             putIfPresent(extDataMap, "selectedIcon", params.get("selectedIcon"));
             putIfPresent(extDataMap, "menuTypeId", params.get("menuTypeId"));
-            // 20261116-chenweihua：访问弹框配置统一存 ext_data，不改菜单表结构
+            // 访问弹框配置统一存 ext_data，不改菜单表结构
             putIfPresent(extDataMap, "popupEnable", params.get("popupEnable"));
             putIfPresent(extDataMap, "popupText", params.get("popupText"));
             putIfPresent(extDataMap, "popupUrl", params.get("popupUrl"));
@@ -1196,15 +1177,15 @@ public class MenuCompatController {
             putIfPresent(extDataMap, "popupMonthDay", params.get("popupMonthDay"));
             putIfPresent(extDataMap, "popupLimit", params.get("popupLimit"));
             putIfPresent(extDataMap, "popupAutoClose", params.get("popupAutoClose"));
-            // 20261118-chenweihua：推送类型(pushType)此前只回显不下存，导致节点级「更多设置」的内容类型保存后丢失
+            // 推送类型(pushType)此前只回显不下存，导致节点级「更多设置」的内容类型保存后丢失
             putIfPresent(extDataMap, "pushType", params.get("pushType"));
-            // 20261118-chenweihua：节点级顶栏应用按钮位置（left=折叠按钮处 / right=头像右边），同样存 ext_data 不改表结构
+            // 节点级顶栏应用按钮位置（left=折叠按钮处 / right=头像右边），同样存 ext_data 不改表结构
             putIfPresent(extDataMap, "appPos", params.get("appPos"));
-            // 20260519-陈伟华-菜单管理100%对齐：保留指定用户明细，确保编辑回显不丢失
+            // 保留指定用户明细，确保编辑回显不丢失
             putIfPresent(extDataMap, "sysMenuTypeUsers", params.get("sysMenuTypeUsers"));
             ext.setExtData(writeExtData(extDataMap));
 
-            // 20260718-陈伟华-修复：统一值域 0=密码、1=用户、2=不验证（后端删除"手机"）
+            // 统一值域 0=密码、1=用户、2=不验证（后端删除"手机"）
             Integer vt = getInt(params, "reqType", null);
             if (vt != null) {
                 ext.setVerifyType(vt);
@@ -1232,14 +1213,14 @@ public class MenuCompatController {
     @Transactional(rollbackFor = Exception.class)
     public R<Void> updateSort(@RequestParam("id") Long id, @RequestParam("sortOrder") Integer sortOrder) {
         log.debug("[CompatAPI] POST /menu/updateSort called, id={}, sortOrder={}", id, sortOrder);
-        // 20260730-陈伟华-性能优化：先查 typeId 用于后续缓存失效
+        // 先查 typeId 用于后续缓存失效
         SysMenuEntity existing = sysMenuMapper.selectById(id);
         SysMenuEntity menu = new SysMenuEntity();
         menu.setMenuId(id);
         menu.setSort(sortOrder);
         sysMenuMapper.updateById(menu);
 
-        // 20260811-重构为 L1+L2：排序变更后使该 type 的列表缓存失效 + 全菜单缓存
+        // L1+L2：排序变更后使该 type 的列表缓存失效 + 全菜单缓存
         if (existing != null && existing.getTypeId() != null) {
             menuCompatCache.evictMenuList(existing.getTypeId());
             menuCompatCache.evictAllMenus();
@@ -1250,7 +1231,6 @@ public class MenuCompatController {
         return R.ok();
     }
 
-    // 20260527-陈伟华-删除菜单节点接口，使用JdbcTemplate原生SQL
     @PostMapping("/menu/delMenu")
     @SaCheckPermission("system:menu:remove")
     @Transactional(rollbackFor = Exception.class)
@@ -1263,16 +1243,16 @@ public class MenuCompatController {
             return R.fail("Menu ID cannot be empty");
         }
 
-        // 20260730-陈伟华-性能优化：删除前先查 typeId 用于缓存失效
+        // 删除前先查 typeId 用于缓存失效
         SysMenuEntity existing = sysMenuMapper.selectById(menuId);
         Long typeIdForEvict = existing != null ? existing.getTypeId() : null;
 
         try {
-            // 20260907-chenweihua-安全加固：参数化查询防止SQL注入，修复CODE-C4
+            // 参数化查询防止SQL注入，修复CODE-C4
             int rows = jdbcTemplate.update("UPDATE sys_menu SET del_flag = '1' WHERE menu_id = ?", menuId);
             log.debug("[CompatAPI] Delete menu affected rows: {}", rows);
 
-            // 20260811-重构为 L1+L2：删除后使该 type 的列表缓存失效 + 全菜单缓存
+            // L1+L2：删除后使该 type 的列表缓存失效 + 全菜单缓存
             if (typeIdForEvict != null) {
                 menuCompatCache.evictMenuList(typeIdForEvict);
                 menuCompatCache.evictAllMenus();
@@ -1290,7 +1270,7 @@ public class MenuCompatController {
     // ==================== Menu Visit Popup ====================
 
     /**
-     * 20261116-chenweihua：菜单访问弹框判定。
+     * 菜单访问弹框判定。
      *
      * <p>前端访问配置了弹框的菜单时调用，后端按策略决定本次是否弹并记录次数。
      * 计数放后端是需求约束：前端本地计数换浏览器/清缓存即失真。</p>
@@ -1314,7 +1294,7 @@ public class MenuCompatController {
     // ==================== Verify APIs ====================
 
     /**
-     * 20261118-chenweihua：按菜单配置返回访问验证类型，不再恒返回 needVerify=false。
+     * 按菜单配置返回访问验证类型，不再恒返回 needVerify=false。
      *
      * 数据源 sys_menu_extend.verify_type（0=无验证、1=密码、2=手机、3=用户、4=部门、5=角色），
      * 与 verifyPassword 的判定共用同一份配置，二者必须保持一致。
@@ -1341,7 +1321,7 @@ public class MenuCompatController {
     }
 
     /**
-     * 20261118-chenweihua：按配置做真实口令校验（原为恒返回 verified=true 的兼容桩）。
+     * 按配置做真实口令校验（原为恒返回 verified=true 的兼容桩）。
      * 仅当 verify_type=1（密码）时才校验；未配置验证的菜单直接放行，保持原有访问体验。
      */
     @GetMapping("/menu/verify/pwd")
@@ -1377,7 +1357,7 @@ public class MenuCompatController {
     }
 
     /**
-     * 20261118-chenweihua：菜单访问校验（非密码类）。
+     * 菜单访问校验（非密码类）。
      *
      * 语义（verify_type 值域与前端 VerifyType 枚举一致）：
      * <ul>
@@ -1540,8 +1520,7 @@ public class MenuCompatController {
         return R.ok(backList);
     }
 
-    // 20260527-陈伟华-获取所有菜单（修复大数精度问题）
-    // 20260730-陈伟华-性能优化：接入 MenuCompatCache Caffeine L1 缓存
+    // 接入 MenuCompatCache Caffeine L1 缓存
     @GetMapping("/menu/getAllMenus")
     @SaCheckLogin
     public R<List<Map<String, Object>>> getAllMenus() {
@@ -1562,21 +1541,20 @@ public class MenuCompatController {
         wrapper.orderByAsc(SysMenuEntity::getSort);
         List<SysMenuEntity> menus = sysMenuMapper.selectList(wrapper);
 
-        // 20260527-陈伟华-将实体转为Map并处理大数ID
         List<Map<String, Object>> result = new ArrayList<>();
         for (SysMenuEntity menu : menus) {
             Map<String, Object> map = toCompatMenuMap(menu, null);
             result.add(map);
         }
 
-        // 20260730-陈伟华-性能优化：DB 命中后写入缓存
+        // DB 命中后写入缓存
         menuCompatCache.putAllMenus(result);
         long _t1 = System.currentTimeMillis();
         log.info("[MenuCompat] getAllMenus hit=DB->CACHED cost={}ms size={}", (_t1 - _t0), result.size());
         return R.ok(result);
     }
 
-    // 20260519-陈伟华-菜单管理100%对齐：统一输出旧jees-系统字段别名，确保查询/详情回显字段一一对应
+    // 统一输出旧jees-系统字段别名，确保查询/详情回显字段一一对应
     private Map<String, Object> toCompatMenuMap(SysMenuEntity menu, SysMenuExtend ext) {
         Map<String, Object> result = new LinkedHashMap<>();
         Long id = menu.getMenuId();
@@ -1584,7 +1562,7 @@ public class MenuCompatController {
         String parentIdText = menu.getParentId() == null ? null : String.valueOf(menu.getParentId());
         String typeIdText = menu.getTypeId() == null ? null : String.valueOf(menu.getTypeId());
 
-        // 20260520-陈伟华-菜单管理100%对齐：Long主键统一按字符串输出，避免前端JS精度丢失导致树结构断裂
+        // Long主键统一按字符串输出，避免前端JS精度丢失导致树结构断裂
         result.put("id", idText);
         result.put("menuId", idText);
         result.put("idLong", id);
@@ -1610,7 +1588,7 @@ public class MenuCompatController {
         result.put("isShow", menu.getIsShow());
         result.put("status", menu.getStatus());
         result.put("visible", menu.getVisible());
-        // 20260718-陈伟华-新增：打开方式字段，支持用户自定义菜单点击后的跳转行为
+        // 打开方式字段，支持用户自定义菜单点击后的跳转行为
         result.put("openWay", menu.getOpenWay());
         result.put("createDate", menu.getCreateTime());
 
@@ -1628,16 +1606,16 @@ public class MenuCompatController {
             result.put("more", ext.getMoreType());
             result.put("moreCss", ext.getMoreCss());
             result.put("pointUrl", ext.getMoreUrl());
-    // 20260718-陈伟华-修复：统一 verifyType 值域（0=无验证、1=密码、2=手机、3=用户、4=部门、5=角色），前后端共用
+    // 统一 verifyType 值域（0=无验证、1=密码、2=手机、3=用户、4=部门、5=角色），前后端共用
     // 回显：直接输出 verifyType 值
     // 保存：前端传 reqType（0-5），直接存入 verifyType
             result.put("reqType", ext.getVerifyType() == null ? null : String.valueOf(ext.getVerifyType()));
             result.put("pwd", ext.getVerifyPassword());
             result.put("contextMenuId", ext.getContextMenuId());
 
-            // 20260519-陈伟华-菜单管理100%对齐：扩展JSON字段统一回显，保证编辑表单与旧版一致
+            // 扩展JSON字段统一回显，保证编辑表单与旧版一致
             Map<String, Object> extDataMap = parseExtData(ext.getExtData());
-            // 20260718-陈伟华-修复：pushType 存于 extData，从 extData 回显
+            // pushType 存于 extData，从 extData 回显
             mergeIfAbsent(result, extDataMap, "pushType");
             mergeIfAbsent(result, extDataMap, "urlOpen");
             mergeIfAbsent(result, extDataMap, "openMode");
@@ -1653,19 +1631,19 @@ public class MenuCompatController {
             mergeIfAbsent(result, extDataMap, "structureValue");
             mergeIfAbsent(result, extDataMap, "windowWidth");
             mergeIfAbsent(result, extDataMap, "windowHeight");
-            // 20260519-陈伟华-菜单管理100%对齐：回显旧版弹窗尺寸字段命名
+            // 回显旧版弹窗尺寸字段命名
             mergeIfAbsent(result, extDataMap, "popUpWidth");
             mergeIfAbsent(result, extDataMap, "popUpHeight");
             mergeIfAbsent(result, extDataMap, "subNameOne");
             mergeIfAbsent(result, extDataMap, "subNameTwo");
             mergeIfAbsent(result, extDataMap, "subNameThree");
             mergeIfAbsent(result, extDataMap, "urlType");
-            // 20260519-陈伟华-菜单管理100%对齐：回显旧版流程/应用/文章对应对象ID字段
+            // 回显旧版流程/应用/文章对应对象ID字段
             mergeIfAbsent(result, extDataMap, "urlCorresponding");
             mergeIfAbsent(result, extDataMap, "backgroundColour");
             mergeIfAbsent(result, extDataMap, "selectedIcon");
             mergeIfAbsent(result, extDataMap, "menuTypeId");
-            // 20261116-chenweihua：访问弹框配置回显，编辑弹窗据此还原开关与策略
+            // 访问弹框配置回显，编辑弹窗据此还原开关与策略
             mergeIfAbsent(result, extDataMap, "popupEnable");
             mergeIfAbsent(result, extDataMap, "popupText");
             mergeIfAbsent(result, extDataMap, "popupUrl");
@@ -1674,16 +1652,16 @@ public class MenuCompatController {
             mergeIfAbsent(result, extDataMap, "popupMonthDay");
             mergeIfAbsent(result, extDataMap, "popupLimit");
             mergeIfAbsent(result, extDataMap, "popupAutoClose");
-            // 20261118-chenweihua：节点级顶栏应用按钮位置回显（addChild.vue 的「位置」下拉）
+            // 节点级顶栏应用按钮位置回显（addChild.vue 的「位置」下拉）
             mergeIfAbsent(result, extDataMap, "appPos");
-            // 20260519-陈伟华-菜单管理100%对齐：回显指定用户明细，恢复旧版用户选择显示
+            // 回显指定用户明细，恢复旧版用户选择显示
             mergeIfAbsent(result, extDataMap, "sysMenuTypeUsers");
         }
 
         return result;
     }
 
-    // 20260519-陈伟华-菜单管理100%对齐：保存菜单类型配置数组，优先取configs，兼容单字段回退
+    // 保存菜单类型配置数组，优先取configs，兼容单字段回退
     private void syncMenuTypeConfigs(Long menuTypeId, Map<String, Object> params) {
         if (menuTypeId == null || params == null) {
             return;
@@ -1836,7 +1814,7 @@ public class MenuCompatController {
         }
     }
 
-    // 20260519-陈伟华-菜单管理100%对齐：构造兼容树形菜单（children）
+    // 构造兼容树形菜单（children）
     private List<Map<String, Object>> buildCompatMenuTree(List<SysMenuEntity> allMenus) {
         Map<Long, List<SysMenuEntity>> childrenMap = new LinkedHashMap<>();
         for (SysMenuEntity menu : allMenus) {
@@ -1895,7 +1873,7 @@ public class MenuCompatController {
         return new ArrayList<>();
     }
 
-    // 20260527-大数ID处理辅助方法：将任何类型的ID转为Long
+    // 将任何类型的ID转为Long
     protected Long parseId(Object idObj) {
         if (idObj == null) return null;
         try {
@@ -1911,7 +1889,7 @@ public class MenuCompatController {
         }
     }
 
-    // 20260527-大数ID处理辅助方法：将任何类型的ID转为String
+    // 将任何类型的ID转为String
     protected String parseIdStr(Object idObj) {
         if (idObj == null) return null;
         if (idObj instanceof Number) {
@@ -1920,7 +1898,7 @@ public class MenuCompatController {
         return idObj.toString().trim();
     }
 
-    // 20260527-陈伟华-通用方法：将Map中的大数ID字段转为字符串，避免JS精度丢失
+    // 将Map中的大数ID字段转为字符串，避免JS精度丢失
     // 适用场景：从数据库直接返回的实体Map，需要转换为JSON时使用
     @SuppressWarnings("unchecked")
     protected Map<String, Object> convertBigIntIdsToString(Map<String, Object> source) {
@@ -1955,7 +1933,7 @@ public class MenuCompatController {
         return result;
     }
 
-    // 20260527-陈伟华-通用方法：将List<Map>中的大数ID字段转为字符串
+    // 将List<Map>中的大数ID字段转为字符串
     protected List<Map<String, Object>> convertBigIntIdsToString(List<Map<String, Object>> sourceList) {
         if (sourceList == null) return null;
         List<Map<String, Object>> result = new ArrayList<>();

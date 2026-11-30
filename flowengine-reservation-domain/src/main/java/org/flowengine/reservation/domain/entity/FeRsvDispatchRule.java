@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 派单规则。
- * 20261007-chenweihua：对应 fe_rsv_dispatch_rule，一个服务可配多条，按 priority 依次尝试。
+ * 对应 fe_rsv_dispatch_rule，一个服务可配多条，按 priority 依次尝试。
  *
  * <p><b>一条服务配多条规则而非一条</b>：现实派单往往带兜底。
  * 例如「先按技能匹配 → 技能匹配不上按负载最低 → 负载都满了转人工」，

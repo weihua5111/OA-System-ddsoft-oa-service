@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 微博创建DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "微博创建DTO")

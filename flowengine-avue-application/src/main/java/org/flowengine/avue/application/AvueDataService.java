@@ -36,7 +36,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * 20261003-chenweihua：Avue 表格的数据执行器（R2-3 的地基）
+ * Avue 表格的数据执行器（R2-3 的地基）
  * <p>
  * 安全红线（不可绕过）：
  * 1. configId 不接受真实表名，只能经绑定表解析出物理表名；
@@ -135,7 +135,7 @@ public class AvueDataService {
         long id = parseRowId(rowId);
         String columnSql = String.join(", ", buildSelectColumns(target.meta).stream()
                 .map(FormTableManagerService::quoteIdent).toArray(String[]::new));
-        // E2：与 page 同口径的范围过滤——知道他人行 ID 也读不到（20261004-chenweihua）
+        // E2：与 page 同口径的范围过滤——知道他人行 ID 也读不到（
         StringBuilder where = new StringBuilder(" WHERE id = ? AND del_flag = 0 ");
         List<Object> args = new ArrayList<>(List.of((Object) id));
         appendRowScope(target.binding, where, args);
@@ -333,7 +333,7 @@ public class AvueDataService {
         sets.add("update_time = ?::timestamp");
         args.add(LocalDateTime.now());
         args.add(id);
-        // E2：范围谓词并进 UPDATE 的 WHERE，越权行命中 0 行、与"不存在"同口径报错（20261004-chenweihua）
+        // E2：范围谓词并进 UPDATE 的 WHERE，越权行命中 0 行、与"不存在"同口径报错（
         StringBuilder where = new StringBuilder(" WHERE id = ? AND del_flag = 0 ");
         appendRowScope(target.binding, where, args);
         String sql = "UPDATE " + FormTableManagerService.quoteIdent(target.meta.getTableName())
@@ -362,7 +362,7 @@ public class AvueDataService {
         List<Object> args = new ArrayList<>();
         args.add(LocalDateTime.now());
         args.addAll(ids);
-        // E2：范围谓词收口——批量删同样只删自己有权看到的行（20261004-chenweihua）
+        // E2：范围谓词收口——批量删同样只删自己有权看到的行（
         appendRowScope(target.binding, where, args);
         String sql = "UPDATE " + FormTableManagerService.quoteIdent(target.meta.getTableName())
                 + " SET del_flag = 1, update_time = ?::timestamp" + where;

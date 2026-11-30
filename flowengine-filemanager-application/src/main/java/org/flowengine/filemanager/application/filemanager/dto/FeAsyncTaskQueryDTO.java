@@ -7,9 +7,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-异步任务查询 DTO
+ * 异步任务查询 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "异步任务查询")
 public record FeAsyncTaskQueryDTO(

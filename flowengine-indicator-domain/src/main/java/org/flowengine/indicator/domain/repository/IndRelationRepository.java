@@ -5,7 +5,6 @@ import org.flowengine.indicator.domain.model.IndRelation;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 指标关系仓储端口（构成/关联/层级）。
  */
 public interface IndRelationRepository {

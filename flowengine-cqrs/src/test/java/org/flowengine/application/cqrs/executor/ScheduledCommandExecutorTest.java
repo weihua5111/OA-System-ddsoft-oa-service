@@ -15,8 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * ScheduledCommandExecutor 单元测试
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-07-25
  */
 @DisplayName("ScheduledCommandExecutor 测试")
 @Tag("dev")

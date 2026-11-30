@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 激励交易流水（契约 04 卷通用资源 incentiveTxn / 附录 A.50，真源 demo/incentive.ts IncentiveTxn）。
- * 20261116-chenweihua：owner 档独立归属；计提引擎按 txnType+period 取数。
+ * owner 档独立归属；计提引擎按 txnType+period 取数。
  */
 @Data
 @Accessors(chain = true)

@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
  * <p>
  * 本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

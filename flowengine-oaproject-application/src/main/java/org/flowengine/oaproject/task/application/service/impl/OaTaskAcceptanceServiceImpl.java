@@ -28,8 +28,6 @@ import java.util.stream.Collectors;
  * 通过人数达到 requiredCount。驳回一律退回进行中，全部留痕。
  * 验收通过/驳回通过 {@link OaTaskService} 驱动任务 9 态状态机。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
@@ -91,7 +89,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         po.setApproverId(userId);
         po.setApproverName(userName);
         acceptanceMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：发起验收（after 拼 mode+明细数）
+        // 补操作日志：发起验收（after 拼 mode+明细数）
         taskLogService.record(dto.taskId(), "acceptance", "发起验收", null,
                 dto.mode() + "，明细" + (dto.acceptanceItems() == null ? 0 : dto.acceptanceItems().size()) + "项",
                 userId, userName);
@@ -125,7 +123,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
             // 会签/逐级未达标：仅记录本次通过，任务仍停留待验收
             acceptanceMapper.updateById(po);
         }
-        // 20261120-chenweihua 补操作日志：验收通过（after 拼 score+comment）
+        // 补操作日志：验收通过（after 拼 score+comment）
         taskLogService.record(po.getTaskId(), "acceptance", "验收通过", null,
                 "评分" + score + "：" + po.getComment(), userId, userName);
     }
@@ -159,7 +157,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         if (task == null) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("任务不存在: id=" + taskId);
         }
-        // 20261120-chenweihua 负责人可直接提交验收（产品决策，同状态直改绕过规则）；
+        // 负责人可直接提交验收（产品决策，同状态直改绕过规则）；
         // 非负责人仍须待提交/待验收，防止未开始任务被发起验收
         if (!Objects.equals(task.ownerId(), userId)
                 && !Objects.equals(task.status(), OaTaskStatus.SUBMITTED)

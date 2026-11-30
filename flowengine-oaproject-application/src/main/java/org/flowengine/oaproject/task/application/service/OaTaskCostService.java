@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 成本台账服务（B-P4-02：人工/物资/外包 + 超支预警）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskCostService {
 

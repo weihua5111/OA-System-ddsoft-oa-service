@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 试卷模板Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface TestpaperTemplateMapper extends BaseMapper<TestpaperTemplatePO> {

@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * 流程分类Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface CategoryMapper extends BaseMapper<CategoryPO> {
@@ -56,7 +54,7 @@ public interface CategoryMapper extends BaseMapper<CategoryPO> {
     /**
      * 根据字符串形式的主键 id 查询（fe_wf_category.id 为 bigint,字符串不能直接比较）。
      * <p>
-     * 20260801-新增：用于兼容前端因 JS Number 精度丢失(2^53)导致传过来的 id 末几位错位,
+     * 用于兼容前端因 JS Number 精度丢失(2^53)导致传过来的 id 末几位错位,
      *          但因为请求时又是 JSON 序列化后的 Number(被丢精度),后端拿到的数字本身已无法
      *          在 Long 域内匹配原记录。本方法把字符串作为查询条件,通过 CAST 比对避免
      *          PostgreSQL 报 bigint = character varying。
@@ -70,7 +68,7 @@ public interface CategoryMapper extends BaseMapper<CategoryPO> {
     CategoryPO selectByIdAsString(@Param("idAsText") String idAsText);
 
     /**
-     * 20260804-bug-fix：按业务分类ID批量查询（fe_wf_category.category_id 是 UUID 字符串，
+     * fix：按业务分类ID批量查询（fe_wf_category.category_id 是 UUID 字符串，
      *          BaseMapper.selectBatchIds 默认按 @TableId 走，与本表无关）。
      * <p>
      * 修复原因：buildDrafts/buildPublished 之前误用 selectBatchIds 传业务 ID，

@@ -14,7 +14,7 @@ import org.flowengine.partner.domain.query.FePartnerTerminalStoreQuery;
 
 /**
  * 渠道门店与报单应用服务（契约 03 卷 §3.3 专项族 channel）。
- * 20261116-chenweihua：父伙伴 owner 档子资源；契约无门店 create/update/delete 端点，
+ * 父伙伴 owner 档子资源；契约无门店 create/update/delete 端点，
  * 门店主数据由运维导入，本服务只承接 list 与扩铺/闭店/重开/报单流转动作。
  */
 public interface FePartnerChannelService {

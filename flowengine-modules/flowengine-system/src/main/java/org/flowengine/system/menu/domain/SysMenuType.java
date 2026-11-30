@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 菜单类型实体
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)
@@ -124,7 +123,7 @@ public class SysMenuType implements Serializable {
         this.choose = choose;
     }
 
-    // 20260527-解决JS大数精度丢失：将id转为字符串返回
+    // 将id转为字符串返回
     @TableField(exist = false)
     private String idStr;
 
@@ -140,7 +139,7 @@ public class SysMenuType implements Serializable {
     @TableField(exist = false)
     private String extend1;
 
-    // 20260519-陈伟华-菜单管理100%对齐：支持菜单类型多配置数组回显（旧jees-系统configs行为）
+    // 支持菜单类型多配置数组回显（旧jees-系统configs行为）
     @TableField(exist = false)
     private List<SysMenuTypeConfig> configs;
 

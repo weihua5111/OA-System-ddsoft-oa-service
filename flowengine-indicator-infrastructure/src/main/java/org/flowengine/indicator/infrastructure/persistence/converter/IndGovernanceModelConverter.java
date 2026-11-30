@@ -59,7 +59,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 治理类 PO ↔ 领域模型。SQL 敏感词换名列在此映射回契约字段：
  * fromTime/toTime→from/to、description→desc、tableName/fieldName→table/field。
  * JSON 文本列用共享 ObjectMapper 解析（线程安全）；解析失败显性抛错，不静默吞掉。

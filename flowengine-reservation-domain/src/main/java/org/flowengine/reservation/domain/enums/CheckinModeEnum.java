@@ -2,7 +2,7 @@ package org.flowengine.reservation.domain.enums;
 
 /**
  * 签到方式枚举。
- * 20261007-chenweihua：依据功能方案 §5.3 步骤 7 与 fe_rsv_service_rule.checkin_mode 定义。
+ * 依据功能方案 §5.3 步骤 7 与 fe_rsv_service_rule.checkin_mode 定义。
  *
  * <p>四种方式的取证强度不同：二维码与核销码能证明「本人到场」，定位只能证明「设备在附近」，
  * 手动则是兜底（门禁坏了、老人不会用手机）。所以核验端必须记录用的是哪种方式——

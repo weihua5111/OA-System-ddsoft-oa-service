@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 文档库接口（20261127-chenweihua，契约 05 §18）
+ * 文档库接口（，契约 05 §18）
  */
 @Slf4j
 @RequiredArgsConstructor

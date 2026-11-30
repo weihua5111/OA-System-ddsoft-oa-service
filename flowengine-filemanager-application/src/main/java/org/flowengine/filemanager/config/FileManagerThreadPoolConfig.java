@@ -7,9 +7,9 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import java.util.concurrent.*;
 
 /**
- * 20260330-文件管理模块-独立线程池配置
+ * 独立线程池配置
  * 遵循《SpringBoot 大型企业后台高性能架构约束文档》
- * 
+ *
  * 配置要点：
  * 1. 独立线程池，禁止与其他模块共享
  * 2. 使用有界队列，避免任务堆积导致OOM
@@ -21,7 +21,6 @@ import java.util.concurrent.*;
 public class FileManagerThreadPoolConfig {
 
     /**
-     * 20260330-文件管理主线程池
      * 用于：文件操作、版本管理、收藏等业务逻辑
      */
     @Bean("fileManagerExecutor")
@@ -40,7 +39,6 @@ public class FileManagerThreadPoolConfig {
     }
 
     /**
-     * 20260330-文件上传线程池（IO密集型）
      * 用于：分片上传、文件下载等IO密集型操作
      */
     @Bean("fileUploadExecutor")
@@ -65,7 +63,6 @@ public class FileManagerThreadPoolConfig {
     }
 
     /**
-     * 20260330-预览转换线程池
      * 用于：Office转PDF、生成预览等CPU密集型操作
      */
     @Bean("filePreviewExecutor")
@@ -84,7 +81,6 @@ public class FileManagerThreadPoolConfig {
     }
 
     /**
-     * 20260330-定时任务线程池
      * 用于：缓存清理、过期文件清理等定时任务
      */
     @Bean("fileSchedulerExecutor")

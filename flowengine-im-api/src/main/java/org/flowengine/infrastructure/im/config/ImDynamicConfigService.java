@@ -10,16 +10,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 20260908-新增：IM动态配置服务
+ * IM动态配置服务
  * <p>
- * 20260911-修正：按在线规模切换的参数分两类——
+ * 按在线规模切换的参数分两类——
  * <ul>
  *   <li><b>已生效</b>：SSE/WS 连接上限、推送限流 Semaphore、背压阈值（由 RealtimePush / Sse / Registry 读取）；</li>
  *   <li><b>仅建议值（advisory）</b>：{@code dbMaxPoolSize}、{@code redisLettuceMax*}、{@code redissonPoolSize}、
  *       线程池 core/max —— <b>不会</b>回写 Hikari/Lettuce/Executor Bean，避免运维误判已弹性扩容。</li>
  * </ul>
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service

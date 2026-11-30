@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 样式配置 Mapper 接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface StyleConfigMapper extends BaseMapper<StyleConfig> {

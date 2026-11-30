@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
 /**
  * 市场分类服务实现类
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

@@ -19,7 +19,7 @@ import java.util.Set;
 /**
  * 演示模式入口守卫：拦「不写库、但会产生副作用」的写请求。
  *
- * <p>20261123-chenweihua：为什么还需要这一层——库里的数据已由 {@code DemoWriteGuardInterceptor}
+ * <p>：为什么还需要这一层——库里的数据已由 {@code DemoWriteGuardInterceptor}
  * 与 {@code DemoModeJdbcTemplate} 兜住，但有三类写没有经过它们：
  * <ol>
  *   <li>Flowable 自带 servlet 的 REST 接口（{@code /process-api} 等），走引擎自己的 SqlSessionFactory；</li>
@@ -67,10 +67,10 @@ public class DemoModeWriteFilter extends OncePerRequestFilter {
             "/fe/file/office/quire/**",
             // 文件版本回滚（覆盖当前文件）
             "/fe/file/version/restore",
-            // ===== 上传入口（20261123-chenweihua）=====
+            // ===== 上传入口（
             // 演示模式下上传会先落盘、再写 fe_file_manager/sys_oss/附件表，库层守卫拦不住磁盘侧，
             // 拦在入口才是"演示站不新增任何内容"的完整口径。以下清单与
-            // docs/20260812-统一附件上传使用指南.md 的端点映射表一一对应，新增上传入口时两处同步。
+            // docs/ 的端点映射表一一对应，新增上传入口时两处同步。
             // 统一上传入口（含普通上传、切片上传、断点续传）
             "/admin/file_upload/**",
             // 工作流：流程附件、附件表单、外部应用附件、印章

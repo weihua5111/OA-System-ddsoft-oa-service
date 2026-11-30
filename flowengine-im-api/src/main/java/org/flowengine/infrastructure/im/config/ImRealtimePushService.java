@@ -21,11 +21,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 20260902-新增：IM 实时推送统一门面。
+ * IM 实时推送统一门面。
  * <p>
- * 20260911：接入多实例集群桥；群推送走有界并行；限流许可 finally release。
+ * 接入多实例集群桥；群推送走有界并行；限流许可 finally release。
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service

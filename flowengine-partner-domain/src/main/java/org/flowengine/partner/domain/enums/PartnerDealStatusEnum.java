@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 免登录报备状态（契约 04 卷 §4.7 deal_status）。
- * 20261116-chenweihua：submitted 待受理 / accepted 已受理（保护期）/ rejected 已驳回（释放归因额度）。
+ * submitted 待受理 / accepted 已受理（保护期）/ rejected 已驳回（释放归因额度）。
  */
 @Getter
 public enum PartnerDealStatusEnum {

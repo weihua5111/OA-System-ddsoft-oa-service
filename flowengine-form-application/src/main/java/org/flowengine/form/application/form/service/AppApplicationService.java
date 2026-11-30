@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
 /**
  * 应用应用服务
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service("formAppService")
@@ -39,7 +38,7 @@ public class AppApplicationService implements AppService {
 
     private final AppRepository appRepository;
     private final AppClassifyRepository appClassifyRepository;
-    // 20261118-chenweihua：常用应用改为真实点击计数（fe_app_recently_used），补齐原 TODO 实现
+    // 常用应用改为真实点击计数（fe_app_recently_used），补齐原 TODO 实现
     private final AppRecentlyUsedRepository appRecentlyUsedRepository;
 
     /** 工作流模块基地址 */
@@ -354,7 +353,7 @@ public class AppApplicationService implements AppService {
      */
     @Override
     public Map<String, Object> findUsedApplication(String source, String userId) {
-        // 20261118-chenweihua：常用应用 = 用户点击次数倒序（同次数按最近点击时间）。
+        // 常用应用 = 用户点击次数倒序（同次数按最近点击时间）。
         // source 仅记录点击来源不做过滤：常用应用要跨页面入口聚合，过滤会导致换个入口就看不到常用项
         Map<String, Object> result = new HashMap<>();
         List<Map<String, Object>> data = new ArrayList<>();
@@ -384,7 +383,7 @@ public class AppApplicationService implements AppService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void insertUsedApplication(String appId, String userId, String source) {
-        // 20261118-chenweihua：一次点击一条 upsert（无则插入、有则次数+1），数据库原子累加防并发丢计数
+        // 一次点击一条 upsert（无则插入、有则次数+1），数据库原子累加防并发丢计数
         if (StrUtil.isBlank(appId) || StrUtil.isBlank(userId)) {
             return;
         }

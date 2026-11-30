@@ -24,11 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 价格政策通用资源接口（契约 03 卷通用资源 pricePolicy / 附录 A.36：/partner/pricePolicy）。
  *
- * <p>20261116-chenweihua：company 档——价格政策跨分公司统一，无归属列、豁免 owner 收敛。
+ * <p>：company 档——价格政策跨分公司统一，无归属列、豁免 owner 收敛。
  * 接口形状统一 GET list / GET {id} / POST / PUT / DELETE；list 直接返回 TableDataInfo（顶层 rows）。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerPricePolicyController")

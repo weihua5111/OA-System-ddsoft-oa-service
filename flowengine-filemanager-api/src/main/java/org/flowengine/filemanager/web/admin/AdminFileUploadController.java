@@ -22,7 +22,7 @@ import java.util.*;
 /**
  * 文件上传兼容 Controller —— 全系统统一附件上传入口。
  *
- * <p><b>统一约定（必须遵守，见《docs/20260812-统一附件上传使用指南.md》）</b>：</p>
+ * <p><b>统一约定（必须遵守，见《docs/：</p>
  * <ul>
  *   <li>所有业务模块的文件上传都走 {@code POST /admin/file_upload/direct}，不要再各自新写上传接口。</li>
  *   <li>通过请求参数 {@code type} 指定模块标识（如 im、workflow、avatar），存储路径为
@@ -51,9 +51,9 @@ public class AdminFileUploadController {
     private final FeFileOperationService operationService;
     private final FeFileManagerMapper fileManagerMapper;
     private final FeFileAuthShareService authShareService;
-    // 20261005-chenweihua：文件存储端口，上传落盘/预览/下载读取统一走存储抽象
+    // 文件存储端口，上传落盘/预览/下载读取统一走存储抽象
     private final FileStorage fileStorage;
-    // 20261123-chenweihua：临时态维护（上传成功但业务未登记的文件 72h 后回收）
+    // 临时态维护（上传成功但业务未登记的文件 72h 后回收）
     private final FeFileTempStateService tempStateService;
 
     public AdminFileUploadController(FeFileOperationService operationService,
@@ -98,7 +98,7 @@ public class AdminFileUploadController {
                 return R.fail(validation.getMessage());
             }
 
-            // 20261018-chenweihua-安全整改（H-8）：与 FeFileManagerController 同因同解，
+            // 与 FeFileManagerController 同因同解，
             // validate() 不拦 html/svg/xml，而落盘目录静态映射 + security.excludes 的
             // /**/*.html 会让上传的脚本文件匿名可访问，构成同源存储型 XSS。
             String originalFilename = uploadFile.getOriginalFilename();
@@ -136,7 +136,7 @@ public class AdminFileUploadController {
                 fileHref, savePath, parentIdLong, userId, userName
             );
 
-            // 20261123-chenweihua：没有 parentId 的属于"业务先传文件、随后再登记"的用法，
+            // 没有 parentId 的属于"业务先传文件、随后再登记"的用法，
             // 打临时态；72h 内没被业务登记就由定时任务回收，避免登记失败留下孤儿文件。
             // 带 parentId 的是文件管理器里的正式落盘，直接视为已确认。
             if (parentIdLong == null) {
@@ -151,7 +151,7 @@ public class AdminFileUploadController {
             fileInfo.put("fileSize", uploadFile.getSize());
             fileInfo.put("fileType", fileType);
             fileInfo.put("fileHref", fileHref);
-            // 20261123-chenweihua：老页面/老组件按 url、relativePath 取值，统一入口是唯一落盘方，
+            // 老页面/老组件按 url、relativePath 取值，统一入口是唯一落盘方，
             // 这里直接给出同一路径的三个别名，避免为了拿"url"再保留第二套上传端点。
             fileInfo.put("url", fileHref);
             fileInfo.put("relativePath", fileHref.startsWith("/") ? fileHref.substring(1) : fileHref);
@@ -185,7 +185,7 @@ public class AdminFileUploadController {
      * <p>模块标识必须来自 {@link FileStorageUtils} 的模块白名单，避免前端传任意字符串
      * （如 {@code ../../}、盘符）造成目录穿越或污染目录结构。未匹配时回退默认模块。</p>
      *
-     * <p>20261123-chenweihua：判定逻辑收敛到 {@code FileStorageUtils.resolveModule}。
+     * <p>：判定逻辑收敛到 {@code FileStorageUtils.resolveModule}。
      * 此前本方法手抄了一份白名单，和 {@code FlowEngineFileUploadUtils} 那份对不上
      * （缺 contract/crm、新闻目录写成 news），同一个 type 在不同上传入口落盘目录不同。</p>
      *
@@ -318,7 +318,7 @@ public class AdminFileUploadController {
         }
     }
 
-    /** 20261018-chenweihua-安全整改（L-4）：收敛到公共实现，原私有副本会返回带路径分隔符的「后缀」 */
+    /** 收敛到公共实现，原私有副本会返回带路径分隔符的「后缀」 */
     private String extractSuffix(String filename) {
         return FileSecurityValidator.extractSuffix(filename);
     }

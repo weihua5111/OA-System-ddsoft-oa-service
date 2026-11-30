@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 发票类型。
- * 20261026-chenweihua：取值来自契约 §3.7，票种决定税率与是否需要抵扣，
+ * 取值来自契约 §3.7，票种决定税率与是否需要抵扣，
  * 因此不允许前端随意传字符串。
  */
 public enum InvoiceTypeEnum {

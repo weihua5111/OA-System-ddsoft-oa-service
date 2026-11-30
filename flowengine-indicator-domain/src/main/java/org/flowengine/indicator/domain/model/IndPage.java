@@ -6,7 +6,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 分页外壳（契约 Paged<T> = {list, total}）。前端请求层对 {code,msg,data:{total,list}}
  * 会自动解包取内层 data，故 total 必须与 list 同级。
  */

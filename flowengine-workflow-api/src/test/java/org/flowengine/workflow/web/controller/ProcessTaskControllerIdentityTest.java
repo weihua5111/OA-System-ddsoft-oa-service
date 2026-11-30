@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 /**
  * ProcessTaskController 身份来源回归测试。
  *
- * <p>20261015-chenweihua：覆盖两轮整改的锁点 ——
+ * <p>：覆盖两轮整改的锁点 ——
  * ① 身份只能来自认证上下文，客户端无法再通过 assignee/userId 参数指定他人；
  * ② 身份口径是<b>数字用户主键</b>而非 {@code sys_user:N} 登录标识，
  * 否则一次签收就会把错误格式写进 Flowable 与 fe_wf_task.assignee 并被监听器扩散。

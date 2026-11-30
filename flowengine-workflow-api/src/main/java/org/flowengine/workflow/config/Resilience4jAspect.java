@@ -23,8 +23,6 @@ import java.lang.reflect.Method;
  * - 基于 Resilience4j CircuitBreaker 的熔断保护
  * - 自动降级处理
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Aspect

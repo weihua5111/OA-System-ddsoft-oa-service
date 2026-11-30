@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 阶段与关口应用服务（20261127-chenweihua，契约 05 §6）
+ * 阶段与关口应用服务（，契约 05 §6）
  * <p>
  * Stage-Gate：Go 结论要求检查项全勾；推进只认上一阶段（按 sort_no）Go，
  * 推进时补写上一阶段 actual_end 与新阶段 actual_start，项目 current_stage_id 同步指向。

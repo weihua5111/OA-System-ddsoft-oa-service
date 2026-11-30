@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接 MDF 申请状态（契约 04 卷通用资源 mdf / 附录 A.42 Mdf.status）。
- * 20261116-chenweihua：apply 申请中 / approved 已批准 / executed 已执行 / reimbursed 已核销；§4.7 未列补齐。
+ * apply 申请中 / approved 已批准 / executed 已执行 / reimbursed 已核销；§4.7 未列补齐。
  */
 @Getter
 public enum PartnerMdfStatusEnum {

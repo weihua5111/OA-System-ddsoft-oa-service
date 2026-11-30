@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 供应商工作台只读服务实现（契约 06 卷 §6.6）。20261117-chenweihua：只注入 Repository 端口 + 待办支撑；
+ * 供应商工作台只读服务实现（契约 06 卷 §6.6）。：只注入 Repository 端口 + 待办支撑；
  * 全部按 supplierId 服务端过滤（P8：A 查 B 返回空）；channel 转文案；保证金经报名关联聚合；
  * 可参与标段按品类准入 + 黑名单判定 eligible，预算只给 budgetHint。
  */

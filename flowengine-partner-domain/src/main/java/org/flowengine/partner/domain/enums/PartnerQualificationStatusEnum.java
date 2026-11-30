@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 资质证照状态（契约 01 卷 §1.5 qualification_status）。
- * 20261115-chenweihua：qualification.status 取值收敛到此枚举，后端不得另立同义值。
+ * qualification.status 取值收敛到此枚举，后端不得另立同义值。
  */
 @Getter
 public enum PartnerQualificationStatusEnum {

@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261003-chenweihua：G3 数据引用增强（跨表过滤 / 级联）服务层单测。
+ * G3 数据引用增强（跨表过滤 / 级联）服务层单测。
  * <p>
  * 意图：钉死 ref 端点的行为契约——
  * ①固定值过滤（filterValue）走缓存且行为与 G2 完全一致（回归护栏）；

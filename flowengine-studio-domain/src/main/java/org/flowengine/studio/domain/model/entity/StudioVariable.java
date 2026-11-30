@@ -18,9 +18,7 @@ import java.time.LocalDateTime;
  * <p>
  * 对应表 studio_variable。value 字符串化，真实类型见 valueType。
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.util.Set;
 
 /**
- * 20260513-修复：安全响应头过滤器
+ * 安全响应头过滤器
  * <p>
  * 为所有响应添加安全相关的响应头，特别是允许 WebSocket 连接：
  * - Content-Security-Policy: connect-src * ws: wss:
@@ -28,7 +28,6 @@ import java.util.Set;
  * {@code flowengine.cors.allowed-origins} 白名单（与 CorsSecurityConfig 同一配置）回显请求
  * Origin，白名单外来源不再获得跨域授权；同源请求（无 Origin 头）行为不受影响。
  *
- * @author 陈伟华
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)

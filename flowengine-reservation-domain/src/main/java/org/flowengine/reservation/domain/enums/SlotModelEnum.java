@@ -2,7 +2,7 @@ package org.flowengine.reservation.domain.enums;
 
 /**
  * 时段模型枚举
- * 20261007-chenweihua：依据功能方案 §4.2 定义，决定时段库存的生成方式与占用语义。
+ * 依据功能方案 §4.2 定义，决定时段库存的生成方式与占用语义。
  */
 public enum SlotModelEnum {
 

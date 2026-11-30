@@ -30,7 +30,6 @@ import java.lang.reflect.Method;
 /**
  * 限流处理
  *
- * @author 陈伟华
  */
 @Slf4j
 @Aspect

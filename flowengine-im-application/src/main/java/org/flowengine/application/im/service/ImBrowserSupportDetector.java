@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20260908-新增：浏览器支持检测服务
+ * 浏览器支持检测服务
  * <p>
  * 功能说明：
  * 1. 根据User-Agent检测浏览器类型和版本
@@ -24,7 +24,6 @@ import java.util.regex.Pattern;
  * - MQTT: 通过WebSocket支持，依赖WebSocket
  * - WebTransport: Chrome 97+, Edge 97+ 支持
  *
- * @author chenweihua, 2026-09-08
  */
 @Slf4j
 @Service

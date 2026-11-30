@@ -56,7 +56,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 报表应用服务（20261127-chenweihua，B11，契约 05 §24）
+ * 报表应用服务（，B11，契约 05 §24）
  * <p>
  * 全部只读：项目级报表 requireView；组合仪表盘按列表可见性过滤。
  * CFD/趋势数据源唯一取快照表（iteration_id=0 项目级），不实时重算历史。

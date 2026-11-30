@@ -29,8 +29,6 @@ import java.util.List;
  * 启用条件：本类需要在 {@code MybatisPlusConfig.sqlSessionFactory()} 中显式注册，
  * 详见 {@link org.flowengine.common.mybatis.config.MybatisPlusConfig}。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 public class JsonObjectListTypeHandler extends BaseTypeHandler<List<Object>> {

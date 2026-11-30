@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * 20261111-chenweihua：docx 组件解析器单测（B 线 T0-10 验收）。
+ * docx 组件解析器单测（B 线 T0-10 验收）。
  *
  * <p>夹具在内存里现拼 zip，不往仓库塞二进制 docx：
  * 测试意图（tag 协议、容错、嵌套顺序、保护信息）全部可读，评审时不用解压附件。</p>

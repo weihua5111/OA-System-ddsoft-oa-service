@@ -13,7 +13,7 @@ import java.util.Optional;
  * 编号配置仓储适配器实现（DDD Infrastructure 层）
  * 通过 SerialNumberMapper 操作 fe_wf_serial_number 表。
  * <p>
- * 20261013-A0-2 架构整改：application 层不再穿透 Mapper/PO。
+ * 2 架构整改：application 层不再穿透 Mapper/PO。
  * <p>
  * <b>薄委托</b>：本类只做 PO ↔ 领域模型互转。过滤条件 {@code (del_flag = 0 OR del_flag IS NULL)}、
  * {@code LIMIT 1}、排序全部留在 Mapper 里，避免同一条过滤口径出现两份实现后各自漂移。
@@ -21,8 +21,6 @@ import java.util.Optional;
  * 刻意不加 {@code @Primary}：本仓存在 CQRS 多实现并存的历史设计，端口注入靠类型消歧，
  * 不在适配器层替上游做选择。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -33,7 +31,7 @@ public class SerialNumberRepositoryAdapter implements SerialNumberRepository {
     @Override
     public SerialNumber insert(SerialNumber serialNumber) {
         SerialNumberPO po = convertToPO(serialNumber);
-        // 20261013-A0-2 MP 的 ASSIGN_ID 会把生成的主键回填到 po 上，随后转回领域模型带回 id
+        // MP 的 ASSIGN_ID 会把生成的主键回填到 po 上，随后转回领域模型带回 id
         serialNumberMapper.insert(po);
         return convertToDomain(po);
     }
@@ -54,7 +52,7 @@ public class SerialNumberRepositoryAdapter implements SerialNumberRepository {
     }
 
     /**
-     * 20261013-A0-2 乐观锁 CAS 原样透传：参数顺序（configId, oldValue, newValue）与影响行数语义
+     * 2 乐观锁 CAS 原样透传：参数顺序（configId, oldValue, newValue）与影响行数语义
      * 一字不改。SQL 里的 {@code COALESCE(current_sequence, 0) = #{oldValue}} 是并发正确性的一部分，
      * 绝不允许在适配器里改写成读-改-写。
      */

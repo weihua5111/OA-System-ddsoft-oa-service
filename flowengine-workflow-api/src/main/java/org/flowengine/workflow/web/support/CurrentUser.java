@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 /**
  * 「当前登录人」身份解析统一入口。
  *
- * <p><b>20261017-chenweihua-安全加固（N-05，审计报告 P0）</b>
+ * <p><b>，审计报告 P0）</b>
  *
  * <p><b>背景</b>：workflow 模块的对外接口历史上普遍带一个名为 {@code me} 的查询/请求参数，
  * 用法是 {@code if (me == null || me.isBlank()) me = ...;}，即「前端传了就用前端的，
@@ -37,7 +37,6 @@ import org.slf4j.LoggerFactory;
  * 属于高风险大改；而只要取值不再采信，形参留着也无害（Spring 会忽略未声明的多余参数）。
  * 因此本轮<b>保留形参但一律忽略其值</b>。
  *
- * @author chenweihua
  */
 public final class CurrentUser {
 

@@ -27,8 +27,6 @@ import java.util.function.Function;
  *   <li>FAIL_FAST_PARALLEL（快速失败并行）：并行执行，任一失败立即取消其他</li>
  * </ul>
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-07-25
  */
 @Slf4j
 @Component

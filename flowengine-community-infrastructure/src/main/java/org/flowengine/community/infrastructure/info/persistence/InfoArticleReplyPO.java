@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 两级回复结构：replyId 为空时为一级回复，否则指向父回复ID。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter
@@ -64,7 +62,7 @@ public class InfoArticleReplyPO extends CommunityBasePO {
 
     /**
      * 回复附件（JSON 数组文本：[{"name":"文件名","url":"/filemanager/2026-11/xxx.pdf"}]）。
-     * 20261107-chenweihua：评论附件落库，原样下发给前端解析渲染。
+     * 评论附件落库，原样下发给前端解析渲染。
      */
     private String fileUrls;
 }

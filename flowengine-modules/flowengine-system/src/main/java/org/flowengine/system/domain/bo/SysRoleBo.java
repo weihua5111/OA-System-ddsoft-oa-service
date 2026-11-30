@@ -14,7 +14,6 @@ import org.flowengine.system.domain.SysRole;
 /**
  * 角色信息业务对象 sys_role
  *
- * @author Michelle.Chung
  */
 
 @Data

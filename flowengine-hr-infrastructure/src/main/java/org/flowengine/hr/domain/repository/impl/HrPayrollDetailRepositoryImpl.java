@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 薪酬核算明细仓储实现。
- * 20261117-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除——
  * 签收/重算并发安全靠它兜底，调用方对返回 0 必须重读重试或报错，不得静默吞掉。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
@@ -152,7 +152,7 @@ public class HrPayrollDetailRepositoryImpl implements HrPayrollDetailRepository 
 
     @Override
     public List<HrPayrollDetail> selectByUser(Long userId) {
-        // B4-T2（20261117-chenweihua）：mine 全月份——无 month 条件直查本人明细，不桥接 run 表；
+        // B4-T2（：mine 全月份——无 month 条件直查本人明细，不桥接 run 表；
         // draft/孤儿排除由应用层 myPayslips 按 run 状态过滤（与 selectByUserMonth 消费口径一致）
         if (userId == null) {
             return List.of();

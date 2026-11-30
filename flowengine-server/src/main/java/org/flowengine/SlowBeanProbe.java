@@ -20,7 +20,6 @@ import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
  * 定义尚未注册导致拿到 0)。分母为自适应值：若实际初始化数超过定义数(例如 FactoryBean 产物、内部 Bean)，
  * 以较大者为准，保证进度条最终能走到 100%。
  *
- * @author 陈伟华
  */
 public class SlowBeanProbe implements BeanPostProcessor {
 

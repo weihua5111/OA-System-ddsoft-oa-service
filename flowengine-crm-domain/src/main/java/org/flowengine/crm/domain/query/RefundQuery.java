@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 退款单查询条件。
- * 20261026-chenweihua：放 domain 层是因为基础设施层的仓储实现与应用层都要用它。
+ * 放 domain 层是因为基础设施层的仓储实现与应用层都要用它。
  */
 @Data
 @Accessors(chain = true)

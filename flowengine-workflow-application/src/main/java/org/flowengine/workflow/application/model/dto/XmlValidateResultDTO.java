@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * XML校验结果DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "XML校验结果")

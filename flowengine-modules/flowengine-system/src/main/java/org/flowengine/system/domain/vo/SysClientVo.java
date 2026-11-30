@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 授权管理视图对象 sys_client
  *
- * @author Michelle.Chung
- * @date 2023-05-15
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -48,7 +46,7 @@ public class SysClientVo implements Serializable {
     /**
      * 客户端秘钥
      *
-     * <p>20261019-安全审计整改项#37：此前这里带 {@code @ExcelProperty("客户端秘钥")}，
+     * <p>：此前这里带 {@code @ExcelProperty("客户端秘钥")}，
      * 于是 {@code SysClientController#export}（POST /system/client/export，权限点
      * {@code system:client:export}，非管理员专属）会把全量客户端秘钥导出成 xlsx。
      * 导出文件会落到下载目录、经邮件/IM 转发、留在共享盘上 —— 一旦生成，

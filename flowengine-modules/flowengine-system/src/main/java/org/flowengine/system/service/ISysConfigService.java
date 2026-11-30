@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 参数配置 服务层
  *
- * @author 陈伟华
  */
 public interface ISysConfigService {
 

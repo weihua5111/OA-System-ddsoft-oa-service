@@ -6,7 +6,6 @@ import lombok.experimental.Accessors;
 /**
  * 数据库连接查询参数
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

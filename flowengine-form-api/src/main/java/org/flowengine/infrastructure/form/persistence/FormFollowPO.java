@@ -8,9 +8,9 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-表单关注 PO
- * 
- * 20260605-陈伟华-修复：form_id 在数据库中是 varchar(64) 类型
+ * 表单关注 PO
+ *
+ * 修复：form_id 在数据库中是 varchar(64) 类型
  */
 @Data
 @TableName("form_follow_with_interest")

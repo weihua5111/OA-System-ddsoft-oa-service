@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 文档点赞关系。
- * 20261127-chenweihua：与收藏同构，(user_id, article_id) 局部唯一 + ON CONFLICT 幂等。
+ * 与收藏同构，(user_id, article_id) 局部唯一 + ON CONFLICT 幂等。
  */
 @Data
 public class WikiLike implements Serializable {

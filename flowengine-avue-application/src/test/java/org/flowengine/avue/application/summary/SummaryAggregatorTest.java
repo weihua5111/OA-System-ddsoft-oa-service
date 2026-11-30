@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * 20261003-chenweihua：G4 汇总聚合器测试（红→绿第五弹）
+ * G4 汇总聚合器测试（红→绿第五弹）
  * <p>
  * 意图：汇总函数（sum/avg/max/min/count）在内存侧把「一列值」收敛为一个展示值。
  * 语义与 FormulaEngine 的聚合保持一致：null 与非数值忽略，全部无效 → null（count 为 0）。

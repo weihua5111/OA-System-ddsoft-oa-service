@@ -20,8 +20,6 @@ import java.util.Map;
  *   <li>在 postHandle 输出结构化日志</li>
  * </ol>
  *
- * @author 陈伟华
- * @since 2026-07-25
  */
 @Slf4j
 @RequiredArgsConstructor

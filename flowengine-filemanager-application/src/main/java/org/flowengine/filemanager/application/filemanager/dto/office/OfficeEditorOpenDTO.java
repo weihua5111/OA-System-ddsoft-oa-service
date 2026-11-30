@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
- * 20260405-打开 Office 编辑器请求 DTO
+ * Office 编辑器请求 DTO
  */
 @Data
 public class OfficeEditorOpenDTO {

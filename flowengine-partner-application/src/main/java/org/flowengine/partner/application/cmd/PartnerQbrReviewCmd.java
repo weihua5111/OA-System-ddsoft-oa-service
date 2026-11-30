@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 伙伴 QBR 评审新增/修改入参（契约 01 卷资源 qbrReview 通用桥接）。
- * 20261116-chenweihua：create 强制 status='draft' / items=[]（demo addQbr 逐字，入参携带也覆盖）；
+ * create 强制 status='draft' / items=[]（demo addQbr 逐字，入参携带也覆盖）；
  * 通用 PUT 仅枚举校验（status / items[].status），无状态机守卫。
  *
  * <p>PUT 接受 items（demo 现行经通用 PUT 桥接保存改进项，接线阶段改调 item 动作端点，

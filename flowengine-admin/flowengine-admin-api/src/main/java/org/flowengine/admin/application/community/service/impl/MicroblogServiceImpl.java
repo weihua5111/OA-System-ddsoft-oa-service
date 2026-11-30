@@ -24,9 +24,8 @@ import java.util.stream.Collectors;
 /**
  * 微博管理服务实现类
  *
- * @author 陈伟华
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service

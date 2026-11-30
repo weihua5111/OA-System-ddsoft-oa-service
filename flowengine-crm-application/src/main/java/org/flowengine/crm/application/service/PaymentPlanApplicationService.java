@@ -24,10 +24,10 @@ import java.util.List;
 
 /**
  * 回款计划应用服务。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （应用层红线：出现任何 *Mapper 字段即违规）。
  *
- * <p><b>数据权限口径</b>：20261106-chenweihua（审计 B5）修正 —— 此前写的是
+ * <p><b>数据权限口径</b>： B5）修正 —— 此前写的是
  * 「公司级收款计划表，列表不收敛」（契约 §2.2 的免收敛名单），但回款计划带 owner_id（责任人）、
  * 挂在客户与订单下，不在「目标 / 报表 / 审批单 / 部门级统计」名单里；
  * 更要紧的是回款单页收敛、回款计划页不收敛，同一笔应收在两页给出相反的数字。
@@ -36,7 +36,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmPaymentPlanApplicationService")
@@ -47,13 +47,13 @@ public class PaymentPlanApplicationService {
 
     /**
      * 订单仓储（BP-11）。
-     * 20261030-chenweihua：回款计划的「订单总金额」「归属部门」「期次」都取自订单与同订单的其它计划。
+     * 回款计划的「订单总金额」「归属部门」「期次」都取自订单与同订单的其它计划。
      */
     private final FeCrmOrderRepository orderRepository;
 
     /**
      * 财务聚合列回填（BP-11）。
-     * 20261030-chenweihua：未回款金额 / 逾期天数 / 订单总金额不在回款计划表里，
+     * 未回款金额 / 逾期天数 / 订单总金额不在回款计划表里，
      * 按本页 order_id 一次性取回，不逐行回查。
      */
     private final CrmFinanceSupport financeSupport;
@@ -88,11 +88,11 @@ public class PaymentPlanApplicationService {
 
     /**
      * 逾期计划清单。
-     * 20261026-chenweihua：逾期 = 计划日期已过 且 状态仍是待回款/部分回款。
+     * 逾期 = 计划日期已过 且 状态仍是待回款/部分回款。
      * 口径落在「日期 + 状态」两个条件上而不是给计划打一个 overdue 标记：
      * 标记需要定时任务每天扫一遍才准，而日期是客观事实，永远不会过期。
      *
-     * <p>20261106-chenweihua（审计 B5）：逾期视图与列表视图是同一份资源，
+     * <p> B5）：逾期视图与列表视图是同一份资源，
      * 必须共用同一份数据权限口径 —— 否则「列表只给本人的、逾期给全公司的」，
      * 同一页两个数字对不上。逾期条件由本方法设定，覆盖调用方传来的状态与日期。
      *
@@ -131,7 +131,7 @@ public class PaymentPlanApplicationService {
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         plan.setRemark(cmd.getRemark());
         plan.setDelFlag("0");
-        // 20261030-chenweihua（BP-11）：归属部门取所属订单的部门（与历史回填口径一致），
+        // 归属部门取所属订单的部门（与历史回填口径一致），
         // 期次 = 同订单内的下一个期次序号
         FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
         plan.setDeptId(order != null && order.getDeptId() != null
@@ -143,7 +143,7 @@ public class PaymentPlanApplicationService {
     /**
      * 同订单内的下一个期次序号。
      *
-     * <p>20261030-chenweihua（BP-11）：回款计划是「同一订单分几期还钱」，
+     * <p>：回款计划是「同一订单分几期还钱」，
      * 期次序号取已有计划里的最大值 + 1（一个计划都没有时从 1 起）。
      */
     private Integer nextPeriod(Long orderId) {
@@ -164,7 +164,7 @@ public class PaymentPlanApplicationService {
 
     /**
      * 修改计划。
-     * 20261026-chenweihua：已回金额与状态不采信前端传值 —— 它们只能由回款审批推进；
+     * 已回金额与状态不采信前端传值 —— 它们只能由回款审批推进；
      * 另外计划金额不允许改到小于已回金额，否则计划会出现「已收 100、计划 50」的自相矛盾状态。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -212,7 +212,7 @@ public class PaymentPlanApplicationService {
 
     /**
      * 逻辑删除计划。
-     * 20261026-chenweihua：已发生回款的计划不允许删除 —— 删掉它，
+     * 已发生回款的计划不允许删除 —— 删掉它，
      * 财务就再也对不上「这个订单到底收回多少钱」，且没有任何痕迹可查。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -228,7 +228,7 @@ public class PaymentPlanApplicationService {
     /**
      * 存在性 + 数据范围校验：不存在抛业务异常，越权抛 403。
      *
-     * <p>20261106-chenweihua（审计 B1/B5，CWE-639）：与其余四张财务单据同因同治 ——
+     * <p> B1/B5，CWE-639）：与其余四张财务单据同因同治 ——
      * 列表口径这次补上收敛后，按 id 的单条操作若不加守卫，就会留下
      * 「列表看不到、按 id 打接口能读能改」的缝；两边都由 {@link CrmScopeGuard}
      * 判定，才不会「列表点得进、详情 403」。回款计划无公海与协作人语义。

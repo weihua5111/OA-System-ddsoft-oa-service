@@ -19,8 +19,6 @@ import java.util.*;
  * 首页面板综合服务
  * 整合用户信息、快捷应用、流程、消息、新闻公告、日历日程、会议、通讯录、考勤、任务等模块
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -30,7 +28,7 @@ public class HomeDashboardAppService {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    // 20260723-新增：直接注入 fe_wf_subscribe_notify 的 mapper。
+    // 直接注入 fe_wf_subscribe_notify 的 mapper。
     // 让 /fe/message/list 走真实数据，三渠道已读互通。
     private final org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper
             subscribeNotifyMapper;
@@ -337,7 +335,7 @@ public class HomeDashboardAppService {
     /**
      * 获取消息列表
      *
-     * <p>20260723-改造：从 fe_wf_subscribe_notify 表读真实数据，三渠道共用。</p>
+     * <p>：从 fe_wf_subscribe_notify 表读真实数据，三渠道共用。</p>
      */
     public List<MessageDTO> getMessageList() {
         return getMessageList(null, 1, 100);
@@ -381,7 +379,7 @@ public class HomeDashboardAppService {
                 query.eq(org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribeNotifyPO::getReadStatus, readStatus);
             }
 
-            // 20260804-新增：moduleCode + functionCode 过滤（通过 eventType 实现）
+            // moduleCode + functionCode 过滤（通过 eventType 实现）
             // eventType 值见 NotifyEventType 枚举（fe_wf_subscribe_notify.event_type 列存储的字符串）
             if (functionCode != null && !functionCode.isBlank()) {
                 // 业务待办（functionCode=201）：WORKFLOW_TODO / URGE / STATUS_CHANGE
@@ -427,14 +425,14 @@ public class HomeDashboardAppService {
             log.warn("从 fe_wf_subscribe_notify 读消息列表失败,降级为空: {}", e.getMessage());
         }
 
-        // 20260804-删除 mock 假数据兜底：有数据就展示，无数据就显示空列表
+        // mock 假数据兜底：有数据就展示，无数据就显示空列表
         return messages;
     }
 
     /**
      * 获取未读消息数量
      *
-     * <p>20260723-改造：从 fe_wf_subscribe_notify 表读真实数据。</p>
+     * <p>：从 fe_wf_subscribe_notify 表读真实数据。</p>
      */
     public UnreadCountDTO getUnreadCount() {
         String userId = LoginHelper.getUserIdStr();
@@ -459,9 +457,9 @@ public class HomeDashboardAppService {
     /**
      * 标记消息已读（与 /notification/read 共用同一个 mapper）。
      *
-     * <p>20260723-改造：直接调 notifyMapper.markAsRead(String)，三渠道共用同一条记录。</p>
+     * <p>：直接调 notifyMapper.markAsRead(String)，三渠道共用同一条记录。</p>
      *
-     * <p>20261019-安全加固（SEC-02-03）：本方法原先取到了 {@code userId} 却<b>只传给了日志</b>，
+     * <p>：本方法原先取到了 {@code userId} 却<b>只传给了日志</b>，
      * SQL 的 WHERE 里没有它 ⇒ 任意登录用户拿他人 notifyId 即可把别人的消息改成已读
      * （「变量算了没消费」的典型形态：grep 得到 userId 就以为做了归属校验）。
      * 现把 userId 真正传给 mapper，由 SQL 的 {@code AND user_id = #{userId}} 兜住归属。

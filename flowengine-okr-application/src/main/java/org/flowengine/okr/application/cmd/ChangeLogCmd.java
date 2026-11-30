@@ -5,12 +5,12 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 变更留痕补记入参（20261104-chenweihua 联调补端点）。
+ * 变更留痕补记入参（ 联调补端点）。
  *
  * <p>正常业务变更由各 ApplicationService 在写操作时自动 record()，
  * 本 Cmd 仅用于「目标放弃、阻塞升级」等非新建操作的<b>手动补记留痕</b>入口。
  *
- * <p>20261106-chenweihua：入参里没有 operator 字段，是刻意的。
+ * <p>：入参里没有 operator 字段，是刻意的。
  * 留痕的第一要义是「谁做的」，一旦允许客户端自报操作人，
  * 这个字段就变成可伪造的签名——审计价值归零。操作人一律由 Controller 从登录态取。
  * 权限同理独立成组：okr:changelog:add（写）／okr:changelog:list（读），

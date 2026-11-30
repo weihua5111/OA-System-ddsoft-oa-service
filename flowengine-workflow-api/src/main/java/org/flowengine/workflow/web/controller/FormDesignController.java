@@ -25,8 +25,6 @@ import java.util.List;
  *
  * API前缀: /flow/form
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController("workflowFormDesignController")

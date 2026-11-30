@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_training 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：对外字段 date 映射 training_date 列（避 SQL 关键字）；certified 为 boolean 列。
+ * 对外字段 date 映射 training_date 列（避 SQL 关键字）；certified 为 boolean 列。
  */
 @Data
 @Accessors(chain = true)

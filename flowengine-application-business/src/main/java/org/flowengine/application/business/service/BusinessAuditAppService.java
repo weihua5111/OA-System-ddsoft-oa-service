@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
 /**
  * 业务审核配置服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

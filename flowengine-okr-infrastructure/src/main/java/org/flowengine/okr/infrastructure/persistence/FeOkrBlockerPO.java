@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261010-chenweihua
  * OKR 阻塞项持久化对象（fe_okr_blocker）。
  * 规范 §5.3：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  *

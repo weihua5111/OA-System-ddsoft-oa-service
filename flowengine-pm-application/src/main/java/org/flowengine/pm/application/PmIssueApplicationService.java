@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 问题日志应用服务（20261127-chenweihua，契约 05 §14）
+ * 问题日志应用服务（，契约 05 §14）
  * <p>
  * escalate 只通知不改状态——超期自动升级由定时任务（B10）驱动，这里提供手动升级通道。
  * riskId 仅由风险 to-issue 回填，问题侧入参忽略，保证双向关联单一写入源。

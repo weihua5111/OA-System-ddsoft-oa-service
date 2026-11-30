@@ -21,8 +21,6 @@ import java.util.List;
  * <p>SQL 过滤条件（{@code del_flag = 0}）与排序（{@code forward_time DESC}）一字不加不减，
  * 全部保留在 Mapper 中，避免同一条口径出现两份实现后各自漂移。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface ForwardRecordRepository {
 

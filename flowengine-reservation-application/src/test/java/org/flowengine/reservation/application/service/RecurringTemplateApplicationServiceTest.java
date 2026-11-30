@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 周期预约模板测试。
- * 20261007-chenweihua：重点验两处——「已生成期数精确计数」与
+ * 重点验两处——「已生成期数精确计数」与
  * 「repeat_count 扣减后再封顶」。这两处一旦偏差，表现是模板提前停
  * 或超量建单，都不抛异常，只能靠这里钉住。
  */

@@ -28,8 +28,6 @@ import java.util.List;
  * - TASK_COMPLETED: 任务完成时更新 fe_wf_task 状态
  * - TASK_DELETED: 任务删除时更新 fe_wf_task 状态
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 public class FlowableTaskEventListener implements FlowableEventListener {
@@ -87,7 +85,6 @@ public class FlowableTaskEventListener implements FlowableEventListener {
     /**
      * 处理任务创建
      * <p>
-     * 20260723-增强兜底：
      * <ol>
      *   <li>process_instance_id 和 definition_key 是 fe_wf_task 表的 NOT NULL 列，
      *       INSERT 之前必须保证它们非空，否则触发 PSQLException 污染外层事务；
@@ -117,7 +114,7 @@ public class FlowableTaskEventListener implements FlowableEventListener {
         taskPO.setCreateTime(LocalDateTime.now());
         taskPO.setUpdateTime(LocalDateTime.now());
 
-        // 20260723-兜底 1：process_instance_id / proc_instId 缺失时回填
+        // 1：process_instance_id / proc_instId 缺失时回填
         if (taskPO.getProcessInstanceId() == null || taskPO.getProcessInstanceId().isBlank()) {
             String recovered = resolveProcInstId(taskInfo);
             if (recovered == null || recovered.isBlank()) {
@@ -136,7 +133,7 @@ public class FlowableTaskEventListener implements FlowableEventListener {
             taskPO.setProcInstId(taskPO.getProcessInstanceId());
         }
 
-        // 20260723-兜底 2：definition_key 缺失时回填
+        // 2：definition_key 缺失时回填
         if (taskPO.getDefinitionKey() == null || taskPO.getDefinitionKey().isBlank()) {
             String procDefId = taskInfo.getProcessDefinitionId();
             String defKey = null;
@@ -161,7 +158,7 @@ public class FlowableTaskEventListener implements FlowableEventListener {
     }
 
     /**
-     * 20260723-新增：从 taskService 反查 / 解析 executionId 兜底拿到 processInstanceId。
+     * 从 taskService 反查 / 解析 executionId 兜底拿到 processInstanceId。
      */
     private String resolveProcInstId(TaskInfo taskInfo) {
         // 兜底 1：通过 TaskService 反查（最权威）
@@ -253,7 +250,7 @@ public class FlowableTaskEventListener implements FlowableEventListener {
     /**
      * 将 Flowable TaskInfo 转换为 ProcTaskPO
      * <p>
-     * 20260723-修复：必须同时给 {@code process_instance_id} 和 {@code definition_key} 赋值。
+     * 必须同时给 {@code process_instance_id} 和 {@code definition_key} 赋值。
      * 这两个列是 NOT NULL，但 ProcTaskPO 原本没有这两个字段（PO 是后加的 @TableField 映射），
      * MyBatis-Plus 自动 INSERT 时不会写入它们，会触发 NOT NULL 约束、让流程启动失败。
      * 这里显式计算并 set 进去，保证 INSERT 时一定能写。
@@ -272,7 +269,7 @@ public class FlowableTaskEventListener implements FlowableEventListener {
         if (procDefId != null && procDefId.contains(":")) {
             String procDefKey = procDefId.split(":")[0];
             taskPO.setProcDefKey(procDefKey);
-            // 20260723-新增：definition_key 列是 NOT NULL，必须显式赋值
+            // definition_key 列是 NOT NULL，必须显式赋值
             taskPO.setDefinitionKey(procDefKey);
         } else if (procDefId != null && !procDefId.isBlank()) {
             // 没有冒号的情况下整个 procDefId 当成 definition_key 也兜底
@@ -280,7 +277,7 @@ public class FlowableTaskEventListener implements FlowableEventListener {
             taskPO.setDefinitionKey(procDefId);
         }
 
-        // 20260723-新增：process_instance_id 列是 NOT NULL，必须显式赋值。
+        // process_instance_id 列是 NOT NULL，必须显式赋值。
         // 这里直接用 taskInfo.processInstanceId；如果它本身是 null（比如 Flowable 在某些时机触发 TASK_CREATED
         // 时还没来得及绑定 procInstId），handleTaskCreated 里有兜底逻辑会再回填一次，
         // 但本方法先把能确定的字段都填上，避免后续兜底也走空。

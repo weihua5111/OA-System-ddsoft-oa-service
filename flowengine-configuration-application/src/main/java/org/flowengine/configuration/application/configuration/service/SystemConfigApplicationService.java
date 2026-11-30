@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 20260328-陈伟华-系统配置应用服务
+ * 系统配置应用服务
  * 封装系统配置相关的业务用例
  */
 @Slf4j
@@ -33,7 +33,7 @@ public class SystemConfigApplicationService {
 
     private final ObjectMapper objectMapper;
 
-    // 20261010-chenweihua：原为 infrastructure 的 PersonalConfigKVMapper，
+    // 原为 infrastructure 的 PersonalConfigKVMapper，
     // 撞 R4 红线故改注入领域端口（实现 PersonalConfigKVRepositoryImpl 在 infrastructure）。
     // 端口方法与原 Mapper 一一对应，SQL 与 upsert 语义未变。
     private final PersonalConfigKVRepository personalConfigKVRepository;
@@ -51,13 +51,13 @@ public class SystemConfigApplicationService {
     private static final String KV_LOGIN_URL = "busi_login_url";
     private static final String KV_APP_URL_SETTING = "busi_app_url_setting";
     private static final String KV_BUSINESS_SELECT = "busi_business_select";
-    /** 20261112-chenweihua：帮文库（help-docs）首页配置 —— 顶部菜单/常用/热门文件夹、logo、文库名称 */
+    /** 帮文库（help-docs）首页配置 —— 顶部菜单/常用/热门文件夹、logo、文库名称 */
     private static final String KV_HELP_DOCS = "help_docs_config";
 
     // ==================== 系统配置操作 ====================
 
     /**
-     * 20260328-陈伟华-查询系统配置
+     * 查询系统配置
      */
     public SystemConfigVO findConfig() {
         List<SystemConfig> configs = repository.findAll(null);
@@ -76,8 +76,8 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-更新系统配置
-     * 20260527-新增流程详情界面配置字段（对齐trunk前端 process-setting.vue）
+     * 更新系统配置
+     * process-setting.vue）
      */
     @Transactional
     public boolean updateConfig(SystemConfigVO vo, String userId) {
@@ -165,7 +165,7 @@ public class SystemConfigApplicationService {
 
         config.setUpdateBy(userId);
         config.setUpdateTime(LocalDateTime.now());
-        // 20261002-整改：校验影响行数，种子行缺失时不再静默假成功
+        // 校验影响行数，种子行缺失时不再静默假成功
         if (repository.update(config) <= 0) {
             log.error("系统配置主数据更新失败（种子行缺失？）：id=1");
             return false;
@@ -192,7 +192,7 @@ public class SystemConfigApplicationService {
     // ==================== 首页设置操作 ====================
 
     /**
-     * 20260328-陈伟华-查询首页设置
+     * 查询首页设置
      */
     public List<IndexSettingVO> findIndexSettings() {
         return repository.findIndexSettings().stream()
@@ -201,7 +201,7 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-保存首页设置
+     * 保存首页设置
      */
     @Transactional
     public boolean saveIndexSetting(IndexSettingVO vo, String userId) {
@@ -228,7 +228,7 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除首页设置
+     * 删除首页设置
      */
     @Transactional
     public boolean deleteIndexSetting(Long id) {
@@ -238,7 +238,7 @@ public class SystemConfigApplicationService {
     // ==================== 个人信息操作 ====================
 
     /**
-     * 20260328-陈伟华-获取个人信息
+     * 获取个人信息
      */
     public PersonalInfoVO getPersonalInfo(String userId) {
         Optional<PersonalInformation> infoOpt = repository.findPersonalInfoByUserId(userId);
@@ -246,7 +246,7 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-保存个人信息
+     * 保存个人信息
      */
     @Transactional
     public boolean savePersonalInfo(PersonalInfoVO vo, String userId) {
@@ -276,7 +276,7 @@ public class SystemConfigApplicationService {
     // ==================== 应用图标操作 ====================
 
     /**
-     * 20260328-陈伟华-查询应用图标列表
+     * 查询应用图标列表
      */
     public List<AppIconVO> findAppIcons(AppIconVO vo) {
         AppIcon query = new AppIcon();
@@ -286,7 +286,7 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-保存应用图标
+     * 保存应用图标
      */
     @Transactional
     public boolean saveAppIcon(AppIconVO vo, String userId) {
@@ -314,7 +314,7 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除应用图标
+     * 删除应用图标
      */
     @Transactional
     public boolean deleteAppIcon(Long id) {
@@ -415,7 +415,7 @@ public class SystemConfigApplicationService {
     // ==================== 自定义皮肤操作（样式相关菜单） ====================
 
     /**
-     * 20260823-陈伟华-新增或保存一条自定义皮肤
+     * 新增或保存一条自定义皮肤
      * 存在 id 则更新，否则新增；用户/部门列表以 JSON 文本落库
      */
     @Transactional
@@ -438,14 +438,14 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20260823-陈伟华-查询自定义皮肤列表
+     * 查询自定义皮肤列表
      */
     public List<CssSettingVO> listCssSettings() {
         return repository.findCssSettings().stream().map(this::convertCssSettingToVO).toList();
     }
 
     /**
-     * 20260823-陈伟华-删除自定义皮肤
+     * 删除自定义皮肤
      */
     @Transactional
     public boolean deleteCssSetting(Long id) {
@@ -453,7 +453,7 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20260823-陈伟华-自定义皮肤实体 -> VO
+     * 自定义皮肤实体 -> VO
      * JSON 文本字段解析失败时降级为空列表，保证前端可用
      */
     private CssSettingVO convertCssSettingToVO(CssSetting setting) {
@@ -515,7 +515,7 @@ public class SystemConfigApplicationService {
      * 前端 loadAllData 期望的 22 个字段全部来自 findData
      */
     private void mergeBusiConfig(SystemConfigVO vo) {
-        // 20261002-整改：一次 IN 查询批量取回全部 B 组 KV，替代 6 次单键查询（findConfig 单请求 8 次 DB 压缩为 3 次）
+        // 一次 IN 查询批量取回全部 B 组 KV，替代 6 次单键查询（findConfig 单请求 8 次 DB 压缩为 3 次）
         Map<String, String> kvMap = batchReadKv(
                 KV_WAGA, KV_CONTRACT, KV_RECORD, KV_MEMBER_CHANNL, KV_ADDRESS, KV_BUSINESS_SELECT);
 
@@ -565,13 +565,13 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20261002-整改：批量读 KV。一次 IN 查询 + 本地映射，替代 N 次单键查询
+     * 批量读 KV。一次 IN 查询 + 本地映射，替代 N 次单键查询
      */
     private Map<String, String> batchReadKv(String... keys) {
         if (keys.length == 0) {
             return new HashMap<>();
         }
-        // 20261010-chenweihua：批量读下沉到端口实现，命中行拼 Map 的循环随之移走
+        // 批量读下沉到端口实现，命中行拼 Map 的循环随之移走
         return personalConfigKVRepository.findValues(java.util.Arrays.asList(keys));
     }
 
@@ -600,7 +600,7 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20261112-chenweihua：查询帮文库首页配置。
+     * 查询帮文库首页配置。
      * <p>未配置过时返回空 Map（不返回 null），前端按默认值兜底，避免调用方反复判空。</p>
      */
     public Map<String, Object> findHelpDocs() {
@@ -609,7 +609,7 @@ public class SystemConfigApplicationService {
     }
 
     /**
-     * 20261112-chenweihua：保存帮文库首页配置（整份覆盖）。
+     * 保存帮文库首页配置（整份覆盖）。
      * <p>配置项之间互相独立，没有"按 id 增量合并"的语义，直接整体写入最简单也不会出现半截配置。</p>
      */
     @Transactional(rollbackFor = Exception.class)

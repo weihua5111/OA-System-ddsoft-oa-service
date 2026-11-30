@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 费用仓储端口。
- * 20261026-chenweihua：领域层只认这个端口，不认 Mapper（领域层红线 R1/R3）。
+ * 领域层只认这个端口，不认 Mapper（领域层红线 R1/R3）。
  */
 public interface FeCrmExpenseRepository {
 
@@ -32,7 +32,7 @@ public interface FeCrmExpenseRepository {
 
     /**
      * 批量更新（MyBatis-Plus updateBatchById）。
-     * 20261026-chenweihua：批量写必须走 batch 接口，逐条 update 在批量编辑场景会放大成 N 次往返。
+     * 批量写必须走 batch 接口，逐条 update 在批量编辑场景会放大成 N 次往返。
      */
     int updateBatch(List<FeCrmExpense> entities);
 

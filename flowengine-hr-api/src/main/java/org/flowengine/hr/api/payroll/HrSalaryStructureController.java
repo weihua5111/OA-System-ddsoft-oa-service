@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 薪资结构接口（B2 薪酬福利域资源 salaryStructure）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
+ * 映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
  * T1 登记 menu_id 12430-12435）：读 hr:pay:view；写 hr:pay:edit。
  * 结构本身非薪资金额数据，读不挂 SALARY_VIEW（R49 门控边界只覆盖薪资派生资源）。
  * 通用 CRUD 无副作用（B1 裁决红线）：结构留痕由调用方成对写或 T5 专用端点原子写。

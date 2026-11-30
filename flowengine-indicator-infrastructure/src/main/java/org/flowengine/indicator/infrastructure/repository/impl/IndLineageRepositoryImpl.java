@@ -14,7 +14,6 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 
 /**
- * 20261115-chenweihua
  * 血缘图仓储实现。节点按 level+id 排序（层级即渲染列序），边按 id 升序即插入序
  * （来源×3 → 衍生×n → 消费×5）。同层节点按字典序，与演示层插入序仅末位指标略有差异，
  * 不影响图的数据正确性（交付报告注明）。

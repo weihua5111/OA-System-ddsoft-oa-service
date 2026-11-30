@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 薪酬核算明细应用服务接口（资源 payrollDetail，只读）。
- * 20261117-chenweihua：写经 T5 核算服务（逐人明细产出/重算原位替换/签收登记均归 T5 专用端点）；
+ * 写经 T5 核算服务（逐人明细产出/重算原位替换/签收登记均归 T5 专用端点）；
  * 工资条本人查询 listByUserMonth 服务方法预留（T5 端点消费，仓储 selectByUserMonth 两步查询承接，
  * hr:pay:payslip 本人强制越权防护归 T4 权限层）；receiptTime null→空串互映射（T1 COMMENT）。
  */

@@ -26,7 +26,7 @@ import java.util.List;
 
 /**
  * 问答管理端接口（Task 10，设计书 §4.3）。
- * 20261126-chenweihua：Controller 零业务——只接收→转发→组装；删除保护/委托 isAdmin=true 全在应用服务。
+ * Controller 零业务——只接收→转发→组装；删除保护/委托 isAdmin=true 全在应用服务。
  * 接口层只依赖 application 服务（ArchUnit R5），不直连 infrastructure。
  *
  * <p>权限口径（控制器裁决）：读端点一律 @SaCheckPermission("answer:admin:list")、

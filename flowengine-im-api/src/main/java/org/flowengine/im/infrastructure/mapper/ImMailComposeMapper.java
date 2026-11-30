@@ -53,7 +53,7 @@ public interface ImMailComposeMapper extends BaseMapper<ImMailCompose> {
     List<ImMailCompose> selectBySenderAndStatus(@Param("senderId") Long senderId, @Param("status") String status);
 
     /**
-     * 20261017：receiver_id 改成条件列。
+     * receiver_id 改成条件列。
      * <p>im_mail_compose.receiver_id 是 NOT NULL，原来的写法把该列写死在列清单里，
      * 实体一旦不赋值就会插 NULL 违反约束（列默认值 0 只在「省略该列」时生效）；
      * 而群发（本就是多个收件人）和草稿（还没定收件人）天然就没有单一收件人。
@@ -96,7 +96,7 @@ public interface ImMailComposeMapper extends BaseMapper<ImMailCompose> {
     /**
      * 按邮件正文的 id 连带软删全部发件记录。
      * <p>
-     * 20261017-chenweihua：删正文时必须一起删，否则 im_mail_compose 里会留下指向
+     * 删正文时必须一起删，否则 im_mail_compose 里会留下指向
      * 已删正文的行。而发件箱查询只过滤 compose 自己的 del_flag='0'、不 join im_mail，
      * 那行照样返回；用户点进去调正文接口又会因正文 del_flag='1' 查不到而报"邮件不存在"
      * —— 发件箱里多出一条永远打不开、也没有任何入口能清掉的死链。

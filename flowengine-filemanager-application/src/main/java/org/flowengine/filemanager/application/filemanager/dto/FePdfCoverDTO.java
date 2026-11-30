@@ -8,9 +8,8 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20260408-PDF封面生成请求 DTO
+ * DTO
  *
- * @author weihua
  */
 @Schema(description = "PDF封面生成请求")
 @Data

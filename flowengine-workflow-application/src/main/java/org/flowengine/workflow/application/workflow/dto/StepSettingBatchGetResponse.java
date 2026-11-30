@@ -18,8 +18,6 @@ import java.util.List;
  *   <li>本字段不影响 HTTP 状态码（始终 200）</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Data
 @NoArgsConstructor

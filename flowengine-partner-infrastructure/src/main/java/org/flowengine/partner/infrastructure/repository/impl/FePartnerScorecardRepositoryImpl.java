@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 绩效记分卡仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：契约 list 无筛选参数，selectPage 不带 query；
+ * 契约 list 无筛选参数，selectPage 不带 query；
  * 无归属列，不做 owner 收敛（评估流转跨部门，§5.13）。
  */
 @RequiredArgsConstructor

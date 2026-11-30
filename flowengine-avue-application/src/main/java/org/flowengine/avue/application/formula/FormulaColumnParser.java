@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：G4 公式字段配置解析器（纯函数、无状态）
+ * G4 公式字段配置解析器（纯函数、无状态）
  * <p>
  * 意图：从 avue option_json 的 column[]（List&lt;Map&gt;）里挑出带公式扩展位的列，
  * 映射为 FormulaColumn 列表。配置位约定（与表格列平级）：

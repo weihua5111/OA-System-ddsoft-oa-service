@@ -4,7 +4,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderExpert;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderExpertPO;
 
 /**
- * 评标专家实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：avoidHistory JSON 透传；drawCount 直映射。
+ * 评标专家实体 ↔ PO 转换器（06 卷，手写）。：avoidHistory JSON 透传；drawCount 直映射。
  */
 public final class FeTenderExpertConverter {
 

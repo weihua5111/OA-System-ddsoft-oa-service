@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20261005-chenweihua：本地磁盘存储实现（FileStorage 默认适配器）。
+ * 本地磁盘存储实现（FileStorage 默认适配器）。
  *
  * <p>意图：把现有分散在各处的本地磁盘读写收敛到本类，行为与迁移前完全一致——
  * 路径规则仍由 {@link FileStorageUtils} 决定，物理存在性判定仍沿用原
@@ -27,8 +27,6 @@ import java.util.List;
  *
  * <p>启用条件：{@code flowengine.file.storage.type} 缺省或为 {@code local} 时生效。</p>
  *
- * @author chenweihua
- * @since 2026-10-05
  */
 @Slf4j
 @Component
@@ -218,7 +216,7 @@ public class LocalFileStorage implements FileStorage {
     }
 
     /**
-     * 20261005-chenweihua：确保父目录存在（复用 FileStorageUtils 的创建语义，失败抛运行时异常）。
+     * 确保父目录存在（复用 FileStorageUtils 的创建语义，失败抛运行时异常）。
      */
     private void ensureParent(Path target) {
         Path parent = target.getParent();

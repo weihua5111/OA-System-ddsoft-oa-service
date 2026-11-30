@@ -11,14 +11,12 @@ import java.time.LocalDateTime;
 
 /**
  * 最近使用应用表 newtab_recent_app
- * 20260515-陈伟华-记录用户最近使用的应用
+ * 记录用户最近使用的应用
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-// 20261020-chenweihua-autoResultMap = true：让 MyBatis-Plus 生成带字段级 typeHandler 的 resultMap，
+// = true：让 MyBatis-Plus 生成带字段级 typeHandler 的 resultMap，
 // 否则 @TableField(typeHandler=...) 只在 XML resultMap 里生效，selectList 仍走默认 TypeHandler。
 @TableName(value = "newtab_recent_app", autoResultMap = true)
 public class NewtabRecentApp extends BaseEntity implements Serializable {
@@ -60,7 +58,7 @@ public class NewtabRecentApp extends BaseEntity implements Serializable {
     /**
      * 最后使用时间
      *
-     * <p>20261020-chenweihua-这一列在 dev 库里是 {@code timestamp with time zone}，
+     * <p> dev 库里是 {@code timestamp with time zone}，
      * 是 newtab_* / ec_* 几十张表里<b>唯一</b>一个带时区的列（其余全是 {@code timestamp without time zone}）。
      * MyBatis 默认的 {@code LocalDateTimeTypeHandler} 读列走
      * {@code rs.getObject(col, LocalDateTime.class)}，对 timestamptz 直接抛

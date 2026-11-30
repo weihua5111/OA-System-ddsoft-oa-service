@@ -34,8 +34,6 @@ import static org.mockito.Mockito.when;
  * <p>被钉住的行为：前置校验（模型不存在 / 已删除）、Key 非空才调端口、
  * 引擎异常翻译成「存在运行中的流程实例」、成功后清空 bpmn_xml_hash。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FlowModelApplicationService 取消发布行为（切端口后）")

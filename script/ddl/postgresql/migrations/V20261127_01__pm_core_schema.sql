@@ -1,4 +1,4 @@
--- 20261127-chenweihua: 通用项目管理模块（PM）核心表结构
+-- 通用项目管理模块（PM）核心表结构
 -- 全表带 tenant_id（TenantLineInnerInterceptor 对未豁免表自动注入租户条件）；
 -- 逻辑删除显式 del_flag（不用 @TableLogic）；唯一索引一律部分索引 WHERE del_flag='0'，
 -- 软删后允许同业务键重建；不加外键（应用层保证关联）。

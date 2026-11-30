@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261126-chenweihua
  * 问答分类持久化对象（qa_category）——字段与 V20261126_01 迁移列一一对应。
  * status char(1)（0 启用 / 1 停用）；删除保护由应用层调 countByCategory 判定。
  */

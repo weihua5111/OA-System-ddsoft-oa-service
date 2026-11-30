@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 短信发送状态（契约 §3.7）。
- * 20261026-chenweihua：发送失败与发送成功要分开计数（失败率是营销侧的考核口径），
+ * 发送失败与发送成功要分开计数（失败率是营销侧的考核口径），
  * 两态混在一列里靠文案判断时，改一次文案就改坏了统计，所以收口成枚举。
  */
 public enum SmsRecordStatusEnum {

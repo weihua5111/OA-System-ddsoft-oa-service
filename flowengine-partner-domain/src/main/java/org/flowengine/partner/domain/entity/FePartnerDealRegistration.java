@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 商机报备快照（契约 05 卷 §5.1 桥接 dealReg / 附录 A.44，真源 demo/business.ts DealReg）。
- * 20261116-chenweihua：owner 档；与专项商机 FePartnerOpportunity 是两套形状，不复用。
+ * owner 档；与专项商机 FePartnerOpportunity 是两套形状，不复用。
  */
 @Data
 @Accessors(chain = true)

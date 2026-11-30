@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260405-Office 编辑记录 PO
+ * 编辑记录 PO
  * 记录文件在线编辑的历史信息
  */
 @Data

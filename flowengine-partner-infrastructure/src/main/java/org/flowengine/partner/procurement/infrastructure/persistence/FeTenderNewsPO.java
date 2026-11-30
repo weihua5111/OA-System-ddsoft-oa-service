@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 /**
  * 门户资讯持久化对象（06 卷 §6.8.1；表 fe_tender_news）。publishAt 为 date。
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 项目详情DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class ProjectDetailDTO implements Serializable {

@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 培训计划创建入参（契约 05 卷 §5.5 POST /partner/training/plan，training.ts PlanInput）。
- * 20261116-chenweihua：partnerId/courseId/owner/targetDate 必填，note 选填。
+ * partnerId/courseId/owner/targetDate 必填，note 选填。
  */
 @Data
 public class PartnerTrainingPlanCmd {

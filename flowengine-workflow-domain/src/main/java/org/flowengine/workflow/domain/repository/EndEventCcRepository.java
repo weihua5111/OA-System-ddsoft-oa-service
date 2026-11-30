@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 流程结束事件抄送配置仓储接口（domain 端口）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 EventCcApplicationService 对 infrastructure
+ * <p> 第 6 批新增：把 EventCcApplicationService 对 infrastructure
  * EndEventCcMapper/EndEventCcPO 的依赖收敛为领域语义，出参统一用领域模型
  * {@link EndEventCc}。只放当前真正被调用的方法（绞杀者模式）。
  *
@@ -19,8 +19,6 @@ import java.util.List;
  * <p>删除可见性过滤（{@code del_flag = 0 OR del_flag IS NULL}）由 infrastructure 侧适配器决定，
  * 端口不再重复表达。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface EndEventCcRepository {
 

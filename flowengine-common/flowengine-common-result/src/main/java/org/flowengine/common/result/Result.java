@@ -4,7 +4,6 @@ package org.flowengine.common.result;
  * 统一响应结果（Result 类型别名，对齐 RuoYi-Vue-Plus 规范）
  *
  * @param <T> 数据类型
- * @author 陈伟华
  * @see R
  */
 public class Result<T> {

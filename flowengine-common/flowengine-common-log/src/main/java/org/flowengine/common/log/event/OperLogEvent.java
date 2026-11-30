@@ -9,7 +9,6 @@ import java.util.Date;
 /**
  * 操作日志事件
  *
- * @author 陈伟华
  */
 
 @Data

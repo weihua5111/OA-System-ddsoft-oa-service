@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * 20261115-chenweihua
  * 指标模块读侧 Redis 缓存（任务书 §7.1：序列/单位明细/聚合结果走缓存，写后主动失效）。
  *
  * <p>为什么用 StringRedisTemplate＋私有 ObjectMapper 而不是 RedisUtils/Redisson：
@@ -31,7 +30,7 @@ import java.util.UUID;
  * 缓存内部往返不需要该口径，也避免全局配置变更悄悄改变缓存格式。
  * 缓存是旁路：读失败按 miss 回源、写失败只告警，Redis 不可用不得阻断业务。</p>
  *
- * <p>20261115-chenweihua 失效事务感知（审计 M2）：写服务在事务内调失效，若立即删缓存，
+ * <p> 失效事务感知（审计 M2）：写服务在事务内调失效，若立即删缓存，
  * 并发读会在事务提交前回填旧值，首页最长陈旧一个 TTL。故 evict/evictPattern 在事务活跃时
  * 注册 afterCommit 回调延迟执行（回滚则不失效，缓存与库一致）；B4 各写服务与采集服务统一经此修复。</p>
  */
@@ -99,7 +98,7 @@ public class IndCacheSupport {
         }
     }
 
-    /** 精确失效。20261115-chenweihua 事务内延迟到提交后执行（审计 M2，见类注释）；失败只告警，TTL 兜底 */
+    /** 精确失效。 事务内延迟到提交后执行（审计 M2，见类注释）；失败只告警，TTL 兜底 */
     public void evict(String... keys) {
         List<String> keyList = List.of(keys);
         afterCommitOrNow(() -> {
@@ -148,7 +147,7 @@ public class IndCacheSupport {
     }
 
     /**
-     * 20261115-chenweihua 缓存依赖探针（任务书 §7.5：health 须覆盖缓存）。
+     * 缓存依赖探针（任务书 §7.5：health 须覆盖缓存）。
      * 独立随机 key 写-读-删往返：并发探针互不覆盖；任一步异常或读回不符返回 false。
      * 为什么不走业务 evict 入口：探针要立即反映 Redis 现状，不能被事务延迟。
      */
@@ -166,7 +165,7 @@ public class IndCacheSupport {
     }
 
     /**
-     * 20261115-chenweihua 事务感知执行：事务活跃时注册 afterCommit 回调（提交后才失效，
+     * 事务感知执行：事务活跃时注册 afterCommit 回调（提交后才失效，
      * 回滚不触发——数据没变缓存也不该动）；无事务立即执行。
      * 所有失效入口统一经此，调用方（B4 写服务/采集服务）无需各自处理事务时序。
      */

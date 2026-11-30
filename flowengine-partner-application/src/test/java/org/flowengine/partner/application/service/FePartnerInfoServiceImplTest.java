@@ -70,7 +70,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261115-chenweihua：伙伴主档应用服务的契约口径测试（契约 01 卷资源 info）。
+ * 伙伴主档应用服务的契约口径测试（契约 01 卷资源 info）。
  *
  * <p>与 8084 实机验证（32/32）互补：实机证明「整条链路通」，这里把关键业务规则
  * 钉成可回归的断言 —— 固定文案逐字、version 纪律、状态机/归属保护、数据范围守卫。

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 记分卡五个维度（契约 05 卷 §5.3 / 附录 A.100.10，performance.ts SCORECARD_DIMENSIONS）。
- * 20261116-chenweihua：quality / delivery / cost / service / compliance；
+ * quality / delivery / cost / service / compliance；
  * 契约 §5.11 枚举表 scorecard_dimension 漏列 compliance，按 demo 五维补齐。
  * 枚举声明序即校验序与默认权重序。
  */

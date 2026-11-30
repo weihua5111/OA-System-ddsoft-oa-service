@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * IM Custom List PO
  *
- * @author 陈伟华
  */
 @Data
 @TableName("im_custom_list")

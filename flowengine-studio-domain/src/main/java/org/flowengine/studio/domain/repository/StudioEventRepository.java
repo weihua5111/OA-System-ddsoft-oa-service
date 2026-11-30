@@ -7,9 +7,7 @@ import java.util.List;
 /**
  * Studio 事件仓储（文档 34 §11.4）
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 public interface StudioEventRepository {
 
@@ -21,7 +19,7 @@ public interface StudioEventRepository {
 
     StudioEvent selectById(Long id);
 
-    /** 按 id 批量查（未删），供 batch 归属校验一次拉齐。20260923-chenweihua */
+    /** 按 id 批量查（未删），供 batch 归属校验一次拉齐。 */
     List<StudioEvent> selectByIds(List<Long> ids);
 
     int insert(StudioEvent entity);
@@ -36,12 +34,12 @@ public interface StudioEventRepository {
     /** 批量逻辑删除 */
     int deleteByIds(List<Long> ids);
 
-    /** 按页批量逻辑删除（页进回收站 / purge / 硬删时级联）。20260923-chenweihua */
+    /** 按页批量逻辑删除（页进回收站 / purge / 硬删时级联）。 */
     int deleteByPageIds(List<Long> pageIds);
 
-    /** 页从回收站恢复时，把同页事件一并恢复。20260923-chenweihua */
+    /** 页从回收站恢复时，把同页事件一并恢复。 */
     int restoreByPageIds(List<Long> pageIds);
 
-    /** 项目删除时级联。20260923-chenweihua */
+    /** 项目删除时级联。 */
     int deleteByProjectId(Long projectId);
 }

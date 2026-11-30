@@ -17,8 +17,6 @@ import java.util.concurrent.TimeUnit;
  * - 批量查询缓存
  * - 缓存清理（清除用户缓存）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Component

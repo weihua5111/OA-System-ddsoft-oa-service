@@ -14,12 +14,10 @@ import java.util.Optional;
  * 封装 fe_wf_inst_info 表的查询操作，
  * 应用层通过此接口访问实例数据，不直接依赖 Mapper/PO。
  *
- * @author 陈伟华
- * @date 2026-09-04
  * @update 2026-09-05 扩展业务字段查询方法
- * @update 20261013-A0-2 新增 searchByKeyword：把原 GlobalSearchApplicationService 里的
+ * @update  新增 searchByKeyword：把原 GlobalSearchApplicationService 里的
  *         LambdaQueryWrapper 条件收进 infrastructure，application 层不再出现 MP 的 Wrapper 类型
- * @update 20261014-A0-2 第 6 批 追加 findByProcIdWithPage/findAll/insert/updateStatus/
+ * @update  第 6 批 追加 findByProcIdWithPage/findAll/insert/updateStatus/
  *         findByStarter/updateByInstId/updateById/findOneByProcKey/findByCriteria/countByCriteria：
  *         供 DocumentProcessingService、FreeFlowApplicationService、ProcessInstanceDraftService、
  *         ProcessInstanceQueryService、SubscriptionApplicationService 五个 application service
@@ -102,7 +100,7 @@ public interface InstInfoRepository {
     /**
      * 按关键词模糊搜索流程实例（全局搜索用）
      * <p>
-     * 20261013-A0-2：等价替换原 application 层的 Wrapper 条件——
+     * 2：等价替换原 application 层的 Wrapper 条件——
      * {@code del_flag = 0 AND delete_status = 0 AND (name LIKE ? OR sn LIKE ? OR proc_key LIKE ?)}，
      * 按 {@code create_time DESC} 排序，取前 limit 条。
      * 具体 SQL 口径由 infrastructure 侧实现，端口只描述"要什么"。
@@ -116,7 +114,7 @@ public interface InstInfoRepository {
     /**
      * 按流程定义ID分页查询实例（文档导出用）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 DocumentProcessingService 里的
+     * 2 第 6 批：等价替换原 DocumentProcessingService 里的
      * {@code instInfoMapper.selectByProcIdWithPage} 直连——自定义 SQL 原样转发，
      * 条件与排序逐字保留：{@code WHERE proc_id = ? ORDER BY create_time DESC LIMIT ? OFFSET ?}，
      * 端口不追加任何额外过滤。
@@ -131,7 +129,7 @@ public interface InstInfoRepository {
     /**
      * 分页查询全部实例（文档导出用）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 DocumentProcessingService / FreeFlowApplicationService 里的
+     * 2 第 6 批：等价替换原 DocumentProcessingService / FreeFlowApplicationService 里的
      * {@code instInfoMapper.selectAll} 直连——自定义 SQL 原样转发，条件与排序逐字保留：
      * {@code WHERE (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT ? OFFSET ?}。
      *
@@ -142,7 +140,7 @@ public interface InstInfoRepository {
     List<InstInfo> findAll(int offset, int limit);
 
     /**
-     * 按导出数据范围分页查询实例（导出专用，20261015-chenweihua P1-05）。
+     * 按导出数据范围分页查询实例（导出专用， P1-05）。
      * <p>
      * <b>为什么单独开一个方法而不是让应用层拿到 {@code findAll} 再过滤</b>：
      * 原实现先按 procId 取满 10,000 条、在内存里做发起人过滤与日期过滤。
@@ -175,7 +173,7 @@ public interface InstInfoRepository {
     /**
      * 插入流程实例记录。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService / ProcessInstanceDraftService 里的
+     * 2 第 6 批：等价替换原 FreeFlowApplicationService / ProcessInstanceDraftService 里的
      * {@code instInfoMapper.insert} 直连——MyBatis-Plus BaseMapper 语义原样转发
      * （id 由 ASSIGN_ID 生成，仅插入非 null 字段），不追加任何默认值加工。
      *
@@ -187,20 +185,20 @@ public interface InstInfoRepository {
     /**
      * 按 instId 更新流程实例状态。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService 里的
+     * 2 第 6 批：等价替换原 FreeFlowApplicationService 里的
      * {@code instInfoMapper.updateStatus} 直连——自定义 SQL 原样转发：
      * {@code UPDATE fe_wf_inst_info SET status = ?, update_time = CURRENT_TIMESTAMP WHERE inst_id = ?}。
      *
      * @param instId 实例 ID
      * @param status 目标状态
-     * @return 影响行数（20261015-chenweihua：原为 void，调用方无法据此判断是否真的更新到行）
+     * @return 影响行数（：原为 void，调用方无法据此判断是否真的更新到行）
      */
     int updateStatus(String instId, Integer status);
 
     /**
      * 按发起人分页查询实例。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService 里的
+     * 2 第 6 批：等价替换原 FreeFlowApplicationService 里的
      * {@code instInfoMapper.selectByStarter} 直连——自定义 SQL 原样转发（见 InstInfoMapper.xml），
      * 过滤条件与排序逐字保留，端口不追加任何额外过滤。
      *
@@ -214,7 +212,7 @@ public interface InstInfoRepository {
     /**
      * 按 instId 更新流程实例（整记录更新）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService 里的
+     * 2 第 6 批：等价替换原 FreeFlowApplicationService 里的
      * {@code instInfoMapper.updateByInstId} 直连——自定义 SQL 原样转发，
      * 传入对象的字段集由适配器从领域模型逐字段转换，调用方语义与旧 PO 直连一致。
      *
@@ -226,7 +224,7 @@ public interface InstInfoRepository {
     /**
      * 按主键更新流程实例（MyBatis-Plus updateById 语义）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceDraftService 里的
+     * 2 第 6 批：等价替换原 ProcessInstanceDraftService 里的
      * {@code instInfoMapper.updateById} 直连——MP BaseMapper 语义原样转发
      * （仅更新非 null 字段，WHERE id = 主键），不追加任何默认值加工。
      *
@@ -238,7 +236,7 @@ public interface InstInfoRepository {
     /**
      * 按条件组合查询流程实例。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceQueryService 里 5 处
+     * 2 第 6 批：等价替换原 ProcessInstanceQueryService 里 5 处
      * {@code LambdaQueryWrapper + selectPage/selectList} 直连——Wrapper 构建下沉到
      * infrastructure，application 层只描述条件（见 {@link InstInfoQueryCriteria}）。
      * {@code criteria.limit > 0} 时按 offset/limit 分页（selectPage 语义，offset/limit
@@ -261,7 +259,7 @@ public interface InstInfoRepository {
     /**
      * 按 procKey 查询单条流程实例。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 SubscriptionApplicationService 里的
+     * 2 第 6 批：等价替换原 SubscriptionApplicationService 里的
      * {@code instInfoMapper.selectByProcKey} 直连——自定义 SQL 原样转发
      * （{@code WHERE proc_key = ? AND (del_flag = 0 OR del_flag IS NULL)}，命中多条时
      * 由 MyBatis 抛 TooManyResults，与旧代码行为一致），端口不追加任何额外过滤。
@@ -276,7 +274,7 @@ public interface InstInfoRepository {
     /**
      * 柱状图统计：按流程定义统计实例数量（含流程名，按数量倒序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorReportService 里的
      * {@code instInfoMapper.countGroupByProcDefForHistogram} 直连——自定义 SQL 原样转发
      * （{@code WHERE create_time BETWEEN ? AND ? AND (del_flag = 0 OR del_flag IS NULL)
      * GROUP BY proc_key, process_name ORDER BY count DESC LIMIT ?}），端口不追加任何额外过滤。
@@ -291,7 +289,7 @@ public interface InstInfoRepository {
     /**
      * 饼图统计：按状态统计实例占比（SQL 内联算百分比）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorReportService 里的
      * {@code instInfoMapper.countGroupByStatusForPieChart} 直连——自定义 SQL 原样转发。
      *
      * @param startDate 开始时间
@@ -303,7 +301,7 @@ public interface InstInfoRepository {
     /**
      * 月度统计：按月统计工作数据（发起/已办结）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorReportService 里的
      * {@code instInfoMapper.countMonthlyWorkData} 直连——自定义 SQL 原样转发。
      *
      * @param startDate 开始时间
@@ -315,7 +313,7 @@ public interface InstInfoRepository {
     /**
      * 月度统计：按月统计已办理数量。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorReportService 里的
      * {@code instInfoMapper.countMonthlyHandledData} 直连——自定义 SQL 原样转发。
      *
      * @param startDate 开始时间
@@ -327,7 +325,7 @@ public interface InstInfoRepository {
     /**
      * 按删除状态 + 发起时间区间查询实例。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService.getMonthlyWorkData(year, month)
+     * 2 第 6 批：等价替换原 ProcessMonitorReportService.getMonthlyWorkData(year, month)
      * 里那段 {@code LambdaQueryWrapper} 直连——条件逐条保留：
      * {@code eq(delete_status, ?) AND start_time >= ? AND start_time <= ?}，
      * 不追加 del_flag 过滤、不排序（原代码 {@code selectList} 亦无排序）。
@@ -342,7 +340,7 @@ public interface InstInfoRepository {
     /**
      * 按「状态 IN 列表 + 删除状态」等值统计实例数量。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceStatisticsService 里的
+     * 2 第 6 批：等价替换原 ProcessInstanceStatisticsService 里的
      * {@code selectCount(Wrappers...in(status,1,2).eq(deleteStatus,0))} 直连——
      * 条件逐条保留：{@code status IN (?) AND delete_status = ?}，不追加 del_flag 过滤。
      *
@@ -355,7 +353,7 @@ public interface InstInfoRepository {
     /**
      * 统计实例总数（不分条件）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countAll} 自定义 SQL，原样保留其内部口径。
+     * 2 第 6 批：等价转发 {@code InstInfoMapper.countAll} 自定义 SQL，原样保留其内部口径。
      *
      * @return 实例总数
      */
@@ -364,7 +362,7 @@ public interface InstInfoRepository {
     /**
      * 统计某发起人的已办实例数。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countDoneByStarter} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstInfoMapper.countDoneByStarter} 自定义 SQL，
      * 原样保留其内部口径。
      *
      * @param starter 发起人
@@ -375,7 +373,7 @@ public interface InstInfoRepository {
     /**
      * 统计某发起人的待办实例数。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countTodoByStarter} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstInfoMapper.countTodoByStarter} 自定义 SQL，
      * 原样保留其内部口径。
      *
      * @param starter 发起人
@@ -386,7 +384,7 @@ public interface InstInfoRepository {
     /**
      * 按 procKey + 发起时间区间查询实例（按 startime 倒序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstTypeDealList 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstTypeDealList 里的
      * {@code LambdaQueryWrapper + selectList} 直连——procKey / startFrom / startTo 三个条件均为
      * 「非空白才追加」，固定追加 {@code orderByDesc(start_time)}；
      * 不追加 del_flag / delete_status 过滤。
@@ -407,7 +405,7 @@ public interface InstInfoRepository {
     /**
      * 按月统计申请数量。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthApplied} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthApplied} 自定义 SQL，
      * 原样保留其列别名（{@code month} / {@code num}），不在端口层改键名。
      *
      * @param me 用户ID
@@ -418,7 +416,7 @@ public interface InstInfoRepository {
     /**
      * 按月统计办理数量。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthHandled} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthHandled} 自定义 SQL。
      *
      * @param me 用户ID
      * @return 每行 {month, num}
@@ -428,7 +426,7 @@ public interface InstInfoRepository {
     /**
      * 按月统计经办数量。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthJingban} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthJingban} 自定义 SQL。
      *
      * @param me 用户ID
      * @return 每行 {month, num}
@@ -438,7 +436,7 @@ public interface InstInfoRepository {
     /**
      * 按月统计主办数量。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthZhuban} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthZhuban} 自定义 SQL。
      *
      * @param me 用户ID
      * @return 每行 {month, num}
@@ -448,7 +446,7 @@ public interface InstInfoRepository {
     /**
      * 按状态统计实例数（饼图用）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByStatusForPieChart} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstInfoMapper.countByStatusForPieChart} 自定义 SQL，
      * 原样保留其列别名（{@code status} / {@code num}）。
      *
      * @param me 用户ID
@@ -459,7 +457,7 @@ public interface InstInfoRepository {
     /**
      * 按流程 key 分组统计实例数量（全表，无用户过滤）。
      * <p>
-     * 20261015-P1-7a：为收敛 {@code WorkflowStatisticsController} 对
+     * 7a：为收敛 {@code WorkflowStatisticsController} 对
      * {@code InstInfoMapper.countGroupByProcKey} 的直接调用而新增，SQL 原样转发。
      * 返回 {@code List<Map>} 而不建模型，是因为这是「报表行」——列名即前端契约
      * （{@code procKey} / {@code count}），建模型反而要多一层映射且毫无业务含义。
@@ -471,7 +469,7 @@ public interface InstInfoRepository {
     /**
      * 按 starter 分组统计实例数量（全表，无用户过滤）。
      * <p>
-     * 20261015-P1-7a：为收敛 {@code WorkflowStatisticsController#byDept} 而新增。
+     * 7a：为收敛 {@code WorkflowStatisticsController#byDept} 而新增。
      * <p>
      * 历史口径提示：这个方法在 Mapper 侧就叫 {@code countGroupByDept}，但其 SQL 实际是
      * {@code SELECT starter as userId, COUNT(*) as count ... GROUP BY starter}——
@@ -485,7 +483,7 @@ public interface InstInfoRepository {
     /**
      * 按流程 key 分组统计实例数量（发起人维度，全表）。
      * <p>
-     * 20261015-P1-7a：为收敛 {@code WorkflowStatisticsController#byStarter} 而新增。
+     * 7a：为收敛 {@code WorkflowStatisticsController#byStarter} 而新增。
      * <p>
      * 历史口径提示：Mapper 侧方法名 {@code countGroupByStarter}，SQL 实为
      * {@code GROUP BY proc_key}（与 {@code countGroupByProcKey} 同口径，仅多了
@@ -495,7 +493,7 @@ public interface InstInfoRepository {
      */
     List<Map<String, Object>> countGroupByProcKeyOrdered();
 
-    // ==================== 20261015-P1-7b：前端任务兼容接口下沉 ====================
+    // ==================== ：前端任务兼容接口下沉 ====================
     // 背景：WorkflowTaskFrontendCompatController 直连 InstInfoMapper 的 10 个方法。
     // 按「语义等价搬迁」原则，端口只描述要什么，SQL 由 infrastructure 侧原样转发，
     // 逐字保留 Mapper 里的 ORDER BY / del_flag / delete_status 过滤与「非空白才追加条件」分支。

@@ -8,12 +8,10 @@ import lombok.EqualsAndHashCode;
 import java.io.Serial;
 
 /**
- * 20261107-chenweihua-日程协同人PO（fe_oa_calendar_collaborator）
+ * 日程协同人PO（fe_oa_calendar_collaborator）
  *
  * <p>规范 §1.1：表映射注解只出现在 infrastructure 侧 PO，领域实体保持纯 POJO。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

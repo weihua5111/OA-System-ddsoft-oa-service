@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 伙伴等级调整流水仓储端口（契约 00 卷分层纪律）。
- * 20261116-chenweihua：<b>只写不改</b>（契约 01 卷 §1.6）——
+ * <b>只写不改</b>（契约 01 卷 §1.6）——
  * 端口刻意不提供 update / delete 方法，从分层上杜绝「任何人不得 UPDATE/DELETE」被绕过。
  * 调级（POST /partner/info/role/grade）经 insert 留痕，roleId 存 partner_role_type 代码。
  */

@@ -15,7 +15,6 @@ import org.springframework.context.annotation.Bean;
 /**
  * Filter配置
  *
- * @author 陈伟华
  */
 @AutoConfiguration
 @EnableConfigurationProperties(XssProperties.class)

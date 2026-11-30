@@ -17,16 +17,15 @@ import java.util.Map;
 /**
  * 问题管理-知识库栏目/分类读写服务
  * <p>
- * 20261104-chenweihua：新增，供问题管理页面（栏目管理/分类管理）读写，
+ * 新增，供问题管理页面（栏目管理/分类管理）读写，
  * 全部读写走 QuestionKnowledgeMapper 的显式 SQL，直接对应库中真实列，
  * 不再依赖 community 侧的 PO/XML（其 @TableName 带 qs_ 前缀、人权限表列名也对不上）。
  * <p>
- * 20261104-chenweihua：列表不返回分页对象，前端表格用本地分页，一次取全量；
+ * 列表不返回分页对象，前端表格用本地分页，一次取全量；
  * 人权限统一整表取出后在内存按外键分组，栏目列表 2 次查询、分类列表 3 次查询，无 N+1。
  * <p>
  * 写操作异常一律向上抛出，由控制层转成 R.fail，事务整体回滚，不出现「人权限写失败但主表已保存」。
  *
- * @author ChenWeihua
  */
 @Service
 @RequiredArgsConstructor
@@ -38,7 +37,7 @@ public class QuestionKnowledgeService {
     private final QuestionKnowledgeMapper questionKnowledgeMapper;
 
     /**
-     * 20261104-chenweihua：新增，栏目列表（每条带 userList）
+     * 新增，栏目列表（每条带 userList）
      */
     public List<Map<String, Object>> listColumns() {
         List<Map<String, Object>> columns = questionKnowledgeMapper.selectKnowledgeColumnList();
@@ -54,7 +53,7 @@ public class QuestionKnowledgeService {
     }
 
     /**
-     * 20261104-chenweihua：新增，分类列表（每条带 userList 与 columnName）
+     * 新增，分类列表（每条带 userList 与 columnName）
      * columnName 在内存映射（分类的 column_id 是 varchar 且可能为空串，连表需要类型转换、易报错），
      * 所属栏目已删除时 columnName 为 null，前端列表该列显示为空。
      */
@@ -77,7 +76,7 @@ public class QuestionKnowledgeService {
     }
 
     /**
-     * 20261104-chenweihua：新增，保存栏目（id 为空新增，否则更新），users 非 null 时整体覆盖人权限
+     * 新增，保存栏目（id 为空新增，否则更新），users 非 null 时整体覆盖人权限
      *
      * @param operator 当前登录用户名，写入 create_by / update_by
      */
@@ -100,7 +99,7 @@ public class QuestionKnowledgeService {
     }
 
     /**
-     * 20261104-chenweihua：新增，保存分类（id 为空新增，否则更新），users 非 null 时整体覆盖人权限
+     * 新增，保存分类（id 为空新增，否则更新），users 非 null 时整体覆盖人权限
      * columnId、moduleId 均非必填，空值以空串落库（两列在库里是 NOT NULL varchar）
      *
      * @param operator 当前登录用户名，写入 create_by / update_by
@@ -126,7 +125,7 @@ public class QuestionKnowledgeService {
     }
 
     /**
-     * 20261104-chenweihua：新增，软删除栏目并清掉其全部人权限
+     * 新增，软删除栏目并清掉其全部人权限
      *
      * @return 是否确实删除了栏目
      */
@@ -140,7 +139,7 @@ public class QuestionKnowledgeService {
     }
 
     /**
-     * 20261104-chenweihua：新增，软删除分类并清掉其全部人权限
+     * 新增，软删除分类并清掉其全部人权限
      *
      * @return 是否确实删除了分类
      */
@@ -154,7 +153,7 @@ public class QuestionKnowledgeService {
     }
 
     /**
-     * 20261104-chenweihua：整体覆盖人权限：先物理删除该栏目/分类下的全部行，再逐条插入新行，
+     * 整体覆盖人权限：先物理删除该栏目/分类下的全部行，再逐条插入新行，
      * 空列表即只删不插。人数为个位数，逐条插入足够，且比批量 SQL 更贴合该表真实列。
      *
      * @param refId    栏目ID或分类ID（库内为 varchar 外键值）
@@ -189,7 +188,7 @@ public class QuestionKnowledgeService {
     }
 
     /**
-     * 20261104-chenweihua：人权限行按外键列分组，整理成前端需要的
+     * 人权限行按外键列分组，整理成前端需要的
      * {userId, userName, type, user:{id,name}} 结构；type 由库内 varchar 转数值，空串/非数值给 null
      */
     private static Map<String, List<Map<String, Object>>> groupUsers(List<Map<String, Object>> rows, String refKey) {

@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 项目列表响应DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class ProjectListResp implements Serializable {

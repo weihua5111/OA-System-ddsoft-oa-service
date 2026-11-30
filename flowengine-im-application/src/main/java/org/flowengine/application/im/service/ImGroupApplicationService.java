@@ -8,7 +8,6 @@ import java.util.List;
  * 群组管理应用服务接口（DDD Application 层）
  * 封装群组相关业务逻辑：创建群、获取群信息、成员管理、禁言等
  *
- * @author 陈伟华
  */
 public interface ImGroupApplicationService {
 
@@ -41,7 +40,7 @@ public interface ImGroupApplicationService {
     void setGroupRole(String groupId, String userIds, String position);
 
     /**
-     * 20261109-chenweihua：转让群主。
+     * 转让群主。
      * <p>仅当前群主可操作；新群主必须是群成员。转让后新群主角色为群主，原群主降为普通成员，
      * 保证一个群任何时刻只有一个群主（im_group.create_user 与 im_group_member.position 同时更新）。
      *
@@ -51,7 +50,7 @@ public interface ImGroupApplicationService {
     void transferOwner(String groupId, String newOwnerId);
 
     /**
-     * 20261109-chenweihua：开启/关闭全员禁言。
+     * 开启/关闭全员禁言。
      * <p>仅群主可操作；开启后普通成员不能发言，群主和管理员不受限制。
      *
      * @param groupId  群ID
@@ -76,7 +75,7 @@ public interface ImGroupApplicationService {
     void leaveGroup(String groupId);
 
     /**
-     * 20261106-chenweihua：@所有人权限判定（仅群主或管理员可@所有人）。
+     * @所有人权限判定（仅群主或管理员可@所有人）。
      * 发送链路已有明确操作者 ID，故按显式 userId 判定，不依赖 Sa-Token 上下文，
      * 便于异步/桥接路径复用同一口径。
      */

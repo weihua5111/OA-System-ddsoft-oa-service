@@ -9,7 +9,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <p>用于配置三个优先级的线程池参数，实现任务隔离。
  * 配置前缀: flowengine.bulkhead
  *
- * @author 陈伟华
  * @see BulkheadExecutorConfig
  */
 @Data

@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 任务文件版本Controller（B-P3-05）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/file-version")

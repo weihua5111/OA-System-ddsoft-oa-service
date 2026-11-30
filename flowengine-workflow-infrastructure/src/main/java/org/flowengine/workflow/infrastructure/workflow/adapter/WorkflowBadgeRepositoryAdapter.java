@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  * 负责 WorkflowBadgePO 与领域模型 WorkflowBadge 的逐字段互转，
  * 通过 WorkflowBadgeMapper 操作 fe_workflow_badge 表。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

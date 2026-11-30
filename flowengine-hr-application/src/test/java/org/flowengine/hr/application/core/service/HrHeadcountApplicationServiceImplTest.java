@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 编制校验单测（覆盖清单 #3 + #10 先读后改/乐观锁 + Minor#5 删除审计）。
+ * T7 编制校验单测（覆盖清单 #3 + #10 先读后改/乐观锁 + Minor#5 删除审计）。
  * 钉住：部门×岗位×年度是编制身份 —— 重复 create 拒绝、不同 year 放行、update 不迁移身份字段；
  * update 读整行合并只改 count/reason/remark；B4-T4：cmd 无 revision 回退先读值更新成功，updateById=0 仍按冲突文案拒绝；
  * remove 透传登录操作人（deleteByIds 二参签名）。
@@ -172,7 +172,7 @@ class HrHeadcountApplicationServiceImplTest {
 
     @Test
     void 修改_cmd无revision_回退先读值更新成功() {
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段——后台态编辑 payload 不带 revision，
+        // B4-T4：冻结 DTO 无 revision 字段——后台态编辑 payload 不带 revision，
         // 回退先读值作乐观锁基数，不再前置拒绝
         try (MockedStatic<LoginHelper> ignored = login()) {
             HrHeadcount exist = exist();

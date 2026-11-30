@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
- * 20260723-数据迁移服务
  *
  * 启动时跑（ApplicationReadyEvent），把历史数据从两个地方迁到物理业务表：
  *   1. fe_wf_instance_draft（草稿）
@@ -30,7 +29,6 @@ import java.util.*;
  *   - 失败隔离（一行失败不影响整体）
  *   - 写 fe_frm_migration_log
  *
- * @author 陈伟华
  */
 @Service
 public class FormDataMigrationService {
@@ -85,7 +83,7 @@ public class FormDataMigrationService {
     private FormDataMigrationService self;
 
     /**
-     * 启动时是否自动跑一遍历史数据迁移（20261117-chenweihua 新增开关）。
+     * 启动时是否自动跑一遍历史数据迁移（ 新增开关）。
      *
      * 【为什么需要】这项迁移挂在 ApplicationReadyEvent 上，一启动就在后台
      * ensureAllPhysicalTables() / 迁移草稿与流程变量 —— 会写库，并且和后端刚就绪时
@@ -213,7 +211,7 @@ public class FormDataMigrationService {
      *     避免大表 OFFSET 性能崩塌，单批 500 条
      *   - 失败隔离：单条失败记日志，整体继续
      *
-     * 20260801-源处理：表单绑定到具体步骤，迁移时必须能解析出 stepId。
+     * 表单绑定到具体步骤，迁移时必须能解析出 stepId。
      *   - 优先从 fe_wf_inst_info.current_step_id 取（流程当前步骤）
      *   - 兜底：尝试从 fe_wf_inst_step 取（按时间倒序第一条）
      *   - 都拿不到 → 记日志跳过，绝不写空 stepId 行
@@ -472,7 +470,7 @@ public class FormDataMigrationService {
                 log.debug("[FormDataMigration] 找不到表单 formKey instId={}", instId);
                 return false;
             }
-            // 20260801-源处理：必须解析出 stepId，否则拒绝写入
+            // 必须解析出 stepId，否则拒绝写入
             String stepId = resolveInstStepId(instId);
             if (stepId == null || stepId.isBlank()) {
                 log.warn("[FormDataMigration] 找不到 stepId, 跳过迁移 instId={}, source={}", instId, source);
@@ -495,7 +493,7 @@ public class FormDataMigrationService {
             bizData.putIfAbsent("create_time", LocalDateTime.now());
             bizData.putIfAbsent("update_time", LocalDateTime.now());
             bizData.putIfAbsent("del_flag", (short) 0);
-            // 20261018-chenweihua-安全整改（M-7）：tenant_id 由硬编码 '000000' 改为真实租户号。
+            // tenant_id 由硬编码 '000000' 改为真实租户号。
             // 动态数据表不过 MP 租户拦截器，租户号只能在此写入；固定 '000000' 会让所有租户的
             // 迁移数据互相可见。类型保持字符串：该列是 VARCHAR(20)。
             bizData.putIfAbsent("tenant_id", TenantHelper.getTenantIdOrDefault());
@@ -577,7 +575,7 @@ public class FormDataMigrationService {
     }
 
     /**
-     * 20260801-新增：解析实例的 stepId（源处理：表单绑定到步骤，迁移时必须有 stepId）
+     * 解析实例的 stepId（源处理：表单绑定到步骤，迁移时必须有 stepId）
      *
      * 解析策略（按优先级）：
      *   1. fe_wf_inst_info.current_step_id（流程当前步骤 —— 最准确）

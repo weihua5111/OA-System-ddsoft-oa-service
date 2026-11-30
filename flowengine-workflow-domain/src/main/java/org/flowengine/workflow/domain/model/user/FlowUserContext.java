@@ -15,8 +15,6 @@ import java.util.*;
  * 4. 代理链追踪 - 委托代理关系链
  * 5. 规则上下文 - 支持规则引擎的上下文传播
  * 
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Builder

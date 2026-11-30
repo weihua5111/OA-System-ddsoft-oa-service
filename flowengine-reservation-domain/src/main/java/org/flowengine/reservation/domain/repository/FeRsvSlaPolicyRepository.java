@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * SLA 策略仓储。
- * 20261007-chenweihua：领域层只认这个端口，不认 Mapper。
+ * 领域层只认这个端口，不认 Mapper。
  */
 public interface FeRsvSlaPolicyRepository {
 

@@ -12,7 +12,6 @@ import java.util.Date;
 /**
  * 监控告警规则实体
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = false)

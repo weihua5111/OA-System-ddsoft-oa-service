@@ -16,8 +16,6 @@ import java.util.Map;
  * <p>
  * 点赞、收藏、阅读均需登录（以当前用户为准）；公告发布/已读为用户个人化操作。
  *
- * @author flowengine
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/fe/info-c/interact")

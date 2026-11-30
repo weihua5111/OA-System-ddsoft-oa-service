@@ -7,7 +7,6 @@ import org.springframework.scheduling.annotation.EnableAsync;
 /**
  * 程序注解配置
  *
- * @author 陈伟华
  */
 @AutoConfiguration
 @EnableAspectJAutoProxy

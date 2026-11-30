@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴邀请仓储端口（契约 00 卷分层纪律）。
- * 20261115-chenweihua：owner 档，收敛依据 inviter_id。
+ * owner 档，收敛依据 inviter_id。
  *
  * <p><b>刻意不提供 deleteByIds</b>：DELETE /partner/invitation/{ids} 的契约语义是「取消」
  * （置 status=cancelled，记录保留），不是逻辑删除 —— 在端口层杜绝误删。

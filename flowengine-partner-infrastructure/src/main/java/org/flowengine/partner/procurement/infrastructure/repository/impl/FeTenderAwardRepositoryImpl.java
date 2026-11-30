@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 定标仓储实现（06 卷）。20261117-chenweihua：每标段一条；selectByLotId 非唯一单条用 selectList+findFirst；selectAll 供成交/集中度指标。
+ * 定标仓储实现（06 卷）。：每标段一条；selectByLotId 非唯一单条用 selectList+findFirst；selectAll 供成交/集中度指标。
  */
 @RequiredArgsConstructor
 @Repository

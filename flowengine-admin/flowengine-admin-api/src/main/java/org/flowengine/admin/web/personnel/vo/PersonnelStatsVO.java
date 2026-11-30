@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 人事统计 VO（首页仪表盘用）
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "人事统计")

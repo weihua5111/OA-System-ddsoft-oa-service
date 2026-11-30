@@ -33,7 +33,6 @@ import java.util.List;
  * 付款申请/复核/确认，以及付款计划视图、对账指标与通用桥接投影。
  * 业务规则逐条复刻 demo/settlement.ts，派生口径集中在 SettlementCalc。</p>
  *
- * @author flowengine
  */
 public interface FePartnerSettlementService {
 

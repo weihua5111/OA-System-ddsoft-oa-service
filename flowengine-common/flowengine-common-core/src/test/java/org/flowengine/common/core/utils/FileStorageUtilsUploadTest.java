@@ -20,13 +20,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * 20261123-chenweihua：统一上传规则的回归用例。
+ * 统一上传规则的回归用例。
  *
  * <p>覆盖三件事：模块白名单是唯一一份且能归一历史别名、落盘物理名规则固定、
  * 非法模块/非法后缀必须被拒。这些行为是所有上传入口共用的，一旦被改坏
  * 影响面是整个系统的附件，所以必须有断言兜住。</p>
  */
-// 20261123-chenweihua：根 pom 用 <groups>${profiles.active}</groups> 过滤，默认激活 dev profile，
+// 根 pom 用 <groups>${profiles.active}</groups> 过滤，默认激活 dev profile，
 // 因此必须同时打 dev 与 local 两个标签（否则整类被过滤，表现为 Tests run: 0）。
 @Tag("dev")
 @Tag("local")

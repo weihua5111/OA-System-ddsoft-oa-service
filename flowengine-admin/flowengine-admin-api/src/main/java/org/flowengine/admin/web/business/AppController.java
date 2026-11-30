@@ -24,7 +24,6 @@ import java.util.Map;
 /**
  * 应用系统管理控制器
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Validated

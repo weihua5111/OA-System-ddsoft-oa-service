@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261003-chenweihua：G1 字段三步迁移的 SQL 生成（纯函数，不碰库）
+ * G1 字段三步迁移的 SQL 生成（纯函数，不碰库）
  * <p>
  * 为什么独立成类而不是写在 Service 里：迁移脚本要"先落盘再执行"，执行失败时
  * 运维必须能拿着记录的 SQL 直接复盘，所以生成过程必须是无副作用、可单独断言的。
@@ -323,7 +323,7 @@ public final class AvueMigrationSql {
 
     /** 字符串字面量：null 落 NULL */
     private static String literal(String value) {
-        // 20261018-chenweihua-安全整改（L-2）：收敛到 DDL 引擎的字面量构造，
+        // 收敛到 DDL 引擎的字面量构造，
         // 由它统一拒绝反斜杠/NUL，把「standard_conforming_strings 保持 on」
         // 这个隐式前提换成显式约束。与 quoted() 的复用同一份思路。
         return FormTableManagerService.stringLiteral(value);

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * CRM 审批动作流水仓储端口（BP-04）。
  *
- * <p>20261104-chenweihua：应用层只认端口，不碰持久化实现。
+ * <p>：应用层只认端口，不碰持久化实现。
  */
 public interface FeCrmApprovalFlowRepository {
 

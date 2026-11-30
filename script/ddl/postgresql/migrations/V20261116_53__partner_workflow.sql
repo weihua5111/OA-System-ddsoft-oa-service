@@ -1,5 +1,5 @@
 -- =============================================================================
--- 伙伴关系管理系统 · 05 卷 Batch E6 · 统一审批待办 workflow（20261116-chenweihua）
+-- 伙伴关系管理系统 · 05 卷 Batch E6 · 统一审批待办 workflow（
 -- 契约：05-机会服务与治理域.md §5.9；附录 A.100.20（ApprovalTask）；demo workflow.ts TASK_ROWS/SLA_RULES
 -- 表：fe_partner_approval_task（统一审批待办，无 version 列——附录 A.100.20 未列 version）
 -- 裁决：

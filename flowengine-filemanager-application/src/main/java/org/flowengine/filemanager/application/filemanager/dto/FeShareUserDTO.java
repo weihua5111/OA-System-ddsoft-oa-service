@@ -5,9 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-分享用户 DTO
+ * 分享用户 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "分享用户")
 public class FeShareUserDTO implements Serializable {

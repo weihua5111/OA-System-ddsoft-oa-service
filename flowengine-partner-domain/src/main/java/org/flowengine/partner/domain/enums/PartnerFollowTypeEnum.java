@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 跟进方式（契约 01 卷 §1.5 partner_follow_type）。
- * 20261115-chenweihua：follow.followType 取值收敛到此枚举，后端不得另立同义值。
+ * follow.followType 取值收敛到此枚举，后端不得另立同义值。
  */
 @Getter
 public enum PartnerFollowTypeEnum {

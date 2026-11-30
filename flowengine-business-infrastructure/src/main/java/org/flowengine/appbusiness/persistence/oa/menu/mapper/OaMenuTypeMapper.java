@@ -9,7 +9,6 @@ import org.flowengine.appbusiness.persistence.oa.menu.po.OaMenuTypePO;
  * OA菜单类型Mapper接口
  * 已从 flowengine-application 迁移至 flowengine-business-infrastructure
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface OaMenuTypeMapper extends BaseMapper<OaMenuTypePO> {

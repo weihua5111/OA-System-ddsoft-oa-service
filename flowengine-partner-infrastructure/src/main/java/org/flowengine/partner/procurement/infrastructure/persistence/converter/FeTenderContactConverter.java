@@ -4,7 +4,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderContact;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderContactPO;
 
 /**
- * 门户联系信息实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：单行配置，全字段直映射。
+ * 门户联系信息实体 ↔ PO 转换器（06 卷，手写）。：单行配置，全字段直映射。
  */
 public final class FeTenderContactConverter {
 

@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 20261106-chenweihua：IM 消息@提及明细（表 im_message_mention，每人一行）。
+ * IM 消息@提及明细（表 im_message_mention，每人一行）。
  * <p>
  * 之所以独立成表而不是塞进 im_message.ext_data：@我列表与「有人@我」徽标都是
  * 按 (user_id, is_read) 的高频条件查询，JSON 列走不了索引。

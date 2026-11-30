@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 终端报单入参（契约 03 卷 §3.3 POST /partner/channel/sellout）。
- * 20261116-chenweihua：orderNo / orderDate / status 服务端维护；
+ * orderNo / orderDate / status 服务端维护；
  * 门店归属/状态/铺货/SKU/数量/金额校验走 ChannelCalc.checkSellout（累积 issues）。
  *
  * <p>命名说明：桥接动销汇总（/partner/sellOut）入参为 {@link PartnerSellOutSummaryCmd}——

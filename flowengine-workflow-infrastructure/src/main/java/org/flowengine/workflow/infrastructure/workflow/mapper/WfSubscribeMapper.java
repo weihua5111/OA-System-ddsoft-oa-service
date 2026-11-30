@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 流程订阅Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface WfSubscribeMapper extends BaseMapper<WfSubscribePO> {

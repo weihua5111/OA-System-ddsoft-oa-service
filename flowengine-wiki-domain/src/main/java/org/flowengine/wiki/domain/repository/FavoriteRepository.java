@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * 收藏仓储端口。
- * 20261127-chenweihua：insertIfAbsent 返回 true 表示「本次真的新增了」，
+ * insertIfAbsent 返回 true 表示「本次真的新增了」，
  * 应用层据此决定是否给 favorite_count 加一，保证计数不漂移。
  */
 public interface FavoriteRepository {

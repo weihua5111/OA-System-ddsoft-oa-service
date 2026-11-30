@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 服务工单 SLA 纯计算契约口径测试（契约 05 卷 §5.4，真源 demo/service.ts 派生函数）。
- * 20261116-chenweihua：钉住响应/解决截止推算、超时严格大于边界、已受理不追溯、
+ * 钉住响应/解决截止推算、超时严格大于边界、已受理不追溯、
  * 待反馈不豁免、历史超时留痕、剩余小时取动作时点与四舍五入、sla 三态与 25% 临期窗口（§5.13）。
  */
 @Tag("dev")

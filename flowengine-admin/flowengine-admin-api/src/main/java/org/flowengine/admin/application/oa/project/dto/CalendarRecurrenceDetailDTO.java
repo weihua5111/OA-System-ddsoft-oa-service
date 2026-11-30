@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261107-chenweihua-重复明细（联动选择结果）
+ * 重复明细（联动选择结果）
  *
  * <p>数字口径与前端 rili-calendar/utils/recurrence.ts 固定一致：</p>
  * <ul>

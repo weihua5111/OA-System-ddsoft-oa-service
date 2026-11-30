@@ -22,7 +22,6 @@ import java.io.OutputStream;
 import java.util.*;
 
 /**
- * 20260401-文件操作控制器
  * 高性能拆分：使用独立FeFileOperationService
  */
 @Slf4j
@@ -32,7 +31,7 @@ import java.util.*;
 public class FileOperationController {
 
     private final FeFileOperationService operationService;
-    // 20261005-chenweihua：文件存储端口，上传落盘/下载读取统一走存储抽象
+    // 文件存储端口，上传落盘/下载读取统一走存储抽象
     private final FileStorage fileStorage;
 
     public FileOperationController(FeFileOperationService operationService, FileStorage fileStorage) {
@@ -55,7 +54,7 @@ public class FileOperationController {
     }
 
     /**
-     * 20261123-chenweihua：原 {@code POST /fe/file/operation/upload} 已删除。
+     * 原 {@code POST /fe/file/operation/upload} 已删除。
      * 它和 {@code /fe/file-manager/upload} 是同一件事的两份实现（都写文件管理器目录，
      * 都返回文件记录 ID），而 oa-web / oa-electron / appfa 三个仓对它的调用次数为 0，
      * 属于历史遗留死代码。文件管理器上传统一走 {@code /fe/file-manager/upload}，
@@ -137,7 +136,6 @@ public class FileOperationController {
     }
 
     /**
-     * 20260428-创建Office文档
      * 支持 Word (.docx)、Excel (.xlsx)、PPT (.pptx)、TXT (.txt)
      */
     @PostMapping("/create-doc")
@@ -158,7 +156,6 @@ public class FileOperationController {
     }
 
     /**
-     * 20260428-复制文件
      * 将指定文件复制到目标目录
      */
     @PostMapping("/copy")
@@ -179,7 +176,6 @@ public class FileOperationController {
     }
 
     /**
-     * 20260401-文件下载
      */
     @GetMapping("/download/{yearMonth}/{fileName}")
     public void downloadFile(@PathVariable String yearMonth,

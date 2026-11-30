@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * 20260407-文件完整性检查兼容Controller
  * 兼容j前端API路径：/admin/file_integrity/*
  */
 @Slf4j
@@ -133,7 +132,7 @@ public class AdminFileIntegrityController {
     }
 
     /**
-     * 20261002-陈伟华：清理孤立文件记录（P2-8，配套前端 library.vue handleCleanOrphaned）。
+     * 8，配套前端 library.vue handleCleanOrphaned）。
      * 复用既有 FeFileIntegrityService.cleanOrphanedRecords（分批扫描，无 10000 上限），
      * 非新增业务，仅补齐控制器缺口。
      * POST /admin/file_integrity/cleanOrphaned

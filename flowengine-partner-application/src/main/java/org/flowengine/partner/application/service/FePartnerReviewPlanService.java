@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 伙伴复审计划应用服务接口（契约 01 卷资源 reviewPlan，owner 档子资源）。
- * 20261116-chenweihua：通用 CRUD（PUT 仅枚举校验、无状态机守卫）+ 复审完成动作
+ * 通用 CRUD（PUT 仅枚举校验、无状态机守卫）+ 复审完成动作
  * （仅 in_progress 可完成、notes 必填、score 0~100、可选资质失效联动）。
  */
 public interface FePartnerReviewPlanService {

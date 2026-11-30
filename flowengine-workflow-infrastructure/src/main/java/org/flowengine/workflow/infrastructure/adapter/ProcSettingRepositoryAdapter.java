@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
  * 将设置领域模型与持久化模型逐字段互转，通过 {@link ProcSettingMapper} 操作 fe_wf_setting 表。
  * Wrapper 构建逐条对应迁移前 ProcessSettingApplicationService 各调用点的条件。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

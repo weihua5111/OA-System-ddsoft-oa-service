@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_sell_out 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：桥接动销汇总，与专项 fe_partner_sellout_order 是两张表。
+ * 桥接动销汇总，与专项 fe_partner_sellout_order 是两张表。
  */
 @Data
 @Accessors(chain = true)

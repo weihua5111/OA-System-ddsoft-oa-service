@@ -4,7 +4,6 @@ import org.flowengine.indicator.domain.model.IndCaliber;
 import org.flowengine.indicator.infrastructure.persistence.IndCaliberPO;
 
 /**
- * 20261115-chenweihua
  * 口径 PO ↔ 领域模型。布尔 ↔ char(1) '0'/'1'，与仓库其余模块一致。
  */
 public final class IndCaliberConverter {

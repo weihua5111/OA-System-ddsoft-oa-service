@@ -41,7 +41,7 @@ public class TaskSignService {
     private final SysUserMapper sysUserMapper;
     private final TempSignUserMapper tempSignUserMapper;
     private final TaskSupportService taskSupportService;
-    /** 20261127-chenweihua：加签/临时经办人要同步「当前办理人」列（fe_wf_inst_step.deal_user） */
+    /** 加签/临时经办人要同步「当前办理人」列（fe_wf_inst_step.deal_user） */
     private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
 
     /**
@@ -239,7 +239,7 @@ public class TaskSignService {
 
         tempSignUserMapper.insert(tempSignUser);
 
-        // 20261127-chenweihua：加签/临时经办人 = 给「当前进行中的步骤」增加一个经办人。
+        // 加签/临时经办人 = 给「当前进行中的步骤」增加一个经办人。
         // 原实现只写 fe_wf_temp_sign_user + Flowable candidate，而待办列表读的是
         // fe_wf_step_sign_user，被加签人根本看不到这条待办、也没有本步骤办理权限。
         // 这里补一条真实的经办人待办行（user_type=2），并同步「当前办理人」列。
@@ -268,7 +268,7 @@ public class TaskSignService {
     }
 
     /**
-     * 20261127-chenweihua：为「被加签人」补一条本步骤的经办人待办（fe_wf_step_sign_user）。
+     * 为「被加签人」补一条本步骤的经办人待办（fe_wf_step_sign_user）。
      *
      * <p><b>为什么需要</b>：加签的业务语义是「给当前正在进行的步骤增加多一个经办人」。
      * 待办列表、办理权限、当前办理人三处都只认 fe_wf_step_sign_user；

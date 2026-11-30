@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * 门户询价应用服务（契约 05 卷 §5.6 专项族 portal）。
- * 20261116-chenweihua：只注入 Repository 端口（询价端口 + 价盘端口 + 主档端口 + 订单端口）。
+ * 只注入 Repository 端口（询价端口 + 价盘端口 + 主档端口 + 订单端口）。
  *
  * <p>创建守卫序逐字搬 demo createInquiry/checkInquiry：门户准入（合格伙伴，契约明列）→
  * 校验外壳「询价被拦截：{逐条原因}」（目录内生效中产品 → 数量 &gt; 0 → 目标价 &gt; 0，分号拼接）；

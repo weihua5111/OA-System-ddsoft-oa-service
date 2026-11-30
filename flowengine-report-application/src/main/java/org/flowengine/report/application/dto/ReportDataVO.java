@@ -9,8 +9,6 @@ import java.util.Map;
 /**
  * 报表执行结果 VO
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "报表执行结果")

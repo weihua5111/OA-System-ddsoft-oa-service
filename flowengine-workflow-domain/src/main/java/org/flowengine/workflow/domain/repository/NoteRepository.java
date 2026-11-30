@@ -13,10 +13,8 @@ import java.util.Optional;
  * 删除可见性（{@code del_flag = 0}）、分页（{@code LIMIT/OFFSET}）、排序（{@code ORDER BY is_top DESC, update_time DESC}）
  * 全部由 infrastructure 侧的 Mapper 决定，端口不再重复表达。
  * <p>
- * 20261013-A0-2 lane A：方法按 NoteApplicationService 的实际用法逐个长出，不增不减。
+ * 2 lane A：方法按 NoteApplicationService 的实际用法逐个长出，不增不减。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface NoteRepository {
 

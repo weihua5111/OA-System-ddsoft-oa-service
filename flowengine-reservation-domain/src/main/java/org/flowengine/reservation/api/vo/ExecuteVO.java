@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 服务执行页出参（服务表单 schema + 签到态 + 结果表单 schema + 已填内容）。
- * 20261007-chenweihua：P3-15 的 {@code GET /reservation/execute/detail}。
+ * 15 的 {@code GET /reservation/execute/detail}。
  *
  * <p><b>为什么把三段 schema 一次返回</b>：受约人在执行页上是从「填服务表单 → 打卡 → 录结果」
  * 一条线走下来的，分三次请求会让页面出现三段先后刷新的抖动，且中途网络失败会留下

@@ -6,8 +6,6 @@ import java.io.Serializable;
 /**
  * 合同评价查询DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class ContractEvaluateQueryDTO implements Serializable {

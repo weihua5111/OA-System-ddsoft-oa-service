@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 激励交易流水仓储端口（契约 04 卷通用资源 incentiveTxn / 附录 A.50，owner 档）。
- * 20261116-chenweihua：列表 owner 收敛；计提引擎取数 selectByPeriodAndType 为公司全量（不收敛）。
+ * 列表 owner 收敛；计提引擎取数 selectByPeriodAndType 为公司全量（不收敛）。
  */
 public interface FePartnerIncentiveTxnRepository {
 

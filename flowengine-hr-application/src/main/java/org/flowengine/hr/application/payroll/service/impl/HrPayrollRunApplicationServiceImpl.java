@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 薪酬核算单应用服务实现（只读）。
- * 20261117-chenweihua：写经 T5 核算服务（createRun 同月同 scope 幂等 FR-PAY-06、runPayroll 一键核算、
+ * 写经 T5 核算服务（createRun 同月同 scope 幂等 FR-PAY-06、runPayroll 一键核算、
  * 状态机推进/发放登记均归 T5 专用端点原子写，run+明细复合事务留后端单事务服务）；
  * 本服务仅 page/detail，出参经 VO 显式回填 createBy/createTime（T2 报告 §7.1——实体公共列 @JsonIgnore，
  * 不回填前端列表创建人/时刻为空），paidTime/processInstanceId null→空串互映射（T1 COMMENT）。

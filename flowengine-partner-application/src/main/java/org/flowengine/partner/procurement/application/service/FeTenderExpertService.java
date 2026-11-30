@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 评标专家应用服务（契约 06 卷 §6.5.1 读 + §6.5.2 抽取 + §6.5.3 主档 CRUD）。
- * 20261117-chenweihua：抽取 = 单数≥5 → 评标预建 → 不重复组建 → 库容 → 种子洗牌 → 回避剔除 → 凑满 count。
+ * 抽取 = 单数≥5 → 评标预建 → 不重复组建 → 库容 → 种子洗牌 → 回避剔除 → 凑满 count。
  */
 public interface FeTenderExpertService {
 

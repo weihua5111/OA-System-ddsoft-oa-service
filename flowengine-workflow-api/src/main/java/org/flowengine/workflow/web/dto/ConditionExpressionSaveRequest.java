@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 条件表达式保存请求
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(name = "ConditionExpressionSaveRequest", description = "条件表达式保存请求")

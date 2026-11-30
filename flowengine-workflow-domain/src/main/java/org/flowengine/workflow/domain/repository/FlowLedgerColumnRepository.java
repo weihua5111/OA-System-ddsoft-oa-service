@@ -16,15 +16,13 @@ import java.util.List;
  * <p>
  * 新增查询方法时，SQL 的过滤条件必须与迁移前的调用点逐字一致，不得"顺手"追加条件。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface FlowLedgerColumnRepository {
 
     /**
      * 按表单ID查询列定义（排序号升序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.selectByFormId} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.selectByFormId} 自定义 SQL，
      * 条件 {@code config_id = ? AND (del_flag = 0 OR del_flag IS NULL)} 与
      * {@code ORDER BY sort_no ASC} 逐字保留。
      *
@@ -36,7 +34,7 @@ public interface FlowLedgerColumnRepository {
     /**
      * 按表单ID + 版本查询列定义（排序号升序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.selectByFormIdAndVersion} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.selectByFormIdAndVersion} 自定义 SQL。
      * <p>
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 Mapper 方法的 SQL 与无版本版逐字相同，
      * {@code version} 入参既未进 WHERE 也未进 SQL 文本，属既有实现的口径，本次原样转发不做修正。
@@ -50,7 +48,7 @@ public interface FlowLedgerColumnRepository {
     /**
      * 按台账配置ID查询列定义（排序号升序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.selectByConfigId} 的 XML SQL，
+     * 2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.selectByConfigId} 的 XML SQL，
      * 条件 {@code config_id = ? AND (del_flag = 0 OR del_flag IS NULL)} 与
      * {@code ORDER BY sort_no ASC} 逐字保留。
      *
@@ -62,7 +60,7 @@ public interface FlowLedgerColumnRepository {
     /**
      * 按台账配置ID批量查询列定义。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.selectByConfigIds} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.selectByConfigIds} 自定义 SQL，
      * {@code ORDER BY config_id, sort_no ASC} 逐字保留。
      * <p>
      * <b>调用方契约</b>：{@code IN} 列表长度随台账配置条数增长，调用方必须自行分批
@@ -76,7 +74,7 @@ public interface FlowLedgerColumnRepository {
     /**
      * 批量新增列定义。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.batchInsert} 的 XML SQL。
+     * 2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.batchInsert} 的 XML SQL。
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 INSERT 的列清单里没有 {@code id}，
      * 且 {@code del_flag} 在 VALUES 中被硬编码为 0（忽略传入值），属Mapper 既有口径，
      * 此处原样转发以保持行为等价。
@@ -89,7 +87,7 @@ public interface FlowLedgerColumnRepository {
     /**
      * 按台账配置ID 物理删除列定义。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.deleteByConfigId} 的
+     * 2 第 6 批：等价转发 {@code FlowLedgerColumnMapper.deleteByConfigId} 的
      * {@code DELETE} SQL——物理删除，不带 del_flag 条件。
      *
      * @param configId 台账配置ID

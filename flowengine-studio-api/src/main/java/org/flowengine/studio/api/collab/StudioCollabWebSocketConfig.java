@@ -18,7 +18,6 @@ import java.util.Set;
 /**
  * Studio 协作端点。不复用 /resource/websocket。
  * 有 token 时以登录用户为准；无 token 且 allow-guest 时用 clientId（编辑器当前免登录）。
- * 20260920-chenweihua
  */
 @Slf4j
 @Configuration
@@ -29,7 +28,7 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
     private final StudioCollabApplicationService collabService;
     private final ConnectionTicketService connectionTicketService;
 
-    // 20261001-chenweihua：收窄免登录——默认关闭访客入口，握手必须携带有效 token；
+    // 收窄免登录——默认关闭访客入口，握手必须携带有效 token；
     // 后续如需临时放开围观，可显式配置 flowengine.studio.collab.allow-guest=true
     @Value("${flowengine.studio.collab.allow-guest:false}")
     private boolean allowGuest;
@@ -44,7 +43,7 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
     private String[] allowedOriginPatterns = new String[0];
 
     /**
-     * 20261001-chenweihua：协作端点原为 setAllowedOriginPatterns("*")，等价于忽略配置放行任意站点，
+     * 协作端点原为 setAllowedOriginPatterns("*")，等价于忽略配置放行任意站点，
      * 与 HTTP 侧收紧后的白名单口径不一致（一处收紧、另一处放通）。
      * 这里改为同一白名单：白名单内来源放行，白名单为空时 Spring 只放行同源请求，
      * 跨域一律拒绝——与 HTTP 侧「留空即关闭全部跨域授权」的 fail-closed 口径对齐。
@@ -108,7 +107,7 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
                         attributes.put("projectId", projectId);
                         attributes.put("userId", userId);
                         attributes.put("name", name.isEmpty() ? userId : name);
-                        // 断线补发起点；非法值当空，走整份快照。20260920-chenweihua
+                        // 断线补发起点；非法值当空，走整份快照。
                         attributes.put("sinceSeq", queryValue(query, "sinceSeq"));
                         return true;
                     }

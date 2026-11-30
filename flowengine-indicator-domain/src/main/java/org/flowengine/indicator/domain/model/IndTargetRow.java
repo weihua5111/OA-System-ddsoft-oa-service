@@ -9,7 +9,6 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 目标行（契约 TargetRow）。plan 必须是<b>恰好 12 项</b>月度计划（前端按下标取 [0]/[5]/[11]），
  * derive 随当前行走。quarterPlan/scenarios/rollingForecast 为可选扩展字段。
  */

@@ -4,8 +4,6 @@ package org.flowengine.workflow.domain.service;
  * 流程退回领域服务接口
  * 定义流程退回核心业务操作
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface IProcessRejectDomainService {
 

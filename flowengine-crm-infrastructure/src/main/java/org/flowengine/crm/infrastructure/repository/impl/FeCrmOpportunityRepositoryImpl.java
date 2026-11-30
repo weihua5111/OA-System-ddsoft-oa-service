@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 商机仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导，
@@ -101,7 +100,7 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
     public PageResult<FeCrmOpportunity> selectPage(int pageNum, int pageSize, OpportunityQuery query) {
         LambdaQueryWrapper<FeCrmOpportunityPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmOpportunityPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmOpportunityPO::getId, FeCrmOpportunityPO::getCreateTime);
@@ -114,7 +113,7 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
     public List<FeCrmOpportunity> selectList(OpportunityQuery query) {
         LambdaQueryWrapper<FeCrmOpportunityPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmOpportunityPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmOpportunityPO::getId, FeCrmOpportunityPO::getCreateTime);
@@ -168,11 +167,11 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
                 .eq(query.getCustomerId() != null, FeCrmOpportunityPO::getCustomerId, query.getCustomerId())
                 .eq(StringUtils.isNotBlank(query.getStage()), FeCrmOpportunityPO::getStage, query.getStage())
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmOpportunityPO::getStatus, query.getStatus())
-                // 20261030-chenweihua（BP-09）：来源 / 分类 / 类型三列是原型主筛选位与高级搜索面板的必备项
+                // 来源 / 分类 / 类型三列是原型主筛选位与高级搜索面板的必备项
                 .eq(StringUtils.isNotBlank(query.getSource()), FeCrmOpportunityPO::getSource, query.getSource())
                 .eq(StringUtils.isNotBlank(query.getCategory()), FeCrmOpportunityPO::getCategory, query.getCategory())
                 .eq(StringUtils.isNotBlank(query.getOppType()), FeCrmOpportunityPO::getOppType, query.getOppType())
-                // 20261030-chenweihua（BP-09）：获取日期落在 create_time，
+                // 获取日期落在 create_time，
                 // 预计签单日期落在 expected_close_date —— 两个日期位各落各的列，不能混用
                 .ge(query.getDateStart() != null, FeCrmOpportunityPO::getCreateTime,
                         query.getDateStart() == null ? null : query.getDateStart().atStartOfDay())
@@ -184,10 +183,10 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
                         query.getExpectedCloseEnd())
                 .ge(query.getAmountMin() != null, FeCrmOpportunityPO::getAmount, query.getAmountMin())
                 .le(query.getAmountMax() != null, FeCrmOpportunityPO::getAmount, query.getAmountMax())
-                // 20261030-chenweihua（BP-09）：成交机率区间
+                // 成交机率区间
                 .ge(query.getProbabilityMin() != null, FeCrmOpportunityPO::getProbability, query.getProbabilityMin())
                 .le(query.getProbabilityMax() != null, FeCrmOpportunityPO::getProbability, query.getProbabilityMax())
-                // 20261030-chenweihua（BP-09）：最后跟进 / 下次跟进区间
+                // 最后跟进 / 下次跟进区间
                 .ge(query.getLastFollowupStart() != null, FeCrmOpportunityPO::getLastFollowupTime,
                         query.getLastFollowupStart())
                 .le(query.getLastFollowupEnd() != null, FeCrmOpportunityPO::getLastFollowupTime,
@@ -207,7 +206,7 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        // 20261105-chenweihua（BP-14）：只改 is_top 一列，不走整行 update ——
+        // 只改 is_top 一列，不走整行 update ——
         // 整行 update 会把调用方没带上的字段按旧值写回去，容易踩掉并发修改。
         LambdaUpdateWrapper<FeCrmOpportunityPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.set(FeCrmOpportunityPO::getIsTop, flag)

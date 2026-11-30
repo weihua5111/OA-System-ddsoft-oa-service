@@ -7,8 +7,6 @@ import java.util.Optional;
 /**
  * 报表分类仓储接口
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 public interface ReportCategoryRepository {
 

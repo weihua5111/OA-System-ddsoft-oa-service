@@ -11,7 +11,6 @@ import java.util.Date;
 /**
  * 系统日志视图对象
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = false)

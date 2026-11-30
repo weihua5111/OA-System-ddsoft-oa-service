@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * OA专题PO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

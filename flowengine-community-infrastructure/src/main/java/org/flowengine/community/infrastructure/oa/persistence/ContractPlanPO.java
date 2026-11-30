@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
 /**
  * 合同收付/履约计划 PO（复用基线表 fe_oa_contract_plan，一期不新增列）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("fe_oa_contract_plan")

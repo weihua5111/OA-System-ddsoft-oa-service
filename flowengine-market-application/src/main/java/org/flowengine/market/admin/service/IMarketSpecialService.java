@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 专题 Service接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface IMarketSpecialService {
 

@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * 导入记录应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>计数字段不由前端决定</b>：总数、成功数、失败数由导入任务回填，
@@ -31,7 +31,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmImportRecordApplicationService")
@@ -65,7 +65,7 @@ public class ImportRecordApplicationService {
 
     /**
      * 新建导入记录。
-     * 20261026-chenweihua：模块必填 —— 没有模块就没法说清这批数据导进了哪里，
+     * 模块必填 —— 没有模块就没法说清这批数据导进了哪里，
      * 记录列表里一堆分不清出处的行等于没有记录。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -87,7 +87,7 @@ public class ImportRecordApplicationService {
         record.setFailCount(0);
         record.setStatus(normalizeStatus(cmd.getStatus()));
         record.setErrorMsg(cmd.getErrorMsg());
-        // 20261102-chenweihua（BP-06）：导入流程的中间态三个字段
+        // 导入流程的中间态三个字段
         record.setTemplateKey(cmd.getTemplateKey());
         record.setPreviewPayload(cmd.getPreviewPayload());
         record.setErrorDetail(cmd.getErrorDetail());
@@ -103,7 +103,7 @@ public class ImportRecordApplicationService {
 
     /**
      * 修改导入记录。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -133,7 +133,7 @@ public class ImportRecordApplicationService {
         if (cmd.getErrorMsg() != null) {
             record.setErrorMsg(cmd.getErrorMsg());
         }
-        // 20261102-chenweihua（BP-06）：导入流程的中间态三个字段。
+        // 导入流程的中间态三个字段。
         // preview_payload 是 jsonb 列，落库时必须是 JSON 文本 —— 这里直接透传，
         // 由调用方（CrmImportApplicationService）负责序列化成文本。
         if (cmd.getTemplateKey() != null) {
@@ -177,7 +177,7 @@ public class ImportRecordApplicationService {
     /**
      * 列表数据权限收敛（契约 §2.2）：导入记录用 creator_id 记「谁导的」，口径写进 creatorId。
      *
-     * <p>20261106-chenweihua（审计 C-2）：这一页的「我的记录 / 下属记录」页签原先只在当前页过滤，
+     * <p> C-2）：这一页的「我的记录 / 下属记录」页签原先只在当前页过滤，
      * 因为口径没接到查询上；接上之后由后端按登录人算，翻页后口径依然成立。
      */
     private ImportRecordQuery applyOwnerScope(ImportRecordQuery query) {

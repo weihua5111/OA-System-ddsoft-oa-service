@@ -5,7 +5,6 @@ import java.util.Map;
 import org.flowengine.common.core.domain.R;
 
 /**
- * 20260402-应用服务接口
  * 定义应用相关的业务用例
  */
 public interface AppService {

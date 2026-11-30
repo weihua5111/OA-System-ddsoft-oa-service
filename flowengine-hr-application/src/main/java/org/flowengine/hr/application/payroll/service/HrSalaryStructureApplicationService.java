@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 薪资结构应用服务接口（资源 salaryStructure）。
- * 20261117-chenweihua：通用 CRUD 无副作用（B1 裁决红线）——不自动写 changeLog，
+ * 通用 CRUD 无副作用（B1 裁决红线）——不自动写 changeLog，
  * 结构留痕由前端后台态成对写或 T5 专用端点原子写；结构+薪资项成对写入由前端编排。
  * 被定薪档案引用的结构禁删守卫在前端页面层（salary-structure.vue refCount），照 B0 通用 CRUD 口径服务层不加引用守卫。
  */

@@ -18,7 +18,7 @@ public interface SysMenuPopupStatMapper {
     /**
      * 原子自增并返回本次自增后的次数。
      *
-     * <p>20261116-chenweihua：用 CTE 包 INSERT ... ON CONFLICT ... RETURNING，
+     * <p>：用 CTE 包 INSERT ... ON CONFLICT ... RETURNING，
      * 一次往返同时完成「插入/累加」与「读回次数」。拆成先查再改会引入并发窗口：
      * 同一用户连点两次时两个请求都读到 0，周/月的「当天首次」就会弹两次。</p>
      */

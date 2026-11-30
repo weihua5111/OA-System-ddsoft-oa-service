@@ -9,7 +9,6 @@ import org.flowengine.common.mybatis.core.domain.BaseEntity;
 /**
  * WebSocket限流配置表 sys_websocket_config
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

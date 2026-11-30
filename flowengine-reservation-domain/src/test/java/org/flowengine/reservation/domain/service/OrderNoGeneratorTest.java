@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 单号生成器测试
- * 20261009-audit：回归修复「跳号/重启撞号」缺陷
+ * 回归修复「跳号/重启撞号」缺陷
  * 原实现 seq = seedCount + local：seedCount（当日已有量）每次调用实时查库、
  * local（进程内自增）也持续递增，二者对第一单重复计数——
  * 第一单 seq=0+1=1，第二单 seedCount 已含第一单=1、local=2 → seq=3，跳过 2，

@@ -2,7 +2,7 @@ package org.flowengine.okr.domain.enums;
 
 /**
  * 目标 O 状态。
- * 20261010-chenweihua：方案 §4 M2「放弃必填原因」。
+ * 方案 §4 M2「放弃必填原因」。
  *
  * <p>abandoned 是独立状态而非 deleted：放弃的目标要留在对齐树里当「曾经做过」的证据，
  * 删掉会让「这个季度到底有没有这个方向」变成无据可查。

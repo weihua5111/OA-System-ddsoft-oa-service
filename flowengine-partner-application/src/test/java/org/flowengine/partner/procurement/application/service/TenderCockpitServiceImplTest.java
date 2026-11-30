@@ -52,12 +52,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 采购驾驶舱契约口径测试（契约 06 卷 §6.7）。
- * 20261117-chenweihua：钉住快照 8 组一次算全、字典 28 项、漏斗累计口径、五分类分布、
+ * 钉住快照 8 组一次算全、字典 28 项、漏斗累计口径、五分类分布、
  * 节约率用限价、avgEvalDays 用真实报告时间、avgPublicityDays 无数据回退 3、报价离散度只统计 ≥2 家、
  * top5 返回供应商名称、identity 六项来自 identity 族 + 派生待办逾期计数。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

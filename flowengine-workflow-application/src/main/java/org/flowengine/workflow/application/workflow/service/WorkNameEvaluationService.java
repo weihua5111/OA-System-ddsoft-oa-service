@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
 /**
  * 工作名称表达式运行时求值服务。
  * <p>
- * 20261121-chenweihua：「工作名称配置」弹窗（fe_wf_work_name_config）保存的表达式
+ * 「工作名称配置」弹窗（fe_wf_work_name_config）保存的表达式
  * 此前只存不用，流程发起后列表/详情仍显示定义名。本服务在两个时机把表达式求值成
  * 实际工作名称写回 fe_wf_inst_info.name：
  * <ol>
@@ -50,8 +50,6 @@ import java.util.regex.Pattern;
  * 表单字段占位符在弹窗插入时整体转大写，而实际 ID 是小写 hex，匹配一律忽略大小写。
  * 求值与发起/表单保存同事务：发起失败回滚时 {N} 编号一并回滚，不产生空号。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -152,7 +150,7 @@ public class WorkNameEvaluationService {
     }
 
     /**
-     * 20261121-chenweihua：轻量读取实例基础列（性能优化）。
+     * 轻量读取实例基础列（性能优化）。
      * <p>
      * findByInstId 走 COLS_DETAIL，会连带读出 bpmn_xml_snapshot 与 6 个运行时快照
      * JSON 共 7 个大文本列；本服务只需要 name / work_name_expression / modelid /
@@ -236,13 +234,13 @@ public class WorkNameEvaluationService {
                 case "LD" -> longDept;
                 case "F" -> flowName;
                 case "FS" -> categoryName;
-                // 20261121-chenweihua：流水号与详情「流水号」同源——直接复用实例创建时已生成的 sn，
+                // 流水号与详情「流水号」同源——直接复用实例创建时已生成的 sn，
                 // 不独立重取（重取会因配置键口径不同、序号多增一次而与详情不一致，且造成跳号）
                 case "RUN" -> nullToEmpty(instInfo.getSn());
                 case "FTN" -> firstStepName;
                 // 自动编号：原子取号 + 按显示长度补零；仅表达式含 {N} 时才消耗编号
                 case "N" -> nextNumber(config, configKey);
-                // 20261121-chenweihua：未知占位符取不到值，渲染空串，不显示在标题中
+                // 未知占位符取不到值，渲染空串，不显示在标题中
                 default -> "";
             };
             matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));

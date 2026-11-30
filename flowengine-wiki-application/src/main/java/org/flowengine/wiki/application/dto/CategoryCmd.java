@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 目录新建/编辑入参。
- * 20261127-chenweihua：spaceId 只在新建时生效（编辑不允许跨空间移动）；
+ * spaceId 只在新建时生效（编辑不允许跨空间移动）；
  * parentId 传 0 或空表示一级目录。
  */
 @Data

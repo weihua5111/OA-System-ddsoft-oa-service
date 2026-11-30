@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260426-陈伟华-IM小助手Controller
+ * IM小助手Controller
  * <p>
  * 高性能版小助手接口 (/fe/im/assistant/*)
  * 对齐前端小助手 API：
@@ -35,7 +35,6 @@ import java.util.Map;
  * - /fe/im/assistant/endConsult      - 结束咨询
  * - /fe/im/assistant/feedback        - 满意度反馈
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM小助手接口", description = "小助手配置、智能提示、自动回复、转人工")

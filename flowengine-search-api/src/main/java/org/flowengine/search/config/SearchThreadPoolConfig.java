@@ -13,7 +13,6 @@ import java.util.concurrent.ThreadPoolExecutor;
  * Search模块独立线程池配置
  * 高性能隔离：禁止使用共享线程池
  *
- * @author 陈伟华
  */
 @Slf4j
 @Configuration

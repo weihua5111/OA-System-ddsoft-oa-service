@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴联系人（契约 01 卷资源 contact，表 fe_partner_contact）。
- * 20261115-chenweihua：owner 档子资源 —— 本表无 owner_id/dept_id 列，归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 本表无 owner_id/dept_id 列，归属借父伙伴 fe_partner 推导。
  *
  * <p>isPrimary 每伙伴至多一个（部分唯一索引兜底，服务端收敛：置主时清掉同伙伴其它主联系人）。
  *

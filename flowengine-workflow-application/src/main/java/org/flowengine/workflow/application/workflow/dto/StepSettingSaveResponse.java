@@ -13,8 +13,6 @@ import java.util.List;
  *
  * <p>服务端在事务提交后计算新的 modelEtag，前端用它作为下次保存的 {@code If-Match}。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Data
 @NoArgsConstructor

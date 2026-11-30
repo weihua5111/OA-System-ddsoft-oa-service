@@ -8,7 +8,6 @@ import org.flowengine.avue.domain.model.entity.AvueConfig;
  * <p>
  * 定义 AvueConfig 的持久化操作契约，由 Infrastructure 层实现。
  *
- * @author FlowEngine Team
  */
 public interface AvueConfigRepository {
 
@@ -24,7 +23,7 @@ public interface AvueConfigRepository {
     /**
      * 按版本号条件更新（乐观锁）
      * <p>
-     * 20261114-chenweihua：取消整实体覆盖式 updateById——过期的编辑会话会把别人刚存的 option 冲掉，
+     * 取消整实体覆盖式 updateById——过期的编辑会话会把别人刚存的 option 冲掉，
      * 而且全列回写意味着改个名字也要把 option_json 大字段重写一遍。
      *
      * @param patch           待更新字段，null 字段不写库；必须含 id、updateBy、updateTime

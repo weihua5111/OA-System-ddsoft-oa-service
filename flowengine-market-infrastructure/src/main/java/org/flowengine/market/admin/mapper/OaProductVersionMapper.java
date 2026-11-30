@@ -7,8 +7,6 @@ import org.flowengine.market.admin.domain.entity.OaProductVersion;
 /**
  * 产品版本 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaProductVersionMapper extends BaseMapper<OaProductVersion> {

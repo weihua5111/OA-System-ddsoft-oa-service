@@ -30,7 +30,7 @@ import java.util.Set;
 /**
  * 群文件服务。
  *
- * <p>20261109-chenweihua：群聊里发送的图片、视频、文件在作为聊天消息落库时，
+ * <p>：群聊里发送的图片、视频、文件在作为聊天消息落库时，
  * 如果该群绑定了「群文件夹」（{@code im_group.folder_id}），就把同一份物理文件登记到
  * 文件管理模块 {@code fe_file_manager} 的该目录下，形成可浏览的「群文件」。
  *
@@ -38,7 +38,6 @@ import java.util.Set;
  * 动态判定。这样后入群成员能看到历史文件、退群/被踢成员立即失去访问权，
  * 同时避免一条文件消息给几百个成员各写一条授权记录。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -95,7 +94,7 @@ public class ImGroupFileService {
     /**
      * 查询群文件（分页）。
      * <p>先校验当前用户是群成员，再按建群时绑定的文件夹查询；不做单文件授权过滤。
-     * <p>20261109-chenweihua：群没有绑定文件夹时，不再返回空列表，而是直接用群聊记录里的
+     * <p>：群没有绑定文件夹时，不再返回空列表，而是直接用群聊记录里的
      * 图片/视频/文件消息充当「群文件」，保证未配置文件夹的群也能看到聊天产生的文件。
      */
     public GroupFilePageDTO listFiles(String groupId, String keyword, int pageNo, int pageSize) {
@@ -127,7 +126,7 @@ public class ImGroupFileService {
     }
 
     /**
-     * 20261109-chenweihua：未绑定群文件夹时，以聊天记录里的附件消息作为群文件。
+     * 未绑定群文件夹时，以聊天记录里的附件消息作为群文件。
      * <p>只读、不改数据：翻页与关键字过滤都在 SQL 侧完成，避免全量加载历史消息。
      */
     private GroupFilePageDTO listFilesFromMessages(String groupId, String keyword, int pageNo, int pageSize) {

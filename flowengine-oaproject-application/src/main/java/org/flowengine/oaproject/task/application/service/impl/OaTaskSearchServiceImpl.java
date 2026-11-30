@@ -24,8 +24,6 @@ import java.util.stream.Collectors;
  * <p>标题/描述/编号 ILIKE（pg_trgm GIN 索引在迁移中容错创建，可用时自动加速）；
  * 评论内容命中后回溯任务。数据范围与字段脱敏与主查询同口径。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskSearchServiceImpl implements OaTaskSearchService {

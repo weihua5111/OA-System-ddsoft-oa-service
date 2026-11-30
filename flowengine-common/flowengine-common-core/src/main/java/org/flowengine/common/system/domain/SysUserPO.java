@@ -8,7 +8,6 @@ import lombok.Data;
 /**
  * 用户持久化对象（存根实现）
  *
- * @author 陈伟华
  */
 @Data
 @TableName("sys_user")

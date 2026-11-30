@@ -23,7 +23,7 @@ import java.util.Objects;
 
 /**
  * 个税专项附加扣除应用服务实现。
- * 20261117-chenweihua：模型校验照 tax-deduction.vue resolveDraft（L136-154）——仅在职可申报、
+ * 模型校验照 tax-deduction.vue resolveDraft（L136-154）——仅在职可申报、
  * kind 7 类中文枚举白名单（契约冻结逐字）、月度扣除额 >0 有效数字（round2 后判正，照 B1-T6 Nit-B
  * 先例防亚分位 0.00 落库）、年度 1970~2100、同员工同类同年唯一（编辑排除自身）。
  * 编辑变更申报口径（kind/monthlyAmount/year 任一变化）reviewed 重置 false 待重审（核算只消费 reviewed
@@ -32,7 +32,7 @@ import java.util.Objects;
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，申报/审核留痕归调用方成对写。
  * 扣除金额为政策定额非薪资派生，展示与留痕均明文，不适用 SALARY_VIEW 掩码口径（页面头注 T5 C1 裁决）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrTaxDeductionApplicationService")
 @RequiredArgsConstructor
@@ -147,7 +147,7 @@ public class HrTaxDeductionApplicationServiceImpl implements HrTaxDeductionAppli
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

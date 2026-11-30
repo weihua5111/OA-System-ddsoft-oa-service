@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 问题仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  * update* 方法各自只更新注释所列列，防止整行覆盖把并发计数增量冲掉；
  * incr* 为原子自增（SET x = x + delta），返回影响行数。
  */

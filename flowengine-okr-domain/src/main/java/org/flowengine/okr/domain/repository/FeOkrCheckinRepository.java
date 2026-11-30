@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 打卡仓储。
- * 20261010-chenweihua：领域层端口。
+ * 领域层端口。
  */
 public interface FeOkrCheckinRepository {
 
@@ -20,7 +20,7 @@ public interface FeOkrCheckinRepository {
 
     /**
      * 查某 KR 某周<b>周打卡</b>（唯一性判定：同一 KR 同一周只允许一条）。
-     * 20261110-chenweihua：本方法是周卡专属判据，实现侧必须把 granularity='day' 的
+     * 本方法是周卡专属判据，实现侧必须把 granularity='day' 的
      * 日打卡排除在外，否则某天的一张日卡会占掉该周名额，周卡再也提交不了。
      * 日卡查重走 {@link #selectByKeyResultId} 由应用层按日期判，不额外开口子。
      */
@@ -35,7 +35,7 @@ public interface FeOkrCheckinRepository {
     /**
      * 分页查询。
      *
-     * <p>20261110-chenweihua（审计 B4）：新增末位 {@code visibleKeyResultIds} —— 调用方已经算好的
+     * <p> B4）：新增末位 {@code visibleKeyResultIds} —— 调用方已经算好的
      * 「可见 KR 集合」，由实现侧下推成 {@code key_result_id IN (...)}，让 total 与页内行都由数据库
      * 按同一条件算出。此前应用层是「先取 10 万行、再内存 filter + subList」，
      * 一个周期的日卡可达数万行，每翻一页都要把整段结果搬进 JVM。

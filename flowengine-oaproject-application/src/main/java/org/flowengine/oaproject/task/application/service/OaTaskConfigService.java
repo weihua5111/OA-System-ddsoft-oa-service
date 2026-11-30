@@ -14,8 +14,6 @@ import java.util.Map;
  * 任务配置服务（P2-01 自定义字段 / P2-02 状态工作流 / P2-05 标签 / P2-06 任务集 /
  * P3-08 保存视图 / P2-15 收集表单）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskConfigService {
 

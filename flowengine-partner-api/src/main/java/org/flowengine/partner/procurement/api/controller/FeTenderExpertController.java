@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 评标专家接口（契约 06 卷 §6.5.1 读 + §6.5.2 抽取 + §6.5.3 主档 CRUD）。
  *
- * <p>20261117-chenweihua：抽取出参 R&lt;Evaluation&gt;，成功文案含回避人数（服务层 DrawResult.message 经 R.okMsg 回传）。
+ * <p>：抽取出参 R&lt;Evaluation&gt;，成功文案含回避人数（服务层 DrawResult.message 经 R.okMsg 回传）。
  * 权限段 partner:procurement:expert:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

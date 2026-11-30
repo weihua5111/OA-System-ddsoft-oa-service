@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 表单评论 Mapper
  *
- * @author 陈伟华
- * @date 2026-04-16
  */
 public interface FormCommentMapper extends BaseMapper<FormComment> {
 

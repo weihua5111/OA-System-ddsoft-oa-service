@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 价格状态修改DTO
  *
- * @author 陈伟华
  */
 public class PriceStatusDTO implements Serializable {
 

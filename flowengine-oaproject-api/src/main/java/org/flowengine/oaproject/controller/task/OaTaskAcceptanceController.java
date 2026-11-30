@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * OA任务验收Controller（B-P1-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/acceptance")

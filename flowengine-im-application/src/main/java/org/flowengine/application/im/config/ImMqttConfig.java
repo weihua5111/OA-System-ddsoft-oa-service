@@ -19,7 +19,7 @@ import org.springframework.messaging.MessageHandler;
 import java.util.UUID;
 
 /**
- * 20250515-陈伟华-MQTT 集成配置
+ * MQTT 集成配置
  * <p>
  * 功能说明：
  * 1. 配置 MQTT 客户端工厂（连接 EMQX/Mosquitto）
@@ -31,7 +31,6 @@ import java.util.UUID;
  * - spring-integration-mqtt
  * - org.eclipse.paho.client.mqttv3
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Configuration

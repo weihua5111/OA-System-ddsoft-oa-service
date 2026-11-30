@@ -1,5 +1,5 @@
 ﻿# 20261115-chenweihua 指标监测后端「实时接入」冒烟（采集 upsert→轮询/SSE 反映、首页快照刷新、动态今日、校验/鉴权/审计）
-# 20261115-chenweihua 审计整改回归扩展：L1 yoy 舍入进位带、L2 空白名、M1 批量 upsert、L4 嵌套校验、
+# 审计整改回归扩展：L1 yoy 舍入进位带、L2 空白名、M1 批量 upsert、L4 嵌套校验、
 #   §7.5 health 三依赖、M3 坏 JSON/缺必填参数真实 400。
 # 用法：powershell -NoProfile -ExecutionPolicy Bypass -File script\indicator-smoke-live.ps1 [-Base http://localhost:18083]
 # 写冒烟：会写 ind_realtime / ind_home_stat / ind_ops_log。脚本自带恢复——
@@ -79,7 +79,7 @@ function Read-SseFrames {
     $sr.Close(); $resp.Close()
   } catch { }
   $frames = $buf -split "\r\n\r\n|\n\n"
-  # 20261115-chenweihua 用 List[object] 逐帧 Add，避免 `,@()`＋`+=` 把帧数组多套一层导致 .value 成员枚举成数组
+  # 用 List[object] 逐帧 Add，避免 `,@()`＋`+=` 把帧数组多套一层导致 .value 成员枚举成数组
   $out = New-Object System.Collections.Generic.List[object]
   foreach ($f in $frames) {
     $lines = $f -split "\r\n|\n"
@@ -127,7 +127,7 @@ $testVal = 777.7777
 $curve24 = @(1..24 | ForEach-Object { 7.7 })
 
 function Restore-All {
-  # 20261115-chenweihua 批量用例会改 RT02，恢复清单两条一起还原（不带 name＝保留原名）
+  # 批量用例会改 RT02，恢复清单两条一起还原（不带 name＝保留原名）
   $restoreItems = @()
   if ($null -ne $rt01Orig) {
     $restoreItems += @{ id = 'RT01'; value = [double]$rt01Orig.value; yoy = [double]$rt01Orig.yoy; curve = @($rt01Orig.curve) }
@@ -140,7 +140,7 @@ function Restore-All {
     Invoke-Json -Method 'POST' -Url "$Base/api/realtime/ingest" -Body $body -Token $token | Out-Null
   }
   if ($null -ne $homeOrig) {
-    # 20261115-chenweihua 嵌套 deptStats/unitIngest 一并还原（合法嵌套用例会整体重写快照）
+    # 嵌套 deptStats/unitIngest 一并还原（合法嵌套用例会整体重写快照）
     $stat = @{
       total = [int]$homeOrig.total; ingested = [int]$homeOrig.ingested
       direct = [int]$homeOrig.direct; manual = [int]$homeOrig.manual; monitored = [int]$homeOrig.monitored

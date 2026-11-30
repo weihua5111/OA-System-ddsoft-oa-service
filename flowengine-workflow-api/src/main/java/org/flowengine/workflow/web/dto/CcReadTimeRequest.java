@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 抄送阅读时间更新请求DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(name = "CcReadTimeRequest", description = "抄送阅读时间更新请求")
 public record CcReadTimeRequest(

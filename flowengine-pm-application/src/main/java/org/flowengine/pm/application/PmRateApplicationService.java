@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 费率价目表应用服务（20261127-chenweihua，契约 05 §12）
+ * 费率价目表应用服务（，契约 05 §12）
  * <p>
  * 系统级 CRUD（pm:rate:*，无项目上下文）；工时审批归集成本时按 人 &gt; 角色 &gt; 0 取价。
  */

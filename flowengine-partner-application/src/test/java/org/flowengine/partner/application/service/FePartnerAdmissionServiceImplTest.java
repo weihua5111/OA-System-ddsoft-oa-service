@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：伙伴准入申请应用服务契约口径测试（契约 01 卷资源 admission，owner 档子资源）。
+ * 伙伴准入申请应用服务契约口径测试（契约 01 卷资源 admission，owner 档子资源）。
  * 钉住：admissionNo 服务端生成、create 仅许 draft/submitted、孤儿申请仅超管、
  * 审核状态机（仅 submitted 可审、意见必填）、通过→主档 qualified+角色 active+流水、
  * 驳回→仅改申请状态（契约优先于 demo 偏差）、通用 update 不碰状态机、固定文案逐字。

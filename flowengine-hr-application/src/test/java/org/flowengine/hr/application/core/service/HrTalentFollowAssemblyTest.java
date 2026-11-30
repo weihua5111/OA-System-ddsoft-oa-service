@@ -35,7 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua B4-T4：人才 follows 聚合装配钉死（core.ts L185-194 HrTalent.follows，talent.vue L41 跟进数消费）。
+ * B4-T4：人才 follows 聚合装配钉死（core.ts L185-194 HrTalent.follows，talent.vue L41 跟进数消费）。
  * list 按 talentId 集合一次查分组防 N+1（多 talent 分组正确）；detail 单查装配；空 follows 恒出空数组不出 null；
  * 出参 JSON follows[] 含冻结契约键 time/text/by（应用 ObjectMapper 口径，照 HrDtoContractAliasTest）。
  * 附：talent update cmd 无 revision 回退先读值成功 / updateById 返 0 仍抛冲突（照四域同构口径）。

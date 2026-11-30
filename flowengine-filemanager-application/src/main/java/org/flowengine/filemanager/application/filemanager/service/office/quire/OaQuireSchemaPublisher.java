@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261111-chenweihua：表单结构发布（B 线 T0-11，契约 §4.4.3 / §4.6.3）。
+ * 表单结构发布（B 线 T0-11，契约 §4.4.3 / §4.6.3）。
  *
  * <p>职责：解析 docx 组件 → 交给 {@link FormTableManagerService} 建宽表/增量加列 →
  * 重建三列明细视图 → 写 {@code oa_quire_doc} 登记。</p>

@@ -24,8 +24,6 @@ import java.util.List;
  * - Stamp type management
  * - Stamp usage statistics
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

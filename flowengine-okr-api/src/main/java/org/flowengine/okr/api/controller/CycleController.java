@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 周期接口（方案 §4 M1）。
- * 20261010-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §5.1）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §5.1）。
  */
 @Slf4j
 @RestController("okrCycleController")

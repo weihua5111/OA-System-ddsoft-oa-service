@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * 20260405-PDF预览DTO
  * 用于方案三：PDF转换后端预览服务
  */
 public class PdfConversionDTO {

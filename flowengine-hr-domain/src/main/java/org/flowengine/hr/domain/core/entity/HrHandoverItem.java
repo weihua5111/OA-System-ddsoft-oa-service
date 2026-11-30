@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 离职交接项（离职单子表）（表 hr_handover_item，V20261117_01）。
- * 20261117-chenweihua：整块快照另存 hr_offboarding.handover；done 是 PG boolean 直接映射 Boolean。
+ * 整块快照另存 hr_offboarding.handover；done 是 PG boolean 直接映射 Boolean。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

@@ -18,8 +18,6 @@ import java.time.LocalDateTime;
  * 不继承 CommunityBasePO：本表没有 create_by、update_by、update_time、del_flag
  * （口径同 {@link InfoArticleReadPO}），已读时间一律用 read_time。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

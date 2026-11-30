@@ -1,4 +1,4 @@
--- 20261115-chenweihua：考试管理系统权限码种子（决策 E1 后端落地，企业级越权防护）。
+-- 考试管理系统权限码种子（决策 E1 后端落地，企业级越权防护）。
 -- 背景：ExamController 原仅 @SaCheckLogin，对已登录用户全开；本次补 @SaCheckPermission 注解，
 --       未在 sys_menu 登记前除超管外任何角色拿不到这些功能。
 -- 约定：与 V20261020_28__avue_permissions.sql 同风格——幂等（WHERE NOT EXISTS）、事务包裹；

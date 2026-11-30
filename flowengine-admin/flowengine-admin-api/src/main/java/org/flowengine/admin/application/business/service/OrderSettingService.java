@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 订单设置应用服务接口
  *
- * @author ChenWeihua
  */
 public interface OrderSettingService {
 

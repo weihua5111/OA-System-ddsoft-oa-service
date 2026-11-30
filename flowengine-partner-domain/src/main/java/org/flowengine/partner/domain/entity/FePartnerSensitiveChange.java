@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴敏感字段变更申请（契约 01 卷资源 sensitiveChange，表 fe_partner_sensitive_change）。
- * 20261116-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
  * 双人复核 + 冷静期 + 通知旧联系人（防 BEC 诈骗）。
  *
  * <p>纯 POJO；对外字段以附录 A 的 sensitiveChange 条目为准

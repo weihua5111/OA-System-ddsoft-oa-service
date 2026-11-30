@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
  * 被依赖：前端 views/_business/workflow/workflow/hall-config（配置页与预览页）
  * 约束：只做「收参 → 转发 → 组装返回」，不写任何判断与转换
  *
- * 20261104-chenweihua
  *
  * 刻意不加 @SaCheckPermission：本页面是 elegant-router 静态路由，sys_menu 里没有对应记录，
  * 权限字符无处挂载；此时新加一个从未授予任何角色的权限，等于让所有现在能配置的用户全部 403，

@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261107-chenweihua
  * 目标协作人仓储（领域层端口，不泄漏 MyBatis 类型）。
  */
 public interface FeOkrObjectiveCollaboratorRepository {
@@ -24,7 +23,7 @@ public interface FeOkrObjectiveCollaboratorRepository {
 
     /**
      * 全量覆盖目标的协作人：先软删旧关联，再批量插入新关联。
-     * 20261107-chenweihua：空入参等价于清空协作人；null 视为「未传、不修改」由调用方前置判断。
+     * 空入参等价于清空协作人；null 视为「未传、不修改」由调用方前置判断。
      */
     void replace(Long objectiveId, List<Long> userIds);
 }

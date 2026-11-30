@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261003-chenweihua：列数据引用仓储实现
+ * 列数据引用仓储实现
  */
 @RequiredArgsConstructor
 @Repository

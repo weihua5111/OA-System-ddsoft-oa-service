@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 授权续期申请仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：续期单只经动作产生与流转，无通用 CRUD、无逻辑删入口。
+ * 续期单只经动作产生与流转，无通用 CRUD、无逻辑删入口。
  */
 @RequiredArgsConstructor
 @Repository

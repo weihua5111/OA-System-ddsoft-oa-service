@@ -1,7 +1,7 @@
 package org.flowengine.infrastructure.im.config;
 
 /**
- * 20260911-新增：WebTransport 应用层桥接（鉴权 + 上行业务）。
+ * WebTransport 应用层桥接（鉴权 + 上行业务）。
  * <p>
  * 放在 infrastructure 供 Bootstrap 回调；实现在 application，避免循环依赖。
  */

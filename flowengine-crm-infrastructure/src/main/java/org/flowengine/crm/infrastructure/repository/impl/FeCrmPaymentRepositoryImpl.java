@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * 回款单仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同回款计划仓储。
  */
 @RequiredArgsConstructor
 @Repository
@@ -90,7 +90,7 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
     public PageResult<FeCrmPayment> selectPage(int pageNum, int pageSize, PaymentQuery query) {
         LambdaQueryWrapper<FeCrmPaymentPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmPaymentPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmPaymentPO::getId, FeCrmPaymentPO::getPaymentDate);
@@ -103,7 +103,7 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
     public List<FeCrmPayment> selectList(PaymentQuery query) {
         LambdaQueryWrapper<FeCrmPaymentPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmPaymentPO::getIsTop);
-        // 20261105-chenweihua（BP-14）：置顶的记录排最前 —— 放在用户排序之前，
+        // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmPaymentPO::getId, FeCrmPaymentPO::getCreateTime);
@@ -156,14 +156,14 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
         }
         wrapper.eq(query.getCustomerId() != null, FeCrmPaymentPO::getCustomerId, query.getCustomerId())
                 .eq(query.getOrderId() != null, FeCrmPaymentPO::getOrderId, query.getOrderId())
-                // 20261030-chenweihua（BP-09）：批量汇总「已回款金额」时按本页订单 id 一次查出来
+                // 批量汇总「已回款金额」时按本页订单 id 一次查出来
                 .in(query.getOrderIds() != null && !query.getOrderIds().isEmpty(),
                         FeCrmPaymentPO::getOrderId, query.getOrderIds())
                 .eq(query.getOwnerId() != null, FeCrmPaymentPO::getOwnerId, query.getOwnerId())
                 .eq(StringUtils.isNotBlank(query.getStatus()), FeCrmPaymentPO::getStatus, query.getStatus())
                 .eq(StringUtils.isNotBlank(query.getMethod()), FeCrmPaymentPO::getMethod, query.getMethod())
                 .ge(query.getDateStart() != null, FeCrmPaymentPO::getPaymentDate, query.getDateStart())
-                // 20261030-chenweihua（BP-11）：部门（财务域「下属」页签）/ 期次 / 回款类型 / 提交与审批时间
+                // 部门（财务域「下属」页签）/ 期次 / 回款类型 / 提交与审批时间
                 .eq(query.getDeptId() != null, FeCrmPaymentPO::getDeptId, query.getDeptId())
                 .eq(query.getPeriod() != null, FeCrmPaymentPO::getPeriod, query.getPeriod())
                 .eq(StringUtils.isNotBlank(query.getPaymentType()), FeCrmPaymentPO::getPaymentType, query.getPaymentType())
@@ -178,7 +178,7 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
                     .or().like(FeCrmPaymentPO::getCustomerName, keyword)
                     .or().like(FeCrmPaymentPO::getOrderNo, keyword));
         }
-        // 20261030-chenweihua（BP-11）：「逾期状态」筛选 —— 逾期是订单级属性，
+        // 「逾期状态」筛选 —— 逾期是订单级属性，
         // 逾期订单集合由应用层先查出来，这里只负责按集合收窄。
         if (query.getOverdueOrderIds() != null && !query.getOverdueOrderIds().isEmpty()) {
             wrapper.in(FeCrmPaymentPO::getOrderId, query.getOverdueOrderIds());
@@ -197,7 +197,7 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        // 20261105-chenweihua（BP-14）：只改 is_top 一列，不走整行 update ——
+        // 只改 is_top 一列，不走整行 update ——
         // 整行 update 会把调用方没带上的字段按旧值写回去，容易踩掉并发修改。
         LambdaUpdateWrapper<FeCrmPaymentPO> wrapper = new LambdaUpdateWrapper<>();
         wrapper.set(FeCrmPaymentPO::getIsTop, flag)

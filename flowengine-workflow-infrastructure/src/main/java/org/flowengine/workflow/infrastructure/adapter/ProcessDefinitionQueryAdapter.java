@@ -29,8 +29,6 @@ import java.util.Map;
  * <p><b>行为等价是本适配器的第一约束</b>：查询条件从迁移前的 application 层调用点逐字搬移，
  * 迁移前的原始形态见 {@code CategoryApplicationService#deleteCategory} 改造前的注释。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

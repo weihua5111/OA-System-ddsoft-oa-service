@@ -13,7 +13,6 @@ import java.util.Map;
 
 /**
  * 徽章命名数据集。只按已注册 id 查询，请求体里的 SQL 一律不执行。
- * 20260921-chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor

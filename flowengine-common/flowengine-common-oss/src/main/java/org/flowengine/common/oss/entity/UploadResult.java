@@ -6,7 +6,6 @@ import lombok.Data;
 /**
  * 上传返回体
  *
- * @author 陈伟华
  */
 @Data
 @Builder

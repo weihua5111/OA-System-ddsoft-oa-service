@@ -33,12 +33,11 @@ import java.util.List;
 /**
  * 提货配额 X2 接口（契约 04 卷 §4.6，附录 A.100.22：/partner/quota）。
  *
- * <p>20261116-chenweihua：company 档——配额跨分公司统一治理，无归属列、豁免 owner 收敛。
+ * <p>：company 档——配额跨分公司统一治理，无归属列、豁免 owner 收敛。
  * 占用双闸（配额上限 + 伙伴授信联动，授信为 0 不拦）；按 quotaId+orderNo 幂等；
  * 动作出参从契约 §4.6.1 表格：create → R&lt;String&gt; data=quotaNo，occupy/release/adjust/freeze → R&lt;Void&gt; 只 msg。
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerQuotaController")

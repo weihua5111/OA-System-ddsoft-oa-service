@@ -23,8 +23,6 @@ import java.util.Map;
  * 订阅控制器
  * API前缀: /workflow/subscribe
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -33,7 +31,7 @@ import java.util.Map;
 @Tag(name = "订阅管理", description = "流程状态订阅相关接口")
 public class SubscribeController {
 
-    // 20261015-P1-7a：原先此处还注入了 InstSubscribeMapper / WfSubscribeNotifyMapper，
+    // 原先此处还注入了 InstSubscribeMapper / WfSubscribeNotifyMapper，
     // 由本类自行做归属校验、定向更新与内存分页。这些数据访问与业务判断已整体下沉到
     // WorkflowSubscriptionApplicationService，本层只负责参数解析与响应拼装。
     private final WorkflowSubscriptionApplicationService workflowSubscriptionApplicationService;
@@ -76,7 +74,7 @@ public class SubscribeController {
         log.info("取消订阅: subscriptionId={}, userId={}", subscriptionId, userId);
 
         Long id = parseLong(subscriptionId);
-        // 20261015-P1-7a：归属校验（存在 + 属于当前用户 + 未软删除）已下沉到应用服务，
+        // 归属校验（存在 + 属于当前用户 + 未软删除）已下沉到应用服务，
         // 校验不通过时同样静默返回成功，保持原有对外行为不变。
         workflowSubscriptionApplicationService.cancelBySubscriptionId(id, userId);
         return R.ok();
@@ -139,7 +137,7 @@ public class SubscribeController {
         log.info("更新订阅: subscriptionId={}, userId={}", subscriptionId, userId);
 
         Long id = parseLong(subscriptionId);
-        // 20261015-P1-7a：归属校验与「enabled=false 即取消订阅 / type 变更」的判断
+        // 归属校验与「enabled=false 即取消订阅 / type 变更」的判断
         // 全部下沉到应用服务，本层只管解析入参与返回。
         workflowSubscriptionApplicationService.updateSubscriptionById(id, userId, updateData);
         return R.ok();
@@ -160,7 +158,7 @@ public class SubscribeController {
         int pageNo = page == null || page < 1 ? 1 : page;
         int pageSize = size == null || size < 1 ? 10 : size;
 
-        // 20261015-P1-7a：userId 归属过滤 + 内存分页原先写在本方法里，
+        // userId 归属过滤 + 内存分页原先写在本方法里，
         // 已下沉到应用服务（数据源也从 Mapper 换成 domain 端口）。
         WorkflowSubscriptionApplicationService.SubscribeMessagePage pageResult =
                 workflowSubscriptionApplicationService.getUserNotifyMessages(subscriptionId, userId, pageNo, pageSize);
@@ -184,7 +182,7 @@ public class SubscribeController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("标记消息已读: messageId={}, userId={}", messageId, userId);
 
-        // 20261015-P1-7a：原先在此用 LambdaQueryWrapper 直查通知表做归属校验、
+        // 原先在此用 LambdaQueryWrapper 直查通知表做归属校验、
         // 再调 Mapper.markAsRead。两步均已下沉到应用服务。
         workflowSubscriptionApplicationService.markNotifyAsRead(messageId, userId);
         return R.ok();

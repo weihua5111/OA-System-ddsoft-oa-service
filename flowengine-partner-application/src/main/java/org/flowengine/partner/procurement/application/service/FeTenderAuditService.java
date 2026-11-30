@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderAudit;
 import org.flowengine.partner.procurement.domain.query.FeTenderAuditQuery;
 
 /**
- * 流程审计应用服务（契约 06 卷 §6.10 只读；审计只增不改不删，写入在各动作服务）。20261117-chenweihua。
+ * 流程审计应用服务（契约 06 卷 §6.10 只读；审计只增不改不删，写入在各动作服务）。。
  */
 public interface FeTenderAuditService {
 

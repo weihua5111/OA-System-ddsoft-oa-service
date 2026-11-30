@@ -7,7 +7,6 @@ import java.io.Serial;
 /**
  * 用户信息异常类
  *
- * @author 陈伟华
  */
 public class UserException extends BaseException {
 

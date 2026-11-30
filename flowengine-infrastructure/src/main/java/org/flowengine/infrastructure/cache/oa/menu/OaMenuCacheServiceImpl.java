@@ -22,7 +22,6 @@ import java.util.Optional;
  * - L1 Caffeine：毫秒级访问，用于热点数据
  * - L2 Redis：分布式缓存，用于多实例共享
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service

@@ -16,7 +16,6 @@ import java.util.List;
 
 /**
  * 群公告Controller
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "IM群公告", description = "群公告管理")
@@ -70,7 +69,7 @@ public class ImGroupAnnouncementController {
     }
 
     /**
-     * 20261109-chenweihua：标记公告已读（幂等）
+     * 标记公告已读（幂等）
      */
     @SaCheckLogin
     @PostMapping("/read")

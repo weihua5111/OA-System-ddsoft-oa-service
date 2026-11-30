@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 /**
  * 点赞仓储实现。
- * 20261126-chenweihua：(user_id, target_type, target_id) 局部唯一——insert 冲突即视为已赞（幂等）；
+ * (user_id, target_type, target_id) 局部唯一——insert 冲突即视为已赞（幂等）；
  * selectLikedTargetIds 一次 IN 查回本页已赞集合，列表页组装 liked 标记禁 N+1（Task 6 消费）。
  */
 @Slf4j

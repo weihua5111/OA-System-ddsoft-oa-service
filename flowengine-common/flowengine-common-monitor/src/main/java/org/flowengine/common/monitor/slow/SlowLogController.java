@@ -24,7 +24,7 @@ import java.util.Map;
 /**
  * 慢接口监控接口（/monitor/slow）。
  *
- * <p>20261117-chenweihua：只读管控台。三类能力：
+ * <p>：只读管控台。三类能力：
  * <ul>
  *   <li>{@code GET /list}：分页，服务端固定按耗时倒序；</li>
  *   <li>{@code GET /detail/{id}}：单条详情，含逐条 SQL 明细与根因；</li>
@@ -124,7 +124,7 @@ public class SlowLogController {
         }
 
         Long userId = currentUserId();
-        // 20261128-chenweihua：同一「用户 + 接口 + 事件」在 60 秒内只落一条。
+        // 同一「用户 + 接口 + 事件」在 60 秒内只落一条。
         // 后端重启/断网期间，浏览器会把同一条 30s 超时对同一接口反复上报，
         // 实测 7 天 8516 条记录里绝大多数是同接口重复（单小时最多 712 条），
         // 它们不带来任何新信息，只会把真实慢接口挤出列表首页。
@@ -148,7 +148,7 @@ public class SlowLogController {
     /**
      * 超时上报去重判定。
      *
-     * <p>20261128-chenweihua：用「上次上报时间」的并发 Map 做 60 秒窗口，
+     * <p>：用「上次上报时间」的并发 Map 做 60 秒窗口，
      * 不引入缓存组件也不占内存：条目只在真实上报时增长，超过上限时顺手清一遍过期项。
      */
     private boolean isDuplicateTimeoutReport(Long userId, ClientTimeoutReport body) {
@@ -163,7 +163,7 @@ public class SlowLogController {
         return last != null && now - last < TIMEOUT_DEDUP_WINDOW_MS;
     }
 
-    // ==================== 页面级耗时（20261118-chenweihua） ====================
+    // ==================== 页面级耗时（ ====================
     // 口径说明：一次页面访问 = 一条记录，判定按"页面墙上时间"而不是单接口。
     // 前端在路由切换后统计该页面发出的全部 API 请求，取 Resource Timing 的
     // 排队/等待/下载三段，网络静默后上报；服务端只做校验与落库，不信任前端阈值。

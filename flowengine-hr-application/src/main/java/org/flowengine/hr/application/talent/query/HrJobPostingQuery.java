@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 职位发布列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：jd/requirements 长文本与薪资列不作过滤（T2 接口 javadoc 口径）。
+ * jd/requirements 长文本与薪资列不作过滤（T2 接口 javadoc 口径）。
  */
 @Data
 @Accessors(chain = true)

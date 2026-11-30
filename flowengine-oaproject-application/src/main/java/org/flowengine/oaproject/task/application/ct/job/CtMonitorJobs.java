@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 20261116-chenweihua：ct 监控类定时任务（T0-07：提醒/风险扫描/度量快照）
+ * ct 监控类定时任务（T0-07：提醒/风险扫描/度量快照）
  *
  * <p>可集群标准：每个 Job 先取 PG 事务级咨询锁（多实例互斥，事务结束自动释放），
  * 业务侧再用 mergeKey/水位/upsert 保证幂等。提醒判重一次批量预加载（消 N+1）。

@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 自定义应用配置实体
  * 参照RuoYi Vue Plus CustomProgram实体
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

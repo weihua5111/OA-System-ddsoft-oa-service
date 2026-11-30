@@ -26,11 +26,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * POS / 动销数据导入接口（契约 04 卷 §4.4 / 附录 A.54：/partner/posImport）。
  *
- * <p>20261116-chenweihua：owner 档。import 动作真解析 CSV（表头 sku,date,qty,amount），
+ * <p>：owner 档。import 动作真解析 CSV（表头 sku,date,qty,amount），
  * 逐行校验错误按物理行号返回 { total, success, errors }；仅支持 .csv（忽略大小写）。
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerPosImportController")

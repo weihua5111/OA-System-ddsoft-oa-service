@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * 产品项 Service实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  * 步骤定义仓储适配器
  * 通过 StepDefinitionMapper 操作 fe_wf_step_definition 表
  *
- * @author weihua
- * @date 2026-09-04
  * @update 2026-09-05 扩展方法以支持步骤配置模块
  */
 @Component

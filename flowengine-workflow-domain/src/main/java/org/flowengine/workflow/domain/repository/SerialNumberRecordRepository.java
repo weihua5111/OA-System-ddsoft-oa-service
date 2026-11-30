@@ -12,8 +12,6 @@ import java.util.Optional;
  * 删除可见性（{@code del_flag = 0 OR del_flag IS NULL}）完全由 infrastructure 侧决定，
  * 端口不再重复表达。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface SerialNumberRecordRepository {
 

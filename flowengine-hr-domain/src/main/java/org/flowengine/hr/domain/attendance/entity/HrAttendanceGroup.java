@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 考勤组（表 hr_attendance_group，V20261117_04）。
- * 20261117-chenweihua：member_ids/dept_ids 是 JSON 整块 text 列（String 透传）；
+ * member_ids/dept_ids 是 JSON 整块 text 列（String 透传）；
  * shift_id 是默认班次（排班组逐日班次见 hr_schedule）；组-班次关联以 shift_id 索引承接（DTO 无 groupId，不臆造）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

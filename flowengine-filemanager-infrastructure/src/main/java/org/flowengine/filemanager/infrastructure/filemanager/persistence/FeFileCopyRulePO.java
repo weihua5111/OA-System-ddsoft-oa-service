@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260603-文件复制规则 PO
+ * PO
  * 用于定义旧版本文件的复制规则（如：是否保留、保留位置等）
  */
 @Data

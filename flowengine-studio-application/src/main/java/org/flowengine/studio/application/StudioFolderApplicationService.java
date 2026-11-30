@@ -19,7 +19,6 @@ import java.util.List;
  * <p>
  * 删夹：夹内画布 folder_id 置空回根，不级联软删画布。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -28,7 +27,7 @@ public class StudioFolderApplicationService {
 
     private final StudioFolderRepository studioFolderRepository;
     private final StudioCanvasRepository studioCanvasRepository;
-    /** 20261001-audit（G4-4）：文件夹归属校验统一入口 */
+    /** 文件夹归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
 
     private static final String DEFAULT_NAME = "文件夹";
@@ -84,7 +83,6 @@ public class StudioFolderApplicationService {
         if (existing == null) {
             throw new ServiceException("文件夹不存在");
         }
-        // 20261001-audit（G4-4）
         studioAccessGuard.assertProjectAccessible(existing.getProjectId());
         if (StringUtils.isNotBlank(entity.getFolderName())) {
             if (entity.getFolderName().length() > 200) {
@@ -113,7 +111,7 @@ public class StudioFolderApplicationService {
             if (folder == null) {
                 continue;
             }
-            // 20261001-audit（G4-4）：删除前逐条校验文件夹归属
+            // 删除前逐条校验文件夹归属
             studioAccessGuard.assertProjectAccessible(folder.getProjectId());
             studioCanvasRepository.clearFolderId(id);
         }

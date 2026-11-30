@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 客户归属变更流水仓储端口。
  *
- * <p>20261103-chenweihua（BP-10）：领域层只认这个端口，不认持久化实现（规范 R1/R2/R4）。
+ * <p>：领域层只认这个端口，不认持久化实现（规范 R1/R2/R4）。
  * 实现落在 infrastructure 侧，用 MyBatis-Plus 的条件构造器查询，零 XML、零裸 SQL。
  *
  * <p><b>只增不改</b>：不提供 update / delete —— 归属流水是审计材料，改了就没有审计价值。

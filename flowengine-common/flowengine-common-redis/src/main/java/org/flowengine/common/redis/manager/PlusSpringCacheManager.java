@@ -10,7 +10,6 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Spring Cache 多级缓存管理器
  *
- * @author 陈伟华
  */
 @Slf4j
 public class PlusSpringCacheManager extends ConcurrentMapCacheManager {

@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 移动端整体配置（TabBar 走 sys_mobile_tabbar）
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

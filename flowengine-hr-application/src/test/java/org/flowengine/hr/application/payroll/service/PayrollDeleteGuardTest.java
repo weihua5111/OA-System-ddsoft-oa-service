@@ -46,7 +46,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua B2-T5：引用禁删守卫下沉单测（T4 Minor-2）。对拍真源页面层文案——
+ * B2-T5：引用禁删守卫下沉单测（T4 Minor-2）。对拍真源页面层文案——
  * salary-structure.vue removeStructure「薪资结构「name」被定薪档案引用（N 人），禁止删除」、
  * removedItemBlocked「薪资项被定薪版本引用，禁止删除」（版本 items 快照 itemId 命中）、
  * social-scheme.vue removeScheme「社保方案「city year」被参保登记引用（N 人），禁止删除」。

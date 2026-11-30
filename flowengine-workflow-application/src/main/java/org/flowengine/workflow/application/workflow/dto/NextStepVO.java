@@ -43,7 +43,7 @@ public class NextStepVO implements Serializable {
     private Boolean allowSelectUser;
 
     /**
-     * 20261121-chenweihua：D3 会签标志 —— 当前登录用户本次提交是否"仅记录会签意见、不推进流程"。
+     * D3 会签标志 —— 当前登录用户本次提交是否"仅记录会签意见、不推进流程"。
      * true 时前端无需选择下一步人员，直接提交（后端按协同工作配置记录意见）。
      */
     @Schema(description = "本次提交是否仅记录会签意见（不推进流程）")
@@ -58,7 +58,7 @@ public class NextStepVO implements Serializable {
     @Schema(description = "找不到经办人处理策略: skip-跳过, alert-提示, error-报错")
     private String noParticipantStrategy;
 
-    // 20261126-chenweihua：步骤【用户设置】默认勾选标志透传——
+    // 步骤【用户设置】默认勾选标志透传——
     // true(含缺省)前端按预设预选，false 只列候选不选中、提交时由提交者选人
     @Schema(description = "主办人是否默认勾选")
     private Boolean checkSponsor;
@@ -69,7 +69,7 @@ public class NextStepVO implements Serializable {
     @Schema(description = "抄送人是否默认勾选")
     private Boolean checkCopyUser;
 
-    // 20261126-chenweihua：步骤跳过条件与找不到经办人兜底配置透传，运行时消费见提交链路
+    // 步骤跳过条件与找不到经办人兜底配置透传，运行时消费见提交链路
     @Schema(description = "步骤跳过条件: 1-处理人是发起人 2-历史处理过 3-上一步主办人 4-上一步经办人, 空不跳过")
     private String skip;
 

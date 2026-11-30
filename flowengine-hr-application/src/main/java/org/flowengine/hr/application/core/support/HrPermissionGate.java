@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * 人事域字段级权限判定门（B3-T5，R49 薪资掩码/自助取消维护权判定）。
- * 20261117-chenweihua：注入 common-core PermissionService（SysPermissionServiceImpl 实现，
+ * 注入 common-core PermissionService（SysPermissionServiceImpl 实现，
  * LoginHelper.fillPermissionFromDb 同源注入先例），getMenuPermission(userId) 取菜单权限集判定持码。
  * 超管口径照 SysPermissionServiceImpl：权限集含通配「*:*:*」即全量持码；hr 域权限点均为 F 型
  * 精确码（perms.ts 真源），不做段级通配展开。无登录态一律 false（掩码侧收紧不泄露，

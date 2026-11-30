@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 专项合规审计族接口（契约 05 卷 §5.7：/partner/audit，穷尽写端点 + 读面补充三 list）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * 族级复用标准动词权限（商机族先例）：三 list → partner:audit:list；计划/发现项创建 → partner:audit:add；
  * 其余动作 → partner:audit:edit（菜单迁移随收尾批补）。create 计划回新 id（R.ok("操作成功", id)）；
  * 发现项登记回成功文案（R.okMsg，整改期限后端算）；纯动作 R.ok()（成功 toast 前端自弹）。

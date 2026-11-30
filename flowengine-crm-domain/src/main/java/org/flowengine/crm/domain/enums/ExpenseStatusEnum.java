@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 费用报销状态。
- * 20261026-chenweihua：与报销单审批结果联动（契约 §3.7）——
+ * 与报销单审批结果联动（契约 §3.7）——
  * 费用被报销单关联后置为已报销，未被任何报销单关联的一律是未报销。
  */
 public enum ExpenseStatusEnum {

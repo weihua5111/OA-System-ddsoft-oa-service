@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
 /**
  * MP注入处理器
  *
- * @author 陈伟华
- * @date 2021/4/25
  */
 @Slf4j
 public class InjectionMetaObjectHandler implements MetaObjectHandler {

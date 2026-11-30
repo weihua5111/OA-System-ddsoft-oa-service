@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 问题日志接口（20261127-chenweihua，契约 05 §14）
+ * 问题日志接口（，契约 05 §14）
  */
 @Slf4j
 @RequiredArgsConstructor

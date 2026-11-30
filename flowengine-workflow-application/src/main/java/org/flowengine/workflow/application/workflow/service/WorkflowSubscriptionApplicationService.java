@@ -21,8 +21,6 @@ import java.util.List;
  * 流程订阅应用服务
  * 提供流程实例订阅功能，流程有变化时通知订阅者
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -91,7 +89,7 @@ public class WorkflowSubscriptionApplicationService {
 
         log.info("订阅成功: instId={}, userId={}", dto.getInstId(), userId);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     dto.getInstId(), null, null,
@@ -122,7 +120,7 @@ public class WorkflowSubscriptionApplicationService {
     public boolean unsubscribe(String instId, String userId) {
         log.info("取消订阅: instId={}, userId={}", instId, userId);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     instId, null, null,
@@ -240,7 +238,7 @@ public class WorkflowSubscriptionApplicationService {
     }
 
     // ==================================================================================
-    // 20261015-P1-7a：以下 4 个方法是把 SubscribeController 里原先直接操作
+    // 以下 4 个方法是把 SubscribeController 里原先直接操作
     // InstSubscribeMapper / WfSubscribeNotifyMapper 的逻辑接管过来。
     // 迁移原则是「语义逐字等价」：鉴权判断、静默返回、分页口径全部保持原样，
     // 只是把数据访问换成 domain 端口，让 api 层不再持有 Mapper。

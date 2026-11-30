@@ -16,7 +16,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvBlacklistPO;
 
 /**
  * 限制名单仓储实现。
- * 20261007-chenweihua：生效判定统一为
+ * 生效判定统一为
  * 「status = active 且 punish_end 为空或晚于当前时间」。
  *
  * <p>为什么把 punish_end 的判断写在这里而不是靠定时任务改状态：
@@ -68,7 +68,7 @@ public class FeRsvBlacklistRepositoryImpl implements FeRsvBlacklistRepository {
 
     /**
      * 构造生效名单的基础条件。
-     * 20261007-chenweihua：内部员工按 user_id 匹配、外部人员按 external_key（手机号）匹配，
+     * 内部员工按 user_id 匹配、外部人员按 external_key（手机号）匹配，
      * 两者取「或」——同一部手机号既可能对应员工账号也可能对应外部记录，
      * 只要命中任一条就应拦截，漏判的代价是被限制的人还能继续占号。
      */

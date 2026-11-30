@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * 通话记录应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>方向与接通状态只认枚举里的值</b>：这两列是「有效通话量」统计的过滤条件，
@@ -32,7 +32,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmCallRecordApplicationService")
@@ -52,7 +52,7 @@ public class CallRecordApplicationService {
 
     /**
      * 分页查通话记录。
-     * 20261106-chenweihua（审计 C-2）：归属列是 caller_id（主叫人），口径此前整域没接，
+     * C-2）：归属列是 caller_id（主叫人），口径此前整域没接，
      * 带 bizId 的查询（业务对象详情页里的通话页签）豁免收敛，否则会把同事打的电话藏掉。
      */
     public PageResult<FeCrmCallRecord> page(int pageNum, int pageSize, CallRecordQuery query) {
@@ -72,7 +72,7 @@ public class CallRecordApplicationService {
 
     /**
      * 新建通话记录。
-     * 20261026-chenweihua：通话编号由服务端按雪花 id 生成；通话时间缺省补当前时刻 ——
+     * 通话编号由服务端按雪花 id 生成；通话时间缺省补当前时刻 ——
      * 这一列是列表排序与时段统计的依据，缺了这条记录就等于不存在。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -107,7 +107,7 @@ public class CallRecordApplicationService {
 
     /**
      * 修改通话记录。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -172,7 +172,7 @@ public class CallRecordApplicationService {
         if (record == null) {
             throw new ServiceException("通话记录不存在或已删除");
         }
-        // 20261106-chenweihua（审计 C-2）：列表收敛之后，按 id 的单条操作必须同样收口
+        // C-2）：列表收敛之后，按 id 的单条操作必须同样收口
         CrmScopeGuard.assertScope(record, "通话记录",
                 FeCrmCallRecord::getId, FeCrmCallRecord::getCallerId, FeCrmCallRecord::getDeptId,
                 null, null);

@@ -5,7 +5,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua：验收领域实体（ct_acceptance，ct 重构 T0-04）
+ * 验收领域实体（ct_acceptance，ct 重构 T0-04）
  * provider=external 时经 ApprovalProvider SPI 挂流程引擎（用户自行对接）。
  */
 @Data

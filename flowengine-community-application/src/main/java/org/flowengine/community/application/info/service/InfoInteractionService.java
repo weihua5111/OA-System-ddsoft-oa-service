@@ -10,8 +10,6 @@ import java.util.Map;
 /**
  * 信息互动服务（点赞/收藏/阅读去重/公告通知）
  *
- * @author flowengine
- * @since JDK 25
  */
 public interface InfoInteractionService {
 

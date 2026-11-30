@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * QBR 改进项状态（契约 01 卷 §1.3 qbrReview/item，demo QbrItem.status 逐字）。
- * 20261116-chenweihua：<b>未闭环口径 = open|doing</b>（清单/页面/侧边栏徽标共用，{@link #isUnclosed(String)}）。
+ * <b>未闭环口径 = open|doing</b>（清单/页面/侧边栏徽标共用，{@link #isUnclosed(String)}）。
  * label 逐字取 PvQbrItems.vue statusLabel。
  */
 @Getter

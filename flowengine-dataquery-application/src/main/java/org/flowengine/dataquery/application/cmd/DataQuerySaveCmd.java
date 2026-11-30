@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * 新增 / 编辑配置的提交体（multipart 的 config 部分，JSON）。
  *
- * <p>20261116-chenweihua：
+ * <p>：
  * <ul>
  *   <<li>resultColumns / queryColumns 只传列下标，名称与列字母由后端按已解析的
  *       列回填 —— 不信任客户端传来的列名。</li>

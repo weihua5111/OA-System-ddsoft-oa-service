@@ -22,8 +22,6 @@ import java.util.List;
  *   <li>逐字段比对，差异字段进入 patches</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Data
 @NoArgsConstructor

@@ -37,11 +37,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 考试记录应用服务契约口径测试（契约 05 卷 §5.5 / 附录 A.100.12，真源 demo/training.ts recordExam）。
- * 20261116-chenweihua：钉住登记守卫序（报名存在/已结业→分数空/0–100→考官→已通过/补考上限）、
+ * 钉住登记守卫序（报名存在/已结业→分数空/0–100→考官→已通过/补考上限）、
  * attempt 累加、examAt=今日、partnerId/courseId 取自报名、裁决文案逐字、伙伴/课程名回退 id、分页归一。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

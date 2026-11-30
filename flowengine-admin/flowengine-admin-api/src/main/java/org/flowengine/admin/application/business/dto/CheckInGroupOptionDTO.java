@@ -10,7 +10,6 @@ import java.io.Serializable;
  * 考勤打卡限制选项DTO
  * 对应前端: checkInGroupOption
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

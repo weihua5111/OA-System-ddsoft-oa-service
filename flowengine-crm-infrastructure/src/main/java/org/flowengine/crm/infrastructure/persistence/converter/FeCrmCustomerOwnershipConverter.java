@@ -4,7 +4,7 @@ import org.flowengine.crm.domain.entity.FeCrmCustomerOwnership;
 import org.flowengine.crm.infrastructure.persistence.FeCrmCustomerOwnershipPO;
 
 /**
- * 20261103-chenweihua（BP-10）
+ * 10）
  * FeCrmCustomerOwnership 领域实体 ↔ 持久化对象转换器。
  *
  * <p>规范 R1/R2：映射落在 infrastructure 侧，领域实体保持纯 POJO。

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 慢日志记录装配 + 根因判定。
  *
- * <p>20261117-chenweihua：<b>根因不靠人肉看数字</b>——把"时间到底花在哪"直接用一句话写进记录，
+ * <p>：<b>根因不靠人肉看数字</b>——把"时间到底花在哪"直接用一句话写进记录，
  * 前端与导出都展示这句话，排查从"翻日志猜"变成"读一行结论"。
  *
  * <p>判定顺序（先具体后笼统）：
@@ -41,7 +41,7 @@ public final class SlowLogBuilder {
         SqlTrace slowest = holder.slowest();
         List<SqlTrace> details = holder.slowDetails();
         if (details.isEmpty()) {
-            // 20261128-chenweihua：单条 SQL 都没到阈值时用请求内最慢的几条兜底。
+            // 单条 SQL 都没到阈值时用请求内最慢的几条兜底。
             // 否则「SQL 单条都不慢、总耗时却很高」的记录明细为空，页面只能提示
             // 「慢在业务计算」，排查时看不到任何语句，等于没有线索。
             details = holder.topSlowTraces();

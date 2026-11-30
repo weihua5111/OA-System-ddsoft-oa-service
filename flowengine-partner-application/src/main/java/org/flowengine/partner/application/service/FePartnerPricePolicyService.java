@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 价格政策应用服务（契约 03 卷通用资源 pricePolicy / 附录 A.36，company 档）。
- * 20261116-chenweihua：价格政策跨分公司统一，无归属列、豁免 owner 收敛。
+ * 价格政策跨分公司统一，无归属列、豁免 owner 收敛。
  */
 public interface FePartnerPricePolicyService {
 

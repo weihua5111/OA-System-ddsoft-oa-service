@@ -30,7 +30,7 @@ public class ChunkedUploadController {
     @Autowired
     private FeFileOperationService operationService;
 
-    // 20261005-chenweihua：文件存储端口，分片临时目录与合并后落盘统一走存储抽象
+    // 文件存储端口，分片临时目录与合并后落盘统一走存储抽象
     @Autowired
     private FileStorage fileStorage;
 
@@ -38,7 +38,6 @@ public class ChunkedUploadController {
     private static final Map<String, Set<Integer>> UPLOAD_CHUNKS_INFO = new ConcurrentHashMap<>();
     private static final Map<String, Long> UPLOAD_START_TIME = new ConcurrentHashMap<>();
 
-    // 20261016-chenweihua-安全加固常量
     /** 合并分片数上界：totalChunks 直接取自请求体，原实现未设上界，极端值会让合并循环长时间空转。 */
     private static final int MAX_MERGE_CHUNKS = 10000;
     /** 合并结果大小上界（与 FileSecurityValidator.DEFAULT_MAX_REQUEST_SIZE 对齐），写超即中断并删除半成品。 */
@@ -182,7 +181,7 @@ public class ChunkedUploadController {
             SecurityPathUtils.validateSegment(fileHash, "fileHash");
             SecurityPathUtils.validateSegment(fileName, "fileName");
 
-            // 20261016-chenweihua-安全加固：合并前的类型/规模/落盘名校验。
+            // 合并前的类型/规模/落盘名校验。
             // ① 原先 extension 完全没校验：FileSecurityValidator 只在有 MultipartFile 的入口生效，
             //    分片上传把文件拆成 N 个小片即绕过了全部文件名/魔数校验，合并时又直接按原始
             //    fileName 落盘 —— 既能落 exe/sh/jsp/php 当恶意载荷，也能往匿名可读目录里
@@ -264,7 +263,7 @@ public class ChunkedUploadController {
 
             // 清理上传记录
             UPLOAD_CHUNKS_INFO.remove(fileHash);
-            // 20261001-audit: 先取开始时间再清记录 —— 原写法先 remove 再 getOrDefault，uploadTime 恒为 0
+            // 先取开始时间再清记录 —— 原写法先 remove 再 getOrDefault，uploadTime 恒为 0
             long uploadStart = UPLOAD_START_TIME.getOrDefault(fileHash, System.currentTimeMillis());
             UPLOAD_START_TIME.remove(fileHash);
 
@@ -310,7 +309,7 @@ public class ChunkedUploadController {
     /**
      * 提取文件后缀
      *
-     * <p>20261018-chenweihua-安全整改（L-4）：收敛到公共实现，
+     * <p>：收敛到公共实现，
      * 原私有副本取最后一个 {@code .} 之后的全部字符且不校验字符集，
      * {@code a.sh/p} 会得到后缀 {@code sh/p}。</p>
      */

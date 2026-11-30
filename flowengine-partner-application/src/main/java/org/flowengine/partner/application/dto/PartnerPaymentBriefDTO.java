@@ -14,7 +14,6 @@ import java.math.BigDecimal;
  * 无申请为 planned（id 取发票 id）。payNo="PAY"+id、supplier=伙伴简称、amount=申请金额或净额（万元）、
  * dueDate=发票账期到期日、terms="月结"+账期天数。</p>
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

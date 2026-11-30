@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 意见评分响应 DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(name = "OpinionScoreResponse", description = "意见评分响应")
 public record OpinionScoreResponse(

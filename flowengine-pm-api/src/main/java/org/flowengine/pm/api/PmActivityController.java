@@ -10,7 +10,7 @@ import org.flowengine.pm.domain.model.entity.PmActivity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 活动审计接口（20261127-chenweihua，契约 05 §21，只读）
+ * 活动审计接口（，契约 05 §21，只读）
  */
 @Slf4j
 @RequiredArgsConstructor

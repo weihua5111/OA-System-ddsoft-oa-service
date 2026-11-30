@@ -6,8 +6,7 @@ import org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO;
 import org.springframework.stereotype.Repository;
 
 /**
- * 20261013-chenweihua: 字段关联映射 Mapper
- * @author chenweihua
+ * 字段关联映射 Mapper
  */
 @Mapper
 @Repository

@@ -26,8 +26,6 @@ import java.util.stream.Collectors;
  * - 所有返回类型为BI专属的VO/DTO，不暴露业务PO
  * - 使用依赖注入而非硬编码SQL查询业务表
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

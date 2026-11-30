@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 投诉建议类型（契约 06 卷 §6.8，字典 tender_feedback_kind）。
- * 20261117-chenweihua：真源 demo/procurement-home.ts FEEDBACK_KIND_LABEL。
+ * 真源 demo/procurement-home.ts FEEDBACK_KIND_LABEL。
  */
 @Getter
 public enum TenderFeedbackKindEnum {

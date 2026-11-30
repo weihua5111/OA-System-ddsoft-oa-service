@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua：P1-08 内容寻址存储对象 PO（物理去重 + 引用计数）。
+ * 08 内容寻址存储对象 PO（物理去重 + 引用计数）。
  */
 @Data
 @TableName("fe_file_storage_object")

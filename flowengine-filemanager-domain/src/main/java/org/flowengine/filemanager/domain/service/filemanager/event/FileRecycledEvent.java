@@ -3,7 +3,7 @@ package org.flowengine.filemanager.domain.service.filemanager.event;
 import java.time.LocalDateTime;
 
 /**
- * 20261005-chenweihua：文件被移入回收站事件。
+ * 文件被移入回收站事件。
  *
  * <p>消费方：审计日志、搜索索引降权/隐藏、通知。</p>
  *
@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * @param fileName   文件名
  * @param operatorId 操作用户ID
  * @param occurredAt 发生时间
- * @author chenweihua
- * @since 2026-10-05
  */
 public record FileRecycledEvent(
         Long fileId,

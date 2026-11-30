@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Bean;
  *
  * <p>将纯Java领域服务注册为Spring Bean。
  *
- * <p><b>20261019-本类是 {@code org.flowengine.workflow.config.DomainServiceConfiguration}
+ * <p><b> {@code org.flowengine.workflow.config.DomainServiceConfiguration}
  * 这个全限定类名的唯一一份实现。</b>
  * 此前 {@code flowengine-workflow-api} 模块下存在同名同包的一份副本（71 行、{@code @Configuration}、
  * 只定义 2 个 bean）。两个 jar 各带一份同名 class，运行时由 classpath 顺序决定加载哪一份，
@@ -41,7 +41,6 @@ import org.springframework.context.annotation.Bean;
  * <b>本类从未声明过 {@code @ConditionalOnProperty}，该配置键全仓也不存在</b>，注释属失实，已删除。
  * 本类无条件装配，所有 bean 各自带 {@code @ConditionalOnMissingBean}，靠「先到者生效」与外部实现共存。
  *
- * @author ChenWeihua
  */
 @AutoConfiguration
 @Slf4j
@@ -215,7 +214,7 @@ public class DomainServiceConfiguration {
     /**
      * 默认系统抄送门面实现（ccUser/ccSuperior 解析依赖）
      *
-     * <p>20260805-P0-fix (#20)：之前 ccUser 解析在 domain 是 placeholder；
+     * <p> (#20)：之前 ccUser 解析在 domain 是 placeholder；
      * 此为兜底默认实现，外部模块提供 SysCcFacadeAdapter 后会覆盖。
      */
     @Bean

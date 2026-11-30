@@ -23,10 +23,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * knowledge（只读投影）单测：usageCount 聚合 / hot≥3 / 逻辑删工单不计 / 空页短路 / 分页归一（契约 §5.4）。
- * 20261116-chenweihua：knowledge 无筛选参数、无归属收敛，page(int,int)；引用次数走工单端口 selectAlive 聚合。
+ * knowledge 无筛选参数、无归属收敛，page(int,int)；引用次数走工单端口 selectAlive 聚合。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

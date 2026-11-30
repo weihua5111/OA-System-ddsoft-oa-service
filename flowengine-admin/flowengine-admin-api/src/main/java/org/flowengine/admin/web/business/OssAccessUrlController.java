@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
  * 文件访问 URL 控制器
  * 路径：/system/oss/accessUrl
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

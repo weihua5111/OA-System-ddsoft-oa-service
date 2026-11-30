@@ -28,8 +28,6 @@ import java.util.List;
  * - 缓存淘汰遵循 Cache-Aside 模式
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service("marketAppService")

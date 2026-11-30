@@ -22,9 +22,9 @@ import java.util.List;
 
 /**
  * 工作报告接口（契约 §4.5）。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
  *
- * <p>20261026-chenweihua：显式指定 bean 名 —— 项目里已存在同名 WorkReportController，
+ * <p>：显式指定 bean 名 —— 项目里已存在同名 WorkReportController，
  * 用默认 bean 名会在同一 Spring 上下文里撞名导致启动失败。
  */
 @Slf4j

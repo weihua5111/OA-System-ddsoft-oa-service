@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 改约入参。
- * 20261007-chenweihua：changedFields 由调用方显式声明本次改了哪些维度，
+ * changedFields 由调用方显式声明本次改了哪些维度，
  * 服务端据此对照 reschedule_fields 白名单放行。不靠「新旧值比对自动推断」——
  * 前端回传的时间可能带毫秒精度差异，自动推断会把「没改时间」判成改了时间，
  * 从而错误地拦下本该放行的改约。

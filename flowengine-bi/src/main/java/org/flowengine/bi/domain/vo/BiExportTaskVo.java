@@ -7,8 +7,6 @@ import java.util.List;
 /**
  * 导出任务VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class BiExportTaskVo implements Serializable {
 

@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
  * OA菜单仓库实现
  * 已从 flowengine-application 迁移至 flowengine-business-infrastructure
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Repository("businessOaMenuRepositoryImpl")

@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * IM Group Member Entity
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

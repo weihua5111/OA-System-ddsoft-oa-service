@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 记分卡派生口径测试（契约 05 卷 §5.3：等级阈值后端算，与 demo/performance.ts 同套）。
- * 20261116-chenweihua：钉住默认权重、权重合计校验、加权总分精度、等级阈值边界、环比持平阈值。
+ * 钉住默认权重、权重合计校验、加权总分精度、等级阈值边界、环比持平阈值。
  */
 @Tag("dev")
 @Tag("local")

@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * 用于记录流程实例关联的多个业务表单元数据。
  * 字段与 {@code MoreFormPO} 逐字同名同序，不做任何改名。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

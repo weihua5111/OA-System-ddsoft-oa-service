@@ -7,9 +7,8 @@ import lombok.Data;
 import org.flowengine.common.core.validate.AddGroup;
 
 /**
- * 20260324-陈伟华-新增：创建部门请求 DTO
+ * 新增：创建部门请求 DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "创建部门请求")
 @Data

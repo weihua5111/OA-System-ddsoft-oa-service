@@ -33,18 +33,17 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 20260401-文件权限与分享服务
  * 高性能拆分：按业务域拆分Service，单类≤300行，单方法≤30行
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
- * 20260909-chenweihua-统一异常处理：使用ServiceException替代IllegalArgumentException
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
+ * 统一异常处理：使用ServiceException替代IllegalArgumentException
  */
 @Slf4j
 @Service
 public class FeFileAuthShareService {
 
     /**
-     * 20261110-chenweihua：文件分享通知的模块/功能编码。
+     * 文件分享通知的模块/功能编码。
      * <p>沿用「9999 系统消息」——通知中心「系统消息」页签能收到，列表 LEFT JOIN 模块表取名字，
      * 不额外注册模块行，也就不会给通知中心多冒出一个空页签。</p>
      */
@@ -52,7 +51,7 @@ public class FeFileAuthShareService {
     private static final String NOTICE_FUNCTION_CODE = "9999";
 
     /**
-     * 20261111-chenweihua：分享类型字典码（fe_file_manager_share.share_type，char(1)）。
+     * 分享类型字典码（fe_file_manager_share.share_type，char(1)）。
      * <p>1=企业内部成员分享，2=外部免登录分享。免登录接口只认 2 ——
      * 内部分享的接收人是按用户指定的，必须登录才能看到，不能让拿到分享码的人匿名访问。</p>
      */
@@ -93,8 +92,7 @@ public class FeFileAuthShareService {
     // ==================== 文件权限 ====================
 
     /**
-     * 20260401-查询文件权限列表
-     * 20260910-完善：使用FileAuth领域对象查询权限
+     * 使用FileAuth领域对象查询权限
      */
     public List<FeFileManagerAuthPO> findFileAuths(Long fileId) {
         List<FileAuth> auths = authRepository.findByFileId(fileId);
@@ -134,8 +132,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260401-检查用户在文件上的权限
-     * 20260910-完善：使用FileAuth领域对象检查权限
+     * 使用FileAuth领域对象检查权限
      */
     public Map<String, String> checkFileAuth(Long fileId, String userId) {
         // 查询用户权限
@@ -165,7 +162,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20261115-chenweihua：P1-09 批量查询当前用户在多个文件上的权限位（一次 DB 查询，消除列表 N+1）。
+     * 09 批量查询当前用户在多个文件上的权限位（一次 DB 查询，消除列表 N+1）。
      * 返回 fileId -> {read/down/edit/del/create/owner}（'1'/'0'），与 checkFileAuth 单文件口径一致；
      * 无显式授权的文件返回全 0（前端按既有 pageAuth 兜底语义处理）。
      */
@@ -205,7 +202,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20261005-chenweihua-P0-3 下载越权校验：判断指定用户能否下载该文件。
+     * P0-3 下载越权校验：判断指定用户能否下载该文件。
      * 放行条件（任一满足即允许）：
      *   1) 文件所有者（fe_file_manager.create_by = 当前用户）；
      *   2) 该文件存在指向当前用户的授权（user 类型且 down/read 授权位为 1，
@@ -228,7 +225,7 @@ public class FeFileAuthShareService {
         }
 
         // 2) 显式授权（user/owner/role/dept 主体，down 或 read 授权位）
-        // 20261115-chenweihua：P0-06 原实现只认 owner+user，授给部门/角色的下载权在下载/预览链路不生效，
+        // P0-06 原实现只认 owner+user，授给部门/角色的下载权在下载/预览链路不生效，
         // 与 getUserFinalPermissions 口径分裂。现统一按主体匹配（含 role/dept），消除分裂。
         String[] roleDept = currentRoleAndDept();
         java.util.List<FileAuth> auths = authRepository.findByFileId(fileId);
@@ -245,7 +242,7 @@ public class FeFileAuthShareService {
         }
 
         // 3) 有效分享（single file_id 或批量 file_ids 均覆盖）
-        // 20261111-chenweihua：原来这里比的是 "public" / "specific" 两个单词，可库里 share_type
+        // 原来这里比的是 "public" / "specific" 两个单词，可库里 share_type
         // 是 char(1)，存的只有 '1'/'2' 这类字典码，两个分支一次都没命中过 —— 结果是
         // 「定向分享」的接收人连预览都打不开（预览取字节走的正是本方法的鉴权）。
         // 改为只认分享明细：这份有效分享里有当前用户，就放行；口令分享仍要先过
@@ -263,7 +260,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20261025-chenweihua-新增：判断指定用户能否编辑该文件。
+     * 新增：判断指定用户能否编辑该文件。
      *
      * <p>与 {@link #canDownload} 同构，区别是判定 edit 授权位。放行条件（任一满足即允许）：</p>
      * <ol>
@@ -303,7 +300,7 @@ public class FeFileAuthShareService {
         }
 
         // 2) 显式授权（owner 授权位 或 edit 授权位，主体含 user/role/dept）
-        // 20261115-chenweihua：P0-06 与 canDownload 同口径，纳入 role/dept 主体，消除权限评估分裂
+        // P0-06 与 canDownload 同口径，纳入 role/dept 主体，消除权限评估分裂
         String[] roleDept = currentRoleAndDept();
         List<FileAuth> auths = authRepository.findByFileId(fileId);
         for (FileAuth auth : auths) {
@@ -322,7 +319,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20261115-chenweihua：P0-06 授权主体匹配。
+     * 06 授权主体匹配。
      * user/owner 主体按 userId 匹配；role/dept 主体按当前登录态的角色/部门匹配。
      * 级别类主体（userGrade/deptGrade/companyGrade）此处不评估——与 getUserFinalPermissions
      * 的既有调用口径一致（FileAuthController 传 null 级别），避免引入登录态未提供的维度。
@@ -343,7 +340,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20261115-chenweihua：P0-06 取当前登录态的角色/部门（与 FileAuthController#final-permissions 同源）。
+     * 06 取当前登录态的角色/部门（与 FileAuthController#final-permissions 同源）。
      * canDownload/canEdit 仅在登录链路调用；无登录态时角色/部门视为空，退化为仅 user/owner 评估。
      *
      * @return [roleId, deptId]，均可能为 null
@@ -364,8 +361,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260401-授权文件权限
-     * 20260910-完善：使用FileAuth领域对象授权
+     * 使用FileAuth领域对象授权
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean grantFileAuth(Long fileId, List<FeFileAuthGrantDTO> grants, String userId) {
@@ -373,7 +369,7 @@ public class FeFileAuthShareService {
             return true;
         }
 
-        // 20261005-chenweihua-P0-5 前置校验：仅文件所有者（或已持有 owner 权限位=1 的用户）可重写权限，
+        // 前置校验：仅文件所有者（或已持有 owner 权限位=1 的用户）可重写权限，
         //   杜绝任意登录用户通过 /auth/grant 修改他人文件授权实现权限无限提升。
         requireOwner(fileId, userId);
 
@@ -393,7 +389,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20261005-chenweihua-P0-5 归属断言：授权前必须确认操作者是文件所有者，
+     * P0-5 归属断言：授权前必须确认操作者是文件所有者，
      *   或该文件对操作者已存在 owner 权限记录（owner 授权位=1）。
      *   文件不存在或未持有 owner 权限时抛 ServiceException，防止越权授权（权限提升）。
      */
@@ -447,7 +443,6 @@ public class FeFileAuthShareService {
     // ==================== 文件分享 ====================
 
     /**
-     * 20260401-创建文件分享
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：持久化分享记录；若指定分享用户则批量写入分享用户关联
@@ -469,7 +464,7 @@ public class FeFileAuthShareService {
         LocalDateTime expireTime = parseDateTime(dto.getExpireTime());
         String shareCode = shareRepository.generateUniqueShareCode();
 
-        // 20261005-chenweihua-P0-7：分享口令改为 BCrypt 哈希存储（varchar(64) 足够容纳 60 字符 bcrypt），
+        // 分享口令改为 BCrypt 哈希存储（varchar(64) 足够容纳 60 字符 bcrypt），
         //   杜绝明文口令泄露；空口令保持空串，校验侧对空值直接放行（见 getShare）。
         String sharePassword = (dto.getPassword() == null || dto.getPassword().isEmpty())
             ? ""
@@ -509,7 +504,7 @@ public class FeFileAuthShareService {
                 .collect(Collectors.toList());
             shareUserRepository.insertBatch(shareUsers);
 
-            // 20261111-chenweihua：内部分享要给接收人发通知，否则「分享给我的」只能靠主动去翻，
+            // 内部分享要给接收人发通知，否则「分享给我的」只能靠主动去翻，
             // 等于分享出去了但没人知道。复用右键「分享给用户」链路已有的 sendShareNoticeToUsers：
             // 事务提交后才发、逐人隔离失败，通知抖动不会回滚分享记录。
             // userId 为空的条目（脏数据）在 sendShareNoticeToUsers 内已过滤，这里不用重复判空。
@@ -527,7 +522,7 @@ public class FeFileAuthShareService {
         return shareCode;
     }
 
-    // ==================== 20261111-chenweihua：外部免登录分享访问 ====================
+    // ==================== ：外部免登录分享访问 ====================
 
     /**
      * 免登录分享的准入校验（分享码有效性、分享类型、生效时间、提取密码）。
@@ -716,7 +711,6 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260401-查询分享详情（通过分享码）
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：按分享码查询有效分享并转换为 PO 返回
@@ -728,7 +722,6 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260401-查询分享的文件列表
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：增加浏览次数后返回分享关联文件
@@ -739,14 +732,13 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260401-查询我发起的分享
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
     public Map<String, Object> findMyShareList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = shareRepository.selectMyShareList(userId, offset, pageSize);
-        // 20261019-安全整改：不向列表输出口令。
+        // 不向列表输出口令。
         // 20261005 的同类修复（见 findMyShareListForOld / findToMeShareListForOld）
         // 只覆盖了 *ForOld —— 那两个方法用显式字段白名单重建 Map，顺带就漏掉了口令；
         // 而本方法与 findToMeShareList 是直接返回 SQL 查出的原始 Map，
@@ -768,10 +760,9 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260401-查询发给我的分享
      * 开发时间：2026-09-10
      * 作者：chenweihua
-     * 说明：20261005-chenweihua 补充 unReadCount / hasUnRead。
+     * 说明： 补充 unReadCount / hasUnRead。
      * 原先只返回 list/pageNo/pageSize，前端拿不到真实未读数，只能退化为按
      * list.size() 估算，翻页即错。这里由独立 count 提供全量未读条数，
      * 口径与 markRead 的置位方向一致（read_flag='0' 为未读）。
@@ -779,7 +770,7 @@ public class FeFileAuthShareService {
     public Map<String, Object> findToMeShareList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = shareRepository.selectToMeShareList(userId, offset, pageSize);
-        // 20261019-安全整改：与 findMyShareList 同因同解，见该方法注释。
+        // 与 findMyShareList 同因同解，见该方法注释。
         // 本方法危害更高——它是「发给我的分享」，接收方无需输入任何口令即可读到提取口令。
         list.forEach(item -> item.put("password", null));
         long unReadCount = shareRepository.countUnReadToMeShare(userId);
@@ -793,7 +784,6 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260401-标记分享已读
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -802,7 +792,6 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260401-删除分享
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：先删分享用户关联，再逻辑删除分享主记录
@@ -825,7 +814,6 @@ public class FeFileAuthShareService {
     // ==================== 分享给指定用户 ====================
 
     /**
-     * 20260428-分享文件给指定用户
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：创建定向分享并写入目标用户关联
@@ -851,7 +839,7 @@ public class FeFileAuthShareService {
         FileShare share = FileShare.builder()
             .shareCode(shareCode)
             .fileId(fileId)
-            // 20261111-chenweihua：share_type / share_range 在库里都是 char(1)，原先写
+            // share_type / share_range 在库里都是 char(1)，原先写
             // "specific" 这种单词串，PostgreSQL 直接报 value too long for type character(1)，
             // 整条分享连带回滚，前端只看到一句「分享失败」。取值按建表既有字典走：'1' = 站内分享，
             // 与链接分享（FeFileShareDTO 默认 '1'/'1'）、库里现存数据口径一致；
@@ -891,10 +879,10 @@ public class FeFileAuthShareService {
         return result;
     }
 
-    // ==================== j系统API兼容 (20260604-100%对齐) ====================
+    // ==================== j系统API兼容 ( ====================
 
     /**
-     * 20260604-100%对齐：查询我发起的分享（返回j系统格式）
+     * 查询我发起的分享（返回j系统格式）
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -911,7 +899,7 @@ public class FeFileAuthShareService {
             fileManager.put("shareRange", item.get("share_range"));
             fileManager.put("shareName", item.get("share_name"));
             fileManager.put("shareTypeIcon", item.get("share_type_icon"));
-            // 20261005-陈伟华：不向列表输出口令（BCrypt 哈希也会被离线爆破；前端仅创建时输入口令，不读取）
+            // 不向列表输出口令（BCrypt 哈希也会被离线爆破；前端仅创建时输入口令，不读取）
             fileManager.put("effectiveTime", item.get("effective_time"));
             fileManager.put("expireTime", item.get("expire_time"));
             fileManager.put("btnDown", item.get("btn_down"));
@@ -927,7 +915,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260604-100%对齐：查询发给我的分享（返回j系统格式）
+     * 查询发给我的分享（返回j系统格式）
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -949,7 +937,7 @@ public class FeFileAuthShareService {
             fileManager.put("shareRange", item.get("share_range"));
             fileManager.put("shareName", item.get("share_name"));
             fileManager.put("shareTypeIcon", item.get("share_type_icon"));
-            // 20261005-陈伟华：不向列表输出口令（同 findMyShareListForOld）
+            // 不向列表输出口令（同 findMyShareListForOld）
             fileManager.put("effectiveTime", item.get("effective_time"));
             fileManager.put("expireTime", item.get("expire_time"));
             fileManager.put("btnDown", item.get("btn_down"));
@@ -968,7 +956,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260604-100%对齐：分享文件给指定用户（j系统参数格式）
+     * 分享文件给指定用户（j系统参数格式）
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -977,7 +965,7 @@ public class FeFileAuthShareService {
                                                    String pcAccessUrl, String appAccessUrl,
                                                    String operatorUserId, String operatorUserName) {
         Map<String, Object> shareResult = shareToUsers(fileId, userIds, 2, operatorUserId, operatorUserName);
-        // 20261110-chenweihua：分享成功给每个接收人发一条消息（通知中心 + IM），
+        // 分享成功给每个接收人发一条消息（通知中心 + IM），
         // 接收人点消息可直接跳到文件管理的「分享给我的」
         sendShareNoticeToUsers(fileId, userIds.stream().map(String::valueOf).collect(Collectors.toList()),
                 operatorUserId, operatorUserName);
@@ -991,7 +979,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20261110-chenweihua：给分享接收人发通知。
+     * 给分享接收人发通知。
      *
      * <p>要点：</p>
      * <ol>
@@ -1000,7 +988,7 @@ public class FeFileAuthShareService {
      *   <li>文案和跳转地址在注册回调前算好，回调阶段不再依赖请求上下文。</li>
      * </ol>
      *
-     * <p>20261111-chenweihua：接收人 ID 统一按字符串收口。通知要的本来就是字符串
+     * <p>：接收人 ID 统一按字符串收口。通知要的本来就是字符串
      * （{@code noticeChannelService.send} 的 toUserId 是 String），而两条分享链路给到的形态不同：
      * 右键「分享给用户」是 Long，分享弹窗的 {@code dto.shareUsers} 是字符串。
      * 在此收口成字符串，调用方只需一行 {@code String::valueOf} 映射；
@@ -1050,7 +1038,6 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260428-查询分享的用户列表
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -1071,7 +1058,6 @@ public class FeFileAuthShareService {
     // ==================== 清理无效分享 ====================
 
     /**
-     * 20260603-删除无效分享
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：先清理分享用户关联，再清理过期/文件已删的分享主记录
@@ -1097,7 +1083,6 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260603-统计无效分享数量
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -1116,7 +1101,6 @@ public class FeFileAuthShareService {
     private static final int RECORD_TYPE_FAVORITE = 3;
 
     /**
-     * 20260407-切换收藏状态
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：type=1 收藏，type=2 取消收藏
@@ -1153,14 +1137,12 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260407-检查文件是否已收藏
      */
     public boolean isFavorited(String userId, Long fileId) {
         return userRecordRepository.existsByUserAndFileAndType(userId, fileId, RECORD_TYPE_FAVORITE);
     }
 
     /**
-     * 20260407-获取收藏文件ID列表
      */
     public List<Long> getFavoriteFileIds(String userId) {
         return userRecordRepository.findFavoriteFileIdsByUserId(userId);
@@ -1169,7 +1151,7 @@ public class FeFileAuthShareService {
     // ==================== 辅助方法 ====================
 
     /**
-     * 20260910-chenweihua-解析日期时间字符串
+     * 解析日期时间字符串
      */
     private LocalDateTime parseDateTime(String value) {
         if (value == null || value.isEmpty()) {
@@ -1179,7 +1161,7 @@ public class FeFileAuthShareService {
     }
 
     /**
-     * 20260910-chenweihua-FileShare 转 FeFileManagerSharePO
+     * FileShare 转 FeFileManagerSharePO
      */
     private FeFileManagerSharePO convertShareToPO(FileShare share) {
         FeFileManagerSharePO po = new FeFileManagerSharePO();

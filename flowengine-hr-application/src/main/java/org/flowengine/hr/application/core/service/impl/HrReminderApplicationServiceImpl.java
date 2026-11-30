@@ -20,9 +20,9 @@ import java.util.List;
 
 /**
  * 提醒应用服务实现。
- * 20261117-chenweihua：text 映射实体 content 列；kind/userId 创建后不可迁移；
+ * text 映射实体 content 列；kind/userId 创建后不可迁移；
  * 自动生成扫描属 T6，B0 提供 CRUD 与 handled 标记。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrReminderApplicationService")
 @RequiredArgsConstructor
@@ -107,7 +107,7 @@ public class HrReminderApplicationServiceImpl implements HrReminderApplicationSe
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

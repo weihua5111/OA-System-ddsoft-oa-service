@@ -15,7 +15,6 @@ import java.util.Date;
 /**
  * 通知公告视图对象 sys_notice
  *
- * @author Michelle.Chung
  */
 @Data
 @AutoMapper(target = SysNotice.class)

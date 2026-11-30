@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 客户新增/修改入参。
- * 20261026-chenweihua：HTTP 边界用独立命令对象而非直接绑领域实体 ——
+ * HTTP 边界用独立命令对象而非直接绑领域实体 ——
  * 实体带审计列与逻辑删除位，直接暴露等于把 del_flag/tenant_id 交给客户端改。
  *
  * <p><b>followupCount/dealCount/totalAmount/lastFollowupTime 也在命令里但不由客户端决定</b>：
@@ -81,7 +81,7 @@ public class CustomerCmd implements Serializable {
     /**
      * 保护期起始日。
      *
-     * <p>20261103-chenweihua（BP-10）：客户端不传时由服务端按「开启保护的那天」补，
+     * <p>：客户端不传时由服务端按「开启保护的那天」补，
      * 传了就以客户端为准（补录历史保护期时需要）。
      */
     private LocalDate protectStartDate;

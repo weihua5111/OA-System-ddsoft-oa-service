@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * 面试记录应用服务实现。
- * 20261117-chenweihua：排期门照 interview-schedule-modal.vue fieldsError（候选人/职位/面试官存在、
+ * 排期门照 interview-schedule-modal.vue fieldsError（候选人/职位/面试官存在、
  * 轮次 1-3、时刻格式、地点必填）；契约 time 映射 interviewTime 列（time 为 SQL 类型名，
  * 照 B1 punchTime 先例），'yyyy-MM-dd HH:mm[:ss]' 归一化落 LocalDateTime。
  *
@@ -35,7 +35,7 @@ import java.util.Map;
  * 仅已排期可编辑排期（「仅已排期面试可编辑」）/登记评价（scheduled→done，evalError 评分行/评语门）；
  * done→passed/failed 终面裁决（状态-only）；passed/failed 终态冻结。remove 仅已排期可删。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动（终面与 Offer 自洽归 T5）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrInterviewApplicationService")
 @RequiredArgsConstructor
@@ -156,7 +156,7 @@ public class HrInterviewApplicationServiceImpl implements HrInterviewApplication
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

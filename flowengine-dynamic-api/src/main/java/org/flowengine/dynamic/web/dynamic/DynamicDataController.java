@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260329-陈伟华-动态表单数据控制器
+ * 动态表单数据控制器
  */
 @Slf4j
 @RestController
@@ -24,7 +24,7 @@ public class DynamicDataController {
     private final DynamicDataService dynamicDataService;
 
     /**
-     * 20260329-陈伟华-查询动态表数据
+     * 查询动态表数据
      */
     @GetMapping("/list/{tableSign}")
     public R<Map<String, Object>> queryData(
@@ -44,7 +44,7 @@ public class DynamicDataController {
     }
 
     /**
-     * 20260329-陈伟华-新增动态表数据
+     * 新增动态表数据
      */
     @PostMapping("/add/{tableSign}")
     public R<Long> addData(@PathVariable String tableSign, @RequestBody Map<String, Object> data) {
@@ -58,7 +58,7 @@ public class DynamicDataController {
     }
 
     /**
-     * 20260329-陈伟华-更新动态表数据
+     * 更新动态表数据
      */
     @PutMapping("/update/{tableSign}/{dataId}")
     public R<Void> updateData(
@@ -75,7 +75,7 @@ public class DynamicDataController {
     }
 
     /**
-     * 20260329-陈伟华-删除动态表数据
+     * 删除动态表数据
      */
     @DeleteMapping("/delete/{tableSign}/{dataId}")
     public R<Void> deleteData(@PathVariable String tableSign, @PathVariable Long dataId) {
@@ -89,7 +89,7 @@ public class DynamicDataController {
     }
 
     /**
-     * 20260329-陈伟华-批量删除动态表数据
+     * 批量删除动态表数据
      */
     @DeleteMapping("/batchDelete/{tableSign}")
     public R<Void> batchDeleteData(@PathVariable String tableSign, @RequestBody List<Long> ids) {
@@ -103,7 +103,7 @@ public class DynamicDataController {
     }
 
     /**
-     * 20260329-陈伟华-导入Excel数据
+     * 导入Excel数据
      */
     @PostMapping("/import/{tableSign}")
     public R<Map<String, Object>> importData(
@@ -119,7 +119,7 @@ public class DynamicDataController {
     }
 
     /**
-     * 20260329-陈伟华-导出Excel数据
+     * 导出Excel数据
      */
     @GetMapping("/export/{tableSign}")
     public R<Map<String, Object>> exportData(

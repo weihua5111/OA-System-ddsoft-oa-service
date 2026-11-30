@@ -16,7 +16,7 @@ import java.util.Properties;
 /**
  * 演示模式下的 MyBatis 写拦截：挂在 {@link Executor#update} 上。
  *
- * <p>20261123-chenweihua：为什么挂在 Executor 而不是 MyBatis-Plus 的 InnerInterceptor。
+ * <p>：为什么挂在 Executor 而不是 MyBatis-Plus 的 InnerInterceptor。
  * MP 的插件链只处理 MP 自己生成的语句，各域 Mapper 里用 {@code @Insert}/{@code @Update}
  * 注解与 XML 写的自定义 SQL 走不到；Executor 位于所有 Mapper 之下，一条写语句都不会漏，
  * 异步线程与定时任务也同样经过这里（这正是不在 HTTP 层判定的第二个原因）。

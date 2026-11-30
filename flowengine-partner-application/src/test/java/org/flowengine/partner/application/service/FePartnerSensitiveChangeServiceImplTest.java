@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261116-chenweihua：伙伴敏感字段变更应用服务的契约口径测试（契约 01 卷资源 sensitiveChange）。
+ * 伙伴敏感字段变更应用服务的契约口径测试（契约 01 卷资源 sensitiveChange）。
  *
  * <p>钉住的关键规则：create 强制初始化状态/审批字段、oldValue 缺省取主档当前值、
  * 同字段 pending 查重、双人复核固定文案「审批人不能与申请人相同」（契约覆盖 demo）、

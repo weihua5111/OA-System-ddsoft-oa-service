@@ -9,8 +9,6 @@ package org.flowengine.oaproject.task.application.dto;
  * @param matchCount  技能命中数
  * @param activeLoad  当前活跃在办任务数（抢单/在办）
  * @param score       综合分（命中多、负载低则高）
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskRecommendVO(
         Long userId,

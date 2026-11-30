@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 /**
  * CRM 模板分类（BP-07）。
  *
- * <p>20261102-chenweihua：短信模板与邮件模板共用一张分类表，
+ * <p>：短信模板与邮件模板共用一张分类表，
  * 用 {@code categoryType} 区分渠道 —— 原型两个《分类管理》面板同构，
  * 分类名两边还会重名，拆两张表会立刻分叉出两套 CRUD 与两套前端页面。
  *

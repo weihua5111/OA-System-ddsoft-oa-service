@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 投标报名接口（契约 06 卷 §6.5.1 读 + §6.5.2 报名/资格审查）。
  *
- * <p>20261117-chenweihua：报名/审查成功文案经 R.okMsg 原样回传（审查按 passed 分支文案）。
+ * <p>：报名/审查成功文案经 R.okMsg 原样回传（审查按 passed 分支文案）。
  * 权限段 partner:procurement:registration:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

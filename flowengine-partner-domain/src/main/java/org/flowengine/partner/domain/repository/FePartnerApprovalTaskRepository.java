@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 统一审批待办仓储端口（契约 05 卷 §5.9 专项族 workflow）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * SLA 排序为跨 source 派生计算（零裸 SQL）⇒ selectList 无分页（过滤 source/status/keyword，order id asc），
  * 由应用层内存 SLA 排序+分页。仅 task/list + handle 端点 ⇒ 无 insert/delete；handle 经 update（无乐观锁）。
  */

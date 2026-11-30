@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261115-chenweihua
  * FePartnerContractRel 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 日期 yyyy-MM-dd 边界显式转换；amount BigDecimal 直传；status 中文枚举直传。
  */

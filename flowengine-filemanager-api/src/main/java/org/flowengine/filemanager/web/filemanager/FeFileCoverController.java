@@ -15,10 +15,9 @@ import java.util.List;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * 20260408-文件封面 Controller
+ * Controller
  * 提供PDF封面生成接口
  *
- * @author weihua
  */
 @Slf4j
 @RestController
@@ -27,7 +26,7 @@ import org.springframework.validation.annotation.Validated;
 public class FeFileCoverController {
 
     private final FePdfCoverService pdfCoverService;
-    /** 20261114-chenweihua：PDF/图片/Office 统一的封面生成服务 */
+    /** PDF/图片/Office 统一的封面生成服务 */
     private final FeFileCoverService fileCoverService;
 
     public FeFileCoverController(FePdfCoverService pdfCoverService,
@@ -96,7 +95,7 @@ public class FeFileCoverController {
     }
 
     /**
-     * 20261114-chenweihua：存量文件封面补生成（一次性批量任务）。
+     * 存量文件封面补生成（一次性批量任务）。
      *
      * <p>异步扫描所有文档记录并生成首屏封面，接口立即返回；
      * 生成进度看日志（「存量封面补生成完成」）。重复触发是幂等的，会覆盖已有封面。</p>

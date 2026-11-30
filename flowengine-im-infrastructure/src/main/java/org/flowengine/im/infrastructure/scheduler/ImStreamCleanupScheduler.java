@@ -17,8 +17,6 @@ import java.util.concurrent.TimeUnit;
  * 负责定期清理过期消息、处理重试队列
  * </p>
  *
- * @author flowengine
- * @date 2026-08-07
  */
 // 【2026-08-07】当前 Redis 服务端版本 3.2.10 不支持 XTRIM/XLEN 等 Stream 命令，必须保持 stream-enabled=false。
 //   等 Redis 升级到 5.0+ 后再打开，开关位置：ruoyi-admin/src/main/resources/application.yml → flowengine.im.stream-enabled

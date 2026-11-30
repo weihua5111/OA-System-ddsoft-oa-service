@@ -4,9 +4,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * 20260402-应用表单聚合根
  * 迁移自 jeespring-app/App.java
- * 
+ *
  * 应用表单实体，包含应用的基本信息、配置、关联表单等功能
  */
 public class AppForm {
@@ -301,7 +300,6 @@ public class AppForm {
     }
 
     /**
-     * 20260402-创建新的应用
      */
     public static AppForm create(String appName, String appGroup) {
         return AppForm.builder()
@@ -315,7 +313,6 @@ public class AppForm {
     }
 
     /**
-     * 20260402-创建新的应用（带关联表单）
      */
     public static AppForm create(String appName, String appGroup, String tableFormId, String creator) {
         return AppForm.builder()
@@ -331,21 +328,18 @@ public class AppForm {
     }
 
     /**
-     * 20260402-检查是否显示
      */
     public boolean isVisible() {
         return appShowStatus != null && appShowStatus == 1;
     }
 
     /**
-     * 20260402-检查是否启用
      */
     public boolean isEnabled() {
         return status != null && status == 1;
     }
 
     /**
-     * 20260402-标记删除
      */
     public void markDeleted() {
         this.delFlag = 1;
@@ -353,7 +347,6 @@ public class AppForm {
     }
 
     /**
-     * 20260402-更新显示状态
      */
     public void updateShowStatus(Integer showStatus) {
         this.appShowStatus = showStatus;
@@ -361,7 +354,6 @@ public class AppForm {
     }
 
     /**
-     * 20260402-更新排序号
      */
     public void updateSortNo(Integer sortNo) {
         this.sortNo = sortNo;
@@ -369,7 +361,6 @@ public class AppForm {
     }
 
     /**
-     * 20260402-更新业务流程
      */
     public void updateBusFlow(String busFlowId, String busFlowName, String busFlowStepId) {
         this.busFlowId = busFlowId;
@@ -379,7 +370,6 @@ public class AppForm {
     }
 
     /**
-     * 20260402-显示应用
      */
     public void show() {
         this.appShowStatus = 1;
@@ -387,7 +377,6 @@ public class AppForm {
     }
 
     /**
-     * 20260402-隐藏应用
      */
     public void hide() {
         this.appShowStatus = 0;

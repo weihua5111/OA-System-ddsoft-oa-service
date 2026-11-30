@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * 通知服务（B-P3-02：渠道/规则/免打扰/合并/分级 + IM 同步适配扩展点）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskNotifyService {
 

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 黑名单类型（契约 01 卷 §1.5 blacklist_type）。
- * 20261115-chenweihua：blacklist.type 取值收敛到此枚举，后端不得另立同义值。
+ * blacklist.type 取值收敛到此枚举，后端不得另立同义值。
  */
 @Getter
 public enum PartnerBlacklistTypeEnum {

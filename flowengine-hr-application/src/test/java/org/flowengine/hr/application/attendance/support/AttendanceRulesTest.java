@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua：B1-T6 考勤纯规则单测（覆盖清单 #1-#8，静态直调不 mock）。
+ * T6 考勤纯规则单测（覆盖清单 #1-#8，静态直调不 mock）。
  * 对拍真源：D:\dev\oa-web\src\views\hr\demo\logic-attendance.ts（judgePunch L37/leaveHours L56/
  * overtimeConvert L83/annualQuotaBySeniority L94/deductBalance L104/settleAnnual L117/aggregateDaily L133）
  * 与 attendance-effects.ts（dayKindOf L74/overtimeRateOf L81/requestHours L91/requestModelError L108/

@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 周工作纪实查询DTO
  *
- * @author 陈伟华
  */
 public class DocSumWeekQueryDTO implements Serializable {
 
@@ -41,7 +40,7 @@ public class DocSumWeekQueryDTO implements Serializable {
     private Integer status;
 
     /**
-     * 20261029-S-7安全审计标注：本字段可由请求体直接传入（@RequestBody 反序列化），
+     * 7安全审计标注：本字段可由请求体直接传入（@RequestBody 反序列化），
      * 而当前 service 层并不消费它——这是一个「将来接上就中招」的信任陷阱：
      * 一旦有代码把 query.getCurrentUserId() 当登录身份用于数据过滤/归属，
      * 即等于身份由客户端自报（水平越权）。本仓硬约束：用户身份一律 LoginHelper.getUserId()。

@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 /**
  * 退回历史VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "退回历史VO")
 public record BackHistoryVO(

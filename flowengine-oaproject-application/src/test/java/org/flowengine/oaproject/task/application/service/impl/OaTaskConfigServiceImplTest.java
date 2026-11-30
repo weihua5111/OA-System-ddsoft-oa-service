@@ -27,8 +27,6 @@ import static org.mockito.Mockito.when;
 /**
  * 自定义字段校验测试（P2-01：必填/类型/选项）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Tag("local")
 class OaTaskConfigServiceImplTest {

@@ -25,7 +25,6 @@ import java.util.List;
  * 因此 {@code getImMsgSettingByUserId} 忽略传入的 userId，直接按启用状态返回全部配置项，
  * 由前端按 {@code configType} 区分使用。
  *
- * @author WorkBuddy
  */
 @Slf4j
 @RestController("feImMsgSettingController")

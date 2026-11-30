@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 定薪档案（表 hr_salary_profile，V20261117_08）。
- * 20261117-chenweihua：每人当前薪资结构+当前生效版本（未删除内每人一条，部分唯一索引 WHERE del_flag='0'）；
+ * 每人当前薪资结构+当前生效版本（未删除内每人一条，部分唯一索引 WHERE del_flag='0'）；
  * FR-PAY-02 字段级权限仅 hr:payroll:salary:view 可见；currentVersionId 按生效日推导，未来版本不生效。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 合同出参（契约 HrContract，types/api/hr/core.ts L151-161，extends HrDocBase）。
- * 20261117-chenweihua B4-T4：照 B2 HrPayrollRunVo / B3 HrRecruitDemandVo 先例——契约 createBy/createTime
+ * B4-T4：照 B2 HrPayrollRunVo / B3 HrRecruitDemandVo 先例——契约 createBy/createTime
  * 落实体公共列（@JsonIgnore），出参经本 VO 显式回填，否则前端单据创建人/时刻为空；
  * status 由实体 approvalStatus 承接（实体已加 @JsonProperty("status")，VO 同口径出 status 键）；
  * createTime/approvedTime 格式化 yyyy-MM-dd HH:mm:ss（契约字符串）；processInstanceId/approvedBy/approvalComment

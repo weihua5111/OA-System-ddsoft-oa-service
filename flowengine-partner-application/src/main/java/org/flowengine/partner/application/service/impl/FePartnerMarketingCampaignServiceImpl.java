@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * 联合营销活动应用服务实现（契约 04 卷 §4.5 / 附录 A.55，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；create 强制 usedAmount/leads/conversion=0
+ * 只注入 Repository 端口；create 强制 usedAmount/leads/conversion=0
  * （契约 §4.5 由后端算，不收前端值）；通用 update 接受这三个统计字段（运维修正口径，§4.9 注明）。
  * settle 核销结算 → settled（无前置守卫，demo 同源）；修改部分更新 + version 乐观锁。
  */

@@ -62,9 +62,7 @@ import java.util.function.Consumer;
  * {@code POST /auth/connection-ticket} 从已登录会话签发（60 秒短时效），
  * 与 IM SSE、通用 {@code /api/sse} 同一套机制，详见 {@link #stream}。
  *
- * <p>【20260806-P1-fix #F2】
- * @author 陈伟华
- * @since 2026-08-06
+ * <p>【 #F2】
  */
 @RestController
 @RequestMapping("/workflow/step/setting")
@@ -189,7 +187,7 @@ public class StepSettingChangeStreamController {
             }
         };
         emitter.onCompletion(onCompleteOrTimeout);
-        // 20261017-chenweihua：原先 onTimeout 与 onCompletion 共用同一个纯清理回调，
+        // 原先 onTimeout 与 onCompletion 共用同一个纯清理回调，
         // 少了 complete()。SSE 超时到期时容器已经把这次异步请求判死，不 complete
         // 就等于把一个到期请求留在原地，Spring 会为每个到期的 emitter 抛
         // AsyncRequestTimeoutException 并刷出整条 ERROR 全栈 —— 与 IM 侧
@@ -237,7 +235,7 @@ public class StepSettingChangeStreamController {
     /**
      * 监听步骤配置变更事件，推送给订阅者。
      *
-     * <p>【20260806-P1-fix #F2】替代原 static broadcast()，用 Spring EventListener 解耦
+     * <p>【 #F2】替代原 static broadcast()，用 Spring EventListener 解耦
      * application 模块与 api 模块依赖。
      *
      * <p>【2026-10-05-chenweihua（审计 §9.3 C3）】改为两步：
@@ -275,7 +273,7 @@ public class StepSettingChangeStreamController {
         } catch (Exception e) {
             log.warn("[SSE/cluster] 版本级缓存失效失败（TTL 兜底）: modelId={}, err={}", modelId, e.getMessage());
         }
-        // 20261111-chenweihua：详情页布局配置本机缓存同步整体清空 —— 他机改了配置，
+        // 详情页布局配置本机缓存同步整体清空 —— 他机改了配置，
         // 本机不能等 TTL 过期才生效（key 的 modelId 形态与消息里的可能是两种，故不做精确删）。
         try {
             stepSettingCacheService.clearLayouts();

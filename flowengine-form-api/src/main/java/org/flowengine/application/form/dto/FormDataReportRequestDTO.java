@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * 20260402-表单数据报表请求 DTO
+ * DTO
  */
 @Builder
 @Data

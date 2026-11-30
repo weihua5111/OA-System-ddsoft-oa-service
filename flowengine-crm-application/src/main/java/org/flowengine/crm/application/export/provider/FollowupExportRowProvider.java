@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * 跟进记录模块的全量导出取数。
  *
- * <p>20261026-chenweihua：走 FollowupApplicationService.page 而不是直接查仓储 ——
+ * <p>：走 FollowupApplicationService.page 而不是直接查仓储 ——
  * 应用服务的 page 里已经做了数据权限收敛与分页上限，
  * 导出必须与用户在列表页看到的数据一致，直接查仓储会绕过归属收敛把别人的数据导出去。
  */

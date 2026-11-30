@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门户资讯（契约 06 卷 §6.8，表 fe_tender_news，附录 PortalNewsItem）。
- * 20261117-chenweihua：tag NewsTag（policy/platform/industry）；publishAt 日期粒度 yyyy-MM-dd，按倒序。
+ * tag NewsTag（policy/platform/industry）；publishAt 日期粒度 yyyy-MM-dd，按倒序。
  */
 @Data
 @Accessors(chain = true)

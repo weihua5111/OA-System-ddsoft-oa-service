@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * WebSocket统计视图对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "WebSocket统计视图对象")

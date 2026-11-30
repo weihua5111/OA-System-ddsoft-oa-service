@@ -1,4 +1,4 @@
--- 20261127-chenweihua：问答列表补索引（P1 性能收口）
+-- 问答列表补索引（P1 性能收口）
 -- 1) 广场默认/latest/bounty/unanswered 排序为 is_top DESC, create_time DESC，
 --    现有 idx_qa_question_status_time(status, create_time) 只在带状态筛选时可用，
 --    默认首页仍走排序 + 过滤，补 (is_top, create_time) 部分索引。

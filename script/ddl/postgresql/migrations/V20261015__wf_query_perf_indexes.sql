@@ -1,4 +1,4 @@
--- 20261015-chenweihua 流程模块审计整改：补两条缺失的查询索引
+-- 流程模块审计整改：补两条缺失的查询索引
 --
 -- 背景（审计报告 §4.1 / §4.2）：
 --   1. fe_wf_step_sign_user 是流程引擎里增长最快的表（每个节点每个办理人一行，软删除不清理），
@@ -27,7 +27,7 @@ CREATE INDEX IF NOT EXISTS idx_sign_task_id
 CREATE INDEX IF NOT EXISTS idx_inst_info_status
     ON fe_wf_inst_info(status, create_time);
 
--- 20261015-chenweihua 自审补充：导出查询（InstInfoMapper#selectForExport）在带
+-- 自审补充：导出查询（InstInfoMapper#selectForExport）在带
 -- 发起人范围时的形状是 starter IN (...) ORDER BY create_time DESC LIMIT ? OFFSET ?。
 -- 现有 idx_inst_starter 只有 starter 单列，idx_inst_info_status 的前导列是 status
 -- 而导出查询不带 status 条件，两条都用不上排序 —— 只能对命中行全量排序，

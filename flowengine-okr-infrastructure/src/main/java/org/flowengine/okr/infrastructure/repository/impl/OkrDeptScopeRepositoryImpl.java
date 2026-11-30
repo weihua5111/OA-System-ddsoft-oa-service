@@ -18,7 +18,7 @@ import java.util.Objects;
 /**
  * 部门数据权限只读端口实现。
  *
- * <p>20261010-chenweihua：与 reservation 的 DeptScopeRepositoryImpl 同一套算法，
+ * <p>：与 reservation 的 DeptScopeRepositoryImpl 同一套算法，
  * 但<b>这里不是复制粘贴也该保留</b>——两个域的表、缓存策略、收敛时点都可能不同，
  * 抽公共实现会把两个无关业务域的命运绑在一起。
  *
@@ -64,7 +64,7 @@ public class OkrDeptScopeRepositoryImpl implements OkrDeptScopeRepository {
     /**
      * {@inheritDoc}
      *
-     * <p>20261106-chenweihua：入参规模天然有界——调用方给的是「OKR 数据里出现过的部门」去重结果，
+     * <p>：入参规模天然有界——调用方给的是「OKR 数据里出现过的部门」去重结果，
      * 数量级与部门表同阶而非与业务行数同阶，故不额外分页。
      */
     @Override

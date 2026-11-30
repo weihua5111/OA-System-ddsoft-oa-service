@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 评分接口（方案 §4 M6）。
- * 20261010-chenweihua：两阶段评分的 HTTP 契约——
+ * 两阶段评分的 HTTP 契约——
  * /suggest 只算不存（预览），/save 落库，/finalize 人工定稿，/lock 终态。
  */
 @Slf4j
@@ -54,7 +54,7 @@ public class ScoreController {
 
     /**
      * 周期评分表（含权重汇总）。
-     * 20261010-chenweihua：与 /list 的区别是 /list 给原始行、本端点给「算好的口径」——
+     * 与 /list 的区别是 /list 给原始行、本端点给「算好的口径」——
      * 权重归一、未定稿取建议分、未出分剔除。前端评分表页直接用这个，
      * 不必自己再实现一遍汇总逻辑（两处实现必然口径漂移）。
      */
@@ -66,7 +66,7 @@ public class ScoreController {
 
     /**
      * 按目标汇总的周期分数（目标级加权平均）。
-     * 20261010-chenweihua：返回 Map 的 key 是目标 id。
+     * 返回 Map 的 key 是目标 id。
      */
     @SaCheckPermission("okr:score:list")
     @GetMapping("/objectiveSummary")
@@ -83,7 +83,7 @@ public class ScoreController {
 
     /**
      * 引擎算分预览（不落库）。
-     * 20261010-chenweihua：单独成端点是为了让前端能「先看再存」——
+     * 单独成端点是为了让前端能「先看再存」——
      * 评分页需要在用户调整口径前展示引擎会算出什么。
      */
     @SaCheckPermission("okr:score:list")

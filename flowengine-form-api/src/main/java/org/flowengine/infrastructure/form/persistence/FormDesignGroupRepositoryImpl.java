@@ -14,7 +14,6 @@ import java.util.Optional;
  * 表单设计分组仓储实现 - FormDesignGroup操作
  * 按领域对象拆分，单一职责
  *
- * @author 陈伟华 Refactor
  */
 @Repository
 @RequiredArgsConstructor

@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 定时提交响应DTO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "定时提交响应")
 public record TimingSubmitResponse(

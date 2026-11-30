@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 报表导出响应DTO
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "报表导出响应DTO")

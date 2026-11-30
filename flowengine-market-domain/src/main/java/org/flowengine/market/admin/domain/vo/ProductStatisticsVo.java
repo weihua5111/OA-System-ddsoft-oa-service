@@ -10,8 +10,6 @@ import java.util.List;
  * 产品统计 VO
  * 对应前端 ProductStatistics 类型
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class ProductStatisticsVo implements Serializable {

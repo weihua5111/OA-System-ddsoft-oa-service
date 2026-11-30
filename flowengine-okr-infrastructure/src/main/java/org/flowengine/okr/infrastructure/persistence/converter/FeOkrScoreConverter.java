@@ -4,7 +4,6 @@ import org.flowengine.okr.infrastructure.persistence.FeOkrScorePO;
 import org.flowengine.okr.domain.entity.FeOkrScore;
 
 /**
- * 20261010-chenweihua
  * FeOkrScore 领域实体 ↔ 持久化对象转换器（规范 §5.3：映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  * 手写转换：本模块注解处理器只挂 lombok，不引 MapStruct 处理器链。
  */

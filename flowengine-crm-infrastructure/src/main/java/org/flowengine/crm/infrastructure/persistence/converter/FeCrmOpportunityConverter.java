@@ -4,7 +4,6 @@ import org.flowengine.crm.domain.entity.FeCrmOpportunity;
 import org.flowengine.crm.infrastructure.persistence.FeCrmOpportunityPO;
 
 /**
- * 20261026-chenweihua
  * FeCrmOpportunity 领域实体 ↔ 持久化对象转换器。
  *
  * <p>规范 R1/R2：映射落在 infrastructure 侧，领域实体保持纯 POJO。

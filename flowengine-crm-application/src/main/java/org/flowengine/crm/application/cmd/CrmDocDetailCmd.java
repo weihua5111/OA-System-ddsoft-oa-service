@@ -6,7 +6,7 @@ import org.flowengine.crm.domain.enums.CrmDocDomainEnum;
 /**
  * CRM 单据详情组装入参（BP-04）。
  *
- * <p>20261104-chenweihua：六个域的单据类型各不相同（订单 / 回款 / 退款 / 报销 / 工单 / 任务），
+ * <p>：六个域的单据类型各不相同（订单 / 回款 / 退款 / 报销 / 工单 / 任务），
  * 但「详情要给什么」是同一套：单据主体 + 当前状态 + 可执行动作 + 审批轨迹。
  * 本 Cmd 就是那套共同部分的入参 —— 各域服务把自己查到的单据塞进来，
  * 由 {@code CrmDocDetailApplicationService} 统一补齐其余部分。

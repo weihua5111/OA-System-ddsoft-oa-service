@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 口径版本历史持久化对象（ind_caliber_version）。内部行 bigint 雪花主键。
  */
 @Data

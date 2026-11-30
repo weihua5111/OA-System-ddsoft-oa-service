@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 变更申请状态（契约 05 卷 §5.9 专项族 change，字典 change_status）。
- * 20261116-chenweihua：真源 demo/change.ts ChangeStatus / changeStatusLabel。
+ * 真源 demo/change.ts ChangeStatus / changeStatusLabel。
  * pending 待审批 →（review）approved 已批准·待实施 / rejected 已驳回；approved →（implement）implemented 已实施。
  */
 @Getter

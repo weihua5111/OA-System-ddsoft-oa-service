@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 值班管理REST API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

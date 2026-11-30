@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * 20260405-指标配置请求 DTO
+ * DTO
  */
 @Builder
 @Data

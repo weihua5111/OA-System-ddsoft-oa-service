@@ -10,7 +10,6 @@ import lombok.EqualsAndHashCode;
 /**
  * 通知公告表 sys_notice
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

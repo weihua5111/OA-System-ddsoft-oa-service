@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * 编号配置持久化对象 - 对应 fe_wf_serial_number 表
  * 支持高性能分布式存储
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_serial_number")

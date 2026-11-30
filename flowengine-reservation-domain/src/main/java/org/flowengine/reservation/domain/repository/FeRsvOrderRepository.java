@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 预约单仓储（订单聚合的唯一出口）。
- * 20261007-chenweihua：order / order_slot / order_resource 三张表同属一个聚合，
+ * order / order_slot / order_resource 三张表同属一个聚合，
  * 所以收在同一个仓储里——改约要「先删旧时段再插新时段」，拆成三个仓储就得在应用层
  * 手工保证这三步的原子性，而应用层本不该知道订单内部有几张子表。
  *
@@ -31,7 +31,7 @@ public interface FeRsvOrderRepository {
 
     /**
      * 按主键批量查订单（只查未删除）。
-     * 20261007-chenweihua：列表型场景（抢单池、批量看板）禁止逐条 {@code selectById}——
+     * 列表型场景（抢单池、批量看板）禁止逐条 {@code selectById}——
      * 那会退化成 N+1，50 条池子就是 51 次往返。调用方拿到后用 {@code Map} 按 ID 索引。
      *
      * @param ids 订单主键集合，为空返回空列表
@@ -176,7 +176,7 @@ public interface FeRsvOrderRepository {
      * 统计某时间点之后创建的订单量（单号生成种子：多实例/重启后让序列从空白段续起，
      * 降低 order_no 撞唯一索引的概率）。
      *
-     * <p>20261007-chenweihua：统计含软删在内的全部订单行——软删单的单号仍占用唯一索引，
+     * <p>：统计含软删在内的全部订单行——软删单的单号仍占用唯一索引，
      * 排除它们会让新号段与已消费号段重叠。
      *
      * @param since 起始时间（含），通常传当日零点
@@ -187,7 +187,7 @@ public interface FeRsvOrderRepository {
     /**
      * 取某时间点之后创建的订单中最大序号（单号生成种子，20261009 修复后语义）。
      *
-     * <p>20261009-audit：OrderNoGenerator 修复为 {@code seq = max(seed, 水位) + 1} 后，
+     * <p>：OrderNoGenerator 修复为 {@code seq = max(seed, 水位) + 1} 后，
      * 种子必须是「当日已消费的最大序号」而不是「当日条数」——条数在序号有空洞时
      * （如删除/软删/失败重试留下的空档）会低于最大序号，导致新号撞已存在的真实单号。
      * 含软删行：软删单的单号仍占用唯一索引，排除会使新号段与已消费号段重叠。
@@ -217,7 +217,7 @@ public interface FeRsvOrderRepository {
 
     /**
      * 按部门聚合统计（部门台账与导出用）。
-     * 20261007-chenweihua：P3-21。刻意不走 {@code listTimeoutCandidates} 那种「查明细再在内存里
+     * 21。刻意不走 {@code listTimeoutCandidates} 那种「查明细再在内存里
      * group by」的路子——部门台账的时间区间由用户任选，一个季度就可能上万单，
      * 全量拉进内存再分组会在业务高峰期把服务拖垮，而聚合本身是数据库最擅长的事。
      *

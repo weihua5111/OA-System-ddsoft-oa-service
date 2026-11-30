@@ -45,7 +45,6 @@ import java.util.*;
 /**
  * 部门管理 服务实现
  *
- * @author 陈伟华
  */
 @RequiredArgsConstructor
 @Service
@@ -392,7 +391,7 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
         return result;
     }
 
-    /** 20261019-安全整改（L-7 同类问题的遗漏项）：机构编码属业务标识，随机源须为密码学安全。 */
+    /**  同类问题的遗漏项）：机构编码属业务标识，随机源须为密码学安全。 */
     private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     /**
@@ -400,7 +399,7 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
      */
     private String generateUniqueDeptCode() {
         for (int i = 0; i < 10; i++) {
-            // 20261019-安全整改：原用 Hutool RandomUtil.randomInt/randomNumbers，
+            // 原用 Hutool RandomUtil.randomInt/randomNumbers，
             // 而 RandomUtil.getRandom() 内部是 ThreadLocalRandom（非密码学）。
             // 取值范围与判定逻辑全部不变：6-8 位、首位非 0、冲突重试 10 次。
             int length = 6 + ID_RANDOM.nextInt(3); // 6-8 位

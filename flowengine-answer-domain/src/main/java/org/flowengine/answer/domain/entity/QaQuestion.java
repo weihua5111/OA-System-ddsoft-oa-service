@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * 问答问题聚合根。
- * 20261126-chenweihua：纯 POJO（禁 MyBatis 注解），字段与 qa_question 迁移列一一对应；
+ * 纯 POJO（禁 MyBatis 注解），字段与 qa_question 迁移列一一对应；
  * attachments 为 String 存 JSON 数组（Task 1 迁移列 text），领域层不解析。
  *
  * <p>领域规则（设计书 §4.2）：采纳仅提问者、closed 禁回答、

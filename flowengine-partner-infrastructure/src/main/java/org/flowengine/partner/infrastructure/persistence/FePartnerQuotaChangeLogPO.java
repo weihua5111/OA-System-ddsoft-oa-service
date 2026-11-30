@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_quota_change_log 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：只追加留痕，无 remark/归属列；occur_at 为 varchar(10)。
+ * 只追加留痕，无 remark/归属列；occur_at 为 varchar(10)。
  */
 @Data
 @Accessors(chain = true)

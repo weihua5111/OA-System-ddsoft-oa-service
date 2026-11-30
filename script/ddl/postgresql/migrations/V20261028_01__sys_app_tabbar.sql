@@ -1,5 +1,5 @@
 -- ============================================================
--- 20261028-chenweihua：App 端底部导航配置表 sys_app_tabbar 建表 + 种子数据
+-- App 端底部导航配置表 sys_app_tabbar 建表 + 种子数据
 --
 -- 放置位置（必须在本目录，不是 db/migration/）：
 --   application.yml 里 spring.flyway.locations = filesystem:script/ddl/postgresql/migrations，

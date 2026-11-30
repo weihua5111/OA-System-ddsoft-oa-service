@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20261003-chenweihua：列数据引用（某列的可选值从哪来）
+ * 列数据引用（某列的可选值从哪来）
  * <p>
  * 安全约束：ref_config 只允许结构化字段映射（source/labelField/valueField/filterField），
  * 一旦放开自由 SQL 片段，等于把任意查询能力交给前端配置，因此这里的表名与列名

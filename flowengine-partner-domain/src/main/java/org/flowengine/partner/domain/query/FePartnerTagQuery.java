@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 伙伴标签列表查询条件（契约 01 卷资源 tag）。
- * 20261115-chenweihua：company 档豁免 owner 收敛，无 scope/ownerId/deptId 入参。
+ * company 档豁免 owner 收敛，无 scope/ownerId/deptId 入参。
  */
 @Data
 @Accessors(chain = true)

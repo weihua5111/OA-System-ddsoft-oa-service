@@ -30,7 +30,6 @@ import java.util.List;
  * status 枚举校验（apply/approved/refunded），缺省 apply。
  * 工作流流转（retWf）由前端 PUT 改 status，后端不做状态机守卫（demo 无守卫）。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @Service("partnerReturnOrderService")

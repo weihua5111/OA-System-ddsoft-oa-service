@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 合同详情响应 VO（包含倒计时信息）
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "合同详情响应")

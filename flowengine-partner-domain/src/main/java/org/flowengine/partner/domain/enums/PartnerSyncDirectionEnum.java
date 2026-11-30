@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 集成同步方向（契约 05 卷 §5.9 专项族 integration，字典 sync_direction）。
- * 20261116-chenweihua：真源 demo/integration.ts SyncDirection / syncDirectionLabel。
+ * 真源 demo/integration.ts SyncDirection / syncDirectionLabel。
  */
 @Getter
 public enum PartnerSyncDirectionEnum {

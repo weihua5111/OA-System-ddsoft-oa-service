@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 订单统计VO
  *
- * @author 陈伟华
  */
 public class OrderStatisticsVO implements Serializable {
 

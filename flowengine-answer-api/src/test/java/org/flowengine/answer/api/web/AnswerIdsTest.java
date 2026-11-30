@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 雪花 ID 解析工具测试（Task 10）。
- * 20261126-chenweihua：钉死本域语义——空白→null（可选查询参数透传，必填由应用层判空守卫）；
+ * 钉死本域语义——空白→null（可选查询参数透传，必填由应用层判空守卫）；
  * 格式非法/非正数→ServiceException（与 answer 应用层 parseId「格式不正确」口径一致）；
  * parseList 空项跳过、非法项抛、返回绝不为 null。
  */

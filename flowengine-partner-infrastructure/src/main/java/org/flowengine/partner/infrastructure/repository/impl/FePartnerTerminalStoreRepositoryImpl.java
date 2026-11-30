@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 终端门店仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：契约无门店 create/delete 端点，端口只暴露读与整行更新；
+ * 契约无门店 create/delete 端点，端口只暴露读与整行更新；
  * 父伙伴 owner 档子资源，列表收敛 partner_id IN (可访问伙伴集合)。
  */
 @RequiredArgsConstructor

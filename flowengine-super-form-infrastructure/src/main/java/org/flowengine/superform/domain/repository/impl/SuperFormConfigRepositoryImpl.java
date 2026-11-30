@@ -21,7 +21,7 @@ import java.util.List;
  * 构建条件查询和更新，所有 SQL 均参数化绑定，防 SQL 注入。
  * 删除操作统一使用显式逻辑删除（UPDATE SET del_flag='1'），不依赖 @TableLogic 自动拦截。
  *
- * 20261107-chenweihua：新增超级表单配置模块仓储实现，沿用 avue_config 的写法。
+ * 新增超级表单配置模块仓储实现，沿用 avue_config 的写法。
  */
 @Slf4j
 @RequiredArgsConstructor

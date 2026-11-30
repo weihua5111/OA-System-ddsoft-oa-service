@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 门户资质驳回重提入参（契约 05 卷 §5.6 POST /partner/portal/qual/{id}/resubmit）。
- * 20261116-chenweihua：真源 demo/portal.ts resubmitQual input；name 沿用原资质（不可改），仅改证照编号/有效期/附件。
+ * 真源 demo/portal.ts resubmitQual input；name 沿用原资质（不可改），仅改证照编号/有效期/附件。
  */
 @Data
 @Accessors(chain = true)

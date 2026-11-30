@@ -7,8 +7,6 @@ import java.math.BigDecimal;
  *
  * @param amount 实际金额
  * @param est    预估金额
- * @author 陈伟华
- * @since JDK 25
  */
 public record CostAmountVO(
         BigDecimal amount,

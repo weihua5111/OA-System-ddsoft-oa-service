@@ -10,8 +10,6 @@ import java.io.Serializable;
 /**
  * 保存首页面板请求DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "保存首页面板请求DTO")

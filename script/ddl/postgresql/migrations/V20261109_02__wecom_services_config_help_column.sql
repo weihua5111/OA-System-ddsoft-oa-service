@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261109-chenweihua 企业微信服务页配置：帮助中心栏目
+-- 企业微信服务页配置：帮助中心栏目
 --
 -- 依赖：V20261109_01__wecom_services_config.sql
 -- 被依赖：org.flowengine.system.domain.WecomServicesConfig

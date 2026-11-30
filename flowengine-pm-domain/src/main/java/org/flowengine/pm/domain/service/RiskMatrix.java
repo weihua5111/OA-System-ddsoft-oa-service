@@ -3,7 +3,7 @@ package org.flowengine.pm.domain.service;
 import org.flowengine.common.core.exception.ServiceException;
 
 /**
- * 风险矩阵（20261127-chenweihua）：评分=概率×影响；阈值默认 ≥15 红 / 8–14 黄 / ≤7 绿，可配。
+ * 风险矩阵（：评分=概率×影响；阈值默认 ≥15 红 / 8–14 黄 / ≤7 绿，可配。
  */
 public class RiskMatrix {
 

@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 体外报备仓储端口（契约 04 卷通用资源 offPortalDeal / 附录 A.56，owner 档）。
- * 20261116-chenweihua：受理守卫需机会号归因聚合与同伙伴同客户生效报备查重（公司全量，不收敛）。
+ * 受理守卫需机会号归因聚合与同伙伴同客户生效报备查重（公司全量，不收敛）。
  */
 public interface FePartnerOffPortalDealRepository {
 

@@ -1,5 +1,5 @@
 -- =====================================================================
--- 20261005-陈伟华：补建 filemanager 模块 MySQL→PostgreSQL 迁移缺失表
+-- 补建 filemanager 模块 MySQL→PostgreSQL 迁移缺失表
 -- 背景：grep Mapper 引用表名与 PG 实际表做差集，发现 4 张活跃功能表缺失：
 --   fe_data_selector_logs / fe_data_selector_user（数据选择器日志，FeDataSelectorLogController 使用）
 --   fe_excel_cell_position / fe_excel_subtable（Excel 兼容，FeExcelCompatController/FileExcelController 使用）

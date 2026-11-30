@@ -19,8 +19,6 @@ import java.util.Map;
  * <p>
  * 实现 SysNoticeRepository 接口，委托 FlowEngineSysNoticeMapper 操作数据库。
  *
- * @author 陈伟华
- * @date 2026-04-13
  */
 @Repository
 @RequiredArgsConstructor
@@ -66,7 +64,7 @@ public class SysNoticeRepositoryImpl implements SysNoticeRepository {
     @Override
     public Map<String, Object> findPcTotalNoticeList(String userId, String optionType, String readFlag,
             String moduleCode, String functionCode, String content, Integer pageNo, Integer pageSize) {
-        // 20261121-chenweihua：改用 MyBatis-Plus 物理分页（PaginationInnerInterceptor 已注册），
+        // 改用 MyBatis-Plus 物理分页（PaginationInnerInterceptor 已注册），
         // Page 作为 mapper 首参触发 COUNT + LIMIT，总数回填 page.getTotal()，避免整表拉回内存；
         // 返回 {data, totalCount} 供前端分页组件与各 tab 未读角标使用。
         Page<Map<String, Object>> page = new Page<>(
@@ -100,7 +98,7 @@ public class SysNoticeRepositoryImpl implements SysNoticeRepository {
 
     @Override
     public int markFlowNoticesReadBySender(String toUserId, String fromUserId) {
-        // 20261121-chenweihua：IM 助手会话已读 → 镜像读掉对应的 OA 流程通知（待办 201 / 抄送 204）。
+        // IM 助手会话已读 → 镜像读掉对应的 OA 流程通知（待办 201 / 抄送 204）。
         // 单条 UPDATE 直达数据库（不逐行 selectById/updateById），只命中该发送人发给该接收人的未读未删行；
         // read_date 一并写入，与 markAllAsRead（XML 的 NOW()）口径一致。
         int rows = noticeMapper.update(null, new LambdaUpdateWrapper<FlowEngineSysNotice>()

@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：伙伴联系人应用服务契约口径测试（契约 01 卷资源 contact，owner 档子资源）。
+ * 伙伴联系人应用服务契约口径测试（契约 01 卷资源 contact，owner 档子资源）。
  * 钉住：归属借父伙伴推导（列表收敛 + 单条 403）、isPrimary 服务端收敛、partnerId 不可变更、
  * version 纪律、固定文案逐字。仓储用内存 fake，登录态用 mockStatic(LoginHelper)。
  */

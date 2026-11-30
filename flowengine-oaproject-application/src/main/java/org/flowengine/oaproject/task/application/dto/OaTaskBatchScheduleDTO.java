@@ -11,8 +11,6 @@ import java.util.List;
  *
  * @param taskIds   待平移任务ID列表
  * @param shiftDays 平移天数（正=顺延，负=提前）
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskBatchScheduleDTO(
         @NotEmpty(message = "待排程任务不能为空") List<Long> taskIds,

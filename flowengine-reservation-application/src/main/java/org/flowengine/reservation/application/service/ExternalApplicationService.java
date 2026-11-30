@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 
 /**
  * 外部人员应用服务（P3-4）。
- * 20261007-chenweihua：非员工用「手机号 + 短信验证码」免登进入预约门户，
+ * 非员工用「手机号 + 短信验证码」免登进入预约门户，
  * 这条链路与内部员工的登录态完全隔离。
  *
  * <p><b>为什么外部人员绝不进 sys_user</b>：一旦进组织架构，他会出现在通讯录、可被派单、
@@ -65,7 +65,7 @@ public class ExternalApplicationService {
     private static final Pattern MOBILE_PATTERN = Pattern.compile("^1\\d{10}$");
 
     /**
-     * 20261018-chenweihua-安全整改（L-7）：验证码属一次性凭据，必须用密码学安全的随机源。
+     * 安全整改（L-7）：验证码属一次性凭据，必须用密码学安全的随机源。
      *
      * <p>{@code Math.random()} 是线性同余发生器：拿到若干次输出即可推算后续值，
      * 而发码接口 {@code /reservation/external/send-code} 是 {@code @SaIgnore} 匿名可达的，
@@ -85,7 +85,7 @@ public class ExternalApplicationService {
      */
     public void sendCode(String mobile) {
         String normalized = requireMobile(mobile);
-        // 20261007-chenweihua 审计修复：匿名发码接口原先无频控，可被脚本刷爆
+        // 审计修复：匿名发码接口原先无频控，可被脚本刷爆
         //（本期无短信通道只是日志刷屏，接通通道后就是真金白银的短信费）。
         String recent = SaManager.getSaTokenDao().get(CODE_SEND_LIMIT_PREFIX + normalized);
         if (recent != null) {
@@ -95,7 +95,7 @@ public class ExternalApplicationService {
             CODE_SEND_INTERVAL_SECONDS);
         String code = String.valueOf(CODE_RANDOM.nextInt(900_000) + 100_000);
         SaManager.getSaTokenDao().set(CODE_KEY_PREFIX + normalized, code, CODE_TTL_SECONDS);
-        // 20261018-chenweihua-安全整改：验证码属一次性凭据，此前明文入日志，
+        // 验证码属一次性凭据，此前明文入日志，
         // 任何有日志读权限的人可直接拿去调 /reservation/external/login 冒用身份。
         // 联调期确需取值时走 debug + 手机号脱敏，生产默认 info 不会落盘明文。
         log.debug("外部人员验证码已生成 mobile={} codeLen={}（未接短信通道，接通后本行应删除）",
@@ -121,7 +121,7 @@ public class ExternalApplicationService {
         }
         if (!cached.equals(code.trim())) {
             // 校验失败不立即删除验证码：删掉会让输错一次的用户必须重新发短信，
-            // 而短信有成本且可能被运营商限流。20261007-chenweihua 审计修复：
+            // 而短信有成本且可能被运营商限流。 审计修复：
             // 但「不删除」叠加无尝试上限时，6 位码在 TTL 内可被纯暴力枚举
             //（10^5~10^6 空间，匿名接口可脚本化），故加失败计数，超限即作废。
             String attemptRaw = SaManager.getSaTokenDao().get(CODE_ATTEMPT_PREFIX + normalized);
@@ -177,7 +177,7 @@ public class ExternalApplicationService {
     /**
      * 外部人员查自己的单。
      *
-     * <p><b>20261007-chenweihua 修正（安全）</b>：令牌由「可选」改为「必填」。
+     * <p><b> 修正（安全）</b>：令牌由「可选」改为「必填」。
      * 原实现只在调用方主动带 token 时才校验，而前端调本接口时并不带 token，
      * 等于把「输入任意手机号即可拉到该号码名下全部预约」暴露成公开接口——
      * 手机号是有限枚举空间（11 位数字），可被批量探测，属于典型的越权遍历（IDOR/BOLA）。
@@ -246,7 +246,7 @@ public class ExternalApplicationService {
 
     /**
      * 只返回外部人员该看的信息。
-     * 20261007-chenweihua：免登接口没有登录态可依据做字段级裁剪，
+     * 免登接口没有登录态可依据做字段级裁剪，
      * 只能靠「返回结构本身就不含内部信息」来保证不越权——因此这里刻意不返回
      * 部门、派单人、内部备注、轨迹与操作人。
      */

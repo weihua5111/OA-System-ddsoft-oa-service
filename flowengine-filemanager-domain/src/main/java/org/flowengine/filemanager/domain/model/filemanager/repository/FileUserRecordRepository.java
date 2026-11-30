@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * 用户文件记录仓储接口
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：用户文件记录的持久化操作（最近访问、常用文件、收藏）
@@ -23,11 +23,11 @@ public interface FileUserRecordRepository {
     
     /**
      * 批量保存用户文件记录
-     * 
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：批量操作性能优化
-     * 
+     *
      * @param records 用户文件记录列表
      * @return 保存的记录数
      */
@@ -75,11 +75,11 @@ public interface FileUserRecordRepository {
     
     /**
      * 批量删除用户指定类型的记录
-     * 
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：批量操作性能优化
-     * 
+     *
      * @param userId 用户ID
      * @param fileIds 文件ID列表
      * @param type 记录类型
@@ -125,7 +125,7 @@ public interface FileUserRecordRepository {
     List<Long> findCommonUseFileIdsByUserId(String userId);
 
     /**
-     * 20261026-chenweihua：本人对某文件的累计操作次数 +1。
+     * 本人对某文件的累计操作次数 +1。
      *
      * 「最近使用」不再按「访问过一次」收录，而是累计访问/编辑/分享/下载满
      * {@link FileUserRecord#RECENT_MIN_ACCESS} 次才上榜，否则列表会退化成操作流水。
@@ -139,7 +139,7 @@ public interface FileUserRecordRepository {
     int incrementAccessCount(String userId, Long fileId, int type);
 
     /**
-     * 20261026-chenweihua：统计达到收录阈值的最近使用数量。
+     * 统计达到收录阈值的最近使用数量。
      * 与列表查询口径一致（排除已删除文件），仅供侧栏计数使用。
      *
      * @param userId         用户ID

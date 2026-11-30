@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 排行榜信息PO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("market_ranking")

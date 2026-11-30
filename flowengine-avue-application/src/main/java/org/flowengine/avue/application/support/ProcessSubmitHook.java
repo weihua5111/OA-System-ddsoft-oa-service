@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：行为 C「发起流程」提交钩子
+ * 行为 C「发起流程」提交钩子
  * <p>
  * 业务行写库后，调现成端点 POST /workflow/process/instance/start 发起 BPMN 流程，
  * businessKey 用 inst_id（计划 D4 定板口径）；发起成功即交棒——后续审批
@@ -131,7 +131,7 @@ public class ProcessSubmitHook implements AvueSubmitHook {
         }
     }
 
-    /** 20261003-chenweihua P3-1：上游 R.code 为 int(200)，防御式兼容 Integer/Long/字符串形态 */
+    /**  P3-1：上游 R.code 为 int(200)，防御式兼容 Integer/Long/字符串形态 */
     private static boolean isSuccessCode(Object code) {
         if (code instanceof Number n) {
             return n.intValue() == 200;

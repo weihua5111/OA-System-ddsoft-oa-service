@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 /**
  * 自动祝福功能设置应用服务（BP-07）。
  *
- * <p>20261102-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>一档一条</b>：生日一条、节假日一条（库上有 config_kind 的部分唯一索引）。
@@ -38,7 +38,7 @@ import java.util.regex.Pattern;
  */
 @Slf4j
 /**
- * 20261102-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmBlessingConfigApplicationService")
@@ -73,7 +73,7 @@ public class BlessingConfigApplicationService {
     /**
      * 取某一档的配置。
      *
-     * <p>20261102-chenweihua：还没保存过时返回一份默认配置而不是报错 ——
+     * <p>：还没保存过时返回一份默认配置而不是报错 ——
      * 页面的表单要有初值才能打开，「没保存过」是正常状态，不是异常。
      */
     public CrmBlessingConfigVO get(String configKind) {
@@ -164,7 +164,7 @@ public class BlessingConfigApplicationService {
     /**
      * 必填与取值校验。
      *
-     * <p>20261102-chenweihua：开关打开时对应的内容必须齐 ——
+     * <p>：开关打开时对应的内容必须齐 ——
      * 勾了「发送邮件祝福」却没填发件人，等于开着开关发不出去。
      */
     private void validate(BlessingConfigCmd cmd) {
@@ -210,7 +210,7 @@ public class BlessingConfigApplicationService {
     /**
      * 客户属性筛选条件 → 库里的 JSON 文本。
      *
-     * <p>20261102-chenweihua：只保留六个已知键，空值不写 ——
+     * <p>：只保留六个已知键，空值不写 ——
      * 库里存着 {@code {"customerStatus":null}} 这种，页面上读出来还得再判一次 null。
      */
     private String toFiltersJson(Object customerFilters) {
@@ -235,7 +235,7 @@ public class BlessingConfigApplicationService {
     /**
      * 前端提交的客户属性筛选条件 → 六字段对象。
      *
-     * <p>20261102-chenweihua：前端可能提交对象，也可能提交 JSON 文本，两种都接。
+     * <p>：前端可能提交对象，也可能提交 JSON 文本，两种都接。
      * 解析失败不报错 —— 筛选条件解析不出来就当成「不限」，
      * 但要把原因记进日志，否则页面上「筛选没生效」就成了一句没头没尾的话。
      */

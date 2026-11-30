@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 表单与通知配置接口。
- * 20261007-chenweihua：路径挂 /reservation/form/** 与 /reservation/notify/**，
+ * 路径挂 /reservation/form/** 与 /reservation/notify/**，
  * 权限码 reservation:config:form:* / reservation:config:notify:*。
  */
 @Slf4j

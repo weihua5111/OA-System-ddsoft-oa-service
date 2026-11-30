@@ -37,7 +37,7 @@ import java.util.Map;
  * 关键结果应用服务（方案 §4 M3，9 项：4 种指标类型、Committed/Aspirational、
  * 先进+滞后指标、方向、进度推算）。
  *
- * <p>20261010-chenweihua：<b>本类是「任务完成 ≠ KR 达成」红线的守卫点</b>。
+ * <p>：<b>本类是「任务完成 ≠ KR 达成」红线的守卫点</b>。
  * progress 只由 {@link #calcAndFillProgress} 按三值推算，且该方法<b>只允许 CheckIn 调用</b>。
  * 任务/项目进度一律经 OkrTaskGateway/OkrProjectGateway 只读展示，绝不写入本服务。
  */
@@ -68,7 +68,7 @@ public class KeyResultApplicationService {
     /**
      * 创建 KR。
      *
-     * <p>20261010-chenweihua：基线（startValue）必填是方案 §4 M4 的硬要求——
+     * <p>：基线（startValue）必填是方案 §4 M4 的硬要求——
      * 不填基线则 (current-0)/(target-0) 会给出一个看似合理的百分比，
      * 任何进步都被算成达成，评分彻底失去区分度。
      */
@@ -90,7 +90,7 @@ public class KeyResultApplicationService {
         if (objective == null) {
             throw new ServiceException("目标不存在或已删除");
         }
-        // 20261107-chenweihua：只有目标负责人或目标参与人可以新建 KR。
+        // 只有目标负责人或目标参与人可以新建 KR。
         // 前端按同一口径隐藏入口，但前端隐藏不是权限——直接调接口也必须被这道闸门拦住。
         assertCanCreateKr(objective);
         // 归档只读：KR 挂在目标上，目标挂在周期上，写之前必须一路问到周期状态
@@ -119,7 +119,7 @@ public class KeyResultApplicationService {
     }
 
     /**
-     * KR 带计划原子创建（20261110-chenweihua）。
+     * KR 带计划原子创建（。
      *
      * <p>产品规则：「新建 KR 时必需一起建计划，每条计划至少一条支撑任务，至少一项计划与一项任务」。
      * 之所以在同一事务里做完 建 KR → 建计划 → 建任务 → 写关联，而不是让前端串行发四个请求：
@@ -148,7 +148,7 @@ public class KeyResultApplicationService {
 
     /**
      * 更新 KR。
-     * 20261010-chenweihua：currentValue 与 progress 不允许经本方法改——
+     * currentValue 与 progress 不允许经本方法改——
      * 它们只能由打卡链路（CheckInApplicationService）写入，
      * 否则「进度 = 打卡产出」这条链路会被绕过。
      */
@@ -194,7 +194,7 @@ public class KeyResultApplicationService {
     /**
      * 推算并回填进度（<b>仅供打卡链路调用</b>）。
      *
-     * <p>20261010-chenweihua：方法名带 calc 前缀是刻意的，便于在评审时一眼看出
+     * <p>：方法名带 calc 前缀是刻意的，便于在评审时一眼看出
      * 「谁在改进度」。任务联动提示走的是只读网关，永远调不到这里。
      *
      * @param keyResultId  KR 主键
@@ -217,12 +217,12 @@ public class KeyResultApplicationService {
     /**
      * 查详情（越权抛异常，方案 §4 M10）。
      *
-     * <p>20261010-chenweihua：KR 的部门可能为空（继承目标），因此判定顺序是
+     * <p>：KR 的部门可能为空（继承目标），因此判定顺序是
      * 「先看 KR 自己的部门，为空则回退到所属目标」——只判 KR 会让大量
      * dept_id 未填的历史 KR 全部被误拒，而只判目标则漏掉 KR 被单独指定到
      * 别的部门的情况。两者都要判，且 KR 优先。
      *
-     * <p>20261110-chenweihua（审计 C10 延伸）：判据换成四条路径共用的
+     * <p> C10 延伸）：判据换成四条路径共用的
      * {@link OkrKeyResultVisibility}，即「所属目标按<b>六档</b>可读 ⇒ 可见」再加上面这条兜底。
      * 旧写法只认部门/负责人，于是需求 8 里「全公司可见」「指定可见成员」两档的目标，
      * 其 KR 在执行清单（计划侧口径）看得见、点进详情却 403。
@@ -242,7 +242,7 @@ public class KeyResultApplicationService {
     /**
      * 查某目标下全部 KR（按数据范围过滤）。
      *
-     * <p>20261010-chenweihua：先确认目标本身可读，再取 KR。
+     * <p>：先确认目标本身可读，再取 KR。
      * <b>否则会出现「目标无权看，但它的 KR 列表能拉出来」</b>——
      * 前端只要知道 objectiveId 就能绕过详情接口拿到全部 KR。
      */
@@ -272,13 +272,13 @@ public class KeyResultApplicationService {
     /**
      * 分页查 KR（按数据范围收窄，方案 §4 M10）。
      *
-     * <p>20261010-chenweihua：KR 的可见性由「所属目标」与「KR 自身部门」共同决定。
+     * <p>：KR 的可见性由「所属目标」与「KR 自身部门」共同决定。
      * 这里采用<b>取可见目标 → 取这些目标下的 KR → 再按 KR 部门过滤</b>的顺序，
      * 与 StatApplicationService.scopedKeyResults 保持同一口径——
      * 两处口径不一致会让「看板里的 KR 数」与「KR 列表里的条数」对不上，
      * 而使用者一定会去比对。
      *
-     * <p>20261110-chenweihua（审计 C10 延伸）：可见目标集合改由
+     * <p> C10 延伸）：可见目标集合改由
      * {@link ObjectiveApplicationService#readableObjectiveIds} 批量判六档，
      * KR 层过滤与详情走 {@link OkrKeyResultVisibility} 同一份判据；
      * 目标已整份在手，判定不再回表。
@@ -344,7 +344,7 @@ public class KeyResultApplicationService {
     public void remove(Long id) {
         FeOkrKeyResult exist = requireExists(id);
         assertCycleWritable(requireCycle(exist.getCycleId()));
-        // 20261110-chenweihua（审计 B3）：先级联清理该 KR 的计划与任务关联，再删 KR。
+        // B3）：先级联清理该 KR 的计划与任务关联，再删 KR。
         // 两张表都按 kr_id 业务键关联、无外键，漏清理不会报错，只会留下一堆
         // 「所属 KR 已消失」的行继续参与打卡候选与统计聚合。
         planApplicationService.removeByKr(id);
@@ -354,7 +354,7 @@ public class KeyResultApplicationService {
 
     /**
      * 指标类型与三值的联合校验。
-     * 20261010-chenweihua：数值型必须有基线+目标且二者不等（否则分母为 0 永不评分），
+     * 数值型必须有基线+目标且二者不等（否则分母为 0 永不评分），
      * 且方向与数值大小必须自洽（decrease 型不能 target > start，那是方向填反的信号）。
      * 里程碑型跳过数值校验——它本来就没有数值。
      */
@@ -399,7 +399,7 @@ public class KeyResultApplicationService {
     /**
      * 新建 KR 的写权限：目标负责人，或目标参与人名单里的人。
      *
-     * <p>20261107-chenweihua：抄送人不在放行范围内——抄送只负责通知，不承担写责任。
+     * <p>：抄送人不在放行范围内——抄送只负责通知，不承担写责任。
      * 参与人名单存在目标表的 participant_json 文本列里，解析交给 {@link OkrPeopleJson}，
      * 保证「列表隐藏入口」与「接口闸门」只有一处口径。
      */
@@ -435,7 +435,7 @@ public class KeyResultApplicationService {
 
     /**
      * 归档周期只读（方案 §4 M1）。
-     * 20261010-chenweihua：判据挂在周期状态上而不是 KR 自身的 status ——
+     * 判据挂在周期状态上而不是 KR 自身的 status ——
      * 归档是周期级决定，KR 的 active/closed 是执行态，两者混用会让「这个 KR 为什么不能改」
      * 变成要先看两个字段才能回答的问题。
      */

@@ -7,7 +7,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261026-chenweihua
  * FeCrmTask 领域实体 ↔ 持久化对象转换器（规范 §1.1：映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  * 手写转换：本模块注解处理器只挂 lombok，不引 MapStruct 处理器链。
  */
@@ -40,12 +39,12 @@ public final class FeCrmTaskConverter {
         entity.setOwnerName(po.getOwnerName());
         entity.setDeptId(po.getDeptId());
         entity.setRemark(po.getRemark());
-        // 20261123-chenweihua：紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示）
+        // 紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示）
         entity.setPriority(po.getPriority());
         entity.setParticipants(po.getParticipants());
         entity.setRemindType(po.getRemindType());
         entity.setRemindWay(po.getRemindWay());
-        // 20261123-chenweihua：相关附件 jsonb 文本
+        // 相关附件 jsonb 文本
         entity.setAttachments(po.getAttachments());
         entity.setDelFlag(po.getDelFlag());
         entity.setTenantId(po.getTenantId());
@@ -88,12 +87,12 @@ public final class FeCrmTaskConverter {
         po.setOwnerName(entity.getOwnerName());
         po.setDeptId(entity.getDeptId());
         po.setRemark(entity.getRemark());
-        // 20261123-chenweihua：紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示）
+        // 紧要程度 / 参与人员 / 任务提醒 / 提醒方式（只存储展示）
         po.setPriority(entity.getPriority());
         po.setParticipants(entity.getParticipants());
         po.setRemindType(entity.getRemindType());
         po.setRemindWay(entity.getRemindWay());
-        // 20261123-chenweihua：相关附件 jsonb 文本
+        // 相关附件 jsonb 文本
         po.setAttachments(entity.getAttachments());
         po.setDelFlag(entity.getDelFlag());
         po.setTenantId(entity.getTenantId());
@@ -114,7 +113,7 @@ public final class FeCrmTaskConverter {
 
     /**
      * 逻辑删除：只置 del_flag，不动其它列。
-     * 20261026-chenweihua：删除走单列 UPDATE 而不是整行 update ——
+     * 删除走单列 UPDATE 而不是整行 update ——
      * 整行更新会把并发修改的字段用旧值覆盖回去。
      */
     public static FeCrmTaskPO toDeletedPO(FeCrmTask entity) {

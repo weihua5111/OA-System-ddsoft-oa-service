@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 定薪版本应用服务实现（只读）。
- * 20261117-chenweihua：版本链由 salaryProfile 定薪/调薪内部 appendVersion 生成（仓储 insert 服务内部用），
+ * 版本链由 salaryProfile 定薪/调薪内部 appendVersion 生成（仓储 insert 服务内部用），
  * 本服务无写端点——防绕过档案 currentVersionId 推导直改版本链；版本链抽屉按 profileId 分页取链
  * （仓储 selectByProfileId effect_date 倒序+id 倒序，最新生效在前）。
  */

@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 /**
  * 菜单类型详情DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuTypeDetailDTO(
         Long typeId,

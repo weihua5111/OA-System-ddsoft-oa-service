@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * WebSocket日志监控Controller
  *
- * @author weihua
  */
 @RequiredArgsConstructor
 @RestController

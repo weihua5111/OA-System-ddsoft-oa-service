@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * 人事提醒（生日/周年/转正/合同/证照/退休）（表 hr_reminder，V20261117_01）。
- * 20261117-chenweihua：handled 是 PG boolean 直接映射 Boolean；契约 text 字段映射 content 列。
+ * handled 是 PG boolean 直接映射 Boolean；契约 text 字段映射 content 列。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；
@@ -50,7 +50,7 @@ public class HrReminder implements Serializable {
     private LocalDate dueDate;
 
     /** 提醒内容（契约 text 字段映射此列） */
-    // 20261117-chenweihua B4-T4：@JsonProperty("text") 对齐 core.ts HrReminder.text 契约键（content→text 出参别名）。
+    // B4-T4：@JsonProperty("text") 对齐 core.ts HrReminder.text 契约键（content→text 出参别名）。
     @JsonProperty("text")
     private String content;
 

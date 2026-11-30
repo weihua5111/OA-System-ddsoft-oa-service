@@ -6,7 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * 20261116-chenweihua：PG 事务级咨询锁实现（ct 重构 T0-07）
+ * PG 事务级咨询锁实现（ct 重构 T0-07）
  *
  * <p>pg_try_advisory_xact_lock 绑定当前事务连接（JdbcTemplate 参与 Spring 事务），
  * 事务结束自动释放——无需手动 unlock，也不会因异常泄漏锁。

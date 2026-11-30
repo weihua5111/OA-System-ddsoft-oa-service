@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 客户状态。
- * 20261026-chenweihua：code 与前端契约 §3.1 一致；label 仅用于后端报错提示，
+ * code 与前端契约 §3.1 一致；label 仅用于后端报错提示，
  * 前端展示文案以 src/types/api/crms.ts 的枚举表为唯一来源，避免两端 label 漂移。
  */
 public enum CustomerStatusEnum {

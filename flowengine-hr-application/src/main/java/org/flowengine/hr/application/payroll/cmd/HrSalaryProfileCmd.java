@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 定薪档案新增/调薪入参（前端 HrSalaryProfile + HrSalaryProfileVersion 成对草稿，
  * types/api/hr/payroll.ts L24-37；salary-profile.vue saveProfile 版本+档案成对写入）。
- * 20261117-chenweihua：create=手动定薪（userId/structureId 必填，一人一档查重），
+ * create=手动定薪（userId/structureId 必填，一人一档查重），
  * update=调薪（userId/structureId 固定不可改，effectDate/sourceDoc/items 生新版本，旧版本不删）；
  * currentVersionId 由服务按生效日推导（resolveCurrentVersionId 口径：≤今天最新，全未来回落），不由入参指定。
  * 留痕裁决（B1 红线）：本服务纯 CRUD+版本链，不副作用写 changeLog——定薪/调薪留痕由前端成对写或 T5 专用端点原子写

@@ -28,8 +28,6 @@ import java.util.Map;
  * 登录页面设置 Service 实现
  * <p>复用 sys_config 表，configKey = 'sys.login.settings'，configValue 存 JSON 字符串。</p>
  *
- * @author 陈伟华
- * @date 2026-08-12
  */
 @RequiredArgsConstructor
 @Service
@@ -45,7 +43,7 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
     private final ISysConfigService configService;
 
     // ── 8 个模板的 ID 列表 ──
-    // 20261013-chenweihua：新增 custom「全自定义」，详见 LoginSettingsBo#activeTemplate。
+    // 新增 custom「全自定义」，详见 LoginSettingsBo#activeTemplate。
     private static final List<String> TEMPLATE_IDS = List.of(
         "system", "default", "feishu", "modern", "darktech", "minimal", "gradient", "custom"
     );
@@ -227,7 +225,7 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
 
     /**
      * 文案字段合并：仅当「键不存在」（反序列化为 null）时补默认值。
-     * <p>20261019-chenweihua：登录页整改为「全内容可配置」后，空字符串不再是「没填」，
+     * <p>：登录页整改为「全内容可配置」后，空字符串不再是「没填」，
      * 而是「刻意留空 = 该处不渲染」。若沿用 StrUtil.blankToDefault，
      * 管理员清空【欢迎语】后读回来又会被补回「欢迎回来」，清空操作永远不生效。
      * 区分办法：旧数据没有该键 → null；新数据保存的空串 → ""。</p>
@@ -296,7 +294,7 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         merged.setQrDesc(mergeText(stored.getQrDesc(), defaults.getQrDesc()));
         merged.setQrTip(mergeText(stored.getQrTip(), defaults.getQrTip()));
         merged.setQrImageUrl(mergeText(stored.getQrImageUrl(), defaults.getQrImageUrl()));
-        // 20261013-chenweihua：customRoute 刻意不做默认值兜底。
+        // customRoute 刻意不做默认值兜底。
         // 其余字段留空意味着「用默认值」，而自定义路由留空意味着「回退内置登录页」，
         // 语义不同：若把空值补成默认值，管理员清空路由想恢复内置登录页就会失效。
         merged.setCustomRoute(StrUtil.trimToEmpty(stored.getCustomRoute()));
@@ -341,7 +339,7 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         t.setForgetPasswordLink("/reset-pwd");
         t.setRegisterText("注册账号");
         t.setRegisterLink("/register");
-        // 20261019-chenweihua：登录页整改为全内容可配置，这批原先写死在模板里的文案统一进配置
+        // 登录页整改为全内容可配置，这批原先写死在模板里的文案统一进配置
         t.setLogoText("SOFT");
         t.setFormTitle("登录到您的账户");
         t.setFormSubtitle("，请输入您的账户信息");

@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 /**
  * Group Member DTO
  *
- * @author 陈伟华
  */
 @Data
 public class GroupMemberDTO implements Serializable {

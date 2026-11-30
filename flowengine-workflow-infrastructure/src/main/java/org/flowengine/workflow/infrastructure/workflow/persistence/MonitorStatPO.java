@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 
 /**
  * 流程监控统计持久化对象 - 对应 fe_wf_monitor_stat 表
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_monitor_stat")

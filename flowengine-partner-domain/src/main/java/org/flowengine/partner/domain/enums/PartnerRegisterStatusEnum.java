@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 门户注册申请状态（契约 05 卷 §5.6 专项族 identity，字典 register_status）。
- * 20261116-chenweihua：真源 demo/identity.ts RegisterRequest.status / 附录 A.100.15。
+ * 真源 demo/identity.ts RegisterRequest.status / 附录 A.100.15。
  * submitted 待审核 → approved 已通过 / rejected 已驳回；reviewing 审核中 / needs_fix 待补正（补正属 06 卷）。
  */
 @Getter

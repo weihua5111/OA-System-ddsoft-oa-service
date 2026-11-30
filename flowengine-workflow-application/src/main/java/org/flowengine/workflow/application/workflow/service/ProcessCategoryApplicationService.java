@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
 /**
  * 流程分类应用服务 - 2.11 流程分类与统计
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

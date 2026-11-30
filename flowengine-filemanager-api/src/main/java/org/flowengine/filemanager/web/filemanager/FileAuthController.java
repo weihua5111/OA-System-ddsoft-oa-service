@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * 20260604-100%对齐：文件权限管理 Controller
+ * 文件权限管理 Controller
  * API路径与j系统完全一致：
  * - /admin/file_auth_manager/getFileInfo - 获取文件权限信息
  * - /admin/file_auth_manager/operation - 设置用户文件权限
  * - /admin/file_auth_manager/batchOperation - 批量设置用户文件权限
- * 
+ *
  * 返回结构与j系统完全一致：
  * [{ type: 'user', data: [...] }, { type: 'role', data: [...] }, ...]
  */
@@ -31,7 +31,7 @@ public class FileAuthController {
     }
 
     /**
-     * 20260604-100%对齐：获取文件权限信息
+     * 获取文件权限信息
      * j系统路径：/admin/file_auth_manager/getFileInfo
      * 参数：fileName(文件路径), permission(权限类型1-7)
      * 返回结构：[{ type: 'user', data: [...] }, { type: 'role', data: [...] }, ...]
@@ -48,7 +48,7 @@ public class FileAuthController {
             // 获取文件的所有权限列表
             List<Map<String, Object>> auths = fileAuthService.getFileAuthsAsMap(fileId);
 
-            // 20260604-100%对齐：根据权限类型获取对应的auth标志
+            // 根据权限类型获取对应的auth标志
             String targetAuthFlag = getAuthFlagByPermission(permission);
 
             // 按type分组，转换为j系统返回格式
@@ -82,7 +82,7 @@ public class FileAuthController {
     }
     
     /**
-     * 20260604-100%对齐：根据权限类型获取对应的auth字段标志
+     * 根据权限类型获取对应的auth字段标志
      * 1-读, 2-下载, 3-编辑, 4-删除, 5-创建, 6-所有者, 7-日志
      */
     private String getAuthFlagByPermission(Integer permission) {
@@ -99,7 +99,7 @@ public class FileAuthController {
     }
     
     /**
-     * 20260604-100%对齐：获取权限字段值
+     * 获取权限字段值
      */
     private String getAuthFlagValue(Map<String, Object> auth, String flag) {
         Object value = auth.get(flag);
@@ -107,7 +107,7 @@ public class FileAuthController {
     }
 
     /**
-     * 20260604-100%对齐：设置用户文件权限
+     * 设置用户文件权限
      * j系统路径：/admin/file_auth_manager/operation
      * 参数：fileName, method(add/del), type(固定1), permission(1-7),
      *       managerOpers(idList), roleList, deptList, userGradeList, companyGradeList, deptGradeList
@@ -205,7 +205,7 @@ public class FileAuthController {
     }
 
     /**
-     * 20260604-100%对齐：批量设置用户文件权限
+     * 批量设置用户文件权限
      * j系统路径：/admin/file_auth_manager/batchOperation
      * 参数：fileUrl, userLists, roleLists, deptLists, permissions
      */
@@ -270,7 +270,6 @@ public class FileAuthController {
     }
 
     /**
-     * 20260401-授权/取消授权（兼容旧接口）
      */
     @PostMapping("/grant")
     public R<?> grantPermission(@RequestBody Map<String, Object> params) {
@@ -291,7 +290,6 @@ public class FileAuthController {
     }
 
     /**
-     * 20260401-批量授权（兼容旧接口）
      */
     @PostMapping("/batch-grant")
     public R<?> batchGrantPermission(@RequestBody Map<String, Object> params) {
@@ -316,7 +314,6 @@ public class FileAuthController {
     }
 
     /**
-     * 20260401-查询文件权限列表（兼容旧接口）
      */
     @GetMapping("/list")
     public R<?> getFileAuths(@RequestParam Long fileId) {
@@ -330,7 +327,6 @@ public class FileAuthController {
     }
 
     /**
-     * 20260401-检查权限（兼容旧接口）
      */
     @GetMapping("/check")
     public R<?> checkAuth(@RequestParam Long fileId,
@@ -347,7 +343,6 @@ public class FileAuthController {
     }
 
     /**
-     * 20260401-获取用户最终权限（含继承）（兼容旧接口）
      *
      * <p>安全整改（SEC-29-13）：原实现 {@code userId != null ? userId : LoginHelper.getUserIdStr()}
      * 直接采信客户端自报的 userId，等于任何人都能查「某个指定用户对某文件的最终权限」。
@@ -359,7 +354,7 @@ public class FileAuthController {
      * 但只有管理员才能代查；非管理员传了别人的 userId 一律回落到自己，
      * 而不是报错——传自己的 userId 是前端既有行为，结果完全一致，零回归。</p>
      *
-     * <p>20261029-S-7安全加固（续）：userId 收口后 roleId/deptId 仍是客户端自报值，
+     * <p>：userId 收口后 roleId/deptId 仍是客户端自报值，
      * 同一条越权链还剩半扇门——普通用户传 roleId=超管角色ID，service 按 AUTH_TYPE_ROLE
      * 分支匹配到管理员的权限位，回给自己的「最终权限」被抬高，前端据此渲染出
      * 本不该出现的编辑/删除入口。修法与 userId 对称：非代查场景（即查的是自己）
@@ -406,7 +401,6 @@ public class FileAuthController {
     }
 
     /**
-     * 20260401-获取权限类型映射（兼容旧接口）
      */
     @GetMapping("/types")
     public R<?> getAuthTypes() {
@@ -414,7 +408,6 @@ public class FileAuthController {
     }
 
     /**
-     * 20260401-删除文件所有权限（兼容旧接口）
      */
     @DeleteMapping("/delete")
     public R<?> deleteFileAuths(@RequestParam Long fileId) {

@@ -22,15 +22,15 @@ import java.util.List;
 
 /**
  * 薪资结构应用服务实现。
- * 20261117-chenweihua：照 B0 通用 CRUD 四件套（先读后改/审计/事务/revision 冲突文案）。
+ * 照 B0 通用 CRUD 四件套（先读后改/审计/事务/revision 冲突文案）。
  * itemIds 为薪资项 id 数组 JSON 整块文本（契约投影，行项目真源 hr_salary_item.structure_id，T2 口径），
  * 缺省 '[]'，非空须为合法 JSON 数组。
  *
  * <p>留痕裁决（B1 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，结构留痕由前端后台态成对写
  * （salary-structure.vue applyLocalStructure/logChange）或 T5 专用端点原子写。
- * 20261117-chenweihua B2-T5：被定薪档案引用的结构禁删守卫下沉服务层（T4 Minor-2，
+ * B2-T5：被定薪档案引用的结构禁删守卫下沉服务层（T4 Minor-2，
  * salary-structure.vue removeStructure L285-289 同口径——删掉会让档案失去薪资项与核算依据）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrSalaryStructureApplicationService")
 @RequiredArgsConstructor
@@ -117,7 +117,7 @@ public class HrSalaryStructureApplicationServiceImpl implements HrSalaryStructur
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

@@ -32,7 +32,7 @@ import java.util.List;
 
 /**
  * 经销授权专项族接口（契约 03 卷 §3.2，路径前缀 /partner/authorization）。
- * 20261116-chenweihua：00 卷 §12.3 同名消解——本专项族承接全部 /partner/authorization/* 路径
+ * 00 卷 §12.3 同名消解——本专项族承接全部 /partner/authorization/* 路径
  * （含通用 CRUD），A.32 桥接投影不单独建控制器。list 直接返回 TableDataInfo（顶层 rows）；
  * id 路径按 String 接收经 PartnerIds 转 Long。动作类端点返回 R.ok(成功文案)（msg 字段）。
  * 权限复用迁移 29 五点：renewal/order→add，renewal/review、状态动作、order/settle→edit，

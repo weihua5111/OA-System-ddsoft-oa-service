@@ -10,10 +10,8 @@ import java.time.LocalDateTime;
 
 /**
  * 快捷应用表 newtab_quick_app
- * 20260515-陈伟华-用户自定义快捷应用栏
+ * 用户自定义快捷应用栏
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

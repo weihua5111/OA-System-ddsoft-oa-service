@@ -69,7 +69,7 @@ public class TaskForwardService {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
-        // 20261018-安全加固：与 transferTask 同源问题——转发此前也只校验任务存在。
+        // 与 transferTask 同源问题——转发此前也只校验任务存在。
         // 转发会把任务 delegate 给目标用户，是权限变更动作，必须确认调用者确实持有该任务的办理权。
         String operatorId = resolveOperatorId(userId);
         if (!hasTaskHandlePermission(taskId, operatorId)) {
@@ -127,7 +127,7 @@ public class TaskForwardService {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
-        // 20261018-安全加固：forwardTaskWithRecord 与 transferTask / forwardTask 同源，
+        // forwardTaskWithRecord 与 transferTask / forwardTask 同源，
         // 同样只校验任务存在。此处会写 forward_record 并（后续）delegate 任务，
         // 属于权限变更动作，必须确认调用者确实持有该任务的办理权。
         String operatorId = resolveOperatorId(userId);
@@ -301,7 +301,7 @@ public class TaskForwardService {
     public void transferTask(String taskId, String targetUserId, String userId) {
         log.info("转派任务: taskId={}, targetUserId={}, userId={}", taskId, targetUserId, userId);
 
-        // 20261018-安全加固：此前方法体只有上面这行日志 + 一行无校验的引擎调用，
+        // 此前方法体只有上面这行日志 + 一行无校验的引擎调用，
         // 任意登录用户可把他人 taskId 转派到自己名下再自批完成审批。
         // 这里复用本类既有的 hasTaskHandlePermission（转发目标 / 原办理人保留权限 / 直接办理人），
         // 不再新增第四套判定逻辑——该方法此前已定义但从未被转派/转发路径调用。
@@ -317,7 +317,7 @@ public class TaskForwardService {
     }
 
     /**
-     * 20261126-chenweihua：监控转交——把实例当前步骤的全部待办办理人整体改派为指定的「主办+经办」组合。
+     * 监控转交——把实例当前步骤的全部待办办理人整体改派为指定的「主办+经办」组合。
      * <p>与 {@link #transferTask} 的区别：transferTask 只改单个任务的引擎 assignee 且要求操作人是办理人；
      * 本方法供监控管理员使用（Controller 已做管理员守卫），以业务表 fe_wf_step_sign_user 为准
      * 重建待办行（先软删旧未办行再插新行），并尽力同步 Flowable 引擎的 assignee/candidate。
@@ -414,7 +414,7 @@ public class TaskForwardService {
     }
 
     /**
-     * 20261126-chenweihua：按用户ID取姓名，仅用于展示文案；查询失败或非数字ID时回退返回ID本身。
+     * 按用户ID取姓名，仅用于展示文案；查询失败或非数字ID时回退返回ID本身。
      */
     private String userNameOf(String userId) {
         try {
@@ -431,7 +431,7 @@ public class TaskForwardService {
     /**
      * 解析当前操作人：登录态优先，调用方传入值仅作无登录态时的兜底。
      *
-     * <p>20261018-安全加固：控制层的 {@code userId} 是 {@code @RequestParam}，可被调用方任意伪造。
+     * <p>：控制层的 {@code userId} 是 {@code @RequestParam}，可被调用方任意伪造。
      * 因此凡涉及「改变任务归属」的操作，一律以登录态为准，避免顶包。</p>
      *
      * @param passedUserId 调用方传入的操作人

@@ -6,7 +6,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 语义层定义（契约 SemanticEntity），库中以 semantics_json 整体存储。
  * table 字段在 Java 侧非保留字，直接同名映射，JSON 输出即契约的 table。
  */

@@ -9,9 +9,8 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260723-DDL 操作审计
+ * 操作审计
  * 记录所有动态建表/加列/删表操作（含成功/失败原因）
- * @author 陈伟华
  */
 @Data
 @TableName("fe_frm_ddl_log")

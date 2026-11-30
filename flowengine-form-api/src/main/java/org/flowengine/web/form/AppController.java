@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260402-应用 Controller
+ * Controller
  * 迁移自 jeespring-formdesign/FormApplicationController.java
  * 前端API: /sys/form/app/*
  */
@@ -39,7 +39,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-查询应用列表
      */
     @PostMapping("/list")
     @SaCheckLogin
@@ -60,7 +59,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-分页查询应用
      */
     @GetMapping("/page")
     @SaCheckLogin
@@ -85,7 +83,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-获取应用详情
      */
     @GetMapping("/get")
     @SaCheckLogin
@@ -101,7 +98,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-保存应用
      */
     @PostMapping("/save")
     @SaCheckLogin
@@ -126,7 +122,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-删除应用
      */
     @PostMapping("/del")
     @SaCheckLogin
@@ -167,7 +162,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-根据ID列表查询应用
      */
     @PostMapping("/findByIds")
     @SaCheckLogin
@@ -188,7 +182,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-获取角标数量
      */
     @PostMapping("/getBadge")
     @SaCheckLogin
@@ -205,7 +198,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-获取最近使用的应用
      */
     @PostMapping("/recentlyUsed")
     @SaCheckLogin
@@ -223,7 +215,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-初始化应用（记录使用）
      */
     @PostMapping("/initApp")
     @SaCheckLogin
@@ -242,7 +233,6 @@ public class AppController {
     }
 
     /**
-     * 20260402-获取带角标的应用列表
      */
     @GetMapping("/findSubscriptAppList")
     @SaCheckLogin

@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 登录配置 Service接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface IMarketLoginConfigService {
 

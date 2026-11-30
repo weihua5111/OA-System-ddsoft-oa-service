@@ -484,7 +484,7 @@ public class ExternalUseLegacyController {
             @Parameter(description = "流程实例ID") @RequestParam String instId,
             @Parameter(description = "步骤ID") @RequestParam String stepId,
             @RequestBody List<String> assignees) {
-        // 20261017-R2B(R2-041)：旧路由直调引擎加签，无办理人校验；无已注册权限点，内联管理员守卫（旧路由建议下线）
+        // 旧路由直调引擎加签，无办理人校验；无已注册权限点，内联管理员守卫（旧路由建议下线）
         assertLegacyEngineWriteAdmin();
         log.info("设置处理人: instId={}, stepId={}, assignees={}", instId, stepId, assignees);
         // 对齐说明：补充实例/步骤/人员参数校验与实例存在性校验，减少旧端批量设置时的隐式成功。
@@ -650,7 +650,7 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：评论数据复用意见表，保持旧端 comments 读取能力。
-        // 20261015：查询与字段组装已下沉到 ExternalUseLegacyApplicationService（原直连 OpinionMapper）。
+        // 查询与字段组装已下沉到 ExternalUseLegacyApplicationService（原直连 OpinionMapper）。
         return R.ok(externalUseLegacyApplicationService.listComments(instId, stepId));
     }
 
@@ -670,7 +670,7 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：旧 addComment 写入意见表，opinionType 固定 comment。
-        // 20261015：写库已下沉到 ExternalUseLegacyApplicationService（原直连 OpinionMapper）。
+        // 写库已下沉到 ExternalUseLegacyApplicationService（原直连 OpinionMapper）。
         String opinionId = externalUseLegacyApplicationService.addComment(instId, content, userId);
 
         Map<String, Object> result = new HashMap<>();
@@ -689,7 +689,7 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：旧接口读取实例维度催办次数，使用催办记录数量等价返回。
-        // 20261015：查询已下沉到 ExternalUseLegacyApplicationService（原直连 InstUrgeMapper）。
+        // 查询已下沉到 ExternalUseLegacyApplicationService（原直连 InstUrgeMapper）。
         int count = externalUseLegacyApplicationService.countUrge(instId);
         Map<String, Object> result = new HashMap<>();
         result.put("instId", instId);
@@ -731,7 +731,7 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：旧 subscribe 行为等价为写入有效订阅记录。
-        // 20261015：订阅写入已下沉到 ExternalUseLegacyApplicationService，走 SubscriptionGateway，
+        // 订阅写入已下沉到 ExternalUseLegacyApplicationService，走 SubscriptionGateway，
         // 内部用事务级咨询锁串行化「查重 + 插入」，重复提交不再产生两条 ACTIVE 订阅。
         return R.ok(externalUseLegacyApplicationService.subscribeInstance(instId, userId, type));
     }
@@ -746,7 +746,7 @@ public class ExternalUseLegacyController {
             throw new WorkflowBusinessException("订阅ID不能为空");
         }
         // 对齐说明：旧 unsubscribe 为逻辑取消，保留记录并置为 INACTIVE。
-        // 20261015：更新已下沉到 ExternalUseLegacyApplicationService，走定向列更新
+        // 更新已下沉到 ExternalUseLegacyApplicationService，走定向列更新
         // （只改 status / unsubscribe_time / update_time），不整行快照覆盖。
         externalUseLegacyApplicationService.unsubscribeById(subscriptionId);
         return okSimple(null, "unsubscribe");
@@ -767,7 +767,7 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：按用户+实例查询最新有效订阅状态。
-        // 20261015：查询与状态判定已下沉，status 传 null 以保留「读回 INACTIVE」能力。
+        // 查询与状态判定已下沉，status 传 null 以保留「读回 INACTIVE」能力。
         return R.ok(externalUseLegacyApplicationService.getSubscriptionStatus(instId, userId));
     }
 
@@ -901,7 +901,7 @@ public class ExternalUseLegacyController {
     }
 
     /**
-     * 20261017-R2B(R2-041)：旧版外部路由直调引擎的写操作（加签/转办/写变量/委托）无办理人归属校验。
+     * 041)：旧版外部路由直调引擎的写操作（加签/转办/写变量/委托）无办理人归属校验。
      * 模块内无已注册权限点（新增需数据库菜单配置，否则全员 403），按 fix-spec 权限点决策规则③
      * 内联管理员守卫；apiKey 强制校验已在 ExternalUseService.startProcess/submitForm 落地。
      */

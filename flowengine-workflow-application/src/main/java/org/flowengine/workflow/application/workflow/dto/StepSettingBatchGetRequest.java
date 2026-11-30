@@ -16,8 +16,6 @@ import java.util.List;
  *   <li>{@code stepIds} 可空：空 = "加载该 model 全部 step 配置"（首次进入编辑器）</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Data
 @Schema(description = "批量加载步骤配置请求")
@@ -32,7 +30,7 @@ public class StepSettingBatchGetRequest implements Serializable {
     @Schema(description = "BPMN 节点 ID 列表；空或 null 表示加载该 model 全部 step 配置")
     private List<String> stepIds;
 
-    /** 20260805-新增：指定版本号获取配置（为空则按 modelId 模糊匹配） */
+    /** 指定版本号获取配置（为空则按 modelId 模糊匹配） */
     @Schema(description = "流程版本号；为空则按 modelId 模糊匹配所有版本")
     private Integer procVersion;
 }

@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 伙伴 360 分析应用服务契约口径测试（契约 05 卷 §5.10 analytics / 附录 A.100.24，真源 demo/analytics.ts）。
- * 20261116-chenweihua：钉住跨域装配（贡献为行键 + 主档/记分卡/互动/财务/复审批量 Map）、contribution 降序、
+ * 钉住跨域装配（贡献为行键 + 主档/记分卡/互动/财务/复审批量 Map）、contribution 降序、
  * RFM 分层、强度/风险派生、concentrationRisk 实算（§5.13 裁决，非 demo stub false）、集中度分组、同角色对标中位数与评价。
  * 三家同角色 supplier 伙伴：甲 4860/乙 3980/丙 1000，无记分卡（绩效占位 70）无互动（占位 60）无财务（unknown）。
  */

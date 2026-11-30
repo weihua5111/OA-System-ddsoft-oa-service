@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 新标签页应用Service接口
  *
- * @author 陈伟华
  */
 public interface INewtabAppService extends IService<NewtabApp> {
 

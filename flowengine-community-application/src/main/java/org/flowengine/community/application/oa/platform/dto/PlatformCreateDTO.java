@@ -12,8 +12,6 @@ import java.math.BigDecimal;
 /**
  * 创建平台命令
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "创建平台命令")

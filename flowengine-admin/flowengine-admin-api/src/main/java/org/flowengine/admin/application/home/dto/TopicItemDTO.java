@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 专题子项DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "专题子项DTO")

@@ -27,8 +27,6 @@ import java.util.stream.Collectors;
  * <p>执行人提交完成申请时：自动校验必填交付物是否齐全，捕获任务全字段快照，
  * 记录审批轨迹，全程留痕，供验收/追溯使用。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskAuditServiceImpl implements OaTaskAuditService {
@@ -80,7 +78,7 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
         po.setSubmitterName(userName);
         po.setSubmitTime(LocalDateTime.now());
         auditMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：提交审计
+        // 补操作日志：提交审计
         taskLogService.record(dto.taskId(), "audit", "提交审计", null,
                 pass ? "校验通过" : "校验未通过", userId, userName);
         return po.getId();

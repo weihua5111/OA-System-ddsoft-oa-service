@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261116-chenweihua：CPM 关键路径计算器（ct 重构 T0-06，纯函数可单测）
+ * CPM 关键路径计算器（ct 重构 T0-06，纯函数可单测）
  *
  * <p>根治旧系统「关键路径仅 Mock 生效」：服务端真实计算 ES/EF/LS/LF/
  * totalFloat/freeFloat/critical 并随甘特 VO 下发。支持 FS/SS/FF/SF + lag，

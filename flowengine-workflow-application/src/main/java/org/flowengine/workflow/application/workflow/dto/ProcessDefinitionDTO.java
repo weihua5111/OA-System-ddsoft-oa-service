@@ -77,7 +77,7 @@ public class ProcessDefinitionDTO {
     private Boolean collection;
 
     /**
-     * 20260801-bug-fix：数据来源标识，用于开源项目的接口语义清晰化。
+     * fix：数据来源标识，用于开源项目的接口语义清晰化。
      * <ul>
      *   <li>{@code flowable} — 来自 act_re_procdef（权威：Flowable 引擎）</li>
      *   <li>{@code model}    — 来自 fe_wf_model（业务表，可能是草稿/历史）</li>

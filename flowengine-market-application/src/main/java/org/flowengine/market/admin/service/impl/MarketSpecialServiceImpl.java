@@ -18,8 +18,6 @@ import java.util.List;
 /**
  * 专题 Service实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

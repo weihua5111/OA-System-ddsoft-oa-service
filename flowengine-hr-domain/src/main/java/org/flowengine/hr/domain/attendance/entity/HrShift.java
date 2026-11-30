@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 考勤班次（表 hr_shift，V20261117_04）。
- * 20261117-chenweihua：上下班/休息时刻是 'HH:mm' 无秒字符串，varchar(8) 原样存取（不用 time 类型，PG time 出参带秒破坏契约）；
+ * 上下班/休息时刻是 'HH:mm' 无秒字符串，varchar(8) 原样存取（不用 time 类型，PG time 出参带秒破坏契约）；
  * late_threshold 是迟到判定边界（TC-ATT-02：30 阈值下 29 不算迟到 / 31 算）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * 与 {@link WorkflowStampUsage}（fe_workflow_stamp_usage）是两张表：后者按流程实例+步骤+坐标记录盖章位置，
  * 本模型按「业务类型 + 业务ID」记录印章被哪个业务单据引用过，二者语义不同，不可合并。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

@@ -37,8 +37,6 @@ import java.util.stream.Collectors;
  *   <li>etag 算法：SHA-256(updateTime + stepId + updateBy)，前 16 hex —— PR #2 校验复用</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Service
@@ -59,7 +57,7 @@ public class StepSettingQueryApplicationService {
     /**
      * 单 step 查询：未命中返回空 VO（HTTP 200）。
      *
-     * <p>20260805-P0-fix：按 (modelId, procVersion, stepId) 三元组精确读取。
+     * <p>：按 (modelId, procVersion, stepId) 三元组精确读取。
      * 原签名 {@code getOne(modelId, stepId)} 走 findLatest 会跨版本污染，
      * 现版本号必填；历史调用方需逐步迁移。
      *
@@ -75,7 +73,7 @@ public class StepSettingQueryApplicationService {
      * 单 step 查询（支持 tab 投影）。
      * 开发时间：2026-09-11 — tab 非空时仅返回对应 Tab 大字段，减小首包。
      *
-     * <p>20261105-chenweihua：未命中返回空 VO，不再抛 404。
+     * <p>：未命中返回空 VO，不再抛 404。
      * batch-get 已用 emptyStepIds 把「没有配置行」定义为前端友好的正常空态，保存侧
      * insertOne 也会跳过无内容负载、不落库；唯独单条 get 把它当错误，导致编辑器对
      * 新建模型（或新增节点）懒加载 Tab 时整页弹错。参数非法仍按 404 处理。
@@ -102,7 +100,7 @@ public class StepSettingQueryApplicationService {
     }
 
     /**
-     * 20261105-chenweihua：构造「该步骤尚未配置」的空 VO。
+     * 构造「该步骤尚未配置」的空 VO。
      *
      * <p>etag 刻意留空，前端据此走 insert 分支；只回填三元组标识，业务列保持 null，
      * 让编辑器各子组件按自身默认值渲染，避免造出与真实配置无法区分的假数据。
@@ -190,7 +188,7 @@ public class StepSettingQueryApplicationService {
      * @param procVersion 指定版本号；为空则取最大版本
      */
     public StepSettingBatchGetResponse getBatch(String modelId, List<String> stepIds, Integer procVersion) {
-        // 20260805-fix：支持按指定版本号查询
+        // 支持按指定版本号查询
         Integer targetVersion = procVersion;
         if (targetVersion == null) {
             targetVersion = repository.maxProcVersion(modelId);
@@ -241,7 +239,7 @@ public class StepSettingQueryApplicationService {
      * 列出 model 下所有已配置的 stepId（去重）。
      * 用于：前端初始化时与 BPMN 节点 ID 集合做 diff，提示"未配置 step"。
      *
-     * <p>20261016-chenweihua：补版本维度。
+     * <p>：补版本维度。
      * 原实现只有一个 {@code listActiveStepIds(modelId)}，SQL 里硬编码 {@code MAX(proc_version)}，
      * 返回的是该 model <b>所有版本</b>的 stepId 并集。
      * 但唯一键是 (model_id, proc_version, step_id)，各版本可以有不同 step 集合——
@@ -270,7 +268,7 @@ public class StepSettingQueryApplicationService {
         vo.setOpinionName(po.getOpinionName());
         vo.setOpinionTip(po.getOpinionTip());
         vo.setOpinionStyle(po.getOpinionStyle());
-        // 【20260806-P1-fix #15/#16/#17】3 个前端 UI 字段透传
+        // 【 #15/#16/#17】3 个前端 UI 字段透传
         vo.setEvaluateName(po.getEvaluateName());
         vo.setFeedbackCopywriting(po.getFeedbackCopywriting());
         vo.setNoticeTime(po.getNoticeTime());
@@ -397,7 +395,7 @@ public class StepSettingQueryApplicationService {
 
     /**
      * JSON 反序列化（按需解析）。
-     * <p>【20260806-P1-fix #F3】早返回优化：
+     * <p>【 #F3】早返回优化：
      * <ul>
      *   <li>空 / null → nullNode()（不进入 parser，跳过 Jackson 反序列化开销）</li>
      *   <li>解析异常 → nullNode() 并日志，不抛错（不让单个字段错误影响整个 VO）</li>

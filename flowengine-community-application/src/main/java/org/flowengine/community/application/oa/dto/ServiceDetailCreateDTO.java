@@ -3,8 +3,6 @@ package org.flowengine.community.application.oa.dto;
 /**
  * 服务详情创建/更新 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class ServiceDetailCreateDTO {
 

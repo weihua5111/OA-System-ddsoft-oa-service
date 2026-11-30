@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 评标记录持久化对象（fe_tender_evaluation，迁移 58）。20261117-chenweihua：开标后预建；weights 拆四 numeric 列；
+ * 评标记录持久化对象（fe_tender_evaluation，迁移 58）。：开标后预建；weights 拆四 numeric 列；
  * committee/scores/deviations text JSON；draw_seed 抽取种子（缺省 20261115）。report/draw_batch/draw_seed 可清空 ⇒ ALWAYS。
  * 附录未列 version。零 XML、零裸 SQL。
  */

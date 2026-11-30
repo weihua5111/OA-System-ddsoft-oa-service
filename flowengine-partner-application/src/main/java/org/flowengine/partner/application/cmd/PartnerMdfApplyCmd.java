@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * MDF 市场基金申请新增/修改入参（契约 04 卷通用资源 mdf / 附录 A.39，owner 档）。
- * 20261116-chenweihua：status 仅 apply/approved/executed/reimbursed，缺省 apply。
+ * status 仅 apply/approved/executed/reimbursed，缺省 apply。
  */
 @Data
 public class PartnerMdfApplyCmd implements Serializable {

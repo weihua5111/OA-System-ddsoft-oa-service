@@ -9,8 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 状态机流转矩阵测试（P0-08 重开语义回归守卫）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Tag("local")
 class OaTaskStatusTest {

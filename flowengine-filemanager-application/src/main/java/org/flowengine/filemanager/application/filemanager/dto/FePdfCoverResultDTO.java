@@ -7,9 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 20260408-PDF封面生成结果 DTO
+ * DTO
  *
- * @author weihua
  */
 @Schema(description = "PDF封面生成结果")
 @Data

@@ -39,7 +39,7 @@ public class ImCalendarController {
     public R<List<ImCalendar>> list(
             @Parameter(description = "用户ID（已废弃：日历归属一律以登录用户为准）") @RequestParam(required = false) Long userId) {
         Long currentUserId = requireLoginUserId();
-        // 20261016-陈伟华-修复越权：原实现 userId 传空时走 listAll()，任意登录用户可读到全库日历；
+        // 原实现 userId 传空时走 listAll()，任意登录用户可读到全库日历；
         // 传任意 userId 又能读他人日程。日历是私有数据，归属只能以登录用户为准，userId 参数一律忽略。
         return R.ok(calendarService.listByUserId(currentUserId));
     }
@@ -50,7 +50,7 @@ public class ImCalendarController {
     public R<ImCalendar> getById(
             @Parameter(description = "日历ID") @PathVariable Long id) {
         Long currentUserId = requireLoginUserId();
-        // 20261016-陈伟华-修复越权：原实现直接按 id 返回任意日历，可读他人日程详情，这里补上归属校验。
+        // 原实现直接按 id 返回任意日历，可读他人日程详情，这里补上归属校验。
         ImCalendar calendar = calendarService.getById(id);
         if (calendar == null) {
             return R.fail(404, "日历不存在");
@@ -66,9 +66,9 @@ public class ImCalendarController {
     @Operation(summary = "新建日历事件", description = "为当前登录用户创建日历事件")
     public R<Void> save(@Valid @RequestBody ImCalendar calendar) {
         Long currentUserId = requireLoginUserId();
-        // 20261016-陈伟华-修复越权：原实现直接信任请求体里的 userId，可替他人创建日历，这里强制归属为登录用户。
+        // 原实现直接信任请求体里的 userId，可替他人创建日历，这里强制归属为登录用户。
         //
-        // 20261017-补漏：仅强制 userId 不够。ImCalendarRepositoryImpl.save 是按 id 是否为 null 分派的
+        // 仅强制 userId 不够。ImCalendarRepositoryImpl.save 是按 id 是否为 null 分派的
         //（null → insert，否则 → updateCalendar，而 updateCalendar 的 WHERE 只有 id），
         // 于是本接口只要 body 里带一个别人的 id，就会以 POST 的名义改写他人整行日程，
         // 完全绕过下面 update() 里的 isOwnedByCurrentUser 校验 —— 等于同一漏洞换个 HTTP 方法就能打。
@@ -86,7 +86,7 @@ public class ImCalendarController {
     @Operation(summary = "更新日历事件", description = "更新当前登录用户自己的日历事件")
     public R<Void> update(@Valid @RequestBody ImCalendar calendar) {
         Long currentUserId = requireLoginUserId();
-        // 20261016-陈伟华-修复越权：原实现与新建共用 save，会带着请求体里的 id 覆盖任意日历，
+        // 原实现与新建共用 save，会带着请求体里的 id 覆盖任意日历，
         // 且 userId 可被篡改为他人；这里先校验归属，再强制归属为登录用户。
         if (calendar.getId() == null) {
             return R.fail("日历ID不能为空");
@@ -105,7 +105,7 @@ public class ImCalendarController {
     public R<Void> delete(
             @Parameter(description = "日历ID") @PathVariable Long id) {
         Long currentUserId = requireLoginUserId();
-        // 20261016-陈伟华-修复越权：原实现只按 id 删除，任意登录用户可删他人日程，这里补归属校验。
+        // 原实现只按 id 删除，任意登录用户可删他人日程，这里补归属校验。
         if (!isOwnedByCurrentUser(id, currentUserId)) {
             return R.fail(403, "无权删除他人日历");
         }
@@ -121,7 +121,7 @@ public class ImCalendarController {
             @Parameter(description = "开始时间") @RequestParam String startTime,
             @Parameter(description = "结束时间") @RequestParam String endTime) {
         Long currentUserId = requireLoginUserId();
-        // 20261016-陈伟华-修复越权：原实现只按 id 改时间，任意登录用户可改他人日程，这里补归属校验。
+        // 原实现只按 id 改时间，任意登录用户可改他人日程，这里补归属校验。
         if (!isOwnedByCurrentUser(id, currentUserId)) {
             return R.fail(403, "无权修改他人日历");
         }
@@ -137,7 +137,7 @@ public class ImCalendarController {
             @Parameter(description = "开始时间") @RequestParam String startTime,
             @Parameter(description = "结束时间") @RequestParam String endTime) {
         Long currentUserId = requireLoginUserId();
-        // 20261016-陈伟华-修复越权：原实现只按 id 改时间，任意登录用户可改他人日程，这里补归属校验。
+        // 原实现只按 id 改时间，任意登录用户可改他人日程，这里补归属校验。
         if (!isOwnedByCurrentUser(id, currentUserId)) {
             return R.fail(403, "无权修改他人日历");
         }
@@ -148,10 +148,9 @@ public class ImCalendarController {
     /**
      * 取当前登录用户 ID，取不到即视为未登录。
      *
-     * <p>20261016-chenweihua-安全加固：本项目 Sa-Token 的 {@code NotLoginException} 没有单参构造，
+     * <p>：本项目 Sa-Token 的 {@code NotLoginException} 没有单参构造，
      * 必须带 loginType + type，由全局 handler 映射成 401；「取不到登录人」不能降级成查全部/空结果。</p>
      *
-     * @author chenweihua @date 2026-10-16
      */
     private Long requireLoginUserId() {
         Long userId = securityUtil.getCurrentUserId();
@@ -164,11 +163,10 @@ public class ImCalendarController {
     /**
      * 判断日历是否属于当前登录用户。
      *
-     * <p>20261016-chenweihua-安全加固：按 id 的写操作（更新/删除/缩放/拖拽）原先完全不带归属校验，
+     * <p>：按 id 的写操作（更新/删除/缩放/拖拽）原先完全不带归属校验，
      * 任意登录用户只要拿到别人的日历 id 就能改写或删除。这里统一以「查到的 userId == 登录用户」为准；
      * 日历不存在与不属于本人返回同一个结果，避免通过响应差异探测他人日历是否存在。</p>
      *
-     * @author chenweihua @date 2026-10-16
      */
     private boolean isOwnedByCurrentUser(Long id, Long currentUserId) {
         ImCalendar calendar = calendarService.getById(id);

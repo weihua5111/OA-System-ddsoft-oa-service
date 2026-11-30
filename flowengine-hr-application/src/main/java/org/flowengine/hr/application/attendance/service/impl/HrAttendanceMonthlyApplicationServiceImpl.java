@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 考勤月报应用服务实现（只读 page/detail）。
- * 20261117-chenweihua：月报是派生投影（aggregateDaily 聚合 + 加班单据回填，T5 写路径），
+ * 月报是派生投影（aggregateDaily 聚合 + 加班单据回填，T5 写路径），
  * 锁定字段 locked/lockedBy/lockedTime 只读（锁定/解锁 T5 服务维护，TC-ATT-09/10）；
  * 锁定后禁改由 T5 聚合/锁定服务把关，本只读服务不涉写裁决。
  */

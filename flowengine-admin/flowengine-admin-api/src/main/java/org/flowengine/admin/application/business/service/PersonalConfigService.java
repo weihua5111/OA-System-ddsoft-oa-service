@@ -4,7 +4,6 @@ package org.flowengine.admin.application.business.service;
  * 个人设置-系统配置 KV 服务
  * 以 config_key 唯一键存取 JSON 值，保存返回真实写库结果，杜绝"假成功"
  *
- * @author ChenWeihua
  */
 public interface PersonalConfigService {
 

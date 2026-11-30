@@ -12,8 +12,7 @@ import java.util.List;
 
 /**
  * 个人设置 - 移动端TabBar配置实体
- * 
- * @author ChenWeihua
+ *
  */
 @Data
 @Accessors(chain = true)

@@ -1,5 +1,5 @@
 -- ================================================================
--- 20261105-chenweihua：修正步骤按钮配置的 position 语义，并让 list 与五角色结构同源
+-- 修正步骤按钮配置的 position 语义，并让 list 与五角色结构同源
 -- ================================================================
 -- 【问题】
 --   1) V20261105_06 写 button_config 时把 position 写成了「按钮序号」（0..12 的整数），
@@ -23,7 +23,7 @@ BEGIN;
 CREATE TABLE IF NOT EXISTS fe_wf_step_setting_legacy_bak_20261105_03 AS
 SELECT * FROM fe_wf_step_setting_legacy;
 
--- 20261105-chenweihua：剥掉某个角色某个状态下的全部 position 字段。
+-- 剥掉某个角色某个状态下的全部 position 字段。
 -- 用函数而不是十层 jsonb_set 嵌套：嵌套超过几层后可读性极差且容易写错括号配对。
 -- 路径不存在时返回 NULL，配合调用处的 CASE 保证不会凭空创建空角色。
 CREATE OR REPLACE FUNCTION pg_temp.rm_pos(cfg jsonb, role_key text, inst_type text)
@@ -128,7 +128,7 @@ WITH sponsor_do AS (
       AND jsonb_typeof(s.button_config::jsonb->'sponsor'->'do') = 'array'
 ), normalized AS (
     SELECT model_id, proc_version, step_id, cfg,
-           -- 20261105-chenweihua：路径必须是 '{sponsor}' 而不是 '{sponsor,do}'。
+           -- 路径必须是 '{sponsor}' 而不是 '{sponsor,do}'。
            -- jsonb_set 的路径是「逐层下钻」，'{sponsor,do}' 表示进入 sponsor 再找 do 这个键；
            -- 而这里要替换的是 sponsor 整个对象，于是 do 的值会被塞成 sponsor.do 本身
            -- （实测 sponsor.do 变成 {"list":[...]}），配置结构直接损坏。

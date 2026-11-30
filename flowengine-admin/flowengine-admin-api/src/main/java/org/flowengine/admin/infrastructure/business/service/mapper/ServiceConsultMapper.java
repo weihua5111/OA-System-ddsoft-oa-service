@@ -10,7 +10,6 @@ import org.flowengine.admin.domain.model.business.service.entity.ServiceConsultP
 /**
  * 服务咨询 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ServiceConsultMapper extends BaseMapper<ServiceConsultPO> {

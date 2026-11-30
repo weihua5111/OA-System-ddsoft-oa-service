@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * BI导出任务实体
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("bi_export_task")

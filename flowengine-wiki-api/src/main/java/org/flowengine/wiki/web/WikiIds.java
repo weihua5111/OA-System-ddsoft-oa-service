@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 
 /**
  * 接口层雪花 ID 解析（照 answer 域 AnswerIds 先例）。
- * 20261127-chenweihua：雪花 ID 是 19 位，超 JS 最大安全整数（2^53-1），
+ * 雪花 ID 是 19 位，超 JS 最大安全整数（2^53-1），
  * 前端只能按字符串传输，路径参数一律 String 接收再还原 Long。
  * 与消费方同包（package-private），空白返回 null、非法抛业务异常。
  */

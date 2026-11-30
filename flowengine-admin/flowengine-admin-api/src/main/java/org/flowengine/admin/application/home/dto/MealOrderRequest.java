@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 订餐请求DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "订餐请求DTO")

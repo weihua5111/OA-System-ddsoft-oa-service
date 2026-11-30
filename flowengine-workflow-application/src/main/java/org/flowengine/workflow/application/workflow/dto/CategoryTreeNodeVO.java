@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 分类树节点VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(name = "CategoryTreeNodeVO", description = "分类树节点")

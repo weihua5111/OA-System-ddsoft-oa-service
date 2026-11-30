@@ -17,7 +17,6 @@ import java.util.concurrent.TimeUnit;
  * 搜索缓存服务 - Redis多级缓存
  * 高性能：本地缓存 + Redis分布式缓存
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

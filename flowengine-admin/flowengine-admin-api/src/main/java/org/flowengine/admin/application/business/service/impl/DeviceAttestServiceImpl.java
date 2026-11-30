@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 官方客户端准入服务实现（20261121-chenweihua）。
+ * 官方客户端准入服务实现（。
  *
  * <p>challenge 在一次请求中承担两个职责：服务端质询值 + 防重放令牌。
  * 签发时写 {@code device-attest:challenge:<value>}，验签通过后用

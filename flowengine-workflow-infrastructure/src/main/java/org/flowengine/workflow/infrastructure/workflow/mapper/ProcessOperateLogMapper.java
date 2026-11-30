@@ -31,7 +31,7 @@ public interface ProcessOperateLogMapper extends BaseMapper<ProcessOperateLogPO>
     java.util.List<ProcessOperateLogPO> selectByOperator(@Param("operator") String operator);
 
     /**
-     * 20260721-新增：自定义INSERT，解决 BaseMapper.insert 不生成 operator/action 列的问题。
+     * 自定义INSERT，解决 BaseMapper.insert 不生成 operator/action 列的问题。
      *
      * <p>根因：
      * - fe_wf_operate_log 表有 15 列，PO 有多个字段被 @TableField(exist=false) 排除
@@ -62,7 +62,7 @@ public interface ProcessOperateLogMapper extends BaseMapper<ProcessOperateLogPO>
     int insertWithAllColumns(@Param("po") ProcessOperateLogPO po);
 
     /**
-     * 20260721-新增：安全插入操作日志（null 容忍版本）。
+     * 安全插入操作日志（null 容忍版本）。
      *
      * <p>功能与 insertWithAllColumns 相同，但做运行时兜底：
      * - operator 为空时自动填充 "unknown"（避免 NOT NULL 约束报错）
@@ -97,7 +97,7 @@ public interface ProcessOperateLogMapper extends BaseMapper<ProcessOperateLogPO>
     int deleteByProcKey(@Param("procKey") String procKey);
 
     /**
-     * 20261018-chenweihua-新增：按「流程定义 + 操作时间区间」统计<b>各步骤</b>的办理次数。
+     * 新增：按「流程定义 + 操作时间区间」统计<b>各步骤</b>的办理次数。
      *
      * <p>背景：{@code ProcessMonitorController#countInstStepDealNum} 要的是
      * 「某流程在指定日期区间内每个节点各办了多少件」。原实现没有任何查询能力，

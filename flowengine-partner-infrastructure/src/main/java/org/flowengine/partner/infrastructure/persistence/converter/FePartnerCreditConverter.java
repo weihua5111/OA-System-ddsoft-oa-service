@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerCreditPO;
 
 /**
  * FePartnerCredit 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：实体 limit ↔ PO creditLimit（credit_limit 列）；无日期列。
+ * 实体 limit ↔ PO creditLimit（credit_limit 列）；无日期列。
  */
 public final class FePartnerCreditConverter {
 

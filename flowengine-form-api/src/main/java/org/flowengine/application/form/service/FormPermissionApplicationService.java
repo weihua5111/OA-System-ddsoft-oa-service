@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-表单权限应用服务
+ * 表单权限应用服务
  * 用于表单权限管理
  */
 @Service
@@ -28,7 +28,7 @@ public class FormPermissionApplicationService {
     private final FormDesignMapper formDesignMapper;
 
     /**
-     * 20260328-陈伟华-保存表单权限
+     * 保存表单权限
      */
     @Transactional
     public boolean savePermission(FormPermissionDTO dto, String userId) {
@@ -50,7 +50,7 @@ public class FormPermissionApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取表单权限
+     * 获取表单权限
      */
     public FormPermissionDTO getPermission(Integer formId) {
         FormDesign form = repository.findById(formId)
@@ -70,7 +70,7 @@ public class FormPermissionApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-检查用户是否有表单访问权限
+     * 检查用户是否有表单访问权限
      */
     public boolean hasPermission(Integer formId, String userId) {
         FormDesign form = repository.findById(formId).orElse(null);
@@ -91,7 +91,6 @@ public class FormPermissionApplicationService {
     }
 
     /**
-     * 20260604-分页查询表单列表
      */
     public Map<String, Object> findFormPage(String formName, String formGroup, Integer type,
                                           Integer pageNo, Integer pageSize) {

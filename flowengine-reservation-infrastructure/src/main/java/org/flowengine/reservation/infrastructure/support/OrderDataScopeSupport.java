@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 订单数据权限过滤支持（基础设施层）。
- * 20261007-chenweihua：P3-20 的三模式（ALL / DEPT / SERVICE）只在本类落地一次，
+ * 20 的三模式（ALL / DEPT / SERVICE）只在本类落地一次，
  * 所有订单查询统一调用 {@link #apply}，查询方法本身不写任何权限条件。
  *
  * <p><b>为什么不做成 MyBatis 拦截器</b>：拦截器全局生效，会连统计聚合、定时任务、
@@ -19,7 +19,7 @@ import java.util.List;
  * 比显式调用更容易漏。显式调用的代价是每个查询多一行代码，
  * 收益是「谁能看到什么」在调用处一眼可见，review 时能逐条核对。
  *
- * <p><b>20261009-audit</b>：本类原先还承担「查部门树 / 部门名」的职责，
+ * <p><b>：本类原先还承担「查部门树 / 部门名」的职责，
  * 导致应用层为拿部门名而直接依赖 infrastructure，违反规范 §5.4（application 不得依赖 infrastructure）。
  * 那部分已拆到 {@code DeptScopeRepositoryImpl}（实现领域端口 {@code DeptScopeRepository}），
  * 本类只保留「把过滤条件下推到 SQL」的纯基础设施职责。

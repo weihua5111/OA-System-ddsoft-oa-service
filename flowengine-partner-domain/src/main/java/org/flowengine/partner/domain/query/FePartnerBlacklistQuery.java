@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 伙伴黑名单/灰名单列表查询条件（契约 01 卷资源 blacklist，owner 档）。
- * 20261115-chenweihua：scope=mine|dept|all 经父伙伴归属收敛（子资源表无归属列）。
+ * scope=mine|dept|all 经父伙伴归属收敛（子资源表无归属列）。
  * 注意：本 Query 的 scope 是数据范围口径；实体上的 scope 字段是「生效范围 group/company」，两者不同。
  */
 @Data

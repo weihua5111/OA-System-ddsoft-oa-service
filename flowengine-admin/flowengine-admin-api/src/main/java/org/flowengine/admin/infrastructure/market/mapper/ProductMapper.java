@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 产品Mapper接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface ProductMapper extends BaseMapper<ProductEntity> {

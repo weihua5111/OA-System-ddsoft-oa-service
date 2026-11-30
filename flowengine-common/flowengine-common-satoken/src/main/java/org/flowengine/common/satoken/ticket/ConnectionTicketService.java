@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  *   <li>由已登录会话签发 —— 未登录拿不到票，票也不能兑换出超出原会话的权限；</li>
  *   <li>不删除、只过期 —— SSE / WebSocket 客户端断线重连时会复用同一个 URL，
  *       做成一次性会让所有自动重连都失败，故以短 TTL 代替一次性语义。
- *       20261017-R3-007：默认 TTL 由 60s 收紧到 30s，缩短截获后的重放窗口；
+ *       007：默认 TTL 由 60s 收紧到 30s，缩短截获后的重放窗口；
  *       严格一次性消费（resolve 后删除）会打断 common-sse 的断线重连复用，
  *       需前端重连时重新调 /auth/connection-ticket 换票后才能启用，故本次仅缩短时效。</li>
  * </ul>
@@ -68,7 +68,7 @@ public class ConnectionTicketService {
             return null;
         }
         String ticket = UUID.randomUUID().toString().replace("-", "");
-        // 20261113-chenweihua：票据值由纯 token 改为 {token, scope} 结构，握手侧验用途
+        // 票据值由纯 token 改为 {token, scope} 结构，握手侧验用途
         Map<String, String> payload = new HashMap<>();
         payload.put("token", tokenValue);
         payload.put("scope", scope == null ? "" : scope);

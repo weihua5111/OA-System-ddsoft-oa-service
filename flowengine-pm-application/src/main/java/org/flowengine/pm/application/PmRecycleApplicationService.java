@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 回收站应用服务（20261127-chenweihua，契约 05 §27，B12）
+ * 回收站应用服务（，契约 05 §27，B12）
  * <p>
  * 批次可见/可操作口径：项目负责人（manager_id）或 owner/admin 角色成员，superadmin 全量。
  * 项目批次删除时成员同批被逻辑删，角色判定失效，故鉴权走含已删项目的 manager_id 兜底。

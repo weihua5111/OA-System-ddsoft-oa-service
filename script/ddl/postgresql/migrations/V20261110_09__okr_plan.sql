@@ -60,7 +60,7 @@ COMMENT ON COLUMN fe_okr_plan.owner_id IS '计划负责人；为空时服务层�
 COMMENT ON COLUMN fe_okr_plan.dept_id IS '归属部门，数据权限用';
 COMMENT ON COLUMN fe_okr_plan.sort_order IS '同 KR 内展示顺序，小在前';
 COMMENT ON COLUMN fe_okr_plan.del_flag IS '逻辑删除：0 未删 / 1 已删';
--- 20261110-chenweihua（审计 C11）：这一列原先注释成「乐观锁」，但全模块没有任何 PO 标注
+-- C11）：这一列原先注释成「乐观锁」，但全模块没有任何 PO 标注
 -- @Version（V20261010_01 建表时也只是按规范表清单预留），并发保护实际靠的是服务层的
 -- 条件更新与唯一约束。照抄 fe_okr_relation / fe_okr_report 的口径写清「未启用」，
 -- 避免后来人以为改冲突已有版本控制兜底。

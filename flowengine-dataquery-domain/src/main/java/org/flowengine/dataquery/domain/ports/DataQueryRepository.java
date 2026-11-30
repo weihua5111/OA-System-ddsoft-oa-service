@@ -5,7 +5,7 @@ import org.flowengine.dataquery.domain.entity.DataQueryConfig;
 
 /**
  * 查询系统配置仓储端口（实现见 infrastructure）。
- * 20261116-chenweihua：领域层只声明「要什么」，不声明「怎么查」；
+ * 领域层只声明「要什么」，不声明「怎么查」；
  * 表名、列名、JSON 转换一律留在 infrastructure。
  */
 public interface DataQueryRepository {

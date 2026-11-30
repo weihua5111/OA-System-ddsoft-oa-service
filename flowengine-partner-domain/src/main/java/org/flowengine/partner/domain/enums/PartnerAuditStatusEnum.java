@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 审核计划状态（契约 05 卷 §5.7 专项族 audit，字典 audit_status）。
- * 20261116-chenweihua：真源 demo/audit.ts AuditStatus / auditStatusLabel。
+ * 真源 demo/audit.ts AuditStatus / auditStatusLabel。
  * planned 待审核 → in_progress 审核中 → completed 已完成；planned/in_progress 可 cancelled 已取消。
  */
 @Getter

@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 /**
  * 质检登记入参（契约 02 卷 §2.3 POST /partner/fulfillment/quality-check）。
  *
- * <p>20261115-chenweihua：兼容契约 {@code type/inspectQty/unqualifiedQty} 与
+ * <p>：兼容契约 {@code type/inspectQty/unqualifiedQty} 与
  * demo {@code checkType/inspectedQty/defectQty} 两套命名（别名分立字段，服务择取）。
  * result/concession 为 demo 真源必需字段（契约入参表省略，按 README 行为以分卷+demo 为准补齐）：
  * result 决定合格/不合格，concession 决定是否让步接收。

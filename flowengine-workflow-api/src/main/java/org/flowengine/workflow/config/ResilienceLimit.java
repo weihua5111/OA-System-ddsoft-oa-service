@@ -26,8 +26,6 @@ import java.lang.annotation.*;
  * public R export(...) { }
  * </pre>
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)

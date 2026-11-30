@@ -6,8 +6,6 @@ import lombok.EqualsAndHashCode;
 /**
  * 小组查询 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

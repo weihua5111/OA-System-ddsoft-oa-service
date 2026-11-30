@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 通讯录整体配置 Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface AddressSettingMapper extends BaseMapper<AddressSetting> {

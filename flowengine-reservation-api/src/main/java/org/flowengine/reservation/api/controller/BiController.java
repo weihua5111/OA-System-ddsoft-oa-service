@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * BI 大屏接口。
- * 20261007-chenweihua：P0 §1.4 冻结——GET /reservation/bi/panel?panel=code，
+ * P0 §1.4 冻结——GET /reservation/bi/panel?panel=code，
  * 权限 reservation:bi:view（大屏是管理视角数据，不放匿名）。
  */
 @Slf4j

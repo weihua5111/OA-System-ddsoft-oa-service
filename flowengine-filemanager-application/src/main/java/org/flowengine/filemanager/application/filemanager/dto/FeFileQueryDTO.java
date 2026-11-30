@@ -4,9 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Positive;
 
 /**
- * 20260328-陈伟华-文件查询请求 DTO
+ * 文件查询请求 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "文件查询请求")
 public class FeFileQueryDTO {

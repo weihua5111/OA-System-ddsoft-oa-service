@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 伙伴订单持久化对象（fe_partner_portal_order，迁移 43）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * 各 *_at 是 date 列（demo 日期粒度），用 LocalDate 落库；price 是「元/件」numeric(18,2)。

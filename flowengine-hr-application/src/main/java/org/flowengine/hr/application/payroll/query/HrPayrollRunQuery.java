@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 薪酬核算单列表查询条件（对齐仓储 selectPage 过滤能力，字符串 isNotBlank 精确）。
- * 20261117-chenweihua：只读资源（写经 T5 核算服务）；scopeDeptIds JSON 整块列不作分页过滤。
+ * 只读资源（写经 T5 核算服务）；scopeDeptIds JSON 整块列不作分页过滤。
  */
 @Data
 @Accessors(chain = true)

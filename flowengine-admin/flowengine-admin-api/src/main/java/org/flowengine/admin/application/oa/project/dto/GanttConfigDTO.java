@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 甘特图配置DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class GanttConfigDTO implements Serializable {

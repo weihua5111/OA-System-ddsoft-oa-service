@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 元监控（契约 alertMeta）。口径见任务书 §5.6：
  * 评估单元 = 指标×月；只在有标签期上评估；precision = hit/detected*100；
  * recall = hit/labeled*100；coverage = labeled/全部监测期数*100；missed = labeled-hit。

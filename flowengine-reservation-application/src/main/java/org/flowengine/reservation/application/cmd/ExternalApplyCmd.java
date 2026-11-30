@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 /**
  * 外部人员（非员工）预约入参。
- * 20261007-chenweihua：P3-4。外部人员用「手机号 + 短信验证码」免登，
+ * 4。外部人员用「手机号 + 短信验证码」免登，
  * 因此必须同时带 mobile 与 code；姓名与单位在首次预约时建档，二次预约只带手机号即可。
  *
  * @param mobile      手机号，必填

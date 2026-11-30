@@ -10,7 +10,7 @@ import tools.jackson.databind.ValueSerializer;
 /**
  * JSON text 列的出参序列化器。
  *
- * 20261115-chenweihua：契约 00 卷规定 partner 的 JSON 一律落 <b>text 列</b>（不是 jsonb），
+ * 契约 00 卷规定 partner 的 JSON 一律落 <b>text 列</b>（不是 jsonb），
  * 领域实体按 String 承接，但契约对外形状是数组 / 对象。若把 String 原样输出，
  * 响应里会多一层引号，前端拿到的是 {@code "[]"} 这种字符串，按数组解析必然失败。
  * 机制与 crm 的 JsonbTextSerializer 相同，仅列类型不同。

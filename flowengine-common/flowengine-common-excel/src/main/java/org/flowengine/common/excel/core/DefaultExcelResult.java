@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 默认excel返回对象
  *
- * @author Yjoioooo
- * @author 陈伟华
  */
 public class DefaultExcelResult<T> implements ExcelResult<T> {
 

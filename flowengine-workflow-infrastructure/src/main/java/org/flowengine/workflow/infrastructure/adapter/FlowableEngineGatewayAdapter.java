@@ -27,8 +27,6 @@ import java.util.Map;
  *       因此这层收敛不丢任何信息。</li>
  * </ol>
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -55,7 +53,7 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         flowableEngineService.deleteProcessDefinitionByKey(processDefinitionKey);
     }
 
-    // ==================== 20261014-A0-2 第 6 批新增（薄委托） ====================
+    // ====================  第 6 批新增（薄委托） ====================
 
     /**
      * {@inheritDoc}
@@ -121,7 +119,7 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         return flowableEngineService.getVariables(executionId);
     }
 
-    // ==================== 20261014-A0-2 第 6 批（第二批新增，薄委托） ====================
+    // ====================  第 6 批（第二批新增，薄委托） ====================
 
     /** {@inheritDoc} 单参原样转交。 */
     @Override
@@ -160,7 +158,7 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         return flowableEngineService.findProcInstIdByBusinessKey(businessKey);
     }
 
-    // ==================== 20261014-A0-2 第 6 批 第二轮 新增（薄委托） ====================
+    // ====================  第 6 批 第二轮 新增（薄委托） ====================
     // 背景：ProcessInstanceStatisticsService / ProcessInstanceDisplayService 此前直接注入
     // FlowableEngineService，按绞杀者范式把其真正调用的 6 个动作提升为端口方法。
 

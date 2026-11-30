@@ -1,5 +1,5 @@
 -- =====================================================================
--- 20261013-chenweihua: 物理表同步状态表
+-- 物理表同步状态表
 --
 -- 为什么需要这张表（方案 §9.2 / 清单 B2）：
 --   建表是异步的（设计器有 900ms 防抖自动保存，同步 DDL 会阻塞核心路径），
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS fe_frm_table_sync_status (
     status          VARCHAR(16)  NOT NULL DEFAULT 'PENDING',
     error_message   VARCHAR(1000),
 
-    -- 20261013-chenweihua: 前端提示文案所需统计（建表后回填，失败时为 NULL）
+    -- 前端提示文案所需统计（建表后回填，失败时为 NULL）
     total_fields    INT,
     added_fields    INT,
     retired_fields  INT,

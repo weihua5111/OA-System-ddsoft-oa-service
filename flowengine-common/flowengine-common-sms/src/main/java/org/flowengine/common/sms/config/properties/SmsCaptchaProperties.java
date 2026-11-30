@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * 短信验证码配置
  *
- * <p>20261020-chenweihua-新增。</p>
+ * <p>。</p>
  *
  * <p>配合 {@code sms4j.configs.<configId>} 使用：configId 指向 sms4j 里的那套
  * 供应商配置（accessKey / 签名 / 模板），本类只管「用哪一套、模板是哪个、码几位」。</p>
@@ -14,8 +14,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <p>默认 {@code enabled=false}：短信需要真实的服务商账号、签名与模板，
  * 没配就开只会产生发送失败的噪音；配置齐了再打开即可。</p>
  *
- * @author chenweihua
- * @date 2026-10-20
  */
 @Data
 @ConfigurationProperties(prefix = "captcha.sms")

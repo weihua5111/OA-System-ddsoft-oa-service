@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 门户资质应用服务（契约 05 卷 §5.6 专项族 portal）。
- * 20261116-chenweihua：只注入 Repository 端口（资质端口 + 主档端口）。
+ * 只注入 Repository 端口（资质端口 + 主档端口）。
  *
  * <p>提交守卫序逐字搬 demo submitQual/checkQual：门户准入（合格伙伴，与 inquiry/order 门户闸一致适用）→
  * 校验外壳「资质提交被拦截：{逐条原因}」（资质名称 → 证照编号 → 附件 → 有效期晚于今天，分号拼接）→

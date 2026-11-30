@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * 导入导出接口（20261127-chenweihua，契约 05 §26）
+ * 导入导出接口（，契约 05 §26）
  */
 @Slf4j
 @RequiredArgsConstructor

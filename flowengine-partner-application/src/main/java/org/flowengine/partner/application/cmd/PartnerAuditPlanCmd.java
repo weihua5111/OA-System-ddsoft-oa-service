@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 新建审核计划入参（契约 05 卷 §5.7 POST /partner/audit，真源 demo/audit.ts AuditInput）。
- * 20261116-chenweihua：partnerId/type/scope/plannedDate/auditor；缺省 status=planned，编号后端生成。
+ * partnerId/type/scope/plannedDate/auditor；缺省 status=planned，编号后端生成。
  */
 @Data
 @Accessors(chain = true)

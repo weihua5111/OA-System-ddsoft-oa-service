@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 /**
  * 通话记录命令对象。
- * 20261026-chenweihua：只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
+ * 只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
  * delFlag/tenantId/version）由服务端维护，前端提交一律忽略。
  *
  * <p><b>通话时间由服务端兜底</b>：这一列是列表排序与「某段时间内打了多少通电话」统计的依据，

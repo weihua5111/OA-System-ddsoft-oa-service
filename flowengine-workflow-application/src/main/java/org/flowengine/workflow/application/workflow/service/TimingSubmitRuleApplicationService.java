@@ -26,8 +26,6 @@ import java.util.UUID;
  * 定时提交规则配置应用服务
  * 提供流程模型定时提交规则的保存、查询、删除等业务逻辑
  *
- * @author 陈伟华 Developer
- * @since 2026-07-14
  */
 @Service
 @RequiredArgsConstructor

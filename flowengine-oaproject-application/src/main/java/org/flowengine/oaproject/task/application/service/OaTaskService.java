@@ -11,7 +11,7 @@ public interface OaTaskService {
 
     OaTaskVO getTaskDetail(Long id);
 
-    /** 20261120-chenweihua 查看详情并写查看日志（仅控制器入口调用，内部调用走单参方法） */
+    /**  查看详情并写查看日志（仅控制器入口调用，内部调用走单参方法） */
     OaTaskVO getTaskDetail(Long id, Long operatorId, String operatorName);
 
     OaTaskVO getTaskByTaskNo(String taskNo);
@@ -19,7 +19,7 @@ public interface OaTaskService {
     /**
      * 查询指定任务的直接子任务列表（parent_id = taskId，只下钻一层）。
      *
-     * <p>20261023-chenweihua：任务分解面板与「检查事项必须关联子任务」的下拉都依赖此查询，
+     * <p>：任务分解面板与「检查事项必须关联子任务」的下拉都依赖此查询，
      * 现有 /page 接口的 OaTaskQueryDTO 无 parentId 条件，树接口返回的是 TaskTreeVO 结构，均不适用。
      */
     List<OaTaskVO> getChildren(Long taskId);
@@ -35,7 +35,7 @@ public interface OaTaskService {
     void updateTaskStatus(Long id, Integer status, Long userId, String userName);
 
     /**
-     * 20261023-chenweihua 带原因的状态流转。前端抽屉与监控台改状态时都会让用户填写原因，
+     * 带原因的状态流转。前端抽屉与监控台改状态时都会让用户填写原因，
      * 此前控制器不接收该参数，原因被静默丢弃，日志只剩「进行中 → 已完成」看不出改动依据。
      * 保留 4 参版本供内部事务方法（finish/pause/acceptance 等）委托，避免为一句原因
      * 改动 7 处内部调用点。

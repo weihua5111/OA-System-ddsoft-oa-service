@@ -14,8 +14,6 @@ import java.util.Map;
  * <p>登录态集成涉及企微应用授权，按业务指示暂缓；此处提供消息发送适配的探测与入口。
  * 未启用企微发送器时 {@code /wecom/status} 返回未启用，发送接口返回不支持提示。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/wecom")

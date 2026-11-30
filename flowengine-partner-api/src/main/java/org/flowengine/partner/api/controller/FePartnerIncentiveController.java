@@ -19,10 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 统一激励专项动作接口（契约 04 卷 §4.2，路径前缀 /partner/incentive）。
  *
- * <p>20261116-chenweihua：试算绝不落库（前端先看结果再决定是否执行）；
+ * <p>：试算绝不落库（前端先看结果再决定是否执行）；
  * 成本为单一口径（计提 + 价格保护），partnerId 可空 = 全伙伴聚合。金额单位万元。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerIncentiveController")

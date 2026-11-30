@@ -9,9 +9,7 @@ import java.time.LocalDateTime;
 /**
  * 电子书章节实体
  *
- * @author 陈伟华
- * @since JDK 25
- * @note 20260409优化：移除 MyBatis-Plus 注解，保持领域模型纯净
+ * 20260409优化：移除 MyBatis-Plus 注解，保持领域模型纯净
  */
 @Data
 public class EbookChapter implements Serializable {

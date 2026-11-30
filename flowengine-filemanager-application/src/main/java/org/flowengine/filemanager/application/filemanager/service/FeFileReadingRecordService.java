@@ -17,10 +17,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
- * 20260603-文件阅读记录服务
  * 实现：开始阅读、结束阅读、阅读历史、阅读统计
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
@@ -41,7 +40,6 @@ public class FeFileReadingRecordService {
     // ==================== 开始阅读 ====================
 
     /**
-     * 20260904-开始阅读记录
      * 如果存在未完成的阅读记录，则返回该记录；否则创建新记录
      */
     @Transactional(rollbackFor = Exception.class)
@@ -102,7 +100,6 @@ public class FeFileReadingRecordService {
     }
 
     /**
-     * 20260603-开始阅读（异步）
      */
     @Async
     public void startReadingAsync(String userId, String userName, Long fileId,
@@ -117,7 +114,6 @@ public class FeFileReadingRecordService {
     // ==================== 结束阅读 ====================
 
     /**
-     * 20260603-结束阅读记录
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> endReading(Long recordId, String userId) {
@@ -158,7 +154,6 @@ public class FeFileReadingRecordService {
     }
 
     /**
-     * 20260603-暂停阅读
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> pauseReading(Long recordId, String userId) {
@@ -180,7 +175,6 @@ public class FeFileReadingRecordService {
     }
 
     /**
-     * 20260603-继续阅读
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> resumeReading(Long recordId, String userId) {
@@ -204,7 +198,6 @@ public class FeFileReadingRecordService {
     // ==================== 阅读历史 ====================
 
     /**
-     * 20260603-查询阅读历史
      */
     public Map<String, Object> getReadingHistory(String userId, Long fileId, String fileName,
                                                   String startDate, String endDate,
@@ -227,7 +220,6 @@ public class FeFileReadingRecordService {
     }
 
     /**
-     * 20260603-查询文件的阅读记录
      */
     public Map<String, Object> getFileReadingRecords(Long fileId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -246,7 +238,6 @@ public class FeFileReadingRecordService {
     }
 
     /**
-     * 20260603-查询用户最近阅读
      */
     public List<FeFileReadingRecordPO> getRecentReading(String userId, int limit) {
         return readingRecordMapper.selectRecentByUserId(userId, limit);
@@ -255,7 +246,6 @@ public class FeFileReadingRecordService {
     // ==================== 阅读统计 ====================
 
     /**
-     * 20260603-获取用户阅读统计
      */
     public Map<String, Object> getUserReadingStatistics(String userId) {
         Integer totalDuration = readingRecordMapper.sumReadDurationByUserId(userId);
@@ -276,7 +266,6 @@ public class FeFileReadingRecordService {
     }
 
     /**
-     * 20260603-获取文件阅读统计
      */
     public Map<String, Object> getFileReadingStatistics(Long fileId) {
         Integer readTimes = readingRecordMapper.countReadTimesByFileId(fileId);
@@ -288,7 +277,6 @@ public class FeFileReadingRecordService {
     }
 
     /**
-     * 20260603-删除阅读记录
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteReadingRecord(Long recordId, String userId) {
@@ -309,7 +297,6 @@ public class FeFileReadingRecordService {
     // ==================== 工具方法 ====================
 
     /**
-     * 20260603-格式化时长（秒转为可读格式）
      */
     public static String formatDuration(Integer seconds) {
         if (seconds == null || seconds <= 0) {

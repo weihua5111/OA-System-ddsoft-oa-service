@@ -20,7 +20,6 @@ import java.util.List;
  * 验收人≠送检人（不相容职务分离）、结论必须附报告、不合格必须写原因。
  * 派生口径集中在 SampleCalc；指标卡/伙伴统计/合格率面板为契约派生端点（回填）。</p>
  *
- * @author flowengine
  */
 public interface FePartnerSampleCheckService {
 

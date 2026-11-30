@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua：任务更新命令（ct 重构 T0-05）
+ * 任务更新命令（ct 重构 T0-05）
  * null 字段=不修改（patch 语义）；状态/负责人不在此改（走状态机/转派专用入口）。
  */
 @Data

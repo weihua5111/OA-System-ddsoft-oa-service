@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 工作小组成员进度DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "工作小组成员进度DTO")

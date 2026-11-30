@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 经销授权新增/修改入参（契约 03 卷 §3.2，附录 A.100.5）。
- * 20261116-chenweihua：字段以附录 A 为准；version 修改必带。
+ * 字段以附录 A 为准；version 修改必带。
  * 修改时 partnerId 不可变更，服务层以存量记录的 partnerId 为准；
  * authNo / status / suspendReason / terminateReason 由服务端维护，不收客户端入参。
  */

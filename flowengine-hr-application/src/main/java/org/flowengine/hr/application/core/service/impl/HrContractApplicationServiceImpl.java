@@ -21,9 +21,9 @@ import java.util.List;
 
 /**
  * 合同应用服务实现。
- * 20261117-chenweihua：日期先后校验（签署≤起始≤到期）；单据审批字段（approvalStatus/processInstanceId/
+ * 日期先后校验（签署≤起始≤到期）；单据审批字段（approvalStatus/processInstanceId/
  * approvedBy/approvedTime/approvalComment）服务端维护，通用 update 一律不覆盖；userId 归属不可迁移。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrContractApplicationService")
 @RequiredArgsConstructor
@@ -36,7 +36,7 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
     private static final String STATUS_ACTIVE = "active";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "合同不存在或已删除";
-    /** 20261117-chenweihua：合同状态五值白名单（与前端 core.ts contractStatus union 同口径） */
+    /** 合同状态五值白名单（与前端 core.ts contractStatus union 同口径） */
     private static final List<String> CONTRACT_STATUSES = List.of("active", "expiring", "expired", "terminated", "renewed");
 
     @Override
@@ -136,7 +136,7 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
             exist.setRemark(cmd.getRemark());
         }
         validateDateOrder(exist.getSignDate(), exist.getStartDate(), exist.getEndDate());
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
@@ -174,7 +174,7 @@ public class HrContractApplicationServiceImpl implements HrContractApplicationSe
         }
     }
 
-    /** 20261117-chenweihua：照 validateKind 口径，非白名单值拒绝落库 */
+    /** 照 validateKind 口径，非白名单值拒绝落库 */
     private void validateContractStatus(String contractStatus) {
         if (!CONTRACT_STATUSES.contains(contractStatus)) {
             throw new ServiceException("合同状态非法，应为 active/expiring/expired/terminated/renewed");

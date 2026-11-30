@@ -23,8 +23,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * IM群组快速应用服务
  *
- * @author 陈伟华
- * @note 20260401-陈伟华-新增：快速应用功能
+ * ：快速应用功能
  */
 @Service
 public class ImGroupQuickAppService {

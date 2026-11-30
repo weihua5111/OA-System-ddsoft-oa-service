@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * 导出取数端口的公共实现。
  *
- * <p>20261026-chenweihua：各模块的取数实现只差三件事 ——
+ * <p>：各模块的取数实现只差三件事 ——
  * 模块名、Query 类型、怎么用仓储取一页。筛选条件映射（前端自由对象 → 模块 Query）
  * 与分页结果包装在基类里统一做，各模块实现只写自己那一行仓储调用。
  *
@@ -56,7 +56,7 @@ public abstract class AbstractCrmExportRowProvider<Q> implements CrmExportRowPro
     /**
      * 内存分页：全量行 + 批次号 → 该批的行与总数。
      *
-     * <p>20261106-chenweihua（审计 B4）：原来两个内存分页的导出（业绩提成、员工绩效）
+     * <p> B4）：原来两个内存分页的导出（业绩提成、员工绩效）
      * 各写了一遍 {@code (pageNum - 1) * pageSize} —— 这两个都是 int，
      * 前端传 {@code pageNum=30000000&pageSize=100} 时乘积溢出成负数，
      * {@code subList(负数, …)} 直接抛 IndexOutOfBoundsException（HTTP 500）。

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 伙伴财务健康接口（契约 05 卷 §5.10 专项族 finance：/partner/finance，仅 list）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows，
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows，
  * 派生健康度字段 debtRatio/profitMargin/level/score/issues/advice 由服务层填充，风险等级排序）。
  * 权限：list → partner:finance:list（菜单迁移随收尾批补）。投影只读，无增删改端点。</p>
  */

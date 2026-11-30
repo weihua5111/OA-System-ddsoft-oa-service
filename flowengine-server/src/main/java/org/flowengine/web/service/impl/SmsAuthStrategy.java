@@ -34,7 +34,6 @@ import org.springframework.stereotype.Service;
 /**
  * SMS authentication strategy
  *
- * @author Michelle.Chung
  */
 @Slf4j
 @Service("sms" + IAuthStrategy.BASE_NAME)
@@ -67,14 +66,14 @@ public class SmsAuthStrategy implements IAuthStrategy {
         model.setActiveTimeout(client.getActiveTimeout());
         model.setExtra(LoginHelper.TENANT_KEY, tenantId);
         model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
-        // 20261002-chenweihua：补齐 userId/username/dept extra（须在 StpUtil.login 前设置），
+        // 补齐 userId/username/dept extra（须在 StpUtil.login 前设置），
         // 与 LoginHelper.login() 口径一致，否则会话重建取不到 userId 导致权限为空
         model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
         model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
         model.setExtra(LoginHelper.DEPT_KEY, loginUser.getDeptId());
         model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
         StpUtil.login(loginUser.getLoginId(), model);
-        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token
+        // 会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token
         LoginHelper.cacheLoginUser(loginUser);
 
         LoginVo loginVo = new LoginVo();
@@ -115,7 +114,7 @@ public class SmsAuthStrategy implements IAuthStrategy {
 
     private SysUserVo loadUserByPhonenumber(String phonenumber) {
         SysUserVo user = userMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getPhonenumber, phonenumber));
-        // 20261018-安全加固（SEC-01-01，账户枚举）：与 PasswordAuthStrategy 同口径处理。
+        // 与 PasswordAuthStrategy 同口径处理。
         // 短信登录原会把「手机号不存在」原样回显，与「验证码错误」形成枚举通道；
         // 日志侧已做脱敏（maskPhoneNumber），响应侧现在同样不再回显。
         if (ObjectUtil.isNull(user)) {

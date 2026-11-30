@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 订阅通知Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface WfSubscribeNotifyMapper extends BaseMapper<WfSubscribeNotifyPO> {
@@ -36,7 +34,7 @@ public interface WfSubscribeNotifyMapper extends BaseMapper<WfSubscribeNotifyPO>
     /**
      * 标记通知为已读
      *
-     * <p>20261019-安全加固（SEC-02-03）：新增 {@code userId} 条件。
+     * <p>：新增 {@code userId} 条件。
      * 原签名只有 notifyId，SQL 的 WHERE 仅 {@code notify_id + del_flag}，
      * 任何登录用户拿他人 notifyId 即可把别人的消息改成已读。
      * 本表存在 {@code user_id} 列（见 {@code countUnreadByUserId} 同文件用法），

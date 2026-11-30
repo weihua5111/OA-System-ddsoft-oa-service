@@ -24,7 +24,7 @@ import static org.mockito.Mockito.*;
  * 开发时间: 2026-09-05
  * 作者: chenweihua
  * <p>
- * 20261112-修订：TaskApplicationService 已重构为薄门面，completeTask 的业务逻辑
+ * TaskApplicationService 已重构为薄门面，completeTask 的业务逻辑
  * （任务校验/意见记录/待办状态更新）整体迁入 TaskExecutionService。
  * 本类改为锁定门面的委托契约：透传调用、异常不吞。
  * 原业务行为断言对应的实现已不在本类，继续 mock Mapper 只会得到假覆盖。

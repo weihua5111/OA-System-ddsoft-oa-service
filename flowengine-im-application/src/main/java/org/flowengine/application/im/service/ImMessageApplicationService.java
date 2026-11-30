@@ -11,14 +11,13 @@ import java.util.Map;
  * 消息应用服务接口（DDD Application 层）
  * 封装消息相关业务逻辑：发送消息、获取历史、已读、撤回等
  *
- * @author 陈伟华
  */
 public interface ImMessageApplicationService {
 
     MessageDTO sendMessage(SendMessageCommand command);
 
     /**
-     * 20261121-chenweihua：服务端代发好友文本消息（不依赖登录上下文，发送人由参数指定）。
+     * 服务端代发好友文本消息（不依赖登录上下文，发送人由参数指定）。
      * <p>
      * {@link #sendMessage} 从 Sa-Token 取当前登录用户作发送人，异步线程/系统账号场景不可用；
      * 本方法供「助手」等系统账号给指定用户发通知类好友消息，复用同一套
@@ -46,7 +45,7 @@ public interface ImMessageApplicationService {
     void markAsRead(String fromUserId, String type);
 
     /**
-     * 20261027-chenweihua：指定读者用户的已读重载（供 /fa 兼容层委托调用）。
+     * 指定读者用户的已读重载（供 /fa 兼容层委托调用）。
      * <p>
      * 2 参版本从 Sa-Token 上下文取当前登录用户，PC 主链路可用；
      * appfa-compat 的上下文口径不同，必须显式传入读者 ID 才能复用同一套
@@ -97,7 +96,7 @@ public interface ImMessageApplicationService {
     void clearSearchHistory();
 
     /**
-     * 20261106-chenweihua：「提及我的消息」分页（当前登录用户）。
+     * 「提及我的消息」分页（当前登录用户）。
      *
      * @param onlyUnread true=只看未读提及
      */
@@ -105,7 +104,7 @@ public interface ImMessageApplicationService {
             boolean onlyUnread, int page, int pageSize);
 
     /**
-     * 20261106-chenweihua：清零某会话的「有人@我」。
+     * 清零某会话的「有人@我」。
      *
      * @param toUserId 群聊=groupId，私聊=对端 userId
      * @param type     friend / group

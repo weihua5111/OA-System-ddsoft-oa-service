@@ -31,15 +31,13 @@ import java.util.stream.Collectors;
 /**
  * SSO统一认证控制器
  * <p>
- * 20260408-依赖倒置改造：不再直接依赖 flowengine-system 的服务接口，
+ * 不再直接依赖 flowengine-system 的服务接口，
  * 改为依赖 flowengine-domain 中定义的领域服务接口（ISys*DomainService）。
  * 实现细节位于 flowengine-infrastructure 层，委托 flowengine-system 完成实际功能。
  * <p>
  * 核心原则：所有登录入口统一走 {@link LoginHelper#login(LoginUser, SaLoginParameter)}，
  * 确保 Sa-Token Session 中存入完整的 LoginUser，LoginHelper.getLoginUser() 全路径可用。
  *
- * @author 陈伟华
- * @date 2026-04-08
  */
 @Slf4j
 @Validated
@@ -134,7 +132,7 @@ public class AdminSsoAuthController {
         model.setExtra(LoginHelper.USER_NAME_KEY, user.getUserName());
         model.setExtra(LoginHelper.DEPT_ID_KEY, user.getDeptId());
         model.setExtra(LoginHelper.DEPT_NAME_KEY, user.getDeptName());
-        // 20260408-新增：SSO应用设置 clientId extra，与 SecurityConfig clientId 校验一致
+        // SSO应用设置 clientId extra，与 SecurityConfig clientId 校验一致
         model.setExtra(LoginHelper.CLIENT_KEY, StringUtils.isNotBlank(appId) ? appId : "sso-app");
 
         // 注册 Sa-Token 会话（统一入口，确保 LoginHelper.getLoginUser() 全路径可用）
@@ -194,7 +192,7 @@ public class AdminSsoAuthController {
     /**
      * SSO统一登出
      * <p>
-     * 20260417-修复：使用 disable + logout 代替不存在的 logoutByTokenValue 方法
+     * 使用 disable + logout 代替不存在的 logoutByTokenValue 方法
      */
     @SaIgnore
     @PostMapping("/logout")
@@ -219,7 +217,7 @@ public class AdminSsoAuthController {
     /**
      * 获取当前登录用户信息
      * <p>
-     * 20260408-修复：直接使用 LoginHelper.getLoginUser() 获取已缓存的完整用户数据，
+     * 直接使用 LoginHelper.getLoginUser() 获取已缓存的完整用户数据，
      * 避免每次都查询数据库，且与系统其他模块行为一致。
      */
     @GetMapping("/user/info")
@@ -250,7 +248,7 @@ public class AdminSsoAuthController {
     /**
      * 获取当前登录用户扩展信息
      * <p>
-     * 20260408-修复：修正逻辑表达式（原来永远返回 null）和空指针问题。
+     * 修正逻辑表达式（原来永远返回 null）和空指针问题。
      */
     @GetMapping("/user/extension")
     public R<Map<String, Object>> getUserExtension() {
@@ -275,7 +273,7 @@ public class AdminSsoAuthController {
     /**
      * 刷新Token
      * <p>
-     * 20260408-修复：刷新 Token 时保持完整的 LoginUser，而非仅用 userId 重新登录，
+     * 刷新 Token 时保持完整的 LoginUser，而非仅用 userId 重新登录，
      * 确保刷新前后 Sa-Token Session 数据一致。
      */
     @SaIgnore

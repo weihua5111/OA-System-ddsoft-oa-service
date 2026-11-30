@@ -38,7 +38,7 @@ import java.util.Set;
 /**
  * 伙伴 360 分析应用服务实现（契约 05 卷 §5.10 专项族 analytics / 附录 A.100.24，真源 demo/analytics.ts）。
  *
- * <p>20261116-chenweihua：只注入 Repository 端口（00 卷分层铁律）。派生投影非持久化，无增删改、无 version。
+ * <p>：只注入 Repository 端口（00 卷分层铁律）。派生投影非持久化，无增删改、无 version。
  * 跨域批量加载（每表一次查询，禁止 N+1）：贡献快照为行键，主档（简称/角色/风险分/状态）、记分卡加权总分、
  * 互动 activeScore、财务健康度（fillHealth）、逾期复审数装成 Map 传入 {@link PartnerAnalyticsCalc} 合成。
  * 记分卡端口无 selectByPartnerIds，用 selectPage(1,500) 全量加载后 readScoreMap + ScorecardCalc.weightedTotal 算总分

@@ -12,7 +12,6 @@ import java.util.Map;
 /**
  * 简历服务接口
  *
- * @author 陈伟华
  */
 public interface ResumeService {
 

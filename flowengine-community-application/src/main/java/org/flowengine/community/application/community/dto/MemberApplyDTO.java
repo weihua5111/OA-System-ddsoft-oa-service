@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 成员申请/邀请 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class MemberApplyDTO {

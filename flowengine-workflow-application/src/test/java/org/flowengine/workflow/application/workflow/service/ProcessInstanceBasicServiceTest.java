@@ -2,7 +2,7 @@ package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
-// 20261018-chenweihua：原先导入 domain 层的同名异常类。生产代码已统一改用 application 层的
+// 原先导入 domain 层的同名异常类。生产代码已统一改用 application 层的
 // instanceNotFound()，否则 errorCode=null 会落到 mapStatus 的 500 兜底分支
 // （详见 ProcessInstanceBasicService 里改 import 那段的说明）。此处同步换成 application 层，
 // 并把 INSTANCE_NOT_FOUND 的 404 语义一并断言住，防止将来又退回无码异常。
@@ -105,7 +105,7 @@ class ProcessInstanceBasicServiceTest {
         // When & Then
         WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
                 () -> basicService.delete("not-found"));
-        // 20261018-chenweihua：必须是有码的 INSTANCE_NOT_FOUND，否则会退化成 500 告警
+        // 必须是有码的 INSTANCE_NOT_FOUND，否则会退化成 500 告警
         assertEquals("INSTANCE_NOT_FOUND", ex.getErrorCode());
         verify(processInstanceRepository, times(1)).findById("not-found");
         verify(processInstanceRepository, never()).update(any(ProcessInstance.class));
@@ -133,7 +133,7 @@ class ProcessInstanceBasicServiceTest {
         // When & Then
         WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
                 () -> basicService.getById("not-found"));
-        // 20261018-chenweihua：同上，必须是有码的 404 语义而非无码 500
+        // 同上，必须是有码的 404 语义而非无码 500
         assertEquals("INSTANCE_NOT_FOUND", ex.getErrorCode());
         verify(processInstanceRepository, times(1)).findById("not-found");
     }

@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 行数据仓储端口。
- * 20261116-chenweihua：batchInsert 由实现侧分块（单条 INSERT 塞 1 万行会让 SQL 超过
+ * batchInsert 由实现侧分块（单条 INSERT 塞 1 万行会让 SQL 超过
  * JDBC/驱动的最佳区间），调用方不关心分块细节。
  */
 public interface DataQueryRowRepository {

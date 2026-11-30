@@ -13,7 +13,7 @@ import java.util.function.Function;
 
 /**
  * 授权域纯计算（契约 03 卷 §3.2，demo/authorization.ts 单一口径逐字复刻）。
- * 20261116-chenweihua：不碰仓储、不碰登录态，日期按 yyyy-MM-dd 字符串比较（与 demo 同序）。
+ * 不碰仓储、不碰登录态，日期按 yyyy-MM-dd 字符串比较（与 demo 同序）。
  *
  * <p>三块口径：
  * <ul>

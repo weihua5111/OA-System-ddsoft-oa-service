@@ -10,8 +10,6 @@ import java.util.List;
  * 封装 fe_wf_inst_related_data 表的读写操作，应用层通过此接口访问相关数据，不直接依赖 Mapper/PO。
  * 与 {@code WorkflowRelatedDataRepository}（fe_workflow_related_data）是两张不同的表，端口分开，不可合并。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface InstRelatedDataRepository {
 

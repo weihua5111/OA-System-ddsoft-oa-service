@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 通用报表顶部统计条的一项。
  *
- * <p>20261030-chenweihua：前端按 <b>label</b> 从统计条里取值
+ * <p>：前端按 <b>label</b> 从统计条里取值
  * （{@code summary[item.label] = item.value}），所以 label 必须与前端定义表的
  * {@code stats[].label} 逐字一致；value 必须是 JSON number ——
  * 前端拿到字符串会原样显示，不走金额 / 百分比格式化。

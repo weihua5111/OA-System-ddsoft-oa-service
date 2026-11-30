@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * <p>跨域表访问收敛在本 PO/Mapper 单一边界；仅写 source_type='collab_task' 的事件，
  * 不触碰其它来源的日程。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("fe_oa_calendar_event")

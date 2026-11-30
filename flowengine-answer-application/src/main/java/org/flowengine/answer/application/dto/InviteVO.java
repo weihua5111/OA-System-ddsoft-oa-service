@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 邀请 VO（我收到的邀请，前后端契约）。
- * 20261126-chenweihua：Task 8——id/questionId 一律 String（write-numbers-as-strings 口径）；
+ * Task 8——id/questionId 一律 String（write-numbers-as-strings 口径）；
  * questionTitle/inviterName 批量组装禁 N+1；status 透传 pending/answered；
  * createTime 格式化 yyyy-MM-dd HH:mm:ss。
  */

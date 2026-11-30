@@ -8,7 +8,7 @@ import java.util.Collection;
 
 /**
  * MDF 申请仓储端口（契约 04 卷通用资源 mdf / 附录 A.42，owner 档）。
- * 20261116-chenweihua：owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
+ * owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
  */
 public interface FePartnerMdfApplyRepository {
 

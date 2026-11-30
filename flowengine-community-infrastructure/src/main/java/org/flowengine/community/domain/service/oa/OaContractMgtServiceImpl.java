@@ -30,8 +30,6 @@ import java.util.Map;
  *
  * <p>规则手写 if + ServiceException；查询全部 SQL 层过滤，分页带上限；详情批量组装禁 N+1；零 XML。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -455,7 +453,7 @@ public class OaContractMgtServiceImpl implements OaContractMgtService {
         logMapper.insert(log);
     }
 
-    /** 生成 HT+yyyyMMdd+4位流水，如 HT20261020-0001 */
+    /** 生成 HT+yyyyMMdd+4位流水，如 HT */
     private String genContractNo() {
         String prefix = "HT" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) + "-";
         ContractMgtPO latest = contractMapper.selectOne(new LambdaQueryWrapper<ContractMgtPO>()

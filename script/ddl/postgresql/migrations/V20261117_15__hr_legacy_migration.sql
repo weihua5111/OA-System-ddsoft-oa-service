@@ -1,5 +1,5 @@
 -- ============================================================================
--- V20261117_15 人事管理 · 存量数据迁移（幂等 + 备份 + 映射留痕）（20261117-chenweihua B4-T3）
+-- V20261117_15 人事管理 · 存量数据迁移（幂等 + 备份 + 映射留痕）（ B4-T3）
 --
 -- 依据文档：b4-t3 需求说明
 -- 目标库  ：PostgreSQL @ localhost:5432 / db=postgres（flyway history 最新 20261118.02 实例）
@@ -9,7 +9,7 @@
 --   application.yml flyway.out-of-order=true（20261018 归档迁移先例已开启，_14 同模式），
 --   启动时按序补应用并登记，幂等重放安全（本脚本已 psql 真应用 + 二遍增量 0 验证）。
 --
--- 加固轮 R1（20261117-chenweihua，审查后微修，flyway 登记前空表窗口落地）：
+-- 加固轮 R1（，审查后微修，flyway 登记前空表窗口落地）：
 --   I1 salary_history 防重键解耦可变载荷（溯源锚前缀替代完整 remark 等值）；
 --   M2 contract B 路无签订日跳过计数；M3 member_ids 聚合 DISTINCT；
 --   M4 段九对账补 hr_salary_structure；M5 extension 空补加在世用户 EXISTS 守卫。
@@ -291,7 +291,7 @@ END $$;
 --       组→kind='fixed'（源为固定上下班时刻）；overtime_enabled=false（源无加班开关列）。
 --     member_ids：按 uuid 关联 attendance_group_user（del_flag='0'），string_agg 成
 --       JSON 字符串数组 '["1","3"]'（契约 memberIds: string[]，AttendanceShiftResolver
---       字符串/数字兼容）；同人多行先 DISTINCT 去重再聚合（20261117-chenweihua 加固 M3，
+--       字符串/数字兼容）；同人多行先 DISTINCT 去重再聚合（ 加固 M3，
 --       子查询去重保数值序，防重复成员入数组）；孤儿成员（user_id 不在 sys_user）跳过 + 计数；空组 '[]'。
 --     shift 自然键：remark 溯源锚 '存量迁移 attendance_group#<id>;'（hr_shift 无源列，
 --       marker 即迁移身份；前缀含 ';' 终结符防 #1 误配 #10）。
@@ -474,7 +474,7 @@ END $$;
 --         entry_date→hire_date。
 --     4b. extension 空补：已有行仅 COALESCE 填 NULL/空白列，已有值一律不覆盖；
 --         WHERE 带缺口谓词——无缺口时零行更新（二遍真 no-op，不churn update_time）。
---         加固 M5（20261117-chenweihua）：加 EXISTS sys_user(del_flag='0') 守卫——
+--         加固 M5（：加 EXISTS sys_user(del_flag='0') 守卫——
 --         extension 属在世用户现态画像（异于历史事实数据直连口径），用户已删/残留
 --         extension 行不空补，不 churn 其 update_time。
 --     4c. employee_no：sys_user.employee_no NULL/空白且 oa_employee.no 非空时补（varchar(50)
@@ -552,7 +552,7 @@ BEGIN
           WHERE e.del_flag = '0' AND e.user_id IS NOT NULL
           ORDER BY e.user_id, e.id DESC) e
     WHERE e.user_id = x.user_id
-      -- 加固 M5（20261117-chenweihua）：在世用户守卫，不补残留/已删用户的 extension
+      -- 加固 M5（：在世用户守卫，不补残留/已删用户的 extension
       AND EXISTS (SELECT 1 FROM sys_user u WHERE u.user_id = x.user_id AND u.del_flag = '0')
       AND ((x.birth_date IS NULL AND e.birthday IS NOT NULL)
         OR (NULLIF(btrim(x.gender), '') IS NULL AND NULLIF(btrim(e.gender), '') IS NOT NULL)
@@ -680,7 +680,7 @@ END $$;
 --       自然键 (user_id,start_date)，A 路先插优先，B 路同键跳过。
 --     孤儿：跳过 + 计数（A 路 user_id 空/不存在；B 路 employee_id 不解析）。
 --     B 路 sign_date IS NULL 无法构成自然键 (user_id,start_date)，跳过 + 计数
---       （20261117-chenweihua 加固 M2：照孤儿计数口径，不再静默丢弃，原文在备份）。
+--       （ 加固 M2：照孤儿计数口径，不再静默丢弃，原文在备份）。
 -- ----------------------------------------------------------------------------
 
 DO $$
@@ -734,7 +734,7 @@ BEGIN
         WHERE ct.del_flag = 0
           AND NOT EXISTS (SELECT 1 FROM oa_employee e JOIN sys_user u ON u.user_id = e.user_id
                           WHERE e.id::text = ct.employee_id AND e.del_flag = '0');
-        -- 加固 M2（20261117-chenweihua）：无签订日行无法构成自然键，跳过计数（照孤儿口径）
+        -- 加固 M2（：无签订日行无法构成自然键，跳过计数（照孤儿口径）
         SELECT count(*) INTO v_nosign_b FROM oa_contract WHERE del_flag = 0 AND sign_date IS NULL;
 
         INSERT INTO hr_contract (id, user_id, type, sign_date, start_date, end_date, sign_times, parent_id,
@@ -785,7 +785,7 @@ END $$;
 --       effect_date=COALESCE(w.wage_month, make_date(wi.year,wi.month,1))（year/month 越界守卫，
 --       两者皆空则 effect_date NULL，列可空）；salary=COALESCE(real_pay,net_pay,0)（实发优先）；
 --       source_doc='存量迁移'（需求说明口径）；wage_no/title/net_pay/月份落 remark。
---     防重键（20261117-chenweihua 加固 I1）：source_doc='存量迁移' + remark 溯源锚前缀
+--     防重键（ 加固 I1）：source_doc='存量迁移' + remark 溯源锚前缀
 --       '存量迁移 oa_wage_item#<id>;'（照段二 shift marker 同款模式，';' 终结符防 #1 误配 #10）。
 --       解耦可变载荷：net_pay/wage_no/title/effect_date/user_id 均可变，完整 remark 等值
 --       会在源修正后重跑双插；wi_id 全局唯一，锚前缀即迁移身份，同人同月多批次不互斥保留。
@@ -955,7 +955,7 @@ BEGIN
             ('hr_work_exp',         915006000000000000, 915007000000000000, 'hr_mig_bak_employee_work'),
             ('hr_contract',         915007000000000000, 915008000000000000, 'hr_mig_bak_contract'),
             ('hr_salary_history',   915008000000000000, 915009000000000000, 'hr_mig_bak_wage_item'),
-            -- 加固 M4（20261117-chenweihua）：固定 id 915009000000000001 结构行纳入对账（915009 槽位）
+            -- 加固 M4（：固定 id 915009000000000001 结构行纳入对账（915009 槽位）
             ('hr_salary_structure', 915009000000000000, 915010000000000000, 'hr_mig_bak_wage_item'),
             ('hr_salary_item',      915010000000000000, 915011000000000000, 'hr_mig_bak_wage_item')
         ) AS t(tbl, lo, hi, bak)

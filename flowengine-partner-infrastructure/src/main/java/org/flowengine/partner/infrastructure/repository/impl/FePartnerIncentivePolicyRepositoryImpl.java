@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 激励政策仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：company 档；selectByIds 供成本 byType 归集（只查未删除）。
+ * company 档；selectByIds 供成本 byType 归集（只查未删除）。
  */
 @RequiredArgsConstructor
 @Repository

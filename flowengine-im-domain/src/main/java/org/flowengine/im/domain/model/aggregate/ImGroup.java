@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 群组聚合根
  *
- * @author ChenWeihua
  */
 @TableName("im_group")
 public class ImGroup {
@@ -183,7 +182,7 @@ public class ImGroup {
     }
 
     /**
-     * 20261109-chenweihua：判断某个成员当前能否在群里发言。
+     * 判断某个成员当前能否在群里发言。
      * <p>优先判断单人禁言（更严格），再判断全员禁言；群主和管理员不受全员禁言限制。
      *
      * @param member 成员记录（调用方已确认其在该群）

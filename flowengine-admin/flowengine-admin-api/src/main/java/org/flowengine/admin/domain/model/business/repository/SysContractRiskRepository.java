@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 合同风险仓储（风险 / 规则 / 案例）
  *
- * <p>20261106-chenweihua 命名沿用本仓既有约定：findX / findXById / insertX / updateX / deleteXById。
+ * <p> 命名沿用本仓既有约定：findX / findXById / insertX / updateX / deleteXById。
  * 风险行量级是「一个合同几十条」，读方法同样按合同ID取全量、不做分页。</p>
  *
  * <p>三个统计（stats/distribution/trend）是唯一发 SQL 聚合的地方，参考主表 Mapper 的

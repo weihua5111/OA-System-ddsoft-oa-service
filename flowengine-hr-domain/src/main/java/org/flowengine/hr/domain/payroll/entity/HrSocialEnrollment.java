@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 员工参保登记（表 hr_social_enrollment，V20261117_08）。
- * 20261117-chenweihua：方案/基数/起缴月/停缴月；基数=当前定薪基本工资按方案 base_min/base_max 钳位；
+ * 方案/基数/起缴月/停缴月；基数=当前定薪基本工资按方案 base_min/base_max 钳位；
  * 基数年度调整批量操作；月份 yyyy-MM varchar(7)；endMonth 空串=在缴，原样存取不转 null。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

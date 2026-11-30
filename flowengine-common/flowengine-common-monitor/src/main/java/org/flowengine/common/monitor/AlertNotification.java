@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
  *
  * <p>封装慢查询告警的相关信息，用于发送给告警通知服务。
  *
- * @author 陈伟华
  */
 @Data
 @Builder

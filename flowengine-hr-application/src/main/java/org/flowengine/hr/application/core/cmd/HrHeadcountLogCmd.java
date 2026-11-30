@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 编制调整流水追加入参（只增不改不删，hr_headcount_log）。
- * 20261117-chenweihua：operator 由服务端取登录人展示名，不接受客户端入参；
+ * operator 由服务端取登录人展示名，不接受客户端入参；
  * 部门/岗位/年度冗余携带，编制删除后仍可追溯。
  */
 @Data

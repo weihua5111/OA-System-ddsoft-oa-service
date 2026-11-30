@@ -5,7 +5,7 @@ import org.flowengine.hr.application.analysis.vo.ReportVo;
 
 /**
  * 报表中心应用服务接口（B4-T1，六标准报表）。
- * 20261117-chenweihua：列定义/行投影/掩码照前端 report/definitions.ts 冻结口径；
+ * 列定义/行投影/掩码照前端 report/definitions.ts 冻结口径；
  * 权限门 hr:analysis:view 由 Controller 拦截；deptManager 本部门子树服务层过滤；
  * 导出只投影勾选列 + changeLog 留痕（薪资金额明文不入台账）。
  */

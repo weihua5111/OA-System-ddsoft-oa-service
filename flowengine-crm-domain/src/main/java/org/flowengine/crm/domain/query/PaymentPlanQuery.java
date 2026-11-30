@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 回款计划查询条件。
- * 20261026-chenweihua：放 domain 层是因为基础设施层的仓储实现与应用层都要用它，
+ * 放 domain 层是因为基础设施层的仓储实现与应用层都要用它，
  * 放上层会形成反向依赖。
  *
  * <p>statuses 是为了逾期清单准备的：逾期 = 计划日期已过 且 状态 ∈ {pending, partial}，
@@ -38,7 +38,7 @@ public class PaymentPlanQuery {
     /**
      * 多个订单 id（批量汇总用）。
      *
-     * <p>20261030-chenweihua（BP-11）：回款单的「逾期状态」与「逾期天数」是订单级属性，
+     * <p>：回款单的「逾期状态」与「逾期天数」是订单级属性，
      * 要按本页回款单涉及的订单一次性把回款计划取回来算，而不是每行回查一次。
      */
     private List<Long> orderIds;

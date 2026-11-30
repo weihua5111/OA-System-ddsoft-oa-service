@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 
 /**
  * 考勤单据（表 hr_att_request，V20261117_04）。
- * 20261117-chenweihua：请假/出差/外出/加班/补卡五类统一；契约 HrDocBase.status 映射 approval_status 列（照 B0 六单据口径）；
+ * 请假/出差/外出/加班/补卡五类统一；契约 HrDocBase.status 映射 approval_status 列（照 B0 六单据口径）；
  * attachments 是 JSON 整块 text 列；补卡单 start_time=end_time=补卡时刻、hours=0；
  * overtime_rate 生效以 dayKind 实时推导为准；compensatory 仅休息日 2 倍可选（法定假 3 倍禁转调休）。
  *
@@ -80,7 +80,7 @@ public class HrAttRequest implements Serializable {
     private String attachments;
 
     /** 单据状态（契约 HrDocBase.status 字段映射此列）：draft / pending / approved / rejected / cancelled / effected */
-    // 20261117-chenweihua B4-T4：@JsonProperty("status") 对齐 attendance.ts HrAttRequest(HrDocBase).status 契约键（approvalStatus→status 出参别名）。
+    // B4-T4：@JsonProperty("status") 对齐 attendance.ts HrAttRequest(HrDocBase).status 契约键（approvalStatus→status 出参别名）。
     @JsonProperty("status")
     private String approvalStatus;
 

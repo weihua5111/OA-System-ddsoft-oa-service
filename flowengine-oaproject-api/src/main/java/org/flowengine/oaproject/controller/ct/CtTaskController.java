@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：ct 任务控制器（重构 M0 契约，薄转发零业务）
+ * ct 任务控制器（重构 M0 契约，薄转发零业务）
  *
  * <p>与旧 /oa/task 并存双跑；新前端只对接本契约。路径 ID 一律 String 接收
  * 再解析（19 位雪花 ID 超 JS 安全整数）；状态变更唯一入口 transit。

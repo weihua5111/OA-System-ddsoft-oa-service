@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 薪资沿革仓储端口。
- * 20261117-chenweihua：<b>只写不改</b> —— 端口刻意不提供 update/delete，从分层上杜绝留痕被改写。
+ * <b>只写不改</b> —— 端口刻意不提供 update/delete，从分层上杜绝留痕被改写。
  * 查询永远带 del_flag='0' 过滤（不用 @TableLogic）。
  */
 public interface HrSalaryHistoryRepository {

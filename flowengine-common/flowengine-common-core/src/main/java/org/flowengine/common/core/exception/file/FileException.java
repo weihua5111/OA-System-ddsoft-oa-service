@@ -7,7 +7,6 @@ import java.io.Serial;
 /**
  * 文件信息异常类
  *
- * @author 陈伟华
  */
 public class FileException extends BaseException {
 

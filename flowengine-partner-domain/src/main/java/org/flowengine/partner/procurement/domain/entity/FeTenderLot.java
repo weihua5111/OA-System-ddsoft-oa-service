@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * 标段（契约 06 卷 §6.5，表 fe_tender_lot，附录 A.100.25 TenderLot）。
- * 20261117-chenweihua：weights 由四个 numeric 列装配为 Map（price/tech/commercial/delivery，合计 1）。
+ * weights 由四个 numeric 列装配为 Map（price/tech/commercial/delivery，合计 1）。
  * registerDeadline/bidDeadline 带小时 yyyy-MM-dd HH:mm:ss；winnerId/awardAmount 定标后填充。附录未列 version。
  */
 @Data

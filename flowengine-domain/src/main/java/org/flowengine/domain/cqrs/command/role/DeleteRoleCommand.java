@@ -7,8 +7,6 @@ import org.flowengine.domain.cqrs.command.ICommand;
 /**
  * 删除角色命令
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Data
 @Accessors(chain = true)

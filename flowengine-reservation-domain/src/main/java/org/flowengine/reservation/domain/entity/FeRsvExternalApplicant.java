@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 外部申请人（非员工）。
- * 20261007-chenweihua：访客、患者、市民都不是本单位员工，把他们写进 sys_user
+ * 访客、患者、市民都不是本单位员工，把他们写进 sys_user
  * 会污染组织架构（出现在通讯录、可被分配到内部流程），且离职/清理成本极高。
  * 独立建模后订单只存 external_applicant_id，两边用 applicant_type 区分。
  *

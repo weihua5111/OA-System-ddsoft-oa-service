@@ -3,7 +3,7 @@ package org.flowengine.workflow.domain.model.user;
 /**
  * 流程步骤用户类型枚举 —— 与前端 UserConfigPanel.vue 18 种用户类型严格对齐。
  *
- * <p>20260805-P0-fix (#19)：原枚举只覆盖 15 种英文 code（specificUser / userSelector ...），
+ * <p> (#19)：原枚举只覆盖 15 种英文 code（specificUser / userSelector ...），
  * 前端 UserConfigPanel.vue 实际发出了 18 种 (user/headOfDept/.../conditionUser)。
  * 旧实现 fromCode 无法识别这些值 → 走不到 UserResolveDomainService 对应分支 → 全部走 default 返回空。
  *
@@ -31,8 +31,6 @@ package org.flowengine.workflow.domain.model.user;
  *
  * <p>对老用户类型（specificUser / userSelector 等）保留兼容别名，避免历史数据 fully-失效。
  *
- * @author weihua
- * @since 2026-08-05
  */
 public enum StepUserType {
     // ===== 主类型（与前端 UserConfigPanel.vue 18 选项对应）=====

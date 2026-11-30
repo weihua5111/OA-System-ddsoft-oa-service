@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 抄送领域服务接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface CcDomainService {
 

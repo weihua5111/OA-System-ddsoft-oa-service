@@ -7,7 +7,7 @@ import org.apache.ibatis.mapping.MappedStatement;
 /**
  * 单次 SQL 执行轨迹（MyBatis 层采集，供上层慢日志模块消费）。
  *
- * <p>20261117-chenweihua：本类只承载"一次 Executor 调用"的客观事实——
+ * <p>：本类只承载"一次 Executor 调用"的客观事实——
  * mapper 语句 id、耗时、影响/返回行数、异常、以及按需解析的 SQL 文本。
  *
  * <p><b>SQL 文本按需解析</b>：{@code getBoundSql} 会做一次参数拼装，代价远高于计时本身，

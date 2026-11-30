@@ -56,7 +56,7 @@ import java.util.regex.Pattern;
 
 /**
  * 报表中心应用服务实现（B4-T1，六标准报表）。
- * 20261117-chenweihua：逐字承接前端 report.vue 页面侧编排——deptManager 本部门子树
+ * 逐字承接前端 report.vue 页面侧编排——deptManager 本部门子树
  * （AnalysisScope，L26-58）、候选人链路归口（L60-70）、主数据全量透传事实集合先过滤
  * （L71-85）、月轴缺省/失效回最新月（L96-103）、预览/导出/留痕共用同一掩码投影
  * （L107-110）、导出只投影勾选列 + 留痕只落报表类型/月份/行数（L134-156，

@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 通知端口的默认实现：只落发送记录，不做实际投递。
- * 20261007-chenweihua：本实现刻意不接短信/邮件通道——通道选择与模板渲染归配置域，
+ * 本实现刻意不接短信/邮件通道——通道选择与模板渲染归配置域，
  * 运行域重复实现一套通道只会让「短信签名用哪个」这类问题出现两个答案。
  *
  * <p>记录状态写 {@code pending} 而不是 {@code sent}：
@@ -53,7 +53,7 @@ public class DefaultNotificationGateway implements NotificationGateway {
 
     /**
      * 取当前登录用户。
-     * 20261007-chenweihua：定时任务与外部人员链路没有登录态，
+     * 定时任务与外部人员链路没有登录态，
      * LoginHelper 在无 token 时会抛异常，故必须包住——
      * 通知记录不该因为「没有登录人」而写不进去。
      */

@@ -9,11 +9,9 @@ import java.util.List;
 
 /**
  * 专家侧标段评审概览（契约 06 卷 §6.6，附录 A EvalOverview）。
- * 20261117-chenweihua：最小集——投标家数/办法/权重文案/已打分次数/本人打分/报告；
+ * 最小集——投标家数/办法/权重文案/已打分次数/本人打分/报告；
  * 本人打分用匿名编号「投标人 {尾3位}」+ 总分，不含其他投标人名单与供应商名。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

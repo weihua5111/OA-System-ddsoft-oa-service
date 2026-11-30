@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.avue.domain.model.entity.AvueFieldMigration;
 
 /**
- * 20261003-chenweihua：G1 迁移执行记录 Mapper
+ * G1 迁移执行记录 Mapper
  */
 @Mapper
 public interface AvueFieldMigrationMapper extends BaseMapper<AvueFieldMigration> {

@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 系统基础配置实体
  *
- * @author 陈伟华
  */
 @Data
 @TableName("system_basic_config")
@@ -85,7 +84,7 @@ public class SystemBasicConfig implements Serializable {
     @TableField("new_tab_default_name")
     private String newTabDefaultName;
 
-    /** 新标签页默认URL（20261019-chenweihua 新增：留空回退客户端内置默认页） */
+    /** 新标签页默认URL（ 新增：留空回退客户端内置默认页） */
     @TableField("new_tab_default_url")
     private String newTabDefaultUrl;
 
@@ -177,7 +176,7 @@ public class SystemBasicConfig implements Serializable {
     @TableField("selected_tab_style")
     private String selectedTabStyle;
 
-    // ========== 设置页全量生效配置（20261020-chenweihua 新增29列：数组类JSON文本、布尔类1/0、主题整包快照） ==========
+    // ========== 设置页全量生效配置（ 新增29列：数组类JSON文本、布尔类1/0、主题整包快照） ==========
 
     /** 标签栏按钮组配置（JSON数组文本） */
     @TableField("tab_bar_buttons")

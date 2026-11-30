@@ -24,8 +24,6 @@ import java.util.Map;
  * 流程实例收藏应用服务
  * 提供流程实例收藏功能，用户可以将流程实例收藏到个人收藏夹
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

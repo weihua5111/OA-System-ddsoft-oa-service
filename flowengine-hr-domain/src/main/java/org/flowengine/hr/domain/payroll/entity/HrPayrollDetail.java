@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 薪酬核算明细（表 hr_payroll_detail，V20261117_08）。
- * 20261117-chenweihua：核算单×员工逐人一条（未删除内 run_id+user_id 部分唯一索引）；
+ * 核算单×员工逐人一条（未删除内 run_id+user_id 部分唯一索引）；
  * 工资条=本人明细+计税过程（hr:pay:payslip 本人强制）；net=gross-socialPersonal-housingFundPersonal-tax-otherDeduction；
  * taxProcess/items 为 JSON 整块 text；签收字段照冻结 DTO receipt:boolean + receiptTime（需求说明措辞 sign_* 不建列）。
  *

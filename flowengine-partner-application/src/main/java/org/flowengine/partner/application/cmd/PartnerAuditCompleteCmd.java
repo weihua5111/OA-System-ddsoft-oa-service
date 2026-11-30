@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 /**
  * 完成审核入参（契约 05 卷 §5.7 POST /partner/audit/{id}/complete，真源 demo/audit.ts CompleteAuditInput）。
- * 20261116-chenweihua：id 走路径；score 0–100 必填、conclusion 必填。
+ * id 走路径；score 0–100 必填、conclusion 必填。
  */
 @Data
 @Accessors(chain = true)

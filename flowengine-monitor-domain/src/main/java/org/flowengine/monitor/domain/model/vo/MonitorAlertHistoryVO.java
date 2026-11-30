@@ -12,7 +12,6 @@ import java.util.Date;
 /**
  * 监控告警历史视图对象
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = false)

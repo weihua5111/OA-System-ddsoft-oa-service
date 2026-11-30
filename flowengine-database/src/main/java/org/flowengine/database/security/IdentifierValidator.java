@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261013-chenweihua: 数据库标识符校验（防SQL 注入的最后一道闸）
+ * 数据库标识符校验（防SQL 注入的最后一道闸）
  *
  * <p>本类是 Web 数据库管理<b>所有</b> DDL/DML 路径的统一入口。
  * 表名/列名/索引名绝不允许直接拼进 SQL，必须先过这里。</p>
@@ -21,12 +21,11 @@ import java.util.regex.Pattern;
  * 「校验通过就返回入参」这种写法一旦有人忘了 if 判断，
  * 就会退化成「校验了个寂寞」——比没有校验更危险，因为它给人虚假的安全感。</p>
  *
- * @author chenweihua
  */
 public final class IdentifierValidator {
 
     /**
-     * 20261013-chenweihua: 合法标识符：小写字母或下划线开头，后跟小写字母/数字/下划线，最长 63 字节。
+     * 合法标识符：小写字母或下划线开头，后跟小写字母/数字/下划线，最长 63 字节。
      *
      * <p>63 是 PG 的硬限制（{@code NAMEDATALEN-1}），超长会静默截断，
      * 导致「建出来的表名跟预期不一样」这种极难排查的问题。</p>
@@ -39,7 +38,7 @@ public final class IdentifierValidator {
             Pattern.compile("^[a-z_][a-z0-9_]{0,62}$");
 
     /**
-     * 20261013-chenweihua: PG 保留字（基础集合）。
+     * PG 保留字（基础集合）。
      *
      * <p>这不是完备的 PG 保留字表（PG18 的完整列表有 100+ 个词，且持续增长），
      * 但足以挡住误用：这些词在业务里本来就不该拿来当表名/列名。
@@ -57,7 +56,7 @@ public final class IdentifierValidator {
             "table_name", "column_name");
 
     /**
-     * 20261013-chenweihua: 合法数据类型字面量。
+     * 合法数据类型字面量。
      *
      * <p>这里是防「类型注入」的关键：数据类型字符串会<b>原样拼进 DDL</b>，
      * 如果允许任意字符串，攻击者传 {@code varchar(10)); DROP TABLE x; --} 就能直接注入。
@@ -72,7 +71,7 @@ public final class IdentifierValidator {
             Pattern.compile("^[a-z][a-z0-9_ ]*(\\(\\d+(,\\d+)?\\))?$");
 
     /**
-     * 20261013-chenweihua: 合法的 DDL 默认值字面量。
+     * 合法的 DDL 默认值字面量。
      *
      * <p>默认值是<b>裸拼进 DDL</b>的文本，与标识符同等危险。
      * 只放行四类：数字（含负号）、{@code NULL}/{@code TRUE}/{@code FALSE}、
@@ -99,7 +98,7 @@ public final class IdentifierValidator {
     }
 
     /**
-     * 20261013-chenweihua: 校验 DDL 默认值字面量（防默认值注入）。
+     * 校验 DDL 默认值字面量（防默认值注入）。
      *
      * <p>这是「标识符之外的第二类注入面」。标识符走白名单，
      * 但默认值本质上是一段 SQL 文本 —— 若直接拼接，
@@ -163,7 +162,7 @@ public final class IdentifierValidator {
     }
 
     /**
-     * 20261014-chenweihua: 把任意文本转成<b>可安全拼入 DDL 的字符串字面量</b>。
+     * 把任意文本转成<b>可安全拼入 DDL 的字符串字面量</b>。
      *
      * <p>与 {@link #validateDefaultValue} 的区别是本质的：那个方法校验的是
      * 「默认值字面量」，只放行数字/关键字/<b>带引号的</b>字符串/无参函数；
@@ -190,7 +189,7 @@ public final class IdentifierValidator {
     }
 
     /**
-     * 20261013-chenweihua: 校验级联动作（外键 ON DELETE / ON UPDATE）。
+     * 校验级联动作（外键 ON DELETE / ON UPDATE）。
      *
      * <p>这几个值原样拼进 DDL，必须走枚举白名单，不能信任前端传值。</p>
      */
@@ -209,7 +208,7 @@ public final class IdentifierValidator {
     }
 
     /**
-     * 20261013-chenweihua: 校验 partial index 的 WHERE 条件。
+     * 校验 partial index 的 WHERE 条件。
      *
      * <p>该条件会拼进 {@code CREATE INDEX … WHERE …}。这里采用
      * <b>受限表达式白名单</b>：只允许列名与比较运算符的组合，

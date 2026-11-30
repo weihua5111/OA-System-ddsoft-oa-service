@@ -6,8 +6,6 @@ import lombok.Getter;
 /**
  * 报表类型枚举
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Getter
 @AllArgsConstructor

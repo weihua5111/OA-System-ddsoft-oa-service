@@ -22,8 +22,6 @@ import java.util.List;
 /**
  * 订阅与收藏控制器 - 提供订阅和收藏相关接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -199,7 +197,7 @@ public class SubscriptionController {
     /**
      * 获取当前用户ID
      *
-     * <p>20261015-chenweihua：身份只认认证上下文，不再接收 X-User-Id 形参。
+     * <p>：身份只认认证上下文，不再接收 X-User-Id 形参。
      * 为什么：原实现让请求头优先于登录态，订阅/收藏记录归属完全由客户端决定，
      * 可冒用他人身份订阅、退订、收藏，也污染订阅人字段的审计可信度。</p>
      */

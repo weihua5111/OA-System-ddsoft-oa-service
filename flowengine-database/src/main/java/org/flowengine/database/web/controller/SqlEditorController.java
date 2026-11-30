@@ -22,7 +22,6 @@ import java.util.List;
  * <p>提供SQL编辑器的核心功能，包括SQL执行、表结构查询等。
  * 仅超级管理员可用。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -33,7 +32,7 @@ public class SqlEditorController {
 
     private final ISqlEditorService sqlEditorService;
 
-    // 20261013-chenweihua: /query/paged 是对外端点，必须在 Controller 层再卡一道只读校验。
+    // /query/paged 是对外端点，必须在 Controller 层再卡一道只读校验。
     // 不可依赖 service 内部 —— 分页路径绕开了 executeSql 的校验分支。
     private final SqlValidator sqlValidator;
 
@@ -159,14 +158,14 @@ public class SqlEditorController {
     /**
      * 执行查询(只读模式)
      *
-     * <p>20261013-chenweihua: 保留旧签名兼容存量调用方，内部转调分页实现。</p>
+     * <p>: 保留旧签名兼容存量调用方，内部转调分页实现。</p>
      */
     @SaCheckPermission("database:sql:query")
     @PostMapping("/query")
     public R<SqlResultVo> executeQuery(@RequestParam Long connectionId,
                                        @RequestParam String sql,
                                        @RequestParam(defaultValue = "1000") Integer maxRows) {
-        // 20261018-chenweihua-安全整改：/query 与 /query/paged 同为只读端点，
+        // /query 与 /query/paged 同为只读端点，
         // 必须走同一条校验。executeQueryPaged 内部不校验（它由 executeSql 之外的
         // 前端分页链路直接调用），只靠 service 会让本端点退化成任意 SQL 执行口。
         SqlValidator.ValidationResult validation = sqlValidator.validateReadOnly(sql);
@@ -187,7 +186,7 @@ public class SqlEditorController {
     }
 
     /**
-     * 分页执行查询【20261013-chenweihua 新增，前端分页表格专用】
+     * 分页执行查询【 新增，前端分页表格专用】
      *
      * <p>与 {@code /query} 的区别：{@code /query} 会被兼容层夹成单页，
      * 而本端点让前端能真正翻页 —— 大结果集不会再一次性返回。</p>
@@ -317,7 +316,7 @@ public class SqlEditorController {
     }
 
     /**
-     * 20261013-chenweihua: 取真实来源 IP。
+     * 取真实来源 IP。
      *
      * <p>此前这个方法<b>名不副实</b>：方法名叫 {@code getClientIp}，
      * 实际返回的是 {@code StpUtil.getTokenValue()} —— 把<b>登录令牌</b>

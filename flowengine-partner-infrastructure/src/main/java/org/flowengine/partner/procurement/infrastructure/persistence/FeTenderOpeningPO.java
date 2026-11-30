@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 开标记录持久化对象（fe_tender_opening，迁移 58）。20261117-chenweihua：每标段一份；opened_at timestamp；
+ * 开标记录持久化对象（fe_tender_opening，迁移 58）。：每标段一份；opened_at timestamp；
  * records/disqualified text JSON。附录未列 version。零 XML、零裸 SQL。
  */
 @Data

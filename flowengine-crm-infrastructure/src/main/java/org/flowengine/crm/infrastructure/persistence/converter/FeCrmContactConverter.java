@@ -4,7 +4,6 @@ import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.infrastructure.persistence.FeCrmContactPO;
 
 /**
- * 20261026-chenweihua
  * FeCrmContact 领域实体 ↔ 持久化对象转换器（规范 §1.1：映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  */
 public final class FeCrmContactConverter {

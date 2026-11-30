@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * pm_job_run Mapper（20261128-chenweihua）
+ * pm_job_run Mapper（
  * <p>
  * 抢占用 INSERT ... ON CONFLICT DO UPDATE ... WHERE status <> 'success'：
  * 已成功的当日任务不会被重跑，失败任务可被下一次调度或人工重跑接管。

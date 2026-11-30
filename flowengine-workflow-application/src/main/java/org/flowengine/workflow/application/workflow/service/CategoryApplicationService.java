@@ -22,13 +22,11 @@ import java.util.stream.Collectors;
 /**
  * 流程分类应用服务 - 2.11 流程分类与统计
  * <p>
- * 20260904-DDD分层整改：将 CategoryMapper/CategoryPO 的直接依赖替换为
+ * 将 CategoryMapper/CategoryPO 的直接依赖替换为
  * CategoryRepository/Category 领域模型，消除 application 层对 infrastructure
  * 层的反向依赖。InstInfoMapper 替换为 InstInfoRepository。ProcessDefinitionMapper
  * 属 Flowable 原生流程定义范畴，暂不调整。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -38,10 +36,10 @@ public class CategoryApplicationService {
 
     private final CategoryRepository categoryRepository;
     private final InstInfoRepository instInfoRepository;
-    // 20261013-DDD分层整改(A1-1/A1-2)：删除分类前的判存、两个分类树计数，全部改走领域查询端口，
+    // 删除分类前的判存、两个分类树计数，全部改走领域查询端口，
     //          application 层不再持有 infrastructure 的 Mapper / PO。
     private final ProcessDefinitionQueryRepository processDefinitionQueryRepository;
-    // 20260719-新增：分类树"可发起流程数(含子分类)"需要走 processDefinitionApplicationService
+    // 分类树"可发起流程数(含子分类)"需要走 processDefinitionApplicationService
     //          复用 list(kind=query) 的权限过滤/草稿过滤/收藏过滤口径,而不是裸表数流程定义。
     private final ProcessDefinitionApplicationService processDefinitionApplicationService;
 
@@ -97,7 +95,7 @@ public class CategoryApplicationService {
     public void saveCategory(Map<String, Object> params) {
         log.info("保存分类: {}", params);
 
-        // 20260801-修复：兼容 id 既可能是数字(雪花id)、也可能是 UUID 字符串(category_id)。
+        // 兼容 id 既可能是数字(雪花id)、也可能是 UUID 字符串(category_id)。
         //          不再做粗暴的 Long.parseLong，避免前端如果误传 category_id 时抛 NFE。
         Long id = null;
         String idStr = null;
@@ -160,7 +158,7 @@ public class CategoryApplicationService {
         if (targetParentId != null && targetParentId.isBlank()) {
             targetParentId = null;
         }
-        // 20260801-健壮化：明确区分"前端未传 parentId(保留原值)"与"前端传顶级(置 null)"。
+        // 明确区分"前端未传 parentId(保留原值)"与"前端传顶级(置 null)"。
         //          原代码对这两种情况都保留旧值,导致"分类不能改成顶级"。
         boolean parentIdExplicitlyProvided = params.containsKey("parentId");
         validateParentRelation(selfIdForCheck, targetParentId);
@@ -190,10 +188,10 @@ public class CategoryApplicationService {
             category.setRemark(params.get("remark").toString());
         }
 
-        // 20260904-DDD分层整改：原来用 UpdateWrapper 逐列显式 SET,绕开 MyBatis-Plus
+        // 原来用 UpdateWrapper 逐列显式 SET,绕开 MyBatis-Plus
         // updateById 的 NOT_NULL 策略,以支持 parentId 显式置 null(改为顶级分类)。
         // 现统一交给 categoryRepository.updateColumns 处理,等价但更简洁。
-        // 20260801-修复：之前用 id != null 判断 update/insert,在 id 字段被前端误传为
+        // 之前用 id != null 判断 update/insert,在 id 字段被前端误传为
         //          category_id (UUID) 时,id 为 null 但 category 已经被反查出,会走 insert
         //          导致重复插入/主键冲突。改为根据 category 自身是否有主键 id 来判断。
         if (category.getId() != null) {
@@ -222,7 +220,7 @@ public class CategoryApplicationService {
     /**
      * 删除分类 - 接收String类型参数
      * <p>
-     * 兼容多种入参格式（20260801-修复：删除时报"分类不存在"）：
+     * 兼容多种入参格式（：删除时报"分类不存在"）：
      * <ul>
      *   <li>纯数字字符串（如雪花ID "2065058361028624385"）→ 按 fe_wf_category.id 查</li>
      *   <li>UUID 字符串（如 "6dd7226efe374e1c8e0dcf363def7ba9"）→ 按 fe_wf_category.category_id 查</li>
@@ -301,7 +299,7 @@ public class CategoryApplicationService {
     /**
      * 分类排序
      * <p>
-     * 20260801-健壮化：入参 id 既可能是雪花数字字符串,也可能是 UUID 业务 ID,
+     * 入参 id 既可能是雪花数字字符串,也可能是 UUID 业务 ID,
      *          通过 lookupCategoryByStringId 统一反查；解析失败时记 warn 而不抛错,
      *          保证部分数据错误时整体排序仍能继续。
      */
@@ -393,7 +391,7 @@ public class CategoryApplicationService {
 
     /**
      * 获取已部署流程分类树 - 含真实可发起流程数(本分类+子分类合计)
-     * 20260719-适配"发起页分类树"数字显示：使用 processDefinitionApplicationService.list(kind=query)
+     * 使用 processDefinitionApplicationService.list(kind=query)
      *          作为数据源,口径与列表页完全一致(权限过滤+草稿过滤+收藏标)。
      *
      * @param me            当前用户ID(数字,用于权限过滤;可为 null 表示老口径不过滤)
@@ -468,7 +466,7 @@ public class CategoryApplicationService {
         if (count == null) {
             count = 0L;
         }
-        // 20260719-数字显示为本分类 + 子分类的合计(用户口径选择)
+        // + 子分类的合计(用户口径选择)
         node.put("count", count);
 
         List<Category> children = allCategories.stream()
@@ -480,7 +478,7 @@ public class CategoryApplicationService {
             List<Map<String, Object>> childNodes = children.stream()
                     .map(child -> buildNodeWithCount(child, allCategories, counts))
                     .collect(Collectors.toList());
-            // 20260719-把子分类的 count 累加到自身,实现"本分类+子分类合计"展示
+            // count 累加到自身,实现"本分类+子分类合计"展示
             long subTotal = 0L;
             for (Map<String, Object> cn : childNodes) {
                 Object c = cn.get("count");
@@ -498,7 +496,7 @@ public class CategoryApplicationService {
     /**
      * 转换为Map
      * <p>
-     * 20260801-修复：id 序列化为字符串返回前端，避免 JS Number(2^53) 精度丢失
+     * id 序列化为字符串返回前端，避免 JS Number(2^53) 精度丢失
      *          引发"前端用丢失精度的 id 请求后端 → 后端查不到记录 → 分类不存在"的问题。
      *          同时编辑时把 parentId 也一并转字符串,前端回传时不会丢精度。
      */
@@ -527,7 +525,7 @@ public class CategoryApplicationService {
         if (parentId == null || parentId.isEmpty() || "0".equals(parentId)) {
             return;
         }
-        // 20260801-修复：parentId 形参是 String,但仓储按主键查需要 Long 类型。
+        // parentId 形参是 String,但仓储按主键查需要 Long 类型。
         // 直接传 String 会让 SQL 把 String 绑定成 varchar,PostgreSQL 报
         // operator does not exist: bigint = character varying。
         // 这里做一次显式转换,数字按 Long 走,UUID 等非数字走 category_id。
@@ -601,7 +599,7 @@ public class CategoryApplicationService {
         Map<String, Object> counts = new HashMap<>();
         try {
             /**
-             * 20260801-修复：分类树 instTree 的角标原本不分用户、不分分类，把同一个全局总数
+             * 分类树 instTree 的角标原本不分用户、不分分类，把同一个全局总数
              * 灌到每个分类节点下（典型 bug: 5 个分类都显示同一个 N，且跟当前用户、跟分类都对不上）。
              * 修复后：按当前登录用户作为 starter 统计 inst_info，关联 proc_def.category_id 分组，
              * 形态上对应"我的申请"分类筛选——左树也是这个 tab 的入口。
@@ -649,7 +647,7 @@ public class CategoryApplicationService {
      * 统计每个分类的已部署流程数量
      */
     private Map<String, Object> countDeployByCategory() {
-        // 20261013-DDD分层整改(A1-2)：原为 application 层直接拼 Wrappers 拉全表、再内存循环按 categoryId 累加；
+        // 原为 application 层直接拼 Wrappers 拉全表、再内存循环按 categoryId 累加；
         //          现改为调用领域查询端口，SQL 侧 GROUP BY 一次取回，口径不变（del_flag=0 且 suspension_state=1）。
         Map<String, Object> counts = new HashMap<>();
         try {
@@ -671,7 +669,7 @@ public class CategoryApplicationService {
      * 统计监控数据
      */
     private Map<String, Object> countMonitorByCategory() {
-        // 20261013-DDD分层整改(A1-2)：原为 application 层直接拼 Wrappers 拉全表，再按 categoryId 分组、
+        // 原为 application 层直接拼 Wrappers 拉全表，再按 categoryId 分组、
         //          每组内反复调 instInfoRepository.countNotDeleted() 取同一个值（源码现状，未改语义）；
         //          现分类集合改走领域查询端口，实例总数的取值逻辑保持原样。
         Map<String, Object> counts = new HashMap<>();
@@ -755,14 +753,14 @@ public class CategoryApplicationService {
             throw new IllegalStateException("存在子分类，无法删除，请先删除子分类");
         }
 
-        // 20261013-DDD分层整改(A1-1)：原为 application 层直接拼 Wrappers 查 ProcessDefinitionPO
+        // 原为 application 层直接拼 Wrappers 查 ProcessDefinitionPO
         //          （category_id = ? AND del_flag = 0）再判空；现改为调用领域查询端口 existsActiveByCategory，
         //          条件在 infrastructure 的 ProcessDefinitionQueryAdapter 内逐字保留，行为等价。
         if (processDefinitionQueryRepository.existsActiveByCategory(categoryId.toString())) {
             throw new IllegalStateException("存在关联的流程定义，无法删除");
         }
 
-        // 20260904-DDD分层整改：原来 setDelFlag(1) + updateById 做逻辑删除,
+        // 原来 setDelFlag(1) + updateById 做逻辑删除,
         // 现在直接调 categoryRepository.deleteById,由仓储统一处理 del_flag 置位。
         categoryRepository.deleteById(categoryId);
 
@@ -801,7 +799,7 @@ public class CategoryApplicationService {
      * 根据父ID获取子分类列表 - 返回VO
      */
     public List<CategoryVO> getCategoriesByPid(Long parentId) {
-        // 20260904-DDD分层整改：原来用 QueryWrapper 拼 del_flag + parent_id 条件,
+        // 原来用 QueryWrapper 拼 del_flag + parent_id 条件,
         // 现在按 parentId 是否为空分别走 findByParentId / findAllActive。
         List<Category> domainList;
         if (parentId != null) {
@@ -856,7 +854,6 @@ public class CategoryApplicationService {
     /**
      * 保存分类 - 接收VO/DTO类型参数（Controller迁移专用）
      * <p>
-     * 20260801-健壮化：
      * <ul>
      *   <li>支持 vo.getId() 为 null 但有 categoryId 业务ID 的场景</li>
      *   <li>新增分类的 parentId "0"/"" 归一为 null</li>
@@ -927,7 +924,7 @@ public class CategoryApplicationService {
     /**
      * 删除分类 - 接收String类型ID（Controller迁移专用）
      * <p>
-     * 20260801-健壮化：兼容多种入参(雪花id数字串、UUID业务id、超Long范围等),
+     * 兼容多种入参(雪花id数字串、UUID业务id、超Long范围等),
      *          走统一的 findCategoryByAnyId 入口,避免 Long.parseLong(NFE)。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -982,7 +979,7 @@ public class CategoryApplicationService {
             throw new IllegalStateException("存在子分类，无法删除，请先删除子分类");
         }
 
-        // 20260904-DDD分层整改：逻辑删除统一走 categoryRepository.deleteById
+        // 逻辑删除统一走 categoryRepository.deleteById
         categoryRepository.deleteById(categoryId);
     }
 }

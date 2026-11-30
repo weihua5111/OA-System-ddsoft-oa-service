@@ -20,8 +20,6 @@ import java.util.Map;
  *   <li>所有聚合查询仅返回统计所需列，不暴露流程变量等敏感数据</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface BiWorkflowStatMapper {

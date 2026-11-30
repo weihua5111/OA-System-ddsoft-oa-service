@@ -6,7 +6,6 @@ import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ValueSerializer;
 
 /**
- * 20261115-chenweihua
  * 指标契约数值序列化器：把序列/权重等按 <b>JSON number</b> 输出。
  *
  * <p>项目全局 Jackson 配置（{@code flowengine-common-json} 的 {@code JacksonConfig}）会把

@@ -6,7 +6,6 @@ import org.flowengine.im.domain.model.entity.ImGroupAnnouncement;
 
 /**
  * 群公告Mapper
- * @author 陈伟华
  */
 @Mapper
 public interface ImGroupAnnouncementMapper extends BaseMapper<ImGroupAnnouncement> {

@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 贡献者信息PO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("market_contributor")

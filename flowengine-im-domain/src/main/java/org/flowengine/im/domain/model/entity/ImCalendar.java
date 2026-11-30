@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * IM日历/日程领域实体
  *
- * @author 陈伟华
  */
 public class ImCalendar implements Serializable {
 

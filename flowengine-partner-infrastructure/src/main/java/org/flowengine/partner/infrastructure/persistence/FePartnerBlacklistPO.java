@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 伙伴黑名单/灰名单持久化对象（fe_partner_blacklist）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * effective_date 是 date 列用 LocalDate；release_time 是 timestamp 内部留痕列。

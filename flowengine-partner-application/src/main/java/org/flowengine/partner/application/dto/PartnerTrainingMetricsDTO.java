@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 /**
  * 培训域指标卡（契约 05 卷 §5.5 派生端点 GET /partner/training/metrics，training.ts trainingMetrics 逐字）。
- * 20261116-chenweihua：比率 0–1 保留 4 位，无样本为 null；
+ * 比率 0–1 保留 4 位，无样本为 null；
  * planCompletionRate=completed/非cancelled；examPassRate=通过/全部；firstAttemptPassRate=首考通过/首考；
  * goldEligible=持认证伙伴中金牌门禁通过数；complianceRisk=合规风险伙伴数；expiringCerts=临期证书数。
  */

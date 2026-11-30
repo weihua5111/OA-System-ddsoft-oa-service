@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 分类仓储 selectAll 测试（Task 10 新增方法）。
- * 20261126-chenweihua：照 QuestionRepositoryImplTest 形态——@BeforeAll 灌 QaCategoryPO 的
+ * 照 QuestionRepositoryImplTest 形态——@BeforeAll 灌 QaCategoryPO 的
  * TableInfo（lambda 缓存坑），mock Mapper 捕获 wrapper 断言真实渲染的 SQL 条件。
  * selectAll 给管理端：含停用（不带 status 过滤）、带 del_flag 过滤、sort 升序。
  */

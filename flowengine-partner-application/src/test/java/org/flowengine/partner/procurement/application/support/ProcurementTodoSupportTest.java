@@ -27,11 +27,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 门户待办派生支撑契约口径测试（契约 06 卷 §6.6/§6.9）。
- * 20261117-chenweihua：钉住供应商待审报名/未缴保证金两类派生、专家委员会含本人且未出报告、
+ * 钉住供应商待审报名/未缴保证金两类派生、专家委员会含本人且未出报告、
  * 待办恒 open、id 前缀规则、dueAt 取标段截止、dealer/partner 空态、allTodos 全量聚合。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

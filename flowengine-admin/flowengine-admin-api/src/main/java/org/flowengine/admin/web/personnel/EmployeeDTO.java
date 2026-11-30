@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 员工档案保存 DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "员工档案")
 public class EmployeeDTO {

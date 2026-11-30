@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 参照oa-jees… ConfigurationCustomProgram实现
  *
- * @author ChenWeihua
  */
 @Data
 @TableName("sys_market_major_app")

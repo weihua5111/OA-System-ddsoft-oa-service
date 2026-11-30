@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 支付渠道配置。
- * 20261007-chenweihua：对应 fe_rsv_pay_channel。
+ * 对应 fe_rsv_pay_channel。
  *
  * <p><b>敏感项清单</b>：DDL 注释点名 {@code cert_path} / {@code private_key_path} 必须加密存储。
  * 本类进一步把 {@code merchant_no} / {@code app_id} 一并视为敏感——

@@ -15,8 +15,6 @@ import java.util.Map;
  * {@code ?} 占位符 + 参数绑定」（原实现的 {@code buildParameterizedSql}），
  * 本端口只负责执行，不再对 SQL 做任何改写。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface StepFormSqlQueryGateway {
 

@@ -8,10 +8,9 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260408-文件库管理 DTO
+ * DTO
  * 用于文件库(文库)的创建、更新、查询操作
  *
- * @author weihua
  */
 @Schema(description = "文件库管理 DTO")
 @Data

@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 /**
  * 初始化 system 模块对应业务数据
  *
- * @author 陈伟华
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 题库题目表实体
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

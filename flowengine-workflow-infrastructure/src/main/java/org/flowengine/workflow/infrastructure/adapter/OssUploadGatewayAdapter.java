@@ -16,8 +16,6 @@ import org.springframework.stereotype.Component;
  * <p><b>薄委托是本类的第一约束</b>：三个参数原样转交，不判空、不 trim、不兜底替换、
  * 不吞异常——底层抛什么就往上抛什么，让 application 层决定如何翻译。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

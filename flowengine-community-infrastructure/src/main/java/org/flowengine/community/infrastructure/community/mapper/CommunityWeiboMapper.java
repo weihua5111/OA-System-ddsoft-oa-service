@@ -11,8 +11,6 @@ import org.flowengine.community.infrastructure.community.persistence.CommunityWe
  * 微博/微播 Mapper
  * 对应表 community_weibo
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CommunityWeiboMapper extends BaseMapper<CommunityWeiboPO> {

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 邮件模板查询条件（BP-07）。
  *
- * <p>20261102-chenweihua：与短信模板同构，只是关键词打在「模板标题」上。
+ * <p>：与短信模板同构，只是关键词打在「模板标题」上。
  */
 @Data
 @Accessors(chain = true)

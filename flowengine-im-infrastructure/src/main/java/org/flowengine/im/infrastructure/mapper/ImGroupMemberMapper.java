@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * IM群组成员 Mapper
  *
- * @author 陈伟华
- * @date 2026-04-13
  * 
  * 注意：XML 中已定义 selectById, selectByGroupId, selectByGroupIdAndUserId, selectByUserId, existsInGroup, countByGroupId, quitGroup, updateMuteStatus
  */

@@ -10,7 +10,6 @@ import org.mapstruct.Named;
 /**
  * 用户读模型转换器
  *
- * @author 陈伟华
  */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UserConverter {

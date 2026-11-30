@@ -6,7 +6,6 @@ import java.util.List;
 /**
  * 菜单类型值对象
  *
- * @author ChenWeihua
  */
 public enum MenuTypeEnum {
     DIRECTORY(0, "目录"),

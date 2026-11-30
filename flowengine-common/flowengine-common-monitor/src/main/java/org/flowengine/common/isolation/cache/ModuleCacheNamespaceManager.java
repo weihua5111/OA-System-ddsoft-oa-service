@@ -35,8 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * // 实际 Key 为: flowengine:im:user:info:user_123
  * </pre>
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "flowengine.isolation.cache", name = "enabled", havingValue = "true", matchIfMissing = true)

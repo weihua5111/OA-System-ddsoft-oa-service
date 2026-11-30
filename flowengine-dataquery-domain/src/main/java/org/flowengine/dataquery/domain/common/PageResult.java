@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 分页结果（本模块自用）。
- * 20261116-chenweihua：字段名与 flowengine 全站 TableDataInfo 对齐（rows/total），
+ * 字段名与 flowengine 全站 TableDataInfo 对齐（rows/total），
  * Controller 直接 new TableDataInfo<>(result.getRows(), result.getTotal())。
  */
 @Data

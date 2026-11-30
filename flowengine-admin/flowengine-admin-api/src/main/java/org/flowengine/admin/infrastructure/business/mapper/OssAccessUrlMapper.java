@@ -9,7 +9,6 @@ import org.flowengine.admin.domain.model.business.entity.OssAccessUrl;
 /**
  * 文件访问 URL Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface OssAccessUrlMapper extends BaseMapper<OssAccessUrl> {

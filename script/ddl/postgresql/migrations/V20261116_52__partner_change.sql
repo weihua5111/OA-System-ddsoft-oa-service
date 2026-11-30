@@ -1,5 +1,5 @@
 -- =============================================================================
--- 伙伴关系管理系统 · 05 卷 Batch E6 · 变更管理 change（20261116-chenweihua）
+-- 伙伴关系管理系统 · 05 卷 Batch E6 · 变更管理 change（
 -- 契约：05-机会服务与治理域.md §5.9；附录 A.100.21（ChangeRequest）；demo change.ts changeSeed
 -- 表：fe_partner_change_request（变更申请，无 version 列——附录 A.100.21 未列 version）
 -- 裁决：

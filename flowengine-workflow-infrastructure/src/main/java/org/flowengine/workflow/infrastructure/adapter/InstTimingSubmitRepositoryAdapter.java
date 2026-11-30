@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  * 将 InstTimingSubmitPO 转换为领域模型 InstTimingSubmit，
  * 通过 InstTimingSubmitMapper 操作 fe_wf_timing_submit 表。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

@@ -12,7 +12,6 @@ import java.util.UUID;
  * 门户页面聚合根
  * 负责管理门户页面的完整生命周期
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

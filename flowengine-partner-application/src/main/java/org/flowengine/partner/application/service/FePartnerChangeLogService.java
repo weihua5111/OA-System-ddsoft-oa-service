@@ -7,7 +7,7 @@ import org.flowengine.partner.domain.query.FePartnerChangeLogQuery;
 
 /**
  * 伙伴变更流水应用服务接口（契约 00 卷命名）。
- * 20261115-chenweihua：owner 档子资源，归属借父伙伴推导。
+ * owner 档子资源，归属借父伙伴推导。
  * <b>只写不改</b>（契约 01 卷 §1.6）：刻意不提供 update / remove 方法。
  */
 public interface FePartnerChangeLogService {

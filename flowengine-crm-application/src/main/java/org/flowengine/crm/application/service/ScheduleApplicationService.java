@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * CRM 日程应用服务。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §1.1：出现任何 *Mapper 字段即违规）。
  *
  * <p><b>数据权限</b>：日程是 owner 类资源，列表默认收敛到当前登录人。
@@ -29,7 +29,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmScheduleApplicationService")
@@ -49,7 +49,7 @@ public class ScheduleApplicationService {
 
     /**
      * 日程分页。
-     * 20261026-chenweihua：pageSize 强制收敛到 200 —— 不设上限的话
+     * pageSize 强制收敛到 200 —— 不设上限的话
      * 一次误操作就能把几十万行日程全查出来拖垮数据库。
      */
     public PageResult<FeCrmSchedule> page(int pageNum, int pageSize, ScheduleQuery query) {
@@ -105,7 +105,7 @@ public class ScheduleApplicationService {
 
     /**
      * 修改日程。
-     * 20261026-chenweihua：状态变更在这里也走状态机判定 ——
+     * 状态变更在这里也走状态机判定 ——
      * 否则前端直接改 status 就能把已取消的日程改回未开始。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -136,7 +136,7 @@ public class ScheduleApplicationService {
 
     /**
      * 逻辑删除日程。
-     * 20261026-chenweihua：未开始 / 执行中 / 已超时的日程不可删除 ——
+     * 未开始 / 执行中 / 已超时的日程不可删除 ——
      * 这三种状态都还挂在参与人的日历上，没开完的日程直接删掉，
      * 参会人不会收到任何通知，日历上凭空少了一场会。
      */
@@ -154,7 +154,7 @@ public class ScheduleApplicationService {
 
     /**
      * 取消日程：status=cancelled。
-     * 20261026-chenweihua：已结束的日程不能再取消 ——
+     * 已结束的日程不能再取消 ——
      * 日程已经开完了还标成「已取消」，日历上会误导参会人。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -192,7 +192,7 @@ public class ScheduleApplicationService {
         /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
      * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
      * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
      */
@@ -219,7 +219,7 @@ public class ScheduleApplicationService {
         if (exist == null) {
             throw new ServiceException("日程不存在或已删除");
         }
-        // 20261106-chenweihua（审计 C-2）：日程列表已按 owner_id 收敛，按 id 的读改删必须同口径，
+        // C-2）：日程列表已按 owner_id 收敛，按 id 的读改删必须同口径，
         // 否则缝只是从「看得见改得动」挪到「看不见但照样改得动」。
         // 创建人是第二个归属位：我建了别人负责的日程，改和取消都得归我，
         // 否则「建完就再也管不着」。

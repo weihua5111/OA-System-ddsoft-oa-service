@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * 评标记录（契约 06 卷 §6.5，表 fe_tender_evaluation，附录 A.100.25 Evaluation）。
- * 20261117-chenweihua：开标后预建（空 committee/scores/deviations，否则 drawExperts 被拦）。
+ * 开标后预建（空 committee/scores/deviations，否则 drawExperts 被拦）。
  * weights 四 numeric 列装配 Map；committee/scores/deviations 落 text 列。
  * status committee_formed/reviewing/scored/reported；drawBatch=DR-{lotId}-{seed}、drawSeed 缺省 20261115。附录未列 version。
  */

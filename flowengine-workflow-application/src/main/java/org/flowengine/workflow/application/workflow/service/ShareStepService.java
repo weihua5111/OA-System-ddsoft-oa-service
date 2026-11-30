@@ -25,8 +25,6 @@ import java.util.List;
  * - 批量操作
  * - 统计分析
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

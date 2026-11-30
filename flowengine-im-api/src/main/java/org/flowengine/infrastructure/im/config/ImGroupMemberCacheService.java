@@ -13,13 +13,12 @@ import java.util.concurrent.TimeUnit;
 /**
  * 群成员缓存服务
  * 解决P1-8问题：群成员每次查库；使用Redis缓存成员ID列表
- * 
+ *
  * 缓存策略：
  * - key: im:group:members:{groupId}
  * - value: Set<String> 成员userId集合
  * - TTL: 5分钟（成员变更时主动失效）
- * 
- * @author ChenWeihua, FlowEngine
+ *
  */
 @Slf4j
 @Service

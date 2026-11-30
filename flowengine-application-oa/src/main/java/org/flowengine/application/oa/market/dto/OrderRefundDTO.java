@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 订单退款DTO
  *
- * @author 陈伟华
  */
 public class OrderRefundDTO implements Serializable {
 

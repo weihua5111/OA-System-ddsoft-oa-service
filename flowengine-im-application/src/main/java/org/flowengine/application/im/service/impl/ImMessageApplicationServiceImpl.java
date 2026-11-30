@@ -39,7 +39,7 @@ import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
-// 20261121-chenweihua：IM 助手会话已读 → 镜像读掉 OA 流程通知（通知中心角标同口径）
+// IM 助手会话已读 → 镜像读掉 OA 流程通知（通知中心角标同口径）
 import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.ObjectProvider;
@@ -76,8 +76,6 @@ import java.util.stream.Collectors;
  * 5. 事务优化：@Transactional 只包裹核心落库逻辑
  * 6. 完整的性能监控和异常告警
  *
- * @author FlowEngine
- * @date 2026-08-07
  */
 @Slf4j
 @Service
@@ -93,36 +91,36 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImMessageCacheService messageCacheService;
     private final ImMessageMonitorService monitorService;
     private final ImSecurityUtil securityUtil;
-    /** 20261027-chenweihua：会话写入器（原生发送与 appfa 跨端桥接共用同一份 im_session 维护逻辑） */
+    /** 会话写入器（原生发送与 appfa 跨端桥接共用同一份 im_session 维护逻辑） */
     private final ImChatSessionWriter chatSessionWriter;
     private final ImMessageEndpointService messageEndpointService;
     private final ImMessageStateService messageStateService;
     private final ImPushService pushService;
     /**
-     * 20260902-新增：统一三通道推送门面（WebSocket + SSE + Polling）。
+     * 统一三通道推送门面（WebSocket + SSE + Polling）。
      * 之前本类只能走 {@link ImPushService} 的 SSE 通道，前端一旦跑在 WebSocket 策略上，
      * HTTP 路径产生的消息与回执就全都收不到。
      */
     private final ImRealtimePushService realtimePushService;
-    /** 20260902-新增：已读记录（谁在什么时候读了哪条消息） */
+    /** 已读记录（谁在什么时候读了哪条消息） */
     private final ImReadRecordService readRecordService;
     private final ImGroupApplicationService groupApplicationService;
 
     /**
-     * 20261109-chenweihua：群消息发送热路径只查当前发送人这一行成员记录。
+     * 群消息发送热路径只查当前发送人这一行成员记录。
      * 原实现调用 getGroupMembers() 全量拉取群成员并批量查 sys_user，群越大每条消息越慢。
      */
     private final ImGroupMemberRepository groupMemberRepository;
 
     /**
-     * 20261109-chenweihua：群全员禁言校验需要读取群的全员禁言开关（仅开启时才产生这次主键查询）。
+     * 群全员禁言校验需要读取群的全员禁言开关（仅开启时才产生这次主键查询）。
      */
     private final GroupRepository groupRepository;
-    /** 20261027-chenweihua：移动端 appfa 实时推送端口（两端共用原生表，只需额外推 SSE，不做写库桥接） */
+    /** 移动端 appfa 实时推送端口（两端共用原生表，只需额外推 SSE，不做写库桥接） */
     private final ObjectProvider<ImAppfaPushPort> appfaPushPortProvider;
-    /** 20260912-新增：敏感词过滤服务 */
+    /** 敏感词过滤服务 */
     private final ImSensitiveWordService sensitiveWordService;
-    /** 20260912-新增：消息审计日志服务 */
+    /** 消息审计日志服务 */
     private final ImMessageAuditLogService auditLogService;
     /** P1-8新增：群成员缓存服务 */
     private final org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService;
@@ -134,22 +132,22 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImMessageWithdrawService withdrawService;
     /** P1-5：搜索历史 */
     private final ImMessageSearchHistoryMapper searchHistoryMapper;
-    /** 20261106-chenweihua：@提及（权限校验、明细落库、未读清零） */
+    /** @提及（权限校验、明细落库、未读清零） */
     private final ImMessageMentionService mentionService;
     /**
-     * 20261106-chenweihua：会话仓储 —— 清空聊天记录后要按库里口径把 im_session.unread_count 归零，
+     * 会话仓储 —— 清空聊天记录后要按库里口径把 im_session.unread_count 归零，
      * 否则会话列表读的是存储列、消息表已经没有未读行了，刷新后红点还在（界面 ≠ 数据）。
      */
     private final ImChatSessionRepository chatSessionRepository;
 
     /**
-     * 20261109-chenweihua：群聊附件归档到群文件夹。
+     * 群聊附件归档到群文件夹。
      * 发送图片/视频/文件时，把同一份附件登记到建群时绑定的文件管理目录，形成「群文件」。
      */
     private final ImGroupFileService groupFileService;
 
     /**
-     * 20261121-chenweihua：OA 站内信仓储 —— 助手会话被阅读后，把该发送人发给读者的
+     * OA 站内信仓储 —— 助手会话被阅读后，把该发送人发给读者的
      * 流程通知（待办 201 / 抄送 204）镜像标已读，避免通知中心角标与助手会话未读对不齐。
      */
     private final SysNoticeRepository sysNoticeRepository;
@@ -305,7 +303,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             message.setFromUsername(fromUsername);
             message.setToUserId(toUserId);
 
-            // 20260912-新增：敏感词过滤
+            // 敏感词过滤
             // P1-2：语音等媒体消息 content 权威存相对路径 URL；时长走 duration/ext_data，避免把秒数当 content
             String originalContent = resolvePersistedContent(command);
             String filteredContent = sensitiveWordService.filterSensitiveWord(originalContent);
@@ -323,7 +321,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             message.setCreateBy(userIdStr);
             message.setCreateTime(LocalDateTime.now());
 
-            // ========== 4.5 20261106-chenweihua：@提及解析（权限校验 + 非成员过滤） ==========
+            // ========== 4.5 ：@提及解析（权限校验 + 非成员过滤） ==========
             // 必须在 save 之前：解析结果写进实体的 at_user_ids/at_all，与消息同一条 INSERT 落库。
             mentionService.resolveForSend(message, chatType,
                     command.atUserIds() == null ? List.of() : command.atUserIds(),
@@ -337,12 +335,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             messageRepository.save(message);
             msgId = message.getMsgId();
 
-            // ========== 6.5 20261106-chenweihua：提及明细落库（与消息同事务） ==========
+            // ========== 6.5 ：提及明细落库（与消息同事务） ==========
             // 会话行的 mention_unread 自增不在此处，由 ImChatSessionWriter 与会话 upsert 同批处理，
             // 避免「会话行还没建出来 → 提及计数丢失」。
             mentionService.persistMentions(message, chatType, fromUsername);
 
-            // ========== 6.6 20261109-chenweihua：群聊附件归档到群文件夹（事务内） ==========
+            // ========== 6.6 ：群聊附件归档到群文件夹（事务内） ==========
             // 图片/视频/文件消息在落库后，同时登记到建群时绑定的文件管理目录；
             // 归档内部已做异常兜底，失败只告警，不会回滚或阻断消息发送。
             if ("group".equals(chatType)) {
@@ -366,7 +364,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             MessageDTO messageDTO = toMessageDTO(message, userIdStr);
             doAsyncPushAfterCommit(messageDTO, toUserId, userIdStr, startTime, message, chatType);
 
-            // 20260912-新增：记录消息审计日志
+            // 记录消息审计日志
             auditLogService.logMessageSend(
                     msgId,
                     clientMsgId,
@@ -399,7 +397,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     /**
-     * 20261121-chenweihua：服务端代发好友文本消息（系统账号 → 指定用户，无登录上下文）。
+     * 服务端代发好友文本消息（系统账号 → 指定用户，无登录上下文）。
      * <p>
      * 与 {@link #sendMessage} 共用落库/会话/缓存/推送链路，但去掉仅适用于真人客户端的环节：
      * 幂等防重（无 clientMsgId）、群权限校验、敏感词过滤（文案为服务端标准模板）、
@@ -484,7 +482,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             chatSessionWriter.touchGroupMembersAsync(toUserId, fromUserId, message);
         }
 
-        // 20261027-chenweihua：把同一条消息额外推给移动端（appfa）实时通道。
+        // 把同一条消息额外推给移动端（appfa）实时通道。
         // 数据已统一在 im_message，这里只做推送、不写库，因此不存在回环与重复入库风险。
         ImAppfaPushPort appfaPushPort = appfaPushPortProvider.getIfAvailable();
         if (appfaPushPort != null) {
@@ -586,7 +584,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      */
     private void validateGroupMessagePermission(String userIdStr, String groupId) {
         try {
-            // 20261109-chenweihua：只查当前发送人的一行成员记录，避免每条群消息全量拉取成员。
+            // 只查当前发送人的一行成员记录，避免每条群消息全量拉取成员。
             // 群不存在、已退群/被踢都会查不到记录，统一按“不是群成员”处理。
             ImGroupMember selfMember = groupMemberRepository
                 .findByGroupIdAndUserId(groupId, userIdStr)
@@ -597,7 +595,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                 throw new IllegalArgumentException("您已被禁言，无法发送消息");
             }
 
-            // 20261109-chenweihua：全员禁言校验。仅当群开启全员禁言时才多查一次群主键，
+            // 全员禁言校验。仅当群开启全员禁言时才多查一次群主键，
             // 普通情况不产生额外查询；群主/管理员不受限制。
             ImGroup group = groupRepository.findById(groupId).orElse(null);
             if (group != null && group.isAllMuted() && !group.canMemberSend(selfMember)) {
@@ -629,7 +627,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         String userIdStr = String.valueOf(userId);
         boolean after = direction != null && "after".equalsIgnoreCase(direction.trim());
 
-        // 20260912-P0：群历史必须是成员；私聊 sessionId 解析侧已校验参与者
+        // 群历史必须是成员；私聊 sessionId 解析侧已校验参与者
         if ("group".equals(chatType)) {
             assertGroupMember(userIdStr, toUserId);
         }
@@ -726,7 +724,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
     @Override
     public void markAsRead(String readerUserId, String fromUserId, String type) {
-        // 20261027-chenweihua：显式读者重载，供 /fa 兼容层（appfa 移动端）委托调用；
+        // 显式读者重载，供 /fa 兼容层（appfa 移动端）委托调用；
         // 非数字读者 ID 直接跳过（防御式，不影响 PC 主链路）
         if (readerUserId == null || readerUserId.isBlank()) return;
         Long userId;
@@ -750,7 +748,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         // 更新数据库（必须用真实 sessionId，不能传 peerId）
         messageRepository.markSessionAsRead(sessionId, userId, chatType);
 
-        // 20261121-chenweihua：私聊已读 → 镜像读掉「该发送人发给读者」的 OA 流程通知（待办 201 / 抄送 204）。
+        // 私聊已读 → 镜像读掉「该发送人发给读者」的 OA 流程通知（待办 201 / 抄送 204）。
         // 典型场景：助手账号推送的流程通知在 IM 会话里被阅读，通知中心 fe_oa_notice 对应行也要变已读，
         // 否则通知页角标不减。SQL 天然只命中助手镜像行（普通好友没有 201/204 通知行，UPDATE 影响 0 行）。
         // 联动失败仅告警，不阻断 IM 已读主链路。
@@ -783,7 +781,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         // is_read / readState 已变：历史缓存必须失效，否则 5 分钟内仍见旧 readState
         invalidateHistoryCache(userIdStr, fromUserId, chatType);
 
-        // 20261106-chenweihua：进入会话即「有人@我」一并清零，与未读数同一口径收口，
+        // 进入会话即「有人@我」一并清零，与未读数同一口径收口，
         // 否则会出现未读为 0 但红点还在的对不齐状态。
         mentionService.clearMentions(userIdStr, sessionId, fromUserId, chatType);
 
@@ -830,7 +828,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     /**
-     * 20260902-新增：标记已读后向发送方推送 msg_state 回执，并落一条已读记录。
+     * 标记已读后向发送方推送 msg_state 回执，并落一条已读记录。
      * <p>
      * 回执位点 endMsgId 取会话最新一条消息：前端收到后把该位点（含）之前的消息都标为已读，
      * 与微信/企微"读到哪儿"的语义一致，也避免逐条发回执把通道打满。
@@ -909,7 +907,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             log.info("[Message] 已读回执已推送: reader={}, target={}, endCid={}, online={}",
                     readerId, receiptTarget, endCid, delivered);
 
-            // 20261027-chenweihua：桥接移动端 appfa SSE 通道（同为单点推送，受众与 PC 回执一致），
+            // 桥接移动端 appfa SSE 通道（同为单点推送，受众与 PC 回执一致），
             // App 端收到 contentType=msg_state 事件即就地标记已读，无需重拉历史
             ImAppfaPushPort appfaPort = appfaPushPortProvider.getIfAvailable();
             if (appfaPort != null) {
@@ -933,7 +931,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         }
         ImMessage message = messageOpt.get();
         String uid = String.valueOf(userId);
-        // 20261106-chenweihua：原来这里硬写「发送者==本人」，把 withdrawService.hasWithdrawPermission
+        // 原来这里硬写「发送者==本人」，把 withdrawService.hasWithdrawPermission
         // 的群主/管理员代撤回判据挡在了外面（群消息永远撤不掉别人的）。
         // 权限口径统一交给 withdrawService，本方法只保留「消息存在/时间窗口/是否已撤回」这些前置校验。
         if (!withdrawService.hasWithdrawPermission(msgId, userId)) {
@@ -969,7 +967,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     /**
      * 查询消息已读详情。
      * <p>
-     * 20260902-修复：原实现直接 {@code return List.of()}，接口形同虚设——
+     * 原实现直接 {@code return List.of()}，接口形同虚设——
      * 前端点开"谁读过这条消息"永远拿到空数组。现改为从 {@link ImReadRecordService} 读已读人集合。
      * <p>
      * 入参 ids 支持逗号分隔（兼容中英文逗号），返回顺序与入参一致。
@@ -1071,7 +1069,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         log.info("[Message] 删除消息: msgId={}, userId={}", msgId, userId);
         messageRepository.deleteById(msgId);
 
-        // 20261106-chenweihua：im_message 一条消息只有一行、收发双方共用，逻辑删除因此是全局生效的。
+        // im_message 一条消息只有一行、收发双方共用，逻辑删除因此是全局生效的。
         // 删完要把两处口径一起收口，否则最长 5 分钟内（history 缓存 TTL）对方刷新仍会看到这条消息，
         // 且「有人@我」的红点会指向一条已被删除的消息：
         //   1) 会话历史缓存 —— 双方（群聊为全员）都要失效；
@@ -1134,7 +1132,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         String chatType = normalizeChatType(type);
         String uid = String.valueOf(userId);
 
-        // 20261106-chenweihua：清空改成「只对清空者本人生效」，不再动消息行。
+        // 清空改成「只对清空者本人生效」，不再动消息行。
         // 原实现是对 im_message 软删（del_flag='2'），而一条消息在库里只有一行、私聊由收发双方共用、
         // 群聊由全群共用 —— 任何一个人点「清空」就把别人的聊天记录一起抹掉了，那是数据破坏。
         // 现在只在自己这一行的 im_session.clear_time 上盖时间水印，消息读取侧（历史/补拉/未读/搜索）
@@ -1198,7 +1196,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
     /**
      * 获取当前登录用户的用户名
-     * 20260526-修复：合并转发时发送者显示"未知用户"问题
+     * 合并转发时发送者显示"未知用户"问题
      */
     private String getCurrentUserName(Long userId) {
         try {
@@ -1246,7 +1244,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             .fromUsername(m.getFromUsername())
             .fromUserPhoto(m.getFromUserAvatar())
             .toUserId(m.getToUserId())
-            // 20261109-chenweihua：群消息补发 groupId（= session_id）。群消息 to_user_id 为空，
+            // 群消息补发 groupId（= session_id）。群消息 to_user_id 为空，
             // 前端缺群ID时会退化成用发送人ID查群成员/@名册，导致「您不是该群成员」与提及不高亮。
             .groupId("group".equals(m.getType()) ? m.getSessionId() : null)
             .username(m.getFromUsername())
@@ -1261,7 +1259,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             .duration(duration)
             .timestamp(m.getTimestamp())
             .sendTime(m.getCreateTime())
-            // 20260902-新增：返回权威已读状态（0=未读，1=已读），前端不再各猜各的。
+            // 返回权威已读状态（0=未读，1=已读），前端不再各猜各的。
             // readState 取自 im_message.is_read，天然表达「接收方是否已读」：
             // 自己发出的消息在对方未读时为 0（前端据此显示未读标记），对方已读后置 1。
             .readState(m.getReadState())
@@ -1270,7 +1268,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             .replyContent(withdrawn ? null : m.getQuoteContent())
             .replyInfo(replyInfo)
             .isWithdrawn(withdrawn ? "1" : "0")
-            // 20261106-chenweihua：@提及名单透传；是否@到由接收端比对自身 ID（推送体一次构造多端广播，
+            // @提及名单透传；是否@到由接收端比对自身 ID（推送体一次构造多端广播，
             // 服务端无法在共享载荷里写 per-recipient 判定）。撤回后不再暴露提及名单。
             .atUserIds(withdrawn ? List.of() : (m.getAtUserIds() == null ? List.of() : m.getAtUserIds()))
             .atAll(!withdrawn && m.isAtAll())
@@ -1369,7 +1367,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     /**
-     * 20261106-chenweihua：「提及我的消息」分页。
+     * 「提及我的消息」分页。
      * 消息本体复用 {@link #toMessageDTO}，不在提及服务里再拼一套渲染口径。
      */
     @Override
@@ -1514,7 +1512,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return value;
     }
 
-    /** 20260518-陈伟华-补齐文件消息扩展数据，统一后端权威 fileSize 返回 */
+    /** ，统一后端权威 fileSize 返回 */
     private String mergeExtData(SendMessageCommand command) {
         JSONObject extDataJson = parseExtData(command.extendData());
         if (command.fileName() != null && !command.fileName().isBlank()) {
@@ -1549,7 +1547,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return extDataJson.isEmpty() ? null : extDataJson.toJSONString();
     }
 
-    // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞
+    // 确认使用fastjson2，修复SEC-C5反序列化漏洞
     private void mergeReplyInfo(SendMessageCommand command, JSONObject extDataJson) {
         Object rawReplyInfo = command.replyInfo();
         JSONObject replyInfoJson = null;
@@ -1630,8 +1628,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return null;
     }
 
-    // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞
-    /** 20260518-陈伟华-解析扩展数据，兼容历史非JSON格式 */
+    // 确认使用fastjson2，修复SEC-C5反序列化漏洞
+    /** ，兼容历史非JSON格式 */
     private JSONObject parseExtData(String extData) {
         if (extData == null || extData.isBlank()) {
             return new JSONObject();
@@ -1643,7 +1641,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         }
     }
 
-    /** 20260518-陈伟华-优先使用后端持久字段与扩展字段返回文件名 */
+    /**  */
     private String resolveFileName(ImMessage message, String content, JSONObject extDataJson) {
         if (message.getFileName() != null && !message.getFileName().isBlank()) {
             return message.getFileName();
@@ -1659,7 +1657,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return slash >= 0 ? content.substring(slash + 1) : content;
     }
 
-    /** 20260518-陈伟华-统一返回消息文件大小（字节） */
+    /**  */
     private Long resolveFileSize(ImMessage message, JSONObject extDataJson) {
         if (message.getFileSize() != null && message.getFileSize() >= 0) {
             return message.getFileSize();

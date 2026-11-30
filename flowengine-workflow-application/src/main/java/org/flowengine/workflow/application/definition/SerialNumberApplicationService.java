@@ -19,8 +19,6 @@ import java.time.format.DateTimeFormatter;
  * 编号配置应用服务
  * 支持高性能并发流水号生成
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -127,7 +125,7 @@ public class SerialNumberApplicationService {
             Long current = config.getCurrentSequence() != null ? config.getCurrentSequence() : 0L;
             Long nextSeq = current + 1;
 
-            // 20261013-A0-2 端口原样透传 CAS（期望旧值+新值+影响行数），没有改成读-改-写
+            // 端口原样透传 CAS（期望旧值+新值+影响行数），没有改成读-改-写
             int updated = serialNumberRepository.updateSequenceWithOptimisticLock(config.getId(), current, nextSeq);
             if (updated > 0) {
                 return nextSeq;

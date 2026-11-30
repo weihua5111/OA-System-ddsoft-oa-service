@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 考勤记录 VO
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "考勤记录")

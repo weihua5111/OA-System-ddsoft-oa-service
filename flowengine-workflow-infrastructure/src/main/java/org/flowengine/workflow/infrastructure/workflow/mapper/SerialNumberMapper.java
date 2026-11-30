@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 序号配置 Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface SerialNumberMapper extends BaseMapper<SerialNumberPO> {

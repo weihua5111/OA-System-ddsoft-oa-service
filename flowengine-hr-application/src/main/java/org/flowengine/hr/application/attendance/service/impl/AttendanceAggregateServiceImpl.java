@@ -39,7 +39,7 @@ import java.util.regex.Pattern;
 
 /**
  * 考勤聚合服务实现（前端 attendance-effects.ts L368-522 recalcDaily 引擎 + L524-589 refreshMonthly
- * 逐字口径移植，store 查询换仓储等价）。20261117-chenweihua：
+ * 逐字口径移植，store 查询换仓储等价）。：
  * 日判定 judgeDay（L427-493）：首末卡对称二次判断（T2 交接反例修正）+ 同时刻打卡去重（T9 Minor-3）
  * + 单卡中点启发式（局限照前端注释：中点附近单卡判定可能失真，补卡重算消除 TC-ATT-08）；
  * 覆盖小时 coveredHours（L396-418）：同人同日重叠单据先合并区间取并集再逐段 leaveHours（T9 I1，
@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  * holidays 缺省空数组（演示态无法定节假日日历，后台日历接入预留）。
  *
  * <p>日汇总 upsert by (userId,workDate) 保留行 id（R39，审查 Issue5 承接）：selectByUserDate 存在则
- * update 否则 insert。写侧并发窗口防御（20261117-chenweihua B1-T6）：V20261117_06 补部分唯一索引
+ * update 否则 insert。写侧并发窗口防御（ B1-T6）：V20261117_06 补部分唯一索引
  * uk_hr_att_daily_user_date (user_id,work_date) WHERE del_flag='0'——两事务同时重算同人同日时
  * 后到插入撞唯一冲突整体回滚；服务层 upsert 保留作双保险（先查后写命中即原位更新），
  * selectByUserDate 的 id 倒序 tie-breaker 保留作确定性防御。索引未落地环境/存量数据仍可能有

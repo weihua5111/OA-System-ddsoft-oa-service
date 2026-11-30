@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * Studio 画布仓储（文档 17 N1 / N3 回收站）
  *
- * @author chenweihua
  */
 public interface StudioCanvasRepository {
 
@@ -36,7 +35,7 @@ public interface StudioCanvasRepository {
 
     Integer selectMaxSortOrder(Long projectId);
 
-    /** 项目下活跃画布的最大修订号（preview-bundle ETag 校验用；20261008-chenweihua 修复画布尺寸变更不失效缓存） */
+    /** 项目下活跃画布的最大修订号（preview-bundle ETag 校验用； 修复画布尺寸变更不失效缓存） */
     Integer selectMaxRevisionByProject(Long projectId);
 
     /** 活跃画布数量（未进回收站） */

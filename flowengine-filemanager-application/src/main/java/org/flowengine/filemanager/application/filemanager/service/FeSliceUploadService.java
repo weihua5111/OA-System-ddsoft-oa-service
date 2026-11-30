@@ -29,11 +29,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
- * 20260401-分片上传服务
  * 实现：大文件分片上传、秒传验证、断点续传
  * 对应oa-jees…系统：FileUploadService（增强版）
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
@@ -42,7 +41,7 @@ public class FeSliceUploadService {
     private final FileManagerRepository fileManagerRepository;
     private final FileUploadSliceRepository sliceRepository;
     private final RedisTemplate<String, Object> redisTemplate;
-    /** 20261115-chenweihua：P0-11 上传目标目录归属/新建权限校验 */
+    /** P0-11 上传目标目录归属/新建权限校验 */
     private final FileAuthRepository authRepository;
 
     /**
@@ -52,17 +51,17 @@ public class FeSliceUploadService {
      * 作者：chenweihua
      */
     private final PlatformTransactionManager transactionManager;
-    // 20261005-chenweihua：文件存储端口，分片写盘/合并/清理统一走存储抽象
+    // 文件存储端口，分片写盘/合并/清理统一走存储抽象
     private final FileStorage fileStorage;
-    // 20261005-陈伟华：层级/父路径推导，避免在本类重复硬编码层级规则
+    // 层级/父路径推导，避免在本类重复硬编码层级规则
     private final FileOperationHelper fileOperationHelper;
-    /** 20261114-chenweihua：上传完成后异步生成文档首屏封面 */
+    /** 上传完成后异步生成文档首屏封面 */
     private final FeFileCoverService fileCoverService;
-    /** 20261115-chenweihua：P1-03 上传落库前校验存储配额 */
+    /** P1-03 上传落库前校验存储配额 */
     private final FileQuotaService fileQuotaService;
-    /** 20261115-chenweihua：P1-08 合并后物理去重（内容寻址+引用计数） */
+    /** P1-08 合并后物理去重（内容寻址+引用计数） */
     private final StorageDedupService storageDedupService;
-    /** 20261115-chenweihua：P2-04 上传合并后 DLP 敏感检测 */
+    /** P2-04 上传合并后 DLP 敏感检测 */
     private final DlpScanService dlpScanService;
 
     public FeSliceUploadService(FileManagerRepository fileManagerRepository,
@@ -90,12 +89,12 @@ public class FeSliceUploadService {
     }
 
     private static final int DEFAULT_SLICE_SIZE = 5 * 1024 * 1024; // 5MB
-    // 20261005-陈伟华：原硬编码 /tmp/flowengine/slice/ 在 Windows 上不存在，改为 java.io.tmpdir
+    // 原硬编码 /tmp/flowengine/slice/ 在 Windows 上不存在，改为 java.io.tmpdir
     //（分片是临时态，放系统临时目录语义正确；Linux 上同样可写）
     private static final String SLICE_UPLOAD_DIR =
             System.getProperty("java.io.tmpdir", "/tmp") + "/flowengine/slice/";
     private static final String SLICE_CACHE_KEY = "file:slice:";
-    // 20261005-陈伟华：已上传分片集合改用 Redis Set（SADD/SMEMBERS 原子读写），
+    // 已上传分片集合改用 Redis Set（SADD/SMEMBERS 原子读写），
     // 消除原「读 hash 内 HashSet → 修改 → 整包回写」的 read-modify-write 并发覆盖竞态
     private static final String SLICE_SET_KEY_PREFIX = "file:slice:set:";
     private static final long SLICE_EXPIRE_HOURS = 24;
@@ -103,14 +102,13 @@ public class FeSliceUploadService {
     // ==================== 秒传验证 ====================
 
     /**
-     * 20260904-秒传验证接口
      * 通过MD5判断文件是否已存在
      */
     public QuickUploadResult checkQuickUpload(String fileName, Long fileSize, String fileMd5, 
                                                Long parentId, String userId) {
         var result = new QuickUploadResult();
         
-        // 20261005-陈伟华：修复秒传查询——原实现把 fileMd5 误传到 selectFileList 的
+        // 修复秒传查询——原实现把 fileMd5 误传到 selectFileList 的
         // fileType 参数位，且 SQL 无 md5 条件，导致秒传永远查不到 → 改用专用
         // file_md5 + create_by 查询（fe_file_manager 已新增 file_md5 列）
         List<Map<String, Object>> existingFiles = fileManagerRepository.selectFileByMd5(fileMd5, userId);
@@ -137,7 +135,7 @@ public class FeSliceUploadService {
     // ==================== 分片上传初始化 ====================
 
     /**
-     * 20260604-已对齐：初始化分片上传
+     * 初始化分片上传
      * 添加 fileSuffix 和 fileType 参数支持
      * 返回分片信息
      */
@@ -146,7 +144,7 @@ public class FeSliceUploadService {
                                           String fileSuffix, String fileType) {
         var result = new SliceInitResult();
 
-        // 20261115-chenweihua：P0-11 原实现不校验目标目录，任何登录用户可把文件上传进他人目录
+        // P0-11 原实现不校验目标目录，任何登录用户可把文件上传进他人目录
         validateUploadTarget(parentId, userId);
 
         if (sliceSize == null || sliceSize <= 0) {
@@ -162,7 +160,7 @@ public class FeSliceUploadService {
         uploadContext.put("fileName", fileName);
         uploadContext.put("fileSize", fileSize);
         uploadContext.put("fileMd5", fileMd5);
-        // 20260604-已对齐：保存 fileSuffix 和 fileType
+        // 保存 fileSuffix 和 fileType
         uploadContext.put("fileSuffix", fileSuffix != null ? fileSuffix : FileUtil.extName(fileName));
         uploadContext.put("fileType", fileType != null ? fileType : getFileType(fileSuffix));
         uploadContext.put("parentId", parentId);
@@ -189,7 +187,7 @@ public class FeSliceUploadService {
             Set<Integer> existingSlices = uploadedSlices.stream()
                 .map(FileUploadSlice::getSliceIndex)
                 .collect(Collectors.toSet());
-            // 20260604-已对齐：Set 转为 List 以便 JSON 序列化
+            // Set 转为 List 以便 JSON 序列化
             result.uploadedSlices = new ArrayList<>(existingSlices);
             result.message = "找到" + existingSlices.size() + "个已上传分片";
         }
@@ -203,7 +201,7 @@ public class FeSliceUploadService {
     // ==================== 分片上传 ====================
 
     /**
-     * 20261115-chenweihua：P0-11 上传目标目录校验。
+     * 11 上传目标目录校验。
      * 目标必须存在且为文件夹；操作者须为目录所有者或持有该目录的 user 级新建/所有者授权。
      * 与 canDownload 同口径（user 级评估）；dept/role 级新建授权随权限口径统一（P0-06）一并覆盖。
      */
@@ -235,7 +233,6 @@ public class FeSliceUploadService {
     }
 
     /**
-     * 20260401-上传分片
      *
      * 分片写盘与摘要计算属不可回滚的IO，原先处在事务内，慢盘会把数据库连接占用到写完为止。
      * 这里先完成写盘，再把需要一致性的「落库 + 更新进度」放进事务。
@@ -258,7 +255,7 @@ public class FeSliceUploadService {
             return result;
         }
 
-        // 20261115-chenweihua：P0-11 归属校验——uploadId 可枚举时不得向他人上传任务写分片
+        // P0-11 归属校验——uploadId 可枚举时不得向他人上传任务写分片
         String contextUserId = (String) uploadContext.get("userId");
         if (contextUserId != null && !contextUserId.equals(userId)) {
             result.success = false;
@@ -298,7 +295,7 @@ public class FeSliceUploadService {
 
                 sliceRepository.save(slice);
 
-                // 20261005-陈伟华：新增分片用 SADD 原子写入 Redis Set，
+                // 新增分片用 SADD 原子写入 Redis Set，
                 // 已上传数 = SCARD 实时统计，不再整包回写 hash（消除并发覆盖）
                 String setKey = SLICE_SET_KEY_PREFIX + uploadId;
                 redisTemplate.opsForSet().add(setKey, sliceIndex);
@@ -332,12 +329,12 @@ public class FeSliceUploadService {
     // ==================== 分片合并 ====================
 
     /**
-     * 20260604-100%对齐：合并分片
+     * 合并分片
      * 1. 检查所有分片是否已上传
      * 2. 合并分片到最终文件
      * 3. 保存文件记录
      *
-     * 20261115-chenweihua：P0-11 事务边界重构（与 uploadSlice 同模式）。
+     * 11 事务边界重构（与 uploadSlice 同模式）。
      * 原实现 @Transactional 包住全程文件 IO，慢盘把数据库连接占用到合并写完为止；
      * 现合并 IO 在事务外，仅「落库 + 分片状态」进短事务；落库失败补偿删除半成品。
      * 同时补上传上下文归属校验（防合并他人 uploadId）与目标目录权限校验。
@@ -356,7 +353,7 @@ public class FeSliceUploadService {
             return result;
         }
 
-        // 20261115-chenweihua：P0-11 上下文归属校验——uploadId 可枚举时不得合并他人上传
+        // P0-11 上下文归属校验——uploadId 可枚举时不得合并他人上传
         String contextUserId = (String) uploadContext.get("userId");
         if (contextUserId != null && !contextUserId.equals(userId)) {
             result.success = false;
@@ -370,13 +367,13 @@ public class FeSliceUploadService {
         String fileMd5 = (String) uploadContext.get("fileMd5");
         Integer totalSlices = (Integer) uploadContext.get("totalSlices");
 
-        // 20261115-chenweihua：P1-03 落库前校验存储配额，超限拒绝（不限制时放行）
+        // P1-03 落库前校验存储配额，超限拒绝（不限制时放行）
         fileQuotaService.checkQuota(userId, fileSize);
         
-        // 20261005-陈伟华：完整性判断改为原子读取 Redis Set（兼容旧场景回退 DB 并回填）
+        // 完整性判断改为原子读取 Redis Set（兼容旧场景回退 DB 并回填）
         Set<Integer> uploadedSlices = readUploadedSlices(uploadId);
         
-        // 20260604-已对齐：检查分片完整性
+        // 检查分片完整性
         if (uploadedSlices == null || uploadedSlices.size() != totalSlices) {
             result.success = false;
             result.message = "分片不完整，已上传" + (uploadedSlices != null ? uploadedSlices.size() : 0) + "个，需要" + totalSlices + "个";
@@ -385,11 +382,11 @@ public class FeSliceUploadService {
         
         // 生成最终文件路径
         String dateDir = LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
-        // 20261005-陈伟华：原硬编码 /tmp/flowengine/file/ 改为项目统一存储目录（与 /fe/file-manager/upload 同源，Windows/Linux 均可用）
+        // 原硬编码 /tmp/flowengine/file/ 改为项目统一存储目录（与 /fe/file-manager/upload 同源，Windows/Linux 均可用）
         String finalDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER) + dateDir + "/";
         String fileSuffix = FileUtil.extName(fileName);
 
-        // 20261017-chenweihua-安全加固：合并阶段的扩展名校验（本类原先零校验）。
+        // 合并阶段的扩展名校验（本类原先零校验）。
         // 根因与已修的 ChunkedUploadController(P0-08) 完全同构：分片上传把文件拆成
         // {uploadId}_{index} 的小片即绕过了全部文件名/魔数校验（分片本身没有真实后缀），
         // 而真实后缀来自 initUpload 时前端传入并存入 Redis 的 fileName，合并时原样拼接落盘
@@ -438,7 +435,7 @@ public class FeSliceUploadService {
             return result;
         }
 
-        // 20260604-已对齐：简化MD5验证
+        // 简化MD5验证
         // 前端使用简化MD5格式：前16KB的hex + _ + 文件大小 + _ + 文件名长度
         // 不再对整个文件计算真实MD5，直接使用前端传来的fileMd5
         String finalMd5 = fileMd5;
@@ -448,11 +445,11 @@ public class FeSliceUploadService {
             log.warn("MD5格式异常: uploadId={}, md5={}", uploadId, finalMd5);
         }
 
-        // 20261115-chenweihua：P1-08 物理去重——对合并后的全文算 SHA-256，命中已有对象则复用其
+        // P1-08 物理去重——对合并后的全文算 SHA-256，命中已有对象则复用其
         // 物理路径（引用+1，删本次临时文件），否则登记为新对象。事务外执行文件 IO。
         String canonicalPath = storageDedupService.registerOrReuse(finalPath, fileSize, fileSuffix);
 
-        // 20261115-chenweihua：P2-04 DLP 敏感检测——文本类文件扫描身份证/手机号/银行卡，命中打「敏感」标签。
+        // P2-04 DLP 敏感检测——文本类文件扫描身份证/手机号/银行卡，命中打「敏感」标签。
         // 扫描失败不阻断上传；Office/PDF 正文抽取需 Tika，属后续增强。
         String dlpTags = null;
         try {
@@ -475,7 +472,7 @@ public class FeSliceUploadService {
                 .fileType(getFileType(fileSuffix))
                 .tags(dlpTags)
                 .fileParentId(parentId)
-                // 20261005-陈伟华：层级与父路径按父节点推导，深层子目录不再被记成第 1 层
+                // 层级与父路径按父节点推导，深层子目录不再被记成第 1 层
                 .fileFloor(fileOperationHelper.resolveFloor(parentId))
                 .fileParentPath(fileOperationHelper.resolveParentPath(parentId))
                 .fileNum(generateFileNum())
@@ -517,7 +514,7 @@ public class FeSliceUploadService {
 
         log.info("分片合并成功: uploadId={}, fileId={}, fileName={}", uploadId, savedFile.getId(), fileName);
 
-        // 20261114-chenweihua：封面异步生成，失败不影响上传结果
+        // 封面异步生成，失败不影响上传结果
         fileCoverService.generateCoverAsync(savedFile.getId());
 
         return result;
@@ -526,14 +523,13 @@ public class FeSliceUploadService {
     // ==================== 查询已上传分片 ====================
 
     /**
-     * 20260401-查询已上传的分片
      */
     public Set<Integer> getUploadedSlices(String uploadId) {
         return readUploadedSlices(uploadId);
     }
 
     /**
-     * 20261005-陈伟华：原子读取已上传分片集合（Redis Set，SADD/SMEMBERS）。
+     * 原子读取已上传分片集合（Redis Set，SADD/SMEMBERS）。
      * 集合为空时回退查 DB（status=1 的有效分片）并回填 Set，兼容旧版 hash 上下文
      * 已过期/丢失后仍需读取分片集合的场景。
      */
@@ -562,8 +558,7 @@ public class FeSliceUploadService {
     // ==================== 取消上传 ====================
 
     /**
-     * 20260401-取消分片上传
-     * 20261115-chenweihua：P0-11 补归属校验，不得取消他人上传任务
+     * 11 补归属校验，不得取消他人上传任务
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean cancelUpload(String uploadId, String userId) {
@@ -629,11 +624,11 @@ public class FeSliceUploadService {
         return "file";
     }
 
-    /** 20261019-安全整改（L-7 同类问题的遗漏项）：分片文件编号属物理文件名，随机源须为密码学安全。 */
+    /**  同类问题的遗漏项）：分片文件编号属物理文件名，随机源须为密码学安全。 */
     private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     private String generateFileNum() {
-        // 20261019-安全整改：原用 new Random()（线性同余发生器），与本项目 L-7 口径不一致。
+        // 原用 new Random()（线性同余发生器），与本项目 L-7 口径不一致。
         // 输出形状不变：'F' + 毫秒时间戳 + 3 位数字。
         return "F" + System.currentTimeMillis() + String.format("%03d", ID_RANDOM.nextInt(1000));
     }
@@ -665,7 +660,7 @@ public class FeSliceUploadService {
     }
 
     /**
-     * 20260604-100%对齐：分片初始化结果
+     * 分片初始化结果
      * 返回 uploadId, sliceSize, totalSlices, uploadedSlices, message
      */
     public static class SliceInitResult {
@@ -673,7 +668,7 @@ public class FeSliceUploadService {
         public String uploadId;
         public Integer sliceSize;
         public Integer totalSlices;
-        // 20260604-已对齐：使用 List 以便 JSON 序列化
+        // 使用 List 以便 JSON 序列化
         public List<Integer> uploadedSlices = new ArrayList<>();
         public String message;
     }

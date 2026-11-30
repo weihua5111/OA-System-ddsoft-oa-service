@@ -18,8 +18,6 @@ import java.util.*;
  * 开发时间：2026-09-05
  * 作者：chenweihua
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -135,7 +133,7 @@ public class ProcessMonitorDataService {
 
         try {
             String procId = data != null ? (String) data.get("procId") : null;
-            // 20261018-QA(11)：原 Integer status = (Integer) data.get("status") 声明后未使用，删除死局部变量
+            // 原 Integer status = (Integer) data.get("status") 声明后未使用，删除死局部变量
 
             // 总数
             InstInfoQueryCriteria totalCriteria = new InstInfoQueryCriteria();

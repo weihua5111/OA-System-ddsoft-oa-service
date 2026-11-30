@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 订单支付DTO
  *
- * @author 陈伟华
  */
 public class OrderPayDTO implements Serializable {
 

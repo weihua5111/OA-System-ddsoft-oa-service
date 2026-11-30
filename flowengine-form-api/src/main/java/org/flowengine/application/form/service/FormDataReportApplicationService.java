@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260402-表单数据报表应用服务接口
  * 迁移自 jeespring-formdesign 中的报表相关功能
  */
 public interface FormDataReportApplicationService {
@@ -80,7 +79,6 @@ public interface FormDataReportApplicationService {
     FormDetailDataVO getFormDetailData(Integer formId, String userId, String deptId, String startTime, String endTime);
 
     /**
-     * 20260605-导出表单明细数据到Excel
      */
     void exportFormDetailData(Integer formId, String userId, String deptId, String startTime, String endTime, jakarta.servlet.http.HttpServletResponse response);
 
@@ -90,7 +88,6 @@ public interface FormDataReportApplicationService {
     void saveWarnings(Integer formId, List<FormDesignWarningDTO> warnings, String userId);
 
     /**
-     * 20260605-表单数据组成分析
      * 对表单填报数据进行统计分析，按指定字段分组聚合
      * @param formId 表单ID
      * @param userId 用户ID（用于权限检查）

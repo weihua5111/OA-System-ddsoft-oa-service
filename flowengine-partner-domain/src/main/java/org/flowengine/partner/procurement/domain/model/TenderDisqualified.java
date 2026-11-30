@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 开标废标条目（附录 OpeningRecord.disqualified 元素）。
- * 20261117-chenweihua：supplierName/reason。
+ * supplierName/reason。
  */
 @Data
 @Accessors(chain = true)

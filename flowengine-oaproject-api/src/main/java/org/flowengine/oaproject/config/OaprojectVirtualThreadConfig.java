@@ -20,8 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>
  * 配置开关：flowengine.oaproject.virtualthread.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260412-迁移：原 OaprojectVirtualThreadConfig（flowengine-oapproject父pom）
+ * ：原 OaprojectVirtualThreadConfig（flowengine-oapproject父pom）
  */
 @AutoConfiguration
 public class OaprojectVirtualThreadConfig {

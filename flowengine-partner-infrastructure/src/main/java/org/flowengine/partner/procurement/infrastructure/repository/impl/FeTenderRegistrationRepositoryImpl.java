@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 投标报名仓储实现（06 卷）。20261117-chenweihua：供应商工作台按 supplierId 过滤；selectByLotIdAndSupplierId 判重。
+ * 投标报名仓储实现（06 卷）。：供应商工作台按 supplierId 过滤；selectByLotIdAndSupplierId 判重。
  */
 @RequiredArgsConstructor
 @Repository

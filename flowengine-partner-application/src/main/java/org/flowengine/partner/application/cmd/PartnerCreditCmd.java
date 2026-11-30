@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 授信台账新增/修改入参（契约 03 卷通用资源 credit / 附录 A.35）。
- * 20261116-chenweihua：limit 对应表列 credit_limit；金额万元；
+ * limit 对应表列 credit_limit；金额万元；
  * terms 缺省「月结30」、status 缺省 normal；归属缺省取当前登录人。
  * 授权新建副作用按 partner_id upsert 台账（一伙伴一行，部分唯一索引保证）。
  */

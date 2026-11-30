@@ -55,7 +55,7 @@ public class UserSelectorEnhanceController {
     }
 
     /**
-     * 20260903-chenweihua-创建用户收藏分组。
+     * 创建用户收藏分组。
      *
      * 说明:
      * - 接收 Map 而非强类型 PO,避免 API 层依赖 domain 实体类,严格分层
@@ -233,7 +233,7 @@ public class UserSelectorEnhanceController {
     }
 
     /**
-     * 20260903-chenweihua-把任意 JSON 值安全转换为 Long。
+     * 把任意 JSON 值安全转换为 Long。
      *
      * 说明:
      * - 前端可能把整数写成 Number/Boolean/String,统一在此兼容
@@ -256,7 +256,7 @@ public class UserSelectorEnhanceController {
     }
 
     /**
-     * 20260903-chenweihua-把任意 JSON 值安全转换为 Integer。
+     * 把任意 JSON 值安全转换为 Integer。
      *
      * 说明:
      * - 与 toLong 同思路,前端整数字段常见 Number/String

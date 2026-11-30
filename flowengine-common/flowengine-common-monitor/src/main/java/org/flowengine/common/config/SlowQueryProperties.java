@@ -19,7 +19,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *     alert-enabled: true
  * </pre>
  *
- * @author 陈伟华
  */
 @Data
 @ConfigurationProperties(prefix = "flowengine.slow-query")

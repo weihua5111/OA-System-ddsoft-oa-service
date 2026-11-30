@@ -14,7 +14,6 @@ import java.math.BigDecimal;
  * plan 兼容两种语义——付款方式码（cash/note）或申请说明文本。
  * method 显式传入时优先；opinion 取 remark，其次 plan，最后系统兜底文案。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerPaymentCmd implements Serializable {

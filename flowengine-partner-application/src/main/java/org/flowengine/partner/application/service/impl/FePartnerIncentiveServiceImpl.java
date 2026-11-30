@@ -41,7 +41,7 @@ import java.util.Set;
 
 /**
  * 统一激励专项动作服务实现（契约 04 卷 §4.2，逐行复刻 demo incentive.ts）。
- * 20261116-chenweihua：只注入 Repository 端口；计算口径统一在 {@link IncentiveCalc}。
+ * 只注入 Repository 端口；计算口径统一在 {@link IncentiveCalc}。
  *
  * <ul>
  *   <li>simulate：试算绝不落库；partnerIds 可选后置过滤；total=Σ scale4。</li>

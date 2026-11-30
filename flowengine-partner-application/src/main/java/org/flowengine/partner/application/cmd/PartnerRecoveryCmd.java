@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 /**
  * 登记回收项入参（契约 05 卷 §5.8 POST /partner/exit/recovery，真源 demo/exit.ts RecoveryInput）。
- * 20261116-chenweihua：exitId/type/name/quantity/amount/note；缺省 status=pending，partnerId 借父案件派生。
+ * exitId/type/name/quantity/amount/note；缺省 status=pending，partnerId 借父案件派生。
  * quantity 正整数；amount 万元≥0。
  */
 @Data

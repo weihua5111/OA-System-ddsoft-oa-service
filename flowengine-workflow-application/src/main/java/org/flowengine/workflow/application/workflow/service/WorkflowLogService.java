@@ -8,8 +8,6 @@ import java.util.Map;
  *
  * <p>提供日志监控、配置、分析等功能，支持23个日志管理接口。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface WorkflowLogService {
 

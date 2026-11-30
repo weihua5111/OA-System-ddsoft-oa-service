@@ -4,7 +4,6 @@ import org.flowengine.partner.domain.entity.FePartnerRelation;
 import org.flowengine.partner.infrastructure.persistence.FePartnerRelationPO;
 
 /**
- * 20261115-chenweihua
  * FePartnerRelation 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 契约字段 desc ↔ 落库列 relation_desc 在此映射；无日期列，纯字段搬运。
  */

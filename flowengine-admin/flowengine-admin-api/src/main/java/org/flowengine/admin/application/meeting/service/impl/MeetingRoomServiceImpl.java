@@ -27,7 +27,6 @@ import java.util.stream.Collectors;
 /**
  * 会议室管理服务实现类
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

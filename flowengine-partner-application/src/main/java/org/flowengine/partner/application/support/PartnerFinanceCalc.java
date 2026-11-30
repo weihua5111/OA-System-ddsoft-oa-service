@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 伙伴财务健康度纯计算（契约 05 卷 §5.10 finance，真源 demo/finance.ts financeHealthOf 逐字复刻）。
- * 20261116-chenweihua：纯函数、无状态、不依赖 Spring；阈值口径单一来源，页面只读结论不改判定。
+ * 纯函数、无状态、不依赖 Spring；阈值口径单一来源，页面只读结论不改判定。
  *
  * <p>公式真源（demo 逐字）：
  * debtRatio = 总负债/总资产（总资产 0 → 1）；profitMargin = 净利润/营收（营收 0 → 0）；

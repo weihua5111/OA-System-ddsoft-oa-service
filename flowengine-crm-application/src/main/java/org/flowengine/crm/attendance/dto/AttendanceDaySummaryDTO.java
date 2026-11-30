@@ -6,13 +6,11 @@ import lombok.Data;
 /**
  * 全员考勤汇总里的「某人某一天」明细 DTO
  *
- * <p>20261031-chenweihua：对应 CRM「考勤统计」页的「人 × 当月每一天」色点宽表。</p>
+ * <p>：对应 CRM「考勤统计」页的「人 × 当月每一天」色点宽表。</p>
  *
  * <p>取值口径：没有的事实一律给 null，不给「看起来正常」的默认值 ——
  * 没有上班打卡就是 checkInTime=null，取不到缺卡结论就是 absent=null。</p>
  *
- * @author 陈伟华
- * @since 2026-10-31
  */
 @Data
 @Schema(description = "某人某一天的考勤明细")

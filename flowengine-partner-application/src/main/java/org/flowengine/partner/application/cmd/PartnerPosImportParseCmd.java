@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * POS 文件解析入参（契约 04 卷 §4.4 POST /partner/posImport/import）。
- * 20261116-chenweihua：content 为 CSV 文本内容（实现定义入参，§4.9 注明）；
+ * content 为 CSV 文本内容（实现定义入参，§4.9 注明）；
  * 表头 sku,date,qty,amount，逐行校验，错误行按物理行号返回。
  */
 @Data

@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 用户答案VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record UserAnswerVO(
         Long id,

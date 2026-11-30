@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 新建服务工单入参（契约 05 卷 §5.4 POST /partner/service/ticket）。
  *
- * <p>20261116-chenweihua：issues 收集序＝伙伴存在 → 分类枚举 → 优先级枚举 → 标题 → 描述，
+ * <p>：issues 收集序＝伙伴存在 → 分类枚举 → 优先级枚举 → 标题 → 描述，
  * 外壳「工单创建被拦截：{逐条原因.join('；')}」（demo checkTicket 三条逐字 +
  * 分类/优先级防御性枚举校验为后端补充，§5.13）。
  * 新建强制 status=open、createdAt=当前分钟、kbIds=[]、ticketNo=TK-{年}-{雪花 id}。</p>

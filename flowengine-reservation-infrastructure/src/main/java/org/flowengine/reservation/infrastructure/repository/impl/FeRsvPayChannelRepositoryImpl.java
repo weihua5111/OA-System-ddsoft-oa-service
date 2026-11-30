@@ -18,7 +18,7 @@ import org.flowengine.reservation.infrastructure.persistence.converter.FeRsvPayC
 
 /**
  * 支付渠道配置仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同维保计划仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同维保计划仓储。
  */
 @RequiredArgsConstructor
 @Repository

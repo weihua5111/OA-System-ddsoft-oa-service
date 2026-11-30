@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴复审计划（契约 01 卷资源 reviewPlan，表 fe_partner_review_plan）。
- * 20261116-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导。P0 建表、本批次（P1）启用。
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导。P0 建表、本批次（P1）启用。
  *
  * <p>纯 POJO；对外字段以附录 A 的 reviewPlan 条目为准
  * （id/partnerId/reviewType/lastReviewDate/nextReviewDate/reviewer/status/result/score/notes）。

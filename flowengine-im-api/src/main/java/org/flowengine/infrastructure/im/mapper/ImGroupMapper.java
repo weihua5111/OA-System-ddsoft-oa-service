@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * IM Group Mapper interface
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImGroupMapper extends BaseMapper<ImGroupPO> {

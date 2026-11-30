@@ -37,7 +37,7 @@ public class WorkFlowInstFrontendController {
     @Operation(summary = "获取报表控件计算值", description = "根据SQL配置计算表单报表控件的值，支持公式计算")
     public R<String> getReportValue(
             @Validated @RequestBody ReportValueRequestDTO request) {
-        // 20261015-审计整改：不再接收客户端 me 参数，用户标识一律由服务端认证上下文解析。
+        // 不再接收客户端 me 参数，用户标识一律由服务端认证上下文解析。
         log.info("获取报表控件计算值: flowInstId={}", request.getFlowInstId());
 
         try {
@@ -60,7 +60,7 @@ public class WorkFlowInstFrontendController {
     @Operation(summary = "导出流程数据", description = "导出流程实例数据为Excel文件，支持时间范围和实例ID筛选")
     public R<?> exportFlowData(
             @Validated @RequestBody ExportFlowDataDTO request) {
-        // 20261015-审计整改（P1-05）：不再接收客户端 me 参数，导出人身份与数据范围
+        // 不再接收客户端 me 参数，导出人身份与数据范围
         // 一律由服务端认证上下文解析。
         log.info("导出流程数据: request={}", request);
 

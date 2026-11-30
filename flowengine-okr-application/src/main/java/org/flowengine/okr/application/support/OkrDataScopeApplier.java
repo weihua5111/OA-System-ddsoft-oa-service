@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 /**
  * 数据权限的<b>应用点</b>（方案 §4 M10）。
  *
- * <p>20261010-chenweihua：为什么在 {@link OkrDataScopeFilter} 之外还要一个类？
+ * <p>：为什么在 {@link OkrDataScopeFilter} 之外还要一个类？
  *
  * <p>{@code Filter} 只回答「过滤条件是什么」，它是值对象、无状态、可穷举单测。
  * 但「每个查询链路有没有真的用它」是另一类问题，而且这是数据权限最常见的失效方式：
@@ -50,7 +50,7 @@ public final class OkrDataScopeApplier {
     /**
      * 当前档位限定的用户 id（仅 SELF 有值）。
      *
-     * <p>20261010-chenweihua：暴露它是为了让 SELF 档位的查询链路能把
+     * <p>：暴露它是为了让 SELF 档位的查询链路能把
      * ownerId 强制成当前用户——否则调用方传一个别人的 ownerId 就能绕过「仅本人」，
      * 这是 SELF 档位唯一也是最容易被忽略的漏洞口。
      */
@@ -66,7 +66,7 @@ public final class OkrDataScopeApplier {
     /**
      * 登录人<b>自己所在</b>的部门（不是「本部门及下级」那棵子树）。
      *
-     * <p>20261110-chenweihua：目标可见性的 dept / dept_sub 两档要按「点」判，
+     * <p>：目标可见性的 dept / dept_sub 两档要按「点」判，
      * 而 {@link #deptIds()} 给的是「子树」，两者混用会让「仅本部门」和
      * 「本部门及下级」在实现上退化成同一档。null 表示拿不到（未登录/未分配部门），
      * 调用方此时应当<b>不放行</b>而不是放行，与 {@link #allowsDept} 的收紧取向一致。
@@ -83,7 +83,7 @@ public final class OkrDataScopeApplier {
     /**
      * 是否处于「全部放行」档位（超管，或公开墙/公司看板这类公司级数据）。
      *
-     * <p>20261110-chenweihua：可见性判定需要显式问这一档——「超管能不能看 private 目标」
+     * <p>：可见性判定需要显式问这一档——「超管能不能看 private 目标」
      * 是个需要写下来的结论，而不是靠 {@code allowsDept} 在 unlimited 时顺手返回 true 蒙出来。
      * 蒙出来的那条一旦将来给 ALL 档位加了部门限制（例如按租户切），就会静默变成越权。
      */
@@ -148,7 +148,7 @@ public final class OkrDataScopeApplier {
     /**
      * 列表查询的部门收窄：把调用方指定的部门与可见部门取交集。
      *
-     * <p>20261010-chenweihua：四种输入组合都必须有确定结果，这是本方法存在的全部意义——
+     * <p>：四种输入组合都必须有确定结果，这是本方法存在的全部意义——
      * <ul>
      *   <li>ALL：原样返回调用方的入参（可能为 null，表示不限）；</li>
      *   <li>DEPT + 调用方指定了部门：取交集，超范围的部分被剔除；</li>

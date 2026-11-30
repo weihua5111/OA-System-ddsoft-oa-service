@@ -6,7 +6,7 @@ import org.flowengine.pm.domain.model.entity.PmBaselineItem;
 
 import java.util.List;
 
-/** pm_baseline_item 仓储接口（20261127-chenweihua）。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_baseline_item 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
 public interface PmBaselineItemRepository {
 
     PmBaselineItem selectById(Long id);

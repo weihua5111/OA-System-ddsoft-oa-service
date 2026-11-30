@@ -13,8 +13,6 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.SerialNumberR
 /**
  * 序号记录 Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface SerialNumberRecordMapper extends BaseMapper<SerialNumberRecordPO> {

@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * LexoRank 单测（20261127-chenweihua）：中值有序 / 边界 / 连续插入
+ * LexoRank 单测（：中值有序 / 边界 / 连续插入
  */
 @Tag("dev")
 class LexoRankTest {

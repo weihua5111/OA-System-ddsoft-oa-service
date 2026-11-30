@@ -16,8 +16,6 @@ import org.flowengine.workflow.domain.model.definition.WorkNameConfig;
  * 自动编号 + 工作名称表达式 upsert 配置」。两者表、字段、操作（upsert/按 procId 反查）均不一致，
  * 强行合并会破坏既有端口契约，故独立建模。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface WorkNameConfigRepository {
 
@@ -38,7 +36,7 @@ public interface WorkNameConfigRepository {
                              String workNameExpression, Integer maxNumber);
 
     /**
-     * 20261121-chenweihua：{N} 自动编号原子取号。
+     * {N} 自动编号原子取号。
      * <p>
      * 单条 SQL 递增 max_number 并返回新值（不低于 auto_begin_number），
      * 并发发起不重号；必须与发起流程同事务，发起失败回滚时编号一并回滚。

@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 微博默认关注配置实体
  * 存储微博默认关注/被关注权限配置
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

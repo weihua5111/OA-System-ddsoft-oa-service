@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴经销授权（契约 03 卷 §3.2 / 附录 A.100.5，真源 demo/authorization.ts Authorization）。
- * 20261116-chenweihua：专项族承接通用资源 authorization 的全部 /partner/authorization/* 路径，
+ * 专项族承接通用资源 authorization 的全部 /partner/authorization/* 路径，
  * A.32 桥接简化形不单独建表，前端切换按投影适配（见 03 卷实现状态节）。
  *
  * <p>regions/lines 为 JSON 数组（text 列承接）；updatedBy/updatedAt 是业务字段

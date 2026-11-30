@@ -37,7 +37,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua（审计 C-2）：这一批列表此前根本没有口径，
+ * C-2）：这一批列表此前根本没有口径，
  * 「我的记录 / 下属记录」页签靠前端挑当前页，翻页就失效；不传 scope 的调用方看到全量。
  *
  * <p>本轮把归属列接进 {@code CrmDataScopeResolver} 之后，每张表只剩两件事要钉住：

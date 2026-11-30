@@ -42,8 +42,6 @@ import java.util.function.Supplier;
  * }
  * }</pre>
  *
- * @author 陈伟华 
- * @since 2026-07-25
  */
 public interface CqrsInterceptor {
 

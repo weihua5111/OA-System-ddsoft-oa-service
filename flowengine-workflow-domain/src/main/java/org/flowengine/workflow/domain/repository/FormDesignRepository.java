@@ -14,8 +14,6 @@ import java.util.Optional;
  * {@link WorkflowPageResult}（位于 {@code domain.model.value}），字段语义与原
  * {@code IPage} 的 records/total/current/size 一一对应。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface FormDesignRepository {
 

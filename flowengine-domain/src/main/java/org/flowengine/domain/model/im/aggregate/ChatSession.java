@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * DDD警告：聚合根的Setter已私有化，仅供MyBatis-Plus框架通过构造器使用
  * 业务代码禁止直接调用setter，应使用领域方法修改状态
  *
- * @author ChenWeihua
  */
 @Getter
 @Setter

@@ -14,8 +14,6 @@ import java.util.List;
  * <p>
  * 通过 domain 层的 {@link SysOptionsRepository} 端口访问持久化，避免直接依赖 infrastructure 层的 Mapper。
  *
- * @author 陈伟华
- * @date 2026-04-13
  * @modified 2026-09-04 陈伟华 移除对 SysNoticeOptionsMapper 的直接依赖，改用 SysOptionsRepository 端口，承接 R4 整改
  */
 @Service

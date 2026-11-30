@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 项目内任务集/清单分组（P2-06）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_set")

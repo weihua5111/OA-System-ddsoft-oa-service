@@ -3,7 +3,6 @@ package org.flowengine.common.system.enums;
 /**
  * 登录类型枚举
  *
- * @author 陈伟华
  */
 public enum LoginType {
 

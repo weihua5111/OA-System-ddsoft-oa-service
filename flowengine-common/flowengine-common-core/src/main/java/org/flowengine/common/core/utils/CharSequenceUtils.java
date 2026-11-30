@@ -3,7 +3,6 @@ package org.flowengine.common.core.utils;
 /**
  * CharSequence utility class
  *
- * @author 陈伟华
  */
 public class CharSequenceUtils {
 

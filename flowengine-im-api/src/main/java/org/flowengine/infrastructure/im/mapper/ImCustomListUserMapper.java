@@ -12,7 +12,6 @@ import org.flowengine.infrastructure.im.po.ImCustomListUserPO;
 /**
  * ImCustomListUser Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImCustomListUserMapper extends BaseMapper<ImCustomListUserPO> {

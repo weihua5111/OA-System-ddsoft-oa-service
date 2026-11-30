@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  * 对应 studio_canvas。一份项目可含多画布；页面经 canvas_id 归属画布。
  * deleted_at 非空表示进回收站（N3 完善）；列表默认过滤。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 评价出参。
- * 20261007-chenweihua：匿名评价的 evaluatorId 一律置空后才出参，
+ * 匿名评价的 evaluatorId 一律置空后才出参，
  * 脱敏放在 VO 层而不是让前端按 isAnonymous 自行隐藏——
  * 前端隐藏的数据仍在响应体里，抓包即可看到，匿名承诺就成了空话。
  */

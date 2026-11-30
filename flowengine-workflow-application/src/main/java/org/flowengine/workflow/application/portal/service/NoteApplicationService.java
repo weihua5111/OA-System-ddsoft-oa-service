@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 /**
  * 笔记应用服务
  * <p>
- * 20261013-A0-2 lane A：R4 整改——本类只依赖 domain 层的领域模型与仓储端口，
+ * 2 lane A：R4 整改——本类只依赖 domain 层的领域模型与仓储端口，
  * 不再穿透下层 Mapper/PO。
  */
 @Service
@@ -145,7 +145,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateNote(Long id, NoteDTO dto, String operator) {
         log.info("更新笔记: id={}, operator={}", id, operator);
-        // 20261017-安全整改：归属校验一律使用会话用户，忽略 DTO 中的 userId（F-07）
+        // 归属校验一律使用会话用户，忽略 DTO 中的 userId（F-07）
         String currentUserId = LoginHelper.getUserIdStr();
         Note note = noteRepository.findByIdAndUserId(id, currentUserId).orElse(null);
         if (note == null) {
@@ -414,7 +414,7 @@ public class NoteApplicationService {
     public Long addAppendix(Long noteId, NoteAppendixAddDTO dto, String operator) {
         log.info("添加笔记附件: noteId={}, fileId={}, operator={}", noteId, dto.getFileId(), operator);
 
-        // 检查笔记是否存在且属于当前用户（20261017-安全整改：不再回落到 findById 任意归属）
+        // 检查笔记是否存在且属于当前用户（：不再回落到 findById 任意归属）
         requireNoteOwner(noteId);
 
         // 检查附件是否已存在

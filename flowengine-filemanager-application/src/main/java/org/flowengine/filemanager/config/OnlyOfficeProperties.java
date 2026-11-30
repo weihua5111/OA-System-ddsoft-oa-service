@@ -4,10 +4,10 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 20260405-OnlyOffice 配置类
+ * 配置类
  * 用于配置 OnlyOffice Document Server 连接信息
  *
- * <p><b>20261017-修复启动失败</b>：本类原先同时标注了 {@code @Component}，
+ * <p><b>：本类原先同时标注了 {@code @Component}，
  * 而 {@link OnlyOfficeConfig} 上又有 {@code @EnableConfigurationProperties(OnlyOfficeProperties.class)}，
  * 导致同一个类型被注册成<b>两个</b> Bean，应用启动直接失败：
  * <pre>
@@ -47,7 +47,7 @@ public class OnlyOfficeProperties {
     private String jwtSecret;
 
     /**
-     * 20261018-chenweihua-新增：入站回调是否强制校验 JWT。
+     * 新增：入站回调是否强制校验 JWT。
      *
      * <p>与 {@link #jwtSecret} 分开控制，是因为两件事的成立条件不同：
      * <ul>
@@ -84,7 +84,7 @@ public class OnlyOfficeProperties {
     private String fileDownloadUrl;
 
     /**
-     * 20261025-chenweihua：协同模式。
+     * 协同模式。
      *
      * <p>取值 {@code strict} / {@code fast}，直接对应 DS 的 {@code editorConfig.coEditing.mode}：</p>
      * <ul>
@@ -100,7 +100,7 @@ public class OnlyOfficeProperties {
     private String coEditingMode = "fast";
 
     /**
-     * 20261025-chenweihua：是否允许用户在编辑器内自行切换协同模式。
+     * 是否允许用户在编辑器内自行切换协同模式。
      *
      * <p>{@code false} 时用户在「文件 → 高级设置 → 协作」里看不到切换入口。</p>
      *
@@ -110,7 +110,7 @@ public class OnlyOfficeProperties {
     private boolean coEditingChange = true;
 
     /**
-     * 20261025-chenweihua：是否强制以「审阅（修订）」模式打开可编辑文档。
+     * 是否强制以「审阅（修订）」模式打开可编辑文档。
      *
      * <p>对应 DS 的 {@code editorConfig.customization.review.trackChanges = true}。</p>
      *
@@ -123,7 +123,7 @@ public class OnlyOfficeProperties {
     private boolean forceReviewMode = true;
 
     /**
-     * 20261025-chenweihua：是否隐藏编辑器里的「审阅模式」切换按钮。
+     * 是否隐藏编辑器里的「审阅模式」切换按钮。
      *
      * <p>对应 DS 的 {@code editorConfig.customization.review.hideReviewDisplay = true}。</p>
      *
@@ -133,7 +133,7 @@ public class OnlyOfficeProperties {
     private boolean hideReviewModeSwitch = true;
 
     /**
-     * 20261025-chenweihua：是否允许用户接受/拒绝（删除）他人的审阅修订。
+     * 是否允许用户接受/拒绝（删除）他人的审阅修订。
      *
      * <p>对应 DS 的 {@code document.permissions.review}：</p>
      * <ul>
@@ -149,7 +149,7 @@ public class OnlyOfficeProperties {
     private boolean allowAcceptReviewChanges = false;
 
     /**
-     * 20261025-chenweihua：审阅的显示方式。
+     * 审阅的显示方式。
      *
      * <p>对应 DS 的 {@code editorConfig.customization.review.reviewDisplay}：
      * {@code markup} = 显示修订标记（编辑时用），{@code original} = 显示原文。</p>
@@ -157,7 +157,7 @@ public class OnlyOfficeProperties {
     private String reviewDisplay = "markup";
 
     /**
-     * 20261025-chenweihua：回源下载签名的有效期（秒）。
+     * 回源下载签名的有效期（秒）。
      *
      * <p>取值依据：DS 拉文档发生在用户打开编辑器的那一刻，签名过期后重新打开会重新签发；
      * 但也不能太短——DS 内部排队转换文档时可能已经超过这个时长，
@@ -166,7 +166,7 @@ public class OnlyOfficeProperties {
     private long downloadSignExpireSeconds = 300;
 
     /**
-     * 20261025-chenweihua：DS 健康检查路径。
+     * DS 健康检查路径。
      *
      * <p>DS 8.x 的 {@code /healthcheck} 返回纯文本 {@code true}（就绪）或 {@code false}（未就绪），
      * HTTP 状态码两种情况都是 200 —— 所以判活不能只看状态码，必须看响应体。</p>
@@ -174,11 +174,11 @@ public class OnlyOfficeProperties {
     private String healthCheckPath = "/healthcheck";
 
     /**
-     * 20261025-chenweihua：健康检查超时（毫秒）。
+     * 健康检查超时（毫秒）。
      *
      * <p>DS 不可达时不能让前端一直等：前端拿到状态才知道要不要回退到原来的预览通道。</p>
      *
-     * <p>20261025-chenweihua-调大到 5 秒：原先 2 秒太紧。
+     * <p> 5 秒：原先 2 秒太紧。
      * DS 的 {@code /healthcheck} 不是静态页 —— 它会真去查 postgres / redis / 转换器，
      * 文档正在转换（用户刚打开过一个 Office 文件）时这一步会明显变慢，
      * 2 秒一过就被判成「超时 → 引擎不可用」→ 整个系统静默回落到旧预览链。
@@ -188,7 +188,7 @@ public class OnlyOfficeProperties {
     private int healthCheckTimeoutMs = 5000;
 
     /**
-     * 20261025-chenweihua：连续多少次探活失败才把引擎判为不可用。
+     * 连续多少次探活失败才把引擎判为不可用。
      *
      * <p><b>为什么需要它</b>：探活是一次网络往返，DS 忙时的偶发超时是常态。
      * 只要有一次超时就全局翻脸，表现为「用户点文件有时进 OnlyOffice、有时进旧预览」，
@@ -200,7 +200,7 @@ public class OnlyOfficeProperties {
     private int healthCheckFailureThreshold = 2;
 
     /**
-     * 20261110-chenweihua：探活交叉验证用的 SDK 脚本路径（置空 = 关闭交叉验证）。
+     * 探活交叉验证用的 SDK 脚本路径（置空 = 关闭交叉验证）。
      *
      * <p><b>为什么需要它</b>：{@code /healthcheck} 会真去查 postgres / redis / 转换器，
      * 它超时并不等于 Document Server 挂了。本机实测：数据库连接池被耗尽的那三分钟里
@@ -221,7 +221,7 @@ public class OnlyOfficeProperties {
     private String sdkCheckPath = "/web-apps/apps/api/documents/api.js";
 
     /**
-     * 20261025-chenweihua：可用性探测结果的缓存时长（秒）。
+     * 可用性探测结果的缓存时长（秒）。
      *
      * <p>照抄 kkFileView 的做法：可用时缓存久一点，不可用时短一点，
      * 避免 DS 挂了以后每次打开文件都去打一次探活（探活超时本身就要 2 秒）。</p>
@@ -229,7 +229,7 @@ public class OnlyOfficeProperties {
     private int statusCacheSeconds = 30;
 
     /**
-     * 20261025-chenweihua：后台探活间隔（秒）。
+     * 后台探活间隔（秒）。
      *
      * <p><b>为什么需要后台主动探活</b>：只靠「用户打开文件时顺便探一次」的话，
      * DS 在服务启动时不可用、之后才被拉起来的场景下，
@@ -244,7 +244,7 @@ public class OnlyOfficeProperties {
     private int monitorIntervalSeconds = 10;
 
     /**
-     * 20261025-chenweihua-提速开关：是否在编辑器里启用聊天。
+     * 提速开关：是否在编辑器里启用聊天。
      *
      * <p><b>为什么默认关</b>：本项目是<b>独占编辑</b>（同一时刻只有一个人能改），
      * 多人聊天没有意义；而聊天模块会让 DS 额外加载插件包、拉起聊天面板的初始化请求，
@@ -255,7 +255,7 @@ public class OnlyOfficeProperties {
     private boolean customizationChat = false;
 
     /**
-     * 20261025-chenweihua-提速开关：是否在编辑器里启用评论。
+     * 提速开关：是否在编辑器里启用评论。
      *
      * <p><b>为什么默认关</b>：评论是 DS 里最重的一个插件（要加载独立插件包、
      * 初始化批注面板、还要拉一份空评论列表）。而独占编辑场景下，
@@ -264,7 +264,7 @@ public class OnlyOfficeProperties {
     private boolean customizationComments = false;
 
     /**
-     * 20261025-chenweihua-提速开关：是否显示「最近文件」。
+     * 提速开关：是否显示「最近文件」。
      *
      * <p><b>为什么默认关</b>：打开「最近文件」会让编辑器额外向 DS 发一次列表请求，
      * 并渲染一块与当前文档无关的区域。OA 里文件都从文件库进，没有「最近文件」的使用场景。</p>
@@ -272,14 +272,14 @@ public class OnlyOfficeProperties {
     private boolean customizationRecent = false;
 
     /**
-     * 20261025-chenweihua-提速开关：是否显示「反馈」入口。
+     * 提速开关：是否显示「反馈」入口。
      *
      * <p>反馈按钮会让编辑器多挂一套表单资源，内网系统用不上。</p>
      */
     private boolean customizationFeedback = false;
 
     /**
-     * 20261025-chenweihua：是否强制保存。
+     * 是否强制保存。
      *
      * <p><b>为什么默认必须为 true</b>：强制保存是「用户点保存 / DS 自动保存时，
      * 把文档内容推给后端回调」的开关。它关掉的话，编辑的内容永远回不到 OA 的文件上 ——
@@ -288,7 +288,7 @@ public class OnlyOfficeProperties {
     private boolean customizationForcesave = true;
 
     /**
-     * 20261025-chenweihua-提速开关：是否开启编辑器的自动保存。
+     * 提速开关：是否开启编辑器的自动保存。
      *
      * <p><b>为什么默认保持 true</b>：自动保存是「用户改完直接关页面会不会丢」的保障。
      * 关掉它能减少回源频率，但会改变用户预期，属于需要显式选择的行为，
@@ -301,7 +301,7 @@ public class OnlyOfficeProperties {
     /**
      * 支持编辑的文件扩展名
      *
-     * <p>20261025-chenweihua-补全：原先只有 {@code docx|xlsx|pptx|doc|xls|ppt|rtf|txt|csv} 9 种，
+     * <p>：原先只有 {@code docx|xlsx|pptx|doc|xls|ppt|rtf|txt|csv} 9 种，
      * 大量 DS 明明支持编辑的格式被漏在外面 —— 宏文档（docm/xlsm/pptm）、
      * 各类模板（dot/xlt/pps）、OpenDocument 家族（odt/ods/odp）、电子表格格式（fods）等等，
      * 这些文件到了前端会「不认识」→ 不走 OnlyOffice → 落回旧的预览链，
@@ -321,7 +321,7 @@ public class OnlyOfficeProperties {
     /**
      * 支持查看的文件扩展名
      *
-     * <p>20261025-chenweihua：保持 pdf 等只读格式在这里。
+     * <p>：保持 pdf 等只读格式在这里。
      * 它们不在 {@link #editedDocs} 里，所以只会以只读方式打开 ——
      * 对 pdf 来说这正是想要的（能看不能改）。</p>
      */
@@ -442,7 +442,7 @@ public class OnlyOfficeProperties {
     /**
      * 判断扩展名是否支持编辑
      *
-     * <p>20261025-chenweihua-修复：原先用 {@code editedDocs.contains(ext)} 做判断，
+     * <p>：原先用 {@code editedDocs.contains(ext)} 做判断，
      * 那是<b>子串匹配</b>，不是精确匹配。后果是：
      * {@code "p"} 会被判成可编辑（因为清单里有 "ppt"）、
      * {@code "doc"} 之外的 {@code "oc"} 之类也说不准。
@@ -460,7 +460,7 @@ public class OnlyOfficeProperties {
     /**
      * 判断扩展名是否支持查看
      *
-     * <p>20261025-chenweihua-修复：同样由子串匹配改为精确匹配（理由见 {@link #isEditable}）。</p>
+     * <p>：同样由子串匹配改为精确匹配（理由见 {@link #isEditable}）。</p>
      */
     public boolean isViewable(String extension) {
         if (extension == null) return false;
@@ -469,7 +469,7 @@ public class OnlyOfficeProperties {
     }
 
     /**
-     * 20261025-chenweihua：按 {@code |} 分隔的清单做精确匹配。
+     * 按 {@code |} 分隔的清单做精确匹配。
      *
      * <p>清单是配置项，可能写成 {@code "docx|xlsx"}，也可能有空格（{@code "docx | xlsx"}），
      * 所以比较前统一去空格并转小写。</p>

@@ -12,13 +12,12 @@ import java.util.List;
 /**
  * Studio 素材 REST 接口
  * <p>
- * 20260916-chenweihua: 只提供登记入口。文件本体由既有文件服务上传与托管，
+ * 只提供登记入口。文件本体由既有文件服务上传与托管，
  * 本接口负责在素材被拖入画布后把「文件名 / 地址 / 尺寸」这些元信息登记下来，
  * 使素材在文档被重新打开时仍能被解析出原始尺寸，而不必再请求一次图片拿尺寸。
  * <p>
- * 20260919-chenweihua: 补列表与删除（文档 08 §7.4.1 G2 / G4）。
+ * 补列表与删除（文档 08 §7.4.1 G2 / G4）。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -46,7 +45,7 @@ public class StudioAssetController {
     @PostMapping
     public R<String> add(@RequestBody StudioAsset entity) {
         Long id = studioAssetService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 

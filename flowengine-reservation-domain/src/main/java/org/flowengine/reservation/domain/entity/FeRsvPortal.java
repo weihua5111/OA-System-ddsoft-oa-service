@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门户品牌配置（白标）。
- * 20261007-chenweihua：对应 fe_rsv_portal，承载「换 Logo 换配色换文案即成另一套系统」的白标能力。
+ * 对应 fe_rsv_portal，承载「换 Logo 换配色换文案即成另一套系统」的白标能力。
  *
  * <p>本类是领域模型与持久化对象合一，与项目 avue/freeflow 模块的既有约定一致，
  * 不另设 DO 层——多一层转换只为换个类名，收益为零而映射错误风险翻倍。

@@ -17,8 +17,6 @@ import org.springframework.web.bind.annotation.*;
  * 定时提交规则配置控制器
  * 提供流程模型定时提交规则的CRUD接口
  *
- * @author 陈伟华 Developer
- * @since 2026-07-14
  */
 @RestController
 @RequiredArgsConstructor

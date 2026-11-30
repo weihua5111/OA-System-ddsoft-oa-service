@@ -7,7 +7,6 @@ import java.lang.annotation.*;
 /**
  * 限流注解
  *
- * @author 陈伟华
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)

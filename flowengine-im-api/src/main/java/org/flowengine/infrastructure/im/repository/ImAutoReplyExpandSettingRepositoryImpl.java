@@ -16,7 +16,6 @@ import java.util.stream.Collectors;
 /**
  * ImAutoReplyExpandSettingRepositoryImpl - Auto Reply Expand Setting Repository Implementation
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Repository

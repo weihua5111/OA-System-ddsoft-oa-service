@@ -19,8 +19,8 @@ import java.util.List;
 
 /**
  * 人事黑名单应用服务实现。
- * 20261117-chenweihua：name/reason 必填（照 partner 黑名单校验风格）；attachments JSON 整块透传。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * name/reason 必填（照 partner 黑名单校验风格）；attachments JSON 整块透传。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrBlacklistApplicationService")
 @RequiredArgsConstructor
@@ -93,7 +93,7 @@ public class HrBlacklistApplicationServiceImpl implements HrBlacklistApplication
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

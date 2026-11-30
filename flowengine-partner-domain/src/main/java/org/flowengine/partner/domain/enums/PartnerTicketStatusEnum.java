@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接工单状态（契约 05 卷 §5.1 / 附录 A.29，business.ts Ticket）。
- * 20261116-chenweihua：open / assigned / resolved（与专项 SLA 工单状态机是两套形状）。
+ * open / assigned / resolved（与专项 SLA 工单状态机是两套形状）。
  */
 @Getter
 public enum PartnerTicketStatusEnum {

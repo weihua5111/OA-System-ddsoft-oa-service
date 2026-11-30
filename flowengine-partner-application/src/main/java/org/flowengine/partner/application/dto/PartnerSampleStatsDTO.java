@@ -16,7 +16,6 @@ import java.math.BigDecimal;
  * 0–1 保留 4 位，无已出结论记录为 null；avgScore 为有评分记录的均值（2 位），无评分为 null；
  * latest 为最新一轮送检（轮次最大，其次送检日期最新）。</p>
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

@@ -19,8 +19,6 @@ import org.springframework.stereotype.Component;
  * 2. 内部吞掉全部异常仅记日志，绝不向上抛出阻断主业务；
  * 3. 独立事务执行（异步线程无外层事务），失败不影响消息落库。
  *
- * @author FlowEngine
- * @date 2026-10-01
  */
 @Slf4j
 @Component

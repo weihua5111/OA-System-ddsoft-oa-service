@@ -18,18 +18,17 @@ import java.util.List;
  * 评论有两种定位方式：绑定画布节点（nodeId）或绑定画布坐标（posX / posY）。
  * 一条顶层评论加若干回复（parentId 自关联）构成一个会话。
  *
- * @author chenweihua
  */
 @RequiredArgsConstructor
 @Service
 public class StudioCommentApplicationService {
 
     private final StudioCommentRepository studioCommentRepository;
-    /** 20261001-audit（G4-4）：评论归属校验统一入口 */
+    /** 评论归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
 
     /**
-     * 20260916-chenweihua: 评论正文长度上限。
+     * 评论正文长度上限。
      * 评论是画布上的气泡，超过这个长度在界面上已经无法阅读；
      * 不设上限则评论表可能被粘贴进来的整篇文档撑大，拖慢列表接口。
      */
@@ -58,7 +57,7 @@ public class StudioCommentApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        // 20261001-audit（G4-4）：新增评论必须归属当前用户项目
+        // 新增评论必须归属当前用户项目
         studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (entity.getPageId() == null) {
             throw new ServiceException("所属页面ID不能为空");
@@ -84,7 +83,7 @@ public class StudioCommentApplicationService {
     /**
      * 更新评论（改内容 / 标记解决）
      * <p>
-     * 20260916-chenweihua: 只允许改正文与解决状态，其余字段一律不从请求体透传。
+     * 只允许改正文与解决状态，其余字段一律不从请求体透传。
      * 定位信息（nodeId / posX / posY）若可改，评论在协作过程中会被移到别处而丢失原有上下文；
      * 归属信息（projectId / pageId / parentId）若可改，可以让一条评论挂到别的文档或别人名下。
      * 这里用「重建待更新对象」而不是清空请求体对象 —— 后者依赖更新实现跳过 null 字段的细节，
@@ -99,7 +98,7 @@ public class StudioCommentApplicationService {
         if (exist == null) {
             throw new ServiceException("评论不存在或已被删除");
         }
-        // 20261001-audit（G4-4）：更新前校验评论所属项目归属
+        // 更新前校验评论所属项目归属
         studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         if (StringUtils.isNotBlank(entity.getResolved())
                 && !"0".equals(entity.getResolved())
@@ -129,7 +128,6 @@ public class StudioCommentApplicationService {
 
     /**
      * 批量逻辑删除。顶层评论会连带回复（仓储已覆盖 parentId）。
-     * 20260919-chenweihua
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
@@ -158,7 +156,7 @@ public class StudioCommentApplicationService {
     /**
      * 校验定位信息
      * <p>
-     * 20260916-chenweihua: 必须能定位到画布上的某一处，否则评论列表里会出现一条
+     * 必须能定位到画布上的某一处，否则评论列表里会出现一条
      * 既不在节点上、也不在坐标上的记录，前端拿不到钉点位置会直接渲染到原点。
      */
     private void checkPosition(StudioComment entity) {
@@ -172,7 +170,7 @@ public class StudioCommentApplicationService {
     /**
      * 校验父评论
      * <p>
-     * 20260916-chenweihua: 回复必须与父评论同页。
+     * 回复必须与父评论同页。
      * 跨页回复在前端按页组装会话时永远查不出来，会成为不可见的数据。
      */
     private void checkParent(StudioComment entity) {

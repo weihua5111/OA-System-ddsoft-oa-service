@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 导入 / 导出记录的处理状态（契约 §3.7，两个模块共用一套）。
- * 20261026-chenweihua：导入与导出的状态流转完全相同（处理中 → 成功 / 失败），
+ * 导入与导出的状态流转完全相同（处理中 → 成功 / 失败），
  * 拆两套枚举会出现两边文案不一致，列表页的标签渲染就得分叉，所以合共用一个。
  */
 public enum RecordProcessStatusEnum {

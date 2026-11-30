@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 字段关联映射服务（批次 B5 / F5.2 F5.3 F5.4 后端）
+ * 字段关联映射服务（批次 B5 / F5.2 F5.3 F5.4 后端）
  *
  * <p>解决的问题：用户删了「备注」组件又新建一个同名的「备注」。
  * 物理表列不删是既定原则（用户第 5 条需求），所以新组件会落在一个新列上，
@@ -33,7 +33,6 @@ import java.util.Map;
  * （一个是给申请人填的备注，一个是审批意见）。自动合并等于替用户做语义猜测，
  * 而猜错的后果是用户看到别人的数据。因此关联必须由用户显式选择。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -198,7 +197,7 @@ public class FrmFieldRenameMapService {
             .orElseGet(() -> oldMetas.get(0).getDbColumn()));
         po.setCreatedBy(operator);
         po.setCreateTime(java.time.LocalDateTime.now());
-        // 20261018-chenweihua-安全整改（M-7）：tenant_id 由硬编码 '000000' 改为真实租户号。
+        // tenant_id 由硬编码 '000000' 改为真实租户号。
         // 与动态数据表不同，fe_frm_field_rename 是元数据表（在
         // PlusTenantLineHandler.FRM_META_TABLE_PREFIXES 的黑名单里），走 MP、会被
         // TenantLineInnerInterceptor 注入真实租户条件。原先这里显式写死 '000000'，

@@ -15,7 +15,6 @@ import java.util.List;
  * 表单预警仓储实现 - FormWarning操作
  * 按领域对象拆分，单一职责
  *
- * @author 陈伟华 Refactor
  */
 @Repository
 @RequiredArgsConstructor

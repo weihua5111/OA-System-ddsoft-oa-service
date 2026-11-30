@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 伙伴等级调整流水仓储实现。
- * 20261116-chenweihua：显式 del_flag 条件（不加 @TableLogic）。
+ * 显式 del_flag 条件（不加 @TableLogic）。
  * <b>只写不改</b>：不提供 update / deleteByIds（契约 01 卷 §1.6，端口层已杜绝）。
  */
 @RequiredArgsConstructor

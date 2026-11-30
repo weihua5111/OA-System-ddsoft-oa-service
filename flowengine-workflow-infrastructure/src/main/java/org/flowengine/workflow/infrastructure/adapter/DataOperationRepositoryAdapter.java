@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  * 数据操作配置仓储适配器实现（DDD Infrastructure 层）
  * 通过 DataOperationMapper 操作 fe_wf_data_operation 表。
  * <p>
- * 20261013-A0-2 架构整改：application 层不再穿透 Mapper/PO。
+ * 2 架构整改：application 层不再穿透 Mapper/PO。
  * <p>
  * <b>薄委托</b>：本类只做 PO ↔ 领域模型互转，SQL 过滤条件一字不加不减——
  * {@code AND (del_flag = 0 OR del_flag IS NULL)}、{@code AND is_enabled = TRUE}、
@@ -24,8 +24,6 @@ import java.util.stream.Collectors;
  * 刻意不加 {@code @Primary}：本仓存在 CQRS 多实现并存的历史设计，端口注入靠类型消歧，
  * 不在适配器层替上游做选择。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -36,7 +34,7 @@ public class DataOperationRepositoryAdapter implements DataOperationRepository {
     @Override
     public DataOperation save(DataOperation dataOperation) {
         DataOperationPO po = convertToPO(dataOperation);
-        // 20261013-A0-2 MP 的 ASSIGN_ID 会把生成的主键回填到 po 上，随后转回领域模型带回 id
+        // MP 的 ASSIGN_ID 会把生成的主键回填到 po 上，随后转回领域模型带回 id
         dataOperationMapper.insert(po);
         return convertToDomain(po);
     }

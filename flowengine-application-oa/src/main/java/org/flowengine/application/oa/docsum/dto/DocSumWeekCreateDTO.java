@@ -10,7 +10,6 @@ import java.util.Objects;
 /**
  * 周工作纪实创建DTO
  *
- * @author 陈伟华
  */
 public class DocSumWeekCreateDTO implements Serializable {
 

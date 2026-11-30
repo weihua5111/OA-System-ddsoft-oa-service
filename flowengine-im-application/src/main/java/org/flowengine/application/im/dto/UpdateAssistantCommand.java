@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * 20260401-陈伟华-新增：更新小助理命令
+ * 新增：更新小助理命令
  */
 @Schema(description = "更新小助理命令")
 public record UpdateAssistantCommand(

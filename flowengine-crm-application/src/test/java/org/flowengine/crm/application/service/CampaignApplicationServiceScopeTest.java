@@ -27,7 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua（审计 C-1 / C-2）：营销活动的数据范围接线与越权收口。
+ * C-1 / C-2）：营销活动的数据范围接线与越权收口。
  *
  * <p>此前活动列表用的是服务内手写的 {@code withOwnerScope}：只看「是不是超管」，
  * <b>完全不读 scope</b> —— 契约 §2.2 的五档（我的 / 公海 / 下属 / 我协作的 / 全部）

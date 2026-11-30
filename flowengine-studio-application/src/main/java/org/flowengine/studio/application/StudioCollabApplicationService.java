@@ -50,7 +50,6 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * 项目房间：分配序号、去重、压实快照与页面内容。不重算布局。
- * 20260920-chenweihua
  */
 @Slf4j
 @Service
@@ -64,22 +63,22 @@ public class StudioCollabApplicationService {
     /**
      * 操作日志落库队列上限。避免 DB 长时间不可用时 op 深拷贝无限堆积导致 OOM：
      * 队列满时丢弃新任务并告警（丢新不丢旧，已入队的旧 op 仍会按序落库）。
-     * 20261001-audit G5-7
+     * G5-7
      */
     private static final int PERSIST_QUEUE_CAPACITY = 1024;
     /**
      * 单条操作日志 INSERT 失败后的重试次数（不包含首次尝试）。
      * 防止 DB 瞬时抖动直接造成 seq 空洞，导致断线重连的增量补发（loadOpsAfter）永久失效。
-     * 20261001-audit G5-7
+     * G5-7
      */
     private static final int PERSIST_RETRY_TIMES = 2;
     private static final long PERSIST_RETRY_DELAY_MS = 200L;
-    /** 20261002-chenweihua: 成员 / 分享两表的 del_flag 取值（列是 int，与子表的 char 不同） */
+    /** 成员 / 分享两表的 del_flag 取值（列是 int，与子表的 char 不同） */
     private static final int MEMBER_NOT_DELETED = 0;
     private static final int MEMBER_DELETED = 1;
     /**
      * 房间按需补页时要搬回来的可选字段，与 {@link #writePageContents} 写出去的键一一对应。
-     * 少搬一个，补进来的页就缺这块内容，下一次压实又把它从库里抹掉。20261001-chenweihua
+     * 少搬一个，补进来的页就缺这块内容，下一次压实又把它从库里抹掉。
      */
     private static final List<String> PAGE_CONTENT_OPTIONAL_KEYS =
             List.of("view", "background", "preview", "workspaceBackground", "breakpoints", "activeBreakpointId");
@@ -90,7 +89,7 @@ public class StudioCollabApplicationService {
     private final StudioShareMapper shareMapper;
     private final StudioPageMapper pageMapper;
     /**
-     * 20261027-chenweihua：压实直接写 studio_page.content，绕开了 Controller 上的 @CacheEvict，
+     * 压实直接写 studio_page.content，绕开了 Controller 上的 @CacheEvict，
      * 写完必须自己把预览包缓存打掉，否则预览页在 TTL（5 分钟）内一直读旧内容。
      */
     private final StudioPreviewCacheInvalidator previewCacheInvalidator;
@@ -98,7 +97,7 @@ public class StudioCollabApplicationService {
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
     private final Map<String, Object> shareLocks = new ConcurrentHashMap<>();
     /**
-     * 20261002-chenweihua: 已删项目的房间「墓碑」。
+     * 已删项目的房间「墓碑」。
      * <p>
      * 协作期间整页内容只存在服务端内存，落库走两个异步通道：op 直接入队 INSERT（persistExecutor），
      * 整页压实由定时器触发（compactScheduler）。两者都可能排在删除之后才落地 ——
@@ -119,9 +118,9 @@ public class StudioCollabApplicationService {
     });
     /**
      * 操作日志落库线程：单线程保序，与回帧彻底解耦。
-     * 20261001-chenweihua：op 的实时广播不该等一次 INSERT；单线程保证同一房间的
+     * op 的实时广播不该等一次 INSERT；单线程保证同一房间的
      * 操作日志按序号先后写入，重连回放依赖的区间不会出现空洞。
-     * 20261001-audit G5-7：改用有界队列 —— 队列满时丢弃新任务并告警（丢新不丢旧），
+     * G5-7：改用有界队列 —— 队列满时丢弃新任务并告警（丢新不丢旧），
      * 避免 DB 长时间故障时 op 深拷贝无限堆积导致 OOM。
      */
     private final ExecutorService persistExecutor = new ThreadPoolExecutor(
@@ -142,7 +141,6 @@ public class StudioCollabApplicationService {
     /**
      * 停机：定时压实直接停（丢了顶多是下次进房重新读库压实），
      * 落库线程要把队列里剩下的操作写完再走，最多等 5 秒，别让最后几条改动丢在内存里。
-     * 20261001-chenweihua
      */
     @PreDestroy
     void shutdownExecutors() {
@@ -185,7 +183,6 @@ public class StudioCollabApplicationService {
 
     /**
      * 已有成员用表里的角色。分享链接只决定第一次加入的人，不降已有所有者。
-     * 20260920-chenweihua
      */
     public String openMember(String projectId, String userId, String userName, String shareRole) {
         try {
@@ -331,9 +328,9 @@ public class StudioCollabApplicationService {
         }
     }
 
-    /** 缺口 ≤ 500 且库里连续则补操作；否则整份快照。20260920-chenweihua */
+    /** 缺口 ≤ 500 且库里连续则补操作；否则整份快照。 */
     public ObjectNode openRoom(String projectId, Long sinceSeq) {
-        // 20261002-chenweihua: 项目已删除就别再开房。库里已清空，此时开房只会得到一个
+        // 项目已删除就别再开房。库里已清空，此时开房只会得到一个
         // 空房间，随后客户端的每个 op 又会往已删项目里写数据。直接抛错让握手失败、连接被关。
         if (droppedProjects.contains(projectId)) {
             throw new ServiceException("项目不存在或已被删除");
@@ -400,7 +397,7 @@ public class StudioCollabApplicationService {
             // 房间内存是协作期间的权威，但它只从「协作快照 + 操作日志」长出来，从不读 studio_page.content。
             // 页若是走 HTTP 路径建的、由别的实例写进库的、或本实例重启后快照还落后，房间就会缺页/缺组件，
             // 于是这里一律 reject —— 发起端的改动落不进房间，别的端也永远收不到这条 op（表现为「位置没同步」）。
-            // 拒收后先从库里按需补一份再重试一次，把这类不一致当场抹平。20261001-chenweihua
+            // 拒收后先从库里按需补一份再重试一次，把这类不一致当场抹平。
             if ("reject".equals(result) && healRoom(room, op)) {
                 result = CollabApplier.apply(room.pages, op);
             }
@@ -418,13 +415,13 @@ public class StudioCollabApplicationService {
             while (room.recent.size() > REPLAY_LIMIT) {
                 room.recent.removeFirst();
             }
-            // 锁内只入队，真正 INSERT 交给落库线程。20261001-chenweihua：
+            // 锁内只入队，真正 INSERT 交给落库线程。：
             // 原来 persist 同步跑在回帧之前，一次 INSERT 的耗时直接算进所有人的实时时延，
             // DB 一慢整个房间的操作都变钝；入队是纯内存操作，不影响锁的持有时间，
             // 单线程执行又保住了操作日志的写入顺序。
             persistExecutor.execute(() -> TenantHelper.ignore(() -> persist(projectId, actorId, seq, stored)));
         }
-        // 回帧只依赖内存状态与序号，不再等落库。20260930-chenweihua
+        // 回帧只依赖内存状态与序号，不再等落库。
         if (seq % COMPACT_EVERY == 0) {
             compact(projectId, room);
         } else {
@@ -582,7 +579,7 @@ public class StudioCollabApplicationService {
     /**
      * 立即压实当前房间并返回压实后的序号；房间不存在返回 -1。
      *
-     * 20260930-chenweihua：给客户端的显式保存/预览用。
+     * 给客户端的显式保存/预览用。
      * 协作期间整页内容只在服务端内存，定时压实（COMPACT_DELAY_MS）本身有延迟，
      * 客户端点保存或点预览时如果不主动压实一次，读库的那一侧（预览页、其它 API）
      * 拿到的就是几秒前的旧内容 —— 这正是「预览不是画布里的内容」的根因。
@@ -600,7 +597,6 @@ public class StudioCollabApplicationService {
 
     /**
      * 房间没人：立刻压实并卸内存。
-     * 20260920-chenweihua
      */
     public void releaseRoom(String projectId) {
         Room room = rooms.remove(projectId);
@@ -615,7 +611,7 @@ public class StudioCollabApplicationService {
     /**
      * 删项目时清掉本模块名下的四张表，并让内存态失效。
      *
-     * 20261002-chenweihua：这四张表（协作操作日志 / 快照 / 成员 / 分享）原先不在
+     * 这四张表（协作操作日志 / 快照 / 成员 / 分享）原先不在
      * {@code StudioProjectApplicationService.deleteByIds} 的级联范围里，删项目会留下孤儿。
      * 前两张没有 del_flag 列（整表按项目整存整取），只能物理删；后两张按逻辑删。
      * <p>
@@ -702,7 +698,7 @@ public class StudioCollabApplicationService {
         return room;
     }
 
-    /** 快照之后的操作按序号补上。压实失败时房间不能停在旧页。20260920-chenweihua */
+    /** 快照之后的操作按序号补上。压实失败时房间不能停在旧页。 */
     private void replayOps(String projectId, Room room) {
         List<StudioCollabOp> ops = opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
                 .eq(StudioCollabOp::getProjectId, projectId)
@@ -722,7 +718,6 @@ public class StudioCollabApplicationService {
 
     /**
      * 读 (sinceSeq, throughSeq] 的连续操作。缺号返回 null。
-     * 20260920-chenweihua
      */
     private ArrayNode loadOpsAfter(String projectId, long sinceSeq, long throughSeq) {
         try {
@@ -772,7 +767,7 @@ public class StudioCollabApplicationService {
     }
 
     private void persist(String projectId, String actorId, long seq, JsonNode op) {
-        // 20261002-chenweihua: 本任务可能排在删项目之后才被单线程执行到，届时必须丢弃。
+        // 本任务可能排在删项目之后才被单线程执行到，届时必须丢弃。
         if (droppedProjects.contains(projectId)) {
             log.debug("[StudioCollab] 项目已删除，丢弃滞留的操作日志 projectId={} seq={}", projectId, seq);
             return;
@@ -802,7 +797,7 @@ public class StudioCollabApplicationService {
                 opMapper.insert(row);
                 return;
             } catch (DuplicateKeyException dup) {
-                // 20261001-audit G5-7：client_op_id 唯一冲突视为幂等跳过（同 id 重发/并发已落库时不该当失败），
+                // G5-7：client_op_id 唯一冲突视为幂等跳过（同 id 重发/并发已落库时不该当失败），
                 // 此时库中已有该 seq，不构成空洞。
                 log.info("[StudioCollab] 操作日志幂等跳过（已存在）: seq={}, clientOpId={}", seq, clientOpId);
                 return;
@@ -814,7 +809,7 @@ public class StudioCollabApplicationService {
                 }
             }
         }
-        // 20261001-audit G5-7：重试耗尽即报错并暴露缺口 seq —— 该 seq 在 op 表缺失，
+        // G5-7：重试耗尽即报错并暴露缺口 seq —— 该 seq 在 op 表缺失，
         // loadOpsAfter 连续性校验会整体回退快照，属可观测的 dataloss 线索，不能只 warn 吞掉。
         log.error("[StudioCollab] 写操作日志重试耗尽，seq={} 构成 DB 空洞（delta 补发将失效直到压实）: {}",
                 seq, lastError == null ? "unknown" : lastError.getMessage());
@@ -843,13 +838,12 @@ public class StudioCollabApplicationService {
 
     /**
      * 压实：协作快照 + 各页写回 studio_page.content（nodes←components）。
-     * 20260920-chenweihua
      *
-     * 20260930-chenweihua：锁内只取「深拷贝快照 + 序号」，序列化与 DB 写全部在锁外。
+     * 锁内只取「深拷贝快照 + 序号」，序列化与 DB 写全部在锁外。
      * 一次压实要写快照行加整个项目的页 content，放在锁里会让同房间所有人的 op
      * 排队等这一轮 IO；深拷贝是纯内存操作，比落库快得多，用它换掉锁内的 DB 等待。
      *
-     * 20261013-chenweihua：整段包 TenantHelper.ignore —— 本方法有两个调用来源，
+     * 整段包 TenantHelper.ignore —— 本方法有两个调用来源，
      * 其中 compactScheduler 那条是后台守护线程，没有 SaToken 上下文，
      * LoginHelper.getTenantId() 必然返回 null，多租户拦截器随即抛
      * 「动态租户为空，登录状态获取失败」，压实被 catch 吞掉只留一行 warn。
@@ -863,7 +857,7 @@ public class StudioCollabApplicationService {
     }
 
     private void doCompact(String projectId, Room room) {
-        // 20261002-chenweihua: 项目已删除就不再压实。压实会把快照与整页 content 写回库，
+        // 项目已删除就不再压实。压实会把快照与整页 content 写回库，
         // 对着一个已删项目写就是把刚清掉的孤儿重新造回来。
         if (droppedProjects.contains(projectId)) {
             return;
@@ -895,7 +889,7 @@ public class StudioCollabApplicationService {
         } catch (Exception error) {
             log.warn("[StudioCollab] 压实失败: {}", error.getMessage());
         }
-        // 20261027-chenweihua：写库之后一律失效预览包缓存。
+        // 写库之后一律失效预览包缓存。
         // 放在 catch 之外是有意的——即使上面部分页写失败，成功写进去的那几页也已经变了，
         // 缓存若留着旧内容，预览会一直看到过期版本，比多一次回源更糟。
         try {
@@ -905,7 +899,7 @@ public class StudioCollabApplicationService {
         }
     }
 
-    /** 内存页 → 落库 content；与前端 serializePage 同形。20260920-chenweihua */
+    /** 内存页 → 落库 content；与前端 serializePage 同形。 */
     private void writePageContents(List<ObjectNode> pages) {
         // 压实会一次处理全部页，原本每页一次 selectById 就是 N 次查询。
         // 这里先把合法 pageId 收齐批量取回，循环内只做存在性判断；
@@ -964,7 +958,7 @@ public class StudioCollabApplicationService {
                         : objectMapper.createArrayNode());
                 // 页级可选字段：旧实现只写 nodes/comments/view/background/guides，
                 // 压实一次就会把预览设置、工作区底色、设计断点从 content 里抹掉（都在这几个键上）。
-                // 口径与前端 buildPageContent 一致：有才写，空数组/空串不写。20260929-chenweihua
+                // 口径与前端 buildPageContent 一致：有才写，空数组/空串不写。
                 copyIfPresent(page, content, "preview");
                 copyIfPresent(page, content, "workspaceBackground");
                 copyIfPresent(page, content, "breakpoints");
@@ -1007,7 +1001,7 @@ public class StudioCollabApplicationService {
 
     /**
      * 页对象上的可选字段有值才搬进 content。
-     * 空数组、空串、null 都当"没有"，这样压实不会把前端刻意删掉的键写回去。20260929-chenweihua
+     * 空数组、空串、null 都当"没有"，这样压实不会把前端刻意删掉的键写回去。
      */
     private static void copyIfPresent(ObjectNode page, ObjectNode content, String key) {
         JsonNode value = page.get(key);

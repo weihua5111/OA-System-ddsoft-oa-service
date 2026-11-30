@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261110-chenweihua-新增：探活「超时」与「引擎真的不可用」的区分测试（需求 10 后台报错）。
+ * 新增：探活「超时」与「引擎真的不可用」的区分测试（需求 10 后台报错）。
  *
  * <p><b>要钉住的实际故障</b>：本机 {@code logs/sys-error.log} 里 11:07–11:10 连续 18 轮
  * {@code 【OnlyOffice】引擎连续 3 轮探活失败…原因=request timed out}，
@@ -38,7 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 只能证明我把 if 写成了 if，换不到任何真实覆盖。
  * 端口取 0（系统随机分配），超时压到 300ms 让用例秒级完成。</p>
  *
- * @author chenweihua
  */
 @Tag("dev")
 @Tag("local")

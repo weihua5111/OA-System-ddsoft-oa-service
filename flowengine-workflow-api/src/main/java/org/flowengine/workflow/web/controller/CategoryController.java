@@ -57,7 +57,7 @@ public class CategoryController {
     @GetMapping("/deployTree")
     @Operation(summary = "获取部署流程分类树", description = "获取已部署流程的分类树(含子分类合计的可发起流程数)")
     public R<List<Map<String, Object>>> getDeployTree() {
-        // 20260719-分类树数字展示需要按当前用户做权限过滤,这里从 SecurityUtils 取真实登录用户。
+        // SecurityUtils 取真实登录用户。
         //          前端即使不传任何用户标识,这里也能兜底取到。
         Long userId = null;
         Long deptId = null;
@@ -106,7 +106,7 @@ public class CategoryController {
     @PostMapping
     @Operation(summary = "保存流程分类", description = "创建或更新流程分类")
     public R<Void> saveCategory(@RequestBody Map<String, Object> data) {
-        // 20261017-R2B(R2-056)：分类增改属管理动作，flow:category:manage 未注册，内联管理员守卫
+        // 分类增改属管理动作，flow:category:manage 未注册，内联管理员守卫
         assertCategoryManageAdmin();
         Map<String, Object> normalized = new LinkedHashMap<>(data);
         if (normalized.containsKey("name") && !normalized.containsKey("categoryName")) {
@@ -122,7 +122,7 @@ public class CategoryController {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除流程分类", description = "按ID删除流程分类")
     public R<Void> deleteCategory(@PathVariable String id) {
-        // 20261017-R2B(R2-056)：删除分类属管理动作，内联管理员守卫
+        // 删除分类属管理动作，内联管理员守卫
         assertCategoryManageAdmin();
         categoryApplicationService.deleteCategory(id);
         return R.ok();
@@ -163,7 +163,7 @@ public class CategoryController {
     }
 
     /**
-     * 20261017-R2B(R2-056)：流程分类增删改，flow:category:manage 未注册，内联管理员守卫。
+     * 056)：流程分类增删改，flow:category:manage 未注册，内联管理员守卫。
      */
     private void assertCategoryManageAdmin() {
         if (!SecurityUtils.isAdmin()) {

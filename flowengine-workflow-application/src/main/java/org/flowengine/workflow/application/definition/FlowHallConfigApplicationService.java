@@ -19,7 +19,6 @@ import java.util.Optional;
  * 被依赖：FlowHallConfigController
  * 约束：只做「取数 → 补齐审计字段 → 落库」的编排，业务规则留在领域层，JSON 编解码留在仓储适配器
  *
- * 20261104-chenweihua
  */
 @Service
 @RequiredArgsConstructor

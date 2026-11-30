@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 模板分类 Mapper
  *
- * @author 陈伟华
- * @date 2026-04-16
  */
 public interface TemplateCategoryMapper extends BaseMapper<TemplateCategory> {
 

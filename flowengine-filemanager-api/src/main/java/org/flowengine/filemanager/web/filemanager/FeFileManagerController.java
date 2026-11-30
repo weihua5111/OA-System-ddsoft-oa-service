@@ -35,14 +35,14 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * 20260401-文件管理 Controller (高性能重构版)
- * 
+ * Controller (高性能重构版)
+ *
  * 高性能拆分：按业务域拆分，原代码已拆分为以下独立Service：
  * - FeFileQueryService     : 文件查询服务
  * - FeFileOperationService : 文件操作服务
  * - FeFileAuthShareService : 权限与分享服务
  * - FeFileLogService       : 文件日志服务
- * 
+ *
  * 本Controller保持向后兼容，实际业务委托给拆分后的Service
  */
 @Slf4j
@@ -55,13 +55,13 @@ public class FeFileManagerController {
     private final FeFileAuthShareService authShareService;
     private final FeFileManagerEnhancedService enhancedService;
     private final FeFilePreviewService previewService;
-    // 20260604-已对齐：注入日志服务
+    // 注入日志服务
     private final org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService;
-    // 20260910-陈伟华：注入用户记录服务
+    // 注入用户记录服务
     private final org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService;
-    // 20260910-陈伟华：注入文件管理仓储
+    // 注入文件管理仓储
     private final org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository fileManagerRepository;
-    // 20261005-chenweihua：注入文件存储端口（存储抽象），所有文件读写/路径解析统一收口
+    // 注入文件存储端口（存储抽象），所有文件读写/路径解析统一收口
     private final org.flowengine.filemanager.domain.service.filemanager.FileStorage fileStorage;
 
     public FeFileManagerController(FeFileQueryService queryService,
@@ -69,13 +69,13 @@ public class FeFileManagerController {
                                  FeFileAuthShareService authShareService,
                                  FeFileManagerEnhancedService enhancedService,
                                  FeFilePreviewService previewService,
-                                 // 20260604-已对齐：日志服务注入
+                                 // 日志服务注入
                                  org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService,
-                                 // 20260910-陈伟华：用户记录服务注入
+                                 // 用户记录服务注入
                                  org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService,
-                                 // 20260910-陈伟华：文件管理仓储注入
+                                 // 文件管理仓储注入
                                  org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository fileManagerRepository,
-                                 // 20261005-chenweihua：文件存储端口注入
+                                 // 文件存储端口注入
                                  org.flowengine.filemanager.domain.service.filemanager.FileStorage fileStorage) {
         this.queryService = queryService;
         this.operationService = operationService;
@@ -89,7 +89,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20261005-陈伟华：审计日志为旁路行为，写失败绝不回滚业务结果、不外抛。
+     * 审计日志为旁路行为，写失败绝不回滚业务结果、不外抛。
      * 原因：业务（如 moveToRecycle/upload）已在独立事务中提交，日志失败仅应告警，
      * 否则前端会收到"失败"而数据实际已变更，造成体验与数据不一致。
      */
@@ -149,7 +149,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20261116-chenweihua：性能优化——深度查询文件夹下所有层级的文档（不含文件夹）。
+     * 性能优化——深度查询文件夹下所有层级的文档（不含文件夹）。
      * 帮文库首页/分类页原先由前端逐文件夹 BFS 调 /children 形成请求瀑布，
      * 改为后端单条递归 SQL 一次返回，前端每个文件夹只需这一个请求。
      * limit 默认 200（首页展示上限），Service 层另有 1~500 兜底。
@@ -175,14 +175,14 @@ public class FeFileManagerController {
             if (detail == null) {
                 return R.fail("文件不存在");
             }
-            // 20261005-陈伟华：详情接口补读权限校验（原实现任意登录用户可凭 fileId 取他人文件详情）
+            // 详情接口补读权限校验（原实现任意登录用户可凭 fileId 取他人文件详情）
             boolean isOwner = userId.equals(String.valueOf(detail.get("createBy")));
             boolean isPublic = "1".equals(String.valueOf(detail.get("isPublic")));
             boolean hasRead = "1".equals(authShareService.checkFileAuth(fileId, userId).get("read"));
             if (!isOwner && !isPublic && !hasRead) {
                 return R.fail("无权查看该文件详情");
             }
-            // 20261005-陈伟华：剔除服务器物理路径，避免目录结构泄露（副本拷贝，不污染缓存对象）
+            // 剔除服务器物理路径，避免目录结构泄露（副本拷贝，不污染缓存对象）
             Map<String, Object> safeDetail = new HashMap<>(detail);
             safeDetail.remove("filePath");
             return R.ok(safeDetail);
@@ -204,7 +204,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20261114-chenweihua：侧栏「全部文件」目录树的文件节点（扁平列表）。
+     * 侧栏「全部文件」目录树的文件节点（扁平列表）。
      * 与 /folders 同一权限口径（本人创建 / 公开 / 显式授权），前端把两份扁平列表
      * 合起来本地构树，因此只返回树渲染需要的最小字段，不做文件存在性检查。
      */
@@ -222,11 +222,10 @@ public class FeFileManagerController {
     // ==================== 全局文件搜索 ====================
 
     /**
-     * 20260603-全局搜索文件
      * 支持按文件名、文件描述、标签、后缀搜索
      * 支持按文件类型筛选
      *
-     * 20261115-chenweihua：P1-10 高级筛选——新增时间/大小区间与服务端排序参数，全部可选，
+     * 10 高级筛选——新增时间/大小区间与服务端排序参数，全部可选，
      * 不传时行为与旧版完全一致（置顶优先 + 创建时间倒序），旧前端零改动可用。
      *
      * @param keyword         搜索关键字
@@ -254,7 +253,7 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
             String userId = LoginHelper.getUserIdStr();
-            // 20261115-chenweihua：Controller 只做参数绑定转发；userId 取自登录态而非请求参数，ACL 口径不变
+            // Controller 只做参数绑定转发；userId 取自登录态而非请求参数，ACL 口径不变
             org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery query =
                     new org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery();
             query.setKeyword(keyword);
@@ -299,7 +298,7 @@ public class FeFileManagerController {
             String userId = String.valueOf(loginUserId);
             String userName = LoginHelper.getUsername();
             Long newFolderId = operationService.createFolder(folderName, parentId, userId, userName);
-            // 20261005-陈伟华：P1 审计日志——创建文件夹落 CREATE 日志（旁路，失败不阻塞）
+            // P1 审计日志——创建文件夹落 CREATE 日志（旁路，失败不阻塞）
             if (newFolderId != null) {
                 safeLog("创建文件夹", () -> logService.addLog(newFolderId, LOG_TYPE_CREATE, userId, userName,
                         LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "创建文件夹：" + folderName));
@@ -319,7 +318,7 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "0") String isPublic,
             @RequestParam(required = false) String description,
             @RequestParam(required = false) String tags) {
-        // 20261005-陈伟华：savePath 在 try 外声明，供 catch 回滚清理孤儿物理文件
+        // savePath 在 try 外声明，供 catch 回滚清理孤儿物理文件
         String savePath = null;
         try {
             // 安全验证：检查文件类型和内容
@@ -330,7 +329,7 @@ public class FeFileManagerController {
                 return R.fail(validation.getMessage());
             }
 
-            // 20261018-chenweihua-安全整改（H-8）：validate() 的黑名单只覆盖可执行/脚本类，
+            // validate() 的黑名单只覆盖可执行/脚本类，
             // html/svg/xml 不在其中，而本模块落盘目录被 WebMvcConfig 以静态资源映射、
             // 且 application.yml 的 security.excludes 含 /**/*.html（Sa-Token 拦截器不执行）。
             // 两者叠加：上传 .html 后 URL 匿名可访问且以 text/html 返回 → 同源存储型 XSS。
@@ -350,7 +349,7 @@ public class FeFileManagerController {
             String saveDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER);
             String savedName = UUID.randomUUID() + "." + suffix;
             savePath = saveDir + savedName;
-            // 20261005-chenweihua：写入统一走 FileStorage 端口（本地实现等价于原 transferTo）
+            // 写入统一走 FileStorage 端口（本地实现等价于原 transferTo）
             try (InputStream uploadIn = file.getInputStream()) {
                 fileStorage.write(uploadIn, savePath);
             }
@@ -373,12 +372,12 @@ public class FeFileManagerController {
             log.info("[文件上传] 成功: filename={}, size={}, type={}, userId={}",
                 originalFilename, file.getSize(), suffix, userId);
             Long savedFileId = operationService.saveFile(dto, fileHref, savePath, userId, userName);
-            // 20261005-陈伟华：P1 审计日志——上传成功落 CREATE 日志（旁路，失败不阻塞）
+            // P1 审计日志——上传成功落 CREATE 日志（旁路，失败不阻塞）
             if (savedFileId != null) {
                 safeLog("上传文件", () -> logService.addLog(savedFileId, LOG_TYPE_CREATE, userId, userName,
                         LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "上传文件：" + originalFilename));
             }
-            // 20261005-陈伟华-P1-3：图片上传后立即预热缩略图，保证列表缩略图首次访问即有缓存；
+            // 图片上传后立即预热缩略图，保证列表缩略图首次访问即有缓存；
             // 失败仅告警，不影响上传结果
             if (savedFileId != null && "image".equals(fileType)) {
                 try {
@@ -390,7 +389,7 @@ public class FeFileManagerController {
             }
             return R.ok(savedFileId);
         } catch (Exception e) {
-            // 20261005-陈伟华：DB 落库失败时删除已写入的物理文件，避免孤儿文件与磁盘泄漏
+            // DB 落库失败时删除已写入的物理文件，避免孤儿文件与磁盘泄漏
             if (savePath != null) {
                 try {
                     fileStorage.delete(savePath);
@@ -409,7 +408,7 @@ public class FeFileManagerController {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             operationService.moveToRecycle(fileIds, userId);
-            // 20261005-陈伟华：P1 审计日志——移入回收站落 DELETE 日志（旁路，失败不阻塞）
+            // P1 审计日志——移入回收站落 DELETE 日志（旁路，失败不阻塞）
             safeLog("移入回收站", () -> logService.batchAddLog(fileIds, LOG_TYPE_DELETE, userId, userName,
                     LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "移入回收站"));
             return R.ok(true);
@@ -420,7 +419,6 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260603-异步删除文件或文件夹到回收站
      * 对应j系统 asyncDelToRecycle()
      * 适用于大量文件，立即返回任务ID，前端可轮询查询进度
      *
@@ -437,10 +435,8 @@ public class FeFileManagerController {
                 return R.fail("文件路径不能为空");
             }
 
-            // 20260603-创建异步删除任务
             String taskId = operationService.createAsyncDeleteTask(pathArr);
 
-            // 20260603-返回任务ID
             Map<String, String> result = new HashMap<>();
             result.put("taskId", taskId);
             result.put("message", "删除任务已创建，请查询进度");
@@ -458,7 +454,7 @@ public class FeFileManagerController {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             operationService.restoreFromRecycle(fileIds, userId);
-            // 20261005-陈伟华：P1 审计日志——还原落 EDIT 日志（旁路，失败不阻塞）
+            // P1 审计日志——还原落 EDIT 日志（旁路，失败不阻塞）
             safeLog("还原文件", () -> logService.batchAddLog(fileIds, LOG_TYPE_EDIT, userId, userName,
                     LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "从回收站还原"));
             return R.ok(true);
@@ -469,7 +465,6 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260603-批量还原回收站文件
      */
     @PostMapping("/recycle/restore/batch")
     public R<?>  batchRestore(@RequestBody List<Long> fileIds) {
@@ -489,7 +484,7 @@ public class FeFileManagerController {
         try {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
-            // 20261005-陈伟华：P1 审计日志——永久删除需在物理删除前记录，失败不阻塞后续删除（旁路）
+            // P1 审计日志——永久删除需在物理删除前记录，失败不阻塞后续删除（旁路）
             safeLog("彻底删除", () -> logService.batchAddLog(fileIds, LOG_TYPE_DELETE, userId, userName,
                     LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "彻底删除"));
             operationService.permanentDelete(fileIds, userId);
@@ -503,7 +498,6 @@ public class FeFileManagerController {
     // ==================== 20260603 删除进度查询（完整版） ====================
 
     /**
-     * 20260603-查询异步删除任务进度（完整版）
      * 对应j系统 getDeleteProgress()，返回完整进度信息
      *
      * @param taskId 任务ID
@@ -552,7 +546,6 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260603-取消异步删除任务
      * 只能取消pending状态的任务
      *
      * @param taskId 任务ID
@@ -574,7 +567,6 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260603-一键清空回收站
      * 普通用户：清空自己的回收站
      * 管理员：清空所有用户的回收站
      */
@@ -582,7 +574,7 @@ public class FeFileManagerController {
     public R<?>  emptyRecycle() {
         try {
             String userId = LoginHelper.getUserIdStr();
-            // 20261005-陈伟华：管理员判定由「userId==1 硬编码」改为统一 LoginHelper.isAdmin()
+            // 管理员判定由「userId==1 硬编码」改为统一 LoginHelper.isAdmin()
             //（与前端 superadmin/admin 角色判断同源，避免依赖特定用户ID）
             boolean isAdmin = LoginHelper.isAdmin();
             int deletedCount = operationService.emptyRecycle(userId, isAdmin);
@@ -600,7 +592,7 @@ public class FeFileManagerController {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             operationService.moveFile(fileId, targetParentId, userId);
-            // 20261005-陈伟华：P1 审计日志——移动落 MOVE 日志（旁路，失败不阻塞）
+            // P1 审计日志——移动落 MOVE 日志（旁路，失败不阻塞）
             safeLog("移动文件", () -> logService.addLog(fileId, LOG_TYPE_MOVE, userId, userName,
                     LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "移动文件"
                     + (targetParentId != null ? "至目录 " + targetParentId : "至根目录")));
@@ -612,7 +604,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20261115-chenweihua：P3-10 批量移动。
+     * 10 批量移动。
      * 前端原先 Promise.all 逐个调 /move，部分失败无法整体回滚；
      * 收口为单端点单事务，去重/判空/上限校验在应用层，任一失败整体回滚。
      */
@@ -641,7 +633,7 @@ public class FeFileManagerController {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             operationService.renameFile(fileId, newName, userId);
-            // 20261005-陈伟华：P1 审计日志——重命名落 EDIT 日志（旁路，失败不阻塞）
+            // P1 审计日志——重命名落 EDIT 日志（旁路，失败不阻塞）
             safeLog("重命名", () -> logService.addLog(fileId, LOG_TYPE_EDIT, userId, userName,
                     LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "重命名为：" + newName));
             return R.ok(true);
@@ -652,7 +644,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20261109-chenweihua-复制文件（另存一份独立副本）。
+     * 复制文件（另存一份独立副本）。
      *
      * <p>供流程步骤配置「在线文档→选择模板」使用：模板必须是原文件的<b>独立副本</b>，
      * 这样原文件以后在文件管理里被删除，模板仍然可用；流程侧保存返回的新 fileId。</p>
@@ -676,19 +668,19 @@ public class FeFileManagerController {
                 return R.fail("文件不存在");
             }
             var file = fileOpt.get();
-            // 20261109-chenweihua：目录有两种历史取值 —— 现在存 'folder'，旧系统遗留数据存 'dir'，
+            // 目录有两种历史取值 —— 现在存 'folder'，旧系统遗留数据存 'dir'，
             // 只认一种的话另一种目录会被当成普通文件复制出去
             String fileType = file.getFileType();
             if ("folder".equals(fileType) || "dir".equals(fileType)) {
                 return R.fail("文件夹不支持复制");
             }
-            // 20261109-chenweihua：回收站里 / 逻辑删除的文件不允许复制。
+            // 回收站里 / 逻辑删除的文件不允许复制。
             // 物理文件可能还留在磁盘上（回收站只是标记），复制出去等于绕过"删除"语义把内容复活。
             if ("1".equals(String.valueOf(file.getRecycleFlag()))
                     || "1".equals(String.valueOf(file.getDelFlag()))) {
                 return R.fail("文件已删除，无法复制");
             }
-            // 20261109-chenweihua：访问权校验——公开文件 / 有下载权，四者任一即放行。
+            // 访问权校验——公开文件 / 有下载权，四者任一即放行。
             //
             // 【为什么不再单独判断 findFileAuths 里"指向我"的记录】：
             // 那一段只看 auth_obj_id 命中我，不看 read/down/owner 授权位，
@@ -716,7 +708,7 @@ public class FeFileManagerController {
     // ==================== 文件下载 ====================
 
     /**
-     * 20261005-陈伟华-P1：列表图片缩略图端点（P1-3 缩略图 + P1-4 防盗链预留访问控制）
+     * P1：列表图片缩略图端点（P1-3 缩略图 + P1-4 防盗链预留访问控制）
      * 仅服务 fe_file_manager.fileType 为图片的记录；生成/复用预览服务缩略图后流式返回；
      * 访问控制与下载一致（canDownload），防止遍历 fileId 拉取他人图片缩略图。
      * 与 FeFileQueryService 附加的 thumbHref（/fe/file-manager/thumbnail/{fileId}）对应。
@@ -768,7 +760,7 @@ public class FeFileManagerController {
         }
     }
 
-    /** 20261005-陈伟华-P1：判断后缀是否为图片（与 FeFileQueryService.isImageSuffix 清单一致） */
+    /** 判断后缀是否为图片（与 FeFileQueryService.isImageSuffix 清单一致） */
     private static boolean isImageSuffix(String suffix) {
         if (suffix == null) {
             return false;
@@ -788,7 +780,7 @@ public class FeFileManagerController {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-        // 20261005-chenweihua：P0-3 越权修复——下载前校验归属/授权/有效分享，
+        // P0-3 越权修复——下载前校验归属/授权/有效分享，
         // 防止任意登录用户通过 fileId 越权下载他人文件（原实现仅校验文件存在）。
         String userId = LoginHelper.getUserIdStr();
         if (!authShareService.canDownload(fileId, userId)) {
@@ -802,7 +794,7 @@ public class FeFileManagerController {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-        // 20261005-陈伟华：HTTP Range 支持（断点续传 / 多线程分段下载，企业级大文件下载基础能力）
+        // HTTP Range 支持（断点续传 / 多线程分段下载，企业级大文件下载基础能力）
         long fileLen = fileStorage.size(physicalPath);
         long start = 0;
         long end = fileLen - 1;
@@ -906,7 +898,7 @@ public class FeFileManagerController {
                 }
             }
 
-            // 20261115-chenweihua：P1-14 路径式下载补 HTTP Range（断点续传/分段下载），与 byId 端点同口径。
+            // P1-14 路径式下载补 HTTP Range（断点续传/分段下载），与 byId 端点同口径。
             long fileLen = fileStorage.size(filePath);
             long start = 0;
             long end = fileLen - 1;
@@ -1025,7 +1017,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20261115-chenweihua：P1-09 批量查询当前用户在多个文件上的权限位。
+     * 09 批量查询当前用户在多个文件上的权限位。
      * 列表页一次取回整页文件权限，消除逐文件 fileAuth 的 N+1 请求（规范 §3.1）。
      */
     @PostMapping("/auth/check/batch")
@@ -1050,7 +1042,7 @@ public class FeFileManagerController {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             authShareService.grantFileAuth(fileId, grants, userId);
-            // 20261005-陈伟华：P1 审计日志——授权变更落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
+            // P1 审计日志——授权变更落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
             safeLog("授权变更", () -> logService.addLog(fileId, LOG_TYPE_UPDATE_PERMISSION, userId, userName,
                     LoginHelper.getIpaddr(), LoginHelper.getDeviceType(),
                     "更新权限，授权对象数：" + (grants == null ? 0 : grants.size())));
@@ -1068,9 +1060,9 @@ public class FeFileManagerController {
         try {
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
-            // 20261111-chenweihua：内部分享要给接收人发通知，通知文案里的分享人姓名一并传入
+            // 内部分享要给接收人发通知，通知文案里的分享人姓名一并传入
             String shareCode = authShareService.createShare(dto, userId, userName);
-            // 20261005-陈伟华：P1 审计日志——创建分享落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
+            // P1 审计日志——创建分享落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
             // 分享支持单文件(fileId)与多文件(fileIds)两种入参，均尝试记录
             if (shareCode != null) {
                 if (dto.getFileId() != null) {
@@ -1096,7 +1088,7 @@ public class FeFileManagerController {
             if (share == null) {
                 return R.fail("分享不存在或已过期");
             }
-            // 20261005-chenweihua-P0-7：口令已改为 BCrypt 哈希存储，校验用 matches 而非明文 equals；
+            // 口令已改为 BCrypt 哈希存储，校验用 matches 而非明文 equals；
             //   空口令（未设密码）直接放行，兼容旧数据明文与空串两种形态。
             if (share.getPassword() != null && !share.getPassword().isEmpty()) {
                 boolean matched = (share.getPassword().startsWith("$2"))
@@ -1109,7 +1101,7 @@ public class FeFileManagerController {
             }
             List<Map<String, Object>> files = authShareService.findShareFiles(shareCode);
             Map<String, Object> result = new HashMap<>();
-            // 20261019-安全整改：隐藏口令，与 FileShareController#getShare 同因同解。
+            // 隐藏口令，与 FileShareController#getShare 同因同解。
             // 调用方已自行传入 password 并通过比对，响应回显没有任何用途，
             // 却会把哈希（BCrypt）或兼容旧数据的明文口令带进浏览器历史、代理日志与埋点。
             share.setPassword(null);
@@ -1173,7 +1165,7 @@ public class FeFileManagerController {
         }
     }
 
-    // ==================== 20261111-chenweihua：外部免登录分享访问 ====================
+    // ==================== ：外部免登录分享访问 ====================
     // 三个端点全部方法级 @SaIgnore 放行（不新增 security.excludes 前缀排除，
     // 已在 docs/WhitelistEndpoints.md 登记）。准入口径只有一份，
     // 即 FeFileAuthShareService#checkAnonShare：分享码有效 + share_type='2'（外部分享）
@@ -1289,7 +1281,6 @@ public class FeFileManagerController {
     // ==================== 20260603 文件浏览次数统计 ====================
 
     /**
-     * 20260603-增加文件浏览次数
      */
     @PostMapping("/browse/increment")
     public R<?>  incrementBrowseCount(@RequestParam Long fileId) {
@@ -1303,7 +1294,6 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260603-获取文件浏览次数
      */
     @GetMapping("/browse/count")
     public R<?>  getBrowseCount(@RequestParam Long fileId) {
@@ -1317,7 +1307,6 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260603-获取热门文件列表（按浏览次数排序）
      */
     @GetMapping("/browse/hot")
     public R<?>  getHotFiles(
@@ -1334,7 +1323,6 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260603-重置文件浏览次数
      */
     @PostMapping("/browse/reset")
     public R<?>  resetBrowseCount(@RequestParam Long fileId) {
@@ -1360,7 +1348,7 @@ public class FeFileManagerController {
         }
     }
 
-    // 20260604-已对齐：添加常用文件移除接口
+    // 添加常用文件移除接口
     @PostMapping("/common-use/remove")
     public R<?>  removeFromCommonUse(@RequestParam Long fileId) {
         try {
@@ -1408,7 +1396,7 @@ public class FeFileManagerController {
         }
     }
 
-    // 20260604-已对齐：添加获取收藏文件ID列表接口
+    // 添加获取收藏文件ID列表接口
     @GetMapping("/favorite/ids")
     public R<?>  getFavoriteIds() {
         try {
@@ -1470,7 +1458,7 @@ public class FeFileManagerController {
 
     // ==================== 工具方法 ====================
 
-    /** 20261018-chenweihua-安全整改（L-4）：收敛到公共实现，原私有副本会返回带路径分隔符的「后缀」 */
+    /** 收敛到公共实现，原私有副本会返回带路径分隔符的「后缀」 */
     private String extractSuffix(String filename) {
         return FileSecurityValidator.extractSuffix(filename);
     }
@@ -1491,10 +1479,10 @@ public class FeFileManagerController {
         };
     }
 
-    // ==================== 20260604-已对齐：文件日志管理 ====================
+    // ==================== ：文件日志管理 ====================
 
     /**
-     * 20260604-已对齐：获取文件夹及子文件日志（支持根目录）
+     * 获取文件夹及子文件日志（支持根目录）
      * 当 fileId 为空时查询根目录日志
      *
      * @param fileId   文件夹ID（可选，为空时查询根目录）
@@ -1512,7 +1500,7 @@ public class FeFileManagerController {
             String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result;
             if (fileId == null) {
-                // 20260604-已对齐：查询根目录日志
+                // 查询根目录日志
                 result = logService.getFolderLogsPage(null, type, userId, pageNo, pageSize);
             } else {
                 result = logService.getFolderLogsPage(fileId, type, userId, pageNo, pageSize);
@@ -1525,7 +1513,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：获取单个文件日志
+     * 获取单个文件日志
      *
      * @param fileId   文件ID
      * @param type     日志类型（可选）
@@ -1549,7 +1537,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：分页查询日志
+     * 分页查询日志
      *
      * @param fileId   文件ID（可选）
      * @param logType  日志类型（可选）
@@ -1568,7 +1556,7 @@ public class FeFileManagerController {
                 Map<String, Object> result = logService.getLogsPage(fileId, logType, pageNo, pageSize);
                 return R.ok(result);
             } else {
-                // 20260604-已对齐：根目录日志分页查询
+                // 根目录日志分页查询
                 Map<String, Object> result = logService.getRootLogsPage(logType, userId, pageNo, pageSize);
                 return R.ok(result);
             }
@@ -1579,7 +1567,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：获取日志统计信息
+     * 获取日志统计信息
      *
      * @param fileId    文件ID（可选）
      * @param startTime 开始时间（可选）
@@ -1610,7 +1598,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：获取热门文件（按访问量排序）
+     * 获取热门文件（按访问量排序）
      *
      * @param limit     返回数量，默认10
      * @param startTime 开始时间（可选）
@@ -1636,7 +1624,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：检查日志读取权限
+     * 检查日志读取权限
      *
      * @param fileId 文件ID
      */
@@ -1653,7 +1641,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：获取日志类型列表
+     * 获取日志类型列表
      */
     @GetMapping("/log/types")
     public R<?> getLogTypes() {
@@ -1667,7 +1655,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：添加文件操作日志
+     * 添加文件操作日志
      *
      * @param data 包含 fileId, logType, description, ip, device
      */
@@ -1692,7 +1680,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：标记日志已读
+     * 标记日志已读
      *
      * @param logId 日志ID
      */
@@ -1708,7 +1696,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：批量标记日志已读
+     * 批量标记日志已读
      */
     @PostMapping("/log/batch-mark-read")
     public R<?> batchMarkLogAsRead(@RequestBody Map<String, Object> data) {
@@ -1724,7 +1712,7 @@ public class FeFileManagerController {
     }
 
     /**
-     * 20260604-已对齐：获取文件完整显示路径
+     * 获取文件完整显示路径
      *
      * @param fileId 文件ID
      */
@@ -1740,14 +1728,13 @@ public class FeFileManagerController {
     }
 
 /**
-      * 20260910-扫描物理文件存在状态
       * 扫描所有文件的物理存在状态并更新数据库标记
-      * 20261005-chenweihua：P1-1 越权修复——全库物理扫描属高风险管理操作，
+      * 1 越权修复——全库物理扫描属高风险管理操作，
       * 仅超管/租户管理员可触发（与前端 isAdmin 按钮展示口径一致），防止普通登录用户扫描全库。
       */
      @PostMapping("/scan-physical-files")
      public R<?> scanPhysicalFiles() {
-         // 20261005-chenweihua：P1-1 管理权限校验（Sa-Token 注解体系未覆盖此接口，
+         // P1-1 管理权限校验（Sa-Token 注解体系未覆盖此接口，
          // 用 LoginHelper 管理员判定与前端角色口径保持一致）
          if (!LoginHelper.isAdmin() && !LoginHelper.isTenantAdmin()) {
              log.warn("[ScanPhysicalFiles] 越权尝试被拒绝: 非管理员触发全库扫描");

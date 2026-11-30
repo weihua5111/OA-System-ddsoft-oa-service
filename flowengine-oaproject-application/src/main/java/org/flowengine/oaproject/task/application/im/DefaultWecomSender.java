@@ -9,8 +9,6 @@ import org.springframework.stereotype.Component;
  *
  * <p>为避免影响现有功能，未配置企微应用时始终返回未启用；接入见 {@link IWecomSender} 说明。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class DefaultWecomSender implements IWecomSender {

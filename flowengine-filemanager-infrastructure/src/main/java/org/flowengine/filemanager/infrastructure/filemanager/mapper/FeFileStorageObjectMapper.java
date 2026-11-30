@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Update;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileStorageObjectPO;
 
 /**
- * 20261115-chenweihua：P1-08 内容寻址存储对象 Mapper。
+ * 08 内容寻址存储对象 Mapper。
  * 引用计数增减用原子 SQL，避免并发 read-modify-write 覆盖。
  */
 @Mapper

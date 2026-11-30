@@ -1,5 +1,5 @@
 -- =============================================
--- 20261122-01 HHY 集市：应用市场表 market_app
+-- HHY 集市：应用市场表 market_app
 -- 背景：flowengine-market-api 的 /hhy/app/* 接口（MarketAppController ->
 --       MarketAppMapper -> MarketAppPO）自建仓起就没有随 Flyway 落库，
 --       库里仅有 V20260402_market_gap.sql 覆盖的 market_notice / market_category /

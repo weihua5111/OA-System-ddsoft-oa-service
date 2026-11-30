@@ -66,7 +66,7 @@ public class StudioViewSessionApplicationService {
         if (zoom == null || zoom.signum() <= 0) {
             throw new ServiceException("缩放比必须大于 0");
         }
-        // 20260930-chenweihua: 校验设计值域，避免越界值触发 DB NUMERIC 溢出（HTTP 500）或被四舍五入
+        // 校验设计值域，避免越界值触发 DB NUMERIC 溢出（HTTP 500）或被四舍五入
         if (zoom.compareTo(MIN_ZOOM) < 0 || zoom.compareTo(MAX_ZOOM) > 0) {
             throw new ServiceException("缩放比必须在 " + MIN_ZOOM + " ~ " + MAX_ZOOM + " 之间");
         }

@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 工单优先级判定规则仓储。
- * 20261007-chenweihua：领域层只认这个端口，不认 Mapper。
+ * 领域层只认这个端口，不认 Mapper。
  */
 public interface FeRsvTicketPrioRuleRepository {
 

@@ -13,7 +13,6 @@ import java.math.BigDecimal;
  * <p>发票侧视角的呈现状态（unpaid/approving/approved/paid/suspended/none），
  * 不等于付款申请状态；只有已挂账/已付款的发票才具备付款计划。id 一律字符串雪花。</p>
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 字符串数组 JSON 文本读写工具（契约 00 卷：JSON 一律 text 列）。
- * 20261116-chenweihua：03 卷授权 regions/lines、门店 lines 均为字符串数组 JSON。
+ * 03 卷授权 regions/lines、门店 lines 均为字符串数组 JSON。
  * 解析失败按空数组兜底并留 warn（与 02 卷明细 JSON 同口径）；序列化经 Jackson 3 ObjectMapper。
  */
 @Slf4j

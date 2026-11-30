@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 考核评分（契约 AssessRow）。total 与 rank 是<b>读时现算</b>：
  * total = eff*0.6 + qual*0.4，rank 按 total 倒序。leaderScore 可空。
  */

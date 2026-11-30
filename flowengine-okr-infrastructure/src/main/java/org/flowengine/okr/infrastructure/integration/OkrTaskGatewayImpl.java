@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 /**
  * 任务域网关实现（跨域唯一通道）。
  *
- * <p>20261010-chenweihua：只有本类（以及同包的 CollabTaskPO / CollabTaskReadMapper）允许触碰
+ * <p>：只有本类（以及同包的 CollabTaskPO / CollabTaskReadMapper）允许触碰
  * 任务域的表 collab_task。OKR 的领域层与 REST 层看到的只有 {@link OkrTaskGateway} 接口。
  *
  * <p><b>为什么不用任务域的 Service/Mapper</b>：任务域已有 3 套并行实现（collab_task 表 +
@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 public class OkrTaskGatewayImpl implements OkrTaskGateway {
 
     /**
-     * 任务状态码。20261010-chenweihua：与任务域 OaTaskStatus 对齐取值，
+     * 任务状态码。：与任务域 OaTaskStatus 对齐取值，
      * 但<b>刻意不 import 那个类</b>——import 会让 okr-infrastructure 编译期依赖
      * oaproject-infrastructure，任务域调包名时 OKR 跟着编译不过。
      * 这里只锁定「取值」这一最稳定的契约（9 个整数，一年也不会变）。
@@ -83,7 +83,7 @@ public class OkrTaskGatewayImpl implements OkrTaskGateway {
         if (CollectionUtils.isEmpty(cmds)) {
             return Map.of();
         }
-        // 20261010-chenweihua：方案 §5.5 一键拆解。任务编号/初始状态/租户由任务域补齐，
+        // 方案 §5.5 一键拆解。任务编号/初始状态/租户由任务域补齐，
         // OKR 侧只填能确定的业务字段。失败即整体失败（调用方在事务内），不做部分成功——
         // 部分成功会让「一键拆解」产生半截数据，用户无从修复。
         Map<Integer, Long> result = new HashMap<>(cmds.size());
@@ -113,7 +113,7 @@ public class OkrTaskGatewayImpl implements OkrTaskGateway {
 
     @Override
     public int unlink(Long keyResultId, Long taskId) {
-        // 20261010-chenweihua：解绑只删关联行（fe_okr_task_link），不碰任务本身。
+        // 解绑只删关联行（fe_okr_task_link），不碰任务本身。
         // 「解绑」不是「删任务」——任务归任务域所有，OKR 无权删除。
         // 关联行的删除由 FeOkrTaskLinkRepository 负责，本网关在此仅作为语义占位返回 0，
         // 实际解绑逻辑在 TaskLinkApplicationService 中调用仓储完成。
@@ -124,7 +124,7 @@ public class OkrTaskGatewayImpl implements OkrTaskGateway {
     /**
      * PO → 只读投影。
      *
-     * <p>20261010-chenweihua：三个派生字段（statusLabel/finished/overdue）在此一次性算好，
+     * <p>：三个派生字段（statusLabel/finished/overdue）在此一次性算好，
      * 保证 OKR 侧所有页面看到的口径一致。
      */
     private OkrTaskBriefDTO toBrief(CollabTaskPO po, LocalDateTime now) {
@@ -138,7 +138,7 @@ public class OkrTaskGatewayImpl implements OkrTaskGateway {
         dto.setProgress(po.getProgress());
         dto.setOwnerId(po.getOwnerId());
         dto.setDueDate(po.getDueDate());
-        // 20261110-chenweihua：计划树要任务的排期区间。plan_end 缺位时回落 due_date，
+        // 计划树要任务的排期区间。plan_end 缺位时回落 due_date，
         // 是因为任务域允许只填截止日不填排期，此时截止日就是它能给出的最晚日期。
         dto.setStartDate(po.getPlanStart());
         dto.setEndDate(po.getPlanEnd() != null ? po.getPlanEnd() : po.getDueDate());
@@ -169,7 +169,7 @@ public class OkrTaskGatewayImpl implements OkrTaskGateway {
 
     /**
      * 是否已完成。
-     * 20261010-chenweihua：只有 6（已完成）算达成。取消(8)/结束(9) 是「终结但未达成」，
+     * 只有 6（已完成）算达成。取消(8)/结束(9) 是「终结但未达成」，
      * 若也算完成，被取消的任务会让 KR 看起来有进展，直接污染考核口径。
      */
     private boolean isFinished(Integer status) {
@@ -178,7 +178,7 @@ public class OkrTaskGatewayImpl implements OkrTaskGateway {
 
     /**
      * 是否逾期。
-     * 20261010-chenweihua：已终结（完成/取消/结束）的任务不再计逾期——
+     * 已终结（完成/取消/结束）的任务不再计逾期——
      * 取消的任务还天天报「逾期」是噪音。未终结时，当前时间晚于截止日即逾期。
      */
     private boolean isOverdue(CollabTaskPO po, LocalDateTime now) {

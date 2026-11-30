@@ -10,8 +10,6 @@ import java.util.List;
  * 封装 fe_wf_more_form 表的读写操作，应用层通过此接口访问关联表单元数据，不直接依赖 Mapper/PO。
  * 删除可见性（{@code del_flag = 0 OR del_flag IS NULL}）由 infrastructure 侧 Mapper 决定。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface MoreFormRepository {
 

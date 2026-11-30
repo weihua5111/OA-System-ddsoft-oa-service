@@ -9,7 +9,6 @@ import lombok.AllArgsConstructor;
 /**
  * OSS翻译实现
  *
- * @author 陈伟华
  */
 @AllArgsConstructor
 @TranslationType(type = TransConstant.OSS_ID_TO_URL)

@@ -20,9 +20,8 @@ import java.util.Map;
  * 字典数据公共查询控制器
  * 路径：/admin/dict/data/type/
  * 承载 business-setting.vue 的 getSubclassListValue（表单分类/栏目分类等下拉数据）
- * 20261002-补齐：原 404 接口，复用 SysDictMapper.selectDictDataByType 真实查库
+ * 原 404 接口，复用 SysDictMapper.selectDictDataByType 真实查库
  *
- * @author ChenWeihua
  */
 @Slf4j
 @RestController("feDictDataPublicController")

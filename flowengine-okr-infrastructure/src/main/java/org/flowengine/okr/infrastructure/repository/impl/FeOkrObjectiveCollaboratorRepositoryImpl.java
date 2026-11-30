@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 20261107-chenweihua
  * 目标协作人仓储实现。
  *
  * <p>写入采用「全量覆盖」：先按目标软删全部旧关联，再批量插入去重后的新名单。

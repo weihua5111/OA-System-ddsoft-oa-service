@@ -137,7 +137,7 @@ public class CommunityCaffeineConfig {
     /**
      * 问答详情 L1 缓存
      * <p>
-     * 20261019-安全整改（@Bean 跨类撞名）：原名 {@code questionDetailCache} 与
+     * 跨类撞名）：原名 {@code questionDetailCache} 与
      * {@code flowengine-market-api} 的 {@code MarketCaffeineConfig#questionDetailCache}
      * 完全同名，而 application.yml 开了 {@code allow-bean-definition-overriding: true}，
      * 两份定义会被静默覆盖、谁生效取决于 classpath 扫描顺序（不稳定）。

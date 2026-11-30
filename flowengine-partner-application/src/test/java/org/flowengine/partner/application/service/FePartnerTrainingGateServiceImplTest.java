@@ -38,12 +38,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 培训闸门与指标应用服务契约口径测试（契约 05 卷 §5.5 闸门后端判定，真源 demo/training.ts gateRows/trainingMetrics）。
- * 20261116-chenweihua：钉住每证一行 12 字段、必修有效结业计数、金牌/合规门禁逐字文案、合规适用 certified+、
+ * 钉住每证一行 12 字段、必修有效结业计数、金牌/合规门禁逐字文案、合规适用 certified+、
  * 临期证书 ≤60 天、伙伴名回退 id；指标计划完成率/考试通过率/首考通过率四位与空样本 null、金牌达标数、合规风险数。
  * 一次性批量加载（selectAlive/selectByIds）避免 N+1。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @Tag("dev")
 @Tag("local")

@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 面试记录接口（B3 招聘绩效培训域资源 interview）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
+ * 映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
  * 读 hr:rec:view / 写 hr:rec:edit（interview.vue 页面级 REC_VIEW 守卫+写入口 REC_EDIT）。
  * 通用 PUT 承载状态机（排期编辑/评价登记 scheduled→done/终面裁决 done→passed/failed，服务层状态门）。
  * 出参实体透传（scores JsonBlock 桥接实体已标注；契约无 createBy/createTime，Minor-4 不涉及本资源）。

@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderEvaluationPO;
 
 /**
- * 评标记录 Mapper（06 卷）。20261117-chenweihua：纯 CRUD，零 XML、零裸 SQL。
+ * 评标记录 Mapper（06 卷）。：纯 CRUD，零 XML、零裸 SQL。
  */
 @Mapper
 public interface FeTenderEvaluationMapper extends BaseMapper<FeTenderEvaluationPO> {

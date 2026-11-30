@@ -5,8 +5,6 @@ import java.util.Set;
 /**
  * 菜单领域服务接口
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 public interface ISysMenuDomainService {
 

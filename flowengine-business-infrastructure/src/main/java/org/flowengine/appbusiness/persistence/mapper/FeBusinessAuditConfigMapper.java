@@ -10,8 +10,6 @@ import org.flowengine.business.domain.po.FeBusinessAuditConfigPO;
 /**
  * 业务审核配置Mapper接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface FeBusinessAuditConfigMapper extends BaseMapper<FeBusinessAuditConfigPO> {

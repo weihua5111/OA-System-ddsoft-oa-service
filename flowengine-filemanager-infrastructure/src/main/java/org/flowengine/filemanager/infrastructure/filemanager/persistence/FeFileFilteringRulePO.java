@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260603-陈伟华-文件过滤规则 PO
+ * 文件过滤规则 PO
  */
 @Data
 @TableName("fe_file_filtering_rule")

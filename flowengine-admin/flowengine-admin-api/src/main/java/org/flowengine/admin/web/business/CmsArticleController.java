@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
  * CMS 文章控制器（ArticleSelector 选择来源）
  * 路径：/system/cms/article
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

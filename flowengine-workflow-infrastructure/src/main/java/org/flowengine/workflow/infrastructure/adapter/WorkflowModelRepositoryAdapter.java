@@ -119,7 +119,7 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
     /**
      * 原子抢号插入新部署版本行，返回新行主键；冲突未写行返回 null。
      *
-     * <p>20261103-chenweihua-bug-fix：主键必须从 po 读回，不能用 Mapper 的返回值。
+     * <p>：主键必须从 po 读回，不能用 Mapper 的返回值。
      * 原实现直接 return {@code workflowModelMapper.insertNewVersionIfAbsent(po)}，
      * 而 Mapper 声明的是 "INSERT ... DO NOTHING RETURNING id" 返回 Long ——
      * MyBatis 对 @Insert 只返回 JDBC update count，带 RETURNING 的语句在 PgJDBC 下

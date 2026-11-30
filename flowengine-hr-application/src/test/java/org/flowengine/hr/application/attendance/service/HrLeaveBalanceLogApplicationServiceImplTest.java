@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B1-T6 Nit-B 承接——账本流水 create 金额门单测。
+ * T6 Nit-B 承接——账本流水 create 金额门单测。
  * 钉住：先 setScale(2,HALF_UP) 再判正——0.001 亚分位入参舍入后为 0.00 必须拒绝
  * （旧序先判正后舍入会以 0.00 落库破坏「amount 恒正」不变量，本用例区分新旧序）；
  * 正常金额两位小数落库；kind 白名单；只 append 不动余额（裁决红线：通用 CRUD 无副作用）。

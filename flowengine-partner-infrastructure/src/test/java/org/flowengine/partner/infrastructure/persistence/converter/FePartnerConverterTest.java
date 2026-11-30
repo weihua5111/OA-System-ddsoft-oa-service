@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261115-chenweihua：FePartnerConverter 字段完整性与日期口径测试。
+ * FePartnerConverter 字段完整性与日期口径测试。
  *
  * <p>手写逐字段映射最典型的两类缺陷（与 okr 的 OkrConverterFieldCompletenessTest 同口径）：
  * <ol>

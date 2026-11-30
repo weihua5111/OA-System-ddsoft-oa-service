@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  * 通过 {@link WorkflowRelatedDataMapper} 操作 fe_workflow_related_data 表，只做 PO 与领域模型逐字段互转，
  * SQL 过滤条件一字不加不减（del_flag 可见性等全部留在 Mapper）。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

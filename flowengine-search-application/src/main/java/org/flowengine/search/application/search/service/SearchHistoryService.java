@@ -18,7 +18,6 @@ import java.util.concurrent.CompletableFuture;
 /**
  * 搜索历史服务 - 高性能异步写入
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

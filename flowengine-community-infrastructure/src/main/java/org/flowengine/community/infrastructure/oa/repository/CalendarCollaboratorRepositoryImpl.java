@@ -17,10 +17,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 20261107-chenweihua-日程协同人仓储实现
+ * 日程协同人仓储实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Repository
 @RequiredArgsConstructor

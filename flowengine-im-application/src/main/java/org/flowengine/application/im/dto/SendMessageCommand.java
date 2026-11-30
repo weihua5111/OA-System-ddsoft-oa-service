@@ -29,9 +29,9 @@ public record SendMessageCommand(
     String extendData,
     /** 语音/视频时长（秒）；持久化到 ext_data.duration */
     Integer duration,
-    /** 20261106-chenweihua：被@的用户 ID 列表；仅群聊生效（私聊忽略，对端必然收到） */
+    /** 被@的用户 ID 列表；仅群聊生效（私聊忽略，对端必然收到） */
     java.util.List<String> atUserIds,
-    /** 20261106-chenweihua：是否@所有人；仅群主或管理员可用 */
+    /** 是否@所有人；仅群主或管理员可用 */
     Boolean atAll
 ) {
 

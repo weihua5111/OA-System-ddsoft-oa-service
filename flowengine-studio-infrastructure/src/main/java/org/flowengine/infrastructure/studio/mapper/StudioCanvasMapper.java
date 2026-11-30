@@ -7,7 +7,6 @@ import org.flowengine.studio.domain.model.entity.StudioCanvas;
 /**
  * Studio 画布 Mapper
  *
- * @author chenweihua
  */
 @Mapper
 public interface StudioCanvasMapper extends BaseMapper<StudioCanvas> {

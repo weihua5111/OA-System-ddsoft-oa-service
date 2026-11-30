@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 记分卡流转留痕（契约 05 卷附录 A.100.10 ScorecardLog，performance.ts ScorecardLog）。
- * 20261116-chenweihua：落 fe_partner_scorecard.logs text JSON 数组的元素形状；
+ * 落 fe_partner_scorecard.logs text JSON 数组的元素形状；
  * stage 取 scoring / review / publish，at 为 yyyy-MM-dd。
  */
 @Data

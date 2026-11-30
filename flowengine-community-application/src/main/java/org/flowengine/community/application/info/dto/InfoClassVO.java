@@ -7,8 +7,6 @@ import lombok.Setter;
 /**
  * 信息分类 VO
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

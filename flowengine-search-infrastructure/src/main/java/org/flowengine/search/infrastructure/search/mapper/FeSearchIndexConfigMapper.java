@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 搜索索引配置Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface FeSearchIndexConfigMapper extends BaseMapper<FeSearchIndexConfigPO> {

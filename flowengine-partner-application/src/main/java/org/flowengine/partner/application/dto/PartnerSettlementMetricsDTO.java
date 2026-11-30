@@ -14,7 +14,6 @@ import java.math.BigDecimal;
  * <p>差异率 = 差异待处理发票数 ÷ 发票总数；对账及时率 = 开票后 5 天内完成处理的发票数
  * ÷ 已完成对账（matched/posted/paid）的发票数；本期口径为自然月。比率 0–1 保留 4 位、金额万元 2 位。</p>
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

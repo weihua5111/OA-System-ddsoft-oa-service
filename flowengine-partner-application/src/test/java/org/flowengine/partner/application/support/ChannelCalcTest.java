@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261116-chenweihua：渠道门店/报单纯计算测试（真源 demo/channel.ts）。
+ * 渠道门店/报单纯计算测试（真源 demo/channel.ts）。
  * 钉住 checkSellout 仅「门店不存在」早退、其余逐条累积、qty/amount null 跳过判定、
  * coverageOf 比率 scale4 HALF_UP、expandedCoveredSkus=min(target,covered+4)、
  * coveragePercent HALF_UP 取整。

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 薪资沿革接口（B0 核心域资源 salaryHistory，hr_salary_history 只增不改不删）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
+ * 映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读 hr:payroll:salary:view（薪资敏感专用码，B2 登记菜单）；无写端点
  * （只增由调薪生效服务内部写入，B0-T6；刻意不暴露 POST/PUT/DELETE）。
  * list 直接返回 TableDataInfo（顶层 rows）；显式 bean 名。

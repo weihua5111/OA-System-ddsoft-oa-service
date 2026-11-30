@@ -82,7 +82,7 @@ public class CommentService {
      */
     @Transactional(rollbackFor = Exception.class)
     public CommentVO addCommentFromVO(CommentVO vo) {
-        // 20261017-R2B(R2-046)：登录名取登录态，作为后续归属校验依据，不采信前端
+        // 登录名取登录态，作为后续归属校验依据，不采信前端
         String loginName = currentLoginName();
         WorkflowComment comment = WorkflowComment.builder()
                 .instId(vo.getInstId())
@@ -123,7 +123,7 @@ public class CommentService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteComment(String commentId) {
         log.info("删除评论: commentId={}", commentId);
-        // 20261017-R2B(R2-046)：仅作者本人或管理员可删除，防遍历 commentId 删除他人评论
+        // 仅作者本人或管理员可删除，防遍历 commentId 删除他人评论
         WorkflowComment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new WorkflowBusinessException("评论不存在: " + commentId));
         assertCommentOwner(comment);
@@ -138,7 +138,7 @@ public class CommentService {
         log.info("更新评论: commentId={}, content={}", commentId, content);
         WorkflowComment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new WorkflowBusinessException("评论不存在: " + commentId));
-        // 20261017-R2B(R2-046)：仅作者本人或管理员可更新，防篡改他人评论
+        // 仅作者本人或管理员可更新，防篡改他人评论
         assertCommentOwner(comment);
         comment.setContent(content);
         WorkflowComment updated = commentRepository.save(comment);
@@ -158,7 +158,7 @@ public class CommentService {
     }
 
     /**
-     * 20261017-R2B(R2-046)：评论归属校验——作者本人（登录名/用户名匹配）或管理员放行。
+     * 046)：评论归属校验——作者本人（登录名/用户名匹配）或管理员放行。
      */
     private void assertCommentOwner(WorkflowComment comment) {
         if (SecurityUtils.isAdmin()) {

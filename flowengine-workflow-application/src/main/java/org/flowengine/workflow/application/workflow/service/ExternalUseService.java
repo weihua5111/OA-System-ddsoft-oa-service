@@ -40,14 +40,14 @@ public class ExternalUseService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ExternalUseService.class);
 
     /**
-     * 20261102-新增：fe_wf_model.id 的形态判据（1~19 位纯数字）。
+     * fe_wf_model.id 的形态判据（1~19 位纯数字）。
      * 匿名入参既可能是 Flowable 定义 id（含冒号），也可能是模型主键，靠这个区分走哪条解析分支。
      */
     private static final java.util.regex.Pattern MODEL_ID_PATTERN =
             java.util.regex.Pattern.compile("\\d{1,19}");
 
     /**
-     * 20261102-新增：老数据里 proc_info.modelid 的哨兵值。
+     * 老数据里 proc_info.modelid 的哨兵值。
      * 历史发布实现没有回填真实模型主键，统一写成 '-1'，导致按 modelid 查模型永远落空。
      */
     private static final String LEGACY_MODEL_ID = "-1";
@@ -59,13 +59,13 @@ public class ExternalUseService {
     private final InstInfoMapper instInfoMapper;
     private final FlowableEngineService flowableEngineService;
     private final StepSignUserMapper stepSignUserMapper;
-    // 20260717-新增：复用统一的"启动步骤初始化"逻辑，避免与 ProcessInstanceApplicationService.start 双轨实现
+    // 复用统一的"启动步骤初始化"逻辑，避免与 ProcessInstanceApplicationService.start 双轨实现
     private final WorkflowStartStepApplicationService workflowStartStepApplicationService;
-    // 20260724-新增：L3 副作用（通知 / 抄送 / WebSocket 推送）异步化 —— 外部启动成功后发事件
+    // L3 副作用（通知 / 抄送 / WebSocket 推送）异步化 —— 外部启动成功后发事件
     private final ApplicationEventPublisher applicationEventPublisher;
-    /** 20261121-chenweihua：工作名称表达式运行时求值（与内部发起链同口径） */
+    /** 工作名称表达式运行时求值（与内部发起链同口径） */
     private final WorkNameEvaluationService workNameEvaluationService;
-    /** 20261121-chenweihua：流水号统一走编号配置生成（与内部发起链同口径） */
+    /** 流水号统一走编号配置生成（与内部发起链同口径） */
     private final SerialNumberApplicationService serialNumberApplicationService;
 
     public Map<String, Object> generateExternalLink(String procId, String loginName) {
@@ -108,7 +108,7 @@ public class ExternalUseService {
     public Map<String, Object> startProcess(ExternalStartDTO dto) {
         log.info("外部系统启动流程: procId={}, loginName={}", dto.getProcId(), dto.getLoginName());
 
-        // 1. 验证外部鉴权（20261017-R2B R2-040/R2-041：apiKey 由可选改为必填，无有效 apiKey 拒绝，堵住可绕过入口）
+        // 1. 验证外部鉴权（ R2-040/R2-041：apiKey 由可选改为必填，无有效 apiKey 拒绝，堵住可绕过入口）
         if (dto.getApiKey() == null || dto.getApiKey().isBlank()) {
             throw new WorkflowBusinessException("APIKey不能为空");
         }
@@ -132,7 +132,7 @@ public class ExternalUseService {
     }
 
     /**
-     * 20261102-新增：外部匿名发起流程 —— 流程定义勾了「外部使用」后，
+     * 外部匿名发起流程 —— 流程定义勾了「外部使用」后，
      * 列表上展示的那条新建流程 URL 免登录就能提交本流程。
      *
      * 与 {@link #startProcess}（apiKey 对接通道）的三点差异就是这个接口的安全边界，改动时务必保持：
@@ -228,21 +228,21 @@ public class ExternalUseService {
         instInfo.setStatus(1); // 申请中
         instInfo.setBusinessKey(dto.getBusinessKey());
         instInfo.setBusinessType(dto.getBusinessType());
-        // 20260801-修复：fe_wf_inst_info.num 是 NOT NULL，必须赋值
+        // fe_wf_inst_info.num 是 NOT NULL，必须赋值
         instInfo.setNum("NUM" + System.currentTimeMillis());
-        // 20261121-chenweihua：流水号统一走编号配置生成（键=模型主键，与内部发起路径一致）；
+        // 流水号统一走编号配置生成（键=模型主键，与内部发起路径一致）；
         // 原先未设 sn 落适配器「SN」+毫秒兜底占位号
         instInfo.setSn(serialNumberApplicationService.generateSerialNumber(
                 String.valueOf(model.getId()), instInfo.getInstId()));
         instInfo.setCreateTime(LocalDateTime.now());
         instInfoMapper.insert(instInfo);
 
-        // 7. 20260717-修复：复用 WorkflowStartStepApplicationService 初始化第一个步骤的待办
+        // 7. ：复用 WorkflowStartStepApplicationService 初始化第一个步骤的待办
         //    外部发起场景（功能说明 13 行）：第一个步骤的待办人按 step_setting 配置解析，
         //    由 service 内部按 StepUserType（user/dept/role/flowStarter 等）逐一解析；
         //    若配置缺失则降级为发起人。inst_info 的 current_step_id 等字段也会被一并回填。
         //
-        // 20260724-重构：L3 副作用（通知 / 抄送 / WebSocket 推送）改为发布 InstanceStartedEvent，
+        // L3 副作用（通知 / 抄送 / WebSocket 推送）改为发布 InstanceStartedEvent，
         // 由 InstanceStartedEventListener 在 @TransactionalEventListener(AFTER_COMMIT) 阶段异步消费。
         // 关键是接收 initStartStep 的 StartStepResult，从中拿到真实的待办人集合，
         // 不能再像之前那样只放 starterId（外部发起场景会有多个待办人）。
@@ -257,7 +257,7 @@ public class ExternalUseService {
                         .startMode(StartMode.EXTERNAL_START)
                         .triggerScene(TriggerScene.EXTERNAL_INTEGRATION)
                         .variables(variables)
-                        // 20260802-修复：把启动时的 model.id 带给 step_sign_user.model_id（字符串）
+                        // 把启动时的 model.id 带给 step_sign_user.model_id（字符串）
                         //   否则 step_sign_user.model_id 留空，下次再查 step_setting 会找不到对应版本
                         .procVersion(instInfo.getProcVersion())
                         .modelId(instInfo.getModelid() != null && !instInfo.getModelid().isBlank()
@@ -266,7 +266,7 @@ public class ExternalUseService {
                         .build();
                 WorkflowStartStepApplicationService.StartStepResult stepResult =
                         workflowStartStepApplicationService.initStartStep(stepCtx);
-                // 20261015-chenweihua（P1-09）：与手动发起保持同一口径——首个步骤初始化失败即启动失败。
+                // 与手动发起保持同一口径——首个步骤初始化失败即启动失败。
                 // 外部集成场景同样不能留下"已启动但零待办"的实例，否则对接方拿到成功响应，
                 // 业务却永远推进不下去，且只能在流程列表里看到一条能点开却无人可办的记录。
                 if (stepResult != null && stepResult.isFailed()) {
@@ -298,18 +298,18 @@ public class ExternalUseService {
             assigneeUsers.add(loginName);
         }
 
-        // 20261121-chenweihua：求值工作名称表达式（外部渠道发起人为登录名，服务内按名反查用户）
+        // 求值工作名称表达式（外部渠道发起人为登录名，服务内按名反查用户）
         workNameEvaluationService.applyOnStart(instInfo.getInstId(), loginName);
 
-        // 20260724-新增：发布 InstanceStartedEvent 触发 L3 副作用。
+        // 发布 InstanceStartedEvent 触发 L3 副作用。
         // 因为本方法本身在 @Transactional 里，publishEvent 会让监听器在事务 commit 之后异步消费。
         // 监听器找不到 active task 时（processInstance == null）会跳过通知，但事件仍然会被记录。
         try {
-            // 20260724-修复-Bug：initStartStep 内部 updateInstInfoCurrentStep 写的是数据库，
+            // initStartStep 内部 updateInstInfoCurrentStep 写的是数据库，
             // 本对象的 instInfo PO 没刷新。从数据库再读一次拿到回填后的 currentStepId/currentStepName/taskid，
             // 否则监听器收到的 firstStepName 是 null，通知标题/内容就空了。
             //
-            // 20260724-再修-Bug：InstInfoPO 字段是 stepid / currentStepId / currentStepName / taskid，
+            // InstInfoPO 字段是 stepid / currentStepId / currentStepName / taskid，
             // Lombok 生成的方法是 getStepid() / getCurrentStepId() / getCurrentStepName() / getTaskid()，
             // 之前用 getStepId() / getTaskId() 编译都过不了。
             InstInfoPO refreshed = instInfoMapper.selectByInstId(instInfo.getInstId());
@@ -347,7 +347,7 @@ public class ExternalUseService {
     }
 
     /**
-     * 20260717-清理：原 findFirstUserTaskId / findFirstUserTaskAfterStart 是 BPMN 静态扫描
+     * 原 findFirstUserTaskId / findFirstUserTaskAfterStart 是 BPMN 静态扫描
      * 实现的"找到第一个 UserTask 节点"，但准确度不如 Flowable 实际产生的 active Task。
      * 现已统一改用 {@link WorkflowStartStepApplicationService#initStartStep} + Flowable API，
      * 不再需要 BPMN 扫描逻辑，保留可能引入误判的工具方法已无价值。
@@ -369,7 +369,7 @@ public class ExternalUseService {
     }
 
     /**
-     * 20261102-新增：匿名发起页取申请步骤信息（免登录）。
+     * 匿名发起页取申请步骤信息（免登录）。
      *
      * 与 {@link #getApplyStep} 只差两点：
      *   1. 入参可以是 fe_wf_model.id —— 流程定义列表上「外部使用」生成的新建流程 URL 带的是它，
@@ -386,12 +386,12 @@ public class ExternalUseService {
     }
 
     /**
-     * 20261102-新增：把前端传的「流程标识」解析成 fe_wf_proc_info 行。
+     * 把前端传的「流程标识」解析成 fe_wf_proc_info 行。
      * proc_info.proc_id 存的是 Flowable 定义 id（key:ver:uuid），而流程定义列表行的 id 是
      * fe_wf_model.id，两者不同源；先按 proc_id 精确命中，未命中再按 modelid 取最新版本
      * （发布时 proc_info.modelid 写的是 model.id 字符串，见 FlowModelApplicationService）。
      *
-     * 第三级兜底（20261102-修）：老数据的 proc_info.modelid 是哨兵 '-1'，前两级都命中不了，
+     * 第三级兜底（：老数据的 proc_info.modelid 是哨兵 '-1'，前两级都命中不了，
      * 而列表勾选「外部使用」后生成的 URL 带的正是 fe_wf_model.id —— 不补这一级，
      * 匿名发起在真实数据上恒返回「流程不存在」。补法是走两者唯一的公共列：
      * proc_info.key = fe_wf_model.model_key（发布链路即按此对齐）。
@@ -428,7 +428,7 @@ public class ExternalUseService {
     }
 
     /**
-     * 20261102-新增：modelid 为空的归一化。
+     * modelid 为空的归一化。
      * 只在解析路径把哨兵 '-1' / 空值换成真实模型主键，让后续的模型读取与
      * external_use 校验都能落到确定的一行上；已是正常值（主键数字串或 model_key）时原样返回，
      * 不影响调用方传 proc_id 的既有行为。查不到任何模型行就直接拒绝，不放行。
@@ -446,7 +446,7 @@ public class ExternalUseService {
     }
 
     /**
-     * 20261102-新增：把匿名入参里的「模型主键形态」转成 Long，不是该形态就返回 null。
+     * 把匿名入参里的「模型主键形态」转成 Long，不是该形态就返回 null。
      * 判据是 1~19 位纯数字（Flowable 定义 id 一定含冒号，不会误判）；
      * 19 位并不保证小于 Long.MAX_VALUE，所以 parseLong 仍要兜住——
      * 免登录接口上溢出的脏参数应当按「查不到的流程」拒绝，而不是抛成 500。
@@ -464,7 +464,7 @@ public class ExternalUseService {
     }
 
     /**
-     * 20261102-新增：外部使用开关校验（免登录接口的唯一准入条件）。
+     * 外部使用开关校验（免登录接口的唯一准入条件）。
      * 读的是该流程定义对应模型行的 fe_wf_model.external_use，非 1（含 NULL）一律拒绝；
      * 查询异常/模型行缺失同样按「未开启」处理，宁可拒绝不可放行。
      */
@@ -478,7 +478,7 @@ public class ExternalUseService {
     }
 
     /**
-     * 20261102-新增：匿名提交的文本收敛 —— trim 后为空返回 null，超长截断到 maxLen。
+     * 匿名提交的文本收敛 —— trim 后为空返回 null，超长截断到 maxLen。
      */
     private String clipText(String value, int maxLen) {
         if (value == null) {
@@ -610,7 +610,7 @@ public class ExternalUseService {
         log.info("外部提交表单: procId={}, loginName={}, businessKey={}",
                 dto.getProcId(), dto.getLoginName(), dto.getBusinessKey());
 
-        // 1. 验证外部鉴权（20261017-R2B R2-040：apiKey 由可选改为必填，无有效 apiKey 拒绝，堵住可绕过入口）
+        // 1. 验证外部鉴权（ R2-040：apiKey 由可选改为必填，无有效 apiKey 拒绝，堵住可绕过入口）
         if (dto.getApiKey() == null || dto.getApiKey().isBlank()) {
             throw new WorkflowBusinessException("APIKey不能为空");
         }

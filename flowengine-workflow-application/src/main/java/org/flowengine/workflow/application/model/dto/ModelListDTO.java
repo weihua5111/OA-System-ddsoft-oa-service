@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 模型列表DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "模型列表")

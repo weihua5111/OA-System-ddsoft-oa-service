@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门禁 / 道口核验记录。
- * 20261007-chenweihua：P5，对应功能方案 §8.2.35 与表 fe_rsv_access_log。
+ * P5，对应功能方案 §8.2.35 与表 fe_rsv_access_log。
  *
  * <p>放行与拒绝<b>全量留痕</b>：拒绝记录是风控（重复扫码、黑名单、串门禁）与
  * 「紧急疏散导出在场清单」的数据基础，只记放行等于丢掉一半证据链。

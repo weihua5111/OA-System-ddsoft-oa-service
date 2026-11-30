@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 敏感变更状态（契约 01 卷 §1.5 sensitive_change_status）。
- * 20261116-chenweihua：v1.1 修正 —— 以前端 SensitiveChangeStatus 五值为准，
+ * v1.1 修正 —— 以前端 SensitiveChangeStatus 五值为准，
  * cooling=冷静期、effective=已生效；approved 为保留值（现行演示流从 pending 直达 cooling），
  * 后端不得另立同义值。label 逐字取 demo governance.ts sensitiveStatusLabel。
  */

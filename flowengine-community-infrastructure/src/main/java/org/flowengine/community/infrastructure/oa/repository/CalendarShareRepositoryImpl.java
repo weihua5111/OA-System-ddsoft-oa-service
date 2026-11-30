@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
 /**
  * 日历分享仓储实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Repository
 @RequiredArgsConstructor

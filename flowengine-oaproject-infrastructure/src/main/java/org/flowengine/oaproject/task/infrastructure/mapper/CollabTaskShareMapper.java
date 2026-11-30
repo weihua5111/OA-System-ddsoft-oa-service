@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskSharePO;
 /**
  * 分享链接 Mapper（B-P3-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskShareMapper extends BaseMapper<CollabTaskSharePO> {

@@ -1,4 +1,4 @@
--- 20261115-chenweihua：考试管理系统建表（决策 E1 后端落地，契约见 oa-web/docs/20261115-考试管理系统-后端契约文档-P0.md）。
+-- 考试管理系统建表（决策 E1 后端落地，契约见 oa-web/docs/。
 -- 设计：每张表 = 可查询标量列（建索引）+ data text 存完整 DTO JSON（整块读写，免 jsonb TypeHandler，与 avue_config.option_json 同范式）。
 -- 逻辑删除 del_flag 显式处理（不用 @TableLogic）；乐观锁 version 显式 WHERE（不用 @Version）；不加外键。
 -- 幂等：CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS。

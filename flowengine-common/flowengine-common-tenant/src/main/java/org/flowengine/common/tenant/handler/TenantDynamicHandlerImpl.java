@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
  * 作为 Spring Bean 注册，供 satoken 模块的 UserActionListener 通过接口查找使用，
  * 避免 satoken 直接依赖 tenant 模块导致的循环依赖。
  *
- * @author 陈伟华
  */
 @Component
 public class TenantDynamicHandlerImpl implements TenantDynamicHandler {

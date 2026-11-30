@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 终端报单状态（契约 03 卷 §3.6 partner_sellout_status，真源 demo/channel.ts SelloutStatus）。
- * 20261116-chenweihua：selloutOrder.status 取值收敛到此枚举；
+ * selloutOrder.status 取值收敛到此枚举；
  * 状态机 pending→shipped→received→returned，动作守卫只认前序态。
  */
 @Getter

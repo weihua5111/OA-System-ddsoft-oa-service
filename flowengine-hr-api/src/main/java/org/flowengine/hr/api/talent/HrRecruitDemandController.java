@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 招聘需求接口（B3 招聘绩效培训域资源 recruitDemand）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
+ * 映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
  * 读 hr:rec:view / 写 hr:rec:edit（demand.vue 页面级 REC_VIEW 守卫+写入口 REC_EDIT）。
  * 送审/审批动作（hr:rec:approve）与超编判定归 T5 专用端点，本层不建。
  * 出参 HrRecruitDemandVo：T4 Minor-4 承接，createBy/createTime 公共列显式回填（照 B2 HrPayrollRunVo）。

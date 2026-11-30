@@ -17,7 +17,7 @@ public interface StudioProjectPreferenceMapper extends BaseMapper<StudioProjectP
     /**
      * 原子保存：存在（del_flag='0'）则覆盖 value，否则新增。
      * <p>
-     * 20260930-chenweihua：用 PostgreSQL ON CONFLICT 替代「先查后写」，
+     * 用 PostgreSQL ON CONFLICT 替代「先查后写」，
      * 消除并发双写导致的唯一索引冲突，且写路径由 2 次往返降为 1 次。
      * 逻辑删除行（del_flag='1'）不参与部分唯一索引，冲突不命中时照常插新行。
      */

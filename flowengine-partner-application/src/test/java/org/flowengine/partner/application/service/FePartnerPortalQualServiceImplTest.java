@@ -34,11 +34,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 门户资质应用服务契约口径测试（契约 05 卷 §5.6 / 附录 A.100.14，真源 demo/portal.ts）。
- * 20261116-chenweihua：钉住提交守卫序（门户准入 qualified + 校验外壳 + 同名审核中不重复）、缺省值与 trim、
+ * 钉住提交守卫序（门户准入 qualified + 校验外壳 + 同名审核中不重复）、缺省值与 trim、
  * 有效期须晚于今天、仅审核中算重复、驳回重提守卫序与校验外壳、重提清空 reviewNote、乐观锁冲突、列表身份裁剪与分页归一。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

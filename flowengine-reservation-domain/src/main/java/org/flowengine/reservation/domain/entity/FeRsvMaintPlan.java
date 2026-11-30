@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 巡检 / 预防性维护计划。
- * 20261007-chenweihua：对应 fe_rsv_maint_plan。
+ * 对应 fe_rsv_maint_plan。
  *
  * <p><b>与「坏了再修」的本质区别</b>：报修是被动响应，故障已经发生；
  * 巡检是主动安排，故障还没出现。巡检计划的核心价值是把「定期做的事」固化成配置，
@@ -37,7 +37,7 @@ public class FeRsvMaintPlan implements Serializable {
     /**
      * 计划编码，运营侧可念可抄（如 MP-2026-001），与雪花 id 互补；
      * 唯一性由 uk_rsv_maint_plan_code 部分索引兼底，未填时不过唯一性判定（NULL 不参与）。
-     * 20261007-chenweihua：P3 原始设计就有的列，当日在实体/表中缺失致关键字检索退化，今日补齐。
+     * P3 原始设计就有的列，当日在实体/表中缺失致关键字检索退化，今日补齐。
      */
     private String code;
 

@@ -29,7 +29,7 @@ import org.flowengine.crm.domain.support.CrmFlagSupport;
 /**
  * 商机应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>商机转订单走订单应用服务</b>：订单号生成、订单默认值、订单落库规则只有一份，
@@ -37,7 +37,7 @@ import org.flowengine.crm.domain.support.CrmFlagSupport;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmOpportunityApplicationService")
@@ -84,7 +84,7 @@ public class OpportunityApplicationService {
 
     /**
      * 新建商机。
-     * 20261026-chenweihua：商机编号由服务端按雪花 id 生成而不是让前端传 ——
+     * 商机编号由服务端按雪花 id 生成而不是让前端传 ——
      * 前端传的编号会被并发提交撞号，且撞号后没法判断是哪条单。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -118,7 +118,7 @@ public class OpportunityApplicationService {
         opportunity.setExpectedCloseDate(cmd.getExpectedCloseDate());
         opportunity.setActualCloseDate(cmd.getActualCloseDate());
         opportunity.setLossReason(cmd.getLossReason());
-        // 20261030-chenweihua（BP-09）：来源 / 分类 / 类型 / 最后跟进 / 下次跟进
+        // 来源 / 分类 / 类型 / 最后跟进 / 下次跟进
         opportunity.setSource(cmd.getSource());
         opportunity.setCategory(cmd.getCategory());
         opportunity.setOppType(cmd.getOppType());
@@ -136,7 +136,7 @@ public class OpportunityApplicationService {
 
     /**
      * 修改商机。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -186,7 +186,7 @@ public class OpportunityApplicationService {
         if (cmd.getLossReason() != null) {
             opportunity.setLossReason(cmd.getLossReason());
         }
-        // 20261030-chenweihua（BP-09）：来源 / 分类 / 类型 / 最后跟进 / 下次跟进
+        // 来源 / 分类 / 类型 / 最后跟进 / 下次跟进
         if (cmd.getSource() != null) {
             opportunity.setSource(cmd.getSource());
         }
@@ -223,7 +223,7 @@ public class OpportunityApplicationService {
 
     /**
      * 逻辑删除商机。
-     * 20261026-chenweihua：已转订单的商机不可删除 ——
+     * 已转订单的商机不可删除 ——
      * 订单落库后商机就是这笔营收的来源凭证，删掉商机，订单详情里的「来源商机」就成了一片空白。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -239,7 +239,7 @@ public class OpportunityApplicationService {
 
     /**
      * 转移商机。
-     * 20261026-chenweihua：转移原因落到备注里留痕。
+     * 转移原因落到备注里留痕。
      * fe_crm_opportunity 没有「转交原因」列，也没有转交流水表，
      * 直接丢掉原因就等于这次转移在事后无法追溯是谁因为什么把单子给了别人。
      *
@@ -270,7 +270,7 @@ public class OpportunityApplicationService {
 
     /**
      * 商机转订单。
-     * 20261026-chenweihua：建订单与把商机置赢单在同一个事务里 ——
+     * 建订单与把商机置赢单在同一个事务里 ——
      * 只建订单不置状态，会留下一条赢单商机没有对应订单，只建商机不建订单则反之，
      * 两边对不上时销售漏斗与订单金额都对不上账。
      *
@@ -348,7 +348,7 @@ public class OpportunityApplicationService {
 
     /**
      * jsonb 值转库里的 JSON 文本。
-     * 20261026-chenweihua：前端可能提交数组也可能提交 JSON 文本，
+     * 前端可能提交数组也可能提交 JSON 文本，
      * 这里统一成文本入库；提交不了结构化内容时直接报错，不要把半截内容静默存进去。
      */
     private String toJsonText(Object value, String defaultText) {
@@ -393,7 +393,7 @@ public class OpportunityApplicationService {
         /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
      * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
      * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
      */
@@ -416,7 +416,7 @@ public class OpportunityApplicationService {
     /**
      * 置顶 / 取消置顶（BP-14）。
      *
-     * <p>20261105-chenweihua：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
+     * <p>：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
      * 此前库里没有置顶字段，前端只能如实提示「后端未接入」——
      * 现在补上：置顶是列表位置标记，置顶的记录在列表里排最前（排序口径见迁移 V20261105_01）。
      *

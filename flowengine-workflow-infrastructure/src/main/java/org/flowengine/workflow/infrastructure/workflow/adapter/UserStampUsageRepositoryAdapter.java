@@ -19,8 +19,6 @@ import java.util.Map;
  * 查询方向 Mapper 出参本就是 {@code List<Map<String, Object>>}，原样透传，不做二次包装。
  * 本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

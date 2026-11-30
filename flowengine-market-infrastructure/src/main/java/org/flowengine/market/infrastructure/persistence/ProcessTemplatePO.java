@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 流程模板PO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("market_process_template")

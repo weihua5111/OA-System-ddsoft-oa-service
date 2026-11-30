@@ -8,8 +8,6 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 意见评分请求 DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(name = "OpinionScoreRequest", description = "意见评分请求")
 public record OpinionScoreRequest(

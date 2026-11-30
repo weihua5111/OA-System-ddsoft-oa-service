@@ -55,7 +55,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B4-T1 DashboardService 编排钉死（dashboard.vue 口径）：
+ * T1 DashboardService 编排钉死（dashboard.vue 口径）：
  * 成本卡/成本图 SALARY_VIEW 掩码（固定串与 null，量级不外泄）、deptManager 本部门子树
  * （activeCount/考勤/预警按子树归口）、预警现算+台账已处理按 id 合并（雪花 id 与
  * 确定性键不同域不命中——前端后台态同行为，见 b4-t1-report 疑虑节）。

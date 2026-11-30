@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerCommissionPO;
 
 /**
  * FePartnerCommission 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：partner/deal/amount/rate/status 同名直映（A.45，rate 0–1）。
+ * partner/deal/amount/rate/status 同名直映（A.45，rate 0–1）。
  */
 public final class FePartnerCommissionConverter {
 

@@ -6,7 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * 验证码 配置属性
  *
- * @author 陈伟华
  */
 @Data
 @ConfigurationProperties(prefix = "captcha")
@@ -15,7 +14,7 @@ public class CaptchaProperties {
     /**
      * 是否启用验证码。
      *
-     * <p>20261012-chenweihua：默认 false（本地开发免读图），并允许配置缺失时降级为关闭。
+     * <p>：默认 false（本地开发免读图），并允许配置缺失时降级为关闭。
      * 原字段为 {@code Boolean} 且无初始值，一旦 yml 漏写 {@code captcha.enable}
      * 就会是null，{@code captchaProperties.getEnable()} 在 if 判断中自动拆箱 → NPE，
      * 表现为登录接口 500 而不是「验证码关闭」，极难定位。

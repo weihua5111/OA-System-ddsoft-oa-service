@@ -36,8 +36,7 @@ import org.springframework.data.redis.core.RedisTemplate;
  *       {@code META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports} 中注册）</li>
  * </ul>
  *
- * @author ChenWeihua
- * @note 20260411-新增，遵循 DDD 依赖倒置原则，通过 AutoConfiguration 注入 Infrastructure Bean
+ * ，遵循 DDD 依赖倒置原则，通过 AutoConfiguration 注入 Infrastructure Bean
  */
 @Slf4j
 @Configuration

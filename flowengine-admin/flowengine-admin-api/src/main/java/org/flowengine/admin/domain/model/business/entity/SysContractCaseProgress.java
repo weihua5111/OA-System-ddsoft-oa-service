@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * 纠纷案件进展实体
  *
- * <p>20261106-chenweihua 纠纷处理时间轴：一案多进度，按 progress_date 正序渲染。
+ * <p> 纠纷处理时间轴：一案多进度，按 progress_date 正序渲染。
  * operator_id/operator_name 取登录态，不采信前端传值。</p>
  */
 @Data

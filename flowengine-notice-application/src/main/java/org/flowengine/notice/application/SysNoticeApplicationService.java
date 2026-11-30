@@ -27,7 +27,6 @@ import java.util.*;
  * 2. 实时推送（WebSocket 在线 / SSE 离线兜底）
  * 3. 模块管理 + 用户选项
  *
- * @author 陈伟华 Team
  */
 @Slf4j
 @Service
@@ -120,7 +119,7 @@ public class SysNoticeApplicationService {
         return noticeRepository.findUnreadCountList(userId, optionType);
     }
 
-    // 20261121-chenweihua：透传模块/功能/内容过滤与分页参数，返回 {data, totalCount}
+    // 透传模块/功能/内容过滤与分页参数，返回 {data, totalCount}
     public Map<String, Object> findPcTotalNoticeList(String userId, String optionType, String readFlag,
             String moduleCode, String functionCode, String content, Integer pageNo, Integer pageSize) {
         return noticeRepository.findPcTotalNoticeList(userId, optionType, readFlag,
@@ -206,7 +205,7 @@ public class SysNoticeApplicationService {
         // 使用事务同步回调确保推送在持久化成功后执行
         pushNoticeToUser(n);
 
-        // 3. 20261109-chenweihua：站内信同步投一份到 IM。
+        // 3. ：站内信同步投一份到 IM。
         // 为什么放在这里而不是各业务自己调：需求是「所有通知中心的消息都要在 IM 里实时发给用户」，
         // 入口只有这一个（saveAndSendNotice），收口在这里才不会漏。
         // 是否发由接收人的 IM 开关决定（/svc/basic → 通知）。
@@ -214,7 +213,7 @@ public class SysNoticeApplicationService {
     }
 
     /**
-     * 20261109-chenweihua：只发 IM、不发站内信。
+     * 只发 IM、不发站内信。
      * <p>
      * 用于「内部消息关、IM 开」的场景：接收人关了站内信，但仍应在 IM 里收到提醒。
      */
@@ -233,7 +232,7 @@ public class SysNoticeApplicationService {
         }
     }
 
-    /** 20261109-chenweihua：把一条已落库的站内信同步投到 IM */
+    /** 把一条已落库的站内信同步投到 IM */
     private void dispatchToIm(FlowEngineSysNotice notice, Map<String, Object> msg) {
         String toUserId = notice.getToUserId();
         if (toUserId == null || toUserId.isBlank() || "null".equals(toUserId)) {
@@ -252,7 +251,7 @@ public class SysNoticeApplicationService {
         }
     }
 
-    /** 20261109-chenweihua：渠道开关；没配过该渠道时按开启处理 */
+    /** 渠道开关；没配过该渠道时按开启处理 */
     private boolean isChannelOn(String userId, String channel) {
         Boolean value = channelRepository.findChannelSwitches(userId).get(channel);
         return value == null || value;

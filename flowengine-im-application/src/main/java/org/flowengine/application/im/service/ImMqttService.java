@@ -21,7 +21,7 @@ import org.springframework.web.socket.WebSocketSession;
 import java.util.Map;
 
 /**
- * 20250515-陈伟华-MQTT 消息服务
+ * MQTT 消息服务
  * <p>
  * 功能说明：
  * 1. 发布消息到 MQTT 主题（用户/群组/广播）
@@ -45,7 +45,6 @@ import java.util.Map;
  * }
  * </pre>
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service
@@ -57,7 +56,7 @@ public class ImMqttService {
     private final ImMqttProperties mqttProperties;
     private final ObjectMapper objectMapper = new ObjectMapper();
     
-    // 20260908-新增：注入WebSocket和SSE服务用于消息转发
+    // 注入WebSocket和SSE服务用于消息转发
     private final ImWebSocketSessionRegistry wsRegistry;
     private final ImSseService sseService;
     private final ImRealtimePushService realtimePushService;

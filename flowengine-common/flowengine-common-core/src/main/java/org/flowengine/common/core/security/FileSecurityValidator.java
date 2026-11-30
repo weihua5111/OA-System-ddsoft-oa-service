@@ -16,8 +16,6 @@ import java.util.*;
  * 3. 限制上传文件大小
  * 4. 检测危险文件内容模式
  *
- * @author 陈伟华 Security Team
- * @since JDK 25
  */
 @lombok.extern.slf4j.Slf4j
 public final class FileSecurityValidator {
@@ -512,7 +510,7 @@ public final class FileSecurityValidator {
     public static final long DEFAULT_MAX_REQUEST_SIZE = 200 * 1024 * 1024;
 
     /**
-     * 20261017-chenweihua-安全加固：落在匿名可读静态目录时会直接形成存储型 XSS 的扩展名。
+     * 安全加固：落在匿名可读静态目录时会直接形成存储型 XSS 的扩展名。
      *
      * <p>{@link #isForbiddenExtension} 的黑名单只覆盖可执行/脚本类，
      * html/svg/xml 这类「能跑脚本」的不在其中。而分片上传合并、OSS 直传等
@@ -679,7 +677,7 @@ public final class FileSecurityValidator {
     }
 
     /**
-     * 20261018-chenweihua-安全整改（L-4）：统一的后缀提取，全仓只此一份。
+     * 安全整改（L-4）：统一的后缀提取，全仓只此一份。
      *
      * <p>原先 {@code FeFileManagerController} / {@code ChunkedUploadController} /
      * {@code AdminFileUploadController} 各有一份私有 {@code extractSuffix}，

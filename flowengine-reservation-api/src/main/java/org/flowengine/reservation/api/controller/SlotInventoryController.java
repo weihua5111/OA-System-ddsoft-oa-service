@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 时段库存接口（生成 / 查询）。
- * 20261007-chenweihua：路径挂 /reservation/slot/**，权限码 reservation:config:slot:*。
+ * 路径挂 /reservation/slot/**，权限码 reservation:config:slot:*。
  *
  * <p>刻意<b>不</b>暴露 reserve/release 端点：占用与释放只能由下单/取消流程通过
  * 领域端口触发。一旦开放 HTTP 入口，任何人都能绕过订单直接改库存，

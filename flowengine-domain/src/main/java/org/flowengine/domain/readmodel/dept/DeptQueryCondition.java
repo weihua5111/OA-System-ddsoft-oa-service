@@ -7,8 +7,6 @@ import java.util.List;
 /**
  * 部门查询条件
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Data
 public class DeptQueryCondition {

@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  * 表单字段属性链接仓储适配器实现（DDD Infrastructure 层）
  * 通过 FormFieldAttriLinkMapper 操作 fe_wf_form_field_link 表。
  * <p>
- * 20261013-A0-2 架构整改：application 层不再穿透 Mapper/PO。
+ * 2 架构整改：application 层不再穿透 Mapper/PO。
  * <p>
  * <b>薄委托</b>：本类只做 PO ↔ 领域模型互转，SQL 过滤条件一字不加不减——
  * {@code AND del_flag = 0} 等全部留在 Mapper 里，避免同一条过滤口径出现两份实现后各自漂移。
@@ -24,8 +24,6 @@ import java.util.stream.Collectors;
  * 刻意不加 {@code @Primary}：本仓存在 CQRS 多实现并存的历史设计，端口注入靠类型消歧，
  * 不在适配器层替上游做选择。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -35,7 +33,7 @@ public class FormFieldAttriLinkRepositoryAdapter implements FormFieldAttriLinkRe
 
     @Override
     public int batchInsert(List<FormFieldAttriLink> list) {
-        // 20261013-A0-2 主键是 linkId，整批一次性交给 Mapper 生成多值 INSERT
+        // 主键是 linkId，整批一次性交给 Mapper 生成多值 INSERT
         return formFieldAttriLinkMapper.batchInsert(convertToPOList(list));
     }
 

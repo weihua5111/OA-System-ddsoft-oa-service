@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 任务日历数量DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TaskListNumDTO implements Serializable {

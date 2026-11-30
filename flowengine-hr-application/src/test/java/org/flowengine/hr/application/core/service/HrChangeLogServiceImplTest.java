@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 留痕服务端赋值单测（覆盖清单 #9 operator/IP 防伪造）。
+ * T7 留痕服务端赋值单测（覆盖清单 #9 operator/IP 防伪造）。
  * 钉住：operator=登录昵称、createBy/updateBy=登录 id 字符串、IP 服务端取（无请求上下文兜底 null）、
  * 时间服务端维护 —— Cmd 无 operator/ip/审计字段可入参；端口只增不改不删（分层杜绝改写）。
  */

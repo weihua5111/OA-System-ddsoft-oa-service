@@ -78,7 +78,7 @@ public class ProcessAuthorityController {
     @PostMapping("/save")
     @Operation(summary = "保存流程权限", description = "保存流程的权限配置(兼容前端definitionId)")
     public R<Void> saveAuthority(@RequestBody Map<String, Object> body) {
-        // 20261017-R2B(R2-039)：授权保存无已注册 edit 权限点，内联管理员守卫
+        // 授权保存无已注册 edit 权限点，内联管理员守卫
         assertAuthorityManageAdmin();
         // 兼容前端传来的 definitionId / flowId / modelId
         String flowId = stringValue(body.get("flowId"),
@@ -843,7 +843,7 @@ public class ProcessAuthorityController {
     }
 
     /**
-     * 20261017-R2B(R2-039)：流程授权保存类写操作。模块内无已注册的
+     * 039)：流程授权保存类写操作。模块内无已注册的
      * workflow:authority:edit 权限点（新增需数据库菜单配置，否则全员 403），
      * 按 fix-spec 权限点决策规则③内联管理员守卫；删除类复用已注册的 workflow:authority:remove。
      */

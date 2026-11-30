@@ -19,7 +19,6 @@ import java.util.concurrent.*;
  * - 核心线程数、最大线程数、队列容量必须合理配置
  * - 拒绝策略使用CallerRunsPolicy避免任务丢失
  *
- * @author 陈伟华
  */
 @Configuration
 public class OaProjectThreadPoolConfig {

@@ -23,9 +23,7 @@ import java.time.Duration;
  * </ul>
  * <p>
  * 配置开关：flowengine.common.ratelimit.enabled（默认true）
- * 
- * @author 陈伟华
- * @since 2026-04-03
+ *
  */
 @AutoConfiguration
 @Slf4j

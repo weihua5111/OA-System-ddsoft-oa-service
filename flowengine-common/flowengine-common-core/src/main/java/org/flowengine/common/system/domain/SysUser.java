@@ -13,7 +13,6 @@ import java.io.Serializable;
  * 用于 flowengine-app-admin 的 SysUserMapper。
  * 实际数据由 flowengine-system 提供。
  *
- * @author 陈伟华
  */
 @Data
 @TableName("sys_user")

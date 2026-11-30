@@ -41,7 +41,7 @@ import java.util.UUID;
  * 若走全局登录拦截，未登录会得到 {code:401} 外壳，前端解析不到 success 字段。
  * 登录态在本方法内手动校验，未登录绝不会签发票据，安全性不降。</p>
  *
- * <p>20261113-chenweihua（oa-web 安全审计 M1/A）：新增 exchangeTicket——
+ * <p> 安全审计 M1/A）：新增 exchangeTicket——
  * 一次性授权码交换。原前端 SSO 交接直接信任 URL 上的 ?token=（进网关日志/浏览历史，
  * 登录 CSRF/会话固定面）。现改为：SSO center 登录成功后调 createTicket 签一次性票
  * （可绑定 clientId/redirectUri），回调只带 ?ticket=，前端调 exchangeTicket 换
@@ -84,7 +84,7 @@ public class SsoTicketController {
         Map<String, Object> data = new HashMap<>();
         data.put("userId", userId);
         data.put("tenantId", LoginHelper.getTenantId());
-        // 20261113-chenweihua（审计 A）：可选绑定 clientId/redirectUri，交换时强制一致，
+        // A）：可选绑定 clientId/redirectUri，交换时强制一致，
         // 防票据被截获后在其他客户端/回调地址兑现
         if (StringUtils.isNotBlank(clientId)) {
             data.put("clientId", clientId);

@@ -10,8 +10,6 @@ import org.flowengine.community.infrastructure.community.persistence.CommunityBa
  * <p>
  * 存储信息平台的各种配置（首页栏目配置、发布栏目配置等）。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

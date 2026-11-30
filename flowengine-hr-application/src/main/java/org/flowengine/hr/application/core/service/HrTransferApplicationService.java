@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 异动单应用服务接口（资源 transfer）。
- * 20261117-chenweihua：types/before/after JSON 整块透传；生效联动（改部门/岗位/职级/薪资）属 T6。
+ * types/before/after JSON 整块透传；生效联动（改部门/岗位/职级/薪资）属 T6。
  */
 public interface HrTransferApplicationService {
 

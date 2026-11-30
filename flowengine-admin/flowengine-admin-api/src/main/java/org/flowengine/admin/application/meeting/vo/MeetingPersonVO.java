@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 会议参与人VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "会议参与人VO")

@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_sell_order 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：实体 date 映射 order_date 列。
+ * 实体 date 映射 order_date 列。
  */
 @Data
 @Accessors(chain = true)

@@ -27,7 +27,7 @@ import java.util.Objects;
 /**
  * M12 链路视图：KR → 任务 → 项目（方案 §四「本期实做，非占位」）。
  *
- * <p>20261010-chenweihua：<b>本类只读，且是整条红线上最危险的一个界面</b>。
+ * <p>：<b>本类只读，且是整条红线上最危险的一个界面</b>。
  * 危险不在代码，在读者：把三层的进度并排摆出来，人天然会去连线——
  * 「任务 100%、项目 100%，KR 怎么才 40%」→ 结论「KR 漏更新了」→ 有人去补一次打卡。
  * 于是任务进度经由人的手变成了 KR 分数，红线就是这么失守的。
@@ -59,7 +59,7 @@ public class OkrChainApplicationService {
     /**
      * 查单个 KR 的完整链路。
      *
-     * <p>20261010-chenweihua（M10 接线）：<b>本方法泄露的信息量比 KR 详情接口更大</b>——
+     * <p> 接线）：<b>本方法泄露的信息量比 KR 详情接口更大</b>——
      * 它一次性铺开目标、KR 指标值、关联任务标题、任务负责人、项目名称。
      * 因此必须在入口就挡住跨部门访问，而不是「先查出来再过滤」：
      * 一旦组装完成，任何前端逻辑都无法把已经下发的数据收回。
@@ -146,7 +146,7 @@ public class OkrChainApplicationService {
     /**
      * KR 是否可读。
      *
-     * <p>20261010-chenweihua：<b>KR 自身部门优先，为空才回退到所属目标</b>。
+     * <p>：<b>KR 自身部门优先，为空才回退到所属目标</b>。
      * 只判 KR 会让大量 dept_id 未填的历史数据被误拒；只判目标则会漏掉
      * 「KR 被单独指定到别的部门」（一个本部门目标下挂着别部门的 KR）。
      * 两种都要判，且 KR 优先——与 Krdetail 的实现保持字面一致。
@@ -180,7 +180,7 @@ public class OkrChainApplicationService {
     /**
      * 取任务层。
      *
-     * <p>20261010-chenweihua：拿的是<b>关联行</b>的 linkType/milestoneFlag 与
+     * <p>：拿的是<b>关联行</b>的 linkType/milestoneFlag 与
      * <b>网关</b>的任务实时信息，两者缺一不可——前者是 OKR 自己的数据（谁挂的、
      * 算支撑还是算里程碑），后者是任务域的真相（做完了没、逾期没）。
      * 任务已删除时经网关拿不到，直接跳过（与 TaskLinkApplicationService 同一口径）。
@@ -225,7 +225,7 @@ public class OkrChainApplicationService {
     /**
      * 取项目层。
      *
-     * <p>20261010-chenweihua：<b>项目挂在 O 上而不是 KR 上</b>（方案 §1.3：项目关系一对多、
+     * <p>：<b>项目挂在 O 上而不是 KR 上</b>（方案 §1.3：项目关系一对多、
      * 低频，故用字段；任务关系多对多、高频，故用关联表）。因此同一 O 下的所有 KR
      * 共享同一个项目。O 未挂项目、或项目已被删除，都返回 null——
      * 不编一个空壳对象，否则前端会显示一行没有名字的项目。
@@ -248,7 +248,7 @@ public class OkrChainApplicationService {
     /**
      * 链路视图（KR → 任务 → 项目）。
      *
-     * <p>20261010-chenweihua：三个字段各自独立，<b>没有任何跨层派生字段</b>。
+     * <p>：三个字段各自独立，<b>没有任何跨层派生字段</b>。
      * 这是刻意的——见类注释。使用者（含前端）必须自己意识到三层是三种不同的东西。
      */
     public record OkrChainView(KeyResultNode keyResult,
@@ -271,7 +271,7 @@ public class OkrChainApplicationService {
     /**
      * 第二层：任务（跨域只读）。
      *
-     * <p>20261010-chenweihua：{@code linkType} / {@code milestone} 来自 OKR 侧的关联行，
+     * <p>：{@code linkType} / {@code milestone} 来自 OKR 侧的关联行，
      * 其余来自任务域。两者在同一对象里但来源不同，改动时别搞混。
      */
     public record TaskNode(Long taskId, String taskNo, String title,

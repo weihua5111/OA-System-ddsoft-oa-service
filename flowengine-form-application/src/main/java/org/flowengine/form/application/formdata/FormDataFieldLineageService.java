@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 跨版本字段血缘查询（批次 B7 / F7.4）
+ * 跨版本字段血缘查询（批次 B7 / F7.4）
  *
  * <p>回答「某个字段在各版本的存在情况」，让用户理解数据来源。</p>
  *
@@ -22,7 +22,6 @@ import java.util.Map;
  * —— 前者说明"这个版本之后没人填过"，后者说明"这个版本没这个字段"。
  * 只报 exists=true 无法区分，而用户正是靠这个区分来判断数据是否可信。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service

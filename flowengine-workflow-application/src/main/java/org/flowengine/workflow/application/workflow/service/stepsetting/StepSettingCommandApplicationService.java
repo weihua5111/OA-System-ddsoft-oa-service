@@ -44,8 +44,6 @@ import java.util.regex.Pattern;
  *
  * <p>事务边界：本方法整体一个事务；任一 step 失败 → 全部回滚。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Service
@@ -55,13 +53,13 @@ public class StepSettingCommandApplicationService {
     private final StepSettingRepository stepSettingRepository;
     /** A0-2：model 查询走领域端口，application 层不再感知 infrastructure 持久化类型 */
     private final WorkflowModelRepository workflowModelRepository;
-    /** 20260805-P0-fix (#11)：独立事务读取 helper（避 REPEATABLE_READ 不可见） */
+    /**  (#11)：独立事务读取 helper（避 REPEATABLE_READ 不可见） */
     private final StepSettingTxHelper txHelper;
     /** 2026-10-05-chenweihua（审计 §9.3 C1）：读缓存，写成功后精确失效本机对应 step */
     private final StepSettingCacheService stepSettingCacheService;
 
     /**
-     * 20260806-P1-fix (#F2)：Spring 事件发布器。{@link StepSettingChangedEvent} 推送给 SSE 订阅者。
+     * fix (#F2)：Spring 事件发布器。{@link StepSettingChangedEvent} 推送给 SSE 订阅者。
      * <p>可选注入（{@code @Autowired(required=false)}）：让单元测试 / 非 Spring 环境能直接 new。
      */
     @Autowired(required = false)
@@ -96,7 +94,7 @@ public class StepSettingCommandApplicationService {
             throw WorkflowBusinessException.procVersionNotFound(parseModelId(request.getModelId()), request.getProcVersion());
         }
         // 1.5 校验 procVersion 匹配
-        // 20261105-chenweihua：编辑器切版本只改 procVersion，modelId 仍是最新版本那行的 ID，
+        // 编辑器切版本只改 procVersion，modelId 仍是最新版本那行的 ID，
         // 按 ID 查到的模型行版本必然不匹配。改按 modelKey + 请求版本定位；历史版本的模型行
         // 已被合并时，只要该版本确有步骤配置也允许编辑，仓储层会把物理归属归一到真实 model_id。
         if (request.getProcVersion() != null && !request.getProcVersion().equals(model.getProcVersion())) {
@@ -112,7 +110,7 @@ public class StepSettingCommandApplicationService {
         }
         // 2. 步骤配置独立于流程发布状态，任何版本都可编辑
         // 3. etag 校验（model 维度）
-        // 20260805-P0-fix (#7)：改为基于 step 表 maxUpdateTime 派生（model 保存时不会更新 model 行）
+        // (#7)：改为基于 step 表 maxUpdateTime 派生（model 保存时不会更新 model 行）
         String currentServerEtag = computeModelEtag(request.getModelId(), request.getProcVersion());
         if (!matchesEtag(ifMatch, currentServerEtag)) {
             log.info("[StepSetting/save] etag mismatch: client={}, server={}", ifMatch, currentServerEtag);
@@ -139,7 +137,7 @@ public class StepSettingCommandApplicationService {
 
         // 6. 事务提交后：model 维度 update_time 已变，但 model 行本身没 update（写入的是子表）。
         //    所以 latestUpdatedAt 直接用 stepSetting.maxUpdateTime。
-        // 【20260806-Bug-#2/#3 修复】：
+        // 【 修复】：
         //   - 用 maxUpdateTimeByVersion（按 procVersion 精确隔离），不要跨版本聚合
         //   - 局部变量复用，避免重复 SQL 调用（之前同一表达式在三元表达式里写了 2 次 = 2 次 SQL）
         LocalDateTime maxUt = stepSettingRepository.maxUpdateTimeByVersion(request.getModelId(), request.getProcVersion());
@@ -155,8 +153,8 @@ public class StepSettingCommandApplicationService {
         log.info("[StepSetting/save] OK: modelId={}, procVersion={}, savedCount={}, operator={}",
                 request.getModelId(), request.getProcVersion(), saved.size(), operatorId);
 
-        // 20260806-P1-fix (#F2)：保存后推送 SSE change 事件（替换前端 30s 轮询）
-        // 【20260806-Bug-#1 修复】必须在事务 AFTER_COMMIT 阶段推送，
+        // (#F2)：保存后推送 SSE change 事件（替换前端 30s 轮询）
+        // 【 修复】必须在事务 AFTER_COMMIT 阶段推送，
         // 否则回滚场景会发出"假变更"事件 → SSE 订阅者拉到旧数据。
         // 用 TransactionSynchronizationManager 注册一个回调钩子（不依赖 Spring 注解）。
         // 2026-10-05-chenweihua（审计 §9.3 C1）：缓存失效与 SSE 推送同处 AFTER_COMMIT，理由见方法注释。
@@ -166,7 +164,7 @@ public class StepSettingCommandApplicationService {
     }
 
     /**
-     * 【20260806-Bug-#1 修复】注册一个"事务提交后"钩子，用于推送 SSE change 事件 + 失效读缓存。
+     * 【 修复】注册一个"事务提交后"钩子，用于推送 SSE change 事件 + 失效读缓存。
      *
      * <p>为什么不在方法体内直接 publishEvent / evict：
      * 当前 save() 方法被 {@code @Transactional} 包裹，如果在方法体内执行，
@@ -186,7 +184,7 @@ public class StepSettingCommandApplicationService {
     private void publishChangeEventAfterCommit(String modelId, Integer procVersion, List<String> savedStepIds) {
         Runnable afterCommitAction = () -> {
             evictStepCache(modelId, procVersion, savedStepIds);
-            // 20261111-chenweihua：详情页布局配置缓存整体清空（理由见 clearLayouts 注释）
+            // 详情页布局配置缓存整体清空（理由见 clearLayouts 注释）
             stepSettingCacheService.clearLayouts();
             safePublish(modelId, procVersion);
         };
@@ -283,7 +281,7 @@ public class StepSettingCommandApplicationService {
         // 四个维度缺一不可：payloadToPo 只写 stepId，model_id / proc_version 在此补齐，
         // 漏任何一个都会让谓词匹配不到行 → 每次保存都抛 STEP_SETTING_NOT_FOUND。
         po.setModelId(request.getModelId());
-        // 【20261102-chenweihua】proc_id 恒等于 model_id，不再采信客户端传来的顶层 procId。
+        // 【 恒等于 model_id，不再采信客户端传来的顶层 procId。
         // 原写法 request.getProcId() != null ? getProcId() : getModelId() 有两个问题：
         //  1) 本表的读取路径全部按 (model_id, proc_version, step_id) 定位，mapper 里没有任何
         //     WHERE 用到 proc_id，它的语义只剩 PO 注释写的「冗余，等价于 model_id」；
@@ -294,7 +292,7 @@ public class StepSettingCommandApplicationService {
         // 存量 proc_id IS NULL / 不等的行由 db/migration/20261102_step_setting_legacy_proc_id_backfill.sql 归一。
         po.setProcId(request.getModelId());
         po.setStepId(payload.getStepId());
-        // 20260806-P1-fix (#12)：procVersion 为版本隔离权威字段。
+        // (#12)：procVersion 为版本隔离权威字段。
         // 2026-10-16 起它同时是 UPDATE 的定位谓词，必须非空 —— payloadToPo 从不设置该字段，
         // 故此处恒由请求侧填充，取值口径与 insertOne 完全一致（缺省 1）。
         Integer ver = request.getProcVersion() != null ? request.getProcVersion() : 1;
@@ -328,7 +326,7 @@ public class StepSettingCommandApplicationService {
 
     /**
      * 插入新 step。
-     * <p>20260805-P0-fix (#11)：高并发场景下，另一个事务刚提交同 (modelId, procVersion, stepId) 行时，
+     * <p> (#11)：高并发场景下，另一个事务刚提交同 (modelId, procVersion, stepId) 行时，
      * 当前事务（REPEATABLE_READ）下继续走 findOne 看不到该行 → 无法正确转 update。
      * <p>解法：把"是否已存在"判断从当前事务剥离到独立事务（{@code REQUIRES_NEW}），
      * 或者用 {@code SERIALIZABLE} 隔离 + retry。这里取 REQUIRES_NEW 方案（更轻）。
@@ -348,7 +346,7 @@ public class StepSettingCommandApplicationService {
         // proc_id := model_id，与 updateOne 同一口径（理由见该处注释），不采信客户端顶层 procId。
         po.setProcId(request.getModelId());
         Integer ver = request.getProcVersion() != null ? request.getProcVersion() : 1;
-        // 20260806-P1-fix (#12)：version 与 procVersion 同步，procVersion 为权威字段（ON CONFLICT 唯一索引用）
+        // (#12)：version 与 procVersion 同步，procVersion 为权威字段（ON CONFLICT 唯一索引用）
         po.setVersion(ver);
         po.setProcVersion(ver);
         po.setDelFlag(0);
@@ -358,7 +356,7 @@ public class StepSettingCommandApplicationService {
         if (rows == 0) {
             // 已存在 → 改走 update 分支
             log.info("[StepSetting/save] insertDraft 0 行，转 update 分支：stepId={}", payload.getStepId());
-            // 20260805-P0-fix (#11)：用独立事务查询当前最新提交（避免 REPEATABLE_READ 不可见）
+            // (#11)：用独立事务查询当前最新提交（避免 REPEATABLE_READ 不可见）
             Optional<StepSetting> existed = txHelper.findOneInNewTx(
                     request.getModelId(),
                     request.getProcVersion() != null ? request.getProcVersion() : 1,
@@ -452,7 +450,7 @@ public class StepSettingCommandApplicationService {
         po.setOpinionName(p.getOpinionName());
         po.setOpinionTip(p.getOpinionTip());
         po.setOpinionStyle(p.getOpinionStyle());
-        // 【20260806-P1-fix #15/#16/#17】3 个前端 UI 字段透传
+        // 【 #15/#16/#17】3 个前端 UI 字段透传
         po.setEvaluateName(p.getEvaluateName());
         po.setFeedbackCopywriting(p.getFeedbackCopywriting());
         po.setNoticeTime(p.getNoticeTime());
@@ -530,7 +528,7 @@ public class StepSettingCommandApplicationService {
     }
 
     /**
-     * 20261105-chenweihua：空 JSON 对象不等于"清空配置"。
+     * 空 JSON 对象不等于"清空配置"。
      *
      * <p>编辑器在 Tab 尚未加载完时会把 buttonConfigs[stepKey] 初始化成 {} 并序列化成 "{}"，
      * 而 updateById 用 COALESCE(#{po.buttonConfig}, button_config)，非空即覆盖，
@@ -549,13 +547,13 @@ public class StepSettingCommandApplicationService {
 
     /**
      * 把 model 维度 etag 派生为可对照的字符串。
-     * <p>20260805-P0-fix (#7)：原版用 {@code model.rev + model.updateTime}，但 step_setting 保存时
+     * <p> (#7)：原版用 {@code model.rev + model.updateTime}，但 step_setting 保存时
      * 不会更新 model 行 → etag 永远不变 → 乐观锁形同虚设。
      * <p>新方案：基于 step 行 MAX(update_time) + 行数 + 全部字段内容摘要派生。
      * 保证任何 step_setting 写入后 etag 必然变化。
      * <p>计算由查到的 step 行驱动：{@code ts + "-" + stepCount + "-" + sha}。
      *
-     * <p>【20261102-chenweihua】摘要段 sha 从「只覆盖 stepId 集合」改为「覆盖每行全部字段内容」：
+     * <p>【 sha 从「只覆盖 stepId 集合」改为「覆盖每行全部字段内容」：
      * <ul>
      *   <li>事实依据：原实现把排序后的 stepId 用逗号拼接后取摘要，因此同一版本内
      *       「改字段值、不改节点增删」时 sha 段完全不变 —— 本窗口实测：往 15 个列写入

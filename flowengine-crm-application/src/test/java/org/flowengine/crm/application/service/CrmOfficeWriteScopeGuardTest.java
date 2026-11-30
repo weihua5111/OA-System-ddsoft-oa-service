@@ -21,7 +21,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua（审计 C-2）：办公域三个列表已有口径，本轮补单条操作的收口。
+ * C-2）：办公域三个列表已有口径，本轮补单条操作的收口。
  *
  * <p>日程、任务、报告这三张表此前是「列表按负责人收敛，按 id 却谁都改得动」——
  * 日程里写的是会议内容与参与人，任务里挂着审批材料，报告正文是整段工作总结，

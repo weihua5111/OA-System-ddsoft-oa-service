@@ -24,8 +24,6 @@ import java.util.Map;
 
 /**
  * 流程实例步骤控制器 * 兼容前端 /process/inst/profile, /process/getInstStepDealInfo, /process/getInstStepDealResult 等接口 * 
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -40,11 +38,11 @@ public class InstStepController {
     private final WorkflowCcService workflowCcService;
     private final WorkflowUserCacheService workflowUserCacheService;
     private final org.flowengine.workflow.application.workflow.service.ProcessInstanceManagementService processInstanceManagementService;
-    /** 20261110-chenweihua：日志列表需要把 operator（用户ID）批量翻译成姓名，避免面板上只显示 "1" */
+    /** 日志列表需要把 operator（用户ID）批量翻译成姓名，避免面板上只显示 "1" */
     private final org.flowengine.workflow.application.workflow.service.TaskFrontendCompatQueryService taskFrontendCompatQueryService;
 
     // ============================================================
-    // 20260721-新增：补全前端 detail.vue / FormDetail.vue 调用的缺失接口
+    // 补全前端 detail.vue / FormDetail.vue 调用的缺失接口
     // ============================================================
 
     /**
@@ -56,7 +54,7 @@ public class InstStepController {
     @Operation(summary = "添加实例操作日志", description = "记录流程实例的操作日志")
     public R<Void> addInstOperateLog(@RequestBody OperateLogDTO dto) {
         try {
-            // 20260729-修复：前端 userId/userName 为 null 时从 SaToken 兜底，
+            // 前端 userId/userName 为 null 时从 SaToken 兜底，
             // 否则后端 operator 列会被 insertSafe 兜底成 'unknown'，日志面板显示 "unknown 提交" 不知是谁。
             String userId = dto.userId();
             String userName = dto.userName();
@@ -72,7 +70,7 @@ public class InstStepController {
             }
             log.info("[addInstOperateLog] 收到请求: instId={}, operateType={}, stepId={}, userId={}",
                     dto.instId(), dto.operateType(), dto.stepId(), userId);
-            // 20261110-chenweihua：改用带明确定义的方法。参数顺序是
+            // 改用带明确定义的方法。参数顺序是
             // (instId, stepId, taskId, action, userId, userName, content, opinion, approvalResult, ip, extraData)，
             // 与旧的 11 参重载（…, userId, action, content, …, beforeStatus, afterStatus, ipAddress）
             // 参数个数与类型完全相同，走重载会整体错位：extraData 落进 ip_address(varchar(64)) 报 value too long。
@@ -98,7 +96,7 @@ public class InstStepController {
     }
 
     /**
-     * 20260721-新增：addInstOperateLog 请求参数 DTO（与 ProcessInstanceController.OperateLogDTO 同结构）
+     * addInstOperateLog 请求参数 DTO（与 ProcessInstanceController.OperateLogDTO 同结构）
      */
     public record OperateLogDTO(
             String instId,
@@ -111,12 +109,12 @@ public class InstStepController {
             String ipAddress,
             String userId,
             String userName,
-            // 20260723-新增：操作变更详情（JSON 序列化）
+            // 操作变更详情（JSON 序列化）
             String extraData
     ) {}
 
     /**
-     * 20260729-新增：按钮点击日志 DTO（流程图/日志按钮专用）
+     * 按钮点击日志 DTO（流程图/日志按钮专用）
      */
     public record ButtonLogDTO(
             String instId,
@@ -148,7 +146,7 @@ public class InstStepController {
             }
             log.info("[logButtonClick] 收到请求: instId={}, buttonType={}, userId={}",
                     dto.instId(), dto.buttonType(), userId);
-            // 20261110-chenweihua：同 addInstOperateLog，旧 11 参重载会把参数整体错位一位，
+            // 同 addInstOperateLog，旧 11 参重载会把参数整体错位一位，
             // 这里改用语义固定的方法（action=按钮类型、operator=用户ID、operatorName=姓名）。
             processOperateLogService.addInstOperateLogWithDetail(
                     dto.instId(),
@@ -209,7 +207,6 @@ public class InstStepController {
      * 获取类型处理列表
      * 前端调用: GET /process/getInstTypeDealList?instId=...&type=0..7&stepId=...
      *
-     * 20260723-重写：
      * 1. 新增 type/stepId 入参（之前只有 instId，前端 tab 切换毫无效果）
      * 2. 返回扁平 data 数组，前端 NDataTable 直接消费（之前 res.data 是 Map 导致前端空表）
      * 3. 保留 hostList/agentList 兼容老调用方
@@ -229,7 +226,7 @@ public class InstStepController {
     }
 
     /**
-     * 20261111-chenweihua：记录当前用户第一次打开详情的时间（写入 fe_wf_step_sign_user.read_time）。
+     * 记录当前用户第一次打开详情的时间（写入 fe_wf_step_sign_user.read_time）。
      *
      * <p>前端在详情页加载完成时调一次。接口幂等：read_time 已有值不再覆盖，
      * 用户不是该步骤办理人时影响 0 行，直接返回 false，不报错。
@@ -290,7 +287,7 @@ public class InstStepController {
         List<Map<String, Object>> records = (List<Map<String, Object>>) poPage.get("data");
         Long total = (Long) poPage.get("totalCount");
 
-        // 20261110-chenweihua：operator 里存的是用户ID（导致面板显示 "1"），这里一次性批量翻译成姓名。
+        // operator 里存的是用户ID（导致面板显示 "1"），这里一次性批量翻译成姓名。
         // 用批量接口而不是逐条查询，避免一页 20 条打 20 次库。
         List<String> operatorIds = records.stream()
                 .map(row -> (String) row.get("operator"))
@@ -309,7 +306,7 @@ public class InstStepController {
     }
 
     /**
-     * 20261110-chenweihua：把 queryPage 返回的 Map 完整映射成 VO。
+     * 把 queryPage 返回的 Map 完整映射成 VO。
      * <p>此前只映射了 9 个字段，extraData / comment / approvalResult / beforeStatus / afterStatus /
      * ipAddress / userAgent 全部丢失，日志面板上的"字段变更详情"因此永远不显示；
      * 操作人也只有 ID 没有姓名。</p>
@@ -342,7 +339,7 @@ public class InstStepController {
     }
 
     private OperateLogVO convertToOperateLogVO(org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO po) {
-        // 20260728-修复：不要用 Lombok @Builder —— 当前模块运行时 OperateLogVO$OperateLogVOBuilder
+        // 不要用 Lombok @Builder —— 当前模块运行时 OperateLogVO$OperateLogVOBuilder
         // NoClassDefFoundError（编译产物缺失嵌套 Builder 类），改用 set 字段赋值（@Data 已生成 setter）。
         OperateLogVO vo = new OperateLogVO();
         vo.setId(po.getId());
@@ -351,14 +348,14 @@ public class InstStepController {
         vo.setStepInstanceId(po.getStepInstanceId());
         vo.setTaskId(po.getTaskId());
         vo.setOperator(po.getOperator());
-        // 20260729-映射：DB 表里没有 operator_name 列，但前端日志面板需要展示姓名。
+        // DB 表里没有 operator_name 列，但前端日志面板需要展示姓名。
         // 短期方案：从 extraData 解析；长期方案：关联 sys_user 表查 nick_name（需 JOIN）。
         // 这里先做"如果 userId 是数字，把 extraData 中的 userName 提取出来"的简单 fallback。
         String cachedUserName = extractUserNameFromExtraData(po.getExtraData());
         vo.setOperatorName(cachedUserName);
-        // 20260729-映射：DB 表只有 action 列没有 operate_type，operateType 实际就是 action。
+        // DB 表只有 action 列没有 operate_type，operateType 实际就是 action。
         vo.setOperateType(po.getAction());
-        // 20260731-修复：comment 为 null 时（历史数据丢失 content），用 action 兜底显示，
+        // comment 为 null 时（历史数据丢失 content），用 action 兜底显示，
         // 否则前端日志面板整片空白（"什么也没有"）。
         String resolvedContent = po.getComment();
         if (resolvedContent == null || resolvedContent.isBlank()) {
@@ -368,7 +365,7 @@ public class InstStepController {
         vo.setOperateContent(resolvedContent);
         vo.setAction(po.getAction());
         vo.setComment(po.getComment());
-        // 20260729-映射：DB 表没有 approval_result 列；用 extraData 中的 approvalResult 字段。
+        // DB 表没有 approval_result 列；用 extraData 中的 approvalResult 字段。
         vo.setApprovalResult(extractApprovalResultFromExtraData(po.getExtraData()));
         vo.setBeforeStatus(po.getBeforeStatus());
         vo.setAfterStatus(po.getAfterStatus());
@@ -380,7 +377,7 @@ public class InstStepController {
     }
 
     /**
-     * 20260729-从 extraData（JSON 字符串）提取 userName 字段。
+     *  extraData（JSON 字符串）提取 userName 字段。
      * extraData 形如 {"userName":"xxx","userId":"xxx",...}
      */
     private static String extractUserNameFromExtraData(String extraData) {
@@ -392,7 +389,7 @@ public class InstStepController {
     }
 
     /**
-     * 20260729-从 extraData 提取 approvalResult 字段（数字 1=同意 2=不同意）。
+     *  extraData 提取 approvalResult 字段（数字 1=同意 2=不同意）。
      */
     private static String extractApprovalResultFromExtraData(String extraData) {
         if (extraData == null || extraData.isBlank()) return null;
@@ -401,7 +398,7 @@ public class InstStepController {
     }
 
     /**
-     * 20260731-新增：把 operateType/action 转人话兜底文案。
+     * 把 operateType/action 转人话兜底文案。
      * 历史数据 comment 列可能为 null（旧版本写到了不存在的 operate_content 列），
      * 这里给常见操作类型一个默认描述，避免日志面板一片空白。
      */
@@ -562,7 +559,7 @@ public class InstStepController {
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId) {
         log.info("统计申请办理数量: me={}, procId={}", me, procId);
         me = CurrentUser.id(me);
-        // 20261018-QA(10)：service 层 procId 已删除，调用同步去掉该实参
+        // service 层 procId 已删除，调用同步去掉该实参
         return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me));
     }
 }

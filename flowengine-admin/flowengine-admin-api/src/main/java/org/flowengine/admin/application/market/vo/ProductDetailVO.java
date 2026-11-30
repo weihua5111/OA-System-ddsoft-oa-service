@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 产品详情VO
  *
- * @author ChenWeihua
  */
 @Data
 public class ProductDetailVO implements Serializable {

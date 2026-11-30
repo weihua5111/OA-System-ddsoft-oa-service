@@ -6,7 +6,6 @@ import org.flowengine.admin.domain.model.business.entity.ImHelperReply;
 /**
  * IM 聊天回复服务
  *
- * @author 陈伟华
  */
 public interface ImHelperReplyService {
 

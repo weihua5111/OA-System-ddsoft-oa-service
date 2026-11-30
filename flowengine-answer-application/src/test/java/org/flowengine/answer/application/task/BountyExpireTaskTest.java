@@ -32,8 +32,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * 悬赏到期退还任务测试（Task 9）。
- * 20261126-chenweihua：纯 Mockito 单测，直调 public expireBounties()，不触库不触调度器。
- * 20261127-裁决C：认领+退还已收进 BountyApplicationService.refundOne 独立事务，
+ * 纯 Mockito 单测，直调 public expireBounties()，不触库不触调度器。
+ * 认领+退还已收进 BountyApplicationService.refundOne 独立事务，
  * 本测试 mock 的是经代理注入的 BountyApplicationService（幂等守卫=0/=1 语义由
  * BountyApplicationServiceTest 对 refundOne 直测覆盖）；此处覆盖：
  * refundOne false 不计数 / true 计数、单题 refundOne 抛异常不中断后续题（批处理隔离）、

@@ -16,7 +16,6 @@ import java.util.Optional;
  * 配置领域服务
  * 负责系统配置的业务逻辑处理
  *
- * @author 陈伟华 Team
  */
 @Slf4j
 public class ConfigurationDomainService {

@@ -16,7 +16,6 @@ import java.util.List;
 /**
  * 角色表 数据层
  *
- * @author 陈伟华
  */
 public interface SysRoleMapper extends BaseMapperPlus<SysRole, SysRoleVo> {
 

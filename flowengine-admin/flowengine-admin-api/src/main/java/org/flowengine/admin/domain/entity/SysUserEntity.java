@@ -31,7 +31,7 @@ public class SysUserEntity implements Serializable {
     private Long deptId;
 
     /** 归属公司ID */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Long companyId;
 
@@ -64,7 +64,7 @@ public class SysUserEntity implements Serializable {
 
     /** 盐加密（永不序列化输出） */
     @JsonIgnore
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String salt;
 
@@ -98,23 +98,23 @@ public class SysUserEntity implements Serializable {
     // ==================== 扩展字段（来自oa-jees… User实体） ====================
 
     /** 工号 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String no;
 
     /** 电话（响应脱敏） */
     @JsonSerialize(using = PhoneMaskSerializer.class)
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String phone;
 
     /** 用户状态（Y=正常，N=异常） */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String loginFlag;
 
     /** 上级用户ID */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Long leaderId;
 
@@ -126,12 +126,12 @@ public class SysUserEntity implements Serializable {
     private String entryDate;
 
     /** 生日 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String birthday;
 
     /** 籍贯 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String nativePlace;
 
@@ -143,18 +143,18 @@ public class SysUserEntity implements Serializable {
     private String wechatId;
 
     /** QQ ID */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String qqId;
 
     /** 紧急联系人 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String emergencyContact;
 
     /** 紧急联系电话（响应脱敏） */
     @JsonSerialize(using = PhoneMaskSerializer.class)
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String emergencyPhone;
 
@@ -166,12 +166,12 @@ public class SysUserEntity implements Serializable {
     private String signatureUrl;
 
     /** 排序号 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Integer sortNum;
 
     /** 是否演示用户 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String demoFlag;
 }

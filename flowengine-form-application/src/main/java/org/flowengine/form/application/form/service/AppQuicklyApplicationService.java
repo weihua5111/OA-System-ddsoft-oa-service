@@ -27,7 +27,6 @@ import java.util.stream.Collectors;
 /**
  * 快捷应用应用服务
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service("formAppQuicklyService")

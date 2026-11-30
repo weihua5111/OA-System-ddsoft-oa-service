@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 合同纠纷域仓储端口（Tab23 纠纷案件）
  *
- * <p>20261106-chenweihua 三组子资源共用同一契约，约定同 {@link SysContractSubRepository}：</p>
+ * <p> 三组子资源共用同一契约，约定同 {@link SysContractSubRepository}：</p>
  * <ul>
  *   <li><b>读</b>：纠纷按合同ID取全量；证据/进度按纠纷ID取全量（页面按 Tab 展开，数据量级为几十行），不分页。</li>
  *   <li><b>写</b>：整行表单新增/编辑以实体收参；删除纠纷必须级联证据与进度（{@link #deleteDisputeById}）。</li>
@@ -38,7 +38,7 @@ public interface SysContractDisputeRepository {
     /**
      * 删除纠纷并级联逻辑删除其证据与进度。
      *
-     * <p>20261106-chenweihua 一张 UPDATE 各带走子表行，等价于 {@code DELETE FROM evidence WHERE dispute_id IN (…)}：
+     * <p> 一张 UPDATE 各带走子表行，等价于 {@code DELETE FROM evidence WHERE dispute_id IN (…)}：
      * 先删子表再删主行，避免进度/证据挂在已被逻辑删除的纠纷下成为孤儿。</p>
      */
     int deleteDisputeById(Long id);

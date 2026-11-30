@@ -7,9 +7,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-ChenWeihua-Add, IM System Message Content PO for im_sys_msg_content table
- * @author ChenWeihua
- * @note JDK 25 + Lombok proc=full - getter/setter
+ * Add, IM System Message Content PO for im_sys_msg_content table
+ * JDK 25 + Lombok proc=full - getter/setter
  */
 @TableName("im_sys_msg_content")
 public class ImSysMsgContentPO {

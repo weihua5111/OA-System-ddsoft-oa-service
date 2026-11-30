@@ -5,7 +5,6 @@ import org.flowengine.indicator.domain.model.IndNotifyChannel;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 可用通知渠道目录（契约 NotifyChannel）。放 domain 纯 Java 静态目录：
  * 读端点（notifyChannels）与写校验（routeSave 渠道必须 available=true）共用同一份事实，
  * 避免两处各维护一份导致「读说可用、写说不可用」。

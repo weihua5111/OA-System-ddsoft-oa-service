@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * 短信模板（BP-07）。
  *
- * <p>20261102-chenweihua：原型《短信模板》列表列是
+ * <p>：原型《短信模板》列表列是
  * 模板内容 / 模板分类 / 创建人员 / 创建时间 / 操作。
  */
 @Data

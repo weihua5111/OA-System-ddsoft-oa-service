@@ -15,8 +15,6 @@ import java.util.List;
  * MyBatis-Plus 特有的 {@code pages/searchCount/optimizeCount/orders} 等框架元数据，
  * 让 application 不必关心底层分页实现细节。
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Data
 @NoArgsConstructor

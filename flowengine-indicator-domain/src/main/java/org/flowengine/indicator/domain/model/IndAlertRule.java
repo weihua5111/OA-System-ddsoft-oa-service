@@ -10,7 +10,6 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 预警规则（契约 AlertRule）。thresholds 是「等级→阈值」四档映射（契约 Record<'good'|'normal'|'watch'|'warn',number>），
  * 全局 Jackson 会把 Map 里的数值序列化成字符串，响应装配时须显式摘成 number。
  */

@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 风险登记册应用服务（20261127-chenweihua，契约 05 §13）
+ * 风险登记册应用服务（，契约 05 §13）
  * <p>
  * score/level 一律由 RiskMatrix 按项目 config.riskThresholds 计算，入参传值忽略——
  * 评分口径必须全项目统一，不允许手填绕过矩阵。红色风险强制挂应对任务。

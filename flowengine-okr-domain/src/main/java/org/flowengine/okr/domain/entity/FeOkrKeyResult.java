@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * OKR 关键结果 KR。
- * 20261010-chenweihua：三值（start/target/current）是评分引擎的唯一输入。
+ * 三值（start/target/current）是评分引擎的唯一输入。
  *
  * <p><b>current_value 只由 CheckIn 打卡写入</b>。任务进度、项目进度一律不落此列——
  * 这是方案 §2 核心红线「任务完成 ≠ KR 达成」的落地。任务全完成只提示「请更新指标值」，
@@ -40,7 +40,7 @@ public class FeOkrKeyResult implements Serializable {
 
     /**
      * 附件 JSON 数组：[{"ossId":"..","name":"文件名","url":"访问路径"}]，列名 attach_json。
-     * 20261110-chenweihua：四级（目标/KR/计划/任务）都要能挂附件并在线预览，
+     * 四级（目标/KR/计划/任务）都要能挂附件并在线预览，
      * 与 {@code fe_okr_objective.attach_json} 同构 —— 单列存 JSON、不建附件表。
      */
     private String attachJson;

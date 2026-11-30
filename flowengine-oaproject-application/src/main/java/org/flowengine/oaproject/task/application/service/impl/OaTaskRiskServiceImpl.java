@@ -35,8 +35,6 @@ import java.util.stream.Collectors;
  * <p>风险识别：逾期(overdue)/滞后(lagging)/久未更新(stale)/阻塞(blocking)；
  * 由 {@link OaTaskRiskScanTask} 定时触发 {@link #scanRisks()} 自动落库。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskRiskServiceImpl implements OaTaskRiskService {
@@ -87,7 +85,7 @@ public class OaTaskRiskServiceImpl implements OaTaskRiskService {
         po.setUrgeComment(comment);
         po.setUrgeTime(LocalDateTime.now());
         riskMapper.updateById(po);
-        // 20261120-chenweihua 补操作日志：催办
+        // 补操作日志：催办
         taskLogService.record(po.getTaskId(), "urge", "催办", null, comment, userId, userName);
     }
 
@@ -95,13 +93,13 @@ public class OaTaskRiskServiceImpl implements OaTaskRiskService {
     @Transactional(rollbackFor = Exception.class)
     public void resolve(Long id, Long userId) {
         CollabTaskRiskPO po = getExisting(id);
-        // 20261120-chenweihua 先捕获处置前状态，供操作日志 before/after 展示
+        // 先捕获处置前状态，供操作日志 before/after 展示
         String before = statusName(po.getStatus());
         po.setStatus(OaTaskConstants.RISK_STATUS_SOLVED);
         po.setSolveBy(userId);
         po.setSolveTime(LocalDateTime.now());
         riskMapper.updateById(po);
-        // 20261120-chenweihua 补操作日志：风险处置
+        // 补操作日志：风险处置
         taskLogService.record(po.getTaskId(), "risk", "风险处置", before, "已解决",
                 userId, LoginHelper.getUsername());
     }

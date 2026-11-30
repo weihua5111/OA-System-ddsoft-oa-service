@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua：P1-03 用户存储配额服务。
+ * 03 用户存储配额服务。
  *
  * <p>已用容量按 fe_file_manager 实时 SUM（不含回收站/已删除/文件夹），不落地存储避免漂移。
  * 配额上限取 fe_file_quota；无记录走配置默认 flowengine.filemanager.quota.default-bytes（默认 -1 不限制，

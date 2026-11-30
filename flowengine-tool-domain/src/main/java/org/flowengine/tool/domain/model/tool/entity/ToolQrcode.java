@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260329-陈伟华-二维码实体
+ * 二维码实体
  * 迁移自 jeespring-framework/qrcode/QRCodeMsg.java
  */
 @Data

@@ -17,8 +17,6 @@ import java.util.Map;
  *
  * <p>本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -67,7 +65,7 @@ public class OrphanCleanupGatewayAdapter implements OrphanCleanupGateway {
 
     @Override
     public List<Map<String, Object>> selectFlowableExecWithoutInstInfo(int batchSize) {
-        // 20261121-chenweihua：改为返回按流程实例去重的 proc_inst_id_。
+        // 改为返回按流程实例去重的 proc_inst_id_。
         // business_key_ 只写在流程实例根执行上，原实现返回单行 execution 主键，
         // 调用方逐行删除会因子执行 parent_id_ 自引用触发 act_fk_exe_parent 外键错误，
         // 且子执行永远残留。现由调用方按流程实例走 deleteProcessInstance 级联删除整棵执行树。

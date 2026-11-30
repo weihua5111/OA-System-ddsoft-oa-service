@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 合同统计出参集合
  *
- * <p>20261104-chenweihua 说明：合同首页/列表页的 5 个统计口径字段都很少，
+ * <p> 说明：合同首页/列表页的 5 个统计口径字段都很少，
  * 集中成内部类放在同一个文件里，避免为一个 DTO 建 5 个空壳类；
  * 字段名严格对齐前端 types.ts 的 ContractDashboardStatistics、ContractStatistics、
  * ContractStatusItem、HealthIndicator、YearContractData。</p>

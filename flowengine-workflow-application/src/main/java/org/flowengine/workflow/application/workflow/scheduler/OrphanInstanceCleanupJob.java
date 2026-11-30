@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * 流程实例孤儿清理任务。
  *
- * <p>20260724-新增：三层防御 P0 措施 —— 定时清理"启动失败的脏数据"。
+ * <p>：三层防御 P0 措施 —— 定时清理"启动失败的脏数据"。
  *
  * <h3>扫描规则</h3>
  * 每 5 分钟扫描一次：
@@ -40,8 +40,6 @@ import java.util.Map;
  * 整任务 @Scheduled 同时只跑一次（Spring 默认行为），异常被 catch 住不会影响下一次触发。
  * 单条实例处理失败不影响其他实例。
  *
- * @author 陈伟华
- * @since 2026-07-24
  */
 @Slf4j
 @Component
@@ -51,7 +49,7 @@ public class OrphanInstanceCleanupJob {
     /**
      * 孤儿清理数据访问网关（domain 端口）。
      *
-     * 20261015-P1-5b：原先本任务直接注入 JdbcTemplate，跨 fe_wf_inst_info /
+     * 5b：原先本任务直接注入 JdbcTemplate，跨 fe_wf_inst_info /
      * fe_wf_step_sign_user / act_ru_* 三组表做 SQL。这些 SQL 属「跨边界一致性探测」，
      * 不属于任何单一聚合的仓储职责，故收敛为独立端口由 infrastructure 实现。
      */
@@ -88,7 +86,7 @@ public class OrphanInstanceCleanupJob {
     public void cleanup() {
         long start = System.currentTimeMillis();
         try {
-            // 20261015-chenweihua：类型 A 的结果要传给类型 B 做排除。
+            // 类型 A 的结果要传给类型 B 做排除。
             // 类型 A = 「inst_info 在、Flowable 无 execution」，类型 B = 「inst_info 在、step_sign_user 为空」，
             // 若一个实例同时满足两者（启动彻底失败的典型形态），它会在两条扫描里各告警一次，
             // 而且类型 B 那句「等下一次扫描升级为 orphan」其实本轮类型 A 就已经把它标成 orphan 了 ——
@@ -119,7 +117,7 @@ public class OrphanInstanceCleanupJob {
      * 处理：把 inst_info.status 标记为 orphan（不删，保留证据）。
      */
     private TypeAResult scanTypeA_InstInfoWithoutFlowable() {
-        // 20260725-修复：INTERVAL '? minutes' 中 ? 被单引号字面化，导致占位符数量不足。
+        // INTERVAL '? minutes' 中 ? 被单引号字面化，导致占位符数量不足。
         // 改用 make_interval(mins => ?)，PG 9.4+ 原生支持，参数为整数。
         List<Map<String, Object>> rows = orphanCleanupGateway.selectOrphanInstIds(
                 STATUS_APPLY, STATUS_RUNNING, thresholdMinutes, batchSize);
@@ -157,14 +155,13 @@ public class OrphanInstanceCleanupJob {
      * @return 需人工介入的实例数（Flowable 有 task、确实需要补建 sign_user 的条数）
      */
     private int scanTypeB_InstInfoWithoutSignUser(java.util.Set<String> alreadyOrphanedByTypeA) {
-        // 20260725-修复：
         //   1) INTERVAL '? minutes' 占位符问题 -> make_interval(mins => ?)
         //   2) 字段名对齐：
         //      - fe_wf_inst_info 是 current_step_id / current_step_name / taskid (非 step_id / step_name / task_id)
         //      - fe_wf_step_sign_user 是 inst_id (非 instid)
         List<Map<String, Object>> rows = orphanCleanupGateway.selectInstIdsWithoutSignUser(
                 STATUS_APPLY, STATUS_RUNNING, thresholdMinutes, batchSize);
-        // 20261015-chenweihua：这里原先批量把 InstInfo 装进 Map，再在循环里 map.get 判空，
+        // 这里原先批量把 InstInfo 装进 Map，再在循环里 map.get 判空，
         // 但整个循环只用到「实例是否还存在」这一个布尔信息 —— 实体读回来只为判空，属于纯浪费。
         // 后来一度改成「批量查 id 装 Set」，但那个预取同样无效：候选行本身就是
         // selectInstIdsWithoutSignUser 从 fe_wf_inst_info 里选出来的，instInfoRepository.findByInstIds
@@ -195,7 +192,7 @@ public class OrphanInstanceCleanupJob {
                 } catch (Exception e) {
                     log.warn("[OrphanCleanup] 类型B 查 Flowable 失败: instId={}, err={}", instId, e.getMessage());
                 }
-                // 20261015-chenweihua：原实现在两个分支之外无条件 count++，于是返回值等于
+                // 原实现在两个分支之外无条件 count++，于是返回值等于
                 // 「候选条数」而非「实际补建条数」，日志里的 rebuiltSignuser 长期虚高，
                 // 看数字以为补建了一批待办，实际上一条都没写库。
                 // 现在只把「Flowable 确有 task、确实需要人工补建」的计入。
@@ -229,7 +226,7 @@ public class OrphanInstanceCleanupJob {
             String procInstId = (String) row.get("proc_inst_id");
             String bizKey = (String) row.get("inst_id");
             try {
-                // 20261121-chenweihua：改用 Flowable 引擎 API 级联删除。
+                // 改用 Flowable 引擎 API 级联删除。
                 // 原实现手写 SQL 只删 task/variable/自身单行 execution：当该行是父执行
                 // （被子执行的 parent_id_ 引用）时直接违反 act_fk_exe_parent 外键报错，
                 // 且子执行、identitylink、job 等运行时行清不掉，脏数据每轮扫描反复失败。

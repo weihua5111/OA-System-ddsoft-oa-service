@@ -3,7 +3,6 @@ package org.flowengine.common.web.config.properties;
 /**
  * XSS 常量
  *
- * @author 陈伟华
  */
 public final class XssConstants {
 

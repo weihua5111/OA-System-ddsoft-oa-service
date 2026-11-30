@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 搜索收藏服务
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 分页DTO
  *
- * @author 陈伟华
  */
 public class PageDTO implements Serializable {
 

@@ -1,4 +1,4 @@
--- 20261115-chenweihua：P1-03 用户/部门存储配额表。
+-- P1-03 用户/部门存储配额表。
 -- quota_bytes：-1=不限制；>=0=上限字节数。无记录的用户走配置默认值（flowengine.filemanager.quota.default-bytes）。
 -- 已用容量不落地存储，按 fe_file_manager 实时 SUM 计算，避免与文件增删漂移。
 CREATE TABLE IF NOT EXISTS fe_file_quota (

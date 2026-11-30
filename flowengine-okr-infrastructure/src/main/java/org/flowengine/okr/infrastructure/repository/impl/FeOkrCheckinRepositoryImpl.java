@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 打卡仓储实现。
- * 20261010-chenweihua：selectByKrAndWeek 是「同一 KR 同一周只允许一条打卡」的应用层判据入口，
+ * selectByKrAndWeek 是「同一 KR 同一周只允许一条打卡」的应用层判据入口，
  * 库上另有唯一索引兜底并发写入。
  */
 @RequiredArgsConstructor
@@ -57,7 +57,7 @@ public class FeOkrCheckinRepositoryImpl implements FeOkrCheckinRepository {
     }
 
     /**
-     * 周卡查重判据。20261110-chenweihua：条件里钉死 granularity='week'——
+     * 周卡查重判据。：条件里钉死 granularity='week'——
      * 日打卡同表存放，不加这一条，某天的日卡就会把那一周的周卡名额占掉，
      * 用户再也提交不了本周打卡（库上部分唯一索引同理，这里与它保持同一口径）。
      */
@@ -103,7 +103,7 @@ public class FeOkrCheckinRepositoryImpl implements FeOkrCheckinRepository {
     @Override
     public PageResult<FeOkrCheckin> selectPage(int pageNum, int pageSize, Long cycleId, Long keyResultId,
                                                Long ownerId, Collection<Long> visibleKeyResultIds) {
-        // 20261110-chenweihua（审计 B4）：visibleKeyResultIds 是应用层算好的「可见 KR 集合」，
+        // B4）：visibleKeyResultIds 是应用层算好的「可见 KR 集合」，
         // 在这里下推成 IN，分页与 total 全部交给数据库。
         // 三个入参语义必须分清：null = 不加这层限制；空集合 = 一个 KR 都不可见 ⇒ 空页。
         // 空集合绝不能图省事直接丢给 MP：IN () 在 PG 是语法错误，而"顺手当成不过滤"

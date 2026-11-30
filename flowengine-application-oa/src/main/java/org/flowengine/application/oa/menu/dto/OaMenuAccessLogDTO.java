@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 菜单访问日志DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuAccessLogDTO(
         Long menuId,

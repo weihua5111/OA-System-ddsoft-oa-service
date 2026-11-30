@@ -8,8 +8,6 @@ import java.util.Locale;
 /**
  * OWASP HTML 白名单策略构建工具
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public final class WhitelistUtils {
 

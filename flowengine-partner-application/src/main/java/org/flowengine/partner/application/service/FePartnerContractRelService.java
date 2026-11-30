@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 伙伴合同/客户关联应用服务接口（契约 00 卷命名）。
- * 20261115-chenweihua：owner 档子资源，归属借父伙伴推导；合同/客户关联共用一资源。
+ * owner 档子资源，归属借父伙伴推导；合同/客户关联共用一资源。
  */
 public interface FePartnerContractRelService {
 

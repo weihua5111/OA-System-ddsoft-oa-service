@@ -6,8 +6,8 @@ import java.util.List;
 
 /**
  * 指标配置应用服务接口
- * 
- * 20260417-陈伟华-表单分析模块：指标配置应用服务接口
+ *
+ * 表单分析模块：指标配置应用服务接口
  */
 public interface IndicatorConfigApplicationService {
 

@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260426-陈伟华-IM群组Controller
+ * IM群组Controller
  * <p>
  * 高性能版群组接口 (/fe/im/group/*)
  * 对齐前端 API：
@@ -35,7 +35,6 @@ import java.util.Map;
  * - /fe/im/group/mute       - 禁言
  * - /fe/im/group/role      - 设置角色
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM群组接口", description = "群组管理：创建、成员、禁言、解散")
@@ -241,7 +240,7 @@ public class ImGroupController {
     }
 
     /**
-     * 20261109-chenweihua：群文件列表（群成员可见，分页）
+     * 群文件列表（群成员可见，分页）
      */
     @SaCheckLogin
     @GetMapping("/files")
@@ -262,7 +261,7 @@ public class ImGroupController {
     }
 
     /**
-     * 20261109-chenweihua：历史群文件回填（仅群主，幂等）
+     * 历史群文件回填（仅群主，幂等）
      */
     @SaCheckLogin
     @PostMapping("/files/backfill")
@@ -282,7 +281,7 @@ public class ImGroupController {
     }
 
     /**
-     * 20261109-chenweihua：开启/关闭全员禁言（仅群主）
+     * 开启/关闭全员禁言（仅群主）
      */
     @SaCheckLogin
     @PostMapping("/allMute")
@@ -321,7 +320,7 @@ public class ImGroupController {
             if (groupInfo == null) {
                 return R.fail("群不存在");
             }
-            // 20261016-chenweihua：改调真正的禁言实现。
+            // 改调真正的禁言实现。
             // 原实现把禁言降级成了 setGroupRole(..., "muted")，而角色枚举里没有 "muted"，
             // 会被兜底成普通成员——等于「禁言不生效 + 顺手把对方的角色改掉」，
             // 对群主/管理员执行还会直接降级其权限，而接口照样返回 R.ok()。

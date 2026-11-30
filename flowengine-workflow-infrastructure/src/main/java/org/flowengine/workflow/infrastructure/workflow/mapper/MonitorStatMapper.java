@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 流程监控统计Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface MonitorStatMapper extends BaseMapper<MonitorStatPO> {

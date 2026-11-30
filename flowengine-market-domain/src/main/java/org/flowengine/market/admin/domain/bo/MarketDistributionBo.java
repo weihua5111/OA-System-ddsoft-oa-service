@@ -8,8 +8,6 @@ import org.flowengine.common.mybatis.core.page.PageQuery;
 /**
  * 市场分配 BO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

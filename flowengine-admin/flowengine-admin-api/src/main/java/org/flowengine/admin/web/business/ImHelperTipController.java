@@ -16,7 +16,6 @@ import java.util.List;
  * IM 提示词控制器
  * 路径：/system/im/helper/tip
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

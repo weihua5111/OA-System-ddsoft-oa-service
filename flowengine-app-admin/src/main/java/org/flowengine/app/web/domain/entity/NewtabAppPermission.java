@@ -9,10 +9,8 @@ import java.io.Serializable;
 
 /**
  * 应用权限表 newtab_app_permission
- * 20260515-陈伟华-控制应用的可见范围
+ * 控制应用的可见范围
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -56,7 +54,7 @@ public class NewtabAppPermission extends BaseEntity implements Serializable {
     /**
      * 来源:pc/mobile/all
      *
-     * 20261020-chenweihua-屏蔽该字段的列映射。
+     * 屏蔽该字段的列映射。
      * newtab_app_permission 表没有 source 列（baseline schema-baseline-20261018.sql 与
      * 实测 dev 库 information_schema 均无），而实体却声明了它且未标 exist=false，
      * MyBatis-Plus 生成的 SELECT 会带上不存在的列：

@@ -19,7 +19,6 @@ import org.springframework.core.env.Environment;
  * <p>
  * 注册位置：META-INF/spring.factories
  *
- * @author 陈伟华
  */
 public class RedisConnectionFailureAnalyzer extends AbstractFailureAnalyzer<Throwable> {
 

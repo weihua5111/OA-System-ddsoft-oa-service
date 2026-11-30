@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * 调度配置接口（派单规则 / 时段规则 / 时段例外 / 资源请假）。
- * 20261007-chenweihua：路径挂 /reservation/schedule/**，
+ * 路径挂 /reservation/schedule/**，
  * 权限码 reservation:config:schedule:*。
  */
 @Slf4j

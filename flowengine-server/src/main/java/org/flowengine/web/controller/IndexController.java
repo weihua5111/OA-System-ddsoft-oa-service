@@ -10,14 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 首页
  *
- * <p>20261018-chenweihua-安全整改（L-6）：类级 {@code @SaIgnore} 已改为方法级。
+ * <p>：类级 {@code @SaIgnore} 已改为方法级。
  * 首页必须匿名可访问，写在类上会让将来新增的端点默认匿名且无提示。</p>
  *
- * <p>20261125-chenweihua-授权合规：后端端口（默认 8083）被直接访问时同样必须能看到
+ * <p>：后端端口（默认 8083）被直接访问时同样必须能看到
  * 「技术支持」字样与其链接，不能只剩一句「请通过前端地址访问」。页面文案、链接
  * 与前端登录页的技术支持弹框、各仓库《许可协议》保持一致，改动前请同步核对。</p>
  *
- * @author 陈伟华
  */
 @RequiredArgsConstructor
 @RestController

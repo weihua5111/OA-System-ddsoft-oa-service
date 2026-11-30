@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * Custom List Application Service Interface
  *
- * @author 陈伟华
  */
 public interface ImCustomListApplicationService {
 

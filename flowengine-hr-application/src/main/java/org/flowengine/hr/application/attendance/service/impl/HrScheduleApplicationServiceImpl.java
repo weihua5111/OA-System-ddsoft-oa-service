@@ -21,12 +21,12 @@ import java.util.List;
 
 /**
  * 排班应用服务实现。
- * 20261117-chenweihua：同 (userId,workDate) 唯一性服务层收敛（审查 Issue5 承接——DB 仅普通索引
+ * 同 (userId,workDate) 唯一性服务层收敛（审查 Issue5 承接——DB 仅普通索引
  * idx_hr_schedule_user_date 无唯一约束，create/update 前置查重抛业务异常）。
  * 并发窗口残留风险：查重与插入非原子，两并发请求可能同时通过查重各插一行（DB 无唯一约束兜底）；
  * 彻底收口需部分唯一索引（照 hr_leave_balance 先例）或串行化锁，留后续迁移裁决，此处注释注明。
  * userId 归属不可迁移（照 B0）；契约 date 映射 workDate 列；班次必须存在（防悬空引用致时长计算落空）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrScheduleApplicationService")
 @RequiredArgsConstructor
@@ -115,7 +115,7 @@ public class HrScheduleApplicationServiceImpl implements HrScheduleApplicationSe
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

@@ -3,7 +3,6 @@ package org.flowengine.system.service;
 /**
  * 通用 数据权限 服务
  *
- * @author 陈伟华
  */
 public interface ISysDataScopeService {
 

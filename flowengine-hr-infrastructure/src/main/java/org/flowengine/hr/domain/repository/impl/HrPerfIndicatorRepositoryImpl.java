@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 绩效指标仓储实现。
- * 20261117-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
  * 权重区间校验由应用层（PP2 靶）。

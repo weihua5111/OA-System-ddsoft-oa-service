@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 报名状态（契约 06 卷 §6.2，字典 tender_registration_status）。
- * 20261117-chenweihua：真源 demo/procurement.ts registrationStatusLabel。
+ * 真源 demo/procurement.ts registrationStatusLabel。
  * applied→qualifying→qualified/rejected。
  */
 @Getter

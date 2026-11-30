@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 20250515-陈伟华-MQTT 配置属性
+ * MQTT 配置属性
  * <p>
  * 功能说明：
  * 1. MQTT Broker 连接配置（EMQX/Mosquitto）
@@ -28,7 +28,6 @@ import org.springframework.context.annotation.Configuration;
  *     keep-alive-interval: 60
  * </pre>
  *
- * @author ChenWeihua, FlowEngine
  */
 @Data
 @Configuration

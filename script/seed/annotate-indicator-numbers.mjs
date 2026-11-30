@@ -1,4 +1,4 @@
-// 20261115-chenweihua 一次性工具：给 B3 领域模型的装箱数值字段（Double/Integer）
+// 一次性工具：给 B3 领域模型的装箱数值字段（Double/Integer）
 // 批量补 @JsonSerialize(using = IndNumberSerializer.class)，摘出全局 Number→String 口径。
 // 只加注解与缺失 import，不改字段类型、不动转换器，null 语义保持不变。
 import fs from 'node:fs';

@@ -9,8 +9,6 @@ import java.util.Map;
  * 流程实例批量统计结果DTO
  * 用于批量查询多个用户或部门的统计数据
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class BatchStatisticsResultDTO implements Serializable {

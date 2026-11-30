@@ -1,5 +1,4 @@
 -- ============================================================
--- 20260805-add_fe_wf_model_published_columns.sql
 -- 目标：让 fe_wf_model 与流程模型 v3.0 (WorkflowModelPO) 完全对齐
 -- 背景：v3.0 重构引入 published_by / published_time 用于发布快照记录，
 --       WorkflowModelPO 已含这 2 个字段，但 DB 缺列导致 SELECT 报

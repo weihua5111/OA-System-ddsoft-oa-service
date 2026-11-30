@@ -12,8 +12,6 @@ import java.util.List;
  * <p>
  * Application layer service for synchronization record and device management
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 public interface ImSyncApplicationService {
 

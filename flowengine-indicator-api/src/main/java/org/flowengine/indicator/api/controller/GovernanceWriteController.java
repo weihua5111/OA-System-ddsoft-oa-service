@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 治理域写接口（B4，契约 alertRuleSave/alertRuleToggle/silenceSave/inhibitionSave/routeSave，5 端点）。
  * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §5.1）。
  */

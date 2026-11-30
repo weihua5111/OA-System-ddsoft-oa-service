@@ -7,7 +7,6 @@ import org.flowengine.common.core.utils.StringUtils;
 /**
  * sql操作工具类
  *
- * @author 陈伟华
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class SqlUtil {

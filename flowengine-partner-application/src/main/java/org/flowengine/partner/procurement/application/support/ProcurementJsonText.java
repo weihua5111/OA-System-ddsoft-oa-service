@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 采购域 JSON 数组文本 ↔ 模型列表工具（实体 JSON 列以 String 存储，服务层读写需解析/序列化）。
- * 20261117-chenweihua：用数组 Class（Xxx[].class）反序列化避免 raw List 的 unchecked 警告；
+ * 用数组 Class（Xxx[].class）反序列化避免 raw List 的 unchecked 警告；
  * 空/非法 JSON → 空可变列表（服务层 upsert 需可变）；序列化空列表 → "[]"。Jackson 3 异常非受检。
  */
 public final class ProcurementJsonText {

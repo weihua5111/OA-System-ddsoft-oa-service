@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * 查询系统配置仓储实现。
- * 20261116-chenweihua：显式 del_flag 条件 + 显式逻辑删除（全站约定不加 @TableLogic）；
+ * 显式 del_flag 条件 + 显式逻辑删除（全站约定不加 @TableLogic）；
  * 租户隔离交给全局 TenantLineInnerInterceptor（PO 带 tenant_id，这里不重复过滤）。
  */
 @RequiredArgsConstructor

@@ -32,7 +32,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
- * 资源域数据范围契约（20261128-chenweihua）：
+ * 资源域数据范围契约（：
  * ①superadmin 不过滤（null 表示全量）；
  * ②普通用户可见集 = 我本人 ∪ 我作为 owner/admin 的项目成员；
  * ③越界 userId 维护容量/请假必须 403，而不是静默放行——

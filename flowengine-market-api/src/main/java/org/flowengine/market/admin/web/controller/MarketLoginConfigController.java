@@ -24,8 +24,6 @@ import java.util.List;
 /**
  * 登录配置 Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "登录配置管理", description = "登录配置管理")

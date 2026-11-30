@@ -7,7 +7,6 @@ import java.io.Serializable;
 /**
  * Unread Count DTO
  *
- * @author 陈伟华
  */
 @Data
 public class UnreadCountDTO implements Serializable {

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 官方客户端准入端点（20261121-chenweihua）。
+ * 官方客户端准入端点（。
  *
  * <p>challenge 必须匿名可达：桌面端在登录前/登录后都要取质询值，且该端点本身
  * 被列入 DeviceAttestProperties.excludedPathPatterns，不会形成「取挑战也要签名」的死锁。

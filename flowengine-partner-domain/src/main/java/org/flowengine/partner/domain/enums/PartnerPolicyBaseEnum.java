@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 返利政策计提基数（契约 03 卷 §3.6 partner_policy_base，真源 demo/pricebook.ts PolicyBase）。
- * 20261116-chenweihua：priceRebatePolicy.base 取值收敛到此枚举。
+ * priceRebatePolicy.base 取值收敛到此枚举。
  */
 @Getter
 public enum PartnerPolicyBaseEnum {

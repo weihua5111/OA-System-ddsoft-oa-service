@@ -13,8 +13,6 @@ import org.springframework.stereotype.Component;
  * 负责 WorkNameConfigPO 与领域模型 WorkNameConfig 的逐字段互转，
  * 通过 WorkNameConfigMapper 操作 fe_wf_work_name_config 表。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -35,7 +33,7 @@ public class WorkNameConfigRepositoryAdapter implements WorkNameConfigRepository
     }
 
     /**
-     * 20261121-chenweihua：{N} 原子取号，等价转发 Mapper 的 UPDATE ... RETURNING。
+     * {N} 原子取号，等价转发 Mapper 的 UPDATE ... RETURNING。
      */
     @Override
     public Integer nextNumber(String procId) {

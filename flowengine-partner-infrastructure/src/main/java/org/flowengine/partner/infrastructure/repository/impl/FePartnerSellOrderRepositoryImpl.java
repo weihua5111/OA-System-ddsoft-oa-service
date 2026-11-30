@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 销售订单仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：owner/dept 范围过滤值由应用服务经 PartnerDataScopeResolver 收敛后传入。
+ * owner/dept 范围过滤值由应用服务经 PartnerDataScopeResolver 收敛后传入。
  */
 @RequiredArgsConstructor
 @Repository

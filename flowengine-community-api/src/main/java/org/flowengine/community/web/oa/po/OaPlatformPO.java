@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * OA平台 PO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class OaPlatformPO {

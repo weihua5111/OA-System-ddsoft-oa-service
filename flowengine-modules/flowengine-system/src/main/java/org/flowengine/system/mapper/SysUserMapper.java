@@ -17,7 +17,6 @@ import java.util.List;
 /**
  * 用户表 数据层
  *
- * @author 陈伟华
  */
 public interface SysUserMapper extends BaseMapperPlus<SysUser, SysUserVo> {
 

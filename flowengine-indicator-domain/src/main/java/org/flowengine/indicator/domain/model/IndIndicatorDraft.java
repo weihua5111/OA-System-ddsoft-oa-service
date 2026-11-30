@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 指标新建表单提交体（契约 IndicatorDraft）：只含用户可填字段，其余由后端补默认值。
  * 可选数值一律装箱：null 表示「未填」走默认值，不能与 0 混淆。
  */

@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFileVersion
 /**
  * 文件版本 Mapper（B-P3-05）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskFileVersionMapper extends BaseMapper<CollabTaskFileVersionPO> {

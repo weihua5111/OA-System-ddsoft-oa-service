@@ -20,8 +20,6 @@ import java.util.List;
  * 表单字段属性链接Controller
  * API前缀: /workflow/definition/form/field/link
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

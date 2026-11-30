@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
 /**
  * Synchronization application service implementation
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 @Slf4j
 @Service

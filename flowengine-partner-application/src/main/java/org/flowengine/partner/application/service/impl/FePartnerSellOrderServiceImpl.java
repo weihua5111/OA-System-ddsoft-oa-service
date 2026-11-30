@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 销售订单应用服务实现（契约 03 卷通用资源 sellOrder / 附录 A.39，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；桥接简化形状，与专项渠道订单
+ * 只注入 Repository 端口；桥接简化形状，与专项渠道订单
  * （authorization/order）是两个资源。必填口径按 DDL NN 列（orderNo/dealer/date），
  * 金额缺省 0、status 缺省 pending；修改部分更新 + version 乐观锁。
  */

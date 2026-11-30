@@ -38,7 +38,7 @@ import java.util.List;
 
 /**
  * 服务工单应用服务（契约 05 卷 §5.4 专项族 service）。
- * 20261116-chenweihua：只注入 Repository 端口（工单端口 + 知识库端口 + 主档端口）。
+ * 只注入 Repository 端口（工单端口 + 知识库端口 + 主档端口）。
  *
  * <p>create issues 收集序＝伙伴存在 → 分类枚举 → 优先级枚举 → 标题 → 描述，
  * 外壳「工单创建被拦截：{逐条原因}」（demo checkTicket 三条逐字；分类/优先级防御性

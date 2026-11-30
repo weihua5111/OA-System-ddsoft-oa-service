@@ -10,8 +10,6 @@ import java.util.List;
  * <p>统一 Workflow 上下文内的分页响应格式，与外部的 PageResult 解耦，
  * 防止外部格式变化影响 Workflow 内部。
  *
- * @author 陈伟华
- * @since 2026-04-12 阶段二十八
  */
 @Data
 @Schema(description = "分页结果")

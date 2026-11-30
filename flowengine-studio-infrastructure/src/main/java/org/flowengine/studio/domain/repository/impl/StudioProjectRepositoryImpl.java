@@ -26,7 +26,6 @@ import java.util.Map;
  * 委托 StudioProjectMapper 操作数据库，所有 SQL 由 LambdaQueryWrapper / LambdaUpdateWrapper 参数化构建。
  * 删除统一走显式逻辑删除（UPDATE SET del_flag='1'），不依赖 MyBatis-Plus 的 @TableLogic 自动拦截。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -34,7 +33,7 @@ import java.util.Map;
 public class StudioProjectRepositoryImpl implements StudioProjectRepository {
 
     private final StudioProjectMapper studioProjectMapper;
-    /** 20260916-chenweihua: 用于统计项目下的页面数，列表页展示 "N 个页面" */
+    /** 用于统计项目下的页面数，列表页展示 "N 个页面" */
     private final StudioPageMapper studioPageMapper;
 
     /** 逻辑删除标记：已删除 */
@@ -46,13 +45,13 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
     public IPage<StudioProject> selectPage(IPage<StudioProject> page, String projectName,
                                            String projectType, String starred, Long userId) {
         LambdaQueryWrapper<StudioProject> wrapper = new LambdaQueryWrapper<>();
-        // 20260916-chenweihua: 列表页排除 description 等长文本，减少网络传输；
+        // 列表页排除 description 等长文本，减少网络传输；
         // 节点快照在 studio_page 表，本表无大字段
         wrapper.eq(StudioProject::getDelFlag, NOT_DELETED);
         wrapper.like(StringUtils.isNotBlank(projectName), StudioProject::getProjectName, projectName);
         wrapper.eq(StringUtils.isNotBlank(projectType), StudioProject::getProjectType, projectType);
         wrapper.eq(StringUtils.isNotBlank(starred), StudioProject::getStarred, starred);
-        // 20261001-audit（G4-4）：非管理员列表只返回本人创建的项目，防止跨用户越权枚举
+        // 非管理员列表只返回本人创建的项目，防止跨用户越权枚举
         wrapper.eq(userId != null, StudioProject::getCreateBy, userId);
         wrapper.orderByDesc(StudioProject::getUpdateTime);
         return studioProjectMapper.selectPage(page, wrapper);
@@ -76,7 +75,7 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
     }
 
     /**
-     * 20260916-chenweihua: 乐观锁更新。WHERE 带 revision，SET 里 revision+1。
+     * 乐观锁更新。WHERE 带 revision，SET 里 revision+1。
      * 不用 MyBatis-Plus 的 @Version 插件，因为那需要在 MybatisPlusConfig 注册
      * OptimisticLockerInnerInterceptor —— 那是全局配置，会影响全部 134 个模块，风险不可控。
      * 这里用显式 WHERE revision = ? 实现同等语义，作用域仅限本模块。
@@ -106,7 +105,7 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
     }
 
     /**
-     * 20260916-chenweihua: 收藏是列表页的高频轻操作，不参与乐观锁 ——
+     * 收藏是列表页的高频轻操作，不参与乐观锁 ——
      * 若走 revision 校验，用户在编辑器里改内容的同时在列表点收藏会互相打断，体验很差。
      */
     @Override
@@ -147,7 +146,7 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
     }
 
     /**
-     * 20261002-chenweihua：一次 GROUP BY 取代「每行一次 count」。
+     * 一次 GROUP BY 取代「每行一次 count」。
      * <p>
      * 列名走字符串而不用 lambda：这是本仓唯一需要 selectMaps + 聚合的查询，
      * lambda 只支持列名映射、表达不了 {@code COUNT(*) AS cnt}。

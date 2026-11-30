@@ -40,11 +40,9 @@ import java.lang.reflect.Method;
  *   <li>业务方法执行时间统计</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  * @see ImIdempotent
  * @see ImIdempotencyService
- * @note 20260401-陈伟华-新增，基于Redis的幂等性控制
+ * ，基于Redis的幂等性控制
  */
 @Aspect
 @Component

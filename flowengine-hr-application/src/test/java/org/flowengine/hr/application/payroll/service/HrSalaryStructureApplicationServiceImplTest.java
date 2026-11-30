@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T6 薪资结构服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
+ * T6 薪资结构服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
  * 钉住：itemIds 缺省 '[]' 与非法 JSON 数组门；先读后改 null 字段不覆盖原值（整行 SET null 覆盖坑）；
  * revision 冲突文案；被定薪档案引用禁删（T5 守卫下沉）；纯 CRUD 不副作用写 changeLog；
  * page 出参形状——itemIds 经 JsonBlock 桥接嵌入数组、scope 描述文本原样、审计公共列 @JsonIgnore 不出参。
@@ -133,7 +133,7 @@ class HrSalaryStructureApplicationServiceImplTest {
 
     @Test
     void update_cmd无revision_回退先读值更新成功() {
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
+        // B4-T4：冻结 DTO 无 revision 字段——回退先读值作乐观锁基数，不再前置拒绝
         when(salaryStructureRepository.selectById(STRUCTURE)).thenReturn(exist());
         when(salaryStructureRepository.updateById(any())).thenReturn(1);
         HrSalaryStructureCmd cmd = new HrSalaryStructureCmd();

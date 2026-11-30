@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 资产回收项仓储端口（契约 05 卷 §5.8 专项族 exit）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 读面补充按 exitId/partnerId/status/type/keyword 过滤（exit 无 owner 列，不做三档收敛）。
  */
 public interface FePartnerRecoveryItemRepository {

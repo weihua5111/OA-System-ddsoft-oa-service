@@ -11,12 +11,10 @@ import java.util.List;
 /**
  * 负责人结项汇报入参（汇报内容 + 逐条评价 + 标记完成 合一步）
  *
- * <p>20261023-chenweihua：整体任务是否完成只能由负责人通过结项汇报标记，
+ * <p>：整体任务是否完成只能由负责人通过结项汇报标记，
  * reviews 中未评价过的参与人汇报必须补齐评价，服务层会做门槛校验；
  * finished=1 时同步把任务置为已完成并写状态日志。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskClosingReportDTO(
         @NotNull Long taskId,

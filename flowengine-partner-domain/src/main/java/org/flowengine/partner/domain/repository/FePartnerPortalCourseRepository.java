@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 门户课程目录仓储端口（契约 05 卷 §5.6 专项族 portal）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 只读 catalog：selectById 供报名校验、selectAlive 供培训闸门统计；list 无筛选参数。
  */
 public interface FePartnerPortalCourseRepository {

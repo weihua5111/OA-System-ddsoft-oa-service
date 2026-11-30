@@ -13,7 +13,6 @@ import java.util.List;
  * <p>整组覆盖式更新：deductions 为全量抵扣项（传空数组即清空）。
  * 抵扣金额不能为负，合计不得超过含税应付；已付款发票不能修改。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerDeductionCmd implements Serializable {

@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * 审核行额外冗余 audit_status 与 audit_remark，因为文章表上的这两个字段会被
  * 后续编辑重置，只有日志能回答「谁在什么时间审核通过还是不通过、审核内容是什么」。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

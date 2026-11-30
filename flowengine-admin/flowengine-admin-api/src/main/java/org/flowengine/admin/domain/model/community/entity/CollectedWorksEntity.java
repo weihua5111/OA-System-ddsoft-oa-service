@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 作品集实体 - 对应表 community_collected_works
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

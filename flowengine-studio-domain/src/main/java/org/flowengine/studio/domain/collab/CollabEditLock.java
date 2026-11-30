@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 断连由容器保证一定发生（即使异常断线），所以锁不会泄漏。
  *
  * <p>本类只做「谁持有」的判定，不碰消息、不碰数据库：消息帧的拦截在接口层，
- * 持久化在应用层。20261006-chenweihua
+ * 持久化在应用层。
  */
 @Slf4j
 @Component
@@ -38,7 +38,7 @@ public class CollabEditLock {
      * <p>做成两级 Map 而不是把 projectId 与 pageId 拼成一个字符串键：拼接要么依赖分隔符
      * （用空格会与页 id 里出现的字符打架，用 NUL 又会让整个源文件含控制字符 ——
      * git 会把它当二进制文件，diff 与 review 全废），要么得再拆回来才能拿到 pageId。
-     * 两级 Map 让「释放后要通知哪些页」直接就是一组键，不需要字符串手术。20261006-chenweihua
+     * 两级 Map 让「释放后要通知哪些页」直接就是一组键，不需要字符串手术。
      */
     private final Map<String, Map<String, String>> pageOwners = new ConcurrentHashMap<>();
 
@@ -55,7 +55,7 @@ public class CollabEditLock {
      *
      * <p>返回记录而不是 boolean：清理陈旧锁是一次「对房间可见的状态变更」，接口层要据此
      * 广播解除帧，否则那些已经转只读的会话永远等不到解除通知（断开时的释放走
-     * {@link #releaseAll} 的返回值，同一个道理）。20261006-chenweihua
+     * {@link #releaseAll} 的返回值，同一个道理）。
      *
      * @param isOwnerAlive 判定持有者会话是否仍然在线，由接口层传入（它才知道 socket 状态）
      */
@@ -78,11 +78,11 @@ public class CollabEditLock {
      * canWrite 的判定结果。
      *
      * <p>工厂方法用 ALLOWED / DENIED 两个常量而不是 writable() / blocked()：
-     * record 会自动生成同名访问器，静态方法与它同名将使其不可用。20261006-chenweihua
+     * record 会自动生成同名访问器，静态方法与它同名将使其不可用。
      *
      * @param writable 本会话能否写这一页
      * @param releasedPages 判定过程中被清掉的陈旧锁所属页；接口层要向房间广播解除帧，
-     *                     否则已转只读的会话收不到任何解除信号，会一直卡在只读。20261006-chenweihua
+     *                     否则已转只读的会话收不到任何解除信号，会一直卡在只读。
      */
     public record Verdict(boolean writable, List<String> releasedPages) {
 
@@ -157,7 +157,6 @@ public class CollabEditLock {
      *
      * <p>返回真正释放掉的页 id：接口层要拿它广播解除帧。不返回的话调用方无从知道该通知谁，
      * 而漏通知的直接后果是那些会话永久卡在只读 —— 它们只能等自己写入被受理才会解除。
-     * 20261006-chenweihua
      */
     public List<String> releaseAll(String projectId, String sessionId) {
         Map<String, String> owners = pageOwners.get(projectId);
@@ -178,7 +177,7 @@ public class CollabEditLock {
     /**
      * 房间彻底空了时清掉该项目的全部锁，防止长期运行累积无用条目。
      *
-     * <p>此时房间已无成员，没人需要被通知，所以不需要返回页 id。20261006-chenweihua
+     * <p>此时房间已无成员，没人需要被通知，所以不需要返回页 id。
      */
     public void releaseProject(String projectId) {
         pageOwners.remove(projectId);

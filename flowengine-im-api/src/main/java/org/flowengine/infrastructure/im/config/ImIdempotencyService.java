@@ -17,7 +17,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * 20261001 极简收口：合并原门面 {@code ImIdempotentService}（Aspect / 监控用），
  * 本地 TTL Set 作为 Redis fail-open 后的单机兜底（Aspect 场景偏 fail-closed）。
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service

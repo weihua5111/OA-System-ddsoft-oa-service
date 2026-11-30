@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderLot;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderLotPO;
 
 /**
- * 标段实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：weights Map ↔ 四 numeric 列；截止带小时边界转换。
+ * 标段实体 ↔ PO 转换器（06 卷，手写）。：weights Map ↔ 四 numeric 列；截止带小时边界转换。
  */
 public final class FeTenderLotConverter {
 

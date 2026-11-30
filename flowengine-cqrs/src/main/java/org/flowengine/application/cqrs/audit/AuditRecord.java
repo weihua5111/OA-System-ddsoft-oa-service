@@ -8,8 +8,6 @@ import java.time.Instant;
 /**
  * 审计记录实体
  *
- * @author 陈伟华 
- * @since 2026-07-25
  */
 @Getter
 @Builder

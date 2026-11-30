@@ -19,7 +19,7 @@ import java.util.Map;
 
 /**
  * 统计快照应用服务。
- * 20261007-chenweihua：P5。从订单只读聚合（{@link FeRsvOrderStatQueryRepository}）
+ * P5。从订单只读聚合（{@link FeRsvOrderStatQueryRepository}）
  * 生成快照落 fe_rsv_stat_snapshot，BI 大屏与部门导出只读快照不碰订单表——
  * 报表查询与业务表隔离，订单表永远不会被大屏的频繁轮询拖慢。
  *

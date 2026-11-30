@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 开标记录接口（契约 06 卷 §6.5.1 只读；开标动作在 lot/open）。
  *
- * <p>20261117-chenweihua：list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：list 直接返回 TableDataInfo（顶层 rows）。
  * 权限段 partner:procurement:opening:list（菜单迁移 60 补）。</p>
  */
 @Slf4j

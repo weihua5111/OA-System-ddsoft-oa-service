@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 渠道库存快照列表查询条件（契约 04 卷通用资源 stockSnapshot / 附录 A.53，owner 档）。
- * 20261116-chenweihua：scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId。
+ * scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId。
  */
 @Data
 @Accessors(chain = true)

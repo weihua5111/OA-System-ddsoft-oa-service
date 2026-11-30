@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 月度序列仓储实现。取每指标最大 stat_year 的 HQ 口径，装配 12 槽序列：
  * ty 未出数为 null（保留槽位，趋势图自然断点），ly/plan 缺行兜底 0。
  * 批量一次取回再分组，禁止逐指标 N+1。

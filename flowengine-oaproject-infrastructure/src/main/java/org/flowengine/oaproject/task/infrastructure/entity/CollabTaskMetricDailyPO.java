@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 任务度量每日快照（P2-10）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_metric_daily")

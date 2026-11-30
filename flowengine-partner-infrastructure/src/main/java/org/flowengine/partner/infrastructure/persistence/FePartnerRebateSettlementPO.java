@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_rebate_settlement 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：policy 为政策名称文本列（A.38），base 为基数列。
+ * policy 为政策名称文本列（A.38），base 为基数列。
  */
 @Data
 @Accessors(chain = true)

@@ -14,7 +14,6 @@ import java.util.List;
  * 业务新建入口 Mapper（sys_business_entrance）
  * 承载 add-business-setting.vue 的业务入口配置，真实落库、保存结果可判定
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface BusinessEntranceMapper {

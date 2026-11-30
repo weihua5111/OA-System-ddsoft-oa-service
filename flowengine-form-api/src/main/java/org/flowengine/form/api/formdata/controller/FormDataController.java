@@ -30,17 +30,16 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 20260723-表单物理业务表管理 REST 接口
+ * REST 接口
  *
  * 提供：
  *   1. 前端表单数据保存/加载
  *   2. 管理员查看物理表
  *   3. 手动触发迁移
  *
- * @author 陈伟华
  */
 /**
- * 20260723-表单物理业务表管理 REST 接口
+ * REST 接口
  *
  * 权限设计（Sa-Token）：
  *   - /workflow/formdata/save|load             —— 仅要求登录（任何用户能保存/读取自己的表单）
@@ -51,7 +50,6 @@ import java.util.stream.Collectors;
  *   实际权限路由拦截由 Sa-Token 拦截器完成；
  *   注解缺失时 SaCheckLogin 兜底要求登录。
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController
@@ -81,7 +79,7 @@ public class FormDataController {
      */
     @PostMapping("/save")
     public R<Map<String, Object>> save(@RequestBody SaveFormDataRequest req) {
-        // 20261013-chenweihua: 原为 30 处 System.out.println 逐字段调试打印。
+        // 原为 30 处 System.out.println 逐字段调试打印。
         // 改用 log.debug —— System.out 不受日志级别/异步/脱敏管控，
         // 生产会把整份请求体（可能含敏感字段）打到控制台且不落文件。
         // 调试内容本身有价值（排查入参是什么），故保留但降级为 debug。
@@ -111,7 +109,7 @@ public class FormDataController {
                 log.debug("    [" + e.getKey() + "] = " + vs);
             }
         }
-        // 20260801-源处理：表单绑定到具体步骤，保存时 stepId 必传。空值直接拒绝。
+        // 表单绑定到具体步骤，保存时 stepId 必传。空值直接拒绝。
         if (req.getInstId() == null) {
             return R.fail("instId 不能为空");
         }
@@ -174,7 +172,7 @@ public class FormDataController {
         data.put("formVersion", result.formVersion);
         data.put("instId", result.instId);
         data.put("isDraft", result.isDraft);
-        // 20260724-新增：返回 effectiveStepId / sharedMode 让前端调试可见
+        // 返回 effectiveStepId / sharedMode 让前端调试可见
         data.put("effectiveStepId", result.effectiveStepId);
         data.put("sharedMode", result.sharedMode);
         // 业务级错误 + success=false 走 R.ok（业务错也可预期），错误消息放 data.error
@@ -191,7 +189,7 @@ public class FormDataController {
     /**
      * 加载表单数据（按 inst_id，从物理业务表读）
      *
-     * 20260724-新增：可选 stepId 参数
+     * 可选 stepId 参数
      *   - 不传 → 默认 'legacy'（兼容老调用方，老物理表唯一约束用的就是 'legacy'）
      *   - 传有效值 → 按 (inst_id, step_id) 查对应步骤的数据
      *
@@ -340,7 +338,7 @@ public class FormDataController {
     }
 
     // =================================================================
-    // 20261013-chenweihua: 字段关联映射（批次 B5 / F5.4）
+    // 字段关联映射（批次 B5 / F5.4）
     // =================================================================
 
     /**
@@ -398,7 +396,7 @@ public class FormDataController {
     }
 
     // =================================================================
-    // 20261013-chenweihua: 跨版本查询 / 退役字段裁剪 / 记录数刷新（批次 B7）
+    // 跨版本查询 / 退役字段裁剪 / 记录数刷新（批次 B7）
     // =================================================================
 
     /**
@@ -474,7 +472,7 @@ public class FormDataController {
     }
 
     // =================================================================
-    // 20261013-chenweihua: 脱离流程的表单数据写入（批次 B4 / F4.6）
+    // 脱离流程的表单数据写入（批次 B4 / F4.6）
     // =================================================================
 
     /**

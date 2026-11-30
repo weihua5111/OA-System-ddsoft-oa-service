@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFavoritePO;
 /**
  * 任务收藏 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskFavoriteMapper extends BaseMapper<CollabTaskFavoritePO> {

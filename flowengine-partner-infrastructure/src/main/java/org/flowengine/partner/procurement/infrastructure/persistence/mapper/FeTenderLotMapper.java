@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderLotPO;
 
 /**
- * 标段 Mapper（06 卷）。20261117-chenweihua：纯 CRUD，零 XML、零裸 SQL。
+ * 标段 Mapper（06 卷）。：纯 CRUD，零 XML、零裸 SQL。
  */
 @Mapper
 public interface FeTenderLotMapper extends BaseMapper<FeTenderLotPO> {

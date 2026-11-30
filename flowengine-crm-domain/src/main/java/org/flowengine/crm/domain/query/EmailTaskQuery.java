@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 邮件群发查询条件。
- * 20261026-chenweihua：与短信群发筛选项完全一致（两个渠道是同一套页面形状），
+ * 与短信群发筛选项完全一致（两个渠道是同一套页面形状），
  * 口径分叉会出现「短信能按状态筛、邮件不能」这种只有一个人记得的分叉。
  *
  * <p><b>ownerId 保留但不参与过滤</b>：群发表里存的是 creator_id 没有 owner_id，
@@ -24,7 +24,7 @@ public class EmailTaskQuery {
     private String keyword;
 
     /** 数据范围口径：mine 我的 / subordinate 下属 / collaborated 我协作的 / all 全部（仅超管）；不传按 mine。
-     *  20261106-chenweihua：本表归属列是 creator_id（原 ownerId 是个没人读的死字段，已删），
+     *  本表归属列是 creator_id（原 ownerId 是个没人读的死字段，已删），
      *  应用层把口径写进 creatorId，与下面的显式 creatorId 筛选是同一个条件。 */
     private String scope;
 
@@ -43,7 +43,7 @@ public class EmailTaskQuery {
     /**
      * 审核状态筛选（群发审核页用）。
      *
-     * 20261027-chenweihua：与短信群发同一口径 ——
+     * 与短信群发同一口径 ——
      * all（全部已提交审核的任务）/ pending / approved / rejected；留空则不过滤。
      */
     private String auditStatus;

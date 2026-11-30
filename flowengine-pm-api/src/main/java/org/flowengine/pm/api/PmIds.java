@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 雪花 ID 安全解析（20261127-chenweihua）
+ * 雪花 ID 安全解析（
  * <p>
  * 19 位雪花 ID 超 JS 安全整数，路径参数一律 String 接收再转 Long。
  * 模块内全部 Controller 共用，不各自持有私有解析方法。

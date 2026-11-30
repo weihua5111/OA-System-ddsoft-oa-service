@@ -9,8 +9,6 @@ import lombok.Setter;
 /**
  * 信息内容审核 DTO（文章/回复审核共用）
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

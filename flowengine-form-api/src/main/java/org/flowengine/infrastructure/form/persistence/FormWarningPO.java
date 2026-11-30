@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * 20260328-陈伟华-表单预警 PO
+ * 表单预警 PO
  */
 @TableName("form_warning")
 public class FormWarningPO {

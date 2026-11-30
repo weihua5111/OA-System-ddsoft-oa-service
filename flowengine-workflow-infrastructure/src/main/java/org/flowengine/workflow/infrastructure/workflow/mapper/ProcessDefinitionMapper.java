@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * 流程定义 Mapper 接口
  *
- * <p>20260724-扩展（ADR-0010 流程定义版本化快照）：
+ * <p> 流程定义版本化快照）：
  * <ul>
  *   <li>新增 selectMaxVersionByKey / countActiveInstancesByVersion / selectActiveByKeyAndVersion</li>
  *   <li>新增 updateInstanceCount / softDelete / restore 等管理方法</li>

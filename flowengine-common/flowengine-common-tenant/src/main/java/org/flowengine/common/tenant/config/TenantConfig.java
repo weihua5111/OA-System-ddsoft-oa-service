@@ -19,7 +19,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 /**
  * 租户配置类
  *
- * @author 陈伟华
  */
 @Configuration
 @EnableConfigurationProperties(TenantProperties.class)
@@ -42,7 +41,7 @@ public class TenantConfig {
 
     /**
      * 多租户 Redis 缓存管理器
-     * <p>20261009-chenweihua：由 TenantSpringCacheManager（ConcurrentMapCacheManager 本地内存）
+     * <p>：由 TenantSpringCacheManager（ConcurrentMapCacheManager 本地内存）
      * 改为 TenantRedisCacheManager（RedisCacheManager 分布式），保留多租户 key 前缀隔离。
      * 所有未显式指定 cacheManager 的 @Cacheable/@CacheEvict 注解全部落到 Redis，
      * @CacheEvict 立即删除 Redis key，无本地缓存延迟窗口。

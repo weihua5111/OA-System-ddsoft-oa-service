@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * M11 支撑度 / 里程碑 / 逾期联动 / 周期任务测试。
  *
- * <p>20261010-chenweihua：M11 剩下这四项的共同点是「<b>都是口径问题，不是功能问题</b>」。
+ * <p>：M11 剩下这四项的共同点是「<b>都是口径问题，不是功能问题</b>」。
  * 字段早就在表里（link_type / milestone_flag），缺的是「这个字段到底意味着什么」的定义，
  * 而定义错的方式非常微妙：
  *
@@ -58,7 +58,7 @@ class TaskLinkSemanticsTest {
         linkRepo = new StubLinkRepository();
         krRepo = new StubKeyResultRepository();
         taskGateway = new StubTaskGateway();
-        // 20261010-chenweihua：本类测关联语义与红线（任务完成率不得回流 KR），
+        // 本类测关联语义与红线（任务完成率不得回流 KR），
         // 数据权限不参与，故传空目标仓库 + ALL 档位；权限接线由 TaskLinkDataScopeTest 覆盖。
         // 末位是目标服务：KR 可见性统一走「目标六档可读 ⇒ KR 可读」，本类是 ALL 档位，不参与命题
         service = new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,

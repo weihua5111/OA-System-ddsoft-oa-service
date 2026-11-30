@@ -7,8 +7,6 @@ import jakarta.validation.constraints.Size;
 /**
  * Reply Rating Request DTO
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 public record ImReplyRatingRequestDTO(
     @NotNull(message = "User ID cannot be null")

@@ -36,7 +36,7 @@ public class FeOkrPlanPO {
 
     /**
      * 计划说明 / 起止日：这三列都是「用户能主动清空」的可空列，
-     * 故显式声明 updateStrategy=IGNORED（20261110-chenweihua）。
+     * 故显式声明 updateStrategy=IGNORED（。
      *
      * <p>全局配置是 insertStrategy/updateStrategy/whereStrategy = NOT_NULL
      * （common-mybatis.yml），意味着 updateById 会跳过值为 null 的列。
@@ -52,7 +52,7 @@ public class FeOkrPlanPO {
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String description;
 
-    /** 计划附件 JSON 数组，列名 attach_json（20261110-chenweihua 新增，与目标同构） */
+    /** 计划附件 JSON 数组，列名 attach_json（ 新增，与目标同构） */
     @TableField("attach_json")
     private String attachJson;
 

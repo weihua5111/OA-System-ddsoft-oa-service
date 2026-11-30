@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 产品版本实体
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("oa_product_version")

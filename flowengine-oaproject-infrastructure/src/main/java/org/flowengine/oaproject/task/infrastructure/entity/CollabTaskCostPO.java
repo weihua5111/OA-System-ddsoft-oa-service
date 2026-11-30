@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
 /**
  * 成本台账持久化实体（collab_task_cost，B-P4-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_cost")

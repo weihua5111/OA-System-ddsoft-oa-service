@@ -1,7 +1,7 @@
 package org.flowengine.avue.application.formula;
 
 /**
- * 20261003-chenweihua：G4 公式字段配置模型
+ * G4 公式字段配置模型
  * <p>
  * 意图：一个公式字段的完整配置。来源是 avue option_json 的列扩展位
  * （见 FormulaColumnParser）：列上挂 {@code formula: { expression, materialized }}，

@@ -9,7 +9,6 @@ import java.util.Optional;
  * IM 群组成员仓储接口（flowengine-im-domain）
  * 定义群组成员持久化操作，供领域服务使用
  *
- * @author 陈伟华
  */
 public interface ImGroupMemberRepository {
 

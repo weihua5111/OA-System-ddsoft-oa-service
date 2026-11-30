@@ -34,7 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T5 培训自助取消钉死（enrollment.vue canCancel/cancelEnroll）：
+ * T5 培训自助取消钉死（enrollment.vue canCancel/cancelEnroll）：
  * 本人或 TRN_EDIT 维护权可取消；非本人非维护权拒；仅 enrolled 可取消；cancelled 幂等短路零写入；
  * 取消释放名额（status→cancelled）；留痕专用端点写。
  */

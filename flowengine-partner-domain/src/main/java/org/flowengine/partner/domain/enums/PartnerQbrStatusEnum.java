@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * QBR 评审状态（契约 01 卷 §1.3 qbrReview，demo QbrReview.status 逐字）。
- * 20261116-chenweihua：create 强制 draft；publish 置 published 无状态守卫（忠实 demo publishQbr）。
+ * create 强制 draft；publish 置 published 无状态守卫（忠实 demo publishQbr）。
  */
 @Getter
 public enum PartnerQbrStatusEnum {

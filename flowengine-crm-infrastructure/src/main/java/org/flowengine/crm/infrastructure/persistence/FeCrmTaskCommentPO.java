@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261123-chenweihua
  * CRM 任务评论持久化对象（fe_crm_task_comment）。
  * 规范 §1.1：表映射注解只允许出现在 infrastructure 侧 PO；
  * 规范 §1.7：雪花主键 + LambdaQueryWrapper，零 XML、零裸 SQL。

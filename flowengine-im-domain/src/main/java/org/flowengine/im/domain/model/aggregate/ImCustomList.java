@@ -11,11 +11,10 @@ import java.security.SecureRandom;
  * <p>
  * Represents a user's custom contact list.
  *
- * @author 陈伟华
  */
 public class ImCustomList {
 
-    /** 20261018-chenweihua-安全整改（L-7）：ID/物理文件名后缀改用密码学安全随机源。 */
+    /** ID/物理文件名后缀改用密码学安全随机源。 */
     /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
     private static final SecureRandom ID_RANDOM = new SecureRandom();
 

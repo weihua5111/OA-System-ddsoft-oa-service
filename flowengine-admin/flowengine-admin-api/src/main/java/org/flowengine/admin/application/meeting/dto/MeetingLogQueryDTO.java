@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 会议日志查询DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "会议日志查询DTO")

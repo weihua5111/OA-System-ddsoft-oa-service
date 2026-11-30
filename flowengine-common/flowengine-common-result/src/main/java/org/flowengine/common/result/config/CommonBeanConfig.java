@@ -5,7 +5,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * FlowEngine 统一响应结果配置属性
  *
- * @author 陈伟华
  */
 @ConfigurationProperties(prefix = "flowengine.result")
 public class CommonBeanConfig {

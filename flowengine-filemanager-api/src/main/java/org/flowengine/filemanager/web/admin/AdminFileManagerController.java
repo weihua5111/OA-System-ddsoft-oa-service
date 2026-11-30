@@ -25,10 +25,10 @@ import java.nio.file.Paths;
 import java.util.*;
 
 /**
- * 20260407-文件管理兼容Controller
- * 
+ *
+ *
  * 兼容j前端API路径：/admin/file_manager/*
- * 
+ *
  * 将旧API映射到新的Service层：
  * - FeFileQueryService     : 文件查询服务
  * - FeFileOperationService : 文件操作服务
@@ -72,7 +72,7 @@ public class AdminFileManagerController {
             result.put("fileDatas", rootFiles);
             result.put("rootPath", "/");
             
-            // 20260902-修复：authRel 由硬编码 true 改为真实权限判断。
+            // authRel 由硬编码 true 改为真实权限判断。
             // 根目录为页面级权限，管理员拥有全部权限；普通用户默认只读（新建/删除等需要单独授权）。
             result.put("authRel", buildRootAuthRel(LoginHelper.isAdmin()));
             
@@ -97,7 +97,7 @@ public class AdminFileManagerController {
             List<Map<String, Object>> files = queryService.findChildFiles(id, userId, "0");
             result.put("fileDatas", files);
             
-            // 20260902-修复：authRel 由硬编码 true 改为查真实文件权限。
+            // authRel 由硬编码 true 改为查真实文件权限。
             // 优先查当前用户在该文件夹上的授权；无记录时管理员默认全权限，否则只读。
             result.put("authRel", buildFileAuthRel(id, userId));
             
@@ -266,7 +266,7 @@ public class AdminFileManagerController {
     }
 
     // ==================== 回收站 ====================
-    // 20260902-清理：以下 getRecycleList/restoreRecycle/deleteRecycle 三个方法为死代码。
+    // 以下 getRecycleList/restoreRecycle/deleteRecycle 三个方法为死代码。
     // 前端实际调用的路径是 /admin/file_manager_del/*（见 AdminFileDeleteController），
     // 这里 /admin/file_manager/del/* 路径与前端不一致，无人调用，已删除避免误导维护者。
 
@@ -411,7 +411,7 @@ public class AdminFileManagerController {
     /**
      * 获取文件夹树（fa-app-setting.vue 选择器数据源）
      * GET /admin/file_manager/getFolderTree
-     * 20261002-补齐：原 404 接口，复用 findAllFolders 真实查库
+     * 原 404 接口，复用 findAllFolders 真实查库
      */
     @GetMapping("/getFolderTree")
     public R<?> getFolderTree() {
@@ -552,7 +552,7 @@ public class AdminFileManagerController {
     // ==================== 20260428 文件管理扩展接口 ====================
 
     /**
-     * 20260428-更新文件权重/置顶状态
+     *
      * GET /admin/file_manager/updateFileWeight
      * @param fileId 文件ID
      * @param isTop 是否置顶 (0=取消置顶, 1=置顶)
@@ -577,7 +577,7 @@ public class AdminFileManagerController {
     }
 
     /**
-     * 20260428-更新下载计数
+     *
      * GET /admin/file_manager/updateDownload
      * @param fileId 文件ID
      */
@@ -599,7 +599,7 @@ public class AdminFileManagerController {
     }
 
     /**
-     * 20260428-迭代文件版本号
+     *
      * GET /admin/file_manager/iterationFileVersionNum
      * @param fileId 文件ID
      */
@@ -622,7 +622,7 @@ public class AdminFileManagerController {
     }
 
     /**
-     * 20260428-智能预览文件
+     *
      * GET /admin/file_manager/smartPreview
      * 根据文件类型智能选择预览方式，直接返回文件流
      * @param fileId 文件ID
@@ -706,7 +706,6 @@ public class AdminFileManagerController {
     }
 
     /**
-     * 20260902-构建根目录页面级权限（authRel）。
      * 根目录不绑定具体 file_id，权限属于「页面级」能力：
      * 管理员拥有全部权限，普通用户默认只读（新建/删除/下载等需在具体文件上授权）。
      */
@@ -723,7 +722,6 @@ public class AdminFileManagerController {
     }
 
     /**
-     * 20260902-构建文件夹页面级权限（authRel），查真实授权记录。
      * 优先用 authShareService.checkFileAuth 查当前用户在该文件夹上的权限；
      * 无授权记录时，管理员兜底全权限，普通用户兜底只读。
      */
@@ -744,7 +742,7 @@ public class AdminFileManagerController {
     }
 
     /**
-     * 20260428-根据文件扩展名和类型获取 Content-Type
+     *  Content-Type
      */
     private String getContentType(String fileSuffix, String fileType) {
         if (fileSuffix == null) {

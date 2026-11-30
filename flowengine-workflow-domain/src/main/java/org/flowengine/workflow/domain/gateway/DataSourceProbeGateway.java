@@ -15,8 +15,6 @@ import java.util.Map;
  * （耗时 / 版本或错误信息），且是纯粹的「界面回显载荷」，不参与任何业务判断。
  * 由应用层组装其自身的响应 DTO，本端口只提供原料。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface DataSourceProbeGateway {
 

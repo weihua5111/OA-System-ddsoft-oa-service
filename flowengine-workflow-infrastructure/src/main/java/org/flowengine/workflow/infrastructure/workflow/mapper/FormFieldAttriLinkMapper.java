@@ -14,8 +14,6 @@ import java.util.List;
 /**
  * 表单字段属性链接Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface FormFieldAttriLinkMapper extends BaseMapper<FormFieldAttriLinkPO> {

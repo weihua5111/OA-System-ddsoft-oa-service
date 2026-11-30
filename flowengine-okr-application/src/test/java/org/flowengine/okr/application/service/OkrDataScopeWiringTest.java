@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 数据权限<b>接线</b>测试（方案 §4 M10）。
  *
- * <p>20261010-chenweihua：本组测试与 {@code OkrDataScopeApplierTest} 守的不是同一件事：
+ * <p>：本组测试与 {@code OkrDataScopeApplierTest} 守的不是同一件事：
  * <ul>
  *   <li>Applier 测试保证「判定逻辑对」——条件算得准；</li>
  *   <li><b>本组保证「服务真的调了它」</b>——这是数据权限最常见的失效方式：
@@ -73,7 +73,7 @@ class OkrDataScopeWiringTest {
     }
 
     private ObjectiveApplicationService build(OkrDataScopeResolver resolver) {
-        // 20261107-chenweihua：协作人与回复只在目标自身的协作链路有意义，
+        // 协作人与回复只在目标自身的协作链路有意义，
         // 本组测的是「数据权限有没有接线」，注入空实现即可。
         return new ObjectiveApplicationService(objectiveRepository, new KeyResultStub(),
                 cycleRepository, OkrTestRelationRepos.emptyCollaborators(),
@@ -267,7 +267,7 @@ class OkrDataScopeWiringTest {
                                                                Collection<Long> collaboratorObjectiveIds) {
             // 桩必须复刻仓库的过滤语义，否则「分页收窄」这类用例会假绿：
             // 无论传什么 deptId 都返回全部，断言就看不出服务有没有真的把条件传下去。
-            // 20261107-chenweihua：SELF 档位改由 (owner = 我 OR id ∈ 我协作的目标) 表达，
+            // SELF 档位改由 (owner = 我 OR id ∈ 我协作的目标) 表达，
             // 这里省掉 OR 分支，「协作人可看」就永远不会被本组测试验证。
             List<FeOkrObjective> rows = store.stream()
                     .filter(o -> c == null || c.equals(o.getCycleId()))

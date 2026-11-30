@@ -14,9 +14,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * IM Read Receipt Cache Service（遗留 STOMP 回执推送）
  * <p>
- * 20260912：仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
+ * 仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
  *
- * @author 陈伟华
  * @deprecated 已读回执走主路径 realtime push
  */
 @Deprecated

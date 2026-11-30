@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 抄送响应DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(name = "CcResponse", description = "抄送响应")
 public record CcResponse(

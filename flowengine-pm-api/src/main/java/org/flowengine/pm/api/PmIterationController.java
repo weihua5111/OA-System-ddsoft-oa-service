@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 迭代接口（20261127-chenweihua，契约 05 §9）
+ * 迭代接口（，契约 05 §9）
  */
 @Slf4j
 @RequiredArgsConstructor

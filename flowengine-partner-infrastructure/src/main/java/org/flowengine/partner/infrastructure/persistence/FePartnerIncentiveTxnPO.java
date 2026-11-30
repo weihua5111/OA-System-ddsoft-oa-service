@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_incentive_txn 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：txn_date 为 date 列。
+ * txn_date 为 date 列。
  */
 @Data
 @Accessors(chain = true)

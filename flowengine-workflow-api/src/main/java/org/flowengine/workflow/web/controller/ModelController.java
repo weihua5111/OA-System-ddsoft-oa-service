@@ -66,7 +66,7 @@ public class ModelController {
 
             return R.ok(model);
         } catch (Exception e) {
-            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            // 替换printStackTrace为logger，修复CODE-H2
             log.error("创建模型异常", e);
             throw e;
         }
@@ -92,7 +92,7 @@ public class ModelController {
 
             return R.ok(model);
         } catch (Exception e) {
-            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            // 替换printStackTrace为logger，修复CODE-H2
             log.error("更新模型异常", e);
             throw e;
         }
@@ -171,7 +171,7 @@ public class ModelController {
 
             return R.ok(payload);
         } catch (Exception e) {
-            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            // 替换printStackTrace为logger，修复CODE-H2
             log.error("查询模型列表异常", e);
             throw e;
         }
@@ -620,7 +620,7 @@ public class ModelController {
      * 更新模型状态（兼容旧端 /model/updateStatus）
      * 用于切换模型的发布状态（draft/published）
      *
-     * <p>20261015-A0-2 第 7 批：原先此处直连 {@code WorkflowModelMapper} 做 selectById +
+     * <p> 第 7 批：原先此处直连 {@code WorkflowModelMapper} 做 selectById +
      * updateById 整行覆盖，状态取值校验也写在这里；现按分层要求下沉到应用层
      * {@code ModelApplicationService#updateModelStatus}，Controller 只做参数接收与转发。
      */

@@ -23,14 +23,13 @@ import java.util.*;
  * 使用 RedisUtils（Redisson）执行数据读写操作<br>
  * 读取操作统一用 try-catch 包裹，防止 Kryo 反序列化失败导致整页报错
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
 public class SysRedisService {
 
     /**
-     * 20261128-chenweihua：全类共用一条 Lettuce 连接。
+     * 全类共用一条 Lettuce 连接。
      *
      * <p>原实现每个命令都 {@code redisClient.connect()} 再 close：一次「键列表」请求
      * （50 个键 × TYPE/TTL/长度/预览）要新建 200+ 条连接，每条都要 TCP 握手 + AUTH + SELECT，
@@ -149,7 +148,7 @@ public class SysRedisService {
     /**
      * 估算键数量（DBSIZE）
      *
-     * <p>20261128-chenweihua：删掉原来的 KEYS * 兜底——DBSIZE 是 O(1)，
+     * <p>：删掉原来的 KEYS * 兜底——DBSIZE 是 O(1)，
      * 取不到时说明连接本身不可用，再用 KEYS * 只会把 Redis 拖得更死。
      */
     private long estimateKeyCount() {
@@ -172,7 +171,7 @@ public class SysRedisService {
         try {
             String effectivePattern = (pattern == null || pattern.isEmpty()) ? "*" : pattern;
 
-            // 20261128-chenweihua：KEYS * 改为 SCAN。
+            // KEYS * 改为 SCAN。
             // KEYS 是 O(N) 阻塞命令，键空间大时会把 Redis 单线程卡住（实测本接口 40s），
             // 期间所有业务读写排队；SCAN 分批返回，不阻塞，代价是 total 在超过上限时为近似值。
             List<String> matchedKeys = withConnection((conn, cmd) -> {
@@ -508,7 +507,7 @@ public class SysRedisService {
         try {
             String effectivePattern = (pattern == null || pattern.isEmpty()) ? "*" : pattern;
             return withConnection((conn, cmd) -> {
-                // 20261128-chenweihua：KEYS → SCAN + 分批 DEL。
+                // KEYS → SCAN + 分批 DEL。
                 // 一次性 KEYS 会把整个键空间阻塞住；分批删除还能避免单条 DEL 参数过长。
                 List<String> keys = scanKeys(cmd, effectivePattern, DELETE_KEY_CAP);
                 long deleted = 0;
@@ -655,7 +654,7 @@ public class SysRedisService {
         sb.append(pattern).append("\",\"keys\":[\n");
 
         try {
-            // 20261128-chenweihua：KEYS → SCAN，且只取导出上限内的键，避免导出把整个键空间先拉进内存。
+            // KEYS → SCAN，且只取导出上限内的键，避免导出把整个键空间先拉进内存。
             Collection<String> keys = withConnection((conn, cmd) -> {
                 List<String> k = scanKeys(cmd, pattern == null || pattern.isEmpty() ? "*" : pattern, limit);
                 List<String> sorted = new ArrayList<>(k);
@@ -878,7 +877,7 @@ public class SysRedisService {
             if (tokens.length == 0) {
                 return "";
             }
-            // 20261128-chenweihua：改用共享连接。原实现每条命令都新建并关闭连接，
+            // 改用共享连接。原实现每条命令都新建并关闭连接，
             // 键信息接口（TYPE/TTL/STRLEN/预览）一次请求就要 200+ 次建连，是 40s 的主因。
             String cmdName = tokens[0].toUpperCase(Locale.ROOT);
             return executeNativeCommand(connection().sync(), cmdName, tokens);
@@ -1238,7 +1237,7 @@ public class SysRedisService {
     /**
      * 批量执行只读 Redis 操作。
      *
-     * <p>20261128-chenweihua：改为复用共享连接，不再「一次操作一条连接」。
+     * <p>：改为复用共享连接，不再「一次操作一条连接」。
      * 连接由 {@link #connection()} 统一管理与重建，这里不关闭。
      */
     private <T> T withConnection(java.util.function.BiFunction<StatefulRedisConnection<String, String>, RedisCommands<String, String>, T> action) {
@@ -1254,7 +1253,7 @@ public class SysRedisService {
     /**
      * 按 pattern 游标扫描键（SCAN，非 KEYS）。
      *
-     * <p>20261128-chenweihua：{@code KEYS} 是 O(N) 单线程阻塞命令，键空间越大阻塞越久，
+     * <p>：{@code KEYS} 是 O(N) 单线程阻塞命令，键空间越大阻塞越久，
      * 期间所有业务读写（登录态、缓存）全部排队。统一改用 SCAN，按批返回、不阻塞；
      * {@code cap} 是内存保护上限——监控页只需要一页数据，没必要把几十万个键全收进堆。
      *

@@ -7,7 +7,6 @@ import java.util.Map;
 /**
  * 搜索结果DTO
  *
- * @author 陈伟华
  */
 public record SearchResult(
     /** 结果列表 */

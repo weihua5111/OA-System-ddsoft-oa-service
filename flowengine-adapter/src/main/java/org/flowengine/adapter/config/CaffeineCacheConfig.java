@@ -22,8 +22,6 @@ import java.util.concurrent.TimeUnit;
  * - 默认过期时间：5-30 分钟（热点数据）或 30-120 分钟（普通数据）
  * - 缓存容量：10000 条（可调整）
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @Configuration

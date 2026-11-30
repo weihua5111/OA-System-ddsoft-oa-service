@@ -69,7 +69,7 @@ public class ImVoiceMessageServiceImpl implements ImVoiceMessageService {
             throw new IllegalArgumentException("不支持的语音格式: " + suffix + "，允许: " + VOICE_EXTENSIONS);
         }
 
-        // 20261123-chenweihua：落盘统一走 FileStorageUtils.save（目录 im/{yyyy-MM}、UUID_nano 命名、
+        // 落盘统一走 FileStorageUtils.save（目录 im/{yyyy-MM}、UUID_nano 命名、
         // 路径穿越收口与全站其它上传共用一套），不再在本服务里手写 mkdirs + transferTo。
         FileStorageUtils.StoredFile stored;
         try {

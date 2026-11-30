@@ -78,7 +78,7 @@ public class ProcessDefinitionController {
     }
 
     /**
-     * 20260801-bug-fix：草稿/未发布流程定义单源列表（只读 fe_wf_model）。
+     * fix：草稿/未发布流程定义单源列表（只读 fe_wf_model）。
      *
      * <p>与 {@link #getDefinitionList} 走双源不同，本接口只查草稿/未发布的 model，
      * 用于发起页/列表页把"草稿"和"已发布"分开展示。前端按 status 字段区分。
@@ -105,7 +105,7 @@ public class ProcessDefinitionController {
     }
 
     /**
-     * 20260801-bug-fix：已部署流程定义列表（单源 Flowable）。
+     * fix：已部署流程定义列表（单源 Flowable）。
      *
      * <p>用于发起页"可发起流程"、应用中心"已发布"标签。
      * <p>与 {@link #getDefinitionDrafts} 对偶：一个只读 Flowable（act_re_procdef），一个只读 fe_wf_model。
@@ -132,7 +132,7 @@ public class ProcessDefinitionController {
     }
 
     /**
-     * 20260801-bug-fix：使用正则约束 procId 排除字面量路由（drafts/published/list/xml/image/process/all/count/apps/statistics/dashboard/key）。
+     * fix：使用正则约束 procId 排除字面量路由（drafts/published/list/xml/image/process/all/count/apps/statistics/dashboard/key）。
      * <p>原因：Spring MVC 在某些版本下对类级别多前缀 {@code @RequestMapping({...})} 的字面量路由排序异常，
      * 可能导致 {@code /workflow/definition/drafts} 被 {@code /{procId}} 抢先匹配抛出"流程定义不存在: drafts"。
      * <p>这个正则约束保证 procId 必须匹配真实 ID 格式（数字 ID / 字母数字 key），永远不匹配字面量。
@@ -153,7 +153,7 @@ public class ProcessDefinitionController {
     }
 
     /**
-     * 20260801-bug-fix：取 Flowable 真实已部署的最新版本号
+     * fix：取 Flowable 真实已部署的最新版本号
      *
      * <p>背景：fe_wf_model.proc_version / fe_wf_proc_info.version 与 Flowable 的 version_
      * 因为历史部署链路（FlowableModelEditorService.publishModel）不维护业务表，可能落后。
@@ -277,7 +277,7 @@ public class ProcessDefinitionController {
     @PutMapping("/{id}/suspend")
     @Operation(summary = "挂起流程定义")
     public R<Void> suspend(@PathVariable String id) {
-        // 20261017-R2B(R2-035)：引擎定义挂起/激活/删除无已注册权限点，内联管理员守卫
+        // 引擎定义挂起/激活/删除无已注册权限点，内联管理员守卫
         assertDefinitionManageAdmin();
         processDefinitionApplicationService.suspend(id);
         return R.ok();
@@ -346,7 +346,7 @@ public class ProcessDefinitionController {
     }
 
     /**
-     * 20261017-R2B(R2-035)：引擎定义挂起/激活/删除属管理动作。模块内无已注册的引擎定义
+     * 035)：引擎定义挂起/激活/删除属管理动作。模块内无已注册的引擎定义
      * 权限点（新增需数据库菜单配置，否则全员 403），按 fix-spec 权限点决策规则③内联管理员守卫；
      * 部署/反部署/转换复用同模块已注册的 flow:model:deploy / flow:model:remove。
      */
@@ -490,7 +490,7 @@ public class ProcessDefinitionController {
     /**
      * 保存流程定义扩展信息（兼容占位接口，当前<b>不落库</b>）。
      *
-     * <p>20261017-chenweihua 现状说明（改动前是纯空实现，此处补注释避免后来者误判为「已实现」）：
+     * <p> 现状说明（改动前是纯空实现，此处补注释避免后来者误判为「已实现」）：
      * <ul>
      *   <li>方法体只校验 {@code definitionId} 非空，随后直接 {@code return R.ok()}，
      *       请求里的 icon / color / defaultUrgency / formId / externalUse <b>全部丢弃</b>，

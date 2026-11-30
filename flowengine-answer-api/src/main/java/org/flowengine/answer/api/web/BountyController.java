@@ -17,7 +17,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * 问答悬赏接口（Task 10，设计书 §4.3/§4.4）。
- * 20261126-chenweihua：Controller 零业务——只接收→转发→组装；作者校验/一题一赏/冻结全在应用服务。
+ * Controller 零业务——只接收→转发→组装；作者校验/一题一赏/冻结全在应用服务。
  * 接口层只依赖 application 服务（ArchUnit R5），不直连 infrastructure。
  *
  * <p>权限口径（控制器裁决）：悬赏属交互端点，不挂 @SaCheckPermission，靠 Sa-Token 全局登录校验。

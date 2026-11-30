@@ -18,7 +18,6 @@ import java.util.*;
  * 工作纪实应用服务实现
  * <p>通过 DocSumRepository 防腐接口访问数据，完全解耦 Infrastructure 层 PO。
  *
- * @author 陈伟华
  */
 @Service
 @Transactional(rollbackFor = Exception.class)

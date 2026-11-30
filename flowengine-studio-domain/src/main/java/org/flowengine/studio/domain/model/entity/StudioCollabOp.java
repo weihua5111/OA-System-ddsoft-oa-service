@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 
 /**
  * 协作操作日志。一条是一次字段级改动，不是整页。
- * 20260920-chenweihua
  */
 @Data
 @TableName("studio_collab_op")

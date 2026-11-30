@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 询价单通用桥接接口（契约附录 A.19：/partner/rfq 简化形）。
  *
- * <p>20261115-chenweihua：与专项 /partner/sourcing/rfq 共用 fe_partner_rfq 表与应用服务，
+ * <p>：与专项 /partner/sourcing/rfq 共用 fe_partner_rfq 表与应用服务，
  * 列表返回简化投影（quotes 计数 + awardedTo 名称），详情返回完整形。
  * 通用资源页与寻源专项页各取所需，避免重复建表。
  */

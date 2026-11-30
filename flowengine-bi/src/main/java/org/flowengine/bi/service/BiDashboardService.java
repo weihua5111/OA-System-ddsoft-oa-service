@@ -5,8 +5,6 @@ import org.flowengine.bi.domain.vo.BiDashboardVo;
 /**
  * BI仪表盘服务接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface BiDashboardService {
 

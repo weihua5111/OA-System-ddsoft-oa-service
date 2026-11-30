@@ -18,16 +18,15 @@ import java.util.Arrays;
  * <p>
  * 注册 Sa-Token 监听器，记录在线用户信息
  *
- * @author 陈伟华
  */
 @Slf4j
 @AutoConfiguration
 public class FlowEngineSaTokenConfig {
 
     /**
-     * Sa-Token 监听器 Bean（20260610-陈伟华-新增：注册监听器使 is-listener 配置生效）
+     * Sa-Token 监听器 Bean（：注册监听器使 is-listener 配置生效）
      * <p>
-     * 20261123-chenweihua：必须 @Lazy(false)（application.yml 全局开启 lazy-initialization）。
+     * 必须 @Lazy(false)（application.yml 全局开启 lazy-initialization）。
      * 更关键的是：超管通配符覆写必须放在本方法体内执行，绝不能依赖 @PostConstruct——
      * 下方 saTokenLazyInitExcludeFilter 是 LazyInitializationExcludeFilter，Spring Boot 的
      * LazyInitializationBeanFactoryPostProcessor 在 BeanFactoryPostProcessor 阶段就会提前
@@ -48,7 +47,6 @@ public class FlowEngineSaTokenConfig {
     }
 
     /**
-     * 20261123-超管权限通配符兼容。
      * <p>
      * sa-token 默认 hasElement 对 "*:*:*" 做逐字符通配匹配：模式里的两个字面冒号必须在
      * 目标权限码中一一对应出现，因此只能匹配 system:user:list 这类三段码，永远匹配不上

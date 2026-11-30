@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261003-G2 行级子表物理化 —— 子表数据读写（级联保存/回填）
+ * 行级子表物理化 —— 子表数据读写（级联保存/回填）
  *
  * 职责（单一）：
  *   1. saveSubTables：全量替换保存（先 DELETE 行级数据，再批量 INSERT，row_no 从 0 递增）
@@ -31,7 +31,6 @@ import java.util.Set;
  *   - 读取容错：查询失败仅 WARN 跳过该字段（保留主表值）；正常查询无记录回填空数组（清空语义）
  *   - 不触碰主表 JSONB 保存路径：子表字段在保存主表时已被调用方剔除
  *
- * @author chenweihua
  */
 @Service
 public class FormSubTableDataService {

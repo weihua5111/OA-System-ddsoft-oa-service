@@ -44,7 +44,7 @@ import java.util.Objects;
  */
 @RestController
 @RequiredArgsConstructor
-// 20261118-chenweihua：移除类级前缀 /workflow/workflow/freeflow。
+// 移除类级前缀 /workflow/workflow/freeflow。
 // 原因：FreeFlowController 已独占该前缀（list/apply/approve/apply-list/detail/cancel），
 // 本类再挂同一前缀会让 /workflow/workflow/freeflow/approve 出现 3 个 owner
 // （本类 approve、本类 quickSubmit、FreeFlowController#approve），Spring 静默按注册顺序取其一。
@@ -60,27 +60,26 @@ public class WorkflowTaskFrontendCompatController {
     private final InstCcApplicationService instCcApplicationService;
     private final ProcessOperationService processOperationService;
     /**
-     * 20260731: submit snapshot service.
+     * submit snapshot service.
      */
     private final org.flowengine.workflow.application.workflow.service.SubmitSnapshotService submitSnapshotService;
     private final OpinionApplicationService opinionApplicationService;
     private final WorkflowQuickOpinionService quickOpinionService;
     private final FavoriteProcessApplicationService favoriteProcessApplicationService;
     /**
-     * 20261015-P1-7b：原先这里直接注入了 InstInfoMapper / InstStepMapper / InstCCMapper /
+     * 7b：原先这里直接注入了 InstInfoMapper / InstStepMapper / InstCCMapper /
      * SysUserMapper / StepSignUserMapper 五个 infrastructure Mapper，自己写计数、分页与列表补全，
      * 把 application 层职责搬进了 api 层（违反规范 §1.3「Controller 只做参数接收→转发→组装返回」）。
      * 现已全部收敛到本服务，由它经 domain 端口访问数据。
      */
     private final TaskFrontendCompatQueryService taskFrontendCompatQueryService;
     /**
-     * 20261026-chenweihua：流程实例日历数据（日/周/月视图要把流程实例画成时间条）。
+     * 流程实例日历数据（日/周/月视图要把流程实例画成时间条）。
      * 见 FlowCalendarApplicationService —— 起点取实例新建时间，终点取最后办理时间。
      */
     private final org.flowengine.workflow.application.workflow.service.FlowCalendarApplicationService flowCalendarApplicationService;
-    // 20260718-注入 Flowable 引擎服务用于通过 taskId 反查 instId/stepId（操作日志关联）
+    // Flowable 引擎服务用于通过 taskId 反查 instId/stepId（操作日志关联）
     private final org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService flowableEngineService;
-    // 20260718-注入监控服务用于记录操作日志（转交/加签/委托/转发等）
     private final org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService processMonitorApplicationService;
 
     @GetMapping("/todo")
@@ -134,7 +133,7 @@ public class WorkflowTaskFrontendCompatController {
         }
         int toIndex = Math.min(fromIndex + resolvedPageSize, filtered.size());
         List<TaskVO> pageList = filtered.subList(fromIndex, toIndex);
-        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        // 补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
         taskFrontendCompatQueryService.enrichTaskDisplay(pageList);
         return R.ok(Map.of("list", pageList, "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
@@ -156,13 +155,13 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260801-性能优化：批量统计5路任务数量（待办/已办/我的申请/抄送/我的抄送）。
+     * 批量统计5路任务数量（待办/已办/我的申请/抄送/我的抄送）。
      *
      * <p>背景：approval 页 onMounted 调用 updateCounts() 时，如果没传 formId，
      * 原来要拉 6 个全量列表（每个都可能几十条）只取 length，极其浪费。
      * 本接口用 COUNT(*) SQL 替代全量 SELECT *，返回 {todo, done, myApply, cc, myCc}。
      *
-     * <p>20260803-新增：
+     * <p>：
      * - myApplyRunningCount：我的申请中"未完成（运行中）"的数量，用于【我的申请】tab 角标
      * - doneRunningCount：用户已处理过但流程还在运行的实例数量，用于【我已办理】tab 角标
      *
@@ -172,17 +171,17 @@ public class WorkflowTaskFrontendCompatController {
      */
     @GetMapping("/counts")
     @Operation(summary = "批量统计5路任务数量")
-    // 20261015-P1-7b：返回值型别由 Object 收窄为 Long。原先靠 Map.of 的目标类型推断
+    // 返回值型别由 Object 收窄为 Long。原先靠 Map.of 的目标类型推断
     // 蒙混成 Map<String,Object>，下沉成服务后实参是已定型变量，必须显式声明一致。
     // JSON 序列化结果与迁移前完全一致（都是数字），前端无感知。
     public R<Map<String, Long>> batchCounts(@RequestParam(required = false) String userId) {
         String resolvedUserId = CurrentUser.id(userId);
         final String uid = resolvedUserId;
 
-        // 20260804-语义变更：6 个 tab 角标字段 = "该 tab 列表里 status===1 的行数"
+        // 6 个 tab 角标字段 = "该 tab 列表里 status===1 的行数"
         // 之前 doneCount/myApplyCount/ccCount/myCcCount 是"全 status 总数"，
         // allRunningCount 是 5 路相加（含挂起 + 重复），与前端 list 显示对不上。
-        // 20261015-P1-7b：11 个 COUNT 全部下沉到 TaskFrontendCompatQueryService，
+        // 11 个 COUNT 全部下沉到 TaskFrontendCompatQueryService，
         // 原先是直接调 3 个 Mapper 的 11 个方法。
         Map<String, Long> counts = taskFrontendCompatQueryService.batchCounts(uid);
 
@@ -190,7 +189,7 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260804-新增：formId 维度的批量计数（替代原先 /tableData/getUserTaskNum 的占位实现）。
+     * formId 维度的批量计数（替代原先 /tableData/getUserTaskNum 的占位实现）。
      * <p>对应前端 approval 页面"按表单筛选"路径。每个字段都是流程"运行中"实例数。
      * <p>字段命名与 /counts 保持一致，前端 updateCounts 可直接共用映射逻辑。
      */
@@ -201,7 +200,7 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedUserId = CurrentUser.id(userId);
         final String uid = resolvedUserId;
         final String fid = formId;
-        // 20261015-P1-7b：5 个 COUNT 下沉到应用服务，原先是直接调 InstInfoMapper。
+        // 5 个 COUNT 下沉到应用服务，原先是直接调 InstInfoMapper。
         Map<String, Long> counts = taskFrontendCompatQueryService.batchCountsByFormId(uid, fid);
 
         return R.ok(counts);
@@ -224,7 +223,7 @@ public class WorkflowTaskFrontendCompatController {
 
         List<TaskVO> list = taskApplicationService.getMyDoneTasks(userId, offset, resolvedPageSize);
         long total = taskApplicationService.getMyDoneTasksCount(userId);
-        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        // 补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
         taskFrontendCompatQueryService.enrichTaskDisplay(list);
         return R.ok(Map.of("list", list, "total", total, "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
@@ -244,9 +243,9 @@ public class WorkflowTaskFrontendCompatController {
         int rawPageNo = pageNum != null ? pageNum : (page != null ? page : 1);
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
-        // 20260723-修复：前端 fetchMyApplyList 不传 userId 时不能让 starter=null 全表返回，
+        // 前端 fetchMyApplyList 不传 userId 时不能让 starter=null 全表返回，
         // 也不能让 SQL 漏掉 starter 过滤导致出现跨用户的流程混入。
-        // 20261017-chenweihua-安全加固(N-05)：进一步收紧为只认登录态 —— 原来还优先采信
+        // 进一步收紧为只认登录态 —— 原来还优先采信
         // 客户端传入的 userId，传别人的 ID 就能拉到别人的申请列表。
         String resolvedUserId = CurrentUser.id(userId);
 
@@ -261,7 +260,7 @@ public class WorkflowTaskFrontendCompatController {
         List<InstInfoVO> instList = processInstanceApplicationService.queryPage(query);
         long total = processInstanceApplicationService.countByQuery(query);
         List<TaskVO> list = instList.stream().map(this::toMyApplyTask).filter(Objects::nonNull).toList();
-        // 20260801-诊断：打第一条 vo 实际序列化前后的 sn/businessKey,
+        // 打第一条 vo 实际序列化前后的 sn/businessKey,
         //          帮用户确认"toMyApplyTask 漏设 sn"修复是否生效。
         // 同时打"同一实例"在 [/all] tab 也有的值，用于跨 tab 对账。
         if (log.isInfoEnabled() && !list.isEmpty()) {
@@ -269,7 +268,7 @@ public class WorkflowTaskFrontendCompatController {
             log.info("[诊断-my-apply] userId={} listSize={} firstVo.sn='{}' firstVo.businessKey='{}' firstVo.instId='{}'",
                     resolvedUserId, list.size(), first.getSn(), first.getBusinessKey(), first.getInstId());
         }
-        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        // 补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
         taskFrontendCompatQueryService.enrichTaskDisplay(list);
         return R.ok(Map.of("list", list, "total", total, "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
@@ -289,12 +288,12 @@ public class WorkflowTaskFrontendCompatController {
         int rawPageNo = pageNum != null ? pageNum : (page != null ? page : 1);
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
-        // 解析 userId：20261017-chenweihua-安全加固(N-05) 起只认登录态，忽略客户端传入的 userId。
+        // 解析 userId： 起只认登录态，忽略客户端传入的 userId。
         String resolvedUserId = CurrentUser.id(userId);
         // lambda 捕获要求 effectively final：提取一份 final 副本供后续 lambda 使用
         final String uid = resolvedUserId;
 
-        // 20260724-修复：旧的 /all 实现走 processInstanceApplicationService.queryPage 全表查询，
+        // 旧的 /all 实现走 processInstanceApplicationService.queryPage 全表查询，
         // 1) 不区分“与我有关”的流程 → 把组织里所有流程都拉了回来，加 delete_status 过滤后仍出现“少于个人 tab”假象；
         // 2) 与“个人全景”的语义完全不一致（应该是 个人五路并集 后按 instId 去重）。
         // 新实现 = 我的待办 ∪ 我的已办 ∪ 我的申请 ∪ 我抄送的 ∪ 抄送我的，按 instId 去重，
@@ -314,7 +313,7 @@ public class WorkflowTaskFrontendCompatController {
             List<InstInfo> myApplyPos = taskFrontendCompatQueryService.findMyApplyForUnion(uid, perSourceCap);
             java.util.Map<String, String> applyHandlerMap = batchCurhandler(myApplyPos.stream()
                     .map(InstInfo::getInstId).filter(java.util.Objects::nonNull).toList());
-            // 20261015-P1-7b：预取本路发起人真实姓名，替换原 static ConcurrentHashMap 缓存
+            // 预取本路发起人真实姓名，替换原 static ConcurrentHashMap 缓存
             // （无上限、不失效、跨租户共享）。一次 IN 查询既消除 N+1 也不再需要缓存。
             Map<String, String> applyStarterNames = taskFrontendCompatQueryService.findRealNames(
                     myApplyPos.stream().map(InstInfo::getStarter)
@@ -401,7 +400,7 @@ public class WorkflowTaskFrontendCompatController {
             int fromIndex = (resolvedPageNo - 1) * resolvedPageSize;
             int toIndex = Math.min(fromIndex + resolvedPageSize, merged.size());
             List<TaskVO> pageList = fromIndex >= merged.size() ? List.of() : merged.subList(fromIndex, toIndex);
-            // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+            // 补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
             taskFrontendCompatQueryService.enrichTaskDisplay(pageList);
 
             return R.ok(Map.of("list", pageList, "total", total,
@@ -413,7 +412,7 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20261026-chenweihua-新增：流程实例日历数据。
+     * 新增：流程实例日历数据。
      *
      * <p>日历视图（日 / 周 / 月）要画的是「流程实例的时间条」：
      * <ul>
@@ -499,7 +498,7 @@ public class WorkflowTaskFrontendCompatController {
 
     /**
      * 批量补全 instId → InstInfo。
-     * 20261015-P1-7b：原实现自行按 500 条分片直连 instInfoMapper.selectByInstIds，
+     * 7b：原实现自行按 500 条分片直连 instInfoMapper.selectByInstIds，
      * 现已下沉到 TaskFrontendCompatQueryService（分批逻辑与「单片失败不抛出」的
      * 容错语义一并保留）。
      */
@@ -509,7 +508,7 @@ public class WorkflowTaskFrontendCompatController {
 
     /**
      * 批量补全 instId → curhandler。
-     * 20261015-P1-7b：原实现直连 instStepMapper.selectCurrentStepsByInstIds 并手写
+     * 7b：原实现直连 instStepMapper.selectCurrentStepsByInstIds 并手写
      * InstStepPO → Map 的转换，现已下沉到应用服务（经 domain 端口
      * InstStepQueryRepository.findCurrentStepsByInstIds，出参 InstStepBrief）。
      */
@@ -532,7 +531,7 @@ public class WorkflowTaskFrontendCompatController {
         vo.setInstId(po.getInstId());
         vo.setProcKey(po.getProcKey());
         vo.setProcId(po.getProcId());
-        // 20261127-chenweihua：instName 取实例标题（name，与详情页同源），流程定义名只作兜底
+        // instName 取实例标题（name，与详情页同源），流程定义名只作兜底
         vo.setInstName(po.getName() != null && !po.getName().isBlank() ? po.getName() : po.getProcessName());
         vo.setSn(po.getSn());
         vo.setStatus(po.getStatus());
@@ -542,8 +541,8 @@ public class WorkflowTaskFrontendCompatController {
         // 申请人 = inst_info.starter（join 用户表填充交给前端/userName展示）
         vo.setStarter(po.getStarter());
         vo.setUserName(po.getStarter());
-        // 20260801-补：starterName = 发起人真名（前端"申请人"列显示）
-        // 20261015-P1-7b：姓名由调用方批量预取后传入，替换原 static USER_NAME_CACHE 的逐条查询
+        // starterName = 发起人真名（前端"申请人"列显示）
+        // 姓名由调用方批量预取后传入，替换原 static USER_NAME_CACHE 的逐条查询
         if (po.getStarter() != null && !po.getStarter().isBlank() && starterNameMap != null) {
             String starterRealName = starterNameMap.get(po.getStarter());
             if (starterRealName != null && !starterRealName.isBlank()) {
@@ -552,19 +551,19 @@ public class WorkflowTaskFrontendCompatController {
         }
         vo.setStartdate(po.getStartime() != null ? po.getStartime().toString() : null);
         vo.setCreateTime(po.getStartime() != null ? po.getStartime().toString() : null);
-        // 20260803-修复：isru 应根据 status 计算，false 表示"流程已结束"，true 表示"流程运行中"
+        // isru 应根据 status 计算，false 表示"流程已结束"，true 表示"流程运行中"
         vo.setIsru(po.getStatus() == null || po.getStatus() != 3);
         vo.setIsEnd(po.getStatus() != null && po.getStatus() == 3 ? 1 : 0);
         vo.setBusinessKey(po.getBusinessKey());
         /**
-         * 20260801-补：透传业务类型（fe_wf_inst_info.business_type）——
+         * 透传业务类型（fe_wf_inst_info.business_type）——
          * enrichTasks 走 selectByInstId 会设，但 myApplyTaskFromInstPo 直接吃 PO 也要设，
          * 否则"我的申请"和"全部"tab 的"业务类型"列空缺。
          */
         vo.setBusinessType(po.getBusinessType());
         vo.setHoldUpStatus(po.getHoldUpStatus());
         /**
-         * 20260801-修复：流程已结束（status 3/9/99）→ 显式置 null curhandler。
+         * 流程已结束（status 3/9/99）→ 显式置 null curhandler。
          * 旧实现：handlerMap.get(...) 对已结束实例本就是 null（SQL 过滤了 deal_time IS NULL），
          * 但前端列兜底链会把 row.userName（=starter）当成"当前办理人"显示，造成流程已结束还显示"申请人"。
          * 即便后端返回 null，前端也有兜底链把 userName 顶上，所以必须前端后端一起改：
@@ -594,7 +593,7 @@ public class WorkflowTaskFrontendCompatController {
         int rawPageNo = pageNum != null ? pageNum : (page != null ? page : 1);
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
-        // 20261121-chenweihua：D9 —— 抄送列表强制登录态：一律取当前登录用户，
+        // D9 —— 抄送列表强制登录态：一律取当前登录用户，
         // 忽略前端传入的 userId，杜绝越权读取他人抄送（与本控制器 my-launch 等接口 CurrentUser.id 口径一致）。
         // 用 final 局部变量承接（下方过滤 lambda 捕获它，参数 userId 不能被重赋值）。
         final String currentUserId = CurrentUser.id(userId);
@@ -623,7 +622,7 @@ public class WorkflowTaskFrontendCompatController {
             return true;
         }).toList();
 
-        // 20260717-修复：批量查询 inst_info 补全抄送列表字段（对齐旧端 /process/instlist 的抄送返回结构）
+        // 批量查询 inst_info 补全抄送列表字段（对齐旧端 /process/instlist 的抄送返回结构）
         // 旧端返回字段：instid/name/sn/status/urgency/curstep/curhandler/userName/startdate/ccTime/readTime
         java.util.Set<String> ccInstIds = filtered.stream()
                 .map(InstCc::getInstId)
@@ -631,7 +630,7 @@ public class WorkflowTaskFrontendCompatController {
                 .collect(java.util.stream.Collectors.toSet());
         java.util.Map<String, InstInfo> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
 
-        // 20261121-chenweihua：D9 —— 分类过滤改为真实解析（原实现用空串占位，传 categoryId 必返回空）。
+        // D9 —— 分类过滤改为真实解析（原实现用空串占位，传 categoryId 必返回空）。
         // 实例不存 categoryId，分类挂在流程模型上：procKey → 最新模型 categoryId（= 前端分类树节点 id）。
         // 仅在用户选了分类时才解析，未选分类零额外查询；无分类的实例在选了分类时自然被过滤掉。
         if (categoryId != null && !categoryId.isBlank()) {
@@ -659,14 +658,14 @@ public class WorkflowTaskFrontendCompatController {
         }
         int toIndex = Math.min(fromIndex + resolvedPageSize, filtered.size());
         List<InstCc> pageSlice = filtered.subList(fromIndex, toIndex);
-        // 20261015-P1-7b：只对本页数据预取发起人姓名（一次 IN 查询），替换原逐条查 sys_user
+        // 只对本页数据预取发起人姓名（一次 IN 查询），替换原逐条查 sys_user
         Map<String, String> starterNameMap = taskFrontendCompatQueryService.findRealNames(
                 TaskFrontendCompatQueryService.collectStarterIds(pageSlice, instMap));
         List<TaskVO> list = pageSlice.stream()
                 .map(cc -> toCcTask(cc, instMap, handlerMap, starterNameMap))
                 .filter(Objects::nonNull)
                 .toList();
-        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        // 补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
         taskFrontendCompatQueryService.enrichTaskDisplay(list);
         return R.ok(java.util.Map.of("list", list, "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
@@ -700,13 +699,13 @@ public class WorkflowTaskFrontendCompatController {
         int rawPageNo = pageNum != null ? pageNum : (page != null ? page : 1);
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
-        // 解析 userId：20261017-chenweihua-安全加固(N-05) 起只认登录态，忽略客户端传入的 userId。
+        // 解析 userId： 起只认登录态，忽略客户端传入的 userId。
         String resolvedUserId = CurrentUser.id(userId);
 
         // SQL 级别分页和过滤
         try {
             int offset = (resolvedPageNo - 1) * resolvedPageSize;
-            // 20261015-P1-7b：原直连 instInfoMapper.selectByStarterWithFilter /
+            // 原直连 instInfoMapper.selectByStarterWithFilter /
             // countByStarterWithFilter，已下沉到应用服务（SQL 的 keyword/sn 动态条件
             // 与 ORDER BY create_time DESC 逐字保留）
             List<InstInfo> pageList = taskFrontendCompatQueryService.findMyLaunchPage(
@@ -718,7 +717,7 @@ public class WorkflowTaskFrontendCompatController {
                 TaskVO vo = new TaskVO();
                 vo.setInstId(inst.getInstId());
                 // InstInfo 领域模型没有 PO 的 getTitle() 别名，直接用 name 列
-                // 20261127-chenweihua：instName 必须是实例标题（fe_wf_inst_info.name，与详情页同源），
+                // instName 必须是实例标题（fe_wf_inst_info.name，与详情页同源），
                 // 只有标题为空（未配置标题表达式）时才回落到流程定义名 process_name
                 vo.setInstName(inst.getName() != null && !inst.getName().isBlank()
                         ? inst.getName() : inst.getProcessName());
@@ -730,7 +729,7 @@ public class WorkflowTaskFrontendCompatController {
                 vo.setCurrentStepName(inst.getCurrentStepName());
                 vo.setCurstep(inst.getCurrentStepName());
                 vo.setStarter(inst.getStarter());
-                // 20260803-修复：isru 应根据 status 计算，不是固定 false
+                // isru 应根据 status 计算，不是固定 false
                 vo.setIsru(inst.getStatus() == null || inst.getStatus() != 3);
                 vo.setIsEnd(inst.getStatus() != null && inst.getStatus() == 3 ? 1 : 0);
                 vo.setHoldUpStatus(inst.getHoldUpStatus());
@@ -753,7 +752,7 @@ public class WorkflowTaskFrontendCompatController {
      */
     @PostMapping("/approve")
     @Operation(summary = "快捷审批(直接同意)")
-    // 20261015-chenweihua：补幂等并归入 wf:complete 业务域。
+    // 补幂等并归入 wf:complete 业务域。
     // 为什么：此前该兼容入口与 /wf/task/complete、/process/submit 各自独立，
     // 前端从不同入口重复提交同一 taskId 时互不感知，会被重复处理。
     @Idempotent(key = "#data['taskId'] + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
@@ -770,7 +769,7 @@ public class WorkflowTaskFrontendCompatController {
         }
 
         // 获取 userId（可选）
-        // 20261017-chenweihua-安全加固(N-05)：审批人只认登录态，忽略请求体里传入的 userId
+        // 审批人只认登录态，忽略请求体里传入的 userId
         String userId = CurrentUser.id();
 
         try {
@@ -805,7 +804,7 @@ public class WorkflowTaskFrontendCompatController {
             return R.fail("任务ID不能为空");
         }
 
-        // 20261017-chenweihua-安全加固(N-05)：审批人只认登录态，忽略请求体里传入的 userId
+        // 审批人只认登录态，忽略请求体里传入的 userId
         String userId = CurrentUser.id();
 
         try {
@@ -900,14 +899,14 @@ public class WorkflowTaskFrontendCompatController {
         }
         int toIndex = Math.min(fromIndex + resolvedPageSize, filtered.size());
         List<InstCc> pageSlice = filtered.subList(fromIndex, toIndex);
-        // 20261015-P1-7b：只对本页数据预取发起人姓名（一次 IN 查询），替换原逐条查 sys_user
+        // 只对本页数据预取发起人姓名（一次 IN 查询），替换原逐条查 sys_user
         Map<String, String> starterNameMap = taskFrontendCompatQueryService.findRealNames(
                 TaskFrontendCompatQueryService.collectStarterIds(pageSlice, instMap));
         List<TaskVO> list = pageSlice.stream()
                 .map(cc -> toCcTask(cc, instMap, handlerMap, starterNameMap))
                 .filter(Objects::nonNull)
                 .toList();
-        // 20261112-chenweihua：补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
+        // 补「当前办理人姓名」与「业务类型分类兜底」，curhandler 原值不动
         taskFrontendCompatQueryService.enrichTaskDisplay(list);
         return R.ok(java.util.Map.of("list", list, "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
     }
@@ -921,7 +920,7 @@ public class WorkflowTaskFrontendCompatController {
         log.info("[确认抄送] id={}", id);
         try {
             Long ccId = Long.parseLong(id);
-            // 20261015-P1-7b：原直连 instCcMapper.updateReadTimeByCcId(ccId, now())，
+            // 原直连 instCcMapper.updateReadTimeByCcId(ccId, now())，
             // 改用已有的 InstCcApplicationService.updateCcReadTimeByCcId（同一 domain 端口，
             // readTime 由服务内部取 now()，语义一致）
             instCcApplicationService.updateCcReadTimeByCcId(ccId);
@@ -941,7 +940,7 @@ public class WorkflowTaskFrontendCompatController {
         log.info("[删除抄送] id={}", id);
         try {
             Long ccId = Long.parseLong(id);
-            // 20261015-P1-7b：原直连 instCcMapper.deleteByCcId，改走应用服务。
+            // 原直连 instCcMapper.deleteByCcId，改走应用服务。
             // 刻意不复用 InstCcApplicationService.deleteCc —— 那个方法会额外写操作日志，
             // 本次只做分层搬迁，不借机新增副作用。
             int rows = taskFrontendCompatQueryService.deleteCcById(ccId);
@@ -972,7 +971,7 @@ public class WorkflowTaskFrontendCompatController {
         }
         List<OpinionVO> list;
         if (stepId != null && !stepId.isBlank()) {
-            // 20261016-chenweihua：原按 stepId 单查，instId 被丢弃 → 跨实例串意见。改用组合查询。
+            // 原按 stepId 单查，instId 被丢弃 → 跨实例串意见。改用组合查询。
             list = opinionApplicationService.getOpinionsByInstIdAndStepId(instId, stepId)
                     .stream()
                     .map(po -> org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter.INSTANCE.toOpinionVO(po))
@@ -1024,7 +1023,7 @@ public class WorkflowTaskFrontendCompatController {
     @Operation(summary = "获取快捷意见列表")
     public R<List<QuickOpinionDTO>> quickOpinionList(@RequestParam(required = false) String userId) {
         log.info("[快捷意见列表] userId={}", userId);
-        // 20261017-chenweihua-安全加固(N-05)：快捷意见是个人配置，只查登录人自己的，忽略传入的 userId
+        // 快捷意见是个人配置，只查登录人自己的，忽略传入的 userId
         Long resolvedUserId = Long.valueOf(CurrentUser.id());
         List<QuickOpinionDTO> list = quickOpinionService.list(resolvedUserId);
         return R.ok(list);
@@ -1038,7 +1037,7 @@ public class WorkflowTaskFrontendCompatController {
     @Operation(summary = "获取快捷意见分组列表")
     public R<List<Map<String, Object>>> quickOpinionGroupList(@RequestParam(required = false) String userId) {
         log.info("[快捷意见分组] userId={}", userId);
-        // 20261017-chenweihua-安全加固(N-05)：快捷意见分组是个人配置，只查登录人自己的
+        // 快捷意见分组是个人配置，只查登录人自己的
         Long resolvedUserId = Long.valueOf(CurrentUser.id());
         List<QuickOpinionDTO> opinions = quickOpinionService.list(resolvedUserId);
         // 按 groupId 分组
@@ -1089,7 +1088,7 @@ public class WorkflowTaskFrontendCompatController {
     public R<Void> unfavorite(@RequestBody Map<String, Object> data) {
         log.info("[取消收藏] data={}", data);
         String procKey = data.get("procKey") != null ? String.valueOf(data.get("procKey")) : null;
-        // 20261017-chenweihua-安全加固(N-05)：收藏主体只认登录态，忽略请求体里的 userId
+        // 收藏主体只认登录态，忽略请求体里的 userId
         String userId = CurrentUser.id(data.get("userId") == null ? null : String.valueOf(data.get("userId")));
 
         try {
@@ -1117,7 +1116,7 @@ public class WorkflowTaskFrontendCompatController {
             @RequestParam(required = false) Integer size) {
         log.info("[收藏列表] userId={}, keyword={}, page={}, size={}", userId, keyword, page, size);
 
-        // 20261017-chenweihua-安全加固(N-05)：收藏列表只查登录人自己的，忽略客户端传入的 userId
+        // 收藏列表只查登录人自己的，忽略客户端传入的 userId
         userId = CurrentUser.id(userId);
 
         try {
@@ -1228,7 +1227,7 @@ public class WorkflowTaskFrontendCompatController {
         if (instId == null || instId.isBlank()) {
             return R.fail("流程实例ID不能为空");
         }
-        // 20261017-chenweihua-安全加固(N-05)：删除流程的操作人只认登录态，忽略客户端传入的 operatorId
+        // 删除流程的操作人只认登录态，忽略客户端传入的 operatorId
         String resolvedOperatorId = CurrentUser.id(operatorId);
         try {
             // 调用 ProcessInstanceController 相同的服务方法
@@ -1254,7 +1253,7 @@ public class WorkflowTaskFrontendCompatController {
             return R.fail("流程实例ID不能为空");
         }
 
-        // 20261017-chenweihua-安全加固(N-05)：催办发起人只认登录态，忽略 query/body 里的 userId/me/operatorId
+        // 催办发起人只认登录态，忽略 query/body 里的 userId/me/operatorId
         String resolvedUserId = CurrentUser.id(userId);
 
         // 对齐约束：task 模块催办必须走真实落库链路，禁止“返回成功但不生成催办记录”的假可用。
@@ -1282,7 +1281,7 @@ public class WorkflowTaskFrontendCompatController {
             return R.fail("任务ID不能为空");
         }
 
-        // 20261017-chenweihua-安全加固(N-05)：签收人只认登录态，忽略 query/body 里的 userId/me/operatorId
+        // 签收人只认登录态，忽略 query/body 里的 userId/me/operatorId
         String resolvedUserId = CurrentUser.id(userId);
         taskApplicationService.claimTask(resolvedTaskId, resolvedUserId);
         return R.ok();
@@ -1290,13 +1289,13 @@ public class WorkflowTaskFrontendCompatController {
 
     @PostMapping("/complete")
     @Operation(summary = "完成任务")
-    // 20261015-chenweihua：补幂等并归入 wf:complete 业务域，与主审批入口互斥。
+    // 补幂等并归入 wf:complete 业务域，与主审批入口互斥。
     @Idempotent(key = "#body.getTaskId() + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
                 scope = "wf:complete",
                 expireSeconds = 30,
                 message = "任务正在提交中，请勿重复提交")
     public R<String> complete(@Validated @RequestBody TaskActionDTO body) {
-        // 20261121-chenweihua：D3 会签"仅记录意见不推进流程"时，data 返回提示文案
+        // D3 会签"仅记录意见不推进流程"时，data 返回提示文案
         // （如"会签意见已记录，待主办人提交"），前端据此展示；正常推进 data=null。
         // 注意用 ok(msg, data) 双参重载，避免 ok(String) 被解析为"设置消息"而非"设置数据"。
         String collabMessage = taskApplicationService.completeTask(body.getTaskId(), body);
@@ -1304,7 +1303,7 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260731-新增：流程数据完整性诊断接口。
+     * 流程数据完整性诊断接口。
      * <p>
      * 用于排查"步骤条不更新/操作日志缺失"等数据完整性问题。
      * 调用：GET /workflow/task/diagnose?instId=YOUR_INST_ID
@@ -1317,7 +1316,7 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260731-新增：流程提交快照查询接口。
+     * 流程提交快照查询接口。
      * <p>
      * 用于回溯"为什么步骤条没前进"的提交历史。
      * 调用：GET /workflow/task/snapshots?instId=YOUR_INST_ID
@@ -1330,7 +1329,7 @@ public class WorkflowTaskFrontendCompatController {
         return R.ok(submitSnapshotService.listSnapshots(instId));
     }
 
-    // 20261118-chenweihua：移除 "/approve" 别名，只保留 /quick-submit。
+    // 移除 "/approve" 别名，只保留 /quick-submit。
     // 原因：本方法原与 approve() 同映射 /approve，且声明在后 —— Spring 对同一 method+path
     // 后注册者覆盖先注册者，导致 /approve 实际执行本方法，approve() 上的
     // @Idempotent(key=taskId+userId, scope=wf:complete, 30s) 完全失效。
@@ -1377,7 +1376,7 @@ public class WorkflowTaskFrontendCompatController {
         body.setTaskId(stringValue(data, "taskId", "id"));
         body.setInstId(stringValue(data, "instId", "procInstId"));
         body.setStepId(stringValue(data, "stepId", "stepKey"));
-        // 20261017-chenweihua-安全加固(N-05)：审批动作的执行人只认登录态，忽略 data 里的 userId/me
+        // 审批动作的执行人只认登录态，忽略 data 里的 userId/me
         body.setUserId(CurrentUser.id());
         body.setOpinion(stringValue(data, "opinion", "comment"));
         body.setActionType(stringValue(data, "actionType", "action", "button", "erjiType"));
@@ -1401,11 +1400,11 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260801-新增：根据 userId 查 sys_user.nickName。
+     * 根据 userId 查 sys_user.nickName。
      * 用途：抄送 / 我的申请 路径补 starterName（前端"申请人"列显示真名，非 userId 字符串）。
      * 失败/未命中节点返回 null，调用方应保留原 userId 作为兜底。
      *
-     * <p>20261015-P1-7b：原实现自己注入 SysUserMapper 查两遍（selectUserDetailById +
+     * <p>：原实现自己注入 SysUserMapper 查两遍（selectUserDetailById +
      * selectByLoginName），并用一个 static ConcurrentHashMap 缓存结果 —— 那个缓存
      * 无上限、不失效、跨租户共享，既是内存泄漏也是脏数据源。现已改为单行委托
      * {@link TaskFrontendCompatQueryService#findRealName(String)}，由 domain 端口
@@ -1441,7 +1440,7 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260803-修复：toMyApplyTask 缺少 status/isru/isEnd/holdUpStatus 字段，
+     * toMyApplyTask 缺少 status/isru/isEnd/holdUpStatus 字段，
      * 导致「我的申请」tab 显示"进行中"（前端兜底值），与「我已办理」tab 状态不一致。
      * 
      * 与 myApplyTaskFromInstPo / toCcTask 对齐，补充这些字段：
@@ -1458,11 +1457,11 @@ public class WorkflowTaskFrontendCompatController {
         vo.setTaskId(inst.getTaskid());
         vo.setInstId(inst.getInstId());
         vo.setProcKey(inst.getProcId());
-        // 20261127-chenweihua：instName 取实例标题（name，与详情页同源），流程定义名只作兜底
+        // instName 取实例标题（name，与详情页同源），流程定义名只作兜底
         vo.setInstName(inst.getName() != null && !inst.getName().isBlank() ? inst.getName() : inst.getProcessName());
         vo.setStepId(inst.getStepid());
         vo.setStepName(inst.getCurrentStepName());
-        // 20260801-修复：申请人 = 流程发起人真名（前端"申请人"列显示）：
+        // 申请人 = 流程发起人真名（前端"申请人"列显示）：
         //   - starterName ← 优先来自 InstInfoVO.userName（service 已 join sys_user）
         //   - 也直接调 resolveUserRealName 兜底（兼容 service 没 join 的旧路径）
         //   - starter 同 setStarter
@@ -1477,9 +1476,9 @@ public class WorkflowTaskFrontendCompatController {
             vo.setStarterName(starterRealName);
         }
         vo.setCreateTime(inst.getCreateTime() != null ? inst.getCreateTime().toString() : null);
-        // 20260711-透传当前办理人（来自 fe_wf_inst_step.curhandler，多人逗号分隔）
+        // fe_wf_inst_step.curhandler，多人逗号分隔）
         vo.setCurhandler(inst.getCurhandler());
-        // 20260801-修复：透传流水号（sn）和业务主键（businessKey）。
+        // 透传流水号（sn）和业务主键（businessKey）。
         //   旧实现漏设这两个字段，导致「我的申请」tab 的"流水号"列始终显示
         //   row.instanceId.slice(0, 8)（前端兜底），与「全部」tab 显示的真实 sn
         //   （来自 fe_wf_inst_info.sn，例如 "SN1785456644490"）不一致。
@@ -1488,7 +1487,7 @@ public class WorkflowTaskFrontendCompatController {
         vo.setSn(inst.getSn());
         vo.setBusinessKey(inst.getBusinessKey());
         vo.setBusinessType(inst.getBusinessType());
-        // 20260803-修复：补充 status/isru/isEnd/holdUpStatus，与 myApplyTaskFromInstPo 对齐
+        // 补充 status/isru/isEnd/holdUpStatus，与 myApplyTaskFromInstPo 对齐
         Integer status = inst.getStatus();
         vo.setStatus(status);
         vo.setIsEnd(status != null && status == 3 ? 1 : 0);
@@ -1498,13 +1497,13 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260717-修复：抄送列表字段对齐旧端 /process/instlist。
+     * 抄送列表字段对齐旧端 /process/instlist。
      * 旧端返回：instid/name/sn/status/urgency/curstep/curhandler/userName/startdate/ccTime/readTime
      *
      * @param cc             抄送记录原始对象
      * @param instMap        实例ID→实例信息的映射（用于补全 name/sn/status/urgency/startdate/userName 等字段）
      * @param handlerMap     实例ID→当前办理人的映射（用于补全 curhandler 字段）
-     * @param starterNameMap 实例ID→发起人真实姓名的预取映射（20261015-P1-7b 新增，替换逐条查 sys_user）
+     * @param starterNameMap 实例ID→发起人真实姓名的预取映射（ 新增，替换逐条查 sys_user）
      */
     private TaskVO toCcTask(InstCc cc,
                            java.util.Map<String, InstInfo> instMap,
@@ -1518,7 +1517,7 @@ public class WorkflowTaskFrontendCompatController {
         vo.setTaskId(cc.getTaskId());
         vo.setInstId(cc.getInstId());
         // name / instName（标题优先，流程名兜底）
-        // 20261127-chenweihua：优先取实例当前标题（fe_wf_inst_info.name，与详情页同源），
+        // 优先取实例当前标题（fe_wf_inst_info.name，与详情页同源），
         // 抄送记录里的 title 只是抄送当时的快照，可能已过期，故排在实例标题之后
         String name = firstNonBlank(inst != null ? inst.getName() : null,
                 cc.getTitle(),
@@ -1538,7 +1537,7 @@ public class WorkflowTaskFrontendCompatController {
             vo.setProcId(inst.getProcId());
             vo.setBusinessKey(inst.getBusinessKey());
             /**
-             * 20260801-补：透传业务类型（fe_wf_inst_info.business_type）。
+             * 透传业务类型（fe_wf_inst_info.business_type）。
              * 旧实现 toCcTask 没设，前端"业务类型"列空缺；与 myApplyTaskFromInstPo 一致补上。
              */
             vo.setBusinessType(inst.getBusinessType());
@@ -1551,7 +1550,7 @@ public class WorkflowTaskFrontendCompatController {
         vo.setCurstep(cc.getStepName());
         vo.setCurrentStepName(cc.getStepName());
         /**
-         * 20260801-修复：curhandler 也要按"流程是否已结束"判定（之前直接 handlerMap.get(...)，
+         * curhandler 也要按"流程是否已结束"判定（之前直接 handlerMap.get(...)，
          * 已结束实例该 map 里本就是 null，但走这条路径的抄送列表里也可能混入运行中流程），
          * 这里显式走 isEnd 判定：
          *   - status 3/9/99 → 流程已结束/退回/作废，curhandler 显式 null（无"当前办理人"）
@@ -1563,7 +1562,7 @@ public class WorkflowTaskFrontendCompatController {
         vo.setCurhandler(curhandler);
         vo.setCurrentHandler(curhandler);
         /**
-         * 20260801-修复：申请人（发起人）原本是 userId 字符串 → 改为显示真名。
+         * 申请人（发起人）原本是 userId 字符串 → 改为显示真名。
          * 旧实现：vo.setUserName(inst.getStarter())，直接把 userId 字符串赋给 userName，
          *         前端"申请人"列里就显示 "1" 这种 userId。
          * 修法：
@@ -1577,7 +1576,7 @@ public class WorkflowTaskFrontendCompatController {
         if (inst != null && inst.getStarter() != null) {
             vo.setStarter(inst.getStarter());
             vo.setUserName(inst.getStarter());
-            // 20261015-P1-7b：姓名由调用方批量预取后传入，替换原逐条查 sys_user
+            // 姓名由调用方批量预取后传入，替换原逐条查 sys_user
             String starterRealName = starterNameMap == null ? null : starterNameMap.get(inst.getStarter());
             if (starterRealName != null && !starterRealName.isBlank()) {
                 vo.setStarterName(starterRealName);
@@ -1587,7 +1586,7 @@ public class WorkflowTaskFrontendCompatController {
         vo.setCreateTime(cc.getCreateTime() != null ? cc.getCreateTime().toString() : null);
         vo.setCcTime(cc.getCcTime() != null ? cc.getCcTime().toString() : null);
         vo.setReadTime(cc.getReadTime() != null ? cc.getReadTime().toString() : null);
-        // 20260801-修复：isEnd / isru 按实际 inst.status 推断，不再固定 isEnd=1 / isru=false。
+        // isEnd / isru 按实际 inst.status 推断，不再固定 isEnd=1 / isru=false。
         // 旧实现：抄送列表所有数据都被标 isEnd=1，导致即使抄送关联的流程还在运行中，前端也走"已结束"分支，
         //         表现为"运行中流程的"当前办理人"显示 —"。
         boolean ccInstEnded = inst != null && inst.getStatus() != null
@@ -1604,7 +1603,7 @@ public class WorkflowTaskFrontendCompatController {
         if (body == null || body.getTaskId() == null || body.getTaskId().isBlank()) {
             return R.fail("任务ID不能为空");
         }
-        // 20261017-chenweihua-安全加固(N-05)：驳回操作人只认登录态，忽略 body 里的 userId
+        // 驳回操作人只认登录态，忽略 body 里的 userId
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.rejectTask(body.getTaskId(), body.getOpinion(), userId);
         return R.ok();
@@ -1620,7 +1619,7 @@ public class WorkflowTaskFrontendCompatController {
         if (body.getTargetStepId() == null || body.getTargetStepId().isBlank()) {
             return R.fail("目标步骤ID不能为空");
         }
-        // 20261121-P1-4 安全加固：与 /reject 对齐——操作人只认登录态，忽略 body 里的 userId，
+        // 安全加固：与 /reject 对齐——操作人只认登录态，忽略 body 里的 userId，
         // 防止冒用他人身份驳回/跳转其任务（服务层 verifyOperatorAuthorized 还会再校验办理人身份）。
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.rejectTaskToStep(body.getTaskId(), body.getTargetStepId(), body.getOpinion(), userId);
@@ -1633,7 +1632,7 @@ public class WorkflowTaskFrontendCompatController {
         if (body == null || body.getInstId() == null || body.getInstId().isBlank()) {
             return R.fail("流程实例ID不能为空");
         }
-        // 20261017-chenweihua-安全加固(N-05)：撤回操作人只认登录态，忽略 body 里的 userId
+        // 撤回操作人只认登录态，忽略 body 里的 userId
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.withdrawProcess(body.getInstId(), userId, body.getOpinion());
         return R.ok();
@@ -1648,7 +1647,7 @@ public class WorkflowTaskFrontendCompatController {
         if (body.getTargetUserId() == null || body.getTargetUserId().isBlank()) {
             return R.fail("目标用户ID不能为空");
         }
-        // 20261017-chenweihua-安全加固(N-05)：委托操作人只认登录态，忽略 body 里的 userId
+        // 委托操作人只认登录态，忽略 body 里的 userId
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.delegateTask(body.getTaskId(), body.getTargetUserId(), userId);
         return R.ok();
@@ -1666,10 +1665,9 @@ public class WorkflowTaskFrontendCompatController {
         if (body.getUserId() == null || body.getUserId().isBlank()) {
             return R.fail("用户ID不能为空");
         }
-        // 20260718-通过 taskId 查 instId/stepId 用于操作日志（taskId 对应 act_ru_task.id_）
+        // taskId 查 instId/stepId 用于操作日志（taskId 对应 act_ru_task.id_）
         String[] instInfo = lookupInstInfoByTaskId(body.getTaskId());
         taskApplicationService.transferTask(body.getTaskId(), body.getTargetUserId(), body.getUserId());
-        // 20260718-记录操作日志
         recordTaskLog(instInfo[0], instInfo[1], body.getTaskId(), body.getUserId(), "TRANSFER",
                 "转派任务至用户=" + body.getTargetUserId(), "SUCCESS");
         return R.ok();
@@ -1703,7 +1701,7 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedInstId = instId;
         String resolvedStepId = stepId;
         String resolvedTargetUserId = targetUserId;
-        // 20261017-chenweihua-安全加固(N-05)：加签操作人只认登录态，不从 body/参数里取
+        // 加签操作人只认登录态，不从 body/参数里取
         String resolvedUserId = CurrentUser.id(userId);
 
         if (body != null) {
@@ -1721,13 +1719,12 @@ public class WorkflowTaskFrontendCompatController {
         if (resolvedTargetUserId == null || resolvedTargetUserId.isBlank()) {
             return R.<String>fail("目标用户ID不能为空");
         }
-        // 20261127-chenweihua：加签语义统一为「给当前进行中的步骤增加一个经办人」，
+        // 加签语义统一为「给当前进行中的步骤增加一个经办人」，
         // 与监控页「增加临时经办人」走完全同一条链路（写临时会签记录 + 补经办人待办 +
         // Flowable 候选 + 意见 + 操作日志）。原实现只加 Flowable 候选用户，
         // 被加签人在待办列表里看不到任务，也无法办理。
         taskApplicationService.addTempSignUserByInstStep(resolvedInstId, resolvedStepId,
                 resolvedTargetUserId, resolvedUserId, "加签");
-        // 20260718-记录操作日志
         recordTaskLog(resolvedInstId, resolvedStepId, null, resolvedUserId, "ADD_SIGN",
                 "加签至用户=" + resolvedTargetUserId, "SUCCESS");
         return new R<>(R.SUCCESS_CODE, "加签成功", "加签成功");
@@ -1836,7 +1833,7 @@ public class WorkflowTaskFrontendCompatController {
 
     @PostMapping("/submit")
     @Operation(summary = "自由流程提交(兼容)")
-    // 20261015-chenweihua：补幂等并归入 wf:complete 业务域，与主审批入口互斥。
+    // 补幂等并归入 wf:complete 业务域，与主审批入口互斥。
     @Idempotent(key = "#body.getTaskId() + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
                 scope = "wf:complete",
                 expireSeconds = 30,
@@ -1860,7 +1857,7 @@ public class WorkflowTaskFrontendCompatController {
         if (body.getTargetStepId() == null || body.getTargetStepId().isBlank()) {
             return R.fail("目标步骤ID不能为空");
         }
-        // 20261121-P1-4 安全加固：与 /reject 对齐——操作人只认登录态，忽略 body 里的 userId，
+        // 安全加固：与 /reject 对齐——操作人只认登录态，忽略 body 里的 userId，
         // 防止冒用他人身份驳回/跳转其任务（服务层 verifyOperatorAuthorized 还会再校验办理人身份）。
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.rejectTaskToStep(body.getTaskId(), body.getTargetStepId(), body.getOpinion(), userId);
@@ -1930,7 +1927,7 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260718-新增：通过 taskId 查 instId/stepId 用于操作日志（taskId 对应 act_ru_task.id_）
+     * 通过 taskId 查 instId/stepId 用于操作日志（taskId 对应 act_ru_task.id_）
      * 找不到时返回 ["", ""]，不影响主流程
      */
     private String[] lookupInstInfoByTaskId(String taskId) {
@@ -1952,7 +1949,7 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260718-新增：统一记录任务操作日志（转交/加签/委托/转发/驳回等）
+     * 统一记录任务操作日志（转交/加签/委托/转发/驳回等）
      * 日志写入失败不影响主流程，仅记录 warn
      */
     private void recordTaskLog(String instId, String stepId, String taskId, String operatorId,

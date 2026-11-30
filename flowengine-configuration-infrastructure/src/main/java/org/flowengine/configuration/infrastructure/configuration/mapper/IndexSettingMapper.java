@@ -8,7 +8,7 @@ import org.flowengine.configuration.domain.model.configuration.entity.IndexSetti
 import java.util.List;
 
 /**
- * 20260328-陈伟华-首页设置 Mapper 接口
+ * 首页设置 Mapper 接口
  */
 @Mapper
 public interface IndexSettingMapper extends BaseMapper<IndexSetting> {

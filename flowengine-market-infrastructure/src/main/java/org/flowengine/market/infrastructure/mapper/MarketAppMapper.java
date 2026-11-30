@@ -12,8 +12,6 @@ import org.flowengine.market.infrastructure.persistence.MarketAppPO;
  * 包含原子递增操作（高并发优化）
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface MarketAppMapper extends BaseMapper<MarketAppPO> {

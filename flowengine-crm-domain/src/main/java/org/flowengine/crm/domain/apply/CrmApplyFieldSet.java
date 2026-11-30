@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 /**
  * 办公申请单专有字段（BP-03）。
  *
- * <p>20261103-chenweihua：五种办公申请单（请假 / 出差 / 借款 / 请示 / 拜访）的字段是
+ * <p>：五种办公申请单（请假 / 出差 / 借款 / 请示 / 拜访）的字段是
  * 固定 schema，不是任意 JSON —— 所以它们是真实列（见 FeCrmApproval），
  * form_data 只留「提交那一刻的表单快照」用于留痕。
  *

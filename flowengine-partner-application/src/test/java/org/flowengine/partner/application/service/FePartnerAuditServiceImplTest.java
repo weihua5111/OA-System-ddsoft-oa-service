@@ -42,11 +42,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 专项合规审计族应用服务契约口径测试（契约 05 卷 §5.7 / 附录 A.100.16，真源 demo/audit.ts）。
- * 20261116-chenweihua：钉住计划状态机、发现项四态闭环（整改期限按严重度、验证人≠责任人、退回清空整改说明）、
+ * 钉住计划状态机、发现项四态闭环（整改期限按严重度、验证人≠责任人、退回清空整改说明）、
  * 告警 open→acknowledged→resolved、各校验外壳文案、缺省值与 trim、乐观锁冲突、读面分页归一与过滤。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

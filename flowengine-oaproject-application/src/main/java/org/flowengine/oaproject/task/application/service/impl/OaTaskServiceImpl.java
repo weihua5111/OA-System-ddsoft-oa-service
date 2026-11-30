@@ -39,8 +39,6 @@ import java.util.stream.Collectors;
  * <p>状态机流转校验统一走 {@link OaTaskStatus#canTransition}；
  * 所有写操作落 {@code collab_task_log} 审计留痕。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service("oaProjectTaskServiceImpl")
@@ -111,7 +109,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         }
         // P1-10：补齐原被前端 toQuery 丢弃的筛选条件
         applyAdvancedFilters(qw, query);
-        // 20261115-chenweihua 数据范围服务端强制（P0-05）：原主查询全量返回，
+        //  数据范围服务端强制（P0-05）：原主查询全量返回，
         // MEMBER=self 的矩阵只在前端展示用，抓包即可越权读全员任务
         applyDataScope(qw);
         applyOrdering(qw, query);
@@ -133,7 +131,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         return maskedVO(po);
     }
 
-    /** 20261120-chenweihua 控制器入口专用：查看详情并写查看日志；内部调用仍走单参方法不记查看日志 */
+    /**  控制器入口专用：查看详情并写查看日志；内部调用仍走单参方法不记查看日志 */
     @Override
     public OaTaskVO getTaskDetail(Long id, Long operatorId, String operatorName) {
         OaTaskVO vo = getTaskDetail(id);
@@ -155,7 +153,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     /**
-     * 20261023-chenweihua：直接子任务查询。走 (parent_id) 单条件 + 与主表一致的排序，
+     * 直接子任务查询。走 (parent_id) 单条件 + 与主表一致的排序，
      * 分解面板需要「按 sortOrder 稳定展示」，故与 getTreeView 的 createTime 排序刻意不同。
      */
     @Override
@@ -200,7 +198,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setTags(TaskConverter.joinString(dto.tags()));
         po.setParticipantIds(TaskConverter.joinLong(dto.participantIds()));
         po.setCcIds(TaskConverter.joinLong(dto.ccIds()));
-        // 20261022-chenweihua：新增多选关联列（CSV）
+        // 新增多选关联列（CSV）
         po.setProjectIds(TaskConverter.joinLong(dto.projectIds()));
         po.setGoalIds(TaskConverter.joinLong(dto.goalIds()));
         po.setAssigneeType("single");
@@ -211,7 +209,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setCustomFields(configService.validateCustomFields(dto.projectId(), dto.customFields()));
         po.setSetId(dto.setId());
         po.setCreatorId(userId);
-        // 20261022-chenweihua：负责人支持手选，未指定时回退为创建人（保持旧默认行为）
+        // 负责人支持手选，未指定时回退为创建人（保持旧默认行为）
         Long ownerId = dto.ownerId() == null ? userId : dto.ownerId();
         po.setOwnerId(ownerId);
         po.setCreateBy(userId);
@@ -236,7 +234,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         taskMapper.insert(po);
         // 负责人成员：手选负责人非创建人时姓名服务端不可知（前端展示走 CSV 映射，成员表存 null 名可接受，
         // 与 addTeamWorker 同口径），仅创建人本人时写入其姓名。
-        // 20261022-chenweihua
+        //
         saveMember(po.getId(), ownerId, Objects.equals(ownerId, userId) ? userName : null, "owner");
         writeLog(po.getId(), "create", "创建任务", null, po.getTitle(), userId, userName);
         // P1-06：创建即生成应读名单（负责人/参与人/抄送人）
@@ -275,7 +273,7 @@ public class OaTaskServiceImpl implements OaTaskService {
             po.setPriority(dto.priority());
         }
         if (dto.parentId() != null && !Objects.equals(dto.parentId(), po.getParentId())) {
-            // 20261115-chenweihua 移动父级必须防环 + 重算整棵子树层级（P0-11）：
+            //  移动父级必须防环 + 重算整棵子树层级（P0-11）：
             // 原实现直改 parentId，可造 A→B→A 环，且 level/rootId 全部失真
             CollabTaskPO parent = requireTask(dto.parentId(), "父任务不存在: id=" + dto.parentId());
             assertNoCycle(po.getId(), dto.parentId());
@@ -327,7 +325,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         if (dto.ccIds() != null) {
             po.setCcIds(TaskConverter.joinLong(dto.ccIds()));
         }
-        // 20261022-chenweihua：详情可输入项 + 负责人手选 + 多选关联；update_time 仍由服务端自动维护
+        // 详情可输入项 + 负责人手选 + 多选关联；update_time 仍由服务端自动维护
         if (dto.ownerId() != null) {
             po.setOwnerId(dto.ownerId());
         }
@@ -367,7 +365,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         LocalDateTime now = LocalDateTime.now();
-        // 20261115-chenweihua 整棵子树递归软删（P0-09）：原只删直接子任务，
+        //  整棵子树递归软删（P0-09）：原只删直接子任务，
         // 5 层嵌套下孙任务成孤儿；成员/依赖按子树全量清理，避免悬空引用
         List<Long> subtreeIds = taskMapper.selectSubtreeIds(id);
         // MP 逻辑删除仅置 del_flag=1，不填充删除人/删除时间；此处显式一并写入，
@@ -413,10 +411,10 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Transactional(rollbackFor = Exception.class)
     public void updateTaskStatus(Long id, Integer status, String reason, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
-        // 20261115-chenweihua 状态类端点补归属校验（P0-06）：原仅 update/delete/finish/assign
+        //  状态类端点补归属校验（P0-06）：原仅 update/delete/finish/assign
         // 校验，持 task:task:edit 的任意登录用户可改他人任务状态/进度
         assertTaskCollaborator(po, userId);
-        // 20261120-chenweihua 负责人可直接改任意状态（产品决策：跳跃限制只约束非负责人，
+        //  负责人可直接改任意状态（产品决策：跳跃限制只约束非负责人，
         // 负责人自管任务无需逐级流转）；非负责人仍按 P2-02 项目工作流/默认 9 态状态机校验
         if (!Objects.equals(po.getOwnerId(), userId)
                 && !configService.canTransition(po.getProjectId(), po.getStatus(), status)) {
@@ -460,7 +458,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     /**
-     * 20261023-chenweihua action_desc 是 varchar(500)，用户手填的超长原因不截断会直接让
+     *  action_desc 是 varchar(500)，用户手填的超长原因不截断会直接让
      * 日志插入报错，并把已生效的状态变更一起回滚——「改状态失败」远比「原因显示不全」严重。
      */
     private String truncate(String text, int max) {
@@ -488,7 +486,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     public void finishTask(Long id, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
-        // 20261115-chenweihua /finish 明确为「强制完成」语义（P0-08）：跳过提交验收顺序，
+        //  /finish 明确为「强制完成」语义（P0-08）：跳过提交验收顺序，
         // 但拒绝从终态（已取消/已结束）完成，且独立留痕；常规完成仍走 submit→accept 正路
         if (Objects.equals(po.getStatus(), OaTaskStatus.COMPLETED)) {
             throw new ServiceException("任务已完成，无需重复操作");
@@ -552,7 +550,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     public void rejectTask(Long id, String reason, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
-        // 20261120-chenweihua 负责人豁免驳回前置状态（负责人可从任意状态提交验收，驳回同口径）；
+        //  负责人豁免驳回前置状态（负责人可从任意状态提交验收，驳回同口径）；
         // 非负责人仍须待提交/待验收
         if (!Objects.equals(po.getOwnerId(), userId)
                 && !Objects.equals(po.getStatus(), OaTaskStatus.SUBMITTED)
@@ -892,7 +890,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
         taskMapper.updateById(po);
-        // 脱离子树后，后代的根改为自身（20261115-chenweihua：原实现后代 rootId 仍指向旧根）
+        // 脱离子树后，后代的根改为自身（：原实现后代 rootId 仍指向旧根）
         refreshSubtree(id, 1, id);
         writeLog(id, "toParent", "升级为父任务", null, null, userId, userName);
     }
@@ -918,7 +916,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         memberMapper.delete(new LambdaQueryWrapper<CollabTaskMemberPO>()
                 .eq(CollabTaskMemberPO::getTaskId, id)
                 .eq(CollabTaskMemberPO::getUserId, workerId));
-        // 20261120-chenweihua 补操作日志：移除协作者（操作人ID取登录态）
+        //  补操作日志：移除协作者（操作人ID取登录态）
         writeLog(id, "teamworker", "移除协作者", null, String.valueOf(workerId), currentUserId(), userName);
     }
 
@@ -966,7 +964,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         dep.setDepType(type);
         dep.setLagDays(lagDays == null || lagDays < 0 ? 0 : lagDays);
         dependencyMapper.insert(dep);
-        // 20261120-chenweihua 补操作日志：新增前置任务（操作人ID取登录态）
+        //  补操作日志：新增前置任务（操作人ID取登录态）
         writeLog(id, "predecessor", "新增前置任务", null, String.valueOf(predecessorId), currentUserId(), userName);
     }
 
@@ -975,7 +973,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         dependencyMapper.delete(new LambdaQueryWrapper<CollabTaskDependencyPO>()
                 .eq(CollabTaskDependencyPO::getTaskId, id)
                 .eq(CollabTaskDependencyPO::getTargetTaskId, predecessorId));
-        // 20261120-chenweihua 补操作日志：删除前置任务（操作人取登录态）
+        //  补操作日志：删除前置任务（操作人取登录态）
         writeLog(id, "predecessor", "删除前置任务", String.valueOf(predecessorId), null,
                 currentUserId(), LoginHelper.getUsername());
     }
@@ -1035,7 +1033,7 @@ public class OaTaskServiceImpl implements OaTaskService {
             f.setUserId(userId);
             f.setCreateTime(LocalDateTime.now());
             favoriteMapper.insert(f);
-            // 20261120-chenweihua 补操作日志：收藏任务（仅实际新增时留痕）
+            //  补操作日志：收藏任务（仅实际新增时留痕）
             writeLog(id, "favorite", "收藏任务", null, null, userId, LoginHelper.getUsername());
         }
     }
@@ -1045,7 +1043,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         favoriteMapper.delete(new LambdaQueryWrapper<CollabTaskFavoritePO>()
                 .eq(CollabTaskFavoritePO::getTaskId, id)
                 .eq(CollabTaskFavoritePO::getUserId, userId));
-        // 20261120-chenweihua 补操作日志：取消收藏
+        //  补操作日志：取消收藏
         writeLog(id, "favorite", "取消收藏", null, null, userId, LoginHelper.getUsername());
     }
 
@@ -1366,7 +1364,7 @@ public class OaTaskServiceImpl implements OaTaskService {
             );
 
     private void applyOrdering(LambdaQueryWrapper<CollabTaskPO> qw, OaTaskQueryDTO query) {
-        // 20261116-chenweihua：ORDER_FIELDS 是 Map.of 不可变 Map，get(null) 会直接抛
+        // ORDER_FIELDS 是 Map.of 不可变 Map，get(null) 会直接抛
         // NullPointerException（JDK ImmutableCollections.probe 的 pk 空指针）。前端不传
         // orderBy 时 query.orderBy() 为 null，必须先判空再查白名单，null 回退默认排序。
         String orderBy = query == null ? null : query.orderBy();
@@ -1450,7 +1448,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     private String generateTaskNo() {
-        // 20261115-chenweihua 雪花 ID 后缀替代毫秒时间戳（P0-10）：并发创建不再撞 uk_collab_task_no
+        //  雪花 ID 后缀替代毫秒时间戳（P0-10）：并发创建不再撞 uk_collab_task_no
         return "CT" + IdWorker.getId();
     }
 

@@ -11,7 +11,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * ArchUnit 规则目录（R1-R5 参数化）。
  *
  * <p>门禁从「只扫 home」扩展到「全项目白名单」之后,各业务模块的物理包名并不统一
- * (实测存在三套模式,见 {@code docs/20260903-ArchUnit跨模块扩展施工手册.md}),因此规则本身
+ * (实测存在三套模式,见 {@code docs/,因此规则本身
  * 刻意与包名解耦:依赖方向一律用子串谓词({@code ..application..} / {@code ..infrastructure..} /
  * {@code ..domain..})表达,扫描面则由调用方用 {@code importPackages} 的前缀控制。
  * 这样新增一个干净模块只需在测试类里补一组 importPackages 前缀,规则无需改动。
@@ -154,7 +154,7 @@ public final class RulesCatalog {
      * R6:CQRS 查询服务豁免规则。
      * 统计类和复杂查询类服务可以依赖 infrastructure 层，
      * 遵循 CQRS（Command Query Responsibility Segregation）架构模式。
-     * 
+     *
      * 开发时间：2026-09-05
      * 作者：chenweihua
      * 说明：查询侧直接用 Mapper 读数据是合理的，不需要强行套用 Repository 端口

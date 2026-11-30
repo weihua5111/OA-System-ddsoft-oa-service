@@ -18,7 +18,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessInstan
 import org.springframework.stereotype.Service;
 
 /**
- * 20261121-chenweihua：D2 步骤"自动化条件"（automation_config.processRouterInitConfig）
+ * D2 步骤"自动化条件"（automation_config.processRouterInitConfig）
  * 运行时求值与路由决策。
  *
  * <p>此前 automation_config 只做存取回显，运行时完全不消费，配置的条件分支不生效。
@@ -244,7 +244,7 @@ public class AutomationRouteService {
     /**
      * 读表单字段值，带本次求值内缓存（按实例缓存，一次求值只查一次库）。
      *
-     * <p>20261122-chenweihua：数据源修正。原实现读 fe_wf_inst_step.form_data ——
+     * <p>：数据源修正。原实现读 fe_wf_inst_step.form_data ——
      * 该列在库里并不存在（历史遗留 mapper SQL 引用了不存在的列），查询恒抛异常被吞掉，
      * 左值恒为空 → 条件恒不满足，自动化路由形同虚设。表单值的真实暂存落点是
      * fe_wf_instance_draft（详情页提交前调 /workflow/formdata/save，

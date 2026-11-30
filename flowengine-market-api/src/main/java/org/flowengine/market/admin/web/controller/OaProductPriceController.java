@@ -25,8 +25,6 @@ import java.util.Map;
 /**
  * 产品价格 Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "产品价格管理", description = "产品价格管理")

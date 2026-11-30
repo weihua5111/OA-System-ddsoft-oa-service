@@ -7,7 +7,6 @@ import java.util.Map;
  * 快捷应用服务接口
  * 定义快捷应用相关的业务用例
  *
- * @author 陈伟华
  */
 public interface AppQuicklyService {
 

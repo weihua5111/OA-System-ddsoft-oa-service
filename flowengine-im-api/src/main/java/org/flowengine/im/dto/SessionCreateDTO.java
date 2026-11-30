@@ -10,7 +10,6 @@ import java.io.Serializable;
 /**
  * Session Create DTO
  *
- * @author 陈伟华
  */
 @Data
 @AllArgsConstructor

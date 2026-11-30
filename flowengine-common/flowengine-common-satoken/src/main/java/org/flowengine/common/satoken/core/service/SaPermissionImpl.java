@@ -16,14 +16,13 @@ import java.util.List;
 /**
  * sa-token 权限管理实现类
  *
- * @author 陈伟华
  */
 public class SaPermissionImpl implements StpInterface {
 
     /**
      * 获取菜单权限列表
      * <p>
-     * 20261002-chenweihua：修复 superadmin 稳定 403。原逻辑在「会话对象存在但
+     * 修复 superadmin 稳定 403。原逻辑在「会话对象存在但
      * menuPermission 为 null/空」时直接返回空列表，sa-token 判定为无权限；
      * 现在这种残缺会话（历史上部分登录路径写入的 LoginUser 未带权限）改为
      * 按 loginId 回源数据库，与「会话缺失」分支同口径，权限以服务端数据为准。
@@ -32,7 +31,7 @@ public class SaPermissionImpl implements StpInterface {
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
         Object loginUser = LoginHelper.getLoginUser();
-        // 20261002-chenweihua：getLoginId 反射失败返回 null，先判空再比较，消除原写法对 null 的隐式依赖
+        // getLoginId 反射失败返回 null，先判空再比较，消除原写法对 null 的隐式依赖
         Object sessionLoginId = loginUser == null ? null : getLoginId(loginUser);
         if (sessionLoginId == null || !sessionLoginId.equals(loginId)) {
             return loadMenuPermissionFromDb(loginId);
@@ -54,13 +53,13 @@ public class SaPermissionImpl implements StpInterface {
                 return result;
             }
         }
-        // 20261002-chenweihua：会话存在但权限集合缺失/为空（残缺会话），回源数据库而非返回空权限
+        // 会话存在但权限集合缺失/为空（残缺会话），回源数据库而非返回空权限
         return loadMenuPermissionFromDb(loginId);
     }
 
     /**
      * 按 loginId 回源数据库菜单权限
-     * 20261002-chenweihua：从 getPermissionList 抽出，供「会话缺失」与「权限缺失」两处共用
+     * 从 getPermissionList 抽出，供「会话缺失」与「权限缺失」两处共用
      */
     private List<String> loadMenuPermissionFromDb(Object loginId) {
         PermissionService permissionService = getPermissionService();
@@ -73,7 +72,7 @@ public class SaPermissionImpl implements StpInterface {
 
     /**
      * 获取角色权限列表
-     * 20261002-chenweihua：与菜单权限同口径修复——残缺会话（rolePermission 为 null/空）
+     * 与菜单权限同口径修复——残缺会话（rolePermission 为 null/空）
      * 不再返回空列表，改按 loginId 回源数据库，@SaCheckRole 的判定行为随之恢复正确。
      */
     @Override
@@ -100,13 +99,13 @@ public class SaPermissionImpl implements StpInterface {
                 return result;
             }
         }
-        // 20261002-chenweihua：会话存在但角色集合缺失/为空（残缺会话），回源数据库
+        // 会话存在但角色集合缺失/为空（残缺会话），回源数据库
         return loadRolePermissionFromDb(loginId);
     }
 
     /**
      * 按 loginId 回源数据库角色权限
-     * 20261002-chenweihua：从 getRoleList 抽出，供「会话缺失」与「权限缺失」两处共用
+     * 从 getRoleList 抽出，供「会话缺失」与「权限缺失」两处共用
      */
     private List<String> loadRolePermissionFromDb(Object loginId) {
         PermissionService permissionService = getPermissionService();
@@ -119,7 +118,7 @@ public class SaPermissionImpl implements StpInterface {
 
     /**
      * 解析 loginId（userType:userId）中的用户ID
-     * 20261002-chenweihua：格式非法时抛出明确异常，替代原先按索引取值的隐式越界风险
+     * 格式非法时抛出明确异常，替代原先按索引取值的隐式越界风险
      */
     private long parseUserId(Object loginId) {
         String id = String.valueOf(loginId);

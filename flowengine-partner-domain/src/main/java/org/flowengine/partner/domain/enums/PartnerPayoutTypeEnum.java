@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 兑现方式（契约 04 卷 §4.7 payout_type，计提/价保共用）。
- * 20261116-chenweihua：deduct 抵扣 / cash 付现；mdf 计提缺省 cash，其余缺省 deduct。
+ * deduct 抵扣 / cash 付现；mdf 计提缺省 cash，其余缺省 deduct。
  */
 @Getter
 public enum PartnerPayoutTypeEnum {

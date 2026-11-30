@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * 邀请回答仓储实现。
- * 20261126-chenweihua：(question_id, invitee_id) 局部唯一防重复邀请；
+ * (question_id, invitee_id) 局部唯一防重复邀请；
  * 被邀请人回答后 markAnswered 置 status='answered'。
  */
 @Slf4j

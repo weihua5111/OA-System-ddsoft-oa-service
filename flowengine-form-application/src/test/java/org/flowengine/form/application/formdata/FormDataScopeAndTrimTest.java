@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261013-chenweihua: 表单数据的数据权限与退役字段裁剪测试（批次 B7 / F7.2 F7.3）
+ * 表单数据的数据权限与退役字段裁剪测试（批次 B7 / F7.2 F7.3）
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *

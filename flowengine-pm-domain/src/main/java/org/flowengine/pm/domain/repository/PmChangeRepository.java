@@ -6,7 +6,7 @@ import org.flowengine.pm.domain.model.entity.PmChange;
 
 import java.util.List;
 
-/** pm_change 仓储接口（20261127-chenweihua）。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_change 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
 public interface PmChangeRepository {
 
     PmChange selectById(Long id);

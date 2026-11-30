@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * ImGroupMember PO → Domain 转换器接口（MapStruct 自动生成实现）
  *
- * @author 陈伟华
- * @date 2026-04-13
  */
 public interface ImGroupMemberConverter {
 

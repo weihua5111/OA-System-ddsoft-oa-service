@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 任务统计详情DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TaskStatisticsDTO implements Serializable {

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 模板分类仓储端口（BP-07）。
  *
- * <p>20261102-chenweihua：短信与邮件的分类在同一张表里，
+ * <p>：短信与邮件的分类在同一张表里，
  * 所以这个端口同时服务两个渠道，靠 {@code categoryType} 区分。
  *
  * <p>领域层只认端口，不认持久化实现（规范 R1/R2/R4）；实现零 XML、零裸 SQL。
@@ -25,7 +25,7 @@ public interface FeCrmTemplateCategoryRepository {
     /**
      * 分页查，可按查询条件过滤。
      *
-     * <p>20261104-chenweihua：契约 §4.9.2 约定了 {@code GET /crm/template-category/page}，
+     * <p>：契约 §4.9.2 约定了 {@code GET /crm/template-category/page}，
      * 但这个端点此前一直没实现 —— 前端 createCrudApi 展开出来的 page 指向的是一个不存在的路径。
      */
     PageResult<FeCrmTemplateCategory> selectPage(int pageNum, int pageSize, TemplateCategoryQuery query);

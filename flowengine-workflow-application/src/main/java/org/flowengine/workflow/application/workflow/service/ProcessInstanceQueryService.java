@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
  * 作者：chenweihua
  * 说明：此服务使用 CQRS 模式，包含跨表查询（用户信息、当前步骤），
  *       标记 @CQRSQueryService 注解以在架构测试中获得豁免。
- *       20261014-A0-2 第 6 批：按已确认「现行生效的 R4 规则无豁免」，
+ *       2 第 6 批：按已确认「现行生效的 R4 规则无豁免」，
  *       InstInfoMapper / SysUserMapper / InstStepMapper 全部切端口
  *       （InstInfoRepository / SysUserRepository / InstStepQueryRepository），
  *       Flowable 引擎调用改走 FlowableEngineGateway，本类不再出现任何
@@ -361,7 +361,7 @@ public class ProcessInstanceQueryService {
      * 开发时间：2026-09-05
      * 作者：chenweihua
      * 优化：使用批量查询接口 selectByUserIds 替代循环查询，彻底解决 N+1 问题
-     * 20261014-A0-2 第 6 批：SysUserMapper.selectByUserIds 直连改走 SysUserRepository 端口
+     * 2 第 6 批：SysUserMapper.selectByUserIds 直连改走 SysUserRepository 端口
      * @param list 流程实例列表
      */
     private void fillStarterInfo(List<InstInfoVO> list) {
@@ -415,7 +415,7 @@ public class ProcessInstanceQueryService {
 
     /**
      * 填充当前办理人（批量查询）
-     * 20261014-A0-2 第 6 批：InstStepMapper.selectCurrentStepsByInstIds 直连改走
+     * 2 第 6 批：InstStepMapper.selectCurrentStepsByInstIds 直连改走
      * InstStepQueryRepository 端口
      * 
      * @param list 流程实例列表
@@ -530,7 +530,7 @@ public class ProcessInstanceQueryService {
         int safePageSize = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE);
         int start = (safePageNum - 1) * safePageSize;
 
-        // 20261015-chenweihua：把分页下推到数据库，不再全量加载后内存 subList。
+        // 把分页下推到数据库，不再全量加载后内存 subList。
         // 原来一个发起过 5000 条流程的用户查第 1 页（20 条），会把 5000 条完整实体（含表单 JSON 等大字段）
         // 全部拉进堆内存再丢弃 4980 条，单次请求就可能吃掉几百 MB。
         // 做法：每一路都按同一个排序键（startime desc）在 DB 侧各取前 fetchSize 条，合并后再裁剪。

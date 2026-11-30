@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerPerformancePO;
 
 /**
  * FePartnerPerformance 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：supplier/Q/C/D/S/total/grade/trend 同名直映（A.31）。
+ * supplier/Q/C/D/S/total/grade/trend 同名直映（A.31）。
  */
 public final class FePartnerPerformanceConverter {
 

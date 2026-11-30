@@ -10,7 +10,7 @@ import java.time.temporal.ChronoUnit;
 
 /**
  * 门户学习纯计算（契约 05 卷 §5.6：学习过期/证书有效期由后端按 demo 同套常量算）。
- * 20261116-chenweihua：常量唯一来源 demo/portal.ts（COURSE_VALID_DAYS / CERT_VALID_DAYS /
+ * 常量唯一来源 demo/portal.ts（COURSE_VALID_DAYS / CERT_VALID_DAYS /
  * QUAL_EXPIRING_DAYS），学习推进步长 +25、满 100 结业逐字搬 studyCourse。
  *
  * <p>纯函数、无状态、不依赖 Spring；日期解析失败按 null 兜底（派生计算不抛错，

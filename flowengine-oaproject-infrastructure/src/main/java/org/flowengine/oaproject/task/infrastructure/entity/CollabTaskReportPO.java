@@ -14,12 +14,10 @@ import java.time.LocalDateTime;
  *
  * <p>reportType：daily/week/stage/custom；reviewStatus：0=未批阅 1=已批阅。
  *
- * <p>20261023-chenweihua：新增结构化汇报字段（完成了什么/是否完成/实际投入/问题/解决/支持/下一步）
+ * <p>：新增结构化汇报字段（完成了什么/是否完成/实际投入/问题/解决/支持/下一步）
  * 与三态评价字段，支撑「参与人汇报 + 负责人结项评价」全链路；
  * submitterName 反范式落库是为了列表页免联 sys_user（与 reviewerName 同口径）。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_report")

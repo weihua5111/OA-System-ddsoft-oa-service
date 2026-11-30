@@ -16,7 +16,6 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 
 /**
- * 20261030-chenweihua
  * 营销活动日志仓储实现。
  *
  * <p>零 XML、零裸 SQL：条件全部用 LambdaQueryWrapper 拼装，字段名由方法引用推导。

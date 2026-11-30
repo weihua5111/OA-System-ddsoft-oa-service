@@ -28,7 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 
 /**
- * 20261015-chenweihua: FE5.4 验收 1/2/3 的运行态取证。
+ * FE5.4 验收 1/2/3 的运行态取证。
  *
  * <p><b>为什么需要这个测试</b>：验收第 3 条「删连接 → HikariCP 连接数归零」是<b>运行态观测</b>，
  * 编译过、单测过都证不了 —— 必须有一个<b>真实的 HikariCP 池</b>：先跑出连接，

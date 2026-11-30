@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 目录仓储实现。
- * 20261127-chenweihua：update 只 set name/sort/parentId（改父节点即「移动」，环路校验在应用层）。
+ * update 只 set name/sort/parentId（改父节点即「移动」，环路校验在应用层）。
  */
 @RequiredArgsConstructor
 @Repository

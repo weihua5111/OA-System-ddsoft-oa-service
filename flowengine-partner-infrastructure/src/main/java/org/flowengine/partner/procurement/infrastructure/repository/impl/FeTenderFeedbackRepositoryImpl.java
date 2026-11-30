@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 投诉建议仓储实现（06 卷）。20261117-chenweihua：提交受理 + 列表；后台回复/推进预留 update（无 delete）；默认 at 倒序。
+ * 投诉建议仓储实现（06 卷）。：提交受理 + 列表；后台回复/推进预留 update（无 delete）；默认 at 倒序。
  */
 @RequiredArgsConstructor
 @Repository

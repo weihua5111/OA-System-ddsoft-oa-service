@@ -41,7 +41,7 @@ import static org.mockito.Mockito.mockStatic;
 
 /**
  * 绩效记分卡应用服务契约口径测试（契约 05 卷 §5.3 / 附录 A.100.10，真源 demo/performance.ts）。
- * 20261116-chenweihua：钉住新建守卫序与缺省值、评分状态/权重/得分守卫、
+ * 钉住新建守卫序与缺省值、评分状态/权重/得分守卫、
  * 复核防自审与打回闭环、发布复核前置与等级文案、列表派生字段（总分/等级/环比/权重异常）、分页归一。
  */
 @ExtendWith(MockitoExtension.class)

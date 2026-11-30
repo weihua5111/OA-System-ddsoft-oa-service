@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 /**
- * 项目内业务单号序号分配器（20261127-chenweihua）。
+ * 项目内业务单号序号分配器（。
  * <p>
  * 风险/问题/变更此前用「当前未删行数 + 1」生成单号：删掉一条再新建就会重号，
  * 恢复回收站时还会与新建单号撞唯一索引。序号落 pm_project（与 task_seq 同口径），

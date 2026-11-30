@@ -7,8 +7,6 @@ import lombok.Setter;
 /**
  * 信息文章阅读明细 VO（一篇文章的逐人阅读记录）
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

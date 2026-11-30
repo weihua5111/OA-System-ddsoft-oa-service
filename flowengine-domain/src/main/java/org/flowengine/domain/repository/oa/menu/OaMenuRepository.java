@@ -12,7 +12,6 @@ import java.util.Optional;
  * <p>
  * 定义在领域层，实现在基础设施层
  *
- * @author 陈伟华
  */
 public interface OaMenuRepository {
 

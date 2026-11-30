@@ -15,7 +15,6 @@ import java.util.List;
  *
  * <p>提供SQL执行日志的查询和清理功能。
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController

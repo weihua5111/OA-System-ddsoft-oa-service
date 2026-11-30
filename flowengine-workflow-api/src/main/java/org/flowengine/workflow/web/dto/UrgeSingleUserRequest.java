@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 /**
  * 单用户催办请求DTO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "单用户催办请求")
 public record UrgeSingleUserRequest(

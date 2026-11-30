@@ -15,8 +15,6 @@ import java.util.Optional;
 /**
  * ImReplyRating Repository Implementation
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 @Slf4j
 @Repository

@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 伙伴分类接口（契约 01 卷资源 category，company 档）。
- * 20261115-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * id 路径参数按 String 接收，PartnerIds 统一转 Long。显式 bean 名避免撞名。
  */
 @Slf4j

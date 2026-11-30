@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * 链路视图接口（方案 §四 M12，本期实做非占位）。
  *
- * <p>20261010-chenweihua：<b>本控制器刻意只有 GET</b>。
+ * <p>：<b>本控制器刻意只有 GET</b>。
  * 方案 §二「唯一自动化：任务/项目进度在 KR 详情页纯展示（不落库）」
  * 意味着这个视图在 API 层面就不该有任何写入口——没有 PUT/POST，
  * 也就不存在「顺手把任务进度同步给 KR」的实现位置。
@@ -33,7 +33,7 @@ public class ChainController {
 
     /**
      * 单个 KR 的链路：KR → 任务 → 项目。
-     * 20261010-chenweihua：三层各自独立返回，前端不得自行合并成「整体完成度」。
+     * 三层各自独立返回，前端不得自行合并成「整体完成度」。
      */
     @SaCheckPermission("okr:goal:list")
     @GetMapping("/keyResult/{keyResultId}")

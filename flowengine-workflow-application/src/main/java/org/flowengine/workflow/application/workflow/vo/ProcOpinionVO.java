@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 流程意见VO - 用于Controller层返回（旧接口兼容）
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class ProcOpinionVO {

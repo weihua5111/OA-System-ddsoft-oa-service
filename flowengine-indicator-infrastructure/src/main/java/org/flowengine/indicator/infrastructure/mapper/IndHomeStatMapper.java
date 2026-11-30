@@ -5,7 +5,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.indicator.infrastructure.persistence.IndHomeStatPO;
 
 /**
- * 20261115-chenweihua
  * 首页统计 Mapper（ind_home_stat）。纯 CRUD，零 XML、零裸 SQL（规范 §5.7）。
  */
 @Mapper

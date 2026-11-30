@@ -4,7 +4,6 @@ import org.flowengine.crm.domain.entity.FeCrmEmailTemplate;
 import org.flowengine.crm.infrastructure.persistence.FeCrmEmailTemplatePO;
 
 /**
- * 20261102-chenweihua
  * FeCrmEmailTemplate 领域实体 ↔ 持久化对象转换器。
  */
 public final class FeCrmEmailTemplateConverter {

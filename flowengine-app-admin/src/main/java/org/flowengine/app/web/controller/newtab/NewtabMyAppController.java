@@ -16,10 +16,8 @@ import java.util.List;
 
 /**
  * 我的应用Controller
- * 20260515-陈伟华-我的应用管理接口
+ * 我的应用管理接口
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Tag(name = "我的应用管理", description = "我的应用：查询、收藏、取消收藏、置顶")
@@ -33,7 +31,7 @@ public class NewtabMyAppController {
 
     /**
      * 查询我的应用列表
-     * 20260515-陈伟华-返回当前用户收藏的应用
+     * 返回当前用户收藏的应用
      */
     @SaCheckLogin
     @GetMapping("/list")
@@ -45,7 +43,7 @@ public class NewtabMyAppController {
 
     /**
      * 收藏应用
-     * 20260515-陈伟华-添加到我的应用
+     * 添加到我的应用
      */
     @SaCheckLogin
     @PostMapping("/collect")
@@ -58,7 +56,7 @@ public class NewtabMyAppController {
 
     /**
      * 取消收藏
-     * 20260515-陈伟华-从我的应用移除
+     * 从我的应用移除
      */
     @SaCheckLogin
     @DeleteMapping("/uncollect")
@@ -71,7 +69,7 @@ public class NewtabMyAppController {
 
     /**
      * 检查是否已收藏
-     * 20260515-陈伟华-判断应用是否在我的应用中
+     * 判断应用是否在我的应用中
      */
     @SaCheckLogin
     @GetMapping("/is-collected")
@@ -84,7 +82,7 @@ public class NewtabMyAppController {
 
     /**
      * 置顶应用
-     * 20260515-陈伟华-将应用置顶显示
+     * 将应用置顶显示
      */
     @SaCheckLogin
     @PutMapping("/set-top")
@@ -97,7 +95,7 @@ public class NewtabMyAppController {
 
     /**
      * 取消置顶
-     * 20260515-陈伟华-取消应用置顶
+     * 取消应用置顶
      */
     @SaCheckLogin
     @PutMapping("/cancel-top")

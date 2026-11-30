@@ -7,12 +7,10 @@ import java.util.Set;
 
 /**
  * 系统角色 — 防腐层门面接口（ACL）
- * 
+ *
  * <p>flowengine-domain 领域层通过此接口安全访问 flowengine-system 的角色数据，
  * 完全隔离外部系统实现细节。
  *
- * @author 陈伟华
- * @since 2026-04-12
  */
 public interface SysRoleFacade {
 

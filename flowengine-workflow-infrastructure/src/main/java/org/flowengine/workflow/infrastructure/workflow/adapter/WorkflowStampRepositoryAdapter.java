@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  * 负责 WorkflowStampPO 与领域模型 WorkflowStamp 的逐字段互转，
  * 通过 WorkflowStampMapper 操作 fe_workflow_stamp 表。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -58,7 +56,7 @@ public class WorkflowStampRepositoryAdapter implements WorkflowStampRepository {
     }
 
     /**
-     * 20261014-A0-2 第 6 批：新增印章并返回带回填主键的实例。
+     * 2 第 6 批：新增印章并返回带回填主键的实例。
      * MP ASSIGN_ID 会把生成的主键回填到 PO 上，转回领域模型带给调用方。
      */
     @Override

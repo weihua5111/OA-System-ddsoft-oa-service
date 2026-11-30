@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门户文案多语言条目。
- * 20261007-chenweihua：对应 fe_rsv_portal_i18n。
+ * 对应 fe_rsv_portal_i18n。
  *
  * <p>与 {@link FeRsvPortal} 上的三张 JSON 文案表并存而非替代，原因是检索方式不同：
  * 门户表上的 navLabels 等是一次性整体下发给前端渲染的，落在 JSON 列里省一次关联；

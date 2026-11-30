@@ -7,8 +7,6 @@ import java.util.Optional;
 /**
  * 会话读游标仓储接口
  * 
- * @author ChenWeihua
- * @date 2026-09-12
  */
 public interface ImConversationReadCursorRepository {
 

@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 待办配置（表 ind_todo_config）。count 的取数口径分两种：
  * ticket_type 非空 ⇒ 读时按该类型未完成工单数现算；否则取 base_count。
  */

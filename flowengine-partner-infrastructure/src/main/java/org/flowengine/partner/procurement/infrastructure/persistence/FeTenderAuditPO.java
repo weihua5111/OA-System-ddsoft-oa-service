@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 采购流程审计持久化对象（fe_tender_audit，迁移 58）。20261117-chenweihua：只增不改不删；at timestamp；
+ * 采购流程审计持久化对象（fe_tender_audit，迁移 58）。：只增不改不删；at timestamp；
  * actor 从 token 派生；result success/blocked；ip/trace_id 链路。附录未列 version。零 XML、零裸 SQL。
  */
 @Data

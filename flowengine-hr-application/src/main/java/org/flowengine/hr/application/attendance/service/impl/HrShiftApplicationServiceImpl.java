@@ -20,9 +20,9 @@ import java.util.regex.Pattern;
 
 /**
  * 班次应用服务实现。
- * 20261117-chenweihua：上下班/休息时刻 'HH:mm' 无秒字符串格式校验（schema varchar(8) 原样存取口径）；
+ * 上下班/休息时刻 'HH:mm' 无秒字符串格式校验（schema varchar(8) 原样存取口径）；
  * 阈值/弹性分钟非负；先读后改/审计 HrAudit.userIdStr()/乐观锁冲突中文提示照 B0 HrContractApplicationServiceImpl。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrShiftApplicationService")
 @RequiredArgsConstructor
@@ -120,7 +120,7 @@ public class HrShiftApplicationServiceImpl implements HrShiftApplicationService 
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

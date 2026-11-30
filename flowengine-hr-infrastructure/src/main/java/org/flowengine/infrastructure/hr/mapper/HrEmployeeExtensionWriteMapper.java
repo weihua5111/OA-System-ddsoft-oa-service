@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 员工扩展信息只写 Mapper（sys_user_extension 四列：bank_card / job_level_id / hire_date / primary_post_id）。
- * 20261117-chenweihua：偏差说明（b0-t6 需求说明允许）——admin SysUserExtensionService 在
+ * t6 需求说明允许）——admin SysUserExtensionService 在
  * flowengine-admin-api（依赖重），hr 不反向依赖 admin，这里只写生效联动所需四列，
  * 不做整行读写（读走 HrEmployeeProjectionMapper join 投影）。
  * primary_post_id 承载主岗（修复轮 R1 裁决：sys_user 无 post_id 列、sys_user_post 无主岗标志）。

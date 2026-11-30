@@ -59,7 +59,7 @@ public class TaskQueryService {
     /**
      * 获取我的待办任务
      * <p>
-     * 20260723-修复：userId 为空（前端没传 / 没登录态）时，从 SaToken 安全上下文兜底取当前登录用户，
+     * userId 为空（前端没传 / 没登录态）时，从 SaToken 安全上下文兜底取当前登录用户，
      * 避免 {@code stepSignUserMapper.selectByUserId(null)} 在 PostgreSQL 下
      * 走 {@code WHERE user_id = NULL} 永远返回空集，导致「待我审批」Tab 始终显示 0 条。
      * <p>
@@ -76,7 +76,7 @@ public class TaskQueryService {
      * 获取我的已办任务
      * 对应 flowsvc 的 /process/yiBan
      * <p>
-     * 20260723-修复：userId 为空时同样走 resolveCurrentUserId 兜底，与 getMyTasks 行为一致。
+     * userId 为空时同样走 resolveCurrentUserId 兜底，与 getMyTasks 行为一致。
      */
     public List<TaskVO> getMyDoneTasks(String userId, Integer page, Integer size) {
         String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
@@ -86,7 +86,7 @@ public class TaskQueryService {
     }
 
     /**
-     * 20261112-chenweihua-性能优化：只取「我的待办」涉及的实例ID，不做列表富化。
+     * 性能优化：只取「我的待办」涉及的实例ID，不做列表富化。
      *
      * <p>为什么单独开这个方法：日历视图只需要 instId 去查 {@code fe_wf_inst_info} 画时间条，
      * 而 {@link #getMyTasks} 会连带跑完整套 {@code enrichTasks}
@@ -108,7 +108,7 @@ public class TaskQueryService {
     }
 
     /**
-     * 20261112-chenweihua-性能优化：只取「我的已办」涉及的实例ID，不做列表富化。
+     * 性能优化：只取「我的已办」涉及的实例ID，不做列表富化。
      *
      * <p>口径与 {@link #getMyDoneTasks} 完全一致（同一条 {@code selectDoneByUserId}，
      * 含「本人发起过的流程」补集），同样只做「取ID」这一步。
@@ -148,7 +148,7 @@ public class TaskQueryService {
     /**
      * 获取已办任务数量
      * <p>
-     * 20260723-修复：userId 为空时同样走 resolveCurrentUserId 兜底。
+     * userId 为空时同样走 resolveCurrentUserId 兜底。
      */
     public long getMyDoneTasksCount(String userId) {
         String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
@@ -320,7 +320,7 @@ public class TaskQueryService {
         log.info("获取意见列表: instId={}, stepId={}", instId, stepId);
         List<OpinionPO> poList;
         if (stepId != null && !stepId.isEmpty()) {
-            // 20261016-chenweihua：原 selectByStepId 丢弃了 instId，而 step_id 是 BPMN 节点 ID、
+            // 原 selectByStepId 丢弃了 instId，而 step_id 是 BPMN 节点 ID、
             // 所有实例共用，只按它查必然串实例数据。改用 Mapper 里早已存在的组合查询。
             poList = opinionMapper.selectByInstIdAndStepId(instId, stepId);
         } else {
@@ -355,7 +355,7 @@ public class TaskQueryService {
     }
 
     /**
-     * 20260711-批量补齐任务VO信息（避免N+1） + 20260717-对齐旧流程 ProcInst 字段。
+     *  +  ProcInst 字段。
      * <p>字段对齐：</p>
      * <ul>
      *   <li>instName/processName/name/snum/urgency/status/holdUpStatus/timeOutStatus/deleteStatus/startdate → inst_info</li>
@@ -413,7 +413,7 @@ public class TaskQueryService {
         userIds.addAll(starters);
 
         // 批量查 sys_user —— 兼容 String 和 Long 两种 userId 格式
-        // 20261018-QA(03)：原对去重后的 userIds 逐个 safeSelectUserById 查询形成 N+1，
+        // 原对去重后的 userIds 逐个 safeSelectUserById 查询形成 N+1，
         // 改为一次 selectByUserIds 批量取回、内存按 String.valueOf(userId) 建索引后回填，
         // 姓名取值规则（nickName 优先、空则回退 userName）与原循环保持一致。
         Map<String, String> userIdToName = new HashMap<>();
@@ -477,11 +477,11 @@ public class TaskQueryService {
             // 流程实例字段对齐
             InstInfoPO inst = instMap.get(vo.getInstId());
             if (inst != null) {
-                // 20260723-修复：instName 解析。
+                // instName 解析。
                 // 旧代码 processName != null ? processName : (name != null ? name : processName)
                 // 在 processName 为 null 时无论如何都返回 null，等于兜底失效。
                 // 修正：processName -> name -> null；避免 processName=null 时两次返回值。
-                // 20261127-chenweihua：优先级反过来 —— instName 是"实例标题"，必须与详情页同源
+                // 优先级反过来 —— instName 是"实例标题"，必须与详情页同源
                 // （fe_wf_inst_info.name 由「工作名称配置」的标题表达式求值写入），
                 // 取不到标题（未配置表达式）时才回落到流程定义名 process_name。
                 // processName 仍保留流程定义名，供列表的"流程名"列使用，不再与标题混用。
@@ -504,7 +504,7 @@ public class TaskQueryService {
                 vo.setTimeOutStatus(inst.getTimeOutStatus());
                 vo.setDeleteStatus(inst.getDeleteStatus());
                 vo.setBusinessKey(inst.getBusinessKey());
-                // 20260723-补：业务类型 → 直接读 inst_info.business_type（写入时已按 category_id 解析）
+                // 业务类型 → 直接读 inst_info.business_type（写入时已按 category_id 解析）
                 vo.setBusinessType(inst.getBusinessType());
                 vo.setTenantId(inst.getTenantId());
                 // starter / starterName —— 发起人字段（区别于当前待办人 userName）
@@ -518,7 +518,7 @@ public class TaskQueryService {
                 // 两处各写一个 3，一旦流程结束状态码调整就会漏改一处
                 vo.setIsru(inst.getStatus() != null && inst.getStatus() != SubmitPostProcessService.INST_STATUS_ENDED);
 
-                // 20260717-新增：填充步骤操作按钮（linkageButton）
+                // 填充步骤操作按钮（linkageButton）
                 try {
                     String procId = inst.getProcId();
                     String currentStepId = inst.getCurrentStepId();
@@ -539,7 +539,7 @@ public class TaskQueryService {
                     log.warn("[任务列表] 填充按钮配置失败: instId={}, err={}", vo.getInstId(), e.getMessage());
                 }
 
-                // 20260717-新增：填充 appConventionButton（固定顺序的常规按钮）
+                // 填充 appConventionButton（固定顺序的常规按钮）
                 // [0]办理 [1]加签 [2]委托 [3]收回 [4]查看
                 // 待办(isru=true)时显示：办理、加签、委托
                 // 已办时显示：收回
@@ -568,7 +568,7 @@ public class TaskQueryService {
                     log.warn("[任务列表] 填充 appConventionButton 失败: instId={}, err={}", vo.getInstId(), e.getMessage());
                 }
 
-                // 20260717-新增：填充 appConfigurationButton（自定义按钮，暂无数据源时返回空数组）
+                // 填充 appConfigurationButton（自定义按钮，暂无数据源时返回空数组）
                 try {
                     vo.setAppConfigurationButton("[]");
                 } catch (Exception e) {
@@ -580,7 +580,7 @@ public class TaskQueryService {
     }
 
     /**
-     * 20260731-新增：流程数据完整性诊断。
+     * 流程数据完整性诊断。
      * <p>
      * 检查某实例相关的 6 张表是否数据齐全，用于端到端测试 / 排错。
      * 任何 @GetMapping("/diagnose") 都可以调用此接口查看流程状态。

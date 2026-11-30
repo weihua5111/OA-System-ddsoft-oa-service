@@ -33,7 +33,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua（审计 B5 / B1）：回款计划的列表口径接线与越权收口测试。
+ * B5 / B1）：回款计划的列表口径接线与越权收口测试。
  *
  * <p>口径本身对不对，由 {@link org.flowengine.crm.application.support.CrmFinanceSupportPaymentPlanScopeTest} 钉；
  * 这里钉的是<b>应用服务有没有真的把那份口径交给仓储</b> —— 此前 page / list / overdue

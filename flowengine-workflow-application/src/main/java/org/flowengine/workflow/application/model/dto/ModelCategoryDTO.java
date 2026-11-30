@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 模型分类DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "模型分类")

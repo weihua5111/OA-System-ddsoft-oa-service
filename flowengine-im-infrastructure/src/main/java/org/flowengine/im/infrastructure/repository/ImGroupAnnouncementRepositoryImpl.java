@@ -11,7 +11,6 @@ import java.util.List;
 
 /**
  * 群公告Repository实现
- * @author 陈伟华
  */
 @Repository
 @RequiredArgsConstructor

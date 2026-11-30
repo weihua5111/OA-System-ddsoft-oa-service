@@ -3,14 +3,12 @@ package org.flowengine.community.domain.model.oa.calendar;
 import java.time.LocalDateTime;
 
 /**
- * 20261107-chenweihua-日程协同人（参与人）
+ * 日程协同人（参与人）
  *
  * 归属维度是「日程序列」：重复日程编辑作用于整个序列，协同人同样按序列共享。
  * userName / avatar 是姓名与头像快照 —— 详情页与日历列表展示时不再回查用户表，
  * 用户改名后日程上仍显示当时邀请的名单（与 OKR 协作人同一口径）。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class CalendarCollaborator {
 

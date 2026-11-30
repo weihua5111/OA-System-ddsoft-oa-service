@@ -21,7 +21,7 @@ import java.util.Objects;
 /**
  * 业务变更流水应用服务。
  *
- * <p>20261030-chenweihua（BP-09）：只注入 Repository 端口（规范 R4），
+ * <p>：只注入 Repository 端口（规范 R4），
  * 事务只放应用层（规范 R5）。
  *
  * <p><b>写流水失败不阻断主流程</b>：流水是「事后能查」的辅助记录，
@@ -29,7 +29,7 @@ import java.util.Objects;
  * 转移成功但没有流水，比转移失败但有流水更可接受：
  * 前者能靠日志补记，后者会让用户以为没转成而重复操作。
  *
- * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：流水按 biz_type + biz_id 取数，
+ * <p><b>列表不按登录人收敛</b>（ 审计 C-2 豁免档）：流水按 biz_type + biz_id 取数，
  * 是业务对象详情页的页签，可见性跟着业务对象走（对象列表已收敛）；
  * 表里的 operator_id 是「谁做的这次变更」，按它过滤等于把别人的操作历史对当事人藏起来。
  */
@@ -49,7 +49,7 @@ public class CrmBizChangeLogApplicationService {
     /**
      * 分页查业务变更流水。
      *
-     * <p>20261102-chenweihua（BP-12）：线索 / 联系人详情的「操作日志」页签
+     * <p>：线索 / 联系人详情的「操作日志」页签
      * 按 biz_type + biz_id + 时间区间取流水。
      *
      * @param pageNum  页码
@@ -66,7 +66,7 @@ public class CrmBizChangeLogApplicationService {
     /**
      * 记录一组资料变更：<b>一个字段一条流水</b>。
      *
-     * <p>20261102-chenweihua（BP-12）：操作日志页签的列是
+     * <p>：操作日志页签的列是
      * 「操作时间 / 操作人员 / 操作类型 / 字段名 / 旧字段值 / 新字段值 / 备注」——
      * 一行一个字段才填得满这七列；把多个字段挤进一行，字段名那一列就没法看。
      *
@@ -105,7 +105,7 @@ public class CrmBizChangeLogApplicationService {
     /**
      * 补齐操作人信息。
      *
-     * <p>20261102-chenweihua（BP-12）：写流水的地方不止一处（资料变更 / 跟进 / 转移），
+     * <p>：写流水的地方不止一处（资料变更 / 跟进 / 转移），
      * 每处都自己取一次登录人会写出三份口径；这里统一收口，
      * 调用方显式给了操作人时才用调用方的。
      *
@@ -139,7 +139,7 @@ public class CrmBizChangeLogApplicationService {
             return;
         }
         try {
-            // 20261102-chenweihua（BP-12）：操作人必须先补齐再组装 log ——
+            // 操作人必须先补齐再组装 log ——
             // 组装完再补 cmd 就晚了，log 里的 operator_id / operator_name 会一直是 null
             // （页面上的「操作人员」列空着，看起来像没人改过）。
             fillOperator(cmd);
@@ -204,7 +204,7 @@ public class CrmBizChangeLogApplicationService {
 
     /**
      * 文本截断。
-     * 20261030-chenweihua：流水表的三个文本列都有长度上限，
+     * 流水表的三个文本列都有长度上限，
      * 超长直接入库会报「value too long」把主流程带挂 —— 截断比炸掉划算。
      */
     private String truncate(String value) {

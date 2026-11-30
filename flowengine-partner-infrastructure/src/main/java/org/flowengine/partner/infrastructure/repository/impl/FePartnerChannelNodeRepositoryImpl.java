@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 渠道结构节点仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：树形资源——分页只分根节点（parent_id IS NULL），total=根数；
+ * 树形资源——分页只分根节点（parent_id IS NULL），total=根数；
  * 子孙由应用层用 selectAllByOwner 组装；删除级联由应用层收集子孙 id 后调 deleteByIds。
  */
 @RequiredArgsConstructor

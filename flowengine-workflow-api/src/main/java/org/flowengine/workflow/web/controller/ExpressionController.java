@@ -17,8 +17,6 @@ import java.util.Map;
  * 表达式 Controller
  * API前缀: /workflow/definition/expression
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

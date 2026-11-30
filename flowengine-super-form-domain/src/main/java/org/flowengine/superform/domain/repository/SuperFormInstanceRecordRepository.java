@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 超级表单实例记录关联仓储接口（DDD Domain 层）
  * <p>
- * 20261108-chenweihua：新增超级表单实例记录关联仓储接口。
+ * 新增超级表单实例记录关联仓储接口。
  */
 public interface SuperFormInstanceRecordRepository {
 

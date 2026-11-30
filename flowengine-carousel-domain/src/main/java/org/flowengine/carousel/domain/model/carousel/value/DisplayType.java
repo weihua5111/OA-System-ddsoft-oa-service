@@ -6,7 +6,6 @@ import java.util.Objects;
  * 轮播显示类型枚举值对象
  * 定义轮播图的显示方式
  *
- * @author 陈伟华 Team
  */
 public enum DisplayType {
 

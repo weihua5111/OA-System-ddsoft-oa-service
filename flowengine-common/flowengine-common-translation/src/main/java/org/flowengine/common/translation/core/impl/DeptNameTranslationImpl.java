@@ -9,7 +9,6 @@ import lombok.AllArgsConstructor;
 /**
  * 部门翻译实现
  *
- * @author 陈伟华
  */
 @AllArgsConstructor
 @TranslationType(type = TransConstant.DEPT_ID_TO_NAME)

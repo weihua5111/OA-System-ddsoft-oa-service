@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * 20260324-陈伟华-新增：DDD 聚合根基类（事件溯源增强版）
+ * 新增：DDD 聚合根基类（事件溯源增强版）
  *
  * 聚合根（AggregateRoot）是 DDD 领域驱动设计中的核心概念：
  * 1. 聚合根是聚合（Aggregate）的入口点，负责维护聚合内部的一致性
@@ -28,7 +28,6 @@ import java.util.function.Consumer;
  * - 事件溯源：每次状态变更都会产生领域事件
  *
  * @param <T> 聚合根类型（用于类型安全的子类型判断）
- * @author ChenWeihua
  */
 @Getter
 @Setter
@@ -48,7 +47,7 @@ public abstract class AggregateRoot<T> implements Serializable {
 
     // ==================== 事件溯源增强：未发布的事件列表 ====================
     /**
-     * 20260409-ChenWeihua-新增：记录但尚未发布的事件列表
+     * 新增：记录但尚未发布的事件列表
      * 用于事件溯源，确保所有状态变更都有对应的事件
      */
     private transient final List<DomainEvent> uncommittedEvents = new ArrayList<>();
@@ -84,7 +83,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     // ==================== 事件溯源增强：事件注册方法 ====================
 
     /**
-     * 20260409-ChenWeihua-新增：注册领域事件
+     * 新增：注册领域事件
      *
      * 当聚合根状态发生变更时，调用此方法记录对应的事件。
      * 事件会在聚合根保存时一并发布到事件总线。
@@ -99,7 +98,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：获取未提交的事件列表
+     * 新增：获取未提交的事件列表
      *
      * @return 未提交的事件列表（副本）
      */
@@ -108,7 +107,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：获取未提交事件数量
+     * 新增：获取未提交事件数量
      *
      * @return 未提交事件数量
      */
@@ -117,7 +116,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：标记所有未提交事件为已发布
+     * 新增：标记所有未提交事件为已发布
      *
      * 通常在事件成功发布到事件总线后调用。
      */
@@ -126,7 +125,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：应用单个事件到聚合根（用于事件重放）
+     * 新增：应用单个事件到聚合根（用于事件重放）
      *
      * 子类需要实现此方法来处理事件重放。
      *
@@ -135,7 +134,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     public abstract void applyEvent(DomainEvent event);
 
     /**
-     * 20260409-ChenWeihua-新增：遍历所有未提交事件
+     * 新增：遍历所有未提交事件
      *
      * @param action 事件处理动作
      */
@@ -146,7 +145,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     // ==================== 原有方法保持不变 ====================
 
     /**
-     * 20260324-陈伟华-初始化聚合根
+     * 初始化聚合根
      * 在创建新的聚合根时调用，设置初始状态
      *
      * @param createBy 创建人
@@ -162,7 +161,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-更新聚合根
+     * 更新聚合根
      * 每次状态变更时调用，自动更新时间戳和版本号
      *
      * @param updateBy 更新人
@@ -174,7 +173,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-标记聚合根为已删除
+     * 标记聚合根为已删除
      * 执行软删除，保留数据用于审计
      *
      * @param updateBy 操作人
@@ -186,7 +185,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-恢复已删除的聚合根
+     * 恢复已删除的聚合根
      * 用于误删恢复场景
      *
      * @param updateBy 操作人
@@ -198,7 +197,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-获取聚合根类型
+     * 获取聚合根类型
      * 用于类型安全的聚合根判断
      *
      * @return 聚合根类型
@@ -206,7 +205,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     protected abstract Class<T> getType();
 
     /**
-     * 20260324-陈伟华-判断是否为同一个聚合根
+     * 判断是否为同一个聚合根
      * 基于 ID 判断，不比较其他属性
      *
      * @param other 其他聚合根
@@ -225,7 +224,7 @@ public abstract class AggregateRoot<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-判断聚合根是否新建（未持久化）
+     * 判断聚合根是否新建（未持久化）
      *
      * @return true=新建
      */

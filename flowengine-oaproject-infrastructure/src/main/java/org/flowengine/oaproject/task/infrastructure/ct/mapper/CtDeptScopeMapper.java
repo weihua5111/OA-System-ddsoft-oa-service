@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：ct 数据权限部门范围只读查询（T0-05）
+ * ct 数据权限部门范围只读查询（T0-05）
  * 与旧 CollabDataScopeMapper 同口径，独立边界供新任务域使用。
  */
 @Mapper

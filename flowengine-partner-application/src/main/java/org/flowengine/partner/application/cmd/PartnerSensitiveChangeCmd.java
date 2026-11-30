@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 伙伴敏感字段变更申请入参（契约 01 卷 §1.3 POST /partner/sensitiveChange + 通用 PUT）。
- * 20261116-chenweihua：create 强制初始化 status/approver/approveTime/dualConfirmed/
+ * create 强制初始化 status/approver/approveTime/dualConfirmed/
  * notifyOldContact/effectAt（入参即使携带也覆盖，故本 cmd 不收这些字段）；
  * submitter 缺省当前登录昵称、submitTime 缺省当日、coolingHours 缺省 24。
  *

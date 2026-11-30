@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：G1 字段三步迁移 REST 接口（计划 8.5/G1，决策 H）
+ * G1 字段三步迁移 REST 接口（计划 8.5/G1，决策 H）
  * <p>
  * 契约（与 Service 职责一一对应）：
  * 1. plan 只做检测并生成 pending 计划，重测会作废旧 pending，不落库执行；

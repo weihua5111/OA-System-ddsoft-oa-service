@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  * 寻源域派生口径（契约 02 卷 §2.3，真源 demo/sourcing.ts 的 quoteTotalAmount /
  * quoteSavingAmount / termDays / scoreQuotes）。
  *
- * <p>20261115-chenweihua：比价矩阵与指标卡统一用这里，<b>页面不得自算</b>。
+ * <p>：比价矩阵与指标卡统一用这里，<b>页面不得自算</b>。
  * 内部用 double 运算与前端 JS Number 口径一致，落库前按 HALF_UP 收敛到约定小数位
  * （金额万元 2 位、评分 1 位）。items/lines 为 text JSON 列，解析失败按空数组兜底。
  */

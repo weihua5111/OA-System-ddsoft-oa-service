@@ -7,8 +7,6 @@ import org.flowengine.admin.domain.entity.HomePanelEntity;
 /**
  * 首页面板Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface HomePanelMapper extends BaseMapper<HomePanelEntity> {

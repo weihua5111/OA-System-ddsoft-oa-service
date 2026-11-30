@@ -6,7 +6,6 @@ import java.io.Serializable;
  * 菜单查询条件对象
  * <p>
  * 用于按菜单类型、部门/关键字等条件查询菜单列表，支持Builder模式链式构建。
- * @author ChenWeihua
  */
 public class MenuQueryCriteria implements Serializable {
 

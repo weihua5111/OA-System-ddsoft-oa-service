@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 连接池监控应用服务实现类
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

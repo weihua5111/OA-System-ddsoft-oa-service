@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 流程意见Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface ProcOpinionMapper extends BaseMapper<ProcOpinionPO> {

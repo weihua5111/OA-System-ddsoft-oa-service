@@ -12,8 +12,6 @@ import java.util.Map;
  * 数据源参数服务
  * 提供数据源连接测试功能
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -23,7 +21,7 @@ public class DataSourceParamService {
     /**
      * 数据源探测网关（domain 端口）。
      *
-     * 20261015-P1-5b：原先本类直接用 DriverManager 建连、自建 JDBC URL 与驱动类名，
+     * 5b：原先本类直接用 DriverManager 建连、自建 JDBC URL 与驱动类名，
      * 属架构审计 P1-5 点名的「应用层持有 JDBC 连接细节」。现改为依赖 domain 端口，
      * 连接细节全部下移到 infrastructure 适配器；本类只负责「翻译请求 → 调端口 → 翻译结果」。
      */

@@ -11,7 +11,6 @@ import java.util.Date;
 /**
  * 操作日志记录表 oper_log
  *
- * @author 陈伟华
  */
 
 @Data

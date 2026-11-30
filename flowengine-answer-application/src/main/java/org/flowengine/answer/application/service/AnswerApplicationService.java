@@ -38,7 +38,7 @@ import java.util.Set;
 
 /**
  * 回答应用服务（Task 7，设计书 §4.2/§4.4）——问答核心账务。
- * 20261126-chenweihua：只注入 Repository 端口 + PointsService/UserService/NoticeSender，
+ * 只注入 Repository 端口 + PointsService/UserService/NoticeSender，
  * 不出现任何 *Mapper（ArchUnit R4）；事务注解只放本层 public 写方法；通知走 NoticeSender afterCommit。
  *
  * <p>积分口径：发布回答 +5（QA_ANSWER）；回答被采纳 +10（QA_ACCEPTED）；点赞不计分。

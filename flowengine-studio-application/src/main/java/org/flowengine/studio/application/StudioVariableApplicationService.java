@@ -27,9 +27,8 @@ import java.util.stream.Collectors;
  * Studio 变量应用服务（文档 34 E9 / T19）
  * <p>
  * local 作用域不落库；仅 global / page。
- * 写路径校验 project 存在；页面变量校验 page∈project 且非回收站。20260923-chenweihua
+ * 写路径校验 project 存在；页面变量校验 page∈project 且非回收站。
  *
- * @author chenweihua
  */
 @RequiredArgsConstructor
 @Service

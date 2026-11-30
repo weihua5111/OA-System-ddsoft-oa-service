@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261003-chenweihua：G4 公式字段配置解析器测试（红→绿第三弹）
+ * G4 公式字段配置解析器测试（红→绿第三弹）
  * <p>
  * 意图：avue 的 option_json.column[] 是纯 JSON 数据，公式配置就挂在列的扩展位上——
  * {@code { prop: "amount", formula: { expression: "price * quantity", materialized: true } }}。

@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：G1 字段三步迁移的应用服务（检测 → 存档 → 执行 → 回滚）
+ * G1 字段三步迁移的应用服务（检测 → 存档 → 执行 → 回滚）
  * <p>
  * 职责边界（单一）：只做"物理表与已发布设计态的漂移修复"，
  * 加列仍归发布链路的 syncAddColumnsIfNeeded，这里绝不重复出加列计划。

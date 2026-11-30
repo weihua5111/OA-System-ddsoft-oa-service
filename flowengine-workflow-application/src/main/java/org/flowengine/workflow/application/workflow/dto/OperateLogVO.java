@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 操作日志VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

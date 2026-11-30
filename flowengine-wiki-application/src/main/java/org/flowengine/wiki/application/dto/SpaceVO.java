@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 空间出参。
- * 20261127-chenweihua：id 一律 String（雪花 19 位超 JS 安全整数）；
+ * id 一律 String（雪花 19 位超 JS 安全整数）；
  * articleCount 为实时聚合的已发布文档数，不做冗余列。
  */
 @Data

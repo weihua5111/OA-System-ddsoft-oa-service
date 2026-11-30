@@ -9,8 +9,6 @@ import java.math.BigDecimal;
 /**
  * 团队工作量分析VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TeamWorkloadVo implements Serializable {

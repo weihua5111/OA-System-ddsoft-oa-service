@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * 群公告已读记录实体。
  * <p>同一用户对同一公告只保留一条记录（表上有唯一约束），用于统计「已读人数」。
  *
- * @author 陈伟华
- * @date 2026-11-09
  */
 @Data
 @TableName("im_group_announcement_read")

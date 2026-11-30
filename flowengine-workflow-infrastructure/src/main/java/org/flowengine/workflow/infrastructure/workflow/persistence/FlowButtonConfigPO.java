@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 
 /**
  * 流程按钮配置持久化对象 - 对应 fe_wf_button_config 表
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_button_config")

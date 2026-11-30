@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 离职单出参（契约 HrOffboarding，types/api/hr/core.ts L141-149，extends HrDocBase）。
- * 20261117-chenweihua B4-T4：照 B2/B3 VO 先例回填 createBy/createTime 审计公共列（实体 @JsonIgnore）；
+ * B4-T4：照 B2/B3 VO 先例回填 createBy/createTime 审计公共列（实体 @JsonIgnore）；
  * status 由 approvalStatus 承接；handover/attachments JSON 整块出参；空串↔null 互映射；revision/remark 保留。
  * Controller 边界只读投影。
  */

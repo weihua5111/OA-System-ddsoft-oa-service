@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 退出案件状态（契约 05 卷 §5.8 专项族 exit，字典 exit_status）。
- * 20261116-chenweihua：真源 demo/exit.ts ExitStatus / exitStatusLabel / ACTIVE_EXIT_STATUSES。
+ * 真源 demo/exit.ts ExitStatus / exitStatusLabel / ACTIVE_EXIT_STATUSES。
  * draft 草稿 → checklist 清单核查 → approved 已批准·待执行 → executing 执行中 → completed 已完成；
  * draft/checklist/approved 可 cancelled 已取消（执行中不可取消）。
  */

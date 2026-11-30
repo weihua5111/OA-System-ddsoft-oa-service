@@ -3,7 +3,7 @@ package org.flowengine.application.im.dto;
 import java.time.LocalDateTime;
 
 /**
- * 20260401-陈伟华-新增：角标定制DTO
+ * 新增：角标定制DTO
  */
 public record TopLeftCornerDTO(
     String leftCornerId,

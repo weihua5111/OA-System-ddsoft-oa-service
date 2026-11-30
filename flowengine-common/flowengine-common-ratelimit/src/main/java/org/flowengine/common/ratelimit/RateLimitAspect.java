@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * 分级限流切面
  * <p>
  * 拦截带有 {@link RateLimit} 注解的方法，根据优先级选择对应的限流器进行流量控制。
- * 
+ *
  * <p>限流策略：
  * <ul>
  *   <li>P0: 200次/秒 - 极高优先级，核心交易</li>
@@ -23,9 +23,7 @@ import org.springframework.stereotype.Component;
  *   <li>P3: 20次/秒 - 低优先级，统计报表</li>
  *   <li>P4: 10次/秒 - 极低优先级，后台任务</li>
  * </ul>
- * 
- * @author 陈伟华
- * @since 2026-04-03
+ *
  */
 @Slf4j
 @Aspect

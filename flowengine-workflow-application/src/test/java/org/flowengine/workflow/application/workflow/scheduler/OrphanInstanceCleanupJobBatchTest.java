@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OrphanInstanceCleanupJob} 类型 B 扫描（inst_info 有记录但 step_sign_user 为空）的行为规约测试。
  * <p>
- * 20261112-修订：实现已二次演进（20261015-P1-5b / 20261015 计数口径整改）：
+ * P1-5b / 20261015 计数口径整改）：
  * <ol>
  *   <li>候选查询收敛到领域端口 {@link OrphanCleanupGateway#selectInstIdsWithoutSignUser}，
  *       不再走 JdbcTemplate，也不再用 InstInfoRepository 做「自己查自己」的无效预取；</li>
@@ -43,8 +43,6 @@ import static org.mockito.Mockito.when;
  * </ol>
  * 本类按新契约锁定：去重去空、类型 A 排除、计数口径、异常不外抛。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)

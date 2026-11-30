@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 季度工作纪实列表响应
  *
- * @author 陈伟华
  */
 public class DocSumQuarterListResp implements Serializable {
 

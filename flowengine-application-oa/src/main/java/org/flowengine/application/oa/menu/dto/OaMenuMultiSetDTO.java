@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 多级菜单管理DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuMultiSetDTO(
         @NotNull(message = "角色ID不能为空")

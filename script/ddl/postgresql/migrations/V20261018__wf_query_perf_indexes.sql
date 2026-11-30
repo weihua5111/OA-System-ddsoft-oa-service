@@ -1,4 +1,4 @@
--- 20261018-chenweihua 流程模块查询性能索引（补 Flyway 落地路径）
+-- 流程模块查询性能索引（补 Flyway 落地路径）
 --
 -- 为什么要重做这一个迁移：
 --   同样内容的迁移早先是 flowengine-workflow-infrastructure/src/main/resources/db/migration/

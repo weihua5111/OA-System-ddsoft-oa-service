@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 知识库条目（契约 05 卷 §5.4 专项族 service，表 fe_partner_knowledge）。
- * 20261116-chenweihua：只读投影——契约无 knowledge create 端点，与 03 卷 terminalStore
+ * 只读投影——契约无 knowledge create 端点，与 03 卷 terminalStore
  * 只读桥接同口径：不补业务种子、不扩契约加 CRUD（§5.13）。
  *
  * <p>纯 POJO；对外字段以附录 A.100.11 为准（id/code/title/category/summary/updatedAt）。

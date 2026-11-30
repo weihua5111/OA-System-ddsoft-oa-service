@@ -15,8 +15,6 @@ import java.util.stream.Collectors;
  * 流程定义版本快照仓储适配器
  * 通过 ProcessDefinitionMapper 操作 fe_wf_process_definition 表
  *
- * @author weihua
- * @date 2026-09-04
  */
 @Component
 @RequiredArgsConstructor

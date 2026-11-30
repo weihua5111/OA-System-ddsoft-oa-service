@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261115-chenweihua：协同任务 M3 企业级深度配套结构（优化清单 P2-01~P2-15 / P3-08）
+-- 协同任务 M3 企业级深度配套结构（优化清单 P2-01~P2-15 / P3-08）
 --
 -- 幂等：CREATE TABLE IF NOT EXISTS / ADD COLUMN IF NOT EXISTS / CREATE INDEX IF NOT EXISTS。
 -- 约定：与既有 collab_task_* 表一致（tenant_id 默认 '000000'，del_flag 默认 0，

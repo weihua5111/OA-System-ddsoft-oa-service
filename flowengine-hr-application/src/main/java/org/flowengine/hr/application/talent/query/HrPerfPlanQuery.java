@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 绩效方案列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：scopeDeptIds/items/gradeRatios JSON 整块列不作过滤。
+ * scopeDeptIds/items/gradeRatios JSON 整块列不作过滤。
  */
 @Data
 @Accessors(chain = true)

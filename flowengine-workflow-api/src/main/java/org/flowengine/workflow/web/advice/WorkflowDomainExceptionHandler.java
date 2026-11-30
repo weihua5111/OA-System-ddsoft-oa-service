@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * 20261029-chenweihua：domain 层 {@link WorkflowBusinessException} 的专属异常处理器。
+ * domain 层 {@link WorkflowBusinessException} 的专属异常处理器。
  *
  * <p><b>背景（线上报错）</b>：日志里出现
  * <pre>
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * <b>不看异常类型的特异性</b>；无 {@code @Order} 的 bean 一律按最低优先级处理，
  * 同优先级时退化成 bean 注册顺序 —— {@code org.flowengine.common.web.handler} 字典序在前，
  * 于是它的 {@code handleRuntimeException} 抢先命中，模块 advice 那段代码今天完全不可达
- * （该结论见 {@code docs/20261017-流程步骤配置改造复审报告.md} P0-2，
+ * （该结论见 {@code docs/ P0-2，
  * 以及 {@code MybatisExceptionHandler} 用 {@code @Order(100)} 解决同类问题的先例）。
  *
  * <p><b>为什么不给那个模块 advice 直接加 {@code @Order}</b>：它还带着
@@ -41,8 +41,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * {@code BaseException} 的方式：HTTP 200 + 一行 {@code log.warn} + {@code R.fail(code, msg)}，
  * 前端按 code 提示，用户能看到「任务不存在」这类真实原因。
  *
- * @author ChenWeihua
- * @since 2026-10-29
  */
 @Slf4j
 @RestControllerAdvice(basePackages = "org.flowengine.workflow.web")

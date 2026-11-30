@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 存储用户申请/邀请加入小组的记录
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Getter
 @Setter

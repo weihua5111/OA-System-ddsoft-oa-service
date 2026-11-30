@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 回款计划。
- * 20261026-chenweihua：一条计划 = 一个订单下的一笔「该收多少钱、什么时候收」。
+ * 一条计划 = 一个订单下的一笔「该收多少钱、什么时候收」。
  *
  * <p>plan_amount 与 received_amount 都落库而不是现算：回款是逐笔累加的审批动作，
  * 每次审批通过都要在原值上累加，已收金额如果每次现算，一旦历史回款被改写，
@@ -99,7 +99,7 @@ public class FeCrmPaymentPlan implements Serializable {
     /**
      * 未回款金额。
      *
-     * <p>20261030-chenweihua（BP-11）：计划金额 - 已回款金额，库里没有这一列（存下来会与两列不同步）。
+     * <p>：计划金额 - 已回款金额，库里没有这一列（存下来会与两列不同步）。
      */
     @JsonSerialize(using = CrmNumberSerializer.class)
     private BigDecimal unreceivedAmount;
@@ -107,7 +107,7 @@ public class FeCrmPaymentPlan implements Serializable {
     /**
      * 逾期天数。
      *
-     * <p>20261030-chenweihua（BP-11）：今天 - 计划回款日期，只对未完成的期次有意义（已回款的是 0）。
+     * <p>：今天 - 计划回款日期，只对未完成的期次有意义（已回款的是 0）。
      */
     @JsonSerialize(using = CrmNumberSerializer.class)
     private Integer overdueDays;
@@ -115,7 +115,7 @@ public class FeCrmPaymentPlan implements Serializable {
     /**
      * 订单总金额。
      *
-     * <p>20261030-chenweihua（BP-11）：按 order_id 汇总订单表，一次查询取回，不逐行回查。
+     * <p>：按 order_id 汇总订单表，一次查询取回，不逐行回查。
      */
     @JsonSerialize(using = CrmNumberSerializer.class)
     private BigDecimal orderAmount;
@@ -123,7 +123,7 @@ public class FeCrmPaymentPlan implements Serializable {
     /**
      * 订单归属人（订单的负责人）。
      *
-     * <p>20261030-chenweihua（BP-11）：原型《回款计划》的列是「订单归属人」——
+     * <p>：原型《回款计划》的列是「订单归属人」——
      * 说的是订单的负责人，不是计划的负责人，两者可能是不同的人。
      * 派生字段，由应用层按 order_id 一次查回。
      */

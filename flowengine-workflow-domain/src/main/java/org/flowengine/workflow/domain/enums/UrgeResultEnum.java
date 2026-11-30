@@ -5,8 +5,6 @@ import lombok.Getter;
 /**
  * 催办结果枚举
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Getter
 public enum UrgeResultEnum {

@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
 /**
  * 报表设计应用服务
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Slf4j
 @Service

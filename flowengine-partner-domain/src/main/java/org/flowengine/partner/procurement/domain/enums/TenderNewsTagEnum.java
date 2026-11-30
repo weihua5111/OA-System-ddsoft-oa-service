@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 门户资讯标签（契约 06 卷 §6.8，字典 tender_news_tag）。
- * 20261117-chenweihua：真源 demo/procurement-home.ts NEWS_TAG_LABEL。
+ * 真源 demo/procurement-home.ts NEWS_TAG_LABEL。
  */
 @Getter
 public enum TenderNewsTagEnum {

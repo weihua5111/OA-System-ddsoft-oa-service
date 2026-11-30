@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
  * 只做 PO 与领域模型逐字段互转（手写，禁反射/BeanUtils），SQL 过滤条件一字不加不减。
  * 本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

@@ -3,7 +3,7 @@ package org.flowengine.crm.domain.enums;
 /**
  * 祝福发送状态（BP-07）。
  *
- * <p>20261102-chenweihua：原型《祝福记录》与《客户关怀》的「祝福发送记录」页签
+ * <p>：原型《祝福记录》与《客户关怀》的「祝福发送记录」页签
  * 有一列「发送状态」，此前该列在 fe_crm_customer_care 上没有对应列，
  * 前端只能恒显示「—」。
  *

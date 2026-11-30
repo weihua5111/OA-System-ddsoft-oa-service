@@ -11,7 +11,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 排期引擎单测（20261127-chenweihua）：FS/SS/FF/SF + 环检测 + 周末扣除 + 关键路径
+ * 排期引擎单测（：FS/SS/FF/SF + 环检测 + 周末扣除 + 关键路径
  */
 @Tag("dev")
 class ScheduleEngineTest {

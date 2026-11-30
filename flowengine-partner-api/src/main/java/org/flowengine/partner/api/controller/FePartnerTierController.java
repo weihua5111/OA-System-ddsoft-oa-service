@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 伙伴 Kraljic 分层接口（契约 01 卷资源 partnerTier，owner 档子资源）。
- * 20261116-chenweihua：list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
+ * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
  *
  * <p>路径用契约通用桥接名 /partner/partnerTier；权限点沿用迁移 11 的 kebab-case
  * 资源段 partner:tier:*（menu 12062~12067），调整动作用专用 partner:tier:adjust。

@@ -10,7 +10,6 @@ import java.util.Optional;
 /**
  * ImAutoWelcomeRepository - Welcome Message Repository Interface
  *
- * @author 陈伟华
  */
 public interface ImAutoWelcomeRepository {
 

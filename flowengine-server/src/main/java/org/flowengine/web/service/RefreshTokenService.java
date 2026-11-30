@@ -38,7 +38,7 @@ import java.util.concurrent.TimeUnit;
  * <p>服务端只认 Redis 里的记录，cookie 本身只是传输载体；登出或刷新时旧值立即作废，
  * 且每次刷新都会轮换，避免一个 refresh token 长期可复用。</p>
  *
- * <h3>存储格式（20261005-chenweihua 改造：消除 Kryo 序列化契约依赖）</h3>
+ * <h3>存储格式（ 改造：消除 Kryo 序列化契约依赖）</h3>
  * <p>原实现把整个 {@link LoginUser} 交给 {@code RedisUtils.setCacheObject}，
  * 底层走 Redisson 默认的 {@code Kryo5Codec}。Kryo 的<strong>动态类 ID 注册表是每个 JVM 实例
  * 独立生成的</strong>：应用一重启（或部署多实例）ID 表就变了，重启前写入的 refresh token
@@ -59,7 +59,7 @@ import java.util.concurrent.TimeUnit;
  * 注意「失效」时不清理浏览器里的 cookie —— 凭据的增删只跟随登录/登出，理由见
  * {@link #redeem()}。</p>
  *
- * <h3>凭据补发（20261020-chenweihua）</h3>
+ * <h3>凭据补发（
  * <p>本服务的 {@code /auth/login} 是唯一签发 cookie 的入口。统一登录中心（SSO）等
  * 「直接把 access token 交给前端」的登录路径绕过了它，浏览器里因此从来没有
  * {@code refresh_token} —— 页面一刷新 access token 就没了，冷启动探测 {@code /auth/refresh}
@@ -119,7 +119,7 @@ public class RefreshTokenService {
     }
 
     /**
-     * 为「已经建立会话、但没走过本服务登录」的场景补发刷新票据（20261020-chenweihua）。
+     * 为「已经建立会话、但没走过本服务登录」的场景补发刷新票据（。
      *
      * <p>背景：统一登录中心（SSO）直接把 access token 交给前端，本服务的 {@code /auth/login}
      * 从未执行，{@code refresh_token} cookie 因此从未下发。前端的 access token 只活在内存里，
@@ -147,7 +147,7 @@ public class RefreshTokenService {
     /**
      * 用当前请求的 refresh cookie 换取登录用户，并轮换令牌
      *
-     * <p><b>一次性消费 + 轮换宽限（20261009-chenweihua）</b></p>
+     * <p><b>一次性消费 + 轮换宽限（
      *
      * <p>旧实现是「查到即删、查不到就清 cookie」。前端有三条各自独立的换发路径
      * （守卫冷启动、请求层 401 重试、App.vue 续期定时器），并发时会把<b>同一个旧 cookie</b>
@@ -170,7 +170,7 @@ public class RefreshTokenService {
             return null;
         }
 
-        // 20261014-chenweihua：消费旧令牌必须原子（GETDEL）。
+        // 消费旧令牌必须原子（GETDEL）。
         //
         // 原实现是「GET 快照 → DELETE 键」两步：前端有三条各自独立的续期路径
         // （守卫冷启动 / 请求层 401 重试 / 续期定时器），并发时会把同一个 cookie 发来两次，
@@ -191,7 +191,7 @@ public class RefreshTokenService {
                 return rotated.toLoginUser();
             }
             // 真正失效（过期/吊销/解码失败）。
-            // 20261020-chenweihua：这里刻意不再 clearCookie()。刷新凭据是客户端的资产，
+            // 这里刻意不再 clearCookie()。刷新凭据是客户端的资产，
             // 只该在「用户登出 / 重新登录」时被增删；后端在一次「查不到」上的单方面判定
             // （可能只是 Redis 抖了一下、票据正在别处轮换、或碰到脏数据）不该直接把浏览器里
             // 那份唯一凭据抹掉 —— 那会把一次本可自愈的探测变成必然失联。缺失的凭据由
@@ -233,7 +233,7 @@ public class RefreshTokenService {
     // ==================== 存取（JSON，重启安全） ====================
 
     /**
-     * 记录「旧令牌已轮换为哪张新令牌」，存活期与刷新票据本身相同（20261020-chenweihua）。
+     * 记录「旧令牌已轮换为哪张新令牌」，存活期与刷新票据本身相同（。
      *
      * <p>为什么别名要和票据同寿命，而不是只留几十秒的宽限窗口：轮换是「消费旧 + 下发新」，
      * 而浏览器的 {@code Set-Cookie} 只有在那次换发响应真正抵达时才会生效。一旦响应在
@@ -287,7 +287,7 @@ public class RefreshTokenService {
     /**
      * 带短重试的「读轮换后快照」。
      *
-     * <p>20261014-chenweihua：GETDEL 之后赢家与输家的时序变得紧凑 —— 赢家 GETDEL 旧令牌后
+     * <p>：GETDEL 之后赢家与输家的时序变得紧凑 —— 赢家 GETDEL 旧令牌后
      * 还要经过「写新快照 + 写别名」两次 Redis 调用才把 {@code 旧→新} 别名落地，
      * 而输家几乎同时就来到这里查别名。没有重试的话，输家大概率落在那个几毫秒的窗口里，
      * 被判成「已失效」→ 清 cookie → 前端看到「换发失败、凭据已失效」并把登录态清掉，

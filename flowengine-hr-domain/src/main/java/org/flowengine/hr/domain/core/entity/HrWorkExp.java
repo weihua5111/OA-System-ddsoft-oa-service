@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 员工工作履历（表 hr_work_exp，V20261117_01）。
- * 20261117-chenweihua：档案页签子表。
+ * 档案页签子表。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

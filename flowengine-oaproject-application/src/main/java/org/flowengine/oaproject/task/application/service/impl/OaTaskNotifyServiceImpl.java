@@ -36,8 +36,6 @@ import java.util.stream.Collectors;
  * 2) 免打扰抑制：普通级别(1)处于免打扰窗口内仅入库不推送（suppressed=true）；强级别(2)始终可推送；
  * 3) IM 同步为扩展点 {@link #syncToIm}，默认出场为日志备注，接入企微 SDK 后替换实现即可。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {

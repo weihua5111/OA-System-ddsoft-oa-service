@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua：B3-T3 修复轮 R1 契约别名钉死——talent.ts HrInterview 契约键是 time，
+ * T3 修复轮 R1 契约别名钉死——talent.ts HrInterview 契约键是 time，
  * 实体/Cmd 字段名 interviewTime（time 为 SQL 类型名映射列），@JsonProperty("time") 对齐出入参。
  * 应用 ObjectMapper 口径（JacksonConfig jackson3JavaTimeCustomizer 同一构建，照 B2
  * JsonBlockRoundTripTest 先例，非裸 mapper）：出参含 time 键不含 interviewTime；

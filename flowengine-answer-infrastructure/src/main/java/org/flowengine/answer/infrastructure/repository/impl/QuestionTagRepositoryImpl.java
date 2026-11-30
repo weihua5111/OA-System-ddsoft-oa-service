@@ -17,7 +17,7 @@ import java.util.Objects;
 
 /**
  * 问题-标签关联仓储实现。
- * 20261126-chenweihua：编辑问题先 softDeleteByQuestionId 再 insertBatch 全量重建
+ * 编辑问题先 softDeleteByQuestionId 再 insertBatch 全量重建
  * （≤5 个标签，逐条 insert 代价可忽略）；selectByQuestionIds 一次 IN 查回本页全部关联，禁 N+1。
  */
 @Slf4j

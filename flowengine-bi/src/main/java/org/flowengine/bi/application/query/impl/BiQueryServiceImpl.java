@@ -42,8 +42,6 @@ import java.util.stream.Collectors;
  *   <li>BiWorkflowStatMapper 所有 @Select 均显式列出列名，不含 *</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 职位发布应用服务接口（资源 jobPosting）。
- * 20261117-chenweihua：create 置 open；通用 update 已关闭职位不可编辑（posting.vue 口径），
+ * create 置 open；通用 update 已关闭职位不可编辑（posting.vue 口径），
  * pause/close 动作归 T5；remove 被面试或 Offer 引用禁删；薪资非负且下限≤上限；
  * 通用 CRUD 无副作用不写 changeLog（B1/B2 裁决红线）。
  * B3-T5：list/detail 出参 HrJobPostingVo（salaryMin/salaryMax 按 SALARY_VIEW 掩码，R49）；

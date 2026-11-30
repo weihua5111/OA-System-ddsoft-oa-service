@@ -38,7 +38,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T5 薪资入参编辑权门 + 出参掩码服务层钉死（R49）：
+ * T5 薪资入参编辑权门 + 出参掩码服务层钉死（R49）：
  * 携带薪资且无 SALARY_VIEW → 拒「无薪资查看权限，不可编辑薪资」零写入；detail 出参掩码。
  */
 @ExtendWith(MockitoExtension.class)

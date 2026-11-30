@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 动销汇总仓储端口（契约 03 卷通用资源 sellOut / 附录 A.46，owner 档）。
- * 20261116-chenweihua：桥接简化形状，通用 CRUD；与专项终端动销订单（channel/sellout）是两个资源。
+ * 桥接简化形状，通用 CRUD；与专项终端动销订单（channel/sellout）是两个资源。
  */
 public interface FePartnerSellOutRepository {
 

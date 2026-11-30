@@ -35,7 +35,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvOrderPO;
 
 /**
  * 预约单仓储实现。
- * 20261007-chenweihua：与门户仓储同一套约定——显式 del_flag 条件、显式逻辑删除，
+ * 与门户仓储同一套约定——显式 del_flag 条件、显式逻辑删除，
  * 不依赖 @TableLogic（本项目手工创建 SqlSessionFactory，全局逻辑删除配置未必生效）。
  *
  * <p>状态更新一律走 {@link #updateStatus} 的条件更新（status + version 双谓词）。
@@ -57,7 +57,7 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
 
     /**
      * 单批次处理上限。
-     * 20261007-chenweihua：定时任务与批量接口必须带上限，否则一次把几十万行拉进内存，
+     * 定时任务与批量接口必须带上限，否则一次把几十万行拉进内存，
      * 表现为定时任务执行到一半 OOM 且没有任何一条被处理（事务回滚）。
      */
     private static final int MAX_BATCH = 500;
@@ -141,7 +141,7 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
     @Override
     public int update(FeRsvOrder order) {
         LambdaUpdateWrapper<FeRsvOrderPO> wrapper = new LambdaUpdateWrapper<>();
-        // 20261007-联调修复：update_time 交给 InjectionMetaObjectHandler.updateFill 填充，
+        // update_time 交给 InjectionMetaObjectHandler.updateFill 填充，
         // 这里再 .set(update_time) 会与实体填充各赋一次，PG 报「对同一列进行了多次分配」
         wrapper.eq(FeRsvOrderPO::getId, order.getId())
             .eq(FeRsvOrderPO::getDelFlag, NOT_DELETED);
@@ -223,7 +223,7 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
 
     @Override
     public long countCreatedSince(LocalDateTime since) {
-        // 20261007-chenweihua：种子计数不过滤 del_flag——软删订单的单号仍占用
+        // 种子计数不过滤 del_flag——软删订单的单号仍占用
         // uk_rsv_order_no 唯一索引，把它们排除会让重启后生成的候选号
         // 与软删行撞车，且重试号取同一基数只会继续撞（联调实际发生过：提交 500）。
         LambdaQueryWrapper<FeRsvOrderPO> wrapper = new LambdaQueryWrapper<>();
@@ -233,7 +233,7 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
 
     @Override
     public long maxSeqCreatedSince(LocalDateTime since) {
-        // 20261009-audit：单号种子改为「当日最大序号」而非条数。
+        // 单号种子改为「当日最大序号」而非条数。
         // order_no 形如 RSV20261009000003，尾 6 位为定宽序号；
         // 聚合取 RIGHT(order_no,6) 的最大值即当日已消费序号的顶格。
         // 不过滤 del_flag，原因同 countCreatedSince（软删单号仍占用唯一索引）。
@@ -320,12 +320,12 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
             return;
         }
         // 排除周期预约的父单容器。
-        // 20261007-chenweihua：父单只作分组，不占库存、不参与流转，若出现在台账或「我的预约」里，
+        // 父单只作分组，不占库存、不参与流转，若出现在台账或「我的预约」里，
         // 用户会看到一张永远停在草稿、点进去也做不了任何操作的记录，只能来问客服。
         // 用子查询而不是加一个「是否容器」标志位：标志位需要所有写入路径都记得维护，
         // 而「被别人当作 parent 引用过」这个事实本身就已经唯一标识了容器。
         //
-        // 20261007-chenweihua 优化：容器永远停在 draft（不占库存、不参与流转），
+        // 优化：容器永远停在 draft（不占库存、不参与流转），
         // 因此当查询已把状态钉在非 draft 上时，这个相关子查询不可能命中任何行，
         // 属于纯开销。工作台三个 Tab 都钉了状态，而工作台是访问最频繁的页面，
         // 每次省掉一次全表相关子查询的收益是实打实的。
@@ -384,7 +384,7 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
 
     /**
      * 判断是否需要排除父单容器。
-     * 20261007-chenweihua：容器恒为 draft，故只要查询把状态钉在非 draft（或走了工作台 Tab），
+     * 容器恒为 draft，故只要查询把状态钉在非 draft（或走了工作台 Tab），
      * 就可以安全跳过子查询。判定集中在此，避免各处调用点自己判断而漏掉某一处。
      */
     private boolean needContainerExclusion(OrderPageQuery query) {

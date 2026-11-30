@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 领域层分页结果。
- * 20261127-chenweihua：照 answer 域同名类——仓储签名不能出现 MyBatis 的 IPage，
+ * 照 answer 域同名类——仓储签名不能出现 MyBatis 的 IPage，
  * 否则领域层被迫依赖持久化框架，脱离数据库就无法单测。
  *
  * <p>rows 允许为空但绝不为 null：列表空态是最常见场景，返回 null 会让调用方直接空指针。

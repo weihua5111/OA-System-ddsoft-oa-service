@@ -16,14 +16,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 20260401-陈伟华-新增，缓存定时刷新服务
+ * 新增，缓存定时刷新服务
  * 根据业务低峰期自动刷新缓存，提高缓存命中率
  * 功能说明：
  * - 在线用户数统计和低峰期检测
  * - 消息数量统计和低峰期检测
  * - 低峰期自动刷新所有缓存
  * - 凌晨强制刷新保证数据一致性
- * @author ChenWeihua
  */
 @Service
 @EnableScheduling

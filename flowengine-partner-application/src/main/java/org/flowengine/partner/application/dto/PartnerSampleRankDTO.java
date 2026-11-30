@@ -13,7 +13,6 @@ import java.io.Serializable;
  * <p>按合格率升序（差的在前，无结论按 1 处理），其次样品总数降序。
  * partnerId 为字符串雪花（00 卷 ID 铁律）。</p>
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

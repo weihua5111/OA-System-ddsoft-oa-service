@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 附件 VO（前后端契约，设计书 §5.3）。
- * 20261126-chenweihua：id 一律 String（write-numbers-as-strings 口径）；
+ * id 一律 String（write-numbers-as-strings 口径）；
  * 落库形态为 qa_question.attachments text 列的 JSON 数组字符串，由应用层序列化/解析。
  */
 @Data

@@ -10,7 +10,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua：P2-07 文件评论 PO。
+ * 07 文件评论 PO。
  */
 @Data
 @TableName("fe_file_comment")

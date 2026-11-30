@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 员工DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "员工信息")
 public class EmployeeDTO {

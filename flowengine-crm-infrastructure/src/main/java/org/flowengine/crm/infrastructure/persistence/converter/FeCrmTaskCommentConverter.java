@@ -6,7 +6,6 @@ import org.flowengine.crm.infrastructure.persistence.FeCrmTaskCommentPO;
 import java.util.List;
 
 /**
- * 20261123-chenweihua
  * FeCrmTaskComment 领域实体 ↔ 持久化对象转换器（规范 §1.1：映射落在 infrastructure 侧）。
  * 手写转换：本模块注解处理器只挂 lombok，不引 MapStruct 处理器链。
  * 展示字段（likeNum / isZan / replyChildren）不落库，由应用层批量装配。

@@ -6,8 +6,6 @@ import java.util.List;
 /**
  * 试卷详情VO（用于预览和答题）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record TestpaperDetailVO(
         Long id,

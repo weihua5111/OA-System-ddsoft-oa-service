@@ -9,8 +9,6 @@ import java.util.Map;
  * 条件配置值对象
  * 代表条件用户解析中的条件配置结构
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "条件配置")
 public record ConditionConfig(

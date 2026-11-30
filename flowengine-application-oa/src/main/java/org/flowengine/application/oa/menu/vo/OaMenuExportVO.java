@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 /**
  * 菜单导出VO
  *
- * @author ChenWeihua
  */
 public record OaMenuExportVO(
         @ExcelProperty("菜单ID")

@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 资源标签应用服务测试。
- * 20261007-chenweihua：覆盖「按资源全量替换（先删后插）、非法条目拒绝」。
+ * 覆盖「按资源全量替换（先删后插）、非法条目拒绝」。
  */
 @Tag("dev")
 @DisplayName("资源标签：全量替换 / 校验")

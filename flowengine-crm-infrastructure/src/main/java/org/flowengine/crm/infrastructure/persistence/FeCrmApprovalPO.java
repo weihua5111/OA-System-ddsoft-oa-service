@@ -13,7 +13,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 审批单持久化对象（fe_crm_approval）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在 infrastructure 侧，领域实体保持纯 POJO。
@@ -68,7 +67,7 @@ public class FeCrmApprovalPO {
     /* ---------------------------------------------------------------------
      * 办公申请单专有字段（BP-03）
      *
-     * 20261103-chenweihua：对应迁移 V20261104_05__crm_apply_fields.sql。
+     * 对应迁移 V20261104_05__crm_apply_fields.sql。
      * 这些列原先只存在于 form_data(jsonb) 里，导致原型的列头筛选与排序都做不了。
      * 驼峰 → 下划线的映射由 MyBatis-Plus 默认开启，与本 PO 其它列同一套规则。
      * --------------------------------------------------------------------- */

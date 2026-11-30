@@ -35,7 +35,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 员工档案写路径单测（覆盖清单 #9 phone/email 写入侧掩码
+ * T7 员工档案写路径单测（覆盖清单 #9 phone/email 写入侧掩码
  * + #10 先读后合并 + T4 调序纪律）。
  * 钉住：phone/email 留痕前后值写入侧掩码（保留首尾 1/3，中间打星，≤2 位原样）；
  * 未变化字段不留痕；cmd 未携带字段保持库中原值（updateUserProfile 整列 SET 防误清）；

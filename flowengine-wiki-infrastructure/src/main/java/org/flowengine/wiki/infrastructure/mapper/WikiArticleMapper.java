@@ -10,7 +10,6 @@ import org.flowengine.wiki.infrastructure.persistence.WikiCountRow;
 import java.util.List;
 
 /**
- * 20261127-chenweihua
  * 文档 Mapper：单表 CRUD 走 BaseMapper；只有「按空间/目录聚合已发布文档数」两条
  * GROUP BY 查询落注解 SQL（返回类型化行，一次查回整页目录的计数，避免 N+1）。
  * 调用方保证入参集合非空——空集合拼出 IN () 是语法错误。

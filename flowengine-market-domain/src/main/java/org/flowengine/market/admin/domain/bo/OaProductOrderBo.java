@@ -10,8 +10,6 @@ import java.math.BigDecimal;
 /**
  * 产品订单 BO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

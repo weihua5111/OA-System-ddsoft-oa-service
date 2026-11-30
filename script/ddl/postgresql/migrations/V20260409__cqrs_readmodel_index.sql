@@ -6,8 +6,6 @@
 -- 建议在 sys_user / sys_role / sys_dept 表上创建以下索引，
 -- 专门服务于 CQRS 读端的高频查询场景。
 --
--- @author chenweihua CQRS Team
--- @since 2026-04-09 阶段B-任务109
 -- ============================================================
 
 -- ============================================================
@@ -149,7 +147,7 @@ CREATE INDEX IF NOT EXISTS idx_sys_user_role_read_role
 -- ============================================================
 -- 6. 性能验证 SQL（执行计划分析）
 --
--- 20261018-chenweihua-修正：本节原先是未注释的 EXPLAIN ANALYZE，
+-- 本节原先是未注释的 EXPLAIN ANALYZE，
 -- 会在迁移执行时真的跑一遍查询并把执行计划打进迁移日志。迁移动作里嵌查询有两个问题：
 --   1. EXPLAIN ANALYZE 不是 DDL，失败即中断整个迁移；
 --   2. 它引用了 d.dept_path，而 sys_dept 实际只有 ancestors，没有 dept_path ——

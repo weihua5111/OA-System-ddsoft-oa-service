@@ -8,7 +8,6 @@ import lombok.Data;
 /**
  * 用户和角色关联 sys_user_role
  *
- * @author 陈伟华
  */
 
 @Data

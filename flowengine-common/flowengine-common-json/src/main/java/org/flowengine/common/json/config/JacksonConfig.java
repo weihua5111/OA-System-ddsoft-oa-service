@@ -56,7 +56,6 @@ import java.time.format.DateTimeFormatter;
  *         {@link SimpleModule} 注册，两者并存、互不影响。</li>
  * </ul>
  *
- * @author 陈伟华
  */
 @Slf4j
 @AutoConfiguration
@@ -193,7 +192,7 @@ public class JacksonConfig {
             // 使用无 class 重载，Jackson 3 自动按 handledType()=Number.class 匹配所有 Number 子类型
             // （Long/Integer/BigInteger/BigDecimal/Double/Float 及对应 primitive），无需逐个注册
             module.addSerializer(new NumberAsStringSerializer());
-            // 全局注册 Jackson 2 JsonNode → 原始 JSON 序列化器（20261102-chenweihua）
+            // 全局注册 Jackson 2 JsonNode → 原始 JSON 序列化器（
             // 背景：Jackson 3 不认识 com.fasterxml 的 JsonNode，会把 VO 里的 JSON 列
             // 按 JavaBean 反射输出成 {"array":false,...,"nodeType":"NULL"} 的内省垃圾，
             // 前端读到的是空配置，保存回去又会把库写坏（详见 JsonNodeAsRawSerializer 类注释）。

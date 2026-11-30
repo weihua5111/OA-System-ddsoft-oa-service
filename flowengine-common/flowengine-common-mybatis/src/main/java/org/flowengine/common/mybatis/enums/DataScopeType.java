@@ -18,7 +18,6 @@ import org.flowengine.common.mybatis.helper.DataPermissionHelper;
  * 如需扩展服务，可以通过 ISysDataScopeService 自行编写
  * </p>
  *
- * @author 陈伟华
  * @version 3.5.0
  */
 @Getter

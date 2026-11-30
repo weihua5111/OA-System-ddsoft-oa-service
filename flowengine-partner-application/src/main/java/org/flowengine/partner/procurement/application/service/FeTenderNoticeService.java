@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 招标公告应用服务（契约 06 卷 §6.5.1 读 + §6.5.2 发布 + §6.5.3 主档 CRUD）。
- * 20261117-chenweihua：仅草稿可发布；candidate 类发布后公示截止 now+3 日。
+ * 仅草稿可发布；candidate 类发布后公示截止 now+3 日。
  */
 public interface FeTenderNoticeService {
 

@@ -7,8 +7,6 @@ import lombok.Setter;
 /**
  * 信息文章查询 DTO（GET 分页查询入参，字段对齐旧前端列表筛选）
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

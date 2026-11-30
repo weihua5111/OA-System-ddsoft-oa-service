@@ -10,7 +10,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261116-chenweihua
  * FePartnerSensitiveChange 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  *
  * <p><b>日期格式（demo 逐字）</b>：submitTime / approveTime 输出 yyyy-MM-dd，

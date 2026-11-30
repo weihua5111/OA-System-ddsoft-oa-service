@@ -10,7 +10,6 @@ import java.util.Map;
 /**
  * 系统健康状态视图对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "系统健康状态视图对象")

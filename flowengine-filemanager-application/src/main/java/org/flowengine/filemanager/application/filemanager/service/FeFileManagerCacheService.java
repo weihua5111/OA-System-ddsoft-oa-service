@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260330-文件管理缓存服务
  * 遵循《SpringBoot 大型企业后台高性能架构约束文档》
  */
 @Slf4j
@@ -27,7 +26,6 @@ public class FeFileManagerCacheService {
     private static final String CACHE_KEY_PREFIX = FileManagerRedisConfig.CACHE_PREFIX;
 
     /**
-     * 20260330-缓存文件详情
      */
     public void cacheFileDetail(Long fileId, Object data) {
         String key = CACHE_KEY_PREFIX + "file:detail:" + fileId;
@@ -35,7 +33,6 @@ public class FeFileManagerCacheService {
     }
 
     /**
-     * 20260330-获取缓存文件详情
      */
     public Object getCachedFileDetail(Long fileId) {
         String key = CACHE_KEY_PREFIX + "file:detail:" + fileId;
@@ -43,7 +40,6 @@ public class FeFileManagerCacheService {
     }
 
     /**
-     * 20260330-删除缓存
      */
     public void evictCache(Long fileId) {
         String key = CACHE_KEY_PREFIX + "file:detail:" + fileId;
@@ -51,7 +47,6 @@ public class FeFileManagerCacheService {
     }
 
     /**
-     * 20260330-缓存收藏状态
      */
     public void cacheFavoriteStatus(String userId, Long fileId, boolean isFavorited) {
         String key = CACHE_KEY_PREFIX + "favorite:" + userId + ":" + fileId;
@@ -59,7 +54,6 @@ public class FeFileManagerCacheService {
     }
 
     /**
-     * 20260330-获取收藏状态
      */
     public Boolean getCachedFavoriteStatus(String userId, Long fileId) {
         String key = CACHE_KEY_PREFIX + "favorite:" + userId + ":" + fileId;
@@ -67,7 +61,6 @@ public class FeFileManagerCacheService {
     }
 
     /**
-     * 20260330-缓存防重复提交Token
      */
     public boolean tryAcquireIdempotentToken(String token, int expireSeconds) {
         String key = CACHE_KEY_PREFIX + "idempotent:" + token;
@@ -76,7 +69,6 @@ public class FeFileManagerCacheService {
     }
 
     /**
-     * 20260330-缓存用户最近访问（滑动窗口防刷）
      */
     public long incrementAndGetAccessCount(String userId, long windowSeconds) {
         String key = CACHE_KEY_PREFIX + "access:count:" + userId;
@@ -88,7 +80,7 @@ public class FeFileManagerCacheService {
     }
 
     /**
-     * 20261005-陈伟华-P1-浏览计数节流（时间窗口内去重）
+     * P1-浏览计数节流（时间窗口内去重）
      * 同一文件在 windowSeconds 窗口内只放行一次浏览计数；key 带 TTL 自动过期，
      * Redis setIfAbsent 原子语义保证多实例并发下也只会有一个请求拿到槽位。
      *

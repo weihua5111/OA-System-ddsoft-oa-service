@@ -15,7 +15,6 @@ import java.math.BigDecimal;
  * status 映射 registered/matched/mismatched；poOk=单价与税率均无差异、receiptOk=数量无差异、
  * invoiceOk=三单整体无差异。</p>
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

@@ -8,7 +8,7 @@ import java.util.Collection;
 
 /**
  * 线索仓储端口（契约 05 卷 §5.2 opportunity 族 / 附录 A.100.9，owner 档）。
- * 20261116-chenweihua：owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
+ * owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
  */
 public interface FePartnerLeadRepository {
 

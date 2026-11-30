@@ -16,8 +16,6 @@ import java.time.LocalDate;
  * @param startDate   生效开始日期
  * @param endDate     生效结束日期
  * @param enabled     是否启用 1启用/0停用
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskRecurrenceDTO(
         @NotNull(message = "任务ID不能为空") Long taskId,

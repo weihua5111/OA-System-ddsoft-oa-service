@@ -6,8 +6,6 @@ import org.flowengine.oaproject.task.application.dto.OaTaskRecycleVO;
 /**
  * 任务回收站服务（B-P1-03：软删列表/恢复/彻底删除）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskRecycleService {
 

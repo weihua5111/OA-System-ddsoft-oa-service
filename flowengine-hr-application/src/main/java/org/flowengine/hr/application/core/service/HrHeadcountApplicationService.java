@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 编制应用服务接口（资源 headcount）。
- * 20261117-chenweihua：同 (deptId,postId,year) 重复校验；部门×岗位×年度是身份字段不可迁移。
+ * 同 (deptId,postId,year) 重复校验；部门×岗位×年度是身份字段不可迁移。
  */
 public interface HrHeadcountApplicationService {
 

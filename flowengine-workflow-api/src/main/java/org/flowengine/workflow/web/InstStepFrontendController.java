@@ -68,7 +68,7 @@ public class InstStepFrontendController {
         log.info("获取附件列表: instId={}, stepId={}", instId, stepId);
         List<AttachmentVO> list;
         if (stepId != null && !stepId.isEmpty() && instId != null && !instId.isEmpty()) {
-            // 20261016-chenweihua：instId 与 stepId 都在时必须两个条件一起查。
+            // instId 与 stepId 都在时必须两个条件一起查。
             // 原实现只要 stepId 非空就单查，把 instId 丢掉；step_id 是 BPMN 节点 ID、
             // 所有实例共用，会把别的流程实例的附件一并返回。
             list = attachmentService.getAttachmentsByInstIdAndStepId(instId, stepId);
@@ -96,9 +96,9 @@ public class InstStepFrontendController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId,
             @Parameter(description = "用户名") @RequestParam(required = false) String userName) {
         log.info("上传附件(addattach): instId={}, fileName={}", instId, fileName);
-        // 20260720-修复：前端不一定传 userId/userName，这里兜底取当前登录用户，
+        // 前端不一定传 userId/userName，这里兜底取当前登录用户，
         // 避免附件列表显示"system/system"占位数据。
-        // 20261017-chenweihua-安全加固(N-05)：改为只认登录态。原实现优先采信客户端传入的
+        // 改为只认登录态。原实现优先采信客户端传入的
         // userId/userName，附件列表里的上传人可以任意伪造，审计链失真。
         userId = CurrentUser.id(userId);
         userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
@@ -147,12 +147,12 @@ public class InstStepFrontendController {
             @Parameter(description = "实例ID") @RequestParam String instId,
             @Parameter(description = "步骤") @RequestParam(required = false) String stepId) {
         log.info("获取意见");
-        // 20260729-修复：原本返回 OpinionVO（驼峰字段 userName/startTime/postTime），与前端
+        // 原本返回 OpinionVO（驼峰字段 userName/startTime/postTime），与前端
         // FlowOpinionItem 接口字段名（username/startime/postime）不一致，导致头像/时间/耗时全为空。
         // 改用 OpinionFrontendConverter.toFrontendVOList 直接给前端能识别的字段。
         List<OpinionFrontendVO> list;
         if (stepId != null && !stepId.isEmpty()) {
-            // 20261016-chenweihua：原按 stepId 单查，instId 被丢弃。step_id 是 BPMN 节点 ID，
+            // 原按 stepId 单查，instId 被丢弃。step_id 是 BPMN 节点 ID，
             // 所有实例共用同一个值，只用它查会把别的流程实例的意见也带出来（实测已发生）。
             // 端口层本来就有 findByInstIdAndStepId，只是没被调用。
             list = opinionFrontendConverter.toFrontendVOListFromDomain(

@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 消息收藏 DTO
  *
- * @author 陈伟华
  */
 @Data
 @Builder

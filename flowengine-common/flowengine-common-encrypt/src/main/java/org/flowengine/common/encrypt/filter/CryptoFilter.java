@@ -24,7 +24,6 @@ import java.util.Set;
 /**
  * Crypto 过滤器
  *
- * @author wdhcr
  */
 public class CryptoFilter implements Filter {
     private final ApiDecryptProperties properties;
@@ -92,7 +91,7 @@ public class CryptoFilter implements Filter {
     /**
      * 判定本次请求可回显的跨域来源。
      *
-     * <p>20261001-chenweihua：白名单留空时不再回显请求来源（原实现等于放行任意来源，
+     * <p>：白名单留空时不再回显请求来源（原实现等于放行任意来源，
      * 与 CorsSecurityConfig / SecurityHeaderFilter 收紧后的口径相反），统一交给
      * {@link CorsOriginUtils#resolve} 处理：空白名单返回 null，即不下发跨域授权。
      * 同源请求不带 Origin 头，本来也不需要这类响应头，不受影响。

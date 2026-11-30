@@ -20,8 +20,6 @@ import java.util.List;
 /**
  * 流程任务控制器
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -36,7 +34,7 @@ public class ProcessTaskController {
     @GetMapping("/todo")
     @Operation(summary = "获取待办任务", description = "获取当前用户的待办任务列表")
     public R<List<ProcTaskVO>> getTodoTasks() {
-        // 20261015-chenweihua：办理人只能来自服务端认证上下文。
+        // 办理人只能来自服务端认证上下文。
         // 原实现把 assignee 放在 @RequestParam 上交给客户端指定，任何登录用户都能
         // 传别人的 userId 拉取他人待办 —— 与 X-User-Id 是同一类漏洞，只是换了参数位。
         // 未登录时 userId 为 null，查询条件退化为空集，不会误放行也不会抛错。
@@ -60,7 +58,7 @@ public class ProcessTaskController {
     @PostMapping("/claim")
     @Operation(summary = "签收任务", description = "签收指定的待办任务")
     public R<Void> claim(@Parameter(description = "任务ID") @RequestParam String taskId) {
-        // 20261015-chenweihua：签收人只能来自认证上下文。
+        // 签收人只能来自认证上下文。
         // 原实现把 userId 放在 @RequestParam 上，而 ProcessTaskApplicationService.claim
         // 会把它同时写进 Flowable（taskService.claim）与 fe_wf_task.assignee ——
         // 也就是任意登录用户可以代任意他人签收任意任务，比"看别人待办"更进一步。
@@ -84,9 +82,9 @@ public class ProcessTaskController {
     }
 
     /**
-     * 20261015-chenweihua：取当前登录用户 ID（<b>数字主键</b>）；登录态异常时返回 null。
+     * 取当前登录用户 ID（<b>数字主键</b>）；登录态异常时返回 null。
      *
-     * <p>20261015-chenweihua 自审修正口径：原先直接返回 {@code StpUtil.getLoginIdAsString()}，
+     * <p> 自审修正口径：原先直接返回 {@code StpUtil.getLoginIdAsString()}，
      * 那是 Sa-Token 登录标识，形如 {@code sys_user:1}。而本类两个下游都按<b>数字用户 ID</b> 存取：
      * {@code ProcessTaskApplicationService.claim} 把它写进 {@code fe_wf_task.assignee}，
      * 随后 {@code FlowableTaskEventListener} 又把 Flowable 的 {@code taskInfo.getAssignee()}

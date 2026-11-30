@@ -7,8 +7,6 @@ import org.flowengine.community.infrastructure.info.persistence.InfoArticleColle
 /**
  * 信息文章收藏 Mapper
  *
- * @author flowengine
- * @since JDK 25
  */
 @Mapper
 public interface InfoArticleCollectionMapper extends BaseMapper<InfoArticleCollectionPO> {

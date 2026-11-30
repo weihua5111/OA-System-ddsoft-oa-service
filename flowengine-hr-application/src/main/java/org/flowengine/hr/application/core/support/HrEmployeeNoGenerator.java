@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 工号生成器（需求 §11 确认：入职年份 + 4 位流水，如 20260001，可手工改）。
- * 20261117-chenweihua：与前端 demo/logic.ts nextEmployeeNo 同口径 ——
+ * 与前端 demo/logic.ts nextEmployeeNo 同口径 ——
  * 取当年（前缀开头且长度 8）最大流水 +1；非数字后缀忽略（解析失败回退 0 起步）。
  * 唯一校验查存在则递增重试（库无 employee_no 唯一索引 —— 存量可能重复，需求已确认服务层收敛）。
  *

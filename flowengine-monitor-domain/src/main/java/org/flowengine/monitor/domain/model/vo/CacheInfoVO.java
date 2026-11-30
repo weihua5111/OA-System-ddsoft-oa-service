@@ -10,7 +10,6 @@ import java.util.Map;
 /**
  * 缓存信息视图对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "缓存信息视图对象")

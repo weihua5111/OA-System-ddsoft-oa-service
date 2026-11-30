@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 绩效指标应用服务接口（资源 perfIndicator）。
- * 20261117-chenweihua：dataSource 白名单、名称全库唯一（排除自身）、权重范围 0~100 上限&gt;0 下限≤上限
+ * dataSource 白名单、名称全库唯一（排除自身）、权重范围 0~100 上限&gt;0 下限≤上限
  * （indicator.vue indicatorFieldsError 口径）；remove 被考核方案引用禁删（方案 KPI 模板失去指标依据）；
  * 指标权重和=100 校验（TalentRules.validateWeights）消费于 perfPlan 引用侧；
  * 通用 CRUD 无副作用不写 changeLog（B1/B2 裁决红线）。

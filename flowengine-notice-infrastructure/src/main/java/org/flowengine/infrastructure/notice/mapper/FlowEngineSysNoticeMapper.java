@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华
  */
 @Mapper
 public interface FlowEngineSysNoticeMapper extends BaseMapper<FlowEngineSysNotice> {
@@ -45,7 +44,7 @@ public interface FlowEngineSysNoticeMapper extends BaseMapper<FlowEngineSysNotic
 
     /**
      * PC 首页消息列表（readFlag/模块/功能/内容过滤）。
-     * 20261121-chenweihua：首参 IPage 触发 MyBatis-Plus 物理分页（自动 COUNT + LIMIT，总数回填 page.total），
+     * 首参 IPage 触发 MyBatis-Plus 物理分页（自动 COUNT + LIMIT，总数回填 page.total），
      * 避免整表拉回内存；moduleCode/functionCode/content 用于通知页 tab 过滤与搜索。
      */
     List<Map<String, Object>> findPcTotalNoticeList(

@@ -9,8 +9,6 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.FormVersionPO
 /**
  * 表单版本Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface FormVersionMapper extends BaseMapper<FormVersionPO> {

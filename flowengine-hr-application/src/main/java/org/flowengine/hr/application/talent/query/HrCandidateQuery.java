@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 候选人列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：tags JSON 整块列与 resumeUrl 不作过滤；涉隐私仅 REC 码可见由 T4 接口层控制。
+ * tags JSON 整块列与 resumeUrl 不作过滤；涉隐私仅 REC 码可见由 T4 接口层控制。
  */
 @Data
 @Accessors(chain = true)

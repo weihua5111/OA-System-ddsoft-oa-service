@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskStatusConfi
 /**
  * 任务状态工作流配置（P2-02） Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskStatusConfigMapper extends BaseMapper<CollabTaskStatusConfigPO> {

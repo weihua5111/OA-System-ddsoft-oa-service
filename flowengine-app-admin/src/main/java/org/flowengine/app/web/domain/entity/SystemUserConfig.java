@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * 用户配置实体（/svc/basic 设置页：基础/通知/IM/悬浮/右键菜单/工作台设置）
  * <p>每用户每种配置类型只有一条记录，configContent 存储完整 JSON 字符串。</p>
  *
- * @author flowengine
  */
 @Data
 @TableName("system_user_config")

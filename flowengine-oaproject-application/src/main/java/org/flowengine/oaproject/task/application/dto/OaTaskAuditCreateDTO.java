@@ -9,8 +9,6 @@ import jakarta.validation.constraints.NotNull;
  * @param taskId          任务ID
  * @param submitNote      提交说明(交付说明)
  * @param deliverableList 交付物清单（必填交付物名称）
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskAuditCreateDTO(
         @NotNull Long taskId,

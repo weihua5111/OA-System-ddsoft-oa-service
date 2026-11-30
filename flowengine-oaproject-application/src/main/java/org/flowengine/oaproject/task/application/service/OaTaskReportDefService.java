@@ -9,8 +9,6 @@ import java.util.Map;
 /**
  * 自定义报表服务（B-P4-01：配置存储 + 订阅调度生成）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskReportDefService {
 

@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 录用 Offer 接口（B3 招聘绩效培训域资源 offer）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
+ * 映射依据——码值真源前端 perms.ts（hr:rec:* 3 码，T1 登记 menu_id 12440-12442）：
  * 读 hr:rec:view / 写 hr:rec:edit（offer.vue 页面级 REC_VIEW 守卫+写入口 REC_EDIT）。
  * B3-T5 补动作端点：accept/deposit（hr:rec:approve，联动归 OfferEffectService）+
  * action（submit 复核 hr:rec:edit，approve/back 复核 hr:rec:approve——R1 裁决对齐

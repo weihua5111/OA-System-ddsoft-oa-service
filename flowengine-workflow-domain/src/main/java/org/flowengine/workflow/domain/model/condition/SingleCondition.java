@@ -8,8 +8,6 @@ import java.util.Map;
 /**
  * 单个条件配置值对象
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "单个条件配置")
 public record SingleCondition(

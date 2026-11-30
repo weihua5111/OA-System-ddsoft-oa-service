@@ -5,7 +5,6 @@ import java.util.List;
 /**
  * excel返回对象
  *
- * @author 陈伟华
  */
 public interface ExcelResult<T> {
 

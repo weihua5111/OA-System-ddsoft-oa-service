@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * 协作服务：删项目时的清理与内存态失效。
  *
- * 20261002-chenweihua：协作这四张表原先不在删项目的级联范围里。补清理时发现真正难的不是
+ * 协作这四张表原先不在删项目的级联范围里。补清理时发现真正难的不是
  * 删库，而是内存态会把数据写回来 —— op 落库是异步单线程队列、整页压实由定时器触发，
  * 两者都可能排在删除之后才执行；还开着的客户端也会在握手时重新 loadRoom 把房间复活。
  * 所以清理必须让「这个项目已经没了」这件事对落库与开房都可见。
@@ -56,7 +56,7 @@ class StudioCollabApplicationServiceTest {
     @Mock
     private StudioPageMapper pageMapper;
 
-    /** 20261027-chenweihua：压实写库后要失效预览包缓存，构造器多了一个依赖 */
+    /** 压实写库后要失效预览包缓存，构造器多了一个依赖 */
     @Mock
     private StudioPreviewCacheInvalidator previewCacheInvalidator;
 

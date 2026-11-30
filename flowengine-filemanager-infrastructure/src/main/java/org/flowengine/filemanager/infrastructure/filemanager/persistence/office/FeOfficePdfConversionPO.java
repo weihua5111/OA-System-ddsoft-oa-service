@@ -7,7 +7,6 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260405-PDF转换记录实体
  * 用于方案三：PDF转换后端预览服务
  */
 @Data

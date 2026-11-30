@@ -12,10 +12,9 @@ import java.util.List;
 /**
  * Studio 变量集合（Design Token）REST 接口
  * <p>
- * 20260916-chenweihua: 路径用 /studio/token 而不是 /studio/tokenCollection ——
+ * 路径用 /studio/token 而不是 /studio/tokenCollection ——
  * 前端与设计稿里都统一称其为「变量」，接口路径跟随界面用语，避免两套叫法。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -40,7 +39,7 @@ public class StudioTokenCollectionController {
     @PostMapping
     public R<String> add(@RequestBody StudioTokenCollection entity) {
         Long id = studioTokenCollectionService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
@@ -53,7 +52,7 @@ public class StudioTokenCollectionController {
 
     /**
      * 批量删除变量集合。内置只读集合由应用层拒绝删除。
-     * 文档 08 §7.4.1 G4。20260919-chenweihua
+     * 文档 08 §7.4.1 G4。
      */
     @DeleteMapping("/{ids}")
     public R<Void> remove(@PathVariable String ids) {

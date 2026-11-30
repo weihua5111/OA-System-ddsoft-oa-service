@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 返利政策应用服务实现（契约 04 卷通用资源 rebatePolicy / 附录 A.37，company 档）。
- * 20261116-chenweihua：只注入 Repository 端口；跨分公司统一，无归属列、不做 scope 收敛。
+ * 只注入 Repository 端口；跨分公司统一，无归属列、不做 scope 收敛。
  * 必填口径按 DDL NN 列（name/type/tiers/period）；status 缺省 draft；修改部分更新 + version 乐观锁。
  */
 @Slf4j

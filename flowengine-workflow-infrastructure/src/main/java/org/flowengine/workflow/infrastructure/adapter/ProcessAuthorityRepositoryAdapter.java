@@ -15,8 +15,6 @@ import java.util.stream.Collectors;
  * 流程权限仓储适配器
  * 通过 ProcessAuthorityMapper 操作 fe_wf_process_authority 表
  *
- * @author weihua
- * @date 2026-09-04
  */
 @Component
 @RequiredArgsConstructor

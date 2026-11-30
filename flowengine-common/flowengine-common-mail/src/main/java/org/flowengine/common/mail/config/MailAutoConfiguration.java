@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
  * <p>MailUtils 的初始化由 ruoyi-common-mail 的 MailConfig 负责，
  * 此类仅保留 flowengine MailProperties 的绑定。
  *
- * @author 陈伟华
  */
 @Configuration
 @EnableConfigurationProperties(MailProperties.class)

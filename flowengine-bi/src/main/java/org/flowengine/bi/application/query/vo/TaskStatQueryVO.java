@@ -13,8 +13,6 @@ import java.util.Map;
  * <p>
  * 封装任务统计查询的完整聚合结果，供 BI 仪表盘和报表使用。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TaskStatQueryVO implements Serializable {

@@ -6,7 +6,7 @@ import org.springframework.context.ApplicationEvent;
 /**
  * 流程版本发布事件。
  *
- * <p>20260724-新增（ADR-0010 流程定义版本化快照）：当 ProcessVersionApplicationService.publish()
+ * <p> 流程定义版本化快照）：当 ProcessVersionApplicationService.publish()
  * 把全量快照写入 {@code fe_wf_process_definition} 表成功（主事务 commit）后发布该事件。
  *
  * <p>用途：
@@ -19,8 +19,6 @@ import org.springframework.context.ApplicationEvent;
  * <p>为什么用事件而不是直接同步调用：和 {@link InstanceStartedEvent} 同理——
  * 解耦"发布版本"和"对其他系统的副作用"，保证版本快照写入失败/慢不影响业务流。
  *
- * @author 陈伟华
- * @since 2026-07-24
  */
 @Getter
 public class ProcessVersionPublishedEvent extends ApplicationEvent {

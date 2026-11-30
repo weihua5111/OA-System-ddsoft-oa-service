@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 市场快捷应用 Mapper 接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface MarketQuicklyAppMapper extends BaseMapper<MarketQuicklyApp> {

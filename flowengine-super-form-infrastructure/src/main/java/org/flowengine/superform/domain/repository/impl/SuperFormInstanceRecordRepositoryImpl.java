@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 超级表单实例记录关联仓储实现（DDD Infrastructure 层）
  * <p>
- * 20261108-chenweihua：新增超级表单实例记录关联仓储实现。
+ * 新增超级表单实例记录关联仓储实现。
  */
 @Slf4j
 @RequiredArgsConstructor

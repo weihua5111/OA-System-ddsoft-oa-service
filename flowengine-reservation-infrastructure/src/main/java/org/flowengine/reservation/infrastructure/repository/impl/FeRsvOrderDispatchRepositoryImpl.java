@@ -27,7 +27,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvGrabPoolPO;
 
 /**
  * 派单 / 确认 / 待办 / 抢单池仓储实现。
- * 20261007-chenweihua：抢单的 {@link #claimGrabPool} 是本类最关键的一条语句——
+ * 抢单的 {@link #claimGrabPool} 是本类最关键的一条语句——
  * 必须是单条条件更新而不是「先查状态再写」，理由与时段扣减完全一致：
  * 先查后写会让两个人同时看到「在池中」，后写的覆盖先写的，
  * 先点的人拿到成功提示却被别人的名字顶掉，这种损失无法补偿。

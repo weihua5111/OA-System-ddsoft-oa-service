@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 奖惩单应用服务接口（资源 rewardPunishment）。
- * 20261117-chenweihua：kind 必须 reward/punishment；单据审批字段服务端维护。
+ * kind 必须 reward/punishment；单据审批字段服务端维护。
  */
 public interface HrRewardPunishmentApplicationService {
 

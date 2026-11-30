@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 时段库存的直读 Mapper（配置域库存端口就绪前的临时实现）。
- * 20261007-chenweihua：本类存在的唯一理由是「运行域不能因为配置域没做完就无法验证」。
+ * 本类存在的唯一理由是「运行域不能因为配置域没做完就无法验证」。
  * 扣减与释放必须写在这里而不是用先查后写——
  *
  * <p><b>为什么不能用 BaseMapper 的 update</b>：防超卖的唯一正确写法是让数据库在
@@ -43,7 +43,7 @@ public interface RsvSlotStockMapper extends BaseMapper<RsvSlotStockPO> {
 
     /**
      * 条件释放库存。
-     * 20261007-chenweihua：用 GREATEST 兜底而不是让 booked_count 变负——
+     * 用 GREATEST 兜底而不是让 booked_count 变负——
      * 取消与改约的释放可能因重复提交或补偿任务各执行一次，
      * 减成负数会把这个时段变成「永远约不满」的幽灵状态，且从界面上完全看不出原因。
      *
@@ -83,7 +83,7 @@ public interface RsvSlotStockMapper extends BaseMapper<RsvSlotStockPO> {
 
     /**
      * 按「服务 + 资源 + 日期 + 起止时刻」定位时段主键。
-     * 20261007-chenweihua：周期预约要为每个重复日期找到当天的时段行，
+     * 周期预约要为每个重复日期找到当天的时段行，
      * 而子单只能拿到日期与时刻（模板里存的是基准时段的时刻），
      * 必须回查时段表才能把「第 3 期」落到具体库存行上。
      * 命中唯一索引 uk_rsv_slot 的四个键，故最多返回一行。

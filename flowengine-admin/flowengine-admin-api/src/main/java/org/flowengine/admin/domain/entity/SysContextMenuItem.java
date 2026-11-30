@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 右键菜单项实体
- * 
+ *
  * <p>
  * 定义右键菜单的具体操作项
  */
@@ -33,10 +33,10 @@ public class SysContextMenuItem implements Serializable {
     /** 图标 */
     private String icon;
 
-    /** 
-     * 动作类型: 
-     * url-打开链接, 
-     * function-执行函数, 
+    /**
+     * 动作类型:
+     * url-打开链接,
+     * function-执行函数,
      * confirm-确认操作
      */
     private String actionType;
@@ -51,7 +51,7 @@ public class SysContextMenuItem implements Serializable {
     private Integer status;
 
     /** 删除标记: 0-正常, 1-删除 */
-    // 20261022-chenweihua：实表的软删列名是 is_deleted（smallint），不是 del_flag；
+    // 实表的软删列名是 is_deleted（smallint），不是 del_flag；
     // 字段类型随列类型改为 Integer，否则 MyBatis-Plus 写入时会因参数类型与列类型不符而报错。
     @TableLogic
     @TableField("is_deleted")

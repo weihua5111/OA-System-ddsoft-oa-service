@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 产品订单视图对象
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "产品订单视图对象")

@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 流程定义创建DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

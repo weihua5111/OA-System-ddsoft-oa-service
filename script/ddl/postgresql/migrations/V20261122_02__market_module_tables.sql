@@ -1,5 +1,5 @@
 -- =============================================
--- 20261122-02 集市/社区子模块：补齐缺失的 2 张业务表
+-- 集市/社区子模块：补齐缺失的 2 张业务表
 -- 背景：flowengine-market-api 的以下接口都有真实 DB 读写，但建表脚本从未落库，
 --       调用即报 relation "xxx" does not exist：
 --       · /wiki/entry/*        -> MarketWikiEntryMapper   -> market_wiki_entry

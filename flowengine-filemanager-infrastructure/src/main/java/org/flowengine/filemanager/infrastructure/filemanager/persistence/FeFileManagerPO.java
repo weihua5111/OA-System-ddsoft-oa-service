@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-文件管理 PO
+ * 文件管理 PO
  */
 @Data
 @TableName("fe_file_manager")
@@ -71,50 +71,50 @@ public class FeFileManagerPO implements Serializable {
 
     private String remark;
 
-    /** 20260428-是否置顶 (0=否, 1=是) */
+    /**  (0=否, 1=是) */
     private String isTop;
 
-    /** 20260428-下载次数 */
+    /**  */
     private Integer download;
 
-    /** 20260603-浏览次数 */
+    /**  */
     private Integer browseCount;
 
-    /** 20260604-100%对齐：文库配置-封面 */
+    /** 文库配置-封面 */
     private String cover;
 
-    /** 20260604-100%对齐：文库配置-标题 */
+    /** 文库配置-标题 */
     private String title;
 
-    /** 20260604-100%对齐：文库配置-字号 */
+    /** 文库配置-字号 */
     private Integer fontSize;
 
-    /** 20260604-100%对齐：文库配置-标题背景 */
+    /** 文库配置-标题背景 */
     private String titleBackground;
 
-    /** 20260604-100%对齐：文库配置-背景色 */
+    /** 文库配置-背景色 */
     private String backgroundColor;
 
-    /** 20260604-100%对齐：文库配置-背景图片 */
+    /** 文库配置-背景图片 */
     private String backgroundImageUrl;
 
-    /** 20260604-100%对齐：文库配置-布局 */
+    /** 文库配置-布局 */
     private String layout;
 
-    /** 20260604-100%对齐：文库配置-Tab数量 */
+    /** 文库配置-Tab数量 */
     private Integer tabNum;
 
-    /** 20260604-100%对齐：文库配置-分类 */
+    /** 文库配置-分类 */
     private String libraryCategory;
 
-    /** 20260910-物理文件是否存在: 1-存在, 0-不存在, null-未检查 */
+    /** 1-存在, 0-不存在, null-未检查 */
     private Integer fileExists;
 
-    /** 20260910-文件存在状态检查时间 */
+    /**  */
     private LocalDateTime fileExistsCheckTime;
 
     /**
-     * 20261123-chenweihua-临时态：1=统一入口已上传但未被任何业务登记，72h 后由定时任务回收；
+     * 临时态：1=统一入口已上传但未被任何业务登记，72h 后由定时任务回收；
      * 0=已确认（业务登记成功）或历史数据。
      */
     private Integer temp;
@@ -211,63 +211,63 @@ public class FeFileManagerPO implements Serializable {
     public String getRemark() { return remark; }
     public void setRemark(String remark) { this.remark = remark; }
 
-    /** 20260428-是否置顶 */
+    /**  */
     public String getIsTop() { return isTop; }
     public void setIsTop(String isTop) { this.isTop = isTop; }
 
-    /** 20260428-下载次数 */
+    /**  */
     public Integer getDownload() { return download; }
     public void setDownload(Integer download) { this.download = download; }
 
-    /** 20260603-浏览次数 */
+    /**  */
     public Integer getBrowseCount() { return browseCount; }
     public void setBrowseCount(Integer browseCount) { this.browseCount = browseCount; }
 
-    /** 20260604-100%对齐：文库配置-封面 */
+    /** 文库配置-封面 */
     public String getCover() { return cover; }
     public void setCover(String cover) { this.cover = cover; }
 
-    /** 20260604-100%对齐：文库配置-标题 */
+    /** 文库配置-标题 */
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
 
-    /** 20260604-100%对齐：文库配置-字号 */
+    /** 文库配置-字号 */
     public Integer getFontSize() { return fontSize; }
     public void setFontSize(Integer fontSize) { this.fontSize = fontSize; }
 
-    /** 20260604-100%对齐：文库配置-标题背景 */
+    /** 文库配置-标题背景 */
     public String getTitleBackground() { return titleBackground; }
     public void setTitleBackground(String titleBackground) { this.titleBackground = titleBackground; }
 
-    /** 20260604-100%对齐：文库配置-背景色 */
+    /** 文库配置-背景色 */
     public String getBackgroundColor() { return backgroundColor; }
     public void setBackgroundColor(String backgroundColor) { this.backgroundColor = backgroundColor; }
 
-    /** 20260604-100%对齐：文库配置-背景图片 */
+    /** 文库配置-背景图片 */
     public String getBackgroundImageUrl() { return backgroundImageUrl; }
     public void setBackgroundImageUrl(String backgroundImageUrl) { this.backgroundImageUrl = backgroundImageUrl; }
 
-    /** 20260604-100%对齐：文库配置-布局 */
+    /** 文库配置-布局 */
     public String getLayout() { return layout; }
     public void setLayout(String layout) { this.layout = layout; }
 
-    /** 20260604-100%对齐：文库配置-Tab数量 */
+    /** 文库配置-Tab数量 */
     public Integer getTabNum() { return tabNum; }
     public void setTabNum(Integer tabNum) { this.tabNum = tabNum; }
 
-    /** 20260604-100%对齐：文库配置-分类 */
+    /** 文库配置-分类 */
     public String getLibraryCategory() { return libraryCategory; }
     public void setLibraryCategory(String libraryCategory) { this.libraryCategory = libraryCategory; }
 
-    /** 20260910-物理文件是否存在 */
+    /**  */
     public Integer getFileExists() { return fileExists; }
     public void setFileExists(Integer fileExists) { this.fileExists = fileExists; }
 
-    /** 20260910-文件存在状态检查时间 */
+    /**  */
     public LocalDateTime getFileExistsCheckTime() { return fileExistsCheckTime; }
     public void setFileExistsCheckTime(LocalDateTime fileExistsCheckTime) { this.fileExistsCheckTime = fileExistsCheckTime; }
 
-    /** 20261123-chenweihua-临时态标记（1=待业务登记） */
+    /**  */
     public Integer getTemp() { return temp; }
     public void setTemp(Integer temp) { this.temp = temp; }
 

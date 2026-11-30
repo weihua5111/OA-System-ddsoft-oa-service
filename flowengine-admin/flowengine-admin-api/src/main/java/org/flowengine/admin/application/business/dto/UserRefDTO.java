@@ -10,7 +10,6 @@ import java.io.Serializable;
  * 用户引用DTO
  * 用于考勤配置中引用用户信息
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

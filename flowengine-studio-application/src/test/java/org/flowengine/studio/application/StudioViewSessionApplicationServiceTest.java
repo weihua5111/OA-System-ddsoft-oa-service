@@ -112,7 +112,7 @@ class StudioViewSessionApplicationServiceTest {
 
     @Test
     void saveRejectsExtremeZoom() {
-        // 20260930-chenweihua: 值域 [0.01, 100]，越界拒绝，避免 DB NUMERIC 溢出
+        // 值域 [0.01, 100]，越界拒绝，避免 DB NUMERIC 溢出
         assertThrows(ServiceException.class,
                 () -> service.save(55L, 88L, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("0.001")));
         assertThrows(ServiceException.class,

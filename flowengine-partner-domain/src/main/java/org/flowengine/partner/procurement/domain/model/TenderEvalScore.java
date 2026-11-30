@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 /**
  * 评标打分（附录 EvalScore，fe_tender_evaluation.scores JSON 元素）。
- * 20261117-chenweihua：expertId/bidId(字符串雪花)/price/tech/commercial/delivery/total。
+ * expertId/bidId(字符串雪花)/price/tech/commercial/delivery/total。
  * total = 加权和（保留 2 位）；按 expertId+bidId upsert。
  */
 @Data

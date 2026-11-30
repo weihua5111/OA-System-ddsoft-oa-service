@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 联系人新增/修改入参。
- * 20261026-chenweihua：customerName 是冗余列，允许客户端传但应用层会以客户主数据为准回填，
+ * customerName 是冗余列，允许客户端传但应用层会以客户主数据为准回填，
  * 否则改名客户后联系人列表上会留着旧客户名。
  */
 @Data
@@ -37,7 +37,7 @@ public class ContactCmd implements Serializable {
     private String email;
 
     /**
-     * 20261102-chenweihua（BP-12）：固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进。
+     * 12）：固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进。
      *
      * <p>「尊称」不在这儿 —— 它落在 gender 列上（先生→male / 女士→female），
      * 另立一列会出现两个真值来源。

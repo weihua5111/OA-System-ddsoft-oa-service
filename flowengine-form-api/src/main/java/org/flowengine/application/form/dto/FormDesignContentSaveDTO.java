@@ -5,9 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-表单设计内容保存 DTO
+ * 表单设计内容保存 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "表单设计内容保存")
 public class FormDesignContentSaveDTO implements Serializable {

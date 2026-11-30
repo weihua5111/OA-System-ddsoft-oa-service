@@ -20,11 +20,9 @@ import java.time.LocalDateTime;
  *   <li>JSON 列（{@code *_config}）→ 字符串字段由 Service 层用 Jackson 反/序列化</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Data
-// 20261016-chenweihua：原值是 "fe_wf_step_setting"，但生产库里根本没有这张表（只有 _legacy）。
+// 原值是 "fe_wf_step_setting"，但生产库里根本没有这张表（只有 _legacy）。
 // 此前一直没出事，是因为 StepSettingLegacyMapper 的每个方法都写了显式 @Select/@Insert/@Update，
 // 从未落到 MyBatis-Plus 的自动 SQL 生成上——属于典型的「靠巧合正确」。
 // 一旦有人给这个 Mapper 调一个 BaseMapper 继承方法（selectById / selectList / deleteById…），
@@ -49,7 +47,7 @@ public class StepSettingPO {
      * <p>历史遗留列（fe_wf_step_setting_legacy.version）。
      * <p>实际语义：与 procVersion 同值（流程版本号），PR #5 之前一直用这个字段做版本隔离，
      * 但 mapper 中 PRO VERSION 漏写该列导致版本不隔离。PR #5 修复后新增 procVersion 字段并填到 ON CONFLICT 三元组中。
-     * <p>【20260806-P1-fix #12】彻底统一为 procVersion，本字段在 SELECT 中保留以兼容历史 mapper，
+     * <p>【 #12】彻底统一为 procVersion，本字段在 SELECT 中保留以兼容历史 mapper，
      * 写路径（insert/update）只写 procVersion，不再写 version。删除 DB 列会破坏历史数据迁移，因此保留。
      *
      * @see #procVersion
@@ -99,7 +97,7 @@ public class StepSettingPO {
     @TableField("default_version")
     private String defaultVersion;
 
-    // ===== 【20260806-P1-fix #15/#16/#17】3 个前端 UI 字段，但 DB 列此前缺失 =====
+    // ===== 【 #15/#16/#17】3 个前端 UI 字段，但 DB 列此前缺失 =====
     /** 评价名称（UI：BasicOptionsPanel "评价名称"），对应 evaluate_name VARCHAR(200) */
     @TableField("evaluate_name")
     private String evaluateName;

@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * 合同变更字段差异实体（前端 {@code ChangeDiff}）
  *
- * <p>20261104-chenweihua {@code field} 作裸列名在 PostgreSQL 可行（非保留字），
+ * <p> {@code field} 作裸列名在 PostgreSQL 可行（非保留字），
  * MyBatis-Plus 生成的 SQL 不带引号，不需要 {@code @TableField} 转义。</p>
  */
 @Data

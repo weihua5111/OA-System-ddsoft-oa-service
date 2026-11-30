@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
- * 20261115-chenweihua
  * SSE 实时通道入口（B5，任务书 §4.3）。
  * 鉴权走 Bearer 头（前端 fetch＋ReadableStream，EventSource 带不了 Authorization）；
  * 权限码与轮询兜底端点 /api/realtime/values 同一份，B6 菜单种子无需新增。
@@ -38,7 +37,7 @@ public class IndRealtimeStreamController {
         if (!"realtime".equals(key)) {
             throw new ServiceException("不支持的实时订阅键：" + key, 400);
         }
-        // 20261115-chenweihua 必须显式覆写 Content-Type：全局 SaInterceptor 的鉴权 lambda
+        // 必须显式覆写 Content-Type：全局 SaInterceptor 的鉴权 lambda
         // （SecurityConfig#addInterceptors）在控制器执行前对每个受检请求预设 application/json，
         // 而 SseEmitter.extendResponse 只在 Content-Type 为 null 时才补 text/event-stream，
         // 不覆写就会以 application/json 发 SSE 流。produces 属性只参与路由匹配，不会写响应头。

@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderDeposit;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderDepositPO;
 
 /**
- * 投标保证金实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：各 At 带小时边界转换；interest numeric(18,4) 透传。
+ * 投标保证金实体 ↔ PO 转换器（06 卷，手写）。：各 At 带小时边界转换；interest numeric(18,4) 透传。
  */
 public final class FeTenderDepositConverter {
 

@@ -16,8 +16,6 @@ import java.util.UUID;
 /**
  * 流程抄送服务
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 伙伴角色类型（契约 01 卷 §1.5 partner_role_type）。
- * 20261115-chenweihua：admission.roleType / invitation.roleType 取值收敛到此枚举。
+ * admission.roleType / invitation.roleType 取值收敛到此枚举。
  */
 @Getter
 public enum PartnerRoleTypeEnum {

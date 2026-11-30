@@ -13,8 +13,6 @@ import java.util.Optional;
  * 负责管理消息的状态转换和持久化
  * 状态转换：SENDING → SENT → DELIVERED → READ
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 public interface ImMessageStateService {
 

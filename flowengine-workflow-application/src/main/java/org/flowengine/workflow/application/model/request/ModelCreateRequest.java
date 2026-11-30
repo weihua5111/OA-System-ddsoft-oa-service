@@ -7,8 +7,6 @@ import lombok.Data;
 /**
  * 模型创建请求
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "模型创建请求")

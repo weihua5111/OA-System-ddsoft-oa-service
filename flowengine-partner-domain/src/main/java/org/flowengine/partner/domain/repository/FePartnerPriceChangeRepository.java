@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 价格变更申请仓储端口（契约 03 卷 §3.4 change / change/review / {id}/changes）。
- * 20261116-chenweihua：变更单只经动作产生与流转，无通用 CRUD。
+ * 变更单只经动作产生与流转，无通用 CRUD。
  */
 public interface FePartnerPriceChangeRepository {
 

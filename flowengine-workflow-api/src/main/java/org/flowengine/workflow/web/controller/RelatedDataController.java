@@ -28,8 +28,6 @@ import java.util.List;
  * - 按类型查询
  * - 批量操作
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

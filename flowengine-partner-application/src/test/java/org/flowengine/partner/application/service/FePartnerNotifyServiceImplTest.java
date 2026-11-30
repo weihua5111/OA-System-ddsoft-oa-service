@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 站内信应用服务契约口径测试（契约 05 卷 §5.9 专项族 notify / 附录 A.100.18，真源 demo/notify.ts）。
- * 20261116-chenweihua：钉住分页归一与默认 query、markRead null/空 ids 静默 no-op、markRead 转发 ids、
+ * 钉住分页归一与默认 query、markRead null/空 ids 静默 no-op、markRead 转发 ids、
  * markAllRead 全局/指定伙伴计数文案。仓储用 Mockito mock（无 version，不做乐观锁），仅 stub 各路径实际调用方法。
  */
 @ExtendWith(MockitoExtension.class)

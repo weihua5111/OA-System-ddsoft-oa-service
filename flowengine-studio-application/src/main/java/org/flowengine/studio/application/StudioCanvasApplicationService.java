@@ -19,7 +19,6 @@ import java.util.Map;
 /**
  * Studio 画布应用服务（文档 17 N1）
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -28,7 +27,7 @@ public class StudioCanvasApplicationService {
 
     private final StudioCanvasRepository studioCanvasRepository;
     private final StudioFolderRepository studioFolderRepository;
-    /** 20261001-audit（G4-4）：画布归属校验统一入口 */
+    /** 画布归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
 
     private static final int DEFAULT_WIDTH = 1440;
@@ -39,7 +38,6 @@ public class StudioCanvasApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        // 20261001-audit（G4-4）
         studioAccessGuard.assertProjectAccessible(projectId);
         return studioCanvasRepository.selectListByProject(projectId);
     }
@@ -58,14 +56,13 @@ public class StudioCanvasApplicationService {
         if (canvas == null || canvas.getDeletedAt() != null) {
             throw new ServiceException("画布不存在或已在回收站");
         }
-        // 20261001-audit（G4-4）
         studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
         return canvas;
     }
 
     /**
      * 新建画布。sortOrder 未传时服务端取 max+1。
-     * 20261001-audit（G4-4）：新建画布必须归属当前用户项目。
+     * 4）：新建画布必须归属当前用户项目。
      */
     @Transactional(rollbackFor = Exception.class)
     public Long insert(StudioCanvas entity) {
@@ -105,7 +102,7 @@ public class StudioCanvasApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioCanvas entity) {
-        // 20261013-chenweihua: 这里原作者刻意用 System.out.println，
+        // 这里原作者刻意用 System.out.println，
         //    因为 logback-plus.xml 的 console appender 配了 <level>ERROR</level>，
         //    log.info/debug 在控制台不上屏。
         //    但 System.out 不受日志框架管控：不能按包调级别、不能落文件、
@@ -121,7 +118,7 @@ public class StudioCanvasApplicationService {
             log.debug("[StudioSave] 画布保存失败: 画布ID不能为空");
             throw new ServiceException("画布ID不能为空");
         }
-        // 20261001-audit（G4-4）：更新前校验画布归属
+        // 更新前校验画布归属
         StudioCanvas exist = studioCanvasRepository.selectById(entity.getId());
         if (exist == null || exist.getDeletedAt() != null) {
             log.debug("[StudioSave] 画布保存失败: 画布不存在或已在回收站, canvasId=" + entity.getId());
@@ -157,7 +154,7 @@ public class StudioCanvasApplicationService {
 
     /**
      * 项目下活跃画布的最大修订号（preview-bundle ETag 校验用）。
-     * 20261008-chenweihua：画布保存（含尺寸）只递增画布 revision，ETag 原只含项目与页面
+     * 画布保存（含尺寸）只递增画布 revision，ETag 原只含项目与页面
      * revision，改画布尺寸会被 304 缓存命中旧内容，故 ETag 需叠加画布最大修订号。
      */
     public int selectMaxCanvasRevision(Long projectId) {
@@ -189,7 +186,7 @@ public class StudioCanvasApplicationService {
                 log.warn("[StudioCanvas] 跳过非法排序参数: {}", item);
                 continue;
             }
-            // 20261001-audit（G4-4）：排序也是写操作，逐条校验归属
+            // 排序也是写操作，逐条校验归属
             StudioCanvas c = studioCanvasRepository.selectById(id);
             if (c == null) {
                 continue;
@@ -202,7 +199,7 @@ public class StudioCanvasApplicationService {
     /**
      * 软进回收站（N3）；项目至少保留一张活跃画布。
      * <p>
-     * 20261001-audit（G4-5）：原实现用「首条画布的 projectId」承担整批画布的门禁与归属判断，
+     * 5）：原实现用「首条画布的 projectId」承担整批画布的门禁与归属判断，
      * 跨项目混删时门禁计数会算错 —— 批量删除 A 项目的画布却拿 B 项目的活跃数做基准，
      * 可导致 A 项目画布被清空、或 B 项目因 B 的计数被误伤而报错。
      * 改为按 selectByIds 分组，每个项目独立执行「活跃数 - 本组删除数 ≥ 1」门禁与归属校验。
@@ -221,7 +218,7 @@ public class StudioCanvasApplicationService {
             if (canvas.getProjectId() == null || canvas.getDeletedAt() != null) {
                 throw new ServiceException("画布不存在或已在回收站");
             }
-            // 20261001-audit（G4-4）：逐项目校验归属，含批量列表里的每一个
+            // 逐项目校验归属，含批量列表里的每一个
             studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
             deletePerProject.merge(canvas.getProjectId(), 1, Integer::sum);
         }
@@ -286,7 +283,7 @@ public class StudioCanvasApplicationService {
         if (canvas == null || canvas.getDeletedAt() != null) {
             throw new ServiceException("画布不存在或已在回收站");
         }
-        // 20261001-audit（G4-4）：移夹同样校验画布归属
+        // 移夹同样校验画布归属
         studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
         if (folderId != null) {
             StudioFolder folder = studioFolderRepository.selectById(folderId);

@@ -11,7 +11,7 @@ import org.flowengine.pm.domain.model.entity.PmNotification;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 通知中心接口（20261127-chenweihua，契约 05 §22）
+ * 通知中心接口（，契约 05 §22）
  * <p>
  * 登录即可（本人数据），无 pm 权限码。
  */

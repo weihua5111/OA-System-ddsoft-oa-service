@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 封装搜索索引配置的全部业务行为，确保索引配置实体的一致性。
  * 包括索引配置的创建、启用/禁用等功能。
  *
- * @author 陈伟华
  */
 @Getter
 public class SearchIndex extends AggregateRoot<SearchIndex> {

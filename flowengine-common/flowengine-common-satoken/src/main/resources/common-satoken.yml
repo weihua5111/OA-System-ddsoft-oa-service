@@ -1,21 +1,21 @@
 # 内置配置 不允许修改 如需修改请在 nacos 上写相同配置覆盖
 # Sa-Token配置
 sa-token:
-  # 20260507-陈伟华-修复：前端使用 Authorization: Bearer xxx
+  # 前端使用 Authorization: Bearer xxx
   # token 名称，改为与前端一致的 Authorization
   token-name: Authorization
   # token前缀
   token-prefix: Bearer
   # 允许从 header 读取 token
   is-read-header: true
-  # 20261017-R3-003：关闭从 URL 查询参数读取 token。
+  # 关闭从 URL 查询参数读取 token。
   # token 走 query（?Authorization=Bearer xxx）会落进浏览历史、Referer 与网关/代理访问日志，
   # 长期凭据被间接公开；全仓已无任何 query 传 token 的用法（长连接统一改用 /auth/connection-ticket
   # 签发的一次性短时效 ticket，参数名为 ticket，与本开关无关），故关闭。
   is-read-param: false
   # 关闭 cookie 鉴权 从根源杜绝 csrf 漏洞风险
   is-read-cookie: false
-  # 20261112-chenweihua：允许 loginId 含冒号。
+  # 允许 loginId 含冒号。
   # 背景：Sa-Token 1.46.0 起新增校验（StpLogic#checkLoginId），loginId 带「:」且未开本开关时
   #       直接抛 SaTokenException("loginId 不能包含冒号（:）")，表现为 /auth/refresh 等所有
   #       走 StpUtil.login 的接口 500。
@@ -24,9 +24,9 @@ sa-token:
   # 注意：改这里等于放开框架的 key 解析约束，Sa-Token 官方不建议 loginId 带冒号；
   #       若要彻底去掉冒号，需同步改 LoginUser#getLoginId、LoginHelper 反解与 Redis 存量会话。
   allow-login-id-colon: true
-  # 20260609-陈伟华-启用 Sa-Token 监听器，使 UserActionListener 能正常记录在线用户
+  # Sa-Token 监听器，使 UserActionListener 能正常记录在线用户
   is-listener: true
-  # 20261113-chenweihua（oa-web 安全审计 E1）：删除随源码分发的公开默认密钥。
+  # 安全审计 E1）：删除随源码分发的公开默认密钥。
   # 原默认值 flowengine-dev-secret-key-2026-… 随开源仓库公开，拿到代码即可伪造任意
   # loginId 的 JWT。现在：
   #   - 生产（prod profile）：必须设 SA_TOKEN_JWT_SECRET_KEY，否则 SaTokenConfig fail-fast 拒启动；

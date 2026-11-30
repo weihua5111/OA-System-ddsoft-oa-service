@@ -6,7 +6,6 @@ import org.flowengine.admin.application.business.dto.CheckInOptionDTO;
  * 考勤选项配置服务接口
  * 前后端对齐 - 适配前端 clock-setting.vue 组件的 CheckInOption 类型
  *
- * @author 陈伟华
  */
 public interface CheckInOptionService {
 

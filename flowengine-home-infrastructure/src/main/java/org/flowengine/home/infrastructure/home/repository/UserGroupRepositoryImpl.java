@@ -13,8 +13,6 @@ import java.util.List;
 /**
  * 用户分组仓储实现（基础设施层）。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Repository
 @RequiredArgsConstructor
@@ -49,7 +47,7 @@ public class UserGroupRepositoryImpl implements UserGroupRepository {
         FeUserGroupPO po = toPO(group);
         po.setUpdateBy(operator);
         po.setUpdateTime(LocalDateTime.now());
-        // 20261017-chenweihua-修复审计发现的假防护：updateGroup 的 SQL 带了
+        // updateGroup 的 SQL 带了
         // 「AND user_id = #{userId}」，但 toPO(group) 回填的是被改那一行自己的 owner
         // （group 来自 findById(groupId)），等于拿行跟它自己比、恒成立，防护增量为零。
         // 这里把 PO 的 userId 覆盖成调用者：XML 的 SET 子句里没有 user_id 列，

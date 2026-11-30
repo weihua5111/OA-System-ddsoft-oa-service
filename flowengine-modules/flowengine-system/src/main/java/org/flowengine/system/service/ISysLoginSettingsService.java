@@ -8,8 +8,6 @@ import org.flowengine.system.domain.vo.LoginTemplateConfigVo;
 /**
  * 登录页面设置 Service
  *
- * @author 陈伟华
- * @date 2026-08-12
  */
 public interface ISysLoginSettingsService {
 

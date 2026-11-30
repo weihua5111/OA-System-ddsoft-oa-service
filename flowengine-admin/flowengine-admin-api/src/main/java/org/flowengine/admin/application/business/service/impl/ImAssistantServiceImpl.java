@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * IM 小助手服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

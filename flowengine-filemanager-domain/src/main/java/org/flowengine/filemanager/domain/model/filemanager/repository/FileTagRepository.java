@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 20261115-chenweihua：P2-08 文件标签字典仓储接口。
+ * 08 文件标签字典仓储接口。
  */
 public interface FileTagRepository {
 

@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * 产品管理接口
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController

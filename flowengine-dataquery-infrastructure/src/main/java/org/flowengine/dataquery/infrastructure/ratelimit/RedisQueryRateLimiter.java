@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * 公开端限流：同一 IP 每分钟最多 {@link DataQueryCodes#RATE_LIMIT_PER_MINUTE} 次查询。
  *
- * <p>20261116-chenweihua：公开链接是免登录的，不加限流等于把一个可被随意刷的接口
+ * <p>：公开链接是免登录的，不加限流等于把一个可被随意刷的接口
  * 暴露在公网。用 Redis INCR + 首次设置过期，是单键原子操作，多实例部署也一致。
  *
  * <p><b>Redis 不可用时放行（fail-open）</strong>：限流是「防刷」而不是「访问控制」，

@@ -11,8 +11,6 @@ import java.util.Date;
 /**
  * 新标签页应用表 newtab_app
  *
- * @author 陈伟华
- * @date 2026-05-04
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

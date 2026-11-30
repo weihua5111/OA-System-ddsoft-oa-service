@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
  * 通过 {@link MoreFormMapper} 操作 fe_wf_more_form 表，只做 PO 与领域模型逐字段互转，
  * SQL 条件与 limit 一字不加不减。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

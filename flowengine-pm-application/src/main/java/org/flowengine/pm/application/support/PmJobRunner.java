@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 定时任务运行守卫（20261128-chenweihua）
+ * 定时任务运行守卫（
  * <p>
  * 依赖：StringRedisTemplate（跨实例互斥）+ PmJobRunRepository（幂等与可观测）。
  * 被依赖：PmSnapshotJob 的 5 个 @Scheduled 方法。

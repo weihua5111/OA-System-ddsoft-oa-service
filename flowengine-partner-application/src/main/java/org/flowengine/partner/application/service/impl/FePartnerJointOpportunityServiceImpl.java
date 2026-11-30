@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 联合商机快照应用服务实现（契约 05 卷 §5.1 桥接 jointOpp / 附录 A.48，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；partner 为伙伴名称文本、owner 为业务负责人文本。
+ * 只注入 Repository 端口；partner 为伙伴名称文本、owner 为业务负责人文本。
  * 必填口径按 DDL NN 列（partner/name）；amount 缺省 0、owner/crmOpp 缺省空串；stage 缺省 lead；
  * 修改部分更新 + version 乐观锁。
  */

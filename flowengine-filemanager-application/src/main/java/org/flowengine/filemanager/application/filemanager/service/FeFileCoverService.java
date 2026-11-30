@@ -56,7 +56,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20261114-chenweihua：文档封面生成服务。
+ * 文档封面生成服务。
  *
  * <p>用途：文库首页的文档卡片要显示「第一页」缩略封面，封面在文件上传完成时异步生成，
  * 落盘为 JPEG 且不超过 30KB，地址写回 {@code fe_file_manager.cover_url}。</p>
@@ -76,8 +76,6 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>约定：所有对外入口都是异步且吞异常——封面只是展示增强，绝不允许影响上传主流程。</p>
  *
- * @author chenweihua
- * @since 2026-11-14
  */
 @Slf4j
 @Service
@@ -93,7 +91,7 @@ public class FeFileCoverService {
     /** LibreOffice 单次转换超时（毫秒） */
     private static final long LIBRE_OFFICE_TIMEOUT_MS = 90_000L;
     /**
-     * 20261114-chenweihua：同时只允许 2 个 LibreOffice 进程。
+     * 同时只允许 2 个 LibreOffice 进程。
      * soffice 单实例内存占用不小，批量补封面/并发上传时如果不限流，很容易把服务器拖慢或让转换互相踩踏。
      */
     private static final Semaphore LIBRE_OFFICE_SEMAPHORE = new Semaphore(2);
@@ -141,7 +139,7 @@ public class FeFileCoverService {
     }
 
     /**
-     * 20261114-chenweihua：上传完成后的异步封面入口。
+     * 上传完成后的异步封面入口。
      *
      * <p>不抛异常、不阻塞上传线程；失败只记 warn，前端继续显示占位图。</p>
      */
@@ -155,7 +153,7 @@ public class FeFileCoverService {
     }
 
     /**
-     * 20261114-chenweihua：存量补生成入口（一次性批量任务）。
+     * 存量补生成入口（一次性批量任务）。
      *
      * <p>按 id 顺序分页扫描 fe_file_manager，对支持的文档类型逐个生成封面；
      * 已生成过的文件会被覆盖（幂等），重复触发只会多消耗一点时间，不会产生脏数据。</p>
@@ -244,7 +242,7 @@ public class FeFileCoverService {
     }
 
     /**
-     * 20261114-chenweihua：Office 文档取首页图。
+     * Office 文档取首页图。
      *
      * <p>顺序：本机 LibreOffice（若装了）→ 内网 LibreOffice 容器（生产形态）→ OnlyOffice
      * （需要 DS 在线）。三者都不可用返回 null，由调用方降级到文字封面。</p>
@@ -384,7 +382,7 @@ public class FeFileCoverService {
     }
 
     /**
-     * 20261114-chenweihua：把任意比例的首页图裁成 190x229（等比放大铺满后居中裁剪）。
+     * 把任意比例的首页图裁成 190x229（等比放大铺满后居中裁剪）。
      *
      * <p>直接拉伸会让表格/文字变形，所以按卡片比例裁剪，和 PDFBox 封面的视觉口径一致。</p>
      */
@@ -407,7 +405,7 @@ public class FeFileCoverService {
     }
 
     /**
-     * 20261114-chenweihua：纯 Java 文字封面（最后一级兜底）。
+     * 纯 Java 文字封面（最后一级兜底）。
      *
      * <p>用 POI 读到的前几行文字画一张「文档页」：标题加粗、正文灰色小字。
      * 这一步不依赖任何外部进程，只要 JVM 能跑就一定出图。</p>
@@ -620,7 +618,7 @@ public class FeFileCoverService {
     }
 
     /**
-     * 20261114-chenweihua：找到本机可用的 soffice。
+     * 找到本机可用的 soffice。
      *
      * <p>查找顺序：JVM 参数 {@code -Dflowengine.file.cover.soffice=...} →
      * 环境变量 {@code SOFFICE_PATH} → 各平台标准安装路径。都没装返回 null，

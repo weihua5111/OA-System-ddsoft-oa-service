@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * IM敏感词实体
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Data
 @TableName("im_sensitive_word")

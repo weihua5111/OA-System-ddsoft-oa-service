@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 标签字典（P2-05）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_tag")

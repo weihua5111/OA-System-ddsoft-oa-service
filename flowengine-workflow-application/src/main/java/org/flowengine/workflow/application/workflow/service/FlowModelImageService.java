@@ -101,7 +101,7 @@ public class FlowModelImageService {
                 return null;
             }
 
-            // 20261110-chenweihua：模型图不做任何高亮（纯静态），统一走 renderDiagram
+            // 模型图不做任何高亮（纯静态），统一走 renderDiagram
             byte[] processed = renderDiagram(bpmnModel, Collections.emptyList(), Collections.emptyList());
             if (processed == null) {
                 log.warn("【终】流程图渲染失败: id={}", id);
@@ -158,7 +158,7 @@ public class FlowModelImageService {
     /**
      * 生成「运行时业务图」（前端「业务图」按钮）。
      *
-     * <p>20261110-chenweihua 修复两个根因：</p>
+     * <p> 修复两个根因：</p>
      * <ol>
      *   <li>原实现把业务 instId 直接当成 Flowable 的 proc_inst_id_ 去查。两者根本不是同一个值：
      *       业务 id 是 32 位十六进制（fe_wf_inst_info.inst_id），Flowable 主键是自增数字；
@@ -254,7 +254,7 @@ public class FlowModelImageService {
     }
 
     /**
-     * 20260719-陈伟华-裁掉 PNG 空白 + 居中。
+     * 裁掉 PNG 空白 + 居中。
      *
      * <p>流程：</p>
      * <ol>

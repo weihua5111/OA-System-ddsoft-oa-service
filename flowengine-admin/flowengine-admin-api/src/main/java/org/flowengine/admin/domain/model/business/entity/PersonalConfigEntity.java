@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  * 统一承载 /svc/basic 相关配置（system_config/app_logo/register_settings/app_version/device_license）
  * 保存真实落库，读取真实回源，杜绝"假成功"
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

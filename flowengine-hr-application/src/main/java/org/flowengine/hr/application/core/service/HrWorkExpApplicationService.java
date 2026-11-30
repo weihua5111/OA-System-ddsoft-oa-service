@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 工作经历应用服务接口（资源 workExp，员工档案页签）。
- * 20261117-chenweihua：userId 归属字段不可迁移；日期先后校验。
+ * userId 归属字段不可迁移；日期先后校验。
  */
 public interface HrWorkExpApplicationService {
 

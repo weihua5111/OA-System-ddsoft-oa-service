@@ -4,7 +4,6 @@ import org.flowengine.crm.domain.entity.FeCrmCallRecord;
 import org.flowengine.crm.infrastructure.persistence.FeCrmCallRecordPO;
 
 /**
- * 20261026-chenweihua
  * FeCrmCallRecord 领域实体 ↔ 持久化对象转换器。
  *
  * <p>规范 R1/R2：映射落在基础设施侧，领域实体保持纯 JavaBean。

@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 /**
  * Studio 画布应用服务单测
  * <p>
- * 覆盖 20261008-chenweihua 新增的 selectMaxCanvasRevision（preview-bundle ETag 画布维度）：
+ * 覆盖  新增的 selectMaxCanvasRevision（preview-bundle ETag 画布维度）：
  * 空项目必须报错、无画布记录返回 0（ETag 兜底）、有记录返回最大修订号、权限校验必须执行。
  */
 @ExtendWith(MockitoExtension.class)

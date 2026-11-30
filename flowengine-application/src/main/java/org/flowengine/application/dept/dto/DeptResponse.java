@@ -8,9 +8,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20260324-陈伟华-新增：部门响应 DTO
+ * 新增：部门响应 DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "部门响应")
 @Data

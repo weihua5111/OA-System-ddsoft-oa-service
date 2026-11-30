@@ -8,7 +8,6 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 多粒度折叠结果（契约 indicatorGrain 返回形状）。
  * 累计序列折叠只取期末值；预测仅月粒度外推；末尾未出数月份先裁剪。
  * 数值序列按 JSON number 输出（全局 Number→String 口径的摘出，见 IndNumberSerializer）。

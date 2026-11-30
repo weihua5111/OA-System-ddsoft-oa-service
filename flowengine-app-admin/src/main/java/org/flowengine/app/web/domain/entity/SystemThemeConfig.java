@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 系统主题配置实体
  *
- * @author 陈伟华
  */
 @Data
 @TableName("system_theme_config")

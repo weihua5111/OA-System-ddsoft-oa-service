@@ -62,8 +62,7 @@ import java.util.concurrent.atomic.AtomicLong;
  *       打断 Lettuce 阻塞读，使其抛 InterruptedException，循环干净退出</li>
  * </ol>
  *
- * @author 陈伟华
- * @note 20260807-新增，基于Redis Stream的消息消费服务；同次调整 - 改用 SmartLifecycle 避免关闭阶段连接工厂 STOPPED 异常
+ * ，基于Redis Stream的消息消费服务；同次调整 - 改用 SmartLifecycle 避免关闭阶段连接工厂 STOPPED 异常
  */
 @Slf4j
 @Service

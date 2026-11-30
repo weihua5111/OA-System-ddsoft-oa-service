@@ -10,8 +10,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>
  * 提供接口幂等性验证功能，防止重复提交
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Component("communityApiIdempotentService")

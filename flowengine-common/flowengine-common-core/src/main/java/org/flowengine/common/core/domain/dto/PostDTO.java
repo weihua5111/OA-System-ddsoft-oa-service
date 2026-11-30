@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 岗位
  *
- * @author AprilWind
  */
 @Data
 @NoArgsConstructor

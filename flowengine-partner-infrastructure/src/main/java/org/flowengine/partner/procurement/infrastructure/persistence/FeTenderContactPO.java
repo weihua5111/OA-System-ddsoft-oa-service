@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 联系方式持久化对象（06 卷 §6.8.1；表 fe_tender_contact）。单行配置。
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

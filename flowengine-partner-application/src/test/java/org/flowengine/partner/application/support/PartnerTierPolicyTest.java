@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 20261116-chenweihua：Kraljic 分层政策种子与象限判定的纯计算测试（真源 demo governance.ts）。
+ * Kraljic 分层政策种子与象限判定的纯计算测试（真源 demo governance.ts）。
  * 钉住 quadrantOf 阈值边界（spend≥800 高采购 / risk≥40 高风险，null 按 0）、
  * 四象限政策种子 7 字段逐字、policyOf 非法/空象限回退 T3。
  */

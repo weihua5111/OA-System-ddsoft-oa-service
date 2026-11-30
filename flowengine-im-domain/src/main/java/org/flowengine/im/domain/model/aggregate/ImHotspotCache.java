@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * ImHotspotCache - Hotspot Cache Aggregate Root
  *
- * @author 陈伟华
  */
 public class ImHotspotCache implements Serializable {
 

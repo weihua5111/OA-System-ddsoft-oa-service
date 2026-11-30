@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.notify;
 /**
  * 通知渠道（"哪些事件走哪个渠道"集中管理）。
  *
- * <p>20260804-新增：之前 NotificationApplicationService.persistAndPush
+ * <p>：之前 NotificationApplicationService.persistAndPush
  * 只写站内表 + WebSocket 推送，没有接 IM。这次把"哪些事件类型额外走 IM"
  * 用配置集中管理，避免每个 sendXxx 方法都重复 if 判断。</p>
  */

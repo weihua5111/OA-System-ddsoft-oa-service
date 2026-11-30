@@ -14,7 +14,6 @@ import java.util.Map;
 /**
  * Servlet 工具类
  *
- * @author 陈伟华
  */
 public class ServletUtils {
 

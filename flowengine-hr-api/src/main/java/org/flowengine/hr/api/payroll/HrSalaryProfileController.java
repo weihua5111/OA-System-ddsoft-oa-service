@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 定薪档案接口（B2 薪酬福利域资源 salaryProfile）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
+ * 映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
  * T1 登记 menu_id 12430-12435）：读 hr:payroll:salary:view（薪资资源读挂 SALARY_VIEW 是 R49 门控边界）；
  * 写 hr:pay:edit（create=定薪生首版，update=调薪生新版本，版本链服务层生成）。
  * detailByUserId 为 T5 核算流水线消费预留（T3），照 B0/B1 口径不另开读端点。

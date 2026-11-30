@@ -40,7 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 标段应用服务实现（契约 06 卷 §6.5.1/§6.5.2/§6.5.3）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
+ * 标段应用服务实现（契约 06 卷 §6.5.1/§6.5.2/§6.5.3）。：只注入 Repository 端口 + 审计支撑。
  * 开标：唱标记录（有效投标）+ 投标转 opened + 项目转 opening + 预建空评标记录；定标：须评标 reported，公示期 3 日。
  * 校验失败经 auditSupport.blocked 先落 blocked 审计再抛业务异常（HTTP 200 + code 500 + msg 原样）。
  */

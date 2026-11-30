@@ -15,7 +15,7 @@ public interface InstRelatedDataMapper extends BaseMapper<InstRelatedDataPO> {
 
     /**
      * 保存相关数据
-     * 20260716-修复：列名从驼峰改为下划线对齐 PostgreSQL 表 fe_wf_inst_related_data
+     * 列名从驼峰改为下划线对齐 PostgreSQL 表 fe_wf_inst_related_data
      */
     @Insert("INSERT INTO fe_wf_inst_related_data (id, inst_id, step_id, login_name, user_name, data_content, create_time, sort_no, module_name, date_id) " +
             "VALUES (#{id}, #{instId}, #{stepId}, #{loginName}, #{userName}, #{dataContent}, #{createTime}, #{sortNo}, #{moduleName}, #{dateId})")
@@ -23,7 +23,7 @@ public interface InstRelatedDataMapper extends BaseMapper<InstRelatedDataPO> {
 
     /**
      * 获取相关数据列表
-     * 20260716-修复：列名用下划线（数据库规范）、WHERE 条件用下划线
+     * 列名用下划线（数据库规范）、WHERE 条件用下划线
      */
     @Select("SELECT id, inst_id, step_id, date_id, login_name, user_name, module_name, data_content, create_time, sort_no, is_delete " +
             "FROM fe_wf_inst_related_data WHERE inst_id = #{instId} AND step_id = #{stepId} ORDER BY sort_no ASC LIMIT 500")

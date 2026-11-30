@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Size;
 /**
  * Custom List Update Command
  *
- * @author 陈伟华
  */
 public record CustomListUpdateDTO(
     @Size(max = 100, message = "List name max 100 characters")

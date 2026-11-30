@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 认证快照列表查询条件（契约 05 卷 §5.1 桥接 certification / 附录 A.43，owner 档）。
- * 20261116-chenweihua：scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId。
+ * scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId。
  */
 @Data
 @Accessors(chain = true)

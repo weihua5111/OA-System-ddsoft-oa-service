@@ -4,8 +4,6 @@ package org.flowengine.im.application.dto.monitor;
  * Cache Statistics DTO
  * Tracks Caffeine and Redis cache metrics
  *
- * @author 陈伟华
- * @since 2026-05-10
  */
 public record CacheStatsDTO(
     String cacheName,

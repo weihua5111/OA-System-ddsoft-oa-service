@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 标签 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Builder

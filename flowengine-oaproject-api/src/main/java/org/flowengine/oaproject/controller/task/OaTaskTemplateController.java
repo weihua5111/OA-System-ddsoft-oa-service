@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 任务模板（P2-03）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/template")

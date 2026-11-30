@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * 流程操作日志持久化对象
  * 对应 fe_wf_operate_log 表
  *
- * 20260718-修复：log_id 字段并非真实数据库列，仅作为旧系统兼容性占位
+ * log_id 字段并非真实数据库列，仅作为旧系统兼容性占位
  * 使用 @TableField(exist = false) 让 MyBatis-Plus 在 INSERT/UPDATE 时忽略该字段
  * 避免 "column 'log_id' of relation 'fe_wf_operate_log' does not exist" 异常
  */
@@ -24,7 +24,7 @@ public class ProcessOperateLogPO {
 
     /**
      * 日志ID（兼容oa-jees…系统）
-     * 20260718-非数据库列，仅在内存中持有，避免触发 log_id 列不存在异常
+     * log_id 列不存在异常
      */
     @TableField(exist = false)
     private String logId;
@@ -42,7 +42,7 @@ public class ProcessOperateLogPO {
     private String operator;
 
     /**
-     * 20260718-修复：操作人名称字段在 fe_wf_operate_log 表中不存在
+     * 操作人名称字段在 fe_wf_operate_log 表中不存在
      * 数据库表只有 operator（账号），展示用姓名通过关联 sys_user 查询
      * 标记 exist=false 防止查询/插入时触发"列不存在"异常
      */
@@ -50,14 +50,14 @@ public class ProcessOperateLogPO {
     private String operatorName;
 
     /**
-     * 20260718-修复：操作类型字段在 fe_wf_operate_log 表中不存在（表中只有 action）
+     * 操作类型字段在 fe_wf_operate_log 表中不存在（表中只有 action）
      * 标记 exist=false 防止查询时触发"列不存在"异常
      */
     @TableField(exist = false)
     private String operateType;
 
     /**
-     * 20260718-修复：操作内容字段在 fe_wf_operate_log 表中不存在（表中只有 comment）
+     * 操作内容字段在 fe_wf_operate_log 表中不存在（表中只有 comment）
      * 标记 exist=false 防止查询时触发"列不存在"异常
      */
     @TableField(exist = false)
@@ -70,7 +70,7 @@ public class ProcessOperateLogPO {
     private String comment;
 
     /**
-     * 20260718-修复：审批结果字段在 fe_wf_operate_log 表中不存在
+     * 审批结果字段在 fe_wf_operate_log 表中不存在
      * 标记 exist=false 防止查询时触发"列不存在"异常
      */
     @TableField(exist = false)
@@ -101,7 +101,7 @@ public class ProcessOperateLogPO {
     private String createBy;
 
     /**
-     * 20260718-修复：删除标志字段在 fe_wf_operate_log 表中不存在
+     * 删除标志字段在 fe_wf_operate_log 表中不存在
      * 原表设计无软删除字段（操作日志无需删除），该字段仅作历史兼容保留在内存中
      * 标记 exist=false 防止 LambdaQueryWrapper.eq(getDelFlag, 0) 触发"列不存在"异常
      */

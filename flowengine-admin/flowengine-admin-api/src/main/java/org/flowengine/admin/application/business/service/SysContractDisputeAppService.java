@@ -21,7 +21,7 @@ import java.util.Set;
 /**
  * 合同纠纷应用服务（Tab23 纠纷案件）
  *
- * <p>20261106-chenweihua 与 {@link SysContractSubAppService} 同一分层约定，本类做三件事：</p>
+ * <p> 与 {@link SysContractSubAppService} 同一分层约定，本类做三件事：</p>
  * <ul>
  *   <li><b>码值翻译</b>：disputeTypeName / caseStatusName / currentStageName / evidenceTypeName
  *       由字典现算，中文映射只在这一处维护。</li>

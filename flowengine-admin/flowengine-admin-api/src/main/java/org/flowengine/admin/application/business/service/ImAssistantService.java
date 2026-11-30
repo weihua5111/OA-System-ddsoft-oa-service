@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * IM 小助手服务
  *
- * @author 陈伟华
  */
 public interface ImAssistantService {
 

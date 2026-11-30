@@ -20,7 +20,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 20260723-物理表报表服务
  *
  * 职责：
  *   - 统计物理表数据量（按表真实 SQL SELECT COUNT(*)）
@@ -32,7 +31,6 @@ import java.util.stream.Collectors;
  *   - 单独计数时并行分发：每张表的 COUNT 走独立连接（受池大小限制）
  *   - CSV 流式写出，不一次性加载全表到内存
  *
- * @author 陈伟华
  */
 @Service
 @RequiredArgsConstructor

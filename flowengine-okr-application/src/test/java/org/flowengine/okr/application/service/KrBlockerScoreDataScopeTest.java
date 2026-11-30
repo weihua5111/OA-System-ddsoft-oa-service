@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * M10 数据权限接线测试：<b>KR / 阻塞项 / 评分三条链路</b>。
  *
- * <p>20261010-chenweihua：本类的存在理由是——{@code OkrDataScopeFilter}（S6-C）
+ * <p>：本类的存在理由是——{@code OkrDataScopeFilter}（S6-C）
  * 早就写好了，但如果没有被任何查询链路调用，权限就是「条件正确、一处未接」的全裸状态。
  * 这种失败不报错、不打日志、从接口表面完全看不出来（越权者只会看到比预想更多的数据），
  * 是权限类缺陷里最危险的一种。
@@ -167,7 +167,7 @@ class KrBlockerScoreDataScopeTest {
         @DisplayName("详情：SELF 档位不得因同部门而看到他人 KR")
         void detailSelfShouldNotWidenByDept() {
             fixture = new ScopeFixture(Scopes.forUser(1L));
-            // 20261110-chenweihua（审计 C10 延伸）：前提修正——原来把 KR 挂在 OBJ_A 上，
+            // C10 延伸）：前提修正——原来把 KR 挂在 OBJ_A 上，
             // 而 OBJ_A 的负责人就是登录人本人，六档里「作者恒可读」⇒ 目标可读 ⇒ 其下 KR 一并放行。
             // 那是「目标归属」带来的可见，不是本条要否证的「部门放大」，故换成
             // 「同部门、他人负责」的目标，断言与命题（同部门的他人 KR 仍不可见）保持不变。
@@ -272,7 +272,7 @@ class KrBlockerScoreDataScopeTest {
     // ------------------------------------------------------------------
 
     /**
-     * 20261010-chenweihua：为什么每个数据权限测试类各写一套桩？
+     * 为什么每个数据权限测试类各写一套桩？
      * 复用别人的桩，等于把「别人关心什么过滤条件」也一起继承过来。
      * 一旦有人放宽了共享桩的过滤，本类的权限用例会静默变为假绿——
      * 而假绿的权限测试比没有权限测试更危险，因为它给人一种「验过了」的错觉。
@@ -306,7 +306,7 @@ class KrBlockerScoreDataScopeTest {
         /**
          * 真实的目标服务（六档判据）。
          *
-         * <p>20261110-chenweihua（审计 C10 延伸）：KR 侧可见性收敛成一份判据后，
+         * <p> C10 延伸）：KR 侧可见性收敛成一份判据后，
          * 「所属目标可读吗」必须让真的六档说了算。这里<b>不能</b>用
          * {@code Scopes.ignoreVisibility()} 那种空桩：桩一律判不可读，等于把本类要防的
          * 「越权放开」和「该看被挡」两个方向一起掩盖掉，权限用例会假绿。
@@ -335,7 +335,7 @@ class KrBlockerScoreDataScopeTest {
         /**
          * 再造一条目标（指定部门与负责人，档位未设置＝按既有口径判），返回其 id。
          *
-         * <p>20261110-chenweihua：需要「同部门、但目标与我无关」这种前提时用。
+         * <p>：需要「同部门、但目标与我无关」这种前提时用。
          * 六档里「作者恒可读」会把我自己目标下的 KR 一并放行，那是<b>目标归属</b>放大，
          * 不能拿来验<b>部门</b>维度。
          */
@@ -400,7 +400,7 @@ class KrBlockerScoreDataScopeTest {
     // --- 各桩仓库：只复刻「按字段检索」语义，权限由被测服务的可见性过滤施加 ---
 
     /**
-     * 20261010-chenweihua：桩只实现接口的全部方法，但把「与本次断言无关」的方法
+     * 桩只实现接口的全部方法，但把「与本次断言无关」的方法
      * 简化成返回值。刻意<b>不</b>在桩里做任何权限过滤——一旦桩也过滤，
      * 用例变绿时我们无法判断到底是服务接上了权限，还是桩替它挡掉了。
      */
@@ -453,7 +453,7 @@ class KrBlockerScoreDataScopeTest {
             List<FeOkrObjective> f = rows.stream()
                     .filter(o -> cycleId == null || cycleId.equals(o.getCycleId()))
                     .filter(o -> ownerId == null || ownerId.equals(o.getOwnerId()))
-                    // 20261107-chenweihua：SELF 档位下 (owner = 我 OR id ∈ 我协作的目标)，
+                    // SELF 档位下 (owner = 我 OR id ∈ 我协作的目标)，
                     // 少了这支 OR，「协作人可看」在本类里就是死代码
                     .filter(o -> scopeUserId == null || scopeUserId.equals(o.getOwnerId())
                             || (collaboratorObjectiveIds != null && collaboratorObjectiveIds.contains(o.getId())))

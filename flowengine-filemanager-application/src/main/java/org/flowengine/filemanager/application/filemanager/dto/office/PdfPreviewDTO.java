@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 
 /**
- * 20260405-PDF预览信息 DTO
+ * DTO
  */
 @Schema(description = "PDF预览信息")
 public class PdfPreviewDTO implements Serializable {

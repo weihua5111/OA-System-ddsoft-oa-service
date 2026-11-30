@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
  * 控制器上的 {@code @SaCheckPermission} 只回答「是否有模型模块功能权限」，
  * 不回答「该 modelId 是否属于当前用户」。这里锁住：非创建人、非管理员不能保存模型。
  * <p>
- * <b>20261015-chenweihua 校准</b>：原用例按 {@code SecurityUtils.getUsername()}（账号名）
+ * <b> 校准</b>：原用例按 {@code SecurityUtils.getUsername()}（账号名）
  * 构造期望值，但 {@code fe_wf_model.create_by} 实际存的是登录标识（实测 {@code sys_user:1}），
  * 实现已改为双方折算成用户主键比较，故这里同步改用 {@code LoginHelper.getUserId()}，
  * 并同时覆盖 {@code sys_user:N} 与裸 {@code N} 两种写入形态。

@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-表单字段版本 PO（持久化对象）
+ * 表单字段版本 PO（持久化对象）
  * 迁移自 jeespring-formdesign/FormFieldVersion.java
  */
 @TableName("form_field_version")

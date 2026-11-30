@@ -22,7 +22,6 @@ import java.util.List;
 /**
  * WebSocket限流配置
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor

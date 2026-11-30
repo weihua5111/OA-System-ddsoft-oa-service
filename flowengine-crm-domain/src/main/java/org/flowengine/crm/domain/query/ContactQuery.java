@@ -9,12 +9,12 @@ import java.time.LocalDateTime;
 
 /**
  * 联系人列表查询条件。
- * 20261026-chenweihua：筛选项取自契约 §4.2（customerId/ownerId/isKey）。
+ * 筛选项取自契约 §4.2（customerId/ownerId/isKey）。
  *
  * <p><b>customerId 是联系人列表的主入口</b>：客户详情页要展示该客户下的全部联系人，
  * 这是联系人最常见的查询路径。
  *
- * <p><b>20261101-chenweihua（BP-08）补齐原型筛选栏的其余筛选项</b>：
+ * <p><b>：
  * 原型《联系人列表》的主筛选行是「关键词 / 最后跟进 / 联系人生日 / 角色 / 最后联系」，
  * 高级搜索是「联系人分类 / 归属人员 / 创建时间」。
  * 此前前端把这些参数都发过来了，但 Query 里没有对应字段 ——

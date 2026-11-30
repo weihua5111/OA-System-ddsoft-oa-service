@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260329-陈伟华-悬浮框实体
+ * 悬浮框实体
  * 迁移自 jeespring-framework/suspension/Suspension.java
  */
 @Data

@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 产品分类列表响应
  *
- * @author 陈伟华
  */
 public class ProductCategoryListResp implements Serializable {
 

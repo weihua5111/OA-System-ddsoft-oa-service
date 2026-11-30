@@ -42,7 +42,7 @@ import java.util.List;
 
 /**
  * 后台配置域 CRUD 聚合接口（D-1 补齐）。
- * 20261007-chenweihua：§1.4 冻结的 14 个 admin 端点组此前在后端零挂载，全部 404。
+ * §1.4 冻结的 14 个 admin 端点组此前在后端零挂载，全部 404。
  * P2 已建好多数 application service 与 repository，唯独没有把它们挂到 HTTP 层。
  * 本控制器统一在 {@code /reservation} 下暴露 scene/resource/sla/asset/part/service-area/
  * fault-code(含 tree)/kb/maint-plan/dispatch-rule/slot-rule/slot-exception/prio-rule/catalog

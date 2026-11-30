@@ -103,7 +103,7 @@ public class WorkflowProcessLegacyCompatController {
     /**
  * 解析操作人。
  *
- * <p>20261017-chenweihua-安全加固（N-05）：操作人<b>只</b>认登录态，客户端传的 userId / me 一律忽略。
+ * <p>：操作人<b>只</b>认登录态，客户端传的 userId / me 一律忽略。
  * 原实现是「客户端传了就用客户端的」，意味着对 linkButton、backPrevStep 传
  * {@code userId=<他人ID>} 即可冒充该用户联动按钮或把任务退回其名下，审批链与审计日志一起被污染。
  *

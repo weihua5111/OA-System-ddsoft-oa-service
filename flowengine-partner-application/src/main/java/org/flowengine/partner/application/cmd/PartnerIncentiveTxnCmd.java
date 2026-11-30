@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 激励交易流水新增/修改入参（契约 04 卷专项族 incentive / 附录 A.50，owner 档）。
- * 20261116-chenweihua：txnType 收 sell_in/sell_out/invoice 三值（invoice 不参与计提引擎取数）；
+ * txnType 收 sell_in/sell_out/invoice 三值（invoice 不参与计提引擎取数）；
  * txnDate 为 yyyy-MM-dd 字符串（PO 层 date 列，Converter 校验格式）。
  */
 @Data

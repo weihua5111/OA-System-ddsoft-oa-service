@@ -34,7 +34,6 @@ import java.util.Map;
  * <p>访问URL: /{module}/{yyyy-MM}/{filename}
  * <p>示例: http://localhost:8083/workflow/2026-07/abc123_1234567890.png
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController
@@ -78,7 +77,7 @@ public class FlowEngineFileController {
         return R.ok(data);
     }
 
-    // 20261123-chenweihua：以下两个端点已删除，统一入口是 POST /admin/file_upload/direct。
+    // 以下两个端点已删除，统一入口是 POST /admin/file_upload/direct。
     // 删除依据：oa-web / oa-electron / appfa 三个仓全量检索，调用次数均为 0；
     // uploadWithRecord 额外写的 sys_oss 记录也由统一入口的 fe_file_manager 记录取代，
     // uploadMultiple 改为前端循环调统一入口（并发 ≤3）。

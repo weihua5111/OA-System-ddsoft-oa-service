@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 状态流转原因码（契约 01 卷 §1.5 status_transition_reason，N10）。
- * 20261116-chenweihua：契约先行补充（demo 未定义原因码）——
+ * 契约先行补充（demo 未定义原因码）——
  * POST /partner/info/status 目标为 frozen/exited/blacklisted 时 reasonCode 必填且须在本枚举内，
  * 落 fe_partner_change_log.reason_code 内部列。label 为后端释义（契约未给中文文案）。
  */

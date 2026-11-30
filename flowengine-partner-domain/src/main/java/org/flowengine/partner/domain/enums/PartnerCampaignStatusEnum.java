@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 联合营销活动状态（契约 04 卷 §4.7 campaign_status）。
- * 20261116-chenweihua：draft / running 进行中 / settled 已核销 / closed 已结束。
+ * draft / running 进行中 / settled 已核销 / closed 已结束。
  */
 @Getter
 public enum PartnerCampaignStatusEnum {

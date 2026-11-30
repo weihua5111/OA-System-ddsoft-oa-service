@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 绩效任务应用服务接口（资源 perfTask）。
- * 20261117-chenweihua：create=单人生成（仅启用中方案+权重合计合格+周期格式随 cycle+同方案同期间同人去重，
+ * create=单人生成（仅启用中方案+权重合计合格+周期格式随 cycle+同方案同期间同人去重，
  * items 取方案权重快照 target=100/actual=0/score=0，状态 pending）；update 承载评分门状态机：
  * pending→selfDone 自评（selfScore 0~100）/ selfDone→managerDone 上级评（managerScore 0~100，
  * grade 由 TalentRules.gradeOf 派生）/ managerDone→calibrated 校准定级（等级限方案等级集）；

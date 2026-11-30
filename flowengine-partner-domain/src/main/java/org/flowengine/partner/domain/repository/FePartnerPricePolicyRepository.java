@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 价格政策仓储端口（契约 03 卷通用资源 pricePolicy / 附录 A.36，company 档）。
- * 20261116-chenweihua：价格政策跨分公司统一，无归属列、分页不做 scope 收敛。
+ * 价格政策跨分公司统一，无归属列、分页不做 scope 收敛。
  */
 public interface FePartnerPricePolicyRepository {
 

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 审核发现项（契约 05 卷 §5.7 专项族 audit，表 fe_partner_audit_finding）。
- * 20261116-chenweihua：运行期产生，不补业务种子；partnerId 借父审核派生。
+ * 运行期产生，不补业务种子；partnerId 借父审核派生。
  *
  * <p>纯 POJO；对外字段以附录 A.100.16 为准
  * （id/findingNo/auditId/partnerId/severity/category/description/status/owner/openedAt/dueDate/

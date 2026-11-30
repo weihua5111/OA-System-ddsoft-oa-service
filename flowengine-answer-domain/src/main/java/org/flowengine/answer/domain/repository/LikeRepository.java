@@ -7,7 +7,7 @@ import java.util.Set;
 
 /**
  * 点赞仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  * (user_id, target_type, target_id) 局部唯一——insert 冲突即视为已赞（幂等）。
  */
 public interface LikeRepository {

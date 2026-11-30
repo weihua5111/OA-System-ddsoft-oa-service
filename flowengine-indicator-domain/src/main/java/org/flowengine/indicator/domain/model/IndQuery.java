@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 读端点统一查询参数（契约 DsQuery）。全部可空：不传 page/pageSize 返回全量（与演示层一致），
  * sort/order 缺省按 sort_no 升序。字段名与前端 GET params 一一对应，Spring 自动绑定。
  */

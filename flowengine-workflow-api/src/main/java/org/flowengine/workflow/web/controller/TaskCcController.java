@@ -17,8 +17,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 任务抄送控制器 - 用户视角的抄送任务管理
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

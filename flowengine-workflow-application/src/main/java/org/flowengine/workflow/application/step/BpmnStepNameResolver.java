@@ -41,8 +41,6 @@ import java.util.regex.Pattern;
  * <p>只有当 step_name 为空、或与 step_id 完全相同时才认为"这是 ID 不是名字"，
  * 用 BPMN 的 name 覆盖。用户真正自定义过的名字（如"财务复核"）会被保留。
  *
- * @author 陈伟华
- * @since 2026-10-12
  */
 @Component
 @RequiredArgsConstructor

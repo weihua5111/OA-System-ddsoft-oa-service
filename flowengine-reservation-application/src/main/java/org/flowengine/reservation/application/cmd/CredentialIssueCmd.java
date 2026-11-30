@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 /**
  * 凭证签发命令。
- * 20261007-chenweihua：P5 与 A3 的解耦点——签发不直接依赖订单实体，
+ * P5 与 A3 的解耦点——签发不直接依赖订单实体，
  * A3 在订单通过审批/支付后组装本命令调用 {@code CredentialApplicationService.issue}。
  * 明文姓名/证件号不进命令（合规基线：不落 token/qrPayload）。
  */

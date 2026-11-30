@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 培训记录快照（契约 05 卷 §5.1 桥接 training / 附录 A.30，真源 demo/business.ts Training）。
- * 20261116-chenweihua：owner 档；date 对外字段映射 training_date 列；
+ * owner 档；date 对外字段映射 training_date 列；
  * 与专项培训计划 FePartnerTrainingPlan 是两套形状，不复用。
  */
 @Data

@@ -11,7 +11,6 @@ import java.util.List;
  * - Orchestrates calendar operations
  * - Transaction boundaries
  *
- * @author ChenWeihua
  */
 public interface ImCalendarService {
 

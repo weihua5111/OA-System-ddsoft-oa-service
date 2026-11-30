@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * 培训计划仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：治理视图跨伙伴（无归属列）；overdue=true 收敛「未完成未取消且目标日期已过」；
+ * 治理视图跨伙伴（无归属列）；overdue=true 收敛「未完成未取消且目标日期已过」；
  * selectByPartnerAndCourse 供活跃计划重复校验；selectAlive 供指标统计。
  */
 @RequiredArgsConstructor

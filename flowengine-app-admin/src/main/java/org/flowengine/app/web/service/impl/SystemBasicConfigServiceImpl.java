@@ -41,7 +41,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
     @Override
     public boolean update(SystemBasicConfigBo bo) {
         if (bo.getId() == null) return false;
-        // 20261120-chenweihua：全局默认行(is_default=1)只能走 save-or-update 按 is_default=1 upsert，
+        // 全局默认行(is_default=1)只能走 save-or-update 按 is_default=1 upsert，
         // 表格行的 update 端点不得改到它，否则默认表单与表格配置又会互相覆盖
         if (isDefaultRow(bo.getId())) return false;
         SystemBasicConfig entity = convertToEntity(bo);
@@ -50,7 +50,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
 
     @Override
     public boolean delete(Long id) {
-        // 20261120-chenweihua：默认行不在表格里展示，也不允许经表格删除端点删掉（删了全员默认配置就丢了）
+        // 默认行不在表格里展示，也不允许经表格删除端点删掉（删了全员默认配置就丢了）
         if (isDefaultRow(id)) return false;
         return baseMapper.deleteById(id) > 0;
     }
@@ -66,7 +66,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         if (StringUtils.hasText(bo.getName())) {
             wrapper.like(SystemBasicConfig::getName, bo.getName());
         }
-        // 20261120-chenweihua：表格只展示按用户/部门/角色生效的配置行，全局默认行归「当前默认基础设置」表单管
+        // 表格只展示按用户/部门/角色生效的配置行，全局默认行归「当前默认基础设置」表单管
         excludeDefaultRow(wrapper);
         wrapper.orderByDesc(SystemBasicConfig::getCreateTime);
         return convertToVoList(baseMapper.selectList(wrapper));
@@ -74,10 +74,10 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
 
     @Override
     public SystemBasicConfigVo getMatched(String userId, String deptId, String roleId) {
-        // 20261020-chenweihua-第 1 段：指定到当前用户的表格行优先。
+        // 1 段：指定到当前用户的表格行优先。
         // effective_user 精确等于当前登录用户 id 的那一行必须优先于部门/角色匹配行与全局表格行，
         // 否则按用户生效的配置会被盖掉，表现为「改了没生效、换台电脑又变回去」。
-        // 20261120-chenweihua：个人实时保存已取消，这类行现在来自管理员建的表格配置
+        // 个人实时保存已取消，这类行现在来自管理员建的表格配置
         //（含存量迁移保留的历史个人行），只匹配 is_default=0 的表格行。
         SystemBasicConfig personal = findPersonalOverride();
         if (personal != null) {
@@ -85,7 +85,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         }
         LambdaQueryWrapper<SystemBasicConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SystemBasicConfig::getEnabled, 1);
-        // 20261120-chenweihua：get-matched 只匹配表格配置行；全局默认行由 get-current 单独返回，
+        // get-matched 只匹配表格配置行；全局默认行由 get-current 单独返回，
         // 客户端把两者逐字段合并（表格优先），这里混入默认行会让合并失去意义
         excludeDefaultRow(wrapper);
         // 作用域条件按实传参数动态拼接：原实现三个 or() 为无条件调用，
@@ -94,7 +94,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
             wrapper.and(w -> {
                 boolean first = true;
                 if (StringUtils.hasText(userId)) {
-                    // 20261020-chenweihua-改用 CSV 边界精确匹配：原来 like '%token%' 会让 id=1
+                    // CSV 边界精确匹配：原来 like '%token%' 会让 id=1
                     // 命中 effective_user='11' 的行，跨用户读到他人的悬浮球/主题/水印配置
                     w.nested(x -> ScopeMatchUtils.applyCsvTokenMatch(x, SystemBasicConfig.class, "effectiveUser", userId));
                     first = false;
@@ -110,7 +110,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
                 }
             });
         } else {
-            // 20261020-chenweihua-三参数全空时按「当前登录用户自己」做 CSV 边界匹配。
+            // CSV 边界匹配。
             // 客户端大多数调用（basic/theme/tabbar/contextmenu/access-monitoring 的 get-matched）
             // 本来就不传参，直接返回 null 等于「不带参调用永远拿不到配置」。
             // 这里保留 CSV 包含匹配（管理员可能把多个人写进 effective_user），
@@ -122,7 +122,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
             }
             wrapper.and(w -> ScopeMatchUtils.applyCsvTokenMatch(w, SystemBasicConfig.class, "effectiveUser", currentUserId));
         }
-        // 20261020-chenweihua-第 2 段：作用域匹配行。补 orderByDesc 让选行确定，
+        // 2 段：作用域匹配行。补 orderByDesc 让选行确定，
         // 否则多行同时命中时返回哪行取决于数据库执行计划，表现为「时好时坏」。
         wrapper.orderByDesc(SystemBasicConfig::getId);
         wrapper.last("LIMIT 1");
@@ -130,7 +130,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         if (matched != null) {
             return convertToVo(matched);
         }
-        // 20261020-chenweihua-第 3 段：全局默认行。
+        // 3 段：全局默认行。
         // 管理员配的全局行三个 effective 字段都是空串，CSV 匹配永远命中不上，
         // 结果普通用户 get-matched 拿不到任何配置
         //（实测 dev 库 theme-config / watermark-config 各有 1 行 enabled=1 且三个 effective 全空的全局行，
@@ -140,7 +140,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
 
     @Override
     public boolean saveOrUpdateForCurrentUser(SystemBasicConfigBo bo) {
-        // 20261120-chenweihua：语义变更——本端点保存「全局默认配置」（设置页「当前默认基础设置」表单），
+        // 语义变更——本端点保存「全局默认配置」（设置页「当前默认基础设置」表单），
         // 不再按登录用户写个人行。默认与表格配置分行存储：默认行 is_default=1（每模块至多一行），
         // 表格行 is_default=0 按用户/部门/角色生效；生效值=默认+匹配表格行逐字段合并（表格优先，客户端合并）。
         // 管理员门禁在 Controller 层，普通用户改不了全局默认。
@@ -151,7 +151,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
             existing.setCreateUser(userId);
         }
         copyBoToEntity(bo, existing);
-        // 20261120-chenweihua：默认行的归属字段是服务端固定值，不接受客户端覆盖——
+        // 默认行的归属字段是服务端固定值，不接受客户端覆盖——
         // scope 非空会被 get-matched 当表格行匹配，enabled=0 会让默认行从 get-current 消失，
         // is_default 被改掉则下次保存查不到本行又插一条，默认行会越堆越多
         existing.setIsDefault(1);
@@ -168,14 +168,14 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
 
     @Override
     public SystemBasicConfigVo getCurrent() {
-        // 20261120-chenweihua：与 save-or-update 读写同口径——返回全局默认行(is_default=1)。
+        // 与 save-or-update 读写同口径——返回全局默认行(is_default=1)。
         // 尚无默认行时返回 null，客户端回退内置默认值；管理员首次保存默认表单时 insert。
         return convertToVo(findDefaultRow());
     }
 
     /**
-     * 20261020-chenweihua-查「指定到我的表格行」（effective_user 精确等于当前登录用户 id，id 最大的一行）。
-     * 20261120-chenweihua：只匹配 is_default=0 的表格行，默认行归 get-current。
+     * 查「指定到我的表格行」（effective_user 精确等于当前登录用户 id，id 最大的一行）。
+     * 只匹配 is_default=0 的表格行，默认行归 get-current。
      */
     private SystemBasicConfig findPersonalOverride() {
         String currentUserId = LoginHelper.getUserIdStr();
@@ -185,7 +185,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         LambdaQueryWrapper<SystemBasicConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SystemBasicConfig::getEffectiveUser, currentUserId);
         wrapper.eq(SystemBasicConfig::getEnabled, 1);
-        // 20261120-chenweihua：只匹配表格配置行，默认行归 get-current
+        // 只匹配表格配置行，默认行归 get-current
         excludeDefaultRow(wrapper);
         wrapper.orderByDesc(SystemBasicConfig::getId);
         wrapper.last("LIMIT 1");
@@ -193,7 +193,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
     }
 
     /**
-     * 20261020-chenweihua-查全局默认行（effective_user / effective_department / effective_role 全空
+     * 查全局默认行（effective_user / effective_department / effective_role 全空
      * = 不限任何人的那一行）。这是 get-matched 的最后一段回落：作用域匹配行找不到时的兜底。
      * 三个字段都要判空：只判 effective_user 会把「限定部门」的行误当全局行发给所有人。
      */
@@ -206,7 +206,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         wrapper.and(w -> w.isNull(SystemBasicConfig::getEffectiveRole)
                 .or().eq(SystemBasicConfig::getEffectiveRole, ""));
         wrapper.eq(SystemBasicConfig::getEnabled, 1);
-        // 20261120-chenweihua：这里兜底的是「三 scope 全空的表格行」（历史全局表格配置），
+        // 这里兜底的是「三 scope 全空的表格行」（历史全局表格配置），
         // 必须排除 is_default=1 的默认表单行，否则默认行会经 get-matched 二次下发、合并优先级错乱
         excludeDefaultRow(wrapper);
         wrapper.orderByDesc(SystemBasicConfig::getId);
@@ -215,7 +215,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
     }
 
     /**
-     * 20261120-chenweihua：查全局默认行（is_default=1，每模块至多一行；
+     * 查全局默认行（is_default=1，每模块至多一行；
      * 历史脏数据若有多行取 id 最大，保证 get-current 与 save-or-update 读写命中同一行）。
      */
     private SystemBasicConfig findDefaultRow() {
@@ -226,14 +226,14 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         return baseMapper.selectOne(wrapper);
     }
 
-    /** 20261120-chenweihua：判断指定 id 是否全局默认行（update/delete 的守卫） */
+    /** 判断指定 id 是否全局默认行（update/delete 的守卫） */
     private boolean isDefaultRow(Long id) {
         SystemBasicConfig entity = baseMapper.selectById(id);
         return entity != null && Integer.valueOf(1).equals(entity.getIsDefault());
     }
 
     /**
-     * 20261120-chenweihua：查询条件排除全局默认行。存量行 is_default 可能为 NULL，
+     * 查询条件排除全局默认行。存量行 is_default 可能为 NULL，
      * SQL 里 NULL<>1 结果是 NULL 会把存量行一并误排除，必须写成 IS NULL OR <>1。
      */
     private void excludeDefaultRow(LambdaQueryWrapper<SystemBasicConfig> wrapper) {
@@ -249,7 +249,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         entity.setEffectiveDepartment(bo.getEffectiveDepartment());
         entity.setEffectiveRole(bo.getEffectiveRole());
         entity.setEnabled(bo.getEnabled());
-        // 20261120-chenweihua：create/update 只产出表格行，is_default 不接受客户端传值，
+        // create/update 只产出表格行，is_default 不接受客户端传值，
         // 否则客户端可伪造默认行或把表格行标成默认行，破坏「每模块至多一行默认」的约束
         entity.setIsDefault(0);
         copyDataFields(bo, entity);
@@ -263,7 +263,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         entity.setEffectiveDepartment(bo.getEffectiveDepartment());
         entity.setEffectiveRole(bo.getEffectiveRole());
         entity.setEnabled(bo.getEnabled());
-        // 20261120-chenweihua：is_default 由调用方按行类型强制赋值（默认行=1），不接受客户端覆盖
+        // is_default 由调用方按行类型强制赋值（默认行=1），不接受客户端覆盖
         copyDataFields(bo, entity);
     }
 
@@ -278,7 +278,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         if (bo.getMergeBarOrder() != null) entity.setMergeBarOrder(bo.getMergeBarOrder());
         if (bo.getVerticalTabMenu() != null) entity.setVerticalTabMenu(bo.getVerticalTabMenu());
         if (bo.getNewTabDefaultName() != null) entity.setNewTabDefaultName(bo.getNewTabDefaultName());
-        // 20261019-chenweihua 新增：新标签页默认URL随基础配置落库
+        // 新增：新标签页默认URL随基础配置落库
         if (bo.getNewTabDefaultUrl() != null) entity.setNewTabDefaultUrl(bo.getNewTabDefaultUrl());
         if (bo.getTitleBarHeight() != null) entity.setTitleBarHeight(bo.getTitleBarHeight());
         if (bo.getTabBarHeight() != null) entity.setTabBarHeight(bo.getTabBarHeight());
@@ -302,7 +302,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         if (bo.getShowBookmarks() != null) entity.setShowBookmarks(bo.getShowBookmarks());
         if (bo.getLockScreenBackground() != null) entity.setLockScreenBackground(bo.getLockScreenBackground());
         if (bo.getSelectedTabStyle() != null) entity.setSelectedTabStyle(bo.getSelectedTabStyle());
-        // 20261020-chenweihua 设置页全量生效配置29字段：判空才set（全局NOT_NULL更新策略下，
+        // 设置页全量生效配置29字段：判空才set（全局NOT_NULL更新策略下，
         // null=本次未提交该配置项保留库中原值；空串/「[]」=用户主动清空，正常落库）
         if (bo.getTabBarButtons() != null) entity.setTabBarButtons(bo.getTabBarButtons());
         if (bo.getCustomButton() != null) entity.setCustomButton(bo.getCustomButton());
@@ -346,7 +346,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         vo.setEffectiveRole(entity.getEffectiveRole());
         vo.setEnabled(entity.getEnabled());
         vo.setIsDefault(entity.getIsDefault());
-        // 20261019-chenweihua 补齐数据字段拷贝：原实现只拷元字段，
+        // 补齐数据字段拷贝：原实现只拷元字段，
         // 导致所有查询接口返回体不含配置数据，前端回读链路整条为空
         vo.setShowAddressBar(entity.getShowAddressBar());
         vo.setAddressBarEditable(entity.getAddressBarEditable());
@@ -381,7 +381,7 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         vo.setShowBookmarks(entity.getShowBookmarks());
         vo.setLockScreenBackground(entity.getLockScreenBackground());
         vo.setSelectedTabStyle(entity.getSelectedTabStyle());
-        // 20261020-chenweihua 设置页全量生效配置29字段回读：无条件set，
+        // 设置页全量生效配置29字段回读：无条件set，
         // 未落库过的列为null，前端按键是否存在判据跳过、保留本地值
         vo.setTabBarButtons(entity.getTabBarButtons());
         vo.setCustomButton(entity.getCustomButton());

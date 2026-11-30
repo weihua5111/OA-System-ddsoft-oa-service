@@ -19,9 +19,7 @@ import java.time.LocalDateTime;
  * 对应表 studio_event。动作链整段 JSON 存 actions，不拆子表。
  * 列名 trigger 在 PG 为保留字，映射时必须双引号包裹。
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * 聚合根负责维护公告的整体一致性和业务规则。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Getter

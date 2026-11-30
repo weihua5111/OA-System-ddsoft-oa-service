@@ -6,9 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260723-物理表报表总览
  *
- * @author 陈伟华
  */
 @Data
 public class PhysicalTableReportVO {

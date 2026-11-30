@@ -7,8 +7,6 @@ import java.util.List;
 /**
  * 任务模板服务（P2-03）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskTemplateService {
 

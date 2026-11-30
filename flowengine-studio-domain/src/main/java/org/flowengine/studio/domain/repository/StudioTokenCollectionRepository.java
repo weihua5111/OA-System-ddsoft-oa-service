@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * Studio 变量集合仓储接口（DDD Domain 层）
  *
- * @author chenweihua
  */
 public interface StudioTokenCollectionRepository {
 

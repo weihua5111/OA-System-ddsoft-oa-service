@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20261013-chenweihua: 物理表同步状态 VO
+ * 物理表同步状态 VO
  *
  * <p><b>这是前后端联调的冻结契约</b>，前端可直接按本字段开发。</p>
  *
@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  *   <li>{@code GET /formdata/table/status/batch?formKeys=fd_1,fd_2&version=1}</li>
  * </ul>
  *
- * @author chenweihua
  */
 @Data
 public class TableSyncStatusVO implements Serializable {

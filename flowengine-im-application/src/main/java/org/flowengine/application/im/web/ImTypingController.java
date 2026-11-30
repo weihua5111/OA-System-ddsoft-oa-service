@@ -15,8 +15,6 @@ import java.util.Map;
  * <p>
  * 处理typing事件的HTTP接口（备用WebSocket失败时使用）
  *
- * @author chenweihua
- * @since 2026-09-12
  */
 @Slf4j
 @RestController

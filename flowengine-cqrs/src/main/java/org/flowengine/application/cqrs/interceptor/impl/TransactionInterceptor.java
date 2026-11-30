@@ -32,8 +32,6 @@ import org.springframework.transaction.support.TransactionTemplate;
  *   <li>高级用法：通过 {@link #wrapWithTransaction(Supplier)} 显式包裹事务（一般不推荐）</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-07-25
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 搜索结果VO
  *
- * @author 陈伟华
  */
 @Schema(description = "搜索结果")
 @Accessors(chain = true)

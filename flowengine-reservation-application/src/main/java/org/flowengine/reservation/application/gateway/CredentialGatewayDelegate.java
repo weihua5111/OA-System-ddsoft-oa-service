@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 凭证网关的真实实现：把运行域的签发/撤销/重签意图委托给凭证应用服务。
- * 20261007-chenweihua：联调期间网关一直是只打 warn 的空壳，订单支付确认后
+ * 联调期间网关一直是只打 warn 的空壳，订单支付确认后
  * fe_rsv_credential 始终为空，/qr/refresh 报「没有可用的通行凭证」——根因即此。
  *
  * <p><b>为什么放在 application 而不是 infrastructure</b>：模块依赖是

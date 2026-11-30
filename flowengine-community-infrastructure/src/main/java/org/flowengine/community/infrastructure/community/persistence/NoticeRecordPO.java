@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 通知记录 PO - 对应表 fe_community_notice_record
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

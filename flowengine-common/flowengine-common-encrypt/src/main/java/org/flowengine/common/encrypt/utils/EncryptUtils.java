@@ -25,7 +25,6 @@ import java.util.Map;
 /**
  * 安全相关工具类
  *
- * @author 老马
  */
 public class EncryptUtils {
 

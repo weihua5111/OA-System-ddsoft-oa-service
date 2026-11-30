@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 变更实施入参（契约 05 卷 §5.9 POST /partner/change/{id}/implement，真源 demo/change.ts ImplementInput）。
- * 20261116-chenweihua：effectiveDate/implementNote/operator 必填；operator 只校验不落库（ChangeRequest 无 operator 字段）。
+ * effectiveDate/implementNote/operator 必填；operator 只校验不落库（ChangeRequest 无 operator 字段）。
  */
 @Data
 @Accessors(chain = true)

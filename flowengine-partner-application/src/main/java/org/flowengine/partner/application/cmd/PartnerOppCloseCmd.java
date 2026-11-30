@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 商机关闭入参（契约 05 卷 §5.2 POST /partner/opportunity/{id}/close）。
  *
- * <p>20261116-chenweihua：赢单/丢单必须填写原因、经验教训与复盘人，同步生成复盘归档。
+ * <p>：赢单/丢单必须填写原因、经验教训与复盘人，同步生成复盘归档。
  * 动作 cmd 不带 version，副作用只更新 updatedAt。</p>
  */
 @Data

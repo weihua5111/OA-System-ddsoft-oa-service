@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 投标状态（契约 06 卷 §6.2，字典 tender_bid_status）。
- * 20261117-chenweihua：真源 demo/procurement.ts bidStatusLabel。
+ * 真源 demo/procurement.ts bidStatusLabel。
  * draft→encrypted→submitted→opened；withdrawn 撤回、rejected 逾期拒收、disqualified 废标。
  */
 @Getter

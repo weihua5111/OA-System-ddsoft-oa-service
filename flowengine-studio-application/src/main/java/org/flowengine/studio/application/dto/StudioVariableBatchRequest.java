@@ -10,9 +10,7 @@ import java.util.List;
  * <p>
  * ID 一律 String，口径同 {@link StudioEventBatchRequest}。
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 @Data
 public class StudioVariableBatchRequest {

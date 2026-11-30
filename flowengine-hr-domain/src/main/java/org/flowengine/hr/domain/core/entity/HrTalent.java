@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 人才库（表 hr_talent，V20261117_01）。
- * 20261117-chenweihua：tags 是 JSON 整块 text 列；内部员工 user_id 有值，外部候选人为空。
+ * tags 是 JSON 整块 text 列；内部员工 user_id 有值，外部候选人为空。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

@@ -8,9 +8,8 @@ import org.flowengine.common.core.validate.EditGroup;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * 20260324-陈伟华-新增：更新部门请求 DTO
+ * 新增：更新部门请求 DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "更新部门请求")
 @Data

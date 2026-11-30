@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * QBR 改进项保存入参（契约 01 卷 §1.3 POST /partner/qbrReview/item）。
- * 20261116-chenweihua：按 item.id 对 items JSON 数组 upsert（存在整项替换、不存在追加）；
+ * 按 item.id 对 items JSON 数组 upsert（存在整项替换、不存在追加）；
  * item.status ∈ open|doing|done|closed；未闭环口径 = open|doing。
  */
 @Data

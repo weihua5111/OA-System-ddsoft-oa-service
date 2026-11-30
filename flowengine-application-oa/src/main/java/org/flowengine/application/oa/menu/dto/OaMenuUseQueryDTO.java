@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 菜单使用对象查询DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuUseQueryDTO(
         @NotNull(message = "菜单ID不能为空")

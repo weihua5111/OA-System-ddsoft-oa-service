@@ -5,7 +5,7 @@ import lombok.Getter;
 /**
  * 询价单状态（契约 02 卷 §2.2，真源 demo/sourcing.ts RfqStatus）。
  *
- * <p>20261115-chenweihua：02 卷分卷 §2.6 曾列 draft/quoting/comparing/awarded/closed/cancelled，
+ * <p>：02 卷分卷 §2.6 曾列 draft/quoting/comparing/awarded/closed/cancelled，
  * 与前端 demo 真源不一致；按 README「字段以附录 A 为准」（附录由 demo 生成）裁决，
  * 取值收敛到 demo：draft/quoting/evaluating/awarded/cancelled/expired。
  */

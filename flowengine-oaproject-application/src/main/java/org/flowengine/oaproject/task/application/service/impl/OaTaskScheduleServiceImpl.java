@@ -17,8 +17,6 @@ import java.util.List;
  *
  * <p>将一批任务的计划开始/结束/截止日期整体平移指定天数，并追加审计日志。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskScheduleServiceImpl implements OaTaskScheduleService {

@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 表单字段属性链接持久化对象
  * 对应 fe_wf_form_field_link 表
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_form_field_link")

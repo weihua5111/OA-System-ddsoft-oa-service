@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 通知列表 DTO
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Data
 @Schema(description = "通知列表响应")

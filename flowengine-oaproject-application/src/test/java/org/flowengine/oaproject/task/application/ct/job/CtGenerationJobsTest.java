@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261116-chenweihua：生成类 Job 幂等单测（ct 重构 T0-07）
+ * 生成类 Job 幂等单测（ct 重构 T0-07）
  */
 @Tag("dev")
 class CtGenerationJobsTest {

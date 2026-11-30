@@ -30,8 +30,6 @@ import java.util.stream.Collectors;
  * - Delegates to domain repositories
  * - Transaction management
  *
- * @author chenweihua
- * @date 2026-10-17
  */
 @Slf4j
 @Service
@@ -52,7 +50,7 @@ public class ImMailServiceImpl implements ImMailService {
 
     @Override
     public List<ImMail> list() {
-        // 20261017-补齐：原实现恒返回 List.of()，/im/mail/list 永远查不到数据。
+        // 原实现恒返回 List.of()，/im/mail/list 永远查不到数据。
         // 只返回当前登录用户「发出」的邮件：im_mail 存的是全站邮件正文，
         // 按全表返回等于把所有人的邮件内容开放给任意登录用户；仓储层也没有全表查询方法。
         Long userId = securityUtil.getCurrentUserId();
@@ -63,14 +61,14 @@ public class ImMailServiceImpl implements ImMailService {
 
     @Override
     public ImMail getById(Long id) {
-        // 20261017-修复越权读：邮件正文原本对任意登录用户可见。
+        // 邮件正文原本对任意登录用户可见。
         // 归属口径＝发件人本人，或 im_mailbox 里仍有该邮件未删收件箱记录的收件人。
         Long userId = requireUserId();
         ImMail mail = mailRepository.findById(String.valueOf(id))
                 .orElseThrow(() -> new ServiceException("邮件不存在: id=" + id));
 
         boolean isSender = mail.getSenderId() != null && mail.getSenderId().equals(userId);
-        // 20261017-chenweihua-修复授权判据：原先用 findByMailId（带 del_flag='0'）判收件人，
+        // 原先用 findByMailId（带 del_flag='0'）判收件人，
         // 把「授权」绑在了「用户是否把邮件从收件箱删了」这个与授权无关的状态上：
         // 收件人删一次自己的副本就永久打不开，发件人删一次邮件更会让全体收件人集体失去阅读权。
         // 改走 isReceiver：只看是不是这封邮件的收件人，与软删标记无关。
@@ -85,7 +83,7 @@ public class ImMailServiceImpl implements ImMailService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void save(ImMail mail) {
-        // 20261017-补齐：POST /im/mail 只落 im_mail，而草稿箱读的是 im_mail_compose，
+        // POST /im/mail 只落 im_mail，而草稿箱读的是 im_mail_compose，
         // 不补这条记录的话草稿箱永远是空的。
         if (mail == null) {
             throw new ServiceException("邮件内容不能为空");
@@ -107,7 +105,7 @@ public class ImMailServiceImpl implements ImMailService {
         if (!ImMail.STATUS_SENT.equals(mail.getStatus()) && !ImMail.STATUS_DRAFT.equals(mail.getStatus())) {
             mail.setStatus(ImMail.STATUS_DRAFT);
         }
-        // 20261017-chenweihua-补漏：本方法语义是「新建」，必须丢弃请求体里的 id。
+        // 本方法语义是「新建」，必须丢弃请求体里的 id。
         // 上面的 senderId 校验只保证"落库的 sender 是我自己"，管不到"更新的是哪一行" ——
         // ImMailRepositoryImpl.save 按 id 是否为 null 分派，而 updateMail 的
         // WHERE 只有 (id = #{id} AND del_flag = '0')、不带 sender_id，
@@ -148,7 +146,7 @@ public class ImMailServiceImpl implements ImMailService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        // 20261017-修复越权删：原本任意登录用户都能删别人的邮件正文
+        // 原本任意登录用户都能删别人的邮件正文
         Long userId = requireUserId();
         ImMail mail = mailRepository.findById(String.valueOf(id))
                 .orElseThrow(() -> new ServiceException("邮件不存在: id=" + id));
@@ -161,7 +159,7 @@ public class ImMailServiceImpl implements ImMailService {
         // 连带软删所有收件人的收件箱记录，否则留下指向已删邮件的孤儿行，
         // 收件人侧再取正文会直接查不到邮件
         mailboxRepository.deleteByMailId(String.valueOf(id));
-        // 20261017-chenweihua-补漏：发件记录同样要连带删。
+        // 发件记录同样要连带删。
         // 发件箱查询只过滤 compose 自身的 del_flag='0'、不 join im_mail，
         // 不删的话发件箱会留下一条点开必然报「邮件不存在」的死链，且无入口可清。
         composeRepository.deleteByMailId(String.valueOf(id));
@@ -170,7 +168,7 @@ public class ImMailServiceImpl implements ImMailService {
 
     @Override
     public List<ImMailbox> listInbox(Long receiverId) {
-        // 20261017-补齐：改走 im_mailbox（按 receiver_id + del_flag 过滤，create_time 倒序）
+        // 改走 im_mailbox（按 receiver_id + del_flag 过滤，create_time 倒序）
         assertSelf(receiverId, "收件箱");
         List<ImMailbox> inbox = mailboxRepository.findByUserId(receiverId);
         log.info("[Mail] List inbox, receiverId={}, size={}", receiverId, inbox.size());
@@ -179,7 +177,7 @@ public class ImMailServiceImpl implements ImMailService {
 
     @Override
     public List<ImMailbox> listInboxByStatus(Long receiverId, Integer status) {
-        // 20261017-补齐：status=0 未读 / 1 已读，仓储内部映射为 read_status 字符值
+        // status=0 未读 / 1 已读，仓储内部映射为 read_status 字符值
         assertSelf(receiverId, "收件箱");
         List<ImMailbox> inbox = mailboxRepository.findByUserIdAndStatus(receiverId, status);
         log.info("[Mail] List inbox by status, receiverId={}, status={}, size={}",
@@ -197,7 +195,7 @@ public class ImMailServiceImpl implements ImMailService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void markAsRead(Long id) {
-        // 20261017-补齐：原实现只有一行日志，没有任何副作用，已读标记永远不生效
+        // 原实现只有一行日志，没有任何副作用，已读标记永远不生效
         Long userId = requireUserId();
         ImMailbox mailbox = mailboxRepository.findById(String.valueOf(id))
                 .orElseThrow(() -> new ServiceException("收件箱邮件不存在: id=" + id));
@@ -221,7 +219,7 @@ public class ImMailServiceImpl implements ImMailService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteInbox(Long id) {
-        // 20261017-补齐：原实现只有一行日志；删除走仓储的软删（del_flag 置 1）
+        // 原实现只有一行日志；删除走仓储的软删（del_flag 置 1）
         Long userId = requireUserId();
         ImMailbox mailbox = mailboxRepository.findById(String.valueOf(id))
                 .orElseThrow(() -> new ServiceException("收件箱邮件不存在: id=" + id));
@@ -233,7 +231,7 @@ public class ImMailServiceImpl implements ImMailService {
 
     @Override
     public List<ImMailCompose> listSent(Long senderId) {
-        // 20261017-补齐：im_mail_compose.status='1' 为已发送
+        // im_mail_compose.status='1' 为已发送
         assertSelf(senderId, "发件箱");
         List<ImMailCompose> sent = composeRepository.findSentByUserId(senderId);
         log.info("[Mail] List sent records, senderId={}, size={}", senderId, sent.size());
@@ -242,7 +240,7 @@ public class ImMailServiceImpl implements ImMailService {
 
     @Override
     public List<ImMailCompose> listDraft(Long senderId) {
-        // 20261017-补齐：im_mail_compose.status='0' 为草稿
+        // im_mail_compose.status='0' 为草稿
         assertSelf(senderId, "草稿箱");
         List<ImMailCompose> drafts = composeRepository.findDraftByUserId(senderId);
         log.info("[Mail] List draft records, senderId={}, size={}", senderId, drafts.size());
@@ -252,7 +250,7 @@ public class ImMailServiceImpl implements ImMailService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteCompose(Long id) {
-        // 20261017-补齐：原实现只有一行日志；删除走仓储的软删（del_flag 置 1）
+        // 原实现只有一行日志；删除走仓储的软删（del_flag 置 1）
         Long userId = requireUserId();
         ImMailCompose compose = composeRepository.findById(String.valueOf(id))
                 .orElseThrow(() -> new ServiceException("发件记录不存在: id=" + id));
@@ -266,7 +264,7 @@ public class ImMailServiceImpl implements ImMailService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void send(ImMail mail, List<Long> receiverIds) {
-        // 20261017-补齐：原实现只落 im_mail，从不写 im_mailbox/im_mail_compose，
+        // 原实现只落 im_mail，从不写 im_mailbox/im_mail_compose，
         // 导致收件箱永久为空、发件箱/草稿箱永久为空，整个站内信模块无意义。
         if (mail == null) {
             throw new ServiceException("邮件内容不能为空");
@@ -287,7 +285,7 @@ public class ImMailServiceImpl implements ImMailService {
         LocalDateTime now = LocalDateTime.now();
         String operator = operator();
 
-        // 20261017-chenweihua-修复冒名发信：原先只在 senderId 为 null 时回填登录用户，
+        // 原先只在 senderId 为 null 时回填登录用户，
         // 入参带了别人的 senderId 就直接采纳 —— 邮件会以受害者身份落进 im_mail 和
         // im_mail_compose，凭空出现在对方发件箱里（listSent 按 sender_id 查），可对他人栽赃。
         // save() 已有这道校验，send() 漏了，这里补齐。

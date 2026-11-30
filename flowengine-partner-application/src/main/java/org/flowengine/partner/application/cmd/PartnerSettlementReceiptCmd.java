@@ -11,7 +11,6 @@ import java.math.BigDecimal;
  *
  * <p>三单匹配的收货基准，receiptNo 必须归属某参考 PO。receiptNo 缺省按 SGR2026+序号 生成。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerSettlementReceiptCmd implements Serializable {

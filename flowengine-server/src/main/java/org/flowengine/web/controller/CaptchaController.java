@@ -35,11 +35,10 @@ import java.time.Duration;
 /**
  * Captcha controller
  *
- * <p>20261018-chenweihua-安全整改（L-6）：类级 {@code @SaIgnore} 已删除，逐方法标注。
+ * <p>：类级 {@code @SaIgnore} 已删除，逐方法标注。
  * 验证码必须在登录前获取，4 个端点业务上都必须匿名；写在类上会让将来新增的
  * 端点默认匿名且无提示，改成方法级后新增端点需要显式声明。</p>
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -50,14 +49,14 @@ public class CaptchaController {
     private final CaptchaProperties captchaProperties;
     private final MailProperties mailProperties;
     /**
-     * 20261020-chenweihua-短信验证码发送器
+     * 短信验证码发送器
      */
     private final SmsCaptchaSender smsCaptchaSender;
 
     /**
      * SMS captcha
      *
-     * <p>20261020-chenweihua-补齐实现。此前本端点直接返回
+     * <p>。此前本端点直接返回
      * {@code R.fail("SMS captcha not supported, please use email captcha")}，
      * 而客户端的短信登录（{@code POST /auth/login} 的 {@code grantType=sms}）
      * 与 {@code SmsAuthStrategy.validateSmsCode} 都已就绪、只差发码这一步，
@@ -119,8 +118,8 @@ public class CaptchaController {
         if (!mailProperties.getEnabled()) {
             return R.fail("Email service is not enabled");
         }
-        // 20260506-陈伟华：原为 emailCodeImpl(email) 直接自调用。
-        // 20261019-限流链路核查订正：原注释「直接调用实现方法，避免 AOP 代理问题」把因果说反了——
+        // 原为 emailCodeImpl(email) 直接自调用。
+        // 原注释「直接调用实现方法，避免 AOP 代理问题」把因果说反了——
         // 自调用恰恰会让 Spring AOP 完全跳过 @RateLimiter（代理不介入），
         // 于是 emailCodeImpl 上的 @RateLimiter(key="#email", time=60, count=5) 永远不生效。
         // 本类 46 行后的 getCode() 用 SpringUtils.getAopProxy(this).getCodeImpl() 才是正确写法
@@ -138,7 +137,7 @@ public class CaptchaController {
     @RateLimiter(key = "#email", time = 60, count = 5)
     public void emailCodeImpl(String email) {
         String key = GlobalConstants.CAPTCHA_CODE_KEY + email;
-        // 20261019-安全整改：验证码属于凭据，随机源必须是 SecureRandom。
+        // 验证码属于凭据，随机源必须是 SecureRandom。
         // 原用 Hutool RandomUtil.randomNumbers(4)，而 RandomUtil.getRandom() 内部是
         // ThreadLocalRandom（非密码学），与项目在 OaMenuAppService 里定下的 L-7 口径不一致。
         String code = SecureCaptchaGenerator.randomNumbers(4);
@@ -189,7 +188,7 @@ public class CaptchaController {
         String verifyKey = GlobalConstants.CAPTCHA_CODE_KEY + uuid;
         String captchaType = captchaProperties.getType();
         CodeGenerator codeGenerator;
-        // 20261019-安全整改：改用 SecureRandom 随机源，输出形状与原 Hutool
+        // 改用 SecureRandom 随机源，输出形状与原 Hutool
         // MathGenerator/RandomGenerator 完全一致（字符集 62 个、算式形如 "8-1="），
         // 下方 SpEL 求值与前端比对逻辑均无需改动。详见 SecureCaptchaGenerator。
         if ("math".equals(captchaType)) {

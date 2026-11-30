@@ -5,8 +5,6 @@ package org.flowengine.domain.cqrs.command;
  *
  * @param <C> 命令类型
  * @param <R> 结果类型
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务106
  */
 public interface ICommandHandler<C extends ICommand, R extends ICommandResult> {
 

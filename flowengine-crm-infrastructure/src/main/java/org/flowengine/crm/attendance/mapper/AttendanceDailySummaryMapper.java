@@ -45,7 +45,7 @@ public interface AttendanceDailySummaryMapper extends BaseMapper<AttendanceDaily
                                                              @Param("endDate") String endDate);
 
     /**
-     * 20261031-chenweihua：管理端全员考勤统计用，一次查回区间内的每日汇总（可限定人员）。
+     * 管理端全员考勤统计用，一次查回区间内的每日汇总（可限定人员）。
      *
      * <p>这里必须用 SELECT \*，不能让 MyBatis-Plus 生成显式列清单 ——
      * attendance_daily_summary 有一列叫 absent，而 "absent" 是 jsqlparser 5.2 的保留字。

@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * 伙伴敏感字段变更应用服务（契约 01 卷资源 sensitiveChange，owner 档子资源）。
- * 20261116-chenweihua：只注入 Repository 端口（敏感变更端口 + 主档端口 + 流水端口）。
+ * 只注入 Repository 端口（敏感变更端口 + 主档端口 + 流水端口）。
  * 双人复核 + 冷静期 + 通知旧联系人（防 BEC 诈骗）。
  *
  * <p><b>五态流程</b>：pending →（approve）cooling →（期满）effective；pending →（reject）rejected。

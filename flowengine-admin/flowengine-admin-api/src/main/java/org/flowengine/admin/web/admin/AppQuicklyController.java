@@ -14,8 +14,6 @@ import java.util.Map;
  * 快速应用（快捷方式）Controller
  * 兼容前端 /sys/appQuickly/* 路径
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController("feAppQuicklyController")

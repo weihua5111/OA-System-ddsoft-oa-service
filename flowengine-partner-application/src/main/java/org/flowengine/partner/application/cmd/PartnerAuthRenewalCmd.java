@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 授权续期申请入参（契约 03 卷 §3.2 POST /partner/authorization/renewal）。
- * 20261116-chenweihua：oldValidTo 由服务端快照存量授权失效日；
+ * oldValidTo 由服务端快照存量授权失效日；
  * applicant / appliedAt / status 服务端维护，不收客户端入参。
  */
 @Data

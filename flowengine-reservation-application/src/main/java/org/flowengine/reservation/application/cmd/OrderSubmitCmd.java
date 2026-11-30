@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 提交预约申请入参。
- * 20261007-chenweihua：P3-1 冻结。用 record 而不是领域实体接收请求体——
+ * 1 冻结。用 record 而不是领域实体接收请求体——
  * 直接把实体绑到 @RequestBody 会让前端能传 status / version 这类不该由外部决定的字段，
  * 一旦被传进来就是越权改状态。
  *

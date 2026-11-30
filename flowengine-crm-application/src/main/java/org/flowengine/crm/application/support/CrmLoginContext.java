@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 /**
  * CRM 登录上下文（用于把「谁发起的请求」透传到异步任务线程）。
  *
- * <p>20261026-chenweihua：数据权限靠 {@code LoginHelper} 取登录人，
+ * <p>：数据权限靠 {@code LoginHelper} 取登录人，
  * 而 {@code LoginHelper} 读的是 Sa-Token 的线程本地存储 ——
  * 异步线程里没有登录态，{@code LoginHelper.getUserId()} 返回 null，
  * {@link CrmDataScopeResolver} 于是给一个恒不匹配的归属值，

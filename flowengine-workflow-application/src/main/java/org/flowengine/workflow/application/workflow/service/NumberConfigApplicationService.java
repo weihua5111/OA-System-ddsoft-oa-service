@@ -26,7 +26,6 @@ import java.util.Optional;
  *   <li>校验失败抛 {@link IllegalStateException} 触发整体回滚，由 Controller 映射为 R.fail。</li>
  * </ul>
  *
- * @author flowengine
  */
 @Slf4j
 @Service

@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 搜索分享持久化实体
  * 对应表: fe_search_share
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

@@ -7,7 +7,7 @@ import org.flowengine.hr.domain.common.PageResult;
 
 /**
  * 假期余额账本应用服务接口（hr_leave_balance_log 只增不改不删，仅 create+page，照 B0 只增三表口径）。
- * 20261117-chenweihua：amount 恒正数（方向由 kind 表达）；操作人服务端取登录人（防伪造）；
+ * amount 恒正数（方向由 kind 表达）；操作人服务端取登录人（防伪造）；
  * 契约 time 映射 logTime 列。
  */
 public interface HrLeaveBalanceLogApplicationService {

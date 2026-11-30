@@ -49,7 +49,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 周期预约父单测试（审计 P3-4）。
- * 20261009-chenweihua：FeRsvOrder 有 parent_order_id 列、仓储有 listByParent、
+ * FeRsvOrder 有 parent_order_id 列、仓储有 listByParent、
  * 列表查询里甚至写好了「把父单排除掉」的条件——整套设施都在，唯独创建父单的那一行
  * 从来没人写。结果是周期预约生成的是一堆互不相识的散单：
  * 用户无法「一次性取消整个周期」，运营也无法按周期统计。

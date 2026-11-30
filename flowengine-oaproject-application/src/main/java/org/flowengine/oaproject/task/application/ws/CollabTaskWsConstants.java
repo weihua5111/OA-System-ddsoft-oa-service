@@ -3,8 +3,6 @@ package org.flowengine.oaproject.task.application.ws;
 /**
  * 实时协同 WebSocket 消息类型常量（B-P3-04）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public final class CollabTaskWsConstants {
 

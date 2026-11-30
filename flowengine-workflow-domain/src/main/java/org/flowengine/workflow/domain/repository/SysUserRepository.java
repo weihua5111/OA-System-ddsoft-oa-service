@@ -10,9 +10,7 @@ import java.util.List;
  * workflow 域通过此端口查询 sys_user 表，避免 application 层直接依赖
  * infrastructure 的 SysUserMapper/SysUserPO。
  *
- * @author 陈伟华
- * @date 2026-09-04
- * @update 20261014-A0-2 第 6 批 新增 findByUserIds：供 ProcessInstanceQueryService
+ * @update  第 6 批 新增 findByUserIds：供 ProcessInstanceQueryService
  *         批量回填发起人姓名/部门（替代其直连 SysUserMapper.selectByUserIds），避免 N+1
  */
 public interface SysUserRepository {
@@ -26,7 +24,7 @@ public interface SysUserRepository {
     SysUser findByUserId(Long userId);
 
     /**
-     * 20261121-chenweihua：查询用户的角色名称列表（工作名称表达式 {R} 占位符求值用）。
+     * 查询用户的角色名称列表（工作名称表达式 {R} 占位符求值用）。
      *
      * @param userId 用户ID
      * @return 角色名称列表；用户无角色或 userId 为 null 时返回空列表
@@ -36,7 +34,7 @@ public interface SysUserRepository {
     /**
      * 根据一组用户 ID 批量查询用户信息。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceQueryService 里的
+     * 2 第 6 批：等价替换原 ProcessInstanceQueryService 里的
      * {@code sysUserMapper.selectByUserIds} 直连——自定义 SQL 原样转发，
      * 不过滤、不去重、不排序，重复 key 的合并由调用方决定。
      *
@@ -48,7 +46,7 @@ public interface SysUserRepository {
     /**
      * 按一组部门 ID 批量查询用户。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code SysUserMapper.selectByDeptIds} 自定义 SQL。
+     * 2 第 6 批：等价转发 {@code SysUserMapper.selectByDeptIds} 自定义 SQL。
      * <p>
      * <b>口径说明</b>：原 SQL 带 {@code ORDER BY u.dept_id, u.user_id}——单查版本
      * {@code selectByDeptId} 没有ORDER BY，批量取数必须显式排序，否则同一部门内的
@@ -65,7 +63,7 @@ public interface SysUserRepository {
     /**
      * 按登录名或昵称查询用户。
      *
-     * <p>20261016-chenweihua：{@code fe_wf_inst_info.starter} 列在项目里存在<b>两套口径</b>——
+     * <p>：{@code fe_wf_inst_info.starter} 列在项目里存在<b>两套口径</b>——
      * 主 UI 发起路径（{@code ProcessInstanceLifecycleService}）写的是「数字用户 ID 字符串」，
      * 而 {@code ExternalUseService} 写的是 {@code dto.getLoginName()}，为空时还写字面量 "guest"。
      * 详情页要展示发起人姓名/部门，就必须同时吃得下这两种形态：

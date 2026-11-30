@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 评标仓储实现（06 卷）。20261117-chenweihua：每标段一条（开标后预建）；selectByLotId 非唯一单条用 selectList+findFirst；零裸 SQL。
+ * 评标仓储实现（06 卷）。：每标段一条（开标后预建）；selectByLotId 非唯一单条用 selectList+findFirst；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

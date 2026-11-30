@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 门户课程目录仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：只读 catalog，list 无筛选参数；selectAlive 按 code 升序供闸门统计。
+ * 只读 catalog，list 无筛选参数；selectAlive 按 code 升序供闸门统计。
  */
 @RequiredArgsConstructor
 @Repository

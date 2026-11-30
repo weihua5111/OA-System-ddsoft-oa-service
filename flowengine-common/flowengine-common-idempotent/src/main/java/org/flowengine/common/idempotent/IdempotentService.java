@@ -5,7 +5,6 @@ package org.flowengine.common.idempotent;
  *
  * <p>用于防止重复提交、重复支付等业务场景的幂等性保障。
  *
- * @author 陈伟华
  */
 public interface IdempotentService {
 

@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * <p>
  * 对应数据库表 im_message。
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Getter
 @Setter
@@ -108,11 +106,11 @@ public class ImMessagePO {
     @TableField("last_read_time")
     private LocalDateTime lastReadTime;
 
-    /** 20261106-chenweihua：被@用户ID，逗号分隔；仅群聊有值 */
+    /** 被@用户ID，逗号分隔；仅群聊有值 */
     @TableField("at_user_ids")
     private String atUserIds;
 
-    /** 20261106-chenweihua：1=@所有人（仅群主/管理员可用） */
+    /** 1=@所有人（仅群主/管理员可用） */
     @TableField("at_all")
     private Integer atAll;
 }

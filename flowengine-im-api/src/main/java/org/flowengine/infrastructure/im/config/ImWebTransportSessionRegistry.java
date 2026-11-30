@@ -12,12 +12,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
- * 20260911-新增：WebTransport 本机会话注册表（与 WS Registry 对称）。
+ * WebTransport 本机会话注册表（与 WS Registry 对称）。
  * <p>
  * 真实 HTTP/3 会话由 {@code ImWebTransportServerBootstrap} 建立后登记到此；
  * {@link ImRealtimePushService} 优先向本表投递，再降级 WS/SSE。
  * <p>
- * 20260911-修复：同账号多端并存扇出（与 WS 对齐）。
+ * 同账号多端并存扇出（与 WS 对齐）。
  */
 @Slf4j
 @Component

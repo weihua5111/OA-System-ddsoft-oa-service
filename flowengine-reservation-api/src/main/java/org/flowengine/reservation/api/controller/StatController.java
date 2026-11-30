@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * 部门统计接口（§1.4 A3 冻结签名）。
- * 20261007-chenweihua：本端点在手册 §1.4 里归属 A3（运行域），权限码为
+ * 本端点在手册 §1.4 里归属 A3（运行域），权限码为
  * {@code reservation:stat:query} / {@code reservation:stat:export}。
  *
  * <p><b>为什么改读实时聚合而不是 T+1 快照</b>：运营在台账页可以任选日期区间，
@@ -85,7 +85,7 @@ public class StatController {
     /**
      * 部门统计导出（真 xlsx）。
      *
-     * <p><b>20261007-chenweihua：为什么从 CSV 改成 xlsx</b>
+     * <p><b>：为什么从 CSV 改成 xlsx</b>
      * 原实现输出 text/csv + UTF-8 BOM，理由是「不引POI」。这个前提不成立：
      * 根 pom 早已统一管理 {@code easyexcel.version}，仓库内7 个模块在用，POI 也已在本地仓库。
      * CSV 虽能被 Excel 打开，但丢掉了列宽自适应、数字格式与二次统计能力——

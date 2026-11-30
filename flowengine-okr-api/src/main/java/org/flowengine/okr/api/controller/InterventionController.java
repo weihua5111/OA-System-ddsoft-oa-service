@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 中期干预接口（方案 §4 M5）。
- * 20261010-chenweihua：本控制器只暴露四个端点，且「决策」端点刻意不提供通用状态修改——
+ * 本控制器只暴露四个端点，且「决策」端点刻意不提供通用状态修改——
  * 三选一是封闭集合，任何额外选项都会让强制干预退化为可绕过的提醒。
  *
  * <p>操作人取自 {@code LoginHelper}，<b>取不到时不做静默回退</b>（规范硬约束）：
@@ -34,7 +34,7 @@ public class InterventionController {
 
     /**
      * 强制干预清单（第 6 周健康检查结果）。
-     * 20261010-chenweihua：只返回 CRITICAL 且未决策的 KR——
+     * 只返回 CRITICAL 且未决策的 KR——
      * 已决策的留在 /decisions 里，让看板上的「待办」始终是真正待办。
      */
     @SaCheckPermission("okr:intervention:list")

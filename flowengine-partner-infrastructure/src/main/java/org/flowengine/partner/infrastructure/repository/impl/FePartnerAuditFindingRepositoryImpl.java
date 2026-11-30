@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 审核发现项仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：读面补充按 auditId/partnerId/status/severity 过滤。
+ * 读面补充按 auditId/partnerId/status/severity 过滤。
  */
 @RequiredArgsConstructor
 @Repository

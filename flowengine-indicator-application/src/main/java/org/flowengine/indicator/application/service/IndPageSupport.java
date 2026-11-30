@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 20261115-chenweihua
  * 治理/运营台账读端点的通用排序＋分页（移植演示层 sorted/paged）。
  * B3 各表数据量小（几十～几百行），仓储按过滤条件取回全量后在内存排序切片，
  * 与演示层「先过滤→排序→分页」口径完全一致，不做 SQL 分页。

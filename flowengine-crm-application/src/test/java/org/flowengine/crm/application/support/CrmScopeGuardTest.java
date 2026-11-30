@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261106-chenweihua（审计 B1）：单条操作数据范围守卫的口径测试。
+ * B1）：单条操作数据范围守卫的口径测试。
  *
  * <p>意图：列表按数据范围收敛了，{@code selectById} 这一层却什么条件都不带 ——
  * 知道别人的单据 id 就能读能改（CWE-639 水平越权）。守卫把「列表可见」与

@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 问答广场分页查询入参。
- * 20261126-chenweihua：tab=latest/hot/bounty/unanswered（空默认 latest）；
+ * tab=latest/hot/bounty/unanswered（空默认 latest）；
  * pageNum/pageSize 用 Integer 承载缺省，服务内归一（默认 1/10，pageSize 上限 100）。
  */
 @Data

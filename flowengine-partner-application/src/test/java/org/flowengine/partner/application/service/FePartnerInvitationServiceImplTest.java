@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：伙伴邀请应用服务契约口径测试（契约 01 卷资源 invitation，owner 档）。
+ * 伙伴邀请应用服务契约口径测试（契约 01 卷资源 invitation，owner 档）。
  * 钉住：token/inviteNo 服务端生成、有效期缺省 7 天（显式入参尊重）、联系方式格式校验、
  * 同联系人 pending 未过期查重（过期不阻断）、DELETE 语义是取消（仅 pending、置 cancelled 记录保留）、
  * inviter_id 收敛（超管 all 不收敛，其余本人）、单条 403、version 纪律、固定文案逐字。

@@ -9,7 +9,6 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 实时值（契约 RealtimeItem）。curve 是 24 点序列，List&lt;Double&gt; 元素须显式序列化为 JSON number。
  */
 @Data

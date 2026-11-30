@@ -5,7 +5,7 @@ import org.flowengine.answer.domain.entity.QaInvite;
 
 /**
  * 邀请回答仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  * (question_id, invitee_id) 局部唯一防重复邀请；被邀请人回答后 markAnswered 流转状态。
  */
 public interface InviteRepository {

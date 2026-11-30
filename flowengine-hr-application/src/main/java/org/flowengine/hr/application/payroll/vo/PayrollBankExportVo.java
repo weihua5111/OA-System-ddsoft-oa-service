@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 银行代发导出出参（前端 bank-export.vue exportRowsData 契约：姓名/银行卡/净 pay 三列整批）。
- * 20261117-chenweihua：银行文件含实发金额与银行卡全号明文——代发执行必需字段，
+ * 银行文件含实发金额与银行卡全号明文——代发执行必需字段，
  * 仅 hr:pay:export 授权端点可出（Controller 复核）；屏上预览掩码是前端展示层职责。
  * 整批口径（TC-PAY-11）：rows=run 全量明细 1:1 投影，total=Σnet 与明细合计恒等（服务层断言）；
  * 缺员工档案/空卡号不阻断整批，warnings 提示人工复核补全（T9 Minor-4 口径）。

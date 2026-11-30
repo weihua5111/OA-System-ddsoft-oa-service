@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：Avue 字段来源解析（R2-1 / R2-2 的配置期接口）
+ * Avue 字段来源解析（R2-1 / R2-2 的配置期接口）
  * <p>
  * 只读：不写任何业务表，也不参与流程流转。
  */

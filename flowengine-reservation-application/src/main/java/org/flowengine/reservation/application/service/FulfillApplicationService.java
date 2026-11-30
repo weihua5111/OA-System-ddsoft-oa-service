@@ -43,7 +43,7 @@ import java.util.List;
 
 /**
  * 履约应用服务（P3-14 ~ P3-18）。
- * 20261007-chenweihua：承载「填服务表单 → 开始服务 → 结束服务并录结果 → 申请人确认结果 → 评价」
+ * 承载「填服务表单 → 开始服务 → 结束服务并录结果 → 申请人确认结果 → 评价」
  * 这条履约链，以及用户点名的履约三表（服务记录 / 服务结果 / 服务附件）的落库。
  *
  * <p><b>为什么三表必须在同一个事务里写</b>：这三张表是「服务到底做成什么样」的完整证据链。
@@ -404,7 +404,7 @@ public class FulfillApplicationService {
 
     /** 关掉该单上未完成的受约人待办：服务做完了还挂着待办，受约人会反复被提醒 */
     private void closeProviderTasks(FeRsvOrder order, String handleResult) {
-        // 20261007-chenweihua：改为按 orderId 直查。原实现拉该受约人名下全部 pending 待办
+        // 改为按 orderId 直查。原实现拉该受约人名下全部 pending 待办
         // 再在内存里按 orderId 过滤——受约人手上单越多，为找 1 条拉回的垃圾行越多
         List<FeRsvOrderTask> tasks = dispatchRepository.listTaskByOrder(order.getId(),
             List.of("pending"));

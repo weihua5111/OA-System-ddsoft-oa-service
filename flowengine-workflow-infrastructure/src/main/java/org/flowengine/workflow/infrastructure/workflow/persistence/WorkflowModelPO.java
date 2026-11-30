@@ -50,7 +50,7 @@ public class WorkflowModelPO {
     private Boolean latestVersion;
 
     /**
-     * 20260730-best practice：是否设计草稿
+     * practice：是否设计草稿
      *   TRUE  = 设计草稿（每个客户端、每个编辑会话一行；proc_version=NULL）
      *   FALSE = 已部署版本（每次部署一行；proc_version=1..N）
      * <p>
@@ -62,7 +62,7 @@ public class WorkflowModelPO {
     private Boolean isDraft;
 
     /**
-     * 20260730-best practice：乐观锁版本号。
+     * practice：乐观锁版本号。
      * 每次 updateById 或显式 UPDATE 自动 +1。
      * <p>
      * 流程：

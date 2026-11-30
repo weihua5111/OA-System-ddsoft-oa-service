@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
- * 20260405-Office 在线编辑应用服务
+ * 在线编辑应用服务
  */
 @Slf4j
 @Service
@@ -37,7 +37,7 @@ public class OfficeEditorApplicationService {
     }
 
     /**
-     * 20260405-打开 Office 编辑器
+     * Office 编辑器
      */
     @Transactional(rollbackFor = Exception.class)
     public OfficeEditorConfigDTO openEditor(OfficeEditorOpenDTO request, Long userId, String userName) {
@@ -68,7 +68,6 @@ public class OfficeEditorApplicationService {
     }
 
     /**
-     * 20260405-关闭编辑器
      */
     @Transactional(rollbackFor = Exception.class)
     public void closeEditor(String fileId, Long userId) {
@@ -86,7 +85,6 @@ public class OfficeEditorApplicationService {
     }
 
     /**
-     * 20260405-处理回调
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean handleCallback(OfficeCallbackDTO callbackData) {
@@ -123,7 +121,6 @@ public class OfficeEditorApplicationService {
     }
 
     /**
-     * 20260405-检查文件是否正在被编辑
      */
     public boolean isFileEditing(Long fileId) {
         return onlyOfficeService.isFileEditing(fileId);

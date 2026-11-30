@@ -10,7 +10,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * FePartnerOpportunity 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：createdAt/expectedCloseAt 对外 yyyy-MM-dd 文本 ↔ date 列显式转换（A.100.9）。
+ * createdAt/expectedCloseAt 对外 yyyy-MM-dd 文本 ↔ date 列显式转换（A.100.9）。
  */
 public final class FePartnerOpportunityConverter {
 

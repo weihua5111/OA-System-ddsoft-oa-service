@@ -28,7 +28,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 定标与公示应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
+ * 定标与公示应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。：只注入 Repository 端口 + 审计支撑。
  * 异议受理（supervisor）：理由必填 → objections 追加 → objected；公示归档（buyer）：有异议禁归档 → 标段/项目 awarded。
  * 移交合同/订单只回传草稿 id（HT-/PO-{lotId}-01），不写合同/订单既有模块；合同移交同时归档，订单移交不改状态。
  */

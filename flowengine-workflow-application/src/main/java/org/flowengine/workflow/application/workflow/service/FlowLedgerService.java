@@ -23,7 +23,7 @@ import java.util.UUID;
 /**
  * 台账服务 - 对应 flowsvc 的 FlowLedgerController
  *
- * 20261014-A0-2 第 6 批：FlowLedgerConfigMapper/FlowLedgerColumnMapper 直连
+ * 2 第 6 批：FlowLedgerConfigMapper/FlowLedgerColumnMapper 直连
  * 收敛为 {@link FlowLedgerConfigRepository} / {@link FlowLedgerColumnRepository} 两个既有领域端口
  * （均为复用，方法只往端口末尾追加）。
  *

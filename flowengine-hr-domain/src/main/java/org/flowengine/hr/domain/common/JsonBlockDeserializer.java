@@ -7,7 +7,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ValueDeserializer;
 
 /**
- * JSON 整块 text 列的入参反序列化器（B0/B1/B2 全域桥接，20261117-chenweihua）。
+ * JSON 整块 text 列的入参反序列化器（B0/B1/B2 全域桥接，。
  *
  * <p>前端提交的 JSON 整块字段是对象/数组（契约形状），实体/Cmd 按 String 承接——
  * Jackson 默认无法把 object/array token 映射到 String，直接 400。本反序列化器三态收敛：

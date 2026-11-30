@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 产品主数据仓储端口。
  *
- * <p>20261031-chenweihua：领域层只认这个端口，不认持久化实现（规范 R1/R2/R4）。
+ * <p>：领域层只认这个端口，不认持久化实现（规范 R1/R2/R4）。
  * 实现落在基础设施侧，用 MyBatis-Plus 的条件构造器查询，零 XML、零裸 SQL。
  */
 public interface FeCrmProductRepository {

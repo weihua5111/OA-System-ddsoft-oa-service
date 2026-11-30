@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 联合营销活动类型（契约 04 卷 §4.7 campaign_type）。
- * 20261116-chenweihua：tcma 联合营销 / mdf_coop MDF 合作。
+ * tcma 联合营销 / mdf_coop MDF 合作。
  */
 @Getter
 public enum PartnerCampaignTypeEnum {

@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * 标准报表出参（B4-T1，GET /hr/report/{key}）。
- * 20261117-chenweihua：列定义/行投影/掩码照前端 report/definitions.ts 冻结口径
+ * 列定义/行投影/掩码照前端 report/definitions.ts 冻结口径
  * （ReportRules 纯构建器）；预览/导出共用同一掩码投影（无 SALARY_VIEW 薪资列 ****，
  * 不存在「预览掩码导出明文」旁路）。months 为月轴（倒序最新在前，仅月报类报表非空），
  * month 为本次构建月（缺省回最新可选月，月轴空落空串预览空态承接）。

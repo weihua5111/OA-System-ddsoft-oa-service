@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * 合同详情出参
  *
- * <p>20261104-chenweihua 说明：不继承 {@code SysContractInfo}，而是显式平铺字段 + 嵌套明细，
+ * <p> 说明：不继承 {@code SysContractInfo}，而是显式平铺字段 + 嵌套明细，
  * 与本项目既有约定（见 MeetingDetailVO）保持一致。这样做有两个实际收益：</p>
  * <ul>
  *   <li>{@code @TableLogic} 的 delFlag、createBy/updateBy 等审计列不会外泄给前端；</li>
@@ -90,7 +90,7 @@ public class SysContractDetailVo implements Serializable {
     /**
      * 抄送人，出参名固定为 cCpersonnel（前端 types.ts 用的就是这个名字）。
      *
-     * <p>20261104-chenweihua 字段名不能写成 cCpersonnel：JavaBean 规范下
+     * <p> 字段名不能写成 cCpersonnel：JavaBean 规范下
      * Lombok 生成的访问器是 getCCpersonnel()，Jackson 按「前两字母都大写则不改小写」
      * 推导出属性名 CCpersonnel，与字段自身的隐式名 cCpersonnel 不是同一个属性，
      * 于是同一份列表被输出两次（实测 "CCpersonnel":[...],"cCpersonnel":[...]）。

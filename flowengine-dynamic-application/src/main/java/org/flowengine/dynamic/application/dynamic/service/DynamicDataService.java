@@ -15,7 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
- * 20260329-陈伟华-动态表单数据服务
+ * 动态表单数据服务
  */
 @Slf4j
 @Service
@@ -27,7 +27,7 @@ public class DynamicDataService {
     private static final String DATA_DIR = "/tmp/dynamic-data/";
 
     /**
-     * 20260329-陈伟华-查询动态表数据
+     * 查询动态表数据
      * 注：实际生产环境需要根据 signName 动态构建 SQL
      */
     public Map<String, Object> queryData(
@@ -67,7 +67,7 @@ public class DynamicDataService {
     }
 
     /**
-     * 20260329-陈伟华-新增动态表数据
+     * 新增动态表数据
      */
     public Long addData(String tableSign, Map<String, Object> data) {
         FeDynamicTablePO table = tableMapper.selectBySignName(tableSign);
@@ -84,7 +84,7 @@ public class DynamicDataService {
     }
 
     /**
-     * 20260329-陈伟华-更新动态表数据
+     * 更新动态表数据
      */
     public boolean updateData(String tableSign, Long dataId, Map<String, Object> data) {
         FeDynamicTablePO table = tableMapper.selectBySignName(tableSign);
@@ -101,7 +101,7 @@ public class DynamicDataService {
     }
 
     /**
-     * 20260329-陈伟华-删除动态表数据
+     * 删除动态表数据
      */
     public boolean deleteData(String tableSign, Long dataId) {
         FeDynamicTablePO table = tableMapper.selectBySignName(tableSign);
@@ -118,7 +118,7 @@ public class DynamicDataService {
     }
 
     /**
-     * 20260329-陈伟华-批量删除动态表数据
+     * 批量删除动态表数据
      */
     public int batchDeleteData(String tableSign, List<Long> ids) {
         FeDynamicTablePO table = tableMapper.selectBySignName(tableSign);
@@ -158,7 +158,7 @@ public class DynamicDataService {
     }
 
     /**
-     * 20260329-陈伟华-导入Excel数据
+     * 导入Excel数据
      */
     public Map<String, Object> importData(String tableSign, org.springframework.web.multipart.MultipartFile file) {
         FeDynamicTablePO table = tableMapper.selectBySignName(tableSign);
@@ -180,7 +180,7 @@ public class DynamicDataService {
     }
 
     /**
-     * 20260329-陈伟华-导出Excel数据
+     * 导出Excel数据
      */
     public String exportData(String tableSign, String keyword) {
         FeDynamicTablePO table = tableMapper.selectBySignName(tableSign);
@@ -218,7 +218,7 @@ public class DynamicDataService {
     }
 
     /**
-     * 20260329-陈伟华-获取表字段信息
+     * 获取表字段信息
      */
     private List<Map<String, Object>> getTableColumns(FeDynamicTablePO table) {
         List<Map<String, Object>> columns = new ArrayList<>();

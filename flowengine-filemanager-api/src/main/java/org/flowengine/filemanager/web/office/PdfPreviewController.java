@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260405-PDF预览控制器
  * 提供PDF转换、预览、页面图片等接口
  */
 @Slf4j
@@ -37,7 +36,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-提交PDF转换任务
      */
     @PostMapping("/convert")
     @Operation(summary = "转换文档为PDF", description = "将Office文档转换为PDF格式进行预览")
@@ -58,7 +56,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-获取转换状态
      */
     @GetMapping("/status/{taskId}")
     @Operation(summary = "获取转换状态", description = "查询PDF转换任务的状态和进度")
@@ -83,7 +80,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-预览PDF
      */
     @GetMapping("/preview/{taskId}")
     @Operation(summary = "预览PDF", description = "返回PDF文件流进行预览")
@@ -106,7 +102,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-获取PDF页数
      */
     @GetMapping("/pages/{taskId}")
     @Operation(summary = "获取PDF页数", description = "获取PDF文档的总页数")
@@ -126,7 +121,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-获取指定页图片
      */
     @GetMapping("/page/{taskId}/{pageNum}")
     @Operation(summary = "获取指定页图片", description = "获取PDF指定页面的图片用于分页预览")
@@ -149,7 +143,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-获取PDF缩略图
      */
     @GetMapping("/thumbnail/{taskId}")
     @Operation(summary = "获取PDF缩略图", description = "获取PDF文档的缩略图用于列表展示")
@@ -171,7 +164,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-获取预览信息
      */
     @GetMapping("/info/{taskId}")
     @Operation(summary = "获取预览信息", description = "获取PDF文档的预览信息，包括页数、文件大小等")
@@ -191,7 +183,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-转换为图片列表
      */
     @PostMapping("/toImages")
     @Operation(summary = "转换为图片列表", description = "将PDF文档的每一页转换为图片列表")
@@ -209,7 +200,6 @@ public class PdfPreviewController {
     }
 
     /**
-     * 20260405-获取预览URL
      */
     @GetMapping("/url/{taskId}")
     @Operation(summary = "获取预览URL", description = "获取PDF文档的预览URL")

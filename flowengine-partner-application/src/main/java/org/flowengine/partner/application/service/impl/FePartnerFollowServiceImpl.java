@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 伙伴跟进记录应用服务（契约 01 卷资源 follow，owner 档子资源）。
- * 20261115-chenweihua：只注入 Repository 端口（跟进端口 + 主档端口）。
+ * 只注入 Repository 端口（跟进端口 + 主档端口）。
  *
  * <p><b>归属借父伙伴推导</b>：跟进表无 owner_id/dept_id 列。
  * 列表经 {@link PartnerSubResourceScope} 算出可访问伙伴 id 集合后收敛；

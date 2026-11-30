@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 绩效快照（契约 05 卷 §5.1 桥接 performance / 附录 A.31，真源 demo/business.ts Performance）。
- * 20261116-chenweihua：owner 档；supplier 为名称文本（bdb 形状无 partnerId）；
+ * owner 档；supplier 为名称文本（bdb 形状无 partnerId）；
  * 与专项记分卡 FePartnerScorecard 是两套形状，不复用。
  */
 @Data

@@ -7,7 +7,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-个人信息VO
+ * 个人信息VO
  */
 @Data
 @Schema(description = "个人信息")

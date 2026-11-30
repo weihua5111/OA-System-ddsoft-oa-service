@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 表单定义（三段表单的 form-create rule）。
- * 20261007-chenweihua：对应 fe_rsv_form_def，form_content 直接存 form-create 的 rule JSON，
+ * 对应 fe_rsv_form_def，form_content 直接存 form-create 的 rule JSON，
  * 前端拿到即可渲染，后端不做二次解释。
  *
  * <p><b>一个服务一段表单可以有多个版本行并存</b>：改版即新增一行、version 递增，

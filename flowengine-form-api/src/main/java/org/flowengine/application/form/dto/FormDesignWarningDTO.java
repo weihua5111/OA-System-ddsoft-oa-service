@@ -6,10 +6,9 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-表单预警 DTO
+ * 表单预警 DTO
  * 迁移自 jeespring-formdesign/FormDesignWarning.java
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "表单预警")

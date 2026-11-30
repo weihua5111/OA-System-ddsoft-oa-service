@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 派单规则配置（运行域视角）。
- * 20261007-chenweihua：对应 fe_rsv_dispatch_rule，由配置域装配后交给 {@code DispatchEngine}。
+ * 对应 fe_rsv_dispatch_rule，由配置域装配后交给 {@code DispatchEngine}。
  *
  * <p>与 {@link ServiceBookingProfile} 分开的原因：派单规则是<b>服务级可选</b>的，
  * 大量服务（会议室、活动报名）根本没有派单规则。合进服务档案会让这些服务也背上一堆

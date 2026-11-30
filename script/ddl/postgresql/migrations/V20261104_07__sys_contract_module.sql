@@ -1,5 +1,5 @@
 -- ============================================================
--- 20261104-chenweihua 合同管理模块后端落地
+-- 合同管理模块后端落地
 -- 1. 新建付款计划表 sys_contract_plan：前端 PaymentPlanItem 与新建合同表单
 --    的 paymentPlanList 需要随合同一起保存/回显，存量库无对应表，故新建；
 --    列名与 PaymentPlanItem 字段一一对应，避免任何映射层转换。
@@ -104,7 +104,7 @@ CREATE INDEX IF NOT EXISTS idx_sys_contract_info_create_time ON public.sys_contr
 CREATE INDEX IF NOT EXISTS idx_sys_contract_member_contract ON public.sys_contract_member USING btree (contract_id, del_flag);
 CREATE INDEX IF NOT EXISTS idx_sys_contract_file_contract ON public.sys_contract_file USING btree (contract_id, del_flag);
 
--- 20261104-chenweihua related 放宽为 text：新建合同页把「关联数据」整段
+-- related 放宽为 text：新建合同页把「关联数据」整段
 -- JSON.stringify 后存进 related，多行关联（项目 + 子合同 + 附件引用）很容易超过
 -- varchar(200)，插入会直接报 value too long。PostgreSQL 里 varchar→text 二进制兼容，
 -- 不重写表、不取锁重扫，只改元数据。

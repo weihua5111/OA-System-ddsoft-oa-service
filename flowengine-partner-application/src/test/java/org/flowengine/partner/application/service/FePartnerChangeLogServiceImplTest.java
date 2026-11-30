@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261115-chenweihua：伙伴变更流水应用服务契约口径测试（契约 01 卷资源 changelog，owner 档子资源）。
+ * 伙伴变更流水应用服务契约口径测试（契约 01 卷资源 changelog，owner 档子资源）。
  * 钉住：只写不改（服务与仓储端口都不提供 update/delete，控制器无 PUT/DELETE）、
  * 归属借父伙伴推导、operator 缺省昵称、createTime 系统维护、固定文案逐字。
  */

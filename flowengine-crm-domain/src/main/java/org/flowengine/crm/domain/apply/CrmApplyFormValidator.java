@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * 办公申请单表单校验器（BP-03）。
  *
- * <p>20261103-chenweihua：此前审批单对 form_data 是完全透传、零校验 ——
+ * <p>：此前审批单对 form_data 是完全透传、零校验 ——
  * 前端传什么就存什么，字段缺失、取值非法、起止时间倒置都不会有人管。
  * 审批单是审批人做决定的依据，脏数据会直接变成「审批人看着一张空表做决定」。
  *
@@ -71,7 +71,7 @@ public final class CrmApplyFormValidator {
             case REQUEST -> validateInstruct(data, result);
             case VISIT -> validateVisit(data, result);
             default -> {
-                // 20261103-chenweihua：订单 / 回款 / 退款 / 报销不是办公申请单，
+                // 订单 / 回款 / 退款 / 报销不是办公申请单，
                 // 它们走各自的业务表，这里不碰申请单专有列。
                 result.setFields(CrmApplyFieldSet.empty());
             }
@@ -150,7 +150,7 @@ public final class CrmApplyFormValidator {
     /**
      * 读取起止时间。
      *
-     * <p>20261103-chenweihua：起止时间有两个来源 ——
+     * <p>：起止时间有两个来源 ——
      * 列表列读的是 startTime / endTime，表单控件存的是 leaveTime / travelTime 这样一个区间键。
      * 两个都认，认不出就报「格式不正确」，不猜。
      */
@@ -297,7 +297,7 @@ public final class CrmApplyFormValidator {
     /**
      * 解析时间。
      *
-     * <p>20261103-chenweihua：前端提交的是 ISO 串（带 Z 的 UTC 或不带时区的本地时间），
+     * <p>：前端提交的是 ISO 串（带 Z 的 UTC 或不带时区的本地时间），
      * 老数据里也可能是毫秒时间戳 —— 三种都认，认不出返回 null（由调用方报错），
      * 不做「猜一个当前时间」的处理。
      */
@@ -318,7 +318,7 @@ public final class CrmApplyFormValidator {
         try {
             return OffsetDateTime.parse(text).toLocalDateTime();
         } catch (DateTimeParseException e) {
-            // 20261103-chenweihua：不是带时区的 ISO 串，继续按无时区的解析。
+            // 不是带时区的 ISO 串，继续按无时区的解析。
         }
         try {
             return LocalDateTime.parse(text);

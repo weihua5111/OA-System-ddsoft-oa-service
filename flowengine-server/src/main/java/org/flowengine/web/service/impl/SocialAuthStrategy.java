@@ -36,7 +36,6 @@ import java.util.Optional;
 /**
  * Social authentication strategy
  *
- * @author thiszhc is 涓変笁
  */
 @Slf4j
 @Service("social" + IAuthStrategy.BASE_NAME)
@@ -95,14 +94,14 @@ public class SocialAuthStrategy implements IAuthStrategy {
         model.setActiveTimeout(client.getActiveTimeout());
         model.setExtra(LoginHelper.TENANT_KEY, social.getTenantId());
         model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
-        // 20261002-chenweihua：补齐 userId/username/dept extra（须在 StpUtil.login 前设置），
+        // 补齐 userId/username/dept extra（须在 StpUtil.login 前设置），
         // 与 LoginHelper.login() 口径一致，否则会话重建取不到 userId 导致权限为空
         model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
         model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
         model.setExtra(LoginHelper.DEPT_KEY, loginUser.getDeptId());
         model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
         StpUtil.login(loginUser.getLoginId(), model);
-        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token
+        // 会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token
         LoginHelper.cacheLoginUser(loginUser);
 
         LoginVo loginVo = new LoginVo();
@@ -115,7 +114,7 @@ public class SocialAuthStrategy implements IAuthStrategy {
 
     private SysUserVo loadUser(Long userId) {
         SysUserVo user = userMapper.selectVoById(userId);
-        // 20261018-安全加固（SEC-01-01，账户枚举）：与 PasswordAuthStrategy 同口径处理。
+        // 与 PasswordAuthStrategy 同口径处理。
         // 第三方登录的 userId 来自外部授权源，账号不存在与已停用同样合并为统一文案。
         if (ObjectUtil.isNull(user)) {
             log.info("Login user: {} not found", "");

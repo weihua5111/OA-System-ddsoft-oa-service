@@ -21,7 +21,6 @@ import java.util.Map;
 
 /**
  * 文档仓储实现。
- * 20261127-chenweihua：
  * · 关键词走 ILIKE（PG 的 LIKE 对中文/英文都区分大小写，用户全小写搜不到大写标题）；
  * · incr* 用 setSql 原子自增，避免「读-改-写」丢更新；
  * · 计数聚合走 Mapper 的两条 GROUP BY 注解 SQL，一页目录/空间只打一次库。

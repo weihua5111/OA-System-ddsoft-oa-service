@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 行内数据编辑的 SQL 构建器（F3.1 / F3.2）。
+ * 行内数据编辑的 SQL 构建器（F3.1 / F3.2）。
  *
  * <h2>为什么把 SQL 构建抽成独立类</h2>
  * <p>清单的验收项 A8 要求「预览的 SQL 与实际执行的 SQL <b>完全一致</b>」。
@@ -22,7 +22,6 @@ import java.util.Map;
  * 值一律走占位符 {@code $n}，<b>绝不拼进 SQL 文本</b>。
  * 这是防注入的最后一道：值来自用户输入，是最不可信的部分。</p>
  *
- * @author chenweihua
  */
 public final class RowSqlBuilder {
 
@@ -30,7 +29,7 @@ public final class RowSqlBuilder {
     }
 
     /**
-     * 20261013-chenweihua: 构建 UPDATE 语句。
+     * 构建 UPDATE 语句。
      *
      * @param quotedTable 已转义的限定表名（{@code "public"."t"}）
      * @param setColumns  要更新的列（已校验顺序）
@@ -76,7 +75,7 @@ public final class RowSqlBuilder {
     }
 
     /**
-     * 20261013-chenweihua: 构建 DELETE 语句。
+     * 构建 DELETE 语句。
      */
     public static String buildDeleteSql(String quotedTable,
                                         List<String> pkColumns,
@@ -98,7 +97,7 @@ public final class RowSqlBuilder {
     }
 
     /**
-     * 20261013-chenweihua: 构建 INSERT 语句。
+     * 构建 INSERT 语句。
      */
     public static String buildInsertSql(String quotedTable,
                                         List<String> columns,
@@ -128,7 +127,7 @@ public final class RowSqlBuilder {
     }
 
     /**
-     * 20261013-chenweihua: 把任意对象渲染成可直接展示给用户的 SQL 字面量。
+     * 把任意对象渲染成可直接展示给用户的 SQL 字面量。
      *
      * <p><b>仅用于预览展示，绝不用于执行。</b>
      * 执行一律走占位符 —— 这里渲染出的文本只是给人看的，
@@ -149,7 +148,7 @@ public final class RowSqlBuilder {
     }
 
     /**
-     * 20261013-chenweihua: 把 Map 按插入顺序转成列名/值两个列表。
+     * 把 Map 按插入顺序转成列名/值两个列表。
      *
      * <p>用 {@link LinkedHashMap} 保序，保证「列名列表」与「值列表」严格对齐 ——
      * 两者顺序错位是这类代码最常见也最难发现的 bug：
@@ -163,7 +162,7 @@ public final class RowSqlBuilder {
     }
 
     /**
-     * 20261013-chenweihua: 生成 {@code (a=1, b='x')} 形态的行描述，用于审计日志。
+     * 生成 {@code (a=1, b='x')} 形态的行描述，用于审计日志。
      */
     public static String describeRow(Map<String, Object> row) {
         if (row == null || row.isEmpty()) {

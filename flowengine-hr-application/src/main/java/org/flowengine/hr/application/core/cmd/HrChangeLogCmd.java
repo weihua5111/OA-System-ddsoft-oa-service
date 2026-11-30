@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 变更留痕追加入参（只增不改不删，hr_change_log，前端 HrChangeLog）。
- * 20261117-chenweihua：before/after 映射实体 beforeValue/afterValue 列（避开保留字）；
+ * before/after 映射实体 beforeValue/afterValue 列（避开保留字）；
  * operator/IP/时间由服务端取登录态与请求上下文，不接受客户端入参（防伪造留痕）。
  */
 @Data

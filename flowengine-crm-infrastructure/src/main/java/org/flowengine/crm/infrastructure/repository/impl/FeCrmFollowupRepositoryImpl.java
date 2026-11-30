@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 
 /**
  * 跟进记录仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除，不加 @TableLogic。
+ * 显式 del_flag 条件与显式逻辑删除，不加 @TableLogic。
  */
 @RequiredArgsConstructor
 @Repository
@@ -135,7 +135,7 @@ public class FeCrmFollowupRepositoryImpl implements FeCrmFollowupRepository {
 
     /**
      * 汇总批量更新的影响行数。
-     * 20261026-chenweihua：驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
+     * 驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
      * 直接求和会把一次成功的批量更新算成 0 行，调用方会误判为「没改到」。
      */
     private int sumAffected(List<BatchResult> results) {
@@ -163,7 +163,7 @@ public class FeCrmFollowupRepositoryImpl implements FeCrmFollowupRepository {
 
     /**
      * 组装查询条件。
-     * 20261026-chenweihua：分页与列表两条路径复用同一份条件组装，口径不分叉。
+     * 分页与列表两条路径复用同一份条件组装，口径不分叉。
      */
     private LambdaQueryWrapper<FeCrmFollowupPO> buildWrapper(FollowupQuery query) {
         LambdaQueryWrapper<FeCrmFollowupPO> wrapper = new LambdaQueryWrapper<>();

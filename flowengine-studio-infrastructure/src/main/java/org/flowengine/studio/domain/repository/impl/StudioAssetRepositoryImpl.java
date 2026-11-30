@@ -16,7 +16,6 @@ import java.util.List;
 /**
  * Studio 素材仓储实现（DDD Infrastructure 层）
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor

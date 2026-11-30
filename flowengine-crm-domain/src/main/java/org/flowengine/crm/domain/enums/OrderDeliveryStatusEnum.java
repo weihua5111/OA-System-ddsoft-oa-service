@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 订单交付状态。
- * 20261026-chenweihua：交付线独立于审批线与付款线，
+ * 交付线独立于审批线与付款线，
  * 「货已发出但款未到」是常态，把三者并成一个状态就无法表达这种中间态。
  */
 public enum OrderDeliveryStatusEnum {

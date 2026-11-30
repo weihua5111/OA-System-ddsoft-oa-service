@@ -26,8 +26,6 @@ import java.util.stream.Collectors;
  * - 命中率 > 95%
  * - P99延迟 < 5ms
  * 
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 public class FlowCacheEngine {

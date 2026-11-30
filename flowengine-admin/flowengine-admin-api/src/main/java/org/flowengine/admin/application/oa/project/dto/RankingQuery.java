@@ -4,8 +4,6 @@ package org.flowengine.admin.application.oa.project.dto;
  * 排行榜查询参数DTO (JDK 25 record)
  * 使用record定义不可变查询参数对象
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record RankingQuery(
         /** 排行榜类型: week/month/year (周/月/年排行榜) */

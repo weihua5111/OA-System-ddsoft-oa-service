@@ -6,8 +6,6 @@ import lombok.Getter;
 /**
  * Role created domain event.
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Getter
 public class RoleCreatedEvent extends DomainEvent {

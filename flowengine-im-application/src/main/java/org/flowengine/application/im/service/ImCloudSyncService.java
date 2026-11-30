@@ -31,13 +31,13 @@ public class ImCloudSyncService {
     /**
      * 保存用户公钥（写入 im_user_public_key）。
      *
-     * <p>20261016-chenweihua：原实现把公钥塞进 im_sync_record 的 device_id、
+     * <p>：原实现把公钥塞进 im_sync_record 的 device_id、
      * 密钥类型塞进 sync_status，让「同步记录」和「用户公钥」两种语义混写同一张表，
      * 读回来的真实同步记录里会夹着公钥行。现按语义拆回各自的表。</p>
      *
      * <p>upsert：同一租户下的同一 user_id 命中已有行就更新，否则插入。</p>
      *
-     * <p>20261017-chenweihua-修正：V20261017_05 已把唯一约束从 UNIQUE(user_id) 放宽为
+     * <p>：V20261017_05 已把唯一约束从 UNIQUE(user_id) 放宽为
      * UNIQUE(tenant_id, user_id)，但这里三处查询仍只按 user_id 过滤，两者口径不一致：
      * 同名 user_id 在两个租户下各有一行时，selectOne 会命中 2 行抛 TooManyResultsException。
      * 之所以有登录态时没暴露，是因为 MP 租户拦截器会自动补 tenant_id 条件；
@@ -115,10 +115,10 @@ public class ImCloudSyncService {
     /**
      * 取当前租户编号：优先登录态租户，无登录态时兜底到默认租户。
      *
-     * <p>20261016-chenweihua：与 PlusTenantLineHandler.getTenantId 的兜底口径保持一致，
+     * <p>：与 PlusTenantLineHandler.getTenantId 的兜底口径保持一致，
      * 否则实体显式写入的租户与拦截器追加的租户可能不是同一个，查询随即查不到自己刚写的数据。</p>
      *
-     * <p>20261017-chenweihua：这段兜底逻辑原本在本类里私有一份，后来 IM 的群成员、
+     * <p>：这段兜底逻辑原本在本类里私有一份，后来 IM 的群成员、
      * 监控关系也各自需要同样口径，已抽到
      * {@code TenantHelper.getTenantIdOrDefault()} 统一提供，避免第三份复制粘贴。</p>
      */
@@ -138,7 +138,7 @@ public class ImCloudSyncService {
     /**
      * 获取同步会话列表
      *
-     * <p>20261016-chenweihua：本表回归「只存同步记录」的单一语义，故此处不再需要
+     * <p>：本表回归「只存同步记录」的单一语义，故此处不再需要
      * 过滤掉公钥行——公钥已不再写入 im_sync_record。</p>
      */
     public List<ImSyncRecordPO> getSyncSessions(String userId) {

@@ -35,7 +35,6 @@ import java.util.List;
  * 用 R.okMsg 原样回前端。派生端点 metrics/stats/rank 为契约回填扩展（demo 派生口径）。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerSampleController")

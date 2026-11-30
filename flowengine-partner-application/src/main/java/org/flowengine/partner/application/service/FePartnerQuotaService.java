@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 提货配额 X2 应用服务（契约 04 卷 §4.6，附录 A.100.22，company 档）。
- * 20261116-chenweihua：配额跨分公司统一治理，无归属列、豁免 owner 收敛。
+ * 配额跨分公司统一治理，无归属列、豁免 owner 收敛。
  * 占用双闸（配额上限 + 伙伴授信联动，授信为 0 不拦）；按 quotaId+orderNo 幂等；
  * usedAmount 只由占用/释放流水回写；调整/冻结写 change_log 留痕。
  */

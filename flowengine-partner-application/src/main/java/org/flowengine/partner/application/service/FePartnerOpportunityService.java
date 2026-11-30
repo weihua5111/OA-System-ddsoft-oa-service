@@ -16,7 +16,7 @@ import org.flowengine.partner.domain.query.FePartnerOpportunityQuery;
 /**
  * 专项商机族应用服务（契约 05 卷 §5.2 / 附录 A.100.9，真源 demo/opportunity.ts）。
  *
- * <p>20261116-chenweihua：一个族服务管 opportunity/lead/jointSolution/milestone/winReview/ecoCert
+ * <p>：一个族服务管 opportunity/lead/jointSolution/milestone/winReview/ecoCert
  * 六资源（Fulfillment/Settlement 族服务先例）。契约穷尽 12 端点：两个 list + 商机报备/推进/关闭/补录复盘
  * + 线索转化 + 方案创建/提交/审批 + 里程碑完成 + 认证续期。
  * lead/milestone/ecoCert 契约未定义 create 端点（缺口见 §5.13）。</p>

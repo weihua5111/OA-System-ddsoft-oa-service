@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 /**
  * 合同任务评论实体（前端 {@code TaskComment}）
  *
- * <p>20261104-chenweihua {@code contractId} 是冗余列：删合同时可以一条 UPDATE 清掉全部评论，
+ * <p> {@code contractId} 是冗余列：删合同时可以一条 UPDATE 清掉全部评论，
  * 不用先查该合同的任务ID列表再 IN 删除——任务多时会踩到 IN 长度上限，也会漏掉并发新增的行。</p>
  */
 @Data

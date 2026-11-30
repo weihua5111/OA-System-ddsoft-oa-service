@@ -19,10 +19,10 @@ import java.util.List;
 
 /**
  * 考勤组应用服务实现。
- * 20261117-chenweihua：kind 白名单 fixed/scheduled/free（前端 HrAttendanceGroup.kind union 同口径）；
+ * kind 白名单 fixed/scheduled/free（前端 HrAttendanceGroup.kind union 同口径）；
  * memberIds/deptIds JSON 整块 String 透传（照 B0 attachments 口径，缺省 []）；
  * 先读后改/审计/乐观锁照 B0。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrAttendanceGroupApplicationService")
 @RequiredArgsConstructor
@@ -35,7 +35,7 @@ public class HrAttendanceGroupApplicationServiceImpl implements HrAttendanceGrou
     private static final String KIND_FIXED = "fixed";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "考勤组不存在或已删除";
-    /** 20261117-chenweihua：考勤制度三值白名单（与前端 attendance.ts kind union 同口径） */
+    /** 考勤制度三值白名单（与前端 attendance.ts kind union 同口径） */
     private static final List<String> GROUP_KINDS = List.of("fixed", "scheduled", "free");
 
     @Override
@@ -117,7 +117,7 @@ public class HrAttendanceGroupApplicationServiceImpl implements HrAttendanceGrou
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
@@ -146,7 +146,7 @@ public class HrAttendanceGroupApplicationServiceImpl implements HrAttendanceGrou
         return exist;
     }
 
-    /** 20261117-chenweihua：照 B0 validateContractStatus 口径，非白名单值拒绝落库 */
+    /** 照 B0 validateContractStatus 口径，非白名单值拒绝落库 */
     private void validateKind(String kind) {
         if (!GROUP_KINDS.contains(kind)) {
             throw new ServiceException("考勤制度非法，应为 fixed/scheduled/free");

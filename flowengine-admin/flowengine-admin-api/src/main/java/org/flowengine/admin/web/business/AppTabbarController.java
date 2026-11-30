@@ -15,7 +15,6 @@ import java.util.List;
  * 个人设置 - App端TabBar配置控制器（uniapp配置）
  * 参照若依 AppIcon实现
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Validated

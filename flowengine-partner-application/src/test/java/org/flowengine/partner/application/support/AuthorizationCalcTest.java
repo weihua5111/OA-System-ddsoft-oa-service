@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261116-chenweihua：授权域纯计算测试（真源 demo/authorization.ts）。
+ * 授权域纯计算测试（真源 demo/authorization.ts）。
  * 钉住 authIssuesOf 5 判定独立 if 累积、checkOrder 匹配与 fallback、
  * issues 顺序（越区→越线→暂停→终止→过期/未生效→额度）、
  * 额度仅 active&&inPeriod&&mode!=settled 才查、new 占用+本单 / open 只查占用、

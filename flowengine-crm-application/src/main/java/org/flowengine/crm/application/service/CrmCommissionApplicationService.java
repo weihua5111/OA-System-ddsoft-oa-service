@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * 业绩提成（原型《业绩提成》）。
  *
- * <p>20261031-chenweihua（BP-05a-2）：原先这一页是拿销售排名端点的
+ * <p>：原先这一页是拿销售排名端点的
  * amount / count 两个维度在前端拼出来的，8 列里只有「成交订单 / 成交金额」有值，
  * 「回款金额 / 提成合计」永远是「—」。这里一次给全。
  *
@@ -123,7 +123,7 @@ public class CrmCommissionApplicationService {
                 .forEach(stat -> paymentRow(rows, stat));
 
         List<CrmCommissionVO> result = new ArrayList<>(rows.values());
-        // 20261031-chenweihua（BP-05a-2）：先补员工档案（姓名 / 部门 / 入职基准日期），
+        // 先补员工档案（姓名 / 部门 / 入职基准日期），
         // 再按部门筛选 —— 部门归属只在员工档案里有，建行时行的 deptId 还是 null，
         // 先筛后填会把每一行都判成「不属于该部门」，筛选结果恒为空。
         result.forEach(vo -> fillProfile(vo, profiles.get(vo.getOwnerId())));

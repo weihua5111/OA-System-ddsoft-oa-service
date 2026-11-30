@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * 部门数据权限只读端口（方案 §4 M10「自建 sys_dept 数据权限」）。
  *
- * <p>20261010-chenweihua：与 reservation 域的 DeptScopeRepository 同构，
+ * <p>：与 reservation 域的 DeptScopeRepository 同构，
  * 同样<b>只声明读操作</b>——OKR 不写 sys_dept 任何一个字段。
  * 部门是系统级主数据，业务模块改它属于越权，从接口层面杜绝误写。
  *
@@ -26,7 +26,7 @@ public interface OkrDeptScopeRepository {
     List<Long> resolveDeptIds(Long deptId);
 
     /**
-     * 按部门 id 批量取部门名称（20261106-chenweihua）。
+     * 按部门 id 批量取部门名称（。
      *
      * <p>存在的部门才进结果；已撤销（{@code del_flag != '0'}）或 id 不存在的部门<b>不会</b>出现，
      * 由调用方决定如何处理缺失项——本端口刻意不返回「部门 123」这类自造名称，

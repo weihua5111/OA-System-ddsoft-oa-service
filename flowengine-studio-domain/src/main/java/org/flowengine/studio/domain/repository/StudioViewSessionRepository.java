@@ -24,7 +24,7 @@ public interface StudioViewSessionRepository {
     /**
      * 删项目时级联逻辑删除该项目下所有视口记录。
      *
-     * 20261002-chenweihua：视口记的是「谁在哪个项目的哪一页把画布停在哪」，
+     * 视口记的是「谁在哪个项目的哪一页把画布停在哪」，
      * 项目没了它就是纯孤儿；不清会一直累积。
      *
      * @return 影响行数

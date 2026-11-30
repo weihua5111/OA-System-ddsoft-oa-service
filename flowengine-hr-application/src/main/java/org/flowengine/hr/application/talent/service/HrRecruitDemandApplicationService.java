@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 招聘需求应用服务接口（资源 recruitDemand）。
- * 20261117-chenweihua：create 置 draft（审批预留 processInstanceId 恒空直到对接 Flowable）；
+ * create 置 draft（审批预留 processInstanceId 恒空直到对接 Flowable）；
  * 通用 update/remove 仅 draft 可改/可删（demand.vue 口径），remove 另受职位引用禁删守卫；
  * 超编判定（hr_headcount 编制比对）与送审/审批流转归 T5；通用 CRUD 无副作用不写 changeLog（B1/B2 裁决红线）。
  * B3-T4 Minor-4 承接：page/detail 出参经 HrRecruitDemandVo 显式回填 createBy/createTime

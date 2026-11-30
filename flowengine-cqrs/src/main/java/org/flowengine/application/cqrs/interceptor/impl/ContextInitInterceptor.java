@@ -19,8 +19,6 @@ import java.util.UUID;
  *   <li>sourceIp/userAgent 从 HTTP 请求获取</li>
  * </ul>
  *
- * @author 陈伟华
- * @since 2026-07-25
  */
 @Slf4j
 public class ContextInitInterceptor implements CqrsInterceptor {

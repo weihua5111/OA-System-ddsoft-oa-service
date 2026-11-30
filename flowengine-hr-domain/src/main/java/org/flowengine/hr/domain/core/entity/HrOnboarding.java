@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 
 /**
  * 入职单（表 hr_onboarding，V20261117_01）。
- * 20261117-chenweihua：checklist/attachments 是 JSON 整块 text 列，实体用 String 整块读写。
+ * checklist/attachments 是 JSON 整块 text 列，实体用 String 整块读写。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；
@@ -89,7 +89,7 @@ public class HrOnboarding implements Serializable {
     private String attachments;
 
     /** 单据状态（契约 status 字段映射此列）：draft / pending / approved / rejected / cancelled / effected */
-    // 20261117-chenweihua B4-T4：@JsonProperty("status") 对齐 core.ts HrDocBase.status 契约键（approvalStatus→status 出参别名）。
+    // B4-T4：@JsonProperty("status") 对齐 core.ts HrDocBase.status 契约键（approvalStatus→status 出参别名）。
     @JsonProperty("status")
     private String approvalStatus;
 

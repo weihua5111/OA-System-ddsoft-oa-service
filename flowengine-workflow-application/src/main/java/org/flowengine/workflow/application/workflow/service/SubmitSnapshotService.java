@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260731: flow submit snapshot collector.
+ * flow submit snapshot collector.
  * Used to audit "why step bar doesn't update".
  */
 @Service

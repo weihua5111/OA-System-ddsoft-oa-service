@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Size;
 /**
  * 菜单类型保存DTO
  *
- * @author ChenWeihua
  */
 public record OaMenuTypeSaveDTO(
         Long typeId,

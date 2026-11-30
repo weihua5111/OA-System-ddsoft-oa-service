@@ -7,8 +7,6 @@ import java.io.Serializable;
 /**
  * 权限保存请求
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class PermissionSaveRequest implements Serializable {

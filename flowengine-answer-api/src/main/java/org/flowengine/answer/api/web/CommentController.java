@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 问答评论接口（Task 10，设计书 §4.3）——问题/回答通用追问。
- * 20261126-chenweihua：Controller 零业务——只接收→转发→组装；白名单/关闭禁评/通知全在应用服务。
+ * Controller 零业务——只接收→转发→组装；白名单/关闭禁评/通知全在应用服务。
  * 接口层只依赖 application 服务（ArchUnit R5），不直连 infrastructure。
  *
  * <p>权限口径（控制器裁决）：评论属交互端点，不挂 @SaCheckPermission（菜单未种子评论权限），

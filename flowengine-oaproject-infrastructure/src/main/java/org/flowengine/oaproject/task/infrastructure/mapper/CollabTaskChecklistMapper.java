@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskChecklistPO
 /**
  * 任务事项 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskChecklistMapper extends BaseMapper<CollabTaskChecklistPO> {

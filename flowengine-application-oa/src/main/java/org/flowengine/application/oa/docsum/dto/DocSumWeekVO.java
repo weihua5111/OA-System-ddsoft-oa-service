@@ -8,7 +8,6 @@ import java.util.Objects;
 /**
  * 周工作纪实VO
  *
- * @author 陈伟华
  */
 public class DocSumWeekVO implements Serializable {
 

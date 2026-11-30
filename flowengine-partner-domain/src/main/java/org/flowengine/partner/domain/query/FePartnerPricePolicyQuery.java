@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 价格政策列表查询条件（契约 03 卷通用资源 pricePolicy / 附录 A.36，company 档）。
- * 20261116-chenweihua：价格政策跨分公司统一，无归属列、不做 scope 收敛（豁免理由见服务注释）。
+ * 价格政策跨分公司统一，无归属列、不做 scope 收敛（豁免理由见服务注释）。
  */
 @Data
 @Accessors(chain = true)

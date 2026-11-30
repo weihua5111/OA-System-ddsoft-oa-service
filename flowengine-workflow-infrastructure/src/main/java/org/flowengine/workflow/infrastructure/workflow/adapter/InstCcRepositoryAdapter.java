@@ -14,12 +14,10 @@ import java.util.stream.Collectors;
 /**
  * 流程实例抄送仓储适配器实现。
  *
- * <p>20261014-A0-2 第 6 批新增：领域模型 {@link InstCc} 与持久化模型
+ * <p> 第 6 批新增：领域模型 {@link InstCc} 与持久化模型
  * {@link InstCCPO} 之间手写逐字段互转，通过 {@link InstCCMapper} 落库。
  * 不使用反射/BeanUtils，不吞异常。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -113,7 +111,7 @@ public class InstCcRepositoryAdapter implements InstCcRepository {
         return instCCMapper.countCcToUserActive(userId);
     }
 
-    // ==================== 20261015-P1-7b：前端任务兼容接口下沉 ====================
+    // ==================== ：前端任务兼容接口下沉 ====================
 
     /**
      * 抄送我的、流程仍在运行中的实例数（含挂起）。

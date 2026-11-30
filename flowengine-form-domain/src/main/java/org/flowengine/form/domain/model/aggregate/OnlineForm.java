@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 在线表单聚合根
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = false)

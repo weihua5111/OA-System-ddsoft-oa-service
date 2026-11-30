@@ -3,10 +3,9 @@ package org.flowengine.form.api.formdata.dto;
 import lombok.Data;
 
 /**
- * 20260723-表单数据保存请求 DTO
+ * DTO
  *
  * 前端暂存/提交时用
- * @author 陈伟华
  */
 @Data
 public class SaveFormDataRequest {
@@ -24,7 +23,7 @@ public class SaveFormDataRequest {
     private String taskId;
 
     /**
-     * 20260724-新增：当前步骤定义 ID（BPMN userTask key，如 Activity_1ml6pmh）
+     * 当前步骤定义 ID（BPMN userTask key，如 Activity_1ml6pmh）
      *
      * 用途：与 shareStepId 配合，判定本步骤是"独立保存"还是"共享到源步骤"。
      * 推荐从 profile.formConfig.formList[0].currentStepId 取（即 stepSettings.formList[0]）。
@@ -32,7 +31,7 @@ public class SaveFormDataRequest {
     private String currentStepId;
 
     /**
-     * 20260724-新增：共享步骤 ID（可选）
+     * 共享步骤 ID（可选）
      *
      * 取值来自：profile.formConfig.formList[0].shareStepId（即 step_settings.formConfig.formList[0].shareStepId）。
      *   - 空/null：当前步骤是独立步骤 → 数据写入 (inst_id, currentStepId) 行

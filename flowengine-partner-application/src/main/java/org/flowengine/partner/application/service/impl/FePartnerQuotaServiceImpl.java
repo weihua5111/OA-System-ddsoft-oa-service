@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
 
 /**
  * 提货配额 X2 应用服务实现（契约 04 卷 §4.6，逐行复刻 demo quota.ts，company 档）。
- * 20261116-chenweihua：只注入 Repository 端口；配额跨分公司统一治理，无归属列、不做 scope 收敛。
+ * 只注入 Repository 端口；配额跨分公司统一治理，无归属列、不做 scope 收敛。
  *
  * <ul>
  *   <li>占用双闸：闸一本条配额上限；闸二伙伴授信联动（所有生效配额占用合计 + 本次 ≤ 所有生效授权

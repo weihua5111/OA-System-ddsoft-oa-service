@@ -25,8 +25,6 @@ import java.util.List;
  *   <li>{@code limit} 大于 0 时按 offset/limit 分页，否则不分页（selectList 语义）。</li>
  * </ul>
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 public class InstInfoQueryCriteria {
@@ -58,7 +56,7 @@ public class InstInfoQueryCriteria {
     /**
      * 实例状态列表（IN）。
      * <p>
-     * 20261014-A0-2 第 6 批新增：ProcessMonitorDataService.getInstListCounts 的「待处理数量」
+     * 2 第 6 批新增：ProcessMonitorDataService.getInstListCounts 的「待处理数量」
      * 原为 {@code wrapper.in(status, 1, 2)}，与 {@link #status}（等值）无法用同一个字段表达，
      * 故新增本字段。语义约定：非空时按 {@code status IN (...)} 下发，
      * 与 {@link #status} 同时存在时以本字段为准（迁移前不存在二者并存的历史调用点）。

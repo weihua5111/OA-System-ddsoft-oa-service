@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 
 /**
  * CRM 工单仓储实现。
- * 20261026-chenweihua：显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
+ * 显式 del_flag 条件与显式逻辑删除 —— 不加 @TableLogic，
  * 因为 @TableLogic 会让「查已删除数据」这类运维查询无处安放，而删工单后确实需要查。
  */
 @RequiredArgsConstructor
@@ -144,7 +144,7 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
 
     /**
      * 组装查询条件。
-     * 20261026-chenweihua：所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
+     * 所有过滤条件都走 LambdaQueryWrapper，不拼裸 SQL；
      * 数据范围用 visibleToId（我发起的 或 我处理的），显式页签用 creatorId / handlerId 各命中一列。
      */
     private LambdaQueryWrapper<FeCrmWorkOrderPO> buildWrapper(WorkOrderQuery query) {
@@ -159,7 +159,7 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
                 .eq(query.getCustomerId() != null, FeCrmWorkOrderPO::getCustomerId, query.getCustomerId())
                 .eq(query.getCreatorId() != null, FeCrmWorkOrderPO::getCreatorId, query.getCreatorId())
                 .eq(query.getDeptId() != null, FeCrmWorkOrderPO::getDeptId, query.getDeptId());
-        // 20261106-chenweihua：口径与显式筛选拆开。visibleToId 是数据范围写进来的「我发起的 或 我处理的」，
+        // 口径与显式筛选拆开。visibleToId 是数据范围写进来的「我发起的 或 我处理的」，
         // 用 OR 包住两个列，避免未分配处理人（handler_id 为空）的工单在收敛后直接消失；
         // handlerId 是前端「我处理的」页签的显式筛选，精确命中一列，不再和口径抢同一个字段。
         if (query.getVisibleToId() != null) {

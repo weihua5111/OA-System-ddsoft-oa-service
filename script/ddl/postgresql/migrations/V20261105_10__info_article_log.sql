@@ -1,5 +1,5 @@
 -- =============================================================================
--- 信息平台 · 迁移：文章操作日志表 info_article_log（20261105-chenweihua）
+-- 信息平台 · 迁移：文章操作日志表 info_article_log（
 -- 目标库：PostgreSQL 18.6 @ localhost:5432 / db=postgres
 --
 -- info_article_log 口径

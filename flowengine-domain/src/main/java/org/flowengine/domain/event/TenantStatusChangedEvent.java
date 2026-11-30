@@ -6,8 +6,6 @@ import lombok.Getter;
 /**
  * Tenant status changed domain event.
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Getter
 public class TenantStatusChangedEvent extends DomainEvent {

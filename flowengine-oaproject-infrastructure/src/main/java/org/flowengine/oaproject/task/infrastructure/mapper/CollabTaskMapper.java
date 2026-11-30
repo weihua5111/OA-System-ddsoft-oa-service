@@ -17,8 +17,6 @@ import java.util.List;
  * 普通查询自动追加 del_flag=0，若要读回已软删数据需用原生 SQL 显式 del_flag=1。
  * 全部使用 #{} 占位符，防 SQL 注入，兼容 PostgreSQL。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CollabTaskMapper extends BaseMapper<CollabTaskPO> {
@@ -76,7 +74,7 @@ public interface CollabTaskMapper extends BaseMapper<CollabTaskPO> {
     int restoreById(@Param("id") Long id);
 
     /**
-     * 20261115-chenweihua 递归收集某任务的全部后代 ID（不含自身，含已软删行——
+     * 递归收集某任务的全部后代 ID（不含自身，含已软删行——
      * 子树结构以 parent_id 为准，与 del_flag 无关）。原只查一层的做法在 5 层嵌套下
      * 会留下孤儿孙任务，统一改走递归 CTE。
      */

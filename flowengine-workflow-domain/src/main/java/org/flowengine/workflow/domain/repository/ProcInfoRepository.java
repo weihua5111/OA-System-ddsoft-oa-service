@@ -10,9 +10,7 @@ import java.util.List;
  * 封装 fe_wf_proc_info 表的持久化操作，
  * 应用层通过此接口完成部署、级联删除和恢复，不直接依赖 Mapper/PO。
  *
- * @author 陈伟华
- * @date 2026-09-04
- * @update 20261013-A0-2 新增 searchByKeyword：把原 GlobalSearchApplicationService 里的
+ * @update  新增 searchByKeyword：把原 GlobalSearchApplicationService 里的
  *         LambdaQueryWrapper 条件收进 infrastructure，application 层不再出现 MP 的 Wrapper 类型
  */
 public interface ProcInfoRepository {
@@ -60,7 +58,7 @@ public interface ProcInfoRepository {
     /**
      * 按关键词模糊搜索流程定义（全局搜索用）
      * <p>
-     * 20261013-A0-2：等价替换原 application 层的 Wrapper 条件——
+     * 2：等价替换原 application 层的 Wrapper 条件——
      * {@code del_flag = 0 AND (name LIKE ? OR proc_key LIKE ?)}，按 {@code id DESC} 排序，取前 limit 条。
      * 具体 SQL 口径由 infrastructure 侧实现，端口只描述"要什么"。
      *
@@ -73,7 +71,7 @@ public interface ProcInfoRepository {
     /**
      * 查询所有未删除的流程定义（按 id 倒序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessCategoryTreeService 里的
+     * 2 第 6 批：等价替换原 ProcessCategoryTreeService 里的
      * {@code procInfoMapper.selectAllActive()} 直连——自定义 SQL 原样转发
      * （{@code WHERE del_flag = 0 ORDER BY id DESC}），端口不追加任何额外过滤。
      *

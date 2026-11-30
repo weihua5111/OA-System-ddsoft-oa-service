@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 外部集成应用服务契约口径测试（契约 05 卷 §5.9 专项族 integration / 附录 A.100.19，真源 demo/integration.ts）。
- * 20261116-chenweihua：钉住列表 status 派生（connected/degraded/disconnected/paused）、分页归一、
+ * 钉住列表 status 派生（connected/degraded/disconnected/paused）、分页归一、
  * sync 不存在/已暂停守卫、成功累加 SYNC_BATCH(32) + lastSyncAt + 文案、乐观锁冲突文案（update==0 防并发删除）。
  */
 @ExtendWith(MockitoExtension.class)

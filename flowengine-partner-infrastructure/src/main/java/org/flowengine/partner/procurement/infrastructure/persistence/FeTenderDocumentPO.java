@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 /**
  * 制度文件持久化对象（06 卷 §6.8.1；表 fe_tender_document）。对外形状无 id。effective 为 date。
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

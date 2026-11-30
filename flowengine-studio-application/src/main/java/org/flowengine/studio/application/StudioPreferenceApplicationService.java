@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  * 读走缓存、miss 回填，写成功后（事务提交后）失效缓存，保证下次读取拿最新数据。
  * Redis 任何异常均静默降级直查库，缓存故障不影响主功能。
  * <p>
- * 缓存一致性说明（20261001-chenweihua）：当前采用 cache-aside（读回填 + 写失效），
+ * 缓存一致性说明（：当前采用 cache-aside（读回填 + 写失效），
  * 单一实例下写后失效即可保证最终一致。多实例部署时，「写实例 A → 失效 A 节点缓存」只清本节点，
  * 其他实例的旧缓存依赖 TTL（1 小时）自然过期，期间可能读到旧值 —— 属已知取舍，
  * 方案文档 35 明确暂不引入 Redis Pub/Sub 清理 / 双删等机制；如未来多实例上线，
@@ -157,7 +157,7 @@ public class StudioPreferenceApplicationService {
 
     /**
      * 增量批量写公共循环：键校验、null 删除、超长拒绝，动作由调用方注入。
-     * 20260930-chenweihua：用户/项目两套批量写共用本方法，消除重复的校验与分支。
+     * 用户/项目两套批量写共用本方法，消除重复的校验与分支。
      */
     private void batchSaveCore(Map<String, String> prefs,
                                Consumer<String> deleteAction,
@@ -249,7 +249,7 @@ public class StudioPreferenceApplicationService {
     }
 
     /**
-     * 20261001-chenweihua：延后到事务提交后失效缓存。
+     * 延后到事务提交后失效缓存。
      * <p>
      * 若在事务方法体内同步失效，存在竞态窗口：T1 删缓存（未提交）→ T2 miss 直查库读到旧值并回填 → T1 提交后
      * 缓存长期残留旧值（TTL 内不再刷新）。注册 afterCommit 回调可保证「库已提交新值 → 再删缓存」；

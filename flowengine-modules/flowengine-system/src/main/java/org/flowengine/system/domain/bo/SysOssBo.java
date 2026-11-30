@@ -9,7 +9,6 @@ import lombok.EqualsAndHashCode;
 /**
  * OSS对象存储分页查询对象 sys_oss
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

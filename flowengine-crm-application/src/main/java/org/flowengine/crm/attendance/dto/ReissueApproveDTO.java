@@ -7,8 +7,6 @@ import lombok.Data;
 /**
  * 补签审批请求 DTO
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "补签审批请求")

@@ -10,8 +10,6 @@ import java.io.Serializable;
 /**
  * 字典项DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

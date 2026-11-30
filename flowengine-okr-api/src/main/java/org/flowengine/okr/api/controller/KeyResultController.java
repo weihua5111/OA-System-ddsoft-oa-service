@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 关键结果接口（方案 §4 M3）。
- * 20261010-chenweihua：入参 KeyResultCmd 刻意不含 currentValue/progress，
+ * 入参 KeyResultCmd 刻意不含 currentValue/progress，
  * 让「进度只能由打卡写入」这条红线在契约层面就成立。
  */
 @Slf4j
@@ -55,7 +55,7 @@ public class KeyResultController {
 
     /**
      * 某目标下全部 KR（路径参数版本，对齐前端 by-objective 调用）。
-     * 20261104-chenweihua：与 {@link #list(Long)} 同口径，仅路径形状不同，
+     * 与 {@link #list(Long)} 同口径，仅路径形状不同，
      * 供前端 /okr/key-result/by-objective/{objectiveId} 直接对接。
      */
     @SaCheckPermission("okr:keyResult:list")
@@ -81,7 +81,7 @@ public class KeyResultController {
     /**
      * KR 带计划原子创建（五级结构「周期 → 目标 → KR → 计划 → 任务」的整树写入入口）。
      *
-     * <p>20261110-chenweihua：body 就是普通 KeyResultCmd，额外带 plans[]，
+     * <p>：body 就是普通 KeyResultCmd，额外带 plans[]，
      * 每条计划再自带 tasks[]（至少一条）。计划里的 krId 不用传——由刚落库的这条 KR 决定，
      * 传了也被忽略，免得前端拼出一条和 KR 不同周期/不同目标的计划，
      * 那种数据在树上按 kr_id 聚合时会显示成另一条 KR 的分支。

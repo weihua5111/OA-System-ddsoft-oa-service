@@ -21,7 +21,6 @@ import java.time.LocalDateTime;
  * 2. 绑定到画布坐标（posX / posY）—— 空白处留言
  * 通过 parentId 自关联实现回复，一条顶层评论 + 若干回复构成一个会话。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

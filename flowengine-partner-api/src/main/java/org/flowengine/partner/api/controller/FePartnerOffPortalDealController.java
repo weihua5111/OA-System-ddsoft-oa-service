@@ -26,11 +26,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 门户外报备接口（契约 04 卷 §4.5 / 附录 A.56：/partner/offPortalDeal）。
  *
- * <p>20261116-chenweihua：owner 档。受理守卫机会归因合计 ≤100%（排除自身、排除已驳回）
+ * <p>：owner 档。受理守卫机会归因合计 ≤100%（排除自身、排除已驳回）
  * 与同客户保护期唯一性；归因调整同守卫（文案无「不能受理」后缀）。
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerOffPortalDealController")

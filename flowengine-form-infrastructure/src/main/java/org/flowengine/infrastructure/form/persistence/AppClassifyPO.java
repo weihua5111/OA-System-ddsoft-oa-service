@@ -7,11 +7,9 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260402-应用分类持久化对象
  * 对应表: fe_app_classify
  * 迁移自 jeespring-formdesign/FormApplicationGroup.java
  *
- * @author 陈伟华
  */
 @Data
 @TableName("fe_app_classify")

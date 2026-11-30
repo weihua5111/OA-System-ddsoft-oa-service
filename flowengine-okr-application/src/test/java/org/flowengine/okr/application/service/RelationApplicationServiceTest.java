@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * OKR 通用关联应用服务测试。
  *
- * <p>20261110-chenweihua：关联本身没有业务字段，值得测的全在「拦什么」上：
+ * <p>：关联本身没有业务字段，值得测的全在「拦什么」上：
  * 重复、自关联、类型越界、成环，以及软删后列表口径。
  * 数据权限用 {@link Scopes#permissive()}（ALL 档位）放行，只有一条用例专门验证收窄档位被拒。
  */

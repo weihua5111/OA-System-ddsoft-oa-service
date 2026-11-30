@@ -31,7 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261114-chenweihua：Avue 配置保存链路的服务层契约测试。
+ * Avue 配置保存链路的服务层契约测试。
  * <p>
  * 意图：配置器是"整份覆盖式"保存，后端一旦放行脏数据或丢掉并发校验，坏的是库里已经生效的
  * 真实配置（加载即整页解析失败，且没有 UI 可以自救）。因此钉死四条边界：

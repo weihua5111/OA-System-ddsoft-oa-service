@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 资产回收项仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：读面补充按 exitId/partnerId/status/type/keyword 过滤（exit 无 owner 列，不做三档收敛）。
+ * 读面补充按 exitId/partnerId/status/type/keyword 过滤（exit 无 owner 列，不做三档收敛）。
  */
 @RequiredArgsConstructor
 @Repository

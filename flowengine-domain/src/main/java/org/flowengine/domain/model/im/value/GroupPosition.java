@@ -11,8 +11,6 @@ import java.util.Objects;
  * - 静态工厂方法提供集中构造入口
  * - 自定义 equals/hashCode 基于 code 字段比较
  *
- * @author ChenWeihua
- * @date 2026-04-05
  */
 public record GroupPosition(
     String code,

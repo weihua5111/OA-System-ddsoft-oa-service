@@ -7,7 +7,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20261003-chenweihua：Avue 列候选字段
+ * Avue 列候选字段
  * <p>
  * 由表单（或流程步骤表单）的字段元数据转换而来，前端拿到后即可生成 avue column。
  * physicalColumn 是物理表真实列名，prop 是 avue 侧使用的标识——两者分离，

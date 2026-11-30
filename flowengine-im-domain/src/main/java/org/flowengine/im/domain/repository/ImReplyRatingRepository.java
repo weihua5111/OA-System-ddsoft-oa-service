@@ -7,8 +7,6 @@ import java.util.Optional;
 /**
  * ImReplyRating Repository
  *
- * @author ChenWeihua
- * @date 2026-05-10
  */
 public interface ImReplyRatingRepository {
 

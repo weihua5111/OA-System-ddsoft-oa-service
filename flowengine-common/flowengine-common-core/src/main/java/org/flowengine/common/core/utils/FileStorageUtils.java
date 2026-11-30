@@ -61,9 +61,9 @@ public class FileStorageUtils {
     public static final String MODULE_ATTENDANCE = "attendance";    // 考勤
     public static final String MODULE_CMS = "cms";                  // CMS内容管理
     public static final String MODULE_NOTE = "note";                // 笔记
-    // 20261104-chenweihua 合同附件目录，前端上传时固定传 direName=contract
+    // 合同附件目录，前端上传时固定传 direName=contract
     public static final String MODULE_CONTRACT = "contract";         // 合同附件
-    // 20261123-chenweihua CRM 附件目录（任务详情相关附件等），前端上传时固定传 direName=crm
+    // CRM 附件目录（任务详情相关附件等），前端上传时固定传 direName=crm
     public static final String MODULE_CRM = "crm";                   // CRM附件
 
     // ==================== 通用模块 ====================
@@ -72,7 +72,7 @@ public class FileStorageUtils {
     /**
      * 模块白名单：上传时 {@code module}/{@code type}/{@code direName} 只允许落在这些目录下。
      *
-     * <p>20261123-chenweihua：此前 {@code FlowEngineFileUploadUtils} 与
+     * <p>：此前 {@code FlowEngineFileUploadUtils} 与
      * {@code AdminFileUploadController} 各维护一份白名单，前者缺 contract/crm、把新闻采集写成
      * news，后者缺 contract/crm/newscollect —— 同一个 {@code type} 参数在不同上传入口
      * 结果不同。这里收敛成唯一一份，任何上传入口都从这里取。</p>
@@ -254,7 +254,7 @@ public class FileStorageUtils {
         return getRelativePath(module) + fileName;
     }
 
-    // ==================== 统一上传规则（20261123-chenweihua） ====================
+    // ==================== 统一上传规则（ ====================
 
     /**
      * 判断模块标识是否在白名单内。
@@ -298,10 +298,10 @@ public class FileStorageUtils {
     /**
      * 统一落盘：模块校验 + 目录创建 + 物理名生成 + 写盘，一次调用完成。
      *
-     * <p>20261123-chenweihua：抽这个方法的目的是收敛「各模块各写一遍」的落盘代码。
+     * <p>：抽这个方法的目的是收敛「各模块各写一遍」的落盘代码。
      * 此前轮播图、图标、合同、IM 语音/视频/文件六个入口各自 {@code UUID + transferTo}，
      * 命名规则、目录校验、异常类型全不一致，新增上传点时又要重抄一遍。
-     * 统一规则见《docs/20260812-统一附件上传使用指南.md》：</p>
+     * 统一规则见《docs/：</p>
      * <ul>
      *   <li>目录：{@code {basePath}/{module}/{yyyy-MM}/}，module 必须在白名单内；</li>
      *   <li>物理名：{@code UUID(去横杠)_纳秒时间戳.后缀}，与用户原始文件名解耦，
@@ -371,7 +371,7 @@ public class FileStorageUtils {
     /**
      * 校验并归一业务登记接口收到的 {@code fileHref}。
      *
-     * <p>20261123-chenweihua：文件字节只从统一入口进之后，"附件登记"类接口改收 fileHref。
+     * <p>：文件字节只从统一入口进之后，"附件登记"类接口改收 fileHref。
      * 这时 fileHref 变成外部入参，必须挡住两类越权：</p>
      * <ol>
      *   <li>路径穿越（{@code ../}、反斜杠、绝对路径）；</li>

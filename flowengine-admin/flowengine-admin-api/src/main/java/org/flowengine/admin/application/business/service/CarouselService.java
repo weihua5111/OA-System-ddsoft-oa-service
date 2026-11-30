@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 轮播图服务接口
  *
- * @author 陈伟华
  */
 public interface CarouselService {
 

@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * Message Send DTO
  *
- * @author 陈伟华
  */
 @Data
 @AllArgsConstructor

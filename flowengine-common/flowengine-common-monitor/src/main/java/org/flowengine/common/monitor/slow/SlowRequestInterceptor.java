@@ -12,7 +12,7 @@ import org.springframework.web.servlet.AsyncHandlerInterceptor;
 /**
  * 慢接口采集拦截器（MVC 层）。
  *
- * <p>20261117-chenweihua：放在 MVC 拦截器而非 Servlet Filter，是为了两件事：
+ * <p>：放在 MVC 拦截器而非 Servlet Filter，是为了两件事：
  * <ol>
  *   <li>此时鉴权链已跑完，<b>能拿到登录人</b>（filter 外层拿不到，satoken 此时可能还没解析 token）；</li>
  *   <li>afterCompletion 早于 satoken 清理上下文，<b>归属人不会丢</b>。</li>

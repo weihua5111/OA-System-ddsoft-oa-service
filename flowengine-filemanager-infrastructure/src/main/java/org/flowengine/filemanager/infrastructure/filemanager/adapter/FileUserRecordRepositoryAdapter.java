@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /**
  * 用户文件记录仓储适配器实现
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
@@ -111,7 +111,7 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
 
     @Override
     public int countRecentWithMinAccess(String userId, int minAccessCount) {
-        // 20261026-chenweihua：COUNT 理论上不会返回 null，但 XML 用 LEFT JOIN，
+        // COUNT 理论上不会返回 null，但 XML 用 LEFT JOIN，
         // 保险起见对 null 兜 0，避免侧栏出现 null 计数
         Integer count = userRecordMapper.countRecentByMinAccess(userId, minAccessCount);
         return count == null ? 0 : count;
@@ -119,7 +119,7 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
 
     /**
      * PO 转 领域模型
-     * 
+     *
      * 开发时间：2026-09-07
      * 作者：chenweihua
      */
@@ -142,7 +142,7 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
 
     /**
      * 领域模型 转 PO
-     * 
+     *
      * 开发时间：2026-09-07
      * 作者：chenweihua
      */
@@ -157,7 +157,7 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
         po.setFileName(record.getFileName());
         po.setFileType(record.getFileType());
         po.setType(record.getType());
-        // 20261026-chenweihua：计数必须随模型一起落库，否则 update 会把已有计数写丢
+        // 计数必须随模型一起落库，否则 update 会把已有计数写丢
         po.setAccessCount(record.getAccessCount());
         po.setCreateTime(record.getCreateTime());
         po.setUpdateTime(record.getUpdateTime());

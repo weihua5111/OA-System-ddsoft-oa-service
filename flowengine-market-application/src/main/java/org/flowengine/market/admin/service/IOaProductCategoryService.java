@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 产品分类 Service接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface IOaProductCategoryService {
 

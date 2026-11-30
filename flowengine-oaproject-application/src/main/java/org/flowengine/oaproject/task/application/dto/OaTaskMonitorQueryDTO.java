@@ -10,8 +10,6 @@ package org.flowengine.oaproject.task.application.dto;
  * @param riskOnly 仅看存在风险的任务 1是/0否
  * @param pageNo   页码
  * @param pageSize 页大小
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskMonitorQueryDTO(
         String keyword,

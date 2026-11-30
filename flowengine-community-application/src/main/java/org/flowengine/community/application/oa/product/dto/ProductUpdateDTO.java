@@ -10,8 +10,6 @@ import java.io.Serializable;
 /**
  * 更新产品命令
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "更新产品命令")

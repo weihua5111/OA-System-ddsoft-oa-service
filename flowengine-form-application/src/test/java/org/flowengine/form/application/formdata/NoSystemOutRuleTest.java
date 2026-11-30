@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 20261013-chenweihua：F6.3 门禁 —— 生产代码禁用 {@code System.out}（规范 §2.1）。
+ * F6.3 门禁 —— 生产代码禁用 {@code System.out}（规范 §2.1）。
  *
  * <p>为什么用静态扫描而不是行为断言：把 {@code System.out.println} 换成
  * {@code log.debug} 是纯输出通道变更，行为不变，测行为断言测不到它。
@@ -43,7 +43,7 @@ class NoSystemOutRuleTest {
     @Test
     @DisplayName("FormDataSaveService 必须持有真实 logger（@Slf4j 或 LoggerFactory 二者之一）")
     void formDataSaveService_declaresLogger() throws IOException {
-        // 20261013-chenweihua: 本类用的是显式 LoggerFactory 字段而非 @Slf4j，
+        // 本类用的是显式 LoggerFactory 字段而非 @Slf4j，
         // 两者等价。断言「有没有 logger」而不是「有没有某个注解」——
         // 后者会把一种合规写法判成违规，逼出无意义的改写。
         String src = read(FORM_DATA_SAVE_SERVICE);

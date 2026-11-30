@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * 编制调整流水应用服务实现（只增不改不删）。
- * 20261117-chenweihua：operator 服务端取登录人展示名（防伪造）；调整时间映射 create_time 列；
+ * operator 服务端取登录人展示名（防伪造）；调整时间映射 create_time 列；
  * 仓储端口无 update/delete，本服务只建 create+page。
  */
 @Service("hrHeadcountLogApplicationService")

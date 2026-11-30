@@ -18,8 +18,6 @@ import java.util.Set;
  * <p>
  * DDD边界警告：树形结构（children）应使用ID引用，避免边界过大
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Getter
 public class Menu extends AggregateRoot<Menu> {

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261003-chenweihua：G1 迁移执行记录仓储实现
+ * G1 迁移执行记录仓储实现
  * <p>
  * 口径对齐同模块仓储：LambdaWrapper 全参数化 + 显式逻辑删除条件。
  * 历史列表不返回 forward_sql/rollback_sql 之外的大字段——这里两者都是审计本体，

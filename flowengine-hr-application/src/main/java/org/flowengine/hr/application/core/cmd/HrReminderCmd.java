@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 提醒新增/修改入参（前端 HrReminder，core.ts）。
- * 20261117-chenweihua：text 映射实体 content 列（避开 SQL 保留字）；
+ * text 映射实体 content 列（避开 SQL 保留字）；
  * kind/userId 创建后不可迁移；修改主要是 handled 标记与内容订正；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */
 @Data

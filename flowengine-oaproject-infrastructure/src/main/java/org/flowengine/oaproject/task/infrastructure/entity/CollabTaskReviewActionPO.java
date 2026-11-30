@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  *
  * <p>上级批阅提出的整改要求一键转为检查项或子任务，并记录映射关系闭环留痕。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_review_action")

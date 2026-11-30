@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 绩效任务接口（B3 招聘绩效培训域资源 perfTask）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:perf:* 3 码，T1 登记 menu_id 12443-12445）：
+ * 映射依据——码值真源前端 perms.ts（hr:perf:* 3 码，T1 登记 menu_id 12443-12445）：
  * 读 hr:perf:view / 评分写 hr:perf:edit（task.vue 页面级 PERF_VIEW 守卫；自评/上级评/校准登记经通用 PUT
  * 按服务层状态门分支：pending→selfDone→managerDone→calibrated）。
  * confirm 结果确认（calibrated→confirmed 联动：系数/调薪建议/档案时间线/处分提示）归 T5

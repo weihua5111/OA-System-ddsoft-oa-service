@@ -20,10 +20,8 @@ import java.util.List;
 
 /**
  * 我的应用Service实现
- * 20260515-陈伟华-我的应用业务逻辑实现
+ * 我的应用业务逻辑实现
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Service
@@ -35,10 +33,8 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
 
     @Override
     public List<NewtabMyAppVo> listMyApps() {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
 
-        // 20260515-陈伟华-查询我的应用列表，置顶的在前，然后按排序号升序
         LambdaQueryWrapper<NewtabMyApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabMyApp::getUserId, userId)
                 .orderByDesc(NewtabMyApp::getIsTop)
@@ -49,7 +45,6 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
             return new ArrayList<>();
         }
 
-        // 20260515-陈伟华-关联应用详细信息
         List<NewtabMyAppVo> result = new ArrayList<>();
         for (NewtabMyApp myApp : myApps) {
             NewtabApp app = appMapper.selectById(myApp.getAppId());
@@ -61,7 +56,7 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
                 vo.setAppUrl(app.getUrl());
                 vo.setAppIcon(app.getIcon());
                 vo.setSortNo(myApp.getSortNo());
-                // 20261020-chenweihua-带上 isTop：排序用的是 is_top DESC，
+                // isTop：排序用的是 is_top DESC，
                 // 但 VO 里没有这个字段，客户端只能靠数组顺序反推置顶状态，
                 // 中间插一条就全乱。表里本来就有这一列，只是转换时漏了。
                 vo.setIsTop(myApp.getIsTop());
@@ -75,10 +70,8 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean collect(Long appId) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
 
-        // 20260515-陈伟华-检查是否已收藏
         LambdaQueryWrapper<NewtabMyApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabMyApp::getUserId, userId)
                 .eq(NewtabMyApp::getAppId, appId);
@@ -89,7 +82,6 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
             return false;
         }
 
-        // 20260515-陈伟华-获取当前最大排序号
         LambdaQueryWrapper<NewtabMyApp> maxSortWrapper = new LambdaQueryWrapper<>();
         maxSortWrapper.eq(NewtabMyApp::getUserId, userId)
                 .orderByDesc(NewtabMyApp::getSortNo)
@@ -98,7 +90,6 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
         NewtabMyApp maxSortApp = baseMapper.selectOne(maxSortWrapper);
         int nextSortNo = maxSortApp != null ? maxSortApp.getSortNo() + 1 : 0;
 
-        // 20260515-陈伟华-插入收藏记录
         NewtabMyApp entity = new NewtabMyApp();
         entity.setAppId(appId);
         entity.setUserId(userId);
@@ -111,10 +102,8 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean uncollect(Long appId) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
 
-        // 20260515-陈伟华-删除收藏记录
         LambdaQueryWrapper<NewtabMyApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabMyApp::getUserId, userId)
                 .eq(NewtabMyApp::getAppId, appId);
@@ -124,10 +113,8 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
 
     @Override
     public boolean isCollected(Long appId) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
 
-        // 20260515-陈伟华-检查是否已收藏
         LambdaQueryWrapper<NewtabMyApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabMyApp::getUserId, userId)
                 .eq(NewtabMyApp::getAppId, appId);
@@ -138,10 +125,8 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean setTop(Long appId) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
 
-        // 20260515-陈伟华-查询收藏记录
         LambdaQueryWrapper<NewtabMyApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabMyApp::getUserId, userId)
                 .eq(NewtabMyApp::getAppId, appId);
@@ -152,7 +137,6 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
             return false;
         }
 
-        // 20260515-陈伟华-设置置顶
         myApp.setIsTop(1);
         return baseMapper.updateById(myApp) > 0;
     }
@@ -160,10 +144,8 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean cancelTop(Long appId) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
 
-        // 20260515-陈伟华-查询收藏记录
         LambdaQueryWrapper<NewtabMyApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabMyApp::getUserId, userId)
                 .eq(NewtabMyApp::getAppId, appId);
@@ -174,7 +156,6 @@ public class NewtabMyAppServiceImpl extends ServiceImpl<NewtabMyAppMapper, Newta
             return false;
         }
 
-        // 20260515-陈伟华-取消置顶
         myApp.setIsTop(0);
         return baseMapper.updateById(myApp) > 0;
     }

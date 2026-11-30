@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * <p>风险类型 risk_type：overdue逾期 / lagging滞后 / stale久未更新 / blocking阻塞；
  * 状态 status：0待处理 / 1已督办 / 2已解决。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_risk")

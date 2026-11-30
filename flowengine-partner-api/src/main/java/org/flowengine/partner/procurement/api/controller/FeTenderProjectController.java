@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 招标项目接口（契约 06 卷 §6.5.1 读/详情聚合 + §6.5.3 主档 CRUD）。
  *
- * <p>20261117-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）；
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）；
  * 详情 GET /{id} 一次拉全项目 + 标段 + 公告 + 里程碑。权限段 partner:procurement:project:list/edit
  * （菜单迁移 60 补）。create 回新 id（R.ok("操作成功", id)）；id 路径按 String 接收经 PartnerIds 转 Long。</p>
  */

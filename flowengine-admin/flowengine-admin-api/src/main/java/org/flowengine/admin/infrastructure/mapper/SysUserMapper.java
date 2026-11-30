@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 系统用户Mapper接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface SysUserMapper extends BaseMapper<SysUserEntity> {

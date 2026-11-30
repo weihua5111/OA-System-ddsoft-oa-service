@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
- * 20261009-chenweihua
  * FeRsvSlotRule 持久化对象（fe_rsv_slot_rule）。
  * 规范 §5.3：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持零 MyBatis 依赖的纯 POJO。
  *

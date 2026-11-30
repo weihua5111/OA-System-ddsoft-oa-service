@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 伙伴 360 分析视图（契约 05 卷 §5.10 GET /partner/analytics/list，附录 A.100.24 PartnerAnalytics 逐字 17 字段）。
- * 20261116-chenweihua：派生投影（非持久化资源），由 fe_partner_contribution 原始贡献跨域合成
+ * 派生投影（非持久化资源），由 fe_partner_contribution 原始贡献跨域合成
  * （主档/记分卡/参与度/财务/复审），demo analytics.ts analyticsList 逐字。list 按 contribution 降序。
  *
  * <p>比率 0–1 BigDecimal；strength/risk 0–100 Integer；performanceScore 无记分卡为 null；

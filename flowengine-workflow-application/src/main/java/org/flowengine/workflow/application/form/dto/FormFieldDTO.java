@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * 表单字段 DTO - 用于表单字段信息展示
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Builder

@@ -29,20 +29,20 @@ import java.util.List;
 
 /**
  * 考勤单据应用服务实现。
- * 20261117-chenweihua：create 走 AttendanceRules.requestModelError 模型校验（五类单据，
+ * create 走 AttendanceRules.requestModelError 模型校验（五类单据，
  * attendance-effects.ts L108-128 逐字口径）+ requestHours 计算落 hours（L91-106），状态置 draft；
  * submit/approve/effect 动作 T5 建。通用 update 仅 draft/rejected 可改（前端 request/use-request-drawer.ts
  * L29 editable 同口径——pending/approved/effected/cancelled 冻结防改坏已生效余额联动），
  * 不碰 userId/审批字段/overtimeRate（生效以 dayKind 实时推导，T5）；改时间/类型重校模型并重算 hours。
- * remove 同门仅 draft/rejected 可删（20261117-chenweihua R1，承接 T4 审查疑虑：防删已生效/审批中单据
+ * remove 同门仅 draft/rejected 可删（ R1，承接 T4 审查疑虑：防删已生效/审批中单据
  * 使余额联动流水失去单据锚点）。
  *
  * <p>store 查询的仓储等价（需求说明口径：shiftOfUser/balanceOf/employees 不移植，服务层等价查询）：
  * 员工存在性 → HrEmployeeProjectionRepository.selectEmployeeByUserId（sys_user 真源，不建第二份员工表）；
  * 班次解析 shiftOfUser（attendance-effects.ts L66-72）→ AttendanceShiftResolver 共享组件
- * （20261117-chenweihua T5 抽出，逻辑原样：排班行优先 → 考勤组成员 → 默认首班次，与聚合服务共用防口径漂移）。
+ * （ T5 抽出，逻辑原样：排班行优先 → 考勤组成员 → 默认首班次，与聚合服务共用防口径漂移）。
  * holidays 缺省空数组（演示态无法定节假日日历，effects L12 口径；后台日历接入预留）。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrAttRequestApplicationService")
 @RequiredArgsConstructor
@@ -60,7 +60,7 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "考勤单据不存在或已删除";
     private static final DateTimeFormatter DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    /** 20261117-chenweihua：五类单据白名单（与前端 attendance.ts HrAttRequestKind union 同口径） */
+    /** 五类单据白名单（与前端 attendance.ts HrAttRequestKind union 同口径） */
     private static final List<String> REQUEST_KINDS = List.of("leave", "businessTrip", "outing", "overtime", "punchFix");
     /** 需要班次解析的单据类型（加班按原始时长/补卡恒 0，不消费班次——requestHours 分支口径） */
     private static final List<String> SHIFT_KINDS = List.of("leave", "businessTrip", "outing");
@@ -186,7 +186,7 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());
@@ -201,9 +201,9 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的考勤单据");
         }
-        // 状态门（20261117-chenweihua R1，照 update 既有门承接 T4 审查疑虑）：仅草稿/已驳回可删，
+        // 状态门（ R1，照 update 既有门承接 T4 审查疑虑）：仅草稿/已驳回可删，
         // 审批中/已生效单据拒绝删除，防余额联动流水失去单据锚点；任一越权即整批拒绝（同一事务零写入）。
-        // 20261117-chenweihua B1-T6 Nit-C 备案：先检后删存在「检后他事务把单据推进 pending/approved」
+        // B1-T6 Nit-C 备案：先检后删存在「检后他事务把单据推进 pending/approved」
         // 的并发窗口——与通用 update 门同构接受（仓储 deleteByIds 是通用逻辑删端口不动，不加专用条件删）；
         // 窗口内被推进的单据极小概率被删，演示态量级可接受，根治方向是条件删 WHERE approval_status IN(...)
         // 下推仓储专用端口（留后续任务，与 daily 唯一索引根治不同——删除无唯一性不变量可兜底）。
@@ -227,7 +227,7 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         return exist;
     }
 
-    /** 20261117-chenweihua：照 B0 validateContractStatus 口径，非白名单值拒绝落库 */
+    /** 照 B0 validateContractStatus 口径，非白名单值拒绝落库 */
     private void validateKind(String kind) {
         if (!REQUEST_KINDS.contains(kind)) {
             throw new ServiceException("单据类型非法，应为 leave/businessTrip/outing/overtime/punchFix");

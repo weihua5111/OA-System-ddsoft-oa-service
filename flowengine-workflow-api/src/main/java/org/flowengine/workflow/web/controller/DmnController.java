@@ -34,7 +34,7 @@ public class DmnController {
     @Operation(summary = "部署 DMN 决策表")
     @PostMapping("/deploy")
     public R deploy(@RequestBody DmnDeployDTO dto) {
-        // 20261017-R2B(R2-052)：部署/删除/执行决策表属管理动作，flow:dmn:manage 未注册，内联管理员守卫
+        // 部署/删除/执行决策表属管理动作，flow:dmn:manage 未注册，内联管理员守卫
         assertDmnAdmin();
         try {
             Map<String, Object> result = dmnEngineService.deployDmn(dto.getDmnXml(), dto.getName());
@@ -64,7 +64,7 @@ public class DmnController {
     @Operation(summary = "执行决策（按 key，期望单条规则命中，返回 Map）")
     @PostMapping("/execute")
     public R execute(@RequestBody DmnExecuteDTO dto) {
-        // 20261017-R2B(R2-052)：触发规则计算属管理动作，内联管理员守卫
+        // 触发规则计算属管理动作，内联管理员守卫
         assertDmnAdmin();
         try {
             Map<String, Object> result = dmnEngineService.executeDecisionWithSingleResult(dto.getDecisionKey(), dto.getVariables());
@@ -80,7 +80,7 @@ public class DmnController {
     @Operation(summary = "执行决策（按 key，返回 List，每条规则对应一个 Map）")
     @PostMapping("/execute-list")
     public R executeList(@RequestBody DmnExecuteDTO dto) {
-        // 20261017-R2B(R2-052)：触发规则计算属管理动作，内联管理员守卫
+        // 触发规则计算属管理动作，内联管理员守卫
         assertDmnAdmin();
         try {
             List<Map<String, Object>> result = dmnEngineService.executeDecision(dto.getDecisionKey(), dto.getVariables());
@@ -102,7 +102,7 @@ public class DmnController {
     @Operation(summary = "删除 DMN 部署")
     @DeleteMapping("/deployments/{deploymentId}")
     public R deleteDeployment(@PathVariable String deploymentId) {
-        // 20261017-R2B(R2-052)：删除决策表部署属管理动作，内联管理员守卫
+        // 删除决策表部署属管理动作，内联管理员守卫
         assertDmnAdmin();
         try {
             dmnEngineService.deleteDeployment(deploymentId);

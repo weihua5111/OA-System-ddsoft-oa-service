@@ -7,9 +7,8 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 /**
- * 20260324-陈伟华-新增：角色响应 DTO
+ * 新增：角色响应 DTO
  *
- * @author ChenWeihua
  */
 @Data
 @Builder

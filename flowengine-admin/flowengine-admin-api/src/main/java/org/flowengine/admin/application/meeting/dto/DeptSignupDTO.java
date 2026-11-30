@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 单位报名DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "单位报名DTO")

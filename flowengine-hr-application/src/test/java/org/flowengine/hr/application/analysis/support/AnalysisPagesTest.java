@@ -17,7 +17,7 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B4-T1 R1 修复轮——AnalysisPages 突破页界核心机制钉死：
+ * T1 R1 修复轮——AnalysisPages 突破页界核心机制钉死：
  * 满页+余页双页 fixture（total 闭合即止、页码递增、AGG_PAGE_SIZE=2000 不受列表 500 页界约束）、
  * total 未闭合时空页终止防死循环、空表空态不塌陷、单页恰好满页 total 闭合不多取下一页。
  * pageFn mock 不连真实库（tdd-standard）。

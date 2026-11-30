@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 抄送保存请求DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(name = "CcSaveRequest", description = "抄送保存请求")
 public record CcSaveRequest(

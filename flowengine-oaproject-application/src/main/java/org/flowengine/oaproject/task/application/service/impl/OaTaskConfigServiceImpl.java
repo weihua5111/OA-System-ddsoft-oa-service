@@ -35,8 +35,6 @@ import java.util.stream.Collectors;
 /**
  * 任务配置服务实现（P2-01/02/05/06 / P3-08 / P2-15）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskConfigServiceImpl implements OaTaskConfigService {

@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 回款计划状态。
- * 20261026-chenweihua：状态取值来自契约 §3.7，回款金额累加后由本枚举决定落成 partial 还是 received，
+ * 状态取值来自契约 §3.7，回款金额累加后由本枚举决定落成 partial 还是 received，
  * 判定口径写在枚举上，避免各服务各写一遍比较表达式。
  */
 public enum PaymentPlanStatusEnum {

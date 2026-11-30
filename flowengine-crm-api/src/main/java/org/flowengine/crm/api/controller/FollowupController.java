@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 跟进记录接口（契约 §4.2）。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
  */
 @Slf4j
 @RestController("crmFollowupController")

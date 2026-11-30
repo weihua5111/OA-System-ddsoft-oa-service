@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 报表分类 Mapper 接口
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 @Mapper
 public interface ReportCategoryMapper extends BaseMapper<ReportCategoryPO> {

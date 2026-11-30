@@ -8,7 +8,6 @@ import org.flowengine.admin.domain.model.community.entity.CollectedWorksCollectE
 /**
  * 作品集收藏Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface CollectedWorksCollectMapper extends BaseMapper<CollectedWorksCollectEntity> {

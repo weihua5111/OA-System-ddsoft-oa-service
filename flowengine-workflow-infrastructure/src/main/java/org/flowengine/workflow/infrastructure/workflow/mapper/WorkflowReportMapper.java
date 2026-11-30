@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * 审批业务报表聚合查询 Mapper（只读）。
  *
- * <p>20261117-chenweihua：新增「业务报表」页面的数据来源。与
+ * <p>：新增「业务报表」页面的数据来源。与
  * {@code WorkflowStatisticsController} 的旧统计、{@code flowengine-bi} 的
  * {@code BiWorkflowStatMapper} 完全隔离，不改动它们的任何口径与 SQL。</p>
  *

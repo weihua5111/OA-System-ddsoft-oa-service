@@ -10,7 +10,6 @@ import java.io.Serializable;
  * 考勤提醒配置DTO
  * 对应前端: checkInRemind
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

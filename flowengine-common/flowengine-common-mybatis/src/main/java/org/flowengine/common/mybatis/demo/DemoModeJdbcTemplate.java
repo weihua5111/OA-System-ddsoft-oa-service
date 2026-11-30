@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 带演示模式守卫的 {@link JdbcTemplate}。
  *
- * <p>20261123-chenweihua：为什么要在 JdbcTemplate 这一层再拦一道。
+ * <p>：为什么要在 JdbcTemplate 这一层再拦一道。
  * 全仓有 57 处直连 JDBC 的写操作（表单动态表数据 {@code FormDataRepository}、
  * avue 数据、超级表单、oa-office 表格值、SQL 编辑器…），它们完全绕过 MyBatis 的插件链，
  * 而「填一张表单就写进 {@code fe_frm_*}」正是演示站最核心的场景。

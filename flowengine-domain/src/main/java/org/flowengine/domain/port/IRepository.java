@@ -24,8 +24,6 @@ import java.util.Optional;
  * @param <T> 聚合根类型
  * @param <ID> 唯一标识类型
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 public interface IRepository<T, ID> {
 

@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * IM会话聚合根
  *
- * @author 陈伟华
  */
 public class ImChatSession implements Serializable {
 
@@ -26,7 +25,7 @@ public class ImChatSession implements Serializable {
     private String avatar;
     private Integer unreadCount;
     /**
-     * 20261106-chenweihua：本会话未读@我条数。
+     * 本会话未读@我条数。
      * 与 unreadCount 独立：前者是「有人@我」红点，后者是未读条数，两者的清零时机不同。
      */
     private Integer mentionUnread;
@@ -107,7 +106,7 @@ public class ImChatSession implements Serializable {
     public String getIsTop() { return isTop; }
 
     /**
-     * 20261028-陈伟华-修复置顶不回显：
+     * 修复置顶不回显：
      * im_session 表落库的是字符标志位 is_top / is_muted，而 {@link #isTop()} / {@link #isNotDisturb()}
      * 读的是整型状态位 topStatus / muteStatus，两条轨道此前互不同步——
      * 仓储读库（convertToDomain）只灌字符串，导致状态位恒为 null，列表接口的 top 恒为 false，
@@ -123,7 +122,7 @@ public class ImChatSession implements Serializable {
     public String getIsMuted() { return isMuted; }
 
     /**
-     * 20261028-陈伟华-修复静音不回显：与 {@link #setIsTop(String)} 同理，同步推导 muteStatus。
+     * 修复静音不回显：与 {@link #setIsTop(String)} 同理，同步推导 muteStatus。
      */
     public void setIsMuted(String isMuted) {
         this.isMuted = isMuted;
@@ -184,7 +183,7 @@ public class ImChatSession implements Serializable {
     }
 
     /**
-     * 20261028-陈伟华-修复静音设置不生效：
+     * 修复静音设置不生效：
      * 此前只改状态位 muteStatus，而仓储 convertToPO 落库读的是 isMuted，
      * 结果 setNotDisturb 后 updateById 写回的仍是读库时的旧值，im_session.is_muted 零变化。
      * 现两个字段一并赋值，保证状态位与入库标志位一致。
@@ -195,7 +194,7 @@ public class ImChatSession implements Serializable {
     }
 
     /**
-     * 20261028-陈伟华-置顶/取消置顶：状态位与入库标志位一并赋值（同 {@link #setNotDisturb(boolean)}）。
+     * 置顶/取消置顶：状态位与入库标志位一并赋值（同 {@link #setNotDisturb(boolean)}）。
      * topingTime 仅作内存排序语义保留——im_session 表无 toping_time 列，
      * 列表排序由 ImSessionMapper.xml 的 ORDER BY is_top DESC, last_message_time DESC 保证，故不落库。
      */

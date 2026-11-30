@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 考勤日汇总（表 hr_attendance_daily，V20261117_04）。
- * 20261117-chenweihua：每人每日一条，由打卡+排班+单据重算；契约 date 字段映射 work_date 列（date 为 SQL 类型名）；
+ * 每人每日一条，由打卡+排班+单据重算；契约 date 字段映射 work_date 列（date 为 SQL 类型名）；
  * status 是日状态（非单据审批态，保留原列名）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
@@ -43,7 +43,7 @@ public class HrAttendanceDaily implements Serializable {
     private Long userId;
 
     /** 考勤日期 yyyy-MM-dd（契约 date 字段映射此列，date 为 SQL 类型名） */
-    // 20261117-chenweihua B4-T4：@JsonProperty("date") 对齐 attendance.ts HrAttendanceDaily.date 契约键（保留字改名出参别名）。
+    // B4-T4：@JsonProperty("date") 对齐 attendance.ts HrAttendanceDaily.date 契约键（保留字改名出参别名）。
     @JsonProperty("date")
     private LocalDate workDate;
 

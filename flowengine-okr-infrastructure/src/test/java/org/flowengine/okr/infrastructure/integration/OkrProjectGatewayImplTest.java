@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 /**
  * 项目域网关测试（OKR 对项目<b>只读</b>）。
  *
- * <p>20261128-chenweihua：旧项目表 fe_oa_project 下线后改读 pm_project，本类守三件事：
+ * <p>：旧项目表 fe_oa_project 下线后改读 pm_project，本类守三件事：
  * <ol>
  *   <li>投影字段齐全——项目名缺失会让目标详情页的「关联项目」显示成空白；</li>
  *   <li>状态中文名只映射 PM 约定的英文码，未知值原样透出；</li>

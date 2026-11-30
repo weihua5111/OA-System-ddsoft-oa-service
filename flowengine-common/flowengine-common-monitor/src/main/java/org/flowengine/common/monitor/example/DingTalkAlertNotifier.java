@@ -30,7 +30,6 @@ import org.springframework.web.client.RestTemplate;
  *       secret-enabled: false
  * </pre>
  *
- * @author 陈伟华
  * @see AlertNotifier
  */
 @Slf4j

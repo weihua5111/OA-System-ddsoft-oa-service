@@ -17,7 +17,6 @@ import java.util.concurrent.TimeUnit;
  * 默认 redisTemplate 的 value 序列化器为 StringRedisSerializer，导致写入 List<MessageDTO> 时抛
  * {@code ClassCastException: ListN cannot be cast to String}（StringRedisSerializer.serialize 仅接收 String）。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

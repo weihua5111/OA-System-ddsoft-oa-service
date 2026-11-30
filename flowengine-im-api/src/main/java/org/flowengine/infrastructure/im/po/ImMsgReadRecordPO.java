@@ -7,9 +7,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-ChenWeihua-Add, IM Message Read Record PO for im_msg_read_record table
- * @author ChenWeihua
- * @note JDK 25 + Lombok proc=full - getter/setter
+ * Add, IM Message Read Record PO for im_msg_read_record table
+ * JDK 25 + Lombok proc=full - getter/setter
  */
 @TableName("im_msg_read_record")
 public class ImMsgReadRecordPO {

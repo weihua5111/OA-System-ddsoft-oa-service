@@ -5,7 +5,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.wiki.infrastructure.persistence.WikiSpacePO;
 
 /**
- * 20261127-chenweihua
  * 空间 Mapper：CRUD 全部走 BaseMapper + LambdaQueryWrapper，无 XML。
  */
 @Mapper

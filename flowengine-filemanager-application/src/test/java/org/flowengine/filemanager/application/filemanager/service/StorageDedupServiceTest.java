@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261115-chenweihua：P1-08 物理去重引用计数逻辑回归。
+ * 08 物理去重引用计数逻辑回归。
  * 哈希经 fileStorage.open 提供字节流；台账经 mock 仓储验证增/减/删时机。
  */
 @ExtendWith(MockitoExtension.class)

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 工单快照（契约 05 卷 §5.1 桥接 ticket / 附录 A.29，真源 demo/business.ts Ticket）。
- * 20261116-chenweihua：owner 档；partner 为名称文本；
+ * owner 档；partner 为名称文本；
  * 与专项 SLA 工单 FePartnerServiceTicket 是两套形状，不复用。
  */
 @Data

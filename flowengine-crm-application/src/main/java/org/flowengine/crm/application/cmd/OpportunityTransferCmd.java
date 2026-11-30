@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 商机转移命令对象。
- * 20261026-chenweihua：转移是一次「换负责人」的动作，入参必须能表达「转给谁、转到哪个部门、为什么转」。
+ * 转移是一次「换负责人」的动作，入参必须能表达「转给谁、转到哪个部门、为什么转」。
  *
  * <p><b>deptName 当前无处落地</b>：fe_crm_opportunity 只有 dept_id 没有 dept_name，
  * 部门名要去 sys_dept 查，而转移场景不需要展示部门全称。

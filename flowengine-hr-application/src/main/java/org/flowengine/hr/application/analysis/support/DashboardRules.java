@@ -36,7 +36,7 @@ import java.util.function.Function;
 
 /**
  * 驾驶舱聚合纯函数（B4-T1，静态无状态）。
- * 20261117-chenweihua：逐字移植前端真源 D:\dev\oa-web\src\views\hr\demo\logic-dashboard.ts
+ * 逐字移植前端真源 D:\dev\oa-web\src\views\hr\demo\logic-dashboard.ts
  * 9 函数（headcountStructure L140 / turnoverRate L185 / headcountUtilization L211 /
  * attendanceAnomalyRate L238 / laborCostTrend L249 / perfDistribution L264 /
  * trainingCoverage L278 / recruitFunnel L297 / dashboardCards L316），

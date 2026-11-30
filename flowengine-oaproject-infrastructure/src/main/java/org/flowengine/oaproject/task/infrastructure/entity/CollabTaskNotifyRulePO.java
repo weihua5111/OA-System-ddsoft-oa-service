@@ -12,8 +12,6 @@ import java.time.LocalTime;
 /**
  * 通知规则持久化实体（collab_task_notify_rule，B-P3-02：免打扰/提前N/合并）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_notify_rule")

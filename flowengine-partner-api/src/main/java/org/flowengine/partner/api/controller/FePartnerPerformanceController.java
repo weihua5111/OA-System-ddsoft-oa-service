@@ -24,10 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 绩效快照通用资源接口（契约 05 卷 §5.1 桥接 performance / 附录 A.31：/partner/performance）。
  *
- * <p>20261116-chenweihua：owner 档——列表经 PartnerDataScopeResolver 收敛（mine/dept/all），
+ * <p>：owner 档——列表经 PartnerDataScopeResolver 收敛（mine/dept/all），
  * 单条操作经 PartnerDocScopeGuard 守卫。list 直接返回 TableDataInfo（顶层 rows）。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerPerformanceController")

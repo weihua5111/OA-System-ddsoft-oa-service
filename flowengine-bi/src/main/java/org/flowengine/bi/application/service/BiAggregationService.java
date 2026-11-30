@@ -10,8 +10,6 @@ import java.util.Map;
  * <p>
  * 通过Application Service接口访问业务模块数据，构建BI专属视图
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface BiAggregationService {
 

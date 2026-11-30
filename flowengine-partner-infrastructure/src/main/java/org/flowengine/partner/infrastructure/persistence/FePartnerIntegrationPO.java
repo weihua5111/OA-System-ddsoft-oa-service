@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 外部集成持久化对象（fe_partner_integration，迁移 51）。
  * 雪花主键；附录 A.100.19 未列 version、无 partner_id ⇒ 无 @Version，update 不做乐观锁。零 XML、零裸 SQL。
  * last_sync_at 是 timestamp 列（demo 时间粒度 yyyy-MM-dd HH:mm），用 LocalDateTime 落库；

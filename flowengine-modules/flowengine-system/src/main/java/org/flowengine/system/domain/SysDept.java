@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * 部门表 sys_dept
  *
- * @author 陈伟华
  */
 
 @Data

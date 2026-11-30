@@ -3,7 +3,6 @@ package org.flowengine.common.core.constant;
 /**
  * 缓存的key 常量
  *
- * @author 陈伟华
  */
 public interface CacheConstants {
 

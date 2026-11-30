@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴采购贡献快照（契约 05 卷 §5.10 专项族 analytics，表 fe_partner_contribution，迁移 55）。
- * 20261116-chenweihua：360 分析的独立贡献口径（不与订单/结算域实时汇总打架）。种子 24 条 p001–p024（partner_id 9001–9024）。
+ * 360 分析的独立贡献口径（不与订单/结算域实时汇总打架）。种子 24 条 p001–p024（partner_id 9001–9024）。
  *
  * <p>纯 POJO；只存原始贡献字段（partnerId/amount/grossProfit/lastOrderDays/orders）。
  * 附录 A.100.24 的 PartnerAnalytics 是派生投影视图（见 application.dto.PartnerAnalyticsDTO），

@@ -16,7 +16,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvSlotPO;
 
 /**
  * 时段库存仓储实现。
- * 20261007-chenweihua：扣减一律转调Mapper 的条件更新 SQL，
+ * 扣减一律转调Mapper 的条件更新 SQL，
  * 这里不做任何「先 select 再 updateById」的兜底——那等于把超卖的口子重新打开。
  */
 @RequiredArgsConstructor

@@ -9,7 +9,7 @@ import org.springframework.core.io.Resource;
 import java.util.List;
 
 /**
- * 20260417-文件管理-PDF转换服务接口
+ * PDF转换服务接口
  * 定义PDF转换、预览相关的服务方法
  */
 public interface PdfConversionService {

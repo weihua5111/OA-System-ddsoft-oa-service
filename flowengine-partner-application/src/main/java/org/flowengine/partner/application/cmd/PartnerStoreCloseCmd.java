@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 门店闭店/重开入参（契约 03 卷 §3.3 POST /partner/channel/store/{id}/close / reopen）。
- * 20261116-chenweihua：门店 id 走路径参数，由控制器 setId 写入；close 原因必填，reopen 不收原因。
+ * 门店 id 走路径参数，由控制器 setId 写入；close 原因必填，reopen 不收原因。
  */
 @Data
 public class PartnerStoreCloseCmd implements Serializable {

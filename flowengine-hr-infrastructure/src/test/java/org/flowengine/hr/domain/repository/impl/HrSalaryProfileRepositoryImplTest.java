@@ -27,7 +27,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T3 修复轮 R1（Important-2）定薪档案仓储行为级单测。
+ * T3 修复轮 R1（Important-2）定薪档案仓储行为级单测。
  * 照 B1 口径纯单测无 Spring/无库：灌 TableInfo + mock Mapper 捕获 wrapper 断言渲染结构。
  * 钉死：selectByUserId（一人一档案）del_flag='0' + LIMIT 1——selectOne 多行会炸，
  * LIMIT 1 是历史脏数据下不炸读接口的兜底。

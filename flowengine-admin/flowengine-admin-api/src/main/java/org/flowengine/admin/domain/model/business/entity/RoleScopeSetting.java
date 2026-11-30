@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 角色配置（默认角色 / 角色权限）
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

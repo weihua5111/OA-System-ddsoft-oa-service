@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * 任务通知Controller（B-P3-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/notify")

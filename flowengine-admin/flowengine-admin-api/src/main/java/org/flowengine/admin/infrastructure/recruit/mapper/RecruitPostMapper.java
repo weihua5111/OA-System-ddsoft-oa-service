@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 招聘信息Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface RecruitPostMapper extends BaseMapper<RecruitPostEntity> {

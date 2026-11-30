@@ -5,7 +5,6 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 20261107-chenweihua
  * 目标回复入参。
  */
 @Data

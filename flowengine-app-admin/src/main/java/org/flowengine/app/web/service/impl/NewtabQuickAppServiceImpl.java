@@ -22,10 +22,8 @@ import java.util.List;
 
 /**
  * 快捷应用Service实现
- * 20260515-陈伟华-快捷应用业务逻辑实现
+ * 快捷应用业务逻辑实现
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Service
@@ -37,15 +35,12 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
 
     @Override
     public List<NewtabQuickAppVo> listByCurrentUser(String source) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
         
-        // 20260515-陈伟华-设置默认值
         if (source == null || source.isEmpty()) {
             source = "pc";
         }
 
-        // 20260515-陈伟华-查询快捷应用列表，按排序号升序
         LambdaQueryWrapper<NewtabQuickApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabQuickApp::getUserId, userId)
                 .eq(NewtabQuickApp::getSource, source)
@@ -56,7 +51,6 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
             return new ArrayList<>();
         }
 
-        // 20260515-陈伟华-关联应用详细信息
         List<NewtabQuickAppVo> result = new ArrayList<>();
         for (NewtabQuickApp quickApp : quickApps) {
             NewtabApp app = appMapper.selectById(quickApp.getAppId());
@@ -79,21 +73,17 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean batchSave(List<NewtabQuickAppBo> list, String source) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
         
-        // 20260515-陈伟华-设置默认值
         if (source == null || source.isEmpty()) {
             source = "pc";
         }
 
-        // 20260515-陈伟华-删除旧数据
         LambdaQueryWrapper<NewtabQuickApp> deleteWrapper = new LambdaQueryWrapper<>();
         deleteWrapper.eq(NewtabQuickApp::getUserId, userId)
                 .eq(NewtabQuickApp::getSource, source);
         baseMapper.delete(deleteWrapper);
 
-        // 20260515-陈伟华-批量插入新数据
         if (CollUtil.isNotEmpty(list)) {
             for (int i = 0; i < list.size(); i++) {
                 NewtabQuickAppBo bo = list.get(i);
@@ -112,16 +102,13 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean add(NewtabQuickAppBo bo) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
         
-        // 20260515-陈伟华-设置默认值
         String source = bo.getSource();
         if (source == null || source.isEmpty()) {
             source = "pc";
         }
 
-        // 20260515-陈伟华-检查是否已存在
         LambdaQueryWrapper<NewtabQuickApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabQuickApp::getUserId, userId)
                 .eq(NewtabQuickApp::getAppId, bo.getAppId())
@@ -133,7 +120,6 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
             return false;
         }
 
-        // 20260515-陈伟华-获取当前最大排序号
         LambdaQueryWrapper<NewtabQuickApp> maxSortWrapper = new LambdaQueryWrapper<>();
         maxSortWrapper.eq(NewtabQuickApp::getUserId, userId)
                 .eq(NewtabQuickApp::getSource, source)
@@ -143,7 +129,6 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
         NewtabQuickApp maxSortApp = baseMapper.selectOne(maxSortWrapper);
         int nextSortNo = maxSortApp != null ? maxSortApp.getSortNo() + 1 : 0;
 
-        // 20260515-陈伟华-插入新记录
         NewtabQuickApp entity = new NewtabQuickApp();
         entity.setAppId(bo.getAppId());
         entity.setUserId(userId);
@@ -167,7 +152,6 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateSort(List<NewtabQuickAppBo> list) {
-        // 20260515-陈伟华-批量更新排序号
         if (CollUtil.isEmpty(list)) {
             return false;
         }

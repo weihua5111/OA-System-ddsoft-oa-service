@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 返利结算单（契约 04 卷通用资源 rebateSettlement / 附录 A.38，真源 demo/business.ts RebateSettlement）。
- * 20261116-chenweihua：owner 档独立归属；rate 存 0–1；金额万元。
+ * owner 档独立归属；rate 存 0–1；金额万元。
  */
 @Data
 @Accessors(chain = true)

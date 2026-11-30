@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 监控告警来源（契约 05 卷 §5.7 专项族 audit，字典 alert_source）。
- * 20261116-chenweihua：真源 demo/audit.ts AlertSource / alertSourceLabel。
+ * 真源 demo/audit.ts AlertSource / alertSourceLabel。
  * kyb KYB 核验 / financial 财务 / quality 质量 / delivery 交付 / compliance 合规。
  */
 @Getter

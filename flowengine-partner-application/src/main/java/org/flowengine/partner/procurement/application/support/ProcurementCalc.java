@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * 采购域计算支撑（契约 06 卷 §6.3 阈值 + §6.5.2 动作计算口径，真源 demo/procurement.ts）。
- * 20261117-chenweihua：金额万元 2 位、比率 0–1 保留 4 位、偏离 3 位；保证金上限基数为估算价（非预算）。
+ * 金额万元 2 位、比率 0–1 保留 4 位、偏离 3 位；保证金上限基数为估算价（非预算）。
  * 阈值为契约硬口径常量；评分权重按评标办法装配（comprehensive/evaluated_lowest/lowest_price）。
  */
 public final class ProcurementCalc {

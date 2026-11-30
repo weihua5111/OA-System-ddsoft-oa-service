@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261003-chenweihua：G4 公式/汇总运行时配置装配服务测试
+ * G4 公式/汇总运行时配置装配服务测试
  * <p>
  * 意图：钉死「option_json 里挂公式/汇总扩展位 → 解析为运行时配置」的契约——
  * 无配置、配置 JSON 损坏、configId 非法一律降级为空配置（列表查询不能因为

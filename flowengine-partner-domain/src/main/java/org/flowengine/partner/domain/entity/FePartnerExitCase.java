@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 退出案件（契约 05 卷 §5.8 专项族 exit，表 fe_partner_exit_case）。
- * 20261116-chenweihua：运行期产生，不补业务种子。
+ * 运行期产生，不补业务种子。
  *
  * <p>纯 POJO；对外字段以附录 A.100.17 为准
  * （id/exitNo/partnerId/type/reason/status/initiator/initiatedAt/retainStrategy/approver/approvedAt/

@@ -24,17 +24,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.HexFormat;
 
 /**
- * 20260401-文件完整性检查服务
  * 实现：检查文件是否存在、MD5校验、重建历史文件
  * 对应oa-jees…系统：FileIntegrityService
- * 
- * 20260604-新增flowsvc集成：
+ *
  * - 支持从文件名提取流程名
  * - 调用flowsvc重建历史数据
  * - 避免重复重建相同流程
- * 
+ *
  * 2026-09-04-DDD整改：使用 Repository 接口替代直接依赖 Mapper
- * 20260909-chenweihua-统一异常处理：使用ServiceException替代RuntimeException
+ * 统一异常处理：使用ServiceException替代RuntimeException
  */
 @Slf4j
 @Service
@@ -42,7 +40,7 @@ public class FeFileIntegrityService {
     
     private final FileRecordRepository fileRecordRepository;
     private final FileManagerRepository fileManagerRepository;
-    // 20261005-chenweihua：文件存储端口，物理存在性/大小/读写统一走存储抽象
+    // 文件存储端口，物理存在性/大小/读写统一走存储抽象
     private final FileStorage fileStorage;
     
     // flowsvc 地址
@@ -68,7 +66,7 @@ public class FeFileIntegrityService {
     }
 
     /**
-     * 20260604-兼容：检查文件完整性（返回Map格式）
+     * 检查文件完整性（返回Map格式）
      */
     public Map<String, Object> checkIntegrity(String parentPath) {
         return checkFileIntegrityFull(parentPath, null);
@@ -77,7 +75,6 @@ public class FeFileIntegrityService {
     private static final int BATCH_SIZE = 100;
 
     /**
-     * 20260401-检查文件完整性
      * @param fileIds 文件ID列表
      * @return 检查结果
      */
@@ -133,7 +130,7 @@ public class FeFileIntegrityService {
     }
 
     /**
-     * 20260401-检查所有文件（分批拉取，无 10000 上限）
+     * 10000 上限）
      * 开发时间：2026-09-11
      * 作者：chenweihua
      */
@@ -196,7 +193,7 @@ public class FeFileIntegrityService {
                 fileItem.put("canRegenerate", isSystemFile(fileName));
                 fileItem.put("fileHref", fileHref);
 
-                // 20261002-陈伟华：物理存在性统一走 FileExistsUtils（filePath 优先、fileHref 按存储根目录反推），
+                // 物理存在性统一走 FileExistsUtils（filePath 优先、fileHref 按存储根目录反推），
                 // 保持与列表查询/定时扫描口径一致，消除相对路径 new File 误判。
                 boolean exists = FileExistsUtils.physicalFileExists(filePath, fileHref);
                 if (exists) {
@@ -219,7 +216,7 @@ public class FeFileIntegrityService {
     }
     
     /**
-     * 20260604-100%对齐：判断是否是系统文件（可重新生成）
+     * 判断是否是系统文件（可重新生成）
      */
     private boolean isSystemFile(String fileName) {
         if (fileName == null) return false;
@@ -229,7 +226,7 @@ public class FeFileIntegrityService {
     }
     
     /**
-     * 20260604-100%对齐：批量删除缺失文件记录（返回successCount）
+     * 批量删除缺失文件记录（返回successCount）
      */
     public Map<String, Object> batchDeleteMissingFilesResult(List<Long> fileIds, String userId) {
         Map<String, Object> result = new HashMap<>();
@@ -239,14 +236,14 @@ public class FeFileIntegrityService {
     }
     
     /**
-     * 20260604-兼容：重新生成文件（简化实现）
+     * 重新生成文件（简化实现）
      */
     public boolean regenerateFile(Long fileId) {
         return regenerateSystemFile(fileId, null);
     }
     
     /**
-     * 20260604-兼容：重建历史数据
+     * 重建历史数据
      */
     public Map<String, Object> rebuildHistoricalData(Long fileId) {
         return rebuildHistoricalDataResult(fileId, null);
@@ -294,7 +291,7 @@ public class FeFileIntegrityService {
     }
     
     /**
-     * 20260604-100%对齐：重建历史数据（返回successCount）
+     * 重建历史数据（返回successCount）
      */
     public Map<String, Object> rebuildHistoricalDataResult(Long fileId, String userId) {
         Map<String, Object> result = new HashMap<>();
@@ -350,7 +347,7 @@ public class FeFileIntegrityService {
     }
     
     /**
-     * 20260604-100%对齐：通过origUrl调用flowsvc重建历史数据
+     * 通过origUrl调用flowsvc重建历史数据
      */
     public Map<String, Object> rebuildByOrigUrl(String origUrl) {
         Map<String, Object> result = new HashMap<>();
@@ -376,8 +373,8 @@ public class FeFileIntegrityService {
     }
 
     /**
-     * 20260407-强制重建历史数据（用于Admin Controller）
-     * 20260604-已对齐：flowsvc调用逻辑
+     * Controller）
+     * flowsvc调用逻辑
      */
     public Map<String, Object> forceRebuildHistoricalData(Long fileId, String origUrl) {
         Map<String, Object> result = new HashMap<>();
@@ -410,7 +407,7 @@ public class FeFileIntegrityService {
     }
     
     /**
-     * 20260604-已对齐：通过fileId重建历史数据
+     * 通过fileId重建历史数据
      * 用于存在文件的强制重建
      */
     public Map<String, Object> rebuildHistoricalDataByFileId(Long fileId) {
@@ -441,7 +438,7 @@ public class FeFileIntegrityService {
     }
     
     /**
-     * 20260604-已对齐：通过origUrl调用flowsvc重建历史数据
+     * 通过origUrl调用flowsvc重建历史数据
      * @param fileName 文件名（用于提取流程名）
      * @param origUrl 文件路径
      */
@@ -471,7 +468,7 @@ public class FeFileIntegrityService {
     }
     
     /**
-     * 20260604-已对齐：从文件名提取流程名称
+     * 从文件名提取流程名称
      * 格式: 第X版{流程名}总表.xlsx 或 第X版{流程名}YYYY年MM月.xlsx
      */
     private String extractProcessNameFromFileName(String fileName) {
@@ -524,7 +521,6 @@ public class FeFileIntegrityService {
     }
 
     /**
-     * 20260401-批量删除缺失文件
      */
     @Transactional(rollbackFor = Exception.class)
     public int batchDeleteMissingFiles(List<Long> missingFileIds, String userId) {
@@ -598,7 +594,6 @@ public class FeFileIntegrityService {
     }
 
     /**
-     * 20260401-批量重建历史Excel文件
      */
     @Async
     public CompletableFuture<Map<String, Integer>> batchRebuildHistoricalExcelFiles(List<Long> fileIds, String userId) {
@@ -694,7 +689,7 @@ public class FeFileIntegrityService {
                 }
                 String filePath = firstString(file, "filePath", "file_path");
                 String fileHref = firstString(file, "fileHref", "file_href");
-                // 20261002-陈伟华：物理存在性统一走 FileExistsUtils，与完整性检查/列表查询口径一致。
+                // 物理存在性统一走 FileExistsUtils，与完整性检查/列表查询口径一致。
                 boolean missing = !FileExistsUtils.physicalFileExists(filePath, fileHref);
                 if (missing) {
                     fileManagerRepository.deleteById(((Number) id).longValue());

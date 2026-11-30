@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 /**
  * 到货单通用桥接投影（契约附录 A.22，/partner/delivery 简化形）。
  *
- * <p>20261115-chenweihua：由 fe_partner_asn 投影（无需独立 fe_partner_delivery 表）。
+ * <p>：由 fe_partner_asn 投影（无需独立 fe_partner_delivery 表）。
  * poNo/supplier 关联解析，status 映射到桥接枚举（shipped/received/inspecting/accepted/rejected），
  * qty=发运数量合计，batch=首行批次。
  */

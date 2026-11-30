@@ -30,7 +30,6 @@ import java.util.List;
 /**
  * 角色信息
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor

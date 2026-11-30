@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 绩效方案接口（B3 招聘绩效培训域资源 perfPlan）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:perf:* 3 码，T1 登记 menu_id 12443-12445）：
+ * 映射依据——码值真源前端 perms.ts（hr:perf:* 3 码，T1 登记 menu_id 12443-12445）：
  * 读 hr:perf:view / 写 hr:perf:edit（plan.vue 页面级 PERF_VIEW 守卫+写入口 PERF_EDIT）。
  * 启用/关闭动作（启用前复核数据门）归后续专用端点，本层不建。
  * B3-T5 补 calibrate 校准动作（hr:perf:calibrate，批量等级调整 + distributionCheck 分布对照，

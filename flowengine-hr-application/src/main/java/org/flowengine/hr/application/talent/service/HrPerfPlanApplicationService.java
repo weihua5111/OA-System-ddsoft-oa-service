@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 绩效方案应用服务接口（资源 perfPlan）。
- * 20261117-chenweihua：create 置 draft；items 行项目指标存在不重复、权重&gt;0 落指标区间、
+ * create 置 draft；items 行项目指标存在不重复、权重&gt;0 落指标区间、
  * 合计 100（TalentRules.validateWeights raw 判定）；gradeRatios 等级名必填不重复、比例 0~100、
  * 合计 100（同经 validateWeights）——plan.vue resolvePlan 逐门口径；
  * 通用 update 仅 draft 可编辑（启用前复核归 T5 启用动作）；remove 仅 draft 可删且被考核任务引用禁删；

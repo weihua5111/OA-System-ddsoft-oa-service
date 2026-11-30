@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 /**
  * 业务审核历史VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "业务审核历史VO")

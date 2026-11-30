@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 打卡记录新增/修改入参（前端 HrPunchRecord，types/api/hr/attendance.ts L36-42）。
- * 20261117-chenweihua：契约 time 字段映射实体 punchTime 列（time 为 SQL 类型名）；
+ * 契约 time 字段映射实体 punchTime 列（time 为 SQL 类型名）；
  * 'YYYY-MM-DD HH:mm[:ss]' 字符串透传，服务层经 normalizeDatetime 归一（秒补 :00）；
  * userId 创建后不可迁移；revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。
  */

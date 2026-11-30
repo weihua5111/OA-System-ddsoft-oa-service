@@ -24,8 +24,6 @@ import java.time.LocalDateTime;
  * {@code @Async}），避免同类自调用绕过 Spring 代理导致异步失效、审计写库
  * 异常反向拖垮发消息主流程。请求信息采集仍在同步线程内完成。
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Slf4j
 @Service
@@ -135,7 +133,7 @@ public class ImMessageAuditLogService {
     }
 
     /**
-     * 20261109-chenweihua：记录群管理操作审计（复用消息审计表，operation 以 GROUP_ 前缀区分）。
+     * 记录群管理操作审计（复用消息审计表，operation 以 GROUP_ 前缀区分）。
      * <p>异步写库，失败不影响群管理主流程。单目标操作（踢人/转让/禁言）把目标写入 toUserId/toUsername，
      * 多目标或补充说明统一放 content（TEXT），避免超出 to_user_id 列长度。
      *

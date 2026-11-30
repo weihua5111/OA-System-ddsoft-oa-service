@@ -8,7 +8,7 @@ import org.flowengine.configuration.domain.model.configuration.entity.AppIcon;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-应用图标 Mapper 接口
+ * 应用图标 Mapper 接口
  */
 @Mapper
 public interface AppIconMapper extends BaseMapper<AppIcon> {

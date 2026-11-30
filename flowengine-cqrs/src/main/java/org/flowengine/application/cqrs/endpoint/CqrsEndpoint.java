@@ -31,8 +31,6 @@ import java.util.Map;
  * <p>
  * 注意：endpoint 仅暴露概要配置（如 enabled 标志），不暴露敏感内部配置（如完整 retry/circuitBreaker 参数）。
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-07-25
  */
 @Component
 @Endpoint(id = "cqrs")

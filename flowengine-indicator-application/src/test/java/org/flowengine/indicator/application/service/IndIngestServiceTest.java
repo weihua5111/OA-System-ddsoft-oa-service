@@ -38,7 +38,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261115-chenweihua
  * 采集写服务单测（审计整改回归：M1 精确预载/批量、L1 yoy 舍入进位带、L2 空白名、L4 嵌套校验）。
  *
  * <p>为什么纯 Mockito 不起 Spring：被测的是校验与编排逻辑，仓储/审计/缓存全是端口，
@@ -144,7 +143,7 @@ class IndIngestServiceTest {
         @Test
         @DisplayName("批内 id 重复拒绝 400")
         void duplicateIdRejected() {
-            // 20261115-chenweihua 两条都带名称（新增合法），否则第一条先触发「新增须带名称」走不到重复检查
+            // 两条都带名称（新增合法），否则第一条先触发「新增须带名称」走不到重复检查
             ServiceException ex = assert400(() -> service.ingestRealtime(List.of(named("RT01", "甲", 1.0), named("RT01", "乙", 2.0))));
             assertTrue(ex.getMessage().contains("重复"));
         }
@@ -369,7 +368,7 @@ class IndIngestServiceTest {
             assertEquals(0, res.getMonitored().intValue());
             assertEquals(61.7, res.getRate(), 1e-9);
             assertEquals(0, res.getDemoCount().intValue());
-            // 20261115-chenweihua before 快照可为 null（findHomeStat 未 stub），any(Object.class) 不匹配 null，用 nullable
+            // before 快照可为 null（findHomeStat 未 stub），any(Object.class) 不匹配 null，用 nullable
             verify(auditWriter).write(eq("刷新首页统计"), eq("homeStat"), eq("1"), nullable(Object.class), any(Object.class));
             verify(cacheSupport).evictHomeCache();
         }

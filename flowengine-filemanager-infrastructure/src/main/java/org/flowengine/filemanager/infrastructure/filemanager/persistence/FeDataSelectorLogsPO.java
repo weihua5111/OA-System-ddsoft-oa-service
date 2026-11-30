@@ -6,7 +6,6 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260603-数据选择器日志表
  * 对应j系统 hao_file_data_selector_logs
  */
 @Data

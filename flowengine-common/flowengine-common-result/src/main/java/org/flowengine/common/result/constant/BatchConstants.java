@@ -3,7 +3,6 @@ package org.flowengine.common.result.constant;
 /**
  * 批量操作常量
  *
- * @author 陈伟华
  */
 public class BatchConstants {
 

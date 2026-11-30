@@ -20,7 +20,6 @@ import java.util.List;
  * <p>
  * 注意：使用 Jackson 进行 JSON 解析，替换原有的 fastjson2
  *
- * @author ChenWeihua
  */
 @Service
 @RequiredArgsConstructor

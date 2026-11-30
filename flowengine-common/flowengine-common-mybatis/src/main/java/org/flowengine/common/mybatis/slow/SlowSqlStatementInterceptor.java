@@ -14,7 +14,7 @@ import java.util.Properties;
 /**
  * JDBC 语句执行计时（MyBatis StatementHandler 层）。
  *
- * <p>20261118-chenweihua：与 {@link SlowSqlInterceptor} 配合使用。
+ * <p>：与 {@link SlowSqlInterceptor} 配合使用。
  * Executor 层包裹的 {@code invocation.proceed()} 包含连接获取、MyBatis 上下文准备等
  * 与 SQL 本身无关的耗时；这里只测 {@code StatementHandler.query/update}，
  * 即真正驱动 JDBC 执行（含结果集映射）的那一段。

@@ -17,7 +17,6 @@ import java.util.List;
 /**
  * 部门视图对象 sys_dept
  *
- * @author Michelle.Chung
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -150,7 +149,7 @@ public class SysDeptVo implements Serializable {
 
     /**
      * 子部门
-     * 20261118：类型由 List&lt;SysDept&gt; 改为 List&lt;SysDeptVo&gt;，与 /system/dept/tree 自洽。
+     * 类型由 List&lt;SysDept&gt; 改为 List&lt;SysDeptVo&gt;，与 /system/dept/tree 自洽。
      */
     private List<SysDeptVo> children = new ArrayList<>();
 

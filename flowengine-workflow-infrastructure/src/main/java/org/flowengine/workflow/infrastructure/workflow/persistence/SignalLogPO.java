@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * 用于记录 Flowable 信号事件的发送、订阅与触发历史，
  * 支持流程间的异步信号交互与全局信号广播。
  *
- * @author 陈伟华 Backup Implementation
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_signal_log")

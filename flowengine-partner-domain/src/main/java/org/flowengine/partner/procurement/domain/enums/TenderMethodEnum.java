@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 采购方式（契约 06 卷 §6.2，字典 tender_method）。
- * 20261117-chenweihua：真源 demo/procurement.ts procureMethodLabel。
+ * 真源 demo/procurement.ts procureMethodLabel。
  * 招标方式集 = public_tender / invited_tender（招标覆盖率口径）。
  */
 @Getter

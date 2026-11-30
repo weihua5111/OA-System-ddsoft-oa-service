@@ -46,20 +46,20 @@ public class ProcessInstanceLifecycleService {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final WorkflowStartStepApplicationService workflowStartStepApplicationService;
     private final ProcessOperateLogService processOperateLogService;
-    // 20261016-chenweihua：终止/取消时冻结运行时快照
+    // 终止/取消时冻结运行时快照
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
     /** 只传 procId 的旧链接按模型 ID 反查 model_key，避免 Flowable 拿到空 key */
     private final WorkflowModelMapper workflowModelMapper;
     /**
-     * 20261110-chenweihua：发起页传的 procId 是模型主键（flow.id），不是 Flowable 定义 ID。
+     * 发起页传的 procId 是模型主键（flow.id），不是 Flowable 定义 ID。
      * 必须按 procKey 回查 fe_wf_proc_info 最新部署行，把 proc_id / modelid / 版本号落成正确值，
      * 否则详情页解析不出版本号，整页报「无法确定应加载哪个版本的配置」。
      */
     private final ProcInfoMapper procInfoMapper;
 
-    /** 20261121-chenweihua：工作名称表达式运行时求值（「更多→名称」配置的表达式在发起时生效） */
+    /** 工作名称表达式运行时求值（「更多→名称」配置的表达式在发起时生效） */
     private final WorkNameEvaluationService workNameEvaluationService;
-    /** 20261121-chenweihua：流水号统一走编号配置生成（各发起路径共用） */
+    /** 流水号统一走编号配置生成（各发起路径共用） */
     private final SerialNumberApplicationService serialNumberApplicationService;
 
     /**
@@ -80,7 +80,7 @@ public class ProcessInstanceLifecycleService {
         log.info("启动流程实例: procKey={}, procId={}, title={}, userId={}",
                 procKey, dto.getProcId(), dto.getTitle(), userId);
 
-        // 20261110-chenweihua：规范化流程定义信息。
+        // 规范化流程定义信息。
         // 发起页（/workflow/start）只把模型主键当作 procId 传过来，incident 现场数据即
         // proc_id=2084543768862633985、modelid 为空。而 fe_wf_inst_info.proc_id 约定存
         // Flowable 定义 ID（{key}:{version}:{deploymentId}），详情页与快照都靠它解析版本号，
@@ -105,7 +105,7 @@ public class ProcessInstanceLifecycleService {
         LocalDateTime now = LocalDateTime.now();
         String instId = UUID.randomUUID().toString().replace("-", "");
 
-        // 20261121-chenweihua：流水号统一走编号配置生成（键=模型主键，与编号配置保存键一致），
+        // 流水号统一走编号配置生成（键=模型主键，与编号配置保存键一致），
         // 替代「SN」+毫秒占位号，保证详情、标题 {RUN} 同源且不跳号
         var serialModel = workflowModelMapper.selectByModelKey(procKey);
         String serialKey = serialModel != null && serialModel.getId() != null
@@ -164,7 +164,7 @@ public class ProcessInstanceLifecycleService {
                             .startMode(StartMode.MANUAL_START)
                             .triggerScene(TriggerScene.FRONTEND_BUTTON)
                             .variables(dto.getVariables())
-                            // 20261110-chenweihua：把版本与模型主键一起带下去，
+                            // 把版本与模型主键一起带下去，
                             // updateInstInfoCurrentStep 会回填 fe_wf_inst_info 的 modelid / proc_version，
                             // step_sign_user 也靠它们锁到启动时的版本。
                             .procVersion(procVersion)
@@ -174,7 +174,7 @@ public class ProcessInstanceLifecycleService {
             WorkflowStartStepApplicationService.StartStepResult stepResult =
                     workflowStartStepApplicationService.initStartStep(stepCtx);
 
-            // 20261015-chenweihua（P1-09）：首个步骤初始化失败时必须让本次启动失败。
+            // 首个步骤初始化失败时必须让本次启动失败。
             // 为什么：继续走下去会提交一个"已启动但零待办"的实例，流程静默卡死，
             // 发起人看到的是成功提示，却永远等不到第一个审批，界面上也查不出原因。
             // 抛异常让本方法所在事务回滚，Flowable 与业务表一起撤销，用户重试即可。
@@ -201,7 +201,7 @@ public class ProcessInstanceLifecycleService {
             assigneeUsers.add(userId);
         }
 
-        // 20261121-chenweihua：求值工作名称表达式。必须在首步骤初始化之后：
+        // 求值工作名称表达式。必须在首步骤初始化之后：
         // {FTN} 依赖 initStartStep 回填的 current_step_name。未配置表达式时内部直接返回，
         // 实例名保持发起人标题；与发起同事务，求值失败整体回滚，{N} 编号不产生空号。
         workNameEvaluationService.applyOnStart(instance.getId(), userId);
@@ -320,7 +320,7 @@ public class ProcessInstanceLifecycleService {
             throw new WorkflowBusinessException("流程实例已挂起");
         }
 
-        // 20261015-chenweihua（P1-08 补正同源缺陷）：引擎侧要的是 procInstId，不是业务 instId。
+        // 补正同源缺陷）：引擎侧要的是 procInstId，不是业务 instId。
         // 原实现直传 instId，Flowable 会因「找不到该 ID 的实例」抛异常，本方法必然失败。
         String procInstId = resolveProcInstId(instId);
         try {
@@ -351,7 +351,7 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        // 20261015-chenweihua（P1-08 补正同源缺陷）：同 suspend，引擎侧只认 procInstId。
+        // 补正同源缺陷）：同 suspend，引擎侧只认 procInstId。
         String procInstId = resolveProcInstId(instId);
         try {
             flowableEngineGateway.activateProcessInstance(procInstId);
@@ -377,7 +377,7 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
 
-        // 20261015-chenweihua（P1-08）：引擎侧终止是业务状态推进的前置条件。
+        // 引擎侧终止是业务状态推进的前置条件。
         // 原实现只改业务表 status，不碰 Flowable，结果引擎里实例仍在跑、待办照常派发，
         // 业务表却显示"已终止"——两边状态分裂，操作人以为流程停了其实没停。
         // 现在引擎终止失败即抛异常回滚，绝不提交业务状态。
@@ -386,20 +386,20 @@ public class ProcessInstanceLifecycleService {
         instance.setStatus(ProcessInstance.STATUS_TERMINATED);
         instance.setEndTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
-        // 20261016-chenweihua：管理员终止也是终态，冻结运行时快照。
+        // 管理员终止也是终态，冻结运行时快照。
         // 必须在 update 之后——快照要靠刚写进去的 status=9 才能走「已结束」分支。
         processInstanceSnapshotService.persistEndSnapshot(instId);
         log.info("终止流程实例成功: instId={}, status={}", instId, ProcessInstance.STATUS_TERMINATED);
     }
 
     /**
-     * 20261015-chenweihua（P1-08）：仅当实例在引擎中仍处于运行态时才调引擎终止。
+     * 08）：仅当实例在引擎中仍处于运行态时才调引擎终止。
      *
      * <p>为什么先判断再终止：已办结的实例在 {@code ACT_RU_*} 里已经不存在，
      * 直接调 {@code deleteProcessInstance} 引擎会抛"实例不存在"，把一次本该成功的
      * 幂等操作变成报错。而"引擎里跑着但删不掉"是真正的故障，必须暴露而不是吞掉。
      *
-     * <p><b>20261015-chenweihua 自审修正：这里的 instId 必须先折算成引擎 procInstId。</b>
+     * <p><b> 自审修正：这里的 instId 必须先折算成引擎 procInstId。</b>
      * 启动时传给 Flowable 的是 businessKey，Flowable 自分配的 {@code ID_} 与之不相等
      * （实测：{@code ID_ = inst_id} 命中 0 行、{@code BUSINESS_KEY_ = inst_id} 命中全部）。
      * 原实现直接拿 instId 判定，结果 {@code isInstanceRunningInEngine} 恒为 false，
@@ -429,7 +429,7 @@ public class ProcessInstanceLifecycleService {
     }
 
     /**
-     * 20261015-chenweihua（P1-08 自审修正）：业务 instId → 引擎 procInstId 的折算。
+     * 08 自审修正）：业务 instId → 引擎 procInstId 的折算。
      *
      * <p>反查查不到时退回原值：兼容「inst_id 就是 procInstId」的历史设计，
      * 与 {@code WorkflowStartStepApplicationService} 的既有兜底保持同一口径。
@@ -459,13 +459,13 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
 
-        // 20261015-chenweihua（P1-08 补正同源缺陷）：取消在引擎侧是 deleteProcessInstance，
+        // 补正同源缺陷）：取消在引擎侧是 deleteProcessInstance，
         // 同样只认 procInstId；原实现直传 instId，引擎必然抛「找不到实例」。
         flowableEngineGateway.deleteProcessInstance(resolveProcInstId(instId), reason);
 
         instance.cancel(reason, userId);
         processInstanceRepository.update(instance);
-        // 20261016-chenweihua：取消同样冻结运行时快照（status=4 已是终态）
+        // 取消同样冻结运行时快照（status=4 已是终态）
         processInstanceSnapshotService.persistEndSnapshot(instId);
 
         log.info("取消流程实例成功: instId={}", instId);
@@ -517,7 +517,7 @@ public class ProcessInstanceLifecycleService {
     /**
      * 获取 Flowable 引擎网关（供外部调用）
      *
-     * <p>20261014-A0-2 第 6 批：由返回 infrastructure 的 {@code FlowableEngineService}
+     * <p> 第 6 批：由返回 infrastructure 的 {@code FlowableEngineService}
      * 收敛为 domain 端口 {@link FlowableEngineGateway}——原方法会让调用方（application/api）
      * 直接依赖 infrastructure 类型，违反 R4/R5。
      *
@@ -572,11 +572,11 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        // 20261015-chenweihua（P1-08）：引擎删除失败不再"记个 warn 就继续"。
+        // 引擎删除失败不再"记个 warn 就继续"。
         // 原实现 catch 住引擎异常后照常把业务表标成已删除，于是引擎里实例还在跑、
         // 待办继续派发，业务表却说已删除——两边状态分裂，且用户以为删干净了。
         // 只有"引擎里本来就已结束"这种幂等情形才允许跳过引擎调用。
-        // 20261015-chenweihua 自审修正：判定与删除都要用引擎 procInstId，不能用业务 instId。
+        // 自审修正：判定与删除都要用引擎 procInstId，不能用业务 instId。
         String procInstId = resolveProcInstId(instId);
         boolean runningInEngine = flowableEngineGateway.isInstanceRunningInEngine(procInstId);
         if (runningInEngine) {
@@ -626,7 +626,7 @@ public class ProcessInstanceLifecycleService {
         instance.setUpdateTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
 
-        // 20261015-chenweihua（P1-08 补正同源缺陷）：引擎激活同样只认 procInstId。
+        // 补正同源缺陷）：引擎激活同样只认 procInstId。
         // 原来这一层失败只 log.warn 继续 —— 而由于传错 ID，它<b>必然</b>失败，
         // 于是每次「恢复」都是：本地 deleteStatus 清零了、引擎里实例却仍是删除态，
         // 静默分裂且日志只有一行 warn。修正 ID 后失败才是真失败，此时保留 warn 降级语义不变。
@@ -661,7 +661,7 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        // 20261126-chenweihua：修复「终止」只改业务表、引擎从未真正停止的缺陷。
+        // 修复「终止」只改业务表、引擎从未真正停止的缺陷。
         // 原实现直接拿业务 instId 查引擎（引擎 ID_ ≠ instId，businessKey 才 = instId），
         // isInstanceRunningInEngine 恒为 false，引擎终止一次都没执行过。
         // 改为与 terminate 同一范式：stopInEngineIfRunning 内部经 resolveProcInstId
@@ -672,7 +672,7 @@ public class ProcessInstanceLifecycleService {
         instance.setEndTime(LocalDateTime.now());
         instance.setUpdateTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
-        // 20261126-chenweihua：status=9 已是终态，update 之后冻结运行时快照（与 terminate 同口径）
+        // status=9 已是终态，update 之后冻结运行时快照（与 terminate 同口径）
         processInstanceSnapshotService.persistEndSnapshot(instId);
         log.info("停止流程成功: instId={}, status={}", instId, ProcessInstance.STATUS_TERMINATED);
     }

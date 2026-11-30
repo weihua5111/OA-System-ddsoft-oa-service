@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：部门范围网关实现（ct 重构 T0-05）
+ * 部门范围网关实现（ct 重构 T0-05）
  */
 @Component
 @RequiredArgsConstructor

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 持续监控告警（契约 05 卷 §5.7 专项族 audit，表 fe_partner_monitor_alert）。
- * 20261116-chenweihua：系统/KYB 联动派生，契约无 create 端点，不补业务种子。
+ * 系统/KYB 联动派生，契约无 create 端点，不补业务种子。
  *
  * <p>纯 POJO；对外字段以附录 A.100.16 为准
  * （id/partnerId/source/level/title/detail/status/triggeredAt/handler/resolveNote/resolvedAt）。

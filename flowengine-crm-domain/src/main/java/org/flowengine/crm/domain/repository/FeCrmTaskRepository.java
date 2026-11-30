@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * CRM 任务仓储端口。
- * 20261026-chenweihua：领域层只声明端口，不出现任何 Mapper / PO 类型，
+ * 领域层只声明端口，不出现任何 Mapper / PO 类型，
  * 让领域模型可以在没有数据库的情况下被单测覆盖。
  */
 public interface FeCrmTaskRepository {
@@ -33,7 +33,7 @@ public interface FeCrmTaskRepository {
 
     /**
      * 批量更新（MyBatis-Plus updateBatchById）。
-     * 20261026-chenweihua：批量写必须走 batch 接口，逐条 update 在批量编辑场景会放大成 N 次往返。
+     * 批量写必须走 batch 接口，逐条 update 在批量编辑场景会放大成 N 次往返。
      */
     int updateBatch(List<FeCrmTask> entities);
 

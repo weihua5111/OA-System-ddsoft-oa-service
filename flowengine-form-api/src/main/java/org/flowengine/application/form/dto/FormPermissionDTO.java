@@ -5,10 +5,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-表单权限 DTO
+ * 表单权限 DTO
  * 用于表单权限管理
  *
- * @author 陈伟华
  */
 @Schema(description = "表单权限")
 public class FormPermissionDTO implements Serializable {

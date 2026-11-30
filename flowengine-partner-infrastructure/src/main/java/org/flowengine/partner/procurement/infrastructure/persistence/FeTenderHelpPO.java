@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 帮助中心持久化对象（06 卷 §6.8.1；表 fe_tender_help）。对外形状无 id；desc 列名 description（避保留字）。
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

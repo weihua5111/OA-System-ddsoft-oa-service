@@ -32,7 +32,6 @@ import java.util.function.Function;
 /**
  * 数据权限过滤
  *
- * @author 陈伟华
  * @version 3.5.0
  */
 @Slf4j
@@ -98,7 +97,7 @@ public class PlusDataPermissionHandler {
      * @throws ServiceException 如果角色的数据范围异常或者 key 与 value 的长度不匹配，则抛出 ServiceException 异常
      */
     private String buildDataFilter(DataPermission dataPermission, boolean isSelect) {
-        // 20260505-修复：user 为 null 时直接返回 null（不过滤），避免 NPE
+        // user 为 null 时直接返回 null（不过滤），避免 NPE
         LoginUser user = DataPermissionHelper.getVariable("user");
         if (user == null) {
             log.debug("数据权限过滤跳过：用户信息为空（可能为登录场景）");

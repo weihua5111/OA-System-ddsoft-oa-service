@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 社区小组标签关联 Mapper 接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CommunityGroupLabelRelMapper extends BaseMapper<CommunityGroupLabelRelPO> {

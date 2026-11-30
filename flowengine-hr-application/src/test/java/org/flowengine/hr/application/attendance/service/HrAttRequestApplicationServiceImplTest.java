@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B1-T6 Nit-C 承接——attRequest remove 状态门单测（先检后删口径备案，
+ * T6 Nit-C 承接——attRequest remove 状态门单测（先检后删口径备案，
  * 并发窗口照 update 门同构接受，见服务注释）。钉住：仅 draft/rejected 可删、
  * 任一越权整批拒绝零删除（防余额联动流水失去单据锚点）、空选择拒绝、操作人落 deleteByIds。
  */

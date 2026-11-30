@@ -7,7 +7,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 /**
- * 20261114-chenweihua：存量封面补生成的一次性开关。
+ * 存量封面补生成的一次性开关。
  *
  * <p>历史文件在上线封面功能前没有 cover_url，需要通过
  * {@code POST /fe/file/cover/backfill} 补一遍。该接口要求登录，部署脚本/运维手里
@@ -17,8 +17,6 @@ import org.springframework.stereotype.Component;
  *
  * <p>任务本身是幂等的，但会占用转换资源，跑完请把这个开关关掉（默认 false）。</p>
  *
- * @author chenweihua
- * @since 2026-11-14
  */
 @Slf4j
 @Component

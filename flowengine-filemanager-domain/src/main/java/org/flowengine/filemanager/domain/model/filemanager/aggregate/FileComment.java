@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua：P2-07 文件评论领域聚合。
+ * 07 文件评论领域聚合。
  */
 @Data
 @Builder

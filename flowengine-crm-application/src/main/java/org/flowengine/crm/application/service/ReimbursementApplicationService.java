@@ -36,7 +36,7 @@ import java.util.List;
 
 /**
  * 报销单应用服务。
- * 20261026-chenweihua：报销审批通过时把关联费用一并置为已报销并回填 reimbursement_id ——
+ * 报销审批通过时把关联费用一并置为已报销并回填 reimbursement_id ——
  * 费用与报销单是「谁报销了谁」的双向关系，只改报销单状态会出现
  * 「报销单已通过、费用还挂在未报销列表里」，财务核销时两边对不上。
  *
@@ -45,7 +45,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmReimbursementApplicationService")
@@ -60,23 +60,23 @@ public class ReimbursementApplicationService {
 
     /**
      * 财务域公共支持（BP-11）。
-     * 20261030-chenweihua：数据权限口径收在这里，应用服务与导出取数共用同一份。
+     * 数据权限口径收在这里，应用服务与导出取数共用同一份。
      */
     private final CrmFinanceSupport financeSupport;
 
     /**
-     * 20261104-chenweihua（BP-04）：审批动作流水。
+     * 04）：审批动作流水。
      * 报销单详情页的动态区此前只有前端硬拼的两条（已提交 / 审批结果），现在由这里写的轨迹渲染。
      */
     private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 审批轨迹） */
+    /** 统一单据详情（状态 + 可执行动作 + 审批轨迹） */
     private final CrmDocDetailApplicationService docDetailApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：审批人指派（部门负责人 = 一级审批人） */
+    /** 审批人指派（部门负责人 = 一级审批人） */
     private final CrmApproverResolver approverResolver;
 
-    /** 20261104-chenweihua（BP-04）：审批越权守卫（已指派 ⇒ 必须是指派人） */
+    /** 审批越权守卫（已指派 ⇒ 必须是指派人） */
     private final CrmApprovalActorGuard approvalActorGuard;
 
     /** 审批单的业务类型：报销 */
@@ -103,7 +103,7 @@ public class ReimbursementApplicationService {
     /**
      * 单据详情（BP-04）：单据主体 + 当前状态 + 可执行动作 + 审批轨迹。
      *
-     * <p>20261104-chenweihua（BP-04）：原先页面要自己调「报销单 + 审批单 + 轨迹」三四个接口，
+     * <p>：原先页面要自己调「报销单 + 审批单 + 轨迹」三四个接口，
      * 再在前端拼「现在能做什么」；这里一次给全，状态与动作的判定口径与服务端一致。
      *
      * @param id 报销单 id
@@ -125,7 +125,7 @@ public class ReimbursementApplicationService {
     /**
      * 列表查询前的准备：数据权限收敛。
      *
-     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * <p>：口径收在 {@link CrmFinanceSupport}，
      * 应用服务与导出取数共用同一份。
      */
     private ReimbursementQuery prepareQuery(ReimbursementQuery query) {
@@ -153,7 +153,7 @@ public class ReimbursementApplicationService {
 
     /**
      * 修改报销单。
-     * 20261026-chenweihua：审批中的报销单允许改明细与金额；
+     * 审批中的报销单允许改明细与金额；
      * 审批结果与审批时间不采信前端传值，只能由审批动作产生。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -222,7 +222,7 @@ public class ReimbursementApplicationService {
         approval.setDeptId(reimbursement.getDeptId());
         approval.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
         approval.setApplyTime(LocalDateTime.now());
-        // 20261104-chenweihua（BP-04）：指派一级审批人（申请人所在部门负责人）。
+        // 指派一级审批人（申请人所在部门负责人）。
         // 此前这一步整个缺位 —— 审批单不写 current_approver_id，
         // 于是「谁能审批」只看权限码，任何持 crm:reimbursement:approve 的人都能批任意报销单。
         assignApprover(approval, reimbursement.getApplicantId(), reimbursement.getDeptId());
@@ -232,7 +232,7 @@ public class ReimbursementApplicationService {
         reimbursement.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
         reimbursementRepository.update(reimbursement);
 
-        // 20261104-chenweihua（BP-04）：写审批轨迹（报销单动态区的第一条）
+        // 写审批轨迹（报销单动态区的第一条）
         // fromStatus 取提交前的真实状态：草稿是 unsubmitted，被否决/被驳回/被撤销后重提是 rejected/returned/revoked
         recordFlow(reimbursement.getId(), approvalId, CrmFlowActionEnum.SUBMIT.getCode(),
                 docStatus.getCode(), FinanceApprovalStatusEnum.APPROVING.getCode(), null);
@@ -240,7 +240,7 @@ public class ReimbursementApplicationService {
 
     /**
      * 审批。
-     * 20261026-chenweihua：审批通过时把关联费用批量置为已报销并回填 reimbursement_id，
+     * 审批通过时把关联费用批量置为已报销并回填 reimbursement_id，
      * 批量更新走 updateBatch —— 逐条 update 会把一次审批放大成 N 次数据库往返。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -250,7 +250,7 @@ public class ReimbursementApplicationService {
         if (!FinanceApprovalStatusEnum.APPROVING.getCode().equals(reimbursement.getStatus())) {
             throw new ServiceException("报销单不处于审批中状态，不能审批");
         }
-        // 20261104-chenweihua（BP-04）：审批人身份校验收敛到共享守卫。
+        // 审批人身份校验收敛到共享守卫。
         // 财务域此前压根没有这一步，而提交时也不写 currentApproverId ——
         // 「谁能审批」100% 只看权限码，任何持 crm:reimbursement:approve 的人都能批任意报销单。
         FeCrmApproval approval = findApproval(reimbursement.getApprovalId());
@@ -266,14 +266,14 @@ public class ReimbursementApplicationService {
             markExpensesReimbursed(reimbursement);
         }
 
-        // 20261104-chenweihua（BP-04）：写审批轨迹（报销单动态区）
+        // 写审批轨迹（报销单动态区）
         recordFlow(reimbursement.getId(), reimbursement.getApprovalId(), toFlowAction(target),
                 FinanceApprovalStatusEnum.APPROVING.getCode(), target.getCode(), cmd.getRemark());
     }
 
     /**
      * 关联费用置为已报销。
-     * 20261026-chenweihua：expense_ids 存的是字符串形式的 id（契约 §2.1），
+     * expense_ids 存的是字符串形式的 id（契约 §2.1），
      * 解析不了的条目跳过而不是让整次审批失败 —— 一条脏数据不该卡住整张报销单。
      */
     private void markExpensesReimbursed(FeCrmReimbursement reimbursement) {
@@ -352,7 +352,7 @@ public class ReimbursementApplicationService {
     /**
      * 指派一级审批人（BP-04）。
      *
-     * <p>20261104-chenweihua（BP-04）：按「申请人所在部门负责人」指派。
+     * <p>：按「申请人所在部门负责人」指派。
      * 宿主 {@code sys_dept.leader} 就是这个来源，没有就不指派（退回旧口径并告警）。
      */
     private void assignApprover(FeCrmApproval approval, Long applicantId, Long deptId) {
@@ -367,7 +367,7 @@ public class ReimbursementApplicationService {
     /**
      * 写一条审批轨迹（BP-04）。
      *
-     * <p>20261104-chenweihua（BP-04）：写轨迹失败不阻断主流程 ——
+     * <p>：写轨迹失败不阻断主流程 ——
      * 审批已经发生的事，不能因为记账失败被回滚。
      */
     private void recordFlow(Long docId, Long approvalId, String action, String fromStatus, String toStatus, String remark) {
@@ -385,7 +385,7 @@ public class ReimbursementApplicationService {
     /**
      * 审批结果 → 轨迹动作。
      *
-     * <p>20261104-chenweihua（BP-04）：审批结果编码（approved / rejected / returned）
+     * <p>：审批结果编码（approved / rejected / returned）
      * 与轨迹动作编码（approve / reject / return）不是同一套词 ——
      * 前者说「结果落在哪个状态」，后者说「发生了什么动作」。
      *
@@ -422,7 +422,7 @@ public class ReimbursementApplicationService {
         if (exist == null) {
             throw new ServiceException("报销单不存在或已删除");
         }
-        // 20261106-chenweihua（审计 B1，CWE-639）：归属位用 applicantId（申请人），
+        // B1，CWE-639）：归属位用 applicantId（申请人），
         // 与 CrmFinanceSupport.prepareReimbursementQuery 的读取口径同一列 ——
         // 换成 owner_id 就会「列表点得进、详情 403」（报销表里没有 owner_id）。
         CrmScopeGuard.assertScope(exist, "报销单",

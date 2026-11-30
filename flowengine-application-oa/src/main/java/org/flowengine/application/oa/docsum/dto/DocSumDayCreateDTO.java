@@ -8,7 +8,6 @@ import java.util.Objects;
 /**
  * 日工作纪实创建DTO
  *
- * @author 陈伟华
  */
 public class DocSumDayCreateDTO implements Serializable {
 

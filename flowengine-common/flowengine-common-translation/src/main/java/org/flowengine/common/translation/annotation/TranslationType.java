@@ -7,7 +7,6 @@ import java.lang.annotation.*;
 /**
  * 翻译类型注解 (标注到{@link TranslationInterface} 的实现类)
  *
- * @author 陈伟华
  */
 @Inherited
 @Retention(RetentionPolicy.RUNTIME)

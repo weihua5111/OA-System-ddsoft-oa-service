@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 服务咨询实体
  * 对应前端 ServiceConsultDTO
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

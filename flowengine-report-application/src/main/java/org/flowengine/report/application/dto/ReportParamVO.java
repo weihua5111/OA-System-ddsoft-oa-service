@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 报表参数 VO
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "报表参数定义")

@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * 纠纷证据材料实体
  *
- * <p>20261106-chenweihua 证据文件复用 {@code POST /system/contract/file/upload} 落盘
+ * <p> 证据文件复用 {@code POST /system/contract/file/upload} 落盘
  * （FileSecurityValidator 校验 + 魔数防护 + UUID 存盘名），本表只登记文件的业务元数据：
  * 证据名称、类型、描述、是否关键证据，以及上传人/上传日期（取登录态）。</p>
  */

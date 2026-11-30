@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * OKR 报告接口：目标/关键结果的日报、周报、月报、复盘。
  *
- * <p>20261110-chenweihua：Bean 名显式带 okr 前缀 —— flowengine-api 里存在同名 Controller
+ * <p>：Bean 名显式带 okr 前缀 —— flowengine-api 里存在同名 Controller
  * 时 Spring 默认 bean 名（reportController）会与其它业务域撞名导致启动失败。
  *
  * <p>口径沿用关联/阻塞项接口：读走 GET、写一律 POST（即便语义是"改/删"），

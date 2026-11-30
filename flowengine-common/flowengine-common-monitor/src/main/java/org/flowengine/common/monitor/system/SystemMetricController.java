@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * 本项目（FlowEngine）的运行态监控接口（{@code /monitor/system}）。
  *
- * <p>20261119-chenweihua：替代旧的 {@code temp/migrate/performance} 页里那套
+ * <p>：替代旧的 {@code temp/migrate/performance} 页里那套
  * "flowsvc(HikariCP) + srjeeping(Druid)" 监控 —— 那两个都是历史工程，
  * 数据还是前端 Math.random 造的，接口本身又 401，纯干扰。
  *

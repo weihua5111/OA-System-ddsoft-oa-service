@@ -10,8 +10,6 @@ import java.util.Map;
 /**
  * 流程定义查询DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "流程定义查询参数")
 public class ProcessDefineQueryDTO implements Serializable {

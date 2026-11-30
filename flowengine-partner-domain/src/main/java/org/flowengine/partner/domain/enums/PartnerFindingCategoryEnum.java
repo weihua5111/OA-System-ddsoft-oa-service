@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 发现项分类（契约 05 卷 §5.7 专项族 audit，字典 finding_category）。
- * 20261116-chenweihua：真源 demo/audit.ts FindingCategory / findingCategoryLabel。
+ * 真源 demo/audit.ts FindingCategory / findingCategoryLabel。
  * quality 质量 / process 工艺 / compliance 合规 / safety 安全 / environment 环境。
  */
 @Getter

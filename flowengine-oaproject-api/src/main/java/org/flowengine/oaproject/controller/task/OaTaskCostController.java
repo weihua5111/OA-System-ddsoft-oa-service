@@ -17,8 +17,6 @@ import java.util.List;
 /**
  * 任务成本台账Controller（B-P4-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/cost")

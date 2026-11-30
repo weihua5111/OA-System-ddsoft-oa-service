@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 /**
  * 产品更新 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "产品更新")
 @Data

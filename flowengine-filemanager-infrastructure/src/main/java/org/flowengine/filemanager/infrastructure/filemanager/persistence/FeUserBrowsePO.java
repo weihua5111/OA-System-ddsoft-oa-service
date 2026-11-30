@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260603-用户浏览足迹 PO
+ * PO
  */
 @Data
 @TableName("fe_user_browse")

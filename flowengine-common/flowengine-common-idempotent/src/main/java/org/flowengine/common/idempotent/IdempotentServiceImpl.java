@@ -12,7 +12,6 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>使用 Redis 的 SETNX 特性实现分布式幂等锁。
  *
- * @author 陈伟华
  */
 @Slf4j
 @RequiredArgsConstructor

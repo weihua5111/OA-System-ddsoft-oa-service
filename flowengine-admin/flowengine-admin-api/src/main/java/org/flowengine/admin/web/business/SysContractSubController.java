@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 合同子资源（发票 / 任务与评论 / 工单与回复 / 变更 / 结算 / 收付款记录）
  *
- * <p>20261104-chenweihua 说明：</p>
+ * <p> 说明：</p>
  * <ul>
  *   <li><b>路径以前端为准</b>：与 {@code oa-web/src/views/_business/contract/contract/api.ts}
  *       的 27 个函数逐条对齐（{@code /invoice/{contractId}}、{@code /task/{id}/status}、
@@ -165,7 +165,7 @@ public class SysContractSubController {
     /**
      * 某工单的全部回复，按时间正序（最早的在最上面）。
      *
-     * <p>20261105-chenweihua：需求是「任何人都可以一直回复工单」，所以这两个接口只验登录
+     * <p>：需求是「任何人都可以一直回复工单」，所以这两个接口只验登录
      * （{@code @SaCheckLogin}），不挂 {@code oa:contract:query|edit}——挂了权限码的话，
      * 没有合同编辑权的账号在工单下点提交只会拿到 403，而看回复也得跟着一起被拦。
      * 这是本控制器里唯一两处不用权限码的入口，不是漏写。</p>

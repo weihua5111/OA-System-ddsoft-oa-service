@@ -22,11 +22,11 @@ import java.util.*;
 import java.util.Optional;
 
 /**
- * 20260330-文件管理-增强服务
+ * 增强服务
  * 包含：版本管理、分片上传
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
- * 20260909-优化：移除重复的用户文件记录功能（已在FeFileUserRecordService中实现）
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
+ * 移除重复的用户文件记录功能（已在FeFileUserRecordService中实现）
  */
 @Slf4j
 @Service
@@ -41,7 +41,7 @@ public class FeFileManagerEnhancedService {
     private final FileUploadSliceRepository uploadSliceRepository;
     private final FileManagerRepository fileManagerRepository;
     private final FileVersionRepository fileVersionRepository;
-    /** 20261115-chenweihua：P0-02 覆盖保存前归档旧内容需要存储端口 */
+    /** P0-02 覆盖保存前归档旧内容需要存储端口 */
     private final FileStorage fileStorage;
 
     public FeFileManagerEnhancedService(FileUserRecordRepository userRecordRepository,
@@ -59,7 +59,7 @@ public class FeFileManagerEnhancedService {
     // ==================== 版本管理 ====================
 
     /**
-     * 20261115-chenweihua：P0-02 覆盖保存前归档当前内容。
+     * 02 覆盖保存前归档当前内容。
      * OnlyOffice 回调原先直接覆盖物理文件再递增 version_num，旧内容永久丢失、误保存不可回滚。
      * 本方法把旧内容复制到独立版本文件并写 fe_file_version（isCurrent=0 历史快照，
      * 主表始终代表当前内容）。物理复制在事务外执行（规范 §3.1 事务内禁文件 I/O），
@@ -119,7 +119,6 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-创建新版本记录
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createVersion(Long fileId, String fileName, Long fileSize, String fileSuffix,
@@ -158,7 +157,6 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-获取文件版本列表
      */
     public Map<String, Object> getVersionList(Long fileId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -207,7 +205,6 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-恢复历史版本
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean restoreVersion(Long historyVersionId) {
@@ -283,8 +280,7 @@ public class FeFileManagerEnhancedService {
     // ==================== 分片上传 ====================
 
     /**
-     * 20260330-初始化分片上传
-     * 20260910-完善：实现分片初始化逻辑
+     * 实现分片初始化逻辑
      */
     @Transactional(rollbackFor = Exception.class)
     public String initSliceUpload(FeFileSliceInitDTO dto, String userId) {
@@ -317,8 +313,7 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-检查已上传的分片
-     * 20260910-完善：返回已上传的分片索引列表
+     * 返回已上传的分片索引列表
      */
     public List<Integer> getUploadedSlices(String uploadId) {
         List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
@@ -331,8 +326,7 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-保存分片信息
-     * 20260910-完善：更新分片路径和哈希值
+     * 更新分片路径和哈希值
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveSliceInfo(String uploadId, int sliceIndex, String slicePath, String sliceHash) {
@@ -368,7 +362,6 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-检查是否所有分片都已上传
      */
     public boolean isAllSlicesUploaded(String uploadId) {
         List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
@@ -381,8 +374,7 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-合并分片（由异步任务执行）
-     * 20260910-完善：返回合并信息
+     * 返回合并信息
      */
     public Map<String, Object> getMergeInfo(String uploadId) {
         List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
@@ -420,7 +412,6 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-获取分片列表（用于取消上传）
      */
     public List<Map<String, Object>> getMergeInfoList(String uploadId) {
         List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
@@ -448,8 +439,7 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260330-取消分片上传
-     * 20260910-完善：使用批量删除优化性能
+     * 使用批量删除优化性能
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean cancelSliceUpload(String uploadId) {
@@ -459,8 +449,7 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260909-标记合并完成
-     * 20260910-完善：更新分片状态为已合并
+     * 更新分片状态为已合并
      */
     @Transactional(rollbackFor = Exception.class)
     public void markMergeComplete(String uploadId) {
@@ -469,8 +458,7 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260909-标记合并失败
-     * 20260910-完善：更新分片状态为失败
+     * 更新分片状态为失败
      */
     @Transactional(rollbackFor = Exception.class)
     public void markMergeFailed(String uploadId) {
@@ -479,8 +467,7 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260909-清理过期上传记录
-     * 20260910-完善：实现过期记录清理
+     * 实现过期记录清理
      */
     @Transactional(rollbackFor = Exception.class)
     public int cleanupExpiredUploads() {
@@ -491,16 +478,15 @@ public class FeFileManagerEnhancedService {
     }
 
     /**
-     * 20260910-扫描物理文件存在状态（高性能版本）
      * 扫描所有文件的物理存在状态并更新数据库标记
      * 优化：分批处理、批量更新、并发检查
-     * 
-     * 20261003-陈伟华：修复与定时任务 FileExistsCheckTask 口径不一致——
+     *
+     * 修复与定时任务 FileExistsCheckTask 口径不一致——
      * 1) 文件夹（dir/folder）为逻辑节点恒存在，统一标记 file_exists=1 并刷新检查时间，
      *    此前 continue 跳过导致残留历史误判的 0、检查时间不更新；
      * 2) 文件物理存在性统一走 FileExistsUtils.physicalFileExists（按存储根目录/basePath 反推），
      *    替代裸 new File() 相对路径判断，与列表查询/定时任务/完整性检查口径完全一致。
-     * 
+     *
      * @param userId 操作用户ID
      * @param userName 操作用户名
      * @return 扫描结果统计

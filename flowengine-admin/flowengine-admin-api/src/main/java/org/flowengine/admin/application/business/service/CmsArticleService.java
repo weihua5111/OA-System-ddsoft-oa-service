@@ -6,7 +6,6 @@ import org.flowengine.admin.domain.model.business.entity.CmsArticle;
 /**
  * CMS 文章服务
  *
- * @author 陈伟华
  */
 public interface CmsArticleService {
 

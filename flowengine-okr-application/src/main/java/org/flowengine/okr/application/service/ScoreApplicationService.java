@@ -32,7 +32,7 @@ import java.util.Map;
  * 评分应用服务（方案 §4 M6，8 项：引擎算分、三档达成、人工定稿、改分留因、
  * 分数锁定、0 基线保护、权重汇总、评分表导出）。
  *
- * <p>20261010-chenweihua：评分是本系统里唯一会流向<b>考核结果</b>的数据，
+ * <p>：评分是本系统里唯一会流向<b>考核结果</b>的数据，
  * 因此采用<b>两阶段定稿</b>：
  * <ol>
  *   <li>{@link #computeSuggest} 只写 suggestScore，代表「引擎口径下算出来是多少」；</li>
@@ -45,7 +45,7 @@ import java.util.Map;
  * 两种结果都是错的，因此这里的正确做法是<b>不出分</b>（suggestScore 置空），
  * 由人来判断这种 KR 该如何评定。
  *
- * <p><b>20261106-chenweihua（M6「改分留因」+ M7 自动留痕）</b>：定稿分每次改动都写一条留痕，
+ * <p><b> M7 自动留痕）</b>：定稿分每次改动都写一条留痕，
  * 原因取业务填写的 adjustReason。此前改分原因只存在评分行自身的 adjust_reason 列上，
  * <b>下一次改分会覆盖上一次</b>——于是「这个 0.6 是怎么变成 0.8 的」在第二次改动之后永久无法回答，
  * 而这恰恰是绩效申诉时唯一需要的问题。留痕表只追加，才撑得住申诉。
@@ -63,7 +63,7 @@ public class ScoreApplicationService {
     /**
      * 由引擎算出建议分（不落库，供预览）。
      *
-     * <p>20261010-chenweihua：返回对象而非 BigDecimal，是因为调用方还需要 scoreLevel 与
+     * <p>：返回对象而非 BigDecimal，是因为调用方还需要 scoreLevel 与
      * scoreBasis 快照；只返回分数会逼调用方自己再算一遍档位，档位阈值就有两处口径了。
      *
      * <p>三值缺一（尤其 currentValue 为空 = 还没打过卡）时不出分，
@@ -97,7 +97,7 @@ public class ScoreApplicationService {
     /**
      * 保存引擎建议分（正式落库一条评分记录）。
      *
-     * <p>20261010-chenweihua：同一 KR 已存在评分记录时更新而非插入——
+     * <p>：同一 KR 已存在评分记录时更新而非插入——
      * 一个 KR 在考核周期内只应有一条有效评分，多条会让「这个 KR 到底得几分」有歧义。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -127,7 +127,7 @@ public class ScoreApplicationService {
     /**
      * 人工定稿。
      *
-     * <p>20261010-chenweihua：定稿分与建议分不一致时必须说明原因。二者一致时可以不填——
+     * <p>：定稿分与建议分不一致时必须说明原因。二者一致时可以不填——
      * 要求「改都没改也要写理由」只会让人复制粘贴，反而稀释了真正需要解释的那些记录的信号。
      *
      * <p>未出分（suggestScore 为空）时<b>禁止定稿</b>：零基线的 KR 若允许直接定稿，
@@ -176,7 +176,7 @@ public class ScoreApplicationService {
     /**
      * 锁定评分。
      *
-     * <p>20261010-chenweihua：锁定是<b>终态</b>——代表该 KR 的考核结果已归档上报。
+     * <p>：锁定是<b>终态</b>——代表该 KR 的考核结果已归档上报。
      * 不提供解锁方法：需要更正时应当走新的评分记录或管理侧流程，
      * 一个可随时解锁的「锁定」等于没有锁定。
      */
@@ -223,7 +223,7 @@ public class ScoreApplicationService {
     /**
      * 周期评分表（方案 §4 M6「权重汇总、评分表导出」）。
      *
-     * <p>20261010-chenweihua：<b>只返回「有分可算」的行</b>。
+     * <p>：<b>只返回「有分可算」的行</b>。
      * 未出分的 KR（典型是 0 基线，引擎刻意不出分）如果留在表里、
      * 加权时又当 0 处理，就会把整个周期分数往下拽——那等于用「无法评定」
      * 去惩罚一个本来就没法评定的 KR。正确做法是整条剔除，并让调用方
@@ -246,7 +246,7 @@ public class ScoreApplicationService {
             return List.of();
         }
         List<FeOkrKeyResult> keyResults = keyResultRepository.selectByCycleId(cycleId).stream()
-                // 20261010-chenweihua（M10 接线）：评分属于绩效信息，
+                // 接线）：评分属于绩效信息，
                 // 跨部门可见性必须与目标/KR 一致，否则会出现
                 // 「目标看不到但分数查得到」这种绕过路径
                 .filter(kr -> scope.allowsDept(kr.getDeptId()) || scope.allowsOwner(kr.getOwnerId()))
@@ -313,7 +313,7 @@ public class ScoreApplicationService {
     /**
      * 按目标汇总周期分数（目标级加权平均）。
      *
-     * <p>20261010-chenweihua：与 {@link ObjectiveApplicationService} 的进度加权
+     * <p>：与 {@link ObjectiveApplicationService} 的进度加权
      * 保持同一口径（权重取 KR 权重，缺失按 1），否则「进度 80% 但得分 60%」
      * 这类现象会被误当成 bug 去查。
      *
@@ -343,7 +343,7 @@ public class ScoreApplicationService {
     /**
      * 周期评分表的一行。
      *
-     * <p>20261010-chenweihua：{@code weight} 是库里存的绝对权重（0-100），
+     * <p>：{@code weight} 是库里存的绝对权重（0-100），
      * {@code weightShare} 是在本周期已出分 KR 中归一化后的占比（合计 1）。
      * 两个都留着是因为它们的用途不同：展示要给人看「这个 KR 占 30 分权重」，
      * 计算要用占比。只留绝对权重会诱使调用方直接相乘得到 0-100 的分，
@@ -394,7 +394,7 @@ public class ScoreApplicationService {
 
     /**
      * 构造引擎口径快照。
-     * 20261010-chenweihua：手写 JSON 而不引 ObjectMapper——字段固定四个、
+     * 手写 JSON 而不引 ObjectMapper——字段固定四个、
      * 数值可控（BigDecimal.toString 无特殊字符），引 JSON 库只会增加一层不会失败的序列化。
      */
     private String buildBasis(FeOkrKeyResult kr) {

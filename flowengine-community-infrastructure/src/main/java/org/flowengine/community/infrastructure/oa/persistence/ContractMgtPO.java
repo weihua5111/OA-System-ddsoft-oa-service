@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  *
  * <p>主键 id 由数据库序列 seq_fe_oa_contract 生成，使用 INPUT 策略，insert 不主动赋值。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("fe_oa_contract")

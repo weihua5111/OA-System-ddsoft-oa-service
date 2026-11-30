@@ -8,7 +8,7 @@ import java.time.temporal.ChronoUnit;
 
 /**
  * 采购域应用层时间工具（契约 06 卷铁律：日期 yyyy-MM-dd、时间戳 yyyy-MM-dd HH:mm:ss）。
- * 20261117-chenweihua：demo 输出 ISO，后端统一规范化为契约格式。应用层不依赖 infrastructure 转换器，
+ * demo 输出 ISO，后端统一规范化为契约格式。应用层不依赖 infrastructure 转换器，
  * 故在此自备格式化/解析；解析失败按「空安全」返回 null（截止判断不误拦），不抛异常。
  */
 public final class ProcurementTime {

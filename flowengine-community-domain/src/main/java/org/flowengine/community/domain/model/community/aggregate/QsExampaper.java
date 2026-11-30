@@ -9,8 +9,6 @@ import java.util.Objects;
  * 试卷是社区模块的聚合根，包含试卷的完整业务逻辑。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class QsExampaper {
 

@@ -14,8 +14,6 @@ import java.util.Map;
 /**
  * 意见评分服务
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -62,7 +60,7 @@ public class OpinionScoreApplicationService {
 
         log.info("添加意见评分成功: id={}", saved.getId());
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     null, null, null,
@@ -121,7 +119,7 @@ public class OpinionScoreApplicationService {
         log.info("删除意见评分: id={}", id);
         OpinionScore score = opinionScoreRepository.findById(id);
         if (score != null) {
-            // 20260729-新增：写操作日志到 fe_wf_operate_log。
+            // 写操作日志到 fe_wf_operate_log。
             try {
                 processOperateLogService.addInstOperateLog(
                         null, null, null,

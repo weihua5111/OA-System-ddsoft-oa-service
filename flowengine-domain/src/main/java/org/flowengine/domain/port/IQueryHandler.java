@@ -31,8 +31,6 @@ import java.util.concurrent.CompletableFuture;
  * @param <Q> 查询类型
  * @param <R> 结果类型
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 public interface IQueryHandler<Q, R> {
 

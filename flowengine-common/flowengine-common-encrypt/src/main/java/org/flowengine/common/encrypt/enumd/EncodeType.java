@@ -3,7 +3,6 @@ package org.flowengine.common.encrypt.enumd;
 /**
  * 编码类型
  *
- * @author 老马
  * @version 4.6.0
  */
 public enum EncodeType {

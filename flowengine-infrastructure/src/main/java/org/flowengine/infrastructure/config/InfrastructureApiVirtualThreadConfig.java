@@ -24,9 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>
  * 配置开关：flowengine.infrastructure.api.virtualthread.enabled（默认true）
  *
- * @author 陈伟华
- * @note 20260402-陈伟华-新增：JDK 25虚拟线程配置
- * @note 20260412-迁移：从 flowengine-api 迁移至 Infrastructure 层
+ * ：JDK 25虚拟线程配置
+ * ：从 flowengine-api 迁移至 Infrastructure 层
  */
 @AutoConfiguration
 public class InfrastructureApiVirtualThreadConfig {

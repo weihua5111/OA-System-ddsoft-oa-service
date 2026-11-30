@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20261026-chenweihua
  * FeCrmReimbursement 领域实体 ↔ 持久化对象转换器（映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  *
  * <p>expense_ids 在库里是 jsonb、领域层是 List&lt;String&gt;，转换在 infrastructure 收口：
@@ -77,7 +76,7 @@ public final class FeCrmReimbursementConverter {
 
     /**
      * jsonb 文本 → id 列表。
-     * 20261026-chenweihua：库里存的是历史写入的文本，脏数据不能拖垮整次查询，
+     * 库里存的是历史写入的文本，脏数据不能拖垮整次查询，
      * 解析失败按空列表处理并由调用方看到「没有关联费用」，而不是抛异常让列表页 500。
      */
     private static List<String> parseExpenseIds(String json) {

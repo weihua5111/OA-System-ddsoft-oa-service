@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-业务应用 Controller
+ * 业务应用 Controller
  * 迁移自 jeespring-formdesign/FormApplicationController.java
  */
 @RestController
@@ -24,7 +24,7 @@ public class FormApplicationController {
     private final FormApplicationService formApplicationService;
 
     /**
-     * 20260328-陈伟华-根据ID列表查询应用
+     * 根据ID列表查询应用
      */
     @PostMapping("/findByIds")
     public R<List<Map<String, Object>>> findByIds(@RequestBody Map<String, Object> params) {
@@ -40,7 +40,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-查询应用列表
+     * 查询应用列表
      */
     @GetMapping("/findList")
     public R<List<Map<String, Object>>> findList(
@@ -59,7 +59,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-分页查询应用
+     * 分页查询应用
      */
     @GetMapping("/findPage")
     public R<Map<String, Object>> findPage(
@@ -87,7 +87,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-获取带角标的应用列表
+     * 获取带角标的应用列表
      */
     @GetMapping("/findSubscriptAppList")
     public R<Map<String, Object>> findSubscriptAppList(
@@ -106,7 +106,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-获取批量角标数量
+     * 获取批量角标数量
      */
     @GetMapping("/getBatchBadgeCount")
     public R<Map<String, Integer>> getBatchBadgeCount(@RequestParam String appIds) {
@@ -120,7 +120,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-获取角标列表（无角标）
+     * 获取角标列表（无角标）
      */
     @GetMapping("/findSubscriptAppListNoSubscript")
     public R<Map<String, Object>> findSubscriptAppListNoSubscript(
@@ -139,7 +139,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-获取置顶应用列表
+     * 获取置顶应用列表
      */
     @GetMapping("/getTopAppList")
     public R<List<Map<String, Object>>> getTopAppList(
@@ -158,7 +158,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-保存应用
+     * 保存应用
      */
     // R2-F-05：全局应用注册表写操作无已注册权限点，按规范用管理员内联守卫，不新增未注册权限点
     @PostMapping("/save")
@@ -179,7 +179,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-删除应用
+     * 删除应用
      * R2-F-05：删除误用 GET（CSRF 面），改为 DELETE；保留受管理员守卫的 GET 兼容旧前端。
      * 全局注册表删除无已注册权限点，按规范用管理员内联守卫。
      */
@@ -203,7 +203,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-查询最近使用的应用
+     * 查询最近使用的应用
      */
     @GetMapping("/findUsedApplication")
     public R<Map<String, Object>> findUsedApplication(@RequestParam(required = false) String source) {
@@ -217,7 +217,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-插入最近使用应用
+     * 插入最近使用应用
      */
     @GetMapping("/insertUsedApplication")
     public R<Void> insertUsedApplication(@RequestParam String appId) {
@@ -232,7 +232,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-获取应用详情
+     * 获取应用详情
      */
     @GetMapping("/findOne")
     public R<Map<String, Object>> findOne(@RequestParam String id) {
@@ -246,7 +246,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-根据UUID获取应用
+     * 根据UUID获取应用
      */
     @GetMapping("/findByUuid")
     public R<Map<String, Object>> findByUuid(@RequestParam String uuid) {
@@ -260,7 +260,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-更新排序
+     * 更新排序
      */
     // R2-F-05：全局排序属注册表管理写操作，管理员内联守卫
     @PostMapping("/updateSortNo")
@@ -286,7 +286,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-保存我的应用
+     * 保存我的应用
      */
     @PostMapping("/saveMyApp")
     public R<Void> saveMyApp(@RequestBody Map<String, Object> params) {
@@ -306,7 +306,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-删除我的应用
+     * 删除我的应用
      */
     @DeleteMapping("/deleteMyApp")
     public R<Void> deleteMyApp(@RequestBody Map<String, Object> params) {
@@ -326,7 +326,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-获取我的应用列表
+     * 获取我的应用列表
      */
     @GetMapping("/findMyAppList")
     public R<List<Map<String, Object>>> findMyAppList() {
@@ -341,7 +341,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-获取应用角标数量
+     * 获取应用角标数量
      */
     @GetMapping("/findSubscriptAppNumById")
     public R<Integer> findSubscriptAppNumById(@RequestParam(required = false) String id) {
@@ -355,7 +355,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-置顶应用
+     * 置顶应用
      */
     @PostMapping("/updateDesc")
     public R<Void> updateDesc(@RequestBody List<Map<String, Object>> list) {
@@ -370,7 +370,7 @@ public class FormApplicationController {
     }
 
     /**
-     * 20260328-陈伟华-获取角标列表（APP专用）
+     * 获取角标列表（APP专用）
      */
     @GetMapping("/findAppSubscriptAppList")
     public R<List<Map<String, Object>>> findAppSubscriptAppList(

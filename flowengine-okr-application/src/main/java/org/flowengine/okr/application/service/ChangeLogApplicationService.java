@@ -20,7 +20,7 @@ import java.util.Set;
  * 变更留痕应用服务（方案 §4 M7，5 项：自动留痕、原因必填、before/after 快照、
  * 变更历史、周期内全量审计）。
  *
- * <p>20261010-chenweihua：本服务是 OKR 的「黑匣子」。目标与 KR 一经确立就不该被静默改动，
+ * <p>：本服务是 OKR 的「黑匣子」。目标与 KR 一经确立就不该被静默改动，
  * 而现实中一定会改（业务变了、人走了、指标定错了）。留痕的意义不是阻止改动，
  * 而是让每一次改动都留下「谁、何时、从什么改成什么、为什么」这四个问题的答案。
  *
@@ -30,7 +30,7 @@ import java.util.Set;
  * <p><b>为什么原因必填</b>：无原因的变更记录在复盘时等价于没有记录——只能看到
  * 「目标从 100 变成 120」，却不知道是主动上调还是被迫下调。这两个方向的管理含义完全相反。
  *
- * <p><b>20261010-chenweihua（M10 数据权限：刻意不接入）</b>：本服务不注入
+ * <p><b> 数据权限：刻意不接入）</b>：本服务不注入
  * {@code OkrDataScopeResolver}，这是<b>决定</b>而非遗漏。理由：
  * ①留痕的定位是<b>审计</b>——审计数据的价值恰恰在于完整，按部门裁剪会得到
  * 一份「看起来没问题」的残缺审计，比不做更糟；②它的接口权限是
@@ -38,7 +38,7 @@ import java.util.Set;
  * ③方案 §4 M10 要求的是「业务数据可见性对齐」，留痕不属于业务数据。
  * 若将来把留痕开放给普通用户，必须在此处补上范围过滤，而不是靠接口权限兜底。
  *
- * <p>20261106-chenweihua：上面 ② 里的权限码已换成 {@code okr:changelog:list}（读）
+ * <p>：上面 ② 里的权限码已换成 {@code okr:changelog:list}（读）
  * 与 {@code okr:changelog:add}（手动补记）。写端点原先复用只读的 okr:cycle:query，
  * 等于「能看留痕的人就能伪造留痕」，故拆组；结论不变——本服务仍不做部门级裁剪。
  */
@@ -49,7 +49,7 @@ public class ChangeLogApplicationService {
 
     /**
      * 合法目标类型。
-     * 20261010-chenweihua：白名单而非自由字符串——留痕要支持「查这个目标的所有变更」，
+     * 白名单而非自由字符串——留痕要支持「查这个目标的所有变更」，
      * 自由字符串下「objective」「okr_objective」「O」三种写法会让查询必然漏数据。
      */
     private static final Set<String> TARGET_TYPES = Set.of("cycle", "objective", "key_result", "plan", "score", "blocker");
@@ -65,7 +65,7 @@ public class ChangeLogApplicationService {
     /**
      * 记录一条变更。
      *
-     * <p>20261010-chenweihua：beforeValue/afterValue 允许为空——新建与删除各只有一边有值。
+     * <p>：beforeValue/afterValue 允许为空——新建与删除各只有一边有值。
      * 强制两边都传会逼调用方编造一个假快照，那比空值更有害。
      *
      * @param targetType  目标类型（cycle/objective/key_result/score/blocker）
@@ -175,7 +175,7 @@ public class ChangeLogApplicationService {
     /**
      * 空串放行（新建/删除本来就只有一侧有值），非空则必须是合法 JSON。
      *
-     * <p>20261106-chenweihua：放行纯空白以外的所有非法文本会带来一次数据库异常，
+     * <p>：放行纯空白以外的所有非法文本会带来一次数据库异常，
      * 而 {@code Types.OTHER} 绑定下 PostgreSQL 的报错只说 "invalid input syntax for type json"，
      * 不带字段名——调用方收到这句话无法定位是自己哪一侧传错。
      */

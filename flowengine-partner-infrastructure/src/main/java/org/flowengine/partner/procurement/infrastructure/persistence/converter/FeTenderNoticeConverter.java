@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderNotice;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderNoticePO;
 
 /**
- * 招标公告实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：publishAt/registerDeadline 带小时、publicityUntil 日期。
+ * 招标公告实体 ↔ PO 转换器（06 卷，手写）。：publishAt/registerDeadline 带小时、publicityUntil 日期。
  */
 public final class FeTenderNoticeConverter {
 

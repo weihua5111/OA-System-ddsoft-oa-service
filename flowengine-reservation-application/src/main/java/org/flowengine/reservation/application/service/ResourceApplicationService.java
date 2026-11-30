@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 受约资源应用服务。
- * 20261007-chenweihua：P4 后台「资源管理」页（P4-28）依赖 /reservation/resource/{page,save,remove}，
+ * P4 后台「资源管理」页（P4-28）依赖 /reservation/resource/{page,save,remove}，
  * 而 §1.4 冻结的 /reservation/resource/page 此前完全没有后端实现——DDL 有表、代码缺位。
  * 本服务补齐资源 CRUD，路径对齐 §1.4，前端无需改动。
  */

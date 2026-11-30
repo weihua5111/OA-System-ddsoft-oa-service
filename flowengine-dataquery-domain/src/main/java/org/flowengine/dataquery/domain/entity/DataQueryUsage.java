@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 使用者查询次数计数（表 fe_data_query_usage）。
- * 20261116-chenweihua：按「使用者」计数 —— 登录用户按 userId，匿名按 IP，
+ * 按「使用者」计数 —— 登录用户按 userId，匿名按 IP，
  * 同一个公开链接被多人访问时互不占用额度。
  */
 @Data

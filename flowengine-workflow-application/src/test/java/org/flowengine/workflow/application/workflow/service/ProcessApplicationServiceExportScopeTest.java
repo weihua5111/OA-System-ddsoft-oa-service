@@ -45,7 +45,7 @@ import static org.mockito.Mockito.when;
  *   <li>管理员才放开全部（白名单传 null）。</li>
  * </ol>
  * <p>
- * <b>20261015-chenweihua 校准</b>：原用例按 {@code StpUtil.getLoginIdAsString()}（登录标识
+ * <b> 校准</b>：原用例按 {@code StpUtil.getLoginIdAsString()}（登录标识
  * {@code sys_user:2}）构造期望值，但 {@code fe_wf_inst_info.starter} 实测存的是<b>数字用户 ID</b>
  * （{@code "1"}），且数据范围已从单个发起人扩为「本人 + 本部门」的白名单集合，
  * 故这里改为 mock {@code LoginHelper} 并断言传入仓储的发起人集合内容。
@@ -138,7 +138,7 @@ class ProcessApplicationServiceExportScopeTest {
             verify(documentProcessingService).exportFlowDataToOss(any(ExportFlowDataDTO.class), captor.capture());
 
             // 本人（数字 ID，与 starter 列同口径）+ 本部门成员 + 永不命中的哨兵
-            // 20261015-chenweihua 自审补强：原断言只有 contains，若哪天实现误把
+            // 自审补强：原断言只有 contains，若哪天实现误把
             // 无关部门/全量用户并进来（范围被放宽），contains 仍然通过。
             // 这里补精确大小与哨兵断言，把「恰好是这几个」锁死。
             assertThat(captor.getValue()).contains("2", "3", "4");

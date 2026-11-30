@@ -23,7 +23,6 @@ import java.util.Arrays;
 /**
  * WebSocket 配置
  *
- * @author zendwang
  */
 @AutoConfiguration
 @ConditionalOnProperty(value = "websocket.enabled", havingValue = "true")

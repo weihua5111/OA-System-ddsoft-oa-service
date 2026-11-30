@@ -3,12 +3,10 @@ package org.flowengine.filemanager.domain.model.filemanager.value;
 import lombok.Getter;
 
 /**
- * 20260402-分享状态值对象
  *
  * 表示文件分享的不同状态
  * 值对象是不可变的，只能通过工厂方法创建
  *
- * @author 陈伟华
  */
 @Getter
 public enum ShareStatus {
@@ -40,7 +38,6 @@ public enum ShareStatus {
     }
 
     /**
-     * 20260402-根据状态码获取枚举
      *
      * @param code 状态码
      * @return 对应的枚举值，如果未找到则返回null
@@ -58,7 +55,6 @@ public enum ShareStatus {
     }
 
     /**
-     * 20260402-检查是否为可用状态
      *
      * @param code 状态码
      * @return true 表示可用
@@ -68,7 +64,6 @@ public enum ShareStatus {
     }
 
     /**
-     * 20260402-检查是否已失效
      *
      * @param code 状态码
      * @return true 表示已失效
@@ -81,7 +76,6 @@ public enum ShareStatus {
     }
 
     /**
-     * 20260402-检查是否为有效状态
      *
      * @return true 表示有效
      */
@@ -90,7 +84,6 @@ public enum ShareStatus {
     }
 
     /**
-     * 20260402-检查是否已过期
      *
      * @return true 表示已过期
      */
@@ -99,7 +92,6 @@ public enum ShareStatus {
     }
 
     /**
-     * 20260402-检查是否已删除
      *
      * @return true 表示已删除
      */
@@ -108,7 +100,6 @@ public enum ShareStatus {
     }
 
     /**
-     * 20260402-从分享对象判断状态
      *
      * @param delFlag 删除标志
      * @param effectiveTime 生效时间

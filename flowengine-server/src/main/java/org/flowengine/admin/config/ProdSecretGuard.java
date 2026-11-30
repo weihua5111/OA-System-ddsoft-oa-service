@@ -126,7 +126,7 @@ public class ProdSecretGuard {
         collectIfEnvMissing(violations, ACTUATOR_PASSWORD_ENV_KEYS,
                 "spring.boot.admin.client.password", "ACTUATOR_BASIC_PASSWORD",
                 "未通过环境变量注入 Actuator BasicAuth 口令");
-        // 20261106-chenweihua-审计整改（BE-02）：OnlyOffice 回调验签密钥默认值随源码公开。
+        // OnlyOffice 回调验签密钥默认值随源码公开。
         // 入站回调 Sx 校验开启（require-callback-token=true）时，攻击者拿到该默认值即可对
         // status=2 + url 的历史载荷重新签名，等价于"服务端信任的下载源"被接管，须纳入自检。
         collectIfDefault(violations, onlyofficeJwtSecret, List.of(DEFAULT_ONLYOFFICE_JWT_SECRET),

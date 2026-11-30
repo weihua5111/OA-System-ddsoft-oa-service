@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * Studio 画布仓储实现
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor

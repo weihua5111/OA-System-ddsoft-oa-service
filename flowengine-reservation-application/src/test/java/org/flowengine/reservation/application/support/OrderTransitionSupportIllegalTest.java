@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 /**
  * 状态流转的非法路径拦截测试。
  *
- * <p>20261007-chenweihua：这组用例对应手册 §2.2 验收判据第 3 条「非法流转抛异常」。
+ * <p>：这组用例对应手册 §2.2 验收判据第 3 条「非法流转抛异常」。
  * 判据原文写的是 {@code IllegalStateTransitionException}，但项目实际用的是
  * {@code ReservationDomainException.illegalTransition}——它返回 {@link ServiceException}，
  * 且该异常工厂的类注释已说明取舍理由（{@code ServiceException} 是 final 不可继承，

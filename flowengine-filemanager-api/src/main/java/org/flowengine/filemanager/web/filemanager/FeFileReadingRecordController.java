@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-文件阅读记录 Controller
+ * Controller
  */
 @Slf4j
 @Validated
@@ -36,7 +36,6 @@ public class FeFileReadingRecordController {
     // ==================== 开始/结束阅读 ====================
 
     /**
-     * 20260603-开始阅读记录
      *
      * @param fileId 文件ID
      * @param request HTTP请求
@@ -71,7 +70,6 @@ public class FeFileReadingRecordController {
     }
 
     /**
-     * 20260603-结束阅读记录
      *
      * @param recordId 阅读记录ID
      * @return 结束阅读结果
@@ -105,7 +103,6 @@ public class FeFileReadingRecordController {
     }
 
     /**
-     * 20260603-暂停阅读
      *
      * @param recordId 阅读记录ID
      * @return 暂停结果
@@ -131,7 +128,6 @@ public class FeFileReadingRecordController {
     }
 
     /**
-     * 20260603-继续阅读
      *
      * @param recordId 阅读记录ID
      * @return 继续阅读结果
@@ -159,7 +155,6 @@ public class FeFileReadingRecordController {
     // ==================== 阅读历史 ====================
 
     /**
-     * 20260603-获取阅读历史
      *
      * @param fileId 文件ID（可选）
      * @param fileName 文件名（可选，用于模糊搜索）
@@ -199,7 +194,6 @@ public class FeFileReadingRecordController {
     }
 
     /**
-     * 20260603-获取最近阅读
      *
      * @param limit 数量限制
      * @return 最近阅读列表
@@ -220,7 +214,6 @@ public class FeFileReadingRecordController {
     }
 
     /**
-     * 20260603-删除阅读记录
      *
      * @param recordId 阅读记录ID
      * @return 删除结果
@@ -251,7 +244,6 @@ public class FeFileReadingRecordController {
     // ==================== 阅读统计 ====================
 
     /**
-     * 20260603-获取阅读统计
      *
      * @return 阅读统计数据
      */
@@ -279,7 +271,6 @@ public class FeFileReadingRecordController {
     }
 
     /**
-     * 20260603-获取文件阅读统计（管理端用）
      *
      * @param fileId 文件ID
      * @return 文件阅读统计数据
@@ -299,7 +290,6 @@ public class FeFileReadingRecordController {
     }
 
     /**
-     * 20260603-获取文件的所有阅读记录（管理端用）
      *
      * @param fileId 文件ID
      * @param pageNo 页码

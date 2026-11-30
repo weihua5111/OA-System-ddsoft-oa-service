@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261111-chenweihua：问卷模板（quire）表单模式接口（B 线 T0-13，契约 §5 的 9 个端点）。
+ * 问卷模板（quire）表单模式接口（B 线 T0-13，契约 §5 的 9 个端点）。
  *
  * <p>基路径 {@code /fe/file/office/quire}，不在 security.excludes 里，走全局 Sa-Token 登录校验；
  * 读权限 = 文件可下载，写权限 = 文件可编辑，复用 filemanager 既有授权。</p>

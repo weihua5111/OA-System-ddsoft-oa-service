@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 资源标签仓储。
- * 20261007-chenweihua：派单能力匹配读 (tag_type, tag_value) 组合，
+ * 派单能力匹配读 (tag_type, tag_value) 组合，
  * 后台管理读 resource_id 维度，两条读路径分开暴露。
  */
 public interface FeRsvResourceTagRepository {

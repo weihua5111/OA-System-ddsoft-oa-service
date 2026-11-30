@@ -14,7 +14,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvCredentialPO;
 
 /**
  * 数字凭证仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件 + 显式逻辑删除（与 Portal 同约定，不依赖 @TableLogic）。
+ * 显式 del_flag 条件 + 显式逻辑删除（与 Portal 同约定，不依赖 @TableLogic）。
  * 条件更新直接透传 Mapper XML 的谓词方法，应用层不拼并发条件。
  */
 @RequiredArgsConstructor

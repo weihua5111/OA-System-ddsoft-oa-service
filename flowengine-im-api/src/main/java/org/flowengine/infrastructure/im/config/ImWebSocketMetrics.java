@@ -25,8 +25,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * - SSE 连接数统计
  * - 心跳检测统计
  *
- * @author ChenWeihua
- * @since 2026-04-06
  */
 @Service
 @RequiredArgsConstructor

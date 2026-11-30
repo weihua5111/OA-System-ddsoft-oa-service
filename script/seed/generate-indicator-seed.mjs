@@ -1,5 +1,5 @@
 /**
- * 20261115-chenweihua 指标监测种子 SQL 生成器（一次性工具，生成物进 Flyway）
+ * 指标监测种子 SQL 生成器（一次性工具，生成物进 Flyway）
  *
  * 输入：indicator-demo-dump.json（由 oa-web 演示层 vitest dump 导出，固定种子可复现）
  * 输出：V20261115_20/21/22 三个幂等迁移（ON CONFLICT DO NOTHING，重放安全）
@@ -38,7 +38,7 @@ function q(v) {
   if (typeof v === 'number') return String(v);
   return `'${String(v).replace(/'/g, "''")}'`;
 }
-// 20261115-chenweihua JSON 列只序列化、不预包 SQL 引号——insert() 里 q() 会统一包一次；
+// JSON 列只序列化、不预包 SQL 引号——insert() 里 q() 会统一包一次；
 // 早期版本在此处先 q() 一遍导致 '''…''' 双重包裹，库内 JSON 全部解析失败（冒烟自测抓出）。
 const json = v => (v === null || v === undefined ? null : JSON.stringify(v));
 const audit = { create_by: 1, create_time: SEED_TIME, update_by: 1, update_time: SEED_TIME };

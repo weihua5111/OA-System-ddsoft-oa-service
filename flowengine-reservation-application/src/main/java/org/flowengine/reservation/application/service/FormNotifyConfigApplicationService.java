@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 表单与通知配置应用服务。
- * 20261007-chenweihua：把三段表单与通知模板放一处——它们都是「服务的附属配置」，
+ * 把三段表单与通知模板放一处——它们都是「服务的附属配置」，
  * 后台配置服务时通常在同一屏里一起编辑。
  */
 @Slf4j
@@ -244,7 +244,7 @@ public class FormNotifyConfigApplicationService {
     /**
      * 按渠道去重，服务级模板覆盖全局模板。
      *
-     * <p>20261007-chenweihua：仓储已把服务级与全局模板都取回（SQL 里 service_id 的
+     * <p>：仓储已把服务级与全局模板都取回（SQL 里 service_id 的
      * isNull/or 不好在 wrapper 侧再筛一次），这里在内存按渠道去重——
      * 服务级命中就丢弃同渠道的全局模板，保证一个渠道只发一条通知。
      */

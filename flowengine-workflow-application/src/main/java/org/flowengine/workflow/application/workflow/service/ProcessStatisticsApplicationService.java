@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
  * <p>
  * 包含柱状图、饼图、表单设计统计、月度工作数据等功能
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

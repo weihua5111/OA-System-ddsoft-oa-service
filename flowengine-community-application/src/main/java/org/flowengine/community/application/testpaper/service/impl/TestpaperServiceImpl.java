@@ -24,8 +24,6 @@ import java.util.stream.Collectors;
 /**
  * 试卷服务实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

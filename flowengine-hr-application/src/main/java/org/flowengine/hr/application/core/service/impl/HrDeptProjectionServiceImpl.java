@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 部门只读投影应用服务实现。
- * 20261117-chenweihua：部门主数据真源 sys_dept，人事侧只读无写端点；部门量级小，全量列表前端组树。
+ * 部门主数据真源 sys_dept，人事侧只读无写端点；部门量级小，全量列表前端组树。
  */
 @Service("hrDeptProjectionService")
 @RequiredArgsConstructor

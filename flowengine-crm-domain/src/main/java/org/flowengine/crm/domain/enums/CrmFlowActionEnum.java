@@ -3,7 +3,7 @@ package org.flowengine.crm.domain.enums;
 /**
  * CRM 审批轨迹动作（BP-04）。
  *
- * <p>20261104-chenweihua：轨迹表里记的是「动作」，与
+ * <p>：轨迹表里记的是「动作」，与
  * {@link ApprovalActionEnum} 记的是「审批结果」不是一回事：
  * <ul>
  *   <li>{@code ApprovalActionEnum} 是 approve 接口的入参取值，
@@ -33,7 +33,7 @@ public enum CrmFlowActionEnum {
     /**
      * 完结工单。
      *
-     * <p>20261104-chenweihua：工单 / 任务不是审批型单据，没有审批单也没有审批轨迹，
+     * <p>：工单 / 任务不是审批型单据，没有审批单也没有审批轨迹，
      * 但它们同样需要一条「谁在什么时候把单子推到哪一步」的流水 ——
      * 原型的工单详情与任务详情都有动态区，此前只能写死文案。
      * 所以这张流水表既是审批轨迹，也是流程型单据的操作轨迹。

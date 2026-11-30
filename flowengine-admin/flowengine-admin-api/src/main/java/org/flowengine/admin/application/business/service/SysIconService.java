@@ -30,7 +30,7 @@ public interface SysIconService {
     List<String> listCategories();
 
     /**
-     * 20261123-chenweihua：登记图标（文件已由统一入口上传）。
+     * 登记图标（文件已由统一入口上传）。
      *
      * <p>本方法不再接收 multipart：字节流只允许从 {@code /admin/file_upload/direct} 进入，
      * 这里只校验 fileHref 归属 avatar 模块并写 sys_icon 记录。</p>

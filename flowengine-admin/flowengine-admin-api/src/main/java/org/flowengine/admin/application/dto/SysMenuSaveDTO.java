@@ -23,7 +23,7 @@ public class SysMenuSaveDTO implements Serializable {
 
     /**
      * 所属菜单套 ID，对应 sys_menu.type 列（实体字段 {@code SysMenuEntity.typeId}）。
-     * 20261015：此前 DTO 缺此字段，导致通过本接口新建的菜单落库后 type 为空，
+     * 此前 DTO 缺此字段，导致通过本接口新建的菜单落库后 type 为空，
      * 无法归属到任何菜单套 —— 前端「角色授权」按菜单套过滤时就看不到它。
      * 端上补该字段后，授权弹框的虚拟按钮节点（F 类型）才能挂到正确的菜单套下。
      */

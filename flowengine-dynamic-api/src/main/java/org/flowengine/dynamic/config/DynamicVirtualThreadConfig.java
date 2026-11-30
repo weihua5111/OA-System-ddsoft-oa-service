@@ -17,8 +17,7 @@ import java.util.concurrent.Executors;
  * - 每个虚拟线程占用约1KB栈空间（vs传统线程约1MB）
  * - 虚拟线程按需创建，支撑高并发动态表单
  *
- * @author 陈伟华
- * @note 20260415-优化：JDK 25 全面支持虚拟线程，替代传统固定线程池
+ * ：JDK 25 全面支持虚拟线程，替代传统固定线程池
  */
 @Configuration
 public class DynamicVirtualThreadConfig {

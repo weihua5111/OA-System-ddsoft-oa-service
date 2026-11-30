@@ -15,18 +15,18 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 20260401-完善-文件权限管理服务
+ * 文件权限管理服务
  * 100%实现：用户/角色/部门/级别权限 + logger日志权限
  * 对应oa-jees…系统：FileAuthOperation
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileAuthService {
 
     /**
-     * 20261019-安全加固（SEC-02-07）：批量授权的规模上限。
+     * 02-07）：批量授权的规模上限。
      *
      * <p>{@link #BATCH_GRANT_MAX_DIMENSION} 限制单个维度（授权类型 / 授权对象 / 权限位）的长度；
      * {@link #BATCH_GRANT_MAX_COMBINATIONS} 限制三维笛卡尔积——后者才是真正决定写库次数的量。
@@ -61,7 +61,6 @@ public class FeFileAuthService {
     // ==================== 权限操作 ====================
 
     /**
-     * 20260401-授权/取消授权
      * @param fileId 文件ID
      * @param authType 权限类型(user/role/dept/userGrade/deptGrade/companyGrade)
      * @param targetId 目标ID
@@ -70,7 +69,7 @@ public class FeFileAuthService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void grantPermission(Long fileId, String authType, String targetId, String permission, boolean granted, String userId) {
-        // 20261005-chenweihua-P0-5 前置校验：仅文件所有者（或已持有 owner 权限位=1 的用户）可授权，
+        // 前置校验：仅文件所有者（或已持有 owner 权限位=1 的用户）可授权，
         //   杜绝任意登录用户通过 /auth/grant 给自己授予任意文件的 owner 权限实现权限无限提升。
         requireOwnerOrAdmin(fileId, userId);
 
@@ -113,7 +112,7 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20261005-chenweihua-P0-5 归属断言：授权前必须确认操作者是文件所有者，
+     * P0-5 归属断言：授权前必须确认操作者是文件所有者，
      *   或该文件对操作者已存在 owner 权限记录（owner 授权位=1）。
      *   文件不存在或未持有 owner 权限时抛 ServiceException，防止越权授权（权限提升）。
      */
@@ -143,9 +142,8 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260401-批量授权
      *
-     * <p>20261019-安全加固（SEC-02-07）：补批量规模上限。
+     * <p>：补批量规模上限。
      *
      * <p><b>原缺陷</b>：三层 for 循环（authTypes × targetIds × permissions）无任何规模约束，
      * 而每次 {@code grantPermission} 内部还会继续更新父目录权限并写库。
@@ -194,8 +192,7 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260904-更新父目录的读权限
-     * 
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：修复NPE风险
@@ -227,16 +224,15 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20261005-陈伟华：父目录权限递归的最大深度
+     * 父目录权限递归的最大深度
      * 正常目录树深度远小于此值，此上限只用于兜底「file_parent_id 成环」的脏数据：
      * 成环时若不设限会栈溢出导致请求500，而不是安静地停在一层。
      */
     private static final int MAX_PARENT_DEPTH = 64;
 
     /**
-     * 20260904-开通父级读权限
      *
-     * 20261005-chenweihua：终止条件由 file_floor 魔数（<=1 / >2）改为「父节点是否存在」。
+     * 终止条件由 file_floor 魔数（<=1 / >2）改为「父节点是否存在」。
      *   原条件依赖 file_floor 正确，但该字段历史写入点一律取「非根即 1」，
      *   导致第 3 层父目录的读权限从未真正开通；层级修复后按父链自然上溯至根。
      *   同时增加深度上限兜底，防止file_parent_id 成环导致栈溢出。
@@ -263,9 +259,8 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260904-删除父级读权限
      *
-     * 20261005-chenweihua：终止条件同上，改为沿父链自然上溯至根
+     * 终止条件同上，改为沿父链自然上溯至根
      */
     private void delParentReadAuth(Long parentId, String authType, String targetId, String userId) {
         delParentReadAuth(parentId, authType, targetId, userId, 0);
@@ -302,7 +297,6 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260401-设置文件权限
      */
     private void setPermissionToFile(Long fileId, String authType, String targetId, 
                                      String permission, String value, String userId) {
@@ -340,7 +334,6 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260401-检查权限
      */
     public boolean checkPermission(Long fileId, String authType, String targetId, String permission) {
         List<FileAuth> auths = authRepository.findByFileId(fileId);
@@ -369,7 +362,6 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260401-检查用户最终权限（综合继承链）
      */
     public Map<String, Boolean> getUserFinalPermissions(Long fileId, String userId, String roleId, 
                                                         String deptId, Integer userGrade, 
@@ -445,8 +437,7 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260904-获取权限继承链
-     * 
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：修复NPE风险
@@ -469,14 +460,12 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260401-获取文件所有权限信息
      */
     public List<FileAuth> getFileAuths(Long fileId) {
         return authRepository.findByFileId(fileId);
     }
 
     /**
-     * 20260904-获取文件所有权限信息（转换为Map格式）
      */
     public List<Map<String, Object>> getFileAuthsAsMap(Long fileId) {
         List<FileAuth> auths = authRepository.findByFileId(fileId);
@@ -509,7 +498,6 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260904-根据文件路径获取文件ID
      * j系统使用fileHref（文件路径）作为参数
      */
     public Long getFileIdByPath(String fileHref) {
@@ -521,7 +509,6 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260401-获取指定类型的权限列表
      */
     public List<FileAuth> getAuthsByType(Long fileId, String permission) {
         List<FileAuth> auths = authRepository.findByFileId(fileId);
@@ -531,7 +518,6 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260401-删除文件所有权限
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteFileAuths(Long fileId, String userId) {
@@ -570,7 +556,6 @@ public class FeFileAuthService {
     }
 
     /**
-     * 20260401-获取权限类型映射
      */
     public static Map<String, String> getAuthTypeMap() {
         return AUTH_TYPE_MAP;

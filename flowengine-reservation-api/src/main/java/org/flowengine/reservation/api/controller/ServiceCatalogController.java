@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 服务目录接口（前台广场/首页）。
- * 20261007-chenweihua：P2-29。
+ * 29。
  *
  * <p>路径挂 {@code /reservation/catalog} 而不是 {@code /reservation}：
  * 后者与服务模块的 {@code /reservation/service/**}、{@code /reservation/slot/**}

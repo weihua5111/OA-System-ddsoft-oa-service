@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 
 /**
  * 表单版本历史持久化对象 - 对应 fe_wf_form_version 表
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_form_version")

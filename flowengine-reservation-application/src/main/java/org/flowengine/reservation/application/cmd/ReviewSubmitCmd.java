@@ -2,7 +2,7 @@ package org.flowengine.reservation.application.cmd;
 
 /**
  * 提交评价入参。
- * 20261007-chenweihua：P3-18。scores/tags 用 JSON 字符串，
+ * 18。scores/tags 用 JSON 字符串，
  * 因为评价维度随服务类型可配（会议室评「设备完好」，医生评「沟通耐心」），
  * 定死字段会让配置维度变成改表。
  *

@@ -16,14 +16,12 @@ import java.util.stream.Collectors;
  * 流程抄送仓储适配器实现（DDD Infrastructure 层）
  * 通过 WorkflowCcMapper 操作 fe_wf_cc 表。
  * <p>
- * 20261013-A0-2 架构整改：application 层不再穿透 Mapper/PO。
+ * 2 架构整改：application 层不再穿透 Mapper/PO。
  * <p>
  * <b>薄委托</b>：本类只做 PO ↔ 领域模型互转，SQL 过滤条件一字不加不减——
  * {@code AND (del_flag = 0 OR del_flag IS NULL)} 等全部留在 Mapper 里，
  * 避免同一条过滤口径出现两份实现后各自漂移。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -34,7 +32,7 @@ public class WorkflowCcRepositoryAdapter implements WorkflowCcRepository {
     @Override
     public WorkflowCc save(WorkflowCc cc) {
         WorkflowCcPO po = convertToPO(cc);
-        // 20261013-A0-2 按主键分流：有 id 走整条 updateById（markAsRead 的既有语义），
+        // 按主键分流：有 id 走整条 updateById（markAsRead 的既有语义），
         // 无 id 走 insert（MP ASSIGN_ID 会把生成的主键回填到 po 上，随后转回领域模型）
         if (po.getId() != null) {
             workflowCcMapper.updateById(po);

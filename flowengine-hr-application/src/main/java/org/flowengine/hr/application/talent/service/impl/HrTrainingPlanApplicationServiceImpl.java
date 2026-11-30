@@ -23,13 +23,13 @@ import java.util.List;
 
 /**
  * 培训计划应用服务实现。
- * 20261117-chenweihua：数据门照 training/plan.vue planFieldsError（L130-139，保存与启用共用口径唯一）——
+ * 数据门照 training/plan.vue planFieldsError（L130-139，保存与启用共用口径唯一）——
  * 年度四位整数年份、课程必选且存在、预算非负、适用部门必选；create 置 draft，审批预留恒空；
  * 通用 update/remove 仅 draft 可改/可删（「仅草稿状态可编辑/可删除」），remove 另被报名引用禁删
  * （「计划「name」被 N 条报名引用，禁止删除」）；启用/关闭动作归 T5（启用前复核数据门）。
  * 部门存在性不跨模块查 sys_dept（照 B0 先例）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrTrainingPlanApplicationService")
 @RequiredArgsConstructor
@@ -139,7 +139,7 @@ public class HrTrainingPlanApplicationServiceImpl implements HrTrainingPlanAppli
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

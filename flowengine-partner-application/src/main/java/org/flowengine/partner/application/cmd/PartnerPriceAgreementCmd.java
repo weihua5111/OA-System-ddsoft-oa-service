@@ -13,7 +13,6 @@ import java.math.BigDecimal;
  * <p>必填 material/supplier/price/validTo（demo 表单 required 口径，文案「{label}为必填项」）；
  * taxRate 选填 0–0.13；currency 缺省 CNY；无状态字段。修改必带 id/version，null 字段不改。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerPriceAgreementCmd implements Serializable {

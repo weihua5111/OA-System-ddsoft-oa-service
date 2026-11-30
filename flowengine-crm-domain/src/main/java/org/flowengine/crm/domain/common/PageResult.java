@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 领域层分页结果。
- * 20261026-chenweihua：仓储接口不能把 MyBatis 的 IPage 泄漏到签名里 ——
+ * 仓储接口不能把 MyBatis 的 IPage 泄漏到签名里 ——
  * 一旦泄漏，领域层就得 import MyBatis，领域层要能脱离数据库框架被单测覆盖（规范 §1.3）。
  *
  * <p>rows 允许为空但绝不为 null：列表页空态是最常见的场景，

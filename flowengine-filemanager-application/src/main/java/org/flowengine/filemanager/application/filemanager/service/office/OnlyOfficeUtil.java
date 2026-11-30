@@ -20,7 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 20260405-OnlyOffice 工具类
+ * 工具类
  * 处理 JWT Token 生成和验证
  */
 @Slf4j
@@ -114,7 +114,7 @@ public class OnlyOfficeUtil {
     }
 
     /**
-     * 20261018-chenweihua-新增：入站回调是否要做强制 JWT 校验。
+     * 新增：入站回调是否要做强制 JWT 校验。
      *
      * <p>与 {@link #isTokenEnabled()} 区分开：后者只说明「本端有密钥、能签名」，
      * 推不出「回调里一定有 token 可验」—— 那是 DS 侧 token 开关决定的。
@@ -126,7 +126,7 @@ public class OnlyOfficeUtil {
     }
 
     /**
-     * 20261026-chenweihua-新增：把回调里带回来的下载地址「归位」到已配置的 Document Server。
+     * 新增：把回调里带回来的下载地址「归位」到已配置的 Document Server。
      *
      * <p><b>【为什么需要这一步】</b>DS 拼出回调下载地址时，用的是<b>「编辑器页面的来源」</b>
      * （也就是浏览器加载编辑器的那套地址），不是 DS 自己的地址。两种部署形态因此天差地别：
@@ -235,7 +235,7 @@ public class OnlyOfficeUtil {
     }
 
     /**
-     * 20261025-chenweihua-新增：三个 OnlyOffice 端点的配置自检。
+     * 新增：三个 OnlyOffice 端点的配置自检。
      *
      * <p><b>【为什么要自检】</b>这三个地址一旦配歪，后果是「文档能打开，但怎么改都存不进去」：
      * DS 回调里带回来的下载地址会被 {@link #resolveCallbackDownloadUrl(String)} 归位到

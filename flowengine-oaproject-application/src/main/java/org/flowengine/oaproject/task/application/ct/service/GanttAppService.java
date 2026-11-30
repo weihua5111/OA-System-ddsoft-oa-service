@@ -21,7 +21,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 20261116-chenweihua：甘特视图应用服务（ct 重构 T0-06）
+ * 甘特视图应用服务（ct 重构 T0-06）
  *
  * <p>服务端计算 CPM 并真实下发浮动时间/关键路径；依赖批量查询（防 N+1）；
  * 姓名服务端解析；数据范围强制；分页上限 200（更大规模 M1 按时间窗加载）。

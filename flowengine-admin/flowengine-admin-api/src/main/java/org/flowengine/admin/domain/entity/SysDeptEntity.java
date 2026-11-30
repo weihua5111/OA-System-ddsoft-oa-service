@@ -65,7 +65,7 @@ public class SysDeptEntity implements Serializable {
     // ==================== 扩展字段（来自oa-jees… Office实体） ====================
 
     /** 归属区域ID */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Long areaId;
 
@@ -77,7 +77,7 @@ public class SysDeptEntity implements Serializable {
     private String deptType;
 
     /** 部门等级（1=一级，2=二级，3=三级，4=四级） */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String deptGrade;
 
@@ -85,12 +85,12 @@ public class SysDeptEntity implements Serializable {
     private String address;
 
     /** 邮政编码 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String zipCode;
 
     /** 传真 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String fax;
 
@@ -99,62 +99,62 @@ public class SysDeptEntity implements Serializable {
     private String useable;
 
     /** 主负责人用户ID */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Long primaryPersonId;
 
     /** 主负责人姓名 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String primaryPersonName;
 
     /** 副负责人用户ID */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Long deputyPersonId;
 
     /** 副负责人姓名 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String deputyPersonName;
 
     /** 部门收文人 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String receiver;
 
     /** 是否党员部门 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String isPartyDept;
 
     /** 部门副标题 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String copyTitle;
 
     /** 组织代码 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String organizationCode;
 
     /** 微信数字唯一编号 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Integer weChatNumCode;
 
     /** 子部门列表 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private List<SysDeptEntity> children;
 
     /** 是否有子部门 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Boolean hasChildren;
 
     /** 用户数量 */
-    // 20261022-chenweihua：实表无此列（旧结构遗留），不参与 SQL 投影
+    // 实表无此列（旧结构遗留），不参与 SQL 投影
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private Integer userCount;
 

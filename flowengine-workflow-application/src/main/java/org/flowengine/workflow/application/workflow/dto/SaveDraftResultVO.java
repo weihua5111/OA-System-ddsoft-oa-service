@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 草稿保存结果VO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "草稿保存结果VO")
 @Data
@@ -66,7 +64,7 @@ public class SaveDraftResultVO implements Serializable {
     }
 
     /**
-     * 20260724-新增：部分成功（Flowable 变量写失败，但草稿整体可接受）
+     * 部分成功（Flowable 变量写失败，但草稿整体可接受）
      *
      * 典型场景：草稿实例的 execution 已被 Flowable 引擎级联清理（流程结束 / 驳回到起点），
      *          但 fe_wf_inst_info 记录还在。此时 setVariable 失败是预期的，不影响业务。

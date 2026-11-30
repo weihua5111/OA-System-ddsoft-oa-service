@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 库存报表新增/修改入参（契约 03 卷通用资源 stockReport / 附录 A.40）。
- * 20261116-chenweihua：金额万元；health 为比率 0–1；缺省 0；归属缺省取当前登录人。
+ * 金额万元；health 为比率 0–1；缺省 0；归属缺省取当前登录人。
  */
 @Data
 public class PartnerStockReportCmd implements Serializable {

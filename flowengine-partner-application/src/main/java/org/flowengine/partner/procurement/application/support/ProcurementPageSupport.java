@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 采购域门户投影内存分页支撑（契约 00 卷 pageSize 上限 500 缺省 10）。
- * 20261117-chenweihua：门户投影先按身份/过滤裁剪再内存分页（demo 规模小，selectAll 后聚合）；
+ * 门户投影先按身份/过滤裁剪再内存分页（demo 规模小，selectAll 后聚合）；
  * 与内部 list 的仓储分页口径一致（pageNum≤0→1、pageSize≤0→10、>500→500）。
  */
 public final class ProcurementPageSupport {

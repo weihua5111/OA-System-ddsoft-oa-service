@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * 预约单（运行域聚合根）。
- * 20261007-chenweihua：一单从生到死的全部事实都挂在本表，是 A3 运行域的心脏。
+ * 一单从生到死的全部事实都挂在本表，是 A3 运行域的心脏。
  *
  * <p><b>为什么大量字段是快照</b>（serviceNameSnapshot / bizForm / applyFormVersion / applyData）：
  * 后台改服务名、改业务形态、改表单模板都是高频操作，若订单只存外键，历史单会「跟着变脸」——

@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 评论查询DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "评论查询条件")
 public record CommentQueryDTO(

@@ -2,7 +2,7 @@ package org.flowengine.okr.domain.enums;
 
 /**
  * 承诺型 / 挑战型。
- * 20261010-chenweihua：方案 §4 M3 明确要求区分，二者评分口径不同。
+ * 方案 §4 M3 明确要求区分，二者评分口径不同。
  *
  * <p>承诺型（Committed）是「必须做到」，未达成本身就是问题；
  * 挑战型（Aspirational）是「跳一跳够得着」，做到 70% 已属优秀。

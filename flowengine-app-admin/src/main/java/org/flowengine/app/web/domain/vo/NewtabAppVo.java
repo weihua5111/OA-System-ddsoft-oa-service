@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 新标签页应用视图对象
  *
- * @author 陈伟华
  */
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)

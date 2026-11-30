@@ -5,7 +5,6 @@ import java.lang.annotation.*;
 /**
  * 字典格式化
  *
- * @author 陈伟华
  */
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)

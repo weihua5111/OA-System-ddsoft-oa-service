@@ -12,7 +12,6 @@ import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 导入记录持久化对象（fe_crm_import_record）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在基础设施侧，领域实体保持纯 JavaBean。

@@ -10,7 +10,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 伙伴等级调整流水持久化对象（fe_partner_grade_log）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * create_time 即契约「调级时间 createTime」；role_id 存 partner_role_type 代码（非外键）；

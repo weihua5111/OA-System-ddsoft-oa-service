@@ -7,7 +7,6 @@ import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsync
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 20260401-文件异步任务控制器
  * 高性能拆分：异步任务相关接口
  */
 @Slf4j

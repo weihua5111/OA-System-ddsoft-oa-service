@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-系统配置VO
+ * 系统配置VO
  */
 @Data
 @Schema(description = "系统配置")
@@ -102,7 +102,7 @@ public class SystemConfigVO implements Serializable {
     @Schema(description = "最大并发登录数")
     private Integer maxConcurrentLogins;
 
-    // ==================== 20260822-基础设置「系统设置」菜单字段（对齐trunk前端 system-setting.vue） ====================
+    // ====================  system-setting.vue） ====================
 
     @Schema(description = "内容区宽度")
     private Integer contentWith;
@@ -244,7 +244,7 @@ public class SystemConfigVO implements Serializable {
     @Schema(description = "文件服务器存放路径3")
     private String fileServerRouteThree;
 
-    // ==================== 20260823-基础设置「样式相关」菜单：自定义皮肤列表 ====================
+    // ==================== ：自定义皮肤列表 ====================
 
     @Schema(description = "自定义皮肤列表")
     private List<CssSettingVO> cssSettinList;
@@ -261,7 +261,7 @@ public class SystemConfigVO implements Serializable {
     @Schema(description = "更新时间")
     private String updateTime;
 
-    // ==================== 20261002-业务配置 B 组（business-setting.vue 的 findData 期望字段） ====================
+    // ====================  B 组（business-setting.vue 的 findData 期望字段） ====================
 
     @Schema(description = "工资维护人员列表")
     private List<Map<String, Object>> wagaMaintainList;

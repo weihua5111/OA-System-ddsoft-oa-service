@@ -11,7 +11,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 官方客户端设备凭据（20261121-chenweihua）。
+ * 官方客户端设备凭据（。
  *
  * <p>只存公钥，绝不存私钥。状态流转：PENDING（enroll 后待审批）→ ACTIVE（管理员批准）
  * → REVOKED（换机/丢失吊销）。

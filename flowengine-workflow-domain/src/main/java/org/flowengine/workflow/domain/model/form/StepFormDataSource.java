@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * 与 {@code MoreForm}（表单设计本体）不是同一张表：本模型描述"某个步骤的表单字段从哪取数据"
  * （SQL / API / 字典三类来源），MoreForm 描述表单本身的 schema。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

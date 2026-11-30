@@ -16,8 +16,6 @@ import java.util.Map;
  * 条件表达式 Controller
  * API前缀: /workflow/definition/condition
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 催办状态VO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "催办状态")
 public record UrgeStatusVO(

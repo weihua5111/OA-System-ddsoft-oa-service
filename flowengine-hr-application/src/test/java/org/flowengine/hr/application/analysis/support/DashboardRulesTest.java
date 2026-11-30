@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua：B4-T1 DashboardRules 9 纯函数边界钉死（逐字对照前端真源
+ * T1 DashboardRules 9 纯函数边界钉死（逐字对照前端真源
  * D:\dev\oa-web\src\views\hr\demo\logic-dashboard.ts + logic-pay-report.ts monthlyCost +
  * logic.ts buildReminders/contractAlertState）。比率零分母 null 不臆造 0%、
  * 分档下界含等号归高档/未来日期入未知、同键多年度取最新/超编钳 0 不互抵、

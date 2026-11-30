@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * 门户品牌与文案出参。
- * 20261007-chenweihua：依据功能方案 §4.7.2 与开发手册 §1.6.2 冻结的字段名，
+ * 依据功能方案 §4.7.2 与开发手册 §1.6.2 冻结的字段名，
  * 与前端 {@code src/typings/api/reservation.d.ts} 的 {@code Api.Reservation.PortalConfig} 逐字段对应。
  *
  * <p><b>匿名可取</b>：外部人员（未登录）打开预约/报名/访客链接时必须先能拿到本配置渲染页面骨架，
@@ -103,7 +103,7 @@ public class PortalConfigVO implements Serializable {
 
     /**
      * 快捷入口。
-     * 20261007-chenweihua：抽成内部类而非用 Map 承接——入口结构是固定的四个字段，
+     * 抽成内部类而非用 Map 承接——入口结构是固定的四个字段，
      * 用 Map 会让前端失去类型提示、拼错 key 要到运行时才发现。
      */
     @Data
@@ -128,7 +128,7 @@ public class PortalConfigVO implements Serializable {
 
     /**
      * 首页区块。
-     * 20261007-chenweihua：props 用 Map 承接是刻意的——不同区块类型（轮播/表单/列表/说明）
+     * props 用 Map 承接是刻意的——不同区块类型（轮播/表单/列表/说明）
      * 的参数结构完全不同，强行定义统一 DTO 只会得到一个塞满可空字段的臃肿类，
      * 且每加一种区块就要改后端类。区块类型由前端渲染组件按 type 分发，props 原样透传即可。
      */
@@ -167,7 +167,7 @@ public class PortalConfigVO implements Serializable {
 
     /**
      * 状态标签。
-     * 20261007-chenweihua：颜色随门户走而不能写死在代码里，不同形态的「已取消」配色可能不同，
+     * 颜色随门户走而不能写死在代码里，不同形态的「已取消」配色可能不同，
      * 因此由后台配置 label 与 color 一对下发。
      */
     @Data

@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 认证快照应用服务实现（契约 05 卷 §5.1 桥接 certification / 附录 A.43，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；partner 为伙伴名称文本、level 为等级自由文本。
+ * 只注入 Repository 端口；partner 为伙伴名称文本、level 为等级自由文本。
  * 必填口径按 DDL NN 列（partner/level）；validTo 可空；status 缺省 active；
  * 修改部分更新 + version 乐观锁。
  */

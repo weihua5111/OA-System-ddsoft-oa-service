@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 返利结算单仓储端口（契约 04 卷通用资源 rebateSettlement / 附录 A.38，owner 档）。
- * 20261116-chenweihua：owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
+ * owner/dept 范围由应用服务收敛到 query.ownerId/deptId 后传入。
  */
 public interface FePartnerRebateSettlementRepository {
 

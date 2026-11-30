@@ -18,7 +18,6 @@ import java.util.List;
 /**
  * 数据库助手
  *
- * @author 陈伟华
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DataBaseHelper {
@@ -93,7 +92,7 @@ public class DataBaseHelper {
             // instr(',0,100,101,' , ',100,') <> 0，{0} 以绑定参数拼接，不进字面量
             case ORACLE -> "instr(','||%s||',' , ','||{0}||',') <> 0".formatted(column);
             /*
-             * 20261114-chenweihua：PostgreSQL 分支不能再写 strpos(...||{0}||...)。
+             * PostgreSQL 分支不能再写 strpos(...||{0}||...)。
              * MyBatis-Plus 租户插件（TenantLineInnerInterceptor）会用 jsqlparser 重新解析最终 SQL，
              * 实测 jsqlparser 5.2 对下面两种写法都直接 ParseException：
              *   (select strpos(','||ancestors||',' , ','||?||',')) <> 0   —— "select" 处解析失败

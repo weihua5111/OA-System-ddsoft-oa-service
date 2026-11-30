@@ -10,8 +10,6 @@ import lombok.Setter;
  * <p>
  * 幂等保护：同一用户对同一回复仅一条记录（唯一索引 uk_reply_like）。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

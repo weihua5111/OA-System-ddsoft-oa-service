@@ -18,8 +18,6 @@ package org.flowengine.workflow.application.workflow.exception;
  *   <li>PROC_VERSION_FROZEN        → 409 Conflict（版本已发布/归档，不可修改）</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 public class WorkflowBusinessException extends RuntimeException {
 
@@ -121,7 +119,7 @@ public class WorkflowBusinessException extends RuntimeException {
     }
 
     /**
-     * 400 目标步骤办理人为空（20261121-chenweihua）。
+     * 400 目标步骤办理人为空（。
      *
      * <p>产品规则：经办人必须有；主办人可有可无，有主办人时自动成为经办人之一。
      * 步骤配置无预设、提交时也未选人、且无任何方式解析出办理人时拦截提交，
@@ -133,7 +131,7 @@ public class WorkflowBusinessException extends RuntimeException {
                 + "。请在提交时选择办理人，或在流程设计器中为该步骤预设主办人/经办人");
     }
 
-    /** 400 找不到经办人且步骤配置"不允许提交"（handleType=4，20261126-chenweihua） */
+    /** 400 找不到经办人且步骤配置"不允许提交"（handleType=4， */
     public static WorkflowBusinessException stepSubmitForbidden(String stepId) {
         return new WorkflowBusinessException("STEP_SUBMIT_FORBIDDEN",
             "步骤找不到经办人，且该步骤配置为不允许提交：stepId=" + stepId);
@@ -154,7 +152,7 @@ public class WorkflowBusinessException extends RuntimeException {
     /**
      * 404 流程实例不存在或已删除。
      *
-     * <p>20261016-chenweihua：原先详情页在实例查不到时返回一份只有默认按钮的空壳 VO，
+     * <p>：原先详情页在实例查不到时返回一份只有默认按钮的空壳 VO，
      * 前端渲染出一个"能看但什么都没有"的页面，用户无从判断是流程不存在还是自己没权限。
      * 改为直接报错。</p>
      */
@@ -166,7 +164,7 @@ public class WorkflowBusinessException extends RuntimeException {
     /**
      * 500 实例版本解析不出可用的步骤配置。
      *
-     * <p>20261016-chenweihua：产品明确要求「不能加载其他非此版本的配置，
+     * <p>：产品明确要求「不能加载其他非此版本的配置，
      * 不存在版本不符宁可回退默认布局的说法」。原先这里是回退默认布局 / 跨版本取最新，
      * 两者都会让用户看到一套"看起来正常"实则与配置无关的数据。</p>
      *
@@ -189,11 +187,11 @@ public class WorkflowBusinessException extends RuntimeException {
     /**
      * 500 生效步骤的按钮配置不可用（当前仅用于 JSON 解析失败的配置损坏场景）。
      *
-     * <p>20261016-chenweihua：与 {@link #instanceStepConfigMissing} 区分开。
+     * <p>：与 {@link #instanceStepConfigMissing} 区分开。
      * 步骤配置行是存在的，缺的是 {@code button_config} 这一列——报错文案要说清是哪一项没配，
      * 否则用户按「没有步骤配置」去排查会走偏。</p>
      *
-     * <p>20261105-chenweihua：「没配按钮」已改为按空列表渲染，本异常只剩配置损坏这一条路径，
+     * <p>：「没配按钮」已改为按空列表渲染，本异常只剩配置损坏这一条路径，
      * 避免把正常空态误报成服务端故障。</p>
      */
     public static WorkflowBusinessException instanceStepButtonConfigMissing(
@@ -220,7 +218,7 @@ public class WorkflowBusinessException extends RuntimeException {
     /**
      * 500 步骤的表单配置只填了一半（有 formId 没 formVersion，或反之）。
      *
-     * <p>20261016-chenweihua：不报这个错，表单侧 {@code getContent} 收到 {@code version=-1}
+     * <p>：不报这个错，表单侧 {@code getContent} 收到 {@code version=-1}
      * 会取该表单的<b>最新</b>版本，于是「流程 V8 的步骤」渲染出「表单最新版本」的内容——
      * 加载的不是此版本绑定的东西，却看起来完全正常，极难发现。</p>
      */
@@ -236,7 +234,7 @@ public class WorkflowBusinessException extends RuntimeException {
     /**
      * 500 共享表单的虚拟 formId 解析不出原始表单 ID。
      *
-     * <p>20261016-chenweihua：流程设计器把「共享某步骤表单」的条目改写成
+     * <p>：流程设计器把「共享某步骤表单」的条目改写成
      * {@code share_<源步骤ID>_<原表单ID>}，并在同一条目上冗余写了 {@code shareStepId}。
      * 缺 {@code shareStepId}、或前缀与它对不上，说明这条配置写坏了。</p>
      *
@@ -256,7 +254,7 @@ public class WorkflowBusinessException extends RuntimeException {
     /**
      * 500 已结束流程无法定位「最后一个已办步骤」。
      *
-     * <p>20261016-chenweihua：产品要求严格按字面执行——不许任何静默回退。
+     * <p>：产品要求严格按字面执行——不许任何静默回退。
      * 实例状态是已结束，但 {@code fe_wf_inst_step} 里一行 {@code finish} 都没有，
      * 说明运行时数据本身不完整，此时回退 {@code current_step_id} 是在猜，
      * 猜错就会把另一个步骤的表单和按钮当成"最后一步"展示。此处直接报错。</p>

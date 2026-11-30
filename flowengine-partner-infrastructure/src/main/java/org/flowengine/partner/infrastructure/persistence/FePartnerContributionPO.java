@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 伙伴采购贡献持久化对象（fe_partner_contribution，迁移 55）。
  * partner_id 即主键（自然键，IdType.INPUT，非雪花）；附录 A.100.24 未列 version ⇒ 无 @Version。
  * 只存原始贡献字段；RFM/强度/风险等派生由服务层跨域合成不落库。零 XML、零裸 SQL。

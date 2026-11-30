@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * 20261010-chenweihua
  * 评分引擎（纯静态，不依赖 Spring / 数据库）。
  *
  * <p><b>依赖</b>：KrDirectionEnum、ScoreLevelEnum

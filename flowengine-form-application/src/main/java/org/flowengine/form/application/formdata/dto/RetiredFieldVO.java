@@ -3,7 +3,7 @@ package org.flowengine.form.application.formdata.dto;
 import lombok.Data;
 
 /**
- * 20261013-chenweihua: 退役字段 VO（清单 B1 / F1.5）
+ * 退役字段 VO（清单 B1 / F1.5）
  *
  * <p>供 B5「同名字段关联」对话框使用：用户新建一个字段时，
  * 列出历史上同名/相近的已退役字段，让用户决定「关联旧字段」还是「新建独立字段」。</p>
@@ -12,7 +12,6 @@ import lombok.Data;
  * 0 行 ⇒ 关联它没有任何数据风险；上万行 ⇒ 关联后这些数据会突然出现在新表单里，
  * 用户需要先想清楚。这是让人做决策的信息，不是装饰。</p>
  *
- * @author chenweihua
  */
 @Data
 public class RetiredFieldVO {

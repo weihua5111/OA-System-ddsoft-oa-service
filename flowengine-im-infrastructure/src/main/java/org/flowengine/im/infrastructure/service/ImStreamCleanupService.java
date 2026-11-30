@@ -17,8 +17,6 @@ import java.util.*;
  * 专门负责 Redis Stream 的清理、监控等维护工作
  * </p>
  *
- * @author flowengine
- * @date 2026-08-07
  */
 // 【2026-08-07】当前 Redis 服务端版本 3.2.10 不支持 Stream 命令，必须保持 stream-enabled=false。
 //   等 Redis 升级到 5.0+ 后再打开，开关位置：ruoyi-admin/src/main/resources/application.yml → flowengine.im.stream-enabled

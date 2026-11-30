@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 联合商机快照（契约 05 卷 §5.1 桥接 jointOpp / 附录 A.48，真源 demo/business.ts JointOpp）。
- * 20261116-chenweihua：owner 档；owner 为业务负责人文本列（与归属 ownerId 并存，marketingCampaign 先例）；
+ * owner 档；owner 为业务负责人文本列（与归属 ownerId 并存，marketingCampaign 先例）；
  * 与专项商机 FePartnerOpportunity 是两套形状，不复用。
  */
 @Data

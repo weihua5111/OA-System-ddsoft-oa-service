@@ -6,7 +6,7 @@ import org.flowengine.okr.infrastructure.persistence.FeOkrCheckinPO;
 
 /**
  * OKR 每周打卡 Mapper。
- * 20261010-chenweihua：纯 CRUD，无非平凡 SQL，故不写注解 SQL（规范 §5.7：零 XML、零裸 SQL）。
+ * 纯 CRUD，无非平凡 SQL，故不写注解 SQL（规范 §5.7：零 XML、零裸 SQL）。
  * 按规范要求 Mapper 必须落在 infrastructure 包下。
  */
 @Mapper

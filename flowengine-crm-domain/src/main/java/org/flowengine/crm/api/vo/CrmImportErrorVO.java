@@ -11,7 +11,7 @@ import java.io.Serializable;
 /**
  * 一行的校验错误（BP-06）。
  *
- * <p>20261102-chenweihua：行号用 Integer 而不是 Long ——
+ * <p>：行号用 Integer 而不是 Long ——
  * 行号最多几千，Long 序列化出来是字符串，前端还得 parseInt 一次。
  * 但主键 id 必须用 Long + 字符串序列化（雪花 ID 精度问题），
  * 两者不要混为一谈。
@@ -44,7 +44,7 @@ public class CrmImportErrorVO implements Serializable {
     /**
      * 严重级别：error 致命（该行不入库）/ warning 提醒（该行仍会入库）。
      *
-     * <p>20261102-chenweihua：同名冲突是 warning —— 原型说「如果继续导入将会更新这条客户的数据」，
+     * <p>：同名冲突是 warning —— 原型说「如果继续导入将会更新这条客户的数据」，
      * 这行照导，只是提醒用户它会覆盖谁。
      */
     @Schema(description = "严重级别：error / warning")

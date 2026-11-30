@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * 站内信仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：只追加不修改、已读态只翻转不删除 ⇒ 无 insert/update/delete。
+ * 只追加不修改、已读态只翻转不删除 ⇒ 无 insert/update/delete。
  * 默认序 read ASC（未读优先）→ createdAt DESC → id ASC（demo messagesOf）；白名单 sort 经 PartnerSortSupport 覆盖默认序。
  * markRead/markAllRead 用 LambdaUpdateWrapper 只翻转 read=false 的未删除行（无 version，不做乐观锁）。
  */

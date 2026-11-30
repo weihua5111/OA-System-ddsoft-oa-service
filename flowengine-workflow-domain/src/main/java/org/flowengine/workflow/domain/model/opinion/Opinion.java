@@ -10,15 +10,13 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 审批意见领域模型（对应 fe_wf_opinion 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：OpinionApplicationService 由直连 OpinionMapper
+ * <p> 第 6 批新增：OpinionApplicationService 由直连 OpinionMapper
  * 改为走 OpinionRepository 端口后，PO 不再出 infrastructure，按 OpinionPO
  * 字段集（含顺序）平移到领域模型。
  *
  * <p>opinion_type / approval_result 两列在库中是 integer，但业务层传字符串代码，
  * 故沿用 OpinionPO 的字符串↔整型转换语义（映射表与列真实值对齐）。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 public class Opinion {

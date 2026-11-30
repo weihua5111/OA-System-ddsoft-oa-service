@@ -23,8 +23,6 @@ import org.springframework.web.bind.annotation.*;
  * - 提供统一的响应格式和异常处理
  * - 提供当前用户信息获取方法
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @Validated

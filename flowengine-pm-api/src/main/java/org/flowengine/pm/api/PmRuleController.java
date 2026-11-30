@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 自动化规则接口（20261127-chenweihua，契约 05 §23）
+ * 自动化规则接口（，契约 05 §23）
  * <p>
  * 权限码 + 项目负责人双重校验（项目级判定在应用服务）。
  */

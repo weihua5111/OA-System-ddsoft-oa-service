@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * 业务组合预览VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "业务组合预览VO")

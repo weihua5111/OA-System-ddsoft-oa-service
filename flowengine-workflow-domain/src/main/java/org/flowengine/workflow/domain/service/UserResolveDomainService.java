@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 用户解析领域服务 —— 20260805-P0-fix (#20) 重写完整版。
+ * 用户解析领域服务 ——  (#20) 重写完整版。
  *
  * <p>原重写：只有 15 种枚举 + 大量空实现（Facade adapter 全部返回 null/empty）。
  * 新版本：
@@ -29,8 +29,6 @@ import java.util.stream.Collectors;
  *
  * <p>本服务是"纯领域逻辑"，所有 SQL 都委派给 Facade 适配器，避免污染 Domain 层。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 public class UserResolveDomainService {
@@ -38,7 +36,7 @@ public class UserResolveDomainService {
     private final SysUserFacade sysUserFacade;
     private final SysDeptFacade sysDeptFacade;
     private final SysRoleFacade sysRoleFacade;
-    /** 20260805-P0-fix (#20)：抄送查询 facade（ccUser/ccSuperior 依赖） */
+    /**  (#20)：抄送查询 facade（ccUser/ccSuperior 依赖） */
     private final SysCcFacade sysCcFacade;
 
     public UserResolveDomainService(SysUserFacade sysUserFacade,
@@ -51,7 +49,7 @@ public class UserResolveDomainService {
         this.sysCcFacade = sysCcFacade;
     }
 
-    /** 20260805-P0-fix (#20)：构造器兼容旧版（不传入 SysCcFacade 时回退到空实现）。
+    /**  (#20)：构造器兼容旧版（不传入 SysCcFacade 时回退到空实现）。
      * <p>避免调用方（UserResolveAppService 等）漏传 SysCcFacade 立即报"未实现"。
      * <p>原则上：所有新代码请用 4 参构造器。
      */
@@ -331,7 +329,7 @@ public class UserResolveDomainService {
             log.warn("[UserResolve] 表单字段用户解析失败: 字段值为空, fieldId={}", fieldId);
             return Collections.emptyList();
         }
-        // 20261126-chenweihua 表单人员控件存 {id,name} 对象（数组），直接 String.valueOf
+        // 表单人员控件存 {id,name} 对象（数组），直接 String.valueOf
         // 会得到 "{id=..}" 脏串永远匹配不上，故拆出 id/name 逐个候选匹配
         List<String> candidates = new ArrayList<>();
         if (fieldValue instanceof List<?> list) {
@@ -359,7 +357,7 @@ public class UserResolveDomainService {
         return result;
     }
 
-    /** 20261126-chenweihua 从表单字段值元素拆出可匹配用户的候选串（id/name/原值） */
+    /**  从表单字段值元素拆出可匹配用户的候选串（id/name/原值） */
     private void collectFormUserCandidates(Object item, List<String> candidates) {
         if (item instanceof Map<?, ?> m) {
             Object id = m.get("id");
@@ -374,9 +372,9 @@ public class UserResolveDomainService {
     /**
      * 当前步骤的签字用户：true=仅主办人 (user_type=1)，false=仅经办人 (user_type=2)。
      *
-     * <p>20260805-P0-fix (#20)：按 userType 精确过滤（之前是"全部返回"，stepSponsor/stepParticipant 语义错误）。
+     * <p> (#20)：按 userType 精确过滤（之前是"全部返回"，stepSponsor/stepParticipant 语义错误）。
      *
-     * <p>20260807-fix (#6)：修复启动阶段错误 fallback 问题。
+     * <p> (#6)：修复启动阶段错误 fallback 问题。
      * <p>根因：
      * <ul>
      *   <li>启动阶段 instId 已分配但 fe_wf_step_sign_user 表尚未写入任何记录</li>
@@ -416,7 +414,7 @@ public class UserResolveDomainService {
     /**
      * sponsor 类型的 fallback 逻辑。
      *
-     * <p>20260807-fix (#6)：仅当确认"旧数据双写未启用"场景才允许 fallback。
+     * <p> (#6)：仅当确认"旧数据双写未启用"场景才允许 fallback。
      * <p>判据：getStepSignUserTypes 返回的记录中 user_type 字段全部为 1（旧数据特征）。
      * <p>若存在 user_type=2 的记录，说明已启用新逻辑，禁止 fallback。
      *
@@ -455,7 +453,7 @@ public class UserResolveDomainService {
     }
 
     /**
-     * 20260805-P0-fix (#20)：本步骤抄送人查询。
+     * fix (#20)：本步骤抄送人查询。
      * <p>之前是 placeholder 返回空 → ccUser / ccSuperior 在运行时永远空。
      */
     private List<String> resolveCcUser(UserResolveContext ctx) {
@@ -501,7 +499,7 @@ public class UserResolveDomainService {
         List<String> getUsersByName(String name);
         String getFlowStarterByInstId(String instId);
         /**
-         * 20260805-P0-fix (#20)：按 userId 查其所属 deptId。
+         * fix (#20)：按 userId 查其所属 deptId。
          * <p>用于 resolveStarterDept（启动人部门负责人 / 副负责人 / 文员）。
          * <p>返回 null 表示用户不存在或未指派部门。
          */
@@ -521,20 +519,20 @@ public class UserResolveDomainService {
     public interface SysRoleFacade {
         List<String> getUsersByRoleId(String roleId);
         /**
-         * 20260805-P0-fix (#20)：默认按 (instId, stepId) 拉所有 step_sign_user（user_type 1+2）。
+         * fix (#20)：默认按 (instId, stepId) 拉所有 step_sign_user（user_type 1+2）。
          * <p>为何不分 user_type：原 SysRoleFacade 接口尽量稳定；user_type 维度过滤改由
          * StepSignUserMapper.selectByInstIdAndStepIdAndUserType 在 adapter 层自适应。
          */
         List<String> getStepSignUserIds(String instId, String stepId);
         /**
-         * 20260805-P0-fix (#20)：按 (instId, stepId, userType) 精确查询。
+         * fix (#20)：按 (instId, stepId, userType) 精确查询。
          * <p>userType 语义：1=主办人(sponsor)、2=经办人(participant)。
          * <p>这是 resolveStepSignUser 区分 sponsor/participant 的关键。
          */
         List<String> getStepSignUserIdsByType(String instId, String stepId, Integer userType);
 
         /**
-         * 20260807-fix (#6)：查询某 instId+stepId 下的所有 user_type 集合。
+         * (#6)：查询某 instId+stepId 下的所有 user_type 集合。
          * <p>用于 resolveStepSignUser 判断是否为旧数据（全部 user_type=1）。
          * <p>返回 Set<Integer>，包含该步骤下所有记录对应的 user_type 值。
          *
@@ -546,7 +544,7 @@ public class UserResolveDomainService {
     }
 
     /**
-     * 20260805-P0-fix (#20)：抄送查询（ccUser/ccSuperior 依赖）。
+     * fix (#20)：抄送查询（ccUser/ccSuperior 依赖）。
      * <p>独立成 SysCcFacade 接口，避免 SysUserFacade 过度膨胀。
      */
     public interface SysCcFacade {

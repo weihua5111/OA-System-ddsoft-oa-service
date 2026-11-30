@@ -26,7 +26,7 @@ import java.util.Map;
 /**
  * 审批业务报表控制器。
  *
- * <p>20261117-chenweihua：新增「工作流 → 业务报表」页面所需的一组只读聚合接口。</p>
+ * <p>：新增「工作流 → 业务报表」页面所需的一组只读聚合接口。</p>
  *
  * <p><b>为什么不复用旧路径</b>：{@code WorkflowStatisticsController} 已经映射了
  * {@code /workflow/report} 且自带 {@code /by-category}、{@code /by-dept} 两个方法，

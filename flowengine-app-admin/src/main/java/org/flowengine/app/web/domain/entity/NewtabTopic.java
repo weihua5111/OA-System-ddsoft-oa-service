@@ -11,7 +11,6 @@ import java.util.Date;
 /**
  * 新标签页专题表 newtab_topic
  *
- * @author 陈伟华
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

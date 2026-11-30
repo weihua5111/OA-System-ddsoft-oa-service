@@ -1,4 +1,4 @@
--- 20261007-chenweihua：五形态门户预置数据（P2-5）
+-- 五形态门户预置数据（P2-5）
 --
 -- 作用：让「五系统合一」开箱即用。装完这五条记录，前端访问五个不同 portalKey
 --       就能看到五套完全不同的门户（品牌、配色、文案、默认流程），无需任何额外配置。
@@ -13,7 +13,7 @@
 --   4. 幂等：ON CONFLICT DO NOTHING，可重复执行。del_flag='1' 的记录不视为已存在，
 --      允许把删掉的预置门户重新执行脚本恢复。
 --
--- 20261007-chenweihua 重要提醒（本次核对实测踩到）：
+-- 重要提醒（本次核对实测踩到）：
 --   ON CONFLICT DO NOTHING 只保证「不报错」，不保证「数据是新的」。
 --   改了脚本里的预置值再重跑，冲突记录会被原样跳过 —— 库里仍是旧值，
 --   而脚本看起来「执行成功」（INSERT 0 0），极易误判成已生效。
@@ -52,7 +52,7 @@ INSERT INTO fe_rsv_portal (
     '{"submit":"提交预约","cancel":"取消预约","reschedule":"改约","checkin":"签到"}',
     '{"submitted":{"label":"待受理","color":"#F59E0B"},"accepted":{"label":"已受理","color":"#0EA5E9"},"completed":{"label":"已完成","color":"#10B981"},"cancelled":{"label":"已取消","color":"#94A3B8"},"noshow":{"label":"已爽约","color":"#EF4444"}}',
     '{"showReview":false,"needPayDefault":false}',
-    -- 20261007-chenweihua：credentialType 必须取CredentialTypeEnum 的三个合法值之一
+    -- credentialType 必须取CredentialTypeEnum 的三个合法值之一
     -- （visitor_pass / registration_ticket / service_voucher）。该列是普通 VARCHAR、
     -- 落库链路没有枚举校验，写错值不会报错，只会静默入库后在前端类型上失配。
     -- 预约形态=访客到场，填visitor_pass。
@@ -137,7 +137,7 @@ INSERT INTO fe_rsv_portal (
 )
 ON CONFLICT (id) DO NOTHING;
 
--- 20261007-chenweihua：预置值的自愈段（务必与上方 INSERT 同步维护）。
+-- 预置值的自愈段（务必与上方 INSERT 同步维护）。
 --
 -- 为什么需要：ON CONFLICT DO NOTHING 只保证「不报错」，不保证「数据是新的」。
 -- 改了预置值重跑脚本，冲突记录会被跳过，库里仍是旧值，而脚本输出 INSERT 0 0
@@ -166,11 +166,11 @@ UPDATE fe_rsv_portal
 SET status_labels = (status_labels - 'dispatched') || jsonb_build_object('assigned', status_labels->'dispatched')
 WHERE portal_key IN ('repair', 'onsite') AND status_labels ? 'dispatched';
 
--- 20261007-chenweihua：为 portal_key 建唯一索引。
+-- 为 portal_key 建唯一索引。
 -- 不加唯一约束的话，两个门户可以抢同一个访问地址，外部人员点链接会随机看到其中一套配置，
 -- 且这种问题只在特定用户、特定时间出现，极难定位。portal_key 是对外入口，必须唯一。
 CREATE UNIQUE INDEX IF NOT EXISTS uk_rsv_portal_key ON fe_rsv_portal (portal_key) WHERE del_flag = '0';
 
--- 20261007-chenweihua：同一门户下同一语言同一文案键必须唯一，
+-- 同一门户下同一语言同一文案键必须唯一，
 -- 否则「按键取值」会拿到不确定的一条，配置页改完显示的还是旧文案。
 CREATE UNIQUE INDEX IF NOT EXISTS uk_rsv_portal_i18n ON fe_rsv_portal_i18n (portal_id, lang, label_group, label_key) WHERE del_flag = '0';

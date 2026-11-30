@@ -10,7 +10,6 @@ import java.io.Serializable;
  *
  * <p>仅待验收/验证中记录可取消；操作人与原因必填。动作入参不带 version。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerSampleCancelCmd implements Serializable {

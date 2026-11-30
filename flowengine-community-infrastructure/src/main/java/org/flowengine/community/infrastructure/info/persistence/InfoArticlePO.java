@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * 轮播不建独立表：用 bannerFlag + createTime 倒序取前 N 条；
  * 视频不建独立表：用 videoType/onlineVideo/videoUrl 标记。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter
@@ -118,7 +116,7 @@ public class InfoArticlePO extends CommunityBasePO {
     /** 指定审核人列表(JSON) */
     private String auditUserList;
 
-    // ========== 20260826-对齐旧表 cms_article 字段补回（100% 复用旧系统字段）==========
+    // ==========  cms_article 字段补回（100% 复用旧系统字段）==========
 
     /** 外部链接（CMS 外链文章，填了则直接跳转而非展示正文） */
     private String link;
@@ -159,7 +157,7 @@ public class InfoArticlePO extends CommunityBasePO {
     /** 生效结束时间（NULL 表示长期有效） */
     private LocalDateTime endDate;
 
-    // ========== 20260826-对齐旧 article_info 字段（按发布文章图截图 1:1 还原）==========
+    // ==========  article_info 字段（按发布文章图截图 1:1 还原）==========
 
     /** 封面类型（none无图 attach附图 big大图 three三图 cover_big封面大图 title_h标题横图 comment_open评论审批开 comment_close评论关闭） */
     private String coverType;
@@ -197,7 +195,7 @@ public class InfoArticlePO extends CommunityBasePO {
     /** 附件列表（JSON 数组：[{name,url,size,type}]） */
     private String files;
 
-    // ========== 20260826-活动/视频联动字段 ==========
+    // ==========  ==========
     /** 活动名称（启用活动时填写） */
     private String activityName;
     /** 活动地点 */
@@ -219,7 +217,7 @@ public class InfoArticlePO extends CommunityBasePO {
     /** 视频简介 */
     private String videoIntro;
 
-    // ========== 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）==========
+    // ==========  article_info 字段（评论/活动作品/视频级联）==========
 
     /** 评论开关（0开 1关，旧 article_info.commentSwitch，独立于 needAudit 审核开关） */
     private String commentSwitch;

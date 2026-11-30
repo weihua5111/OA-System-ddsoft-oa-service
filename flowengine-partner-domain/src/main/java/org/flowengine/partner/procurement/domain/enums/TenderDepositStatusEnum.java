@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 保证金状态（契约 06 卷 §6.2，字典 tender_deposit_status）。
- * 20261117-chenweihua：真源 demo/procurement.ts depositStatusLabel。
+ * 真源 demo/procurement.ts depositStatusLabel。
  * unpaid→paid→verified→refunded；forfeited 没收旁路。
  */
 @Getter

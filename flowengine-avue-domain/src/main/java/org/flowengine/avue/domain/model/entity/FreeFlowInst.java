@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 自由流实例实体（表 fe_avue_freeflow_inst）
- * 20261003-chenweihua：Avue 自由流"邮件式人传人"的实例根，串行棒次由 seq 与
+ * Avue 自由流"邮件式人传人"的实例根，串行棒次由 seq 与
  * currentTaskId 指针表达；与 Flowable 零耦合，不引用流程引擎的任何数据表。
  * id 用雪花并序列化为字符串，口径对齐同模块 AvueConfig（防 JS 精度丢失）。
  */

@@ -10,8 +10,6 @@ package org.flowengine.oaproject.task.application.dto;
  * @param externalType   外部单据类型
  * @param relationType   关联类型 preceding/succeeding/blocking/reference/similar
  * @param remark         备注
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskRelationCreateDTO(
         Long createTaskId,

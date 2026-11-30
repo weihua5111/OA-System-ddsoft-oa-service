@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * 通用报表出参。
  *
- * <p>20261030-chenweihua：结构 = { report, columns, rows, total, summary, chart }，
+ * <p>：结构 = { report, columns, rows, total, summary, chart }，
  * 与前端 {@code CrmReportVO} 类型一一对应。
  *
  * <p><b>rows 的取值是 JSON number</b>：项目全局 Jackson 配置把所有 Number 序列化成字符串

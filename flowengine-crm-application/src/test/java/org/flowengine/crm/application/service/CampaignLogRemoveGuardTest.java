@@ -19,7 +19,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua（审计 C-2）：活动日志删除的归属判定改走统一守卫。
+ * C-2）：活动日志删除的归属判定改走统一守卫。
  *
  * <p>活动日志的列表不参与数据范围收敛（它是活动详情页的页签，可见性跟着活动走），
  * 但删除始终是单人动作 —— 「只有发布人能删自己那条」这条规则本身是对的，

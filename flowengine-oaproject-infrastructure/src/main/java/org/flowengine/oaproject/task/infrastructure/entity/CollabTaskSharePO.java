@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 分享链接持久化实体（collab_task_share，B-P3-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_share")

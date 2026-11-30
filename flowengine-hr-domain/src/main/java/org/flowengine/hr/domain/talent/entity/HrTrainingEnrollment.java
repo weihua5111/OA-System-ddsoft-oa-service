@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 培训报名（表 hr_training_enrollment，V20261117_11）。
- * 20261117-chenweihua：计划×课程×员工；防重口径为三键唯一 (plan_id, course_id, user_id)
+ * 计划×课程×员工；防重口径为三键唯一 (plan_id, course_id, user_id)
  * WHERE del_flag='0' 部分唯一索引库级兜底（需求说明 (plan_id,user_id) 措辞与冻结种子
  * 「同人同计划 3 门课」冲突，以种子为准，见 V20261117_11 头注释差异 1）；
  * 状态机 enrolled/attended/completed/cancelled；completed 沉淀学分证书（credits=课程学分，

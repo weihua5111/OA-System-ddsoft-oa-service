@@ -17,7 +17,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 /**
  * 场景配置包仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同场景仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同场景仓储。
  */
 @RequiredArgsConstructor
 @Repository

@@ -3,9 +3,8 @@ package org.flowengine.application.user.dto;
 import lombok.Data;
 
 /**
- * 20260324-陈伟华-新增：用户查询请求 DTO
+ * 新增：用户查询请求 DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class UserQuery {

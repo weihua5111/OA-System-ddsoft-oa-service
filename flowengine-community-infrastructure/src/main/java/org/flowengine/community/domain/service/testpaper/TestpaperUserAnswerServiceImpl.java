@@ -14,8 +14,6 @@ import java.util.Map;
 /**
  * 试卷用户答案服务实现（Infrastructure Domain Service）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

@@ -1,7 +1,7 @@
 package org.flowengine.form.application.formdata;
 
 /**
- * 20261013-chenweihua: 物理表同步状态
+ * 物理表同步状态
  *
  * <p><b>存在意义</b>：建表是异步的（设计器有 900ms 防抖自动保存，同步 DDL 会阻塞核心路径），
  * 所以「表单保存成功」到「物理表建好」之间存在一个不一致窗口。
@@ -24,7 +24,6 @@ package org.flowengine.form.application.formdata;
  * 建表是低频操作（每个表单保存一次），且必须在同一进程内拿到 JdbcTemplate 连接。
  * 引入 MQ 只会增加部署复杂度而不带来任何收益。</p>
  *
- * @author chenweihua
  */
 public enum PhysicalTableStatus {
 

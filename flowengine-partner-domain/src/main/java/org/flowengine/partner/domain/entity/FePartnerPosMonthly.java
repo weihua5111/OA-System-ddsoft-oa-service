@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴月度 POS 汇总（契约 03 卷 §3.3 / 附录 A.100.4，真源 demo/channel.ts PosMonthly）。
- * 20261116-chenweihua：month 为 YYYY-MM；(partner_id, month) 未删除行唯一。
+ * month 为 YYYY-MM；(partner_id, month) 未删除行唯一。
  * 退货动作 upsert 当月 returns（无行则建 sellIn=0/sellOut=0 的行）。
  */
 @Data

@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴合同/客户关联（契约 01 卷资源 contractRel，表 fe_partner_contract_rel）。
- * 20261115-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
  *
  * <p><b>合同关联与客户关联共用一个资源</b>（前端 db.contracts 只有一个集合），
  * 靠 contractType 区分（contract / customer），后端不另建客户关联资源。

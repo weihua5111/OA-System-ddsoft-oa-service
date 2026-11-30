@@ -15,7 +15,7 @@
 -- =====================================================================
 
 -- ========== 标签栏按钮 / 自定义按钮 / 右键菜单 / 排除页面（8列） ==========
--- 20261020-chenweihua 「标签栏按钮」整组配置（含启用/文案/图标/位置/排序），JSON 数组文本
+-- 「标签栏按钮」整组配置（含启用/文案/图标/位置/排序），JSON 数组文本
 ALTER TABLE public.system_basic_config ADD COLUMN IF NOT EXISTS tab_bar_buttons text;
 COMMENT ON COLUMN public.system_basic_config.tab_bar_buttons IS '标签栏按钮组配置：JSON数组文本，对应客户端 settings.tabBarButtons';
 

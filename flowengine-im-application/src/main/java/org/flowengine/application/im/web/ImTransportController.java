@@ -33,9 +33,9 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * 20260908-新增：IM传输层管理控制器
+ * IM传输层管理控制器
  * <p>
- * 20260911-修复：全部接口要求登录；健康检查改为本机真实状态，不再恒 true。
+ * 全部接口要求登录；健康检查改为本机真实状态，不再恒 true。
  */
 @Slf4j
 @RestController
@@ -110,7 +110,7 @@ public class ImTransportController {
 
     @GetMapping("/health")
     public R<Map<String, Object>> healthCheck() {
-        // 20261016-chenweihua：ws/sse 组件可用性改读本机真实状态。
+        // ws/sse 组件可用性改读本机真实状态。
         // 原因：原先 wsComponentUp/sseComponentUp 是硬编码 true，无论组件内部状态如何都报 UP，
         //      /fe/im/transport/health 的结论完全失真，运维没法据此判断通道能不能收发。
         // 口径与 ImChannelTester(20260911) 一致：会话注册表/统计读得到 = 通道就绪；
@@ -179,11 +179,9 @@ public class ImTransportController {
     /**
      * 读取通道组件的本机统计，读取异常视为「组件不可用」返回 null。
      *
-     * <p>20261016-chenweihua：健康检查自身不能因为组件内部状态异常（动态配置、发送线程池、Redis 等）
+     * <p>：健康检查自身不能因为组件内部状态异常（动态配置、发送线程池、Redis 等）
      * 抛异常，否则探测接口自己先挂掉、拿不到任何结论；这里把异常收敛成 DOWN。</p>
      *
-     * @author chenweihua
-     * @date 2026-10-16
      */
     private Map<String, Object> safeStats(Supplier<Map<String, Object>> statsSupplier) {
         try {
@@ -197,8 +195,6 @@ public class ImTransportController {
     /**
      * 从统计里取整数值：缺失或非数字一律按 0 计，避免脏数据把探测接口整个带崩。
      *
-     * @author chenweihua
-     * @date 2026-10-16
      */
     private int statInt(Map<String, Object> stats, String key) {
         if (stats == null) {
@@ -320,7 +316,7 @@ public class ImTransportController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        // 20261122-chenweihua：透传同 Tab 实例ID（与 WS 握手同源），服务端据此挤掉
+        // 透传同 Tab 实例ID（与 WS 握手同源），服务端据此挤掉
         // 本 Tab 刷新/断线遗留的僵尸连接，避免其占满单用户上限后新连接被误拒 429
         String instanceId = request.getParameter("instanceId");
         try {
@@ -339,7 +335,7 @@ public class ImTransportController {
     /**
      * 取当前登录用户 ID，取不到即视为未登录。
      *
-     * <p>20261005-陈伟华：原先抛 {@code IllegalStateException}，它虽然也是 RuntimeException，
+     * <p>：原先抛 {@code IllegalStateException}，它虽然也是 RuntimeException，
      * 但会被 {@code ApplicationGlobalExceptionHandler#handleRuntimeException} 兜底成
      * <b>500</b>（该方法带 {@code @ResponseStatus(INTERNAL_SERVER_ERROR)}）。结果就是：
      * 前端 IM 轮询在 token 缺失/过期时收到 500，而前端的致命状态判定只认 401/403/404

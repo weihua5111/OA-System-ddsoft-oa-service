@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.tool.domain.model.tool.entity.ToolTabs;
 
 /**
- * 20260329-陈伟华-选项卡 Mapper
+ * 选项卡 Mapper
  */
 @Mapper
 public interface ToolTabsMapper extends BaseMapper<ToolTabs> {

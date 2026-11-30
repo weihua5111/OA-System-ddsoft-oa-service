@@ -26,8 +26,6 @@ import java.util.Map;
 /**
  * 产品 Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "产品管理", description = "产品管理")

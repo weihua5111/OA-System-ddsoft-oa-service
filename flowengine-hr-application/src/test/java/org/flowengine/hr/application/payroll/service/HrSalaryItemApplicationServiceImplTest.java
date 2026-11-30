@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T6 薪资项服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
+ * T6 薪资项服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
  * 钉住：kind 白名单 earning/deduction（TC-PAY-01）；公式点号变量白名单门（formula.ts unknownFormulaVars
  * 同口径——中文项名/数字系数不进本门，未知变量点名拒绝）；金额非负 round2 HALF_UP 到分；
  * taxable 缺省 true / socialBase 缺省 false；同结构不重名（编辑排除自身）；structureId 归属不可迁移；

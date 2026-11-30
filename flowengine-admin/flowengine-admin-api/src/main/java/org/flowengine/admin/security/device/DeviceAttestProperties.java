@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 官方客户端准入（challenge-response 验签）配置。
  *
- * 20261121-chenweihua：配置键统一为 {@code flowengine.auth.device-attest.*}，
+ * 配置键统一为 {@code flowengine.auth.device-attest.*}，
  * 早期《设备指纹方案》里的 {@code flowengine.device-gate.*} 只作历史设计，不再使用。
  *
  * <p>默认值全部为「不拦截」：必须先显式把 enabled 与 enforce 置 true 才会拒绝请求，

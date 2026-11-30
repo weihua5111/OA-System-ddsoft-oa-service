@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
  * 列表返回简化投影（qcNo 按 id 合成 + asnNo/material 关联解析 + 合格率 + 结论映射），详情返回完整形。
  * 登记成功文案（拒收/让步留痕/已登记）由服务给出，用 R.okMsg 原样回前端。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerQualityCheckController")

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 专项商机阶段（契约 05 卷 §5.2 / 附录 A.100.9，opportunity.ts OppStage）。
- * 20261116-chenweihua：lead / qualified / proposal / negotiation / won / lost；
+ * lead / qualified / proposal / negotiation / won / lost；
  * 推进链只含前四值（STAGE_FLOW），赢单/丢单走关闭动作。
  */
 @Getter

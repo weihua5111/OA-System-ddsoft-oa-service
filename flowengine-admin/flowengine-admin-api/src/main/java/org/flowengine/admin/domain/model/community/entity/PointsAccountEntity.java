@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 用户积分账户实体 - 对应表 community_points_account
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

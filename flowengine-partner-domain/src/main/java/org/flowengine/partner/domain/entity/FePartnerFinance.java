@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 伙伴财务快照（契约 05 卷 §5.10 专项族 finance，表 fe_partner_finance，迁移 54）。
- * 20261116-chenweihua：X4 财务健康（资产负债率/现金流/审计意见纳入准入与复审）。种子 24 条 p001–p024（partner_id 9001–9024）。
+ * X4 财务健康（资产负债率/现金流/审计意见纳入准入与复审）。种子 24 条 p001–p024（partner_id 9001–9024）。
  *
  * <p>纯 POJO；对外原始字段以附录 A.100.23 为准
  * （partnerId/period/totalAssets/totalLiabilities/operatingCashFlow/revenue/netProfit/auditOpinion/auditor/reportDate）。

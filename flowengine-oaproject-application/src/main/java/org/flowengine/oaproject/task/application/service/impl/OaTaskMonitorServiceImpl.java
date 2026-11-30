@@ -30,8 +30,6 @@ import java.util.stream.Collectors;
  * <p>范围过滤（部门 / 成员 / 是否仅风险）+ 关键字 / 状态，返回任务 VO 供上级下钻。
  * 权限维度的"管辖范围"由上层 Sa-Token 注解与调用方入参保证。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskMonitorServiceImpl implements OaTaskMonitorService {

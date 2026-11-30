@@ -13,8 +13,6 @@ import java.util.List;
  * 注意：本端口落 <b>fe_wf_proc_def</b> 表，与 {@link ProcessDefinitionRepository}（fe_wf_workflow_model）、
  * {@code ProcessDefinitionQueryRepository}（fe_wf_process_definition）不是同一数据源，不可合并。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface ProcDefRepository {
 

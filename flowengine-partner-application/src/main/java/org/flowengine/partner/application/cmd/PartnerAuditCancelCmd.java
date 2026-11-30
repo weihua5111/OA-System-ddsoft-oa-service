@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 取消审核入参（契约 05 卷 §5.7 POST /partner/audit/{id}/cancel，真源 demo/audit.ts cancelAudit）。
- * 20261116-chenweihua：id 走路径；reason 必填。
+ * id 走路径；reason 必填。
  */
 @Data
 @Accessors(chain = true)

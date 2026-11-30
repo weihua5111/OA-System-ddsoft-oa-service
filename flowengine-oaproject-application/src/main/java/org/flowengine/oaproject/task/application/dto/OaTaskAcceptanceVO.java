@@ -19,8 +19,6 @@ import java.util.List;
  * @param requiredCount 需通过人数
  * @param approveTime  通过/驳回时间
  * @param statusName   结果名
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskAcceptanceVO(
         Long id,

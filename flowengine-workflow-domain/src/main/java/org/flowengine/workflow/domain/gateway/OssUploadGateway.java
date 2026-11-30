@@ -13,8 +13,6 @@ package org.flowengine.workflow.domain.gateway;
  * 三参上传；后续若其它应用服务需要删除/判存等动作，再按同样方式逐个加进来，
  * 避免端口退化成存储 API 的镜像。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface OssUploadGateway {
 

@@ -13,7 +13,6 @@ import java.security.SecureRandom;
 /**
  * 加密响应参数包装类
  *
- * @author Michelle.Chung
  */
 public class EncryptResponseBodyWrapper extends HttpServletResponseWrapper {
 

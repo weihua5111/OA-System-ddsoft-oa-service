@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 /**
  * 项目视图对象
  *
- * @author 陈伟华
  */
 @Data
 public class ProjectVO implements Serializable {

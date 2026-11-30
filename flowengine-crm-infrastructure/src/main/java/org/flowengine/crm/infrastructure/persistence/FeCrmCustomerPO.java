@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 客户持久化对象（fe_crm_customer）。
  * 规范 §1.1：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  *
@@ -101,7 +100,7 @@ public class FeCrmCustomerPO {
 
     /**
      * 首联系人姓名（取最早创建的联系人）。
-     * 20261026-chenweihua：列由迁移 V20261026_08 追加（原型客户列表默认列「首联系人」）。
+     * 列由迁移 V20261026_08 追加（原型客户列表默认列「首联系人」）。
      */
     private String firstContactName;
 

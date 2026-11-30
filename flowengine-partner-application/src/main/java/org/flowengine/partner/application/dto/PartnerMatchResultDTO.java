@@ -13,7 +13,6 @@ import java.math.BigDecimal;
  * <p>数量对收货、单价与税率对 PO；应计含税金额基准取收货数量。
  * 前端只展示结论，不自己算。金额万元、比率 0–1、差值保留 4 位。</p>
  *
- * @author flowengine
  */
 @Data
 @Accessors(chain = true)

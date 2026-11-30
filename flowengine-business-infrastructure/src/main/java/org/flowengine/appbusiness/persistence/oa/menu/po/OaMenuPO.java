@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * OA菜单持久化对象
  * 已从 flowengine-application 迁移至 flowengine-business-infrastructure
- * @author ChenWeihua
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

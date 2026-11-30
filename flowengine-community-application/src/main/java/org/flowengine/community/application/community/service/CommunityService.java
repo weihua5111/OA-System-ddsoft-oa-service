@@ -160,7 +160,7 @@ public class CommunityService {
     }
 
     /**
-     * 20261019-安全加固（SEC-02-05）：删除<b>本人</b>文章，强制归属校验。
+     * 02-05）：删除<b>本人</b>文章，强制归属校验。
      *
      * <p><b>为什么不能直接改 {@link #deleteArticle}</b>：该方法同时被管理端
      * {@code CommunityArticleAdminController}（带 {@code community:article:remove} 权限码）
@@ -206,7 +206,7 @@ public class CommunityService {
     }
 
     /**
-     * 20261019-安全加固（SEC-02-05）：批量删除<b>本人</b>文章。
+     * 02-05）：批量删除<b>本人</b>文章。
      *
      * <p>与 {@link #batchDeleteArticles} 的区别：本方法先把待删集合收敛为
      * 「id 在入参内 <b>且</b> user_id 等于当前操作人」的子集，再用该子集执行软删除。

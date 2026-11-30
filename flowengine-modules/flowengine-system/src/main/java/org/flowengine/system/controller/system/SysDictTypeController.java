@@ -23,7 +23,6 @@ import java.util.List;
 /**
  * 数据字典信息
  *
- * @author 陈伟华
  */
 @Validated
 @RequiredArgsConstructor

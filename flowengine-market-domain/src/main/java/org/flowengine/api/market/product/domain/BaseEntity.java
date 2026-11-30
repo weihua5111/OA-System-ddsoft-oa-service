@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 订单基础实体
  *
- * @author 陈伟华
  */
 @Data
 @TableName("fe_product_order")

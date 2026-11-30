@@ -11,7 +11,6 @@ import java.io.Serializable;
 /**
  * 评论创建DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "评论创建DTO")

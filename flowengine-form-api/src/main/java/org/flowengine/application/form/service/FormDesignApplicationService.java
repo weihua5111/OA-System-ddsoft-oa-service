@@ -15,7 +15,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;
-// 20261013-chenweihua: 建表状态可观测
+// 建表状态可观测
 import org.flowengine.form.application.formdata.FormTableSyncStatusService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 20260328-陈伟华-表单设计应用服务
+ * 表单设计应用服务
  * 封装表单设计相关的业务用例
  */
 @Service
@@ -41,7 +41,7 @@ public class FormDesignApplicationService {
     private final FormDesignRepository repository;
     private final FormDesignContentRepository contentRepository;
     /**
-     * 20260723-注入表单物理业务表引擎（设计器发布/编辑时自动 ensurePhysicalTable）
+     * ensurePhysicalTable）
      * 用 @Autowired(required = false) 允许独立运行（没有 formdata 模块时也能用）
      */
     @Autowired(required = false)
@@ -50,7 +50,7 @@ public class FormDesignApplicationService {
     private FormTableManagerService formTableManagerService;
 
     /**
-     * 20261013-chenweihua: 物理表同步状态服务
+     * 物理表同步状态服务
      *
      * <p>用途：让异步建表过程<b>可观测</b>。原实现失败只打 log.warn，
      * 用户点保存看到「成功」但表可能没建起来（E13）。</p>
@@ -100,7 +100,7 @@ public class FormDesignApplicationService {
     // ==================== 表单设计操作 ====================
 
     /**
-     * 20260328-陈伟华-保存表单基本信息
+     * 保存表单基本信息
      */
     @Transactional
     public FormDesignVO saveForm(FormDesignSaveDTO dto, String userId, String userName) {
@@ -135,7 +135,7 @@ public class FormDesignApplicationService {
                 formDesign.setRelevance(dto.getRelevance());
                 formDesign.setPersonalAnalysis(dto.getPersonalAnalysis());
                 formDesign.setDeptAnalysis(dto.getDeptAnalysis());
-                // 20260825-修复：新增5个市场属性字段的写入，确保syncMarketAfterSave能读到这些值
+                // 新增5个市场属性字段的写入，确保syncMarketAfterSave能读到这些值
                 formDesign.setRecommend(dto.getRecommend());
                 formDesign.setBoutique(dto.getBoutique());
                 formDesign.setSelected(dto.getSelected());
@@ -160,7 +160,7 @@ public class FormDesignApplicationService {
             formDesign.setIntroduce(dto.getIntroduce());
             formDesign.setMenuTypeId(dto.getMenuTypeId());
             formDesign.setMenuId(dto.getMenuId());
-            // 20260825-修复：新增5个市场属性字段的写入
+            // 新增5个市场属性字段的写入
             formDesign.setRecommend(dto.getRecommend());
             formDesign.setBoutique(dto.getBoutique());
             formDesign.setSelected(dto.getSelected());
@@ -175,7 +175,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-根据ID查询表单
+     * 根据ID查询表单
      */
     public FormDesignVO getById(Integer formId) {
         Optional<FormDesign> form = repository.findById(formId);
@@ -183,7 +183,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询所有表单
+     * 查询所有表单
      */
     public List<FormDesignVO> findAll(String formName, String formGroup, String order) {
         FormDesign query = new FormDesign();
@@ -193,7 +193,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除表单（同时删除所有版本内容）
+     * 删除表单（同时删除所有版本内容）
      */
     @Transactional
     public boolean deleteById(Integer formId) {
@@ -210,7 +210,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-批量删除表单
+     * 批量删除表单
      */
     @Transactional
     public boolean deleteByIds(Integer[] formIds) {
@@ -218,7 +218,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取表单的所有版本号
+     * 获取表单的所有版本号
      */
     public List<String> getFormVersionList(Integer formId) {
         return repository.selectFormVersionList(formId);
@@ -227,10 +227,10 @@ public class FormDesignApplicationService {
     // ==================== 表单内容操作 ====================
 
     /**
-     * 20260328-陈伟华-保存表单内容（upsert：根据数量判断新增或更新）
+     * 保存表单内容（upsert：根据数量判断新增或更新）
      * 修复：原代码使用 FormDesignRepository 的 stub 实现，saveContent/getContent 都是空操作，
      * 导致前端"保存成功"但数据库里没数据。这里改用真实的 FormDesignContentRepository。
-     * 20260628-陈伟华-返回实际保存的 version，便于前端显示
+     * 返回实际保存的 version，便于前端显示
      */
     @Transactional
     public Integer saveContent(FormDesignContentSaveDTO dto, String userId) {
@@ -268,7 +268,7 @@ public class FormDesignApplicationService {
         log.info("[saveContent] 已保存表单内容: formId={}, version={}, contentLen={}",
                 dto.getFormId(), version, dto.getFormContent().length());
 
-        // 20260723-新增：表单内容保存后，自动建表（增量加列），不再等运行时第一条数据
+        // 表单内容保存后，自动建表（增量加列），不再等运行时第一条数据
         // 用异步执行，避免阻塞前端响应；失败仅 WARN 不影响保存。
         ensurePhysicalTableAsync(dto.getFormId(), version, dto.getFormContent());
 
@@ -276,7 +276,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260723-新增：表单发布/编辑时自动 ensurePhysicalTable
+     * 表单发布/编辑时自动 ensurePhysicalTable
      *
      * 为什么放在 service 而不是 controller？
      *   - service 是有 @Transactional 包裹的，DDL 不能在事务里执行
@@ -297,13 +297,13 @@ public class FormDesignApplicationService {
         final Integer ver = version;
         final String myFormContent = formContent;
 
-        // 20261013-chenweihua: 表单 key 推导（与 FormSchemaParser 内部一致）
+        // 表单 key 推导（与 FormSchemaParser 内部一致）
         //   formKey = "fd_" + formId。提前算出来是为了能在提交异步任务之前
         //   就写 PENDING —— 前端保存后立即轮询，若此时状态表还没记录，
         //   会拿到 null 并误判为「这个表单不需要建表」。
         final String myFormKey = "fd_" + fId;
 
-        // 20261013-chenweihua: ① 入口写 PENDING（同步调用，最先发生）
+        // ① 入口写 PENDING（同步调用，最先发生）
         if (tableSyncStatusService != null) {
             tableSyncStatusService.markPending(myFormKey, ver);
         }
@@ -341,7 +341,7 @@ public class FormDesignApplicationService {
                     return;
                 }
 
-                // 20261013-chenweihua: 必须在 DDL 之前取业务列数快照。
+                // 必须在 DDL 之前取业务列数快照。
                 // 「本次新增 N 列」只能靠 after - before 得出；DDL 一旦执行完，
                 // schema 字段数就等于物理列数，差值恒为 0（实测加 2 列却显示「新增 0 列」）。
                 // 表名可由 formKey + version 静态推导（generateTableName 是纯函数），
@@ -373,7 +373,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取表单内容
+     * 获取表单内容
      */
     public String getContent(Integer formId, Integer version) {
         if (version != null && version > 0) {
@@ -386,7 +386,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除表单内容
+     * 删除表单内容
      */
     @Transactional
     public boolean deleteContent(Integer formId, Integer version) {
@@ -396,7 +396,7 @@ public class FormDesignApplicationService {
     // ==================== 表单分类操作 ====================
 
     /**
-     * 20260328-陈伟华-保存分类
+     * 保存分类
      */
     @Transactional
     public boolean saveGroup(FormDesignGroupSaveDTO dto, String userId, String userName) {
@@ -423,7 +423,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询所有分类
+     * 查询所有分类
      */
     public List<FormDesignGroup> findAllGroups(String name, String parentId) {
         FormDesignGroup query = new FormDesignGroup();
@@ -433,7 +433,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询分类树
+     * 查询分类树
      */
     public List<Map<String, Object>> findGroupTree() {
         return repository.findGroupTree().stream()
@@ -442,7 +442,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询指标分类树（启动开关=1的表单所在分类）
+     * 查询指标分类树（启动开关=1的表单所在分类）
      */
     public List<Map<String, Object>> findGroupTreeIndex() {
         return repository.findGroupTreeIndex().stream()
@@ -451,7 +451,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询用户关注的分类树
+     * 查询用户关注的分类树
      */
     public List<Map<String, Object>> findGroupTreeMyInterest(String userId) {
         return repository.findGroupTreeByUserId(userId).stream()
@@ -460,7 +460,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除分类（级联删除子分类）
+     * 删除分类（级联删除子分类）
      */
     @Transactional
     public boolean deleteGroup(String... ids) {
@@ -482,7 +482,7 @@ public class FormDesignApplicationService {
     // ==================== 字段版本操作 ====================
 
     /**
-     * 20260328-陈伟华-保存字段版本
+     * 保存字段版本
      */
     @Transactional
     public FormFieldVersion saveFieldVersion(String formId, String fieldProp, Integer versionNo,
@@ -501,7 +501,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询字段版本列表
+     * 查询字段版本列表
      */
     public List<FormFieldVersion> findFieldVersions(String formId) {
         return repository.findFieldVersionsByFormId(formId);
@@ -510,7 +510,7 @@ public class FormDesignApplicationService {
     // ==================== 新增缺失方法 ====================
 
     /**
-     * 20260328-陈伟华-获取历史版本列表
+     * 获取历史版本列表
      */
     public Map<String, Object> getVersionHistory(Integer formId, Integer pageNo, Integer pageSize) {
         List<FormDesignVO> list = repository.findVersionHistory(formId, pageNo, pageSize).stream()
@@ -526,7 +526,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-表单预览（包含动态数据替换）
+     * 表单预览（包含动态数据替换）
      */
     public String getFormPreview(Integer formId, Integer version) {
         String content = getContent(formId, version);
@@ -540,7 +540,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260405-表单发布生命周期 - 发布
+     * - 发布
      * 包含：校验表单 JSON 完整性、版本控制、发布时间戳记录
      *
      * @param formId 表单ID
@@ -586,7 +586,7 @@ public class FormDesignApplicationService {
 
         log.info("表单发布成功: formId={}, userId={}", formId, userId);
 
-        // 20260723-发布时再次 hook（确保最新版本的表就绪）
+        // hook（确保最新版本的表就绪）
         // 修复 race condition：主事务 save(form) 提交前异步线程可能读不到数据
         // → 在主线程内提前读出 formContent，传给异步线程（避免依赖 DB 读取时序）
         try {
@@ -600,7 +600,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260405-表单发布生命周期 - 下线
+     * - 下线
      *
      * @param formId 表单ID
      * @return 下线结果
@@ -629,7 +629,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取表单字段列表
+     * 获取表单字段列表
      * <p>
      * 解析表单设计器保存的 JSON 内容（{@code form_content}），把其中定义的所有字段抽取为
      * {@link FormFieldVO} 列表，供前端"组件属性设置"表格使用。
@@ -652,7 +652,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取表单树形结构
+     * 获取表单树形结构
      */
     public List<Map<String, Object>> getFormTree(String order) {
         // 获取分类树
@@ -661,7 +661,7 @@ public class FormDesignApplicationService {
         List<FormDesignVO> formList = findAll(null, null, order);
         // 组装树形结构（findGroupTree 可能返回不可变列表，这里复制成可变列表再挂节点）
         List<Map<String, Object>> tree = new java.util.ArrayList<>(assembleFormTree(groupTree, formList));
-        // 20261117-chenweihua：分组表为空、或表单引用了不存在的分组（历史迁移遗留的
+        // 分组表为空、或表单引用了不存在的分组（历史迁移遗留的
         // form_group 脏引用）时，assembleFormTree 只会挂载"分组命中"的表单，
         // 结果整棵树是空的，页面就显示"一条表单都没有"，但库里的表单其实还在。
         // 这里把未命中分组的表单兜底挂到一个「未分组」节点，保证表单始终可见。
@@ -727,7 +727,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-组装表单树
+     * 组装表单树
      */
     private List<Map<String, Object>> assembleFormTree(List<Map<String, Object>> groupTree, List<FormDesignVO> formList) {
         for (Map<String, Object> group : groupTree) {
@@ -763,9 +763,9 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-表单分页列表
+     * 表单分页列表
      *
-     * 可见范围（20261014-chenweihua）：管理员可查看全部表单；非管理员只能看到自己创建的表单。
+     * 可见范围（：管理员可查看全部表单；非管理员只能看到自己创建的表单。
      * 过滤条件由服务端依据登录身份强制填充，不信任请求体传入的 createBy/onlyMine，
      * 否则前端改个参数就能越权翻别人的表单。
      */
@@ -835,7 +835,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-趋势分析数据
+     * 趋势分析数据
      */
     public Map<String, Object> getFormDataTrendAnalysis(Integer formId, String userId, String paramDeptId) {
         FormDesignVO form = getById(formId);
@@ -853,7 +853,7 @@ public class FormDesignApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取宏控件值
+     * 获取宏控件值
      */
     public String getMacroValue(String content) {
         if (content == null || content.isEmpty()) {

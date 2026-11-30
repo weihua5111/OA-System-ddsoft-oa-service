@@ -30,7 +30,6 @@ import java.util.Set;
  * 端点: /ws-im-native/websocket/{userId}
  * 鉴权: 强制 Sa-Token（Authorization / token）；userId 仅以 token 为准，path/query 只做一致性校验。
  *
- * @author 陈伟华
  */
 @Configuration
 @EnableWebSocket

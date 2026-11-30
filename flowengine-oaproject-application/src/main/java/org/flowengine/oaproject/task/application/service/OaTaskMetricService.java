@@ -6,8 +6,6 @@ import java.util.Map;
 /**
  * 任务度量服务（P2-10：燃尽/累积流/周期时间/逾期分布）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskMetricService {
 

@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 领域层分页结果。
- * 20261010-chenweihua：仓储接口不能把 MyBatis 的 {@code IPage} 泄漏到签名里——
+ * 仓储接口不能把 MyBatis 的 {@code IPage} 泄漏到签名里——
  * 一旦泄漏，领域层就得 import MyBatis，而领域层要能脱离数据库框架被单测覆盖。
  * 这是编码规范 §5.3 的硬要求。
  *

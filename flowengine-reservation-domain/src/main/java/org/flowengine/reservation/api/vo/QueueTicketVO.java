@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 叫号票出参。
- * 20261007-chenweihua：大屏与取号页共用。
+ * 大屏与取号页共用。
  * statusLabel 由后端按 status_labels_snapshot 给出中文，
  * 大屏不联查门户配置，避免配置变更时全屏闪烁变词。
  */

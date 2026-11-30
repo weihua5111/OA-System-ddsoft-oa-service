@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 分页结果 VO
  *
- * @author 陈伟华
  */
 @Data
 public class PageResultVo<T> implements Serializable {

@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261116-chenweihua：任务结构应用服务（ct 重构 T0-05）
+ * 任务结构应用服务（ct 重构 T0-05）
  * 子任务层级（防环+深度≤5+子树联动）、依赖（防环）、树构建 O(n) Map 化。
  */
 @Service

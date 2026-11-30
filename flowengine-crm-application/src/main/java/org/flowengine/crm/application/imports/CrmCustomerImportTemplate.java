@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 /**
  * 客户导入模板（BP-06）。
  *
- * <p>20261102-chenweihua：表头逐字照抄原型《批量导入》面板 ——
+ * <p>：表头逐字照抄原型《批量导入》面板 ——
  * 客户名称 / 助记名称 / 客户类型 / 客户状态 / 客户星级 / 所属行业 /
  * 联系人姓名 / 手机号 / 详细地址 / 上级客户 / 备注信息 / 客户归属。
  * 改表头就等于让用户手里的模板失效。
@@ -100,7 +100,7 @@ public class CrmCustomerImportTemplate implements CrmImportTemplate {
 
     private final FeCrmCustomerRepository customerRepository;
     private final FeCrmContactRepository contactRepository;
-    /** 20261102-chenweihua：新建 / 修改客户走应用服务，与手工新建共用同一套默认值与审计口径 */
+    /** 新建 / 修改客户走应用服务，与手工新建共用同一套默认值与审计口径 */
     private final CustomerApplicationService customerApplicationService;
 
     @Override
@@ -138,7 +138,7 @@ public class CrmCustomerImportTemplate implements CrmImportTemplate {
         if (StringUtils.isBlank(customerName)) {
             errors.add(CrmImportError.missing(row, F_CUSTOMER_NAME, "【" + H_CUSTOMER_NAME + "】字段不能为空"));
         } else if (customerRepository.countByCustomerName(customerName, null) > 0) {
-            // 20261102-chenweihua：同名是提示不是错误 ——
+            // 同名是提示不是错误 ——
             // 原型说的是「如果继续导入将会更新这条客户的数据」，
             // 所以这行照导（入库时更新那条客户），只是要告诉用户它会覆盖谁。
             errors.add(CrmImportError.conflict(row, F_CUSTOMER_NAME,
@@ -162,7 +162,7 @@ public class CrmCustomerImportTemplate implements CrmImportTemplate {
                     "【" + H_PHONE + "】字段格式不正确"));
         }
         if (StringUtils.isNotBlank(phone) && contactRepository.countByPhone(phone, null) > 0) {
-            // 20261102-chenweihua：这是 error 不是 warning ——
+            // 这是 error 不是 warning ——
             // 客户导入会在这个客户名下新建一个联系人，手机号已被别人占用时
             // 新建与更新都会撞唯一约束 ⇒ 这一行根本导不进去。
             // 标成 warning 的话，预览说「只是提醒」，点入库才失败 ——
@@ -187,14 +187,14 @@ public class CrmCustomerImportTemplate implements CrmImportTemplate {
         cmd.setRemark(value(values, F_REMARK));
 
         try {
-            // 20261102-chenweihua：复用客户应用服务的新建/修改，
+            // 复用客户应用服务的新建/修改，
             // 不自己拼实体 ——
             // 自己拼会漏掉一堆 NOT NULL 且无默认值的列（customer_no / owner_id / team / 各类标志位），
             // 漏一列就是一条看不懂的「数据访问异常」500；
             // 而且客户编号、归属人、建档流水这些口径必须与手工新建完全一致。
             FeCrmCustomer exist = customerRepository.selectByCustomerName(customerName);
             boolean creating = exist == null;
-            // 20261102-chenweihua：新建与更新的兜底不一样 ——
+            // 新建与更新的兜底不一样 ——
             // 新建时留空用默认值（与新建页一致）；更新时留空不改这一列。
             // 拿默认值去覆盖会把已有客户的「成交客户」降回「潜在客户」，
             // 导入是批量操作，一次就能把一整批客户的状态改掉。
@@ -241,12 +241,12 @@ public class CrmCustomerImportTemplate implements CrmImportTemplate {
     /**
      * 客户类型取值：认中文与英文码，认不出按「企业客户」兜（与新建页一致）。
      *
-     * <p>20261102-chenweihua：返回的必须是英文码 ——
+     * <p>：返回的必须是英文码 ——
      * 中文名只用来判断「认得出」，不能原样写进库
      * （库里是 {@code enterprise / individual}，写中文会被服务层的枚举校验拒绝：
      * 「客户类型取值不合法」）。
      *
-     * <p>20261102-chenweihua：<b>留空时新建给默认值、更新给 null</b> ——
+     * <p>：<b>留空时新建给默认值、更新给 null</b> ——
      * 更新给 null 是「这一列不改」，应用服务里 {@code exist.setXxx(空 ? 旧值 : 新值)}
      * 的写法会保住原值；给默认值则是把别人的「成交客户」降成「潜在客户」。
      */

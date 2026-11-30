@@ -36,7 +36,7 @@ import org.flowengine.crm.domain.support.CrmFlagSupport;
 
 /**
  * 销售线索应用服务（契约 §4.2）。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §1.1：出现任何 *Mapper 字段即违规）。
  *
  * <p><b>转客户是一次「新建 + 改状态」的双写</b>，必须同事务：
@@ -45,7 +45,7 @@ import org.flowengine.crm.domain.support.CrmFlagSupport;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmLeadApplicationService")
@@ -57,7 +57,7 @@ public class LeadApplicationService {
     private final FeCrmCustomerRepository customerRepository;
 
     /**
-     * 业务变更流水（20261102-chenweihua，BP-12）。
+     * 业务变更流水（，BP-12）。
      *
      * <p>线索详情的「操作日志」页签要按 biz_type='lead' 查这张表；
      * 转客户 / 领取 / 转移 / 改资料都要落一条流水。
@@ -90,7 +90,7 @@ public class LeadApplicationService {
 
     /**
      * 线索分页。
-     * 20261026-chenweihua：列表按当前登录人收敛（契约 §2.2）——
+     * 列表按当前登录人收敛（契约 §2.2）——
      * 显式查公共线索（isPublic='1'）时不做归属收敛，公共线索的 owner_id 无意义。
      */
     public PageResult<FeCrmLead> page(int pageNum, int pageSize, LeadQuery query) {
@@ -145,10 +145,10 @@ public class LeadApplicationService {
 
     /**
      * 新增线索。
-     * 20261026-chenweihua：线索编号在服务端生成，前端不传时撞库内 NOT NULL 约束，
+     * 线索编号在服务端生成，前端不传时撞库内 NOT NULL 约束，
      * 由前端各自拼编号又会撞号。
      *
-     * <p>20261026-chenweihua：不指定归属人即入公共线索 —— 归属人是选填项，
+     * <p>：不指定归属人即入公共线索 —— 归属人是选填项，
      * 忘了选归属的线索若还私藏着，就永远没人认领它，等于录入白做。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -174,7 +174,7 @@ public class LeadApplicationService {
         entity.setContactName(cmd.getContactName());
         entity.setContactPhone(cmd.getContactPhone());
         entity.setContactEmail(cmd.getContactEmail());
-        // 20261102-chenweihua（BP-12）：联系人属性七件套，详见迁移 V20261102_01
+        // 联系人属性七件套，详见迁移 V20261102_01
         entity.setHonorific(cmd.getHonorific());
         entity.setRole(cmd.getRole());
         entity.setPosition(cmd.getPosition());
@@ -212,7 +212,7 @@ public class LeadApplicationService {
 
     /**
      * 修改线索资料。
-     * 20261026-chenweihua：只改「资料」，不改归属与转换痕迹 ——
+     * 只改「资料」，不改归属与转换痕迹 ——
      * 归属只能经 transfer / claim 变更，转换痕迹只能由转客户动作写入。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -229,7 +229,7 @@ public class LeadApplicationService {
         assertLeadNameUnique(cmd.getLeadName(), cmd.getId());
         assertContactPhoneUnique(cmd.getContactPhone(), cmd.getId());
         assertContactEmailUnique(cmd.getContactEmail(), cmd.getId());
-        // 20261102-chenweihua（BP-12）：改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
+        // 改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
         Map<String, String> oldValues = leadSnapshot(exist);
         exist.setLeadNo(StringUtils.isBlank(cmd.getLeadNo()) ? exist.getLeadNo() : cmd.getLeadNo());
         exist.setLeadName(cmd.getLeadName());
@@ -270,7 +270,7 @@ public class LeadApplicationService {
     /**
      * 线索转客户（契约 §4.2）：新建客户 + 线索置 converted 并回填 convertedCustomerId/convertTime。
      *
-     * <p>20261026-chenweihua：已转客户的线索不允许再次转 —— 主体已经迁移，
+     * <p>：已转客户的线索不允许再次转 —— 主体已经迁移，
      * 再转一次会造出第二个内容相近的客户，两份主体的跟进与成交额就此分裂。
      *
      * <p>新客户的归属沿用线索归属：跟进这条线索的人继续负责这个客户，
@@ -327,7 +327,7 @@ public class LeadApplicationService {
 
     /**
      * 领取公共线索（契约 §4.2）。
-     * 20261026-chenweihua：归属改为当前登录人，客户端不传归属人 ——
+     * 归属改为当前登录人，客户端不传归属人 ——
      * 领取的语义就是「归我」。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -351,7 +351,7 @@ public class LeadApplicationService {
 
     /**
      * 转移线索归属（契约 §4.2）。
-     * 20261026-chenweihua：转移同时把线索移出公共池 —— 有了明确归属人就不该继续被重复领取。
+     * 转移同时把线索移出公共池 —— 有了明确归属人就不该继续被重复领取。
      */
     @Transactional(rollbackFor = Exception.class)
     public void transfer(Long id, LeadTransferCmd cmd) {
@@ -377,7 +377,7 @@ public class LeadApplicationService {
     /**
      * 线索字段快照。
      *
-     * <p>20261102-chenweihua（BP-12）：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
+     * <p>：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
      * 要先把改动前的值拍一份快照，改完再拍一份，两份一比就是改了哪几项。
      */
     private Map<String, String> leadSnapshot(FeCrmLead lead) {
@@ -447,7 +447,7 @@ public class LeadApplicationService {
 
     /**
      * 线索名称唯一性校验。
-     * 20261026-chenweihua：同名线索多半是同一来源重复提交，重复入库会让跟进工作量翻倍，
+     * 同名线索多半是同一来源重复提交，重复入库会让跟进工作量翻倍，
      * 转客户时还会造出两个内容相近的客户；排除自身是为了让只改其它字段的编辑不被自己挡住。
      */
     private void assertLeadNameUnique(String leadName, Long excludeId) {
@@ -461,7 +461,7 @@ public class LeadApplicationService {
 
     /**
      * 联系人手机号唯一性校验。
-     * 20261026-chenweihua：手机号是业务方识别线索的主要凭据，重复会让跟进记录挂错主体。
+     * 手机号是业务方识别线索的主要凭据，重复会让跟进记录挂错主体。
      */
     private void assertContactPhoneUnique(String contactPhone, Long excludeId) {
         if (StringUtils.isBlank(contactPhone)) {
@@ -474,7 +474,7 @@ public class LeadApplicationService {
 
     /**
      * 联系人邮箱唯一性校验。
-     * 20261026-chenweihua：同邮箱重复录入的线索多为同一来源重复提交，会污染公共线索池。
+     * 同邮箱重复录入的线索多为同一来源重复提交，会污染公共线索池。
      */
     private void assertContactEmailUnique(String contactEmail, Long excludeId) {
         if (StringUtils.isBlank(contactEmail)) {
@@ -502,7 +502,7 @@ public class LeadApplicationService {
         /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
      * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
      * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
      */
@@ -564,7 +564,7 @@ public class LeadApplicationService {
     /**
      * 置顶 / 取消置顶（BP-14）。
      *
-     * <p>20261105-chenweihua：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
+     * <p>：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
      * 此前库里没有置顶字段，前端只能如实提示「后端未接入」——
      * 现在补上：置顶是列表位置标记，置顶的记录在列表里排最前（排序口径见迁移 V20261105_01）。
      *

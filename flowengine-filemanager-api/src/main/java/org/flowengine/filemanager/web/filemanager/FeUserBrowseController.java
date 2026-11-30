@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-用户浏览足迹 Controller
+ * Controller
  */
 @Slf4j
 @RestController
@@ -25,7 +25,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-记录浏览足迹
      * POST /fe/file/browse/record
      *
      * @param browseType 浏览类型: file/folder/library
@@ -53,7 +52,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-获取浏览历史
      * GET /fe/file/browse/history
      *
      * @param browseType 浏览类型（可选）: file/folder/library
@@ -76,7 +74,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-获取最近浏览记录（去重显示）
      * GET /fe/file/browse/recent
      *
      * @param limit 条数，默认10
@@ -95,7 +92,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-清除浏览历史
      * POST /fe/file/browse/clear
      *
      * @param browseType 浏览类型（可选），为空则清除所有
@@ -119,7 +115,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-清除指定天数之前的浏览历史
      * POST /fe/file/browse/clear/old
      *
      * @param days 天数，默认30天
@@ -138,7 +133,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-获取浏览统计
      * GET /fe/file/browse/stats
      */
     @GetMapping("/stats")
@@ -154,7 +148,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-更新浏览时长
      * POST /fe/file/browse/duration
      *
      * @param browseId 浏览记录ID
@@ -174,7 +167,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-获取客户端IP地址
      */
     private String getClientIp(HttpServletRequest request) {
         String ip = request.getHeader("X-Forwarded-For");
@@ -201,7 +193,6 @@ public class FeUserBrowseController {
     }
 
     /**
-     * 20260603-根据UserAgent检测设备类型
      */
     private String detectDeviceType(String userAgent) {
         if (userAgent == null || userAgent.isEmpty()) {

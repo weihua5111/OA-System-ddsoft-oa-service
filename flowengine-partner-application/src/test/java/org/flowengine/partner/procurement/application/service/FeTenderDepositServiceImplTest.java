@@ -34,11 +34,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 投标保证金应用服务契约口径测试（契约 06 卷 §6.5.2 缴纳/退还）。
- * 20261117-chenweihua：钉住缴纳五连守卫序、上限文案（估算价×2% 两位小数）、容差边界（恰上限+容差放行）、
+ * 钉住缴纳五连守卫序、上限文案（估算价×2% 两位小数）、容差边界（恰上限+容差放行）、
  * capRatio 四位、退还三连守卫序（已退还/仅已核验）、利息 4 位。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

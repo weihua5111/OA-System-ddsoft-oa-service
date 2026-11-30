@@ -26,8 +26,6 @@ import java.util.Map;
 /**
  * 产品订单 Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "产品订单管理", description = "产品订单管理")

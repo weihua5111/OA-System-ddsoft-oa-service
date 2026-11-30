@@ -5,8 +5,6 @@ import java.util.Map;
 /**
  * 信息系统配置 Service
  *
- * @author flowengine
- * @since JDK 25
  */
 public interface InfoSystemConfigService {
 

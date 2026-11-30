@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261020-chenweihua system_basic_config 脏行停用与同用户重复行收敛
+-- system_basic_config 脏行停用与同用户重复行收敛
 -- 背景：历史缺陷（客户端把 effective_user 传成空串覆盖查找键）导致表中堆积
 --   86 行 effective_user='' 的「实时保存配置」垃圾行；用户1亦有 3 行 enabled=1
 --   （id 7/85/90）。后果链：save-or-update 的 selectOne 不带 LIMIT，多行命中

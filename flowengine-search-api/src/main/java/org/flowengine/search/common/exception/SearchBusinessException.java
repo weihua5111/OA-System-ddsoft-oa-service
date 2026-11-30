@@ -5,7 +5,6 @@ import lombok.Getter;
 /**
  * 搜索业务异常
  *
- * @author 陈伟华
  */
 @Getter
 public class SearchBusinessException extends RuntimeException {

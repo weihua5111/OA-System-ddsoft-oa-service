@@ -8,9 +8,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-新增轮播图图片DTO
+ * 新增轮播图图片DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "新增轮播图图片")
 public class CarouselImageAddDTO implements Serializable {

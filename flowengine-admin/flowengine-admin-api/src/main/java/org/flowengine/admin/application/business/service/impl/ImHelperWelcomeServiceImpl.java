@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * IM 开场白服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

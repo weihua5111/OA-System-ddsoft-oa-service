@@ -6,14 +6,13 @@ import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
 import org.springframework.stereotype.Repository;
 
 /**
- * 20260723-物理表元数据 Mapper
+ * Mapper
  *
- * 20260724-新增：自定义 insert/update 方法（PG JSONB 兼容版）
+ * 自定义 insert/update 方法（PG JSONB 兼容版）
  * - insertWithJsonb: schema_json / proc_keys 用 ::jsonb cast 兜底 PG 类型转换
  * - updateByPrimaryKeyWithJsonb: 同上
  * - selectByFormKeyVersion: 显式查询，避免走 MP 自动 resultMap 时 Jackson 反序列化器找不到
  *
- * @author 陈伟华
  */
 @Mapper
 @Repository

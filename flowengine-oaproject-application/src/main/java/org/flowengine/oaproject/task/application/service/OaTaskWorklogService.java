@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 任务工时填报与审批服务（B-P1-04）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskWorklogService {
 

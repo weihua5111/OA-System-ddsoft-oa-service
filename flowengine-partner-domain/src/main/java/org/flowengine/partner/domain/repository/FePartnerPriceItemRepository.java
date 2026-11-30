@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 价盘仓储端口（契约 03 卷 §3.4，company 档）。
- * 20261116-chenweihua：价盘跨分公司统一，无归属列、分页不做 scope 收敛。
+ * 价盘跨分公司统一，无归属列、分页不做 scope 收敛。
  */
 public interface FePartnerPriceItemRepository {
 

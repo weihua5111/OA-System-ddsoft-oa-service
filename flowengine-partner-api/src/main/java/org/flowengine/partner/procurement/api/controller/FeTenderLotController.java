@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 标段接口（契约 06 卷 §6.5.1 读/摘要 + §6.5.2 开标/定标 + §6.5.3 主档 CRUD）。
  *
- * <p>20261117-chenweihua：开标/定标成功文案经 R.okMsg(msg, 实体) 原样回传（前端 toast）。
+ * <p>：开标/定标成功文案经 R.okMsg(msg, 实体) 原样回传（前端 toast）。
  * 权限段 partner:procurement:lot:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

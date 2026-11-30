@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 敏感字段类型（契约 01 卷 §1.3 sensitiveChange，demo SensitiveFieldType 逐字）。
- * 20261116-chenweihua：create 白名单校验「不支持变更该字段」。
+ * create 白名单校验「不支持变更该字段」。
  * 主档落点映射（期满生效时）：tax_no→credit_code（带唯一性查重）、payee_name→name、
  * bank_account→bank_account（迁移 26 新增列）。label 逐字取 demo sensitiveFieldLabel。
  */

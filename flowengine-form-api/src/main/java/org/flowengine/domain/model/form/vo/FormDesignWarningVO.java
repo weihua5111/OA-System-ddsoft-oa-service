@@ -3,7 +3,7 @@ package org.flowengine.domain.model.form.vo;
 import java.util.Objects;
 
 /**
- * 20260328-陈伟华-表单设计预警值对象
+ * 表单设计预警值对象
  * 迁移自 jeespring-formdesign/FormDesignWarning.java
  */
 public class FormDesignWarningVO {
@@ -112,7 +112,7 @@ public class FormDesignWarningVO {
     }
 
     /**
-     * 20260328-陈伟华-检查数值是否在预警范围内
+     * 检查数值是否在预警范围内
      * @param value 要检查的数值
      * @return true 表示在范围内（触发预警）
      */
@@ -126,7 +126,7 @@ public class FormDesignWarningVO {
     }
 
     /**
-     * 20260328-陈伟华-检查数值是否在预警范围内（字符串版本）
+     * 检查数值是否在预警范围内（字符串版本）
      */
     public boolean isInWarningRange(String valueStr) {
         if (valueStr == null || valueStr.isEmpty()) {

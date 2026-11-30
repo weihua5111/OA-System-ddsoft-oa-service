@@ -37,7 +37,7 @@ import jakarta.annotation.PreDestroy;
  * 作者：chenweihua
  * 
  * 安全加固：添加登录认证检查，移除危险命令
- * 20261017-chenweihua：新增每条命令前的登录态/吊销复验（A01-7 遗留项），
+ * 7 遗留项），
  * 见 revalidateSession() 与 handleTextMessage() 开头的调用；
  * 同日起 CONFIRM_ 前缀确认机制修复生效（O5）：危险命令由「直接拒绝」改为
  * 「显式确认 + 审计日志后放行」，见 handleTextMessage() 的确认分支
@@ -47,7 +47,7 @@ import jakarta.annotation.PreDestroy;
 public class RedisWebSocketHandler extends TextWebSocketHandler {
 
     /**
-     * 20261017-chenweihua-安全加固（A01-7 遗留项）：WS 会话属性中承载握手令牌的 key。
+     * 安全加固（A01-7 遗留项）：WS 会话属性中承载握手令牌的 key。
      * 与 IM 模块保持同一命名（ImWebSocketServerConfig 握手时 attributes.put("token", granted)）。
      * 令牌只存在于服务端会话属性，绝不下发客户端；连接关闭后随会话一起销毁。
      */
@@ -97,7 +97,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     );
 
     /**
-     * 20261017-chenweihua（O5）：危险命令确认前缀。
+     * 危险命令确认前缀。
      * <p>历史问题：提示语要求「输入 CONFIRM_FLUSHALL 确认执行」，但全链路没有任何地方
      * 剥离该前缀——带前缀的命令会原样进入 execute()，按未知命令报错，提示语从一开始就是坏的
      * （副作用是危险命令实际全禁，fail-closed 方向安全但不可用）。现按「显式确认 + 审计日志」
@@ -107,11 +107,11 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
 
     private final RedisTemplate<byte[], byte[]> redisTemplate;
     private final RedisClient redisClient;
-    // 20261113-chenweihua：空闲超时清扫线程会并发读 sessions，原 LinkedHashMap 非线程安全
+    // 空闲超时清扫线程会并发读 sessions，原 LinkedHashMap 非线程安全
     private final Map<String, SessionInfo> sessions = Collections.synchronizedMap(new LinkedHashMap<>());
 
     /**
-     * 20261113-chenweihua：会话空闲超时（oa-web 安全审计后端收口）。
+     * web 安全审计后端收口）。
      * 原实现只在 close/error 时清理会话，管理员挂着的终端永不超时——
      * 高特权长连接无限存活放大僵尸凭证风险。30 分钟无命令即关闭（与运维终端
      * 常见 idle 策略对齐）；每 5 分钟清扫一次，超时精度足够且开销可忽略。
@@ -177,12 +177,12 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        // 20261016-chenweihua-安全加固：票据握手后 WebSocket 线程内没有 Sa-Token 上下文
+        // 票据握手后 WebSocket 线程内没有 Sa-Token 上下文
         // （握手请求不带 Authorization 头、is-read-cookie=false），原先在这里调
         // StpUtil.isLogin()/StpUtil.hasRole() 必然失败，会把全部已鉴权连接误杀，
         // 是一道「假防线」。登录人改由握手拦截器（RedisWebSocketConfig）完成
         // 「票据 → 登录人 → admin/superadmin 角色」校验后随会话属性下沉，这里只做兜底校验。
-        // 20261017-chenweihua：握手校验只覆盖连接建立的瞬间，本方法的兜底校验同理；
+        // 握手校验只覆盖连接建立的瞬间，本方法的兜底校验同理；
         // 连接存续期间（登出/被踢/角色收回）的失效由 handleTextMessage 开头的
         // revalidateSession() 逐条命令复验负责（使用脱上下文的
         // StpUtil.getLoginIdByToken(token)，与依赖请求上下文的 checkLogin() 不同，
@@ -210,7 +210,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
-        // 20261113-chenweihua：任何输入都刷新活跃时间（含空回车），空闲超时只针对真无人操作
+        // 任何输入都刷新活跃时间（含空回车），空闲超时只针对真无人操作
         SessionInfo active = sessions.get(session.getId());
         if (active != null) {
             active.lastActiveAt = System.currentTimeMillis();
@@ -218,7 +218,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
         String input = message.getPayload().trim();
         if (input.isEmpty()) { sendMessage(session, "> "); return; }
 
-        // 20261017-chenweihua-安全加固（A01-7 遗留项）：每条命令前复验登录态/吊销状态。
+        // 遗留项）：每条命令前复验登录态/吊销状态。
         // 握手鉴权只发生在连接建立的瞬间，而本终端是高特权长连接（可能挂数小时）；
         // 期间登出、被踢下线、令牌过期、管理员角色被收回，都会让握手时下沉的
         // LoginUser 变成僵尸凭证。失效即向终端提示并关闭连接（fail-closed）。
@@ -229,7 +229,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
         SessionInfo info = sessions.get(session.getId());
         if (info == null) return;
 
-        // 20261017-chenweihua（O5，用户决策「修好+审计日志」）：CONFIRM_ 前缀确认。
+        // CONFIRM_ 前缀确认。
         // 仅对危险命令生效：剥离前缀后必须命中 DANGEROUS_COMMANDS，否则一律按原样处理
         // （最终走 unknown command，fail-closed 不变）。
         boolean confirmedDangerous = false;
@@ -316,7 +316,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * 20261017-chenweihua（O5）：判定一条（已剥离 CONFIRM_ 前缀的）命令是否为危险命令。
+     * 判定一条（已剥离 CONFIRM_ 前缀的）命令是否为危险命令。
      * 与危险命令拦截用同一套前缀匹配口径，保证「提示语说危险 → 确认后一定放行」。
      */
     private static boolean isDangerousCommand(String input) {
@@ -333,7 +333,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * 20261017-chenweihua（O5，用户决策「修好+审计日志」）：危险命令审计日志。
+     * 危险命令审计日志。
      *
      * <p>FLUSHALL/SHUTDOWN/DROP 类操作事后无法从数据侧追溯「谁干的」，
      * 因此放行的前提就是留痕：WARN 级别（区别于普通 INFO 命令日志，便于告警采集），
@@ -347,7 +347,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * 20261017-chenweihua-安全加固（A01-7 遗留项）：每条命令执行前复验登录态与吊销状态。
+     * 安全加固（A01-7 遗留项）：每条命令执行前复验登录态与吊销状态。
      *
      * <p>握手鉴权只覆盖连接建立的瞬间，而本终端是可直接执行 Redis 命令的高特权长连接。
      * 期间用户登出、被踢下线、令牌过期、管理员角色被收回，握手时下沉到会话属性里的
@@ -399,7 +399,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * 向终端发送失效提示并关闭连接（20261017-chenweihua-安全加固，A01-7 遗留项）。
+     * 向终端发送失效提示并关闭连接（，A01-7 遗留项）。
      * 不复用 afterConnectionEstablished 的 NOT_ACCEPTABLE：那是握手拒绝语义，
      * 这里是连接存续期被判吊销，用 POLICY_VIOLATION 区分。
      */
@@ -427,7 +427,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
             if (parts == null || parts.length == 0) return "(empty command)";
 
             String cmd = parts[0].toUpperCase();
-            // 20261017-chenweihua（O5）：危险命令经 handleTextMessage 的 CONFIRM_ 确认 + 审计后才可能到达这里，
+            // 危险命令经 handleTextMessage 的 CONFIRM_ 确认 + 审计后才可能到达这里，
             // 白名单放行由那一层守门；本层只做类型判定，不再重复拦截。
             if (!ALLOWED_COMMANDS.contains(cmd) && !DANGEROUS_COMMANDS.contains(cmd)) {
                 return "(error) ERR unknown command '" + cmd + "'";
@@ -619,7 +619,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
                     return String.join("\r\n", vals.stream().map(Object::toString).toList());
                 } catch (Exception e) { return "(error) " + e.getMessage(); }
             }
-            // 20261017-chenweihua（O5）：危险命令经 CONFIRM_ 确认 + 审计日志后放行，
+            // 危险命令经 CONFIRM_ 确认 + 审计日志后放行，
             // 统一走 native 通道执行（executeNative 的 dispatch 兜底支持这些命令）。
             case "FLUSHDB", "FLUSHALL", "CONFIG", "SHUTDOWN", "DEBUG" -> {
                 StringBuilder raw = new StringBuilder(cmd);
@@ -797,7 +797,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
             "  Hash:   HSET/HGET | HGETALL | HLEN | HKEYS | HVALS\r\n" +
             "  事务:   MULTI | EXEC | DISCARD\r\n" +
             "\r\n" +
-            // 20261017-chenweihua（O5）：把确认机制写进帮助——修好 CONFIRM_ 后必须让用户知道怎么用，
+            // 把确认机制写进帮助——修好 CONFIRM_ 后必须让用户知道怎么用，
             // 并明示「会记审计日志」，让放行高危操作有对应的事后约束。
             "  高危命令: " + CLR_RED + "FLUSHDB / FLUSHALL / CONFIG / SHUTDOWN / DEBUG" + CLR_RESET + "\r\n" +
             "    直接输入会被拒绝；确认执行请加 CONFIRM_ 前缀，例如:\r\n" +
@@ -812,7 +812,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     private static class SessionInfo {
         final WebSocketSession session;
         final List<String> queuedCommands;
-        // 20261113-chenweihua：空闲超时判定依据，WS 线程写、清扫线程读，volatile 保证可见性
+        // 空闲超时判定依据，WS 线程写、清扫线程读，volatile 保证可见性
         volatile long lastActiveAt = System.currentTimeMillis();
         SessionInfo(WebSocketSession session, List<String> queuedCommands) {
             this.session = session;

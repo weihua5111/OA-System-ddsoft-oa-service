@@ -1,4 +1,3 @@
--- 20260918-chenweihua
 -- Studio 画布文件夹（文档 17 C9）：一层分组，不嵌套
 -- 画布 studio_canvas.folder_id 指向本表；删夹时画布回根（folder_id 置空）
 

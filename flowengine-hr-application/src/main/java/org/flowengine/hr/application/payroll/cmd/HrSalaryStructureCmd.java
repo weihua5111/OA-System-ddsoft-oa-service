@@ -11,7 +11,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * 薪资结构新增/修改入参（前端 HrSalaryStructure，types/api/hr/payroll.ts L17-22）。
- * 20261117-chenweihua：itemIds 为薪资项 id 数组 JSON 整块文本（契约投影，行项目真源为
+ * itemIds 为薪资项 id 数组 JSON 整块文本（契约投影，行项目真源为
  * hr_salary_item.structure_id，照 T2 口径 String 整块读写）；结构+薪资项成对写入由前端编排
  * （salary-structure.vue 后台态逐笔 backendWrite），本服务纯 CRUD 不副作用写 changeLog（B1 裁决红线）。
  * revision 可缺省（B4-T4：冻结 DTO 无 revision，服务回退先读值，乐观锁语义不变）。

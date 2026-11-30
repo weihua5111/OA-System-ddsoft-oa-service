@@ -12,8 +12,6 @@ import org.flowengine.adapter.dto.UnreadCountDTO;
  * - 被 Controller 适配器调用
  * - 实现类在 flowengine-infrastructure 层
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 public interface INotificationAppService {
 

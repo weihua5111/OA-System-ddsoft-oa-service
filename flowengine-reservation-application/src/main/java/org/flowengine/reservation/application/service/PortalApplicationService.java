@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 门户配置应用服务。
- * 20261007-chenweihua：门户的增删改查与级联读取。
+ * 门户的增删改查与级联读取。
  *
  * <p>只依赖 {@link FeRsvPortalRepository} 端口而非 Mapper——
  * 依赖倒置的具体收益在此：换持久化实现时应用层一行不改。

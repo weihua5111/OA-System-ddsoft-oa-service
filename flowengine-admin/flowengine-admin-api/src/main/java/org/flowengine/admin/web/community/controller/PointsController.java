@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 积分管理 Controller
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController("fePointsController")

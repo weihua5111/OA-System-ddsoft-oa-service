@@ -9,10 +9,8 @@ import java.util.List;
 
 /**
  * 供应商本人投标投影（契约 06 卷 §6.6，附录 A SupplierBidView）。
- * 20261117-chenweihua：仅本人投标；含澄清往来；废标/拒收原因仅本人可见。
+ * 仅本人投标；含澄清往来；废标/拒收原因仅本人可见。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Data
 @Accessors(chain = true)

@@ -19,7 +19,6 @@ import java.util.function.Consumer;
 /**
  * 管理 Server-Sent Events (SSE) 连接
  *
- * @author 陈伟华
  */
 @Slf4j
 public class SseEmitterManager {
@@ -44,7 +43,7 @@ public class SseEmitterManager {
      * @param token  用户的唯一令牌，用于识别具体的连接
      * @return 返回一个 SseEmitter 实例，客户端可以通过该实例接收 SSE 事件
      */
-    // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
+    // 日志Token截断，修复SEC-H7明文Token泄露
     public SseEmitter connect(Long userId, String token) {
         if (userId == null || token == null) {
             // 注意这里的取值必须先做空判断：token 为 null 时直接取 length 会让参数校验分支自己抛 NPE
@@ -55,7 +54,7 @@ public class SseEmitterManager {
         // 每个用户可以有多个 SSE 连接，通过 token 进行区分
         Map<String, SseEmitter> emitters = USER_TOKEN_EMITTERS.computeIfAbsent(userId, k -> new ConcurrentHashMap<>());
 
-        // 20260512-陈伟华-修复：先完成旧连接（异步清理），再创建新连接
+        // 先完成旧连接（异步清理），再创建新连接
         // 注意：不在此处同步移除，避免旧连接的异步回调在新连接创建后触发导致新连接被误删
         SseEmitter oldEmitter = emitters.get(token);
         if (oldEmitter != null) {
@@ -70,7 +69,7 @@ public class SseEmitterManager {
         // 创建一个新的 SseEmitter 实例，超时时间设置为一天 避免连接之后直接关闭浏览器导致连接停滞
         SseEmitter emitter = new SseEmitter(86400000L);
 
-        // 20260512-陈伟华-修复：先 put 再注册回调，避免竞态条件
+        // 先 put 再注册回调，避免竞态条件
         emitters.put(token, emitter);
 
         // 当 emitter 完成、超时或发生错误时，从映射表中移除对应的 token
@@ -98,7 +97,7 @@ public class SseEmitterManager {
             // 向客户端发送一条连接成功的事件
             emitter.send(SseEmitter.event().comment("connected"));
         } catch (Exception e) {
-            // 20260730-修复：catch Exception 而不是 IOException
+            // catch Exception 而不是 IOException
             // SseEmitter.send 在 emitter 已被 complete / 超时 / 错误的情况下会抛
             // IllegalStateException("ResponseBodyEmitter has already completed")，
             // 仅 catch IOException 会逃逸到 GlobalExceptionHandler，污染错误日志。
@@ -197,7 +196,7 @@ public class SseEmitterManager {
     public void sendMessage(Long userId, String message) {
         Map<String, SseEmitter> emitters = USER_TOKEN_EMITTERS.get(userId);
         if (MapUtil.isNotEmpty(emitters)) {
-            // 20260512-陈伟华-修复：先遍历再移除，避免 ConcurrentModificationException
+            // 先遍历再移除，避免 ConcurrentModificationException
             List<String> keysToRemove = new ArrayList<>();
             for (Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
                 try {

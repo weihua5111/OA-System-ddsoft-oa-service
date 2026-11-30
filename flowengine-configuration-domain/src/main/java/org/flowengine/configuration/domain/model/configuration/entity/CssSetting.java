@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260823-陈伟华-自定义皮肤配置实体
+ * 自定义皮肤配置实体
  * 基础设置「样式相关」菜单的皮肤列表，一张皮肤对应一条记录。
  * 用户/部门使用范围以 JSON 文本存储（useMemberList / departmentList）。
  */

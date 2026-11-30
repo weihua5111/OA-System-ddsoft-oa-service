@@ -8,11 +8,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * 20260409-ChenWeihua-新增：事件反序列化器
+ * 新增：事件反序列化器
  *
  * 负责将持久化的事件数据反序列化为领域事件对象。
  *
- * @author ChenWeihua
  */
 @Component
 public class EventDeserializer {
@@ -20,7 +19,7 @@ public class EventDeserializer {
     private static final Logger log = LoggerFactory.getLogger(EventDeserializer.class);
 
     /**
-     * 20260409-ChenWeihua-反序列化事件
+     * 反序列化事件
      */
     public DomainEvent deserialize(org.flowengine.infrastructure.persistence.po.DomainEventPO po) {
         if (po == null || po.getEventData() == null) {

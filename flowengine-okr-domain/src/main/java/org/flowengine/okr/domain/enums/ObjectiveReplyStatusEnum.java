@@ -1,7 +1,6 @@
 package org.flowengine.okr.domain.enums;
 
 /**
- * 20261107-chenweihua
  * 目标回复的「完成情况」。
  *
  * <p>这是回复人对本次汇报所覆盖事项的主观结论，与目标自身的 status 是两套口径：

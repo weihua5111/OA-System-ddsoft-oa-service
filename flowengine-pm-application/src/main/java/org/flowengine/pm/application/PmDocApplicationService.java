@@ -39,7 +39,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 文档库应用服务（20261127-chenweihua，契约 05 §18）
+ * 文档库应用服务（，契约 05 §18）
  * <p>
  * 文件本体由前端直传 /resource/oss/upload，这里只登记 ossId 与版本链；
  * 目录 ≤5 层在内存整树校验（项目内目录量小，一次取回避免逐层查库）；

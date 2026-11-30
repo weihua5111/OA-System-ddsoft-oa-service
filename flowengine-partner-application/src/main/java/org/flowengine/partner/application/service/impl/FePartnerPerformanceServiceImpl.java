@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 绩效快照应用服务实现（契约 05 卷 §5.1 桥接 performance / 附录 A.31，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；supplier 为供应商名称文本（非 id 引用）。
+ * 只注入 Repository 端口；supplier 为供应商名称文本（非 id 引用）。
  * 必填口径按 DDL NN 列（supplier）；Q/C/D/S/total/trend 缺省 0；grade 缺省空串；
  * 修改部分更新 + version 乐观锁。
  */

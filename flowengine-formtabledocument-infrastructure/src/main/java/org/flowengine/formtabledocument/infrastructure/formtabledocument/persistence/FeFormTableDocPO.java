@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20260329-陈伟华-表格文档PO实体
+ * 表格文档PO实体
  */
 @Data
 @TableName("fe_form_table_doc")

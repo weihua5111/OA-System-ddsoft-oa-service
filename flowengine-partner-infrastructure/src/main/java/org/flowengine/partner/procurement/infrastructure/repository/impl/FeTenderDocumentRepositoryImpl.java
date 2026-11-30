@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 制度文件仓储实现（06 卷）。20261117-chenweihua：首页法律法规栏与制度页共用；零裸 SQL。
+ * 制度文件仓储实现（06 卷）。：首页法律法规栏与制度页共用；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

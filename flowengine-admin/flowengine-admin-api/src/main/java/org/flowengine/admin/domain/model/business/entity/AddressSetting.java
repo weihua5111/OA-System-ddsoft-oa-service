@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 通讯录整体配置（默认级别 + 三类人员范围）
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

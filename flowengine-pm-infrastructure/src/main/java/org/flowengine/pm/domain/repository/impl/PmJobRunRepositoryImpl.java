@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** pm_job_run 仓储实现（20261128-chenweihua） */
+/** pm_job_run 仓储实现（ */
 @RequiredArgsConstructor
 @Repository
 public class PmJobRunRepositoryImpl implements PmJobRunRepository {

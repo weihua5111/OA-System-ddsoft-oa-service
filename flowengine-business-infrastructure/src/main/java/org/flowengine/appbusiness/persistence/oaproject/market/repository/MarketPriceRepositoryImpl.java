@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * 市场产品价格仓储实现（Infrastructure 层）
  *
- * @author 陈伟华
  */
 @Repository
 @RequiredArgsConstructor

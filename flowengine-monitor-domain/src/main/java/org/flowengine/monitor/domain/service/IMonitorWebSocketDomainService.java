@@ -5,7 +5,6 @@ import org.flowengine.monitor.domain.model.vo.WebSocketStatsVO;
 /**
  * WebSocket监控领域服务接口
  *
- * @author 陈伟华
  */
 public interface IMonitorWebSocketDomainService {
 

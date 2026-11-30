@@ -28,8 +28,6 @@ import java.util.Optional;
  * <p>为什么不递归：JSON 列本身可能是任意结构（userConfig.sponsorList 等），深度递归会让前端
  * 难以做"字段级合并"。本服务只输出顶层字段差异，前端按 {@code path} 做粒度可控的合并 UI。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @Service
@@ -56,7 +54,7 @@ public class StepSettingDiffService {
     /**
      * 计算字段级 diff（按版本）。
      *
-     * <p>20261016-chenweihua：原实现只接 (modelId, stepId)，内部 {@code findLatest} 取的是
+     * <p>：原实现只接 (modelId, stepId)，内部 {@code findLatest} 取的是
      * 「该 step 任意版本里 proc_version 最大或 version 最新」的那条——
      * 编辑器正在编辑 V1 时，diff 却拿 V8 的行来比，用户看到的「服务端已变」完全是另一个版本的字段。
      * 前端据此做三选一合并，等于把 V8 的值合并进 V1。</p>

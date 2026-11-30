@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 外部系统配置DTO - 用于Controller层接收参数
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class ExternalConfigDTO {

@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 伙伴参与度指标新增/修改入参（契约 01 卷 §1.3 engagementMetric 通用桥接）。
- * 20261116-chenweihua：activeScore / level 是可编辑字段（PvEngagementTable 表单显式传值）：
+ * activeScore / level 是可编辑字段（PvEngagementTable 表单显式传值）：
  * create 未传 activeScore 按种子公式计算、未传 level 按 engagementLevelOf 计算；
  * 显式 activeScore 校验 0~100；update 不强制重算（忠实 demo saveEngagement 的 Object.assign）。
  * partnerId 仅新建生效，修改不可迁移。

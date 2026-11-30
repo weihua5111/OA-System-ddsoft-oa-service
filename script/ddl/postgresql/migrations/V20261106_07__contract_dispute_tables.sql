@@ -1,5 +1,5 @@
 -- ============================================================
--- 20261106-chenweihua 纠纷案件域（WP03，Tab23）三张表
+-- 纠纷案件域（WP03，Tab23）三张表
 -- 1. sys_contract_dispute：纠纷主表。involved_parties 存 JSON 串（当事人数组），
 --    dispute_type/case_status/current_stage 码值中文名不建列（规范铁律 5），
 --    由 AppService 字典翻译；dispute_no 与全库单号范式一致（LF+yyyyMMdd+3位）。

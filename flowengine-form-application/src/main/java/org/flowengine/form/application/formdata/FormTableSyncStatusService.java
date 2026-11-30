@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 物理表同步状态服务
+ * 物理表同步状态服务
  *
  * <p><b>存在的理由</b>：建表是异步的，原实现 {@code ensurePhysicalTableAsync}
  * 失败只打 {@code log.warn}，用户点了保存看到「成功」但表可能根本没建起来。
@@ -29,7 +29,6 @@ import java.util.Map;
  * REQUIRES_NEW 让状态独立提交，<b>无论建表成功失败，状态都必须落库</b>
  * —— 这正是观测设施的基本要求：观测设施自己不能跟着业务一起挂。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service

@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
  * 饼图统计数据VO
  * 用于展示各状态流程实例占比
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

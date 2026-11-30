@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 提货配额 X2 口径引擎（契约 04 卷 §4.6.2/§4.6.8，逐行复刻 demo quota.ts）。
- * 20261116-chenweihua：占用率 / 异常结论 / 预警线统一在此，页面只读结论不自算。
+ * 占用率 / 异常结论 / 预警线统一在此，页面只读结论不自算。
  *
  * <p>占用率 = usedAmount / limitAmount；limitAmount <= 0 时有占用按 1（超限）、无占用按 0。
  * 预警线 QUOTA_WARN_RATIO = 0.8。异常结论：active 超额 / 接近上限（else-if 互斥）+ 零配额并列；

@@ -23,8 +23,6 @@ import java.util.stream.Collectors;
  * <p>填报进入待审批；单日工时超过 {@link OaTaskConstants#DAILY_WORKHOUR_LIMIT}
  * 自动标记异常预警；审批人通过/驳回留痕。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
@@ -78,7 +76,7 @@ public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
         po.setAbnormalFlag(po.getHours() > OaTaskConstants.DAILY_WORKHOUR_LIMIT ? ABNORMAL_YES : ABNORMAL_NO);
         po.setCreateBy(userId);
         worklogMapper.insert(po);
-        // 20261120-chenweihua 补操作日志：登记工时
+        // 补操作日志：登记工时
         taskLogService.record(dto.taskId(), "worklog", "登记工时", null, po.getHours() + "小时",
                 userId, LoginHelper.getUsername());
         return po.getId();
@@ -93,7 +91,7 @@ public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
         po.setAuditComment(StringUtils.hasText(comment) ? comment : "同意");
         po.setAuditTime(LocalDateTime.now());
         worklogMapper.updateById(po);
-        // 20261120-chenweihua 补操作日志：工时审批通过
+        // 补操作日志：工时审批通过
         taskLogService.record(po.getTaskId(), "worklog", "工时审批通过", "待审批", "已通过", userId, userName);
     }
 
@@ -106,7 +104,7 @@ public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
         po.setAuditComment(StringUtils.hasText(comment) ? comment : "驳回");
         po.setAuditTime(LocalDateTime.now());
         worklogMapper.updateById(po);
-        // 20261120-chenweihua 补操作日志：工时审批驳回
+        // 补操作日志：工时审批驳回
         taskLogService.record(po.getTaskId(), "worklog", "工时审批驳回", "待审批", "已驳回", userId, userName);
     }
 

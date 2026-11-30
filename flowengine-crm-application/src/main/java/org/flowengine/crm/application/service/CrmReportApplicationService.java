@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * 通用报表应用服务。
  *
- * <p>20261030-chenweihua：报表域 39 张报表页全部走这一个端点，
+ * <p>：报表域 39 张报表页全部走这一个端点，
  * 接口层不区分是哪张报表 —— 差别在报表 key 里。
  *
  * <p><b>只注入 Repository 端口</b>（规范 R4：出现任何持久化实现字段即违规）。
@@ -29,7 +29,7 @@ import java.util.List;
  */
 @Slf4j
 /**
- * 20261030-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmReportApplicationService")

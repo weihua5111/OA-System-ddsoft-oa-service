@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 
 /**
  * 状态流转执行器（应用层支撑组件）。
- * 20261007-chenweihua：所有状态变更都必须经过本类，这是「状态机是唯一判定入口」
+ * 所有状态变更都必须经过本类，这是「状态机是唯一判定入口」
  * 这条约定在代码上的落点。
  *
  * <p><b>本类解决的三件事</b>：
@@ -78,7 +78,7 @@ public class OrderTransitionSupport {
 
     /**
      * 执行一次「落点已由调用方算好」的流转。
-     * 20261007-chenweihua：只给下单这一个场景用——它的落点要同时看 need_pay 与 need_approval
+     * 只给下单这一个场景用——它的落点要同时看 need_pay 与 need_approval
      * 两个不属于状态机的事实（待支付态与审批闸口），没法表达成「当前态 + 动作」。
      *
      * <p><b>为什么仍然走本类而不是直接调仓储</b>：并发控制（status + version 双谓词）与
@@ -111,7 +111,7 @@ public class OrderTransitionSupport {
 
     /**
      * 管理员重开（唯一的逆向流转）。
-     * 20261007-chenweihua：重开强制要求原因，且轨迹里记录为 admin 角色——
+     * 重开强制要求原因，且轨迹里记录为 admin 角色——
      * 这是唯一能让已作废的单重新参与流程的通道，必须留下「谁救回来的、为什么」。
      *
      * @param order  订单
@@ -138,7 +138,7 @@ public class OrderTransitionSupport {
 
     /**
      * 追加一条不改变状态的轨迹（如签到、催办、内容变更）。
-     * 20261007-chenweihua：这类动作必须留痕但不能改状态——
+     * 这类动作必须留痕但不能改状态——
      * 用 transit 会把它们推进到下一步，用「什么都不写」则会让「他到底签到没有」无从查证。
      *
      * @param order     订单
@@ -170,7 +170,7 @@ public class OrderTransitionSupport {
 
     /**
      * 解析状态码。
-     * 20261007-chenweihua：脏状态码直接抛错而不是回落默认值——
+     * 脏状态码直接抛错而不是回落默认值——
      * 回落会让一张状态损坏的单被当成 draft 重新走一遍流程，重复占用库存。
      */
     public OrderStatusEnum parseStatus(String code) {

@@ -25,8 +25,6 @@ import java.util.List;
  * <p>
  * 默认装配所有拦截器。如果用户自定义了同名 Bean，则使用用户 Bean。
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-07-25
  */
 @Configuration
 @ConditionalOnProperty(prefix = "flowengine.cqrs", name = "enabled", havingValue = "true", matchIfMissing = true)

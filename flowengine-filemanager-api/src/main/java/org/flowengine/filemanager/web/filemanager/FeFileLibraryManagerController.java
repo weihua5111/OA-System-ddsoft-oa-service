@@ -16,10 +16,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260408-文件库管理 Controller
+ * Controller
  * 提供文件库(文库)的CRUD REST API
  *
- * @author weihua
  */
 @Slf4j
 @RestController

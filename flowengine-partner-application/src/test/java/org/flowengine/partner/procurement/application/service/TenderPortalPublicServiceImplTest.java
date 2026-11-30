@@ -32,11 +32,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 对外公开门户契约口径测试（契约 06 卷 §6.6）。
- * 20261117-chenweihua：钉住只暴露 published、publishAt 倒序、resultOnly/type/types/keyword/category/limit 过滤、
+ * 钉住只暴露 published、publishAt 倒序、resultOnly/type/types/keyword/category/limit 过滤、
  * 结果类公告 registerDeadline 置 null、有标段取标段口径、daysLeft ≥0、budgetHint 四档、详情空安全。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

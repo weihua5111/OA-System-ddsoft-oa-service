@@ -38,7 +38,7 @@ public class WorkflowSearchController {
             @Parameter(description = "当前用户ID（忽略，取登录态）") @RequestParam(required = false) String userId,
             @Parameter(description = "页码，从 1 开始") @RequestParam(required = false, defaultValue = "1") int pageNum,
             @Parameter(description = "每页条数，上限 100") @RequestParam(required = false, defaultValue = "20") int pageSize) {
-        // 20261017-R2B(R2-048)：忽略客户端 userId，统一取登录态，防读取/写入他人搜索历史
+        // 忽略客户端 userId，统一取登录态，防读取/写入他人搜索历史
         String currentUserId = LoginHelper.getUserIdStr();
         SearchResultDTO result = searchService.globalSearch(keyword, searchType, currentUserId, pageNum, pageSize);
         return R.ok(result);

@@ -8,7 +8,6 @@ import tools.jackson.databind.ValueSerializer;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 指标契约里「Map 形态的数值字典」序列化器（预警阈值 thresholds、质量汇总 counts）。
  *
  * <p>项目全局 Jackson 配置（{@code flowengine-common-json} 的 {@code JacksonConfig}）把所有

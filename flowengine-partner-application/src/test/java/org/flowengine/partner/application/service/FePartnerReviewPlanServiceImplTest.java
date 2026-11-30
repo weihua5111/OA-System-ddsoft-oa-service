@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261116-chenweihua：伙伴复审计划应用服务的契约口径测试（契约 01 卷资源 reviewPlan）。
+ * 伙伴复审计划应用服务的契约口径测试（契约 01 卷资源 reviewPlan）。
  *
  * <p>钉住的关键规则：通用 PUT 无状态机守卫（pending→in_progress 走 PUT）、
  * complete 仅 in_progress 可完成 + notes/score 必填、done + lastReviewDate=当日 + nextReviewDate=当日+30、

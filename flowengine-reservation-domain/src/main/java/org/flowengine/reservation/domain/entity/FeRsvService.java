@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * 服务定义（五形态合一的核心表）。
- * 20261007-chenweihua：对应 fe_rsv_service，是整个预约系统的配置根——
+ * 对应 fe_rsv_service，是整个预约系统的配置根——
  * 门户决定「长什么样」，本表决定「有哪些环节、要花多久、谁能约」。
  *
  * <p><b>五形态合一</b>：booking/signup/workorder/repair/onsite 五种业务形态不各建一张表，

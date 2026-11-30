@@ -13,7 +13,6 @@ import java.io.Serializable;
  * 合并 flowengine 与 ruoyi 两版本：以 ruoyi 版为基座（Lombok @Data），
  * 补充 flowengine 独有方法（okMsg/unauthorized/forbidden/fail(String,String)/fluent API）。
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor
@@ -64,7 +63,7 @@ public class R<T> implements Serializable {
     /**
      * 仅成功消息、无 data。
      * <p>
-     * 20260922-chenweihua: 返回字符串业务数据（如雪花 ID）时不要写 {@code R.ok(String.valueOf(id))}，
+     * 返回字符串业务数据（如雪花 ID）时不要写 {@code R.ok(String.valueOf(id))}，
      * 会命中本重载把 ID 放进 msg、data 仍为 null；应写 {@code R.ok("操作成功", String.valueOf(id))}。
      */
     public static <T> R<T> ok(String msg) {

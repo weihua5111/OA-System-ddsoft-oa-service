@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 问答问题 Mapper。
- * 20261126-chenweihua：广场分页（tab 动态条件 + hot 权重排序）、相似推荐（双字 gram ILIKE 重叠）、
+ * 广场分页（tab 动态条件 + hot 权重排序）、相似推荐（双字 gram ILIKE 重叠）、
  * 到期悬赏扫描、幂等退还守卫四条非平凡 SQL 落 XML（mapper/answer/QaQuestionMapper.xml，
  * 参数化零拼接）；其余 CRUD 走 BaseMapper + LambdaQueryWrapper。
  *

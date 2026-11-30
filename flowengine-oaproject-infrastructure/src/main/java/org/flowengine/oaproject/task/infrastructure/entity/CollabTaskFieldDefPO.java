@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 任务自定义字段定义（P2-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName(value = "collab_task_field_def", autoResultMap = true)

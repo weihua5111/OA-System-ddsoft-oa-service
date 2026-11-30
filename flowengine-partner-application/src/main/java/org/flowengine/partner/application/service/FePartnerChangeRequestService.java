@@ -10,7 +10,7 @@ import org.flowengine.partner.domain.query.FePartnerChangeRequestQuery;
 /**
  * 变更申请应用服务（契约 05 卷 §5.9 专项族 change / 附录 A.100.21，真源 demo/change.ts）。
  *
- * <p>20261116-chenweihua：pending →（review）approved/rejected；approved →（implement）implemented。
+ * <p>：pending →（review）approved/rejected；approved →（implement）implemented。
  * submit 返回成功文案「变更已提交：{伙伴简称} · {标题}，等待审批」（demo submitChange 返回 boolean 非 id，契约明列文案 ⇒ R.okMsg）；
  * review 契约未列成功文案 ⇒ void（demo toast 不复刻）；implement 返回「变更 {changeNo} 已实施，生效日期 {effectiveDate}」。
  * 编号 CR-年份-完整雪花（demo 尾 4 位会碰撞）；type/impact 按附录必填枚举校验（比 demo 严）。</p>

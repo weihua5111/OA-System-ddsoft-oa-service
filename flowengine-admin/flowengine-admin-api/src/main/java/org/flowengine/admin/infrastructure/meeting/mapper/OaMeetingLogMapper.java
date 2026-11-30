@@ -11,7 +11,6 @@ import org.flowengine.admin.domain.model.meeting.entity.OaMeetingLogEntity;
 /**
  * 会议日志Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface OaMeetingLogMapper extends BaseMapper<OaMeetingLogEntity> {

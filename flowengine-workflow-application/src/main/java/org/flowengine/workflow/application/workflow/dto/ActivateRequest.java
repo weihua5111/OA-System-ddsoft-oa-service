@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 恢复流程请求DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Schema(description = "恢复流程请求")
 public record ActivateRequest(

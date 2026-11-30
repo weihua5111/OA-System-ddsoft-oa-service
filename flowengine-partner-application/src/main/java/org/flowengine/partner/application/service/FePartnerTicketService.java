@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 工单快照应用服务（契约 05 卷 §5.1 桥接 ticket / 附录 A.29，owner 档）。
- * 20261116-chenweihua：partner 为伙伴名称文本；列表与单条操作均做 scope 收敛。
+ * partner 为伙伴名称文本；列表与单条操作均做 scope 收敛。
  */
 public interface FePartnerTicketService {
 

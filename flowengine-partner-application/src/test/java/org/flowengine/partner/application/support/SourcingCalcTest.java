@@ -11,7 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 20261115-chenweihua：寻源派生口径测试（真源 demo/sourcing.ts）。
+ * 寻源派生口径测试（真源 demo/sourcing.ts）。
  * 钉住账期解析、报价总价（万元）、节约额、相对评分（价格 60/交期 25/账期 15）。
  */
 @Tag("dev")

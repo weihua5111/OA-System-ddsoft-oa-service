@@ -8,11 +8,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 20260628-陈伟华-表单字段版本聚合根
+ * 表单字段版本聚合根
  *
  * 保存字段在不同版本下的属性变更记录
  *
- * @author Cursor (20260628 完整实现)
  */
 @Data
 @Builder

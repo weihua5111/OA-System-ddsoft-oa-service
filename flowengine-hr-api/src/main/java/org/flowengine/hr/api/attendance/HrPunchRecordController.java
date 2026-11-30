@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 打卡记录接口（B1 考勤假期域资源 punchRecord）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
+ * 映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
  * 读 hr:att:view，写 hr:att:edit（create/update/delete）；不臆造 CRUD 码。
  * 时刻归一/source 白名单/userId 归属不可迁移由应用服务收敛（T3），接口层不重复校验。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。

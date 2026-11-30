@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  *
  * <p>freq：daily/weekly/monthly；rule_json 存扩展规则。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_recurrence")

@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 员工档案实体
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

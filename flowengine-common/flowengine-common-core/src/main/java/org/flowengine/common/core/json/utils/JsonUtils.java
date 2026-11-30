@@ -20,8 +20,6 @@ import java.util.List;
 /**
  * JSON 工具类
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class JsonUtils {

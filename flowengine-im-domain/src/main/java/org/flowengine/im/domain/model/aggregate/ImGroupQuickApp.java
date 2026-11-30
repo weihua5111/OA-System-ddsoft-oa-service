@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * ImGroupQuickApp - Group Quick Application Configuration Aggregate Root
  *
- * @author 陈伟华
  */
 public class ImGroupQuickApp implements Serializable {
 

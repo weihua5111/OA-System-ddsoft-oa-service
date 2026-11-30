@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260428-文件分享给指定用户 Controller
+ * Controller
  * 实现：分享文件给指定用户、被分享文件列表
  */
 @Slf4j
@@ -32,7 +32,6 @@ public class FeFileShareToUserController {
     }
 
     /**
-     * 20260428-分享文件给指定用户
      *
      * @param fileId 文件ID
      * @param userIds 用户ID列表
@@ -66,7 +65,6 @@ public class FeFileShareToUserController {
     }
 
     /**
-     * 20260428-获取分享给我的文件列表
      *
      * @param pageNo 页码
      * @param pageSize 每页数量
@@ -89,7 +87,6 @@ public class FeFileShareToUserController {
     }
 
     /**
-     * 20260428-获取我发起的分享列表
      *
      * @param pageNo 页码
      * @param pageSize 每页数量
@@ -112,7 +109,6 @@ public class FeFileShareToUserController {
     }
 
     /**
-     * 20260428-标记分享为已读
      *
      * @param shareId 分享ID
      * @return 操作结果
@@ -133,7 +129,6 @@ public class FeFileShareToUserController {
     }
 
     /**
-     * 20260428-获取分享的用户列表
      *
      * @param shareId 分享ID
      * @return 分享用户列表
@@ -152,7 +147,6 @@ public class FeFileShareToUserController {
     }
 
     /**
-     * 20260603-清理无效分享
      * 删除过期的分享和文件已删除的分享
      *
      * @return 清理结果
@@ -171,7 +165,6 @@ public class FeFileShareToUserController {
     }
 
     /**
-     * 20260603-统计无效分享数量
      *
      * @return 无效分享统计
      */

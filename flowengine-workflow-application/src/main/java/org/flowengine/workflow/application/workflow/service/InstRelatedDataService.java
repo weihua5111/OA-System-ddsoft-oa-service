@@ -25,7 +25,7 @@ public class InstRelatedDataService {
     public void saveInstRelatedData(String instId, String stepId, String userId, String userName, List<Map<String, Object>> dataList) {
         log.info("保存相关数据: instId={}, stepId={}, count={}", instId, stepId, dataList != null ? dataList.size() : 0);
 
-        // 20260720-修复：兜底取当前登录用户，避免 userName 为空导致列表展示"null"
+        // 兜底取当前登录用户，避免 userName 为空导致列表展示"null"
         if (userId == null || userId.isBlank()) {
             try {
                 userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
@@ -67,7 +67,7 @@ public class InstRelatedDataService {
                 }
             }
 
-            // 20260729-新增：写操作日志到 fe_wf_operate_log。
+            // 写操作日志到 fe_wf_operate_log。
             try {
                 processOperateLogService.addInstOperateLog(
                         instId, stepId, null,

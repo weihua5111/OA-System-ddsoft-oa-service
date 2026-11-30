@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * IM系统消息聚合根
  *
- * @author 陈伟华
  */
 public class ImSysMessage implements Serializable {
 
@@ -58,7 +57,7 @@ public class ImSysMessage implements Serializable {
     }
 
     /**
-     * 20261109-chenweihua：带跳转地址的创建重载。
+     * 带跳转地址的创建重载。
      * <p>
      * 为什么要有这个重载：系统消息需要「点击进详情页」（如超级表单详情页），
      * contentUrl 字段本来就在表里，但旧的 create() 不接受它，

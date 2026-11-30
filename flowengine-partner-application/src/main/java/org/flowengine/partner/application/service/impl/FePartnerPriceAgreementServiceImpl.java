@@ -29,7 +29,6 @@ import java.util.List;
  * 金额万元、税率 0–1（00 卷铁律，demo 种子元/百分比由前端适配层换算）。
  * 无状态字段；修改部分更新（null 字段不改）+ version 乐观锁。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @Service("partnerPriceAgreementService")

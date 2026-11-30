@@ -16,7 +16,6 @@ import java.util.List;
 /**
  * 产品订单Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface FeProductOrderMapper extends BaseMapper<FeProductOrderPO> {

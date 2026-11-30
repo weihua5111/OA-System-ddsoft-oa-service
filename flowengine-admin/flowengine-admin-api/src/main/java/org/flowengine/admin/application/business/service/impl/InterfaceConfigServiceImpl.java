@@ -41,7 +41,7 @@ public class InterfaceConfigServiceImpl implements InterfaceConfigService {
     /**
      * 出站响应体的读取上限。
      *
-     * <p>20261018-chenweihua：这里只需要截前 100 字符做回显，
+     * <p>：这里只需要截前 100 字符做回显，
      * 用 {@code BodyHandlers.ofString()} 会先把整个响应体读进堆，
      * 管理员把地址指向一个返回超大 body 的站点即可打满堆。</p>
      */
@@ -146,7 +146,7 @@ public class InterfaceConfigServiceImpl implements InterfaceConfigService {
         if (StrUtil.isBlank(url)) {
             return "API地址不能为空";
         }
-        // 20261018-chenweihua：apiUrl 由管理员在界面填写、服务端照着发请求，
+        // apiUrl 由管理员在界面填写、服务端照着发请求，
         // 不校验就等于把内网探测与云元数据读取的口子直接交给配置界面。
         SsrfGuard.assertUrlAllowed(url);
 
@@ -238,7 +238,7 @@ public class InterfaceConfigServiceImpl implements InterfaceConfigService {
         if (StrUtil.isBlank(url)) {
             return "HTTP地址不能为空";
         }
-        // 20261018-chenweihua：同 testApiConnection，地址来自配置而非代码，必须过统一守卫
+        // 同 testApiConnection，地址来自配置而非代码，必须过统一守卫
         SsrfGuard.assertUrlAllowed(url);
 
         String method = StrUtil.blankToDefault(entity.getHttpMethod(), "GET").toUpperCase();

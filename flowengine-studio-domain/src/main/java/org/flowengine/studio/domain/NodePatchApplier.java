@@ -17,7 +17,7 @@ import java.util.Set;
  * upserts；其余顶层字段（comments/background/guides 等）原样保留，绝不动。
  * view（画布视口）是例外：视口提交去重后 pan/zoom 只改内存不触发保存，
  * 若 patch 协议带不上 view，服务端会保留旧视口（用户视口丢失）；故 view 有变时
- * 随 patch 可选携带，非 null 时覆盖顶层 view，null 时不动。20261006-chenweihua
+ * 随 patch 可选携带，非 null 时覆盖顶层 view，null 时不动。
  *
  * 为什么按 id 而不是下标：content 的 nodes 是扁平数组，树靠 parentId 表达、渲染按 zIndex
  * 排序，数组顺序不语义化 ⇒ 按 id 差分确定且不漏，重排不构成内容差异。
@@ -25,9 +25,8 @@ import java.util.Set;
  * 纯静态、无状态，便于单测；与 CollabApplier 不同，它不重算布局、不封格，只做最朴素的
  * 增删替换 —— 这里的输入来自前端序列化的完整节点，结构就是最终形状，无需再加工。
  *
- * 20261006-chenweihua
  *
- * 20261009-chenweihua：upserts/view 的入参类型从 Jackson 的 JsonNode 改成 JSON 字符串。
+ * upserts/view 的入参类型从 Jackson 的 JsonNode 改成 JSON 字符串。
  * 起因是跨Jackson 大版本：请求体走 Spring 消息转换器（Boot 4 = Jackson 3 / tools.jackson），
  * 而本类内部是 Jackson 2（com.fasterxml）+ 自己的 ObjectMapper。若让 Jackson 3 的节点流进来，
  * Jackson 2 的树里混着别家节点，add/set 时必然抛 ClassCastException；

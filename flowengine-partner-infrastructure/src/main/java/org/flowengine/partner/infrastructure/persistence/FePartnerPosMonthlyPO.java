@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_pos_monthly 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：month 为 varchar(7)（yyyy-MM），不做日期转换；
+ * month 为 varchar(7)（yyyy-MM），不做日期转换；
  * (partner_id, month) 部分唯一索引保证一伙伴一月一行。
  */
 @Data

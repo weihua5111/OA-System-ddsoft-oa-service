@@ -26,9 +26,7 @@ import static org.mockito.Mockito.*;
  * CMS文章服务测试
  * 测试内容管理业务流程：文章分页查询、详情获取等
  *
- * @author 陈伟华
- * @since 2026-09-07
- * 20261001-audit: 原测试 mock 的 CmsArticleRepository 在实现中并不存在，
+ * 原测试 mock 的 CmsArticleRepository 在实现中并不存在，
  * 实现基于 CmsArticleMapper（见 CmsArticleServiceImpl），已按真实实现与真实字段改写。
  */
 @ExtendWith(MockitoExtension.class)

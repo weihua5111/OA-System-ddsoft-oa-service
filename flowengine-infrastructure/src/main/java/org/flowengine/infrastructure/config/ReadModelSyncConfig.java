@@ -15,8 +15,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 为 @Async 事件同步提供独立线程池，避免阻塞主业务线程。
  * 配置：IO密集型，适中线程数，有界队列，拒绝策略为 CallerRunsPolicy。
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务107
  */
 @Configuration
 @EnableAsync

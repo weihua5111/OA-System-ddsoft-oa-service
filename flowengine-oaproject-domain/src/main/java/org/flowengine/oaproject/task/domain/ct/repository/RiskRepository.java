@@ -5,7 +5,7 @@ import org.flowengine.oaproject.task.domain.ct.model.Risk;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：风险仓储（ct 重构 T0-07，扫描幂等 upsert）
+ * 风险仓储（ct 重构 T0-07，扫描幂等 upsert）
  */
 public interface RiskRepository {
 

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接返利结算状态（契约 04 卷通用资源 rebateSettlement / 附录 A.38 RebateSettlement.status）。
- * 20261116-chenweihua：calc 待确认 / confirmed 已确认 / paid 已付款；§4.7 未列，按附录 A 补齐。
+ * calc 待确认 / confirmed 已确认 / paid 已付款；§4.7 未列，按附录 A 补齐。
  */
 @Getter
 public enum PartnerRebateSettlementStatusEnum {

@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * 考试管理实体公共基类。
  * <p>
- * 20261115-chenweihua：考试各资源是「嵌套 JSON 文档」（题目含选项/子题、试卷含分节、会话含答案），
+ * 考试各资源是「嵌套 JSON 文档」（题目含选项/子题、试卷含分节、会话含答案），
  * 采用「可查询标量列 + data 存完整 DTO JSON」混合范式（与 avue_config.option_json 同源）：
  * 标量列建索引供过滤，data 整块读写免 jsonb TypeHandler。子类只声明各自标量列与 @TableName。
  * <p>

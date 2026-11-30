@@ -33,9 +33,8 @@ import java.util.stream.Collectors;
 
 /**
  * IM群组应用服务实现
- * 20250515-陈伟华-补齐完整实现：创建群、成员列表、更新群、加人、删人、角色、禁言
+ * 补齐完整实现：创建群、成员列表、更新群、加人、删人、角色、禁言
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Service
@@ -46,20 +45,20 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     private final ImGroupMemberRepository memberRepository;
     private final ImSecurityUtil securityUtil;
     private final ImGroupNotificationService notificationService;
-    /** 20261109-chenweihua：群管理操作审计（异步写库，异常不影响主流程） */
+    /** 群管理操作审计（异步写库，异常不影响主流程） */
     private final ImMessageAuditLogService auditLogService;
     private final ImGroupMemberCacheService groupMemberCacheService;
     /** G2-42 新增：本地 SSE 群成员缓存同步 + 集群广播（收敛多实例 SSE 群广播白名单） */
     private final ImSseService sseService;
     private final ImClusterPushBridge clusterPushBridge;
-    /** 20261106-chenweihua：成员展示名取自 sys_user，不再落 "用户+ID" 占位名（口径同会话列表）。 */
+    /** 成员展示名取自 sys_user，不再落 "用户+ID" 占位名（口径同会话列表）。 */
     private final JdbcTemplate jdbcTemplate;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String createGroup(String groupName, String memberIds, String appListJson,
                               String folderId, String folderName) {
-        // 20250515-陈伟华-创建群聊：生成群ID、保存群信息、添加创建者和成员
+        // 生成群ID、保存群信息、添加创建者和成员
         Long currentUserId = getCurrentUserId();
         if (currentUserId == null) {
             throw new IllegalStateException("用户未登录");
@@ -80,7 +79,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         );
         group.setGroupId(groupId);
         group.enable();
-        // 20261109-chenweihua：保存新建群时选择的应用与群文件夹，供群信息面板展示。
+        // 保存新建群时选择的应用与群文件夹，供群信息面板展示。
         // 空值不写入（保持 null），避免把空串落库后前端误判成「已配置」。
         if (appListJson != null && !appListJson.isBlank()) {
             group.setAppListJson(appListJson);
@@ -106,7 +105,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         );
         owner.setId(UUID.randomUUID().toString().replace("-", ""));
         owner.setCreateTime(LocalDateTime.now());
-        // 20261017-chenweihua：显式写 tenant_id，不依赖 MP 租户拦截器兜底 ——
+        // 显式写 tenant_id，不依赖 MP 租户拦截器兜底 ——
         // 无登录态且表不在 strict-tables 清单时拦截器会放行不补列，
         // 群成员就会落进默认租户，该租户用户随后按真实租户查不到自己刚建的群。
         owner.setTenantId(TenantHelper.getTenantIdOrDefault());
@@ -117,7 +116,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             String[] ids = memberIds.split(",");
             List<Long> joinIds = new ArrayList<>();
             for (String memberId : ids) {
-                // 20261028-chenweihua：入参是逗号分隔的 ID 串，这里一次性解析成 Long；
+                // 入参是逗号分隔的 ID 串，这里一次性解析成 Long；
                 // 解析失败（空串、非数字）返回 null 直接跳过，避免脏 ID 落库时再抛异常。
                 Long memberUserId = parseUserId(memberId);
                 if (memberUserId != null && !memberUserId.equals(currentUserId)) {
@@ -150,7 +149,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // G2-42：同步本机 SSE 群成员缓存 + 集群广播
         syncSseGroupMembers(groupId);
 
-        // 20261109-chenweihua：建群审计
+        // 建群审计
         auditLogService.logGroupOperation(groupId, "GROUP_CREATE", String.valueOf(currentUserId),
                 getCurrentUsername(), null, null, groupName);
 
@@ -202,7 +201,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         }
         List<ImGroupMember> members = groupRepository.findMembersByGroupId(groupId);
         Set<String> ids = members.stream()
-                // 20261028-chenweihua：成员 ID 内部口径为 Long，缓存/下游契约仍是字符串集合，统一走 toUserIdText 出口。
+                // 成员 ID 内部口径为 Long，缓存/下游契约仍是字符串集合，统一走 toUserIdText 出口。
                 .map(m -> ImGroupMember.toUserIdText(m.getUserId()))
                 .filter(id -> id != null && !id.isBlank())
                 .collect(Collectors.toSet());
@@ -216,7 +215,6 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Transactional(rollbackFor = Exception.class)
     public void updateGroup(String groupId, String name, String avatar) {
         assertCurrentUserIsOwnerOrAdmin(groupId);
-        // 20250515-陈伟华-更新群信息（名称/头像）
         groupRepository.findById(groupId).ifPresent(group -> {
             Map<String, Object> changes = new HashMap<>();
             if (name != null && !name.trim().isEmpty()) {
@@ -232,7 +230,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             
             if (!changes.isEmpty()) {
                 notificationService.notifyGroupUpdate(groupId, "info", changes);
-                // 20261109-chenweihua：群信息变更审计（只记被修改的字段名，不落头像地址等长内容）
+                // 群信息变更审计（只记被修改的字段名，不落头像地址等长内容）
                 auditLogService.logGroupOperation(groupId, "GROUP_UPDATE",
                         String.valueOf(getCurrentUserId()), getCurrentUsername(),
                         null, null, String.join(",", changes.keySet()));
@@ -244,7 +242,6 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Transactional(rollbackFor = Exception.class)
     public int appendGroupUser(String groupId, String addIds, String addIdNames) {
         assertCurrentUserIsOwnerOrAdmin(groupId);
-        // 20250515-陈伟华-添加群成员
         if (addIds == null || addIds.trim().isEmpty()) {
             return -1;
         }
@@ -265,7 +262,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
         for (int i = 0; i < ids.length; i++) {
             String memberId = ids[i].trim();
-            // 20261028-chenweihua：user_id 列是 bigint，先解析再走后续判断——
+            // user_id 列是 bigint，先解析再走后续判断——
             // 非法 ID（空串 / 非数字）直接跳过，省掉一次注定为假的 exists 查询。
             Long memberUserId = parseUserId(memberId);
             if (memberUserId == null) {
@@ -313,7 +310,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // G2-42：新增成员后全量同步本机 SSE 缓存 + 集群广播
         syncSseGroupMembers(groupId);
 
-        // 20261109-chenweihua：加人审计（多目标统一放 content，避免超出 to_user_id 长度）
+        // 加人审计（多目标统一放 content，避免超出 to_user_id 长度）
         auditLogService.logGroupOperation(groupId, "GROUP_MEMBER_ADD",
                 String.valueOf(getCurrentUserId()), getCurrentUsername(), null, null,
                 "userIds=" + addIds);
@@ -325,7 +322,6 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Transactional(rollbackFor = Exception.class)
     public int deleteGroupUser(String groupId, String userId) {
         assertCurrentUserIsOwnerOrAdmin(groupId);
-        // 20250515-陈伟华-删除群成员（不能删除群主）
         if (userId == null || userId.trim().isEmpty()) {
             return -1;
         }
@@ -356,7 +352,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // G2-42：移除成员后全量同步本机 SSE 缓存 + 集群广播（退群/被踢用户立即摘除白名单）
         syncSseGroupMembers(groupId);
 
-        // 20261109-chenweihua：踢人审计（单目标记到 toUser，便于按人追溯）
+        // 踢人审计（单目标记到 toUser，便于按人追溯）
         auditLogService.logGroupOperation(groupId, "GROUP_MEMBER_REMOVE",
                 String.valueOf(getCurrentUserId()), getCurrentUsername(), userId, userName, null);
 
@@ -367,13 +363,13 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Transactional(rollbackFor = Exception.class)
     public void setGroupRole(String groupId, String userIds, String position) {
         assertCurrentUserIsOwner(groupId);
-        // 20250515-陈伟华-设置群成员角色（2-管理员 3-成员）
+        // 3-成员）
         if (userIds == null || userIds.trim().isEmpty()) {
             return;
         }
 
         GroupPosition targetPosition = GroupPosition.fromCode(position);
-        // 20261109-chenweihua：群主必须唯一，只能走 transferOwner 转让，禁止这里直接设群主，
+        // 群主必须唯一，只能走 transferOwner 转让，禁止这里直接设群主，
         // 否则会出现多个 position=1 的成员、且 im_group.create_user 与实际群主不一致。
         if (targetPosition == GroupPosition.OWNER) {
             throw new IllegalArgumentException("请使用群主转让功能变更群主");
@@ -403,7 +399,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         groupMemberCacheService.invalidateGroupMembers(groupId);
         syncSseGroupMembers(groupId);
 
-        // 20261109-chenweihua：角色变更审计
+        // 角色变更审计
         auditLogService.logGroupOperation(groupId, "GROUP_ROLE_SET",
                 String.valueOf(getCurrentUserId()), getCurrentUsername(), null, null,
                 "userIds=" + userIds + ",position=" + position);
@@ -412,7 +408,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void transferOwner(String groupId, String newOwnerId) {
-        // 20261109-chenweihua：仅当前群主可转让，且必须是群成员，转让后保证群主唯一
+        // 仅当前群主可转让，且必须是群成员，转让后保证群主唯一
         assertCurrentUserIsOwner(groupId);
 
         if (newOwnerId == null || newOwnerId.isBlank()) {
@@ -458,7 +454,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         data.put("newOwnerId", targetId);
         data.put("oldOwnerId", currentId);
         notificationService.notifyGroupUpdate(groupId, "ownerTransferred", data);
-        // 20261109-chenweihua：群主转让审计（新旧群主都要可追溯）
+        // 群主转让审计（新旧群主都要可追溯）
         auditLogService.logGroupOperation(groupId, "GROUP_OWNER_TRANSFER",
                 currentId, getCurrentUsername(), targetId, newOwnerName,
                 "oldOwnerId=" + currentId);
@@ -468,7 +464,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setAllMuted(String groupId, boolean allMuted) {
-        // 20261109-chenweihua：全员禁言是群级强管控，仅群主可开关（管理员可以单人禁言）
+        // 全员禁言是群级强管控，仅群主可开关（管理员可以单人禁言）
         assertCurrentUserIsOwner(groupId);
 
         ImGroup group = groupRepository.findById(groupId)
@@ -483,7 +479,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         Map<String, Object> data = new HashMap<>();
         data.put("allMuted", allMuted);
         notificationService.notifyGroupUpdate(groupId, "allMutedChanged", data);
-        // 20261109-chenweihua：全员禁言开关审计
+        // 全员禁言开关审计
         auditLogService.logGroupOperation(groupId, "GROUP_ALL_MUTE",
                 String.valueOf(getCurrentUserId()), getCurrentUsername(), null, null,
                 "allMuted=" + allMuted);
@@ -492,7 +488,6 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
     @Override
     public List<GroupDTO> getMyGroups() {
-        // 20250515-陈伟华-获取我的群列表
         Long userId = getCurrentUserId();
         if (userId == null) {
             return List.of();
@@ -521,8 +516,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
     @Override
     public List<GroupDTO.GroupMemberDTO> getAddGroupUserList() {
-        // 20250515-陈伟华-获取可建群的用户列表（返回空，前端从通讯录选择）
-        // 20261017-chenweihua：此处返回空是有意为之，不是未完成的坑，审计时曾被误判为缺陷。
+        // 此处返回空是有意为之，不是未完成的坑，审计时曾被误判为缺陷。
         //   依据一：前端生产代码（views/wecom 建群流程）选人走 /admin/userselector/* 通讯录，
         //         压根不调用 /fe/im/group/createCandidate；
         //   依据二：本接口在 API 层有封装（im-social.ts 的 getGroupCreateCandidates）但无任何组件调用，
@@ -535,10 +529,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Transactional(rollbackFor = Exception.class)
     public void muteMember(String groupId, String userId, boolean mute) {
         assertCurrentUserIsOwnerOrAdmin(groupId);
-        // 20250515-陈伟华-设置禁言状态
         LocalDateTime muteEndTime = mute ? LocalDateTime.now().plusYears(10) : null;
         memberRepository.updateMuteStatus(groupId, userId, muteEndTime);
-        // 20261109-chenweihua：单人禁言审计
+        // 单人禁言审计
         auditLogService.logGroupOperation(groupId, mute ? "GROUP_MEMBER_MUTE" : "GROUP_MEMBER_UNMUTE",
                 String.valueOf(getCurrentUserId()), getCurrentUsername(), userId, null, null);
         log.info("[Group] 禁言状态已更新: groupId={}, userId={}, mute={}", groupId, userId, mute);
@@ -548,12 +541,11 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Transactional(rollbackFor = Exception.class)
     public void disbandGroup(String groupId) {
         assertCurrentUserIsOwner(groupId);
-        // 20250515-陈伟华-解散群聊
         groupRepository.disband(groupId);
         groupMemberCacheService.invalidateGroupMembers(groupId);
         // G2-42：解散后清空本机 SSE 缓存 + 集群广播空白名单
         clearSseGroupMembers(groupId);
-        // 20261109-chenweihua：解散审计
+        // 解散审计
         auditLogService.logGroupOperation(groupId, "GROUP_DISBAND",
                 String.valueOf(getCurrentUserId()), getCurrentUsername(), null, null, null);
         log.info("[Group] 群已解散: groupId={}", groupId);
@@ -561,14 +553,12 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
     @Override
     public GroupDTO getGroupById(String groupId, Long userId) {
-        // 20250515-陈伟华-根据ID获取群信息
         return groupRepository.findById(groupId).map(this::toGroupDTO).orElse(null);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteGroup(String groupId, Long userId) {
-        // 20250515-陈伟华-删除群（仅群主可操作）
         ImGroup group = groupRepository.findById(groupId).orElse(null);
         if (group == null) {
             throw new IllegalArgumentException("群不存在");
@@ -580,7 +570,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         groupMemberCacheService.invalidateGroupMembers(groupId);
         // G2-42：解散后清空本机 SSE 缓存 + 集群广播空白名单
         clearSseGroupMembers(groupId);
-        // 20261109-chenweihua：解散审计
+        // 解散审计
         auditLogService.logGroupOperation(groupId, "GROUP_DISBAND",
                 String.valueOf(userId), getCurrentUsername(), null, null, null);
         log.info("[Group] 群已删除: groupId={}, userId={}", groupId, userId);
@@ -588,8 +578,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
     @Override
     public List<GroupDTO.GroupMemberDTO> getAppendGroupUser(String groupId) {
-        // 20250515-陈伟华-获取可追加进群的用户列表（返回空，前端从通讯录选择）
-        // 20261017-chenweihua：与 getAddGroupUserList 同理，返回空是有意为之而非缺陷。
+        // 与 getAddGroupUserList 同理，返回空是有意为之而非缺陷。
         //   群成员选择统一走 /admin/userselector/* 通讯录，本接口无生产调用方，
         //   仅为兼容未被挂载的孤儿组件而保留。
         return List.of();
@@ -664,7 +653,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
     /**
      * 把外部传入的用户 ID 文本解析成领域口径的 Long。
-     * 20261028-chenweihua：im_group_member.user_id 是 bigint，成员 ID 以逗号分隔串进来的
+     * im_group_member.user_id 是 bigint，成员 ID 以逗号分隔串进来的
      * （建群、加群成员）必须先解析再落库，否则 MyBatis-Plus 会用 StringTypeHandler 走 setString，
      * PostgreSQL 直接报 SQLState 42804（varchar 表达式赋给 bigint，无隐式 cast）→ 接口 500。
      * 与仓储层 parseLong 同口径：空串 / 非数字返回 null，调用方据此跳过脏 ID，避免注定失败的 SQL。
@@ -685,7 +674,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     }
 
     private GroupDTO toGroupDTO(ImGroup g) {
-        // 20261109-chenweihua：改为 builder，补出群应用与群文件夹字段，
+        // 改为 builder，补出群应用与群文件夹字段，
         // 前端群信息面板据此渲染「新建群时选择的应用」，不再使用占位应用。
         return GroupDTO.builder()
             .groupId(g.getGroupId())
@@ -717,7 +706,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         if (groupId == null || groupId.isBlank()) return;
         try {
             List<String> memberIds = groupRepository.findMembersByGroupId(groupId).stream()
-                    // 20261028-chenweihua：SSE 白名单与集群广播按字符串用户 ID 传输，这里统一转换口径。
+                    // SSE 白名单与集群广播按字符串用户 ID 传输，这里统一转换口径。
                     .map(m -> ImGroupMember.toUserIdText(m.getUserId()))
                     .filter(id -> id != null && !id.isBlank())
                     .distinct()
@@ -743,7 +732,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     }
 
     /**
-     * 20261106-chenweihua：成员列表的展示名以 sys_user 现取为准 —— im_group_member.user_name 只是入群时的快照，
+     * 成员列表的展示名以 sys_user 现取为准 —— im_group_member.user_name 只是入群时的快照，
      * 用户改昵称后不会回写，历史数据里还有一批 "用户+雪花ID" 的占位名。这里读取时覆盖，不改写数据库。
      */
     private List<GroupDTO.GroupMemberDTO> toGroupMemberDTOList(List<ImGroupMember> members) {
@@ -802,7 +791,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     private GroupDTO.GroupMemberDTO toGroupMemberDTO(ImGroupMember m) {
         return new GroupDTO.GroupMemberDTO(
             m.getGroupId(),
-            // 20261028-chenweihua：GroupMemberDTO.userId 对外是字符串（前端 JSON 精度考虑），领域侧 Long 在此收口。
+            // GroupMemberDTO.userId 对外是字符串（前端 JSON 精度考虑），领域侧 Long 在此收口。
             ImGroupMember.toUserIdText(m.getUserId()),
             m.getUserName(),
             m.getAvatar(),
@@ -833,14 +822,14 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         groupMemberCacheService.invalidateGroupMembers(groupId);
         // G2-42：退群后全量同步本机 SSE 缓存 + 集群广播
         syncSseGroupMembers(groupId);
-        // 20261109-chenweihua：退群审计
+        // 退群审计
         auditLogService.logGroupOperation(groupId, "GROUP_LEAVE",
                 String.valueOf(currentUserId), getCurrentUsername(), null, null, null);
         log.info("[Group] 用户退出群聊: groupId={}, userId={}", groupId, currentUserId);
     }
 
     /**
-     * 20261106-chenweihua：@所有人权限——群主或管理员。
+     * @所有人权限——群主或管理员。
      * 与 assertCurrentUserIsOwnerOrAdmin 同口径，差别只在操作者 ID 由调用方显式传入。
      */
     @Override

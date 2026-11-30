@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 20260426-陈伟华-IM系统消息Controller
+ * IM系统消息Controller
  * <p>
  * 高性能版系统消息接口 (/fe/im/sysmsg/*)
  * 对齐前端 API：
@@ -25,7 +25,6 @@ import java.util.List;
  * - /fe/im/sysmsg/read       - 标记已读
  * - /fe/im/sysmsg/readAll    - 全部已读
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM系统消息接口", description = "系统消息：列表、未读、已读")

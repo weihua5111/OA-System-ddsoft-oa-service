@@ -7,16 +7,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * WebSocket 连接限流器
- * 20250515-陈伟华-新增：防止恶意连接、DDoS 攻击
- * 20250609-优化：支持动态配置
- * 
+ * 新增：防止恶意连接、DDoS 攻击
+ * 支持动态配置
+ *
  * 功能说明：
  * 1. 限制单个用户的连接数
  * 2. 限制单个 IP 的连接数
  * 3. 限制全局连接数
  * 4. 限制连接频率（防止频繁重连）
  *
- * @author ChenWeihua
  */
 @Slf4j
 public class WebSocketConnectionLimiter {

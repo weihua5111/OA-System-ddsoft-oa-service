@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 流程实例查询DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "流程实例查询参数")
 public class ProcessInstanceQueryDTO {

@@ -22,7 +22,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * 笔记控制器
  * <p>
- * 20261017-安全整改：userId 一律从 Sa-Token 会话获取（LoginHelper.getUserIdStr()），
+ * userId 一律从 Sa-Token 会话获取（LoginHelper.getUserIdStr()），
  * 不再接受客户端传入，杜绝越权读写/删除他人笔记（F-07）。
  */
 @Slf4j

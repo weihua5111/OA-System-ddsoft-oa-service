@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 服务工单（契约 05 卷 §5.4 专项族 service，表 fe_partner_service_ticket）。
- * 20261116-chenweihua：SLA 计时 → 受理/反馈/解决/关闭/重开 → 满意度回访 → 知识库引用。
+ * SLA 计时 → 受理/反馈/解决/关闭/重开 → 满意度回访 → 知识库引用。
  *
  * <p>纯 POJO；对外字段以附录 A.100.11 为准
  * （id/ticketNo/partnerId/category/priority/title/desc/status/createdAt/assignee/respondedAt/

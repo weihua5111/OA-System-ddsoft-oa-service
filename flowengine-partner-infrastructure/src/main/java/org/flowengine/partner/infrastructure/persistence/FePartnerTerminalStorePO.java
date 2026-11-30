@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_terminal_store 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：lines 为 JSON text 列。
+ * lines 为 JSON text 列。
  */
 @Data
 @Accessors(chain = true)

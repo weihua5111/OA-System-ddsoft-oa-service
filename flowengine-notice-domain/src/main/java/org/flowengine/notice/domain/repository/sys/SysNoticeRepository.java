@@ -9,7 +9,6 @@ import java.util.Map;
  * 系统通知（FlowEngineSysNotice）仓储接口
  * 定义站内信/消息通知的持久化操作
  *
- * @author 陈伟华 Team
  */
 public interface SysNoticeRepository {
 
@@ -47,7 +46,7 @@ public interface SysNoticeRepository {
 
     /**
      * PC 首页消息列表（readFlag/模块/功能/内容过滤 + 物理分页）。
-     * <p>20261121-chenweihua：返回 {data: 当前页记录, totalCount: 总条数}；
+     * <p>：返回 {data: 当前页记录, totalCount: 总条数}；
      * domain 层不引入 MyBatis-Plus 类型，分页对象在 infrastructure 实现内构建。</p>
      */
     Map<String, Object> findPcTotalNoticeList(String userId, String optionType, String readFlag,
@@ -70,7 +69,7 @@ public interface SysNoticeRepository {
     void markAllAsRead(String userId);
 
     /**
-     * 20261121-chenweihua：把「某发送人发给某接收人」的流程通知（待办 201 / 抄送 204）批量标记已读。
+     * 把「某发送人发给某接收人」的流程通知（待办 201 / 抄送 204）批量标记已读。
      * <p>
      * 用途：IM 助手会话被阅读后，镜像联动读掉对应的 OA 流程通知行（fe_oa_notice），
      * 保证通知中心角标与助手会话未读同口径。仅命中未读且未删除的行，单条 UPDATE。

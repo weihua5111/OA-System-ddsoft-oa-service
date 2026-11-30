@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 配额变更日志（契约 04 卷专项 X2，真源 demo/quota.ts QuotaChangeLog）。
- * 20261116-chenweihua：随配额公司档；adjust/freeze/unfreeze 动作追加，只插不改。
+ * 随配额公司档；adjust/freeze/unfreeze 动作追加，只插不改。
  */
 @Data
 @Accessors(chain = true)

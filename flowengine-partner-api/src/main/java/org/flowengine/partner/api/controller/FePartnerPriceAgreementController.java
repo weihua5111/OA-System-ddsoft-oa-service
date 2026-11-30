@@ -27,7 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>srm.vue 通用实体工作区消费。接口形状统一 GET list / GET {id} / POST / PUT / DELETE；
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerPriceAgreementController")

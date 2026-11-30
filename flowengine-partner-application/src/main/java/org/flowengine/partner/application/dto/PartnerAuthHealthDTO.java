@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 授权健康结论行（契约 03 卷 §3.2 GET /partner/authorization/health）。
- * 20261116-chenweihua：只输出有异常的授权（demo authIssues 过滤 issues.length>0）。
+ * 只输出有异常的授权（demo authIssues 过滤 issues.length>0）。
  */
 @Data
 @NoArgsConstructor

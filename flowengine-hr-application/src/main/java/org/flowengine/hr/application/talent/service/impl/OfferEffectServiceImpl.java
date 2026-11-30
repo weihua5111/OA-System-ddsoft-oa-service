@@ -37,7 +37,6 @@ import java.util.Objects;
 /**
  * Offer 跨域联动服务实现（前端 talent-effects.ts acceptOffer/depositOfferTalent + offer.vue
  * offerAction 状态机同语义，单事务原子写入：前置校验全部先于写入，冲突/失败零写入）。
- * 20261117-chenweihua：
  * - accept：sent→accepted + 入职投影（幂等键只认 candidateId，不依赖手机/姓名投影——OFR4/OB1
  *   双投影口径）；既有待入职按 Offer 真源同步预填（值未变零写入，防重复 accept 刷留痕），
  *   effected 复用不回改（入职既成事实，Offer 后续变更不得倒灌档案锚点）；新建走 draft

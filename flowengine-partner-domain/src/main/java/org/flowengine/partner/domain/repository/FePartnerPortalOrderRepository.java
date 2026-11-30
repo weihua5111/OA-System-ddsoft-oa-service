@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 伙伴订单仓储端口（契约 05 卷 §5.6 专项族 portal）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 门户身份裁剪：selectPage 按 partnerId 过滤（非空时）。
  * 接受报价跨资源生成订单时由询价服务注入本端口 insert。
  */

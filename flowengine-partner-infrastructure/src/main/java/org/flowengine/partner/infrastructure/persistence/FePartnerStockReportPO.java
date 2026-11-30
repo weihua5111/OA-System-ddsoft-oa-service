@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_stock_report 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：health 为数值型健康度（非枚举）。
+ * health 为数值型健康度（非枚举）。
  */
 @Data
 @Accessors(chain = true)

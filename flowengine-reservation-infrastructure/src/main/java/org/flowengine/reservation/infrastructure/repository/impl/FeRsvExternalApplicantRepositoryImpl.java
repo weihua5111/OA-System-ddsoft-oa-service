@@ -13,7 +13,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvExternalApplic
 
 /**
  * 外部申请人仓储实现。
- * 20261007-chenweihua：手机号一律 trim 后再匹配。
+ * 手机号一律 trim 后再匹配。
  * 前端输入框很容易带出首尾空格，不做归一会出现「同一个人的两条记录」，
  * 而他凭手机号查「我的预约」时只能看到其中一条，另一条永远找不回来。
  */

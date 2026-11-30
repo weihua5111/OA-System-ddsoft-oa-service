@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 门禁核验接口。
- * 20261007-chenweihua：P0 §1.4 冻结——三个端点全部匿名（{@code @SaIgnore}）：
+ * P0 §1.4 冻结——三个端点全部匿名（{@code @SaIgnore}）：
  * 核验主体是闸机/核验终端与访客手机，没有登录态。
  * 安全面由业务规则兜底：token 不可推测 + 短时效 + 一次性核销 + 全量留痕。
  */

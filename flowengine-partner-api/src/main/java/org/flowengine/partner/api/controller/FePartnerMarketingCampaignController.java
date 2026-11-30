@@ -24,11 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 联合营销活动接口（契约 04 卷 §4.5 / 附录 A.55：/partner/marketingCampaign）。
  *
- * <p>20261116-chenweihua：owner 档。create 强制 usedAmount/leads/conversion=0（后端算，不收前端值）；
+ * <p>：owner 档。create 强制 usedAmount/leads/conversion=0（后端算，不收前端值）；
  * settle 核销结算 → settled（无前置守卫，demo 同源）。
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerMarketingCampaignController")

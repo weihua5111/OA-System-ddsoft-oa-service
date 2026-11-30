@@ -72,7 +72,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 退出流程族应用服务契约口径测试（契约 05 卷 §5.8 / 附录 A.100.17，真源 demo/exit.ts + governance.ts exitChecklist）。
- * 20261116-chenweihua：钉住案件状态机（draft→checklist→approved→executing→completed，三态可 cancelled）、
+ * 钉住案件状态机（draft→checklist→approved→executing→completed，三态可 cancelled）、
  * 查重门禁、审批人≠发起人 + 清单阻塞门禁、承接方 qualified 且≠退出方 + 份额合计≤1、回收全结清 + 承接全覆盖才可完成、
  * 完成退出落地 retainStatusMap（archive→exited/blacklist→blacklisted/reactivate→frozen，角色级联 + 变更流水）、
  * 前置清单 7 项 partner 级跨域聚合口径、各校验外壳文案、缺省值与 trim、乐观锁冲突、读面分页归一与过滤。
@@ -80,8 +80,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
  * <p>三资源 CRUD 用手写 fake（乐观锁/分页可控）；partner/changelog + 8 清单源端口用 Mockito mock
  * （FePartnerInfoServiceImplTest 先例），仅 stub 各路径实际调用方法，避免 STRICT_STUBS 未用桩。</p>
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

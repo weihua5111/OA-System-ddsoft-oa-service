@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 微博配置服务接口
  *
- * @author 陈伟华
  */
 public interface WeiboConfigService {
 

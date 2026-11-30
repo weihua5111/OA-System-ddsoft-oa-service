@@ -13,7 +13,6 @@ import org.flowengine.common.mybatis.core.domain.BaseEntity;
 /**
  * 个人信息业务处理
  *
- * @author Michelle.Chung
  */
 
 @Data
@@ -48,14 +47,14 @@ public class SysUserProfileBo extends BaseEntity {
 
     /**
      * 用户地址
-     * 20261028-兼容层拆除后补：appfa 个人资料需保存地址（sys_user.address 原生已有字段，此处放开更新）
+     * appfa 个人资料需保存地址（sys_user.address 原生已有字段，此处放开更新）
      */
     @Size(min = 0, max = 255, message = "地址长度不能超过{max}个字符")
     private String address;
 
     /**
      * 微信号
-     * 20261028-兼容层拆除后补：appfa 个人资料需保存微信号（sys_user.wechat 原生已有字段，此处放开更新）
+     * appfa 个人资料需保存微信号（sys_user.wechat 原生已有字段，此处放开更新）
      */
     @Size(min = 0, max = 50, message = "微信号长度不能超过{max}个字符")
     private String wechat;

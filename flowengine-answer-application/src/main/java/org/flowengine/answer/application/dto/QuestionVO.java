@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 问题列表/详情基类 VO。
- * 20261126-chenweihua：ID 一律 String（write-numbers-as-strings 下 Long 也会序列化为字符串，
+ * ID 一律 String（write-numbers-as-strings 下 Long 也会序列化为字符串，
  * VO 直接 String 最稳）；计数数值 int（null 归 0）；时间 String（yyyy-MM-dd HH:mm:ss）。
  * 字段与 Task 13 前端 types 逐字对齐。
  */

@@ -6,8 +6,6 @@ import java.util.List;
 /**
  * 甘特图任务节点 DTO（供 /oa/task/view/gantt 直渲）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record GanttTaskVO(
         Long id,

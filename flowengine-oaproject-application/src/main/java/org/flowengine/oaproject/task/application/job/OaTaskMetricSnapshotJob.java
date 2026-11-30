@@ -11,8 +11,6 @@ import org.springframework.stereotype.Component;
  *
  * <p>每天 00:10 落当日快照，供燃尽/累积流历史曲线。异常不中断应用。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class OaTaskMetricSnapshotJob {

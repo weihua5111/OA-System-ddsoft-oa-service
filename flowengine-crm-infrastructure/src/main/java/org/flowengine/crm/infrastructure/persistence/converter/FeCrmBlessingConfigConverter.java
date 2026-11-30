@@ -4,7 +4,6 @@ import org.flowengine.crm.domain.entity.FeCrmBlessingConfig;
 import org.flowengine.crm.infrastructure.persistence.FeCrmBlessingConfigPO;
 
 /**
- * 20261102-chenweihua
  * FeCrmBlessingConfig 领域实体 ↔ 持久化对象转换器。
  */
 public final class FeCrmBlessingConfigConverter {

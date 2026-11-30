@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 黑名单出参（契约 HrBlacklist，types/api/hr/core.ts L196-204）。
- * 20261117-chenweihua B4-T4：照 B2/B3 VO 先例回填 createBy/createTime 审计公共列（实体 @JsonIgnore）——
+ * B4-T4：照 B2/B3 VO 先例回填 createBy/createTime 审计公共列（实体 @JsonIgnore）——
  * blacklist.vue 列表「录入人/时间」列直接消费 createBy/createTime，缺则空列；
  * attachments JSON 整块出参；revision/remark 保留。Controller 边界只读投影。
  */

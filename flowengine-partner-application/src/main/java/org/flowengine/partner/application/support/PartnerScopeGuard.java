@@ -8,7 +8,7 @@ import org.flowengine.partner.domain.entity.FePartner;
 /**
  * 伙伴单条操作的数据范围守卫。
  *
- * <p>20261115-chenweihua：{@link PartnerDataScopeResolver} 只作用于<b>列表查询</b>。
+ * <p>：{@link PartnerDataScopeResolver} 只作用于<b>列表查询</b>。
  * 所有按 id 的单条操作（detail / update / remove）走 selectById，
  * 仓储层只过滤 id + del_flag，不带任何归属条件 ——
  * 不设守卫就是「列表看不到，直接按 id 打接口就能读能改」的水平越权（CWE-639）。

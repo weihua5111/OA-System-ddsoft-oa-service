@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * <p>
  * Domain aggregate for managing synchronization records of user data (messages, sessions, contacts, settings)
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 public class ImSyncRecord implements Serializable {
 

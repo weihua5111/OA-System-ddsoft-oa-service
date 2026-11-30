@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 20260328-陈伟华-系统配置仓储接口
+ * 系统配置仓储接口
  */
 public interface SystemConfigRepository {
 

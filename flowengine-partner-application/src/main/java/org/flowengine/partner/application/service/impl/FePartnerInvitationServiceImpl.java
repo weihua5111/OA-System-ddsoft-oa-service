@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 
 /**
  * 伙伴邀请应用服务（契约 01 卷资源 invitation，owner 档）。
- * 20261115-chenweihua：只注入 Repository 端口（邀请表无 partner_id，不借父伙伴推导）。
+ * 只注入 Repository 端口（邀请表无 partner_id，不借父伙伴推导）。
  *
  * <p><b>归属收敛依据 inviter_id</b>（内部列）：超管 scope=all 不收敛；
  * 其余情形（含非超管的 dept/all）一律收敛到当前 userId。单条守卫同口径。

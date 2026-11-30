@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 
 /**
  * 指标配置持久化对象
- * 
- * 20260417-陈伟华-表单分析模块：指标配置数据库映射对象
+ *
+ * 表单分析模块：指标配置数据库映射对象
  */
 @Data
 @TableName("fe_indicator_config")

@@ -21,8 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
  * 职责：处理所有用户写操作（创建、更新、删除）。
  * 命令处理完成后发布领域事件，由事件监听器同步到读模型。
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务106
  */
 @Slf4j
 @Component

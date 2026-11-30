@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 招聘信息服务接口
  *
- * @author 陈伟华
  */
 public interface RecruitPostService {
 

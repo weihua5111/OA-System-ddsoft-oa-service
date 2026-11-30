@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 数据权限过滤条件测试（方案 §4 M10）。
  *
- * <p>20261010-chenweihua：本组测试守的是<b>一个具体的越权漏洞</b>，
+ * <p>：本组测试守的是<b>一个具体的越权漏洞</b>，
  * 而不是泛泛的「过滤条件对不对」：
  *
  * <p>DEPT 档位下拿不到部门时，deptIds 是空集合。若调用方把它直接丢进 SQL 的

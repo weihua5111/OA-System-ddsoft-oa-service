@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 /**
  * 考勤纯规则层（静态无状态，禁引 store/仓储/Spring 依赖）。
- * 20261117-chenweihua：逐字移植前端语义真源——
+ * 逐字移植前端语义真源——
  * D:\dev\oa-web\src\views\hr\demo\logic-attendance.ts（judgePunch/leaveHours/overtimeConvert/
  * annualQuotaBySeniority/deductBalance/settleAnnual/aggregateDaily + 常量与日期助手）
  * 与 attendance-effects.ts 纯函数段（dayKindOf/overtimeRateOf/requestHours/requestModelError/normalizeDatetime）。
@@ -271,7 +271,7 @@ public final class AttendanceRules {
      */
     public static double settleAnnual(HrLeaveBalance balance, String lastWorkDate) {
         int year = Integer.parseInt(lastWorkDate.substring(0, 4));
-        // 年份补零四位（20261117-chenweihua R1 Minor-2）：dayStartUtc 按 substring(0,4) 定宽取年，非四位串会错位
+        // 年份补零四位（ R1 Minor-2）：dayStartUtc 按 substring(0,4) 定宽取年，非四位串会错位
         long passedDays = (dayStartUtc(lastWorkDate) - dayStartUtc(String.format("%04d-01-01", year))) / DAY_MS + 1;
         double prorated = nz(balance.getQuota()) * (passedDays / 365.0) - nz(balance.getUsed());
         return Math.max(0, Math.floor(prorated * 2) / 2);
@@ -415,7 +415,7 @@ public final class AttendanceRules {
             if (Boolean.TRUE.equals(leaveType.getNeedAttachment()) && !doc.hasAttachments()) {
                 return "该假期类型须上传证明材料";
             }
-            // 20261117-chenweihua（R1 Minor 冻结裁决）：前端 effects L125 requestHours(doc) 缺省 holidays=[]，
+            // Minor 冻结裁决）：前端 effects L125 requestHours(doc) 缺省 holidays=[]，
             // 此处恒传 List.of() 对齐——防后台日历接入后模型校验与前端分叉（时长落库仍由 requestHours 入参决定）
             if (requestHours(doc, shift, leaveType, List.of()) <= 0) {
                 return "请假时长须大于 0（周末/节假日/休息时段不计入）";

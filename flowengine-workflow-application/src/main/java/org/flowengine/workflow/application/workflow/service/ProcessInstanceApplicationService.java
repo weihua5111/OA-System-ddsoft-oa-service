@@ -16,8 +16,6 @@ import java.util.Map;
  * 重构时间：2026-09-05
  * 重构说明：将原有 4703 行代码拆分为多个专门服务类，本类作为 Facade 保持原有接口不变
  * 
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -32,10 +30,10 @@ public class ProcessInstanceApplicationService {
     private final ProcessInstanceDraftService draftService;
     private final ProcessInstanceDisplayService displayService;
     private final ProcessInstanceConfigService configService;
-    /** 20261127-chenweihua：彻底删除（物理清理）走独立服务，避免主服务里堆 17 张表的级联删除 */
+    /** 彻底删除（物理清理）走独立服务，避免主服务里堆 17 张表的级联删除 */
     private final ProcessInstancePurgeService purgeService;
 
-    // 20261018-chenweihua（H-3）：读侧归属校验。此前本方法只按 instId 查实例，
+    // 读侧归属校验。此前本方法只按 instId 查实例，
     // 任何登录用户遍历 instId 即可读取全租户审批实例详情，与写侧 16 处
     // assertInstanceManageAdmin() 的保护强度完全不对等。
     private final ProcessInstanceAccessGuard accessGuard;
@@ -59,11 +57,11 @@ public class ProcessInstanceApplicationService {
     /**
      * 根据实例ID查询
      *
-     * <p>20261018-chenweihua（H-3）：读侧归属校验。此前本方法只按 instId 查实例，
+     * <p>：读侧归属校验。此前本方法只按 instId 查实例，
      * 任何登录用户遍历 instId 即可读取全租户审批实例详情，与写侧 16 处
      * assertInstanceManageAdmin() 的保护强度完全不对等。
      *
-     * <p><b>20261018-chenweihua 修正：判权在前，取数在后。</b>原先实现是
+     * <p><b> 修正：判权在前，取数在后。</b>原先实现是
      * 「先 getByIdAsVO 再 assertReadableWithSession」，并注释称顺序不能反——
      * 那条论证方向写反了，描述的其实是当前顺序自身的缺陷：先查实例时，
      * 不存在的 instId 抛 instanceNotFound（404）、存在但非参与人抛
@@ -289,7 +287,7 @@ public class ProcessInstanceApplicationService {
     /**
      * 获取 Flowable 引擎网关（供内部使用）
      *
-     * <p>20261014-A0-2 第 6 批：返回类型由 infrastructure 的 {@code FlowableEngineService}
+     * <p> 第 6 批：返回类型由 infrastructure 的 {@code FlowableEngineService}
      * 收敛为 domain 端口 {@link org.flowengine.workflow.domain.gateway.FlowableEngineGateway}，
      * 避免 application/api 层经由本方法间接依赖 infrastructure。
      *
@@ -314,7 +312,7 @@ public class ProcessInstanceApplicationService {
     }
 
     /**
-     * 20261127-chenweihua：彻底删除流程实例（物理删除，不可恢复）。
+     * 彻底删除流程实例（物理删除，不可恢复）。
      *
      * <p>原 /thorough-delete 端点调的是 {@link #deleteProcessInst}（逻辑删除，只置
      * delete_status=1 并删引擎实例），业务表行还在、列表也没过滤该标记，

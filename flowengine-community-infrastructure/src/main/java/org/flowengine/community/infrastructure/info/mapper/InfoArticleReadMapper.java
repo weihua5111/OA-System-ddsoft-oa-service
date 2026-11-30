@@ -7,8 +7,6 @@ import org.flowengine.community.infrastructure.info.persistence.InfoArticleReadP
 /**
  * 信息文章阅读记录 Mapper
  *
- * @author flowengine
- * @since JDK 25
  */
 @Mapper
 public interface InfoArticleReadMapper extends BaseMapper<InfoArticleReadPO> {

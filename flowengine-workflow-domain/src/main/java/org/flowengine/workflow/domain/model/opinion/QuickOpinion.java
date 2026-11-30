@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  * 本模型是用户预存的常用意见短语，不属于任何流程实例，通过 groupId 指向
  * {@link QuickOpinionGroup}。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

@@ -2,7 +2,7 @@ package org.flowengine.reservation.domain.enums;
 
 /**
  * 派单策略枚举
- * 20261007-chenweihua：依据功能方案 §4.5 定义，是自动派单规则链的五种命中策略。
+ * 依据功能方案 §4.5 定义，是自动派单规则链的五种命中策略。
  *
  * <p>五条策略是<b>兜底优先级</b>而非并列：能力匹配筛人→ 最闲/轮询选人 → 指定人兜底 →
  * 仍无解则进抢单池或转人工。执行顺序由 fe_rsv_dispatch_rule.rule_chain 的权重配置，

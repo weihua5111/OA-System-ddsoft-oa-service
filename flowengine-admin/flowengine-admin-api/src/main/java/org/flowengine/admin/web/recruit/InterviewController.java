@@ -20,9 +20,8 @@ import java.util.List;
 /**
  * 招聘管理REST API - 面试安排
  *
- * @author 陈伟华
  * <p>
- * 20261017-安全整改（F-10）：补 recruit:interview:* 权限码，改为 HR 权限可控。
+ * 10）：补 recruit:interview:* 权限码，改为 HR 权限可控。
  */
 @Slf4j
 @RestController("feInterviewController")

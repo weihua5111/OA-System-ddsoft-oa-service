@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 /**
  * 订单支付DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class OrderPayDTO implements Serializable {

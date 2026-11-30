@@ -52,7 +52,7 @@ public class ProcessInfoApplicationService {
     private final InstCCMapper instCCMapper;
     private final InstStepMapper instStepMapper;
     /**
-     * 20261111-chenweihua：步骤办理人行。到达/阅读/办理时间的真实来源，
+     * 步骤办理人行。到达/阅读/办理时间的真实来源，
      * 之前这几个时间全部从 Flowable 历史任务推断，导致「到达时间」和「阅读时间」是同一个值。
      */
     private final org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper stepSignUserMapper;
@@ -64,7 +64,7 @@ public class ProcessInfoApplicationService {
     private final InstRelatedDataService instRelatedDataService;
 
     /**
-     * 20260723-新增：sys_user 本地缓存（避免每次都查 DB）。
+     * sys_user 本地缓存（避免每次都查 DB）。
      * 用 ConcurrentHashMap 支持并发；Map 大小上限通过 Caffeine 或 LRU 控制（当前简单实现靠定期清理）。
      * 注意：用户信息变更（如更新了头像）后，旧缓存不会失效，业务上需要在更新用户时显式调用 clearUserCacheLocal()。
      */
@@ -259,7 +259,7 @@ public class ProcessInfoApplicationService {
         }
 
         // 迁移兼容：紧急程度为空时按普通等级收口，避免旧端未传值导致更新失败。
-        // 20261105-chenweihua：兜底值由 "normal" 改为 "general"。
+        // 兜底值由 "normal" 改为 "general"。
         // 流程实例的紧急程度词表是 general / urgent / very_urgent（前端 detail.vue 的
         // CN_TO_EN 映射，以及库中现有数据都是 general），"normal" 不在其中：
         // 一旦旧端漏传值，空值会被写成 normal，此后前端 toChineseUrgency 查不到映射、
@@ -584,7 +584,7 @@ public class ProcessInfoApplicationService {
         log.info("获取步骤处理信息: instId={}, stepId={}", instId, stepId);
         Map<String, Object> result = new HashMap<>();
         try {
-            // 20260723-修复：instId 兼容两种语义：
+            // instId 兼容两种语义：
             //   - 业务侧 instId（fe_wf_inst_info.inst_id）= business_key_
             //   - Flowable 侧 instId = act_hi_procinst.proc_inst_id_
             // 历史上流程启动时把 business_key=instId 存到 act_hi_procinst.business_key_，但若历史流程缺失
@@ -598,7 +598,7 @@ public class ProcessInfoApplicationService {
                 return result;
             }
 
-            // 20260723-重写：原实现只返回 ProcOpinionPO 的"办理意见列表"，
+            // 原实现只返回 ProcOpinionPO 的"办理意见列表"，
             // 但前端 DisposeDetail.vue 卡片视图期望"步骤+children(办理人)"结构（每个步骤一条记录，
             // 含步骤名、状态、到达时间、阅读时间、办理时间、耗时，以及该步骤上每个办理人的头像/意见/催办数）。
             // 改造后数据源：
@@ -608,7 +608,7 @@ public class ProcessInfoApplicationService {
             //   4. fe_wf_inst_step：步骤级的 receive_time / deal_time / deal_user
             //   5. sys_user：补全 userName/loginName/photo
             // 用 procInstId（Flowable proc_inst_id_）而不是业务 instId 查 Flowable 历史表。
-            // 20261111-chenweihua：这里改传业务 instId。Flowable 侧 id 由
+            // 这里改传业务 instId。Flowable 侧 id 由
             // buildProcessStepsTimeline 内部自行解析，避免意见/步骤/办理人行（按业务 instId 存）
             // 被 Flowable id 查空。
             List<Map<String, Object>> steps = buildProcessStepsTimeline(instId, stepId);
@@ -630,7 +630,7 @@ public class ProcessInfoApplicationService {
     /**
      * 把业务 instId 解析为 Flowable proc_inst_id_。
      *
-     * <p>20261111-chenweihua 修正：原实现命中业务表就直接返回 {@code instInfo.getInstId()}（业务 id），
+     * <p> 修正：原实现命中业务表就直接返回 {@code instInfo.getInstId()}（业务 id），
      * 但本项目的业务 instId 存在 Flowable 的 {@code business_key_} 列，真正的 {@code proc_inst_id_}
      * 是另一套 id（实测业务 443e85d7… 对应 proc_inst_id_ 45001）。原逻辑导致所有按 proc_inst_id_
      * 查 ACT_HI_ACTINST / ACT_HI_TASKINST 的调用恒为空，处理详情表格因此"无数据"。
@@ -674,7 +674,7 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20260723-新增：构造流程实例的"步骤时间线"，对齐前端 DisposeDetail.vue 卡片视图所需结构。
+     * 构造流程实例的"步骤时间线"，对齐前端 DisposeDetail.vue 卡片视图所需结构。
      *
      * <p>每个步骤节点（activity）一条记录，结构：
      * <pre>
@@ -712,7 +712,7 @@ public class ProcessInfoApplicationService {
      * </ul>
      */
     private List<Map<String, Object>> buildProcessStepsTimeline(String instId, String stepId) {
-        // 20261111-chenweihua：入参是业务 instId（fe_wf_inst_info.inst_id / act_hi_procinst.business_key_）。
+        // 入参是业务 instId（fe_wf_inst_info.inst_id / act_hi_procinst.business_key_）。
         // Flowable 历史表按 proc_inst_id_ 查询，两者是不同 id，必须先解析，否则历史表恒查空。
         // 本方法里业务表查询（意见/inst_step/办理人行/催办）继续用 instId，Flowable 查询用 procInstId。
         String procInstId = resolveProcInstId(instId);
@@ -758,13 +758,13 @@ public class ProcessInfoApplicationService {
                 ? Set.of()
                 : flowableEngineService.getRunningActiveActivities(procInstId).stream().collect(Collectors.toSet());
 
-        // 6.5 20261111-chenweihua：拿步骤办理人行，作为到达/阅读/办理时间的权威来源
+        // 6.5 ：拿步骤办理人行，作为到达/阅读/办理时间的权威来源
         // （办理人行按业务 instId 存，这里必须用 instId 而不是 Flowable 的 proc_inst_id_）
         Map<String, Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO>> signByStepUser =
                 loadSignRowsByStepUser(instId);
 
         // 7. 拿催办记录（按 stepId + toUserId 聚合得到 urgeStatus / urgeNum）
-        // 20260723-新增：催办映射表 Map<stepId, Map<userId, urgeNum>>，用 dict 结构避免每行 children 都查一次
+        // 催办映射表 Map<stepId, Map<userId, urgeNum>>，用 dict 结构避免每行 children 都查一次
         Map<String, Map<String, Integer>> urgeMapByStep;
         try {
             List<org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO> urges =
@@ -845,7 +845,7 @@ public class ProcessInfoApplicationService {
                         item.put("userId", assignee);
                         return item;
                     });
-                    // 20261111-chenweihua：到达时间 = 任务创建（进入本步骤）时间；
+                    // 到达时间 = 任务创建（进入本步骤）时间；
                     // 阅读时间不再用任务创建时间冒充，稍后由 fe_wf_step_sign_user.read_time 覆盖
                     c.put("createTime", toLocalDateTime(t.getStartTime()));
                     c.put("readTime", null);
@@ -855,7 +855,7 @@ public class ProcessInfoApplicationService {
                 }
 
                 // 意见合并：找到该 assignee 在该步骤上的意见（可能多条：同意后又加签等）
-                // 20260723-补充：opinion.type 可能是 host 或 agent，用它来派生 children 的 host/agent 分类
+                // opinion.type 可能是 host 或 agent，用它来派生 children 的 host/agent 分类
                 for (ProcOpinionPO op : opinions) {
                     String uid = op.getUserId() != null ? op.getUserId() : op.getApprover();
                     if (uid == null || uid.isBlank()) continue;
@@ -890,7 +890,7 @@ public class ProcessInfoApplicationService {
                     }
                 }
 
-                // 20261111-chenweihua：用步骤办理人行（fe_wf_step_sign_user）校正三类时间，口径：
+                // 用步骤办理人行（fe_wf_step_sign_user）校正三类时间，口径：
                 //   到达时间 createTime = 该人进入本步骤的时间（新建/上一环节提交后生成待办的时间）
                 //   阅读时间 readTime   = 该人第一次打开详情的时间（由详情页 markStepRead 写入，未读为 null）
                 //   办理时间 dealTime   = 该人提交离开本步骤的时间
@@ -944,7 +944,7 @@ public class ProcessInfoApplicationService {
                     }
                 }
 
-                // 催办状态：20260723-从 fe_wf_inst_urge 真实数据派生
+                // 催办状态： fe_wf_inst_urge 真实数据派生
                 // urgeMapByStep: Map<stepId, Map<userId, urgeNum>>
                 Map<String, Integer> urgeByUser = urgeMapByStep.getOrDefault(actId, Map.of());
                 childByUserId.values().forEach(c -> {
@@ -987,7 +987,7 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20261111-chenweihua：加载实例的步骤办理人行，整理成 Map&lt;stepId, Map&lt;userId, 行&gt;&gt;。
+     * 加载实例的步骤办理人行，整理成 Map&lt;stepId, Map&lt;userId, 行&gt;&gt;。
      *
      * <p>同人同步骤可能存在多行（主办+经办双写、转交后新旧两行），合并规则：
      * 优先保留已办理且办理时间最新的那一行，保证表格展示的是「最终实际办理人」的时间。
@@ -1145,7 +1145,7 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20260723-优化：给 children 列表补全 userName / loginName / photo。
+     * 给 children 列表补全 userName / loginName / photo。
      * 改为批量查 sys_user，避免在循环里单条查（避免 N+1）。
      * 复用类级别的 userCacheLocal 做本地缓存。
      */
@@ -1268,7 +1268,7 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20260723-重写：返回前端表格视图所需的扁平数组。
+     * 返回前端表格视图所需的扁平数组。
      *
      * <p>入参：
      * <ul>
@@ -1295,7 +1295,7 @@ public class ProcessInfoApplicationService {
         log.info("获取类型处理列表: instId={}, type={}, stepId={}", instId, type, stepId);
         Map<String, Object> result = new HashMap<>();
         try {
-            // 20260802-修复：原实现直接拿业务 instId 传进 buildProcessStepsTimeline →
+            // 原实现直接拿业务 instId 传进 buildProcessStepsTimeline →
             //   buildFlatDealList → listAllHistoricActivities 查 Flowable ACT_HI_ACTINST。
             // 业务 instId ≠ proc_inst_id_，查不到任何 activity → 走 buildTimelineFromOpinionsOnly
             //   兜底 → 但首次进入"申请"步骤时意见表为空 → 返回空数组 → 前端表格显示"无数据"。
@@ -1315,7 +1315,7 @@ public class ProcessInfoApplicationService {
                 result.put("success", true);
                 return result;
             }
-            // 20261111-chenweihua：传业务 instId，Flowable id 由 buildProcessStepsTimeline 内部解析
+            // 传业务 instId，Flowable id 由 buildProcessStepsTimeline 内部解析
             List<Map<String, Object>> flatRows = buildFlatDealList(instId);
 
             // 按 type 过滤
@@ -1367,7 +1367,7 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20260723-新增：按 type 过滤扁平行。
+     * 按 type 过滤扁平行。
      * type 语义（对齐前端 DisposeDetail.vue tabs）：
      *   0=全部, 1=已办理, 2=进行中, 3=未读, 4=仅阅读, 5=已超时, 6=未开始, 7=阅读
      *
@@ -1431,7 +1431,7 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20260723-新增：简单超时判断。
+     * 简单超时判断。
      * 阈值取步骤配置（fe_wf_step_setting.dueHours），没有则用默认 24h。
      *
      * <p>前端 "已超时" tab 一般通过 fetchCountInstStepDealNum 返回的 timedOutNum 控制可见性，
@@ -1448,7 +1448,7 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20260723-新增：从步骤时间线数据里压扁出"步骤+办理人"的扁平列表，
+     * 从步骤时间线数据里压扁出"步骤+办理人"的扁平列表，
      * 用于前端表格视图的 NDataTable。
      *
      * <p>每行：每个步骤下的每个办理人一条。自动处理节点（无 children）单独占一行
@@ -1513,7 +1513,7 @@ public class ProcessInfoApplicationService {
                 // 派生 userStatus（1=已办, 2=进行中, 3=未读, 4=仅阅读, 5=已超时）
                 boolean hasDealTime = c.get("dealTime") != null;
                 boolean hasReadTime = c.get("readTime") != null;
-                // 20261111-chenweihua：超时按「到达 → 办理」的停留时长判断，不再用阅读时间起算
+                // 超时按「到达 → 办理」的停留时长判断，不再用阅读时间起算
                 java.time.Duration stageDur = null;
                 Object arrObj = c.get("createTime") != null ? c.get("createTime") : stepCreateTime;
                 Object dealObjForDur = c.get("dealTime");
@@ -1524,7 +1524,7 @@ public class ProcessInfoApplicationService {
                 Integer stepStatusInt = stepStatus instanceof Integer ? (Integer) stepStatus : null;
                 row.put("userStatus", deriveUserStatus(stepStatusInt, hasDealTime, hasReadTime, stageDur));
 
-                // 20261111-chenweihua：到达时间 = 进入本步骤的时间；阅读时间 = 首次打开详情的时间（未读为 null）
+                // 到达时间 = 进入本步骤的时间；阅读时间 = 首次打开详情的时间（未读为 null）
                 row.put("createTime", arrObj);
                 row.put("readTime", c.get("readTime"));
                 row.put("dealTime", c.get("dealTime"));
@@ -1542,7 +1542,7 @@ public class ProcessInfoApplicationService {
     }
 
     /**
-     * 20260723-新增：派生 host/agent 类型。
+     * 派生 host/agent 类型。
      * 优先级：
      *   1. children 自带的 _opinionType 字段（buildProcessStepsTimeline 里设置）
      *   2. multiAssignee 时按 children 顺序：第一个 = host，后续 = agent
@@ -1660,7 +1660,7 @@ public class ProcessInfoApplicationService {
         log.info("统计步骤办理数量: instId={}, me={}", instId, me);
         Map<String, Object> result = new HashMap<>();
         try {
-            // 20260723-重写：直接复用 getInstTypeDealList 派生好的 userStatus，
+            // 直接复用 getInstTypeDealList 派生好的 userStatus，
             // 一次拿到全量 children 行，按 userStatus 分桶即可。性能优于逐条 count SQL。
             // 与前端 DisposeDetail.vue getCount() 期望的字段对齐：
             //   allNum      = 总记录数
@@ -1671,7 +1671,7 @@ public class ProcessInfoApplicationService {
             //   timedOutNum = 已超时（userStatus=5）
             //   noStartNum  = 未开始（userStatus=6）
             //   advanceRead = 仅阅读（兼容旧前端别名）
-            // 20260802-修复：与 getInstTypeDealList 保持一致，先 resolveProcInstId 解析。
+            // 与 getInstTypeDealList 保持一致，先 resolveProcInstId 解析。
             //   业务 instId ≠ proc_inst_id_，直接传会让 listAllHistoricActivities 查空。
             String procInstId = resolveProcInstId(instId);
             if (procInstId == null) {
@@ -1687,7 +1687,7 @@ public class ProcessInfoApplicationService {
                 result.put("success", true);
                 return result;
             }
-            // 20261111-chenweihua：传业务 instId，Flowable id 由 buildProcessStepsTimeline 内部解析
+            // 传业务 instId，Flowable id 由 buildProcessStepsTimeline 内部解析
             List<Map<String, Object>> flatRows = buildFlatDealList(instId);
             int all = flatRows.size();
             int deal = 0, doing = 0, noRead = 0, read = 0, timedOut = 0, noStart = 0;

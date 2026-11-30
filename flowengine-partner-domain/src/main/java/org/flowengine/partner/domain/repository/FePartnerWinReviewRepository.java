@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 赢单/丢单复盘仓储端口（契约 05 卷 §5.2 opportunity 族子资源 / 附录 A.100.9）。
- * 20261116-chenweihua：close 同步生成、review 补录，一个商机一条；归属借父商机推导。
+ * close 同步生成、review 补录，一个商机一条；归属借父商机推导。
  */
 public interface FePartnerWinReviewRepository {
 

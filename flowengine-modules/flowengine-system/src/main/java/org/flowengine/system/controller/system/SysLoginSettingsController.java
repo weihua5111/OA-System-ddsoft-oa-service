@@ -30,8 +30,6 @@ import org.springframework.web.bind.annotation.*;
  *   <li><b>需鉴权</b>：POST/PUT 保存设置 —— 仅管理员可操作</li>
  * </ul>
  *
- * @author 陈伟华
- * @date 2026-08-12
  */
 @Validated
 @RequiredArgsConstructor
@@ -44,7 +42,7 @@ public class SysLoginSettingsController extends BaseController {
     /**
      * 获取当前登录页完整设置
      * <p>无需鉴权，登录页渲染时调用</p>
-     * <p>20261018-安全加固：原实现靠 application.yml 的 {@code security.excludes} 放行
+     * <p>：原实现靠 application.yml 的 {@code security.excludes} 放行
      * {@code /system/loginSettings}，而排除规则按路径前缀匹配、不区分 HTTP 方法，
      * 连带把同前缀下的 PUT（{@link #saveSettings}）与 DELETE（{@link #resetToDefault}）
      * 一起放行，使那两处的 {@code @SaCheckPermission} 成为死代码。

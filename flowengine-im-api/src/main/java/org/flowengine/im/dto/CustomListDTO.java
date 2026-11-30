@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * Custom List DTO
  *
- * @author 陈伟华
  */
 public record CustomListDTO(
     String customListId,

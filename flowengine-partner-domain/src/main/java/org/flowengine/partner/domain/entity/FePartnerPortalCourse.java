@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门户课程目录（契约 05 卷 §5.6 专项族 portal，表 fe_partner_portal_course）。
- * 20261116-chenweihua：只读 catalog——全局静态课程目录（无伙伴归属），6 门课种子逐字搬 demo courseSeed。
+ * 只读 catalog——全局静态课程目录（无伙伴归属），6 门课种子逐字搬 demo courseSeed。
  *
  * <p>纯 POJO；对外字段以附录 A.100.14 为准（id/code/title/category/hours/required）。
  * category 是 demo 中文标签（产品/销售/实施/合规）直接落库；required 必修标记供金牌门禁统计。

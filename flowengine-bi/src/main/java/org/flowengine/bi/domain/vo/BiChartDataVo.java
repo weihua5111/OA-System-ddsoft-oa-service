@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 图表数据VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class BiChartDataVo implements Serializable {

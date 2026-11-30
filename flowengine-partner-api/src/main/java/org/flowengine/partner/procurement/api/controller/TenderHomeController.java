@@ -24,10 +24,8 @@ import java.util.List;
 
 /**
  * 采购门户首页内容与投诉建议（契约 06 卷 §6.8，对外公开，无需登录）。
- * 20261117-chenweihua：资讯/制度/帮助/反馈列表顶层 rows；联系/统计/分类分布 R 内联；投诉成功返回受理编号。
+ * 资讯/制度/帮助/反馈列表顶层 rows；联系/统计/分类分布 R 内联；投诉成功返回受理编号。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @Slf4j
 @RestController("tenderHomeController")

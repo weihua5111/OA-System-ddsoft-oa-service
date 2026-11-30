@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * OKR 通用关联接口：目标/关键结果 ↔ 任务、项目、日程、流程实例、合同、客户、其它目标/KR。
  *
- * <p>20261110-chenweihua：Bean 名显式带 okr 前缀 —— flowengine-api 里存在同名 Controller
+ * <p>：Bean 名显式带 okr 前缀 —— flowengine-api 里存在同名 Controller
  * 时 Spring 默认 bean 名（relationController）会与其它业务域撞名导致启动失败。
  *
  * <p>口径沿用阻塞项接口：读走 GET、写一律 POST（即便语义是"改/删"），

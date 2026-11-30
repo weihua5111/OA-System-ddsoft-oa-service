@@ -10,8 +10,6 @@ import java.util.Map;
  * <p>
  * 负责处理消息已读回执功能，包括已读状态更新、已读用户统计、已读时间记录等
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 public interface ImMessageReadReceiptService {
 

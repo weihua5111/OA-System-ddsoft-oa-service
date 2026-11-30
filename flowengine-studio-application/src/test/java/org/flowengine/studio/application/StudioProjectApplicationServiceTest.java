@@ -160,7 +160,7 @@ class StudioProjectApplicationServiceTest {
 
     @Test
     void deleteAlsoClearsViewSessionProjectPreferenceAndCollab() {
-        // 20261002: 这三处原先不在级联范围，删项目会留下孤儿数据。
+        // 这三处原先不在级联范围，删项目会留下孤儿数据。
         // 协作那三张表背后还有服务端内存态，只删库会被写回来，所以走协作服务自己的清理入口。
         when(studioProjectRepository.deleteByIds(anyList())).thenReturn(1);
 

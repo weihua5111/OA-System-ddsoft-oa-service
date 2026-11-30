@@ -8,8 +8,6 @@ import org.flowengine.market.admin.domain.vo.OaProductItemVo;
 /**
  * 产品项 Service接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface IOaProductItemService {
 

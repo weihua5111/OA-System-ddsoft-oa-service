@@ -6,7 +6,6 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerStockReportPO;
 
 /**
  * fe_partner_stock_report Mapper（零 XML、零裸 SQL，契约 00 §4）。
- * 20261116-chenweihua。
  */
 @Mapper
 public interface FePartnerStockReportMapper extends BaseMapper<FePartnerStockReportPO> {

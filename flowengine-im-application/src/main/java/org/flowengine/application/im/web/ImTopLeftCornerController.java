@@ -28,7 +28,6 @@ import java.util.List;
  * REST API for corner UI customization
  * Path: /fe/im/corner/*
  *
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "IM Corner UI API", description = "Corner UI customization API")
@@ -41,7 +40,7 @@ public class ImTopLeftCornerController {
     private final ImSecurityUtil securityUtil;
 
     /**
-     * 20261016-chenweihua：取当前登录用户 ID，取代原先的 {@code X-User-Id} 请求头。
+     * 取当前登录用户 ID，取代原先的 {@code X-User-Id} 请求头。
      *
      * <p>安全缺陷：原先 10 个接口全部用 {@code @RequestHeader(value = "X-User-Id", required = false)}
      * 作为数据归属身份，而该请求头可被客户端任意伪造，导致任意登录用户都能读写/删除他人的
@@ -84,7 +83,7 @@ public class ImTopLeftCornerController {
     @Operation(summary = "Get corner by ID", description = "Get corner details by ID")
     public R<ImTopLeftCorner> getById(
             @Parameter(description = "Corner ID") @PathVariable Long id) {
-        // 20261017-chenweihua：原实现连 requireCurrentUserId() 都没调用，任意登录用户
+        // 原实现连 requireCurrentUserId() 都没调用，任意登录用户
         // 都能按 id 读到他人左上角配置（含 cornerUrl / urlContent / photo）。
         // @SaCheckLogin 只保证"已登录"，不保证"是同一个人"，所以取到 userId 后必须真的比对。
         Long currentUserId = requireCurrentUserId();
@@ -159,7 +158,7 @@ public class ImTopLeftCornerController {
             if (request.isEnabled() != null) {
                 corner.setIsEnabled(request.isEnabled());
             }
-            // 20261017-chenweihua-新增：写入前先过 FrontZone.fromCode 归一化，
+            // 写入前先过 FrontZone.fromCode 归一化，
             // 让库里的值始终落在词表内，读侧就不必再为脏值兜底（读取侧仍保留兜底，
             // 因为迁移上线前写入的历史行 front_zone 为 NULL）。
             corner.setFrontZone(FrontZone.fromCode(request.frontZone()).code());
@@ -208,7 +207,7 @@ public class ImTopLeftCornerController {
                     request.startTime(),
                     request.endTime()
             );
-            // 20261017-chenweihua-新增：与 create 同口径归一化后写入，详见 create 里的说明
+            // 与 create 同口径归一化后写入，详见 create 里的说明
             existing.setFrontZone(FrontZone.fromCode(request.frontZone()).code());
             ImTopLeftCorner updated = cornerService.update(existing, userId != null ? userId.toString() : null);
             return R.ok(updated);
@@ -291,7 +290,7 @@ public class ImTopLeftCornerController {
     @Operation(summary = "Record click", description = "Record corner click (atomic increment)")
     public R<Void> recordClick(
             @Parameter(description = "Corner ID") @PathVariable Long id) {
-        // 20261017-chenweihua：原实现不取身份也不校验归属，任意登录用户都能给他人的 Corner
+        // 原实现不取身份也不校验归属，任意登录用户都能给他人的 Corner
         // 刷点击/曝光数据，污染别人的运营指标。这里先校验归属再计数。
         Long currentUserId = requireCurrentUserId();
         try {

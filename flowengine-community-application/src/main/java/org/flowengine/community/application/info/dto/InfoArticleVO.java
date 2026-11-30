@@ -7,8 +7,6 @@ import lombok.Setter;
 /**
  * 信息文章 VO（列表项/详情共用，字段对齐前端展示需求）
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter
@@ -142,7 +140,7 @@ public class InfoArticleVO {
     /** 当前登录用户是否已收藏（1是 0否） */
     private String collectionFlag;
 
-    // ========== 20260826-对齐旧表 cms_article 字段补回（VO 透出，前端可直接消费）==========
+    // ==========  cms_article 字段补回（VO 透出，前端可直接消费）==========
 
     /** 外部链接 */
     private String link;
@@ -183,7 +181,7 @@ public class InfoArticleVO {
     /** 生效结束时间 */
     private java.time.LocalDateTime endDate;
 
-    // ========== 20260826-对齐旧 article_info 字段（VO 透出，前端可直接消费） ==========
+    // ==========  article_info 字段（VO 透出，前端可直接消费） ==========
 
     /** 封面类型 */
     private String coverType;
@@ -234,7 +232,7 @@ public class InfoArticleVO {
     /** 附件列表（JSON 数组） */
     private String files;
 
-    // ========== 20260826-活动/视频联动字段 ==========
+    // ==========  ==========
     private String activityName;
     private String activityLocation;
     private String activityStart;
@@ -246,7 +244,7 @@ public class InfoArticleVO {
     private Integer videoDuration;
     private String videoIntro;
 
-    // ========== 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）==========
+    // ==========  article_info 字段（评论/活动作品/视频级联）==========
     private String commentSwitch;
     private String uploadWorksFlag;
     private String layoutStyle;

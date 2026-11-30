@@ -17,9 +17,8 @@ import java.util.Set;
 /**
  * IM消息广播服务（遗留 STOMP 链依赖）
  * <p>
- * 20260912：仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
+ * 仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
  *
- * @author 陈伟华
  * @deprecated 使用 {@code ImRealtimePushService}
  */
 @Deprecated

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接佣金状态（契约 05 卷 §5.1 / 附录 A.45，business.ts Commission）。
- * 20261116-chenweihua：calc / approved / paid。
+ * calc / approved / paid。
  */
 @Getter
 public enum PartnerCommissionStatusEnum {

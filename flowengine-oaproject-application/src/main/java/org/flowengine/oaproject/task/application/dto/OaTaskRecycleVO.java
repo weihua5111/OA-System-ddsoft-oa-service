@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * @param projectId  所属项目
  * @param deleteBy   删除人ID
  * @param deleteTime 删除时间
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskRecycleVO(
         Long id,

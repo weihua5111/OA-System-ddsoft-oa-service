@@ -7,7 +7,6 @@ import java.io.Serial;
 /**
  * 租户异常类
  *
- * @author 陈伟华
  */
 public class TenantException extends BaseException {
 

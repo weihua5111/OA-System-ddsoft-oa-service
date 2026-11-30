@@ -28,9 +28,9 @@ import java.util.List;
 
 /**
  * 任务接口（契约 §4.5）。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
  *
- * <p>20261026-chenweihua：显式指定 bean 名 —— 项目里已存在同名 TaskController，
+ * <p>：显式指定 bean 名 —— 项目里已存在同名 TaskController，
  * 用默认 bean 名会在同一 Spring 上下文里撞名导致启动失败。
  */
 @Slf4j
@@ -41,7 +41,7 @@ public class TaskController {
 
     private final TaskApplicationService taskService;
 
-    /** 20261123-chenweihua：任务评论（两级回复，免审核，参照信息平台文章评论） */
+    /** 任务评论（两级回复，免审核，参照信息平台文章评论） */
     private final TaskCommentApplicationService commentService;
 
     /** 任务分页列表 */
@@ -71,7 +71,7 @@ public class TaskController {
     /**
      * 单据详情（BP-04）：任务主体 + 当前状态 + 可执行动作 + 操作轨迹。
      *
-     * <p>20261104-chenweihua：任务没有审批单，轨迹段是操作流水（完成 / 未完成 / 取消）。
+     * <p>：任务没有审批单，轨迹段是操作流水（完成 / 未完成 / 取消）。
      */
     @SaCheckPermission("crm:task:query")
     @GetMapping("/{id}/detail")
@@ -115,7 +115,7 @@ public class TaskController {
     /**
      * 开始处理任务。
      *
-     * <p>20261104-chenweihua（BP-04）：状态机里 not_started → doing 是唯一一条正路，
+     * <p>：状态机里 not_started → doing 是唯一一条正路，
      * 此前后端没有这条路径的端点 —— 「未开始」的任务只能取消或删除，
      * 永远进不了「进行中」。
      */
@@ -129,7 +129,7 @@ public class TaskController {
     /**
      * 标记任务未完成。
      *
-     * <p>20261104-chenweihua（BP-04）：独立端点，不复用 finish ——
+     * <p>：独立端点，不复用 finish ——
      * finish 只会把状态写成 finished，页面上的「未能完成」此前调的就是它，
      * 于是用户点「未能完成」、页面提示「已标记为未完成」，库里记的却是已完成。
      */
@@ -150,7 +150,7 @@ public class TaskController {
 
     /**
      * 登记任务附件。
-     * 20261123-chenweihua：文件本体先走统一上传（/admin/file_upload/direct，crm 目录），
+     * 文件本体先走统一上传（/admin/file_upload/direct，crm 目录），
      * 这里只登记元数据；附件列表随任务详情（GET /{id} 或 /{id}/detail）的 attachments 字段下发。
      */
     @SaCheckPermission("crm:task:edit")

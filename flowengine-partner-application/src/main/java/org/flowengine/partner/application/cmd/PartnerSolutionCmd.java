@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 /**
  * 联合方案创建入参（契约 05 卷 §5.2 POST /partner/opportunity/solution）。
  *
- * <p>20261116-chenweihua：create 直接 reviewing；分成合计必须为 1、伙伴分成不超 50%、
+ * <p>：create 直接 reviewing；分成合计必须为 1、伙伴分成不超 50%、
  * 金额必须大于 0（demo checkSolution 单一口径）；partnerId 取自所属商机，不接受客户端入参。</p>
  */
 @Data

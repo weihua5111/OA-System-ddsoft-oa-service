@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 超级表单实例评论仓储接口（DDD Domain 层）
  * <p>
- * 20261108-chenweihua：新增评论仓储接口。
+ * 新增评论仓储接口。
  */
 public interface SuperFormCommentRepository {
 

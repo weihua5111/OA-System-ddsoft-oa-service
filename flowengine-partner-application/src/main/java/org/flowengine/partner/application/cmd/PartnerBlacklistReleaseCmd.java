@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 黑名单解禁动作入参（契约 01 卷 §1.3：POST /partner/blacklist/release）。
- * 20261115-chenweihua：{ id, reason }。reason 必填；只有 active 记录可解禁。
+ * { id, reason }。reason 必填；只有 active 记录可解禁。
  * 解禁不带 version —— 动作内部用存量版本做乐观锁。
  */
 @Data

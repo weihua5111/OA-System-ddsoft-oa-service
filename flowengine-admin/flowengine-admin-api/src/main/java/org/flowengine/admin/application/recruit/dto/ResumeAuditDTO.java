@@ -10,7 +10,6 @@ import java.io.Serializable;
 /**
  * 简历审核DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "简历审核DTO")

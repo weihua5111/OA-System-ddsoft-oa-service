@@ -5,7 +5,6 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.partner.infrastructure.persistence.FePartnerAuditFindingPO;
 
 /**
- * 20261116-chenweihua
  * 审核发现项 Mapper（fe_partner_audit_finding，迁移 47）。零 XML、零裸 SQL。
  */
 @Mapper

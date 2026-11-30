@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 合同操作日志 PO（复用基线表 fe_oa_contract_log）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("fe_oa_contract_log")

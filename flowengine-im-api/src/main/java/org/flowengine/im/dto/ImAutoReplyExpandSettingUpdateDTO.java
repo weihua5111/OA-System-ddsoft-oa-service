@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Size;
 /**
  * ImAutoReplyExpandSettingUpdateDTO - Auto Reply Expand Setting Update DTO
  *
- * @author ChenWeihua
  */
 public record ImAutoReplyExpandSettingUpdateDTO(
     @NotBlank(message = "settingId is required")

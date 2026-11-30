@@ -3,8 +3,7 @@ package org.flowengine.form.api.formdata.dto;
 import lombok.Data;
 
 /**
- * 20260723-迁移状态 VO
- * @author 陈伟华
+ * VO
  */
 @Data
 public class MigrationStatusVO {

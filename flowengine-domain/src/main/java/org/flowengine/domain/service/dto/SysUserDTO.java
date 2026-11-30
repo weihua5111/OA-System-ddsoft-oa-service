@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 系统用户 DTO
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 public class SysUserDTO {
 

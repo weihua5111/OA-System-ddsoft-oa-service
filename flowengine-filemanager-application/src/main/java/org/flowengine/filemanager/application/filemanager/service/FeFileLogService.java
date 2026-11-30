@@ -18,11 +18,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
- * 20260401-完善-文件日志服务
+ * 文件日志服务
  * 100%实现：日志记录、日志查询、日志读取权限控制
  * 对应oa-jees…系统：FileLogService
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
@@ -69,7 +69,6 @@ public class FeFileLogService {
     // ==================== 日志记录 ====================
 
     /**
-     * 20260904-添加文件操作日志
      * @param fileId 文件ID
      * @param logType 日志类型
      * @param userId 操作人ID
@@ -117,7 +116,7 @@ public class FeFileLogService {
         FileRecord fileRecord = convertMapToFileRecord(record);
         recordRepository.save(fileRecord);
 
-        // 20260910-完善：更新文件最后操作时间
+        // 更新文件最后操作时间
         fileLibrary.setUpdateBy(userId);
         fileLibrary.setUpdateTime(LocalDateTime.now());
         fileManagerRepository.update(fileLibrary);
@@ -130,7 +129,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-批量添加日志
      */
     @Transactional(rollbackFor = Exception.class)
     public List<Long> batchAddLog(List<Long> fileIds, Integer logType, String userId, 
@@ -148,7 +146,6 @@ public class FeFileLogService {
     // ==================== 日志查询 ====================
 
     /**
-     * 20260401-获取文件日志列表
      * @param fileId 文件ID
      * @param logType 日志类型（可选）
      * @param userId 当前用户ID（用于权限校验）
@@ -165,7 +162,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-获取文件夹日志（包含子文件日志）
      * @param fileId 文件夹ID
      * @param logType 日志类型（可选）
      * @param userId 当前用户ID（用于权限校验）
@@ -182,7 +178,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-获取根目录日志
      * @param logType 日志类型
      * @param userId 当前用户ID
      * @return 日志列表
@@ -192,7 +187,7 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260604-100%对齐：获取文件日志（简化版，用于Admin Controller）
+     * 获取文件日志（简化版，用于Admin Controller）
      * 支持按日志类型过滤
      *
      * @param fileId   文件ID
@@ -202,13 +197,13 @@ public class FeFileLogService {
      * @param pageSize 每页条数（默认100，与j系统一致）
      */
     public List<Map<String, Object>> findFileLogs(Long fileId, String userId, Integer logType, int pageNo, int pageSize) {
-        // 20260604-100%对齐：使用带类型过滤的查询
+        // 使用带类型过滤的查询
         int offset = (pageNo - 1) * pageSize;
         return recordRepository.selectPage(fileId, logType, offset, pageSize);
     }
 
     /**
-     * 20260604-100%对齐：获取文件夹日志（简化版，用于Admin Controller）
+     * 获取文件夹日志（简化版，用于Admin Controller）
      * 支持按日志类型过滤，并填充目标文件名
      *
      * @param fileId   文件夹ID
@@ -216,30 +211,30 @@ public class FeFileLogService {
      * @param userId   当前用户ID
      */
     public List<Map<String, Object>> findFolderLogs(Long fileId, Integer logType, String userId) {
-        // 20260604-100%对齐：传递type参数进行过滤，并填充目标文件名
+        // 传递type参数进行过滤，并填充目标文件名
         List<Map<String, Object>> logs = recordRepository.selectByFolderIdAndType(fileId, logType);
-        // 20260604-100%对齐：填充目标文件名称
+        // 填充目标文件名称
         fillFileShowName(logs);
         return logs;
     }
 
     /**
-     * 20260604-100%对齐：获取根目录日志（简化版，用于Admin Controller）
+     * 获取根目录日志（简化版，用于Admin Controller）
      * 支持按日志类型过滤
      *
      * @param logType 日志类型（可选，与j系统一致）
      * @param userId  当前用户ID
      */
     public List<Map<String, Object>> findRootLogs(Integer logType, String userId) {
-        // 20260604-100%对齐：查询根目录日志（file_parent_id为null），并填充目标文件名
+        // 查询根目录日志（file_parent_id为null），并填充目标文件名
         List<Map<String, Object>> logs = recordRepository.selectRootLogs(logType);
-        // 20260604-100%对齐：填充目标文件名称
+        // 填充目标文件名称
         fillFileShowName(logs);
         return logs;
     }
 
     /**
-     * 20260407-添加日志（简化版，用于Admin Controller）
+     * Controller）
      */
     public void addLog(Long fileId, String userId, String userName, String action, String description) {
         Integer logType = LOG_TYPE_ACCESS;
@@ -256,7 +251,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260904-记录文件下载日志
      * 同时返回下载URL
      *
      * @param fileId 文件ID
@@ -301,7 +295,7 @@ public class FeFileLogService {
         recordRepository.save(fileRecord);
         log.info("记录下载日志成功: fileId={}, userId={}", fileId, userId);
 
-        // 20261002-陈伟华：下载URL对齐前端唯一真实下载端点（P1-7 修复）。
+        // 下载URL对齐前端唯一真实下载端点（P1-7 修复）。
         // 原逻辑按 fileHref 拼 /fe/file/download{...}，后端无对应路由（admin 仅有
         // /fe/file/download/{id} 假下载），属死链；统一返回真实端点
         // /fe/file-manager/download/byId/{fileId}（FeFileManagerController 提供）。
@@ -309,7 +303,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-分页查询日志
      */
     public Map<String, Object> getLogsPage(Long fileId, Integer logType, Integer pageNo, Integer pageSize) {
         if (pageNo == null || pageNo < 1) pageNo = 1;
@@ -327,10 +320,10 @@ public class FeFileLogService {
         return result;
     }
 
-    // ==================== 20260604-已对齐：文件夹日志查询 ====================
+    // ==================== ：文件夹日志查询 ====================
 
     /**
-     * 20260604-已对齐：获取文件夹日志（分页，包含子文件日志）
+     * 获取文件夹日志（分页，包含子文件日志）
      *
      * @param fileId   文件夹ID（null表示根目录）
      * @param logType  日志类型（可选）
@@ -346,7 +339,7 @@ public class FeFileLogService {
         List<Map<String, Object>> records;
 
         if (fileId == null) {
-            // 20260604-已对齐：查询根目录日志
+            // 查询根目录日志
             records = recordRepository.selectRootLogsPage(logType, offset, pageSize);
         } else {
             // 检查权限
@@ -370,14 +363,14 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260604-已对齐：获取根目录日志（分页）
+     * 获取根目录日志（分页）
      */
     public Map<String, Object> getRootLogsPage(Integer logType, String userId, Integer pageNo, Integer pageSize) {
         return getFolderLogsPage(null, logType, userId, pageNo, pageSize);
     }
 
     /**
-     * 20260604-已对齐：获取根目录日志统计
+     * 获取根目录日志统计
      */
     public Map<String, Object> getRootLogStatistics(LocalDateTime startTime, LocalDateTime endTime) {
         Map<String, Object> stats = new HashMap<>();
@@ -391,14 +384,14 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260604-已对齐：获取日志类型Map
+     * 获取日志类型Map
      */
     public Map<Integer, String> getLogTypesMap() {
         return LOG_TYPE_MAP;
     }
 
     /**
-     * 20260604-已对齐：标记日志已读
+     * 标记日志已读
      */
     public void markLogAsRead(Long logId) {
         Map<String, Object> record = recordRepository.selectById(logId);
@@ -411,7 +404,7 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260604-已对齐：批量标记日志已读
+     * 批量标记日志已读
      */
     public void batchMarkLogAsRead(List<Long> logIds) {
         for (Long logId : logIds) {
@@ -420,7 +413,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260904-获取文件显示路径
      */
     public String getFileShowNameUrl(Long fileId) {
         var file = fileManagerRepository.findById(fileId);
@@ -445,7 +437,6 @@ public class FeFileLogService {
     // ==================== 权限控制 ====================
 
     /**
-     * 20260904-检查日志读取权限
      * 用户需要有logger权限或者owner权限才能查看日志
      */
     public boolean checkLogPermission(Long fileId, String userId) {
@@ -482,7 +473,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260904-获取有日志读取权限的用户列表
      */
     public List<String> getLogReadableUserIds(Long fileId) {
         List<String> userIds = new ArrayList<>();
@@ -515,7 +505,6 @@ public class FeFileLogService {
     // ==================== 日志统计 ====================
 
     /**
-     * 20260401-获取日志统计信息
      */
     public Map<String, Object> getLogStatistics(Long fileId, LocalDateTime startTime, LocalDateTime endTime) {
         Map<String, Object> stats = new HashMap<>();
@@ -533,7 +522,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-获取热门文件（按访问量排序）
      */
     public List<Map<String, Object>> getHotFiles(Integer limit, LocalDateTime startTime, LocalDateTime endTime) {
         if (limit == null || limit < 1) limit = 10;
@@ -543,7 +531,6 @@ public class FeFileLogService {
     // ==================== 工具方法 ====================
 
     /**
-     * 20260401-生成日志描述
      */
     private String generateLogInfo(String userName, Integer logType, String description, String fileName) {
         String typeDesc = LOG_TYPE_MAP.getOrDefault(logType, "操作了");
@@ -558,7 +545,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260904-获取文件完整路径
      */
     private String getFileFullPath(Long fileId) {
         List<Long> chain = fileAuthService.getInheritChain(fileId);
@@ -580,7 +566,6 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-清除日志缓存
      */
     private void clearLogCache(Long fileId) {
         String cacheKey = LOG_CACHE_KEY + fileId;
@@ -588,16 +573,14 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-获取日志类型描述
      */
     public static String getLogTypeDesc(Integer logType) {
         return LOG_TYPE_MAP.getOrDefault(logType, "未知操作");
     }
 
-    // ==================== 20260604-100%对齐：填充目标文件名 ====================
+    // ==================== ：填充目标文件名 ====================
 
     /**
-     * 20260904-填充日志列表的目标文件名
      * 用于目录日志显示 #目标文件名称#
      * 根据fileId查询对应的文件名称
      */
@@ -632,7 +615,7 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260904-将 Map 转换为 FileRecord 领域模型
+     * Map 转换为 FileRecord 领域模型
      */
     private FileRecord convertMapToFileRecord(Map<String, Object> map) {
         if (map == null) {

@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 短信群发查询条件。
- * 20261026-chenweihua：筛选位放在领域层，基础设施层的仓储实现与应用层都要用；
+ * 筛选位放在领域层，基础设施层的仓储实现与应用层都要用；
  * 放在应用层会让基础设施层反向依赖应用层。
  *
  * <p><b>ownerId 保留但不参与过滤</b>：群发表里存的是 creator_id 没有 owner_id，
@@ -24,7 +24,7 @@ public class SmsTaskQuery {
     private String keyword;
 
     /** 数据范围口径：mine 我的 / subordinate 下属 / collaborated 我协作的 / all 全部（仅超管）；不传按 mine。
-     *  20261106-chenweihua：本表归属列是 creator_id（原 ownerId 是个没人读的死字段，已删），
+     *  本表归属列是 creator_id（原 ownerId 是个没人读的死字段，已删），
      *  应用层把口径写进 creatorId，与下面的显式 creatorId 筛选是同一个条件。 */
     private String scope;
 
@@ -43,7 +43,7 @@ public class SmsTaskQuery {
     /**
      * 审核状态筛选（群发审核页用）。
      *
-     * 20261027-chenweihua：审核页与记录页看的是同一张表，但口径不同 ——
+     * 审核页与记录页看的是同一张表，但口径不同 ——
      * 记录页按「群发状态」筛，审核页按「审核状态」筛（等待审核 / 审核通过 / 审核否决）。
      * 而后端群发状态把「审核结论」与「发送进度」揉在一个字段里
      * （审核通过后状态直接变成 pending_send），所以审核页要能按审核结论反查。

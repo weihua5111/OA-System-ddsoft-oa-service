@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261116-chenweihua：ct 用户姓名只读查询（T0-06）
+ * ct 用户姓名只读查询（T0-06）
  * 跨域表访问收敛单一边界，仅 SELECT sys_user。别名小写下划线（PG 折叠口径）。
  */
 @Mapper

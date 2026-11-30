@@ -23,8 +23,6 @@ import java.util.Map;
  * 本端口只保证「不额外引入新的拼接点」，不承担参数合法性判断——
  * 因为「哪些取值算合法」是业务规则，不该下移到基础设施。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface ReportValueQueryGateway {
 

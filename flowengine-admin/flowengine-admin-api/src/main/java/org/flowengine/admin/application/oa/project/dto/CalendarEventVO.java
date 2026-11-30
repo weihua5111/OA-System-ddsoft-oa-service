@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261106-chenweihua-个人日历事件视图
+ * 个人日历事件视图
  *
  * <p>重复事件在查询时按窗口展开，同一个序列会返回多条：{@code seriesId} 指向序列主记录，
  * {@code recurring=true}，前端把它当作「同一条日程的多次发生」展示与编辑

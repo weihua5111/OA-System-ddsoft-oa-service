@@ -20,8 +20,6 @@ import java.util.List;
 /**
  * OA任务附件Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/attachment")

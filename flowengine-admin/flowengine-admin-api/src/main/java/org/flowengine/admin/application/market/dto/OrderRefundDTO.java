@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 /**
  * 订单退款DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class OrderRefundDTO implements Serializable {

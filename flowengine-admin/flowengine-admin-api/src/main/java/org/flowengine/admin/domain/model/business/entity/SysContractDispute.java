@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 /**
  * 合同纠纷案件实体
  *
- * <p>20261106-chenweihua 字段与方案 §5 WP03 表列逐一对应，involved_parties 为对象数组
+ * <p> 字段与方案 §5 WP03 表列逐一对应，involved_parties 为对象数组
  * JSON 串（前端负责序列化，数据库只存原文不进实体翻译）。dispute_type / case_status /
  * current_stage 码值中文名由 {@code SysContractDisputeAppService} 现算返回，不建列。</p>
  */

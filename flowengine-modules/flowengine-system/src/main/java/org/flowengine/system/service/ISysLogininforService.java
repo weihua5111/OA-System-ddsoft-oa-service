@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 系统访问日志情况信息 服务层
  *
- * @author 陈伟华
  */
 public interface ISysLogininforService {
 
@@ -24,7 +23,7 @@ public interface ISysLogininforService {
     TableDataInfo<SysLogininforVo> selectPageLogininforList(SysLogininforBo logininfor, PageQuery pageQuery);
 
     /**
-     * 20261127-chenweihua-分页查询指定账号自己的登录与退出日志（账号与安全页自助查询）
+     * 分页查询指定账号自己的登录与退出日志（账号与安全页自助查询）
      *
      * @param userName  用户账号（精确匹配，由调用方传入当前登录人，杜绝越权）
      * @param pageQuery 分页参数

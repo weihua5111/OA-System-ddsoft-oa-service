@@ -11,10 +11,9 @@ import java.time.LocalDateTime;
 /**
  * 用户通知渠道开关配置（system_user_config 表的 notification 行）
  * <p>
- * 20261109-chenweihua：对应「/svc/basic → 通知」页面的三个渠道开关，
+ * 对应「/svc/basic → 通知」页面的三个渠道开关，
  * {@code config_content} 是 JSON：{@code {"im":true,"sms":false,"msg":true}}。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

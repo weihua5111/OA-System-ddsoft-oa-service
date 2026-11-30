@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 /**
  * 试卷模板聚合根
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class TestpaperTemplate {
 

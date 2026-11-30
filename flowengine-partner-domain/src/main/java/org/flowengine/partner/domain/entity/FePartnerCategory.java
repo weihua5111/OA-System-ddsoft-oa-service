@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴分类树（契约 01 卷资源 category，表 fe_partner_category）。
- * 20261115-chenweihua：采购品类 / 渠道类型双树（type 区分），根节点 parentId 为 null。
+ * 采购品类 / 渠道类型双树（type 区分），根节点 parentId 为 null。
  *
  * <p><b>company 档</b>：公司级基础字典，跨部门共享，豁免 owner 收敛（契约 01 卷 §1.1/§1.6）。
  *

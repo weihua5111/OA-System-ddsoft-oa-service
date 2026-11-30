@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * 定时提交规则领域模型
  * 对应 fe_wf_timing_submit_rule 表
  *
- * @author 陈伟华
- * @date 2026-09-04
  */
 @Data
 @Builder

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接工单优先级（契约 05 卷 §5.1 / 附录 A.29，business.ts Ticket）。
- * 20261116-chenweihua：high / medium / low。
+ * high / medium / low。
  */
 @Getter
 public enum PartnerTicketPriorityEnum {

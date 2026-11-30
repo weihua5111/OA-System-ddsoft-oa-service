@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 价格保护申请仓储端口（契约 04 卷通用资源 priceProtection / 附录 A.52，owner 档）。
- * 20261116-chenweihua：列表 owner 收敛；成本聚合 selectAll 为公司全量（不收敛）。
+ * 列表 owner 收敛；成本聚合 selectAll 为公司全量（不收敛）。
  */
 public interface FePartnerPriceProtectionRepository {
 

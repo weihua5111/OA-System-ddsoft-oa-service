@@ -8,7 +8,6 @@ import java.util.Objects;
 /**
  * 价格VO
  *
- * @author 陈伟华
  */
 public class PriceVO implements Serializable {
 

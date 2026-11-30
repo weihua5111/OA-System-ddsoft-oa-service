@@ -11,8 +11,6 @@ import java.util.List;
 /**
  * 产品价格变更日志 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaProductPriceLogMapper extends BaseMapper<OaProductPriceLog> {

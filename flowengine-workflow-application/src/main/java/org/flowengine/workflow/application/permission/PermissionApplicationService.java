@@ -19,8 +19,6 @@ import java.util.List;
  * 真实 permission 写读由前端调用 {@code StepSettingCommandApplicationService.save}
  * 走 legacy 表（fe_wf_step_setting_legacy.user_config）统一管理。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

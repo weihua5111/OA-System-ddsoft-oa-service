@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 /**
  * 收藏仓储实现。
- * 20261127-chenweihua：(user_id, article_id) 局部唯一 + ON CONFLICT DO NOTHING = 幂等收藏；
+ * (user_id, article_id) 局部唯一 + ON CONFLICT DO NOTHING = 幂等收藏；
  * 返回 true 才给计数 +1，重复收藏不会把 favorite_count 越加越大。
  */
 @RequiredArgsConstructor

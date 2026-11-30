@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 系统消息/公告，type 区分消息类别，sourceType 区分来源域。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

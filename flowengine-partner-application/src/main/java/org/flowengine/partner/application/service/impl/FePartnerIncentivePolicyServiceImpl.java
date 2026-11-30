@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * 统一激励政策应用服务实现（契约 04 卷专项族 incentive / 附录 A.49，company 档）。
- * 20261116-chenweihua：只注入 Repository 端口；跨分公司统一，无归属列、不做 scope 收敛。
+ * 只注入 Repository 端口；跨分公司统一，无归属列、不做 scope 收敛。
  * 必填口径按 DDL NN 列（type/name/calcType/period）；baseType 缺省 sell_out、partnerScope 缺省 all、
  * status 缺省 draft；四枚举校验；删除软删（计提记录保留，契约 §4.2）。
  * 成功文案：create「激励政策已新增」/ update「政策已保存」由控制器层落。

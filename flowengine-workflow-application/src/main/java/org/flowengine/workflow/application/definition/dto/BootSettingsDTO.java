@@ -10,8 +10,6 @@ import java.io.Serializable;
  * 
  * 对应j前端 findByFlowId 返回数据结构
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(name = "BootSettingsDTO", description = "引导配置返回DTO - 与j前端100%对齐")

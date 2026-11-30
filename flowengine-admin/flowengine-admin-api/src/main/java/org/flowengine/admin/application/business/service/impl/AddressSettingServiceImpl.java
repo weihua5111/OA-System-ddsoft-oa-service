@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 通讯录整体配置服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

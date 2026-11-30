@@ -12,8 +12,6 @@ import org.springframework.stereotype.Component;
  * <p>每 10 分钟扫描一次；每档每任务每天至多一条（服务层按日期 mergeKey 去重），
  * 免打扰窗口由通知服务抑制。异常不中断应用，仅记录告警日志。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class OaTaskReminderJob {

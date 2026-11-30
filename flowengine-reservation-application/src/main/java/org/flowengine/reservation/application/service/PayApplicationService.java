@@ -30,7 +30,7 @@ import java.util.List;
 
 /**
  * 支付与退费应用服务（P3-8）。
- * 20261007-chenweihua：运行域只做两件事——线下收款确认把单从待支付推进下去，
+ * 运行域只做两件事——线下收款确认把单从待支付推进下去，
  * 以及取消时触发退费。金额计算、渠道能力、原路退回全部归支付子域（P5 的
  * {@link OrderPayApplicationService}），运行域只传「收了多少」「为什么要退」。
  *
@@ -85,7 +85,7 @@ public class PayApplicationService {
         // 再按九项开关短路推进到第一个需要停下等人的状态
         OrderStatusEnum landed = transitionSupport.transit(order, OrderStateMachine.Action.PAY, profile.getFlowConfig(),
             OrderActionEnum.PAY, OperatorRoleEnum.APPLICANT, "线下收款确认");
-        // 20261007-联调修复：与提交/确认链一致，支付后若直接落到 confirmed 及之后，
+        // 与提交/确认链一致，支付后若直接落到 confirmed 及之后，
         // 也必须按 autoIssueCredential 签发凭证，否则付了钱拿不到凭证
         if (landed.getStepNo() >= OrderStatusEnum.CONFIRMED.getStepNo()
             && profile.isAutoIssueCredential()) {
@@ -97,7 +97,7 @@ public class PayApplicationService {
 
     /**
      * 退费。
-     * 20261007-chenweihua：退费必然伴随取消——只退钱不取消，名额还占着，
+     * 退费必然伴随取消——只退钱不取消，名额还占着，
      * 而用户以为已经处理完了。因此本方法在订单尚未取消时先取消，再退费。
      *
      * @param cmd 退费入参
@@ -136,7 +136,7 @@ public class PayApplicationService {
 
     /**
      * 订单支付流水（详情页支付区块）。
-     * 20261007-chenweihua：出参改为 {@link OrderPayVO} 而不是领域实体——
+     * 出参改为 {@link OrderPayVO} 而不是领域实体——
      * 实体映射的是表结构，出参承诺的是对外字段，两者混用会让「加一个实体字段」
      * 变成一次静默的契约变更。
      *

@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 
 /**
  * 门户询价入参（契约 05 卷 §5.6 POST /partner/portal/inquiry）。
- * 20261116-chenweihua：partnerId 是当前门户伙伴（身份裁剪，准入须 qualified）；
+ * partnerId 是当前门户伙伴（身份裁剪，准入须 qualified）；
  * sku 须目录内生效中产品，qty/targetPrice 须 > 0（targetPrice 元/件）。
  */
 @Data

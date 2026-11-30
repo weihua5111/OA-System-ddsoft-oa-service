@@ -58,8 +58,6 @@ import java.util.stream.Collectors;
  *   <li>解析 user_config JSON 失败 → 降级为发起人，记 warn 日志。</li>
  * </ol>
  *
- * @author 陈伟华
- * @since 2026-07-17
  */
 @Slf4j
 @Service
@@ -87,22 +85,22 @@ public class WorkflowStartStepApplicationService {
     private final org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
     /** PR #3 硬阻塞：legacy 表 step 配置 + 审批人解析 */
     private final StepApproverResolver stepApproverResolver;
-    // 20261127-chenweihua：conditionUser 改走统一解析（与提交/预览同口径），替代旧 conditionJson 注入路径
+    // conditionUser 改走统一解析（与提交/预览同口径），替代旧 conditionJson 注入路径
     private final StepUserConfigResolveService stepUserConfigResolveService;
-    // 20260724-新增（ADR-0010 流程定义版本化快照）：用于启动时反查 version 表的快照 JSON
+    //  流程定义版本化快照）：用于启动时反查 version 表的快照 JSON
     private final ProcessDefinitionMapper processDefinitionMapper;
-    // 20260723-新增：用于发待办通知（包含 WebSocket 推送）。
-    // 20260724-注意：本服务虽然保留字段，但 L3 副作用（待办通知 / 抄送 / WebSocket 推送）已重构为
+    // 用于发待办通知（包含 WebSocket 推送）。
+    // 本服务虽然保留字段，但 L3 副作用（待办通知 / 抄送 / WebSocket 推送）已重构为
     // 由 InstanceStartedEventListener 异步消费，本类内部不再调用 sendTodoNotification。
     // 字段保留仅用于向后兼容（如果将来有旧路径直接调用 sendTodoNotificationsForNewInst 兜底）。
     private final NotificationApplicationService notificationApplicationService;
-    // 20261016-chenweihua：启动即生成运行时快照（产品第 7 条）
+    // 启动即生成运行时快照（产品第 7 条）
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
 
     /**
      * 初始化流程启动后的第一个步骤。
      *
-     * <p>20260724-修复：传播行为改为 {@link Propagation#REQUIRED}（跟随外层事务），
+     * <p>：传播行为改为 {@link Propagation#REQUIRED}（跟随外层事务），
      * 与 {@code ProcessInstanceApplicationService.start} 共用同一事务，
      * 保证 fe_wf_inst_info / fe_wf_inst_step / fe_wf_step_sign_user 三张表的原子性。
      * <p>为什么放弃原来的 {@link Propagation#REQUIRES_NEW}：
@@ -123,7 +121,7 @@ public class WorkflowStartStepApplicationService {
      *   </li>
      * </ul>
      *
-     * <p>20260724-补充：返回值从 {@code boolean} 改为 {@link StartStepResult}，
+     * <p>：返回值从 {@code boolean} 改为 {@link StartStepResult}，
      * 多带一个 {@code assigneeUsers} 集合。
      * 原因是 L3 副作用（通知 / 抄送 / WebSocket 推送）已改为发布事件，
      * 监听器需要知道"本次启动产生了哪些待办人"。
@@ -136,10 +134,10 @@ public class WorkflowStartStepApplicationService {
         try {
             return doInitStartStep(ctx);
         } catch (Exception e) {
-            // 20260724-修复：方法级兜底。任何异常都不能冒到调用方（会污染外层事务）。
+            // 方法级兜底。任何异常都不能冒到调用方（会污染外层事务）。
             // 注意：因为 doInitStartStep 已用 REQUIRED 跟随外层事务，本 catch 不会让 SQL 自动回滚——
             // 异常发生在 Spring 拦截器 catch 之前时可能已污染事务状态。
-            // 20261015-chenweihua（P1-09）：改为返回"失败"语义而不是普通 notWritten()。
+            // 改为返回"失败"语义而不是普通 notWritten()。
             // 为什么不直接抛出：抛出会把外层 start 事务标记 rollback-only，而本方法正是靠
             // "不抛"来保持事务可提交，交给调用方按业务场景决定回滚还是容忍。
             log.error("[启动步骤初始化] 失败: instId={}, err={}",
@@ -153,11 +151,11 @@ public class WorkflowStartStepApplicationService {
      * 用 {@link Propagation#REQUIRED} 跟随外层事务，保证所有写入与
      * {@code ProcessInstanceApplicationService.start} 内的 inst_info 写入原子提交。
      *
-     * <p>20260724-修复：原 REQUIRES_NEW 方案会导致 step_sign_user 子事务先 commit，
+     * <p>：原 REQUIRES_NEW 方案会导致 step_sign_user 子事务先 commit，
      * 当外层主事务 commit 失败时 step_sign_user 留下而 inst_info 被回滚，造成脏数据。
      * 现改为 REQUIRED，并配合方法内每步的 try/catch，保证数据一致性。</p>
      *
-     * <p>20260724-补充：返回值类型改为 {@link StartStepResult}，承载成功标志 + 待办人集合。</p>
+     * <p>：返回值类型改为 {@link StartStepResult}，承载成功标志 + 待办人集合。</p>
      */
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public StartStepResult doInitStartStep(StartStepInitContext ctx) {
@@ -180,7 +178,7 @@ public class WorkflowStartStepApplicationService {
         List<StepSignUserPO> existing = stepSignUserMapper.selectByInstId(instId);
         if (existing != null && !existing.isEmpty()) {
             log.info("[启动步骤初始化] 幂等跳过：instId={} 已存在 {} 条待办记录", instId, existing.size());
-            // 20260724-保留：幂等命中时也回传已有待办人集合，让通知能正常发出
+            // 幂等命中时也回传已有待办人集合，让通知能正常发出
             Set<String> existingUsers = existing.stream()
                     .map(StepSignUserPO::getUserId)
                     .filter(Objects::nonNull)
@@ -190,7 +188,7 @@ public class WorkflowStartStepApplicationService {
 
         // ============ 2. 获取第一个任务节点 ============
         // 优先从 Flowable 运行时表获取 active UserTask
-        // 20260731-修复：fe_wf_inst_info.inst_id 在历史实现中是作为 businessKey 传给 Flowable 的，
+        // fe_wf_inst_info.inst_id 在历史实现中是作为 businessKey 传给 Flowable 的，
         //                所以 ACT_RU_TASK.PROC_INST_ID_ != fe_wf_inst_info.inst_id（Flowable 会自己分配 procInstId）。
         //                必须先用 findProcInstIdByBusinessKey 反查真正的 procInstId，否则 listActiveTasksByInstanceId 会返回空，
         //                进而误触发下面"无运行时 UserTask"分支，生成 fake taskId（stepId_UUID 后缀），
@@ -238,7 +236,7 @@ public class WorkflowStartStepApplicationService {
         }
 
         // ============ 3. 写 fe_wf_inst_step（步骤记录） ============
-        // 20260724-修复：加 try/catch，单条失败不能让整个事务 rollback-only。
+        // 加 try/catch，单条失败不能让整个事务 rollback-only。
         // 用 REQUIRED 后，insert 抛异常会污染外层事务（start 方法里 inst_info 写入同一个事务），
         // 所以必须在局部 catch 住，让后续 step_sign_user 等步骤仍能继续。
         InstStepPO instStep = new InstStepPO();
@@ -257,7 +255,7 @@ public class WorkflowStartStepApplicationService {
             log.error("[启动步骤初始化] 写 fe_wf_inst_step 失败: instId={}, stepId={}, err={}",
                     instId, firstStepId, ex.getMessage(), ex);
             // inst_step 写入失败不再继续 step_sign_user（没 step 主表，待办孤悬）
-            // 20261015-chenweihua（P1-09）：走"失败"语义，让调用方回滚启动，而不是留一个无待办的空实例。
+            // 走"失败"语义，让调用方回滚启动，而不是留一个无待办的空实例。
             return StartStepResult.failed("写入流程步骤记录失败: " + ex.getMessage());
         }
 
@@ -271,7 +269,7 @@ public class WorkflowStartStepApplicationService {
             participantUsers.add(starterId);
         } else {
             // 外部发起 → 待办人按 step_setting 配置解析（功能说明 13 行）
-            // 20260729-版本化部署：ctx 已经携带启动时的 procVersion 和 modelId，传入 selectStepSetting
+            // ctx 已经携带启动时的 procVersion 和 modelId，传入 selectStepSetting
             //                  用于按版本精确查 step_setting，避免跨版本读错。
             resolveStepUsersFromSetting(procId, procKey, firstStepId, starterId, ctx, sponsorUsers, participantUsers);
         }
@@ -295,14 +293,14 @@ public class WorkflowStartStepApplicationService {
         }
 
         // ============ 5. 写 fe_wf_step_sign_user ============
-        // 20260723-业务规则修正：同人写 2 条记录（主办人 + 经办人）。
+        // 同人写 2 条记录（主办人 + 经办人）。
         //
         // 业务规则（用户 8:46 明确指出）：
         //   ① 主办人 = 流程发起人（user_type=1），1 个流程固定 1 个主办人；
         //   ② 经办人 = 当前节点的处理人（user_type=2），可以 1..N 个；
         //   ③ 主办人 ⊆ 经办人 —— 也就是说，主办人永远是经办人之一。
         //
-        // 20260723-修复：同人双写独立 try/catch 分开写主办人和经办人，保证两者都尝试入库，
+        // 同人双写独立 try/catch 分开写主办人和经办人，保证两者都尝试入库，
         // 即使一边异常另一边也能成功。当前实测发现只有 user_type=1 写入，没 user_type=2，
         // 是因为同人双写循环在 REQUIRES_NEW 内共用一个事务，
         // MP insert 实际是 autocommit，但中间的 updateInstInfoCurrentStep/bpmn_xml_snapshot
@@ -312,7 +310,7 @@ public class WorkflowStartStepApplicationService {
         // 每个 insert 单独 try/catch 兜底，单条失败不影响后续。
         int sortNo = 1;
         // 先写主办人：同一个人保留 1 条
-        // 20260724-修复：writtenSponsors 只记录"实际 insert 成功"的人，避免经办人写失败时
+        // writtenSponsors 只记录"实际 insert 成功"的人，避免经办人写失败时
         // writtenUsers 包含没落库的人 → 给"不存在的人"发通知。
         Set<String> writtenSponsors = new LinkedHashSet<>();
         for (String userId : dedupSponsor) {
@@ -329,7 +327,7 @@ public class WorkflowStartStepApplicationService {
             }
         }
         // 再写经办人：同人写 2 条（同人在 db 里同时有 user_type=1 和 user_type=2 两行）
-        // 20260724-修复：writtenParticipants 也只记录实际 insert 成功的人。
+        // writtenParticipants 也只记录实际 insert 成功的人。
         // 之前的代码会把整个 dedupParticipant 都当成"已写入"，如果某个 insert 失败（unique
         // 索引冲突 / 数据库抖动），通知会发给一个 step_sign_user 里没有的人。
         Set<String> writtenParticipants = new LinkedHashSet<>();
@@ -353,7 +351,7 @@ public class WorkflowStartStepApplicationService {
         log.info("[启动步骤初始化] 同人双写汇总: instId={}, sponsorSet={}, participantSet={}, 总待办={}人",
                 instId, dedupSponsor, dedupParticipant, writtenUsers.size());
 
-        // 20261015-chenweihua（P1-09）：已经解析出首个任务节点，却一个待办人都没写进去，
+        // 已经解析出首个任务节点，却一个待办人都没写进去，
         // 等于流程实例跑起来了但没人能办。必须在回填当前步骤之前中止，让调用方回滚启动。
         if (writtenUsers.isEmpty()) {
             log.error("[启动步骤初始化] 待办写入全部失败: instId={}, stepId={}, taskId={}, sponsorSet={}, participantSet={}",
@@ -368,13 +366,13 @@ public class WorkflowStartStepApplicationService {
         log.info("[启动步骤初始化] 完成: instId={}, stepId={}, taskId={}, 写入待办 {} 人",
                 instId, firstStepId, firstTaskId, writtenUsers.size());
 
-        // 20260723-新增：保存 BPMN XML 快照 - 防止已启动实例被后续改图影响。
-        // 20260724-扩展（ADR-0010）：不仅快照 BPMN XML，还要把 version 表的全部 snapshot JSON
+        // 保存 BPMN XML 快照 - 防止已启动实例被后续改图影响。
+        // 不仅快照 BPMN XML，还要把 version 表的全部 snapshot JSON
         // 复制到 inst_info（双保险），让实例配置、按钮、表单、人员规则全都被冻结。
-        // 20260724-说明：快照保存保留在主事务里，因为是 inst_info 字段更新，必须与 inst_info 原子。
+        // 快照保存保留在主事务里，因为是 inst_info 字段更新，必须与 inst_info 原子。
         persistStartSnapshot(instId, procKey, ctx.getProcId());
 
-        // 20261016-chenweihua：在启动这一步就生成运行时快照。
+        // 在启动这一步就生成运行时快照。
         // 放在 updateInstInfoCurrentStep 之后——那一步才刚把 modelid 与 proc_version 回填进
         // fe_wf_inst_info，快照需要这两个值才能定位到「该实例版本」的步骤配置。
         // 之前只在流程结束时写，导致：① 在途时改配置会把溯源起点改掉；
@@ -382,14 +380,14 @@ public class WorkflowStartStepApplicationService {
         // 依赖字段就绪才写，因此瞬时失败可接受：由结束快照兜底。
         processInstanceSnapshotService.persistStartSnapshot(instId);
 
-        // 20260724-重构：L3 副作用（待办通知 / 开始事件抄送 / WebSocket 推送）已从本方法移除，
+        // L3 副作用（待办通知 / 开始事件抄送 / WebSocket 推送）已从本方法移除，
         // 改为由 ProcessInstanceApplicationService.start 在主事务 commit 之后发布
         // InstanceStartedEvent 事件，由 InstanceStartedEventListener 在 @TransactionalEventListener
         // (AFTER_COMMIT) 阶段异步消费。这样即使通知 / 抄送 / WebSocket 全部挂掉，
         // 也不会影响流程已启动的事实（业务主表已 commit），且不会让主事务 rollback-only。
         // 旧实现的副作用调用 sendTodoNotificationsForNewInst / triggerStartEventCc 已删除。
         //
-        // 20260724-补充：返回 StartStepResult 把 writtenUsers 透传给调用方，
+        // 返回 StartStepResult 把 writtenUsers 透传给调用方，
         // 让 L3 事件能拿到正确的"本次启动产生的待办人"（不只是发起人）。
         return StartStepResult.written(writtenUsers);
     }
@@ -397,7 +395,7 @@ public class WorkflowStartStepApplicationService {
     /**
      * 给新启动流程的所有待办人发送"待办通知"。
      *
-     * <p><b>20260724-废弃</b>：本方法已不再被任何地方调用。L3 副作用走
+     * <p><b>：本方法已不再被任何地方调用。L3 副作用走
      * {@link org.flowengine.workflow.application.workflow.event.InstanceStartedEventListener}
      * 异步消费。保留本方法仅为编译兼容（删除前请确认无其它调用），可以安全删除。
      */
@@ -431,7 +429,7 @@ public class WorkflowStartStepApplicationService {
 
     /**
      * 写一条 step_sign_user。
-     * <p>20260729-版本化部署：必须把 proc_version 和 model_id 一起写入，
+     * <p>：必须把 proc_version 和 model_id 一起写入，
      * 否则后续按版本隔离的查询（包括 fe_wf_step_sign_user.user_config 关联 step_setting）
      * 会跨版本污染。
      */
@@ -470,7 +468,7 @@ public class WorkflowStartStepApplicationService {
     private void resolveStepUsersFromSetting(String procId, String procKey, String stepId,
                                              String starterId, StartStepInitContext ctx,
                                              List<String> sponsorUsers, List<String> participantUsers) {
-        // 20260805-P0-fix (V3)：按 (modelId = procId, procVersion, stepId) 三元组精确读取 step 配置，
+        //  (V3)：按 (modelId = procId, procVersion, stepId) 三元组精确读取 step 配置，
         // 避免跨版本（已发布版本 vs 草稿版本）读到错误配置。
         // 兜底：ctx 内 procVersion/modelId 任一为空 → 尝试解析 procId（key:version:deploymentId），
         //       仍失败 → 抛 STEP_HAS_NO_APPROVER 强制上游补齐。
@@ -511,7 +509,7 @@ public class WorkflowStartStepApplicationService {
                     String userGroup = strVal(map.get("sponsorUserGroup"));
                     Object userArr = map.get("sponsor");
 
-                    // 20261127-chenweihua：conditionUser 改走统一解析。旧路径把 condition 序列化进
+                    // conditionUser 改走统一解析。旧路径把 condition 序列化进
                     // ctx.variables 再按旧 ConditionConfig 格式解析，不认前端 conditionUserList 结构恒解析为空；
                     // 这里把整条配置项交统一入口，与提交/预览共用同一口径。
                     if ("conditionUser".equalsIgnoreCase(userGroup)) {
@@ -531,7 +529,7 @@ public class WorkflowStartStepApplicationService {
                     String userGroup = strVal(map.get("partnerUserGroup"));
                     Object participantArr = map.get("participants");
 
-                    // 20261127-chenweihua：conditionUser 改走统一解析（理由同上方 sponsorList）
+                    // conditionUser 改走统一解析（理由同上方 sponsorList）
                     if ("conditionUser".equalsIgnoreCase(userGroup)) {
                         participantUsers.addAll(resolveConditionUserItem(map, "partnerUserGroup", "participants", stepId, starterId, ctx));
                         continue;
@@ -550,7 +548,7 @@ public class WorkflowStartStepApplicationService {
     }
 
     /**
-     * 20261127-chenweihua：conditionUser 配置项 → 统一解析入口（StepUserConfigResolveService）。
+     * conditionUser 配置项 → 统一解析入口（StepUserConfigResolveService）。
      * 为什么不复用 resolveUserGroup：条件列表(conditionUserList)、人员类型(userType)、
      * 人员值(userList)都在配置项本身上，旧路径只抽 condition 序列化进 ctx，丢失人员配置，
      * 且旧 ConditionConfig 解析器不认前端结构。统一入口逐条求值、命中即采纳对应人员。
@@ -674,13 +672,13 @@ public class WorkflowStartStepApplicationService {
             po.setCurrentStepId(stepId);
             po.setCurrentStepName(stepName);
             po.setTaskid(taskId);
-            // 20260802-修复：同步回填 modelid + procVersion，
+            // 同步回填 modelid + procVersion，
             //   否则后续按 (model_id, proc_version) 查 fe_wf_step_setting / fe_wf_step_sign_user
             //   都要再额外加 fallback，影响性能且容易漏。
             if (modelId != null && !modelId.isBlank()) {
                 po.setModelid(modelId);
             }
-            // 20261016-chenweihua：入参 procVersion 为 null 时就地解析 proc_id 兜底。
+            // 入参 procVersion 为 null 时就地解析 proc_id 兜底。
             //   起因：两个生产调用方（ProcessInstanceLifecycleService / ExternalUseService）
             //   都没给 builder 传 procVersion，if (procVersion != null) 守卫直接把写入跳过了，
             //   结果 fe_wf_inst_info.proc_version 全表为 NULL —— 领域层拿不到版本号，
@@ -709,7 +707,7 @@ public class WorkflowStartStepApplicationService {
     /**
      * 从 Flowable 流程定义 ID 解析业务版本号。
      *
-     * <p>20261016-chenweihua：抽出到 {@link ProcIdVersionResolver} 统一口径。
+     * <p>：抽出到 {@link ProcIdVersionResolver} 统一口径。
      * 本类原先有一份私有实现，项目里另有几份拷贝且各自出错（详见工具类注释）。</p>
      */
     private static Integer parseProcVersion(String procId) {
@@ -835,7 +833,7 @@ public class WorkflowStartStepApplicationService {
     /**
      * 启动步骤初始化结果。
      *
-     * <p>20260724-新增：因为 L3 副作用（通知 / 抄送 / WebSocket 推送）改成事件异步处理，
+     * <p>：因为 L3 副作用（通知 / 抄送 / WebSocket 推送）改成事件异步处理，
      * 调用方需要知道"本次启动产生了哪些待办人"。
      * 简单地用 {@code boolean} 表达不了"幂等命中时已有待办人"和"新写入时的待办人"
      * 两种场景，所以用 {@link StartStepResult} 显式承载。</p>
@@ -858,7 +856,7 @@ public class WorkflowStartStepApplicationService {
         private Set<String> assigneeUsers;
 
         /**
-         * 20261015-chenweihua（P1-09）：本次"未写入"是流程本身没有任务节点，还是初始化真的失败了。
+         * 09）：本次"未写入"是流程本身没有任务节点，还是初始化真的失败了。
          * <p>为什么必须区分：原实现两条路径都返回 notWritten()，调用方一律把发起人塞进通知集合后
          * 继续提交。初始化失败时流程实例已落库但 fe_wf_step_sign_user 一条待办都没有，
          * 流程静默卡死、无人可办，且从界面看不出异常。区分之后调用方可以据此回滚启动。
@@ -898,7 +896,7 @@ public class WorkflowStartStepApplicationService {
     /**
      * 启动时双快照：把 version 表（fe_wf_process_definition）的全部 snapshot JSON 复制到 inst_info。
      *
-     * <p>20260724-新增（ADR-0010 流程定义版本化快照）：
+     * <p> 流程定义版本化快照）：
      * <ul>
      *   <li>第 1 优先：按 (procKey, procVersion) 查 version 表，把全部 snapshot 字段复制到 inst_info；</li>
      *   <li>第 2 兜底：version 表无记录时，退化为只快照 BPMN XML（兼容老逻辑）；</li>

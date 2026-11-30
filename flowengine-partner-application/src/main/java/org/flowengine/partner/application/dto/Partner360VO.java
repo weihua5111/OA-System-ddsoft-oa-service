@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * 伙伴 360 视图（契约 01 卷 §1.2 GET /partner/info/360/{id}）。
- * 20261116-chenweihua：每表一次 selectByPartnerId 聚合（常数次查询，禁止 N+1）；
+ * 每表一次 selectByPartnerId 聚合（常数次查询，禁止 N+1）；
  * contracts / customers 共用 contractRel 资源，靠 contractType 区分（contract / customer）。
  *
  * <p>srm / drm / prm 为 P1/P2 域空数组占位（前端 partner360.ts 装配层显示「暂无」），

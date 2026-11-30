@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 培训课程（表 hr_course，V20261117_11）。
- * 20261117-chenweihua：类别/讲师/课时/学分（numeric(5,2)，种子整数但 DTO number 允许小数）；
+ * 类别/讲师/课时/学分（numeric(5,2)，种子整数但 DTO number 允许小数）；
  * completed 报名沉淀学分与证书，培训档案 creditsSum 统计消费由应用层。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

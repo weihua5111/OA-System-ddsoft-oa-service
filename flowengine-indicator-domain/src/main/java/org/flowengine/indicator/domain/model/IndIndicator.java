@@ -7,7 +7,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 指标字典（契约 Indicator）。字段名与前端 types/api/indicator.ts 一一对应，直接序列化即契约形状。
  * precision 是契约字段名（DB 列 precision_val，映射在 converter）；level 是指标分层（一级/二级/三级），
  * 与组织树的 level（数字层级）不是一回事。

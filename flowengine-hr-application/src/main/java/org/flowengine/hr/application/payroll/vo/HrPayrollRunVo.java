@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 薪酬核算单出参（契约 HrPayrollRun，types/api/hr/payroll.ts L73-82）。
- * 20261117-chenweihua：T2 报告 §7.1 口径——契约 createBy/createTime 落实体公共列（@JsonIgnore），
+ * T2 报告 §7.1 口径——契约 createBy/createTime 落实体公共列（@JsonIgnore），
  * 出参必须经本 VO 显式回填，否则前端列表创建人/时刻为空；createTime 格式化 yyyy-MM-dd HH:mm:ss（契约字符串）。
  * 空串↔null 互映射（T1 COMMENT）：paidTime/processInstanceId DB null → DTO 空串。
  * scopeDeptIds JSON 整块文本原样出参（照 T2 String 整块读写口径）；revision 出参保留（照 B1）；

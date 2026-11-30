@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * 文件权限仓储接口
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：文件权限的持久化操作，不包含业务逻辑
@@ -38,7 +38,7 @@ public interface FileAuthRepository {
     Optional<FileAuth> findUserAuth(Long fileId, String userId, String authType);
 
     /**
-     * 20261115-chenweihua：P1-09 批量取多文件上同一用户的授权（一次查询，消除 N+1）
+     * 09 批量取多文件上同一用户的授权（一次查询，消除 N+1）
      * @param fileIds 文件ID列表
      * @param userId 用户ID
      * @param authType 权限类型

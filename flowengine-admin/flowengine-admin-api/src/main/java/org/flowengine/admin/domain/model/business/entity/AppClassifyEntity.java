@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 /**
  * 应用分类实体
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)
@@ -142,7 +141,7 @@ public class AppClassifyEntity implements Serializable {
     private String delFlag;
 
     // ==================== 常量定义 ====================
-    // 20261105-chenweihua：本表状态取值沿用 RuoYi 字典 sys_normal_disable（0-正常，1-停用），
+    // 本表状态取值沿用 RuoYi 字典 sys_normal_disable（0-正常，1-停用），
     // 依据有三处一致：字典表 sys_dict_data、应用分类管理页的表单与列表渲染（新增默认 0=正常）、
     // 现网数据（信息系统栏目 8 条全部 status=0 且功能正常）。
     // 原先这两个常量取值写反（把 1 当启用），曾导致 listShow() 过滤 status=1 只查到已停用分类。

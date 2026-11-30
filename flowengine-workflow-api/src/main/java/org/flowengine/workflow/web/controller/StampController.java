@@ -31,8 +31,6 @@ import java.util.List;
  * - 印章删除
  * - 默认印章设置
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -129,7 +127,7 @@ public class StampController {
         return R.ok(id);
     }
 
-    // 20261123-chenweihua：原 {@code POST /workflow/stamp/v2/upload} 已删除。
+    // 原 {@code POST /workflow/stamp/v2/upload} 已删除。
     // 删除依据：三个前端仓调用次数均为 0；且它把落盘路径交给调用方拼（"stamps/..."），
     // 绕过模块白名单，是统一上传规则里明确禁止的写法。
     // 印章上传保留 {@code POST /workflow/stamp/upload}（WorkflowStampController，走 FlowEngineFileUploadUtils），

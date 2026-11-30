@@ -20,7 +20,6 @@ import java.util.List;
  * 路径：/system/menuType/*
  * 参照oa-jees… MenuController - getMenuType/getV2MenuType实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

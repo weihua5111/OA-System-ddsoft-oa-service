@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 员工工作经历实体
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

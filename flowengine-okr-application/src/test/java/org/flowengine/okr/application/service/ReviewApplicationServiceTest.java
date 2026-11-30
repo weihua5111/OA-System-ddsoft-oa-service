@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 复盘应用服务测试。
  *
- * <p>20261010-chenweihua：复盘的价值在「提交」这个动作——草稿只是个人笔记，
+ * <p>：复盘的价值在「提交」这个动作——草稿只是个人笔记，
  * 提交后才进入学习库并对团队可见。因此测试重点是提交前的必填校验与状态流转。
  */
 @Tag("dev")

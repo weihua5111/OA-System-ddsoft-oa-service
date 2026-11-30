@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 public class WorkflowWebConfig implements WebMvcConfigurer {
 
     /**
-     * 20261018-chenweihua-安全整改：原为 allowedOriginPatterns("*") + allowCredentials(true)，
+     * 安全整改：原为 allowedOriginPatterns("*") + allowCredentials(true)，
      * 等价于放行任意站点携带 Cookie 跨域读工作流接口。adapter 侧已按
      * flowengine.cors.allowed-origins 收紧，本处此前漏改，使 /workflow/** 成为绕过口。
      * 口径与 CorsSecurityConfig 一致：白名单为空时不注册任何来源（只放同源）。

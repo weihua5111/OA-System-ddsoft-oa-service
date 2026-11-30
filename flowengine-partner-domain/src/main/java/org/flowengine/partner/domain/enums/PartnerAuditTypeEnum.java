@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 审核类型（契约 05 卷 §5.7 专项族 audit，字典 audit_type）。
- * 20261116-chenweihua：真源 demo/audit.ts AuditType / auditTypeLabel。
+ * 真源 demo/audit.ts AuditType / auditTypeLabel。
  * onsite 现场审核 / document 文档审核 / special 专项审核。
  */
 @Getter

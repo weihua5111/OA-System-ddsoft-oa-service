@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261013-chenweihua: 字段生命周期枚举测试（清单 B1 / F1.3 + F1.6）
+ * 字段生命周期枚举测试（清单 B1 / F1.3 + F1.6）
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *
@@ -146,7 +146,7 @@ class FieldLifecycleTest {
         assertTrue(all.contains("form_id, form_version"), "应保留按表单版本聚合的索引");
         assertTrue(all.contains("create_time desc"), "应保留按时间倒序的索引");
         assertTrue(all.contains("where del_flag = 0"), "时间索引应为部分索引（WHERE del_flag=0）");
-        // 20261014-chenweihua：新增的 biz_key 部分唯一索引 —— upsertByBizKey 的冲突目标靠它
+        // 新增的 biz_key 部分唯一索引 —— upsertByBizKey 的冲突目标靠它
         assertTrue(all.contains("unique index") && all.contains("(form_key, biz_key)"),
             "应建 (form_key, biz_key) 的 UNIQUE INDEX，否则 ON CONFLICT 推断不到索引，非流程写入必失败：" + all);
         assertEquals("uk_frm_biz_" + "fd_6_v1".replaceAll("[^a-z0-9_]", ""),

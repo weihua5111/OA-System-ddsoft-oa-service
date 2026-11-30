@@ -51,11 +51,9 @@ import java.util.stream.Collectors;
  * 团队周报汇总能力。显式 bean 名 "oaProjectTaskReportServiceImpl" 用于和
  * org.flowengine.community.application 下同名 Impl 区分，避免 Bean 冲突。
  *
- * <p>20261023-chenweihua：补结构化汇报字段落库、负责人结项汇报（含评价门槛）
+ * <p>：补结构化汇报字段落库、负责人结项汇报（含评价门槛）
  * 与参与人汇报统计，支撑任务详情的「参与人汇报 / 负责人结项」闭环。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service("oaProjectTaskReportServiceImpl")
@@ -78,12 +76,12 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     private final CollabTaskReportMapper reportMapper;
     /**
-     * 20261023-chenweihua：整改转检查项不再自己 insert collab_task_checklist，
+     * 整改转检查项不再自己 insert collab_task_checklist，
      * 改调检查事项服务，保证「必须关联直接子任务」这条约束只有一处实现。
      */
     private final OaTaskCheckItemService checkItemService;
     private final CollabTaskReviewActionMapper reviewActionMapper;
-    /** 20261023-chenweihua：结项需读任务成员/到期时间并回写状态，故直接依赖任务主表 */
+    /** 结项需读任务成员/到期时间并回写状态，故直接依赖任务主表 */
     private final CollabTaskMapper taskMapper;
     private final CollabTaskLogMapper logMapper;
     private final OaTaskLogService taskLogService;
@@ -172,13 +170,13 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         po.setCreateBy(userId);
         reportMapper.insert(po);
         log.info("[OaTaskReportService] 创建汇报, taskId={}, id={}", dto.taskId(), po.getId());
-        // 20261120-chenweihua 补操作日志：提交汇报
+        // 补操作日志：提交汇报
         taskLogService.record(dto.taskId(), "report", "提交汇报", null, po.getReportType(), userId, userName);
         return po.getId();
     }
 
     /**
-     * 20261023-chenweihua：改用 LambdaUpdateWrapper 显式 set，
+     * 改用 LambdaUpdateWrapper 显式 set，
      * 因为 updateById 默认忽略 null，参与人清空「遇到的问题」等字段时会出现旧数据残留。
      */
     @Override
@@ -204,7 +202,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
                 .set(CollabTaskReportPO::getReviewerId, null)
                 .set(CollabTaskReportPO::getReviewerName, null)
                 .set(CollabTaskReportPO::getReviewTime, null));
-        // 20261120-chenweihua 补操作日志：编辑汇报
+        // 补操作日志：编辑汇报
         taskLogService.record(po.getTaskId(), "report", "编辑汇报", null, dto.content(),
                 userId, LoginHelper.getUsername());
     }
@@ -216,7 +214,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
             return;
         }
         reportMapper.deleteById(id);
-        // 20261120-chenweihua 补操作日志：删除汇报
+        // 补操作日志：删除汇报
         taskLogService.record(po.getTaskId(), "report", "删除汇报", po.getContent(), null,
                 userId, LoginHelper.getUsername());
     }
@@ -225,7 +223,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
     public void likeReport(Long id) {
         // 点赞量未建模；留空实现，避免破坏既有接口契约
         log.info("[OaTaskReportService] 点赞汇报, id={}", id);
-        // 20261120-chenweihua 补操作日志：点赞汇报（操作人取登录态）
+        // 补操作日志：点赞汇报（操作人取登录态）
         CollabTaskReportPO po = getOrNull(id);
         if (po != null) {
             taskLogService.record(po.getTaskId(), "report", "点赞汇报", null, null,
@@ -251,7 +249,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         po.setReviewerName(reviewerName);
         po.setReviewTime(LocalDateTime.now());
         reportMapper.updateById(po);
-        // 20261120-chenweihua 补操作日志：审核汇报
+        // 补操作日志：审核汇报
         taskLogService.record(po.getTaskId(), "report", "审核汇报", null,
                 Boolean.TRUE.equals(dto.approved()) ? "认可" : "不认可", reviewerId, reviewerName);
     }
@@ -278,7 +276,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         action.setContent(content);
         action.setCreateBy(userId);
         reviewActionMapper.insert(action);
-        // 20261120-chenweihua 补操作日志：汇报转任务（整改转检查项）
+        // 补操作日志：汇报转任务（整改转检查项）
         taskLogService.record(po.getTaskId(), "report", "汇报转任务", null, content,
                 userId, LoginHelper.getUsername());
         return itemId;

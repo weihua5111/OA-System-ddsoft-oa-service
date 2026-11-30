@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * 伙伴标签仓储实现。
- * 20261115-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）。
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）。
  * 默认排序按 name 升序 + id 升序；指定排序字段时走白名单。
  */
 @RequiredArgsConstructor

@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 工资单统计 VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "工资单统计")

@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * 统一审批待办应用服务实现（契约 05 卷 §5.9 专项族 workflow / 附录 A.100.20，真源 demo/workflow.ts）。
  *
- * <p>20261116-chenweihua：只注入 Repository 端口（00 卷分层铁律）。SLA 后端派生 slaResult（transient，无库列）；
+ * <p>：只注入 Repository 端口（00 卷分层铁律）。SLA 后端派生 slaResult（transient，无库列）；
  * 列表按 SLA 权重内存排序+分页（已处理 3 → 超时 0 → 临期 1 → 常规 2，同级剩余天数升序；跨 source 派生计算零裸 SQL，
  * 故仓储 selectList 无分页 order id asc，本层排序后 subList 分页）。keyword 过滤 title/bizNo/submitter（demo 含 partnerName，省略，§5.13）。</p>
  *

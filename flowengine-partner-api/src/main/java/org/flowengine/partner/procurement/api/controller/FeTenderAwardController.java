@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 定标与公示接口（契约 06 卷 §6.5.1 读 + §6.5.2 异议受理/公示归档/移交合同/移交订单）。
  *
- * <p>20261117-chenweihua：四动作成功文案经 R.okMsg 原样回传；移交只回传草稿 id，不写合同/订单既有模块。
+ * <p>：四动作成功文案经 R.okMsg 原样回传；移交只回传草稿 id，不写合同/订单既有模块。
  * 权限段 partner:procurement:award:list/edit（菜单迁移 60 补）。</p>
  */
 @Slf4j

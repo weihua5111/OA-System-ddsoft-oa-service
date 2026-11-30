@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 
 /**
  * 群公告实体
- * @author 陈伟华
  */
 @TableName("im_group_announcement")
 public class ImGroupAnnouncement {

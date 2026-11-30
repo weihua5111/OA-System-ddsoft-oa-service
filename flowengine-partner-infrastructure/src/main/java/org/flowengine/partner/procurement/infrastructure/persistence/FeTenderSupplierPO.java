@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 投标供应商持久化对象（fe_tender_supplier，迁移 58）。20261117-chenweihua：categories/qualifications text JSON；
+ * 投标供应商持久化对象（fe_tender_supplier，迁移 58）。：categories/qualifications text JSON；
  * grade A/B/C/D；credit_score integer 0–100；blacklisted boolean（报名拦截源）。附录未列 version。零 XML、零裸 SQL。
  */
 @Data

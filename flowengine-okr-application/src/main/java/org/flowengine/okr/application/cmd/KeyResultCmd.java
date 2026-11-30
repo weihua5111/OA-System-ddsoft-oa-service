@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 关键结果创建/更新入参。
- * 20261010-chenweihua：刻意不含 currentValue / progress —— 它们只能由打卡链路写入，
+ * 刻意不含 currentValue / progress —— 它们只能由打卡链路写入，
  * 让入参对象里根本不存在这两个字段，比在服务层写 if 拒绝更可靠。
  */
 @Data
@@ -27,7 +27,7 @@ public class KeyResultCmd implements Serializable {
     /**
      * 附件 JSON 数组：{@code [{"ossId":"..","name":"文件名","url":"访问路径"}]}。
      *
-     * <p>20261110-chenweihua：四级附件。编辑时传空串 "[]" 是清空、不传（null）是不改，
+     * <p>：四级附件。编辑时传空串 "[]" 是清空、不传（null）是不改，
      * 与 {@code ObjectiveCmd.attachJson} 同一口径。
      */
     private String attachJson;

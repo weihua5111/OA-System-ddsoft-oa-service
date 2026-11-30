@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * 审批单导出取数。
  *
- * <p>20261026-chenweihua：走审批单仓储分页查询（零 XML、零裸 SQL），
+ * <p>：走审批单仓储分页查询（零 XML、零裸 SQL），
  * 筛选条件映射成 ApprovalQuery；导出的范围必须与审批单列表页看到的完全一致。
  */
 @Component("crmApprovalExportRowProvider")

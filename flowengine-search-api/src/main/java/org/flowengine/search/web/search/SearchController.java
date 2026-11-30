@@ -21,7 +21,6 @@ import java.util.Map;
 /**
  * 全局搜索控制器 - 高性能全文搜索API
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController

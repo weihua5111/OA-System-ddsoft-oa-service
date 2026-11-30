@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * 20261116-chenweihua：伙伴 QBR 季度业务评审应用服务的契约口径测试（契约 01 卷资源 qbrReview）。
+ * 伙伴 QBR 季度业务评审应用服务的契约口径测试（契约 01 卷资源 qbrReview）。
  *
  * <p>钉住的关键规则：create 强制 status='draft' / items=[]（入参携带也覆盖，demo addQbr 逐字）；
  * 通用 PUT 仅枚举校验、无状态机守卫（published 可改回 draft）；item 动作按 item.id upsert

@@ -18,7 +18,7 @@ import java.time.Duration;
 import java.util.Map;
 
 /**
- * 20261126-chenweihua 条件用户「SQL查询/接口获取」比较值取数实现。
+ * 条件用户「SQL查询/接口获取」比较值取数实现。
  * 依赖：DataSource（主库兜底）、JDK HttpClient。被依赖：应用层条件用户解析。
  * 约束：只允许 SELECT（配置 SQL 来自流程设计器，防误配破坏性语句）；
  * 5 秒超时防慢查询/慢接口拖垮提交事务；失败返回 null 不打断提交。

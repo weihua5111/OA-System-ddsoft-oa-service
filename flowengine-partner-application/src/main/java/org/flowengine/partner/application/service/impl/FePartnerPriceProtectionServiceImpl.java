@@ -30,7 +30,7 @@ import java.util.List;
 
 /**
  * 价格保护应用服务实现（契约 04 卷 §4.3 / 附录 A.52，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；create 守卫按契约（比 demo 严格从契约）：
+ * 只注入 Repository 端口；create 守卫按契约（比 demo 严格从契约）：
  * 保护期 protectFrom/protectTo 必填、适用库存范围 stockScope 必填、库存数量 > 0、申请原因必填；
  * status=submitted / applyTime=今天 / applicant=登录展示名由后端落；
  * diffAmount 可空（空则按 (原价-新价)*库存数量 scale4）。

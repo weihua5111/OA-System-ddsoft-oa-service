@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * 应用分类权限 Mapper
  *
- * @author 陈伟华
  */
 public interface AppClassifyPermissionMapper extends BaseMapper<AppClassifyPermissionPO> {
 

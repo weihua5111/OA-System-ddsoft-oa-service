@@ -9,7 +9,6 @@ import java.util.Map;
 /**
  * 通用 字典服务
  *
- * @author 陈伟华
  */
 public interface DictService {
 

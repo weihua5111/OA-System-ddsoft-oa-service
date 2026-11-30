@@ -35,7 +35,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261115-chenweihua
  * 健康检查单测（任务书 §7.5 三依赖探活；审计整改：ok=false 不得 200，须抛 503 由 advice 映真实 5xx）。
  *
  * <p>TenantHelper.dynamic 依赖 SpringUtils/SaToken 上下文，纯单测里 mockStatic 隔离：

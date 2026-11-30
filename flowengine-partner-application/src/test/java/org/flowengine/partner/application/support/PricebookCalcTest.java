@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261116-chenweihua：价盘域纯计算测试（真源 demo/pricebook.ts）。
+ * 价盘域纯计算测试（真源 demo/pricebook.ts）。
  * 钉住一致性 9 判定（促销价 else-if 链 + 日期独立 if）、
  * 层级倒挂首条错误、变更投影四字段（standardPrice 为契约扩展，promoPrice 返 null）。
  */

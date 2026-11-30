@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 伙伴参与度指标接口（契约 01 卷资源 engagementMetric，owner 档子资源）。
- * 20261116-chenweihua：list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
+ * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收。显式 bean 名。
  *
  * <p>无专用动作端点，走通用桥接（契约 §1.3）；create 缺省计算 activeScore/level 在服务层。
  * 权限点 partner:engagement-metric:* 见迁移 27（menu 12081~12085）。

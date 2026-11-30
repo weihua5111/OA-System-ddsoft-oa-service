@@ -38,8 +38,7 @@ import org.springframework.http.converter.HttpMessageNotWritableException;
  * <p>
  * 配置开关：flowengine.application.enabled（默认true）
  *
- * @author ChenWeihua
- * @note 20260402-新增：统一异常处理
+ * ：统一异常处理
  */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "flowengine.application", name = "enabled", havingValue = "true", matchIfMissing = true)

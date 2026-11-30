@@ -36,7 +36,6 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>静态资源路径（/static/**, /public/**, /assets/**）自动排除
  *
- * @author 陈伟华
  * @see MonitorMetricsConstants
  */
 @Slf4j

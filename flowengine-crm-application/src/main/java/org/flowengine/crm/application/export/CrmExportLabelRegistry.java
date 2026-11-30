@@ -49,7 +49,7 @@ import java.util.Map;
 /**
  * 状态码 → 展示文案的注册表。
  *
- * <p>20261026-chenweihua：导出文件里写的是用户在看的那张表的内容，
+ * <p>：导出文件里写的是用户在看的那张表的内容，
  * 表格里状态显示「已通过」，导出文件里就不该写 {@code approved} ——
  * 用户拿到的 CSV 是要给业务同事看的，业务同事不认识状态码。
  *
@@ -73,7 +73,7 @@ public class CrmExportLabelRegistry {
             OrderDeliveryStatusEnum.class,
             PaymentMethodEnum.class,
             PaymentPlanStatusEnum.class,
-            // 20261030-chenweihua（BP-11）：回款类型与逾期状态
+            // 回款类型与逾期状态
             PaymentTypeEnum.class,
             OverdueStatusEnum.class,
             InvoiceStatusEnum.class,

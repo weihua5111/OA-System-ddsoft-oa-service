@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 派单留痕 hit_trace 必须输出合法 JSON 且字段可反序列化。
- * 20261009-audit：联调实况——fe_rsv_order_dispatch.hit_trace 列类型为 jsonb，
+ * 联调实况——fe_rsv_order_dispatch.hit_trace 列类型为 jsonb，
  * buildHitTrace 修复前直接把 reason 纯文本塞进该列，PG 报
  * 「jsonb, 但表达式的类型为 character varying」，manual/auto/claim 三条派单路径
  * 全部 500，fe_rsv_order_task 因此恒为 0 行、催办无对象。

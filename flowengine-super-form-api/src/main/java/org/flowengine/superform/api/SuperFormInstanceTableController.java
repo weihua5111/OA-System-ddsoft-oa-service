@@ -32,7 +32,7 @@ import java.util.Map;
  * 超级表格的行数据落在超级表单域的专属物理表 fe_sf_tbl_&lt;configId&gt;，
  * 不写入任何现有表。列定义来自固化在 super_form_table_def 的快照。
  *
- * 20261108-chenweihua：新增超级表格行级接口。
+ * 新增超级表格行级接口。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -66,7 +66,7 @@ public class SuperFormInstanceTableController {
     /**
      * 行分页查询
      * <p>
-     * 20261108-chenweihua：额外接收以 {@code filter_} 开头的查询参数作为按列过滤条件，
+     * 额外接收以 {@code filter_} 开头的查询参数作为按列过滤条件，
      * 这样前端可以直接复用 avue 搜索栏（它按 option 的列配置生成条件）。
      */
     @GetMapping("/page")
@@ -108,14 +108,14 @@ public class SuperFormInstanceTableController {
         List<SuperFormTableSchemaService.ColumnDef> columns =
                 tableSchemaService.readColumns(def.getColumnJson());
         /**
-         * 20261109-chenweihua：新增行也要校验权限。
+         * 新增行也要校验权限。
          * <p>
          * 之前只校验「实例存在」，等于任何登录用户都能往别人的实例里塞数据。
          * 口径与详情页一致：创建人/负责人/协作人可新增，被分享人只读。
          */
         collaborationService.requireRowCreatable(instance);
         long rowId = tableDataService.add(def.getTableName(), columns, instanceIdValue, data);
-        // 20261108-chenweihua：超级表格的行增删改也要进操作日志
+        // 超级表格的行增删改也要进操作日志
         collaborationService.writeLog(instanceIdValue, "create", "table", String.valueOf(rowId),
                 def.getTableName(), "新增表格行");
         // 双参重载：R.ok(String) 那个重载只设 msg，data 会是 null
@@ -137,7 +137,7 @@ public class SuperFormInstanceTableController {
         SuperFormTableDef def = tableDefOf(configId);
         List<SuperFormTableSchemaService.ColumnDef> columns =
                 tableSchemaService.readColumns(def.getColumnJson());
-        // 20261109-chenweihua：编辑前校验行归属（创建人/负责人可改任意行，协作人只能改自己的）
+        // 编辑前校验行归属（创建人/负责人可改任意行，协作人只能改自己的）
         collaborationService.requireRowWritable(instance,
                 tableDataService.creatorOf(def.getTableName(), instanceIdValue, rowIdValue));
         tableDataService.edit(def.getTableName(), columns, instanceIdValue, rowIdValue, data);
@@ -162,7 +162,7 @@ public class SuperFormInstanceTableController {
             return R.fail("请选择要删除的数据");
         }
         SuperFormTableDef def = tableDefOf(configId);
-        // 20261109-chenweihua：批量删除要逐行校验归属：协作人不能删别人（或创建人）的行
+        // 批量删除要逐行校验归属：协作人不能删别人（或创建人）的行
         for (Long rowId : ids) {
             collaborationService.requireRowWritable(instance,
                     tableDataService.creatorOf(def.getTableName(), instanceIdValue, rowId));
@@ -181,7 +181,7 @@ public class SuperFormInstanceTableController {
     /**
      * 抽取按列过滤的条件。
      * <p>
-     * 20261108-chenweihua：avue 搜索栏按列生成条件，这里用固定前缀承载，
+     * avue 搜索栏按列生成条件，这里用固定前缀承载，
      * 避免与 page / limit / keyword / sortField 这些保留参数撞名。
      * 列名是否合法由数据服务按列白名单再校验一次。
      */

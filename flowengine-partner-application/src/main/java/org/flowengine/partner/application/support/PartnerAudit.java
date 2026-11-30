@@ -5,7 +5,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 
 /**
  * 伙伴域登录上下文 / 审计取值工具。
- * 20261115-chenweihua：各应用服务写审计列（create_by/update_by 存登录账号）与归属默认值时
+ * 各应用服务写审计列（create_by/update_by 存登录账号）与归属默认值时
  * 统一经此取值，避免每个服务各写一份 try-catch 兜底。LoginHelper 在无登录态时抛异常，
  * 这里按「取不到给安全兜底」处理：账号兜底 system，id/部门兜底 null（由调用方决定是否拒绝）。
  */

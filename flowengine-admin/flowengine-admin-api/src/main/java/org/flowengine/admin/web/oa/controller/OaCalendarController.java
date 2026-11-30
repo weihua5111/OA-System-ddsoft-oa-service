@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 20261106-chenweihua-个人日历 REST API
+ * 个人日历 REST API
  *
  * 依赖：OaCalendarAppService
  * 被依赖：PC 端 views/_business/rili-calendar、移动端 appfa pages/calendar

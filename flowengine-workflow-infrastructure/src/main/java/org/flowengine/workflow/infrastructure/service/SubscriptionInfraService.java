@@ -24,8 +24,6 @@ import java.util.UUID;
  * 负责订阅和收藏的数据持久化操作，属于 Infrastructure 层。
  * 移动自原 domain.service.SubscriptionDomainService。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 public class SubscriptionInfraService {
@@ -97,7 +95,7 @@ public class SubscriptionInfraService {
     }
 
     /**
-     * 取消订阅（20261015-chenweihua 补事务与锁）。
+     * 取消订阅（ 补事务与锁）。
      * <p>
      * 原实现是裸的 check-then-update，与 {@link #subscribe} 修复前的形态完全一致：
      * 两个"取消订阅"请求并发进来，都查到 ACTIVE 记录，各自 updateById 一遍。
@@ -166,7 +164,7 @@ public class SubscriptionInfraService {
     }
 
     /**
-     * 按业务键查询单条订阅（20261015-chenweihua 为旧端兼容接口补）。
+     * 按业务键查询单条订阅（ 为旧端兼容接口补）。
      * <p>
      * 与 {@link #isSubscribed} 的区别是 <b>status 由调用方传入</b>：
      * 旧端 /use/subscribe 认 ACTIVE（判断是否已订阅，避免重复插入），
@@ -185,7 +183,7 @@ public class SubscriptionInfraService {
     }
 
     /**
-     * 按订阅ID查询订阅（20261015-chenweihua 为旧端兼容接口补）。
+     * 按订阅ID查询订阅（ 为旧端兼容接口补）。
      * <p>沿用 Mapper 的 {@code selectBySubscribeId} 口径，不额外过滤 del_flag。
      */
     public WfSubscribePO findSubscribeById(String subscribeId) {
@@ -193,7 +191,7 @@ public class SubscriptionInfraService {
     }
 
     /**
-     * 按订阅ID取消订阅（20261015-chenweihua 为旧端兼容接口补）。
+     * 按订阅ID取消订阅（ 为旧端兼容接口补）。
      * <p>
      * 旧端 /use/unsubscribe 只拿到 subscriptionId，没带业务键，无法复用
      * {@link #unsubscribe} 的「按业务键查 ACTIVE 再取消 + 咨询锁」路径。
@@ -266,7 +264,7 @@ public class SubscriptionInfraService {
     }
 
     /**
-     * 取消收藏（20261015-chenweihua 补事务与锁）。
+     * 取消收藏（ 补事务与锁）。
      * <p>
      * 与 {@link #unsubscribe} 同理：原实现无事务、无加锁，并发取消会互相覆盖 removeTime，
      * 与 {@link #favorite} 并发时会丢失刚建立的收藏。锁键与 {@link #favorite} 保持一致。

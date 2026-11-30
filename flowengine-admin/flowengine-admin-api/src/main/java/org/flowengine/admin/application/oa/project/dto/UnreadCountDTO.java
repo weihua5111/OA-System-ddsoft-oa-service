@@ -8,8 +8,6 @@ import java.io.Serializable;
 /**
  * 未读数量DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class UnreadCountDTO implements Serializable {

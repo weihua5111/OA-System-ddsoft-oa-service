@@ -8,11 +8,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20260402-应用持久化对象
  * 对应表: fe_app
  * 迁移自 jeespring-formdesign/FormApplication.java
  *
- * @author 陈伟华
  */
 @Data
 @TableName("fe_app")

@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 /**
  * 专项商机报备入参（契约 05 卷 §5.2 POST /partner/opportunity）。
  *
- * <p>20261116-chenweihua：仅 qualified 伙伴可报备；stage 缺省 lead、source 缺省「伙伴报备」、
+ * <p>：仅 qualified 伙伴可报备；stage 缺省 lead、source 缺省「伙伴报备」、
  * owner 缺省登录昵称、createdAt 缺省今天、oppNo 服务端生成 OPP+雪花。
  * 契约未定义商机修改端点，故无 id/version。</p>
  */

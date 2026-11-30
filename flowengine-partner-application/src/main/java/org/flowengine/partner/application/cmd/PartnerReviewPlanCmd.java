@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 伙伴复审计划新增/修改入参（契约 01 卷资源 reviewPlan 通用桥接）。
- * 20261116-chenweihua：通用 PUT 仅枚举校验、无状态机守卫（02 卷通用约定）；
+ * 通用 PUT 仅枚举校验、无状态机守卫（02 卷通用约定）；
  * pending→in_progress 无专用端点，只能走通用 PUT。完成走 POST /partner/reviewPlan/complete。
  * 日期 yyyy-MM-dd 字符串承接；partnerId 仅新建生效，修改不可迁移。
  */

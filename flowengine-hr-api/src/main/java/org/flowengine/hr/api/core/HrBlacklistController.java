@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 人事黑名单接口（B0 核心域资源 blacklist，独立表 hr_blacklist，与伙伴域黑名单无关）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
+ * 映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读写均 hr:core:blacklist:view（黑名单仅登记 view 码，无独立 edit 码，不臆造）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */
@@ -42,7 +42,7 @@ public class HrBlacklistController {
                                            @RequestParam(defaultValue = "10") int pageSize,
                                            HrBlacklistQuery query) {
         PageResult<HrBlacklist> result = blacklistService.page(pageNum, pageSize, query);
-        // 20261117-chenweihua B4-T4：VO 承接 createBy/createTime 审计公共列（blacklist.vue 录入人/时间列消费），照 B2/B3 先例。
+        // B4-T4：VO 承接 createBy/createTime 审计公共列（blacklist.vue 录入人/时间列消费），照 B2/B3 先例。
         return new TableDataInfo<>(result.getRows().stream().map(HrBlacklistVo::from).toList(), result.getTotal());
     }
 

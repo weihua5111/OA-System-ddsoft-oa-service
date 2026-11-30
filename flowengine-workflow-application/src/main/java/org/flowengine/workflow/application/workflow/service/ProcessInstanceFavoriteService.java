@@ -29,14 +29,14 @@ public class ProcessInstanceFavoriteService {
     private final ProcessInstanceRepository processInstanceRepository;
     private final ProcessOperateLogService processOperateLogService;
 
-    // 20261018-chenweihua：收藏必须先过参与人校验，否则「收藏」就是一个绕过读权限的旁路。
+    // 收藏必须先过参与人校验，否则「收藏」就是一个绕过读权限的旁路。
     // 见 favorite() 注释。
     private final ProcessInstanceAccessGuard accessGuard;
 
     /**
      * 收藏流程实例
      *
-     * <p>20261018-chenweihua 补归属校验。本方法原先只确认「实例存在」，任何登录用户都能对
+     * <p> 补归属校验。本方法原先只确认「实例存在」，任何登录用户都能对
      * 任意 {@code instId} 建收藏；而 {@code GET /workflow/process/instance/favorites}
      * 会把该用户收藏的实例逐条 {@code selectByInstIds} 取回完整 {@code InstInfoVO} 返回。
      * 两者一拼就是一条完整的读越权通道——先 POST 收藏、再 GET 列表，即可读到本该被

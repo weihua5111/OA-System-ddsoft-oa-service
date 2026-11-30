@@ -18,14 +18,13 @@ import java.util.Base64;
  * <p>使用AES对称加密算法对数据库密码进行加密存储。
  * 密钥从配置中读取，确保密码不会以明文形式存储在数据库中。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Component
 public class DatabasePasswordEncryptor {
 
     /**
-     * 20261013-chenweihua: 已废弃的硬编码默认密钥，<b>仅用于兼容存量密文</b>。
+     * 已废弃的硬编码默认密钥，<b>仅用于兼容存量密文</b>。
      *
      * <p>这个常量曾被直接当作加密密钥使用。密钥硬编码在代码里等于没有加密：
      * 只要 jar 包被反编译，密钥与算法一起暴露，任何人都能解密库里的连接密码。</p>
@@ -34,13 +33,13 @@ public class DatabasePasswordEncryptor {
      * 降级到旧密钥以保证<b>存量密文仍能解密</b>（换密钥会让所有已存的密码变成乱码）。
      * 生产环境必须显式配置 {@code DB_PASSWORD_KEY}，否则启动即失败（见构造器）。</p>
      *
-     * @deprecated 20261013-chenweihua: 仅保留兼容能力，不要在新增代码里引用
+     * @deprecated : 仅保留兼容能力，不要在新增代码里引用
      */
     @Deprecated
     static final String LEGACY_DEFAULT_KEY = "FlowEngine@2026";
 
     /**
-     * 20261013-chenweihua: 未配置密钥时是否允许降级到旧默认密钥。
+     * 未配置密钥时是否允许降级到旧默认密钥。
      *
      * <p>取值 {@code database.encrypt.allow-default-key}，默认 {@code false}：
      * 生产环境没配密钥就在启动时失败，而不是悄悄用代码里的默认密钥把服务跑起来 ——
@@ -55,7 +54,7 @@ public class DatabasePasswordEncryptor {
     private final String activeKey;
 
     /**
-     * 20261013-chenweihua: 生产环境缺密钥即启动失败（F6.4）。
+     * 生产环境缺密钥即启动失败（F6.4）。
      *
      * <p>判定逻辑：
      * <ul>

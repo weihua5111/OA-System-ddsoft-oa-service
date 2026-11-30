@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 百科空间接口。
- * 20261127-chenweihua：Controller 零业务，只做「接收 → 转发 → 返回」；
+ * Controller 零业务，只做「接收 → 转发 → 返回」；
  * 读端点只依赖登录态（全员可读），写端点统一挂 wiki:category:edit（空间属目录体系的一部分）。
  *
  * <p>路径参数 String 接收后经 {@link WikiIds} 还原（雪花 ID 超 JS 安全整数）；

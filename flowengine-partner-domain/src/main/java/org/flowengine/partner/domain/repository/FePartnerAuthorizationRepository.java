@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 经销授权仓储端口（契约 03 卷 §3.2，专项族承接通用 CRUD）。
- * 20261116-chenweihua：父伙伴 owner 档子资源，列表收敛由应用层算出可访问伙伴 id 集合后传入。
+ * 父伙伴 owner 档子资源，列表收敛由应用层算出可访问伙伴 id 集合后传入。
  */
 public interface FePartnerAuthorizationRepository {
 

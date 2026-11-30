@@ -12,8 +12,6 @@ import java.util.Map;
  * 隔离外部依赖，提供稳定的内部接口
  * 封装评论查询、发布、删除等操作
  *
- * @author 陈伟华
- * @date 2026-04-03
  */
 public interface CommunityCommentFacade {
 

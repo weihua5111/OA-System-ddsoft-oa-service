@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 
 /**
  * 绩效方案新增/修改入参（前端 HrPerfPlan，types/api/hr/talent.ts L75-84）。
- * 20261117-chenweihua：cycle 白名单 month/quarter/halfYear/year；scopeDeptIds/items/gradeRatios
+ * cycle 白名单 month/quarter/halfYear/year；scopeDeptIds/items/gradeRatios
  * JSON 整块透传（JsonBlock 桥接），服务层解析逐行校验后归一化回写——
  * items 行项目指标存在且不重复、权重&gt;0 且落指标区间、合计 100（TalentRules.validateWeights，
  * raw 判定不做 round2，plan.vue resolvePlan 口径）；gradeRatios 等级名必填不重复、比例 0~100、

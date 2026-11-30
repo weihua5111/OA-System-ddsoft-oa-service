@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 待办项（契约 TodoItem）。count 是<b>读时现算</b>：
  * 配置表存 base_count，工单类待办按 ticket_type 统计未完成工单数。
  */

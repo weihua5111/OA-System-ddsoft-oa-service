@@ -1,4 +1,4 @@
--- 20261107-chenweihua：超级表单配置表
+-- 超级表单配置表
 -- 把「主表表单(formDesign) + 选择表格(avue_config)」两个既有模块按业务语义组合成可复用的超级表单实例。
 -- 配置项仅落库引用 ID 与字段名，展示层名称由前端用各自下拉数据源反查，避免跨域仓储耦合。
 CREATE TABLE IF NOT EXISTS super_form_config (

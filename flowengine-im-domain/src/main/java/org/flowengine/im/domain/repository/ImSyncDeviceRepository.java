@@ -10,8 +10,6 @@ import java.util.Optional;
  * <p>
  * Domain layer repository interface for ImSyncDevice aggregate
  *
- * @author 陈伟华
- * @date 2026-05-10
  */
 public interface ImSyncDeviceRepository {
 

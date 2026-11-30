@@ -10,9 +10,7 @@ import java.util.List;
  * <p>
  * ID 一律用 String：前端雪花只能当字符串传，避免 Long 反序列化丢精度。
  *
- * 20260923-chenweihua
  *
- * @author chenweihua
  */
 @Data
 public class StudioEventBatchRequest {

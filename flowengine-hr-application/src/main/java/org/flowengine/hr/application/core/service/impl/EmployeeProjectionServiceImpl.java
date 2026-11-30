@@ -23,7 +23,7 @@ import java.util.Objects;
 
 /**
  * 员工投影应用服务实现（花名册/档案）。
- * 20261117-chenweihua：读走只读 join 投影端口；写转发 ISysUserService，不直接 UPDATE sys_user。
+ * 读走只读 join 投影端口；写转发 ISysUserService，不直接 UPDATE sys_user。
  * updateUserProfile 对 phone/email/sex 是整列 SET（null 覆盖），必须先读后合并 —— 与 hr 仓储先读后改同纪律。
  * 每次写逐字段变更留痕（hr_change_log），phone/email 属敏感字段写入侧掩码。
  * 建账号/删账号属入职生效（T6）与系统管理域，B0 不提供 employee create/delete。
@@ -101,7 +101,7 @@ public class EmployeeProjectionServiceImpl implements EmployeeProjectionService 
         bo.setEmail(email);
         bo.setSex(sex);
         bo.setAddress(address);
-        // 20261117-chenweihua：转发绕过 system Controller 层校验，服务侧补 phone/email 唯一性（空值跳过，
+        // 转发绕过 system Controller 层校验，服务侧补 phone/email 唯一性（空值跳过，
         // bo 带 userId 排除自身）；格式校验服务层无现成方法，留 T5 Controller 层 @Email/@Size 口径兜底
         if (StringUtils.isNotBlank(phonenumber) && !sysUserService.checkPhoneUnique(bo)) {
             throw new ServiceException("手机号码已存在");
@@ -109,7 +109,7 @@ public class EmployeeProjectionServiceImpl implements EmployeeProjectionService 
         if (StringUtils.isNotBlank(email) && !sysUserService.checkEmailUnique(bo)) {
             throw new ServiceException("邮箱已存在");
         }
-        // 20261117-chenweihua：留痕先写、转发后执行——updateUserProfile 内部 primeUserCache 会在 HR 事务
+        // 留痕先写、转发后执行——updateUserProfile 内部 primeUserCache 会在 HR 事务
         // 提交前预热 Redis，若留痕后置且失败回滚，缓存留幻影值；调序后转发失败整体回滚，缓存不会被预热
         appendIfChanged(cmd.getUserId(), exist.getNickName(), "nickName", exist.getNickName(), nickName, false);
         appendIfChanged(cmd.getUserId(), exist.getNickName(), "phonenumber", exist.getPhonenumber(), phonenumber, true);

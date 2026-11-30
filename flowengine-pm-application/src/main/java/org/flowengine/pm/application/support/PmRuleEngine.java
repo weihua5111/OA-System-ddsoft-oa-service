@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 自动化规则引擎（20261127-chenweihua，B10）
+ * 自动化规则引擎（，B10）
  * <p>
  * 触发器匹配 → 条件求值（eq/ne/gt/lt/in）→ 动作执行（notify/set_field/assign/create_task）。
  * 供任务/风险服务在写操作后调用 fire(...)；规则自身引发的变更回调须置 actorIsRule=true 短路，

@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 条件表达式Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface ConditionExpressionMapper extends BaseMapper<ConditionExpressionPO> {

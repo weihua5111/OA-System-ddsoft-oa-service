@@ -34,7 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261106-chenweihua（审计 C-2）：单条操作的越权收口。
+ * C-2）：单条操作的越权收口。
  *
  * <p>列表收敛只挡住「看得见」，挡不住「改得动」——按 id 直打 detail / update
  * 走的是 {@code selectById}，仓储层只过滤 id + del_flag。这批表此前正是这个状态，

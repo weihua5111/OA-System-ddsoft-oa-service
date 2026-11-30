@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 /**
- * 20260428-创建Office文档请求DTO
  */
 @Data
 @Schema(description = "创建Office文档请求")

@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 控制器契约测试（Task 10）：端点总数对账 + 权限注解口径。
- * 20261126-chenweihua：设计书 §4.3 端点清单逐条落地后总数钉死 37
+ * 设计书 §4.3 端点清单逐条落地后总数钉死 37
  * （Question 12 / Answer 7 / Comment 3 / Invite 2 / Bounty 1 / Admin 10 / Meta 2），多一少一都炸。
  *
  * <p>权限口径（控制器裁决）：菜单种子只含 answer:question:list / answer:question:publish /

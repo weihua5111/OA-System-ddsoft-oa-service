@@ -7,7 +7,6 @@ import org.flowengine.common.core.utils.StringUtils;
 /**
  * 用户类型
  *
- * @author 陈伟华
  */
 @Getter
 @AllArgsConstructor

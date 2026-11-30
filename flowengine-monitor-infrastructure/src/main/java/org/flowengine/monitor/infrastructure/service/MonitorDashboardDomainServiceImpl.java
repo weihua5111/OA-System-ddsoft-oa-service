@@ -15,7 +15,6 @@ import java.util.Map;
 /**
  * 监控仪表盘领域服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

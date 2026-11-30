@@ -8,8 +8,6 @@ import java.util.Map;
 /**
  * 社区小组服务接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface CommunityGroupService {
 

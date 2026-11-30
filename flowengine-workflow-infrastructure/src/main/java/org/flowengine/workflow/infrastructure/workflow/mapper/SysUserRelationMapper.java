@@ -11,15 +11,13 @@ import java.util.List;
 /**
  * 用户上下级关系 Mapper —— 对应表 sys_user_relation。
  *
- * <p>20260805-P0-fix (#20)：提供最小可用的查询接口。
+ * <p> (#20)：提供最小可用的查询接口。
  * 性能优化：
  * <ul>
  *   <li>idx_user_relation_user / idx_user_relation_parent 索引已建</li>
  *   <li>所有方法都带 del_flag='0' 过滤</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Mapper
 public interface SysUserRelationMapper extends BaseMapper<SysUserRelationPO> {

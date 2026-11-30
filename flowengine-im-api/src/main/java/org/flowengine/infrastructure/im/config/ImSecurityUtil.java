@@ -14,7 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 20260401-陈伟华-IM安全工具类
+ * IM安全工具类
  * <p>
  * 功能说明：
  * 1. 获取当前登录用户信息
@@ -27,7 +27,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * - 分布式锁使用 Redis 实现
  * - 限流使用滑动窗口算法
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Component
@@ -59,7 +58,7 @@ public class ImSecurityUtil {
      */
     public Long getCurrentUserId() {
         try {
-            // 20260511-修复：优先从 Redis 获取完整 LoginUser，避免 JWT 模式下 getExtra() 返回 null
+            // 优先从 Redis 获取完整 LoginUser，避免 JWT 模式下 getExtra() 返回 null
             org.flowengine.common.core.domain.model.LoginUser loginUser = org.flowengine.common.satoken.utils.LoginHelper.getLoginUser();
             if (loginUser != null) {
                 return loginUser.getUserId();
@@ -327,7 +326,7 @@ public class ImSecurityUtil {
         if (key == null || key.isBlank() || maxRequests <= 0 || windowSeconds <= 0) {
             return false;
         }
-        // 20260911-修复：Redis 固定窗口计数；Redis 不可用时不限流（降级放行并打日志）
+        // Redis 固定窗口计数；Redis 不可用时不限流（降级放行并打日志）
         if (stringRedisTemplate == null) {
             log.warn("[Security] Redis 未注入，限流降级为放行: key={}", key);
             return false;

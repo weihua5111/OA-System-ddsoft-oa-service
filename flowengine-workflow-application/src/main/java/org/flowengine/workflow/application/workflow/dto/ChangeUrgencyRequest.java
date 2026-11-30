@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 /**
  * 修改紧急程度请求DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

@@ -29,10 +29,9 @@ import java.util.HexFormat;
 import java.util.Locale;
 
 /**
- * 20260401-文件预览服务
  * 实现：图片预览、PDF预览、缩略图生成、预览缓存
  * 对应oa-jees…系统：FilePreviewService
- * 20260910-陈伟华：集成新的FilePreviewService，实现后端预览>前端预览>下载的兜底逻辑
+ * 集成新的FilePreviewService，实现后端预览>前端预览>下载的兜底逻辑
  */
 @Slf4j
 @Service
@@ -43,7 +42,7 @@ public class FeFilePreviewService {
     private final FileManagerRepository fileManagerRepository;
     private final KkFileViewService kkFileViewService;
     private final FeFileManagerMapper fileManagerMapper;
-    /** 20261005-chenweihua：文件存储端口，用于读取源文件字节（哈希/缩略图源） */
+    /** 文件存储端口，用于读取源文件字节（哈希/缩略图源） */
     private final FileStorage fileStorage;
 
     /** 预览缓存目录 */
@@ -51,14 +50,14 @@ public class FeFilePreviewService {
     private String cacheDir;
 
     /**
-     * 20261017-安全整改（F-06）：密钥不在代码里给默认值，改为由配置提供。
-     * 20261018-修复启动失败：原先这里是空默认值 + @PostConstruct 抛 IllegalStateException，
+     * 06）：密钥不在代码里给默认值，改为由配置提供。
+     * 原先这里是空默认值 + @PostConstruct 抛 IllegalStateException，
      * 但 application*.yml 三个 profile 都没配这个键 ⇒ 缺配置直接启动失败，
      * 而报错栈指向 fileManagerScheduledTask 的依赖注入，与真实原因（少一个配置项）完全对不上号。
      * 现在 application.yml 已给本地兜底默认值，profile 可覆盖，环境变量优先。
      * 正式部署建议用 FLOWENGINE_PREVIEW_TOKEN_SECRET 注入强随机值（openssl rand -hex 32）。
      *
-     * <p>20261019-安全加固（SEC-06-01）：<b>订正上方注释里一处不成立的描述</b>。
+     * <p>：<b>订正上方注释里一处不成立的描述</b>。
      * 原注释称「缺密钥最多让预览校验一直失败退回下载分支」——那只在配置为<b>空值</b>时成立，
      * 而此处兜底值非空，verifySign / getPreviewFile 里的 isBlank 分支<b>永远不会触发</b>。
      * 实际情况是：兜底值是一个<b>写在源码里、人人可读</b>的固定字符串，
@@ -77,7 +76,7 @@ public class FeFilePreviewService {
     private static final String PUBLIC_FALLBACK_SECRET = "flowengine-preview-local-dev-only";
 
     /**
-     * 20261019-安全加固（SEC-06-01）：启动时若仍在用源码里的公开兜底密钥，打醒目 WARN。
+     * 06-01）：启动时若仍在用源码里的公开兜底密钥，打醒目 WARN。
      *
      * <p>为什么必须告警：这个密钥直接参与 HMAC 签名与验签（见 {@link #generatePreviewToken} /
      * {@link #getPreviewFile}），是已确认被鉴权链路消费的凭据，不是摆设。
@@ -122,7 +121,6 @@ public class FeFilePreviewService {
     private static final int PDF_PREVIEW_MAX_PAGES = 5;
 
     /**
-     * 20260401-生成文件预览
      * @param filePath 文件物理路径
      * @param fileType 文件类型
      * @param fileSuffix 文件后缀
@@ -147,7 +145,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-生成图片预览
      */
     private PreviewResult generateImagePreview(String filePath, String fileSuffix) {
         try {
@@ -171,7 +168,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-生成PDF预览
      */
     private PreviewResult generatePdfPreview(String filePath) {
         try {
@@ -190,7 +186,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-生成Office文件预览
      * 开发时间：2026-09-10
      * 作者：chenweihua
      * 说明：通过 kkFileView 生成预览地址
@@ -209,8 +204,7 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-生成缩略图
-     * 20261005-陈伟华-P1：命中已存在缩略图直接复用，避免每次预览都重新缩放读图；
+     * P1：命中已存在缩略图直接复用，避免每次预览都重新缩放读图；
      *   缩略图在「上传后预热」与「列表缩略图端点」两处高频调用，须保证幂等且廉价。
      */
     public String generateThumbnail(String filePath, String fileSuffix) {
@@ -266,7 +260,7 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20261005-陈伟华-P1：按 fileId 获取缩略图物理路径（列表缩略图端点使用）。
+     * P1：按 fileId 获取缩略图物理路径（列表缩略图端点使用）。
      * 图片生成/复用缩略图；非图片或不可见文件返回 null。不暴露源文件绝对路径。
      *
      * @return 缩略图物理路径；生成失败或文件不存在返回 null
@@ -292,7 +286,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-生成文件图标缩略图
      */
     private String generateIconThumbnail(String fileSuffix) {
         try {
@@ -332,7 +325,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-Office文件转PDF
      */
     public String convertOfficeToPdf(String filePath, String fileSuffix) {
         try {
@@ -365,7 +357,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-获取预览缓存
      */
     private FeFilePreviewCachePO getPreviewCache(String filePath, String fileSuffix, String pageRange) {
         try {
@@ -378,7 +369,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-保存预览缓存
      */
     public void savePreviewCache(String filePath, String cachePath, String fileSuffix, String pageRange) {
         try {
@@ -447,7 +437,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-获取文件MIME类型
      */
     public String getMimeType(String fileSuffix) {
         if (fileSuffix == null || fileSuffix.isEmpty()) {
@@ -470,7 +459,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-生成预览Token（用于安全访问）
      * @param fileId 文件ID
      * @param tokenSecret Token密钥
      * @return 预览Token
@@ -492,7 +480,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-获取预览文件路径（需要Token验证）
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -520,7 +507,7 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-获取预览文件Content-Type
+     * Type
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
@@ -537,7 +524,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260910-获取文件预览URL（供Controller调用）
      * @param fileId 文件ID
      * @return 预览信息Map，包含url和type
      */
@@ -587,7 +573,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-检查文件是否支持预览
      * @param fileId 文件ID
      * @return 是否支持预览
      */
@@ -611,7 +596,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-检查是否为图片文件
      */
     private boolean isImageFile(String suffix) {
         return switch (suffix.toLowerCase()) {
@@ -621,14 +605,12 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-获取日期路径
      */
     private String getDatePath() {
         return java.time.LocalDate.now().toString().replace("-", "/");
     }
 
     /**
-     * 20260401-生成文件名
      */
     private String generateFileName(String filePath) {
         String name = Paths.get(filePath).getFileName().toString();
@@ -637,7 +619,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-清理过期缓存（别名方法，供定时任务调用）
      */
     public int cleanupExpiredCache() {
         try {
@@ -658,7 +639,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-清理过期缓存
      */
     public void cleanExpiredCache() {
         try {
@@ -676,7 +656,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-清理目录中的过期文件
      */
     private void cleanDirectory(File dir, LocalDateTime expireTime) {
         File[] files = dir.listFiles();
@@ -695,7 +674,6 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-预览结果
      */
     public static class PreviewResult {
         private boolean success;

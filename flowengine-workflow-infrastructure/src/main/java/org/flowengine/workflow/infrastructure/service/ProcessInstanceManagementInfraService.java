@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
  * 流程实例管理基础设施服务
  * 实现 IProcessInstanceManagementDomainService 接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 public class ProcessInstanceManagementInfraService

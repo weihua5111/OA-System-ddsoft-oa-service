@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 搜索分享聚合根
  *
- * @author 陈伟华
  */
 @Getter
 public class SearchShare extends AggregateRoot<SearchShare> {

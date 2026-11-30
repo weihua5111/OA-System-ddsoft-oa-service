@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 快捷应用REST API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

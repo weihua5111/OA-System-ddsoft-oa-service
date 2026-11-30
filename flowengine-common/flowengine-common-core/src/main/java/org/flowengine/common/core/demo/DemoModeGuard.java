@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 /**
  * 演示模式只读守卫：三个守卫点（MyBatis / JdbcTemplate / HTTP 入口）共用的唯一判定入口。
  *
- * <p>20261123-chenweihua：判定为什么下沉到 SQL 语义层，而不是按 HTTP 方法拦。
+ * <p>：判定为什么下沉到 SQL 语义层，而不是按 HTTP 方法拦。
  * 本仓 2092 个 POST 端点是读写混用的（{@code /fe/file/office/preview/convert}、
  * {@code /admin/file_manager/getTreeCatalog} 都是 POST 读），按方法一律拦会把演示站
  * 的列表页、预览页直接打成空白；按路径枚举读接口则是 2000+ 条清单，漏一条就是一个白屏。

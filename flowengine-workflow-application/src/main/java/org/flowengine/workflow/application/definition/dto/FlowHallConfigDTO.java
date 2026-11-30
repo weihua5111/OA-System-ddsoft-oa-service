@@ -14,7 +14,6 @@ import java.util.Map;
  * 被依赖：FlowHallConfigController、FlowHallConfigApplicationService
  * 约束：字段必须与前端 hall-config/config.ts 的 ConfigState 一一对应
  *
- * 20261104-chenweihua
  *
  * 入参与出参共用一个类：这份配置本来就是「前端整份提交、前端整份取回」，
  * 拆成 SaveRequest + DTO 两组同名字段只会多出几十行无差异的映射。

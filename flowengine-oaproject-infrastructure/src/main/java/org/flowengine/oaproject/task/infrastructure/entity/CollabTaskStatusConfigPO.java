@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 任务状态工作流配置（P2-02）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_status_config")

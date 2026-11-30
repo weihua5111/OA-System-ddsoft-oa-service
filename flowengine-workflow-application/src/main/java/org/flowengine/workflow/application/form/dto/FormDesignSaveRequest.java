@@ -12,8 +12,6 @@ import java.io.Serializable;
 /**
  * 表单设计保存请求 DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

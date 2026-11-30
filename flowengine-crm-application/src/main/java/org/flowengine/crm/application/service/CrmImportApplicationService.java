@@ -34,7 +34,7 @@ import java.util.Map;
 /**
  * 批量导入编排服务（BP-06）。
  *
- * <p>20261102-chenweihua：把原型的四步向导落到服务端 ——
+ * <p>：把原型的四步向导落到服务端 ——
  * <b>上传文件 → 数据预览 → 导入数据 → 导入记录</b>。
  *
  * <p><b>为什么要分「预览」和「入库」两个端点</b>：
@@ -98,7 +98,7 @@ public class CrmImportApplicationService {
     /**
      * 批量导入模块清单（全部带「导入」按钮的域 + 是否已接入）。
      *
-     * <p>20261102-chenweihua：前端要靠这份清单决定「导入」按钮给不给点 ——
+     * <p>：前端要靠这份清单决定「导入」按钮给不给点 ——
      * 未接入的模块如果按钮照常可点，用户点进去只得到一句「尚未接入」，
      * 那是个死入口；按钮直接禁用并写清原因，用户一眼就知道这个域现在导不了。
      *
@@ -162,7 +162,7 @@ public class CrmImportApplicationService {
                 errors.addAll(rowErrors);
             }
         }
-        // 20261102-chenweihua（BP-06）：create 的计数字段一律置 0（既有约定：
+        // create 的计数字段一律置 0（既有约定：
         // 计数由导入任务回填，不采信调用方传值），所以这里创建后再回填实际计数。
         ImportRecordCmd cmd = new ImportRecordCmd();
         cmd.setModule(moduleKey);
@@ -198,7 +198,7 @@ public class CrmImportApplicationService {
     /**
      * 入库。
      *
-     * <p>20261102-chenweihua：这一方法刻意不加 {@code @Transactional} ——
+     * <p>：这一方法刻意不加 {@code @Transactional} ——
      * 导入要的是「能进多少进多少」，每一行各自成败。
      * 加了整批事务会有两个后果：
      * <ol>
@@ -230,7 +230,7 @@ public class CrmImportApplicationService {
         for (int i = 0; i < rows.size(); i++) {
             int rowNumber = i + 1;
             List<String> values = rows.get(i);
-            // 20261102-chenweihua：只跳过致命（error 级）的行。
+            // 只跳过致命（error 级）的行。
             // 提醒级（warning，如「同名客户将被更新」）的行照常入库 ——
             // 原型说的就是「如果继续导入将会更新这条客户的数据」。
             // 早前按「有任何提示就跳过」处理，会把明明能导的行悄悄丢掉。
@@ -306,7 +306,7 @@ public class CrmImportApplicationService {
             }
             list.add(item);
         }
-        // 20261102-chenweihua：必须保留 null 值 ——
+        // 必须保留 null 值 ——
         // 默认配置会把值为 null 的键整个丢掉，于是「第 3 列空、第 5 列有值」的行
         // 存下来只剩 {"0":..,"4":..}，读回时列位置对不上。
         // 行用「下标 → 值」的 map 存而不是数组，就是为了让空单元格占住自己的列号。
@@ -325,7 +325,7 @@ public class CrmImportApplicationService {
                 if (!(item instanceof Map<?, ?> map)) {
                     continue;
                 }
-                // 20261102-chenweihua：行长度按最大列下标 + 1 算，不能用 map.size() ——
+                // 行长度按最大列下标 + 1 算，不能用 map.size() ——
                 // map.size() 是「有几个格子」，前面有空单元格时会把后面的列整段截掉。
                 // 表现是：预览里每一列都对，入库后「详细地址 / 备注信息」却是空的 ——
                 // 静默丢字段，比直接报错难查得多。
@@ -387,7 +387,7 @@ public class CrmImportApplicationService {
     /**
      * 这一行有没有致命错误。
      *
-     * <p>20261102-chenweihua：只有 error 级才致命；
+     * <p>：只有 error 级才致命；
      * warning 级（如同名会被更新）这行照导。
      */
     private boolean hasFatalError(List<CrmImportError> errors) {

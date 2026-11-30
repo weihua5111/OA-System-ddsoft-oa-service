@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * POS 月度汇总仓储端口（契约 03 卷 §3.3 pos/list；退货动作回写当月 returns）。
- * 20261116-chenweihua：父伙伴 owner 档子资源；(partner_id, month) 部分唯一，按伙伴+月 upsert。
+ * 父伙伴 owner 档子资源；(partner_id, month) 部分唯一，按伙伴+月 upsert。
  */
 public interface FePartnerPosMonthlyRepository {
 

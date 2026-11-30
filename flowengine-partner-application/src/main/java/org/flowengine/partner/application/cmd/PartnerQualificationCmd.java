@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 伙伴资质证照新增/修改入参（契约 01 卷资源 qualification，附录 A.3）。
- * 20261115-chenweihua：字段以附录 A 为准；version 修改必带。remark 不在对外形状，不收。
+ * 字段以附录 A 为准；version 修改必带。remark 不在对外形状，不收。
  * 修改时 partnerId 不可变更（资质不允许跨伙伴迁移），服务层以存量记录的 partnerId 为准。
  */
 @Data

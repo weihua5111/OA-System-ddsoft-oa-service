@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 薪资沿革追加入参（只增不改不删，hr_salary_history，前端 HrSalaryHistory）。
- * 20261117-chenweihua：薪资敏感字段，展示侧掩码由 Controller/权限层负责（B0-T5）；
+ * 薪资敏感字段，展示侧掩码由 Controller/权限层负责（B0-T5）；
  * sourceDoc 记录来源单据（入职单/转正单/异动单 id）。
  */
 @Data

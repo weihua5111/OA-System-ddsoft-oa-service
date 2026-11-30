@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * Studio 画布文件夹仓储（文档 17 C9）
  *
- * @author chenweihua
  */
 public interface StudioFolderRepository {
 

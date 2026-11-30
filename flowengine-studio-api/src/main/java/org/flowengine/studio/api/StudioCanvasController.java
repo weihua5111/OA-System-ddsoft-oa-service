@@ -15,7 +15,6 @@ import java.util.Map;
 /**
  * Studio 画布 REST（文档 17 N1）
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -59,33 +58,33 @@ public class StudioCanvasController {
 
     /**
      * 新建画布（返回字符串 ID）
-     * 20261008-chenweihua：新增画布改变项目结构，失效 preview-bundle 缓存。
+     * 新增画布改变项目结构，失效 preview-bundle 缓存。
      */
     @PostMapping
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioCanvas entity) {
         Long id = studioCanvasService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
     /**
      * 更新元信息，返回新 revision。
-     * 20261008-chenweihua：保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
+     * 保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
      * 前端保存画布 body 不含 projectId（只有 id/revision/background），
      * 故不能用 key="#entity.projectId"（会得到 null 无法命中缓存项），改为 allEntries 全清。
      */
     @PutMapping
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> edit(@RequestBody StudioCanvas entity) {
-        // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
+        // 保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
         log.debug("[StudioSave] PUT /studio/canvas 到达: canvasId={}, revision={}, backgroundPresent={}",
                 entity.getId(), entity.getRevision(), entity.getBackground() != null);
         return R.ok(studioCanvasService.update(entity));
     }
 
     /**
-     * 20261008-chenweihua：排序变化影响预览顺序，失效 preview-bundle 缓存。
+     * 排序变化影响预览顺序，失效 preview-bundle 缓存。
      */
     @PutMapping("/order")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
@@ -96,7 +95,7 @@ public class StudioCanvasController {
 
     /**
      * 从回收站恢复
-     * 20261008-chenweihua：恢复画布改变项目结构，失效 preview-bundle 缓存。
+     * 恢复画布改变项目结构，失效 preview-bundle 缓存。
      */
     @PutMapping("/restore/{ids}")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
@@ -111,7 +110,7 @@ public class StudioCanvasController {
 
     /**
      * 软删进回收站
-     * 20261008-chenweihua：删除画布改变项目结构，失效 preview-bundle 缓存。
+     * 删除画布改变项目结构，失效 preview-bundle 缓存。
      */
     @DeleteMapping("/{ids}")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
@@ -127,7 +126,7 @@ public class StudioCanvasController {
 
     /**
      * 回收站彻底删除
-     * 20261008-chenweihua：彻底删除画布改变项目结构，失效 preview-bundle 缓存。
+     * 彻底删除画布改变项目结构，失效 preview-bundle 缓存。
      */
     @DeleteMapping("/purge/{ids}")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
@@ -145,7 +144,7 @@ public class StudioCanvasController {
      * body: { "id": "画布id", "folderId": "文件夹id"|null }
      */
     /**
-     * 20261008-chenweihua：画布归属文件夹变化影响预览结构，失效 preview-bundle 缓存。
+     * 画布归属文件夹变化影响预览结构，失效 preview-bundle 缓存。
      */
     @PutMapping("/folder")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")

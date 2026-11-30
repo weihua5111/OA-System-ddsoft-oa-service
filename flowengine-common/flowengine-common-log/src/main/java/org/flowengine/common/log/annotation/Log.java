@@ -8,7 +8,6 @@ import java.lang.annotation.*;
 /**
  * 自定义操作日志记录注解
  *
- * @author 陈伟华
  */
 @Target({ElementType.PARAMETER, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)

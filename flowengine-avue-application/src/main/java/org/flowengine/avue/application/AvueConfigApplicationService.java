@@ -26,7 +26,6 @@ import java.util.Set;
  * 编排领域对象与仓储，提供 CRUD 业务能力。
  * 职责单一：仅负责配置管理的数据流转，不含跨域逻辑。
  *
- * @author FlowEngine Team
  */
 @RequiredArgsConstructor
 @Service
@@ -37,7 +36,7 @@ public class AvueConfigApplicationService {
     /**
      * 列表分页上限
      * <p>
-     * 20261114-chenweihua：pageSize 由客户端直传且此前不设上限，一个 pageSize=100000 的请求就能
+     * pageSize 由客户端直传且此前不设上限，一个 pageSize=100000 的请求就能
      * 把整表拉进内存。取 1000 是为了不打断超级表单下拉的既有取数（前端固定传 999）。
      */
     private static final int MAX_PAGE_SIZE = 1000;
@@ -60,7 +59,7 @@ public class AvueConfigApplicationService {
     /**
      * 配置内容的结构校验器
      * <p>
-     * 20261114-chenweihua：默认 readTree 解析完第一个对象就收手，"{}{}" 这类尾随垃圾会被判为合法，
+     * 默认 readTree 解析完第一个对象就收手，"{}{}" 这类尾随垃圾会被判为合法，
      * 而它落库后配置器加载时照样解析失败。开启 FAIL_ON_TRAILING_TOKENS 让尾随内容也报错。
      */
     private static final ObjectMapper OPTION_JSON_READER = JsonMapper.builder()
@@ -77,7 +76,7 @@ public class AvueConfigApplicationService {
      * @return 分页结果
      */
     public IPage<AvueConfig> selectPage(Integer pageNum, Integer pageSize, String configName, String status) {
-        // 20261114-chenweihua：分页入参一律收敛到合法区间，负数/0/超大值都退回默认或上限
+        // 分页入参一律收敛到合法区间，负数/0/超大值都退回默认或上限
         int safePageNum = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int safePageSize = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
         Page<AvueConfig> page = new Page<>(safePageNum, safePageSize);
@@ -114,7 +113,7 @@ public class AvueConfigApplicationService {
     /**
      * 修改配置（增量更新 + 乐观锁）
      * <p>
-     * 20261114-chenweihua：改为条件更新并回传新版本号——配置是整份覆盖式保存，没有版本校验时
+     * 改为条件更新并回传新版本号——配置是整份覆盖式保存，没有版本校验时
      * 后写者会静默覆盖他人刚存的 option，两边都提示"保存成功"；同时只把前端提交过的列写库，
      * 避免"只改名称"也把 option_json 大字段整块重写一遍。
      *
@@ -175,7 +174,7 @@ public class AvueConfigApplicationService {
     /**
      * 校验配置参数
      * <p>
-     * 20261114-chenweihua：原实现只判非空，三类脏数据因此能一路落库——
+     * 原实现只判非空，三类脏数据因此能一路落库——
      * 超长名称/描述被 PostgreSQL 以 22001 拒绝，前端只看到 500 且不知道是哪个字段；
      * option_json 不是合法 JSON 时，配置器下次打开整页解析失败且无法自救；
      * status 可写任意字符，绕过"0正常/1停用"的语义。

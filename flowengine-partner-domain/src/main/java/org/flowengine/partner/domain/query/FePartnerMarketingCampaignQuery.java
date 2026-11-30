@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 联合营销活动列表查询条件（契约 04 卷通用资源 marketingCampaign / 附录 A.55，owner 档）。
- * 20261116-chenweihua：scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId。
+ * scope=mine|dept|all 由应用服务经 PartnerDataScopeResolver 收敛到 ownerId/deptId。
  */
 @Data
 @Accessors(chain = true)

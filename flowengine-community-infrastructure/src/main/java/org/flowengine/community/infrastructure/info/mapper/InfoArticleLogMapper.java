@@ -7,8 +7,6 @@ import org.flowengine.community.infrastructure.info.persistence.InfoArticleLogPO
 /**
  * 信息文章操作日志 Mapper
  *
- * @author flowengine
- * @since JDK 25
  */
 @Mapper
 public interface InfoArticleLogMapper extends BaseMapper<InfoArticleLogPO> {

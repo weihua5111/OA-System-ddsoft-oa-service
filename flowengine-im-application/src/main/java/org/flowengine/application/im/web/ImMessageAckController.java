@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260908-新增：消息回执确认控制器
+ * 消息回执确认控制器
  * <p>
- * 20260911-修复：强制登录；回执 userId 必须与当前登录用户一致，禁止伪造送达状态。
+ * 强制登录；回执 userId 必须与当前登录用户一致，禁止伪造送达状态。
  */
 @Slf4j
 @RestController

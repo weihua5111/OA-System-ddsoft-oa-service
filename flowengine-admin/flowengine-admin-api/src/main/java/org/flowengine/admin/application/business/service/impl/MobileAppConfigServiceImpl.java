@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 移动端整体配置服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

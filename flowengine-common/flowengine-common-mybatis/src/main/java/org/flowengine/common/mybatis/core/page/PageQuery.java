@@ -18,7 +18,6 @@ import java.util.List;
 /**
  * 分页查询实体类
  *
- * @author 陈伟华
  */
 @Data
 public class PageQuery implements Serializable {

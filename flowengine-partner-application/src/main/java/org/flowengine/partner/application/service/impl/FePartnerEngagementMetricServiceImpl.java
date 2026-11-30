@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 伙伴参与度指标应用服务（契约 01 卷资源 engagementMetric，owner 档子资源）。
- * 20261116-chenweihua：只注入 Repository 端口（参与度端口 + 主档端口）。
+ * 只注入 Repository 端口（参与度端口 + 主档端口）。
  *
  * <p><b>activeScore / level 是可编辑字段</b>（PvEngagementTable 表单显式传值）：
  * create 缺省按种子公式算 activeScore = min(100, round(loginDays*1.6 + profileCompleteness*0.2

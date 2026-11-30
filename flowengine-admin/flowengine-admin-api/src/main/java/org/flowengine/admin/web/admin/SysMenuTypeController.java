@@ -47,7 +47,7 @@ public class SysMenuTypeController {
 
     /**
      * 获取默认菜单类型（供侧栏菜单渲染用，无需权限，只要登录即可）
-     * 20260718-陈伟华-改造：返回 Map 形式的大数 ID 字符串（idStr），解决前端 JS 大数精度丢失问题
+     * 改造：返回 Map 形式的大数 ID 字符串（idStr），解决前端 JS 大数精度丢失问题
      * 字段格式与 MenuCompatController#getMenuType 列表项保持一致，便于前端统一处理
      */
     @SaCheckLogin
@@ -71,7 +71,7 @@ public class SysMenuTypeController {
         item.put("choose", "1".equals(defaultType.getIsDefault()) ? 1 : 0);
         item.put("createBy", defaultType.getCreateBy());
         item.put("createTime", defaultType.getCreateTime());
-        // 20261117-chenweihua-应用按钮：透出类型级「更多设置」配置字段，供顶栏九点应用按钮解析弹框
+        // 透出类型级「更多设置」配置字段，供顶栏九点应用按钮解析弹框
         // more=app 时：pushType(2菜单/1URL/0剩余) moreCss(样式1-6) iconLocal(0左/1右) pointUrl/windowWidth/windowHeight
         item.put("more", defaultType.getMore());
         item.put("pushType", defaultType.getPushType());

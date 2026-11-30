@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 项目类型模板接口（20261127-chenweihua，契约 05 §2）
+ * 项目类型模板接口（，契约 05 §2）
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -33,8 +33,6 @@ import org.springframework.web.bind.annotation.*;
  *   <li>若发现 etag 冲突，前端走 {@code /diff} 合并后重新调 {@code /save}</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Slf4j
 @RestController
@@ -108,7 +106,7 @@ public class StepSettingCommandController {
     public R<StepSettingDiffResponse> diff(
             @Parameter(description = "流程模型 ID", required = true) @RequestParam String modelId,
             @Parameter(description = "BPMN 节点 ID", required = true) @RequestParam String stepId,
-            // 20261016-chenweihua：补版本参数。不传时后端取「该 step 任意版本里最新的那条」，
+            // 补版本参数。不传时后端取「该 step 任意版本里最新的那条」，
             // 编辑器编辑 V1 却拿 V8 来比，合并结果会把 V8 的值写进 V1。
             @Parameter(description = "业务版本号（可选；强烈建议传，否则 diff 会跨版本比对）")
             @RequestParam(required = false) Integer procVersion,

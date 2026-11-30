@@ -18,8 +18,6 @@ import java.util.Map;
  * <p>新增查询方法时，SQL 的过滤条件必须与迁移前的调用点逐字一致，不得"顺手"追加条件
  * （例如不得在 del_flag 上加 OR IS NULL），以保证行为等价。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface ProcessDefinitionQueryRepository {
 

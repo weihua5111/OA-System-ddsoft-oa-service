@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 开标记录仓储实现（06 卷）。20261117-chenweihua：每标段一份；selectAll 供废标率/已开标标段数指标；零裸 SQL。
+ * 开标记录仓储实现（06 卷）。：每标段一份；selectAll 供废标率/已开标标段数指标；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

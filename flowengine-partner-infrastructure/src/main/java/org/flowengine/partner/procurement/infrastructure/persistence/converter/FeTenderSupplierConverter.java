@@ -4,7 +4,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderSupplier;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderSupplierPO;
 
 /**
- * 投标供应商实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：categories/qualifications JSON 透传；全字段直映射。
+ * 投标供应商实体 ↔ PO 转换器（06 卷，手写）。：categories/qualifications JSON 透传；全字段直映射。
  */
 public final class FeTenderSupplierConverter {
 

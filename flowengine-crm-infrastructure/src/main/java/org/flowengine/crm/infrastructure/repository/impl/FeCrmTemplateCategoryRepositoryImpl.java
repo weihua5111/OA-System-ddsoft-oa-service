@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261102-chenweihua
  * 模板分类仓储实现（BP-07）。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导。

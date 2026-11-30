@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
  * 考勤配置实体
  * 参考若依考勤设置功能
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

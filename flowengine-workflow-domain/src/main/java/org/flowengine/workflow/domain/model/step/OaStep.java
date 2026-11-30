@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  * 字段与 {@code OaStepPO} 逐字同名同序，保留 modelid / stepid / ordnum / vstepid 这一历史小写命名，
  * 不做任何驼峰化"优化"，否则会与既有自定义 SQL 的参数名脱节。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

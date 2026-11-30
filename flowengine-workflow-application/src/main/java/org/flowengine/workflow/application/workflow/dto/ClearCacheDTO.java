@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 清理缓存请求DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "清理缓存请求DTO")
 @Data

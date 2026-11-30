@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴变更流水（契约 01 卷资源 changelog，表 fe_partner_change_log）。
- * 20261115-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
  *
  * <p><b>只写不改</b>（契约 01 卷 §1.6）：任何人不得 UPDATE/DELETE，
  * 因此 version 不对外暴露（无修改路径），仓储端口也不提供 update/delete。

@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 采购流程审计（契约 06 卷 §6.10，表 fe_tender_audit，附录 A.100.25 AuditEntry）。
- * 20261117-chenweihua：只增不改不删；成功与拦截都写。actor 从 token 派生（不接收客户端自报）。
+ * 只增不改不删；成功与拦截都写。actor 从 token 派生（不接收客户端自报）。
  * at 带小时 yyyy-MM-dd HH:mm:ss；result success/blocked。附录未列 version。
  */
 @Data

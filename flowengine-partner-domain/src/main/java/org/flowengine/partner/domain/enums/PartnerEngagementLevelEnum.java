@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 参与度健康度等级（契约 01 卷 §1.4 / 附录 A.17 engagementMetric.level）。
- * 20261116-chenweihua：v1.1 勘误 —— 旧稿 high/medium/low 为笔误，
+ * v1.1 勘误 —— 旧稿 high/medium/low 为笔误，
  * level（数据层参与度等级）与 quadrant（四象限健康等级）均取 excellent/good/watch/risk。
  * label 逐字取 demo governance.ts engagementLevelLabel。
  *

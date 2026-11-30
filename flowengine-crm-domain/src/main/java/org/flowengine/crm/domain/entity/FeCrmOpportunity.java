@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 商机。
- * 20261026-chenweihua：商机是销售管道的唯一载体，客户、联系人、产品报价都挂在它下面；
+ * 商机是销售管道的唯一载体，客户、联系人、产品报价都挂在它下面；
  * 订单由商机转出（转出后商机置赢单），所以商机一旦赢单就不再是「还在谈的单子」。
  *
  * <p><b>金额用 BigDecimal</b>：报价要按分累加，double 的二进制误差会在多产品汇总时
@@ -73,7 +73,7 @@ public class FeCrmOpportunity implements Serializable {
 
     /**
      * 产品报价，jsonb 文本（契约 §2.1 形状：productId / productName / price / quantity / amount）。
-     * 20261026-chenweihua：出参用 JsonbTextSerializer 还原成数组，前端按契约形状直接用。
+     * 出参用 JsonbTextSerializer 还原成数组，前端按契约形状直接用。
      */
     @JsonSerialize(using = JsonbTextSerializer.class)
     private String products;
@@ -89,7 +89,7 @@ public class FeCrmOpportunity implements Serializable {
 
     /**
      * 商机来源。
-     * 20261030-chenweihua（BP-09）：口径与线索 / 客户来源一致
+     * 09）：口径与线索 / 客户来源一致
      * （visit / phone / online / referral / exhibition / other）——
      * 原型《全部商机》的主筛选行与高级搜索面板都有这一位，此前库上没有对应列。
      */
@@ -97,13 +97,13 @@ public class FeCrmOpportunity implements Serializable {
 
     /**
      * 商机分类。
-     * 20261030-chenweihua（BP-09）：new_customer / old_customer / channel / inquiry。
+     * 09）：new_customer / old_customer / channel / inquiry。
      */
     private String category;
 
     /**
      * 商机类型。
-     * 20261030-chenweihua（BP-09）：product / service / renew。
+     * 09）：product / service / renew。
      */
     private String oppType;
 
@@ -147,7 +147,7 @@ public class FeCrmOpportunity implements Serializable {
     /**
      * 未跟进天数。
      *
-     * <p>20261030-chenweihua（BP-09）：原型的商机列表默认列里有「最后跟进」与「未跟进天数」，
+     * <p>：原型的商机列表默认列里有「最后跟进」与「未跟进天数」，
      * 它是「距上次跟进过了多少天」算出来的，不是库里的一列 ——
      * 放在这里算，表格与导出文件里的数字必然一致。
      *
@@ -158,7 +158,7 @@ public class FeCrmOpportunity implements Serializable {
     /**
      * 1 置顶。
      *
-     * <p>20261105-chenweihua（BP-14）：原型《客户列表》《销售线索》《公共线索》《全部商机》
+     * <p>：原型《客户列表》《销售线索》《公共线索》《全部商机》
      * 《全部订单》《回款管理》《公海客户》《垃圾客户》的行内动作与底栏「更多操作」里都有
      * 「置顶 / 置顶记录」，此前因库里没有对应字段只能如实提示「后端未接入」。
      * 现在补上 is_top 标记列：置顶的记录在列表里排最前（与 is_key 重点客户同性质的标志位）。

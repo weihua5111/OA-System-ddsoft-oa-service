@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 行数据持久化对象（fe_data_query_data）。
- * 20261116-chenweihua：vals 是 jsonb（列下标 → 文本），match_key 是等值索引列。
+ * vals 是 jsonb（列下标 → 文本），match_key 是等值索引列。
  */
 @Data
 @Accessors(chain = true)

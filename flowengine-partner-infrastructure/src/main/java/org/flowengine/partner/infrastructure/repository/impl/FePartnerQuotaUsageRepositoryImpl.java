@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 配额占用/释放流水仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：只追加；列表 create_time DESC, id DESC；countOccupy 与部分唯一索引同口径。
+ * 只追加；列表 create_time DESC, id DESC；countOccupy 与部分唯一索引同口径。
  */
 @RequiredArgsConstructor
 @Repository

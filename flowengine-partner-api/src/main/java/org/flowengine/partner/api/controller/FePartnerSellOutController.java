@@ -24,12 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 动销汇总通用资源接口（契约 03 卷通用资源 sellOut / 附录 A.46：/partner/sellOut）。
  *
- * <p>20261116-chenweihua：桥接简化形状，通用 CRUD；与专项终端动销订单（channel/sellout）是两个资源。
+ * <p>：桥接简化形状，通用 CRUD；与专项终端动销订单（channel/sellout）是两个资源。
  * 入参为 PartnerSellOutSummaryCmd（避免与终端报单 PartnerSelloutCmd 在大小写不敏感文件系统同名冲突）。
  * 接口形状统一 GET list / GET {id} / POST / PUT / DELETE；list 直接返回 TableDataInfo（顶层 rows）。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerSellOutController")

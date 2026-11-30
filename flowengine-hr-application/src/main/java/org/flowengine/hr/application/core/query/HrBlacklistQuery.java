@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 黑名单列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：name 模糊，phone 精确。
+ * name 模糊，phone 精确。
  */
 @Data
 @Accessors(chain = true)

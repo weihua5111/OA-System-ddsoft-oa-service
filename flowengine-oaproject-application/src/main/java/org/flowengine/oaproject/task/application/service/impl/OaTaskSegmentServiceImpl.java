@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
 /**
  * 任务拆分段服务实现（B-P2-06）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskSegmentServiceImpl implements OaTaskSegmentService {

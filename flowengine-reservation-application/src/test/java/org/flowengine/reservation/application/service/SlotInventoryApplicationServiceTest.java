@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 时段库存测试（时段生成 / 例外应用 / 占用释放语义）。
- * 20261007-chenweihua：并发防超卖另有SlotInventoryConcurrencyTest 连真库跑，
+ * 并发防超卖另有SlotInventoryConcurrencyTest 连真库跑，
  * 本类只覆盖不依赖数据库的那部分——
  * 展开算法与例外裁剪写错不会抛异常，只会让运营看到「今天多了几个奇怪的时段」，
  * 属于必须钉住却钉不住的那类问题。

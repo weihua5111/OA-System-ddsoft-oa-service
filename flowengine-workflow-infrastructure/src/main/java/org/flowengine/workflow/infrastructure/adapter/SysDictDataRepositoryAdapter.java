@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
  * PO 与领域模型逐字段手写互转（禁反射/BeanUtils），自定义 SQL 原样转发。
  * 本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

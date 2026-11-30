@@ -12,10 +12,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 20261107-chenweihua-日程工作情况回复仓储实现
+ * 日程工作情况回复仓储实现
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Repository
 @RequiredArgsConstructor

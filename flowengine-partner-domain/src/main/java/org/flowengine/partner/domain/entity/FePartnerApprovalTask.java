@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 统一审批待办（契约 05 卷 §5.9 专项族 workflow，表 fe_partner_approval_task，迁移 53）。
- * 20261116-chenweihua：种子 20 条 ap01–ap20（id 9261–9280），运行期 handle（approve/reject/delegate/withdraw）。
+ * 种子 20 条 ap01–ap20（id 9261–9280），运行期 handle（approve/reject/delegate/withdraw）。
  *
  * <p>纯 POJO；对外字段以附录 A.100.20 为准
  * （id/bizNo/source/partnerId/title/amount/submitter/submittedAt/currentNode/status/delegateTo?/trail[]）。

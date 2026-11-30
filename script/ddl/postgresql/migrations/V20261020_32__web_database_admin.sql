@@ -1,4 +1,4 @@
--- 20261013-chenweihua：Web 数据库管理 —— 数据编辑审计表 + 权限串种子
+-- Web 数据库管理 —— 数据编辑审计表 + 权限串种子
 --
 -- 一、db_data_audit_log：数据行编辑审计（B2 / F3.5）
 -- 二、sys_menu 权限串播种（F6.3）
@@ -13,7 +13,7 @@ BEGIN;
 -- 为什么必须记 before_value：只记改后值等于没审计 ——
 --    数据被误改后既无法追溯原始内容，也就无法「改回去」。
 --
--- 20261014-chenweihua 修复：id 原先只写 BIGINT PRIMARY KEY，没有自增、也没有默认值，
+-- 修复：id 原先只写 BIGINT PRIMARY KEY，没有自增、也没有默认值，
 --    而写入侧 TableDataServiceImpl.writeAudit 的 INSERT 并不包含 id 列 ⇒
 --    每次写审计都报 null value in column "id" ... violates not-null constraint，
 --    又被 catch 静默吞掉（只打 ERROR 日志）⇒ 审计 100% 不落库（表里 0 行），

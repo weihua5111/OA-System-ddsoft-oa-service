@@ -13,8 +13,6 @@ import java.util.Optional;
 /**
  * 共享步骤组件
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -47,7 +45,7 @@ public class ShareStepComponent {
         Optional<ShareStepConfig> existing = shareStepConfigRepository.findById(dto.getId());
         ShareStepConfig config = existing.orElseThrow(() -> new WorkflowBusinessException("共享配置不存在"));
 
-        // 20261013-A0-2 既有语义：只覆盖这四个字段，stepKey/stepName/procId 保持库中原值
+        // 既有语义：只覆盖这四个字段，stepKey/stepName/procId 保持库中原值
         config.setUserName(dto.getUserName());
         config.setStepConfig(dto.getStepConfig());
         config.setShareType(dto.getShareType());
@@ -65,7 +63,7 @@ public class ShareStepComponent {
             throw new WorkflowBusinessException("无权删除他人的共享配置");
         }
 
-        // 20261013-A0-2 软删：delFlag=1 + 整条 update，不是物理 delete
+        // 软删：delFlag=1 + 整条 update，不是物理 delete
         config.setDelFlag(1);
         config.setUpdateTime(LocalDateTime.now());
         shareStepConfigRepository.update(config);
@@ -85,7 +83,7 @@ public class ShareStepComponent {
     }
 
     public ShareStepConfig getShareConfigDetail(Long id) {
-        // 20261013-A0-2 端口用 Optional 表达"查不到"，此处摊平回 null 保持原返回契约
+        // 端口用 Optional 表达"查不到"，此处摊平回 null 保持原返回契约
         return shareStepConfigRepository.findById(id).orElse(null);
     }
 

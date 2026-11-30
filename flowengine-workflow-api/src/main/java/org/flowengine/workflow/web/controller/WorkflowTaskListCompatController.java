@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 20261029-chenweihua：{@code GET /workflow/task/list} 兼容端点。
+ * {@code GET /workflow/task/list} 兼容端点。
  *
  * <p><b>背景（线上报错）</b>：日志出现
  * {@code WorkflowBusinessException: 任务不存在: list}。原因是老前端把任务列表打在
@@ -39,8 +39,6 @@ import java.util.Map;
  * 前端无需区分。注入 compat 控制器而不是复制其筛选/分页代码，
  * 是为了保证两条入口的行为永远一致（口径只有一份）。
  *
- * @author ChenWeihua
- * @since 2026-10-29
  */
 @RestController
 @RequiredArgsConstructor

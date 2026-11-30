@@ -24,7 +24,7 @@ import java.util.Set;
 /**
  * 合同风险应用服务（Tab9 风险预警）
  *
- * <p>20261106-chenweihua 三件事在本类做（同 {@link SysContractSubAppService} 分层约定）：</p>
+ * <p> 三件事在本类做（同 {@link SysContractSubAppService} 分层约定）：</p>
  * <ul>
  *   <li><b>码值翻译</b>：categoryName / levelName / statusName 由字典现算，中文映射只在
  *       这一处维护，前端列表不再各写一份。</li>

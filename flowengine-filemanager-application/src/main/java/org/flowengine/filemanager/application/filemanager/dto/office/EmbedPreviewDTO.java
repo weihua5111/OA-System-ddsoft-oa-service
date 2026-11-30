@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * 20260405-嵌入预览DTO
  */
 public class EmbedPreviewDTO {
 

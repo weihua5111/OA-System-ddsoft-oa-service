@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 角色
  *
- * @author 陈伟华
  */
 
 @Data

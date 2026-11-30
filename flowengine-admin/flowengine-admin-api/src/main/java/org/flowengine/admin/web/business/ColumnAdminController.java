@@ -27,7 +27,6 @@ import java.util.Map;
  * NoResourceFoundException 报 500。本控制器提供 list / tree 接口，
  * 供前端 add-business-setting.vue、basics-setting.vue 等栏目下拉选择场景使用。
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController("feColumnAdminController")

@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * OA产品订单 PO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class OaProductOrderPO {

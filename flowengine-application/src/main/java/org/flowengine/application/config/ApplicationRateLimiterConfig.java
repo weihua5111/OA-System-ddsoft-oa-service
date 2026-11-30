@@ -21,8 +21,7 @@ import java.time.Duration;
  * <p>
  * 配置开关：flowengine.application.ratelimiter.enabled（默认true）
  *
- * @author ChenWeihua
- * @note 20260402-新增，JDK 25限流配置
+ * ，JDK 25限流配置
  */
 @AutoConfiguration
 @Slf4j

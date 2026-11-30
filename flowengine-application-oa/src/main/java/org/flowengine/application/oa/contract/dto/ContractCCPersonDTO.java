@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 合同抄送人DTO
  *
- * @author 陈伟华
  */
 public class ContractCCPersonDTO implements Serializable {
 

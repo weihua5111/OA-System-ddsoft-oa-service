@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 /**
  * 统计快照指标值解析工具。
- * 20261007-chenweihua：P5 审计收口。
+ * P5 审计收口。
  *
  * <p>快照表的 metric_value 是 jsonb（{@code {"v": 数值, "dims": {...}}}），
  * 但统计侧只需要 v。原先 BiQueryApplicationService 与 StatSnapshotApplicationService

@@ -7,12 +7,10 @@ import java.util.List;
 /**
  * 流程收藏仓储接口（domain 端口）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 FavoriteProcessApplicationService 对
+ * <p> 第 6 批新增：把 FavoriteProcessApplicationService 对
  * infrastructure WfFavoritePO/WfFavoriteMapper 的依赖收敛为领域语义，
  * 出参复用领域模型 {@link WfFavorite}。只放当前真正被调用的方法。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface WfFavoriteRepository {
 

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 线索（契约 05 卷 §5.2 opportunity 族 / 附录 A.100.9，真源 demo/opportunity.ts Lead）。
- * 20261116-chenweihua：owner 档，自有归属列；契约未定义 create 端点，转化走 lead/convert。
+ * owner 档，自有归属列；契约未定义 create 端点，转化走 lead/convert。
  * 日期对外 yyyy-MM-dd 文本。
  */
 @Data

@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 场景分类应用服务。
- * 20261007-chenweihua：D-1 补齐 /reservation/scene/{page,save,remove}，对齐 §1.4 冻结契约。
+ * 1 补齐 /reservation/scene/{page,save,remove}，对齐 §1.4 冻结契约。
  * 此前 FeRsvScene 仅有实体与仓储、无应用服务，后台「场景管理」页 404。
  * 本服务只做场景自身的 CRUD，feature_flags 的差异开关由聚合层另取，不在此展开。
  */

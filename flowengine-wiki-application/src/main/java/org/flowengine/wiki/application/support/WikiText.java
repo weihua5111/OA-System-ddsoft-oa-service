@@ -5,7 +5,7 @@ import org.owasp.html.PolicyFactory;
 
 /**
  * 百科富文本入站处理。
- * 20261127-chenweihua：与 answer 域 HtmlSanitizer 同源，但百科额外需要「摘要自动截取」，
+ * 与 answer 域 HtmlSanitizer 同源，但百科额外需要「摘要自动截取」，
  * 故把「清洗 + 去标签」合在这一个工具类，避免两处实现漂移。
  *
  * <p>为什么必须在写侧清洗：正文以 HTML 存储并在前端 v-html 渲染，

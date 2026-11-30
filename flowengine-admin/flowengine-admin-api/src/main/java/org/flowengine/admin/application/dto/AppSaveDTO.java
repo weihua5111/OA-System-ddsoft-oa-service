@@ -11,7 +11,6 @@ import java.io.Serializable;
 /**
  * 应用保存DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "应用保存DTO")
 public class AppSaveDTO implements Serializable {

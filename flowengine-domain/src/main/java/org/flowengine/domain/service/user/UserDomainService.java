@@ -10,8 +10,6 @@ import org.springframework.stereotype.Service;
 /**
  * 用户领域服务
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Service
 public class UserDomainService {

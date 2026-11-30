@@ -21,7 +21,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * 20261013-chenweihua: 脱离流程的表单数据写入测试（批次 B4 / F4.4 F4.5 F4.6）
+ * 脱离流程的表单数据写入测试（批次 B4 / F4.4 F4.5 F4.6）
  *
  * <p>开发时间：2026-10-13，作者：chenweihua</p>
  *

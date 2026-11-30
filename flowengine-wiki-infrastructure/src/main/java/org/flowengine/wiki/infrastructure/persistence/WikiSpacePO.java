@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261127-chenweihua
  * 百科空间持久化对象（fe_wiki_space）——字段与 V20261127_11 迁移列一一对应。
  * 表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  */

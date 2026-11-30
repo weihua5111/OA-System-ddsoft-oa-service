@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 流程步骤定义仓储接口（DDD 端口），对应 {@code fe_workflow_step_definition} 表。
  * <p>
- * 20261014-A0-2 第 6 批新增：{@code WorkflowStepDefinitionService} 原直接注入
+ * 2 第 6 批新增：{@code WorkflowStepDefinitionService} 原直接注入
  * {@code WorkflowStepDefinitionMapper}，本端口按 A0-2 范式（端口缺方法追加到接口末尾、
  * 适配器逐字段手写互转）承接其全部数据访问。
  * <p>
@@ -17,8 +17,6 @@ import java.util.List;
  * {@code proc_id / step_key / assignee_value / allow_cc} 等字段无一一对应关系，
  * 强行复用会让两张表的 SQL 口径互相污染，故新建独立薄端口。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface WorkflowStepDefinitionRepository {
 

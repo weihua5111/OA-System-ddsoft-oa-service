@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Size;
 /**
  * 同步消息传输对象
  *
- * @author 陈伟华
  */
 public record SyncMessageDTO(
     @NotBlank(message = "消息ID不能为空")

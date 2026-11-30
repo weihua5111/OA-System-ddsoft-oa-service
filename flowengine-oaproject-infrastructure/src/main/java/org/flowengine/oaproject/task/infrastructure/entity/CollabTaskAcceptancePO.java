@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  * <p>result：0=待验收 1=通过 2=驳回；mode：single/counter/level；
  * pass_count 累计通过人数，需达到 required_count 才视为通过（会签/逐级）。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_acceptance")

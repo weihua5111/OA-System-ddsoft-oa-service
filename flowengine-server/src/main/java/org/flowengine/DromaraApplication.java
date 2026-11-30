@@ -37,7 +37,6 @@ import java.util.regex.Pattern;
  *
  * <p>Future goal: Gradually converge the current "explicit module aggregation" to "kernel launcher + module auto-plug" mode.
  *
- * @author 陈伟华
  */
 @EnableScheduling
 @SpringBootApplication(scanBasePackages = {"org.flowengine"},
@@ -56,9 +55,9 @@ public class DromaraApplication {
     private static final int DEFAULT_PORT = 8083;
 
     /**
-     * 20260507-陈伟华-从配置读取端口号
-     * 20260603-修复：YAML 文件包含 --- 分隔符，需要使用 loadAll 读取所有文档
-     * 20261025-chenweihua-修复占位符场景（连 PostgreSQL 18.6 期间实测踩到）：
+     * 从配置读取端口号
+     * YAML 文件包含 --- 分隔符，需要使用 loadAll 读取所有文档
+     * 修复占位符场景（连 PostgreSQL 18.6 期间实测踩到）：
      * 【为什么】原实现只在 port 是数字时才返回，但 application.yml 里写的是
      *   server.port: ${SERVER_PORT:8083} —— 它是字符串，永远走不到数字分支，
      *   结果一律回落成 8083。
@@ -74,7 +73,7 @@ public class DromaraApplication {
      */
     private static int getServerPort(String[] args) {
         // ① 命令行参数 --server.port=xxx
-        //    20261026-chenweihua：Spring Boot 的命令行参数优先级高于系统属性，
+        //    Spring Boot 的命令行参数优先级高于系统属性，
         //    但它们不互斥 —— 只读系统属性时，java -jar app.jar --server.port=18083
         //    会被算成 8083，于是端口自清理去杀 8083 上的进程，
         //    把同机另一个实例（如同事 IDEA 里跑的开发环境）连坐杀掉。
@@ -131,7 +130,7 @@ public class DromaraApplication {
     }
 
     /**
-     * 20261026-chenweihua：从启动参数里找 --server.port 的值。
+     * 从启动参数里找 --server.port 的值。
      * <p>Spring Boot 支持 {@code --server.port=18083} 与 {@code --server.port 18083} 两种写法，
      * 两种都要认 —— 只认一种的话，另一种写法启动的进程会拿着错误的端口去清理别人。
      *
@@ -158,8 +157,8 @@ public class DromaraApplication {
     }
 
     /**
-     * 20260507-陈伟华-检测并清理占用端口的进程（平台分发入口）
-     * 20261029-chenweihua-不再对非 Windows 平台一跳过之：打包部署到 Linux 主机
+     * 检测并清理占用端口的进程（平台分发入口）
+     * 不再对非 Windows 平台一跳过之：打包部署到 Linux 主机
      *   （非容器，如 systemd / nohup 直启 java -jar）时，端口残留同样会导致启动失败，
      *   必须同样检测并清理。按 OS 分发：
      *   - Windows → netstat -ano + taskkill
@@ -181,8 +180,8 @@ public class DromaraApplication {
     }
 
     /**
-     * 20261025-chenweihua-检测并清理占用端口的进程（Windows 路径）
-     * 20261029-chenweihua-重构为按平台分发：Windows 走 netstat/taskkill，
+     * 检测并清理占用端口的进程（Windows 路径）
+     * 重构为按平台分发：Windows 走 netstat/taskkill，
      *   Linux 走 /proc 反查 + kill，其余平台跳过（见 checkAndClearPort）。
      * @param port 要检测的端口
      * @param pw   输出流
@@ -267,7 +266,7 @@ public class DromaraApplication {
     }
 
     /**
-     * 20261029-chenweihua-Linux 下检测并清理占用端口的进程。
+     * Linux 下检测并清理占用端口的进程。
      * 【为什么不用 netstat/lssof】精简容器镜像（如 eclipse-temurin 的 Ubuntu 基底）
      *   默认不装 net-tools 和 lsof，依赖外部命令会像之前那样报 "Exec failed, error: 2"。
      *   /proc 内核虚拟文件系统则一定存在：
@@ -389,7 +388,7 @@ public class DromaraApplication {
     }
 
     /**
-     * 20261029-chenweihua-终止 Linux 进程：先 SIGTERM，2 秒内未退出再 SIGKILL。
+     * 终止 Linux 进程：先 SIGTERM，2 秒内未退出再 SIGKILL。
      * <p>ProcessHandle.destroy 对应 SIGTERM；Linux 下 ProcessHandle 实现了
      * destroyForcibly（等价 kill -9），无需 shell 出去调 kill 命令。
      *
@@ -437,7 +436,7 @@ public class DromaraApplication {
     }
 
     /**
-     * 20261025-chenweihua-解析端口字符串为正整数。
+     * 解析端口字符串为正整数。
      * 【为什么】端口来源有三种（系统属性 / 环境变量 / YAML 字面量），
      *   任何一种都可能是空串或非数字，统一在这里做一次安全转换，
      *   解析不出正整数时返回 -1 表示「无效，由调用方决定回落到哪一级」。
@@ -458,7 +457,7 @@ public class DromaraApplication {
     }
 
     /**
-     * 20261025-chenweihua-解析 ${NAME:default} 形式的占位符。
+     * 解析 ${NAME:default} 形式的占位符。
      * 【为什么】application.yml 里端口写的是 ${SERVER_PORT:8083}，
      *   读到的永远是这串字面量，必须取出实际值。
      *   优先取环境变量（与 Spring Boot 的 relaxed binding 一致），
@@ -484,7 +483,7 @@ public class DromaraApplication {
     }
 
     /**
-     * 20261025-chenweihua-判断当前是否 Windows 平台。
+     * 判断当前是否 Windows 平台。
      * 【为什么】端口自清理依赖 Windows 的 netstat / taskkill，
      *   跨平台调用会报错并被误判成「端口被占用」，故先做平台判断。
      *
@@ -496,7 +495,7 @@ public class DromaraApplication {
     }
 
     /**
-     * 20261029-chenweihua-判断当前是否 Linux 平台。
+     * 判断当前是否 Linux 平台。
      * <p>端口自清理的 Linux 路径依赖 /proc 虚拟文件系统，
      *   macOS 虽同为类 Unix 但没有 /proc，且按需求约定不支持 mac，
      *   故此处严格匹配 os.name 含 "linux"。
@@ -510,10 +509,8 @@ public class DromaraApplication {
 
     public static void main(String[] args) {
         PrintWriter pw = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
-        // 20260825-陈伟华-启动总计时（覆盖端口检测等全部前置步骤）
         long bootStart = System.currentTimeMillis();
 
-        // 20260507-陈伟华-从配置文件读取端口号
         int serverPort = getServerPort(args);
 
         // 端口自清理只服务于本机开发；生产环境禁止由应用进程终止同机其它服务。
@@ -535,14 +532,14 @@ public class DromaraApplication {
 
         SpringApplication application = new SpringApplication(DromaraApplication.class);
         application.setApplicationStartup(new BufferingApplicationStartup(2048));
-        // 20260825-启动过程进度打印：各生命周期阶段输出耗时，避免长时间静默空白
+        // 各生命周期阶段输出耗时，避免长时间静默空白
         application.addListeners(new StartupProgressListener());
         // 慢 Bean 探针 + Bean 初始化进度条：传入 BeanFactory 用于惰性读取总 Bean 数作进度分母
         application.addInitializers(context ->
                 context.getBeanFactory().addBeanPostProcessor(new SlowBeanProbe(context.getBeanFactory())));
         application.run(args);
 
-        // 20260827-启动完成精简总结（profile + 端口 + 耗时 + 访问地址，单次输出，避免与 StartupSuccessListener 重复）
+        // + 端口 + 耗时 + 访问地址，单次输出，避免与 StartupSuccessListener 重复）
         long costMs = System.currentTimeMillis() - bootStart;
         String startedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
         String activeProfile = System.getProperty("spring.profiles.active", "");
@@ -555,7 +552,7 @@ public class DromaraApplication {
     }
 
     /**
-     * 20260825-陈伟华-将毫秒耗时格式化为可读文本：<1s 显示毫秒，<60s 显示秒，否则显示 分+秒
+     * 将毫秒耗时格式化为可读文本：<1s 显示毫秒，<60s 显示秒，否则显示 分+秒
      */
     private static String formatDuration(long ms) {
         if (ms < 1000) {

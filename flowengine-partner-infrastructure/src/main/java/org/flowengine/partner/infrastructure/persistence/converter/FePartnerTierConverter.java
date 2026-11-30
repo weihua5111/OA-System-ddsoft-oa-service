@@ -6,7 +6,6 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerTierPO;
 import java.time.format.DateTimeFormatter;
 
 /**
- * 20261116-chenweihua
  * FePartnerTier 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  *
  * <p><b>updatedAt 映射 update_time 列</b>（迁移 10 口径，不另设列）：

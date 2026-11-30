@@ -11,10 +11,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 20260401-陈伟华-新增：流程数据监听服务
+ * 新增：流程数据监听服务
  * 接收工作流模块的数据变更消息，实现流程数据的IM监控通知
  *
- * @author ChenWeihua
  */
 @Service
 public class FlowDataListenerService {

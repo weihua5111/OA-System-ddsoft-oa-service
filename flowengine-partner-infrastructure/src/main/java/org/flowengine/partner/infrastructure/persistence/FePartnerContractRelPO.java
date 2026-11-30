@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 伙伴合同/客户关联持久化对象（fe_partner_contract_rel）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * amount numeric(18,2) 万元；sign_date/expire_date date 列用 LocalDate；remark 列不映射。

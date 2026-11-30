@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 流程抄送Mapper - 对应 fe_wf_inst_cc 表
  * 
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface InstCCMapper extends BaseMapper<InstCCPO> {
@@ -18,7 +16,7 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
     List<InstCCPO> selectByInstId(@Param("instId") String instId);
 
     /**
-     * 20260805-P0-fix (#20)：按 (instId, stepId) 查抄送人，用于 resolveCcUser。
+     * fix (#20)：按 (instId, stepId) 查抄送人，用于 resolveCcUser。
      * <p>user_config 配置 ccUser 会调用此接口解析本步骤的抄送人列表。
      * <p>为何不复用 selectByInstIdAndUserId：缺少 stepId 维度会拉全实例抄送，污染解析结果。
      */
@@ -84,7 +82,7 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
     long countUnreadByCcUserId(@Param("userId") String userId);
 
     /**
-     * 20260804-新增：抄送给我的、对应流程仍在运行中的实例数。
+     * 抄送给我的、对应流程仍在运行中的实例数。
      * 用于【抄送我的】tab 右上角显示"运行中"角标。
      * <p>关联 fe_wf_inst_info，过滤 status NOT IN (3, 9, 99)（流程未结束）。
      */
@@ -97,7 +95,7 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
     long countCcToUserRunning(@Param("userId") String userId);
 
     /**
-     * 20260804-新增：抄送给我的、对应流程 status===1（进行中）的实例数。
+     * 抄送给我的、对应流程 status===1（进行中）的实例数。
      * 等价于 /task/copy（抄送我的）列表里 status===1 的行数。
      * <p>与 countCcToUserRunning 的差别：后者含挂起（status=2），本方法精确 status=1。
      */
@@ -110,7 +108,7 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
     long countCcToUserRunningStatus1(@Param("userId") String userId);
 
     /**
-     * 20260804-新增：我发起的抄送、对应流程仍在运行中的实例数。
+     * 我发起的抄送、对应流程仍在运行中的实例数。
      * 用于【我抄送的】tab 右上角显示"运行中"角标。
      */
     @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c " +
@@ -122,7 +120,7 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
     long countCcFromUserRunning(@Param("userId") String userId);
 
     /**
-     * 20260804-新增：我发起的抄送、对应流程 status===1（进行中）的实例数。
+     * 我发起的抄送、对应流程 status===1（进行中）的实例数。
      * 等价于 /task/my-sent-cc（我抄送的）列表里 status===1 的行数。
      */
     @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c " +

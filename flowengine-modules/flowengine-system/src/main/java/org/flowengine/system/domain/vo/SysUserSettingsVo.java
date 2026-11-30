@@ -15,8 +15,6 @@ import java.io.Serializable;
  * （口令哈希、手机号、邮箱等）。用户 ID 一律由登录态决定，不接受前端传值，
  * 与写入接口的权限口径保持一致（只能读自己的设置）。
  *
- * @author 陈伟华
- * @date 2026-11-17
  */
 @Data
 public class SysUserSettingsVo implements Serializable {

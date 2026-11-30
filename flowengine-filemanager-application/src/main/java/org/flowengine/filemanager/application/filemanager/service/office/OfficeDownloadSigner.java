@@ -16,7 +16,7 @@ import java.util.HexFormat;
 import java.util.Locale;
 
 /**
- * 20261025-chenweihua：OnlyOffice 文档回源下载的签名器。
+ * OnlyOffice 文档回源下载的签名器。
  *
  * <p><b>为什么需要它</b>：OnlyOffice Document Server 拉取文档时是<b>服务器到服务器</b>的请求，
  * 不携带浏览器登录态，Sa-Token 那一套会话鉴权对它无效。能证明「这个请求确实是我方签发」的，
@@ -31,14 +31,13 @@ import java.util.Locale;
  * 语义一致；但刻意<b>不</b>复用 OnlyOffice 的 JWT 密钥——那个密钥管的是 DS 与本服务之间的
  * 报文完整性，混用会让两套凭据的轮换互相牵制。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Component
 public class OfficeDownloadSigner {
 
     /**
-     * 20261025-chenweihua：源码内的公开兜底值，仅用于识别「仍在用默认值」这一状态。
+     * 源码内的公开兜底值，仅用于识别「仍在用默认值」这一状态。
      * 与 OfficeFileDownloadController 的同名常量保持一致。
      */
     private static final String PUBLIC_FALLBACK_SECRET = "flowengine-preview-local-dev-only";
@@ -53,7 +52,7 @@ public class OfficeDownloadSigner {
     }
 
     /**
-     * 20261115-chenweihua：P0-08 生产环境预览签名密钥硬化（fail-fast）。
+     * 08 生产环境预览签名密钥硬化（fail-fast）。
      * prod profile 下若仍用公开兜底密钥（或空），启动即失败——公开密钥能算出任意 fileId 的合法签名，
      * 等于把「按 fileId 回源下载」的签名通道敞开。dev/test 不受影响。
      */
@@ -70,7 +69,7 @@ public class OfficeDownloadSigner {
     }
 
     /**
-     * 20261025-chenweihua：对 subject 签名，产出可直接放进 URL 的十六进制串。
+     * 对 subject 签名，产出可直接放进 URL 的十六进制串。
      *
      * @param subject 被签内容（本项目用于「fileId:&lt;id&gt;」）
      * @param expires 过期时间戳（秒）
@@ -94,7 +93,7 @@ public class OfficeDownloadSigner {
     }
 
     /**
-     * 20261025-chenweihua：校验回源请求携带的签名。
+     * 校验回源请求携带的签名。
      *
      * <p>比较用 {@link MessageDigest#isEqual}（常量时间）而不是 {@code String.equals}：
      * 后者逐字符短路比较，攻击者可以通过响应时间差逐位猜出正确签名。</p>
@@ -126,7 +125,7 @@ public class OfficeDownloadSigner {
     }
 
     /**
-     * 20261025-chenweihua：当前是否仍在使用源码内的公开兜底密钥。
+     * 当前是否仍在使用源码内的公开兜底密钥。
      * 供启动期告警使用——该密钥公开可读，能算出任意 subject 的合法签名。
      */
     public boolean usingPublicFallbackSecret() {

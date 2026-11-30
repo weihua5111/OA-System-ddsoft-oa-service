@@ -7,7 +7,7 @@ import org.flowengine.partner.procurement.domain.query.FeTenderSupplierQuery;
 import java.util.List;
 
 /**
- * 投标供应商应用服务（契约 06 卷 §6.5.1 读 + §6.5.3 主档 CRUD）。20261117-chenweihua。
+ * 投标供应商应用服务（契约 06 卷 §6.5.1 读 + §6.5.3 主档 CRUD）。。
  */
 public interface FeTenderSupplierService {
 

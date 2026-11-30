@@ -5,11 +5,10 @@ import lombok.Data;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 脱离流程的表单保存请求体（批次 B4 / F4.6）
+ * 脱离流程的表单保存请求体（批次 B4 / F4.6）
  *
  * <p>同 {@link CrossVersionQueryRequest}：不得出现 Jackson 2 的 JsonNode。</p>
  *
- * @author chenweihua
  */
 @Data
 public class StandaloneSaveRequest {

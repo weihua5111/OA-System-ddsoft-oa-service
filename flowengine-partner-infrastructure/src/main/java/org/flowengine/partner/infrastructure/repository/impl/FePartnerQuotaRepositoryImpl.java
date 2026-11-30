@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * 提货配额仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：company 档；查重计数与部分唯一索引同口径（只数未删除行）。
+ * company 档；查重计数与部分唯一索引同口径（只数未删除行）。
  */
 @RequiredArgsConstructor
 @Repository

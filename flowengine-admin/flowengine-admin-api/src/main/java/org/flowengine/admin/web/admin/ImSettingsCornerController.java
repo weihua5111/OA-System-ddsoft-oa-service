@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
  * <p>对应前端 fetchSaveLeftCorner / fetchDeleteLeftCorner，URL 前缀与参数名沿用前端约定。
  * 与 V2 角标表 im_top_left_corner 字段模型不同，本 Controller 服务设置页快捷链接功能。</p>
  *
- * @author WorkBuddy
  */
 @Slf4j
 @RestController("feImSettingsCornerController")

@@ -21,8 +21,6 @@ import java.util.concurrent.atomic.LongAdder;
  * IM Performance Monitor Service
  * Centralized service for collecting and managing IM module performance metrics
  *
- * @author 陈伟华
- * @since 2026-05-10
  */
 // 【2026-08-07】当前 Redis 服务端版本 3.2.10 不支持 Stream 命令，必须保持 stream-enabled=false。
 //   等 Redis 升级到 5.0+ 后再打开，开关位置：ruoyi-admin/src/main/resources/application.yml → flowengine.im.stream-enabled
@@ -428,7 +426,7 @@ public class ImPerformanceMonitorService {
     private void cleanupExpiredMetrics() {
         try {
             int cleanedCount = 0;
-            // 20260911-修复：SCAN 替代 KEYS
+            // SCAN 替代 KEYS
             var keys = ImRedisKeyScanner.scan(imRedisTemplate, METRICS_PREFIX + "*", 5000);
             for (String key : keys) {
                 try {

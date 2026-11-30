@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 超级表单实例操作日志仓储接口（DDD Domain 层）
  * <p>
- * 20261108-chenweihua：新增操作日志仓储接口。
+ * 新增操作日志仓储接口。
  */
 public interface SuperFormInstanceLogRepository {
 

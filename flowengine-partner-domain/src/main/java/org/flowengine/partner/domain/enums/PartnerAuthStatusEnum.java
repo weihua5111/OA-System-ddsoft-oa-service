@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 授权状态（契约 03 卷 §3.6 partner_auth_status，真源 demo/authorization.ts AuthStatus）。
- * 20261116-chenweihua：四值含 expired —— 契约 §3.6 只列 active/suspended/terminated，
+ * 四值含 expired —— 契约 §3.6 只列 active/suspended/terminated，
  * 但 demo resumeAuthorization 在已过有效期时落 expired（附录 A.100.5 引 demo 类型），从 demo 真源。
  */
 @Getter

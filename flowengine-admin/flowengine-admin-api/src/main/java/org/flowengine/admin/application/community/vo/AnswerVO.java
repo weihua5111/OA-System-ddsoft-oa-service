@@ -11,7 +11,6 @@ import java.util.Map;
 /**
  * 问卷答案VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "问卷答案VO")

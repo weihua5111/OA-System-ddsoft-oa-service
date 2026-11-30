@@ -6,8 +6,6 @@ import java.util.Map;
 /**
  * 群公告已读记录Repository。
  *
- * @author 陈伟华
- * @date 2026-11-09
  */
 public interface ImGroupAnnouncementReadRepository {
 

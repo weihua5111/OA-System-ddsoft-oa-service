@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 班次解析共享组件（attendance-effects.ts L66-72 shiftOfUser 仓储等价）。
- * 20261117-chenweihua：T5 从 HrAttRequestApplicationServiceImpl 私有方法原样抽出（逻辑逐字不变），
+ * T5 从 HrAttRequestApplicationServiceImpl 私有方法原样抽出（逻辑逐字不变），
  * 供单据 CRUD（模型校验/时长计算）与聚合服务（recalcDaily 日判定）共用，杜绝两处口径漂移。
  *
  * <p>解析顺序：排班行优先 → 考勤组班次 → 默认首班次。
@@ -27,7 +27,7 @@ import java.util.List;
  * 考勤组命中：前端取数组首个成员组；后端按 create_time 倒序遍历取首个命中组（多组成员归属歧义同前端存在，
  * 顺序口径差异已在交付报告注明）。组命中但班次已删 → 返回 null（前端 find undefined 同口径，不再落默认班次）。
  *
- * <p>退化行为补注（20261117-chenweihua R1 Minor-4，不改逻辑）：考勤组/班次双页扫描各只取首页
+ * <p>退化行为补注（ R1 Minor-4，不改逻辑）：考勤组/班次双页扫描各只取首页
  * （create_time 倒序，上限 HrPages.MAX_PAGE_SIZE=500）——组成员超页时页外命中组漏判（退化落默认班次分支），
  * 班次超页时「末行=最早创建行」等价失效（退化为页内最早）。演示态量级远小于上限；后续下推方向：
  * 仓储专查替代全页扫描（按成员包含条件查组 / 按 create_time 升序 limit 1 取首班次）。

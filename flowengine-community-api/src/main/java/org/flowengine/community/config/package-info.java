@@ -11,7 +11,5 @@
  *     <li>虚拟线程配置 - 轻量级并发</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 package org.flowengine.community.config;

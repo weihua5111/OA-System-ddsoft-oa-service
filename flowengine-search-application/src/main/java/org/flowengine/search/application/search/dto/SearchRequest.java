@@ -10,7 +10,6 @@ import java.io.Serializable;
 /**
  * 搜索请求DTO
  *
- * @author 陈伟华
  */
 @Accessors(chain = true)
 public class SearchRequest implements Serializable {

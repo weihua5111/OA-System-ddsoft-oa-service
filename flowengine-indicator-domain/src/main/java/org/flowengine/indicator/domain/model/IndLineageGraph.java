@@ -6,7 +6,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 血缘图（契约 LineageGraph）：来源（系统→表→字段→指标）/衍生（指标→指标）/消费（指标→消费端）。
  */
 @Data

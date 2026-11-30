@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.support.IndNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
- * 20261115-chenweihua
  * 告警结果（契约 AlertResult）。数值字段都是 primitive，天然是 JSON number，不受全局 Number→String 影响。
  */
 @Data

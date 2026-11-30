@@ -17,9 +17,7 @@ import java.util.stream.Collectors;
  * 将领域模型 ProcInfo 与持久化对象 ProcInfoPO 互转，
  * 通过 ProcInfoMapper 操作 fe_wf_proc_info 表。
  *
- * @author weihua
- * @date 2026-09-04
- * @update 20261013-A0-2 新增 searchByKeyword（全局搜索），把 MP Wrapper 收进 infrastructure
+ * @update  新增 searchByKeyword（全局搜索），把 MP Wrapper 收进 infrastructure
  */
 @Component
 @RequiredArgsConstructor
@@ -55,7 +53,7 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
     /**
      * 全局搜索：按关键词模糊搜索流程定义。
      * <p>
-     * 20261013-A0-2：条件逐条等价于原 GlobalSearchApplicationService 里那段 Wrapper——
+     * 2：条件逐条等价于原 GlobalSearchApplicationService 里那段 Wrapper——
      * {@code eq(del_flag, 0) AND (name LIKE kw OR proc_key LIKE kw) ORDER BY id DESC LIMIT n}。
      * Wrapper 只能出现在 infrastructure：它要引用 {@code ProcInfoPO::getName} 这类 PO 方法引用，
      * 而 PO 不允许越过基础设施层。
@@ -79,7 +77,7 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
     /**
      * 查询所有未删除的流程定义（分类树场景）。
      * <p>
-     * 20261014-A0-2 第 6 批：原 ProcessCategoryTreeService 直连
+     * 2 第 6 批：原 ProcessCategoryTreeService 直连
      * {@code procInfoMapper.selectAllActive}，自定义 SQL 原样转发，不加条件。
      */
     @Override

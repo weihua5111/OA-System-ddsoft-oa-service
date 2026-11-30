@@ -20,8 +20,6 @@ import java.util.List;
  * 流程按钮配置 Controller
  * API前缀: /workflow/definition/button/config
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

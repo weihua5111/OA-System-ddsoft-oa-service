@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
  *   <li>REGEX - Regular expression match</li>
  * </ul>
  *
- * @author ChenWeihua
  */
 public class ImAutoReplyExpandSetting implements Serializable {
 

@@ -12,8 +12,6 @@ import java.util.List;
 /**
  * 模型详情DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "模型详情")

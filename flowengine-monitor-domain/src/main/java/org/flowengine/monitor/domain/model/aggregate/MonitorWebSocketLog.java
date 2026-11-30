@@ -11,7 +11,6 @@ import java.util.Date;
 /**
  * WebSocket连接日志实体
  *
- * @author weihua
  */
 @Data
 @EqualsAndHashCode(callSuper = false)

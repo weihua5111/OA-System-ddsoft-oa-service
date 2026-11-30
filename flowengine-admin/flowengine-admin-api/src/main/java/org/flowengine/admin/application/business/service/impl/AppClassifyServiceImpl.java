@@ -21,7 +21,6 @@ import java.util.stream.Collectors;
 /**
  * 应用分类服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -36,7 +35,7 @@ public class AppClassifyServiceImpl implements AppClassifyService {
         int pageNum = (dto.getPageNo() != null) ? dto.getPageNo() : dto.getPageNum();
         int pageSize = (dto.getPageSizeParam() != null) ? dto.getPageSizeParam() : dto.getPageSize();
         Page<AppClassifyEntity> page = new Page<>(pageNum, pageSize);
-        // 20261105-chenweihua：分页本身是通的（DTO 直接绑定 pageNum/pageSize，另有 pageNo/pageSizeParam 兼容字段，
+        // 分页本身是通的（DTO 直接绑定 pageNum/pageSize，另有 pageNo/pageSizeParam 兼容字段，
         // PaginationInnerInterceptor 已在 MybatisPlusConfig#sqlSessionFactory 的 setPlugins 上挂载，dialect 由连接自动识别）。
         // 真正的问题是 DTO 声明了 type/parentId/status 三个条件却从未拼进 wrapper：调用方传了等于没传，
         // 接口静默返回全量，前端按状态/父级筛选时看起来就是「筛选不生效」。这里把声明过的条件补齐。
@@ -66,7 +65,7 @@ public class AppClassifyServiceImpl implements AppClassifyService {
     @Override
     public List<AppClassifyEntity> listShow() {
         LambdaQueryWrapper<AppClassifyEntity> wrapper = new LambdaQueryWrapper<>();
-        // 20261105-chenweihua：原先这里写的是 eq(status, 1)，误把 1 当成启用值，
+        // 原先这里写的是 eq(status, 1)，误把 1 当成启用值，
         // 实际 1=停用，导致「显示分类」只返回已停用的分类。统一改用常量，避免再被魔法值误导。
         wrapper.eq(AppClassifyEntity::getStatus, AppClassifyEntity.STATUS_ENABLED)
                .orderByAsc(AppClassifyEntity::getSort);
@@ -304,7 +303,7 @@ public class AppClassifyServiceImpl implements AppClassifyService {
 
     @Override
     public boolean checkBusinessTypeUnique(String businessType, Long excludeId) {
-        // 20261105-chenweihua：恢复真实校验。
+        // 恢复真实校验。
         // 这里原先无条件 return true（注释写着「禁用业务类型唯一性检查」），接口永远返回「唯一」，
         // 一级分类的业务类型重复根本拦不住（现网 9 条一级分类同为「表单」就是这么攒出来的）。
         // 口径：只约束一级分类（parentId 为 NULL 或 0，与 getTreeByBusinessType 保持一致），

@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  *
  * <p>执行人提交完成申请时自动校验前置任务与必填交付物，留痕快照与轨迹。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_submit_audit")

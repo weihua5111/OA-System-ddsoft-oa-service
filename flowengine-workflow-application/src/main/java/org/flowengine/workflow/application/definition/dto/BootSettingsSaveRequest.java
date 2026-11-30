@@ -16,8 +16,6 @@ import java.io.Serializable;
  *   headSetting, tabSetting, rightSetting
  * }
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(name = "BootSettingsSaveRequest", description = "引导配置保存请求 - 与j前端100%对齐")

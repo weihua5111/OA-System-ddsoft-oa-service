@@ -27,8 +27,6 @@ import java.util.stream.Collectors;
  * <p>快照每日落 collab_task_metric_daily（燃尽/累积流的历史数据源）；
  * 周期时间与逾期分布走实时查询（口径可由 SQL 复算）。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskMetricServiceImpl implements OaTaskMetricService {

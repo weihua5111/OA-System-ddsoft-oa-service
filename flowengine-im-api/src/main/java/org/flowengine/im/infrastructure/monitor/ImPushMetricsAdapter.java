@@ -8,8 +8,6 @@ import org.springframework.stereotype.Component;
  * Push Metrics Adapter
  * Bridges to existing ImPushMetricsService for metrics collection
  *
- * @author 陈伟华
- * @since 2026-05-10
  */
 @Component
 @RequiredArgsConstructor

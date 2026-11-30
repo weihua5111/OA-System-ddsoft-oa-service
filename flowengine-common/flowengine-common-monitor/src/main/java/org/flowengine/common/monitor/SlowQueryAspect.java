@@ -24,7 +24,6 @@ import java.lang.reflect.Method;
  *   <li>极严重级：> extremeThreshold（ERROR 级别 + 触发紧急告警通知）</li>
  * </ul>
  *
- * @author 陈伟华
  * @see SlowQueryMonitor
  * @see SlowQueryProperties
  */

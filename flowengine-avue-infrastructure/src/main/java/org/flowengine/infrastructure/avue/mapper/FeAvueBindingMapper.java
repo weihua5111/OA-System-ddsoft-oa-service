@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.avue.domain.model.entity.FeAvueBinding;
 
 /**
- * 20261003-chenweihua：绑定关系 Mapper
+ * 绑定关系 Mapper
  */
 @Mapper
 public interface FeAvueBindingMapper extends BaseMapper<FeAvueBinding> {

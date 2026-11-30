@@ -36,7 +36,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261115-chenweihua
  * 缓存支撑单测（审计整改 M2：失效延迟到事务提交后；§7.5 缓存探针）。
  *
  * <p>事务时序用 Spring 真实 TransactionSynchronizationManager（纯 ThreadLocal，不起容器）：

@@ -6,7 +6,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 单号生成器（领域服务）。
- * 20261007-chenweihua：单号格式 {@code 前缀 + yyyyMMdd + 6 位序号}，如 {@code RSV20261007000031}。
+ * 单号格式 {@code 前缀 + yyyyMMdd + 6 位序号}，如 {@code RSV20261007000031}。
  *
  * <p><b>为什么不用雪花 ID 直接当单号</b>：单号要被人念出来、写在纸上、在电话里报给客服。
  * 19 位数字念一遍就错，而按日期分段的短单号可以「今天的三十一号」这样沟通。
@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 由应用层捕获后重试——这比在本地维护分布式计数器简单得多，且不引入额外中间件。
  * 重试逻辑写在应用层而不是这里：领域服务不该知道数据库会抛什么异常。
  *
- * <p><b>20261009-audit 修复</b>：原实现 {@code seq = seedCount + local}，其中
+ * <p><b> 修复</b>：原实现 {@code seq = seedCount + local}，其中
  * seedCount（当日已有量）每次调用都实时查库、local（进程内自增）也持续递增，
  * 两者对已生成的单子重复计数——同一进程连续两单会跳号（实测：000001 → 000003），
  * 且跳号后撞库内真实存在的序号，PG 事务撞唯一索引即中止（25P02），
@@ -31,7 +31,7 @@ public class OrderNoGenerator {
 
     /**
      * 序号位数。
-     * 20261007-chenweihua：6 位即单日 99 万单，远超本项目任何单形态的日峰值；
+     * 6 位即单日 99 万单，远超本项目任何单形态的日峰值；
      * 位数固定而非动态，是为了让单号长度恒定，便于按长度做前端校验与数据库索引定长前缀匹配。
      */
     private static final int SEQ_WIDTH = 6;
@@ -61,7 +61,7 @@ public class OrderNoGenerator {
                 }
             }
         }
-        // 20261009-audit：本进程已发出水位与外部种子取更大者再自增。
+        // 本进程已发出水位与外部种子取更大者再自增。
         // seedCount 每次实时查库会包含本进程刚插入的单，若与 local 简单相加会重复计数导致跳号；
         // 改为 max + 1 后：进程内单调（水位兜底）、重启后从库内最大序号续起（种子兜底）。
         long seq;
@@ -74,7 +74,7 @@ public class OrderNoGenerator {
 
     /**
      * 生成周期预约的父单号（在子单号前加 {@code P}）。
-     * 20261007-chenweihua：父单不占库存、只作分组，用独立前缀避免运营按单号前缀统计时把它算成正式单。
+     * 父单不占库存、只作分组，用独立前缀避免运营按单号前缀统计时把它算成正式单。
      *
      * @param prefix    单号前缀
      * @param seedCount 当日已有单量

@@ -16,15 +16,13 @@ import java.util.Map;
  *
  * <p><b>搬迁来源</b>：SQL 逐字来自 {@code ReportValueService} 的
  * {@code getNewFlowIdMap / getBusFlowId / getFlowAllTable / getNewFlowId / setValue}
- * 五处（20261015-P1-5b）。
+ * 五处（。
  *
  * <p><b>异常策略保持原样</b>：这几处原实现统一「捕获 {@code DataAccessException} →
  * 记 warn/debug → 返回空」——因为报表控件是页面上的一块展示区，取不到值应显示为 0
  * 而不是让整个表单打不开。本适配器逐条保留该降级行为，但把日志文案中的方法名
  * 保留为原样（便于线上按老关键字检索日志）。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 @Component

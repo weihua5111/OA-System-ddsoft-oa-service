@@ -20,7 +20,7 @@ import java.util.List;
  * 逻辑删除显式处理（UPDATE SET del_flag='1'），不依赖 @TableLogic 自动拦截——
  * 与 SuperFormConfigRepositoryImpl 保持同一口径。
  *
- * 20261108-chenweihua：新增超级表单实例仓储实现。
+ * 新增超级表单实例仓储实现。
  */
 @Slf4j
 @RequiredArgsConstructor

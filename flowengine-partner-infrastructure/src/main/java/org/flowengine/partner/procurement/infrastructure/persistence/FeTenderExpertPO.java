@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 评标专家持久化对象（fe_tender_expert，迁移 58）。20261117-chenweihua：status active/idle/disabled；
+ * 评标专家持久化对象（fe_tender_expert，迁移 58）。：status active/idle/disabled；
  * draw_count 累计抽取次数（成功 +1）；avoid_history text JSON {supplierId,reason}[]。附录未列 version。零 XML、零裸 SQL。
  */
 @Data

@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 流程统计数据DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "流程统计数据DTO")

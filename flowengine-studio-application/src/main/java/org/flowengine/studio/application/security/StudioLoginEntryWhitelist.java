@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 「全自定义」登录入口指向 Studio 预览页时的动态免登录白名单（20261013-chenweihua）
+ * 「全自定义」登录入口指向 Studio 预览页时的动态免登录白名单（
  *
  * <p>【触发条件】</p>
  * 管理员在 /svc/login-settings 把登录风格设为「全自定义」，且自定义路由形如
@@ -64,7 +64,6 @@ import java.util.Set;
  * 项目级两个接口不受影响。解析结果带 5s 缓存，避免每个匿名请求都打一次配置查询
  * （getLoginSettings 内部虽走 Redis 缓存，仍含 JSON 解析）。
  *
- * @author chenweihua
  */
 @Slf4j
 @Component
@@ -106,7 +105,7 @@ public class StudioLoginEntryWhitelist implements LoginEntryWhitelist {
         if (path.equals("/studio/project/" + projectId + "/preview-bundle")) {
             return true;
         }
-        // 项目级：预览保鲜指纹（20261028-chenweihua）——浏览器端缓存的协商接口，
+        // 项目级：预览保鲜指纹（，
         // 只读且仅返回项目 revision 聚合散列，无内容泄露面；与 preview-bundle 同口径放行，
         // 否则匿名访客的缓存命中路径会在指纹检查这一步被 401 打断。
         if (path.equals("/studio/project/" + projectId + "/preview-fingerprint")) {

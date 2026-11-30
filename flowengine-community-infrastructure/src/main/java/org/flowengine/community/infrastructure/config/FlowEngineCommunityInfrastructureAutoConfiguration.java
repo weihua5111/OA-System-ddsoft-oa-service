@@ -30,8 +30,6 @@ import java.util.concurrent.ThreadPoolExecutor;
  * 包括：Redis、Caffeine、线程池、限流、熔断、虚拟线程、布隆过滤器等。
  * </p>
  *
- * @author 陈伟华
- * @since 2026-04-12 阶段二十三
  */
 @Configuration
 public class FlowEngineCommunityInfrastructureAutoConfiguration {

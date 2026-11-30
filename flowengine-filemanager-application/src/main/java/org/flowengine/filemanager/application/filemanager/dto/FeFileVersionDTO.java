@@ -7,9 +7,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20260330-文件管理-版本请求 DTO
+ * 版本请求 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "版本请求")
 public record FeFileVersionDTO(

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 统计快照（BI 数据源 + 部门日统计，一表两用）。
- * 20261007-chenweihua：P5，对应功能方案 §8.2.32 与表 fe_rsv_stat_snapshot。
+ * P5，对应功能方案 §8.2.32 与表 fe_rsv_stat_snapshot。
  *
  * <p>metricValue 为 jsonb，声明为 String 承接；值为 {"v": 数值, "dims": 维度明细}
  * 结构，BI 端只读 v，导出端可展开 dims。

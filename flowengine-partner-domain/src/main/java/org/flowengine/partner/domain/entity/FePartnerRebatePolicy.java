@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 返利政策（契约 04 卷通用资源 rebatePolicy / 附录 A.37，真源 demo/business.ts RebatePolicy）。
- * 20261116-chenweihua：公司档（无归属收敛）。tiers 为分层 JSON 文本列。
+ * 公司档（无归属收敛）。tiers 为分层 JSON 文本列。
  */
 @Data
 @Accessors(chain = true)

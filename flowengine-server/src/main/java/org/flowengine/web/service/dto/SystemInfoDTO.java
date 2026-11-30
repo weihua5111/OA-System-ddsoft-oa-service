@@ -5,7 +5,6 @@ import lombok.Data;
 /**
  * 系统信息 DTO
  *
- * @author 陈伟华 Team
  */
 @Data
 public class SystemInfoDTO {

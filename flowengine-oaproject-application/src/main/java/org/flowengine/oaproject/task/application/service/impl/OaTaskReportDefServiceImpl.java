@@ -28,8 +28,6 @@ import java.util.stream.Collectors;
  * <p>生成逻辑：按报表 scope 拉取任务集合，统计「按状态分布 / 总数 / 逾期数 / 平均进度」，
  * 结果作为可渲染摘要返回，并刷新 lastGenerateTime。订阅调度由 {@link #generateSubscribed()} 驱动。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {

@@ -69,7 +69,7 @@ import java.util.stream.Collectors;
     private String emptyAuthPolicy;
 
     /**
-     * 20261107-chenweihua-单次扫描已部署定义的上限（条）。
+     * 单次扫描已部署定义的上限（条）。
      *
      * <p>为什么必须有上限：{@code latestVersion().list()} 是无界查询，流程定义随版本迭代
      * 只增不减，最终会把整张 act_re_procdef 拉进内存再在应用层分页——列表接口的耗时和堆占用
@@ -123,7 +123,7 @@ import java.util.stream.Collectors;
     }
 
     /**
-     * 20260805-fix：根据 modelId 获取流程版本列表
+     * 根据 modelId 获取流程版本列表
      * <p>
      * 背景：前端传入的 modelKey 可能与 fe_wf_proc_info.key 不一致，
      * 导致 /key/{key}/versions 返回空。通过 modelId 先查到 modelKey，
@@ -156,7 +156,7 @@ import java.util.stream.Collectors;
     }
 
     /**
-     * 20260801-bug-fix：取 Flowable 真实已部署的最新版本号
+     * fix：取 Flowable 真实已部署的最新版本号
      *
      * <p>背景：fe_wf_model.proc_version / fe_wf_proc_info.version 与 Flowable.act_re_procdef.version_
      * 历史上不一致（FlowableModelEditorService.publishModel 不维护业务表）。前端 BPMN 编辑器、流程定义页
@@ -360,7 +360,7 @@ import java.util.stream.Collectors;
                                                        Integer page, Integer size) {
         Set<String> deployedModelKeys = new HashSet<>();
         try {
-            // 20261107-chenweihua：这里只为拿「已部署 modelKey 集合」做排除，同样不能无界扫描
+            // 这里只为拿「已部署 modelKey 集合」做排除，同样不能无界扫描
             // （理由见 MAX_PROC_DEF_SCAN 注释）。超上限时集合不全，表现为少量本该被排除的
             // 草稿行会在列表里多出现一次，属可接受的降级，由 WARN 留痕。
             List<ProcessDefinition> deployed = repositoryService.createProcessDefinitionQuery()
@@ -400,7 +400,7 @@ import java.util.stream.Collectors;
         return PageResult.of(all, total, safePage, safeSize);
     }
     /**
-     * 20260801-bug-fix：从 fe_wf_model 行构造 draft 流程定义 DTO。
+     * fix：从 fe_wf_model 行构造 draft 流程定义 DTO。
      * dedup 规则：
      *   - latest_version=false：历史行，跳过
      *   - del_flag=2：硬删，跳过
@@ -435,7 +435,7 @@ import java.util.stream.Collectors;
         }
 
         // === Phase 2: 批量查分类 ===
-        // 20261017-chenweihua：fe_wf_model.category_id 已迁移为 bigint，存的就是 fe_wf_category.id 主键。
+        // fe_wf_model.category_id 已迁移为 bigint，存的就是 fe_wf_category.id 主键。
         // 因此这里必须按主键批量查（BaseMapper.selectBatchIds），而不是 20260804 那次修的
         // selectBatchIdsByCategoryId（那是按 fe_wf_category.category_id 业务 UUID 查的）——
         // 两者键不同源，模型里的值永远匹配不上业务 UUID，列表"业务分类"列会一直是空的。
@@ -472,7 +472,7 @@ import java.util.stream.Collectors;
             dto.setSuspended(false);
             dto.setIsDeleted(false);
 
-            // 20261015-bug-fix：原先只 set 了 id/key/name/version/description/category，
+            // 原先只 set 了 id/key/name/version/description/category，
             // 导致列表页「创建日期」「创建人」「外部使用」三列对草稿行全部渲染为空
             // （外部使用永远不勾选，用户在弹窗里设了外部使用也看不出生效）。
             // 业务表单保存的字段必须能在列表里读回来，这里按 fe_wf_model 原值透传。
@@ -495,7 +495,7 @@ import java.util.stream.Collectors;
                 if (category != null) {
                     dto.setCategoryName(category.getCategoryName());
                 } else if (categoryMapper != null) {
-                    // 20260804-bug-fix：兜底现查一次（处理 categoryIdSet 收集遗漏的场景）
+                    // 兜底现查一次（处理 categoryIdSet 收集遗漏的场景）
                     try {
                         CategoryPO one = categoryMapper.selectById(model.getCategoryId());
                         if (one != null && one.getCategoryName() != null) {
@@ -506,7 +506,7 @@ import java.util.stream.Collectors;
                     }
                 }
             }
-            // 20260801-bug-fix：来源标识
+            // 来源标识
             dto.setSource("model");
             out.add(dto);
         }
@@ -514,7 +514,7 @@ import java.util.stream.Collectors;
     }
 
     /**
-     * 20260801-bug-fix：从 Flowable {@code ProcessDefinition} 构造已部署流程定义 DTO。
+     * fix：从 Flowable {@code ProcessDefinition} 构造已部署流程定义 DTO。
      *
      * <p>逻辑要点：
      * <ul>
@@ -527,7 +527,7 @@ import java.util.stream.Collectors;
      * </ul>
      */
     /**
-     * 20260801-bug-fix：从 Flowable {@code ProcessDefinition} 构造已部署流程定义 DTO。
+     * fix：从 Flowable {@code ProcessDefinition} 构造已部署流程定义 DTO。
      *
      * <p><b>批量优化（高性能版）</b>：
      * <ul>
@@ -576,7 +576,7 @@ import java.util.stream.Collectors;
         }
 
         // 2.2) 批量查 fe_wf_model（按 modelKey 集合）
-        // 20260804-bug-fix：fe_wf_model 同一 modelKey 多行（已部署多版本 + 草稿 + 历史），原代码用 HashMap 直接 put 会被末位行覆盖。
+        // fe_wf_model 同一 modelKey 多行（已部署多版本 + 草稿 + 历史），原代码用 HashMap 直接 put 会被末位行覆盖。
         //          应用层按以下规则判优，只保留"最权威"那一行：
         //          1) del_flag != 0（软删）直接跳过
         //          2) latest_version=TRUE 行优先于 FALSE
@@ -614,7 +614,7 @@ import java.util.stream.Collectors;
         }
 
         // 2.3) 收集所有 model 的 categoryId（用于批量查 fe_wf_category）
-        // 20261017-chenweihua：category_id 已迁移为 bigint，存的就是 fe_wf_category.id 主键，
+        // category_id 已迁移为 bigint，存的就是 fe_wf_category.id 主键，
         // 因此按主键批量查；原 selectBatchIdsByCategoryId 走的是业务 UUID 列，键不同源永远匹配不上。
         java.util.Set<Long> categoryIdSet = new java.util.LinkedHashSet<>();
         for (WorkflowModelPO m : modelByKeyMap.values()) {
@@ -675,7 +675,7 @@ import java.util.stream.Collectors;
             }
             dto.setStatus(def.isSuspended() ? "suspended" : "published");
 
-            // 20261015-bug-fix：已部署行同样补业务表单字段，否则列表页「创建人」「外部使用」两列
+            // 已部署行同样补业务表单字段，否则列表页「创建人」「外部使用」两列
             // 对已部署行恒为空，用户在弹窗里打开「外部使用」后列表里看不到任何变化。
             // createTime 原先取的是 Flowable 部署时间，与草稿行的模型创建时间语义不一致，
             // 这里统一以 fe_wf_model.create_time 为准，缺失时保留部署时间兜底。
@@ -692,13 +692,13 @@ import java.util.stream.Collectors;
                     continue;
                 }
             }
-            // 20260801-bug-fix：分类名兜底用 model.categoryId（不是 BPMN targetNamespace）
-            // 20260804-bug-fix：dto.getCategory() 在反查失败时仍是 http targetNamespace，
+            // 分类名兜底用 model.categoryId（不是 BPMN targetNamespace）
+            // dto.getCategory() 在反查失败时仍是 http targetNamespace，
             //   会导致 categoryByIdMap 永远查不到。多个兜底源：
             //   1) dto.getCategory()（已被 sameModel.getCategoryId() 覆盖为分类主键）
             //   2) 兜底：sameModel 自身直接取
             //   3) 兜底：def.getKey() 反查 modelByKeyMap（modelKey → categoryId）
-            // 20261017-chenweihua：category_id 已是 fe_wf_category.id 主键，因此按主键查分类；
+            // category_id 已是 fe_wf_category.id 主键，因此按主键查分类；
             //   dto.getCategory() 仍是 String（对外契约），进 map 前统一转回 Long。
             Long lookupCatId = parseCategoryId(dto.getCategory());
             if (lookupCatId == null && sameModel != null) {
@@ -733,7 +733,7 @@ import java.util.stream.Collectors;
     /**
      * 把对外的 String 形态分类标识解析成 fe_wf_category.id 主键。
      * <p>
-     * 20261017-chenweihua：category_id 迁 bigint 之前，这里拿到的是「业务 UUID」或
+     * category_id 迁 bigint 之前，这里拿到的是「业务 UUID」或
      * 「BPMN targetNamespace（http 开头）」两种脏值，靠前缀判断一律当 null 处理。
      * 迁到 bigint 后只有主键形态是有效值，非纯数字（含 http:// 开头）直接返回 null，
      * 前缀判断那套已经多余，一并去掉。
@@ -750,7 +750,7 @@ import java.util.stream.Collectors;
     }
 
     /**
-     * 20260801-bug-fix：已部署流程定义列表（单源 Flowable）。
+     * fix：已部署流程定义列表（单源 Flowable）。
      *
      * <p>对比 {@link #listDrafts} 和 {@link #list}：
      * <ul>
@@ -766,7 +766,7 @@ import java.util.stream.Collectors;
         if (keyword != null && !keyword.isBlank()) {
             query.processDefinitionNameLike("%" + keyword + "%");
         }
-        // 20261107-chenweihua：有界扫描，理由与降级行为见 MAX_PROC_DEF_SCAN 注释。
+        // 有界扫描，理由与降级行为见 MAX_PROC_DEF_SCAN 注释。
         List<ProcessDefinition> definitions = query.latestVersion().listPage(0, MAX_PROC_DEF_SCAN);
         if (definitions.size() >= MAX_PROC_DEF_SCAN) {
             log.warn("[listPublished] 已部署流程定义达到扫描上限 {} 条，列表可能不完整", MAX_PROC_DEF_SCAN);
@@ -1134,7 +1134,7 @@ import java.util.stream.Collectors;
     }
 
     /**
-     * 20261015-bug-fix：批量把 {@code createBy} 解析成创建人名称。
+     * fix：批量把 {@code createBy} 解析成创建人名称。
      * <p>
      * 背景：{@link ProcessDefinitionDTO} 此前根本没有 {@code creatorName} 字段，
      * 而列表页「创建人」列就是读它 —— 导致该列对草稿行和已部署行<b>恒为空</b>。

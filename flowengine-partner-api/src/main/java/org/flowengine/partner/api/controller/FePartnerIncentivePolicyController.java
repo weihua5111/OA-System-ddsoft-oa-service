@@ -24,11 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 统一激励政策接口（契约 04 卷 §4.2 专项族 incentive / 附录 A.49：/partner/incentive/policy）。
  *
- * <p>20261116-chenweihua：company 档——政策跨分公司统一，无归属列、豁免 owner 收敛。
+ * <p>：company 档——政策跨分公司统一，无归属列、豁免 owner 收敛。
  * 契约 §4.2 修改走 POST /{id}（通用 PUT 语义），同时保留通用 PUT；删除为软删（计提记录保留）。
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerIncentivePolicyController")

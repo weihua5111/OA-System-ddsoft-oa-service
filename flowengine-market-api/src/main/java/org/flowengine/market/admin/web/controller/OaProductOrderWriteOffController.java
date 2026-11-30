@@ -21,8 +21,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 产品订单核销 Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Validated
 @Tag(name = "产品订单核销管理", description = "产品订单核销管理")

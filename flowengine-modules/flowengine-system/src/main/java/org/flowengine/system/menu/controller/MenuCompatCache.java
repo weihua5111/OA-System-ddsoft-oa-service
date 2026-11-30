@@ -30,8 +30,6 @@ import java.util.regex.Pattern;
  * <p>失效策略：由 {@link MenuCompatController} 的写操作（saveMenu / delMenu / updateSort / delMenuType 等）
  * 调用 {@link #evictMenuList(Long)} / {@link #evictAllMenuLists()} 同时清理 L1 + L2。
  *
- * @author 陈伟华
- * @author AI-Assistant (20260811-重构为 L1+L2)
  */
 @Slf4j
 @Component
@@ -96,7 +94,7 @@ public class MenuCompatCache {
     /**
      * 把前端传来的菜单套 ID 归一成稳定的缓存 key。
      *
-     * <p>【20261015-chenweihua-修复陈旧缓存清不掉】归一化前，写入侧用请求里的原始 type 串，
+     * <p>【，写入侧用请求里的原始 type 串，
      * 失效侧 {@link #evictMenuList(Long)} 用 {@code String.valueOf(typeId)}，两侧各自拼 key：
      * 前端大数精度丢失时（雪花 ID 被 JS Number 截成 2056661566607929300 这类形态），
      * 两个字符串不相等 → 这条缓存永远清不掉，只能等 L1 10 分钟 / L2 30 分钟 TTL 自己过期，
@@ -134,7 +132,7 @@ public class MenuCompatCache {
     /**
      * 菜单列表 → JSON 字符串，用于写 Redis L2。
      *
-     * <p>20261016-chenweihua：补上这层序列化。字段声明的是 {@code RedisTemplate<String, Object>}，
+     * <p>：补上这层序列化。字段声明的是 {@code RedisTemplate<String, Object>}，
      * 但容器里注入的实际是 StringRedisTemplate —— 泛型擦除让 {@code StringRedisTemplate extends
      * RedisTemplate<String, String>} 在编译期可以赋给 {@code RedisTemplate<String, Object>}，
      * 于是 value 序列化器是 StringRedisSerializer，直接 set 一个 List 会抛
@@ -343,7 +341,7 @@ public class MenuCompatCache {
 
         // L2 全清（按前缀匹配）
         try {
-            // 20261128-chenweihua：RedisTemplate.keys() 发的是 KEYS 命令（O(N) 阻塞 Redis 单线程），
+            // RedisTemplate.keys() 发的是 KEYS 命令（O(N) 阻塞 Redis 单线程），
             // 换成基于 SCAN 的 RedisUtils.keys（分批游标），语义不变但不再阻塞业务读写。
             var keys = org.flowengine.common.redis.utils.RedisUtils.keys(KEY_PREFIX + "*");
             if (keys != null && !keys.isEmpty()) {

@@ -26,8 +26,6 @@ import java.util.concurrent.CompletableFuture;
  * - 读取时：L1 -> L2 -> DB
  * - 写入时：DB -> L2 -> L1（延迟双删）
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @Component

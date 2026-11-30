@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * 考勤日汇总仓储实现。
- * 20261117-chenweihua：显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
+ * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
  */
@@ -111,7 +111,7 @@ public class HrAttendanceDailyRepositoryImpl implements HrAttendanceDailyReposit
         wrapper.eq(HrAttendanceDaily::getUserId, userId)
                 .eq(HrAttendanceDaily::getWorkDate, workDate)
                 .eq(HrAttendanceDaily::getDelFlag, NOT_DELETED)
-                // 20261117-chenweihua（T5 承接 T2 审查 Minor-2）：id 倒序 tie-breaker——库无 (user_id, work_date)
+                // 承接 T2 审查 Minor-2）：id 倒序 tie-breaker——库无 (user_id, work_date)
                 // 唯一索引（V20261117_04 仅普通索引），并发双插窗口下多行时确定性取最新行，upsert 不漂移
                 .orderByDesc(HrAttendanceDaily::getId)
                 .last("LIMIT 1");

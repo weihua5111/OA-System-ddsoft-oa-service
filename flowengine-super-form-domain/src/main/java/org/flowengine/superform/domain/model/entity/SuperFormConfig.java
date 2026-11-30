@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  * 配置项（主表表单 / 标题字段 / 折叠字段 / 搜索字段 / 列表字段 / 选择表格 / 绑定业务）仅落库引用 ID、字段名与业务编码，
  * 展示层名称由前端用各自的下拉数据源反查，避免跨域仓储耦合。
  *
- * 20261107-chenweihua：本类为新增超级表单配置模块实体，表结构见
+ * 本类为新增超级表单配置模块实体，表结构见
  * script/ddl/postgresql/migrations/V20261107_07__super_form_config.sql。
  */
 @Data
@@ -71,7 +71,7 @@ public class SuperFormConfig implements Serializable {
     /**
      * 实例详情页顶部的标题栏是否显示（1显示 0不显示）。
      * <p>
-     * 20261108-chenweihua：浏览器批注要求「标题栏是否显示」做成配置开关，
+     * 浏览器批注要求「标题栏是否显示」做成配置开关，
      * 关掉时详情页不渲染标题那一行（表单、页签、评论区照常）。
      */
     private String showTitle;
@@ -79,28 +79,28 @@ public class SuperFormConfig implements Serializable {
     /**
      * 是否开启评论（1开启 0关闭）。
      * <p>
-     * 20261108-chenweihua：关闭后实例详情页不渲染评论区，评论接口也应拒绝写入。
+     * 关闭后实例详情页不渲染评论区，评论接口也应拒绝写入。
      */
     private String commentEnabled;
 
     /**
      * 评论标签（逗号分隔）：发表评论时的下拉选项。
      * <p>
-     * 20261108-chenweihua：标签由配置维护，实例详情页评论区按它渲染下拉。
+     * 标签由配置维护，实例详情页评论区按它渲染下拉。
      */
     private String commentTags;
 
     /**
      * 默认协作人（用户 ID 逗号分隔）。
      * <p>
-     * 20261108-chenweihua：新建实例时带入实例，之后可在实例上单独调整。
+     * 新建实例时带入实例，之后可在实例上单独调整。
      */
     private String defaultCollaborator;
 
     /**
      * 默认负责人（用户 ID）。
      * <p>
-     * 20261108-chenweihua：为空时新建实例的负责人就是创建人（默认新建人），
+     * 为空时新建实例的负责人就是创建人（默认新建人），
      * 配置里指定了才用配置的人。
      */
     private String defaultOwner;

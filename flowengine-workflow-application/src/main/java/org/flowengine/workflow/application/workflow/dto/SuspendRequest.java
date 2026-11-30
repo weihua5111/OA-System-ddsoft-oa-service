@@ -7,8 +7,6 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 挂起流程请求DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Schema(description = "挂起流程请求")
 public record SuspendRequest(

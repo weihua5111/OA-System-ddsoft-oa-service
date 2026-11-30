@@ -6,7 +6,7 @@ import java.io.Serial;
 import java.time.LocalDateTime;
 
 /**
- * 20260329-陈伟华-表格用户权限PO实体
+ * 表格用户权限PO实体
  */
 @Data
 @TableName("fe_form_table_user")

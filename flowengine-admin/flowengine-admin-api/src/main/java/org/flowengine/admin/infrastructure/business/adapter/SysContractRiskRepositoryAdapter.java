@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 合同风险仓储适配器
  *
- * <p>20261106-chenweihua 实现约定与 {@code SysContractSubRepositoryAdapter} 一致：</p>
+ * <p> 实现约定与 {@code SysContractSubRepositoryAdapter} 一致：</p>
  * <ul>
  *   <li><b>读</b>：按合同ID取全量一条 {@code WHERE contract_id = ? AND del_flag = '0'}，
  *       命中 (contract_id, del_flag) 复合索引，不需要 XML 也不需要分页。</li>

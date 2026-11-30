@@ -1,5 +1,5 @@
 -- ============================================================================
--- 20261109-chenweihua 企业微信「服务」页后台配置表 sys_wecom_services_config
+-- 企业微信「服务」页后台配置表 sys_wecom_services_config
 --
 -- 依赖：无（全新表，不引用任何既有表的外键）
 -- 被依赖：org.flowengine.system.domain.WecomServicesConfig

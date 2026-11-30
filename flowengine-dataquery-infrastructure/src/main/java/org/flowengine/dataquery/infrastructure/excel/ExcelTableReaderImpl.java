@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * 表格读取实现：xlsx / xls 走 FastExcel，csv 走内置解析。
  *
- * <p>20261116-chenweihua：按无模型 Map 读，因为表头是运行时才知道的
+ * <p>：按无模型 Map 读，因为表头是运行时才知道的
  * （用户上传什么表、表头在第几行都由配置决定），没法用编译期 VO 去接。
  *
  * <p><b>FastExcel 三个坑（与 CrmExcelReaderImpl 同源，直接复用已验证写法）</b>：

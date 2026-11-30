@@ -48,7 +48,7 @@ import java.util.stream.Collectors;
 /**
  * 合同应用服务
  *
- * <p>20261104-chenweihua 说明（分层与性能约定）：</p>
+ * <p> 说明（分层与性能约定）：</p>
  * <ul>
  *   <li>只依赖 {@link SysContractRepository}，不注入任何 Mapper，符合本项目 DDD 分层红线；</li>
  *   <li>详情聚合按「主表 1 次 + 三张子表各 1 次 IN 查询」实现，列表页不返回明细，
@@ -496,7 +496,7 @@ public class SysContractAppService {
         contractRepository.deleteMembersByContractIds(validIds);
         contractRepository.deleteFilesByContractIds(validIds);
         contractRepository.deletePlansByContractIds(validIds);
-        // 20261104-chenweihua 六组子资源（发票/任务及评论/工单及差异/变更/结算/收付流水）一并级联：
+        // 六组子资源（发票/任务及评论/工单及差异/变更/结算/收付流水）一并级联：
         // 漏掉这一步，合同删完这些行按 contract_id 再也查不到，却永久占着表，
         // 而前端也没有任何入口能再删它们（列表接口都以合同为入口）。
         subRepository.deleteAllByContractIds(validIds);
@@ -606,7 +606,7 @@ public class SysContractAppService {
      * @param contractId 合同ID，新建阶段可为空，仅用于日志定位
      */
     public SysContractUploadVo registerFile(String fileName, String fileHref, Long contractId) {
-        // 20261123-chenweihua：本方法只做业务登记，字节由统一入口写盘。
+        // 本方法只做业务登记，字节由统一入口写盘。
         // 合同附件必须落在 contract 模块目录下，且不能再由本方法拼接物理文件名。
         String href = FileStorageUtils.requireValidHref(fileHref, FileStorageUtils.MODULE_CONTRACT);
         String originalName = StringUtils.isBlank(fileName) ? "attachment" : fileName;
@@ -876,7 +876,7 @@ public class SysContractAppService {
     /**
      * 保存子表明细，四段各自独立；子合同关联要单独改 parent_id，所以除覆盖式重插外还维护父子关系。
      *
-     * <p>20261104-chenweihua 修掉「只插不删」：详情页每次保存都把整份明细提交回来，
+     * <p> 修掉「只插不删」：详情页每次保存都把整份明细提交回来，
      * 原实现只 insert，参与人/附件/付款计划每编辑一次就翻一倍。</p>
      *
      * <p>语义约定：字段为 null 表示本次没提交这一段（Excel 导入只填主表即属于这种），
@@ -959,7 +959,7 @@ public class SysContractAppService {
     /**
      * 表单计划项 → 计划实体。
      *
-     * <p>20261104-chenweihua 不赋值 id：整表覆盖时插入的行必须走序列取新主键，
+     * <p> 不赋值 id：整表覆盖时插入的行必须走序列取新主键，
      * 带上前端传来的旧 id 会直接主键冲突；单条更新自己在 savePlan 里 setId。</p>
      */
     private static SysContractPlan toPlan(Long contractId, SysContractFormBo.PlanItem item) {

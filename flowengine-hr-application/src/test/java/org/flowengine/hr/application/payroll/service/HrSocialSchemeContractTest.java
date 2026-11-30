@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua B4-T4：socialScheme 结构性契约往返钉死（照 HrDtoContractAliasTest 口径，
+ * B4-T4：socialScheme 结构性契约往返钉死（照 HrDtoContractAliasTest 口径，
  * JacksonConfig jackson3JavaTimeCustomizer 同一构建，非裸 mapper）。冻结 DTO HrSocialScheme
  * （types/api/hr/payroll.ts L39-51）嵌套形状：pension/medical/unemployment/housingFund{unit,personal}、
  * injury/maternity{unit}、baseMin/baseMax；实体拍平 10 比率列（B2-T1 裁决）。

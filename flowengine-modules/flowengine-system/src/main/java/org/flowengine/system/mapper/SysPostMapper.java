@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * 岗位信息 数据层
  *
- * @author 陈伟华
  */
 public interface SysPostMapper extends BaseMapperPlus<SysPost, SysPostVo> {
 

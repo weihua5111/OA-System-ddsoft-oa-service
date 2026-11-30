@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 血缘边持久化对象（ind_lineage_edge）。内部行 bigint 雪花主键，按 id 升序即插入序。
  */
 @Data

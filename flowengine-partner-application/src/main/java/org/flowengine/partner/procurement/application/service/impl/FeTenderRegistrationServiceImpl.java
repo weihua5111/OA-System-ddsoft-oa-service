@@ -34,7 +34,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 投标报名应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。20261117-chenweihua：只注入 Repository 端口 + 审计支撑。
+ * 投标报名应用服务实现（契约 06 卷 §6.5.1/§6.5.2）。：只注入 Repository 端口 + 审计支撑。
  * 报名校验序：标段→项目→供应商→黑名单→品类准入→报名截止→重复；成功生成报名 + 保证金待缴记录。
  * 资格审查：通过 qualified + 补建投标草稿（version 0，已有不重复）；不通过 rejected + 理由（必填）。
  */

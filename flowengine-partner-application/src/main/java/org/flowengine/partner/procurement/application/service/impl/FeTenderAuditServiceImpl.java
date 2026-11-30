@@ -10,7 +10,7 @@ import org.flowengine.partner.procurement.domain.repository.FeTenderAuditReposit
 import org.springframework.stereotype.Service;
 
 /**
- * 流程审计应用服务实现（契约 06 卷 §6.10 只读投影）。20261117-chenweihua：只注入 Repository 端口。
+ * 流程审计应用服务实现（契约 06 卷 §6.10 只读投影）。：只注入 Repository 端口。
  */
 @Slf4j
 @Service("tenderAuditService")

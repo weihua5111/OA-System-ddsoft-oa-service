@@ -13,8 +13,6 @@ import java.time.LocalDate;
  * @param currency     币种
  * @param description  描述
  * @param costDate     发生日期
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskCostCreateDTO(
         Long createTaskId,

@@ -44,7 +44,7 @@ import java.util.Optional;
 
 /**
  * 派单应用服务（P3-7）。
- * 20261007-chenweihua：承载「人工派单 / 自动派单 / 转派落库 / 抢单池」四条路径。
+ * 承载「人工派单 / 自动派单 / 转派落库 / 抢单池」四条路径。
  *
  * <p><b>三条路径最后都收敛到 {@link #assign}</b>：人工点派、自动算出人、抢单抢到人，
  * 对订单产生的事实完全相同（换了受约人、进 ASSIGNED、生成待办）。
@@ -228,7 +228,7 @@ public class DispatchApplicationService {
         if (pool.isEmpty()) {
             return List.of();
         }
-        // 20261007-chenweihua：批量取订单，避免逐条 selectById 的 N+1。
+        // 批量取订单，避免逐条 selectById 的 N+1。
         // 池子里的 serviceId/bizForm 是快照，但单号、服务名、时段只在订单上，必须回查订单——
         // 那就一次查完再用 Map 索引，而不是在循环里查 N 次
         List<Long> orderIds = pool.stream().map(FeRsvGrabPool::getOrderId)
@@ -260,7 +260,7 @@ public class DispatchApplicationService {
 
     /**
      * 催办（P3-12）。
-     * 20261007-chenweihua：催办是「只提醒、不流转」的动作——待办状态与订单状态都不变，
+     * 催办是「只提醒、不流转」的动作——待办状态与订单状态都不变，
      * 只把 urge_count 加一并留一条轨迹。刻意不与「超时自动改派」合并成一个动作：
      * 「催了但对方还是没做」是运营需要看到的事实，合并后就只剩「最后被改派了」，
      * 中间的推动过程全部丢失。
@@ -299,7 +299,7 @@ public class DispatchApplicationService {
 
     /**
      * 派单落库（三条路径的唯一收口）。
-     * 20261007-chenweihua：顺序是「先写派单记录 → 再改订单 → 最后流转」。
+     * 顺序是「先写派单记录 → 再改订单 → 最后流转」。
      * 反过来的话，流转成功而派单记录写失败时，订单已经显示「已派单」，
      * 但派单留痕表里没有这一条——事后追责时无法回答「谁派的、派给谁、为什么」。
      */
@@ -326,7 +326,7 @@ public class DispatchApplicationService {
 
         order.setAssigneeUserId(userId)
             .setResourceId(resourceId == null ? order.getResourceId() : resourceId)
-            // 20261007-chenweihua：这里存的是「姓名快照」。原实现写 String.valueOf(userId)，
+            // 这里存的是「姓名快照」。原实现写 String.valueOf(userId)，
             // 前端「受约人」一栏显示成数字 ID。解析不到姓名时留 null 而不是回落成 ID
             .setProviderNameSnapshot(providerName)
             .setDispatchSource(mode)
@@ -336,7 +336,7 @@ public class DispatchApplicationService {
         if (userId != null) {
             createProviderTask(order, userId, providerName, rule, now);
         }
-        // 20261007-chenweihua：用状态机判定「这一步能不能走」，不再硬编码 "accepted"。
+        // 用状态机判定「这一步能不能走」，不再硬编码 "accepted"。
         // DISPATCH 只在 ACCEPTED 生效（targetOf 其余状态返回 null），硬编码等于把
         // 「谁在什么状态可派单」这条规则在状态机之外又定义了一遍，状态机调整后这里不会跟着变。
         // 已在 ASSIGNED 之后重复派单（转派后又被自动派一次）不应把状态拉回去，故先判定再流转
@@ -431,7 +431,7 @@ public class DispatchApplicationService {
 
     /**
      * 装配候选受约人。
-     * 20261007-chenweihua：主数据（有哪些人、有什么标签）来自配置域，
+     * 主数据（有哪些人、有什么标签）来自配置域，
      * 负载（各自手上有几单在途）必须由运行域自己算——让配置域反查订单表，
      * 会把两个域的依赖方向掉个个儿，配置域从此无法独立演进。
      */
@@ -504,7 +504,7 @@ public class DispatchApplicationService {
 
     /**
      * 组装 hit_trace 命中链路 JSON。
-     * 20261009-audit：列类型为 jsonb，直接塞纯文本 reason 写入报
+     * 列类型为 jsonb，直接塞纯文本 reason 写入报
      * 「jsonb 但表达式为 character varying」——任何派单路径（manual/auto/claim）都会 500，
      * 任务表因此始终为 0 行，催办无对象。改为序列化为 JSON 对象，jsonb 可落，
      * 且工作台可解析「谁派的 / 什么策略 / 为什么」。

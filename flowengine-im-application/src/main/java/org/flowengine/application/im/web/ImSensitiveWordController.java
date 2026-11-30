@@ -18,12 +18,10 @@ import java.util.Map;
 /**
  * IM敏感词管理Controller
  * <p>
- * 20261007：全部端点改走统一 {@link R} 外壳。此前返回裸 Map/List 甚至 void，
+ * 全部端点改走统一 {@link R} 外壳。此前返回裸 Map/List 甚至 void，
  * 前端 axios 包装层取不到 code 字段会判成后端失败并弹「the backend request error」，
  * 而 HTTP 实际是 200、控制台也不报错，问题很难定位。
  *
- * @author FlowEngine
- * @date 2026-09-12
  */
 @Slf4j
 @SaCheckLogin

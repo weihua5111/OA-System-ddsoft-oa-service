@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 投标保证金（契约 06 卷 §6.5，表 fe_tender_deposit，附录 A.100.25 Deposit）。
- * 20261117-chenweihua：amount 上限=项目估算价×2%（容差 0.0001）；capRatio 占估算价比例（0–1）。
+ * amount 上限=项目估算价×2%（容差 0.0001）；capRatio 占估算价比例（0–1）。
  * interest=金额×0.0005（四位）；status unpaid/paid/verified/refunded/forfeited。各 At 带小时。附录未列 version。
  */
 @Data

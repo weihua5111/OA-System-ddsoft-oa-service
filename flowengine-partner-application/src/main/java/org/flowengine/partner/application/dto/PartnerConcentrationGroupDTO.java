@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 客户集中度分组（契约 05 卷 §5.10 GET /partner/analytics/concentration，附录 ConcentrationGroup 逐字）。
- * 20261116-chenweihua：M8.7 按角色口径统计单一伙伴采购额占比（防低价供应商爆雷）。
+ * M8.7 按角色口径统计单一伙伴采购额占比（防低价供应商爆雷）。
  * 一个伙伴多角色时计入每个角色组；items 按 share 降序，groups 按 topShare 降序；
  * level 取该组最高集中伙伴的等级（demo concentrationGroups 逐字）。
  */

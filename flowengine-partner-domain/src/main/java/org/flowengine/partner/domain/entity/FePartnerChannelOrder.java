@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 渠道订单（契约 03 卷 §3.2 / 附录 A.100.5，真源 demo/authorization.ts ChannelOrder）。
- * 20261116-chenweihua：authId 为下单所依据的授权（可空＝无授权下单的历史越权样本）；
+ * authId 为下单所依据的授权（可空＝无授权下单的历史越权样本）；
  * settleStatus open＝未结清（占用额度）/ settled＝已结清（释放额度）。
  * 契约未提供渠道订单台账 list 端点，本实体只经下单/结清动作与额度派生使用。
  */

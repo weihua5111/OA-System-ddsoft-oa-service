@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 联合方案仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：契约未定义方案 list 端点，selectPage 仅标准分页（默认序）。
+ * 契约未定义方案 list 端点，selectPage 仅标准分页（默认序）。
  */
 @RequiredArgsConstructor
 @Repository

@@ -6,8 +6,6 @@ package org.flowengine.market.domain.model.value;
  * 表示论坛帖子的状态，用于领域层业务规则校验。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public enum PostStatus {
 

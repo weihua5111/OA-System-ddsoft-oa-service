@@ -51,7 +51,7 @@ import java.util.stream.Collectors;
 
 /**
  * 经销授权应用服务实现（契约 03 卷 §3.2 专项族 authorization）。
- * 20261116-chenweihua：只注入 Repository 端口；demo/authorization.ts 守卫序与文案逐字复刻。
+ * 只注入 Repository 端口；demo/authorization.ts 守卫序与文案逐字复刻。
  *
  * <p><b>归属</b>：父伙伴 owner 档子资源——列表经 {@link PartnerSubResourceScope} 收敛，
  * 单条操作加载父伙伴后 {@link PartnerScopeGuard#assertScope}。

@@ -16,7 +16,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 20261117-chenweihua：B2-T3 薪酬纯规则单测（静态直调不 mock）。
+ * T3 薪酬纯规则单测（静态直调不 mock）。
  * 对拍真源：D:\dev\oa-web\src\views\hr\demo\logic-payroll.ts（round2 L12/cumulativeTax L35/monthTax L45/
  * socialBaseClamp L75/socialPersonal L83/calcGross L92/overtimePayFromMonthly L105，TAX_BRACKETS L23-31）。
  * 边界钉死：七级距阈值含等号（36000 落 3%、36000.01 落 10%，阈值两侧税额连续交叉验证）；
@@ -252,7 +252,7 @@ class PayrollRulesTest {
                 new SalaryLine("基本工资", bd("8000")))));
     }
 
-    // ===== 20261117-chenweihua B2-T6 缺口补齐（对照 logic-payroll.ts 全函数核查） =====
+    // =====  B2-T6 缺口补齐（对照 logic-payroll.ts 全函数核查） =====
     // 已覆盖不重复：socialBaseClamp null→baseMin/上下限恰等边界、overtimePay 缺「基本工资」行归0/21.75/8 口径。
     // 实际缺口：calcGross null/未知 kind（前端三元「非 earning 一律减」）、socialPersonal 比率 null 守卫
     // （Java 新增防部分构造实体 NPE）、overtimePay「基本工资」行金额 null（num(base) 守卫）。

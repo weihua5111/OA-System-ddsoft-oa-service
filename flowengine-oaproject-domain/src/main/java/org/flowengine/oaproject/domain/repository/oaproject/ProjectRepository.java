@@ -9,8 +9,6 @@ import java.util.List;
  * 项目仓储接口（领域层仅定义接口，不实现）
  * 实现类位于 flowengine-infrastructure 层
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface ProjectRepository extends Repository<Project, Long> {
 

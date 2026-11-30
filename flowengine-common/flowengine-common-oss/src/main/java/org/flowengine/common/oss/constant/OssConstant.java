@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * 对象存储常量
  *
- * @author 陈伟华
  */
 public interface OssConstant {
 

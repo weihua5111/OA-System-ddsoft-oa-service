@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 
 /**
  * 文件管理仓储适配器实现
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
@@ -120,7 +120,7 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         return fileManagerMapper.selectChildFilesCount(parentId, userId, recycleFlag);
     }
 
-    /** 20261116-chenweihua：性能优化——递归取文件夹下所有层级文档，直接委托同名 Mapper SQL */
+    /** 性能优化——递归取文件夹下所有层级文档，直接委托同名 Mapper SQL */
     @Override
     public List<Map<String, Object>> selectDescendantFiles(Long parentId, String userId, int limit) {
         return fileManagerMapper.selectDescendantFiles(parentId, userId, limit);
@@ -201,7 +201,7 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         return fileManagerMapper.selectFileTree(parentId, userId);
     }
 
-    // 20261115-chenweihua：P1-10 高级筛选走查询对象；旧散参签名已在仓储接口保留为 default 委托，这里只实现新口径
+    // P1-10 高级筛选走查询对象；旧散参签名已在仓储接口保留为 default 委托，这里只实现新口径
     @Override
     public List<Map<String, Object>> searchAllFiles(FileSearchQuery query) {
         return fileManagerMapper.searchAllFiles(query);

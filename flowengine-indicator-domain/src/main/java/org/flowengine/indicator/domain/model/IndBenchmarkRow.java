@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 对标数据（契约 BenchmarkRow）。vsTarget/vsHistory/vsRisk 是三组嵌套对比对象，
  * 数值均由 derive 现算；用 primitive double 承载，避开全局 Number→String 口径。
  */

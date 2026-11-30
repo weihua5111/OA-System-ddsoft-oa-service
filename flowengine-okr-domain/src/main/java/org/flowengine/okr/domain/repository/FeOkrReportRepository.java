@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 20261110-chenweihua：OKR 报告仓储端口（日报 / 周报 / 月报 / 复盘）。
+ * OKR 报告仓储端口（日报 / 周报 / 月报 / 复盘）。
  *
  * <p>读侧一律排除已软删行；写侧的审计列（create_by / create_time）由应用层显式赋值 ——
  * 本表不是 BaseEntity 体系，公共字段填充不生效，这是 OKR 域的统一做法。

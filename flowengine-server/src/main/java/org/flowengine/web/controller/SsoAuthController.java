@@ -38,7 +38,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 20260324-陈伟华-SSO 统一认证控制器
+ * SSO 统一认证控制器
  * 功能：提供跨系统的统一登录、验证、登出接口
  * 说明：为所有前端项目提供 SSO 认证服务，兼容 Sa-Token
  * 20260325+陈伟华-参照 PasswordAuthStrategy + AuthController 修正所有 API
@@ -48,19 +48,19 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController("ssoAuthControllerV2")
 @RequestMapping("/sso")
-// 20261018-chenweihua-安全整改（M-4 / L-6）：类级 @SaIgnore 已删除，改为逐方法标注。
+// / L-6）：类级 @SaIgnore 已删除，改为逐方法标注。
 // 本类 4 个端点全部以「SSO 票据」为凭据、由持有票据的调用方发起，业务上必须匿名；
 // 但把放行写在类上会让新增端点默认匿名且毫无提示。逐方法标注后，
 // 新增端点在没写 @SaIgnore 时会直接被全局 SaInterceptor 拦下。
 public class SsoAuthController {
 
     /**
-     * 20260324-陈伟华-Redis Key 前缀，用于存储 SSO Token
+     * Redis Key 前缀，用于存储 SSO Token
      */
     private static final String SSO_TOKEN_PREFIX = "sso:token:";
 
     /**
-     * 20260324-陈伟华-Token 有效期（秒），默认 2 小时
+     * Token 有效期（秒），默认 2 小时
      */
     private static final long SSO_TOKEN_EXPIRE = 2 * 60 * 60L;
 
@@ -74,21 +74,21 @@ public class SsoAuthController {
     private Integer maxRetryCount;
 
     /**
-     * 20261019-安全加固（SEC-01-03）：锁定时长，与 {@code SysLoginService} 读同一个配置键，
+     * 01-03）：锁定时长，与 {@code SysLoginService} 读同一个配置键，
      * 保证 SSO 与主登录两套失败计数口径一致。
      */
     @Value("${user.password.lockTime:10}")
     private Integer lockTime;
 
     /**
-     * 20260324-陈伟华-SSO 统一登录接口
+     * SSO 统一登录接口
      * 接收用户名密码，返回 SSO Token
      */
     @Operation(summary = "SSO统一登录", description = "接收用户名密码，返回SSO Token")
     @SaIgnore
     @PostMapping("/api/login")
     public R<Map<String, Object>> login(@RequestBody String body) {
-        // 20261016-chenweihua：原实现把登录原始请求体打进 INFO 日志，body 含 password 明文，
+        // 原实现把登录原始请求体打进 INFO 日志，body 含 password 明文，
         // 等于每笔登录都把用户口令落盘；排障只需 username / tenantId（下一行已输出）。
         log.info("[SSO /api/login] 收到登录请求");
 
@@ -122,7 +122,6 @@ public class SsoAuthController {
             org.flowengine.system.domain.vo.SysUserVo user = userMapper.selectVoOne(
                 new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
 
-            // 20261018-安全加固（SEC-01-01，账户枚举）：
             // ① 「用户不存在」（回显账号）与「已停用」合并为统一文案；
             // ② retry.limit.exceed 也必须合并——它只在密码校验分支内抛出，
             //    而该分支要求用户已存在，若保留独立文案，攻击者连发 5 次错密即可
@@ -168,7 +167,7 @@ public class SsoAuthController {
         // 20260325+陈伟华-注册 Sa-Token 会话（SSO 专用过期时间，非 getTokenTimeout 剩余时间）
         SaLoginParameter model = new SaLoginParameter();
         model.setTimeout(SSO_TOKEN_EXPIRE);
-        // 20261002-chenweihua：补 userId/username/dept extra（须在 StpUtil.login 前设置），
+        // 补 userId/username/dept extra（须在 StpUtil.login 前设置），
         // 与 LoginHelper.login() 口径一致，保证会话重建可定位用户并回源权限
         model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
         model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
@@ -177,9 +176,9 @@ public class SsoAuthController {
         model.setExtra(LoginHelper.TENANT_KEY, loginUser.getTenantId());
         StpUtil.login(loginUser.getLoginId(), model);
         String satoken = StpUtil.getTokenValue();
-        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token，消除永不过期的僵尸会话键
+        // 会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token，消除永不过期的僵尸会话键
         LoginHelper.cacheLoginUser(loginUser);
-        // 20260329-安全优化：删除 Token 日志，避免敏感信息泄露
+        // 删除 Token 日志，避免敏感信息泄露
         log.info("[SSO /api/login] Sa-Token 生成成功");
 
         // 20260325+陈伟华-生成 SSO 通用 Token 并写入 Redis
@@ -192,10 +191,9 @@ public class SsoAuthController {
         tokenData.put("saToken", satoken);
         RedisUtils.setCacheObject(redisKey, tokenData, Duration.ofSeconds(SSO_TOKEN_EXPIRE));
 
-        // 20260329-安全优化：删除 Token 日志，避免敏感信息泄露
+        // 删除 Token 日志，避免敏感信息泄露
         log.info("[SSO] 登录成功 - 用户: {}", loginUser.getUsername());
 
-        // 20260324-陈伟华-构建返回结果
         Map<String, Object> result = new HashMap<>();
         result.put("success", true);
         result.put("token", ssoToken);      // Redis 票据（Base64）
@@ -208,7 +206,7 @@ public class SsoAuthController {
     }
 
     /**
-     * 20260324-陈伟华-验证 SSO Token 接口
+     * 验证 SSO Token 接口
      */
     @Operation(summary = "验证SSO Token", description = "验证Token有效性，返回用户信息")
     @SaIgnore
@@ -217,7 +215,7 @@ public class SsoAuthController {
             @Parameter(description = "Token") @RequestParam String token,
             @Parameter(description = "应用ID") @RequestParam(required = false) String appId) {
 
-        // 20260329-安全优化：仅记录日志，不打印 token 内容
+        // 仅记录日志，不打印 token 内容
         log.debug("[SSO] 验证 Token");
 
         if (StringUtils.isBlank(token)) {
@@ -264,7 +262,7 @@ public class SsoAuthController {
         }
     }
 
-    // 20261016-chenweihua-安全加固：已删除原 POST /api/token/unfreeze 端点。
+    // 已删除原 POST /api/token/unfreeze 端点。
     // 原因：该类上有类级 @SaIgnore，该端点因此完全匿名可达，而形参 secret 声明后从未被
     // 任何代码校验——任何人都能把任意 token 从 Sa-Token 冻结列表（global:satoken:
     // token_frozen_list）中移除，等于「复活已被吊销/冻结的会话」，且调用方与 token
@@ -273,7 +271,7 @@ public class SsoAuthController {
     // 该操作本身已要求 Redis 特权访问，比开放一个匿名 HTTP 端点更安全。
 
     /**
-     * 20260326-陈伟华-SSO 统一登出接口
+     * SSO 统一登出接口
      */
     @Operation(summary = "SSO统一登出", description = "清除Token，销毁会话")
     @SaIgnore
@@ -282,14 +280,14 @@ public class SsoAuthController {
             @Parameter(description = "Token") @RequestParam String token,
             @Parameter(description = "应用ID") @RequestParam(required = false) String appId) {
 
-        // 20261017-chenweihua-安全加固（N-61，审计报告 P2）：原为
+        // P2）：原为
         //   log.info("[SSO] 登出请求 - Token: {}, App: {}", StringUtils.substring(token, 0, 20), appId);
         // 令牌前 20 字符进 INFO 日志：JWT/票据前缀高度可识别，日志系统、采集链路、
         // 备份盘上的日志文件等于一份「可关联到具体令牌」的索引，配合同机其它日志即可串联。
         // 这里只保留 appId 作为关联维度，不再输出任何令牌片段（含掩码片段）。
         log.info("[SSO] 登出请求 - App: {}, 令牌长度: {}", appId, token == null ? 0 : token.length());
 
-        // 20261018-chenweihua-安全整改（M-2）：本类带类级 @SaIgnore，端点完全匿名可达。
+        // 本类带类级 @SaIgnore，端点完全匿名可达。
         // 原实现 token 形参与调用方无任何绑定，且 Redis 查不到票据时走 else 分支直接
         // logoutByTokenValue(token)，等于允许匿名者吊销任意 Sa-Token 会话——令牌可从
         // 网关访问日志、Referer、前端控制台泄露，命中即强制目标用户下线。
@@ -345,7 +343,7 @@ public class SsoAuthController {
     }
 
     /**
-     * 20260324-陈伟华-获取当前登录用户信息
+     * 获取当前登录用户信息
      */
     @Operation(summary = "获取当前用户信息", description = "通过Token获取用户信息")
     @SaIgnore
@@ -392,7 +390,7 @@ public class SsoAuthController {
     // ==================== 私有方法 ====================
 
     /**
-     * 20260324-陈伟华-生成 SSO Token
+     * 生成 SSO Token
      */
     private String generateSsoToken(Long userId, String username) {
         String tokenData = userId + ":" + username + ":" + System.currentTimeMillis()

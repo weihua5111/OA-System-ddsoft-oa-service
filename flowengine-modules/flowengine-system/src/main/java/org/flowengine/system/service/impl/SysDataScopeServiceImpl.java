@@ -24,7 +24,6 @@ import java.util.List;
  * 注意: 此Service内不允许调用标注数据权限注解的方法
  * 例如: deptMapper.selectList 此 selectList 方法标注了数据权限注解 会出现循环解析的问题
  *
- * @author 陈伟华
  */
 @Slf4j
 @RequiredArgsConstructor

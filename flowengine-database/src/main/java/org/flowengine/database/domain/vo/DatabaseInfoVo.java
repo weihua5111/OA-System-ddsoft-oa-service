@@ -10,7 +10,6 @@ import java.util.Date;
 /**
  * 数据库连接信息VO
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

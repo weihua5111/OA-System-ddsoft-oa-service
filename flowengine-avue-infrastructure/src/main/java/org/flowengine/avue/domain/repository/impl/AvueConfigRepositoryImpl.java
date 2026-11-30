@@ -23,7 +23,6 @@ import java.util.List;
  * 删除操作统一使用显式逻辑删除（UPDATE SET del_flag='1'），
  * 不依赖 MyBatis-Plus 的 @TableLogic 自动拦截，确保跨版本兼容。
  *
- * @author FlowEngine Team
  */
 @Slf4j
 @RequiredArgsConstructor

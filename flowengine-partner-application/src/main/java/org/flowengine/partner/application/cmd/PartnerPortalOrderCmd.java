@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 门户订单创建入参（契约 05 卷 §5.6 POST /partner/portal/order）。
- * 20261116-chenweihua：partnerId 是当前门户伙伴（身份裁剪，准入须 qualified）；
+ * partnerId 是当前门户伙伴（身份裁剪，准入须 qualified）；
  * sku 须目录内生效中产品，qty 须 > 0；成交单价由后端取门户提货价 portalPriceOf（不收前端价）。
  */
 @Data

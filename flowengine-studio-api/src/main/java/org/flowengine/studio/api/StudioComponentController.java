@@ -14,12 +14,11 @@ import java.util.List;
 /**
  * Studio 组件与组件集 REST 接口
  * <p>
- * 20260916-chenweihua: 组件集与组件共用 /studio/component 前缀，因为二者是同一个界面概念的两半
+ * 组件集与组件共用 /studio/component 前缀，因为二者是同一个界面概念的两半
  * （组件集提供变体轴，组件是轴上的成员），拆成两个前缀会让前端组件面板需要拼两个 baseURL。
  * 各自仍由独立的 Application Service 编排 —— 组件集与组件的写入路径与校验规则完全不同，
  * 合成一个服务会让「改组件集」意外带上组件字段的校验。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -47,7 +46,7 @@ public class StudioComponentController {
     @PostMapping
     public R<String> add(@RequestBody StudioComponent entity) {
         Long id = studioComponentService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
@@ -76,7 +75,7 @@ public class StudioComponentController {
     @PostMapping("/set")
     public R<String> addSet(@RequestBody StudioComponentSet entity) {
         Long id = studioComponentSetService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
@@ -90,7 +89,6 @@ public class StudioComponentController {
     /**
      * 某项目的组件集列表（变体轴定义）。
      * 文档 08 §7.4.1 G1：组件面板要轴顺序与取值全集，不能只靠成员反推。
-     * 20260919-chenweihua
      */
     @GetMapping("/set/list/{projectId}")
     public R<List<StudioComponentSet>> listSets(@PathVariable String projectId) {

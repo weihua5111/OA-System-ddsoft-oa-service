@@ -50,7 +50,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B4-T1 ReportService 编排钉死（report.vue 口径）：
+ * T1 ReportService 编排钉死（report.vue 口径）：
  * key 白名单/月份校验、月轴缺省与失效回最新月、导出勾选列投影、薪资掩码预览导出同源、
  * 导出留痕只落类型/月份/行数（薪资金额明文不入台账）、空数据/零勾选列零导出零留痕。
  * 仓储 mock 不连真实库（tdd-standard）；AnalysisScope 用真实实例+mock 门（子树口径

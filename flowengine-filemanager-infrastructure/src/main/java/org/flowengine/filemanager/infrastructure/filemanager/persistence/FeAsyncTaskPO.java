@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-异步任务 PO
+ * 异步任务 PO
  */
 @Data
 @TableName("fe_async_task")

@@ -19,8 +19,6 @@ import java.util.UUID;
  * - 最大重试次数：5次
  * - 失败后补偿机制
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务110
  */
 @Slf4j
 @Component

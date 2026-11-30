@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 /**
  * 价格创建DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class PriceCreateDTO implements Serializable {

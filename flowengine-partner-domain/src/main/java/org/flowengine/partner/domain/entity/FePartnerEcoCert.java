@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 生态认证（契约 05 卷 §5.2 opportunity 族子资源 / 附录 A.100.9，真源 demo/opportunity.ts EcoCert）。
- * 20261116-chenweihua：归属借父伙伴主档推导，无 ownerId/deptId 列；
+ * 归属借父伙伴主档推导，无 ownerId/deptId 列；
  * 与桥接 FePartnerCertification 是两套形状，不复用。日期对外 yyyy-MM-dd 文本。
  */
 @Data

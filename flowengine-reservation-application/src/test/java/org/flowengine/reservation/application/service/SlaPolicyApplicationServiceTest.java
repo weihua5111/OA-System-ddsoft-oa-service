@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * SLA 策略与双时钟判定测试。
- * 20261007-chenweihua：工作日口径的顺延最容易写错，且错了不抛异常——
+ * 工作日口径的顺延最容易写错，且错了不抛异常——
  * 周五下午报的修会在周六上午被判违约，现场却查不出配置问题。
  */
 @Tag("dev")

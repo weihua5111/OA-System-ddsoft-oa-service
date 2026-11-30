@@ -20,7 +20,6 @@ import java.util.List;
 /**
  * 面试安排服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

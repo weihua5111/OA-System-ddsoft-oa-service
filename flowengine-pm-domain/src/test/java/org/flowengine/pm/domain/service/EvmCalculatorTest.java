@@ -10,7 +10,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 挣值计算单测（20261127-chenweihua）：SPI/CPI 精度 / 分母 0 / EAC 双口径
+ * 挣值计算单测（：SPI/CPI 精度 / 分母 0 / EAC 双口径
  */
 @Tag("dev")
 class EvmCalculatorTest {

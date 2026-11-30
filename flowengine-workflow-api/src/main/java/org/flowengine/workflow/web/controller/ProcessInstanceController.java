@@ -22,8 +22,6 @@ import java.util.Map;
 
 /**
  * 流程实例控制器 *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -41,7 +39,6 @@ public class ProcessInstanceController {
     private final ProcessDefinitionApplicationService processDefinitionApplicationService;
     private final ProcessOperateLogService processOperateLogService;
     private final ProcessInstanceManagementService processInstanceManagementService;
-    // 20260718-注入监控服务用于记录操作日志（删除/恢复/挂起/激活/取消/终止/转交/加临时经办人等）
     private final org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService processMonitorApplicationService;
 
     // ==================== 基础功能 ====================
@@ -89,7 +86,7 @@ public class ProcessInstanceController {
         return R.ok();
     }
 
-    // 20260802-修复（v2）：类级别 @RequestMapping 原本是双前缀
+    // 类级别 @RequestMapping 原本是双前缀
     //   {@code {"/workflow/process/instance", "/workflow/workflow/mine"}}
     //   Spring MVC 6 PathPatternParser 在双前缀下字面量路由与路径变量排序会冲突
     //   ——/workflow/process/instance/profile 命中不到 /profile 字面量
@@ -98,7 +95,7 @@ public class ProcessInstanceController {
     //   没有 API 调 /workflow/workflow/mine），消除双前缀导致的 PathPattern 排序异常。
     @GetMapping("/{instId}")
     @Operation(summary = "获取流程实例", description = "根据实例ID获取流程实例详情")
-    // 20261018-chenweihua（H-3）：匿名面靠全局 checkLogin 兜住，这里显式声明是第二道，
+    // 匿名面靠全局 checkLogin 兜住，这里显式声明是第二道，
     // 真正的归属判定在服务层 ProcessInstanceApplicationService#getByInstId。
     @SaCheckLogin
     public R<InstInfoVO> getByInstId(@Parameter(description = "流程实例ID") @PathVariable String instId) {
@@ -149,7 +146,7 @@ public class ProcessInstanceController {
             @Parameter(description = "实例ID") @RequestParam(required = false) String instId,
             @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId,
             @Parameter(description = "任务ID") @RequestParam(required = false) String taskId,
-            // 20260728-新增：用户手动切换的步骤 ID（用户在步骤条上点击切换时传入）。
+            // 用户手动切换的步骤 ID（用户在步骤条上点击切换时传入）。
             // 传入时优先按该 step 取 stepSetting（formConfig/funList/flag 等）。
             // 不传则走 curStepId 聚合所有 step 的第一个非空值（保持原默认行为）。
             @Parameter(description = "手动切换的步骤ID（可选，详情页步骤条点击切换时传入）")
@@ -167,7 +164,7 @@ public class ProcessInstanceController {
     public R<Void> updateWorkName(
             @PathVariable String instId,
             @RequestParam String workName) {
-        // 20261017-R2B(R2-033)：改写实例标题属管理动作，模块内无已注册实例管理权限点，内联管理员守卫
+        // 改写实例标题属管理动作，模块内无已注册实例管理权限点，内联管理员守卫
         assertInstanceManageAdmin();
         log.info("更新工作名称: instId={}, workName={}", instId, workName);
         processInstanceApplicationService.updateWorkName(instId, workName);
@@ -206,11 +203,11 @@ public class ProcessInstanceController {
     @PostMapping("/delete")
     @Operation(summary = "删除流程实例（彻底删除）", description = "删除指定流程实例（兼容旧接口 /process/deleteProcessInst）")
     public R<Void> deleteProcessInst(@Valid @RequestBody DeleteProcessInstDTO dto) {
-        // 20261017-R2B(R2-033)：彻底删除实例属管理动作，内联管理员守卫
+        // 彻底删除实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         log.info("删除流程实例请求: instId={}, reason={}", dto.getInstId(), dto.getReason());
         processInstanceApplicationService.deleteProcessInst(dto.getInstId(), dto.getReason(), dto.getOperatorId());
-        // 20261126-chenweihua：删除操作补记监控操作日志，操作人取认证上下文（与其余运维端点同口径）
+        // 删除操作补记监控操作日志，操作人取认证上下文（与其余运维端点同口径）
         recordMonitorLog(dto.getInstId(), null, currentLoginIdOrNull(), "DELETE", "监控删除流程", "SUCCESS");
         return R.ok();
     }
@@ -220,11 +217,11 @@ public class ProcessInstanceController {
     @PostMapping("/restore")
     @Operation(summary = "恢复流程实例", description = "恢复已删除的流程实例（兼容旧接口 /process/restoreProcessInst）")
     public R<Void> restoreProcessInst(@Valid @RequestBody RestoreProcessInstDTO dto) {
-        // 20261017-R2B(R2-033)：恢复已删除实例属管理动作，内联管理员守卫
+        // 恢复已删除实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         log.info("恢复流程实例请求: instId={}", dto.getInstId());
         processInstanceApplicationService.restoreProcessInst(dto.getInstId(), dto.getOperatorId());
-        // 20261126-chenweihua：恢复操作补记监控操作日志，操作人取认证上下文
+        // 恢复操作补记监控操作日志，操作人取认证上下文
         recordMonitorLog(dto.getInstId(), null, currentLoginIdOrNull(), "RESTORE", "监控恢复已删除流程", "SUCCESS");
         return R.ok();
     }
@@ -234,11 +231,11 @@ public class ProcessInstanceController {
     @DeleteMapping("/{instId}/logic")
     @Operation(summary = "逻辑删除流程", description = "将流程实例标记为已删除（兼容旧接口 /process/deleteLogic）")
     public R<Void> deleteLogic(@PathVariable String instId) {
-        // 20261017-R2B(R2-033)：逻辑删除实例属管理动作，内联管理员守卫
+        // 逻辑删除实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         log.info("逻辑删除流程请求: instId={}", instId);
         processInstanceApplicationService.deleteLogic(instId);
-        // 20261126-chenweihua：逻辑删除操作补记监控操作日志，操作人取认证上下文
+        // 逻辑删除操作补记监控操作日志，操作人取认证上下文
         recordMonitorLog(instId, null, currentLoginIdOrNull(), "DELETE", "监控逻辑删除流程", "SUCCESS");
         return R.ok();
     }
@@ -248,11 +245,11 @@ public class ProcessInstanceController {
     @PostMapping("/stop")
     @Operation(summary = "停止流程", description = "强制终止流程实例（兼容旧接口 /process/stopProcessInst）")
     public R<Void> stopProcessInst(@Valid @RequestBody StopProcessInstDTO dto) {
-        // 20261017-R2B(R2-033)：强制终止实例属管理动作，内联管理员守卫
+        // 强制终止实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         log.info("停止流程请求: instId={}, reason={}", dto.getInstId(), dto.getReason());
         processInstanceApplicationService.stopProcessInst(dto.getInstId(), dto.getStepId(), dto.getReason(), dto.getOperatorId());
-        // 20261126-chenweihua：终止操作补记监控操作日志，操作人取认证上下文
+        // 终止操作补记监控操作日志，操作人取认证上下文
         recordMonitorLog(dto.getInstId(), dto.getStepId(), currentLoginIdOrNull(), "STOP",
                 dto.getReason() == null || dto.getReason().isBlank() ? "监控终止流程" : dto.getReason(), "SUCCESS");
         return R.ok();
@@ -321,7 +318,7 @@ public class ProcessInstanceController {
 
     @GetMapping("/detail/{instId}")
     @Operation(summary = "我的流程详情(兼容mine)")
-    // 20261018-chenweihua（H-3）：与 /{instId} 同源同数据，归属判定同样在服务层，
+    // 与 /{instId} 同源同数据，归属判定同样在服务层，
     // 这里只补登录声明。两者必须同步，否则改一个漏一个就等于没修。
     @SaCheckLogin
     public R<InstInfoVO> mineDetail(@PathVariable String instId) {
@@ -347,19 +344,18 @@ public class ProcessInstanceController {
 
     // ==================== 原有端点（保留兼容）====================
 
-    // 20261015-chenweihua：以下运维端点的操作人一律取认证上下文，不再采信 X-User-Id 请求头。
+    // 以下运维端点的操作人一律取认证上下文，不再采信 X-User-Id 请求头。
     // 为什么：该请求头由客户端完全可控，原实现直接当作操作人传给服务并写入监控日志，
     // 既能被伪造冒用他人身份，也让操作日志的审计字段失真。与已改造的 /start 保持同一口径。
 
     @PutMapping("/{instId}/suspend")
     @Operation(summary = "挂起流程", description = "挂起指定的流程实例")
     public R<Void> suspend(@Parameter(description = "流程实例ID") @PathVariable String instId) {
-        // 20261017-R2B(R2-033)：挂起实例属管理动作，内联管理员守卫
+        // 挂起实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("挂起流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.suspend(instId, userId);
-        // 20260718-记录操作日志
         recordMonitorLog(instId, null, userId, "SUSPEND", "监控挂起流程", "SUCCESS");
         return R.ok();
     }
@@ -367,12 +363,11 @@ public class ProcessInstanceController {
     @PutMapping("/{instId}/activate")
     @Operation(summary = "激活流程", description = "激活已挂起的流程实例")
     public R<Void> activate(@Parameter(description = "流程实例ID") @PathVariable String instId) {
-        // 20261017-R2B(R2-033)：激活实例属管理动作，内联管理员守卫
+        // 激活实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("激活流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.activate(instId, userId);
-        // 20260718-记录操作日志
         recordMonitorLog(instId, null, userId, "ACTIVATE", "监控激活流程", "SUCCESS");
         return R.ok();
     }
@@ -380,12 +375,11 @@ public class ProcessInstanceController {
     @DeleteMapping("/{instId}")
     @Operation(summary = "删除流程", description = "删除指定的流程实例")
     public R<Void> delete(@Parameter(description = "流程实例ID") @PathVariable String instId) {
-        // 20261017-R2B(R2-033)：删除实例属管理动作，内联管理员守卫
+        // 删除实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("删除流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.delete(instId, userId);
-        // 20260718-记录操作日志
         recordMonitorLog(instId, null, userId, "DELETE", "监控删除流程", "SUCCESS");
         return R.ok();
     }
@@ -394,12 +388,11 @@ public class ProcessInstanceController {
     @Operation(summary = "取消流程", description = "取消进行中的流程实例")
     public R<Void> cancel(@Parameter(description = "流程实例ID") @PathVariable String instId,
                            @Parameter(description = "取消原因") @RequestParam(required = false) String reason) {
-        // 20261017-R2B(R2-033)：取消进行中实例属管理动作（发起人撤回走 /withdraw 独立接口），内联管理员守卫
+        // 取消进行中实例属管理动作（发起人撤回走 /withdraw 独立接口），内联管理员守卫
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("取消流程请求: instId={}, reason={}, userId={}", instId, reason, userId);
         processInstanceApplicationService.cancel(instId, reason, userId);
-        // 20260718-记录操作日志
         recordMonitorLog(instId, null, userId, "CANCEL", reason == null ? "监控取消流程" : reason, "SUCCESS");
         return R.ok();
     }
@@ -409,12 +402,11 @@ public class ProcessInstanceController {
     public R<Void> terminate(@PathVariable String instId,
                               @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId,
                               @Parameter(description = "终止原因") @RequestParam(required = false) String reason) {
-        // 20261017-R2B(R2-033)：终止实例属管理动作，内联管理员守卫
+        // 终止实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("终止流程请求: instId={}, stepId={}, reason={}, userId={}", instId, stepId, reason, userId);
         processInstanceApplicationService.terminate(instId, stepId);
-        // 20260718-记录操作日志
         recordMonitorLog(instId, stepId, userId, "TERMINATE", reason == null ? "终止流程" : reason, "SUCCESS");
         return R.ok();
     }
@@ -422,11 +414,11 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/restore-legacy")
     @Operation(summary = "恢复流程", description = "恢复已删除的流程实例（兼容旧接口 /process/restoreProcessInst）")
     public R<Void> restoreLegacy(@PathVariable String instId) {
-        // 20261017-R2B(R2-033)：恢复已删除实例属管理动作，内联管理员守卫
+        // 恢复已删除实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         log.info("恢复流程请求: instId={}", instId);
         processInstanceApplicationService.restore(instId);
-        // 20260718-记录操作日志（操作人未知，留 null）
+        // null）
         recordMonitorLog(instId, null, null, "RESTORE_LEGACY", "恢复流程", "SUCCESS");
         return R.ok();
     }
@@ -434,12 +426,11 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/restore")
     @Operation(summary = "恢复流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/restore 调用")
     public R<Void> restoreByPath(@PathVariable String instId) {
-        // 20261017-R2B(R2-033)：恢复实例属管理动作，内联管理员守卫
+        // 恢复实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("恢复流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.restore(instId);
-        // 20260718-记录操作日志
         recordMonitorLog(instId, null, userId, "RESTORE", "监控恢复已删除流程", "SUCCESS");
         return R.ok();
     }
@@ -447,12 +438,11 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/delete")
     @Operation(summary = "删除流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/delete 调用")
     public R<Void> deleteByPath(@PathVariable String instId) {
-        // 20261017-R2B(R2-033)：删除实例属管理动作，内联管理员守卫
+        // 删除实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("删除流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.delete(instId, userId);
-        // 20260718-记录操作日志
         recordMonitorLog(instId, null, userId, "DELETE", "监控删除流程", "SUCCESS");
         return R.ok();
     }
@@ -460,14 +450,13 @@ public class ProcessInstanceController {
     @DeleteMapping("/{instId}/thorough-delete")
     @Operation(summary = "彻底删除流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/thorough-delete 调用")
     public R<Void> thoroughDelete(@PathVariable String instId) {
-        // 20261017-R2B(R2-033)：彻底删除实例属管理动作，内联管理员守卫
+        // 彻底删除实例属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("彻底删除流程实例(路径兼容): instId={}, userId={}", instId, userId);
-        // 20261127-chenweihua：彻底删除改为真·物理删除（删引擎实例 + 全部实例关联表 + 主表），
+        // 彻底删除改为真·物理删除（删引擎实例 + 全部实例关联表 + 主表），
         // 原来调的是 deleteProcessInst（只置 delete_status=1），列表仍能查到，用户看到「没效果」。
         processInstanceApplicationService.thoroughDeleteProcessInst(instId, userId);
-        // 20260718-记录操作日志
         recordMonitorLog(instId, null, userId, "THOROUGH_DELETE", "监控彻底删除流程", "SUCCESS");
         return R.ok();
     }
@@ -562,7 +551,7 @@ public class ProcessInstanceController {
     public R<Void> updateUrgency(
             @PathVariable String instId,
             @RequestParam String urgency) {
-        // 20261017-R2B(R2-033)：改写实例紧急程度属管理动作，内联管理员守卫
+        // 改写实例紧急程度属管理动作，内联管理员守卫
         assertInstanceManageAdmin();
         log.info("更新紧急程度: instId={}, urgency={}", instId, urgency);
         processInstanceApplicationService.updateUrgency(instId, urgency);
@@ -643,7 +632,6 @@ public class ProcessInstanceController {
     @Operation(summary = "获取发起页统计", description = "返回 recent/query/favorite 统计（兼容 start 页）")
     public R<Map<String, Integer>> getStartListNum() {
         String userId = getCurrentUserId();
-        // 20260719-发起页"全部业务"统计必须和页面真实数据来源一致：
         //   页面真实数据走 processDefinitionApplicationService.list(kind=query)，
         //   而不是废弃的 getDefinitionList(null)【后者只查 fe_proc_info 表，永远是空】。
         // 同时带上 userId/deptId/admin 进行权限过滤，跟 /list 接口对齐。
@@ -655,7 +643,6 @@ public class ProcessInstanceController {
                 currentUserId, currentDeptId, isAdmin).getList().size();
         int query = processDefinitionApplicationService.list(null, null, "query", null, null,
                 currentUserId, currentDeptId, isAdmin).getList().size();
-        // 20260719-发起页"我的收藏"统计的是流程定义收藏（fe_wf_favorite），
         //          而不是流程实例收藏（fe_wf_inst_favorite）。改走 definitionFavoriteService。
         int favorite = (int) definitionFavoriteService.getFavoriteCount(userId);
         return R.ok(Map.of("recent", recent, "query", query, "favorite", favorite));
@@ -666,7 +653,7 @@ public class ProcessInstanceController {
     /**
      * 获取当前登录人的用户 ID（裸 userId，不带 {@code userType:} 前缀）。
      *
-     * <p>20261111-chenweihua-修复「发起流程后 /workflow/workflow/approval 没有待办」：
+     * <p> /workflow/workflow/approval 没有待办」：
      * 原实现直接返回 {@code StpUtil.getLoginIdAsString()}，而本项目登录时写入 Sa-Token 的
      * loginId 是 {@code userType + ":" + userId}（形如 {@code sys_user:1}）。
      * 这个带前缀的值被 {@code start} 一路带到 {@code fe_wf_inst_info.starter}、
@@ -699,7 +686,7 @@ public class ProcessInstanceController {
     }
 
     /**
-     * 20260723-新增：取 SaToken 当前登录用户 ID；登录态异常时返回 null。
+     * 取 SaToken 当前登录用户 ID；登录态异常时返回 null。
      * 用于 starter / 当前操作人等兜底场景。
      */
     private String currentLoginIdOrNull() {
@@ -707,7 +694,7 @@ public class ProcessInstanceController {
     }
 
     /**
-     * 20261017-R2B(R2-033)：流程实例生命周期管理写操作（挂起/激活/取消/终止/删除/恢复/改标题/改紧急程度）
+     * 033)：流程实例生命周期管理写操作（挂起/激活/取消/终止/删除/恢复/改标题/改紧急程度）
      * 属管理动作。模块内无已注册的实例管理权限点（新增需数据库菜单配置，否则全员 403），
      * 按 fix-spec 权限点决策规则③内联管理员守卫：非管理员直接拒绝。
      */
@@ -718,7 +705,7 @@ public class ProcessInstanceController {
     }
 
     /**
-     * 20260718-新增：统一记录监控操作日志（删除/恢复/挂起/激活/取消/终止/转交/加临时经办人等）
+     * 统一记录监控操作日志（删除/恢复/挂起/激活/取消/终止/转交/加临时经办人等）
      * 日志写入失败不影响主流程，仅记录 warn 日志
      */
     private void recordMonitorLog(String instId, String stepId, String operatorId, String operateType, String content, String result) {

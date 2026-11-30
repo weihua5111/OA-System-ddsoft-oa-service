@@ -5,7 +5,6 @@ import org.flowengine.common.translation.annotation.TranslationType;
 /**
  * 翻译接口 (实现类需标注 {@link TranslationType} 注解标明翻译类型)
  *
- * @author 陈伟华
  */
 public interface TranslationInterface<T> {
 

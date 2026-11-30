@@ -30,7 +30,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 指标基础读接口（B1，契约 PATHS.indicators/indicatorDetail/indicatorSeries/indicatorUnits/indicatorCompose）
  * ＋专业能力读（B2，契约 indicatorGrain/indicatorSemantics/caliberList/caliberVersions/indicatorRelations/
  * indicatorFactors/rootCause）。

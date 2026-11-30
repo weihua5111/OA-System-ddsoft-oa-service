@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * 人事提醒规则（每类型一条）（表 hr_reminder_rule，V20261117_01）。
- * 20261117-chenweihua：kind 未删除内唯一（部分索引 uk_hr_reminder_rule_kind）；enabled 是 PG boolean。
+ * kind 未删除内唯一（部分索引 uk_hr_reminder_rule_kind）；enabled 是 PG boolean。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；

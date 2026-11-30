@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 流程审计接口（契约 06 卷 §6.10 只读；审计只增不改不删，写入在各动作服务）。
  *
- * <p>20261117-chenweihua：list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：list 直接返回 TableDataInfo（顶层 rows）。
  * 权限段 partner:procurement:audit:list（菜单迁移 60 补）。</p>
  */
 @Slf4j

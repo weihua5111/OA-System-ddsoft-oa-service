@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 返利政策新增/修改入参（契约 04 卷通用资源 rebatePolicy / 附录 A.37，company 档）。
- * 20261116-chenweihua：type/tiers/period 均为自由文本（tiers 是档位描述文本，非 JSON）；
+ * type/tiers/period 均为自由文本（tiers 是档位描述文本，非 JSON）；
  * status 仅 active/draft，缺省 draft。
  */
 @Data

@@ -1,4 +1,4 @@
--- 20261005-陈伟华-A-3：修复 fe_file_manager 的 file_floor / file_parent_path 派生字段
+-- 修复 fe_file_manager 的 file_floor / file_parent_path 派生字段
 --
 -- 背景：
 --   file_floor / file_parent_path 均可由 file_parent_id 链推导，但历史写入点一律取

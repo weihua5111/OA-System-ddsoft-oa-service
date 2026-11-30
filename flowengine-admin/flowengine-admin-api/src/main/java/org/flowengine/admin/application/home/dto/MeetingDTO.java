@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 会议DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "会议DTO")

@@ -21,7 +21,7 @@ public class ImGroupMemberConverterImpl implements ImGroupMemberConverter {
         ImGroupMember domain = new ImGroupMember();
         domain.setId(po.getId());
         domain.setGroupId(po.getGroupId());
-        // 20261028-chenweihua：PO 与领域 userId 同为 Long（对齐 im_group_member.user_id bigint），直接赋值免转换。
+        // PO 与领域 userId 同为 Long（对齐 im_group_member.user_id bigint），直接赋值免转换。
         domain.setUserId(po.getUserId());
         domain.setUserName(po.getUserName());
         domain.setAvatar(po.getAvatar());

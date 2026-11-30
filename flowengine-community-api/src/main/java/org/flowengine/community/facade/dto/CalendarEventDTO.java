@@ -5,7 +5,6 @@ import java.util.Map;
 /**
  * 日历事件DTO
  *
- * @author 陈伟华
  */
 public record CalendarEventDTO(
     String id,

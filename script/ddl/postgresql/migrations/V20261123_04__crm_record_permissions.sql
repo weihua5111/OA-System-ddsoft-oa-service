@@ -1,5 +1,5 @@
 -- =====================================================================
--- 20261123-chenweihua：补齐 CRM 记录域三个「删除」权限串
+-- 补齐 CRM 记录域三个「删除」权限串
 --
 -- 背景：
 --   CallRecordController / SmsRecordController / ExportRecordController 的

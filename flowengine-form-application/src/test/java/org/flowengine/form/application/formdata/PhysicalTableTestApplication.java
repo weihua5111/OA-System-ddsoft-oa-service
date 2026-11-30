@@ -15,7 +15,7 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import javax.sql.DataSource;
 
 /**
- * 20261014-chenweihua: A14 集成测试专用的最小 Spring 上下文（测试源内，不进主产物）。
+ * A14 集成测试专用的最小 Spring 上下文（测试源内，不进主产物）。
  *
  * <p>开发时间：2026-10-14，作者：chenweihua</p>
  *

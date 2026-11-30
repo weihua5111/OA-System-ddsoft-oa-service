@@ -35,7 +35,7 @@ public class ProcessOperationService {
     private final InstUrgeMapper instUrgeMapper;
     private final InstCCMapper instCCMapper;
     private final FlowableEngineService flowableEngineService;
-    // 20261017-R2B(R2-045/R2-061)：办理人归属校验 + 登录态解析
+    // 办理人归属校验 + 登录态解析
     private final TaskSupportService taskSupportService;
     private final InstInfoMapper instInfoMapper;
     private final StepSignUserMapper stepSignUserMapper;
@@ -66,7 +66,7 @@ public class ProcessOperationService {
             throw new WorkflowBusinessException("当前没有进行中的任务");
         }
 
-        // 20261017-R2B(R2-045)：退回前校验当前登录人是否为当前任务办理人，防越权退回他人流程
+        // 退回前校验当前登录人是否为当前任务办理人，防越权退回他人流程
         String operatorId = taskSupportService.resolveLoginUserId();
         if (operatorId == null || operatorId.isBlank()) {
             throw new WorkflowBusinessException("无法识别当前操作人，禁止退回");
@@ -96,7 +96,7 @@ public class ProcessOperationService {
             // 驳回失败，继续记录退回信息
         }
 
-        // 5. 保存退回记录（20261017-R2B R2-045：fromUserId 取登录态，不采信 DTO）
+        // 5. 保存退回记录（ R2-045：fromUserId 取登录态，不采信 DTO）
         InstBackPO back = new InstBackPO();
         back.setInstId(dto.getInstId());
         back.setFromStepId(fromStepId);
@@ -187,7 +187,7 @@ public class ProcessOperationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void urgeProcess(ProcessUrgeDTO dto) {
-        // 20261017-R2B(R2-061)：催办发起人取登录态，不采信 DTO 的 fromUserId
+        // 催办发起人取登录态，不采信 DTO 的 fromUserId
         String operatorId = taskSupportService.resolveLoginUserId();
         log.info("催办流程: instId={}, fromUser={}, toUser={}",
                 dto.getInstId(), operatorId, dto.getToUserId());
@@ -226,11 +226,11 @@ public class ProcessOperationService {
             return;
         }
 
-        // 20261013-性能整改(T1)：原为 for 循环内逐条 insert，抄送 N 人 = N 次数据库往返
+        // 原为 for 循环内逐条 insert，抄送 N 人 = N 次数据库往返
         //          （规范 §4.3「批量写用 batch 接口，禁止逐条提交」）。
         //          改为收集后一次 MyBatis-Plus insert(Collection) 批量提交。
         //          注意 LocalDateTime.now() 保留在 map 内部，与原实现一致（每条各自取时间）。
-        // 20261017-R2B(R2-061)：抄送发起人取登录态，不采信 DTO 的 fromUserId
+        // 抄送发起人取登录态，不采信 DTO 的 fromUserId
         String operatorId = taskSupportService.resolveLoginUserId();
         List<InstCCPO> ccList = dto.getToUserIds().stream()
                 .map(toUserId -> {

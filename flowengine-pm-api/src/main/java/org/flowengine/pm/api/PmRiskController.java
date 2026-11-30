@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 风险登记册接口（20261127-chenweihua，契约 05 §13）
+ * 风险登记册接口（，契约 05 §13）
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * 行数据仓储实现。
  *
- * <p>20261116-chenweihua：写入走 MyBatis-Plus 批量通道（{@code Db.saveBatch}，每批 500）。
+ * <p>：写入走 MyBatis-Plus 批量通道（{@code Db.saveBatch}，每批 500）。
  * 最初写的是逐行 {@code mapper.insert}，实测 1 万行导入 103 秒（每行一次 SQL 往返 +
  * 租户插件/JSONB 处理开销），对「上传后立即入库」的体验是硬伤；批量通道在同一个
  * Spring 事务里 flush，仍是原子写，但把 1 万次往返压成 20 次。

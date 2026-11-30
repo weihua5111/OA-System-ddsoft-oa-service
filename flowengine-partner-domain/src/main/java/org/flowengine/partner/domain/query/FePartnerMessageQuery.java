@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 站内信列表查询条件（契约 05 卷 §5.9 notify 读面 / 附录 A.100.18，真源 demo/notify.ts messagesOf）。
- * 20261116-chenweihua：category/keyword/onlyUnread 过滤；默认排序 read ASC（未读优先）→ createdAt DESC → id ASC。
+ * category/keyword/onlyUnread 过滤；默认排序 read ASC（未读优先）→ createdAt DESC → id ASC。
  */
 @Data
 @Accessors(chain = true)

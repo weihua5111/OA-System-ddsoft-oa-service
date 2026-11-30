@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 部门查询控制器（CQRS 读端）
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务108
  */
 @Slf4j
 @RestController("feDeptQueryController")

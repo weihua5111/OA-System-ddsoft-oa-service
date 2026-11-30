@@ -213,7 +213,7 @@ public class WorkflowStatsCounterService {
     }
 
     /**
-     * 20261015-chenweihua：自减且不低于 0 的原子脚本。
+     * 自减且不低于 0 的原子脚本。
      * 原实现是 DECR → 判断 → SET 三条独立命令：两个并发各自 DECR 到 -1 后再各自 SET 0，
      * 会丢掉一次递减；进程若在 DECR 与 SET 之间崩溃，计数还会永久卡在负数。
      * Lua 在 Redis 单线程里一次性执行完，天然具备原子性。

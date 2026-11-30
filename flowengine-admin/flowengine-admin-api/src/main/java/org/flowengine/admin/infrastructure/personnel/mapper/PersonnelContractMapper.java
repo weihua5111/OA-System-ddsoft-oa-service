@@ -11,8 +11,7 @@ import java.util.List;
 /**
  * 合同 Mapper
  *
- * @author 陈伟华
- * 
+ *
  * 注意：XML 中已定义所有查询方法，请使用 XML 版本以获得完整的 resultMap 支持
  */
 @Mapper

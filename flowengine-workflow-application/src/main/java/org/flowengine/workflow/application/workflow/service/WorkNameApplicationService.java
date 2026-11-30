@@ -17,8 +17,6 @@ import java.util.regex.Pattern;
 
 /**
  * 工作名称应用服务 - 提供工作名称表达式功能
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

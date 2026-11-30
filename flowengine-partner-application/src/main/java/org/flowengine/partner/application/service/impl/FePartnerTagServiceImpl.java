@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 伙伴标签应用服务（契约 01 卷资源 tag）。
- * 20261115-chenweihua：只注入 Repository 端口。
+ * 只注入 Repository 端口。
  *
  * <p><b>company 档豁免 owner 收敛</b>（契约 01 卷 §1.1/§1.6）：标签是公司级基础字典，
  * 跨部门共享用于多标签分群 —— 若按归属收敛，各分公司看不到彼此的标签，主档打标会缺项。

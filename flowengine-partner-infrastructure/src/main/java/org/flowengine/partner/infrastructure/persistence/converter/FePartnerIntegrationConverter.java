@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
- * 20261116-chenweihua
  * FePartnerIntegration 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * lastSyncAt 契约 yyyy-MM-dd HH:mm（demo 时间粒度），实体 String 承接，PO LocalDateTime 落库。
  * status 列存种子 nominal 值留痕（输出派生由服务层 judgeStatus 负责，converter 只透传）。

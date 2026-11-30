@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-系统配置实体
+ * 系统配置实体
  * 迁移自 jeespring-framework ConfigurationInfo
  */
 @Data
@@ -105,7 +105,7 @@ public class SystemConfig implements Serializable {
     /** 同一用户最多同时登录数 */
     private Integer maxConcurrentLogins;
 
-    // ==================== 20260822-基础设置「系统设置」菜单补充字段（对齐trunk前端 system-setting.vue） ====================
+    // ====================  system-setting.vue） ====================
 
     /** 内容区宽度 */
     private Integer contentWith;

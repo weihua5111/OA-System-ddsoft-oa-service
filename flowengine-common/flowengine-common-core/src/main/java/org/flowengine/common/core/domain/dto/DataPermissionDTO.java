@@ -5,8 +5,6 @@ import java.io.Serializable;
 /**
  * 数据权限DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class DataPermissionDTO implements Serializable {
     private static final long serialVersionUID = 1L;

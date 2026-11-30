@@ -5,7 +5,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvResourceLeaveP
 
 /**
  * 资源请假 Mapper。
- * 20261007-chenweihua：本表无 jsonb 列，全部走 BaseMapper 自动方法。
+ * 本表无 jsonb 列，全部走 BaseMapper 自动方法。
  */
 public interface FeRsvResourceLeaveMapper extends BaseMapper<FeRsvResourceLeavePO> {
 }

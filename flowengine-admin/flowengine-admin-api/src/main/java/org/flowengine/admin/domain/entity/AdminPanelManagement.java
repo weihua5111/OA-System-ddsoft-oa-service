@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260329-陈伟-面板管理实体
+ * 面板管理实体
  * 迁移自jeespring-framework/panelManagement/PanelManagement.java
  * 支持多种面板类型：应用面板、应用代办面板、栏目类型面板、动态数据面板、头像面板、图册面板、日历面板、消息门面板、组合面板、功能面板、URL连接面板
  */

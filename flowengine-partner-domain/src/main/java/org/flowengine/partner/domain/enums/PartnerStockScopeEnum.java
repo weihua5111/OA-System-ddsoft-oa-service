@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 价保适用库存范围（契约 04 卷 §4.7 stock_scope）。
- * 20261116-chenweihua：batch 批次 / sku 单品 / channel 渠道。
+ * batch 批次 / sku 单品 / channel 渠道。
  */
 @Getter
 public enum PartnerStockScopeEnum {

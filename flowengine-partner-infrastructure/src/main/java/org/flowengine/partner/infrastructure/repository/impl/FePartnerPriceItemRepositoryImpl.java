@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * 价盘仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：company 档，无归属列、分页不做 scope 收敛。
+ * company 档，无归属列、分页不做 scope 收敛。
  */
 @RequiredArgsConstructor
 @Repository

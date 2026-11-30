@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * 录用 Offer（表 hr_offer，V20261117_11）。
- * 20261117-chenweihua：薪资涉密仅 REC 码+定薪可见口径由应用层控制；薪资落职位 salary_min/salary_max
+ * 薪资涉密仅 REC 码+定薪可见口径由应用层控制；薪资落职位 salary_min/salary_max
  * 区间内由应用层校验；accepted 触发入职投影（OFR4 双投影靶）；已过期禁接受按 expire_date（OFR6 过期门靶）；
  * 状态机 draft/pending/sent/accepted/rejected/expired；审批预留对接 Flowable。
  *

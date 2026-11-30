@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 20260625-Excel Controller 兼容层
+ * Controller 兼容层
  * 兼容前端 /fe/excel/* 路径调用
  */
 @Slf4j
@@ -24,7 +24,7 @@ public class FeExcelCompatController {
     }
 
     /**
-     * 20260625-获取数据选择器列表（兼容 /fe/excel/dataSelector/list）
+     * /fe/excel/dataSelector/list）
      */
     @GetMapping("/dataSelector/list")
     public R<?> getDataSelectorList() {

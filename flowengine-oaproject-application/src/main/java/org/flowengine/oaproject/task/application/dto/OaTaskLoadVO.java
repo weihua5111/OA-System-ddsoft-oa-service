@@ -12,8 +12,6 @@ import java.util.List;
  * @param sumEstHours   预计工时合计
  * @param sumActualHours 实际工时合计
  * @param detail        成员每日负载明细（可选）
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskLoadVO(
         Long memberId,

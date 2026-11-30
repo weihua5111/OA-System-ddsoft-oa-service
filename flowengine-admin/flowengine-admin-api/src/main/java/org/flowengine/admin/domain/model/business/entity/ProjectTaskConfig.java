@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 个人设置 - 项目任务配置实体
  * 参照若依 CreateTask和CreateProject实现
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

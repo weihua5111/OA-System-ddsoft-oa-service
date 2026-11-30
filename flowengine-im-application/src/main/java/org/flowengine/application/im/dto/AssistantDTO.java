@@ -3,9 +3,8 @@ package org.flowengine.application.im.dto;
 import java.time.LocalDateTime;
 
 /**
- * 20260401-陈伟华-新增：小助理设置DTO
+ * 新增：小助理设置DTO
  *
- * @author ChenWeihua
  */
 public record AssistantDTO(
     String id,

@@ -6,7 +6,6 @@ import java.util.Objects;
 /**
  * 付款计划DTO
  *
- * @author 陈伟华
  */
 public class PaymentPlanDTO implements Serializable {
 

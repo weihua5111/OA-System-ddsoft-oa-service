@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261010-chenweihua
  * 统计聚合器（纯静态，不依赖 Spring / 数据库）。方案 §4 M8。
  *
  * <p><b>依赖</b>：ScoreLevelEnum、ConfidenceEnum、ScoringEngine

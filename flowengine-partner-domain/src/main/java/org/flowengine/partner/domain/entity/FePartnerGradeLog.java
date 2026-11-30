@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴等级调整流水（契约 01 卷 §1.2 role/grade 副作用，表 fe_partner_grade_log）。
- * 20261116-chenweihua：owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 归属借父伙伴 fe_partner 推导。
  *
  * <p><b>只写不改</b>（契约 01 卷 §1.6）：任何人不得 UPDATE/DELETE，
  * 因此 version 不对外暴露（无修改路径），仓储端口也不提供 update/delete。

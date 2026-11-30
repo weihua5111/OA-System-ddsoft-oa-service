@@ -11,7 +11,6 @@ import java.util.Optional;
  * IM消息领域服务接口
  * 定义消息相关的核心业务逻辑
  *
- * @author 陈伟华
  */
 public interface ImMessageDomainService {
 

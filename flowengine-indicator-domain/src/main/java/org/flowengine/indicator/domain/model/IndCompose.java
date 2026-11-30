@@ -6,7 +6,6 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 构成拆解（契约 ComposeData）。优先级：单元 > 维度 > 因子（FR-DETAIL-04）。
  * items.value 读时按「累计 × 占比」现算，不存库。
  */

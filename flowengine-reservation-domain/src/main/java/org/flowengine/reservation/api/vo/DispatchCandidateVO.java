@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 派单候选出参。
- * 20261007-chenweihua：字段与前端 {@code Api.Reservation.DispatchCandidate} 对应。
+ * 字段与前端 {@code Api.Reservation.DispatchCandidate} 对应。
  * matchReason 由后端给出而不是前端拼：命中原因来自规则链的实际计算过程，
  * 前端只能猜「大概是因为技能匹配」，而后台要按这个原因做派单复盘。
  */

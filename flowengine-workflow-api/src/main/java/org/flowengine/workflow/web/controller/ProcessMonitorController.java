@@ -31,8 +31,6 @@ import java.util.Map;
 
 /**
  * 流程监控控制器 *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -44,7 +42,7 @@ public class ProcessMonitorController {
     private final ProcessMonitorApplicationService processMonitorApplicationService;
     private final ProcessInstanceApplicationService processInstanceApplicationService;
     private final WorkflowUrgeApplicationService workflowUrgeApplicationService;
-    // 20261126-chenweihua：监控转交走任务门面（事务边界统一收口，见 TaskApplicationService 类注释）
+    // 监控转交走任务门面（事务边界统一收口，见 TaskApplicationService 类注释）
     private final TaskApplicationService taskApplicationService;
 
     @GetMapping("/page")
@@ -131,7 +129,7 @@ public class ProcessMonitorController {
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String me,
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId) {
         log.info("获取待办已办数量: me={}, procId={}", me, procId);
-        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        // 身份一律取登录态，忽略客户端传入的 me
         me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.normalizeCountDoAndDeal(processMonitorApplicationService.countDoAndDeal(me, procId)));
     }
@@ -141,7 +139,7 @@ public class ProcessMonitorController {
     public R<Map<String, Object>> countDoAndDealInstNumCompat(
             @RequestParam(required = false) String me,
             @RequestParam(required = false) String procId) {
-        // 20261018-QA(09)：cateId 声明后方法体从未引用，删除该形参
+        // cateId 声明后方法体从未引用，删除该形参
         me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.normalizeCountDoAndDeal(processMonitorApplicationService.countDoAndDeal(me, procId)));
     }
@@ -152,7 +150,7 @@ public class ProcessMonitorController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId,
             @RequestBody Map<String, Object> data) {
         log.info("获取实例列表统计: data={}", data);
-        // 20261017-chenweihua-安全加固(N-05)：统计口径的归属人一律取登录态，
+        // 统计口径的归属人一律取登录态，
         // 否则传 userId=<他人ID> 即可统计出别人的实例数据
         String currentUserId = CurrentUser.id(userId);
         return R.ok(processMonitorApplicationService.getInstListCounts(data, currentUserId));
@@ -163,7 +161,7 @@ public class ProcessMonitorController {
     public R<Map<String, Object>> getInstListCountsCompat(
             @RequestParam(required = false) String userId,
             @RequestBody(required = false) Map<String, Object> data) {
-        // 20261018-QA(09)：userAccessToken 声明后方法体从未引用，删除该请求头形参
+        // userAccessToken 声明后方法体从未引用，删除该请求头形参
         String resolvedUser = CurrentUser.id(userId);
         return R.ok(processMonitorApplicationService.getInstListCounts(data == null ? Map.of() : data, resolvedUser));
     }
@@ -187,7 +185,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String me) {
-        // 20261018-QA(09)：instId 声明后方法体从未引用，删除该形参
+        // instId 声明后方法体从未引用，删除该形参
         String resolvedProcId = procId != null && !procId.isBlank() ? procId : startFlowId;
         return R.ok(processMonitorApplicationService.monitorStartProcess(resolvedProcId, startDate, endDate, me));
     }
@@ -215,7 +213,7 @@ public class ProcessMonitorController {
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId) {
         log.info("统计申请办理数量: me={}, procId={}", me, procId);
         me = CurrentUser.id(me);
-        // 20261018-QA(10)：service 层 procId 被丢弃未用，调用同步去掉该实参（保留请求形参兼容旧前端）
+        // service 层 procId 被丢弃未用，调用同步去掉该实参（保留请求形参兼容旧前端）
         return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me));
     }
 
@@ -224,8 +222,8 @@ public class ProcessMonitorController {
     public R<Map<String, Object>> countApplicationDoInstNumCompat(
             @RequestParam(required = false) String me,
             @RequestParam(required = false) String procId) {
-        // 20261018-QA(09)：stepId 声明后方法体从未引用，删除该形参
-        // 20261018-QA(10)：service 层 countApplicationDoInstNum 已丢弃 procId，调用同步去掉该实参
+        // stepId 声明后方法体从未引用，删除该形参
+        // service 层 countApplicationDoInstNum 已丢弃 procId，调用同步去掉该实参
         me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me));
     }
@@ -258,7 +256,7 @@ public class ProcessMonitorController {
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId,
             @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
             @Parameter(description = "结束日期") @RequestParam(required = false) String endDate) {
-        // 20261018-QA(08)：me 仅在日志打印、未参与查询，删除形参与日志占位，与 compat 版本对齐
+        // me 仅在日志打印、未参与查询，删除形参与日志占位，与 compat 版本对齐
         log.info("获取类型办理列表: procId={}, startDate={}, endDate={}", procId, startDate, endDate);
         return R.ok(processMonitorApplicationService.getInstTypeDealList(procId, startDate, endDate));
     }
@@ -497,7 +495,7 @@ public class ProcessMonitorController {
     @PostMapping("/addOperateLog")
     @Operation(summary = "新增流程操作日志(旧接口兼容)")
     public R<Void> addOperateLog(@RequestBody Map<String, Object> data) {
-        // 20261017-R2B(R2-044)：操作人只取登录态，忽略 body 中可伪造的 operatorId/userId
+        // 操作人只取登录态，忽略 body 中可伪造的 operatorId/userId
         String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         processMonitorApplicationService.addOperateLog(data, operatorId);
         return R.ok();
@@ -506,7 +504,7 @@ public class ProcessMonitorController {
     @PostMapping({"/stop", "/stopProcessInst"})
     @Operation(summary = "监控终止流程(兼容)", description = "监控页终止流程，转发到实例终止服务")
     public R<Void> stopFromMonitor(@RequestBody Map<String, Object> data) {
-        // 20261017-R2B(R2-044)：监控终止属管理员动作，无已注册权限点，内联管理员守卫；操作人取登录态
+        // 监控终止属管理员动作，无已注册权限点，内联管理员守卫；操作人取登录态
         assertMonitorManageAdmin();
         String instId = data.get("instId") != null ? data.get("instId").toString() : null;
         String stepId = data.get("stepId") != null ? data.get("stepId").toString() : null;
@@ -517,7 +515,6 @@ public class ProcessMonitorController {
         }
         try {
             processInstanceApplicationService.stopProcessInst(instId, stepId, reason, operatorId);
-            // 20260718-记录操作日志的异常不影响主流程终止结果，按内部容错处理
             try {
                 processMonitorApplicationService.addOperateLog(Map.of(
                         "instId", instId,
@@ -539,13 +536,13 @@ public class ProcessMonitorController {
     }
 
     /**
-     * 20260718-新增：监控页恢复已终止的流程实例
+     * 监控页恢复已终止的流程实例
      * 仅针对 status=9（已终止）的实例，将状态改回 2（办理中）。
      */
     @PostMapping("/restart")
     @Operation(summary = "监控恢复已终止流程")
     public R<Void> restartFromMonitor(@RequestBody Map<String, Object> data) {
-        // 20261017-R2B(R2-044)：监控恢复属管理员动作，内联管理员守卫；操作人取登录态
+        // 监控恢复属管理员动作，内联管理员守卫；操作人取登录态
         assertMonitorManageAdmin();
         String instId = data.get("instId") != null ? data.get("instId").toString() : null;
         String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
@@ -578,7 +575,7 @@ public class ProcessMonitorController {
     public R<UrgeResultVO> urgeFromMonitor(@RequestBody Map<String, Object> data) {
         String instId = data.get("instId") != null ? data.get("instId").toString() : null;
         String message = data.get("message") != null ? data.get("message").toString() : null;
-        // 20261017-R2B(R2-044)：催办发起人只取登录态，忽略 body 可伪造的 operatorId
+        // 催办发起人只取登录态，忽略 body 可伪造的 operatorId
         String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         if (instId == null || instId.isBlank()) {
             return R.fail("流程实例ID为空");
@@ -607,7 +604,7 @@ public class ProcessMonitorController {
         String instId = data.get("instId") != null ? data.get("instId").toString() : null;
         String userId = data.get("userId") != null ? data.get("userId").toString() : null;
         String message = data.get("message") != null ? data.get("message").toString() : null;
-        // 20261017-R2B(R2-044)：催办发起人只取登录态，忽略 body 可伪造的 operatorId
+        // 催办发起人只取登录态，忽略 body 可伪造的 operatorId
         String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         if (instId == null || instId.isBlank()) {
             return R.fail("流程实例ID为空");
@@ -645,7 +642,7 @@ public class ProcessMonitorController {
     }
 
     /**
-     * 20261126-chenweihua：监控转交——把实例当前步骤的全部待办办理人改派为指定的「主办+经办」。
+     * 监控转交——把实例当前步骤的全部待办办理人改派为指定的「主办+经办」。
      * 管理员动作，与 /stop /restart 相同守卫（try 外抛出 403）；操作人只取登录态。
      */
     @PostMapping("/transfer")
@@ -694,7 +691,7 @@ public class ProcessMonitorController {
     }
 
     /**
-     * 20261017-R2B(R2-044)：监控页终止/恢复属管理员动作。模块内无已注册的
+     * 044)：监控页终止/恢复属管理员动作。模块内无已注册的
      * flow:monitor:manage 权限点（新增需数据库菜单配置，否则全员 403），
      * 按 fix-spec 权限点决策规则③内联管理员守卫；定时任务删除复用已注册的 flow:timing:delete。
      */

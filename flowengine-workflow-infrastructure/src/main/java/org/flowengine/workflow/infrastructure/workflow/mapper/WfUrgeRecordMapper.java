@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 催办记录Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface WfUrgeRecordMapper extends BaseMapper<WfUrgeRecordPO> {

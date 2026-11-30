@@ -22,10 +22,8 @@ import java.util.List;
 
 /**
  * 最近使用应用Service实现
- * 20260515-陈伟华-最近使用应用业务逻辑实现
+ * 最近使用应用业务逻辑实现
  *
- * @author 陈伟华
- * @date 2026-05-15
  */
 @Slf4j
 @Service
@@ -37,10 +35,8 @@ public class NewtabRecentAppServiceImpl extends ServiceImpl<NewtabRecentAppMappe
 
     @Override
     public List<NewtabRecentAppVo> listRecent(String source, Integer limit) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
         
-        // 20260515-陈伟华-设置默认值
         if (source == null || source.isEmpty()) {
             source = "pc";
         }
@@ -50,7 +46,6 @@ public class NewtabRecentAppServiceImpl extends ServiceImpl<NewtabRecentAppMappe
         // R3-033：补上界夹紧，避免超大 limit 拉全表最近记录
         limit = Math.min(limit, 100);
 
-        // 20260515-陈伟华-查询最近使用记录，按最后使用时间倒序
         LambdaQueryWrapper<NewtabRecentApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabRecentApp::getUserId, userId)
                 .eq(NewtabRecentApp::getSource, source)
@@ -62,7 +57,6 @@ public class NewtabRecentAppServiceImpl extends ServiceImpl<NewtabRecentAppMappe
             return new ArrayList<>();
         }
 
-        // 20260515-陈伟华-关联应用详细信息
         List<NewtabRecentAppVo> result = new ArrayList<>();
         for (NewtabRecentApp recentApp : recentApps) {
             NewtabApp app = appMapper.selectById(recentApp.getAppId());
@@ -86,15 +80,12 @@ public class NewtabRecentAppServiceImpl extends ServiceImpl<NewtabRecentAppMappe
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean recordUse(Long appId, String source) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
         
-        // 20260515-陈伟华-设置默认值
         if (source == null || source.isEmpty()) {
             source = "pc";
         }
 
-        // 20260515-陈伟华-查询是否已存在记录
         LambdaQueryWrapper<NewtabRecentApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabRecentApp::getUserId, userId)
                 .eq(NewtabRecentApp::getAppId, appId)
@@ -103,12 +94,10 @@ public class NewtabRecentAppServiceImpl extends ServiceImpl<NewtabRecentAppMappe
         NewtabRecentApp existingRecord = baseMapper.selectOne(wrapper);
 
         if (existingRecord != null) {
-            // 20260515-陈伟华-更新使用次数和最后使用时间
             existingRecord.setUseCount(existingRecord.getUseCount() + 1);
             existingRecord.setLastUseTime(LocalDateTime.now());
             return baseMapper.updateById(existingRecord) > 0;
         } else {
-            // 20260515-陈伟华-插入新记录
             NewtabRecentApp newRecord = new NewtabRecentApp();
             newRecord.setAppId(appId);
             newRecord.setUserId(userId);
@@ -122,15 +111,12 @@ public class NewtabRecentAppServiceImpl extends ServiceImpl<NewtabRecentAppMappe
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean clear(String source) {
-        // 20260515-陈伟华-获取当前用户ID
         Long userId = LoginHelper.getUserId();
         
-        // 20260515-陈伟华-设置默认值
         if (source == null || source.isEmpty()) {
             source = "pc";
         }
 
-        // 20260515-陈伟华-删除当前用户的最近使用记录
         LambdaQueryWrapper<NewtabRecentApp> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(NewtabRecentApp::getUserId, userId)
                 .eq(NewtabRecentApp::getSource, source);

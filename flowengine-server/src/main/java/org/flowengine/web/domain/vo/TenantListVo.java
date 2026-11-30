@@ -7,7 +7,6 @@ import lombok.Data;
 /**
  * 租户列表
  *
- * @author 陈伟华
  */
 @Data
 @AutoMapper(target = SysTenantVo.class)

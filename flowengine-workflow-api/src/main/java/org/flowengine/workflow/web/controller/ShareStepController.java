@@ -18,8 +18,6 @@ import java.util.Map;
  * 共享步骤控制器 - 允许用户共享自己的步骤配置给其他人使用 *
  * API前缀: /workflow/share-step
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController

@@ -7,7 +7,6 @@ import java.util.Map;
 /**
  * 应用分类仓储接口
  *
- * @author 陈伟华
  */
 public interface AppClassifyRepository {
 

@@ -18,8 +18,6 @@ import org.springframework.web.reactive.function.client.WebClient;
  * <p>
  * 配置开关：flowengine.adapter.enabled（默认true）
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @AutoConfiguration
 @Slf4j

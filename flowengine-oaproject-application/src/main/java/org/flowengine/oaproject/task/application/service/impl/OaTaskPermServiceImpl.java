@@ -16,13 +16,11 @@ import java.util.Set;
 /**
  * 任务权限服务实现（B-P4-04 → M4 正式数据权限模型）
  *
- * <p>20261115-chenweihua：数据范围改接宿主正式角色数据权限（sys_role.data_scope，
+ * <p>：数据范围改接宿主正式角色数据权限（sys_role.data_scope，
  * 经 LoginUser.roles 携带），替代原 role-key 字符串猜测：
  * 1=全部 / 2=自定义部门 / 3=本部门 / 4=本部门及以下 / 5=仅本人。
  * 多角色取最宽范围；敏感字段可见性跟随是否拥有全部数据权限。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskPermServiceImpl implements OaTaskPermService {

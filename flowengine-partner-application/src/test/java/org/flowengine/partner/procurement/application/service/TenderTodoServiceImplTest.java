@@ -24,10 +24,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 待办计数契约口径测试（契约 06 卷 §6.9）。
- * 20261117-chenweihua：钉住 buyer/agent 四源合计、supervisor 异议+审计、expert/judge 未出报告、其他角色 0。
+ * 钉住 buyer/agent 四源合计、supervisor 异议+审计、expert/judge 未出报告、其他角色 0。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

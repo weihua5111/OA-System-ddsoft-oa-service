@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 告警忽略对象
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "告警忽略对象")

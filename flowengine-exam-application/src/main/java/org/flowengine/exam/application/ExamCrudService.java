@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * 考试管理通用 CRUD 应用服务。
  * <p>
- * 20261115-chenweihua：13 资源共享「标量列 + data JSON」形态，统一 CRUD：
+ * 13 资源共享「标量列 + data JSON」形态，统一 CRUD：
  * data 存完整前端 DTO（整块读写），标量列由 DTO 同名字段反射填充供过滤。
  * 读取时以 data 为权威并把列 id 覆盖回去（雪花 ID 字符串）；写入时生成/沿用雪花 ID。
  */

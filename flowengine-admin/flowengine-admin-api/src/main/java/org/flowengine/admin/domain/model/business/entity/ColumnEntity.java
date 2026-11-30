@@ -17,7 +17,6 @@ import java.time.LocalDateTime;
  * <p>前端 add-business-setting.vue 的"信息栏目"下拉框依赖本表 id + name 字段，
  * service_column 已存在测试数据（政务服务/公共服务/生活服务/企业服务/特色服务）。</p>
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

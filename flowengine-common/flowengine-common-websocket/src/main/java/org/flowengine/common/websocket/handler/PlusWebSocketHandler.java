@@ -25,7 +25,6 @@ import static org.flowengine.common.websocket.constant.WebSocketConstants.LOGIN_
 /**
  * WebSocketHandler 实现类
  *
- * @author zendwang
  */
 @Slf4j
 public class PlusWebSocketHandler extends AbstractWebSocketHandler {
@@ -84,7 +83,6 @@ public class PlusWebSocketHandler extends AbstractWebSocketHandler {
         String serverId = ServerIdUtils.getServerId();
         String clientIp = session.getAttributes().get("clientIp") instanceof String ip ? ip : "unknown";
         
-        // 20250515-陈伟华-连接建立成功，增加限流计数
         WebSocketConnectionLimiter.onConnectionEstablished(loginUser.getUserId(), clientIp);
         WebSocketMonitor.recordConnect();
         
@@ -98,15 +96,15 @@ public class PlusWebSocketHandler extends AbstractWebSocketHandler {
             session.getId(), loginUser.getUserId(), loginUser.getUserType(), instanceId, serverId,
             WebSocketConnectionLimiter.getStats(), WebSocketMonitor.getStats());
         
-        // 20260526-新增：发送所有在线用户列表给新连接的用户（包含自己）
+        // 发送所有在线用户列表给新连接的用户（包含自己）
         sendOnlineUsersList(loginUser, decorated);
         
-        // 20260526-新增：通知其他已在线的用户，有新用户上线
+        // 通知其他已在线的用户，有新用户上线
         notifyOthersOfNewUser(loginUser);
     }
     
     /**
-     * 20260526-新增：通知其他已在线的用户，有新用户上线
+     * 通知其他已在线的用户，有新用户上线
      */
     private void notifyOthersOfNewUser(LoginUser loginUser) {
         try {
@@ -134,7 +132,7 @@ public class PlusWebSocketHandler extends AbstractWebSocketHandler {
     }
     
     /**
-     * 20260526-新增：发送所有在线用户列表给指定用户
+     * 发送所有在线用户列表给指定用户
      */
     private void sendOnlineUsersList(LoginUser loginUser, WebSocketSession session) {
         try {
@@ -213,14 +211,14 @@ public class PlusWebSocketHandler extends AbstractWebSocketHandler {
             WebSocketSessionHolder.updateHeartbeat(loginUser.getUserId(), instanceId);
             log.debug("[heartbeat] userId: {}, instanceId: {}", loginUser.getUserId(), instanceId);
         }
-        // 20250515-陈伟华-不再回复 Pong，改为由定时任务主动发送 Ping
+        // Pong，改为由定时任务主动发送 Ping
     }
 
 
 
     /**
      * 处理WebSocket传输错误
-     * 20250515-陈伟华-增强：主动关闭异常连接并清理资源
+     * 增强：主动关闭异常连接并清理资源
      *
      * @param session   WebSocket会话
      * @param exception 发生的异常
@@ -234,7 +232,7 @@ public class PlusWebSocketHandler extends AbstractWebSocketHandler {
         
         String userId = loginUser != null ? String.valueOf(loginUser.getUserId()) : "unknown";
         
-        // 20260526-优化：Connection reset 等常见网络错误只打印简洁日志，不打印堆栈
+        // Connection reset 等常见网络错误只打印简洁日志，不打印堆栈
         String exMsg = exception.getMessage();
         boolean isCommonNetworkError = exMsg != null && (
             exMsg.contains("Connection reset") ||
@@ -294,7 +292,6 @@ public class PlusWebSocketHandler extends AbstractWebSocketHandler {
         WebSocketSessionHolder.removeSession(loginUser.getUserId(), instanceId);
         WebSocketUtils.removeSessionRoute(loginUser.getUserId(), instanceId);
 
-        // 20250515-陈伟华-连接关闭，减少限流计数
         WebSocketConnectionLimiter.onConnectionClosed(loginUser.getUserId(), clientIp);
         WebSocketMonitor.recordDisconnect();
 
@@ -305,18 +302,18 @@ public class PlusWebSocketHandler extends AbstractWebSocketHandler {
             session.getId(), loginUser.getUserId(), loginUser.getUserType(), instanceId, status,
             WebSocketConnectionLimiter.getStats(), WebSocketMonitor.getStats());
         
-        // 20260526-新增：如果用户还有其他连接（同一用户多标签页），不广播下线
+        // 如果用户还有其他连接（同一用户多标签页），不广播下线
         if (WebSocketSessionHolder.existSession(loginUser.getUserId())) {
             log.info("[disconnect] 用户{}还有其他活跃连接，跳过下线广播", userIdStr);
             return;
         }
         
-        // 20260526-新增：广播用户下线状态给其他在线用户
+        // 广播用户下线状态给其他在线用户
         broadcastOfflineStatus(userIdStr);
     }
     
     /**
-     * 20260526-新增：广播用户下线状态给所有在线用户
+     * 广播用户下线状态给所有在线用户
      */
     private void broadcastOfflineStatus(String userIdStr) {
         try {

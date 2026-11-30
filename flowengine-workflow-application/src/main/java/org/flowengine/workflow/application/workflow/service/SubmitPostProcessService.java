@@ -58,14 +58,12 @@ import java.util.UUID;
  *
  * <h3>健壮性策略</h3>
  * <ul>
- *   <li>20261121-P0-1：引擎与业务共享同一 Spring 事务。关键步骤（初始化下一步待办）失败必须上抛，
+ *   <li>：引擎与业务共享同一 Spring 事务。关键步骤（初始化下一步待办）失败必须上抛，
  *       让整体（含引擎推进）一起回滚；辅助步骤（抄送/日志/通知）try-catch 尽力而为。</li>
  *   <li>无下一步骤 → 直接判定为流程结束，更新 status=3。</li>
  *   <li>重复调用（已存在 step_sign_user）→ 幂等跳过。</li>
  * </ul>
  *
- * @author 陈伟华 Team
- * @since 2026-07-17
  */
 @Slf4j
 @Service
@@ -145,7 +143,7 @@ public class SubmitPostProcessService {
     private final UserResolveAppService userResolveAppService;
     /** PR #3 硬阻塞：legacy 表 step 配置 + 审批人解析 */
     private final org.flowengine.workflow.application.workflow.service.stepsetting.StepApproverResolver stepApproverResolver;
-    // 20261126-chenweihua：预选人员统一解析（配置值→ctx），与候选预览/resolveApprovers 同口径
+    // 预选人员统一解析（配置值→ctx），与候选预览/resolveApprovers 同口径
     private final org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService stepUserConfigResolveService;
     /**
      * 消息发送应用服务 —— 对齐旧流程 SendMsgUtil.sendMsg（通过 MsgSender 抽象，
@@ -157,19 +155,19 @@ public class SubmitPostProcessService {
      * 替代之前 Class.forName + SpringUtil.getBean + 反射的脆弱实现。
      */
     private final SysUserMapper sysUserMapper;
-    // 20260723-新增：流程通知服务（本文件已在步骤 2.5 调用 sendNextStepTodoBatch）
+    // 流程通知服务（本文件已在步骤 2.5 调用 sendNextStepTodoBatch）
     private final NotificationApplicationService notificationApplicationService;
-    // 20260723-新增：结束事件抄送服务（流程 status=3 时触发）
+    // 结束事件抄送服务（流程 status=3 时触发）
     private final EventCcApplicationService eventCcApplicationService;
-    // 20261016-chenweihua：结束时冻结运行时快照（产品第 7 条）
+    // 结束时冻结运行时快照（产品第 7 条）
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
-    // 20261121-chenweihua：D3 会签（协同工作）运行时门槛 —— 进入步骤通知名单过滤
+    // D3 会签（协同工作）运行时门槛 —— 进入步骤通知名单过滤
     private final CollaborationGateService collaborationGateService;
 
     /**
      * 自身代理。
      *
-     * <p>20261121-P0-1：引擎与业务共享同一 Spring 事务后，{@link #markInstStatusIfEnded}、
+     * <p>：引擎与业务共享同一 Spring 事务后，{@link #markInstStatusIfEnded}、
      * {@link #initNextStepSignUser}、{@link #recordOperateLogToProcessTable} 三个方法已由
      * REQUIRES_NEW 改为 REQUIRED —— 必须加入外层 {@code completeTask} 事务，与引擎推进原子提交/回滚：
      * 独立新事务既读不到引擎尚未提交的推进结果（initNextStepSignUser 会查空导致待办丢失），
@@ -220,7 +218,7 @@ public class SubmitPostProcessService {
         }
 
         // ============================================================
-        // 20260803-BUG FIX：之前用 completedTask.getProcessInstanceId()（Flowable PROC_INST_ID）
+        //  FIX：之前用 completedTask.getProcessInstanceId()（Flowable PROC_INST_ID）
         //   查 fe_wf_inst_info / step_sign_user / inst_step，导致全部查不到（这些表的 inst_id 是 businessKey），
         //   进而 sponsorUsers/participantUsers 都为空 → nextStep 的 step_sign_user 写不进去，
         //   流程实例 inst_info.current_step_id 不更新，整个流程后续找不到当前待办人。
@@ -303,7 +301,7 @@ public class SubmitPostProcessService {
         }
 
         // ===== 步骤 1.2：无下一步 → 判定流程结束（P0-2 兜底）=====
-        // 20261121-P0-2：complete 之后已无活动 UserTask，说明流程走到了结束事件
+        // complete 之后已无活动 UserTask，说明流程走到了结束事件
         //（本系统全为用户任务节点且异步执行器关闭）。步骤 0 的历史查询若因异常漏判，
         // 这里以「无下一步」作权威兜底标办结，避免实例永久卡在 status=2。
         if (initResult == null || initResult.getNextStepId() == null) {
@@ -350,7 +348,7 @@ public class SubmitPostProcessService {
                 if (userId != null) {
                     nextAssignees.remove(userId);
                 }
-                // 20261121-chenweihua：D3 会签通知规则 —— 顺序/逆序审批 + 按顺序通知时，
+                // D3 会签通知规则 —— 顺序/逆序审批 + 按顺序通知时，
                 // 进入步骤只通知顺序上的第一位经办人，后续每记录一次会签意见再通知下一位。
                 List<String> notifyUsers = collaborationGateService.filterEntryNotifyUsers(
                         instId, initResult.getNextStepId(), new ArrayList<>(nextAssignees));
@@ -371,7 +369,7 @@ public class SubmitPostProcessService {
         // ===== 步骤 3：流程附带抄送 =====
         int ccCount = 0;
         try {
-            // 20261121-chenweihua：传入 variables，让抄送优先采纳提交弹框最终选择的 ccUserIds（需求 1.3）
+            // 传入 variables，让抄送优先采纳提交弹框最终选择的 ccUserIds（需求 1.3）
             ccCount = triggerStepCc(instId, initResult.nextStepId, initResult.nextStepName,
                     initResult.nextTaskId, userId, opinion, variables);
         } catch (Exception e) {
@@ -411,7 +409,7 @@ public class SubmitPostProcessService {
     /**
      * 通过 Flowable 历史实例查询判断流程是否已结束。
      * <p>如果历史实例的 endTime 不为空 → 流程已结束。
-     * <p>20261121-P0-2：instId 是 businessKey（不是引擎数字 procInstId），必须先经
+     * <p>：instId 是 businessKey（不是引擎数字 procInstId），必须先经
      * findProcInstIdByBusinessKey 换算再查历史。此前直接拿 businessKey 当 processInstanceId
      * 查询恒为 null → 流程永远判不了结束、inst_info.status 永远停在 2。
      */
@@ -436,7 +434,7 @@ public class SubmitPostProcessService {
     /**
      * 把已结束的流程的 inst_info.status 改成 3（已办结）。
      */
-    // 20261121-P0-1：REQUIRES_NEW → REQUIRED。办结状态必须与引擎结束原子提交/回滚，
+    // REQUIRES_NEW → REQUIRED。办结状态必须与引擎结束原子提交/回滚，
     // 独立事务会在外层回滚时留下「流程未结束但 status 已置 3」的脏数据。
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void markInstStatusIfEnded(String instId) {
@@ -454,7 +452,7 @@ public class SubmitPostProcessService {
             log.debug("[提交后处理] inst_info.status 已是 3（已办结），跳过: instId={}", instId);
             return;
         }
-        // 20261015-chenweihua：updateStatus 已返回影响行数，此处据此判断是否真的落库。
+        // updateStatus 已返回影响行数，此处据此判断是否真的落库。
         // 上面的 Java 侧检查只是快速通道，真正的判据必须是 SQL 影响行数——两个线程可以同时通过 SELECT 检查，
         // 只有数据库侧的 del_flag / 行命中才是权威结论。
         int updated = instInfoMapper.updateStatus(instId, INST_STATUS_ENDED);
@@ -464,12 +462,12 @@ public class SubmitPostProcessService {
         }
         log.info("[提交后处理] inst_info.status 改为 3（已办结）: instId={}", instId);
 
-        // 20261016-chenweihua：状态确认落库后立刻冻结运行时快照。
+        // 状态确认落库后立刻冻结运行时快照。
         // 放在状态更新之后而不是之前——只有真正结束的实例才需要快照；
         // 放在之后万一快照失败，状态已是 3，实例仍可正常访问，错误可事后补。
         processInstanceSnapshotService.persistEndSnapshot(instId);
 
-        // 20260723-新增：流程结束，触发结束事件抄送（如果有配置的话）
+        // 流程结束，触发结束事件抄送（如果有配置的话）
         String procId = instInfo.getProcId();
         String starter = instInfo.getStarter();
         if (procId != null && !procId.isBlank() && starter != null && !starter.isBlank()) {
@@ -480,7 +478,7 @@ public class SubmitPostProcessService {
             }
         }
 
-        // 20261121-chenweihua：D8 —— 办结确认落库后通知发起人（原 sendStatusChangeNotification 无调用方，
+        // D8 —— 办结确认落库后通知发起人（原 sendStatusChangeNotification 无调用方，
         // 发起人收不到办结消息）。辅助通知尽力而为：失败只记日志，不影响办结主链路。
         if (starter != null && !starter.isBlank()) {
             try {
@@ -508,7 +506,7 @@ public class SubmitPostProcessService {
      * @param variables 流程变量（可能含 participants、sponsor、handleType 等）
      * @return 初始化结果（含 nextStepId / nextStepName / 主办人列表 / 经办人列表）
      */
-    // 20261121-P0-1：REQUIRES_NEW → REQUIRED。本方法要读引擎刚推进出的活动任务，
+    // REQUIRES_NEW → REQUIRED。本方法要读引擎刚推进出的活动任务，
     // 共事务后这些写入尚在外层事务未提交，独立新事务根本读不到（恒查空 → 待办丢失）；
     // 加入外层事务同时保证「引擎推进 + 下一步待办」原子提交/回滚。
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
@@ -519,7 +517,7 @@ public class SubmitPostProcessService {
         }
 
         // ============ 1. 拉取当前 active UserTask ============
-        // 20260731-修复：fe_wf_inst_info.inst_id 是作为 businessKey 传给 Flowable 的（不是 procInstId），
+        // fe_wf_inst_info.inst_id 是作为 businessKey 传给 Flowable 的（不是 procInstId），
         //                必须先用 findProcInstIdByBusinessKey 反查真正的 procInstId 才能查到任务。
         String realProcInstId;
         try {
@@ -537,7 +535,7 @@ public class SubmitPostProcessService {
             return InitNextStepResult.empty();
         }
 
-        // 20261015-chenweihua：并行网关下一次会激活多个 UserTask，必须逐个分支初始化，
+        // 并行网关下一次会激活多个 UserTask，必须逐个分支初始化，
         // 不能只取第一个 —— 否则第二个分支的审批人永远拿不到待办，
         // 表现为并行流程随机出现"一方有待办、一方没有"。
         // listActiveTasksByInstanceId 已按 create_time 升序，因此第一个即"最早创建的代表步骤"。
@@ -606,7 +604,7 @@ public class SubmitPostProcessService {
     /**
      * 为单个分支（步骤）写入 fe_wf_inst_step + fe_wf_step_sign_user。
      *
-     * <p>20261015-chenweihua：从 {@link #initNextStepSignUser} 中抽出，使其可被并行网关的每个分支复用。
+     * <p>：从 {@link #initNextStepSignUser} 中抽出，使其可被并行网关的每个分支复用。
      * 单个分支内部的逻辑与原实现逐行保持一致。
      *
      * @param useFrontendSelection 是否采纳 variables 里前端传的 participants / sponsor
@@ -648,7 +646,7 @@ public class SubmitPostProcessService {
         // 优先使用提交时传入的 participants / sponsor（页面弹框选择 / 接口参数 / 自动规则）
         // 非代表分支不采纳前端传入的人员：那只对应前端实际选择的那一步
         if (useFrontendSelection) {
-            // 20261121-chenweihua：移除 SEC-23-01「审批人必须落在步骤配置范围内」的硬校验。
+            // 移除 SEC-23-01「审批人必须落在步骤配置范围内」的硬校验。
             // 产品需求明确：步骤配置的主办人/经办人/抄送人只是预设（供提交弹框回显、未传人时兜底），
             // 提交时最终确定的人员（弹框追加/删除/重选、接口设置、自动规则）才是目标步骤的最终人员，
             // 服务端直接采信，不再以「不在配置范围内」为由拒绝提交。
@@ -662,7 +660,7 @@ public class SubmitPostProcessService {
                 resolveNextStepUsersFromSetting(instId, instInfo, nextStepId, userId, starterId,
                         sponsorUsers, participantUsers);
             } catch (WorkflowBusinessException e) {
-                // 20261121-chenweihua：步骤无预设配置时，统一报「办理人不能空」，
+                // 步骤无预设配置时，统一报「办理人不能空」，
                 // 与「提交未选人」的拦截文案一致；其他错误（如实例版本缺失）原样抛出。
                 if ("STEP_HAS_NO_APPROVER".equals(e.getErrorCode())) {
                     noApprover = true;
@@ -670,7 +668,7 @@ public class SubmitPostProcessService {
                     throw e;
                 }
             }
-            // 20261126-chenweihua：找不到经办人时读步骤预设 handleType 兜底（未设置不走此逻辑）；
+            // 找不到经办人时读步骤预设 handleType 兜底（未设置不走此逻辑）；
             // '4'不允许提交在兜底内直接拦截；无兜底配置时保持原拦截口径
             if (sponsorUsers.isEmpty() && participantUsers.isEmpty()) {
                 boolean fellBack = applyPresetHandleTypeFallback(instInfo, nextStepId, userId, starterId,
@@ -687,7 +685,7 @@ public class SubmitPostProcessService {
             applyHandleType(handleType, nextStepId, instInfo, sponsorUsers, participantUsers, userId, starterId);
         }
 
-        // ============ 5. 办理人校验：经办人必须有，主办人可有可无（20261121-chenweihua） ============
+        // ============ 5. 办理人校验：经办人必须有，主办人可有可无（ ============
         // 产品规则：有主办人时主办人自动成为经办人之一（去重合并）；
         // 合并后经办人仍为空（无预设 + 提交未选人 + handleType 未指定人）→ 拦截提交。
         // 移除旧「降级兜底为发起人」逻辑——那会把发起人静默写成办理人，
@@ -716,7 +714,7 @@ public class SubmitPostProcessService {
         instStepMapper.insert(instStep);
 
         // ============ 写 fe_wf_step_sign_user ============
-        // 20260729-版本化部署：锁到启动时的版本，避免新部署版本污染老实例后续步骤的待办。
+        // 锁到启动时的版本，避免新部署版本污染老实例后续步骤的待办。
         Integer lockedProcVersion = instInfo != null ? instInfo.getProcVersion() : null;
         String lockedModelId = (instInfo != null && instInfo.getProcDefinitionDbId() != null)
                 ? String.valueOf(instInfo.getProcDefinitionDbId()) : null;
@@ -754,7 +752,7 @@ public class SubmitPostProcessService {
 
     /**
      * 写一条 step_sign_user。
-     * <p>20260729-版本化部署：必须传入启动时的 procVersion + modelId，保证新待办的版本与启动时一致。
+     * <p>：必须传入启动时的 procVersion + modelId，保证新待办的版本与启动时一致。
      */
     private void insertSignUser(String instId, String stepId, String taskId,
                                 String userId, int userType, int sortNo,
@@ -777,7 +775,7 @@ public class SubmitPostProcessService {
         signUser.setCreateTime(LocalDateTime.now());
         signUser.setDelFlag(0);
         try {
-            // 20261015-chenweihua：改用 insertIgnore（ON CONFLICT DO NOTHING）。
+            // 改用 insertIgnore（ON CONFLICT DO NOTHING）。
             // 为什么：会签场景下两个办理人同时提交会撞 uk_sign_inst_step_user_type 唯一索引，
             // 普通 insert 抛 DuplicateKeyException 后 PostgreSQL 会把整个事务置为 aborted，
             // 后续语句连带失败，表面报的是与根因无关的 "current transaction is aborted"。
@@ -788,7 +786,7 @@ public class SubmitPostProcessService {
                         instId, stepId, userId);
             }
         } catch (DataAccessException e) {
-            // 20261015-chenweihua：不再吞掉数据库异常。
+            // 不再吞掉数据库异常。
             // 为什么原来 catch 住只打 warn 是危险的：写入失败后本方法照常返回，上层认为
             // 「下一步待办已创建」并继续发通知、返回提交成功，而该审批人的待办永远不会出现，
             // 表现为流程静默卡死且无人知晓。真实故障必须向上抛，由事务回滚并暴露给调用方。
@@ -805,7 +803,7 @@ public class SubmitPostProcessService {
     /**
      * 写目标步骤的抄送记录到 fe_wf_inst_cc（addCc 内部逐人发抄送通知）。
      *
-     * <p>20261121-chenweihua：抄送人来源改为「提交时最终选择优先」（需求 1.3：
+     * <p>：抄送人来源改为「提交时最终选择优先」（需求 1.3：
      * 主办人/经办人/抄送人以提交时的最终选择为准，与主办/经办人的采信规则对齐）：
      * <ul>
      *   <li>variables 含 ccUserIds 键（提交弹框回传）→ 直接采信该逗号分隔列表；
@@ -873,7 +871,7 @@ public class SubmitPostProcessService {
      * 两表不一致导致 processAfterSubmit 写完日志前端完全看不到。
      * 这里补写一份到 fe_wf_operate_log，确保所有提交/审批操作都能在日志面板展示。
      */
-    // 20261121-P0-1：REQUIRES_NEW → REQUIRED。操作日志必须与提交动作原子一致，
+    // REQUIRES_NEW → REQUIRED。操作日志必须与提交动作原子一致，
     // 否则业务回滚后会留下「一次从未发生的提交」的日志。
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void recordOperateLogToProcessTable(String instId, String stepId, String stepName,
@@ -935,7 +933,7 @@ public class SubmitPostProcessService {
                 log.warn("[提交后处理] fe_wf_operate_log 写入失败(rows=0): instId={}", instId);
             }
         } catch (Exception e) {
-            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            // 替换printStackTrace为logger，修复CODE-H2
             log.error("[提交后处理] fe_wf_operate_log 写入异常: instId={}", instId, e);
         }
     }
@@ -1388,7 +1386,7 @@ public class SubmitPostProcessService {
 private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo, String stepId,
                                                  String currentUserId, String starterId,
                                                  List<String> sponsorUsers, List<String> participantUsers) {
-        // 20261016-chenweihua：原先传 instInfo.getProcId() 当 modelId，
+        // 原先传 instInfo.getProcId() 当 modelId，
         // 而 fe_wf_step_setting_legacy.model_id 存的是 fe_wf_model.id 的数字雪花 ID → 恒查 0 行。
         // 改用 modelid 列 + 实例版本，走三元组精确读取。
         String procId = instInfo != null ? instInfo.getProcId() : null;
@@ -1431,7 +1429,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
     private void resolveUserGroupList(Object groupListObj, String userGroupKey, String userArrKey,
                                       InstInfoPO instInfo, String stepId, String currentUserId,
                                       String starterId, List<String> outList) {
-        // 20261126-chenweihua 改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
+        //  改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
         // 其余类型配置值（指定步骤 key/角色/职位/部门/表单字段/条件列表）全丢，解析恒空
         UserResolveContext ctx = UserResolveContext.builder()
                 .instId(instInfo != null ? instInfo.getInstId() : null)
@@ -1499,7 +1497,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                                                   String currentUserId) {
         try {
             // PR #5 修复：v3 表已废弃，统一走 legacy；userConfig 在 fe_wf_step_setting_legacy.user_config
-            // 20261016-chenweihua：原传 instInfo.getProcId() 当 modelId（数字 ID 才匹配）→ 恒 0 行。
+            // 原传 instInfo.getProcId() 当 modelId（数字 ID 才匹配）→ 恒 0 行。
             String ccModelId = instInfo.getModelid();
             Integer ccProcVersion = ProcIdVersionResolver.resolve(instInfo.getProcVersion(), instInfo.getProcId());
             if (ccModelId == null || ccModelId.isBlank() || ccProcVersion == null) {
@@ -1529,7 +1527,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                 // 后端契约：userGroup + userList
                 String userGroup = strVal(map.get("userGroup"));
                 Object copyArr = map.get("userList");
-                // 20261111-chenweihua：兼容存量配置的历史字段名 copyUserGroup + copy。
+                // 兼容存量配置的历史字段名 copyUserGroup + copy。
                 // 步骤设置页早期保存的 user_config 用的是 copyUserGroup/copy，只认新 key 会得到空抄送列表，
                 // 表现为"该步骤明明配了抄送人，却没人收到抄送"。
                 if (userGroup == null || userGroup.isBlank()) {
@@ -1538,7 +1536,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                 if (copyArr == null) {
                     copyArr = map.get("copy");
                 }
-                // 20261126-chenweihua 归一化为 copyUserGroup/copy 后走统一解析，
+                //  归一化为 copyUserGroup/copy 后走统一解析，
                 // 兼容存量 userGroup/userList 契约，且非 user 型配置值不再丢失
                 @SuppressWarnings("unchecked")
                 Map<String, Object> normalized = new HashMap<>((Map<String, Object>) map);
@@ -1577,7 +1575,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
 
     /**
      * 应用 handleType 规则（1=指定人员 2=退回提交人 3=自动跳过 4=禁止提交 5=发给发起人）
-     * <p>20261126-chenweihua：'2'退回提交人=本次提交人（区别于'5'发起人）；
+     * <p>：'2'退回提交人=本次提交人（区别于'5'发起人）；
      * '4'禁止提交改为抛异常拦截——旧实现静默清空待办人会让流程流转后目标步骤无人办理。
      */
     private void applyHandleType(String handleType, String stepId, InstInfoPO instInfo,
@@ -1622,7 +1620,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
     }
 
     /**
-     * 20261126-chenweihua：找不到经办人时读步骤预设 handleType 兜底（未设置不走此逻辑）：
+     * 找不到经办人时读步骤预设 handleType 兜底（未设置不走此逻辑）：
      * 1=指定人员(handleTypeUser) 2=退回提交人 4=不允许提交(拦截) 5=发给发起人。
      *
      * @return 是否兜底出办理人；'4' 直接抛异常拦截提交
@@ -1676,7 +1674,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
     }
 
     /**
-     * 按版本隔离查 StepSetting（20260729-版本化部署）。
+     * 按版本隔离查 StepSetting（。
      * <p>
      * 查询优先级：
      * <ol>
@@ -1748,11 +1746,11 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
 
     /**
      * 回填 fe_wf_inst_info 的 currentStepId/currentStepName/taskid。
-     * 20260731-修复：当没有下一步骤（流程已结束）时，不调用此方法或传 null 跳过，
+     * 当没有下一步骤（流程已结束）时，不调用此方法或传 null 跳过，
      *   避免 status 被错误地覆盖为 RUNNING（应该保持流程已结束判定时的 3/9）。
      */
     private void updateInstInfoCurrentStep(String instId, String stepId, String stepName, String taskId) {
-        // 20260731-健壮性：stepId 为 null 表示流程已结束，不更新 inst_info
+        // stepId 为 null 表示流程已结束，不更新 inst_info
         if (stepId == null || stepId.isBlank()) {
             log.info("[提交后处理] stepId 为空，跳过 inst_info 回填（流程可能已结束）: instId={}", instId);
             return;

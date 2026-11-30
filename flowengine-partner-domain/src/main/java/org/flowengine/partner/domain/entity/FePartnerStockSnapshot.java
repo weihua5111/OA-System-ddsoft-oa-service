@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 渠道库存快照（契约 04 卷通用资源 stockSnapshot / 附录 A.53，真源 demo/incentive.ts StockSnapshot）。
- * 20261116-chenweihua：owner 档独立归属；value 映射 stock_value 列（避开 SQL 保留字）。
+ * owner 档独立归属；value 映射 stock_value 列（避开 SQL 保留字）。
  */
 @Data
 @Accessors(chain = true)

@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 商机报备快照应用服务实现（契约 05 卷 §5.1 桥接 dealReg / 附录 A.44，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；partner/customer/project 为名称文本（非 id 引用）。
+ * 只注入 Repository 端口；partner/customer/project 为名称文本（非 id 引用）。
  * 必填口径按 DDL NN 列（partner/customer/project）；amount 缺省 0；日期可空；status 缺省 protected；
  * 修改部分更新 + version 乐观锁。
  */

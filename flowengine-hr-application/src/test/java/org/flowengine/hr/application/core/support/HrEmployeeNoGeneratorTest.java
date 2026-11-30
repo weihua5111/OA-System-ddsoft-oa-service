@@ -17,7 +17,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 工号生成器单测（覆盖清单 #1）。
+ * T7 工号生成器单测（覆盖清单 #1）。
  * 钉住：年份+4 位流水；当年无记录从 0001；唯一冲突递增重试；跨年按新前缀重新取基数；
  * 非数字后缀/长度非 8 回退 0 起步（前端 Number() NaN 同口径）；9999 流水用尽中文拒绝。
  */

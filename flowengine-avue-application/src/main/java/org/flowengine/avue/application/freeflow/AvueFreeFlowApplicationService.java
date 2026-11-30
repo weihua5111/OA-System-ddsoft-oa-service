@@ -22,7 +22,7 @@ import java.util.Set;
 
 /**
  * Avue 自由流应用服务（计划 D2）
- * 20261003-chenweihua：邮件式人传人——收件人 1..N 串行棒次 + 抄送只读知会，
+ * 邮件式人传人——收件人 1..N 串行棒次 + 抄送只读知会，
  * 零预置人员（决策 B）。与 Flowable 零耦合：不引 workflow 模块、不碰流程引擎的任何数据表。
 * 队列模型：任务 seq 只在注入时单调递增（apply 按收件人序建 1..N，转交从
      * inst.seq 继续 +1），借 seq 表达式"同一批注入内部按序消化、批间回环续接"；
@@ -155,7 +155,7 @@ public class AvueFreeFlowApplicationService {
                     injected.get(0).getId(), seq, null, null)) {
                 throw new ServiceException("流程已被他人推进，请刷新后重试");
             }
-            // 20261003-chenweihua P2-1：转交/退回可随棒次追加实例级抄送（task_id=null，
+            // P2-1：转交/退回可随棒次追加实例级抄送（task_id=null，
             // 语意"知会"，与 apply 的 cc 口径一致）；approved/rejected 不新增（无新任务产生）
             List<String> ccs = distinctNonBlank(nextCcUsers);
             if (!ccs.isEmpty()) {
@@ -176,7 +176,7 @@ public class AvueFreeFlowApplicationService {
         }
 
         if ("approved".equals(nextAction)) {
-            // 20261003-chenweihua P1-2：环形取棒——先取同批转交继承人中的后继（seq>当前棒），
+            // P1-2：环形取棒——先取同批转交继承人中的后继（seq>当前棒），
             // 无后继回环原队列剩余棒次；保证多继承人批次内部先消化、批间按序续接。
             FreeFlowTask next = freeFlowRepository.getNextPendingTask(inst.getId(), task.getSeq());
             if (next == null) {

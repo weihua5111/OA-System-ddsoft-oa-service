@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 联合营销活动新增/修改入参（契约 04 卷通用资源 marketingCampaign / 附录 A.55，owner 档）。
- * 20261116-chenweihua：create 时 usedAmount/leads/conversion 强制 0（契约 §4.5 由后端算，不收前端值）；
+ * create 时 usedAmount/leads/conversion 强制 0（契约 §4.5 由后端算，不收前端值）；
  * 通用 update 接受这三个统计字段（运维修正口径，§4.9 注明）。
  * startDate/endDate 为 yyyy-MM-dd 字符串（PO 层 date 列）；owner 为负责人文本（与归属列 ownerId 不同）。
  */

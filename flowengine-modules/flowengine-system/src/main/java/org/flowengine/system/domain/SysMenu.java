@@ -16,7 +16,6 @@ import java.util.List;
 /**
  * 菜单权限表 sys_menu
  *
- * @author 陈伟华
  */
 
 @Data
@@ -43,7 +42,7 @@ public class SysMenu extends BaseEntity {
     /**
      * 显示顺序
      *
-     * 20261008-审计修复：该 fork 将 sys_menu 表的 order_num 列改名为 sort，
+     * 该 fork 将 sys_menu 表的 order_num 列改名为 sort，
      * 实体字段保留 orderNum 名称，通过 @TableField("sort") 显式映射，避免
      * MyBatis-Plus 默认映射到不存在的 order_num 列导致 getRouters 等菜单
      * 接口报「字段 order_num 不存在」500 错误。

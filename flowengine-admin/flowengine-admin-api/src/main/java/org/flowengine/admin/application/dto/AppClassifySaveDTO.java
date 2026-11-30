@@ -14,7 +14,6 @@ import java.io.Serializable;
 /**
  * 应用分类保存DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "应用分类保存DTO")
@@ -53,7 +52,7 @@ public class AppClassifySaveDTO implements Serializable {
     @Schema(description = "背景色")
     private String backgroundColor;
 
-    // 20261105-chenweihua：状态取值为 0-正常、1-停用（RuoYi 字典 sys_normal_disable），
+    // 状态取值为 0-正常、1-停用（RuoYi 字典 sys_normal_disable），
     // 默认值原写 1，调用方不传 status 时会新建出「停用」的分类，故改为 0-正常。
     @Schema(description = "状态：0-正常，1-停用")
     private Integer status = 0;

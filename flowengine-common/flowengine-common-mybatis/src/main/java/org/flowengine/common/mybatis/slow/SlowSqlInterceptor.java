@@ -16,7 +16,7 @@ import java.util.Properties;
 /**
  * 慢 SQL 采集拦截器（MyBatis Executor 层）。
  *
- * <p>20261117-chenweihua：挂在 Executor 而不是 StatementHandler，
+ * <p>：挂在 Executor 而不是 StatementHandler，
  * 是为了拿到 <b>mapper 语句 id</b>（namespace.method）和<b>最终结果行数</b>——
  * 只记 SQL 文本的话，排查时无法回答"是哪个 Mapper 方法慢"。
  *

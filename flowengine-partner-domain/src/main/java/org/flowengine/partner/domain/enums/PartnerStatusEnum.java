@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 伙伴生命周期状态（契约 01 卷 §1.5 partner_status）。
- * 20261115-chenweihua：状态机 potential→registered→auditing→qualified→frozen→blacklisted→exited，
+ * 状态机 potential→registered→auditing→qualified→frozen→blacklisted→exited，
  * 流转只能经 POST /partner/info/status（必带原因、写 change_log）。
  * label 供状态机失败文案「不允许从「{当前}」流转到「{目标}」」使用。
  */

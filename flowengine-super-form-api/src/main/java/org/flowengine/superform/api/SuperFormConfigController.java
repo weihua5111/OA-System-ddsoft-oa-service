@@ -21,7 +21,7 @@ import java.util.List;
  * formId）为 Integer，随请求体传入。雪花 ID 在 JSON 反序列化 / URL 参数传递时若用 Number
  * 必然丢失精度，故主键与 tableId 以 String 进出，由 Jackson ToStringSerializer 保证精度。
  *
- * 20261107-chenweihua：新增超级表单配置模块接口。
+ * 新增超级表单配置模块接口。
  * 权限：暂未挂 @SaCheckPermission——权限点需由 sys_menu 种子数据登记后方可拦截，
  * 先行放开以保证接口可联调；生产环境应补充 superform:config:* 权限码并分配角色。
  */
@@ -65,7 +65,7 @@ public class SuperFormConfigController {
     @PostMapping
     public R<String> add(@RequestBody SuperFormConfig entity) {
         Long id = superFormConfigService.insert(entity);
-        // 20261108-chenweihua: 必须走双参重载。R 有 ok(String msg) 这个「只设 msg、data 留 null」
+        // 必须走双参重载。R 有 ok(String msg) 这个「只设 msg、data 留 null」
         // 的重载，直接 R.ok(String.valueOf(id)) 会命中它 —— ID 被塞进 msg，前端从 data 取不到新配置 ID。
         return R.ok("创建成功", String.valueOf(id));
     }

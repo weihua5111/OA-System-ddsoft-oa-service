@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 支付渠道配置测试。
- * 20261007-chenweihua：重点验脱敏——DDL 要求「任何 VO 不得回传原值」，
+ * 重点验脱敏——DDL 要求「任何 VO 不得回传原值」，
  * 以及编辑时敏感字段为空要保留原值（编辑页回显的是掩码不是明文）。
  */
 @Tag("dev")

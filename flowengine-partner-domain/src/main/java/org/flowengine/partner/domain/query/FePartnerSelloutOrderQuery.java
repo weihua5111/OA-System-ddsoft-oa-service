@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 终端动销订单列表查询条件（契约 03 卷 §3.3 sellout/list，父伙伴 owner 档）。
- * 20261116-chenweihua：scope=mine|dept|all 经父伙伴归属收敛（订单表无归属列）。
+ * scope=mine|dept|all 经父伙伴归属收敛（订单表无归属列）。
  */
 @Data
 @Accessors(chain = true)

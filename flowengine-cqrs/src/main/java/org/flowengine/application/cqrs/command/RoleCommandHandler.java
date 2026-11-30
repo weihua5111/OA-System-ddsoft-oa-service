@@ -18,8 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 角色命令处理器
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务106/110
  */
 @Slf4j
 @Component

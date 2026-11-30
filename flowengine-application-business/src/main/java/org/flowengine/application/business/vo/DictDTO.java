@@ -6,7 +6,6 @@ import lombok.Data;
 /**
  * 字典DTO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "字典项")

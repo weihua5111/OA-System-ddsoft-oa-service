@@ -10,8 +10,6 @@ import lombok.Setter;
  * <p>
  * 栏目是文章的顶级归类，一个栏目下挂多个分类（info_class）。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

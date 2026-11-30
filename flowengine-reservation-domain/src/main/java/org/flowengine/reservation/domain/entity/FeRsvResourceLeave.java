@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 资源请假/不可用时段。
- * 20261007-chenweihua：对应 fe_rsv_resource_leave，与时段例外的区别是
+ * 对应 fe_rsv_resource_leave，与时段例外的区别是
  * <b>资源是"人"，且需要审批</b>——例外是管理员直接改排班，请假是员工自己申请、管理者批。
  *
  * <p><b>为什么要独立于 slot_exception</b>：请假有申请-审批-驳回的完整流程和状态机，

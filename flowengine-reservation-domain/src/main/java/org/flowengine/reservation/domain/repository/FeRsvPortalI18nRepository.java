@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 门户文案多语言仓储。
- * 20261007-chenweihua：与门户主表仓储分开，避免门户主表仓储膨胀成什么都管的大接口。
+ * 与门户主表仓储分开，避免门户主表仓储膨胀成什么都管的大接口。
  */
 public interface FeRsvPortalI18nRepository {
 

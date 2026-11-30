@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 月度序列仓储端口。取每指标最大 stat_year 的 HQ 口径 12 期序列，
  * 未出数月份 thisYear 元素为 null（保留 12 槽，趋势图自然断点）。
  */

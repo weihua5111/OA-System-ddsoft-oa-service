@@ -17,8 +17,6 @@ import java.util.*;
  * <p>
  * 提供 /actuator/module-health 端点，返回各模块的启用状态和健康指标。
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 @Configuration
 @Slf4j

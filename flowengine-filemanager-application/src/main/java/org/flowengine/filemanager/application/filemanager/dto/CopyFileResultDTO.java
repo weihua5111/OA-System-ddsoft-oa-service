@@ -6,7 +6,6 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260428-文件复制结果DTO
  */
 @Data
 @Schema(description = "文件复制结果")

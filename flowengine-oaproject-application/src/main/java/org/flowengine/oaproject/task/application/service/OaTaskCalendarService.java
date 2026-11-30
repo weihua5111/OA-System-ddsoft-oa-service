@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 日历视图服务（B-P2-04）：按日聚合任务排期。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskCalendarService {
 

@@ -12,9 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 /**
- * 20260328-陈伟华-表格数据应用服务
+ * 表格数据应用服务
  * 封装表格数据相关的业务用例
- * 
+ *
  * 注意：以下功能需要与动态表引擎集成后方可使用
  */
 @Service
@@ -27,7 +27,7 @@ public class FormTableDataApplicationService {
     private final FormDesignApplicationService formDesignService;
 
     /**
-     * 20260328-陈伟华-打开表格表单
+     * 打开表格表单
      */
     public Map<String, Object> openTableForm(Integer formId, String dataId, String userId) {
         Map<String, Object> result = new HashMap<>();
@@ -58,8 +58,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-保存表格数据
-     * 
+     * 保存表格数据
+     *
      * 功能待实现：需要与动态表引擎集成
      * 依赖：DynamicTableService.saveData(formId, dataJson)
      */
@@ -71,8 +71,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-删除表格数据
-     * 
+     * 删除表格数据
+     *
      * 功能待实现：需要与动态表引擎集成
      * 依赖：DynamicTableService.deleteData(formId, dataId)
      */
@@ -83,8 +83,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-查询表格数据列表
-     * 
+     * 查询表格数据列表
+     *
      * 功能待实现：需要与动态表引擎集成
      * 依赖：DynamicTableService.queryList(formId, queryParam, type, order)
      */
@@ -94,8 +94,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-分页查询表格数据
-     * 
+     * 分页查询表格数据
+     *
      * 功能待实现：需要与动态表引擎集成
      * 依赖：DynamicTableService.queryPage(formId, queryParam, pageNo, pageSize)
      */
@@ -111,8 +111,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取用户任务数量
-     * 
+     * 获取用户任务数量
+     *
      * 功能待实现：需要与流程引擎集成
      * 依赖：WorkflowService.countUserTasks(userId, formId, type)
      * type: 1-全部, 2-我申请的, 3-待我审批的, 4-我审批过的, 5-抄送我的
@@ -128,8 +128,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取审批人
-     * 
+     * 获取审批人
+     *
      * 功能待实现：需要与流程引擎集成
      * 依赖：WorkflowService.getCurrentApprovers(businessKey)
      */
@@ -139,8 +139,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取操作日志列表
-     * 
+     * 获取操作日志列表
+     *
      * 功能待实现：需要与操作日志服务集成
      * 依赖：OperationLogService.queryLog(businessKey, pageNo, pageSize)
      */
@@ -156,8 +156,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取申请信息
-     * 
+     * 获取申请信息
+     *
      * 功能待实现：需要与流程实例集成
      * 依赖：WorkflowService.getApplyInfo(businessKey)
      */
@@ -182,8 +182,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取所有表格信息
-     * 
+     * 获取所有表格信息
+     *
      * 功能待实现：需要与动态表引擎集成
      * 依赖：DynamicTableService.getAllTables(type, pageNo, pageSize)
      */
@@ -198,8 +198,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取所有表格总数
-     * 
+     * 获取所有表格总数
+     *
      * 功能待实现：需要与动态表引擎和流程引擎集成
      * 依赖：WorkflowService.countAllTables(userId)
      */
@@ -215,8 +215,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-获取表格详情页参数
-     * 
+     * 获取表格详情页参数
+     *
      * 功能待实现：需要与动态表引擎集成
      * 依赖：DynamicTableService.getTableConfig(formId)
      */
@@ -230,8 +230,8 @@ public class FormTableDataApplicationService {
     }
 
     /**
-     * 20260328-陈伟华-打开APP表单
-     * 
+     * 打开APP表单
+     *
      * 功能待实现：需要表单移动端适配
      * 依赖：FormMobileAdapter.convertToMobileFormat(formContent)
      */

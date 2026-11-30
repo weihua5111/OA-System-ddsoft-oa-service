@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  * 对应数据库表 studio_token_collection。一个集合含若干模式（如 Light / Dark）
  * 与若干变量；变量的值可以是字面量，也可以是对其他变量的别名引用。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

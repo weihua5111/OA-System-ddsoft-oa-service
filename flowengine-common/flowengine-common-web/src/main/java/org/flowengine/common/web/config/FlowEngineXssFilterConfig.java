@@ -14,8 +14,6 @@ import org.springframework.context.annotation.Bean;
 /**
  * XSS 过滤器自动配置
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @AutoConfiguration

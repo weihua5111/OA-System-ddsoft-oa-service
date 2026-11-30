@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * OKR 报告仓储实现。
- * 20261110-chenweihua：读一律带 del_flag='0'，删除走软删，与模块内其它仓储实现同构。
+ * 读一律带 del_flag='0'，删除走软删，与模块内其它仓储实现同构。
  */
 @RequiredArgsConstructor
 @Repository
@@ -99,7 +99,7 @@ public class FeOkrReportRepositoryImpl implements FeOkrReportRepository {
 
     @Override
     public int update(FeOkrReport report) {
-        // 20261110-chenweihua：这里不用模块里常见的 mapper.updateById —— 它的字段策略会跳过 null，
+        // 这里不用模块里常见的 mapper.updateById —— 它的字段策略会跳过 null，
         // 而报告的 KPTP 五段允许被清空（把 Problem 那段删干净是常态编辑）。
         // 跳过 null 会让「清空」在界面上看着成功了、实际没落库，属于会骗人的写路径。
         // 因此显式列全可改字段，null 也照样写回列上。

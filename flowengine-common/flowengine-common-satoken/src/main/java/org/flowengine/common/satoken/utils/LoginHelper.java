@@ -29,7 +29,6 @@ import java.util.Set;
  * 多用户体系 针对 多种用户类型 但权限控制不一致
  * 可以组成 多用户类型表与多设备类型 分别控制权限
  *
- * @author 陈伟华
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,7 +41,7 @@ public class LoginHelper {
     /**
      * 用户昵称（中文名）在 token extra 里的键。
      *
-     * <p>20261104-chenweihua：这个键此前只在读侧出现（{@link #getNickName()} 与
+     * <p>：这个键此前只在读侧出现（{@link #getNickName()} 与
      * {@code rebuildLoginUserFromExtra}），写侧的 {@link #login} 从未写入，
      * 于是 {@code getNickName()} 对所有登录恒返回 null。合同任务评论人、工单申请人、
      * 变更申请/审批人等 30 余处业务代码依赖它落库留痕，页面上就是一片空白。
@@ -53,9 +52,9 @@ public class LoginHelper {
     public static final String DEPT_NAME_KEY = "deptName";
     public static final String DEPT_CATEGORY_KEY = "deptCategory";
     public static final String CLIENT_KEY = "clientid";
-    // 20260507-陈伟华-兼容 flowengine 代码的别名
+    // flowengine 代码的别名
     public static final String DEPT_ID_KEY = DEPT_KEY;
-    // 20260609-新增：浏览器、操作系统、登录IP、登录地点、设备类型
+    // 浏览器、操作系统、登录IP、登录地点、设备类型
     public static final String BROWSER_KEY = "browser";
     public static final String OS_KEY = "os";
     public static final String IPADDR_KEY = "ipaddr";
@@ -74,7 +73,7 @@ public class LoginHelper {
     /**
      * 登录系统 基于 设备类型
      * 针对相同用户体系不同设备
-     * 20260507-陈伟华-修复：Mixin 模式下 Session 不持久化，改用 SaTokenDao 直接写 Redis
+     * 修复：Mixin 模式下 Session 不持久化，改用 SaTokenDao 直接写 Redis
      *
      * @param loginUser 登录用户信息
      * @param model     配置参数
@@ -85,7 +84,7 @@ public class LoginHelper {
 
     /**
      * 登录系统（支持自定义 loginId）
-     * 20260507-陈伟华-新增：支持 XcxLoginUser 等继承自 LoginUser 的子类
+     * 新增：支持 XcxLoginUser 等继承自 LoginUser 的子类
      *
      * @param loginId   登录标识
      * @param loginUser 登录用户信息
@@ -98,7 +97,7 @@ public class LoginHelper {
 
     /**
      * 登录系统（支持自定义 loginId）
-     * 20260507-陈伟华-新增：支持 XcxLoginUser 等继承自 LoginUser 的子类
+     * 新增：支持 XcxLoginUser 等继承自 LoginUser 的子类
      *
      * @param loginId   登录标识
      * @param loginUser 登录用户信息
@@ -107,7 +106,7 @@ public class LoginHelper {
     @SuppressWarnings("unchecked")
     public static void login(Object loginId, LoginUser loginUser, SaLoginParameter model) {
         model = ObjectUtil.defaultIfNull(model, new SaLoginParameter());
-        // 20261113：deviceType 改走 sa-token 原生字段——1.46 起它是 JWT payload 保留字，
+        // deviceType 改走 sa-token 原生字段——1.46 起它是 JWT payload 保留字，
         // 再塞进 extra 会抛 SaJwtException「extraData 不可包含保留字段：deviceType」。
         if (loginUser.getDeviceType() != null) {
             model.setDeviceType(loginUser.getDeviceType());
@@ -116,7 +115,7 @@ public class LoginHelper {
             model.setExtra(TENANT_KEY, loginUser.getTenantId())
                 .setExtra(USER_KEY, loginUser.getUserId())
                 .setExtra(USER_NAME_KEY, loginUser.getUsername())
-                // 20261104-chenweihua：昵称必须随 extra 写入，否则 getNickName() 恒为 null，
+                // 昵称必须随 extra 写入，否则 getNickName() 恒为 null，
                 // 所有「谁操作的」留痕（合同评论人、工单申请人、变更审批人等）都会落库成空。
                 .setExtra(NICK_NAME_KEY, loginUser.getNickname())
                 .setExtra(DEPT_KEY, loginUser.getDeptId())
@@ -127,13 +126,13 @@ public class LoginHelper {
                 // PlusWebSocketInterceptor 的客户端ID一致性校验拒掉握手。
                 // 调用方已显式设过 CLIENT_KEY 时保留其值（SSO 用 appId 区分来源）。
                 .setExtra(CLIENT_KEY, resolveClientIdForToken(loginUser, model))
-                // 20260609-新增：存储浏览器、操作系统、登录IP、登录地点、设备类型
+                // 存储浏览器、操作系统、登录IP、登录地点、设备类型
                 .setExtra(BROWSER_KEY, loginUser.getBrowser())
                 .setExtra(OS_KEY, loginUser.getOs())
                 .setExtra(IPADDR_KEY, loginUser.getIpaddr())
                 .setExtra(LOGIN_LOCATION_KEY, loginUser.getLoginLocation())
         );
-        // 20260507-陈伟华-修复：Mixin 模式下 Session.set() 不持久化，直接写入 Redis
+        // Mixin 模式下 Session.set() 不持久化，直接写入 Redis
         cacheLoginUser(loginUser);
     }
 
@@ -196,7 +195,7 @@ public class LoginHelper {
 
     /**
      * 以当前 token 为键把 LoginUser 写入 Redis，TTL 对齐 token 有效期
-     * 20261002-chenweihua：从 login() 抽出，供 login() 与各 AuthStrategy 共用。
+     * 从 login() 抽出，供 login() 与各 AuthStrategy 共用。
      * 原各处用两参 setCacheObject 永不过期，实测累积 45 个失效 token 的会话键
      * （TTL=-1），既泄漏内存也让脏读难定位。timeout=-1（永久 token）保持不设过期。
      * 必须在 StpUtil.login(...) 之后调用，依赖当前上下文的 token。
@@ -216,15 +215,15 @@ public class LoginHelper {
 
     /**
      * 获取用户(多级缓存)
-     * 20260508-陈伟华-修复：兼容 login() 存 Redis 时新旧两种 key 格式
-     * 20260508-陈伟华-修复：rebuildLoginUserFromExtra() 只重建基本字段，权限字段从 DB 查询补全
+     * 修复：兼容 login() 存 Redis 时新旧两种 key 格式
+     * 修复：rebuildLoginUserFromExtra() 只重建基本字段，权限字段从 DB 查询补全
      */
     @SuppressWarnings("unchecked")
     public static <T extends LoginUser> T getLoginUser() {
         try {
             String token = StpUtil.getTokenValue();
             if (token != null) {
-                // 20260508-陈伟华-尝试从 Redis 读取（直接存 LoginUser 的新格式）
+                // Redis 读取（直接存 LoginUser 的新格式）
                 Object user = RedisUtils.getCacheObject(SESSION_KEY_PREFIX + token);
                 if (user != null) {
                     // 如果是 SaSession 包装对象，提取内部 loginUser
@@ -248,7 +247,7 @@ public class LoginHelper {
 
     /**
      * 从 SaSession 或其他包装对象中提取 LoginUser
-     * 20260508-陈伟华-新增：兼容旧 key 格式（SaSession 包装）
+     * 新增：兼容旧 key 格式（SaSession 包装）
      */
     @SuppressWarnings("unchecked")
     private static <T extends LoginUser> T extractLoginUser(Object session) {
@@ -274,9 +273,9 @@ public class LoginHelper {
 
     /**
      * 从 token extra 属性重建 LoginUser，并从 DB 查询补全权限字段
-     * 20260508-陈伟华-修复：原有 rebuild 只重建基本字段，现在补充权限查询
-     * 20260609-陈伟华-新增：补充 browser、os、ipaddr、loginLocation、deviceType 字段
-     * 20261002-chenweihua：兑现 20260508 注释——当时实际未写入权限查询，重建出的
+     * 修复：原有 rebuild 只重建基本字段，现在补充权限查询
+     * 新增：补充 browser、os、ipaddr、loginLocation、deviceType 字段
+     * 兑现 20260508 注释——当时实际未写入权限查询，重建出的
      * LoginUser 权限恒为 null，是 superadmin 稳定 403 的根因之一。补全权限并回写
      * Redis（TTL 对齐 token），每个会话只查一次库；回源失败仅降级，不影响基础字段返回。
      */
@@ -301,7 +300,7 @@ public class LoginHelper {
             loginUser.setDeptCategory(Convert.toStr(getExtra(DEPT_CATEGORY_KEY)));
             loginUser.setTenantId(Convert.toStr(getExtra(TENANT_KEY)));
             loginUser.setUserType(userType);
-            // 20260609-新增：补充浏览器、操作系统、登录IP、登录地点、设备类型
+            // 补充浏览器、操作系统、登录IP、登录地点、设备类型
             loginUser.setBrowser(Convert.toStr(getExtra(BROWSER_KEY)));
             loginUser.setOs(Convert.toStr(getExtra(OS_KEY)));
             loginUser.setIpaddr(Convert.toStr(getExtra(IPADDR_KEY)));
@@ -313,7 +312,7 @@ public class LoginHelper {
             // 一旦被 32 位 hex 覆盖，/auth/refresh 返回给前端的 clientId 就与登录时不一致，
             // 而且这里返回的对象随后会被 fillPermissionFromDb 回写 Redis 让污染持久化。
             loginUser.setClientId(Convert.toStr(getExtra(CLIENT_KEY)));
-            // 20261002-chenweihua：补全权限字段（独立容错，见方法内注释）
+            // 补全权限字段（独立容错，见方法内注释）
             fillPermissionFromDb(loginUser);
 
             return (T) loginUser;
@@ -325,7 +324,6 @@ public class LoginHelper {
 
     /**
      * 从 DB 补全会话重建用户的菜单/角色权限，并回写 Redis
-     * 20261002-chenweihua：
      * - 按 loginUser.userId 显式查询，不读当前会话，与 SaPermissionImpl 无递归风险；
      * - 权限是鉴权正确性数据，查询失败必须留下日志；但整体 catch 后仅降级为
      *   "无权限会话"（等价修复前行为），绝不让重建返回 null 把已登录用户挡在门外；
@@ -429,8 +427,8 @@ public class LoginHelper {
         return Convert.toStr(getExtra(USER_NAME_KEY));
     }
 
-    // 20260507-陈伟华-兼容 flowengine 代码，nickname 字段名与 LoginUser.nickname 对应
-    // 20261104-chenweihua：补 Redis 兜底。本次修复之前签发的 token 里没有 nickName extra，
+    // flowengine 代码，nickname 字段名与 LoginUser.nickname 对应
+    // 补 Redis 兜底。本次修复之前签发的 token 里没有 nickName extra，
     // 而前端仍带着旧 token 请求（重启后端不会换 token），只读 extra 会让这些会话写进业务的
     // 操作人姓名继续是空。登录时 cacheLoginUser 已把含昵称的 LoginUser 存进 Redis，
     // 取不到 extra 时按同一口径回读，与 getTenantId() 保持一致。
@@ -456,7 +454,7 @@ public class LoginHelper {
 
     /**
      * 获取租户ID
-     * 20260908-陈伟华-从Redis存储的LoginUser中读取租户ID，避免依赖SaToken的extra参数
+     * 从Redis存储的LoginUser中读取租户ID，避免依赖SaToken的extra参数
      */
     public static String getTenantId() {
         try {

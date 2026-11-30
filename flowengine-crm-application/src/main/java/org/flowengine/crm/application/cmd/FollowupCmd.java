@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 /**
  * 跟进记录新增/修改入参。
- * 20261026-chenweihua：creatorId/creatorName 描述「谁做的跟进」，
+ * creatorId/creatorName 描述「谁做的跟进」，
  * 留空时由应用层回填当前登录人，让「我的跟进」列表在漏传时仍然正确。
  */
 @Data

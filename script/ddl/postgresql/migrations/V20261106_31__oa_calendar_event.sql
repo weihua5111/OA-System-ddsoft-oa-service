@@ -1,4 +1,3 @@
--- 20261106-chenweihua-个人日历事件表
 -- 覆盖日历模块（PC 端 rili-calendar / 移动端日历）的日程增删改查。
 -- 幂等：IF NOT EXISTS，重跑不改变结果。
 

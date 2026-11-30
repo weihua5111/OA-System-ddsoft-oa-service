@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua
  * 口径仓储实现。列表页用 findByIndicatorIds 一次取回再分组，禁止逐指标 N+1。
  */
 @RequiredArgsConstructor

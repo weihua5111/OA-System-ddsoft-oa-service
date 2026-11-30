@@ -6,8 +6,7 @@ import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
 import org.springframework.stereotype.Repository;
 
 /**
- * 20260723-字段元数据 Mapper
- * @author 陈伟华
+ * Mapper
  */
 @Mapper
 @Repository

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 报表中心接口（B4-T1，六标准报表）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（ANALYSIS_VIEW='hr:analysis:view'）；
+ * 映射依据——码值真源前端 perms.ts（ANALYSIS_VIEW='hr:analysis:view'）；
  * key 白名单 6 值（roster/transfer/attendance/payroll/recruit/training）服务层校验，
  * 非法 key 统一业务异常外壳；String 参数（key/month/cols）服务层收敛。
  * 导出挂同一查看码 + changeLog 留痕（report.vue onExport R31 独立复核口径——

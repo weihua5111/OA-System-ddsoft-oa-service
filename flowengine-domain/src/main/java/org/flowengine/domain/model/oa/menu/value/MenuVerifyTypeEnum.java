@@ -6,7 +6,6 @@ import java.util.List;
 /**
  * 菜单验证类型值对象
  *
- * @author ChenWeihua
  */
 public enum MenuVerifyTypeEnum {
     NONE(0, "无验证"),

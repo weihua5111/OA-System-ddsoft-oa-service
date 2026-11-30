@@ -15,8 +15,6 @@ import java.util.UUID;
  * 首页仪表盘应用服务
  * 提供仪表盘数据、任务、待办、快捷应用等接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

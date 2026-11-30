@@ -28,7 +28,7 @@ import java.util.Set;
 
 /**
  * 绩效方案应用服务实现。
- * 20261117-chenweihua：数据门照 plan.vue resolvePlan 逐门（L219-249）——周期白名单/适用部门必选/
+ * 数据门照 plan.vue resolvePlan 逐门（L219-249）——周期白名单/适用部门必选/
  * 行项目门 itemsError（指标存在不重复、权重>0 落指标区间）/权重合计门 validateWeights（raw 判定
  * 不做 round2，>2 位小数越界须拒绝）/分布门 ratiosError（等级名必填不重复、比例 0~100、合计 100
  * 同经 validateWeights）。gradeRatios JSON 整块读写（JsonBlock 已标注），等级序即分数线序 S/A/B/C/D。
@@ -38,7 +38,7 @@ import java.util.Set;
  * remove 仅 draft 可删且被考核任务引用禁删（「方案「name」被 N 个考核任务引用，禁止删除」）。
  * 部门存在性不跨模块查 sys_dept（照 B0 先例，前端 map 门由 T4 选项接口承接）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrPerfPlanApplicationService")
 @RequiredArgsConstructor
@@ -148,7 +148,7 @@ public class HrPerfPlanApplicationServiceImpl implements HrPerfPlanApplicationSe
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

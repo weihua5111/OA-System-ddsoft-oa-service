@@ -16,7 +16,6 @@ import java.util.logging.Logger;
 /**
  * OA菜单领域服务
  *
- * @author ChenWeihua
  */
 @Service
 public class OaMenuDomainService {

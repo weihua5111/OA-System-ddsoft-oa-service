@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 工作台与派单接口。
- * 20261007-chenweihua：手册 §1.4 冻结的路径分别是 {@code /reservation/workbench/**}、
+ * 手册 §1.4 冻结的路径分别是 {@code /reservation/workbench/**}、
  * {@code /reservation/dispatch/**}、{@code /reservation/grab/**}。
  *
  * <p>三个前缀收在一个类里，是因为它们服务同一批人（派单员）与同一件事（把这单交给谁），
@@ -67,7 +67,7 @@ public class WorkbenchController {
 
     /**
      * 自动派单。
-     * 20261007-chenweihua：返回三态结果而不是「成功/失败」——无人可派是规则链的正常分支，
+     * 返回三态结果而不是「成功/失败」——无人可派是规则链的正常分支，
      * 前端需要据此显示「已进抢单池」或「需人工派单」，而不是笼统的「派单失败」。
      *
      * @param orderId 订单主键
@@ -101,7 +101,7 @@ public class WorkbenchController {
 
     /**
      * 催办（P3-12）。
-     * 20261007-chenweihua：权限码独立于 {@code workbench:dispatch}——能转派的人
+     * 权限码独立于 {@code workbench:dispatch}——能转派的人
      * 未必被授权去催人，反之亦然。手册 §1.4 的权限清单里两者也是分开列的。
      *
      * @param taskId 待办主键

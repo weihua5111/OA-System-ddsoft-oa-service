@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：Avue 表格运行时数据接口
+ * Avue 表格运行时数据接口
  * <p>
  * 只接受 avue_config.id，不接受真实表名——物理表名由绑定表解析得出，
  * 这是"任意表访问"类注入的第一道闸门。

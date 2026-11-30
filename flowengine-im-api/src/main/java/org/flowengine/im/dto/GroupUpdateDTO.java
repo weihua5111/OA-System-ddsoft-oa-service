@@ -8,7 +8,6 @@ import java.io.Serializable;
 /**
  * Group Update DTO
  *
- * @author 陈伟华
  */
 @Data
 @AllArgsConstructor

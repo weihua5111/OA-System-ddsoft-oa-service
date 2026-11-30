@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261115-chenweihua：P2-08 文件标签字典服务。
+ * 08 文件标签字典服务。
  * 提供标签列表/新建/删除；文件与标签的关联沿用 fe_file_manager.tags 逗号串。
  */
 @Slf4j

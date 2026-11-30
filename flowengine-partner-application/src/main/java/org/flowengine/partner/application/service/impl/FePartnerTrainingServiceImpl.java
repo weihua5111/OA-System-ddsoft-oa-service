@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * 培训记录快照应用服务实现（契约 05 卷 §5.1 桥接 training / 附录 A.30，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；partner/course 为名称文本（非 id 引用）。
+ * 只注入 Repository 端口；partner/course 为名称文本（非 id 引用）。
  * 必填口径按 DDL NN 列（partner/course）；score 缺省 0、certified 缺省 false、date 可空；
  * 修改部分更新 + version 乐观锁。
  */

@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
  * 列表返回简化投影（supplier 名称 + 状态映射 + 行数计数），详情返回完整形。
  * 通用资源页（srm/portal/cockpit）与履约专项页各取所需，避免重复建表。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerPurchaseOrderController")

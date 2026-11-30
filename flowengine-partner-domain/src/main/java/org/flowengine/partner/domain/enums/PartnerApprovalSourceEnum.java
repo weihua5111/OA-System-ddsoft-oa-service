@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 统一审批业务来源（契约 05 卷 §5.9 专项族 workflow，字典 approval_source）。
- * 20261116-chenweihua：真源 demo/workflow.ts ApprovalSource / approvalSourceLabel。
+ * 真源 demo/workflow.ts ApprovalSource / approvalSourceLabel。
  * 各来源对应 SLA 时限规则见 PartnerWorkflowSla.SLA_RULES。
  */
 @Getter

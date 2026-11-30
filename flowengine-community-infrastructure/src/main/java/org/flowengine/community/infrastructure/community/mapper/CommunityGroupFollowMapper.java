@@ -10,8 +10,6 @@ import org.flowengine.community.infrastructure.community.persistence.CommunityGr
 /**
  * 社区小组关注 Mapper 接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CommunityGroupFollowMapper extends BaseMapper<CommunityGroupFollowPO> {

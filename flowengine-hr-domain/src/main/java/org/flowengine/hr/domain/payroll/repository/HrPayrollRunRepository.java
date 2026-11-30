@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 薪酬核算单仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）——状态机推进并发安全靠它兜底；
  * FR-PAY-06 同期间同范围唯一有效核算单由应用层幂等校验（scope 为 JSON 列无法建唯一索引）。
  */

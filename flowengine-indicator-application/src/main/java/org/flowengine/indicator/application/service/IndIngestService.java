@@ -23,7 +23,6 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 20261115-chenweihua
  * 采集链路写应用服务（实时接入阶段：实时值批量采集 ＋ 首页统计快照刷新）。
  * 区别于 21 个前端契约写端点（OpsWriteService/IndicatorWriteService/GovernanceWriteService）：
  * 这两个端点供采集链路/集成方推数，不是前端演示契约，故独立成服务保持契约写服务聚焦。
@@ -55,7 +54,7 @@ public class IndIngestService {
     private static final double VALUE_LIMIT = 1e14;
 
     /**
-     * 20261115-chenweihua yoy 列 numeric(9,4) 可表示最大值 99999.9999。
+     * yoy 列 numeric(9,4) 可表示最大值 99999.9999。
      * 为什么上限取 99999.9999 而不是 1e5：(99999.9999,1e5) 区间的值能通过旧校验，
      * 但 PG 按 4 位小数舍入后进位成 100000.0000 溢出（审计 L1）。上限值本身可精确表示须接受，
      * 故用 > 拒绝（而非 >=）：既保住合法最大值，又封死舍入进位带 [99999.99995,1e5)。
@@ -74,7 +73,7 @@ public class IndIngestService {
         if (items.size() > MAX_BATCH) {
             throw new ServiceException("单次采集批量不能超过 " + MAX_BATCH + " 条", 400);
         }
-        // 20261115-chenweihua 按本批 id 精确取既有行（主键 IN 单查），替代全表载入——
+        // 按本批 id 精确取既有行（主键 IN 单查），替代全表载入——
         // 任务书 §7.1 禁止接口里全表 SELECT（审计 M1）。既用于「新增须带名称」校验，
         // 也用于采集前快照（只取受影响行）。null 元素/空 id 先滤掉，合法性由下方校验统一拒绝。
         List<String> batchIds = items.stream()
@@ -113,7 +112,7 @@ public class IndIngestService {
     /**
      * 刷新首页统计快照（企业级口径）。total/ingested 必填且 ingested≤total，
      * direct/manual/monitored 缺省兜底 0；rate/demoCount 按读侧口径补齐后返回有效汇总。
-     * 20261115-chenweihua 追加嵌套内容校验（审计 L4）：deptStats/unitIngest 非负与包含关系。
+     * 追加嵌套内容校验（审计 L4）：deptStats/unitIngest 非负与包含关系。
      */
     @Transactional(rollbackFor = Exception.class)
     public IndHomeSummary refreshHomeStat(IndHomeSummary stat) {
@@ -137,7 +136,7 @@ public class IndIngestService {
         if (monitored > total) {
             throw new ServiceException("监测数不能超过指标总数", 400);
         }
-        // 20261115-chenweihua 直采/人工都是已接入的子集（种子 908+247=1155），和不得超已接入；
+        // 直采/人工都是已接入的子集（种子 908+247=1155），和不得超已接入；
         // 不强制相等——给其他接入来源留余地，也保住「缺省兜底 0」的既有契约
         if (direct + manual > ingested) {
             throw new ServiceException("直采与人工之和不能超过已接入数", 400);
@@ -189,7 +188,7 @@ public class IndIngestService {
         if (!existingMap.containsKey(id) && StringUtils.isBlank(item.getName())) {
             throw new ServiceException("新增实时值必须提供名称：" + id, 400);
         }
-        // 20261115-chenweihua 更新时 name="" 会把既有名称清空（NOT NULL 列允许空串，审计 L2）——空白视同非法输入
+        // 更新时 name="" 会把既有名称清空（NOT NULL 列允许空串，审计 L2）——空白视同非法输入
         if (item.getName() != null && StringUtils.isBlank(item.getName())) {
             throw new ServiceException("实时值名称不能为空白：" + id, 400);
         }
@@ -213,7 +212,7 @@ public class IndIngestService {
     }
 
     /**
-     * 20261115-chenweihua deptStats 嵌套校验（审计 L4：负数/空白部门名曾被原样接受）。
+     * deptStats 嵌套校验（审计 L4：负数/空白部门名曾被原样接受）。
      * 为什么不校验 ingested≤monitored：种子部门行 ingested(247)>monitored(62)，
      * 两者是不同口径（出数指标数 vs 监测指标数），强加包含关系会误拒合法数据。
      */
@@ -240,7 +239,7 @@ public class IndIngestService {
         }
     }
 
-    /** 20261115-chenweihua unitIngest 嵌套校验（审计 L4）：total/ingested 必填、ingested≤total、direct≤ingested、rate 0~100 */
+    /**  unitIngest 嵌套校验（审计 L4）：total/ingested 必填、ingested≤total、direct≤ingested、rate 0~100 */
     private void validateUnitIngest(List<IndUnitIngest> unitIngest) {
         if (unitIngest == null) {
             return;

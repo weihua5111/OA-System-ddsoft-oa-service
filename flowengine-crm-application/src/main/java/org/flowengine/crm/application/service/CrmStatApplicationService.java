@@ -53,7 +53,7 @@ import java.util.TreeMap;
 /**
  * CRM 统计应用服务。
  *
- * <p>20261026-chenweihua：编排统计口径与派生指标，<b>只注入 Repository 端口</b>
+ * <p>：编排统计口径与派生指标，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>派生指标在这一层算</b>：转化率、完成率、占比、名次都依赖多组数据之间的比较，
@@ -69,7 +69,7 @@ import java.util.TreeMap;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmStatApplicationService")
@@ -89,7 +89,7 @@ public class CrmStatApplicationService {
 
     /**
      * 「未分配部门」的聚合键。
-     * 20261031-chenweihua：部门排名时，没有部门的成员不能被丢掉 ——
+     * 部门排名时，没有部门的成员不能被丢掉 ——
      * 丢掉会让部门合计对不上全体合计，看上去像这些人的业绩凭空没了。
      */
     private static final String UNASSIGNED_DEPT_KEY = "__unassigned__";
@@ -232,7 +232,7 @@ public class CrmStatApplicationService {
      * 8 个指标集（dealAmount / bizCount / dealOrder / payment / leadRate / profit / followup / call）
      * 各自取自己的数。
      *
-     * <p><b>20261031-chenweihua</b>：原来只认三个口径，前端 8 个指标集里有 7 个取不到自己的数，
+     * <p><b>：原来只认三个口径，前端 8 个指标集里有 7 个取不到自己的数，
      * 全部回落成成交额排行 —— 同一个数字换 7 个名字展示。现在按指标分派取数，
      * 取不到就是取不到（对应字段留 null，页面显示「—」）。
      *
@@ -469,7 +469,7 @@ public class CrmStatApplicationService {
     /**
      * 人员姓名与部门以员工档案为准。
      *
-     * <p>20261101-chenweihua：排行页的人名原先有两个问题 ——
+     * <p>：排行页的人名原先有两个问题 ——
      * ① 跟进次数那个指标集的人名是 null（跟进表里根本没有姓名列），页面显示空名字；
      * ② 成交额那个指标集的人名取自业务单据上冗余的 {@code owner_name} 文本，
      * 实际数据里有「batchfix-receiver」这种根本不是人名的值。
@@ -521,7 +521,7 @@ public class CrmStatApplicationService {
     /**
      * 部门聚合：把「按人」的排行行合成「按部门」的排行行。
      *
-     * <p>20261031-chenweihua：没有部门的成员不丢弃 ——
+     * <p>：没有部门的成员不丢弃 ——
      * 丢掉会让部门合计对不上全体合计，看起来像「这些人的业绩凭空没了」。
      * 这些人归到「未分配部门」一档。
      */
@@ -573,7 +573,7 @@ public class CrmStatApplicationService {
     /**
      * 派生指标：占比 / 完成率 / 转化率 / 利润率 / 平均客单价。
      *
-     * <p>20261031-chenweihua：分母不存在时留 null（页面显示「—」），
+     * <p>：分母不存在时留 null（页面显示「—」），
      * 不填 0 —— 「没有目标」和「完成率 0%」是两回事。
      */
     private void fillDerivedMetrics(List<CrmRankVO> rows) {
@@ -640,7 +640,7 @@ public class CrmStatApplicationService {
     /**
      * 客户成交率分析（按月一行）。
      *
-     * <p>20261031-chenweihua：原型《客户成交率分析》是 1~12 月的堆叠面积图，
+     * <p>：原型《客户成交率分析》是 1~12 月的堆叠面积图，
      * 三个系列：首次成交率% / 续约率% / 流失率%。
      *
      * <p><b>三个口径</b>：
@@ -728,7 +728,7 @@ public class CrmStatApplicationService {
     /**
      * 业务综合统计（按统计周期一行）。
      *
-     * <p>20261031-chenweihua：原型《业务综合统计》的指标下拉有九项：
+     * <p>：原型《业务综合统计》的指标下拉有九项：
      * 跟进次数 / 跟进客户数 / 成交订单 / 成交金额 / 成交产品总数 / 销售成本 /
      * 销售利润 / 退款总额 / 回款总额。指标之间只差「取哪张表的哪一列」，
      * 所以这里按指标分派取数，派生指标（销售利润）由本层算。
@@ -754,7 +754,7 @@ public class CrmStatApplicationService {
             case "dealAmount" -> values = amountByMonth(
                     statRepository.selectMonthDealAmountStats(start, end, deptId, ownerId), false);
             case "dealProduct" -> values = amountByMonth(
-                    // 20261031-chenweihua：成交产品总数是「各订单 products 数组里的 quantity 之和」，
+                    // 成交产品总数是「各订单 products 数组里的 quantity 之和」，
                     // 取数层把它放在 amount 列（见 selectMonthProductCountStats），
                     // 所以这里要读金额列而不是计数列 —— 读计数列拿到的是「订单笔数」，
                     // 页面上的「成交产品总数」会变成订单数（两个数都叫 1，看不出来）。
@@ -775,7 +775,7 @@ public class CrmStatApplicationService {
                     statRepository.selectMonthRefundStats(start, end, deptId, ownerId), false);
             case "received" -> values = amountByMonth(
                     statRepository.selectMonthReceivedStats(start, end, deptId, ownerId), false);
-            // 20261123-chenweihua：工作台指标卡迷你趋势图需要「月度原始值」序列。
+            // 工作台指标卡迷你趋势图需要「月度原始值」序列。
             // 新增客户 / 线索 / 商机 / 订单四个月的取数方法早已存在（增长统计在用），
             // 这里把它们也暴露成综合统计指标，纯新增 case，不影响原有九项。
             case "newCustomer" -> values = amountByMonth(
@@ -802,7 +802,7 @@ public class CrmStatApplicationService {
     /**
      * 业务增长统计（按年份 + 月份一行）。
      *
-     * <p>20261031-chenweihua：原型《业务增长统计》的指标下拉有八项，
+     * <p>：原型《业务增长统计》的指标下拉有八项，
      * 增长率口径有同比（与去年同期比）与环比（与上一周期比）两种。
      *
      * @param metric   指标 code
@@ -834,7 +834,7 @@ public class CrmStatApplicationService {
         for (Integer year : targetYears) {
             for (int month = 1; month <= 12; month += 1) {
                 String key = String.format("%04d-%02d", year, month);
-                // 20261031-chenweihua（BP-13）：当月没有数据按 0 算，不按 null 算。
+                // 当月没有数据按 0 算，不按 null 算。
                 // 「这个月一笔成交都没有」是明确的 0，不是「算不出来」——
                 // 算不出来的是基数（去年同期 / 上一周期）为 0，那才是 null。
                 // 两者混为一谈的话，「从 100 掉到 0」会显示成空值，看不出是暴跌还是没数据。
@@ -883,7 +883,7 @@ public class CrmStatApplicationService {
     /**
      * 财务数据分析（原型《财务数据分析》：按年 × 按月，三个系列一行返回）。
      *
-     * <p>20261106-chenweihua：口径与《业务综合统计》的成交金额 / 销售成本 / 销售利润完全一致
+     * <p>：口径与《业务综合统计》的成交金额 / 销售成本 / 销售利润完全一致
      * （同一批月度聚合取数），利润 = 成交金额 − 销售成本。
      * 当月没有数据按 0 算不按 null 算 —— 与 bizGrowth 的「当月是明确的 0，算不出来的是基数」同判据；
      * 这里没有基数问题，所以 12 个月恒有行。
@@ -945,7 +945,7 @@ public class CrmStatApplicationService {
 
     /**
      * 比率：分母为 0 时返回 null（不是 0）。
-     * 20261031-chenweihua：「没有分母」和「比率真的是 0」在页面上必须分开显示。
+     * 「没有分母」和「比率真的是 0」在页面上必须分开显示。
      */
     private BigDecimal percent(long part, long total) {
         if (total <= 0) {
@@ -1035,7 +1035,7 @@ public class CrmStatApplicationService {
     /**
      * 上一阶段。
      *
-     * <p>20261026-chenweihua：流失商机是「产品报价」的旁支而不是链条的下一环 ——
+     * <p>：流失商机是「产品报价」的旁支而不是链条的下一环 ——
      * 把它排在成交商机后面会让「产品报价 → 成交商机 → 流失商机」看上去像一条流水线，
      * 所以它的分母取产品报价阶段。
      */

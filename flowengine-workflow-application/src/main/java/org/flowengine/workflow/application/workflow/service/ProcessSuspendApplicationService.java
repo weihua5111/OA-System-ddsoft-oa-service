@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * 流程实例挂起应用服务
  * 负责挂起/恢复操作的用例编排和事务控制
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

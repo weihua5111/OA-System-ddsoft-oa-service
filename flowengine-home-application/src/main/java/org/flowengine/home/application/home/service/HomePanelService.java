@@ -20,8 +20,6 @@ import java.util.concurrent.TimeUnit;
  * <p>通过 {@link HomePanelRepository} 端口操作聚合根，
  * 不再持有 MyBatis-Plus Mapper 引用，符合 DDD 应用层规范。
  *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Slf4j
 @Service

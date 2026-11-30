@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * 驾驶舱聚合出参（B4-T1，GET /hr/dashboard）。
- * 20261117-chenweihua：卡片矩阵/结构/趋势/漏斗/分布/成本全部服务端聚合
+ * 卡片矩阵/结构/趋势/漏斗/分布/成本全部服务端聚合
  * （DashboardRules 冻结口径），前端后台态直接消费不再客户端聚合（B4-T2 接线）。
  * 成本掩码照前端 cardText/costOption 口径：无 SALARY_VIEW 时成本卡 value=null+text=****
  * （R49 量级不外泄），成本趋势逐月 cost=null（前端隐藏整图）；null 比率原样透传

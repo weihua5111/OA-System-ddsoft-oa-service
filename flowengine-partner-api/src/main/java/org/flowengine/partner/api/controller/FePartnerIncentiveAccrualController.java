@@ -27,11 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 激励计提台账接口（契约 04 卷 §4.2 专项族 incentive / 附录 A.51：/partner/incentive/accrual）。
  *
- * <p>20261116-chenweihua：owner 档。通用 CRUD 为运维修正口径；
+ * <p>：owner 档。通用 CRUD 为运维修正口径；
  * 执行计提 /run（partner:incentive:add）、确认 /{id}/confirm、兑现 /{id}/settle 走专项动作服务。
  * list 直接返回 TableDataInfo（顶层 rows）。id 路径按 String 接收经 PartnerIds 转 Long。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @RestController("partnerIncentiveAccrualController")

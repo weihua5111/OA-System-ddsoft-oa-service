@@ -28,7 +28,7 @@ import java.util.Set;
 
 /**
  * 邀请回答应用服务（Task 8，设计书 §4.3/§4.6）。
- * 20261126-chenweihua：只注入 Repository 端口 + UserService/NoticeSender，
+ * 只注入 Repository 端口 + UserService/NoticeSender，
  * 不出现任何 *Mapper（ArchUnit R4）；事务注解只放本层 public 写方法；通知走 NoticeSender afterCommit。
  *
  * <p>规则（需求说明逐字）：问题存在且 open；userIds≤20 去重、剔除作者本人

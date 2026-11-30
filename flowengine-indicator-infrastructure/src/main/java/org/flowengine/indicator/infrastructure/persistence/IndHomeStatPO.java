@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 首页统计（单行）持久化对象（ind_home_stat）。
  */
 @Data

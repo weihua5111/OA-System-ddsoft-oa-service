@@ -2,7 +2,7 @@ package org.flowengine.common.ratelimit;
 
 /**
  * 分级限流常量定义
- * 
+ *
  * <p>按照业务优先级分为五个等级：
  * <ul>
  *   <li>P0 - 极高优先级：核心交易、支付、下单</li>
@@ -11,9 +11,7 @@ package org.flowengine.common.ratelimit;
  *   <li>P3 - 低优先级：统计、报表</li>
  *   <li>P4 - 极低优先级：日志、缓存刷新</li>
  * </ul>
- * 
- * @author 陈伟华
- * @since 2026-04-03
+ *
  */
 public final class RateLimitConstants {
     

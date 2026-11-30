@@ -9,8 +9,6 @@ import org.flowengine.im.infrastructure.persistence.po.ImConversationReadCursorP
 /**
  * 会话读游标 Mapper
  * 
- * @author ChenWeihua
- * @date 2026-09-12
  */
 public interface ImConversationReadCursorMapper extends BaseMapper<ImConversationReadCursorPO> {
 

@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * IM邮件收件箱领域实体
  *
- * @author 陈伟华
  */
 public class ImMailbox implements Serializable {
 

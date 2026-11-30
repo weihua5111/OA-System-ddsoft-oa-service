@@ -5,8 +5,6 @@ import lombok.Data;
 /**
  * 成员角色设置 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class MemberRoleUpdateDTO {

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 伙伴间关系类型（契约 01 卷 §1.5 partner_relation_type）。
- * 20261115-chenweihua：relation.relationType 取值收敛到此枚举，后端不得另立同义值。
+ * relation.relationType 取值收敛到此枚举，后端不得另立同义值。
  */
 @Getter
 public enum PartnerRelationTypeEnum {

@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 招标项目持久化对象（fe_tender_project，迁移 58）。20261117-chenweihua：雪花主键；附录未列 version ⇒ 无 @Version。
+ * 招标项目持久化对象（fe_tender_project，迁移 58）。：雪花主键；附录未列 version ⇒ 无 @Version。
  * created_at date 列；milestones/lot_ids text 列 JSON 原样落库。零 XML、零裸 SQL。
  */
 @Data

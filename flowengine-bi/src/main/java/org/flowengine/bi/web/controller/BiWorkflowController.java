@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * BI流程统计Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 /**
  * 站内信（契约 05 卷 §5.9 专项族 notify，表 fe_partner_message，迁移 50）。
- * 20261116-chenweihua：种子 20 条 ms01–ms20（id 9201–9220），运行期只翻转已读态。
+ * 种子 20 条 ms01–ms20（id 9201–9220），运行期只翻转已读态。
  *
  * <p>纯 POJO；对外字段以附录 A.100.18 为准
  * （id/category/level/title/content/partnerId?/bizNo?/route?/createdAt/read）。

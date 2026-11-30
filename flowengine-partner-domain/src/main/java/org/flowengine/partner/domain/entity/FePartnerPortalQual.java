@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 门户资质（契约 05 卷 §5.6 专项族 portal，表 fe_partner_portal_qual）。
- * 20261116-chenweihua：伙伴自助数据（partnerId 归属，列表按门户身份裁剪），不补业务种子。
+ * 伙伴自助数据（partnerId 归属，列表按门户身份裁剪），不补业务种子。
  *
  * <p>纯 POJO；对外字段以附录 A.100.14 为准
  * （id/partnerId/name/qualNo/validTo/status/submittedAt/fileName/reviewedBy/reviewNote）。

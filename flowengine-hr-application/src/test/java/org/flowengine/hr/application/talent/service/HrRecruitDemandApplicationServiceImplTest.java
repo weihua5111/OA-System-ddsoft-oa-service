@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T4 Minor-4 承接（T2 审查 createBy/createTime VO 出参断言，照 B2
+ * T4 Minor-4 承接（T2 审查 createBy/createTime VO 出参断言，照 B2
  * HrPayrollRunApplicationServiceImplTest 先例）——实体公共列 @JsonIgnore，page/detail 出参
  * 若漏回填则前端列表创建人/时刻恒空，删掉 HrRecruitDemandVo.from 回填行本用例必红。
  * 另钉：createTime 格式化 yyyy-MM-dd HH:mm:ss；processInstanceId null→空串互映射（T1 COMMENT）；

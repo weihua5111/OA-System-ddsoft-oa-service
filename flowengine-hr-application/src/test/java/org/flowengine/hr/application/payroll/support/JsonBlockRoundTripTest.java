@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261117-chenweihua B2-T5：JsonBlock 桥接往返单测（应用 ObjectMapper——JacksonConfig
+ * B2-T5：JsonBlock 桥接往返单测（应用 ObjectMapper——JacksonConfig
  * jackson3JavaTimeCustomizer 同一构建口径，含 Number→String/java.time 全局模块，非裸 mapper）。
  * 钉住：出参 JSON String 字段嵌入对象/数组（非字符串）；入参对象/数组收敛 compact 文本；
  * null/blank/已是字符串三态守卫；非法 JSON 出参降级字符串不炸整条响应；实体/VO/Cmd 三层全覆盖。

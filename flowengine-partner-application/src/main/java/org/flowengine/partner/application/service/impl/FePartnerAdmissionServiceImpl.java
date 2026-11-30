@@ -39,7 +39,7 @@ import java.util.List;
 
 /**
  * 伙伴准入申请应用服务（契约 01 卷资源 admission，owner 档子资源）。
- * 20261115-chenweihua：只注入 Repository 端口（准入端口 + 主档端口 + 流水端口）。
+ * 只注入 Repository 端口（准入端口 + 主档端口 + 流水端口）。
  *
  * <p><b>归属借父伙伴推导</b>：准入表无 owner_id/dept_id 列。
  * 列表经 {@link PartnerSubResourceScope} 收敛；partnerId 为空的孤儿申请（邀请转正前）

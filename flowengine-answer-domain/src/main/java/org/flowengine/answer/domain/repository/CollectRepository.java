@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * 收藏仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  * (user_id, question_id) 局部唯一防重复收藏。
  */
 public interface CollectRepository {

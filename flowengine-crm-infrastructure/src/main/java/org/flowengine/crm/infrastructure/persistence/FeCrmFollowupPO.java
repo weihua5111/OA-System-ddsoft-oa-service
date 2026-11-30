@@ -11,7 +11,6 @@ import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 跟进记录持久化对象（fe_crm_followup）。
  * 规范 §1.1：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
  *

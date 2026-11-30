@@ -19,7 +19,6 @@ import java.util.List;
 /**
  * Custom List Controller
  *
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "IM Custom List API", description = "Custom contact list management")

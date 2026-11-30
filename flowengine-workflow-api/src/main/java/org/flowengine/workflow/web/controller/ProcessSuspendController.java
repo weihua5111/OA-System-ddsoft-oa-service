@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.*;
  * 流程实例挂起控制器
  * 提供流程实例挂起/恢复相关API
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -42,7 +40,7 @@ public class ProcessSuspendController {
     public R<SuspendResponse> suspendProcess(
             @Parameter(description = "流程实例ID") @PathVariable String instanceId,
             @Validated @RequestBody SuspendRequest request) {
-        // 20261017-R2B(R2-043)：忽略 body 中可伪造的 userId，权限比较基准改取登录态
+        // 忽略 body 中可伪造的 userId，权限比较基准改取登录态
         Long currentUserId = LoginHelper.getUserId();
         SuspendRequest safeRequest = new SuspendRequest(currentUserId, request.userName(), request.reason());
         log.info("挂起流程: instanceId={}, userId={}", instanceId, currentUserId);
@@ -63,7 +61,7 @@ public class ProcessSuspendController {
     public R<ActivateResponse> activateProcess(
             @Parameter(description = "流程实例ID") @PathVariable String instanceId,
             @Validated @RequestBody ActivateRequest request) {
-        // 20261017-R2B(R2-043)：忽略 body 中可伪造的 userId，权限比较基准改取登录态
+        // 忽略 body 中可伪造的 userId，权限比较基准改取登录态
         Long currentUserId = LoginHelper.getUserId();
         ActivateRequest safeRequest = new ActivateRequest(currentUserId, request.userName(), request.reason());
         log.info("恢复流程: instanceId={}, userId={}", instanceId, currentUserId);

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 黑名单生效状态（契约 01 卷 §1.5 blacklist_status）。
- * 20261115-chenweihua：blacklist.status 取值收敛到此枚举，后端不得另立同义值。
+ * blacklist.status 取值收敛到此枚举，后端不得另立同义值。
  * 同一伙伴至多一条 active 记录（部分唯一索引 uk_partner_blacklist_active 兜底）。
  */
 @Getter

@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 /**
  * 催办历史记录VO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "催办历史记录")
 public record UrgeHistoryVO(

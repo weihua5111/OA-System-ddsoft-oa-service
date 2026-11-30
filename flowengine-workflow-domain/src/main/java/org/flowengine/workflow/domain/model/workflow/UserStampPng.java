@@ -17,8 +17,6 @@ import java.time.LocalDateTime;
  * 本模型落 fe_wf_user_stamp_png（用户印章，userId 为 String，图片地址字段名为 stampUrl，
  * 无宽高列），二者是两张表两套语义，不可合并。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

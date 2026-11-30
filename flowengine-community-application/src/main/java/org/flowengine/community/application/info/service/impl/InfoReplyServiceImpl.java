@@ -33,8 +33,6 @@ import java.util.stream.Collectors;
  * 两级回复：一级回复 reply_id 为空，二级回复 reply_id 指向一级回复ID。
  * 回复正文独立存 info_article_reply_content 表，与回复 ID 同值（对齐旧表设计）。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Slf4j
 @Service

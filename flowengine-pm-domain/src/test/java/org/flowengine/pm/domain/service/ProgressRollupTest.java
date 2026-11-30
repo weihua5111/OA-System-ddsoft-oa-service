@@ -11,7 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 进度汇总单测（20261127-chenweihua）：加权/等权/只汇总叶子/包络
+ * 进度汇总单测（：加权/等权/只汇总叶子/包络
  */
 @Tag("dev")
 class ProgressRollupTest {

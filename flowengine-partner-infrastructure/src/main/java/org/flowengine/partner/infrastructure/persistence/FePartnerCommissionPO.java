@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_commission 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：deal 为关联商机名称文本列（A.45）；rate 存 0–1（契约比率铁律）。
+ * deal 为关联商机名称文本列（A.45）；rate 存 0–1（契约比率铁律）。
  */
 @Data
 @Accessors(chain = true)

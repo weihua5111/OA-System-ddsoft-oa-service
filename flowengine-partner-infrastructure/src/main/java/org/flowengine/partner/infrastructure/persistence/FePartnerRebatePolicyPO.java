@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_rebate_policy 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：company 档，无归属列。
+ * company 档，无归属列。
  */
 @Data
 @Accessors(chain = true)

@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 招聘需求应用服务实现。
- * 20261117-chenweihua：字段门照 demand.vue demandFieldsError（人数正整数/到岗日正则+历法双门）；
+ * 字段门照 demand.vue demandFieldsError（人数正整数/到岗日正则+历法双门）；
  * create 置 draft，审批预留 processInstanceId 恒空直到对接 Flowable（demand.vue 先例）；
  * 通用 update/remove 仅 draft 可改/可删（resolveDemand「仅草稿状态可编辑」+ removeDemand 同口径），
  * remove 另受职位引用禁删守卫（「需求被 N 个职位引用，禁止删除」——删掉会让职位失去关联需求依据）。
@@ -34,7 +34,7 @@ import java.util.List;
  * deptId/postId 存在性不跨模块查 sys_dept/sys_post（照 B0 先例，前端 map 存在性门由 T4 选项接口承接）。
  *
  * <p>留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog，联动归 T5 专用端点。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrRecruitDemandApplicationService")
 @RequiredArgsConstructor
@@ -130,7 +130,7 @@ public class HrRecruitDemandApplicationServiceImpl implements HrRecruitDemandApp
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

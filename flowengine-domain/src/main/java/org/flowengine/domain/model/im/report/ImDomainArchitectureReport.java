@@ -9,8 +9,6 @@ import java.util.List;
  * 本报告记录 IM 模块的 DDD 分层架构审查结果和改造措施。
  * 用于推动架构合规性演进，指导代码重构方向。
  *
- * @author ChenWeihua
- * @date 2026-04-05
  */
 public final class ImDomainArchitectureReport {
 

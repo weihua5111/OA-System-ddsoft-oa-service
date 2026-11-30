@@ -12,10 +12,8 @@ import java.util.List;
  * 可见性口径（含系统标签 {@code user_id IS NULL}）与排序（{@code ORDER BY sort_order ASC}）
  * 完全由 infrastructure 侧的 Mapper 决定。
  * <p>
- * 20261013-A0-2 lane A：方法按 NoteApplicationService 的实际用法逐个长出，不增不减。
+ * 2 lane A：方法按 NoteApplicationService 的实际用法逐个长出，不增不减。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface NoteLabelRepository {
 

@@ -7,8 +7,6 @@ import org.flowengine.oaproject.task.application.dto.OaTaskVO;
 /**
  * 上级监控服务（B-P2-02）：按部门/成员 scope 查询并支持下钻。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskMonitorService {
 

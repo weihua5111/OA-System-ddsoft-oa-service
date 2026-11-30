@@ -12,7 +12,6 @@ import java.math.BigDecimal;
  * <p>结论双命名兼容：pass(Boolean) 优先；否则 result=passed/failed 映射（契约入参形）；
  * 两者皆无 → 追加错误「请填写验收结论」（后端扩展，契约回填）。动作入参不带 version。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerSampleConcludeCmd implements Serializable {

@@ -10,8 +10,6 @@ import org.flowengine.common.mybatis.core.page.PageQuery;
  * 产品项 BO
  * 对应前端 ProductItem 类型
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

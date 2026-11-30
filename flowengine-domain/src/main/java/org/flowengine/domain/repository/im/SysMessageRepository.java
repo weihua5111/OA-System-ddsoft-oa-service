@@ -8,7 +8,6 @@ import java.util.Optional;
 /**
  * 系统消息仓储接口
  *
- * @author ChenWeihua
  */
 public interface SysMessageRepository {
 

@@ -32,7 +32,7 @@ import java.util.Map;
 
 /**
  * 绩效任务应用服务实现。
- * 20261117-chenweihua：create=单人生成，门照 task.vue saveGenerate/generateTargets（L186-243）——
+ * create=单人生成，门照 task.vue saveGenerate/generateTargets（L186-243）——
  * 仅启用中方案可生成、权重合计须合格（validateWeights raw 判定）防带病方案产出任务、周期格式随方案
  * cycle（CYCLE_FMT：month→YYYY-MM/quarter→YYYY-Qn/halfYear→YYYY-Hn/year→YYYY）、员工在职且落方案
  * 适用部门（scopedEmployees 口径）、同方案同期间同人去重（前端批量幂等跳过，服务端单笔拒绝）；
@@ -45,11 +45,11 @@ import java.util.Map;
  * items 按真源快照行合并（权重以快照为准防漂移，缺行 null 被数据门拦——I1 口径）；
  * calibrated→confirmed 结果确认联动（员工投影系数/调薪建议）归 T5 confirmPerf 专用端点，通用 update 拒绝；
  * 同状态仅 remark/okrRef 可改（评分/明细冻结）；planId/userId/period 不可迁移（照 B0 防护）。
- * 20261117-chenweihua 修复轮 R1（Important-2）：calibrated/confirmed 终态任务通用 update 全冻结
+ * 修复轮 R1（Important-2）：calibrated/confirmed 终态任务通用 update 全冻结
  * （含同状态 remark/okrRef 分支）——终态是档案系数与调薪建议依据，前端无编辑入口，防绕过漂移。
  * remove 已校准/已确认任务禁删（档案与调薪建议依据；前端无删除入口，保守守卫备案见报告）。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrPerfTaskApplicationService")
 @RequiredArgsConstructor
@@ -191,7 +191,7 @@ public class HrPerfTaskApplicationServiceImpl implements HrPerfTaskApplicationSe
         if (!STATUSES.contains(target)) {
             throw new ServiceException("绩效任务状态非法，应为 pending/selfDone/managerDone/calibrated/confirmed");
         }
-        // 20261117-chenweihua 修复轮 R1（Important-2）：终态冻结先于一切分支——calibrated/confirmed
+        // 修复轮 R1（Important-2）：终态冻结先于一切分支——calibrated/confirmed
         // 是档案系数与调薪建议依据（前端无编辑入口），同状态 remark/okrRef 分支也不放行，防依据漂移
         if (STATUS_CALIBRATED.equals(exist.getStatus()) || STATUS_CONFIRMED.equals(exist.getStatus())) {
             throw new ServiceException("绩效任务已校准/确认，不可编辑");
@@ -247,7 +247,7 @@ public class HrPerfTaskApplicationServiceImpl implements HrPerfTaskApplicationSe
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

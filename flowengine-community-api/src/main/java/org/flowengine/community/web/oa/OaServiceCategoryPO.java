@@ -6,8 +6,6 @@ import java.time.LocalDateTime;
 /**
  * OA服务分类 PO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class OaServiceCategoryPO {

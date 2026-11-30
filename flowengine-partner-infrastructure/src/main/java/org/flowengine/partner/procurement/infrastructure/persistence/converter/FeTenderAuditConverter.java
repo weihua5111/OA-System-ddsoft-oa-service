@@ -5,7 +5,7 @@ import org.flowengine.partner.procurement.domain.entity.FeTenderAudit;
 import org.flowengine.partner.procurement.infrastructure.persistence.FeTenderAuditPO;
 
 /**
- * 采购流程审计实体 ↔ PO 转换器（06 卷，手写）。20261117-chenweihua：at 带小时边界转换；其余直映射。
+ * 采购流程审计实体 ↔ PO 转换器（06 卷，手写）。：at 带小时边界转换；其余直映射。
  */
 public final class FeTenderAuditConverter {
 

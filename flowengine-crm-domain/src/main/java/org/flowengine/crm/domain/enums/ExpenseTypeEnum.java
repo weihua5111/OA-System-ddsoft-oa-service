@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 费用类型。
- * 20261026-chenweihua：取值来自契约 §3.7，费用类型决定是否可报销与报销上限口径。
+ * 取值来自契约 §3.7，费用类型决定是否可报销与报销上限口径。
  */
 public enum ExpenseTypeEnum {
 

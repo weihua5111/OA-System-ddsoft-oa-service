@@ -8,7 +8,6 @@ import java.io.Serializable;
 /**
  * WebSocket日志统计数据VO
  *
- * @author weihua
  */
 @Data
 public class WebSocketLogStatsVO implements Serializable {

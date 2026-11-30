@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 伙伴联系人列表查询条件（契约 01 卷资源 contact，owner 档）。
- * 20261115-chenweihua：scope=mine|dept|all 经父伙伴归属收敛（子资源表无归属列）。
+ * scope=mine|dept|all 经父伙伴归属收敛（子资源表无归属列）。
  * partnerId 为可选过滤（详情页按伙伴拉联系人）；显式 partnerId 仍叠加范围收敛，防越权读取。
  */
 @Data

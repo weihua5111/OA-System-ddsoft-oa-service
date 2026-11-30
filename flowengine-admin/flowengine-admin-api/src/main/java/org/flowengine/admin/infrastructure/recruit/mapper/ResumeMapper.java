@@ -14,7 +14,6 @@ import java.util.Map;
 /**
  * 简历Mapper接口
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ResumeMapper extends BaseMapper<ResumeEntity> {

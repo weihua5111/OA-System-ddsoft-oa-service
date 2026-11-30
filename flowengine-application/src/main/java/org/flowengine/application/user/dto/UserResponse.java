@@ -6,9 +6,8 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260324-陈伟华-新增：用户响应 DTO
+ * 新增：用户响应 DTO
  *
- * @author ChenWeihua
  */
 @Data
 @Builder

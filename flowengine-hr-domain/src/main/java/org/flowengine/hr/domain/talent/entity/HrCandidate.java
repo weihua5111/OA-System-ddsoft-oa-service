@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 候选人（表 hr_candidate，V20261117_11）。
- * 20261117-chenweihua：涉隐私仅 REC 码可见由应用层控制；blacklistHit 按手机命中 P0 hr_blacklist（CA1 边界靶）；
+ * 涉隐私仅 REC 码可见由应用层控制；blacklistHit 按手机命中 P0 hr_blacklist（CA1 边界靶）；
  * 可沉淀人才库 hr_talent（talentId 未沉淀 DTO 空串，落 null 应用层互映射）；
  * 契约 createTime 落公共列（实体公共列照 B1/B2 加 @JsonIgnore，出参由应用层组装）。
  *

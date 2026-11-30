@@ -8,15 +8,13 @@ import org.springframework.stereotype.Component;
 /**
  * {@link StepSignUserQueryRepository} 的 infrastructure 实现（薄委托）。
  *
- * <p>20261015-P1-7b：把 {@code WorkflowTaskFrontendCompatController#batchCounts}
+ * <p>：把 {@code WorkflowTaskFrontendCompatController#batchCounts}
  * 里对 {@code StepSignUserMapper} 的两个计数直连收敛到此。两个 COUNT 都带
  * 「同人双写去重」语义，SQL 由 Mapper 侧维护，适配器只做转发，
  * 避免在 Java 侧重写时漏掉 GROUP BY / DISTINCT 导致角标与列表对不上。
  *
  * <p>本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -25,7 +23,7 @@ public class StepSignUserQueryRepositoryAdapter implements StepSignUserQueryRepo
     private final StepSignUserMapper stepSignUserMapper;
 
     /**
-     * 20261126-chenweihua 按实例+步骤读签字人行，PO→领域 record 薄转换。
+     * 按实例+步骤读签字人行，PO→领域 record 薄转换。
      */
     @Override
     public java.util.List<org.flowengine.workflow.domain.model.user.StepSignUserRow> listByInstIdAndStepId(String instId, String stepId) {
@@ -52,7 +50,7 @@ public class StepSignUserQueryRepositoryAdapter implements StepSignUserQueryRepo
     }
 
     /**
-     * 20261127-chenweihua（收回规则变更）：实际下推人。SQL 口径由 Mapper 维护，
+     * 实际下推人。SQL 口径由 Mapper 维护，
      * 这里只把「每实例一行」的结果转成 instId → userId 的索引。
      */
     @Override
@@ -71,7 +69,7 @@ public class StepSignUserQueryRepositoryAdapter implements StepSignUserQueryRepo
     }
 
     /**
-     * 20261127-chenweihua（收回规则变更）：当前步骤已读实例集合。
+     * 当前步骤已读实例集合。
      */
     @Override
     public java.util.Set<String> listReadInstIdsAtCurrentStep(java.util.List<String> instIds) {

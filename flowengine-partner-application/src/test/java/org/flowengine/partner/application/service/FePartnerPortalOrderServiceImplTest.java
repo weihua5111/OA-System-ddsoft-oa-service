@@ -36,12 +36,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 伙伴订单应用服务契约口径测试（契约 05 卷 §5.6 / 附录 A.100.14，真源 demo/portal.ts）。
- * 20261116-chenweihua：钉住创建守卫序（门户准入→目录生效→数量&gt;0）与缺省草稿/提货价、
+ * 钉住创建守卫序（门户准入→目录生效→数量&gt;0）与缺省草稿/提货价、
  * 提交守卫序（仅草稿、数量单价&gt;0）、取消守卫序（已收货/已取消→已发货→原因必填）、
  * 确认收货（仅已发货）、乐观锁冲突、列表身份裁剪与分页归一。
  *
- * @author chenweihua
- * @date 2026-11-16
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

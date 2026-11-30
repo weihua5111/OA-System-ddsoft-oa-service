@@ -35,7 +35,7 @@ import java.util.Map;
  * 关联登记与业务写入必须同事务：业务记录写成功但关联没登记，
  * 这条记录就成了"系统里存在但任何实例都看不到"的孤儿。
  *
- * 20261108-chenweihua：新增超级表单业务记录 tab 写入。
+ * 新增超级表单业务记录 tab 写入。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -83,7 +83,7 @@ public class SuperFormRecordWriteService {
                 .setCreateBy(LoginHelper.getUserIdStr())
                 .setCreateTime(LocalDateTime.now())
                 .setDelFlag("0"));
-        // 20261108-chenweihua：新建了一条业务记录，记一条操作日志
+        // 新建了一条业务记录，记一条操作日志
         collaborationService.writeLog(instanceId, "create", "record", bizId,
                 bizTypeName(bizType), "新建" + bizTypeName(bizType));
         return bizId;
@@ -92,7 +92,7 @@ public class SuperFormRecordWriteService {
     /**
      * 把一条已存在的业务记录挂到本实例下（不新建业务记录）。
      * <p>
-     * 20261108-chenweihua：各域的「新建」用的是原业务页面的同一个表单，
+     * 各域的「新建」用的是原业务页面的同一个表单，
      * 只有保存成功之后才知道业务记录 ID——所以只能先在原处新建、再挂到实例。
      * 重复挂同一条记录按幂等处理（已存在就直接返回，不重复插关联行）。
      *
@@ -122,7 +122,7 @@ public class SuperFormRecordWriteService {
                 .setCreateBy(LoginHelper.getUserIdStr())
                 .setCreateTime(LocalDateTime.now())
                 .setDelFlag("0"));
-        // 20261108-chenweihua：把已有记录挂进实例，也算一条「新建」
+        // 把已有记录挂进实例，也算一条「新建」
         collaborationService.writeLog(instanceId, "create", "record", bizId,
                 bizTypeName(bizType), "新建" + bizTypeName(bizType));
         return bizId;
@@ -145,7 +145,7 @@ public class SuperFormRecordWriteService {
     /**
      * 取一条关联记录的创建人（权限判定用：协作人只能摘自己挂的记录）。
      * <p>
-     * 20261109-chenweihua：关联记录没有单独的行主键对外暴露，
+     * 关联记录没有单独的行主键对外暴露，
      * 按「实例 + 业务类型 + 业务 ID」定位；找不到返回 null，由调用方按无权限处理。
      */
     public String creatorOf(Long instanceId, String bizType, String bizId) {
@@ -177,7 +177,7 @@ public class SuperFormRecordWriteService {
                 continue;
             }
             deleted += recordRepository.deleteByInstanceAndBiz(instanceId, bizType, bizId);
-            // 20261108-chenweihua：实例里的「删除」语义是移出实例，记一条删除日志
+            // 实例里的「删除」语义是移出实例，记一条删除日志
             collaborationService.writeLog(instanceId, "delete", "record", bizId,
                     bizTypeName(bizType), "移出" + bizTypeName(bizType));
         }
@@ -213,7 +213,7 @@ public class SuperFormRecordWriteService {
                 longOf(data.get("ownerId")),
                 null,
                 null,
-                // 20261115-fix：OaTaskCreateDTO 新增 customFields（P2-01 自定义字段值）与 setId（P2-06 所属任务集），
+                // OaTaskCreateDTO 新增 customFields（P2-01 自定义字段值）与 setId（P2-06 所属任务集），
                 // 实例页表单没有这两类控件，显式传 null，保持与 Excel 导入 / 公开表单建任务同一口径。
                 null,
                 null);

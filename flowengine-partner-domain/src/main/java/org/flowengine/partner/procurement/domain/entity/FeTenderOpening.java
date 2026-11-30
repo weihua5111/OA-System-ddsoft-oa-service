@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 开标记录（契约 06 卷 §6.5，表 fe_tender_opening，附录 A.100.25 OpeningRecord）。
- * 20261117-chenweihua：records 唱标 {supplierName,quoteAmount,at}[]、disqualified 废标 {supplierName,reason}[] 落 text 列。
+ * records 唱标 {supplierName,quoteAmount,at}[]、disqualified 废标 {supplierName,reason}[] 落 text 列。
  * openedAt 带小时。开标后预建评标记录（空 committee/scores/deviations）。附录未列 version。
  */
 @Data

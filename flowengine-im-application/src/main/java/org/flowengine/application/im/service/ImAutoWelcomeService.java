@@ -13,8 +13,7 @@ import java.util.List;
 /**
  * IM 自动欢迎语服务
  *
- * @author ChenWeihua
- * @note JDK 25 + Lombok proc=full 兼容：手动声明 Logger
+ * JDK 25 + Lombok proc=full 兼容：手动声明 Logger
  */
 @Service
 @RequiredArgsConstructor

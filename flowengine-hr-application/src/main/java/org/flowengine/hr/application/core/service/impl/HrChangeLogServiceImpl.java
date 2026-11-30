@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 变更留痕应用服务实现（只增不改不删）。
- * 20261117-chenweihua：operator 取登录人展示名、IP 取 ServletUtils.getClientIP()、时间取当前时刻，
+ * operator 取登录人展示名、IP 取 ServletUtils.getClientIP()、时间取当前时刻，
  * 全部服务端赋值不接受客户端入参（防伪造留痕）；无请求上下文（定时任务/系统副作用）IP 兜底 null。
  * before/after 映射实体 beforeValue/afterValue 列；page 按 entityId+时间倒序（仓储排序口径）。
  */

@@ -48,8 +48,6 @@ import static org.mockito.Mockito.when;
  * <p>不使用 Spring 容器：{@code ObjectMapper} 与 {@code StepSettingEtagCalculator} 为纯函数组件，直接 new；
  * 只有仓储是 mock。这样断言的是"服务层行为"，不依赖 DB 与序列化器。
  *
- * @author chenweihua
- * @since 2026-10-05
  */
 @DisplayName("步骤配置查询服务（读路径）")
 @Tag("dev")

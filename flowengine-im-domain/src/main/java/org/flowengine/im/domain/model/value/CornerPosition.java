@@ -10,7 +10,6 @@ import java.util.Objects;
  * - Use record implementation
  * - Static factory methods provide centralized construction
  *
- * @author 陈伟华
  */
 public record CornerPosition(
     String code,

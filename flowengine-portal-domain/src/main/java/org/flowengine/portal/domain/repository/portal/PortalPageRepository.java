@@ -10,7 +10,6 @@ import java.util.Optional;
  * 门户页面仓储接口
  * 定义门户页面的持久化操作
  *
- * @author 陈伟华 Team
  */
 public interface PortalPageRepository {
 

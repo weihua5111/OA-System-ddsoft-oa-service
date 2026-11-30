@@ -10,8 +10,6 @@ import org.flowengine.application.im.dto.MessageDTO;
  * <p>
  * 勿与 infrastructure 包下已废弃的同名 {@code ImPushService}（遗留 Pub/Sub）混淆。
  *
- * @author FlowEngine
- * @date 2026-08-07
  */
 public interface ImPushService {
 

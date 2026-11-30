@@ -12,7 +12,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 服务工单持久化对象（fe_partner_service_ticket，迁移 40）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  *

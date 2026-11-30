@@ -23,7 +23,7 @@ import java.util.Set;
 
 /**
  * 单据状态标记服务实现（B0 直接生效路径；前端 demo/logic.ts TRANSITIONS / doc-actions.ts 同口径）。
- * 20261117-chenweihua：非法迁移先拒绝零写入；approve/reject 服务端写审批人/时间/意见（防伪造）；
+ * 非法迁移先拒绝零写入；approve/reject 服务端写审批人/时间/意见（防伪造）；
  * 状态变更写 hr_change_log（entity=doc field=status，前端 applyDocAction 留痕同口径）。
  * effect 不在此入口 —— 生效联动走各 EffectService（事务内联动主数据）。
  * 乐观锁：先读后改 + 仓储显式 revision，冲突整体回滚。

@@ -6,7 +6,6 @@ import java.util.Objects;
  * 组件类型枚举值对象
  * 定义门户组件的类型分类
  *
- * @author 陈伟华 Team
  */
 public enum WidgetType {
 

@@ -9,10 +9,8 @@ import java.time.LocalDateTime;
  * <p>
  * 字段与 {@code DesktopConfigPO} 逐字同名：DTO 转换与前端 JSON 都按驼峰键取值，改名即破坏 API 契约。
  * <p>
- * 20261013-A0-2 lane A：application 层不再穿透 DesktopConfigPO，改由本模型承载。
+ * 2 lane A：application 层不再穿透 DesktopConfigPO，改由本模型承载。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class DesktopConfig {

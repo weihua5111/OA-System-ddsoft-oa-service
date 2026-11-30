@@ -7,7 +7,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 20261106-chenweihua-个人日历查询条件
+ * 个人日历查询条件
  *
  * <p>startTime / endTime 均为本地时间字符串（yyyy-MM-dd HH:mm:ss），闭区间语义，
  * 与前端日历可见窗口一致；不传时按「当前自然月」兜底。</p>

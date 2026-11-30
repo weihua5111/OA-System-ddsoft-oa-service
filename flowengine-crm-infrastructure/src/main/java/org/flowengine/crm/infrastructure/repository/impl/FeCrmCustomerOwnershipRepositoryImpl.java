@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261103-chenweihua（BP-10）
+ * 10）
  * 客户归属变更流水仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导。
@@ -64,7 +64,7 @@ public class FeCrmCustomerOwnershipRepositoryImpl implements FeCrmCustomerOwners
     /**
      * 查询条件拼装。
      *
-     * <p>20261103-chenweihua：操作时间倒序 + id 倒序兜底 —— 只按时间排序时，
+     * <p>：操作时间倒序 + id 倒序兜底 —— 只按时间排序时，
      * 同一秒写下的多条流水顺序不确定，刷新一次就可能换位置。
      */
     private LambdaQueryWrapper<FeCrmCustomerOwnershipPO> buildWrapper(CustomerOwnershipQuery query) {

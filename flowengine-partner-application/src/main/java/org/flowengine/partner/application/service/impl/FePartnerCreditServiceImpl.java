@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * 授信台账应用服务实现（契约 03 卷通用资源 credit / 附录 A.35 + §3.5 occupied，owner 档）。
- * 20261116-chenweihua：只注入 Repository 端口；必填口径按 DDL NN 列（dealer），
+ * 只注入 Repository 端口；必填口径按 DDL NN 列（dealer），
  * 金额缺省 0、terms 缺省「月结30」、status 缺省 normal；修改部分更新 + version 乐观锁。
  *
  * <p><b>一伙伴一行</b>：partnerId 非空时查重（部分唯一索引兜底）；

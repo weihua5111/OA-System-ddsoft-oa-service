@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 任务操作日志持久化实体（collab_task_log，审计级、不可删）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_log")

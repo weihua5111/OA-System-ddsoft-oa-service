@@ -29,7 +29,7 @@ public class CommunityIdempotentService {
      * @param token    幂等Token
      * @return true-验证通过（首次请求），false-重复请求
      */
-    // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
+    // 日志Token截断，修复SEC-H7明文Token泄露
     public boolean validateAndConsumeToken(String token) {
         String key = TOKEN_PREFIX + token;
         Boolean result = communityStringRedisTemplate.opsForValue().setIfAbsent(key, "1", TOKEN_TTL);

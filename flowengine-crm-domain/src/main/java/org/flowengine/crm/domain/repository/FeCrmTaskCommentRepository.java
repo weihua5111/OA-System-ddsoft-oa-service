@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * CRM 任务评论仓储端口。
- * 20261123-chenweihua：领域层只声明端口，不出现任何 Mapper / PO 类型。
+ * 领域层只声明端口，不出现任何 Mapper / PO 类型。
  * 点赞与评论同属一个聚合，端口合一，实现侧注入两个 Mapper。
  */
 public interface FeCrmTaskCommentRepository {

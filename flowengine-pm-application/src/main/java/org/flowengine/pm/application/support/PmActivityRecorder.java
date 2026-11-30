@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 活动/审计记录器（20261127-chenweihua）
+ * 活动/审计记录器（
  * <p>
  * append-only：只 insert 与查询，仓储不暴露 update/delete。字段级 before→after diff。
  */

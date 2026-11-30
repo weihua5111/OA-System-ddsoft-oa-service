@@ -6,13 +6,11 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 20261107-chenweihua-日程协同人仓储接口
+ * 日程协同人仓储接口
  *
  * <p>协同人（日程参与人）语义：可查看该日程并在详情页回复工作情况；
  * 评论 @ 某人时后端会把被 @ 者自动加为协同人（等同时分享）。</p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface CalendarCollaboratorRepository {
 

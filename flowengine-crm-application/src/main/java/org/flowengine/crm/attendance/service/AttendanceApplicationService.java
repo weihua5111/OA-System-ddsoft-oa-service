@@ -64,7 +64,7 @@ public interface AttendanceApplicationService {
     List<AttendanceDailySummary> getAttendanceSummary(Long userId, String startDate, String endDate);
 
     /**
-     * 20261031-chenweihua 管理端全员考勤汇总（CRM「考勤统计」页用）。
+     * 管理端全员考勤汇总（CRM「考勤统计」页用）。
      *
      * <p>与 {@link #getStatistics(Long, String, String)} / {@link #getDeptStatistics(Long, String, String)}
      * 的区别：那两个是逐条累加口径，一天上下班两条都正常会被算成 2 个正常天；

@@ -8,7 +8,7 @@
 --   ② FORMDATA| 自描述表注释：设计文档 §5.3 定义了该协议（元数据表丢失时
 --      凭 obj_description LIKE 'FORMDATA|%' 反推归属），但代码此前只写表单标题，
 --      协议从未落地。本日已补代码（FormTableManagerService.buildSelfDescribingComment，
---      注释格式 // 20261014-chenweihua:），本脚本负责回填存量表，两边格式一致。
+--      注释格式 // :），本脚本负责回填存量表，两边格式一致。
 --
 -- 安全性：ADD COLUMN IF NOT EXISTS（可空、无默认值）与 COMMENT ON 均为非破坏性操作，
 --      不触碰任何行数据；DO 块只读 fe_frm_physical_table + pg_class。

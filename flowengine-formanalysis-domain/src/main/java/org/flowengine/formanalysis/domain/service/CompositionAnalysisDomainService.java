@@ -14,8 +14,8 @@ import java.util.stream.Collectors;
 
 /**
  * 组成分析领域服务
- * 
- * 20260417-陈伟华-表单分析模块：组成分析领域服务
+ *
+ * 表单分析模块：组成分析领域服务
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 邀请状态（契约 01 卷 §1.5 invitation_status）。
- * 20261115-chenweihua：invitation.status 取值收敛到此枚举；只有 pending 可取消。
+ * invitation.status 取值收敛到此枚举；只有 pending 可取消。
  */
 @Getter
 public enum PartnerInvitationStatusEnum {

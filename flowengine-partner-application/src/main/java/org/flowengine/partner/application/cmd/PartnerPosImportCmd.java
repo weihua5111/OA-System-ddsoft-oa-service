@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * POS 导入记录新增/修改入参（契约 04 卷通用资源 posImport / 附录 A.54，owner 档）。
- * 20261116-chenweihua：totalRows/successRows/errorRows/status/importTime/parseNote
+ * totalRows/successRows/errorRows/status/importTime/parseNote
  * 由 import 动作回写，通用修改只收 partnerId/period/fileName/remark（运维修正口径）。
  */
 @Data

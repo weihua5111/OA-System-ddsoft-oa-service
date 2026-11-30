@@ -45,7 +45,7 @@ class ProcessInstanceFavoriteServiceTest {
     @Mock
     private ProcessOperateLogService processOperateLogService;
 
-    // 20261018-chenweihua：favorite() 新增参与人校验，原有用例不打算断言它，
+    // favorite() 新增参与人校验，原有用例不打算断言它，
     // 用 mock 占位（默认放行）保持其余断言的语义不变。归属校验本身另有用例覆盖。
     @Mock
     private ProcessInstanceAccessGuard accessGuard;
@@ -68,7 +68,7 @@ class ProcessInstanceFavoriteServiceTest {
     }
 
     /**
-     * 20261018-chenweihua：本类原先假定 {@code getCurrentUserId()} 会返回 {@code "user-001"}，
+     * 本类原先假定 {@code getCurrentUserId()} 会返回 {@code "user-001"}，
      * 但它走的是 {@code StpUtil.getLoginIdAsString()}——单测里没有 Sa-Token 上下文，
      * 该调用抛异常后被 catch 掉返回 null，于是所有按 "user-001" 打的桩都对不上，
      * Mockito 严格桩直接报 PotentialStubbingProblem。属于本测试类自身的缺陷，

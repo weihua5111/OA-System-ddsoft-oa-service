@@ -18,8 +18,6 @@ import java.time.LocalDateTime;
  *
  * <p>写入端点的 VO（带可写字段副本）见 PR #2，本 VO 只用于 GET / GET-batch。
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Data
 @Schema(description = "步骤配置视图对象（只读）")
@@ -47,7 +45,7 @@ public class StepSettingVO implements Serializable {
     @Schema(description = "意见样式 1=默认 2=简洁 3=卡片")
     private String opinionStyle;
 
-    // ===== 【20260806-P1-fix #15/#16/#17】前端 BasicOptionsPanel UI 字段 =====
+    // ===== 【 #15/#16/#17】前端 BasicOptionsPanel UI 字段 =====
     /** 评价名称 */
     @Schema(description = "评价名称（对应 DB fe_wf_step_setting_legacy.evaluate_name）")
     private String evaluateName;

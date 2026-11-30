@@ -27,8 +27,6 @@ import java.util.List;
  *   <li>BI 层不使用：params（JSON过长无统计价值）、remark（备注字段无统计价值）</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface BiExportTaskMapper extends BaseMapper<BiExportTask> {

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 物理表同步状态 Mapper
+ * 物理表同步状态 Mapper
  *
  * <p>全部用注解写 SQL，零 XML —— 本表结构简单（无 JSONB、无特殊类型），
  * MyBatis-Plus 的 BaseMapper + 少量 {@code @Select/@Update} 已够用。</p>
@@ -17,7 +17,6 @@ import java.util.List;
  * <p>写 SQL 时<b>不用</b>字符串拼接标识符：本表只按 form_key/form_version
  * 定位，参数走 {@code #{}} 预编译，没有注入面。</p>
  *
- * @author chenweihua
  */
 @Mapper
 @Repository

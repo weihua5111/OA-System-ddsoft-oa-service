@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 人事黑名单应用服务接口（资源 blacklist）。
- * 20261117-chenweihua：name/reason 必填；与伙伴域黑名单无关，独立表 hr_blacklist。
+ * name/reason 必填；与伙伴域黑名单无关，独立表 hr_blacklist。
  */
 public interface HrBlacklistApplicationService {
 

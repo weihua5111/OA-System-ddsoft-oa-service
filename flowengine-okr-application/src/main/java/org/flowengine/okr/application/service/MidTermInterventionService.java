@@ -33,7 +33,7 @@ import java.util.Set;
 /**
  * 中期干预应用服务（方案 §4 M5，5 项：风险看板、第 6 周健康检查、三选一强制决策、留痕、升级）。
  *
- * <p>20261010-chenweihua：本服务是 OKR 从「被动记录」转向「主动纠偏」的那个点。
+ * <p>：本服务是 OKR 从「被动记录」转向「主动纠偏」的那个点。
  * 没有它，OKR 只是一个更漂亮的表格——大家每周打卡，周期末发现全线未达成，
  * 然后复盘会上互相解释「当时就感觉不对」。中期干预的意义是把「当时就感觉不对」
  * 变成一个必须当场做的取舍。
@@ -59,7 +59,7 @@ public class MidTermInterventionService {
 
     /**
      * 干预决策留痕的固定 fieldName。
-     * 20261010-chenweihua：作为「已决策」查询的唯一判据，改动它等于让所有历史决策失效。
+     * 作为「已决策」查询的唯一判据，改动它等于让所有历史决策失效。
      */
     static final String INTERVENTION_FIELD = "intervention";
 
@@ -77,7 +77,7 @@ public class MidTermInterventionService {
     /**
      * KR 是否在当前可见范围内。
      *
-     * <p>20261010-chenweihua（M10 接线）：干预决策记录含 <b>operatorName、
+     * <p> 接线）：干预决策记录含 <b>operatorName、
      * changeReason（为什么认定这个 KR 需要纠偏）</b>，是典型的「对人的判断」——
      * 哪个部门被点名、谁拍了板、理由是什么，这些内容跨部门可见性最低。
      *
@@ -160,7 +160,7 @@ public class MidTermInterventionService {
     /**
      * 记录三选一强制决策。
      *
-     * <p>20261010-chenweihua：三个动作在同一事务里完成——<b>改状态、写留痕</b>必须同生共死。
+     * <p>：三个动作在同一事务里完成——<b>改状态、写留痕</b>必须同生共死。
      * 只改状态不写留痕，复盘时看不到「为什么放弃」；只写留痕不改状态，
      * KR 表面上还活着但实际已不再推进，两个数据源互相矛盾。
      *
@@ -279,7 +279,7 @@ public class MidTermInterventionService {
 
     /**
      * 由周期开始日推算今天属于第几周。
-     * 20261010-chenweihua：与 CheckinReminderJob.currentWeek / CycleApplicationService.calcWeekCount
+     * 与 CheckinReminderJob.currentWeek / CycleApplicationService.calcWeekCount
      * 保持同一 ceil 口径（此处用「天数/7 向上取整」表达），三处口径不一致会让
      * 「提醒的周次」与「健康检查的周次」差一，同一周出现互相矛盾的两个结论。
      */
@@ -351,7 +351,7 @@ public class MidTermInterventionService {
 
     /**
      * 待强制干预项。
-     * 20261010-chenweihua：record 而非实体——这是一次扫描的产物，不落库，没有生命周期。
+     * record 而非实体——这是一次扫描的产物，不落库，没有生命周期。
      * 带 reasons 是为了让看板直接可读，不必再逐个查库解释「为什么红」。
      */
     public record InterventionItem(Long keyResultId, String keyResultTitle, Long ownerId, Long deptId,

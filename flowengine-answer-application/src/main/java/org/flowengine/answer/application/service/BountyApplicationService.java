@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 悬赏应用服务（Task 9，设计书 §4.4 悬赏生命周期）。
- * 20261126-chenweihua：只注入 Repository 端口 + PointsService，零 *Mapper（ArchUnit R4）；
+ * 只注入 Repository 端口 + PointsService，零 *Mapper（ArchUnit R4）；
  * 事务注解只放本层 public 写方法；入参手写 if + ServiceException。
  *
  * <p>设置悬赏：仅作者本人；deadline 必须晚于当前；一题一悬赏由聚合根 startBounty 守卫
@@ -47,7 +47,7 @@ public class BountyApplicationService {
         if (q.getAuthorId() == null || !q.getAuthorId().equals(userId)) {
             throw new ServiceException("仅提问者可设置悬赏");
         }
-        // 20261127-裁决D：closed/resolved 均拒——已关闭/已解决的问题不允许再冻结积分设赏
+        // closed/resolved 均拒——已关闭/已解决的问题不允许再冻结积分设赏
         if (!QuestionStatus.OPEN.getCode().equals(q.getStatus())) {
             throw new ServiceException("问题已关闭或已解决，禁止设置悬赏");
         }
@@ -73,7 +73,7 @@ public class BountyApplicationService {
     }
 
     /**
-     * 20261127-裁决C：单题到期退还收进独立事务，消除「认领成功但退还失败→冻结滞留」窗口。
+     * 单题到期退还收进独立事务，消除「认领成功但退还失败→冻结滞留」窗口。
      *
      * <p>为什么必须同事务：若认领（refundIfActive 条件 UPDATE active→refunded）与
      * refundReward 分属两个事务边界，认领提交后 refundReward 失败会使该题状态已是

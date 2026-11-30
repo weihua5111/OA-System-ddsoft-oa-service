@@ -90,7 +90,7 @@ public class ModelApplicationService {
 
     /**
      * 模型仓储端口。
-     * <p>20261015-A0-2 第 7 批新增：供旧兼容端 /model/updateStatus 使用。
+     * <p> 第 7 批新增：供旧兼容端 /model/updateStatus 使用。
      * 此前 Controller 直连 {@code WorkflowModelMapper} 并自行 {@code updateById} 整行覆盖，
      * 现按分层要求下沉到应用层，经领域端口只改状态相关列。
      */
@@ -273,7 +273,7 @@ public class ModelApplicationService {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
 
-        // 20261102-P0 修复：原实现做完参数校验与存在性校验后只打了条日志就结束了，
+        // 修复：原实现做完参数校验与存在性校验后只打了条日志就结束了，
         // 一条 UPDATE 都没发，前端把「外部使用」开关拨到「是」提示成功、库里却永远是 0，
         // 于是外部使用地址 / 匿名发起链接全部失效（本次匿名发起功能的前提缺陷）。
         // 这里补上定向更新：只落 external_use + update_time 两列，
@@ -297,7 +297,7 @@ public class ModelApplicationService {
     /**
      * 更新模型发布状态（兼容旧端 {@code /model/updateStatus}）。
      *
-     * <p>20261015-A0-2 第 7 批：由 Controller 直连 Mapper 下沉而来。与原实现相比有两点收窄：
+     * <p> 第 7 批：由 Controller 直连 Mapper 下沉而来。与原实现相比有两点收窄：
      * <ul>
      *   <li>原实现先 {@code selectById} 取整行快照、改两列后 {@code updateById(po)} 回写，
      *       会把并发期间其它列的改动一并冲掉；现改为端口定向更新，只落 status / update_by / update_time。</li>
@@ -370,7 +370,7 @@ public class ModelApplicationService {
     /**
      * 获取分类名称。
      * <p>
-     * 20261017-chenweihua：fe_wf_model.category_id 已迁移为 bigint，存的就是
+     * fe_wf_model.category_id 已迁移为 bigint，存的就是
      * fe_wf_category.id 主键，不再兼容"先按业务 UUID 查、失败再按数字查"的二分兜底 ——
      * 那段兜底是 varchar 时代留下的，两次查询里第一次必然落空，纯属多一次无用 IO。
      */
@@ -487,7 +487,7 @@ public class ModelApplicationService {
         po.setStatus("draft");
         po.setDelFlag(0);
 
-        // 20261102-bug-fix：新建模型必须显式标记「最新版本行」，否则流程定义列表刷新后看不到刚建的业务。
+        // 新建模型必须显式标记「最新版本行」，否则流程定义列表刷新后看不到刚建的业务。
         // 为什么不能指望数据库列默认值：
         //   1) fe_wf_model.latest_version 是 NOT NULL DEFAULT false，而草稿列表两处查询
         //      （WorkflowModelMapper.xml 的 selectDraftModelsPage / countDraftModels）谓词是
@@ -526,7 +526,7 @@ public class ModelApplicationService {
 
         workflowModelMapper.insert(po);
 
-        // 20261102-bug-fix 配套：维持不变量「同一 model_key 仅 1 行 latest_version=TRUE」。
+        // 配套：维持不变量「同一 model_key 仅 1 行 latest_version=TRUE」。
         // 调用方显式传 modelKey 时（兼容端 /model/save 会带 BPMN 设计器里的 key），
         // 同 key 可能已存在历史行；不降级旧行就会出现两行 latest=TRUE，
         // 草稿列表重复展示、selectLatestByModelKey 也会命中不确定的行。
@@ -556,7 +556,7 @@ public class ModelApplicationService {
         // 清空后保存无效，数据库里仍留着旧值。
         ModelBusinessFieldConverter.INSTANCE.applyUpdateFields(dto, po);
 
-        // 20261017-chenweihua：补记操作人与操作时间。
+        // 补记操作人与操作时间。
         // 为什么必须显式赋值、不能指望自动填充：InjectionMetaObjectHandler 的
         // insertFill/updateFill 都以 instanceof BaseEntity 为前提，而 WorkflowModelPO
         // 是普通 PO、不继承 BaseEntity（见 WorkflowModelPO:18），填充器对这张表整体不生效；
@@ -613,7 +613,7 @@ public class ModelApplicationService {
     /**
      * 删除流程模型（ADR-0010 流程定义版本化快照增强版）
      *
-     * <p>20260724-新增：
+     * <p>：
      * <ul>
      *   <li>默认软删（{@code del_flag=1}），永远可恢复；</li>
      *   <li>默认校验运行中实例数：有运行中实例 → 拒绝；</li>
@@ -1178,7 +1178,7 @@ public class ModelApplicationService {
             instHoldUpMapper.deleteByInstId(instId);              // fe_wf_inst_hold_up
             instBackMapper.deleteByInstId(instId);                 // fe_wf_inst_back
             wfUrgeRecordMapper.deleteByInstId(instId);            // fe_wf_urge_record
-            // 20261128-chenweihua：不再清「印章使用」——真实表是 fe_wf_stamp_usage（fe_workflow_stamp_usage
+            // 不再清「印章使用」——真实表是 fe_wf_stamp_usage（fe_workflow_stamp_usage
             // 从未建表），它按「业务类型 + 业务ID」记录引用关系、没有 inst_id，按实例删会误伤别的业务；
             // 实例级盖章位置已由上面的 fe_wf_instinfo_ueditor_stamp 覆盖。
         }
@@ -1214,8 +1214,8 @@ public class ModelApplicationService {
             // PR #5 修复：v3 表已删除（PO + Mapper + Repository 全部删除），无需再 v3 兜底
         } catch (NumberFormatException ignored) {
         }
-        // 【20260802-废弃】fe_wf_step_config 表已废弃，原本调用 stepConfigMapper.deleteByModelId 已删除。
-        //   详见 docs/20260802-步骤选择器用户配置脱钩问题修复.md §9 表废弃与清理。
+        // 【 表已废弃，原本调用 stepConfigMapper.deleteByModelId 已删除。
+        //   详见 docs/ §9 表废弃与清理。
         oaStepMapper.deletePhysicallyByModelId(modelId);       // fe_wf_oa_step
         oaVStepMapper.deleteByModelId(modelId);               // fe_wf_oa_vstep
 

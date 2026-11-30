@@ -11,7 +11,6 @@ import org.mapstruct.MappingConstants;
 /**
  * 业务组合类型转换器
  *
- * @author 陈伟华
  */
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface BusinessPortfolioConverter {

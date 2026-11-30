@@ -13,7 +13,6 @@ import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 import java.time.LocalDateTime;
 
 /**
- * 20261102-chenweihua
  * CRM 自动祝福配置持久化对象（fe_crm_blessing_config）。
  *
  * <p>规范 R1/R2：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 JavaBean。
@@ -45,7 +44,7 @@ public class FeCrmBlessingConfigPO {
 
     /**
      * 短信内容。
-     * 20261102-chenweihua：updateStrategy 用 ALWAYS —— 默认的 NOT_NULL 策略会把 null 直接跳过，
+     * updateStrategy 用 ALWAYS —— 默认的 NOT_NULL 策略会把 null 直接跳过，
      * 「关掉短信祝福并清空内容」就清不掉，库里留着旧文案，
      * 页面显示「已关闭」但内容还在，界面上自相矛盾。
      */

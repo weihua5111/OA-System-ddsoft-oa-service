@@ -53,11 +53,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 标段应用服务契约口径测试（契约 06 卷 §6.5.1 摘要 + §6.5.2 开标/定标，P6 评标预建）。
- * 20261117-chenweihua：钉住摘要计算（savingAmount=限价−中标金额负取0）、开标唱标仅有效投标、
+ * 钉住摘要计算（savingAmount=限价−中标金额负取0）、开标唱标仅有效投标、
  * 投标转 opened、预建空评标记录（已有不重复）、定标守卫序与公示期 3 日、已有定标覆盖不新建。
  *
- * @author chenweihua
- * @date 2026-11-17
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")

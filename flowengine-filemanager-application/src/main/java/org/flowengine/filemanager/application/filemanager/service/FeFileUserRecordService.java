@@ -16,12 +16,11 @@ import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * 20260604-用户文件记录服务
  * 实现：最近访问、常用文件、收藏功能
  * 对应j系统：FileRecordService
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
- * 
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
+ *
  * 返回结构与j系统完全一致：{rows: [...], total: number}
  */
 @Slf4j
@@ -43,7 +42,7 @@ public class FeFileUserRecordService {
     // ==================== 最近访问 ====================
 
     /**
-     * 20260604-100%对齐：记录文件访问（异步）
+     * 记录文件访问（异步）
      * 每次访问文件时调用，自动去重并更新访问时间
      */
     @Async
@@ -56,9 +55,8 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260904-记录文件访问（同步）
      *
-     * 20261026-chenweihua：改为「累计操作次数」模型。
+     * 改为「累计操作次数」模型。
      * 旧实现每次访问只刷新 update_time、不计数，导致侧栏【最近使用】只能按时间排序，
      * 产品要求的「操作满 3 次才收录、按次数排序」无从实现。
      * 现在：已存在 → 计数 +1（单条 UPDATE，避免并发的 find→set→update 丢计数）；
@@ -101,10 +99,10 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：查询最近访问文件（分页格式）
+     * 查询最近访问文件（分页格式）
      * 返回结构：{list: [...], total: number, pageNo: number, pageSize: number}
      *
-     * 20261026-chenweihua：只返回累计操作 >= RECENT_MIN_ACCESS 的文件，并按次数倒序
+     * 只返回累计操作 >= RECENT_MIN_ACCESS 的文件，并按次数倒序
      */
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -115,10 +113,10 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：查询最近访问文件（rows格式，与j系统一致）
+     * 查询最近访问文件（rows格式，与j系统一致）
      * 返回结构：{rows: [...], total: number}
      *
-     * 20261026-chenweihua：与分页版同口径（阈值 + 次数排序），否则两个接口给出的列表不一致
+     * 与分页版同口径（阈值 + 次数排序），否则两个接口给出的列表不一致
      */
     public Map<String, Object> findRecentFilesWithRows(String userId) {
         List<Map<String, Object>> records = filterMissingFiles(
@@ -128,14 +126,14 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：批量查询用户最近访问文件ID
+     * 批量查询用户最近访问文件ID
      */
     public List<Long> findRecentFileIds(String userId, int limit) {
         return userRecordRepository.findRecentFileIdsByUserId(userId, limit);
     }
 
     /**
-     * 20261115-chenweihua：帮文库【记录-阅读记录】分页。
+     * 阅读记录】分页。
      *
      * <p>口径与【最近使用】(findRecentFiles) 刻意不同：阅读记录是「读过就算」，
      * type=1 全量、按最近阅读时间倒序，不设 RECENT_MIN_ACCESS 次数阈值、不按次数排序。
@@ -159,7 +157,6 @@ public class FeFileUserRecordService {
     // ==================== 常用文件 ====================
 
     /**
-     * 20260904-添加常用文件
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean addToCommonUse(String userId, Long fileId) {
@@ -197,7 +194,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：从常用文件移除
+     * 从常用文件移除
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean removeFromCommonUse(String userId, Long fileId) {
@@ -209,7 +206,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：查询常用文件（分页格式）
+     * 查询常用文件（分页格式）
      * 返回结构：{list: [...], total: number, pageNo: number, pageSize: number, totalPages: number}
      */
     public Map<String, Object> findCommonUseFiles(String userId, int pageNo, int pageSize) {
@@ -227,7 +224,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：查询常用文件（rows格式，与j系统一致）
+     * 查询常用文件（rows格式，与j系统一致）
      * 返回结构：{rows: [...], total: number}
      */
     public Map<String, Object> findCommonUseFilesWithRows(String userId) {
@@ -238,14 +235,14 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：检查是否在常用列表
+     * 检查是否在常用列表
      */
     public boolean isInCommonUse(String userId, Long fileId) {
         return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_COMMON);
     }
 
     /**
-     * 20260604-100%对齐：查询常用文件ID列表
+     * 查询常用文件ID列表
      */
     public List<Long> findCommonUseFileIds(String userId) {
         return userRecordRepository.findFavoriteFileIdsByUserId(userId);
@@ -254,7 +251,6 @@ public class FeFileUserRecordService {
     // ==================== 收藏文件 ====================
 
     /**
-     * 20260904-添加收藏
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean addToFavorite(String userId, Long fileId) {
@@ -292,7 +288,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：取消收藏
+     * 取消收藏
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean removeFromFavorite(String userId, Long fileId) {
@@ -304,7 +300,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：查询收藏文件（分页格式）
+     * 查询收藏文件（分页格式）
      * 返回结构：{list: [...], total: number, pageNo: number, pageSize: number}
      */
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
@@ -315,7 +311,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：查询收藏文件（rows格式，与j系统一致）
+     * 查询收藏文件（rows格式，与j系统一致）
      * 返回结构：{rows: [...], total: number}
      */
     public Map<String, Object> findFavoriteFilesWithRows(String userId) {
@@ -326,21 +322,21 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：检查是否已收藏
+     * 检查是否已收藏
      */
     public boolean isFavorite(String userId, Long fileId) {
         return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_FAVORITE);
     }
 
     /**
-     * 20260910-陈伟华：检查是否已设为常用
+     * 检查是否已设为常用
      */
     public boolean isCommonUse(String userId, Long fileId) {
         return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_COMMON);
     }
 
     /**
-     * 20260604-100%对齐：批量查询用户收藏文件ID
+     * 批量查询用户收藏文件ID
      */
     public List<Long> findFavoriteFileIds(String userId) {
         return userRecordRepository.findFavoriteFileIdsByUserId(userId);
@@ -349,8 +345,8 @@ public class FeFileUserRecordService {
     // ==================== 批量操作 ====================
 
     /**
-     * 20260604-100%对齐：批量添加常用文件
-     * 
+     * 批量添加常用文件
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：使用批量插入提升性能
@@ -399,8 +395,8 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：批量添加收藏
-     * 
+     * 批量添加收藏
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：使用批量插入提升性能
@@ -449,8 +445,8 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：批量移除常用文件
-     * 
+     * 批量移除常用文件
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：使用批量删除提升性能
@@ -464,8 +460,8 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：批量取消收藏
-     * 
+     * 批量取消收藏
+     *
      * 开发时间：2026-09-09
      * 作者：chenweihua
      * 优化：使用批量删除提升性能
@@ -481,17 +477,17 @@ public class FeFileUserRecordService {
     // ==================== 工具方法 ====================
 
     /**
-     * 20261001-陈伟华：过滤物理文件不存在的记录（最近/常用/收藏列表共用）。
+     * 过滤物理文件不存在的记录（最近/常用/收藏列表共用）。
      * 文件夹（fileType=dir/folder）跳过检查；其余记录 file_exists=0 或物理文件缺失时丢弃。
      * 仅在列表查询（读）时过滤，不删除记录表数据。
      *
-     * 20261030-陈伟华：检测到物理缺失时回写 file_exists=0（自愈）。
+     * 检测到物理缺失时回写 file_exists=0（自愈）。
      * 原实现只在内存里丢弃、不落库，导致「手动删除磁盘文件」这一场景永远不收敛：
      * 列表每次都要重新 stat 一次，而侧栏 COUNT 只看库里的标记，于是出现
      * 「最近使用(5)、我的收藏(1)」点进去却是空列表。回写后计数与列表在同一次访问内一致
      * （前端在记录视图加载完成后强制刷新计数，见 oa-web filemanager/index.vue）。
      *
-     * 20261106-陈伟华：软删除 / 孤儿记录已由 FeFileUserRecordMapper.xml 的
+     * 软删除 / 孤儿记录已由 FeFileUserRecordMapper.xml 的
      * record_visible_file 片段在 SQL 层统一过滤（计数与列表 include 同一片段），
      * 因此这里只剩物理文件检测与回写；文件夹仅豁免磁盘检测，不再豁免删除态判断。
      */
@@ -541,7 +537,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20261030-陈伟华：把「磁盘上已不存在」回写到 fe_file_manager.file_exists=0。
+     * 把「磁盘上已不存在」回写到 fe_file_manager.file_exists=0。
      *
      * <p>一条 UPDATE 批量完成（N 个文件 1 次往返），且只在真的检测到缺失时才执行，
      * 正常路径零额外开销。失败只记日志、不影响列表主流程 —— 计数宁可暂时偏大，
@@ -567,7 +563,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * 20260604-100%对齐：清理过期记录（超过30天的最近访问）
+     * 清理过期记录（超过30天的最近访问）
      */
     @Transactional(rollbackFor = Exception.class)
     public int cleanExpiredRecords(String userId) {

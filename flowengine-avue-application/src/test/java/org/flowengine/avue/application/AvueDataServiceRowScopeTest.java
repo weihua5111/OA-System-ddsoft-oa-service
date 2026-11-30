@@ -33,7 +33,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261004-chenweihua：E2 数据级权限的越权收口测试（计划 7/E2，F4 用例 4 的写侧延伸）。
+ * E2 数据级权限的越权收口测试（计划 7/E2，F4 用例 4 的写侧延伸）。
  * <p>
  * 意图：page 早就按 row_scope 过滤了，但 get/edit/delete 没带——知道别人行 ID 就能
  * 直读直改直删，三档形同虚设。这里钉死单行读、单行改、批量删都必须拼同一个

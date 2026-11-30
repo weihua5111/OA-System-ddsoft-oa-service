@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 投标持久化对象（fe_tender_bid，迁移 58）。20261117-chenweihua：唯一带 @Version 的核心资源（递交递增 + 乐观锁）。
+ * 投标持久化对象（fe_tender_bid，迁移 58）。：唯一带 @Version 的核心资源（递交递增 + 乐观锁）。
  * encrypted_at/submitted_at timestamp；clarifications text JSON；reject_reason 可清空 ⇒ ALWAYS。零 XML、零裸 SQL。
  */
 @Data

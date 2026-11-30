@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
  * 月度工作统计数据VO
  * 用于展示每月的工作量统计（发起数、办理数、办结数）
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

@@ -21,7 +21,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 数据质量仓储实现。unitId='HQ' 表示全部（不过滤），与演示层口径一致。
  */
 @RequiredArgsConstructor

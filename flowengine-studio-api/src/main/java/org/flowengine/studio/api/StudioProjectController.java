@@ -24,12 +24,11 @@ import java.util.Objects;
 /**
  * Studio 项目 REST 接口
  *
- * 20260916-chenweihua: 所有路径参数统一用 String 接收再转 Long。
+ * 所有路径参数统一用 String 接收再转 Long。
  * 原因是 19 位雪花 ID 经 JavaScript Number 必然丢精度（最大安全整数 2^53-1 仅 16 位），
  * 前端只能把它当字符串传；若后端用 Long 接参，格式异常时会直接返回 400，
  * 而用 String 接收可以给出可读的错误提示，也便于日志排查。
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -38,7 +37,7 @@ import java.util.Objects;
 public class StudioProjectController {
 
     private final StudioProjectApplicationService studioProjectService;
-    /** 20261009-chenweihua：预览包缓存下沉到独立 Bean，避免 Controller 自调用绕过 AOP 缓存切面 */
+    /** 预览包缓存下沉到独立 Bean，避免 Controller 自调用绕过 AOP 缓存切面 */
     private final StudioPreviewBundleCache studioPreviewBundleCache;
 
     /**
@@ -64,7 +63,7 @@ public class StudioProjectController {
     /**
      * 分页查询项目列表（兼容 POST /page 习惯用法）
      * <p>
-     * 20260917-chenweihua：正式前端走 GET /list；部分工具/旧习惯会 POST /studio/project/page。
+     * 正式前端走 GET /list；部分工具/旧习惯会 POST /studio/project/page。
      * 若不单独声明，路径会命中 GET /{id}（id=page）从而报「不支持 POST」。
      * 查询参数与 GET /list 相同，body 可选覆盖同名字段。
      */
@@ -110,12 +109,12 @@ public class StudioProjectController {
 
     /**
      * 预览冷路径一次拉齐包（含全页 content）。
-     * 20261008-chenweihua：由浏览器 ETag/304 协商缓存改为后端缓存（studioPreviewBundle），
+     * 由浏览器 ETag/304 协商缓存改为后端缓存（studioPreviewBundle），
      * 保存接口主动 @CacheEvict 失效，前端不再依赖 If-None-Match，始终从后台读取最新数据。
      * 此前 ETag 逻辑：项目/页面/画布 revision 变化后 304 失效，但缓存仍在前端浏览器侧，
      * 改画布尺寸/背景后前端可能继续复用旧缓存；改由后端统一缓存后，保存即失效、预览即时生效。
      *
-     * 20261009-chenweihua：修复 Redis 缓存反序列化失败
+     * 修复 Redis 缓存反序列化失败
      * （SerializationException: Could not read JSON:Cannot construct instance of ResponseEntity）。
      * 根因：本方法原返回 ResponseEntity 并直接 @Cacheable，而 ResponseEntity 是 Spring 的
      * HTTP 包装类，无无参构造器且不可 Jackson 反序列化—— Caffeine 内存缓存不做序列化所以
@@ -135,7 +134,7 @@ public class StudioProjectController {
     }
 
     /**
-     * 预览保鲜指纹（20261028-chenweihua）。
+     * 预览保鲜指纹（。
      * <p>
      * 用途：预览页把 preview-bundle 缓存在浏览器 IndexedDB，每次进入先打这个
      * 几百字节的接口比对指纹——一致直接渲染本地缓存，不一致（编辑器保存过）
@@ -159,28 +158,28 @@ public class StudioProjectController {
     }
 
     /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失）
-     * 20261008-chenweihua：新增项目改变项目结构，失效 preview-bundle 缓存。
+     * 新增项目改变项目结构，失效 preview-bundle 缓存。
      */
     @PostMapping
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioProject entity) {
         Long id = studioProjectService.insert(entity);
-        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
     /**
      * 修改项目（含乐观锁校验）
      * <p>
-     * 20260916-chenweihua: 返回更新后的新 revision，前端需用它覆盖本地值，
+     * 返回更新后的新 revision，前端需用它覆盖本地值，
      * 否则连续两次保存会带过期版本号，第二次必然报冲突。
-     * 20261008-chenweihua：保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
+     * 保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
      * 与画布/页面保存统一用 allEntries 全清，避免 Long/String key 形式差异导致失效不命中。
      */
     @PutMapping
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> edit(@RequestBody StudioProject entity) {
-        // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免大字段调试进入标准输出。
+        // 保存入口只写结构化 debug 日志，避免大字段调试进入标准输出。
         log.debug("[StudioSave] PUT /studio/project 到达: projectId={}, revision={}, libraryJsonLength={}",
                 entity.getId(), entity.getRevision(),
                 entity.getLibraryJson() == null ? null : entity.getLibraryJson().length());
@@ -190,7 +189,7 @@ public class StudioProjectController {
     /**
      * 切换收藏状态
      *
-     * 20260916-chenweihua: 单独开一个接口而不是复用 PUT /studio/project。
+     * 单独开一个接口而不是复用 PUT /studio/project。
      * 收藏是列表页的高频轻操作，走主更新接口会要求前端先取到 revision，
      * 多一次请求且容易与编辑器的保存互相打断。
      */
@@ -201,7 +200,7 @@ public class StudioProjectController {
             return R.fail("项目ID格式错误");
         }
         studioProjectService.toggleStarred(longId, starred);
-        // 20261009-chenweihua：starred 是 StudioPreviewBundle.project 的字段之一，
+        // starred 是 StudioPreviewBundle.project 的字段之一，
         // 收藏后必须失效该项目缓存，否则预览里仍显示收藏前的旧值。
         // 用精确失效而非 allEntries —— 收藏是列表页高频轻操作，
         // allEntries 会连带清空所有项目的预览包，代价与收益不成比例。
@@ -210,7 +209,7 @@ public class StudioProjectController {
     }
 
     /** 批量删除项目（逗号分隔的 ID 字符串）
-     * 20261008-chenweihua：删除项目后失效其 preview-bundle 缓存。
+     * 删除项目后失效其 preview-bundle 缓存。
      */
     @DeleteMapping("/{ids}")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")

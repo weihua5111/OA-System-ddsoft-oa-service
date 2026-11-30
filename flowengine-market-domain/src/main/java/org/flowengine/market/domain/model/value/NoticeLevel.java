@@ -6,8 +6,6 @@ package org.flowengine.market.domain.model.value;
  * 表示公告的重要程度级别，用于区分不同类型的公告。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public enum NoticeLevel {
 

@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 /**
  * CRM 任务评论仓储实现。
- * 20261123-chenweihua：显式 del_flag 条件与显式逻辑删除（与任务仓储同口径，不加 @TableLogic）。
+ * 显式 del_flag 条件与显式逻辑删除（与任务仓储同口径，不加 @TableLogic）。
  * 点赞是轻量交互：唯一索引防重，取消点赞物理删除。
  */
 @RequiredArgsConstructor

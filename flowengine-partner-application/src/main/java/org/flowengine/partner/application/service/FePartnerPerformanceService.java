@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 绩效快照应用服务（契约 05 卷 §5.1 桥接 performance / 附录 A.31，owner 档）。
- * 20261116-chenweihua：supplier 为供应商名称文本；列表与单条操作均做 scope 收敛。
+ * supplier 为供应商名称文本；列表与单条操作均做 scope 收敛。
  */
 public interface FePartnerPerformanceService {
 

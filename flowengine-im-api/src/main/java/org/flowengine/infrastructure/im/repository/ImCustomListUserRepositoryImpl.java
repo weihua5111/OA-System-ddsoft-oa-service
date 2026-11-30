@@ -17,7 +17,6 @@ import java.util.Optional;
 /**
  * ImCustomListUserRepository Implementation
  *
- * @author 陈伟华
  */
 @Slf4j
 @Repository

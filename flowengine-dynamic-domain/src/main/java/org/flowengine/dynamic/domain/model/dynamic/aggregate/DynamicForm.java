@@ -13,7 +13,6 @@ import java.util.UUID;
  * 动态表单聚合根
  * 负责管理动态表单的完整生命周期
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

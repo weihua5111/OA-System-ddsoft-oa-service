@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 数据权限应用点测试（方案 §4 M10「自建 sys_dept 数据权限」的落地侧）。
  *
- * <p>20261010-chenweihua：{@link OkrDataScopeFilter} 只描述「过滤条件是什么」，
+ * <p>：{@link OkrDataScopeFilter} 只描述「过滤条件是什么」，
  * 而本类守的是「各查询链路有没有真的用它」——两者是不同层次的错：
  *
  * <ul>

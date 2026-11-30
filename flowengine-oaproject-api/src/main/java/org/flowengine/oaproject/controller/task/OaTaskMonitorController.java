@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 上级监控Controller（B-P2-02）：scope 查询 + 下钻。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/monitor")

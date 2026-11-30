@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 /**
- * 20260603-用户关注 Controller
+ * Controller
  */
 @Slf4j
 @RestController
@@ -25,7 +25,6 @@ public class FeUserFollowController {
     // ==================== 关注操作 ====================
 
     /**
-     * 20260603-关注
      * @param followType 关注类型: 1-关注用户 2-关注文件 3-关注文库
      * @param followId 被关注目标ID
      * @return 结果
@@ -45,7 +44,6 @@ public class FeUserFollowController {
     }
 
     /**
-     * 20260603-取消关注
      * @param followType 关注类型: 1-关注用户 2-关注文件 3-关注文库
      * @param followId 被关注目标ID
      * @return 结果
@@ -66,7 +64,6 @@ public class FeUserFollowController {
     // ==================== 列表查询 ====================
 
     /**
-     * 20260603-获取粉丝列表
      * @param followId 被关注目标ID
      * @param followType 关注类型: 1-关注用户 2-关注文件 3-关注文库
      * @param pageNo 页码
@@ -89,7 +86,6 @@ public class FeUserFollowController {
     }
 
     /**
-     * 20260603-获取关注列表
      * @param followType 关注类型: 1-关注用户 2-关注文件 3-关注文库
      * @param pageNo 页码
      * @param pageSize 每页数量
@@ -113,7 +109,6 @@ public class FeUserFollowController {
     // ==================== 统计查询 ====================
 
     /**
-     * 20260603-获取关注/粉丝数
      * @param userId 用户ID（可选，默认当前用户）
      * @param followId 被关注目标ID（可选，用于获取粉丝数）
      * @param followType 关注类型
@@ -127,7 +122,7 @@ public class FeUserFollowController {
         try {
             String currentUserId = LoginHelper.getUserIdStr();
             // 如果没有指定userId，使用当前用户
-            // 20261029-S-7安全审计评估：这里 userId 入参是「查谁的关注统计」而非「以谁的身份」，
+            // 这里 userId 入参是「查谁的关注统计」而非「以谁的身份」，
             // 关注/粉丝数是社交平台公开展示的数据（j 系统对齐口径同样允许访客查看他人粉丝数），
             // 不存在越权写路径；与 FileAuthController.final-permissions 的「以他人身份做权限判定」
             // 本质不同，故保留入参、不做 LoginHelper 强制回落。若日后统计加入私密字段，需重新评估。
@@ -141,7 +136,6 @@ public class FeUserFollowController {
     }
 
     /**
-     * 20260603-检查是否已关注
      * @param followType 关注类型: 1-关注用户 2-关注文件 3-关注文库
      * @param followId 被关注目标ID
      * @return 是否已关注
@@ -162,7 +156,7 @@ public class FeUserFollowController {
     // ==================== 20260603 粉丝数统计（对应对j系统 getFansCount） ====================
 
     /**
-     * 20260603-获取指定用户的粉丝数（对应对j系统 getFansCount）
+     * getFansCount）
      * @param userId 用户ID
      * @return 粉丝数量
      */
@@ -179,7 +173,6 @@ public class FeUserFollowController {
     }
 
     /**
-     * 20260603-获取当前用户的粉丝数
      * @return 粉丝数量
      */
     @GetMapping("/fans/count/me")

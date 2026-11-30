@@ -13,8 +13,6 @@ import org.flowengine.market.infrastructure.persistence.MarketNoticePO;
  * 高性能优化：支持按类型分页查询
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface MarketNoticeMapper extends BaseMapper<MarketNoticePO> {

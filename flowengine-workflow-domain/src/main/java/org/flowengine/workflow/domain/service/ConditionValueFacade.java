@@ -3,7 +3,7 @@ package org.flowengine.workflow.domain.service;
 import java.util.Map;
 
 /**
- * 20261126-chenweihua 条件用户比较值取数门面（SQL查询 / 接口获取）。
+ * 条件用户比较值取数门面（SQL查询 / 接口获取）。
  * 为什么放领域层接口：执行外部 SQL/HTTP 属基础设施动作，应用层只依赖本接口，
  * 实现收在 infrastructure 单一边界，便于整体替换与超时/安全口径统一。
  */

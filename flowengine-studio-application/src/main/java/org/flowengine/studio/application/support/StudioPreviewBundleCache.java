@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * Studio 预览包缓存组件。
  * <p>
- * 20261009-chenweihua：新增。用于把 preview-bundle 的缓存逻辑从 Controller 下沉到独立 Bean。
+ * 新增。用于把 preview-bundle 的缓存逻辑从 Controller 下沉到独立 Bean。
  * <p>
  * <b>为什么必须独立成 Bean（而非 Controller 内的public 方法）</b>：
  * {@code @Cacheable} 依赖 Spring AOP 代理拦截。项目开启 {@code spring.aop.proxy-target-class=true}
@@ -25,7 +25,6 @@ import org.springframework.stereotype.Component;
  * Cannot construct instance of ResponseEntity}。本组件只缓存纯业务对象，
  * HTTP 包装与 R 响应契约由 Controller 外层负责，缓存层不耦合传输层类型。
  *
- * @author chenweihua
  */
 @Component
 public class StudioPreviewBundleCache {
@@ -44,7 +43,7 @@ public class StudioPreviewBundleCache {
      * 构造器注入限定。
      *
      * <p>
-     * 20261009-chenweihua：项目存在多个 CacheManager（各模块自建），必须用
+     * 项目存在多个 CacheManager（各模块自建），必须用
      * {@code @Qualifier} 精确绑定 studio 专用实例，否则 Spring 会因存在多个候选而报
      * {@code NoUniqueBeanDefinitionException}。此处不能用 Lombok 生成的构造器，
      * 故显式写出。
@@ -62,7 +61,7 @@ public class StudioPreviewBundleCache {
      * 精确失效单个项目的预览包缓存。
      *
      * <p>
-     * 20261009-chenweihua：用于「收藏」这类只改动单个项目、却发生在列表页的高频轻操作。
+     * 用于「收藏」这类只改动单个项目、却发生在列表页的高频轻操作。
      * 若用 {@code @CacheEvict(allEntries = true)} 会连带清空所有项目的预览包——
      * 代价与收益不成比例（一次收藏把全部项目缓存都打掉）。
      *

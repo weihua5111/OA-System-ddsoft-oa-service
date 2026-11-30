@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 变更台账接口（B0 核心域资源 changeLog，hr_change_log 只增不改不删）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
+ * 映射依据——码值真源前端 perms.ts（T2 裁决只登记实存码）：
  * 读 hr:core:changelog:view；无写端点（append 由各写服务内部调用，刻意不暴露 POST/PUT/DELETE，
  * 任何人不得经接口改写变更流水）。list 直接返回 TableDataInfo（顶层 rows）；显式 bean 名。
  *

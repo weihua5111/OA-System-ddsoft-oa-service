@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 人事变更留痕（表 hr_change_log，V20261117_01）。
- * 20261117-chenweihua：只写不改（禁止 UPDATE/DELETE）：端口刻意不提供 update/delete。createTime 是业务字段「变更时间」（契约 time 字段映射 create_time 列，照 partner follow 口径）。beforeValue/afterValue 敏感字段写入侧掩码。
+ * 只写不改（禁止 UPDATE/DELETE）：端口刻意不提供 update/delete。createTime 是业务字段「变更时间」（契约 time 字段映射 create_time 列，照 partner follow 口径）。beforeValue/afterValue 敏感字段写入侧掩码。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
  * id 雪花 Long + ToStringSerializer 字符串出参；JSON 整块 text 列用 String；
@@ -49,7 +49,7 @@ public class HrChangeLog implements Serializable {
     private String field;
 
     /** 变更前值（契约 before 字段，避开保留字；敏感字段写入侧掩码） */
-    // 20261117-chenweihua B4-T4：@JsonProperty("before")/("after") 对齐 core.ts HrChangeLog.before/after 契约键。
+    // B4-T4：@JsonProperty("before")/("after") 对齐 core.ts HrChangeLog.before/after 契约键。
     @JsonProperty("before")
     private String beforeValue;
 
@@ -85,7 +85,7 @@ public class HrChangeLog implements Serializable {
     private String createBy;
 
     /** 变更时间（契约 time 字段映射 create_time 列，照 partner follow 口径） */
-    // 20261117-chenweihua B4-T4：@JsonProperty("time") 对齐 core.ts HrChangeLog.time 契约键
+    // B4-T4：@JsonProperty("time") 对齐 core.ts HrChangeLog.time 契约键
     // （change-log.vue l.time.slice 消费；createTime 公共列在此资源即业务「变更时间」，出参别名 time）。
     @JsonProperty("time")
     private LocalDateTime createTime;

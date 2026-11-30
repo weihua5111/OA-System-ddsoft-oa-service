@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * POS 月度汇总仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：父伙伴 owner 档子资源，列表收敛 partner_id IN (可访问伙伴集合)；
+ * 父伙伴 owner 档子资源，列表收敛 partner_id IN (可访问伙伴集合)；
  * 默认序 month DESC（最近月份在前）。
  */
 @RequiredArgsConstructor

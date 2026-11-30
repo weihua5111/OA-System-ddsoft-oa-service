@@ -10,10 +10,9 @@ import java.time.LocalDateTime;
 /**
  * 群文件条目 DTO。
  *
- * <p>20261109-chenweihua：群文件夹里由群聊消息归档产生的文件，供群信息面板展示。
+ * <p>：群文件夹里由群聊消息归档产生的文件，供群信息面板展示。
  * 只暴露展示所需字段，不返回 filePath 等服务器路径。
  *
- * @author 陈伟华
  */
 @Data
 @Builder
@@ -23,7 +22,7 @@ public class GroupFileDTO {
     /** 文件管理模块的文件 ID */
     private Long id;
     /**
-     * 20261109-chenweihua：来源消息ID。
+     * 来源消息ID。
      * 未绑定群文件夹的群直接用聊天记录充当群文件，此时没有文件管理ID，
      * 前端用它作为列表 key，避免 id 为空导致节点复用错乱。
      */

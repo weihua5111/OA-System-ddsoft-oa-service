@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 微博点赞实体 - 对应表 community_microblog_like
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

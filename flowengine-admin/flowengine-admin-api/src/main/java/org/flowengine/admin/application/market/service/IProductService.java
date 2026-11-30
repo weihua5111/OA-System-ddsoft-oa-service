@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 产品管理服务接口
  *
- * @author ChenWeihua
  */
 public interface IProductService {
 

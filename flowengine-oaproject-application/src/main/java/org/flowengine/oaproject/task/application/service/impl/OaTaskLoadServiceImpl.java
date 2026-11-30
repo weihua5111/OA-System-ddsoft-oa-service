@@ -19,8 +19,6 @@ import java.util.Map;
  * <p>统计未终结任务（已完成/已取消/已结束除外）按负责人聚合的数量与工时，
  * 供甘特/统计页人力资源直方图与热力图消费。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskLoadServiceImpl implements OaTaskLoadService {

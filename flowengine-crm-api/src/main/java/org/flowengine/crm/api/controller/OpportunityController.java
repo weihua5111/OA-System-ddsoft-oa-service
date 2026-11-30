@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 商机接口。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
  */
 @Slf4j
 @RestController("crmOpportunityController")
@@ -103,7 +103,7 @@ public class OpportunityController {
     /**
      * 置顶 / 取消置顶（BP-14）。
      *
-     * <p>20261105-chenweihua：权限位与「编辑资料」同一位（置顶只是列表位置的快捷标记），
+     * <p>：权限位与「编辑资料」同一位（置顶只是列表位置的快捷标记），
      * 数据范围由应用层按各域规则校验。
      */
     @SaCheckPermission("crm:opportunity:edit")

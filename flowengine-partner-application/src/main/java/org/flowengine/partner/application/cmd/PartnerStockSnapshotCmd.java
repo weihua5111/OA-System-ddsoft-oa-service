@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 库存快照新增/修改入参（契约 04 卷通用资源 stockSnapshot / 附录 A.53，owner 档）。
- * 20261116-chenweihua：value 为库存价值（万元，DDL 列 stock_value）；
+ * value 为库存价值（万元，DDL 列 stock_value）；
  * agedDays 库龄天数缺省 0；channelLevel 渠道层级缺省空串。
  */
 @Data

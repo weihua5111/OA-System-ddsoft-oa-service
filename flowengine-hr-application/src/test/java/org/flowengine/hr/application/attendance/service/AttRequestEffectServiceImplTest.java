@@ -52,7 +52,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B1-T6 假勤单据联动单测（覆盖清单 #9 freezeLeave / #10 effectAttRequest /
+ * T6 假勤单据联动单测（覆盖清单 #9 freezeLeave / #10 effectAttRequest /
  * #11 unfreeze + resubmit 端点服务段）。对拍真源 attendance-effects.ts freezeLeave L157/
  * unfreezeLeave L195/effectLeave L229/effectOvertime L264/effectPunchFix L309/effectAttRequest L327。
  * 钉住：冻结不足零写入、freeze/unfreeze/deduct/grant 流水逐参数（amount/kind/sourceDoc/balanceId）、

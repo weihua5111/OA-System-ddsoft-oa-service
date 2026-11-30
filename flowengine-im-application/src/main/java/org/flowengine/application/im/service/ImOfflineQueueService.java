@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260902-新增：基于 Redis List 的离线消息队列。
+ * 基于 Redis List 的离线消息队列。
  * <p>
  * 背景：离线消息原本只有两条路——Redis Stream（{@code STREAM_MSG_OFFLINE}）和进程内存 Map。
  * 但当前生产环境 Redis 是 3.2.10，不支持 Stream，{@code stream-enabled=false} 时
@@ -14,7 +14,6 @@ import java.util.Map;
  * Redis List 是 3.x 就有的基础结构（RPUSH/LPOP + EXPIRE，FIFO），用它补上「可跨实例、可持久化」这一环，
  * Stream 可用时三者并存由 replay 去重，Stream 不可用时它就是主持久化通道。
  *
- * @author ChenWeihua, FlowEngine
  */
 public interface ImOfflineQueueService {
 

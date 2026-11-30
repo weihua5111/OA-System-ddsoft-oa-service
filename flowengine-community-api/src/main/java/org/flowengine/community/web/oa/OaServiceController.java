@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  cn.hutool.core.bean.BeanUtil
  *  com.baomidou.mybatisplus.core.metadata.IPage
@@ -259,7 +259,7 @@ public class OaServiceController {
     }
 
     private String getCurrentUserId() {
-        // 20261016-chenweihua-安全加固：原实现把操作人固定为 "1"（租户管理员 userId），
+        // 原实现把操作人固定为 "1"（租户管理员 userId），
         // 叠加 /fe/oa-c/** 的匿名放行，匿名请求能以管理员身份改服务详情，且留痕全部记成 1 号用户。
         // 改为取真实登录人，取不到即抛 NotLoginException（401）：
         // 「取不到登录人」不等于「用管理员继续」。

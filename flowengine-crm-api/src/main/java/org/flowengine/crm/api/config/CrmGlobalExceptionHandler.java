@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 /**
  * CRM 模块的参数绑定异常处理。
  *
- * <p>20261101-chenweihua（BP-04 回归时发现）：
+ * <p> 回归时发现）：
  * CRM 的统计 / 列表端点都用「查询对象 + {@code @ModelAttribute} 绑定」收参数，
  * 而 CRM api 模块此前没有自己的异常处理器（market / admin / form 等模块都有，
  * 见各自的 {@code *GlobalExceptionHandler}），于是参数绑定失败会落到
@@ -44,7 +44,7 @@ import java.util.stream.Collectors;
  * 其余异常仍然交给 common-web 的全局处理器 —— 本类不吞业务异常，
  * 避免把 CRM 的业务错误提示改成通用文案。
  *
- * <p><b>20261103-chenweihua 补充</b>：另接管 {@code ServiceException}，
+ * <p><b> 补充</b>：另接管 {@code ServiceException}，
  * 但不是改成通用文案 —— 文案原样回显，只把「日志级别 / 业务码」修正过来
  * （详见 {@link #handleServiceException(ServiceException)}）。
  *
@@ -52,7 +52,6 @@ import java.util.stream.Collectors;
  * （默认 LOWEST_PRECEDENCE），若不加这里显式排序，谁先被问到是不确定的，
  * 本类有可能整类成为死代码。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -74,7 +73,7 @@ public class CrmGlobalExceptionHandler {
     /**
      * 业务异常（{@code ServiceException}）。
      *
-     * <p>20261103-chenweihua（BP-06 收尾时发现）：
+     * <p> 收尾时发现）：
      * 批量导入对未接入的域抛的「「商机」的批量导入尚未接入，请先使用新增功能录入数据」
      * 是预期内的业务分支，不是系统故障。但 common-web 的全局处理器把它按
      * {@code log.error(e.getMessage(), e)} 记 ERROR + 整页堆栈
@@ -105,7 +104,7 @@ public class CrmGlobalExceptionHandler {
     /**
      * 参数绑定失败（含日期 / 数字等类型转换失败）。
      *
-     * <p>20261101-chenweihua：把框架拼的英文原文换成「哪个参数、期望什么格式、收到了什么」，
+     * <p>：把框架拼的英文原文换成「哪个参数、期望什么格式、收到了什么」，
      * 这样页面弹出的提示直接能让人知道是自己填错了。
      */
     @ExceptionHandler(BindException.class)
@@ -130,7 +129,7 @@ public class CrmGlobalExceptionHandler {
     /**
      * 这个字段本来该是什么格式。
      *
-     * <p>20261101-chenweihua：直接用 {@code FieldError.getCode()} 会得到
+     * <p>：直接用 {@code FieldError.getCode()} 会得到
      * 「typeMismatch」这种框架内部代号，对使用者没有任何指导意义。
      *
      * <p>Spring 7 的 {@code DefaultBindingErrorProcessor} 会把原始的

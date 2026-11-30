@@ -21,8 +21,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * - 全局待推送消息数限制
  * - 单用户每秒推送频率限制
  * - 背压触发后自动恢复机制
- * @author ChenWeihua
- * @since 2026-04-06
  */
 @Service
 @RequiredArgsConstructor
@@ -31,7 +29,7 @@ public class ImPushBackPressureService {
 
     private final MeterRegistry registry;
 
-    /** 20260908-新增：动态配置服务 */
+    /** 动态配置服务 */
     private final ImDynamicConfigService dynamicConfigService;
 
     // ==================== 背压配置常量 ====================
@@ -443,7 +441,7 @@ public class ImPushBackPressureService {
     }
 
     /**
-     * 20260908-新增：响应动态配置变更
+     * 响应动态配置变更
      */
     public void onDynamicConfigChanged() {
         ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();

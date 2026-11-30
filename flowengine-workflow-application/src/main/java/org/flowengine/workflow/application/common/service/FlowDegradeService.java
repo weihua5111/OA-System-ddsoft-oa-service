@@ -15,8 +15,6 @@ import java.util.function.Supplier;
  * - 熔断开启时的降级处理
  * - 服务不可用时的兜底响应
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 public class FlowDegradeService {

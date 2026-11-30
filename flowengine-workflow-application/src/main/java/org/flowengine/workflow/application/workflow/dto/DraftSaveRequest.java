@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
  * 草稿保存请求DTO (record)
  * 用于接收前端保存草稿的请求参数
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor
@@ -26,7 +24,7 @@ public class DraftSaveRequest {
     private String businessKey;
     private String extendData;
 
-    // 20260723-新增：前端 detail.vue savedraft() 传 instId+stepId，需要持久化表单数据到流程实例
+    // 前端 detail.vue savedraft() 传 instId+stepId，需要持久化表单数据到流程实例
     /** 流程实例ID（前端 detail.vue savedraft 必传） */
     private String instId;
     /** 当前步骤ID（前端 detail.vue savedraft 必传） */

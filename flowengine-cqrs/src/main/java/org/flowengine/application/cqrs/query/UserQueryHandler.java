@@ -18,8 +18,6 @@ import java.util.List;
  * 职责：处理所有用户读操作，返回 UserReadModel。
  * 严格遵循 CQRS 原则，不处理任何写操作。
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务105
  */
 @Slf4j
 @Component

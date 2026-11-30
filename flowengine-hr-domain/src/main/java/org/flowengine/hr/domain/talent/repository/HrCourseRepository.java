@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 培训课程仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）；
  * completed 报名沉淀学分与证书、creditsSum 统计由应用层；
  * attachments 为 JSON 整块 text，整块读写不作查询过滤。

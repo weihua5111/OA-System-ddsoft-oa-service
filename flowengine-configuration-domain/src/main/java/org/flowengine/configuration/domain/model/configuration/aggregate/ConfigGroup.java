@@ -13,7 +13,6 @@ import java.util.UUID;
  * 配置分组聚合根
  * 负责管理配置项的分组
  *
- * @author 陈伟华 Team
  */
 @Getter
 @Setter

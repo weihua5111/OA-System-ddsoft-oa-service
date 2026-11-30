@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 授权续期申请状态（契约 03 卷 §3.6 partner_renewal_status，真源 demo/authorization.ts RenewalStatus）。
- * 20261116-chenweihua：renewal.status 取值收敛到此枚举。
+ * renewal.status 取值收敛到此枚举。
  */
 @Getter
 public enum PartnerRenewalStatusEnum {

@@ -37,8 +37,6 @@ import java.util.stream.Collectors;
  *   <li>子部门用户合并改为单次 IN 查询，省 N+1</li>
  * </ul>
  *
- * @author ChenWeihua
- * @since 2026-08-06
  */
 @Slf4j
 @Component
@@ -47,7 +45,7 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
 
     private final ISysDeptService sysDeptService;
     private final ISysUserService sysUserService;
-    /** 20260806-Bug-fix：新增扩展 Mapper，专读 deputy_leader/clerk */
+    /** 新增扩展 Mapper，专读 deputy_leader/clerk */
     private final SysDeptExtendMapper sysDeptExtendMapper;
 
     /** 部门树缓存：rootId -> 子部门 ID 列表。60s 过期，让 ruoyi 缓存或 LDAP 同步后会自动续。 */
@@ -57,8 +55,8 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
 
     @Override
     public List<String> getUsersByDeptId(String deptId) {
-        // 20260805-P0-fix (#20)：利用 dept_id 索引查 sys_user（带 dept_id 索引），同时包含子部门用户。
-        // 20260806-fix：getChildDeptIdsInternal 加 60s 缓存，避免每次都全表扫描 sys_dept。
+        //  (#20)：利用 dept_id 索引查 sys_user（带 dept_id 索引），同时包含子部门用户。
+        // getChildDeptIdsInternal 加 60s 缓存，避免每次都全表扫描 sys_dept。
         Long numericDeptId = parseDeptId(deptId);
         if (numericDeptId == null) {
             return Collections.emptyList();
@@ -116,7 +114,7 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
 
     @Override
     public List<String> getDeputyPersons(String deptId) {
-        // 20260806-Bug-fix：原实现反射读 SysDeptVo.deputyLeader → NoSuchField → 永远空。
+        // 原实现反射读 SysDeptVo.deputyLeader → NoSuchField → 永远空。
         // 修复：用 SysDeptExtendMapper 直接查询 deputy_leader 列。
         Long numericDeptId = parseDeptId(deptId);
         if (numericDeptId == null) {
@@ -138,7 +136,7 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
 
     @Override
     public List<String> getReceivers(String deptId) {
-        // 20260806-Bug-fix：同 getDeputyPersons，反射 NoSuchField → 走 sysDeptExtendMapper。
+        // 同 getDeputyPersons，反射 NoSuchField → 走 sysDeptExtendMapper。
         Long numericDeptId = parseDeptId(deptId);
         if (numericDeptId == null) {
             return Collections.emptyList();
@@ -223,7 +221,7 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
             if (node.getId().equals(targetId)) {
                 return node;
             }
-            // 20260806-Bug-fix：加 null 守卫（极端情况下 children 可能 null 触发 NPE）
+            // 加 null 守卫（极端情况下 children 可能 null 触发 NPE）
             List<cn.hutool.core.lang.tree.Tree<Long>> children = node.getChildren();
             if (children != null && !children.isEmpty()) {
                 cn.hutool.core.lang.tree.Tree<Long> found = findTreeNode(children, targetId);
@@ -236,7 +234,7 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
     }
 
     private void collectChildIds(cn.hutool.core.lang.tree.Tree<Long> node, List<Long> result) {
-        // 20260806-Bug-fix：加 null 守卫
+        // 加 null 守卫
         List<cn.hutool.core.lang.tree.Tree<Long>> children = node.getChildren();
         if (children == null) {
             return;

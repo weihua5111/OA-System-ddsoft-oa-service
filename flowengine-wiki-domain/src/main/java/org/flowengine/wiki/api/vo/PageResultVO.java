@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 分页结果出参。
- * 20261127-chenweihua：字段名照 answer/okr 已冻结契约（rows/pageNum/pageSize/total），
+ * 字段名照 answer/okr 已冻结契约（rows/pageNum/pageSize/total），
  * 前端 `@/types/api/wiki` 逐字段消费。
  *
  * <p>放在 domain 模块而非 api 模块：application 与 api 都要引用，

@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 组织树持久化对象（ind_org）。id 是业务码（HQ/GD/...），种子与前端契约一致，
  * 故用 IdType.INPUT 由应用层赋值，不走雪花。
  */

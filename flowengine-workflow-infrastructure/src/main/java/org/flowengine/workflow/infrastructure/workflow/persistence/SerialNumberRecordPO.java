@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * 编号记录持久化对象 - 对应 fe_wf_serial_record 表
  * 用于记录每天/每月/每年的流水号
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_serial_record")

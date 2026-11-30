@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 /**
  * Studio 预览包后端缓存单测（Redis 缓存回归保护）。
  * <p>
- * 20261009-chenweihua：由 Caffeine 本地缓存改为 Redis 分布式缓存。
+ * 由 Caffeine 本地缓存改为 Redis 分布式缓存。
  * 原因：Caffeine 的 expireAfterWrite(1分钟) 导致保存后 @CacheEvict 失效存在延迟窗口，
  * 用户反馈"等一会刷新才正常"；改为 Redis 后 @CacheEvict(allEntries=true) 立即删除匹配 key，
  * 保证保存后预览即时刷新，同时保留缓存层降低 DB 压力。
@@ -51,7 +51,7 @@ class StudioProjectControllerTest {
         StudioProjectApplicationService svc = mock(StudioProjectApplicationService.class);
         StudioPreviewBundle bundle = mock(StudioPreviewBundle.class);
         when(svc.loadPreviewBundle(2100402580249108482L)).thenReturn(bundle);
-        // 20261009-chenweihua：缓存下沉到独立 Bean，Controller 需同时注入它；
+        // 缓存下沉到独立 Bean，Controller 需同时注入它；
         // 该 Bean 还要注入 studio 专用 CacheManager（用于收藏时按 key 精确失效）
         StudioPreviewBundleCache bundleCache =
                 new StudioPreviewBundleCache(svc, mock(CacheManager.class));
@@ -69,7 +69,7 @@ class StudioProjectControllerTest {
      * 精确失效：只清掉指定项目的缓存，不动其它项目。
      *
      * <p>
-     * 20261009-chenweihua：收藏（star）走这个路径。若误用 allEntries 会清空全部项目缓存，
+     * 收藏（star）走这个路径。若误用 allEntries 会清空全部项目缓存，
      * 一次收藏打掉所有预览缓存，命中率会崩。
      */
     @Test
@@ -99,7 +99,7 @@ class StudioProjectControllerTest {
 
     /**
      * 预览包缓存必须挂在独立 Bean（StudioPreviewBundleCache）上，而不是 Controller 上。
-     * 20261009-chenweihua：修复 Redis 反序列化失败（Cannot construct instance of ResponseEntity）。
+     * 修复 Redis 反序列化失败（Cannot construct instance of ResponseEntity）。
      * 原因：Controller 直接 @Cacheable 会缓存 ResponseEntity（不可反序列化）；
      * 且同类自调用在 CGLIB（proxy-target-class=true）下绕过代理，缓存根本不生效。
      */
@@ -176,7 +176,7 @@ class StudioProjectControllerTest {
      * 文件夹的三个写接口必须失效缓存。
      *
      * <p>
-     * 20261009-chenweihua：回归防护。此前 StudioFolderController 一个失效注解都没有，
+     * 回归防护。此前 StudioFolderController 一个失效注解都没有，
      * 而 folders 是 StudioPreviewBundle 的字段之一——新建/改名/删除文件夹后
      * 预览仍返回 5 分钟内的旧缓存。
      */
@@ -191,7 +191,7 @@ class StudioProjectControllerTest {
      * 版本恢复必须失效缓存。
      *
      * <p>
-     * 20261009-chenweihua：回归防护。restore 会覆盖 studio_page.content，
+     * 回归防护。restore 会覆盖 studio_page.content，
      * 而 content 在 bundle 的 pages 里；原先不失效，恢复后预览显示旧内容。
      */
     @Test

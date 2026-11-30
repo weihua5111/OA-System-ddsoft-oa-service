@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 演示模式配置实体
  * 参考若依演示模式设置功能
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

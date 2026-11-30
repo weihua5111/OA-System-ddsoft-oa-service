@@ -20,8 +20,6 @@ import java.util.Map;
  * - 自动处理 JSON 序列化/反序列化
  * - 提供超时和重试机制
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 @Slf4j
 @Component

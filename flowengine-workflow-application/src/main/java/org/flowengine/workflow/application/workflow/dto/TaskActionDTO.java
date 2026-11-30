@@ -67,7 +67,7 @@ public class TaskActionDTO {
     private String participants;
 
     /**
-     * 20261121-chenweihua：提交弹框最终选择的抄送人（多个 userId，逗号分隔）。
+     * 提交弹框最终选择的抄送人（多个 userId，逗号分隔）。
      * <p>产品规则（需求文档 1.3）：主办人/经办人/抄送人以提交时的最终选择为准。
      * 此前后端没有该字段，前端 StepSelector 回传的 ccUserIds 被 Jackson 直接丢弃，
      * 导致提交时增/删/改抄送人无效、后端仍按步骤预设 copyList 抄送。
@@ -94,7 +94,7 @@ public class TaskActionDTO {
     private String handleType;
 
     /**
-     * 20260731-新增：退回二级模式（仅当 actionType=reject 时有效）。
+     * 退回二级模式（仅当 actionType=reject 时有效）。
      * <ul>
      *   <li>source  退回上一步（单条）</li>
      *   <li>target  退回指定步（可多选，需配合 nextStepId 指定目标步骤）</li>

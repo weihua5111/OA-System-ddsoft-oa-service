@@ -7,8 +7,6 @@ import org.flowengine.community.infrastructure.oa.persistence.OaProductCategoryP
 /**
  * OA商品分类Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface OaProductCategoryMapper extends BaseMapper<OaProductCategoryPO> {

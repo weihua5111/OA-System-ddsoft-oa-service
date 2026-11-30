@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 问答评论（纯文本追问）。
- * 20261126-chenweihua：纯 POJO，字段与 qa_comment 迁移列一一对应；
+ * 纯 POJO，字段与 qa_comment 迁移列一一对应；
  * target_type=question/answer 双目标多态，reply_to_id 预留楼中楼（当前平铺展示）。
  */
 @Data

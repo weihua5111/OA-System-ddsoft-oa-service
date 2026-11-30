@@ -9,8 +9,6 @@ import java.util.Objects;
  * 通知是社区模块的聚合根，包含通知的完整业务逻辑。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class Notice {
 

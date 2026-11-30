@@ -10,7 +10,7 @@ import java.time.format.DateTimeParseException;
 
 /**
  * 门户交易纯计算（契约 05 卷 §5.6：目录提货价与报价有效期由后端按 demo 同口径算）。
- * 20261116-chenweihua：真源 demo/portal.ts portalPriceOf / isQuoteExpired。
+ * 真源 demo/portal.ts portalPriceOf / isQuoteExpired。
  *
  * <p>纯函数、无状态、不依赖 Spring；日期解析失败按 null 兜底（派生计算不抛错，
  * 入参形状校验在应用层）。日期粒度 yyyy-MM-dd（demo 种子即日期）。

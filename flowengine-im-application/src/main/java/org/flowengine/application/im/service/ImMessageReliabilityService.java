@@ -17,12 +17,12 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 20260908-新增：消息可靠性保障服务
+ * 消息可靠性保障服务
  * <p>
- * 20260911-修正：主发信路径不经过本服务；本服务提供 ACK/离线补发/状态查询能力，
+ * 主发信路径不经过本服务；本服务提供 ACK/离线补发/状态查询能力，
  * <b>不保证</b>「100% 送达」。对外宣称以实际接入面为准。
  * <p>
- * 20261001-chenweihua-收窄宣称：原 Javadoc 宣称的「6 级严格降级链
+ * 收窄宣称：原 Javadoc 宣称的「6 级严格降级链
  * （WebTransport→…→离线推送）+ 定时重试 + ACK 超时轮询」从未实现，
  * 本服务实际接入面仅以下三点，对外以本段为准：
  * 1. 消息持久化与状态维护：接入本服务的消息先持久化为 Redis 记录
@@ -32,7 +32,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * 实时通道降级链（WebSocket → SSE → MQTT(可选) → Long-Polling → Polling）保留，
  * 但链上<b>无定时重试、无 ACK 超时轮询</b>：单次尝试失败即进入下一通道，全部失败入离线。
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -133,7 +132,7 @@ public class ImMessageReliabilityService {
     private final ImTransportService transportService;
     private final ImOfflineQueueService offlineQueueService;
     
-    // 20260908-优化：MQTT服务为可选依赖，避免启动失败
+    // MQTT服务为可选依赖，避免启动失败
     @Autowired(required = false)
     private ImMqttService mqttService;
     
@@ -162,11 +161,11 @@ public class ImMessageReliabilityService {
         checkMqttAvailability();
     }
 
-    // 20261001-chenweihua-收窄宣称：重试/回执超时常量无任何调用，已随宣称收窄一并删除
+    // 重试/回执超时常量无任何调用，已随宣称收窄一并删除
     // 离线消息TTL
     private static final long OFFLINE_MESSAGE_TTL_DAYS = 7;    // 离线消息保留7天
 
-    // 20260908-优化：MQTT可用性标志
+    // MQTT可用性标志
     private volatile boolean mqttAvailable = false;
 
     // Redis键前缀（状态/ACK；离线统一走 ImOfflineQueueService）
@@ -190,7 +189,7 @@ public class ImMessageReliabilityService {
                 message.getMessageId(), message.getToUserId(), message.getPriority());
 
         try {
-            // 20260908-优化：动态检测MQTT可用性
+            // 动态检测MQTT可用性
             checkMqttAvailability();
             
             // 1. 持久化消息
@@ -235,7 +234,7 @@ public class ImMessageReliabilityService {
 
             message.setStatus(MessageStatus.SENDING);
             message.setLastAttemptTime(System.currentTimeMillis());
-            // 20260908-修复：使用add而不是set，避免覆盖之前的通道记录
+            // 使用add而不是set，避免覆盖之前的通道记录
             message.getAttemptedChannels().add(channelType.name());
 
             try {
@@ -273,7 +272,7 @@ public class ImMessageReliabilityService {
 
     /**
      * 构建严格降级链
-     * 20260908-优化：动态检测MQTT服务是否可用
+     * 动态检测MQTT服务是否可用
      */
     private List<ImSmartChannelSelector.ChannelType> buildStrictDegradationChain(
             ImBrowserSupportDetector.ProtocolSupport protocolSupport) {
@@ -382,7 +381,7 @@ public class ImMessageReliabilityService {
      */
     private boolean sendViaSSE(ReliableMessage message) {
         try {
-            // 20260911-修复：离线不得假成功，否则降级链误判已送达
+            // 离线不得假成功，否则降级链误判已送达
             if (!sseService.isUserOnline(message.getToUserId())) {
                 return false;
             }
@@ -404,7 +403,7 @@ public class ImMessageReliabilityService {
 
     /**
      * 通过MQTT发送
-     * 20260908-优化：动态检测MQTT服务是否可用
+     * 动态检测MQTT服务是否可用
      */
     private boolean sendViaMQTT(ReliableMessage message) {
         // 动态检测MQTT服务是否可用
@@ -691,7 +690,7 @@ public class ImMessageReliabilityService {
 
     /**
      * 获取统计信息
-     * 20261001-chenweihua-收窄宣称：仅返回已实现能力；ackTimeoutMs/maxRetry* 为未实现项，
+     * 收窄宣称：仅返回已实现能力；ackTimeoutMs/maxRetry* 为未实现项，
      * 不再对外暴露，避免「宣称存在」误导。
      */
     public Map<String, Object> getReliabilityStats() {

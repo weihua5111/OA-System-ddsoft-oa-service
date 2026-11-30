@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 审核计划（契约 05 卷 §5.7 专项族 audit，表 fe_partner_audit_plan）。
- * 20261116-chenweihua：运行期产生，不补业务种子。
+ * 运行期产生，不补业务种子。
  *
  * <p>纯 POJO；对外字段以附录 A.100.16 为准
  * （id/auditNo/partnerId/type/scope/plannedDate/actualDate/auditor/status/score/conclusion/cancelReason）。

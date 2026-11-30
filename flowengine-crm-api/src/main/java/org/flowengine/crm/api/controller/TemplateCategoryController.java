@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 模板分类接口（BP-07）。
  *
- * <p>20261102-chenweihua：短信模板与邮件模板的分类管理面板是原型里
+ * <p>：短信模板与邮件模板的分类管理面板是原型里
  * 两个同构的内嵌对话框 ⇒ 共用一个端点集，靠 {@code categoryType} 区分渠道。
  *
  * <p>Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
@@ -39,7 +39,7 @@ public class TemplateCategoryController {
     /**
      * 分类分页。
      *
-     * <p>20261104-chenweihua：契约 §4.9.2 早就约定了这个端点，此前一直没实现 ——
+     * <p>：契约 §4.9.2 早就约定了这个端点，此前一直没实现 ——
      * 前端 createCrudApi 展开出来的 page 打到这里会 404（业务 404）。
      * {@code categoryType} 必传：短信与邮件的分类在同一张表里，不带渠道过滤会把两边混在一起。
      */
@@ -55,7 +55,7 @@ public class TemplateCategoryController {
     /**
      * 分类列表。
      *
-     * <p>20261102-chenweihua：不分页 —— 分类管理面板是弹窗里的表格，
+     * <p>：不分页 —— 分类管理面板是弹窗里的表格，
      * 分类是主数据条数有限，一次给完比翻页省事。
      */
     @SaCheckPermission("crm:template-category:list")

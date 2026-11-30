@@ -11,7 +11,7 @@ import org.flowengine.partner.domain.entity.FePartnerServiceTicket;
 
 /**
  * 服务工单应用服务（契约 05 卷 §5.4 专项族 service，穷尽 10 端点）。
- * 20261116-chenweihua：create 回新 id；动作回成功文案（demo pushToast 逐字）；
+ * create 回新 id；动作回成功文案（demo pushToast 逐字）；
  * 业务失败一律 ServiceException（HTTP 200 + code=500 + 中文 msg 原样弹用户）。
  * SLA 派生字段由 page 出参填充（ServiceCalc），前端只展示不自行判定。
  */

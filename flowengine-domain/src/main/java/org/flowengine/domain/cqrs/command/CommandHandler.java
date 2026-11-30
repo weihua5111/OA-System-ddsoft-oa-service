@@ -4,8 +4,7 @@ package org.flowengine.domain.cqrs.command;
  * 命令处理器接口
  * CQRS模式中的命令处理基类
  *
- * @author 陈伟华
- * @note 20260410-新增：命令处理器接口
+ * ：命令处理器接口
  */
 public interface CommandHandler<C, R> {
 

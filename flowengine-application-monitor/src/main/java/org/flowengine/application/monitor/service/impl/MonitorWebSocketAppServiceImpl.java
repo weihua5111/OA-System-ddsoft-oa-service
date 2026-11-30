@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 /**
  * WebSocket监控应用服务实现类
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

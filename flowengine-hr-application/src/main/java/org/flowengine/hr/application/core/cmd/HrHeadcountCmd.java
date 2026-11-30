@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 编制新增/修改入参（前端 HrHeadcount，core.ts）。
- * 20261117-chenweihua：同 (deptId,postId,year) 重复校验在创建时执行；
+ * 同 (deptId,postId,year) 重复校验在创建时执行；
  * 修改只允许改 count/reason/remark —— 部门×岗位×年度是编制身份，不可迁移。
  */
 @Data

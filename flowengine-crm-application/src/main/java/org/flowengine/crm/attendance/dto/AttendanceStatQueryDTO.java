@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 考勤统计查询 DTO
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "考勤统计查询条件")

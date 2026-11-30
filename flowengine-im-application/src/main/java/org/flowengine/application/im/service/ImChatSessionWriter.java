@@ -18,7 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.Executor;
 
 /**
- * 20261027-chenweihua：IM 会话（im_session）写入器。
+ * IM 会话（im_session）写入器。
  * <p>
  * 从 {@code ImMessageApplicationServiceImpl} 原样搬出「私聊双方会话 upsert / 群成员会话未读落库」逻辑，
  * 目的只有一个：让原生发送链路与「appfa 跨端桥接」共用同一份会话维护代码，
@@ -98,7 +98,7 @@ public class ImChatSessionWriter {
             String lastContent = message.getContent();
             String lastMsgId = message.getId();
 
-            // 20261106-chenweihua：@提及未读与会话未读同处维护，避免"会话行还没建 → 提及计数丢失"
+            // @提及未读与会话未读同处维护，避免"会话行还没建 → 提及计数丢失"
             java.util.Set<String> mentionTargets = resolveMentionTargets(targets, message);
 
             // 一次查出已有群会话
@@ -160,7 +160,7 @@ public class ImChatSessionWriter {
     }
 
     /**
-     * 20261106-chenweihua：本条消息需要 +提及未读 的成员集合。
+     * 本条消息需要 +提及未读 的成员集合。
      * {@code atAll=true} → 除发信方外全员（调用方已剔除发信方）；否则取与成员集合的交集，
      * 非成员 ID 静默过滤（@候选本身就来自成员表，越界只可能来自脏客户端，不值得打断发送主链路）。
      */
@@ -199,7 +199,7 @@ public class ImChatSessionWriter {
             if (incrementUnread && existingSession.getId() != null) {
                 sessionMapper.incrementUnreadCount(existingSession.getId());
             }
-            // 20261106-chenweihua：提及未读走独立语句，不进 update 全字段更新，避免被清零
+            // 提及未读走独立语句，不进 update 全字段更新，避免被清零
             if (incrementMention && existingSession.getId() != null) {
                 sessionMapper.incrementMentionUnread(existingSession.getId());
             }
@@ -243,7 +243,7 @@ public class ImChatSessionWriter {
         int rows = sessionMapper.insert(newSession);
         log.info("[Session] 创建会话: sessionId={}, owner={}, peer={}, unread={}, rows={}",
                 newSession.getId(), ownerIdStr, peerOrGroupId, newSession.getUnreadCount(), rows);
-        // 20261106-chenweihua：insert 语句不列 mention_unread（靠列默认 0），
+        // insert 语句不列 mention_unread（靠列默认 0），
         // 新建会话需要提及计数时用独立自增语句，避免其它 insert 调用方传 null 撞非空约束。
         if (incrementMention && newSession.getId() != null) {
             sessionMapper.incrementMentionUnread(newSession.getId());

@@ -22,8 +22,7 @@ import java.nio.charset.StandardCharsets;
  * - 用户ID快速存在性判断
  * - 群组ID快速存在性判断
  *
- * @author 陈伟华
- * @note 2026-04-06-优化配置以获得最佳性能
+ * 2026-04-06-优化配置以获得最佳性能
  */
 @Configuration
 public class ImBloomFilterConfig {

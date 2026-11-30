@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 20260329-陈伟华-目录 Controller
+ * 目录 Controller
  * 迁移自 jeespring-framework/catalogue/CatalogueController.java
  */
 @Slf4j

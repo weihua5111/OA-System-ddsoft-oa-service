@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerTicketPO;
 
 /**
  * FePartnerTicket 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：partner/type/title/priority/status/assignee 同名直映（A.29）。
+ * partner/type/title/priority/status/assignee 同名直映（A.29）。
  */
 public final class FePartnerTicketConverter {
 

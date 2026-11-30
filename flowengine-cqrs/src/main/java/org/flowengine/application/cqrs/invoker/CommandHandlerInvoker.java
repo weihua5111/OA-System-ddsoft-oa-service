@@ -29,8 +29,6 @@ import java.util.function.Function;
  *   <li><b>熔断</b>：连续失败达到阈值时熔断（与 CircuitBreaker 拦截器协同）</li>
  * </ul>
  *
- * @author 陈伟华 
- * @since 2026-07-25
  */
 @Slf4j
 @Component

@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 /**
  * 新增承接方案入参（契约 05 卷 §5.8 POST /partner/exit/successor，真源 demo/exit.ts SuccessorInput）。
- * 20261116-chenweihua：exitId/successorId/category/share/note；缺省 status=proposed，partnerId 借父案件派生。
+ * exitId/successorId/category/share/note；缺省 status=proposed，partnerId 借父案件派生。
  * 承接方须 qualified 且≠退出方；share 0–1，同案件合计≤1。
  */
 @Data

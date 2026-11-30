@@ -30,7 +30,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B3-T6 候选人仓储 selectByPostingId 两步查询行为级钉死（T2 Minor-5）。
+ * T6 候选人仓储 selectByPostingId 两步查询行为级钉死（T2 Minor-5）。
  * 候选人表无 posting_id 列，借 HrInterviewMapper 两步：①面试按 posting_id+del_flag 取 candidate_id
  * 并 distinct 裁剪（一人多轮去重）②候选人 IN candidateIds+del_flag。空集短路不查候选人、null 零交互。
  * 照 B2 HrSalaryProfileVersionRepositoryImplTest 先例：@BeforeAll 灌 TableInfo（lambda 缓存坑），

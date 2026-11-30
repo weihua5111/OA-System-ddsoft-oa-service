@@ -1,4 +1,4 @@
--- 20261126-chenweihua 问答系统重构：qa_ 表族（设计书 20261126-问答系统重构设计说明书.md §3）
+-- 问答系统重构：qa_ 表族（设计书  §3）
 -- pg_trgm 容错（照 V20261115_04 先例）：dev 库为 Navicat 导出还原库，pg_trgm 的
 -- 函数/操作符类以裸对象存在但 pg_extension 未登记，直接 CREATE EXTENSION IF NOT EXISTS
 -- 会报 "function set_limit already exists"。故 DO 块容错安装；trgm 索引按
@@ -150,7 +150,7 @@ FROM (VALUES (1990000000000000001::bigint,'行政人事',1),(1990000000000000002
 WHERE NOT EXISTS (SELECT 1 FROM qa_category c WHERE c.name = v.name AND c.del_flag='0');
 
 -- ----------------------------------------------------------------------------
--- 20261126-chenweihua 问答菜单种子（照 V20261117_02__hr_core_menu.sql /
+-- 问答菜单种子（照 V20261117_02__hr_core_menu.sql /
 -- V20261116_34__ct_seed.sql 形态：WHERE NOT EXISTS by perms 幂等；
 -- menu_id 19900000000000001xx 段固定值，实测活库该段空闲；
 -- 不含 BEGIN/COMMIT——由 Flyway/验证脚本外层事务包裹）

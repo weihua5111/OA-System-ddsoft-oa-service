@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * POS 导入状态（契约 04 卷 §4.7 pos_import_status）。
- * 20261116-chenweihua：pending 待上传 / parsed 已解析 / failed 格式不支持。
+ * pending 待上传 / parsed 已解析 / failed 格式不支持。
  */
 @Getter
 public enum PartnerPosImportStatusEnum {

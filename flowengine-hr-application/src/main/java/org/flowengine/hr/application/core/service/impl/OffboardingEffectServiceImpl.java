@@ -29,7 +29,7 @@ import java.util.Objects;
 
 /**
  * 离职生效联动服务实现（前端 hr-effects.ts effectOffboarding 同语义，单事务原子写入）。
- * 20261117-chenweihua：幂等短路最先 → 状态门 → 交接门禁先于一切写入（FR-CORE-19：任一项未完成
+ * 幂等短路最先 → 状态门 → 交接门禁先于一切写入（FR-CORE-19：任一项未完成
  * 整体拒绝，不产生半截离职数据）→ 员工存在。交接真源是 hr_offboarding.handover JSON 快照
  * （T4 起整块读写，hr_handover_item 子表当前无写路径）；子表若有行一并校验（防御口径）。
  * 停账号 updateUserStatus(id,"1")（system 停用口径）；active/expiring 合同逐份 terminated 并留痕；
@@ -39,7 +39,7 @@ import java.util.Objects;
  * <p>审批预留（需求 §9，Flowable 挂点）：审批接入后在此发起流程，审批回调驱动 effect；
  * B0 走「直接生效」路径，process_instance_id 恒空，不引 Flowable 依赖。
  *
- * <p>年假结算联动（20261117-chenweihua B1-T5 接线，前端 hr-effects.ts L214 settleAnnualOnLeave，
+ * <p>年假结算联动（ B1-T5 接线，前端 hr-effects.ts L214 settleAnnualOnLeave，
  * TC-ATT-12）：生效事务内调 AnnualSettleService —— 折算写 settle 流水 + quota 收敛关闭账本，
  * 在途冻结/已结算账本跳过（幂等），由余额页手动结算兜底。
  */
@@ -53,7 +53,7 @@ public class OffboardingEffectServiceImpl implements OffboardingEffectService {
     private final HrEmployeeProjectionRepository projectionRepository;
     private final HrChangeLogService changeLogService;
     private final ISysUserService sysUserService;
-    /** 20261117-chenweihua B1-T5：离职年假结算联动（考勤域专用服务，同事务原子写） */
+    /**  B1-T5：离职年假结算联动（考勤域专用服务，同事务原子写） */
     private final AnnualSettleService annualSettleService;
 
     private static final String DOC_APPROVED = "approved";
@@ -135,7 +135,7 @@ public class OffboardingEffectServiceImpl implements OffboardingEffectService {
         if (offboardingRepository.updateById(doc) == 0) {
             throw new ServiceException(CONFLICT_MSG);
         }
-        // 年假结算联动（20261117-chenweihua B1-T5 接线，前端 hr-effects.ts L214 同口径）：lastWorkDate
+        // 年假结算联动（ B1-T5 接线，前端 hr-effects.ts L214 同口径）：lastWorkDate
         // 取离职单（兜底今天后的 leaveDate），sourceDoc 溯源本单；折算天数写 settle 流水供 P2 折薪，
         // 在途冻结/已结算账本跳过；结算失败（乐观锁冲突）整体回滚，重试幂等
         annualSettleService.settleAnnualOnLeave(userId, leaveDate.toString(), sourceDoc);

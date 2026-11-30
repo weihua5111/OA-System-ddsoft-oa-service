@@ -51,7 +51,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 /**
  * 用户信息
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -146,7 +145,7 @@ public class SysUserController extends BaseController {
      * @param userId 用户ID
      */
     @SaCheckPermission("system:user:query")
-    // 20261022-chenweihua 修复：路径必须约束成纯数字（\\d+）。
+    // 修复：路径必须约束成纯数字（\\d+）。
     //
     // 原来的 @GetMapping({"/", "/{userId}"}) 里 userId 没有正则约束，Spring 会拿
     // /system/user/ 下任意**单段路径去匹配它。于是凡是前端调了一个后端
@@ -262,7 +261,7 @@ public class SysUserController extends BaseController {
      * 改用专用 bo：补 @Validated 时误复用了 SysUserBo，本接口只传 userId/password，
      * 会被 userName/nickName 的 @NotBlank 判为非法。
      */
-    // 20261113-chenweihua：@ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
+    // @ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
     @SaCheckPermission("system:user:resetPwd")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
@@ -334,7 +333,7 @@ public class SysUserController extends BaseController {
     /**
      * 获取用户简要信息（前端 {@code GET /system/user/info} 的契约端点）
      *
-     * <p>20261022-chenweihua 新增。前端 {@code oa-web/src/service/api/project.ts} 的
+     * <p> 新增。前端 {@code oa-web/src/service/api/project.ts} 的
      * {@code fetchUserInfo} 一直调用本端点并传 {@code ?userid=xxx}，但后端从未实现过，
      * 请求被 {@link #getInfo} 的路径变量吞掉后报「请求参数类型不匹配」（详见该方法注释）。
      * 路径收紧为 {@code \d+} 后必须补上本端点，否则前端调用只会变成 404。
@@ -401,7 +400,7 @@ public class SysUserController extends BaseController {
      * 按部门分组获取用户数据（兼容oa-jees…系统前端）
      * GET /system/user/deptUserData?type=$dept&name=xxx
      *
-     * <p>20261019-安全审计整改项#35：本接口直接 {@code userMapper.selectList(wrapper)} 返回
+     * <p>：本接口直接 {@code userMapper.selectList(wrapper)} 返回
      * {@link SysUser} 领域实体，而 {@code SysUser.password} 上只有 {@code @TableField}
      * 的写入策略、没有 {@code @JsonIgnore}，于是每个用户的 BCrypt 密码哈希都会随响应下发。
      * 凡是持有 {@code system:user:list} 权限的账号都能一次性拉走全量用户口令哈希，
@@ -444,7 +443,7 @@ public class SysUserController extends BaseController {
     /**
      * 读取当前用户的语言与主题设置
      *
-     * 20261117-chenweihua：与下面的 PUT /settings 成对补齐读接口。
+     * 与下面的 PUT /settings 成对补齐读接口。
      * 背景：客户端登录初始化时会 GET /system/user/settings 读自己的设置，
      * 而此前只有 PUT 映射，Spring 只能回 405（日志里表现为
      * GlobalExceptionHandler 打 ERROR「请求地址'/system/user/settings',不支持'GET'请求」）。
@@ -466,12 +465,12 @@ public class SysUserController extends BaseController {
     /**
      * 更新用户语言和主题设置
      *
-     * 20260902-移除 @RepeatSubmit：本接口是幂等写操作（把 userId 的 locale/themeSettings
+     * @RepeatSubmit：本接口是幂等写操作（把 userId 的 locale/themeSettings
      * 覆盖为给定值，重复执行结果一致，多次写入无害）。原防重导致多标签页同时刷新时，
      * 每个标签 beforeunload 都会并发提交相同参数，撞上 5s SETNX 窗口被误判为"不允许重复提交"。
      * 主题设置保存类接口不应套用表单防重，防重误用于此只会伤害正常操作。真正防重应由前端节流承担。
      *
-     * 20260910-权限改为仅登录：本接口强制 userId=当前用户，只能改自己的 locale/theme，
+     * 本接口强制 userId=当前用户，只能改自己的 locale/theme，
      * 与 GET /getInfo 一致。原先 @SaCheckPermission("system:user:edit") 把个人设置绑到
      * 管理端「编辑用户」权限上，普通角色保存主题/语言会稳定 403。
      *

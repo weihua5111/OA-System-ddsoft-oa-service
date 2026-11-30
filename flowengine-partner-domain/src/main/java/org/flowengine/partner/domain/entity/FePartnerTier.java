@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 伙伴 Kraljic 分层与治理策略（契约 01 卷资源 partnerTier，表 fe_partner_tier）。
- * 20261116-chenweihua：owner 档子资源 —— 本表无 owner_id/dept_id 列，归属借父伙伴 fe_partner 推导。
+ * owner 档子资源 —— 本表无 owner_id/dept_id 列，归属借父伙伴 fe_partner 推导。
  *
  * <p>纯 POJO；对外字段以附录 A 的 partnerTier 条目为准
  * （id/partnerId/roleType/quadrant/tierCode/tierName/spendAmount/riskLevel/governanceLevel/

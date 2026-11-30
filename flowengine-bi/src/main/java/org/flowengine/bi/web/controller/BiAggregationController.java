@@ -20,8 +20,6 @@ import java.util.Map;
  * 通过BiAggregationService提供解耦后的BI聚合数据接口。
  * 所有接口返回BI专属的VO/DTO，不直接暴露业务模块的PO/Entity。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

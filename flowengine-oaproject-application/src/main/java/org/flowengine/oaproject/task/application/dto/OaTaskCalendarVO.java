@@ -8,8 +8,6 @@ import java.util.List;
  *
  * @param date  归属日期
  * @param tasks 该日有排期/截止的任务
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskCalendarVO(
         LocalDate date,

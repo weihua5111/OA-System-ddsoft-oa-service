@@ -10,7 +10,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 20261115-chenweihua
  * 多粒度折叠与预测（逐行移植前端 data/grain.ts）。口径最易算错的一层：
  * ① 累计序列只能取期末值（季末累计/年末累计），求和会重复计数；
  * ② 当期值序列才求和（量）/取平均（率）；

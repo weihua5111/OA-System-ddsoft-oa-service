@@ -6,8 +6,6 @@ import java.util.Optional;
 /**
  * 角色读取模型仓储接口
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 public interface RoleReadModelRepository {
 

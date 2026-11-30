@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
  * 全局异常处理器
- * 20260404-重命名：避免与 ruoyi-common 的 GlobalExceptionHandler 冲突
+ * 避免与 ruoyi-common 的 GlobalExceptionHandler 冲突
  */
 @Slf4j
 @RestControllerAdvice("org.flowengine.common.exception")
@@ -43,7 +43,7 @@ public class FlowEngineExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public R<Void> handleException(Exception e) {
-        // 20261018-chenweihua-安全整改（M-14）：原先是 "系统异常: " + e.getMessage()，
+        // 原先是 "系统异常: " + e.getMessage()，
         // 把任意异常的 message 原样回显。这条兜底分支会接到所有未被上面处理器接住的异常，
         // message 由底层库拼装，可能含 SQL 片段、表名列名、绝对路径、内部类名。
         // 完整堆栈仍在日志里，对外只回固定文案。

@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20261107-chenweihua-工作情况回复视图
+ * 工作情况回复视图
  *
  * <p>字段命名对齐前端 CalendarWorkComment：authorName 取回复时的昵称快照，
  * time 是 "yyyy-MM-dd HH:mm" 展示串（前端时间轴直接渲染，不再二次格式化）。</p>

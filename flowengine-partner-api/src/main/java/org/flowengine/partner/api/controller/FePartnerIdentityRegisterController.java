@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 门户注册申请接口（契约 05 卷 §5.6：/partner/identity/register，list/register/{id}/decide 三端点）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows），
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows），
  * status 非空时按注册状态过滤（registrations/index.vue + register-status.vue 读面补充）。
  * register/decide 出参均 R&lt;RegisterRequest&gt;（R.ok(实体)）。权限段 partner:identity:list/add/edit
  * （identity 域统一段，菜单迁移随收尾批补；注册公开访问豁免属 06 身份域）。id 路径按 String 接收经 PartnerIds 转 Long。</p>

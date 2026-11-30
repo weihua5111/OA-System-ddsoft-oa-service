@@ -11,7 +11,7 @@ import java.time.LocalTime;
 
 /**
  * 时段库存。
- * 20261007-chenweihua：对应 fe_rsv_slot，是「某资源某天某一段时间可约 N 份」的可占位行。
+ * 对应 fe_rsv_slot，是「某资源某天某一段时间可约 N 份」的可占位行。
  * 前面P2-9/P2-10 建的时段规则（fe_rsv_slot_rule）只是模板，真正被下单扣减的是本表。
  *
  * <p><b>为什么规则与库存分表</b>：规则条数少且长期不变，库存随日期滚动生成
@@ -96,7 +96,7 @@ public class FeRsvSlot implements Serializable {
 
     /**
      * 剩余名额。
-     * 20261007-chenweihua：刻意不落库，落库会产生两个真相来源——
+     * 刻意不落库，落库会产生两个真相来源——
      * 扣减只改booked_count 不改 remain 时两者必然漂移，且漂移后无法判断哪个是真值。
      *
      * @return capacity - booked_count - locked_count，不小于 0
@@ -112,7 +112,7 @@ public class FeRsvSlot implements Serializable {
 
     /**
      * 时段的身份键。
-     * 20261007-chenweihua：与唯一索引 uk_rsv_slot
+     * 与唯一索引 uk_rsv_slot
      * (service_id, resource_id, slot_date, start_time, end_time) 保持同一口径——
      * 生成任务判「这个时段是否已存在」必须与数据库的判重规则完全一致，
      * 两处口径一旦不同，就会出现「内存认为不存在、插入撞唯一冲突」的重复尝试。

@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 伙伴财务健康应用服务契约口径测试（契约 05 卷 §5.10 finance / 附录 A.100.23，真源 demo/finance.ts）。
- * 20261116-chenweihua：钉住风险等级排序（risk→warn→healthy，同级负债率降序）、派生健康度填充、
+ * 钉住风险等级排序（risk→warn→healthy，同级负债率降序）、派生健康度填充、
  * 阈值边界（0.70/0.85 严格大于才进高档）、分页归一与 subList、空态。投影只读不调登录态。
  */
 @ExtendWith(MockitoExtension.class)

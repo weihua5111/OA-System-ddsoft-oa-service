@@ -15,8 +15,6 @@ import ch.qos.logback.core.pattern.CompositeConverter;
  * &lt;pattern&gt;[%traceId] %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n&lt;/pattern&gt;
  * </pre>
  *
- * @author 陈伟华
- * @since 2026-04-14
  */
 public class TraceIdConverter extends CompositeConverter<ILoggingEvent> {
 

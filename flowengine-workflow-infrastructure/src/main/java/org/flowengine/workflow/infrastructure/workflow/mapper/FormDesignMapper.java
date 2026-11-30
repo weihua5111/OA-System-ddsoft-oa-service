@@ -15,8 +15,6 @@ import java.util.List;
 /**
  * 表单设计Mapper接口
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface FormDesignMapper extends BaseMapper<FormDesignPO> {

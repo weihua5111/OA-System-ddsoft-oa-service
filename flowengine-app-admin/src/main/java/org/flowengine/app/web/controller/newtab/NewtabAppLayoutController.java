@@ -21,7 +21,6 @@ import java.util.Map;
 /**
  * 新标签页应用布局管理
  *
- * @author 陈伟华
  */
 @Slf4j
 @Tag(name = "新标签页应用布局管理", description = "应用布局管理：获取、更新、清空布局")
@@ -112,7 +111,7 @@ public class NewtabAppLayoutController {
     /**
      * 获取当前登录用户ID
      *
-     * 20261020-chenweihua-不再静默降级为 0L。
+     * 不再静默降级为 0L。
      *
      * 原实现在异常分支返回 0L，于是「令牌失效 / 租户上下文异常」这类故障会
      * 变成一次成功的查询——读出 user_id=0 那行的布局，也就是别人机器上的布局

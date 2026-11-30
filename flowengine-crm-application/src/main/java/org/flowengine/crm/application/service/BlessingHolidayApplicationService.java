@@ -23,19 +23,19 @@ import java.util.List;
 /**
  * 节假日清单应用服务（BP-07）。
  *
- * <p>20261102-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>日期展示文案由服务端生成</b>：原型表格里写的是「农历 正月初一」这类，
  * 让前端传的话，改了日期没改文案，表格上就是「农历 正月初一」配着公历 10 月 01 日。
  *
- * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：节假日是全员共用的日历配置，
+ * <p><b>列表不按登录人收敛</b>（ 审计 C-2 豁免档）：节假日是全员共用的日历配置，
  * 表里只有 create_by（谁录的）而没有归属人 / 部门列 —— 把录入人当归属去过滤，
  * 结果是别人录的节假日我看不到，而这份清单本来就是要所有人看到的。
  */
 @Slf4j
 /**
- * 20261102-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmBlessingHolidayApplicationService")
@@ -67,7 +67,7 @@ public class BlessingHolidayApplicationService {
     /**
      * 分页查节假日清单。
      *
-     * <p>20261102-chenweihua：直接出 VO 而不是领域实体 ——
+     * <p>：直接出 VO 而不是领域实体 ——
      * 短信祝福 / 邮件祝福两个开关在库里是 char(1)，接口层要出 boolean（契约「标志位 JSON 一律 boolean」），
      * 让前端自己判 '1' / '0' 的话，两处各判一次迟早有一处判反。
      */
@@ -137,7 +137,7 @@ public class BlessingHolidayApplicationService {
     /**
      * 修改节假日。
      *
-     * <p>20261102-chenweihua：弹窗里的字段（名称 / 日期 / 短信祝福 / 邮件祝福 / 备注）
+     * <p>：弹窗里的字段（名称 / 日期 / 短信祝福 / 邮件祝福 / 备注）
      * 全部可见，所以这里是全量覆盖而不是「没传的字段保持原值」——
      * 用户把备注清空就是要清空，留着旧值才是 bug。
      */
@@ -163,7 +163,7 @@ public class BlessingHolidayApplicationService {
     /**
      * 入参 → 实体。
      *
-     * <p>20261102-chenweihua：展示文案在这里按日期类型与月日生成，
+     * <p>：展示文案在这里按日期类型与月日生成，
      * 前端传什么都不认 —— 文案与日期不一致是这类表格最容易出的错。
      */
     private void fill(FeCrmBlessingHoliday entity, BlessingHolidayCmd cmd) {
@@ -186,7 +186,7 @@ public class BlessingHolidayApplicationService {
     /**
      * 必填与取值校验。
      *
-     * <p>20261102-chenweihua：农历日最大三十、公历日最大三十一 ——
+     * <p>：农历日最大三十、公历日最大三十一 ——
      * 「农历 三十一」根本不存在，写进去只会让节日永远匹配不上。
      */
     private void validate(BlessingHolidayCmd cmd) {
@@ -224,7 +224,7 @@ public class BlessingHolidayApplicationService {
     /**
      * 生成日期展示文案。
      *
-     * <p>20261102-chenweihua：公历写「公历 10月01日」，农历写「农历 正月初一」，
+     * <p>：公历写「公历 10月01日」，农历写「农历 正月初一」，
      * 与原型表格里的写法一致。
      */
     private String buildDateText(String dateType, int month, int day) {
@@ -250,7 +250,7 @@ public class BlessingHolidayApplicationService {
     /**
      * 农历日名。
      *
-     * <p>20261102-chenweihua：初一…初十、十一…十九、二十、廿一…廿九、三十各叫各的，
+     * <p>：初一…初十、十一…十九、二十、廿一…廿九、三十各叫各的，
      * 统一按农历习惯写，页面上的日期读起来才像日历。
      *
      * <p><b>初一与十一是两回事</b>：1 ~ 10 是「初X」，11 ~ 19 是「十X」，

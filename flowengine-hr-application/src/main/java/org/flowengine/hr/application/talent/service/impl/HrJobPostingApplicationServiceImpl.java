@@ -27,14 +27,14 @@ import java.util.List;
 
 /**
  * 职位发布应用服务实现。
- * 20261117-chenweihua：薪资门照 posting.vue salaryError（非负有效数字+下限≤上限，null 先拦防伪装 0）；
+ * 薪资门照 posting.vue salaryError（非负有效数字+下限≤上限，null 先拦防伪装 0）；
  * create 置 open；通用 update 已关闭职位不可编辑（resolvePosting「已关闭职位不可编辑」），
  * pause/close 状态动作归 T5；remove 被面试或 Offer 引用禁删（removePosting 同口径）。
  *
  * <p>薪资掩码（R49，B3-T5）：list/detail 出参经 HrJobPostingVo 拷贝掩码（无 SALARY_VIEW →
  * salaryMin/salaryMax null，禁改原实体）；create/update 携带薪资区间且无 SALARY_VIEW 拒。
  * 留痕裁决（B1/B2 红线一致）：通用 CRUD 无副作用——不自动写 changeLog/联动。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
  */
 @Service("hrJobPostingApplicationService")
 @RequiredArgsConstructor
@@ -155,7 +155,7 @@ public class HrJobPostingApplicationServiceImpl implements HrJobPostingApplicati
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

@@ -57,15 +57,15 @@ class FeFileOperationServiceTest {
     @Mock
     private FeFileManagerCacheService cacheService;
 
-    // 20261005-chenweihua：P3-22 存储抽象——FeFileOperationService 新增文件存储端口依赖
+    // P3-22 存储抽象——FeFileOperationService 新增文件存储端口依赖
     @Mock
     private FileStorage fileStorage;
 
-    // 20261005-chenweihua：P3-23 领域事件——FeFileOperationService 新增事件发布器依赖
+    // P3-23 领域事件——FeFileOperationService 新增事件发布器依赖
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
-    // 20261115-chenweihua：补齐构造器新增依赖（封面异步生成 + 物理去重引用释放）
+    // 补齐构造器新增依赖（封面异步生成 + 物理去重引用释放）
     @Mock
     private FeFileCoverService fileCoverService;
 
@@ -233,7 +233,7 @@ class FeFileOperationServiceTest {
         Long fileId = 1L;
         Long targetParentId = 2L;
         when(fileManagerRepository.findById(fileId)).thenReturn(Optional.of(testFile));
-        // 20261115-chenweihua：P0-07 防环校验要求目标目录存在且为文件夹
+        // P0-07 防环校验要求目标目录存在且为文件夹
         FileLibrary targetFolder = FileLibrary.builder()
                 .id(targetParentId).fileName("target").fileType("folder").fileParentId(null).build();
         when(fileManagerRepository.findById(targetParentId)).thenReturn(Optional.of(targetFolder));

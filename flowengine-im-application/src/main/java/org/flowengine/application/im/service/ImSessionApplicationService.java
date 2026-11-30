@@ -10,7 +10,6 @@ import java.util.Map;
  * 会话管理应用服务接口（DDD Application 层）
  * 封装会话相关业务逻辑：会话列表、群列表、置顶、免打扰等
  *
- * @author 陈伟华
  */
 public interface ImSessionApplicationService {
 

@@ -24,11 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 社保公积金方案接口（B2 薪酬福利域资源 socialScheme）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
+ * 映射依据——码值真源前端 perms.ts（hr:pay:* 5 码 + hr:payroll:salary:view，
  * T1 登记 menu_id 12430-12435）：读 hr:pay:view；写 hr:pay:edit。
  * 方案为城市年度政策参数非员工薪资数据，读不挂 SALARY_VIEW（R49 门控边界只覆盖薪资派生资源）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
- * 20261117-chenweihua B4-T4：list/detail 改返嵌套 HrSocialSchemeVo（冻结 DTO 嵌套形状，
+ * B4-T4：list/detail 改返嵌套 HrSocialSchemeVo（冻结 DTO 嵌套形状，
  * social-scheme.vue pairText(s.pension) 消费；照 HrPayrollRunVo 先例 Controller 边界只读投影，
  * 应用服务/仓储签名不动）。
  */

@@ -10,8 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 定时提交请求DTO
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Schema(description = "定时提交请求")
 public record TimingSubmitRequest(

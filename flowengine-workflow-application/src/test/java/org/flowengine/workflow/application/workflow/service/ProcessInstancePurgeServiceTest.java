@@ -33,7 +33,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
- * 20261128-chenweihua：彻底删除（物理清理）的清理清单约束测试。
+ * 彻底删除（物理清理）的清理清单约束测试。
  *
  * <p><b>守住的是什么</b>：清理清单里的每一张表都必须在库里真实存在。
  * 清单曾混进两张从未建表的「幽灵表」（fe_workflow_related_data / fe_workflow_stamp_usage），

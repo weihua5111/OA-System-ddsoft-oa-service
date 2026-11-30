@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 /**
  * 合同收付款记录实体（前端 {@code PaymentRecord}）
  *
- * <p>20261104-chenweihua 与 {@link SysContractPlan} 分表不合并：plan 是「应收/应付哪几期」，
+ * <p> 与 {@link SysContractPlan} 分表不合并：plan 是「应收/应付哪几期」，
  * record 是「实际到账/付出的流水」，一期计划可能分几次付清，维度不同硬塞一张表
  * 要么丢流水要么丢批次。</p>
  */

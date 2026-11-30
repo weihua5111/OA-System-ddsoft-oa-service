@@ -9,7 +9,6 @@ import java.util.List;
 /**
  * Group Member Add DTO
  *
- * @author 陈伟华
  */
 @Data
 public class GroupMemberAddDTO implements Serializable {

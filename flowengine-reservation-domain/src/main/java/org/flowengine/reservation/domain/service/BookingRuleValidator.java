@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 预约规则校验（领域服务）。
- * 20261007-chenweihua：把「能不能约、能不能取消、能不能改约、能不能签到」四组判断
+ * 把「能不能约、能不能取消、能不能改约、能不能签到」四组判断
  * 收在一个纯计算类里，不注入任何仓储——需要的计数（今日已约、在途单量、改约次数）
  * 由应用层查好传进来。
  *
@@ -27,7 +27,7 @@ public class BookingRuleValidator {
 
     /**
      * 判定「可约」时的最小提前量容差（秒）。
-     * 20261007-chenweihua：用户点提交到服务端处理之间有几秒延迟，
+     * 用户点提交到服务端处理之间有几秒延迟，
      * 若严格按 {@code startTime - leadTime >= now} 判定，刚好卡在边界上的时段会被判成不可约，
      * 表现为「明明还有余量却提示已过期」。留 5 秒容差把这个抖动吃掉。
      */
@@ -140,7 +140,7 @@ public class BookingRuleValidator {
 
     /**
      * 校验签到时间窗。
-     * 20261007-chenweihua：窗口 = [开始 - checkin_before_min, 开始 + checkin_after_min]。
+     * 窗口 = [开始 - checkin_before_min, 开始 + checkin_after_min]。
      * 超过后窗只能走「迟到补签」，由应用层按规则决定是否允许，本方法只回答窗口内/外。
      *
      * @param profile 服务可约档案

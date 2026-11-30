@@ -10,12 +10,10 @@ import java.time.LocalDateTime;
 /**
  * 流程催办领域模型（对应 fe_wf_inst_urge 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：SendMsgApplicationService 从直连 infrastructure
+ * <p> 第 6 批新增：SendMsgApplicationService 从直连 infrastructure
  * InstUrgeMapper/InstUrgePO 改为走 {@code InstUrgeRepository} 端口后，PO 不再出 infrastructure。
  * 字段与 {@code InstUrgePO} 逐字同名同序（含 userIds 逗号串等兼容字段）。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

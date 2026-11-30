@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 
 /**
  * 培训计划（表 hr_training_plan，V20261117_11）。
- * 20261117-chenweihua：年度×课程清单×预算×部门范围；active 才可报名、报名课程须在 course_ids
+ * 年度×课程清单×预算×部门范围；active 才可报名、报名课程须在 course_ids
  * 清单内均由应用层保证；状态机 draft/active/closed；审批预留对接 Flowable；
  * year 为 PG 非保留字照 B0 先例保留原名。
  *

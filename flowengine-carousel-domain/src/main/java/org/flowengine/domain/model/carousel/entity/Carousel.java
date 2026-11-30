@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-轮播图实体
+ * 轮播图实体
  * 迁移自 jeespring-framework Carousel
  */
 @Data

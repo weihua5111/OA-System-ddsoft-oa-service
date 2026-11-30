@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 指标字典持久化对象（ind_indicator）。
  * SQL 敏感词换名列：precisionVal→precision、indLevel→level（契约字段），映射在 converter。
  * boards/tech/semantics 为嵌套 JSON 文本，一指标一份不拆子表。

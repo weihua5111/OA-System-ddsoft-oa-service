@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 20261117-chenweihua：B3-T5 perfCoefficientOf 等级→系数表钉死（talent-effects.ts L172/175 逐字）：
+ * T5 perfCoefficientOf 等级→系数表钉死（talent-effects.ts L172/175 逐字）：
  * S1.2/A1.1/B1.0/C0.9/D0.8，未知等级（含 null/空串/小写）兜底 1.0（不奖不罚，暴露配置缺口）。
  * 改映射表或兜底值本用例必红。
  */

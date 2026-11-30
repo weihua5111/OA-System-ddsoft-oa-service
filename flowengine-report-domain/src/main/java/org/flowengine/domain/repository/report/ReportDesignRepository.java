@@ -8,8 +8,6 @@ import java.util.Optional;
  * 报表设计仓储接口
  * 定义报表设计相关的仓储操作
  *
- * @author 陈伟华 Team
- * @since 2026-04-17
  */
 public interface ReportDesignRepository {
 

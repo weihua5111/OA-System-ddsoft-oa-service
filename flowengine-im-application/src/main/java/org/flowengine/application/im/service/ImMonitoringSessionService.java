@@ -30,7 +30,6 @@ import java.util.Set;
 /**
  * IM监控会话服务
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service
@@ -41,7 +40,7 @@ public class ImMonitoringSessionService {
     /**
      * 监控关系的 Redis 存活期。
      * <p>
-     * 20261017-chenweihua：原先散落在写入路径里的裸 {@code Duration.ofDays(30)}，
+     * 原先散落在写入路径里的裸 {@code Duration.ofDays(30)}，
      * 现在 DB 兜底也要用同一个 TTL（回写 Redis），两处口径必须一致，
      * 否则「正常写入 30 天、兜底回填 N 天」会让同一份关系出现两套过期语义。
      */
@@ -55,7 +54,7 @@ public class ImMonitoringSessionService {
     private final ImSecurityUtil securityUtil;
     private final ImIdempotencyService idempotencyService;
     /**
-     * 20261017-chenweihua：监控关系此前只写 Redis Set，im_monitoring_operation 表从未被写入，
+     * 监控关系此前只写 Redis Set，im_monitoring_operation 表从未被写入，
      * Redis 一过期（下面固定 30 天）或被清掉，用户监控关系就整体消失且无法恢复。
      * 这里注入领域服务补上持久化，Redis 继续承担热路径，DB 作为兜底。
      */
@@ -117,7 +116,7 @@ public class ImMonitoringSessionService {
             Set<Object> monitoredUserIds = setOps.members(monitoringKey);
             List<String> userIds;
             if (CollUtil.isEmpty(monitoredUserIds)) {
-                // 20261017-chenweihua：Redis 空不等于用户没监控。这个 key 固定 30 天过期，
+                // Redis 空不等于用户没监控。这个 key 固定 30 天过期，
                 // 过期或被清之后原来直接返回空列表，用户的监控关系就无声消失了。
                 // 这里回落到 DB 兜底，DB 也没有才算真的没有。
                 userIds = loadPersistedMonitoredUserIds(userId);
@@ -293,7 +292,7 @@ public class ImMonitoringSessionService {
         String monitoringKey = MONITORING_KEY_PREFIX + userId;
         Set<Object> members = setOps.members(monitoringKey);
 
-        // 20261017-chenweihua：同 getMonitoringSessionList，Redis 未命中时回落 DB 兜底
+        // 同 getMonitoringSessionList，Redis 未命中时回落 DB 兜底
         if (CollUtil.isEmpty(members)) {
             return loadPersistedMonitoredUserIds(userId);
         }
@@ -314,7 +313,7 @@ public class ImMonitoringSessionService {
     }
 
     /**
-     * 20261017-chenweihua：把监控关系落库。
+     * 把监控关系落库。
      * <p>
      * 这里刻意不让异常冒泡：Redis 写入此刻已经成功，一旦抛出，接口会返回「添加监控失败」，
      * 但关系其实已经进了 Redis，客户端看到的结果和真实状态正好相反，比单纯写失败更难排查。
@@ -350,7 +349,7 @@ public class ImMonitoringSessionService {
                     .map(session -> session.getTargetUserId())
                     .filter(Objects::nonNull)
                     .toList();
-            // 20261017-chenweihua：兜底读到后必须回写 Redis，否则 key 一过期就每次都打 DB，
+            // 兜底读到后必须回写 Redis，否则 key 一过期就每次都打 DB，
             // 而 Redis 永远补不回来 —— 监控会话的 Redis 热路径等于白建，且列表接口退化成纯 DB 查询。
             // 回写 TTL 与写入路径保持同一个 30 天口径，避免兜底写出与正常写入两套过期语义。
             if (!ids.isEmpty()) {

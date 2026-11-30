@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * 薪资结构（表 hr_salary_structure，V20261117_08）。
- * 20261117-chenweihua：结构模板，适用人群按序列/部门（scope 描述文本）；
+ * 结构模板，适用人群按序列/部门（scope 描述文本）；
  * itemIds 为薪资项 id 数组 JSON 整块 text（行项目真源为 hr_salary_item.structure_id，本列为其契约投影）。
  *
  * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；

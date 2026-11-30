@@ -6,7 +6,6 @@ import java.util.List;
 
 /**
  * 群公告Repository
- * @author 陈伟华
  */
 public interface ImGroupAnnouncementRepository {
 

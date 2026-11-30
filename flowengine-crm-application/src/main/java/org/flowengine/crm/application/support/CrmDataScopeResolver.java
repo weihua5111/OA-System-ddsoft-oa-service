@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 /**
  * CRM 数据范围解析（契约 §2.2）。
  *
- * <p>20261026-chenweihua：口径原本散落在各应用服务里各写一遍，
+ * <p>：口径原本散落在各应用服务里各写一遍，
  * 必然出现「客户域收敛了、订单域没收敛」这种分叉 —— 分叉在界面上表现为
  * 「某些页面能看到别人的数据，某些看不到」，极难定位。
  * 故把口径收敛到这一处，各应用服务只调用 {@link #resolve}。
@@ -63,7 +63,7 @@ public final class CrmDataScopeResolver {
 
     /**
      * 取不到登录人（或部门）时的占位值：库里不存在该 id，查询结果必然为空。
-     * 20261026-chenweihua：用 0 或 null 都等于「不过滤」，那会在无身份时放出全量数据。
+     * 用 0 或 null 都等于「不过滤」，那会在无身份时放出全量数据。
      */
     private static final long UNKNOWN_ID = -1L;
 
@@ -121,7 +121,7 @@ public final class CrmDataScopeResolver {
         // 全部：只有超管能真的看到全量，其余降级为「我的」
         if (SCOPE_ALL.equals(effective)) {
             if (isSuperAdmin()) {
-                // 20261031-chenweihua（BP-11）：显式传入的 owner_id / dept_id 不被口径清掉 ——
+                // 显式传入的 owner_id / dept_id 不被口径清掉 ——
                 // 「全部 + 按部门筛」= 该部门的全部，不是全部。
                 // 口径自己收敛的条件要清，显式筛出来的要留着（与本类规则第一条一致）。
                 if (ownerId.get() == null) {
@@ -189,7 +189,7 @@ public final class CrmDataScopeResolver {
 
     /** 当前登录人，取不到返回 null */
     private static Long currentUserId() {
-        // 20261026-chenweihua：异步任务线程里没有 Sa-Token 登录态，
+        // 异步任务线程里没有 Sa-Token 登录态，
         // 但导出任务已经把发起人的身份捕获成上下文带过来了 —— 先看上下文再看登录态，
         // 否则异步线程里的取数会收敛到「恒不匹配的归属值」，导出的文件是空的。
         CrmLoginContext context = CrmLoginContext.current();

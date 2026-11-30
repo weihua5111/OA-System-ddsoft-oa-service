@@ -27,7 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T6 核算单只读服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
+ * T6 核算单只读服务回归门（T3 审查 Minor-1 六服务零单测闭环）。
  * 重点钉死（T2 报告 §7.1 警示坑）：run VO createBy/createTime 显式回填——实体公共列 @JsonIgnore，
  * page/detail 出参若漏回填则前端列表创建人/时刻恒空，删掉 HrPayrollRunVo.from 回填行本用例必红。
  * 另钉：createTime 格式化 yyyy-MM-dd HH:mm:ss；paidTime/processInstanceId null→空串互映射（T1 COMMENT）；

@@ -6,7 +6,7 @@ package org.flowengine.okr.domain.enums;
  * <p>取值与 fe_okr_review.status 完全同口径（draft / submitted），前端一处枚举两处可用。
  * 只有 draft 能被 {@code submit} 推进，submitted 是终态，改内容不影响状态。
  *
- * <p>20261110-chenweihua：新增，配合 fe_okr_report。
+ * <p>：新增，配合 fe_okr_report。
  */
 public enum ReportStatusEnum {
 

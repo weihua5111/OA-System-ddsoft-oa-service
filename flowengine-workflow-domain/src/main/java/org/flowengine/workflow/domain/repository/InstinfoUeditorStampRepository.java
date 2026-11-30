@@ -7,12 +7,10 @@ import java.util.List;
 /**
  * 文档编辑器印章仓储接口（domain 端口，对应 fe_wf_instinfo_ueditor_stamp 表）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 InstinfoUeditorService 对 infrastructure
+ * <p> 第 6 批新增：把 InstinfoUeditorService 对 infrastructure
  * InstinfoUeditorStampMapper/InstinfoUeditorStampPO 的依赖收敛为领域语义，
  * 出参用领域模型 {@link InstinfoUeditorStamp}。只放当前真正被调用的方法。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface InstinfoUeditorStampRepository {
 

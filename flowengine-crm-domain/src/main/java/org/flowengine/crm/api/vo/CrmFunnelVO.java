@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 /**
  * 销售漏斗出参。
- * 20261026-chenweihua：stage 与 label 同时给出 ——
+ * stage 与 label 同时给出 ——
  * stage 是契约 §3.4 固定的枚举 code（前端要按 code 做筛选与配色），
  * label 是同一枚举的中文名（前端直接渲染，避免每个页面各维护一份中文文案而与后端漂移）。
  *
@@ -46,7 +46,7 @@ public class CrmFunnelVO implements Serializable {
 
     /**
      * 概率金额：金额按赢率加权后的合计（预计签单金额 × 成交机率）。
-     * 20261027-chenweihua：漏斗分析页与销售预测页都要这一列，
+     * 漏斗分析页与销售预测页都要这一列，
      * 两处口径必须一致（同一套加权算法），否则同一个月份在两页上金额对不上。
      */
     @Schema(description = "概率金额")

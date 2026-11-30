@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 任务收藏持久化实体（collab_task_favorite）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_favorite")

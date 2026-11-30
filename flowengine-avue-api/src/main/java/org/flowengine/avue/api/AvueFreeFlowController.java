@@ -17,7 +17,7 @@ import java.util.Map;
 
 /**
  * Avue 自由流 REST 接口（计划 D2，契约=实施计划 3.9 自由流段，逐字对齐）
- * 20261003-chenweihua：路径全在 /avue/freeflow 命名空间下（自由流是 Avue 能力，
+ * 路径全在 /avue/freeflow 命名空间下（自由流是 Avue 能力，
  * 不是流程引擎能力，0.5.1/决策 B）；id 一律 String 进出防雪花精度丢失（口径同
  * AvueConfigController）；权限 avue:freeflow:use 覆盖参与人场景（待办/办理/轨迹
  * 的合法用户是收件人与抄送人，不能用 avue:config:* 这类配置者权限）。

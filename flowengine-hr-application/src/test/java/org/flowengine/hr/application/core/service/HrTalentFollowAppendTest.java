@@ -33,7 +33,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua B4-T4 Important-1：人才跟进追加专用端点服务钉死（talent.vue addFollow 后台态接线真源）。
+ * B4-T4 Important-1：人才跟进追加专用端点服务钉死（talent.vue addFollow 后台态接线真源）。
  * 通用 update 的 HrTalentCmd 无 follows 字段会静默丢数据——追加必须 INSERT hr_talent_follow；
  * time/by 服务端赋值（followTime=now / followBy=登录昵称，审计防伪造，客户端不携带）；
  * talent 不存在拒（del_flag 过滤在仓储 selectById 口径）；text 空白拒；均零写入。

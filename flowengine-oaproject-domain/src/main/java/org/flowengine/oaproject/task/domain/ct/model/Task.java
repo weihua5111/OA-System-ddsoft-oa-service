@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 20261116-chenweihua：任务聚合根（ct 重构 T0-03，取代旧死代码 OaTask 四态模型）
+ * 任务聚合根（ct 重构 T0-03，取代旧死代码 OaTask 四态模型）
  *
  * <p>不变式：标题非空；进度 0-100；层级 ≤5；状态只能经状态机校验后由
  * {@link #applyStatus} 写入（旁路封堵）；审计操作人一律服务端传入。
@@ -215,7 +215,7 @@ public class Task extends AggregateRoot<Task> {
     }
 
     /**
-     * 20261116-chenweihua：只更新审计时间/人，不动 version。
+     * 只更新审计时间/人，不动 version。
      * 基类 updateAggregate 会 version++，与 MyBatis-Plus @Version 拦截器的自增叠加，
      * 导致 WHERE version 用已+1 的值匹配库中旧值，更新恒 0 行（运行时实测踩到）。
      * 版本号统一由基础设施层 @Version 承载。

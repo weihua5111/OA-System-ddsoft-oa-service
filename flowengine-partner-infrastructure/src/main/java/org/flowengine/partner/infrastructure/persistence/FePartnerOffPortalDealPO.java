@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_off_portal_deal 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：submitted_at 为 varchar(10) 文本列。
+ * submitted_at 为 varchar(10) 文本列。
  */
 @Data
 @Accessors(chain = true)

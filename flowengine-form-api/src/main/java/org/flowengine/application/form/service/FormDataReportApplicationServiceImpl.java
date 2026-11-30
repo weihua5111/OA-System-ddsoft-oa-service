@@ -17,11 +17,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * 20260402-表单数据报表应用服务实现
  * 迁移自 jeespring-formdesign 中的报表相关功能
- * 
- * 20260605-实现100%功能对齐：组成分析功能
- * 
+ *
+ * 组成分析功能
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 安全加固：添加SQL注入防护输入验证
@@ -37,7 +36,6 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     private final FormDesignMapper formDesignMapper;
     private final FormFollowMapper formFollowMapper;
 
-    // 20260605-陈伟华-数据库名称，从配置读取
     @Value("${spring.datasource.name:}")
     private String databaseName;
 
@@ -100,7 +98,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 20261017-安全整改（F-02，对应第1轮 M-14）：转义 LIKE 取值中的反斜杠、%、_，
+     * 02，对应第1轮 M-14）：转义 LIKE 取值中的反斜杠、%、_，
      * 使通配符按字面匹配；配合 XML 中 LIKE ... ESCAPE '\\' 使用。
      */
     private static String escapeLikeLiteral(String value) {
@@ -109,7 +107,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
     /**
      * 验证表名是否安全
-     * 
+     *
      * @param tableName 表名
      * @return true表示安全，false表示包含非法字符
      */
@@ -132,7 +130,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
     /**
      * 验证字段名是否安全
-     * 
+     *
      * @param fieldName 字段名
      * @return true表示安全，false表示包含非法字符
      */
@@ -155,7 +153,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
     /**
      * SQL注入基础检测
-     * 
+     *
      * @param input 待验证的输入字符串
      * @return true表示安全，false表示包含SQL注入特征
      */
@@ -297,7 +295,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     @Transactional(rollbackFor = Exception.class)
     public boolean toggleFollow(Integer formId, String userId) {
         try {
-            // 20260605-陈伟华-数据库中 form_id 是 varchar 类型，需要转换
+            // form_id 是 varchar 类型，需要转换
             String formIdStr = String.valueOf(formId);
 
             // 检查是否已关注
@@ -329,7 +327,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             // 获取关注的表单数量
             int followCount = 0;
             if (userId != null) {
-                // 20260605-陈伟华-数据库中 form_id 是 varchar 类型
+                // form_id 是 varchar 类型
                 List<String> followFormIds = formFollowMapper.selectFormIdsByUserId(userId);
                 followCount = followFormIds.size();
             }
@@ -380,7 +378,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             report.setFormId(formId);
             report.setFormName(form.getFormName());
 
-            // 20260605-陈伟华-数据库中 form_id 是 varchar 类型
+            // form_id 是 varchar 类型
             // 获取关注的表单ID列表
             List<String> followFormIds = formFollowMapper.selectFormIdsByUserId(userId);
             report.setIfFollowWithInterest(followFormIds.contains(String.valueOf(formId)));
@@ -442,7 +440,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             vo.setDataCount(0L);
             vo.setHasExportDetailsButton(true);
 
-            // 20260605-陈伟华-数据库中 form_id 是 varchar 类型
+            // form_id 是 varchar 类型
             // 获取关注的表单ID列表
             List<String> followFormIds = formFollowMapper.selectFormIdsByUserId(userId);
             vo.setIfFollowWithInterest(followFormIds.contains(String.valueOf(formId)));
@@ -505,7 +503,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 return result;
             }
 
-            // 20261017-安全整改（F-02）：过滤值不再拼进 SQL，改为参数化查询的入参。
+            // 过滤值不再拼进 SQL，改为参数化查询的入参。
             // 数据周期（year/season/month/week/day）作为 period 参数传给 Mapper。
             String period = null;
             if (startTime == null || startTime.isEmpty()) {
@@ -552,7 +550,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                     return result;
                 }
                 
-                // 20261017-安全整改（F-02，对应第1轮 L-07）：字段名已过白名单，
+                // L-07）：字段名已过白名单，
                 // 包反引号作为标识符二次防护，避免与 MySQL 保留字冲突或被误解析为片段
                 selectFields.append("`").append(fieldName).append("`");
             }
@@ -576,7 +574,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 }
             }
 
-            // 20261017-安全整改（F-02）：改为参数化查询，多表 UNION ALL 由 Mapper XML 负责，
+            // 改为参数化查询，多表 UNION ALL 由 Mapper XML 负责，
             // 表名与字段名均已通过白名单校验，过滤值走 #{} 预编译，不再拼接 SQL 字符串。
             List<Map<String, Object>> dataList = formDesignMapper.selectFormDetailData(
                     tables, selectFields.toString(), userIdParam, deptIdParam, startTimeParam, endTimeParam, period);
@@ -592,7 +590,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 20260605-陈伟华-导出表单明细数据到Excel
+     * 导出表单明细数据到Excel
      */
     @Override
     public void exportFormDetailData(Integer formId, String userId, String deptId, String startTime, String endTime, jakarta.servlet.http.HttpServletResponse response) {
@@ -655,7 +653,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 20260605-陈伟华-从表单内容中提取字段标签映射
+     * 从表单内容中提取字段标签映射
      */
     private Map<String, String> extractFieldLabels(String formContent) {
         Map<String, String> result = new HashMap<>();
@@ -696,7 +694,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 20260605-陈伟华-从JSON字符串中提取指定键的值
+     * 从JSON字符串中提取指定键的值
      */
     private String extractJsonValue(String jsonStr, String key) {
         try {
@@ -743,10 +741,10 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 20260605-陈伟华-实现表单数据组成分析
+     * 实现表单数据组成分析
      * 根据表单配置中的compose字段定义的分组规则，对表单填报数据进行统计分析
      * 支持按数据周期(年/季/月/周/日)过滤，支持按用户/部门过滤
-     * 
+     *
      * 迁移自 jeespring-formdesign FormDesignService.formDataCompositionAnalysis
      */
     @Override
@@ -772,7 +770,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 return result;
             }
 
-            // 20261017-安全整改（F-02）：过滤值改为参数化入参，不再拼接 SQL 字符串
+            // 过滤值改为参数化入参，不再拼接 SQL 字符串
             String period = null;
             if (startTime == null || startTime.isEmpty()) {
                 String dataPeriod = design.getDataPeriod();
@@ -826,14 +824,14 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                     continue;
                 }
                 // 安全加固：field 会拼进 SELECT 与 LIKE 条件，必须限定为合法标识符。
-                // 20261017-安全整改（F-02，对应第1轮 L-08/M-12）：改用 isFieldNameSafe，
+                // L-08/M-12）：改用 isFieldNameSafe，
                 // 在标识符正则之外再叠加注入特征/危险字符校验
                 if (!isFieldNameSafe(field)) {
                     log.warn("[Security] 组成分析字段非法，跳过该配置项: field={}", field);
                     continue;
                 }
 
-                // 构建指定数据筛选值（20261017-安全整改 F-02：值改为 #{} 预编译，逐项白名单校验保留）
+                // 构建指定数据筛选值（ F-02：值改为 #{} 预编译，逐项白名单校验保留）
                 List<String> specifyDataList = null;
                 if ("1".equals(composeType) && specifyData != null && !specifyData.isEmpty()) {
                     String[] splitData = specifyData.split(",");
@@ -851,7 +849,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                         continue;
                     }
                     if (splitData.length > 0) {
-                        // 20261017-安全整改（F-02，对应第1轮 M-14）：取值走 #{} 预编译，
+                        // M-14）：取值走 #{} 预编译，
                         // 并转义 %/_ 通配符，配合 XML 的 ESCAPE '\\' 按字面匹配
                         specifyDataList = Arrays.stream(splitData)
                                 .map(String::trim)
@@ -861,7 +859,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                     }
                 }
 
-                // 20261017-安全整改（F-02）：筛选出确实包含该字段的数据表，参数化一次查询
+                // 筛选出确实包含该字段的数据表，参数化一次查询
                 List<String> fieldTables = new ArrayList<>();
                 for (String tableName : tables) {
                     // 安全加固：表名会拼进 ${tableName}，虽来自 information_schema，
@@ -918,7 +916,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 20260605-陈伟华-解析compose JSON配置
+     * 解析compose JSON配置
      */
     private List<Map<String, Object>> parseCompose(String compose) {
         try {
@@ -961,7 +959,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 20260605-陈伟华-简单JSON对象解析
+     * 简单JSON对象解析
      */
     private Map<String, Object> parseJsonObject(String jsonStr) {
         try {
@@ -1031,7 +1029,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 20260605-陈伟华-根据字段名从表单内容中获取标签名称
+     * 根据字段名从表单内容中获取标签名称
      */
     private String getFieldLabel(String formContent, String field, String type) {
         try {

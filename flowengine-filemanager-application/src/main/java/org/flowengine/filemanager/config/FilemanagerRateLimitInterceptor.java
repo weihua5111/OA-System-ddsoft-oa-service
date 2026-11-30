@@ -12,7 +12,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 20261115-chenweihua：P1-07 文件管理限流接线。
+ * 07 文件管理限流接线。
  *
  * <p>{@link FilemanagerRateLimiterConfig} 早已定义 query/upload/download/delete/preview/folder/common
  * 七个 Resilience4j 限流器 Bean，但<b>全模块零注入</b>，限流从未生效。本拦截器是唯一的接线点

@@ -20,7 +20,6 @@ import java.util.List;
  * 需要的小助手下拉列表接口 GET /imAssistantSetting/getSettingAll，
  * 该接口返回 [{ imAssistantSettingId, name }] 结构，供"生效小助手"多选使用。
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController

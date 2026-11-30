@@ -23,8 +23,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * 不可变性：除 {@link #attributes} 外所有字段都是 final，避免并发问题。
  *
- * @author 陈伟华 
- * @since 2026-07-25
  */
 @Getter
 @Setter

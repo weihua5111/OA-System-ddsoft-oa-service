@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 20260328-陈伟华-表单设计分组仓储接口
+ * 表单设计分组仓储接口
  * 按领域对象拆分，单一职责
  */
 public interface FormDesignGroupRepository {

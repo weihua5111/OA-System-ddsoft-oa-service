@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * 监控日志领域服务接口
  *
- * @author 陈伟华
  */
 public interface IMonitorLogDomainService {
 

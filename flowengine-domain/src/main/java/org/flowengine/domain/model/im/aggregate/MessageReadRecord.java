@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
  * 消息阅读记录聚合根
  * 记录消息的阅读情况
  *
- * @author ChenWeihua
  */
 @Getter
 public class MessageReadRecord {

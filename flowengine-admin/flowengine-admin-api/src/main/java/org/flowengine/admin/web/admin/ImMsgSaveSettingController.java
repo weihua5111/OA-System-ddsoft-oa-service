@@ -25,7 +25,6 @@ import java.util.List;
  * </ol>
  * 注意：聚合接口所在的 URL 前缀 {@code /admin/imMsgSaveSetting} 与 8.2 保存前缀一致（沿用前端约定）。
  *
- * @author WorkBuddy
  */
 @Slf4j
 @RestController("feImMsgSaveSettingController")

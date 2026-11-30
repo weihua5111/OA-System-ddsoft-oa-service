@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 公告信息Controller
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @RestController

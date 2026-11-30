@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 考试记录（契约 05 卷 §5.5 专项族 training，表 fe_partner_exam_record）。
- * 20261116-chenweihua：运行期交易数据（recordExam 产生），不补业务种子。
+ * 运行期交易数据（recordExam 产生），不补业务种子。
  *
  * <p>纯 POJO；对外字段以附录 A.100.12 为准
  * （id/partnerId/courseId/enrollmentId/score/attempt/examAt/examiner）。

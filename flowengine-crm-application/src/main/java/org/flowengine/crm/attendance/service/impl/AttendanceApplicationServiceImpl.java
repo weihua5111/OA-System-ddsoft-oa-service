@@ -46,7 +46,7 @@ public class AttendanceApplicationServiceImpl implements AttendanceApplicationSe
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     /**
-     * 20261031-chenweihua 管理端全员考勤汇总的打卡状态字面量。
+     * 管理端全员考勤汇总的打卡状态字面量。
      *
      * <p>为什么不在枚举里：打卡明细里的 status 是历史写入的字符串字面量，
      * 这里只做「同一口径的字面量归到同一类」的归并，改枚举等于改历史数据的含义。</p>
@@ -63,7 +63,7 @@ public class AttendanceApplicationServiceImpl implements AttendanceApplicationSe
     private static final String CHECK_IN_TYPE_OFF_WORK = "2";
 
     /**
-     * 20261031-chenweihua 管理端全员考勤汇总的行数上限。
+     * 管理端全员考勤汇总的行数上限。
      *
      * <p>为什么必须有上限：打卡记录是明细表（每人每天上下班各一条），
      * 「全员 + 整月」很容易堆到几万行，不封顶就是一次性把整个区间的明细拉进 JVM。</p>
@@ -376,7 +376,7 @@ public class AttendanceApplicationServiceImpl implements AttendanceApplicationSe
                         Collectors.toMap(AttendanceDailySummary::getCheckDate, s -> s, (a, b) -> a)));
 
         List<AttendanceUserSummaryDTO> result = new ArrayList<>(recordsByUser.size());
-        // 20261031-chenweihua：人员口径取「打卡明细 ∪ 日汇总」——
+        // 人员口径取「打卡明细 ∪ 日汇总」——
         // 只按打卡明细定人的话，整段区间一次都没打过卡（全勤缺卡）的人不会出现在结果里，
         // 页面上看这个人像是不存在，而事实是他在、只是天天缺卡。
         // 但按部门筛选时不能这么做：日汇总表没有 dept_id，无法判断这些人属于哪个部门，
@@ -466,7 +466,7 @@ public class AttendanceApplicationServiceImpl implements AttendanceApplicationSe
     // ==================== 私有方法 ====================
 
     /**
-     * 20261031-chenweihua 把一个人的区间内明细汇总成「每人一条 + 每天一条」。
+     * 把一个人的区间内明细汇总成「每人一条 + 每天一条」。
      *
      * <p>为什么不能照抄 {@link #getStatistics(Long, String, String)} 的逐条累加：
      * 打卡明细一天有上下班两条，两条都正常时按条累加会把「1 个正常天」算成 2 天，
@@ -554,7 +554,7 @@ public class AttendanceApplicationServiceImpl implements AttendanceApplicationSe
     }
 
     /**
-     * 20261031-chenweihua 汇总某一天的考勤。
+     * 汇总某一天的考勤。
      *
      * <p>状态优先级：迟到 &gt; 早退 &gt; 其它异常 &gt; 正常。
      * 迟到优先于早退只决定「当天标签」这一个值，
@@ -657,7 +657,7 @@ public class AttendanceApplicationServiceImpl implements AttendanceApplicationSe
     }
 
     /**
-     * 20261031-chenweihua 当天的打卡明细里有没有指定状态的记录。
+     * 当天的打卡明细里有没有指定状态的记录。
      *
      * <p>为什么不能只看分钟数：迟到记录也可能写了 0 分钟（迟到在允许分钟内），
      * 只看分钟数会把这种「迟到了但不算分钟」的记录漏掉，当天标签就错了。</p>
@@ -672,7 +672,7 @@ public class AttendanceApplicationServiceImpl implements AttendanceApplicationSe
     }
 
     /**
-     * 20261031-chenweihua 一天的聚合结果。
+     * 一天的聚合结果。
      *
      * <p>把「当天标签」与「当天是否出现过迟到/早退」分开：
      * 迟到优先于早退只决定标签，迟到天数与早退天数是两个独立计数器，

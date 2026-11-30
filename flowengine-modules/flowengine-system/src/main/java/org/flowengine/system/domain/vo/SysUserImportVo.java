@@ -12,7 +12,6 @@ import java.io.Serializable;
 /**
  * 用户对象导入VO
  *
- * @author 陈伟华
  */
 
 @Data

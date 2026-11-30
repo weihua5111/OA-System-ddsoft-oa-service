@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 基础配置VO
  *
- * 20261019-chenweihua 补齐全部数据字段：原实现只有元字段（id/name/作用域等），
+ * 补齐全部数据字段：原实现只有元字段（id/name/作用域等），
  * 导致 /get、/page、/get-matched、/get-current 返回体不携带任何配置数据，
  * 前端从后端回读整条链路为空（只能依赖 localStorage）。
  */
@@ -35,7 +35,7 @@ public class SystemBasicConfigVo {
     private String mergeBarOrder;
     private Integer verticalTabMenu;
     private String newTabDefaultName;
-    /** 新标签页默认URL（20261019-chenweihua 新增） */
+    /** 新标签页默认URL（ 新增） */
     private String newTabDefaultUrl;
     private Integer titleBarHeight;
     private Integer tabBarHeight;
@@ -60,7 +60,7 @@ public class SystemBasicConfigVo {
     private String lockScreenBackground;
     private String selectedTabStyle;
 
-    // ========== 设置页全量生效配置（20261020-chenweihua 与实体29新列一一对应，供前端 get-current 整条回读） ==========
+    // ========== 设置页全量生效配置（ 与实体29新列一一对应，供前端 get-current 整条回读） ==========
     private String tabBarButtons;
     private Integer customButton;
     private String customButtons;

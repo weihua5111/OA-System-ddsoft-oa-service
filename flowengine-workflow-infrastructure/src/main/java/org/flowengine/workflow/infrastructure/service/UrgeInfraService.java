@@ -20,8 +20,6 @@ import java.util.UUID;
  * 负责催办记录的数据持久化与 Redis 限流操作，属于 Infrastructure 层。
  * 移动自原 domain.service.UrgeDomainService。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Service

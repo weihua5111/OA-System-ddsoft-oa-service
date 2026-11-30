@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 外部集成仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：仅 list+sync ⇒ 无 insert/delete；sync 累加经 update（无 version，不做乐观锁）。
+ * 仅 list+sync ⇒ 无 insert/delete；sync 累加经 update（无 version，不做乐观锁）。
  * 默认序 createTime DESC → id ASC（种子 createTime 相等即 id 升序＝种子序）；status 过滤按 nominal 列（输出派生由服务层负责）。
  */
 @RequiredArgsConstructor

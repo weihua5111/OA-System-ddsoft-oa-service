@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 伙伴主档列表查询条件（契约 01 卷 §1.2 GET /partner/info/list）。
- * 20261115-chenweihua：查询条件对象放领域层，基础设施与应用层共用同一份定义 ——
+ * 查询条件对象放领域层，基础设施与应用层共用同一份定义 ——
  * 两边各写一份必然出现「列表页能筛出来、导出却筛不出来」的口径分叉。
  *
  * <p>字段名与契约入参逐字一致（sort 而非 orderBy），Controller 直接绑定。

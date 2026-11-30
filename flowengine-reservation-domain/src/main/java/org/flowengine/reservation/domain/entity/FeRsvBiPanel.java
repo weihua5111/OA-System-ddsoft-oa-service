@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * BI 大屏面板配置。
- * 20261007-chenweihua：P5，对应功能方案 §8.3.33 与表 fe_rsv_bi_panel。
+ * P5，对应功能方案 §8.3.33 与表 fe_rsv_bi_panel。
  * layout 为 jsonb，String 承接（模块 Grid：位置、尺寸、指标引用）。
  */
 @Data

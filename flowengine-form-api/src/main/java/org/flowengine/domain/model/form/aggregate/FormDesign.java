@@ -9,12 +9,11 @@ import org.flowengine.domain.model.form.value.FormStatus;
 import java.time.LocalDateTime;
 
 /**
- * 20260628-陈伟华-表单设计聚合根
+ * 表单设计聚合根
  *
  * 作为 DDD 聚合根存在，封装表单设计相关的业务行为
  * 字段与持久化对象 FormDesignPO 保持一致，便于仓储层互转
  *
- * @author Cursor (20260628 完整实现)
  */
 @Data
 @Builder

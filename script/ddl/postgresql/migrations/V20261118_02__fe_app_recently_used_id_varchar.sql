@@ -1,4 +1,4 @@
--- 20261118-chenweihua：修复「常用应用」点击记录恒失败（表恒空、面板恒空态）。
+-- 修复「常用应用」点击记录恒失败（表恒空、面板恒空态）。
 -- 根因：库裡预存的旧版 fe_app_recently_used 表 id 列为 bigint（历史遗留结构，仓库内无对应 DDL），
 -- 而点击上报 upsertClick / insert 写入的是字符串 id（UUID / 雪花字符串），PostgreSQL 没有
 -- varchar→bigint 隐式转换，每次点击都报 column "id" is of type bigint but expression is of

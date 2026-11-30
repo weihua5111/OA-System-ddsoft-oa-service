@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 20261013-chenweihua: 表单数据的数据权限解析器（应用层注入，非 MyBatis 拦截器）
+ * 表单数据的数据权限解析器（应用层注入，非 MyBatis 拦截器）
  *
  * <p><b>为什么不做成 AOP 注解自动注入过滤条件</b>：表单数据的查询口径差异极大 ——
  * 管理员列表要 ALL、我的申请要 SELF、部门看板要 DEPT_AND_CHILD，
@@ -25,7 +25,6 @@ import java.util.Set;
  * （{@link FormDataScopeFilter#deniesAll()}）而不是查到全部。
  * 免登链路与定时任务不应走本方法；一旦被误用，宁可看到空列表也不要看到越权数据。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Component

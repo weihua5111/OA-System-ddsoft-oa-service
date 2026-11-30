@@ -18,8 +18,6 @@ import java.util.stream.Collectors;
  * 只做 PO 与领域模型逐字段互转（手写，禁反射/BeanUtils），自定义 SQL 原样转发。
  * 本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -73,7 +71,7 @@ public class InstSubscribeRepositoryAdapter implements InstSubscribeRepository {
     }
 
     /**
-     * 20261015-P1-7a：等价转发 MyBatis-Plus BaseMapper.selectById。
+     * 7a：等价转发 MyBatis-Plus BaseMapper.selectById。
      * 注意此处不过滤 del_flag —— 与原 Controller 行为一致，
      * 「是否已软删除」由应用层拿到对象后自行判断。
      */
@@ -83,7 +81,7 @@ public class InstSubscribeRepositoryAdapter implements InstSubscribeRepository {
     }
 
     /**
-     * 20261015-P1-7a：定向更新 subscribe_type，不动 expire_time/del_flag/inst_id 等列。
+     * 7a：定向更新 subscribe_type，不动 expire_time/del_flag/inst_id 等列。
      * update_time 由 SQL 侧置为当前时间（CURRENT_TIMESTAMP），避免依赖应用侧时钟。
      */
     @Override

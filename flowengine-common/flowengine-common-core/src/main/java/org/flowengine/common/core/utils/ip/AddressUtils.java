@@ -10,7 +10,6 @@ import org.flowengine.common.core.utils.StringUtils;
 /**
  * 获取地址类
  *
- * @author 陈伟华
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

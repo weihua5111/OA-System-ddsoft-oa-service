@@ -11,7 +11,6 @@ package org.flowengine.workflow.infrastructure.oss;
  * - 华为OBS
  * - 七牛云等
  * 
- * @author ChenWeihua
  */
 public interface IOssUploadService {
 

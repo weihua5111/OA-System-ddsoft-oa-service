@@ -21,10 +21,9 @@ import jakarta.servlet.DispatcherType;
  * Spring Security 6 的 requestMatchers("/xxx") 无法解析（抛 IllegalArgumentException
  * "more than one mappable servlet"），改用 dispatcherTypeMatchers 限定主 DispatcherServlet。
  *
- * <p>20260723-说明：本项目使用 Sa-Token 做认证 + 自定义注解做权限控制，
+ * <p>：本项目使用 Sa-Token 做认证 + 自定义注解做权限控制，
  * 不依赖 Spring Security 的方法级权限，故未开启 {@code @EnableMethodSecurity}。
  *
- * @author 陈伟华
  */
 @Configuration
 @EnableWebSecurity

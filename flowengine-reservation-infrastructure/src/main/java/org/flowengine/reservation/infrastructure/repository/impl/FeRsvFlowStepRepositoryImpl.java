@@ -14,7 +14,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvFlowStepPO;
 
 /**
  * 流程步骤仓储实现。
- * 20261007-chenweihua：步骤无 del_flag，按主键/模板物理删除。
+ * 步骤无 del_flag，按主键/模板物理删除。
  */
 @RequiredArgsConstructor
 @Repository

@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * 伙伴变更流水应用服务（契约 01 卷资源 changelog，owner 档子资源）。
- * 20261115-chenweihua：只注入 Repository 端口（流水端口 + 主档端口）。
+ * 只注入 Repository 端口（流水端口 + 主档端口）。
  *
  * <p><b>只写不改</b>（契约 01 卷 §1.6）：本服务不提供 update / remove，
  * 控制器也不暴露 PUT / DELETE —— 旧记录不可改是验收要点（§1.7.3）。

@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B0-T7 合同仓储 wrapper 真跑单测（覆盖清单 #4 selectExpiring 区间口径
+ * T7 合同仓储 wrapper 真跑单测（覆盖清单 #4 selectExpiring 区间口径
  * + #10 乐观锁显式 revision + Minor#5 逻辑删审计）。
  * 纯单测无 Spring/无库：@BeforeAll 灌 HrContract 的 TableInfo（lambda 缓存坑，技能 §7.6），
  * mock Mapper 捕获 wrapper，断言真实渲染出的 SQL 条件与参数 —— 不是「被调用一次」的空断言。

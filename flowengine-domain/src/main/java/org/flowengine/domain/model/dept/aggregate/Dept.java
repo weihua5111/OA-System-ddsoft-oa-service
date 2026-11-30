@@ -18,8 +18,6 @@ import java.util.Set;
  * DDD边界警告：树形结构（children）在领域服务中维护
  * 聚合根只包含自身引用（childIds），不内嵌子部门实体
  *
- * @author 陈伟华
- * @since 2026-04-09
  */
 @Getter
 @Setter

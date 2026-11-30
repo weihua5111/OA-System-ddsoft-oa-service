@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 项目/立项应用服务（20261127-chenweihua，B2 exemplar）
+ * 项目/立项应用服务（，B2 exemplar）
  * <p>
  * 立项四态门禁：必填校验在草稿→待评审跃迁；评审通过实例化阶段模板。
  * 编号结构化：类型码-年份-流水（独立字段），并发由唯一索引兜底。
@@ -85,7 +85,7 @@ public class PmProjectApplicationService {
                 PmProject::getPriority, PmProject::getHealth, PmProject::getManagerId, PmProject::getManagerName,
                 PmProject::getSponsorName, PmProject::getPlannedStart, PmProject::getPlannedEnd, PmProject::getProgress,
                 PmProject::getBudgetTotal, PmProject::getCreateTime);
-        // 20261128-chenweihua：列表口径含私有项目摘要行（内容仍仅成员），保密项目零出现
+        // 列表口径含私有项目摘要行（内容仍仅成员），保密项目零出现
         permission.applySummaryVisibility(w);
         w.like(StringUtils.isNotBlank(name), PmProject::getName, name);
         w.eq(StringUtils.isNotBlank(status), PmProject::getStatus, status);
@@ -103,7 +103,7 @@ public class PmProjectApplicationService {
         return page;
     }
 
-    /** 能力协商（20261128-chenweihua）：前端据此裁剪按钮，避免「全按钮可见、点击 403」 */
+    /** 能力协商（：前端据此裁剪按钮，避免「全按钮可见、点击 403」 */
     public Map<String, Object> capabilities(Long id) {
         return permission.capabilities(id);
     }

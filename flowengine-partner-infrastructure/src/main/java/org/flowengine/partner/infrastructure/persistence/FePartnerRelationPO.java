@@ -10,7 +10,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 伙伴间关系持久化对象（fe_partner_relation）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * 契约字段 desc 落库列 relation_desc（避开近保留字），Converter 映射；remark 列不在对外形状，不映射。

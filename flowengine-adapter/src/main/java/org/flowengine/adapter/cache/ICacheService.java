@@ -24,8 +24,6 @@ import java.util.concurrent.CompletableFuture;
  * 格式：{模块}:{业务域}:{主键}
  * 示例：workflow:instance:cache:12345
  *
- * @author 陈伟华
- * @date 2026-04-09
  */
 public interface ICacheService {
 

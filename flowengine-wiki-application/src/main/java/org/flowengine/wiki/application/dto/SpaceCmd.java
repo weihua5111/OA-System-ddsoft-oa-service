@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 空间新建/编辑入参。
- * 20261127-chenweihua：status 只在编辑时生效（新建一律启用），空值由服务端补默认。
+ * status 只在编辑时生效（新建一律启用），空值由服务端补默认。
  */
 @Data
 @Schema(description = "空间保存入参")

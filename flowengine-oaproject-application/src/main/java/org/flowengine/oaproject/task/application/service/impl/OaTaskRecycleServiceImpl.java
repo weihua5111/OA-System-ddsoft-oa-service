@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
  * <p>软删除复用 {@code collab_task.del_flag=1}；回收站读取/恢复/彻底删除
  * 走 {@link CollabTaskMapper} 中原生 SQL 绕过 @TableLogic 过滤。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
@@ -54,9 +52,9 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
         if (taskMapper.restoreById(id) <= 0) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("回收站不存在该任务或任务已在回收站之外: id=" + id);
         }
-        // 连带恢复整棵软删子树（20261115-chenweihua：原只恢复一层，孙任务成孤儿）
+        // 连带恢复整棵软删子树（：原只恢复一层，孙任务成孤儿）
         taskMapper.restoreSubtree(id);
-        // 20261120-chenweihua 补操作日志：恢复任务（操作人取登录态）
+        // 补操作日志：恢复任务（操作人取登录态）
         taskLogService.record(id, "restore", "恢复任务", null, null,
                 LoginHelper.getUserId(), LoginHelper.getUsername());
     }
@@ -69,7 +67,7 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
         }
         // 连带清理整棵软删子树
         taskMapper.deleteForeverSubtree(id);
-        // 20261120-chenweihua 补操作日志：彻底删除（操作人取登录态）
+        // 补操作日志：彻底删除（操作人取登录态）
         taskLogService.record(id, "delete", "彻底删除", null, null,
                 LoginHelper.getUserId(), LoginHelper.getUsername());
     }

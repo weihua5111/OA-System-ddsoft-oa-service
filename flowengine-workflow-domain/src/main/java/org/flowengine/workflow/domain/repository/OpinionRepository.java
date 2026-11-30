@@ -7,12 +7,10 @@ import java.util.List;
 /**
  * 审批意见仓储接口（domain 端口）。
  *
- * <p>20261014-A0-2 第 6 批新增：把 OpinionApplicationService 对
+ * <p> 第 6 批新增：把 OpinionApplicationService 对
  * infrastructure OpinionPO/OpinionMapper 的依赖收敛为领域语义，
  * 出参用领域模型 {@link Opinion}。只放当前真正被调用的方法。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface OpinionRepository {
 
@@ -37,7 +35,7 @@ public interface OpinionRepository {
     /**
      * 按「实例 + 步骤」组合查询意见列表。
      *
-     * <p>20261015-A0-2 第 7 批新增：ExternalUseLegacyController 的旧端 /use/getComments
+     * <p> 第 7 批新增：ExternalUseLegacyController 的旧端 /use/getComments
      * 支持只传 instId（查全实例）或同时传 instId+stepId（查单步骤）两种口径，
      * 后者原先直连 {@code OpinionMapper.selectByInstIdAndStepId}。SQL 为逐字平移，
      * 不在此处做排序或过滤加工。

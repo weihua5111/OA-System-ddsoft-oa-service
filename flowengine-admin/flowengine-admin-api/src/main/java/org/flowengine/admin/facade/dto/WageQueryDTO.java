@@ -7,7 +7,6 @@ import java.time.LocalDate;
 /**
  * 工资单查询DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "工资单查询条件")
 public class WageQueryDTO {

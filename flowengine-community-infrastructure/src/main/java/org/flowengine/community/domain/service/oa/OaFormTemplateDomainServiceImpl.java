@@ -22,8 +22,6 @@ import java.util.UUID;
 /**
  * OA表单模板服务实现（Infrastructure Domain Service）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor

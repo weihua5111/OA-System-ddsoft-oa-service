@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 
 /**
  * 路径/查询参数里的雪花 ID 解析。
- * 20261007-chenweihua：出参里的 ID 一律是 String（防 JS 精度丢失），入参自然也是 String，
+ * 出参里的 ID 一律是 String（防 JS 精度丢失），入参自然也是 String，
  * 因此每个 Controller 都要做一次「String → Long」。集中一处而不是各控制器各写一遍，
  * 是为了让报错文案统一——「ID 格式错误：abc」比 Spring 默认的
  * 「Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'」

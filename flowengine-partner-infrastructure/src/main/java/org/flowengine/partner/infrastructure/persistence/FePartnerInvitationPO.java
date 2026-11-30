@@ -10,7 +10,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 伙伴邀请持久化对象（fe_partner_invitation）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * expire_time 是 timestamp 列用 LocalDateTime；inviter_id 是 owner 档收敛内部列。

@@ -19,7 +19,6 @@ import java.time.LocalDateTime;
  * 被依赖：FlowHallConfigMapper / FlowHallConfigRepositoryAdapter
  * 约束：所有 jsonb 列以 String 承接原始 JSON 文本，结构解释发生在仓储适配器，PO 不做任何转型
  *
- * 20261104-chenweihua
  *
  * jsonb 列必须逐个标注 {@code typeHandler = JsonbTypeHandler.class}：
  * MyBatis 默认用 setString 绑定参数，而 PostgreSQL 的 jsonb 列不接受 character varying 参数，

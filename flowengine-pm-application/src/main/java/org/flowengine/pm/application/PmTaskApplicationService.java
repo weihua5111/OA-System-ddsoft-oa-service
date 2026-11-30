@@ -33,7 +33,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
- * WBS 任务应用服务（20261127-chenweihua，B4 核心簇）
+ * WBS 任务应用服务（，B4 核心簇）
  * <p>
  * 树形 WBS + 四类依赖（环检测）+ 工作流跃迁（实际日期自动写入锁定）+ 四视图同源投影。
  * 摘要任务日期=子包络禁直编；基线字段仅冻结写入；安全角色任务无权者整体隐藏。

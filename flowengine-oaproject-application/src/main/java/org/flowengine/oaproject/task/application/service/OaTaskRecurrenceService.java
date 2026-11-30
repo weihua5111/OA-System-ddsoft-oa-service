@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 周期任务服务（B-P2-06）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskRecurrenceService {
 

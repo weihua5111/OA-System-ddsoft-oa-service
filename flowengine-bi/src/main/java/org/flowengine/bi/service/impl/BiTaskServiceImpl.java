@@ -18,8 +18,6 @@ import java.util.concurrent.TimeUnit;
 /**
  * BI任务统计服务实现类
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

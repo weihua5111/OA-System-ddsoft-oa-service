@@ -33,8 +33,6 @@ import java.util.stream.Collectors;
  * 本行 is_read 即该人的状态；全员公告（target_user_id 为空）一行服务多人，已读状态
  * 存在 info_notice_read 明细里（一人一条），任何人点开都不会改动别人的红点。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -103,7 +101,7 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         if (StrUtil.isBlank(userId)) {
             return false;
         }
-        // 20261106：每次点开都记一条并累加阅读数。
+        // 每次点开都记一条并累加阅读数。
         // 原先先查 (article_id, user_id) 唯一记录、已存在就 return false，
         // 同一人反复打开永远只有一条明细、阅读数恒为 1，与「阅读明细要累计」的口径不符。
         InfoArticleReadPO read = new InfoArticleReadPO();

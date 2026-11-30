@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 门户角色（契约 06 卷 §6.6 / 05 卷 identity，字典 tender_portal_role）。
- * 20261117-chenweihua：真源 demo/identity.ts PortalRole / ROLE_LABEL。
+ * 真源 demo/identity.ts PortalRole / ROLE_LABEL。
  * 对外工作台 supplier/dealer/partner/expert/judge；内部待办 buyer/agent/supervisor/expert/judge；guest 访客（仅公开端点）。
  * 生产态角色从验签 token 派生（00 卷 §8.1），不接收客户端自报。
  */

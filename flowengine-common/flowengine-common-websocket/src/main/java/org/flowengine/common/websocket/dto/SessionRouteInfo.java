@@ -8,7 +8,6 @@ import java.io.Serializable;
 /**
  * WebSocket 会话路由信息（用于集群场景下跨节点推送）
  *
- * @author zendwang
  */
 @Data
 public class SessionRouteInfo implements Serializable {

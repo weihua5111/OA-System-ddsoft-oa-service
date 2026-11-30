@@ -1,4 +1,4 @@
--- 20261128-chenweihua: PM 生产可用性加固（搜索索引 / 审计不可变 / 定时任务运行记录 / 列表索引 / 可见性值域）
+-- PM 生产可用性加固（搜索索引 / 审计不可变 / 定时任务运行记录 / 列表索引 / 可见性值域）
 -- 背景：全局搜索 5 表 LIKE 无索引且内存分页；pm_activity 应用层约定 append-only 但数据库无约束；
 --       定时任务用 SETNX 日锁，无运行记录、无重跑入口，失败静默。本迁移补齐数据层兜底。
 -- 幂等：全部 IF NOT EXISTS / CREATE OR REPLACE / DROP TRIGGER IF EXISTS，可重复执行。

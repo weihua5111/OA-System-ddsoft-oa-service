@@ -10,8 +10,6 @@ import org.flowengine.community.infrastructure.community.persistence.CommunityWe
 /**
  * 微博评论 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface CommunityWeiboCommentMapper extends BaseMapper<CommunityWeiboPO> {

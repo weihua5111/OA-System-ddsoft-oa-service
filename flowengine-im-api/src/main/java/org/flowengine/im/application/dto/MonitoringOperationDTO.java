@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
  * 监控操作 DTO
  * 用于返回监控操作结果
  *
- * @author 陈伟华
  */
 @Data
 public class MonitoringOperationDTO implements Serializable {

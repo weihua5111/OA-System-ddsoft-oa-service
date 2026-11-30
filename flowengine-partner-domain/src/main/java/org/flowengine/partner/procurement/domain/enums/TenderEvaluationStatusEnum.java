@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 评标状态（契约 06 卷 §6.2，字典 tender_evaluation_status）。
- * 20261117-chenweihua：真源 demo/procurement.ts evaluationStatusLabel。
+ * 真源 demo/procurement.ts evaluationStatusLabel。
  * committee_formed→reviewing→scored→reported。
  */
 @Getter

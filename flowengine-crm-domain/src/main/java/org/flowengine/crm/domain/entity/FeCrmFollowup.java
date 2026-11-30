@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 跟进记录。
- * 20261026-chenweihua：线索/客户/商机/订单四类业务对象共用一张跟进表，
+ * 线索/客户/商机/订单四类业务对象共用一张跟进表，
  * 用 biz_type + biz_id 区分归属 —— 四类对象的跟进语义完全一致，拆成四张表只会让
  * 「按时间看我的全部跟进」变成四次查询的合并。
  *
@@ -54,7 +54,7 @@ public class FeCrmFollowup implements Serializable {
     /**
      * 附件列表 JSON 文本 [{id, name, url}]。
      *
-     * <p>20261104-chenweihua：必须挂 {@link JsonbTextSerializer} ——
+     * <p>：必须挂 {@link JsonbTextSerializer} ——
      * 库里按 jsonb 文本存，但契约 §2.1 规定的对外形状是数组。
      * 不挂的话出参是一段带引号的 JSON 文本，前端按数组用（渲染附件列表、
      * 提交编辑时回传）会直接对字符串做数组操作而抛错。

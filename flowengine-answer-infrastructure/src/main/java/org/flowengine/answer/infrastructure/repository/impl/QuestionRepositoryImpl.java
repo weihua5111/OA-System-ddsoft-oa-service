@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 问题仓储实现。
- * 20261126-chenweihua：update* 各自只 set 接口注释所列列，防整行覆盖冲掉并发计数增量；
+ * update* 各自只 set 接口注释所列列，防整行覆盖冲掉并发计数增量；
  * incr* 走 setSql 原子自增（SET x = x + {0}，参数化占位）。
  *
  * <p>similarByTitle 按控制器裁决弃 similarity()（Windows PG 中文恒 0）：

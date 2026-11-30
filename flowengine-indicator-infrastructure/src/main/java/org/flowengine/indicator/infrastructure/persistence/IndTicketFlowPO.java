@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 /**
- * 20261115-chenweihua
  * 工单流转步骤持久化对象（ind_ticket_flow）。
  */
 @Data

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 评分记录。
- * 20261010-chenweihua：两阶段定稿（suggest_score 引擎算 → final_score 人定稿）。
+ * 两阶段定稿（suggest_score 引擎算 → final_score 人定稿）。
  *
  * <p>两列分开存是为了让「人工改了多少、为什么改」永久可追溯。若只有一个 score 列，
  * 人一旦覆盖，引擎口径到底算对没算对就再也无法事后校验——而这恰恰是季度复盘

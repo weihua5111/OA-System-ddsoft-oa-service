@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * 20261117-chenweihua：注解 SQL 的 XML 良构回归守卫。
+ * 注解 SQL 的 XML 良构回归守卫。
  * MyBatis 把 @Select/@Update 等注解值当 XML 片段解析（MybatisMapperAnnotationBuilder），
  * 裸 &lt;（如 &lt;&gt; 不等值）会在启动期抛 SAXParseException 炸掉 mapper 注册——
  * 纯 mock 单测与 psql PREPARE 都察觉不到（前者不启动 Spring，后者只验 SQL 语法）。

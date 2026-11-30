@@ -2,8 +2,6 @@ package org.flowengine.workflow.application.workflow.dto;
 
 /**
  * 分类树类型枚举
- * @author ChenWeihua
- * @since JDK 25
  */
 public enum TreeTypeEnum {
     /** 通用分类树 */

@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * 流程定义控制器
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -34,7 +32,7 @@ public class ProcessDefineController {
     @PostMapping("/create")
     @Operation(summary = "创建流程定义", description = "创建一个新的流程定义")
     public R<Long> create(@Validated @RequestBody ProcessDefineCreateDTO dto) {
-        // 20261017-R2B(R2-034)：创建/发布/禁用/删除流程定义属管理动作，无已注册权限点，内联管理员守卫
+        // 创建/发布/禁用/删除流程定义属管理动作，无已注册权限点，内联管理员守卫
         assertDefineManageAdmin();
         String userId = getCurrentUserId();
         log.info("创建流程定义请求: procDefKey={}, userId={}", dto.getProcDefKey(), userId);
@@ -108,7 +106,7 @@ public class ProcessDefineController {
     }
 
     /**
-     * 20261015-chenweihua：取 SaToken 当前登录用户 ID；登录态异常时返回 null。
+     * 取 SaToken 当前登录用户 ID；登录态异常时返回 null。
      * 为什么：原实现从 X-User-Id 请求头取操作人，该头由前端全局注入且客户端完全可控，
      * 可冒用他人身份创建/更新/发布/禁用/删除流程定义，也让 create_by、update_by 失真。
      */
@@ -121,7 +119,7 @@ public class ProcessDefineController {
     }
 
     /**
-     * 20261017-R2B(R2-034)：流程定义创建/更新/发布/禁用/删除属管理动作。
+     * 034)：流程定义创建/更新/发布/禁用/删除属管理动作。
      * 模块内无已注册的流程定义权限点（新增需数据库菜单配置，否则全员 403），
      * 按 fix-spec 权限点决策规则③内联管理员守卫。
      */

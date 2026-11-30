@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 门户资质接口（契约 05 卷 §5.6：/partner/portal/qual，list/create/{id}/resubmit 三端点）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows），
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows），
  * partnerId 非空时按门户伙伴身份裁剪（PvPortalQuals.vue 读面补充）。create 回新 id（R.ok("操作成功", id)）；
  * resubmit 回成功文案（R.okMsg）。权限段 partner:portal:list/add/edit（门户域统一段，菜单迁移随收尾批补）。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>

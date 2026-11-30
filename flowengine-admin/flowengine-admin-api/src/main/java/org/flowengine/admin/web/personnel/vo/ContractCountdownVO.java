@@ -9,7 +9,6 @@ import java.io.Serializable;
 /**
  * 合同倒计时计算响应 VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "合同倒计时计算响应")

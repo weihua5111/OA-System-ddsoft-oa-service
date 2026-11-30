@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * 产品分类VO
  *
- * @author 陈伟华
  */
 public class ProductCategoryVO implements Serializable {
 

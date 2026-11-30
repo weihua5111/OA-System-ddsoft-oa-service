@@ -3,7 +3,7 @@ package org.flowengine.crm.infrastructure.report;
 /**
  * 通用报表的取数源（对应一张 CRM 表）。
  *
- * <p>20261030-chenweihua：枚举名用业务名而不是表名 ——
+ * <p>：枚举名用业务名而不是表名 ——
  * 表名会随迁移变（fe_crm_ 前缀是历史包袱），业务名不会。
  */
 public enum CrmReportSource {

@@ -8,8 +8,6 @@ import java.time.LocalDateTime;
 /**
  * 社区模块所有 PO 的基类
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public abstract class CommunityBasePO {
 

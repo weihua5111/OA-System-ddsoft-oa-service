@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 
 /**
  * OKR 通用关联表实体（fe_okr_relation）
- * 20261110-chenweihua
  * <p>id 显式标 {@code ASSIGN_ID}：建表脚本里主键是裸 bigint、无自增序列，
  * 漏了注解 MyBatis-Plus 会退化成数据库自增语义，插入直接报 null primary key。
  * <p>公共列（del_flag / tenant_id / version / create_* / update_*）由 DDL 默认值 + 应用层

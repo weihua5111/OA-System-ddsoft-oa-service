@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261115-chenweihua
  * 伙伴准入申请持久化对象（fe_partner_admission）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * submit_date 是 date 列；review_time 是 timestamp 列；score numeric(5,2)；

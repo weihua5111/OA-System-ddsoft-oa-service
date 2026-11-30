@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 薪酬核算联动服务接口（B2-T5 业务核心，前端 payroll-effects.ts 后端单事务承接）。
- * 20261117-chenweihua：run+明细复合事务留后端（前端不双写派生数据，refreshMonthly 先例）；
+ * run+明细复合事务留后端（前端不双写派生数据，refreshMonthly 先例）；
  * 状态机 draft→calculated→approved（审批预留）→paid→archived；核算生效写 changeLog
  * （薪资金段 HrMasks.salary 掩码，台账对 deptManager 可见明文不得入留痕）。
  * 权限码复核在 Controller（hr:pay:run / hr:pay:payslip / hr:pay:export）；

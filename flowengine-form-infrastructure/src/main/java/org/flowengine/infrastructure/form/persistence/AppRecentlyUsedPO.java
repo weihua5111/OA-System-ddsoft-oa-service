@@ -7,10 +7,8 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260402-最近使用应用持久化对象
  * 对应表: fe_app_recently_used
  *
- * @author 陈伟华
  */
 @Data
 @TableName("fe_app_recently_used")

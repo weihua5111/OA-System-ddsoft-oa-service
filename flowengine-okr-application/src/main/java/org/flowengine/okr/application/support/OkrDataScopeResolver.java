@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * OKR 数据权限解析器（应用层，方案 §4 M10「自建 sys_dept 数据权限」）。
  *
- * <p>20261010-chenweihua：与 reservation 域的 ReservationDataScopeResolver 同构，
+ * <p>：与 reservation 域的 ReservationDataScopeResolver 同构，
  * 同样把「当前登录人」翻译成可下推到 SQL 的过滤条件。
  *
  * <p><b>取不到登录人时的口径</b>：一律按最严处理，结果是<b>查不到任何数据</b>
@@ -44,7 +44,7 @@ public class OkrDataScopeResolver {
         return switch (effective) {
             case ALL -> OkrDataScopeFilter.all();
             // SELF 不参与超管放行：「我的目标 / 我的待办」按身份收敛，与权限档位无关。
-            // 20261110-chenweihua：仍带上 loginDeptId —— 个人视图里「仅本部门可见」的目标
+            // 仍带上 loginDeptId —— 个人视图里「仅本部门可见」的目标
             // 属于作者主动共享，不该因为视角切到「我的」就看不见（切视角是收敛管辖，不是屏蔽共享）。
             case SELF -> OkrDataScopeFilter.self(userId, currentDeptId());
             case DEPT -> resolveDeptFilter(userId);
@@ -54,7 +54,7 @@ public class OkrDataScopeResolver {
     /**
      * DEPT 档位：超管显式放行，其余按本部门及下级。
      *
-     * <p>20261106-chenweihua：与 reservation 域 {@code ReservationDataScopeResolver.resolveForAdminList}
+     * <p>：与 reservation 域 {@code ReservationDataScopeResolver.resolveForAdminList}
      * 同构补齐超管分支。此前缺这一分支，超管打开 OKR 台账会被自己所在部门再切一刀，
      * 而验收/演示用的恰恰是超管账号，界面呈现成空列表，看起来像「数据丢了」。
      *
@@ -75,7 +75,7 @@ public class OkrDataScopeResolver {
     /**
      * 取某个部门及其<b>全部下级</b>（目标可见性 dept_sub 档判定用）。
      *
-     * <p>20261110-chenweihua：与私有 {@link #resolveDeptIds} 是同一个递归，这里只是把它开成公开方法，
+     * <p>：与私有 {@link #resolveDeptIds} 是同一个递归，这里只是把它开成公开方法，
      * 让应用服务能问「目标所在部门的子树里有没有我」。
      * 之所以由 Resolver 代问而不是让服务直接注入 {@code OkrDeptScopeRepository}：
      * 部门递归的「拿不到会话就返回空、按不放行处理」这条口径只有一处实现，
@@ -93,7 +93,7 @@ public class OkrDataScopeResolver {
     /**
      * 默认档位：本部门及下级。
      *
-     * <p>20261010-chenweihua：这是绝大多数列表页该用的口径——
+     * <p>：这是绝大多数列表页该用的口径——
      * 比 ALL 安全（拦住跨部门窥视），比 SELF 实用（OKR 天然是团队级的东西）。
      */
     public OkrDataScopeFilter resolveDefault() {
@@ -113,7 +113,7 @@ public class OkrDataScopeResolver {
     /**
      * 直接返回可用的应用点（推荐给查询链路使用）。
      *
-     * <p>20261010-chenweihua：业务侧注入本 Resolver 后调这几个方法即可，
+     * <p>：业务侧注入本 Resolver 后调这几个方法即可，
      * 不必自己 new Applier，也不必记「先判 deniesAll 再过滤」的顺序——
      * 顺序搞错正是越权的主要来源。把顺序封进 Applier。
      */
@@ -129,7 +129,7 @@ public class OkrDataScopeResolver {
     /**
      * 显式申请全公司口径的应用点。
      *
-     * <p>20261010-chenweihua：<b>命名刻意啰嗦</b>。ALL 是唯一会放开跨部门可见性的档位，
+     * <p>：<b>命名刻意啰嗦</b>。ALL 是唯一会放开跨部门可见性的档位，
      * 每个调用点都应当在 code review 时被单独讨论；叫 {@code applierPublic()} 而不是
      * 给 {@code applier(null)} 一个默认全放行的语义，就是为了让调用点必须被 grep 出来。
      */
@@ -145,7 +145,7 @@ public class OkrDataScopeResolver {
     /**
      * 取当前登录人所在的部门及其全部下级。
      *
-     * <p>20261010-chenweihua：部门取自登录会话而不是查库——
+     * <p>：部门取自登录会话而不是查库——
      * 登录人的部门是会话的一部分，每次查询都回查 sys_user 既慢又可能
      * 与登录时的上下文不一致（例如用户刚被调岗但 token 未刷新）。
      */

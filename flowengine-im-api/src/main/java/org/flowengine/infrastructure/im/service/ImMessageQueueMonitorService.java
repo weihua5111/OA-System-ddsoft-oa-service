@@ -23,8 +23,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * - 死信队列状态
  * - 消费者组状态
  *
- * @author 陈伟华
- * @note 20260807-新增，消息队列统一监控服务
+ * ，消息队列统一监控服务
  */
 // 【2026-08-07】当前 Redis 服务端版本 3.2.10 不支持 Stream 命令，必须保持 stream-enabled=false。
 //   等 Redis 升级到 5.0+ 后再打开，开关位置：ruoyi-admin/src/main/resources/application.yml → flowengine.im.stream-enabled

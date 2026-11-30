@@ -8,7 +8,7 @@ import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ValueSerializer;
 
 /**
- * JSON 整块 text 列的出参序列化器（B0/B1/B2 全域桥接，20261117-chenweihua）。
+ * JSON 整块 text 列的出参序列化器（B0/B1/B2 全域桥接，。
  *
  * <p>hr 实体/Cmd/VO 的 JSON 整块字段按 String 承接（checklist/attachments/items/scopeDeptIds/
  * taxProcess/voucher 等），契约对外形状是对象/数组。String 原样输出会多一层引号，

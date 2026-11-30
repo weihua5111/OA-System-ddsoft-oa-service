@@ -40,7 +40,7 @@ class FormSubTableManagerServiceTest {
     @Mock
     private JdbcTemplate jdbcTemplate;
 
-    /** 20261014-chenweihua（F6.4 收尾）：子表 DDL 改走统一执行器，DDL 断言改到它身上 */
+    /**  收尾）：子表 DDL 改走统一执行器，DDL 断言改到它身上 */
     @Mock
     private JdbcTemplateDdlExecutor ddlExecutor;
 
@@ -160,7 +160,7 @@ class FormSubTableManagerServiceTest {
 
         service.ensureSubTables(buildSchema(), "user001");
 
-        // 建表 DDL 走统一执行器（20261014-chenweihua F6.4）
+        // 建表 DDL 走统一执行器（ F6.4）
         verify(ddlExecutor, atLeastOnce()).execute(
             argThat((String s) -> s != null && s.startsWith("CREATE TABLE IF NOT EXISTS ")),
             any(), any(), any(), any(), any());
@@ -180,7 +180,7 @@ class FormSubTableManagerServiceTest {
 
         service.ensureSubTables(buildSchema(), "user001");
 
-        // 零 DDL：执行器一次都不该被调用（20261014-chenweihua F6.4）
+        // 零 DDL：执行器一次都不该被调用（ F6.4）
         verifyNoInteractions(ddlExecutor);
         // 不应触发 information_schema 列查询
         verify(jdbcTemplate, never()).queryForList(eq(FormSubTableManagerService.COLUMN_SQL), (Object[]) any());

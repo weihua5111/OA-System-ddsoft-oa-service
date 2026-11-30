@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.flowengine.pm.domain.model.entity.PmTaskDep;
 import org.apache.ibatis.annotations.Mapper;
 
-/** pm_task_dep Mapper（20261127-chenweihua） */
+/** pm_task_dep Mapper（ */
 @Mapper
 public interface PmTaskDepMapper extends BaseMapper<PmTaskDep> {
 }

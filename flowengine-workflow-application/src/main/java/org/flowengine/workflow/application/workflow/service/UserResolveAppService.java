@@ -10,17 +10,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 用户解析应用服务 —— 20260805-P0-fix (#21) 集成 ConditionUserAppService。
+ * 用户解析应用服务 ——  (#21) 集成 ConditionUserAppService。
  *
- * <p>20260805-P0-fix (#21)：原实现只委托给 {@link UserResolveDomainService}，
+ * <p> (#21)：原实现只委托给 {@link UserResolveDomainService}，
  * 但 ConditionUserAppService 一直存在却无人调用。本版本新增：
  * <ul>
  *   <li>CONDITION_USER 类型 → 委托 ConditionUserAppService.resolveConditionUser</li>
  *   <li>事务管理：resolve 全部 @Transactional(readOnly=true)，确保懒加载 formData 时 Session 有效</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Service
 @RequiredArgsConstructor
@@ -28,7 +26,7 @@ public class UserResolveAppService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(UserResolveAppService.class);
 
     private final UserResolveDomainService domainService;
-    /** 20260805-P0-fix (#21)：条件用户解析注入 */
+    /**  (#21)：条件用户解析注入 */
     private final ConditionUserAppService conditionUserAppService;
 
     @Transactional(readOnly = true)
@@ -55,7 +53,7 @@ public class UserResolveAppService {
     }
 
     /**
-     * 条件用户解析 —— 20260805-P0-fix (#21) 启用。
+     * 条件用户解析 ——  (#21) 启用。
      * <p>从 ctx.formData 提取用户配置 JSON，委托 ConditionUserAppService 解析。
      * <p>前端 conditionUser 类型的 config 通常嵌在 ctx 中（前端 toBackendUserItem 会把 condition
      * 整体序列化为列表项的 child 字段）。这里从 ctx.variables.conditionJson 读取（兼容两种存储）。

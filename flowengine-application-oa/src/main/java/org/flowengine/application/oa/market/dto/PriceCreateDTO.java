@@ -8,7 +8,6 @@ import java.util.Objects;
 /**
  * 价格创建/更新DTO
  *
- * @author 陈伟华
  */
 public class PriceCreateDTO implements Serializable {
 

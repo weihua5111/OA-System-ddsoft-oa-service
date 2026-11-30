@@ -8,8 +8,6 @@ import org.flowengine.common.mybatis.core.page.PageQuery;
 /**
  * 产品价格方案 BO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

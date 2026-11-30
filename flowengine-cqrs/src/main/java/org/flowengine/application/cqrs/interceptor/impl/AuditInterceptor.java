@@ -14,8 +14,6 @@ import org.flowengine.domain.cqrs.command.ICommandResult;
  * <p>
  * 注意：审计失败不影响业务（异常被内部捕获）。
  *
- * @author 陈伟华
- * @since 2026-07-25
  */
 @Slf4j
 @RequiredArgsConstructor

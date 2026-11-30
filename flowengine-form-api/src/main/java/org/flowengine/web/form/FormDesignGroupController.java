@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-表单设计分类 Controller（兼容旧版 API）
+ * 表单设计分类 Controller（兼容旧版 API）
  * 迁移自 jeespring-formdesign/FormDesignGroupController.java
  */
 @RestController
@@ -26,7 +26,7 @@ public class FormDesignGroupController {
     private final FormDesignApplicationService formDesignService;
 
     /**
-     * 20260328-陈伟华-保存分类
+     * 保存分类
      */
     // R2-F-07：管理端全局表单分类写操作无已注册权限点，按规范用管理员内联守卫
     @PostMapping("/save")
@@ -50,7 +50,7 @@ public class FormDesignGroupController {
     }
 
     /**
-     * 20260328-陈伟华-查询分类列表
+     * 查询分类列表
      */
     @GetMapping("/findPage")
     public R<List<FormDesignGroup>> findPage(
@@ -67,7 +67,7 @@ public class FormDesignGroupController {
     }
 
     /**
-     * 20260328-陈伟华-删除分类
+     * 删除分类
      */
     @DeleteMapping("/delete")
     public R<Void> delete(@RequestParam String... id) {
@@ -88,7 +88,7 @@ public class FormDesignGroupController {
     }
 
     /**
-     * 20260328-陈伟华-查询分类树
+     * 查询分类树
      */
     @GetMapping("/treeData")
     public R<List<Map<String, Object>>> treeData() {
@@ -102,7 +102,7 @@ public class FormDesignGroupController {
     }
 
     /**
-     * 20260328-陈伟华-查询指标分类树（启动开关=1的表单所在分类）
+     * 查询指标分类树（启动开关=1的表单所在分类）
      */
     @GetMapping("/treeIndexData")
     public R<List<Map<String, Object>>> treeIndexData() {
@@ -116,7 +116,7 @@ public class FormDesignGroupController {
     }
 
     /**
-     * 20260328-陈伟华-查询用户关注的分类树
+     * 查询用户关注的分类树
      */
     @GetMapping("/treeDataMyInterest")
     public R<List<Map<String, Object>>> treeDataMyInterest() {

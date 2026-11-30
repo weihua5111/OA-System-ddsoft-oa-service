@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * 服务配置接口。
- * 20261007-chenweihua：路径挂 /reservation/service/**，权限码 reservation:config:service:*。
+ * 路径挂 /reservation/service/**，权限码 reservation:config:service:*。
  * 分页参数 pageNum/pageSize 从 1 开始，与 P0 冻结契约一致。
  */
 @Slf4j

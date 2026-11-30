@@ -8,7 +8,6 @@ import org.flowengine.infrastructure.im.po.ImAutoWelcomeLogPO;
 /**
  * ImAutoWelcomeLogMapper - Auto Welcome Message Log Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImAutoWelcomeLogMapper extends BaseMapper<ImAutoWelcomeLogPO> {

@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 周期性预约提交入参。
- * 20261007-chenweihua：P3-5。频率与次数二选一或同时给（同时给时取交集），
+ * 5。频率与次数二选一或同时给（同时给时取交集），
  * 由应用层按 endDate 与 repeatCount 中较早到达者停止生成。
  *
  * @param serviceId    服务主键

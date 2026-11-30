@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * 合同风险预警（Tab9）
  *
- * <p>20261106-chenweihua 说明：</p>
+ * <p> 说明：</p>
  * <ul>
  *   <li><b>路径以前端为准</b>：与 {@code oa-web/src/views/_business/contract/contract/detail/
  *       components/ContractRiskTab.vue} 的数据来源逐条对齐，列表 / 分布 / 趋势 / 扫描各自独立端点。</li>

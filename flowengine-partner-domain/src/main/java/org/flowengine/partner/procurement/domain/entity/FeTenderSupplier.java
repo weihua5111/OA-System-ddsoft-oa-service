@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 投标供应商（契约 06 卷 §6.5，表 fe_tender_supplier，附录 A.100.25 TenderSupplier）。
- * 20261117-chenweihua：categories 准入品类 ProjectCategory[]、qualifications {name,validTo}[] 落 text 列。
+ * categories 准入品类 ProjectCategory[]、qualifications {name,validTo}[] 落 text 列。
  * grade A/B/C/D；creditScore 0–100；blacklisted 风险黑名单（报名拦截源）；orgType 制造商/贸易商/服务商。附录未列 version。
  */
 @Data

@@ -10,8 +10,6 @@ import java.util.List;
  * 首页仪表盘数据DTO
  * 对应前端 DashboardData 接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class DashboardDataDTO implements Serializable {

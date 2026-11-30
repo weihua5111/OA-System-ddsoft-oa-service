@@ -8,12 +8,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 「先预览 SQL 再执行」的返回结构（F3.2）。
+ * 「先预览 SQL 再执行」的返回结构（F3.2）。
  *
  * <p>借鉴 DBX / CloudBeaver 的核心交互：用户改单元格时<b>实时看到将要执行的 SQL</b>，
  * 再决定是否应用。这能把「误操作」提前到「看得见」的阶段。</p>
  *
- * @author chenweihua
  */
 @Data
 public class SqlPreviewDTO implements Serializable {

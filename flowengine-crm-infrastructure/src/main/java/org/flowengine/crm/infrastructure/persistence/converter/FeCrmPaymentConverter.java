@@ -4,7 +4,6 @@ import org.flowengine.crm.domain.entity.FeCrmPayment;
 import org.flowengine.crm.infrastructure.persistence.FeCrmPaymentPO;
 
 /**
- * 20261026-chenweihua
  * FeCrmPayment 领域实体 ↔ 持久化对象转换器（映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  */
 public final class FeCrmPaymentConverter {

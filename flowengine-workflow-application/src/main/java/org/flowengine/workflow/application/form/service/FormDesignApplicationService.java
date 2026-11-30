@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
 /**
  * 表单设计应用服务
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service("workflowFormDesignApplicationService")
 @RequiredArgsConstructor

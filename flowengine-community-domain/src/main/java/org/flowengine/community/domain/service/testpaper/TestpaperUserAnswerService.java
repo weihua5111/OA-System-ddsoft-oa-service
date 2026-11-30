@@ -11,8 +11,6 @@ import java.util.Map;
  * 解耦 Application 层与 Infrastructure 层的 Mapper 依赖。
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface TestpaperUserAnswerService {
 

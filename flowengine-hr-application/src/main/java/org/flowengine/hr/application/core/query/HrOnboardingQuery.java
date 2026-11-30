@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 入职单列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：name 模糊；status 映射实体 approvalStatus 列。
+ * name 模糊；status 映射实体 approvalStatus 列。
  */
 @Data
 @Accessors(chain = true)

@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
  * - join/leave：加入/离开任务订阅；join 后向同任务广播 presence 在线列表；
  * - presence / cursor / edit / event：透传给同任务其他在线会话，由前端协作层合并与裁决。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Component
 public class CollabTaskWsHandler extends TextWebSocketHandler {

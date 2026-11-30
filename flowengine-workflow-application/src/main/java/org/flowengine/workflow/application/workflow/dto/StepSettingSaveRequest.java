@@ -28,8 +28,6 @@ import java.util.List;
  *   <li>首次保存（无 etag）→ 传 {@code If-Match: *} 表示"无条件写入"</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Data
 @Schema(description = "批量保存步骤配置请求")
@@ -46,7 +44,7 @@ public class StepSettingSaveRequest implements Serializable {
     @Schema(description = "业务版本号（必填；用于校验版本是否冻结）")
     private Integer procVersion;
 
-    // 【20261102-chenweihua】删除顶层 procId 字段。
+    // 【 procId 字段。
     // 该字段原本只服务于 StepSettingCommandApplicationService 里
     // po.setProcId(request.getProcId() != null ? getProcId() : getModelId())，
     // 即让客户端决定 fe_wf_step_setting_legacy.proc_id 的值。而 proc_id 在本表没有任何读取依赖
@@ -86,7 +84,7 @@ public class StepSettingSaveRequest implements Serializable {
         private String opinionTip;
         private String opinionStyle;
 
-        // 【20260806-P1-fix #15/#16/#17】前端 BasicOptionsPanel UI 字段，DB 列已就绪
+        // 【 #15/#16/#17】前端 BasicOptionsPanel UI 字段，DB 列已就绪
         /** 评价名称 */
         private String evaluateName;
         /** 反馈文案 */

@@ -3,8 +3,7 @@ package org.flowengine.form.api.formdata.dto;
 import lombok.Data;
 
 /**
- * 20260723-物理表信息 VO（管理员页面用）
- * @author 陈伟华
+ * VO（管理员页面用）
  */
 @Data
 public class PhysicalTableInfoVO {

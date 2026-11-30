@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 流程实例定时提交持久化对象 - 对应 fe_wf_timing_submit 表
  * 用于存储定时提交的任务配置信息
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @TableName("fe_wf_timing_submit")

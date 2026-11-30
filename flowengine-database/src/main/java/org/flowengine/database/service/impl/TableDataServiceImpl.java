@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 20261013-chenweihua: 表数据行编辑服务实现（B2）。
+ * 表数据行编辑服务实现（B2）。
  *
  * <h2>本类的七步流程（对应清单 F3.1，逐步落地）</h2>
  * <ol>
@@ -43,7 +43,6 @@ import java.util.Map;
  * 结构保护在 {@code TableObjectServiceImpl} 与 {@code SqlEditorServiceImpl} 里，
  * 三者职责不重叠。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -55,7 +54,7 @@ public class TableDataServiceImpl implements ITableDataService {
     private final DynamicTableGuard dynamicTableGuard;
 
     /**
-     * 20261013-chenweihua: 审计专用 JdbcTemplate（走<b>主库</b>，不是被操作的业务连接）。
+     * 审计专用 JdbcTemplate（走<b>主库</b>，不是被操作的业务连接）。
      *
      * <p>用 Spring 容器里的默认数据源注入。理由：批量更新失败时整批要回滚，
      * 若审计与业务在同一个事务里，回滚会把审计记录一起抹掉 ——
@@ -102,7 +101,7 @@ public class TableDataServiceImpl implements ITableDataService {
         Map<String, String> columnTypes = resolveColumns(jdbc, schema, tbl,
                 dto.getRow() == null ? Map.of() : dto.getRow(),
                 dto.getPkColumns() == null ? Map.of() : dto.getPkColumns());
-        // 20261014-chenweihua: 这里必须传「被更新的列」= row 的 key。
+        // 这里必须传「被更新的列」= row 的 key。
         // 原来传的是 resolveColumns 的合并结果（业务列 + 主键列），
         //    于是「主键出现在被更新列里」这条判断恒为真，
         //    只要按契约传 pkColumns（它是 WHERE 条件，必传）就必然抛「不允许修改主键列」
@@ -268,7 +267,7 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     /**
-     * 20261013-chenweihua: 三种预览走同一条构建路径。
+     * 三种预览走同一条构建路径。
      *
      * <p><b>这是验收项 A8 的核心</b>：预览与执行必须调用<b>同一个</b>
      * {@link RowSqlBuilder} 方法。分开写两份拼串逻辑，迟早会不一致，
@@ -352,7 +351,7 @@ public class TableDataServiceImpl implements ITableDataService {
         if (updates == null || updates.isEmpty()) {
             throw new ServiceException("批量更新没有待提交的改动");
         }
-        // 20261014-chenweihua（清单 F3.3 / 验收 A9）：这里是真数据库事务，不是口头保证。
+        // F3.3 / 验收 A9）：这里是真数据库事务，不是口头保证。
         //
         // 此前实现只逐行调 updateRow（各自 autoCommit），失败时却在给用户的报错里写
         // 「本次批量更新已全部回滚（前面成功的 N 行不会生效）」—— 实测第 1 行已经落库，
@@ -413,7 +412,7 @@ public class TableDataServiceImpl implements ITableDataService {
     // ==================== 校验辅助 ====================
 
     /**
-     * 20261013-chenweihua: 解析并校验所有涉及列，返回 {@code 列名 → 归一化类型}。
+     * 解析并校验所有涉及列，返回 {@code 列名 → 归一化类型}。
      *
      * <p>列必须<b>实际存在</b>，不能只做格式校验 ——
      * 格式合法但表里没有这一列的 UPDATE 会直接被 PG 拒绝，
@@ -456,7 +455,7 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     /**
-     * 20261013-chenweihua: 乐观锁 —— 检测「我读到的值是否还是当前值」。
+     * 乐观锁 —— 检测「我读到的值是否还是当前值」。
      *
      * <p>两个人同时打开同一行编辑时，后保存者会静默覆盖先保存者的改动。
      * 带 {@code expectedRow} 时可检测出这种冲突并明确报错。</p>
@@ -502,7 +501,7 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     /**
-     * 20261013-chenweihua: 按列真实类型转换值。
+     * 按列真实类型转换值。
      *
      * <p>主要是 JSONB 列：前端传来的通常是 JSON 字符串，必须<b>校验合法性</b>，
      * 非法时明确报错而不是让 PG 报晦涩的原文，更不能静默截断。</p>
@@ -533,7 +532,7 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     /**
-     * 20261013-chenweihua: JSONB 合法性校验。
+     * JSONB 合法性校验。
      *
      * <p><b>禁止对 JSONB 做字符串截断</b> —— 这是旧映射表踩过的坑：
      * 截断后的 JSON 依然「看起来是字符串」，能存进 varchar，
@@ -568,7 +567,7 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     /**
-     * 20261014-chenweihua: 把已校验的 JSON 文本包成<b>驱动可识别为 jsonb 的参数</b>。
+     * 把已校验的 JSON 文本包成<b>驱动可识别为 jsonb 的参数</b>。
      *
      * <p>不包会怎样：{@code jdbc.update(sql, String)} 走 {@code setString}，
      * PG 收到的是 {@code character varying}，而目标是 jsonb 列
@@ -601,7 +600,7 @@ public class TableDataServiceImpl implements ITableDataService {
     // ==================== 审计 ====================
 
     /**
-     * 20261013-chenweihua: 写数据编辑审计（F3.5）。
+     * 写数据编辑审计（F3.5）。
      *
      * <p>审计写入失败<b>不阻断</b>业务操作：审计表写不进去就让用户改不了数据，
      * 是本末倒置。但必须打 ERROR 日志，让「审计失效」这件事本身可被察觉。</p>
@@ -687,14 +686,14 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     private JdbcTemplate jdbcTemplate(Long connectionId) {
-        // 20261123-chenweihua：行数据维护直接写外部库，绕过 MyBatis 插件链，故走受演示模式守卫的实例
+        // 行数据维护直接写外部库，绕过 MyBatis 插件链，故走受演示模式守卫的实例
         return org.flowengine.common.mybatis.demo.DemoModeJdbcTemplate.wrap(resolveDataSource(connectionId));
     }
 
     /**
      * 解析（并缓存）某个连接对应的 {@link javax.sql.DataSource}。
      *
-     * <p>20261014-chenweihua：从 {@link #jdbcTemplate(Long)} 抽出来，因为批量事务必须拿到
+     * <p>：从 {@link #jdbcTemplate(Long)} 抽出来，因为批量事务必须拿到
      * 同一个 DataSource 实例当作事务键 —— {@code DataSourceUtils} 是按 DataSource 对象
      * 绑定连接的，若每次都 new 一个 DataSource，事务里的事务与 JdbcTemplate 取到的连接不是同一条，
      * 回滚就只会回滚「最后一条」。</p>

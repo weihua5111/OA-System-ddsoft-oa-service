@@ -14,15 +14,13 @@ import java.util.stream.Collectors;
  * 搜索收藏仓储适配器（DDD Infrastructure 层）
  * 通过 SearchFavoriteMapper 操作 fe_search_favorite 表。
  * <p>
- * 20261013-A0-2 lane 架构整改：application 层不再穿透 Mapper/PO。
+ * 2 lane 架构整改：application 层不再穿透 Mapper/PO。
  * <p>
  * <b>薄委托</b>：本类只做 PO ↔ 领域模型互转，SQL 过滤条件与排序一字不加不减——
  * {@code ORDER BY sort_order ASC} 全部留在 Mapper 里，避免同一条口径出现两份实现后各自漂移。
  * <p>
  * 刻意不加 {@code @Primary}：本端口目前只有这一个实现，不需要用 @Primary 掩盖未来的多实现冲突。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -33,7 +31,7 @@ public class SearchFavoriteRepositoryAdapter implements SearchFavoriteRepository
     @Override
     public SearchFavorite insert(SearchFavorite favorite) {
         SearchFavoritePO po = convertToPO(favorite);
-        // 20261013-A0-2 Mapper#insert 会把 MP ASSIGN_ID 生成的主键回填到 po 上，
+        // Mapper#insert 会把 MP ASSIGN_ID 生成的主键回填到 po 上，
         // 转回领域模型后返回，调用方才能拿到新增记录的 id
         searchFavoriteMapper.insert(po);
         return convertToDomain(po);

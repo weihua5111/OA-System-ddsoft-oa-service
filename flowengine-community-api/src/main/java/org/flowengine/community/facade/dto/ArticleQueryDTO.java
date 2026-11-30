@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 文章查询DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "文章查询条件")
 public record ArticleQueryDTO(

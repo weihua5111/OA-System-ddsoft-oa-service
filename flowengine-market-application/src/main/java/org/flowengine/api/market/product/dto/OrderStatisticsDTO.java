@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 /**
  * 订单统计 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "订单统计")
 @Data

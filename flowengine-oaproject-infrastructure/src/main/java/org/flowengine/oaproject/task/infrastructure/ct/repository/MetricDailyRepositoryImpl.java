@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 
 /**
- * 20261116-chenweihua：度量快照仓储实现（ct 重构 T0-07）
+ * 度量快照仓储实现（ct 重构 T0-07）
  * upsert 幂等：同 stat_date+set_id 重复执行只更新不重复插入。
  */
 @Repository

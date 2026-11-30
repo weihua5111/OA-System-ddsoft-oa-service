@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 培训报名应用服务接口（资源 trainingEnrollment）。
- * 20261117-chenweihua：create=报名（仅启用中计划、课程属计划组合、员工在职且落适用部门、
+ * create=报名（仅启用中计划、课程属计划组合、员工在职且落适用部门、
  * 三键 (planId,courseId,userId) 非取消态防重——uk_hr_training_enrollment 部分唯一索引库级兜底、
  * 名额每计划每课程 10 人非取消计数（DTO 冻结无名额字段，enrollment.vue 演示口径常量承接）），
  * 服务端置 enrolled/score=0/credits=0/certificate=[]；update 承载状态机：enrolled→attended 签到 /

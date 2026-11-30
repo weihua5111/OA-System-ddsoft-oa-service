@@ -6,9 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
 
 /**
- * 20260328-陈伟华-表单设计保存 DTO
+ * 表单设计保存 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "表单设计保存")
 public class FormDesignSaveDTO implements Serializable {

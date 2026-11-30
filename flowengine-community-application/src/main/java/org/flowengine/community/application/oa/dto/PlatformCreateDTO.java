@@ -5,8 +5,6 @@ import java.math.BigDecimal;
 /**
  * 平台管理创建/更新 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public class PlatformCreateDTO {
 

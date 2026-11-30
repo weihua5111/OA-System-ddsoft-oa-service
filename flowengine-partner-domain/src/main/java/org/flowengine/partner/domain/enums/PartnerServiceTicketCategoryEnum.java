@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 服务工单分类（契约 05 卷 §5.4 / 附录 A.100.11，service.ts TicketCategory）。
- * 20261116-chenweihua：六值，与知识库条目分类同字典；create 防御性枚举校验（§5.13）。
+ * 六值，与知识库条目分类同字典；create 防御性枚举校验（§5.13）。
  */
 @Getter
 public enum PartnerServiceTicketCategoryEnum {

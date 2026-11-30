@@ -15,8 +15,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 任务风险事件Controller（B-P2-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @RestController
 @RequestMapping("/oa/task/risk")

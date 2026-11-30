@@ -10,8 +10,6 @@ import org.flowengine.business.domain.po.FeBusinessConfigCategoryPO;
 /**
  * 业务配置分类Mapper接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface FeBusinessConfigCategoryMapper extends BaseMapper<FeBusinessConfigCategoryPO> {

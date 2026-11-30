@@ -5,7 +5,7 @@ import org.flowengine.answer.domain.entity.QaTag;
 
 /**
  * 标签 VO（管理端分页 / 热门标签云，前后端契约）。
- * 20261127-chenweihua：只暴露前端消费的三列，禁止实体直出——
+ * 只暴露前端消费的三列，禁止实体直出——
  * tenantId/delFlag/createBy/updateBy 等内部列不进响应。
  */
 @Data

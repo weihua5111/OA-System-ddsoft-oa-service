@@ -14,7 +14,6 @@ import java.util.List;
 /**
  * 用户 业务层
  *
- * @author 陈伟华
  */
 public interface ISysUserService {
 

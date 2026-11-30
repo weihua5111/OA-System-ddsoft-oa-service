@@ -11,8 +11,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * CqrsMetrics 单元测试
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-07-25
  */
 @DisplayName("CqrsMetrics 指标测试")
 @Tag("dev")

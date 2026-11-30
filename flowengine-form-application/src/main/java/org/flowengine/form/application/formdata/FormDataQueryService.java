@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261013-chenweihua: 表单数据查询服务（批次 B7 / F7.2 F7.3 F7.5）
+ * 表单数据查询服务（批次 B7 / F7.2 F7.3 F7.5）
  *
  * <p>职责：列表查询 + 退役字段裁剪 + 记录数实时统计。</p>
  *
@@ -29,7 +29,6 @@ import java.util.Set;
  *       就能读到本不该返回的字段。裁剪是<b>服务端</b>的数据契约，不是前端的责任。</li>
  * </ul>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -45,7 +44,7 @@ public class FormDataQueryService {
     private static final String LIFECYCLE_RETIRED = "RETIRED";
 
     /**
-     * 20261014-chenweihua: JSONB 兜底列名（与建表模板 F4.2 的字面量一致）。
+     * JSONB 兜底列名（与建表模板 F4.2 的字面量一致）。
      * 查询返回里永远剔除它，理由见 {@link #trimRetiredFields} 的注释。
      */
     private static final String FALLBACK_COLUMN = "f_ext";
@@ -105,7 +104,7 @@ public class FormDataQueryService {
             total = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tableName)
                     + " WHERE " + whereSql, Long.class, args.toArray());
-            // 20261013-chenweihua: LIMIT/OFFSET 必须并入同一个参数数组，
+            // LIMIT/OFFSET 必须并入同一个参数数组，
             //    不能写成 queryForList(sql, args.toArray(), size, offset)。
             //
             // 为什么：JdbcTemplate 没有 (String, Object[], 追加参数...) 这个签名，
@@ -147,7 +146,7 @@ public class FormDataQueryService {
      * <p>这里查的是<b>本轮的</b>字段元数据（绕过 {@code fieldMetaCache}），
      * 判据来自 DB 真实状态。见类注释对缓存与前端清单的说明。</p>
      *
-     * <p>20261014-chenweihua: {@code f_ext} 兜底列<b>永远剔除</b>。F4.2 起建表模板含
+     * <p>: {@code f_ext} 兜底列<b>永远剔除</b>。F4.2 起建表模板含
      * {@code f_ext JSONB}，且存量表也已回填（V20261014_01）。它以 {@code f_} 开头，
      * 前端数据页的列是「从行 key 并集推导」的，不排除就会多出一列永远为 null 的
      * {@code f_ext} —— 这正是 F4.2 注释要求的「对账逻辑必须显式排除 f_ext」。
@@ -231,7 +230,7 @@ public class FormDataQueryService {
         if (tableName == null) {
             return 0L;
         }
-        // 20261018-chenweihua（M-7）：此处刻意不加 tenant_id 条件。
+        // 此处刻意不加 tenant_id 条件。
         // 它统计的是「这张物理表里一共多少行」这个客观事实，写回
         // fe_frm_physical_table.record_count 作为容量元数据；
         // 加了租户条件后这个数字会随查询者的租户而变，元数据就不再是元数据了。
@@ -282,7 +281,7 @@ public class FormDataQueryService {
     /**
      * 把「租户 + 数据权限」翻译成 WHERE 片段（与跨版本查询同语义，各自独立以免跨模块耦合）。
      *
-     * <p>20261018-chenweihua-安全整改（M-7）：新增租户维度。
+     * <p>：新增租户维度。
      * 原实现只处理数据权限（unlimited / dept / starter），完全没有 tenant 分支，
      * 而动态数据表又不过 MP 租户拦截器 —— 等于表单数据跨租户完全可见。</p>
      *

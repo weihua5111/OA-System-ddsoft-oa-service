@@ -9,7 +9,7 @@ import java.io.Serializable;
 
 /**
  * 自动派单结果出参。
- * 20261007-chenweihua：P3-7 的 {@code POST /reservation/dispatch/auto} 必须回答
+ * 7 的 {@code POST /reservation/dispatch/auto} 必须回答
  * 「派给谁了、为什么是他、如果没派出去卡在哪一步」。
  *
  * <p>三态用 {@code outcome} 表达而不是让前端按 providerUserId 是否为空去猜：

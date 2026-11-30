@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 我的工作应用服务（20261127-chenweihua，契约 05 §29，B12）
+ * 我的工作应用服务（，契约 05 §29，B12）
  * <p>
  * tasks=我负责（assignee_id）或参与（pm_task_user）；安全角色任务按我的项目角色过滤，
  * 与任务列表同口径，避免「我的工作」成为安全任务的旁路。

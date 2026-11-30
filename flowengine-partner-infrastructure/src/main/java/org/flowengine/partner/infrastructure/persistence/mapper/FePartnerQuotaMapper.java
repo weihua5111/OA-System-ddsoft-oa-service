@@ -6,7 +6,6 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerQuotaPO;
 
 /**
  * fe_partner_quota Mapper（零 XML、零裸 SQL，契约 00 §4）。
- * 20261116-chenweihua。
  */
 @Mapper
 public interface FePartnerQuotaMapper extends BaseMapper<FePartnerQuotaPO> {

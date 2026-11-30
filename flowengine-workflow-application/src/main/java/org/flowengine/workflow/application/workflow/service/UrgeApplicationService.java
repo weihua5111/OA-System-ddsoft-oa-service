@@ -34,8 +34,6 @@ import java.util.Map;
 /**
  * 催办应用服务 - 负责催办业务流程编排
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 public class UrgeApplicationService {

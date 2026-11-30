@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 多态附件应用服务（20261127-chenweihua，契约 05 §20）
+ * 多态附件应用服务（，契约 05 §20）
  * <p>
  * 文件本体由前端直传 OSS，这里只登记 ossId；50MB 上限防超大文件拖垮预览与下载；
  * projectId 从目标对象反查，删除仅本人或项目负责人。

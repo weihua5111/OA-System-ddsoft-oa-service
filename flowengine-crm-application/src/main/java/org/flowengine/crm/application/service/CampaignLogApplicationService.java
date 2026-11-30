@@ -19,18 +19,18 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 营销活动日志应用服务。
  *
- * <p>20261030-chenweihua：编排日志读写与事务边界，<b>只注入 Repository 端口</b>（规范 R4）。
+ * <p>：编排日志读写与事务边界，<b>只注入 Repository 端口</b>（规范 R4）。
  *
  * <p>日志发布前先确认活动存在：活动已被删除还允许往里写日志的话，
  * 这些日志永远没有入口被读到，等于把脏数据静默留在库里。
  *
- * <p><b>列表不按登录人收敛</b>（20261106-chenweihua 审计 C-2 豁免档）：日志是活动详情页的页签，
+ * <p><b>列表不按登录人收敛</b>（ 审计 C-2 豁免档）：日志是活动详情页的页签，
  * 取数按 campaign_id —— 可见性跟着活动走（活动列表已收敛），
  * 表里的 creator_id 是「谁写的这条日志」，按它过滤会把同事在同一活动下写的日志藏掉。
  */
 @Slf4j
 /**
- * 20261030-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀，
+ * 显式 Bean 名，CRM 模块统一 crm 前缀，
  * 避免与其它模块同名类抢名导致启动失败。
  */
 @Service("crmCampaignLogApplicationService")
@@ -89,10 +89,10 @@ public class CampaignLogApplicationService {
 
     /**
      * 删除一条日志。
-     * 20261030-chenweihua：只有发布人自己能删 ——
+     * 只有发布人自己能删 ——
      * 活动日志是复盘的原始记录，允许别人删会让「复盘结论为什么变了」无从追溯。
      *
-     * <p>20261106-chenweihua（审计 C-2）：这段判定改走统一的 {@code CrmScopeGuard}。
+     * <p> C-2）：这段判定改走统一的 {@code CrmScopeGuard}。
      * 此前是手写的「超管 或 creator_id == 我」，但写成 current != null && ...：
      * 取不到登录人时整个条件为假，等于没有身份依据也能删。守卫的语义是拿不到身份就 403，
      * 且越权尝试会留 warn 日志 —— 这两条都是这里本来就该有的。

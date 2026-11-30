@@ -17,8 +17,6 @@ import java.time.LocalDateTime;
  * <p>状态枚举见 {@link org.flowengine.oaproject.task.common.constant.OaTaskStatus}：
  * 1草稿 2待开始 3进行中 4待提交 5待验收 6已完成 7已暂停 8已取消 9已结束。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName(value = "collab_task", autoResultMap = true)
@@ -71,7 +69,7 @@ public class CollabTaskPO implements Serializable {
     /** 抄送人ID(逗号分隔) */
     private String ccIds;
 
-    /** 监控人ID(逗号分隔)，20261022-chenweihua 新增；权限与选人逻辑以后定义 */
+    /** 监控人ID(逗号分隔)， 新增；权限与选人逻辑以后定义 */
     private String monitorIds;
 
     /** 分配方式 single/multi/role/claim */
@@ -83,10 +81,10 @@ public class CollabTaskPO implements Serializable {
     /** 所属项目ID(主归属，单值) */
     private Long projectId;
 
-    /** 相关项目ID(逗号分隔)，20261022-chenweihua 新增；区别于 projectId 主归属 */
+    /** 相关项目ID(逗号分隔)， 新增；区别于 projectId 主归属 */
     private String projectIds;
 
-    /** 相关OKR目标ID(逗号分隔)，20261022-chenweihua 新增 */
+    /** 相关OKR目标ID(逗号分隔)， 新增 */
     private String goalIds;
 
     /** 所属模块/分类ID */

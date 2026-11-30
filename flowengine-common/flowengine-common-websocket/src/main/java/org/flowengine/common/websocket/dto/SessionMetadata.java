@@ -8,7 +8,6 @@ import java.time.Instant;
 /**
  * WebSocket 会话元数据（用于心跳检测和集群路由）
  *
- * @author zendwang
  */
 @Data
 public class SessionMetadata {

@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * 伙伴合同/客户关联应用服务（契约 01 卷资源 contractRel，owner 档子资源）。
- * 20261115-chenweihua：只注入 Repository 端口（合同关联端口 + 主档端口）。
+ * 只注入 Repository 端口（合同关联端口 + 主档端口）。
  *
  * <p><b>归属借父伙伴推导</b>：合同关联表无 owner_id/dept_id 列。
  * 列表经 {@link PartnerSubResourceScope} 收敛；单条操作加载父伙伴后走 {@link PartnerScopeGuard#assertScope}。

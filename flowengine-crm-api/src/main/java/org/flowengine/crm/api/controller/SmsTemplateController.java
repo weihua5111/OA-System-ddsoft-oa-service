@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 短信模板接口（BP-07）。
  *
- * <p>20261102-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
+ * <p>：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 R5）。
  */
 @Slf4j
 @RestController("crmSmsTemplateController")
@@ -53,7 +53,7 @@ public class SmsTemplateController {
     /**
      * 模板库选择面板用的选项列表。
      *
-     * <p>20261102-chenweihua：原型《从短信模板库选择》面板的列是
+     * <p>：原型《从短信模板库选择》面板的列是
      * 模板内容 / 所属分类 / 操作，所以这里给的是带分类名的 VO。
      */
     @SaCheckPermission("crm:sms-template:list")

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 公共 meta 应用服务（20261127-chenweihua，契约 05 §30，B12）
+ * 公共 meta 应用服务（，契约 05 §30，B12）
  * <p>
  * users=轻量选人投影（上限 50，登录即可）；enums=前端下拉字典静态映射，
  * 取值与实体/迁移默认值对齐（priority P0–P3、status 四类别、work_type、subject、dep_type 等）。

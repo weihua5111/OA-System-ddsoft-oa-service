@@ -9,7 +9,7 @@
 -- 幂等：ADD COLUMN IF NOT EXISTS，可重复执行。
 -- =====================================================================
 
--- 20261020-chenweihua 基础配置表新增「新标签页默认URL」列（varchar(500)，与前端输入上限一致）
+-- 基础配置表新增「新标签页默认URL」列（varchar(500)，与前端输入上限一致）
 ALTER TABLE public.system_basic_config
     ADD COLUMN IF NOT EXISTS new_tab_default_url character varying(500);
 

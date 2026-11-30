@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 表单版本DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "表单版本")

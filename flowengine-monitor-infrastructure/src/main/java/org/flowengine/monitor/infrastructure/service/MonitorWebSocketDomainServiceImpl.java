@@ -16,7 +16,6 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * WebSocket监控领域服务实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

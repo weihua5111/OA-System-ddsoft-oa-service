@@ -13,8 +13,6 @@ import org.springframework.stereotype.Component;
  * 将 WorkflowWorkNameExpressionPO 转换为领域模型 WorkNameExpression，
  * 通过 WorkflowExpressionMapper 操作 fe_workflow_work_name_expression 表。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor

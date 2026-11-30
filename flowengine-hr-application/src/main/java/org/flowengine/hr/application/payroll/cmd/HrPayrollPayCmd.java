@@ -11,7 +11,7 @@ import java.io.Serializable;
 
 /**
  * 发放登记入参（前端 payroll-effects.ts payRun L457 签名：runId/paidTime/voucher）。
- * 20261117-chenweihua：paidTime 空串=服务端当前时刻（前端 localTimestamp 兜底同口径），
+ * paidTime 空串=服务端当前时刻（前端 localTimestamp 兜底同口径），
  * 非空须为 yyyy-MM-dd HH:mm[:ss]（normalizeDatetime 口径）；voucher 为 FR-PAY-08 凭证附件
  * JSON 整块（[{name,url}]，JsonBlock 桥接：前端发数组/对象收敛 compact 文本，字符串透传）。
  */

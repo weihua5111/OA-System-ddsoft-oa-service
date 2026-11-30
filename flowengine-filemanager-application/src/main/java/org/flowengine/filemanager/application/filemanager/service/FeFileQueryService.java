@@ -15,9 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260401-文件查询服务
  * 高性能拆分：按业务域拆分Service，单类≤300行，单方法≤30行
- * 
+ *
  * 2026-09-07-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  * 2026-09-09-chenweihua-增加缓存使用：集成FeFileManagerCacheService
  */
@@ -28,20 +27,20 @@ public class FeFileQueryService {
     private final FileManagerRepository fileManagerRepository;
     private final FileRecycleRepository recycleRepository;
     private final FeFileManagerCacheService cacheService;
-    // 20261026-chenweihua：侧栏计数需要「最近使用/收藏/常用」与「分享」的真实总数
+    // 侧栏计数需要「最近使用/收藏/常用」与「分享」的真实总数
     private final FileUserRecordRepository userRecordRepository;
     private final FileShareRepository shareRepository;
 
     /**
-     * 20261005-陈伟华-P1-浏览计数节流窗口：同一文件在窗口内只递增一次浏览数，
+     * P1-浏览计数节流窗口：同一文件在窗口内只递增一次浏览数，
      * 避免缓存未命中的高频访问（列表轮询/预览/详情）反复刷计数。
      */
     private static final long BROWSE_COUNT_THROTTLE_SECONDS = 10 * 60;
 
-    /** 20261005-陈伟华-P1：列表缩略图地址前缀，与 FeFileManagerController /thumbnail/{fileId} 端点对应 */
+    /** 列表缩略图地址前缀，与 FeFileManagerController /thumbnail/{fileId} 端点对应 */
     private static final String THUMBNAIL_PATH_PREFIX = "/fe/file-manager/thumbnail/";
 
-    /** 20261005-陈伟华-P1：判断后缀是否为图片（与预览服务的图片类型清单保持一致） */
+    /** 判断后缀是否为图片（与预览服务的图片类型清单保持一致） */
     private static boolean isImageSuffix(String suffix) {
         if (suffix == null) {
             return false;
@@ -65,7 +64,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261026-chenweihua：侧栏各入口的数量（格式「全部文件(43)」）。
+     * 侧栏各入口的数量（格式「全部文件(43)」）。
      *
      * <p>一次性返回 7 个计数而不是让前端逐项调用：侧栏在首屏就要渲染完，
      * 7 个请求会明显拖慢首屏且容易闪烁；这些 count 都是带索引的轻量 COUNT，
@@ -77,7 +76,7 @@ public class FeFileQueryService {
      *               与列表接口同口径，不能直接用 type=1 的总记录数（那含未达阈值的流水）；<br>
      * · recycle —— 回收站记录数。</p>
      *
-     * <p>20261030-chenweihua：recent/favorite/common 三个计数与列表严格同口径 ——
+     * <p>：recent/favorite/common 三个计数与列表严格同口径 ——
      * 底层 SQL 都带上了「软删除 + 物理缺失(file_exists=0) + 孤儿记录」过滤，
      * 因此不会出现「侧栏写着 5、点进去列表空白」。物理缺失靠列表回写 file_exists 自愈，
      * 见 {@code FeFileUserRecordService.filterMissingFiles}。</p>
@@ -104,11 +103,9 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260401-查询文件列表（分页）
-     * 20260909-使用数据库file_exists字段过滤物理文件不存在的记录
-     * 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
-     * 20260909-chenweihua-修复分页bug：total应该为数据库总记录数，而非当前页记录数
-     * 20261005-chenweihua-P3-25 全文检索：fileName 检索词已下沉到 SQL，按
+     * 数据库标记不存在的不显示，无标记的检测物理文件
+     * 修复分页bug：total应该为数据库总记录数，而非当前页记录数
+     * P3-25 全文检索：fileName 检索词已下沉到 SQL，按
      *   文件名/标签/描述三字段匹配（pg_trgm 索引加速），并按命中字段相关度排序；
      *   本方法签名与返回结构不变，调用方零改动。
      */
@@ -131,8 +128,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260401-查询根目录文件（无分页，兼容管理端/旧接口调用）
-     * 20260910-修复：过滤物理文件不存在的记录
+     * 过滤物理文件不存在的记录
      */
     public List<Map<String, Object>> findRootFiles(String userId, String recycleFlag) {
         log.info("查询根目录文件: userId={}, recycleFlag={}", userId, recycleFlag);
@@ -147,7 +143,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261005-陈伟华：P1 分页下沉 SQL——查询根目录文件（分页版）
+     * P1 分页下沉 SQL——查询根目录文件（分页版）
      *   去掉「全量查询 + 逐文件磁盘 stat + 内存分页」，改为 SQL 侧 count + LIMIT/OFFSET 分页，
      *   物理缺失过滤按 findFileList 同口径在页级执行（total 取 SQL count，口径与全库一致）；
      *   权限语义（创建者/公开/授权）与 ORDER BY 与 selectRootFiles 完全一致，顺序稳定。
@@ -165,8 +161,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260401-查询子目录文件（无分页，兼容管理端/旧接口调用）
-     * 20260910-修复：过滤物理文件不存在的记录
+     * 过滤物理文件不存在的记录
      */
     public List<Map<String, Object>> findChildFiles(Long parentId, String userId, String recycleFlag) {
         log.info("查询子目录文件: parentId={}, userId={}, recycleFlag={}", parentId, userId, recycleFlag);
@@ -181,7 +176,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261005-陈伟华：P1 分页下沉 SQL——查询子目录文件（分页版）
+     * P1 分页下沉 SQL——查询子目录文件（分页版）
      *   与 findRootFiles 同口径：SQL count + LIMIT/OFFSET 分页，页级物理缺失过滤，
      *   权限语义与 ORDER BY 与 selectChildFiles 完全一致，顺序稳定。
      */
@@ -198,7 +193,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261116-chenweihua：性能优化——一次取文件夹下所有层级的文档（帮文库深度查询）。
+     * 性能优化——一次取文件夹下所有层级的文档（帮文库深度查询）。
      *
      * <p>原实现是前端逐文件夹 BFS 调 /children：每个文件夹一次请求、层间串行，
      * 且每次请求后端都要对页内每个文件做磁盘 stat，冷加载首页 = 几十个请求 × 每请求上百次 stat。
@@ -215,7 +210,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261109-chenweihua：群文件列表（分页）。
+     * 群文件列表（分页）。
      * <p>与普通文件列表不同，这里不做单个文件的权限过滤——群文件的可访问性由 IM 侧
      * 「当前用户是否群成员」统一校验，否则新入群成员看不到历史文件、退群成员仍能访问。
      * 物理文件缺失的记录仍按统一口径过滤。
@@ -230,17 +225,15 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261109-chenweihua：查询目录下已有文件的访问地址，供历史群文件回填去重。
+     * 查询目录下已有文件的访问地址，供历史群文件回填去重。
      */
     public List<String> listFileHrefs(Long parentId) {
         return fileManagerRepository.selectHrefsByParent(parentId);
     }
 
     /**
-     * 20260401-根据文件ID查询
-     * 20260603-增加浏览时自动计数
-     * 20260909-chenweihua-增加缓存：先从缓存获取，缓存未命中再查询数据库
-     * 20260909-chenweihua-修复缓存数据完整性：缓存应该包含完整的文件信息
+     * 增加缓存：先从缓存获取，缓存未命中再查询数据库
+     * 修复缓存数据完整性：缓存应该包含完整的文件信息
      */
     public Map<String, Object> findById(Long fileId) {
         // 先从缓存获取
@@ -255,7 +248,7 @@ public class FeFileQueryService {
         if (file.isPresent()) {
             var fileLibrary = file.get();
             
-            // 20261005-陈伟华-P1：浏览计数节流——同窗口内只真实递增一次，
+            // 浏览计数节流——同窗口内只真实递增一次，
             // 减少缓存未命中路径的写放大（未命中本身已是高频路径，不能再每次写库）
             if (cacheService.tryAcquireBrowseCountSlot(fileId, BROWSE_COUNT_THROTTLE_SECONDS)) {
                 fileManagerRepository.incrementBrowseCount(fileId);
@@ -297,14 +290,13 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260401-查询所有文件夹（用于树形选择）
      */
     public List<Map<String, Object>> findAllFolders(String userId) {
         return fileManagerRepository.selectAllFolders(userId);
     }
 
     /**
-     * 20261114-chenweihua：侧栏「全部文件」目录树里的文件节点。
+     * 侧栏「全部文件」目录树里的文件节点。
      *
      * <p>与 findAllFolders 成对使用：目录树既要子目录也要文件，
      * 前端拿同一口径的两份扁平列表在本地构树，展开任意层级都不再发请求。
@@ -316,8 +308,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260401-查询回收站列表
-     * 20260604-100%对齐：返回结构使用 "list" 字段（与j系统一致）
+     * 返回结构使用 "list" 字段（与j系统一致）
      */
     public Map<String, Object> findRecycleList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -327,8 +318,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260407-查询最近访问文件
-     * 20261001-陈伟华：过滤物理文件不存在的记录
+     * 过滤物理文件不存在的记录
      */
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -339,8 +329,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260407-查询收藏/常用文件
-     * 20261001-陈伟华：过滤物理文件不存在的记录
+     * 过滤物理文件不存在的记录
      */
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -351,28 +340,24 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260407-记录最近访问
      */
     public void recordRecentAccess(String userId, Long fileId) {
         fileManagerRepository.insertRecentAccess(userId, fileId);
     }
 
     /**
-     * 20260407-查询子文件夹列表
      */
     public List<Map<String, Object>> findChildFolders(Long parentId, String userId) {
         return fileManagerRepository.selectChildFolders(parentId, userId);
     }
 
     /**
-     * 20260407-在文库中搜索文件
      */
     public List<Map<String, Object>> searchFilesInLibrary(Long libraryId, String fileName, String userId) {
         return fileManagerRepository.selectFilesInLibraryByName(libraryId, fileName, userId);
     }
 
     /**
-     * 20260428-在文库中搜索文件（分页）
      */
     public Map<String, Object> searchInLibrary(Long libraryId, String keyword, String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -382,7 +367,6 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260428-获取树形目录
      * @param parentId 父目录ID，null表示获取根目录
      * @param userId 用户ID
      * @param recursive 是否递归获取子目录
@@ -404,7 +388,6 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260428-获取根目录树
      */
     public List<Map<String, Object>> getRootTree(String userId) {
         return getFileTree(null, userId, true);
@@ -413,7 +396,6 @@ public class FeFileQueryService {
     // ==================== 20260603 全局文件搜索 ====================
 
     /**
-     * 20260603-全局搜索文件
      * 支持按文件名、文件描述、标签、后缀搜索
      * 支持按文件类型筛选
      * 返回分页结果
@@ -426,7 +408,7 @@ public class FeFileQueryService {
      * @return 分页结果
      */
     public Map<String, Object> searchAllFiles(String keyword, String fileType, String userId, int pageNo, int pageSize) {
-        // 20261115-chenweihua：P1-10 旧签名保留并委托新查询对象口径，既有调用方行为不变
+        // P1-10 旧签名保留并委托新查询对象口径，既有调用方行为不变
         FileSearchQuery query = new FileSearchQuery();
         query.setKeyword(keyword);
         query.setFileType(fileType);
@@ -434,7 +416,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261115-chenweihua：P1-10 高级筛选全局搜索（类型/时间区间/大小区间 + 服务端排序）。
+     * 10 高级筛选全局搜索（类型/时间区间/大小区间 + 服务端排序）。
      * userId 由服务端注入而非取自 query，防止前端伪造他人身份绕过 ACL。
      *
      * @param query    筛选条件（keyword/fileType/createTimeStart/createTimeEnd/sizeMin/sizeMax/sortField/sortOrder）
@@ -451,13 +433,13 @@ public class FeFileQueryService {
         List<Map<String, Object>> list = fileManagerRepository.searchAllFiles(query);
         Integer total = fileManagerRepository.searchAllFilesCount(query);
 
-        // 20261001-陈伟华：全局搜索结果同样过滤物理文件不存在的记录
+        // 全局搜索结果同样过滤物理文件不存在的记录
         List<Map<String, Object>> filteredList = addFileExistsStatusWithFilter(list, true);
         return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
-     * 20261115-chenweihua：P1-10 排序白名单归一化（XML choose 之外的第二道防线，双层兜底）；
+     * 10 排序白名单归一化（XML choose 之外的第二道防线，双层兜底）；
      * 大小/时间区间下界大于上界时交换，避免用户填反导致恒为空结果集。
      */
     private void normalizeSearchQuery(FileSearchQuery query) {
@@ -474,7 +456,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261001-陈伟华：兼容读取 Map 字段，优先 camelCase（MyBatis SQL 别名），
+     * 兼容读取 Map 字段，优先 camelCase（MyBatis SQL 别名），
      * 其次 snake_case，二者均无则返回 null。避免 SQL 返回 fileType/filePath/fileHref
      * 而代码读取 file_type/file_path/file_href 导致过滤失效。
      * 实现见 FileExistsUtils.fieldValue。
@@ -484,7 +466,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20261001-陈伟华：判断文件物理路径是否存在（规则见 FileExistsUtils.physicalFileExists）。
+     * 判断文件物理路径是否存在（规则见 FileExistsUtils.physicalFileExists）。
      */
     private static boolean physicalFileExists(String filePath, String fileHref) {
         return FileExistsUtils.physicalFileExists(filePath, fileHref);
@@ -492,9 +474,9 @@ public class FeFileQueryService {
 
     /**
      * 为文件列表添加文件存在状态
-     * 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
-     * 20260910-添加数据库更新：检测到物理文件不存在时更新数据库file_exists字段
-     * 20261001-陈伟华：修复字段读取兼容 camelCase/snake_case，修复相对路径检测
+     * 数据库标记不存在的不显示，无标记的检测物理文件
+     * 检测到物理文件不存在时更新数据库file_exists字段
+     * 修复字段读取兼容 camelCase/snake_case，修复相对路径检测
      * 只对文件类型检查物理文件是否存在，文件夹跳过检查
      */
     private List<Map<String, Object>> addFileExistsStatus(List<Map<String, Object>> files) {
@@ -549,12 +531,12 @@ public class FeFileQueryService {
     
     /**
      * 为文件列表添加文件存在状态（带过滤功能）
-     * 20260909-添加过滤功能：可以过滤掉物理文件不存在的记录
-     * 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
-     * 20260910-添加数据库更新：检测到物理文件不存在时更新数据库file_exists字段
-     * 20261001-陈伟华：修复字段读取兼容 camelCase/snake_case，修复相对路径检测
-     * 20261005-陈伟华-P1：图片文件附加 thumbHref（走缩略图端点，列表缩略展示不拉原图）
-     * 
+     * 可以过滤掉物理文件不存在的记录
+     * 数据库标记不存在的不显示，无标记的检测物理文件
+     * 检测到物理文件不存在时更新数据库file_exists字段
+     * 修复字段读取兼容 camelCase/snake_case，修复相对路径检测
+     * P1：图片文件附加 thumbHref（走缩略图端点，列表缩略展示不拉原图）
+     *
      * @param files 文件列表
      * @param filterMissing 是否过滤掉物理文件不存在的记录
      * @return 处理后的文件列表
@@ -570,7 +552,7 @@ public class FeFileQueryService {
             String fileType = fieldValue(file, "fileType", "file_type");
             // 只对文件类型进行检查，文件夹跳过检查
             if (fileType != null && !fileType.equals("dir") && !fileType.equals("folder")) {
-                // 20261005-陈伟华-P1：图片文件附加缩略图地址（列表缩略图用，避免直接加载原图）
+                // 图片文件附加缩略图地址（列表缩略图用，避免直接加载原图）
                 Object fileIdObj = file.get("id");
                 String fileSuffix = fieldValue(file, "fileSuffix", "file_suffix");
                 if (fileIdObj != null && isImageSuffix(fileSuffix)) {

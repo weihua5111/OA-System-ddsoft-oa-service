@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 评论仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  */
 public interface CommentRepository {
 

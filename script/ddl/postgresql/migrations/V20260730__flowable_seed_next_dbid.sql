@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20260730-陈伟华-FIX：Flowable 8.0 在 database-schema-update=none 模式下不会自动
+-- Flowable 8.0 在 database-schema-update=none 模式下不会自动
 -- seed ACT_GE_PROPERTY.next.dbid，导致首次部署流程时 DbIdGenerator.getNewBlock()
 -- 抛 NullPointerException（Cannot invoke "PropertyEntity.getValue()"）。
 --

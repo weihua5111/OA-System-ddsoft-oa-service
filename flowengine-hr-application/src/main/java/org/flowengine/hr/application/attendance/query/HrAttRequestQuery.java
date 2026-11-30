@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 考勤单据列表查询条件（对齐仓储 selectPage 过滤能力）。
- * 20261117-chenweihua：status 是前端单据状态词汇（HrDocBase.status），映射实体 approvalStatus 列。
+ * status 是前端单据状态词汇（HrDocBase.status），映射实体 approvalStatus 列。
  */
 @Data
 @Accessors(chain = true)

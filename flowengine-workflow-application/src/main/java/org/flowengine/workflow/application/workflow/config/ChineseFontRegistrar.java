@@ -11,7 +11,7 @@ import java.awt.GraphicsEnvironment;
 import java.io.InputStream;
 
 /**
- * 20260719-陈伟华-中文字体注册器：
+ * 中文字体注册器：
  * 把 classpath:/font/*.ttf 中的字体文件（默认 simhei.ttf）注册到 JVM 的 GraphicsEnvironment，
  * 这样 Flowable DefaultProcessDiagramCanvas 在创建 Font(labelFontName=...) 时就能找到中文字体，
  * 避免 BPMN 图中文 label 显示成方块。

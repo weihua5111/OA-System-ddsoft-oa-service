@@ -42,7 +42,7 @@ import java.util.Map;
 /**
  * 合同子资源仓储适配器
  *
- * <p>20261104-chenweihua 三条贯穿全类的实现约定：</p>
+ * <p> 三条贯穿全类的实现约定：</p>
  * <ol>
  *   <li><b>读</b>：六组都是「按合同ID取全量」，一条 {@code WHERE contract_id = ? AND del_flag = '0'}
  *       命中建在 (contract_id, del_flag) 上的复合索引，不需要 XML，也不需要分页。</li>
@@ -372,7 +372,7 @@ public class SysContractSubRepositoryAdapter implements SysContractSubRepository
         var wrapper = Wrappers.<SysContractChange>lambdaUpdate()
             .eq(SysContractChange::getId, id)
             .set(SysContractChange::getStatus, status);
-        // 20261105-chenweihua 补 applyTime：变更单的「申请时间」原本没人写 —— saveChange 只填
+        // 补 applyTime：变更单的「申请时间」原本没人写 —— saveChange 只填
         // applicantId/Name，本方法以前只在 approverId != null 时写 approveTime，于是 draft→pending
         // 之后 apply_time 仍是 NULL，前端列表「申请时间」列恒为「-」。口径与结算单一致
         // （见 updateSettlementStatus）：进入待审即视为正式申请，取当前时间。

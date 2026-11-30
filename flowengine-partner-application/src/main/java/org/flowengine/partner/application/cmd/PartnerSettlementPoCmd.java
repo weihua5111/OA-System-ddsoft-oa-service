@@ -11,7 +11,6 @@ import java.math.BigDecimal;
  *
  * <p>三单匹配的 PO 基准。poNo 缺省按 SPO2026+序号 生成；status 无（参考数据无状态机）。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerSettlementPoCmd implements Serializable {

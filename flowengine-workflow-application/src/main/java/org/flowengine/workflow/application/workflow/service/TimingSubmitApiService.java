@@ -30,8 +30,6 @@ import java.util.Map;
  *
  * <p>提供定时提交的CRUD操作接口。
  *
- * @author 陈伟华 Developer
- * @since JDK 25
  */
 @Slf4j
 @Service
@@ -101,7 +99,7 @@ public class TimingSubmitApiService {
 
         log.info("定时提交保存成功: id={}", submit.getId());
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
+        // 写操作日志到 fe_wf_operate_log，供前端日志面板展示。
         try {
             processOperateLogService.addInstOperateLog(
                     instanceId, request.stepId(), request.taskId(),
@@ -129,7 +127,7 @@ public class TimingSubmitApiService {
     public TimingSubmitResponse cancelTimingSubmit(String instanceId, String userId) {
         log.info("取消定时提交: instanceId={}, userId={}", instanceId, userId);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     instanceId, null, null,
@@ -236,7 +234,7 @@ public class TimingSubmitApiService {
     public TimingSubmitPageVO getMyTimingSubmitList(String userId, int pageNum, int pageSize) {
         int offset = (pageNum - 1) * pageSize;
 
-        // 20261015-下沉后：Mapper 归属 infrastructure 层，返回 PO；此处转换为应用层 VO
+        // Mapper 归属 infrastructure 层，返回 PO；此处转换为应用层 VO
         List<TimingSubmitMyListPO> poList = timingSubmitMyListMapper.selectMyTimingSubmitList(userId, pageSize, offset);
         long total = timingSubmitMyListMapper.countMyTimingSubmitList(userId);
 

@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 /**
  * ImAutoWelcome - Auto Welcome Message Configuration Aggregate Root
  *
- * @author 陈伟华
  */
 public class ImAutoWelcome implements Serializable {
 

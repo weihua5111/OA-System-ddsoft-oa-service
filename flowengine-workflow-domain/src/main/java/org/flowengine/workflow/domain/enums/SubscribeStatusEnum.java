@@ -4,8 +4,6 @@ import lombok.Getter;
 
 /**
  * 订阅状态枚举
- * @author ChenWeihua
- * @since JDK 25
  */
 @Getter
 public enum SubscribeStatusEnum {

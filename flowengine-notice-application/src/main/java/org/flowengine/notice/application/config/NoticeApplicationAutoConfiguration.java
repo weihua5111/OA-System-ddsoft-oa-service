@@ -17,9 +17,6 @@ import org.springframework.context.annotation.Bean;
  * <p>此模块为 DDD Application 层，依赖 Domain 层服务。
  * 所有 @Bean 由 flowengine-notice-api 模块的 AutoConfiguration 汇总注册。
  *
- * @author 陈伟华
- * @since JDK 25
- * @date 2026-04-13
  */
 @Slf4j
 @AutoConfiguration

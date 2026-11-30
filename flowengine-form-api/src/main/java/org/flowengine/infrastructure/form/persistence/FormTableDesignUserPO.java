@@ -7,7 +7,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-表格使用权限 PO
+ * 表格使用权限 PO
  */
 @Data
 @TableName("form_table_design_user")

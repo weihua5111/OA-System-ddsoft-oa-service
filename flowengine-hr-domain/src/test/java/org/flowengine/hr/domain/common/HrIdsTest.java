@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * 20261117-chenweihua：B0-T7 路径 id 解析纯规则测试（String 雪花 id 口径）。
+ * T7 路径 id 解析纯规则测试（String 雪花 id 口径）。
  * 钉住：非法 id 必须翻译成中文业务异常（统一异常外壳），而不是 NumberFormatException 裸抛；
  * 逗号列表空段跳过、全空拒绝。
  */

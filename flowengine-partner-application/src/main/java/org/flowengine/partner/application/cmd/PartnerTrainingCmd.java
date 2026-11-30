@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 培训记录快照新增/修改入参（契约 05 卷 §5.1 桥接 training / 附录 A.30，owner 档）。
- * 20261116-chenweihua：score 缺省 0；certified 缺省 false；date 为 yyyy-MM-dd 文本（可空）。
+ * score 缺省 0；certified 缺省 false；date 为 yyyy-MM-dd 文本（可空）。
  */
 @Data
 public class PartnerTrainingCmd implements Serializable {

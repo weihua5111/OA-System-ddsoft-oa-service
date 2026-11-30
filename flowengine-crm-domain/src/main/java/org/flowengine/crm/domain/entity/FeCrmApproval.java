@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 审批单（通用）。
- * 20261026-chenweihua：订单、回款、退款、报销、请假、出差、借款、请示、拜访共用一张审批表，
+ * 订单、回款、退款、报销、请假、出差、借款、请示、拜访共用一张审批表，
  * 用 biz_type 区分来源业务 —— 每种单据各建一张审批表，会让审批流代码按单据类型复制九份，
  * 每次改审批规则都要改九处。
  *
@@ -84,7 +84,7 @@ public class FeCrmApproval implements Serializable {
 
     /**
      * 业务表单快照，jsonb 文本（契约 §2.1 形状：Record&lt;string, unknown&gt;）。
-     * 20261026-chenweihua：出参用 JsonbTextSerializer 还原成对象，前端按契约形状直接用。
+     * 出参用 JsonbTextSerializer 还原成对象，前端按契约形状直接用。
      */
     @JsonSerialize(using = JsonbTextSerializer.class)
     private String formData;
@@ -92,7 +92,7 @@ public class FeCrmApproval implements Serializable {
     /* ---------------------------------------------------------------------
      * 办公申请单专有字段（BP-03）
      *
-     * 20261103-chenweihua：这些字段原来是只放在 form_data(jsonb) 里的，
+     * 这些字段原来是只放在 form_data(jsonb) 里的，
      * 结果是原型的列头筛选一个都实现不了（jsonb 上筛要写 SQL 片段，
      * 与 CRM 域「零裸 SQL」的规范冲突），排序也做不了（BP-02 的排序白名单走列引用）。
      * 五种办公申请的字段是固定 schema、不是任意 JSON，所以提升成真实列。

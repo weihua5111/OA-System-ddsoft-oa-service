@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 统一激励政策新增/修改入参（契约 04 卷专项族 incentive / 附录 A.49，company 档）。
- * 20261116-chenweihua：type 五值枚举；calcType 四值 amount/qty/tier/achievement；
+ * type 五值枚举；calcType 四值 amount/qty/tier/achievement；
  * baseType 缺省 sell_out；partnerScope 缺省 all（分层码逗号分隔）；status 缺省 draft。
  * 字段以附录 A.49 为准（契约正文提到的 validFrom/validTo/tiers 不在附录形状内，不收）。
  */

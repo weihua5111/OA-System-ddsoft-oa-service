@@ -29,7 +29,6 @@ import java.util.Map;
  * - /fe/im/queue/status        - 获取队列状态
  * - /fe/im/queue/stats         - 获取队列统计
  *
- * @author ChenWeihua, FlowEngine
  */
 @Slf4j
 @Tag(name = "IM消息队列接口", description = "消息队列管理和状态监控")

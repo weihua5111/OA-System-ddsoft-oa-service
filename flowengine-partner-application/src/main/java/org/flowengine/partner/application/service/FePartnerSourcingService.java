@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * 寻源域应用服务（契约 02 卷 §2.2/§2.3/§2.4：询价 → 报价 → 比价 → 定标）。
  *
- * <p>20261115-chenweihua：rfq/quote/award 紧耦合（定标编排三表、报价触发评分），
+ * <p>：rfq/quote/award 紧耦合（定标编排三表、报价触发评分），
  * 收敛到一个服务统一事务边界，只注入 Repository 端口。单据为独立 owner 档，
  * 列表经 PartnerDataScopeResolver 收敛、单条经 PartnerDocScopeGuard 守卫。
  */

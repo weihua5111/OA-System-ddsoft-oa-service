@@ -4,7 +4,6 @@ import org.flowengine.crm.domain.entity.FeCrmExpense;
 import org.flowengine.crm.infrastructure.persistence.FeCrmExpensePO;
 
 /**
- * 20261026-chenweihua
  * FeCrmExpense 领域实体 ↔ 持久化对象转换器（映射落在 infrastructure 侧，领域实体保持纯 POJO）。
  */
 public final class FeCrmExpenseConverter {

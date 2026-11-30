@@ -10,9 +10,6 @@ import java.util.Map;
  * <p>
  * 定义通知公告业务流程的应用服务契约
  *
- * @author 陈伟华
- * @since JDK 25
- * @date 2026-04-13
  */
 public interface NoticeApplicationService {
 

@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261026-chenweihua
  * CRM 邮件群发统计投影（fe_crm_email_task）。
  *
  * <p>与短信群发投影同理由：只映射统计用到的列，与记录域的业务持久化对象解耦，

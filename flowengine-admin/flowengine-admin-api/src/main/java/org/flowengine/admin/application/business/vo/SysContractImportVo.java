@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * 合同导入行
  *
- * <p>20261104-chenweihua 说明：</p>
+ * <p> 说明：</p>
  * <ul>
  *   <li>所有列一律声明为 String，日期与金额交由 {@code SysContractAppService} 显式解析。
  *       若直接声明 LocalDate/BigDecimal，EasyExcel 对「日期格式的单元格」和「手打的 2026/11/4」

@@ -16,8 +16,6 @@ import java.util.stream.Collectors;
 /**
  * 条件表达式应用服务
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
@@ -200,7 +198,7 @@ public class ConditionExpressionApplicationService {
      */
     private List<ConditionExpression> convertToDomainList(String definitionId, List<ConditionExpressionDTO> expressions, Long userId) {
         List<ConditionExpression> list = new ArrayList<>();
-        // 20261013-A0-2 时间戳在应用层取一次、整批复用，与整改前逐字一致；不下沉到适配器
+        // 时间戳在应用层取一次、整批复用，与整改前逐字一致；不下沉到适配器
         LocalDateTime now = LocalDateTime.now();
         String createBy = userId != null ? userId.toString() : "system";
 

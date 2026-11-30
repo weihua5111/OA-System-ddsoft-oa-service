@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * 原表格文件仓储实现。
  *
- * <p>20261117-chenweihua：
+ * <p>：
  * <ul>
  *   <li>save 用「先物理删除同 queryId 的旧行，再插入新行」实现覆盖语义，
  *       避免依赖数据库方言的 upsert；调用方均在已有事务内，删除与插入同生共死。</li>

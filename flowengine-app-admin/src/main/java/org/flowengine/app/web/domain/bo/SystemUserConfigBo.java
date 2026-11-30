@@ -5,7 +5,6 @@ import lombok.Data;
 /**
  * 用户配置 BO
  *
- * @author flowengine
  */
 @Data
 public class SystemUserConfigBo {

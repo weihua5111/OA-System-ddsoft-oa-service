@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 /**
  * 录用 Offer 出参（契约 HrOffer，types/api/hr/talent.ts L54-65）。
- * 20261117-chenweihua：B3-T5 薪资字段级掩码（R49）——无 SALARY_VIEW 持码者 salary 置 null
+ * T5 薪资字段级掩码（R49）——无 SALARY_VIEW 持码者 salary 置 null
  * （前端展示「授权可见」），持码明文；只读投影拷贝掩码，禁改原实体（防污染回写）。
  * 契约 null 归一（T4 跟踪③，照 B2 VO 互映射口径）：processInstanceId/levelId DB null → 空串；
  * entryDate/expireDate DB null → 空串（string 契约同型归一）。

@@ -10,8 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 个人设置 - 通讯录权限配置实体
- * 
- * @author ChenWeihua
+ *
  */
 @Data
 @Accessors(chain = true)

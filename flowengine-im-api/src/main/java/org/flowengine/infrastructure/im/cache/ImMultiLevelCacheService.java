@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * IM 多级缓存服务（L1 本地内存 + L2 Redis）
  *
- * <p>20261009-chenweihua：由纯 {@code ConcurrentHashMap} 空壳改造为真正的 L1+L2 多级缓存。
+ * <p>：由纯 {@code ConcurrentHashMap} 空壳改造为真正的 L1+L2 多级缓存。
  * <ul>
  *   <li>L1：{@code ConcurrentHashMap}（进程内，毫秒级命中）</li>
  *   <li>L2：Redis（跨实例共享，持久化，TTL 真实生效）</li>
@@ -33,7 +33,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * ImHotspotCacheService、ImMonitoringSessionService、ImReplyEvaluationService）
  * 无需任何改动。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

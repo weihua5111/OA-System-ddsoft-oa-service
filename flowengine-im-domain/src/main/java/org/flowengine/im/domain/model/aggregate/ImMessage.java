@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * IM消息聚合根
  *
- * @author 陈伟华
  */
 public class ImMessage implements Serializable {
 
@@ -46,7 +45,7 @@ public class ImMessage implements Serializable {
     private String locationX;
     private String locationY;
     private Integer status;
-    /** 已读状态：0=未读，1=已读（20260902-新增，对应 im_message.is_read） */
+    /** 已读状态：0=未读，1=已读（，对应 im_message.is_read） */
     private Integer readState;
     /** 撤回时限（秒），默认3天 */
     private Integer recallDays;
@@ -67,11 +66,11 @@ public class ImMessage implements Serializable {
     private LocalDateTime updateTime;
     private String updateBy;
     /**
-     * 20261106-chenweihua：被@用户 ID 列表（仅群聊有值）。
+     * 被@用户 ID 列表（仅群聊有值）。
      * 与 im_message.at_user_ids（逗号串）互为映射，明细行在 im_message_mention。
      */
     private java.util.List<String> atUserIds;
-    /** 20261106-chenweihua：是否@所有人 */
+    /** 是否@所有人 */
     private boolean atAll;
 
     public ImMessage() {}
@@ -193,7 +192,7 @@ public class ImMessage implements Serializable {
     /**
      * 已读状态：0=未读，1=已读。
      * <p>
-     * 20260902-修复：原本这里硬编码返回 null，后端给前端的 readState 永远是空，
+     * 原本这里硬编码返回 null，后端给前端的 readState 永远是空，
      * 前端两处各自猜语义（一处判 {@code === 1}、一处判 {@code === '0'}），已读判定互相打架。
      * 现由仓储从 im_message.is_read 映射真实值，前端统一按 {@code readState === 1} 判已读。
      */

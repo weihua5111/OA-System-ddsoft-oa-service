@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261126-chenweihua：Task 4 问题仓储 wrapper 真跑单测（照 HrContractRepositoryImplTest 形态）。
+ * Task 4 问题仓储 wrapper 真跑单测（照 HrContractRepositoryImplTest 形态）。
  * 纯单测无 Spring/无库：@BeforeAll 灌 QaQuestionPO 的 TableInfo（lambda 缓存坑——
  * 不灌则 LambdaQueryWrapper 解析列名直接抛 "can not find lambda cache"），
  * mock Mapper 捕获 wrapper，断言真实渲染出的 SQL 条件与参数，不是「被调用一次」的空断言。

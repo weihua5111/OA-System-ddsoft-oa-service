@@ -17,7 +17,7 @@ import java.util.Properties;
  * {@link DataSourceProbeGateway} 的 infrastructure 实现。
  *
  * <p><b>搬迁来源</b>：{@code DataSourceParamService#testConnection / buildJdbcUrl / getDriverClass}
- * （20261015-P1-5b）。原实现直接在 application 层用 {@code DriverManager} 建连，
+ * （。原实现直接在 application 层用 {@code DriverManager} 建连，
  * 属架构审计 P1-5 点名的「应用层持有 JDBC 连接细节」违规，本轮整体下移。
  *
  * <p><b>为什么必须用 DriverManager 而不是注入 DataSource</b>：本功能的语义是
@@ -29,8 +29,6 @@ import java.util.Properties;
  * host / databaseName 直接拼进 URL —— 这与 JDBC URL 本身的语法约束相同，
  * 属于该功能的固有形态，且本功能仅开给流程设计者（受权限管控）。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 @Component

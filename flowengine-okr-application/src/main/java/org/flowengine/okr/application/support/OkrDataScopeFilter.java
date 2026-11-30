@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 数据权限过滤条件（值对象）。
  *
- * <p>20261010-chenweihua：放在 application/support 而不是 domain，因为它描述的是
+ * <p>：放在 application/support 而不是 domain，因为它描述的是
  * 「本次查询怎么过滤」这个应用层关注点，领域层不该知道「当前登录人」这件事。
  *
  * <p><b>前三个字段的语义必须由 scope 统一解释，不能各查各的</b>：
@@ -15,7 +15,7 @@ import java.util.List;
  * 在 SELF 档位下同样被忽略（只看 userId）。若调用方自行解读，
  * 就会出现「某个查询忘了忽略 deptIds，把全公司数据按部门切了一遍」这类静默偏差。
  *
- * <p>20261110-chenweihua：加了第四个字段 {@code loginDeptId}（登录人<b>自己所在</b>的部门）。
+ * <p>：加了第四个字段 {@code loginDeptId}（登录人<b>自己所在</b>的部门）。
  * 它和 {@code deptIds} 不是一回事，也不可以互相推导：{@code deptIds} 是
  * 「本部门及下级」即一棵子树，{@code loginDeptId} 是子树的<b>根那一个点</b>。
  * 目标可见性的 {@code dept}（仅本部门）与 {@code dept_sub}（本部门及下级）两档
@@ -65,7 +65,7 @@ public record OkrDataScopeFilter(OkrDataScopeEnum scope, List<Long> deptIds, Lon
     /**
      * 是否完全不限定范围。
      *
-     * <p>20261010-chenweihua：调用方应优先问这个方法，而不是自己写
+     * <p>：调用方应优先问这个方法，而不是自己写
      * {@code scope == ALL}——把判断收在一处，将来加档位时只需改这里。
      */
     public boolean unlimited() {
@@ -75,7 +75,7 @@ public record OkrDataScopeFilter(OkrDataScopeEnum scope, List<Long> deptIds, Lon
     /**
      * 本过滤条件是否保证「查不到任何数据」。
      *
-     * <p>20261010-chenweihua：<b>这是最该被调用方检查的一个状态</b>。
+     * <p>：<b>这是最该被调用方检查的一个状态</b>。
      * 当 DEPT 档位却拿不到 deptIds（未登录、账号未分配部门）时，
      * 若调用方直接把空集合丢进 SQL 的 {@code IN ()}，不同实现的行为并不一致——
      * MyBatis-Plus 会忽略空集合条件，等于<b>把过滤条件整个丢掉</b>，直接变成全公司可见。

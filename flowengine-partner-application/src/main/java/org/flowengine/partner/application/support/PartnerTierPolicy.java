@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Kraljic 分层政策种子与象限判定（契约 01 卷 §1.3 partnerTier/update，demo governance.ts 逐字）。
- * 20261116-chenweihua：tierPolicySeed / policyOf / quadrantOf 三个真源收敛到这一处，
+ * tierPolicySeed / policyOf / quadrantOf 三个真源收敛到这一处，
  * 分层调整（quadrant 触发 7 政策字段重算）与新建缺省象限共用，避免两处各算一套。
  *
  * <p>policyOf 非法象限回退 T3（demo {@code tierPolicySeed.find(...) ?? tierPolicySeed[2]} 逐字）。

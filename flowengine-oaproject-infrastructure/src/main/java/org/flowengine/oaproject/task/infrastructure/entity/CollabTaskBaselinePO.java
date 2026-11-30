@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
  *
  * <p>snapshot 保存某一时刻的任务快照 JSON，支持同一项目内保存/切换/对比多版基线。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_baseline")

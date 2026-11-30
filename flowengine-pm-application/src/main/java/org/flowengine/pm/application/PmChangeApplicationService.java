@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 变更请求应用服务（20261127-chenweihua，契约 05 §15）
+ * 变更请求应用服务（，契约 05 §15）
  * <p>
  * 影响分析五项创建必填——没有影响评估的变更不允许进入决议流程。
  * 决议人限 change:decide（负责人/管理员）；approved 通知项目经理可重设基线，

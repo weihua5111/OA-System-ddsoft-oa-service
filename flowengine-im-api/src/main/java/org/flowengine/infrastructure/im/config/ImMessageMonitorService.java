@@ -15,8 +15,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>
  * 提供消息发送性能监控和异常告警功能。
  *
- * @author FlowEngine
- * @date 2026-08-07
  */
 @Slf4j
 @Service

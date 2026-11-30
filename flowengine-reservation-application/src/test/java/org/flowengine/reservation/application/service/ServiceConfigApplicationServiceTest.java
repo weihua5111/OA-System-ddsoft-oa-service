@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 服务配置应用服务测试（P1-6b：service_type 白名单 fail-closed 校验）。
- * 20261007-chenweihua：见 ServiceTypeEnum 的注释——service_type 决定走哪套
+ * 见 ServiceTypeEnum 的注释——service_type 决定走哪套
  * 库存逻辑，非法值静默入库会让下单链路在运行时撞上未知分支，比配置期报错难查十倍。
  */
 @Tag("dev")

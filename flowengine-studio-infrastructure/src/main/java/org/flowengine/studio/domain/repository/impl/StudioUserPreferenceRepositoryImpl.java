@@ -44,7 +44,7 @@ public class StudioUserPreferenceRepositoryImpl implements StudioUserPreferenceR
         if (entity.getId() == null) {
             entity.setId(IdWorker.getId());
         }
-        // 20261001-chenweihua: del_flag 为 NOT NULL 列，漏传会 INSERT NULL 触发约束异常；
+        // del_flag 为 NOT NULL 列，漏传会 INSERT NULL 触发约束异常；
         // 仓储层兜底为未删除，调用方无需感知（部分唯一索引也只命中未删行）
         if (entity.getDelFlag() == null) {
             entity.setDelFlag(NOT_DELETED);

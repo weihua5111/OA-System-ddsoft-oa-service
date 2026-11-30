@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 退出后关系保留策略（契约 05 卷 §5.8 专项族 exit，字典 retain_strategy）。
- * 20261116-chenweihua：真源 demo/exit.ts RetainStrategy / retainStrategyLabel / retainStatusMap。
+ * 真源 demo/exit.ts RetainStrategy / retainStrategyLabel / retainStatusMap。
  * archive 归档退出 → exited；blacklist 列入黑名单 → blacklisted；reactivate 保留可再激活 → frozen。
  */
 @Getter

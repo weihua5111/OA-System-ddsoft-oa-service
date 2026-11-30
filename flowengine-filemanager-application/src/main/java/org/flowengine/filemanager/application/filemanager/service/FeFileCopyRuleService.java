@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-文件复制规则服务
  * 用于管理文件复制规则（定义旧版本文件的处理方式）
  */
 @Slf4j
@@ -26,7 +25,6 @@ public class FeFileCopyRuleService {
     }
 
     /**
-     * 20260603-获取规则列表（分页）
      */
     public Map<String, Object> getRuleList(int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
@@ -36,35 +34,30 @@ public class FeFileCopyRuleService {
     }
 
     /**
-     * 20260603-获取规则详情
      */
     public FeFileCopyRulePO getRuleById(Long id) {
         return copyRuleMapper.selectById(id);
     }
 
     /**
-     * 20260603-获取当前生效的规则
      */
     public FeFileCopyRulePO getEffectiveRule() {
         return copyRuleMapper.selectEffectiveRule();
     }
 
     /**
-     * 20260603-获取所有启用的规则
      */
     public List<FeFileCopyRulePO> getActiveRules() {
         return copyRuleMapper.selectActiveRules();
     }
 
     /**
-     * 20260603-获取指定类型的规则列表
      */
     public List<FeFileCopyRulePO> getRulesByType(String ruleType) {
         return copyRuleMapper.selectByRuleType(ruleType);
     }
 
     /**
-     * 20260603-创建规则
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createRule(FeFileCopyRulePO rule, String userId) {
@@ -84,7 +77,6 @@ public class FeFileCopyRuleService {
     }
 
     /**
-     * 20260603-更新规则
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateRule(FeFileCopyRulePO rule, String userId) {
@@ -101,7 +93,6 @@ public class FeFileCopyRuleService {
     }
 
     /**
-     * 20260603-删除规则
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteRule(Long id, String userId) {
@@ -116,7 +107,6 @@ public class FeFileCopyRuleService {
     }
 
     /**
-     * 20260603-启用/禁用规则
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean toggleRuleStatus(Long id, String status, String userId) {
@@ -131,7 +121,6 @@ public class FeFileCopyRuleService {
     }
 
     /**
-     * 20260603-应用规则处理旧版本文件
      * 返回处理结果信息
      */
     public Map<String, Object> applyRule(Long fileId, String userId) {

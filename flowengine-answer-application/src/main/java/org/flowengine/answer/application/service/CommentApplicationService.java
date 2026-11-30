@@ -32,7 +32,7 @@ import java.util.Set;
 
 /**
  * 评论应用服务（Task 8，设计书 §4.2/§4.6）——问题/回答通用追问。
- * 20261126-chenweihua：只注入 Repository 端口 + UserService/NoticeSender，
+ * 只注入 Repository 端口 + UserService/NoticeSender，
  * 不出现任何 *Mapper（ArchUnit R4）；事务注解只放本层 public 写方法；通知走 NoticeSender afterCommit。
  *
  * <p>规则（需求说明逐字）：targetType 白名单 question/answer；content 非空≤1000；

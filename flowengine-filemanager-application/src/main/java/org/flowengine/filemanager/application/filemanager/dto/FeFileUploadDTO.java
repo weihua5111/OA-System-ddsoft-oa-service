@@ -7,9 +7,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-文件上传请求 DTO
+ * 文件上传请求 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "文件上传请求")
 public class FeFileUploadDTO implements Serializable {

@@ -6,7 +6,6 @@ import org.flowengine.common.core.domain.R;
 /**
  * web层通用数据处理
  *
- * @author 陈伟华
  */
 public class BaseController {
 

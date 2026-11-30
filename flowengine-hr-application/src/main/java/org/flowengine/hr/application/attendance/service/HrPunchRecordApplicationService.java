@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 打卡记录应用服务接口（资源 punchRecord）。
- * 20261117-chenweihua：契约 time 映射 punchTime 列；时刻经 normalizeDatetime 归一（秒补 :00）；
+ * 契约 time 映射 punchTime 列；时刻经 normalizeDatetime 归一（秒补 :00）；
  * source 白名单 manual/import/device；userId 归属不可迁移。
  */
 public interface HrPunchRecordApplicationService {

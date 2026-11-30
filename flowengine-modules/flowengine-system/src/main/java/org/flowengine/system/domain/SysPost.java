@@ -9,7 +9,6 @@ import lombok.EqualsAndHashCode;
 /**
  * 岗位表 sys_post
  *
- * @author 陈伟华
  */
 
 @Data

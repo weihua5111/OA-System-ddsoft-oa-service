@@ -19,8 +19,6 @@ import java.util.stream.Collectors;
  * 迁移前散落在 NotificationApplicationService 里的 LambdaQueryWrapper 条件（userId / delFlag /
  * eventType / readStatus 过滤 + createTime 倒序）逐条下沉到本层，保持口径不变。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -97,7 +95,7 @@ public class WfSubscribeNotifyRepositoryAdapter implements WfSubscribeNotifyRepo
     }
 
     /**
-     * 20261015-P1-7a：等价转发 {@code WfSubscribeNotifyMapper.selectBySubscribeId}。
+     * 7a：等价转发 {@code WfSubscribeNotifyMapper.selectBySubscribeId}。
      * 排序沿用原 SQL（由 Mapper 侧的 order by 决定），本层不再追加条件。
      */
     @Override
@@ -106,7 +104,7 @@ public class WfSubscribeNotifyRepositoryAdapter implements WfSubscribeNotifyRepo
     }
 
     /**
-     * 20261015-P1-7a：等价替换 Controller 里
+     * 7a：等价替换 Controller 里
      * {@code eq(notifyId).eq(userId).eq(delFlag,0).last("LIMIT 1")} 的 selectOne 写法。
      * 用 selectCount 而非 selectOne：调用方只关心「存不存在」，不需要把整行拉回来。
      */

@@ -17,7 +17,6 @@ import java.time.LocalDateTime;
  * <p>
  * 对应 studio_folder。项目内一层分组，不嵌套；画布经 folder_id 归属。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)

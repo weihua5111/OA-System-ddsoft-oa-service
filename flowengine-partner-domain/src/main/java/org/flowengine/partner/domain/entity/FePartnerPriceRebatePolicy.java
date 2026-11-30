@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 返利政策（价盘族，契约 03 卷附录 A.100.6 RebatePolicy，真源 demo/pricebook.ts policySeed）。
- * 20261116-chenweihua：start/end 映射 policy_start/policy_end 列（避开 SQL 保留字）；
+ * start/end 映射 policy_start/policy_end 列（避开 SQL 保留字）；
  * rate 为计提比率 0–1。company 档：政策跨分公司统一。契约未提供政策 list/CRUD 端点，
  * 本实体只经绑定政策动作与种子数据使用（迁移 28 六条政策种子开箱即用）。
  */

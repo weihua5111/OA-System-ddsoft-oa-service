@@ -8,7 +8,6 @@ import org.flowengine.admin.application.community.vo.CollectedWorksVO;
 /**
  * 作品集管理服务接口
  *
- * @author 陈伟华
  */
 public interface ICollectedWorksService {
 

@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * <p>
  * 用于管理首页面板模板，支持管理员创建模板并分配给用户/部门/角色
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("fe_home_panel")

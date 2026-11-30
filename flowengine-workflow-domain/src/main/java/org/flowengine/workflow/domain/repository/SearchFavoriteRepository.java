@@ -9,11 +9,9 @@ import java.util.List;
  * <p>
  * 封装 fe_search_favorite 表的读写操作，应用层通过此接口访问搜索收藏，不直接依赖 Mapper/PO。
  * <p>
- * 20261013-A0-2 lane：方法按 GlobalSearchApplicationService 的实际用法逐个长出，不增不减
+ * 2 lane：方法按 GlobalSearchApplicationService 的实际用法逐个长出，不增不减
  * （insert / selectByUserId / countByUserIdAndKeyword / deleteByIdAndUserId / deleteAllByUserId）。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface SearchFavoriteRepository {
 

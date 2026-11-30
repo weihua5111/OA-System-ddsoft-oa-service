@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 候选人应用服务接口（资源 candidate）。
- * 20261117-chenweihua：blacklistHit 服务端按当前 P0 hr_blacklist 手机精确比对即时计算
+ * blacklistHit 服务端按当前 P0 hr_blacklist 手机精确比对即时计算
  * （logic.ts blacklistHit 口径，命中不拦截保存——种子 CA1 即存量命中档案，命中提示由前端承担）；
  * 手机/邮箱全库唯一去重（排除自身）；talentId 沉淀人才库归 T5 专用端点，通用 CRUD 不写；
  * remove 被面试或 Offer 引用禁删；通用 CRUD 无副作用不写 changeLog（B1/B2 裁决红线）。

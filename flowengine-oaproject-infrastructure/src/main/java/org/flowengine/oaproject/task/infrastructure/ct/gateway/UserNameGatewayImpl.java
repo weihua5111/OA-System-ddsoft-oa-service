@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 20261116-chenweihua：用户姓名网关实现（ct 重构 T0-06）
+ * 用户姓名网关实现（ct 重构 T0-06）
  */
 @Component
 @RequiredArgsConstructor

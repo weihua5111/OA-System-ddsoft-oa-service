@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 /**
  * 价格更新DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class PriceUpdateDTO implements Serializable {

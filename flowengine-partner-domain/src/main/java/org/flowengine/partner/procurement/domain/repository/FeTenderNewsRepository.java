@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 门户资讯仓储端口（契约 06 卷 §6.8）。20261117-chenweihua：默认 publishAt 倒序。
+ * 门户资讯仓储端口（契约 06 卷 §6.8）。：默认 publishAt 倒序。
  */
 public interface FeTenderNewsRepository {
 

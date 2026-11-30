@@ -42,7 +42,7 @@ import java.util.Set;
  * 假勤单据联动服务实现（前端 attendance-effects.ts freezeLeave L157/unfreezeLeave L195/
  * effectLeave L229/effectOvertime L264/effectPunchFix L309/effectAttRequest L327 逐字口径，
  * 状态门照 demo/logic.ts TRANSITIONS + request.vue onAction 编排）。
- * 20261117-chenweihua：裁决红线——通用 CRUD 无副作用（T3 修复后），本服务是冻结/解冻/扣减/调休入账
+ * 裁决红线——通用 CRUD 无副作用（T3 修复后），本服务是冻结/解冻/扣减/调休入账
  * 的唯一服务端写路径，单事务原子成对写余额+流水（不经通用 create，防前端后台态成对写叠加双份流水）。
  * 前端两条独立写（余额 update+流水 create）的原子性缺口由本服务 @Transactional 收口；
  * 并发扣减一致性由余额乐观锁（显式 revision）承担，冲突整体回滚（TC-ATT-06）。
@@ -153,7 +153,7 @@ public class AttRequestEffectServiceImpl implements AttRequestEffectService {
     @Transactional(rollbackFor = Exception.class)
     public void resubmit(Long id) {
         HrAttRequest doc = requireExists(id);
-        // 20261117-chenweihua B1-T6：仅 rejected 可退回草稿（前端 TRANSITIONS rejected.resubmit=draft）。
+        // B1-T6：仅 rejected 可退回草稿（前端 TRANSITIONS rejected.resubmit=draft）。
         // rejected 在 reject 事务内已按净额解冻，此处零余额联动；draft 再 submit 时重新冻结。
         // 前端当前经 applyDocAction→通用 update 路由（status 字段不被通用 update 消费），
         // 本端点是服务端正路（B0 core resubmit 同口径）；前端改接专用端点归 B4 迁移任务（本任务禁改前端）。

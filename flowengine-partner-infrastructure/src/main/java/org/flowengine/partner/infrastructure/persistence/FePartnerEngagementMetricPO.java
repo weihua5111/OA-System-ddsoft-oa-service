@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 伙伴参与度指标持久化对象（fe_partner_engagement_metric，迁移 26）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * 每伙伴每期间至多一条（部分唯一索引 uk_partner_engagement_period）。

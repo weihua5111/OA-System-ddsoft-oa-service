@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * <p>真实文件落盘复用项目 file/file-library 能力，本表保存任务与文件的映射关系
  * 及访问信息；permission：download 可下载 / preview 仅预览。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_attachment")

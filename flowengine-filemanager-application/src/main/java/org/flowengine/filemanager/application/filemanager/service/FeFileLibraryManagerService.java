@@ -13,12 +13,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 20260408-文件库管理服务
  * 提供文件库(文库)的CRUD操作
  *
  * 2026-09-04-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  *
- * @author weihua
  */
 @Slf4j
 @Service

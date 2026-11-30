@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 /**
  * ImAutoWelcomeLog - Welcome Message Send Log Aggregate Root
  *
- * @author 陈伟华
  */
 public class ImAutoWelcomeLog implements Serializable {
 

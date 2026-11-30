@@ -23,15 +23,13 @@ import java.util.Map;
  * <p>新增查询方法时，SQL 的过滤条件必须与迁移前的调用点逐字一致，不得"顺手"追加条件，
  * 以保证行为等价。
  *
- * @author chenweihua
- * @since JDK 25
  */
 public interface InstStepQueryRepository {
 
     /**
      * 按一组 instId 批量查询当前待办步骤摘要。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceQueryService 里的
+     * 2 第 6 批：等价替换原 ProcessInstanceQueryService 里的
      * {@code instStepMapper.selectCurrentStepsByInstIds} 直连——自定义 SQL 原样转发
      * （每个 inst_id 取 sort_no 最早的未办步骤，排除软删除，JOIN inst_info 过滤已结束实例）。
      *
@@ -43,7 +41,7 @@ public interface InstStepQueryRepository {
     /**
      * 按 instId 查询该实例的全部步骤（按 sort_no 升序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceDisplayService.getTimeline 里的
+     * 2 第 6 批：等价替换原 ProcessInstanceDisplayService.getTimeline 里的
      * {@code instStepMapper.selectByInstId} 直连——自定义 SQL 原样转发
      * （{@code WHERE inst_id = ? ORDER BY sort_no ASC}），端口不追加任何额外过滤
      * （不排除软删除，与迁移前一致）。
@@ -56,7 +54,7 @@ public interface InstStepQueryRepository {
     /**
      * 按实例ID查询时间线步骤（全字段，按 sort_no / receive_time 升序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorDataService.getTimeline 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorDataService.getTimeline 里的
      * {@code LambdaQueryWrapper + selectList} 直连——条件逐条保留：
      * {@code inst_id = ? AND del_flag = 0}，排序 {@code sort_no ASC, receive_time ASC}。
      * 与 {@link #findByInstId(String)}（走自定义 SQL、不带 del_flag 过滤）不是同一口径，故分立方法。
@@ -73,7 +71,7 @@ public interface InstStepQueryRepository {
     /**
      * 按实例ID + 步骤ID查询步骤（全字段，不排序）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstStepDealInfo 里的
+     * 2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstStepDealInfo 里的
      * {@code LambdaQueryWrapper + selectList} 直连——instId / stepId 均为「非空白才追加」的
      * 可选等值条件，两个都为空时等价于无条件下发（原代码亦如此），不加排序、不加 del_flag 过滤。
      *
@@ -86,7 +84,7 @@ public interface InstStepQueryRepository {
     /**
      * 统计某办理人的待办步骤数。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.countTodoByDealUser} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstStepMapper.countTodoByDealUser} 自定义 SQL，
      * 原样保留其内部口径。
      *
      * @param dealUser 办理人
@@ -97,7 +95,7 @@ public interface InstStepQueryRepository {
     /**
      * 统计某办理人的已办步骤数。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.countDoneByDealUser} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstStepMapper.countDoneByDealUser} 自定义 SQL，
      * 原样保留其内部口径。
      *
      * @param dealUser 办理人
@@ -108,7 +106,7 @@ public interface InstStepQueryRepository {
     /**
      * 按状态统计步骤数。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.countByStatus} 自定义 SQL，
+     * 2 第 6 批：等价转发 {@code InstStepMapper.countByStatus} 自定义 SQL，
      * 原样保留其内部口径。
      *
      * @param status 步骤状态
@@ -119,7 +117,7 @@ public interface InstStepQueryRepository {
     /**
      * 按实例ID + 步骤ID查询单条步骤（含 form_data，自定义 SQL）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.selectByInstIdAndStepId}——
+     * 2 第 6 批：等价转发 {@code InstStepMapper.selectByInstIdAndStepId}——
      * 该自定义 SQL 显式列出 {@code form_data} 列并带 {@code del_flag} 可见性过滤与
      * {@code ORDER BY sort_no ASC}，命中多条时由 MyBatis 抛 TooManyResults，与旧代码行为一致。
      * <p>
@@ -137,7 +135,7 @@ public interface InstStepQueryRepository {
     /**
      * 按实例ID查询全部步骤（自定义 SQL，全字段模型）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.selectByInstId}，
+     * 2 第 6 批：等价转发 {@code InstStepMapper.selectByInstId}，
      * {@code WHERE inst_id = ? ORDER BY sort_no ASC} 逐字保留，不追加 del_flag 过滤。
      * <p>
      * 与 {@link #findByInstId(String)}（返回 {@link InstStepDetail} 只读子集）不是同一返回类型，
@@ -155,7 +153,7 @@ public interface InstStepQueryRepository {
     /**
      * 按主键更新步骤（MyBatis-Plus updateById 语义：仅更新非 null 字段，WHERE id = 主键）。
      * <p>
-     * 20261014-A0-2 第 6 批：等价替换原 WorkflowFormRuntimeApplicationService 里的
+     * 2 第 6 批：等价替换原 WorkflowFormRuntimeApplicationService 里的
      * {@code instStepMapper.updateById(targetStep)} 直连——用于把表单运行态数据里的
      * {@code formData} 写回步骤行。注意 {@code formData} 在 PO 上是
      * {@code @TableField(exist = false)} 的内存字段，MP 的 updateById 不会把它落库，
@@ -167,7 +165,7 @@ public interface InstStepQueryRepository {
     int updateById(InstStep step);
 
     /**
-     * 20261026-chenweihua-新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
+     * 新增：批量取每个实例的「最后办理时间」（= 审核结束时间）。
      *
      * <p>用途：日历视图要把流程实例画成一条有起止的时间条，起点是实例新建时间，
      * 止点是审核结束时间。实例表没有 end_time 列，update_time 又只在改 status 时才刷新

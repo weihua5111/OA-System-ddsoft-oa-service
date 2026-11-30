@@ -64,7 +64,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * 采购驾驶舱与指标服务实现（契约 06 卷 §6.7）。20261117-chenweihua：只注入 Repository 端口 + 待办支撑；
+ * 采购驾驶舱与指标服务实现（契约 06 卷 §6.7）。：只注入 Repository 端口 + 待办支撑；
  * 快照一次算全 8 组（比率 0–1 保留 4 位、金额万元 2 位）；节约率用限价 lot.cap；avgEvalDays 用真实报告出具时间
  * （evaluation.updateTime）− 投标截止；avgPublicityDays 无数据回退 3；quoteDispersion 只统计 ≥2 家投标标段；
  * top5 name 返回供应商名称；identityMetrics 注册六项来自 identity 族、待办来自派生支撑。

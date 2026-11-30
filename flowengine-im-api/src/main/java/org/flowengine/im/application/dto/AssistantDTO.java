@@ -7,8 +7,7 @@ import java.time.LocalDateTime;
  * 小助理DTO
  * 支持27个字段的完整构造函数
  *
- * @author 陈伟华
- * @note 20260416-修复编译错误：扩展字段以支持 ImAssistantApplicationService
+ * ：扩展字段以支持 ImAssistantApplicationService
  */
 @Data
 public class AssistantDTO {

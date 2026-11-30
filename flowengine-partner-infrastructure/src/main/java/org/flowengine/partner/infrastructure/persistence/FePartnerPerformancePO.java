@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_performance 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：supplier 为名称文本列（A.31，bdb 形状无 partnerId）。
+ * supplier 为名称文本列（A.31，bdb 形状无 partnerId）。
  */
 @Data
 @Accessors(chain = true)

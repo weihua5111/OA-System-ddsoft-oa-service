@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * 报销单查询条件。
- * 20261026-chenweihua：放 domain 层是因为基础设施层的仓储实现与应用层都要用它。
+ * 放 domain 层是因为基础设施层的仓储实现与应用层都要用它。
  *
  * <p>dateStart/dateEnd 落在 apply_time（timestamp）上时按「当天 00:00 到次日 00:00」比较，
  * 否则 dateEnd 当天的单据会被边界漏掉。

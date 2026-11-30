@@ -19,8 +19,6 @@ import java.util.List;
  * 与单条审核用的 {@link InfoAuditDTO} 分开，是因为后者的 id 是 @NotNull 必填，
  * 批量场景没有单一 id，放宽它会让单条审核丢掉必填保护。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

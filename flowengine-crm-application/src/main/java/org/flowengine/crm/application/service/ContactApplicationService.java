@@ -28,7 +28,7 @@ import java.util.Map;
 
 /**
  * 联系人应用服务（契约 §4.2）。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §1.1：出现任何 *Mapper 字段即违规）。
  *
  * <p><b>客户名在写入时就冗余落库</b>：联系人列表要显示客户名，
@@ -36,7 +36,7 @@ import java.util.Map;
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmContactApplicationService")
@@ -48,7 +48,7 @@ public class ContactApplicationService {
     private final FeCrmCustomerRepository customerRepository;
 
     /**
-     * 业务变更流水（20261102-chenweihua，BP-12）。
+     * 业务变更流水（，BP-12）。
      *
      * <p>联系人详情的「联系人动态」要能显示资料变更 / 归属变更，
      * 与跟进混在一条时间线上。
@@ -73,7 +73,7 @@ public class ContactApplicationService {
     /**
      * 联系人分页。
      *
-     * <p>20261026-chenweihua：按客户查看（传了 customerId）时不收敛归属 ——
+     * <p>：按客户查看（传了 customerId）时不收敛归属 ——
      * 客户详情页要展示该客户下的全部联系人，按归属收敛会把别人录入的联系人藏掉；
      * 其余场景收敛到当前登录人，符合契约 §2.2 的「我的联系人」口径。
      */
@@ -142,7 +142,7 @@ public class ContactApplicationService {
         entity.setPhone(cmd.getPhone());
         entity.setWechat(cmd.getWechat());
         entity.setEmail(cmd.getEmail());
-        // 20261102-chenweihua（BP-12）：固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进
+        // 固定电话 / 传真 / QQ / 所在地区 / 详细地址 / 下次跟进
         entity.setTel(cmd.getTel());
         entity.setFax(cmd.getFax());
         entity.setQq(cmd.getQq());
@@ -181,7 +181,7 @@ public class ContactApplicationService {
         assertPhoneUnique(cmd.getPhone(), cmd.getId());
         assertEmailUnique(cmd.getEmail(), cmd.getId());
         assertWechatUnique(cmd.getWechat(), cmd.getId());
-        // 20261102-chenweihua（BP-12）：改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
+        // 改动前先拍一份快照 —— 操作日志的「旧字段值」列要靠它
         Map<String, String> oldValues = contactSnapshot(exist);
         exist.setContactNo(cmd.getContactNo());
         exist.setContactName(cmd.getContactName());
@@ -222,7 +222,7 @@ public class ContactApplicationService {
     /**
      * 联系人字段快照。
      *
-     * <p>20261102-chenweihua（BP-12）：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
+     * <p>：操作日志的列是「字段名 / 旧字段值 / 新字段值」——
      * 要先把改动前的值拍一份快照，改完再拍一份，两份一比就是改了哪几项。
      */
     private Map<String, String> contactSnapshot(FeCrmContact contact) {
@@ -261,7 +261,7 @@ public class ContactApplicationService {
 
     /**
      * 客户存在性校验：传了 customerId 就必须指向真实存在的客户。
-     * 20261026-chenweihua：不校验的话，指向已删除客户的联系人会变成查不出主人的孤儿记录。
+     * 不校验的话，指向已删除客户的联系人会变成查不出主人的孤儿记录。
      *
      * @param customerId 客户主键，可为空（表示尚未归属客户）
      * @return 客户实体；customerId 为空时返回 null
@@ -279,7 +279,7 @@ public class ContactApplicationService {
 
     /**
      * 手机号唯一性校验。
-     * 20261026-chenweihua：一个手机号对应多个联系人时，打过去不知道该找谁，
+     * 一个手机号对应多个联系人时，打过去不知道该找谁，
      * 同一自然人还会被重复挂到不同客户名下；排除自身是让只改其它字段的编辑不被自己挡住。
      */
     private void assertPhoneUnique(String phone, Long excludeId) {
@@ -293,7 +293,7 @@ public class ContactApplicationService {
 
     /**
      * 邮箱唯一性校验。
-     * 20261026-chenweihua：邮箱是跨客户识别同一自然人的唯一线索，重复即重复建档。
+     * 邮箱是跨客户识别同一自然人的唯一线索，重复即重复建档。
      */
     private void assertEmailUnique(String email, Long excludeId) {
         if (StringUtils.isBlank(email)) {
@@ -306,7 +306,7 @@ public class ContactApplicationService {
 
     /**
      * 微信号唯一性校验。
-     * 20261026-chenweihua：微信号在部分行业是首选联系方式，重复同样意味着重复建档。
+     * 微信号在部分行业是首选联系方式，重复同样意味着重复建档。
      */
     private void assertWechatUnique(String wechat, Long excludeId) {
         if (StringUtils.isBlank(wechat)) {
@@ -328,7 +328,7 @@ public class ContactApplicationService {
         /**
      * 列表数据权限收敛（契约 §2.2）。
      *
-     * <p>20261026-chenweihua：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
+     * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——
      * 各域各写一遍必然分叉（客户域收敛了、订单域没收敛），
      * 分叉在界面上表现为「某些页面看得到别人的数据、某些看不到」，极难定位。
      */

@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 门户课程报名状态（契约 05 卷 §5.6 / 附录 A.100.14，portal.ts EnrollmentStatus）。
- * 20261116-chenweihua：enrolled 学习中 → completed 已结业（满 100% 自动）；
+ * enrolled 学习中 → completed 已结业（满 100% 自动）；
  * enrolled 超 90 天未完成 → expired 已过期（推进时惰性判定）。
  */
 @Getter

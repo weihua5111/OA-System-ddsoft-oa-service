@@ -11,7 +11,6 @@ import org.redisson.config.Config;
  * 把白话结论和修复建议打到 ERROR 日志，再抛出带结论的异常。
  * 这样控制台上是「原始堆栈 + 白话诊断」两份输出，互不丢失。
  *
- * @author 陈伟华
  */
 public final class RedissonClientFactory {
 

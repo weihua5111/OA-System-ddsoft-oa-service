@@ -31,7 +31,6 @@ import java.util.List;
 /**
  * 租户管理
  *
- * @author Michelle.Chung
  */
 @Validated
 @RequiredArgsConstructor
@@ -80,7 +79,7 @@ public class SysTenantController extends BaseController {
     /**
      * 新增租户
      */
-    // 20261113-chenweihua：@ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
+    // @ApiEncrypt 已摘除（审计 E4 加密链路退役，传输安全交 TLS）
     @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @SaCheckPermission("system:tenant:add")
     @Log(title = "租户管理", businessType = BusinessType.INSERT)

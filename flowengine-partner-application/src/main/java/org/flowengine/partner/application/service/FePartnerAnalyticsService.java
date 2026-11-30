@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 伙伴 360 分析应用服务（契约 05 卷 §5.10 专项族 analytics / 附录 A.100.24）。
- * 20261116-chenweihua：派生投影（非持久化资源），跨域批量合成（贡献/主档/记分卡/互动/财务/复审），
+ * 派生投影（非持久化资源），跨域批量合成（贡献/主档/记分卡/互动/财务/复审），
  * 内存计算+排序+分页。list 按 contribution 降序；concentration 按角色口径；peer 同角色对标（可 null）。
  */
 public interface FePartnerAnalyticsService {

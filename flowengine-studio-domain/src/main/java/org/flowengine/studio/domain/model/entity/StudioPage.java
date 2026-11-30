@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * <p>
  * 对应数据库表 studio_page。一个项目含一至多个页面，页面承载全部节点数据。
  *
- * 20260916-chenweihua: 节点数据以整页 JSON 快照存于 content 字段，不建行级节点表。
+ * 节点数据以整页 JSON 快照存于 content 字段，不建行级节点表。
  * 原因是编辑器本身就是「整页读入内存 → 编辑 → 整页保存」的模型，
  * 快照方案与之一致，且省去服务端树结构重组逻辑。
  * 2000 节点的快照约 0.5–2MB，由业务层限制上限 8MB 防止异常数据。
@@ -26,7 +26,6 @@ import java.time.LocalDateTime;
  * text 省掉 jsonb 的解析与 key 重排开销，且能直接用 MyBatis-Plus BaseMapper 自动映射，
  * 无需为每张表注册 TypeHandler。
  *
- * @author chenweihua
  */
 @Data
 @Accessors(chain = true)
@@ -84,7 +83,6 @@ public class StudioPage implements Serializable {
 
     /**
      * 非空 = 回收站（与画布 deleted_at 同口径）。
-     * 20260922-chenweihua
      */
     private LocalDateTime deletedAt;
 

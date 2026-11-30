@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 /**
  * 价格创建 DTO
  *
- * @author 陈伟华
  */
 @Schema(description = "价格创建")
 @Data

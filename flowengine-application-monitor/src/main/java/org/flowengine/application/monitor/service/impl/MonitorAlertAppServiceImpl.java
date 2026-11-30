@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * 监控告警应用服务实现类
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

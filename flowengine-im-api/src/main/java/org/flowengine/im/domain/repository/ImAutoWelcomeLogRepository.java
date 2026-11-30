@@ -8,7 +8,6 @@ import java.util.Optional;
 /**
  * ImAutoWelcomeLogRepository - Welcome Message Log Repository Interface
  *
- * @author 陈伟华
  */
 public interface ImAutoWelcomeLogRepository {
 

@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * WebSocketSession 用于保存当前所有在线的会话信息（按用户 + 标签页实例多连接）
  *
- * @author zendwang
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -123,7 +122,7 @@ public class WebSocketSessionHolder {
 
     /**
      * 清理超时连接
-     * 20250515-陈伟华-增强：记录超时统计
+     * 增强：记录超时统计
      */
     public static int cleanTimeoutSessions(int timeoutSeconds) {
         int cleaned = 0;

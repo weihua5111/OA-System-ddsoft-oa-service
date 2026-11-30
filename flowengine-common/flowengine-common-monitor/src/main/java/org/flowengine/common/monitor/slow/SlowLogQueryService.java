@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 慢日志查询服务（JdbcTemplate 直查）。
  *
- * <p>20261117-chenweihua：这里刻意不走 MyBatis —— 监控表查询若经过 ORM，
+ * <p>：这里刻意不走 MyBatis —— 监控表查询若经过 ORM，
  * 会被慢 SQL 拦截器再次采集，形成"查日志的请求也写日志"的自我放大。
  * JdbcTemplate 天然绕开 MyBatis 插件链，语义也更贴近"管控台旁路读"。
  *
@@ -49,7 +49,7 @@ public class SlowLogQueryService {
         result.put("noSqlRequestCount", 0L);
         result.put("clientTimeoutCount", 0L);
         try {
-            // 20261117-chenweihua：用 queryForMap 而不是 query(sql, RowCallbackHandler) 的重载——
+            // 用 queryForMap 而不是 query(sql, RowCallbackHandler) 的重载——
             // 后者是"逐行回调"，回调里再调 rs.next() 会跳过当前行（曾导致汇总恒为 0）。
             java.util.Map<String, Object> row = jdbcTemplate.queryForMap("""
                     SELECT COUNT(*) AS total,

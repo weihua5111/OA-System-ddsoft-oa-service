@@ -2,7 +2,7 @@ package org.flowengine.crm.domain.enums;
 
 /**
  * 客户星级。
- * 20261026-chenweihua：星级用整数 1~5 而非字符串，库列本身是 integer，
+ * 星级用整数 1~5 而非字符串，库列本身是 integer，
  * 用枚举兜住取值范围可避免前端漏传时写入 0 或 7 这类越界值污染星级筛选。
  */
 public enum CustomerLevelEnum {

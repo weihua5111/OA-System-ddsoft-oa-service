@@ -16,7 +16,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>REGEX - Regular expression match</li>
  * </ul>
  *
- * @author ChenWeihua
  */
 @Slf4j
 @Service

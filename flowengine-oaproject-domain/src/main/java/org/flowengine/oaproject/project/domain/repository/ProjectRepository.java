@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 项目仓储接口（DDD核心）
  * 
- * @author 陈伟华
- * @since 2026-03-30
  */
 public interface ProjectRepository {
 

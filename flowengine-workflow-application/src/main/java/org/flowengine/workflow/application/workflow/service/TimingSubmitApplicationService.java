@@ -176,7 +176,7 @@ public class TimingSubmitApplicationService {
 
         timingSubmitMapper.insert(timingSubmit);
 
-        // 20261015：不再调用 scheduleTimingTask。
+        // 不再调用 scheduleTimingTask。
         // 记录落库即为完成的全部工作，到期后由 TimingSubmitTask 的每分钟扫描统一拾取执行。
         log.info("定时提交保存成功: id={}", timingSubmit.getId());
 
@@ -206,13 +206,13 @@ public class TimingSubmitApplicationService {
         }
 
         // 2. CAS 抢占：pending → executing
-        // 20261015-chenweihua：改为条件更新抢占。
+        // 改为条件更新抢占。
         // 原来这里是「if 状态不是 pending 就 return；否则 updateById 设成 executing」，
         // 属于先判断后更新：多实例并发时两个节点都会读到 pending、都通过检查、各自执行一遍，
         // 同一任务被自动审批两次、流程被推进两步。改为 CAS 后由数据库保证只有一个节点能抢到。
         int claimed = timingSubmitMapper.casPendingToExecuting(timingSubmitId, LocalDateTime.now());
         if (claimed == 0) {
-            // 20261015-chenweihua：CAS 里带了 submit_time 到期条件，所以"没抢到"有三种可能，
+            // CAS 里带了 submit_time 到期条件，所以"没抢到"有三种可能，
             // 日志要分开说，否则排障时会把"还没到执行时间"误当成"被别人抢先了"。
             log.info("定时提交未执行: id={}, status={}, submitTime={}（可能未到执行时间、"
                             + "已被其他节点抢占、或状态已变更）",
@@ -314,7 +314,7 @@ public class TimingSubmitApplicationService {
             log.info("定时提交将重试: id={}, retryCount={}, nextTime={}",
                     timingSubmit.getId(), retryCount, nextTime);
 
-            // 20261015：重试不再投递内存调度，改为把状态改回 pending 并把 submit_time 推后 1 分钟。
+            // 重试不再投递内存调度，改为把状态改回 pending 并把 submit_time 推后 1 分钟。
             // 下一轮 TimingSubmitTask 扫描会自然拾取到它（selectPendingSubmits 带 submit_time <= now 条件）。
         } else {
             // 超过最大重试次数，标记为失败
@@ -404,7 +404,7 @@ public class TimingSubmitApplicationService {
             throw new WorkflowBusinessException("只能取消待执行的定时提交");
         }
 
-        // 20261015：取消只改数据库状态。原先还要从本地 scheduledTasks 里 cancel 对应的
+        // 取消只改数据库状态。原先还要从本地 scheduledTasks 里 cancel 对应的
         // ScheduledFuture，内存调度删除后这一步不再需要——扫描路径看到 status 已不是 pending
         // 就不会拾取（selectPendingSubmits 带 status='pending' 条件），CAS 也会因状态不匹配返回 0。
         timingSubmit.setStatus(STATUS_CANCELLED);

@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * 表情数据响应 DTO
  *
- * @author 陈伟华
  */
 @Data
 @Builder

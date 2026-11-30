@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 进度汇总（20261127-chenweihua）
+ * 进度汇总（
  * <p>
  * 口径定死：只汇总叶子；权重=预估工时（全 0 退化等权）；父进度=Σ(w×p)/Σw。
  * 摘要任务日期=子任务包络（min 开始/max 结束），禁直接编辑。

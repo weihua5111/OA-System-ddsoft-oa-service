@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 统一审批轨迹条目（契约 05 卷附录 A.100.20 ApprovalTask.trail，demo/workflow.ts ApprovalTrail）。
- * 20261116-chenweihua：落 fe_partner_approval_task.trail text JSON 数组的元素形状；
+ * 落 fe_partner_approval_task.trail text JSON 数组的元素形状；
  * at 为 yyyy-MM-dd，node 为节点名（岗位）。轨迹只追加不修改（可追溯）。
  */
 @Data

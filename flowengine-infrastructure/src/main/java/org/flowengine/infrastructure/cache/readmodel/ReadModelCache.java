@@ -21,8 +21,6 @@ import org.springframework.stereotype.Component;
  * 缓存Key命名规范：{模块}:readmodel:{实体}:{标识}
  * 示例：system:readmodel:user:123
  *
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务109
  */
 @Slf4j
 @Component

@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 /**
  * 用户保存的筛选视图（P3-08）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName(value = "collab_task_view", autoResultMap = true)

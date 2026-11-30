@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 
 /**
  * 绩效任务新增/修改入参（前端 HrPerfTask，types/api/hr/talent.ts L85-96）。
- * 20261117-chenweihua：create=单人生成（task.vue saveGenerate 口径：仅启用中方案、权重合计合格、
+ * create=单人生成（task.vue saveGenerate 口径：仅启用中方案、权重合计合格、
  * 周期格式随 cycle、同方案同期间同人去重），items 服务端取方案权重快照（target=100/actual=0/score=0，
  * 防客户端漂移），selfScore/managerScore 置 0、grade 空串、status 置 pending，均不接受入参；
  * update 承载评分门状态机（pending→selfDone 自评 / selfDone→managerDone 上级评（grade 由 gradeOf 派生）/

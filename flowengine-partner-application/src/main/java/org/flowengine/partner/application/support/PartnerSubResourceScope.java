@@ -8,7 +8,7 @@ import java.util.List;
  * owner 档子资源（contact / qualification / follow / changelog / contractRel / relation）
  * 的列表数据范围收敛工具。
  *
- * <p>20261115-chenweihua：这些子资源表<b>没有 owner_id / dept_id 列</b>，归属落在父伙伴 fe_partner 上。
+ * <p>：这些子资源表<b>没有 owner_id / dept_id 列</b>，归属落在父伙伴 fe_partner 上。
  * 列表收敛不能直接打子资源表的归属列，必须借父伙伴推导：先按 {@link PartnerDataScopeResolver}
  * 把 scope 解析成 owner_id / dept_id 过滤，再取出当前登录人可访问的伙伴 id 集合，
  * 子资源列表用 {@code partner_id IN (集合)} 收敛。口径与主档列表严格一致（mine / dept / all）。

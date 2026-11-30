@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 20261116-chenweihua：Task 聚合根不变式单测（ct 重构 T0-03，不连真实库）
+ * Task 聚合根不变式单测（ct 重构 T0-03，不连真实库）
  */
 @Tag("dev")
 class TaskTest {

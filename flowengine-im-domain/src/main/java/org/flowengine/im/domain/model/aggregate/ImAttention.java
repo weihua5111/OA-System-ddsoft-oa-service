@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 /**
  * IM关注/好友聚合根
  *
- * @author 陈伟华
  */
 public class ImAttention implements Serializable {
 

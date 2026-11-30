@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 表单编码DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(description = "表单编码")

@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 
 /**
  * 台账列配置VO - 用于Controller层返回
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 public class FlowLedgerColumnVO {

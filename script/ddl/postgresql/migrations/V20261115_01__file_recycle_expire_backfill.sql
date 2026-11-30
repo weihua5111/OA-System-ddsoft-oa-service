@@ -1,4 +1,4 @@
--- 20261115-chenweihua：P0-01 回收站生命周期修复
+-- P0-01 回收站生命周期修复
 -- 背景：moveToRecycle 历史实现不写 expire_time，存量回收站记录全部为 NULL，
 -- 清理任务的 WHERE expire_time < now 永远不命中，磁盘永不回收。
 -- 本迁移把存量 NULL 到期时间按「删除时间 + 30 天」回填，与代码侧保留期常量一致。

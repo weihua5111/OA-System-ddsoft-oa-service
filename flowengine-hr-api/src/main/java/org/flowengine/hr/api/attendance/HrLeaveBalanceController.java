@@ -22,13 +22,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 假期余额接口（B1 考勤假期域资源 leaveBalance）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
+ * 映射依据——码值真源前端 perms.ts（hr:att:* 6 码，T1 登记 menu_id 12420-12425）：
  * 读 hr:att:balance；调整→hr:att:edit。
  *
  * <p>留痕裁决（T5 承接 T4 审查 Minor-1，T3 修复轮 R1 口径）：通用 CRUD 无副作用留痕；
  * 流水由调用方成对写（前端后台态 saveGrant/freezeLeave/saveSettle 客户端编排）或专用联动端点原子写
  * （AttRequestEffectService/AnnualSettleService 单事务成对写余额+流水）。
- * delete 端点已收窄移除（20261117-chenweihua T5 裁决：前端 leave-balance.vue 无 remove 消费，
+ * delete 端点已收窄移除（ T5 裁决：前端 leave-balance.vue 无 remove 消费，
  * 年度账本不应物理删——删除会使流水失去账本锚点且无流水留痕；发放错误走 update 调整）。
  * list 直接返回 TableDataInfo（顶层 rows）；id 路径按 String 接收（HrIds.parse）。显式 bean 名。
  */

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 企业百科文档聚合根。
- * 20261127-chenweihua：纯 POJO，字段与 fe_wiki_article 迁移列一一对应。
+ * 纯 POJO，字段与 fe_wiki_article 迁移列一一对应。
  * tags 为 JSON 数组字符串（text 列原样存取），领域层不解析——解析在应用层组装 VO 时做。
  *
  * <p>权限与状态守卫全部收敛在本类：作者本人或管理员可编辑；

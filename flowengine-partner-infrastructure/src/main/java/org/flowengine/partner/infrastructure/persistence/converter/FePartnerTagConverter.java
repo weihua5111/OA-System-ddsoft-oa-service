@@ -4,7 +4,6 @@ import org.flowengine.partner.domain.entity.FePartnerTag;
 import org.flowengine.partner.infrastructure.persistence.FePartnerTagPO;
 
 /**
- * 20261115-chenweihua
  * FePartnerTag 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
  * 标签无业务日期字段，审计时间戳两侧均 LocalDateTime 直传。
  */

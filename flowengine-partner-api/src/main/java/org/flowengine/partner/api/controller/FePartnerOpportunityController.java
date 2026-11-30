@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 专项商机族接口（契约 05 卷 §5.2：/partner/opportunity，穷尽 12 端点）。
  *
- * <p>20261116-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * 族级复用标准动词权限（sourcing/settlement 先例）：两个 list → partner:opportunity:list；
  * 商机报备/方案创建/线索转化 → partner:opportunity:add；其余动作 → partner:opportunity:edit。
  * create 类回新 id（R.ok("操作成功", id)）；纯动作 R.ok()（00 §2.3 前端不读返回值，成功 toast 前端自弹）。

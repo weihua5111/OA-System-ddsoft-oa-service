@@ -1,7 +1,7 @@
 -- ============================================================================
--- V20261115_15 指标在线动态监测系统 schema（20261115-chenweihua）
+-- V20261115_15 指标在线动态监测系统 schema（
 --
--- 依据文档：oa-web/docs/20261115-指标在线动态监测系统-后端开发任务书.md §6 数据模型
+-- 依据文档：oa-web/docs/ §6 数据模型
 -- 目标库  ：PostgreSQL 18.6 @ localhost:5432 / db=postgres
 --
 -- 幂等性：全部 CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS，

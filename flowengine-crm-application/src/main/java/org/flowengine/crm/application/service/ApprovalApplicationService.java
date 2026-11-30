@@ -37,21 +37,21 @@ import java.util.Map;
 /**
  * 审批单应用服务。
  *
- * <p>20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
+ * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 R4：出现任何持久化实现字段即违规）。
  *
  * <p><b>审批单与业务单据一起改</b>：审批单是业务单据审批状态的流水凭证，
  * 审批通过后只改审批单不改订单，订单就会永远停在审批中 ——
  * 这类不一致在列表页上看不出来，只能靠人工比对两张表才能发现。
  *
- * <p><b>列表不接通用数据范围解析器</b>（20261106-chenweihua 审计 C-2 豁免档）：
+ * <p><b>列表不接通用数据范围解析器</b>（ 审计 C-2 豁免档）：
  * 审批的两种视角是「我提交的」与「待我审批的」，库里对应 applicant_id / current_approver_id
  * 两列，且这两个列名就是 ApprovalQuery 的入参 —— 审批人不是发起人，
  * 用「归属人」单一口径收敛必然挡掉其中一个视角。
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmApprovalApplicationService")
@@ -63,13 +63,13 @@ public class ApprovalApplicationService {
     private final FeCrmOrderRepository orderRepository;
 
     /**
-     * 20261104-chenweihua（BP-04）：审批越权守卫。
+     * 04）：审批越权守卫。
      * 此前本服务只校验「必须在审批中」，不校验「谁在批」——
      * 于是任何持 crm:approval:approve 的人都能批任意审批单。
      */
     private final CrmApprovalActorGuard approvalActorGuard;
 
-    /** 20261104-chenweihua（BP-04）：审批动作轨迹（单据动态区的数据源） */
+    /** 审批动作轨迹（单据动态区的数据源） */
     private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
 
     /** 分页上限：超过这个条数的翻页请求一律截断，避免一次拉爆内存 */
@@ -100,7 +100,7 @@ public class ApprovalApplicationService {
 
     /**
      * 新建审批单。
-     * 20261026-chenweihua：审批单号由服务端按雪花 id 生成而不是让前端传 ——
+     * 审批单号由服务端按雪花 id 生成而不是让前端传 ——
      * 前端传的编号会被并发提交撞号，且撞号后没法判断是哪条单。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -135,7 +135,7 @@ public class ApprovalApplicationService {
         approval.setApproveTime(cmd.getApproveTime());
         approval.setApproveRemark(cmd.getApproveRemark());
         approval.setFormData(toJsonText(cmd.getFormData(), "{}"));
-        // 20261103-chenweihua（BP-03）：办公申请单要做表单校验，并把专有字段落到真实列上 ——
+        // 办公申请单要做表单校验，并把专有字段落到真实列上 ——
         // 此前是零校验透传，前端传什么存什么。
         CrmApplyFields.apply(approval, validateForm(cmd.getBizType(), cmd.getFormData()).getFields());
         fillAuditFields(approval);
@@ -145,7 +145,7 @@ public class ApprovalApplicationService {
 
     /**
      * 修改审批单。
-     * 20261026-chenweihua：先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
+     * 先读出旧记录再逐字段覆盖，没传的字段保持原值 ——
      * 直接拿入参整行覆盖会把前端没提交的字段清空，而表单通常只提交可见字段。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -195,7 +195,7 @@ public class ApprovalApplicationService {
         }
         if (cmd.getFormData() != null) {
             approval.setFormData(toJsonText(cmd.getFormData(), approval.getFormData()));
-            // 20261103-chenweihua（BP-03）：表单变了就重新校验并重写申请单专有列 ——
+            // 表单变了就重新校验并重写申请单专有列 ——
             // 只改表单快照不改列，列表上的「请假类型 / 请假天数」就与详情页对不上。
             String bizType = StringUtils.isNotBlank(cmd.getBizType()) ? cmd.getBizType() : approval.getBizType();
             CrmApplyFields.apply(approval, validateForm(bizType, cmd.getFormData()).getFields());
@@ -213,7 +213,7 @@ public class ApprovalApplicationService {
 
     /**
      * 审批。
-     * 20261026-chenweihua：审批单状态与业务单据状态一起改。
+     * 审批单状态与业务单据状态一起改。
      * 审批结果编码（approved / rejected / returned）与订单状态编码同源，
      * 所以「审批通过 → 订单已通过」不需要额外映射表，也不会出现两边口径不一致。
      *
@@ -229,7 +229,7 @@ public class ApprovalApplicationService {
                     + "」不在审批中，不能审批");
         }
         ApprovalActionEnum action = requireAction(cmd);
-        // 20261104-chenweihua（BP-04）：审批人身份校验（此前这里完全没有）。
+        // 审批人身份校验（此前这里完全没有）。
         approvalActorGuard.assertCanApprove(approval, currentUserId(), "审批单");
         approval.setStatus(action.getCode());
         approval.setApproveTime(LocalDateTime.now());
@@ -237,13 +237,13 @@ public class ApprovalApplicationService {
         approval.setUpdateBy(currentUserId());
         approvalRepository.update(approval);
         syncLinkedOrder(approval, action.getCode());
-        // 20261104-chenweihua（BP-04）：写审批轨迹
+        // 写审批轨迹
         recordFlow(approval, toFlowAction(action), ApprovalStatusEnum.APPROVING.getCode(), action.getCode(), cmd.getRemark());
     }
 
     /**
      * 撤销审批。
-     * 20261026-chenweihua：撤销是申请人主动撤回，只在审批中可撤 ——
+     * 撤销是申请人主动撤回，只在审批中可撤 ——
      * 已经出结果的审批单再撤销会抹掉审批人的裁决记录，事后无法追责。
      *
      * @param id 审批单 id
@@ -256,7 +256,7 @@ public class ApprovalApplicationService {
             throw new ServiceException("审批单当前状态「" + (current == null ? approval.getStatus() : current.getLabel())
                     + "」不在审批中，不能撤销");
         }
-        // 20261104-chenweihua（BP-04）：撤销是申请人自己的动作 ——
+        // 撤销是申请人自己的动作 ——
         // 审批人无权替申请人撤回，否则「撤回」与「否决」在审计时分不开。
         approvalActorGuard.assertCanRevoke(approval, currentUserId(), "审批单");
         approval.setStatus(ApprovalStatusEnum.REVOKED.getCode());
@@ -264,7 +264,7 @@ public class ApprovalApplicationService {
         approval.setUpdateBy(currentUserId());
         approvalRepository.update(approval);
         syncLinkedOrder(approval, ApprovalStatusEnum.REVOKED.getCode());
-        // 20261104-chenweihua（BP-04）：写审批轨迹
+        // 写审批轨迹
         recordFlow(approval, CrmFlowActionEnum.REVOKE.getCode(),
                 ApprovalStatusEnum.APPROVING.getCode(), ApprovalStatusEnum.REVOKED.getCode(), null);
     }
@@ -308,7 +308,7 @@ public class ApprovalApplicationService {
 
     /**
      * 把审批结果同步到业务单据。
-     * 20261026-chenweihua：只有订单类审批单需要同步；回款、退款、报销等单据
+     * 只有订单类审批单需要同步；回款、退款、报销等单据
      * 由各自的域负责改自己的状态，审批域不越界去改别人的表。
      */
     private void syncLinkedOrder(FeCrmApproval approval, String approvalStatus) {
@@ -367,7 +367,7 @@ public class ApprovalApplicationService {
 
     /**
      * jsonb 值转库里的 JSON 文本。
-     * 20261026-chenweihua：前端可能提交对象也可能提交 JSON 文本，
+     * 前端可能提交对象也可能提交 JSON 文本，
      * 这里统一成文本入库；提交不了结构化内容时直接报错，不要把半截内容静默存进去。
      */
     private String toJsonText(Object value, String defaultText) {
@@ -402,7 +402,7 @@ public class ApprovalApplicationService {
     /**
      * 表单内容转成 Map。
      *
-     * <p>20261103-chenweihua：前端按契约 §2.1 提交的是对象，
+     * <p>：前端按契约 §2.1 提交的是对象，
      * 但历史数据里也可能已是 JSON 文本 —— 两种都认，都认不出就报错，
      * 不把半截内容当空表单放过去（那等于放过了所有校验）。
      */

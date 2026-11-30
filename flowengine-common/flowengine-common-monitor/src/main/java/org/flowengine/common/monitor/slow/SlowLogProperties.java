@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 慢请求 / 慢 SQL 采集配置（前缀 flowengine.slow-log）。
  *
- * <p>20261117-chenweihua：阈值口径与项目既有"100/500/1000/5000"分级保持一致，
+ * <p>：阈值口径与项目既有"100/500/1000/5000"分级保持一致，
  * 但这里只落库两类：接口整体慢（默认 1000ms）、单条 SQL 慢（默认 500ms）。
  * 更细的分级继续交给日志告警（见 SlowQueryProperties），本模块只负责"可查、可导出、可定位"。
  */
@@ -29,7 +29,7 @@ public class SlowLogProperties {
     /** 写库队列容量：满了直接丢弃并打日志，绝不阻塞业务线程 */
     private int queueCapacity = 5000;
 
-    /** 页面耗时采集开关（20261118-chenweihua）：前端上报的页面级数据是否落 sys_slow_page */
+    /** 页面耗时采集开关（：前端上报的页面级数据是否落 sys_slow_page */
     private boolean pageEnabled = true;
 
     /**
@@ -59,7 +59,7 @@ public class SlowLogProperties {
             "/actuator/**",
             "/error",
             "/favicon.ico",
-            // 20261128-chenweihua：接口文档生成是「按需实时拼装全量 OpenAPI」的重活，
+            // 接口文档生成是「按需实时拼装全量 OpenAPI」的重活，
             // 实测单次 79~142s 且零 SQL，占着一个 Tomcat 线程两分钟。
             // 它是调试入口而不是业务请求，记进慢日志只会把真实慢接口挤出首页，故排除。
             "/v3/api-docs/**",

@@ -12,7 +12,6 @@ import java.util.Calendar;
  * WebSocket连接日志定时清理任务
  * 每天凌晨2点执行，清理30天前的数据
  *
- * @author weihua
  */
 @Slf4j
 @Component

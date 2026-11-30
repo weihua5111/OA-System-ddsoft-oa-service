@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 /**
  * 招聘信息实体
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

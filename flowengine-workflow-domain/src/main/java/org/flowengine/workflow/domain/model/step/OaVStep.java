@@ -16,8 +16,6 @@ import java.time.LocalDateTime;
  * 与 {@link OaStep}（fe_wf_oa_step）是两张表：OaStep 是真实步骤与虚拟步骤的绑定关系，
  * OaVStep 是虚拟步骤自身的定义（类型/条件/分配规则），二者不可合并。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

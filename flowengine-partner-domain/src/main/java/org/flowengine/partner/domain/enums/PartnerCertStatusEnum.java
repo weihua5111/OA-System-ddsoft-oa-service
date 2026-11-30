@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 桥接认证状态（契约 05 卷 §5.1 / 附录 A.43，business.ts Certification）。
- * 20261116-chenweihua：active / expiring / expired。
+ * active / expiring / expired。
  */
 @Getter
 public enum PartnerCertStatusEnum {

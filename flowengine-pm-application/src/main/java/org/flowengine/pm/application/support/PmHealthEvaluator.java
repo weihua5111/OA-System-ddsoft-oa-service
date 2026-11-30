@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 项目健康度评估（20261127-chenweihua，B10）
+ * 项目健康度评估（，B10）
  * <p>
  * RAG 四维（进度/成本/风险/问题）取最差；每维返回触发指标与理由，可解释不黑箱。
  * 人工覆写（health_manual='1'）优先于计算值，但维度明细仍按实时数据给出供对照。
@@ -52,7 +52,7 @@ public class PmHealthEvaluator {
     private static final BigDecimal CPI_GREEN = new BigDecimal("0.95");
     private static final BigDecimal CPI_YELLOW = new BigDecimal("0.8");
 
-    /** 便捷入口（20261127-chenweihua：B11 报表侧调用）：自取数 + 算 EVM 后走五参评估 */
+    /** 便捷入口（：B11 报表侧调用）：自取数 + 算 EVM 后走五参评估 */
     public Map<String, Object> evaluate(PmProject project) {
         List<PmTask> tasks = taskRepository.selectByProjectId(project.getId());
         List<PmRisk> risks = riskRepository.selectByProjectId(project.getId());

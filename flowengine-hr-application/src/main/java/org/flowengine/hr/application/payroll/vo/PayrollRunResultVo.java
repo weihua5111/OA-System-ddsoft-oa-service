@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 一键核算结果出参（前端 PayrollOutcome 契约：ok/msg/issues，payroll-effects.ts L46-50）。
- * 20261117-chenweihua：阻断异常（block）整批拒绝 ok=false 但 HTTP 仍 200 携带 issues
+ * 阻断异常（block）整批拒绝 ok=false 但 HTTP 仍 200 携带 issues
  * （前端按 level 分级展示，ServiceException 外壳装不下 issues 数组）；警告（warn）不阻断随成功返回。
  * 跨月顺序 warn 的 userId 承载 run id、userName 承载月份（前端 L358-374 同口径）。
  */

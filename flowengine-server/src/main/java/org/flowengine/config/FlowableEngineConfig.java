@@ -38,7 +38,6 @@ import java.util.List;
  *
  * <p>配置开关：flowengine.flowable.config.enabled（默认true）
  *
- * @author 陈伟华
  */
 @Configuration
 public class FlowableEngineConfig {
@@ -48,7 +47,7 @@ public class FlowableEngineConfig {
     /**
      * 创建 Flowable ProcessEngine。
      *
-     * <p>20261121-P0-1 修复：由 createStandaloneProcessEngineConfiguration() 改为
+     * <p> 修复：由 createStandaloneProcessEngineConfiguration() 改为
      * {@link SpringProcessEngineConfiguration}，并注入与业务侧同一个事务管理器
      * （MybatisPlusConfig 声明的 DataSourceTransactionManager）。
      *
@@ -77,7 +76,7 @@ public class FlowableEngineConfig {
         // P0-1 核心：与业务共享事务管理器 → 引擎推进与业务写入原子提交/回滚
         configuration.setTransactionManager(transactionManager);
         configuration.setApplicationContext(applicationContext);
-        // 20260730-FIX：再次升级失败，问题不在 schemaCheckVersion 而是：
+        // 再次升级失败，问题不在 schemaCheckVersion 而是：
         //   现象：act_ru_task 等表里 SCOPE_ID_ 等列已存在（你之前的 sql 一次性建好），
         //         Flowable 8.0 自带 upgrade 不带 IF NOT EXISTS，跑 ALTER TABLE ADD COLUMN 就 abort。
         //   而且 stack trace 显示走的是 schemaUpdate 路径，说明可能是子引擎(cmmn/dmn/form/content/app)
@@ -99,7 +98,7 @@ public class FlowableEngineConfig {
         eventListeners.add(flowableTaskEventListener);
         configuration.setEventListeners(eventListeners);
 
-        // 20260719-陈伟华-中文字体：让 Flowable 部署时自动画的 PNG 也用 SimHei（中文友好）。
+        // 让 Flowable 部署时自动画的 PNG 也用 SimHei（中文友好）。
         // 配合 ChineseFontRegistrar（@PostConstruct 已 registerFont 到 GraphicsEnvironment），
         // 部署 deployment 时 Flowable 画的 PNG、repositoryService.getProcessDiagram 内部画图 都将使用 SimHei。
         configuration.setActivityFontName(ChineseFontRegistrar.ACTIVITY_FONT_NAME);
@@ -187,14 +186,14 @@ public class FlowableEngineConfig {
         org.flowable.dmn.engine.impl.cfg.StandaloneDmnEngineConfiguration dmnConfig =
                 new org.flowable.dmn.engine.impl.cfg.StandaloneDmnEngineConfiguration();
         dmnConfig.setDataSource(dataSource);
-        // 20260730-FIX：与 processEngine 保持 "none"，跳过所有 schema 操作（依赖 dmn.schema.version 已 seed）。
+        // 与 processEngine 保持 "none"，跳过所有 schema 操作（依赖 dmn.schema.version 已 seed）。
         dmnConfig.setDatabaseSchemaUpdate("none");
         log.info("Flowable DMN Engine 配置完成");
         return dmnConfig.buildDmnEngine();
     }
 
     /**
-     * 20260730-FIX：Flowable 8.0 在 database-schema-update=none 下不会自动 seed
+     * Flowable 8.0 在 database-schema-update=none 下不会自动 seed
      * ACT_GE_PROPERTY.next.dbid，导致首次部署时 DbIdGenerator.getNewBlock() 抛 NPE
      * （Cannot invoke "PropertyEntity.getValue()" because "property" is null）。
      *

@@ -7,8 +7,6 @@ import java.util.List;
 /**
  * 市场分类服务接口
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface MarketCategoryService {
 

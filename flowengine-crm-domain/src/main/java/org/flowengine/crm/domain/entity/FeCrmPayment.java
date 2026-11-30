@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * CRM 回款单。
- * 20261026-chenweihua：回款单是「实际收到了钱」的单据，必须走审批，
+ * 回款单是「实际收到了钱」的单据，必须走审批，
  * 审批通过才允许计入回款计划，因此 status 与审批单状态保持逐字一致。
  *
  * <p>金额一律 BigDecimal：回款金额是财务口径，二进制浮点在累加几十万笔后
@@ -107,7 +107,7 @@ public class FeCrmPayment implements Serializable {
     /**
      * 订单总金额。
      *
-     * <p>20261030-chenweihua（BP-11）：<b>不是回款单表上的列</b> —— 订单总金额在 fe_crm_order，
+     * <p>：<b>不是回款单表上的列</b> —— 订单总金额在 fe_crm_order，
      * 回款单在 fe_crm_payment，两者不在一张表里。由应用层按本页 order_id 一次性汇总回填。
      */
     @JsonSerialize(using = CrmNumberSerializer.class)
@@ -116,7 +116,7 @@ public class FeCrmPayment implements Serializable {
     /**
      * 逾期状态：normal 正常 / overdue 逾期。
      *
-     * <p>20261030-chenweihua（BP-11）：按该订单的回款计划里「已过计划日且未收齐」的期次判定 ——
+     * <p>：按该订单的回款计划里「已过计划日且未收齐」的期次判定 ——
      * 有这样的期次就是逾期，否则正常。没有回款计划的回款单按正常处理。
      */
     private String overdue;
@@ -124,7 +124,7 @@ public class FeCrmPayment implements Serializable {
     /**
      * 逾期天数。
      *
-     * <p>20261030-chenweihua（BP-11）：该订单未收齐期次里最久的一档（今天 - 计划回款日期）。
+     * <p>：该订单未收齐期次里最久的一档（今天 - 计划回款日期）。
      * 没有逾期时是 0 —— 与「没填」不同，逾期天数是确定的量，不是缺失信息。
      */
     @JsonSerialize(using = CrmNumberSerializer.class)
@@ -132,7 +132,7 @@ public class FeCrmPayment implements Serializable {
     /**
      * 1 置顶。
      *
-     * <p>20261105-chenweihua（BP-14）：原型《客户列表》《销售线索》《公共线索》《全部商机》
+     * <p>：原型《客户列表》《销售线索》《公共线索》《全部商机》
      * 《全部订单》《回款管理》《公海客户》《垃圾客户》的行内动作与底栏「更多操作」里都有
      * 「置顶 / 置顶记录」，此前因库里没有对应字段只能如实提示「后端未接入」。
      * 现在补上 is_top 标记列：置顶的记录在列表里排最前（与 is_key 重点客户同性质的标志位）。

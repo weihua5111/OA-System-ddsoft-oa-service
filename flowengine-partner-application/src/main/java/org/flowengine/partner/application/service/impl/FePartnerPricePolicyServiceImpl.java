@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 价格政策应用服务实现（契约 03 卷通用资源 pricePolicy / 附录 A.36，company 档）。
- * 20261116-chenweihua：只注入 Repository 端口；价格政策跨分公司统一，
+ * 只注入 Repository 端口；价格政策跨分公司统一，
  * 无归属列、分页与单条操作均不做 scope 收敛（豁免理由见接口注释）。
  *
  * <p>必填口径按 DDL NN 列（product），五档价格缺省 0；修改部分更新 + version 乐观锁。</p>

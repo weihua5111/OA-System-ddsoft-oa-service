@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * 联合方案（契约 05 卷 §5.2 opportunity 族 / 附录 A.100.9，真源 demo/opportunity.ts JointSolution）。
- * 20261116-chenweihua：owner 档，自有归属列；create 直接 reviewing，审批通过才生效；
+ * owner 档，自有归属列；create 直接 reviewing，审批通过才生效；
  * ourShare/partnerShare 为 0–1 比率，合计必须为 1，伙伴分成不超 SHARE_CAP=0.5。
  */
 @Data

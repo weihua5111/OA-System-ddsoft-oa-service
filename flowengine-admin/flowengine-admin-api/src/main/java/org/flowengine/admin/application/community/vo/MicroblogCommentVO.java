@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 微博评论VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "微博评论VO")

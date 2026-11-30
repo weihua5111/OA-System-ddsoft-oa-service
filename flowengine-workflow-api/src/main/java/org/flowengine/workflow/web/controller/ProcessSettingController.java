@@ -19,8 +19,6 @@ import java.util.List;
 /**
  * 流程设置控制器
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @RestController
@@ -34,7 +32,7 @@ public class ProcessSettingController {
     @PostMapping("/create")
     @Operation(summary = "创建设置", description = "创建设置")
     public R<Long> create(@Validated @RequestBody ProcessSettingCreateDTO dto) {
-        // 20261017-R2B(R2-055)：流程设置写操作属管理动作，flow:setting:edit 未注册，内联管理员守卫
+        // 流程设置写操作属管理动作，flow:setting:edit 未注册，内联管理员守卫
         assertSettingAdmin();
         String userId = getCurrentUserId();
         log.info("创建设置请求: procDefKey={}, settingType={}, userId={}",
@@ -46,7 +44,7 @@ public class ProcessSettingController {
     @Operation(summary = "更新设置", description = "更新设置")
     public R<Void> update(@PathVariable Long id,
                           @Validated @RequestBody ProcessSettingCreateDTO dto) {
-        // 20261017-R2B(R2-055)：更新设置属管理动作，内联管理员守卫
+        // 更新设置属管理动作，内联管理员守卫
         assertSettingAdmin();
         String userId = getCurrentUserId();
         log.info("更新设置请求: id={}, userId={}", id, userId);
@@ -83,7 +81,7 @@ public class ProcessSettingController {
     @Operation(summary = "切换状态", description = "启用/禁用流程设置")
     public R<Void> toggleStatus(@PathVariable Long id,
                                   @RequestParam Integer status) {
-        // 20261017-R2B(R2-055)：启停设置属管理动作，内联管理员守卫
+        // 启停设置属管理动作，内联管理员守卫
         assertSettingAdmin();
         String userId = getCurrentUserId();
         log.info("切换设置状态: id={}, status={}, userId={}", id, status, userId);
@@ -94,7 +92,7 @@ public class ProcessSettingController {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除设置", description = "删除设置")
     public R<Void> delete(@PathVariable Long id) {
-        // 20261017-R2B(R2-055)：删除设置属管理动作，内联管理员守卫
+        // 删除设置属管理动作，内联管理员守卫
         assertSettingAdmin();
         String userId = getCurrentUserId();
         log.info("删除设置请求: id={}, userId={}", id, userId);
@@ -103,7 +101,7 @@ public class ProcessSettingController {
     }
 
     /**
-     * 20261015-chenweihua：取 SaToken 当前登录用户 ID；登录态异常时返回 null。
+     * 取 SaToken 当前登录用户 ID；登录态异常时返回 null。
      * 为什么：原实现从 X-User-Id 请求头取操作人，该头由前端全局注入且客户端完全可控，
      * 可冒用他人身份创建设置、切换启停与删除，也让设置表的操作人字段失真。
      */
@@ -116,7 +114,7 @@ public class ProcessSettingController {
     }
 
     /**
-     * 20261017-R2B(R2-055)：流程设置写操作，flow:setting:edit 未注册，内联管理员守卫。
+     * 055)：流程设置写操作，flow:setting:edit 未注册，内联管理员守卫。
      */
     private void assertSettingAdmin() {
         if (!SecurityUtils.isAdmin()) {

@@ -44,14 +44,14 @@ import org.flowengine.crm.domain.support.CrmFlagSupport;
 
 /**
  * 回款单应用服务。
- * 20261026-chenweihua：编排领域动作与事务边界，<b>只注入 Repository 端口</b>。
+ * 编排领域动作与事务边界，<b>只注入 Repository 端口</b>。
  *
  * <p><b>数据权限口径</b>：回款单是 owner 类资源（契约 §2.2），
  * 列表查询默认收敛到当前登录人；显式传 ownerId 才放行指定人。
  */
 @Slf4j
 /**
- * 20261026-chenweihua：显式 Bean 名，CRM 模块统一 crm 前缀。
+ * 显式 Bean 名，CRM 模块统一 crm 前缀。
  * Spring 默认取「首字母小写的类名」当 Bean 名，与其它模块同名类会直接抢名导致启动失败。
  */
 @Service("crmPaymentApplicationService")
@@ -66,31 +66,31 @@ public class PaymentApplicationService {
 
     /**
      * 订单仓储（BP-11）。
-     * 20261030-chenweihua：回款单的「订单总金额」「归属部门」「回款类型」都取自订单，
+     * 回款单的「订单总金额」「归属部门」「回款类型」都取自订单，
      * 应用层只注入 Repository 端口，不碰持久化实现。
      */
     private final FeCrmOrderRepository orderRepository;
 
     /**
      * 财务聚合列回填（BP-11）。
-     * 20261030-chenweihua：订单总金额 / 逾期状态 / 逾期天数不在回款单表里，
+     * 订单总金额 / 逾期状态 / 逾期天数不在回款单表里，
      * 按本页 order_id 一次性取回，不逐行回查。
      */
     private final CrmFinanceSupport financeSupport;
 
     /**
-     * 20261104-chenweihua（BP-04）：审批动作流水。
+     * 04）：审批动作流水。
      * 回款单详情页的动态区此前只有前端硬拼的两条（已提交 / 审批结果），现在由这里写的轨迹渲染。
      */
     private final CrmApprovalFlowApplicationService approvalFlowApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：统一单据详情（状态 + 可执行动作 + 审批轨迹） */
+    /** 统一单据详情（状态 + 可执行动作 + 审批轨迹） */
     private final CrmDocDetailApplicationService docDetailApplicationService;
 
-    /** 20261104-chenweihua（BP-04）：审批人指派（部门负责人 = 一级审批人） */
+    /** 审批人指派（部门负责人 = 一级审批人） */
     private final CrmApproverResolver approverResolver;
 
-    /** 20261104-chenweihua（BP-04）：审批越权守卫（已指派 ⇒ 必须是指派人） */
+    /** 审批越权守卫（已指派 ⇒ 必须是指派人） */
     private final CrmApprovalActorGuard approvalActorGuard;
 
     /** 审批单的业务类型：回款 */
@@ -131,7 +131,7 @@ public class PaymentApplicationService {
     /**
      * 单据详情（BP-04）：单据主体 + 当前状态 + 可执行动作 + 审批轨迹。
      *
-     * <p>20261104-chenweihua（BP-04）：原先页面要自己调「回款单 + 审批单 + 轨迹」三四个接口，
+     * <p>：原先页面要自己调「回款单 + 审批单 + 轨迹」三四个接口，
      * 再在前端拼「现在能做什么」；这里一次给全，状态与动作的判定口径与服务端一致。
      *
      * @param id 回款单 id
@@ -139,7 +139,7 @@ public class PaymentApplicationService {
      */
     public CrmDocDetailVO docDetail(Long id) {
         FeCrmPayment payment = requireExists(id);
-        // 20261104-chenweihua（BP-04）：聚合列（逾期状态 / 逾期天数 / 订单金额）跟 detail() 一样要补 ——
+        // 聚合列（逾期状态 / 逾期天数 / 订单金额）跟 detail() 一样要补 ——
         // 页面改走详情端点取单据主体后，漏了这一步这些列就会空掉。
         financeSupport.fillPaymentAggregates(List.of(payment));
         CrmDocDetailCmd cmd = new CrmDocDetailCmd();
@@ -172,7 +172,7 @@ public class PaymentApplicationService {
                 ? cmd.getOwnerName() : FinanceUserSupport.currentUserName());
         payment.setRemark(cmd.getRemark());
         payment.setDelFlag("0");
-        // 20261030-chenweihua（BP-11）：归属部门取所属订单的部门；回款类型按「本笔金额 vs 订单总金额」判定
+        // 归属部门取所属订单的部门；回款类型按「本笔金额 vs 订单总金额」判定
         FeCrmOrder order = cmd.getOrderId() != null ? orderRepository.selectById(cmd.getOrderId()) : null;
         payment.setDeptId(resolveDeptId(order));
         payment.setPaymentType(resolvePaymentType(order, cmd.getAmount()));
@@ -181,7 +181,7 @@ public class PaymentApplicationService {
 
     /**
      * 修改回款单。
-     * 20261026-chenweihua：只有审批中的单据允许改 ——
+     * 只有审批中的单据允许改 ——
      * 审批通过后金额即成为账实依据，中途改动会让「审批过的金额」与「现在的金额」对不上。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -233,7 +233,7 @@ public class PaymentApplicationService {
 
     /**
      * 逻辑删除回款单。
-     * 20261026-chenweihua：已审批过的单据不删 ——
+     * 已审批过的单据不删 ——
      * 审批通过的回款是财务凭证，删掉之后计划金额与实收金额永久对不上。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -249,7 +249,7 @@ public class PaymentApplicationService {
 
     /**
      * 提交审批。
-     * 20261026-chenweihua：审批单与业务单据同事务写入 ——
+     * 审批单与业务单据同事务写入 ——
      * 只建审批单不更新回款单（或反之）会留下「有审批无单据 / 有单据无审批」的孤儿数据，
      * 审批中心点进去什么都看不到。
      */
@@ -268,7 +268,7 @@ public class PaymentApplicationService {
         approval.setBizId(payment.getId());
         approval.setBizName(payment.getCustomerName());
         approval.setBizAmount(payment.getAmount());
-        // 20261103-chenweihua（BP-03）：写表单快照 ——
+        // 写表单快照 ——
         // 审批列表《回款审批》页的「关联订单 / 回款日期 / 回款期次 / 付款方式」四列取自快照，
         // 此前这里什么都不写，那四列在页面上永远是「—」。
         approval.setFormData(buildPaymentFormData(payment));
@@ -277,7 +277,7 @@ public class PaymentApplicationService {
         approval.setDeptId(FinanceUserSupport.currentDeptId());
         approval.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
         approval.setApplyTime(LocalDateTime.now());
-        // 20261104-chenweihua（BP-04）：指派一级审批人（申请人所在部门负责人）。
+        // 指派一级审批人（申请人所在部门负责人）。
         // 此前这一步整个缺位 —— 审批单不写 current_approver_id，
         // 于是「谁能审批」只看权限码，任何持 crm:payment:approve 的人都能批任意回款单。
         assignApprover(approval, FinanceUserSupport.currentUserId(), payment.getDeptId());
@@ -285,11 +285,11 @@ public class PaymentApplicationService {
 
         payment.setApprovalId(approvalId);
         payment.setStatus(FinanceApprovalStatusEnum.APPROVING.getCode());
-        // 20261030-chenweihua（BP-11）：提交时间 = 单据提交进入审批的时刻（不回填历史单据，没有就是没有）
+        // 提交时间 = 单据提交进入审批的时刻（不回填历史单据，没有就是没有）
         payment.setApplyTime(LocalDateTime.now());
         paymentRepository.update(payment);
 
-        // 20261104-chenweihua（BP-04）：写审批轨迹（回款单动态区的第一条）
+        // 写审批轨迹（回款单动态区的第一条）
         // fromStatus 取提交前的真实状态：草稿是 unsubmitted，被否决/被驳回/被撤销后重提是 rejected/returned/revoked
         recordFlow(payment.getId(), approvalId, CrmFlowActionEnum.SUBMIT.getCode(),
                 docStatus.getCode(), FinanceApprovalStatusEnum.APPROVING.getCode(), null);
@@ -298,7 +298,7 @@ public class PaymentApplicationService {
     /**
      * 回款单表单快照（BP-03）。
      *
-     * <p>20261103-chenweihua：审批人看的是提交那一刻的回款单内容，不是回款表当前值。
+     * <p>：审批人看的是提交那一刻的回款单内容，不是回款表当前值。
      * 键名与前端《回款审批》页的列定义一一对应（approvalMeta.ts）。
      */
     private String buildPaymentFormData(FeCrmPayment payment) {
@@ -314,7 +314,7 @@ public class PaymentApplicationService {
 
     /**
      * 审批。
-     * 20261026-chenweihua：审批单与业务单据状态保持一致（契约 §3.6 同一套取值），
+     * 审批单与业务单据状态保持一致（契约 §3.6 同一套取值），
      * 审批通过时顺带把金额记入回款计划，否则「回款了但计划还是待回款」永远对不上账。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -324,13 +324,13 @@ public class PaymentApplicationService {
         if (!FinanceApprovalStatusEnum.APPROVING.getCode().equals(payment.getStatus())) {
             throw new ServiceException("回款单不处于审批中状态，不能审批");
         }
-        // 20261104-chenweihua（BP-04）：审批人身份校验收敛到共享守卫。
+        // 审批人身份校验收敛到共享守卫。
         // 财务域此前压根没有这一步，而提交时也不写 currentApproverId ——
         // 「谁能审批」100% 只看权限码，任何持 crm:payment:approve 的人都能批任意回款单。
         FeCrmApproval approval = findApproval(payment.getApprovalId());
         approvalActorGuard.assertCanApprove(approval, FinanceUserSupport.currentUserId(), "回款单");
         payment.setStatus(target.getCode());
-        // 20261030-chenweihua（BP-11）：审批时间 = 本次审批动作发生的时刻
+        // 审批时间 = 本次审批动作发生的时刻
         payment.setApproveTime(LocalDateTime.now());
         if (target == FinanceApprovalStatusEnum.APPROVED) {
             // 先冲抵回款计划（顺带定出回款期次），再一次落库 ——
@@ -341,14 +341,14 @@ public class PaymentApplicationService {
 
         syncApproval(payment.getApprovalId(), target.getCode(), cmd.getRemark());
 
-        // 20261104-chenweihua（BP-04）：写审批轨迹（回款单动态区）
+        // 写审批轨迹（回款单动态区）
         recordFlow(payment.getId(), payment.getApprovalId(), toFlowAction(target),
                 FinanceApprovalStatusEnum.APPROVING.getCode(), target.getCode(), cmd.getRemark());
     }
 
     /**
      * 把回款金额记入回款计划。
-     * 20261026-chenweihua：一个订单可能有多笔计划，按计划日期从早到晚依次冲抵，
+     * 一个订单可能有多笔计划，按计划日期从早到晚依次冲抵，
      * 而不是把整笔金额同时加到所有计划上 —— 同时加会让已收金额凭空翻倍。
      */
     private void applyToPaymentPlans(FeCrmPayment payment) {
@@ -386,7 +386,7 @@ public class PaymentApplicationService {
                     ? PaymentPlanStatusEnum.RECEIVED.getCode()
                     : PaymentPlanStatusEnum.PARTIAL.getCode());
             paymentPlanRepository.update(plan);
-            // 20261030-chenweihua（BP-11）：回款期次 = 本笔回款冲抵到的第一个期次的序号。
+            // 回款期次 = 本笔回款冲抵到的第一个期次的序号。
             // 一笔回款可能冲抵多个期次，取最先冲抵的那个 —— 后面的期次是这笔钱的延续，不是它的期次。
             if (payment.getPeriod() == null && plan.getPeriod() != null) {
                 payment.setPeriod(plan.getPeriod());
@@ -413,7 +413,7 @@ public class PaymentApplicationService {
 
     /**
      * 解析审批结果。
-     * 20261026-chenweihua：契约 §4.3 的 result 取值是 approved/rejected/returned，
+     * 契约 §4.3 的 result 取值是 approved/rejected/returned，
      * 但前端按钮习惯用 approve/reject 这类动词 —— 两种写法都收，
      * 省得因为一个词尾差异让审批按钮整体不可用。
      */
@@ -446,7 +446,7 @@ public class PaymentApplicationService {
     /**
      * 指派一级审批人（BP-04）。
      *
-     * <p>20261104-chenweihua（BP-04）：按「申请人所在部门负责人」指派。
+     * <p>：按「申请人所在部门负责人」指派。
      * 宿主 {@code sys_dept.leader} 就是这个来源，没有就不指派（退回旧口径并告警）。
      */
     private void assignApprover(FeCrmApproval approval, Long applicantId, Long deptId) {
@@ -461,7 +461,7 @@ public class PaymentApplicationService {
     /**
      * 写一条审批轨迹（BP-04）。
      *
-     * <p>20261104-chenweihua（BP-04）：写轨迹失败不阻断主流程 ——
+     * <p>：写轨迹失败不阻断主流程 ——
      * 审批已经发生的事，不能因为记账失败被回滚。
      */
     private void recordFlow(Long docId, Long approvalId, String action, String fromStatus, String toStatus, String remark) {
@@ -479,7 +479,7 @@ public class PaymentApplicationService {
     /**
      * 审批结果 → 轨迹动作。
      *
-     * <p>20261104-chenweihua（BP-04）：审批结果编码（approved / rejected / returned）
+     * <p>：审批结果编码（approved / rejected / returned）
      * 与轨迹动作编码（approve / reject / return）不是同一套词 ——
      * 前者说「结果落在哪个状态」，后者说「发生了什么动作」。
      *
@@ -510,7 +510,7 @@ public class PaymentApplicationService {
     /**
      * 存在性 + 数据范围校验：不存在抛业务异常，越权抛 403。
      *
-     * <p>20261106-chenweihua（审计 B1，CWE-639）：这一句原本只做 {@code selectById}，
+     * <p> B1，CWE-639）：这一句原本只做 {@code selectById}，
      * 而 detail / update / remove / submit / approve / docDetail 全部经过这里 ——
      * 列表按数据范围收敛了，按 id 的单条操作却任何登录用户都能读能改：
      * 有 {@code crm:payment:edit} 权限的成员改别人的回款单，接口照返 200。
@@ -560,7 +560,7 @@ public class PaymentApplicationService {
     /**
      * 列表查询前的准备：数据范围收敛 + 逾期状态的两步查询。
      *
-     * <p>20261030-chenweihua（BP-11）：口径收在 {@link CrmFinanceSupport}，
+     * <p>：口径收在 {@link CrmFinanceSupport}，
      * 应用服务与导出取数共用同一份 —— 口径分叉的表现是
      * 「页面上筛出来的和导出来的不一样」，极难定位。
      */
@@ -571,7 +571,7 @@ public class PaymentApplicationService {
     /**
      * 归属部门：所属订单的归属部门；没有订单时取当前登录人的部门。
      *
-     * <p>20261030-chenweihua（BP-11）：口径与历史数据回填（迁移 14）一致，
+     * <p>：口径与历史数据回填（迁移 14）一致，
      * 否则新老单据在「下属」页签里会分属两个口径。
      */
     private Long resolveDeptId(FeCrmOrder order) {
@@ -584,7 +584,7 @@ public class PaymentApplicationService {
     /**
      * 回款类型：本次回款金额 ≥ 订单总金额 记全款(full)，否则记部分(partial)。
      *
-     * <p>20261030-chenweihua（BP-11）：口径与历史数据回填一致。
+     * <p>：口径与历史数据回填一致。
      * 没挂订单的回款单判不出类型，留空由页面显示「—」—— 硬猜一个类型是谎报业务事实。
      */
     private String resolvePaymentType(FeCrmOrder order, BigDecimal amount) {
@@ -608,7 +608,7 @@ public class PaymentApplicationService {
     /**
      * 置顶 / 取消置顶（BP-14）。
      *
-     * <p>20261105-chenweihua：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
+     * <p>：原型的行内动作与底栏「更多操作」都有「置顶 / 置顶记录」，
      * 此前库里没有置顶字段，前端只能如实提示「后端未接入」——
      * 现在补上：置顶是列表位置标记，置顶的记录在列表里排最前（排序口径见迁移 V20261105_01）。
      *

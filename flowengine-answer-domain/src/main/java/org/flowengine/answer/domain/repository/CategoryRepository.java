@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 分类仓储接口。
- * 20261126-chenweihua：实现在 infrastructure.repository.impl（Task 4）。
+ * 实现在 infrastructure.repository.impl（Task 4）。
  * 删除保护（分类下有题禁删）由应用层调 QuestionRepository.countByCategory 判定，本接口不做级联。
  */
 public interface CategoryRepository {
@@ -16,7 +16,7 @@ public interface CategoryRepository {
 
     /**
      * 全部未删除分类（含停用），按 sort 升序——管理端分类列表用（Task 10）。
-     * 20261126-chenweihua：selectEnabled 只给元数据/发布侧，管理端必须能看到停用项才能重新启用。
+     * selectEnabled 只给元数据/发布侧，管理端必须能看到停用项才能重新启用。
      */
     List<QaCategory> selectAll();
 

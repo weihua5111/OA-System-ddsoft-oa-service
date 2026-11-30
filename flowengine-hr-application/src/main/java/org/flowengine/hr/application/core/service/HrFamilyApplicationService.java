@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 家庭成员应用服务接口（资源 family，员工档案页签）。
- * 20261117-chenweihua：userId 归属字段不可迁移。
+ * userId 归属字段不可迁移。
  */
 public interface HrFamilyApplicationService {
 

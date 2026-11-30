@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261026-chenweihua
  * 客户关怀仓储实现。
  *
  * <p>零 XML、零裸 SQL：全部条件用 LambdaQueryWrapper 拼装，字段名由方法引用推导。
@@ -162,7 +161,7 @@ public class FeCrmCustomerCareRepositoryImpl implements FeCrmCustomerCareReposit
 
     /**
      * 处理状态过滤。
-     * 20261026-chenweihua：「已过期」不是一个库里的状态值，是查询期按生日算出来的，
+     * 「已过期」不是一个库里的状态值，是查询期按生日算出来的，
      * 所以这里要把它翻译成「未处理 且 生日类型 且 生日落在本月且已过生日」；
      * 反过来筛「未处理」时必须把过期候选排除掉，
      * 否则同一条记录会同时出现在「未处理」和「已过期」两个页签里，两个页签的数量也永远对不上。

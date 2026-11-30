@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 登记发现项入参（契约 05 卷 §5.7 POST /partner/audit/finding，真源 demo/audit.ts FindingInput）。
- * 20261116-chenweihua：auditId/severity/category/description/owner；partnerId 借父审核派生，
+ * auditId/severity/category/description/owner；partnerId 借父审核派生，
  * status=open、openedAt=今日、dueDate=今日+RECTIFY_DAYS[severity]、编号均后端生成。
  */
 @Data

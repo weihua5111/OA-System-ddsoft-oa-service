@@ -12,8 +12,6 @@ import java.time.LocalDateTime;
  * 封装任务统计查询的动态筛选条件，用于 BI 层向业务 Mapper 传递过滤参数。
  * BI 层不直接查询业务表，而是通过此 DTO 约束查询范围。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TaskStatQueryDTO implements Serializable {

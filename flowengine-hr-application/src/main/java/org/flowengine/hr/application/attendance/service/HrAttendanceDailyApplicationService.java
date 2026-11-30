@@ -6,7 +6,7 @@ import org.flowengine.hr.domain.common.PageResult;
 
 /**
  * 考勤日汇总应用服务接口（资源 attendanceDaily，只读 page/detail）。
- * 20261117-chenweihua：日汇总是派生投影，写经 T5 聚合服务（recalcDaily 后端等价），
+ * 日汇总是派生投影，写经 T5 聚合服务（recalcDaily 后端等价），
  * 本服务不提供 create/update/remove，杜绝与聚合双写冲突（前端 recalcDaily 后台态 no-op 同口径）。
  */
 public interface HrAttendanceDailyApplicationService {

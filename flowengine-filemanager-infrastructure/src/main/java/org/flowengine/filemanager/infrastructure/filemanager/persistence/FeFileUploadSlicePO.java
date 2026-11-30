@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260330-文件管理-分片上传记录 PO
+ * 分片上传记录 PO
  */
 @Data
 @TableName("fe_file_upload_slice")

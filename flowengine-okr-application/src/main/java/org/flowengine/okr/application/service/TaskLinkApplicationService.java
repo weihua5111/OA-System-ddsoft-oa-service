@@ -32,7 +32,7 @@ import java.util.Map;
  * 任务关联应用服务（方案 §4 M9，8 项：挂载任务、里程碑标记、解绑、
  * 完成状态只读同步、进度不回流、关联展示、批量挂载、关联校验）。
  *
- * <p>20261010-chenweihua：<b>本类是红线最高危的位置</b>。
+ * <p>：<b>本类是红线最高危的位置</b>。
  * 方案 §1.1 把「任务完成 ≠ KR 达成」列为头号红线，而 M9 恰恰是唯一
  * 「表面上看起来可以把任务完成度接到 KR 上」的地方。历史上这类系统翻车的方式完全一致：
  * 先是「为了看板好看，把任务完成率同步成 KR 进度」，然后 KR 就失去了独立口径，
@@ -72,7 +72,7 @@ public class TaskLinkApplicationService {
     /**
      * 断言计划确实挂在指定的 KR 下，否则抛异常。
      *
-     * <p>20261110-chenweihua：plan_id 是关联行上的新列，前端一旦把别的 KR 的计划 id 传过来，
+     * <p>：plan_id 是关联行上的新列，前端一旦把别的 KR 的计划 id 传过来，
      * 这条任务就会出现在另一棵计划树的分支里——而 KR 层统计（按 kr_id 聚合）永远看不到它，
      * 表现为「任务明明存在却哪儿都不显示」，排查代价极高。归属只能在写入前一次判死。
      */
@@ -89,7 +89,7 @@ public class TaskLinkApplicationService {
     /**
      * 断言某 KR 在当前可见范围内，否则抛异常。
      *
-     * <p>20261010-chenweihua（M10 接线）：本类的所有展示方法都围绕某个 KR 展开，
+     * <p> 接线）：本类的所有展示方法都围绕某个 KR 展开，
      * 而「某个 KR 关联了哪些任务」本身就带业务含义——任务标题往往直接写出
      * 项目代号、客户名、内部代号。因此本类是必须收窄的一处。
      *
@@ -110,7 +110,7 @@ public class TaskLinkApplicationService {
         }
         FeOkrObjective parent = kr.getObjectiveId() == null
                 ? null : objectiveRepository.selectById(kr.getObjectiveId());
-        // 20261110-chenweihua（审计 C10 延伸）：判据与打卡 / 计划 / KR 详情共用
+        // C10 延伸）：判据与打卡 / 计划 / KR 详情共用
         // {@link OkrKeyResultVisibility} 这一份 —— 所属目标按六档可读，或 KR 自身部门/负责人兜底。
         // 旧写法在这里只认「目标公开墙 + 部门 + 负责人」，六档的 company / specified 两档不生效，
         // 于是执行清单里看得见这条 KR，点详情 403、给它挂任务也被拒。
@@ -121,7 +121,7 @@ public class TaskLinkApplicationService {
     /**
      * 挂载任务到 KR。
      *
-     * <p>20261010-chenweihua：经网关校验任务存在——不校验的话可以挂上一个不存在的 taskId，
+     * <p>：经网关校验任务存在——不校验的话可以挂上一个不存在的 taskId，
      * 展示时被静默跳过，用户以为挂上了其实没有，排查成本极高。
      *
      * <p>重复关联在库层靠唯一索引兜底（uk_okr_link_kr_task），此处提前判一次是为了
@@ -143,7 +143,7 @@ public class TaskLinkApplicationService {
         if (kr == null) {
             throw new ServiceException("关键结果不存在或已删除");
         }
-        // 20261110-chenweihua：plan_id 可空（老口径「任务只挂 KR」），但一旦给了就必须同属这个 KR
+        // plan_id 可空（老口径「任务只挂 KR」），但一旦给了就必须同属这个 KR
         if (link.getPlanId() != null) {
             assertPlanBelongsToKr(link.getPlanId(), link.getKeyResultId());
         }
@@ -179,7 +179,7 @@ public class TaskLinkApplicationService {
     /**
      * 批量挂载任务（一键挂载 / 一键拆解后的回挂）。
      *
-     * <p>20261010-chenweihua：逐个 link 而不是批量 insert，是为了让「第 3 个任务已关联」
+     * <p>：逐个 link 而不是批量 insert，是为了让「第 3 个任务已关联」
      * 这类错误能定位到具体是哪一条。整批失败（事务回滚）是刻意的——
      * 部分成功会让用户无从判断到底挂上了哪几个。
      */
@@ -201,7 +201,7 @@ public class TaskLinkApplicationService {
     /**
      * 解绑任务。
      *
-     * <p>20261010-chenweihua：只删关联行，<b>不删除任务</b>。
+     * <p>：只删关联行，<b>不删除任务</b>。
      * 「解绑」是 OKR 不再引用这个任务，任务归任务域所有，OKR 无权替它做删除决定。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -219,7 +219,7 @@ public class TaskLinkApplicationService {
     /**
      * 查某 KR 关联任务的只读视图（含完成状态信号）。
      *
-     * <p>20261010-chenweihua：已删除的任务直接跳过——返回带 null 的条目会让前端
+     * <p>：已删除的任务直接跳过——返回带 null 的条目会让前端
      * 每个渲染点都要判空，而任务被删是常态。跳过是更省事也更不容易出错的契约。
      */
     public List<OkrTaskBriefDTO> listTaskBriefs(Long keyResultId) {
@@ -244,7 +244,7 @@ public class TaskLinkApplicationService {
     /**
      * 关联任务的完成情况统计（只读信号，供看板显示）。
      *
-     * <p>20261010-chenweihua：返回的 pair 是 {@code [总数, 已完成数]}。
+     * <p>：返回的 pair 是 {@code [总数, 已完成数]}。
      * 刻意不叫「进度」——一旦命名成 progress，就会有人把它填进 KR 的进度字段。
      *
      * @return 数组，下标 0 为关联任务总数，下标 1 为已完成数
@@ -258,7 +258,7 @@ public class TaskLinkApplicationService {
     /**
      * 一键拆解：把 KR 拆成若干任务，建在任务域并自动挂回本 KR。
      *
-     * <p>20261010-chenweihua：这是 M11 中<b>唯一一处 OKR 向任务域写入</b>的能力，
+     * <p>：这是 M11 中<b>唯一一处 OKR 向任务域写入</b>的能力，
      * 跨域风险最集中，因此三条约束都写死在这里：
      *
      * <p><b>① 先校验、后写盘。</b>标题为空这类错误必须在调任务域之前全部拦掉。
@@ -285,7 +285,7 @@ public class TaskLinkApplicationService {
     }
 
     /**
-     * 一键拆解并落到指定计划下（20261110-chenweihua）。
+     * 一键拆解并落到指定计划下（。
      *
      * <p>planId 为空即老口径「任务只挂 KR」。它是这次五级结构里唯一让关联行
      * 有意义分组的字段：没有它，「每个计划要有具体的支撑任务」只能靠前端自己在内存里分组。
@@ -343,7 +343,7 @@ public class TaskLinkApplicationService {
     /**
      * 内部挂载：已知任务刚由本方法在同一事务内创建，跳过网关存在性校验。
      *
-     * <p>20261010-chenweihua：<b>这里必须绕开 {@link #link} 的网关校验，不是偷懒</b>。
+     * <p>：<b>这里必须绕开 {@link #link} 的网关校验，不是偷懒</b>。
      * 任务刚 insert 进任务域，缓存/读写分离都可能让随后的一次查询查不到它，
      * 于是「创建成功 → 马上挂载 → 报『任务不存在』」，一键拆解会稳定失败。
      * 既然 id 是任务域刚刚亲口返回的，它就是存在的——校验只会带来假阴性。
@@ -375,7 +375,7 @@ public class TaskLinkApplicationService {
     /**
      * 防误判联动提示（方案 §二「联动只提示，绝不自动改分」）。
      *
-     * <p>20261010-chenweihua：<b>本方法是红线唯一允许的自动化形态</b>。
+     * <p>：<b>本方法是红线唯一允许的自动化形态</b>。
      * 方案 §二给的三条规则在这里落地为<b>纯推导</b>——只读、只算、只给文案，
      * 不写 fe_okr_task_link、不写 fe_okr_key_result、不写 fe_okr_checkin。
      *
@@ -429,7 +429,7 @@ public class TaskLinkApplicationService {
     /**
      * 经网关取任务标题，取不到返回 null。
      *
-     * <p>20261010-chenweihua：标题<b>只用于日志与失败定位，不落库</b>。
+     * <p>：标题<b>只用于日志与失败定位，不落库</b>。
      * 落库会形成一个不受任务域维护的冗余字段（任务改名后两边不一致），
      * 与「OKR 对任务只读」的边界直接冲突。需要标题时经网关实时取。
      */
@@ -442,7 +442,7 @@ public class TaskLinkApplicationService {
     /**
      * 生成提示文案。
      *
-     * <p>20261010-chenweihua：措辞刻意区分「任务的事实」与「KR 的结论」。
+     * <p>：措辞刻意区分「任务的事实」与「KR 的结论」。
      * 「3 个关联任务已完成」陈述的是任务域的事实；「请更新当前指标值」是请求人的动作；
      * 两者之间没有「所以 KR 达成了」这一步——这一步只能由人打卡来完成。
      */
@@ -461,7 +461,7 @@ public class TaskLinkApplicationService {
     /**
      * 挂载任务，并校验任务与 KR 属于同一周期（M11「周期任务」）。
      *
-     * <p>20261010-chenweihua：与 {@link #link} 的区别只有一条——多了周期一致性校验，
+     * <p>：与 {@link #link} 的区别只有一条——多了周期一致性校验，
      * 因此把校验放在调 link 之前，写盘逻辑完全复用。
      *
      * <p><b>为什么必须校验周期</b>：KR 从属于某周期，而任务在任务域里也归属某个周期
@@ -497,7 +497,7 @@ public class TaskLinkApplicationService {
     /**
      * 关联画像（M11 支撑度 / 里程碑型 / 逾期联动）。
      *
-     * <p>20261010-chenweihua：本方法与 {@link #suggest} 是同一个东西的两个粒度：
+     * <p>：本方法与 {@link #suggest} 是同一个东西的两个粒度：
      * suggest 回答「现在该做什么」，profile 回答「这个 KR 的关联结构长什么样」。
      * 两者都<b>只读</b>，且都刻意不产出任何比例字段——见 {@link LinkProfile} 的说明。
      *
@@ -581,7 +581,7 @@ public class TaskLinkApplicationService {
     /**
      * 关联画像（只读）。
      *
-     * <p>20261010-chenweihua：<b>刻意不提供任何 ratio / rate / 占比字段</b>。
+     * <p>：<b>刻意不提供任何 ratio / rate / 占比字段</b>。
      * 「3 个支撑任务中 1 个已完成」是事实；「完成率 33%」是一个看起来可以直接
      * 塞进 KR 进度条的数字。本类存在的全部意义就是不让后者的诞生——
      * 一旦有了这个字段，迟早会有页面拿它当 KR 进度，红线就此失守。
@@ -619,7 +619,7 @@ public class TaskLinkApplicationService {
     /**
      * 联动提示（只读信号）。
      *
-     * <p>20261010-chenweihua：字段名刻意避开 progress / rate / 达成率。
+     * <p>：字段名刻意避开 progress / rate / 达成率。
      * 只要出现「率」，就会有人把它当作 KR 的进度填进去——本类的整个存在意义就是阻止这件事。
      *
      * @param totalCount    关联任务总数

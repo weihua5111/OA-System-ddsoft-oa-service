@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 派单顺延测试（审计 P3-9）。
- * 20261009-chenweihua：fe_rsv_dispatch_rule.defer_times 一直只在装配时被读出来
+ * fe_rsv_dispatch_rule.defer_times 一直只在装配时被读出来
  * （DefaultServiceConfigGateway 里 intOf(rule.getDeferTimes(), 2)），
  * 之后从无任何代码消费它——OrderStateMachine 的注释甚至写着「重派次数由应用层
  * 按 defer_times 控制」，但应用层并没有这段逻辑。结果是：不管配了几次顺延，

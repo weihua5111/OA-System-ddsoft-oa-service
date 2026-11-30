@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * 20260324-陈伟华-新增：DDD 值对象基类
+ * 新增：DDD 值对象基类
  *
  * 值对象（ValueObject）特征：
  * 1. 没有唯一标识，通过属性值确定其身份
@@ -33,7 +33,6 @@ import java.util.Objects;
  * - 值对象的方法应该返回新的值对象（不变性）
  * - 值对象可以持有其他值对象
  *
- * @author ChenWeihua
  */
 @Getter
 public abstract class ValueObject<T> implements Serializable {
@@ -42,7 +41,7 @@ public abstract class ValueObject<T> implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 20260324-陈伟华-值对象序列化标识
+     * 值对象序列化标识
      * 用于 JSON 序列化时输出有意义的值
      *
      * @return 值对象的序列化表示
@@ -51,7 +50,7 @@ public abstract class ValueObject<T> implements Serializable {
     public abstract Object getValue();
 
     /**
-     * 20260324-陈伟华-获取值对象的组件值
+     * 获取值对象的组件值
      * 子类实现此方法返回比较用的组件
      *
      * @return 值对象的所有属性值组成的数组
@@ -59,14 +58,14 @@ public abstract class ValueObject<T> implements Serializable {
     protected abstract Object[] getValueComponents();
 
     /**
-     * 20260324-陈伟华-获取值对象的类型
+     * 获取值对象的类型
      *
      * @return 值对象类型
      */
     protected abstract Class<T> getType();
 
     /**
-     * 20260324-陈伟华-判断是否为同一值对象
+     * 判断是否为同一值对象
      * 值对象通过属性值比较，而非引用
      *
      * @param other 其他值对象
@@ -85,7 +84,7 @@ public abstract class ValueObject<T> implements Serializable {
     }
 
     /**
-     * 20260324-陈伟华-创建值对象的副本
+     * 创建值对象的副本
      * 由于值对象不可变，此方法返回自身
      *
      * @return 值对象副本（实际为自身）

@@ -10,7 +10,6 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 门户课程目录持久化对象（fe_partner_portal_course，迁移 41）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。只读 catalog（6 门课种子）。
  */

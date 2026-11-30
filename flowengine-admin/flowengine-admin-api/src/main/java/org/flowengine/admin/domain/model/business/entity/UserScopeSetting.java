@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 用户配置（默认用户 / 用户权限）
  * scopeType: default / permission
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

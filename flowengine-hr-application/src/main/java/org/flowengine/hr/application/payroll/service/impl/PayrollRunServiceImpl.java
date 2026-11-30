@@ -65,7 +65,7 @@ import java.util.TreeSet;
 
 /**
  * 薪酬核算联动服务实现（B2-T5，语义真源 D:\dev\oa-web\src\views\hr\demo\payroll-effects.ts 逐条对账）。
- * 20261117-chenweihua：createRun L266 / runPayroll L311 / approveRun L450 / archiveRun L453 /
+ * createRun L266 / runPayroll L311 / approveRun L450 / archiveRun L453 /
  * payRun L457 + payslip.vue signReceipt + bank-export.vue onExport 的后端单事务承接。
  *
  * <p>核算口径（P2-R4 控制器裁决，前端 L5-10 注释冻结）：cumulativeIncome=本年 1 月至当月各月 gross 合计——
@@ -179,7 +179,7 @@ public class PayrollRunServiceImpl implements PayrollRunService {
                 throw new ServiceException("该月该部门范围已有核算单");
             }
         }
-        // R1 I1（20261117-chenweihua）：同月异 scope 交叉重复计薪门——仅集合等价会放行 [D1] 与 [D1,D2]
+        // R1 I1（：同月异 scope 交叉重复计薪门——仅集合等价会放行 [D1] 与 [D1,D2]
         // 同月并存导致 D1 员工双份薪酬（前端 payroll-effects.ts L272-273 注释明示责任归后端）。
         // 同月已有非 draft run 的 scope 交集非空即拒；不相交放行（同月按部门拆单合法）
         Set<Long> requested = new TreeSet<>(scope);
@@ -426,9 +426,9 @@ public class PayrollRunServiceImpl implements PayrollRunService {
         if (self == null || (proxy && !permissionGate.has(HrPermissionGate.PAY_VIEW))) {
             throw new ServiceException("仅本人或持薪酬查看权限的 HR 可签收工资条");
         }
-        // R1 I2（20261117-chenweihua）：draft 骨架签收门——建单骨架金额 0，runPayroll 原位替换后
+        // R1 I2（：draft 骨架签收门——建单骨架金额 0，runPayroll 原位替换后
         // 骨架上的签收留痕会随明细删除成孤儿；仅 calculated 及以后状态可签收。
-        // T7 Nit-1（20261117-chenweihua）：run==null 孤儿明细一并拒，与 myPayslips 排除孤儿口径对称
+        // T7 Nit-1（：run==null 孤儿明细一并拒，与 myPayslips 排除孤儿口径对称
         HrPayrollRun run = payrollRunRepository.selectById(detail.getRunId());
         if (run == null) {
             throw new ServiceException("明细所属核算单缺失，不可签收");
@@ -470,7 +470,7 @@ public class PayrollRunServiceImpl implements PayrollRunService {
             // 未登录返回空列表不泄露任何明细（前端 selfUserId 空串口径）
             return List.of();
         }
-        // R1 I2（20261117-chenweihua）：draft run 明细不下发——0 元骨架非工资条，消费侧按 run 状态过滤
+        // R1 I2（：draft run 明细不下发——0 元骨架非工资条，消费侧按 run 状态过滤
         // （selectByUserMonth 是通用端口不改 SQL 语义）；run 缺失的孤儿明细一并排除。
         // B4-T2：month 空白=全部月份（照前端 mySlips 列全月），走 selectByUser 新端口，排除口径一致
         List<HrPayrollDetail> details = StringUtils.isBlank(month)
@@ -743,7 +743,7 @@ public class PayrollRunServiceImpl implements PayrollRunService {
 
     /**
      * 生效定薪版本（前端 versionOf L84-92）：effectDate≤月末最新（'-31' 串比较等价 atEndOfMonth）。
-     * R1 M3 裁决留痕（20261117-chenweihua）：同 effectDate 多版本平手取 id 最大（仓储 effect_date desc,id desc，
+     * R1 M3 裁决留痕（：同 effectDate 多版本平手取 id 最大（仓储 effect_date desc,id desc，
      * 最新写入胜出）vs 前端数组序取首条——后端语义更合理（同日后写的更正应覆盖先写），不随前端改。
      */
     private HrSalaryProfileVersion versionOf(CalcContext ctx, Long profileId, String month) {

@@ -39,7 +39,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261003-chenweihua：G3 表格 Excel 导入（批量直存）服务层单测。
+ * G3 表格 Excel 导入（批量直存）服务层单测。
  * <p>
  * 意图：钉死批量导入的行为契约——
  * ①仅 crud 直存行为放行，freeflow/process 一律拒绝（导入不能绕过流程语义）；

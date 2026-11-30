@@ -7,7 +7,7 @@ import java.util.Collection;
 
 /**
  * 门户注册申请仓储端口（契约 05 卷 §5.6 专项族 identity）。
- * 20261116-chenweihua：应用层只依赖本端口，实现见 infrastructure。
+ * 应用层只依赖本端口，实现见 infrastructure。
  * 注册前主体数据无 partnerId；selectPage 按 status 过滤（非空时），供注册进度/审核列表读面。
  */
 public interface FePartnerIdentityRegisterRepository {

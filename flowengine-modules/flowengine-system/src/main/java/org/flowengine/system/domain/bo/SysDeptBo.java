@@ -12,7 +12,6 @@ import org.flowengine.system.domain.SysDept;
 /**
  * 部门业务对象 sys_dept
  *
- * @author Michelle.Chung
  */
 
 @Data

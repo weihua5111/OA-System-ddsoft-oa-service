@@ -16,8 +16,6 @@ import java.util.UUID;
 /**
  * 群公告已读记录Repository实现。
  *
- * @author 陈伟华
- * @date 2026-11-09
  */
 @Repository
 @RequiredArgsConstructor

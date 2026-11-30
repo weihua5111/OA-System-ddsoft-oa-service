@@ -19,7 +19,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>用于动态创建和管理多个数据库连接的数据源。
  * 每个配置的数据库连接都会有独立的数据源实例。
  *
- * @author 陈伟华
  */
 @Slf4j
 @Component
@@ -88,7 +87,7 @@ public class DynamicDataSourceRegistry {
     }
 
     /**
-     * 20261014-chenweihua: 数据源标识的唯一构造入口（FE5.4）。
+     * 数据源标识的唯一构造入口（FE5.4）。
      *
      * <p>此前 {@code "db_conn_" + connectionId} 这行拼接散落在 5 个类里
      * （SqlEditor / TableObject / TableData / CsvImport / StreamingExport），
@@ -136,7 +135,7 @@ public class DynamicDataSourceRegistry {
     }
 
     /**
-     * 20261013-chenweihua: 获取单个连接池的健康指标（F7.4）。
+     * 获取单个连接池的健康指标（F7.4）。
      *
      * <p>数据来源是 {@link com.zaxxer.hikari.HikariDataSource#getHikariPoolMXBean()}，
      * 也就是 Hikari 自己统计的运行时状态 ——
@@ -193,7 +192,7 @@ public class DynamicDataSourceRegistry {
     }
 
     /**
-     * 20261013-chenweihua: 获取全部连接池的健康指标（F7.4 列表页用）。
+     * 获取全部连接池的健康指标（F7.4 列表页用）。
      *
      * @return 每个连接池一条指标记录
      */

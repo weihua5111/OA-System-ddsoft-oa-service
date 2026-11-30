@@ -11,9 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 20260328-陈伟华-新增：IM关注应用服务
+ * 新增：IM关注应用服务
  * <p>
- * 20260911-修复：{@code removeSession} 委托会话服务真实删除，不再空实现。
+ * {@code removeSession} 委托会话服务真实删除，不再空实现。
  */
 @Slf4j
 @Service

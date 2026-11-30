@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 员工薪资单保存 DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "员工薪资单")
 public class WageDTO {

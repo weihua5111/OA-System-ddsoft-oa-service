@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * 个税专项附加扣除申报（表 hr_tax_deduction，V20261117_08）。
- * 20261117-chenweihua：员工申报，HR 审核标记 reviewed；仅 reviewed=true 且年度匹配的记录参与累计预扣；
+ * 员工申报，HR 审核标记 reviewed；仅 reviewed=true 且年度匹配的记录参与累计预扣；
  * kind 为契约中文枚举逐字（子女教育/继续教育/大病医疗/住房贷款利息/住房租金/赡养老人/3岁以下婴幼儿照护），
  * 大病医疗为年度汇算清缴项按月不预扣；累计预扣按年度口径跨年重置。
  *

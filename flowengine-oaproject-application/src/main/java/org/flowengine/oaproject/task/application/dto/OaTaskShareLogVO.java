@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 /**
  * 分享访问日志视图（B-P3-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskShareLogVO(
         Long id,

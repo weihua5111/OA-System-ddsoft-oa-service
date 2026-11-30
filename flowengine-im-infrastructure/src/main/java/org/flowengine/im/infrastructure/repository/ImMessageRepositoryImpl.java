@@ -101,7 +101,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         msg.setExtendData(po.getExtData());
         msg.setRecallDays(po.getRecallDays());
         msg.setCreateTime(po.getSendTime());
-        // 20260902-新增：映射 is_read（PO 字段名是 readStatus，见 ImMessageMapper.xml 的 result 映射）。
+        // 映射 is_read（PO 字段名是 readStatus，见 ImMessageMapper.xml 的 result 映射）。
         // 之前没映射，前端拿到的 readState 永远是 null，已读/未读只能靠猜。
         msg.setReadState(parseReadState(po.getReadStatus()));
         // P0-1新增：映射撤回相关字段
@@ -112,7 +112,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         msg.setReadCount(po.getReadCount());
         msg.setReadUserIds(po.getReadUserIds());
         msg.setLastReadTime(po.getLastReadTime());
-        // 20261106-chenweihua：@提及两列回读
+        // @提及两列回读
         msg.setAtUserIds(ImMessageAtFieldCodec.splitAtUserIds(po.getAtUserIds()));
         msg.setAtAll(ImMessageAtFieldCodec.toAtAllFlag(po.getAtAll()));
         return msg;
@@ -246,7 +246,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setReadCount(message.getReadCount());
         po.setReadUserIds(message.getReadUserIds());
         po.setLastReadTime(message.getLastReadTime());
-        // 20261106-chenweihua：@提及两列（逗号串 ↔ List），明细行由 ImMessageMentionService 落
+        // @提及两列（逗号串 ↔ List），明细行由 ImMessageMentionService 落
         po.setAtUserIds(ImMessageAtFieldCodec.joinAtUserIds(message.getAtUserIds()));
         po.setAtAll(ImMessageAtFieldCodec.toAtAllColumn(message.isAtAll()));
         mapper.insert(po);
@@ -281,7 +281,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setReadCount(0);
         po.setReadUserIds("[]");
         po.setLastReadTime(null);
-        // 20261106-chenweihua：@提及（Message 类型不承载提及，显式置空避免落库为 unknown 状态）
+        // @提及（Message 类型不承载提及，显式置空避免落库为 unknown 状态）
         po.setAtUserIds(null);
         po.setAtAll(0);
         mapper.insert(po);
@@ -471,7 +471,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setReadCount(message.getReadCount());
         po.setReadUserIds(message.getReadUserIds());
         po.setLastReadTime(message.getLastReadTime());
-        // 20261002-改为调用自定义 updateSelective（XML 定义），避免与 BaseMapper.updateById
+        // updateSelective（XML 定义），避免与 BaseMapper.updateById
         // 同名冲突导致 Parameter 'readStatus' not found
         mapper.updateSelective(po);
     }
@@ -489,7 +489,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
 
     @Override
     public List<ImMessage> findFileMessagesBySessionId(String sessionId) {
-        // 20261109-chenweihua：只取附件消息，供群文件历史回填；SQL 侧按 content_type 过滤并走索引
+        // 只取附件消息，供群文件历史回填；SQL 侧按 content_type 过滤并走索引
         List<ImMessagePO> pos = mapper.selectFileMessagesBySessionId(sessionId);
         List<ImMessage> result = new ArrayList<>(pos.size());
         for (ImMessagePO po : pos) {
@@ -504,7 +504,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
 
     @Override
     public List<ImMessage> findFileMessagesBySessionIdPage(String sessionId, String keyword, int offset, int limit) {
-        // 20261109-chenweihua：未绑定群文件夹的群，直接用聊天记录里的附件充当群文件
+        // 未绑定群文件夹的群，直接用聊天记录里的附件充当群文件
         List<ImMessagePO> pos = mapper.selectFileMessagesBySessionIdPage(sessionId, keyword, offset, limit);
         List<ImMessage> result = new ArrayList<>(pos.size());
         for (ImMessagePO po : pos) {
@@ -533,8 +533,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         return result;
     }
 
-    // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞
-    /** 20260518-陈伟华-解析消息扩展字段JSON，兼容空值与脏数据 */
+    // 确认使用fastjson2，修复SEC-C5反序列化漏洞
+    /** ，兼容空值与脏数据 */
     private JSONObject parseExtData(String extData) {
         if (extData == null || extData.isBlank()) {
             return new JSONObject();
@@ -546,21 +546,21 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         }
     }
 
-    /** 20260518-陈伟华-从扩展字段提取文件名 */
+    /**  */
     private String extractFileName(ImMessagePO po) {
         JSONObject extDataJson = parseExtData(po.getExtData());
         String fileName = extDataJson.getString("fileName");
         return (fileName == null || fileName.isBlank()) ? null : fileName;
     }
 
-    /** 20260518-陈伟华-从扩展字段提取文件URL */
+    /**  */
     private String extractFileUrl(ImMessagePO po) {
         JSONObject extDataJson = parseExtData(po.getExtData());
         String fileUrl = extDataJson.getString("fileUrl");
         return (fileUrl == null || fileUrl.isBlank()) ? null : fileUrl;
     }
 
-    /** 20260518-陈伟华-从扩展字段提取文件大小（字节） */
+    /**  */
     private Long extractFileSize(ImMessagePO po) {
         JSONObject extDataJson = parseExtData(po.getExtData());
         Long fileSize = extDataJson.getLong("fileSize");
@@ -574,7 +574,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         return duration != null && duration > 0 ? duration : null;
     }
 
-    /** 20260518-陈伟华-合并文件元数据到扩展字段，避免改表前丢失文件大小 */
+    /** ，避免改表前丢失文件大小 */
     private String mergeExtData(ImMessage message) {
         JSONObject extDataJson = parseExtData(message.getExtendData());
         if (message.getFileName() != null && !message.getFileName().isBlank()) {

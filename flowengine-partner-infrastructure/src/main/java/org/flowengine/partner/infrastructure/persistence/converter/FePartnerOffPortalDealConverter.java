@@ -5,7 +5,7 @@ import org.flowengine.partner.infrastructure.persistence.FePartnerOffPortalDealP
 
 /**
  * FePartnerOffPortalDeal 领域实体 ↔ 持久化对象转换器（手写，不引 MapStruct）。
- * 20261116-chenweihua：submittedAt 为 varchar(10) 文本列，直映不转 LocalDate。
+ * submittedAt 为 varchar(10) 文本列，直映不转 LocalDate。
  */
 public final class FePartnerOffPortalDealConverter {
 

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 用户上下级关系持久化对象 —— 对应表 sys_user_relation。
  *
- * <p>20260805-P0-fix (#20)：原 sys_user 表不含 leader_id 字段，
+ * <p> (#20)：原 sys_user 表不含 leader_id 字段，
  * 新增本表存储用户上下级关系（一人可有多个上级，对应"矩阵管理"）。
  *
  * <p>字段说明：
@@ -21,8 +21,6 @@ import java.time.LocalDateTime;
  *   <li>delFlag       —— 0=有效，1=已删除</li>
  * </ul>
  *
- * @author weihua
- * @since 2026-08-05
  */
 @Data
 @TableName("sys_user_relation")

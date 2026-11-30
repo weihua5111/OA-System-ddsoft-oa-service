@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
  * 流程实例选择器查询DTO
  * 用于实例选择器的查询条件
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @NoArgsConstructor

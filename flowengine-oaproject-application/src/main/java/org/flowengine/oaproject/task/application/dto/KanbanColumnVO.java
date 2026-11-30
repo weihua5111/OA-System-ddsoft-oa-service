@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 看板列 DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record KanbanColumnVO(
         String code,

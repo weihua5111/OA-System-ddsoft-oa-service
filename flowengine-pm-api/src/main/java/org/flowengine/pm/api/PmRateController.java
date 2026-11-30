@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 费率价目表接口（20261127-chenweihua，契约 05 §12，系统级）
+ * 费率价目表接口（，契约 05 §12，系统级）
  */
 @Slf4j
 @RequiredArgsConstructor

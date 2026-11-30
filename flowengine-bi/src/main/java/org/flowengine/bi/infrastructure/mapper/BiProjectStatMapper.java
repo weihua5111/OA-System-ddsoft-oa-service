@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * BI项目统计Mapper接口
  * <p>
- * 20261128-chenweihua：旧项目表 fe_oa_project 已随旧项目管理模块下线，
+ * 旧项目表 fe_oa_project 已随旧项目管理模块下线，
  * BI 项目统计改读新 PM 模块的 pm_project。列名做了如下映射：
  * project_name → name、leader_id → manager_id、leader_name → manager_name、
  * end_time → planned_end、progress/status/dept_id/create_time 同名。
@@ -24,8 +24,6 @@ import java.util.Map;
  *   <li>所有聚合查询仅返回统计所需列，不返回项目详情、描述等业务字段</li>
  * </ul>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface BiProjectStatMapper {

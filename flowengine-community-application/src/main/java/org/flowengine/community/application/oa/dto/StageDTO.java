@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 阶段DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record StageDTO(
     String id,

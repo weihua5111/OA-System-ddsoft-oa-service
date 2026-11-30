@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-陈伟华-表格设计权限 Controller
+ * 表格设计权限 Controller
  * 迁移自 jeespring-formdesign/FormTableDesignController.java
  * 前端API: /tableDesign/* 和 /fe/tableDesign/*
  */
@@ -35,7 +35,7 @@ public class FormTablePermissionController {
     private final FormPermissionApplicationService formPermissionService;
 
     /**
-     * 20260328-陈伟华-获取表格可使用人员列表
+     * 获取表格可使用人员列表
      */
     @GetMapping("/getTableUserList")
     public R<List<Map<String, Object>>> getTableUserList(@RequestParam Integer formId) {
@@ -49,7 +49,7 @@ public class FormTablePermissionController {
     }
 
     /**
-     * 20260328-陈伟华-保存表格可使用人员
+     * 保存表格可使用人员
      */
     // R2-F-03：授权名单写操作收口到表单设计权限（复用已注册权限点 form:design:edit），防止普通用户自我授权
     @SaCheckPermission("form:design:edit")
@@ -65,7 +65,7 @@ public class FormTablePermissionController {
     }
 
     /**
-     * 20260328-陈伟华-批量保存表格可使用人员
+     * 批量保存表格可使用人员
      */
     @SaCheckPermission("form:design:edit")
     @PostMapping("/batchSaveUsers")
@@ -80,7 +80,7 @@ public class FormTablePermissionController {
     }
 
     /**
-     * 20260328-陈伟华-删除表格可使用人员
+     * 删除表格可使用人员
      */
     @SaCheckPermission("form:design:edit")
     @DeleteMapping("/deleteUser")
@@ -95,7 +95,7 @@ public class FormTablePermissionController {
     }
 
     /**
-     * 20260328-陈伟华-删除表格所有可使用人员
+     * 删除表格所有可使用人员
      */
     @SaCheckPermission("form:design:edit")
     @DeleteMapping("/deleteAllUser")
@@ -110,7 +110,7 @@ public class FormTablePermissionController {
     }
 
     /**
-     * 20260328-陈伟华-检查用户是否有表格访问权限
+     * 检查用户是否有表格访问权限
      */
     @GetMapping("/checkUser")
     public R<Boolean> checkUser(@RequestParam Integer formId) {
@@ -125,7 +125,7 @@ public class FormTablePermissionController {
     }
 
     /**
-     * 20260328-陈伟华-获取表格设计权限
+     * 获取表格设计权限
      */
     @GetMapping("/getPermission")
     public R<FormPermissionDTO> getPermission(@RequestParam Integer formId) {
@@ -139,7 +139,7 @@ public class FormTablePermissionController {
     }
 
     /**
-     * 20260328-陈伟华-保存表格设计权限
+     * 保存表格设计权限
      */
     @SaCheckPermission("form:design:edit")
     @PostMapping("/savePermission")
@@ -155,7 +155,7 @@ public class FormTablePermissionController {
     }
 
     /**
-     * 20260604-表格设计分页查询（兼容前端 /fe/tableDesign/findPage）
+     * /fe/tableDesign/findPage）
      */
     @SaCheckLogin
     @GetMapping("/findPage")

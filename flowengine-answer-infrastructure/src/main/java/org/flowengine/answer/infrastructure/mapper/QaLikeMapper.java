@@ -7,7 +7,7 @@ import org.flowengine.answer.infrastructure.persistence.QaLikePO;
 
 /**
  * 点赞 Mapper。
- * 20261126-chenweihua：条件查询全走 LambdaQueryWrapper，无 XML；
+ * 条件查询全走 LambdaQueryWrapper，无 XML；
  * insertIgnore 走 PostgreSQL ON CONFLICT DO NOTHING——并发重复点赞在单条语句内原子幂等，
  * 避免 exists 后插入撞唯一索引导致整个事务进入 aborted 状态（接口 500）。
  */

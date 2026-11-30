@@ -32,7 +32,6 @@ import java.util.Map;
  *
  * <p>提供查询结果导出功能，支持 Excel 和 CSV 格式。
  *
- * @author 陈伟华
  */
 @Slf4j
 @RestController
@@ -50,15 +49,15 @@ public class ExportController {
     // 执行任意写 SQL。必须在进入执行前强制 validateReadOnly。
     private final org.flowengine.database.security.SqlValidator sqlValidator;
 
-    // 20261013-chenweihua: 流式导出引擎（F7.1）。
+    // 流式导出引擎（F7.1）。
     // 原实现走 executeQuery 全量加载，导出 10 万行直接 OOM；
     //    实测旧实现在 256MB 堆下OutOfMemoryError。
     private final org.flowengine.database.service.impl.StreamingExportService streamingExportService;
 
-    // 20261013-chenweihua: CSV 流式导入（F7.2）
+    // CSV 流式导入（F7.2）
     private final org.flowengine.database.service.impl.CsvImportService csvImportService;
 
-    // 20261013-chenweihua: 连接池健康指标（F7.4）
+    // 连接池健康指标（F7.4）
     private final org.flowengine.database.config.DynamicDataSourceRegistry dataSourceRegistry;
 
     /**
@@ -123,7 +122,7 @@ public class ExportController {
     /**
      * 导出 CSV（流式，F7.1）。
      *
-     * <p>20261013-chenweihua：改用 {@code StreamingExportService}。
+     * <p>：改用 {@code StreamingExportService}。
      * 原实现走 {@code executeQuery(...)}，它把结果集<b>先全量装进 List</b> 再写响应，
      * 实测 10 万行（TEXT 2000 字符 + JSONB）在 256MB 堆下直接
      * {@code OutOfMemoryError} —— 不是「慢」，是整个后端进程挂掉。</p>
@@ -161,7 +160,7 @@ public class ExportController {
     }
 
     /**
-     * 20261013-chenweihua: 导出失败时把错误写成纯文本。
+     * 导出失败时把错误写成纯文本。
      *
      * <p>此时响应可能已经提交了 JSON 头，再写 JSON 会让客户端解析失败，
      * 所以统一写纯文本 —— 前端读 text 即可，不依赖 JSON。</p>

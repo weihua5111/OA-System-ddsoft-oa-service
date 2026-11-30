@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 配额占用入参（契约 04 卷 §4.6.3 POST /partner/quota/occupy，双闸）。
- * 20261116-chenweihua：按 quotaId+orderNo 幂等；校验收集全部问题不 early-return，
+ * 按 quotaId+orderNo 幂等；校验收集全部问题不 early-return，
  * 外壳「占用被拦截：{逐条原因}」。
  */
 @Data

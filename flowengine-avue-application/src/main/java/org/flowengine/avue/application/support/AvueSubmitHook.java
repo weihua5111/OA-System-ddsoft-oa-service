@@ -1,7 +1,7 @@
 package org.flowengine.avue.application.support;
 
 /**
- * 20261003-chenweihua：新建行为的后置钩子
+ * 新建行为的后置钩子
  * <p>
  * 行为 A（crud）不需要钩子——数据执行器写完行即结束。
  * 行为 B（自由流）与行为 C（发起流程）由实现方接走：

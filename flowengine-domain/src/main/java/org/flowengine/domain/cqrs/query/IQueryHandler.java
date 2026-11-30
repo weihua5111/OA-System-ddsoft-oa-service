@@ -8,8 +8,6 @@ package org.flowengine.domain.cqrs.query;
  *
  * @param <Q> 查询对象类型
  * @param <R> 查询结果类型
- * @author 陈伟华
- * @since 2026-04-09 阶段B-任务105
  */
 public interface IQueryHandler<Q extends IQuery, R> {
 

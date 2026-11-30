@@ -7,7 +7,6 @@ import org.flowengine.indicator.domain.model.IndQuery;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 指标字典仓储端口。过滤口径与演示层 matchIndicator 一致：
  * domain≠'全部'、status、monitorStatus 精确匹配，q 对 name/code/dept 小写包含。
  */

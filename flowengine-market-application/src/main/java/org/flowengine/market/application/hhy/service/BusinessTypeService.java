@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 业务类型服务接口
  *
- * @author 陈伟华
  */
 public interface BusinessTypeService {
 

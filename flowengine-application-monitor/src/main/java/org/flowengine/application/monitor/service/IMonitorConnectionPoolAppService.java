@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 连接池监控应用服务接口
  *
- * @author 陈伟华
  */
 public interface IMonitorConnectionPoolAppService {
 

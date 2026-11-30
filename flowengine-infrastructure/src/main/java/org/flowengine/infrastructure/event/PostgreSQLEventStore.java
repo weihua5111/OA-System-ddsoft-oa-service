@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260409-ChenWeihua-新增：事件存储 PostgreSQL 实现
+ * 新增：事件存储 PostgreSQL 实现
  *
  * 基于 MyBatis-Plus 实现的 EventStore，支持：
  * - 事件追加
@@ -35,7 +35,6 @@ import java.util.Map;
  * - 索引优化
  * - 连接池优化
  *
- * @author ChenWeihua
  */
 @Repository
 public class PostgreSQLEventStore implements EventStore {
@@ -171,7 +170,7 @@ public class PostgreSQLEventStore implements EventStore {
     // ==================== 快照相关方法 ====================
 
     /**
-     * 20260409-ChenWeihua-新增：保存快照
+     * 新增：保存快照
      *
      * @param aggregateId 聚合根ID
      * @param aggregateType 聚合根类型
@@ -196,7 +195,7 @@ public class PostgreSQLEventStore implements EventStore {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：获取最新快照
+     * 新增：获取最新快照
      *
      * @param aggregateId 聚合根ID
      * @return 快照数据
@@ -217,7 +216,7 @@ public class PostgreSQLEventStore implements EventStore {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：获取指定版本的快照
+     * 新增：获取指定版本的快照
      *
      * @param aggregateId 聚合根ID
      * @param version 版本号
@@ -239,7 +238,7 @@ public class PostgreSQLEventStore implements EventStore {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：删除指定聚合根的所有快照
+     * 新增：删除指定聚合根的所有快照
      *
      * @param aggregateId 聚合根ID
      */
@@ -274,7 +273,7 @@ public class PostgreSQLEventStore implements EventStore {
     // ==================== 分页查询 ====================
 
     /**
-     * 20260409-ChenWeihua-新增：分页查询事件
+     * 新增：分页查询事件
      *
      * @param aggregateId 聚合根ID
      * @param pageNum 页码
@@ -298,7 +297,7 @@ public class PostgreSQLEventStore implements EventStore {
     }
 
     /**
-     * 20260409-ChenWeihua-新增：查询指定时间点的状态
+     * 新增：查询指定时间点的状态
      *
      * @param aggregateId 聚合根ID
      * @param pointInTime 时间点

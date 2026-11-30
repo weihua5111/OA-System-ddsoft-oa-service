@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * IM 开场白服务
  *
- * @author 陈伟华
  */
 public interface ImHelperWelcomeService {
 

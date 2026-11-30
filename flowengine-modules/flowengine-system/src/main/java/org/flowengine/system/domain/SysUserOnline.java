@@ -5,7 +5,6 @@ import lombok.Data;
 /**
  * 当前在线会话
  *
- * @author 陈伟华
  */
 @Data
 public class SysUserOnline {

@@ -21,7 +21,6 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * WebSocket限流配置 服务层实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @RequiredArgsConstructor

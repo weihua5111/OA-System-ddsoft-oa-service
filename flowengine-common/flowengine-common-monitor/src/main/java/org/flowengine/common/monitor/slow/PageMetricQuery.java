@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 页面耗时查询条件（20261118-chenweihua）。
+ * 页面耗时查询条件（。
  *
  * <p>与 {@link SlowLogQuery} 同构：默认按 {@code total_ms} 倒序，页面打开即"最慢的页面在最上面"。
  */

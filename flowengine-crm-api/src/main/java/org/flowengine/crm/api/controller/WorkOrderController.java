@@ -26,9 +26,9 @@ import java.util.List;
 
 /**
  * 工单接口（契约 §4.5）。
- * 20261026-chenweihua：Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
+ * Controller 只做参数接收 → 转发 → 组装返回，不写业务规则（规范 §1.1）。
  *
- * <p>20261026-chenweihua：显式指定 bean 名 —— 项目里已存在同名 TaskController，
+ * <p>：显式指定 bean 名 —— 项目里已存在同名 TaskController，
  * 用默认 bean 名会在同一 Spring 上下文里撞名导致启动失败。
  */
 @Slf4j
@@ -66,7 +66,7 @@ public class WorkOrderController {
     /**
      * 单据详情（BP-04）：工单主体 + 当前状态 + 可执行动作 + 操作轨迹。
      *
-     * <p>20261104-chenweihua：工单没有审批单，轨迹段是操作流水（完结 / 退回 / 转办）。
+     * <p>：工单没有审批单，轨迹段是操作流水（完结 / 退回 / 转办）。
      */
     @SaCheckPermission("crm:work-order:query")
     @GetMapping("/{id}/detail")

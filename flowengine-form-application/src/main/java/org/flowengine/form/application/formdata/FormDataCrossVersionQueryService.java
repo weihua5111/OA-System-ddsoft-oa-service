@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * 20261013-chenweihua: 跨版本查询服务（批次 B7 / F7.1）
+ * 跨版本查询服务（批次 B7 / F7.1）
  *
  * <p>「一版本一表」架构的直接后果：想看某个表单<b>所有版本</b>的历史数据，
  * 必须逐版本查表再合并。本服务负责这件事。</p>
@@ -31,7 +31,6 @@ import java.util.concurrent.TimeoutException;
  * 理由：用户要的是"看看历史数据"，少给几个版本仍有用；
  * 整体报错则一个字都看不到。用户能从 {@code partial:true} 知道数据不完整。</p>
  *
- * @author chenweihua
  */
 @Slf4j
 @Service
@@ -50,7 +49,7 @@ public class FormDataCrossVersionQueryService {
     private final JdbcTemplate jdbcTemplate;
     private final FormTableManagerService tableManager;
     private final FormDataDataScopeResolver dataScopeResolver;
-    /** 20261014-chenweihua: 退役字段裁剪复用单版本查询的同一出口（F7.2 契约不因视图不同而分叉） */
+    /** 退役字段裁剪复用单版本查询的同一出口（F7.2 契约不因视图不同而分叉） */
     private final FormDataQueryService queryService;
 
     /** 超时保护的线程池：daemon 且有界，查询超时不会拖垮整个应用 */
@@ -218,7 +217,7 @@ public class FormDataCrossVersionQueryService {
         } catch (Exception e) {
             throw new IllegalStateException("查询失败: " + e.getMessage(), e);
         }
-        // 20261014-chenweihua: 退役字段裁剪 + f_ext 兜底列剔除，走与单版本查询同一出口。
+        // 退役字段裁剪 + f_ext 兜底列剔除，走与单版本查询同一出口。
         // F7.2/A10 的契约对「全部版本」视图同样成立——删了的组件不能只在切到全部版本时又冒出来；
         // f_ext 以 f_ 开头，前端数据页按行 key 并集推导列，不排除就多一列永远为 null 的列。
         rows = queryService.trimRetiredFields(tableName, rows);

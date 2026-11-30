@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 风险矩阵单测（20261127-chenweihua）：阈值边界 15/8/7 + 非法取值
+ * 风险矩阵单测（：阈值边界 15/8/7 + 非法取值
  */
 @Tag("dev")
 class RiskMatrixTest {

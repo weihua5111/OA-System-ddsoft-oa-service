@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 表单字段属性链接DTO
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Data
 @Schema(name = "FormFieldAttriLinkDTO", description = "表单字段属性链接DTO")

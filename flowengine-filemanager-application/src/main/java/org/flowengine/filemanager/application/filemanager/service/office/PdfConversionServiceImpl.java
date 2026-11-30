@@ -25,7 +25,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260417-文件管理-PDF转换服务实现
+ * PDF转换服务实现
  * 基于OnlyOffice的PDF转换功能
  */
 @Slf4j

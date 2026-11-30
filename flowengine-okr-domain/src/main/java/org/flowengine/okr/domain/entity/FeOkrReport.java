@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261110-chenweihua
  * OKR 报告（fe_okr_report）：目标 / 关键成果的日报、周报、月报、复盘正文。
  *
  * <p>报告是<b>叙述性</b>内容，按 KPTP 五段存（Keep 完成了哪些 / Problem 遇到什么问题 /

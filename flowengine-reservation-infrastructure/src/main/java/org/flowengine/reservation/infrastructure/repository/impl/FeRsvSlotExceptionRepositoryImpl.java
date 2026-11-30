@@ -19,7 +19,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvSlotExceptionP
 
 /**
  * 时段例外仓储实现。
- * 20261007-chenweihua：显式 del_flag 条件与显式逻辑删除，理由同门户配置仓储。
+ * 显式 del_flag 条件与显式逻辑删除，理由同门户配置仓储。
  */
 @RequiredArgsConstructor
 @Repository

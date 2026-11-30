@@ -9,7 +9,6 @@ import org.flowengine.indicator.domain.model.IndQuery;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 数据质量仓储端口（矩阵/问题/规则）。
  */
 public interface IndQualityRepository {

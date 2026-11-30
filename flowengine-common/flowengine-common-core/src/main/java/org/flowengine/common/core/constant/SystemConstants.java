@@ -3,7 +3,6 @@ package org.flowengine.common.core.constant;
 /**
  * 系统常量信息
  *
- * @author 陈伟华
  */
 public interface SystemConstants {
 

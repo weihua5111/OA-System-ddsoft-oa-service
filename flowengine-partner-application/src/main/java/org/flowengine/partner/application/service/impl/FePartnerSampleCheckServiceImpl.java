@@ -51,7 +51,6 @@ import java.util.List;
  * ② conclude 结论双命名兼容 pass(Boolean)/result(passed|failed)，两者皆无追加「请填写验收结论」；
  * ③ 动作端点带单据范围守卫（owner/dept），demo 无登录态概念。</p>
  *
- * @author flowengine
  */
 @Slf4j
 @Service("partnerSampleCheckService")

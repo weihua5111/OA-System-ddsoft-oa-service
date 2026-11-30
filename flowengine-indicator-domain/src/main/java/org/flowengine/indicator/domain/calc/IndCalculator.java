@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 20261115-chenweihua
  * 派生值与趋势序列计算（逐行移植前端 data/derive.ts + demo.ts 的 derive/yoyOf/devToLevel）。
  * 数值一律 double + Math.round：与 JS IEEE754 逐位一致，任务书 §9.2 对拍的前提。
  * BigDecimal 只用于 DB 存储，进算法前转 double。

@@ -11,8 +11,6 @@ import lombok.Setter;
  * 与回复一对一的富文本内容（处理器格式化后的HTML），独立成表与旧结构一致。
  * 主键与回复表ID同值（由应用层编码保证）。
  *
- * @author flowengine
- * @since JDK 25
  */
 @Getter
 @Setter

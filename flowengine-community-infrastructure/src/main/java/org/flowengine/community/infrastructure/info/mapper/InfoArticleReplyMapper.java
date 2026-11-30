@@ -11,8 +11,6 @@ import java.util.Map;
 /**
  * 信息回复 Mapper
  *
- * @author flowengine
- * @since JDK 25
  */
 @Mapper
 public interface InfoArticleReplyMapper extends BaseMapper<InfoArticleReplyPO> {

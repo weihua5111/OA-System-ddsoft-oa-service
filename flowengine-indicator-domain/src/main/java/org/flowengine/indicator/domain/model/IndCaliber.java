@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 指标口径（契约 IndicatorCaliber）。additive ∈ additive/semi/non-additive，
  * 注意前端契约的半可加是 semi 而非 semi-additive（任务书 §4.1-14 的写法与契约不一致，以契约为准）。
  */

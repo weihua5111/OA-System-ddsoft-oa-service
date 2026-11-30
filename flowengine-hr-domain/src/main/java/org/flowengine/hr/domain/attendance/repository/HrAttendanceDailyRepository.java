@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 考勤日汇总仓储端口。
- * 20261117-chenweihua：查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
+ * 查询永远带 del_flag='0' 过滤；逻辑删显式 UPDATE（不用 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不用 @Version）。契约 date 映射 work_date 列。
  */
 public interface HrAttendanceDailyRepository {
@@ -39,7 +39,7 @@ public interface HrAttendanceDailyRepository {
 
     /**
      * 查员工日期区间内的日汇总（work_date 在 [from, to] 闭区间，只查未删除），
-     * 按 work_date 升序 + id 升序稳定排序。20261117-chenweihua：T5 月报刷新按月取日明细的区间查询。
+     * 按 work_date 升序 + id 升序稳定排序。：T5 月报刷新按月取日明细的区间查询。
      */
     List<HrAttendanceDaily> selectByUserDateRange(Long userId, LocalDate from, LocalDate to);
 }

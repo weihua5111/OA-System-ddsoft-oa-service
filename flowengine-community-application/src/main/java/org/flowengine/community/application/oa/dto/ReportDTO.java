@@ -5,8 +5,6 @@ import java.time.LocalDate;
 /**
  * 报表DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record ReportDTO(
     String id,

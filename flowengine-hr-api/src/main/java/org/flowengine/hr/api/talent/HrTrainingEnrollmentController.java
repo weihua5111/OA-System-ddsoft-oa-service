@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 培训报名接口（B3 招聘绩效培训域资源 trainingEnrollment）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:trn:* 2 码，T1 登记 menu_id 12446-12447）：
+ * 映射依据——码值真源前端 perms.ts（hr:trn:* 2 码，T1 登记 menu_id 12446-12447）：
  * 读 hr:trn:view；报名（POST）hr:trn:view——员工自助照前端（enrollment.vue「employee 仅本人报名
  * TRN_VIEW+userId，不放开 EDIT」）；签到/完成登记/取消（通用 PUT 状态机）与删除挂 hr:trn:edit
  * （enrollment.vue I1「签到/完成登记/他人取消后台态按 TRN_EDIT 码走」）。

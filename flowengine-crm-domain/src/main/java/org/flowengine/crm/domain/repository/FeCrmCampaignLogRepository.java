@@ -6,7 +6,7 @@ import org.flowengine.crm.domain.query.CampaignLogQuery;
 
 /**
  * 营销活动日志仓储端口。
- * 20261030-chenweihua：领域层只认这个端口；实现落在基础设施侧，零 XML、零裸 SQL。
+ * 领域层只认这个端口；实现落在基础设施侧，零 XML、零裸 SQL。
  */
 public interface FeCrmCampaignLogRepository {
 

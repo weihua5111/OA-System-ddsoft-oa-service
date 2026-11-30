@@ -13,8 +13,6 @@ import org.flowengine.workflow.domain.model.definition.WorkNameExpression;
  * 且方法形状不同——本端口需要「insert 回填主键 id + 事务内按 id 反查」，后者只暴露按条件插入返回行数。
  * 因不得改动 Mapper 接口，故本端口独立建，避免混用两个 Mapper 的 SQL。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface WorkflowExpressionRepository {
 

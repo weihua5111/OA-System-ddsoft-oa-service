@@ -59,7 +59,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 回答应用服务测试（Task 7）。
- * 20261126-chenweihua：纯 Mockito 单测，mock 全部仓储端口与跨域服务，不触库不触 Spring 容器。
+ * 纯 Mockito 单测，mock 全部仓储端口与跨域服务，不触库不触 Spring 容器。
  * 重点钉住采纳更换积分转移五类口径（需求说明 Step 1）：非作者抛 / 首次采纳 active 结算 /
  * 已结算更换双扣双发且不再 settleAnswer / 重复采纳零记账 / 无悬赏更换只转 10；
  * 补控制器裁决：closed 拒采纳、delete 级联软删回答评论、被采纳回答删除置空并扣回积分

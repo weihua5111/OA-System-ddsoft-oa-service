@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 市场分配 VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class MarketDistributionVo implements Serializable {

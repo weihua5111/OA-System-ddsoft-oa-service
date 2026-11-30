@@ -12,7 +12,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * 20261005-chenweihua：文件领域事件 → 操作审计日志消费者。
+ * 文件领域事件 → 操作审计日志消费者。
  *
  * <p>意图：把「写审计日志」从文件删除/移动/重命名的主流程里解耦出来。主流程只负责发布
  * 事实事件，本监听器负责落审计。采用 {@link TransactionPhase#AFTER_COMMIT}，确保只有主
@@ -20,8 +20,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
  *
  * <p>职责单一：只做事件到审计日志的映射，不含任何业务规则。</p>
  *
- * @author chenweihua
- * @since 2026-10-05
  */
 @Slf4j
 @Component
@@ -34,7 +32,7 @@ public class FileEventAuditListener {
     }
 
     /**
-     * 20261005-chenweihua：统一监听所有文件领域事件，按类型映射为审计日志。
+     * 统一监听所有文件领域事件，按类型映射为审计日志。
      * 说明：彻底删除（FileDeletedEvent）的文件记录已从库中移除，写日志会因找不到文件而跳过，
      * 这属于既有 {@code FeFileLogService.addLog} 的既定语义，不额外处理。
      */
@@ -53,7 +51,7 @@ public class FileEventAuditListener {
     }
 
     /**
-     * 20261005-chenweihua：领域事件 → 审计日志类型映射（对应 FeFileLogService 常量）。
+     * 领域事件 → 审计日志类型映射（对应 FeFileLogService 常量）。
      */
     private Integer resolveLogType(FileDomainEvent event) {
         if (event instanceof FileDeletedEvent) {
@@ -75,7 +73,7 @@ public class FileEventAuditListener {
     }
 
     /**
-     * 20261005-chenweihua：领域事件 → 审计描述文本。
+     * 领域事件 → 审计描述文本。
      */
     private String resolveDescription(FileDomainEvent event) {
         if (event instanceof FileRenamedEvent renamed) {

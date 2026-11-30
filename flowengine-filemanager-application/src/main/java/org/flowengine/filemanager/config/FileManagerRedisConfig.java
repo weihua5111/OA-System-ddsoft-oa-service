@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 20260330-文件管理模块-Redis缓存配置
+ * Redis缓存配置
  * 遵循《SpringBoot 大型企业后台高性能架构约束文档》
  *
  * 缓存设计：
@@ -43,7 +43,6 @@ public class FileManagerRedisConfig {
     public static final String CACHE_VERSION = "version";
 
     /**
-     * 20260330-文件管理模块独立RedisTemplate
      * key前缀：filemanager:
      */
     @Bean("fileManagerRedisTemplate")
@@ -60,7 +59,6 @@ public class FileManagerRedisConfig {
     }
 
     /**
-     * 20260330-文件管理模块CacheManager
      * 配置多级过期时间
      */
     @Bean("fileManagerCacheManager")

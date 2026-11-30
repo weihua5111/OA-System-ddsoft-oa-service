@@ -14,8 +14,6 @@ import java.time.LocalDateTime;
  *
  * <p>status：0=待审批 1=已通过 2=已驳回；abnormalFlag 单日超标准预警 0正常/1异常。
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @TableName("collab_task_worklog")

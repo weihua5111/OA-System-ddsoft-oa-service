@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 伙伴财务快照仓储实现（LambdaQueryWrapper，零 XML、零裸 SQL；逻辑删显式 del_flag）。
- * 20261116-chenweihua：投影只读 ⇒ 仅 selectByPartnerIds；派生健康度排序/分页由服务层内存负责。
+ * 投影只读 ⇒ 仅 selectByPartnerIds；派生健康度排序/分页由服务层内存负责。
  * partnerIds null 不收敛（全部未删除）；空列表直接返回空（避免 IN () 非法 SQL）。
  */
 @RequiredArgsConstructor

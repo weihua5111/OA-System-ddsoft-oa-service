@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 /**
  * 伙伴状态流转入参（契约 01 卷 §1.2 POST /partner/info/status）。
- * 20261116-chenweihua：reason 必填（状态流转必须留原因）；
+ * reason 必填（状态流转必须留原因）；
  * 目标为 frozen/exited/blacklisted 时 reasonCode 必填且须为 status_transition_reason 枚举（N10）。
  * 校验序：存在+scope → reason → 枚举 → 状态机 → 原因码。
  */

@@ -16,7 +16,7 @@ import java.time.Duration;
 /**
  * Studio 模块 Redis 缓存配置。
  * <p>
- * 20261009-chenweihua：由 Caffeine 本地缓存改为 Redis 分布式缓存。
+ * 由 Caffeine 本地缓存改为 Redis 分布式缓存。
  * 原因：Caffeine 的 expireAfterWrite(1分钟) 导致保存后 @CacheEvict 失效存在延迟窗口，
  * 用户反馈"等一会刷新才正常"；改为 Redis 后 @CacheEvict(allEntries=true) 立即删除所有匹配 key，
  * 保证保存后预览即时刷新，同时保留缓存层降低 DB 压力。
@@ -24,7 +24,6 @@ import java.time.Duration;
  * 序列化：key 用 String，value 用 JSON（兼容复杂对象如 StudioPreviewBundle）。
  * TTL：5 分钟（平衡即时性与缓存命中率，保存时 @CacheEvict 主动失效，TTL 只防孤儿数据）。
  *
- * @author chenweihua
  */
 @Slf4j
 @Configuration

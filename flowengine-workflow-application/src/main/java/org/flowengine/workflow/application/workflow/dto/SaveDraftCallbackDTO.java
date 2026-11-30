@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
  * 草稿保存回调DTO
  * 用于接收前端草稿保存后的回调数据
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Schema(description = "草稿保存回调DTO")
 @Data

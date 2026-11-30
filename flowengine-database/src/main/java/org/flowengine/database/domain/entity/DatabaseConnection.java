@@ -14,7 +14,6 @@ import java.util.Date;
  * <p>用于管理多数据源的连接配置信息，支持MySQL、PostgreSQL、Oracle、SQLServer等数据库。
  * 密码采用AES加密存储，确保安全性。
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 复盘仓储实现。
- * 20261010-chenweihua：selectShared 供学习库（M9）取「已共享且已提交」的复盘。
+ * selectShared 供学习库（M9）取「已共享且已提交」的复盘。
  */
 @RequiredArgsConstructor
 @Repository
@@ -69,7 +69,7 @@ public class FeOkrReviewRepositoryImpl implements FeOkrReviewRepository {
     /**
      * 学习库全量（供应用层做维度检索）。
      *
-     * <p>20261010-chenweihua：与 {@link #selectShared} 唯一区别是调用方拿到的是
+     * <p>：与 {@link #selectShared} 唯一区别是调用方拿到的是
      * 「按更新时间倒序的前 N 条」，而不是「前 N 条之内的命中项」。
      * 若不分开，检索会先被 limit 截断再过滤 —— 结果是「搜得到但搜不全」，
      * 而且这个错非常隐蔽：少量数据时完全正常，数据一多就开始丢结果。

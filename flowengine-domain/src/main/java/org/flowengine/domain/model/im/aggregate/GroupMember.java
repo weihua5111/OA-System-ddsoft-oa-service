@@ -12,9 +12,7 @@ import java.time.temporal.ChronoUnit;
  * IM群组成员实体
  * 管理群组成员关系
  *
- * @author 陈伟华
- * @since JDK 25
- * @note 20260409优化：移除 MyBatis-Plus 注解，保持领域模型纯净
+ * 20260409优化：移除 MyBatis-Plus 注解，保持领域模型纯净
  */
 @Data
 public class GroupMember implements Serializable {

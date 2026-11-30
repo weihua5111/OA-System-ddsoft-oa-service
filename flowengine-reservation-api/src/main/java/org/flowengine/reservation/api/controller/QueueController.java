@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 排队叫号与候补接口。
- * 20261007-chenweihua：手册 §1.4 冻结的 {@code /reservation/queue/**} 与
+ * 手册 §1.4 冻结的 {@code /reservation/queue/**} 与
  * 功能方案 §9.3 的 {@code /reservation/waiting/{slotId}}。
  *
  * <p>两者收在一个类里：候补与叫号是同一个队列的两个阶段（候补是「排队等名额」，

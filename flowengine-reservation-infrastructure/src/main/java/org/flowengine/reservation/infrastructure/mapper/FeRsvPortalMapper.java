@@ -6,7 +6,7 @@ import org.flowengine.reservation.infrastructure.persistence.FeRsvPortalPO;
 
 /**
  * 门户配置 Mapper。
- * 20261009-chenweihua：fe_rsv_portal 有 9 个 jsonb 列，原先 insert/update/按 portal_key 查询
+ * fe_rsv_portal 有 9 个 jsonb 列，原先 insert/update/按 portal_key 查询
  * 都靠手写 XML（九个 {@code ::jsonb} cast 漏一个整条语句就失败）。现改为：
  * <ul>
  *   <li>jsonb 列的写与读统一由 PO 上的 {@code @TableField(typeHandler = JsonbTypeHandler.class)}

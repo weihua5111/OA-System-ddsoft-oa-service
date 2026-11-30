@@ -9,8 +9,6 @@ import java.time.LocalDateTime;
 /**
  * 会话读游标持久化对象
  * 
- * @author ChenWeihua
- * @date 2026-09-12
  */
 @Getter
 @Setter

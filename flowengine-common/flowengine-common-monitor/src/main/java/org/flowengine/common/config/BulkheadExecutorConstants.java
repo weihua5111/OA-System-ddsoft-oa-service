@@ -5,7 +5,6 @@ package org.flowengine.common.config;
  *
  * <p>定义线程池Bean名称和线程名前缀，供@Async注解和代码引用使用。
  *
- * @author 陈伟华
  */
 public final class BulkheadExecutorConstants {
 

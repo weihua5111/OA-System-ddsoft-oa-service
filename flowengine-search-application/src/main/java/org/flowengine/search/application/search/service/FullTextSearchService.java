@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 /**
  * 全文检索核心服务 - 支持PostgreSQL/ES双模式
  *
- * @author 陈伟华
  */
 @Slf4j
 @Service

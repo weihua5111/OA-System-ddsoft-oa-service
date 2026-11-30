@@ -10,8 +10,6 @@ import java.util.Map;
 /**
  * 信息回复服务（两级回复树、发布/删除/审核/采纳/置顶/加精）
  *
- * @author flowengine
- * @since JDK 25
  */
 public interface InfoReplyService {
 

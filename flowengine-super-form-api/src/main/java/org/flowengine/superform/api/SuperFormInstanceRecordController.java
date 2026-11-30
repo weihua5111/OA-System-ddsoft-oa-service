@@ -32,7 +32,7 @@ import java.util.Map;
  * <p>
  * 数据隔离口径：只返回在本实例下新建的记录（由关联表保证），系统里原有的记录不出现。
  *
- * 20261108-chenweihua：新增超级表单业务记录 tab 接口。
+ * 新增超级表单业务记录 tab 接口。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -51,7 +51,7 @@ public class SuperFormInstanceRecordController {
     /**
      * 列表分页（bizType：task/schedule/goal/info）
      * <p>
-     * 20261108-chenweihua：查询参数用整包接收，是因为各 tab 复用了各业务域原页面的查询条，
+     * 查询参数用整包接收，是因为各 tab 复用了各业务域原页面的查询条，
      * 条件字段不固定（任务有状态/优先级/负责人/仅逾期/仅阻塞，目标有周期/负责人……）。
      * 过滤条件统一以 {@code filter_<列名>} 形式传，后端按列白名单翻译成 SQL，
      * 白名单外的 key 会被直接忽略，不会拼进 SQL。
@@ -68,7 +68,7 @@ public class SuperFormInstanceRecordController {
         if (bizType == null || bizType.isBlank()) {
             return R.fail("业务类型不能为空");
         }
-        // 20261108-chenweihua：协作人只能看自己创建的记录（口径集中在协作服务里判定）
+        // 协作人只能看自己创建的记录（口径集中在协作服务里判定）
         boolean onlyMine = Boolean.TRUE.equals(
                 collaborationService.permissions(instanceService.requireInstance(instanceIdValue)).get("onlyOwnData"));
         Map<String, Object> result = recordQueryService.page(instanceIdValue, bizType,
@@ -124,7 +124,7 @@ public class SuperFormInstanceRecordController {
         String bizType = str(body.get("bizType"));
         @SuppressWarnings("unchecked")
         Map<String, Object> data = (Map<String, Object>) body.get("data");
-        // 20261109-chenweihua：新建记录也要校验权限（之前只校验实例存在，等于谁都能往别人实例里挂数据）
+        // 新建记录也要校验权限（之前只校验实例存在，等于谁都能往别人实例里挂数据）
         collaborationService.requireRowCreatable(instance);
         String bizId = recordWriteService.create(instanceIdValue, bizType, data);
         // 双参重载：R.ok(String) 那个重载只设 msg，data 会是 null
@@ -151,7 +151,7 @@ public class SuperFormInstanceRecordController {
         if (ids.isEmpty()) {
             return R.fail("请选择要删除的记录");
         }
-        // 20261109-chenweihua：解除关联前校验归属（协作人只能摘自己挂的记录）
+        // 解除关联前校验归属（协作人只能摘自己挂的记录）
         for (String bizId : ids) {
             collaborationService.requireRowWritable(instance,
                     recordWriteService.creatorOf(instanceIdValue, bizType, bizId));
@@ -163,7 +163,7 @@ public class SuperFormInstanceRecordController {
     /**
      * 把一条已存在的业务记录挂到本实例下。
      * <p>
-     * 20261108-chenweihua：实例 tab 的「新建」复用各业务域原页面的表单，
+     * 实例 tab 的「新建」复用各业务域原页面的表单，
      * 表单保存成功才知道业务记录 ID，所以这里提供「只登记关联、不新建业务记录」的入口。
      */
     @PostMapping("/link")
@@ -184,7 +184,7 @@ public class SuperFormInstanceRecordController {
         if (bizId == null || bizId.isBlank()) {
             return R.fail("业务记录ID不能为空");
         }
-        // 20261109-chenweihua：挂记录也要校验权限（与新建记录同一口径）
+        // 挂记录也要校验权限（与新建记录同一口径）
         collaborationService.requireRowCreatable(instance);
         recordWriteService.link(instanceIdValue, bizType, bizId);
         return R.ok("关联成功", bizId);

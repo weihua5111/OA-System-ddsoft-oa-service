@@ -1,4 +1,4 @@
--- 20261110-chenweihua：分享表与实例-记录关联表的唯一约束改成「部分唯一索引」
+-- 分享表与实例-记录关联表的唯一约束改成「部分唯一索引」
 --
 -- 为什么：这两个表都是逻辑删（del_flag='1'），但唯一约束是全量的
 --   UNIQUE (instance_id, user_id) / UNIQUE (instance_id, biz_type, biz_id)。

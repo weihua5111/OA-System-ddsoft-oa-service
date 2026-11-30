@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 伙伴健康度行（契约 01 卷 §1.4 GET /partner/info/health，demo HealthRow 逐字 15 字段）。
- * 20261116-chenweihua：行以 scope 内 engagementMetric 记录为键，id=参与度指标 id；
+ * 行以 scope 内 engagementMetric 记录为键，id=参与度指标 id；
  * level=数据层参与度等级（活跃轴），quadrant=四象限健康等级（治理健康轴合成），
  * 两者均取 excellent/good/watch/risk（v1.1 勘误）。issues 由后端算好返回，前端只展示。
  */

@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260328-陈伟华-轮播图图片实体
+ * 轮播图图片实体
  * 迁移自 jeespring-framework CarouselImage
  */
 @Data

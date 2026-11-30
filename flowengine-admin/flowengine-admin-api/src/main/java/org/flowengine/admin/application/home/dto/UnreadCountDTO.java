@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 未读消息数量DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "未读消息数量DTO")

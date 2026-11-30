@@ -14,7 +14,7 @@ import javax.sql.DataSource;
 /**
  * 慢请求 / 慢 SQL 监控装配。
  *
- * <p>20261117-chenweihua：以 AutoConfiguration 方式装配，而不是依赖组件扫描——
+ * <p>：以 AutoConfiguration 方式装配，而不是依赖组件扫描——
  * monitor 是"被各业务模块当 jar 依赖"的基础设施，很多场景下不会扫描 org.flowengine.common.monitor，
  * 自动配置能保证引入 jar 即生效。
  *
@@ -45,7 +45,7 @@ public class SlowLogConfiguration {
         return new SlowLogQueryService(dataSource);
     }
 
-    /** 页面耗时异步落库器（20261118-chenweihua，独立队列，不和请求级日志互相挤占） */
+    /** 页面耗时异步落库器（，独立队列，不和请求级日志互相挤占） */
     @Bean
     @ConditionalOnMissingBean
     public PageMetricWriter pageMetricWriter(DataSource dataSource, SlowLogProperties properties) {

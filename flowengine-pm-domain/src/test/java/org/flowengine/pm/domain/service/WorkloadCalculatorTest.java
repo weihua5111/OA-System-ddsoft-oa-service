@@ -12,7 +12,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 资源负载单测（20261127-chenweihua）：摊布 / 请假 0 容量 / 平衡不动关键任务
+ * 资源负载单测（：摊布 / 请假 0 容量 / 平衡不动关键任务
  */
 @Tag("dev")
 class WorkloadCalculatorTest {

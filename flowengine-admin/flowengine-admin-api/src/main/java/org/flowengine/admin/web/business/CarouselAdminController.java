@@ -34,7 +34,6 @@ import java.util.UUID;
  * 路径：/system/carousel/*
  * 参照oa-jees… CarouselApiController实现
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated
@@ -48,7 +47,7 @@ public class CarouselAdminController {
     private final CarouselMapper carouselMapper;
 
     /**
-     * 20261123-chenweihua：文件"业务确认"标记端口（可选注入）。
+     * 文件"业务确认"标记端口（可选注入）。
      * 由 flowengine-filemanager-application 实现；本模块不直接依赖它，避免循环依赖，
      * 单模块启动时没有该 Bean 也不会报错，只是跳过临时态确认。
      */
@@ -63,7 +62,7 @@ public class CarouselAdminController {
 
     /**
      * 获取轮播图列表
-     * 20261002-整改：前端 fetchGetCarouselList 期望 res.data 为数组（basics.vue、carousel-setting.vue 直接赋数组），
+     * 前端 fetchGetCarouselList 期望 res.data 为数组（basics.vue、carousel-setting.vue 直接赋数组），
      * 由原分页 Map 改为直接返回 records 数组
      */
     @SaCheckLogin
@@ -190,7 +189,7 @@ public class CarouselAdminController {
     /**
      * 登记轮播图图片（文件已由统一入口上传）
      *
-     * <p>20261123-chenweihua：本接口不再接收 multipart，改为接收统一入口
+     * <p>：本接口不再接收 multipart，改为接收统一入口
      * （{@code POST /admin/file_upload/direct?type=carousel}）返回的 {@code fileHref}。
      * 原因见《文件上传统一治理方案》§3.2：字节只能从一个入口进，这里只做业务确认。</p>
      */

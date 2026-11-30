@@ -8,7 +8,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 /**
  * 问答通知发送器（Task 6）：FlowEngineNoticeUtils 的单一边界封装。
- * 20261126-chenweihua：事务内注册 afterCommit 回调，提交后才真正发送——
+ * 事务内注册 afterCommit 回调，提交后才真正发送——
  * 回滚的事务绝不产出通知（设计书 §4.2「通知发送在事务提交后」）；无事务上下文时直发。
  * moduleCode 固定 answer，contentUrl 指向 /answer/question/detail/{id}（§4.6）。
  * 事件口径（被邀请/被回答/被采纳/被评论）由调用方服务判定，自评论不发等规则在调用侧守卫。

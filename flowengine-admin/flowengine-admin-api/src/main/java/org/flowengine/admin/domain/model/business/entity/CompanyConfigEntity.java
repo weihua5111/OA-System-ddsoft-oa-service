@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
  * 公司配置实体
  * 存储公司信息、第三方同步配置等
  *
- * @author ChenWeihua
  */
 @Data
 @Accessors(chain = true)

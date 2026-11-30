@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 商机里程碑（契约 05 卷 §5.2 opportunity 族子资源 / 附录 A.100.9，真源 demo/opportunity.ts Milestone）。
- * 20261116-chenweihua：归属借父商机推导，无 ownerId/deptId 列；
+ * 归属借父商机推导，无 ownerId/deptId 列；
  * 与 02 卷交付里程碑是两套形状，不复用。日期对外 yyyy-MM-dd 文本。
  */
 @Data

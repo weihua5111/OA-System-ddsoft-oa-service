@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 20261115-chenweihua
  * 指标技术属性（契约 IndicatorTech），库中以 tech_json 整体存储。
  */
 @Data

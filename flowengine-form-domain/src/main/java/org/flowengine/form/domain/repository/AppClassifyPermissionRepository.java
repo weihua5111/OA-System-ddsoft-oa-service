@@ -6,7 +6,6 @@ import java.util.Map;
 /**
  * 应用分类权限仓储接口
  *
- * @author 陈伟华
  */
 public interface AppClassifyPermissionRepository {
 

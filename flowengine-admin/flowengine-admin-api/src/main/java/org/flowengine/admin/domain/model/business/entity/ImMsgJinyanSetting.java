@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
  * IM设置 - 全局禁言配置（设置页 8.5）
  * <p>对应前端 im-config.vue 的 msgjinYanSet 配置项，前端通过 /admin/imMsgJinyanSetting/* 读写。</p>
  *
- * @author WorkBuddy
  */
 @Data
 @Accessors(chain = true)

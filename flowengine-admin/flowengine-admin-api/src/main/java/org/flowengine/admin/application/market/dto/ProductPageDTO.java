@@ -8,7 +8,6 @@ import java.io.Serializable;
 /**
  * 商品分页查询DTO
  *
- * @author ChenWeihua
  */
 @Data
 public class ProductPageDTO implements Serializable {

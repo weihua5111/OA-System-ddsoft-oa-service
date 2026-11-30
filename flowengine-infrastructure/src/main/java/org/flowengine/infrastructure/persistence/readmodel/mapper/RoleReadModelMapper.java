@@ -10,8 +10,6 @@ import java.util.List;
 /**
  * 角色读模型 MyBatis Mapper
  *
- * @author ChenWeihua
- * @since 2026-04-09
  */
 @Mapper
 public interface RoleReadModelMapper {

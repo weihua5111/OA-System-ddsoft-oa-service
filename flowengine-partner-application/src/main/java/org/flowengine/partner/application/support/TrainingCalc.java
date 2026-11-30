@@ -18,7 +18,7 @@ import java.util.Set;
 
 /**
  * 培训与考试纯计算（契约 05 卷 §5.5：闸门阈值唯一来源 demo/training.ts，判定在后端）。
- * 20261116-chenweihua：EXAM_PASS_SCORE=80 / EXAM_MAX_ATTEMPTS=3 / GOLD_REQUIRED_COMPLETIONS=2 /
+ * EXAM_PASS_SCORE=80 / EXAM_MAX_ATTEMPTS=3 / GOLD_REQUIRED_COMPLETIONS=2 /
  * 合规课按 code=CMP-401 识别（不硬编码 id）/ 合规适用 certified+。
  *
  * <p>纯函数、无状态、不依赖 Spring；日期粒度 yyyy-MM-dd，复用 PortalLearningCalc 日期助手。

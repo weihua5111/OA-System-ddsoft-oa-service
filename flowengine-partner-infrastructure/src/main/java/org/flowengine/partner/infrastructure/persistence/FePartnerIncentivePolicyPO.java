@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 /**
  * fe_partner_incentive_policy 持久化对象（仅 infrastructure 可见，契约 00 §4）。
- * 20261116-chenweihua：company 档；实体 desc 映射 policy_desc 列（避 SQL 关键字）。
+ * company 档；实体 desc 映射 policy_desc 列（避 SQL 关键字）。
  */
 @Data
 @Accessors(chain = true)

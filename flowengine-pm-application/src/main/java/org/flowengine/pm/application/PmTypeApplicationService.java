@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 项目类型模板应用服务（20261127-chenweihua）
+ * 项目类型模板应用服务（
  * <p>
  * 类型聚合六份配置；发布 version+1；建项拷贝实例化锁版本（见 PmProjectApplicationService）。
  */

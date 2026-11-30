@@ -6,8 +6,6 @@ import java.util.List;
 /**
  * 用户排名VO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public record UserRankingVO(
         Integer userRanking,

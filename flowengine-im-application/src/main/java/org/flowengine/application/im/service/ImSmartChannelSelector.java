@@ -10,9 +10,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 20260908-新增：启发式通道选择服务（非机器学习）
+ * 启发式通道选择服务（非机器学习）
  * <p>
- * 20260911-修正：原「AI」表述易误导。实际为加权启发式评分 + 可选历史成功率修正。
+ * 原「AI」表述易误导。实际为加权启发式评分 + 可选历史成功率修正。
  * 主发信走 {@code ImRealtimePushService} 三通道兜底；本服务主要用于：
  * <ul>
  *   <li>Transport 诊断/推荐接口；</li>
@@ -20,14 +20,13 @@ import java.util.concurrent.atomic.AtomicLong;
  * </ul>
  * 评分维度：网络延迟、连接成功率、带宽占用粗估、设备类型偏好、历史表现。
  *
- * @author AI-FlowEngine, 2026-09-08
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ImSmartChannelSelector {
     
-    // 20260908-新增：注入浏览器支持检测器
+    // 注入浏览器支持检测器
     private final ImBrowserSupportDetector browserDetector;
 
     /**
@@ -158,7 +157,7 @@ public class ImSmartChannelSelector {
      * @return 最佳通道类型
      */
     public ChannelType selectBestChannel(String userId, String userAgent) {
-        // 20260908-新增：检测浏览器协议支持情况
+        // 检测浏览器协议支持情况
         ImBrowserSupportDetector.ProtocolSupport protocolSupport = 
                 browserDetector.detectProtocolSupport(userAgent);
         
@@ -169,7 +168,7 @@ public class ImSmartChannelSelector {
         // 计算各通道评分（仅考虑浏览器支持的协议）
         Map<ChannelType, Double> scores = new EnumMap<>(ChannelType.class);
         for (ChannelType type : ChannelType.values()) {
-            // 20260908-新增：根据浏览器支持情况动态启用/禁用通道
+            // 根据浏览器支持情况动态启用/禁用通道
             if (!isChannelSupportedByBrowser(type, protocolSupport)) {
                 scores.put(type, 0.0); // 不支持的通道评分为0
                 continue;
@@ -193,7 +192,7 @@ public class ImSmartChannelSelector {
     }
     
     /**
-     * 20260908-新增：检查通道是否被浏览器支持
+     * 检查通道是否被浏览器支持
      */
     private boolean isChannelSupportedByBrowser(ChannelType channelType, 
                                                   ImBrowserSupportDetector.ProtocolSupport protocolSupport) {
@@ -336,7 +335,7 @@ public class ImSmartChannelSelector {
     public List<Map<String, Object>> getRecommendedChannels(String userId, String userAgent) {
         List<Map<String, Object>> recommendations = new ArrayList<>();
         
-        // 20260908-新增：检测浏览器协议支持情况
+        // 检测浏览器协议支持情况
         ImBrowserSupportDetector.ProtocolSupport protocolSupport = 
                 browserDetector.detectProtocolSupport(userAgent);
         
@@ -346,7 +345,7 @@ public class ImSmartChannelSelector {
 
         Map<ChannelType, Double> scores = new EnumMap<>(ChannelType.class);
         for (ChannelType type : ChannelType.values()) {
-            // 20260908-新增：根据浏览器支持情况动态启用/禁用通道
+            // 根据浏览器支持情况动态启用/禁用通道
             if (!isChannelSupportedByBrowser(type, protocolSupport)) {
                 scores.put(type, 0.0); // 不支持的通道评分为0
                 continue;
@@ -362,7 +361,7 @@ public class ImSmartChannelSelector {
                     channelInfo.put("channel", entry.getKey().name());
                     channelInfo.put("score", entry.getValue());
                     channelInfo.put("reason", getChannelReason(entry.getKey(), deviceInfo.deviceType));
-                    // 20260908-新增：添加浏览器支持状态
+                    // 添加浏览器支持状态
                     channelInfo.put("browserSupported", isChannelSupportedByBrowser(entry.getKey(), protocolSupport));
                     recommendations.add(channelInfo);
                 });
@@ -387,7 +386,7 @@ public class ImSmartChannelSelector {
     }
 
     /**
-     * 20260908-新增：获取严格降级链（按优先级排序）
+     * 获取严格降级链（按优先级排序）
      * 降级顺序：WebTransport → WebSocket → SSE → MQTT → Long-Polling → Polling
      *
      * @param userAgent 用户代理

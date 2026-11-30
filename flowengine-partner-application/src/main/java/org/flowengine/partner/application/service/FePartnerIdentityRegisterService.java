@@ -7,7 +7,7 @@ import org.flowengine.partner.domain.entity.FePartnerIdentityRegister;
 
 /**
  * 门户注册申请应用服务（契约 05 卷 §5.6 专项族 identity）。
- * 20261116-chenweihua：list 读面（registrations/index.vue + register-status.vue 消费）+ register 提交 + decide 审批。
+ * list 读面（registrations/index.vue + register-status.vue 消费）+ register 提交 + decide 审批。
  * register/decide 出参均为注册申请实体（契约 R&lt;RegisterRequest&gt;）。
  */
 public interface FePartnerIdentityRegisterService {

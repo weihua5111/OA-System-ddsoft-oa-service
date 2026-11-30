@@ -10,7 +10,6 @@ import java.util.Optional;
  * 轮播图仓储接口
  * 定义轮播图的持久化操作
  *
- * @author 陈伟华 Team
  */
 public interface CarouselRepository {
 

@@ -17,8 +17,6 @@ import java.util.UUID;
 /**
  * 收藏流程应用服务
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Slf4j
 @Service

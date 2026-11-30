@@ -8,7 +8,7 @@ import java.io.Serializable;
 
 /**
  * 版本列表行（不含正文，避免版本列表把整篇 HTML 全量下发）。
- * 20261127-chenweihua：正文只在回滚时由服务端按 versionNo 读取，前端不需要。
+ * 正文只在回滚时由服务端按 versionNo 读取，前端不需要。
  */
 @Data
 @Schema(description = "文档版本")

@@ -40,7 +40,7 @@ public interface CheckInRecordRepository {
     List<CheckInRecord> findByDeptIdAndDateRange(Long deptId, String startDate, String endDate);
 
     /**
-     * 20261031-chenweihua 管理端全员考勤统计用：一次查回区间内（可按部门过滤）的打卡明细。
+     * 管理端全员考勤统计用：一次查回区间内（可按部门过滤）的打卡明细。
      *
      * <p>为什么不能复用 {@link #findByDeptIdAndDateRange(Long, String, String)}：全员查询要支持「不限部门」，
      * 而且必须带行数上限 —— 明细表在「全员 + 整月」下很容易堆到几万行，不封顶会把整个区间拉进 JVM。</p>

@@ -9,8 +9,6 @@ import java.util.List;
 /**
  * 分享链接服务（B-P3-01）
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskShareService {
 

@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 短信群发命令对象。
- * 20261026-chenweihua：只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
+ * 只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
  * delFlag/tenantId/version）由服务端维护，前端提交一律忽略。
  *
  * <p><b>计数字段不接受前端传值</b>：目标数、已发送数、到达数由服务端算与回填，
@@ -31,7 +31,7 @@ public class SmsTaskCmd {
     /**
      * 引用的短信模板 id（BP-07）。
      *
-     * <p>20261102-chenweihua：原型《新建群发》有「从短信模板库选择」入口，
+     * <p>：原型《新建群发》有「从短信模板库选择」入口，
      * 选完把模板内容填进正文；这里额外记下用的是哪个模板，
      * 事后才查得到「这单用的是哪个模板」。
      */

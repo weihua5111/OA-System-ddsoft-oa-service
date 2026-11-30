@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
 /**
- * 20260401-文件异步任务服务
  * 高性能拆分：按业务域拆分Service，单类≤300行，单方法≤30行
  */
 @Slf4j
@@ -23,7 +22,6 @@ public class FeFileAsyncTaskService {
     }
 
     /**
-     * 20260401-创建异步任务
      */
     public String createAsyncTask(String taskType, String taskName, String params, String userId) {
         String taskId = IdUtil.fastSimpleUUID();
@@ -44,14 +42,12 @@ public class FeFileAsyncTaskService {
     }
 
     /**
-     * 20260401-更新任务进度
      */
     public void updateTaskProgress(String taskId, int processed, int failed) {
         asyncTaskMapper.updateProgress(taskId, processed, failed);
     }
 
     /**
-     * 20260401-完成异步任务
      */
     public void completeTask(String taskId, String result, String errorMsg) {
         String status = errorMsg != null ? "failed" : "success";
@@ -63,7 +59,6 @@ public class FeFileAsyncTaskService {
     }
 
     /**
-     * 20260401-查询任务状态
      */
     public FeAsyncTaskPO findTask(String taskId) {
         return asyncTaskMapper.selectByTaskId(taskId);

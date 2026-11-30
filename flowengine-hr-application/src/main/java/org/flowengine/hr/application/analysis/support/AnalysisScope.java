@@ -18,7 +18,7 @@ import java.util.function.Function;
 
 /**
  * 驾驶舱/报表数据权限口径（B4-T1）。
- * 20261117-chenweihua：逐字移植前端 dashboard.vue L36-83 / report.vue L26-70 冻结口径——
+ * 逐字移植前端 dashboard.vue L36-83 / report.vue L26-70 冻结口径——
  * 全量管理口径 canManageAll 以 PERF_CALIBRATE 持有者近似（校准仅 hrAdmin，perf/task.vue
  * 冻结先例）；deptManager 按登录档案 deptId 以 parentId 闭包展开子树（sys_dept ancestors
  * 等价口径，HrDeptView 无 ancestors 字段），解析不到档案=空集不泄露；

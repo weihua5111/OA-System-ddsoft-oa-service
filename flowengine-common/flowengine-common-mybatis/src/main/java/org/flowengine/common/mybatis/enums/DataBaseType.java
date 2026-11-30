@@ -7,7 +7,6 @@ import org.flowengine.common.core.utils.StringUtils;
 /**
  * 数据库类型
  *
- * @author 陈伟华
  */
 @Getter
 @AllArgsConstructor

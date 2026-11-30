@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 /**
  * 伙伴数据范围解析（契约 01 卷 §1.6：info 及子资源 owner 档，scope=mine|dept|all）。
  *
- * <p>20261115-chenweihua：口径收敛到这一处，各应用服务只调用 {@link #resolve}，
+ * <p>：口径收敛到这一处，各应用服务只调用 {@link #resolve}，
  * 避免「主档收敛了、子资源没收敛」的分叉。与 crm 的五档不同，partner 契约只有三档：
  * <ul>
  *   <li>{@code mine} 我的：{@code owner_id = 当前登录人}（默认，不传 scope 时也是这一档）</li>

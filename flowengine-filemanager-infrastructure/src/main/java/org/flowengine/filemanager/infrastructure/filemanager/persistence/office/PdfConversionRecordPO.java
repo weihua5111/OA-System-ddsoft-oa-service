@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 20260405-PDF转换记录 PO
+ * PO
  * 记录文件PDF转换的历史信息
  */
 @Data

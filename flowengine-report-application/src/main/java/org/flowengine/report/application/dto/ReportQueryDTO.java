@@ -6,8 +6,6 @@ import lombok.Data;
 /**
  * 报表查询 DTO
  *
- * @author 陈伟华
- * @since 2026-04-17
  */
 @Data
 @Schema(description = "报表查询条件")

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * PM 定时任务运维接口（20261128-chenweihua）
+ * PM 定时任务运维接口（
  * <p>
  * 依赖：PmJobRunner（运行记录 + 重跑）。
  * 约束：仅在 pm:job:manage（超级管理员）下开放——重跑会触发全量快照/提醒，属高危动作。

@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
  * 与 {@link WorkflowStamp}（fe_workflow_stamp）不是同一张表：本表记录"某次盖章落在哪个实例的哪个步骤的哪个坐标"，
  * 印章主数据在 fe_workflow_stamp，二者不可合并成同一个模型。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Data
 @Builder

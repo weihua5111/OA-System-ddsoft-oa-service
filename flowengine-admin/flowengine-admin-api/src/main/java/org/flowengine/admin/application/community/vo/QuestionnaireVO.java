@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 /**
  * 问卷详情VO
  *
- * @author 陈伟华
  */
 @Data
 @Schema(description = "问卷详情VO")

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * 业绩目标导出取数。
  *
- * <p>20261026-chenweihua：走业绩目标仓储分页查询（零 XML、零裸 SQL），
+ * <p>：走业绩目标仓储分页查询（零 XML、零裸 SQL），
  * 筛选条件映射成 TargetQuery；导出的范围必须与业绩目标列表页看到的完全一致。
  */
 @Component("crmTargetExportRowProvider")

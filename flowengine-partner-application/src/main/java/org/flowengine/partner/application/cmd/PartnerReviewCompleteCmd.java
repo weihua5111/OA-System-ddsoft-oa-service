@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 复审完成动作入参（契约 01 卷 §1.3 POST /partner/reviewPlan/complete）。
- * 20261116-chenweihua：仅 in_progress 可完成、notes 必填、score 0~100；
+ * 仅 in_progress 可完成、notes 必填、score 0~100；
  * 副作用 done + lastReviewDate=当日 + nextReviewDate=当日+30。
  *
  * <p>expiredQualificationIds / revokedQualificationIds 为契约先行补充的可选入参

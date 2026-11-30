@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 培训计划接口（B3 招聘绩效培训域资源 trainingPlan）。
- * 20261117-chenweihua：映射依据——码值真源前端 perms.ts（hr:trn:* 2 码，T1 登记 menu_id 12446-12447）：
+ * 映射依据——码值真源前端 perms.ts（hr:trn:* 2 码，T1 登记 menu_id 12446-12447）：
  * 读 hr:trn:view / 写 hr:trn:edit（training/plan.vue 页面级 TRN_VIEW 守卫+写入口 TRN_EDIT，
  * 演示态收窄 hrAdmin 属前端展示门，后台态按码走后端限权）。
  * 启用/关闭动作（启用前复核数据门）归 T5 专用端点，本层不建。

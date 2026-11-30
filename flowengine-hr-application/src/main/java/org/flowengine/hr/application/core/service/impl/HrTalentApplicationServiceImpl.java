@@ -25,11 +25,11 @@ import java.util.stream.Collectors;
 
 /**
  * 人才应用服务实现。
- * 20261117-chenweihua：source 必须 internal/candidate，internal 必带 userId；
+ * source 必须 internal/candidate，internal 必带 userId；
  * source/userId 身份字段创建后不可迁移；tags JSON 整块透传。
- * 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
- * 20261117-chenweihua B4-T4：list/detail 出参 HrTalentVo 聚合 follows——list 按 talentId 集合一次查分组防 N+1，detail 单查装配。
- * 20261117-chenweihua B4-T4 Important-1：跟进追加专用 addFollow——通用 update 的 HrTalentCmd 无 follows 字段，
+ * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * B4-T4：list/detail 出参 HrTalentVo 聚合 follows——list 按 talentId 集合一次查分组防 N+1，detail 单查装配。
+ * B4-T4 Important-1：跟进追加专用 addFollow——通用 update 的 HrTalentCmd 无 follows 字段，
  * 前端经通用 PUT 提交跟进会静默丢失；本方法 INSERT hr_talent_follow，time/by 服务端赋值（审计防伪造）。
  */
 @Service("hrTalentApplicationService")
@@ -128,7 +128,7 @@ public class HrTalentApplicationServiceImpl implements HrTalentApplicationServic
         if (cmd.getRemark() != null) {
             exist.setRemark(cmd.getRemark());
         }
-        // 20261117-chenweihua B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
+        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
         exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
         exist.setUpdateBy(HrAudit.userIdStr());
         exist.setUpdateTime(LocalDateTime.now());

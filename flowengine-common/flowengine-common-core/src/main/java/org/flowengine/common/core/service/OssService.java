@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 通用 OSS服务
  *
- * @author 陈伟华
  */
 public interface OssService {
 

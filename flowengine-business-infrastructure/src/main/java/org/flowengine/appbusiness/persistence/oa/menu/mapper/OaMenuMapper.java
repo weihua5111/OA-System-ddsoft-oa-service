@@ -14,7 +14,6 @@ import org.flowengine.domain.model.oa.menu.query.MenuQueryCriteria;
  * OA菜单Mapper接口
  * 已从 flowengine-application 迁移至 flowengine-business-infrastructure
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface OaMenuMapper extends BaseMapper<OaMenuPO> {

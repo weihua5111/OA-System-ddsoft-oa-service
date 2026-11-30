@@ -8,8 +8,6 @@ import java.util.List;
 /**
  * 流程草稿Mapper
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Mapper
 public interface DraftMapper extends BaseMapper<DraftPO> {

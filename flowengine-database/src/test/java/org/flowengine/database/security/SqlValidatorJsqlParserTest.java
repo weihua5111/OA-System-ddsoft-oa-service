@@ -291,7 +291,7 @@ class SqlValidatorJsqlParserTest {
         }
     }
 
-    // 20261113-chenweihua：oa-web 安全审计 M7 后端收口回归——
+    // oa-web 安全审计 M7 后端收口回归——
     // AST 分支原先只拦 DML/DDL，DCL/OTHER 解析成功即放行（正则兜底反而有 GRANT 拦截）
     @Nested
     @DisplayName("⑥ 语句类型白名单：DCL/OTHER 一律拒绝")

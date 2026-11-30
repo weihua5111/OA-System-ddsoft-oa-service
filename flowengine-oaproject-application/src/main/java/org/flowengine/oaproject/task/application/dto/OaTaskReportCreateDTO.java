@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 任务汇报创建/更新入参
  *
- * <p>20261023-chenweihua：扩展结构化汇报字段，参与人每次汇报需说明
+ * <p>：扩展结构化汇报字段，参与人每次汇报需说明
  * 完成了什么工作事项、是否完成（未完成填完成百分比）、实际投入工时、
  * 遇到的问题、如何解决、需要什么支持、下一步工作；content 保留为富文本「说明」，
  * 前端必填校验以 content 为准，其余字段允许为空以兼容历史调用方。
@@ -25,8 +25,6 @@ import jakarta.validation.constraints.NotNull;
  * @param solutions  如何解决
  * @param supports   需要的支持
  * @param nextPlan   下一步工作
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskReportCreateDTO(
         @NotNull Long taskId,

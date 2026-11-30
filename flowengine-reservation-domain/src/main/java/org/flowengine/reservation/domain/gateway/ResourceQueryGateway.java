@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 受约资源查询端口（运行域 → 配置域）。
- * 20261007-chenweihua：派单需要「这个服务下有哪些可派的人/物、各自忙不忙、有没有对应技能」，
+ * 派单需要「这个服务下有哪些可派的人/物、各自忙不忙、有没有对应技能」，
  * 这些信息全部在配置域（fe_rsv_resource / fe_rsv_resource_tag / fe_rsv_resource_leave）。
  *
  * <p>在途单量（inFlightCount）要由运行域的订单数据算，所以本端口只提供主数据与标签，

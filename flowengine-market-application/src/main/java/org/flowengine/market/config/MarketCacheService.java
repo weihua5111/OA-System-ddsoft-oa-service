@@ -25,8 +25,6 @@ import java.util.concurrent.TimeUnit;
  * - 缓存更新遵循Cache-Aside模式
  * </p>
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Slf4j
 @Service

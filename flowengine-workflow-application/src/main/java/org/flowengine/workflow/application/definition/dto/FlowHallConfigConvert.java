@@ -9,7 +9,6 @@ import org.flowengine.workflow.domain.model.definition.FlowHallConfig;
  * 被依赖：FlowHallConfigApplicationService
  * 约束：纯字段搬运，不允许出现任何业务判断 —— 校验在 FlowHallConfig.validateForSave()
  *
- * 20261104-chenweihua
  *
  * 两侧字段同名同类型，逐字段写出来而不是用反射拷贝：
  * 反射拷贝在字段改名时不会报错、只会静默丢值，而这份配置一旦丢字段就是用户数据丢失。

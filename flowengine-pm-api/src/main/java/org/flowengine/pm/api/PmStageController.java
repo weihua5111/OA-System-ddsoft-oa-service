@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 阶段与关口接口（20261127-chenweihua，契约 05 §6）
+ * 阶段与关口接口（，契约 05 §6）
  */
 @Slf4j
 @RequiredArgsConstructor

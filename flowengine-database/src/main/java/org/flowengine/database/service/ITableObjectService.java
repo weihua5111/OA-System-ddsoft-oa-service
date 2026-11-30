@@ -8,7 +8,7 @@ import org.flowengine.database.domain.dto.TableDefineDTO;
 import java.util.List;
 
 /**
- * 20261013-chenweihua: 表对象（表结构）管理服务。
+ * 表对象（表结构）管理服务。
  *
  * <p><b>本模块是单模块扁平结构</b>（{@code org.flowengine.database.service}），
  * 不套 DDD 四层 —— 见总纲事实 #1。</p>
@@ -22,12 +22,11 @@ import java.util.List;
  *   <li>改列类型前必须跑 {@code ColumnTypeChangeMatrix} 的存量兼容性检查</li>
  * </ol>
  *
- * @author chenweihua
  */
 public interface ITableObjectService {
 
     /**
-     * 20261013-chenweihua: 确认当前操作没有被动态表单表保护规则拦截。
+     * 确认当前操作没有被动态表单表保护规则拦截。
      *
      * <p>抽成接口方法而不是让每个实现各自调用，是为了让「保护是否生效」
      * 有一条<b>可单测的公开契约</b>：测试直接调它验证双向放行/拦截，

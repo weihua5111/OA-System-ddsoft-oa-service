@@ -27,7 +27,6 @@ import org.springframework.stereotype.Service;
 /**
  * Registration validation service
  *
- * @author 陈伟华
  */
 @RequiredArgsConstructor
 @Service

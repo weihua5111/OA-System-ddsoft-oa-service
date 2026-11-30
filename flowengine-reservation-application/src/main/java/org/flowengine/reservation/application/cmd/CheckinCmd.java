@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 
 /**
  * 签到入参。
- * 20261007-chenweihua：P3-19。checkinType 决定服务端如何取证：
+ * 19。checkinType 决定服务端如何取证：
  * qrcode/code 走凭证核验，location 走围栏判断，manual 需人工代签留痕。
  *
  * <p>字段名与手册 §1.4 对齐（orderId/mode/qrToken/lat/lng）。mode 是 checkinType 的别名；

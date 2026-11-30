@@ -26,8 +26,7 @@ import org.springframework.context.annotation.Import;
  * - Redis缓存和消息队列配置
  * - 多级缓存、异步消息、消息撤回等核心服务
  *
- * @author ChenWeihua
- * @note JDK 25 + Lombok proc=full 支持简化Logger
+ * JDK 25 + Lombok proc=full 支持简化Logger
  */
 @AutoConfiguration
 @EnableConfigurationProperties(ImProperties.class)
@@ -36,7 +35,7 @@ import org.springframework.context.annotation.Import;
     ImRedisConfig.class,
     ImCacheConfiguration.class,
     ImVirtualThreadConfig.class,
-    // 20260912：移除 STOMP 链（ImAsyncMessageService / Broadcast / Emoji / ReadReceiptCache），需 legacy-stomp-enabled
+    // 移除 STOMP 链（ImAsyncMessageService / Broadcast / Emoji / ReadReceiptCache），需 legacy-stomp-enabled
     ImMessageRecallService.class,
     ImAutoReplyService.class,
     ImAutoReplyExpandSettingRepositoryImpl.class,

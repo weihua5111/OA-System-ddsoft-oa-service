@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 绩效结果联动服务（B3-T5，FR-PER-05）。
- * 20261117-chenweihua：前端语义真源 D:\dev\oa-web\src\views\hr\demo\talent-effects.ts
+ * 前端语义真源 D:\dev\oa-web\src\views\hr\demo\talent-effects.ts
  * confirmPerf(L262)/perfCoefficientOf(L175) + calibration.vue 校准/分布对照的后端单事务承接。
  * 通用 CRUD 无副作用红线：确认联动/系数/调薪建议/留痕只在本专用服务写。
  */

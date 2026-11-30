@@ -5,7 +5,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 变更留痕列表查询条件（对齐仓储 selectPage 过滤能力，按变更时间倒序）。
- * 20261117-chenweihua：entityName 模糊，其余精确；台账页按 entityId 追溯单条实体全部变更。
+ * entityName 模糊，其余精确；台账页按 entityId 追溯单条实体全部变更。
  */
 @Data
 @Accessors(chain = true)

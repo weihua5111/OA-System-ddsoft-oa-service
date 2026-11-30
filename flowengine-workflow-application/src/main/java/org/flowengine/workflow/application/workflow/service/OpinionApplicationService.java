@@ -24,16 +24,16 @@ public class OpinionApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OpinionApplicationService.class);
 
     private final OpinionRepository opinionRepository;
-    // 20261016-chenweihua：实例结束后的业务写冻结
+    // 实例结束后的业务写冻结
     private final ProcessInstanceAccessGuard accessGuard;
-    // 20261121-chenweihua：D3 会签意见可见性（signOpinionOption / signOpinionMaskFlag）
+    // D3 会签意见可见性（signOpinionOption / signOpinionMaskFlag）
     private final CollaborationGateService collaborationGateService;
 
     /**
-     * 20260729-新增：用于根据 userId 兜底取 sys_user 表的 nick_name。
+     * 用于根据 userId 兜底取 sys_user 表的 nick_name。
      * 用于 LoginHelper 拿不到 username 时（典型场景：token 没存 username）补救。
      *
-     * 20261015-P1-5b：原为 JdbcTemplate 直查 sys_user，改为 domain 端口
+     * 5b：原为 JdbcTemplate 直查 sys_user，改为 domain 端口
      * {@link SysUserProfileGateway}，SQL 已下移到 infrastructure 适配器。
      */
     @Autowired
@@ -68,15 +68,15 @@ public class OpinionApplicationService {
         log.info("Add approval opinion: instId={}, stepId={}, userId={}, hasAttachment={}",
                 instId, stepId, userId, attachments != null && !attachments.isBlank());
 
-        // 20261016-chenweihua：已结束的实例不允许再写意见。
+        // 已结束的实例不允许再写意见。
         // 产品要求「结束后唯一能更新的是流程日志」——意见属于业务事实，
         // 事后被人改写会让已办结流程失去可信度。
         accessGuard.assertWritable(instId);
 
-        // 20260729-修复：双层兜底。即便 controller 已尝试 LoginHelper，
+        // 双层兜底。即便 controller 已尝试 LoginHelper，
         // 在异步线程/SaToken context 失效场景下 userId/userName 仍可能为 null。
         // 这里再次尝试一次。
-        // 20260729-根因：getUserId()/getUsername() 走 token extra（可能为空），
+        // getUserId()/getUsername() 走 token extra（可能为空），
         // 必须从 getLoginUser() 反射读 LoginUser 字段（Redis 缓存路径，一定有数据）。
         try {
             Object lu = org.flowengine.common.satoken.utils.LoginHelper.getLoginUser();
@@ -131,7 +131,7 @@ public class OpinionApplicationService {
             }
         }
 
-        // 20260729-修复：彻底拿到 userName。
+        // 彻底拿到 userName。
         // 业务要求：意见必须显示真实提交人，不允许"未知用户"等占位。
         // LoginHelper 拿不到 username 时（典型场景：token 只存了 userId 没存 username），
         // 1) 尝试从 getNickName() 拿
@@ -158,7 +158,7 @@ public class OpinionApplicationService {
             }
         }
         if (userName == null || userName.isBlank()) {
-            // 20260729-修复：业务要求强制真实用户，禁止占位。抛业务异常让前端提示重新登录。
+            // 业务要求强制真实用户，禁止占位。抛业务异常让前端提示重新登录。
             throw new WorkflowBusinessException(
                 "无法获取当前登录用户信息,请重新登录后再提交意见(userId=" + userId + ")");
         }
@@ -168,7 +168,7 @@ public class OpinionApplicationService {
             log.warn("[addOpinion] userId 缺失,使用 userName 兜底: userName={}", userName);
         }
 
-        // 20260729-诊断：记录最终落库的 userId/userName，便于排查前端没传 + LoginHelper 也拿不到的情况。
+        // 记录最终落库的 userId/userName，便于排查前端没传 + LoginHelper 也拿不到的情况。
         log.info("[addOpinion-diag] final userId={}, userName={}, opinionType={}", userId, userName, opinionType);
 
         Opinion opinion = new Opinion();
@@ -183,7 +183,7 @@ public class OpinionApplicationService {
         if (attachments != null && !attachments.isBlank()) {
             opinion.setAttachments(attachments);
         }
-        // 20260729-修复：fe_wf_opinion 表的多列 NOT NULL 约束，PO 必须显式赋值（不能用数据库 default）。
+        // fe_wf_opinion 表的多列 NOT NULL 约束，PO 必须显式赋值（不能用数据库 default）。
         // 之前漏设 department/startTime/progress/efficiency/forceStatus 导致 DataIntegrityViolationException。
         LocalDateTime now = LocalDateTime.now();
         opinion.setDepartment("");  // 业务上暂未维护部门
@@ -195,12 +195,12 @@ public class OpinionApplicationService {
         opinion.setForceStatus(0);
         opinion.setDelFlag(0);
         opinion.setType("host");  // 数据库 type 列 default 'host'，保持一致
-        // 20261110-chenweihua：必须显式写租户号。
+        // 必须显式写租户号。
         // fe_wf_opinion 的 tenant_id 列可空，insertOpinion 是自定义 INSERT（已包含 tenant_id 列），
         // 多租户拦截器的 ignoreInsert 见到列已存在就直接跳过，不会补值 —— 之前这里没赋值，
         // 库里落的是 NULL；而查询时拦截器会自动追加 tenant_id = 当前租户，NULL 永远匹配不上，
         // 表现就是「提交意见成功，详情页却一条意见都看不到」。
-        // 20261110-chenweihua：TenantHelper 返回 String，而 Opinion.tenantId / fe_wf_opinion.tenant_id 是数值列（Long），
+        // TenantHelper 返回 String，而 Opinion.tenantId / fe_wf_opinion.tenant_id 是数值列（Long），
         // 必须显式转换，否则编译报「String 无法转换为 Long」。默认租户号取自 tenant.default-tenant-id（默认 000000，数值可解析）。
         opinion.setTenantId(cn.hutool.core.convert.Convert.toLong(
             org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault()));
@@ -224,7 +224,7 @@ public class OpinionApplicationService {
         }
 
         // Check if user is the opinion owner (use loginName since userId is non-persistent)
-        // 20260720-修复：userId 可能为 null（异步任务或前端未传），用 Objects.equals 兜底
+        // userId 可能为 null（异步任务或前端未传），用 Objects.equals 兜底
         if (!java.util.Objects.equals(userId, opinion.getLoginName())) {
             log.warn("No permission to modify others opinion: opinionId={}, userId={}, ownerLoginName={}",
                      opinionId, userId, opinion.getLoginName());
@@ -235,7 +235,7 @@ public class OpinionApplicationService {
         opinion.setPostTime(LocalDateTime.now());
         opinionRepository.update(opinion);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     opinion.getInstId(), opinion.getStepId(), null,
@@ -252,7 +252,7 @@ public class OpinionApplicationService {
     }
 
     /**
-     * 20260720-新增：更新意见审批结果（1=同意 / 2=不同意）。
+     * 更新意见审批结果（1=同意 / 2=不同意）。
      * 用于 addOpinion 接口把前端勾选的 checkbox 状态持久化。
      * 返回更新后的 Opinion（重新从库读出），供 controller 直接转 VO 返回，避免
      * VO 还带旧 approvalResult 的脏数据。
@@ -266,7 +266,6 @@ public class OpinionApplicationService {
         opinion.setApprovalResult(approvalResult);
         opinionRepository.update(opinion);
         log.info("Opinion approvalResult updated: opinionId={}, approvalResult={}", opinionId, approvalResult);
-        // 20260721-重新从库读出，保证返回最新模型（含可能的数据库默认值/触发器修改）。
         return opinionRepository.findByOpinionId(opinionId);
     }
 
@@ -284,21 +283,21 @@ public class OpinionApplicationService {
         }
 
         // Check if user is the opinion owner (use loginName since userId is non-persistent)
-        // 20260720-修复：userId 可能为 null（异步任务或前端未传），用 Objects.equals 兜底
+        // userId 可能为 null（异步任务或前端未传），用 Objects.equals 兜底
         if (!java.util.Objects.equals(userId, opinion.getLoginName())) {
             log.warn("No permission to delete others opinion: opinionId={}, userId={}, ownerLoginName={}",
                      opinionId, userId, opinion.getLoginName());
             return false;
         }
 
-        // 20261016-chenweihua：删除意见同样受结束冻结约束。
+        // 删除意见同样受结束冻结约束。
         // 放在存在性与权限校验之后：实例已结束时，无论是不是本人都不该改得动。
         accessGuard.assertWritable(opinion.getInstId());
 
         opinion.setDelFlag(1);
         opinionRepository.update(opinion);
 
-        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        // 写操作日志到 fe_wf_operate_log。
         try {
             processOperateLogService.addInstOperateLog(
                     opinion.getInstId(), opinion.getStepId(), null,
@@ -319,17 +318,17 @@ public class OpinionApplicationService {
      * Get all opinions of an instance
      */
     public List<Opinion> getOpinionsByInstId(String instId) {
-        // 20261121-chenweihua：D3 按步骤协同工作配置过滤/脱敏经办人间的会签意见
+        // D3 按步骤协同工作配置过滤/脱敏经办人间的会签意见
         return collaborationGateService.applyOpinionVisibility(instId, opinionRepository.findByInstId(instId));
     }
 
     /**
-     * 20260729-新增：根据 userId 兜底查 sys_user 表的真实姓名。
+     * 根据 userId 兜底查 sys_user 表的真实姓名。
      * 用于 LoginHelper.getUsername() 返回 null 时补救（业务要求意见必须显示真实用户）。
      * 用户ID 形态可能是 "345345345"（纯数字）或 "sys_user:1"（SaToken loginId）。
      * 优先查 user_id 列（数字），也尝试 user_name 列（loginName 形态）。
      *
-     * 20261015-P1-5b：两次查询与形态解析已下移到 {@link SysUserProfileGateway#findNickName}，
+     * 5b：两次查询与形态解析已下移到 {@link SysUserProfileGateway#findNickName}，
      * 本方法只保留调用与空值语义。
      */
     private String lookupUserNameById(String userId) {
@@ -342,7 +341,7 @@ public class OpinionApplicationService {
     /**
      * Get opinions of a step
      *
-     * @deprecated 20261016-chenweihua：step_id 是 BPMN 节点 key，所有实例共用，
+     * @deprecated ：step_id 是 BPMN 节点 key，所有实例共用，
      * 单独按 stepId 查会把别的流程实例的意见一并返回（实测 {@code Activity_1oolcaf}
      * 已经出现在跨实例的返回里）。新代码请改用
      * {@link #getOpinionsByInstIdAndStepId(String, String)}。
@@ -356,7 +355,7 @@ public class OpinionApplicationService {
     /**
      * 按「实例 + 步骤」查询意见（跨实例隔离后的正确取数口径）。
      *
-     * <p>20261016-chenweihua：产品要求「意见列表按生效步骤隔离加载」。
+     * <p>：产品要求「意见列表按生效步骤隔离加载」。
      * {@code fe_wf_opinion.step_id} 存的是 BPMN 节点 ID 而非实例步骤 ID，
      * 它在所有实例里都相同，只用它做查询必然串数据。</p>
      *
@@ -365,7 +364,7 @@ public class OpinionApplicationService {
      * @return 该实例该步骤下的意见，按创建时间倒序
      */
     public List<Opinion> getOpinionsByInstIdAndStepId(String instId, String stepId) {
-        // 20261121-chenweihua：D3 按步骤协同工作配置过滤/脱敏经办人间的会签意见
+        // D3 按步骤协同工作配置过滤/脱敏经办人间的会签意见
         return collaborationGateService.applyOpinionVisibility(instId, opinionRepository.findByInstIdAndStepId(instId, stepId));
     }
 

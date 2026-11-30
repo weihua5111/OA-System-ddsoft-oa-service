@@ -79,7 +79,7 @@ public class ExternalUseController {
         }
     }
 
-    // ==================== 20261102-匿名发起（外部使用开关驱动）====================
+    // ====================
     // 下面两个端点是「流程定义 → 外部使用=是」后，前端在开关下方展示给访客的新建流程地址
     // 真正要访问的后端接口：未登录即可打开申请页、未登录即可提交发起。
     //
@@ -145,7 +145,7 @@ public class ExternalUseController {
     @PostMapping("/config")
     @Operation(summary = "保存外部配置", description = "保存外部系统配置")
     public R<String> saveConfig(@Validated @RequestBody ExternalConfigPO config) {
-        // 20261017-R2B(R2-040)：外部接入方配置管理属管理动作，无已注册权限点，内联管理员守卫
+        // 外部接入方配置管理属管理动作，无已注册权限点，内联管理员守卫
         assertExternalConfigAdmin();
         log.info("保存外部系统配置: system={}", config.getExternalSystem());
         externalUseService.saveConfig(config);
@@ -218,7 +218,7 @@ public class ExternalUseController {
     }
 
     /**
-     * 20261017-R2B(R2-040)：外部接入方配置（保存/删除/启用/停用）属管理动作。
+     * 040)：外部接入方配置（保存/删除/启用/停用）属管理动作。
      * 模块内无已注册的 external:config:manage 权限点（新增需数据库菜单配置，否则全员 403），
      * 按 fix-spec 权限点决策规则③内联管理员守卫。
      */

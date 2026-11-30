@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * 部门只读投影应用服务接口（资源 dept）。
- * 20261117-chenweihua：部门主数据真源 sys_dept，人事侧只读无写端点（写属系统管理域）。
+ * 部门主数据真源 sys_dept，人事侧只读无写端点（写属系统管理域）。
  */
 public interface HrDeptProjectionService {
 

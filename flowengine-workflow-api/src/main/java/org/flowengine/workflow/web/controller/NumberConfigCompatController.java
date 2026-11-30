@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.*;
  * 业务逻辑（事务、反查校验、SaveResult 构造）全部下沉到
  * {@link NumberConfigApplicationService}，本类只负责 HTTP 路由 + DTO ↔ Command 转换。
  *
- * @author flowengine
  */
 @Slf4j
 @RestController

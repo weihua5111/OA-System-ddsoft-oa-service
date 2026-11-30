@@ -46,7 +46,7 @@ public class WorkflowMiscController {
     /**
      * 健康检查
      * 返回系统健康状态，包括运行时长、内存使用等信息
-     * 20260507-修复：添加 @SaIgnore，允许未认证访问（登录前后都需要健康检查）
+     * 添加 @SaIgnore，允许未认证访问（登录前后都需要健康检查）
      */
     @SaIgnore
     @GetMapping("/health")
@@ -101,7 +101,7 @@ public class WorkflowMiscController {
     /**
      * 版本信息
      * 返回Spring Boot版本、Java版本、项目版本等信息
-     * 20261017-R2B(R2-060)：移除 @SaIgnore，版本/profile 不再匿名暴露，需登录访问。
+     * 060)：移除 @SaIgnore，版本/profile 不再匿名暴露，需登录访问。
      */
     @GetMapping("/version")
     @Operation(summary = "版本信息", description = "获取系统版本信息，包括Spring Boot、Java、项目版本等")
@@ -129,7 +129,7 @@ public class WorkflowMiscController {
     @GetMapping("/config")
     @Operation(summary = "系统配置", description = "获取系统配置信息")
     public R<Map<String, Object>> config() {
-        // 20261017-R2B(R2-059)：DB 用户名/URL/系统配置仅管理员可读，system:config:read 未注册，内联管理员守卫
+        // DB 用户名/URL/系统配置仅管理员可读，system:config:read 未注册，内联管理员守卫
         assertConfigAdmin();
         log.debug("获取系统配置");
 
@@ -172,7 +172,7 @@ public class WorkflowMiscController {
     @GetMapping("/environment")
     @Operation(summary = "环境变量", description = "获取系统环境变量（敏感字段已脱敏）")
     public R<Map<String, Object>> environment() {
-        // 20261017-R2B(R2-059)：Java 系统属性/环境变量仅管理员可读，内联管理员守卫
+        // Java 系统属性/环境变量仅管理员可读，内联管理员守卫
         assertConfigAdmin();
         log.debug("获取环境变量");
 
@@ -220,7 +220,7 @@ public class WorkflowMiscController {
     }
 
     /**
-     * 20261017-R2B(R2-059)：系统配置/环境变量读取，system:config:read 未注册，内联管理员守卫。
+     * 059)：系统配置/环境变量读取，system:config:read 未注册，内联管理员守卫。
      */
     private void assertConfigAdmin() {
         if (!SecurityUtils.isAdmin()) {

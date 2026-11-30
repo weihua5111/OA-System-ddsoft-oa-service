@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 跟进记录仓储端口。
- * 20261026-chenweihua：领域层只认这个端口，不认 Mapper（规范 §1.1 R1/R2/R3）。
+ * 领域层只认这个端口，不认 Mapper（规范 §1.1 R1/R2/R3）。
  */
 public interface FeCrmFollowupRepository {
 
@@ -26,7 +26,7 @@ public interface FeCrmFollowupRepository {
 
     /**
      * 按业务对象查其全部跟进记录（未删除）。
-     * 20261026-chenweihua：合并客户时要把源客户的跟进记录迁到目标客户，
+     * 合并客户时要把源客户的跟进记录迁到目标客户，
      * 这条查询走 idx_crm_followup_biz 索引，是合并路径上唯一的入口。
      *
      * @param bizType 业务对象类型 lead / customer / opportunity / order
@@ -43,7 +43,7 @@ public interface FeCrmFollowupRepository {
 
     /**
      * 批量更新（MyBatis-Plus BaseMapper.updateById(Collection) 批量重载）。
-     * 20261026-chenweihua：批量写必须走 batch 接口，逐条 update 在批量编辑场景会放大成 N 次往返。
+     * 批量写必须走 batch 接口，逐条 update 在批量编辑场景会放大成 N 次往返。
      */
     int updateBatch(List<FeCrmFollowup> entities);
 

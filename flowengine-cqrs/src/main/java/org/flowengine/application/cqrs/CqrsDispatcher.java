@@ -65,8 +65,6 @@ import java.util.function.Function;
  * UserQueryResult result = cqrsDispatcher.dispatchQuery(UserQuery.ofId(1L));
  * }</pre>
  *
- * @author 陈伟华 CQRS Team
- * @since 2026-04-09 阶段B-任务108
  * @updated 2026-07-25 全面重构（拦截器链 + 重试 + 审计 + 指标 + 熔断 + 限流 + 上下文 + 异步/批量/调度）
  */
 @Slf4j

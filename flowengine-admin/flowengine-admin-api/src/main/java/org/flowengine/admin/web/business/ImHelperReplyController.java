@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
  * IM 聊天回复控制器
  * 路径：/system/im/helper/reply
  *
- * @author 陈伟华
  */
 @Slf4j
 @Validated

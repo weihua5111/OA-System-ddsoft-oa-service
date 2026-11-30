@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 热门搜索Mapper
  *
- * @author 陈伟华
  */
 @Mapper
 public interface FeSearchTrendingMapper extends BaseMapper<FeSearchTrendingPO> {

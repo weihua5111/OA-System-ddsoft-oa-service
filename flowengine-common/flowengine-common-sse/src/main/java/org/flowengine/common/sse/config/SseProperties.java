@@ -6,7 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * SSE 配置项
  *
- * @author 陈伟华
  */
 @Data
 @ConfigurationProperties("sse")

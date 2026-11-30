@@ -3,8 +3,6 @@ package org.flowengine.community.common.oa;
 /**
  * OA模块常量
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public final class OaConstants {
 

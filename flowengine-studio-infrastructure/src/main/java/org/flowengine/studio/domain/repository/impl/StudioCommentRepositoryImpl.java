@@ -15,7 +15,6 @@ import java.util.List;
 /**
  * Studio 评论仓储实现（DDD Infrastructure 层）
  *
- * @author chenweihua
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -57,7 +56,7 @@ public class StudioCommentRepositoryImpl implements StudioCommentRepository {
     }
 
     /**
-     * 20260916-chenweihua: 批量逻辑删除时同时覆盖 parentId 命中的回复。
+     * 批量逻辑删除时同时覆盖 parentId 命中的回复。
      * 调用方传入顶层评论 id 时，其下所有回复也必须一并删除，
      * 否则会留下挂空的孤儿回复，前端渲染评论会话时会出现"回复无父级"的异常状态。
      */

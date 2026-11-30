@@ -24,7 +24,7 @@ import java.util.Map;
  * 表结构由 SuperFormTableSchemaService 建好，此处只做动态 SQL 的拼装与执行，
  * 列名一律取自列定义快照（白名单），值一律参数化绑定。
  *
- * 20261108-chenweihua：新增超级表格行级增删改查。
+ * 新增超级表格行级增删改查。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -39,7 +39,7 @@ public class SuperFormTableDataService {
     /**
      * 读物理表行（主表表单的物理表用）。
      * <p>
-     * 20261109-chenweihua：主表表单的物理表与超级表格的物理表都是「运行期动态表名 + 动态列」，
+     * 主表表单的物理表与超级表格的物理表都是「运行期动态表名 + 动态列」，
      * 所以取数都归到本服务（动态表 SQL 的唯一出处），避免同一套拼串逻辑散落在两个服务里。
      * <p>
      * 列名只来自调用方给的白名单（已确认物理表里存在），值一律 ? 绑定；
@@ -226,7 +226,7 @@ public class SuperFormTableDataService {
     /**
      * 取一行的创建人（权限判定用：协作人只能改自己创建的行）。
      * <p>
-     * 20261109-chenweihua：行不存在返回 null，调用方按「无权限」处理，
+     * 行不存在返回 null，调用方按「无权限」处理，
      * 不在这里抛异常 —— 表名、实例、行号都可能来自 URL，错误信息由调用方给更贴切。
      */
     public String creatorOf(String tableName, Long instanceId, Long rowId) {
@@ -313,7 +313,7 @@ public class SuperFormTableDataService {
     /**
      * 按列过滤（复用 avue 搜索栏的条件）。
      * <p>
-     * 20261108-chenweihua：过滤条件来自前端，必须先过列白名单——
+     * 过滤条件来自前端，必须先过列白名单——
      * 否则等于让请求拼出任意列的查询条件。
      * <p>
      * 文本类列用 LIKE（与 avue 搜索框的模糊匹配一致）；

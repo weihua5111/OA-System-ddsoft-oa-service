@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 目标仓储实现。
- * 20261010-chenweihua：selectByCycleId 一次取回整个周期的对齐树 ——
+ * selectByCycleId 一次取回整个周期的对齐树 ——
  * 对齐树按父子关系渲染，逐层查询会产生随层级数增长的 N+1，而树本身规模有限（单周期几十到几百）。
  */
 @RequiredArgsConstructor
@@ -115,7 +115,7 @@ public class FeOkrObjectiveRepositoryImpl implements FeOkrObjectiveRepository {
                 .eq(ownerId != null, FeOkrObjectivePO::getOwnerId, ownerId)
                 .eq(StringUtils.isNotBlank(status), FeOkrObjectivePO::getStatus, status)
                 .like(StringUtils.isNotBlank(keyword), FeOkrObjectivePO::getTitle, keyword);
-        // 20261107-chenweihua：SELF 档位按「本人负责 或 协作」收窄。
+        // SELF 档位按「本人负责 或 协作」收窄。
         // 必须用 and(w -> ...) 把 OR 收在组内，否则 OR 会扩散到 cycleId 等其它条件上，
         // 结果变成「跨周期 / 跨状态」全量命中——这是 MyBatis-Plus 条件构造最常见的坑。
         // 部门过滤保持纯 eq 不参与 OR：用户显式筛选了部门，就不该把别的部门的协作目标混进来。
@@ -126,7 +126,7 @@ public class FeOkrObjectiveRepositoryImpl implements FeOkrObjectiveRepository {
                     w.or().in(FeOkrObjectivePO::getId, collaboratorObjectiveIds);
                 }
             });
-            // 20261110-chenweihua（需求 8）：SELF 这条链路仍然 SQL 直查，为了让它与
+            // 8）：SELF 这条链路仍然 SQL 直查，为了让它与
             // detail / listByCycle / page(DEPT) 的内存谓词口径一致，只把「会收窄」的那一档下推：
             // private 的目标只有作者本人能出现在「我的目标」里
             // （协作人名单命中的 private 目标会被上面那个 OR 组捞出来，这里正好把它剔掉）。

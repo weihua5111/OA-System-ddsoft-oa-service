@@ -5,8 +5,6 @@ import java.util.List;
 /**
  * 甘特批量排程服务（B-P2-06）——批量平移任务工期
  *
- * @author 陈伟华
- * @since JDK 25
  */
 public interface OaTaskScheduleService {
 

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 请求级采集上下文（ThreadLocal）。
  *
- * <p>20261117-chenweihua：由 MVC 拦截器在 preHandle 打开、afterCompletion 关闭；
+ * <p>：由 MVC 拦截器在 preHandle 打开、afterCompletion 关闭；
  * MyBatis 拦截器每执行一条 SQL 就往里累计，请求结束时由本上下文回答三个问题：
  * 打了多少条 SQL、SQL 一共花了多久、最慢的那条是什么。
  *
@@ -48,7 +48,7 @@ public final class SlowLogContext {
     public static final class Holder {
 
         /**
-         * 20261128-chenweihua：兜底明细保留条数。
+         * 兜底明细保留条数。
          *
          * <p>原实现只收集「单条 ≥ sql-threshold」的 SQL，实测 288 条慢请求里有 204 条
          * （70%）other_ms ≥ 1000ms，但 sql_detail 全空——因为它们的 SQL 单条都不慢，
@@ -99,7 +99,7 @@ public final class SlowLogContext {
         /**
          * 维护「最慢三条」：条数已达上限时，只有比末位更慢才替换。
          *
-         * <p>20261128-chenweihua：请求内 SQL 再多也只占 3 个引用，内存开销可忽略；
+         * <p>：请求内 SQL 再多也只占 3 个引用，内存开销可忽略；
          * 排序在 3 个元素上做插入，代价恒定。
          */
         private void keepTopSlow(SqlTrace trace) {
@@ -166,7 +166,7 @@ public final class SlowLogContext {
         /**
          * 兜底明细：请求内最慢的几条 SQL（不做阈值过滤）。
          *
-         * <p>20261128-chenweihua：只有当没有 SQL 超过阈值时才使用——用于回答
+         * <p>：只有当没有 SQL 超过阈值时才使用——用于回答
          * 「这个请求一条慢 SQL 都没有，那它到底打了哪些 SQL」。
          */
         public List<SqlTrace> topSlowTraces() {

@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 /**
  * ImAutoWelcomeRepositoryImpl - Welcome Message Repository Implementation
  *
- * @author 陈伟华
  */
 @Repository
 public class ImAutoWelcomeRepositoryImpl implements ImAutoWelcomeRepository {

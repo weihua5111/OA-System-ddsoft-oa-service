@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * 流程结束时的运行时快照。
  *
- * <p>20261016-chenweihua：产品要求「流程结束后流程详情和流程配置都要存快照，
+ * <p>：产品要求「流程结束后流程详情和流程配置都要存快照，
  * 方便流程定义删除、流程实例删除后可溯源时有唯一运行时快照数据在」。</p>
  *
  * <p><b>为什么不复用 {@code WorkflowStartStepApplicationService.persistStartSnapshot}</b>：</p>
@@ -61,7 +61,7 @@ public class ProcessInstanceSnapshotService {
     /**
      * 流程实例创建后立即生成快照（只写一次）。
      *
-     * <p>20261016-chenweihua：产品要求「新建流程实例后就要产生快照且不可删除，为数据溯源使用」。
+     * <p>：产品要求「新建流程实例后就要产生快照且不可删除，为数据溯源使用」。
      * 此前只在结束时写，导致两个缺口：① 流程在途时配置被改动，结束时冻结的就已经是被改过的版本；
      * ② 实例若以非正常路径终止（管理员终止、取消），根本没有快照可写。</p>
      *
@@ -124,7 +124,7 @@ public class ProcessInstanceSnapshotService {
             String formJson = firstNonBlank(settings, StepSetting::getFormConfig);
             String buttonJson = firstNonBlank(settings, StepSetting::getButtonConfig);
 
-            // 20261016-chenweihua：写保护——绝不用空值覆盖已有快照。
+            // 写保护——绝不用空值覆盖已有快照。
             // updateById 的 NOT_NULL 策略本就跳过 null，但空串会照写进去，
             // 一旦发生，"配置缺失"与"被清空"再也分不开，快照就失去了溯源价值。
             if (!isPresent(stepSettingsJson)) {
@@ -226,9 +226,9 @@ public class ProcessInstanceSnapshotService {
                 .backupOpinionAbled(integer(doc, "backupOpinionAbled"))
                 .formConfig(text(doc, "formConfig"))
                 .buttonConfig(text(doc, "buttonConfig"))
-                // 20261121：与写侧对称还原 userConfig，保证办结后详情页的人员规则仍可溯源
+                // 与写侧对称还原 userConfig，保证办结后详情页的人员规则仍可溯源
                 .userConfig(text(doc, "userConfig"))
-                // 20261121-chenweihua：D2/D3 与 serializeStepSettings 写侧对称补齐
+                // D2/D3 与 serializeStepSettings 写侧对称补齐
                 .collaborationConfig(text(doc, "collaborationConfig"))
                 .automationConfig(text(doc, "automationConfig"))
                 .build();
@@ -252,13 +252,13 @@ public class ProcessInstanceSnapshotService {
             if (setting.getButtonConfig() != null) {
                 doc.put("buttonConfig", setting.getButtonConfig());
             }
-            // 20261121-修复：userConfig 是 TaskNextStepService 解析默认主办人/经办人、
+            // userConfig 是 TaskNextStepService 解析默认主办人/经办人、
             // 审批不弹窗(noDialog)、可自选人员等全部人员规则的【唯一数据源】
             // （见 TaskNextStepService 注释"唯一数据源 = inst_info.snapshot_step_settings.doc.userConfig"）。
             // 此前未序列化该列，导致快照里永远没有 userConfig：步骤配置页配好的主办人
             // 在提交弹窗里显示"暂无默认主办人"，noDialog 也恒为 false。此处原样留档。
             if (setting.getUserConfig() != null) {
-                // 20261122-修复：userConfig 在 DB 里是 JSON 字符串，快照里必须以【JSON 对象】落库。
+                // userConfig 在 DB 里是 JSON 字符串，快照里必须以【JSON 对象】落库。
                 // 原先 doc.put(String) 会把整段配置存成字符串节点，读侧 path("userConfig")
                 // 拿到 TextNode 后 convertValue 失败，人员规则（默认主办人/经办人/不弹窗）
                 // 全部为空 —— 提交弹窗恒显示"暂无默认主办人"。
@@ -269,7 +269,7 @@ public class ProcessInstanceSnapshotService {
                     doc.put("userConfig", setting.getUserConfig());
                 }
             }
-            // 20261121-chenweihua：D2/D3 补齐协同工作/自动化条件两列（JSON 字符串原样留档），
+            // D2/D3 补齐协同工作/自动化条件两列（JSON 字符串原样留档），
             // 与 publish 写侧（ProcessVersionApplicationService）保持对称，
             // 否则运行时从快照读不到这两项配置。
             if (setting.getCollaborationConfig() != null) {

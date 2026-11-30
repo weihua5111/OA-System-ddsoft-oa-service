@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * 员工查询DTO
  *
- * @author ChenWeihua
  */
 @Schema(description = "员工查询条件")
 public class EmployeeQueryDTO {
@@ -59,7 +58,7 @@ public class EmployeeQueryDTO {
 
     /**
      * 分页偏移量，由 pageNo/pageSize 计算得出，供 Mapper 的 OFFSET 参数化绑定使用。
-     * 20261017-安全整改（F-05）：Mapper 不再用 ${} 做 OGNL 运算。
+     * 05）：Mapper 不再用 ${} 做 OGNL 运算。
      */
     @Schema(description = "分页偏移量(内部计算)", hidden = true)
     @com.fasterxml.jackson.annotation.JsonIgnore

@@ -20,14 +20,13 @@ import java.util.Set;
  * 这里存的是「这个文件被本项目的画布引用了」这条关系与元信息。
  * 好处是不把二进制灌进业务库，素材也能被多个项目复用同一份文件。
  *
- * @author chenweihua
  */
 @RequiredArgsConstructor
 @Service
 public class StudioAssetApplicationService {
 
     private final StudioAssetRepository studioAssetRepository;
-    /** 20261001-audit（G4-4）：素材归属校验统一入口 */
+    /** 素材归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
 
     /** 素材名称长度上限，与建表语句的 VARCHAR(300) 对齐 */
@@ -46,7 +45,7 @@ public class StudioAssetApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        // 20261001-audit（G4-4）：新增素材必须归属当前用户项目
+        // 新增素材必须归属当前用户项目
         studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getAssetName())) {
             throw new ServiceException("素材名称不能为空");
@@ -76,13 +75,11 @@ public class StudioAssetApplicationService {
 
     /**
      * 某项目的素材列表。assetType 为空则全部；有值必须落在允许类型里。
-     * 20260919-chenweihua
      */
     public List<StudioAsset> selectListByProject(Long projectId, String assetType) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        // 20261001-audit（G4-4）
         studioAccessGuard.assertProjectAccessible(projectId);
         String type = StringUtils.isBlank(assetType) ? null : assetType;
         if (type != null && !ALLOWED_TYPES.contains(type)) {
@@ -93,7 +90,6 @@ public class StudioAssetApplicationService {
 
     /**
      * 批量逻辑删除素材登记。文件本体仍在文件服务，这里只摘引用。
-     * 20260919-chenweihua
      */
 @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {

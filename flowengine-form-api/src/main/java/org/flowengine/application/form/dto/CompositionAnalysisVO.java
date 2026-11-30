@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * 20260605-组成分析数据 VO
+ * VO
  * 用于图表展示，饼图/柱状图数据
  */
 @Builder

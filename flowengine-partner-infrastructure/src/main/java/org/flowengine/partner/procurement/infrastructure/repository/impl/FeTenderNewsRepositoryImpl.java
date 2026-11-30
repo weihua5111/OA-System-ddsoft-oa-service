@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 门户资讯仓储实现（06 卷）。20261117-chenweihua：默认 publishAt 倒序；零裸 SQL。
+ * 门户资讯仓储实现（06 卷）。：默认 publishAt 倒序；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

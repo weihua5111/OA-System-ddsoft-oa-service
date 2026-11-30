@@ -35,7 +35,7 @@ import java.util.List;
 /**
  * 寻源域专项接口（契约 02 卷 §2.2/§2.3/§2.4：/partner/sourcing/rfq）。
  *
- * <p>20261115-chenweihua：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
+ * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows）。
  * 询价单 CRUD + 邀请/取消，报价提交/入围/淘汰/比价读，定标/授标读。id 路径按 String 接收经 PartnerIds 转 Long。
  */
 @Slf4j

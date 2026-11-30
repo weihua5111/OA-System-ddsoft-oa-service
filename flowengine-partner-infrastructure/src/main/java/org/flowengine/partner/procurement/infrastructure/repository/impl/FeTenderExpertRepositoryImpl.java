@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 评标专家仓储实现（06 卷）。20261117-chenweihua：selectAll 供抽取洗牌/专家数/冲突回避率指标；零裸 SQL。
+ * 评标专家仓储实现（06 卷）。：selectAll 供抽取洗牌/专家数/冲突回避率指标；零裸 SQL。
  */
 @RequiredArgsConstructor
 @Repository

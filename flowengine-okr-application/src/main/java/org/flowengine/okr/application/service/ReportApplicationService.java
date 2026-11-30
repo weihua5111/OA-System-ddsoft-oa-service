@@ -26,7 +26,6 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 /**
- * 20261110-chenweihua
  * OKR 报告应用服务（日报 / 周报 / 月报 / 复盘）。
  *
  * <p>报告是<b>叙述性</b>内容，与打卡是两条独立记录链：打卡写指标数值并回写 KR 当前值，

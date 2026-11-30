@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 20261003-chenweihua：G1 结构漂移检测（纯函数，不碰库）
+ * G1 结构漂移检测（纯函数，不碰库）
  * <p>
  * 物理表与设计态 schema 对不上时只有三种真相，判定从严：
  * - rename：消失列的中文标题（db_comment）与某个新增字段相同，且类型签名相同；

@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 /**
  * 导出记录命令对象。
- * 20261026-chenweihua：只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
+ * 只承载业务列，审计列（createBy/createTime/updateBy/updateTime/
  * delFlag/tenantId/version）由服务端维护，前端提交一律忽略。
  *
  * <p><b>条数不接受前端传值</b>：导出条数由导出任务回填，

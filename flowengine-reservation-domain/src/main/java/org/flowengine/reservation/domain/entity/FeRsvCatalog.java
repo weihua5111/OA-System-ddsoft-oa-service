@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 场景配置包（整包序列化，导入即可复现一个完整场景）。
- * 20261007-chenweihua：D-1 补齐 /reservation/catalog/{page,save,remove}，对齐 §1.4 冻结契约。
+ * 1 补齐 /reservation/catalog/{page,save,remove}，对齐 §1.4 冻结契约。
  * 此前 fe_rsv_catalog 整张表没有实体 / 仓储 / 服务 / 控制器，后台「场景配置包」页 404。
  *
  * <p><b>pack 是场景级配置整包序列化</b>（jsonb），由导入/导出工具维护；后台管理页

@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 20261117-chenweihua：B2-T3 专项附加扣除服务单测。
+ * T3 专项附加扣除服务单测。
  * 钉住：kind 7 类中文枚举白名单；月度扣除额 round2 后判正（0.001 亚分位拒绝，B1-T6 Nit-B 先例）；
  * 同员工同类同年唯一（编辑排除自身）；新增 reviewed 恒 false；编辑变更口径重置 reviewed 待重审；
  * 仅改 reviewed 的审核 toggle 不触发重置；年度 1970~2100 门。

@@ -10,7 +10,6 @@ import java.io.Serializable;
  *
  * <p>requestId 兼容 id 两种命名（requestId 优先）。复核意见必填。</p>
  *
- * @author flowengine
  */
 @Data
 public class PartnerPaymentReviewCmd implements Serializable {

@@ -12,8 +12,8 @@ import java.util.stream.Collectors;
 
 /**
  * 趋势分析领域服务
- * 
- * 20260417-陈伟华-表单分析模块：趋势分析领域服务
+ *
+ * 表单分析模块：趋势分析领域服务
  */
 @Slf4j
 @RequiredArgsConstructor

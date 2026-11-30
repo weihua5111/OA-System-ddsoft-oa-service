@@ -23,8 +23,6 @@ import java.util.stream.Collectors;
  *
  * <p>本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
  *
- * @author chenweihua
- * @since JDK 25
  */
 @Slf4j
 @Component
@@ -68,7 +66,7 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
         if (deptName == null || deptName.isBlank()) {
             deptName = strVal(row.get("org_dept_name"));
         }
-        // 20261110-chenweihua：公司名取部门树顶层（ancestors 第一个非 0 节点），
+        // 公司名取部门树顶层（ancestors 第一个非 0 节点），
         // 职位取 sys_user_post 关联的第一个岗位。两者都可能为空，前端按「有值才显示」处理。
         String company = resolveCompanyName(strVal(row.get("dept_ancestors")), row.get("org_dept_id"),
                 strVal(row.get("org_dept_name")));
@@ -79,7 +77,7 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
     /**
      * 解析用户所属公司名。
      *
-     * <p>20261110-chenweihua：sys_dept.ancestors 形如 {@code "0,100,101"}，其中第一个非 0 段
+     * <p>：sys_dept.ancestors 形如 {@code "0,100,101"}，其中第一个非 0 段
      * 就是公司级部门 id。若用户所在部门本身已是顶层（ancestors 只有 0），直接把部门名当公司名，
      * 省掉一次查询。
      *
@@ -170,7 +168,7 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
         if (userId == null || userId.isBlank()) {
             return null;
         }
-        // 20261015-P1-7b：与 findNickName 共用同一套 key 形态解析与双列兜底策略，
+        // 与 findNickName 共用同一套 key 形态解析与双列兜底策略，
         // 只多一步 nick_name → user_name 的字段回落。原实现在 Controller 里手写两段
         // 近乎重复的查询（selectUserDetailById + selectByLoginName），归一到这里。
         SysUserProfile profile = findProfile(userId);
@@ -200,11 +198,11 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
         if (distinct.isEmpty()) {
             return result;
         }
-        // 20261015-P1-7b：user_id 是 bigint 列，非数值形态的入参（登录名、带前缀的复合串）
+        // user_id 是 bigint 列，非数值形态的入参（登录名、带前缀的复合串）
         // 拼进 IN 列表会让 PostgreSQL 直接抛 invalid input syntax，把整批 500 条一起带崩。
         // 这类值本来也命中不了 user_id 列（原实现同样查不到），提前过滤掉只是把
         // 「整批失败」收敛成「该 key 缺失」，调用方按原口径兜底，行为等价。
-        // 20261127-chenweihua：必须转成 Long 再下发参数。原来把 String 直接塞进 IN (?,?)，
+        // 必须转成 Long 再下发参数。原来把 String 直接塞进 IN (?,?)，
         // pgjdbc 按 varchar 传参，而 PostgreSQL 没有 bigint = varchar 的隐式转换，整句报
         // "operator does not exist: bigint = character varying"（bad SQL grammar，位置 IN 列表），
         // 异常被下面的 catch 吞成一条 WARN，结果是查名永远为空、调用方兜底成原始 ID，
@@ -219,7 +217,7 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
         if (numericIds.isEmpty()) {
             return result;
         }
-        // 20261015-P1-7b：批量补姓名。只查 nick_name / user_name 两列，
+        // 批量补姓名。只查 nick_name / user_name 两列，
         // 与 findRealName 的回落口径保持一致（nick_name 为空回落 user_name）。
         for (int from = 0; from < numericIds.size(); from += IN_BATCH_SIZE) {
             int to = Math.min(from + IN_BATCH_SIZE, numericIds.size());
@@ -274,7 +272,7 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
     /**
      * 数值形态的 user_id 入参转成 bigint 主键值；非数值或超出 bigint 范围返回 {@code null}。
      *
-     * <p>20261127-chenweihua：返回值用于 JDBC 参数绑定，必须是数值类型。
+     * <p>：返回值用于 JDBC 参数绑定，必须是数值类型。
      * 传 String 会让 pgjdbc 按 varchar 下发，PostgreSQL 没有 bigint = varchar 的隐式转换，
      * {@code WHERE user_id IN (?,?)} 直接报 operator does not exist，整批查名失败。</p>
      */
@@ -324,7 +322,7 @@ public class SysUserProfileGatewayAdapter implements SysUserProfileGateway {
         // 确保后续改动传入外部值时也不会形成注入点。
         SqlIdentifierUtils.requireSafeIdentifier(column, "column");
         try {
-            // 20261110-chenweihua：一次查询补齐「头像 / 部门 / 公司 / 职位」。
+            // 一次查询补齐「头像 / 部门 / 公司 / 职位」。
             //   - sys_user.department_name、dept_name 两列在现网数据里都是空的，真正可信的部门名
             //     来自 sys_dept.dept_name，所以把它们放在 COALESCE 的最后兜底；
             //   - 公司名与职位不在这里做二次关联，先取回 dept_id / ancestors / post_name，

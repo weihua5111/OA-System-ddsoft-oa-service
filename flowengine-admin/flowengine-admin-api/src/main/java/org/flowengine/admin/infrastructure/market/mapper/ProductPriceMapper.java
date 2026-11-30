@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 产品价格Mapper接口
  *
- * @author ChenWeihua
  */
 @Mapper
 public interface ProductPriceMapper extends BaseMapper<PriceEntity> {

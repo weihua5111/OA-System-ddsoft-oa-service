@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.function.Supplier;
 
 /**
- * 20260911-新增：在无 HTTP 请求上下文的通道（WebSocket / WebTransport）中临时绑定 Sa-Token，
+ * 在无 HTTP 请求上下文的通道（WebSocket / WebTransport）中临时绑定 Sa-Token，
  * 使 {@link org.flowengine.common.satoken.utils.LoginHelper} / {@link ImSecurityUtil} 能解析当前用户。
  */
 @Slf4j

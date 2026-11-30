@@ -13,8 +13,6 @@ import java.util.Optional;
  * <p>
  * 查询过滤条件全部由 infrastructure 侧决定，端口不再重复表达。
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 public interface ShareStepConfigRepository {
 

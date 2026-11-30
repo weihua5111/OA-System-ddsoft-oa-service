@@ -17,7 +17,6 @@ import java.util.List;
  * <p>
  * MyBatis-Plus BaseMapper with custom queries for corner UI customization
  *
- * @author 陈伟华
  */
 @Mapper
 public interface ImTopLeftCornerMapper extends BaseMapper<ImTopLeftCornerPO> {

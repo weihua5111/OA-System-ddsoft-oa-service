@@ -32,9 +32,8 @@ import java.util.Map;
  *
  * 关键事务边界：积分账户扣减 + 流水插入必须在同一事务
  *
- * @author 陈伟华
- * 
- * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
+ * 使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service

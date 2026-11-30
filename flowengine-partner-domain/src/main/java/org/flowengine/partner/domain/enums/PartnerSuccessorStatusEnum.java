@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 承接方案状态（契约 05 卷 §5.8 专项族 exit，字典 successor_status）。
- * 20261116-chenweihua：真源 demo/exit.ts SuccessorStatus / successorStatusLabel。
+ * 真源 demo/exit.ts SuccessorStatus / successorStatusLabel。
  * proposed 待确认 → confirmed 已确认 → active 承接生效。
  */
 @Getter

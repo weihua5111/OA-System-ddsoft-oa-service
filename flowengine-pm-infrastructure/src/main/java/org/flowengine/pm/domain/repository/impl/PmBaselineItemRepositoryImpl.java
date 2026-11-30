@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
-/** pm_baseline_item 仓储实现（20261127-chenweihua：照 avue 模板，del_flag 显式过滤、乐观锁显式 WHERE） */
+/** pm_baseline_item 仓储实现（：照 avue 模板，del_flag 显式过滤、乐观锁显式 WHERE） */
 @Slf4j
 @RequiredArgsConstructor
 @Repository

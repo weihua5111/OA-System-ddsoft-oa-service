@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * 市场产品仓储接口（定义在 Domain 层，委托 Infrastructure 实现）
  *
- * @author 陈伟华
  */
 public interface MarketProductRepository {
 

@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 /**
  * 员工档案（对应宿主 {@code sys_user} 表）的只读映射。
  *
- * <p>20261031-chenweihua（BP-05a-2）：提成规则的「时间档」要按入职年限算，
+ * <p>：提成规则的「时间档」要按入职年限算，
  * 入职日期只存在于员工档案里，CRM 的业务表（订单 / 回款 / 客户）上都没有。
  *
  * <p><b>为什么在 CRM 域里建这个映射</b>：宿主 {@code flowengine-system} 模块

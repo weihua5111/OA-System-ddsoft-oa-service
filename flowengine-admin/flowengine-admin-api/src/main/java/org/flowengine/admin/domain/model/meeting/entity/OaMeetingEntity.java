@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 /**
  * 会议主表实体 - 对应表 oa_meeting
  *
- * @author 陈伟华
  */
 @Data
 @Accessors(chain = true)

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /**
  * 授权续期申请（契约 03 卷 §3.2 / 附录 A.100.5，真源 demo/authorization.ts AuthRenewal）。
- * 20261116-chenweihua：oldValidTo 是申请时失效日快照 —— 审批通过会回写授权，
+ * oldValidTo 是申请时失效日快照 —— 审批通过会回写授权，
  * 旧值不能从当前值读，否则显示「新 → 新」。日期均 yyyy-MM-dd。
  */
 @Data

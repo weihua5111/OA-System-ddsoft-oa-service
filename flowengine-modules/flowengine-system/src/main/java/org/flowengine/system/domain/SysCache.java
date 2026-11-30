@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 /**
  * 缓存信息
  *
- * @author 陈伟华
  */
 @Data
 @NoArgsConstructor

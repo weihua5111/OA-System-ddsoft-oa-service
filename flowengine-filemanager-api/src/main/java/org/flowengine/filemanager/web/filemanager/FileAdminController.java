@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20261115-chenweihua：P2-12 管理控制台 + P2-10 异常告警端点（仅管理员）。
+ * 12 管理控制台 + P2-10 异常告警端点（仅管理员）。
  */
 @Slf4j
 @RestController

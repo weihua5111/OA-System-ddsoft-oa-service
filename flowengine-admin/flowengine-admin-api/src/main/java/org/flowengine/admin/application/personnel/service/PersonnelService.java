@@ -10,7 +10,6 @@ import java.util.Map;
 /**
  * 人员管理 Service 接口（增强版）
  *
- * @author 陈伟华
  */
 public interface PersonnelService {
 

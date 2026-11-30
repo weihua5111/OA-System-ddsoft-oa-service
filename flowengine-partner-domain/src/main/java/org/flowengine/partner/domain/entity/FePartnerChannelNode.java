@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 渠道结构节点（契约 03 卷通用资源 channelTree / 附录 A.33，真源 demo/business.ts ChannelNode）。
- * 20261116-chenweihua：demo 树节点无 id，后端 CRUD 需要主键与父子关系，
+ * demo 树节点无 id，后端 CRUD 需要主键与父子关系，
  * 补 id/parentId 两个持久化字段（附录形状之外的最小增量，实现状态节注明）。
  * children 为服务组装的树形输出（叶子省略），不落库。owner 档独立归属。
  */

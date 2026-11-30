@@ -11,8 +11,6 @@ import java.io.Serializable;
 /**
  * 创建服务分类命令
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 @Schema(description = "创建服务分类命令")

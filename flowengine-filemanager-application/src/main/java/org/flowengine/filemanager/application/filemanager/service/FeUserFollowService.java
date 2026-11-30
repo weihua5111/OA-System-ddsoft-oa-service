@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260603-用户关注服务
  */
 @Slf4j
 @Service
@@ -38,7 +37,6 @@ public class FeUserFollowService {
     // ==================== 关注操作 ====================
 
     /**
-     * 20260603-关注
      * @param userId 关注者用户ID
      * @param followType 关注类型
      * @param followId 被关注目标ID
@@ -71,7 +69,6 @@ public class FeUserFollowService {
     }
 
     /**
-     * 20260603-取消关注
      * @param userId 关注者用户ID
      * @param followType 关注类型
      * @param followId 被关注目标ID
@@ -84,7 +81,6 @@ public class FeUserFollowService {
     }
 
     /**
-     * 20260603-检查是否已关注
      * @param userId 关注者用户ID
      * @param followType 关注类型
      * @param followId 被关注目标ID
@@ -98,7 +94,6 @@ public class FeUserFollowService {
     // ==================== 关注列表查询 ====================
 
     /**
-     * 20260603-获取用户的关注列表
      * @param userId 关注者用户ID
      * @param followType 关注类型（可选）
      * @param pageNo 页码
@@ -113,7 +108,6 @@ public class FeUserFollowService {
     }
 
     /**
-     * 20260603-获取目标的粉丝列表
      * @param followId 被关注目标ID
      * @param followType 关注类型
      * @param pageNo 页码
@@ -130,7 +124,6 @@ public class FeUserFollowService {
     // ==================== 统计数量 ====================
 
     /**
-     * 20260603-获取用户的关注数
      * @param userId 关注者用户ID
      * @return 关注数量
      */
@@ -140,7 +133,6 @@ public class FeUserFollowService {
     }
 
     /**
-     * 20260603-获取目标的粉丝数
      * @param followId 被关注目标ID
      * @param followType 关注类型
      * @return 粉丝数量
@@ -151,7 +143,6 @@ public class FeUserFollowService {
     }
 
     /**
-     * 20260603-获取关注/粉丝统计信息
      * @param userId 关注者用户ID
      * @param followId 被关注目标ID（可选，用于获取粉丝数）
      * @param followType 关注类型

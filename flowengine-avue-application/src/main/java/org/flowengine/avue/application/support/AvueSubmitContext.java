@@ -6,7 +6,7 @@ import lombok.experimental.Accessors;
 import java.util.Map;
 
 /**
- * 20261003-chenweihua：新建提交上下文（传给行为钩子）
+ * 新建提交上下文（传给行为钩子）
  * <p>
  * 数据执行器只负责"把业务行写进物理表"，自由流与流程发起由各自的钩子接走。
  * 这样 avue 模块既不需要依赖 workflow（流程发起在 Flowable 域），

@@ -7,8 +7,6 @@ import org.flowengine.market.admin.domain.entity.MarketSpecial;
 /**
  * 专题 Mapper
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Mapper
 public interface MarketSpecialMapper extends BaseMapper<MarketSpecial> {

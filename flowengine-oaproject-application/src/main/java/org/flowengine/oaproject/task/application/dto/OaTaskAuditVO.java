@@ -19,8 +19,6 @@ import java.util.Map;
  * @param submitterName    提交人姓名
  * @param submitTime       提交时间
  * @param checkResultName  校验结果名
- * @author 陈伟华
- * @since JDK 25
  */
 public record OaTaskAuditVO(
         Long id,

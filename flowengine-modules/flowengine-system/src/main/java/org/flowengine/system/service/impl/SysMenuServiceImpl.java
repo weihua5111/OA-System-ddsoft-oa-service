@@ -47,7 +47,6 @@ import java.util.Set;
  * <p>本 Service 保留 dromara 原生骨架，仅用于向后兼容；菜单性能优化请直接修改 {@code MenuCompatController}
  * 与基础设施层 {@code org.flowengine.infrastructure.cache.oa.menu.OaMenuCacheService}。
  *
- * @author 陈伟华
  */
 @Slf4j
 @RequiredArgsConstructor

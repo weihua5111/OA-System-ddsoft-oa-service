@@ -9,8 +9,6 @@ import java.io.Serializable;
 /**
  * 任务创建/更新DTO
  *
- * @author 陈伟华
- * @since JDK 25
  */
 @Data
 public class TaskCreateDTO implements Serializable {

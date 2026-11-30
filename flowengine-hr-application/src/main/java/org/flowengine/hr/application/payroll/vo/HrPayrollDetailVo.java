@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * 薪酬核算明细出参（契约 HrPayrollDetail，types/api/hr/payroll.ts L84-106）。
- * 20261117-chenweihua：空串↔null 互映射（T1 COMMENT）——receiptTime DB null → DTO 空串（未签收）；
+ * 空串↔null 互映射（T1 COMMENT）——receiptTime DB null → DTO 空串（未签收）；
  * taxProcess/items JSON 整块文本原样出参（照 T2 String 整块读写口径）；revision 出参保留（照 B1）。
  * 工资条=本人明细+计税过程（hr:pay:payslip 本人强制，越权防护 T4 权限层承接）；
  * 薪资金段展示门控 hr:payroll:salary:view 归 T4，本 VO 不做掩码（写入侧留痕掩码照 HrMasks 归 T5 专用端点）。

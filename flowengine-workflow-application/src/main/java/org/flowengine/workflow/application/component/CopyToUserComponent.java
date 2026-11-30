@@ -16,8 +16,6 @@ import java.util.List;
 /**
  * 抄送用户组件
  *
- * @author ChenWeihua
- * @since JDK 25
  */
 @Component
 @RequiredArgsConstructor
@@ -97,7 +95,7 @@ public class CopyToUserComponent {
     }
 
     public boolean markAsRead(String ccId) {
-        // 20261013-A0-2 保持原「先查后写」语义：查不到直接返回 false，查到则整条写回。
+        // 保持原「先查后写」语义：查不到直接返回 false，查到则整条写回。
         // 注意 save 走的是整条 updateById，不是只 update read_status/read_time 两列。
         WorkflowCc cc = workflowCcRepository.findByCcId(ccId).orElse(null);
         if (cc == null) {

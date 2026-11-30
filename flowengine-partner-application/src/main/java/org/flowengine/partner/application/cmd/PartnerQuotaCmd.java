@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * 提货配额新建/修改入参（契约 04 卷 §4.6.1/§4.6.5，附录 A.100.22 QuotaInput，company 档）。
- * 20261116-chenweihua：quotaNo 可空（空则自动 QUA-{年}-{序号}）；
+ * quotaNo 可空（空则自动 QUA-{年}-{序号}）；
  * PUT 保守部分更新——只收 quotaNo/region/line/period/limitAmount/remark，
  * 不收 usedAmount（只由占用/释放流水回写）与 status（走 freeze 动作）；
  * limitAmount 变更走 adjust 同守卫并写 change_log 留痕（§4.9 注明）。

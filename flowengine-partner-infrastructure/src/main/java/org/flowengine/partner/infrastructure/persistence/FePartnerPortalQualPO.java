@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 20261116-chenweihua
  * 门户资质持久化对象（fe_partner_portal_qual，迁移 46）。
  * 雪花主键 + @Version 全局乐观锁；零 XML、零裸 SQL。
  * valid_to/submitted_at 是 date 列（demo 日期粒度），用 LocalDate 落库。
