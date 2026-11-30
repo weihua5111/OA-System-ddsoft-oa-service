@@ -62,6 +62,8 @@ public class ProcessInfoApplicationService {
     private final RedisTemplate<String, Object> redisTemplate;
     private final TimingSubmitApplicationService timingSubmitApplicationService;
     private final InstRelatedDataService instRelatedDataService;
+    /** 首次阅读触发步骤附加操作 */
+    private final SubmitPostProcessService submitPostProcessService;
 
     /**
      * sys_user 本地缓存（避免每次都查 DB）。
@@ -1052,7 +1054,13 @@ public class ProcessInfoApplicationService {
                 || userId == null || userId.isBlank()) {
             return false;
         }
-        return stepSignUserMapper.markRead(instId, stepId, userId) > 0;
+        boolean firstRead = stepSignUserMapper.markRead(instId, stepId, userId) > 0;
+        if (firstRead) {
+            // 只在真正首次阅读时触发，重复打开详情不再执行附加操作。
+            submitPostProcessService.triggerAppendFun(
+                    instId, stepId, SubmitPostProcessService.APPEND_FUN_STEP_READ, null, userId);
+        }
+        return firstRead;
     }
 
     /**

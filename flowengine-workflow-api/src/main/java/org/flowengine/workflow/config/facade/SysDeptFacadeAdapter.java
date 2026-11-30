@@ -55,7 +55,7 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
 
     @Override
     public List<String> getUsersByDeptId(String deptId) {
-        //  (#20)：利用 dept_id 索引查 sys_user（带 dept_id 索引），同时包含子部门用户。
+        // (#20)：利用 dept_id 索引查 sys_user（带 dept_id 索引），同时包含子部门用户。
         // getChildDeptIdsInternal 加 60s 缓存，避免每次都全表扫描 sys_dept。
         Long numericDeptId = parseDeptId(deptId);
         if (numericDeptId == null) {
@@ -125,9 +125,9 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
             if (ext == null || ext.getDeputyLeader() == null) {
                 return Collections.emptyList();
             }
-            // deputy_leader 当前设计为单值 BIGINT（20260805 DDL），返回单元素 list；
-            // 未来若扩展为 JSON 数组，仅需改这里返回 List<Long> 解析后的列表即可。
-            return Collections.singletonList(String.valueOf(ext.getDeputyLeader()));
+            // 库内实际列是 varchar（如 "[3]"），PO 按 Long 映射会抛异常；
+            // 统一兼容 "[3]" / "3,4" / "3" 三种存量格式，返回全部可用用户 ID。
+            return parseIdList(ext.getDeputyLeader());
         } catch (Exception e) {
             log.warn("[SysDeptFacade] getDeputyPersons 失败: deptId={}, err={}", deptId, e.getMessage(), e);
             return Collections.emptyList();
@@ -146,7 +146,7 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
             if (ext == null || ext.getClerk() == null) {
                 return Collections.emptyList();
             }
-            return Collections.singletonList(String.valueOf(ext.getClerk()));
+            return parseIdList(ext.getClerk());
         } catch (Exception e) {
             log.warn("[SysDeptFacade] getReceivers 失败: deptId={}, err={}", deptId, e.getMessage(), e);
             return Collections.emptyList();
@@ -243,6 +243,22 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
             result.add(child.getId());
             collectChildIds(child, result);
         }
+    }
+
+    /** 兼容部门副负责人/文员列的存量格式：[3] / 3,4 / 3，过滤掉非数字片段 */
+    private List<String> parseIdList(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return Collections.emptyList();
+        }
+        String normalized = raw.trim().replace("[", "").replace("]", "").replace("\"", "").replace("'", "");
+        List<String> ids = new ArrayList<>();
+        for (String part : normalized.split(",")) {
+            String id = part.trim();
+            if (!id.isEmpty() && id.chars().allMatch(Character::isDigit)) {
+                ids.add(id);
+            }
+        }
+        return ids;
     }
 
     private Long parseDeptId(String deptId) {

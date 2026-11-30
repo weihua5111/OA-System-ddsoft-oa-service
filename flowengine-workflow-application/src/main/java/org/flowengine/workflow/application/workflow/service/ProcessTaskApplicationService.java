@@ -7,6 +7,7 @@ import org.flowengine.workflow.application.workflow.dto.ProcessTaskQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessTaskVO;
 import org.flowengine.workflow.application.workflow.vo.ProcOpinionVO;
 import org.flowengine.workflow.application.workflow.vo.ProcTaskVO;
+import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcTaskMapper;
@@ -30,6 +31,7 @@ public class ProcessTaskApplicationService {
 
     private final ProcTaskMapper procTaskMapper;
     private final ProcOpinionMapper procOpinionMapper;
+    private final OpinionApplicationService opinionApplicationService;
     private final FlowableEngineService flowableEngineService;
 
     /**
@@ -157,12 +159,15 @@ public class ProcessTaskApplicationService {
      */
     public List<ProcOpinionVO> getOpinions(String instId, String stepId) {
         log.info("查询意见列表: instId={}, stepId={}", instId, stepId);
-        List<ProcOpinionPO> poList;
+        // 旧 ProcOpinionMapper 的投影没有 login_name/content，
+        // 无法判断意见作者与步骤，导致协同工作的意见可见性配置对该接口完全失效。
+        // 改走已接入脱敏的领域查询；写入侧仍沿用 ProcOpinionMapper，字段保持不变。
+        List<Opinion> opinions;
         if (stepId != null && !stepId.isBlank()) {
-            poList = procOpinionMapper.selectByInstIdAndStepId(instId, stepId);
+            opinions = opinionApplicationService.getOpinionsByInstIdAndStepId(instId, stepId);
         } else {
-            poList = procOpinionMapper.selectByInstId(instId);
+            opinions = opinionApplicationService.getOpinionsByInstId(instId);
         }
-        return WorkflowPOConverter.INSTANCE.toProcOpinionVOList(poList);
+        return WorkflowPOConverter.INSTANCE.toProcOpinionVOListFromDomain(opinions);
     }
 }

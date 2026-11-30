@@ -189,10 +189,12 @@ public class OaTaskConfigController extends OaTaskBaseController {
             return R.fail("标题必填");
         }
         String description = String.valueOf(body.getOrDefault("description", ""));
+        // 表单收集的任务只挂项目，不关联业务单据（bizType/bizId/bizName 留空）
         org.flowengine.oaproject.task.application.dto.OaTaskCreateDTO dto =
                 new org.flowengine.oaproject.task.application.dto.OaTaskCreateDTO(
                         title, description, null, null, 2, null, form.getProjectId(), null, null,
-                        null, null, null, 0, 1, null, null, null, null, 2, form.getCreateBy(), null, null, null, null);
+                        null, null, null, 0, 1, null, null, null, null, 2, form.getCreateBy(), null, null, null, null,
+                        null, null, null);
         Long taskId = taskService.createTask(dto, form.getCreateBy() == null ? 0L : form.getCreateBy(), "表单收集");
         return R.ok(taskId);
     }

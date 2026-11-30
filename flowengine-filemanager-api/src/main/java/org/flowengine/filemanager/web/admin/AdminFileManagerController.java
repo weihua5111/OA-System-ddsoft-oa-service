@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
@@ -25,7 +26,6 @@ import java.nio.file.Paths;
 import java.util.*;
 
 /**
- *
  *
  * 兼容j前端API路径：/admin/file_manager/*
  *
@@ -219,22 +219,18 @@ public class AdminFileManagerController {
      */
     @PostMapping("/paste")
     public R<?>  paste(@RequestBody Map<String, Object> params) {
-        try {
-            String userId = LoginHelper.getUserIdStr();
-            
-            @SuppressWarnings("unchecked")
-            List<String> sourcePaths = (List<String>) params.get("copyOrMoveSourcePath");
-            String targetPath = (String) params.get("copyOrMoveDescPath");
-            String operType = (String) params.get("fileOperType");
-            
-            // TODO: 实现复制/移动逻辑
-            log.info("paste: source={}, target={}, type={}", sourcePaths, targetPath, operType);
-            
-            return R.ok(true);
-        } catch (Exception e) {
-            log.error("粘贴失败", e);
-            return R.fail("粘贴失败: " + e.getMessage());
-        }
+        @SuppressWarnings("unchecked")
+        List<String> sourcePaths = (List<String>) params.get("copyOrMoveSourcePath");
+        String targetPath = (String) params.get("copyOrMoveDescPath");
+        String operType = (String) params.get("fileOperType");
+
+        // 该历史接口按路径语义（copyOrMoveSourcePath/copyOrMoveDescPath）入参，
+        // 而新版文件中心按 ID 语义（sourceIds/targetParentId）提供真实复制/移动能力
+        // （见 FileOperationController.copyFiles / FeFileOperationService.batchMove）。
+        // 为避免路径→ID 语义映射出错造成文件误复制/误移动，此处显式拒绝而非假成功；
+        // 前端应迁移到新版 ID 语义接口。
+        log.warn("[FileManager] paste 历史接口未支持: source={}, target={}, type={}；请迁移到新版 ID 语义接口", sourcePaths, targetPath, operType);
+        throw new ServiceException("文件粘贴历史接口已废弃，请使用新版文件中心（复制/移动按文件ID操作）");
     }
 
     /**
@@ -243,26 +239,14 @@ public class AdminFileManagerController {
      */
     @PostMapping("/createFileDoc")
     public R<?>  createFileDoc(@RequestBody Map<String, Object> params) {
-        try {
-            String userId = LoginHelper.getUserIdStr();
-            String userName = LoginHelper.getUsername();
-            
-            String fileName = (String) params.get("fileName");
-            String fileType = (String) params.get("fileType");
-            String parentPath = (String) params.get("parentPath");
-            String content = (String) params.get("ueditorTemplateContent");
-            
-            // TODO: 实现创建文档逻辑
-            
-            Map<String, Object> result = new HashMap<>();
-            result.put("id", System.currentTimeMillis());
-            result.put("fileName", fileName);
-            
-            return R.ok(result);
-        } catch (Exception e) {
-            log.error("创建文档失败", e);
-            return R.fail("创建文档失败: " + e.getMessage());
-        }
+        // 该历史接口按路径语义（parentPath）入参并返回伪造的时间戳 id，
+        // 新版文件中心已提供真实建文档能力（FileOperationController.createDocument，
+        // 按 parentId 入参，见 FeFileOperationService.createOfficeDocument），
+        // 此处显式拒绝而非假成功；前端应迁移到新版 ID 语义接口。
+        String fileName = (String) params.get("fileName");
+        String parentPath = (String) params.get("parentPath");
+        log.warn("[FileManager] createFileDoc 历史接口未支持: fileName={}, parentPath={}；请迁移到新版 ID 语义接口", fileName, parentPath);
+        throw new ServiceException("创建文档历史接口已废弃，请使用新版文件中心（按文件夹ID创建文档）");
     }
 
     // ==================== 回收站 ====================
@@ -376,20 +360,12 @@ public class AdminFileManagerController {
      */
     @PostMapping("/updateFileTemplate")
     public R<?>  updateFileTemplate(@RequestBody Map<String, Object> params) {
-        try {
-            String userId = LoginHelper.getUserIdStr();
-            
-            String fileName = (String) params.get("fileName");
-            Long id = Long.parseLong(String.valueOf(params.get("id")));
-            String content = (String) params.get("ueditorTemplateContent");
-            
-            // TODO: 实现更新文档内容逻辑
-            
-            return R.ok(true);
-        } catch (Exception e) {
-            log.error("更新文档失败", e);
-            return R.fail("更新文档失败: " + e.getMessage());
-        }
+        // 无对应 UEditor 模板更新存储能力，此处显式拒绝而非假成功；
+        // 文档内容更新能力需走新版文件中心（在线编辑/保存链路）。
+        String fileName = (String) params.get("fileName");
+        String id = String.valueOf(params.get("id"));
+        log.warn("[FileManager] updateFileTemplate 历史接口未支持: id={}, fileName={}", id, fileName);
+        throw new ServiceException("更新文档模板历史接口已废弃，请使用新版文件中心的文档编辑能力");
     }
 
     /**
@@ -552,7 +528,6 @@ public class AdminFileManagerController {
     // ==================== 20260428 文件管理扩展接口 ====================
 
     /**
-     *
      * GET /admin/file_manager/updateFileWeight
      * @param fileId 文件ID
      * @param isTop 是否置顶 (0=取消置顶, 1=置顶)
@@ -577,7 +552,6 @@ public class AdminFileManagerController {
     }
 
     /**
-     *
      * GET /admin/file_manager/updateDownload
      * @param fileId 文件ID
      */
@@ -599,7 +573,6 @@ public class AdminFileManagerController {
     }
 
     /**
-     *
      * GET /admin/file_manager/iterationFileVersionNum
      * @param fileId 文件ID
      */
@@ -622,7 +595,6 @@ public class AdminFileManagerController {
     }
 
     /**
-     *
      * GET /admin/file_manager/smartPreview
      * 根据文件类型智能选择预览方式，直接返回文件流
      * @param fileId 文件ID
@@ -742,7 +714,7 @@ public class AdminFileManagerController {
     }
 
     /**
-     *  Content-Type
+     * Content-Type
      */
     private String getContentType(String fileSuffix, String fileType) {
         if (fileSuffix == null) {

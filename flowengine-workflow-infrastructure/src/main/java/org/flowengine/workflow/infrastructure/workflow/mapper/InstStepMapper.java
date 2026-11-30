@@ -48,8 +48,10 @@ public interface InstStepMapper extends BaseMapper<InstStepPO> {
      * 根据实例ID和步骤ID查询步骤
      * 用于 FormDataApplicationService
      */
+    // fe_wf_inst_step 实际没有 form_data 列（表单值在 fe_wf_instance_draft），
+    // 原 SQL 会抛“column form_data does not exist”并被上层吞掉，取表单值恒为空。这里移除该列。
     @Select("SELECT id, step_instance_id, inst_id, proc_id, step_id, step_name, sort_no, " +
-            "form_data, receive_time, deal_time, deal_user, del_flag " +
+            "receive_time, deal_time, deal_user, del_flag " +
             "FROM fe_wf_inst_step WHERE inst_id = #{instId} AND step_id = #{stepId} " +
             "AND (del_flag = 0 OR del_flag IS NULL) ORDER BY sort_no ASC")
     InstStepPO selectByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);

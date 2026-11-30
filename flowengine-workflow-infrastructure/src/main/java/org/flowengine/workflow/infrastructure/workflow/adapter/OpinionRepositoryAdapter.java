@@ -65,6 +65,11 @@ public class OpinionRepositoryAdapter implements OpinionRepository {
     }
 
     @Override
+    public Long findFirstIdByInstIdAndStepIdAndLoginName(String instId, String stepId, String loginName) {
+        return opinionMapper.selectFirstIdByInstIdAndStepIdAndLoginName(instId, stepId, loginName);
+    }
+
+    @Override
     public int updateScore(String opinionId, Integer score, String scoreUserId) {
         return opinionMapper.updateScore(opinionId, score, scoreUserId);
     }

@@ -14,12 +14,16 @@ import org.flowengine.database.config.DynamicDataSourceRegistry;
 import org.flowengine.database.mapper.DatabaseConnMapper;
 import org.flowengine.database.security.DatabasePasswordEncryptor;
 import org.flowengine.database.service.IDatabaseConnService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.sql.DataSource;
+import java.net.InetAddress;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
@@ -42,6 +46,20 @@ public class DatabaseConnServiceImpl extends ServiceImpl<DatabaseConnMapper, Dat
     private final DatabasePasswordEncryptor passwordEncryptor;
 
     private final DynamicDataSourceRegistry dataSourceRegistry;
+
+    /**
+     * 测试新建连接会按请求给出的目标发起 JDBC 连接，默认只允许公网主机，
+     * 避免该端点沦为内网探测入口。
+     */
+    @Value("${database.conn.allow-internal-host:false}")
+    private boolean allowInternalHost;
+
+    /** 不需要动态接库的部署可关闭测试端点；不影响已保存连接的测试与使用。 */
+    @Value("${database.conn.test-enabled:true}")
+    private boolean testEnabled;
+
+    private static final Pattern JDBC_HOST = Pattern.compile(
+            "^jdbc:[a-zA-Z0-9]+:(?:thin:@)?(?://)?([^/:;?]+)", Pattern.CASE_INSENSITIVE);
 
     // ==================== 查询操作 ====================
 
@@ -264,16 +282,20 @@ public class DatabaseConnServiceImpl extends ServiceImpl<DatabaseConnMapper, Dat
     @Override
     public TestConnectionResultVo testNewConnection(TestConnectionBo testBo) {
         long startTime = System.currentTimeMillis();
-        
+
+        if (!testEnabled) {
+            return TestConnectionResultVo.failure("测试新建连接已被禁用", 0L);
+        }
+
         try {
             String jdbcUrl = buildJdbcUrlFromTestBo(testBo);
-            String driverClass = getDriverClass(testBo.getType());
-            
+            validateTestTarget(jdbcUrl);
+
             try (Connection conn = createDataSource(testBo.getType(), jdbcUrl,
                     testBo.getUsername(), testBo.getPassword()).getConnection()) {
-                
+
                 long responseTime = System.currentTimeMillis() - startTime;
-                
+
                 if (conn.isValid(5)) {
                     String version = conn.getMetaData().getDatabaseProductVersion();
                     return TestConnectionResultVo.success("连接成功", responseTime, version);
@@ -281,10 +303,42 @@ public class DatabaseConnServiceImpl extends ServiceImpl<DatabaseConnMapper, Dat
                     return TestConnectionResultVo.failure("连接无效", responseTime);
                 }
             }
+        } catch (IllegalArgumentException e) {
+            // 目标被拒绝时给出原因，但不回显连接串
+            return TestConnectionResultVo.failure(e.getMessage(),
+                    System.currentTimeMillis() - startTime);
         } catch (SQLException e) {
             long responseTime = System.currentTimeMillis() - startTime;
-            log.error("测试连接失败: {}", e.getMessage());
-            return TestConnectionResultVo.failure("连接失败: " + e.getMessage(), responseTime);
+            // 异常消息可能带 host / user / 连接串片段，只入审计日志，不回显前端
+            log.error("测试新建连接失败: {}", e.getMessage());
+            return TestConnectionResultVo.failure("连接失败（细节已记录日志）", responseTime);
+        }
+    }
+
+    /**
+     * 拒绝匿名端点式的内网探测：只放行显式配置的公网目标。
+     */
+    private void validateTestTarget(String jdbcUrl) {
+        Matcher matcher = JDBC_HOST.matcher(jdbcUrl == null ? "" : jdbcUrl.trim());
+        if (!matcher.find()) {
+            throw new IllegalArgumentException("连接地址格式不合法");
+        }
+        String host = matcher.group(1).trim();
+        if (host.isEmpty() || host.contains(",")) {
+            throw new IllegalArgumentException("连接地址格式不合法");
+        }
+        boolean internal = "localhost".equalsIgnoreCase(host);
+        if (!internal) {
+            try {
+                InetAddress address = InetAddress.getByName(host);
+                internal = address.isLoopbackAddress() || address.isSiteLocalAddress()
+                        || address.isLinkLocalAddress() || address.isAnyLocalAddress();
+            } catch (Exception e) {
+                throw new IllegalArgumentException("无法解析连接目标主机");
+            }
+        }
+        if (internal && !allowInternalHost) {
+            throw new IllegalArgumentException("禁止测试环回、内网或链路本地目标；如需放行请配置 database.conn.allow-internal-host=true");
         }
     }
 

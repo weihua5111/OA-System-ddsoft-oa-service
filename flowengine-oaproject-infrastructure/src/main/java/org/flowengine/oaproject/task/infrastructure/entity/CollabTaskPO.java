@@ -136,6 +136,28 @@ public class CollabTaskPO implements Serializable {
     /** 所属任务集（P2-06） */
     private Long setId;
 
+    // === ：外部任务同步字段（CRM / PM → 任务中心总表） ===
+    /** 任务来源：COLLAB(原生)/CRM(客户管理)/PM(项目管理)；null 表示原生任务 */
+    private String source;
+
+    /** 来源系统任务原始 ID（fe_crm_task.id / pm_task.id） */
+    private Long sourceId;
+
+    /** 关联业务类型：customer/lead/opportunity/order/contract/project */
+    private String bizType;
+
+    /** 关联业务 ID（客户 ID / 项目 ID 等） */
+    private Long bizId;
+
+    /** 关联业务名称（客户名 / 项目名，冗余展示） */
+    private String bizName;
+
+    /** 来源系统原始状态字符串 */
+    private String sourceStatus;
+
+    /** 回跳来源任务的地址 */
+    private String sourceUrl;
+
     /** 关注人ID */
     private String watchers;
 

@@ -11,7 +11,9 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
+import org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
+import org.flowengine.workflow.domain.model.user.UserResolveContext;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
@@ -65,6 +67,8 @@ public class CollaborationGateService {
     private final ObjectMapper objectMapper;
     // 步骤配置共享定位器（快照数组格式兼容 + legacy 表回退）
     private final StepSettingDocLocator stepSettingDocLocator;
+    // 指定提交人支持与「用户设置」相同的 18 种用户类型，复用统一解析器
+    private final StepUserConfigResolveService stepUserConfigResolveService;
 
     /** 主办人 */
     private static final int USER_TYPE_SPONSOR = 1;
@@ -92,6 +96,11 @@ public class CollaborationGateService {
         public String notSponsorType = "lastUser";
         /** userIndex 时为序号 N（字符串解析）；userId 时为指定经办人 userId */
         public String notSponsorValue = "";
+        /**
+         * 新版「指定会签经办人提交」规则对象，
+         * 结构与用户设置 participantList 条目一致（partnerUserGroup + participants 等）。
+         */
+        public Map<String, Object> notSponsorRule = null;
         /** 本步骤经办人间允许交叉查看会签意见 */
         public boolean signOpinionOption = true;
         /** 允许显示但意见打 ** */
@@ -158,9 +167,22 @@ public class CollaborationGateService {
         // ---- 无主办人会签提交规则 ----
         JsonNode notSponsor = collab.get("notSponsorSubmitRule");
         if (notSponsor != null && notSponsor.isObject()) {
-            // 新版嵌套格式：{type:'lastUser'|'allUser'|'userIndex'|'userId', value:N或userId}
+            // 新版嵌套格式：{type:'lastUser'|'allUser'|'userIndex'|'userId'|'userRule', value:N或userId或规则对象}
             cfg.notSponsorType = textOr(notSponsor, "type", cfg.notSponsorType);
-            cfg.notSponsorValue = notSponsor.path("value").asText("");
+            JsonNode rawValue = notSponsor.path("value");
+            if (rawValue.isObject() || "userRule".equals(cfg.notSponsorType)) {
+                // asText() 对 ObjectNode 返回空串，会把新规则静默吞掉
+                cfg.notSponsorType = "userRule";
+                if (rawValue.isObject()) {
+                    cfg.notSponsorRule = objectMapper.convertValue(rawValue, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+                } else {
+                    // 配置不完整时不能让所有经办人只记录意见、流程永久卡住：降级为默认“最后提交者推进”
+                    log.warn("[协同工作] userRule 缺少 value 对象，降级为 lastUser: {}", notSponsor);
+                    cfg.notSponsorType = "lastUser";
+                }
+            } else {
+                cfg.notSponsorValue = rawValue.asText("");
+            }
         } else if (notSponsor != null && notSponsor.isTextual()) {
             // 历史平铺格式：字符串枚举 + 顶层 assignApprovalUserIndex / assignApprovalUser
             String v = notSponsor.asText();
@@ -172,8 +194,14 @@ public class CollaborationGateService {
                     cfg.notSponsorValue = collab.path("assignApprovalUserIndex").asText("1");
                     break;
                 case "assignApprovalUser_radio":
-                    cfg.notSponsorType = "userId";
-                    cfg.notSponsorValue = collab.path("assignApprovalUser").asText("");
+                    JsonNode flatRule = collab.path("assignApprovalUserRule");
+                    if (flatRule.isObject()) {
+                        cfg.notSponsorType = "userRule";
+                        cfg.notSponsorRule = objectMapper.convertValue(flatRule, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+                    } else {
+                        cfg.notSponsorType = "userId";
+                        cfg.notSponsorValue = collab.path("assignApprovalUser").asText("");
+                    }
                     break;
                 default: break;
             }
@@ -253,7 +281,8 @@ public class CollaborationGateService {
                 advance = false;
             }
         } else {
-            advance = decideWithoutSponsor(cfg, participants, userId);
+            advance = decideWithoutSponsor(cfg, participants, userId,
+                    buildUserResolveContext(task.getInstid(), task.getStepid(), userId));
         }
 
         if (advance) {
@@ -263,8 +292,33 @@ public class CollaborationGateService {
         return "会签意见已记录" + (hasSponsor ? "，待主办人提交" : "，等待其他经办人审批");
     }
 
+    /**
+     * 构造人员解析上下文。发起人由实例表读取；查询失败时降级为 null，
+     * 只影响「发起人/发起人上级/发起人部门系」规则的解析，不阻断提交主链路。
+     */
+    private UserResolveContext buildUserResolveContext(String instId, String stepId, String userId) {
+        String starterId = null;
+        if (instId != null) {
+            try {
+                InstInfoPO inst = instInfoMapper.selectByInstId(instId);
+                if (inst != null) {
+                    starterId = inst.getStarter();
+                }
+            } catch (Exception e) {
+                log.warn("[协同工作] 读取发起人失败: instId={}, err={}", instId, e.getMessage());
+            }
+        }
+        return UserResolveContext.builder()
+                .instId(instId)
+                .stepId(stepId)
+                .currentUserId(userId)
+                .starterId(starterId)
+                .build();
+    }
+
     /** 无主办人时按 notSponsorSubmitRule 判定当前经办人本次提交是否推进流程 */
-    private boolean decideWithoutSponsor(CollabConfig cfg, List<StepSignUserPO> participants, String userId) {
+    private boolean decideWithoutSponsor(CollabConfig cfg, List<StepSignUserPO> participants, String userId,
+                                         UserResolveContext ctx) {
         switch (cfg.notSponsorType) {
             case "allUser":
                 // 或签：任意经办人提交即推进
@@ -272,6 +326,36 @@ public class CollaborationGateService {
             case "userId":
                 // 指定会签经办人提交：仅指定人推进，其余人只记录
                 return userId.equals(cfg.notSponsorValue);
+            case "userRule":
+                // 与用户设置同构的多类型规则，复用统一解析器。
+                // 规则缺失/解析为空/异常时降级为“最后提交者推进”，避免无人可推进的死流程。
+                if (cfg.notSponsorRule == null) {
+                    log.warn("[协同工作] userRule 规则为空，降级为 lastUser: instId={}",
+                            ctx == null ? null : ctx.getInstId());
+                    return advanceAsLastUser(participants, userId);
+                }
+                try {
+                    Map<String, Object> rule = new HashMap<>(cfg.notSponsorRule);
+                    // 兼容前端早期字段命名：userGroup/users → partnerUserGroup/participants
+                    if (!rule.containsKey("partnerUserGroup") && rule.containsKey("userGroup")) {
+                        rule.put("partnerUserGroup", rule.get("userGroup"));
+                    }
+                    if (!rule.containsKey("participants") && rule.containsKey("users")) {
+                        rule.put("participants", rule.get("users"));
+                    }
+                    List<String> allowed = stepUserConfigResolveService.resolveItem(
+                            rule, "partnerUserGroup", "participants", ctx);
+                    if (allowed.isEmpty()) {
+                        log.warn("[协同工作] userRule 未解析出人员，降级为 lastUser: instId={}, rule={}",
+                                ctx == null ? null : ctx.getInstId(), cfg.notSponsorRule);
+                        return advanceAsLastUser(participants, userId);
+                    }
+                    return allowed.contains(userId);
+                } catch (Exception e) {
+                    log.warn("[协同工作] 指定提交人规则解析失败，降级为 lastUser: instId={}, err={}",
+                            ctx == null ? null : ctx.getInstId(), e.getMessage());
+                    return advanceAsLastUser(participants, userId);
+                }
             case "userIndex": {
                 // 第 N 个审批经办人提交：记录自己后已办数恰好 == N 才推进
                 int n = parseIntSafe(cfg.notSponsorValue, 1);
@@ -281,13 +365,17 @@ public class CollaborationGateService {
                 return doneBefore + 1 == n;
             }
             default:
-                // lastUser（默认）：最后审批经办人往下提交 —— 其他经办人都已办才推进
-                long othersPending = participants.stream()
-                        .filter(r -> !userId.equals(r.getUserId())
-                                && !Integer.valueOf(DEAL_STATUS_DONE).equals(r.getDealStatus()))
-                        .count();
-                return othersPending == 0;
+                return advanceAsLastUser(participants, userId);
         }
+    }
+
+    /** 最后提交者推进：其他经办人都已办才推进（also 用作 userRule 异常降级） */
+    private boolean advanceAsLastUser(List<StepSignUserPO> participants, String userId) {
+        long othersPending = participants.stream()
+                .filter(r -> !userId.equals(r.getUserId())
+                        && !Integer.valueOf(DEAL_STATUS_DONE).equals(r.getDealStatus()))
+                .count();
+        return othersPending == 0;
     }
 
     /**
@@ -405,7 +493,8 @@ public class CollaborationGateService {
         if (hasSponsor) {
             return !isSponsor;
         }
-        return !decideWithoutSponsor(cfg, filterParticipants(rows), userId);
+        return !decideWithoutSponsor(cfg, filterParticipants(rows), userId,
+                buildUserResolveContext(any.getInstid(), any.getStepid(), userId));
     }
 
     // ====================================================================================

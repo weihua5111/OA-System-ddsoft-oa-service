@@ -39,6 +39,19 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
     /** configValue 空值（恢复默认时使用） */
     private static final String EMPTY_JSON = "";
 
+    /**
+     * 【许可强制标识 · LICENSE 第 2 条】「技术支持」入口的固定文案与链接。
+     *
+     * <p>该入口是《思软开放许可协议 1.0》唯一的许可条件，不是可配置项：
+     * 存储层即使残留旧值，也必须在这里被覆盖，任何读取路径拿到的都只能是下面的常量。
+     * 删除、注释、跳过本常量的使用，均属未按协议授权使用；确需移除须事先取得书面授权
+     * （LICENSE 第 2.6 条）。
+     */
+    private static final String TECH_SUPPORT_TEXT = "技术支持";
+
+    /** 同 {@link #TECH_SUPPORT_TEXT}，入口链接固定为官方仓库。 */
+    private static final String TECH_SUPPORT_LINK = "https://gitcode.com/chen-weihua/oa-web";
+
     private final SysConfigMapper configMapper;
     private final ISysConfigService configService;
 
@@ -284,8 +297,10 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         merged.setWeiboText(mergeText(stored.getWeiboText(), defaults.getWeiboText()));
         merged.setFooterText(mergeText(stored.getFooterText(), defaults.getFooterText()));
         merged.setFooterLinks(stored.getFooterLinks() != null ? stored.getFooterLinks() : defaults.getFooterLinks());
-        merged.setTechSupportText(mergeText(stored.getTechSupportText(), defaults.getTechSupportText()));
-        merged.setTechSupportLink(mergeText(stored.getTechSupportLink(), defaults.getTechSupportLink()));
+        // 【许可强制标识 · LICENSE 第 2 条】不吃存储值，恒为固定常量：
+        // 存储层即使被写成空串、别名（如「联系我们」）或外链，返回值也不会随之变化。
+        merged.setTechSupportText(TECH_SUPPORT_TEXT);
+        merged.setTechSupportLink(TECH_SUPPORT_LINK);
         merged.setPrimaryColor(mergeText(stored.getPrimaryColor(), defaults.getPrimaryColor()));
         merged.setHelpText(mergeText(stored.getHelpText(), defaults.getHelpText()));
         merged.setTabPasswordText(mergeText(stored.getTabPasswordText(), defaults.getTabPasswordText()));
@@ -352,8 +367,9 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         t.setWechatText("微信登录");
         t.setQqText("QQ登录");
         t.setWeiboText("微博登录");
-        t.setTechSupportText("技术支持");
-        t.setTechSupportLink("https://github.com/llm52283");
+        // 【许可强制标识 · LICENSE 第 2 条】固定常量，不随模板或配置变化
+        t.setTechSupportText(TECH_SUPPORT_TEXT);
+        t.setTechSupportLink(TECH_SUPPORT_LINK);
         // 京东风格版专属字段：其余模板留空（没有对应展示位）
         t.setHelpText("");
         t.setTabPasswordText("");
@@ -410,8 +426,9 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         t.setWechatText("微信登录");
         t.setQqText("QQ登录");
         t.setWeiboText("微博登录");
-        t.setTechSupportText("技术支持");
-        t.setTechSupportLink("https://github.com/llm52283");
+        // 【许可强制标识 · LICENSE 第 2 条】固定常量，不随模板或配置变化
+        t.setTechSupportText(TECH_SUPPORT_TEXT);
+        t.setTechSupportLink(TECH_SUPPORT_LINK);
         t.setHelpText("");
         t.setTabPasswordText("");
         t.setTabSmsText("");

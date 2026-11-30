@@ -30,10 +30,12 @@ import java.util.List;
  * 因此这两项改为检测「运维是否注入了环境变量」：环境变量存在即视为已接管，
  * 既消除漂移，也避免把真实口令再抄进源码。
  *
- * <p>【prod 行为：默认 fail-fast】{@code OfficeDownloadSigner} 在 prod 下遇到公开兜底密钥会直接拒启，
- * 本类与之保持一致：prod 默认拒绝以弱配置启动（开关默认值见 application.yml 的
- * {@code SECURITY_STRICT_PROD_SECRETS:true}）。仅有隔离演示需求时才把该环境变量设为 false，
- * 降级为 ERROR 日志留痕；dev/local 始终只告警，不影响本地开发体验。
+ * <p>【默认 fail-fast，按配置显式区分而非 profile】{@code OfficeDownloadSigner} 遇到公开兜底密钥会直接拒启，
+ * 本类与之保持一致（开关见 application.yml 的 {@code flowengine.security.enforce-secrets}）。
+ * prod 与其他 profile 默认 true，自检不通过就拒绝启动；dev profile 在 application-dev.yml
+ * 显式覆盖为 false，用公开兜底密钥开箱即用。上次审计的问题在于「按 profile 名推断是否生产」
+ * 会把照上手文档用 dev 部署的实例放过，故改为显式开关：是否强制由配置决定，dev 的例外写在本类能读到的配置里。
+ * 隔离演示环境可设 {@code FLOWENGINE_ENFORCE_SECRETS=false} 降级为日志留痕。
  *
  * <p>【为什么放在启动期而不是首次请求】全局开了 {@code spring.main.lazy-initialization=true}，
  * 若把自检挂在业务 bean 上会退化成「跑起来才发现」；配合下面的 {@code @Lazy(false)}，
@@ -66,8 +68,14 @@ public class ProdSecretGuard {
     private static final List<String> ACTUATOR_PASSWORD_ENV_KEYS =
             List.of("ACTUATOR_BASIC_PASSWORD", "SPRING_BOOT_ADMIN_PASSWORD", "MONITOR_PASSWORD");
 
-    /** OnlyOffice 回调验签密钥在仓库中的默认值（application.yml flowengine.onlyoffice.jwt-secret） */
-    private static final String DEFAULT_ONLYOFFICE_JWT_SECRET = "flowengine-onlyoffice-jwt-default-secret";
+    /** Actuator 口令的配置兜底值：环境变量检查之外再比对字面量，防止两处口径漂移 */
+    private static final List<String> DEFAULT_ACTUATOR_PASSWORDS =
+            List.of("flowengine-actuator-local-dev-only");
+
+    /** OnlyOffice 回调验签密钥在仓库中的默认值：通用段与 prod 段各有一份 */
+    private static final List<String> DEFAULT_ONLYOFFICE_JWT_SECRETS = List.of(
+            "flowengine-onlyoffice-jwt-default-secret",
+            "FlowEngine-OA-OnlyOffice-JWT-2026");
 
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
@@ -84,6 +92,9 @@ public class ProdSecretGuard {
     @Value("${flowengine.onlyoffice.jwt-secret:}")
     private String onlyofficeJwtSecret;
 
+    @Value("${spring.boot.admin.client.password:}")
+    private String actuatorPassword;
+
     /** 用于判断口令类配置是否由运维通过环境变量显式接管 */
     private final Environment environment;
 
@@ -92,12 +103,13 @@ public class ProdSecretGuard {
     }
 
     /**
-     * 严格模式开关：true（默认）时 prod 漏配拒绝启动，false 时只告警。
+     * fail-fast 开关：默认 true（prod 等），dev 在配置里覆盖为 false；false 时只留日志。
      *
-     * <p>值由 application.yml 的 {@code flowengine.security.strict-prod-secrets} 提供，
-     * 该键写成 {@code ${SECURITY_STRICT_PROD_SECRETS:true}}，故可用环境变量覆盖而无需改代码。
-     * 关闭仅适用于隔离演示环境；正式环境保持默认即可与 OfficeDownloadSigner 的 fail-fast 口径一致。
-     * （这里刻意不用嵌套占位符去读环境变量：本类用的是 {@code @Value}，
+     * <p>主键是 {@code flowengine.security.enforce-secrets}，由 application.yml 接住
+     * {@code FLOWENGINE_ENFORCE_SECRETS}。嵌套的默认值是旧键
+     * {@code flowengine.security.strict-prod-secrets}（接住 {@code SECURITY_STRICT_PROD_SECRETS}），
+     * 保证已有部署只设置旧环境变量时行为不变；新键显式设置时优先。
+     * （这里刻意不用嵌套占位符去直接读环境变量：本类用的是 {@code @Value}，
      * relaxed binding 只对 {@code @ConfigurationProperties} 生效，
      * 环境变量必须由 yml 显式接住才可靠。）
      *
@@ -105,8 +117,8 @@ public class ProdSecretGuard {
      * 后者已被 {@code SecurityProperties}（{@code @ConfigurationProperties(prefix="security")}）绑定，
      * 且该类只声明 {@code excludes} 字段——把无关配置塞进同一段会让人误以为它属于排除列表体系。
      */
-    @Value("${flowengine.security.strict-prod-secrets:false}")
-    private boolean strictProdSecrets;
+    @Value("${flowengine.security.enforce-secrets:${flowengine.security.strict-prod-secrets:false}}")
+    private boolean enforceSecrets;
 
     @PostConstruct
     public void checkProdSecrets() {
@@ -126,10 +138,13 @@ public class ProdSecretGuard {
         collectIfEnvMissing(violations, ACTUATOR_PASSWORD_ENV_KEYS,
                 "spring.boot.admin.client.password", "ACTUATOR_BASIC_PASSWORD",
                 "未通过环境变量注入 Actuator BasicAuth 口令");
+        collectIfDefault(violations, actuatorPassword, DEFAULT_ACTUATOR_PASSWORDS,
+                "spring.boot.admin.client.password", "ACTUATOR_BASIC_PASSWORD",
+                "Actuator BasicAuth 口令为源码内默认值");
         // OnlyOffice 回调验签密钥默认值随源码公开。
         // 入站回调 Sx 校验开启（require-callback-token=true）时，攻击者拿到该默认值即可对
         // status=2 + url 的历史载荷重新签名，等价于"服务端信任的下载源"被接管，须纳入自检。
-        collectIfDefault(violations, onlyofficeJwtSecret, List.of(DEFAULT_ONLYOFFICE_JWT_SECRET),
+        collectIfDefault(violations, onlyofficeJwtSecret, DEFAULT_ONLYOFFICE_JWT_SECRETS,
                 "flowengine.onlyoffice.jwt-secret", "ONLYOFFICE_JWT_SECRET",
                 "OnlyOffice 回调验签密钥为源码内默认值");
 
@@ -146,25 +161,27 @@ public class ProdSecretGuard {
                 + System.lineSeparator()
                 + "注入对应环境变量后重启即可消除本提示；密钥生成方式见 docs/20261017-生产部署安全指南.md。";
 
-        if (!prod) {
-            // 非生产环境：降级为 WARN，本地开发用默认值是预期行为，不该以 ERROR 刷屏
-            log.warn(message);
+        if (!enforceSecrets) {
+            // dev profile 默认即此分支；prod 若走到这里说明有人显式降级，用 ERROR 级别便于告警规则命中
+            String downgraded = prod
+                    ? "[安全自检] prod 已显式关闭 fail-fast（FLOWENGINE_ENFORCE_SECRETS=false），"
+                            + "本实例继续启动，运行在已知弱密钥状态下 —— 该状态不会阻断服务，但上述风险真实存在。"
+                    : "[安全自检] 当前 profile 未强制密钥自检（dev 默认放行），以公开兜底密钥继续启动；"
+                            + "注入环境变量消除上述告警，若要本地验证严格模式设 FLOWENGINE_ENFORCE_SECRETS=true。";
+            if (prod) {
+                log.error(message);
+                log.error(downgraded);
+            } else {
+                log.warn(message);
+                log.warn(downgraded);
+            }
             return;
         }
 
-        // prod 环境：默认也只告警（ERROR 级别，便于日志采集告警规则命中），不影响启动
         log.error(message);
-
-        if (strictProdSecrets) {
-            // 显式开启严格模式后才拒绝启动；默认关闭，即「有环境变量用环境变量、没有就用默认值」
-            log.error("[安全自检] 严格模式已开启（flowengine.security.strict-prod-secrets=true），"
-                    + "prod 下拒绝以默认密钥启动。若本实例确为隔离演示环境，"
-                    + "设 SECURITY_STRICT_PROD_SECRETS=false 即可放行。");
-            throw new IllegalStateException(message);
-        }
-
-        log.error("[安全自检] 严格模式未开启（flowengine.security.strict-prod-secrets=false），本实例继续启动，"
-                + "运行在已知弱密钥状态下 —— 该状态不会阻断服务，但上述风险真实存在。");
+        log.error("[安全自检] 默认密钥拒绝启动（flowengine.security.enforce-secrets=true）。"
+                + "dev 默认放行；本地要验证严格模式请设 FLOWENGINE_ENFORCE_SECRETS=true；生产必须注入全部密钥环境变量。");
+        throw new IllegalStateException(message);
     }
 
     /**

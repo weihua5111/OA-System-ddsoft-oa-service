@@ -40,6 +40,10 @@ public record OaTaskUpdateDTO(
         List<Long> projectIds,
         // P2-01 自定义字段值（key=field_key）；P2-06 所属任务集
         java.util.Map<String, Object> customFields,
-        Long setId
+        Long setId,
+        // 模块关联可在编辑时补录 / 改绑，改完立即影响模块任务面板
+        String bizType,
+        Long bizId,
+        String bizName
 ) {
 }

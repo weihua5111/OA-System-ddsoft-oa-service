@@ -40,11 +40,14 @@ jobs:
               raise SystemExit('architecture gate did not execute cleanly')
           PY
       - name: Duplicate FQN source guard
-        # 源码级同 FQN 门禁：存量 46 个重复类冻结在基线中，新增重复类直接失败。
-        run: python3 docs/tools/check_duplicate_fqns.py
+        # 源码级同 FQN 门禁：存量重复类冻结在基线中，新增重复类直接失败。
+        run: python3 scripts/arch/check_duplicate_fqns.py
       - name: Redis KEYS guard
         # 裸 KEYS 会阻塞 Redis；统一走 RedisUtils.keys() 的 SCAN 实现。
-        run: python3 docs/tools/check_no_bare_redis_keys.py
+        run: python3 scripts/arch/check_no_bare_redis_keys.py
+      - name: Anonymous endpoints guard
+        # 新增 @SaIgnore 必须同步登记到 ANONYMOUS-ENDPOINTS.md。
+        run: python3 script/security/check_anonymous_endpoints.py
 
   secrets:
     name: Secret scan

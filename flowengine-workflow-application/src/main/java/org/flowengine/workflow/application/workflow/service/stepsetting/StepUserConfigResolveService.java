@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- *  步骤【用户设置】预选人员统一解析入口。
+ * 步骤【用户设置】预选人员统一解析入口。
  * 依赖：UserResolveAppService（类型路由）、FormDataFacade（表单取值）、
  *       StepSignUserQueryRepository/InstCcRepository（步骤审批人/抄送人）、ConditionValueFacade（SQL/接口取数）。
  * 被依赖：TaskNextStepService（候选预览）、SubmitPostProcessService（提交兜底+抄送）、StepApproverResolver。
@@ -165,11 +165,38 @@ public class StepUserConfigResolveService {
             if ((matched && result == 1) || (!matched && result == 2)) {
                 Map<String, Object> personnel = new HashMap<>();
                 personnel.put("type", personnelType);
-                personnel.put("values", item.get("userList"));
+                personnel.put("values", personnelValues(item, personnelType));
+                // 条件用户的「人员为」把表单部门/表单人员的取值放在
+                // userStepId/userFormId/userFormFieldId，主类型解析读的是 stepId/formFieldId。
+                // 这里做字段名桥接，否则这两类子类型恒解析为空。
+                personnel.put("deptType", item.get("deptType"));
+                personnel.put("stepId", item.get("userStepId"));
+                personnel.put("formId", item.get("userFormId"));
+                personnel.put("formFieldId", item.get("userFormFieldId"));
                 out.addAll(resolveItem(personnel, "type", "values", base));
             }
         }
         return new ArrayList<>(out);
+    }
+
+    /**
+     * 条件用户「人员为」取值口径：
+     * - 指定人/部门负责人系：前端把用户/部门对象写进 userList；
+     * - 角色/职位/步骤系：前端把 id（单选字符串或多选数组）写进 userName，后端原实现只读 userList 必然为空。
+     */
+    private static Object personnelValues(Map<String, Object> item, String personnelType) {
+        boolean idInUserName = "role".equals(personnelType)
+                || "position".equals(personnelType)
+                || "stepSponsor".equals(personnelType)
+                || "stepParticipant".equals(personnelType)
+                || "ccUser".equals(personnelType)
+                || "sponsorSuperior".equals(personnelType)
+                || "ccSuperior".equals(personnelType);
+        Object value = idInUserName ? item.get("userName") : item.get("userList");
+        if (value instanceof List<?> list) {
+            return list;
+        }
+        return value == null ? Collections.emptyList() : List.of(value);
     }
 
     /** 单条条件求值：左值（字段/步骤审批人） 与 右值（固定值/表单字段/SQL/接口/人员/部门/步骤主办/经办）比较 */
@@ -205,6 +232,11 @@ public class StepUserConfigResolveService {
                 rightScalarTwo = str(cond.get("fixedValTwo"));
             }
         }
+        // BETWEEN 的右值2 原实现只在固定值分支读取，
+        // 表单字段/SQL/接口三种取值方式的区间上界恒为 null，numericCompare 会把上界当 0，条件静默误判。
+        if ("BETWEEN".equals(operator) && rightScalarTwo == null) {
+            rightScalarTwo = secondRightValue(cond, valType, base);
+        }
         if (leftList != null) {
             // 步骤审批人左值：正向运算符任一命中即真；负向(NE/NOT LIKE)需全员满足，空集视为真
             boolean negative = "NE".equals(operator) || "NOT LIKE".equals(operator);
@@ -217,6 +249,19 @@ public class StepUserConfigResolveService {
             return negative;
         }
         return compare(leftScalar, operator, rightList, rightScalar, rightScalarTwo);
+    }
+
+    /** BETWEEN 区间上界：按 valType 读取前端对应的“值2”控件字段 */
+    private String secondRightValue(Map<String, Object> cond, String valType, UserResolveContext base) {
+        return switch (valType) {
+            case "formComponent" -> formValue(base.getInstId(),
+                    str(cond.get("stepIdCompareTwo")), str(cond.get("formFieldIdCompareTwo")));
+            case "sql" -> conditionValueFacade.fetchBySql(
+                    connMap(cond.get("databaseConnectionConfigTwo")), str(cond.get("sqlTwo")));
+            case "Interface" -> conditionValueFacade.fetchByInterface(
+                    connMap(cond.get("databaseConnectionConfigTwo")), str(cond.get("InterfaceTwo")));
+            default -> null;
+        };
     }
 
     /** 标量/集合比较：右值为集合时按"任一元素满足"判定（EQ 即包含语义） */

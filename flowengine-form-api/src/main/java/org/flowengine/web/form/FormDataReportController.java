@@ -22,7 +22,6 @@ import java.util.Map;
  * 表单数据报表 Controller
  * 迁移自 jeespring-formdesign/FormDesignController.java 中的报表相关方法
  *
- *
  */
 @RestController
 @RequiredArgsConstructor
@@ -38,7 +37,7 @@ public class FormDataReportController {
     // ==================== 指标管理图表接口 ====================
 
     /**
-     *  (支持分类筛选、预警状态)
+     * (支持分类筛选、预警状态)
      */
     @GetMapping("/indicator/list")
     public R<Map<String, Object>> indicatorList(
@@ -73,7 +72,6 @@ public class FormDataReportController {
     }
 
     /**
-     *
      */
     @GetMapping("/indicator/{id}")
     public R<FormDesign> getIndicator(@PathVariable Integer id) {
@@ -87,7 +85,7 @@ public class FormDataReportController {
     }
 
     /**
-     *  (预警阈值等)
+     * (预警阈值等)
      */
     // R2-F-02：指标配置属表单管理写操作，复用同模块已注册权限点 form:design:edit（服务层归属校验由 FX-1 批次补充）
     @SaCheckPermission("form:design:edit")
@@ -104,7 +102,6 @@ public class FormDataReportController {
     }
 
     /**
-     *
      */
     @GetMapping("/indicator/warnings")
     public R<List<FormDesignWarningDTO>> getWarningList(@RequestParam Integer formId) {
@@ -118,7 +115,6 @@ public class FormDataReportController {
     }
 
     /**
-     *
      */
     @PostMapping("/indicator/follow/{id}")
     public R<Boolean> toggleFollow(@PathVariable Integer id) {
@@ -133,7 +129,6 @@ public class FormDataReportController {
     }
 
     /**
-     *
      */
     @GetMapping("/indicator/overview")
     public R<IndicatorOverviewVO> getIndicatorOverview(
@@ -151,7 +146,7 @@ public class FormDataReportController {
     }
 
     /**
-     *  (图表数据)
+     * (图表数据)
      */
     @GetMapping("/indicator/report")
     public R<IndicatorReportVO> getIndicatorReport(
@@ -492,12 +487,8 @@ public class FormDataReportController {
     @PostMapping("/importFormData")
     public R<Map<String, Object>> importFormData(@RequestParam Integer formId,
                                                  @RequestParam("file") MultipartFile file) {
-        try {
-            // TODO: 实现 Excel 导入功能
-            return R.fail("导入功能开发中");
-        } catch (Exception e) {
-            log.error("导入表单数据失败", e);
-            return R.fail("导入失败");
-        }
+        // 表单数据 Excel 导入功能未实现，显式返回失败（非假成功）
+        log.warn("[FormData] Excel 导入功能未实现, formId={}, fileName={}", formId, file.getOriginalFilename());
+        return R.fail("表单数据 Excel 导入功能尚未实现");
     }
 }

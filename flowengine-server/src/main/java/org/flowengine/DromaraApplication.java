@@ -549,6 +549,44 @@ public class DromaraApplication {
         pw.println(GREEN_BOLD + "  端口: " + serverPort + " · 启动耗时: " + formatDuration(costMs) + " · 启动于 " + startedAt + RESET);
         pw.println(GREEN_BOLD + "  访问: http://localhost:" + serverPort + RESET);
         pw.println();
+
+        // 【许可强制标识 · LICENSE 第 2 条】本项目无界面，该输出即许可要求展示的「技术支持」标识。
+        printTechSupportBanner(pw);
+        pw.println();
+    }
+
+    /**
+     * 输出「技术支持」启动信息。
+     *
+     * <p>【许可强制标识 · LICENSE 第 2 条】本项目是纯后端服务，没有界面，因此协议的
+     * 界面标识条件在这里体现为启动成功时的一段标准输出。该输出与前端弹框内容同源
+     * （著作权人、许可协议、源码仓库、联系方式），是本软件对外展示的唯一许可标识。
+     *
+     * <p>不得删除、注释、条件跳过、改写内容，也不得通过启动脚本 / 日志配置过滤遮蔽本段输出；
+     * 确需移除的，须事先取得著作权人书面授权并支付授权费用（LICENSE 第 2.6 条）。
+     *
+     * @param pw 输出流（与启动成功信息共用，保证同一时刻可见）
+     */
+    private static void printTechSupportBanner(PrintWriter pw) {
+        String line = "  ────────────────────────────────────────────────────────────";
+        pw.println(GREEN_BOLD + "  ════════════════════════════════════════════════════════════" + RESET);
+        pw.println(GREEN_BOLD + "   技术支持  Technical Support" + RESET);
+        pw.println(line);
+        pw.println("   著作权人    广东思软信息科技有限公司");
+        pw.println("   许可协议    《思软开放许可协议 1.0》");
+        pw.println("               SPDX-License-Identifier: LicenseRef-SiRuan-Open-1.0");
+        pw.println("   源码仓库    https://gitcode.com/chen-weihua/oa-web");
+        pw.println("   许可文件    LICENSE（本产品根目录）");
+        pw.println("   联系邮箱    18826425029@qq.com");
+        pw.println(line);
+        pw.println("   授权说明");
+        pw.println("   · 使用、复制、修改、合并、发布、分发、再许可与商业利用本软件，");
+        pw.println("     无需付费、无需登记、无需另行取得书面许可。");
+        pw.println("   · 唯一条件：保留本段「技术支持」启动信息，不得删除、过滤、屏蔽或改写。");
+        pw.println("   · 移除该标识不属于前述免费范围，须事先取得著作权人书面授权并缴纳授权费用");
+        pw.println("     （LICENSE 第 2.6 条：一般纳税人 2,400 元／主体／年，小规模 1,900 元／主体／年）。");
+        pw.println("   · 第三方组件按其原仓库协议授权，不受本协议约束。");
+        pw.println(GREEN_BOLD + "  ════════════════════════════════════════════════════════════" + RESET);
     }
 
     /**

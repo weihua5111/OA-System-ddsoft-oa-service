@@ -75,6 +75,18 @@ public class WorkflowStartStepApplicationService {
     /** 默认 starter 兜底值（理论上 Controller 已拦截） */
     private static final String SAFE_DEFAULT_STARTER = "SYSTEM";
 
+    /**
+     * 附加操作「启动业务」指定首步人员的内部流程变量键。
+     * 仅由 AppendFunStartFlowService 写入；普通手动发起不带此变量。
+     */
+    public static final String APPEND_FUN_ASSIGNEE_VAR = "_appendFunAssignee";
+
+    /**
+     * 附加操作「启动业务」要求按目标流程首步「用户设置」解析人员，
+     * 而不是普通手动发起的「首步 = 发起人」，故用该变量切换启动模式。
+     */
+    public static final String APPEND_FUN_EXTERNAL_START_VAR = "_appendFunExternalStart";
+
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final FlowableEngineService flowableEngineService;
@@ -87,7 +99,7 @@ public class WorkflowStartStepApplicationService {
     private final StepApproverResolver stepApproverResolver;
     // conditionUser 改走统一解析（与提交/预览同口径），替代旧 conditionJson 注入路径
     private final StepUserConfigResolveService stepUserConfigResolveService;
-    //  流程定义版本化快照）：用于启动时反查 version 表的快照 JSON
+    // 流程定义版本化快照）：用于启动时反查 version 表的快照 JSON
     private final ProcessDefinitionMapper processDefinitionMapper;
     // 用于发待办通知（包含 WebSocket 推送）。
     // 本服务虽然保留字段，但 L3 副作用（待办通知 / 抄送 / WebSocket 推送）已重构为
@@ -170,6 +182,11 @@ public class WorkflowStartStepApplicationService {
         String starterId = (ctx.getStarterId() != null && !ctx.getStarterId().isBlank())
                 ? ctx.getStarterId() : SAFE_DEFAULT_STARTER;
         StartMode startMode = ctx.getStartMode() == null ? StartMode.MANUAL_START : ctx.getStartMode();
+        // 附加操作「启动业务」按目标流程首步用户设置解析；普通手动发起仍固定为发起人。
+        if (ctx.getVariables() != null
+                && Boolean.parseBoolean(String.valueOf(ctx.getVariables().get(APPEND_FUN_EXTERNAL_START_VAR)))) {
+            startMode = StartMode.EXTERNAL_START;
+        }
 
         log.info("[启动步骤初始化] 开始: instId={}, procId={}, procKey={}, starter={}, mode={}, scene={}",
                 instId, procId, procKey, starterId, startMode, ctx.getTriggerScene());
@@ -277,6 +294,19 @@ public class WorkflowStartStepApplicationService {
         // 去重（保留顺序）：主办人优先
         Set<String> dedupSponsor = new LinkedHashSet<>(sponsorUsers);
         Set<String> dedupParticipant = new LinkedHashSet<>(participantUsers);
+
+        // ===== 附加操作「启动业务」指定首步人员 =====
+        // 由 AppendFunStartFlowService 通过流程变量传入，优先级高于 startMode 解析结果。
+        // 需求：副本实例的第一个用户步骤主办人/经办人 = 被复制的那个人；
+        // 若目标流程未配置首步人员，则由调用方把按钮操作人写进该变量兜底。
+        List<String> overrideAssignees = extractAppendFunAssignees(ctx.getVariables());
+        if (!overrideAssignees.isEmpty()) {
+            dedupSponsor.clear();
+            dedupSponsor.addAll(overrideAssignees);
+            dedupParticipant.clear();
+            dedupParticipant.addAll(overrideAssignees);
+            log.info("[启动步骤初始化] 附加操作指定首步人员: instId={}, users={}", instId, overrideAssignees);
+        }
 
         // 主办人为空时降级：使用经办人覆盖（保留"至少有 1 个待办"的业务底线）
         if (dedupSponsor.isEmpty()) {
@@ -456,6 +486,71 @@ public class WorkflowStartStepApplicationService {
     }
 
     /**
+     * 解析目标流程「第一个用户步骤」按用户设置能得到的人员列表。
+     *
+     * <p>供附加操作「启动业务」的模式 3（按被新建业务第一步骤经办人数副本）使用：
+     * 不启动实例也能拿到人数与人员，避免先建一份再删除的脏数据。
+     *
+     * @return 主办人 + 经办人去重列表；无配置/解析失败返回空列表（由调用方回退操作人）
+     */
+    public List<String> resolveStartStepUsers(String procKey, String procId,
+                                               Integer procVersion, String modelId, String starterId) {
+        Map<String, String> firstTask = findFirstTaskFromBpmnModel(procKey);
+        if (firstTask == null || firstTask.get("id") == null || firstTask.get("id").isBlank()) {
+            return List.of();
+        }
+        StartStepInitContext ctx = StartStepInitContext.builder()
+                .instId("")
+                .procId(procId)
+                .procKey(procKey)
+                .starterId(starterId)
+                .startMode(StartMode.EXTERNAL_START)
+                .triggerScene(TriggerScene.FRONTEND_BUTTON)
+                .procVersion(procVersion)
+                .modelId(modelId)
+                .build();
+        List<String> sponsors = new ArrayList<>();
+        List<String> participants = new ArrayList<>();
+        try {
+            resolveStepUsersFromSetting(procId, procKey, firstTask.get("id"), starterId, ctx,
+                    sponsors, participants);
+        } catch (Exception e) {
+            log.debug("[resolveStartStepUsers] 首步无有效人员配置: procKey={}, err={}", procKey, e.getMessage());
+            return List.of();
+        }
+        LinkedHashSet<String> users = new LinkedHashSet<>(sponsors);
+        users.addAll(participants);
+        users.removeIf(u -> u == null || u.isBlank());
+        return new ArrayList<>(users);
+    }
+
+    /** 读取附加操作「启动业务」写入的首步人员覆盖变量。 */
+    private List<String> extractAppendFunAssignees(Map<String, Object> variables) {
+        if (variables == null) {
+            return List.of();
+        }
+        Object raw = variables.get(APPEND_FUN_ASSIGNEE_VAR);
+        if (raw == null) {
+            return List.of();
+        }
+        List<String> users = new ArrayList<>();
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                if (item != null && !item.toString().isBlank()) {
+                    users.add(item.toString().strip());
+                }
+            }
+        } else if (!raw.toString().isBlank()) {
+            for (String item : raw.toString().split(",")) {
+                if (!item.isBlank()) {
+                    users.add(item.strip());
+                }
+            }
+        }
+        return users;
+    }
+
+    /**
      * 根据 fe_wf_step_setting.user_config 解析主办人和经办人。
      * <p>user_config 是 JSON，人员字段只有一套（与步骤设置页 UserConfigPanel 保存结构一致）：
      * <pre>
@@ -468,7 +563,7 @@ public class WorkflowStartStepApplicationService {
     private void resolveStepUsersFromSetting(String procId, String procKey, String stepId,
                                              String starterId, StartStepInitContext ctx,
                                              List<String> sponsorUsers, List<String> participantUsers) {
-        //  (V3)：按 (modelId = procId, procVersion, stepId) 三元组精确读取 step 配置，
+        // (V3)：按 (modelId = procId, procVersion, stepId) 三元组精确读取 step 配置，
         // 避免跨版本（已发布版本 vs 草稿版本）读到错误配置。
         // 兜底：ctx 内 procVersion/modelId 任一为空 → 尝试解析 procId（key:version:deploymentId），
         //       仍失败 → 抛 STEP_HAS_NO_APPROVER 强制上游补齐。
@@ -506,17 +601,12 @@ public class WorkflowStartStepApplicationService {
         if (sponsorListObj instanceof List<?> sponsorList) {
             for (Object item : sponsorList) {
                 if (item instanceof Map<?, ?> map) {
-                    String userGroup = strVal(map.get("sponsorUserGroup"));
-                    Object userArr = map.get("sponsor");
-
-                    // conditionUser 改走统一解析。旧路径把 condition 序列化进
-                    // ctx.variables 再按旧 ConditionConfig 格式解析，不认前端 conditionUserList 结构恒解析为空；
-                    // 这里把整条配置项交统一入口，与提交/预览共用同一口径。
-                    if ("conditionUser".equalsIgnoreCase(userGroup)) {
-                        sponsorUsers.addAll(resolveConditionUserItem(map, "sponsorUserGroup", "sponsor", stepId, starterId, ctx));
-                        continue;
-                    }
-                    resolveUserGroup(userGroup, userArr, stepId, starterId, ctx, sponsorUsers);
+                    // 全部类型统一走 StepUserConfigResolveService。
+                    // 原路径只识别 user/flowStarter，其余类型把原始数组同时塞进 userIds/deptIds，
+                    // 角色/职位/步骤/表单字段等配置值全部丢失。
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> entry = (Map<String, Object>) map;
+                    sponsorUsers.addAll(resolveUserGroupItem(entry, "sponsorUserGroup", "sponsor", stepId, starterId, ctx));
                 }
             }
         }
@@ -526,15 +616,9 @@ public class WorkflowStartStepApplicationService {
         if (participantListObj instanceof List<?> participantList) {
             for (Object item : participantList) {
                 if (item instanceof Map<?, ?> map) {
-                    String userGroup = strVal(map.get("partnerUserGroup"));
-                    Object participantArr = map.get("participants");
-
-                    // conditionUser 改走统一解析（理由同上方 sponsorList）
-                    if ("conditionUser".equalsIgnoreCase(userGroup)) {
-                        participantUsers.addAll(resolveConditionUserItem(map, "partnerUserGroup", "participants", stepId, starterId, ctx));
-                        continue;
-                    }
-                    resolveUserGroup(userGroup, participantArr, stepId, starterId, ctx, participantUsers);
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> entry = (Map<String, Object>) map;
+                    participantUsers.addAll(resolveUserGroupItem(entry, "partnerUserGroup", "participants", stepId, starterId, ctx));
                 }
             }
         }
@@ -575,38 +659,15 @@ public class WorkflowStartStepApplicationService {
     }
 
     /**
-     * 解析一个用户组配置，按 group 决定直接拿 userId 还是走 UserResolveAppService。
+     * 解析单条用户组配置。：统一走 StepUserConfigResolveService，
+     * 与预览/提交链路同口径；原实现只特判 user/flowStarter，其余类型配置值全丢。
      */
-    @SuppressWarnings("unchecked")
-    private void resolveUserGroup(String userGroup, Object userArr, String stepId, String starterId,
-                                  StartStepInitContext ctx, List<String> outList) {
+    private List<String> resolveUserGroupItem(Map<String, Object> item, String groupKey, String valueKey,
+                                              String stepId, String starterId, StartStepInitContext ctx) {
+        String userGroup = strVal(item.get(groupKey));
         if (userGroup == null || userGroup.isBlank()) {
-            return;
+            return Collections.emptyList();
         }
-
-        // 1) "user" 类型：数组元素为 {id, name, ...}
-        if ("user".equalsIgnoreCase(userGroup) && userArr instanceof List<?> arr) {
-            for (Object o : arr) {
-                if (o instanceof Map<?, ?> m) {
-                    Object id = m.get("id");
-                    if (id != null) {
-                        String s = String.valueOf(id);
-                        if (!s.isBlank()) {
-                            outList.add(s);
-                        }
-                    }
-                }
-            }
-            return;
-        }
-
-        // 2) "flowStarter" 类型：直接用发起人
-        if ("flowStarter".equalsIgnoreCase(userGroup)) {
-            outList.add(starterId);
-            return;
-        }
-
-        // 3) 其它类型（部门/角色/职位/上级/表单字段等）走 UserResolveAppService
         try {
             UserResolveContext resolveCtx = UserResolveContext.builder()
                     .instId(ctx.getInstId())
@@ -614,16 +675,13 @@ public class WorkflowStartStepApplicationService {
                     .stepId(stepId)
                     .currentUserId(starterId)
                     .starterId(starterId)
-                    .userIds(extractUserIds(userArr))
-                    .deptIds(extractUserIds(userArr))
                     .variables(ctx.getVariables())
                     .build();
-            List<String> resolved = userResolveAppService.resolve(userGroup, resolveCtx);
-            if (resolved != null) {
-                outList.addAll(resolved);
-            }
+            List<String> resolved = stepUserConfigResolveService.resolveItem(item, groupKey, valueKey, resolveCtx);
+            return resolved == null ? Collections.emptyList() : resolved;
         } catch (Exception e) {
-            log.warn("[启动步骤初始化] UserResolveAppService 解析失败: group={}, err={}", userGroup, e.getMessage());
+            log.warn("[启动步骤初始化] 用户组解析失败: group={}, err={}", userGroup, e.getMessage());
+            return Collections.emptyList();
         }
     }
 

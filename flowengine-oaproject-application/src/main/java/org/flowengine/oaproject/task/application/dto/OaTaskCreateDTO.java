@@ -37,6 +37,11 @@ public record OaTaskCreateDTO(
         List<Long> projectIds,
         // P2-01 自定义字段值（key=field_key）；P2-06 所属任务集
         Map<String, Object> customFields,
-        Long setId
+        Long setId,
+        // 任务与模块的关系——任务中心新建任务时指定关联业务，
+        // 保存后即可在客户 / 项目 / 合同等对应模块的任务面板中显示。
+        String bizType,
+        Long bizId,
+        String bizName
 ) {
 }

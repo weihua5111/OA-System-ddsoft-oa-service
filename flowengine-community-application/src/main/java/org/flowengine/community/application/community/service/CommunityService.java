@@ -1489,14 +1489,6 @@ public class CommunityService {
     }
 
     /**
-     * 导出问卷数据（异步执行）
-     */
-    public void exportQuestionnaireData(Long id, String userId) {
-        log.info("[Questionnaire] 开始导出问卷数据, id={}, userId={}", id, userId);
-        // TODO: 实现导出逻辑（可使用EasyExcel）
-    }
-
-    /**
      * 清除问卷缓存
      */
     public void evictQuestionnaireCache(Long id) {

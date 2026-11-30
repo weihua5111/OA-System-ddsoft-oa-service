@@ -1,3 +1,6 @@
+-- 【已并入 Flyway，勿再手工执行】正式迁移见
+-- script/ddl/postgresql/migrations/V20261130_09__drop_info_special.sql。
+--
 -- ============================================================
 -- 20261123 下线信息专题：删除 info_special 表
 -- 关联变更：前端 /info/special、/info/special/detail/:id、/info/special/manage 三个页面删除；

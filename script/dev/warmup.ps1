@@ -13,6 +13,8 @@
 param(
     [string]$BaseUrl = 'http://localhost:8083',
     [string]$Username = 'admin',
+    # 注意：admin/admin123 为本地/演示环境默认账号，仅用于本机预热；
+    #   生产环境必须修改管理员默认密码，切勿在生产沿用 admin123。
     [string]$Password = 'admin123',
     [int]$WaitSeconds = 240
 )

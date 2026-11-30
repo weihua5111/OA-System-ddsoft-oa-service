@@ -71,6 +71,13 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 20261201-陈伟华：本模块测试用 ReflectionTestUtils（org.springframework.test.util），
+             但未引入 spring-boot-starter-test，需单独声明 spring-test；版本由 BOM 管理。 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>

@@ -10,12 +10,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.personnel.service.PersonnelImportExportService;
 import org.flowengine.admin.domain.model.personnel.entity.EmployeePO;
+import org.flowengine.admin.domain.model.personnel.entity.WageItemPO;
+import org.flowengine.admin.domain.model.personnel.repository.WageRepository;
 import org.flowengine.admin.web.personnel.dto.EmployeeImportDTO;
 import org.flowengine.admin.web.personnel.dto.ImportResultDTO;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -35,6 +38,8 @@ public class PersonnelImportExportServiceImpl implements PersonnelImportExportSe
 
     private static final String EMPLOYEE_IMPORT_TEMPLATE = "员工导入模板";
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    private final WageRepository wageRepository;
 
     @Override
     public EmployeeImportDTO parseImportExcel(byte[] fileData) {
@@ -428,14 +433,47 @@ public class PersonnelImportExportServiceImpl implements PersonnelImportExportSe
             headers.add(createHeaderRow("姓名", "部门", "出勤天数", "基本工资", "绩效工资", "奖金", 
                     "加班费", "餐补", "交通补贴", "通讯补贴", "岗位津贴", "全勤奖", "其他补贴",
                     "应发合计", "社保扣款", "公积金", "个税", "迟到扣款", "缺勤扣款", "罚款", "其他扣款", "实发工资"));
-            
-            // TODO: 从数据库查询工资数据
+
+            // 查询工资明细并构造数据行
+            List<WageItemPO> items = wageRepository.selectItemsByWageId(wageId);
+            List<List<String>> data = new ArrayList<>();
+            for (WageItemPO item : items) {
+                List<String> row = new ArrayList<>();
+                row.add(nullSafe(item.getPersonnelName()));
+                row.add(nullSafe(item.getDepartmentName()));
+                row.add(numStr(item.getAttendanceDays()));
+                row.add(numStr(item.getBasePay()));
+                row.add(numStr(item.getMeritPay()));
+                row.add(numStr(item.getBonus()));
+                row.add(numStr(item.getOvertimePay()));
+                row.add(numStr(item.getMealAllowance()));
+                row.add(numStr(item.getTrafficAllowance()));
+                row.add(numStr(item.getCommunicationAllowance()));
+                row.add(numStr(item.getPositionAllowance()));
+                row.add(numStr(item.getFullAttendanceAllowance()));
+                row.add(numStr(item.getOtherAllowance()));
+                // 应发合计 = 各项收入之和（与 calculateWageItem 口径一致）
+                row.add(numStr(earningsOf(item)));
+                row.add(numStr(item.getSocialSecurity()));
+                row.add(numStr(item.getProvidentFund()));
+                row.add(numStr(item.getIndividualTax()));
+                row.add(numStr(item.getLateDeduction()));
+                row.add(numStr(item.getAbsenceDeduction()));
+                row.add(numStr(item.getPunishment()));
+                row.add(numStr(item.getOtherDeduction()));
+                // 实发 = 应发 - 各项扣款（与 calculateWageItem 口径一致）
+                row.add(numStr(realPayOf(item)));
+                data.add(row);
+            }
             
             ExcelWriter excelWriter = EasyExcel.write(outputStream).build();
             WriteSheet sheet = EasyExcel.writerSheet("工资单导出")
                     .head(headers)
                     .build();
             
+            if (!data.isEmpty()) {
+                excelWriter.write(data, sheet);
+            }
             excelWriter.finish();
             
         } catch (Exception e) {
@@ -443,5 +481,29 @@ public class PersonnelImportExportServiceImpl implements PersonnelImportExportSe
         }
         
         return outputStream.toByteArray();
+    }
+
+    private BigDecimal nvl(BigDecimal v) {
+        return v != null ? v : BigDecimal.ZERO;
+    }
+
+    private String numStr(BigDecimal v) {
+        return v != null ? v.stripTrailingZeros().toPlainString() : "";
+    }
+
+    private BigDecimal earningsOf(WageItemPO item) {
+        return nvl(item.getBasePay()).add(nvl(item.getMeritPay()))
+                .add(nvl(item.getBonus())).add(nvl(item.getOvertimePay()))
+                .add(nvl(item.getMealAllowance())).add(nvl(item.getTrafficAllowance()))
+                .add(nvl(item.getCommunicationAllowance())).add(nvl(item.getPositionAllowance()))
+                .add(nvl(item.getFullAttendanceAllowance())).add(nvl(item.getOtherAllowance()));
+    }
+
+    private BigDecimal realPayOf(WageItemPO item) {
+        BigDecimal deductions = nvl(item.getLateDeduction()).add(nvl(item.getAbsenceDeduction()))
+                .add(nvl(item.getPunishment())).add(nvl(item.getAbsenceDeduct()))
+                .add(nvl(item.getSocialSecurity())).add(nvl(item.getProvidentFund()))
+                .add(nvl(item.getIndividualTax())).add(nvl(item.getOtherDeduction()));
+        return earningsOf(item).subtract(deductions);
     }
 }

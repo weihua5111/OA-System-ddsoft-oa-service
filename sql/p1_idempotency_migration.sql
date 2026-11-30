@@ -1,3 +1,8 @@
+-- 【已并入 Flyway，勿再手工执行】
+--   列 client_msg_id  → V20261130_06__im_message_client_msg_id.sql（varchar(64)，与线上库一致）
+--   唯一索引          → V20261020_01__im_conversation_seq_and_read_cursor.sql
+-- 本文件写的 varchar(128) 与线上 actual 不一致，保留仅为历史归档。
+--
 -- P1-10 幂等性优化：添加 client_msg_id 字段和唯一约束
 -- 用于防止重复消息提交
 -- 执行前请备份数据库

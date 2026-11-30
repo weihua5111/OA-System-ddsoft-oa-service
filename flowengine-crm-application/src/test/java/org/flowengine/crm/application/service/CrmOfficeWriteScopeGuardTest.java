@@ -146,7 +146,8 @@ class CrmOfficeWriteScopeGuardTest {
     /* ---------------- 构造辅助 ---------------- */
 
     private TaskApplicationService taskService() {
-        return new TaskApplicationService(taskRepository, null, null);
+        // 事件发布、审批流、单据详情均不参与本用例（401/403 在 requireExists 里就抛出），置 null 即可
+        return new TaskApplicationService(taskRepository, null, null, null);
     }
 
     private static FeCrmSchedule schedule(Long ownerId, Long creatorId, Long deptId) {

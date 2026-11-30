@@ -91,7 +91,8 @@ public final class TaskConverter {
                 vo.goalIds(),
                 hideProject ? null : vo.projectIds(),
                 vo.monitorIds(), vo.readFlag(), vo.sortOrder(), vo.createBy(), vo.createTime(),
-                vo.updateBy(), vo.updateTime(), vo.customFields(), vo.setId());
+                vo.updateBy(), vo.updateTime(), vo.customFields(), vo.setId(),
+                vo.source(), vo.sourceId(), vo.bizType(), vo.bizId(), vo.bizName(), vo.sourceStatus(), vo.sourceUrl());
     }
 
     /**
@@ -147,7 +148,15 @@ public final class TaskConverter {
                 po.getUpdateBy(),
                 po.getUpdateTime(),
                 po.getCustomFields(),
-                po.getSetId()
+                po.getSetId(),
+                // 外部任务同步字段
+                po.getSource(),
+                po.getSourceId(),
+                po.getBizType(),
+                po.getBizId(),
+                po.getBizName(),
+                po.getSourceStatus(),
+                po.getSourceUrl()
         );
     }
 }

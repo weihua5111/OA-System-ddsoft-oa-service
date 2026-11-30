@@ -64,6 +64,19 @@ public interface OpinionMapper extends BaseMapper<OpinionPO> {
     List<OpinionPO> selectByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
 
     /**
+     * 取某人在当前实例+步骤的第一条意见ID（按创建时间、主键排序）。
+     *
+     * <p>「首次提交意见」附加操作的并发安全判定：只有插入后拿到的最早一条意见ID
+     * 与本次写入一致时才触发，避免两个并发请求都判定为首次。
+     */
+    @Select("SELECT id FROM fe_wf_opinion WHERE inst_id = #{instId} AND step_id = #{stepId} " +
+            "AND login_name = #{loginName} AND (del_flag = 0 OR del_flag IS NULL) " +
+            "ORDER BY create_time ASC, id ASC LIMIT 1")
+    Long selectFirstIdByInstIdAndStepIdAndLoginName(@Param("instId") String instId,
+                                                    @Param("stepId") String stepId,
+                                                    @Param("loginName") String loginName);
+
+    /**
      * 更新意见评分
      */
     @Update("UPDATE fe_wf_opinion SET score = #{score}, score_user_id = #{scoreUserId}, score_time = CURRENT_TIMESTAMP " +

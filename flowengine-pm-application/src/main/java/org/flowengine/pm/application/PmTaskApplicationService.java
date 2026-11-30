@@ -7,8 +7,13 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.event.TaskSyncBackEvent;
+import org.flowengine.common.core.domain.event.TaskSyncContext;
+import org.flowengine.common.core.domain.event.TaskSyncEvent;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmConfigs;
@@ -47,6 +52,8 @@ public class PmTaskApplicationService {
     private static final int MAX_LEVEL_DEFAULT = 5;
 
     private final PmTaskRepository taskRepository;
+    /** 任务同步到任务管理中心（collab_task 总表） */
+    private final ApplicationEventPublisher eventPublisher;
     private final PmTaskUserRepository taskUserRepository;
     private final PmTaskDepRepository depRepository;
     private final PmProjectRepository projectRepository;
@@ -190,7 +197,8 @@ public class PmTaskApplicationService {
         PmTask t = requireTask(id);
         permission.requireView(t.getProjectId());
         checkSecurityView(t);
-        Map<String, Object> m = toMap(t, null);
+        List<PmTask> projectTasks = taskRepository.selectByProjectId(t.getProjectId());
+        Map<String, Object> m = toMap(t, progressRollup.rollup(projectTasks));
         LambdaQueryWrapper<PmTaskUser> uw = new LambdaQueryWrapper<>();
         uw.eq(PmTaskUser::getTaskId, id);
         List<PmTaskUser> users = taskUserRepository.selectList(uw);
@@ -326,6 +334,7 @@ public class PmTaskApplicationService {
         taskRepository.updateWithVersion(pathPatch, null);
 
         saveTaskUsers(entity.getId(), participants, watchers);
+        publishSync(entity, "UPSERT");
         activityRecorder.record(projectId, "task", entity.getId(), "create", null);
         ruleEngine.fire(projectId, "create", "task", entity.getId(), null, null, null, false);
         if (entity.getAssigneeId() != null && !entity.getAssigneeId().equals(LoginHelper.getUserId())) {
@@ -469,6 +478,9 @@ public class PmTaskApplicationService {
             throw new ServiceException(entity.getVersion() != null ? "任务已被其他人修改，请刷新后重试" : "任务不存在或已被删除",
                     entity.getVersion() != null ? 409 : 500);
         }
+        // 同步必须用「旧值 + 本次改动」的快照：直接传 existing 会把旧标题/旧日期写回总表，
+        // 双向同步下等于用工作台的修改去覆盖原系统后又立刻被旧值冲掉
+        publishSync(mergeForSync(existing, entity), "UPSERT");
         activityRecorder.record(existing.getProjectId(), "task", existing.getId(), "update", diffs);
         for (Map<String, Object> d : diffs) {
             ruleEngine.fire(existing.getProjectId(), "field_change", "task", existing.getId(),
@@ -522,6 +534,8 @@ public class PmTaskApplicationService {
         }
         List<Map<String, Object>> diffs = activityRecorder.newDiffs();
         diffs.add(PmActivityRecorder.diff("status", existing.getStatus(), target.getKey()));
+        existing.setStatus(target.getKey());
+        publishSync(existing, "UPSERT");
         activityRecorder.record(existing.getProjectId(), "task", id, "transition", diffs);
         ruleEngine.fire(existing.getProjectId(), "status_change", "task", id, "status", existing.getStatus(), target.getKey(), false);
         if (existing.getAssigneeId() != null && !existing.getAssigneeId().equals(LoginHelper.getUserId())) {
@@ -529,6 +543,163 @@ public class PmTaskApplicationService {
                     "「" + existing.getTitle() + "」" + existing.getStatus() + " → " + target.getKey()
                             + (comment == null ? "" : "（" + comment + "）"), "task", id);
         }
+    }
+
+    /**
+     * 把项目任务同步到任务管理中心总表。
+     * 项目名作为 bizName，项目 ID 作为 bizId（监听器据此把 projectId 指回项目）。
+     */
+    private void publishSync(PmTask task, String action) {
+        // 双向同步防循环：总表回写引起的变更不再往总表发正向事件
+        if (TaskSyncContext.isBackSync()) {
+            log.debug("[TaskSync] 总表回写触发的 PM 任务变更，跳过正向同步: id={}", task.getId());
+            return;
+        }
+        try {
+            String projectName = null;
+            if (task.getProjectId() != null) {
+                PmProject project = projectRepository.selectById(task.getProjectId());
+                projectName = project == null ? null : project.getName();
+            }
+            eventPublisher.publishEvent(TaskSyncEvent.builder()
+                    .action(action)
+                    .source("PM")
+                    .sourceId(task.getId())
+                    .bizType("project")
+                    .bizId(task.getProjectId())
+                    .bizName(projectName)
+                    .title(task.getTitle())
+                    .description(task.getDescription())
+                    .taskType(task.getItemType())
+                    .sourceStatus(task.getStatus())
+                    .priority(task.getPriority())
+                    .ownerId(task.getAssigneeId())
+                    .creatorId(task.getCreatorId())
+                    .deptId(null)
+                    .startTime(toDateTime(task.getPlannedStart()))
+                    .deadline(toDateTime(task.getPlannedEnd()))
+                    .finishTime(task.getActualEnd())
+                    .build());
+        } catch (Exception e) {
+            log.warn("[TaskSync] 发布 PM 任务同步事件失败: id={}", task.getId(), e);
+        }
+    }
+
+    /** 旧实体 + 本次编辑字段，作为发往总表的同步快照 */
+    private PmTask mergeForSync(PmTask existing, PmTask entity) {
+        PmTask merged = new PmTask();
+        BeanUtils.copyProperties(existing, merged);
+        if (entity.getTitle() != null) merged.setTitle(entity.getTitle());
+        if (entity.getDescription() != null) merged.setDescription(entity.getDescription());
+        if (entity.getPriority() != null) merged.setPriority(entity.getPriority());
+        if (entity.getPlannedStart() != null) merged.setPlannedStart(entity.getPlannedStart());
+        if (entity.getPlannedEnd() != null) merged.setPlannedEnd(entity.getPlannedEnd());
+        if (entity.getEstimatedHours() != null) merged.setEstimatedHours(entity.getEstimatedHours());
+        if (entity.getRemainingHours() != null) merged.setRemainingHours(entity.getRemainingHours());
+        if (entity.getStoryPoints() != null) merged.setStoryPoints(entity.getStoryPoints());
+        if (entity.getProgress() != null) merged.setProgress(entity.getProgress());
+        if (entity.getIterationId() != null) merged.setIterationId(entity.getIterationId());
+        if (entity.getConstraintType() != null) merged.setConstraintType(entity.getConstraintType());
+        if (entity.getConstraintDate() != null) merged.setConstraintDate(entity.getConstraintDate());
+        if (entity.getSecurityRole() != null) merged.setSecurityRole(entity.getSecurityRole());
+        if (entity.getTags() != null) merged.setTags(entity.getTags());
+        if (entity.getExtraJson() != null) merged.setExtraJson(entity.getExtraJson());
+        if (entity.getIsMilestone() != null) merged.setIsMilestone(entity.getIsMilestone());
+        if (entity.getAssigneeId() != null) {
+            merged.setAssigneeId(entity.getAssigneeId());
+            merged.setAssigneeName(memberName(existing.getProjectId(), entity.getAssigneeId()));
+        }
+        return merged;
+    }
+
+    /* ---------------- 任务中心反向同步（20261130） ---------------- */
+
+    /**
+     * 任务中心工作台编辑同步副本后回写 PM 原任务。
+     *
+     * <p>只覆盖总表能维护的字段；不经过 {@link #update(PmTask)}，
+     * 避免项目工作流/权限/版本校验把系统回写当成用户编辑拒绝掉。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void applyCenterUpdate(TaskSyncBackEvent event) {
+        if (event == null || event.getSourceId() == null) {
+            return;
+        }
+        PmTask existing = taskRepository.selectById(event.getSourceId());
+        if (existing == null) {
+            log.warn("[TaskSyncBack] PM 原任务不存在，忽略回写: sourceId={}", event.getSourceId());
+            return;
+        }
+        PmTask patch = new PmTask();
+        patch.setId(existing.getId());
+        if (event.getTitle() != null) patch.setTitle(event.getTitle());
+        if (event.getDescription() != null) patch.setDescription(event.getDescription());
+        if (event.getPriority() != null) patch.setPriority(mapCenterPriority(event.getPriority()));
+        if (event.getProgress() != null) patch.setProgress(event.getProgress());
+        if (event.getOwnerId() != null) {
+            patch.setAssigneeId(event.getOwnerId());
+            patch.setAssigneeName(memberName(existing.getProjectId(), event.getOwnerId()));
+        }
+        LocalDate start = event.getStartTime() == null ? null : event.getStartTime().toLocalDate();
+        LocalDate end = event.getDeadline() == null ? null : event.getDeadline().toLocalDate();
+        if (start != null) patch.setPlannedStart(start);
+        if (end != null) patch.setPlannedEnd(end);
+        validateDates(start != null ? start : existing.getPlannedStart(),
+                end != null ? end : existing.getPlannedEnd());
+        if (event.getFinishTime() != null) patch.setActualEnd(event.getFinishTime());
+        if (event.getStatus() != null) {
+            String[] status = mapCenterStatus(event.getStatus());
+            if (status != null) {
+                patch.setStatus(status[0]);
+                patch.setStatusCategory(status[1]);
+            }
+        }
+        patch.setUpdateBy(event.getOperatorName() != null ? event.getOperatorName() : "task-center");
+        patch.setUpdateTime(LocalDateTime.now());
+        taskRepository.updateWithVersion(patch, null);
+        log.info("[TaskSyncBack] 回写 PM 任务: sourceId={}, operator={}",
+                event.getSourceId(), event.getOperatorId());
+    }
+
+    /** 任务中心删除同步副本后回写 PM：删除原任务（单条，总表子树已由工作台递归处理） */
+    @Transactional(rollbackFor = Exception.class)
+    public void applyCenterDelete(Long sourceId) {
+        if (sourceId == null || taskRepository.selectById(sourceId) == null) {
+            return;
+        }
+        taskRepository.deleteByIds(List.of(sourceId));
+        log.info("[TaskSyncBack] 回写删除 PM 任务: sourceId={}", sourceId);
+    }
+
+    /** 总表 9 态 → PM status key + statusCategory */
+    private String[] mapCenterStatus(Integer status) {
+        if (status == null) {
+            return null;
+        }
+        return switch (status) {
+            case 1, 2, 7 -> new String[]{"todo", "todo"};
+            case 3, 4, 5 -> new String[]{"doing", "doing"};
+            case 6 -> new String[]{"done", "done"};
+            case 8, 9 -> new String[]{"closed", "closed"};
+            default -> null;
+        };
+    }
+
+    /** 总表 1低/2中/3高/4紧急 → PM P0-P3 */
+    private String mapCenterPriority(Integer priority) {
+        if (priority == null) {
+            return null;
+        }
+        return switch (priority) {
+            case 1 -> "P3";
+            case 3 -> "P1";
+            case 4 -> "P0";
+            default -> "P2";
+        };
+    }
+
+    private LocalDateTime toDateTime(LocalDate date) {
+        return date == null ? null : date.atStartOfDay();
     }
 
     private Map<String, String> parseExtra(String json) {
@@ -582,6 +753,12 @@ public class PmTaskApplicationService {
             ww.in(PmWorklog::getTaskId, subtree);
             List<Long> worklogIds = worklogRepository.selectList(ww).stream().map(PmWorklog::getId).toList();
             taskRepository.deleteByIds(subtree);
+            // 同步删除整个子树在总表中的副本
+            for (Long deletedId : subtree) {
+                PmTask deleted = new PmTask();
+                deleted.setId(deletedId);
+                publishSync(deleted, "DELETE");
+            }
             depRepository.deleteByIds(depIds);
             taskUserRepository.deleteByIds(userIds);
             commentRepository.deleteByIds(commentIds);

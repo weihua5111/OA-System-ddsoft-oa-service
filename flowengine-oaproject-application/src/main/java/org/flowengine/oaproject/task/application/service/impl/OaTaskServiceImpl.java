@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.event.TaskSyncBackEvent;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.converter.TaskConverter;
@@ -18,10 +19,12 @@ import org.flowengine.oaproject.task.application.service.OaTaskService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
 import org.flowengine.oaproject.task.infrastructure.entity.*;
 import org.flowengine.oaproject.task.infrastructure.mapper.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Locale;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -57,6 +60,8 @@ public class OaTaskServiceImpl implements OaTaskService {
     private final OaTaskConfigService configService;
     private final OaTaskAutomationService automationService;
     private final OaTaskCalendarSync calendarSync;
+    /** 任务中心反向同步：同步副本的编辑/删除回写 CRM / PM 原系统 */
+    private final ApplicationEventPublisher eventPublisher;
 
     public OaTaskServiceImpl(CollabTaskMapper taskMapper,
                              CollabTaskMemberMapper memberMapper,
@@ -70,7 +75,8 @@ public class OaTaskServiceImpl implements OaTaskService {
                              OaTaskNotifyService notifyService,
                              OaTaskConfigService configService,
                              OaTaskAutomationService automationService,
-                             OaTaskCalendarSync calendarSync) {
+                             OaTaskCalendarSync calendarSync,
+                             ApplicationEventPublisher eventPublisher) {
         this.taskMapper = taskMapper;
         this.memberMapper = memberMapper;
         this.dependencyMapper = dependencyMapper;
@@ -84,6 +90,49 @@ public class OaTaskServiceImpl implements OaTaskService {
         this.configService = configService;
         this.automationService = automationService;
         this.calendarSync = calendarSync;
+        this.eventPublisher = eventPublisher;
+    }
+
+    /**
+     * 同步副本写操作回写原系统（20261130）。
+     *
+     * <p>只有 source=CRM/PM 且带 sourceId 的副本才回写；任务中心原生任务没有来源，直接跳过。
+     * 回写失败只记日志，不影响工作台本身的保存结果。
+     */
+    private void publishBackSync(CollabTaskPO po, String action, Long userId, String userName) {
+        if (po == null || po.getSource() == null || po.getSourceId() == null) {
+            return;
+        }
+        String source = po.getSource().toUpperCase(Locale.ROOT);
+        if (!"CRM".equals(source) && !"PM".equals(source)) {
+            return;
+        }
+        try {
+            eventPublisher.publishEvent(TaskSyncBackEvent.builder()
+                    .action(action)
+                    .source(source)
+                    .sourceId(po.getSourceId())
+                    .title(po.getTitle())
+                    .description(po.getDescription())
+                    .taskType(po.getType())
+                    .status(po.getStatus())
+                    .priority(po.getPriority())
+                    .ownerId(po.getOwnerId())
+                    .progress(po.getProgress())
+                    .startTime(po.getPlanStart())
+                    .deadline(po.getPlanEnd() != null ? po.getPlanEnd() : po.getDueDate())
+                    .finishTime(po.getCompleteTime())
+                    .participantIds(po.getParticipantIds())
+                    .bizType(po.getBizType())
+                    .bizId(po.getBizId())
+                    .bizName(po.getBizName())
+                    .operatorId(userId)
+                    .operatorName(userName)
+                    .build());
+        } catch (Exception e) {
+            log.warn("[TaskSyncBack] 发布回写事件失败: taskId={}, source={}, sourceId={}",
+                    po.getId(), source, po.getSourceId(), e);
+        }
     }
 
     // ==================== 基础 CRUD ====================
@@ -99,6 +148,8 @@ public class OaTaskServiceImpl implements OaTaskService {
         qw.eq(query.status() != null, CollabTaskPO::getStatus, query.status());
         qw.eq(query.priority() != null, CollabTaskPO::getPriority, query.priority());
         qw.eq(query.projectId() != null, CollabTaskPO::getProjectId, query.projectId());
+        // 按关联业务取数（客户 / 项目 / 合同等模块的任务面板与任务中心同源）
+        applyBizFilters(qw, query);
         qw.eq(query.ownerId() != null, CollabTaskPO::getOwnerId, query.ownerId());
         qw.eq(query.creatorId() != null, CollabTaskPO::getCreatorId, query.creatorId());
         // 截止日期范围：起/止分别用 ge/le，避免 eq 连到同一字段导致范围恒空
@@ -109,7 +160,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         }
         // P1-10：补齐原被前端 toQuery 丢弃的筛选条件
         applyAdvancedFilters(qw, query);
-        //  数据范围服务端强制（P0-05）：原主查询全量返回，
+        // 数据范围服务端强制（P0-05）：原主查询全量返回，
         // MEMBER=self 的矩阵只在前端展示用，抓包即可越权读全员任务
         applyDataScope(qw);
         applyOrdering(qw, query);
@@ -189,6 +240,10 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setProjectId(dto.projectId());
         po.setModuleId(dto.moduleId());
         po.setDeptId(dto.deptId());
+        // 保存任务与模块的关联，模块任务面板据此取数
+        po.setBizType(dto.bizType());
+        po.setBizId(dto.bizId());
+        po.setBizName(dto.bizName());
         po.setPlanStart(dto.planStart());
         po.setPlanEnd(dto.planEnd());
         po.setDueDate(dto.dueDate());
@@ -234,7 +289,6 @@ public class OaTaskServiceImpl implements OaTaskService {
         taskMapper.insert(po);
         // 负责人成员：手选负责人非创建人时姓名服务端不可知（前端展示走 CSV 映射，成员表存 null 名可接受，
         // 与 addTeamWorker 同口径），仅创建人本人时写入其姓名。
-        //
         saveMember(po.getId(), ownerId, Objects.equals(ownerId, userId) ? userName : null, "owner");
         writeLog(po.getId(), "create", "创建任务", null, po.getTitle(), userId, userName);
         // P1-06：创建即生成应读名单（负责人/参与人/抄送人）
@@ -273,7 +327,7 @@ public class OaTaskServiceImpl implements OaTaskService {
             po.setPriority(dto.priority());
         }
         if (dto.parentId() != null && !Objects.equals(dto.parentId(), po.getParentId())) {
-            //  移动父级必须防环 + 重算整棵子树层级（P0-11）：
+            // 移动父级必须防环 + 重算整棵子树层级（P0-11）：
             // 原实现直改 parentId，可造 A→B→A 环，且 level/rootId 全部失真
             CollabTaskPO parent = requireTask(dto.parentId(), "父任务不存在: id=" + dto.parentId());
             assertNoCycle(po.getId(), dto.parentId());
@@ -291,6 +345,12 @@ public class OaTaskServiceImpl implements OaTaskService {
         }
         if (dto.moduleId() != null) {
             po.setModuleId(dto.moduleId());
+        }
+        // 关联业务一并改动（传空即可解绑，模块面板立即不再显示）
+        if (dto.bizType() != null || dto.bizId() != null || dto.bizName() != null) {
+            po.setBizType(dto.bizType());
+            po.setBizId(dto.bizId());
+            po.setBizName(dto.bizName());
         }
         if (dto.planStart() != null) {
             po.setPlanStart(dto.planStart());
@@ -354,6 +414,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
         taskMapper.updateById(po);
+        publishBackSync(po, "UPSERT", userId, userName);
         writeLog(po.getId(), "update", "更新任务", before, describe(po), userId, userName);
         // P2-15：日期/负责人变化同步日程
         calendarSync.sync(po);
@@ -365,12 +426,17 @@ public class OaTaskServiceImpl implements OaTaskService {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         LocalDateTime now = LocalDateTime.now();
-        //  整棵子树递归软删（P0-09）：原只删直接子任务，
+        // 整棵子树递归软删（P0-09）：原只删直接子任务，
         // 5 层嵌套下孙任务成孤儿；成员/依赖按子树全量清理，避免悬空引用
         List<Long> subtreeIds = taskMapper.selectSubtreeIds(id);
         // MP 逻辑删除仅置 del_flag=1，不填充删除人/删除时间；此处显式一并写入，
         // 保证回收站视图 delete_time 排序与 deleteBy/deleteTime 展示正常（B-P1-03）
         updateSoftDelete(id, userId, now);
+        publishBackSync(po, "DELETE", userId, userName);
+        // 子树中可能还有其它模块的同步副本：工作台整棵软删时逐个回写，避免原系统留下孤儿任务
+        for (Long childId : subtreeIds) {
+            publishBackSync(taskMapper.selectById(childId), "DELETE", userId, userName);
+        }
         taskMapper.softDeleteSubtree(id, userId);
         List<Long> allIds = new ArrayList<>(subtreeIds);
         allIds.add(id);
@@ -411,10 +477,10 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Transactional(rollbackFor = Exception.class)
     public void updateTaskStatus(Long id, Integer status, String reason, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
-        //  状态类端点补归属校验（P0-06）：原仅 update/delete/finish/assign
+        // 状态类端点补归属校验（P0-06）：原仅 update/delete/finish/assign
         // 校验，持 task:task:edit 的任意登录用户可改他人任务状态/进度
         assertTaskCollaborator(po, userId);
-        //  负责人可直接改任意状态（产品决策：跳跃限制只约束非负责人，
+        // 负责人可直接改任意状态（产品决策：跳跃限制只约束非负责人，
         // 负责人自管任务无需逐级流转）；非负责人仍按 P2-02 项目工作流/默认 9 态状态机校验
         if (!Objects.equals(po.getOwnerId(), userId)
                 && !configService.canTransition(po.getProjectId(), po.getStatus(), status)) {
@@ -441,7 +507,11 @@ public class OaTaskServiceImpl implements OaTaskService {
                     .eq(CollabTaskPO::getId, id)
                     .set(CollabTaskPO::getCompleteTime, null)
                     .set(CollabTaskPO::getActualEnd, null));
+            // 同步事件的载荷取自 po，必须同步清掉内存里的旧完成时间
+            po.setCompleteTime(null);
+            po.setActualEnd(null);
         }
+        publishBackSync(po, "UPSERT", userId, userName);
         // 原因并入 action_desc：日志表没有独立的 reason 列，加列要动迁移脚本，而这里只需要留痕展示
         String desc = (reason == null || reason.isBlank())
                 ? "状态变更"
@@ -458,7 +528,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     /**
-     *  action_desc 是 varchar(500)，用户手填的超长原因不截断会直接让
+     * action_desc 是 varchar(500)，用户手填的超长原因不截断会直接让
      * 日志插入报错，并把已生效的状态变更一起回滚——「改状态失败」远比「原因显示不全」严重。
      */
     private String truncate(String text, int max) {
@@ -478,6 +548,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
         taskMapper.updateById(po);
+        publishBackSync(po, "UPSERT", userId, userName);
         writeLog(id, "progress", "更新进度", before == null ? "" : String.valueOf(before), String.valueOf(progress), userId, userName);
     }
 
@@ -486,7 +557,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     public void finishTask(Long id, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
-        //  /finish 明确为「强制完成」语义（P0-08）：跳过提交验收顺序，
+        // /finish 明确为「强制完成」语义（P0-08）：跳过提交验收顺序，
         // 但拒绝从终态（已取消/已结束）完成，且独立留痕；常规完成仍走 submit→accept 正路
         if (Objects.equals(po.getStatus(), OaTaskStatus.COMPLETED)) {
             throw new ServiceException("任务已完成，无需重复操作");
@@ -504,6 +575,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setUpdateBy(userId);
         po.setUpdateTime(now);
         taskMapper.updateById(po);
+        publishBackSync(po, "UPSERT", userId, userName);
         writeLog(id, "finish", "强制完成（跳过提交验收）",
                 OaTaskStatus.nameOf(before), OaTaskStatus.nameOf(OaTaskStatus.COMPLETED), userId, userName);
         notifyTaskRelated(po, "finish", "任务已完成", "「" + po.getTitle() + "」已完成", 1, userId);
@@ -550,7 +622,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     public void rejectTask(Long id, String reason, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
-        //  负责人豁免驳回前置状态（负责人可从任意状态提交验收，驳回同口径）；
+        // 负责人豁免驳回前置状态（负责人可从任意状态提交验收，驳回同口径）；
         // 非负责人仍须待提交/待验收
         if (!Objects.equals(po.getOwnerId(), userId)
                 && !Objects.equals(po.getStatus(), OaTaskStatus.SUBMITTED)
@@ -562,6 +634,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
         taskMapper.updateById(po);
+        publishBackSync(po, "UPSERT", userId, userName);
         writeLog(id, "reject", "验收驳回", OaTaskStatus.nameOf(before), reason, userId, userName);
         // P1-02：驳回强提醒负责人，附驳回原因
         notifyUsers(po, List.of(po.getOwnerId()), "reject", "验收被驳回",
@@ -587,6 +660,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
         taskMapper.updateById(po);
+        publishBackSync(po, "UPSERT", userId, userName);
         saveMember(id, executorId, executorName, "owner");
         writeLog(id, "assign", "指派负责人",
                 before == null ? "未指派" : String.valueOf(before),
@@ -916,7 +990,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         memberMapper.delete(new LambdaQueryWrapper<CollabTaskMemberPO>()
                 .eq(CollabTaskMemberPO::getTaskId, id)
                 .eq(CollabTaskMemberPO::getUserId, workerId));
-        //  补操作日志：移除协作者（操作人ID取登录态）
+        // 补操作日志：移除协作者（操作人ID取登录态）
         writeLog(id, "teamworker", "移除协作者", null, String.valueOf(workerId), currentUserId(), userName);
     }
 
@@ -964,7 +1038,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         dep.setDepType(type);
         dep.setLagDays(lagDays == null || lagDays < 0 ? 0 : lagDays);
         dependencyMapper.insert(dep);
-        //  补操作日志：新增前置任务（操作人ID取登录态）
+        // 补操作日志：新增前置任务（操作人ID取登录态）
         writeLog(id, "predecessor", "新增前置任务", null, String.valueOf(predecessorId), currentUserId(), userName);
     }
 
@@ -973,7 +1047,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         dependencyMapper.delete(new LambdaQueryWrapper<CollabTaskDependencyPO>()
                 .eq(CollabTaskDependencyPO::getTaskId, id)
                 .eq(CollabTaskDependencyPO::getTargetTaskId, predecessorId));
-        //  补操作日志：删除前置任务（操作人取登录态）
+        // 补操作日志：删除前置任务（操作人取登录态）
         writeLog(id, "predecessor", "删除前置任务", String.valueOf(predecessorId), null,
                 currentUserId(), LoginHelper.getUsername());
     }
@@ -1033,7 +1107,7 @@ public class OaTaskServiceImpl implements OaTaskService {
             f.setUserId(userId);
             f.setCreateTime(LocalDateTime.now());
             favoriteMapper.insert(f);
-            //  补操作日志：收藏任务（仅实际新增时留痕）
+            // 补操作日志：收藏任务（仅实际新增时留痕）
             writeLog(id, "favorite", "收藏任务", null, null, userId, LoginHelper.getUsername());
         }
     }
@@ -1043,7 +1117,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         favoriteMapper.delete(new LambdaQueryWrapper<CollabTaskFavoritePO>()
                 .eq(CollabTaskFavoritePO::getTaskId, id)
                 .eq(CollabTaskFavoritePO::getUserId, userId));
-        //  补操作日志：取消收藏
+        // 补操作日志：取消收藏
         writeLog(id, "favorite", "取消收藏", null, null, userId, LoginHelper.getUsername());
     }
 
@@ -1324,11 +1398,39 @@ public class OaTaskServiceImpl implements OaTaskService {
         LambdaQueryWrapper<CollabTaskPO> qw = new LambdaQueryWrapper<>();
         qw.eq(query != null && query.status() != null, CollabTaskPO::getStatus, query == null ? null : query.status());
         qw.eq(query != null && query.projectId() != null, CollabTaskPO::getProjectId, query == null ? null : query.projectId());
+        applyBizFilters(qw, query);
         qw.eq(query != null && query.ownerId() != null, CollabTaskPO::getOwnerId, query == null ? null : query.ownerId());
         applyAdvancedFilters(qw, query);
         applyDataScope(qw);
         qw.orderByAsc(CollabTaskPO::getSortOrder).orderByAsc(CollabTaskPO::getId);
         return taskMapper.selectList(qw);
+    }
+
+    /**
+     * 任务与模块的关系过滤。
+     *
+     * <p>总表 collab_task 是所有任务的唯一展示入口：CRM / PM / 任务中心新建的任务都落在这里，
+     * 每条任务带 source + biz_type + biz_id。模块（客户 / 项目 / 合同 / ...）的任务面板
+     * 只需传自己的 biz_type + biz_id，即可看到「凡关联到本模块的任务」，与任务来自哪个模块无关。
+     *
+     * <p>历史任务中心原生任务只填了 project_id、没有 biz_*，项目面板额外用 project_id 兜底，
+     * 避免老数据突然从项目任务面板消失。
+     */
+    private void applyBizFilters(LambdaQueryWrapper<CollabTaskPO> qw, OaTaskQueryDTO q) {
+        if (q == null) {
+            return;
+        }
+        qw.eq(hasText(q.source()), CollabTaskPO::getSource, q.source());
+        if (!hasText(q.bizType()) && q.bizId() == null) {
+            return;
+        }
+        qw.and(w -> {
+            w.eq(hasText(q.bizType()), CollabTaskPO::getBizType, q.bizType())
+                    .eq(q.bizId() != null, CollabTaskPO::getBizId, q.bizId());
+            if ("project".equalsIgnoreCase(q.bizType()) && q.bizId() != null) {
+                w.or().eq(CollabTaskPO::getProjectId, q.bizId());
+            }
+        });
     }
 
     /** P1-10 高级筛选：仅逾期/仅阻塞/风险/类型/父任务（阻塞=风险级≥3，与甘特 bar-blocked 同口径） */
@@ -1448,7 +1550,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     private String generateTaskNo() {
-        //  雪花 ID 后缀替代毫秒时间戳（P0-10）：并发创建不再撞 uk_collab_task_no
+        // 雪花 ID 后缀替代毫秒时间戳（P0-10）：并发创建不再撞 uk_collab_task_no
         return "CT" + IdWorker.getId();
     }
 

@@ -137,6 +137,8 @@ logging:
 # 安全加固：OSS密钥支持环境变量配置，优先使用环境变量，否则使用开发环境默认值
 # 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
 # 使用方式：设置环境变量 OSS_ACCESS_SECRET 覆盖默认值
+# 安全提示：下方默认值随源码公开、视为已泄露；生产部署必须注入强随机值覆盖，
+#   否则拿到默认值可伪造任意文件的临时访问 URL 签名（prod 自检 ProdSecretGuard 已纳入此项）。
 oss:
   access-secret: ${OSS_ACCESS_SECRET:flowengine-default-oss-secret}
   # 临时访问 URL 的签名算法：hmac-sha256（标准 MAC）或 legacy-sha1（与未升级的 OSS 网关保持契约）。
@@ -568,9 +570,9 @@ security:
     # 写接口恢复走正常的注解鉴权链路。
 
 # SMS4J 配置
-sms4j:
-  # 关闭 SMS4J 自带开机 Banner（避免控制台 ASCII 艺术乱码）
-  is-print: false
+# 注：SMS4J 3.3.5 的 SmsConfig.isPrint 没有配置绑定（该类无 @ConfigurationProperties，
+#     全仓库也没有 setter 调用），写 sms4j.is-print / sms.is-print 都不生效。
+#     开机 ASCII Banner 的关闭在 SmsAutoConfiguration#disableSms4jBanner() 中完成。
 
 # 多租户配置
 tenant:
@@ -595,12 +597,13 @@ tenant:
   #       等于「本该拒绝的写操作静默写进默认租户」。本开关只管 HTTP 写请求，
   #       异步线程/定时任务不受影响。
   #   off     —— 关闭
-  #   log     —— 只打 WARN（默认值，用于上线前摸底，不阻断业务）
-  #   enforce —— 直接返回 403，不再落库
-  # 推进：先跑 log 观察 [TenantWriteGuard] 日志 → 给合法调用方补租户上下文或加入
-  #       exclude-paths → 置 enforce 并写进生产配置基线。
+  #   log     —— 只打 WARN（显式降级选项，用于上线前摸底，不阻断业务）
+  #   enforce —— 直接返回 403，不再落库（默认）
+  # 默认取 enforce：无租户上下文的写操作不该静默落进默认租户。
+  # 确需观察期可显式设 TENANT_WRITE_GUARD_MODE=log，观察 [TenantWriteGuard] 日志
+  # 并给合法调用方补租户上下文或加入 exclude-paths，再回到 enforce。
   write-guard:
-    mode: ${TENANT_WRITE_GUARD_MODE:log}
+    mode: ${TENANT_WRITE_GUARD_MODE:enforce}
     exclude-paths: ${TENANT_WRITE_GUARD_EXCLUDE_PATHS:/auth/**,/sso/**,/login,/register,/logout,/actuator/**,/files/**,/guest/**,/profile/**,/error}
   # 排除表
   excludes:
@@ -735,22 +738,24 @@ flowengine:
       # 生产必填：官方安装包签名者证书指纹（SHA256，多个逗号分隔）。留空=不校验签名者，仅用于灰度
       required-signer-fingerprints: ${FLOWENGINE_AUTH_DEVICE_ATTEST_SIGNERS:}
   # ── 弱默认密钥自检 ──────────────────────────────────────────────────
-  # ProdSecretGuard 在启动期检查 5 项敏感配置（JWT 密钥 / 文件下载签名密钥 /
-  #   OSS 签名密钥 / 数据源口令 / Actuator 口令）是否仍是随源码分发的默认值，并在日志里汇总列出。
+  # ProdSecretGuard 在启动期检查 6 项敏感配置（JWT 密钥 / 文件下载签名密钥 /
+  #   OSS 签名密钥 / 数据源口令 / Actuator 口令 / OnlyOffice 回调验签密钥）
+  #   是否仍是随源码分发的默认值，并在日志里汇总列出。
   #
-  # 【默认行为 = 只告警，不影响启动】配置一律保持「有环境变量用环境变量、没有就用默认值」的
-  #   既有语义，自检结果不阻断任何环境的启动。这是刻意的取舍：部署可用性优先。
+  # 【默认行为 = fail-fast】enforce-secrets 默认 true，只要仍有默认密钥就拒绝启动。
+  #   「忘记配置」必须表现为启动失败，而不是静默带着公开密钥运行。
+  #   例外：dev profile 在 application-dev.yml 显式覆盖为 false，本地用公开兜底密钥开箱即用；
+  #   prod 与其他 profile 均读本段的 true，不受 dev 覆盖影响。
+  #   本地要验证自检时设 FLOWENGINE_ENFORCE_SECRETS=true 即可恢复严格模式。
   #
-# 【strict-prod-secrets】true 时，prod profile 下若仍有默认密钥则拒绝启动（fail-closed）；
-  #   dev / local 永远只告警，本地开发体验不受影响。
-  #   默认值由 false 改为 true ——
-  #   生产环境必须显式注入全部密钥环境变量才能启动，这是审计验收标准
-  #   「未设环境变量启动失败」的落地；本地开发仍只告警，不受影响。
-  #   需要在无密钥的生产/预发环境临时放行时，显式设 SECURITY_STRICT_PROD_SECRETS=false。
+  # 【为什么不再用 profile 名判断生产】上手文档引导用 dev profile 启动，
+  #   照文档部署的生产实例此前会因为「不是 prod」而绕过全部自检。是否强制改为显式声明。
+  #   strict-prod-secrets 保留为旧开关的兼容别名，仅用于覆盖老部署配置。
   #
   # 注意键前缀：这里是 flowengine.security.*，与顶层 security.excludes（SecurityProperties
   #   绑定）无关。刻意分开，避免把安全自检开关误当成排除列表体系的一部分。
   security:
+    enforce-secrets: ${FLOWENGINE_ENFORCE_SECRETS:true}
     strict-prod-secrets: ${SECURITY_STRICT_PROD_SECRETS:true}
   cors:
     # CORS 允许来源白名单，逗号分隔，四处共用：CorsSecurityConfig（MVC 全局 /**）、
@@ -786,10 +791,12 @@ flowengine:
     #   GET  /resource/email/code  60s /     5 次 / 邮箱（非 IP，按 key="#email"）
     #   POST /api/login            60s /    20 次 / IP
     #
-    # 【残余风险，如实说明】IP 维度的三处取 IP 走 ServletUtils.getClientIP()，
-    #   该方法无条件信任 X-Forwarded-For 等 5 个客户端可设的头（SEC-21-02 未修），
-    #   攻击者每次换一个 XFF 就能拿到新桶绕过 ⇒ 这三个限流提高的是攻击成本，不是封死。
-    #   真正的账号级爆破防护仍要靠 SysLoginService 的 pwd_err_cnt 计数锁定（见 SEC-21-03）。
+    # 【转发头的信任边界】IP 维度的三处取 IP 走 ServletUtils.getClientIP()：
+    #   已实现可信代理判定，仅当直连来源是 trustedProxyChecker 认可的代理时才采信
+    #   X-Forwarded-For 等转发头，并从右向左取第一个非可信地址；非代理直连一律用 remoteAddr。
+    #   默认只信任环回地址，反向代理部署须显式配置 FLOWENGINE_TRUSTED_PROXY_NETS，
+    #   否则转发头被忽略、同一出口 IP 下的用户共用一个限流桶。
+    #   账号级爆破防护仍要靠 SysLoginService 的 pwd_err_cnt 计数锁定（见 SEC-21-03）。
     #   不受此影响的只有 /resource/email/code（按邮箱分键，不读客户端 IP）。
     #
     # 【部署注意】/api/login 是 20 次/分钟/IP。同一出口 IP 办公（NAT）时，
@@ -1432,17 +1439,20 @@ websocket:
 # 开发时间：2026-09-07
 # 作者：chenweihua
 kkfileview:
-  # 是否启用kkFileView
-  enabled: true
-  # 是否自动启动kkFileView进程
-  # true: 主项目启动时自动启动kkFileView，关闭时自动关闭
-  # false: kkFileView需要手动启动
-  # 部署：容器里没有 kkFileView 的本机进程可拉起，
-  #   打包部署时用 KKFILEVIEW_AUTO_START=false 关掉自动拉起，
-  #   再用 KKFILEVIEW_SERVER_URL 指向真正提供服务的地址（容器服务名或宿主机端口）。
-  auto-start: ${KKFILEVIEW_AUTO_START:true}
-  # kkFileView服务地址
+  # 预览入口开关：默认开启；不需要预览的部署显式设 KKFILEVIEW_ENABLED=false 收口。
+  enabled: ${KKFILEVIEW_ENABLED:true}
+  # kkFileView 不再随本仓库分发源码，也不由主应用拉起进程。
+  # 使用方自行下载官方发行包、独立部署；主应用只按 server-url 调用。
+  auto-start: ${KKFILEVIEW_AUTO_START:false}
+  # kkFileView 服务地址；生产改为独立部署地址，禁止把 8012 暴露到公网。
   server-url: ${KKFILEVIEW_SERVER_URL:http://localhost:8012}
+  # 交给 kkFileView 的 ?url= 参数校验：只放行明确配置的主机；
+  # 白名单为空时仅允许本地文件路径（OA 当前传的都是服务器本地路径），
+  # 避免文件表被写入外部 URL 后形成 OA → kkFileView 的 SSRF 转发链。
+  url-policy:
+    allowed-hosts: ${KKFILEVIEW_ALLOWED_HOSTS:}
+    allow-internal-hosts: ${KKFILEVIEW_ALLOW_INTERNAL_HOSTS:false}
+    allowed-local-roots: ${KKFILEVIEW_ALLOWED_LOCAL_ROOTS:}
   # 是否启用缓存
   cache-enabled: true
   # 缓存目录

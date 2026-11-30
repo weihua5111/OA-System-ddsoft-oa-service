@@ -466,6 +466,29 @@ function buildProject(spec, index) {
     }
   }
 
+  // 有子任务的父级需求也必须处于可演示状态；首个交付子任务同步开工，父进度按叶子工时加权
+  projectTasks.forEach(t => {
+    if (t.parentId || t.statusCategory !== 'todo') return;
+    const children = projectTasks.filter(child => child.parentId === t.id);
+    if (!children.length) return;
+    const firstChild = children[0];
+    firstChild.status = 'doing';
+    firstChild.statusCategory = 'doing';
+    firstChild.progress = int(20, 45);
+    firstChild.actualStart = firstChild.plannedStart;
+    firstChild.consumed = Math.max(1, Math.round((firstChild.est * firstChild.progress) / 100));
+    firstChild.remaining = Math.max(1, firstChild.est - firstChild.consumed);
+    const weight = children.reduce((sum, child) => sum + child.est, 0);
+    t.status = 'doing';
+    t.statusCategory = 'doing';
+    t.progress = weight
+      ? Math.round(children.reduce((sum, child) => sum + child.est * child.progress, 0) / weight)
+      : 0;
+    t.actualStart = children.reduce((min, child) => !min || child.plannedStart < min ? child.plannedStart : min, null);
+    t.consumed = Math.max(2, Math.round((t.est * t.progress) / 100));
+    t.remaining = Math.max(2, t.est - t.consumed);
+  });
+
   // 依赖：叶子任务按阶段顺序串成 FS 链，再把相邻阶段首尾相连；覆盖前后置/搭接多种类型
   const leafTasks = projectTasks.filter(t => !projectTasks.some(x => x.parentId === t.id));
   if (leafTasks.length > 4) {
@@ -490,14 +513,19 @@ function buildProject(spec, index) {
       }
       prevLast = group[group.length - 1];
     });
+    // 父级需求依赖首个交付子任务，父任务抽屉也能看到真实的前后置关系
+    projectTasks.filter(t => !t.parentId).forEach(parent => {
+      const firstChild = projectTasks.find(t => t.parentId === parent.id);
+      link(parent, firstChild, 'FS', 0);
+    });
     // 尾部收尾任务与首个设计任务 FF，覆盖完成-完成类型
     if (stages.length >= 3) {
       const first = leafTasks.filter(t => t.si === stages[0]).sort((a, b) => a.plannedStart - b.plannedStart)[0];
       const last = leafTasks.filter(t => t.si === stages[stages.length - 1]).sort((a, b) => a.plannedStart - b.plannedStart)[0];
       link(first, last, 'FF', 2);
     }
-    // 参与人/关注人：kind 必须用后端识别的 participant/watcher（任务详情据此回显），隔几个任务铺一次
-    leafTasks.forEach((t, i) => {
+    // 参与人/关注人：kind 必须用后端识别的 participant/watcher（任务详情据此回显），父子任务都铺
+    projectTasks.forEach((t, i) => {
       if (i % 3 !== 0) return;
       taskUsers.push({ id: nid(), taskId: t.id, user: team[(i + 1) % team.length], kind: 'participant' });
       if (i % 6 === 0) {
@@ -804,7 +832,7 @@ function buildProject(spec, index) {
         createdAt: addDays(TODAY, -3)
       });
     }
-    // 任务评论：按叶子任务铺开，覆盖进行中与待办（待办以方案讨论/评审意见为主），
+    // 任务评论：父任务与叶子任务都铺开，覆盖进行中与待办（待办以方案讨论/评审意见为主），
     // 约 1/3 的评论带 @提及，约 1/3 的进行中任务有一条真正的「回复楼层」
     const commentPool = [
       '已与业务方确认验收口径，按当前方案推进。',
@@ -816,8 +844,7 @@ function buildProject(spec, index) {
       '上游供应商接口变更，需要重新对齐字段映射关系。',
       '这部分工作量比预估大，建议拆分出一个子任务并行推进。'
     ];
-    leafTasks.forEach((t, idx) => {
-      if (idx % 4 === 3) return;
+    projectTasks.forEach((t, idx) => {
       const authors = [t.assignee, spec.mgr, team[(t.taskNo + 1) % team.length]];
       const author = authors[idx % authors.length];
       const anchor = t.statusCategory !== 'todo' ? addDays(TODAY, -int(2, 18)) : addDays(TODAY, -int(1, 6));
@@ -837,9 +864,8 @@ function buildProject(spec, index) {
         });
       }
     });
-    // 任务附件：按阶段给对应交付物，避免所有任务都挂同一份文件
-    leafTasks.forEach((t, idx) => {
-      if (idx % 3 === 2) return;
+    // 任务附件：按阶段给对应交付物，父任务与叶子任务都挂载，避免所有任务都挂同一份文件
+    projectTasks.forEach(t => {
       const fileName = t.si <= 1
         ? `${t.title}-需求说明.docx`
         : t.si === 2
@@ -903,8 +929,8 @@ function buildProject(spec, index) {
         createdAt: addDays(TODAY, -int(0, 18)), text
       });
     });
-    // 任务活动：每个叶子任务补齐创建/流转/进度更新，抽屉活动页不再空白
-    leafTasks.forEach((t, idx) => {
+    // 任务活动：父子任务都补齐创建/流转/进度更新，抽屉活动页不再空白
+    projectTasks.forEach((t, idx) => {
       const created = addDays(TODAY, -int(12, 35));
       activities.push({
         id: nid(), projectId: id, targetType: 'task', targetId: t.id, action: 'create',
@@ -947,7 +973,7 @@ function buildProject(spec, index) {
     });
     // 1) 任务指派 / 到期 / 逾期（发给任务负责人）
     const assignNotified = new Set();
-    leafTasks.forEach((t, idx) => {
+    projectTasks.forEach((t, idx) => {
       const key = `${t.assignee.id}|${t.id}`;
       if (assignNotified.has(key)) return;
       assignNotified.add(key);
@@ -1130,6 +1156,8 @@ out.push('-- 20261127-chenweihua：PM 丰富演示数据（自动生成，勿手
 out.push('-- 生成器：script/demo/gen-pm-demo.mjs；清空 PM 业务表后重建；配置表（类型/规则/日历/费率）保留。');
 out.push('BEGIN;');
 out.push(`
+-- 审计表仅允许回收站物理清理事务写入的会话级开关；SET LOCAL 随事务结束自动失效
+SET LOCAL pm.activity.purge = 'on';
 DELETE FROM pm_recycle; DELETE FROM pm_daily_snapshot; DELETE FROM pm_activity; DELETE FROM pm_notification;
 DELETE FROM pm_attachment; DELETE FROM pm_comment; DELETE FROM pm_doc_version; DELETE FROM pm_document; DELETE FROM pm_doc_dir;
 DELETE FROM pm_baseline_item; DELETE FROM pm_baseline; DELETE FROM pm_change; DELETE FROM pm_issue; DELETE FROM pm_risk;

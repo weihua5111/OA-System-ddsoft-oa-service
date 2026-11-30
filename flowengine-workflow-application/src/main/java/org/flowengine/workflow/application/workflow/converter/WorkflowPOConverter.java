@@ -174,6 +174,17 @@ public interface WorkflowPOConverter {
     ProcOpinionVO toProcOpinionVO(ProcOpinionPO po);
     List<ProcOpinionVO> toProcOpinionVOList(List<ProcOpinionPO> poList);
 
+    /**
+     * 领域意见（已按协同工作配置过滤/脱敏）转旧流程任务 VO。
+     * opinionType 在领域模型里是 Integer，需走字符串代码转换而不是直接 String.valueOf。
+     */
+    @Mappings({
+        @Mapping(target = "opinionType", source = "opinionTypeStr"),
+        @Mapping(target = "postTime", source = "createTime")
+    })
+    ProcOpinionVO toProcOpinionVO(org.flowengine.workflow.domain.model.opinion.Opinion opinion);
+    List<ProcOpinionVO> toProcOpinionVOListFromDomain(List<org.flowengine.workflow.domain.model.opinion.Opinion> opinionList);
+
     // ========== RelatedData PO/VO ==========
     @Mappings({
         @Mapping(target = "dataId", ignore = true),
@@ -335,7 +346,7 @@ public interface WorkflowPOConverter {
     List<ProcSettingVO> toProcSettingVOList(List<ProcSettingPO> poList);
 
     // ========== ProcSetting 领域模型/VO 转换 ==========
-    //  第6批 DDD 分层整改：将 ProcSettingPO 替换为 ProcSetting 领域模型，
+    // 第6批 DDD 分层整改：将 ProcSettingPO 替换为 ProcSetting 领域模型，
     // 字段映射与上方 toProcSettingVO(ProcSettingPO) 逐字对齐（description 无来源保持 null，
     // createBy 走 parseSaTokenUserId 解析 SaToken 风格字符串）。
     default ProcSettingVO toProcSettingVOFromDomain(org.flowengine.workflow.domain.model.definition.ProcSetting po) {
@@ -414,7 +425,7 @@ public interface WorkflowPOConverter {
     }
 
     // ========== MonitorStat 领域模型/VO 转换 ==========
-    //  第 6 批 DDD 分层整改：接收领域模型 MonitorStat（MonitorStatRepository 端口出参）。
+    // 第 6 批 DDD 分层整改：接收领域模型 MonitorStat（MonitorStatRepository 端口出参）。
     // 字段映射与上方 toMonitorStatVO(MonitorStatPO) 逐字对齐。
     default MonitorStatVO toMonitorStatVOFromDomain(org.flowengine.workflow.domain.model.definition.MonitorStat po) {
         if (po == null) {
@@ -450,7 +461,7 @@ public interface WorkflowPOConverter {
     }
 
     // ========== InstTimingSubmit 领域模型/VO 转换 ==========
-    //  第 6 批 DDD 分层整改：接收领域模型 InstTimingSubmit（InstTimingSubmitRepository 端口出参）。
+    // 第 6 批 DDD 分层整改：接收领域模型 InstTimingSubmit（InstTimingSubmitRepository 端口出参）。
     // 字段映射与上方 toInstTimingSubmitVO(InstTimingSubmitPO) 逐字对齐
     // （procKey/stepName/targetUserId/targetUserName/submitType 无来源保持 null，reason 取 remark）。
     default InstTimingSubmitVO toInstTimingSubmitVOFromDomain(

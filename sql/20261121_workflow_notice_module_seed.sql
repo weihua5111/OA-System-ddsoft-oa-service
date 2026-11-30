@@ -1,3 +1,7 @@
+-- 【已并入 Flyway，勿再手工执行】正式迁移见
+-- script/ddl/postgresql/migrations/V20261130_08__notice_module_workflow_codes.sql
+-- （内容一致，多了 fe_oa_notice_module 不存在时的守卫）。
+--
 -- 流程待办/抄送通知接入内部消息中心（fe_oa_notice）的功能编码种子。
 -- 背景：通知页(/notification/notification)与铃铛列表按 fe_oa_notice.function_code
 -- join fe_oa_notice_module 取功能名作为条目标签；流程待办/抄送落库时 function_code

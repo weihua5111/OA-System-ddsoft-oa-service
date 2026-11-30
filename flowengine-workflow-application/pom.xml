@@ -67,6 +67,13 @@
             <artifactId>flowengine-application</artifactId>
         </dependency>
 
+        <!-- 数据源管理：附加操作执行SQL时按 connectionId 取连接；密码由该模块加密保存 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-database</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
         <!-- FlowEngine Common Result（统一响应） -->
         <dependency>
             <groupId>org.flowengine</groupId>

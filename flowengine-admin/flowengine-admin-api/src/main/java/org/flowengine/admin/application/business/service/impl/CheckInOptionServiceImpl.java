@@ -11,6 +11,7 @@ import org.flowengine.admin.application.business.dto.CheckInRemindDTO;
 import org.flowengine.admin.application.business.dto.CheckInUserItemDTO;
 import org.flowengine.admin.application.business.dto.UserRefDTO;
 import org.flowengine.admin.application.business.service.CheckInOptionService;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -63,8 +64,9 @@ public class CheckInOptionServiceImpl implements CheckInOptionService {
 
     @Override
     public boolean saveCheckInOption(CheckInOptionDTO option) {
-        // TODO: 实现保存逻辑
-        log.info("[考勤设置] 保存考勤配置: {}", option);
-        return true;
+        // 考勤打卡配置保存暂未支持：当前不存在 check_in_option 数据表/实体/仓储，
+        // 无法持久化。显式抛出异常而非假成功，避免前端误以为配置已保存。
+        log.warn("[考勤设置] 保存考勤配置未支持（缺少数据表基础设施）, option={}", option);
+        throw new ServiceException("考勤打卡配置保存功能尚未实现（缺少数据表支持），请等待后续版本");
     }
 }

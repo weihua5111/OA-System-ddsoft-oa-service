@@ -1,120 +1,103 @@
 {
+  "name": "oa-service",
   "required_files": [
     "LICENSE",
     "LICENSE.en.md",
-    "EULA.md",
     "COMMERCIAL.md",
     "TRADEMARK.md",
     "CLA.md",
-    "NOTICE"
+    "EULA.md",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
   ],
-  "forbidden": [
-    {
-      "pattern": "LicenseRef-DDSoft-2\\.1",
-      "paths": [
-        "LICENSE",
-        "EULA.md",
-        "package.json",
-        "NOTICE",
-        "README.md"
-      ]
-    },
-    {
-      "pattern": "LicenseRef-DDSoft-2\\.2",
-      "paths": [
-        "LICENSE",
-        "EULA.md",
-        "NOTICE",
-        "README.md"
-      ]
-    },
-    {
-      "pattern": "SPDX-License-Identifier:\\s*Elastic-2\\.0",
-      "paths": [
-        "LICENSE",
-        "LICENSE.en.md",
-        "NOTICE",
-        "README.md"
-      ]
-    },
-    {
-      "pattern": "\"license\"\\s*:\\s*\"MIT\"",
-      "paths": [
-        "package.json"
-      ]
-    },
-    {
-      "pattern": "example\\.com",
-      "paths": [
-        "LICENSE",
-        "EULA.md"
-      ]
-    }
-  ],
-  "name": "oa-service",
   "patterns": [
     {
-      "pattern": "LicenseRef-DDSoft-3\\.0",
+      "pattern": "LicenseRef-SiRuan-Open-1\\.0",
       "min": 1,
-      "paths": [
-        "LICENSE",
-        "LICENSE.en.md"
-      ]
+      "paths": ["LICENSE", "LICENSE.en.md", "NOTICE", "README.md", "THIRD_PARTY_NOTICES.md", "CONTRIBUTING.md", "SECURITY.md"]
     },
     {
-      "pattern": "Elastic License 2\\.0|Elastic License 2\\.0（ELv2）",
+      "pattern": "思软开放许可协议 1\\.0",
       "min": 1,
-      "paths": [
-        "LICENSE"
-      ]
+      "paths": ["LICENSE", "README.md", "NOTICE"]
     },
     {
-      "pattern": "少于 1000 人",
+      "pattern": "2026-11-30",
       "min": 1,
-      "paths": [
-        "LICENSE",
-        "EULA.md"
-      ]
+      "paths": ["LICENSE"]
+    },
+    {
+      "pattern": "2,400",
+      "min": 1,
+      "paths": ["LICENSE", "COMMERCIAL.md", "TRADEMARK.md"]
+    },
+    {
+      "pattern": "1,900",
+      "min": 1,
+      "paths": ["LICENSE", "COMMERCIAL.md", "TRADEMARK.md"]
+    },
+    {
+      "pattern": "被授权主体",
+      "min": 2,
+      "paths": ["LICENSE"]
     },
     {
       "pattern": "18826425029@qq\\.com",
-      "min": 2,
-      "paths": [
-        "LICENSE"
-      ]
-    },
-    {
-      "pattern": "竞争性使用",
-      "min": 2,
-      "paths": [
-        "LICENSE"
-      ]
-    },
-    {
-      "pattern": "setTechSupportText\\(\"技术支持\"\\)",
-      "min": 2,
-      "paths": [
-        "flowengine-modules"
-      ]
-    },
-    {
-      "pattern": "techSupportLink",
-      "min": 2,
-      "paths": [
-        "flowengine-modules"
-      ]
-    },
-    {
-      "pattern": "无须主动签署",
       "min": 1,
-      "paths": [
-        "LICENSE",
-        "EULA.md"
-      ]
+      "paths": ["LICENSE", "NOTICE", "COMMERCIAL.md"]
+    },
+    {
+      "pattern": "gitcode\\.com/chen-weihua/oa-web",
+      "min": 1,
+      "paths": ["LICENSE", "NOTICE", "COMMERCIAL.md", "README.md"]
+    },
+    {
+      "pattern": "printTechSupportBanner",
+      "min": 2,
+      "paths": ["flowengine-server/src/main/java/org/flowengine/DromaraApplication.java"]
+    },
+    {
+      "pattern": "技术支持",
+      "min": 2,
+      "paths": ["flowengine-server/src/main/java/org/flowengine/DromaraApplication.java"]
+    },
+    {
+      "pattern": "TECH_SUPPORT_TEXT|TECH_SUPPORT_LINK",
+      "min": 2,
+      "paths": ["flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/SysLoginSettingsServiceImpl.java"]
+    },
+    {
+      "pattern": "setIsPrint\\(false\\)",
+      "min": 1,
+      "paths": ["flowengine-common/flowengine-common-sms/src/main/java/org/flowengine/common/sms/config/SmsAutoConfiguration.java"]
+    }
+  ],
+  "forbidden": [
+    {
+      "pattern": "LicenseRef-DDSoft-(2\\.1|2\\.2|3\\.0)",
+      "paths": ["LICENSE", "LICENSE.en.md", "NOTICE", "README.md", "EULA.md", "COMMERCIAL.md", "TRADEMARK.md", "CLA.md", "CONTRIBUTING.md", "SECURITY.md"]
+    },
+    {
+      "pattern": "源码可见|Source-Available|source-available",
+      "paths": ["LICENSE", "LICENSE.en.md", "NOTICE", "README.md", "EULA.md", "COMMERCIAL.md", "TRADEMARK.md", "CONTRIBUTING.md", "SECURITY.md"]
+    },
+    {
+      "pattern": "SPDX-License-Identifier:\\s*(Elastic-2\\.0|MIT)\\b",
+      "paths": ["LICENSE", "LICENSE.en.md", "NOTICE", "README.md"]
+    },
+    {
+      "pattern": "少于 1000 人|竞争性使用|备案登记",
+      "paths": ["LICENSE", "LICENSE.en.md", "EULA.md", "COMMERCIAL.md", "README.md"]
+    },
+    {
+      "pattern": "仅限本单位自用|不得提供二次服务|衍生成果著作财产权归",
+      "paths": ["LICENSE", "LICENSE.en.md", "README.md", "COMMERCIAL.md", "TRADEMARK.md"]
     }
   ],
   "warnings": [
-    "登录模板允许将 techSupportText 置空（为空则不渲染），需结合许可第 9.9 条核查客户的配置。",
-    "许可 3.0 以 ELv2 为基础条款并附加 DDSoft 条款，对外只能标注 LicenseRef-DDSoft-3.0，禁止标注 Elastic-2.0 / ELv2。"
+    "本仓库的唯一许可条件是：启动成功时向标准输出打印「技术支持」运行标识（LICENSE 第 2 条）。改动 DromaraApplication 的启动输出、日志配置、启动脚本或容器日志采集规则时，须复核该标识是否仍完整输出。",
+    "对外只能标注 LicenseRef-SiRuan-Open-1.0，禁止标注 MIT / Elastic-2.0 / 任何 OSI 许可；移除运行标识须依 LICENSE 第 2.6 条取得书面授权（一般纳税人 2,400 元／主体／年，小规模 1,900 元／主体／年）。"
   ]
 }

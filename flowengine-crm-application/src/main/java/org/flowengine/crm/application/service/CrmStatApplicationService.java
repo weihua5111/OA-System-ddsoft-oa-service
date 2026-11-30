@@ -7,6 +7,7 @@ import org.flowengine.crm.api.vo.CrmBizComprehensiveVO;
 import org.flowengine.crm.api.vo.CrmBizGrowthVO;
 import org.flowengine.crm.api.vo.CrmCustomerStatVO;
 import org.flowengine.crm.api.vo.CrmDealRateVO;
+import org.flowengine.crm.api.vo.CrmDashboardBundleVO;
 import org.flowengine.crm.api.vo.CrmDashboardVO;
 import org.flowengine.crm.api.vo.CrmFinanceAnalysisVO;
 import org.flowengine.crm.api.vo.CrmForecastVO;
@@ -798,6 +799,38 @@ public class CrmStatApplicationService {
         }
         return rows;
     }
+
+    /**
+     * 工作台统计聚合：概览 + 漏斗 + 排名 + 六条月度趋势一次返回。
+     * 这些端点共用 crm:stat:view 权限与统计口径，拆成八个请求
+     * 会让浏览器同域并发排队；内部逐个复用原有方法，口径与单独调用完全一致。
+     * 趋势与漏斗/排名的日期窗口可以不同（趋势固定近 6 个月），故分两组入参。
+     */
+    public CrmDashboardBundleVO dashboardBundle(LocalDate dateStart, LocalDate dateEnd,
+                                                 LocalDate trendStart, LocalDate trendEnd,
+                                                 String rankDimension, String rankGroupBy) {
+        CrmStatQuery query = new CrmStatQuery()
+                .setDateStart(dateStart)
+                .setDateEnd(dateEnd)
+                .setDimension(rankDimension)
+                .setGroupBy(rankGroupBy);
+
+        CrmDashboardBundleVO bundle = new CrmDashboardBundleVO();
+        bundle.setDashboard(dashboard());
+        bundle.setFunnel(funnel(query));
+        bundle.setRank(rank(query));
+
+        Map<String, List<CrmBizComprehensiveVO>> trends = new LinkedHashMap<>();
+        for (String metric : BUNDLE_TREND_METRICS) {
+            trends.put(metric, bizComprehensive(metric, trendStart, trendEnd, null, null));
+        }
+        bundle.setTrends(trends);
+        return bundle;
+    }
+
+    /** 仪表盘六张指标卡的趋势口径，顺序即卡片顺序 */
+    private static final List<String> BUNDLE_TREND_METRICS = List.of(
+            "newCustomer", "newLead", "newOpportunity", "newOrder", "dealAmount", "received");
 
     /**
      * 业务增长统计（按年份 + 月份一行）。

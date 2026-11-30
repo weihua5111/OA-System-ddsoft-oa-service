@@ -51,6 +51,22 @@ public class KkFileViewProperties {
     private int cacheExpireDays = 7;
 
     /**
+     * 交给 kkFileView 的 URL 主机白名单。
+     * 为空时只接受服务器本地文件路径，避免可控的文件地址形成 SSRF 转发链。
+     */
+    private List<String> allowedHosts = List.of();
+
+    /**
+     * 是否允许白名单主机使用内网 / 环回地址。默认拒绝。
+     */
+    private boolean allowInternalHosts = false;
+
+    /**
+     * 允许交给 kkFileView 的本地根目录。为空时不限制路径。
+     */
+    private List<String> allowedLocalRoots = List.of();
+
+    /**
      * 转换配置
      */
     private ConvertConfig convert = new ConvertConfig();

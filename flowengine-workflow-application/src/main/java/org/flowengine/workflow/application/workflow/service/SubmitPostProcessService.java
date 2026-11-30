@@ -30,6 +30,8 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -96,6 +98,8 @@ public class SubmitPostProcessService {
     private static final String EVENT_COPY_TO = "copyTo";
     /** 启动子流程 */
     private static final String EVENT_START_FLOW = "startFlow";
+    /** 执行SQL */
+    private static final String EVENT_EXECUTE_SQL = "executeSql";
     /** 执行接口 */
     private static final String EVENT_EXECUTE_INTERFACE = "executeInterface";
     /** 执行事件 */
@@ -163,6 +167,10 @@ public class SubmitPostProcessService {
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
     // D3 会签（协同工作）运行时门槛 —— 进入步骤通知名单过滤
     private final CollaborationGateService collaborationGateService;
+    // SQL / 接口类附加操作执行器（外部调用不放在提交事务内）
+    private final AppendFunExecutorService appendFunExecutorService;
+    // 启动业务类附加操作（三种副本模式）
+    private final AppendFunStartFlowService appendFunStartFlowService;
 
     /**
      * 自身代理。
@@ -218,7 +226,7 @@ public class SubmitPostProcessService {
         }
 
         // ============================================================
-        //  FIX：之前用 completedTask.getProcessInstanceId()（Flowable PROC_INST_ID）
+        // FIX：之前用 completedTask.getProcessInstanceId()（Flowable PROC_INST_ID）
         //   查 fe_wf_inst_info / step_sign_user / inst_step，导致全部查不到（这些表的 inst_id 是 businessKey），
         //   进而 sponsorUsers/participantUsers 都为空 → nextStep 的 step_sign_user 写不进去，
         //   流程实例 inst_info.current_step_id 不更新，整个流程后续找不到当前待办人。
@@ -377,15 +385,23 @@ public class SubmitPostProcessService {
         }
 
         // ===== 步骤 4：步骤附加操作（procStepAppendFun）=====
-        try {
-            triggerStepAppendFun(instId, fromStepId, fromStepName,
-                    initResult.nextStepId, initResult.nextStepName, userId);
-        } catch (WorkflowBusinessException e) {
-            // 未实现的附加操作配置必须对调用方可见（开发时间：2026-09-11）
-            throw e;
-        } catch (Exception e) {
-            log.warn("[提交后处理] 触发步骤附加操作失败（不影响主流程）: instId={}, err={}", instId, e.getMessage());
-        }
+        // SQL / 接口属于外部调用，提交事务未结束前执行会拉长事务，
+        // 且失败不应回滚已经完成的审批；统一放到事务提交后执行。
+        final String nextStepId = initResult.nextStepId;
+        final String nextStepName = initResult.nextStepName;
+        final String appendInstId = instId;
+        final String appendFromStepId = fromStepId;
+        final String appendFromStepName = fromStepName;
+        final String appendUserId = userId;
+        runAfterCommit(() -> {
+            try {
+                triggerStepAppendFun(appendInstId, appendFromStepId, appendFromStepName,
+                        nextStepId, nextStepName, appendUserId);
+            } catch (Exception e) {
+                log.warn("[提交后处理] 触发步骤附加操作失败（不影响主流程）: instId={}, err={}",
+                        appendInstId, e.getMessage());
+            }
+        });
 
         log.info("[提交后处理] 完成: instId={}, nextStep={}, sponsor={}, participant={}, cc={}, ended=false",
                 instId, initResult.nextStepId, initResult.sponsorUsers.size(),
@@ -995,7 +1011,7 @@ public class SubmitPostProcessService {
             boolean stepArriveHandled = false;
             if (toStepId != null) {
                 stepArriveHandled = runAppendFunEvents(instInfo, toSetting, APPEND_FUN_STEP_ARRIVE,
-                        toStepId, toStepName, instId, userId);
+                        toStepId, toStepName, instId, userId, null);
             }
             // 兜底：如果步骤没有配置 stepArrive 附加操作，仍然按"流程到达"语义发送通知。
             // 对齐旧流程 ProcStepAppendFunThread.sendMsg 的 stepArrive 分支：每到一步必发通知。
@@ -1017,24 +1033,58 @@ public class SubmitPostProcessService {
             // 2. 触发 stepOut（离开旧步骤时的附加操作）
             if (fromStepId != null) {
                 runAppendFunEvents(instInfo, fromSetting, APPEND_FUN_STEP_OUT,
-                        fromStepId, fromStepName, instId, userId);
+                        fromStepId, fromStepName, instId, userId, null);
             }
 
-            // 3. 触发 stepFirstSubmitOpinion（首次提交意见时，附加在下一步骤）
-            // 旧逻辑：addOpinion 接口在新增意见时触发；提交任务时不再单独触发。
-            // 这里保留接口便于后续按需启用。
-            if (toStepId != null) {
-                runAppendFunEvents(instInfo, toSetting, APPEND_FUN_FIRST_SUBMIT_OPINION,
-                        toStepId, toStepName, instId, userId);
-            }
-
-            // 4. stepRead（流程被阅读）和 stepTimeOut（超时）不由提交链路触发，跳过。
+            // 3. stepFirstSubmitOpinion 由 OpinionApplicationService.addOpinion 在用户真正
+            //    提交意见时触发，并做「该步骤该用户第一条意见」判定；提交任务链路不再触发。
+            //    stepRead 由阅读接口触发，stepTimeOut 由定时扫描触发。
             log.info("[步骤附加操作] 完成: instId={}", instId);
         } catch (WorkflowBusinessException e) {
             throw e;
         } catch (Exception e) {
             log.warn("[步骤附加操作] 异常（不影响主流程）: instId={}, err={}", instId, e.getMessage());
         }
+    }
+
+    /**
+     * 供阅读/按钮等非提交链路触发步骤附加操作。
+     *
+     * @param triggerType 触发类型，取 APPEND_FUN_* 常量
+     * @param button      按钮触发时的按钮 key，其它场景传 null
+     */
+    public void triggerAppendFun(String instId, String stepId, String triggerType, String button, String userId) {
+        if (instId == null || instId.isBlank() || stepId == null || stepId.isBlank() || triggerType == null) {
+            return;
+        }
+        runAfterCommit(() -> {
+            try {
+                InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+                if (instInfo == null) {
+                    return;
+                }
+                StepSetting setting = selectStepSetting(
+                        instId, instInfo.getProcId(), instInfo.getProcKey(), stepId);
+                runAppendFunEvents(instInfo, setting, triggerType, stepId, null, instId, userId, button);
+            } catch (Exception e) {
+                log.warn("[步骤附加操作] 触发失败: type={}, instId={}, stepId={}, err={}",
+                        triggerType, instId, stepId, e.getMessage());
+            }
+        });
+    }
+
+    /** 有事务时等提交后再执行外部调用；无事务时立即执行。 */
+    private void runAfterCommit(Runnable action) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            action.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                action.run();
+            }
+        });
     }
 
     /**
@@ -1068,7 +1118,7 @@ public class SubmitPostProcessService {
                                        StepSetting setting,
                                        String appendFunType,
                                        String stepId, String stepName,
-                                       String instId, String userId) {
+                                       String instId, String userId, String triggerButton) {
         if (setting == null) {
             return false;
         }
@@ -1104,12 +1154,16 @@ public class SubmitPostProcessService {
             }
             Map<?, ?> appendFunList = (Map<?, ?>) appendFunListObj;
             // stepAppendFun 是 appendFunList 内的固定键，对齐旧 stepSet.stepAppendFun
+            // 20261130-chenweihua：新前端把 6 个触发槽位直接写在 appendFunList 下，
+            // 旧流程则多包一层 stepAppendFun。两种形状都要认，否则页面配了后端永远读不到。
             Object stepAppendFunObj = appendFunList.get("stepAppendFun");
-            if (!(stepAppendFunObj instanceof Map<?, ?>) || ((Map<?, ?>) stepAppendFunObj).isEmpty()) {
-                return false;
+            Map<?, ?> stepAppendFun = stepAppendFunObj instanceof Map<?, ?> nested
+                    ? nested
+                    : Map.of();
+            Object funListObj = appendFunList.get(appendFunType);
+            if (!(funListObj instanceof List<?>)) {
+                funListObj = stepAppendFun.get(appendFunType);
             }
-            Map<?, ?> stepAppendFun = (Map<?, ?>) stepAppendFunObj;
-            Object funListObj = stepAppendFun.get(appendFunType);
             if (!(funListObj instanceof List<?>) || ((List<?>) funListObj).isEmpty()) {
                 return false;
             }
@@ -1126,8 +1180,16 @@ public class SubmitPostProcessService {
                 if (event == null || event.isBlank()) {
                     continue;
                 }
+                // 按钮触发必须命中配置的按钮 key，否则点任意按钮都会执行全部附加操作。
+                if (APPEND_FUN_ASSIGN_BUTTON.equals(appendFunType)) {
+                    String configuredButton = strVal(funJson.get("button"));
+                    if (configuredButton == null || !configuredButton.equals(triggerButton)) {
+                        continue;
+                    }
+                }
                 try {
-                    executeAppendFunEvent(event, funJson, instInfo, stepId, stepName, instId, userId);
+                    executeAppendFunEvent(event, funJson, instInfo, stepId, stepName,
+                            instId, userId, appendFunType);
                     executedCount++;
                 } catch (WorkflowBusinessException e) {
                     throw e;
@@ -1154,7 +1216,7 @@ public class SubmitPostProcessService {
     private void executeAppendFunEvent(String event, Map<?, ?> funJson,
                                        InstInfoPO instInfo,
                                        String stepId, String stepName,
-                                       String instId, String userId) {
+                                       String instId, String userId, String triggerType) {
         switch (event) {
             case EVENT_SEND_MSG: {
                 List<String> targetUsers = resolveAppendFunUserList(funJson, instInfo, stepId);
@@ -1181,18 +1243,25 @@ public class SubmitPostProcessService {
                 }
                 break;
             }
+            case EVENT_EXECUTE_SQL:
+            case EVENT_EXECUTE_INTERFACE:
+                // 外部调用交给独立执行器，失败只写日志，不打断提交。
+                appendFunExecutorService.execute(event, funJson, instId, stepId, userId, triggerType);
+                break;
             case EVENT_START_FLOW:
+                // 三种副本模式：按配置人数启动新实例，首步人员按模式覆盖。
+                appendFunStartFlowService.start(funJson, instId, stepId, userId, triggerType);
+                break;
             case EVENT_DATA_STORAGE_CELL:
             case EVENT_DATA_STORAGE_COLUMN:
             case EVENT_DATA_STORAGE_SHEET:
-            case EVENT_EXECUTE_INTERFACE:
             case EVENT_EXECUTE_EVENT:
-                // 开发时间：2026-09-11 作者：chenweihua —
-                // 未实现事件禁止静默成功，避免「配了不生效」的假可用
-                log.error("[步骤附加操作] 未实现事件被触发: event={}, instId={}, stepId={}",
+                // 旧实现直接抛异常会让整笔审批回滚；
+                // 保留「配了不生效」的可见性，但改为落日志，不阻断主流程。
+                log.warn("[步骤附加操作] 未实现事件被触发: event={}, instId={}, stepId={}",
                         event, instId, stepId);
-                throw WorkflowBusinessException.internal(
-                        "步骤附加操作未实现: " + event + "（请移除该配置或等待功能上线）");
+                appendFunExecutorService.recordUnsupported(event, instId, stepId, userId, triggerType);
+                break;
             default:
                 log.warn("[步骤附加操作] 未知事件类型: event={}", event);
         }
@@ -1429,7 +1498,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
     private void resolveUserGroupList(Object groupListObj, String userGroupKey, String userArrKey,
                                       InstInfoPO instInfo, String stepId, String currentUserId,
                                       String starterId, List<String> outList) {
-        //  改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
+        // 改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
         // 其余类型配置值（指定步骤 key/角色/职位/部门/表单字段/条件列表）全丢，解析恒空
         UserResolveContext ctx = UserResolveContext.builder()
                 .instId(instInfo != null ? instInfo.getInstId() : null)
@@ -1536,7 +1605,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                 if (copyArr == null) {
                     copyArr = map.get("copy");
                 }
-                //  归一化为 copyUserGroup/copy 后走统一解析，
+                // 归一化为 copyUserGroup/copy 后走统一解析，
                 // 兼容存量 userGroup/userList 契约，且非 user 型配置值不再丢失
                 @SuppressWarnings("unchecked")
                 Map<String, Object> normalized = new HashMap<>((Map<String, Object>) map);

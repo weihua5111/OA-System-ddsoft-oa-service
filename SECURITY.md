@@ -17,7 +17,11 @@
 
 ## 已知安全基线
 
-生产部署必须按 `docs/20261017-生产部署安全指南.md` 注入全部密钥类环境变量，
-并保持 `SECURITY_STRICT_PROD_SECRETS=true`。随源码分发的默认值一律视为已公开，不得用于生产。
+生产部署必须按 [`PRODUCTION-SECURITY.md`](./PRODUCTION-SECURITY.md) 注入全部密钥类环境变量。
+密钥自检在 prod 等 profile 默认 fail-fast；dev profile 为本地开箱用默认放行
+（在 `application-dev.yml` 显式覆盖为 `false`），要在 dev 验证严格模式设 `FLOWENGINE_ENFORCE_SECRETS=true`。
+随源码分发的默认值一律视为已公开，不得用于生产。
 
-本项目的许可为 DDSoft Source-Available 2.2（非 OSI 开源许可），详见 `LICENSE`。
+本项目的许可为《思软开放许可协议 1.0》（`LicenseRef-SiRuan-Open-1.0`），详见 `LICENSE`。
+启动成功时打印的「技术支持」运行标识属许可条件，安全整改时不得将其删除、注释、抑制或
+过滤（例如通过日志级别、logback 配置或容器日志采集规则屏蔽），详见 `LICENSE` 第 2.3 条。

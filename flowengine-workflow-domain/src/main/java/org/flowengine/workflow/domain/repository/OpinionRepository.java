@@ -42,6 +42,13 @@ public interface OpinionRepository {
      */
     List<Opinion> findByInstIdAndStepId(String instId, String stepId);
 
+    /**
+     * 取某人在某实例+步骤的第一条意见主键ID。
+     *
+     * <p>用于「首次提交意见」附加操作的并发安全判定；无意见返回 null。
+     */
+    Long findFirstIdByInstIdAndStepIdAndLoginName(String instId, String stepId, String loginName);
+
     /** 更新意见评分，返回影响行数。 */
     int updateScore(String opinionId, Integer score, String scoreUserId);
 }

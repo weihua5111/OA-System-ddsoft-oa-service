@@ -97,6 +97,7 @@ function Read-SseFrames {
 function Near { param([double]$A, [double]$B) return ([math]::Abs($A - $B) -lt 0.001) }
 
 # ---- 登录 ----
+# 注意：admin/admin123 为本地/演示默认账号，仅用于本机冒烟；生产必须修改管理员默认密码，勿沿用 admin123。
 $loginBody = '{"clientId":"e5cd7e4891bf95d1d19206ce24a7b32e","grantType":"password","tenantId":"000000","username":"admin","password":"admin123"}'
 $login = Invoke-Json -Method 'POST' -Url "$Base/auth/login" -Body $loginBody
 $loginObj = $login.Text | ConvertFrom-Json

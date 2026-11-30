@@ -154,10 +154,10 @@ public class CarouselAdminController {
     @PostMapping("/image/add")
     @Operation(summary = "添加轮播图片")
     public R<Void> addImage(@RequestBody Map<String, Object> data) {
-        log.info("添加轮播图片: carouselId={}", data.get("carouselId"));
-        // TODO: 实现添加轮播图片逻辑
-        // oa-jees…系统字段：carouselId, name, imgUrl, title, titleFontSize, titleColor, titlePosition, subtitle, sortOrder
-        return R.ok();
+        // 轮播图片管理暂无独立数据表/实体（CarouselEntity 仅含基础配置字段），
+        // 显式失败而非假成功，避免前端误以为图片已保存
+        log.warn("添加轮播图片未支持: carouselId={}", data.get("carouselId"));
+        throw new ServiceException("轮播图片添加功能尚未实现（缺少数据表支持）");
     }
 
     /**
@@ -168,9 +168,8 @@ public class CarouselAdminController {
     @PostMapping("/image/update")
     @Operation(summary = "更新轮播图片")
     public R<Void> updateImage(@RequestBody Map<String, Object> data) {
-        log.info("更新轮播图片: id={}", data.get("id"));
-        // TODO: 实现更新轮播图片逻辑
-        return R.ok();
+        log.warn("更新轮播图片未支持: id={}", data.get("id"));
+        throw new ServiceException("轮播图片更新功能尚未实现（缺少数据表支持）");
     }
 
     /**
@@ -181,9 +180,8 @@ public class CarouselAdminController {
     @DeleteMapping("/image/delete")
     @Operation(summary = "删除轮播图片")
     public R<Void> deleteImage(@Parameter(description = "图片ID") @RequestParam Long id) {
-        log.info("删除轮播图片: id={}", id);
-        // TODO: 实现删除轮播图片逻辑
-        return R.ok();
+        log.warn("删除轮播图片未支持: id={}", id);
+        throw new ServiceException("轮播图片删除功能尚未实现（缺少数据表支持）");
     }
 
     /**

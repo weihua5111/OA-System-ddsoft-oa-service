@@ -1,0 +1,51 @@
+# Frozen baseline of source-level duplicate FQNs as of 2026-11-29.
+# New duplicates must be removed before they can be added here.
+# These entries are intentionally tolerated until the community module owners
+# finish splitting api/application/infrastructure DTOs and services.
+
+org.flowengine.community.application.community.dto.ActivityCreateDTO
+org.flowengine.community.application.community.dto.ActivityRegistrationDTO
+org.flowengine.community.application.community.dto.ApplyAuditDTO
+org.flowengine.community.application.community.dto.ArticleAuditDTO
+org.flowengine.community.application.community.dto.ArticleQueryDTO
+org.flowengine.community.application.community.dto.CommentCreateDTO
+org.flowengine.community.application.community.dto.GroupCreateDTO
+org.flowengine.community.application.community.dto.GroupDetailDTO
+org.flowengine.community.application.community.dto.GroupQueryDTO
+org.flowengine.community.application.community.dto.GroupUpdateDTO
+org.flowengine.community.application.community.dto.LabelCreateDTO
+org.flowengine.community.application.community.dto.LabelDTO
+org.flowengine.community.application.community.dto.LabelUpdateDTO
+org.flowengine.community.application.community.dto.MemberApplyDTO
+org.flowengine.community.application.community.dto.MemberRoleUpdateDTO
+org.flowengine.community.application.community.dto.PageDTO
+org.flowengine.community.application.community.dto.VoteCreateDTO
+org.flowengine.community.application.community.dto.VoteSubmitDTO
+org.flowengine.community.application.community.dto.WeiboPublishDTO
+org.flowengine.community.application.community.service.CommunityGroupService
+org.flowengine.community.application.oa.dto.CalendarEventDTO
+org.flowengine.community.application.oa.dto.CommentDTO
+org.flowengine.community.application.oa.dto.GanttTaskDTO
+org.flowengine.community.application.oa.dto.MemberDTO
+org.flowengine.community.application.oa.dto.PlatformCreateDTO
+org.flowengine.community.application.oa.dto.PlatformDetailCreateDTO
+org.flowengine.community.application.oa.dto.ServiceCategoryCreateDTO
+org.flowengine.community.application.oa.dto.ServiceCreateDTO
+org.flowengine.community.application.oa.dto.ServiceDetailCreateDTO
+org.flowengine.community.application.oa.dto.StageDTO
+org.flowengine.community.application.oa.service.OaContractService
+org.flowengine.community.application.testpaper.dto.AnswerSubmitDTO
+org.flowengine.community.application.testpaper.dto.HomeStatisticsVO
+org.flowengine.community.application.testpaper.dto.TestpaperDetailVO
+org.flowengine.community.application.testpaper.dto.TestpaperQueryDTO
+org.flowengine.community.application.testpaper.dto.TestpaperSaveDTO
+org.flowengine.community.application.testpaper.dto.TestpaperStatisticsVO
+org.flowengine.community.application.testpaper.dto.UserAnswerVO
+org.flowengine.community.application.testpaper.dto.UserRankingVO
+org.flowengine.community.application.testpaper.dto.WarehouseQueryDTO
+org.flowengine.community.application.testpaper.dto.WarehouseSaveDTO
+org.flowengine.community.application.testpaper.service.TestpaperService
+org.flowengine.community.application.testpaper.service.TestpaperWarehouseService
+org.flowengine.community.common.exception.CommunityBusinessException
+org.flowengine.community.config.CommunityIdempotentService
+org.flowengine.community.config.CommunityRedisConfig

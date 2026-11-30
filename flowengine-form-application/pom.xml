@@ -89,6 +89,14 @@
             <artifactId>flowengine-common-translation</artifactId>
         </dependency>
 
+        <!-- Web 公共配置（测试类 PhysicalTableTestApplication 的 @EnableAutoConfiguration
+             exclude 引用了 ResourcesConfig.class，编译期需要 common-web 在 classpath 上） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-web</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- ========== Spring Boot 核心依赖 ========== -->
         <!-- Spring Boot Autoconfigure（FormApplicationAutoConfiguration 需要） -->
         <dependency>

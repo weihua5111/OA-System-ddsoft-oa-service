@@ -192,10 +192,10 @@ public class ServletUtils {
     /**
      * 获取客户端IP地址
      *
-     * <p>安全加固（20261113 审计 P1-16）：仅当请求来自可信代理（默认回环/内网地址）时
-     * 才采信 X-Forwarded-For 等转发头，且从右向左取第一个非可信代理 IP（最右侧由可信代理
-     * 追加，左侧可被客户端伪造）；非代理直连一律用 remoteAddr。杜绝公网客户端伪造 XFF
-     * 绕过 IP 限流 / 伪造登录 IP。更严格的部署可用 {@link #setTrustedProxyChecker} 收紧可信代理清单。
+     * <p>仅当请求来自可信代理时才采信 X-Forwarded-For 等转发头，且从右向左取第一个
+     * 非可信代理 IP（最右侧由可信代理追加，左侧可被客户端伪造）；非代理直连一律用 remoteAddr。
+     * 默认只信任环回地址；反向代理部署须通过 FLOWENGINE_TRUSTED_PROXY_NETS 显式配置网段，
+     * 避免同网段任意主机直连时被误判为代理。也可用 {@link #setTrustedProxyChecker} 编程收紧。
      */
     public static String getClientIP() {
         HttpServletRequest request = getRequest();
@@ -237,8 +237,11 @@ public class ServletUtils {
         return ip.trim();
     }
 
-    /** 可信代理判定器，可由配置覆盖（默认回环/内网）。 */
-    private static volatile java.util.function.Predicate<String> trustedProxyChecker = ServletUtils::isDefaultTrustedProxy;
+    /**
+     * 可信代理判定器。默认仅环回；反向代理通过环境变量显式登记网段，
+     * 避免把全部 site-local 地址默认当成代理。
+     */
+    private static volatile java.util.function.Predicate<String> trustedProxyChecker = buildDefaultTrustedProxyChecker();
 
     /**
      * 覆盖可信代理判定逻辑（如生产仅信任指定 nginx 网段）。传 null 忽略。
@@ -260,10 +263,61 @@ public class ServletUtils {
         }
     }
 
-    private static boolean isDefaultTrustedProxy(String ip) {
+    private static java.util.function.Predicate<String> buildDefaultTrustedProxyChecker() {
+        String configured = System.getProperty("flowengine.trusted-proxy-nets");
+        if (configured == null || configured.isBlank()) {
+            configured = System.getenv("FLOWENGINE_TRUSTED_PROXY_NETS");
+        }
+        if (configured == null || configured.isBlank()) {
+            return ServletUtils::isLoopbackAddress;
+        }
+        String[] nets = configured.split(",");
+        return ip -> {
+            for (String net : nets) {
+                if (isInNetwork(ip, net.trim())) {
+                    return true;
+                }
+            }
+            // 显式配置后环回地址仍然可信，便于同机反向代理与本地联调
+            return isLoopbackAddress(ip);
+        };
+    }
+
+    private static boolean isLoopbackAddress(String ip) {
         try {
-            java.net.InetAddress addr = java.net.InetAddress.getByName(ip);
-            return addr.isLoopbackAddress() || addr.isSiteLocalAddress();
+            return java.net.InetAddress.getByName(ip).isLoopbackAddress();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * 判断 IP 是否落在 CIDR 网段内；不带掩码时按单地址精确匹配。
+     */
+    private static boolean isInNetwork(String ip, String network) {
+        if (network == null || network.isBlank()) {
+            return false;
+        }
+        try {
+            java.net.InetAddress address = java.net.InetAddress.getByName(ip);
+            String[] parts = network.split("/");
+            java.net.InetAddress base = java.net.InetAddress.getByName(parts[0]);
+            byte[] addressBytes = address.getAddress();
+            byte[] baseBytes = base.getAddress();
+            if (addressBytes.length != baseBytes.length) {
+                return false;
+            }
+            int prefix = parts.length == 1 ? baseBytes.length * 8 : Integer.parseInt(parts[1]);
+            if (prefix < 0 || prefix > baseBytes.length * 8) {
+                return false;
+            }
+            for (int bit = 0; bit < prefix; bit++) {
+                int mask = 0x80 >>> (bit % 8);
+                if ((addressBytes[bit / 8] & mask) != (baseBytes[bit / 8] & mask)) {
+                    return false;
+                }
+            }
+            return true;
         } catch (Exception e) {
             return false;
         }

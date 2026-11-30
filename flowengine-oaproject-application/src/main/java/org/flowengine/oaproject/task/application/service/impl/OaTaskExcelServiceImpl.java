@@ -67,7 +67,10 @@ public class OaTaskExcelServiceImpl implements OaTaskExcelService {
                 query == null ? null : query.type(),
                 query == null ? null : query.parentId(),
                 query == null ? null : query.orderBy(),
-                query == null ? null : query.orderDir());
+                query == null ? null : query.orderDir(),
+                query == null ? null : query.bizType(),
+                query == null ? null : query.bizId(),
+                query == null ? null : query.source());
         List<OaTaskVO> tasks = taskService.queryTaskPage(q).getRecords();
         List<List<Object>> rows = new ArrayList<>();
         for (OaTaskVO t : tasks) {
@@ -127,7 +130,8 @@ public class OaTaskExcelServiceImpl implements OaTaskExcelService {
                         null, null,
                         parseInt(cell(row, 4), OaTaskStatus.PENDING),
                         parseLong(cell(row, 8)),
-                        null, null, null, null);
+                        null, null, null, null,
+                        null, null, null);
                 taskService.createTask(dto, userId, userName);
                 success++;
             } catch (Exception e) {

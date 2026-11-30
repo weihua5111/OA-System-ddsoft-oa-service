@@ -15,6 +15,7 @@ import org.apache.ibatis.session.SqlSessionFactory;
 import org.flowengine.common.core.factory.YmlPropertySourceFactory;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.mybatis.aspect.DataPermissionPointcutAdvisor;
+import org.flowengine.common.mybatis.aspect.ScheduledDataSourceAdvisor;
 import org.flowengine.common.mybatis.handler.InjectionMetaObjectHandler;
 import org.flowengine.common.mybatis.handler.JsonObjectListTypeHandler;
 import org.flowengine.common.mybatis.handler.JsonStringListTypeHandler;
@@ -331,6 +332,17 @@ public class MybatisPlusConfig {
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
     public DataPermissionPointcutAdvisor dataPermissionPointcutAdvisor() {
         return new DataPermissionPointcutAdvisor();
+    }
+
+    /**
+     * 定时任务数据源隔离。
+     * 把 @Scheduled 方法切到独立的 scheduler 连接池，避免 Web 请求占满 master 池时定时任务饿死。
+     * 连接池配置见 application-dev.yml / application-prod.yml 的 spring.datasource.dynamic.datasource.scheduler。
+     */
+    @Bean
+    @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
+    public ScheduledDataSourceAdvisor scheduledDataSourceAdvisor() {
+        return new ScheduledDataSourceAdvisor();
     }
 
     public PaginationInnerInterceptor paginationInnerInterceptor() {

@@ -76,7 +76,9 @@ public class StepFrontendController {
             @Parameter(description = "用户名") @RequestParam(required = false) String userName,
             @Parameter(description = "意见类型") @RequestParam(required = false, defaultValue = "approve") String opinionType,
             // 审批结果（1=同意 / 2=不同意），多选用逗号分隔
-            @RequestParam(required = false) String approvalResult) {
+            @RequestParam(required = false) String approvalResult,
+            // submit=主动提交意见（触发首次意见附加操作）；draft/空=暂存
+            @RequestParam(required = false) String saveType) {
         log.info("添加审批意见: instId={}, stepId={}, userId={}", instId, stepId, userId);
         // 根因 —— LoginHelper.getUserId()/getUsername() 走的是
         // StpUtil.getExtra() (token payload)，而 getLoginUser() 走的是 Redis 缓存。
@@ -149,7 +151,8 @@ public class StepFrontendController {
             log.warn("[addOpinion] 兜底后 userName 仍为空,后续 service 会写入占位符。instId={}, stepId={}, userId={}",
                     instId, stepId, userId);
         }
-        Opinion po = opinionApplicationService.addOpinion(instId, stepId, content, userId, userName, opinionType);
+        Opinion po = opinionApplicationService.addOpinion(
+                instId, stepId, content, userId, userName, opinionType, null, saveType);
         // 写入审批结果（1=同意 / 2=不同意）
         if (approvalResult != null && !approvalResult.isBlank()) {
             try {
@@ -198,7 +201,8 @@ public class StepFrontendController {
                 resolvedUserId,
                 resolvedUserName,
                 request.getOpinionType(),
-                request.getAttachments());
+                request.getAttachments(),
+                request.getSaveType());
         // 写入审批结果（1=同意 / 2=不同意，多选用逗号分隔）
         if (request.getApprovalResult() != null && !request.getApprovalResult().isBlank()) {
             try {
@@ -282,5 +286,7 @@ public class StepFrontendController {
         private String attachments;
         /** 审批结果（1=同意 / 2=不同意，多选用逗号分隔） */
         private String approvalResult;
+        /** submit=主动提交意见；draft/空=暂存 */
+        private String saveType;
     }
 }

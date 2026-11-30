@@ -40,6 +40,8 @@ public class InstStepController {
     private final org.flowengine.workflow.application.workflow.service.ProcessInstanceManagementService processInstanceManagementService;
     /** 日志列表需要把 operator（用户ID）批量翻译成姓名，避免面板上只显示 "1" */
     private final org.flowengine.workflow.application.workflow.service.TaskFrontendCompatQueryService taskFrontendCompatQueryService;
+    /** 按钮点击触发步骤附加操作 */
+    private final org.flowengine.workflow.application.workflow.service.SubmitPostProcessService submitPostProcessService;
 
     // ============================================================
     // 补全前端 detail.vue / FormDetail.vue 调用的缺失接口
@@ -241,6 +243,29 @@ public class InstStepController {
     }
 
     /**
+     * 按钮点击触发该步骤配置的附加操作。
+     * 前端在统一按钮分发处调用；无匹配配置时后端直接返回，不产生日志。
+     */
+    @PostMapping("/triggerStepAppendFun")
+    @Operation(summary = "触发按钮附加操作", description = "按步骤配置执行指定按钮的附加操作")
+    public R<Void> triggerStepAppendFun(
+            @Parameter(description = "流程实例ID") @RequestParam String instId,
+            @Parameter(description = "步骤ID") @RequestParam String stepId,
+            @Parameter(description = "按钮key") @RequestParam String button) {
+        try {
+            submitPostProcessService.triggerAppendFun(
+                    instId, stepId,
+                    org.flowengine.workflow.application.workflow.service.SubmitPostProcessService.APPEND_FUN_ASSIGN_BUTTON,
+                    button, CurrentUser.id());
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[triggerStepAppendFun] 失败: instId={}, stepId={}, button={}, err={}",
+                    instId, stepId, button, e.getMessage(), e);
+            return R.fail("触发附加操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 获取流程时间线
      * 前端调用: GET /process/timeline
      */
@@ -377,7 +402,7 @@ public class InstStepController {
     }
 
     /**
-     *  extraData（JSON 字符串）提取 userName 字段。
+     * extraData（JSON 字符串）提取 userName 字段。
      * extraData 形如 {"userName":"xxx","userId":"xxx",...}
      */
     private static String extractUserNameFromExtraData(String extraData) {
@@ -389,7 +414,7 @@ public class InstStepController {
     }
 
     /**
-     *  extraData 提取 approvalResult 字段（数字 1=同意 2=不同意）。
+     * extraData 提取 approvalResult 字段（数字 1=同意 2=不同意）。
      */
     private static String extractApprovalResultFromExtraData(String extraData) {
         if (extraData == null || extraData.isBlank()) return null;

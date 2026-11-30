@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.admin.application.personnel.service.PersonnelImportExportService;
 import org.flowengine.admin.application.personnel.service.PersonnelService;
 import org.flowengine.admin.domain.model.personnel.entity.*;
 import org.flowengine.admin.domain.model.personnel.repository.*;
@@ -37,6 +38,7 @@ public class PersonnelServiceImpl implements PersonnelService {
     private final EmployeeEducationRepository employeeEducationRepository;
     private final PersonnelContractRepository contractRepository;
     private final WageRepository wageRepository;
+    private final PersonnelImportExportService personnelImportExportService;
 
     // ==================== 员工档案 ====================
 
@@ -772,29 +774,64 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     @Override
     public byte[] exportEmployees(EmployeeQueryDTO query) {
-        // TODO: 实现Excel导出
-        return new byte[0];
+        // 从数据库查询员工数据并委托 PersonnelImportExportService 导出，
+        // 避免在应用中存在两套导出的重复实现
+        List<EmployeePO> employees = employeeRepository.selectByQuery(query);
+        EmployeeImportDTO.EmployeeImportItem[] items = employees.stream()
+                .map(this::toImportItem)
+                .toArray(EmployeeImportDTO.EmployeeImportItem[]::new);
+        return personnelImportExportService.exportEmployeeExcel(items);
     }
 
     @Override
     public byte[] getImportTemplate() {
-        // TODO: 实现导入模板生成
-        return new byte[0];
+        return personnelImportExportService.generateImportTemplate();
     }
 
     @Override
     public byte[] exportWage(String wageId) {
-        // TODO: 实现工资单导出
-        return new byte[0];
+        return personnelImportExportService.exportWageExcel(wageId);
     }
 
     @Override
     public byte[] getWageImportTemplate() {
-        // TODO: 实现工资导入模板生成
-        return new byte[0];
+        return personnelImportExportService.generateWageImportTemplate();
     }
 
     // ==================== 私有方法 ====================
+
+    /**
+     * 将员工实体转换为导入导出用的数据传输项
+     *
+     * @param employee 员工实体
+     * @return 导入导出项
+     */
+    private EmployeeImportDTO.EmployeeImportItem toImportItem(EmployeePO employee) {
+        EmployeeImportDTO.EmployeeImportItem item = new EmployeeImportDTO.EmployeeImportItem();
+        item.setPersonnelName(employee.getPersonnelName());
+        item.setLoginName(employee.getLoginName());
+        item.setNo(employee.getNo());
+        item.setGender(employee.getGender());
+        item.setPhone(employee.getPhone());
+        item.setEmail(employee.getEmail());
+        item.setIdCard(employee.getIdCard());
+        item.setBirthday(employee.getBirthday() != null ? employee.getBirthday().format(DateTimeFormatter.ISO_LOCAL_DATE) : null);
+        item.setNation(employee.getNation());
+        item.setNativePlace(employee.getNativePlace());
+        item.setMaritalStatus(employee.getMaritalStatus());
+        item.setDepartmentName(employee.getDepartmentName());
+        item.setPostName(employee.getPostName());
+        item.setEntryDate(employee.getEntryDate() != null ? employee.getEntryDate().format(DateTimeFormatter.ISO_LOCAL_DATE) : null);
+        item.setOnJobStatus(employee.getOnJobStatus());
+        item.setContractType(employee.getContractType());
+        item.setContractStart(employee.getContractStart() != null ? employee.getContractStart().format(DateTimeFormatter.ISO_LOCAL_DATE) : null);
+        item.setContractEnd(employee.getContractEnd() != null ? employee.getContractEnd().format(DateTimeFormatter.ISO_LOCAL_DATE) : null);
+        item.setSalary(employee.getSalary());
+        item.setEducation(employee.getEducation());
+        item.setGraduateSchool(employee.getGraduateSchool());
+        item.setMajor(employee.getMajor());
+        return item;
+    }
 
     /**
      * 生成工资单编号

@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.CrmEmployeePerformanceVO;
 import org.flowengine.crm.api.vo.CrmCustomerStatVO;
+import org.flowengine.crm.api.vo.CrmDashboardBundleVO;
 import org.flowengine.crm.api.vo.CrmDashboardVO;
 import org.flowengine.crm.api.vo.CrmForecastVO;
 import org.flowengine.crm.api.vo.CrmFunnelVO;
@@ -61,6 +62,22 @@ public class CrmStatController {
     @GetMapping("/dashboard")
     public R<CrmDashboardVO> dashboard() {
         return R.ok(statService.dashboard());
+    }
+
+    /**
+     * 工作台统计聚合（概览 + 漏斗 + 排名 + 六条趋势一次返回）。
+     * 仪表盘首屏原来发八个 stat 请求，同域并发排队；
+     * 权限与其它 stat 端点一致，列表类数据（任务/逾期/跟进）口径不同，仍由各端点单独取。
+     */
+    @SaCheckPermission("crm:stat:view")
+    @GetMapping("/dashboard-bundle")
+    public R<CrmDashboardBundleVO> dashboardBundle(@RequestParam(required = false) LocalDate dateStart,
+                                                    @RequestParam(required = false) LocalDate dateEnd,
+                                                    @RequestParam(required = false) LocalDate trendStart,
+                                                    @RequestParam(required = false) LocalDate trendEnd,
+                                                    @RequestParam(required = false) String rankDimension,
+                                                    @RequestParam(required = false) String rankGroupBy) {
+        return R.ok(statService.dashboardBundle(dateStart, dateEnd, trendStart, trendEnd, rankDimension, rankGroupBy));
     }
 
     /** 销售漏斗 */

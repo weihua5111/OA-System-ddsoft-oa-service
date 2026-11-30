@@ -14,6 +14,7 @@ import lombok.Data;
 public class SysDeptExtendPO {
     private Long deptId;
     private Long leader;
-    private Long deputyLeader;
-    private Long clerk;
+    /** 库内实际列为 varchar（形如 "[3]"），按 Long 映射会直接抛类型转换异常 */
+    private String deputyLeader;
+    private String clerk;
 }

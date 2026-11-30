@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""DDSoft 许可与品牌基线校验。
+"""许可条款与运行标识基线校验（思软开放许可协议 1.0）。
 
 用法：python scripts/license-brand-check.py
-退出码 0 表示基线完好；非 0 表示许可文件缺失、条款被删改或品牌标识被移除。
+退出码 0 表示基线完好；非 0 表示许可文件缺失、条款被删改或运行标识输出被移除。
 """
 import json
 import os

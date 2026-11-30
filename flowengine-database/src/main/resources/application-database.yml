@@ -20,6 +20,12 @@ database:
     # 是否允许降级到代码内置默认密钥。仅本地开发用，生产必须 false（默认值）。
     allow-default-key: false
 
+  conn:
+    # 「测试新建连接」会按请求给出的 JDBC 目标出站连接，默认拒绝环回/内网/链路本地地址。
+    # 生产若不需要 DBA 现场接库，可用 DATABASE_CONN_TEST_ENABLED=false 关闭该端点。
+    allow-internal-host: ${DATABASE_CONN_ALLOW_INTERNAL_HOST:false}
+    test-enabled: ${DATABASE_CONN_TEST_ENABLED:true}
+
   sql:
     max-rows: 1000
     # 查询超时时间(毫秒)

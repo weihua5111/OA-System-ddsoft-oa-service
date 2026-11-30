@@ -14,7 +14,7 @@
 
 ![Frontend](https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg)
 
-![License](https://img.shields.io/badge/License-DDSoft%20Source--Available-blue.svg)
+![License](https://img.shields.io/badge/License-SiRuan%20Open%201.0-blue.svg)
 
 面向中大型企业的**综合 OA + 工作流 + 业务中台**一体化平台。基于 RuoYi-Vue-Plus 深度重构并开发增加专业级功能，采用 DDD + Clean Architecture + Hexagonal Architecture 组合架构，集成 Flowable 8.0 流程引擎。
 
@@ -180,41 +180,54 @@ ddsoft-oa-desktop / ddsoft-oa-electron（桌面外壳）── 加载 ──▶ 
 
 ## 许可与使用规范
 
-本项目采用 **DDSoft 源码可见商业许可协议 3.0**（`SPDX-License-Identifier: LicenseRef-DDSoft-3.0`）：正文共 15 条并附上游 MIT 许可与版本说明，覆盖授权范围、关联主体边界、衍生成果、授权与核查、品牌标识、赔偿与管辖等。**本项目不是开源软件，本许可并非 OSI 开源许可**。只是可使用的开放源码系统，英文参考译本见 `LICENSE.en.md`。
+本项目采用 **《思软开放许可协议 1.0》**（`SPDX-License-Identifier: LicenseRef-SiRuan-Open-1.0`，生效日期 2026-11-30）。该协议的授权范围以 MIT 许可证为蓝本，附加一项运行标识保留条件，整合为一份综合许可：**只要保留启动时打印的「技术支持」运行标识，即可自由使用、修改、分发与商业利用，无需付费、无需登记、无需另行取得书面许可。**
 
-### 一、免费商用范围（仅限本单位自用）
+本协议整体**不是 MIT 许可证**，SPDX 标识为 `LicenseRef-SiRuan-Open-1.0`，不得标注为 MIT 或任何 OSI 认证许可；综合许可的关键在于附加的运行标识条件属于授权本身，不符合即无授权。上游开源组件（RuoYi-Vue-Plus 等）仍依其原始许可，不受本协议约束（见 `LICENSE` 附录 A、[`NOTICE`](./NOTICE)）。英文参考译本见 [`LICENSE.en.md`](./LICENSE.en.md)。
 
-**本单位内部使用免费。**
+### 一、免费范围：保留运行标识即可任意使用
 
-### 二、「技术支持」标识：必须保留，缺失须主动补齐
+只要保留本软件启动成功时打印的「技术支持」运行标识，以下行为全部免费，无须付费、无须登记、无须申请：
 
-登录页底部的「技术支持」标识、其弹框与链接、`DDSoft` 商标与标识，是使用许可的**组成部分**（`LICENSE` 第 9.5 条），并同时受 [`TRADEMARK.md`](./TRADEMARK.md) 约束：
+- 使用、复制、修改、合并、发布、分发本软件；
+- 任何目的的使用，包括商业使用、内部运营、交付第三方；
+- 以任意许可（包括闭源商业许可）再分发修改后的版本，无义务公开你的修改；
+- 再许可、对外提供服务、SaaS / 托管 / OEM / 白标。
 
-1. **不得删除、隐藏、遮挡、改写**：不得缩小至不可见、不得置灰或改色、不得替换为其他文字、不得指向无关链接；移除须事先取得书面授权。
-2. **本来就没有**该标识的（历史版本、定制版本、二次打包版本、精简版本），在未取得「可移除」书面授权的情况下，**有义务按官方现行规范主动补上**，不得默认跳过。
-3. **使用前必须自行核对**：标识文字与链接须符合官方现行规范，且**点击能正常弹出官方技术支持弹框**、链接可正常打开、弹框内信息完整可读。
-4. 未补上、补上但点击无弹框 / 链接失效 / 弹框被裁剪不可用，或擅自删除改写的，**均属不符合规范使用，无权使用本产品及其任何附属品**。
-5. **「不知道有此要求」「原来就没有」「以为可以不留」「没找到该标识」等情形，一律不构成免责**；自己无法确认是否符合规范的，**有义务先联系官方核实、取得书面确认后再使用**，未经核实即使用，视为已知悉并接受本条款。
+### 二、运行标识：启动成功时打印的「技术支持」
 
-### 三、二次开发、衍生品与对外服务
+本软件是后端服务，没有用户界面，因此运行标识以**启动成功时打印到标准输出（stdout / 应用日志）的「技术支持」信息块**形式呈现，紧跟在启动摘要之后：
 
-- **自用可改、对外须授权**：为本单位自身内部使用所做的修改、定制与二次开发**无需事先授权**；但成果著作财产权归许可方，使用方仅保留自身内部实施许可，**不得对外交付、分发或提供服务**；对外交付型二次开发 / 衍生品须事先取得书面授权（`LICENSE` 第 5 条）。
-- **不得提供二次服务（被授权许可的除外）**：不得分发、不得向第三方提供访问或账号，不得以 SaaS / 云平台 / API / 托管 / OEM / 白标等任何形式对外提供服务；确需开展的须事先取得书面授权。
-- 违反上述任一条即丧失使用许可，按 [`COMMERCIAL.md`](./COMMERCIAL.md) 与 [`EULA.md`](./EULA.md) 处理。
+1. **内容**：标题「技术支持」、著作权人「广东思软信息科技有限公司」、许可协议名称「思软开放许可协议 1.0」与 SPDX 标识、源码仓库 `https://gitcode.com/chen-weihua/oa-web`、联系邮箱 `18826425029@qq.com`、保留条件说明。其内容与前端 oa-web 的「技术支持」弹框同源一致。
+2. **不得删除、注释、跳过**：不得删除或注释打印该标识的代码，不得以编译期开关、配置开关、自定义 main 类、包装启动脚本跳过输出。
+3. **不得抑制、过滤**：不得通过日志级别、logback / log4j 配置、过滤器、拦截器、AOP、自定义 ConsoleAppender 屏蔽该输出；不得通过启动脚本（sh / bat / systemd / Dockerfile / entrypoint）、容器 stdout 重定向、日志采集规则（如 `grep -v`、只留首屏）在运行时过滤或删除该输出。
+4. **不得改写**：不得替换、删除、增加或改写标识块中的任何文字、链接与联系方式；仅调整颜色、分隔符、缩进或换行而不改动文字与链接的，不视为修改。
+5. **违反后果**：未保留该运行标识的，不构成本协议项下的授权使用；依 `LICENSE` 第 4.1 条，本协议授予的全部权利自不符合之日起自动终止。
+6. **不得以不知情免责**：「不知道有此要求」「原来就没有」「以为可以不留」「没找到该标识」等情形一律不构成免责；自己无法确认是否符合规范的，有义务先联系官方核实并取得书面确认后再使用，未经核实即使用视为已知悉并接受本条款。
+
+### 三、修改、分发与商业利用：不受限制
+
+授权不以主体范围、部署形态、分发方式或衍生成果归属为条件。在保留运行标识的前提下：
+
+- **修改与二次开发**：可自由修改、定制、二次开发，无义务公开或回授你的修改；
+- **分发与对外交付**：可自由分发、对外交付、以你自己的产品名义提供，包括闭源分发；
+- **商业利用**：可用于任何商业目的，不因此产生授权费用或登记义务。
 
 完整条款与授权流程见：
 
 | 文件                                                   | 内容                               |
 | ---------------------------------------------------- | -------------------------------- |
-| [`LICENSE`](./LICENSE)                               | 源代码许可 3.0（ELv2 基础条款 + DDSoft 附加条款）：复制、修改、内部实施、衍生成果归属与授权分级 |
-| [`EULA.md`](./EULA.md)                               | 软件许可及服务协议 3.0：最终用户安装、部署、使用即视为同意  |
-| [`COMMERCIAL.md`](./COMMERCIAL.md)                   | 商业授权：免费/付费界线、申请流程、授权边界与违约后果   |
-| [`TRADEMARK.md`](./TRADEMARK.md)                     | 商标与品牌标识使用规则（含「技术支持」标识规范）        |
-| [`LICENSE.en.md`](./LICENSE.en.md) | 英文参考译本（Reference translation，歧义时以中文本为准） |
+| [`LICENSE`](./LICENSE)                               | 思软开放许可协议 1.0（中文，为准）：MIT 授权范围 + 运行标识保留条件，含第 2.6 条移除授权与价目 |
+| [`LICENSE.en.md`](./LICENSE.en.md)                   | 英文参考译本（Reference translation，歧义时以中文本为准） |
+| [`COMMERCIAL.md`](./COMMERCIAL.md)                   | 商业授权说明：免费范围、唯一的付费事项（移除运行标识）、申请流程与授权书要素 |
+| [`TRADEMARK.md`](./TRADEMARK.md)                     | 名称与标识使用说明 2.0（商标不再是许可条件） |
+| [`EULA.md`](./EULA.md)                               | 已废止的旧版用户协议（仅保留用于兼容旧链接） |
+| [`CLA.md`](./CLA.md)                                 | 贡献者许可协议 2.0                     |
 | [`NOTICE`](./NOTICE)                                 | 第三方组件声明                          |
 | [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | 第三方组件许可清单                        |
+| [`SECURITY.md`](./SECURITY.md)                       | 安全政策与漏洞报告                      |
+| [`docs/运行标识保留条款.md`](./docs/运行标识保留条款.md) | 运行标识的解释性文档：什么算保留、常见规避手法、自检清单与举证要点 |
 
-> 本软件基于 RuoYi-Vue-Plus（MIT, © 2024 xlsea）和其他相关第三方开源项目构建并自主研发而成，其上游部分仍遵循上游 MIT 许可证，详见 [`LICENSE`](./LICENSE) 附录 A；第三方组件按其各自原始许可处理，不受本协议限制（见 [`NOTICE`](./NOTICE)）。
+> 本软件基于 RuoYi-Vue-Plus（MIT, © 2024 xlsea）和其他相关第三方开源项目构建并自主研发而成，其上游部分仍遵循上游 MIT 许可证，详见 [`LICENSE`](./LICENSE) 附录 A；第三方组件按其各自原始许可处理，不受本协议运行标识条款约束（见 [`NOTICE`](./NOTICE)）。
 
 ---
 
@@ -234,6 +247,10 @@ ddsoft-oa-desktop / ddsoft-oa-electron（桌面外壳）── 加载 ──▶ 
 
 ### 5 分钟上手
 
+> ⚠️ **本步骤仅用于本地开发验证，禁止照此直接上生产。** 生产部署须使用 `prod` profile、
+> 注入全部密钥类环境变量（默认 fail-fast，缺配置会拒绝启动），见
+> [`PRODUCTION-SECURITY.md`](./PRODUCTION-SECURITY.md)。
+
 ```bash
 # 1. 克隆后端仓库
 git clone https://github.com/llm52283/ddsoft-oa-service.git
@@ -250,6 +267,7 @@ cd oa-service
 mvn clean compile -DskipTests
 
 # 5. 启动应用（端口 8083）
+# dev profile 默认放行弱密钥自检，无需额外设置环境变量
 mvn -pl flowengine-server spring-boot:run
 ```
 
@@ -306,9 +324,10 @@ flowengine-wiki-api/                  # Web/接口层：Controller + 对外 DTO
 ```
 oa-service/                             # 后端主仓库
 ├── pom.xml                             # 根 POM（revision=6.0.0，聚合顶层模块）
-├── LICENSE                             # DDSoft 源码可见商业许可 3.0（非 OSI 开源许可）
-├── LICENSE.en.md                       # 英文参考译本（歧义以中文本为准）
-├── EULA.md                             # 软件许可及服务协议（用户协议）
+├── LICENSE                             # 思软开放许可协议 1.0（MIT 授权范围 + 运行标识条件）
+├── LICENSE.en.md                       # 英文参考译本
+├── COMMERCIAL.md                       # 商业授权说明（移除运行标识的付费授权）
+├── EULA.md                             # 已废止的旧版用户协议（兼容旧链接）
 │
 ├── flowengine-server/                   # 【Web 入口】唯一可运行应用（DromaraApplication，端口 8083）
 ├── flowengine-admin/                    # 【管理端】管理后台聚合
@@ -435,6 +454,8 @@ oa-service/                             # 后端主仓库
 3. **不排除模块**：根 pom 中被注释的 `<module>` 段不接受「暂不可用」作为长期状态——要么修好，要么删除。
 4. **架构门禁**：`flowengine-archtest` 模块执行 R1–R5 五条规则；新增模块后须确认规则未被破坏。
 5. **数据库变更走 Flyway**：新增建表 / 改表一律写 `script/ddl/postgresql/migrations` 迁移脚本；已应用的迁移禁止修改内容（Flyway 按全文 checksum 校验），新结构用新版本号。
+6. **手工执行的 SQL 必须回收**：在开发库直接跑过的 DDL/DML（`sql/` 下的临时脚本、psql 手敲、`docker exec` 执行）一律要补一份幂等迁移进 Flyway 目录。否则升级路径有、新环境没有——表现为「本机好、新部署 500」。
+7. **改过已应用的迁移要 repair**：dev 的 `validate-on-migrate=false` 会掩盖 checksum 漂移，生产（`true`）会直接启动失败。动过历史迁移后跑 `node script/tools/flyway-checksum-audit.mjs`，不一致就用 `script/tools/FlywayRepair.java` 刷 checksum、再用 `script/tools/FlywayValidate.java` 确认 `Successfully validated`（做法与记录见 `docs/20261130-迁移脚本补齐记录.md` §6）。每换一个目标库（生产、新环境）都要单独做一遍。
 
 ---
 
@@ -467,7 +488,7 @@ flowengine:
 
 ### 安全配置（生产前必读）
 
-敏感配置（数据库口令、JWT 密钥等）务必通过环境变量注入，不要硬编码在配置文件中；随源码分发的默认值一律视为已公开，不得用于生产。生产部署须注入全部密钥类环境变量并保持 `SECURITY_STRICT_PROD_SECRETS=true`，详见 [`SECURITY.md`](./SECURITY.md)。
+敏感配置（数据库口令、JWT 密钥等）务必通过环境变量注入，不要硬编码在配置文件中；随源码分发的默认值一律视为已公开，不得用于生产。密钥自检默认 fail-fast（prod 等 profile），dev profile 为本地开箱用默认放行；要在 dev 验证严格模式设 `FLOWENGINE_ENFORCE_SECRETS=true`。完整环境变量清单、密钥生成方式与加固开关见 [`PRODUCTION-SECURITY.md`](./PRODUCTION-SECURITY.md)，漏洞披露渠道见 [`SECURITY.md`](./SECURITY.md)。
 
 ```yaml
 spring:
@@ -603,7 +624,7 @@ docker-compose up -d
 - 模块架构全景与标准化状态：`docs/20260825-模块架构说明书.md`
 - 被排除模块诊断与处置：`docs/20260903-被排除模块诊断与处置报告.md`
 - 生产部署安全指南：`docs/20261017-生产部署安全指南.md`
-- 许可与授权：`LICENSE`、`EULA.md`、`COMMERCIAL.md`、`TRADEMARK.md`、`NOTICE`
+- 许可与授权：`LICENSE`、`LICENSE.en.md`、`COMMERCIAL.md`、`TRADEMARK.md`、`CLA.md`、`NOTICE`、`THIRD_PARTY_NOTICES.md`
 ---
 
 ## 交流群
@@ -619,7 +640,7 @@ QQ 群扫码加入。**每人最多加 2 个群，多加会被移出**，请按�
 
 ## 请作者喝茶
 
-如果这套系统帮你省了时间，可以扫码请作者喝杯茶，金额随意，纯属心意。赞助是鼓励不是购买：商业授权、定制开发与技术支持仍按 `LICENSE` / `COMMERCIAL.md` 执行，赞助不改变许可条款。
+如果这套系统帮你省了时间，可以扫码请作者喝杯茶，金额随意，纯属心意。赞助是鼓励不是购买：移除运行标识的书面授权仍按 `LICENSE` 第 2.6 条与 `COMMERCIAL.md` 执行，赞助不改变许可条款。
 
 | 微信支付 | 支付宝 |
 | --- | --- |

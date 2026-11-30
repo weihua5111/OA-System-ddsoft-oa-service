@@ -14,10 +14,10 @@
 
     <licenses>
         <license>
-            <name>DDSoft Source-Available License 2.2</name>
-            <url>https://gitcode.com/chen-weihua/oa-service/blob/main/LICENSE</url>
+            <name>SiRuan Open License 1.0</name>
+            <url>https://gitcode.com/chen-weihua/oa-web/blob/main/LICENSE</url>
             <distribution>repo</distribution>
-            <comments>源码可见许可，非 OSI 开源许可。合并系统用户数少于 1000 人可免费用于单位内部商业用途；禁止向任何第三方分发或提供对外服务；二次开发成果著作财产权归广东思软信息科技有限公司。</comments>
+            <comments>SPDX: LicenseRef-SiRuan-Open-1.0（思软开放许可协议 1.0）。授权范围以 MIT 为蓝本，附加一项运行标识保留条件：必须保留软件启动成功时打印到标准输出的「技术支持」信息块。满足该条件即可自由使用、修改、分发与商业利用，无需付费、无需登记。移除该运行标识须另行取得书面授权并支付授权费用（一般纳税人 2400 元/主体/年，小规模纳税人 1900 元/主体/年）。本协议整体不是 MIT 许可证，不得标注为 MIT 或任何 OSI 认证许可；上游开源组件依其原始许可。</comments>
         </license>
     </licenses>
 

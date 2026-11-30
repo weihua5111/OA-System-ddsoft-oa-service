@@ -7,6 +7,7 @@ import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +44,14 @@ public class OpinionApplicationService {
     private ProcessOperateLogService processOperateLogService;
 
     /**
+     * 「首次提交意见」附加操作触发器。
+     * 懒加载避免与 SubmitPostProcessService 形成 Spring 构造循环。
+     */
+    @Autowired
+    @Lazy
+    private SubmitPostProcessService submitPostProcessService;
+
+    /**
      * Add approval opinion
      */
     @Transactional(rollbackFor = Exception.class)
@@ -65,6 +74,17 @@ public class OpinionApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Opinion addOpinion(String instId, String stepId, String content, String userId,
                                String userName, String opinionType, String attachments) {
+        return addOpinion(instId, stepId, content, userId, userName, opinionType, attachments, null);
+    }
+
+    /**
+     * 保存意见并按需触发「业务首次提交意见时」附加操作。
+     *
+     * @param saveType {@code submit}=用户主动提交意见；{@code draft}=暂存；null=其它历史调用（不触发）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Opinion addOpinion(String instId, String stepId, String content, String userId,
+                               String userName, String opinionType, String attachments, String saveType) {
         log.info("Add approval opinion: instId={}, stepId={}, userId={}, hasAttachment={}",
                 instId, stepId, userId, attachments != null && !attachments.isBlank());
 
@@ -207,7 +227,42 @@ public class OpinionApplicationService {
 
         Opinion saved = opinionRepository.save(opinion);
         log.info("Approval opinion added successfully: opinionId={}", saved.getOpinionId());
+        // 只有「提交意见」动作才可能触发；暂存、附件保存、任务提交链路均不触发。
+        if ("submit".equalsIgnoreCase(saveType)
+                && !"attachment".equalsIgnoreCase(opinionType)
+                && !"comment".equalsIgnoreCase(opinionType)) {
+            triggerFirstSubmitOpinion(saved);
+        }
         return saved;
+    }
+
+    /**
+     * 首次判定：插入后取该人在本实例+步骤的最早一条意见，只有本次写入的那条才触发。
+     * 这样并发提交时也只会有一个请求触发附加操作。
+     */
+    private void triggerFirstSubmitOpinion(Opinion saved) {
+        try {
+            Long currentId = saved.getId();
+            if (currentId == null) {
+                Opinion reloaded = opinionRepository.findByOpinionId(saved.getOpinionId());
+                currentId = reloaded != null ? reloaded.getId() : null;
+            }
+            if (currentId == null) {
+                return;
+            }
+            Long firstId = opinionRepository.findFirstIdByInstIdAndStepIdAndLoginName(
+                    saved.getInstId(), saved.getStepId(), saved.getLoginName());
+            if (firstId == null || !firstId.equals(currentId)) {
+                return;
+            }
+            submitPostProcessService.triggerAppendFun(
+                    saved.getInstId(), saved.getStepId(),
+                    SubmitPostProcessService.APPEND_FUN_FIRST_SUBMIT_OPINION,
+                    null, saved.getLoginName());
+        } catch (Exception e) {
+            log.warn("[首次提交意见] 触发附加操作失败: instId={}, stepId={}, err={}",
+                    saved.getInstId(), saved.getStepId(), e.getMessage());
+        }
     }
 
     /**

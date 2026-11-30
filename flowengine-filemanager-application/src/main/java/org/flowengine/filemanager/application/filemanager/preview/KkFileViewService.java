@@ -8,9 +8,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.InetAddress;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -39,22 +44,104 @@ public class KkFileViewService {
 
     /**
      * 生成预览URL
+     *
+     * <p>kkFileView 会按 url 参数服务端取文件，因此这里先收口来源：
+     * 只接受本地路径或显式白名单主机，不依赖 kkFileView 侧的 trust.host。
      */
     public String generatePreviewUrl(String fileUrl) {
         if (!properties.isEnabled()) {
             log.warn("kkFileView未启用");
             return null;
         }
+        if (!isAllowedSource(fileUrl)) {
+            log.warn("预览源未通过白名单校验，已拒绝生成kkFileView预览URL");
+            return null;
+        }
 
         try {
             String serverUrl = properties.getServerUrl();
-            String encodedUrl = URLEncoder.encode(fileUrl, StandardCharsets.UTF_8);
-            String previewUrl = serverUrl + "/onlinePreview?url=" + encodedUrl;
-            log.info("生成kkFileView预览URL: {}", previewUrl);
-            return previewUrl;
+            String encodedUrl = URLEncoder.encode(fileUrl.trim(), StandardCharsets.UTF_8);
+            log.info("生成kkFileView预览URL: server={}", serverUrl);
+            return serverUrl + "/onlinePreview?url=" + encodedUrl;
         } catch (Exception e) {
-            log.error("生成kkFileView预览URL失败: fileUrl={}", fileUrl, e);
+            log.error("生成kkFileView预览URL失败", e);
             return null;
+        }
+    }
+
+    /**
+     * 校验交给 kkFileView 的 url 参数：无协议的本地路径，或白名单内的 http(s) 主机。
+     */
+    boolean isAllowedSource(String source) {
+        if (source == null || source.isBlank()) {
+            return false;
+        }
+        String value = source.trim();
+        if (value.indexOf('\r') >= 0 || value.indexOf('\n') >= 0) {
+            return false;
+        }
+        // Windows 盘符路径与相对路径都没有 scheme，统一视为本地文件
+        if (!value.contains("://")) {
+            return isAllowedLocalPath(value);
+        }
+
+        URI uri;
+        try {
+            uri = URI.create(value);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        String scheme = uri.getScheme();
+        if (scheme == null
+                || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))) {
+            return false;
+        }
+        String host = uri.getHost();
+        if (host == null || host.isBlank() || !isWhitelistedHost(host)) {
+            return false;
+        }
+        return properties.isAllowInternalHosts() || !isInternalHost(host);
+    }
+
+    private boolean isWhitelistedHost(String host) {
+        List<String> allowed = properties.getAllowedHosts();
+        if (allowed == null) {
+            return false;
+        }
+        String target = host.toLowerCase(Locale.ROOT);
+        return allowed.stream()
+                .filter(item -> item != null && !item.isBlank())
+                .anyMatch(item -> target.equals(item.trim().toLowerCase(Locale.ROOT)));
+    }
+
+    private boolean isAllowedLocalPath(String path) {
+        List<String> roots = properties.getAllowedLocalRoots();
+        if (roots == null || roots.isEmpty()) {
+            return true;
+        }
+        try {
+            Path candidate = Path.of(path).toAbsolutePath().normalize();
+            return roots.stream()
+                    .filter(item -> item != null && !item.isBlank())
+                    .map(item -> Path.of(item.trim()).toAbsolutePath().normalize())
+                    .anyMatch(candidate::startsWith);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private boolean isInternalHost(String host) {
+        String lower = host.toLowerCase(Locale.ROOT);
+        if ("localhost".equals(lower) || lower.endsWith(".localhost") || "::1".equals(lower)) {
+            return true;
+        }
+        try {
+            InetAddress address = InetAddress.getByName(host);
+            return address.isLoopbackAddress() || address.isSiteLocalAddress()
+                    || address.isLinkLocalAddress() || address.isAnyLocalAddress();
+        } catch (Exception e) {
+            // 解析失败无法确认是公网主机，按拒绝处理
+            return true;
         }
     }
 

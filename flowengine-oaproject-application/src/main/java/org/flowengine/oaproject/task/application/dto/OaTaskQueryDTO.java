@@ -20,7 +20,7 @@ public record OaTaskQueryDTO(
         LocalDateTime dueStart,
         LocalDateTime dueEnd,
         String tag,
-        //  P1-10：原 toQuery 丢弃的筛选条件补齐（仅逾期/仅阻塞/风险/类型/父任务）
+        // P1-10：原 toQuery 丢弃的筛选条件补齐（仅逾期/仅阻塞/风险/类型/父任务）
         Boolean overdueOnly,
         Boolean blockedOnly,
         Boolean riskOnly,
@@ -28,7 +28,12 @@ public record OaTaskQueryDTO(
         Long parentId,
         // 排序：字段白名单校验在 Service 层，防注入
         String orderBy,
-        String orderDir
+        String orderDir,
+        // 任务与模块的关系——按「关联业务类型 + 业务 ID」查询，
+        // 供客户 / 项目 / 合同等模块的任务面板按同一张总表取数；source 用于区分来源模块。
+        String bizType,
+        Long bizId,
+        String source
 ) {
 
     /** 兼容旧调用：无分页参数时返回默认第 1 页 */

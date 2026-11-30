@@ -5,6 +5,10 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.event.TaskSyncBackEvent;
+import org.flowengine.common.core.domain.event.TaskSyncContext;
+import org.flowengine.common.core.domain.event.TaskSyncEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.common.core.utils.StringUtils;
@@ -51,6 +55,9 @@ import java.util.List;
 public class TaskApplicationService {
 
     private final FeCrmTaskRepository taskRepository;
+
+    /** 任务同步到任务管理中心（collab_task 总表） */
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * 04）：任务操作流水。
@@ -149,7 +156,153 @@ public class TaskApplicationService {
         entity.setRemindType(cmd.getRemindType());
         entity.setRemindWay(cmd.getRemindWay());
         entity.setDelFlag("0");
-        return taskRepository.insert(entity);
+        Long id = taskRepository.insert(entity);
+        publishSync(entity, "UPSERT");
+        return id;
+    }
+
+    /**
+     * 把 CRM 任务同步到任务管理中心总表。
+     * 用 @EventListener（同步）而非 @TransactionalEventListener，确保与 CRM 任务写入同一事务提交；
+     * 监听器内部用 REQUIRES_NEW 独立事务，同步失败不影响 CRM 主流程。
+     */
+    private void publishSync(FeCrmTask task, String action) {
+        // 双向同步防循环：总表回写引起的变更不再往总表发正向事件
+        if (TaskSyncContext.isBackSync()) {
+            log.debug("[TaskSync] 总表回写触发的 CRM 任务变更，跳过正向同步: id={}", task.getId());
+            return;
+        }
+        try {
+            eventPublisher.publishEvent(TaskSyncEvent.builder()
+                    .action(action)
+                    .source("CRM")
+                    .sourceId(task.getId())
+                    .bizType(task.getBizType())
+                    .bizId(task.getBizId())
+                    .bizName(task.getBizName())
+                    .title(task.getTitle())
+                    .description(task.getContent())
+                    .taskType(task.getTaskType())
+                    .sourceStatus(task.getStatus())
+                    .priority(task.getPriority())
+                    .ownerId(task.getOwnerId())
+                    .creatorId(task.getCreatorId())
+                    .deptId(task.getDeptId())
+                    .startTime(task.getStartTime())
+                    .deadline(task.getDeadline())
+                    .finishTime(task.getFinishTime())
+                    .participantIds(task.getParticipants())
+                    .build());
+        } catch (Exception e) {
+            log.warn("[TaskSync] 发布 CRM 任务同步事件失败: id={}", task.getId(), e);
+        }
+    }
+
+    /* ---------------- 任务中心反向同步（20261130） ---------------- */
+
+    /**
+     * 任务中心工作台编辑同步副本后回写 CRM 原任务。
+     *
+     * <p>只覆盖总表能维护的字段，CRM 自有字段（任务编号、创建人、结果、备注、附件等）保持不变；
+     * 用仓储直接更新，不走 {@link #update(TaskCmd)}，避免表单未传字段被当作空值清空。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void applyCenterUpdate(TaskSyncBackEvent event) {
+        if (event == null || event.getSourceId() == null) {
+            return;
+        }
+        FeCrmTask exist = taskRepository.selectById(event.getSourceId());
+        if (exist == null) {
+            log.warn("[TaskSyncBack] CRM 原任务不存在，忽略回写: sourceId={}", event.getSourceId());
+            return;
+        }
+        if (event.getTitle() != null) {
+            exist.setTitle(event.getTitle());
+        }
+        if (event.getDescription() != null) {
+            exist.setContent(event.getDescription());
+        }
+        // 总表 type 与 CRM taskType 不是同一套编码，只有能识别时才覆盖
+        if (event.getTaskType() != null && TaskTypeEnum.ofCode(event.getTaskType()) != null) {
+            exist.setTaskType(event.getTaskType());
+        }
+        if (event.getStatus() != null) {
+            String status = mapCenterStatus(event.getStatus());
+            if (status != null) {
+                exist.setStatus(status);
+            }
+        }
+        if (event.getPriority() != null) {
+            exist.setPriority(mapCenterPriority(event.getPriority()));
+        }
+        if (event.getOwnerId() != null) {
+            exist.setOwnerId(event.getOwnerId());
+        }
+        if (event.getStartTime() != null) {
+            exist.setStartTime(event.getStartTime());
+        }
+        if (event.getDeadline() != null) {
+            exist.setDeadline(event.getDeadline());
+        }
+        if (event.getFinishTime() != null) {
+            exist.setFinishTime(event.getFinishTime());
+        }
+        if (event.getParticipantIds() != null) {
+            exist.setParticipants(event.getParticipantIds());
+        }
+        // 关联业务归属在工作台可改，回写到原任务后模块侧展示保持一致
+        if (event.getBizType() != null) {
+            exist.setBizType(event.getBizType());
+        }
+        if (event.getBizId() != null) {
+            exist.setBizId(event.getBizId());
+        }
+        if (event.getBizName() != null) {
+            exist.setBizName(event.getBizName());
+        }
+        taskRepository.update(exist);
+        log.info("[TaskSyncBack] 回写 CRM 任务: sourceId={}, operator={}", event.getSourceId(), event.getOperatorId());
+    }
+
+    /** 任务中心删除同步副本后回写 CRM：逻辑删除原任务 */
+    @Transactional(rollbackFor = Exception.class)
+    public void applyCenterDelete(Long sourceId) {
+        if (sourceId == null) {
+            return;
+        }
+        if (taskRepository.selectById(sourceId) == null) {
+            return;
+        }
+        taskRepository.deleteById(sourceId);
+        log.info("[TaskSyncBack] 回写删除 CRM 任务: sourceId={}", sourceId);
+    }
+
+    /** 总表 9 态 → CRM 状态 key */
+    private String mapCenterStatus(Integer status) {
+        if (status == null) {
+            return null;
+        }
+        return switch (status) {
+            case 1, 2 -> TaskStatusEnum.NOT_STARTED.getCode();
+            case 3, 4, 5 -> TaskStatusEnum.DOING.getCode();
+            case 6 -> TaskStatusEnum.FINISHED.getCode();
+            case 7 -> TaskStatusEnum.UNFINISHED.getCode();
+            case 8, 9 -> TaskStatusEnum.CANCELLED.getCode();
+            default -> null;
+        };
+    }
+
+    /** 总表 1低/2中/3高/4紧急 → CRM 优先级 */
+    private String mapCenterPriority(Integer priority) {
+        if (priority == null) {
+            return null;
+        }
+        return switch (priority) {
+            case 1 -> "low";
+            case 3 -> "high";
+            case 4 -> "urgent";
+            default -> "medium";
+        };
     }
 
     /**
@@ -197,6 +350,7 @@ public class TaskApplicationService {
             }
         }
         taskRepository.update(exist);
+        publishSync(exist, "UPSERT");
     }
 
     /** 逻辑删除任务 */
@@ -204,6 +358,7 @@ public class TaskApplicationService {
     public void remove(Long id) {
         FeCrmTask exist = requireExists(id);
         taskRepository.deleteById(exist.getId());
+        publishSync(exist, "DELETE");
     }
 
     /**
@@ -226,6 +381,7 @@ public class TaskApplicationService {
         exist.setFinishTime(LocalDateTime.now());
         exist.setResult(cmd == null ? null : cmd.getResult());
         taskRepository.update(exist);
+        publishSync(exist, "UPSERT");
         // 记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_FINISH.getCode(),
                 current.getCode(), TaskStatusEnum.FINISHED.getCode(),
@@ -249,6 +405,7 @@ public class TaskApplicationService {
         }
         exist.setStatus(TaskStatusEnum.DOING.getCode());
         taskRepository.update(exist);
+        publishSync(exist, "UPSERT");
         // 记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_START.getCode(),
                 current.getCode(), TaskStatusEnum.DOING.getCode(), null);
@@ -277,6 +434,7 @@ public class TaskApplicationService {
         exist.setStatus(TaskStatusEnum.UNFINISHED.getCode());
         exist.setResult(cmd == null ? null : cmd.getResult());
         taskRepository.update(exist);
+        publishSync(exist, "UPSERT");
         // 记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_UNFINISH.getCode(),
                 current.getCode(), TaskStatusEnum.UNFINISHED.getCode(),
@@ -295,6 +453,7 @@ public class TaskApplicationService {
         }
         exist.setStatus(TaskStatusEnum.CANCELLED.getCode());
         taskRepository.update(exist);
+        publishSync(exist, "UPSERT");
         // 记操作轨迹（任务动态区）
         recordFlow(exist, CrmFlowActionEnum.TASK_CANCEL.getCode(),
                 current.getCode(), TaskStatusEnum.CANCELLED.getCode(), null);
@@ -328,6 +487,7 @@ public class TaskApplicationService {
         array.add(item);
         exist.setAttachments(array.toString());
         taskRepository.update(exist);
+        publishSync(exist, "UPSERT");
     }
 
     /**
@@ -356,6 +516,7 @@ public class TaskApplicationService {
         }
         exist.setAttachments(kept.toString());
         taskRepository.update(exist);
+        publishSync(exist, "UPSERT");
     }
 
     /** 解析附件 jsonb 文本；空文本 / 脏数据一律按空数组处理，不能让详情页整个打不开 */
@@ -457,7 +618,7 @@ public class TaskApplicationService {
         if (exist == null) {
             throw new ServiceException("任务不存在或已删除");
         }
-        //  C-2）：与日程同一处理 —— 列表按 owner_id（负责人）收敛，
+        // C-2）：与日程同一处理 —— 列表按 owner_id（负责人）收敛，
         // 单条操作按「负责人或创建人」放行；只认负责人会让派发任务的人改不动自己派出去的单子。
         CrmScopeGuard.assertScope(exist, "任务",
                 FeCrmTask::getId, FeCrmTask::getOwnerId, FeCrmTask::getCreatorId,

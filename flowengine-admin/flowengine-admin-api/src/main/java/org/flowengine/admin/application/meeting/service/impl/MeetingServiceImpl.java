@@ -686,14 +686,14 @@ public class MeetingServiceImpl implements IMeetingService {
         OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new ServiceException("会议不存在"));
 
-        // TODO: 实现催办通知逻辑(如发送消息)
-
-        // 记录日志
+        // 当前未接入站内消息/IM 通知通道，无法真实送达催办通知。
+        // 保留操作日志留痕，并显式失败避免假成功。
         saveLog(dto.getMeetingId(), OaMeetingLogEntity.TABLE_MEETING, OaMeetingLogEntity.OP_REMIND,
                 userId, user != null ? user.getUserName() : "unknown",
                 "催办部门: " + dto.getDeptIds());
 
-        return true;
+        log.warn("[会议] 部门催办通知未送达，未接入消息通知通道, meetingId={}, userId={}", dto.getMeetingId(), userId);
+        throw new ServiceException("会议催办通知暂未接入消息通道，功能未开通");
     }
 
     @Override
@@ -704,14 +704,14 @@ public class MeetingServiceImpl implements IMeetingService {
         OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new ServiceException("会议不存在"));
 
-        // TODO: 实现催办通知逻辑(如发送消息)
-
-        // 记录日志
+        // 当前未接入站内消息/IM 通知通道，无法真实送达催办通知。
+        // 保留操作日志留痕，并显式失败避免假成功。
         saveLog(dto.getMeetingId(), OaMeetingLogEntity.TABLE_MEETING, OaMeetingLogEntity.OP_REMIND,
                 userId, user != null ? user.getUserName() : "unknown",
                 "催办人员: " + dto.getUserIds());
 
-        return true;
+        log.warn("[会议] 人员催办通知未送达，未接入消息通知通道, meetingId={}, userId={}", dto.getMeetingId(), userId);
+        throw new ServiceException("会议催办通知暂未接入消息通道，功能未开通");
     }
 
     @Override
@@ -722,14 +722,14 @@ public class MeetingServiceImpl implements IMeetingService {
         OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new ServiceException("会议不存在"));
 
-        // TODO: 实现分享逻辑
-
-        // 记录日志
+        // 当前未实现会议分享（无分享目标持久化/链接生成能力）。
+        // 保留操作日志留痕，并显式失败避免假成功。
         saveLog(dto.getMeetingId(), OaMeetingLogEntity.TABLE_MEETING, OaMeetingLogEntity.OP_SHARE,
                 userId, user != null ? user.getUserName() : "unknown",
                 "分享会议给: " + dto.getUserIds());
 
-        return true;
+        log.warn("[会议] 会议分享未实现, meetingId={}, userId={}", dto.getMeetingId(), userId);
+        throw new ServiceException("会议分享功能尚未实现");
     }
 
     @Override

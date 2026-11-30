@@ -3,6 +3,8 @@ package org.flowengine.pm.application;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.file.FileReferenceMarker;
+import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
@@ -21,6 +23,7 @@ import org.flowengine.pm.domain.repository.PmIssueRepository;
 import org.flowengine.pm.domain.repository.PmMilestoneRepository;
 import org.flowengine.pm.domain.repository.PmRiskRepository;
 import org.flowengine.pm.domain.repository.PmTaskRepository;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,8 +34,13 @@ import java.util.Set;
 /**
  * 多态附件应用服务（，契约 05 §20）
  * <p>
- * 文件本体由前端直传 OSS，这里只登记 ossId；50MB 上限防超大文件拖垮预览与下载；
- * projectId 从目标对象反查，删除仅本人或项目负责人。
+ * 改为磁盘文件链路（本部署无 OSS）。前端先走统一入口
+ * {@code POST /admin/file_upload/direct}（type=oaproject）落盘拿到 fileHref，
+ * 这里只登记并校验 fileHref（见《docs/ 两步法）：
+ * 登记即调用 {@link FileReferenceMarker#markReferenced} 把文件从临时态转正，
+ * 否则 72h 后被孤儿清理删除。下载由 PM 自己的端点受 requireView 保护后从磁盘读取，
+ * 不复用 /admin/file_upload/download（那个按 fe_file_manager 归属校验，项目成员非上传者会 403）。
+ * 50MB 上限防超大文件；projectId 从目标对象反查，删除仅本人或项目负责人。
  */
 @Service
 @RequiredArgsConstructor
@@ -50,6 +58,8 @@ public class PmAttachmentApplicationService {
     private final PmDocumentRepository documentRepository;
     private final PmPermissionChecker permission;
     private final PmActivityRecorder activityRecorder;
+    // 可选注入：文件登记转正端口，实现位于 filemanager-application；PM 不因此新增对 filemanager 的模块依赖
+    private final ObjectProvider<FileReferenceMarker> fileReferenceMarker;
 
     public List<PmAttachment> list(String targetType, Long targetId) {
         Long projectId = resolveProjectId(targetType, targetId);
@@ -68,9 +78,9 @@ public class PmAttachmentApplicationService {
             throw new ServiceException("projectId 与附件对象所属项目不一致");
         }
         entity.setProjectId(projectId);
-        if (entity.getOssId() == null) {
-            throw new ServiceException("ossId 不能为空，请先上传文件");
-        }
+        // 磁盘化：以 fileHref 为真源，校验并归一（拒空/穿越/跨模块/非法年月），落库不带前导斜杠
+        String fileHref = FileStorageUtils.requireValidHref(entity.getFileHref(), FileStorageUtils.MODULE_OAPROJECT);
+        entity.setFileHref(fileHref);
         if (StringUtils.isBlank(entity.getFileName())) {
             throw new ServiceException("文件名不能为空");
         }
@@ -82,6 +92,7 @@ public class PmAttachmentApplicationService {
         }
         permission.requireWritable(projectId);
         permission.require(projectId, "attachment:add");
+        entity.setOssId(null); // 新链路不再写 OSS 主键
         entity.setUploaderId(LoginHelper.getUserId());
         entity.setUploaderName(LoginHelper.getNickName());
         entity.setTenantId(LoginHelper.getTenantId());
@@ -89,8 +100,29 @@ public class PmAttachmentApplicationService {
         entity.setCreateTime(LocalDateTime.now());
         entity.setDelFlag("0");
         attachmentRepository.insert(entity);
+        // 登记成功即把统一入口落盘的临时文件转正，避免被 72h 孤儿清理删除；非统一入口来源返回 0 属正常
+        FileReferenceMarker marker = fileReferenceMarker.getIfAvailable();
+        if (marker != null) {
+            marker.markReferenced(fileHref);
+        }
         activityRecorder.record(projectId, entity.getTargetType(), entity.getTargetId(), "attachment_add", null);
         return entity.getId();
+    }
+
+    /**
+     * 下载前取附件并做可见性校验：存在且未删除 + 落库有 fileHref + 调用方可查看该项目。
+     * 返回实体供 Controller 从磁盘读取字节。
+     */
+    public PmAttachment requireReadable(Long attachmentId) {
+        PmAttachment a = attachmentRepository.selectById(attachmentId);
+        if (a == null || "1".equals(a.getDelFlag())) {
+            throw new ServiceException("附件不存在或已被删除", 404);
+        }
+        if (StringUtils.isBlank(a.getFileHref())) {
+            throw new ServiceException("该附件无磁盘文件（历史数据），无法下载");
+        }
+        permission.requireView(a.getProjectId());
+        return a;
     }
 
     @Transactional(rollbackFor = Exception.class)

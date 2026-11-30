@@ -16,6 +16,7 @@ import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.dto.PagedResult;
 import org.flowengine.workflow.application.workflow.dto.TaskUserProfile;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
+import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
@@ -50,6 +51,7 @@ public class TaskQueryService {
     private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
     private final ObjectMapper objectMapper;
     private final OpinionMapper opinionMapper;
+    private final OpinionApplicationService opinionApplicationService;
     private final ProcessOperateLogMapper processOperateLogMapper;
     private final StepOperationConfigApplicationServiceImpl stepOperationConfigService;
     private final StepSignUserMapper stepSignUserMapper;
@@ -318,15 +320,16 @@ public class TaskQueryService {
      */
     public List<OpinionVO> getOpinionList(String instId, String stepId) {
         log.info("获取意见列表: instId={}, stepId={}", instId, stepId);
-        List<OpinionPO> poList;
+        // 本接口原先直连 Mapper 取数，绕过了协同工作的
+        // signOpinionOption/signOpinionMaskFlag 过滤，导致经办人可看到他人会签意见原文。
+        // 改走已接入脱敏的意见查询口径；两个方法内部均为「实例+步骤」组合查询，不会跨实例串数据。
+        List<Opinion> opinions;
         if (stepId != null && !stepId.isEmpty()) {
-            // 原 selectByStepId 丢弃了 instId，而 step_id 是 BPMN 节点 ID、
-            // 所有实例共用，只按它查必然串实例数据。改用 Mapper 里早已存在的组合查询。
-            poList = opinionMapper.selectByInstIdAndStepId(instId, stepId);
+            opinions = opinionApplicationService.getOpinionsByInstIdAndStepId(instId, stepId);
         } else {
-            poList = opinionMapper.selectByInstId(instId);
+            opinions = opinionApplicationService.getOpinionsByInstId(instId);
         }
-        return WorkflowPOConverter.INSTANCE.toOpinionVOList(poList);
+        return WorkflowPOConverter.INSTANCE.toOpinionVOListFromDomain(opinions);
     }
 
     /**
@@ -355,7 +358,7 @@ public class TaskQueryService {
     }
 
     /**
-     *  +  ProcInst 字段。
+     * +  ProcInst 字段。
      * <p>字段对齐：</p>
      * <ul>
      *   <li>instName/processName/name/snum/urgency/status/holdUpStatus/timeOutStatus/deleteStatus/startdate → inst_info</li>

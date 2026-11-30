@@ -85,6 +85,14 @@ public record OaTaskVO(
         LocalDateTime updateTime,
         // P2-01 自定义字段值（JSON 文本）；P2-06 所属任务集
         String customFields,
-        Long setId
+        Long setId,
+        // 外部任务同步字段（来源/业务关联/回跳地址）
+        String source,
+        Long sourceId,
+        String bizType,
+        Long bizId,
+        String bizName,
+        String sourceStatus,
+        String sourceUrl
 ) {
 }

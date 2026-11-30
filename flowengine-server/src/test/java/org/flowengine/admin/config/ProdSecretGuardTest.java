@@ -2,28 +2,6 @@ package org.flowengine.admin.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.core.env.MapPropertySource;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// MockEnvironment 在 spring-test 的 org.springframework.mock.env 包里，不在 core.env
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -34,21 +12,30 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 密钥自检的启动策略契约：dev 只告警，prod 默认 fail-fast，口令类靠环境变量判定。
+ * 密钥自检的启动策略契约：强制与否由 enforceSecrets 显式决定（dev 配置默认 false、
+ * prod 默认 true），口令类靠环境变量判定。本类直接注入开关值验证判定逻辑，不依赖 profile 名。
  */
 class ProdSecretGuardTest {
 
     private static final String PUBLIC_JWT = "flowengine-dev-secret-key-2026-at-least-32-chars-long";
+    private static final String STRONG_ACTUATOR = "strong-actuator-secret";
 
-    private static ProdSecretGuard guard(MockEnvironment env, String profile, boolean strict,
+    private static ProdSecretGuard guard(MockEnvironment env, String profile, boolean enforce,
                                          String jwt, String preview, String oss, String onlyoffice) {
+        return guard(env, profile, enforce, jwt, preview, oss, onlyoffice, STRONG_ACTUATOR);
+    }
+
+    private static ProdSecretGuard guard(MockEnvironment env, String profile, boolean enforce,
+                                         String jwt, String preview, String oss, String onlyoffice,
+                                         String actuatorPassword) {
         ProdSecretGuard guard = new ProdSecretGuard(env);
         ReflectionTestUtils.setField(guard, "activeProfiles", profile);
-        ReflectionTestUtils.setField(guard, "strictProdSecrets", strict);
+        ReflectionTestUtils.setField(guard, "enforceSecrets", enforce);
         ReflectionTestUtils.setField(guard, "jwtSecretKey", jwt);
         ReflectionTestUtils.setField(guard, "previewTokenSecret", preview);
         ReflectionTestUtils.setField(guard, "ossAccessSecret", oss);
         ReflectionTestUtils.setField(guard, "onlyofficeJwtSecret", onlyoffice);
+        ReflectionTestUtils.setField(guard, "actuatorPassword", actuatorPassword);
         return guard;
     }
 
@@ -56,10 +43,27 @@ class ProdSecretGuardTest {
         env.getPropertySources().addFirst(new MapPropertySource("test-" + key, Map.of(key, value)));
     }
 
+    private static void injectAllSecrets(MockEnvironment env) {
+        inject(env, "SPRING_DATASOURCE_PASSWORD", "strong-db-password");
+        inject(env, "ACTUATOR_BASIC_PASSWORD", STRONG_ACTUATOR);
+    }
+
     @Test
-    void devProfileWithPublicDefaultsOnlyWarns() {
+    void devProfileWithPublicDefaultsFailsFast() {
         MockEnvironment env = new MockEnvironment();
+        injectAllSecrets(env);
         ProdSecretGuard guard = guard(env, "dev", true,
+                PUBLIC_JWT, "flowengine-preview-local-dev-only",
+                "flowengine-default-oss-secret", "flowengine-onlyoffice-jwt-default-secret");
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, guard::checkProdSecrets);
+        assertTrue(ex.getMessage().contains("sa-token.jwt-secret-key"));
+    }
+
+    @Test
+    void explicitDisabledOnlyLogsRegardlessOfProfile() {
+        MockEnvironment env = new MockEnvironment();
+        ProdSecretGuard guard = guard(env, "dev", false,
                 PUBLIC_JWT, "flowengine-preview-local-dev-only",
                 "flowengine-default-oss-secret", "flowengine-onlyoffice-jwt-default-secret");
 
@@ -69,7 +73,7 @@ class ProdSecretGuardTest {
     @Test
     void prodWithoutDbPasswordEnvFailsFast() {
         MockEnvironment env = new MockEnvironment();
-        inject(env, "ACTUATOR_BASIC_PASSWORD", "strong-actuator-secret");
+        inject(env, "ACTUATOR_BASIC_PASSWORD", STRONG_ACTUATOR);
         ProdSecretGuard guard = guard(env, "prod", true,
                 "strong-jwt-secret", "strong-preview-secret", "strong-oss-secret", "strong-onlyoffice-secret");
 
@@ -80,8 +84,7 @@ class ProdSecretGuardTest {
     @Test
     void prodWithAllSecretsInjectedPasses() {
         MockEnvironment env = new MockEnvironment();
-        inject(env, "SPRING_DATASOURCE_PASSWORD", "strong-db-password");
-        inject(env, "ACTUATOR_BASIC_PASSWORD", "strong-actuator-secret");
+        injectAllSecrets(env);
         ProdSecretGuard guard = guard(env, "prod", true,
                 "strong-jwt-secret", "strong-preview-secret", "strong-oss-secret", "strong-onlyoffice-secret");
 
@@ -89,12 +92,27 @@ class ProdSecretGuardTest {
     }
 
     @Test
-    void strictFalseDemoModeOnlyLogs() {
+    void prodOnlyofficeDefaultLiteralFailsFast() {
         MockEnvironment env = new MockEnvironment();
-        ProdSecretGuard guard = guard(env, "prod", false,
-                "strong-jwt-secret", "strong-preview-secret", "strong-oss-secret", "strong-onlyoffice-secret");
+        injectAllSecrets(env);
+        ProdSecretGuard guard = guard(env, "prod", true,
+                "strong-jwt-secret", "strong-preview-secret", "strong-oss-secret",
+                "FlowEngine-OA-OnlyOffice-JWT-2026");
 
-        assertDoesNotThrow(guard::checkProdSecrets);
+        IllegalStateException ex = assertThrows(IllegalStateException.class, guard::checkProdSecrets);
+        assertTrue(ex.getMessage().contains("flowengine.onlyoffice.jwt-secret"));
+    }
+
+    @Test
+    void actuatorDefaultLiteralFailsFastEvenWhenEnvInjected() {
+        MockEnvironment env = new MockEnvironment();
+        injectAllSecrets(env);
+        ProdSecretGuard guard = guard(env, "prod", true,
+                "strong-jwt-secret", "strong-preview-secret", "strong-oss-secret", "strong-onlyoffice-secret",
+                "flowengine-actuator-local-dev-only");
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, guard::checkProdSecrets);
+        assertTrue(ex.getMessage().contains("ACTUATOR_BASIC_PASSWORD"));
     }
 
     /**

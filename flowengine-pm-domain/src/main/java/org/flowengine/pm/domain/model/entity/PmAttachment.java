@@ -28,7 +28,10 @@ public class PmAttachment implements Serializable {
     private Long projectId;
     private String targetType;
     private Long targetId;
+    /** 历史 OSS 主键（本部署无 OSS，新链路不再写入，仅保留兼容旧数据） */
     private Long ossId;
+    /** 统一上传入口落盘后的相对路径 {module}/{yyyy-MM}/{文件名}（不带前导斜杠），PM 附件下载真源 */
+    private String fileHref;
     private String fileName;
     private Long fileSize;
     private Long uploaderId;

@@ -67,8 +67,7 @@ nbdist/
 *.out
 *.pid
 
-# WebTransport 证书：私有仓库允许整目录入库，便于换机同步
-# （若仓库变公开，请恢复忽略 *-key.pem / *.pfx / *.p12）
+# WebTransport 证书不入库：私钥随源码分发等同公开，改用生成脚本现场签发。
 
 # Codegraph 本地索引（可重建，勿入库）
 .codegraph/
@@ -191,7 +190,15 @@ Thumbs.db
 /fix_category_c_nested.py
 /fix_swagger_deps.py
 
-# kkFileView大文件忽略
+# kkFileView 不再内置：使用方自行下载官方发行包并独立部署；本地目录保留仅供联调。
+/kkfileview/
+/build-kkfileview.bat
+/start-kkfileview.bat
+/start-kkfileview.sh
+/stop-kkfileview.bat
+/stop-kkfileview.sh
+/start-all.bat
+/stop-all.bat
 kkfileview/server/LibreOfficePortable/
 kkfileview/server/target/
 kkfileview/server/lib/
@@ -258,3 +265,6 @@ docs/memory/
 .workbuddy/
 /dev/
 /doc/
+
+# 许可 3.0 时代文件备份（不纳入版本控制）
+.license-backup-3.0/
