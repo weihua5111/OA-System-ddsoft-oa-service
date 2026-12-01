@@ -1,57 +1,54 @@
 {
   "name": "oa-service",
+  "license": "AGPL-3.0-only",
   "required_files": [
     "LICENSE",
     "LICENSE.en.md",
+    "NOTICE",
     "COMMERCIAL.md",
     "TRADEMARK.md",
     "CLA.md",
     "EULA.md",
-    "NOTICE",
     "THIRD_PARTY_NOTICES.md",
     "SECURITY.md",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "README.md"
   ],
   "patterns": [
     {
-      "pattern": "LicenseRef-SiRuan-Open-1\\.0",
-      "min": 1,
-      "paths": ["LICENSE", "LICENSE.en.md", "NOTICE", "README.md", "THIRD_PARTY_NOTICES.md", "CONTRIBUTING.md", "SECURITY.md"]
-    },
-    {
-      "pattern": "思软开放许可协议 1\\.0",
-      "min": 1,
-      "paths": ["LICENSE", "README.md", "NOTICE"]
-    },
-    {
-      "pattern": "2026-11-30",
+      "pattern": "GNU AFFERO GENERAL PUBLIC LICENSE",
       "min": 1,
       "paths": ["LICENSE"]
     },
     {
-      "pattern": "2,400",
+      "pattern": "13\\. Remote Network Interaction",
       "min": 1,
-      "paths": ["LICENSE", "COMMERCIAL.md", "TRADEMARK.md"]
-    },
-    {
-      "pattern": "1,900",
-      "min": 1,
-      "paths": ["LICENSE", "COMMERCIAL.md", "TRADEMARK.md"]
-    },
-    {
-      "pattern": "被授权主体",
-      "min": 2,
       "paths": ["LICENSE"]
+    },
+    {
+      "pattern": "END OF TERMS AND CONDITIONS",
+      "min": 1,
+      "paths": ["LICENSE"]
+    },
+    {
+      "pattern": "AGPL-3\\.0-only",
+      "min": 4,
+      "paths": ["NOTICE", "README.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md", "pom.xml"]
+    },
+    {
+      "pattern": "agpl-3\\.0",
+      "min": 1,
+      "paths": ["pom.xml", "COMMERCIAL.md", "TRADEMARK.md"]
     },
     {
       "pattern": "18826425029@qq\\.com",
       "min": 1,
-      "paths": ["LICENSE", "NOTICE", "COMMERCIAL.md"]
+      "paths": ["NOTICE", "COMMERCIAL.md", "TRADEMARK.md", "README.md"]
     },
     {
-      "pattern": "gitcode\\.com/chen-weihua/oa-web",
+      "pattern": "gitcode\\.com/chen-weihua/oa-service",
       "min": 1,
-      "paths": ["LICENSE", "NOTICE", "COMMERCIAL.md", "README.md"]
+      "paths": ["NOTICE", "COMMERCIAL.md", "TRADEMARK.md", "README.md"]
     },
     {
       "pattern": "printTechSupportBanner",
@@ -59,7 +56,7 @@
       "paths": ["flowengine-server/src/main/java/org/flowengine/DromaraApplication.java"]
     },
     {
-      "pattern": "技术支持",
+      "pattern": "AGPL-3\\.0",
       "min": 2,
       "paths": ["flowengine-server/src/main/java/org/flowengine/DromaraApplication.java"]
     },
@@ -76,28 +73,37 @@
   ],
   "forbidden": [
     {
-      "pattern": "LicenseRef-DDSoft-(2\\.1|2\\.2|3\\.0)",
-      "paths": ["LICENSE", "LICENSE.en.md", "NOTICE", "README.md", "EULA.md", "COMMERCIAL.md", "TRADEMARK.md", "CLA.md", "CONTRIBUTING.md", "SECURITY.md"]
+      "pattern": "LicenseRef-SiRuan",
+      "paths": ["LICENSE", "NOTICE", "README.md", "COMMERCIAL.md", "TRADEMARK.md", "CLA.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md", "pom.xml"]
+    },
+    {
+      "pattern": "思软开放许可协议",
+      "paths": ["NOTICE", "README.md", "COMMERCIAL.md", "TRADEMARK.md", "CLA.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md", "pom.xml"]
+    },
+    {
+      "pattern": "2,400|1,900|移除.{0,6}标识.{0,6}授权",
+      "paths": ["NOTICE", "README.md", "COMMERCIAL.md", "TRADEMARK.md", "CLA.md", "CONTRIBUTING.md", "SECURITY.md", "pom.xml"]
+    },
+    {
+      "pattern": "SPDX-License-Identifier:\\s*LicenseRef",
+      "paths": ["NOTICE", "README.md", "COMMERCIAL.md", "TRADEMARK.md", "CLA.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md", "pom.xml", "scripts", "docker", "flowengine-server/src", "flowengine-modules", "flowengine-common"]
     },
     {
       "pattern": "源码可见|Source-Available|source-available",
-      "paths": ["LICENSE", "LICENSE.en.md", "NOTICE", "README.md", "EULA.md", "COMMERCIAL.md", "TRADEMARK.md", "CONTRIBUTING.md", "SECURITY.md"]
-    },
-    {
-      "pattern": "SPDX-License-Identifier:\\s*(Elastic-2\\.0|MIT)\\b",
-      "paths": ["LICENSE", "LICENSE.en.md", "NOTICE", "README.md"]
+      "paths": ["LICENSE", "NOTICE", "README.md", "EULA.md", "COMMERCIAL.md", "TRADEMARK.md", "CONTRIBUTING.md", "SECURITY.md"]
     },
     {
       "pattern": "少于 1000 人|竞争性使用|备案登记",
-      "paths": ["LICENSE", "LICENSE.en.md", "EULA.md", "COMMERCIAL.md", "README.md"]
+      "paths": ["NOTICE", "EULA.md", "COMMERCIAL.md", "README.md"]
     },
     {
       "pattern": "仅限本单位自用|不得提供二次服务|衍生成果著作财产权归",
-      "paths": ["LICENSE", "LICENSE.en.md", "README.md", "COMMERCIAL.md", "TRADEMARK.md"]
+      "paths": ["NOTICE", "README.md", "COMMERCIAL.md", "TRADEMARK.md"]
     }
   ],
   "warnings": [
-    "本仓库的唯一许可条件是：启动成功时向标准输出打印「技术支持」运行标识（LICENSE 第 2 条）。改动 DromaraApplication 的启动输出、日志配置、启动脚本或容器日志采集规则时，须复核该标识是否仍完整输出。",
-    "对外只能标注 LicenseRef-SiRuan-Open-1.0，禁止标注 MIT / Elastic-2.0 / 任何 OSI 许可；移除运行标识须依 LICENSE 第 2.6 条取得书面授权（一般纳税人 2,400 元／主体／年，小规模 1,900 元／主体／年）。"
+    "本项目许可是 GNU AGPL-3.0（AGPL-3.0-only），没有任何附加条件：不要求保留界面或启动标识，不限制商用与对外服务。任何要求「必须保留技术支持标识」的旧版说明均已失效，不得再写入文档或代码注释。",
+    "AGPL 的两条实质义务在分发与服务环节：分发修改版须随附完整对应源码并以 AGPL-3.0 授权；修改版作为网络服务对外提供时须向远程用户提供其源码（第 13 条）。发版前确认 README、NOTICE、COMMERCIAL、pom.xml 口径一致。",
+    "商业许可（闭源/白标/SaaS 免开源）只能通过 COMMERCIAL.md 的书面授权取得，不得在开源许可文本里附加限制。"
   ]
 }

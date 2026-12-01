@@ -1,6 +1,6 @@
 # DDSOFT 企业级综合 OA 工作流平台
 
-![JDK](https://img.shields.io/badge/JDK-25%20LTS-blue.svg)![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-green.svg)![Flowable](https://img.shields.io/badge/Flowable-8.0.0-orange.svg)![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-3.5.18.1-blueviolet.svg)![Sa-Token](https://img.shields.io/badge/Sa--Token-1.46.0-yellow.svg)![Architecture](https://img.shields.io/badge/Architecture-DDD%20%2B%20Clean%20%2B%20Hexagonal-red.svg)![Frontend](https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg)![License](https://img.shields.io/badge/License-SiRuan%20Open%201.0-blue.svg)
+![JDK](https://img.shields.io/badge/JDK-25%20LTS-blue.svg)![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-green.svg)![Flowable](https://img.shields.io/badge/Flowable-8.0.0-orange.svg)![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-3.5.18.1-blueviolet.svg)![Sa-Token](https://img.shields.io/badge/Sa--Token-1.46.0-yellow.svg)![Architecture](https://img.shields.io/badge/Architecture-DDD%20%2B%20Clean%20%2B%20Hexagonal-red.svg)![Frontend](https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg)![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)
 
 面向中大型企业的**综合 OA + 工作流 + 业务中台**一体化平台。基于 RuoYi-Vue-Plus 深度重构并开发增加专业级功能，采用 DDD + Clean Architecture + Hexagonal Architecture 组合架构，集成 Flowable 8.0 流程引擎。
 
@@ -166,54 +166,56 @@ ddsoft-oa-desktop / ddsoft-oa-electron（桌面外壳）── 加载 ──▶ 
 
 ## 许可与使用规范
 
-本项目采用 **《思软开放许可协议 1.0》**（`SPDX-License-Identifier: LicenseRef-SiRuan-Open-1.0`，生效日期 2026-11-30）。该协议的授权范围以 MIT 许可证为蓝本，附加一项运行标识保留条件，整合为一份综合许可：**只要保留启动时控制骀打印的「技术支持」运行标识，即可自由使用、修改、分发与商业利用，无需付费、无需登记、无需另行取得书面许可。**
+本项目采用 **GNU AGPL-3.0**（`SPDX-License-Identifier: AGPL-3.0-only`），全文见根目录 [`LICENSE`](./LICENSE)（GNU 官方文本，未做任何修改）。
 
-本协议整体**不是 MIT 许可证**，SPDX 标识为 `LicenseRef-SiRuan-Open-1.0`，不得标注为 MIT 或任何 OSI 认证许可；综合许可的关键在于附加的运行标识条件属于授权本身，不符合即无授权。上游开源组件（RuoYi-Vue-Plus 等）仍依其原始许可，不受本协议约束（见 `LICENSE` 附录 A、[`NOTICE`](./NOTICE)）。英文参考译本见 [`LICENSE.en.md`](./LICENSE.en.md)。
+**用可以随便用，改可以随便改；但分发出去或对外提供服务时，源码要跟着开源。** 除此之外没有任何附加条件——不要求保留任何界面标识、不限制商用、不限制对外服务、不做人数或规模限制。
 
-### 一、免费范围：保留运行标识即可任意使用
+### 一、可以自由做的事（无需付费、无需登记、无需申请）
 
-只要保留本软件启动成功时打印的「技术支持」运行标识，以下行为全部免费，无须付费、无须登记、无须申请：
+- 使用、复制、修改、合并本软件，用于任何目的，包括商业使用、内部运营、交付第三方；
+- 以源码或二进制分发，前提是随附完整对应源码并同样以 AGPL-3.0 授权；
+- 以网络服务形式对外提供（SaaS / 托管），**未修改**时无需额外义务；
+- 自行定制、二次开发，无需报备。
 
-- 使用、复制、修改、合并、发布、分发本软件；
-- 任何目的的使用，包括商业使用、内部运营、交付第三方；
-- 以任意许可（包括闭源商业许可）再分发修改后的版本，无义务公开你的修改；
-- 再许可、对外提供服务、SaaS / 托管 / OEM / 白标。
+### 二、必须履行的两条义务
 
-### 二、运行标识：启动成功时打印的「技术支持」
+1. **分发即开源**（第 5、6 条）：分发修改后的版本时，必须把整个作品按 AGPL-3.0 授权，
+   随附完整"对应源码"，并显著说明你修改过及修改日期。
+2. **网络服务也开源**（第 13 条）：修改后以网络服务形式对外提供时，必须向所有通过该服务
+   与之交互的用户提供获取修改版对应源码的途径，且不额外收费。
 
-本软件是后端服务，没有用户界面，因此运行标识以**启动成功时打印到标准输出（stdout / 应用日志）的「技术支持」信息块**形式呈现，紧跟在启动摘要之后：
+这两条是 AGPL 与 GPL 的唯一实质差别——GPL 只管"分发"，AGPL 把"跑在服务器上给别人用"也算进来。OA 这类系统最常见的白嫖方式就是拿去部署成 SaaS，第 13 条正是针对它。
 
-1. **内容**：标题「技术支持」、著作权人「广东思软信息科技有限公司」、许可协议名称「思软开放许可协议 1.0」与 SPDX 标识、源码仓库 `https://gitcode.com/chen-weihua/oa-web`、联系邮箱 `18826425029@qq.com`、保留条件说明。其内容与前端 oa-web 的「技术支持」弹框同源一致。
-2. **不得删除、注释、跳过**：不得删除或注释打印该标识的代码，不得以编译期开关、配置开关、自定义 main 类、包装启动脚本跳过输出。
-3. **不得抑制、过滤**：不得通过日志级别、logback / log4j 配置、过滤器、拦截器、AOP、自定义 ConsoleAppender 屏蔽该输出；不得通过启动脚本（sh / bat / systemd / Dockerfile / entrypoint）、容器 stdout 重定向、日志采集规则（如 `grep -v`、只留首屏）在运行时过滤或删除该输出。
-4. **不得改写**：不得替换、删除、增加或改写标识块中的任何文字、链接与联系方式；仅调整颜色、分隔符、缩进或换行而不改动文字与链接的，不视为修改。
-5. **违反后果**：未保留该运行标识的，不构成本协议项下的授权使用；依 `LICENSE` 第 4.1 条，本协议授予的全部权利自不符合之日起自动终止。
-6. **不得以不知情免责**：「不知道有此要求」「原来就没有」「以为可以不留」「没找到该标识」等情形一律不构成免责；自己无法确认是否符合规范的，有义务先联系官方核实并取得书面确认后再使用，未经核实即使用视为已知悉并接受本条款。
+### 三、需要闭源时：商业许可
 
-### 三、修改、分发与商业利用：不受限制
+闭源分发、嵌入自有产品、白标 / OEM、SaaS 但不愿公开修改版源码的，可另行取得商业许可，
+条件见 [`COMMERCIAL.md`](./COMMERCIAL.md)。商业许可与 AGPL 是两条并行轨道：社区版永远是
+AGPL，商业客户按授权书闭源使用。
 
-授权不以主体范围、部署形态、分发方式或衍生成果归属为条件。在保留运行标识的前提下：
+### 四、关于启动横幅与「技术支持」
 
-- **修改与二次开发**：可自由修改、定制、二次开发，无义务公开或回授你的修改；
-- **分发与对外交付**：可自由分发、对外交付、以你自己的产品名义提供，包括闭源分发；
-- **商业利用**：可用于任何商业目的，不因此产生授权费用或登记义务。
+本软件启动成功时会向标准输出打印一段信息块，包含著作权人、许可协议、源码仓库与联系方式。
+它的作用是履行 AGPL 的版权声明与源码告知义务，**不是**许可条件：修改版可以调整它，但必须
+遵守第 5 条（声明修改、保留许可声明、继续提供源码）。
 
-完整条款与授权流程见：
+「技术支持」「DDSOFT」「思软」等名称与标识的使用规则见 [`TRADEMARK.md`](./TRADEMARK.md)，
+那是名称使用说明，不构成许可附加条件——AGPL-3.0 第 7 条也不允许附加此类限制。
 
-| 文件                                                   | 内容                               |
-| ---------------------------------------------------- | -------------------------------- |
-| [`LICENSE`](./LICENSE)                               | 思软开放许可协议 1.0（中文，为准）：MIT 授权范围 + 运行标识保留条件，含第 2.6 条移除授权与价目 |
-| [`LICENSE.en.md`](./LICENSE.en.md)                   | 英文参考译本（Reference translation，歧义时以中文本为准） |
-| [`COMMERCIAL.md`](./COMMERCIAL.md)                   | 商业授权说明：免费范围、唯一的付费事项（移除运行标识）、申请流程与授权书要素 |
-| [`TRADEMARK.md`](./TRADEMARK.md)                     | 名称与标识使用说明 2.0（商标不再是许可条件） |
-| [`EULA.md`](./EULA.md)                               | 已废止的旧版用户协议（仅保留用于兼容旧链接） |
-| [`CLA.md`](./CLA.md)                                 | 贡献者许可协议 2.0                     |
-| [`NOTICE`](./NOTICE)                                 | 第三方组件声明                          |
-| [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | 第三方组件许可清单                        |
-| [`SECURITY.md`](./SECURITY.md)                       | 安全政策与漏洞报告                      |
-| [`docs/运行标识保留条款.md`](./docs/运行标识保留条款.md) | 运行标识的解释性文档：什么算保留、常见规避手法、自检清单与举证要点 |
+### 五、许可相关文件
 
-> 本软件基于 RuoYi-Vue-Plus（MIT, © 2024 xlsea）和其他相关第三方开源项目构建并自主研发而成，其上游部分仍遵循上游 MIT 许可证，详见 [`LICENSE`](./LICENSE) 附录 A；第三方组件按其各自原始许可处理，不受本协议运行标识条款约束（见 [`NOTICE`](./NOTICE)）。
+| 文件 | 内容 |
+| --- | --- |
+| [`LICENSE`](./LICENSE) | GNU AGPL-3.0 官方全文（唯一作准的许可文本） |
+| [`NOTICE`](./NOTICE) | 版权声明、AGPL 义务提示、第三方组件概览 |
+| [`COMMERCIAL.md`](./COMMERCIAL.md) | 商业许可：何时需要、覆盖范围、申请流程 |
+| [`TRADEMARK.md`](./TRADEMARK.md) | 名称与标识使用说明 3.0（非许可条件） |
+| [`CLA.md`](./CLA.md) | 贡献者许可协议 3.0（双轨授权所需） |
+| [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | 第三方组件许可清单 |
+| [`SECURITY.md`](./SECURITY.md) | 安全政策与漏洞报告 |
+| [`LICENSE.en.md`](./LICENSE.en.md) | 历史文件：旧英文译本，已失效，仅兼容旧链接 |
+| [`EULA.md`](./EULA.md) | 历史文件：旧用户协议，已废止 |
+
+> 本软件基于 RuoYi-Vue-Plus（MIT, © 2024 xlsea）和其他第三方开源项目构建并自主研发而成。上游部分仍遵循其原始 MIT 许可；第三方组件按其各自许可处理，不受本项目 AGPL 许可约束（见 [`NOTICE`](./NOTICE)）。注意：把本项目代码并入更宽松许可的项目，会使该项目整体受 AGPL 约束。
 
 ---
 
@@ -313,9 +315,9 @@ flowengine-wiki-api/                  # Web/接口层：Controller + 对外 DTO
 ```
 oa-service/                             # 后端主仓库
 ├── pom.xml                             # 根 POM（revision=6.0.0，聚合顶层模块）
-├── LICENSE                             # 思软开放许可协议 1.0（MIT 授权范围 + 运行标识条件）
-├── LICENSE.en.md                       # 英文参考译本
-├── COMMERCIAL.md                       # 商业授权说明（移除运行标识的付费授权）
+├── LICENSE                             # GNU AGPL-3.0 官方全文（唯一作准的许可文本）
+├── LICENSE.en.md                       # 历史文件：旧英文译本，已失效
+├── COMMERCIAL.md                       # 商业许可说明（AGPL 之外的闭源/白标授权）
 ├── EULA.md                             # 已废止的旧版用户协议（兼容旧链接）
 │
 ├── flowengine-server/                   # 【Web 入口】唯一可运行应用（DromaraApplication，端口 8083）
@@ -613,7 +615,7 @@ docker-compose up -d
 - 模块架构全景与标准化状态：`docs/20260825-模块架构说明书.md`
 - 被排除模块诊断与处置：`docs/20260903-被排除模块诊断与处置报告.md`
 - 生产部署安全指南：`docs/20261017-生产部署安全指南.md`
-- 许可与授权：`LICENSE`、`LICENSE.en.md`、`COMMERCIAL.md`、`TRADEMARK.md`、`CLA.md`、`NOTICE`、`THIRD_PARTY_NOTICES.md`
+- 许可与授权：`LICENSE`（AGPL-3.0 全文）、`NOTICE`、`COMMERCIAL.md`（商业许可）、`TRADEMARK.md`、`CLA.md`、`THIRD_PARTY_NOTICES.md`
 ---
 
 ## 交流群
@@ -629,7 +631,7 @@ QQ 群扫码加入。**每人最多加 2 个群，多加会被移出**，请按�
 
 ## 请作者喝茶
 
-如果这套系统帮你省了时间，可以扫码请作者喝杯茶，金额随意，纯属心意。赞助是鼓励不是购买：移除运行标识的书面授权仍按 `LICENSE` 第 2.6 条与 `COMMERCIAL.md` 执行，赞助不改变许可条款。
+如果这套系统帮你省了时间，可以扫码请作者喝杯茶，金额随意，纯属心意。赞助是鼓励不是购买：需要闭源使用、白标交付的，仍按 `COMMERCIAL.md` 取得商业许可，赞助不改变任何许可条款。
 
 | 微信支付 | 支付宝 |
 | --- | --- |

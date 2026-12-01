@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""许可条款与运行标识基线校验（思软开放许可协议 1.0）。
+"""许可文件与声明基线校验（GNU AGPL-3.0）。
 
 用法：python scripts/license-brand-check.py
-退出码 0 表示基线完好；非 0 表示许可文件缺失、条款被删改或运行标识输出被移除。
+退出码 0 表示基线完好；非 0 表示许可文件缺失、许可口径被改回旧协议，
+或应答性声明（版权头、启动横幅的许可标识）被删除。
 """
 import json
 import os
@@ -13,7 +14,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_PATH = os.path.join(ROOT, "license-brand-baseline.json")
 IGNORE_DIRS = {".git", "node_modules", "dist", "out", "target", "build", "coverage",
-               ".vite", ".idea", ".venv", "__pycache__", "vendor_bak"}
+               ".vite", ".idea", ".venv", "__pycache__", "vendor_bak",
+               ".license-backup-3.0", ".db-backup"}
 EXTS = {".md", ".json", ".yml", ".yaml", ".xml", ".java", ".ts", ".js", ".vue", ".html", ".txt", ".py"}
 
 

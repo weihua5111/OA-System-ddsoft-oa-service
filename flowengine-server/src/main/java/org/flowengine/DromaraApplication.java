@@ -550,42 +550,43 @@ public class DromaraApplication {
         pw.println(GREEN_BOLD + "  访问: http://localhost:" + serverPort + RESET);
         pw.println();
 
-        // 【许可强制标识 · LICENSE 第 2 条】本项目无界面，该输出即许可要求展示的「技术支持」标识。
+        // 【AGPL-3.0 许可告知】本项目无界面，启动横幅承载版权声明、许可标识与源码入口，
+        // 供使用者履行 AGPL-3.0 的源码提供义务；它不是许可附加条件，修改版可自行调整。
         printTechSupportBanner(pw);
         pw.println();
     }
 
     /**
-     * 输出「技术支持」启动信息。
+     * 输出版权与许可告知横幅。
      *
-     * <p>【许可强制标识 · LICENSE 第 2 条】本项目是纯后端服务，没有界面，因此协议的
-     * 界面标识条件在这里体现为启动成功时的一段标准输出。该输出与前端弹框内容同源
-     * （著作权人、许可协议、源码仓库、联系方式），是本软件对外展示的唯一许可标识。
+     * <p>本项目依 GNU AGPL-3.0 授权，没有界面，因此把版权声明、许可标识与源码入口放在
+     * 启动成功时的一段标准输出里，方便使用者履行 AGPL-3.0 的源码提供义务（第 5、13 条）。
      *
-     * <p>不得删除、注释、条件跳过、改写内容，也不得通过启动脚本 / 日志配置过滤遮蔽本段输出；
-     * 确需移除的，须事先取得著作权人书面授权并支付授权费用（LICENSE 第 2.6 条）。
+     * <p>这不是许可附加条件：修改版可以调整或替换本段内容，但须依 AGPL-3.0 第 5 条显著
+     * 声明修改、保留许可声明，并继续以其自身版本的源码可用。
      *
      * @param pw 输出流（与启动成功信息共用，保证同一时刻可见）
      */
     private static void printTechSupportBanner(PrintWriter pw) {
         String line = "  ────────────────────────────────────────────────────────────";
         pw.println(GREEN_BOLD + "  ════════════════════════════════════════════════════════════" + RESET);
-        pw.println(GREEN_BOLD + "   技术支持  Technical Support" + RESET);
+        pw.println(GREEN_BOLD + "   开源许可  Open Source License" + RESET);
         pw.println(line);
-        pw.println("   著作权人    广东思软信息科技有限公司");
-        pw.println("   许可协议    《思软开放许可协议 1.0》");
-        pw.println("               SPDX-License-Identifier: LicenseRef-SiRuan-Open-1.0");
-        pw.println("   源码仓库    https://gitcode.com/chen-weihua/oa-web");
-        pw.println("   许可文件    LICENSE（本产品根目录）");
+        pw.println("   著作权人    Copyright (C) 2026 广东思软信息科技有限公司");
+        pw.println("   许可协议    GNU Affero General Public License v3.0 (AGPL-3.0)");
+        pw.println("               SPDX-License-Identifier: AGPL-3.0-only");
+        pw.println("   源码仓库    https://gitcode.com/chen-weihua/oa-service");
+        pw.println("   许可全文    LICENSE（本产品根目录，GNU 官方文本）");
+        pw.println("   商业许可    COMMERCIAL.md");
         pw.println("   联系邮箱    18826425029@qq.com");
         pw.println(line);
-        pw.println("   授权说明");
-        pw.println("   · 使用、复制、修改、合并、发布、分发、再许可与商业利用本软件，");
-        pw.println("     无需付费、无需登记、无需另行取得书面许可。");
-        pw.println("   · 唯一条件：保留本段「技术支持」启动信息，不得删除、过滤、屏蔽或改写。");
-        pw.println("   · 移除该标识不属于前述免费范围，须事先取得著作权人书面授权并缴纳授权费用");
-        pw.println("     （LICENSE 第 2.6 条：一般纳税人 2,400 元／主体／年，小规模 1,900 元／主体／年）。");
-        pw.println("   · 第三方组件按其原仓库协议授权，不受本协议约束。");
+        pw.println("   许可说明");
+        pw.println("   · 本程序是自由软件，依 AGPL-3.0 授权，不提供任何担保（LICENSE 第 15、16 条）。");
+        pw.println("   · 可自由使用、修改、分发与商业利用，无附加条件（不要求保留任何标识）。");
+        pw.println("   · 分发修改版须随附完整对应源码，并以 AGPL-3.0 授权（第 5、6 条）。");
+        pw.println("   · 修改后以网络服务形式对外提供时，须向远程用户提供修改版源码（第 13 条）。");
+        pw.println("   · 需要闭源分发或白标交付的，另行取得商业许可（COMMERCIAL.md）。");
+        pw.println("   · 第三方组件按其原仓库协议授权。");
         pw.println(GREEN_BOLD + "  ════════════════════════════════════════════════════════════" + RESET);
     }
 

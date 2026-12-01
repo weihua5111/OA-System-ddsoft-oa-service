@@ -25,7 +25,7 @@ public class BuildFingerprintLogger implements ApplicationRunner {
             log.warn("[build] build-info 未生成，version=unknown；请确认 spring-boot-maven-plugin 已执行 build-info goal");
             return;
         }
-        log.info("[build] version={} artifact={} name={} time={} :: LicenseRef-SiRuan-Open-1.0 / 广东思软信息科技有限公司",
+        log.info("[build] version={} artifact={} name={} time={} :: AGPL-3.0-only / 广东思软信息科技有限公司",
                 properties.getVersion(), properties.getArtifact(), properties.getName(), properties.getTime());
     }
 }

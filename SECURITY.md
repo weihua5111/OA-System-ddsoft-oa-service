@@ -22,6 +22,7 @@
 （在 `application-dev.yml` 显式覆盖为 `false`），要在 dev 验证严格模式设 `FLOWENGINE_ENFORCE_SECRETS=true`。
 随源码分发的默认值一律视为已公开，不得用于生产。
 
-本项目的许可为《思软开放许可协议 1.0》（`LicenseRef-SiRuan-Open-1.0`），详见 `LICENSE`。
-启动成功时打印的「技术支持」运行标识属许可条件，安全整改时不得将其删除、注释、抑制或
-过滤（例如通过日志级别、logback 配置或容器日志采集规则屏蔽），详见 `LICENSE` 第 2.3 条。
+本项目的许可为 GNU AGPL-3.0（`SPDX-License-Identifier: AGPL-3.0-only`），详见 `LICENSE`。
+安全整改不影响许可义务：修复漏洞、打补丁后若对外分发或作为网络服务提供，仍需按 AGPL-3.0
+随附对应源码（修改版另需遵守第 13 条）。启动横幅中保留著作权人与源码地址属推荐做法，
+方便使用者履行该义务。

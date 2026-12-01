@@ -14,10 +14,10 @@
 
     <licenses>
         <license>
-            <name>SiRuan Open License 1.0</name>
-            <url>https://gitcode.com/chen-weihua/oa-web/blob/main/LICENSE</url>
+            <name>GNU Affero General Public License v3.0</name>
+            <url>https://www.gnu.org/licenses/agpl-3.0.html</url>
             <distribution>repo</distribution>
-            <comments>SPDX: LicenseRef-SiRuan-Open-1.0（思软开放许可协议 1.0）。授权范围以 MIT 为蓝本，附加一项运行标识保留条件：必须保留软件启动成功时打印到标准输出的「技术支持」信息块。满足该条件即可自由使用、修改、分发与商业利用，无需付费、无需登记。移除该运行标识须另行取得书面授权并支付授权费用（一般纳税人 2400 元/主体/年，小规模纳税人 1900 元/主体/年）。本协议整体不是 MIT 许可证，不得标注为 MIT 或任何 OSI 认证许可；上游开源组件依其原始许可。</comments>
+            <comments>SPDX: AGPL-3.0-only. Free software under the GNU Affero General Public License v3.0; full text in LICENSE at the repository root. No additional conditions: no requirement to keep any UI notice, no restriction on commercial use or providing the software as a network service. Obligations are the license's own: distributing a modified version requires conveying the Corresponding Source under AGPL-3.0, and providing a modified version as a network service requires offering its Corresponding Source to remote users (section 13). Commercial licensing outside AGPL-3.0 is available per COMMERCIAL.md. Third-party components keep their own licenses.</comments>
         </license>
     </licenses>
 
