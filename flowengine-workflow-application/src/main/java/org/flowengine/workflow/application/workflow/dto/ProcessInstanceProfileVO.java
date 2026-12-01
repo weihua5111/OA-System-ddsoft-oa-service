@@ -60,6 +60,25 @@ public class ProcessInstanceProfileVO {
     @Schema(description = "是否为发起人本人（用于前端判断是否显示紧急程度编辑下拉框）")
     private Boolean startFlag;
 
+    /**
+     * 当前登录人是否为本次生效步骤的主办人/经办人。
+     * 按钮显示由步骤按钮配置决定，本字段只决定已显示按钮能否操作；
+     * 判权口径与提交/委托接口同源，避免前端放开而后端拒绝。
+     */
+    @Schema(description = "当前登录人是否为当前步骤主办人/经办人")
+    private Boolean currentStepHandler;
+
+    /**
+     * 当前登录人在本步骤命中的按钮配置角色：sponsor / signUser / tempSignUser /
+     * ccSignUser / assignUser；未命中为空。详情页据此只渲染该角色对应那套按钮。
+     */
+    @Schema(description = "当前登录人在当前步骤的按钮配置角色")
+    private String currentStepRole;
+
+    /** 当前登录人在本步骤是否已办（true=done 配置，false=do 配置）。 */
+    @Schema(description = "当前登录人在当前步骤是否已办")
+    private Boolean currentStepDone;
+
     @Schema(description = "开始时间")
     private String startTime;
 

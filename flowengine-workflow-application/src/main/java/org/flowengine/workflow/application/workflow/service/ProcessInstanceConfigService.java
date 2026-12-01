@@ -100,6 +100,14 @@ public class ProcessInstanceConfigService {
             "sponsorBtnList", "signBtnList", "tempSignBtnList", "ccSignBtnList", "assignBtnList",
             "sponsorActionList", "signActionList", "tempSignActionList", "ccSignActionList", "assignActionList");
 
+    /** 五角色到自定义按钮/操作按钮列表键前缀的映射，与 ButtonConfigPanel 的保存契约一致。 */
+    private static final Map<String, String> BUTTON_CUSTOM_PREFIX = Map.of(
+            "sponsor", "sponsor",
+            "signUser", "sign",
+            "tempSignUser", "tempSign",
+            "ccSignUser", "ccSign",
+            "assignUser", "assign");
+
     private final InstInfoRepository instInfoRepository;
     private final StepSettingRepository stepSettingRepository;
     private final StepInstanceRepository stepInstanceRepository;
@@ -118,6 +126,8 @@ public class ProcessInstanceConfigService {
     // 产品要求「非新建人/办理人/抄送人/管理员不得访问流程详情」。
     // 原实现完全不做任何身份校验，任何登录用户凭 instId 即可查看任意流程。
     private final ProcessInstanceAccessGuard accessGuard;
+    // 详情页按钮置灰要用与提交/委托同源的判权，集中走 TaskSupportService，避免两套口径。
+    private final TaskSupportService taskSupportService;
     // 已结束实例的配置优先读运行时快照（产品第 7 条）
     private final ProcessInstanceSnapshotService snapshotService;
     // 原注入的 FlowButtonConfigRepository 已随「按钮禁回退全局表」一并移除。
@@ -287,12 +297,21 @@ public class ProcessInstanceConfigService {
         // 按规则推导本次要应用的步骤配置所属 stepId
         String effectiveStepId = resolveEffectiveStepId(instInfo, steps, activeStepId, stepId);
         builder.stepId(effectiveStepId);
+        // 按钮按当前登录人在本步骤命中的角色 + 待办/已办状态取对应那套配置；
+        // 可点性单独下发，非本步骤办理人时前端置灰，不等到提交才被后端拒绝。
+        // 判定只认登录态，与提交/委托同源。
+        TaskSupportService.StepRoleContext roleContext =
+                taskSupportService.resolveStepRoleContext(instId, effectiveStepId);
+        builder.currentStepHandler(taskSupportService.isCurrentStepHandler(instId, effectiveStepId));
 
         // 填充布局配置（版本严格对应 + 指定步骤）
         // 原先整段包在 try-catch 里，任何异常都被吞成一套内置默认按钮，
         // 页面照常渲染但数据是假的。现在异常直接向上抛，由统一异常处理转成明确报错。
         Map<String, Object> tempProfile = new HashMap<>();
-        enrichProfileLayoutConfig(tempProfile, instInfo, effectiveStepId);
+        enrichProfileLayoutConfig(tempProfile, instInfo, effectiveStepId, roleContext);
+        // assignUser 没有运行时行，在按钮配置解析后才判定；以最终解析结果为准。
+        builder.currentStepRole((String) tempProfile.get("resolvedRole"));
+        builder.currentStepDone((Boolean) tempProfile.get("resolvedDone"));
         // 取出按钮列表
         Object funListObj = tempProfile.get("funList");
         if (funListObj instanceof List) {
@@ -638,6 +657,17 @@ public class ProcessInstanceConfigService {
      * @param activeStepId 本次要应用的步骤定义 ID（为空则按整版本聚合）
      */
     private void enrichProfileLayoutConfig(Map<String, Object> profile, InstInfo instInfo, String activeStepId) {
+        enrichProfileLayoutConfig(profile, instInfo, activeStepId, null);
+    }
+
+    /**
+     * 填充布局配置，并按当前登录人的角色 + 待办/已办状态裁剪按钮列表。
+     *
+     * <p>角色化 funList 与用户有关，不能进布局缓存；缓存里只放与用户无关的
+     * buttonConfigRaw，命中缓存后再按角色现算，避免不同登录人串用同一份按钮。</p>
+     */
+    private void enrichProfileLayoutConfig(Map<String, Object> profile, InstInfo instInfo, String activeStepId,
+                                           TaskSupportService.StepRoleContext roleContext) {
         String modelId = resolveModelId(instInfo);
         if (modelId == null || modelId.isBlank()) {
             throw WorkflowBusinessException.instanceVersionConfigMissing(
@@ -677,6 +707,8 @@ public class ProcessInstanceConfigService {
             Map<String, Object> cachedLayout = stepSettingCacheService.getLayout(modelId, procVersion, cacheStepId);
             if (cachedLayout != null) {
                 profile.putAll(cachedLayout);
+                // 缓存里是与用户无关的并集按钮，这里按当前登录人现算，不能把别人的按钮带出来
+                applyRoleFunList(profile, roleContext);
                 return;
             }
         }
@@ -790,11 +822,14 @@ public class ProcessInstanceConfigService {
         // 构建表单配置
         layout.put("formConfig", buildFormConfig(scoped));
 
-        // 构建按钮列表（严格取该版本该步骤的 button_config，未配置按空列表）
+        // 构建按钮列表（与用户无关的并集，进缓存供旧接口使用）
         layout.put("funList", buildFunList(scoped, instInfo.getInstId(), procVersion));
+        // 原始按钮配置一并进缓存：角色化 funList 依赖登录人，命中缓存后据此现算
+        layout.put("buttonConfigRaw", extractButtonConfigRaw(scoped, instInfo.getInstId(), procVersion));
 
         // 并入调用方 profile
         profile.putAll(layout);
+        applyRoleFunList(profile, roleContext);
 
         // 运行中实例的布局配置写入本机缓存。
         // 此刻聚合已全部完成，缓存里的 Map 只读共享，后续任何调用方都不得就地修改。
@@ -1087,6 +1122,126 @@ public class ProcessInstanceConfigService {
 
     private static String str(Object value) {
         return value == null ? "" : String.valueOf(value).trim();
+    }
+
+    /**
+     * 提取该步骤的原始按钮配置。配置结构与登录人无关，可以进布局缓存。
+     */
+    private Map<String, Object> extractButtonConfigRaw(List<StepSetting> settings,
+                                                       String instId, Integer procVersion) {
+        for (StepSetting setting : settings) {
+            String raw = setting.getButtonConfig();
+            if (raw == null || raw.isBlank()) {
+                continue;
+            }
+            try {
+                return OBJECT_MAPPER.readValue(raw, Map.class);
+            } catch (Exception e) {
+                log.error("按钮配置 JSON 解析失败: instId={}, procVersion={}, stepId={}",
+                        instId, procVersion, setting.getStepId(), e);
+                throw WorkflowBusinessException.instanceStepButtonConfigMissing(
+                        instId, procVersion, setting.getStepId());
+            }
+        }
+        return Collections.emptyMap();
+    }
+
+    /**
+     * 按当前登录人的角色 + 待办/已办状态裁剪 funList，并把最终角色回写到 profile。
+     * roleContext 为 null 的旧接口路径保持原来的并集按钮，不受影响。
+     */
+    @SuppressWarnings("unchecked")
+    private void applyRoleFunList(Map<String, Object> profile,
+                                  TaskSupportService.StepRoleContext roleContext) {
+        if (roleContext == null) {
+            return;
+        }
+        Object raw = profile.get("buttonConfigRaw");
+        Map<String, Object> config = raw instanceof Map<?, ?>
+                ? (Map<String, Object>) raw : Collections.emptyMap();
+        TaskSupportService.StepRoleContext resolved = resolveAssignRole(roleContext, config);
+        profile.put("funList", buildRoleFunList(config, resolved));
+        profile.put("resolvedRole", resolved.role());
+        profile.put("resolvedDone", resolved.done());
+    }
+
+    /**
+     * assignUser 在运行时没有签字行，只能按按钮配置里登记的人员清单判定。
+     * userIds 为逗号分隔字符串，userList 为选择器回传的数组（元素可能是 id 或含 id 的对象）。
+     */
+    private TaskSupportService.StepRoleContext resolveAssignRole(
+            TaskSupportService.StepRoleContext ctx, Map<String, Object> config) {
+        if (ctx.matched()) {
+            return ctx;
+        }
+        Object assignObj = config.get("assignUser");
+        if (!(assignObj instanceof Map<?, ?> assignMap)) {
+            return ctx;
+        }
+        String uid = taskSupportService.resolveLoginUserId();
+        if (uid == null || uid.isBlank()) {
+            return ctx;
+        }
+        Object ids = assignMap.get("userIds");
+        if (ids != null) {
+            for (String one : String.valueOf(ids).split("[,;，；]")) {
+                if (uid.equals(TaskSupportService.normalizeUserId(one.trim()))) {
+                    return new TaskSupportService.StepRoleContext("assignUser", false, true);
+                }
+            }
+        }
+        Object list = assignMap.get("userList");
+        if (list instanceof List<?> items) {
+            for (Object item : items) {
+                if (item == null) {
+                    continue;
+                }
+                String candidate;
+                if (item instanceof Map<?, ?> m) {
+                    Object v = m.get("userId");
+                    if (v == null) {
+                        v = m.get("id");
+                    }
+                    if (v == null) {
+                        v = m.get("value");
+                    }
+                    candidate = v == null ? null : String.valueOf(v);
+                } else {
+                    candidate = String.valueOf(item);
+                }
+                if (candidate != null && uid.equals(TaskSupportService.normalizeUserId(candidate))) {
+                    return new TaskSupportService.StepRoleContext("assignUser", false, true);
+                }
+            }
+        }
+        return ctx;
+    }
+
+    /**
+     * 只取当前角色、当前办理状态那套按钮（含该角色的自定义/操作按钮）。
+     * 未命中任何角色返回空列表：这一步没有当前用户可操作的按钮配置，不拿别的角色补位。
+     */
+    private List<Map<String, Object>> buildRoleFunList(
+            Map<String, Object> config, TaskSupportService.StepRoleContext ctx) {
+        if (!ctx.matched() || ctx.role() == null) {
+            return Collections.emptyList();
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        Object roleObj = config.get(ctx.role());
+        if (roleObj instanceof Map<?, ?> roleMap) {
+            collectEnabledButtons(roleMap.get(ctx.done() ? "done" : "do"), result, seen);
+        }
+        String prefix = BUTTON_CUSTOM_PREFIX.get(ctx.role());
+        if (prefix != null) {
+            collectEnabledButtons(config.get(prefix + "BtnList"), result, seen);
+            collectEnabledButtons(config.get(prefix + "ActionList"), result, seen);
+        }
+        // 老数据只写了 list、没有角色结构时用它兜底；list 本身不带角色维度
+        if (result.isEmpty() && config.get("list") instanceof List<?>) {
+            return parseButtonList((List<?>) config.get("list"));
+        }
+        return result;
     }
 
     /**

@@ -29,7 +29,7 @@ public class ProcessInstanceQueryDTO {
     @Schema(description = "发起人")
     private String starter;
 
-    @Schema(description = "流程状态: 0-已撤回, 1-进行中, 2-已完成, 3-已挂起")
+    @Schema(description = "流程状态: 1-申请, 2-执行中, 3-已办结, 4-已取消, 5-退回中, 9-已终止, 99-孤儿；挂起另见 holdUpStatus")
     private Integer status;
 
     @Schema(description = "紧急程度")

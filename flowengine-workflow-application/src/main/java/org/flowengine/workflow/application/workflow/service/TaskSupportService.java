@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
@@ -16,6 +18,7 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper
 import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
 
 /**
@@ -46,6 +49,7 @@ public class TaskSupportService {
     private final StepSignUserMapper stepSignUserMapper;
     private final SysUserMapper sysUserMapper;
     private final TempSignUserMapper tempSignUserMapper;
+    private final InstCcRepository instCcRepository;
 
     /**
      * taskId 纠错。
@@ -366,6 +370,163 @@ public class TaskSupportService {
             log.debug("[授权校验] 查临时会签失败: taskId={}, err={}", taskId, e.getMessage());
         }
         return false;
+    }
+
+    /**
+     * 当前登录人是否为指定步骤的待办主办人/经办人（含临时加签）。
+     *
+     * <p>供详情页置灰操作按钮使用：按钮显示由步骤按钮配置决定，本方法只回答"能不能操作"。
+     * 只认登录态，不信任前端传入的 userId；判权来源与委托（step_sign_user 未办行）
+     * 及提交（临时会签）保持一致，避免前端显示可点而后端拒绝。</p>
+     *
+     * @param instId 实例ID
+     * @param stepId 生效步骤ID
+     * @return 是主办人/经办人返回 true
+     */
+    public boolean isCurrentStepHandler(String instId, String stepId) {
+        String operatorId = resolveLoginUserId();
+        if (operatorId == null || operatorId.isBlank() || instId == null || instId.isBlank()
+                || stepId == null || stepId.isBlank()) {
+            return false;
+        }
+        try {
+            List<StepSignUserPO> pending = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
+            if (pending != null) {
+                for (StepSignUserPO row : pending) {
+                    if (operatorId.equals(normalizeUserId(row.getUserId()))) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[办理人判定] 查 step_sign_user 失败: instId={}, stepId={}, err={}",
+                    instId, stepId, e.getMessage());
+        }
+        try {
+            List<org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO> temps =
+                    tempSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            if (temps != null) {
+                for (org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO temp : temps) {
+                    if ((temp.getDealStatus() == null || temp.getDealStatus() == 0)
+                            && (temp.getValidStatus() == null || temp.getValidStatus() == 1)
+                            && operatorId.equals(normalizeUserId(temp.getUserId()))) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[办理人判定] 查临时加签失败: instId={}, stepId={}, err={}",
+                    instId, stepId, e.getMessage());
+        }
+        return false;
+    }
+
+    /**
+     * 当前登录人在指定步骤命中的按钮配置角色与办理状态。
+     *
+     * <p>按钮配置面板按五角色 × do/done 各存一套按钮，这里返回当前登录人该取哪一套。
+     * 同一人可能同时命中主办与经办、或多行会签记录，按「主办优先、待办优先」收敛为唯一一套，
+     * 避免同一步骤出现自相矛盾的按钮集合。assignUser 没有运行时行，由配置侧单独判定。</p>
+     */
+    public record StepRoleContext(String role, boolean done, boolean matched) {
+        public static final StepRoleContext NONE = new StepRoleContext(null, false, false);
+    }
+
+    /**
+     * 解析当前登录人在指定步骤的角色与办理状态。
+     *
+     * <p>只认登录态，不信任前端传入的 userId。主办/经办取 step_sign_user.user_type，
+     * 待办/已办取 deal_status；临时经办人取独立表（权威来源）；抄送人取 inst_cc，
+     * 抄送没有待办/已办语义，固定按 do 配置取。</p>
+     *
+     * @param instId 实例ID
+     * @param stepId 步骤定义ID（BPMN userTask key）
+     * @return 命中的角色上下文；未命中任何角色返回 NONE
+     */
+    public StepRoleContext resolveStepRoleContext(String instId, String stepId) {
+        String operatorId = resolveLoginUserId();
+        if (operatorId == null || operatorId.isBlank() || instId == null || instId.isBlank()
+                || stepId == null || stepId.isBlank()) {
+            return StepRoleContext.NONE;
+        }
+
+        // 主办优先于经办；同角色多行时待办优先，待办才需要操作入口。
+        StepSignUserPO sponsor = null;
+        StepSignUserPO signer = null;
+        try {
+            List<StepSignUserPO> rows = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            if (rows != null) {
+                for (StepSignUserPO row : rows) {
+                    if (row.getDelFlag() != null && row.getDelFlag() != 0) {
+                        continue;
+                    }
+                    if (!operatorId.equals(normalizeUserId(row.getUserId()))) {
+                        continue;
+                    }
+                    if (Integer.valueOf(1).equals(row.getUserType())) {
+                        if (sponsor == null || (!isDone(sponsor) && isDone(row))) {
+                            sponsor = row;
+                        }
+                    } else if (row.getUserType() == null || Integer.valueOf(2).equals(row.getUserType())) {
+                        if (signer == null || (!isDone(signer) && isDone(row))) {
+                            signer = row;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[角色判定] 查 step_sign_user 失败: instId={}, stepId={}, err={}",
+                    instId, stepId, e.getMessage());
+        }
+        if (sponsor != null) {
+            return new StepRoleContext("sponsor", isDone(sponsor), true);
+        }
+        if (signer != null) {
+            return new StepRoleContext("signUser", isDone(signer), true);
+        }
+
+        // 临时加签以独立表为准；已失效（valid_status=0）的行不算。
+        try {
+            List<TempSignUserPO> temps = tempSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            if (temps != null) {
+                for (TempSignUserPO temp : temps) {
+                    if (!operatorId.equals(normalizeUserId(temp.getUserId()))) {
+                        continue;
+                    }
+                    if (temp.getDelFlag() != null && temp.getDelFlag() != 0) {
+                        continue;
+                    }
+                    if (temp.getValidStatus() != null && temp.getValidStatus() != 1) {
+                        continue;
+                    }
+                    return new StepRoleContext("tempSignUser",
+                            temp.getDealStatus() != null && temp.getDealStatus() != 0, true);
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[角色判定] 查 temp_sign_user 失败: instId={}, stepId={}, err={}",
+                    instId, stepId, e.getMessage());
+        }
+
+        // 抄送人不在 step_sign_user，只在 inst_cc；抄送无待办/已办，按 do 配置取。
+        try {
+            List<InstCc> ccList = instCcRepository.findByInstIdAndUserId(instId, operatorId);
+            if (ccList != null) {
+                for (InstCc cc : ccList) {
+                    if (stepId.equals(cc.getStepId())) {
+                        return new StepRoleContext("ccSignUser", false, true);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[角色判定] 查 inst_cc 失败: instId={}, stepId={}, err={}",
+                    instId, stepId, e.getMessage());
+        }
+        return StepRoleContext.NONE;
+    }
+
+    private static boolean isDone(StepSignUserPO row) {
+        return row.getDealStatus() != null && row.getDealStatus() != 0;
     }
 
     /**
