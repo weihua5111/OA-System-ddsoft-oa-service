@@ -1,4 +1,5 @@
 org.flowengine.common.translation.config.TranslationConfig
+org.flowengine.common.translation.config.TranslationJackson3Config
 org.flowengine.common.translation.core.impl.DeptNameTranslationImpl
 org.flowengine.common.translation.core.impl.DictTypeTranslationImpl
 org.flowengine.common.translation.core.impl.OssUrlTranslationImpl
