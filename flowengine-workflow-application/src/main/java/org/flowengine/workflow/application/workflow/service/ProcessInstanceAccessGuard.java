@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstCc;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.InstStep;
 import org.flowengine.workflow.domain.model.instance.ProcessInstanceStatusEnum;
@@ -78,14 +79,38 @@ public class ProcessInstanceAccessGuard {
      * @param instId 流程实例ID
      */
     public void assertReadable(String instId) {
+        assertReadableWithRoles(instId);
+    }
+
+    /**
+     * 20261201-chenweihua：判权结果连同已查到的实例、发起人、抄送行一起返回，
+     * 避免详情页在判权通过后重新查同一批数据。
+     *
+     * 20261202-chenweihua：管理员/无会话分支补上 steps 行。原实现返回空列表，
+     * buildSteps 拿到空 preloadedSteps 后 runtimeByStepDefId 全空，
+     * 导致所有 BPMN 步骤被判成 wait（没有 process/finish 状态）。
+     * 管理员跳过角色判定但仍然需要看到正确的步骤状态。
+     * 无会话分支（legacy 外部接口）保持空列表——那条链路不走详情页步骤条。
+     */
+    public InstanceRoles assertReadableWithRoles(String instId) {
         checkInstanceIdPresent(instId);
         String currentUserId = currentLoginIdOrNull();
-        if (currentUserId == null || SecurityUtils.isAdmin()) {
-            return;
+        if (currentUserId == null) {
+            // legacy 外部集成链路：无会话，fail-open 放行，不带缓存行（原语义不变）
+            return new InstanceRoles(false, false, false, false, null, null, List.of(), List.of());
         }
-        if (!isParticipant(instId, currentUserId)) {
+        if (SecurityUtils.isAdmin()) {
+            // 管理员：跳过角色判定，但仍查 steps 让 buildSteps 正确计算 process/finish 状态
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
+            List<InstStep> steps = instStepQueryRepository.findStepsByInstId(instId);
+            List<InstCc> ccRows = instCcRepository.findByInstId(instId);
+            return new InstanceRoles(false, true, false, false, instInfo, null, steps, ccRows);
+        }
+        InstanceRoles roles = rolesOf(instId, currentUserId);
+        if (!roles.participant()) {
             deny(instId, currentUserId);
         }
+        return roles;
     }
 
     /**
@@ -144,7 +169,19 @@ public class ProcessInstanceAccessGuard {
      * @param ccUser      是否为被抄送人
      * @param subscriber  是否为订阅者
      */
-    public record InstanceRoles(boolean starter, boolean handler, boolean ccUser, boolean subscriber) {
+    /**
+     * 20261201-chenweihua：顺带带回本请求已查到的实例、发起人、抄送行，供详情页复用，
+     * 原实现只回布尔值，调用方还得再查同样的行。
+     */
+    public record InstanceRoles(
+            boolean starter,
+            boolean handler,
+            boolean ccUser,
+            boolean subscriber,
+            InstInfo instInfo,
+            SysUser starterUser,
+            List<InstStep> steps,
+            List<InstCc> ccRows) {
         /** 是否为实例参与人（任一成立即可）。 */
         public boolean participant() {
             return starter || handler || ccUser || subscriber;
@@ -160,10 +197,11 @@ public class ProcessInstanceAccessGuard {
      */
     public InstanceRoles rolesOf(String instId, String currentUserId) {
         if (currentUserId == null || currentUserId.isBlank()) {
-            return new InstanceRoles(false, false, false, false);
+            return new InstanceRoles(false, false, false, false, null, null, List.of(), List.of());
         }
         InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
-        boolean starter = instInfo != null && starterMatches(instInfo.getStarter(), currentUserId);
+        SysUser starterUser = resolveStarterUser(instInfo == null ? null : instInfo.getStarter());
+        boolean starter = instInfo != null && starterMatches(instInfo.getStarter(), currentUserId, starterUser);
 
         boolean handler = false;
         List<InstStep> steps = instStepQueryRepository.findStepsByInstId(instId);
@@ -189,8 +227,8 @@ public class ProcessInstanceAccessGuard {
             }
         }
 
-        List<?> ccList = instCcRepository.findByInstIdAndUserId(instId, currentUserId);
-        boolean ccUser = ccList != null && !ccList.isEmpty();
+        List<InstCc> ccRows = instCcRepository.findByInstIdAndUserId(instId, currentUserId);
+        boolean ccUser = ccRows != null && !ccRows.isEmpty();
 
         boolean subscriber = false;
         try {
@@ -200,7 +238,8 @@ public class ProcessInstanceAccessGuard {
                     instId, currentUserId, e.getMessage());
         }
 
-        return new InstanceRoles(starter, handler, ccUser, subscriber);
+        return new InstanceRoles(starter, handler, ccUser, subscriber, instInfo, starterUser,
+                steps == null ? List.of() : steps, ccRows == null ? List.of() : ccRows);
     }
 
     /**
@@ -265,7 +304,7 @@ public class ProcessInstanceAccessGuard {
      * （为空时还写字面量 {@code "guest"}）。直接 {@code equals} 比较会让外部接口发起的实例
      * 的新建人永远无法通过校验，所以两种形态都要认。</p>
      */
-    private boolean starterMatches(String starter, String currentUserId) {
+    private boolean starterMatches(String starter, String currentUserId, SysUser owner) {
         if (starter == null || starter.isBlank()) {
             return false;
         }
@@ -273,8 +312,6 @@ public class ProcessInstanceAccessGuard {
         if (trimmed.equals(currentUserId)) {
             return true;
         }
-        // 把库里那列解析成一个真实用户，再比 userId / userName / nickName
-        SysUser owner = lookupUser(trimmed);
         if (owner == null) {
             return false;
         }
@@ -282,6 +319,13 @@ public class ProcessInstanceAccessGuard {
             return true;
         }
         return owner.getUserName() != null && owner.getUserName().equals(currentUserId);
+    }
+
+    private SysUser resolveStarterUser(String starter) {
+        if (starter == null || starter.isBlank()) {
+            return null;
+        }
+        return lookupUser(starter.trim());
     }
 
     private SysUser lookupUser(String starter) {
