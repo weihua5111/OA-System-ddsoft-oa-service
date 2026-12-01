@@ -1,26 +1,12 @@
 # DDSOFT 企业级综合 OA 工作流平台
 
-![JDK](https://img.shields.io/badge/JDK-25%20LTS-blue.svg)
-
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-green.svg)
-
-![Flowable](https://img.shields.io/badge/Flowable-8.0.0-orange.svg)
-
-![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-3.5.18.1-blueviolet.svg)
-
-![Sa-Token](https://img.shields.io/badge/Sa--Token-1.46.0-yellow.svg)
-
-![Architecture](https://img.shields.io/badge/Architecture-DDD%20%2B%20Clean%20%2B%20Hexagonal-red.svg)
-
-![Frontend](https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg)
-
-![License](https://img.shields.io/badge/License-SiRuan%20Open%201.0-blue.svg)
+![JDK](https://img.shields.io/badge/JDK-25%20LTS-blue.svg)![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-green.svg)![Flowable](https://img.shields.io/badge/Flowable-8.0.0-orange.svg)![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-3.5.18.1-blueviolet.svg)![Sa-Token](https://img.shields.io/badge/Sa--Token-1.46.0-yellow.svg)![Architecture](https://img.shields.io/badge/Architecture-DDD%20%2B%20Clean%20%2B%20Hexagonal-red.svg)![Frontend](https://img.shields.io/badge/前端-Vue3%20%2B%20TypeScript%20%2B%20Soybean-brightgreen.svg)![License](https://img.shields.io/badge/License-SiRuan%20Open%201.0-blue.svg)
 
 面向中大型企业的**综合 OA + 工作流 + 业务中台**一体化平台。基于 RuoYi-Vue-Plus 深度重构并开发增加专业级功能，采用 DDD + Clean Architecture + Hexagonal Architecture 组合架构，集成 Flowable 8.0 流程引擎。
 
 流程审批、考勤、公文、报表与移动办公，即时通讯、流程审批、0代码设计平台、通知公告、信息管理、文件管理、人事管理、文库管理、ERM伙伴关系管理、报表管理、项目管理、任务管理、OKR管理、考试系统、指标系统、CRM客户管理、CRM客户中台、智能办公workAI、办平服务平台、移动办公、桌面客户端等综合OA办公系统专业级功能，由后台服务端、PCweb端、PC桌面端、移动端四端同源组成。
 
-> 迁移脚本如不全的，请通过QQ群获取BD脚本，在群文件中。部分新群没有上传或更新的请联系群主。
+> 系统随时更新中迁移脚本如不全的，请通过QQ群或联系作者获取BD脚本，在群文件中。部分新群没有上传或更新的请联系群主。
 
 ---
 
@@ -180,7 +166,7 @@ ddsoft-oa-desktop / ddsoft-oa-electron（桌面外壳）── 加载 ──▶ 
 
 ## 许可与使用规范
 
-本项目采用 **《思软开放许可协议 1.0》**（`SPDX-License-Identifier: LicenseRef-SiRuan-Open-1.0`，生效日期 2026-11-30）。该协议的授权范围以 MIT 许可证为蓝本，附加一项运行标识保留条件，整合为一份综合许可：**只要保留启动时打印的「技术支持」运行标识，即可自由使用、修改、分发与商业利用，无需付费、无需登记、无需另行取得书面许可。**
+本项目采用 **《思软开放许可协议 1.0》**（`SPDX-License-Identifier: LicenseRef-SiRuan-Open-1.0`，生效日期 2026-11-30）。该协议的授权范围以 MIT 许可证为蓝本，附加一项运行标识保留条件，整合为一份综合许可：**只要保留启动时控制骀打印的「技术支持」运行标识，即可自由使用、修改、分发与商业利用，无需付费、无需登记、无需另行取得书面许可。**
 
 本协议整体**不是 MIT 许可证**，SPDX 标识为 `LicenseRef-SiRuan-Open-1.0`，不得标注为 MIT 或任何 OSI 认证许可；综合许可的关键在于附加的运行标识条件属于授权本身，不符合即无授权。上游开源组件（RuoYi-Vue-Plus 等）仍依其原始许可，不受本协议约束（见 `LICENSE` 附录 A、[`NOTICE`](./NOTICE)）。英文参考译本见 [`LICENSE.en.md`](./LICENSE.en.md)。
 
@@ -256,8 +242,11 @@ ddsoft-oa-desktop / ddsoft-oa-electron（桌面外壳）── 加载 ──▶ 
 git clone https://github.com/llm52283/ddsoft-oa-service.git
 cd oa-service
 
-# 2. 初始化数据库
-# DDL + 种子数据位于 script/ 目录，按模块导入 PostgreSQL
+# 2. 初始化数据库：还原基线 dump（含结构 + 种子数据 + flyway_schema_history）
+#    migrations 目录里只有增量迁移，空库直接跑 Flyway 会缺一半表，必须先还原基线
+pg_restore -h 127.0.0.1 -U postgres -d postgres --no-owner --no-acl -j 4 \
+  script/ddl/postgresql/baseline/flowengine_baseline_20261201.dump
+#    细节见 script/ddl/postgresql/baseline/README.md
 
 # 3. 修改数据库连接
 # 编辑 flowengine-server/src/main/resources/application-dev.yml
