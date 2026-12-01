@@ -18,6 +18,9 @@ public interface UserFavoriteRepository {
     /** 该用户收藏总数 */
     int countByUserId(String userId);
 
+    /** 取回该用户全部有效收藏 ID，用于 Redis 存量名单回填 DB 前的差异比对 */
+    List<String> selectAllIdsByUserId(String userId);
+
     /** 检查 (userId, favoriteUserId) 是否已存在有效收藏 */
     boolean exists(String userId, String favoriteUserId);
 
@@ -29,4 +32,10 @@ public interface UserFavoriteRepository {
 
     /** 逻辑删除收藏；返回是否成功 */
     boolean remove(String userId, String favoriteUserId);
+
+    /** 整体替换前置清空：逻辑删除该用户全部有效收藏 */
+    int clearAll(String userId);
+
+    /** 批量写入收藏，只保留 sys_user 中真实存在的用户；已存在则恢复为有效 */
+    int batchInsert(String userId, List<String> favoriteUserIds, String createBy);
 }

@@ -36,6 +36,13 @@
         WHERE user_id = #{userId} AND del_flag = '0'
     </select>
 
+    <!-- 20261201-chenweihua：取全部有效常用 ID，供 Redis 存量名单一次性回填 DB 时比对 -->
+    <select id="selectAllIdsByUserId" resultType="java.lang.String">
+        SELECT often_user_id
+        FROM fe_user_often
+        WHERE user_id = #{userId} AND del_flag = '0'
+    </select>
+
     <!-- 检查 (userId, oftenUserId) 是否已加入常用 -->
     <select id="checkOftenExists" resultType="int">
         SELECT COUNT(*)

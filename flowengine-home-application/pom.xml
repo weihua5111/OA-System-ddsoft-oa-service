@@ -49,6 +49,12 @@
             <artifactId>flowengine-common-monitor</artifactId>
         </dependency>
 
+        <!-- 用户选择器常用/收藏名单的 Redis 缓存（键格式沿用旧 Controller，兼容存量数据） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-redis</artifactId>
+        </dependency>
+
         <!-- Spring 上下文（@Service、AOP、@Transactional） -->
         <dependency>
             <groupId>org.springframework</groupId>

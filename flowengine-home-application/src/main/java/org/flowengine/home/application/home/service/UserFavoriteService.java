@@ -66,4 +66,20 @@ public class UserFavoriteService {
     public int getFavoriteCount(String userId) {
         return favoriteRepository.countByUserId(userId);
     }
+
+    /** 20261201-chenweihua：取全部有效收藏 ID（字符串形态，与缓存值归一化口径一致） */
+    public List<String> getAllUserIds(String userId) {
+        return favoriteRepository.selectAllIdsByUserId(userId);
+    }
+
+    /**
+     * 20261201-chenweihua：整体替换收藏名单。
+     * 清空与写入必须同事务，否则中途失败会留下空名单。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean replaceAll(String userId, List<String> favoriteUserIds, String createBy) {
+        favoriteRepository.clearAll(userId);
+        favoriteRepository.batchInsert(userId, favoriteUserIds, createBy);
+        return true;
+    }
 }

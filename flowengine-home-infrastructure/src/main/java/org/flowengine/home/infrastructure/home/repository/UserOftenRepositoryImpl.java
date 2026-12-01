@@ -29,6 +29,11 @@ public class UserOftenRepositoryImpl implements UserOftenRepository {
     }
 
     @Override
+    public List<String> selectAllIdsByUserId(String userId) {
+        return mapper.selectAllIdsByUserId(userId);
+    }
+
+    @Override
     public boolean exists(String userId, String oftenUserId) {
         return mapper.checkOftenExists(userId, oftenUserId) > 0;
     }

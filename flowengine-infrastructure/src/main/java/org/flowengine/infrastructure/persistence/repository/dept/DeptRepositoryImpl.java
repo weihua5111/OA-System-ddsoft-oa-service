@@ -73,6 +73,17 @@ public class DeptRepositoryImpl implements DeptRepository {
     }
 
     @Override
+    public List<Dept> findAllEffective() {
+        // 20261201-chenweihua：树形组装若逐部门 findByParentId 会形成 N+1，这里一次取回后内存挂树
+        List<SysDept> list = deptMapper.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<SysDept>()
+                .eq(SysDept::getDelFlag, "0")
+                .orderByAsc(SysDept::getOrderNum)
+        );
+        return list.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
     public boolean existsById(Long deptId) {
         return deptMapper.selectById(deptId) != null;
     }

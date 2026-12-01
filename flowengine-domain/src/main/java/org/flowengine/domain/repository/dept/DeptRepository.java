@@ -29,4 +29,7 @@ public interface DeptRepository {
      * 统计部门总数
      */
     long countAll();
+
+    /** 一次取回全部有效部门（按 orderNum 排序），供树形组装避免逐节点查询 */
+    List<Dept> findAllEffective();
 }

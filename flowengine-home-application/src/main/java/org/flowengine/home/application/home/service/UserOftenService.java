@@ -63,4 +63,9 @@ public class UserOftenService {
     public int getOftenCount(String userId) {
         return oftenRepository.countByUserId(userId);
     }
+
+    /** 20261201-chenweihua：取全部有效常用 ID（字符串形态，与缓存值归一化口径一致） */
+    public List<String> getAllUserIds(String userId) {
+        return oftenRepository.selectAllIdsByUserId(userId);
+    }
 }

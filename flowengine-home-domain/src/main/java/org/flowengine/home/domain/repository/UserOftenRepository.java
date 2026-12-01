@@ -19,6 +19,9 @@ public interface UserOftenRepository {
     /** 统计常用联系人总数 */
     int countByUserId(String userId);
 
+    /** 取回该用户全部有效常用 ID，用于 Redis 存量名单回填 DB 前的差异比对 */
+    List<String> selectAllIdsByUserId(String userId);
+
     /** 检查 (userId, oftenUserId) 是否已加入常用 */
     boolean exists(String userId, String oftenUserId);
 

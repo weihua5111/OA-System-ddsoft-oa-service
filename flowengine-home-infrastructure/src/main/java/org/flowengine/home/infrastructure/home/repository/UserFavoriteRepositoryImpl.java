@@ -31,6 +31,11 @@ public class UserFavoriteRepositoryImpl implements UserFavoriteRepository {
     }
 
     @Override
+    public List<String> selectAllIdsByUserId(String userId) {
+        return mapper.selectAllIdsByUserId(userId);
+    }
+
+    @Override
     public boolean exists(String userId, String favoriteUserId) {
         return mapper.checkFavoriteExists(userId, favoriteUserId) > 0;
     }
@@ -43,5 +48,18 @@ public class UserFavoriteRepositoryImpl implements UserFavoriteRepository {
     @Override
     public boolean remove(String userId, String favoriteUserId) {
         return mapper.deleteFavorite(userId, favoriteUserId) > 0;
+    }
+
+    @Override
+    public int clearAll(String userId) {
+        return mapper.clearFavorite(userId);
+    }
+
+    @Override
+    public int batchInsert(String userId, List<String> favoriteUserIds, String createBy) {
+        if (favoriteUserIds == null || favoriteUserIds.isEmpty()) {
+            return 0;
+        }
+        return mapper.batchInsertFavorite(userId, favoriteUserIds, createBy);
     }
 }

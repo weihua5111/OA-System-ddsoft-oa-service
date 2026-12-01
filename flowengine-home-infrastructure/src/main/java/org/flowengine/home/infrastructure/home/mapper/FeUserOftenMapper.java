@@ -24,6 +24,9 @@ public interface FeUserOftenMapper {
     /** 统计常用联系人数量 */
     int countByUserId(@Param("userId") String userId);
 
+    /** 取回全部有效常用 ID（回填比对用） */
+    List<String> selectAllIdsByUserId(@Param("userId") String userId);
+
     /** 检查 (userId, oftenUserId) 是否已加入常用 */
     int checkOftenExists(@Param("userId") String userId, @Param("oftenUserId") String oftenUserId);
 
