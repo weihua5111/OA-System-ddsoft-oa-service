@@ -273,9 +273,12 @@ public class ProcessInstanceConfigService {
         }
 
         // 填充基本信息
+        // 20261202-chenweihua：补回 holdUpStatus——此前从未下发，前端拿到的恒为 undefined（按 0 处理），
+        // 挂起冻结后按钮禁用/隐藏、「取消挂起」文案、冻结横幅等全部控制都失效，用户仍能抄送/结束/提交。
         builder.name(instInfo.getName())
                 .sn(instInfo.getSn())
                 .status(instInfo.getStatus())
+                .holdUpStatus(instInfo.getHoldUpStatus())
                 // 开发时间：2026-09-11 作者：chenweihua — 恢复紧急程度字段映射
                 .urgency(instInfo.getUrgency())
                 .urgencyName(resolveUrgencyName(instInfo.getUrgency(), instInfo.getUrgencyName()))
