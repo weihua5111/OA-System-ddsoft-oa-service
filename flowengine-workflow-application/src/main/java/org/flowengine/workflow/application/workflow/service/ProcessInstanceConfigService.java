@@ -107,7 +107,10 @@ public class ProcessInstanceConfigService {
             "signUser", "sign",
             "tempSignUser", "tempSign",
             "ccSignUser", "ccSign",
-            "assignUser", "assign");
+            "assignUser", "assign",
+            // 20261202-chenweihua：监控人——实例相关人查看非本命中步骤时的降级角色，
+            // 按钮配置面板暂无该维度，未配置时 buildRoleFunList 自动回退 list 兜底集
+            "monitor", "monitor");
 
     private final InstInfoRepository instInfoRepository;
     private final StepSettingRepository stepSettingRepository;
@@ -310,6 +313,15 @@ public class ProcessInstanceConfigService {
         TaskSupportService.StepAccess stepAccess = taskSupportService.resolveStepAccess(
                 instId, effectiveStepId, roles.instInfo() == null ? null : roles.ccRows());
         TaskSupportService.StepRoleContext roleContext = stepAccess.roleContext();
+        // 20261202-chenweihua：实例相关人查看非本命中的步骤时按「监控人(monitor)」角色取按钮。
+        // 业务约定：能进入流程详情的只有主办人/经办人/被抄送人/监控人（管理权限），
+        // 判权层（assertReadableWithRoles）已把非相关人拦在门外——participant() 恒为 true。
+        // 因此这些人切换查看任何步骤都不该看到「没有您可操作的按钮」空态：
+        // 步骤角色未命中时降级为 monitor，按钮配置未配 monitor 维度时自动回退 list 兜底集。
+        // currentStepHandler 仍以真实签字行判定，monitor 不是办理人，操作类按钮会被拦截。
+        if (!roleContext.matched() && roles.participant()) {
+            roleContext = new TaskSupportService.StepRoleContext("monitor", true, true);
+        }
         builder.currentStepHandler(stepAccess.currentStepHandler());
 
         // 填充布局配置（版本严格对应 + 指定步骤）
