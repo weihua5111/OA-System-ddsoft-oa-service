@@ -1,12 +1,14 @@
 package org.flowengine.answer.application.support;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("dev")
 class HtmlSanitizerTest {
 
     @Test
@@ -34,7 +36,9 @@ class HtmlSanitizerTest {
     void keepsEditorInlineStyle() {
         String dirty = "<p style=\"text-align: center\"><span style=\"color: #f00; font-size: 18px\">红字</span></p>";
         String clean = HtmlSanitizer.sanitize(dirty);
-        assertTrue(clean.contains("text-align: center"));
+        // OWASP 会把 CSS 重新序列化成无空格形式（text-align:center），按属性名断言
+        assertTrue(clean.contains("text-align"));
+        assertTrue(clean.contains("center"));
         assertTrue(clean.contains("color"));
         assertTrue(clean.contains("红字"));
     }

@@ -550,14 +550,16 @@ public class FormDataMigrationService {
      */
     FrmPhysicalTablePO findActivePhysicalTable(String formKey) {
         try {
+            // 20261201-chenweihua：两级回退共用同一批元数据，原实现查两次全量表
+            List<FrmPhysicalTablePO> tables = tableManager.listAllPhysicalTables();
             // 先查 activated=1
-            FrmPhysicalTablePO active = tableManager.listAllPhysicalTables().stream()
+            FrmPhysicalTablePO active = tables.stream()
                 .filter(p -> formKey.equals(p.getFormKey()))
                 .filter(p -> p.getActivated() != null && p.getActivated() == 1)
                 .findFirst().orElse(null);
             if (active != null) return active;
             // 退回最新
-            return tableManager.listAllPhysicalTables().stream()
+            return tables.stream()
                 .filter(p -> formKey.equals(p.getFormKey()))
                 .max((a, b) -> {
                     Integer va = a.getFormVersion();

@@ -48,7 +48,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
      * row_number 在 PostgreSQL/MySQL 8.0+ 都支持，保留全部非聚合字段。
      */
     // 待办只保留"流程仍停在用户任务步骤"的记录。
-    // 规则：流程处于开始/结束（含撤回=0、终止=9）时不应再有待办。
+    // 规则：流程处于开始/结束（含撤回=0、结束=9）或冻结（hold_up_status=1）时不应再有待办。
     // 历史实现只按 deal_status=0 查，终止/撤回的流程会残留待办，与业务语义不符。
     // LEFT JOIN + i.inst_id IS NULL 的兜底：实例行缺失属于历史脏数据，宁可展示也不静默吞掉。
     @Select("SELECT * FROM ( " +
@@ -61,6 +61,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
             "  WHERE s.user_id = #{userId} AND s.deal_status = 0 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
             "    AND (i.inst_id IS NULL OR ( " +
             "         (i.status IS NULL OR i.status NOT IN (0, 3, 9)) " +
+            "         AND (i.hold_up_status = 0 OR i.hold_up_status IS NULL) " +
             "         AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
             "         AND (i.delete_status = 0 OR i.delete_status IS NULL))) " +
             ") t WHERE rn = 1")
@@ -76,6 +77,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
             "  WHERE s.user_id = #{userId} AND s.deal_status = 0 AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
             "    AND (i.inst_id IS NULL OR ( " +
             "         (i.status IS NULL OR i.status NOT IN (0, 3, 9)) " +
+            "         AND (i.hold_up_status = 0 OR i.hold_up_status IS NULL) " +
             "         AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
             "         AND (i.delete_status = 0 OR i.delete_status IS NULL))) " +
             "  GROUP BY s.inst_id, s.step_id, s.user_id " +
@@ -318,7 +320,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     /**
      * 分页查询用户待办签字
      * 与 selectByUserId 保持同一口径——只查仍在用户任务步骤中的流程，
-     * 排除已撤回(0)/已结束(3)/已终止(9)的实例，避免已完结流程残留在待办。
+     * 排除已撤回(0)/已结束(3)/已结束(9)/已冻结(hold_up_status=1)的实例，避免已完结或冻结的流程残留在待办。
      * <p>
      * D7 —— 补上与 selectByUserId / countTodoByUserId 一致的
      * (inst_id, step_id, user_id) 去重（同人主办+经办双写会产生 2 行）。
@@ -339,6 +341,7 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
             "    AND (s.del_flag = 0 OR s.del_flag IS NULL) " +
             "    AND (i.inst_id IS NULL OR ( " +
             "         (i.status IS NULL OR i.status NOT IN (0, 3, 9)) " +
+            "         AND (i.hold_up_status = 0 OR i.hold_up_status IS NULL) " +
             "         AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
             "         AND (i.delete_status = 0 OR i.delete_status IS NULL))) " +
             ") t WHERE rn = 1 " +

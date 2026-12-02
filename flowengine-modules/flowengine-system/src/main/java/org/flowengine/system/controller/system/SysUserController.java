@@ -129,7 +129,18 @@ public class SysUserController extends BaseController {
             TenantHelper.clearDynamic();
         }
 
-        SysUserVo user = DataPermissionHelper.ignore(() -> userService.selectUserById(loginUser.getUserId()));
+        // 20261202-chenweihua：deptName 依赖 @Translation（Jackson2 注解）序列化翻译，HTTP 响应走 Jackson3 时不生效，
+        // 导致 getInfo 返回的 deptName 恒为 null；此处按 deptId 显式补齐，供表单宏控件「当前用户部门」等场景取用
+        SysUserVo user = DataPermissionHelper.ignore(() -> {
+            SysUserVo u = userService.selectUserById(loginUser.getUserId());
+            if (ObjectUtil.isNotNull(u) && ObjectUtil.isNotNull(u.getDeptId())) {
+                SysDeptVo dept = deptService.selectDeptById(u.getDeptId());
+                if (ObjectUtil.isNotNull(dept)) {
+                    u.setDeptName(dept.getDeptName());
+                }
+            }
+            return u;
+        });
         if (ObjectUtil.isNull(user)) {
             return R.fail("没有权限访问用户数据!");
         }

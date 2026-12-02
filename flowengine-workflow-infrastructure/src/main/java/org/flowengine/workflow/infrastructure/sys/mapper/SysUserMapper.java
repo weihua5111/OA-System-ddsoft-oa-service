@@ -97,13 +97,15 @@ public interface SysUserMapper extends BaseMapper<SysUserPO> {
             + "WHERE u.user_id = #{userId} AND (u.del_flag = '0' OR u.del_flag IS NULL) LIMIT 1")
     SysUserPO selectByLoginName(@Param("userId") Long userId);
 
+    // 20261201-chenweihua：原 OR/AND 无括号，del_flag 只约束 nickname 分支，删除用户会被精确登录名命中；
+    // 调用方只取第一条， LIMIT 1 避免前导通配扫出全表后全部回传。
     @Select("SELECT user_id AS userId, dept_id AS deptId, user_name AS userName, "
             + "nick_name AS nickName, avatar, "
             + "email, phonenumber, sex, post_id AS postId, post_name AS postName, "
             + "department_name AS departmentName, del_flag AS delFlag "
             + "FROM sys_user "
-            + "WHERE user_name = #{userName} OR nick_name LIKE CONCAT('%', #{userName}, '%') "
-            + "AND (del_flag = '0' OR del_flag IS NULL)")
+            + "WHERE (user_name = #{userName} OR nick_name LIKE CONCAT('%', #{userName}, '%')) "
+            + "AND (del_flag = '0' OR del_flag IS NULL) LIMIT 1")
     List<SysUserPO> selectByUserNameOrNickName(@Param("userName") String userName);
 
     @Select("SELECT u.user_id AS userId, u.dept_id AS deptId, u.user_name AS userName, "

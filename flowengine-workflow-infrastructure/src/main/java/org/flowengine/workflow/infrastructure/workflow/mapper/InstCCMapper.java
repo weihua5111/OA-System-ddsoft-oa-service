@@ -13,6 +13,15 @@ import java.util.List;
 @Mapper
 public interface InstCCMapper extends BaseMapper<InstCCPO> {
 
+    /**
+     * 实例详情聚合抄送人时必走的方法。原先只有接口声明、无 XML 也无注解，
+     * 运行时 MyBatis 报 InvalidBoundStatement，导致 profile 接口整条失败；这里按本文件其余方法的
+     * 约定直接写显式列，并沿用「未软删除」口径。
+     */
+    @Select("SELECT id, inst_id, step_id, step_name, task_id, cc_form_user_id, cc_to_user_id, cc_user_id, " +
+            "operator, opinion, cc_time, create_time, read_status, read_time, del_flag " +
+            "FROM fe_wf_inst_cc WHERE inst_id = #{instId} AND (del_flag = 0 OR del_flag IS NULL) " +
+            "ORDER BY cc_time DESC")
     List<InstCCPO> selectByInstId(@Param("instId") String instId);
 
     /**
