@@ -17,12 +17,11 @@
     <packaging>pom</packaging>
 
     <name>FlowEngine Collaboration</name>
-    <description>协作功能聚合模块（im、community、wiki）</description>
+    <description>协作功能聚合模块（im、community）</description>
 
     <modules>
         <module>../flowengine-im</module>
         <module>../flowengine-community</module>
-        <module>../flowengine-wiki</module>
     </modules>
 
 </project>

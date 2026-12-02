@@ -16,22 +16,6 @@
     <name>flowengine-workflow-application</name>
     <description></description>
 <dependencies>
-        <!-- JDK 25 已移除 Nashorn：显式提供 JSR-223 引擎与语言实现，避免公式静默不计算 -->
-        <dependency>
-            <groupId>org.graalvm.js</groupId>
-            <artifactId>js-scriptengine</artifactId>
-            <version>${graaljs.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.graalvm.js</groupId>
-            <artifactId>js</artifactId>
-            <version>${graaljs.version}</version>
-            <!-- 20261121-chenweihua：js 自 23.1 起是 packaging=pom 的聚合构件（传递引入
-                 js-language/truffle-runtime），不存在 jar；不声明 type=pom 会解析失败 -->
-            <type>pom</type>
-            <scope>runtime</scope>
-        </dependency>
-
         <!-- 依赖 Workflow Domain（必须，严格单向） -->
         <dependency>
             <groupId>org.flowengine</groupId>

@@ -96,8 +96,6 @@ class CleanModulesLayeredRulesTests {
             "org.flowengine.filemanager.infrastructure..");
     private static final JavaClasses COMMUNITY = importAll(
             "org.flowengine.community..");
-    private static final JavaClasses MARKET = importAll(
-            "org.flowengine.market..");
 
     @Test
     @Tag("dev")
@@ -344,16 +342,6 @@ class CleanModulesLayeredRulesTests {
     @Tag("ci")
     void community_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(COMMUNITY);
-    }
-
-    // market 域整改期:R4 仍有 13 处 application→infrastructure 反向依赖,先放开避免 CI 红灯
-    // 2026-09-04 创建此测试以跟踪整改进度
-    @Disabled("market 应用层整改期:R4 仍有 13 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
-    @Test
-    @Tag("dev")
-    @Tag("ci")
-    void market_application_should_not_depend_on_infrastructure() {
-        RulesCatalog.applicationShallNotDependOnInfrastructure().check(MARKET);
     }
 
     @Test

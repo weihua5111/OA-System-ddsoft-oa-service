@@ -525,6 +525,87 @@ public class TaskSupportService {
         return StepRoleContext.NONE;
     }
 
+    /**
+     * 20261201-chenweihua：详情页按钮角色与「是否当前办理人」一次算完。
+     * 原实现分别调 {@link #resolveStepRoleContext} 与 {@link #isCurrentStepHandler}，
+     * 同一 (instId, stepId) 的签字人、临时加签各查两遍；这里共用一次取回的行，
+     * 各分支的过滤口径与原方法逐项保持一致。
+     */
+    public record StepAccess(StepRoleContext roleContext, boolean currentStepHandler) {
+    }
+
+    public StepAccess resolveStepAccess(String instId, String stepId, List<InstCc> preloadedCcRows) {
+        String operatorId = resolveLoginUserId();
+        if (operatorId == null || operatorId.isBlank() || instId == null || instId.isBlank()
+                || stepId == null || stepId.isBlank()) {
+            return new StepAccess(StepRoleContext.NONE, false);
+        }
+
+        List<StepSignUserPO> rows = List.of();
+        try {
+            List<StepSignUserPO> found = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            if (found != null) rows = found;
+        } catch (Exception e) {
+            log.debug("[办理人判定] 查 step_sign_user 失败: instId={}, stepId={}, err={}",
+                    instId, stepId, e.getMessage());
+        }
+        List<TempSignUserPO> temps = List.of();
+        try {
+            List<TempSignUserPO> found = tempSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            if (found != null) temps = found;
+        } catch (Exception e) {
+            log.debug("[办理人判定] 查临时加签失败: instId={}, stepId={}, err={}",
+                    instId, stepId, e.getMessage());
+        }
+
+        StepSignUserPO sponsor = null;
+        StepSignUserPO signer = null;
+        boolean handler = false;
+        for (StepSignUserPO row : rows) {
+            if (row.getDelFlag() != null && row.getDelFlag() != 0) continue;
+            if (!operatorId.equals(normalizeUserId(row.getUserId()))) continue;
+            if (Integer.valueOf(1).equals(row.getUserType())) {
+                if (sponsor == null || (!isDone(sponsor) && isDone(row))) sponsor = row;
+            } else if (row.getUserType() == null || Integer.valueOf(2).equals(row.getUserType())) {
+                if (signer == null || (!isDone(signer) && isDone(row))) signer = row;
+            }
+            if (Integer.valueOf(0).equals(row.getDealStatus())) handler = true;
+        }
+        if (sponsor != null) return new StepAccess(new StepRoleContext("sponsor", isDone(sponsor), true), handler);
+        if (signer != null) return new StepAccess(new StepRoleContext("signUser", isDone(signer), true), handler);
+
+        for (TempSignUserPO temp : temps) {
+            if (!operatorId.equals(normalizeUserId(temp.getUserId()))) continue;
+            if (temp.getDelFlag() != null && temp.getDelFlag() != 0) continue;
+            if (temp.getValidStatus() != null && temp.getValidStatus() != 1) continue;
+            if ((temp.getDealStatus() == null || temp.getDealStatus() == 0)
+                    && (temp.getValidStatus() == null || temp.getValidStatus() == 1)) {
+                handler = true;
+            }
+            return new StepAccess(new StepRoleContext("tempSignUser",
+                    temp.getDealStatus() != null && temp.getDealStatus() != 0, true), handler);
+        }
+
+        List<InstCc> ccRows = preloadedCcRows;
+        if (ccRows == null) {
+            try {
+                ccRows = instCcRepository.findByInstIdAndUserId(instId, operatorId);
+            } catch (Exception e) {
+                log.debug("[角色判定] 查 inst_cc 失败: instId={}, stepId={}, err={}",
+                        instId, stepId, e.getMessage());
+                ccRows = List.of();
+            }
+        }
+        if (ccRows != null) {
+            for (InstCc cc : ccRows) {
+                if (stepId.equals(cc.getStepId())) {
+                    return new StepAccess(new StepRoleContext("ccSignUser", false, true), handler);
+                }
+            }
+        }
+        return new StepAccess(StepRoleContext.NONE, handler);
+    }
+
     private static boolean isDone(StepSignUserPO row) {
         return row.getDealStatus() != null && row.getDealStatus() != 0;
     }

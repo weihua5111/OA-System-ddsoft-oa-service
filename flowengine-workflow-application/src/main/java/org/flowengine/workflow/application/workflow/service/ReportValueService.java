@@ -1,7 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.application.workflow.dto.ReportValueRequestDTO;
-import org.flowengine.workflow.application.workflow.util.JsEvaluator;
+import org.flowengine.workflow.application.workflow.util.FormulaEvaluator;
 import org.flowengine.workflow.application.workflow.util.ReportConstUtils;
 import org.flowengine.workflow.application.workflow.util.ReportConstUtils.DataRange;
 import org.flowengine.workflow.application.workflow.util.ReportConstUtils.ValueTimeRange;
@@ -74,12 +74,13 @@ public class ReportValueService {
             String dataMethod = request.getDataMethod();
             for (String key : resultValueMap.keySet()) {
                 Object value = resultValueMap.get(key);
-                dataMethod = dataMethod.replace(key, String.valueOf(value));
+                // 空值按 0 参与运算，避免 "null" 字面量把整条公式变成不可计算的字符串
+                dataMethod = dataMethod.replace(key, value == null ? "0" : String.valueOf(value));
             }
 
-            // 执行公式计算
+            // 执行公式计算：变量已替换为数字，交给纯算术解析器，不涉及任何脚本引擎
             if (sqlDataList.size() > 1) {
-                Object result = JsEvaluator.eval(dataMethod);
+                Object result = FormulaEvaluator.eval(dataMethod);
                 return result != null ? result.toString() : "";
             } else {
                 return dataMethod;

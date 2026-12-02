@@ -267,18 +267,7 @@
             <artifactId>flowengine-answer-application</artifactId>
             <type>jar</type>
         </dependency>
-        <!-- 20261127-chenweihua：企业百科（空间/目录/文档）。api 传递依赖 application 与 infrastructure，
-             显式声明 application 保证反应堆构建顺序，避免 wiki-api 先于 application 构建失败 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-wiki-api</artifactId>
-            <type>jar</type>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-wiki-application</artifactId>
-            <type>jar</type>
-        </dependency>
+
         <!-- 20261026-chenweihua：CRM 客户关系管理中台（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -469,16 +458,6 @@
             <artifactId>flowengine-app-admin</artifactId>
         </dependency>
         <!-- 20261028-兼容层拆除：flowengine-appfa-compat 已删除，appfa 直连新后台原生接口 -->
-
-        <!-- ========== FlowEngine 市场模块 ========== -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-market-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-market-application</artifactId>
-        </dependency>
 
         <!-- ========== FlowEngine 系统配置模块 ==========
              提供基础设置-系统设置/流程相关等菜单的 /config/* 接口（SystemConfigController）。

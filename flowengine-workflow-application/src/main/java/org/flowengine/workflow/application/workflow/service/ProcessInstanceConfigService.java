@@ -13,6 +13,7 @@ import org.flowengine.workflow.application.workflow.service.stepsetting.StepSett
 import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStep;
 import org.flowengine.workflow.domain.model.instance.StepInstance;
 import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
@@ -254,13 +255,16 @@ public class ProcessInstanceConfigService {
         // 两者响应可区分，普通账号遍历 instId 即可枚举全租户哪些审批实例在流转。
         // 判权前置后两条路径都落到 assertReadable → instanceAccessDenied，差异消失；
         // assertReadable 自行查询参与人、不依赖 instInfo，故可安全前置。
-        // 保留 assertReadable（无会话放行）而非换成 assertReadableWithSession：
-        // 本方法的 fail-open 语义是 20261016 刻意定的，用于 legacy 外部集成链路，
-        // 用户侧靠上游鉴权兜底，本次只纠正顺序、不改放行集合。
-        accessGuard.assertReadable(instId);
+        // 保留无会话放行语义：本方法的 fail-open 是 20261016 刻意定的，
+        // 用于 legacy 外部集成链路，用户侧靠上游鉴权兜底。
+        // 20261201-chenweihua：判权顺带带回已查到的实例/步骤/发起人/抄送行，下面直接复用。
+        ProcessInstanceAccessGuard.InstanceRoles roles = accessGuard.assertReadableWithRoles(instId);
 
-        InstInfo instInfo = instInfoRepository.findByInstId(instId)
-                .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(instId));
+        InstInfo instInfo = roles.instInfo();
+        if (instInfo == null) {
+            instInfo = instInfoRepository.findByInstId(instId)
+                    .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(instId));
+        }
 
         // 20261130-chenweihua：软删除实例业务表仍在，历史消息链接会走进这里；
         // 必须在渲染详情之前挡掉，提示管理员恢复而不是展示空壳页面
@@ -287,11 +291,11 @@ public class ProcessInstanceConfigService {
                 // 回填实例自身的模型ID，供前端画业务图取 BPMN XML
                 .modelId(instInfo.getModelid());
 
-        // 发起人姓名 / 部门：fe_wf_inst_info 不存这两项，必须回查 sys_user
-        fillStarterProfile(builder, instInfo.getStarter());
+        // 发起人姓名 / 部门：fe_wf_inst_info 不存这两项，必须回查 sys_user；判权已查到就直接复用
+        fillStarterProfile(builder, instInfo.getStarter(), roles.starterUser());
 
         // 步骤列表：前端步骤条依赖此字段渲染 + 决定默认选中项（原实现从未填充 → 步骤条为空）
-        List<Map<String, Object>> steps = buildSteps(instInfo);
+        List<Map<String, Object>> steps = buildSteps(instInfo, roles.steps());
         builder.steps(steps);
 
         // 按规则推导本次要应用的步骤配置所属 stepId
@@ -300,9 +304,10 @@ public class ProcessInstanceConfigService {
         // 按钮按当前登录人在本步骤命中的角色 + 待办/已办状态取对应那套配置；
         // 可点性单独下发，非本步骤办理人时前端置灰，不等到提交才被后端拒绝。
         // 判定只认登录态，与提交/委托同源。
-        TaskSupportService.StepRoleContext roleContext =
-                taskSupportService.resolveStepRoleContext(instId, effectiveStepId);
-        builder.currentStepHandler(taskSupportService.isCurrentStepHandler(instId, effectiveStepId));
+        TaskSupportService.StepAccess stepAccess = taskSupportService.resolveStepAccess(
+                instId, effectiveStepId, roles.instInfo() == null ? null : roles.ccRows());
+        TaskSupportService.StepRoleContext roleContext = stepAccess.roleContext();
+        builder.currentStepHandler(stepAccess.currentStepHandler());
 
         // 填充布局配置（版本严格对应 + 指定步骤）
         // 原先整段包在 try-catch 里，任何异常都被吞成一套内置默认按钮，
@@ -349,9 +354,16 @@ public class ProcessInstanceConfigService {
      * @return 前端步骤列表
      */
     private List<Map<String, Object>> buildSteps(InstInfo instInfo) {
+        return buildSteps(instInfo, null);
+    }
+
+    /** 20261201-chenweihua：判权已查过同一张表时直接复用，避免 buildSteps 再查一遍 */
+    private List<Map<String, Object>> buildSteps(InstInfo instInfo, List<InstStep> preloadedSteps) {
         Map<String, StepInstance> runtimeByStepDefId = new LinkedHashMap<>();
         try {
-            List<StepInstance> instances = stepInstanceRepository.findByProcessInstanceId(instInfo.getInstId());
+            List<StepInstance> instances = preloadedSteps == null
+                    ? stepInstanceRepository.findByProcessInstanceId(instInfo.getInstId())
+                    : preloadedSteps.stream().map(this::toStepInstance).toList();
             if (instances != null) {
                 for (StepInstance si : instances) {
                     if (si.getStepDefinitionId() != null && !si.getStepDefinitionId().isBlank()) {
@@ -404,6 +416,20 @@ public class ProcessInstanceConfigService {
                     idx++, curStepId, instInfo.getInstId()));
         }
         return steps;
+    }
+
+    /** 与 StepInstanceRepositoryAdapter.convertToDomain 同口径，仅把判权已查到的步骤行换成领域对象 */
+    private StepInstance toStepInstance(InstStep step) {
+        return StepInstance.builder()
+                .id(step.getId() == null ? null : step.getId().toString())
+                .processInstanceId(step.getInstId())
+                .stepDefinitionId(step.getStepId())
+                .stepName(step.getStepName())
+                .assignee(step.getDealUser())
+                .status(step.getDealTime() == null ? StepInstance.STATUS_PENDING : StepInstance.STATUS_COMPLETED)
+                .startTime(step.getReceiveTime())
+                .endTime(step.getDealTime())
+                .build();
     }
 
     /** BPMN 中的一个 userTask 节点（只保留步骤条需要的两个字段）。 */
@@ -590,6 +616,8 @@ public class ProcessInstanceConfigService {
         builder.showPublicAttFlag((Boolean) tempProfile.get("showPublicAttFlag"));
         builder.showRelatedDataFlag((Boolean) tempProfile.get("showRelatedDataFlag"));
         builder.showOpinionFlag((Boolean) tempProfile.get("showOpinionFlag"));
+        // 20261201-chenweihua：拼接项有无属于步骤布局的一部分，随布局缓存一起下发
+        builder.hasSplicing((Boolean) tempProfile.get("hasSplicing"));
 
         // 补搬原先漏掉的旗标。VO 上声明了 20+ 个开关，
         // 原实现只搬 6 个，其余永远为 null → 前端一律走兜底默认值，
@@ -818,6 +846,17 @@ public class ProcessInstanceConfigService {
         layout.put("backupOpinionAbled", firstNonNull(scoped, StepSetting::getBackupOpinionAbled));
         Integer autographPhoto = firstNonNull(scoped, StepSetting::getShowAutographPhoto);
         layout.put("showAutographPhoto", autographPhoto == null ? null : autographPhoto == 1);
+
+        // 20261201-chenweihua：拼接项有无随布局一起下发。前端只有明确拿到 false
+        // 才跳过 /step/splicing；老后端没有这个字段时仍按原逻辑请求，不会退化。
+        boolean hasSplicing = false;
+        for (StepSetting setting : scoped) {
+            if (!parseSplicingItems(setting).isEmpty()) {
+                hasSplicing = true;
+                break;
+            }
+        }
+        layout.put("hasSplicing", hasSplicing);
 
         // 构建表单配置
         layout.put("formConfig", buildFormConfig(scoped));
@@ -1553,12 +1592,13 @@ public class ProcessInstanceConfigService {
      * 注意这与「配置取不到就报错」不是一回事：那条规则针对的是流程配置，
      * 这里退化的是用户档案，属于旁路信息。</p>
      */
-    private void fillStarterProfile(ProcessInstanceProfileVO.ProcessInstanceProfileVOBuilder builder, String starter) {
+    private void fillStarterProfile(
+            ProcessInstanceProfileVO.ProcessInstanceProfileVOBuilder builder, String starter, SysUser preloadedUser) {
         if (starter == null || starter.isBlank()) {
             return;
         }
         try {
-            SysUser user = lookupUser(starter.trim());
+            SysUser user = preloadedUser != null ? preloadedUser : lookupUser(starter.trim());
             if (user == null) {
                 log.warn("发起人未匹配到用户记录，仅展示原始值: starter={}", starter);
                 return;

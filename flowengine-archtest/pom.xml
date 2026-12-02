@@ -116,11 +116,6 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-community-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-community-api</artifactId><version>${project.version}</version></dependency>
 
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-market-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-market-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-market-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-market-api</artifactId><version>${project.version}</version></dependency>
-
         <!-- 模式 A:org.flowengine.workflow.* 整改期接入,跟踪 application→infrastructure 反向依赖减少进度 -->
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workflow-domain</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workflow-infrastructure</artifactId><version>${project.version}</version></dependency>

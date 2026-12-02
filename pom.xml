@@ -105,8 +105,6 @@
         <caffeine.version>3.3.1</caffeine.version>
         <guava.version>33.8.0-jre</guava.version>
         <flowable.version>8.0.0</flowable.version>
-        <!-- JDK 25 不再内置 Nashorn，报表公式显式依赖 GraalJS 的 JSR-223 实现 -->
-        <graaljs.version>25.4.4.1.1</graaljs.version>
         <sa-token-oauth2.version>1.46.0</sa-token-oauth2.version>
         <javax-annotation.version>1.3.2</javax-annotation.version>
     </properties>
@@ -618,12 +616,6 @@
                 <version>6.0.0</version>
             </dependency>
 
-            <!--  FlowEngine 知识库模块（合并后） -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-wiki</artifactId>
-                <version>6.0.0</version>
-            </dependency>
 
             <!--  FlowEngine 报表模块（合并后） -->
             <dependency>
@@ -1322,26 +1314,7 @@
                 <artifactId>flowengine-notice-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-market-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-market-domain</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-market-infrastructure</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-market-application</artifactId>
-                <version>6.0.0</version>
-            </dependency>
+
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-oaproject-api</artifactId>
@@ -1480,27 +1453,6 @@
                 <version>6.0.0</version>
             </dependency>
 
-            <!-- ========== FlowEngine 知识库 (Wiki) ========== -->
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-wiki-domain</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-wiki-infrastructure</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-wiki-application</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-wiki-api</artifactId>
-                <version>6.0.0</version>
-            </dependency>
 
             <!-- ========== FlowEngine 表单分析 (formanalysis) ========== -->
             <!-- 20260417-新增表单分析模块(从flowengine-oa中独立出来)-->
@@ -1626,7 +1578,7 @@
         <!-- 领域基础模块 -->
         <module>flowengine-domain</module>
 
-        <!-- 合并业务模块：form/report/im/community/home/oaproject/workflow/cqrs/formanalysis/wiki/newscollect/note -->
+        <!-- 合并业务模块：form/report/im/community/home/oaproject/workflow/cqrs/formanalysis/newscollect/note -->
         <module>flowengine-business-base</module>
         <module>flowengine-monitoring</module>
         <module>flowengine-collaboration</module>

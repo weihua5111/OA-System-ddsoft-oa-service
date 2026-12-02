@@ -225,6 +225,10 @@ public class ProcessInstanceProfileVO {
     @Schema(description = "意见反馈是否可见")
     private Boolean showOpinionFlag;
 
+    /** 20261201-chenweihua：当前步骤是否配置了拼接项；前端据此跳过必然为空的 /step/splicing 请求 */
+    @Schema(description = "当前步骤是否配置了拼接项")
+    private Boolean hasSplicing;
+
     /** PC 表单标题是否可见（数据源：step_settings.showCustomLabel） */
     @Schema(description = "PC 表单标题是否可见")
     private Boolean pcFormTitleShowFlag;

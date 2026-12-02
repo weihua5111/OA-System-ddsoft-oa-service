@@ -11,6 +11,7 @@ import org.flowengine.workflow.application.workflow.enums.TriggerScene;
 import org.flowengine.workflow.application.workflow.event.InstanceStartedEvent;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
+import org.flowengine.workflow.domain.model.instance.ProcessInstanceStatusEnum;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.service.WorkflowErrorCode;
@@ -510,11 +511,17 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        if (!ProcessInstance.STATUS_TERMINATED.equals(instance.getStatus())) {
+        // 20261201-chenweihua：读路径 fromDbCode(9) 返回数字串 "9"，领域常量却是
+        // "TERMINATED"，直接 equals 恒为 false，恢复接口一次都没成功过。统一经枚举
+        // 映射后比较，兼容历史数据里英文语义名与数字串两种写法。
+        Integer currentCode = ProcessInstanceStatusEnum.toDbCode(instance.getStatus());
+        if (!Integer.valueOf(ProcessInstanceStatusEnum.TERMINATED.getDbCode()).equals(currentCode)) {
             throw new WorkflowBusinessException("当前流程实例状态不是已终止，无法重启");
         }
 
-        // 20261130-chenweihua：重启 = 状态回到进行中 + 解冻，统一走领域方法。
+        // 20261130-chenweihua：重启 = 业务状态回到进行中 + 解冻，统一走领域方法。
+        // 注意终止时引擎侧已 deleteProcessInstance 物理删除运行时实例与待办，这里只回退
+        // 业务表标记，不会重建引擎实例；管理员恢复的是“可重新发起”的业务状态。
         // 原来靠 activate() 改 status、再手动清 hold_up_status；activate 已修正为只清冻结标记，
         // 必须显式用 restart() 才能把终止态改回进行中，否则重启后流程仍是 9=已终止。
         instance.restart();
