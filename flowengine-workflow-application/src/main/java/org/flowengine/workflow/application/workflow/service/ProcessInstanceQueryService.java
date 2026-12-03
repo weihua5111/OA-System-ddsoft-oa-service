@@ -159,7 +159,8 @@ public class ProcessInstanceQueryService {
                 // 分类下没有任何流程定义 → 直接返回空页，不再查实例表
                 return emptyMonitorPage(pageNum, pageSize);
             }
-            criteria.setProcIds(new ArrayList<>(procKeys));
+            // 实例表 proc_id 是「key:版本:部署ID」形态，按「key:」前缀匹配（见 criteria 注释）
+            criteria.setProcIdPrefixes(new ArrayList<>(procKeys));
         }
         if (name != null && !name.isBlank()) {
             criteria.setName(name);

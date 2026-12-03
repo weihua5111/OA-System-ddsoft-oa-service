@@ -695,9 +695,15 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         if (c.getProcId() != null && !c.getProcId().isBlank()) {
             wrapper.eq(InstInfoPO::getProcId, c.getProcId());
         }
-        if (c.getProcIds() != null && !c.getProcIds().isEmpty()) {
-            // 20261203-chenweihua：监控按分类过滤——分类子树翻译成的流程定义 key 集合（IN）
-            wrapper.in(InstInfoPO::getProcId, c.getProcIds());
+        if (c.getProcIdPrefixes() != null && !c.getProcIdPrefixes().isEmpty()) {
+            // 20261204-chenweihua：监控按分类过滤——实例 proc_id 是「定义key:版本:部署ID」形态
+            // （如 model_xxx:1:55004），分类翻译出的是裸定义 key，必须按「key:」前缀匹配；
+            // key 后面拼冒号可避免 model_1 / model_12 这类前缀包含关系误命中
+            wrapper.and(w -> {
+                for (String prefix : c.getProcIdPrefixes()) {
+                    w.or().likeRight(InstInfoPO::getProcId, prefix + ":");
+                }
+            });
         }
         if (c.getName() != null && !c.getName().isBlank()) {
             wrapper.like(InstInfoPO::getName, c.getName());

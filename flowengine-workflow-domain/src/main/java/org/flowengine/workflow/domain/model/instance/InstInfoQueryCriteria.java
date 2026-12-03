@@ -39,12 +39,13 @@ public class InstInfoQueryCriteria {
     private String procId;
 
     /**
-     * 流程定义 key 集合（IN，对应 proc_id 列）。
-     * <p>20261203-chenweihua：监控列表按分类过滤时，分类 ID 不能直接当 proc_id 用
+     * 流程定义 key 前缀集合（前缀匹配，对应 proc_id 列）。
+     * <p>20261204-chenweihua：监控列表按分类过滤时，分类 ID 不能直接当 proc_id 用
      * （原实现 criteria.setProcId(cateId) 永远匹配不到实例），需先把分类子树翻译成
-     * 分类下全部流程定义 key，再用本集合过滤。</p>
+     * 分类下全部流程定义 key 再过滤。实例表的 proc_id 是「key:版本:部署ID」形态，
+     * 所以只能按「key:」前缀匹配，不能等值 IN。</p>
      */
-    private List<String> procIds;
+    private List<String> procIdPrefixes;
 
     /** 流程名称（LIKE） */
     private String name;
