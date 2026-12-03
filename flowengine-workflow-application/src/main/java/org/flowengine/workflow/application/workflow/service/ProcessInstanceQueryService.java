@@ -9,12 +9,16 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorD
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorVO;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.definition.Category;
+import org.flowengine.workflow.domain.model.definition.ProcessDefinition;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
 import org.flowengine.workflow.domain.model.instance.InstStepBrief;
 import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.ProcessDefinitionRepository;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.springframework.stereotype.Service;
 
@@ -58,6 +62,10 @@ public class ProcessInstanceQueryService {
     private final SysUserRepository sysUserRepository;
     private final InstStepQueryRepository instStepQueryRepository;
     private final FlowableEngineGateway flowableEngineGateway;
+    /** 20261203-chenweihua：监控分类过滤需要展开分类子树（fe_wf_category） */
+    private final CategoryRepository categoryRepository;
+    /** 20261203-chenweihua：分类过滤需要查分类下的流程定义 key（fe_wf_model.model_key） */
+    private final ProcessDefinitionRepository processDefinitionRepository;
 
     /**
      * 分页查询流程实例
@@ -128,7 +136,30 @@ public class ProcessInstanceQueryService {
         criteria.setDelFlag(0);
         
         if (cateId != null && !cateId.isBlank()) {
-            criteria.setProcId(cateId);
+            // 20261203-chenweihua：分类过滤不能直接当 proc_id 用——原实现 criteria.setProcId(cateId)
+            // 用分类数字 ID（fe_wf_category.id，如 "1"）去等值匹配实例的 proc_id（流程定义 key，
+            // 如 "model_xxx"），永远匹配不到，监控页选中任何分类都是空列表。
+            // 正确链路：分类 ID → 展开子树 → 各分类下的流程定义 key 集合 → 按 proc_id IN 过滤
+            List<String> categoryIds = expandCategorySubtree(cateId);
+            LinkedHashSet<String> procKeys = new LinkedHashSet<>();
+            for (String categoryId : categoryIds) {
+                try {
+                    List<ProcessDefinition> defs =
+                            processDefinitionRepository.findByCategory(Long.valueOf(categoryId));
+                    for (ProcessDefinition def : defs) {
+                        if (def.getKey() != null && !def.getKey().isBlank()) {
+                            procKeys.add(def.getKey());
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    log.warn("监控分类过滤：分类 ID 非数字，跳过: {}", categoryId);
+                }
+            }
+            if (procKeys.isEmpty()) {
+                // 分类下没有任何流程定义 → 直接返回空页，不再查实例表
+                return emptyMonitorPage(pageNum, pageSize);
+            }
+            criteria.setProcIds(new ArrayList<>(procKeys));
         }
         if (name != null && !name.isBlank()) {
             criteria.setName(name);
@@ -222,6 +253,61 @@ public class ProcessInstanceQueryService {
         result.put("page", pageNum);
         result.put("pageSize", pageSize);
         
+        return result;
+    }
+
+    /**
+     * 展开分类子树：返回自身与全部子孙分类的 ID（数字主键文本）。
+     * <p>20261203-chenweihua：监控分类树是层级结构，选中父分类应包含子分类下的实例。
+     * fe_wf_category.parent_id 存的是数字主键文本，按它逐层下钻。</p>
+     */
+    private List<String> expandCategorySubtree(String rootId) {
+        List<Category> all = categoryRepository.findAllActive();
+        if (all == null || all.isEmpty()) {
+            return List.of(rootId);
+        }
+        // parentId → 直接子分类 ID 列表
+        Map<String, List<String>> childrenMap = new HashMap<>();
+        for (Category c : all) {
+            String parentId = c.getParentId();
+            if (parentId != null && !parentId.isBlank() && !"0".equals(parentId)) {
+                childrenMap.computeIfAbsent(parentId, k -> new ArrayList<>())
+                        .add(String.valueOf(c.getId()));
+            }
+        }
+        List<String> result = new ArrayList<>();
+        Deque<String> stack = new ArrayDeque<>();
+        Set<String> visited = new HashSet<>();
+        stack.push(rootId);
+        while (!stack.isEmpty()) {
+            String id = stack.pop();
+            if (!visited.add(id)) {
+                // 环路或重复入栈的防御，正常数据不会走到这里
+                continue;
+            }
+            result.add(id);
+            List<String> children = childrenMap.get(id);
+            if (children != null) {
+                stack.addAll(children);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 构建空分页结果（结构与 {@link #queryMonitorPage} 的返回一致）。
+     * <p>20261203-chenweihua：分类下没有流程定义时直接返回空页，省一次实例表查询。</p>
+     */
+    private Map<String, Object> emptyMonitorPage(Integer pageNum, Integer pageSize) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("data", List.of());
+        result.put("list", List.of());
+        result.put("totalCount", 0L);
+        result.put("total", 0L);
+        result.put("pageNo", pageNum);
+        result.put("pageNum", pageNum);
+        result.put("page", pageNum);
+        result.put("pageSize", pageSize);
         return result;
     }
 

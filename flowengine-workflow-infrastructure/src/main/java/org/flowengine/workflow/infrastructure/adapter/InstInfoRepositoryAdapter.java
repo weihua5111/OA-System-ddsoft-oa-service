@@ -695,6 +695,10 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         if (c.getProcId() != null && !c.getProcId().isBlank()) {
             wrapper.eq(InstInfoPO::getProcId, c.getProcId());
         }
+        if (c.getProcIds() != null && !c.getProcIds().isEmpty()) {
+            // 20261203-chenweihua：监控按分类过滤——分类子树翻译成的流程定义 key 集合（IN）
+            wrapper.in(InstInfoPO::getProcId, c.getProcIds());
+        }
         if (c.getName() != null && !c.getName().isBlank()) {
             wrapper.like(InstInfoPO::getName, c.getName());
         }
