@@ -54,5 +54,5 @@ AGPL-3.0 项下的任何权利。
 
 ## 六、联系方式
 
-- 名称与商标咨询：18826425029@qq.com
+- 名称与商标咨询：czyweihua@vip.qq.com
 - 源码仓库：https://gitcode.com/chen-weihua/oa-service

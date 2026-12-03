@@ -62,7 +62,7 @@
 
 ## 五、申请流程
 
-1. 邮件至 **18826425029@qq.com**，说明：主体全称、统一社会信用代码、产品形态、
+1. 邮件至 **czyweihua@vip.qq.com**，说明：主体全称、统一社会信用代码、产品形态、
    拟使用的版本、期限、是否需要技术支持；
 2. 双方确认范围与报价，签署商业许可协议；
 3. 支付许可费用，取得授权书与授权编号；
@@ -78,6 +78,6 @@ PostgreSQL JDBC、OnlyOffice、kkFileView 等）依其原始许可，商业许�
 
 ## 七、联系方式
 
-- 商业许可与报价：18826425029@qq.com
+- 商业许可与报价：czyweihua@vip.qq.com
 - 源码仓库：https://gitcode.com/chen-weihua/oa-service
 - 主仓库（前端）：https://gitcode.com/chen-weihua/oa-web

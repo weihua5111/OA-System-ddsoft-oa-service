@@ -578,7 +578,7 @@ public class DromaraApplication {
         pw.println("   源码仓库    https://gitcode.com/chen-weihua/oa-service");
         pw.println("   许可全文    LICENSE（本产品根目录，GNU 官方文本）");
         pw.println("   商业许可    COMMERCIAL.md");
-        pw.println("   联系邮箱    18826425029@qq.com");
+        pw.println("   联系邮箱    czyweihua@vip.qq.com");
         pw.println(line);
         pw.println("   许可说明");
         pw.println("   · 本程序是自由软件，依 AGPL-3.0 授权，不提供任何担保（LICENSE 第 15、16 条）。");
